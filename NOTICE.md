@@ -235,7 +235,7 @@ Terms: see each source.
 | Re-entries of 1985–2004 with NORAD's element sets | `tests/fixtures/reentry/` | Re-entry dates: GCAT, CC BY 4.0. Element sets: J. McDowell's archive of historical element sets, only sets of NORAD origin before 2004, distributed without restriction; bundled with the owner's approval of 2026-09-27 | <https://planet4589.org/space/gcat/>, <https://planet4589.org/space/ele.html> |
 | Seven spheres: element sets, masses and sizes, re-entries | `tests/fixtures/space-weather/spheres.json` | Element sets: CelesTrak, terms: see source; masses and sizes: Gunter's Space Page, Wikipedia, NASA ILRS documents, terms: see source; re-entries: GCAT, CC BY 4.0 | See `tests/fixtures/space-weather/README.md` |
 | Rocket stages re-entered 2023–2025 | `tests/fixtures/reentry/stages.json` | GCAT, CC BY 4.0; CelesTrak's first element sets, terms: see source | See `tests/fixtures/space-weather/README.md` |
-| EGM2008 gravity model (tide free), the coefficients to degree and order 20 | `tests/fixtures/astro/gravity/EGM2008-to-20.gfc` (the head of `EGM2008.gfc` and its lines of degree 20 or less, unchanged); the source modules: to be added | See "EGM2008" below | See "EGM2008" below |
+| EGM2008 gravity model (tide free), the coefficients to degree and order 20 | `tests/fixtures/astro/gravity/EGM2008-to-20.gfc` (the head of `EGM2008.gfc` and its lines of degree 20 or less, unchanged); the source modules `src/astro/base/egm2008-20.ts` (the table) and `src/astro/base/gravity.ts` (the evaluation) | See "EGM2008" below | See "EGM2008" below |
 
 ### EGM2008
 

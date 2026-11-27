@@ -1,0 +1,7 @@
+## CHANGELOG
+
+- Astro (PF-13): `src/astro/base/gravity.ts` with its coefficient table in `egm2008-20.ts`, the EGM2008 field (tide free) to degree and order 20 with the model's own GM and radius, its acceleration and potential in the Earth-fixed frame by a normalized Cunningham recursion that stands on the spin axis, and zonal fields built from J2, J3, J4, for the new physics base (not yet called by the app), held to a 40-digit evaluation of the source's coefficients and to the app's J2 and J2 to J4 closed forms.
+
+## PROGRESS
+
+| PF-13 (S20 wave 2, gravity field) | In review (PR and CI run to be filled in) | The gravity module, its table and the reference author's excerpt, 40-digit fixture and test: the table equal to the source's (both checksums exact), acceleration within 4.8e-16 of the 40-digit evaluation at the 16 points (bound 1e-10), potential 2.0e-16 (bound 1e-12), the spin axis finite and 1.0e-12 (the reference's own offset), every degree and the cuts in order 1.5e-16, gradient 8.1e-12 and divergence 6.4e-12 (bound 1e-9), J2 and J2 to J4 within 4.5e-16 and 2.1e-16 of the app's closed forms (bound 1e-13). A truncation the field does not hold, a non-finite input or r = 0 gives NaN in every number returned. Two deliberate breaks recorded. 83 of 83 unit tests (the eight files run, 11 cases in the gravity test), typecheck, bundle budget ok with nothing imported. The agency's terms for EGM2008 are still to be read before publishing | [PF-13](reports/PF-13-gravity.md) |
