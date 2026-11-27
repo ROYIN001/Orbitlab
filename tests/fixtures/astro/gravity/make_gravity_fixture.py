@@ -135,6 +135,13 @@ for sign in (1, -1):
     off = (d * math.sin(EPS) * math.cos(AZ), d * math.sin(EPS) * math.sin(AZ), sign * d * math.cos(EPS))
     axis.append(dict(r=dict(x=0.0, y=0.0, z=sign * d), a=vec(accel_reference(off, N, gm, radius, Cs, Ss))))
 
+# below the reference sphere: (lat, lon) geocentric at a given distance from the centre
+below = []
+for lat, lon, d in [(0.4, -1.3, 6000000.0), (-0.9, 2.2, 3000000.0)]:
+    r = (d * math.cos(lat) * math.cos(lon), d * math.cos(lat) * math.sin(lon), d * math.sin(lat))
+    below.append(dict(lat=lat, lon=lon, distance=d, r=vec(r), a=vec(accel_reference(r, N, gm, radius, Cs, Ss)),
+                      u=float(potential_reference(r, N, gm, radius, Cs, Ss))))
+
 cuts = []
 for lat, lon, h in [(0.3, 0.5, 300e3), (-1.1, 2.5, 300e3), (0.9, -2.0, 350e3), (-0.2, -0.6, 400e3)]:
     r = place(lat, lon, h)
@@ -146,7 +153,7 @@ out = dict(generator=f'mpmath {mp.__version__} at {mp.mp.dps} digits: fully norm
            script='make_gravity_fixture.py',
            source=dict(file=SRC.name, sha256=sha, gm=GM, radius=R, tideSystem=head['tide_system']),
            table=dict(count=(N + 1) * (N + 2) // 2, sumC=sumC, sumS=sumS),
-           points=points, axis=axis, cuts=cuts)
+           points=points, axis=axis, below=below, cuts=cuts)
 
 
 def f17(o):

@@ -29,6 +29,8 @@ const appPoints: V3[] = Array.from({ length: 2000 }, (_, k) => {
   const lat = Math.asin(2 * halton(i, 2) - 1), lon = Math.PI * (2 * halton(i, 3) - 1), d = R_EARTH + 150e3 + 39.85e6 * halton(i, 5);
   return { x: d * Math.cos(lat) * Math.cos(lon), y: d * Math.cos(lat) * Math.sin(lon), z: d * Math.sin(lat) };
 });
+/** The committed excerpt of the source file, read as text (the project has no Node types). */
+const GFC = Object.values(import.meta.glob('./fixtures/astro/gravity/EGM2008-to-20.gfc', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)[0];
 const nums = (o: unknown): number[] => (typeof o === 'number' ? [o] : Object.values(o as object).flatMap(nums));
 
 describe('astro gravity', () => {
@@ -55,6 +57,20 @@ describe('astro gravity', () => {
     expect(sumS).toBe(fixture.table.sumS);
   });
 
+  it("every entry is the source's", () => {
+    const num = (t: string) => Number(t.replace(/[dD]/g, 'e'));
+    let seen = 0;
+    for (const line of GFC.split('\n')) {
+      const p = line.trim().split(/\s+/);
+      if (p[0] !== 'gfc') continue;
+      const n = Number(p[1]), m = Number(p[2]);
+      expect(F.c[idx(n, m)], `C(${n}, ${m})`).toBe(num(p[3]));
+      expect(F.s[idx(n, m)], `S(${n}, ${m})`).toBe(num(p[4]));
+      seen++;
+    }
+    expect(seen).toBe(229);
+  });
+
   it('acceleration equals the 40-digit evaluation', () => {
     expect(fixture.points).toHaveLength(16);
     for (const p of fixture.points) expect(relV(fieldAcceleration(F, p.r), p.a), JSON.stringify(p.r)).toBeLessThanOrEqual(1e-10);
@@ -73,6 +89,16 @@ describe('astro gravity', () => {
       const a = fieldAcceleration(F, p.r);
       for (const v of [a.x, a.y, a.z]) expect(Number.isFinite(v), JSON.stringify(a)).toBe(true);
       expect(relV(a, p.a)).toBeLessThanOrEqual(1e-10);
+    }
+  });
+
+  it('below the reference sphere the series is still summed', () => {
+    expect(fixture.below).toHaveLength(2);
+    for (const p of fixture.below) {
+      const a = fieldAcceleration(F, p.r), u = fieldPotential(F, p.r);
+      for (const v of [a.x, a.y, a.z, u]) expect(Number.isFinite(v), `${JSON.stringify(a)}, ${u}`).toBe(true);
+      expect(relV(a, p.a), JSON.stringify(p.r)).toBeLessThanOrEqual(1e-10);
+      expect(relU(u, p.u), JSON.stringify(p.r)).toBeLessThanOrEqual(1e-12);
     }
   });
 

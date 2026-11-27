@@ -245,9 +245,19 @@ European Geosciences Union, Vienna, Austria, April 13-18, 2008 (as the file's he
 the U.S. National Geospatial-Intelligence Agency. Published in two places:
 
 - ICGEM, <https://icgem.gfz.de>, the "Static Models" table, entry EGM2008, file `EGM2008.gfc`.
-  ICGEM's pages state no licence for the model file. Its imprint says that some of the data on
-  the portal originates from other sources, and that whoever wishes to use it should contact the
-  owner of the data for the terms of use or see the respective terms of use on their websites. Its
+  No ICGEM page read (the table, the home page, the imprint, the FAQ) names a licence for the
+  model file itself. The imprint's "Copyright" paragraph says: texts and photos on the GFZ website
+  are protected by copyright; copying or printing these files is only permitted for private use;
+  all other forms of use, such as the reproduction, modification or use of graphics, audio
+  documents, video sequences and texts on the websites and in other electronic or printed
+  publications, for non-commercial or commercial purposes, even if not expressly marked as
+  copyright-protected, are not permitted without the prior written consent of the copyright
+  holder; content published under special licences is identified as such and may be used in
+  accordance with the terms of that licence. It then says that some of the data on the portal
+  originates from other sources, and that whoever wishes to use it should contact the owner of the
+  data for the terms of use or see the respective terms of use on their websites. Whether that
+  paragraph reaches the model file, whose header ICGEM formatted, is not settled here; it is put
+  to the repository's owner, together with the agency's terms, before this work is published. The
   home page asks that the service be cited as Ince, E. S., Barthelmes, F., Reißland, S., Elger,
   K., Förste, C., Flechtner, F., Schuh, H. (2019): ICGEM – 15 years of successful collection and
   distribution of global gravitational models, associated services and future plans. Earth System
