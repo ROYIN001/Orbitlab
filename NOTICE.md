@@ -235,3 +235,24 @@ Terms: see each source.
 | Re-entries of 1985–2004 with NORAD's element sets | `tests/fixtures/reentry/` | Re-entry dates: GCAT, CC BY 4.0. Element sets: J. McDowell's archive of historical element sets, only sets of NORAD origin before 2004, distributed without restriction; bundled with the owner's approval of 2026-09-27 | <https://planet4589.org/space/gcat/>, <https://planet4589.org/space/ele.html> |
 | Seven spheres: element sets, masses and sizes, re-entries | `tests/fixtures/space-weather/spheres.json` | Element sets: CelesTrak, terms: see source; masses and sizes: Gunter's Space Page, Wikipedia, NASA ILRS documents, terms: see source; re-entries: GCAT, CC BY 4.0 | See `tests/fixtures/space-weather/README.md` |
 | Rocket stages re-entered 2023–2025 | `tests/fixtures/reentry/stages.json` | GCAT, CC BY 4.0; CelesTrak's first element sets, terms: see source | See `tests/fixtures/space-weather/README.md` |
+| EGM2008 gravity model (tide free), the coefficients to degree and order 20 | `tests/fixtures/astro/gravity/EGM2008-to-20.gfc` (the head of `EGM2008.gfc` and its lines of degree 20 or less, unchanged); the source modules: to be added | See "EGM2008" below | See "EGM2008" below |
+
+### EGM2008
+
+The Earth Gravitational Model 2008: Pavlis, N.K., S.A. Holmes, S.C. Kenyon, and J.K. Factor, *An
+Earth Gravitational Model to Degree 2160: EGM2008*, presented at the 2008 General Assembly of the
+European Geosciences Union, Vienna, Austria, April 13-18, 2008 (as the file's header gives it), for
+the U.S. National Geospatial-Intelligence Agency. Published in two places:
+
+- ICGEM, <https://icgem.gfz.de>, the "Static Models" table, entry EGM2008, file `EGM2008.gfc`.
+  ICGEM's pages state no licence for the model file. Its imprint says that some of the data on
+  the portal originates from other sources, and that whoever wishes to use it should contact the
+  owner of the data for the terms of use or see the respective terms of use on their websites. Its
+  home page asks that the service be cited as Ince, E. S., Barthelmes, F., Reißland, S., Elger,
+  K., Förste, C., Flechtner, F., Schuh, H. (2019): ICGEM – 15 years of successful collection and
+  distribution of global gravitational models, associated services and future plans. Earth System
+  Science Data, 11, pp. 647-674, doi:10.5194/essd-11-647-2019.
+- The agency's page as the file's header names it, `http://earth-info.nima.mil/GandG/`. It could
+  not be reached on 2026-11-27: earth-info.nima.mil has no DNS record, and earth-info.nga.mil was
+  unreachable (connection reset, or 503). The agency's terms are therefore not stated here yet;
+  they are to be read before this work is published.
