@@ -17,9 +17,11 @@ Measured with a scratch copy of the test's own computations (not committed), on 
 | Case | Bound | Measured worst |
 |---|---|---|
 | the table is the source's | exact (`toBe`) | equal: both checksums, the counts, the zeros |
+| every entry is the source's (229 gfc lines, C̄ and S̄) | exact (`toBe`) | equal: 229 lines, largest difference 0 |
 | acceleration, 16 points | 1e-10 relative | 4.8e-16 |
 | potential, 16 points | 1e-12 relative | 2.0e-16 |
 | on the spin axis, 2 points | 1e-10 relative, finite | 1.0e-12 (the reference is taken 1e-12 rad off the axis), all finite |
+| below the reference sphere, 2 points (6,000 km and 3,000 km from the centre) | finite; 1e-10 relative (acceleration), 1e-12 (potential) | all finite; acceleration 2.2e-15 (at 3,000 km; 2.0e-16 at 6,000 km), potential 6.5e-16 (at 3,000 km; 2.2e-16 at 6,000 km) |
 | each degree, and a cut in order (88 rows) | 1e-10 relative | 1.5e-16 |
 | gradient of the potential | 1e-9 relative | 8.1e-12 |
 | divergence | 1e-9·GM/r³ | 6.4e-12·GM/r³ |
@@ -32,16 +34,16 @@ Measured with a scratch copy of the test's own computations (not committed), on 
 
 ## The two deliberate breaks
 
-Each made once, the test file run once, then undone; after each restore 11 of 11 pass.
+Each made once, the test file run once, then undone; after each restore 11 of 11 pass. They were made on the 11 cases of b05e951, before the review round added two; they were not made again.
 
 1. `radius` of `EGM2008_20` set to 6,378,137. Five cases failed: `the table is the source's` (expected 6378137 to be 6378136.3), `acceleration equals the 40-digit evaluation` (2.2e-10 at the first point), `potential equals the 40-digit evaluation` (7.3e-11), `on the spin axis` (6.0e-10), `each degree, and a cut in order` (3.0e-10 at degree 2). Six passed: the gradient and divergence case, the two zonal cases and `zonalField` (they use their own fields or compare the module with itself), truncation (central term only, with the field's own GM) and the non-finite case.
 2. The sign of every S̄ term in the two sums flipped (`s = -f.s[...]` in the acceleration, `- f.s * w` in the potential). Four cases failed: `acceleration equals the 40-digit evaluation` (1.9e-5), `potential equals the 40-digit evaluation` (4.2e-6), `on the spin axis` (5.6e-6), `each degree, and a cut in order` (1.3e-5 at degree 2). Seven passed: the table case (the table is untouched), the gradient and divergence case (the module agrees with itself), the zonal cases (S̄ is 0 there), truncation and the non-finite case.
 
 ## Runs (Node v22.23.5)
 
-- `npx vitest run tests/astro-gravity.test.ts`: 11 of 11 pass.
+- `npx vitest run tests/astro-gravity.test.ts`: 11 of 11 pass at b013c8d; 13 of 13 at 1098d2b, after the review round's two cases.
 - `npm run typecheck`: clean.
-- `select-checks.mjs --files src/astro/base/gravity.ts src/astro/base/egm2008-20.ts tests/astro-gravity.test.ts`: `unit (8/373)`, `browser (0/54)`, `heavy (0/34)`, `sixdof-fleet (0/6)`. Its eight unit files, `npx vitest run tests/architecture.test.ts tests/astro-frames.test.ts tests/astro-geodesy.test.ts tests/astro-gravity.test.ts tests/astro-time.test.ts tests/bundle-budget.test.ts tests/privacy-inventory.test.ts tests/repo-hygiene.test.ts`: 83 of 83 pass.
+- `select-checks.mjs --files src/astro/base/gravity.ts src/astro/base/egm2008-20.ts tests/astro-gravity.test.ts`: `unit (8/373)`, `browser (0/54)`, `heavy (0/34)`, `sixdof-fleet (0/6)`. Its eight unit files, `npx vitest run tests/architecture.test.ts tests/astro-frames.test.ts tests/astro-geodesy.test.ts tests/astro-gravity.test.ts tests/astro-time.test.ts tests/bundle-budget.test.ts tests/privacy-inventory.test.ts tests/repo-hygiene.test.ts`: 83 of 83 pass at b013c8d (not run again in the review round; there only the gravity test, 13 of 13, and `tests/repo-hygiene.test.ts` were run).
 - `npx vite build && node scripts/bundle-budget.mjs`: `bundle budget: ok`, initial load 8 files, 3766.2 KB, 1144.3 gzip, 932.6 brotli. Nothing outside `src/astro` imports the two modules (checked by search), so the bundle cannot have changed.
 
 ## Size
@@ -50,12 +52,28 @@ Minified alone with esbuild 0.28.2 (`--minify --format=esm`): `gravity.ts` 2,148
 
 ## Diff size
 
-The two modules are 231 lines (130 and 101); with this report, the fragment and the NOTICE line the diff stays under 400 lines.
+The pull request passes 400 lines. `git diff --stat origin/main..HEAD` at 1098d2b, before this round's edit of the documents: 9 files, 2,120 insertions, no deletions. It splits as:
+
+| Part | Lines |
+|---|---|
+| source modules (`gravity.ts` 130, `egm2008-20.ts` 101) | 231 |
+| test (`tests/astro-gravity.test.ts`) | 196 |
+| generator (`make_gravity_fixture.py`) | 168 |
+| source excerpt (`EGM2008-to-20.gfc`) | 250 |
+| generated fixture (`mpmath-gravity.json`) | 1,176 |
+| documents (NOTICE.md 31, this report 61, the fragment 7) | 99 |
+
+The review round's commit adds 24 lines and removes 6, in this report and the fragment. The reason for passing 400: the coefficient table (101 of the source lines, data copied from the source), the source excerpt, committed unchanged so that its hash can be checked, and the fixture, written by its generator. The code proper, `gravity.ts`, is 130 lines.
+
+## Review round
+
+The independent review found no defect in the code. It found two cases missing (a point below the reference sphere, and the table entry by entry against the excerpt), questioned the NOTICE entry's account of ICGEM's imprint, and found this report's line count counting only the implementer's commit. Commits: b05e951 (reference: excerpt, generator, fixture, failing test, NOTICE entry), b013c8d (implementation, report, fragment), 1098d2b (reference: the `below` block of the fixture and its generator lines, the two cases `below the reference sphere the series is still summed` and `every entry is the source's`, and NOTICE's imprint paragraph with the open question put to the owner). This round's commit changes only this report and the fragment: the two new cases' measurements, the run counts, the pull request's line count and its reason, and the extreme-distance line below. The code is unchanged; the two new cases pass on it as committed in b013c8d.
 
 ## Not checked
 
 - The agency's own terms for EGM2008: its page (earth-info.nima.mil, earth-info.nga.mil) could not be reached on 2026-11-27, as NOTICE.md says. The package is not to be published before they are read.
 - The full default, heavy and fleet suites (not selected for this change). No browser run: the app does not call the modules.
-- Points other than the fixture's, the 2,000 points of the zonal cases and the finite-difference stencils around the 16 points; in particular nothing below 300 km, below the reference sphere or beyond 35,786 km is compared with a reference.
+- Points other than the fixture's, the 2,000 points of the zonal cases and the finite-difference stencils around the 16 points; in particular nothing between the reference sphere and 300 km, and nothing beyond 35,786 km, is compared with a reference; below the sphere only the two points at 6,000 km and 3,000 km are.
+- At a finite but extreme distance the result has no meaning and nothing tests it: the reviewer measured NaN at |r| = 1e-100 m, where (R/r)^21 overflows (about 1e144 at 1 m), and 0 at 1e160 m. The task's "still summed and finite" is pinned at 6,000 km and 3,000 km only.
 - The zero-tide C̄(2,0) and any time-variable term: not part of this model choice.
 - Speed: not measured.
