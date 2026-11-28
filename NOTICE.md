@@ -235,3 +235,43 @@ Terms: see each source.
 | Re-entries of 1985–2004 with NORAD's element sets | `tests/fixtures/reentry/` | Re-entry dates: GCAT, CC BY 4.0. Element sets: J. McDowell's archive of historical element sets, only sets of NORAD origin before 2004, distributed without restriction; bundled with the owner's approval of 2026-09-27 | <https://planet4589.org/space/gcat/>, <https://planet4589.org/space/ele.html> |
 | Seven spheres: element sets, masses and sizes, re-entries | `tests/fixtures/space-weather/spheres.json` | Element sets: CelesTrak, terms: see source; masses and sizes: Gunter's Space Page, Wikipedia, NASA ILRS documents, terms: see source; re-entries: GCAT, CC BY 4.0 | See `tests/fixtures/space-weather/README.md` |
 | Rocket stages re-entered 2023–2025 | `tests/fixtures/reentry/stages.json` | GCAT, CC BY 4.0; CelesTrak's first element sets, terms: see source | See `tests/fixtures/space-weather/README.md` |
+| EGM2008 gravity model (tide free), the coefficients to degree and order 20 | `tests/fixtures/astro/gravity/EGM2008-to-20.gfc` (the head of `EGM2008.gfc` and its lines of degree 20 or less, unchanged); the source modules `src/astro/base/egm2008-20.ts` (the table) and `src/astro/base/gravity.ts` (the evaluation) | See "EGM2008" below | See "EGM2008" below |
+
+### EGM2008
+
+The Earth Gravitational Model 2008: Pavlis, N.K., S.A. Holmes, S.C. Kenyon, and J.K. Factor, *An
+Earth Gravitational Model to Degree 2160: EGM2008*, presented at the 2008 General Assembly of the
+European Geosciences Union, Vienna, Austria, April 13-18, 2008 (as the file's header gives it), for
+the U.S. National Geospatial-Intelligence Agency. Published in two places:
+
+- ICGEM, <https://icgem.gfz.de>, the "Static Models" table, entry EGM2008, file `EGM2008.gfc`.
+  No ICGEM page read (the table, the home page, the imprint, the FAQ) names a licence for the
+  model file itself. The imprint's "Copyright" paragraph says: texts and photos on the GFZ website
+  are protected by copyright; copying or printing these files is only permitted for private use;
+  all other forms of use, such as the reproduction, modification or use of graphics, audio
+  documents, video sequences and texts on the websites and in other electronic or printed
+  publications, for non-commercial or commercial purposes, even if not expressly marked as
+  copyright-protected, are not permitted without the prior written consent of the copyright
+  holder; content published under special licences is identified as such and may be used in
+  accordance with the terms of that licence. It then says that some of the data on the portal
+  originates from other sources, and that whoever wishes to use it should contact the owner of the
+  data for the terms of use or see the respective terms of use on their websites. Whether that
+  paragraph reaches the model file, whose header ICGEM formatted, is not settled here; it was put
+  to the repository's owner, together with the agency's terms, before this work was published
+  (see the end of this entry). The
+  home page asks that the service be cited as Ince, E. S., Barthelmes, F., Reißland, S., Elger,
+  K., Förste, C., Flechtner, F., Schuh, H. (2019): ICGEM – 15 years of successful collection and
+  distribution of global gravitational models, associated services and future plans. Earth System
+  Science Data, 11, pp. 647-674, doi:10.5194/essd-11-647-2019.
+- The agency's page as the file's header names it, `http://earth-info.nima.mil/GandG/`. It could
+  not be reached on 2026-11-27 or on 2026-11-28: earth-info.nima.mil has no DNS record, and
+  earth-info.nga.mil was unreachable (connection reset, or 503). The page of the model itself is
+  therefore still unread. The agency's main site was read on 2026-11-28. Its page "Privacy
+  Policy", <https://www.nga.mil/resources/Privacy_Policy.html>, says: "This website is provided
+  as a public service by NGA's Office of Corporate Communications. Information presented on this
+  website is considered public information and may be distributed or copied unless otherwise
+  specified. Use of appropriate byline/photo/image credits is requested." That sentence is about
+  www.nga.mil; whether the model's own page specifies otherwise is not known here. On 2026-11-28
+  the repository's owner ruled that this work be published on that reading, with the model's own
+  page still unread (`docs/DECISIONS.md`, "Decided 2026-11-28"). If that page is later found to say
+  otherwise, the excerpt and the table are what would have to change.
