@@ -106,37 +106,215 @@ Each row gives the arithmetic term by term: the allowance, then one product of r
 | `station` | B | J2 | 3 × (1e-3 + 9.7e-9 × 307700) | 0.0120 | 3 × (1e-6 + 9.7e-9 × 618) | 2.10e-5 |
 | `station` | C | J2, rest of field | 3 × (1e-3 + 9.7e-9 × 307700 + 9.7e-9 × 13420) | 0.0123 | 3 × (1e-6 + 9.7e-9 × 618 + 9.7e-9 × 14.6) | 2.14e-5 |
 | `station` | D | J2, rest of field, Sun and Moon | 3 × (1e-3 + 9.7e-9 × 307700 + 9.7e-9 × 13420 + 2.0e-4 × 100.1) | 0.0724 | 3 × (1e-6 + 9.7e-9 × 618 + 9.7e-9 × 14.6 + 2.0e-4 × 0.11) | 8.74e-5 |
-| `station` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 307700 + 9.7e-9 × 13420 + 2.0e-4 × 100.1 + 1.63e-3 × 5.13) | provisional 0.0975 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 618 + 9.7e-9 × 14.6 + 2.0e-4 × 0.11 + 1.63e-3 × 5.8e-3) | provisional 1.16e-4 (allowance taken as 1e-6 m/s) |
-| `station` | F | J2, rest of field, Sun and Moon, radiation, drag | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 307700 + 9.7e-9 × 13420 + 2.0e-4 × 100.1 + 1.63e-3 × 5.13 + 1e-5 × 17390) | provisional 0.619 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 618 + 9.7e-9 × 14.6 + 2.0e-4 × 0.11 + 1.63e-3 × 5.8e-3 + 1e-5 × 19.6) | provisional 7.04e-4 (allowance taken as 1e-6 m/s) |
+| `station` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × 0.1427) = 0.4282 + 9.7e-9 × 307700 + 9.7e-9 × 13420 + 2.0e-4 × 100.1 + 1.63e-3 × 5.13) | 1.38 (allowance 0.4282 m, filled in at Step 5; provisional value was 0.0975) | 3 × (max(1e-6, 3 × 1.6158e-4) = 4.8475e-4 + 9.7e-9 × 618 + 9.7e-9 × 14.6 + 2.0e-4 × 0.11 + 1.63e-3 × 5.8e-3) | 1.57e-3 (allowance 4.8475e-4 m/s, filled in at Step 5; provisional value was 1.16e-4) |
+| `station` | F | J2, rest of field, Sun and Moon, radiation, drag | 3 × (max(1e-3, 3 × 0.0469) = 0.1407 + 9.7e-9 × 307700 + 9.7e-9 × 13420 + 2.0e-4 × 100.1 + 1.63e-3 × 5.13 + 1e-5 × 17390) | 1.04 (allowance 0.1407 m, filled in at Step 5; provisional value was 0.619) | 3 × (max(1e-6, 3 × 5.3146e-5) = 1.5944e-4 + 9.7e-9 × 618 + 9.7e-9 × 14.6 + 2.0e-4 × 0.11 + 1.63e-3 × 5.8e-3 + 1e-5 × 19.6) | 1.18e-3 (allowance 1.5944e-4 m/s, filled in at Step 5; provisional value was 7.04e-4) |
 | `sun-synchronous` | A | two-body only | 3 × (1e-3) | 3.00e-3 | 3 × (1e-6) | 3.00e-6 |
 | `sun-synchronous` | B | J2 | 3 × (1e-3 + 9.7e-9 × 2066000) | 0.0631 | 3 × (1e-6 + 9.7e-9 × 2180) | 6.64e-5 |
 | `sun-synchronous` | C | J2, rest of field | 3 × (1e-3 + 9.7e-9 × 2066000 + 9.7e-9 × 15300) | 0.0636 | 3 × (1e-6 + 9.7e-9 × 2180 + 9.7e-9 × 15.6) | 6.69e-5 |
 | `sun-synchronous` | D | J2, rest of field, Sun and Moon | 3 × (1e-3 + 9.7e-9 × 2066000 + 9.7e-9 × 15300 + 2.0e-4 × 67.2) | 0.104 | 3 × (1e-6 + 9.7e-9 × 2180 + 9.7e-9 × 15.6 + 2.0e-4 × 0.066) | 1.06e-4 |
-| `sun-synchronous` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 2066000 + 9.7e-9 × 15300 + 2.0e-4 × 67.2 + 1.7e-5 × 1.93) | provisional 0.104 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 2180 + 9.7e-9 × 15.6 + 2.0e-4 × 0.066 + 1.7e-5 × 2.5e-3) | provisional 1.07e-4 (allowance taken as 1e-6 m/s) |
+| `sun-synchronous` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × 1.3281e-5) = 1e-3 + 9.7e-9 × 2066000 + 9.7e-9 × 15300 + 2.0e-4 × 67.2 + 1.7e-5 × 1.93) | 0.104 (allowance 1e-3 m, filled in at Step 5; provisional value was 0.104) | 3 × (max(1e-6, 3 × 1.4166e-8) = 1e-6 + 9.7e-9 × 2180 + 9.7e-9 × 15.6 + 2.0e-4 × 0.066 + 1.7e-5 × 2.5e-3) | 1.07e-4 (allowance 1e-6 m/s, filled in at Step 5; provisional value was 1.07e-4) |
 | `gps` | A | two-body only | 3 × (1e-3) | 3.00e-3 | 3 × (1e-6) | 3.00e-6 |
 | `gps` | B | J2 | 3 × (1e-3 + 9.7e-9 × 59950) | 4.74e-3 | 3 × (1e-6 + 9.7e-9 × 8.14) | 3.24e-6 |
 | `gps` | C | J2, rest of field | 3 × (1e-3 + 9.7e-9 × 59950 + 9.7e-9 × 1701) | 4.79e-3 | 3 × (1e-6 + 9.7e-9 × 8.14 + 9.7e-9 × 0.236) | 3.24e-6 |
 | `gps` | D | J2, rest of field, Sun and Moon | 3 × (1e-3 + 9.7e-9 × 59950 + 9.7e-9 × 1701 + 2.0e-4 × 8541) | 5.13 | 3 × (1e-6 + 9.7e-9 × 8.14 + 9.7e-9 × 0.236 + 2.0e-4 × 1.32) | 7.95e-4 |
-| `gps` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 59950 + 9.7e-9 × 1701 + 2.0e-4 × 8541 + 1.7e-5 × 505) | provisional 5.16 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 8.14 + 9.7e-9 × 0.236 + 2.0e-4 × 1.32 + 1.7e-5 × 0.056) | provisional 7.98e-4 (allowance taken as 1e-6 m/s) |
+| `gps` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × 4.6959e-6) = 1e-3 + 9.7e-9 × 59950 + 9.7e-9 × 1701 + 2.0e-4 × 8541 + 1.7e-5 × 505) | 5.16 (allowance 1e-3 m, filled in at Step 5; provisional value was 5.16) | 3 × (max(1e-6, 3 × 6.7922e-10) = 1e-6 + 9.7e-9 × 8.14 + 9.7e-9 × 0.236 + 2.0e-4 × 1.32 + 1.7e-5 × 0.056) | 7.98e-4 (allowance 1e-6 m/s, filled in at Step 5; provisional value was 7.98e-4) |
 | `geostationary` | A | two-body only | 3 × (1e-3) | 3.00e-3 | 3 × (1e-6) | 3.00e-6 |
 | `geostationary` | B | J2 | 3 × (1e-3 + 9.7e-9 × 59040) | 4.72e-3 | 3 × (1e-6 + 9.7e-9 × 4.31) | 3.13e-6 |
 | `geostationary` | C | J2, rest of field | 3 × (1e-3 + 9.7e-9 × 59040 + 9.7e-9 × 5599) | 4.88e-3 | 3 × (1e-6 + 9.7e-9 × 4.31 + 9.7e-9 × 0.407) | 3.14e-6 |
 | `geostationary` | D | J2, rest of field, Sun and Moon | 3 × (1e-3 + 9.7e-9 × 59040 + 9.7e-9 × 5599 + 2.0e-4 × 20840) | 12.5 | 3 × (1e-6 + 9.7e-9 × 4.31 + 9.7e-9 × 0.407 + 2.0e-4 × 1.58) | 9.51e-4 |
-| `geostationary` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 59040 + 9.7e-9 × 5599 + 2.0e-4 × 20840 + 1.52e-3 × 1382) | provisional 18.8 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 4.31 + 9.7e-9 × 0.407 + 2.0e-4 × 1.58 + 1.52e-3 × 0.077) | provisional 1.30e-3 (allowance taken as 1e-6 m/s) |
+| `geostationary` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × 7.0451e-5) = 1e-3 + 9.7e-9 × 59040 + 9.7e-9 × 5599 + 2.0e-4 × 20840 + 1.52e-3 × 1382) | 18.8 (allowance 1e-3 m, filled in at Step 5; provisional value was 18.8) | 3 × (max(1e-6, 3 × 5.5846e-9) = 1e-6 + 9.7e-9 × 4.31 + 9.7e-9 × 0.407 + 2.0e-4 × 1.58 + 1.52e-3 × 0.077) | 1.30e-3 (allowance 1e-6 m/s, filled in at Step 5; provisional value was 1.30e-3) |
 | `transfer` | A | two-body only | 3 × (1e-3) | 3.00e-3 | 3 × (1e-6) | 3.00e-6 |
 | `transfer` | B | J2 | 3 × (1e-3 + 9.7e-9 × 2075000) | 0.0634 | 3 × (1e-6 + 9.7e-9 × 238) | 9.93e-6 |
 | `transfer` | C | J2, rest of field | 3 × (1e-3 + 9.7e-9 × 2075000 + 9.7e-9 × 10890) | 0.0637 | 3 × (1e-6 + 9.7e-9 × 238 + 9.7e-9 × 1.46) | 9.97e-6 |
 | `transfer` | D | J2, rest of field, Sun and Moon | 3 × (1e-3 + 9.7e-9 × 2075000 + 9.7e-9 × 10890 + 2.0e-4 × 6284) | 3.83 | 3 × (1e-6 + 9.7e-9 × 238 + 9.7e-9 × 1.46 + 2.0e-4 × 0.944) | 5.76e-4 |
-| `transfer` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 2075000 + 9.7e-9 × 10890 + 2.0e-4 × 6284 + 2.06e-4 × 91.8) | provisional 3.89 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 238 + 9.7e-9 × 1.46 + 2.0e-4 × 0.944 + 2.06e-4 × 0.022) | provisional 5.90e-4 (allowance taken as 1e-6 m/s) |
-| `transfer` | F | J2, rest of field, Sun and Moon, radiation, drag | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 2075000 + 9.7e-9 × 10890 + 2.0e-4 × 6284 + 2.06e-4 × 91.8 + 1e-5 × 13080) | provisional 4.28 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 238 + 9.7e-9 × 1.46 + 2.0e-4 × 0.944 + 2.06e-4 × 0.022 + 1e-5 × 1.65) | provisional 6.39e-4 (allowance taken as 1e-6 m/s) |
+| `transfer` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × 0.05316) = 0.1595 + 9.7e-9 × 2075000 + 9.7e-9 × 10890 + 2.0e-4 × 6284 + 2.06e-4 × 91.8) | 4.37 (allowance 0.1595 m, filled in at Step 5; provisional value was 3.89) | 3 × (max(1e-6, 3 × 6.5054e-6) = 1.9516e-5 + 9.7e-9 × 238 + 9.7e-9 × 1.46 + 2.0e-4 × 0.944 + 2.06e-4 × 0.022) | 6.46e-4 (allowance 1.9516e-5 m/s, filled in at Step 5; provisional value was 5.90e-4) |
+| `transfer` | F | J2, rest of field, Sun and Moon, radiation, drag | 3 × (max(1e-3, 3 × 0.06747) = 0.2024 + 9.7e-9 × 2075000 + 9.7e-9 × 10890 + 2.0e-4 × 6284 + 2.06e-4 × 91.8 + 1e-5 × 13080) | 4.89 (allowance 0.2024 m, filled in at Step 5; provisional value was 4.28) | 3 × (max(1e-6, 3 × 8.3179e-6) = 2.4954e-5 + 9.7e-9 × 238 + 9.7e-9 × 1.46 + 2.0e-4 × 0.944 + 2.06e-4 × 0.022 + 1e-5 × 1.65) | 7.11e-4 (allowance 2.4954e-5 m/s, filled in at Step 5; provisional value was 6.39e-4) |
 | `molniya` | A | two-body only | 3 × (1e-3) | 3.00e-3 | 3 × (1e-6) | 3.00e-6 |
 | `molniya` | B | J2 | 3 × (1e-3 + 9.7e-9 × 100600) | 5.93e-3 | 3 × (1e-6 + 9.7e-9 × 7.53) | 3.22e-6 |
 | `molniya` | C | J2, rest of field | 3 × (1e-3 + 9.7e-9 × 100600 + 9.7e-9 × 1393) | 5.97e-3 | 3 × (1e-6 + 9.7e-9 × 7.53 + 9.7e-9 × 0.0154) | 3.22e-6 |
 | `molniya` | D | J2, rest of field, Sun and Moon | 3 × (1e-3 + 9.7e-9 × 100600 + 9.7e-9 × 1393 + 2.0e-4 × 2600) | 1.57 | 3 × (1e-6 + 9.7e-9 × 7.53 + 9.7e-9 × 0.0154 + 2.0e-4 × 0.335) | 2.04e-4 |
-| `molniya` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × noise) + 9.7e-9 × 100600 + 9.7e-9 × 1393 + 2.0e-4 × 2600 + 1.7e-5 × 77.4) | provisional 1.57 (allowance taken as 1e-3 m) | 3 × (max(1e-6, 3 × noise) + 9.7e-9 × 7.53 + 9.7e-9 × 0.0154 + 2.0e-4 × 0.335 + 1.7e-5 × 7.2e-3) | provisional 2.05e-4 (allowance taken as 1e-6 m/s) |
+| `molniya` | E | J2, rest of field, Sun and Moon, radiation | 3 × (max(1e-3, 3 × 9.1439e-6) = 1e-3 + 9.7e-9 × 100600 + 9.7e-9 × 1393 + 2.0e-4 × 2600 + 1.7e-5 × 77.4) | 1.57 (allowance 1e-3 m, filled in at Step 5; provisional value was 1.57) | 3 × (max(1e-6, 3 × 9.4821e-10) = 1e-6 + 9.7e-9 × 7.53 + 9.7e-9 × 0.0154 + 2.0e-4 × 0.335 + 1.7e-5 × 7.2e-3) | 2.05e-4 (allowance 1e-6 m/s, filled in at Step 5; provisional value was 2.05e-4) |
 
 ### Assumed of the propagator
 
 - The propagator is given the reference's own GM of the Sun and of the Moon, and its radiation pressure at one astronomical unit, which the fixture carries. Where W-O chooses another constant for the app (D-41), the difference is a known offset that W-O computes; it is not part of this budget.
 - The field, its constants and coefficients, the spacecraft (mass, areas, coefficients), the Earth ellipsoid and the exponential atmosphere are the same on both sides and add nothing, as the rule states.
 - The propagator's own step error is W-O's to keep inside the allowance for the two integrations, shown by halving its tolerance.
+
+## The reference (added by the reference author, after the budget was committed)
+
+Everything below was produced after the budget above was committed (commit `edda7a0`). The only change made to the budget is the one its rule leaves open: the allowance for the two integrations of the eight E and F rows, and their bounds, are filled in from the stored noise; each of those cells keeps the provisional value it replaced.
+
+### What was built
+
+- **Generator:** `tests/fixtures/astro/trajectories/make_trajectories.py <orekit-data zip> <scratch folder>`, with `requirements-orekit.txt` (pins `orekit_jpype==13.1.9.0` and `jpype1==1.7.1`, and includes `../requirements.txt`) and a `README.md` on the environment, the data set and how it is checked.
+- **Versions** (read from the running environment and written into every fixture): Orekit 13.1.9 (the jar the classes were loaded from), Hipparchus 4.0.3, `orekit_jpype` 13.1.9.0, `jpype1` 1.7.1, Java 21.0.13.1, pyerfa 2.0.1.5; Python 3.13.18.
+- **The data set:** `orekit-data` at commit `2d6edc9118983d95c51303df05db16ada90b7ee2`, fetched with plain `curl -L` as the archive of that commit. The generator reads the archive's comment and stops unless it is the commit id (it is). The archive fetched on 2026-11-28 has 21,179,832 bytes and SHA-256 `70c5b18fd33ac5f7131fd9442863910efb28056ab0b00c7633847e4a474a108c`, not the plan's 21,153,768 bytes and `a61e1384…`. The difference is the packing, not the content as far as the sizes show: the plan's archive was `orekit-data-main.zip`, whose top folder `orekit-data-main` is 36 characters shorter than `orekit-data-<commit>`, and 36 characters × 2 headers × 362 entries = 26,064 bytes, exactly the difference. Because the archive's bytes depend on how the host packs it, the fixtures also carry `contentSha256`, a hash of the files with the top folder removed (`4c509a3c…22e5e2`, 352 files), which any later archive of the same commit should reproduce.
+- **The field:** PF-13's excerpt `tests/fixtures/astro/gravity/EGM2008-to-20.gfc` (checked by its SHA-256) is copied to the scratch folder with `max_degree` rewritten to 20, under a name no file of the data set has (`pf16-egm2008-to-20.gfc`); the potential readers are cleared and `ICGEMFormatReader('pf16-egm2008-to-20.gfc', False)` added. Both providers (degree 20 order 20, and degree 2 order 0) report GM 398600441500000.0, radius 6378136.3 and `TIDE_FREE`, asserted.
+- **The trajectories:** for each orbit and level, a `NumericalPropagator` with `DormandPrince853Integrator(1e-3, 300, …)`, `NumericalPropagator.tolerances(1e-9, orbit, CARTESIAN)`, Cartesian orbit type, `mu` the field's GM, mass 1,000 kg. The hourly states are written by a fixed-step handler (every 3,600 s, from the integrator's own interpolation) on the run at 1e-9 m; its last state is asserted equal to the state `propagate` returns. The same level is run again at 1e-7 m and `noise` is the distance between the two end states, in position and in velocity.
+- **The fixtures**, in bytes: `orekit-station.json` 27,507; `orekit-sun-synchronous.json` 23,340; `orekit-gps.json` 62,346; `orekit-geostationary.json` 62,351; `orekit-transfer.json` 50,566; `orekit-molniya.json` 42,593; `orekit-ties.json` 103,099. Together 371,802 bytes, well under the 1.5 MB at which this package was to stop.
+- **Reproducible:** the generator was run twice on the final script; the seven JSON files were byte-identical between the runs, and so was everything it prints. Nothing in it is random or depends on the clock. One field would change on another machine without anything else changing: `versions.java`, the Java runtime's version string.
+- **The test:** `tests/astro-trajectories.test.ts`, the seven cases of Step 3.
+
+### The constants of item iv
+
+| Constant | Value | Read from |
+|---|---|---|
+| GM of the Sun | 1.3271244004127946e20 m³/s² | the object: `CelestialBodyFactory.getSun().getGM()` (DE-440 file of the data set) |
+| GM of the Moon | 4.902800118457551e12 m³/s² | the object: `CelestialBodyFactory.getMoon().getGM()` |
+| Reference distance | 149,597,870,000 m (700 m short of the astronomical unit) | the class: `SolarRadiationPressure.D_REF`, a private static field read by reflection |
+| Reference pressure | 4.56e-6 N/m² at that distance | the class: `SolarRadiationPressure.P_REF`, read by reflection |
+| kRef = P_REF·D_REF² | 1.0205062355092827e17 N | the force object's field `kRef`; also measured from the acceleration on a sunlit state, 1.0205062355092829e17 (2e-16 apart) |
+| Sun radius used for the shadow | 695,700,000 m | the force object's occultation engine, `getOccultedRadius()` |
+| Occulting body | the ellipsoid 6,378,137 m, flattening 1/298.257223563 | the force object's occultation engine, `getOcculting()` |
+| Shadow model | conical, umbra and penumbra, the Earth the only occulting body; the lighting ratio is 1 minus the overlap of the Earth's and the Sun's apparent discs over the Sun's disc, with the Earth's limb taken on the ellipsoid | quoted from the documentation and source of the pinned version (`SolarRadiationPressure.java`, `OccultationEngine.java` at the tag 13.1.9 on gitlab.orekit.org), not from an object |
+
+### The ties against their bounds
+
+| Case | Bound | Worst measured |
+|---|---|---|
+| two-body: the reference is a Kepler orbit (level A, every stored time, against `keplerUniversal` with GM 3.986004415e14) | 1e-3 m, 1e-6 m/s | 9.02e-6 m (`molniya`), 8.57e-9 m/s (`station`) |
+| the field: Orekit's acceleration equals the base's (200 points) | 1e-10 relative | 3.92e-16 |
+| the frames: Orekit's Earth-fixed frame against the base's (73 instants) | 9.7e-9 rad (2 mas) | 2.54e-9 rad (0.524 mas) |
+| the Sun and the Moon: direction (73 instants) | 0.01° each | Sun 0.00128°, Moon 0.000628° |
+| the Sun and the Moon: distance | 0.1 % Sun, 0.05 % Moon | Sun 8.0e-5 %, Moon 9.3e-4 % |
+| the reference is steady | 1e-3 m at A to D, 0.5 m at E and F | 3.64e-5 m (`transfer` D); 0.143 m (`station` E) |
+| the node moves as J2 says (`station`, level B, one day) | within 1 % of the secular rate | −5.01396° against −5.00233°, +0.233 % |
+| the files are whole | exact | all fields as the table; 25, 73 or 49 states of six finite numbers in every level |
+
+Level A worst per orbit, position and velocity: `station` 7.48e-6 m, 8.57e-9 m/s; `sun-synchronous` 9.10e-7 m, 8.91e-10 m/s; `gps` 2.27e-6 m, 3.32e-10 m/s; `geostationary` 6.47e-6 m, 4.65e-10 m/s; `transfer` 2.40e-6 m, 2.25e-9 m/s; `molniya` 9.02e-6 m, 6.09e-9 m/s. These include the error of the integrator's interpolation at the hourly states.
+
+### The noise of each trajectory
+
+The distance between the end states at 1e-7 m and at 1e-9 m, as stored in `noise`.
+
+| Orbit | Level | Noise in position (m) | Noise in velocity (m/s) |
+|---|---|---|---|
+| `station` | A | 3.442e-6 | 3.934e-9 |
+| `station` | B | 2.960e-6 | 3.441e-9 |
+| `station` | C | 3.240e-5 | 3.663e-8 |
+| `station` | D | 2.199e-5 | 2.477e-8 |
+| `station` | E | 1.427e-1 | 1.616e-4 |
+| `station` | F | 4.690e-2 | 5.315e-5 |
+| `sun-synchronous` | A | 1.473e-6 | 1.494e-9 |
+| `sun-synchronous` | B | 2.491e-6 | 2.846e-9 |
+| `sun-synchronous` | C | 1.173e-5 | 1.250e-8 |
+| `sun-synchronous` | D | 2.954e-6 | 3.285e-9 |
+| `sun-synchronous` | E | 1.328e-5 | 1.417e-8 |
+| `gps` | A | 2.833e-6 | 4.357e-10 |
+| `gps` | B | 1.606e-6 | 2.624e-10 |
+| `gps` | C | 3.757e-6 | 5.589e-10 |
+| `gps` | D | 4.627e-6 | 6.849e-10 |
+| `gps` | E | 4.696e-6 | 6.792e-10 |
+| `geostationary` | A | 4.587e-6 | 3.336e-10 |
+| `geostationary` | B | 1.511e-6 | 1.052e-10 |
+| `geostationary` | C | 2.060e-7 | 7.308e-12 |
+| `geostationary` | D | 1.733e-6 | 1.398e-10 |
+| `geostationary` | E | 7.045e-5 | 5.585e-9 |
+| `transfer` | A | 2.832e-5 | 2.537e-9 |
+| `transfer` | B | 3.210e-5 | 2.978e-9 |
+| `transfer` | C | 2.681e-5 | 2.292e-9 |
+| `transfer` | D | 3.641e-5 | 3.576e-9 |
+| `transfer` | E | 5.316e-2 | 6.505e-6 |
+| `transfer` | F | 6.747e-2 | 8.318e-6 |
+| `molniya` | A | 1.359e-5 | 1.467e-9 |
+| `molniya` | B | 8.621e-6 | 8.958e-10 |
+| `molniya` | C | 1.359e-5 | 1.495e-9 |
+| `molniya` | D | 1.337e-5 | 1.455e-9 |
+| `molniya` | E | 9.144e-6 | 9.482e-10 |
+
+The largest noise at levels A to D is 3.64e-5 m (`transfer` D); at E and F it is 0.143 m and 1.62e-4 m/s (`station` E), then 0.0675 m (`transfer` F), 0.0532 m (`transfer` E) and 0.0469 m (`station` F). The other four orbits stay under 7.1e-5 m with radiation pressure on: they are either not eclipsed or, for `geostationary`, cross the penumbra slowly.
+
+### The integration allowance of the E and F rows
+
+By the budget's rule, `max(1e-3 m, 3 × noise)` in position and `max(1e-6 m/s, 3 × noise)` in velocity, with the stored noise; the bound is then the budget's arithmetic with that allowance. The table of bounds above now carries these figures.
+
+| Orbit | Level | Allowance, position (m) | Final position bound (m) | Allowance, velocity (m/s) | Final velocity bound (m/s) |
+|---|---|---|---|---|---|
+| `station` | E | 3 × 0.1427 = 0.4282 | 1.38 (provisional 0.0975) | 3 × 1.6158e-4 = 4.8475e-4 | 1.57e-3 (provisional 1.16e-4) |
+| `station` | F | 3 × 0.0469 = 0.1407 | 1.04 (provisional 0.619) | 3 × 5.3146e-5 = 1.5944e-4 | 1.18e-3 (provisional 7.04e-4) |
+| `sun-synchronous` | E | 1e-3 (3 × noise is 3.98e-5) | 0.104 | 1e-6 | 1.07e-4 |
+| `gps` | E | 1e-3 (3 × noise is 1.41e-5) | 5.16 | 1e-6 | 7.98e-4 |
+| `geostationary` | E | 1e-3 (3 × noise is 2.11e-4) | 18.8 | 1e-6 | 1.30e-3 |
+| `transfer` | E | 3 × 0.05316 = 0.1595 | 4.37 (provisional 3.89) | 3 × 6.5054e-6 = 1.9516e-5 | 6.46e-4 (provisional 5.90e-4) |
+| `transfer` | F | 3 × 0.06747 = 0.2024 | 4.89 (provisional 4.28) | 3 × 8.3179e-6 = 2.4954e-5 | 7.11e-4 (provisional 6.39e-4) |
+| `molniya` | E | 1e-3 (3 × noise is 2.74e-5) | 1.57 | 1e-6 | 2.05e-4 |
+
+### Is the stored noise under a hundredth of the row's bound?
+
+The test is on the position bound, as Step 5 asks; the velocity ratio is given beside it for information and gives the same answer on every row.
+
+| Orbit | Level | Position bound (m) | Noise / bound | Under a hundredth? | Velocity bound (m/s) | Noise / bound (velocity, for information) |
+|---|---|---|---|---|---|---|
+| `station` | A | 0.003 | 1.15e-3 | yes | 3e-6 | 1.31e-3 |
+| `station` | B | 0.012 | 2.48e-4 | yes | 2.1e-5 | 1.64e-4 |
+| `station` | C | 0.0123 | 2.62e-3 | yes | 2.14e-5 | 1.71e-3 |
+| `station` | D | 0.0724 | 3.04e-4 | yes | 8.74e-5 | 2.83e-4 |
+| `station` | E | 1.38 | 1.03e-1 | **no: not usable as it stands** (0.1427 m against a hundredth of 1.38 m, 0.0138 m) | 0.00157 | 1.03e-1 |
+| `station` | F | 1.04 | 4.52e-2 | **no: not usable as it stands** (0.0469 m against a hundredth of 1.04 m, 0.0104 m) | 0.00118 | 4.51e-2 |
+| `sun-synchronous` | A | 0.003 | 4.91e-4 | yes | 3e-6 | 4.98e-4 |
+| `sun-synchronous` | B | 0.0631 | 3.95e-5 | yes | 6.64e-5 | 4.28e-5 |
+| `sun-synchronous` | C | 0.0636 | 1.84e-4 | yes | 6.69e-5 | 1.87e-4 |
+| `sun-synchronous` | D | 0.104 | 2.84e-5 | yes | 0.000106 | 3.08e-5 |
+| `sun-synchronous` | E | 0.104 | 1.28e-4 | yes | 0.000107 | 1.33e-4 |
+| `gps` | A | 0.003 | 9.44e-4 | yes | 3e-6 | 1.45e-4 |
+| `gps` | B | 0.00474 | 3.39e-4 | yes | 3.24e-6 | 8.11e-5 |
+| `gps` | C | 0.00479 | 7.84e-4 | yes | 3.24e-6 | 1.72e-4 |
+| `gps` | D | 5.13 | 9.02e-7 | yes | 0.000795 | 8.61e-7 |
+| `gps` | E | 5.16 | 9.11e-7 | yes | 0.000798 | 8.51e-7 |
+| `geostationary` | A | 0.003 | 1.53e-3 | yes | 3e-6 | 1.11e-4 |
+| `geostationary` | B | 0.00472 | 3.20e-4 | yes | 3.13e-6 | 3.37e-5 |
+| `geostationary` | C | 0.00488 | 4.22e-5 | yes | 3.14e-6 | 2.33e-6 |
+| `geostationary` | D | 12.5 | 1.39e-7 | yes | 0.000951 | 1.47e-7 |
+| `geostationary` | E | 18.8 | 3.75e-6 | yes | 0.0013 | 4.29e-6 |
+| `transfer` | A | 0.003 | 9.44e-3 | yes | 3e-6 | 8.46e-4 |
+| `transfer` | B | 0.0634 | 5.06e-4 | yes | 9.93e-6 | 3.00e-4 |
+| `transfer` | C | 0.0637 | 4.21e-4 | yes | 9.97e-6 | 2.30e-4 |
+| `transfer` | D | 3.83 | 9.50e-6 | yes | 0.000576 | 6.20e-6 |
+| `transfer` | E | 4.37 | 1.22e-2 | **no: not usable as it stands** (0.05316 m against a hundredth of 4.37 m, 0.0437 m) | 0.000646 | 1.01e-2 |
+| `transfer` | F | 4.89 | 1.38e-2 | **no: not usable as it stands** (0.06747 m against a hundredth of 4.89 m, 0.0489 m) | 0.000711 | 1.17e-2 |
+| `molniya` | A | 0.003 | 4.53e-3 | yes | 3e-6 | 4.89e-4 |
+| `molniya` | B | 0.00593 | 1.45e-3 | yes | 3.22e-6 | 2.78e-4 |
+| `molniya` | C | 0.00597 | 2.28e-3 | yes | 3.22e-6 | 4.64e-4 |
+| `molniya` | D | 1.57 | 8.54e-6 | yes | 0.000204 | 7.12e-6 |
+| `molniya` | E | 1.57 | 5.82e-6 | yes | 0.000205 | 4.63e-6 |
+
+Four rows are **not usable as it stands**: `station` E (the noise is 10.3 % of the bound), `station` F (4.5 %), `transfer` E (1.22 %) and `transfer` F (1.38 %). They are the two low-perigee orbits with radiation pressure on, which the pre-check had already named: the force switches at the edge of the Earth's shadow and the integrator's error there depends on where its steps fall. Under the rule, once the allowance is 3 × noise, a row passes only if the sum of its other terms is more than about 10 times the allowance (noise < 3 × (3 × noise + T) / 100 needs T > 30.3 × noise); on `transfer` that sum is 8.1 (E) and 7.1 (F) times the allowance, on `station` 0.07 (E) and 1.5 (F) times. What would make these rows usable (event detection of the shadow edges in the reference, or a tighter tolerance at levels E and F) is a change to the task's integration settings and is not made here. The other 28 rows are under a hundredth, the largest ratio being 9.4e-3 (`transfer` A).
+
+### The shadow: does the reference agree with the budget's geometry?
+
+The generator runs level E once more for each orbit with two `EclipseDetector`s (penumbra and umbra, Orekit's `OccultationEngine` with the Sun's radius 695,700 km and the same ellipsoid, a check every 10 s) and prints the result. This run is separate from the stored one, because event detection changes the integrator's steps.
+
+| Orbit | Budget (geometry alone) | Orekit along level E | Agrees |
+|---|---|---|---|
+| `station` | eclipsed; 32 crossings of the penumbra of 8.66 s; fraction 3.209e-3 | eclipsed; 32 penumbra crossings, 273.5 s in penumbra (8.5 s each), 34,099.5 s in umbra; fraction 3.165e-3 | yes |
+| `sun-synchronous` | not eclipsed (11° of margin) | no event in the day | yes |
+| `gps` | not eclipsed (27° of margin) | no event in the three days | yes |
+| `geostationary` | eclipsed; 6 crossings of 129.5 s; fraction 2.998e-3 | eclipsed; 6 crossings, 774.1 s in penumbra (129 s each), 12,086.5 s in umbra; fraction 2.987e-3 | yes |
+| `transfer` | eclipsed, starting in the shadow; 9 crossings in the span, counted as 10 of 6.5 s; fraction 3.762e-4 | eclipsed, in the shadow at the epoch; 9 crossings, 51.3 s in penumbra (5.7 s each), 6,072.2 s in umbra; fraction 2.966e-4 | yes |
+| `molniya` | not eclipsed (smallest gap 1.08° against 0.267°) | no event in the two days | yes |
+
+On every orbit the reference agrees with the budget on whether the orbit is eclipsed, and on the eclipsed ones the budget's fraction is at or above Orekit's, as its rounding meant it to be.
+
+### The two deliberate breaks
+
+Both were made on the test's own inputs, run, recorded and undone; `git diff` shows no trace of them.
+
+1. **UT1 − UTC = 0 in the frames tie** (`framesAt(s.utc, { dut1: 0, … })`): the case "the frames: Orekit's Earth-fixed frame against the base's" failed, first at the epoch with 6.76e-7 rad against 9.7e-9; all 73 instants exceed the bound, the worst by 7.70e-7 rad (159 mas). Orekit's UT1 − UTC is −0.0093 s there. The other six cases passed.
+2. **The field tie given a field with the app's `R_EARTH`** (`{ ...EGM2008_20, radius: 6378137 }`, `R_EARTH` imported from `src/physics/constants`): the case "the field: Orekit's acceleration equals the base's" failed, first at point 1 with 2.25e-10 against 1e-10; 82 of the 200 points exceed the bound, the worst by 5.6e-10. The other six cases passed. This break is the weaker of the two: a radius 0.7 m larger scales each degree-n term by (1 + 1.10e-7)ⁿ, and the non-central terms are about a thousandth of the total, so the total moves by a few times 1e-10; it fails, but by a factor of 5.6 at worst.
+
+### The runs
+
+- The generator: two runs of the final script, byte-identical outputs (seven files) and identical printed summaries; each about 20 s.
+- `npx vitest run tests/astro-trajectories.test.ts`: 7 of 7 passed.
+- Before hand-off, once: `npm run -s typecheck` passed; `git diff --name-only origin/main...HEAD` with the uncommitted files, through `node scripts/verification/select-checks.mjs --stdin`, listed the commands typecheck, `npx vite build` and `node scripts/bundle-budget.mjs`, and nine unit files. The build passed and `bundle budget: ok`. The nine unit files (`architecture`, `astro-frames`, `astro-geodesy`, `astro-gravity`, `astro-kepler`, `astro-sun-moon`, `astro-time`, `astro-trajectories`, `repo-hygiene`): 95 of 95 tests passed. No browser, heavy or fleet check was selected.
+
+### Not checked
+
+- **Item iv, which constants came from where.** The two GMs, the reference distance and pressure, kRef, the Sun's radius and the occulting ellipsoid were read from the objects (two of them, `D_REF` and `P_REF`, by reflection on private static fields of the class). The description of the shadow model is quoted from the source and its documentation comments at the tag 13.1.9, not from an object; the masking-ratio function itself is private and was not called. The two GMs were not compared by me with JPL's published DE440 constants.
+- **The archive.** The archive the plan describes (`orekit-data-main.zip`, 21,153,768 bytes, `a61e1384…`) was not fetched; the one used is the per-commit archive, checked by its comment. That the two hold the same files is inferred from the size difference alone, which matches the renamed top folder exactly; no hash of the plan's archive's contents exists to compare with.
+- **The Earth-orientation data** Orekit read were not compared with the IERS files directly; the frames tie compares only the rotation given Orekit's own UT1 − UTC and pole.
+- **The hourly states** come from the integrator's interpolation, not from steps that land on the hour. Its error is not measured on its own; at level A it is inside the 9.0e-6 m the Kepler tie measured.
+- **`molniya`'s margin to the shadow** was not measured on Orekit's side: only that no eclipse event happened in the two days. The `EclipseDetector`s check every 10 s, so a grazing passage of the penumbra shorter than that could have been missed; with the budget's margin of 1.08° none is expected, but the gap was not measured.
+- **The noise as a measure of the reference's error.** The noise is the difference between two tolerances, as the task defines it; whether the 1e-9 m run is itself within that difference of the exact solution of the model was not tested apart, except at level A against Kepler.
+- **Velocity in the usable check.** The rule names the position bound; the velocity ratios are given and agree, but no rule applies to them.
