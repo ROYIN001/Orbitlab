@@ -107,6 +107,8 @@ export function fieldPotential(f: GravityField, r: V3, degree?: number, order?: 
 | `acceleration equals the 40-digit evaluation` | relative ≤ 1e-10 at the 16 points |
 | `potential equals the 40-digit evaluation` | relative ≤ 1e-12 at the 16 points |
 | `on the spin axis` | at the two axis points: three finite numbers, relative ≤ 1e-10 against the fixture |
+| `every entry is the source's` (added from the review; spec amendment 15) | the test reads the committed excerpt; for each of its 229 `gfc` lines, `c` and `s` at index n(n+1)/2 + m `toBe` the line's numbers |
+| `below the reference sphere the series is still summed` (added from the review; spec amendment 15) | at the fixture's two `below` points, 6,000 km and 3,000 km from the centre: finite numbers, acceleration relative ≤ 1e-10 and potential relative ≤ 1e-12 |
 | `each degree, and a cut in order` | relative ≤ 1e-10 for every entry of `cuts` |
 | `the acceleration is the gradient of the potential and has no divergence` | at the 16 points, with fourth-order central differences of step 1,000 m, `(−f(x + 2h) + 8f(x + h) − 8f(x − h) + f(x − 2h)) / 12h`: the gradient of `fieldPotential` is within 1e-9 relative of `fieldAcceleration`, and the divergence of `fieldAcceleration` is at most 1e-9·GM/r³ in size |
 | `J2 alone equals the app's closed form` | at 2,000 Halton points (direction as above from H₂ and H₃, distance `R_EARTH + 150e3 + 39.85e6·H₅(i)`), `fieldAcceleration(zonalField(MU_EARTH, R_EARTH, [J2_EARTH]), r)` is within 1e-13 relative of `gravityJ2(r)` of `src/physics/gravity.ts`, the constants from `src/physics/constants.ts` |
