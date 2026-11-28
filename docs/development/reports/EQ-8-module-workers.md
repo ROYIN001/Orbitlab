@@ -458,6 +458,13 @@ At the gate, on `a2f0199` for the build and on `84dadc2` for the budget:
   later raise of `precache code` can be named against.
 - `budgets.json` was compared with the table the owner signed, group by group: equal; the data groups
   and every other group untouched.
+- CI run 46161222298 on `589b3c5a`: its twelve jobs green, the whole default suite and every journey
+  that is not held back among them, on the new build. This is the one run of those two that the
+  ruling below left to CI.
+- The one heavy and fleet run this track budgets for T-1: `heavy.yml` run 46161223893 on `589b3c5a`,
+  started by hand with both suites, green (34 heavy files, 6 fleet files). These suites read the
+  source through a configuration of their own, which this package does not touch, so the run shows
+  the base is green; it could not have seen the build change.
 
 Two things of the plan were ruled differently during the work, by the orchestrating session: the
 plugin returns a source map (the plan's appendix returned none, and the module comparison then
