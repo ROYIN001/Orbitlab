@@ -1,6 +1,6 @@
 ## CHANGELOG
 
-- Build (T-1, EQ-8, M-PLATFORM-033): the twelve Web Workers are built as entries of the main build and share their code with each other and with the page, instead of each carrying its own copy of the physics core. Every worker gives the same answers as before (the same digests for all twelve), and is still one worker per job. The offline install's code falls from 15,198.5 to 11,176.1 kB (4,022.4 kB freed); the size budget follows, every ceiling brought down to the measured size but `other chunks`, which now holds the shared code (owner's signature, D-38). Browsers older than those D-40 supports can no longer start the workers.
+- Build (T-1, EQ-8, M-PLATFORM-033): the twelve Web Workers are built as entries of the main build and share their code with each other and with the page, instead of each carrying its own copy of the physics core. Every worker gives the same answers as before (the same digests for all twelve), and is still one worker per job. The offline install's code falls from 15,198.5 to 11,176.1 kB (4,022.4 kB freed); the size budget follows, every ceiling brought down to the measured size but `other chunks`, which now holds the shared code (owner's signature, D-38). Browsers older than those D-40 supports are expected no longer to start the workers (by the form of the new files; none was tried).
 
 ## PROGRESS
 

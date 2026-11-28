@@ -338,7 +338,7 @@ baseline 1126.9 kB in both. **Precache code: 15,198.5 → 11,176.1 kB, 4,022.4 k
 | initial load | 8: 3766.2 / 1144.3 / 932.5 | 33: 3779.6 / 1154.1 / 952.0 |
 | textures | 6: 3789.4 / 3789.4 / 3789.4 | 6: 3789.4 / 3789.4 / 3789.4 |
 
-In the first round the head's manifest was `16b7cfc6c9a714` and five of its compressed figures
+In the first round the head's manifest was `16b7cfc6c9a714` and nine of its compressed figures, in seven rows,
 differed by 0.1 to 0.5 kB (the hashed names inside the chunks changed with the build stamp's commit);
 every raw size and every line of the ceiling table is the same in both rounds.
 
@@ -434,3 +434,38 @@ findings on this seat's work, and what was done:
 The reference author's checks were tightened in the same round (an output that failed cannot agree;
 each worker is listened to for one second after its row's end; `canonicalBytes` refuses three more
 kinds of value), and every run above was made again with them on the final build.
+
+## The second review and the orchestrating session's gate
+
+A second reviewer, given only the review round's diff and the rulings, found all seven findings
+addressed: it changed copies of two output files in four ways and saw `--compare` refuse each, read
+where the second after the end begins for every kind of row, built once and tried the guard's forms in
+a throwaway project, and checked the statements on the preload helper in the head's `dist`. It found
+one wrong word in this report, now corrected: nine compressed figures in seven rows moved between the
+rounds, not five.
+
+At the gate, on `a2f0199` for the build and on `84dadc2` for the budget:
+
+- The plugin was read line by line.
+- The baseline `efd6fd7` and the head were each built again and `worker-digests.mjs` run once on
+  each: all twelve digests and message counts agree, both outputs pass by themselves, cancel and
+  precache pass in both, the failed-load check records `error` for all twelve in both.
+- Both were built again with source maps and `bundle-modules.mjs` run once: equal sets; neither
+  `SOURCEMAP_BROKEN` nor `INEFFECTIVE_DYNAMIC_IMPORT` in the head's log.
+- The size: precache code 15,198.5 kB on the baseline, 11,176.1 kB on the head, 4,022.4 kB freed.
+  The new base may add 100 kB once it is shared (40 kB in the flight core and 60 kB in the Orbit
+  workers, spec §5.2), so the freed size covers it forty times over. Under D-38 it is the offset a
+  later raise of `precache code` can be named against.
+- `budgets.json` was compared with the table the owner signed, group by group: equal; the data groups
+  and every other group untouched.
+
+Two things of the plan were ruled differently during the work, by the orchestrating session: the
+plugin returns a source map (the plan's appendix returned none, and the module comparison then
+differed for the twelve files that start a worker); and the whole default suite and all the journeys
+run once, in CI, not a second time by the implementer.
+
+What stays untried: a browser other than Chromium (Firefox 114 is the oldest supported browser and
+the first Firefox with module workers; neither this machine nor CI has one for the journeys); a
+browser older than those D-40 names, in which the workers are expected not to start, by the form of
+the new files; the `recheck` journey, held back with the teaching tools; the Monte Carlo CSV, which
+the page writes from the worker's answers by code this package does not change.
