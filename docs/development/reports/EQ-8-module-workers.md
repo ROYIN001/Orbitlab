@@ -1,10 +1,11 @@
-# EQ-8: the worker entries join the main build and share their code (T-1, Task B)
+# EQ-8: the worker entries join the main build and share their code (T-1, Tasks B and C)
 
 The evidence of EQ-8's first pull request (M-PLATFORM-033), made as plan
 [S20-T1](../plan/S20-T1.md) Task B asks: route 1, a build-only plugin in `vite.config.ts`, checked
 with the reference author's scripts of Task A (`tests/browser/t1/`, how each is run in its
-[README](../../../tests/browser/t1/README.md)). No file under `src` changed. The budget fails at this
-point, as the plan says it does (Step 6); its new groups and ceilings are Task C's.
+[README](../../../tests/browser/t1/README.md)). No file under `src` changed. The budget failed at
+Task B's end, as the plan says it does (Step 6); its groups and ceilings were then rewritten to the
+table the owner signed on 2026-11-28 (Task C, "The budget, old against new"), and it passes.
 
 ## What was changed
 
@@ -257,7 +258,7 @@ nothing in the second after its answer):
 and in `$T1/base` after the baseline's build (exit 0, `bundle budget: ok`). It fails where the plan
 says it does: `other chunks` and the four names that no longer exist. Sizes in kB of 1,000 bytes.
 
-**The ceilings** (`budgets.json` unchanged)
+**The ceilings** (`budgets.json` as it was before Task C; after it, see "The budget, old against new")
 
 | Group | Ceiling | Baseline | Baseline verdict | Head | Head overrun | Head verdict |
 |---|---|---|---|---|---|---|
@@ -355,13 +356,64 @@ Initial load, baseline: index.html, `index-BZbxrmBo.js`, `i18n-Cn_TJ0_E.js`,
 - The `recheck` journey: it is held back, and the runner skips a held journey even when named (plan §4, EO-XENG-1).
 - A second browser: only Chromium was tried; Firefox 114, the oldest supported and the first Firefox with module workers, was not (no Firefox on this machine or in CI's journeys). Browsers below D-40 lose the workers after this change (plan §2, the third decision).
 - The Monte Carlo CSV is not compared between the builds; the Monte Carlo worker's answers are (Step 2).
-- The default, heavy and fleet suites, and `npm run test:browser`, at this point: the default suite and the journeys run once in Task C, the heavy and fleet suites at the gate.
-- Run at the end of this task: `npm run typecheck` (clean) and
+- The whole default suite (`npm test`) and every journey but the five named under "The budget, old against new": by the orchestrating session's ruling they run once, in CI on the pushed head, not a second time here. The plan's Task C, Step 2 asked for both here.
+- The heavy and fleet suites: the one budgeted run, at the gate (plan §3; S20 §7).
+- Run at the end of Task B: `npm run typecheck` (clean) and
   `npx vitest run tests/pwa.test.ts tests/bundle-budget.test.ts tests/repo-hygiene.test.ts tests/i18n-worker-path.test.ts tests/worker-language-boundary.test.ts` (5 files, 59 tests, all pass; the first builds the app with this plugin), in both rounds.
 
 ## The budget, old against new
 
-Filled in Task C, from the tables of Step 6, once the owner has signed it.
+Signed by the owner on 2026-11-28, in chat, answer "ก." to this table, with one total for
+`other chunks` (D-38). Sizes in kB; "measured" is the head's build at `a2f0199`, measured again before
+`budgets.json` was edited and the same as Step 6 to the 0.1 kB.
+
+| Group | Old ceiling | Measured on the head | New ceiling |
+|---|---|---|---|
+| `index-*.js` | 2669.5 | 2109.1 | 2151.5 |
+| `flight.worker-*.js` | 589 | 4.5 | 5 |
+| `tune.worker-*.js`, `monte-carlo.worker-*.js`, `ratings.worker-*.js`, `readiness.worker-*.js`, `reentry.worker-*.js`, `lifetime.worker-*.js`, `screening.worker-*.js`, `attitude-tune.worker-*.js`, `recheck.worker-*.js`, `lifetime-altitude.worker-*.js`, `requirement-trades.worker-*.js` | 561, 559, 569, 583, 60, 40, 31, 12, 902, 122, 136 | 0.2 to 0.3 each | 1 each |
+| `other chunks` | 772 | 2240.0 | 2241 (the one ceiling that rises) |
+| `precache code` | 15199 | 11176.1 | 11177 |
+| `precache` | 16598 | 12294.8 | 12576 (= 11177 + 1399) |
+| `precache data/` and `_precache_split` | 1399; baseline 1126.9 | 1118.8 | not touched |
+| `catalog-*.js`, `i18n-*.js`, `lesson-file-*.js`, `preload-helper-*.js` | 180, 1738.5, 347, 2 | no file of that name any more | the group is removed |
+
+Every other group keeps its ceiling, and no named group is added: the shared chunks stay in
+`other chunks`, one total rather than five named groups, because a chunk's name is the bundler's and
+may change. The rule, by the two practices `budgets.json` already records: a group that is one chunk
+gets the measured size plus 2 %, rounded up to the next 0.5 kB; the three totals get the measured size
+rounded up to the next whole kB. The eleven worker entries are set at 1 kB, not at the 0.5 kB that rule
+gives, because each is now a few lines of imports and one more import line would pass 0.5 kB.
+`other chunks` is the one ceiling that rises, 772 → 2241 kB: the code the twelve workers share, which
+each worker's own group held before, is now in 42 shared chunks counted there, with the code of the
+four groups that no longer exist. Over the same change `precache code` falls by 4,022.4 kB
+(15,198.5 → 11,176.1 kB measured), the offset a later raise of a ceiling can be named against (D-38),
+and the twelve worker groups' ceilings fall by 4,148 kB.
+
+In `budgets.json` each changed group's note under `_notes.set` has a dated entry added in the file's
+manner (what, why, the measured size, the rule, the owner's signature), with the reason for the raise
+beside `other chunks`. The four removed groups leave `set` with their ceilings; their notes, with a
+last entry saying why each was removed and its last ceiling and baseline size, are kept under a new
+`_notes.removed`, which neither `scripts/bundle-budget.mjs` nor any test reads.
+
+**The runs of Task C** (on `a2f0199` with `budgets.json` rewritten, built in place):
+
+- `npx vite build`, then `node scripts/bundle-budget.mjs`: before the edit, the same table as Step 6
+  (every size within 0.1 kB of the signed table: index 2,109,138 B, flight worker 4,505 B, the other
+  entries 247 to 327 B, other chunks 2,240,006 B in 42 files, precache code 11,176,062 B, precache
+  12,294,845 B). After it: **`bundle budget: ok`**, exit 0; changed rows `index-*.js` 2109.1 of
+  2151.5, `flight.worker-*.js` 4.5 of 5.0, the eleven other worker entries 0.2 to 0.3 of 1.0,
+  `other chunks` 2240.0 of 2241.0, `precache` 12294.8 of 12576.0, `precache code` 11176.1 of 11177.0;
+  the four removed rows gone; every other row as before.
+- `npm run typecheck`: clean.
+- `node --test tests/verification/*.test.mjs tests/browser/shard.test.mjs`: 118 of 118 pass.
+- `npx vitest run tests/pwa.test.ts tests/bundle-budget.test.ts tests/repo-hygiene.test.ts tests/i18n-worker-path.test.ts tests/worker-language-boundary.test.ts tests/structure-boundary.test.ts`: 6 files, 64 of 64 pass.
+- `node tests/browser/run.mjs pwa-offline i18n-loader launch-explore requirements build-legacy-ratings`
+  on the head's build: **5/5 journeys passed in 259.9 s**; none is held. `build-legacy-ratings`
+  (17.8 s; kept LEO 120 → 315 kg, GTO 0 → 137 kg), `i18n-loader` (64.0 s; the first visit fetched
+  Russian and Thai, the installed reload Thai only), `launch-explore` (98.9 s; orbit at T+3273 s,
+  500 × 510 km, 28.6°; the CSV 2.37 MB), `pwa-offline` (45.5 s; 101 files precached, an offline
+  flight, the reload onto the new version), `requirements` (32.5 s; the table in 9.4 s).
 
 ## Review round
 
