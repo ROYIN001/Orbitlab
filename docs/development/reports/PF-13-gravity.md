@@ -71,7 +71,7 @@ The independent review found no defect in the code. It found two cases missing (
 
 ## Not checked
 
-- The agency's own terms for EGM2008: its page (earth-info.nima.mil, earth-info.nga.mil) could not be reached on 2026-11-27, as NOTICE.md says. The package is not to be published before they are read.
+- The agency's own terms for EGM2008: its page (earth-info.nima.mil, earth-info.nga.mil) could not be reached on 2026-11-27, as NOTICE.md says. The package was held unpublished for them. On 2026-11-28 the agency's main site was read (NOTICE.md quotes it), the model's own page was still unreachable, and the owner ruled that the package be published on what NOTICE.md states (DECISIONS, "Decided 2026-11-28"). The model's own page remains unread.
 - The full default, heavy and fleet suites (not selected for this change). No browser run: the app does not call the modules.
 - Points other than the fixture's, the 2,000 points of the zonal cases and the finite-difference stencils around the 16 points; in particular nothing between the reference sphere and 300 km, and nothing beyond 35,786 km, is compared with a reference; below the sphere only the two points at 6,000 km and 3,000 km are.
 - At a finite but extreme distance the result has no meaning and nothing tests it: the reviewer measured NaN at |r| = 1e-100 m, where (R/r)^21 overflows (about 1e144 at 1 m), and 0 at 1e160 m. The task's "still summed and finite" is pinned at 6,000 km and 3,000 km only.
