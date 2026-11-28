@@ -263,6 +263,12 @@ the U.S. National Geospatial-Intelligence Agency. Published in two places:
   distribution of global gravitational models, associated services and future plans. Earth System
   Science Data, 11, pp. 647-674, doi:10.5194/essd-11-647-2019.
 - The agency's page as the file's header names it, `http://earth-info.nima.mil/GandG/`. It could
-  not be reached on 2026-11-27: earth-info.nima.mil has no DNS record, and earth-info.nga.mil was
-  unreachable (connection reset, or 503). The agency's terms are therefore not stated here yet;
-  they are to be read before this work is published.
+  not be reached on 2026-11-27 or on 2026-11-28: earth-info.nima.mil has no DNS record, and
+  earth-info.nga.mil was unreachable (connection reset, or 503). The page of the model itself is
+  therefore still unread. The agency's main site was read on 2026-11-28. Its page "Privacy
+  Policy", <https://www.nga.mil/resources/Privacy_Policy.html>, says: "This website is provided
+  as a public service by NGA's Office of Corporate Communications. Information presented on this
+  website is considered public information and may be distributed or copied unless otherwise
+  specified. Use of appropriate byline/photo/image credits is requested." That sentence is about
+  www.nga.mil; whether the model's own page specifies otherwise is not known here. Whether this
+  work is published on that reading is the repository owner's to say.
