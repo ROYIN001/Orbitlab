@@ -20,14 +20,7 @@ const UPDATE_CHECK_MS = 60 * 60 * 1000;
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator) || location.protocol === 'file:') return;
   const sw = navigator.serviceWorker;
-  // A page opened with no worker in control is the first install.
-  const firstInstall = !sw.controller;
-  let reloading = false;
-  sw.addEventListener('controllerchange', () => {
-    if (firstInstall || reloading) return;
-    reloading = true;
-    location.reload();
-  });
+  sw.addEventListener('controllerchange', updateReloader(!!sw.controller, () => location.reload()));
   sw.register('./sw.js').then((registration) => {
     const offer = (worker: ServiceWorker): void => {
       toast(t('pwa.updateReady'), t('pwa.reload'), () => worker.postMessage(SKIP_WAITING_MESSAGE));
@@ -43,6 +36,25 @@ export function registerServiceWorker(): void {
     });
     setInterval(() => { void registration.update().catch(() => { /* offline */ }); }, UPDATE_CHECK_MS);
   }).catch(() => { /* no worker: the app still runs online */ });
+}
+
+/**
+ * The page's `controllerchange` handler. A page opened with no worker in
+ * control is the first install: the worker's `clients.claim()` fires one
+ * change, which is not an update and must not reload. Every later change is a
+ * new version taking over (the toast's Reload), and the page reloads once —
+ * in a tab opened on a first visit too, whose old precache the new worker has
+ * just pruned (M-PLATFORM-083).
+ */
+export function updateReloader(hadController: boolean, reload: () => void): () => void {
+  let controlled = hadController;
+  let reloading = false;
+  return () => {
+    if (!controlled) { controlled = true; return; }
+    if (reloading) return;
+    reloading = true;
+    reload();
+  };
 }
 
 function toast(text: string, action?: string, onAction?: () => void): void {
