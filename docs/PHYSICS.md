@@ -1574,7 +1574,8 @@ screen's knife edge showed.
   1 450 m/s until this wave — below the measured spread entirely — and was kept there because
   raising it was believed to cost accepted cases; re-measured after the guidance fixes below,
   1 450, 1 750 and 1 850 all give the same 149 of the 201 fleet rows the matrix held at the
-  time (it is 195 since release review 2 corrected the `iss` gate, §6b), so the honest number
+  time (it became 195 when release review 2 corrected the `iss` gate, and is 222 today with
+  three more vehicles, §6b), so the honest number
   is free. For a stack that carries a low-thrust kick stage (Fregat,
   Briz-M, Curie) the test is applied to the stages below it, which is the case the ellipse was
   introduced for. Aiming a stack at an ellipse it cannot reach is strictly worse than aiming
@@ -2012,10 +2013,12 @@ flown on the published jettison time instead (§4), which is what the operator d
 
 `tests/fleet-defaults.test.ts` flies every vehicle from its first site to `leo`, `iss` (where
 the site's range-safety **corridor contains** 51.64°), `sso` and `gto` (where a GTO figure is
-published), at 25 %, 50 % and 90 % of the reference payload. That is **195 combinations**, of
-which 45 are not flyable from the site at all (range safety, below), leaving **150**; of those
-**111 are acceptance cases and all 111 pass**, and 39 are excluded by one of the three tables
-below. Every excluded combination is re-flown by a separate test, so an entry cannot quietly
+published), at 25 %, 50 % and 90 % of the reference payload. For the 21 vehicles of the catalogue
+that is **222 combinations**, of which 42 are not flyable from the site at all (range safety,
+below), leaving **180**; of those **131 are acceptance cases, each of which must pass**, and 49
+are excluded by one of the three tables below (24, 25 and none). These totals were counted from
+the harness itself on 2026-11-29 (`allCases()` and its exclusion tables); no test pins them.
+Every excluded combination is re-flown by a separate test, so an entry cannot quietly
 stop being true. The matrix and the tables live in `tests/fleet-harness.ts`, so that the
 acceptance test and the pre-flight verdict's own test can read the same lists.
 
@@ -2187,9 +2190,9 @@ every margin in this section has to be re-measured with it.*
 
 | table | rule | entries |
 | --- | --- | --- |
-| range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 33 |
-| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 23 |
-| `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 13 |
+| range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 42 |
+| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 24 |
+| `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 25 |
 | `KNOWN_GUIDANCE_FAILURES` | **defects**: Δv available, a stage able to spend it, orbit still lost or missed | 0 |
 
 The first and the last two rows of that table are enforced by tests, not by review:

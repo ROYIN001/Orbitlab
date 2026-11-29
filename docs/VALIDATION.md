@@ -600,8 +600,12 @@ Soyuz-2.1a already uses). The point-mass programme is unchanged.
   programme, and SSO-A's much slower. One pitch programme per vehicle cannot follow per-mission
   steering.
 
-Six-DOF rows in tolerance, all five flights: **48 → 53 of 66**. The disagreements left are listed
-in `tests/heavy/validation-falcon9.test.ts`. The point-mass rows are unchanged (49 of 66).
+Six-DOF rows in tolerance, all five flights: **48 → 53 of 66** at the time of this change. The
+disagreements left are listed in `tests/heavy/validation-falcon9.test.ts`. The point-mass rows
+were unchanged by it (49 of 66 then). By the lists the two tests hold today, which fail when a
+set changes in either direction, the counts are **55 of 66** (six-DOF, 11 disagreements) and
+**50 of 66** (point mass, 16 disagreements in `tests/validation/falcon9-webcast.test.ts`);
+counted on 2026-11-29.
 
 **What else the change moved** (`npm test` green; the two long suites re-run separately):
 
