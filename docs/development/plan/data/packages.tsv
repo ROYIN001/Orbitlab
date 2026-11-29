@@ -100,3 +100,12 @@ R7.3	S17	continuous	T	16	5	false	CI and test infrastructure	M-PHYSICS-064 M-PLAT
 R7.4	S17	continuous	T (+I index.html)	10	3	false	Robustness, security and data gates	M-LEARNING-066 M-ORBIT-040 M-ORBIT-044 M-PLATFORM-017 M-PLATFORM-027 M-PLATFORM-028 M-PLATFORM-030
 R7.5	S17	continuous	I (+P physics docs)	7.5	4	false	Docs truth and hygiene	M-BUILD-033 M-ORBIT-030 M-PLATFORM-062 M-PLATFORM-068 M-PLATFORM-069 M-PLATFORM-071 M-PLATFORM-072
 REJECTED	S19	-	-	4	0	false	Rejected / superseded (Appendix C)	M-LAUNCH-033 M-LAUNCH-075 M-LAUNCH-082 M-LEARNING-076 M-ORBIT-042 M-ORBIT-065 M-ORBIT-066 M-PHYSICS-016 M-PHYSICS-053 M-PHYSICS-054 M-PHYSICS-073 M-PLAN-012 M-PLATFORM-046 M-PLATFORM-081 M-PLATFORM-082
+AF-1	AF	outside waves	T	0.5	1	true	The update toast's Reload works in a first-visit tab	M-PLATFORM-083
+AF-2	AF	outside waves	A (+I)	0.5	1	true	The soundtrack is fetched only once the sound is on	M-LAUNCH-088
+AF-3	AF	outside waves	C (+I home)	1.5	1	true	Home's globe gives back its WebGL context	M-PLATFORM-084
+AF-4	AF	outside waves	L (L-UI strings)	1	1	true	An imported profile starts offline and the preview says so	M-PLATFORM-085
+AF-5	AF	outside waves	I/U	0.5	1	true	Buttons with a visible word are named by it	M-LAUNCH-089
+AF-6	AF	outside waves	I/U	1	1	true	Keys ask what is open: dialogs, TORU, Escape	M-LAUNCH-090
+AF-7	AF	outside waves	L-UI + O	1.5	1	true	A failed chunk load leaves no dead control	M-LEARNING-077 M-ORBIT-070
+AF-8	AF	outside waves	P + O	1	2	true	Monte Carlo fails when its workers cannot load; a CDM cannot give NaN	M-PHYSICS-086 M-ORBIT-071
+AF-9	AF	outside waves	S (+I)	0.5	1	true	A mission link has a size limit	M-PLATFORM-086
