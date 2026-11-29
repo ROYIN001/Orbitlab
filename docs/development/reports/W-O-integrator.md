@@ -254,6 +254,8 @@ The measurement above covered levels A to D. A second large-tier seat, read-only
 | `station` E | not usable as it stands | 0.004 with the shadow's edges located; 0.67 without (1.36 at 1e-12) | as left |
 | `transfer` E | not usable as it stands | 0.15 located, 0.09 without (1.2 at 1e-12 and 1e-14) | 0.79 located |
 
+**Level A's velocity against Kepler** (from the same measurement's results, DOP853 at 1e-13): 2.6e-9 to 3.4e-8 m/s at the end of the span, `molniya` the largest.
+
 **Hourly velocity.** PF-16's bounds are set for the end of the span (its rule, `PF-16-trajectories.md`, first lines), and the measurement above held the end and every hour in position, not the hourly velocity. Counted, the hourly velocity misses on `molniya` E (2.80e-4 against 2.05e-4 m/s, factor 1.36, at hour 42 near perigee) and on `molniya` D the same way (1.38): the base's Sun and Moon near perigee, since with Orekit's own Sun and Moon the hourly velocity error is 3.0e-7 m/s. So **the table of rows A to D above holds for the end of the span and hourly position; it does not hold for hourly velocity on `molniya`.** W-O's tests hold what PF-16 bounds: the end of the span, in position and velocity; hourly positions where the plan says so.
 
 **The shadow.** The lighting ratio has to be the ellipsoid of the reference, with the limb point on the Sun's side: against the eclipse times Orekit printed, the seat's shadow agrees within 0.08 s over the span on all three eclipsed orbits; a sphere is 160 s off in umbra time on `station`. Forcing the ratio to 1 puts `station` 6.9 m off.
