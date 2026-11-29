@@ -44,6 +44,8 @@ export interface ProfileImportPreview {
   legacy: boolean; profiles: readonly { name: string; counts: ProfileCounts }[]; mediaIncluded: false;
   quarantinedValues?: number;
   recoveryValues?: number;
+  /** AF-4: the file asked for online; the imported profile starts offline */
+  dataModeReset?: boolean;
 }
 export interface ProfileImportOptions { targetId?: string; mode: 'keep' | 'replace'; name?: string; allProfiles: boolean }
 type Screen = { kind: 'list' } | { kind: 'name'; id?: string; value: string }
@@ -381,6 +383,7 @@ export class ProfileDialog extends Modal {
     if (screen.preview.quarantinedValues || screen.preview.recoveryValues) content.append(node('p', 'profile-warning', text('quarantine', {
       count: screen.preview.quarantinedValues ?? screen.preview.recoveryValues ?? 0,
     })));
+    if (screen.preview.dataModeReset) content.append(node('p', 'profile-warning', text('importOffline')));
     if (screen.options.allProfiles) content.append(node('p', undefined, text('multiImport')));
     else {
       const targetLabel = node('label', undefined, text('destination')); const target = node('select'); target.dataset.profileFocus = 'destination';
