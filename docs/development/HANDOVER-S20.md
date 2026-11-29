@@ -28,7 +28,7 @@ The English text below says everything this summary says. Three older plan secti
 | # | File | What it gives |
 |---|---|---|
 | 1 | this file | where the track stands, the next steps, how a package is run, what the first package taught |
-| 2 | [plan/S20-physics-foundation.md](plan/S20-physics-foundation.md) | the plan: the owner's instruction, classes A to D, the target of every model, every package of every phase, the verification design, the roles, the owner's four answers, amendments 1 to 18 |
+| 2 | [plan/S20-physics-foundation.md](plan/S20-physics-foundation.md) | the plan: the owner's instruction, classes A to D, the target of every model, every package of every phase, the verification design, the roles, the owner's four answers, amendments 1 to 19 |
 | 3 | [reports/physics-audit-2026-11-26.md](reports/physics-audit-2026-11-26.md) | what the audit found, model by model and vehicle by vehicle, with code locations; the list of documents that disagree with the code (PF-03's work order); the suspected silent wrong answers (PF-04) |
 | 4 | [plan/S20-wave1.md](plan/S20-wave1.md) | the work plan of the first three packages, task by task, with interfaces, fixtures, test tables and bounds. All three tasks are done |
 | 4a | [plan/S20-wave2.md](plan/S20-wave2.md) | the work plan of the rest of Phase 0 and Phase 1: six tasks ready to dispatch, and why T-1 is not |
