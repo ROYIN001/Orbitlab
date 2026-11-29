@@ -1,0 +1,65 @@
+/**
+ * Variant copy of src/physics/propagator/density.ts (main 3c408075). Changes, each behind CFG and inert at TODAY:
+ *  - b: the Earth-fixed position from the base's framesAt (TEME or true of date) instead of R3(gmst(jd));
+ *  - c: the base's converged geodeticFromEcef instead of today's two-pass geodetic.
+ * Everything else is the original, statement for statement.
+ */
+import { gmst } from '@ROOT@/src/physics/orbital';
+import type { V3 } from '@ROOT@/src/physics/propagator/ephemeris';
+import { msisDensity, type MsisInput } from '@ROOT@/src/physics/propagator/msis';
+import type { Indices } from '@ROOT@/src/physics/propagator/activity';
+import { geodetic } from '@ROOT@/src/physics/geodesy';
+import { geodeticFromEcef } from '@ROOT@/src/astro/base/geodesy';
+import { CFG } from './cfg';
+import { toItrf } from './env';
+
+export { geodetic };
+
+export const TOP_OF_ATMOSPHERE = 2_500_000;
+
+export function heightKm(r: V3): number {
+  return geodetic(r[0], r[1], r[2]).h / 1000;
+}
+
+const DEG = 180 / Math.PI;
+
+/** The geodetic latitude and height by the routine CFG.geodesy names. */
+export function geodeticBy(x: number, y: number, z: number): { lat: number; h: number } {
+  if (CFG.geodesy === 'twopass') return geodetic(x, y, z);
+  const g = geodeticFromEcef({ x, y, z });
+  return { lat: g.lat, h: g.h };
+}
+
+export function msisInput(r: V3, jd: number, i: Indices, out: MsisInput = { doy: 1, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 }): MsisInput {
+  let x: number, y: number, z: number;
+  if (CFG.earthFixed === 'gmst') {
+    const th = gmst(jd);
+    const c = Math.cos(th), s = Math.sin(th);
+    x = c * r[0] + s * r[1]; y = -s * r[0] + c * r[1]; z = r[2];
+  } else {
+    [x, y, z] = toItrf(r, jd);
+  }
+  const g = geodeticBy(x, y, z);
+  const t = (jd - 2440587.5) * 86400000;
+  const day = Math.floor(t / 86400000);
+  const sec = (t - day * 86400000) / 1000;
+  const lon = Math.atan2(y, x) * DEG;
+  out.doy = day - Math.floor(Date.UTC(new Date(t).getUTCFullYear(), 0, 1) / 86400000) + 1;
+  out.sec = sec;
+  out.alt = g.h / 1000;
+  out.lat = g.lat * DEG;
+  out.lon = lon;
+  out.lst = (((sec / 3600 + lon / 15) % 24) + 24) % 24;
+  out.f107a = i.f107a;
+  out.f107 = i.f107;
+  out.ap = i.ap;
+  return out;
+}
+
+const scratch: MsisInput = { doy: 1, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 };
+
+export function airDensity(r: V3, jd: number, i: Indices): number {
+  const input = msisInput(r, jd, i, scratch);
+  if (input.alt * 1000 > TOP_OF_ATMOSPHERE) return 0;
+  return msisDensity(input);
+}
