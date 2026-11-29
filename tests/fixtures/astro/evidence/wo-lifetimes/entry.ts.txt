@@ -1,0 +1,32 @@
+// One entry for both bundles. In the "today" bundle every import below is the repository's file; in the
+// "variant" bundle build.mjs redirects src/physics/propagator/{propagate,forces,density}.ts to ./variant/.
+export { propagate, elementsOf, dragRates, stateAt as stateAtE, REENTRY_ALTITUDE } from '@ROOT@/src/physics/propagator/propagate';
+export { gravityAcceleration, acceleration, J3_EARTH, J4_EARTH, MU_MOON, P_SUN, ALL_FORCES } from '@ROOT@/src/physics/propagator/forces';
+export { msisInput, airDensity } from '@ROOT@/src/physics/propagator/density';
+export { ECSS_LEVELS, measuredActivity } from '@ROOT@/src/physics/propagator/activity';
+export { MU_EARTH, R_EARTH, J2_EARTH, OMEGA_EARTH } from '@ROOT@/src/physics/constants';
+export { stateFromElements, gmst } from '@ROOT@/src/physics/orbital';
+export { geodetic } from '@ROOT@/src/physics/geodesy';
+export { predictReentry, reentryRun, reentryOf, tumblingCylinderArea, tumblingBoxArea, ECCENTRIC } from '@ROOT@/src/orbit/reentry';
+export { ballisticFromSets, ballisticFromDecayRate, craftOfB } from '@ROOT@/src/orbit/ballistic';
+export { circularOrbit, meanForces, lifetimeAt } from '@ROOT@/src/orbit/lifetime-altitude';
+export { designLifetimeRequest, designLessonStart, designJd, lifetimeHorizon } from '@ROOT@/src/design/design-lesson-key';
+export { elementsFromRecord } from '@ROOT@/src/orbit/omm';
+export { meanStart } from '@ROOT@/src/orbit/mean-state';
+export { CZ5B_STAGES } from '@ROOT@/src/data/cz5b';
+export { NAPA2 } from '@ROOT@/src/data/napa2';
+export { YEAR } from '@ROOT@/src/orbit/disposal';
+export { geodeticFromEcef } from '@ROOT@/src/astro/base/geodesy';
+export { framesAt, gmst1982, EARTH_ROTATION_RATE } from '@ROOT@/src/astro/base/frames';
+export { EGM2008_20 } from '@ROOT@/src/astro/base/egm2008-20';
+export { jd2, utcToTt } from '@ROOT@/src/astro/base/time';
+export { keplerUniversal } from '@ROOT@/src/astro/base/kepler';
+export { sunPosition, moonPosition } from '@ROOT@/src/physics/ephemeris-series';
+export { CFG, TODAY, setCfg } from './variant/cfg';
+export { eopFor, framesFor, toItrf, sunMoonTeme, ttOf, EOP_TABLE } from './variant/env';
+import SOLAR from '@ROOT@/src/data/solar-daily.json';
+import SW from '@ROOT@/public/data/space-weather.json';
+import STAGES from '@ROOT@/tests/fixtures/reentry/stages.json';
+import SPHERES from '@ROOT@/tests/fixtures/space-weather/spheres.json';
+export const DATA = { SOLAR, SW, STAGES, SPHERES };
+export { predictFromRequest } from '@ROOT@/src/orbit/reentry-job';

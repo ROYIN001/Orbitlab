@@ -1,0 +1,55 @@
+/**
+ * The switches of the variant copies of propagate.ts, forces.ts and density.ts (this folder). With every field
+ * at its TODAY value the copies compute exactly what the repository's files compute (checked bit for bit on
+ * every case by run.mjs, "identity" check). Each variant of the measurement sets some fields; nothing else
+ * differs between the copies and the originals.
+ */
+import { MU_EARTH, R_EARTH, J2_EARTH, OMEGA_EARTH } from '@ROOT@/src/physics/constants';
+// today's literals of src/physics/propagator/forces.ts:28-33 (run.mjs checks them against the original module)
+const J3_EARTH = -2.53265649e-6, J4_EARTH = -1.61962159e-6, MU_MOON = 4.9048695e12, P_SUN = 4.56e-6;
+
+export interface Cfg {
+  /** a: GM used by the field, the two-body conversions and the secular rates, m^3/s^2 */
+  gm: number;
+  /** a: the field's reference radius (J2 rates, zonal acceleration), m */
+  re: number;
+  j2: number;
+  /** a (Cowell): J3, J4 */
+  j3: number;
+  j4: number;
+  /** a, sub-variant: the radius used for heights, the re-entry line and the shadow (today R_EARTH) */
+  heightR: number;
+  /** b: the Earth-fixed position given to the density: 'gmst' today; 'teme' framesAt().temeToItrf; 'tod' pole * R3(GAST) */
+  earthFixed: 'gmst' | 'teme' | 'tod';
+  /** b: UT1-UTC and the pole: from the app's table (public/data/earth-orientation.json) unless overridden */
+  dut1Override: number | null;
+  poleZero: boolean;
+  /** c: 'twopass' today's src/physics/geodesy.ts; 'base' src/astro/base/geodesy.ts geodeticFromEcef */
+  geodesy: 'twopass' | 'base';
+  /** d: rotation rate of the air, rad/s */
+  omega: number;
+  /** e: the Moon's GM, the radiation pressure at 1 AU */
+  muMoon: number;
+  pSun: number;
+  /** e: 'series' today's ephemeris-series.ts; 'base' sunState/moonState (GCRF) turned into TEME of date */
+  sunMoon: 'series' | 'base';
+  /** e: the series read at TT instead of UTC */
+  seriesTT: boolean;
+}
+
+export const TODAY: Readonly<Cfg> = Object.freeze({
+  gm: MU_EARTH, re: R_EARTH, j2: J2_EARTH, j3: J3_EARTH, j4: J4_EARTH, heightR: R_EARTH,
+  earthFixed: 'gmst', dut1Override: null, poleZero: false, geodesy: 'twopass', omega: OMEGA_EARTH,
+  muMoon: MU_MOON, pSun: P_SUN, sunMoon: 'series', seriesTT: false,
+});
+
+export const CFG: Cfg = { ...TODAY };
+
+/** Reset to today, then apply `patch`. */
+export function setCfg(patch: Partial<Cfg>): void {
+  Object.assign(CFG, TODAY, patch);
+  envCache.jd = NaN;
+}
+
+/** One cache of the time-only quantities (frames, Sun, Moon) for the last Julian date asked. */
+export const envCache: { jd: number; key: string; val: unknown } = { jd: NaN, key: '', val: null };
