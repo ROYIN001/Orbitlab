@@ -1093,8 +1093,10 @@ class App {
   private async loadSoundtrack(id: WatchMissionId): Promise<void> {
     this.watchSoundtrackId = id;
     const track = await soundtrackFor(id, (name) => t('snd.mine', { name }));
-    // a different flight may have started while the recording was being read
+    // a different flight may have started while the recording was being read:
+    // then the user's own recording's blob URL is let go, not kept for the page's life
     if (this.watchSoundtrackId === id) this.soundtrack.set(track);
+    else if (track?.source === 'user') URL.revokeObjectURL(track.url);
   }
 
   /**

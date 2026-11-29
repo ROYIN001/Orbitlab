@@ -5,6 +5,7 @@
     "refresh": "A new journey gets its entry in the PR that adds it, and a held one without an entry in the PR that un-holds it, or tests/browser/shard.test.mjs and every sharded run fail naming it: until CI has timed it, half its timeoutMs in seconds, or half of 180 s (DEFAULT_TIMEOUT_MS in tests/browser/harness.mjs) when it exports none. To refresh the table, take each journey's seconds from the browser reports of recent CI and Pages runs (journeys[].seconds in browser-NofM.report.json, in the ci-evidence-browser-N and pages-evidence-browser-N artifacts), write the median per journey rounded up to whole seconds, and name the runs under source.",
     "units": "Seconds, each a positive whole number."
   },
+  "af2-soundtrack-sound-off": 120,
   "bench-a11y": 12,
   "build-legacy-ratings": 25,
   "build-newer-file": 25,
