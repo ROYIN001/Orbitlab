@@ -65,7 +65,7 @@ It follows the re-baseline protocol of the spec's Appendix A: pre-registration b
 
 ## 5. Checks to make before this can be a plan
 
-1. **PF-16 merged.** Its budget gives W-O's bound for each orbit and level; its ties show which base module a miss belongs to.
+1. **PF-16 merged.** Its budget gives W-O's bound for each orbit and level; its ties show which base module a miss belongs to. Known from its gate (2026-11-29; S20 amendment 19): levels E and F of `station` and `transfer` cannot judge a propagator as they stand, so drag is judged on level G and radiation pressure across a low-orbit shadow edge has no usable row; and on the low orbits the frame alone uses 6.7 mm of the 12 mm of rows B and C, because the base's Earth-fixed frame is 0.52 mas from the reference's and a low orbit is about nine times as sensitive to that angle as the budget's rule supposes. The gate's integration of nine trajectories with the base's modules (`tests/fixtures/astro/evidence/pf16_gate_integration.mjs`) is the starting point for W-O's own comparison.
 2. **Today's propagator against PF-16's trajectories,** level by level: the "before" column, and the first measurement of the propagator at state level (the spec's class C, "never checked at state level").
 3. **The offset from D-41 and from the Moon's GM,** computed, since PF-16's reference uses its own radiation pressure and GM (S20-wave2, Task 4, "Assumed of the propagator").
 4. **The frame of each caller's state,** read from the code of each of the callers of inv. §2.1, and what each shows the user afterwards.
