@@ -1,6 +1,6 @@
 # S20 W-O — the Orbit side moves onto the new base. Draft work plan
 
-> **Status, 2026-11-28: a draft, not ready to dispatch.** It holds what an inventory of today's code found, what that changes in the spec's row for W-O, a proposed shape, the checks still to be made before any bound can be written, and the questions that will go to the owner. No bound is set here: the reference trajectories (PF-16) do not exist yet, and W-O's bounds are theirs. Nothing in this file is a decision until the owner has seen the questions of §6. The spec is [S20-physics-foundation.md](S20-physics-foundation.md) (§5.3, §6, §7, Appendix A); the inventory is [W-O-inventory.md](../reports/W-O-inventory.md), cited below as "inv." with its section.
+> **Status, 2026-11-29: a draft, not ready to dispatch.** It holds what an inventory of today's code found, what that changes in the spec's row for W-O, the first measurement of today's propagator against the reference trajectories (§2a, added 2026-11-29), a proposed shape, the checks still to be made before any bound can be written, and the questions that will go to the owner. No bound is set here: W-O's bounds are those of PF-16's budget ([PF-16-trajectories.md](../reports/PF-16-trajectories.md)), and which of them a new propagator can meet at a cost the Orbit workers can bear is not established (§5). Nothing in this file is a decision until the owner has seen the questions of §6. The spec is [S20-physics-foundation.md](S20-physics-foundation.md) (§5.3, §6, §7, Appendix A); the inventory is [W-O-inventory.md](../reports/W-O-inventory.md), cited below as "inv." with its section.
 
 ## สรุปสำหรับเจ้าของ
 
@@ -11,7 +11,9 @@
   3. ค่า GM ของดวงจันทร์มีสองค่า ค่าของ Apollo ขยับไม่ได้แม้บิตเดียว ถ้าจะเหลือค่าเดียวต้องเป็นค่าของ Apollo
   4. ไฟล์คำตอบของบทเรียน (`tests/fixtures/recheck/expected.json`) เก็บทั้งผลการบินและผลฝั่ง Orbit ไว้ด้วยกัน ส่วนของ Orbit จะขยับ ส่วนของการบินต้องไม่ขยับ
 - **สิ่งที่จะกลับมาถามเจ้าของเมื่อแผนพร้อม (§6):** ย้ายงาน Kepler สำรองไป W-L, ใช้ GM ดวงจันทร์ค่าเดียว, ยอมรับว่าเครื่องมือ passes และ eclipses ยังใช้สูตรดวงอาทิตย์เดิมจนถึง W-L, และตัวเลขความสูงกับละติจูดบนหน้า Orbit ที่จะเปลี่ยนเมื่อวัดจากทรงรี
-- **ยังทำต่อไม่ได้จนกว่า** PF-16 (วิถีอ้างอิงจาก Orekit) จะ merge เพราะขอบเขตของ W-O ตั้งจากวิถีเหล่านั้น
+- **วัดตัวคำนวณวันนี้เทียบกับวิถีอ้างอิงแล้ว (2026-11-29, §2a) เป็นครั้งแรกที่วัดในระดับตำแหน่ง:** ห่างจากค่าอ้างอิง 0.15 ถึง 1.5 เมตรเมื่อมีแต่แรงโน้มถ่วงจุดเดียว และ 0.3 ถึง 11 กิโลเมตรหลังหนึ่งถึงสามวันเมื่อเปิดแรงครบ สาเหตุหลักสามอย่างคือ แบบจำลองสนามโน้มถ่วงของแอปมีแค่ J2 ถึง J4 (ค่าอ้างอิงใช้ 20×20), แกนของ J2 ไม่ได้ชี้ตามขั้วโลกจริงเมื่อป้อนพิกัด GCRF, และตัวอินทิเกรตที่ความละเอียดปัจจุบันคลาดระดับเมตรต่อวัน ทั้งสามอย่างอยู่ในแผนที่จะเปลี่ยนอยู่แล้ว **ในรูปที่ผู้ใช้เห็น** (องค์ประกอบวงโคจร) ต่างกันตั้งแต่สิบเมตรถึงราวหนึ่งกิโลเมตรในระยะจุดใกล้และไกลโลก และไม่เกินราว 0.015 องศาในมุมเอียงและมุมโหนด (ตัวเลขนี้รวมผลของแกนที่ป้อนพิกัด GCRF ไว้ด้วย ยังไม่ได้วัดด้วยพิกัดที่แอปใช้จริง)
+- **ข้อจำกัดของการวัดนี้:** วัดเฉพาะวิธีอินทิเกรตตรง (Cowell) ยังไม่ได้วัดวิธี mean-element ที่เครื่องมือส่วนใหญ่ใช้ และยังไม่ได้วัดแรงต้านอากาศ ดังนั้นยังบอกไม่ได้ว่า "อายุวงโคจร" ที่แสดงบนเว็บจะเปลี่ยนเท่าไร
+- **เรื่องใหม่ที่ต้องตัดสินก่อนเป็นแผน:** ตัวอินทิเกรตปัจจุบันทำตามขอบเขต 3 มิลลิเมตรไม่ได้ ต้องเปลี่ยนตัวอินทิเกรตหรือบีบความละเอียด และต้องวัดก่อนว่าช้าลงเท่าไร
 
 ## 1. The spec's row, and what it rests on
 
@@ -33,6 +35,54 @@ It follows the re-baseline protocol of the spec's Appendix A: pre-registration b
 10. **The base has no third-body term, no radiation pressure, no shadow and no integrator.** These stay propagator code, written new under `src/astro/propagate/` (inv. §3.3, §3.4, §3.8). PF-16's levels D, E and F are what they will be held to.
 11. **The `orbit` rule of the change map does not select everything the propagator moves.** It leaves out `tests/eo-phy-6/*.test.ts` (bitwise references of the propagator), `tests/integrator-convergence.test.ts`, `tests/lifetime-job.test.ts`, `tests/design-lessons.test.ts`, `tests/recheck*.test.ts`, `tests/lunar-ephemeris.test.ts` and the lesson-pack tests (inv. §8.2). Today the propagator is under `src/physics/**`, which selects everything, so the gap does not show.
 12. **The lifetime window is opened from Launch too** (`src/main.ts:1130`). W-O changes what Launch shows after a flight without changing the flight (inv. §9.2, item 10).
+
+## 2a. Today's propagator against the reference trajectories (measured 2026-11-29)
+
+The check of §5, item 2. A large-tier seat made it, read-only; the orchestrating session ran it again (the same bytes) and added the comparison in elements. The script is `tests/fixtures/astro/evidence/wo_before_measure.mjs`. It starts the app's propagator, unchanged, from the reference's own epoch state of each level and compares the state at the end of the span. `propagate()` returns elements without the anomaly, so the script runs a copy of its Cowell loop that keeps the state and calls the app's own `acceleration()`; it stops unless each of its 2,958 runs has the same number of steps and bit-identical samples as the public `propagate()`. This is the first comparison of the propagator at state level (the spec's class C).
+
+**Distance from the reference at the end of the span, metres** (default tolerance 1e-10; the last column is an isolation run, explained below):
+
+| Orbit (span) | A two-body | B J2 | C field | D Sun and Moon | E radiation | B with the axis on the pole |
+|---|---|---|---|---|---|---|
+| `station` (1 d) | 0.828 | 2,030 | 11,300 | 11,300 | 11,300 | 4.48 |
+| `sun-synchronous` (1 d) | 0.692 | 2,490 | 6,240 | 6,240 | 6,240 | 1.93 |
+| `gps` (3 d) | 0.502 | 651 | 2,390 | 2,400 | 2,400 | 0.751 |
+| `geostationary` (3 d) | 0.816 | 26.1 | 5,590 | 5,590 | 5,590 | 0.857 |
+| `transfer` (2 d) | 1.54 | 563 | 9,360 | 9,350 | 9,350 | 2.11 |
+| `molniya` (2 d) | 0.152 | 1,260 | 323 | 319 | 319 | 0.298 |
+
+The budget's bounds for these rows are 3 mm at A, 4.7 to 63 mm at B and C, 0.07 to 12.5 m at D and 0.10 to 18.8 m at E. They were written for the propagator W-O will deliver, not as a judgement of today's for the lessons it serves. Rows E of `station` and `transfer` cannot judge a propagator as they stand (PF-16).
+
+What carries each level:
+
+1. **A: the step error and the GM, about equal and partly cancelling.** Against a Kepler orbit with the app's own GM the integrator is 0.29 to 1.8 m off at the default tolerance, and 4.3 to 19 mm at 1e-12 for 2.5 times the steps: above 3 mm on all six orbits. The GM (3.986004418e14 against the field's 3.986004415e14) is 0.15 to 2.2 m by itself.
+2. **B: the axis.** The app's zonal terms take the z axis of whatever frame the state is in. Handed a GCRF state, that axis is 0.134° from the pole at this epoch (2024-03-20), and J2 then acts about the wrong axis: 26 m to 2.5 km. With the state turned onto the pole of the epoch first, the same runs are 0.30 to 4.5 m from the reference (last column). The app's callers do not hand the propagator GCRF states (§2, item 9), so the first figure is what the propagator does with these inputs and the second is nearer what a user gets today; which frame each caller holds is still open (§5, item 4).
+3. **C: no field beyond J4.** From B to C the reference adds a field to degree and order 20 and the app adds J3 and J4. The two additions differ by 1.5 to 9.6 km; on `geostationary` the reference adds 5.6 km and the app 2.5 m.
+4. **D and E inherit C.** What each side adds for the Sun and the Moon differs by 0.05 to 8.5 m, and for radiation pressure by 0.015 to 2.2 m. These two figures are differences between runs that are already kilometres apart, so they bound the two terms loosely and do not isolate them.
+5. **The clock.** Passing TT instead of UTC as the one Julian date moves level D by 0.03 to 3.9 m.
+
+**The same end states as the osculating elements `propagate()` reports** (the app minus the reference, level D; this is the part a caller of `propagate()` can see, here for a GCRF input, so the axis effect of item 2 is in it):
+
+| Orbit | Semi-major axis (m) | Perigee radius (m) | Apogee radius (m) | Inclination (°) | Node (°) | Perigee argument (°) |
+|---|---|---|---|---|---|---|
+| `station` | -90.5 | 28.1 | -209 | 0.0113 | 6.78e-07 | 0.222 |
+| `sun-synchronous` | 21.7 | 93.6 | -50.2 | 0.000118 | 0.0151 | -0.145 |
+| `gps` | 12.1 | 212 | -188 | -0.000152 | 0.000234 | 0.0145 |
+| `geostationary` | 382 | 383 | 381 | 9.23e-05 | -0.0104 | 0.00869 |
+| `transfer` | 546 | 10.4 | 1,080 | 0.00162 | 0.000718 | 0.000316 |
+| `molniya` | -57.3 | 18.3 | -133 | 6.99e-06 | -0.000646 | -0.000675 |
+
+What was not measured, and why it matters:
+
+- **The mean-element method.** Most callers use it (`src/orbit/lifetime-altitude.ts`, `ballistic.ts`, `src/design/design-lesson-key.ts`, and the lifetime window by default); Cowell is used by `src/orbit/reentry.ts` (at a tolerance of 1e-9, ten times looser than the default measured here) and as the lifetime window's other choice. A mean-element run has no state to compare with a trajectory; it needs a check of its own (§5, item 9).
+- **Drag** (levels F and G). The app's drag uses a different atmosphere from the reference's exponential one, so a difference of states would compare two atmospheres. Lifetimes, the number the Orbit tools show most, are therefore not in this measurement at all.
+- **The states the callers really pass.** Item 2 above.
+
+What it changes in this draft:
+
+- §3's shape already replaces each cause found: the base's frames (the axis), the model's own GM, the field to degree and order 20. Nothing found argues against it.
+- **The integrator is a new question.** Today's fifth-order pair cannot meet level A's 3 mm at the tolerance it runs at, and misses it by a factor of 1.4 to 6.4 at 1e-12. W-O needs either another integrator or a much tighter tolerance, and the cost of either in the Orbit workers has to be measured before a bound is promised (§5, item 10).
+- **The size of what the owner will be asked to sign** can now be stated for the elements over one to three days: ten metres to about a kilometre in the semi-major axis and the perigee and apogee radii, up to about 0.015° in inclination and node, and about 0.2° in the perigee argument of a near-circular orbit. These are for GCRF inputs, so they include the axis effect of item 2; with the callers' own frames they are not measured. For lifetimes nothing can be stated yet.
 
 ## 3. A proposed shape (the author's, open to correction)
 
@@ -66,13 +116,15 @@ It follows the re-baseline protocol of the spec's Appendix A: pre-registration b
 ## 5. Checks to make before this can be a plan
 
 1. **PF-16 merged.** Its budget gives W-O's bound for each orbit and level; its ties show which base module a miss belongs to. Known from its gate (2026-11-29; S20 amendment 19): levels E and F of `station` and `transfer` cannot judge a propagator as they stand, so drag is judged on level G and radiation pressure across a low-orbit shadow edge has no usable row; and on the low orbits the frame alone uses 6.7 mm of the 12 mm of rows B and C, because the base's Earth-fixed frame is 0.52 mas from the reference's and a low orbit is about nine times as sensitive to that angle as the budget's rule supposes. The gate's integration of nine trajectories with the base's modules (`tests/fixtures/astro/evidence/pf16_gate_integration.mjs`) is the starting point for W-O's own comparison.
-2. **Today's propagator against PF-16's trajectories,** level by level: the "before" column, and the first measurement of the propagator at state level (the spec's class C, "never checked at state level").
+2. **Today's propagator against PF-16's trajectories,** level by level: the "before" column, and the first measurement of the propagator at state level (the spec's class C, "never checked at state level"). **Made on 2026-11-29 for the Cowell method, levels A to E (§2a).** Not made: items 9 and 10 below, and drag.
 3. **The offset from D-41 and from the Moon's GM,** computed, since PF-16's reference uses its own radiation pressure and GM (S20-wave2, Task 4, "Assumed of the propagator").
 4. **The frame of each caller's state,** read from the code of each of the callers of inv. §2.1, and what each shows the user afterwards.
 5. **Whether the lesson packs and `flights.json` store any Orbit answer as a recorded number** (inv., "Not established").
 6. **The full text of M-PHYSICS-020,** which the registry cuts short at "MU_MOON = "; its home, the draft S14, is not on main.
 7. **The size** the base's modules add to the chunks the Orbit workers load, against the spec's target of 60 kB, measured on a scratch build.
 8. **Every bound pre-checked with reference tools only, and a reader with no context trying the plan,** as for each plan before it (HANDOVER-S20 §5, rules 1 and 6).
+9. **The mean-element method, which most callers use** (§2a). What it is held to has to be designed: a trajectory fixes states, and a mean-element run has none. Until this exists, nothing can be said about how far lifetimes move.
+10. **The integrator.** Which method and tolerance meet PF-16's rows A to D, and what each costs in steps and time in the Orbit workers against today's (§2a: today's pair needs 2.5 times the steps for 1e-12 and still misses level A).
 
 ## 6. Questions that will go to the owner with the finished plan
 
