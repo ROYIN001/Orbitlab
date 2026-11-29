@@ -20,7 +20,7 @@ W-O's propagator will be held to Orekit's trajectories inside the budget's bound
 
 ## Result
 
-**The cheapest setting that meets all 24 rows is DOP853 at a tolerance of 1e-13 with the environment interpolated:** 0.86 s for the 24 rows together, worst factor 0.56 (`station` B). The tolerance was chosen after the results were seen; its neighbours are in the table: at 1e-12 four rows miss (`molniya` A by 5.4 times, B and C by 2.8, `transfer` A by 2.1), at 1e-14 all meet at 1.24 s. With the environment computed at every stage the same method takes 4.1 s.
+**The cheapest setting that meets all 24 rows (end of the span and hourly position; hourly velocity was not counted, see the last section) is DOP853 at a tolerance of 1e-13 with the environment interpolated:** 0.86 s for the 24 rows together, worst factor 0.56 (`station` B). The tolerance was chosen after the results were seen; its neighbours are in the table: at 1e-12 four rows miss (`molniya` A by 5.4 times, B and C by 2.8, `transfer` A by 2.1), at 1e-14 all meet at 1.24 s. With the environment computed at every stage the same method takes 4.1 s.
 
 **Today's 5(4) loop** with the same force model misses 22 of 24 rows at 1e-10 and 12 at 1e-12; it meets all 24 at 1e-13 by a hair (worst factor 0.98) for 946 thousand evaluations against DOP853's 165 thousand, and 22 s.
 
@@ -239,3 +239,28 @@ DOP853 at 1e-13 with the interpolated environment; the multistep method kept in 
 - Better forms of the candidates, not tried: a better first guess for the collocation's iteration, a multistep method of variable step, a regularised time variable for the eccentric orbits.
 - DOP853's coefficients against a published copy.
 - What the mean-element method, which most of the app's callers use ([S20-WO §2b](../plan/S20-WO.md)), should be held to: this measurement is of the Cowell method only.
+
+## Rows E and G, pre-checked the same day
+
+The measurement above covered levels A to D. A second large-tier seat, read-only, added radiation pressure with the Earth's shadow and drag to the same force model and ran rows E and G with DOP853 at 1e-13 and the interpolated environment (`tests/fixtures/astro/evidence/wo-eg/`, `tables.txt` the full output). The orchestrating session ran `geostationary` E, `molniya` E and `station` G again (the same figures, timings aside).
+
+| Row | Status in PF-16 | Factor (end and hourly position, end velocity) | Factor with hourly velocity too |
+|---|---|---|---|
+| `sun-synchronous` E | usable | 0.023 | 0.025 |
+| `gps` E | usable | 0.023 | 0.023 |
+| `geostationary` E | usable | 0.067 | 0.067 |
+| `molniya` E | usable | 0.28 | **1.36** |
+| `station` G | usable | 0.010 | 0.010 |
+| `transfer` G | usable | 0.16 | 0.88 |
+| `station` E | not usable as it stands | 0.004 with the shadow's edges located; 0.67 without (1.36 at 1e-12) | as left |
+| `transfer` E | not usable as it stands | 0.15 located, 0.09 without (1.2 at 1e-12 and 1e-14) | 0.79 located |
+
+**Hourly velocity.** PF-16's bounds are set for the end of the span (its rule, `PF-16-trajectories.md`, first lines), and the measurement above held the end and every hour in position, not the hourly velocity. Counted, the hourly velocity misses on `molniya` E (2.80e-4 against 2.05e-4 m/s, factor 1.36, at hour 42 near perigee) and on `molniya` D the same way (1.38): the base's Sun and Moon near perigee, since with Orekit's own Sun and Moon the hourly velocity error is 3.0e-7 m/s. So **the table of rows A to D above holds for the end of the span and hourly position; it does not hold for hourly velocity on `molniya`.** W-O's tests hold what PF-16 bounds: the end of the span, in position and velocity; hourly positions where the plan says so.
+
+**The shadow.** The lighting ratio has to be the ellipsoid of the reference, with the limb point on the Sun's side: against the eclipse times Orekit printed, the seat's shadow agrees within 0.08 s over the span on all three eclipsed orbits; a sphere is 160 s off in umbra time on `station`. Forcing the ratio to 1 puts `station` 6.9 m off.
+
+**The shadow's edges must be located.** A step that crosses an edge carries the discontinuity in the force; the step control barely notices it (10 rejections over a day on `station`) and the results then change erratically with the tolerance. With the edge located on the dense output and the step cut to land on it (about 7 % more steps), every row's integration error is inside its allowance (worst 0.33 of it, `molniya` E) and `station` E comes to 5.5 mm. No usable row's bound needs it; `geostationary` E's allowance for the integration does (8.9 times over without it), and so do stable results on `station` and `transfer` E.
+
+**Not established:** the flat circle-overlap formula and the Sun-side limb point are inferred from the timing match, not read from Orekit's source; the Sun is taken without light time; whether the reference itself located the edges (if Orekit's force adds eclipse detectors, as the seat recalls without a source, the remedy PF-16's report suggests is already in place); the 0.0117 m left in `station` E's radiation part.
+
+**Found in this folder's own scripts, not changed:** `../wo-integrator/lib.mjs` names `verify_dop853.mjs` for the file `verify.mjs`; its `compare()` leaves out hourly velocity (the reason the table above did not show it); its `acceleration()` treats every level other than A to D as G.

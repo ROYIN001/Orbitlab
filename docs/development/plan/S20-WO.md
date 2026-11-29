@@ -101,13 +101,22 @@ Items 4, 5 and 6 of §5, read from the code by a middle-tier reader; six stateme
 
 Item 10 of §5, measured by a large-tier seat with the force model of the gate's script (the base's frames, the field to degree and order 20, the base's Sun and Moon), on levels A to D of the six orbits; the orchestrating session ran four rows again. The tables are in [W-O-integrator.md](../reports/W-O-integrator.md), the scripts in `tests/fixtures/astro/evidence/wo-integrator/`. Times are Node on one machine.
 
-1. **A method exists that meets all 24 rows:** the Dormand-Prince pair of order 8 with dense output, at a tolerance of 1e-13 (chosen after the results were seen; at 1e-12 four rows miss, at 1e-14 all meet). Its worst factor against a bound is 0.56, on `station` B, and that is the 6.7 mm of the frames, which no integrator removes.
+1. **A method exists that meets all 24 rows** (at the end of the span and in hourly position; not in hourly velocity on `molniya`, §2e): the Dormand-Prince pair of order 8 with dense output, at a tolerance of 1e-13 (chosen after the results were seen; at 1e-12 four rows miss, at 1e-14 all meet). Its worst factor against a bound is 0.56, on `station` B, and that is the 6.7 mm of the frames, which no integrator removes.
 2. **Today's fifth-order loop can meet them only at 1e-13, by a hair** (worst factor 0.98), for almost six times the evaluations of the order-8 pair.
 3. **The evaluation sets the cost, not the integrator.** One evaluation of the new force model takes about 36 microseconds against today's 1.1. Of the 36, 31 are the part that depends on time only: the frame chain 15, the Sun 8, the Moon 6. Computing that part at hourly nodes and interpolating it costs 0.7 microseconds and moves an end state by at most 3.6e-5 m, 0.4 % of the tightest bound.
 4. **Against today's app as it is,** a 30-day run of `station` at level D takes 0.76 s today and 3.8 s with the order-8 pair and the interpolated environment (14.6 s without the interpolation): about five times, or nineteen. A year, extrapolated and not run: 9 s, 47 s and 178 s.
 5. **Not covered:** levels E to G (radiation pressure across a shadow edge, drag), the speed in a browser worker, the mean-element method, and the coefficients of the order-8 pair against a published copy (the seat typed them from memory and verified their 200 order conditions and the order shown on a Kepler orbit; W-O's package must take them from the source).
 
 What it changes in this draft: the integrator question of §2a has a candidate answer with its cost; the interpolation of the time-only part becomes part of the proposed shape, to be held by its own bound; and the cost, about five times today's for the Cowell method, is a number the owner should see with the plan, because the lifetime window offers that method to users.
+
+## 2e. Rows E and G, and the shadow (measured 2026-11-29)
+
+Pre-checked by a large-tier seat with the base's force model plus radiation pressure, the Earth's shadow and drag, DOP853 at 1e-13 ([W-O-integrator.md](../reports/W-O-integrator.md), last section; `tests/fixtures/astro/evidence/wo-eg/`).
+
+1. **Every usable row E and G is met** at the end of the span and in hourly position: factors 0.010 to 0.28.
+2. **Hourly velocity is not met on `molniya`** (D and E, factor 1.36 to 1.38), from the base's Sun and Moon near perigee. PF-16 bounds the end of the span; W-O's tests hold the end in position and velocity, and hourly positions, not hourly velocity. §2c's "all 24 rows" is to be read the same way.
+3. **The shadow is the reference's ellipsoid,** limb point on the Sun's side (agrees with Orekit's eclipse times to 0.08 s; a sphere is 160 s off on `station`).
+4. **The shadow's edges are located and stepped on.** Without it `geostationary` E's integration error is 8.9 times its allowance and the low orbits' rows E change erratically with the tolerance; with it every row is inside its allowance and `station` E, marked not usable, comes to 5.5 mm.
 
 ## 2d. How far the lifetimes move (measured 2026-11-29)
 
