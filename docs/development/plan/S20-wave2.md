@@ -310,7 +310,7 @@ Orekit's `KeplerianOrbit(a, e, i, pa, raan, anomaly, PositionAngleType.TRUE, fra
 | E | D, with `SolarRadiationPressure(sun, earth, IsotropicRadiationSingleCoefficient(10, 1.5))`, the Earth a `OneAxisEllipsoid(6378137, 1/298.257223563, itrf)` | radiation pressure |
 | F | E, with `DragForce(SimpleExponentialAtmosphere(earth, 3.0e-12, 400e3, 60e3), IsotropicDrag(10, 2.2))`; `station` and `transfer` only | drag |
 
-That is 32 trajectories: five levels for each orbit and a sixth for two.
+That is 32 trajectories: five levels for each orbit and a sixth for two. (The review added a level G for the same two orbits, level D's force model with drag and no radiation pressure, which makes 34: spec amendment 19.)
 
 The field is loaded explicitly, never Orekit's default (which is EIGEN-6S, radius 6,378,136.46): the generator copies Task 1's excerpt to a scratch folder with `max_degree` rewritten to 20, registers the folder with a `DirectoryCrawler`, clears the potential readers, adds `ICGEMFormatReader('<name>', False)`, and asserts that the provider reports GM 398600441500000.0, radius 6378136.3 and `TIDE_FREE`. Frames: `FramesFactory.getGCRF()` and `getITRF(IERSConventions.IERS_2010, True)`. Drag is checked with an exponential atmosphere on both sides so that the mechanics of the term are tested apart from any density model; the density models themselves are plan S20's tier 3.
 
@@ -321,7 +321,7 @@ The field is loaded explicitly, never Orekit's default (which is EIGEN-6S, radiu
 | Orbit | J2 | rest of the field | Sun and Moon | radiation | drag | noise, levels A to D | noise, E and F |
 |---|---|---|---|---|---|---|---|
 | `station` | 307.7 km, 618 m/s | 13.42 km, 14.6 m/s | 100.1 m, 0.110 m/s | 5.13 m, 5.8e-3 m/s | 17.39 km, 19.6 m/s | ≤ 3.2e-5 m | 0.14 m (E), 0.047 m (F) |
-| `sun-synchronous` | 2,066 km, 2,180 m/s | 15.30 km, 15.6 m/s | 67.2 m, 0.066 m/s | 1.93 m, 2.5e-3 m/s | — | ≤ 1.2e-5 m | 1.3e-5 m |
+| `sun-synchronous` | 2,066 km, 2,180 m/s | 15.30 km, 15.6 m/s | 67.2 m, 0.066 m/s | 1.92 m, 2.5e-3 m/s | — | ≤ 1.2e-5 m | 1.3e-5 m |
 | `gps` | 59.95 km, 8.14 m/s | 1,701 m, 0.236 m/s | 8,541 m, 1.32 m/s | 505 m, 0.056 m/s | — | ≤ 4.6e-6 m | 4.7e-6 m |
 | `geostationary` | 59.04 km, 4.31 m/s | 5,599 m, 0.407 m/s | 20.84 km, 1.58 m/s | 1,382 m, 0.077 m/s | — | ≤ 4.6e-6 m | 7.0e-5 m |
 | `transfer` | 2,075 km, 238 m/s | 10.89 km, 1.46 m/s | 6,284 m, 0.944 m/s | 91.8 m, 0.022 m/s | 13.08 km, 1.65 m/s | ≤ 3.6e-5 m | 0.053 m (E), 0.067 m (F) |
