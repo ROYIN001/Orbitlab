@@ -93,8 +93,49 @@ async function holdFrames(page, on) {
   ]).finally(() => clearTimeout(timer));
 }
 
-async function pageDiagnostics(page, pendingRequests) {
-  if (page.isClosed()) return { closed: true };
+/**
+ * What a page said while the journey ran, kept for a failed journey's
+ * diagnostics only (nothing asserts on it): its console's errors and warnings,
+ * its other console messages, its uncaught errors, its requests that failed or
+ * were answered with an error status, and whether its renderer crashed. A page
+ * whose script never started (HANDOVER-S20 section 5, trap 17) left nothing of
+ * this in the log before. Each list is bounded so that a chatty page cannot
+ * flood the log: its first and its newest entries are kept and those between
+ * are counted, and each text is cut to one line. Errors and warnings have a
+ * list of their own, so that ordinary messages cannot push them out. URLs lose
+ * their queries and fragments, as the pending requests do.
+ */
+const TRAIL_KEEP = 40;
+const TRAIL_TEXT = 300;
+const plainUrl = (raw) => { try { const url = new URL(raw); return `${url.origin}${url.pathname}`; } catch { return String(raw ?? ''); } };
+const oneLine = (text) => String(text ?? '').split('\n')[0].slice(0, TRAIL_TEXT);
+const PROBLEMS = new Set(['error', 'warning', 'assert']);
+function pageTrail(page) {
+  const opened = Date.now();
+  const lists = { consoleProblems: [], consoleOther: [], pageErrors: [], failedRequests: [], errorResponses: [] };
+  const dropped = Object.fromEntries(Object.keys(lists).map((key) => [key, 0]));
+  const push = (key, entry) => {
+    const list = lists[key];
+    list.push({ atMs: Date.now() - opened, ...entry });
+    // keep the first half and the newest; what went in between is counted
+    if (list.length > TRAIL_KEEP) { list.splice(TRAIL_KEEP / 2, 1); dropped[key]++; }
+  };
+  let crashed = null;
+  page.on('console', (message) => {
+    const where = message.location();
+    push(PROBLEMS.has(message.type()) ? 'consoleProblems' : 'consoleOther', { type: message.type(), text: oneLine(message.text()),
+      at: where?.url ? `${plainUrl(where.url)}:${where.lineNumber ?? 0}` : undefined });
+  });
+  page.on('pageerror', (error) => push('pageErrors', { text: oneLine(error?.message ?? error) }));
+  page.on('requestfailed', (request) => push('failedRequests', { url: plainUrl(request.url()), failure: oneLine(request.failure()?.errorText) }));
+  page.on('response', (response) => { if (response.status() >= 400) push('errorResponses', { url: plainUrl(response.url()), status: response.status() }); });
+  page.on('crash', () => { crashed = Date.now() - opened; });
+  return () => ({ ...lists, dropped, crashedAtMs: crashed });
+}
+
+async function pageDiagnostics(page, pendingRequests, trail = null) {
+  const said = trail ? { trail: trail() } : {};
+  if (page.isClosed()) return { closed: true, ...said };
   let timer;
   const state = await Promise.race([
     page.evaluate(() => ({
@@ -116,7 +157,7 @@ async function pageDiagnostics(page, pendingRequests) {
     })).catch((error) => ({ evaluationError: String(error.message).split('\n')[0] })),
     new Promise((resolve) => { timer = setTimeout(() => resolve({ evaluationTimedOut: true }), 5_000); }),
   ]).finally(() => clearTimeout(timer));
-  return { ...state, pendingRequests: [...pendingRequests.values()] };
+  return { ...state, pendingRequests: [...pendingRequests.values()], ...said };
 }
 
 /**
@@ -243,6 +284,7 @@ export function createJourney({ name, browser, base, server = null, distDir = nu
       page.on('requestfinished', (request) => pendingRequests.delete(request));
       page.on('requestfailed', (request) => pendingRequests.delete(request));
       page.on('pageerror', (e) => errors.push(e.message));
+      const trail = pageTrail(page);
       const app = {
         context, page, errors,
         /** The loading screen is gone: the app has booted. */
@@ -274,7 +316,7 @@ export function createJourney({ name, browser, base, server = null, distDir = nu
           }
           return path;
         },
-        diagnostics: () => pageDiagnostics(page, pendingRequests),
+        diagnostics: () => pageDiagnostics(page, pendingRequests, trail),
         /** Fail on any uncaught page error so far. */
         checkErrors: () => t.check(errors.length === 0, `page errors: ${errors.join(' | ')}`),
       };
