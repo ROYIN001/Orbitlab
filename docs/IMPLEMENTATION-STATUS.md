@@ -310,11 +310,13 @@ the end of Phase 4 (2026-10-01) it was 9 906 tests in 255 files and took 20 to 3
 cores (1 615 s with nothing else running; on a machine shared with other work a run took 50
 minutes, and tests that ran past their time limits under that load passed alone). Among it:
 
-- **Fleet acceptance** (tests/fleet-defaults.test.ts): 195 vehicle × orbit × payload
-  combinations; 126 are flown with each vehicle's default guidance and must reach their target
-  orbit, and 69 are excluded, each with its measured reason — 33 outside a site's range-safety
-  corridor, 23 beyond the vehicle's capability, 13 needing an architecture the vehicle does not
-  have. No combination is excluded as a guidance failure.
+- **Fleet acceptance** (tests/fleet-defaults.test.ts): 222 vehicle × orbit × payload
+  combinations of the 21 catalogue vehicles; 131 are flown with each vehicle's default guidance
+  and must reach their target orbit, and 91 are excluded, each with its measured reason — 42
+  outside a site's range-safety corridor, 24 beyond the vehicle's capability, 25 needing an
+  architecture the vehicle does not have. No combination is excluded as a guidance failure.
+  (Counted from the harness on 2026-11-29; no test pins the totals. The six-DOF fleet suite
+  flies 126 of the 131: every vehicle but Saturn V.)
 - **Six-DOF**: rigid-body mechanics, actuators, staging, replay, recovery and mission
   convergence between 0.01 s and 0.005 s integration steps, and every vehicle's six-DOF data
   held to its flight data — mass closure, three-axis authority, chamber thrust
@@ -340,7 +342,7 @@ search over its whole sweep (tests/heavy/, about 20 minutes), and D01's 21 six-D
 160 s of flight each (about four minutes more); for Phase 4, a copied communications satellite and
 a copied Soyuz MS flown as the originals in six-DOF (about 20 minutes on a shared machine) and the
 lesson packs' three six-DOF lessons (about 6 minutes).
-`npm run test:sixdof-fleet` flies the fleet matrix as rigid bodies: its 126 accepted cases, each
+`npm run test:sixdof-fleet` flies the fleet matrix as rigid bodies: 126 of its 131 accepted cases (all but Saturn V's five), each
 vehicle's first case in crosswind and shear, and Long March 2D's real mission — 161 cases, about
 2 h 40 min on four cores ([SIXDOF-ACCEPTANCE.md](SIXDOF-ACCEPTANCE.md)). `npm run typecheck` and
 `npm run build` complete the gate.
