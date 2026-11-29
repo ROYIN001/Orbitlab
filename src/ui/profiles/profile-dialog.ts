@@ -383,7 +383,6 @@ export class ProfileDialog extends Modal {
     if (screen.preview.quarantinedValues || screen.preview.recoveryValues) content.append(node('p', 'profile-warning', text('quarantine', {
       count: screen.preview.quarantinedValues ?? screen.preview.recoveryValues ?? 0,
     })));
-    if (screen.preview.dataModeReset) content.append(node('p', 'profile-warning', text('importOffline')));
     if (screen.options.allProfiles) content.append(node('p', undefined, text('multiImport')));
     else {
       const targetLabel = node('label', undefined, text('destination')); const target = node('select'); target.dataset.profileFocus = 'destination';
@@ -407,6 +406,8 @@ export class ProfileDialog extends Modal {
           this.button('backup', () => this.backup(screen.options.targetId)));
       }
     }
+    // keep mode into a learner leaves that learner's own data mode as it is
+    if (screen.preview.dataModeReset && (!screen.options.targetId || screen.options.mode === 'replace')) content.append(node('p', 'profile-warning', text('importOffline')));
     const confirm = this.button('importConfirm', () => {
       if (!screen.options.allProfiles && !screen.options.targetId && !screen.options.name?.trim()) {
         this.message = { key: 'error', reason: text('invalidName') }; this.render(); return;

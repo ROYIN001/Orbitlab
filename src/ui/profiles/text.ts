@@ -93,7 +93,7 @@ export const PROFILE_TEXT = {
     "errorOversize": "This backup exceeds the supported size limit. No records have been imported.",
     "errorPending": "A previous storage operation needs recovery. Reload before changing these records.",
     "quarantine": "{count} stored value(s) will be preserved as recovery data. Unsupported or invalid content will not be activated.",
-    "importOffline": "This file asked for online data. The imported profile starts offline.",
+    "importOffline": "This file asked for online data; it is imported offline.",
   },
   th: { ...PROFILE_CONTEXT_TEXT.th,
     "local": "โปรไฟล์เก็บอยู่ในอุปกรณ์นี้ ใช้แยกงานของแต่ละคน ไม่ใช่บัญชีออนไลน์หรือระบบเข้าสู่ระบบ",
@@ -185,7 +185,7 @@ export const PROFILE_TEXT = {
     "errorOversize": "ไฟล์สำรองใหญ่เกินขีดจำกัดที่รองรับ จึงยังไม่นำเข้าข้อมูลใด ๆ",
     "errorPending": "มีงานจัดเก็บก่อนหน้าที่ต้องกู้คืน โปรดโหลดใหม่ก่อนเปลี่ยนแปลงข้อมูลนี้",
     "quarantine": "ข้อมูล {count} รายการจะเก็บไว้เพื่อกู้คืน โดยยังไม่เปิดใช้งานเนื้อหาที่รูปแบบไม่รองรับหรือไม่ถูกต้อง",
-    "importOffline": "ไฟล์นี้ขอใช้ข้อมูลออนไลน์ โปรไฟล์ที่นำเข้าจะเริ่มแบบออฟไลน์",
+    "importOffline": "ไฟล์นี้ขอใช้ข้อมูลออนไลน์ แต่จะนำเข้าแบบออฟไลน์",
   },
   ru: { ...PROFILE_CONTEXT_TEXT.ru,
     "local": "Профили хранятся на этом устройстве и разделяют работы учащихся. Это не сетевые учётные записи и не вход в систему.",
@@ -277,7 +277,7 @@ export const PROFILE_TEXT = {
     "errorOversize": "Размер резервной копии превышает поддерживаемый предел. Записи не импортированы.",
     "errorPending": "Предыдущая операция хранения требует восстановления. Перезагрузите страницу перед изменениями.",
     "quarantine": "Записей для восстановления: {count}. Неподдерживаемое или некорректное содержимое не будет активировано.",
-    "importOffline": "В файле выбран режим онлайн. Импортированный профиль начнёт работу офлайн.",
+    "importOffline": "В файле выбран режим онлайн; импорт пройдёт в режиме офлайн.",
   },
 } as const;
 

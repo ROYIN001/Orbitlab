@@ -2,7 +2,7 @@
  * AF-4 (M-PLATFORM-085): a workspace backup cannot take the app online. A
  * backup whose profile asks for `orbitlab.dataMode: online` (someone else's
  * file can) is imported through the profile dialog as a new learner: the
- * preview says the profile will start offline, and after the import and its
+ * preview says it is imported offline, and after the import and its
  * reload the data-sources button reads offline, the stored profile holds
  * offline, and no request leaves the page's own origin.
  */
@@ -34,7 +34,7 @@ export default async function importOffline(t) {
   await input.setInputFiles({ name: 'theirs.orbitlab-workspace.json', mimeType: 'application/json', buffer: ARCHIVE });
   await dialog.getByLabel('Import destination', { exact: true }).waitFor();
   const preview = await dialog.innerText();
-  t.check(/The imported profile starts offline/.test(preview), 'the preview does not say the imported profile starts offline');
+  t.check(/This file asked for online data; it is imported offline\./.test(preview), 'the preview does not say the file is imported offline');
   await dialog.getByLabel('Name for the new learner', { exact: true }).fill('Their learner');
   await reloadDocument(page, dialog.getByRole('button', { name: 'Import the reviewed file', exact: true }), app.ready);
 
