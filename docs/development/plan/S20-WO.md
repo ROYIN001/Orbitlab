@@ -105,7 +105,7 @@ Item 10 of §5, measured by a large-tier seat with the force model of the gate's
 2. **Today's fifth-order loop can meet them only at 1e-13, by a hair** (worst factor 0.98), for almost six times the evaluations of the order-8 pair.
 3. **The evaluation sets the cost, not the integrator.** One evaluation of the new force model takes about 36 microseconds against today's 1.1. Of the 36, 31 are the part that depends on time only: the frame chain 15, the Sun 8, the Moon 6. Computing that part at hourly nodes and interpolating it costs 0.7 microseconds and moves an end state by at most 3.6e-5 m, 0.4 % of the tightest bound.
 4. **Against today's app as it is,** a 30-day run of `station` at level D takes 0.76 s today and 3.8 s with the order-8 pair and the interpolated environment (14.6 s without the interpolation): about five times, or nineteen. A year, extrapolated and not run: 9 s, 47 s and 178 s.
-5. **Not covered:** levels E to G (radiation pressure across a shadow edge, drag), the speed in a browser worker, the mean-element method, and the coefficients of the order-8 pair against a published copy (the seat typed them from memory and verified their 200 order conditions and the order shown on a Kepler orbit; W-O's package must take them from the source).
+5. **Not covered here:** levels E to G (since measured, §2e), the speed in a browser worker, the mean-element method (§2d). The coefficients of the order-8 pair, typed from memory, were afterwards found equal, every one, to SciPy 1.18.1's published file; W-O's package takes them from that file.
 
 What it changes in this draft: the integrator question of §2a has a candidate answer with its cost; the interpolation of the time-only part becomes part of the proposed shape, to be held by its own bound; and the cost, about five times today's for the Cowell method, is a number the owner should see with the plan, because the lifetime window offers that method to users.
 
@@ -140,23 +140,32 @@ Pre-checked by a large-tier seat with the base's force model plus radiation pres
 - **The change map.** The widened rule names the test files of §2, item 11.
 - **Out of W-O:** the `e >= 1` fallback (§2, item 1); the Sun of passes, eclipses and Launch (§2, item 4); the thermosphere model (D-10, tier 3); every item of the list of constants to merge (M-PHYSICS-015) that sits in a file the flight imports.
 
-## 4. What is expected to move, and what must not (for the pre-registration, not yet complete)
+## 4. What is expected to move, and what must not (for the pre-registration)
 
-| Expected to move | Where it is pinned |
+Completed on 2026-11-29 from Table 9 of `tests/fixtures/astro/evidence/wo-lifetimes/tables.txt`, which decided each pinned test from its stored number and tolerance against the changes measured in §2d. The pre-registration of Task 1 copies these lists and may add to them; nothing is taken off without a run.
+
+| Expected to move (re-record or rewrite, for the owner's table) | Where it is pinned |
 |---|---|
-| every bitwise reference of the propagator | `tests/eo-phy-6/ref/propagator.json`, `ref/msis.json` if the density's inputs change |
-| lifetimes, decay rates and re-entry predictions | `tests/propagator.test.ts`, `tests/activity.test.ts`, `tests/reentry.test.ts`, `tests/ballistic.test.ts`, `tests/d06-disposal.test.ts`; the exact counts of `tests/heavy/reentry-agencies.test.ts` (81, 85, 79 of 100) |
-| the design entries of the lessons' re-check | `tests/fixtures/recheck/expected.json`, its `sat.*` entries only |
-| the radiation pressure and its ties | `tests/power.test.ts:51-56`, `tests/satellite-attitude.test.ts:253-254` |
-| the propagator's Sun against the Orbit tools' Sun | `tests/eclipse.test.ts:180-243`, the cases that read the propagator |
-| heights and latitudes shown in Orbit | the sites of inv. §6; which tests pin them is not established |
+| the bitwise references of the propagator and of the density | `tests/eo-phy-6/ref/propagator.json`, `ref/msis.json` |
+| the re-check's design entries, held bit for bit | `tests/recheck.test.ts` with `tests/fixtures/recheck/expected.json`, its `sat.*` entries only |
+| the radiation pressure and its ties (D-41) | `tests/power.test.ts:51-56`, `tests/satellite-attitude.test.ts:253-254` |
+| the propagator's Sun against the Orbit tools' Sun | `tests/eclipse.test.ts:230-243` |
+| an integrator case that keeps today's GM | `tests/integrator-convergence.test.ts`, "Dormand–Prince answers to its tolerance" (`:83`; the name has an en dash) |
+| the density's position to 1e-9° | `tests/activity.test.ts`, "asks the model about the right place and time" |
+| the two Cowell lifetimes of §2d | the cases C01 and C02 of `wo-lifetimes/tables.txt`, Table 1 |
+| heights and latitudes shown in Orbit | the sites of inv. §6; Task 3 lists the tests that pin them before it changes them |
+
+| Expected to stay inside their tolerances (Table 9: pass under every change) | Where it is pinned |
+|---|---|
+| lifetimes, decay rates and re-entry windows | `tests/propagator.test.ts`, `tests/reentry.test.ts`, `tests/ballistic.test.ts`, the spheres of `tests/activity.test.ts`, `tests/d06-disposal.test.ts`, `tests/d07-lifetime-altitude.test.ts`, `tests/design-lessons.test.ts`, `tests/lifetime-job.test.ts` |
+| not decided (300 fits, not run) | `tests/heavy/reentry-agencies.test.ts` (81, 85, 79 of 100): run in Task 4 |
 
 | Must not move | Where it is pinned |
 |---|---|
 | every flight fingerprint | `tests/d01-fleet-fingerprint.test.ts`, `tests/heavy/sixdof-fingerprint.test.ts`, the flexible goldens |
 | the Apollo run | `tests/eo-phy-6/apollo11.test.ts` and the other files of inv. §9.1 |
 | passes | `tests/passes.test.ts` |
-| eclipses of the Orbit tools | `tests/eclipse.test.ts`, the cases that do not read the propagator |
+| eclipses of the Orbit tools | `tests/eclipse.test.ts`, the cases other than `:230-243` |
 | recorded flights of the lessons | `src/lessons/assessment/flights.json`, the flight entries of `tests/fixtures/recheck/expected.json`, the five lesson packs |
 
 ## 5. Checks to make before this can be a plan
@@ -199,76 +208,98 @@ Questions 1, 2, 3, 4 and 6 were put to the owner on 2026-11-29 with the numbers 
 
 ### Task 1: the checks, written first (reference author, large tier)
 
-Written against the interface below, before the module exists; every case fails at first for the module's absence, and the report says so. The evidence this task cites lands on main with this plan: `tests/fixtures/astro/evidence/wo-lifetimes/` (its `tables.txt` holds Tables 1, 2 and 9 cited below; `offsets.mjs`) and `tests/fixtures/astro/evidence/wo-eg/` (its `tables.txt`, Table 3).
+Written against the interface below, before the module exists; every case fails at first for the module's absence, and the report says so. The evidence the task cites lands on main with this plan (PR #278): `tests/fixtures/astro/evidence/wo-lifetimes/` (`tables.txt` holds Tables 1, 2 and 9 cited below; `cases.mjs`; `offsets.mjs`) and `tests/fixtures/astro/evidence/wo-eg/` (`tables.txt`). The test files are `tests/astro-propagate-cowell.test.ts`, `tests/astro-propagate-mean.test.ts` and `tests/astro-propagate-units.test.ts`, so that the change map's `astro` rule selects them.
 
-**The interface** (`src/astro/propagate/index.ts`; the reference author and the implementer both work to it, and neither changes it without the orchestrating session):
+**The interface.** `src/astro/propagate/` has two layers. The reference author and the implementer both work to them, and neither changes them without the orchestrating session.
+
+*The core,* in the base's types (`V3 = { x, y, z }`, `State`, `Jd2` of `src/astro/base/`):
 
 ```ts
-type Field = { degree: number; order: number };            // { 0, 0 } two-body; { 2, 0 } J2 alone; { 20, 20 } the whole field
+type Field = { degree: number; order: number };   // { 0, 0 } two-body; { 2, 0 } J2 alone; { 20, 20 } the whole field of EGM2008_20
 type Drag =
-  | { model: 'msis'; activity: (utc: Jd2) => Indices }      // the app: NRLMSISE-00, indices by day, as today
-  | { model: 'exponential'; rho0: number; h0: number; scaleHeight: number }; // PF-16's level F and G atmosphere (the fixture's `atmosphere`)
+  | { model: 'msis'; activity: Activity }           // NRLMSISE-00 with the app's indices, as today (Activity below)
+  | { model: 'exponential'; rho0: number; h0: number; scaleHeight: number };   // PF-16's levels F and G: the fixture's `atmosphere`;
+                                                    // height above the WGS-84 ellipsoid, as pf16_gate_integration.mjs measures it
 interface Forces { field: Field; sun: boolean; moon: boolean; radiation: boolean; drag: Drag | null }
-interface Spacecraft { mass: number; srpArea: number; cr: number; dragArea: number; cd: number }   // kg, m², m²
+interface Body { mass: number; srpArea: number; cr: number; dragArea: number; cd: number }   // kg, m², m²
 interface Constants {
-  gmSun: number; gmMoon: number;            // m³/s²
-  radiationPressure: number;                // N/m² at referenceDistance
-  referenceDistance: number;                // m
-  sunRadius: number;                        // m
+  gmSun: number; gmMoon: number;                   // m³/s²
+  radiationPressure: number;                       // N/m² at referenceDistance
+  referenceDistance: number; sunRadius: number;    // m
 }
-export const DEFAULT_CONSTANTS: Readonly<Constants>;   // gmSun 1.32712440018e20, gmMoon 4.902800066e12, radiationPressure 1361 / 299792458, referenceDistance 149597870700, sunRadius 695700000
+export const DEFAULT_CONSTANTS: Readonly<Constants>;
+// gmSun 1.32712440018e20 and gmMoon 4.902800066e12 (equal to MU_SUN and MU_MOON of src/physics/lunar/ephemeris.ts),
+// radiationPressure 1361 / 299792458, referenceDistance 149597870700, sunRadius 695700000
 type EopAt = (utc: Jd2) => { dut1: number; xp: number; yp: number };   // s, rad, rad
 interface CowellOptions {
-  forces: Forces; spacecraft: Spacecraft; constants?: Partial<Constants>; eop: EopAt;
-  tolerance?: number;                       // default 1e-13
-  times: number[];                          // seconds after the epoch at which states are returned, ascending; the last is the span's end
-  untilDown?: boolean; onProgress?: (fraction: number) => boolean;   // as today's PropagationOptions
+  forces: Forces; body: Body; constants?: Partial<Constants>; eop: EopAt;
+  times: number[];          // s after the epoch, ascending, 0 allowed, the last is the span's end; a state is returned for each,
+                            // from the dense output (no step is cut to land on one)
+  tolerance?: number;       // default 1e-13; a step is accepted when its error estimate e (position and velocity, as DOP853 forms it)
+                            // has |e_r| <= tolerance·|r| and |e_v| <= tolerance·|v|
+  environment?: 'interpolated' | 'exact';   // default 'interpolated' (below)
+  stop?: 'reentry' | 'none';                // default 'none'; 'reentry' as today (below)
+  onProgress?: (fraction: number) => boolean;
 }
-export function propagateCowell(r0: V3, v0: V3, epoch: Jd2, options: CowellOptions):
-  { states: State[];                        // GCRF, one per entry of `times` (fewer if it came down)
-    lifetime: number | null; steps: number;
-    shadowEvents: { t: number; kind: 'penumbra-in' | 'umbra-in' | 'umbra-out' | 'penumbra-out' }[] };
-export function propagateMean(r0: V3, v0: V3, epoch: Jd2, options: MeanOptions): PropagationResult;
-// MeanOptions = today's PropagationOptions with method 'mean' (duration, samples, forces as today's ForceModel,
-// spacecraft, untilDown, onProgress) plus `eop: EopAt`; PropagationResult as today's (samples, lifetime, steps)
-export function secularRates(a: number, e: number, i: number): { node: number; perigee: number };   // rad/s, with EGM2008_20's GM, radius and J2
-export function temeToGcrfState(s: State, utc: Jd2, eop: EopAt): State;
-export function gcrfToTemeState(s: State, utc: Jd2, eop: EopAt): State;
+export function propagateCowell(r0: V3, v0: V3, epoch: Jd2, o: CowellOptions): {
+  states: State[];          // GCRF, one per entry of `times`, fewer if it came down
+  lifetime: number | null;  // s after the epoch, null if it did not come down
+  steps: number;
+  initialLighting: 'sun' | 'penumbra' | 'umbra';
+  shadowEvents: { t: number; kind: 'penumbra-in' | 'umbra-in' | 'umbra-out' | 'penumbra-out' }[];   // t in s after the epoch
+};
+export function secularRates(a: number, e: number, i: number): { node: number; perigee: number };   // rad/s (below)
+export function temeToGcrfState(s: State, utc: Jd2, eop: EopAt): State;   // the state turned by framesAt(utc, eop(utc)).gcrfToTeme's
+export function gcrfToTemeState(s: State, utc: Jd2, eop: EopAt): State;   // transpose, and back; position and velocity alike (TEME taken
+                                                                          // as inertial at the instant)
 ```
 
-TEME is taken as inertial at the instant: a state is turned by `framesAt(utc, eop(utc)).gcrfToTeme` (`src/astro/base/frames.ts`, a matrix field of `Frames`) or its transpose, position and velocity alike. For the PF-16 comparisons the test builds `eop` from the 73 hourly values of `orekit-ties.json` (`frames.instants`, `dut1`, `xp`, `yp`), linearly between them; the app's callers build it from the app's table with the base's `eopAt` (`src/astro/base/time.ts`).
+*The front,* the one the app calls: today's `propagate` of `src/physics/propagator/propagate.ts`, moved, with today's types (`V3` as a tuple, `ForceModel`, `Spacecraft`, `PropagationOptions`, `PropagationResult`, `OrbitSample`, `Elements`, and `elementsOf`, `stateAt`, `dragRates`, `REENTRY_ALTITUDE`) and four differences: the epoch is a `Jd2` (UTC) in place of the Julian date in one number; `PropagationOptions` gains `eop: EopAt` and loses `tolerance` (Cowell always runs at 1e-13); the state handed in and the elements handed back are TEME of the epoch, converted by the front; and `ForceModel`'s `j3j4`, which no longer has a meaning of its own, selects the field to degree and order 20 (with `j2` alone, `{ 2, 0 }`; with neither, `{ 0, 0 }`). The front's Cowell calls the core. Its mean method is today's, with the field's constants (below). `Activity`, `Indices`, `DailyActivity`, `ECSS_LEVELS`, `indicesAt` and `indicesOver` move from `src/physics/propagator/activity.ts` into `src/astro/propagate/activity.ts` unchanged: they are data and arithmetic on it, and the core needs them. The loaders that read files and the provider (`loadSolarDaily`, `measuredActivity`, `meanCycle`, `dailyAp`, `kpToAp`) stay outside `src/astro` (Task 3).
+
+*Fixed choices the implementer does not make:*
+- **The re-entry stop** is today's: the run ends when the object's distance from the centre less 6,378,137 m is below 60 km, or when the perigee radius less 6,378,137 m is below 120 km at a sample unless `untilDown`; the datum stays the equatorial sphere (moving it to the field's radius moved one lifetime by 2.9e-4 %, `wo-lifetimes/tables.txt`, Table 3, `a_heightR`).
+- **The interpolated environment:** nodes at the epoch plus whole hours, made as the integration reaches them; the bias-precession-nutation matrix and the pole matrix interpolated element by element, linearly; the sidereal angle linearly after unwrapping; the Sun's and the Moon's positions by cubic Hermite on their positions and velocities at the two nodes.
+- **The secular rates:** with n = √(GM/a³), p = a(1 − e²) and k = 1.5 · J2 · (R/p)² · n, `node` = −k cos i and `perigee` = k (2 − 2.5 sin² i); GM and R are `EGM2008_20`'s, J2 = −C̄20 · √5 of `EGM2008_20` (as `src/astro/base/gravity.ts`, line 26, forms it). This is today's formula (`propagate.ts:258-261`) with the field's constants.
+- **The mean method's other constants** are the field's GM and radius where today's reads `MU_EARTH` and `R_EARTH`, except the re-entry datum above.
+
+**The cases.** States are compared at the fixtures' stored times, which include the epoch: `times` is `[0, 3600, …, span]` and the i-th state is compared with the fixture's i-th.
 
 | Case | Assertion | Pre-checked by |
 |---|---|---|
-| `Cowell against PF-16, levels A to D` | for each of the six orbits, run from the reference's epoch state with the reference's constants passed in (`orekit-ties.json`, `constants`: the Sun's and the Moon's GM, `radiation.referencePressure`, `radiation.referenceDistance`, `radiation.sunRadius`) and `times` the hourly instants: at the end of the span, position and velocity within the row's bounds ("The bounds" of PF-16); at every stored hour, position within the row's position bound | §2c: DOP853 at 1e-13, interpolated environment, worst factor 0.56 |
-| `Cowell against PF-16, levels E and G` | the same for rows E of `sun-synchronous`, `gps`, `geostationary`, `molniya` and rows G of `station`, `transfer` (drag `exponential` with the fixture's `atmosphere`); rows E of `station` and `transfer`, and the rows F, are run and printed, not asserted (PF-16: not usable as it stands) | §2e: factors 0.010 to 0.28, with the shadow's edges located |
-| `the shadow is the reference's` | on the three eclipsed orbits, from `shadowEvents` of the level E run: the number of penumbra crossings, and the total times in the penumbra and in the umbra over the span, equal Orekit's own eclipse detection within 1 s. Orekit's totals are printed by `make_trajectories.py` (function `eclipses`) and not stored; the reference author stores them in a fixture with the command that printed them. `wo-eg/tables.txt`, Table 3, has them: `station` 32 crossings, 273.5 s in the penumbra, 34,099.5 s in the umbra; `geostationary` 6, 774.1 s, 12,086.5 s; `transfer` 9, 51.3 s, 6,072.2 s | §2e: within 0.08 s |
-| `the shadow's edges are stepped on` | `geostationary` E at 1e-13 and at 1e-14: the two end positions within 1e-3 m (the row's allowance for the integration) | §2e: 1.9e-4 m located; 8.9e-3 m not |
-| `two-body is Kepler` | level A on every orbit against `keplerUniversal` (`src/astro/base/kepler.ts`) with the field's GM, within 1e-3 m and 1e-6 m/s at the end (the integrator alone) | §2c: 4.7e-6 to 3.2e-4 m at 1e-13 |
-| `the constants of the app` | `DEFAULT_CONSTANTS.radiationPressure` is 1361 / 299,792,458; `DEFAULT_CONSTANTS.gmMoon` and `gmSun` equal `MU_MOON` and `MU_SUN` of `src/physics/lunar/ephemeris.ts` bit for bit; on `geostationary` E, the change of the end state between a run at the default pressure and one at the reference's 4.56e-6 is 0.443 % of level E's radiation term (E − D at the end, PF-16's table), the change itself within 1 % | §5, item 3: 6.12 m, linear to 0.2 % |
-| `mean method: the secular rates` | `secularRates` equals J2's closed-form node and perigee rates with `EGM2008_20`'s GM, radius and J2 (from its C̄20) to 1e-12 relative, at the twenty cases' elements | §2d: the same closed form |
-| `mean method: today's lifetimes` | the sixteen mean cases of `wo-lifetimes/tables.txt`, Table 1, that come down (M01 to M07, M09 to M16, M18), each within 0.02 % of today's answer plus the case's floor in per cent (Table 2, last column); M08 (stays up): the end semi-major axis within 0.05 m and the node within 0.05° of today's; M17 (the ballistic coefficient fit): within 1e-4 relative. Today's answers are recorded by the reference author from today's propagator on the base commit, with the cases built as `wo-lifetimes/cases.mjs` builds them, in a fixture with the script that made it; the new runs take the same state as TEME of its epoch and `eop` from the app's table. C01 and C02 (Cowell) are printed, not asserted: they move by design (§2d) and go to the re-record table | §2d: largest change 6.8e-3 % (f); M08 0.026°, 6 mm; M17 1e-5 |
-| `the callers' frames` | `gcrfToTemeState(temeToGcrfState(s))` returns `s` within 1e-6 m and 1e-9 m/s at 7,000 km and at 42,000 km | a rotation and its transpose: round-off only, about 1e-9 m (PF-11's round trip GCRF→ITRF→GCRF: 8.5e-9 m) |
+| `cowell: PF-16 levels A to D` | for each of the six orbits, from the reference's epoch state with the reference's constants passed in (`orekit-ties.json`, `constants`: `sunGm.value`, `moonGm.value`, `radiation.referencePressure.value`, `radiation.referenceDistance.value`, `radiation.sunRadius.value`) and `eop` from the 73 hourly values of `orekit-ties.json` (`frames.instants`: `utc`, `dut1`, `xp`, `yp`), linear between them: at the end of the span, position and velocity within the row's bounds (PF-16, "The bounds"); at every stored hour, position within the row's position bound | §2c: worst factor 0.56 |
+| `cowell: PF-16 levels E and G` | the same for rows E of `sun-synchronous`, `gps`, `geostationary`, `molniya` and rows G of `station`, `transfer` (drag `exponential` with the fixture's `atmosphere`); rows E of `station` and `transfer`, and rows F, are run and printed, not asserted (PF-16: not usable as they stand) | §2e: factors 0.010 to 0.28 |
+| `cowell: the shadow is the reference's` | on the three eclipsed orbits, from `initialLighting` and `shadowEvents` of the level E run: the number of penumbra crossings, the total time in the penumbra (in the shadow but not in the umbra) and the total time in the umbra over the span equal Orekit's within 1 s. Orekit's figures are in PF-16's report (the table after "The generator runs level E once more"): `station` 32 crossings, 273.5 s, 34,099.5 s; `geostationary` 6, 774.1 s, 12,086.5 s; `transfer` 9, 51.3 s, 6,072.2 s (in the shadow at the epoch) | §2e and `wo-eg/tables.txt`, Table 3: within 0.08 s |
+| `cowell: the shadow's edges are stepped on` | `geostationary` E at tolerances 1e-13 and 1e-14: the two end positions within 1e-3 m (the row's allowance for the integration) | `wo-eg/tables.txt`, Table 2: each run's error against a converged run is 1.9e-4 m located and 8.9e-3 m not, so the two runs differ by about 1.7e-4 m located and 8.7e-3 m not |
+| `cowell: the interpolated environment` | `station` D and `geostationary` D with `environment` `'interpolated'` and `'exact'`: end positions within 1e-4 m | §2c: 3.6e-5 m at most over the 24 rows |
+| `cowell: two-body is Kepler` | level A on every orbit against `keplerUniversal` (`src/astro/base/kepler.ts`) with the field's GM: at the end within 1e-3 m and 1e-6 m/s; at every hour within 3e-3 m (the dense output) | `wo-integrator` results at 1e-13: end 4.7e-6 to 3.2e-4 m and 2.6e-9 to 3.4e-8 m/s; hourly at most 1.14e-3 m (`molniya`) |
+| `units: the constants of the app` | `DEFAULT_CONSTANTS.radiationPressure` is 1361 / 299,792,458; `gmMoon` and `gmSun` equal `MU_MOON` and `MU_SUN` of `src/physics/lunar/ephemeris.ts` bit for bit; on `geostationary`, with every other constant the reference's, the end states of level E at `radiationPressure` 1361/c and at 4.56e-6 differ by (1 − (1361/c) / 4.56e-6) times the distance between the same propagator's level E and level D end states, within 1 % of that product | §5, item 3: the effect is linear to 0.2 % (`offsets.mjs`); 6.12 m of 1,382 m |
+| `units: the secular rates` | `secularRates` equals the formula above at the epoch elements of the sixteen mean cases of the next row, to 1e-12 relative | the same formula |
+| `units: the TEME round trip` | `gcrfToTemeState(temeToGcrfState(s))` returns `s` within 1e-6 m and 1e-9 m/s at 7,000 km and at 42,000 km | a rotation and its transpose: about 1e-9 m |
+| `mean: today's lifetimes` | the sixteen mean cases of `wo-lifetimes/tables.txt`, Table 1, that come down (M01 to M07, M09 to M16, M18), through the front with each case's stored request: lifetime within 0.02 % of today's plus the case's floor in per cent (Table 2, last column); M08 (stays up): the end semi-major axis within 0.05 m and the node within 0.05° of today's | §2d: largest change 6.8e-3 %; M08 6 mm and 0.026° |
 
-The reference author also writes the **pre-registration** of Appendix A in the task's report, before any run of the implementation: the base commit and its green heavy and fleet run, the references with their hashes, the bounds above, and the two lists of §4 completed from `wo-lifetimes/tables.txt` Table 9.
+**The lifetime fixture.** The reference author runs `wo-lifetimes/cases.mjs` and today's `propagate` on the base commit, in a scratch copy outside the repository tree (the bundles `wo-lifetimes/build.mjs` writes are not committed), and stores for each of the seventeen cases its request (state, Julian date, options, the activity it uses) and today's answer, in `tests/fixtures/astro/propagate/lifetimes.json`, with the script that wrote it. The test hands each stored request to the front with the epoch as a `Jd2`, the state as TEME, and `eop` from the app's table (`public/data/earth-orientation.json` through `eopAt`). Cases built by a caller rather than a request (M17, the ballistic fit) belong to Task 3. C01 and C02 (Cowell) are stored and printed, not asserted: they go to the re-record table (§4).
+
+**The pre-registration** of Appendix A goes into the task's report before any run of the implementation: the base commit and its green heavy and fleet run (`npm run test:heavy`, `npm run test:sixdof-fleet`), the references with their hashes, the bounds above, and the lists of §4.
 
 ### Task 2: the propagator (implementer, large tier)
 
-1. **The integrator:** the Dormand–Prince pair of order 8 with its dense output, with coefficients copied from a published source the report names (Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*, section II.10, and the authors' `dop853.f`), not from `tests/fixtures/astro/evidence/wo-integrator/lib.mjs`. Default tolerance 1e-13.
-2. **The time-only environment** (frame matrices, the Sun and the Moon) computed at hourly nodes and interpolated between them, as in §2c (measured cost of the interpolation: 3.6e-5 m at most).
-3. **The force model** in GCRF: the field of `EGM2008_20` to the degree and order asked, in the Earth-fixed frame; the Sun and the Moon of the base; radiation pressure with the shadow `orekit-ties.json` describes in `constants.radiation.shadowModel` (the ellipsoid's limb, taken on the Sun's side: §2e); drag with the co-rotating air at the base's rotation rate, the exponential atmosphere's height measured above the fixture's ellipsoid as `pf16_gate_integration.mjs` does.
-4. **The shadow's edges** located on the dense output and stepped on, and returned as `shadowEvents` (§2e).
-5. **The mean method** moved from `src/physics/propagator/propagate.ts`, its secular rates from `secularRates`, its density through the base's frames and geodesy.
-6. **Where each file of today's `src/physics/propagator/` goes:** `msis.ts` and `msis-data.ts` move byte for byte (they import only each other); `density.ts` is rebuilt on the base's frames and geodesy; `forces.ts` and `propagate.ts` are replaced by the new module, whose own `Forces`, `Spacecraft` and options types are those of Task 1; `activity.ts` and `spacecraft.ts` stay outside `src/astro` (they read `src/data`, a provider type and `src/types.ts`) and are moved by Task 3 to `src/orbit/`, where the callers turn their output into the plain arguments above; `ephemeris.ts`, a one-line re-export, is deleted when nothing imports it.
+1. **The integrator:** the Dormand–Prince pair of order 8 with its dense output of order 7. The coefficients are taken from SciPy's `scipy/integrate/_ivp/dop853_coefficients.py` (BSD licence; installed with `pip install scipy` in a scratch environment, outside the repository), which reproduces Hairer, Nørsett and Wanner's `dop853.f`; the report names the SciPy version and the file's hash, and `NOTICE.md` gains the entry. Not from `tests/fixtures/astro/evidence/wo-integrator/lib.mjs`, whose coefficients were typed from memory.
+2. **The time-only environment** as Task 1 fixes it.
+3. **The force model** in GCRF: the field of `EGM2008_20` to the degree and order asked, in the Earth-fixed frame; the Sun and the Moon of the base; radiation pressure with the shadow `orekit-ties.json` describes in `constants.radiation.shadowModel` (the ellipsoid's limb, taken on the Sun's side: §2e); drag with the co-rotating air at the base's rotation rate.
+4. **The shadow's edges** located on the dense output (bisection or a secant on the lighting functions, to 1e-6 s) and stepped on: the step is cut to end at the edge and the next starts there afresh. They are returned as `shadowEvents`.
+5. **The front** as Task 1 describes it: the mean method moved from `src/physics/propagator/propagate.ts` with the field's constants and its density through the base's frames and geodesy; its Cowell through the core.
+6. **Where each file of today's `src/physics/propagator/` goes:** `msis.ts` and `msis-data.ts` move byte for byte (they import only each other); `density.ts` is rebuilt on the base's frames and geodesy; `forces.ts` and `propagate.ts` are replaced by the core and the front; the arithmetic of `activity.ts` moves as Task 1 says, its loaders stay for Task 3; `spacecraft.ts` stays for Task 3; `ephemeris.ts`, a one-line re-export, is deleted when nothing imports it.
+7. **The size and the time,** measured in this pull request: each Orbit worker's chunk in a production build against today's (target: no more than 60 kB added, spec §5.2; over it, the switch stops for the owner, D-38), and the time of the lifetime window's default Cowell run of 25 years in a browser worker, which goes to the owner with the re-record table.
 
-Then the deliberate breaks, as in every package, each with the case it must fail: the default radiation pressure set to 4.56e-6 (`the constants of the app`); the shadow as a sphere of the equatorial radius (`the shadow is the reference's`, umbra 160 s off on `station`); the edges not located (`the shadow's edges are stepped on`).
+Then the deliberate breaks, each with the case it must fail: the default radiation pressure at 4.56e-6 (`units: the constants of the app`); the shadow as a sphere of the equatorial radius (`cowell: the shadow is the reference's`: the umbra 160 s off on `station`); the edges not located (`cowell: the shadow's edges are stepped on`).
 
 ### Task 3: the callers (implementer, middle tier, after Task 2)
 
-1. Each caller of §2b converts its state at the boundary with `temeToGcrfState`: SGP4's output and the states rebuilt from mean elements are TEME of their epoch; the flight's hand-off and the playground's Kepler states are taken as TEME too (author's call, below). The Julian date becomes a `Jd2` in UTC. `eop` is built from the app's Earth-orientation table with the base's `eopAt`; a worker receives the part of the table its run needs inside its request (the request crosses `postMessage` as data, as the activity does today).
-2. The **Orbit section's heights and latitudes** of inv. §6 come from the base's geodesy, and their labels say WGS-84 in the three languages ("4.ก"). The exact wording goes to the owner before the pull request merges.
-3. `activity.ts` and `spacecraft.ts` move to `src/orbit/`; `src/physics/propagator/` is removed when nothing imports it; the tests that import it move to the new module or are re-recorded under Task 4.
-4. The change map's `orbit` rule names the files of §2, item 11.
+1. Every caller of §2b calls the front: the epoch as a `Jd2` in UTC (`jd2` of `src/astro/base/time.ts`), the state as it has it today (taken as TEME: SGP4's output and the states rebuilt from mean elements are TEME; the flight's hand-off and the playground's Kepler states are taken as TEME too, author's call below), `eop` built from the app's Earth-orientation table with `eopAt`, and no `tolerance`. A worker receives the whole table inside its request (about 75 kB, as data across `postMessage`, as the activity is today).
+2. The loaders of `activity.ts` (`loadSolarDaily`, `measuredActivity`, `meanCycle`, `dailyAp`, `kpToAp`, the cycle constants) and `spacecraft.ts` move to `src/orbit/`; `src/physics/propagator/` is removed when nothing imports it. The tests that import it move to the new module, or are among the re-records of §4.
+3. **The ballistic fit (M17):** `tests/ballistic.test.ts` passes unchanged (Table 9), and the fit's coefficient on the two Starshine sets stays within 1e-4 relative of today's (measured 1e-5, `wo-lifetimes/tables.txt`, Table 3).
+4. The **Orbit section's heights and latitudes** of inv. §6 come from the base's geodesy, and their labels say WGS-84 in the three languages ("4.ก" of the chat's numbering; `docs/DECISIONS.md`, "Decided 2026-11-29"). Before changing them, the task lists the tests that pin those readouts. The orchestrating session sends the owner the exact text in English, Russian and Thai, with the Thai explained, before the pull request merges.
+5. The change map's `orbit` rule names the files of §2, item 11.
 
 ### Task 4: the re-baseline (orchestrating session, then the owner)
 
@@ -279,7 +310,8 @@ Appendix A of the spec, in order: the pre-registration of Task 1 committed befor
 - **The flight's hand-off is treated as TEME,** although its own description is the mean equator and equinox of date. The two differ by the nutation in longitude and the equation of the equinoxes, under 20 arcseconds; §2d measured at most 8e-4 % on a lifetime between TEME and true of date. The base has no mean-of-date matrix; adding one would be a change of `src/astro/base/frames.ts` with its own reference.
 - **The held-out set is the twenty lifetime cases,** because the PF-16 rows chose the method.
 - **Hourly position is asserted although PF-16 bounds the end of the span;** hourly velocity is not (§2e). The hourly position is the plan's own addition, met with a margin on every row (§2c, §2e).
-- **The Moon's GM of the app is DE441's (Apollo's literal); the reference's is DE-440's**, 1.07e-8 apart (§5, item 3); the comparison passes the reference's.
+- **The Moon's GM of the new propagator is DE441's (Apollo's literal), where today's propagator has 4.9048695e12 (`forces.ts:31`); the reference's is DE-440's,** 1.07e-8 from DE441's (§5, item 3); the comparison passes the reference's.
+- **Cowell's tolerance is the module's own, 1e-13, for every caller,** where callers pass 1e-9 to today's fifth-order pair. The cost (§2c: about five times today's in Node) is measured in a browser worker in Task 2 and shown to the owner; no limit is set by this plan.
 - **The Sun's GM** is the app's literal, the same in `forces.ts` and `lunar/ephemeris.ts` today; the constants case holds the new default equal to the latter.
 
 ### What could make this plan wrong
@@ -302,3 +334,15 @@ A middle-tier reader with no part in the track tried §7 as the reference author
 8. *Open choices* (hourly position is the plan's own addition; rows F; a break's pass condition; the Sun's GM; the six re-records; DE-440 against DE441). Each is now stated: §7's calls, Task 1's table, Task 2's breaks, Task 4's list.
 
 The reader confirmed as written: `keplerUniversal`, `EGM2008_20`, the Moon's GM literal of `lunar/ephemeris.ts` (exported), the generator's eclipse function and totals, every bound of rows A to D and the final bounds of E and G against PF-16's report, the 0.443 %, the hourly states of all six fixtures, the architecture rule, Task 4's order and the seats.
+
+**A second reader, 2026-11-29,** tried the corrected §7, checking each answer above against the repository rather than trusting it, and found 24 points; §7 and §4 were rewritten for them. The blocking ones:
+
+1. *The mean method had two interfaces that disagreed* (today's types and the new ones; tuple against `{ x, y, z }`; a number against `Jd2`; `Activity` and `Indices` outside `src/astro`). The module now has two named layers: the core in the base's types, and the front, today's `propagate` moved with four named differences; the activity's data and arithmetic move into `src/astro/propagate/activity.ts`.
+2. *No rule turned a caller's request into the new options, and the cases were rebuilt from callers that Task 3 changes.* The lifetime fixture now stores each case's request and answer, made in a scratch copy outside the repository tree; the test hands the stored request to the front.
+3. *The app's Cowell had no force mapping, field or tolerance.* The front maps `j2` and `j3j4` to a field; Cowell runs at 1e-13 for every caller, and its cost goes to the owner from Task 2.
+4. *`tolerance` had no meaning.* It is defined in the interface.
+5. *The interpolated environment was described only in an evidence script and had no case.* It is fixed in Task 1, with a case that compares it with the exact environment.
+6. *The stop, the elements and three exported functions had no rule or home.* The stop is today's, datum included; `elementsOf`, `stateAt`, `dragRates` and `REENTRY_ALTITUDE` move with the front.
+7. *§4 contradicted Table 9.* §4 is rewritten from Table 9.
+
+The others, each answered in §7: the constants case's two readings (now a ratio within the same propagator); the secular rates' formula (written out); the ballistic fit (moved to Task 3); what `times` holds and how the shadow's totals are read (`initialLighting`; penumbra = shadow less umbra); what the edge case's pre-check measured (stated as such); the Kepler velocity bound (now traced: 3.4e-8 m/s at most); the coefficients' source (SciPy's file, which the measurement's coefficients equal exactly); the worker's table (the whole of it); Orekit's eclipse totals (read from PF-16's report, not re-run); the test files' names; the heavy and fleet commands; the en dash; the chat's numbering; who sends the wording and in which languages.

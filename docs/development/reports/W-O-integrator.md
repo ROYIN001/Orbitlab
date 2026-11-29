@@ -15,7 +15,7 @@ W-O's propagator will be held to Orekit's trajectories inside the budget's bound
 
 ## How the methods were checked before use
 
-- **DOP853's coefficients were typed from memory** of Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I* (1993), section II.10, with no network to compare against. Before use: all 200 order conditions to order 8 hold to 1.6e-13 and those of order 9 fail, as they should; the fifth- and third-order error weights vanish where they should; on a Kepler orbit against `keplerUniversal` the step order tends to 8 (7.9 at the smallest step) and the dense output's local error falls at the same rate. A published copy of the coefficients has not been compared; W-O's package must take them from the source itself.
+- **DOP853's coefficients were typed from memory** of Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I* (1993), section II.10, with no network to compare against. Before use: all 200 order conditions to order 8 hold to 1.6e-13 and those of order 9 fail, as they should; the fifth- and third-order error weights vanish where they should; on a Kepler orbit against `keplerUniversal` the step order tends to 8 (7.9 at the smallest step) and the dense output's local error falls at the same rate. **Compared afterwards (2026-11-29):** every coefficient of `C`, `A`, `B`, `E3`, `E5` and `D` (the dense output's) equals SciPy 1.18.1's `scipy/integrate/_ivp/dop853_coefficients.py` (SHA-256 beginning `3ab62f5b41eee97e`) exactly, as doubles. W-O's package still takes them from that file, not from this folder.
 - **The collocation** shows order 10 (slope 10.2); **the multistep method** tends to order k + 1 (8.7, 10.9 and 12.3 before round-off).
 
 ## Result
@@ -237,7 +237,6 @@ DOP853 at 1e-13 with the interpolated environment; the multistep method kept in 
 - The accuracy of the 30-day runs.
 - Levels E, F and G: radiation pressure with a shadow, and drag, where a step that crosses a shadow edge or a dense atmosphere may change which method is cheapest.
 - Better forms of the candidates, not tried: a better first guess for the collocation's iteration, a multistep method of variable step, a regularised time variable for the eccentric orbits.
-- DOP853's coefficients against a published copy.
 - What the mean-element method, which most of the app's callers use ([S20-WO §2b](../plan/S20-WO.md)), should be held to: this measurement is of the Cowell method only.
 
 ## Rows E and G, pre-checked the same day
