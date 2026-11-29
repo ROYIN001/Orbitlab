@@ -11,7 +11,8 @@ reads. Java 17 or later must be on the path (Java 21 was used). See README.md be
 
 Writes, beside this script:
   orekit-<name>.json  for each of the six orbits: the versions, the data set, the elements, the spacecraft, and for
-                      each level the GCRF state every 3,600 s from the epoch to the end of the span, with the
+                      each level (A to E; F and G for station and transfer) the GCRF state every 3,600 s from
+                      the epoch to the end of the span, with the
                       level's noise (the end state at a position tolerance of 1e-7 m against 1e-9 m);
   orekit-ties.json    (i) the level-C field's acceleration at 200 Earth-fixed points, (ii) Orekit's UT1 - UTC, pole
                       and GCRF -> ITRF matrix at 73 hourly instants, (iii) its geocentric Sun and Moon at the same
@@ -297,14 +298,15 @@ LEVEL_TEXT = dict(A='two-body, GM of the field', B='A and HolmesFeatherstoneAttr
                   C='HolmesFeatherstoneAttractionModel(ITRF, the provider of degree and order 20) in place of B\'s',
                   D='C and ThirdBodyAttraction of the Sun and of the Moon (CelestialBodyFactory, DE-440)',
                   E='D and SolarRadiationPressure(Sun, the ellipsoid, IsotropicRadiationSingleCoefficient(10, 1.5))',
-                  F='E and DragForce(SimpleExponentialAtmosphere(the ellipsoid, 3.0e-12, 400e3, 60e3), IsotropicDrag(10, 2.2))')
+                  F='E and DragForce(SimpleExponentialAtmosphere(the ellipsoid, 3.0e-12, 400e3, 60e3), IsotropicDrag(10, 2.2))',
+                  G='D and the DragForce of F, without radiation pressure (drag alone on top of D)')
 summary = []
 for name, a, e, inc, raan, argp, nu, days in ORBITS:
     # Orekit's constructor takes (a, e, i, argument of perigee, node, anomaly): the node comes after the perigee
     o = KeplerianOrbit(a, e, math.radians(inc), math.radians(argp), math.radians(raan), math.radians(nu), PositionAngleType.TRUE, gcrf, t0, GM)
     end = t0.shiftedBy(days * 86400.0)
     levels = [('A', []), ('B', [hf2]), ('C', [hf]), ('D', [hf] + tb), ('E', [hf] + tb + [srp])]
-    if name in WITH_DRAG: levels.append(('F', [hf] + tb + [srp, drag]))
+    if name in WITH_DRAG: levels += [('F', [hf] + tb + [srp, drag]), ('G', [hf] + tb + [drag])]
     out = {}
     for lab, forces in levels:
         fine, states = run(o, forces, TOL_FINE, end, True)

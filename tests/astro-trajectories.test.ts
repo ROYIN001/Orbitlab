@@ -23,6 +23,7 @@ import type { V3 } from '../src/astro/base/geodesy';
 type Level = { noise: { position: number; velocity: number }; states: number[][] };
 type Trajectory = {
   name: string; spanDays: number; step: number; gm: number;
+  epoch: { utc: string; utcJd: { a: number; b: number } };
   versions: { orekit: string; orekit_jpype: string; jpype1: string };
   data: { commit: string };
   elements: { a: number; e: number; i: number; raan: number; argp: number; nu: number };
@@ -42,6 +43,19 @@ const TABLE: Record<string, { a: number; e: number; i: number; raan: number; arg
   molniya: { a: 26554000, e: 0.72, i: 63.4, raan: 250, argp: 270, nu: 180, days: 2 },
 };
 const WITH_DRAG = ['station', 'transfer'];
+/**
+ * What each level adds at the end of the span, as the task's table "The size of each term and the reference's
+ * noise" prints it (position m, velocity m/s); `sun-synchronous` radiation is 1.92 m, the task's 1.93 being a
+ * double rounding. J2 = B − A, rest of the field = C − B, Sun and Moon = D − C, radiation = E − D, drag = F − E.
+ */
+const TERMS: Record<string, [string, string, number, number][]> = {
+  station: [['B', 'A', 307.7e3, 618], ['C', 'B', 13.42e3, 14.6], ['D', 'C', 100.1, 0.110], ['E', 'D', 5.13, 5.8e-3], ['F', 'E', 17.39e3, 19.6]],
+  'sun-synchronous': [['B', 'A', 2066e3, 2180], ['C', 'B', 15.30e3, 15.6], ['D', 'C', 67.2, 0.066], ['E', 'D', 1.92, 2.5e-3]],
+  gps: [['B', 'A', 59.95e3, 8.14], ['C', 'B', 1701, 0.236], ['D', 'C', 8541, 1.32], ['E', 'D', 505, 0.056]],
+  geostationary: [['B', 'A', 59.04e3, 4.31], ['C', 'B', 5599, 0.407], ['D', 'C', 20.84e3, 1.58], ['E', 'D', 1382, 0.077]],
+  transfer: [['B', 'A', 2075e3, 238], ['C', 'B', 10.89e3, 1.46], ['D', 'C', 6284, 0.944], ['E', 'D', 91.8, 0.022], ['F', 'E', 13.08e3, 1.65]],
+  molniya: [['B', 'A', 100.6e3, 7.53], ['C', 'B', 1393, 0.0154], ['D', 'C', 2600, 0.335], ['E', 'D', 77.4, 7.2e-3]],
+};
 
 // local arithmetic, so that a reference value never goes through a module under test
 const dot = (a: V3, b: V3) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -107,11 +121,38 @@ describe('astro trajectories (PF-16)', () => {
     let n = 0;
     for (const o of ORBITS)
       for (const [label, level] of Object.entries(o.levels)) {
+        if (label === 'G') continue; // held below, under the limit of E and F
         const bound = label === 'E' || label === 'F' ? 0.5 : 1e-3;
         expect(level.noise.position, `${o.name} ${label}`).toBeLessThanOrEqual(bound);
         n++;
       }
     expect(n).toBe(32);
+    let g = 0;
+    for (const o of ORBITS) {
+      if (!('G' in o.levels)) continue;
+      expect(o.levels.G.noise.position, `${o.name} G`).toBeLessThanOrEqual(0.5);
+      g++;
+    }
+    expect(g).toBe(2);
+  });
+
+  it('each level adds the term the plan measured', () => {
+    const last = (o: Trajectory, label: string) => state(o.levels[label].states[o.levels[label].states.length - 1]);
+    let n = 0;
+    for (const o of ORBITS)
+      for (const [hi, lo, dr, dv] of TERMS[o.name]) {
+        const a = last(o, hi), b = last(o, lo), what = `${o.name} ${hi} − ${lo}`;
+        expect(Math.abs(dist(a.r, b.r) / dr - 1), `${what} position`).toBeLessThanOrEqual(0.01);
+        expect(Math.abs(dist(a.v, b.v) / dv - 1), `${what} velocity`).toBeLessThanOrEqual(0.01);
+        n += 2;
+      }
+    expect(n).toBe(52);
+    // level G is D with drag alone: what it adds to D is within 1 % of what drag adds to E
+    for (const o of ORBITS.filter((x) => WITH_DRAG.includes(x.name))) {
+      const d = last(o, 'D'), e = last(o, 'E'), f = last(o, 'F'), g = last(o, 'G');
+      expect(Math.abs(dist(g.r, d.r) / dist(f.r, e.r) - 1), `${o.name} G − D against F − E, position`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(dist(g.v, d.v) / dist(f.v, e.v) - 1), `${o.name} G − D against F − E, velocity`).toBeLessThanOrEqual(0.01);
+    }
   });
 
   it('the node moves as J2 says', () => {
@@ -139,7 +180,11 @@ describe('astro trajectories (PF-16)', () => {
       expect(o.spanDays).toBe(t.days);
       expect(o.step).toBe(3600);
       expect(o.gm).toBe(GM);
-      expect(Object.keys(o.levels)).toEqual(WITH_DRAG.includes(o.name) ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['A', 'B', 'C', 'D', 'E']);
+      expect(o.epoch.utc).toBe('2024-03-20T12:00:00Z');
+      expect(o.epoch.utcJd.a).toBe(2460389.5);
+      expect(o.epoch.utcJd.b).toBe(0.5);
+      expect('G' in o.levels, `${o.name} G`).toBe(WITH_DRAG.includes(o.name));
+      expect(Object.keys(o.levels).filter((k) => k !== 'G')).toEqual(WITH_DRAG.includes(o.name) ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['A', 'B', 'C', 'D', 'E']);
       for (const [label, level] of Object.entries(o.levels)) {
         expect(level.states, `${o.name} ${label}`).toHaveLength((t.days * 86400) / 3600 + 1);
         for (const s of level.states) {

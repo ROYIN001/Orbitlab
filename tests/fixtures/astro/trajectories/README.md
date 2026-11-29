@@ -1,6 +1,6 @@
 # Reference trajectories from Orekit (PF-16)
 
-`make_trajectories.py` writes the eight JSON files here: `orekit-<name>.json` for each of the six orbits of plan
+`make_trajectories.py` writes the seven JSON files here: `orekit-<name>.json` for each of the six orbits of plan
 S20 wave 2, Task 4 (`station`, `sun-synchronous`, `gps`, `geostationary`, `transfer`, `molniya`), and
 `orekit-ties.json`, which `tests/astro-trajectories.test.ts` uses to tie the reference to the base's own modules.
 The files are written by the script only, never by hand. The report is
@@ -9,7 +9,7 @@ The files are written by the script only, never by hand. The report is
 ## The environment
 
 Orekit 13.1.9 runs in Java through the Python package `orekit_jpype` (which carries the Orekit and Hipparchus
-jars). A Java runtime of version 17 or later must be on the path; Java 21 was used. Keep the environment, the
+jars). A Java runtime of version 17 or later must be on the path; Java 21 (21.0.13.1) and Python 3.13 (3.13.18) were used. Keep the environment, the
 data set and the scratch folder outside the repository:
 
     python3 -m venv pf16-env
@@ -43,7 +43,7 @@ file its path, a NUL, its own SHA-256 in hex, a newline). For this commit it is
 
 The scratch folder receives `pf16-gravity/pf16-egm2008-to-20.gfc`: the gravity excerpt of PF-13
 (`../gravity/EGM2008-to-20.gfc`, checked by its SHA-256) with `max_degree` rewritten to 20, which is the only
-field Orekit is allowed to read. The run takes about 20 s and writes the same bytes each time. It prints the
+field Orekit is allowed to read. The run takes about 20 s and writes the same bytes each time on the same machine and archive. Elsewhere, `versions.java` and `data.archive` may differ while every number of the trajectories and ties stays the same. It prints the
 noise of every trajectory and, for each orbit, the eclipses Orekit's own shadow geometry finds along level E
 (a separate run with two `EclipseDetector`s; not stored, because event detection changes the integrator's steps).
 
@@ -51,7 +51,7 @@ noise of every trajectory and, for each orbit, the eclipses Orekit's own shadow 
 
 - `orekit-<name>.json`: the versions, the data set, the six elements under `a`, `e`, `i`, `raan`, `argp`, `nu`
   (metres and degrees, the anomaly true, in GCRF with the field's GM), the spacecraft, the ellipsoid and the
-  atmosphere, the integrator, and for each level (`A` to `E`, and `F` for `station` and `transfer`) the GCRF state
+  atmosphere, the integrator, and for each level (`A` to `E`, and `F` and `G` for `station` and `transfer`; G is level D with the drag of F and no radiation pressure) the GCRF state
   `[x, y, z, vx, vy, vz]` (m, m/s) at the epoch 2024-03-20 12:00:00 UTC and every 3,600 s to the end of the span,
   with the level's `noise`: the distance between the end states at position tolerances 1e-9 m and 1e-7 m, in
   position and in velocity.
