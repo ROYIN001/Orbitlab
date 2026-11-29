@@ -121,7 +121,7 @@ describe('astro trajectories (PF-16)', () => {
     let n = 0;
     for (const o of ORBITS)
       for (const [label, level] of Object.entries(o.levels)) {
-        if (label === 'G') continue; // held below, under the limit of E and F
+        if (label === 'G') continue; // held below, under the limit of A to D: it has no radiation pressure
         const bound = label === 'E' || label === 'F' ? 0.5 : 1e-3;
         expect(level.noise.position, `${o.name} ${label}`).toBeLessThanOrEqual(bound);
         n++;
@@ -130,7 +130,8 @@ describe('astro trajectories (PF-16)', () => {
     let g = 0;
     for (const o of ORBITS) {
       if (!('G' in o.levels)) continue;
-      expect(o.levels.G.noise.position, `${o.name} G`).toBeLessThanOrEqual(0.5);
+      // 1e-3 m, not the 0.5 m of E and F: level F stored under the name G (0.047 m on station) must fail here
+      expect(o.levels.G.noise.position, `${o.name} G`).toBeLessThanOrEqual(1e-3);
       g++;
     }
     expect(g).toBe(2);
