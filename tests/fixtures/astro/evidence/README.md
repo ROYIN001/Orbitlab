@@ -13,6 +13,7 @@ of `../requirements.txt` (see `../README.md`) and are run by hand.
 | `heldout_kepler.py`, `check_kepler.mjs` | a held-out set for the Kepler module (1,509 cases: seeded ones from the 80-digit classical route of `pf15_kepler_precheck.py`, every conic, eccentricities to within 1e-13 of 1 on both sides, steps of 1 s to three days in both directions, with hard cases by hand; a case is kept only where the pre-check's own step in doubles is within a tenth of the bounds) and its checker, which also flies each case there and back | the gate of PF-15 (`docs/development/reports/PF-15-kepler.md`) |
 | `heldout_gravity.py`, `check_gravity.mjs` | a held-out set for the gravity module (373 points from a seeded sampler where the fixture uses a Halton sequence, with hard points by hand: the spin axis, below the reference sphere, the cuts in degree and order) from the 40-digit route of `pf13_gravity_precheck.py`, and its checker: acceleration within 5.9e-16 relative (bound 1e-10), potential 2.2e-16 (bound 1e-12) | the gate of PF-13 (`docs/development/reports/PF-13-gravity.md`) |
 | `pf16_gate_integration.mjs` | the equations of motion integrated with the base's own modules (order-10 collocation; the field in the Earth-fixed frame of `framesAt`; `sunState` and `moonState`; an exponential atmosphere turning with the Earth) and compared with Orekit's trajectories for `station` (levels A, B, C, D, G) and `gps` (A to D): every row inside its budget bound; the 6.7 mm of the low orbit is the 0.52 mas between the two Earth-fixed frames | the gate of PF-16 (`docs/development/reports/PF-16-trajectories.md`); S20 amendment 19 e |
+| `wo_before_measure.mjs` | today's propagator of the app (`src/physics/propagator/`, unchanged, every state proved bit-identical to what `propagate()` carries) against Orekit's trajectories, levels A to E of the six orbits: 0.15 to 1.5 m at level A (step error at the default tolerance, and the GM), 26 m to 2.5 km at level B when it is handed GCRF states (0.30 to 4.5 m with the axis on the pole), 0.32 to 11 km at levels C to E (no field beyond J4); the same end states as the osculating elements `propagate()` reports | W-O's draft plan (`docs/development/plan/S20-WO.md` §2a) |
 | `pf15_fix_precheck.py` | the bounds of the cases PF-15's review added, before they were written: another gravitational parameter and orientation (heliocentric, 2.3e-13 relative) and steps of 1e-3 to 1 s (1.3e-9 m) | S20 amendment 17 a and b |
 | `pf10_pf11_prechecks.py` | whether a correct implementation can meet three bounds of the next two packages: the check against today's `temeToItrf` (it could not at 1e-4 m), the velocity formula, the two-term TDB − TT | S20 amendment 8; S20-wave1 Tasks 2 and 3 |
 | `pf11_chain_choice.py` | why PF-11 uses the IAU 2000B chain: it is within 1.1 mas of the full IAU 2006/2000A chain, where the 1976/1980 chain is 0.05 to 0.12 arcsecond off; and the planned TEME is within 0.6 mas of Skyfield's | S20 amendments 1 and 2 |
@@ -29,7 +30,7 @@ of `../requirements.txt` (see `../README.md`) and are run by hand.
 ## How to run them
 
 From this folder, with the virtual environment of `../README.md` (Python 3.13 was used) and
-Node 22 for the one `.mjs` file. Each script's first lines say what it found, on 2026-11-26 or on 2026-11-27 for those of the second work plan;
+Node 22 for the `.mjs` files. Each script's first lines say what it found, on 2026-11-26, on 2026-11-27 for those of the second work plan, or on the date it names;
 a run should print the same figures.
 
     VENV=/path/to/astro-venv/bin/python
@@ -49,6 +50,8 @@ a run should print the same figures.
     node check_gravity.mjs /tmp/gravity.mjs /tmp/heldout-gravity.json   # ends "all inside the bounds"
     node_modules/.bin/rolldown <an entry that re-exports the ten names pf16_gate_integration.mjs lists in its first lines> --format esm --file /tmp/base.mjs   # from the repository root
     node pf16_gate_integration.mjs /tmp/base.mjs ../trajectories          # about 30 s; one table, every row "yes"
+    node_modules/.bin/rolldown <an entry that re-exports the names wo_before_measure.mjs lists in its first lines> --format esm --file /tmp/app.mjs   # from the repository root
+    node wo_before_measure.mjs /tmp/app.mjs ../trajectories               # about 6 s; first line ends "all bit-identical"
     $VENV pf15_fix_precheck.py                                     # a second
     $VENV pf10_pf11_prechecks.py                                   # about 1 minute
     $VENV pf10_roundtrip_precheck.py                               # about 5 s
