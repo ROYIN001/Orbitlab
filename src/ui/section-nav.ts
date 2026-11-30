@@ -47,7 +47,8 @@ export class SectionNav {
       if (target.closest('a')) this.close(false);
     });
     document.addEventListener('pointerdown', (e) => { if (this.open && !root.contains(e.target as Node)) this.close(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) this.close(true); });
+    // AF-6: the Escape that closes the menu is spent, so the lessons page under it (which waits for an Escape not prevented) stays
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { e.preventDefault(); this.close(true); } });
     root.addEventListener('focusout', (e) => {
       if (this.open && e.relatedTarget instanceof Node && !root.contains(e.relatedTarget)) this.close(false);
     });
