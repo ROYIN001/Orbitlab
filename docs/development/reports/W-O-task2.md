@@ -1,0 +1,326 @@
+# W-O Task 2: the propagator
+
+The implementer's report for Task 2 of [S20-WO](../plan/S20-WO.md) (§7). Branch `claude/s20-wo`, from Task 1's head `1e0658ef`. The module `src/astro/propagate/` was written against the checks of Task 1 (`tests/astro-propagate-{cowell,mean,units}.test.ts`, `tests/fixtures/astro/propagate/pf16-cases.ts`), none of which was edited. Task 2 adds; nothing was deleted or changed outside `src/astro/propagate/`, `NOTICE.md` and this report.
+
+**In short:** 13 of the 14 cases pass; M17 fails on its import of `src/orbit/solar-activity.ts`, which Task 3 creates, as expected. Two of the three deliberate breaks fail their cases. **The third does not:** with the shadow's edges not located, `cowell: the shadow's edges are stepped on` still passes on this module (5.28e-4 m against its 1e-3 m bound). The case was not changed. See "The deliberate breaks" and "Statements found untrue".
+
+## What was committed
+
+| Commit | What |
+|---|---|
+| `1e0ef818` | `msis.ts` and `msis-data.ts` copied byte for byte; `activity.ts` with the types, `ECSS_LEVELS`, `indicesAt` and `indicesOver` copied |
+| `3f19b2d5` | `dop853.ts`, with its coefficients from SciPy 1.18.1; the `NOTICE.md` entry and SciPy's licence |
+| `3ee49c16` | `environment.ts` and `shadow.ts` |
+| `c63ef042` | `density.ts`, `core.ts`, `front.ts`, `index.ts` |
+| this commit | this report |
+
+## What was built, file by file
+
+All under `src/astro/propagate/`. Every file imports only `src/astro/base/` and its own folder.
+
+- **`msis.ts`, `msis-data.ts`.** Byte-for-byte copies of `src/physics/propagator/msis.ts` and `msis-data.ts` (`cmp` silent). They import only each other.
+- **`activity.ts`.** `Indices`, `DailyActivity`, `Activity`, `ECSS_LEVELS`, `EcssLevel`, `indicesAt` and `indicesOver`, copied unchanged. A `diff` of those declarations against today's file is empty. The header comment is new: it says what was copied and that the loaders stay outside `src/astro`. The import of `SpaceWeather` is not carried, since only `dailyAp` used it.
+- **`dop853.ts`.** The tableau of DOP853. C, the 82 nonzero entries of A, the three corrections of E3 to B, the eight entries of E5 and the 48 entries of D are copied as text, with their printed digits, from SciPy's `dop853_coefficients.py`. A short script read the file as text and printed the literals. Nothing of SciPy was run. B = A[12][0..11], and E3 = (B, 0) less its three entries, as the file builds them. Three functions follow `rk.py`:
+  - `dop853Step`, from `rk_step`: each stage is y + (Σ K[m] A[s][m]) · h; y_new = y + h · Σ K[m] B[m]; K[12] = f(t + h, y_new);
+  - `dop853ErrorNorm`, from `DOP853._estimate_error_norm`;
+  - `dop853Dense`, from `_dense_output_impl` and `Dop853DenseOutput`: three extra stages into K[13..15]; the seven rows F; the alternating x and 1 − x product.
+  No coefficient was taken from `tests/fixtures/astro/evidence/`.
+- **`environment.ts`.** The time-only part: GCRF → ITRF and its transpose, the Sun and the Moon (GCRF), and the instant's UTC. Two forms.
+  - `exactEnvironment`: `framesAt`, `sunState` and `moonState` at every call.
+  - `interpolatedEnvironment`: nodes every 3,600 SI seconds from the epoch, made when first needed. Only the two around the current time are kept. Each node's UTC is formed through TAI (`utcToTai`, then `taiToUtc`). The bias-precession-nutation matrix is taken as Rz(−θ) · `gcrfToPef`. It and the pole matrix are linear element by element. θ is linear after unwrapping. The turn is rebuilt as pole · Rz(θ) · that. The Sun and the Moon are cubic Hermite on the nodes' positions and velocities.
+  Both keep the environment of the last instant asked.
+- **`shadow.ts`.** `pointOnLimb`: the WGS-84 ellipsoid's tangent point in the plane through the spacecraft, the Sun and the centre, on the Sun's side. `shadowAngles` gives θ, ρ and s. `lightingRatio` gives 0, 1, or 1 less the overlap of the two flat discs over π s², with the 1e-10 rad margins. `shadowFunctions` gives [θ − ρ − s, θ − ρ + s]. These follow the plan's "The shadow" and `wo-eg/lib.mjs` (`pointOnLimb`, `shadowAngles`, `maskingRatio`).
+- **`density.ts`.** `TOP_OF_ATMOSPHERE` and `heightKm(r)` keep today's signatures; the height now comes from the base's `geodeticFromEcef`. `msisInput(r, utc, i, out?, eop?)` and `airDensity(r, utc, i, eop?)` take a TEME position and a `Jd2`. They turn the position by `framesAt(utc, eop(utc)).temeToItrf`, keeping the matrix of the last instant and orientation, and read the geodetic place from `geodeticFromEcef`. An absent `eop` is `eopAt(null, utc)`, that is zero. `msisInputEarthFixed` is the shared part that forms the model's input from an Earth-fixed position. The core uses it with its own local solar time.
+- **`core.ts`.** The interface's core: `Field`, `Drag`, `Forces`, `Body`, `Constants`, `DEFAULT_CONSTANTS`, `EopAt`, `CowellOptions`, `propagateCowell`, `secularRates`, `temeToGcrfState`, `gcrfToTemeState`. Its return type is named `CowellResult`.
+  - The force model in GCRF: the field of `EGM2008_20` in ITRF; the Sun and the Moon each as direct pull less pull on the centre; radiation pressure times the lighting ratio; drag in air co-rotating about the ITRF z axis at `EARTH_ROTATION_RATE`, either exponential on the geodetic height or NRLMSISE-00.
+  - The step control is that of the plan and of `runDop853X`. The edge handling follows `wo-eg/lib.mjs:697-770` line by line, with the re-entry line as a third edge function.
+  - The dense output is formed only for a step that holds a requested time or an edge.
+  - `propagateCowellWithCost` (in `core.ts`, not in `index.ts`) returns the same result plus counts of evaluations, attempts, rejections and dense outputs. It is there for this report.
+- **`front.ts`.** Today's `propagate.ts`, with the plan's changes and no others:
+  - `ForceModel`, `Spacecraft`, `PropagationOptions` (plus `eop?`), `PropagationResult`, `OrbitSample`, `Elements`, `elementsOf`, `stateAt`, `dragRates`, `REENTRY_ALTITUDE` and `ALL_FORCES`; the tuple `V3`;
+  - the epoch is a `Jd2`, the state TEME;
+  - Cowell goes through the core. It asks for times k · duration / samples, forms each sample's elements in TEME of the epoch in `onState`, applies the 120 km perigee rule (k ≥ 1, unless `untilDown`), always passes `stop: 'reentry'` and `recordShadow: false`, and adds the last sample from `downState`;
+  - the mean method uses `secularRates`, the field's GM in `elementsOf`, `stateAt` and the mean motion, `EARTH_ROTATION_RATE` in the air, 6,378,137 m in heights and in `margin`, the date `{ a, b + t / 86400 }` and the activity's day `utc.a + utc.b + t / 86400`.
+- **`index.ts`.** Re-exports every name of the interface (core and front), the density's four, every name of `activity.ts` and `msis.ts`, and the base's `State`, `Jd2`, and `V3` as `Vec3`. The front's tuple is exported as `V3`.
+
+## The integrator's coefficients
+
+- **Source:** SciPy **1.18.1**, from the wheel `scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl` (SHA-256 `fdaf5ea890a6183d0565f51a61799d67081bd5b1cf03c5f4b3fd3732108625c9`). It was unzipped into an empty scratch folder and read as text.
+- **`scipy/integrate/_ivp/dop853_coefficients.py`:** SHA-256 **`3ab62f5b41eee97eec3a1dfb154e7c80d9200bbeca56961c95ec2ffc04463001`**. The wheel's `RECORD` gives the same digest (`OrYvW0Hu…ARGMAE`, 7,237 bytes).
+- **`scipy/integrate/_ivp/rk.py`:** SHA-256 `2a6b9eec1914e8b1dd57d2214f0f6f17900319dac9ae94a47577879211f0250b`.
+- **Licence:** BSD 3-clause (`LICENSE.txt` of the wheel). `NOTICE.md` gains a row in "Software shipped in the app" and the licence text, after ERFA's, in the same form.
+
+## Each case's result
+
+Run on `c63ef042`. "Factor" is the figure over its bound; the margin is one less the factor.
+
+### `cowell: PF-16 levels A to D`: passed
+
+The bounds are those of PF-16 (end position, end velocity; every stored hour in position). Each cell gives the end |dr| in m (factor), the end |dv| in m/s (factor), the largest hourly |dr| in m (factor), and the accepted steps.
+
+| Row | End position | End velocity | Hourly position | Steps |
+|---|---|---|---|---|
+| station A | 1.650e-5 (0.006) | 1.888e-8 (0.006) | 1.778e-5 (0.006) | 968 |
+| station B | 6.714e-3 (**0.559**) | 7.574e-6 (0.361) | 6.714e-3 (0.559) | 968 |
+| station C | 6.777e-3 (0.551) | 7.645e-6 (0.357) | 6.777e-3 (0.551) | 970 |
+| station D | 6.276e-3 (0.087) | 7.257e-6 (0.083) | 6.276e-3 (0.087) | 970 |
+| sun-synchronous A | 1.367e-5 (0.005) | 1.468e-8 (0.005) | 1.515e-5 (0.005) | 907 |
+| sun-synchronous B | 1.395e-3 (0.022) | 1.686e-6 (0.025) | 1.461e-3 (0.023) | 904 |
+| sun-synchronous C | 1.379e-3 (0.022) | 1.671e-6 (0.025) | 1.452e-3 (0.023) | 905 |
+| sun-synchronous D | 2.443e-3 (0.023) | 2.124e-6 (0.020) | 2.443e-3 (0.023) | 905 |
+| gps A | 5.486e-5 (0.018) | 7.497e-9 (0.002) | 5.486e-5 (0.018) | 376 |
+| gps B | 4.664e-4 (0.098) | 6.904e-8 (0.021) | 4.664e-4 (0.098) | 376 |
+| gps C | 4.627e-4 (0.097) | 6.858e-8 (0.021) | 4.627e-4 (0.097) | 376 |
+| gps D | 0.1046 (0.020) | 1.509e-5 (0.019) | 0.1095 (0.021) | 376 |
+| geostationary A | 4.037e-5 (0.013) | 2.946e-9 (0.001) | 4.040e-5 (0.013) | 189 |
+| geostationary B | 7.644e-5 (0.016) | 2.493e-9 (0.001) | 7.644e-5 (0.016) | 189 |
+| geostationary C | 7.732e-5 (0.016) | 2.601e-9 (0.001) | 7.732e-5 (0.016) | 189 |
+| geostationary D | 1.165 (0.093) | 8.536e-5 (0.090) | 1.199 (0.096) | 189 |
+| transfer A | 1.245e-4 (0.041) | 1.041e-8 (0.003) | 3.198e-4 (0.107) | 495 |
+| transfer B | 1.753e-3 (0.028) | 7.098e-8 (0.007) | 1.767e-3 (0.028) | 495 |
+| transfer C | 1.820e-3 (0.029) | 8.057e-8 (0.008) | 1.830e-3 (0.029) | 495 |
+| transfer D | 0.1753 (0.046) | 2.159e-5 (0.037) | 0.6569 (0.172) | 495 |
+| molniya A | 3.335e-4 (0.111) | 3.480e-8 (0.012) | 1.193e-3 (0.398) | 432 |
+| molniya B | 1.296e-3 (0.219) | 7.154e-8 (0.022) | 1.476e-3 (0.249) | 431 |
+| molniya C | 1.311e-3 (0.220) | 7.281e-8 (0.023) | 1.519e-3 (0.254) | 431 |
+| molniya D | 0.1279 (0.081) | 7.344e-6 (0.036) | 0.4355 (0.277) | 431 |
+
+The worst factor is 0.559, on `station` B: the frame's 6.7 mm, as §2c found (pre-check 0.56).
+
+### `cowell: PF-16 levels E and G`: passed
+
+| Row | End position | End velocity | Hourly position | Steps |
+|---|---|---|---|---|
+| sun-synchronous E | 2.394e-3 (0.023) | 2.037e-6 (0.019) | 2.394e-3 (0.023) | 905 |
+| gps E | 0.1154 (0.022) | 1.631e-5 (0.020) | 0.1190 (0.023) | 376 |
+| geostationary E | 1.178 (0.063) | 8.604e-5 (0.066) | 1.195 (0.064) | 226 |
+| molniya E | 0.1264 (0.081) | 7.205e-6 (0.035) | 0.4325 (**0.275**) | 431 |
+| station G | 6.018e-3 (0.010) | 6.970e-6 (0.010) | 6.018e-3 (0.010) | 970 |
+| transfer G | 0.1636 (0.039) | 2.190e-5 (0.035) | 0.6940 (0.164) | 495 |
+| station E (printed) | 5.492e-3 (0.004) | 6.175e-6 (0.004) | 5.492e-3 (0.004) | — |
+| transfer E (printed) | 0.1747 (0.040) | 2.136e-5 (0.033) | 0.6479 (0.148) | — |
+| station F (printed) | 5.767e-3 (0.006) | 6.805e-6 (0.006) | 6.014e-3 (0.006) | — |
+| transfer F (printed) | 0.1645 (0.034) | 2.162e-5 (0.030) | 0.6848 (0.140) | — |
+
+The asserted factors run from 0.010 to 0.275 (§2e: 0.010 to 0.28). `station` E comes to 5.5 mm, as §2e found.
+
+### The other Cowell cases: all passed
+
+| Case | Result | Bound | Factor |
+|---|---|---|---|
+| `the shadow is the reference's`, `station` | 32 penumbra crossings; penumbra 273.487 s, umbra 34,099.493 s; `'sun'` | 32; 273.5 ± 1 s, 34,099.5 ± 1 s; `'sun'` | 0.013, 0.007 |
+| the same, `geostationary` | 6; 774.124 s, 12,086.423 s; `'sun'` | 6; 774.1 ± 1, 12,086.5 ± 1; `'sun'` | 0.024, 0.077 |
+| the same, `transfer` | 9; 51.254 s, 6,072.250 s; `'umbra'` | 9; 51.3 ± 1, 6,072.2 ± 1; `'umbra'` | 0.046, 0.050 |
+| `the shadow's edges are stepped on` | 1.127e-4 m apart (226 and 300 steps) | 1e-3 m | 0.113 |
+| `the interpolated environment`, `station` D | 1.836e-5 m | 1e-4 m | 0.184 |
+| the same, `geostationary` D | 9.822e-6 m | 1e-4 m | 0.098 |
+| `the re-entry stop` | lifetime 66,964.2975 s (0.77505 d); run again to it without the stop, 59,999.999998 m; `downState` 59,999.999998 m | 60,000 ± 1 m | 2e-6 |
+| `two-body is Kepler` | end 9.0e-6 to 3.32e-4 m (`molniya`), 2.5e-9 to 3.5e-8 m/s; hourly at most 1.184e-3 m (`molniya`) | 1e-3 m, 1e-6 m/s; 3e-3 m | 0.332, 0.035; 0.395 |
+
+The re-entry lifetime equals the pre-check's 66,964.2975 s (`wo-eg/reentry.mjs`) to its printed digits.
+
+### The units cases: all passed
+
+- `units: the constants of the app`. The five defaults are exact. On `geostationary` E, 1361/c against 4.56e-6 moves the end by 6.1207 m. The product (1 − ratio) × |E − D| = 6.1207 m, with |E − D| = 1,382.214 m. The two differ by −2.8e-7 relative, against a bound of 1e-2.
+- `units: the secular rates`: within 1e-12 relative on all seventeen cases.
+- `units: the TEME round trip`: all 24 states within 1e-6 m and 1e-9 m/s.
+
+### The mean cases (`mean: today's lifetimes`): passed
+
+| Case | Today (d) | Now (d) | Change | Allowed | Factor | Steps (today) |
+|---|---|---|---|---|---|---|
+| M01 | 9.421 | 9.421 | 0.1 s, 1.39e-5 % | 2.741e-2 % | 5.1e-4 | 486 (486) |
+| M02 | 265.716 | 265.716 | 4.4 s, 1.90e-5 % | 7.190e-2 % | 2.6e-4 | 656 (656) |
+| M03 | 3376.886 | 3376.892 | 542.1 s, 1.86e-4 % | 2.765e-2 % | 6.7e-3 | 1280 (1280) |
+| M04 | 28737.282 | 28737.321 | 3354.2 s, 1.35e-4 % | 2.062e-2 % | 6.5e-3 | 6359 (6359) |
+| M05 | 1562.838 | 1562.838 | 16.4 s, 1.21e-5 % | 3.140e-2 % | 3.9e-4 | 880 (880) |
+| M06 | 271.221 | 271.221 | 2.2 s, 9.36e-6 % | 6.180e-2 % | 1.5e-4 | 648 (648) |
+| M07 | 86.350 | 86.350 | 0.5 s, 6.74e-6 % | 2.704e-2 % | 2.5e-4 | 627 (627) |
+| M09 | 6593.020 | 6593.018 | −156.4 s, −2.75e-5 % | 2.003e-2 % | 1.4e-3 | 1899 (1899) |
+| M10 | 586.249 | 586.249 | 17.8 s, 3.50e-5 % | 2.292e-2 % | 1.5e-3 | 745 (745) |
+| M11 | 1272.180 | 1272.180 | 22.8 s, 2.07e-5 % | 8.440e-2 % | 2.5e-4 | 855 (855) |
+| M12 | 51.546 | 51.546 | 0.6 s, 1.30e-5 % | 2.003e-2 % | 6.5e-4 | 570 (570) |
+| M13 | 25.207 | 25.207 | 0.4 s, 1.90e-5 % | 2.005e-2 % | 9.5e-4 | 951 (951) |
+| M14 | 6.126 | 6.126 | 0.1 s, 2.49e-5 % | 2.019e-2 % | 1.2e-3 | 1055 (1055) |
+| M15 | 1951.196 | 1951.194 | −237.2 s, −1.41e-4 % | 2.003e-2 % | 7.0e-3 | 973 (973) |
+| M16 | 238.360 | 238.360 | 2.1 s, 1.01e-5 % | 2.001e-2 % | 5.0e-4 | 659 (659) |
+| M18 | 5360.735 | 5360.735 | 38.2 s, 8.25e-6 % | 2.040e-2 % | 4.0e-4 | 1664 (1664) |
+
+- The largest change is 1.86e-4 % (M03), inside Task 1's statement that zero orientation moves a lifetime by at most 1.9e-4 %. Every step count equals today's.
+- **M08** stays up. Its end semi-major axis is 0.0057 m from today's (bound 0.05 m) and its node 2.584e-2° (bound 0.05°), at t = 788,940,000 s as today. §2d found 6 mm and 0.026°.
+- **`the fixture holds the nineteen cases`:** passed.
+- **M17 (`mean: the ballistic fit (M17) is today's`): failed, as expected.** The error is `Cannot find module '/src/orbit/solar-activity' imported from …/tests/astro-propagate-mean.test.ts` at its line 110. Task 3 creates that file.
+
+### C01 and C02 (printed, not asserted)
+
+```
+C01 today 96.257 d (tolerance 1e-9, 42818 steps), now 95.933 d (the module's default, 39029 steps, 6.7 s): -27996.5 s, -3.366e-1 %
+C02 today 33.283 d (tolerance 1e-9, 56676 steps), now 33.237 d (the module's default, 35782 steps, 7.1 s): -3969.9 s, -1.381e-1 %
+```
+
+Both now end at the core's 60 km stop. For context only: §2d's −0.30 % for C01 was measured with today's integrator at 1e-9, today's J3 and J4, and today's local solar time. These lines include the order-8 pair at 1e-13, the field to degree and order 20, and the local solar time from the Sun (choice 1 below). They go to Task 4's re-record table.
+
+### What the integrations cost: evaluations with the steps
+
+Counted with `propagateCowellWithCost` on the same requests the tests make. Columns:
+
+- **Accepted:** the steps counted as `steps`.
+- **Attempted:** every step tried, including the rejected ones and the steps that were thrown away to be cut to an edge.
+- **Dense:** the dense outputs formed, at 3 evaluations each.
+- **Evaluations:** the force evaluations. Each equals 1 + 12 × attempted + 3 × dense.
+- **Edge-function calls:** calls of the shadow and re-entry functions. These read only the environment and the position, not the force.
+
+| Run | Accepted | Attempted | Rejected | Dense | Evaluations | Edge-function calls |
+|---|---|---|---|---|---|---|
+| station A, B | 968 | 968 | 0 | 24 | 11,689 | 0 |
+| station C, D, G | 970 | 970 | 0 | 24 | 11,713 | 0 |
+| station E | 1,048 | 1,115 | 3 | 88 | 13,645 | 3,965 |
+| station F | 1,047 | 1,113 | 2 | 88 | 13,621 | 3,936 |
+| sun-synchronous A | 907 | 907 | 0 | 24 | 10,957 | 0 |
+| sun-synchronous B | 904 | 904 | 0 | 24 | 10,921 | 0 |
+| sun-synchronous C, D, E | 905 | 905 | 0 | 24 | 10,933 | 0 (E: 906) |
+| gps A to E | 376 | 376 | 0 | 72 | 4,729 | 0 (E: 377) |
+| geostationary A to D | 189 | 189 | 0 | 72 | 2,485 | 0 |
+| geostationary E | 226 | 280 | 42 | 84 | 3,613 | 605 |
+| transfer A to D, G | 495 | 497 | 2 | 48 | 6,109 | 0 |
+| transfer E, F | 518 | 545 | 9 | 66 | 6,739 | 1,303 |
+| molniya A | 432 | 432 | 0 | 48 | 5,329 | 0 |
+| molniya B to E | 431 | 431 | 0 | 48 | 5,317 | 0 (E: 432) |
+| C01 through the front's request | 39,029 | 47,981 | 8,951 | 96 | 576,061 | 39,056 |
+| C02 through the front's request | 35,782 | 38,160 | 243 | 2,137 | 464,332 | 130,538 |
+
+- **Dense outputs:** they come to 2 % to 38 % of the accepted steps on the PF-16 runs (hourly times), and to 0.2 % and 6 % on C01 and C02 (400 and 600 samples).
+- **C01's rejections:** C01 rejects 19 % of its attempts. It is the eccentric stage, carried to the 60 km stop with `untilDown`. That 19 % is what the fixed step control does with perigee passes in thick air. Nothing was tuned.
+- **What was not measured:** the size and the time, which Task 3 measures (item 7).
+
+## The deliberate breaks
+
+Each break was run on its own, from a clean tree, with only the named file edited, and nothing was committed. The named test file was run while broken. Then `git checkout` restored the file and the same test file was run again.
+
+### 1. The default radiation pressure at 4.56e-6: `units: the constants of the app` fails
+
+```
+-  radiationPressure: 1361 / 299792458,
++  radiationPressure: 4.56e-6,
+```
+
+```
+ ❯ tests/astro-propagate-units.test.ts (3 tests | 1 failed) 17ms
+     × units: the constants of the app 7ms
+ FAIL  tests/astro-propagate-units.test.ts > W-O propagator, constants and conversions (S20-WO §7, Task 1) > units: the constants of the app
+AssertionError: expected 0.00000456 to be 0.00000453980733564685 // Object.is equality
+ ❯ tests/astro-propagate-units.test.ts:31:33
+      Tests  1 failed | 2 passed (3)
+```
+
+Restored: `Tests  3 passed (3)`.
+
+### 2. The shadow as a sphere of the equatorial radius: `cowell: the shadow is the reference's` fails
+
+In `shadow.ts`, `shadowAngles`:
+
+```
+-    limb: angleBetween(sat, sub(sat, limbPoint)),
++    limb: Math.asin(WGS84_A / norm(sat)) + 0 * limbPoint.x,
+```
+
+```
+station        32 penumbra crossings (Orekit 32); penumbra 273.476 s (273.5), umbra 34259.583 s (34099.5); at the epoch 'sun'
+     × cowell: the shadow is the reference's 3ms
+AssertionError: station: time in the umbra: expected 160.08265264637885 to be less than or equal to 1
+      Tests  1 failed | 6 passed (7)
+```
+
+The umbra is 160.1 s off on `station`, as §2e found (160 s). Restored: `Tests  7 passed (7)`.
+
+### 3. The edges not located: `cowell: the shadow's edges are stepped on` does **not** fail
+
+In `core.ts` the two shadow functions were taken out of the edge functions, so no shadow edge is located or cut to. The re-entry function was left as it was. The integration is then the plain DOP853 run of the pre-check.
+
+```
+-  if (f.radiation) kinds.push('penumbra', 'umbra');
++  if (f.radiation && false) kinds.push('penumbra', 'umbra');
+-    if (f.radiation) out.push(...shadowFunctions(sunlit(t, vec(y[0], y[1], y[2]))));
++    if (f.radiation && false) out.push(...shadowFunctions(sunlit(t, vec(y[0], y[1], y[2]))));
+```
+
+```
+geostationary E    end 1.178e+0 m (0.063), 8.600e-5 m/s (0.066); hourly 1.194e+0 m at 67 h (0.064); 221 steps
+station E          (printed, not asserted) end 8.804e-1 m (0.638), 9.968e-4 m/s (0.635); hourly 8.804e-1 m (0.638)
+transfer E         (printed, not asserted) end 3.193e-1 m (0.073), 2.483e-5 m/s (0.038); hourly 3.781e-1 m (0.087)
+geostationary E, end positions at 1e-13 and 1e-14: 5.282e-4 m apart (221 and 295 steps)
+ ✓ ... > cowell: the shadow's edges are stepped on 60ms
+ × ... > cowell: the shadow is the reference's 5ms
+AssertionError: station: penumbra crossings: expected +0 to be 32 // Object.is equality
+      Tests  1 failed | 6 passed (7)
+```
+
+- **The named case passes under the break.** The two end positions are 5.28e-4 m apart, under its 1e-3 m bound.
+- **Another case fails instead.** `the shadow is the reference's` fails, but only because no edge is recorded when none is located. That case checks the shadow's model, not how the integration steps over the edges.
+- `station` E, which is not asserted, moves from 5.5 mm to 0.88 m.
+- Restored, the file passes again: `Tests  7 passed (7)`, and the edge case is back to 1.127e-4 m.
+
+**Why, with figures.** The plain run's error over an edge depends on where its steps happen to fall against the penumbra. A scratch script measured `geostationary` E with and without location against a converged run (located, 1e-15, the same environment). Each cell gives the steps, then the end |dr| from the converged run.
+
+| Environment | Tolerance | Located | Not located |
+|---|---|---|---|
+| interpolated | 1e-12 | 163 steps; 2.34e-4 m | 156 steps; 4.74e-2 m |
+| interpolated | 1e-13 | 226; 1.59e-4 m | 221; 6.68e-4 m |
+| interpolated | 1e-14 | 300; 4.71e-5 m | 295; 1.09e-3 m |
+| interpolated | 1e-15 | 414; 0 | 395; 1.06e-4 m |
+| exact | 1e-13 | 223; 2.28e-4 m | 222; 6.96e-4 m |
+| exact | 1e-14 | 302; 3.78e-5 m | 297; 7.88e-4 m |
+
+The case's pair, 1e-13 against 1e-14, differs as follows:
+
+| Environment | Located | Not located |
+|---|---|---|
+| interpolated (the case's setting) | 1.13e-4 m | 5.28e-4 m |
+| exact | 1.90e-4 m | 9.55e-5 m |
+
+Without location the error is erratic. It does not shrink from 1e-13 to 1e-14 (6.7e-4 m, then 1.09e-3 m), and in the exact environment the unlocated pair is closer than the located one. The pre-check's plain run at 1e-13 erred by 8.88e-3 m with the same 221 steps (`wo-eg/tables.txt`, Table 2). Here it errs by 6.7e-4 m. Both runs have the same step control and the same 221 steps, so the difference is where the steps fall. The 8.7e-3 m the case was written on (Task 1, "Pre-checked by") is therefore one draw of an erratic quantity. On this module the case has little power to detect the break.
+
+Nothing was changed to make the break fail: neither the case, nor its bound, nor the module. Whether the case is to be strengthened is a decision for the orchestrating session and the reference author. One possibility, not made here, is to compare against a converged run, or over more tolerances.
+
+## Where I had to choose, and what I chose
+
+1. **The core's local solar time for NRLMSISE-00.** The plan says "the local solar time from the environment's Sun". I took it as the Sun's hour angle at the place: 12 h + (λ − λ_sun) / 15°, where λ_sun is the longitude of the Sun's Earth-fixed position. That is the local apparent solar time, wrapped to [0, 24). The front's `msisInput` and `airDensity`, which the mean method uses, keep today's UT + λ / 15, since the plan changes only their frames. A scratch copy of the core with UT + λ / 15 instead gives C01 95.557 d and C02 33.2417 d, against 95.933 d and 33.2368 d here (today 96.257 d and 33.283 d). Only C01 and C02 use MSIS in the core, and they are printed, not asserted.
+2. **The day of the year and the UT** come from the `Jd2` as ((a − 2440587.5) + b) · 86,400,000 ms. Today's code forms the same quantity from one number, (jd − 2440587.5) · 86,400,000. In the core, the `Jd2` is the instant's UTC formed through TAI.
+3. **The longitude given to the model** is atan2(y, x) of the Earth-fixed position, as today. The latitude and the height come from `geodeticFromEcef`. The core tests `TOP_OF_ATMOSPHERE` as `airDensity` does: no air when alt · 1000 > 2,500,000 m.
+4. **The density's frames** are `framesAt(utc, eop(utc)).temeToItrf`, as variant `f` used them. The matrix of the last instant and orientation is kept, so one `dragRates` call computes it once for its 24 or 36 points. With `eop` absent, the orientation is `eopAt(null, utc)`.
+5. **When the shadow's edges are located.** The edges are located only when `radiation` is on, the only force the shadow acts on. With `recordShadow: false` they are still located and stepped on; only `shadowEvents` is left empty. `initialLighting` is always computed: from the run's own environment when it carries the Sun, otherwise from the exact environment at the epoch.
+6. **Degree 0 of the field** is the central term with the field's GM, formed in GCRF without the environment. A run with nothing else, level A, makes no environment at all. Degrees 2 and 20 are formed in ITRF and turned back, as the pre-check did.
+7. **`withoutJ2`** is a copy of `EGM2008_20` with C̄(2,0) set to 0, summed to degree and order 20.
+8. **The Sun's angular radius** is asin(sunRadius / d), as `wo-eg/lib.mjs` and Orekit have it. The plan's words are "`sunRadius` over the distance". The two differ by about 1.7e-8 rad.
+9. **The interpolation's interval.** A time t uses the nodes k and k + 1 with t in (kH, (k + 1)H], and t = 0 uses the first. The pre-check used floor(t / H), so at an interior whole hour it reads the next interval at u = 0 rather than this one at u = 1. The two agree to rounding.
+10. **The exact environment's instants** are formed through TAI as the nodes are. The pre-check added t / 86,400 to the UTC date.
+11. **A one-instant memory** in both environments. The step's last stage (FSAL) and the edge functions at the step's end ask for the same instant, and it is computed once. The result does not depend on it.
+12. **The earliest of all edge functions is taken.** The re-entry line is a third edge function beside the shadow's two, so a step that crosses more than one of them is cut to the earliest root.
+   - A re-entry edge within 1e-6 s of a step's start ends the run there, with `downState` from that step's dense output. No case reaches this.
+   - A start below the line gives `lifetime` 0 and `downState` the start.
+   - A shadow edge within 1e-6 s of a step's start is recorded at its located time, as `runDop853X` does.
+13. **Where the run ends at the re-entry line.** The re-entry edge is located, the step is cut to end there, and the run ends. `lifetime` is the located time and `downState` the cut step's end. The times up to that instant are returned from that step.
+14. **The front's times.** The last is exactly `duration` (k = samples), not samples · duration / samples. The 120 km rule reads each sample's elements in TEME of the epoch.
+15. **`onProgress`** is checked after each accepted step, against the last entry of `times`, as today's loop does. The front passes the caller's function through.
+16. **`times` is checked.** An empty list, a negative entry or a descending pair throws. The plan says nothing of invalid input.
+17. **The arithmetic order in `dop853.ts`.** Each stage is y + (Σ K[m] A[s][m]) · h, summed in order of m with the zero coefficients skipped. SciPy's `np.dot` may sum in another order, so the last bits can differ from SciPy's.
+18. **The names of the result's types.** The plan writes the result type inline; it is named `CowellResult`, and the event kind `ShadowEventKind`. Both are exported from `index.ts` beside the plan's names. `propagateCowellWithCost` is exported from `core.ts` only.
+19. **Where the shared types live.** `EopAt` lives in `core.ts`; `environment.ts` and `density.ts` import it as a type. The tuple `V3` lives in `front.ts`; `density.ts` imports it as a type. These are type-only cycles, which the compiler erases.
+20. **The comments** of the moved code were rewritten where they named today's frames, constants or integrator. No statement of today's code was changed except those the plan lists.
+
+## Statements found untrue or inexact
+
+1. **The plan's evidence for the edges case** (Task 1, the cases' table, "Pre-checked by" for `cowell: the shadow's edges are stepped on`) says the two runs "differ by about 1.7e-4 m located and 8.7e-3 m not".
+   - The pre-check did not measure that difference. It measured each run against a converged run and inferred it.
+   - The located figure holds here: 1.13e-4 m.
+   - The unlocated figure does not: 5.28e-4 m, under the case's 1e-3 m. The error of an unlocated run is erratic, as the table under break 3 shows.
+   - So the plan's statement that this case fails when the edges are not located (Task 2, last paragraph) is untrue for this module. This is the one point that needs a decision.
+2. **"A dense output costs three force evaluations more than the step"** (Task 2, item 1) holds: the evaluations above are exactly 1 + 12 × attempted + 3 × dense.
+3. **Statements checked and found true:**
+   - the worst PF-16 factor 0.56 (§2c);
+   - row E and G factors 0.010 to 0.28 (§2e);
+   - `station` E at 5.5 mm (§2e);
+   - the sphere's 160 s on `station` (§2e);
+   - the re-entry time 66,964.2975 s (Task 1's pre-check);
+   - zero orientation moving a lifetime by at most 1.9e-4 % (Task 1);
+   - M08's 6 mm and 0.026° (§2d).
