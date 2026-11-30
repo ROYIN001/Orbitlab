@@ -23,6 +23,13 @@
  * an EQ change's to make: only R4.5's one validated re-baseline may (§07.5,
  * EO-PHY-6 row), and a re-record says why in this header, as D01's does.
  *
+ * RE-RECORDED 2026-11-30 by W-O (the S20 track's re-baseline of the Orbit
+ * propagator, on the owner's signature of its re-record table,
+ * docs/development/reports/W-O-rerecord.md, "3.ก" in docs/DECISIONS.md):
+ * ref/msis.json's four `airDensity` values from inertial points, because the
+ * Earth-fixed point now comes from the base's frames (relative changes of
+ * 1e-12 to 1e-11; the `gtd7` and `gtd7d` records are unchanged).
+ *
  * Hex, not decimal: it tells +0 from −0 (as `Object.is` does) and never
  * rounds. NaN is written `NaN`, by position, because its payload is not
  * specified (§07.4 step 4(a)).
