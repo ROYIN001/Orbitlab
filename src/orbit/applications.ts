@@ -19,6 +19,7 @@
  */
 import { MU_EARTH, R_EARTH, SIDEREAL_DAY } from '../physics/constants';
 import { dot, norm, sub, v3, type Vec3 } from '../physics/vec3';
+import { groundPoint } from './ground-point';
 
 /** The speed of light, m/s (exact, SI). */
 export const C_LIGHT = 299_792_458;
@@ -214,8 +215,8 @@ export const dailyTrackSpacing = (revsPerDay: number, lat: number): number => (2
  */
 export const repeatGridSpacing = (revs: number): number => (2 * Math.PI * R_EARTH) / revs;
 
-/** Where the point under a satellite at inertial `r` is, the Earth turned by `theta`, rad. */
+/** Where the point under a satellite at inertial `r` is, the Earth turned by `theta`, rad: the WGS-84 latitude (geocentric beyond 40,000 km). */
 export function subSatellite(r: Vec3, theta: number): { lat: number; lon: number } {
-  const e = eciToEcef(r, theta), rm = norm(e);
-  return { lat: Math.asin(e.z / rm), lon: Math.atan2(e.y, e.x) };
+  const e = eciToEcef(r, theta);
+  return { lat: groundPoint(r.x, r.y, r.z, theta).lat, lon: Math.atan2(e.y, e.x) };
 }
