@@ -288,9 +288,8 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
 
   let gPrev = kinds.length ? g(0, y0) : null;
   if (o.stop === 'reentry' && gPrev![gPrev!.length - 1] < 0) {
-    // below the line at the epoch
-    lifetime = 0; downState = toState(y0);
-    emit(0, 0, y0, null);
+    // below the line at the epoch; if onState ends the run at the epoch's state, it did not come down
+    if (emit(0, 0, y0, null)) { lifetime = 0; downState = toState(y0); }
     return result();
   }
   if (!emit(0, 0, y0, null)) return result();
