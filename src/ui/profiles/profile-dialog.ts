@@ -44,6 +44,8 @@ export interface ProfileImportPreview {
   legacy: boolean; profiles: readonly { name: string; counts: ProfileCounts }[]; mediaIncluded: false;
   quarantinedValues?: number;
   recoveryValues?: number;
+  /** AF-4: the file asked for online; the imported profile starts offline */
+  dataModeReset?: boolean;
 }
 export interface ProfileImportOptions { targetId?: string; mode: 'keep' | 'replace'; name?: string; allProfiles: boolean }
 type Screen = { kind: 'list' } | { kind: 'name'; id?: string; value: string }
@@ -404,6 +406,8 @@ export class ProfileDialog extends Modal {
           this.button('backup', () => this.backup(screen.options.targetId)));
       }
     }
+    // keep mode into a learner leaves that learner's own data mode as it is
+    if (screen.preview.dataModeReset && (!screen.options.targetId || screen.options.mode === 'replace')) content.append(node('p', 'profile-warning', text('importOffline')));
     const confirm = this.button('importConfirm', () => {
       if (!screen.options.allProfiles && !screen.options.targetId && !screen.options.name?.trim()) {
         this.message = { key: 'error', reason: text('invalidName') }; this.render(); return;
