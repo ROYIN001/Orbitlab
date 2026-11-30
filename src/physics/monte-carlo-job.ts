@@ -30,7 +30,10 @@ export function defaultWorkerCount(): number {
   return Math.max(1, Math.min(16, cores - 1));
 }
 
-/** `failed`: no worker was left to fly the rest of the set (one could not be started). */
+/** AF-8: this many workers in a row dying before they have answered end the set as failed. */
+const SILENT_DEATHS_MAX = 3;
+
+/** `failed`: no worker was left to fly the rest of the set (one could not be started, or they kept dying before answering). */
 export type MonteCarloState = 'running' | 'done' | 'stopped' | 'failed';
 
 export class MonteCarloJob {
@@ -53,6 +56,9 @@ export class MonteCarloJob {
   private cached?: { n: number; summary: MonteCarloSummary };
   /** While the constructor starts the pool: a failure then is thrown, the job never being handed out. */
   private starting = true;
+  /** AF-8: workers that have sent something, and how many in a row died before they had (a chunk that will not load). */
+  private answered = new WeakSet<MonteCarloWorker>();
+  private silentDeaths = 0;
 
   constructor(readonly cfg: MissionConfig, readonly mc: MonteCarloConfig, private readonly options: {
     workers?: number; createWorker?: () => MonteCarloWorker; onChange?: (job: MonteCarloJob) => void; now?: () => number;
@@ -84,14 +90,22 @@ export class MonteCarloJob {
   private spawn(): void {
     const worker = (this.options.createWorker ?? createMonteCarloWorker)();
     this.workers.push(worker);
-    worker.onmessage = ({ data }) => this.received(worker, data);
+    worker.onmessage = ({ data }) => { this.answered.add(worker); this.silentDeaths = 0; this.received(worker, data); };
     worker.onerror = (event) => {
       event.preventDefault?.();
       // A worker that died takes its run with it: record the run as lost and fly on with a fresh worker.
       const job = this.current.get(worker);
       if (this.state !== 'running' || !job) return;
+      const reason = event.message || 'worker error';
+      const silent = !this.answered.has(worker);
       this.release(worker);
-      this.received(worker, { type: 'error', ...job, message: event.message || 'worker error' }, false);
+      this.received(worker, { type: 'error', ...job, message: reason }, false);
+      // AF-8 (M-PHYSICS-086): workers that keep dying before they answer cannot fly the set; it fails with the reason
+      if (silent && ++this.silentDeaths >= SILENT_DEATHS_MAX && this.state === 'running') {
+        this.error = reason;
+        this.finish('failed');
+        return;
+      }
       if (this.state === 'running' && this.queue.length) {
         // No fresh worker: fly on with the rest of the pool, or, if it was the last, end the set.
         try { this.spawn(); } catch (error) { this.workerLost(message(error)); }

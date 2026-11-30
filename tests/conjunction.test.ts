@@ -66,7 +66,7 @@ describe('the probability of collision (M01)', () => {
     const a = at(v3(0, 0, 0), v3(0, 0, 7000)), b = at(v3(0, 300, 0), v3(0, 0, -7000));
     const covA: Mat3 = [[200 ** 2, 0, 0], [0, 50 ** 2, 0], [0, 0, 100]], covB = iso(0);
     const plane = encounterPlane(a, covA, b, covB, 12);
-    const p = collisionProbability(a, covA, b, covB, 12);
+    const p = collisionProbability(a, covA, b, covB, 12)!;
     expect(Math.hypot(plane.miss.x, plane.miss.y)).toBeCloseTo(p.miss, 9);
     expect(plane.sigma[0]).toBeCloseTo(p.sigma[0], 9);
     expect(plane.sigma[1]).toBeCloseTo(p.sigma[1], 9);
@@ -83,7 +83,7 @@ describe('the probability of collision (M01)', () => {
   it('is 1 − exp(−R²/2σ²) for a direct hit through a round uncertainty', () => {
     const a = at(v3(0, 0, 0), v3(0, 7000, 0)), b = at(v3(0, 0, 0), v3(7000, 0, 0));
     for (const [R, s] of [[10, 50], [20, 20], [5, 100]]) {
-      const p = collisionProbability(a, iso((s * s) / 2), b, iso((s * s) / 2), R);
+      const p = collisionProbability(a, iso((s * s) / 2), b, iso((s * s) / 2), R)!;
       expect(p.pc).toBeCloseTo(1 - Math.exp(-(R * R) / (2 * s * s)), 9);
     }
   });
@@ -108,7 +108,7 @@ describe('the probability of collision (M01)', () => {
     const a = at(v3(0, 0, 0), v3(0, 7000, 0));
     for (const [d, R] of [[100, 5], [300, 20], [600, 0.5], [900, 20]]) {
       const b = at(v3(0, 0, d), v3(7000, 0, 0));
-      expect(collisionProbability(a, iso(50), b, iso(50), R).log10, `${d} m, R ${R} m`).toBeCloseTo(rice(R, d, 100), 3);
+      expect(collisionProbability(a, iso(50), b, iso(50), R)!.log10, `${d} m, R ${R} m`).toBeCloseTo(rice(R, d, 100), 3);
     }
   });
 
@@ -159,7 +159,7 @@ describe('Iridium 33 and Cosmos 2251, 2009 February 10 (M01)', () => {
     const dt = (jdOf(epoch) - jdOf(f.tca)) * 86400;
     const c = state(f.cosmos2251);
     const secondary = { r: v3(c.r.x + c.v.x * dt, c.r.y + c.v.y * dt, c.r.z + c.v.z * dt), v: c.v };
-    const p = collisionProbability(state(primary), cov(primary), secondary, cov(f.cosmos2251), radius);
+    const p = collisionProbability(state(primary), cov(primary), secondary, cov(f.cosmos2251), radius)!;
     const published = f.table2Feb9[row].foster;
     expect(Math.abs(p.log10 - Math.log10(published)), `${p.log10.toFixed(3)} against ${Math.log10(published).toFixed(3)}`).toBeLessThan(0.1);
   });
@@ -218,10 +218,10 @@ describe('screening the catalogue (M01)', () => {
     expect(found.length).toBeGreaterThan(0);
     for (const c of found) {
       expect(c.approach.miss).toBeLessThan(50e3);
-      expect(c.probability.log10).toBeLessThanOrEqual(0);
+      expect(c.probability!.log10).toBeLessThanOrEqual(0);
       expect(c.sigma.self.along).toBeGreaterThan(c.sigma.self.radial);
       const bigger = screenPair(self, c.other, c.approach.tca - 0.01, c.approach.tca + 0.01, 50e3, 20)[0];
-      expect(bigger.probability.log10).toBeGreaterThan(c.probability.log10);
+      expect(bigger.probability!.log10).toBeGreaterThan(c.probability!.log10);
     }
     // nearest first
     for (let k = 1; k < found.length; k++) expect(found[k].approach.miss).toBeGreaterThanOrEqual(found[k - 1].approach.miss);
@@ -236,4 +236,19 @@ describe('screening the catalogue (M01)', () => {
     const done = await screenInSlices(self, slow.slice(0, 5), jd0, jd0 + 1, 5e3, 10, () => true, async () => {});
     expect(Array.isArray(done)).toBe(true);
   }, 60_000);
+});
+
+describe('where the two-dimensional model does not apply (AF-8, M-ORBIT-071)', () => {
+  const round = (s: number): Mat3 => [[s * s, 0, 0], [0, s * s, 0], [0, 0, s * s]];
+  const a = { r: v3(7e6, 0, 0), v: v3(0, 7500, 0) };
+
+  it('two objects with no relative velocity give no number, not NaN', () => {
+    const b = { r: v3(7e6 + 100, 0, 0), v: v3(0, 7500, 0) };
+    expect(collisionProbability(a, round(50), b, round(50), 10)).toBeNull();
+  });
+
+  it('a combined uncertainty with no area in the encounter plane gives no number, not NaN', () => {
+    const b = { r: v3(7e6 + 100, 0, 0), v: v3(0, 0, 7500) };
+    expect(collisionProbability(a, round(0), b, round(0), 10)).toBeNull();
+  });
 });

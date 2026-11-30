@@ -80,7 +80,8 @@ export function parseCdm(text: string): ConjunctionMessage {
     const line = raw.trim();
     if (!line) continue;
     const hb = /^COMMENT\s+HBR\s*=\s*([-+\d.eE]+)/.exec(line);
-    if (hb) { hbr = Number(hb[1]); continue; }
+    // AF-8: a combined radius is a positive length; any other value is ignored, and the user gives one
+    if (hb) { const v = Number(hb[1]); hbr = Number.isFinite(v) && v > 0 ? v : null; continue; }
     if (line.startsWith('COMMENT')) continue;
     const kv = /^([A-Z0-9_]+)\s*=\s*(.*?)\s*(\[[^\]]*\])?$/.exec(line);
     if (!kv) continue;
@@ -99,6 +100,9 @@ export function parseCdm(text: string): ConjunctionMessage {
   const obj = (m: Map<string, string>): CdmObject => {
     const [x, y, z, vx, vy, vz] = STATE.map((k) => num(m, k) * 1000);
     const [rr, tr, tt, nr, nt, nn] = COV.map((k) => num(m, k));
+    // AF-8 (M-ORBIT-071): a covariance must be positive definite (Sylvester's criterion), or no probability can come of it
+    const det = rr * (tt * nn - nt * nt) - tr * (tr * nn - nt * nr) + nr * (tr * nt - tt * nr);
+    if (!(rr > 0 && rr * tt - tr * tr > 0 && det > 0)) throw new CdmError(`the covariance of ${m.get('OBJECT') ?? 'an object'} is not positive definite`);
     return {
       role: m.get('OBJECT') ?? '', designator: m.get('OBJECT_DESIGNATOR') ?? '', name: m.get('OBJECT_NAME') ?? '',
       frame: (m.get('REF_FRAME') ?? '').toUpperCase(),
@@ -110,6 +114,8 @@ export function parseCdm(text: string): ConjunctionMessage {
   if (!tca) throw new CdmError('no TCA');
   const [a, b] = objects.map(obj);
   if (a.frame !== b.frame) throw new CdmError(`the two states are in different frames (${a.frame}, ${b.frame})`);
+  // AF-8: with no relative motion there is no encounter plane, and no probability to give
+  if (a.state.v.x === b.state.v.x && a.state.v.y === b.state.v.y && a.state.v.z === b.state.v.z) throw new CdmError('the two objects do not move relative to each other');
   if (!['EME2000', 'GCRF', 'ITRF'].includes(a.frame)) throw new CdmError(`a frame this reader does not take: ${a.frame}`);
   return {
     tca: julianOf(tca), miss: opt('MISS_DISTANCE'), speed: opt('RELATIVE_SPEED'),
@@ -127,8 +133,8 @@ export function cdmCovariances(m: ConjunctionMessage): [Mat3, Mat3] {
   return [rtnToFrame(a.covRtn, rtnAxes(inertial(a))), rtnToFrame(b.covRtn, rtnAxes(inertial(b)))];
 }
 
-/** The two-dimensional probability of collision from a message's own states and covariances, for a combined radius (m). */
-export function cdmProbability(m: ConjunctionMessage, radius: number): Probability {
+/** The two-dimensional probability of collision from a message's own states and covariances, for a combined radius (m); null where the model does not apply. */
+export function cdmProbability(m: ConjunctionMessage, radius: number): Probability | null {
   const [a, b] = m.objects;
   const [covA, covB] = cdmCovariances(m);
   return collisionProbability(a.state, covA, b.state, covB, radius);
