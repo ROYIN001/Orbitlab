@@ -80,7 +80,9 @@ describe('a group', () => {
     const s = skyState(objs[0], jd);
     if (s.error !== 0) throw new Error('no state');
     expect(xyz[0]).toBeCloseTo(s.r.x, -1);
-    expect(ll[0]).toBeCloseTo(s.lat, 6);
+    // the dots stay spherical while skyState's lat is geodetic: the dot's latitude is the geocentric one of
+    // skyState's position (W-O re-record table, row 10, signed 2026-11-30)
+    expect(ll[0]).toBeCloseTo(Math.asin(s.r.z / Math.hypot(s.r.x, s.r.y, s.r.z)), 6);
     expect(ll[1]).toBeCloseTo(s.lon, 6);
   });
 
