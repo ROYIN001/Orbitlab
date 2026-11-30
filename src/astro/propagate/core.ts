@@ -104,7 +104,8 @@ export interface CowellResult {
 const REENTRY_DATUM = 6378137;
 /** … below this, m. */
 const REENTRY_HEIGHT = 60e3;
-/** Edges are located to this, s; one this close to a step's start is not cut to. */
+/** Edges are located to this, s (or to neighbouring doubles, where those are further apart); one this close to a
+ * step's start is not cut to. */
 const LOCATE = 1e-7, EDGE_AT_START = 1e-6;
 /** The first step, s. */
 const FIRST_STEP = 60;
@@ -324,8 +325,10 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
         for (const i of changed) {
           let lo = t, hi = tn;
           const sLo = Math.sign(gPrev[i]);
+          // to 1e-7 s, or to neighbouring doubles where those are further apart (from 2^29 s, about 17 years)
           while (hi - lo > LOCATE) {
             const mid = 0.5 * (lo + hi);
+            if (mid <= lo || mid >= hi) break;
             if (Math.sign(g(mid, d(mid))[i]) === sLo) lo = mid; else hi = mid;
           }
           const te = 0.5 * (lo + hi);
