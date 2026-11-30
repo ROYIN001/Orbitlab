@@ -50,5 +50,5 @@ New journey `tests/browser/journeys/keys-behind-dialogs.mjs`:
 ## Checks
 
 - `npm run typecheck`: clean. `npm run build`: built.
-- `npm run budget`: precache code 11,178.2 kB with this change on AF-5's head (ceiling 11,178 after AF-4's raise): **over by 0.2 kB**. Raised in the pull request when it is synced with main after AF-5, with D-38's four parts, as the owner chose on 2026-11-30 ("1ก"), and asked again before it merges.
+- `npm run budget`: synced with main `b74799e3` (AF-1 to AF-5 merged; 11,177,852 B), this branch measures **11,178,218 B (+366 B)**, over the 11,178 kB ceiling set by AF-4. Raised in `budgets.json` with D-38's four parts in `_notes`: precache code 11,178 → 11,179 kB and the precache total 12,577 → 12,578 kB; named offset EQ-8; the owner's approval in chat on 2026-11-30, "อนุมัติทั้งสาม" (approve all three: AF-6, AF-8 and AF-9's raises, each as measured), after "1ก". `tests/bundle-budget.test.ts` 8 of 8.
 - No string added; no physics or stored data changed.
