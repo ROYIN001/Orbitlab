@@ -484,3 +484,19 @@ The sweep was stopped by the orchestrating session after 7 batches. Those batche
 - `groundTrack()` was not in the plan's item 4; it had to return the geocentric latitude to keep `coverage.ts` and its pinned figures where they are (section 5).
 - The plan expects one pinned failure in item 4 (`maneuvers.test.ts:192`); there are two, the second being `real-sky.test.ts` 'writes the points of every satellite SGP4 can place ...' (section 4).
 - The plan says any growth of a size group fails the budget; it does, in three groups (section 8), including `th-*.js` by 0.4 kB, which is the label drafts' Thai text (366 bytes in `th`), not the propagator.
+
+## The orchestrating session's notes after the independent review (2026-11-30)
+
+An independent review of Task 3 and of Task 2's fix rounds, at `c40b2ebe`, found nothing blocking. It found no wrong result, no unplanned change of behaviour, no assertion loosened or removed outside the plan's list, and no edited flight or base file. It ran the boundary guard's break again with a file import (`../astro/propagate/front`) in place of the folder, and the guard caught it. These notes correct or complete this report where the review found it short:
+
+- **`NOTICE.md`'s line numbers.** The plan's `NOTICE.md:185` and `:187` were right on the base commit. Task 2's new entry moved them to 214 and 216. The plan was not untrue.
+- **"+35,557 B net of the deletion".** The base's `propagate` chunk also held the activity loaders, which now sit in another chunk not traced here. So the module's own growth against the old propagator is not exactly 35,557 B. The group totals in the budget output are right as given.
+- **Step counts in the browser.** The head's C02 run in the lifetime worker took 35,758 steps (`wo-time/head.txt`), and Task 2's run of the same case in Node took 35,756. The lifetime is 33.242 d in both. The cause is not established. A likely one is that the browser's and Node's `Math` functions differ in their last bits, so a step's error estimate can fall on the other side of 1. The new propagator's figures are therefore not identical between the browser and Node. Today's were not checked for this either.
+- **Not covered here, and found by the review:**
+  - **The height readout jumps** by up to about 21 km × sin²(latitude), and the latitude by a few hundredths of a degree, where it crosses 40,000 km (`src/orbit/ground-point.ts:20`). This goes to the owner with the labels' wording.
+  - **A cost not measured:** `groundTrack()` now runs the geodetic iteration in `stateAt` and then replaces its latitude with the geocentric one.
+  - **More readers of the geodetic latitude:** `src/ui/orbit/ground-track.ts:65` and `:207-209` (the swath edges) read it too.
+  - **Not run in the stopped sweep:** `tests/recheck.test.ts`. CI runs it.
+  - **No per-file diffs:** this report does not give one for each file of groups (a) and (b). `git show 264a18e4 8c4bcc8b` gives them.
+- **The review's small code points.** Task 2's third round fixed them (see `W-O-task2.md`): `msis-data.ts` is byte-for-byte again, an ignored `onState` at a start below the line is honoured, and the "J2–J4" comments are corrected.
+- **`docs/PHYSICS.md`.** It now gives the new paths with the old model's description. It is rewritten before the merge, as part of Task 4.
