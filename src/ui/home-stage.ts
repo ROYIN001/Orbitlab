@@ -142,7 +142,11 @@ export class HomeStage {
       cams.az = 0.9; cams.userEl = 0; cams.zoom = 1;
     }
     this.host.coverScene(false);
-    this.globe?.show(false);
+    // AF-3 (M-PLATFORM-084): leaving Home gives the globe's WebGL context back;
+    // `updateGlobe` builds it again on the way back. Scrolling on Home only hides it.
+    this.globe?.dispose();
+    this.globe = null;
+    this.following = false;
     this.built = false;
   }
 

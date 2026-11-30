@@ -75,4 +75,35 @@ export default async function pwaOffline(t) {
     if (t.server) t.server.override('sw.js', null); else writeFileSync(distSw, original);
   }
   app.checkErrors();
+
+  // AF-1 (M-PLATFORM-083): a tab opened on a first visit, with no worker in
+  // control, is offered a new version with another precache; its Reload must
+  // reload the page, whose old precache the new worker prunes.
+  const first = await t.open({ hash: '#/explore', viewport: { width: 960, height: 560 } });
+  await first.page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 60_000 });
+  const failed = [];
+  first.page.on('requestfailed', (r) => failed.push(new URL(r.url()).pathname));
+  const versionOf = (code) => /\\"version\\":\\"([0-9a-f]+)\\"/.exec(code)?.[1];
+  const oldVersion = versionOf(original);
+  t.check(oldVersion, 'sw.js: the precache version was not found');
+  const newVersion = `${oldVersion}0`;
+  const nextBuild = original.replace(`\\"version\\":\\"${oldVersion}\\"`, `\\"version\\":\\"${newVersion}\\"`);
+  if (t.server) t.server.override('sw.js', nextBuild); else writeFileSync(distSw, nextBuild);
+  try {
+    await first.page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await first.page.waitForSelector('#pwa-toast .pwa-toast-action', { timeout: 60_000 });
+    const reloaded = first.page.waitForEvent('load', { timeout: 60_000 }).then(() => true, () => false);
+    await first.page.click('#pwa-toast .pwa-toast-action', { noWaitAfter: true });
+    t.check(await reloaded, 'a tab opened on a first visit did not reload when its Reload was pressed');
+    await first.ready();
+    const precaches = await first.page.evaluate(async () => (await caches.keys()).filter((n) => n.startsWith('orbitlab-precache-')));
+    t.log('first-visit tab reloaded onto', JSON.stringify(precaches));
+    t.check(precaches.length === 1 && precaches[0].endsWith(newVersion), `the old precache was not replaced: ${precaches.join(', ')}`);
+    // a lazy page after the reload: its chunk comes from the new precache
+    await first.goto('#/orbit/explore');
+    t.check(failed.length === 0, `requests failed after the reload: ${failed.join(', ')}`);
+  } finally {
+    if (t.server) t.server.override('sw.js', null); else writeFileSync(distSw, original);
+  }
+  first.checkErrors();
 }
