@@ -363,3 +363,78 @@ The orchestrating session's gate, 2026-11-30: the core's local solar time made t
 C01 today 96.257 d (tolerance 1e-9, 42818 steps), now 95.557 d (the module's default, 38707 steps, 6.8 s): -60503.2 s, -7.275e-1 %
 C02 today 33.283 d (tolerance 1e-9, 56676 steps), now 33.242 d (the module's default, 35756 steps, 7.2 s): -3549.8 s, -1.234e-1 %
 ```
+
+## The second fix round
+
+After the independent review, the orchestrating session asked for five items. The branch then stood at `4e6cc811`: Task 3 had switched the callers and removed `src/physics/propagator/`, and a reference author had added `tests/astro-propagate-checks2.test.ts`, which I did not edit. `git status` showed a clean tree apart from the `node_modules` link before the work started. Each item has its own commit.
+
+### 1. The edge bisection did not end after 2^29 s (review, blocking finding 1)
+
+- **The bug.** The bisection ran `while (hi - lo > 1e-7)`. From t = 2^29 s (about 17.01 years), neighbouring doubles are more than 1e-7 s apart. The midpoint then rounds to `lo` or `hi`, and the loop never ends.
+- **The failing test, before the fix.** `timeout 120 npx vitest run tests/astro-propagate-checks2.test.ts -t "located late"` was stopped by the time limit: exit status 124 after 120.0 s, with no result line.
+- **The fix (`3fb94ff0`).** The loop also ends when the midpoint equals `lo` or `hi`.
+  - I chose this over a tolerance of max(1e-7, a few ulp of t) because it changes nothing where 1e-7 s can be represented: before 2^29 s the new test never fires while hi − lo > 1e-7, so every run under 17 years takes the same steps and gives the same numbers, bit for bit.
+  - Past 2^29 s the edge is located to neighbouring doubles, which is as close as a time in seconds after the epoch can be. No new constant had to be chosen.
+- **After the fix.**
+  - The same command passes: `Tests  1 passed | 7 skipped (8)`, exit 0. It printed `20 years at 7e8 m: 31600 steps, 456 shadow events, 60 after 17.1 years`.
+  - All of `checks2` passes: 8 of 8.
+- **The re-entry edge** is located by the same loop, as the third edge function, so the same fix covers it. The other tests of time in the step control compare a time with one it was computed from, by a subtraction that is exact (Sterbenz), so they do not depend on the size of t:
+  - `Math.abs(t - pending.te) < 1e-9`, after a step cut to `te − t`;
+  - `span - t < 1e-9`.
+
+### 2. `onState`'s false dropped at a re-entry edge at a step's start (review, lesser finding 7)
+
+- **The path.** When the re-entry edge falls within 1e-6 s of a step's start, the core set `lifetime` and `downState`, then called `emit` for the states up to the edge and ignored its result. So when `onState` returned false for one of those states, the run still reported that it had come down.
+- **Reachable through the public interface.** The new test `tests/astro-propagate-fixes.test.ts` starts 1e-5 m above the line, falling at 100 m/s, with `times` [0, 5e-8, 100].
+  - Without `onState`, it comes down 8.38e-8 s after the epoch. That is inside 1e-6 s of the first step's start, so the run takes this path.
+  - With `onState` returning false at the state of 5e-8 s, the test expects 2 states and a null `lifetime` and `downState`.
+- **Before the fix (`f0be4f5f`, the test alone):** it failed with `AssertionError: expected 8.381903171539307e-8 to be null`.
+- **The fix (`7a7d3ece`).** `lifetime` and `downState` are set only when `emit` returns true.
+  - This matches the other way of reaching the line, where the step is cut to the edge: there the states are formed first and the run returns before `lifetime` is set when `onState` ends it.
+  - It also matches `onProgress`, whose false leaves `lifetime` null. A run ended by its caller has not come down.
+- **After the fix:** `Tests  1 passed (1)`.
+
+### 3. Comments that named the old folder as the current place (`eeece5b6`)
+
+- `activity.ts:9`: "were copied unchanged from src/physics/propagator/activity.ts (since removed)".
+- `front.ts:2-5`: "Moved from src/physics/propagator/propagate.ts (since removed) onto the astro base …", rewrapped.
+- `front.ts`: "as today" and "today's second rule" now say "the old propagator".
+- `index.ts:2-5`: "in the old propagator's [types]", rewrapped.
+- `msis-data.ts`: **line 2 alone** changed, from ` * NRLMSISE-00's coefficients (src/physics/propagator/msis.ts), converted` to ` * NRLMSISE-00's coefficients (msis.ts; both moved from src/physics/propagator/), converted`. A `diff` against `src/physics/propagator/msis-data.ts` at the base commit `6121b044` shows that one line and nothing else. `msis.ts` named no path of the old folder and is still byte for byte equal to its source.
+- No other file of `src/astro/propagate/` names the old folder (`grep`).
+
+### 4. C01's rejected steps without the 2,500 km cut-off (review, lesser finding 6; a measurement, no code kept)
+
+- **How it was measured.** A scratch copy of the module had the core's `rho = input.alt * 1000 > TOP_OF_ATMOSPHERE ? 0 : msisDensity(input)` replaced by `msisDensity(input)`. C01 was run as the front asks the core for it, at 1e-13. The scratch copy has been deleted.
+
+| C01 | Lifetime | Accepted | Attempted | Rejected | Dense | Evaluations | Time |
+|---|---|---|---|---|---|---|---|
+| with the cut-off (the module) | 95.5572 d | 38,707 | 47,484 | 8,776 (18.5 %) | 96 | 570,097 | 6.2 s |
+| without it | 95.5572 d | 38,765 | 47,655 | 8,889 (18.7 %) | 96 | 572,149 | 7.3 s |
+| with it, the activity fixed at ECSS moderate | 94.9011 d | 38,219 | 46,645 | 8,425 (18.1 %) | 95 | 560,026 | 5.7 s |
+| with it, no drag | up at 340.9 d (the 400-day span not reached) | 85,389 | 85,803 | 413 (0.5 %) | 341 | 1,030,660 | 8.5 s |
+
+- **What it says about the cost.**
+  - The cut-off does not cause C01's rejections. Removing it leaves them at 18.7 % and adds 113, along with 2,052 evaluations, without moving the lifetime to its printed digits. Its jump from 0 to about 1e-16 kg/m³ is too small for the error test to see.
+  - The daily steps of the activity do not cause them either: with fixed indices they stay at 18.1 %.
+  - Without drag they fall to 0.5 %. So they come with the drag itself, on an orbit whose perigee passes through the thick air every revolution: the step grows up to sixfold towards apogee and is cut back at the next perigee.
+  - Removing the cut-off would cost time (7.3 s against 6.2 s on one run of each) and save nothing.
+- **One more point.** The last two rows were not asked for. I added them to find the cause.
+
+### 5. The runs
+
+- **The five `tests/astro-propagate-*.test.ts` files.** There are five now, with `fixes`. The four named were run in one call:
+  - result: 4 files passed, 22 of 22 tests passed;
+  - per file: `checks2` 8 of 8, `cowell` 7 of 7, `mean` 4 of 4, `units` 3 of 3;
+  - `fixes` was run on its own: 1 of 1.
+- **M17 now passes:** `M17 B 0.009366075852 m^2/kg against today's 0.009366074979: 9.325e-8 relative`, against a bound of 1e-4. Task 3's `src/orbit/solar-activity.ts` exists now.
+- **Every figure of the earlier sections is unchanged to its printed digits.** I checked these lines: `station` B 0.559, `geostationary` E 1.178 m, `molniya` E 0.275, the shadow's 32 crossings, the edges' 1.127e-4 m, the re-entry 66,964.2975 s, the constants' 6.1207 m, M03, M08.
+- **C01 and C02:**
+
+  ```
+  C01 today 96.257 d (tolerance 1e-9, 42818 steps), now 95.557 d (the module's default, 38707 steps, 6.1 s): -60503.2 s, -7.275e-1 %
+  C02 today 33.283 d (tolerance 1e-9, 56676 steps), now 33.242 d (the module's default, 35756 steps, 6.6 s): -3549.8 s, -1.234e-1 %
+  ```
+
+- **`npx tsc --noEmit -p .`:** no output, exit status 0. The M17 import resolves now.
+- **`npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts`:** 2 files passed, 16 of 16 tests passed.
