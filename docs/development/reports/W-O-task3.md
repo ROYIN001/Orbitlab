@@ -58,7 +58,7 @@ Both requests that sent `tolerance: 1e-9` (`src/orbit/reentry.ts`, `src/ui/lifet
 
 ### Item 3: the ballistic fit (M17)
 
-`tests/ballistic.test.ts` passes with its import path changed only (`8c4bcc8b`, 2 lines). The fit's coefficient on the Starshine sets: B = 0.009366075852 now against 0.009366074979 on the base, a relative difference of 9.3e-8 (the bound is 1e-4). `tests/astro-propagate-*` M17 case passes (b-m17: 26 tests, 2 files).
+`tests/ballistic.test.ts` passes with its import path changed only (`8c4bcc8b`, 2 lines). The fit's coefficient on the Starshine sets: B = 0.009366075852 now against 0.009366074979 on the base, a relative difference of 9.3e-8 (the bound is 1e-4). The M17 run (`tests/ballistic.test.ts` with `tests/astro-propagate-mean.test.ts`: 26 tests, 2 files) passed.
 
 ### Item 4: see section 5.
 
@@ -167,18 +167,16 @@ From item 4 (section 5): `tests/maneuvers.test.ts:192` and `tests/real-sky.test.
 
 ## 4. Tests that pin the readouts, before item 4
 
-The 15 files that pin the Orbit readouts (`tests/{applications,d07-coverage,d07-lifetime-altitude,kepler-boundary,kepler,lambert-j2,lesson-packs-design,maneuver-setup,maneuvers,orbit-playground,passes,real-sky,satellite-catalogue,budget}.test.ts`, 14 files named in the earlier seat's batches) ran before the change in four batches: 44, 31, 69 and 29 tests, all 173 passing. After the change: first run 1 failure (`tests/d07-coverage.test.ts` 'finds each approach where a slower brute force with no refinement finds it': 2.0663 not less than 1; fixed by the choice in section 5, and the five coverage files then passed 60 of 60), then in the next run two failures that remain:
+The files that pin the readouts, as the earlier seat grouped them (`tests/{applications,d07-coverage,d07-lifetime-altitude,kepler-boundary,kepler,lambert-j2,lesson-packs-design,maneuver-setup,maneuvers,orbit-playground,passes,real-sky,satellite-catalogue,budget}.test.ts`; its message says 15, the list holds 14 names), ran before the change in four batches: 44, 31, 69 and 29 tests, all 173 passing. After the change, the first batch had one failure, `tests/d07-coverage.test.ts` 'finds each approach where a slower brute force with no refinement finds it' (2.0663 not less than 1). The choice in section 5 fixed it: the five coverage-side files (applications, d07-coverage, d07-lifetime-altitude, kepler-boundary, kepler) then passed 60 of 60. The other batches ran 31 of 31, 29 of 29, and 67 of 69 with two failures that remain:
 - `tests/maneuvers.test.ts:192` 'brings the perigee down to 50 km with a retrograde burn and says when it reaches 100 km': `stateOnPlan(plan, plan.entry!).alt` against `ENTRY_ALTITUDE` is 4.1296 km off (bound 0.0005). The plan predicted this: the place where the two kinds of height meet.
 - `tests/real-sky.test.ts` 'writes the points of every satellite SGP4 can place, and leaves out the rest': latitude -0.24594 against -0.24743 rad, a difference of 0.0014921 rad (0.085 degrees; bound 5e-7). `skyPositions` was left spherical as the plan says, so it now differs from `skyState`'s geodetic latitude.
-
-After the final edits the remaining pinned files passed (the batches reported 31, 29 and 60 passing; the fifth post-run batch's 60 are the five coverage files).
 
 ## 5. Item 4: heights and latitudes on the WGS-84 ellipsoid (commit `60c8f687`)
 
 **The helper `src/orbit/ground-point.ts`** (23 lines). `groundPoint(x, y, z, theta)` turns the inertial position about z by the sidereal angle the caller has (`gmst`, `earthAngle`, or the `theta` the state carries), calls the base's `geodeticFromEcef`, and returns the geodetic latitude and height. `GEODETIC_LIMIT` = 40,000e3 m: above it (the base's stated limit) it returns today's geocentric latitude and `rm - R_EARTH`. Longitude and `theta` are untouched; no Earth orientation enters.
 
 **Sites changed:**
-- `src/orbit/kepler.ts` `stateAt`, both branches (the elliptic and the hyperbolic): `lat` and `alt` from `groundPoint`.
+- `src/orbit/kepler.ts` `stateAt`, both of its return statements (the plan's `:205` and `:214`): `lat` and `alt` from `groundPoint`.
 - `src/orbit/real-sky.ts` `skyState`: from `groundPoint` with `earthAngle(jd)`; the `R_EARTH` import is dropped; the comment says "above the WGS-84 ellipsoid (above the equatorial radius beyond 40,000 km)".
 - `src/orbit/maneuvers.ts` the state at the plan's entry (the lines of 488-492 in the plan): `groundPoint(st.r.x, st.r.y, st.r.z, gm)`.
 - `src/orbit/applications.ts` `subSatellite`: `lat` from `groundPoint(r.x, r.y, r.z, theta)`; `lon` as before; comment updated.
@@ -213,8 +211,8 @@ The Thai drafts say: altitude above the WGS-84 ellipsoid (beyond 40,000 km: abov
 ## 6. The change map (commit `0e705c8d`)
 
 The diff to `scripts/verification/change-map.json`:
-- **New rule `astro-propagate`.** Paths: `src/astro/propagate/**` and seven base files the propagator imports, followed through the base: `src/astro/base/{egm2008-20,frames,geodesy,gravity,nutation-2000b,sun-moon-tables,sun-moon,time}.ts` (eight names; `nutation-2000b` and `sun-moon-tables` are the two followed through). Checks: `@app-build`, and the `orbit` rule's `unit` list (46 entries) and `heavy` list (`tests/heavy/screening-filter.test.ts`, `custom-satellite-sixdof.test.ts`, `reentry-agencies.test.ts`), equal to the orbit rule's.
-- **The `orbit` rule's unit list is widened** with `tests/eo-phy-6/*.test.ts`, `tests/integrator-convergence.test.ts`, `tests/lifetime-job.test.ts`, `tests/design-lessons.test.ts`, `tests/recheck*.test.ts`, `tests/lunar-ephemeris.test.ts` and the lesson-pack files (`lesson-pack-format`, `lesson-pack-names`, `lesson-packs-design`, `lesson-packs`).
+- **New rule `astro-propagate`.** Paths: `src/astro/propagate/**` and eight base files the propagator imports, followed through the base: `src/astro/base/{egm2008-20,frames,geodesy,gravity,nutation-2000b,sun-moon-tables,sun-moon,time}.ts`. Checks: `@app-build`, and the `orbit` rule's `unit` list (46 entries) and `heavy` list (`tests/heavy/screening-filter.test.ts`, `custom-satellite-sixdof.test.ts`, `reentry-agencies.test.ts`), equal to the orbit rule's.
+- **The `orbit` rule's unit list is widened** with `tests/eo-phy-6/*.test.ts`, `tests/integrator-convergence.test.ts`, `tests/lifetime-job.test.ts`, `tests/design-lessons.test.ts`, `tests/recheck*.test.ts`, `tests/lunar-ephemeris.test.ts` and the four lesson-pack files (`lesson-pack-format`, `lesson-pack-names`, `lesson-packs-design`, `lesson-packs`). Ten entries are added in all.
 - **The `astro` rule's text** changed from "the new physics base, not yet called by the app ... Its own tests only; the pull request that switches a caller widens this rule" to say it is the physics base (`src/astro/base`) and the long-term propagator built on it (`src/astro/propagate`), called by the Orbit section since W-O, whose changes also select the Orbit checks.
 
 One new test in `tests/verification/change-map.test.mjs` ('the propagator and the base files it imports select the Orbit rule's unit and heavy files (S20 5.3)') holds the two lists equal, requires the named base files to be tracked, and selects five named checks from a change to `src/astro/propagate/core.ts` and `src/astro/base/geodesy.ts`. `node --test tests/verification/change-map.test.mjs`: 15 pass, 0 fail (rerun for this report).
