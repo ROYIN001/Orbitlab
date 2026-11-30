@@ -189,7 +189,9 @@ describe('phasing and deorbit (O02)', () => {
     expect(plan.burns[0].vnb.prograde).toBeLessThan(0);
     expect(plan.entry! - plan.burns[0].t).toBeGreaterThan(0);
     expect(plan.entry! - plan.burns[0].t).toBeLessThan(orbitFacts(plan.final, false).period / 2);
-    expect((stateOnPlan(plan, plan.entry!, false).alt - ENTRY_ALTITUDE) / km).toBeCloseTo(0, 3);
+    // the entry rule's height is the radius less R_EARTH (6,378,137 m), not the displayed geodetic `alt` (W-O
+    // re-record table, row 9, signed 2026-11-30)
+    expect((norm(stateOnPlan(plan, plan.entry!, false).r) - R_EARTH - ENTRY_ALTITUDE) / km).toBeCloseTo(0, 3);
   });
 });
 
