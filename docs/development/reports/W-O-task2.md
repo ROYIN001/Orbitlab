@@ -324,3 +324,17 @@ Nothing was changed to make the break fail: neither the case, nor its bound, nor
    - the re-entry time 66,964.2975 s (Task 1's pre-check);
    - zero orientation moving a lifetime by at most 1.9e-4 % (Task 1);
    - M08's 6 mm and 0.026° (§2d).
+
+## The checks before hand-off
+
+Run on `98fb471b`, which holds this report without this last section. The commit that adds this section changes nothing else.
+
+- `npx tsc --noEmit -p .`: one error, the expected one, and nothing else:
+
+  ```
+  tests/astro-propagate-mean.test.ts(110,47): error TS2307: Cannot find module '../src/orbit/solar-activity' or its corresponding type declarations.
+  ```
+
+- `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts`: 2 files, 16 of 16 passed. It was run twice, because the first run's output was cut before its summary line. Both runs passed.
+- `node scripts/verification/select-checks.mjs 1e0658ef..HEAD` names 14 unit files for the changed paths. The other twelve were run in one call: `astro-frames`, `astro-geodesy`, `astro-gravity`, `astro-kepler`, the three `astro-propagate-*` files, `astro-sun-moon`, `astro-time`, `astro-trajectories`, `bundle-budget` and `privacy-inventory`. Result: 11 files passed and 1 failed; 109 tests passed and 1 failed. The failure is M17 alone (`Cannot find module '/src/orbit/solar-activity'`).
+- The script also names the commands `build` and `budget`. They were not run: the size is Task 3's to measure (item 6). No heavy or fleet suite was run.
