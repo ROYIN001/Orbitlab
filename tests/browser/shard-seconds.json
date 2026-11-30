@@ -10,6 +10,7 @@
   "af4-import-offline": 90,
   "af5-button-names": 150,
   "af7-chunk-retry": 150,
+  "af9-link-limit": 90,
   "bench-a11y": 12,
   "build-legacy-ratings": 25,
   "build-newer-file": 25,
