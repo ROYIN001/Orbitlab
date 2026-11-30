@@ -1,0 +1,7 @@
+## CHANGELOG
+
+- Monte Carlo and conjunctions (AF-8, M-PHYSICS-086, M-ORBIT-071): a Monte Carlo set whose workers keep dying before they answer (a part of the app that will not load) now ends as failed with the reason, instead of "done" with every run lost; a conjunction data message with a radius that is not a positive length, a covariance that is not positive definite or no relative motion is refused or corrected, and no probability shows as NaN. Every probability computed today is unchanged.
+
+## PROGRESS
+
+| AF-8 (M-PHYSICS-086, M-ORBIT-071, outside waves) | Merged, waiting for publish (PR #N, CI run N on `<sha>`) | Monte Carlo: three workers in a row dying before they answer end the set `failed` with the reason ("…; reload the page"); any answer resets the count; set before the run is recorded, so a small set ends failed too. CDM: `COMMENT HBR` not a positive number ignored; a covariance not positive definite and two objects with no relative motion refused with a `CdmError`; `collisionProbability()` returns `null`, never NaN, and its callers show "—". No string added (the Thai dictionary chunk is at its ceiling). Unit: 8 new cases failing before the fix; existing expectations unchanged (calls gain `!` for the new type). Second agent (Monte Carlo): pass with notes, 4 findings, 0 blocking; 2 fixed, 2 kept with reasons. Budget: precache code raised with the owner's approval of 2026-11-30 ("อนุมัติทั้งสาม") | [report](reports/AF-8-unusable-results.md) |
