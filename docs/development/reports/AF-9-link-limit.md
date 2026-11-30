@@ -29,8 +29,8 @@ The longest mission link the app writes: each of the catalogue's 21 vehicles tak
 
 ## The fix
 
-- `decodeJsonParam()` refuses a parameter over 16,000 characters before decoding anything ("the link is too long").
-- A `z` parameter is inflated by reading the `DecompressionStream` through a reader, adding up the bytes; past 1 MB it cancels the stream and throws ("the link inflates past its limit"). `pipe()` stays for compression.
+- `decodeJsonParam()` refuses a parameter over 16,000 characters before decoding anything ("too long").
+- A `z` parameter is inflated by `pipe()`, which now reads its stream through a reader, adding up the bytes, and takes an optional limit; past 1 MB it cancels the stream and throws ("past limit"). Compression goes through the same `pipe()` with no limit. One helper rather than two, so the fix fits the `other chunks` ceiling (2,241 kB) it first crossed by 120 B.
 - The caller (`App.openMissionLink`, `src/main.ts`) already catches and shows the existing notice "Nothing in the link could be used as a mission…", with the page mission unchanged. No string added.
 
 ## Tests
@@ -49,5 +49,5 @@ New journey `tests/browser/journeys/af9-link-limit.mjs`: a 5 MB bomb (6,500 char
 
 ## Checks
 
-- `npm run typecheck`: clean. `npm run build`: built. `npm run budget`: ok. Precache code measured 11,180,055 B on the branch merged with main `9a068b08` (after AF-7 and AF-8), against 11,179,659 B on that main (+396 B), over the 11,180 kB ceiling; raised to 11,181 kB, and the precache total 12,579 → 12,580 kB, under D-38 with the owner's approval "อนุมัติทั้งสาม" (2026-11-30), named offset EQ-8. Written in `budgets.json` `_notes`.
+- `npm run typecheck`: clean. `npm run build`: built. `npm run budget`: ok, no ceiling changed. On the branch merged with main `9a068b08` (after AF-7 and AF-8): precache code 11,179,865 B of 11,180 kB (+206 B over that main), other chunks 2,240,956 B of 2,241 kB. A first version, with a separate inflating helper, crossed `other chunks` by 120 B in CI; it was folded into `pipe()` instead of asking for a raise.
 - No physics, stored data or string changed; every link the app writes today is far under both limits.
