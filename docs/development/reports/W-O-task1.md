@@ -178,7 +178,7 @@ Result: 13 of 14 cases passed; the re-entry stop failed by design (the adapter h
 
 ### The repository checks
 
-- `npx vitest run tests/repo-hygiene.test.ts`: see the last section.
+- `npx vitest run tests/repo-hygiene.test.ts`: 9 of 9 passed (see the last section).
 - `npx tsc --noEmit -p .`: four errors, all TS2307, all in my files, and nothing else:
 
 ```
@@ -223,3 +223,9 @@ Nothing found changes a result, a bound or a case, so nothing stopped the task.
 ## The checks before hand-off
 
 Run once each after this report was written, on the branch head with the report committed:
+
+- `npx vitest run tests/repo-hygiene.test.ts`: 1 file, 9 of 9 passed.
+- `npx tsc --noEmit -p .`: the four TS2307 errors quoted above, and no other error in the project.
+- The three test files again: 3 files failed, no test collected, each on `Cannot find module '../src/astro/propagate'`.
+
+These ran on `59a0d03b`, which held this report without this last list; the commit that adds the list changes nothing else.
