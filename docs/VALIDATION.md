@@ -1799,14 +1799,14 @@ Against GPS Precision Ephemerides", AAS 07-127, 2007). The page therefore shows 
 The lifetime model's density is NRLMSISE-00 itself (P2.5), at the satellite's place and time and
 for each day's solar and geomagnetic indices:
 
-- **The model** (`src/physics/propagator/msis.ts`) is a line-by-line port of the C release of
+- **The model** (`src/astro/propagate/msis.ts`) is a line-by-line port of the C release of
   NRLMSISE-00 (D. Brodowski, 2004, in the public domain; U.S. Government material from NRL's
   Fortran): GTD7, and GTD7D, whose mass density counts the anomalous oxygen, for the drag. It is
   the model ECSS-E-ST-10-04C names for orbit decay, and ECSS puts its uncertainty in mean
   conditions at about 15 % (Annex G.5). Until P2.5 the density was its day-and-season average at
   the height (ECSS's Tables G-1 to G-3), interpolated between the three activity levels by the IPS
   relation and spread through the day by Harris–Priester's bulge.
-- **The indices** (`src/physics/propagator/activity.ts`) are what the model reads for a day: the
+- **The indices** (`src/astro/propagate/activity.ts`, `src/orbit/solar-activity.ts`) are what the model reads for a day: the
   previous day's observed F10.7, its 81-day mean centred on the day, and the day's Ap. They are
   GFZ's daily values since 1954 (`src/data/solar-daily.json`,
   [doi:10.5880/Kp.0001](https://doi.org/10.5880/Kp.0001), CC BY 4.0), then NOAA SWPC's monthly
@@ -1817,7 +1817,7 @@ for each day's solar and geomagnetic indices:
   the high and low sides, taken to repeat from cycle 25's minimum (2019-12). Where no Ap is
   measured it is the same mean cycle's. Until P2.5 the series was monthly, the Sun beyond the
   forecast repeated its last eleven years, and the Ap was a constant 13.
-- **The average over a revolution** (`src/physics/propagator/propagate.ts`) splits an eccentric
+- **The average over a revolution** (`src/astro/propagate/front.ts`) splits an eccentric
   orbit's revolution where the height is 300 km above the perigee's, with 24 points about the
   perigee and 12 over the rest, and takes the drag's rates over steps of up to five days (each
   losing at most 0.5 % of the height left), reading the indices' mean over a step longer than a

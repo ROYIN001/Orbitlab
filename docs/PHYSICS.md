@@ -2947,7 +2947,7 @@ spacecraft's inertia and the port positions are estimates.
 
 ### 9.3 Long-term perturbations and orbit lifetime (roadmap P07)
 
-A separate propagator, src/physics/propagator/, carries an orbit on for days to decades once the
+A separate propagator, src/astro/propagate/, carries an orbit on for days to decades once the
 flight is in orbit (the *Orbit lifetime* window). Nothing in the flight imports it — the ascent,
 the burns and the six-DOF orbit verdict (`physicalApsides`) are exactly what they were, which
 tests/propagator.test.ts holds by scanning the imports — and it is built to be reused by the
@@ -2961,9 +2961,9 @@ where drag and the third bodies are left out for both vehicles alike.
   effective mass density for drag (GTD7D, the anomalous oxygen included; Picone, Hedin, Drob and
   Aikin, JGR 107(A12), 2002), at the satellite's geodetic height, latitude and longitude above
   WGS-84, the day of the year, the UT and the local solar time (UT + longitude/15): a port of the
-  model's C release (src/physics/propagator/msis.ts, P2.5), the model ECSS-E-ST-10-04C (§8.3)
+  model's C release (src/astro/propagate/msis.ts, P2.5), the model ECSS-E-ST-10-04C (§8.3)
   names for orbit decay, with an uncertainty ECSS puts at about 15 % in mean conditions (Annex
-  G.5). Above 2500 km there is no air. The indices (R05, P2.5, src/physics/propagator/activity.ts)
+  G.5). Above 2500 km there is no air. The indices (R05, P2.5, src/astro/propagate/activity.ts, and src/orbit/solar-activity.ts for the measured series)
   are what the model reads for a day — the previous day's observed F10.7, its 81-day centred
   mean, the day's Ap — either held at one of ECSS's levels (F10.7 65, 140, 250; Ap 0, 15, 45), or
   measured day by day (GFZ since 1954, then NOAA SWPC), then SWPC's forecast, then the mean of
@@ -2997,7 +2997,7 @@ with the Sun as measured, brings seven spheres of published mass and size (Stars
 ANDE spheres, 1999–2010) down within 25 % of their days in orbit on record, 8–23 % early for six of
 them (VALIDATION.md §6).
 
-The payloads' cross-sections are estimates by class (src/physics/propagator/spacecraft.ts); the
+The payloads' cross-sections are estimates by class (src/orbit/spacecraft.ts); the
 window lets them be changed, and the lifetime is inversely proportional to C_D A/m.
 
 ## 10. Assumptions and limitations
