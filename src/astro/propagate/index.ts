@@ -1,8 +1,8 @@
 /**
  * The long-term propagator on the astro base (docs/development/plan/S20-WO.md, section 7, "The interface"):
- * the Cowell core (core.ts) in the base's types, the front the app calls (front.ts) in today's, the density,
- * the activity and NRLMSISE-00. The two layers each have a vector type: `V3` here is the front's tuple, and
- * `Vec3` the base's object type.
+ * the Cowell core (core.ts) in the base's types, the front the app calls (front.ts) in the old propagator's,
+ * the density, the activity and NRLMSISE-00. The two layers each have a vector type: `V3` here is the front's
+ * tuple, and `Vec3` the base's object type.
  */
 export {
   DEFAULT_CONSTANTS, gcrfToTemeState, propagateCowell, secularRates, temeToGcrfState,

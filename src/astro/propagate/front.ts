@@ -1,8 +1,8 @@
 /**
  * The long-term propagator the app calls (roadmap P07): an orbit carried forward for days to decades, until
- * the horizon or until the atmosphere takes the satellite. Moved from src/physics/propagator/propagate.ts onto
- * the astro base (docs/development/plan/S20-WO.md, section 7, "The front"). Independent of the ascent: nothing
- * in the flight imports it.
+ * the horizon or until the atmosphere takes the satellite. Moved from src/physics/propagator/propagate.ts (since
+ * removed) onto the astro base (docs/development/plan/S20-WO.md, section 7, "The front"). Independent of the
+ * ascent: nothing in the flight imports it.
  *
  * The state handed in and the elements handed back are TEME of the epoch; the epoch is a two-part UTC date; the
  * Earth orientation is an optional function of the date and, absent, zero (UT1 = UTC, no polar motion).
@@ -37,7 +37,7 @@ export type V3 = [number, number, number];
 
 export const REENTRY_ALTITUDE = 120e3;
 
-/** The radius heights are measured from, m: WGS-84's equatorial radius, as today. */
+/** The radius heights are measured from, m: WGS-84's equatorial radius, as the old propagator had it. */
 const R_HEIGHT = 6378137;
 /** The field's GM, m³/s². */
 const GM = EGM2008_20.gm;
@@ -205,7 +205,7 @@ function cowell(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): PropagationR
     onState: (k, s) => {
       const el = elementsAt(s);
       samples.push(sample(times[k], el));
-      // today's second rule: the first sample after the epoch whose perigee is under the re-entry line
+      // the old propagator's second rule: the first sample after the epoch whose perigee is under the re-entry line
       if (!o.untilDown && k >= 1 && el.a * (1 - el.e) - R_HEIGHT < REENTRY_ALTITUDE) { lifetime = times[k]; return false; }
       return undefined;
     },

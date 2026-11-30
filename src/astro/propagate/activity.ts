@@ -6,7 +6,7 @@
  * levels, or a daily series built by the caller.
  *
  * The types, ECSS's levels and the two readers `indicesAt` and `indicesOver`
- * are copied unchanged from src/physics/propagator/activity.ts
+ * were copied unchanged from src/physics/propagator/activity.ts (since removed)
  * (docs/development/plan/S20-WO.md, section 7): they are data and arithmetic
  * on it, and the propagator's core needs them. The loaders that read files
  * and build the measured series stay outside src/astro.
