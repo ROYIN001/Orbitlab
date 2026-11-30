@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { initLang, setLang, getLang, t, applyStatic, type Lang } from './i18n';
 import { ensureLang, loadStartupLanguages, prefetchLanguages } from './i18n/loader';
 import { registerServiceWorker } from './pwa/register';
+import { namedByTitle } from './ui/accessible-name';
 import { downloadFlightReport } from './ui/report';
 import { LaunchAudio } from './audio/launch-audio';
 import { TwilightPlume } from './render/twilight-plume';
@@ -1559,8 +1560,12 @@ class App {
     document.getElementById('camera-tabs')?.setAttribute('aria-label', t('a11y.cameraGroup'));
     document.getElementById('controls')?.setAttribute('aria-label', t('a11y.playback'));
     // icon-only buttons (and the warp select, whose word can give way: bindControls) take their accessible name
-    // from the same key as the tooltip
-    document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((node) => node.setAttribute('aria-label', node.title));
+    // from the same key as the tooltip; a button that shows a word is named by it (AF-5, WCAG 2.5.3), and its
+    // tooltip describes it
+    document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((node) => {
+      if (namedByTitle(node)) node.setAttribute('aria-label', node.title);
+      else if (!node.hasAttribute('data-i18n-aria-label')) node.removeAttribute('aria-label');
+    });
     this.viewport.setAttribute('aria-label', t('a11y.viewport'));
     this.framesMenu?.applyLanguage();
     // the dialogs rebuild their body from the dictionaries when opened; an
