@@ -2,7 +2,9 @@
 
 The implementer's report for Task 2 of [S20-WO](../plan/S20-WO.md) (§7). Branch `claude/s20-wo`, from Task 1's head `1e0658ef`. The module `src/astro/propagate/` was written against the checks of Task 1 (`tests/astro-propagate-{cowell,mean,units}.test.ts`, `tests/fixtures/astro/propagate/pf16-cases.ts`), none of which was edited. Task 2 adds; nothing was deleted or changed outside `src/astro/propagate/`, `NOTICE.md` and this report.
 
-**In short:** 13 of the 14 cases pass; M17 fails on its import of `src/orbit/solar-activity.ts`, which Task 3 creates, as expected. Two of the three deliberate breaks fail their cases. **The third does not:** with the shadow's edges not located, `cowell: the shadow's edges are stepped on` still passes on this module (5.28e-4 m against its 1e-3 m bound). The case was not changed. See "The deliberate breaks" and "Statements found untrue".
+**In short:** 13 of the 14 cases pass; M17 fails on its import of `src/orbit/solar-activity.ts`, which Task 3 creates, as expected. Two of the three deliberate breaks fail their cases. **The third does not:** with the shadow's edges not located, `cowell: the shadow's edges are stepped on` still passes on this module (5.28e-4 m against its 1e-3 m bound). The case was not changed; the orchestrating session has taken it as a known gap. See "The deliberate breaks" and "Statements found untrue".
+
+**The fix round (2026-11-30).** The orchestrating session's gate made one change: the core's NRLMSISE-00 now takes the local solar time as UT + longitude / 15, as today's density does (choice 1). Only C01 and C02 move, to 95.557 d and 33.242 d. Every other figure in this report is unchanged; the three test files were run again (see "The fix round" at the end).
 
 ## What was committed
 
@@ -30,7 +32,7 @@ All under `src/astro/propagate/`. Every file imports only `src/astro/base/` and 
   - `interpolatedEnvironment`: nodes every 3,600 SI seconds from the epoch, made when first needed. Only the two around the current time are kept. Each node's UTC is formed through TAI (`utcToTai`, then `taiToUtc`). The bias-precession-nutation matrix is taken as Rz(−θ) · `gcrfToPef`. It and the pole matrix are linear element by element. θ is linear after unwrapping. The turn is rebuilt as pole · Rz(θ) · that. The Sun and the Moon are cubic Hermite on the nodes' positions and velocities.
   Both keep the environment of the last instant asked.
 - **`shadow.ts`.** `pointOnLimb`: the WGS-84 ellipsoid's tangent point in the plane through the spacecraft, the Sun and the centre, on the Sun's side. `shadowAngles` gives θ, ρ and s. `lightingRatio` gives 0, 1, or 1 less the overlap of the two flat discs over π s², with the 1e-10 rad margins. `shadowFunctions` gives [θ − ρ − s, θ − ρ + s]. These follow the plan's "The shadow" and `wo-eg/lib.mjs` (`pointOnLimb`, `shadowAngles`, `maskingRatio`).
-- **`density.ts`.** `TOP_OF_ATMOSPHERE` and `heightKm(r)` keep today's signatures; the height now comes from the base's `geodeticFromEcef`. `msisInput(r, utc, i, out?, eop?)` and `airDensity(r, utc, i, eop?)` take a TEME position and a `Jd2`. They turn the position by `framesAt(utc, eop(utc)).temeToItrf`, keeping the matrix of the last instant and orientation, and read the geodetic place from `geodeticFromEcef`. An absent `eop` is `eopAt(null, utc)`, that is zero. `msisInputEarthFixed` is the shared part that forms the model's input from an Earth-fixed position. The core uses it with its own local solar time.
+- **`density.ts`.** `TOP_OF_ATMOSPHERE` and `heightKm(r)` keep today's signatures; the height now comes from the base's `geodeticFromEcef`. `msisInput(r, utc, i, out?, eop?)` and `airDensity(r, utc, i, eop?)` take a TEME position and a `Jd2`. They turn the position by `framesAt(utc, eop(utc)).temeToItrf`, keeping the matrix of the last instant and orientation, and read the geodetic place from `geodeticFromEcef`. An absent `eop` is `eopAt(null, utc)`, that is zero. `msisInputEarthFixed` is the shared part that forms the model's input from an Earth-fixed position, with the local solar time UT + longitude / 15. The core uses it too.
 - **`core.ts`.** The interface's core: `Field`, `Drag`, `Forces`, `Body`, `Constants`, `DEFAULT_CONSTANTS`, `EopAt`, `CowellOptions`, `propagateCowell`, `secularRates`, `temeToGcrfState`, `gcrfToTemeState`. Its return type is named `CowellResult`.
   - The force model in GCRF: the field of `EGM2008_20` in ITRF; the Sun and the Moon each as direct pull less pull on the centre; radiation pressure times the lighting ratio; drag in air co-rotating about the ITRF z axis at `EARTH_ROTATION_RATE`, either exponential on the geodetic height or NRLMSISE-00.
   - The step control is that of the plan and of `runDop853X`. The edge handling follows `wo-eg/lib.mjs:697-770` line by line, with the re-entry line as a third edge function.
@@ -154,11 +156,13 @@ The re-entry lifetime equals the pre-check's 66,964.2975 s (`wo-eg/reentry.mjs`)
 ### C01 and C02 (printed, not asserted)
 
 ```
-C01 today 96.257 d (tolerance 1e-9, 42818 steps), now 95.933 d (the module's default, 39029 steps, 6.7 s): -27996.5 s, -3.366e-1 %
-C02 today 33.283 d (tolerance 1e-9, 56676 steps), now 33.237 d (the module's default, 35782 steps, 7.1 s): -3969.9 s, -1.381e-1 %
+C01 today 96.257 d (tolerance 1e-9, 42818 steps), now 95.557 d (the module's default, 38707 steps, 6.8 s): -60503.2 s, -7.275e-1 %
+C02 today 33.283 d (tolerance 1e-9, 56676 steps), now 33.242 d (the module's default, 35756 steps, 7.2 s): -3549.8 s, -1.234e-1 %
 ```
 
-Both now end at the core's 60 km stop. For context only: §2d's −0.30 % for C01 was measured with today's integrator at 1e-9, today's J3 and J4, and today's local solar time. These lines include the order-8 pair at 1e-13, the field to degree and order 20, and the local solar time from the Sun (choice 1 below). They go to Task 4's re-record table.
+Both now end at the core's 60 km stop. For context only: §2d's −0.30 % for C01 was measured with today's integrator at 1e-9, today's J3 and J4, and today's local solar time. These lines include the order-8 pair at 1e-13, the field to degree and order 20, and the base's Sun and Moon; the local solar time is today's convention (choice 1 below). They go to Task 4's re-record table.
+
+Before the fix round, with the local solar time from the Sun's hour angle, the lines read 95.933 d (39,029 steps, −0.337 %) and 33.237 d (35,782 steps, −0.138 %).
 
 ### What the integrations cost: evaluations with the steps
 
@@ -186,11 +190,12 @@ Counted with `propagateCowellWithCost` on the same requests the tests make. Colu
 | transfer E, F | 518 | 545 | 9 | 66 | 6,739 | 1,303 |
 | molniya A | 432 | 432 | 0 | 48 | 5,329 | 0 |
 | molniya B to E | 431 | 431 | 0 | 48 | 5,317 | 0 (E: 432) |
-| C01 through the front's request | 39,029 | 47,981 | 8,951 | 96 | 576,061 | 39,056 |
-| C02 through the front's request | 35,782 | 38,160 | 243 | 2,137 | 464,332 | 130,538 |
+| C01 through the front's request | 38,707 | 47,484 | 8,776 | 96 | 570,097 | 38,734 |
+| C02 through the front's request | 35,756 | 38,114 | 223 | 2,137 | 463,780 | 130,366 |
 
 - **Dense outputs:** they come to 2 % to 38 % of the accepted steps on the PF-16 runs (hourly times), and to 0.2 % and 6 % on C01 and C02 (400 and 600 samples).
-- **C01's rejections:** C01 rejects 19 % of its attempts. It is the eccentric stage, carried to the 60 km stop with `untilDown`. That 19 % is what the fixed step control does with perigee passes in thick air. Nothing was tuned.
+- **C01's rejections:** C01 rejects 18 % of its attempts. It is the eccentric stage, carried to the 60 km stop with `untilDown`. That 18 % is what the fixed step control does with perigee passes in thick air. Nothing was tuned.
+- **The C01 and C02 rows** were counted with a scratch copy of the core that had today's local solar time, the code the fix round committed; their accepted steps equal the test's (38,707 and 35,756).
 - **What was not measured:** the size and the time, which Task 3 measures (item 7).
 
 ## The deliberate breaks
@@ -234,6 +239,13 @@ AssertionError: station: time in the umbra: expected 160.08265264637885 to be le
 The umbra is 160.1 s off on `station`, as §2e found (160 s). Restored: `Tests  7 passed (7)`.
 
 ### 3. The edges not located: `cowell: the shadow's edges are stepped on` does **not** fail
+
+**Stated plainly, as the orchestrating session asked:**
+- **the named case, `cowell: the shadow's edges are stepped on`, does not catch break 3;**
+- **`cowell: the shadow is the reference's` does catch it, through 0 penumbra crossings on `station` (Orekit 32);**
+- **the unlocated runs of `geostationary` E end, from a converged run (located, 1e-15, interpolated environment), 4.74e-2 m at 1e-12, 6.68e-4 m at 1e-13 and 1.09e-3 m at 1e-14; the case's pair, 1e-13 against 1e-14, is 5.28e-4 m apart, under its 1e-3 m bound.**
+
+The orchestrating session has decided to change nothing in the checks or the module for it. It goes to the independent reviewer and to the owner's table as a known gap.
 
 In `core.ts` the two shadow functions were taken out of the edge functions, so no shadow edge is located or cut to. The re-entry function was left as it was. The integration is then the plain DOP853 run of the pre-check.
 
@@ -280,11 +292,11 @@ The case's pair, 1e-13 against 1e-14, differs as follows:
 
 Without location the error is erratic. It does not shrink from 1e-13 to 1e-14 (6.7e-4 m, then 1.09e-3 m), and in the exact environment the unlocated pair is closer than the located one. The pre-check's plain run at 1e-13 erred by 8.88e-3 m with the same 221 steps (`wo-eg/tables.txt`, Table 2). Here it errs by 6.7e-4 m. Both runs have the same step control and the same 221 steps, so the difference is where the steps fall. The 8.7e-3 m the case was written on (Task 1, "Pre-checked by") is therefore one draw of an erratic quantity. On this module the case has little power to detect the break.
 
-Nothing was changed to make the break fail: neither the case, nor its bound, nor the module. Whether the case is to be strengthened is a decision for the orchestrating session and the reference author. One possibility, not made here, is to compare against a converged run, or over more tolerances.
+Nothing was changed to make the break fail: neither the case, nor its bound, nor the module. The orchestrating session has taken the decision (above): a known gap, for the reviewer and the owner's table.
 
 ## Where I had to choose, and what I chose
 
-1. **The core's local solar time for NRLMSISE-00.** The plan says "the local solar time from the environment's Sun". I took it as the Sun's hour angle at the place: 12 h + (λ − λ_sun) / 15°, where λ_sun is the longitude of the Sun's Earth-fixed position. That is the local apparent solar time, wrapped to [0, 24). The front's `msisInput` and `airDensity`, which the mean method uses, keep today's UT + λ / 15, since the plan changes only their frames. A scratch copy of the core with UT + λ / 15 instead gives C01 95.557 d and C02 33.2417 d, against 95.933 d and 33.2368 d here (today 96.257 d and 33.283 d). Only C01 and C02 use MSIS in the core, and they are printed, not asserted.
+1. **The core's local solar time for NRLMSISE-00: corrected in the fix round.** The plan's text said "the local solar time from the environment's Sun" (Task 2, item 3). At first I took it as the Sun's hour angle at the place, 12 h + (λ − λ_sun) / 15°, the local apparent solar time. On 2026-11-30 the orchestrating session corrected the plan's wording as its own mistake: the plan otherwise keeps NRLMSISE-00 "as today", and today's `density.ts` and this module's `density.ts` both use the model's documented convention, lst = sec / 3600 + lon / 15. The core now does the same: it calls `msisInputEarthFixed` without a local solar time, and that function no longer takes one. The core's environment no longer carries the Sun for drag alone, since nothing reads it there. C01 and C02 move from 95.933 d and 33.237 d to 95.557 d and 33.242 d (today 96.257 d and 33.283 d). Only C01 and C02 use MSIS in the core, and they are printed, not asserted; no other figure moved.
 2. **The day of the year and the UT** come from the `Jd2` as ((a − 2440587.5) + b) · 86,400,000 ms. Today's code forms the same quantity from one number, (jd − 2440587.5) · 86,400,000. In the core, the `Jd2` is the instant's UTC formed through TAI.
 3. **The longitude given to the model** is atan2(y, x) of the Earth-fixed position, as today. The latitude and the height come from `geodeticFromEcef`. The core tests `TOP_OF_ATMOSPHERE` as `airDensity` does: no air when alt · 1000 > 2,500,000 m.
 4. **The density's frames** are `framesAt(utc, eop(utc)).temeToItrf`, as variant `f` used them. The matrix of the last instant and orientation is kept, so one `dragRates` call computes it once for its 24 or 36 points. With `eop` absent, the orientation is `eopAt(null, utc)`.
@@ -315,8 +327,9 @@ Nothing was changed to make the break fail: neither the case, nor its bound, nor
    - The located figure holds here: 1.13e-4 m.
    - The unlocated figure does not: 5.28e-4 m, under the case's 1e-3 m. The error of an unlocated run is erratic, as the table under break 3 shows.
    - So the plan's statement that this case fails when the edges are not located (Task 2, last paragraph) is untrue for this module. This is the one point that needs a decision.
-2. **"A dense output costs three force evaluations more than the step"** (Task 2, item 1) holds: the evaluations above are exactly 1 + 12 × attempted + 3 × dense.
-3. **Statements checked and found true:**
+2. **"the local solar time from the environment's Sun"** (Task 2, item 3): corrected by the orchestrating session on 2026-11-30 to today's convention (choice 1). The plan's text is the orchestrating session's to correct, and was not edited here.
+3. **"A dense output costs three force evaluations more than the step"** (Task 2, item 1) holds: the evaluations above are exactly 1 + 12 × attempted + 3 × dense.
+4. **Statements checked and found true:**
    - the worst PF-16 factor 0.56 (§2c);
    - row E and G factors 0.010 to 0.28 (§2e);
    - `station` E at 5.5 mm (§2e);
@@ -338,3 +351,15 @@ Run on `98fb471b`, which holds this report without this last section. The commit
 - `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts`: 2 files, 16 of 16 passed. It was run twice, because the first run's output was cut before its summary line. Both runs passed.
 - `node scripts/verification/select-checks.mjs 1e0658ef..HEAD` names 14 unit files for the changed paths. The other twelve were run in one call: `astro-frames`, `astro-geodesy`, `astro-gravity`, `astro-kepler`, the three `astro-propagate-*` files, `astro-sun-moon`, `astro-time`, `astro-trajectories`, `bundle-budget` and `privacy-inventory`. Result: 11 files passed and 1 failed; 109 tests passed and 1 failed. The failure is M17 alone (`Cannot find module '/src/orbit/solar-activity'`).
 - The script also names the commands `build` and `budget`. They were not run: the size is Task 3's to measure (item 6). No heavy or fleet suite was run.
+
+## The fix round
+
+The orchestrating session's gate, 2026-11-30: the core's local solar time made today's (choice 1), and break 3 stated plainly (above). The change is in `core.ts` and `density.ts` only; no check, fixture or plan was edited.
+
+- `npx tsc --noEmit -p .`: the same one error, M17's import of `src/orbit/solar-activity`.
+- The three test files, in one call: 2 files passed and 1 failed; 13 of 14 tests passed. The failure is M17 alone, on its import. Every PF-16, shadow, edge, environment, re-entry, Kepler, units and mean figure is the same as above to its printed digits (the core's MSIS reaches only C01 and C02). The new C01 and C02 lines:
+
+```
+C01 today 96.257 d (tolerance 1e-9, 42818 steps), now 95.557 d (the module's default, 38707 steps, 6.8 s): -60503.2 s, -7.275e-1 %
+C02 today 33.283 d (tolerance 1e-9, 56676 steps), now 33.242 d (the module's default, 35756 steps, 7.2 s): -3549.8 s, -1.234e-1 %
+```

@@ -11,7 +11,8 @@
  * motion). Above 2500 km it returns no air: hydrogen there weighs under 10⁻¹⁶ kg/m³.
  *
  * `airDensity` and `msisInput` take a TEME position, for the mean-element method and the app's callers; the
- * Cowell core forms the model's input from an Earth-fixed position itself (`msisInputEarthFixed`).
+ * Cowell core forms the model's input from the Earth-fixed position its environment gives
+ * (`msisInputEarthFixed`), the same way.
  */
 import { framesAt, type Mat3 } from '../base/frames';
 import { geodeticFromEcef, type V3 as Vec3 } from '../base/geodesy';
@@ -37,10 +38,10 @@ export const zeroEop: EopAt = (utc) => eopAt(null, utc);
 
 /**
  * NRLMSISE-00's input at an Earth-fixed position `p` (m) at the instant `utc`, with the day's indices: the
- * geodetic place, the day of the year and the UT of `utc`, and the local solar time `lst` in hours, or, when
- * none is given, UT + longitude / 15 as the model's authors ask for it.
+ * geodetic place, the day of the year and the UT of `utc`, and the local solar time UT + longitude / 15 as the
+ * model's authors ask for it.
  */
-export function msisInputEarthFixed(p: Vec3, utc: Jd2, i: Indices, out: MsisInput, lst?: number): MsisInput {
+export function msisInputEarthFixed(p: Vec3, utc: Jd2, i: Indices, out: MsisInput): MsisInput {
   const g = geodeticFromEcef(p);
   const t = ((utc.a - 2440587.5) + utc.b) * DAY_MS;
   const day = Math.floor(t / DAY_MS);
@@ -51,7 +52,7 @@ export function msisInputEarthFixed(p: Vec3, utc: Jd2, i: Indices, out: MsisInpu
   out.alt = g.h / 1000;
   out.lat = g.lat * DEG;
   out.lon = lon;
-  out.lst = lst ?? (((sec / 3600 + lon / 15) % 24) + 24) % 24;
+  out.lst = (((sec / 3600 + lon / 15) % 24) + 24) % 24;
   out.f107a = i.f107a;
   out.f107 = i.f107;
   out.ap = i.ap;

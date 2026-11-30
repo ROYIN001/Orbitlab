@@ -12,8 +12,9 @@
  *   lighting ratio of the WGS-84 ellipsoid's conical shadow (shadow.ts);
  * - **drag**, −½ ρ C_D (A / m) |v_r| v_r, in air turning with the Earth about the Earth-fixed z axis at the
  *   base's rotation rate (ω × r formed in the Earth-fixed frame and turned back); ρ either NRLMSISE-00 at the
- *   Earth-fixed position (its geodetic place from `geodeticFromEcef`, the local solar time from the
- *   environment's Sun, the indices of the day) or an exponential atmosphere on the height above the ellipsoid.
+ *   Earth-fixed position (its geodetic place from `geodeticFromEcef`, the local solar time UT + longitude / 15
+ *   as the model's authors ask for it, the indices of the day) or an exponential atmosphere on the height above
+ *   the ellipsoid.
  *
  * The time-only part (frames, Sun, Moon) comes from environment.ts, interpolated between hourly nodes unless
  * asked otherwise. Metres, metres per second, seconds after the epoch (SI); the epoch a two-part UTC date.
@@ -190,10 +191,7 @@ function forceModel(o: CowellOptions, k: Constants, env: EnvironmentAt | null, e
       if (drag.model === 'exponential') {
         rho = drag.rho0 * Math.exp(-(geodeticFromEcef(ri).h - drag.h0) / drag.scaleHeight);
       } else {
-        // the local solar time from the Sun's Earth-fixed longitude: 12 h where the Sun is overhead
-        const si = matVec(e!.M, e!.sun!);
-        const lst = ((12 + (Math.atan2(ri.y, ri.x) - Math.atan2(si.y, si.x)) * (12 / Math.PI)) % 24 + 24) % 24;
-        const input = msisInputEarthFixed(ri, e!.utc, indicesAt(drag.activity, day0 + t / 86400), msisIn, lst);
+        const input = msisInputEarthFixed(ri, e!.utc, indicesAt(drag.activity, day0 + t / 86400), msisIn);
         rho = input.alt * 1000 > TOP_OF_ATMOSPHERE ? 0 : msisDensity(input);
       }
       if (rho > 0) {
@@ -233,8 +231,7 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
   }
   const span = times[times.length - 1];
   const f = o.forces;
-  const msis = f.drag !== null && f.drag.model === 'msis';
-  const needSun = f.sun || f.radiation || msis;
+  const needSun = f.sun || f.radiation;
   const needEnv = f.field.degree > 0 || needSun || f.moon || f.drag !== null;
   const make = o.environment === 'exact' ? exactEnvironment : interpolatedEnvironment;
   const env = needEnv ? make(epoch, o.eop, { sun: needSun, moon: f.moon }) : null;
