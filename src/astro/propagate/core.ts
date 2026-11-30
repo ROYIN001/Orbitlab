@@ -342,8 +342,8 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
         // the edge is at the step's start: the step is taken as it is
         edge(kinds[best!.i], best!.te, best!.dir);
         if (kinds[best!.i] === 'reentry') {
-          lifetime = best!.te; downState = toState(d(best!.te));
-          emit(best!.te, tn, yn, d);
+          // the states asked for up to the edge; if onState ends the run at one of them, it did not come down
+          if (emit(best!.te, tn, yn, d)) { lifetime = best!.te; downState = toState(d(best!.te)); }
           return result();
         }
       }
