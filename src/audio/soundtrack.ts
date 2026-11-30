@@ -157,7 +157,12 @@ export async function soundtrackFor(id: WatchMissionId, userCredit: (name: strin
 
 /** Plays a soundtrack in step with the flight. */
 export class SoundtrackPlayer {
+  /** `makeAudio` makes the element when one is first needed; a test passes a fake. */
+  constructor(private readonly makeAudio: () => HTMLAudioElement = () => new Audio()) {}
+
   private el: HTMLAudioElement | null = null;
+  /** the URL the element was given: a track's own, relative; `el.src` reads back absolute */
+  private loaded: string | null = null;
   private track: Soundtrack | null = null;
   private lastSeek = -Infinity;
 
@@ -165,17 +170,24 @@ export class SoundtrackPlayer {
   /** true while the recording is actually playing: the synthesised roar steps aside */
   get sounding(): boolean { return !!this.el && !this.el.paused; }
 
+  /**
+   * The flight's recording, or none. Only remembered here: the file is not
+   * fetched until `update()` finds the sound on (D-7 keeps it out of the
+   * precache so that nobody pays for it before hearing it; M-LAUNCH-088).
+   */
   set(track: Soundtrack | null): void {
     if (this.track?.source === 'user' && this.track.url !== track?.url) URL.revokeObjectURL(this.track.url);
     this.track = track;
-    if (!track) { this.el?.pause(); return; }
-    if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; }
-    this.el.src = track.url;
+    if (!track) this.el?.pause();
   }
 
   update(t: number, warp: number, playing: boolean, enabled: boolean): void {
-    const el = this.el, track = this.track;
-    if (!el || !track) return;
+    const track = this.track;
+    if (!track) return;
+    if (!enabled) { if (this.el && !this.el.paused) this.el.pause(); return; }
+    if (!this.el) { this.el = this.makeAudio(); this.el.preload = 'auto'; }
+    const el = this.el;
+    if (this.loaded !== track.url) { this.loaded = track.url; el.src = track.url; }
     const a = soundtrackAction({ t, warp, playing, enabled, t0: track.t0, duration: el.duration, currentTime: el.currentTime, paused: el.paused });
     if (a.kind === 'pause') { if (!el.paused) el.pause(); return; }
     // a seek takes a moment to land: one at a time, and not every frame

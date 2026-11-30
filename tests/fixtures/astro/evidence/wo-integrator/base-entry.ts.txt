@@ -1,0 +1,12 @@
+// The entry of base-bundle.mjs (lib.mjs here and ../wo-eg/lib.mjs read it). Kept as .txt so that the project's
+// typecheck does not read it. Copy it to base-entry.ts in the folder that reads the bundle (this one, or ../wo-eg),
+// then, from the repository root:
+//   node_modules/.bin/rolldown <that folder>/base-entry.ts --format esm --file <that folder>/base-bundle.mjs
+// Delete base-entry.ts and base-bundle.mjs afterwards; they are not committed.
+export { fieldAcceleration } from '../../../../../src/astro/base/gravity';
+export { EGM2008_20 } from '../../../../../src/astro/base/egm2008-20';
+export { framesAt, matVec, matT, matMul } from '../../../../../src/astro/base/frames';
+export { utcToTt } from '../../../../../src/astro/base/time';
+export { sunState, moonState } from '../../../../../src/astro/base/sun-moon';
+export { geodeticFromEcef } from '../../../../../src/astro/base/geodesy';
+export { keplerUniversal } from '../../../../../src/astro/base/kepler';
