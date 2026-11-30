@@ -53,6 +53,7 @@ terms apply. The data sources are named for credit and for checking; none of the
 | --- | --- | --- | --- |
 | three.js 0.186.0 | 3-D rendering; the only runtime dependency, bundled into the build | MIT | <https://threejs.org/>, <https://github.com/mrdoob/three.js> |
 | ERFA 2.0.1.5 (liberfa), read from the pyerfa 2.0.1.5 source archive | `src/astro/base/time.ts` follows `dat.c` (the leap-second and drift tables of TAI − UTC, copied); its two-term TDB − TT is held to ERFA `dtdb` in its tests; `src/astro/base/geodesy.ts` is held to `gc2gd` and `gd2gc` in its tests; `src/astro/base/frames.ts` is ported from `pnm00b.c`, `pn00b.c`, `pn00.c`, `nut00b.c`, `pr00.c`, `obl80.c`, `bp00.c`, `bi00.c`, `numat.c`, `gst00b.c`, `gmst00.c`, `era00.c`, `ee00b.c`, `ee00.c`, `eect00.c` with `fal03.c`, `falp03.c`, `faf03.c`, `fad03.c`, `faom03.c`, `fave03.c`, `fae03.c`, `fapa03.c`, `gmst82.c`, `pom00.c`, `c2teqx.c` and the rotation helpers `ir.c`, `rx.c`, `ry.c`, `rz.c`, `rxr.c`, `tr.c`, `rxp.c`, `anp.c`, `src/astro/base/nutation-2000b.ts` holds the series tables of `nut00b.c` and `eect00.c` (copied); `src/astro/base/sun-moon.ts` is ported from `moon98.c`, `plan94.c` and the helpers `s2pv.c`, `pfw06.c`, `obl06.c`, `ir.c`, `rz.c`, `rx.c`, `rxpv.c`, `rxp.c`, `anpm.c`, and `src/astro/base/sun-moon-tables.ts` holds the series tables of `moon98.c` and the Earth–Moon barycentre's rows of `plan94.c` (copied) | BSD-3-Clause | <https://github.com/liberfa/erfa>, <https://pypi.org/project/pyerfa/> |
+| SciPy 1.18.1, read from its wheel as text | `src/astro/propagate/dop853.ts` copies the coefficients of the Dormand–Prince pair of order 8 and of its dense output from `scipy/integrate/_ivp/dop853_coefficients.py` (SHA-256 `3ab62f5b41eee97eec3a1dfb154e7c80d9200bbeca56961c95ec2ffc04463001`), which reproduces Hairer, Nørsett and Wanner's `dop853.f`, and assembles the step, the error norm and the dense output as `scipy/integrate/_ivp/rk.py` does (`rk_step`, `DOP853`, `Dop853DenseOutput`) | BSD-3-Clause | <https://scipy.org/>, <https://github.com/scipy/scipy> |
 
 The development tools (Vite, TypeScript, Vitest, Playwright) build and test the app and are not
 shipped in it; each carries its own licence in `node_modules/`.
@@ -79,6 +80,34 @@ pyerfa 2.0.1.5 archive), for the parts of it that `src/astro/base/time.ts` follo
 > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
 > IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
 > AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+> CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+> CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+> SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+> THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+> OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+> POSSIBILITY OF SUCH DAMAGE.
+
+SciPy's licence (`LICENSE.txt` in the SciPy 1.18.1 wheel), for the coefficients that
+`src/astro/propagate/dop853.ts` copies and the arithmetic it follows (the SciPy files named in the table above):
+
+> Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.
+> All rights reserved.
+>
+> Redistribution and use in source and binary forms, with or without modification, are permitted
+> provided that the following conditions are met:
+>
+> 1. Redistributions of source code must retain the above copyright notice, this list of
+>    conditions and the following disclaimer.
+> 2. Redistributions in binary form must reproduce the above copyright notice, this list of
+>    conditions and the following disclaimer in the documentation and/or other materials provided
+>    with the distribution.
+> 3. Neither the name of the copyright holder nor the names of its contributors may be used to
+>    endorse or promote products derived from this software without specific prior written
+>    permission.
+>
+> THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+> IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+> AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
 > CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
 > CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
 > SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
