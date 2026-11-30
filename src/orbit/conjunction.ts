@@ -224,9 +224,13 @@ export interface Probability {
  * The two-dimensional probability of collision at a closest approach: the
  * states of both (one frame, m and m/s), each one's position covariance in
  * that frame (m²), and the radius of a sphere holding both objects (m).
+ * Null where the model does not apply (AF-8, M-ORBIT-071): the two do not
+ * move relative to each other, or their combined uncertainty has no area in
+ * the encounter plane. Never NaN.
  */
-export function collisionProbability(a: PosVel, covA: Mat3, b: PosVel, covB: Mat3, radius: number): Probability {
+export function collisionProbability(a: PosVel, covA: Mat3, b: PosVel, covB: Mat3, radius: number): Probability | null {
   const d = sub(b.r, a.r), vr = sub(b.v, a.v);
+  if (!(norm(vr) > 0)) return null;
   const along = unit(vr);
   // the encounter plane: square to the relative velocity; x along the miss (any direction for a hit)
   let inPlane = sub(d, v3(along.x * dot(d, along), along.y * dot(d, along), along.z * dot(d, along)));
@@ -235,6 +239,7 @@ export function collisionProbability(a: PosVel, covA: Mat3, b: PosVel, covB: Mat
   const C: Mat3 = [0, 1, 2].map((i) => [0, 1, 2].map((j) => covA[i][j] + covB[i][j])) as Mat3;
   const sxx = quad(C, X, X), sxy = quad(C, X, Y), syy = quad(C, Y, Y);
   const det = sxx * syy - sxy * sxy;
+  if (!(det > 0)) return null;
   const ixx = syy / det, ixy = -sxy / det, iyy = sxx / det;
   const mx = dot(d, X);
   // polar quadrature about the other object: Gauss–Legendre in radius, the trapezoid (exact for a periodic integrand) in angle

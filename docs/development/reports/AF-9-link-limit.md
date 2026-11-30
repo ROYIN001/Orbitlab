@@ -49,5 +49,5 @@ New journey `tests/browser/journeys/af9-link-limit.mjs`: a 5 MB bomb (6,500 char
 
 ## Checks
 
-- `npm run typecheck`: clean. `npm run build`: built. `npm run budget`: ok (precache code 11,176.7 of 11,177.0 kB on main `21d5270a` with this change); no ceiling changed.
+- `npm run typecheck`: clean. `npm run build`: built. `npm run budget`: ok. Precache code measured 11,180,055 B on the branch merged with main `9a068b08` (after AF-7 and AF-8), against 11,179,659 B on that main (+396 B), over the 11,180 kB ceiling; raised to 11,181 kB, and the precache total 12,579 → 12,580 kB, under D-38 with the owner's approval "อนุมัติทั้งสาม" (2026-11-30), named offset EQ-8. Written in `budgets.json` `_notes`.
 - No physics, stored data or string changed; every link the app writes today is far under both limits.

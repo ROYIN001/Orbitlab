@@ -38,7 +38,7 @@ describe('conjunction data messages (P2.5)', () => {
   it.each(F.cases.map((c) => [c.name, c] as const))('gives %s\'s probability from its own covariances', (_, c) => {
     const m = parseCdm(kvn(c));
     expect(m.hbr).toBe(c.hbr);
-    const p = cdmProbability(m, m.hbr!);
+    const p = cdmProbability(m, m.hbr!)!;
     expect(Math.abs(p.pc / c.pc - 1), `${p.pc} against ${c.pc}`).toBeLessThan(0.005);
     // and the miss distance the message states
     expect(p.miss).toBeCloseTo(c.MISS_DISTANCE, 2);
@@ -48,7 +48,7 @@ describe('conjunction data messages (P2.5)', () => {
     const c = F.inertial[0];
     const km = (a: number[]) => v3(a[0] * 1e3, a[1] * 1e3, a[2] * 1e3);
     const m2 = (m: number[][]) => m.map((r) => r.map((x) => x * 1e6)) as Mat3;
-    const p = collisionProbability({ r: km(c.r1), v: km(c.v1) }, m2(c.cov1), { r: km(c.r2), v: km(c.v2) }, m2(c.cov2), c.hbr);
+    const p = collisionProbability({ r: km(c.r1), v: km(c.v1) }, m2(c.cov1), { r: km(c.r2), v: km(c.v2) }, m2(c.cov2), c.hbr)!;
     expect(Math.abs(p.pc / c.pc - 1)).toBeLessThan(1e-3);
   });
 
@@ -90,6 +90,36 @@ describe('conjunction data messages (P2.5)', () => {
         return { ...o, frame: 'ITRF', state: { r, v: v3(vi.x + w * r.y, vi.y - w * r.x, vi.z) } };
       }) as typeof m.objects,
     };
-    expect(cdmProbability(fixed, c.hbr).log10).toBeCloseTo(cdmProbability(m, c.hbr).log10, 3);
+    expect(cdmProbability(fixed, c.hbr)!.log10).toBeCloseTo(cdmProbability(m, c.hbr)!.log10, 3);
+  });
+});
+
+describe('a message that cannot give a probability (AF-8, M-ORBIT-071)', () => {
+  it('ignores a COMMENT HBR that is not a positive number', () => {
+    const c = F.cases[0];
+    for (const bad of ['0', '-5', '-0.0', '1e-400']) {
+      const m = parseCdm(kvn({ ...c, hbr: bad as unknown as number }));
+      expect(m.hbr, `HBR = ${bad}`).toBeNull();
+    }
+    expect(parseCdm(kvn(c)).hbr).toBe(c.hbr);
+  });
+
+  it('refuses a covariance that is not positive definite, naming the object', () => {
+    const c = F.cases[0];
+    const second = c.objects[1].object;
+    // a negative variance; and a correlation beyond one (|CT_R| > √(CR_R·CT_T))
+    const negative = kvn(c).replace(/(OBJECT = OBJECT2[\s\S]*?CR_R\s+= )[^\s]+/, '$1-1.0');
+    expect(() => parseCdm(negative)).toThrow(CdmError);
+    expect(() => parseCdm(negative)).toThrow(new RegExp(second));
+    const o = c.objects[0];
+    const tooCorrelated = kvn(c).replace(/(CT_R\s+= )[^\s]+/, `$1${2 * Math.sqrt(o.CR_R * o.CT_T)}`);
+    expect(() => parseCdm(tooCorrelated)).toThrow(/OBJECT1/);
+  });
+
+  it('refuses two objects that do not move relative to each other: no encounter plane, no probability', () => {
+    const c = F.cases[0];
+    const [o1] = c.objects;
+    const still = { ...c, objects: [o1, { ...c.objects[1], X_DOT: o1.X_DOT, Y_DOT: o1.Y_DOT, Z_DOT: o1.Z_DOT }] } as Case;
+    expect(() => parseCdm(kvn(still))).toThrow(/do not move relative to each other/);
   });
 });
