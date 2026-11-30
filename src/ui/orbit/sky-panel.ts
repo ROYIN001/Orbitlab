@@ -973,9 +973,10 @@ export class RealSky {
     const ran = slot.inputs!;
     const sets = this.setsOf(o);
     this.host.refreshFacts();
-    const { series, source } = await this.sun();
-    if (!slot.current(gen)) return;
     try {
+      // AF-7: a space weather that cannot be had ends the run like any failure, not "running" for good
+      const { series, source } = await this.sun();
+      if (!slot.current(gen)) return;
       const answer = await runReentryJob(
         { sets, from: ran.from, craft: { mass: ran.mass, area: ran.area, cd: ran.cd }, activity: series, horizonDays: 365 },
         abort.signal, (f) => {
@@ -998,7 +999,8 @@ export class RealSky {
     const slot = this.results.napaCase;
     const gen = slot.start(this.caseInputs());
     this.host.refreshFacts();
-    const { series } = await this.sun();
+    let series: Awaited<ReturnType<RealSky['sun']>>['series'];
+    try { ({ series } = await this.sun()); } catch (error) { this.failed(slot, gen, error); return; }
     if (!slot.current(gen)) return;
     const el = elementsFromRecord(NAPA2.elements);
     const b = ballisticFromDecayRate(el, series);
@@ -1007,6 +1009,11 @@ export class RealSky {
       fitted: b === null ? null : predictReentry(el, craftOfB(b), series, 3000),
       b, actual: Date.parse(`${NAPA2.decay}T12:00:00Z`) / 86400000 + 2440587.5,
     })) this.host.refreshFacts();
+  }
+
+  /** AF-7: a case whose space weather could not be had fails with the reason; its button comes back. */
+  private failed(slot: ResultSlot<CaseInputs, unknown>, gen: number, error: unknown): void {
+    if (slot.fail(gen, error instanceof Error ? error.message : String(error))) this.host.refreshFacts();
   }
 
   /** The inputs the case studies are kept with (the data mode); public only for tests/result-slot.test.ts. */
@@ -1018,7 +1025,9 @@ export class RealSky {
     const slot = this.results.caseStudy;
     const gen = slot.start(this.caseInputs());
     this.host.refreshFacts();
-    const { series, source } = await this.sun();
+    let sun: Awaited<ReturnType<RealSky['sun']>>;
+    try { sun = await this.sun(); } catch (error) { this.failed(slot, gen, error); return; }
+    const { series, source } = sun;
     if (!slot.current(gen)) return;
     const rows = CZ5B_STAGES.map((s) => ({
       name: s.name, missionKey: s.missionKey,
@@ -1132,6 +1141,7 @@ export class RealSky {
     // run again when the data mode has changed since (its space weather may differ)
     if (slot.state !== 'running' && (!slot.result || fresh === 'stale')) box.append(button('watch-btn', t('reentry.napa.run'), () => { void this.runNapaCase(); }));
     if (slot.state === 'running') box.append(el('p', 'pg-tool-out', t('reentry.running')));
+    if (slot.state === 'failed') box.append(el('p', 'pg-warn', t('data.failed', { reason: slot.reason })));
     const c = slot.result;
     if (!c) return box;
     const day = (jd: number) => dateOf(jd).toISOString().slice(0, 10);
@@ -1164,6 +1174,7 @@ export class RealSky {
     // run again when the data mode has changed since (its space weather may differ)
     if (slot.state !== 'running' && (!slot.result || fresh === 'stale')) box.append(button('watch-btn', t('reentry.case.run'), () => { void this.runCaseStudy(); }));
     if (slot.state === 'running') box.append(el('p', 'pg-tool-out', t('reentry.running')));
+    if (slot.state === 'failed') box.append(el('p', 'pg-warn', t('data.failed', { reason: slot.reason })));
     if (!slot.result) return box;
     // to the nearest minute, as GCAT records them
     const utcTime = (jd: number) => `${new Date(Math.round((jd - 2440587.5) * 1440) * 60e3).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
