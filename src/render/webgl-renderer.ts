@@ -60,6 +60,8 @@ export function createWebGLRenderer(options: RendererOptions): WebGLRenderer {
     const clear = new Color();
     let alpha = 1;
     canvas.addEventListener('webglcontextlost', (e) => {
+      // a context the app gave back itself (`releaseWebGLRenderer`) is not to come back
+      if (released.has(canvas)) return;
       e.preventDefault();
       renderer.getClearColor(clear);
       alpha = renderer.getClearAlpha();
@@ -80,6 +82,24 @@ export function createWebGLRenderer(options: RendererOptions): WebGLRenderer {
     else Reflect.deleteProperty(canvas, 'getContext');
     canvas.removeEventListener('webglcontextcreationerror', onFailure);
   }
+}
+
+/** Canvases whose renderer the app let go on purpose. */
+const released = new WeakSet<HTMLCanvasElement>();
+
+/**
+ * AF-3 (M-PLATFORM-084): give a renderer's WebGL context back to the browser,
+ * on purpose: its GPU objects are freed, the context is lost for good (not
+ * accepted, so it is not restored) and no "view restarting" line is shown for
+ * it. Textures the renderer shares with another view are not disposed here:
+ * that is the caller's to decide.
+ */
+export function releaseWebGLRenderer(renderer: WebGLRenderer): void {
+  const canvas = renderer.domElement;
+  released.add(canvas);
+  renderer.dispose();
+  renderer.forceContextLoss();
+  lostNote(canvas, false);
 }
 
 const lost = new Set<HTMLCanvasElement>();

@@ -516,6 +516,6 @@ export function workspaceArchiveText(archive: WorkspaceArchive): string {
 export async function parseWorkspaceArchive(text: string): Promise<WorkspaceArchive> {
   return (await import('./archive')).parseWorkspaceArchive(text);
 }
-export async function workspaceImportWarnings(archive: WorkspaceArchive): Promise<{ quarantinedValues: number; recoveryValues: number }> {
+export async function workspaceImportWarnings(archive: WorkspaceArchive): Promise<{ quarantinedValues: number; recoveryValues: number; dataModeReset: boolean }> {
   return (await import('./archive')).workspaceImportWarnings(archive);
 }
