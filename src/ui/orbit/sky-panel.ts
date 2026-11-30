@@ -1353,10 +1353,12 @@ export class RealSky {
     const rel = Math.hypot(b.state.v.x - a.state.v.x, b.state.v.y - a.state.v.y, b.state.v.z - a.state.v.z);
     const miss = Math.hypot(b.state.r.x - a.state.r.x, b.state.r.y - a.state.r.y, b.state.r.z - a.state.r.z);
     box.append(el('p', 'pg-tool-out', t('cdm.result', {
-      tca: `${dayName(m.tca)} ${clockTime(m.tca)}`, miss: num(miss, 0), p: tinyPc(p.log10) ? t('conj.pcBelow') : sci(p.log10),
+      tca: `${dayName(m.tca)} ${clockTime(m.tca)}`, miss: num(miss, 0), p: !p ? '—' : tinyPc(p.log10) ? t('conj.pcBelow') : sci(p.log10),
       v: rel >= 1000 ? `${num(rel / 1000, 2)} ${t('u.kms')}` : `${num(rel, rel < 1 ? 3 : 1)} ${t('u.ms')}`,
     })));
     if (m.pc !== null) box.append(el('p', 'pg-note', t('cdm.theirs', { p: m.pc > 0 && !tinyPc(Math.log10(m.pc)) ? sci(Math.log10(m.pc)) : t('conj.pcBelow'), method: m.pcMethod ?? '—' })));
+    // AF-8: where the model does not apply there is no number ("—"), and no plane to draw
+    if (!p) return box;
     const [covA, covB] = cdmCovariances(m);
     box.append(this.planeFigure(encounterPlane(a.state, covA, b.state, covB, c.radius), name(a), name(b), false));
     return box;
@@ -1380,7 +1382,7 @@ export class RealSky {
       const head = el('div', 'pg-conj-head');
       head.append(el('span', 'pg-sky-name', c.other.el.name ?? t('sky.unnamed')), el('span', 'pg-sky-num', String(c.other.el.satnum)));
       li.append(head);
-      li.append(el('div', 'pg-conj-main', `${dayName(a.tca)} ${clockTime(a.tca)} · ${num(a.miss / 1000, 2)} ${t('u.km')} · ${tinyPc(c.probability.log10) ? t('conj.pcTiny') : t('conj.pc', { p: sci(c.probability.log10) })}`));
+      li.append(el('div', 'pg-conj-main', `${dayName(a.tca)} ${clockTime(a.tca)} · ${num(a.miss / 1000, 2)} ${t('u.km')} · ${!c.probability ? t('conj.pc', { p: '—' }) : tinyPc(c.probability.log10) ? t('conj.pcTiny') : t('conj.pc', { p: sci(c.probability.log10) })}`));
       if (engineer) {
         const m = (x: number) => `${num(x, 0)} ${t('u.m')}`;
         li.append(el('div', 'pg-conj-more', t('conj.more', {
