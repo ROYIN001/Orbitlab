@@ -374,11 +374,39 @@ export async function encodeJsonParam(value: unknown): Promise<string> {
   return `j${toBase64Url(json)}`;
 }
 
-/** A link parameter back to the JSON it carries; throws when it is not one. */
+/**
+ * AF-9 (M-PLATFORM-086): the longest link parameter read, characters, and the
+ * most JSON it may inflate to, bytes. The longest mission link the app writes
+ * is about 2 400 characters; a scenario link is offered up to 8 000
+ * (`SCENARIO_LINK_MAX`); raw deflate can grow a thousandfold.
+ */
+export const LINK_PARAM_MAX = 16_000;
+export const LINK_JSON_MAX = 1_000_000;
+
+/** Inflate, reading the stream and stopping as soon as it passes `limit` bytes. */
+async function inflate(bytes: Uint8Array, limit: number): Promise<Uint8Array> {
+  const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) { await reader.cancel(); throw new Error('the link inflates past its limit'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.byteLength; }
+  return out;
+}
+
+/** A link parameter back to the JSON it carries; throws when it is not one, or is over the limits above. */
 export async function decodeJsonParam(param: string): Promise<unknown> {
+  if (param.length > LINK_PARAM_MAX) throw new Error('the link is too long');
   const kind = param[0], body = fromBase64Url(param.slice(1));
   let bytes: Uint8Array;
-  if (kind === 'z') bytes = await pipe(body, new DecompressionStream('deflate-raw'));
+  if (kind === 'z') bytes = await inflate(body, LINK_JSON_MAX);
   else if (kind === 'j') bytes = body;
   else throw new Error('not a link parameter');
   return JSON.parse(new TextDecoder().decode(bytes));
