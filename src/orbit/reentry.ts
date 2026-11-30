@@ -72,9 +72,10 @@ export const REENTRY_BELOW = 700e3;
  * The run that predicts the re-entry of the object an element set
  * describes, looking up to `horizonDays` ahead: a near-circular orbit by the
  * mean elements, in well under a second; an eccentric one (`ECCENTRIC`) by
- * Cowell from SGP4's state at the epoch, with J2–J4, the Sun and the Moon,
- * until it is down — some seconds, so a page runs it off its own thread
- * (src/physics/lifetime-job.ts) and reads it with `reentryOf`.
+ * Cowell from SGP4's state at the epoch, with the Earth's field to degree
+ * and order 20, drag, the Sun and the Moon, until it is down — some seconds,
+ * so a page runs it off its own thread (src/physics/lifetime-job.ts) and
+ * reads it with `reentryOf`.
  */
 export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activity: Activity, horizonDays = 365): LifetimeRequest {
   const s = meanStart(el);
