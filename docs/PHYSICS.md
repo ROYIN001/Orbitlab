@@ -2952,53 +2952,189 @@ flight is in orbit (the *Orbit lifetime* window). Nothing in the flight imports 
 the burns and the six-DOF orbit verdict (`physicalApsides`) are exactly what they were, which
 tests/propagator.test.ts holds by scanning the imports — and it is built to be reused by the
 lunar transfer (C05); the rendezvous (G07, §9.2) flies its own J2 coasts, hours to two days,
-where drag and the third bodies are left out for both vehicles alike.
+where drag and the third bodies are left out for both vehicles alike. Since W-O (S20) it is built
+on the physics base, src/astro/base/, and imports nothing outside the base and its own folder; it
+replaced src/physics/propagator/, now deleted.
 
-- **Gravity**: the central term and the zonal harmonics J2 = 1.08263·10⁻³, J3 = −2.53266·10⁻⁶,
-  J4 = −1.61962·10⁻⁶ (EGM96, unnormalised), as the gradient of the zonal potential (the test
-  differentiates the potential numerically and requires the accelerations to match).
-- **Drag**: −½ ρ C_D (A/m) |v_r| v_r with the air turning with the Earth. ρ is NRLMSISE-00's
-  effective mass density for drag (GTD7D, the anomalous oxygen included; Picone, Hedin, Drob and
-  Aikin, JGR 107(A12), 2002), at the satellite's geodetic height, latitude and longitude above
-  WGS-84, the day of the year, the UT and the local solar time (UT + longitude/15): a port of the
-  model's C release (src/astro/propagate/msis.ts, P2.5), the model ECSS-E-ST-10-04C (§8.3)
-  names for orbit decay, with an uncertainty ECSS puts at about 15 % in mean conditions (Annex
-  G.5). Above 2500 km there is no air. The indices (R05, P2.5, src/astro/propagate/activity.ts, and src/orbit/solar-activity.ts for the measured series)
+- **Frames and time.** Inside the propagator a state is in GCRF and the epoch is a UTC date in
+  two parts. The Earth-fixed frame is the base's (src/astro/base/frames.ts, ported from ERFA
+  2.0.1.5): GCRF turned by the IAU 2000B bias, precession and nutation and the IAU 2000B
+  Greenwich sidereal time (ERFA's `pnm00b` and `gst00b`), then by the pole. The app's callers
+  pass no Earth orientation, so in W-O it is zero: UT1 = UTC and no polar motion. TT is formed
+  from UTC through TAI with the base's leap-second table (src/astro/base/time.ts), and the
+  seconds after the epoch are SI seconds across a leap second too. The state handed in and the
+  elements handed back are TEME of the epoch (the base's `gcrfToTeme`, by GMST 1982), every sample
+  turned with the epoch's matrix. The part of the forces that depends on time alone — the turn to
+  the Earth-fixed frame and the Sun's and the Moon's positions — is made at nodes every 3,600 s
+  from the epoch and interpolated between the two around the time asked: the
+  bias-precession-nutation and pole matrices linearly element by element, the sidereal angle
+  linearly, the Sun and the Moon by cubic Hermite on their positions and velocities
+  (src/astro/propagate/environment.ts). A caller of the core may ask for it computed exactly at
+  every call instead (`environment: 'exact'`); on PF-16's `station` and `geostationary` at level D
+  the two end 1.8·10⁻⁵ m and 9.8·10⁻⁶ m apart.
+- **Gravity**: EGM2008 (tide free, fully normalised; Pavlis, Holmes, Kenyon and Factor, for the
+  NGA) to degree and order 20, with the field's own GM, 3.986004415·10¹⁴ m³/s², and radius,
+  6,378,136.3 m. The coefficients are those of ICGEM's `EGM2008.gfc`, copied with their digits
+  into src/astro/base/egm2008-20.ts from the excerpt tests/fixtures/astro/gravity/EGM2008-to-20.gfc.
+  The field is summed in the Earth-fixed frame by Cunningham's recursion (src/astro/base/gravity.ts;
+  Montenbruck & Gill §3.2.4) and turned back to GCRF. The window's two boxes map onto it: both
+  ticked, the whole field; J2 alone, the central term and C̄₂₀; the "J3, J4" box alone, the field
+  without C̄₂₀; neither, the central term. That box therefore means the field beyond J2, to degree
+  and order 20, not J3 and J4 alone, and its label says so ("Pear shape and beyond (the field
+  beyond J2, to degree and order 20)"). Until W-O the field was the zonal J2, J3 and J4 of EGM96.
+- **Drag**: −½ ρ C_D (A/m) |v_r| v_r with the air turning with the Earth about the Earth-fixed z
+  axis at the base's rate, 7.292115146706979·10⁻⁵ rad/s (ω × r formed in the Earth-fixed frame and
+  turned back). ρ is NRLMSISE-00's effective mass density for drag (GTD7D, the anomalous oxygen
+  included; Picone, Hedin, Drob and Aikin, JGR 107(A12), 2002), at the geodetic height, latitude
+  and longitude above WGS-84 of the Earth-fixed position (the base's `geodeticFromEcef`), the day
+  of the year, the UT and the local solar time UT + longitude/15, as the model's authors define
+  it: a port of the model's C release (src/astro/propagate/msis.ts, P2.5), the model
+  ECSS-E-ST-10-04C (§8.3) names for orbit decay, with an uncertainty ECSS puts at about 15 % in
+  mean conditions (Annex G.5). Above 2500 km over the ellipsoid there is no air. The indices (R05,
+  P2.5, src/astro/propagate/activity.ts, and src/orbit/solar-activity.ts for the measured series)
   are what the model reads for a day — the previous day's observed F10.7, its 81-day centred
   mean, the day's Ap — either held at one of ECSS's levels (F10.7 65, 140, 250; Ap 0, 15, 45), or
   measured day by day (GFZ since 1954, then NOAA SWPC), then SWPC's forecast, then the mean of
   solar cycles 19–24 month by month from cycle 25's minimum; the Ap where none is measured is the
   same mean cycle's. Until P2.5 the density was the model's day-and-season average (ECSS's
   tables) spread by Harris–Priester's diurnal bulge, and the indices monthly.
-- **Sun and Moon**: third-body accelerations (the direct pull less the pull on the Earth), with
-  the low-precision ephemerides of Montenbruck & Gill §3.3.2 (Sun to 0.1 %, Moon to a few hundred
-  kilometres).
-- **Sunlight pressure**: a cannonball, P_⊙ = 4.56 µN/m² at 1 AU times C_R A/m, off inside the
-  Earth's cylindrical shadow.
-- **Cowell**: Dormand–Prince 5(4) with step control on the relative position error (10⁻⁹ in the
-  window). **Mean elements**: J2's secular rates of the node and the perigee, and drag's rates of
-  a and e averaged over a revolution by Gauss's equations in eccentric anomaly — 24 points, or for
-  an eccentric orbit 24 over the arc within 300 km of the perigee's height and 12 over the rest —
-  in steps of up to five days, each losing at most 0.5 % of the height left above the re-entry
-  line, a step of more than a day reading the indices' mean over it; no Sun, Moon or sunlight.
-- Both stop at a perigee of 120 km, where a satellite is lost within a revolution or two; that
-  instant is reported as the lifetime.
+- **Sun and Moon**: third-body accelerations (the direct pull less the pull on the Earth's
+  centre), with the base's series (src/astro/base/sun-moon.ts, ported from ERFA 2.0.1.5): the
+  Moon is `moon98` (Meeus 1998, from ELP2000-82), the Sun is formed from `plan94`'s Earth–Moon
+  barycentre (Simon et al. 1994) and the Moon with the Earth/Moon mass ratio 81.30056; both
+  geocentric in GCRF, geometric, at TT. The Sun's GM is the app's, 1.32712440018·10²⁰ m³/s²;
+  the Moon's is DE441's, 4.902800066·10¹² m³/s², the literal of Apollo's ephemeris
+  (src/physics/lunar/ephemeris.ts), and tests/astro-propagate-units.test.ts holds both equal to
+  that file's bit for bit (DECISIONS.md, 2026-11-29, "2.ก"). Until W-O the propagator had the
+  low-precision series of Montenbruck & Gill §3.3.2 and a Moon's GM of 4.9048695·10¹² m³/s².
+- **Sunlight pressure**: a cannonball, P (1 AU/d)² C_R A/m along the line from the Sun, with
+  P = 1361 W/m² over the speed of light, 4.54 µN/m², at 1 AU = 149,597,870,700 m (D-41; until W-O
+  4.56 µN/m², 1367 W/m² over c), times the lighting ratio. The shadow is the conical shadow of the
+  WGS-84 ellipsoid, umbra and penumbra, as PF-16's reference has it (src/astro/propagate/shadow.ts):
+  seen from the spacecraft, the Earth's limb is the ellipsoid's tangent point in the plane through
+  the spacecraft, the Sun and the Earth's centre, on the Sun's side, and the lighting ratio is 1
+  less the overlap of the Earth's and the Sun's apparent discs (the Sun's radius 695,700 km) over
+  the Sun's disc. The shadow's four edges are located on the dense output to 10⁻⁷ s by bisection
+  (to neighbouring doubles beyond 2²⁹ s, about 17 years, where they are further apart), and a
+  step that crosses one is taken again from its start, cut to end at the edge, and passes the
+  error test like any other.
+- **Cowell**: the equations of motion in GCRF, integrated by DOP853, the Dormand–Prince pair of
+  order 8 with error estimators of orders 5 and 3 and a dense output of order 7 (Hairer, Nørsett
+  and Wanner, *Solving Ordinary Differential Equations I*, 2nd ed., §II.10;
+  src/astro/propagate/dop853.ts). Its coefficients are copied from SciPy 1.18.1's
+  `dop853_coefficients.py`, which reproduces Hairer's `dop853.f`, and the step, the error norm and
+  the dense output are assembled as SciPy's `rk.py` does it (BSD licence, NOTICE.md). The step
+  control is Hairer's: each component's error estimate scaled by the tolerance times |r| for a
+  position and times |v| for a velocity, |r| and |v| those of the step's new state; a step accepted
+  when the norm is at most 1; the next step h · min(6, max(1/3, 0.9 err^(−1/8))), with no growth
+  just after a rejection; the first step 60 s and no largest. The tolerance is 10⁻¹³: the front's
+  `tolerance`, when a caller gives one, replaces it for that Cowell run, and the mean method
+  ignores it. The app's two Cowell requests (the lifetime window's and the eccentric re-entry's)
+  give none since W-O; before it they ran the old Dormand–Prince 5(4), with step control on the
+  relative position error, at 10⁻⁹. A requested time is read from the dense output, formed only
+  for a step that holds one or an edge; no step is cut to land on it. On case C02 (25 years
+  asked, all six forces) the lifetime worker takes 8.45 s against 3.38 s before W-O, which the
+  owner accepted (DECISIONS.md, 2026-11-30, later, "2.ก").
+- **Mean elements**: the osculating elements of the state handed in (with the field's GM), taken
+  as mean, TEME, carried in steps of up to five days by averaged rates
+  (src/astro/propagate/front.ts): J2's secular rates of the node and the perigee,
+  k = 1.5 J2 (R/p)² n with node −k cos i and perigee k (2 − 2.5 sin² i), from the field's GM,
+  radius and J2 = −√5 C̄₂₀ (`secularRates`), the mean anomaly advancing at n = √(GM/a³); and drag's rates of a and e, by Gauss's equations
+  averaged over a revolution in eccentric anomaly — 24 points, or, where the height varies by
+  more than 300 km, 24 over the arc within 300 km of the perigee's height and 12 over the rest —
+  with the density above at each point, the elements taken as TEME of the step's date and turned
+  to the Earth-fixed frame by the base's frames with zero orientation, and the air turning at the
+  base's rate. Each step loses at most 0.5 % of the height left above the re-entry line, and a
+  step of more than a day reads the indices' mean over it. Only the J2 and drag boxes are read:
+  the rest of the field, the Sun, the Moon and sunlight are left out. Since W-O the GM, radius
+  and J2 are the field's, the Earth's rotation rate is the base's and the density goes through
+  the base's frames and geodesy; otherwise the method is the old propagator's.
+- **Where a run stops.** Heights of the orbit (`OrbitSample.perigeeAlt`, `apogeeAlt`) and both
+  re-entry lines are a radius less WGS-84's equatorial radius, 6,378,137 m. The mean method stops
+  at the end of the first step whose perigee is below 120 km, where a satellite is lost within a
+  revolution or two. Cowell always stops where the satellite itself falls below 60 km, located on
+  the dense output like a shadow's edge; unless the request asks to run until the object is down
+  (`untilDown`), the front also ends the run, through the core's `onState`, at the first sample
+  after the epoch whose perigee is below 120 km. The instant it stops at is the lifetime.
 
-Checked (tests/propagator.test.ts): J2's nodal regression against −3/2 n J2 (R/p)² cos i to
-0.1 %; a force-free orbit kept to a metre over five days; a space station at 420 km losing 1–6 km
-a month, with Cowell and the mean elements within 25 % of each other; a 1U CubeSat at 400 km
-down in a month to a few years depending on the Sun (the model: 69, 217 and 1268 days at ECSS's
-high, moderate and low levels; 74, 222 and 1208 with R05's density); a geostationary orbit's inclination growing at 0.6–1.2° a year under the
-Sun and the Moon (known: about 0.75–0.95°); and sunlight pressure raising a light satellite's
-eccentricity; and the drag's average over a transfer orbit's revolution against a fine even
-sampling, to 0.1 %. tests/msis.test.ts holds the model to its distribution's test cases and to
-NRL's Fortran; tests/activity.test.ts holds its equatorial averages to ECSS's tables (0.3 %) and,
-with the Sun as measured, brings seven spheres of published mass and size (Starshine 1–3, the four
-ANDE spheres, 1999–2010) down within 25 % of their days in orbit on record, 8–23 % early for six of
-them (VALIDATION.md §6).
+What it was checked against in W-O:
+
+- **PF-16's reference trajectories** (Orekit 13.1.9; tests/fixtures/astro/trajectories/; the
+  report docs/development/reports/PF-16-trajectories.md): six orbits — a space station,
+  sun-synchronous, GPS, geostationary, a transfer orbit and Molniya — at level A (two-body), B
+  (J2), C (the field to degree and order 20), D (with the Sun and the Moon), E (with radiation
+  pressure) and G (D with drag in an exponential atmosphere on the height above the ellipsoid),
+  each run by the core from the reference's epoch state with the reference's constants and Earth
+  orientation (tests/astro-propagate-cowell.test.ts). At levels A to D every end position and
+  velocity and every hourly position is within PF-16's bound, at worst 0.559 of it (`station` B,
+  6.7 mm, the frames). Levels E (sun-synchronous, GPS, geostationary, Molniya) and G (`station`,
+  `transfer`) come within 0.010 to 0.275 of their bounds. Rows E of `station` and `transfer`, and
+  the rows with drag and radiation pressure together (F), are run and printed, not asserted: PF-16
+  found their bounds set by the reference's own noise at the shadow's edge.
+- **The shadow**: on `station`, `geostationary` and `transfer` the number of penumbra crossings is
+  Orekit's (32, 6 and 9), and the time in the penumbra and in the umbra is within 0.08 s of
+  Orekit's figures, which are rounded to 0.1 s (the bound is 1 s). A shadow on a sphere of the
+  equatorial radius misses the umbra on `station` by 160 s. Cutting the steps at the edges is held
+  by "steps are cut at the shadow's edges" (tests/astro-propagate-checks2.test.ts); the case "the
+  shadow's edges are stepped on" does not by itself catch edges left unlocated, which "the shadow
+  is the reference's" does (docs/development/reports/W-O-rerecord.md, §4).
+- **The integrator and the stops**: two-body runs against Kepler (src/astro/base/kepler.ts) within
+  3.3·10⁻⁴ m at the end and 1.2·10⁻³ m at every hour (tests/astro-propagate-cowell.test.ts); the
+  re-entry stop at 60 km ± 1 m (it lands within 2·10⁻⁶ m); edges located after 17 years in a run of
+  20 (tests/astro-propagate-checks2.test.ts); the constants, the secular rates and the TEME round
+  trip (tests/astro-propagate-units.test.ts).
+- **M17 and the twenty lifetime cases** of the app's own requests, against the propagator before
+  W-O (tests/astro-propagate-mean.test.ts, tests/fixtures/astro/propagate/lifetimes.json;
+  docs/development/reports/W-O-task2.md). The sixteen mean-method cases that come down are within
+  0.02 % plus each case's floor of their old lifetimes; the largest change is 1.86·10⁻⁴ % (M03),
+  and every step count is the old one. M08, which stays up, ends with its semi-major axis 0.0057 m
+  and its node 0.026° from the old (bounds 0.05 m and 0.05°). M17, the ballistic coefficient
+  fitted to two Starshine element sets, is 0.009366075852 m²/kg against 0.009366074979, 9.3·10⁻⁸
+  relative (bound 10⁻⁴). The two Cowell cases are printed, not asserted: C01 95.557 days against
+  96.257 (−0.73 %) and C02 33.242 against 33.283 (−0.12 %), from the new integrator at 10⁻¹³, the
+  field to degree 20 and the base's Sun and Moon; the owner signed them with the re-record table
+  (DECISIONS.md, 2026-11-30, later, "3.ก").
+
+Checked (tests/propagator.test.ts): the mean method's nodal regression over ten days against
+−3/2 n J2 (R/a)² cos i to 0.05 %, and Cowell's node within 0.05° a day of the mean method's; a force-free
+orbit kept to a metre over five days; a space station at 420 km losing 1–6 km a month, with Cowell
+and the mean elements within 25 % of each other; a 1U CubeSat at 400 km down in a month to a few
+years depending on the Sun (the model: 69, 217 and 1268 days at ECSS's high, moderate and low
+levels, measured before W-O; 74, 222 and 1208 with R05's density); a geostationary orbit's
+inclination growing at 0.6–1.2° a year under the Sun and the Moon (known: about 0.75–0.95°);
+sunlight pressure raising a light satellite's eccentricity; a run stopped by its caller; and the
+drag's average over a revolution of a transfer orbit, and of a near-circular one, against 20,000
+even points of eccentric anomaly, to 3 % (0.1 % when measured for P2.5, VALIDATION.md §6).
+tests/msis.test.ts holds the model to its distribution's test cases and to NRL's Fortran;
+tests/activity.test.ts holds its equatorial averages to ECSS's tables (to 10 %; 0.3 % when
+measured) and, with the Sun as measured, brings seven spheres of published mass and size (Starshine
+1–3, the four ANDE spheres, 1999–2010) down within 25 % of their days in orbit on record, 8–23 %
+early for six of them (VALIDATION.md §6; its figures were measured before W-O, which moved the mean
+method's lifetimes on the twenty cases above by at most 1.86·10⁻⁴ %).
 
 The payloads' cross-sections are estimates by class (src/orbit/spacecraft.ts); the
 window lets them be changed, and the lifetime is inversely proportional to C_D A/m.
+
+*The Orbit section's heights and latitudes.* Since W-O the height and the latitude of a position
+are geodetic on WGS-84 (src/orbit/ground-point.ts; DECISIONS.md, 2026-11-29, "4.ก", read as
+2026-11-30's "2.ก"): the *Altitude* and *Under the satellite* readouts, and the states they come
+from — `stateAt` of src/orbit/kepler.ts, `skyState` of src/orbit/real-sky.ts, the low-thrust
+spiral's state in src/orbit/maneuvers.ts (`spiralState`) and `subSatellite` of
+src/orbit/applications.ts. The inertial position is turned about z by the sidereal angle each of
+them already used (in the sky panel `earthAngle`, with the loaded table's UT1), and the base's
+`geodeticFromEcef` gives the geodetic latitude and the height above the ellipsoid; no polar motion
+enters. The base states that conversion for heights
+from −10 km to 40,000 km. Above 40,000 km (a high or hyperbolic orbit) the latitude is the
+geocentric one and the height is the radius less the equatorial radius, 6,378,137 m, as before
+W-O, and the labels say so ("Altitude above the WGS-84 ellipsoid (above 40,000 km: above the
+equatorial radius)", "Under the satellite (WGS-84 latitude; above 40,000 km: geocentric)"); there
+the height can jump by up to about 21 km × sin²(latitude), and the latitude by a few hundredths of
+a degree. Heights that describe the orbit's shape — perigee, apogee, the propagator's samples and
+the re-entry lines — stay a radius less 6,378,137 m. `groundTrack()` (src/orbit/kepler.ts)
+returns the geocentric latitude, since its one reader, src/orbit/coverage.ts, works in spherical
+geometry (its height is the state's, geodetic), and the sky view's catalogue dots
+(`skyPositions`, src/orbit/real-sky.ts), redrawn every frame, stay geocentric. The longitude is
+as before.
 
 ## 10. Assumptions and limitations
 
@@ -3508,7 +3644,7 @@ ground are not on that sphere. The atmosphere's heights are above sea level, the
 sphere that decelerates over 30–50° N, flown on the sphere's heights, meets the air some 10 km too
 high and comes down 336 km short (point-mass), some 27 km of landing for each kilometre of datum. So
 the return reads every height above the ellipsoid (`DescentCapsule.datum: 'wgs84'`,
-src/physics/geodesy.ts, the same `geodetic` the long-term propagator's density uses): the air and the Mach number, the
+src/physics/geodesy.ts, the `geodetic` the long-term propagator's density used before W-O): the air and the Mach number, the
 barometric commands of the hatch and the parachutes, the ground, the events' altitudes, and the
 simulation's own altitude and (geodetic) latitude from the pressurising command until the sphere is
 at rest. The switch comes at 11.2° S, where the two heights differ by 0.8 km. The ascent and the orbit
@@ -4060,7 +4196,7 @@ Earth turns by the mean sidereal time), so the ICRF states are precessed to the 
 angles (ζ, z, θ: 30.46 years of 46.12″ a year of right ascension in 1969); nutation, nine arc-seconds,
 is left out as the Earth's own rotation leaves it out. Between the hours, cubic Hermite interpolation in
 the positions and velocities, to a metre at the table's own hours; outside the table the low-precision
-series of the lifetime propagator (a few hundred kilometres), which only the drawing would use. The
+series of src/physics/ephemeris-series.ts, the lifetime propagator's before W-O (a few hundred kilometres), which only the drawing would use. The
 Moon's body axes, from the IAU 2009 model precessed the same way, put its near side to the Earth within
 the librations (tests/lunar-ephemeris.test.ts) and give the selenographic latitude and longitude of the
 pericynthion; the model's frame follows the mean-Earth one Apollo's sites are given in to a few hundred
