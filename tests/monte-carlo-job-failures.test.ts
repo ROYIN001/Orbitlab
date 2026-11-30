@@ -123,6 +123,16 @@ describe('Monte Carlo: workers that die before answering end the set (AF-8, M-PH
     for (const w of made) released(w);
   });
 
+  it('a set so small that the third silent death is its last run still ends failed, not done (review)', () => {
+    // three runs, one law (compareLaws off by default): the third silent death is the set's last run
+    const { job } = allDying(3, 1);
+    expect(job.total).toBe(3);
+    expect(job.runs).toHaveLength(3);
+    expect(job.runs.every((r) => r.outcome === 'lost')).toBe(true);
+    expect(job.state).toBe('failed');
+    expect(job.error).toMatch(/stopped before answering/);
+  });
+
   it('a worker that has answered resets the count: deaths between answers fly on', () => {
     const made: MonteCarloWorker[] = [];
     const createWorker = vi.fn(() => { const w = worker(); made.push(w); return w; });

@@ -97,15 +97,13 @@ export class MonteCarloJob {
       const job = this.current.get(worker);
       if (this.state !== 'running' || !job) return;
       const reason = event.message || 'worker error';
-      const silent = !this.answered.has(worker);
+      // AF-8 (M-PHYSICS-086): workers that keep dying before they answer cannot fly the set; it fails with the reason
+      // (set first, so that a set whose last run this was ends failed, not done)
+      const failing = !this.answered.has(worker) && ++this.silentDeaths >= SILENT_DEATHS_MAX;
+      if (failing) this.error = `${SILENT_DEATHS_MAX} workers in a row stopped before answering (${reason}); reload the page`;
       this.release(worker);
       this.received(worker, { type: 'error', ...job, message: reason }, false);
-      // AF-8 (M-PHYSICS-086): workers that keep dying before they answer cannot fly the set; it fails with the reason
-      if (silent && ++this.silentDeaths >= SILENT_DEATHS_MAX && this.state === 'running') {
-        this.error = reason;
-        this.finish('failed');
-        return;
-      }
+      if (failing) { this.finish('failed'); return; }
       if (this.state === 'running' && this.queue.length) {
         // No fresh worker: fly on with the rest of the pool, or, if it was the last, end the set.
         try { this.spawn(); } catch (error) { this.workerLost(message(error)); }
@@ -153,7 +151,7 @@ export class MonteCarloJob {
     }
     this.options.onChange?.(this);
     if (fliesOn) this.next(worker);
-    else if (this.state === 'running' && !this.queue.length && this.current.size === 0) this.finish('done');
+    else if (this.state === 'running' && !this.queue.length && this.current.size === 0) this.finish(this.error ? 'failed' : 'done');
   }
 
   private finish(state: MonteCarloState, notify = true): void {
