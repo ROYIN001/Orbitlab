@@ -60,7 +60,7 @@ import { CASE_IDS, caseWorksheet, type CaseId, type CaseSource } from '../../wor
 import { CASE_FOCUS, caseAnswersShown, caseStudyErrorShown, type CaseLessonState } from '../../worksheets/case-ids';
 import { answerKeyHtml, worksheetsHtml } from '../../worksheets/html';
 import { downloadBlob } from '../download';
-import { loadSolarDaily, measuredActivity } from '../../physics/propagator/activity';
+import { loadSolarDaily, measuredActivity } from '../../orbit/solar-activity';
 import { setEarthOrientation } from '../../orbit/earth-orientation';
 import { CZ5B_STAGES } from '../../data/cz5b';
 import type { SpaceWeather } from '../../provider/space-weather';

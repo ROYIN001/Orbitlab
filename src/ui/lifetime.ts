@@ -15,9 +15,8 @@ import { Modal } from './dialogs';
 import { t, getLang } from '../i18n';
 import { drawChart } from './charts';
 import { runLifetimeJob } from '../physics/lifetime-job';
-import type { ForceModel, Spacecraft } from '../physics/propagator/forces';
-import type { PropagationResult } from '../physics/propagator/propagate';
-import { ECSS_LEVELS, loadSolarDaily, measuredActivity, type Activity, type EcssLevel, type ForecastSide } from '../physics/propagator/activity';
+import { ECSS_LEVELS, type Activity, type EcssLevel, type ForceModel, type PropagationResult, type Spacecraft } from '../astro/propagate';
+import { loadSolarDaily, measuredActivity, type ForecastSide } from '../orbit/solar-activity';
 import { lifetimeSpacecraft, type OrbitHandoff } from '../orbit/handoff';
 import type { Dataset, DataProvider } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
@@ -284,7 +283,7 @@ export class LifetimeDialog extends Modal {
         options: {
           method: ran.method, duration: ran.horizon * 86400, forces: { ...ran.forces, activity: series },
           spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
-          samples: 600, tolerance: 1e-9,
+          samples: 600,
         },
       }, ctl.signal, (f) => {
         this.progress = f;

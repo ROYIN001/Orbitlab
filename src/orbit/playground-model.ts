@@ -18,7 +18,7 @@ import type { TourStep } from './tour';
 import type { ManeuverSettings, PlannerKind } from './maneuver-setup';
 import type { HandoffSpacecraft, OrbitHandoff } from './handoff';
 import type { Craft } from './budget';
-import { spacecraftFor } from '../physics/propagator/spacecraft';
+import { spacecraftFor } from './spacecraft';
 import { stateOnPlan, type Plan } from './maneuvers';
 import { thaiSatelliteById } from '../data/thai-satellites';
 
@@ -94,7 +94,7 @@ export function handoffOrbit(h: Pick<OrbitHandoff, 'r' | 'v' | 'jd'>): Orbit {
  * O03: the spacecraft the playground hands the lifetime analysis (P07) with
  * the orbit flown now: the one handed on, at the mass of the craft the plans
  * are flown with (lighter by what they burned) or else its own; with none
- * handed on, the science class's estimate (src/physics/propagator/
+ * handed on, the science class's estimate (src/orbit/
  * spacecraft.ts) at the craft's mass, else 1000 kg. Out of the playground's
  * DOM part so the Build → Orbit hand-off (D06, Phase 4 map §2.6 a) can be
  * held to reach the dialog with the design's area, C_D and C_R.

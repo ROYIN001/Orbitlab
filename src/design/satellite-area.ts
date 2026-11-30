@@ -15,11 +15,11 @@
  * areas (Hull, NTRS 20130000278, §30.6.1: one that settles gravity-gradient
  * with its arrays deployed likely shows more). It replaces, for a designed
  * satellite, the class areas the lifetime falls back on
- * (src/physics/propagator/spacecraft.ts, estimates "within a factor of two"),
+ * (src/orbit/spacecraft.ts, estimates "within a factor of two"),
  * because it is worked from the design's own edges and wings.
  *
  * One area, two forces: the propagator's `Spacecraft.area` serves drag and
- * sunlight pressure alike (src/physics/propagator/forces.ts; map risk R8).
+ * sunlight pressure alike (src/astro/propagate/front.ts; map risk R8).
  * Sunlight pressure acts only in Cowell mode, and the mean-element method the
  * lifetime runs by leaves it out; the screen says so beside this area.
  *

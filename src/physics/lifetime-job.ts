@@ -3,8 +3,8 @@
  * Web Worker, with progress and cancellation, and inline where no module
  * worker is to be had.
  */
-import { propagate, type PropagationOptions, type PropagationResult } from './propagator/propagate';
-import type { V3 } from './propagator/ephemeris';
+import { propagate, type PropagationOptions, type PropagationResult, type V3 } from '../astro/propagate';
+import { jd2 } from '../astro/base/time';
 
 export interface LifetimeRequest { r0: V3; v0: V3; jd0: number; options: Omit<PropagationOptions, 'onProgress'> }
 export type LifetimeReply = { type: 'progress'; fraction: number } | { type: 'result'; result: PropagationResult } | { type: 'error'; message: string };
@@ -20,7 +20,7 @@ export function runLifetimeJob(req: LifetimeRequest, signal: AbortSignal, onProg
       // no module workers: run here, between frames; a run stopped part-way is no answer (M-ORBIT-005)
       setTimeout(() => {
         try {
-          const result = propagate(req.r0, req.v0, req.jd0, { ...req.options, onProgress: (f) => { onProgress(f); return !signal.aborted; } });
+          const result = propagate(req.r0, req.v0, jd2(req.jd0), { ...req.options, onProgress: (f) => { onProgress(f); return !signal.aborted; } });
           if (signal.aborted) cancelled(); else resolve(result);
         } catch (e) { reject(e); }
       }, 0);

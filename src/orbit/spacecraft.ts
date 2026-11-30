@@ -8,8 +8,8 @@
  * free-molecular value for a compact body; C_R 1.3 a mix of absorbing arrays
  * and reflective insulation.
  */
-import type { SatelliteKind } from '../../types';
-import type { Spacecraft } from './forces';
+import type { SatelliteKind } from '../types';
+import type { Spacecraft } from '../astro/propagate';
 
 const AREA: Record<SatelliteKind, number> = {
   comsat: 35,     // 3 × 2 × 5 m bus and two ~ 30 m² wings

@@ -17,7 +17,8 @@
 import { t, type Lang } from '../i18n';
 import { J2_EARTH, MU_EARTH, R_EARTH } from '../physics/constants';
 import { v3 } from '../physics/vec3';
-import { kpToAp, type Activity } from '../physics/propagator/activity';
+import type { Activity } from '../astro/propagate';
+import { kpToAp } from '../orbit/solar-activity';
 import IRIDIUM from '../data/iridium33-cosmos2251.json';
 import { CZ5B_STAGES } from '../data/cz5b';
 import { collisionProbability, inertialVelocity, rtnAxes, rtnToFrame, type Mat3, type PosVel } from '../orbit/conjunction';

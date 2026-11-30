@@ -15,16 +15,16 @@
  * the same tomorrow as today (the Phase 4 map's reproducibility rule, R6; the
  * measured series grows with every refresh of the space-weather data), so the
  * builder reads ECSS-E-ST-10-04C's low, moderate or high long-term levels
- * (src/physics/propagator/activity.ts `ECSS_LEVELS`), moderate unless asked.
+ * (src/astro/propagate/activity.ts `ECSS_LEVELS`), moderate unless asked.
  *
  * DOM-free, SI units. tests/d06-satellite-model.test.ts holds the density to
  * `airDensity` itself.
  */
-import { airDensity } from '../physics/propagator/density';
-import { ECSS_LEVELS, type Activity, type EcssLevel, type Indices } from '../physics/propagator/activity';
+import { airDensity, ECSS_LEVELS, type Activity, type EcssLevel, type Indices } from '../astro/propagate';
+import { jd2 } from '../astro/base/time';
 import { stateAt, type Orbit } from './kepler';
 
-export type { EcssLevel } from '../physics/propagator/activity';
+export type { EcssLevel } from '../astro/propagate';
 
 /** ECSS's three levels, in their order: what a design's figures may be read at. */
 export const DESIGN_ACTIVITY_LEVELS: readonly EcssLevel[] = Object.keys(ECSS_LEVELS) as EcssLevel[];
@@ -49,5 +49,5 @@ export function levelActivity(level: EcssLevel): Indices & Activity {
  */
 export function perigeeDensity(o: Orbit, level: EcssLevel): number {
   const { r } = stateAt({ ...o, m0: 0 }, 0, true);
-  return airDensity([r.x, r.y, r.z], o.jd0, levelActivity(level));
+  return airDensity([r.x, r.y, r.z], jd2(o.jd0), levelActivity(level));
 }

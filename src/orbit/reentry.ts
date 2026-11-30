@@ -22,10 +22,9 @@
  * fitted to the element sets (P2.5), to the rocket stages of 2023–2025 and to
  * NAPA-2.
  */
-import { propagate, type OrbitSample, type PropagationResult } from '../physics/propagator/propagate';
+import { propagate, type Activity, type OrbitSample, type PropagationResult, type Spacecraft } from '../astro/propagate';
+import { jd2 } from '../astro/base/time';
 import type { LifetimeRequest } from '../physics/lifetime-job';
-import type { Activity } from '../physics/propagator/activity';
-import type { Spacecraft } from '../physics/propagator/forces';
 import { meanStart } from './mean-state';
 import { satrecFrom, sgp4 } from './sgp4';
 import type { ElementSet } from './tle';
@@ -86,7 +85,7 @@ export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activi
     return {
       r0: [r[0] * 1e3, r[1] * 1e3, r[2] * 1e3], v0: [v[0] * 1e3, v[1] * 1e3, v[2] * 1e3], jd0: s.jd,
       options: {
-        method: 'cowell', duration: horizonDays * 86400, samples: 400, tolerance: 1e-9, untilDown: true, spacecraft,
+        method: 'cowell', duration: horizonDays * 86400, samples: 400, untilDown: true, spacecraft,
         forces: { j2: true, j3j4: true, drag: true, sun: true, moon: true, srp: false, activity },
       },
     };
@@ -115,5 +114,5 @@ export function reentryOf(run: LifetimeRequest, res: PropagationResult): Reentry
 /** Predict the re-entry of the object an element set describes, here and now (`reentryRun`). */
 export function predictReentry(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activity: Activity, horizonDays = 365): Reentry {
   const run = reentryRun(el, craft, activity, horizonDays);
-  return reentryOf(run, propagate(run.r0, run.v0, run.jd0, run.options));
+  return reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), run.options));
 }

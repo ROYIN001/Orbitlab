@@ -4,7 +4,7 @@
  * Prediction Center — the two indices an upper-atmosphere density model
  * reads — with the flux's monthly means and SWPC's monthly forecast of it to
  * the end of its prediction. The lifetime model reads them
- * (src/physics/propagator/activity.ts builds its series from them).
+ * (src/orbit/solar-activity.ts builds its series from them).
  *
  * The same `parseSwpc` turns SWPC's own answers into the dataset whether the
  * app fetched them online or `scripts/refresh-snapshots.ts` fetched them to

@@ -11,7 +11,7 @@
  * Stored as a student types it, like a `SatelliteDesign`: degrees and hours
  * where the screen shows them, SI otherwise (m, bit, years). DOM-free, and
  * free of the propagator (tests/propagator.test.ts), which is why `activity`
- * is spelt out rather than taken from src/physics/propagator/activity.ts;
+ * is spelt out rather than taken from src/astro/propagate/activity.ts;
  * tests/phase4-contracts.test.ts holds the two to the same three levels.
  */
 
