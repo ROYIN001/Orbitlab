@@ -68,5 +68,5 @@ New journey `tests/browser/journeys/af7-chunk-retry.mjs` (service worker blocked
 ## Checks
 
 - `npm run typecheck`: clean. `npm run build`: built.
-- `npm run budget`: precache code 11,177.0 kB on main `21d5270a` with this change (main alone about 11,176.3): **over its ceiling of 11,177.0 by under 0.1 kB**. The raise is made in the pull request when it is rebased on the AF packages merged before it, with D-38's four parts, as the owner chose on 2026-11-30 ("1ก").
+- `npm run budget`: on main `b74799e3` (AF-1 to AF-5) this branch measures 11,178,536 B (+684 B); after AF-6 and its raise to 11,179 kB (owner in chat, 2026-11-30, "อนุมัติทั้งสาม"), AF-1 to AF-7 measure 11,178,902 B, within it. No ceiling raised in this pull request.
 - No physics result changed: the solar history and the predictions are the same once loaded.

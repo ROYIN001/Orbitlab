@@ -1,0 +1,7 @@
+## CHANGELOG
+
+- Lessons and Orbit (AF-7, M-LEARNING-077, M-ORBIT-070): one failed load of a part of the app (a dropped connection, a stale deploy) no longer leaves a control dead until the page is loaded again. The placement test loads again on the next visit and says, with a Reload button, when it cannot; opening a lesson file, a scenario link and exporting the results say the page could not load; the NAPA-2 and Long March 5B re-entry cases end as failed with the reason and offer their button again.
+
+## PROGRESS
+
+| AF-7 (M-LEARNING-077, M-ORBIT-070, outside waves) | Merged, waiting for publish (PR #N, CI run N on `<sha>`) | The plan's experiment first: Chromium 158 fetches a failed dynamic import again (both chunks, aborted and 503), so `loadSolarDaily()` and `loadAssessment()` clear a failed load and the next call loads again. The test page goes through `loadInstructorPage()` (failure line and Reload); the catalogue's actions through `assessmentForAction()`; the quiet summary load catches; `runReentry`, `runNapaCase`, `runCaseStudy` await the solar history inside their `try`. No string added. Unit: `tests/chunk-retry.test.ts` 3 of 3 failing before the fix; 359 of 359 in 32 related files after. New journey `af7-chunk-retry`: 9 failures before the fix, passed with it. Budget: within the ceiling raised by AF-6 (11,178,902 B of 11,179 kB) | [report](reports/AF-7-chunk-retry.md) |
