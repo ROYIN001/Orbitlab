@@ -38,9 +38,17 @@ Listed with old, new and reason in [W-O-task3.md](W-O-task3.md), §2, "Group (c)
 
 ## 3. The heavy and fleet run on the head
 
-Pending: the "Heavy suites" workflow with `suite: both`, dispatched on `claude/s20-wo` on 2026-11-30. S20-WO §4 says:
-- every flight fingerprint, the Apollo run and the six-DOF fleet must not move;
-- `tests/heavy/reentry-agencies.test.ts` (81, 85 and 79 of 100) is "not decided".
+Run 46359474645 ("Heavy suites", `suite: both`, dispatched on `claude/s20-wo` at `824c8c2d`, 2026-11-30, 05:25 to 06:20 UTC) passed every one of its 42 jobs:
+- the plan job;
+- the six six-DOF fleet shards;
+- 34 heavy files, among them `sixdof-fingerprint`, the four `flex-fleet` files, `flex-golden`, `history-sixdof`, `lessons-sixdof`, `lesson-packs-sixdof`, the Monte Carlo files and `reentry-agencies`;
+- the coverage job.
+
+Two conclusions:
+- **What must not move did not move.** Every flight fingerprint and the six-DOF fleet held. The Apollo run (`tests/eo-phy-6/apollo11.test.ts`, a unit file) passed in CI run 46357612152.
+- **`tests/heavy/reentry-agencies.test.ts`, "not decided" in §4, passes as it stands.** Nothing in it is re-recorded.
+
+The commits after `824c8c2d` change only reports and tests. Those that may still come before the merge change only tests, data and labels, so D-64 lets this run stand for the merge's head. Any later change to a physics file would need a new run.
 
 ## 4. The known gap
 
