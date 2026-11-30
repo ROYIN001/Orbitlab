@@ -33,7 +33,8 @@ import { STATIONS } from '../src/orbit/applications-setup';
 import { YEAR } from '../src/orbit/disposal';
 import { levelActivity } from '../src/orbit/satellite-air';
 import { lifetimeNow } from '../src/orbit/lifetime-now';
-import { propagate } from '../src/physics/propagator/propagate';
+import { propagate } from '../src/astro/propagate';
+import { jd2 } from '../src/astro/base/time';
 import {
   DESIGN_LOCK_KEYS, DESIGN_MEASURE_IDS, DESIGN_MEASURES, brokenDesignLocks, designLessonOptions, gradeDesign, lockGroupKeys,
 } from '../src/lessons/design-lesson';
@@ -144,7 +145,7 @@ describe('a design\'s figures (one number, one way)', () => {
       },
     });
     const v = designValuesNow(napa, { date: DATE, level: 'moderate', measures: ['sat.lifetime'] }, lifetimeNow);
-    expect(v.values['sat.lifetime']).toBe(propagate(req.r0, req.v0, req.jd0, req.options).lifetime! / YEAR);
+    expect(v.values['sat.lifetime']).toBe(propagate(req.r0, req.v0, jd2(req.jd0), req.options).lifetime! / YEAR);
     expect(v.lifetimeCapped).toBeUndefined();
   });
 

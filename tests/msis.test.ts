@@ -1,5 +1,5 @@
 /**
- * NRLMSISE-00 (src/physics/propagator/msis.ts) against the model's own
+ * NRLMSISE-00 (src/astro/propagate/msis.ts) against the model's own
  * reference: the seventeen test cases of the distribution, whose output the
  * C release prints to seven figures (its DOCUMENTATION, §7, the same as NRL's
  * Fortran package), and 400 random points from ground to 1000 km run through
@@ -13,7 +13,7 @@
  * nothing is left to weigh; those are held only to staying below one.
  */
 import { describe, expect, it } from 'vitest';
-import { gtd7, gtd7d, msisDensity, MSIS_DEFAULT_SWITCHES, type MsisInput } from '../src/physics/propagator/msis';
+import { gtd7, gtd7d, msisDensity, MSIS_DEFAULT_SWITCHES, type MsisInput } from '../src/astro/propagate/msis';
 import FORTRAN from './fixtures/msis/fortran-points.json';
 
 const base: MsisInput = { doy: 172, sec: 29000, alt: 400, lat: 60, lon: -70, lst: 16, f107a: 150, f107: 150, ap: 4 };

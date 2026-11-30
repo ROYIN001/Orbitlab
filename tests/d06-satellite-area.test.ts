@@ -45,7 +45,7 @@ import { predictReentry, tumblingBoxArea } from '../src/orbit/reentry';
 import { elementsFromRecord } from '../src/orbit/omm';
 import { NAPA2 } from '../src/data/napa2';
 import HISTORY from '../src/data/solar-daily.json';
-import { measuredActivity, type SolarDaily } from '../src/physics/propagator/activity';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
 
 const within = (x: number, ref: number, tol: number, what: string): void => {
   expect(Math.abs(x - ref), `${what}: ${x} against ${ref} ± ${tol}`).toBeLessThanOrEqual(tol);

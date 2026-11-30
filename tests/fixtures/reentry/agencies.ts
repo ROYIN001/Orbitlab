@@ -12,7 +12,7 @@
  */
 import fixture from './agencies.json';
 import HISTORY from '../../../src/data/solar-daily.json';
-import { measuredActivity, type SolarDaily } from '../../../src/physics/propagator/activity';
+import { measuredActivity, type SolarDaily } from '../../../src/orbit/solar-activity';
 import { predictFromRequest } from '../../../src/orbit/reentry-job';
 import { parseTle } from '../../../src/orbit/tle';
 import type { ElementSet } from '../../../src/orbit/tle';

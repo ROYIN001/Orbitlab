@@ -32,11 +32,13 @@ import {
   type ArrayAreaInput,
 } from '../src/orbit/power';
 import { C_LIGHT } from '../src/orbit/applications';
-import { P_SUN } from '../src/physics/propagator/forces';
-import { AU } from '../src/physics/propagator/ephemeris';
+import { DEFAULT_CONSTANTS } from '../src/astro/propagate';
+import { AU } from '../src/physics/ephemeris-series';
 import { julianDate } from '../src/physics/orbital';
 import { DEG } from '../src/physics/constants';
 
+/** The propagator's sunlight pressure at 1 AU, N/m². */
+const P_SUN = DEFAULT_CONSTANTS.radiationPressure;
 const H = 3600;
 const WH = 3600;
 const jdUtc = (y: number, mo: number, d: number, h: number, mi: number): number => julianDate(new Date(Date.UTC(y, mo - 1, d, h, mi)));

@@ -29,7 +29,7 @@ import { describe, expect, it } from 'vitest';
 import spheres from './fixtures/space-weather/spheres.json';
 import stages from './fixtures/reentry/stages.json';
 import HISTORY from '../src/data/solar-daily.json';
-import { measuredActivity, type SolarDaily } from '../src/physics/propagator/activity';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
 import { B_RANGE, ballisticFromDecayRate, ballisticFromSets, craftOfB } from '../src/orbit/ballistic';
 import { ECCENTRIC, WINDOW_FRACTION, predictReentry, tumblingBoxArea, tumblingCylinderArea, type Reentry } from '../src/orbit/reentry';
 import { NAPA2 } from '../src/data/napa2';

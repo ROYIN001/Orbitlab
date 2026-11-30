@@ -13,13 +13,13 @@ import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/space-weather/spheres.json';
 import HISTORY from '../src/data/solar-daily.json';
 import {
-  CYCLE_MINIMA, CYCLE_MONTHS, ECSS_LEVELS, dailyAp, indicesAt, kpToAp, meanCycle, measuredActivity,
-  type Activity, type DailyActivity, type SolarDaily,
-} from '../src/physics/propagator/activity';
-import { TOP_OF_ATMOSPHERE, airDensity, geodetic, heightKm, msisInput } from '../src/physics/propagator/density';
-import { gtd7 } from '../src/physics/propagator/msis';
-import { propagate } from '../src/physics/propagator/propagate';
-import { ALL_FORCES } from '../src/physics/propagator/forces';
+  ALL_FORCES, ECSS_LEVELS, TOP_OF_ATMOSPHERE, airDensity, heightKm, indicesAt, msisInput, propagate,
+  type Activity, type DailyActivity,
+} from '../src/astro/propagate';
+import { CYCLE_MINIMA, CYCLE_MONTHS, dailyAp, kpToAp, meanCycle, measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
+import { gtd7 } from '../src/astro/propagate/msis';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
+import { jd2 } from '../src/astro/base/time';
 import { gmst } from '../src/physics/orbital';
 import { R_EARTH } from '../src/physics/constants';
 import { geodeticToEcef } from '../src/orbit/applications';
@@ -63,16 +63,16 @@ describe('the density (R05, P2.5)', () => {
       const r: [number, number, number] = [R_EARTH + alt * 1e3, 0, 0];
       let last = 0;
       for (const f107a of [65, 100, 140, 200, 250]) {
-        const rho = airDensity(r, jd, { f107: f107a, f107a, ap: 15 });
+        const rho = airDensity(r, jd2(jd), { f107: f107a, f107a, ap: 15 });
         expect(rho, `${alt} km, F10.7 ${f107a}`).toBeGreaterThan(last);
         last = rho;
       }
-      expect(airDensity(r, jd, { f107: 140, f107a: 140, ap: 100 })).toBeGreaterThan(airDensity(r, jd, ECSS_LEVELS.moderate));
+      expect(airDensity(r, jd2(jd), { f107: 140, f107a: 140, ap: 100 })).toBeGreaterThan(airDensity(r, jd2(jd), ECSS_LEVELS.moderate));
     }
     // at the March equinox noon UT, the point under the Sun's afternoon (14 h, 30° east) against the night side
     const th = gmst(jd), r = R_EARTH + 400e3;
     const place = (lonDeg: number): [number, number, number] => [r * Math.cos(th + lonDeg * DEG), r * Math.sin(th + lonDeg * DEG), 0];
-    expect(airDensity(place(30), jd, ECSS_LEVELS.moderate) / airDensity(place(-150), jd, ECSS_LEVELS.moderate)).toBeGreaterThan(2);
+    expect(airDensity(place(30), jd2(jd), ECSS_LEVELS.moderate) / airDensity(place(-150), jd2(jd), ECSS_LEVELS.moderate)).toBeGreaterThan(2);
   });
 
   it('asks the model about the right place and time', () => {
@@ -81,7 +81,7 @@ describe('the density (R05, P2.5)', () => {
     const e = geodeticToEcef({ lat: 20 * DEG, lon: 100 * DEG, h: 450e3 });
     const th = gmst(jd);
     const r: [number, number, number] = [e.x * Math.cos(th) - e.y * Math.sin(th), e.x * Math.sin(th) + e.y * Math.cos(th), e.z];
-    const m = msisInput(r, jd, ECSS_LEVELS.low);
+    const m = msisInput(r, jd2(jd), ECSS_LEVELS.low);
     expect(m.doy).toBe(182);
     expect(m.sec).toBeCloseTo(6 * 3600, 3);
     expect(m.lat).toBeCloseTo(20, 9);
@@ -99,7 +99,7 @@ describe('the density (R05, P2.5)', () => {
     for (const lat of [-89.9, -60, -30, 0.5, 13.7, 45, 75, 89.9]) {
       for (const alt of [0, 150e3, 800e3, 2000e3]) {
         const p = geodeticToEcef({ lat: lat * DEG, lon: 1, h: alt });
-        const g = geodetic(p.x, p.y, p.z);
+        const g = geodeticFromEcef(p);
         // 10⁻⁹ degrees is a tenth of a millimetre
         expect(Math.abs(g.lat / DEG - lat), `${lat}°, ${alt} m`).toBeLessThan(1e-9);
         expect(Math.abs(g.h - alt), `${lat}°, ${alt} m`).toBeLessThan(1e-4);
@@ -108,8 +108,8 @@ describe('the density (R05, P2.5)', () => {
   });
 
   it('has no air above the top of the atmosphere', () => {
-    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE + 1e3, 0, 0], 2451545, ECSS_LEVELS.high)).toBe(0);
-    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE - 1e3, 0, 0], 2451545, ECSS_LEVELS.high)).toBeGreaterThan(0);
+    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE + 1e3, 0, 0], jd2(2451545), ECSS_LEVELS.high)).toBe(0);
+    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE - 1e3, 0, 0], jd2(2451545), ECSS_LEVELS.high)).toBeGreaterThan(0);
   });
 });
 
@@ -237,7 +237,7 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
   const cases = fixture.spheres.map((s) => {
     const start = meanStart(elementsFromRecord(s.elements as OmmRecord));
     const actual = jdOf(`${s.decay}T12:00:00Z`) - start.jd;
-    const run = (activity: Activity) => propagate(start.r, start.v, start.jd, {
+    const run = (activity: Activity) => propagate(start.r, start.v, jd2(start.jd), {
       method: 'mean', duration: 3 * 365 * 86400, forces: { ...ALL_FORCES, activity },
       spacecraft: { mass: s.mass, area: Math.PI * (s.diameter / 2) ** 2, cd: 2.2, cr: 1.3 },
     }).lifetime;

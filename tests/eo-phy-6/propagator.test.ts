@@ -22,30 +22,22 @@
  * `acceleration()` force by force on the equator's axes, where gravity
  * cannot hide a small force's last bit.
  *
- * (c) How many times each Cowell case calls the force model (`deriv`, one
- * `acceleration()` each), counted through a pass-through wrapper on
- * forces.ts. A measure for KPI-11 (EQ-9's FSAL would lower it): reported,
- * and gated on nothing: an identical-output change that calls the forces
- * another way must still pass. Calls above seven a step are rejected steps.
+ * (c) How many steps each case takes, as the core reports them (`steps`). A
+ * measure for KPI-11: reported, and gated on nothing. W-O retired the
+ * counts of `acceleration()` calls (through a `vi.mock` of the old
+ * forces.ts) and the hex records of `acceleration()` and of
+ * `gravityAcceleration()`, with those functions; the references of both are
+ * re-recorded by W-O's Task 4.
  */
-import { describe, expect, it, vi } from 'vitest';
-import { propagate, type OrbitSample, type PropagationOptions, type PropagationResult } from '../../src/physics/propagator/propagate';
-import { acceleration, gravityAcceleration, ALL_FORCES, type ForceModel, type Spacecraft } from '../../src/physics/propagator/forces';
-import { ECSS_LEVELS } from '../../src/physics/propagator/activity';
-import type { V3 } from '../../src/physics/propagator/ephemeris';
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_FORCES, ECSS_LEVELS, propagate,
+  type ForceModel, type OrbitSample, type PropagationOptions, type PropagationResult, type Spacecraft, type V3,
+} from '../../src/astro/propagate';
+import { jd2 } from '../../src/astro/base/time';
 import { MU_EARTH, R_EARTH } from '../../src/physics/constants';
-import { RECORDING, hex, hexDeep, sha256, writeReference } from './harness';
+import { RECORDING, hex, sha256, writeReference } from './harness';
 import REF from './ref/propagator.json';
-
-// (c): every call of the force model counted, its result passed through untouched
-const counter = vi.hoisted(() => ({ calls: 0 }));
-vi.mock('../../src/physics/propagator/forces', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../src/physics/propagator/forces')>();
-  return {
-    ...real,
-    acceleration: (...args: Parameters<typeof real.acceleration>) => { counter.calls++; return real.acceleration(...args); },
-  };
-});
 
 const DEG = Math.PI / 180;
 /** 2026-09-25 0h UT, as tests/propagator.test.ts */
@@ -108,10 +100,9 @@ interface Recorded {
   last: string[];
   samples?: string[][];
   progress?: string[];
-  derivCalls: number;
 }
 
-async function record(c: Case, result: PropagationResult, derivCalls: number): Promise<Recorded> {
+async function record(c: Case, result: PropagationResult): Promise<Recorded> {
   const rows = result.samples.map((s) => FIELDS.map((f) => hex(s[f])));
   const whole = { samples: rows, steps: result.steps, lifetime: result.lifetime === null ? null : hex(result.lifetime) };
   return {
@@ -123,75 +114,24 @@ async function record(c: Case, result: PropagationResult, derivCalls: number): P
     last: rows[rows.length - 1],
     ...(rows.length <= FULL ? { samples: rows } : {}),
     ...(c.progress ? { progress: c.progress } : {}),
-    derivCalls,
   };
 }
 
-const ref = REF as unknown as { cases: Record<string, Recorded>; acceleration: Record<string, unknown>; forceByForce: Record<string, unknown> };
+const ref = REF as unknown as { cases: Record<string, Recorded & { derivCalls: number }> };
 const runs: Record<string, Recorded> = {};
 const seconds: Record<string, number> = {};
-
-/** `acceleration()` and gravity alone at the equatorial states, z = ±0 and vz = ±0, in hex. */
-function equatorialAccelerations(): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [name, z] of [['plus', 0], ['minus', -0]] as const) {
-    for (const [at, r, v] of [['x', [rEq, 0, z], [0, vEq, z]], ['y', [0, rEq, z], [-vEq, 0, z]]] as const) {
-      out[`${name}-${at}`] = hexDeep({
-        acceleration: acceleration(r as V3, v as V3, JD, EQUATORIAL, SC),
-        gravityJ2: gravityAcceleration(r as V3, true, false),
-        gravityJ2J4: gravityAcceleration(r as V3, true, true),
-      });
-    }
-  }
-  // the non-finite force itself: A/m = ∞ in drag and sunlight (NaN by position)
-  out['mass0-all-forces'] = hexDeep(acceleration(leo.r, leo.v, JD, ALL_FORCES, { ...SC, mass: 0 }));
-  return out;
-}
-
-/**
- * `acceleration()` with one force at a time, at four points on the equator's
- * axes: there the central term's and J2's other two components are exactly
- * ±0, so each force shows in them at its own resolution instead of being lost
- * in the rounding of gravity's (a 1-ulp change of P_SUN moves no trajectory,
- * but moves these).
- */
-function forceByForce(): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  const points: [string, V3, V3][] = [
-    ['+x', [rEq, 0, 0], [0, vEq, 0]], ['-x', [-rEq, 0, 0], [0, -vEq, 0]],
-    ['+y', [0, rEq, 0], [-vEq, 0, 0]], ['-y', [0, -rEq, 0], [vEq, 0, 0]],
-  ];
-  const alone: [string, Partial<ForceModel>][] = [['gravity', {}], ['j2', { j2: true }], ['j3j4', { j3j4: true }], ['drag', { drag: true }],
-    ['sun', { sun: true }], ['moon', { moon: true }], ['srp', { srp: true }]];
-  for (const [at, r, v] of points) {
-    for (const [name, on] of alone) out[`${name}${at}`] = hexDeep(acceleration(r, v, JD, { ...NONE, ...on }, SC));
-  }
-  return out;
-}
 
 describe('EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base', () => {
   it.each(cases().map((c) => [c.id] as const))('%s', async (id) => {
     const c = cases().find((x) => x.id === id)!;
-    counter.calls = 0;
     const t0 = performance.now();
-    const result = propagate(c.r, c.v, JD, c.options);
+    const result = propagate(c.r, c.v, jd2(JD), c.options);
     seconds[id] = (performance.now() - t0) / 1000;
-    runs[id] = await record(c, result, counter.calls);
+    runs[id] = await record(c, result);
     if (RECORDING) return;
-    const { derivCalls: _measure, ...got } = runs[id];
     const { derivCalls: _base, ...want } = ref.cases[id];
-    expect(got).toEqual(want);
+    expect(runs[id]).toEqual(want);
   }, 120_000);
-
-  it('acceleration() at z = ±0, vz = ±0 (the sign of every zero)', () => {
-    if (RECORDING) return;
-    expect(equatorialAccelerations()).toEqual(ref.acceleration);
-  });
-
-  it('acceleration() force by force, where gravity leaves the other components at ±0', () => {
-    if (RECORDING) return;
-    expect(forceByForce()).toEqual(ref.forceByForce);
-  });
 
   it('the plan\'s cases are all here, and the special ones do what they are for', () => {
     if (RECORDING) return;
@@ -208,18 +148,15 @@ describe('EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base', () => {
   });
 });
 
-describe('EO-PHY-6 (c): deriv calls, a measure (KPI-11), not an equality gate', () => {
-  it('counts every case\'s force-model calls', async () => {
+describe('EO-PHY-6 (c): steps, a measure (KPI-11), not an equality gate', () => {
+  it('counts every case\'s steps', async () => {
     if (RECORDING) {
-      await writeReference('propagator.json', { cases: runs, acceleration: equatorialAccelerations(), forceByForce: forceByForce() });
+      await writeReference('propagator.json', { cases: runs });
       return;
     }
     if (Object.keys(runs).length === 0) return; // run alone (-t): nothing measured
-    const table = Object.entries(runs).map(([id, r]) => ({ id, steps: r.steps, derivCalls: r.derivCalls, base: ref.cases[id].derivCalls, s: +seconds[id].toFixed(2) }));
-    console.info(`EO-PHY-6 (c) deriv calls:\n${table.map((r) => `${r.id}\t${r.steps} steps\t${r.derivCalls} calls (base ${r.base})\t${r.s} s`).join('\n')}`);
-    // a measure only: an identical-output change may call the forces another way (EQ-9's allocation-free
-    // variant would count 0 here) and must still pass; a count of 0 is only flagged
-    for (const r of table) if (r.base > 0 && r.derivCalls === 0) console.warn(`EO-PHY-6 (c): ${r.id} no longer calls acceleration(); count deriv another way`);
+    const table = Object.entries(runs).map(([id, r]) => ({ id, steps: r.steps, base: ref.cases[id].steps, s: +seconds[id].toFixed(2) }));
+    console.info(`EO-PHY-6 (c) steps:\n${table.map((r) => `${r.id}\t${r.steps} steps (base ${r.base})\t${r.s} s`).join('\n')}`);
     expect(table.length).toBe(Object.keys(ref.cases).length);
   });
 });

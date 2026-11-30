@@ -42,7 +42,7 @@ import { appBuildId } from '../src/build-info';
 import { CURRICULUM_KINDS, isCaseLesson, isDesignLesson, isFlightLesson, type CaseLesson, type Lesson, type LocalText } from '../src/lessons/types';
 import { gradeCaseLesson } from '../src/lessons/case-grader';
 import { caseKey, caseWorksheet, cz5bNumbers, cz5bStormNumbers } from '../src/worksheets/cases';
-import { measuredActivity, type SolarDaily } from '../src/physics/propagator/activity';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
 import HISTORY from '../src/data/solar-daily.json';
 import { setLang } from '../src/i18n';
 import type { MissionState } from '../src/config/mission-file';

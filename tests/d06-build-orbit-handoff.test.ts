@@ -18,7 +18,7 @@ import { handoffOrbit, playgroundLifetimeCraft } from '../src/orbit/playground-m
 import { craftFromHandoff, craftProblem, deltaVAvailable } from '../src/orbit/budget';
 import { apsidesToAE, nodeLocalTime, orbitFacts, stateAt, sunSynchronousInclination } from '../src/orbit/kepler';
 import { tumblingBoxArea } from '../src/orbit/reentry';
-import { spacecraftFor } from '../src/physics/propagator/spacecraft';
+import { spacecraftFor } from '../src/orbit/spacecraft';
 import { SATELLITES, satelliteById } from '../src/data/satellites';
 import { DEG, G0, MU_EARTH, R_EARTH } from '../src/physics/constants';
 import type { SatelliteKind, SatelliteSpec } from '../src/types';

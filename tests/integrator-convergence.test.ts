@@ -5,9 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { rk4Step, type PointState } from '../src/physics/integrator';
-import { propagate } from '../src/physics/propagator/propagate';
-import { ECSS_LEVELS } from '../src/physics/propagator/activity';
-import type { ForceModel } from '../src/physics/propagator/forces';
+import { ECSS_LEVELS, propagate, type ForceModel } from '../src/astro/propagate';
+import { jd2 } from '../src/astro/base/time';
 import { MU_EARTH } from '../src/physics/constants';
 import { Simulation } from '../src/physics/simulation';
 import { DEFAULT_GUIDANCE, DEFAULT_FAILURE } from '../src/physics/defaults';
@@ -85,7 +84,7 @@ describe('integrator against exact solutions', () => {
     const vc = Math.sqrt(MU_EARTH / a);
     const forces: ForceModel = { j2: false, j3j4: false, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate };
     const err = (tolerance: number) => {
-      const res = propagate([a, 0, 0], [0, vc * Math.cos(0.9), vc * Math.sin(0.9)], 2461310.5, {
+      const res = propagate([a, 0, 0], [0, vc * Math.cos(0.9), vc * Math.sin(0.9)], jd2(2461310.5), {
         method: 'cowell', duration: 43200, forces, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 4, tolerance,
       });
       return Math.abs(res.samples[res.samples.length - 1].a - a);

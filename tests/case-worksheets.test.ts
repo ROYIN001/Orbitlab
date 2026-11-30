@@ -9,7 +9,7 @@ import { CASE_IDS, CZ5B_SPACE_WEATHER, caseKey, caseWorksheet, cz5bNumbers, cz5b
 import { CASE_CHOICE_ITEMS, CASE_ITEM_IDS, CZ5B_CASE_STAGE } from '../src/worksheets/case-ids';
 import { letterOf } from '../src/worksheets/bank-items';
 import { answerKeyHtml, worksheetsHtml } from '../src/worksheets/html';
-import { kpToAp, measuredActivity, type SolarDaily } from '../src/physics/propagator/activity';
+import { kpToAp, measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
 import { CZ5B_STAGES } from '../src/data/cz5b';
 import { predictReentry, tumblingCylinderArea } from '../src/orbit/reentry';
 import HISTORY from '../src/data/solar-daily.json';

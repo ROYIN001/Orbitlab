@@ -33,7 +33,7 @@
  *   value **plus its 10 m/s reading error**, the mean-element lifetime at
  *   ECSS's moderate level must be **at most 25 years**. Hull gives neither
  *   C_D, inclination nor year ("depending on … launch year"): C_D 2.2 (the
- *   free-molecular value src/physics/propagator/spacecraft.ts uses), 55°
+ *   free-molecular value src/orbit/spacecraft.ts uses), 55°
  *   (FireSat II's orbit in the same chapter, §30.6.1), 2026-01-01.
  * - **V-V3**, IADC Space Debris Mitigation Guidelines, IADC-02-01 Rev. 4,
  *   §5.3.1.1, doc p. 13, as UN A/AC.105/C.1/2025/CRP.9
@@ -86,10 +86,8 @@ import { deorbit, hohmannDv, isPlan } from '../src/orbit/maneuvers';
 import type { Orbit } from '../src/orbit/kepler';
 import { SATELLITES } from '../src/data/satellites';
 import { DEG, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
-import { propagate } from '../src/physics/propagator/propagate';
-import { airDensity } from '../src/physics/propagator/density';
-import { ALL_FORCES } from '../src/physics/propagator/forces';
-import { ECSS_LEVELS } from '../src/physics/propagator/activity';
+import { ALL_FORCES, ECSS_LEVELS, airDensity, propagate } from '../src/astro/propagate';
+import { jd2 } from '../src/astro/base/time';
 
 const KM = 1000;
 /** 2026-01-01 00:00 UTC */
@@ -147,7 +145,7 @@ describe('V-V2b: lowered to re-enter within 25 years (Hull, Fig. 30.2-1, through
     // the perigee of the ellipse with that speed at r: v² r (r + rp) = 2 μ rp
     const rp = (vApogee * vApogee * r * r) / (2 * MU_EARTH - vApogee * vApogee * r);
     expect(perigeeLowerDv(hKm * KM, rp - R_EARTH)).toBeCloseTo(dv, 6);
-    const res = propagate([r, 0, 0], [0, vApogee * Math.cos(inclination), vApogee * Math.sin(inclination)], JD, {
+    const res = propagate([r, 0, 0], [0, vApogee * Math.cos(inclination), vApogee * Math.sin(inclination)], jd2(JD), {
       method: 'mean', duration: 25 * YEAR, forces: { ...ALL_FORCES, activity: ECSS_LEVELS.moderate },
       spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
     });
@@ -250,7 +248,7 @@ describe('drag make-up', () => {
     let sum = 0;
     for (let k = 0; k < N; k++) {
       const th = (2 * Math.PI * (k + 0.5)) / N;
-      const rho = airDensity([a * Math.cos(th), a * Math.sin(th), 0], JD, ECSS_LEVELS.moderate);
+      const rho = airDensity([a * Math.cos(th), a * Math.sin(th), 0], jd2(JD), ECSS_LEVELS.moderate);
       sum += dragForce(rho, sc.cd, sc.area, v - OMEGA_EARTH * a) / sc.mass;
     }
     const expected = (sum / N) * YEAR;
@@ -278,7 +276,7 @@ describe('drag make-up', () => {
         const v = Math.hypot(vRad, vTan);
         // the air turns with the Earth: it takes ω·r off the transverse speed
         const vr = Math.hypot(vRad, vTan - OMEGA_EARTH * r), along = (vRad * vRad + vTan * (vTan - OMEGA_EARTH * r)) / v;
-        sum += (0.5 * airDensity(pos, JD, ECSS_LEVELS.moderate) * sc.cd * (sc.area / sc.mass) * vr * along);
+        sum += (0.5 * airDensity(pos, jd2(JD), ECSS_LEVELS.moderate) * sc.cd * (sc.area / sc.mass) * vr * along);
       }
       const impulse = (sum / N) * YEAR;
       expect(Math.abs(dragMakeupPerYear(o, sc, ECSS_LEVELS.moderate) / impulse - 1), `perigee ${hp} km, apogee ${ha} km`).toBeLessThan(0.01);
