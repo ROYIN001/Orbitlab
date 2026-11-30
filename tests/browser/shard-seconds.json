@@ -6,6 +6,9 @@
     "units": "Seconds, each a positive whole number."
   },
   "af2-soundtrack-sound-off": 120,
+  "af3-home-globe-release": 150,
+  "af4-import-offline": 90,
+  "af5-button-names": 150,
   "af9-link-limit": 90,
   "bench-a11y": 12,
   "build-legacy-ratings": 25,
@@ -17,6 +20,7 @@
   "fx8-context-loss": 238,
   "gesture-ownership": 18,
   "i18n-loader": 180,
+  "keys-behind-dialogs": 150,
   "launch-explore": 105,
   "learner-profiles": 207,
   "legacy-media-migration": 28,

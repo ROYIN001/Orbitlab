@@ -65,6 +65,12 @@ export class HomeGlobe {
     this.label.textContent = name;
   }
 
+  /** AF-3 (M-PLATFORM-084): the globe is let go: its view, its context and its canvas, and the station's name. */
+  dispose(): void {
+    this.view.dispose();
+    this.label.remove();
+  }
+
   show(on: boolean): void {
     this.canvas.hidden = !on;
     if (!on) this.label.hidden = true;

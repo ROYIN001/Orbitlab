@@ -12,7 +12,7 @@
  * physics is `position / 1e6`.
  */
 import * as THREE from 'three';
-import { createWebGLRenderer, unseen } from './webgl-renderer';
+import { createWebGLRenderer, releaseWebGLRenderer, unseen } from './webgl-renderer';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -235,6 +235,30 @@ export class OrbitView {
     }, { passive: false });
     canvas.addEventListener('dblclick', () => this.frameOrbit());
     canvas.addEventListener('keydown', (e) => this.onKey(e));
+  }
+
+  /**
+   * AF-3 (M-PLATFORM-084): let the view go for good. Every geometry, material
+   * and label texture it made is freed, its WebGL context is given back to the
+   * browser and its canvas leaves the page. The Earth's maps are not disposed:
+   * they are the launch scene's too, which would have to upload them again.
+   */
+  dispose(): void {
+    const shared = new Set<unknown>([this.earthMat.uniforms.dayMap.value, this.earthMat.uniforms.nightMap.value]);
+    const materials = new Set<THREE.Material>();
+    this.scene.traverse((o) => {
+      const { geometry, material } = o as THREE.Object3D & { geometry?: THREE.BufferGeometry; material?: THREE.Material | THREE.Material[] };
+      geometry?.dispose();
+      for (const m of Array.isArray(material) ? material : material ? [material] : []) materials.add(m);
+    });
+    for (const m of materials) {
+      const map = (m as THREE.Material & { map?: THREE.Texture | null }).map;
+      if (map && !shared.has(map)) map.dispose();
+      m.dispose();
+    }
+    this.scene.clear();
+    releaseWebGLRenderer(this.renderer);
+    this.canvas.remove();
   }
 
   setOptions(options: Partial<OrbitViewOptions>): void {

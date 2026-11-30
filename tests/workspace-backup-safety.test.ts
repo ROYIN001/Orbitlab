@@ -153,3 +153,59 @@ describe('R1.6 PR6: visit-only mode never deletes the real profile\'s audio (M-P
     expect(env.deleted).toEqual([other.id]); expect(env.disk.values.has(profileStorageKey(other.id))).toBe(false); r.close();
   });
 });
+
+describe('AF-4: an imported profile always starts offline (M-PLATFORM-085)', () => {
+  const archiveWith = (values: Record<string, string>) => JSON.stringify({
+    format: 'orbitlab.workspace', version: 1, exportedAt: '2026-11-29T00:00:00.000Z',
+    profiles: [{ id: 'theirs', name: 'Theirs', values }], media: { included: false, reason: 'separate-binary-export' },
+  });
+
+  it('a value "online" comes out offline, with a flag saying it was reset', async () => {
+    const { checkedImportValues } = await import('../src/workspace/archive');
+    const checked = checkedImportValues({ 'orbitlab.dataMode': 'online', 'orbitlab.lang': 'th' });
+    expect(checked.values['orbitlab.dataMode']).toBe('offline');
+    expect(checked.dataModeReset).toBe(true);
+    expect(checked.quarantined).toBe(false);
+  });
+
+  it('a value the app does not know is dropped, not quarantined; "offline" is kept as it is', async () => {
+    const { checkedImportValues, workspaceImportWarnings } = await import('../src/workspace/archive');
+    const odd = checkedImportValues({ 'orbitlab.dataMode': 'satellite' });
+    expect(odd.values).toEqual({});
+    expect(odd.dataModeReset).toBe(false);
+    expect(odd.quarantined).toBe(false);
+    expect(workspaceImportWarnings(await parseWorkspaceArchive(archiveWith({ 'orbitlab.dataMode': 'satellite' })))).toMatchObject({ quarantinedValues: 0, dataModeReset: false });
+    const offline = checkedImportValues({ 'orbitlab.dataMode': 'offline' });
+    expect(offline.values).toEqual({ 'orbitlab.dataMode': 'offline' });
+    expect(offline.dataModeReset).toBe(false);
+  });
+
+  it('an archive without the key comes out byte for byte as before', async () => {
+    const { checkedImportValues } = await import('../src/workspace/archive');
+    // the fixture's own settings (its old mission, lessons and designs are quarantined, as before, and left out here)
+    const saved = JSON.parse(mainProfileBytes).profiles[0].values as Record<string, string>;
+    const values = Object.fromEntries(Object.entries(saved).filter(([k]) => !['orbitlab.mission', 'orbitlab.lessons', 'orbitlab.designs'].includes(k)));
+    expect(Object.keys(values)).toEqual(['orbitlab.student', 'orbitlab.build.satellite.v1', 'orbitlab.notation', 'orbitlab.lang']);
+    const checked = checkedImportValues(values);
+    expect(JSON.stringify(checked.values)).toBe(JSON.stringify(values));
+    expect(checked.quarantined).toBe(false);
+    expect(checked.dataModeReset).toBe(false);
+  });
+
+  it('the preview says so, and importing as a new profile or over one (replace or keep) never stores "online"', async () => {
+    const { workspaceImportWarnings } = await import('../src/workspace/archive');
+    const text = archiveWith({ 'orbitlab.dataMode': 'online' });
+    expect(workspaceImportWarnings(await parseWorkspaceArchive(text))).toMatchObject({ dataModeReset: true, quarantinedValues: 0 });
+    const repo = await setup().repo().initialize();
+    const created = await repo.importArchive(text, { name: 'New' });
+    expect(repo.read(created.id).values['orbitlab.dataMode']).toBe('offline');
+    const all = await repo.importProfiles(text);
+    expect(repo.read(all[0].id).values['orbitlab.dataMode']).toBe('offline');
+    const target = await repo.importArchive(archiveWith({ 'orbitlab.lang': 'en' }), { name: 'Mine' });
+    await repo.importArchive(text, { targetId: target.id, mode: 'replace' });
+    expect(repo.read(target.id).values['orbitlab.dataMode']).toBe('offline');
+    const kept = await repo.importArchive(archiveWith({ 'orbitlab.lang': 'en' }), { name: 'Kept' });
+    await repo.importArchive(text, { targetId: kept.id, mode: 'keep' });
+    expect(repo.read(kept.id).values['orbitlab.dataMode']).not.toBe('online');
+  });
+});
