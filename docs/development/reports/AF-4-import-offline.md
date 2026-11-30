@@ -55,7 +55,16 @@ The plan named a step in `project-backups.mjs`; that journey imports the My Work
 
 ## Size
 
-`npm run budget`: ok. Precache code 11,176.7 of 11,177.0 kB on this branch (11,176.8 before the review's rewording) (main `0dc3a34`: 11,176.1). Measured on each audit-fix branch alone: AF-1 11,176.1, AF-2 11,176.3, AF-3 11,176.6, AF-4 11,176.8. Each fits alone; **together they do not** (+1.4 kB against 0.9 kB of room), and the later packages add strings too. No ceiling is raised in this package (D-38); the question is put to the owner.
+Measured on each audit-fix branch alone, against main `0dc3a34` (11,176.1 kB): AF-1 11,176.1, AF-2 11,176.3, AF-3 11,176.6, AF-4 11,176.7 kB of precache code. Each fitted under 11,177 alone; together they did not. The owner chose on 2026-11-30 ("1ก 2ก"): the pull request that crosses raises the ceiling to its measured size rounded up to the next kB, with D-38's four parts, and the owner is asked again before it merges.
+
+After AF-1 to AF-3 merged (main `849b066d`, 11,176,884 B), this branch merged with main measures **11,177,565 B (+681 B)**: over 11,177. So this pull request raises, in `budgets.json` with the reason written in `_notes`:
+
+| Group | Ceiling before | Ceiling after | Measured |
+|---|---|---|---|
+| precache code | 11,177 kB | 11,178 kB | 11,177.6 kB |
+| precache (total) | 12,576 kB | 12,577 kB | 12,296.3 kB |
+
+The total rises with it because the two split ceilings must add up to no more than it (`tests/bundle-budget.test.ts`); the data side is unchanged. D-38's four parts: the measured size (above); the feature and package (AF-4, M-PLATFORM-085: the import's data-mode check, the preview line and its strings); the named offset (EQ-8, M-PLATFORM-033, whose T-1 freed 4,022.4 kB of this group on 2026-11-28); the owner's approval (chat, 2026-11-30, "1ก", and asked again before this pull request merges). `npm run budget`: ok after the raise; `tests/bundle-budget.test.ts` 8 of 8.
 
 ## Second agent (D-25)
 
