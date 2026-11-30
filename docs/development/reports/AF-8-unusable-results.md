@@ -66,5 +66,6 @@ Confirmed 4 of 4; 2 fixed, 2 kept with the reason above.
 
 ## Checks
 
-- `npm run typecheck`: clean. `npm run build`: built. `npm run budget`: precache code 11,177.0 kB on main `21d5270a` with this change (main 11,176.3): over its ceiling by under 0.1 kB; `th-*.js` 764.0 of 764 (no Thai string added). The raise is made when the pull request is rebased on the packages merged before it, with D-38's four parts, as the owner chose on 2026-11-30 ("1ก").
+- `npm run typecheck`: clean. `npm run build`: built.
+- `npm run budget`: on main with AF-1 to AF-7 (main `30e3735e` and AF-7, #290) the precache code is 11,178,902 B; with AF-8 **11,179,659 B (+757 B)**, over the 11,179 kB ceiling set by AF-6. Raised in `budgets.json` with D-38's four parts in `_notes`: precache code 11,179 → 11,180 kB and the precache total 12,578 → 12,579 kB; named offset EQ-8; the owner's approval in chat on 2026-11-30, "อนุมัติทั้งสาม" (AF-6, AF-8 and AF-9's raises). `th-*.js` 764.0 of 764 (no Thai string added). `tests/bundle-budget.test.ts` 8 of 8.
 - No physics result changed: no fingerprint, golden or baseline moved.
