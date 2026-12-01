@@ -8,6 +8,8 @@ Task 4 of [S20-WO](../plan/S20-WO.md) §7. Each row gives:
 
 **Nothing in this table has been re-recorded yet.** The tests below fail on the branch as it stands (CI run 46357612152 on `c40b2ebe`, PR #287), and they stay failing until the owner signs.
 
+**Signed and done (2026-12-01).** The owner signed every row on 2026-11-30 ("3.ก") and answered the last open choices on 2026-12-01 (docs/DECISIONS.md, "Decided 2026-12-01"). Every row is now re-recorded or rewritten on `claude/s20-wo`; rows 1, 3 and 5 at `6104d38` and `66390e1`, after main (`3993d3a`) was merged in. CI run on `66390e1` is green.
+
 ## 1. Tests that move, and what re-recording means for each
 
 | # | Test | Old | New | Why it moves | On signature |
@@ -49,6 +51,8 @@ Two conclusions:
 - **`tests/heavy/reentry-agencies.test.ts`, "not decided" in §4, passes as it stands.** Nothing in it is re-recorded.
 
 The commits after `824c8c2d` change only reports and tests. Those that may still come before the merge change only tests, data and labels, so D-64 lets this run stand for the merge's head. Any later change to a physics file would need a new run.
+
+**A second run, after main was merged in (2026-12-01).** Merging main `3993d3a` brought AF-8's change to `src/physics/monte-carlo-job.ts` (a worker that dies before answering, three in a row, ends a Monte Carlo set as failed), a path D-64's content hash covers, so the run above no longer stood. On the owner's "ก" of 2026-12-01 it was run again, once, beyond the track's four (S20 §7 item 7): run 46642901056 ("Heavy suites", `suite: both`, on `6104d38`, 12:06 to 13:08 UTC) passed all 42 jobs. The commit after it, `66390e1`, changes only tests and documents, so D-64 lets this run stand for the merge's head.
 
 ## 4. The known gap
 
