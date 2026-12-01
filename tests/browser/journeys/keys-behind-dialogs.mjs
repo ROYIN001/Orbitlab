@@ -30,12 +30,13 @@ export default async function keysBehindDialogs(t) {
     await app.mcp('launch_mission', {});
     await t.until(async () => (await app.mcp('read_flight_state')).headTimeS > 2, { timeoutMs: 60_000 });
     await app.mcp('control_playback', { action: 'pause' });
-    // The worker delivers the time asked for before the pause after it, and the
-    // live cursor follows only in the app's next frame (pausedFlightSettles).
-    // A fixed 500 ms was shorter than a frame on the runners' software GPU: the
-    // state compared against was taken before that frame, which came while the
-    // first dialog was open, so the cursor moved 0.5 s "behind the dialog" with
-    // no key reaching the page (Pages 46534965386, 46683789658).
+    // The live cursor follows the recorded head only in the app's next frame,
+    // and a worker reply asked for before the pause may still arrive after it
+    // (pausedFlightSettles waits for both). A fixed 500 ms was shorter than a
+    // frame on the runners' software GPU: the state compared against was taken
+    // before that frame, which came while the first dialog was open, so the
+    // cursor moved 0.5 s to the head "behind the dialog" with no key reaching
+    // the page (Pages 46534965386, 46683789658).
     await pausedFlightSettles(t, app);
     const openers = [
       ['Work', '#btn-work', '#work-dialog'],
