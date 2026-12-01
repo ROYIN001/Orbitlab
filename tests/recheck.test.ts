@@ -56,6 +56,20 @@
  *   | lifetime | sat.lifetime                                          | 0.1 % relative                    |
  *   | flag     | sat.disposal25y                                       | exact                             |
  *
+ * A MISS RECORDED BY W-O, 2026-12-01 (the S20 track's re-baseline of the
+ * Orbit propagator; the owner's signature of row 3 of
+ * docs/development/reports/W-O-rerecord.md and "3.ก" of 2026-12-01,
+ * docs/DECISIONS.md, "Decided 2026-12-01"): the imager's design record
+ * (class-theos) now re-checks as `differs`. Its sat.dvMargin moves by 1.65e-9
+ * relative against the closed kind's 1e-9, because the Δv kept for drag is
+ * worked out from the density at the point the new propagator's frames give;
+ * its sat.lifetime moves by 2.7e-7 relative, inside its 0.1 %. The figure on
+ * the page (one decimal) is unchanged. Only that record's `sat.*` entries and
+ * its status were re-recorded in expected.json; the results file and every
+ * flight record are as written in 2026-10. The table is not loosened; whether
+ * sat.dvMargin should have a tolerance of its own is a separate question,
+ * after W-O.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference
@@ -184,7 +198,7 @@ describe('the re-check fixtures (T02)', () => {
       ['class-abort', 'passed+last', 'flight', 'match', 'pass', 'pass', 0, false],
       ['class-power', 'passed', 'design', 'borderline', 'pass', 'pass', 0, false],
       ['class-power', 'last', 'design', 'match', 'fail', 'fail', 0, false],
-      ['class-theos', 'passed+last', 'design', 'match', 'pass', 'pass', 0, false],
+      ['class-theos', 'passed+last', 'design', 'differs', 'pass', 'pass', 0, false],
     ]);
     // the borderline is the typed period, 0.0004 min inside its band's edge; the abort was journaled
     expect(expected.records[0].criteria.find((c) => c.id === 'c3')).toMatchObject({ status: 'borderline' });
@@ -214,7 +228,8 @@ describe('the re-check fixtures (T02)', () => {
     const tool = createLessonTools(host()).find((x) => x.name === 'check_results')!;
     expect(tool.annotations.readOnlyHint).toBe(true);
     const out = JSON.parse(JSON.stringify(await tool.execute({ results: [results], lessons: scenario, names: [RESULTS_NAME] }))) as ResultsCheck & { counts: Record<string, number>; lessonFileIssues: string[] };
-    expect(out.counts).toEqual({ match: 4, borderline: 2, differs: 0, cannotRefly: 0 });
+    // W-O's recorded miss (header): the imager's sat.dvMargin, 1.65e-9 relative against its 1e-9
+    expect(out.counts).toEqual({ match: 3, borderline: 2, differs: 1, cannotRefly: 0 });
     expect(out.lessonFileIssues).toEqual([]);
     expect(misses(out, expected)).toEqual([]);
     // Node against the Node that wrote the fixture: nothing may move at all
@@ -234,6 +249,6 @@ describe('the re-check fixtures (T02)', () => {
     // a lesson file the page opened earlier stands in for the one not given
     const withCustom = { ...host(), catalogue: () => allLessons([...scenarioLessons(), ...designLessons()]) };
     const again = await createLessonTools(withCustom).find((x) => x.name === 'check_results')!.execute({ results: [results] }) as ResultsCheck;
-    expect(again.records.map((r) => r.status)).toEqual(['borderline', 'match', 'match', 'borderline', 'match', 'match']);
+    expect(again.records.map((r) => r.status)).toEqual(['borderline', 'match', 'match', 'borderline', 'match', 'differs']);
   }, 120_000);
 });

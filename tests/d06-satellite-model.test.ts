@@ -53,8 +53,8 @@ import { diffractionGsd, imagingDataRate, offNadirGsd } from '../src/orbit/imagi
 import { dishGain, footprintAngle, groundSampleDistance, swathWidth } from '../src/orbit/applications';
 import { DEFAULT_ACTIVITY_LEVEL, DESIGN_ACTIVITY_LEVELS, levelActivity, perigeeDensity } from '../src/orbit/satellite-air';
 import { lifetimeSpacecraft, parseHandoff } from '../src/orbit/handoff';
-import { airDensity } from '../src/physics/propagator/density';
-import { ECSS_LEVELS } from '../src/physics/propagator/activity';
+import { ECSS_LEVELS, airDensity } from '../src/astro/propagate';
+import { jd2 } from '../src/astro/base/time';
 import { DEG, R_EARTH } from '../src/physics/constants';
 
 const JD = 2461314.5; // 2026-10-01 00:00 UTC
@@ -63,7 +63,7 @@ describe('the air a design is read in', () => {
   it('is NRLMSISE-00 at the perigee, at a fixed ECSS level, moderate unless asked', () => {
     const o = designOrbit(designFromTemplate('theos2', 'x', 'x').orbit, JD);
     const { r } = stateAt(o, 0, true);
-    for (const level of DESIGN_ACTIVITY_LEVELS) expect(perigeeDensity(o, level)).toBe(airDensity([r.x, r.y, r.z], JD, ECSS_LEVELS[level]));
+    for (const level of DESIGN_ACTIVITY_LEVELS) expect(perigeeDensity(o, level)).toBe(airDensity([r.x, r.y, r.z], jd2(JD), ECSS_LEVELS[level]));
     expect(perigeeDensity(o, 'low')).toBeLessThan(perigeeDensity(o, 'moderate'));
     expect(perigeeDensity(o, 'moderate')).toBeLessThan(perigeeDensity(o, 'high'));
     expect(DEFAULT_ACTIVITY_LEVEL).toBe('moderate');

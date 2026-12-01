@@ -1,82 +1,27 @@
 /**
- * The Sun's activity and the geomagnetic field as the density reads them
- * (roadmap R05, P2.5): for each UT day, what NRLMSISE-00 asks for — the
- * previous day's 10.7 cm solar radio flux F10.7, its 81-day mean centred on
- * the day, and the day's planetary Ap — either held at one of ECSS's standard
- * levels, or measured day by day, then forecast by NOAA, then, beyond the
- * forecast, the Sun's mean cycle.
+ * The measured solar and geomagnetic series the long-term propagator reads
+ * (roadmap R05, P2.5), built from files and the space-weather dataset: GFZ's
+ * daily observed F10.7 and Ap since 1954 (src/data/solar-daily.json, loaded
+ * when first asked for), the months after them from NOAA SWPC's observed
+ * monthly flux and the last thirty days' daily flux, the daily Ap of the last
+ * week from SWPC's 3-hourly Kp, SWPC's monthly forecast of the flux (expected,
+ * or the high or low side of its range) to the end of the forecast, and
+ * beyond it, and for the Ap wherever none is measured, the mean of solar
+ * cycles 19 to 24 month by month from their minima (with its spread across
+ * them for the high and low sides), taken to repeat from cycle 25's minimum,
+ * eleven years at a time.
  *
- * The measured series is built from
- *
- * - GFZ's daily observed F10.7 and Ap since 1954 (src/data/solar-daily.json,
- *   loaded when first asked for), fixed at the build;
- * - the months after them from NOAA SWPC's observed monthly flux, and the
- *   last thirty days' daily flux (the space-weather dataset, offline from its
- *   snapshot, online from SWPC);
- * - the daily Ap of the last week from SWPC's 3-hourly Kp;
- * - SWPC's monthly forecast of the flux (expected, or the high or low side of
- *   its range) to the end of the forecast;
- * - beyond it, and for the Ap wherever none is measured, the mean of solar
- *   cycles 19 to 24 month by month from their minima (with its spread across
- *   them for the high and low sides), taken to repeat from cycle 25's
- *   minimum, eleven years at a time.
- *
- * Until P2.5 the series was monthly and the Ap beyond a measured week a
- * constant 13; a storm was a month's mean, and the Ap ignored the cycle.
+ * The types of an activity, ECSS's levels and the two readers `indicesAt` and
+ * `indicesOver` are in src/astro/propagate/activity.ts. These loaders read
+ * files, so they stay outside src/astro. Until P2.5 the series was monthly and
+ * the Ap beyond a measured week a constant 13; a storm was a month's mean, and
+ * the Ap ignored the cycle.
  *
  * A series is plain arrays, so it crosses to the lifetime worker as it is.
  * DOM-free; tests/activity.test.ts.
  */
-import type { SpaceWeather } from '../../provider/space-weather';
-
-/** What NRLMSISE-00 reads of the Sun and the field for a day (solar flux units, 10⁻²² W m⁻² Hz⁻¹). */
-export interface Indices {
-  /** the previous day's observed F10.7 */
-  f107: number;
-  /** the 81-day mean of the observed F10.7, centred on the day */
-  f107a: number;
-  /** the day's planetary Ap */
-  ap: number;
-}
-
-/** Indices day by day: day k (from 0 h UT of Julian date `from` + k) reads f107[k], f107a[k], ap[k]; held at the ends. */
-export interface DailyActivity { from: number; f107: number[]; f107a: number[]; ap: number[] }
-
-/** What the density reads: fixed indices or a series through time. */
-export type Activity = Indices | DailyActivity;
-
-/**
- * ECSS's levels of long-term solar and geomagnetic activity
- * (ECSS-E-ST-10-04C, 15 November 2008, Annex G): low F10.7 = F10.7avg = 65,
- * Ap = 0; moderate 140, 15; high (long-term) 250, 45 — the three its tables
- * of NRLMSISE-00 are given for.
- */
-export const ECSS_LEVELS = {
-  low: { f107: 65, f107a: 65, ap: 0 },
-  moderate: { f107: 140, f107a: 140, ap: 15 },
-  high: { f107: 250, f107a: 250, ap: 45 },
-} as const satisfies Record<string, Indices>;
-export type EcssLevel = keyof typeof ECSS_LEVELS;
-
-/** The indices at `jd`. */
-export function indicesAt(a: Activity, jd: number): Indices {
-  if (!('from' in a)) return a;
-  const n = a.f107.length;
-  const k = Math.max(0, Math.min(n - 1, Math.floor(jd - a.from)));
-  return { f107: a.f107[k], f107a: a.f107a[k], ap: a.ap[k] };
-}
-
-/** The indices' mean over the days from `jd0` to `jd1` (at least the first day's). */
-export function indicesOver(a: Activity, jd0: number, jd1: number): Indices {
-  if (!('from' in a)) return a;
-  const n = a.f107.length;
-  const k0 = Math.max(0, Math.min(n - 1, Math.floor(jd0 - a.from)));
-  const k1 = Math.max(k0 + 1, Math.min(n, Math.floor(jd1 - a.from)));
-  let f107 = 0, f107a = 0, ap = 0;
-  for (let k = k0; k < k1; k++) { f107 += a.f107[k]; f107a += a.f107a[k]; ap += a.ap[k]; }
-  const m = k1 - k0;
-  return { f107: f107 / m, f107a: f107a / m, ap: ap / m };
-}
+import type { SpaceWeather } from '../provider/space-weather';
+import type { DailyActivity } from '../astro/propagate';
 
 /**
  * The 3-hourly ap for a Kp (0 to 9 in thirds; SWPC writes 2.33 for 2+ … ):
@@ -110,7 +55,7 @@ let history: Promise<SolarDaily> | null = null;
  * A failed load is not kept: the next call loads it again (AF-7, M-ORBIT-070).
  */
 export function loadSolarDaily(): Promise<SolarDaily> {
-  return history ??= import('../../data/solar-daily.json').then((m) => m.default as SolarDaily, (error: unknown) => { history = null; throw error; });
+  return history ??= import('../data/solar-daily.json').then((m) => m.default as SolarDaily, (error: unknown) => { history = null; throw error; });
 }
 
 /**

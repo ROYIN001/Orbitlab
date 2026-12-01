@@ -25,7 +25,7 @@ import { vehicleById } from '../src/data/vehicles';
 import { orbitById } from '../src/data/orbits';
 import { validateConfigInput, type ConfigInput } from '../src/config/validation';
 import { handoffFromFlight, parseHandoff } from '../src/orbit/handoff';
-import { spacecraftFor } from '../src/physics/propagator/spacecraft';
+import { spacecraftFor } from '../src/orbit/spacecraft';
 import { localizeEventParams, satelliteName } from '../src/ui/names';
 import { setLang, t } from '../src/i18n';
 import { missionDocument } from '../src/config/mission-file';

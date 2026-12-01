@@ -1,0 +1,4 @@
+ok   run 1: 8.23 s from the post to the answer (cold start 0.32 s), lifetime 33.242 d, 35758 steps, 4 samples, 0 progress messages
+ok   run 2: 8.45 s from the post to the answer (cold start 0.32 s), lifetime 33.242 d, 35758 steps, 4 samples, 0 progress messages
+ok   run 3: 8.58 s from the post to the answer (cold start 0.32 s), lifetime 33.242 d, 35758 steps, 4 samples, 0 progress messages
+median 8.45 s of 3

@@ -14,8 +14,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { ECSS_LEVELS } from '../src/physics/propagator/activity';
-import { propagate, type PropagationResult } from '../src/physics/propagator/propagate';
+import { ECSS_LEVELS, propagate, type PropagationResult } from '../src/astro/propagate';
+import { jd2 } from '../src/astro/base/time';
 import { runLifetimeJob, type LifetimeReply, type LifetimeRequest } from '../src/physics/lifetime-job';
 
 /** A 600 km circular orbit for a year, mean elements: it stays up, so only a Stop can end it early. */
@@ -91,7 +91,7 @@ describe('runs that are not stopped are as before', () => {
     const req = request();
     const seen: number[] = [];
     const res = await runLifetimeJob(req, new AbortController().signal, (f) => seen.push(f));
-    expect(res).toEqual(propagate(req.r0, req.v0, req.jd0, req.options));
+    expect(res).toEqual(propagate(req.r0, req.v0, jd2(req.jd0), req.options));
     expect(seen.length).toBeGreaterThan(10);
     for (let k = 1; k < seen.length; k++) expect(seen[k]).toBeGreaterThan(seen[k - 1]);
   });

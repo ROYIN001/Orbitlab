@@ -1,7 +1,7 @@
 /**
  * An element set as the start of the long-term propagator (roadmap R05, for
  * M03): the position and velocity whose two-body elements are the set's mean
- * elements, so that the mean-element method (src/physics/propagator/propagate.ts)
+ * elements, so that the mean-element method (src/astro/propagate/front.ts)
  * starts from the orbit the set describes rather than from one osculating
  * point of it — for a low orbit J2 alone swings the osculating semi-major axis
  * by several kilometres a revolution, a sizeable error in a lifetime.
@@ -14,7 +14,7 @@
  */
 import { MU_EARTH } from '../physics/constants';
 import { stateFromElements, trueFromMean } from '../physics/orbital';
-import type { V3 } from '../physics/propagator/ephemeris';
+import type { V3 } from '../astro/propagate';
 import { satrecFrom } from './sgp4';
 import type { ElementSet } from './tle';
 

@@ -12,7 +12,7 @@
  * The class's figures are the catalogue's own, typical of the class and not
  * any one satellite's, so they are estimates, and said so. The cubesats
  * dispenser (it is "the dispenser, not the satellites it releases",
- * src/physics/propagator/spacecraft.ts), the Starlink stack, the crewed
+ * src/orbit/spacecraft.ts), the Starlink stack, the crewed
  * vehicles and the three historical payloads are not templates.
  *
  * TWO OF THEIR OWN, both Thai (the owner's decision, 2026-09-29):

@@ -31,7 +31,7 @@
  * DOM-free, SI units inside: W, W/m², m², s, J (1 Wh = 3600 J), rad.
  */
 import { DEG } from '../physics/constants';
-import { AU, sunPosition } from '../physics/propagator/ephemeris';
+import { AU, sunPosition } from '../physics/ephemeris-series';
 import type {
   ArrayArea, ArrayAreaInput, ArrayMount, ArrayPowerInput, BatteryInput, FlownDepthOfDischarge, PowerCore, PowerRegulation,
 } from './satellite-cores';
@@ -51,10 +51,10 @@ export type {
  * Textbooks of the 1990s and 2000s use 1367 or 1368 W/m² (SMAD 3rd ed.;
  * TU Delft; MIT 16.851; Valispace's tutorial), the value before the
  * TIM/SORCE measurements, 0.4 % higher; worked examples are checked with
- * their own figure. The propagator's sunlight pressure `P_SUN` = 4.56e-6
- * N/m² (src/physics/propagator/forces.ts) is that older 1367 W/m² over c,
- * left as it is so no lifetime changes (a 0.4 % difference in a force the
- * mean method leaves out).
+ * their own figure. The long-term propagator's sunlight pressure
+ * (`DEFAULT_CONSTANTS.radiationPressure`, src/astro/propagate/core.ts) is
+ * this 1361 W/m² over c, as it has been since the propagator moved onto the
+ * astro base (the old propagator held 1367 W/m² over c, 4.56e-6 N/m²).
  */
 export const SOLAR_FLUX_1AU = 1361;
 

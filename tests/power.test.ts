@@ -32,11 +32,13 @@ import {
   type ArrayAreaInput,
 } from '../src/orbit/power';
 import { C_LIGHT } from '../src/orbit/applications';
-import { P_SUN } from '../src/physics/propagator/forces';
-import { AU } from '../src/physics/propagator/ephemeris';
+import { DEFAULT_CONSTANTS } from '../src/astro/propagate';
+import { AU } from '../src/physics/ephemeris-series';
 import { julianDate } from '../src/physics/orbital';
 import { DEG } from '../src/physics/constants';
 
+/** The propagator's sunlight pressure at 1 AU, N/m². */
+const P_SUN = DEFAULT_CONSTANTS.radiationPressure;
 const H = 3600;
 const WH = 3600;
 const jdUtc = (y: number, mo: number, d: number, h: number, mi: number): number => julianDate(new Date(Date.UTC(y, mo - 1, d, h, mi)));
@@ -48,12 +50,11 @@ describe('the solar flux', () => {
     expect(powerCore.SOLAR_FLUX_1AU).toBe(1361);
   });
 
-  it('is 0.4 % below the older 1367 W/m² the propagator’s sunlight pressure is written with', () => {
-    // P_SUN = 4.56e-6 N/m² (forces.ts) is 1367 W/m² over c; to its three significant figures it holds 1367 ± 1.5
-    // W/m². Tolerance fixed before the first run: that 1.5 W/m². Recorded, not changed: P_SUN feeds P07's
-    // lifetimes, and the difference is 0.44 %.
-    expect(Math.abs(P_SUN * C_LIGHT - 1367)).toBeLessThanOrEqual(1.5);
-    expect(P_SUN * C_LIGHT).toBeGreaterThan(SOLAR_FLUX_1AU);
+  it('is the 1361 W/m² the propagator’s sunlight pressure is written with (D-41)', () => {
+    // Since W-O the propagator's pressure is 1361 W/m² over c (D-41; re-record table, row 6, signed 2026-11-30),
+    // where the old P_SUN = 4.56e-6 N/m² was 1367 W/m² over c, 0.44 % above. Times c again it is 1361 to what a
+    // division and a multiplication by c leave, held to 5e-7 W/m² (3.7e-10 relative); measured exactly 1361.
+    expect(P_SUN * C_LIGHT).toBeCloseTo(1361, 6);
   });
 
   it('follows the inverse square over the year: perihelion, aphelion and the ±3.4 % swing', () => {

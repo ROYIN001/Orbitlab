@@ -14,7 +14,7 @@ import type { AssessmentAttempt, Question } from './assessment/types';
 import { CZ5B_CASE_STAGE, type CaseId } from '../worksheets/case-ids';
 import { CZ5B_STAGES } from '../data/cz5b';
 import type { CaseSource } from '../worksheets/cases';
-import type { Activity, DailyActivity } from '../physics/propagator/activity';
+import type { Activity, DailyActivity } from '../astro/propagate';
 import type { Worksheet } from '../worksheets/types';
 import type { CatalogLesson, CriterionGrade, DesignMeasureId, LessonGrade } from './types';
 import type { SatelliteDesign } from '../design/satellite-spec';

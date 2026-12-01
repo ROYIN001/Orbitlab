@@ -8,9 +8,8 @@
  * (src/orbit/reentry.ts). Where no module worker is to be had, the same runs
  * here after a frame.
  */
-import { propagate } from '../physics/propagator/propagate';
-import type { Activity } from '../physics/propagator/activity';
-import type { Spacecraft } from '../physics/propagator/forces';
+import { propagate, type Activity, type Spacecraft } from '../astro/propagate';
+import { jd2 } from '../astro/base/time';
 import { ballisticFromDecayRate, ballisticFromSets, craftOfB } from './ballistic';
 import { reentryOf, reentryRun, type Reentry } from './reentry';
 import type { ElementSet } from './tle';
@@ -48,7 +47,7 @@ export function predictFromRequest(req: ReentryRequest, onProgress: (fraction: n
     craft = craftOfB(b);
   }
   const run = reentryRun(latest, craft, req.activity, req.horizonDays);
-  return { b, reentry: reentryOf(run, propagate(run.r0, run.v0, run.jd0, { ...run.options, onProgress })) };
+  return { b, reentry: reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, onProgress })) };
 }
 
 /** Predict in a worker; resolves with the answer. */

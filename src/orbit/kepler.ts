@@ -18,6 +18,7 @@ import {
   elementsFromState, gmst, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
 } from '../physics/orbital';
 import { cross, scale, sub, type Vec3 } from '../physics/vec3';
+import { groundPoint } from './ground-point';
 
 const TWO_PI = 2 * Math.PI;
 
@@ -201,8 +202,9 @@ export function stateAt(o: Orbit, t: number, j2: boolean): OrbitState {
     const stable = nearParabolic ? nearParabolicState(o, o.m0 + n * t, o.raan, o.argp) : null;
     const nu = stable?.nu ?? hyperbolicTrueFromMean(o.m0 + n * t, o.e);
     const { r, v } = stable ?? stateFromElements(o.a, o.e, o.i, o.raan, o.argp, nu);
-    const theta = gmst(o.jd0 + t / 86400), rm = Math.hypot(r.x, r.y, r.z);
-    return { t, r, v, nu, raan: o.raan, argp: o.argp, theta, lat: Math.asin(r.z / rm), lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: rm - R_EARTH };
+    const theta = gmst(o.jd0 + t / 86400);
+    const g = groundPoint(r.x, r.y, r.z, theta);
+    return { t, r, v, nu, raan: o.raan, argp: o.argp, theta, lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt };
   }
   const rates = secularRates(o, j2);
   const raan = wrap2pi(o.raan + rates.raanDot * t), argp = wrap2pi(o.argp + rates.argpDot * t);
@@ -210,8 +212,8 @@ export function stateAt(o: Orbit, t: number, j2: boolean): OrbitState {
   const nu = stable?.nu ?? trueFromMean(o.m0 + rates.meanMotion * t, o.e);
   const { r, v } = stable ?? stateFromElements(o.a, o.e, o.i, raan, argp, nu);
   const theta = gmst(o.jd0 + t / 86400);
-  const rm = Math.hypot(r.x, r.y, r.z);
-  return { t, r, v, nu, raan, argp, theta, lat: Math.asin(r.z / rm), lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: rm - R_EARTH };
+  const g = groundPoint(r.x, r.y, r.z, theta);
+  return { t, r, v, nu, raan, argp, theta, lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt };
 }
 
 // ─── what the orbit is ──────────────────────────────────────────────────────
@@ -325,13 +327,18 @@ export function repeatOrbit(revs: number, days: number, sso: boolean, i = 0): { 
 
 export interface TrackPoint { t: number; lat: number; lon: number; alt: number }
 
-/** The sub-satellite points from `t0` to `t1` s after the epoch, `n` of them. */
+/**
+ * The sub-satellite points from `t0` to `t1` s after the epoch, `n` of them. The latitude here is the geocentric one
+ * (the angle of the position above the equator), not the WGS-84 latitude `OrbitState.lat` carries since W-O: the one
+ * reader, src/orbit/coverage.ts, takes each point as a direction from the Earth's centre in spherical geometry.
+ * The height is the state's (WGS-84).
+ */
 export function groundTrack(o: Orbit, t0: number, t1: number, n: number, j2: boolean): TrackPoint[] {
   const out: TrackPoint[] = [];
   for (let k = 0; k < n; k++) {
     const t = t0 + ((t1 - t0) * k) / Math.max(1, n - 1);
     const s = stateAt(o, t, j2);
-    out.push({ t, lat: s.lat, lon: s.lon, alt: s.alt });
+    out.push({ t, lat: Math.asin(s.r.z / Math.hypot(s.r.x, s.r.y, s.r.z)), lon: s.lon, alt: s.alt });
   }
   return out;
 }

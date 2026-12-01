@@ -15,9 +15,8 @@ import type { MissionDocument } from '../config/mission-file';
 import { parseDesignRef, type DesignRef } from '../design/design-ref';
 import { elementsFromState, type OrbitalElements } from '../physics/orbital';
 import { v3 } from '../physics/vec3';
-import { spacecraftFor } from '../physics/propagator/spacecraft';
-import type { Spacecraft } from '../physics/propagator/forces';
-import type { V3 } from '../physics/propagator/ephemeris';
+import { spacecraftFor } from './spacecraft';
+import type { Spacecraft, V3 } from '../astro/propagate';
 
 export const HANDOFF_FORMAT = 'orbitlab.handoff';
 export const HANDOFF_FORMAT_VERSION = 1;
@@ -113,7 +112,7 @@ const ownFigure = (own: number | undefined, estimate: number): number => (typeof
  * The hand-off for the state on screen. The drag and sunlight area, C_D and
  * C_R are the satellite's own where it has them (a designed satellite, roadmap
  * D06: `SatelliteSpec.area`, `cd`, `cr`), else the payload class's estimates
- * (src/physics/propagator/spacecraft.ts), which is every catalogue satellite;
+ * (src/orbit/spacecraft.ts), which is every catalogue satellite;
  * the mass is what is in orbit — a spacecraft that has burned its own
  * propellant raising its orbit is that much lighter than at launch.
  */

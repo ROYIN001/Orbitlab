@@ -68,6 +68,17 @@ test('Markdown keeps the CI exemption, except the three Markdown files the app a
   }
 });
 
+test('the propagator and the base files it imports select the Orbit rule\'s unit and heavy files (S20 5.3)', () => {
+  const orbit = map.rules.find(rule => rule.id === 'orbit');
+  const flown = map.rules.find(rule => rule.id === 'astro-propagate');
+  assert.deepEqual(flown.checks.unit, orbit.checks.unit);
+  assert.deepEqual(flown.checks.heavy, orbit.checks.heavy);
+  for (const file of flown.paths.filter(path => !path.includes('*'))) assert.ok(tracked.includes(file), `${file} is not tracked`);
+  const selection = selectChecks(['src/astro/propagate/core.ts', 'src/astro/base/geodesy.ts'], { map, inv });
+  assert.equal(selection.full, false);
+  for (const id of ['unit:tests/propagator.test.ts', 'unit:tests/eo-phy-6/propagator.test.ts', 'unit:tests/lesson-packs.test.ts', 'heavy:tests/heavy/reentry-agencies.test.ts', 'unit:tests/astro-propagate-cowell.test.ts']) assert.ok(selection.ids.includes(id), id);
+});
+
 test('a changed test selects itself', () => {
   const selection = selectChecks(['tests/mission.test.ts', 'tests/heavy/rendezvous.test.ts', 'tests/sixdof-fleet/wind.test.ts', 'tests/browser/journeys/satellite.mjs'], { map, inv });
   assert.equal(selection.full, false);

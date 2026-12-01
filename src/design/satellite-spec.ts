@@ -17,7 +17,7 @@
  * (src/orbit/satellite-cores.ts); the satellite model converts, in one place.
  *
  * DOM-free, and free of the propagator: src/design must not import
- * src/physics/propagator/* (tests/propagator.test.ts), not even a type, so
+ * src/astro/propagate/* (tests/propagator.test.ts), not even a type, so
  * the drag area reaches P07 through `HandoffSpacecraft` (src/orbit/handoff.ts).
  */
 import type { SatelliteKind } from '../types';

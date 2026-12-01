@@ -53,6 +53,7 @@ terms apply. The data sources are named for credit and for checking; none of the
 | --- | --- | --- | --- |
 | three.js 0.186.0 | 3-D rendering; the only runtime dependency, bundled into the build | MIT | <https://threejs.org/>, <https://github.com/mrdoob/three.js> |
 | ERFA 2.0.1.5 (liberfa), read from the pyerfa 2.0.1.5 source archive | `src/astro/base/time.ts` follows `dat.c` (the leap-second and drift tables of TAI − UTC, copied); its two-term TDB − TT is held to ERFA `dtdb` in its tests; `src/astro/base/geodesy.ts` is held to `gc2gd` and `gd2gc` in its tests; `src/astro/base/frames.ts` is ported from `pnm00b.c`, `pn00b.c`, `pn00.c`, `nut00b.c`, `pr00.c`, `obl80.c`, `bp00.c`, `bi00.c`, `numat.c`, `gst00b.c`, `gmst00.c`, `era00.c`, `ee00b.c`, `ee00.c`, `eect00.c` with `fal03.c`, `falp03.c`, `faf03.c`, `fad03.c`, `faom03.c`, `fave03.c`, `fae03.c`, `fapa03.c`, `gmst82.c`, `pom00.c`, `c2teqx.c` and the rotation helpers `ir.c`, `rx.c`, `ry.c`, `rz.c`, `rxr.c`, `tr.c`, `rxp.c`, `anp.c`, `src/astro/base/nutation-2000b.ts` holds the series tables of `nut00b.c` and `eect00.c` (copied); `src/astro/base/sun-moon.ts` is ported from `moon98.c`, `plan94.c` and the helpers `s2pv.c`, `pfw06.c`, `obl06.c`, `ir.c`, `rz.c`, `rx.c`, `rxpv.c`, `rxp.c`, `anpm.c`, and `src/astro/base/sun-moon-tables.ts` holds the series tables of `moon98.c` and the Earth–Moon barycentre's rows of `plan94.c` (copied) | BSD-3-Clause | <https://github.com/liberfa/erfa>, <https://pypi.org/project/pyerfa/> |
+| SciPy 1.18.1, read from its wheel as text | `src/astro/propagate/dop853.ts` copies the coefficients of the Dormand–Prince pair of order 8 and of its dense output from `scipy/integrate/_ivp/dop853_coefficients.py` (SHA-256 `3ab62f5b41eee97eec3a1dfb154e7c80d9200bbeca56961c95ec2ffc04463001`), which reproduces Hairer, Nørsett and Wanner's `dop853.f`, and assembles the step, the error norm and the dense output as `scipy/integrate/_ivp/rk.py` does (`rk_step`, `DOP853`, `Dop853DenseOutput`) | BSD-3-Clause | <https://scipy.org/>, <https://github.com/scipy/scipy> |
 
 The development tools (Vite, TypeScript, Vitest, Playwright) build and test the app and are not
 shipped in it; each carries its own licence in `node_modules/`.
@@ -79,6 +80,34 @@ pyerfa 2.0.1.5 archive), for the parts of it that `src/astro/base/time.ts` follo
 > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
 > IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
 > AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+> CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+> CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+> SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+> THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+> OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+> POSSIBILITY OF SUCH DAMAGE.
+
+SciPy's licence (`LICENSE.txt` in the SciPy 1.18.1 wheel), for the coefficients that
+`src/astro/propagate/dop853.ts` copies and the arithmetic it follows (the SciPy files named in the table above):
+
+> Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.
+> All rights reserved.
+>
+> Redistribution and use in source and binary forms, with or without modification, are permitted
+> provided that the following conditions are met:
+>
+> 1. Redistributions of source code must retain the above copyright notice, this list of
+>    conditions and the following disclaimer.
+> 2. Redistributions in binary form must reproduce the above copyright notice, this list of
+>    conditions and the following disclaimer in the documentation and/or other materials provided
+>    with the distribution.
+> 3. Neither the name of the copyright holder nor the names of its contributors may be used to
+>    endorse or promote products derived from this software without specific prior written
+>    permission.
+>
+> THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+> IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+> AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
 > CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
 > CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
 > SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
@@ -182,9 +211,9 @@ style. Lucide is under the ISC License, and its Feather portions under the MIT L
 | Satellite element sets (GP data, TLE/OMM) | `public/data/satellites.json`; fetched online by `src/provider/satellites.ts`, at most once in two hours; the Orbit section's real satellites, passes, overflights, close approaches | Terms: see source | CelesTrak, <https://celestrak.org/NORAD/elements/> |
 | Space weather: F10.7 flux, Kp/Ap, the solar-cycle record and forecast | `public/data/space-weather.json`; fetched online by `src/provider/space-weather.ts`; the orbit-lifetime and re-entry analysis | US Government (NOAA) data; terms: see source | NOAA Space Weather Prediction Center, <https://www.swpc.noaa.gov/> |
 | Daily F10.7 and Ap since 1954 | `src/data/solar-daily.json`, made by `tests/fixtures/space-weather/make_solar_daily.py` | CC BY 4.0. Cite: Matzka, J., Bronkalla, O., Tornow, K., Elger, K. and Stolle, C. (2021), *Geomagnetic Kp index*, V. 1.0, GFZ Data Services, doi:10.5880/Kp.0001. The flux is the Dominion Radio Astrophysical Observatory's (Tapping 2013, doi:10.1002/swe.20064). The sunspot numbers in the same file (CC BY-NC 4.0) are not used. | GFZ Potsdam, <https://kp.gfz.de/>, <https://doi.org/10.5880/Kp.0001> |
-| The months that began solar cycles 19 to 25 (seven dates, the minima of the smoothed sunspot number) | `src/physics/propagator/activity.ts`, the Sun beyond NOAA's forecast in the orbit-lifetime analysis | Facts only; terms: see source | SILSO, Royal Observatory of Belgium, <https://www.sidc.be/SILSO/cyclesminmax> |
+| The months that began solar cycles 19 to 25 (seven dates, the minima of the smoothed sunspot number) | `src/orbit/solar-activity.ts`, the Sun beyond NOAA's forecast in the orbit-lifetime analysis | Facts only; terms: see source | SILSO, Royal Observatory of Belgium, <https://www.sidc.be/SILSO/cyclesminmax> |
 | Earth orientation: UT1 − UTC and polar motion (Bulletin A, finals2000A) | `public/data/earth-orientation.json`; fetched online by `src/provider/earth-orientation.ts` | Terms: see source | IERS Earth Orientation Center, <https://datacenter.iers.org/> |
-| NRLMSISE-00 atmosphere: the model and its coefficients | `src/physics/propagator/msis.ts`, `src/physics/propagator/msis-data.ts` (a port of the C release of 2004-12-27 by Dominik Brodowski) | Public domain: U.S. Government material, not subject to copyright in the United States (17 U.S.C. 403); NRL's notice says "the source code is in the public domain and not licensed or under copyright"; Brodowski's C release is placed in the public domain. No endorsement by or affiliation with the Naval Research Laboratory is implied. | M. Picone, A. Hedin and D. Drob, Naval Research Laboratory |
+| NRLMSISE-00 atmosphere: the model and its coefficients | `src/astro/propagate/msis.ts`, `src/astro/propagate/msis-data.ts` (a port of the C release of 2004-12-27 by Dominik Brodowski) | Public domain: U.S. Government material, not subject to copyright in the United States (17 U.S.C. 403); NRL's notice says "the source code is in the public domain and not licensed or under copyright"; Brodowski's C release is placed in the public domain. No endorsement by or affiliation with the Naval Research Laboratory is implied. | M. Picone, A. Hedin and D. Drob, Naval Research Laboratory |
 | Re-entry dates, masses and sizes of objects (Long March 5B core stages, NAPA-2, the re-entry cases) | `src/data/cz5b.ts`, `src/data/napa2.ts`, the re-entry lessons and worksheets | CC BY 4.0. Cite: McDowell, J., *General Catalog of Artificial Space Objects* | GCAT, <https://planet4589.org/space/gcat/> |
 | Thailand's satellites (THEOS, THEOS-2, NAPA-1, NAPA-2, Thaicom) | `src/data/thai-satellites.ts`, each fact with its source | Facts only, each linked; terms: see source | eoPortal, Airbus, ISISPACE, Thaicom, Arianespace, Gunter's Space Page, Bangkok Post, Shephard, SatTrackCam Leiden, Wikipedia, the CelesTrak SATCAT |
 

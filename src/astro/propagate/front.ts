@@ -1,34 +1,46 @@
 /**
- * The long-term propagator (roadmap P07): an orbit carried forward for days
- * to decades under `forces.ts`, until the horizon or until the atmosphere
- * takes the satellite. A module on its own — G07's rendezvous and C05's lunar
- * transfer are meant to call it too — and independent of the ascent: nothing
- * in the flight imports it, so with it unused every flight is what it was.
+ * The long-term propagator the app calls (roadmap P07): an orbit carried forward for days to decades, until
+ * the horizon or until the atmosphere takes the satellite. Moved from src/physics/propagator/propagate.ts (since
+ * removed) onto the astro base (docs/development/plan/S20-WO.md, section 7, "The front"). Independent of the
+ * ascent: nothing in the flight imports it.
+ *
+ * The state handed in and the elements handed back are TEME of the epoch; the epoch is a two-part UTC date; the
+ * Earth orientation is an optional function of the date and, absent, zero (UT1 = UTC, no polar motion).
  *
  * Two ways to carry the orbit:
  *
- * - **Cowell** (`method: 'cowell'`): the equations of motion themselves,
- *   integrated with the Dormand–Prince 5(4) pair and step control on the
- *   position error. Every force, every short-period wobble. Some hundreds of
- *   steps an orbit, so for months rather than decades.
- * - **Mean elements** (`method: 'mean'`): the orbit's mean elements carried
- *   in steps of up to a day by their averaged rates — J2's secular turn of
- *   the node and the perigee, and drag's loss of energy and eccentricity
- *   found by averaging the drag over one revolution (Gauss's equations, 24
- *   points in eccentric anomaly, 36 for an eccentric orbit, most of them
- *   near its perigee). Sun, Moon and sunlight are left out. Decades in
- *   seconds: the answer to "how long will it stay up?".
+ * - **Cowell** (`method: 'cowell'`): the equations of motion themselves, in GCRF, through the core (core.ts):
+ *   the Dormand–Prince pair of order 8 at the core's tolerance, 1e-13, unless `tolerance` is given; the field
+ *   to degree and order 20, the Sun, the Moon, radiation pressure in the ellipsoid's shadow and NRLMSISE-00's
+ *   drag, as the boxes of `ForceModel` ask. Each sample is the state at k · duration / samples, turned back to
+ *   TEME of the epoch.
+ * - **Mean elements** (`method: 'mean'`): the orbit's mean elements carried in steps of up to five days by their
+ *   averaged rates — J2's secular turn of the node and the perigee (`secularRates`, the field's constants),
+ *   and drag's loss of energy and eccentricity found by averaging the drag over one revolution (Gauss's
+ *   equations, 24 points in eccentric anomaly, 36 for an eccentric orbit, most of them near its perigee). Sun,
+ *   Moon and sunlight are left out, and so is `tolerance`. Decades in seconds: the answer to "how long will it
+ *   stay up?".
  *
- * Both stop when the perigee is below `REENTRY_ALTITUDE`, where a satellite
- * is lost within a revolution or two.
+ * Both stop when the perigee is below `REENTRY_ALTITUDE` (Cowell unless `untilDown`, at a sample), where a
+ * satellite is lost within a revolution or two; Cowell also stops where the satellite itself is 60 km above
+ * the equatorial radius. Heights are a radius less 6,378,137 m.
  */
-import { MU_EARTH, R_EARTH, J2_EARTH, OMEGA_EARTH } from '../constants';
-import { acceleration, type ForceModel, type Spacecraft } from './forces';
-import { airDensity } from './density';
-import { indicesAt, indicesOver, type Indices } from './activity';
-import type { V3 } from './ephemeris';
+import { EGM2008_20 } from '../base/egm2008-20';
+import { EARTH_ROTATION_RATE, type State } from '../base/frames';
+import type { Jd2 } from '../base/time';
+import { ECSS_LEVELS, indicesAt, indicesOver, type Activity, type Indices } from './activity';
+import { type EopAt, type Forces, gcrfToTemeState, propagateCowell, secularRates, temeToGcrfState } from './core';
+import { airDensity, zeroEop } from './density';
+
+/** A vector, m or m/s, as a tuple. */
+export type V3 = [number, number, number];
 
 export const REENTRY_ALTITUDE = 120e3;
+
+/** The radius heights are measured from, m: WGS-84's equatorial radius, as the old propagator had it. */
+const R_HEIGHT = 6378137;
+/** The field's GM, m³/s². */
+const GM = EGM2008_20.gm;
 
 /**
  * The mean-element method's longest step, s: five days, over which the drag
@@ -38,6 +50,30 @@ export const REENTRY_ALTITUDE = 120e3;
  * year and a century's run would otherwise take tens of thousands of steps.
  */
 const STEP_MAX = 5 * 86400;
+
+export interface ForceModel {
+  j2: boolean;
+  /** the field beyond J2, to degree and order 20 */
+  j3j4: boolean;
+  drag: boolean;
+  sun: boolean;
+  moon: boolean;
+  srp: boolean;
+  /** the Sun's and the geomagnetic field's activity, for the density (R05) */
+  activity: Activity;
+}
+
+export const ALL_FORCES: ForceModel = { j2: true, j3j4: true, drag: true, sun: true, moon: true, srp: true, activity: ECSS_LEVELS.moderate };
+
+export interface Spacecraft {
+  mass: number;
+  /** cross-section, m², for drag and sunlight alike */
+  area: number;
+  /** drag coefficient */
+  cd: number;
+  /** radiation-pressure coefficient (1 absorbing, 2 mirror) */
+  cr: number;
+}
 
 export interface OrbitSample {
   /** seconds since the start */
@@ -70,7 +106,7 @@ export interface PropagationOptions {
   spacecraft: Spacecraft;
   /** points to return, about (default 600) */
   samples?: number;
-  /** relative position error per step for Cowell (default 1e-10) */
+  /** Cowell: the core's error tolerance (default the core's, 1e-13); the mean method ignores it */
   tolerance?: number;
   /** called now and then with the fraction done; return false to stop */
   onProgress?: (fraction: number) => boolean | void;
@@ -80,6 +116,8 @@ export interface PropagationOptions {
    * orbit carries its perigee through the upper air for weeks before it falls.
    */
   untilDown?: boolean;
+  /** the Earth orientation at a UTC instant; absent, zero */
+  eop?: EopAt;
 }
 
 // ─── elements ───────────────────────────────────────────────────────────────
@@ -87,7 +125,7 @@ export interface PropagationOptions {
 export interface Elements { a: number; e: number; i: number; raan: number; argp: number; M: number }
 
 export function elementsOf(r: V3, v: V3): Elements {
-  const mu = MU_EARTH;
+  const mu = GM;
   const rn = Math.hypot(r[0], r[1], r[2]);
   const h: V3 = [r[1] * v[2] - r[2] * v[1], r[2] * v[0] - r[0] * v[2], r[0] * v[1] - r[1] * v[0]];
   const hn = Math.hypot(h[0], h[1], h[2]);
@@ -113,7 +151,7 @@ export function elementsOf(r: V3, v: V3): Elements {
 /** Position and velocity on an orbit at eccentric anomaly E. */
 export function stateAt(el: Elements, E: number): { r: V3; v: V3 } {
   const { a, e, i, raan, argp } = el;
-  const mu = MU_EARTH;
+  const mu = GM;
   const cE = Math.cos(E), sE = Math.sin(E), q = Math.sqrt(1 - e * e);
   const xp = a * (cE - e), yp = a * q * sE;
   const rn = a * (1 - e * cE);
@@ -130,68 +168,53 @@ export function stateAt(el: Elements, E: number): { r: V3; v: V3 } {
 
 const sample = (t: number, el: Elements): OrbitSample => ({
   t, a: el.a, e: el.e, i: el.i, raan: el.raan, argp: el.argp,
-  perigeeAlt: el.a * (1 - el.e) - R_EARTH, apogeeAlt: el.a * (1 + el.e) - R_EARTH,
+  perigeeAlt: el.a * (1 - el.e) - R_HEIGHT, apogeeAlt: el.a * (1 + el.e) - R_HEIGHT,
 });
 
 // ─── Cowell ─────────────────────────────────────────────────────────────────
 
-// Dormand–Prince 5(4) coefficients
-const C = [0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1];
-const A = [
-  [],
-  [1 / 5],
-  [3 / 40, 9 / 40],
-  [44 / 45, -56 / 15, 32 / 9],
-  [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729],
-  [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656],
-  [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84],
-];
-const B5 = [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84, 0];
-const B4 = [5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40];
+/** The boxes of `ForceModel` as the core's forces. */
+function coreForces(f: ForceModel): Forces {
+  const field = f.j2 && f.j3j4 ? { degree: 20, order: 20 }
+    : f.j2 ? { degree: 2, order: 0 }
+      : f.j3j4 ? { degree: 20, order: 20, withoutJ2: true }
+        : { degree: 0, order: 0 };
+  return { field, sun: f.sun, moon: f.moon, radiation: f.srp, drag: f.drag ? { model: 'msis', activity: f.activity } : null };
+}
 
-function cowell(r0: V3, v0: V3, jd0: number, o: PropagationOptions): PropagationResult {
-  const f = o.forces, sc = o.spacecraft;
-  const deriv = (t: number, y: number[]): number[] => {
-    const a = acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], jd0 + t / 86400, f, sc);
-    return [y[3], y[4], y[5], a[0], a[1], a[2]];
+const tuple = (p: { x: number; y: number; z: number }): V3 => [p.x, p.y, p.z];
+
+function cowell(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): PropagationResult {
+  const eop = o.eop ?? zeroEop;
+  const sc = o.spacecraft;
+  const n = o.samples ?? 600;
+  const times = Array.from({ length: n + 1 }, (_, k) => (k === n ? o.duration : (k * o.duration) / n));
+  const start = temeToGcrfState({ r: { x: r0[0], y: r0[1], z: r0[2] }, v: { x: v0[0], y: v0[1], z: v0[2] } }, epoch, eop);
+  const samples: OrbitSample[] = [];
+  let lifetime: number | null = null;
+  const elementsAt = (s: State): Elements => {
+    const teme = gcrfToTemeState(s, epoch, eop);
+    return elementsOf(tuple(teme.r), tuple(teme.v));
   };
-  let y = [...r0, ...v0];
-  let t = 0, h = 30, steps = 0;
-  const tol = o.tolerance ?? 1e-10;
-  const every = o.duration / (o.samples ?? 600);
-  const samples: OrbitSample[] = [sample(0, elementsOf(r0, v0))];
-  let nextSample = every, lifetime: number | null = null;
-  let lastProgress = 0;
-  while (t < o.duration) {
-    h = Math.min(h, o.duration - t);
-    const k: number[][] = [deriv(t, y)];
-    for (let s = 1; s < 7; s++) {
-      const ys = y.map((yi, j) => yi + h * A[s].reduce((acc, aij, m) => acc + aij * k[m][j], 0));
-      k.push(deriv(t + C[s] * h, ys));
-    }
-    const y5 = y.map((yi, j) => yi + h * B5.reduce((acc, b, m) => acc + b * k[m][j], 0));
-    const y4 = y.map((yi, j) => yi + h * B4.reduce((acc, b, m) => acc + b * k[m][j], 0));
-    const rn = Math.hypot(y5[0], y5[1], y5[2]);
-    const err = Math.hypot(y5[0] - y4[0], y5[1] - y4[1], y5[2] - y4[2]) / rn;
-    if (err > tol && h > 0.5) { h *= Math.max(0.2, 0.9 * (tol / err) ** 0.2); continue; }
-    t += h;
-    y = y5;
-    steps++;
-    h *= Math.min(4, 0.9 * (tol / Math.max(err, 1e-300)) ** 0.2);
-    h = Math.min(h, 3600);
-    if (rn - R_EARTH < REENTRY_ALTITUDE * 0.5) { lifetime = t; samples.push(sample(t, elementsOf([y[0], y[1], y[2]], [y[3], y[4], y[5]]))); break; }
-    if (t >= nextSample || t >= o.duration) {
-      const el = elementsOf([y[0], y[1], y[2]], [y[3], y[4], y[5]]);
-      samples.push(sample(t, el));
-      nextSample += every;
-      if (!o.untilDown && el.a * (1 - el.e) - R_EARTH < REENTRY_ALTITUDE) { lifetime = t; break; }
-    }
-    if (o.onProgress && t / o.duration - lastProgress > 0.01) {
-      lastProgress = t / o.duration;
-      if (o.onProgress(lastProgress) === false) break;
-    }
+  const run = propagateCowell(start.r, start.v, epoch, {
+    forces: coreForces(o.forces),
+    body: { mass: sc.mass, srpArea: sc.area, cr: sc.cr, dragArea: sc.area, cd: sc.cd },
+    eop, times, stop: 'reentry', recordShadow: false,
+    ...(o.tolerance === undefined ? {} : { tolerance: o.tolerance }),
+    ...(o.onProgress ? { onProgress: o.onProgress } : {}),
+    onState: (k, s) => {
+      const el = elementsAt(s);
+      samples.push(sample(times[k], el));
+      // the old propagator's second rule: the first sample after the epoch whose perigee is under the re-entry line
+      if (!o.untilDown && k >= 1 && el.a * (1 - el.e) - R_HEIGHT < REENTRY_ALTITUDE) { lifetime = times[k]; return false; }
+      return undefined;
+    },
+  });
+  if (run.lifetime !== null && run.downState) {
+    lifetime = run.lifetime;
+    samples.push(sample(run.lifetime, elementsAt(run.downState)));
   }
-  return { samples, lifetime, steps };
+  return { samples, lifetime, steps: run.steps };
 }
 
 // ─── mean elements ──────────────────────────────────────────────────────────
@@ -199,7 +222,10 @@ function cowell(r0: V3, v0: V3, jd0: number, o: PropagationOptions): Propagation
 /**
  * Averaged drag rates of a and e over one revolution, by Gauss's equations
  * with the drag along the air-relative velocity, sampled in eccentric anomaly
- * (weighted by r/a, which turns them into mean anomaly).
+ * (weighted by r/a, which turns them into mean anomaly). The elements are
+ * TEME of the date `epoch` (UTC), the density is NRLMSISE-00 there
+ * (`airDensity`, with the Earth orientation `eop`, zero when absent), and the
+ * air turns with the Earth at the base's rotation rate.
  *
  * The air is all near the perigee of an eccentric orbit: in a transfer orbit
  * it is met over a few degrees of the revolution, which evenly spaced points
@@ -210,8 +236,9 @@ function cowell(r0: V3, v0: V3, jd0: number, o: PropagationOptions): Propagation
  */
 const PERIGEE_ARC_HEIGHT = 300e3;
 
-export function dragRates(el: Elements, jd: number, f: ForceModel, sc: Spacecraft, indices: Indices = indicesAt(f.activity, jd)): { da: number; de: number } {
-  const mu = MU_EARTH;
+export function dragRates(el: Elements, epoch: Jd2, f: ForceModel, sc: Spacecraft, indices: Indices = indicesAt(f.activity, epoch.a + epoch.b), eop?: EopAt): { da: number; de: number } {
+  const mu = GM;
+  const W = EARTH_ROTATION_RATE;
   let da = 0, de = 0;
   const arc = (from: number, to: number, n: number): void => {
     const dE = (to - from) / n;
@@ -219,9 +246,9 @@ export function dragRates(el: Elements, jd: number, f: ForceModel, sc: Spacecraf
       const E = from + dE * (k + 0.5);
       const { r, v } = stateAt(el, E);
       const rn = Math.hypot(r[0], r[1], r[2]);
-      const rho = airDensity(r, jd, indices);
+      const rho = airDensity(r, epoch, indices, eop);
       if (rho === 0) continue;
-      const vr: V3 = [v[0] + OMEGA_EARTH * r[1], v[1] - OMEGA_EARTH * r[0], v[2]];
+      const vr: V3 = [v[0] + W * r[1], v[1] - W * r[0], v[2]];
       const vm = Math.hypot(vr[0], vr[1], vr[2]);
       const kd = -0.5 * rho * sc.cd * (sc.area / sc.mass) * vm;
       const ad: V3 = [kd * vr[0], kd * vr[1], kd * vr[2]];
@@ -248,39 +275,39 @@ export function dragRates(el: Elements, jd: number, f: ForceModel, sc: Spacecraf
   return { da, de };
 }
 
-function meanElements(r0: V3, v0: V3, jd0: number, o: PropagationOptions): PropagationResult {
-  const f = o.forces, sc = o.spacecraft;
+function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): PropagationResult {
+  const f = o.forces, sc = o.spacecraft, eop = o.eop;
   let el = elementsOf(r0, v0);
   const every = o.duration / (o.samples ?? 600);
   const samples: OrbitSample[] = [sample(0, el)];
   let t = 0, steps = 0, nextSample = every, lifetime: number | null = null, lastProgress = 0;
   while (t < o.duration) {
-    const p = el.a * (1 - el.e * el.e), nMean = Math.sqrt(MU_EARTH / el.a ** 3);
-    const j2 = f.j2 ? 1.5 * J2_EARTH * (R_EARTH / p) ** 2 * nMean : 0;
-    const dRaan = -j2 * Math.cos(el.i);
-    const dArgp = j2 * (2 - 2.5 * Math.sin(el.i) ** 2);
-    const jd = jd0 + t / 86400;
-    let drag = f.drag ? dragRates(el, jd, f, sc) : { da: 0, de: 0 };
+    const rates = f.j2 ? secularRates(el.a, el.e, el.i) : { node: 0, perigee: 0 };
+    const nMean = Math.sqrt(GM / el.a ** 3);
+    // the date of the elements, and the day the activity is read for (a UTC Julian date in one number)
+    const date: Jd2 = { a: epoch.a, b: epoch.b + t / 86400 };
+    const jd = epoch.a + epoch.b + t / 86400;
+    let drag = f.drag ? dragRates(el, date, f, sc, indicesAt(f.activity, jd), eop) : { da: 0, de: 0 };
     // a step that loses at most 0.5 % of the height above the reentry line
-    const margin = el.a * (1 - el.e) - R_EARTH - REENTRY_ALTITUDE + 1000;
+    const margin = el.a * (1 - el.e) - R_HEIGHT - REENTRY_ALTITUDE + 1000;
     let h = Math.min(STEP_MAX, o.duration - t);
     if (drag.da < 0) h = Math.max(60, Math.min(h, (0.005 * margin) / -drag.da));
     // a step of more than a day reads the indices' mean over it, not its first day's
     if (f.drag && h > 86400) {
-      drag = dragRates(el, jd, f, sc, indicesOver(f.activity, jd, jd + h / 86400));
+      drag = dragRates(el, date, f, sc, indicesOver(f.activity, jd, jd + h / 86400), eop);
       if (drag.da < 0) h = Math.max(60, Math.min(h, (0.005 * margin) / -drag.da));
     }
     el = {
       ...el,
       a: el.a + drag.da * h,
       e: Math.max(0, Math.min(0.99, el.e + drag.de * h)),
-      raan: (el.raan + dRaan * h + 4 * Math.PI) % (2 * Math.PI),
-      argp: (el.argp + dArgp * h + 4 * Math.PI) % (2 * Math.PI),
+      raan: (el.raan + rates.node * h + 4 * Math.PI) % (2 * Math.PI),
+      argp: (el.argp + rates.perigee * h + 4 * Math.PI) % (2 * Math.PI),
       M: el.M + nMean * h,
     };
     t += h;
     steps++;
-    if (el.a * (1 - el.e) - R_EARTH < REENTRY_ALTITUDE) { lifetime = t; samples.push(sample(t, el)); break; }
+    if (el.a * (1 - el.e) - R_HEIGHT < REENTRY_ALTITUDE) { lifetime = t; samples.push(sample(t, el)); break; }
     if (t >= nextSample || t >= o.duration) { samples.push(sample(t, el)); nextSample += every; }
     if (o.onProgress && t / o.duration - lastProgress > 0.01) {
       lastProgress = t / o.duration;
@@ -290,7 +317,7 @@ function meanElements(r0: V3, v0: V3, jd0: number, o: PropagationOptions): Propa
   return { samples, lifetime, steps };
 }
 
-/** Carry an orbit forward from ECI `r0`, `v0` (m, m/s) at Julian date `jd0`. */
-export function propagate(r0: V3, v0: V3, jd0: number, o: PropagationOptions): PropagationResult {
-  return o.method === 'cowell' ? cowell(r0, v0, jd0, o) : meanElements(r0, v0, jd0, o);
+/** Carry an orbit forward from TEME `r0`, `v0` (m, m/s) of the UTC instant `epoch`. */
+export function propagate(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): PropagationResult {
+  return o.method === 'cowell' ? cowell(r0, v0, epoch, o) : meanElements(r0, v0, epoch, o);
 }

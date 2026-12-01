@@ -17,7 +17,7 @@ describe('the bundled solar history after a failed load (AF-7, M-ORBIT-070)', ()
       if (loads === 1) throw new Error('Failed to fetch dynamically imported module');
       return { default: { from: '2020-01-01', to: '2020-01-02', f107: [70, 71], ap: [4, 5] } };
     });
-    const { loadSolarDaily } = await import('../src/physics/propagator/activity');
+    const { loadSolarDaily } = await import('../src/orbit/solar-activity');
     await expect(loadSolarDaily()).rejects.toThrow();
     await expect(loadSolarDaily()).resolves.toMatchObject({ from: '2020-01-01', f107: [70, 71] });
     // and once in, it is kept

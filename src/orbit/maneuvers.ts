@@ -20,6 +20,7 @@ import { MU_EARTH, R_EARTH } from '../physics/constants';
 import { gmst, meanFromTrue, stateFromElements, wrap2pi } from '../physics/orbital';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from '../physics/vec3';
 import { orbitFromState, secularRates, stateAt, type Orbit, type OrbitState } from './kepler';
+import { groundPoint } from './ground-point';
 
 const TWO_PI = 2 * Math.PI;
 /** The height below which an orbit is taken to be re-entering, m: the entry interface. */
@@ -484,11 +485,11 @@ function spiralState(sp: SpiralPath, t: number, start: Pick<Orbit, 'jd0'>, shown
   const u = sp.u[lo] + (sp.u[hi] - sp.u[lo]) * f;
   const st = stateFromElements(r, 0, i, sp.raan, 0, u);
   const gm = gmst(start.jd0 + shownT / 86400);
-  const rm = norm(st.r);
+  const g = groundPoint(st.r.x, st.r.y, st.r.z, gm);
   const lon = Math.atan2(st.r.y, st.r.x) - gm;
   return {
     t: shownT, r: st.r, v: st.v, nu: wrap2pi(u), raan: sp.raan, argp: 0, theta: gm,
-    lat: Math.asin(st.r.z / rm), lon: Math.atan2(Math.sin(lon), Math.cos(lon)), alt: rm - R_EARTH,
+    lat: g.lat, lon: Math.atan2(Math.sin(lon), Math.cos(lon)), alt: g.alt,
   };
 }
 

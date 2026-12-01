@@ -1,10 +1,11 @@
 /**
  * "Orbit lifetime" (roadmap P07): after the flight reaches orbit, carry the
  * orbit on for days to decades with the long-term perturbations switched on
- * one by one — J2, J3/J4, drag in an atmosphere that swells with the Sun,
- * the Sun and the Moon, sunlight pressure — and see how the perigee and the
- * apogee fall and when the satellite comes down. An analysis beside the
- * flight: the flight and its verdict are not touched.
+ * one by one — J2, the rest of the Earth's field to degree and order 20
+ * (Cowell; the mean elements read J2 alone), drag in an atmosphere that
+ * swells with the Sun, the Sun and the Moon, sunlight pressure — and see how
+ * the perigee and the apogee fall and when the satellite comes down. An
+ * analysis beside the flight: the flight and its verdict are not touched.
  *
  * R05: the Sun's activity is measured by default — GFZ's monthly history,
  * then the space-weather dataset (offline its snapshot, online NOAA SWPC),
@@ -15,9 +16,8 @@ import { Modal } from './dialogs';
 import { t, getLang } from '../i18n';
 import { drawChart } from './charts';
 import { runLifetimeJob } from '../physics/lifetime-job';
-import type { ForceModel, Spacecraft } from '../physics/propagator/forces';
-import type { PropagationResult } from '../physics/propagator/propagate';
-import { ECSS_LEVELS, loadSolarDaily, measuredActivity, type Activity, type EcssLevel, type ForecastSide } from '../physics/propagator/activity';
+import { ECSS_LEVELS, type Activity, type EcssLevel, type ForceModel, type PropagationResult, type Spacecraft } from '../astro/propagate';
+import { loadSolarDaily, measuredActivity, type ForecastSide } from '../orbit/solar-activity';
 import { lifetimeSpacecraft, type OrbitHandoff } from '../orbit/handoff';
 import type { Dataset, DataProvider } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
@@ -284,7 +284,7 @@ export class LifetimeDialog extends Modal {
         options: {
           method: ran.method, duration: ran.horizon * 86400, forces: { ...ran.forces, activity: series },
           spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
-          samples: 600, tolerance: 1e-9,
+          samples: 600,
         },
       }, ctl.signal, (f) => {
         this.progress = f;

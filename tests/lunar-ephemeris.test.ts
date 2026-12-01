@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_1969, SUN_1969 } from '../src/data/ephemeris-1969';
 import { inEphemerisTable, moonState, precessionFromJ2000, sunState, TDB_MINUS_UTC_1969 } from '../src/physics/lunar/ephemeris';
-import { moonPosition } from '../src/physics/propagator/ephemeris';
+import { moonPosition } from '../src/physics/ephemeris-series';
 import { eciToSelenographic, moonBodyToEci, selenographicToEci } from '../src/physics/lunar/orientation';
 import { hex, sha256 } from './eo-phy-6/harness';
 
