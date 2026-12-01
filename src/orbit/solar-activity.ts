@@ -50,7 +50,7 @@ export function dailyAp(kp: SpaceWeather['kp']): { date: string; ap: number }[] 
 /** GFZ's daily indices as bundled: the observed F10.7 and the Ap of each UT day from `from` to `to` (YYYY-MM-DD). */
 export interface SolarDaily { from: string; to: string; f107: number[]; ap: number[] }
 
-const history = lazyChunk(() => import('../data/solar-daily.json').then((m) => m.default as SolarDaily), (m) => m.default);
+const history = lazyChunk(() => import('../data/solar-daily.json').then((m) => m.default as SolarDaily), (m) => (m as { default: SolarDaily }).default);
 /**
  * The bundled daily history, loaded once, when first needed (it is some 200 kB).
  * A failed load is not kept: the next call asks again, at a fresh address

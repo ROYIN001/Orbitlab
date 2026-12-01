@@ -32,7 +32,7 @@ export function freshAddress(error: unknown): string | null {
  * exports only that), `pick` takes the same part of the module at the fresh
  * address.
  */
-export function lazyChunk<T>(load: () => Promise<T>, pick: (m: any) => T = (m) => m as T): () => Promise<T> {
+export function lazyChunk<T>(load: () => Promise<T>, pick: (m: unknown) => T = (m) => m as T): () => Promise<T> {
   let kept: Promise<T> | null = null;
   let again: string | null = null;
   return () => kept ??= (again ? import(/* @vite-ignore */ again).then(pick) : load()).catch((error: unknown) => {
