@@ -1,8 +1,15 @@
 /**
  * AF-7 (M-LEARNING-077, M-ORBIT-070): one failed load of a lazy chunk leaves
  * nothing dead. Each chunk is refused once (a stale deploy, a dropped
- * connection); Chromium fetches a failed dynamic import again (the report's
- * experiment), so the app must ask again rather than keep the refusal.
+ * connection), and the app must ask again rather than keep the refusal. A
+ * browser may keep a module's failed fetch for the life of the page, per
+ * address: Chromium 153 (Playwright 1.63's, which CI installs) answers a
+ * second `import()` of the same address with the same failure and no
+ * request; Chromium 158, where the report's experiment ran, fetches it
+ * again. So the app asks again at a fresh address (`?retry=N`,
+ * src/lazy-chunk.ts), and each part checks that the second request for the
+ * chunk is for a new address, so that it passes for the right reason on
+ * either.
  *
  * - The placement test (`assessment-view`): refused on the test page itself,
  *   the page says it could not load and offers a reload; back to the
@@ -20,14 +27,20 @@ export const timeoutMs = 300_000;
 const ASSESSMENT = /\/assets\/assessment-view-[^/]+\.js$/;
 const SOLAR = /\/assets\/solar-daily-[^/]+\.js$/;
 
-/** Refuse the first request for `pattern`; count every request. */
+/** Refuse the first request for `pattern`; count every request and keep its address. */
 async function refuseOnce(page, pattern) {
-  const s = { asked: 0 };
+  const s = { asked: 0, urls: [] };
   await page.route((url) => pattern.test(url.pathname), (route) => {
     s.asked++;
+    s.urls.push(route.request().url());
     return s.asked === 1 ? route.abort('internetdisconnected') : route.continue();
   });
   return s;
+}
+
+/** The second request for the chunk is for a new address: a browser that keeps the failed fetch per address would answer the same one with no request. */
+function askedAnew(t, s, what) {
+  t.check(s.urls.length > 1 && s.urls[1] !== s.urls[0], `${what}: the chunk was not asked for again at a new address (asked for: ${s.urls.join(', ') || 'none'})`);
 }
 
 export default async function chunkRetry(t) {
@@ -46,7 +59,8 @@ export default async function chunkRetry(t) {
     await page.evaluate(() => { location.hash = '#/lessons/test'; });
     const opened = await t.until(async () => (await page.locator('.assess-body, .assess-question, .assess-actions').count()) > 0, { timeoutMs: 30_000 });
     t.check(opened, `test page: the test did not open on the second visit (requests for the chunk: ${s.asked})`);
-    t.log('test page: chunk requested', s.asked, 'times; opened', opened);
+    askedAnew(t, s, 'test page');
+    t.log('test page: chunk requested', s.asked, 'times; opened', opened, s.urls.map((u) => new URL(u).search || '(no query)').join(', '));
     app.checkErrors();
     await app.context.close();
   }
@@ -62,6 +76,7 @@ export default async function chunkRetry(t) {
     await page.evaluate(() => { location.hash = '#/lessons/test'; });
     const opened = await t.until(async () => (await page.locator('.assess-body, .assess-question, .assess-actions').count()) > 0, { timeoutMs: 30_000 });
     t.check(opened, `catalogue summary refused: the test did not open afterwards (requests for the chunk: ${s.asked})`);
+    askedAnew(t, s, 'catalogue summary refused');
     app.checkErrors();
     await app.context.close();
   }
@@ -85,6 +100,7 @@ export default async function chunkRetry(t) {
     const second = await run();
     t.log('NAPA-2 run again', JSON.stringify(second));
     t.check(second.state === 'done' && second.predicted, `NAPA-2: run again, the case is "${second.state}" (requests for the chunk: ${s.asked})`);
+    askedAnew(t, s, 'NAPA-2');
     app.checkErrors();
     await app.context.close();
   }
