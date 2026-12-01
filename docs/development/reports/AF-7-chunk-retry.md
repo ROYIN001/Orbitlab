@@ -70,3 +70,9 @@ New journey `tests/browser/journeys/af7-chunk-retry.mjs` (service worker blocked
 - `npm run typecheck`: clean. `npm run build`: built.
 - `npm run budget`: on main `b74799e3` (AF-1 to AF-5) this branch measures 11,178,536 B (+684 B); after AF-6 and its raise to 11,179 kB (owner in chat, 2026-11-30, "อนุมัติทั้งสาม"), AF-1 to AF-7 measure 11,178,902 B, within it. No ceiling raised in this pull request.
 - No physics result changed: the solar history and the predictions are the same once loaded.
+
+## After the merge: the journey failed in CI (fix `claude/fix-af7-journey`)
+
+Every Pages run from AF-7's merge on failed `af7-chunk-retry` with 3 failures, "requests for the chunk: 1" (runs 46531696213 on `36011659`, 46534965386, 46541359777, 46602163366, 46659575750); PR CI had not run it (`smoke = false`). The experiment above ran on the sandbox's Chromium 158.0.8127.36; CI installs Playwright 1.63's Chromium, 153.0.8010.12, which keeps a module's failed fetch for the life of the page, per address (as `src/ui/structure-loader.ts` says): the second `import()` of the chunk rejected with no request. The solar chunk is imported with no preload dependencies, so the kept failure is the browser's, not Vite's.
+
+The fix (`src/lazy-chunk.ts`): after a failure, the next call imports the address the error names (Chromium and Firefox name it) with `?retry=N`, a new entry in the module map for the same file; with no address in the error (Safari), the import is made again as before. Measured on Chromium 158 with the chunk refused once: the same address fetched again, `?retry=1` fetched once more, and the chunk's own imports not fetched again (39 requests, 37 addresses, the 3 extra being the chunk). The service worker's precache lookup ignores the query. The journey now also checks, in each part, that the second request is for a new address. Not covered: a refused dependency of a chunk (its address carries no query), as before.

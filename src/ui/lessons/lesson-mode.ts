@@ -75,6 +75,7 @@ import type { AssessmentResult } from '../../lessons/assessment/score';
 import { downloadBlob } from '../download';
 import { keepUnits } from '../keep-units';
 import { nameForFile } from '../file-name';
+import { lazyChunk } from '../../lazy-chunk';
 import { icon } from '../dialogs';
 import { decimal, measureText, unitAfter } from './measure-text';
 import { PanelLocks } from './locks';
@@ -230,7 +231,8 @@ export class LessonMode implements LessonToolsHost {
   /** An older import may finish after leaving a page and opening it again. */
   private pageRevision = 0;
   private assessmentView: { applyLanguage(): void } | null = null;
-  private assessmentModule: Promise<typeof import('./assessment-view')> | null = null;
+  /** AF-7: kept once loaded; after a failed load the next call asks again, at a fresh address (src/lazy-chunk.ts) */
+  private readonly assessmentModule = lazyChunk(() => import('./assessment-view'));
   private notice: { level: 'ok' | 'warn' | 'error'; text: string; details: string[] } | null = null;
   /** whether the last save reached the browser's storage; null before the first (audit 2026-09-27 A19) */
   private saved: boolean | null = null;
@@ -1479,15 +1481,10 @@ export class LessonMode implements LessonToolsHost {
   private assessmentSummary: (() => { kind: string; finishedAt?: string; result: AssessmentResult } | null) | null = null;
 
   private loadAssessment(): Promise<typeof import('./assessment-view')> {
-    this.assessmentModule ??= import('./assessment-view').then((m) => {
+    return this.assessmentModule().then((m) => {
       this.assessmentSummary = () => m.latestResult(this.progressData, this.ownCatalogue());
       return m;
-    }, (error: unknown) => {
-      // AF-7: a failed load is not kept, so the next press loads it again
-      this.assessmentModule = null;
-      throw error;
     });
-    return this.assessmentModule;
   }
 
   /**
