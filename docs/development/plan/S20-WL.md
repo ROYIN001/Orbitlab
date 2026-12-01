@@ -1,25 +1,27 @@
 # S20 W-L — the Launch side moves onto the new base. Work plan
 
-> **Status, 2026-12-01: the owner has answered every question of the draft; the tasks are written (§6) and not dispatched.**
+> **Status, 2026-12-01 (night): revised after the first reader with no context (§8). The tasks (§6) are not dispatched.**
 >
-> **The answers.** The owner's answers are recorded in [DECISIONS](../../DECISIONS.md), "Decided 2026-12-01", in the "evening" and "night" rows: "1.ก 2.ก 3.ข 4.ค 5.ข 6.ก 7.ก 8.ข 9.ก 10.ก 11.ก 12.ก", then "15.ก" and "16.ข". 13 and 14 were the Pages fixes, now done. §7 records each answer and what it changes.
+> **The answers.** The owner's answers are recorded in [DECISIONS](../../DECISIONS.md), "Decided 2026-12-01", in the "evening" and "night" rows: "1.ก 2.ก 3.ข 4.ค 5.ข 6.ก 7.ก 8.ข 9.ก 10.ก 11.ก 12.ก", then "15.ก", "16.ข", "17.ก", "18.ข", "19.ข" and "20.ก". 13 and 14 were the Pages fixes, now done. Questions 21 to 23 came from the first reader's points and are asked, not yet answered (§7); where the plan depends on them it says so and follows the recommended option until the answer comes. §7 records each answer and what it changes.
 >
-> **Five answers moved the plan away from the draft's recommendations:**
+> **Seven answers moved the plan away from the draft's recommendations:**
 > - the true Sun everywhere (3.ข);
 > - the EGM2008 field to degree and order 20 everywhere in the flight, debris included (4.ค);
 > - the flight uses the Earth-orientation table (5.ข), and imports it in its code (16.ข);
 > - the flight flies NRLMSISE-00 above 86 km, in orbit and for debris (8.ข);
-> - a speed task with a target of no more than ×3 against today overall (15.ก).
+> - a speed task with a target of no more than ×3 against today overall (15.ก);
+> - the vehicle's own models (guidance, the navigation filter, the gates' orbit measure) take the full field too (18.ข);
+> - the flight uses the data the deploy refreshes; tests fly the committed snapshots, and a result records which data it was flown with (19.ข).
 >
 > **The measurements behind it.** The draft (`b560f42f`) was measured on 2026-12-01: [W-L-measure-refs](../reports/W-L-measure-refs.md), [W-L-measure-orbit](../reports/W-L-measure-orbit.md) and [W-L-measure-flights](../reports/W-L-measure-flights.md) (revised at `dc68a4bf`). After the answers, [W-L-measure-air-field](../reports/W-L-measure-air-field.md) was added (revised at `e6340e7d`). All four were made in scratch trees whose `src/` is main's `d61d9654`, and each was reviewed independently. They are cited as "refs", "orbit", "flights" and "air" with their section.
 >
 > **What follows, in order:**
-> 1. D-64's widening merges as a pull request of its own (Task 0, item 1).
+> 1. D-64's widening merges as a pull request of its own (#295; Task 0, item 1).
 > 2. The bounds marked "to be pre-checked" in §6 are pre-checked with reference tools only (`HANDOVER-S20.md` §5, rule 1).
-> 3. Readers with no context try §6 as each seat; §8 records what they could not act on and what was done.
+> 3. More readers with no context try §6 as each seat, until the points they find are narrow; §8 records each reader's points and what was done.
 > 4. The orchestrating session asks the owner to dispatch, with the author's calls of §6 and the held-out set (§7). Nothing is dispatched before that word.
 >
-> **References.** The spec is [S20-physics-foundation.md](S20-physics-foundation.md) ("S20"). Answers 3.ข, 4.ค, 5.ข and 8.ข supersede four of its sentences (§1.4). The amendment that records this is made with this plan's pull request. The inventory is [W-L-inventory.md](../reports/W-L-inventory.md) ("inv."). The form is that of [S20-WO.md](S20-WO.md) §7 and §8.
+> **References.** The spec is [S20-physics-foundation.md](S20-physics-foundation.md) ("S20"). Six of the owner's answers supersede sentences of it (§1.4); S20's amendment 20, made in this plan's pull request, records them. The inventory is [W-L-inventory.md](../reports/W-L-inventory.md) ("inv."). The form is that of [S20-WO.md](S20-WO.md) §7 and §8.
 
 ## For the owner, in short
 
@@ -30,20 +32,23 @@
   Every recorded flight moves once. Every moved value is re-recorded from one table that the owner signs (Task 4).
 - **The flight after W-L:**
   - pads, heights and the vertical on the WGS-84 ellipsoid;
-  - the EGM2008 field to degree and order 20 for the vehicle, its coasts and every falling piece;
+  - the EGM2008 field to degree and order 20 for the vehicle, its coasts, every falling piece, and the vehicle's own guidance, navigation and orbit measure;
   - NRLMSISE-00 above 86 km, with the day's solar activity;
-  - the Earth's angle with UT1 and the pole, from the Earth-orientation table;
+  - the Earth's angle with UT1 and the pole, from the Earth-orientation table, refreshed with each deploy;
   - the true Sun for LTAN, in Launch and in Orbit alike;
   - the nozzle thrust law, with Raptor 2's published exit area;
-  - the guidance on the geodetic vertical.
-- **Two stops for the owner come for certain:**
-  - **The size (D-38).** The table alone adds about 79 kB, and the size margins today are 0.1 kB and 0.6 kB. The figures to sign come from the implementation's build, at the end of Task 3.
-  - **The speed (15.ก).** Measured on unit probes, everything together flies the fleet 6.9 times slower than today, against the target of ×3. The fast field routine is already counted in that figure. If the speed task cannot reach ×3 without changing an answer, the plan comes back to the owner with the numbers.
+  - the guidance on the geodetic vertical;
+  - each result saying which Earth-orientation and solar data it was flown with.
+- **One stop for the owner comes for certain, and one may come:**
+  - **The size (D-38), certain.** The table alone adds about 75 kB, and about 77 to 79 kB with the fast field and the air route; the size margins today are 0.1 kB and 0.6 kB. The figures to sign come from the implementation's build, at the end of Task 3.
+  - **The speed (15.ก), only if ×3 is missed.** Measured on unit probes, everything but the six-DOF, the true Sun and the nozzle flies the fleet 6.9 times slower than today, against the target of ×3. The fast field routine is already counted in that figure. If the speed task cannot reach ×3 without changing an answer, the plan comes back to the owner with the numbers.
+- **The runs.** W-L needs a green run on its base commit, a run on its head that is red by design (every recorded flight moves), and a confirming run after the re-record. Answer 21 decides how many are dispatched (§6, global constraints).
 - **Calls the author made that the owner has not.** §6 lists them under "Calls made by the author". The main ones:
-  - the six-DOF takes the same field and air;
-  - onboard guidance and navigation models keep J2;
-  - the flight reads frozen copies of the two data files;
-  - flights before 2019 keep UT1 = UTC.
+  - which site takes which model (the site table, §6);
+  - NRLMSISE-00 gives the density only; Mach and the drag coefficient keep the table's temperature;
+  - NRLMSISE-00 moves into the base, so the flight can import it;
+  - flights after the table's last day hold its last values;
+  - the held-out set.
 
 ## 1. What W-L is, and what it is not
 
@@ -52,45 +57,51 @@
 > W-L | Launch side. Resumes the parked re-baseline (R4.2-RB) and moves every Launch seam onto the new base in the same batch: J2 in point-mass ascent and coasts, the pad and air heights on WGS-84, guidance in the geodetic frame, the nozzle thrust law, published exit areas, sidereal time and the Sun's direction from PF-11 and PF-14, one LTAN convention (M-PHYSICS-028), long-term answers on the lifetime model (M-PHYSICS-022), the close-out. Every fingerprint is re-recorded once. (S20:179)
 
 As answered on 2026-12-01, the row now reads with these changes:
-- "J2" becomes the full field everywhere in the flight (4.ค).
+- "J2" becomes the full field everywhere in the flight (4.ค), in both flight models (17.ก) and in the vehicle's own models (18.ข).
 - "One LTAN convention" is the true Sun (3.ข).
-- "Long-term answers" becomes the flight itself flying NRLMSISE-00 above 86 km (8.ข).
-- Sidereal time takes UT1 and the pole from a table the flight imports (5.ข, 16.ข).
+- "Long-term answers" becomes the flight itself flying NRLMSISE-00 above 86 km (8.ข), in both flight models (17.ก).
+- Sidereal time takes UT1 and the pole from a table the flight imports (5.ข, 16.ข), refreshed with each deploy (19.ข); before the table's first day, UT1 = UTC and no pole (20.ก).
 - The Orbit tools' last old functions switch in the same batch (7.ก).
 
-W-L follows S20 Appendix A. It is the third of the track's four heavy and fleet runs (S20 §7, item 7). Answers of 2026-10-17 and 2026-10-18 that still hold: D-51 (`DECISIONS.md:239`, `:250`), the thrust law "ข" (`:251`), a vacuum engine in the air (`:253`), and the re-baseline's answers (`:299-311`, `:318-326`). Among the last is "11 ก": the fleet gate on the physical apsides in both flight models.
+W-L follows S20 Appendix A. Answers of 2026-10-17 and 2026-10-18 that still hold: D-51 (`DECISIONS.md:239`, `:250`), the thrust law "ข" (`:251`), a vacuum engine in the air (`:253`), and the re-baseline's answers (`:299-311`, `:318-326`), with three exceptions that later answers replaced:
+- "2.ก", re-deriving the historical vehicles in the re-baseline: left for later by 9.ก (§1.4);
+- "5.ก", S2's bound of 1,000 m: 1,500 m by 12.ก (`:322` records the disagreement);
+- "1.ข", ceilings raised by the nozzle law's measured sizes: the nozzle's size goes into the one D-38 stop of Task 3, signed with the rest.
+
+Among the answers that hold is "11 ก": the fleet gate on the physical apsides in both flight models.
 
 ### 1.2 What it carries
 
 | Seam | Item, answer | Today | After W-L |
 |---|---|---|---|
-| Gravity | M-PHYSICS-023; 4.ค | central gravity in point-mass steps, Kepler coasts; J2 in `stepOrbit`, the six-DOF and Apollo | EGM2008 20 × 20 by the base's routine, made fast bit for bit, in both flight models, coasts, the planner's coast forecasts, orbit, debris and Apollo's Earth term |
+| Gravity | M-PHYSICS-023; 4.ค, 17.ก, 18.ข | central gravity in point-mass steps, Kepler coasts; J2 in `stepOrbit`, the six-DOF, the vehicle's predictors and Apollo | EGM2008 20 × 20 by the base's routine, made fast bit for bit, at every site of the site table (§6): both flight models, coasts, debris, the planner's forecasts, guidance, navigation, the gates' physical apsides, Apollo's Earth term |
 | The `e >= 1` fallback | M-PHYSICS-026; "1.ก" of 2026-11-29 | a 10 s chain, never reached in a pinned flight (flights 4i) | `keplerUniversal` |
 | Pads, heights, air heights | M-PHYSICS-024 (b) | a sphere | the base's WGS-84 geodesy; the six-DOF's ground contact on the ellipsoid |
 | The vertical | M-PHYSICS-082; "10.ข", 2.ก | radial | the ellipsoid normal for the vertical rise, kick, stored programmes, gravity-turn floors and azimuth holds, and the pitch readout; PEG and IGM stay radial |
-| The air above 86 km | M-PHYSICS-022; 8.ข | the exponential table | NRLMSISE-00 at the WGS-84 place with the day's indices, in ascent, orbit and debris; the table stays below 86 km |
-| The Earth's angle | PF-10, PF-11; 5.ข, 16.ข | two rates, UT1 = UTC | the base's GMST-82 on UT1 from an imported table, and the pole in the Earth-fixed turn |
-| The Sun and LTAN | PF-14, M-PHYSICS-028; 3.ข | the almanac Sun in Launch, the mean Sun in Orbit | the base's Sun of date, true equator and equinox, everywhere |
+| The air above 86 km | M-PHYSICS-022; 8.ข, 17.ก | the exponential table | NRLMSISE-00 at the WGS-84 place with the day's indices, in both flight models, ascent, orbit, coasts and debris; the table stays below 86 km |
+| The Earth's angle | PF-10, PF-11; 5.ข, 16.ข, 19.ข, 20.ก | two rates, UT1 = UTC | the base's GMST-82 on UT1 from the imported table, and the pole in the Earth-fixed turn; zero orientation before 2019-01-01 |
+| The Sun and LTAN | PF-14, M-PHYSICS-028; 3.ข | the almanac Sun in Launch, the mean Sun in Orbit | the base's Sun turned to TEME of date, everywhere |
 | The thrust law | M-PHYSICS-081 | `F_vac − (F_vac − F_SL)·p/P0` times the throttle | the nozzle law with flow separation |
 | Exit areas | M-PHYSICS-083; 11.ก | implied by the thrust pairs | Raptor 2 1.3406 m² (FAA); F-1 and Vulcain 2.1 kept, with the reason recorded |
+| The data a flight reads | 19.ข | the deploy refreshes the files; the flight reads neither | the flight reads the refreshed table and indices; tests fly the committed snapshots; each result records which data it flew |
 | Historical checks | M-PHYSICS-084 (datum); 9.ก | measured on a sphere | measured on WGS-84, misses pinned by name |
 | Close-out | M-PHYSICS-085 | — | the answers of 2026-10-18; S2's bound stays at 1,500 m (12.ก) |
 | Orbit tools' last old functions | 7.ก | `sunDirectionEci`, `gmst`, `eopAt`, `earthAngle`, `temeToItrf`, `ephemeris-series` | the base |
-| Two silent fallbacks | PF-04 | `sim/rendezvous.ts:262-268`, `rendezvous/plan.ts:125` | fixed, each from a failing test |
-| Constants | M-PHYSICS-015; 6.ก | duplicates | one definition each; `constants.ts` values unchanged; a guard naming the field's pairs |
-| `claude/pd-r41-s1` | R4.1 | — | taken as it is (Task 0) |
-| Change map, D-64 | S20:187-190; 10.ก | — | D-64 by its own pull request now; the change map in Task 3 |
+| Two silent fallbacks | PF-04 | `sim/rendezvous.ts:262-268`, `rendezvous/plan.ts:125` | fixed, each from a failing test, as answer 22 decides |
+| Constants | M-PHYSICS-015; 6.ก | bit-identical duplicates | one definition each, values unchanged; a literal guard with an allowlist (Task 2, item 1) |
+| `claude/pd-r41-s1` | R4.1 | — | taken as it is (Task 0, item 2) |
+| Change map, D-64 | S20:187-190; 10.ก | — | D-64 by its own pull request now (#295); the change map in Task 3 |
 
 ### 1.3 Must not move
 
 - **W-O's propagator and lifetimes:** `tests/eo-phy-6/ref/propagator.json`, `ref/msis.json` and `tests/fixtures/astro/propagate/lifetimes.json`. This holds because:
   - `constants.ts` keeps its values (6.ก);
   - the field routine is made fast without changing a bit (Task 2);
-  - NRLMSISE-00 is moved byte for byte (Task 2).
+  - NRLMSISE-00 is moved byte for byte (Task 2), and any later change to it for speed keeps every bit (Task 3).
 
   These pins are the sharpest check that both changes really leave the answers unchanged.
-- **The base's own reference tests** (`tests/astro-*.test.ts`) and SGP4.
-- **Orbit figures checked against outside references** that passed with the base's functions swapped in: passes, overflights, power, coverage, `kepler`, `maneuvers` and 18 of the eclipse cases (orbit 4h). Under 3.ข any of them that reads the LTAN moves; Task 3 lists those before changing anything.
+- **The base's own reference tests** (`tests/astro-*.test.ts`) and SGP4. Where one imports a module that W-L deletes, it is pointed at a frozen copy in Task 1 with its assertion unchanged (§6, "Deletions").
+- **Orbit figures checked against outside references** that passed with the base's functions swapped in: passes, overflights, power, coverage, `kepler`, `maneuvers` and 18 of the eclipse cases (orbit 4h). Under 3.ข a figure that reads the LTAN moves. Task 3 (f) lists every such figure before changing anything; a listed one is a re-record row, and any other move of these figures stops the task.
 - **The THEOS-2 design record** of the re-check fixture.
 - **The DE441 table of the Apollo week.**
 
@@ -106,15 +117,18 @@ W-L follows S20 Appendix A. It is the third of the track's four heavy and fleet 
 - `sat.dvMargin`'s tolerance;
 - OE-4's Lambert plan under J2;
 - NRLMSISE-00's temperature for Mach and drag (the table's stays; a call of §6);
-- extending the Earth-orientation table before 2019.
+- extending the Earth-orientation table before 2019;
+- the constants that have two values today (Task 2, item 1).
 
-**Superseded in S20, to be recorded as an amendment with this plan:**
+**Superseded in S20,** recorded as its amendment 20 in this plan's pull request:
 - PF-14's row (S20:166): "the mean Sun of `src/orbit/kepler.ts` stays as a named convention". It does not stay (3.ข).
-- S20 §10 (:288): "only long-term answers move to the lifetime model". The flight flies NRLMSISE-00 above 86 km (8.ข). The ascent below 86 km stays US Standard 1976.
-- The W-L row's "J2". It is the full field (4.ค).
 - PF-15's row (S20:167): "W-O". It is W-L ("1.ก" of 2026-11-29).
+- The size rule (S20:170): "A table larger than 30 kB is a data file fetched on demand". The flight imports the 75 kB Earth-orientation table (16.ข). The same paragraph's target of 40 kB added to the flight core is not met (+130 kB per flying worker measured, air §4); the D-38 stop of Task 3 puts it to the owner.
+- The W-L row's "J2" (S20:179). It is the full field (4.ค, 17.ก, 18.ข).
+- S20 §10 (:288): "only long-term answers move to the lifetime model". The flight flies NRLMSISE-00 above 86 km (8.ข). The ascent below 86 km stays US Standard 1976.
+- S20 §5.3 (:190): "`src/astro` joins the list". D-64 now hashes the files the suites reach (10.ก), which includes the `src/astro` files they reach and not the rest.
 
-S20 §10's "historical flights keep UT1 = UTC" still holds, by the author's call in §6.
+S20 §10's "historical flights keep UT1 = UTC" holds, by the owner's 20.ก.
 
 ## 2. What the inventory and the measurements found
 
@@ -138,10 +152,10 @@ The draft's §2 stands, with these points made sharper by the answers:
    - `public/data/earth-orientation.json` is 75,123 B and covers 2019-01-01 to 2027-10-02.
    - Imported, it adds +75 kB to `other chunks` and `precache code`, and +86 kB to every flying worker's load (air §3).
    - It moves the 2026 fleet by micrometres in the apsides and 3.2e-5° in the node, 3.8 to 3.9 m along a 500 km orbit.
-   - **The deploy workflow refreshes it before each build** (`.github/workflows/deploy.yml:153`, `npm run snapshots`; `scripts/refresh-snapshots.ts:100`), as it does `space-weather.json`. A flight that read the live file would fly differently on the site from what its tests recorded (read here; see the call in §6).
-5. **All together** (the seams, the fast field, the cheap air route and the table): the fleet flies ×6.91 against today, ×2.87 against the seams alone on the same flights. `other chunks` and `precache code` grow by +77 to +79 kB each, and every flying worker loads +130 kB (air §4). Not in that build: the nozzle code and its texts, the true Sun, the Orbit swap (+94 B) and `claude/pd-r41-s1` (+73 B).
-6. **The Orbit swap (7.ก)** moves six tests (orbit 4h). With the base's Sun through `framesAt` on every call it makes three test files 5 to 13 times slower. **The LTAN change (3.ข) on the Orbit side was not measured:** which designs, presets and pinned figures move is a first item of Task 3.
-7. **D-64 misses 143 of the 309 files the heavy and fleet suites reach** (orbit 4l). 10.ก widens it now, by its own pull request.
+   - The deploy workflow refreshes it before each build (`.github/workflows/deploy.yml:153`, `npm run snapshots`; `scripts/refresh-snapshots.ts:100`), as it does `space-weather.json`. By 19.ข the flight flies the refreshed data; tests fly the committed files, which pull-request CI builds as they are.
+5. **All together** (the seams, the fast field, the cheap air route and the table, the indices held at ECSS moderate): the fleet flies ×6.91 against today, ×2.87 against the seams alone on the same flights. `other chunks` and `precache code` grow by +77 to +79 kB each, and every flying worker loads +130 kB (air §4). Not in that build: the nozzle code and its texts, the true Sun, the day's indices, the Orbit swap (+94 B) and `claude/pd-r41-s1` (+73 B).
+6. **The Orbit swap (7.ก)** moves six tests (orbit 4h). With the base's Sun through `framesAt` on every call it makes three test files 5 to 13 times slower. **The LTAN change (3.ข) on the Orbit side was not measured:** which designs, presets and pinned figures move is the first item of Task 3 (f).
+7. **D-64 missed 143 of the 309 files the heavy and fleet suites reach** (orbit 4l). 10.ก widens it, by its own pull request (#295).
 8. **Corrections of the first draft, kept:**
    - the flight's two Earth angles drift 0.25 m a day, not 4.15 m;
    - the three WGS-84 codes are one code three times;
@@ -152,10 +166,10 @@ The draft's §2 stands, with these points made sharper by the answers:
 
 `claude/charming-archimedes-01p1h5-wip-rebaseline-snapshot` (`5d942b45`) is a source of commits, not merged. Task 0 writes the ledger. Each commit is marked as one of:
 - *taken as it is* (reviewed again as new code): the nozzle files `c6191ee`, `169b687`, `11b0cbb` with Raptor 2's area replaced (11.ก); the texts `93423a5`, `7d5ef17`; `102eca5`, `a744ea7`, `89d57ff` after a read against main;
-- *redone on the base*: `e5bb419`, `1f42ab2`, `73bf55e`, `f96d39f`, `e443bb3`, `c71902b`, `52a2521`, `e028158`, `153832f`, `8b24c6d`; `ba4572d` as a measured need;
-- *dropped*: documents, plan tables, `bbb191d` (its 16 assertions are retired by "11 ก").
+- *redone on the base*: `e5bb419`, `1f42ab2`, `73bf55e`, `f96d39f`, `c71902b`, `52a2521`, `e028158`, `8b24c6d`; `e443bb3` ("a replay interpolates a coast on the J2 coast it was flown on") as the replay's interpolation on the coast the flight now flies (site table); `ba4572d` as Angara-A5's one adjustment (Task 3 (b));
+- *dropped*: documents, plan tables; `bbb191d` (its 16 assertions are retired by "11 ก"); `153832f` ("the guidance's vertical stays the radius; only the pad is level"), superseded by 2.ก, whose geodetic vertical Task 3 (e) builds, the pad's level stack included.
 
-The two commits of `…-wip-rb-instr` (the instruments on WGS-84, "3.ก") are redone in Task 3. The branch stays as it is until W-L merges. Its "before" column equals main to the digit; its "after" columns are a second witness, not a prediction (flights 4c).
+The two commits of `…-wip-rb-instr` (the instruments on WGS-84, "3.ก") are redone in Task 3 (k). The branch stays as it is until W-L merges. Its "before" column equals main to the digit; its "after" columns are a second witness, not a prediction (flights 4c).
 
 ## 4. Measurements made before the plan (2026-12-01)
 
@@ -163,7 +177,7 @@ The draft's thirteen (4a to 4m) are recorded in the three reports, revised at `d
 
 | Item | Key numbers | Report |
 |---|---|---|
-| 4a pads, vertical, angle, Sun | pads 3.9 to 24.6 km; vertical 0.035° to 0.192°; both angles within 0.143″ of `gmst82`(UT1), drifting 0.25 m a day; the almanac Sun within 0.0099° of the apparent Sun of date; base against Skyfield's geometric Sun 0.0021° | refs 4a |
+| 4a pads, vertical, angle, Sun | pads 3.9 to 24.6 km; vertical 0.035° to 0.192°; both angles within 0.143″ of `gmst82`(UT1), drifting 0.25 m a day; the almanac Sun within 0.0099° of the apparent Sun of date; base against Skyfield's geometric Sun of date 0.0021° | refs 4a |
 | 4b open-loop re-integration | the app integrates its own model to 3 µm; J2 at the last cut-off 1.8 to 2.1 km and 6.6 to 8.4 m/s; terms beyond C20 3 to 46 m under thrust, 0.3 to 1.2 km after a coast | refs 4b |
 | 4c the flights | every switch moves all 27 hashes; gate 21 → 8 with all seams; Angara-A5 breaks up on WGS-84; six-DOF all break up at lift-off with the contact on the sphere | flights 4c |
 | 4d cost | debris 74 % of evaluations; general degree 2 ×2.11, closed form ×1.01 | flights 4d |
@@ -178,165 +192,330 @@ The draft's thirteen (4a to 4m) are recorded in the three reports, revised at `d
 | 4m leftovers | `claude/pd-r41-s1` moves D-64's hash, no pinned value, +73 B; no flight reaches a PF-04 fallback today | orbit 4m |
 | air (after the answers) | fast 20 × 20 routine bit-identical, ×2.88 alone; NRLMSISE-00 by the flight's turn ×4.76 alone; all together ×6.91 (×2.87 on the seams); the table imported +75 kB; the guard fails on every air variant | air §1 to §4 |
 
-**Not measured, and needed:**
-- the six-DOF with the new field, air and contact;
-- the true Sun on the Orbit side;
-- the nozzle law inside a flight;
-- the size and time of everything together, nozzle included;
-- the heavy and fleet suites' times;
-- a browser worker's time;
-- whether the branch's companion fixes suffice on main.
-
-Each is a step of §6.
+**Not measured, and needed** (each is a step of §6):
+- the six-DOF with the new field, air and contact (Task 3, "Then", item 3);
+- the vehicle's own models on the full field (18.ข; Task 3 (c));
+- the true Sun on the Orbit side (Task 3 (f));
+- the nozzle law inside a flight (Task 3 (g));
+- the size and time of everything together, nozzle included (Task 3, "Then");
+- the heavy and fleet suites' times (Task 4's runs);
+- a browser worker's time (Task 3, "Then");
+- whether the branch's companion fixes suffice on main (Task 3 (b), (c)).
 
 ## 5. The shape
 
-- **The flight imports `src/astro/base` and never `src/astro/propagate`.** The guard (`tests/propagator.test.ts:186`) stays as it is. NRLMSISE-00 moves into the base, so the flight can import it without passing through the propagator (Task 2, item 2). Reason: the guard keeps a change to the propagator from moving a flight unseen, which is what W-O's change map relies on.
+- **The flight imports `src/astro/base` and never `src/astro/propagate`.** The guard (`tests/propagator.test.ts:186`) stays as it is. NRLMSISE-00 moves into the base, so the flight can import it without passing through the propagator; the old paths stay as one-line re-exports, so no test's import changes (Task 2, item 3). Reason: the guard keeps a change to the propagator from moving a flight unseen, which is what W-O's change map relies on.
+- **One module is the flight's Earth.** `src/physics/flight-earth.ts` (new) holds the flight's date, its Earth orientation, the turn, the field, the air, the indices, the Sun and the vertical, on the base. Every flight site reaches the base through it (Task 1, "The interface").
 - **One field routine.** `fieldAcceleration` of `src/astro/base/gravity.ts` is made fast in place, bit for bit. W-O's propagator then speeds up too, and its reference is the check.
 - **One Earth-fixed turn for field and air.** It is the flight's own angle (GMST-82 on UT1) and the pole, formed once per instant and used by the field and by NRLMSISE-00's input. That instant is the force evaluation's, not held over a step: holding it is not exact (air §2).
 - **One WGS-84 code, the base's.** `src/physics/geodesy.ts` and `orbit/applications.ts`'s copy go.
-- **One Sun, the base's, turned to the true equator and equinox of date.** Bulk callers (the Orbit tools) take it through a cheap route with its own bound (Task 2, item 4).
-- **Deletions.** Old modules are deleted when their last caller switches: `physics/gravity.ts`, `physics/geodesy.ts`, the sphere functions and `gmst`/`sunDirectionEci` of `orbital.ts`, the `e >= 1` branch, the superseded part of `orbit/earth-orientation.ts`, `ephemeris-series.ts`, and the mean-Sun functions of `orbit/kepler.ts`. `physics/atmosphere.ts` stays for below 86 km and for the speed of sound.
-- **Reproducible inputs.** The flight reads committed, frozen copies of its data, not the files the deploy refreshes (§6, calls).
+- **One Sun, the base's, turned to TEME of date.** The flight's inertial frame and the Orbit tools' elements are TEME, so the LTAN compares the node and the Sun in one frame. Bulk callers (the Orbit tools) take it through a cheap route with its own bound (Task 2, item 4).
+- **The data the flight reads.** The flight's code imports `public/data/earth-orientation.json`, which the deploy refreshes before it builds (16.ข, 19.ข). The solar indices reach the flight as answer 23 decides. Tests read the committed files. Each result records the data's dates (Task 1, "The interface").
+- **Deletions.** Old modules are deleted when their last caller switches, and a module a test still needs waits for the owner's signature (§6, "Deletions"). `physics/atmosphere.ts` stays for below 86 km and for the speed of sound.
 
 ## 6. Tasks
 
 ### Global constraints
 
-- **Branches.** Task 0's two pull requests merge first. Then one branch, `claude/s20-wl`, from main after them. Its commit is **the base commit**, written first in Task 1's report, with a green heavy and fleet run on it. Tasks 1 to 4 go in one pull request. Main is never red between tasks.
+- **Branches.** Task 0's pull request (#295) merges first. Then one branch, `claude/s20-wl`, from main after it. Its first commit is `claude/pd-r41-s1` taken as it is (Task 0, item 2). Its base, main at the branch's start, is **the base commit**, written first in Task 1's report. Tasks 1 to 4 go in one pull request, as S20 §5.3 asks of a re-baseline. S20 §8's guide of about 400 lines per pull request is kept per commit: each item of Task 2 and each group of Task 3 is one commit, reviewed as such.
 - **Seats**, as in every package of the track:
   - a reference author who never sees the implementation;
   - implementers who never edit a check or a fixture;
-  - an independent reviewer, read-only, then one fix round and a re-review;
-  - two reviewers for the re-baseline (S20 §8);
+  - an independent reviewer, read-only, then one fix round and a re-review: after Task 1 (the checks against their references), after Task 2, and after Task 3 before the head run;
+  - two reviewers for the re-baseline (S20 §8), on the re-record table after the head run;
   - then the orchestrating session's gate.
-- **Bounds and timeouts.** No bound is loosened after a result is seen. No timeout is lengthened without the owner (15.ก). No existing assertion is changed or removed except through Task 4's table, which the owner signs.
+- **Bounds and timeouts.** No bound is loosened after a result is seen. No timeout is lengthened without the owner (15.ก). No existing assertion is changed or removed except through Task 4's table, which the owner signs. A test's import that moves to a frozen copy of today's code (§6, "Deletions"), with its assertion unchanged, is the reference author's in Task 1.
 - **Stop marks.** **[D-38]** marks a size stop: the pull request stops and the owner signs a ceiling raise with the measured figures. **[owner signs]** marks something only the owner decides: a re-record, a wording, a change of scope. **[stop: speed]** marks the ×3 target of 15.ก.
-- **Runs.** One heavy and fleet run, in Task 4: the track's third. The six-DOF hash file is run alone once in Task 3, as the sharp check before that run (S20 §7, item 7).
+- **Runs** (answer 21; the recommended option until it is answered):
+  1. *The base run.* The scheduled runs of `.github/workflows/heavy.yml` (the fleet on the 1st of the month, the heavy suite each Sunday, both at 20:07 UTC and often hours late) on main at the base commit's D-64 hash, `node scripts/verification/d64-hash.mjs <commit>`. If a file in that hash changes on main before both have run green, one base run is dispatched (`suite: both`). Its job durations are the "today" of the speed measure.
+  2. *The head run,* dispatched once Task 3 is complete and reviewed. It is red by design: every pinned flight value moves. It is the held-out run (Appendix A, item 4), the measure of what moved, and the source of the new values.
+  3. *The confirming run,* dispatched after the re-record commit. It must be green, and nothing in the D-64 hash changes after it.
+
+  The orchestrating session runs the six-DOF hash file (`tests/heavy/sixdof-fingerprint.test.ts`, one heavy file) on its own machine, once, at the end of Task 3; no implementer runs a heavy file.
+- **Red by design** (HANDOVER-S20 §5, rule 20). From group (a) of Task 3 until the re-record commit, the tests that pin a flight value fail: the fleet fingerprint, the placement and lesson flights, the re-check's flight records and the rest of Task 4's expected-to-move list. The four mirrors of §6, "Deletions" are red from Task 1 until their group. The pull request says so in a comment, with that list, before the first push of Task 1. At every hand-off the failing tests are compared with the list: **a failing test outside the list stops the task.**
+- **Hand-off runs.** A change under `src/physics/` selects the whole default suite (`physics-shared`). The orchestrating session rules, as for T-1's trap 14, that each group's hand-off runs that suite once and checks its failures against the expected-to-move list; that comparison is S20 §7, item 5's stop check. The held-out files (§7) are left out of hand-off runs until Task 3 (b)'s commit, which freezes the one adjustment W-L makes.
 
 ### Task 0: before the branch (orchestrating session)
 
-1. **D-64, its own pull request, now (10.ก).**
-   - A committed script under `scripts/verification/`, starting from `tests/fixtures/astro/evidence/wl-orbit/graph.mjs`, prints the files the heavy and fleet suites reach at run time, with the suites' configs and `.github/workflows/heavy.yml`, and their hash.
-   - The command in `HANDOVER-K2.md:351-357` and the list in `reports/CO-6-physics-baseline.md` are replaced by it.
-   - Records and script only, no source change. It merges before W-L's base commit, so that the base run is hashed the new way.
-   - This plan does not carry it. It is cross-referenced here and in DECISIONS (10.ก).
-2. **`claude/pd-r41-s1`**, taken as it is (orbit 4m: no pinned value moves; +73 B, which leaves 27 B in `other chunks`; it corrects a stale Vulcan comment). It is its own pull request before the base commit, because it moves D-64's hash.
-3. **The ledger of §3,** committed as `docs/development/reports/W-L-ledger.md`.
-4. **The base commit's heavy and fleet run** is named. Its job durations are the "today" of the speed target in the suites.
+1. **D-64, its own pull request (10.ก): #295.** `scripts/verification/d64-hash.mjs` prints the files the heavy and fleet suites reach, with the suites' configs, the runners and `.github/workflows/heavy.yml`, and their hash; `HANDOVER-K2.md` §13 and `reports/CO-6-physics-baseline.md` point to it. Records and script only, no source change. It merges before W-L's base commit.
+2. **`claude/pd-r41-s1`** (orbit 4m: no pinned value moves; +73 B; it corrects a stale Vulcan comment) becomes the first commit of `claude/s20-wl`, taken as it is (answer 21: so that main's D-64 hash stays the scheduled runs' hash). The size it leaves in `other chunks` is measured again on the base commit: the 27 B of orbit 4m was measured at `d61d9654`, and main has since gained #293 (`src/lazy-chunk.ts`).
+3. **The ledger of §3,** committed as `docs/development/reports/W-L-ledger.md` in this plan's pull request (#292), before the dispatch request.
+4. **The base run** (global constraints, "Runs", item 1) is named with its run ids and the D-64 hash in Task 1's report.
+
+Items 1 and 3 do not wait for the owner's word to dispatch. Items 2 and 4 come with it.
 
 ### Task 1: the checks, written first (reference author, large tier)
 
-Written before the code exists; every case fails at first for the code's absence. Generators sit beside their fixtures under `tests/fixtures/astro/wl/` (`make_*.py`, PF-01's environment: pyerfa 2.0.1.5, Skyfield 1.55 with DE421, mpmath, SciPy 1.18.1). Base cases go in `tests/astro-*.test.ts`, so the `astro` rule selects them. Flight cases go in `tests/wl-*.test.ts`. "Pre-checked" names the measurement that already ran the reference against today's or the scratch code. "To be pre-checked" bounds are measured with reference tools only before dispatch (rule 1), and set from that measurement and its uncertainty, not after any implementation run.
+Written against the interface below, before the code exists. Generators sit beside their fixtures under `tests/fixtures/astro/wl/` (`make_*.py`, PF-01's environment: pyerfa 2.0.1.5, Skyfield 1.55 with DE421, mpmath; the reference author adds `scipy==1.18.1` to `tests/fixtures/astro/requirements.txt`). Every test file is named `tests/astro-wl-*.test.ts` or `tests/astro-*.test.ts`, so that the `astro` rule, which `tests/fixtures/astro/**` also selects, runs it. "Pre-checked" names the measurement that already ran the reference against today's or the scratch code. "To be pre-checked" bounds are measured with reference tools only before dispatch (rule 1), and set from that measurement and its uncertainty, not after any implementation run. The "Today" column says whether a case fails today, for the code's absence or its error, or passes today and guards a change.
 
-| Case | Assertion | Reference | Pre-checked by |
-|---|---|---|---|
-| `astro: the fast field is the general field` | `fieldAcceleration(EGM2008_20, p, 20, 20)` after Task 2 equals a copy of today's general routine kept in the fixture, every component bit for bit, at 200,000 seeded points from the pad to 35,786 km, and at degree 2 and degree 0 | today's routine | air §2: 600,000 of 600,000 |
-| `astro: the field against PF-13` | PF-13's acceptance cases pass unchanged | PF-13's fixture | PF-13 |
-| `wl: the Earth-fixed turn` | the flight's turn (GMST-82 of UT1, then the pole) equals ERFA `pom00`·R3(`gmst82`) per element within 1e-14 at 25 instants of 2019 to 2027 with the table's values; at zero orientation, bit for bit with `framesAt(utc, zero).temeToItrf` | ERFA; the base | zero case: air §2, 20,000 of 20,000; with the table: **to be pre-checked** |
-| `wl: one angle, one rate` | the flight's angle at T+30 h equals `gmst1982(utcToUt1(…))` at that instant, bit for bit (no `gmst0 + OMEGA_EARTH·t`) | the base | flights 4c, switch S |
-| `wl: the table` | the frozen table read by `eopAt` equals today's `eopAt` on the same data, bit for bit; before 2019-01-01 the flight uses zero orientation (call below) | PF-10 | PF-10 |
-| `wl: pads` | each of the 20 sites' pads (catalogue latitude as geodetic, altitude as ellipsoidal height) within 1e-6 m of ERFA `gd2gc` | ERFA | refs 4a: 1.0e-9 m |
-| `wl: the vertical` | the guidance's vertical equals `ellipsoidNormal` within 1e-11 rad along three ascents | ERFA `gc2gd` | refs 4a; PF-12 |
-| `wl: the contact` | a six-DOF stack on its pad at the 20 sites starts with clearance 0 ± 1e-3 m on the ellipsoid, and does not break up in its first 2 s with engines off and hold-downs on | geometry | **to be pre-checked** (the failure is measured: flights 4c) |
-| `astro: NRLMSISE-00 moved` | `tests/eo-phy-6/msis-order.test.ts` and `tests/msis.test.ts` unchanged and passing; `ref/msis.json` unmoved | W-O's references | air §1: `msis.test.ts` passes |
-| `wl: the air` | the flight's density above 86 km equals `airDensity(r, utc, i, eop)` within 1e-12 relative at 10,000 seeded states and instants, 86 to 1,000 km; below 86 km today's table exactly | the lifetime model | routes measured equal to 1.6e-7 m in apsides (air §1); the relative bound **to be pre-checked** |
-| `wl: the indices` | the flight's indices at the fleet's date equal `measuredActivity(solar-daily, null, 'expected')` bit for bit | the lifetime window's builder | air §1 ("Ad") |
-| `astro: the Sun of date` | the base's Sun turned to the true equator and equinox of date within 0.0022° of Skyfield's geometric Sun of date, 1,688 instants 1957 to 2049; the cheap route within a bound of the exact route, 1990 to 2060 | Skyfield, DE421 | first: refs 4a (0.00213°); the cheap route's bound **to be pre-checked** |
-| `wl: one LTAN` | Launch's `raanFromLtan` and Orbit's `raanForLocalTime` are one function; `nodeLocalTime(raanForLocalTime(h, jd), jd) = h` within 1e-9 h | identity | — |
-| `wl: the nozzle law` | the ported law within 1e-4 relative of a Python evaluation from the published formulas (isentropic area–Mach relation, Schmucker's criterion, the wall factor by the rule of "7.") for every engine with an exit area, at sea level, at minimum throttle and in vacuum; Raptor 2's sea-level thrust 2,364.2 ± 0.1 kN from 1.3406 m² | written again by the reference author, without the branch's code | refs 4j: parked code 3.5e-5 |
-| `wl: coasts past e = 1` | `keplerUniversal` within PF-15's bounds | mpmath | PF-15 |
-| `wl: the coast integration` | the point-mass coast (RK4, 10 s) on the full field within a bound of DOP853 at 1e-13 over `ariane64/gto/50`'s 6,050 s coast, and the error ratio 15 to 17 when the step halves | SciPy DOP853 | refs 4b (central and J2 only); with the full field **to be pre-checked** |
-| `wl: open loop` | the four flights of refs 4b, replayed open loop under the new forces, within 1e-5 m and 1e-8 m/s of DOP853 at 1e-13 | refs 4b's script, extended | **to be pre-checked** (today: 3e-6 m) |
-| `wl: point mass and six-DOF` | at zero angle of attack, the two models' states within a bound over the first 160 s of three flights | each other | **to be pre-checked** (never measured) |
-| `wl: constants` | M-PHYSICS-015's literal guard; a named list of the pairs that differ by design (the field's GM, radius and C̄20 against `constants.ts`) | — | — |
-| `wl: PF-04` | each fallback forced (as `rendezvous-transfer-fallback.test.ts:193` does) fails today and passes after the fix | — | orbit 4m |
+**The interface.** The reference author and the implementers work to it; neither changes it without the orchestrating session. `Vec3` is `src/physics/vec3.ts`'s `{ x, y, z }`; `Mat3` (row-major, nine numbers), `Jd2`, `Eop` and `EopTable` are the base's (`src/astro/base/frames.ts`, `time.ts`); `Indices` and `Activity` are those of `src/astro/base/activity.ts` after Task 2's move. The flight's inertial frame is TEME of date (refs 4a: to millimetres); the Earth-fixed frame is ITRF. `t` is the flight clock, SI seconds, 0 at `cfg.launchTime`.
+
+```ts
+// src/physics/flight-earth.ts (new, Task 2, item 5)
+export interface FlightData {
+  eop: EopTable | null;   // the imported table (public/data/earth-orientation.json's `data`); null: zero orientation always
+  activity: Activity;     // the solar indices (answer 23): a DailyActivity series, or fixed Indices
+  record: DataRecord;     // what the result records (19.ข)
+}
+export interface DataRecord {
+  eopAsOf: string | null;           // the table's `asOf`; null without a table
+  eopLastDay: string | null;        // its last day, YYYY-MM-DD
+  activityLastMeasured: string | null;   // the last day of measured F10.7 in the series (solar-daily's `to`, or later from the snapshot)
+  spaceWeatherAsOf: string | null;  // the space-weather snapshot's `asOf`; null if none was used
+}
+export interface FlightEarth {
+  readonly jd0: number;                 // julianDate(cfg.launchTime) of src/physics/orbital.ts, as today (UTC, one number)
+  readonly record: DataRecord;
+  utc(t: number): Jd2;                  // { a: jd0, b: t / 86400 }: the one date split of the flight side
+  eop(t: number): Eop;                  // eopAt(eopTable, utc(t)) when utc(t) ≥ 2019-01-01T00:00Z (JD 2458484.5);
+                                        // before it { dut1: 0, xp: 0, yp: 0, quality: 'none' } (20.ก); after the
+                                        // table's last day eopAt holds the last values, quality 'held' (a call)
+  angle(t: number): number;             // gmst1982(utcToUt1(utc(t), eop(t).dut1)), rad in [0, 2π)
+  turn(t: number): Mat3;                // TEME → ITRF: polarMotion(eop(t).xp, eop(t).yp) · R3(angle(t)), as framesAt
+                                        // forms temeToItrf; formed once per distinct t and reused
+  gravity(t: number, r: Vec3): Vec3;    // turnᵀ · fieldAcceleration(EGM2008_20, turn · r, 20, 20); r TEME, m; result TEME, m/s²
+  height(t: number, r: Vec3): number;   // geodeticFromEcef(turn · r).h: m above the WGS-84 ellipsoid
+  density(t: number, r: Vec3): number;  // kg/m³. h = height(t, r): below 86 km, atmosphere(h).rho (today's table at the
+                                        // ellipsoidal height); from 86 km to 1,000 km, msisDensity of
+                                        // msisInputEarthFixed(turn · r, utc(t), indices(t), scratch); above 1,000 km, 0
+  indices(t: number): Indices;          // indicesAt(activity, utc(t).a + utc(t).b)
+  sun(t: number): Vec3;                 // unit vector to the Sun, TEME of date: sunOfDate(utc(t), eop(t))
+  vertical(t: number, r: Vec3): Vec3;   // turnᵀ · ellipsoidNormal at geodeticFromEcef(turn · r): the plumb line, TEME
+}
+export function flightEarth(jd0: number, data: FlightData): FlightEarth;
+export function padPosition(site: { latitude: number; longitude: number; altitude: number }): Vec3;
+  // ITRF, m: ecefFromGeodetic with the catalogue latitude taken as geodetic and the altitude as height above the
+  // ellipsoid (degrees in, as src/data/sites.ts holds them)
+export const FLIGHT_DATA: FlightData;   // the build's data: the imported table, and the indices as answer 23 decides
+
+// src/physics/rigid/orbit-prediction.ts (Task 3 (c)): the one coast of the flight, its forecasts and its gates
+export interface CoastOptions { stepS?: number; drag?: { area: number; cd: number; mass: number } | null }
+  // stepS: the largest RK4 step, default 10 s; the steps are equal, n = ceil(|duration| / stepS)
+  // drag: absent or null, the field alone; given, the drag of sim/forces.ts at earth.density
+export function propagateCoast(earth: FlightEarth, s: PointState, t0: number, duration: number, o?: CoastOptions): PointState | null;
+export function physicalApsides(earth: FlightEarth, s: PointState, t0: number, o?: CoastOptions): PhysicalApsides | null;
+  // today's propagateJ2Coast and physicalApsides with the field of `earth` in place of J2, and the date
+
+// src/astro/base/ltan.ts (new, Task 2, item 4)
+export function sunOfDate(utc: Jd2, eop: { dut1: number; xp: number; yp: number }): V3;
+  // unit vector, TEME of date: framesAt(utc, eop).gcrfToTeme · sunState(utcToTt(utc)).r, normalised. TEME's x axis is
+  // set by GMST-82 on UT1 (S20 §5.3), so the turn from the true equinox to it is the equation of the equinoxes, up to
+  // about 17″ (0.005°); that is why the date and the Earth orientation are arguments
+export function raanForLtan(ltanHours: number, utc: Jd2, eop: { dut1: number; xp: number; yp: number }): number;
+  // rad in [0, 2π): atan2(s.y, s.x) + (ltanHours − 12)·π/12 with s = sunOfDate(utc, eop), wrapped
+export function ltanOfRaan(raan: number, utc: Jd2, eop: { dut1: number; xp: number; yp: number }): number;
+  // hours in [0, 24), the inverse
+export function sunTrack(eopAt: (utc: Jd2) => { dut1: number; xp: number; yp: number }): (utc: Jd2) => V3;
+  // the cheap route for bulk callers: sunOfDate at whole UTC hours, cubic Hermite between them in each component,
+  // the result normalised; the last two nodes kept
+
+// src/physics/nozzle.ts and src/data/nozzles.ts (Task 2, item 6; from the ledger)
+export function engineThrustAt(e: EngineSpec, p: number, level: number): number;   // N; p ambient Pa; level 0 to 1
+export function engineExitArea(e: EngineSpec): number;                               // m²
+export const NOZZLES: Readonly<Record<string, NozzleRecord>>;   // per engine name: family, expansionRatio, chamberPressure, exitDiameter
+export const NOZZLE_GAMMA: Readonly<Record<PropellantFamily, number>>;
+export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>>;
+```
+
+Callers and messages:
+- `AscentGuidance.update` (`src/physics/guidance.ts:229`) takes the vertical from its input: `GuidanceInputs` (`:101`) gains `up: Vec3`, which `Simulation.stepFlight` sets to `earth.vertical(t, r)`. PEG and IGM do not read it (2.ก).
+- The six-DOF's ground contact (`rigid/debris-runtime.ts:112-124`) is exported as `contactClearance(state, snapshot, earth, t): number`, the lowest point's `earth.height` less `groundElevation`, m.
+- The flight result carries `data: DataRecord` (the mission's result and the recorded flight). The re-check (`src/lessons/recheck.ts`) compares the two records' `data` and, when they differ, says so with its verdict: new wording in three languages, **[owner signs]**.
+- PF-04, as answer 22 decides (recommended): the station transfer with no solution logs `evt.rendezvousTransferUnsolved` at level `warn`, at the transfer burn's time, flies no burn and returns the flight to `orbit`, its rendezvous not done; the planner with no solution logs `evt.rendezvousPlanUnsolved` at level `warn` at the plan's time and plans no rendezvous. New wording in three languages, **[owner signs]**.
+
+| Case | Assertion | Reference | Pre-checked by | Today |
+|---|---|---|---|---|
+| `astro: the fast field is the general field` | `fieldAcceleration(EGM2008_20, p, n, m)` equals `tests/fixtures/astro/wl/legacy-field.ts` (today's routine, copied as code, as `legacy-zonal.ts` is) every component bit for bit, for (n, m) = (20, 20), (2, 0), (2, 2) and (0, 0), at 200,000 points: a Halton sequence in radius from 6,356 km to 42,164 km, sin(latitude) and longitude, its seed and bases written in the fixture | today's routine | air §2: 600,000 of 600,000 | passes; guards Task 2, item 2 |
+| `astro: the field against PF-13` | PF-13's acceptance cases pass unchanged | PF-13's fixture | PF-13 | passes; guards the same |
+| `astro-wl: the Earth-fixed turn` | `earth.turn(t)` equals `framesAt(utc(t), eop(t)).temeToItrf` bit for bit, and ERFA `pom00`·R3(`gmst82`) per element within 1e-14, at 25 instants of 2019 to 2027 with the committed table, and at 5 instants before 2019 with zero orientation | ERFA; the base | zero case: air §2, 20,000 of 20,000; with the table: **to be pre-checked** | fails (no module) |
+| `astro-wl: one angle, one rate` | `earth.angle(t)` at t = 30 h equals `gmst1982(utcToUt1(earth.utc(t), dut1))` bit for bit; a point-mass `Simulation`'s `state.theta` and `siderealAngle()` equal `earth.angle(state.t)` bit for bit after 600 s of flight | the base | flights 4c, switch S | fails (two rates today) |
+| `astro-wl: the table` | `earth.eop(t)` equals `eopAt(table, earth.utc(t))` of `src/astro/base/time.ts:161` on the committed `public/data/earth-orientation.json`, bit for bit, at 400 instants of 2019-01-01 to the table's last day; zero orientation before 2019-01-01; quality `held` after the last day | PF-10 | PF-10 | fails (no module) |
+| `astro-wl: pads` | `padPosition` at the 20 sites of `src/data/sites.ts` and their four named pads within 1e-6 m of ERFA `gd2gc` (WGS-84; latitude as geodetic, altitude as ellipsoidal height) | ERFA | refs 4a: 1.0e-9 m | fails (no module) |
+| `astro-wl: the vertical` | (i) `earth.vertical(t, r)` within 1e-11 rad of the normal (cos φ cos λ, cos φ sin λ, sin φ) turned to TEME, with φ, λ from ERFA `gc2gd` of `turn · r`, at the states stored in the fixture: today's recorded states, one a second, of the vertical rise and the kick of `vegac/sso/50`, `protonm/gto/50` and `pslvxl/sso/50` at the base commit; (ii) `AscentGuidance.update` with those inputs and `up` set to the fixture's normal returns, in the vertical rise, `dir` within 1e-11 rad of `up` | ERFA `gc2gd` | refs 4a; PF-12 | fails (no module; radial today) |
+| `astro-wl: the contact` | (i) a six-DOF stack placed on its pad by the flight at t = 0, at each of the 20 sites, has `contactClearance` 0 ± 1e-3 m; (ii) held down with engines off for 2 s it logs no break-up | geometry | (i) **to be pre-checked**; (ii) a behaviour, no bound | (i) fails (no export); (ii) passes, guards Task 3 (b) |
+| `astro: NRLMSISE-00 moved` | `tests/eo-phy-6/msis-order.test.ts`, `tests/msis.test.ts` and `tests/activity.test.ts` unchanged and passing; `ref/msis.json` unmoved | W-O's references | air §1: `msis.test.ts` passes | passes; guards Task 2, item 3 |
+| `astro-wl: the air` | `earth.density(t, r)` within a relative bound of `airDensity(r, utc(t), indices(t), eop)` of `src/astro/propagate/density.ts` (r in TEME) at 10,000 seeded states and instants, 86 to 1,000 km; below 86 km `atmosphere(h).rho` at the ellipsoidal height exactly; above 1,000 km 0 | the lifetime model | routes measured equal to 1.6e-7 m in apsides (air §1); the relative bound **to be pre-checked** | fails (no module) |
+| `astro-wl: the indices` | `earth.indices(t)` equals `indicesAt(measuredActivity(solar-daily, space-weather, 'expected'), jd)` on the committed `src/data/solar-daily.json` and `public/data/space-weather.json`, bit for bit, at the fleet's lift-off (2026-09-15 12:00 UTC) and 20 dates of 1957 to 2030 | the lifetime window's builder | air §1 ("Ad") | fails (no module) |
+| `astro: the Sun of date` | `sunOfDate` within 0.0022° of Skyfield's geometric Sun turned to Skyfield's TEME, 1,688 instants 1957 to 2049, with the committed table from 2019 and zero orientation before; `sunTrack` within a bound of `sunOfDate`, 1990 to 2060 | Skyfield, DE421 | refs 4a (0.00213°, true equator and equinox of date); in TEME and the cheap route's bound **to be pre-checked** | fails (no module) |
+| `astro-wl: one LTAN` | (i) `ltanOfRaan(raanForLtan(h, utc, eop), utc, eop) = h` within 1e-9 h; (ii) `ltanOfRaan` within 0.0022°/15 h of 12 + (Ω − α)/15° with α Skyfield's TEME right ascension of the geometric Sun, at the 1,688 instants; (iii) Orbit's `raanForLocalTime(h, jd)` (`orbit/kepler.ts:293`) equals `raanForLtan(h, { a: jd, b: 0 }, eop)` with the Orbit side's Earth orientation, and Launch's target node for `raanMode 'ltan'` (`mission.ts:460`) equals `raanForLtan` at the flight's date with `earth.eop(0)`, bit for bit | identity; Skyfield | (ii) **to be pre-checked** | (i), (ii) fail (no module); (iii) fails (two Suns) |
+| `astro-wl: the nozzle law` | `engineThrustAt` within 1e-4 relative of a Python evaluation from the published formulas (isentropic area–Mach relation, Schmucker's criterion, the wall factor by the rule of "7.") for every engine of `src/data/parts.ts` with an exit area, at sea level, at minimum throttle and in vacuum; Raptor 2's sea-level thrust 2,364.2 ± 0.1 kN from 1.3406 m². The inputs (ε, γ, p_c, the exit diameters) are copied from `src/data/nozzles.ts` at the ledger's commits, as data | written again by the reference author, without the branch's code | refs 4j: parked code 3.5e-5 | fails (no module) |
+| `astro-wl: coasts past e = 1` | `propagateKepler` (`src/physics/orbital.ts:190`) on hyperbolic and parabolic states within PF-15's bounds of `keplerUniversal` | mpmath (PF-15) | PF-15 | fails (the 10 s chain) |
+| `astro-wl: the coast integration` | `propagateCoast` with a `FlightEarth` at zero orientation, no drag, from the state stored in the fixture (`ariane64/gto/50`'s coast start at the base commit, with its t0 and jd0) over 6,050 s, within a bound of SciPy DOP853 at 1e-13 on the same field (PF-13's Python field), and the error ratio 15 to 17 when `stepS` halves | SciPy DOP853 | refs 4b (central and J2 only); with the full field **to be pre-checked** | fails (no module) |
+| `astro-wl: constants` | the literal guard of Task 2, item 1, with its allowlist; it fails when `6371e3` is written as a new literal | — | — | fails (no guard) |
+| `astro-wl: PF-04` | each fallback forced (as `rendezvous-transfer-fallback.test.ts:193` does, with its `vi.mock` wrapper) logs its event as answer 22 decides, at the burn's or plan's time and before any burn in the same step (rule 15), and flies no burn on the guess; the cross-track case of PF-04's Step 2 (+300 m, +1 km) does not end in a silent impulse of hundreds of m/s | PF-04 | orbit 4m | fails (silent today) |
+| `astro-wl: the data record` | a flight's result carries `data` equal to `FLIGHT_DATA.record` in tests (the committed files' `asOf` and last days); the re-check of two records whose `data` differ says so | — | — | fails |
+
+**Moved out of Task 1, to Task 3 as cross-checks** (the first reader: their references need the new flight's own output). Each is measured by the orchestrating session after the group named, reported with its method, and ruled on; neither is a pre-registered bound:
+- *Open loop* (after (d)): the four flights of refs 4b, their thrust and attitude histories recorded from the head, replayed open loop under the flight's own forces (`FlightEarth`), against a DOP853 integration of the same forces at 1e-13. It measures the integration alone, as refs 4b did today (3e-6 m).
+- *Point mass against six-DOF* (after Task 3's hash file): the two models' states at T+60, T+120 and T+160 s of `falcon9/leo/50`, `ariane64/gto/50` and `vegac/sso/50`, before (base commit) and after (head), so that the change in their difference is seen. No zero angle of attack is imposed.
+
+**Deliberate breaks** (rule 13; the implementer makes each once on a scratch copy, the reviewer checks that the named case goes red):
+
+| Case | Break |
+|---|---|
+| the fast field | one tabled coefficient's quotient off by one ulp |
+| the Earth-fixed turn | the pole left out |
+| one angle, one rate | `gmst0 + OMEGA_EARTH·t` put back |
+| the table | the day's value held, not interpolated |
+| pads | the catalogue latitude taken as geocentric |
+| the vertical | `up` radial, and the guidance ignoring `inp.up` |
+| the contact | the clearance on the sphere |
+| NRLMSISE-00 moved | one coefficient of `msis-data.ts` changed |
+| the air | the turn held over a step; the height on the sphere |
+| the indices | the forecast left out (`null`) |
+| the Sun of date | the true equinox in place of TEME; the mean Sun |
+| one LTAN | Orbit's function left on the mean Sun |
+| the nozzle law | today's linear law; γ of the wrong family |
+| coasts past e = 1 | the 10 s chain kept |
+| the coast integration | a 20 s step |
+| constants | `6371e3` written as a literal |
+| PF-04 | the event logged after the burn; the guess flown |
+| the data record | `asOf` left out |
+
+**The review focus** (Task 1's reviewer, and again after Tasks 2 and 3): the frames at every seam (TEME in, ITRF to the base, TEME out); the one date split; the 86 km and 1,000 km boundaries; NaN for a non-finite input in each `FlightEarth` function, as the base's rule 3; that no flight file imports `src/astro/propagate`; the breaks above.
 
 **The pre-registration** (Appendix A) goes into Task 1's report before any implementation run:
-- the base commit and its run;
+- the base commit, its D-64 hash and its run;
 - the references with their hashes;
 - the bounds above;
-- the expected-to-move list of Task 4 with each switch's measured figure from flights 4c and air §1 to §4, as the prediction;
+- the expected-to-move list of Task 4, with each group's prediction (Task 3);
 - the must-not-move list of §1.3;
 - the held-out set (§7);
 - the deliberate break each case must catch.
 
 ### Task 2: the modules, not yet wired in (implementer, large tier)
 
-Nothing the flight calls changes yet; at hand-off the fleet hashes still pass.
+Nothing the flight calls changes yet; at hand-off the fleet hashes still pass. Files: those named below and their tests' imports only.
 
-1. **Constants first** (S20:185): one definition each, values unchanged (6.ก).
+1. **Constants first** (S20:185): M-PHYSICS-015's identical-value list (`S09-eq-identical-output.md:359`, written at `7662ead`; today's paths):
+   - `DEG = 180/π` of the density module (now `src/astro/propagate/density.ts:33`) becomes an import of `RAD`;
+   - `G0` of `src/physics/atmosphere.ts:14` becomes an import (`R_EARTH_USSA` stays in the module);
+   - `R_MEAN` of `src/orbit/sensors.ts:32` and `src/orbit/overflights.ts:53` becomes `R_EARTH_MEAN` (the same double);
+   - `WGS84` of `src/orbit/applications.ts:29` re-exports the base's (Task 3 (b) deletes the copy);
+   - `TWO_PI`, the six clamps of the same form, `lerpVec` → `vec3.lerp`, the same-form windless air-speed helper, `DEG` of `src/ui/build/satellite-diagrams-svg.ts:13`; `clamp01` of `src/design/satellite-diagrams.ts:33` only with a test first, since it differs from `render/noise.ts:96` at −0, and without `design/` importing from `render/`.
+
+   Values unchanged (6.ก). **Out of scope, and in the guard's allowlist with their reasons:** the field's GM, radius and C̄20 against `constants.ts` (6.ก); Sun's and Moon's GM, whose literals in `astro/propagate/core.ts` stay with a test holding them equal ("2.ก" of 2026-11-29, `DECISIONS.md:841`); the constants that have two values today (inv. §5: the rotation rates, the station's 418 and 420 km, the solar constant's 1361 and 1367), left for later (§1.4); `R_EARTH_USSA`, USSA-76's own radius, a different quantity. The flight's two rotation rates are not left: group (a) replaces the flight's angle by one function. **The guard** is `tests/constants-literal-guard.test.ts`, written by the reference author: no numeric literal equal to a constant of `src/physics/constants.ts` or the base's named constants appears in `src/` outside its definition and the allowlist.
 2. **The fast field routine,** in place in `src/astro/base/gravity.ts`:
    - two work arrays kept per routine;
    - the recursion's square roots and quotients tabled per field;
    - bit-identical (Task 1's first case).
    - W-O's propagator reference is the second witness.
 3. **NRLMSISE-00 into the base.**
-   - Move without a byte changed: `msis.ts`, `msis-data.ts` and `activity.ts`, from `src/astro/propagate/` to `src/astro/base/`, and `msisInputEarthFixed` into a new `src/astro/base/air.ts`.
-   - `density.ts` imports them from the base, and `src/astro/propagate/index.ts` keeps re-exporting their names, so no Orbit caller changes.
+   - Move without a byte changed: `msis.ts`, `msis-data.ts` and `activity.ts`, from `src/astro/propagate/` to `src/astro/base/`, and `msisInputEarthFixed` from `density.ts` into a new `src/astro/base/air.ts`.
+   - The old paths stay as one-line re-exports (`export * from '../base/msis'`), so `tests/msis.test.ts:16`, `tests/eo-phy-6/msis-order.test.ts:19` and `tests/activity.test.ts:20`, `:23` import as today; `density.ts` imports from the base and re-exports `msisInputEarthFixed`; `src/astro/propagate/index.ts` keeps its names.
    - The change map's `astro-propagate` rule adds the moved files to its base list.
    - Why move rather than change the guard: no measured variant passed the guard (air §1), and keeping NRLMSISE-00 in the propagator would let a change there move a flight unseen.
-4. **The Sun of date.**
-   - `sunOfDate(utc, eop)` in `src/astro/base/sun-moon.ts`: the base's Sun turned by `biasPrecessionNutation`, true equator and equinox.
-   - A cheap route for bulk callers. The proposal: the direction computed at whole-hour nodes and interpolated by cubic Hermite, the last two nodes kept, as W-O's interpolated environment does.
-   - Its bound comes from Task 1. Its speed target: the eight files of orbit 4h within 1.5 times main's time, and no test past 5 s.
-5. **The two data files, frozen** (calls below):
-   - `src/data/earth-orientation-flight.json`, made by a committed script from `public/data/earth-orientation.json` at the base commit, imported by the flight (16.ข);
-   - the indices built from `src/data/solar-daily.json` (committed, not refreshed at deploy) with `measuredActivity(…, null, 'expected')`.
-   - Size: each measured at once on a build and reported.
+4. **The Sun of date and LTAN** in `src/astro/base/ltan.ts`: `sunOfDate`, `raanForLtan`, `ltanOfRaan` and `sunTrack`, as the interface says. Its speed is measured where it is called, in Task 3 (h).
+5. **The flight's Earth,** `src/physics/flight-earth.ts`, as the interface says, with its data:
+   - the table: `public/data/earth-orientation.json` imported by the module (16.ข); the deploy's refresh reaches the site's build (19.ข), and pull-request CI builds the committed file;
+   - the indices, as answer 23 decides. Recommended (ก): the page builds a `DailyActivity` with `measuredActivity(history, spaceWeather, 'expected')` from the history it already loads for the lifetime dialog (`loadSolarDaily`, `src/orbit/solar-activity.ts:57`) and the deploy's `public/data/space-weather.json`, from 81 days before lift-off to 3,650 days after, and posts it to the flight worker with `start` (`src/session/protocol.ts:24`: the message gains `activity`); beyond that window `indicesAt` holds the end values. Tests build the same series from the committed files. The other option (ข) imports both files into the flight's code, about +232 kB per flying worker.
+   - Size: measured in Task 3's D-38 step, where the flight imports it (the first reader: nothing imports it in Task 2).
 6. **The nozzle module and data** ported from the ledger (`src/physics/nozzle.ts`, `src/data/nozzles.ts`), with Raptor 2's exit area and its source (`NOZZLE_SOURCES`).
 
-### Task 3: the callers, seam by seam (implementer, large tier for (c), (d), (e) and (h); middle tier for the rest)
+### Task 3: the callers, seam by seam (implementer, large tier for (b), (c), (d) and (e); middle tier for the rest)
 
-One commit per group, in this order. After each group, the 27 fleet rows are flown and compared with the measured prediction for that switch (flights 4c; air §1 to §4). An unpredicted change stops the task (S20 §7, item 5).
+One commit per group, in this order. After each group, the 27 fleet rows, the three placement flights, the point-mass lesson flights and Apollo 11 are flown, and the default suite's failures are compared with the expected-to-move list (global constraints).
 
-- **(a) The Earth's angle with the table.** One rate; UT1 and the pole in the Earth-fixed turn. Predicted: apsides by micrometres, node 3.2e-5°.
-- **(b) Geodesy.** Pads, heights and air heights on WGS-84; the six-DOF's contact and the stack on the ellipsoid (`rigid/debris-runtime.ts:119`, after `52a2521`); Angara-A5's kick (`ba4572d`) or what the flight shows it needs, recorded as an adjustment in S20 §6's sense.
-- **(c) Gravity.** The full field in point mass, the six-DOF (`rigid/runtime.ts:565`, `:581`), coasts (RK4, 10 s), the planner's coast forecasts (`sim/burns.ts`), `stepOrbit`, debris (`sim/debris.ts`, `rigid/debris-runtime.ts`) and Apollo's Earth term. With it, the planner and judging on the physical apsides ("11 ก"; after `73bf55e` and `e028158`). Then the `e >= 1` branch onto `keplerUniversal`.
-- **(d) The air above 86 km.** In both flight models, orbit and debris, by the flight's turn ("Ac"); the indices from Task 2, item 5.
-- **(e) The vertical** (2.ก).
+**What counts as predicted.** Each group has a prediction from a measurement, or "none".
+- *With a prediction:* the group is as predicted when the same rows move, every verdict and debris outcome is as predicted, and no figure is more than twice its measured switch figure (or more than 10 m and 0.01 m/s where the figure is below that). The figures were measured one switch at a time on today's tree, and the groups are applied one after another with companion fixes, so a figure outside this band is not a defect by itself: the task stops and the orchestrating session rules on it, with the measurement that explains it.
+- *With none:* the group's figures are measured and reported, and the orchestrating session rules on them before the next group.
+- *In every group the task stops at once* on: a verdict or debris outcome that changes unpredicted, a break-up not predicted, a NaN, a failing test outside the expected-to-move list, or a must-not-move value that moves (§1.3).
+
+**The site table** (calls of the author, from inv. §1.1, §1.2 and §1.8; 4.ค, 8.ข, 17.ก, 18.ข). Gravity "field" is `earth.gravity`; "air" is `earth.density`.
+
+| Site | Today | After W-L | Group |
+|---|---|---|---|
+| point-mass powered flight, `sim/forces.ts:20-47` | central; table | field; air | (c), (d) |
+| point-mass coast, `simulation.ts:1094`, `:1139-1140` | Kepler | `propagateCoast`, field and drag | (c) |
+| `stepOrbit`, `simulation.ts:1374-1392` | J2; table | field; air | (c), (d) |
+| the EOM record's gravity, `simulation.ts:1211` | mixed | the flown field | (c) |
+| the planner's forecasts, `sim/burns.ts:392`, `:561`, `:973` | Kepler; J2 with the six-DOF | `propagateCoast`, field, no drag (a forecast, as today) | (c) |
+| debris in flight, `sim/debris.ts:547`, `:810` | central; table | field; air | (c), (d) |
+| debris in orbit, `sim/debris.ts:730`, `:726-751` | Kepler; table hand-back | `propagateCoast`, field and drag | (c), (d) |
+| return guidance's model, `sim/return-guidance.ts:168`; `sim/debris.ts:310`, `:319` | J2 or central | field (18.ข) | (c) |
+| ship descent, `sim/ship-descent.ts:435` | central | field; air | (c), (d) |
+| six-DOF, `rigid/runtime.ts:565`, `:581`, `:227`, `:232` | J2; table | field; air (17.ก) | (c), (d) |
+| six-DOF debris, `rigid/debris-runtime.ts` | J2; table | field; air | (c), (d) |
+| the gates' measure, `rigid/orbit-prediction.ts:38`, `:126` (`physicalApsides`) | J2 coast | `physicalApsides(earth, …)`, field, no drag | (c) |
+| escape, `rigid/escape.ts:1129` | J2 | field; air | (c), (d) |
+| navigation, `nav/navigation.ts:98-101` | J2 | field (18.ข) | (c) |
+| PEG and IGM predictors, `explicit-guidance.ts:239-245`, `:275`, `:279` | J2 | field (18.ข) | (c) |
+| rendezvous, `rendezvous/{plan,station,targeting}.ts`, `sim/rendezvous.ts` (`coastJ2`) | J2 | `propagateCoast`, field; no drag, as today's `coastJ2` | (c) |
+| `sim/fall.ts:37`, `sim/module-entry.ts:255`, `sim/rigid-link.ts:48`, `sim/tli-guidance.ts:108` | J2 | field; air where the site flies drag | (c), (d) |
+| Apollo's Earth term, `sim/apollo.ts:730`, `:847`, `:1001`, `:1100`, `:1235-1274`; `sim/apollo-entry.ts:133`, `:308`; `lunar/cislunar.ts:44` | J2 | field | (c) |
+| Apollo's entry coast, `sim/apollo-entry.ts:238` | Kepler | `propagateCoast`, field and drag | (c), (d) |
+| the replay's coast, `frame.ts:899` | Kepler | the coast the flight flew: `propagateCoast` from the frame before, as `e443bb3` did for J2 | (c) |
+| the Launch map's forecast, `ui/map.ts:139`, `:178` | Kepler | `propagateKepler` (display; its `e >= 1` branch on `keplerUniversal`) | (c) |
+| `issRaanAt`'s node rate, `mission.ts:157-186` | J2 secular rate | kept: a planning formula, not a flight (a call) | — |
+
+The speed of sound, Mach and the drag coefficient read `atmosphere(h)` at the ellipsoidal height at every site (a call). The flight's 1,000 km top of drag stays.
+
+**The groups:**
+
+- **(a) The Earth's angle with the table.** One angle (`earth.angle`); UT1 and the pole in the turn; the flight's data and its record.
+  - Files: `src/physics/simulation.ts` (`:288`, `:843`, `:873`, `:1595-1601`), `mission.ts` (`:1035-1037`, `:1220-1233`), `sim/apollo-entry.ts` (`:93`, `:106`, `:232`), `sim/debris.ts` (`:233`, `:418`), `rigid/debris-runtime.ts:47`, `sim/return-guidance.ts:282-393`, `src/session/flight.worker.ts`, `src/session/protocol.ts`, the page's start of a flight, `src/lessons/recheck.ts`.
+  - Predicted: switch S (flights 4c) and the table (air §3): apsides by micrometres, the node by 3.2e-5°, no placement flight moved under S.
+- **(b) Geodesy.** Pads, heights and air heights on WGS-84; the six-DOF's contact and the stack on the ellipsoid (`rigid/debris-runtime.ts:119`, after `52a2521`); the about 60 `… − R_EARTH` sites (inv. §1.2), each listed first as the height of a point (it moves) or the shape of an orbit (it stays); Angara-A5's kick.
+  - Files: `src/physics/orbital.ts` (`:240-267`), `simulation.ts` (`:288`, `:640-672`, `:874`, `:913-914`, `:1511-1514`, `:1528`), `sim/forces.ts`, `rigid/runtime.ts` (`:227`, `:232`, `:473`), `rigid/debris-runtime.ts`, `sim/rigid-link.ts` (`:59-74`), `sim/return-guidance.ts:283`, `sim/debris.ts` (`:343-355`, `:587`, `:604`, `:685`, `:825`), `sim/fall.ts`, `sim/ship-descent.ts:455`, `frame.ts` (`:400-401`, `:520`, `:804`), `src/render/launchpad.ts` (`:95`, `:200`), `ui/map.ts` (`:140`, `:181`, `:199`), the vehicle file `ba4572d` changes, and the sites of the list.
+  - **The adjustment.** Angara-A5's kick is `ba4572d`'s value, taken as it is, recorded as an adjustment in S20 §6's sense, and frozen at this commit. If Angara-A5 still breaks up with it, the task stops; no seat chooses another value.
+  - Predicted: switch W (flights 4c): the gate 20 of 27, apsides median 0.24 km and largest 3.6 km, Angara-A5 broken up without the kick. The six-DOF: none (its hash file is not run here; the unit six-DOF tests are).
+- **(c) Gravity.** Every site of the site table marked (c), with `73bf55e` and `e028158` (the planner and judging on the physical apsides, "11 ก"). Then `propagateKepler`'s `e >= 1` branch onto `keplerUniversal`.
+  - Files: those of the site table, `src/physics/gravity.ts`'s callers, `rigid/orbit-prediction.ts`, `sim/burns.ts`.
+  - Predicted: switch G (flights 4c): gate 9 without the companion fixes, apsides median 7.5 km and largest 90.7 km; with them, none. **The acceptance target:** the 21 rows accepted today stay accepted on the physical-apsides gate. A row that does not is a finding: the task stops, and a miss is pinned by name only with the owner's word (Appendix A, item 5).
+- **(d) The air above 86 km.** Every site marked (d), by the flight's turn ("Ac"), with the indices of `FLIGHT_DATA`.
+  - Files: those of the site table, `sim/forces.ts`.
+  - Predicted: air §1: the fleet by at most 69 m in perigee and 114 m in apogee, every verdict and debris outcome unchanged; Apollo's entry interface by −0.008 s with July 1969's indices.
+- **(e) The vertical** (2.ก). The registry's list on `earth.vertical`: the vertical rise, the kick, stored programmes, the gravity turn's floors and azimuth holds, the pitch readout, the stack level on its pad. PEG and IGM stay radial.
+  - Read first: inv. §1.3, and the design in `docs/development/handover/2026-10-18/guide-NOTES.md` on `claude/charming-archimedes-01p1h5` (`c919a57`).
+  - Files: `src/physics/guidance.ts` (`:41`, `:101`, `:229-260`), `explicit-guidance.ts:432` (the readout only), `simulation.ts:876` (the attitude on the pad), `sim/rigid-link.ts:59-66` (the roll reference from the pad's "up").
+  - Not on 2.ก's list, and radial still (calls): the vertical speed (`simulation.ts:926`, `:1534`), the attitude in orbit (`:1390`), abort and return guidance (`sim/abort.ts`, `sim/return-guidance.ts`), the readout frames (`reference-frames.ts`). The surface of a landed body (`simulation.ts:1293`) is (b)'s.
+  - Predicted: switch V (flights 4c): the gate 21, apsides median 0.24 km and largest 16.6 km, lesson A1 failing. Why the Falcon 9 placement flights' thrust jumps at T+64 s under V is diagnosed here before the group is handed off.
 - **(f) The Sun and LTAN** (3.ข).
-  - Launch's `raanFromLtan` and Orbit's `meanSunRightAscension`, `nodeLocalTime` and `raanForLocalTime` become one true-Sun function.
-  - Their callers move: `orbit/presets.ts:27`, `lifetime-altitude.ts:100`, `applications-setup.ts:154`, `design/satellite-handoff.ts:54`, `requirement-trades.ts:237`, `ui/orbit/playground.ts:812`, `:1408`.
-  - Task 3 first lists the tests that pin them.
-  - Any label that says "mean" local time changes in three languages: **[owner signs]** the wording.
-- **(g) The thrust law and the exits** at every site (inv. §1.4).
-- **(h) The Orbit tools' last old functions** (7.ก), with the cheap Sun of date.
-- **(i) The two PF-04 fixes,** each from a failing test.
+  - First, before any change: the tests, presets, designs and pinned figures that read the LTAN, from a run with Orbit's functions pointed at `raanForLtan`, listed in the report. Each is a re-record row.
+  - Launch's `raanFromLtan` and Orbit's `meanSunRightAscension`, `nodeLocalTime` and `raanForLocalTime` become calls of `src/astro/base/ltan.ts` (exact route: few calls).
+  - Files: `mission.ts:189-192`, `src/orbit/kepler.ts:275-296`, and the callers `orbit/presets.ts:27`, `orbit/lifetime-altitude.ts:100`, `orbit/applications-setup.ts:154`, `design/satellite-handoff.ts:54`, `design/requirement-trades.ts:237`, `ui/orbit/playground.ts:812`, `:1408`; the texts `design/satellite-launch.ts:47-52`, `orbit/kepler.ts:281-286`, `lessons/pack-sources/ipst-earth-space.ts:108`.
+  - Any text that says "mean" local time changes in three languages: **[owner signs]** the wording.
+  - Predicted: none on the flight side (flights 4c switched no LTAN); on the Orbit side, the list of the first step.
+- **(g) The thrust law and the exits** at every site of inv. §1.4.
+  - Files: `src/physics/vehicle.ts` (`:215-251`, `:620-667`, `:794`), `sim/ship-descent.ts` (`:303`, `:404`), `rigid/debris-runtime.ts` (inv. §1.4's lines), `rigid/mass.ts` (`:355`, `:371`, `:451`), `sim/return-guidance.ts` (`:202`, `:213`, `:239`), `sim/debris.ts` (`:429`, `:520`, `:771`), `dispersion.ts:144`, `src/design/budget.ts:218`, `test-stand.ts:193`, `static-fire.ts` (`:73`, `:118`), `eom.ts` (`:61-85`), `simulation.ts:1200-1206`, `ui/equations-model.ts:138-140`, `src/data/parts.ts` (Raptor 2's thrust pair only if 11.ก requires it, said in the report).
+  - Predicted: none (the law was not flown). The validation rows it moves are recorded as disagreements ("9.").
+- **(h) The Orbit tools' last old functions** (7.ก), with `sunTrack` where a tool asks for the Sun in bulk.
+  - Files: the Orbit callers of §6, "Deletions", group (h).
+  - Predicted: orbit 4h: six tests (Task 4's Orbit rows), +94 B. **Speed target, measured here:** the eight test files of orbit 4h within 1.5 times their time at the base commit, and no test past 5 s.
+- **(i) The two PF-04 fixes,** each from its failing test (Task 1), as answer 22 decides.
+  - Files: `src/physics/sim/rendezvous.ts:250-282`, `src/physics/rendezvous/plan.ts:118-145`, the event texts in three languages.
+  - Predicted: no recorded flight moves (not reached on PF-04's 36 flights, which are three geometries).
+- **(j) The callers no group above reaches** (the sweep's §3, item 1): the display and UI callers of the sphere functions, `gmst`, `sunDirectionEci` and `geodeticHeight` (`main.ts:2484`, `:2568`, `:2591`, `:2751`; `render/orbit-view.ts:443`, `:498`, `render/datum.ts:35`, `render/debris.ts:54`, `render/launchpad.ts:251`, `render/recovery.ts:68`; `ui/map.ts:93`, `:140`, `:181`, `:199`; `ui/telemetry.ts:74`, `:812`; `ui/watch-logic.ts:457`), the replay's reference (`replay/reference.ts:85`), the lesson source `lessons/pack-sources/common.ts:85`, and Apollo's series fallback (`lunar/ephemeris.ts:18`).
+  - Predicted: no recorded flight moves (display and replay read the flight); a value of the lesson source or of Apollo's fallback that moves is a re-record row.
+- **(k) The close-out's code** (M-PHYSICS-085), before the head run so that nothing in the D-64 hash changes after it but the re-record:
+  - the instruments on WGS-84 ("3.ก"), redone from the two commits of `…-wip-rb-instr`;
+  - lesson 1.4 and the AVUM+/Electron timeline notes re-set ("5.ก"), from the head's unit flights.
 
 **Then:**
 
-1. **Delete and widen.** The old modules of §5 are deleted, and the change map is widened (S20:187-190). Every `src/astro/base/**` file the flight imports selects what `physics-shared` selects; `kepler.ts`, `air.ts` and the moved files are named.
-2. **The size [D-38].** `npx vite build` and `npm run budget` on the base commit and the head, with a source-map build naming the chunk that holds each new module and the table. Measured already, without the nozzle code: `other chunks` and `precache code` +77 to +79 kB each, every flying worker +130 kB (air §4). The pull request stops here. The orchestrating session puts the chunk-by-chunk table to the owner. A raise is made only on the owner's word, with the reason in `budgets.json`'s `_notes.set`; a seat never edits `budgets.json`.
-3. **The speed [stop: speed]** (15.ก). Target: no more than ×3 against today overall. "Overall" is read here (a call) as each of:
-   - the 27 fleet rows, the three placement flights, the point-mass lessons and Apollo in unit probes, as flights 4d timed them;
-   - a browser worker: a new script under `tests/fixtures/astro/evidence/wl-time/`, in the form of W-O's `time-c02.mjs`, posting the three placement flights and `pslvxl/sso/50` to `src/session/flight.worker.ts`, three runs, the base commit and the head on one machine;
-   - the heavy and fleet suites: the job durations of Task 4's run against the base commit's run (Task 0, item 4).
+1. **Delete and widen.** The modules of §6, "Deletions", whose last importer has switched are deleted; those a test still needs wait for the owner's signature (Task 4). The change map is widened (S20:187-190): every `src/astro/base/**` file the flight imports selects what `physics-shared` selects; `ltan.ts`, `air.ts`, `flight-earth.ts` and the moved files are named; `tests/astro-wl-*.test.ts` are selected by the `astro` rule.
+2. **The speed [stop: speed]** (15.ก). Target: no more than ×3 against the base commit, on each of three measures (a call):
+   - *Unit probes:* the 27 fleet rows' flying time (the probe's own `performance.now()` around `flyCase`), three rounds, the median of the rounds' sums, the base commit and the head on one machine, as flights 4d and air §4 timed them. The probe is committed as `tests/fixtures/astro/evidence/wl-time/flights.test.ts.txt` and run by copying it into `tests/` in each tree. The three placement flights, lessons B1, A1 and P1, Apollo 11 and three six-DOF flights (`falcon9/leo/50`, `ariane64/gto/50`, `vegac/sso/50`) are timed the same way and reported on their own, beside the figure.
+   - *A browser worker:* `tests/fixtures/astro/evidence/wl-time/worker.mjs`, in the form of W-O's `time-c02.mjs`: a production build of each tree, the page started on it, each of the three placement flights and `pslvxl/sso/50` posted to `src/session/flight.worker.ts` with `start` and then `fastForward` to a flight time of 6,000 s (`protocol.ts:28`), the time from `start` to the reply, three runs, the median, the base commit and the head on one machine.
+   - *The heavy and fleet suites:* the sum of the job durations of the head run against the base run. Before the head run is dispatched, each job's duration at the base is multiplied by the six-DOF ratio above; a job that would reach 90 % of its timeout (60 minutes for a heavy job, the fleet test's own timeout) stops the task here, since no timeout may be lengthened.
 
    The means, in order:
-   - first, changes that keep every answer bit for bit: allocations in NRLMSISE-00's port and in the flight's force closure; one turn per instant shared by field and air; nothing evaluated twice per stage;
+   - first, changes that keep every answer bit for bit: allocations in NRLMSISE-00's code (bit for bit: W-O's pins and the three msis tests are the check) and in the flight's force closure; one turn per instant shared by field and air; nothing evaluated twice per stage;
    - each is measured, then kept.
 
-   If the unit probes and the browser stay above ×3 after these, Task 3 stops before Task 4's run. The orchestrating session puts the numbers to the owner with the options that change an answer, each with its measured cost, for example the debris on degree 2 (×1.47 for the field, a median of 12 m at impact; air §2). Nothing that changes an answer is chosen by a seat.
-4. **The six-DOF hash file, once, alone.** The first measure of how far the six-DOF moves. If any flight breaks up at lift-off, it is diagnosed before anything is run again.
+   The speed work is one implementer round and one fix round. If either the unit probes or the browser stays above ×3 after it, Task 3 stops before the head run. The orchestrating session puts the numbers to the owner with the options that change an answer, each with its measured cost, for example the debris on degree 2 (×1.47 for the field, a median of 12 m at impact; air §2). Nothing that changes an answer is chosen by a seat.
+3. **The six-DOF hash file, once, alone** (orchestrating session). The first measure of how far the six-DOF moves. If any flight breaks up at lift-off, it is diagnosed before anything is run again.
+4. **The size [D-38],** after the speed work so that the figures are final. `npx vite build` and `npm run budget` on the base commit and the head, with a source-map build naming the chunk that holds each new module and the table. Measured already, without the nozzle code: `other chunks` and `precache code` +77 to +79 kB each, every flying worker +130 kB (air §4). The `precache` total rises too: `tests/bundle-budget.test.ts:112` holds code and data within it, and `precache code` raised by 79 kB to 11,302 kB with 1,399 kB of data passes today's `precache` of 12,622 kB (the first reader's figures). The pull request stops here. The orchestrating session puts the chunk-by-chunk table to the owner, with S20:170's 40 kB target beside it. A raise is made only on the owner's word, with the reason in `budgets.json`'s `_notes.set`; a seat never edits `budgets.json`.
 
 ### Task 4: the re-baseline (orchestrating session, then the owner)
 
 Appendix A in order:
 
-1. The pre-registration, already committed.
-2. **One heavy and fleet run** on the head, the track's third. After it, no file on D-64's list changes, or the run is spent again.
-3. The held-out run, once.
+1. The pre-registration, already committed (Task 1).
+2. **The head run** (global constraints, "Runs", item 2), red by design. It is the held-out run, made once; a held-out miss is a finding, and nothing is refitted after it is seen.
+3. Before and after in both flight models; the cross-engine tolerance (1.4e-12 s, 1.4e-11 m/s; Appendix A, item 3) is not relaxed.
 4. Misses pinned by name; known misses of the launchers outside the four families, by S20 §6.
-5. The close-out of M-PHYSICS-085:
-   - instruments on WGS-84 ("3.ก");
-   - lessons and notes re-set ("5.ก");
-   - validation rows as disagreements and PSLV-XL's counterfactual ("9.");
-   - the 16 assertions retired ("11 ก");
-   - a VALIDATION §10 note;
-   - S2's bound kept at 1,500 m (12.ก);
-   - `docs/PHYSICS.md` and `docs/VALIDATION.md` in the same pull request.
-6. **The re-record table, [owner signs]**, in the form of [W-O-rerecord.md](../reports/W-O-rerecord.md): test, case, old value, new value, reason, what is done on signature. Its rows, by side:
+5. **The re-record table, [owner signs]**, in the form of [W-O-rerecord.md](../reports/W-O-rerecord.md): test, case, old value, new value, reason, what is done on signature. Its rows, by side:
    - **Flight:**
      - the 27 point-mass hashes, the 21 six-DOF hashes and the six flexible goldens;
      - `tests/eo-phy-6/ref/apollo11.json`;
@@ -347,7 +526,9 @@ Appendix A in order:
      - `tests/integrator-convergence.test.ts:102-133`;
      - the parked report's other goldens (inv. §4.9);
      - the PF-04 pins;
-     - the historical checks, by name (9.ก).
+     - the historical checks, by name (9.ก);
+     - the 16 assertions retired ("11 ก");
+     - from the sweep (W-L-deletions §3, item 2): `rigid-runtime.test.ts:183` (the six-DOF's gravity against `gravityJ2` with `toEqual`, which also tells −0 from 0), `rigid-event-boundary.test.ts:39` and `recovery-return.test.ts:100` (the pad and the landing target on the sphere), `debris-impact-longitude.test.ts:108-109`, `:142-143` (impact latitudes on the sphere), `equations.test.ts:101` (through the panel), and `rigid-orbit-prediction.test.ts`'s pinned apsides.
    - **Orbit, from 7.ก:**
      - `earth-orientation.test.ts:46`;
      - `real-sky.test.ts:33`;
@@ -355,20 +536,50 @@ Appendix A in order:
      - `eclipse.test.ts:296`, whose rate is unwrapped in the rewrite;
      - `recheck.test.ts:232` and `:252` with the two `class-power` records;
      - the 0.45° case (`eclipse.test.ts:209-223`), retired or rewritten.
-   - **Orbit, from 3.ข:** whatever Task 3 (f) lists, among them `d06-satellite-launch.test.ts:40`, `:314` and `orbit-playground.test.ts:72-80`, whose equation-of-time gap closes.
+   - **Orbit, from 3.ข:** the list of Task 3 (f), among them `d06-satellite-launch.test.ts:40`, `:314`, `orbit-playground.test.ts:72-80`, whose equation-of-time gap closes, and `orbit-playground.test.ts:88`, whose sun-synchronous node keeps its mean local time within 1 minute and drifts +7.4, −8.7 and −14.7 minutes at 30, 90 and 180 days against the true Sun (the sweep's probe).
+   - **Deletions:** each test of §6, "Deletions", retired with its module, with the check that holds its replacement.
+   - **Wording [owner signs]:** the PF-04 events, the re-check's data note, and any LTAN text of (f).
+6. **Two reviewers** read the table against the run's output (S20 §8).
 7. **The size table and the speed figures** go to the owner with it.
-8. An independent re-run of the headline numbers ("confirmed N of M").
+8. **On signature, the re-record commit** (the reference author's seat, from the signed table only): the values copied from the head run's output, the retired tests removed, the modules held for tests deleted (§6, "Deletions"). The reviewers check it against the table.
+9. **The close-out's documents:** a VALIDATION §10 note; validation rows as disagreements and PSLV-XL's counterfactual ("9."); S2's bound kept at 1,500 m (12.ก); `docs/PHYSICS.md` and `docs/VALIDATION.md` in the same pull request.
+10. **The confirming run** (global constraints, "Runs", item 3), green. After it no file in the D-64 hash changes (`node scripts/verification/d64-hash.mjs`).
+11. An independent re-run of the headline numbers ("confirmed N of M").
 
-Nothing merges before the owner signs.
+Nothing merges before the owner signs and the confirming run is green.
+
+### Deletions: every importer, and what is done to it
+
+The sweep is [W-L-deletions](../reports/W-L-deletions.md) (2026-12-01, at `26563031`): every importer of what §5 deletes, in `src/`, `tests/`, `scripts/` and `public/`, with its kind, whether a test's value moves, and the base's replacement for each item. 57 source files and 43 test files import a deleted item (the first reader's "about 27" was a lower count); nothing re-exports one, and there are no path aliases. The rows are its tables; what is done is ruled here.
+
+**What is deleted, settled** (the sweep's §4 ambiguities):
+- `src/physics/gravity.ts`, whole, after (c).
+- `src/physics/geodesy.ts`, whole, after (b); `orbit/applications.ts`'s `WGS84` and `geodeticToEcef`, after (h).
+- Of `orbital.ts`: `groundPositionEci` and `eciToLatLon`, after (b) and (j); `gmst`, after (a), (h) and (j); `sunDirectionEci` and `sunRightAscension`, after (f), (h) and (j). **`enuFrame` stays**, as the radial frame it is: abort guidance (`sim/abort.ts:170`, `:211`, `:251`), return guidance (`sim/return-guidance.ts:292`, `:320`), the readout frames (`reference-frames.ts:113`, `:127`) and the Moon's frame (`main.ts:2775`) are not on 2.ก's list and keep it; the callers on the list move to `earth.vertical` in (e). `groundVelocityEci` stays, its rate the flight's (a).
+- The `e >= 1` branch of `propagateKepler` (`orbital.ts:192-205`), replaced by `keplerUniversal` in (c). **`propagateKepler` stays** for the Launch map's forecast, its elliptic pin and `tests/astro-kepler.test.ts`.
+- Of `orbit/earth-orientation.ts`: `eopAt`, `earthAngle` and `temeToItrf`, after (h); `Eop` becomes the base's type. **The page's table holder (`setEarthOrientation`, `earthOrientation`) stays**: the base takes the table as an argument, and the holder supplies it to the Orbit tools.
+- `src/physics/ephemeris-series.ts`, whole, after (h) (`orbit/power.ts`'s `solarFlux`) and (j) (Apollo's fallback, `lunar/ephemeris.ts:18`, onto the base's `sunState` and `moonState`).
+- Of `orbit/kepler.ts`: `meanSunRightAscension`, after (f). **`nodeLocalTime` and `raanForLocalTime` keep their names and signatures** and become calls of `ltanOfRaan` and `raanForLtan` with the date `{ a: jd, b: 0 }` and the Orbit side's Earth orientation, so their six callers keep their imports. `SUN_RATE` is the sun-synchronous rate, not the mean Sun's, and stays.
+- `raanFromLtan` of `mission.ts`, after (f): `resolveTarget` (`:448`, `:460`) calls `raanForLtan` with the flight's date and `earth.eop(0)`.
+- Of `rigid/orbit-prediction.ts`: `propagateJ2Coast`, `nextJ2Apsis` and the `shootJ2*` functions are replaced by their field versions taking `earth` and the date (`propagateCoast`, and the same for the others), after (c); `rendezvous/targeting.ts`'s `coastJ2` likewise.
+
+**What is done to each importer:**
+- *Source files* switch in the group the sweep's tables name. The callers no group named are added: (h) takes the Orbit callers of `geodeticToEcef` (`orbit/applications.ts:74`, `coverage.ts:160`, `overflights.ts:60`, `passes.ts:237`; bit for bit, refs 4f); (c) takes the equations panel's check of the step's gravity (`ui/equations-model.ts:155`), which checks against `earth.gravity`; (j) takes the rest (the sweep's §3, item 1).
+- *The base's own reference tests* (`tests/astro-gravity.test.ts:13`, `astro-geodesy.test.ts:9`, `astro-frames.test.ts:18`, `astro-time.test.ts:12`) and every other test that uses a deleted function only as a comparison or helper (the sweep's "frozen" rows): in Task 1 the reference author copies the function unchanged under `tests/fixtures/astro/wl/legacy/` (precedent `tests/fixtures/astro/legacy-zonal.ts`) and changes only the import line. The assertion is unchanged, and the test passes before and after.
+- *Mirrors that a frozen copy cannot keep* (`tests/rendezvous-fuel.test.ts`, `tests/navigation.test.ts`, `tests/vostok-descent.test.ts:73`, `tests/debris-impact-longitude.test.ts`'s `lonAt`): the helper copies the app's own model, so in Task 1 the reference author points it at the interface's function (`earth.gravity`, `earth.height`, `earth.angle`), with its bound unchanged. The test is then red by design from Task 1 until the group that switches the app ((c), (b) or (a)), and is on the list of the global constraints with that group named.
+- *Tests of a deleted function itself* (the sweep's "retire" rows: `physics-core.test.ts:114`, `:127`, `:157`, `applications.test.ts:221`, `vostok-descent.test.ts:63-70`, `earth-orientation.test.ts:33-64`, `lunar-ephemeris.test.ts:51-58`, `:128-131`, `propagator.test.ts:24-33`, `orbit-playground.test.ts:65-68`, `eclipse.test.ts:209-223`, `rigid-orbit-prediction.test.ts`'s J2-coast cases, and `scripts/audit-stage1/satellite.test.ts`): each is a row "retired" in Task 4's table, naming the check that holds its replacement. Until the signature the old module stays, imported by these tests alone; the re-record commit deletes both.
+- *Tests whose pinned value moves* (the sweep's "re-record" rows): rows of Task 4's table.
+
+The deletions of "Then", item 1 are those whose importers are all switched, frozen or mirrors by then; the rest wait for the re-record commit (Task 4, item 8).
 
 ### Calls made by the author, open to correction
 
-- **The six-DOF takes the same field and air as point mass.** "Everywhere in the flight" (4.ค) and "the flight" (8.ข) are read as both flight models, so that the zero-angle-of-attack cross-check compares like with like. The six-DOF's cost was not measured.
-- **Onboard models keep J2:** the guidance's internal predictors (PEG, IGM, return guidance), the navigation filter and `physicalApsides` (the gate's measure, "11 ก"). They model the vehicle's own computer and the judging convention, not the truth. Their J2 is a closed form with the field's constants, since `physics/gravity.ts` goes. The planner's coast forecasts, which predict the flight's own coast, take the full field.
-- **The flight reads frozen copies, not the deploy's live files.** The deploy refreshes `earth-orientation.json` and `space-weather.json` before each build. A flight that read them would fly differently on the site from what its tests recorded, and could turn a teacher's re-check from "match" to "differs". So the flight imports a frozen copy of the table (16.ข's import, the same size), refreshed only by a re-record. Its indices come from the committed `solar-daily.json` and the mean cycle, without the live SWPC forecast. A flight on a date in the forecast window then uses the mean cycle.
-- **Flights before 2019-01-01 use zero orientation** (UT1 = UTC, no pole), as S20 §10 says. The base's `eopAt` would hold 2019's first value (−0.0362 s), which is no truer for 1957 to 1969 and would move the historical flights for nothing.
+- **The site table** above: every truth site takes the field and, where it flies drag today, NRLMSISE-00 above 86 km; the planner's forecasts, the gates' measure and the rendezvous coasts take the field without drag, as their J2 forecasts have none today; the Launch map's forecast stays two-body (display); `issRaanAt`'s J2 node rate stays (a planning formula).
 - **NRLMSISE-00 gives the density only.** Mach and the drag coefficient above 86 km keep the table's temperature. The flight's 1,000 km top of drag stays.
-- **"×3 overall" is met on each of the three measures of Task 3,** not on their average. The heavy and fleet figure exists only after Task 4's run, so the earlier two decide whether that run is spent.
+- **NRLMSISE-00 moves into the base** (Task 2, item 3), the old paths kept as re-exports.
+- **Altitudes are ellipsoidal heights.** The catalogue's site altitudes are taken as heights above the ellipsoid; the geoid's undulation (tens of metres) is below everything else measured (refs 4a).
+- **Flights after the table's last day** (2027-10-02 in the committed file) hold its last values, as `eopAt` does, and the record says `held`.
+- **"×3 overall" is met on each of the three measures** of Task 3, not on their average. The heavy and fleet figure exists only after the head run, so the first two, with the projection of the jobs, decide whether that run is spent.
 - **The held-out set** (§7) is proposed by the author.
 
 ## 7. Questions and answers
@@ -382,43 +593,70 @@ Nothing merges before the owner signs.
 | 3 | **ข: the true Sun everywhere** | the designer's and Orbit tools' LTAN move to the true Sun; Task 3 (f); Orbit rows in Task 4; S20:166 superseded |
 | 4 | **ค: the full field everywhere in the flight, debris included** | Task 2, item 2 (fast routine); Task 3 (c); the speed task |
 | 5 | **ข: the flight uses the Earth-orientation table** | Task 3 (a); the size |
-| 6 | ก: the field's constants inside the field; `constants.ts` unchanged | W-O's reference must not move (§1.3) |
-| 7 | ก: the Orbit tools' last old functions in W-L | Task 3 (h); the cheap Sun (Task 2, item 4) |
+| 6 | ก: the field's constants inside the field; `constants.ts` unchanged | W-O's reference must not move (§1.3); Task 2, item 1's allowlist |
+| 7 | ก: the Orbit tools' last old functions in W-L | Task 3 (h); `sunTrack` (Task 2, item 4) |
 | 8 | **ข: NRLMSISE-00 above 86 km, in orbit and for debris** | Task 2, item 3; Task 3 (d); S20 §10 superseded |
 | 9 | ก: historical checks on WGS-84, misses pinned | Task 4 |
-| 10 | ก: D-64 hashes the reached-file list, by its own pull request now | Task 0, item 1 |
+| 10 | ก: D-64 hashes the reached-file list, by its own pull request now | Task 0, item 1 (#295) |
 | 11 | ก: Raptor 2's FAA exit area; F-1 and Vulcain 2.1 kept with the reason | Task 2, item 6 |
-| 12 | ก: S2's bound 1,500 m | Task 4, item 5 |
+| 12 | ก: S2's bound 1,500 m | Task 4, item 9 |
 | 13, 14 | the Pages fixes | done outside the track (#294 merged) |
-| 15 | **ก: a speed task, ×3 against today, measured in a browser worker and in the heavy and fleet suites; if missed, back to the owner** | Task 3, "Then", item 3 |
-| 16 | **ข: the flight's code imports the table, about +79 kB** | Task 2, item 5; the size table |
+| 15 | **ก: a speed task, ×3 against today, measured in a browser worker and in the heavy and fleet suites; if missed, back to the owner** | Task 3, "Then", item 2 |
+| 16 | **ข: the flight's code imports the table, about +79 kB** | Task 2, item 5; the size table; S20:170 superseded |
+| 17 | ก: both flight models take the full field and NRLMSISE-00 | the site table; the six-DOF's cost under ×3 |
+| 18 | **ข: guidance, the navigation filter and the gates' orbit measure take the full field too** | the site table; their cost under ×3 |
+| 19 | **ข: the flight uses the refreshed data; tests the committed snapshots; a result records its data** | Task 2, item 5; the interface's `DataRecord`; the re-check's note |
+| 20 | ก: before the table's first day, UT1 = UTC and no pole | the interface's `eop` |
+
+**Asked on 2026-12-01 (night), from the first reader's points, not yet answered:**
+
+| # | Question | Options | Recommended |
+|---|---|---|---|
+| 21 | How many heavy and fleet runs W-L dispatches | ก. the base from the scheduled runs, `pd-r41-s1` moved into W-L's branch so that main's hash holds; the head and the confirming run dispatched: five in the track against S20 §7's four, six if main's hash changes first / ข. all three dispatched: six in the track | ก |
+| 22 | What the flight does when a PF-04 solver finds no solution | ก. a warning naming it, no burn on the guess, the spacecraft stays in its orbit and the rendezvous is reported not done; the planner the same / ข. a re-plan at the next opportunity / ค. an abort | ก |
+| 23 | How the flight receives the day's solar indices (19.ข) | ก. the page builds the series from the history it already loads and posts the flight's window with `start`; tests build it from the committed files / ข. the flight's code imports both files, about +232 kB per flying worker | ก |
 
 **Still to come, and when:**
 
-- **With the request to dispatch** (after §8's readers): the author's calls above, and **the held-out set**. Proposed: the validation timelines and Falcon 9 webcast rows (`tests/validation/*`, `tests/heavy/validation-*`), against which nothing in W-L is adjusted. The adjustments W-L makes (Angara-A5's kick, and any other that S20 §6 needs) are made only against the fleet's acceptance rows.
+- **With the request to dispatch** (after §8's readers): the author's calls above, and **the held-out set**. Proposed: the validation timelines and Falcon 9 webcast rows (`tests/validation/*`, `tests/heavy/validation-*`), against which nothing in W-L is adjusted. Their files are left out of hand-off runs until Task 3 (b) freezes the one adjustment (Angara-A5's kick, made against the fleet's acceptance rows); after that they are run and never fitted to. The head run is their one held-out reading; Task 4's re-record of their lists records the misses as findings, and PSLV-XL's counterfactual is a documented row, not a fit.
 - **At the end of Task 3: the size table [D-38],** with the build's chunk-by-chunk figures.
 - **At the end of Task 3, only if the ×3 target is missed: the speed [stop: speed],** with the options that change an answer and their measured costs.
-- **During Task 3 (f): the LTAN labels' wording,** if a label names the mean Sun [owner signs].
-- **After Task 4's run: the re-record table [owner signs],** with the size and speed figures.
+- **During Task 3 (f) and (i), and with Task 4's table: the wordings** [owner signs].
+- **After the head run: the re-record table [owner signs],** with the size and speed figures.
 
 ## 8. What a reader with no context could not act on, and what was done
 
-Not yet tried. Before the dispatch request, a reader with no part in the track tries §6 as the reference author and as each implementer, against main after Task 0 (`HANDOVER-S20.md` §5, rule 6), and so on until the points found are narrow, as W-O's seven readers did. Each reader's points and what was done for them are recorded here.
+Before the dispatch request, readers with no part in the track try §6 as the reference author and as each implementer, against main after Task 0 (`HANDOVER-S20.md` §5, rule 6), until the points found are narrow, as W-O's seven readers did.
+
+**Reader 1 (2026-12-01, on `64802c97`):** 13 points that block action and 26 lesser ones; every path, line, commit and report section the plan cited was opened, and all but those below said what the plan says. What was done:
+
+1. *No interface for the flight-side checks* (the turn, angle, density, indices; pads, vertical, contact, coast; one LTAN with two signatures; the nozzle law; PF-04; `sunOfDate`'s return; the cheap route's name; the date split). Task 1 now gives the interface: `src/physics/flight-earth.ts`, `propagateCoast` and `physicalApsides`, `src/astro/base/ltan.ts`, the nozzle module, the guidance's `up`, `contactClearance`, the data record and the PF-04 events, with frames, units and the one date split.
+2. *References that need the new code's output.* The vertical and the contact's geometry now use fixed inputs stored in the fixture; the contact's hold-down is a behaviour case; open loop and point mass against six-DOF moved to Task 3 as cross-checks, measured and ruled on, not pre-registered bounds.
+3. *Moving NRLMSISE-00 against "tests unchanged".* The old paths stay as one-line re-exports; the three tests import as today.
+4. *The deletions break about 27 test files, and no task owns them.* The sweep ([W-L-deletions](../reports/W-L-deletions.md)) found 43 test files and 57 source files. §6, "Deletions" settles what is deleted (`enuFrame`, `propagateKepler`, the table holder, `nodeLocalTime`, `raanForLocalTime` and `SUN_RATE` stay) and what is done to each importer: frozen copies in Task 1 for comparisons, the base's four reference tests among them; four mirrors pointed at the interface and red until their group; retired tests and moved values as rows of Task 4's table, with the modules they need deleted in the re-record commit after the signature. Group (j) takes the callers no group reached; (h) and (c) take three more. Nine moved values the plan had not listed are now rows of Task 4's table.
+5. *The stop rule had nothing to compare against.* Each group now has its prediction or "none", a band, an acceptance target for (c), and the stops that are automatic.
+6. *The runs.* The sequence is given (base, head red by design, confirming), and question 21 asks the owner how many are dispatched. The close-out's code moved before the head run (Task 3 (k)), so only the re-record changes the hash after it.
+7. *The constants had no scope.* Task 2, item 1 now gives M-PHYSICS-015's identical-value list with today's paths, the guard's file and rule, and the allowlist; the constants with two values and the Sun's and Moon's GM ("2.ก" of 2026-11-29) are out of scope.
+8. *The frozen indices were undefined.* 19.ข replaced the frozen copies; question 23 asks how the indices reach the worker; the interface's `FlightData` carries them.
+9. *The speed stop could not be decided.* "Either measure above ×3" stops; each measure's aggregation, probe file and end point are given; the six-DOF is timed and the jobs projected against their timeouts before the head run; the speed work is one round and one fix round.
+10. *Two Task 2 items could not be checked in Task 2.* The cheap Sun's speed is measured in Task 3 (h); the data's size in Task 3's D-38 step.
+11. *The PF-04 fixes had no behaviour.* Question 22; the interface names the events; their wording is **[owner signs]**.
+12. *Which model each site takes.* The site table.
+13. *The briefs lacked files, review focus, deliberate breaks and the reviewer's place.* Each group names its files; Task 1 gives the breaks and the focus; the reviewer comes after Tasks 1, 2 and 3.
+
+The lesser points: L22 against §1.4 and the S20 amendment (§1.4 now lists six supersessions; amendment 20 is made in this pull request); the answers that "still hold" (§1.1 names the three that later answers replaced); "two stops for certain" and the table's 75 kB (the summary); `153832f` (dropped, §3); the instruments (Task 3 (k)); "every case fails at first" (the "Today" column; the LTAN case against Skyfield added; `coasts past e = 1` now tests `propagateKepler`'s branch); SciPy (the reference author adds it); the fast field's fixture (code, its sampler and the (n, m) pairs named); "today's `eopAt`" (named, with the file); the vertical's reference, PEG and IGM, and the three ascents (named); `sunOfDate` in TEME, and why `eop` is an argument; the coast's drag, state and date (named); the table's script (none now: the flight imports the file), flights after its end, ellipsoidal heights and the four named pads (calls and the pads case); the kick (`ba4572d`'s value, or a stop); (e)'s sources (named); the LTAN function's place and route (`ltan.ts`, exact); the size step after the speed work and the `precache` total; NRLMSISE-00's speed work kept bit for bit; who runs the six-DOF hash file (the orchestrating session); the held-out set (§7); tests red by design and the hand-off ruling (global constraints); the 27 B measured before #293 (Task 0, item 2); Orbit figures that read the LTAN (re-record rows, §1.3); the ledger's pull request and which Task 0 items wait; the calls not listed (now listed); the change map for `tests/astro-wl-*`, S20 §8's 400 lines and the cross-engine tolerance (global constraints; Task 4, item 3).
 
 ## 9. What is still unknown
 
 - **How far the six-DOF flights move**, once the contact is on the ellipsoid and they take the field and air. The first measure is Task 3's run of the hash file.
 - **Whether the branch's companion fixes suffice on main** (the planner and judging, the contact, the kick). Only judging alone was tried, and it accepted 5 of 21.
-- **The speed in a browser worker and in the heavy and fleet suites.** Only unit probes exist: ×6.91 with everything but the nozzle, the six-DOF changes and the true Sun. Whether answer-preserving work can reach ×3 is not known. If not, the owner chooses (15.ก).
-- **The size with everything,** the nozzle code, its texts in three languages (margins 0.6 kB in `th-*.js` and 0.7 kB in `ru-*.js`) and the frozen indices included.
+- **The speed in a browser worker and in the heavy and fleet suites,** and the cost of the vehicle's own models on the full field (18.ข). Only unit probes exist: ×6.91 with everything but the nozzle, the six-DOF, the vehicle's models and the true Sun. Whether answer-preserving work can reach ×3 is not known. If not, the owner chooses (15.ก).
+- **The size with everything,** the nozzle code, its texts in three languages (margins 0.6 kB in `th-*.js` and 0.7 kB in `ru-*.js`) and the indices' route included.
 - **The true Sun on the Orbit side:** which designs, presets and pinned figures move under 3.ข.
-- **The cheap Sun of date's bound and speed** (to be pre-checked).
-- **The bounds marked "to be pre-checked" in Task 1:** the turn with the table, the contact, the air's relative bound, the coast integration with the full field, the open-loop replay, and point mass against six-DOF.
+- **The bounds marked "to be pre-checked" in Task 1:** the turn with the table, the contact's geometry, the air's relative bound, the Sun in TEME and the cheap route, the LTAN against Skyfield, and the coast integration with the full field.
 - **The nozzle law inside a flight.**
 - **UT1 − UTC on historical dates**, and the Sun after 2049.
-- **How long the browser keeps stepping a flight in orbit after it ends**, which now sets how often the in-flight re-entry on NRLMSISE-00 is seen.
+- **How long the browser keeps stepping a flight in orbit after it ends**, which sets how often the in-flight re-entry on NRLMSISE-00 is seen.
 - **The PF-04 fallbacks after the switch.**
-- **The station's 418/420 km** in the rendezvous flights that read it.
-- **Which of the about 60 `… − R_EARTH` sites are heights of a point**, and which describe an orbit's shape (inv. §7). Task 3 (b) lists them before changing any.
-- **The design of the geodetic guidance beyond the vertical.** It exists only in `guide-NOTES.md` on `claude/charming-archimedes-01p1h5`; Task 3 (e) reads it first.
-- **Why the Falcon 9 placement flights' thrust jumps at T+64 s** under the vertical switch (flights 4c).
+- **The station's 418/420 km** in the rendezvous flights that read it (left for later with the other two-valued constants).
+- **Why the Falcon 9 placement flights' thrust jumps at T+64 s** under the vertical switch (flights 4c); Task 3 (e) diagnoses it.
