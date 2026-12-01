@@ -1,0 +1,44 @@
+/**
+ * W-L measurement 4h (scratch only, never committed to src/): the base's equivalents of the old
+ * functions the Orbit tools call, in the old functions' shapes (one-number UTC Julian dates, Vec3).
+ * - gmstBase(jd): `gmst1982` of UT1 = UTC, as today's `gmst(jd)` takes it.
+ * - sunDirectionTeme(jd): the base's `sunState` (GCRF, TT) turned into TEME of date by
+ *   `framesAt(utc, zero EOP).gcrfToTeme`, unit vector. TEME is the frame the Orbit tools' states are in.
+ * - sunDistanceBase(jd): |sunState(TT).r|, m.
+ * - temeToItrfBase(r, jd, eop): pole · R3(gmst82(UT1)), the same product `framesAt` forms for
+ *   `temeToItrf` (built here without the nutation series that `framesAt` also evaluates).
+ */
+import { jd2, utcToTt, utcToUt1 } from '../astro/base/time';
+import { framesAt, gmst1982, matMul, matVec, polarMotion } from '../astro/base/frames';
+import { sunState } from '../astro/base/sun-moon';
+import { v3, type Vec3 } from '../physics/vec3';
+
+const ZERO = { dut1: 0, xp: 0, yp: 0 };
+
+export function gmstBase(jd: number): number {
+  return gmst1982(jd2(jd));
+}
+
+export function earthAngleBase(jd: number, dut1: number): number {
+  return gmst1982(utcToUt1(jd2(jd), dut1));
+}
+
+export function sunDirectionTeme(jd: number): Vec3 {
+  const utc = jd2(jd);
+  const s = matVec(framesAt(utc, ZERO).gcrfToTeme, sunState(utcToTt(utc)).r);
+  const n = Math.hypot(s.x, s.y, s.z);
+  return v3(s.x / n, s.y / n, s.z / n);
+}
+
+export function sunDistanceBase(jd: number): number {
+  const s = sunState(utcToTt(jd2(jd))).r;
+  return Math.hypot(s.x, s.y, s.z);
+}
+
+export function temeToItrfBase(r: Vec3, jd: number, eop: { dut1: number; xp: number; yp: number }): Vec3 {
+  const th = earthAngleBase(jd, eop.dut1);
+  const c = Math.cos(th), s = Math.sin(th);
+  const m = matMul(polarMotion(eop.xp, eop.yp), [c, s, 0, -s, c, 0, 0, 0, 1]);
+  const o = matVec(m, { x: r.x, y: r.y, z: r.z });
+  return v3(o.x, o.y, o.z);
+}

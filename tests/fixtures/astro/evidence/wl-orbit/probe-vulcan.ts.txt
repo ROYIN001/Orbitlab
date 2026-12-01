@@ -1,0 +1,78 @@
+/**
+ * W-L measurement 4m: does `claude/pd-r41-s1`'s rewritten Vulcan guidance comment (e777aae4, src/data/vehicles.ts)
+ * hold on main? Flies Vulcan's fleet rows in point mass with tests/fleet-harness.ts `flyCase`, as the comment's
+ * own measurement did ("Measured at 5055370 (point mass, tests/fleet-harness.ts `flyCase`)"), and records for each
+ * row: the acceptance verdict of the fleet gate, the orbit at each cut-off event and at `evt.targetOrbit` (osculating
+ * periapsis and apoapsis heights from the state at the step that logged it) and when `evt.targetOrbit` came. Then the two 90 % rows with
+ * the guidance the comment says Vulcan had before (pitch ceiling 30°, loft 80 km, kick 1.5°).
+ * Run on an unmodified tree: copy to <tree>/tests/wl-probe-vulcan.test.ts, `npx vitest run
+ * tests/wl-probe-vulcan.test.ts`, read the printed table, delete the copy. It asserts nothing.
+ */
+import { it } from 'vitest';
+import { Simulation } from '../src/physics/simulation';
+import { elementsFromState } from '../src/physics/orbital';
+import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
+import { VEHICLES } from '../src/data/vehicles';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { launchWindows } from '../src/physics/mission';
+import {
+  acceptanceFailures, allCases, caseKey, fleetCases, flyCase, KNOWN_GUIDANCE_FAILURES, LAUNCH_TIME, SITE_GEOMETRY, type FleetCase,
+} from './fleet-harness';
+import type { MissionConfig } from '../src/types';
+
+const CUT = /seco|cutoff|parkingOrbit|burnDone|burnEnd|targetOrbit|^evt\.impact|vehicleLost|structural/i;
+
+function record(sim: Simulation): (s: Simulation) => void {
+  let seen = 0;
+  return (s: Simulation) => {
+    for (; seen < s.events.length; seen++) {
+      const e = s.events[seen];
+      if (!CUT.test(e.key)) continue;
+      const el = elementsFromState(s.state.r, s.state.v);
+      (sim as unknown as { __cuts: string[] }).__cuts ??= [];
+      (s as unknown as { __cuts: string[] }).__cuts ??= [];
+      (s as unknown as { __cuts: string[] }).__cuts.push(`${e.key}@${e.t.toFixed(0)}s ${(el.periapsisAlt / 1e3).toFixed(0)}x${(el.apoapsisAlt / 1e3).toFixed(0)} km`);
+    }
+  };
+}
+
+it('Vulcan rows', { timeout: 900_000 }, () => {
+  const vulcan = allCases().filter((c) => c.vehicle === 'vulcan');
+  const flown = new Set(fleetCases().map(caseKey));
+  const out: string[] = [`KNOWN_GUIDANCE_FAILURES has ${Object.keys(KNOWN_GUIDANCE_FAILURES).length} entries`];
+  for (const c of vulcan) {
+    const key = caseKey(c);
+    if (!flown.has(key)) { out.push(`${key}: not in fleetCases()${SITE_GEOMETRY[key] ? ` (SITE_GEOMETRY: ${SITE_GEOMETRY[key].slice(0, 90)}…)` : ''}`); continue; }
+    let hook: ((s: Simulation) => void) | null = null;
+    const sim = flyCase(c, 'cubesats', undefined, (s) => { hook ??= record(s); hook(s); });
+    const cuts = (sim as unknown as { __cuts?: string[] }).__cuts ?? [];
+    const target = sim.events.find((e) => e.key === 'evt.targetOrbit');
+    const f = acceptanceFailures(sim, c);
+    out.push(`${key} (${c.mass} kg): ${f.length ? `REJECTED ${f.join('; ')}` : 'accepted'}; targetOrbit ${target ? `T+${(target.t / 3600).toFixed(2)} h` : 'none'}; `
+      + `end t=${(sim.state.t / 3600).toFixed(2)} h status ${sim.state.status}; ${cuts.join(' | ')}`);
+  }
+  // the guidance the comment says Vulcan had before: 30° / 80 km / 1.5°
+  for (const orbitId of ['leo', 'iss']) {
+    const c = vulcan.find((x) => x.orbit === orbitId && x.percent === 90) as FleetCase;
+    const spec = VEHICLES.find((v) => v.id === 'vulcan')!;
+    const orbit = orbitById(orbitId);
+    const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+    const cfg: MissionConfig = {
+      vehicleId: 'vulcan', satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: window?.time ?? LAUNCH_TIME,
+      guidance: { ...guidanceForVehicle(spec, DEFAULT_GUIDANCE, undefined), pitchMax: 30, loftAltitude: 80e3, kickAngle: 1.5 },
+      guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass,
+    };
+    const sim = new Simulation(cfg, { headless: true });
+    let guard = 0, dvBefore = NaN;
+    while (!sim.done && sim.state.t < 10 * 3600 && guard++ < 400000) {
+      if (sim.state.status !== 'failed') dvBefore = sim.vehicle.deltaVRemaining();
+      sim.step(sim.suggestedDt());
+    }
+    const last = sim.events.filter((e) => !/stageImpact/.test(e.key)).slice(-4).map((e) => `${e.key}@${e.t.toFixed(0)}s`);
+    const el = elementsFromState(sim.state.r, sim.state.v);
+    out.push(`${caseKey(c)} at 30°/80 km/1.5°: ${acceptanceFailures(sim, c).join('; ') || 'accepted'}; last events ${last.join(', ')}; `
+      + `end t=${sim.state.t.toFixed(0)} s, ${(el.periapsisAlt / 1e3).toFixed(0)}x${(el.apoapsisAlt / 1e3).toFixed(0)} km; ideal delta-v left on the last step before the failure ${(dvBefore / 1e3).toFixed(2)} km/s`);
+  }
+  console.log(out.join('\n'));
+});
