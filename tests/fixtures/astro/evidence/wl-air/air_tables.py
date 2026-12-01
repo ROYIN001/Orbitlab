@@ -129,10 +129,21 @@ if ex('time2-ALL3c-1.json') and ex('time2-ALL3m-1.json'):
 if ex('time2-base-1.json') and ex('time-ALL3c-1.json') and ex('time2-ALL3c-1.json'):
     a, c = fleet('time-ALL3c-1.json'), fleet('time2-ALL3c-1.json')
     print(f"ALL3c flown again in the second time stage: {sum(a[k]['hash'] == c[k]['hash'] for k in a)} of {len(a)} fleet hashes equal to the first")
+def pair(label, fa, fb):
+    a, c = fleet(fa), fleet(fb)
+    both = [k for k in a if a[k]['status'] == 'orbit' and c[k]['status'] == 'orbit']
+    dn = max(abs(((c[k]['raan'] - a[k]['raan'] + 180) % 360) - 180) for k in both)
+    print(f"{label}: {sum(a[k]['hash'] == c[k]['hash'] for k in a)} of {len(a)} fleet hashes equal; largest abs Δ osc. perigee / apogee "
+          f"{max(abs(a[k]['pe'] - c[k]['pe']) for k in both):.3g} / {max(abs(a[k]['ap'] - c[k]['ap']) for k in both):.3g} m, node {dn:.3g}°, "
+          f"Δv left {max(abs(a[k]['dvLeft'] - c[k]['dvLeft']) for k in a):.3g} m/s (revision after the review: the routes across the pairs)")
+for lab, fa, fb in (('ALL3f (A: airDensity) and ALL3c (Ac: the flight\'s own angle, with S and E)', 'time-ALL3f-1.json', 'time-ALL3c-1.json'),
+                    ('ALL3 and ALL3c', 'time-ALL3-1.json', 'time-ALL3c-1.json'), ('ALL3f and ALL3m', 'time-ALL3f-1.json', 'time2-ALL3m-1.json')):
+    if ex(fa) and ex(fb): pair(lab, fa, fb)
 if ex('SE-fleet.json') and ex('SEf-fleet.json'):
     a, c = fleet('SE-fleet.json'), fleet('SEf-fleet.json')
     print(f"SE (table imported) and SEf (table given at run time): {sum(a[k]['hash'] == c[k]['hash'] for k in a)} of {len(a)} fleet hashes equal")
-for t, twin in (('baseT', 'time-base-1.json'), ('AT', 'time-A-1.json'), ('FT', 'time-F-1.json'), ('FfT', 'time-Ff-1.json'), ('ALL3fT', 'time-ALL3f-1.json')):
+for t, twin in (('baseT', 'time-base-1.json'), ('AT', 'time-A-1.json'), ('FT', 'time-F-1.json'), ('FfT', 'time-Ff-1.json'), ('ALL3fT', 'time-ALL3f-1.json'),
+                ('ATC', 'time-A-1.json'), ('ALLT', 'time-ALL-1.json'), ('ALL3cT', 'time-ALL3c-1.json')):
     if ex(f'bands-{t}-1.json') and ex(twin):
         tw = fleet(twin); r = load(f'bands-{t}-1.json')
         print(f"instrumented {t}: {sum(1 for x in r if x['hash'] == tw[x['key']]['hash'])} of {len(r)} hashes equal to its uninstrumented twin ({twin})")
@@ -222,6 +233,41 @@ if BT:
             for k, v in acc.items(): ms.setdefault(k, []).append(v)
         print('ms (median of ' + str(len(k3)) + ' rounds): ' + ', '.join(f"{k} {st.median(v):.0f}" for k, v in sorted(ms.items())))
 
+# ------------------------------------------------------------------ revision after the review
+if ex('bands-ATC-1.json'):
+    head("airDensity's kept frame matrix in flight (bands.test.ts.txt on A with T, TA and TC; one round): calls of temeToItrf and those that recomputed it with framesAt")
+    fr = {}
+    for r in load('bands-ATC-1.json'):
+        for k, (c, m) in (r.get('frames') or {}).items():
+            x = fr.setdefault(k, [0, 0]); x[0] += c; x[1] += m
+    print('| context | calls | recomputed (framesAt) | share recomputed |')
+    print('|---|---|---|---|')
+    for k, (c, m) in sorted(fr.items()):
+        print(f'| {k} | {c} | {m} | {m / c:.1%} |')
+    c = sum(v[0] for v in fr.values()); m = sum(v[1] for v in fr.values())
+    print(f'| all | {c} | {m} | {m / c:.1%} |')
+if ex('bands-ALLT-1.json') and ex('bands-ALL3cT-1.json'):
+    head('force evaluations per row and the time per evaluation (bands-<tree>-1.json on baseT, ALLT, ALL3cT for the counts; the uninstrumented time-<tree>-1..3.json for the time, the median of three per row)')
+    def evals(f):  # the closure's evaluations, and (with G) the coasts' and forecasts' RK4 field evaluations outside it
+        return {r['key']: sum(r['band'].values()) + sum((r.get('coastEv') or {}).values()) for r in load(f)}
+    for t in ('base', 'ALL', 'ALL3c'):
+        ce = sum(sum((r.get('coastEv') or {}).values()) for r in load(f'bands-{t}T-1.json'))
+        print(f"{t}: field evaluations of the coasts and forecasts outside the force closure: {ce}")
+    def walls(t):
+        rs = [fleet(f'time-{t}-{k}.json') for k in (1, 2, 3)]
+        return {k: st.median(r[k]['wallMs'] for r in rs) for k in rs[0]}
+    E = {t: evals(f'bands-{t}T-1.json') for t in ('base', 'ALL', 'ALL3c')}
+    Wm = {t: walls(t) for t in ('base', 'ALL', 'ALL3c')}
+    print('| row | evaluations today / ALL / ALL3c | ms today / ALL / ALL3c | µs per evaluation today / ALL / ALL3c |')
+    print('|---|---|---|---|')
+    for k in E['base']:
+        e = [E[t][k] for t in E]; w = [Wm[t][k] for t in Wm]
+        print(f"| {k} | {' / '.join(str(x) for x in e)} | {' / '.join(f'{x:.0f}' for x in w)} | {' / '.join(f'{1e3 * x / max(1, y):.2f}' for x, y in zip(w, e))} |")
+    tot_e = {t: sum(E[t].values()) for t in E}; tot_w = {t: sum(Wm[t].values()) for t in Wm}
+    print(f"| all 27 | {' / '.join(str(tot_e[t]) for t in E)} | {' / '.join(f'{tot_w[t]:.0f}' for t in Wm)} | {' / '.join(f'{1e3 * tot_w[t] / tot_e[t]:.2f}' for t in E)} |")
+    print(f"ALL3c against ALL: time ×{tot_w['ALL3c'] / tot_w['ALL']:.2f} (sums of per-row medians), evaluations ×{tot_e['ALL3c'] / tot_e['ALL']:.3f}, time per evaluation ×{(tot_w['ALL3c'] / tot_e['ALL3c']) / (tot_w['ALL'] / tot_e['ALL']):.2f}; "
+          f"ALL against today: time ×{tot_w['ALL'] / tot_w['base']:.2f}, evaluations ×{tot_e['ALL'] / tot_e['base']:.3f}, time per evaluation ×{(tot_w['ALL'] / tot_e['ALL']) / (tot_w['base'] / tot_e['base']):.2f}")
+
 # ------------------------------------------------------------------ how the flights move
 if ex('time-base-1.json'):
     base = fleet('time-base-1.json')
@@ -233,6 +279,12 @@ if ex('time-base-1.json'):
         if ex(f): summary(t, base, fleet(f))
     if ex('S-fleet.json') and ex('SE-fleet.json'):
         print('\nagainst S (E\'s own effect):'); summary_head(); summary('SE against S', fleet('S-fleet.json'), fleet('SE-fleet.json'))
+        a, c = fleet('S-fleet.json'), fleet('SE-fleet.json')
+        both = [k for k in a if a[k]['status'] == 'orbit' and c[k]['status'] == 'orbit']
+        arc = {k: math.radians(abs(((c[k]['raan'] - a[k]['raan'] + 180) % 360) - 180)) * (6378137 + (c[k]['pe'] + c[k]['ap']) / 2) for k in both}
+        km_ = max(arc, key=arc.get)
+        print(f"the node's move as a distance, Δnode × the mean radius (6,378,137 m + the mean of the apsides): largest {arc[km_]:.2f} m ({km_}); "
+              f"the 500 km and 600 km circles {min(v for k, v in arc.items() if c[k]['ap'] < 700e3 and c[k]['pe'] > 400e3):.2f} to {max(v for k, v in arc.items() if c[k]['ap'] < 700e3 and c[k]['pe'] > 400e3):.2f} m")
     if ex('time-ALL-1.json') and ex('time-ALL3f-1.json'):
         print('\nagainst ALL (what A, F and E add to W-L 4c\'s all-together tree):'); summary_head(); summary('ALL3f against ALL', fleet('time-ALL-1.json'), fleet('time-ALL3f-1.json'))
     for t, f in (('A', 'time-A-1.json'), ('Ad', 'Ad-fleet.json'), ('ALL3f', 'time-ALL3f-1.json')):
@@ -419,7 +471,7 @@ if ex('budget-base.txt'):
             print(open(f'{D}/map-{t}.txt').read().rstrip())
 
 # ------------------------------------------------------------------ unit runs
-for t in ('A', 'ALL3f'):
+for t in ('A', 'Ac', 'Am', 'ALL3', 'ALL3f', 'ALL3c', 'ALL3m'):
     if ex(f'unit-{t}.log'):
         head(f'tests/propagator.test.ts and tests/msis.test.ts on {t}')
         txt = re.sub(r'\x1b\[[0-9;]*m', '', open(f'{D}/unit-{t}.log').read())

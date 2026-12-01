@@ -4,7 +4,7 @@
 # and how far the flights move. Report: docs/development/reports/W-L-measure-air-field.md; tables.txt beside this file is
 # this script's output (stage `tables`).
 #
-#   bash run_all.sh <repository root> <scratch folder> [trees bench flights decay time steps unit build time2 tables ...]
+#   bash run_all.sh <repository root> <scratch folder> [trees bench flights decay time steps unit build time2 review tables ...]
 #                                                         (default: all, in that order; about 40 minutes on four shared cores)
 #
 # Run at the plan branch's 8bbc7b93 (its src is main's d61d9654). One throwaway worktree per tree (detached at HEAD,
@@ -32,7 +32,7 @@
 # ../wl-flights for the builds.
 set -euo pipefail
 REPO=$(cd "$1" && pwd); S=$(mkdir -p "$2" && cd "$2" && pwd); HERE=$(cd "$(dirname "$0")" && pwd); FL="$HERE/../wl-flights"
-shift 2; STAGES=${*:-trees bench flights decay time steps unit build time2 tables}
+shift 2; STAGES=${*:-trees bench flights decay time steps unit build time2 review tables}
 OUT="$S/out"; mkdir -p "$OUT"
 NM=${WL_NODE_MODULES:-$REPO/node_modules}
 TREES=(base: A:A Ac:Ac F:F Ff:Ff Fd2:'Ff Fd2' S:S SE:'S E' SEf:'S Ef' ALL:'G W V S' ALL3:'G W V S A F E' ALL3f:'G W V S A Ff E'
@@ -99,6 +99,14 @@ time2)
   # today's, Ac's and the all-together trees'; its builds (with source maps for Am)
   for k in 1 2 3; do for t in base Ac Am ALL3c ALL3m; do probe "$t" "time2-$t-$k" air; done; done
   build Am map; build ALL3m; build ALL3mEf ;;
+review)
+  # revision after the independent review (2026-12-01): whether airDensity's one kept frame matrix is lost in flight
+  # (ATC: A with the instruments T, TA and TC), the force evaluations per row of the seams tree and of ALL3c (so the
+  # time per evaluation separates from the flights' length), and the propagator guard on every air tree
+  tree ATC A T TA TC; tree ALLT G W V S T TA; tree ALL3cT G W V S Ac Ff E T TA
+  probe ATC bands-ATC-1 bands; probe ALLT bands-ALLT-1 bands; probe ALL3cT bands-ALL3cT-1 bands
+  tree Ac Ac; tree Am Am; tree ALL3 G W V S A F E; tree ALL3c G W V S Ac Ff E; tree ALL3m G W V S Am Ff E
+  for t in Ac Am ALL3 ALL3c ALL3m; do (cd "$S/$t" && npx vitest run tests/propagator.test.ts tests/msis.test.ts --maxWorkers=2 > "$OUT/unit-$t.log" 2>&1 || true); done ;;
 tables)
   python3 "$HERE/air_tables.py" "$OUT" "$REPO" > "$HERE/tables.txt" ;;
 esac; done

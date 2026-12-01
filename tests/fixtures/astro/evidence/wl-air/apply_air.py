@@ -49,7 +49,12 @@ its switches use (the builds measure that).
 
 Instruments (change no number):
   TA   with T of apply_seams.py: the force evaluations counted by T's context and by height band (below 86 km, 86 to
-       1,000 km, 1,000 km and above), and the air's density calls by context, in `globalThis.__wlT.band`.
+       1,000 km, 1,000 km and above), and the air's density calls by context, in `globalThis.__wlT.band`; on a tree with G,
+       also the field evaluations of its coasts and planner forecasts (`coastJ2`'s RK4, outside the closure), by context,
+       in `globalThis.__wlT.coastEv` (revision after the review).
+  TC   (revision after the independent review) with T: in src/astro/propagate/density.ts, the calls of `temeToItrf`
+       (the frame matrix `airDensity` turns by) and the calls that computed it again with `framesAt` (the one kept
+       instant missed), by T's context, in `globalThis.__wlT.frames`.
 """
 import pathlib
 import subprocess
@@ -59,7 +64,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SEAMS = HERE.parent / 'wl-flights' / 'apply_seams.py'
 tree = pathlib.Path(sys.argv[1])
 switches = sys.argv[2:]
-MINE = {'A', 'Ac', 'Am', 'F', 'Ff', 'Fd2', 'E', 'Ef', 'TA'}
+MINE = {'A', 'Ac', 'Am', 'F', 'Ff', 'Fd2', 'E', 'Ef', 'TA', 'TC'}
 
 
 def sub(rel, old, new, count=1):
@@ -432,9 +437,21 @@ if 'TA' in present:
     sub(F_, '    if (alt < 1000e3) {\n      const atm = atmosphere(alt);',
         "    { const W = (globalThis as Record<string, any>).__wlT; if (W) { const k = W.ctx + '|' + (alt < 86e3 ? 'below 86 km' : alt < 1000e3 ? '86-1000 km' : '1000 km and above'); W.band ??= {}; W.band[k] = (W.band[k] ?? 0) + 1; } }\n"
         '    if (alt < 1000e3) {\n      const atm = atmosphere(alt);')
+    if has('src/physics/gravity.ts', 'export function coastJ2'):
+        sub('src/physics/gravity.ts', '  const n = Math.max(1, Math.ceil(Math.abs(dt) / 10));\n',
+            '  const n = Math.max(1, Math.ceil(Math.abs(dt) / 10));\n'
+            "  { const W = (globalThis as Record<string, any>).__wlT; if (W) { W.coastEv ??= {}; W.coastEv[W.ctx] = (W.coastEv[W.ctx] ?? 0) + 4 * n; } } // W-L scratch (TA)\n")
     if air:
         sub(F_, '        const rhoAir = alt > 86e3 ? wlAirRho(t, r) : atm.rho;',
             "        const rhoAir = alt > 86e3 ? ((() => { const W = (globalThis as Record<string, any>).__wlT; if (W) { W.air ??= {}; W.air[W.ctx] = (W.air[W.ctx] ?? 0) + 1; } })(), wlAirRho(t, r)) : atm.rho;")
+
+if 'TC' in present:
+    DN = 'src/astro/propagate/density.ts'
+    sub(DN, 'function temeToItrf(utc: Jd2, eop: EopAt): Mat3 {\n  const e = eop(utc);\n',
+        'function temeToItrf(utc: Jd2, eop: EopAt): Mat3 {\n  const e = eop(utc);\n'
+        "  const wlW = (globalThis as Record<string, any>).__wlT; let wlF: number[] | undefined;\n"
+        "  if (wlW) { wlW.frames ??= {}; wlF = wlW.frames[wlW.ctx] ??= [0, 0]; wlF![0]++; } // W-L scratch (TC): calls, misses\n")
+    sub(DN, '  lastM = framesAt(utc, e).temeToItrf;\n', '  if (wlF) wlF[1]++;\n  lastM = framesAt(utc, e).temeToItrf;\n')
 
 for sw in mine:
     print('applied', sw)
