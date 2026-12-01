@@ -75,6 +75,12 @@ export default async function pwaOffline(t) {
     if (t.server) t.server.override('sw.js', null); else writeFileSync(distSw, original);
   }
   app.checkErrors();
+  // That page is done with. Left open, it went on drawing its scene through
+  // the browser's one software GPU process while the page below started and
+  // reloaded, which then waited on that process: the part below took 124 s
+  // to over 190 s on Pages and its start timed out at 120 s (46602163366,
+  // 46683789658); locally it takes about half as long with this page closed.
+  await context.close();
 
   // AF-1 (M-PLATFORM-083): a tab opened on a first visit, with no worker in
   // control, is offered a new version with another precache; its Reload must

@@ -12,6 +12,8 @@
  * 3. With the lessons page open and the section menu open, one Escape closes
  *    the menu and leaves the lessons page open.
  */
+import { pausedFlightSettles } from './r2-flight-shell.mjs';
+
 export const smoke = false;
 export const timeoutMs = 300_000;
 
@@ -28,7 +30,13 @@ export default async function keysBehindDialogs(t) {
     await app.mcp('launch_mission', {});
     await t.until(async () => (await app.mcp('read_flight_state')).headTimeS > 2, { timeoutMs: 60_000 });
     await app.mcp('control_playback', { action: 'pause' });
-    await page.waitForTimeout(500);
+    // The worker delivers the time asked for before the pause after it, and the
+    // live cursor follows only in the app's next frame (pausedFlightSettles).
+    // A fixed 500 ms was shorter than a frame on the runners' software GPU: the
+    // state compared against was taken before that frame, which came while the
+    // first dialog was open, so the cursor moved 0.5 s "behind the dialog" with
+    // no key reaching the page (Pages 46534965386, 46683789658).
+    await pausedFlightSettles(t, app);
     const openers = [
       ['Work', '#btn-work', '#work-dialog'],
       ['Profile', '#btn-profile', '#profile-dialog'],
