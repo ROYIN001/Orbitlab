@@ -137,7 +137,7 @@ describe('EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base', () => {
     if (RECORDING) return;
     expect(Object.keys(ref.cases).sort()).toEqual(cases().map((c) => c.id).sort());
     // forced rejection: retired by W-O with the old core's call count. On DOP853 this case rejects no step
-    // (0 of 860, measured 2026-11-30), so the rejection path is held by tests/astro-propagate-rejection.test.ts
+    // (0 of 860 trials, 798 accepted steps, measured 2026-11-30), so the rejection path is held by tests/astro-propagate-rejection.test.ts
     // (the owner's "2.ก", docs/DECISIONS.md, "Decided 2026-12-01"); the case stays for its record.
     // the abort stopped it early, and untilDown carried the eccentric orbit down
     expect(hex(10 * DAY)).not.toBe(ref.cases['leo400-onProgress-abort'].last[0]);

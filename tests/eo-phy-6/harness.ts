@@ -34,7 +34,9 @@
  * ref/propagator.json, every case, because the core is now DOP853 at 1e-13
  * with the base's field, Sun, Moon and frames (for example `leo400-all-30d`
  * 78,649 → 31,192 steps). The old core's `derivCalls` counts are dropped
- * with it; the forced-rejection check they held moved to
+ * with it, and so are the file's `acceleration` and `forceByForce` sections,
+ * whose readers went with the old functions (group (c) of W-O-task3.md); the
+ * forced-rejection check the counts held moved to
  * tests/astro-propagate-rejection.test.ts (the owner's "2.ก" of 2026-12-01,
  * docs/DECISIONS.md, "Decided 2026-12-01").
  *

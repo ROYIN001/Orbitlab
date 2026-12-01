@@ -87,13 +87,16 @@ describe('the density (R05, P2.5)', () => {
     expect(m.doy).toBe(182);
     expect(m.sec).toBeCloseTo(6 * 3600, 3);
     // W-O (row 5 of docs/development/reports/W-O-rerecord.md, signed): the Earth-fixed point now comes from the
-    // base's frames, which place it 2.4e-8° from the one the sidereal time above built; the reference is the base's
-    // frames, at the same 1e-9°, not a looser bound
+    // base's frames, which place it 2.39e-8° in longitude from the one the sidereal time above built. Latitude is
+    // still held to the built point at 1e-9°; longitude to it only at 1e-7° (the frames' difference, measured), and
+    // at 1e-9° to the base's frames, which ties msisInput to them (the same computation, so that half alone holds
+    // only the plumbing)
     const q = framesAt(jd2(jd), zeroEop(jd2(jd))).temeToItrf;
     const want = geodeticFromEcef({
       x: q[0] * r[0] + q[1] * r[1] + q[2] * r[2], y: q[3] * r[0] + q[4] * r[1] + q[5] * r[2], z: q[6] * r[0] + q[7] * r[1] + q[8] * r[2],
     });
     expect(Math.abs(want.lon / DEG - 100)).toBeLessThan(1e-7);
+    expect(m.lat).toBeCloseTo(20, 9);
     expect(m.lat).toBeCloseTo(want.lat / DEG, 9);
     expect(m.lon).toBeCloseTo(want.lon / DEG, 9);
     expect(m.alt).toBeCloseTo(450, 6);
