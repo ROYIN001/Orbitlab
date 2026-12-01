@@ -1,6 +1,6 @@
 # W-L deletions: every importer of what S20-WL §5 deletes, and what each needs
 
-> **What this is.** A read-only sweep for [S20-WL](../plan/S20-WL.md) §5 ("Deletions") and Task 3, "Then", item 1, made on 2026-12-01 in the worktree of `claude/s20-wl-plan` at `26563031` (its `src/` and `tests/` equal main's `d2c015aa`). It edits no tracked file. It answers the first reader's point 4 (S20-WL §8); the plan's §6, "Deletions" rules on each row from it.
+> **What this is.** A read-only sweep for [S20-WL](../plan/S20-WL.md) §5 ("Deletions") and Task 3, "Then", item 1, made on 2026-12-01 in the worktree of `claude/s20-wl-plan` at `26563031` (its `src/` and `tests/` are main's `d61d9654`; main's `d2c015aa` differs from them in three files no row here cites: `src/lazy-chunk.ts`, `src/orbit/solar-activity.ts` and `src/ui/lessons/lesson-mode.ts`). It edits no tracked file. It answers the first reader's point 4 (S20-WL §8); the plan's §6, "Deletions" rules on each row from it.
 >
 > **Which plan text.** Plan line numbers are those of `26563031` ("`HEAD`" below) unless marked "rev.", which is the plan as revised after the first reader (the commit after `26563031` on the same branch; its line numbers were those of the working copy during the sweep and may have shifted). Two things settle points that `HEAD`'s plan left open: the owner's 18.ข (`DECISIONS.md`, committed at `HEAD`: guidance, the navigation filter and the gates' measure take the full field) and rev.'s site table. The gravity rows use them.
 >
