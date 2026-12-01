@@ -1,0 +1,17 @@
+/** W-L 4i: the log the instrument `I` of apply_seams.py fills (globalThis.__wlKeplerCalls, every call of propagateKepler;
+ * globalThis.__wlKepler, each call that took the e >= 1 branch), summed per flight and cleared. Null without the instrument. */
+interface Entry { e: number; a: number; dt: number; rm: number; dr: number; dv: number; caller: string }
+export function takeKeplerLog(): null | { calls: number; n: number; maxDr: number; maxDv: number; eMin: number; eMax: number; dtMax: number; callers: Record<string, number> } {
+  const g = globalThis as { __wlKepler?: Entry[]; __wlKeplerCalls?: number };
+  if (g.__wlKeplerCalls === undefined && !g.__wlKepler) return null;
+  const calls = g.__wlKeplerCalls ?? 0; g.__wlKeplerCalls = 0;
+  const log = g.__wlKepler ?? []; g.__wlKepler = [];
+  const callers: Record<string, number> = {};
+  for (const x of log) {
+    const m = /\/src\/(.+?):(\d+):\d+/.exec(x.caller);
+    const k = m ? `${m[1]}:${m[2]}` : x.caller;
+    callers[k] = (callers[k] ?? 0) + 1;
+  }
+  return { calls, n: log.length, maxDr: Math.max(0, ...log.map((x) => x.dr)), maxDv: Math.max(0, ...log.map((x) => x.dv)),
+    eMin: Math.min(Infinity, ...log.map((x) => x.e)), eMax: Math.max(-Infinity, ...log.map((x) => x.e)), dtMax: Math.max(0, ...log.map((x) => Math.abs(x.dt))), callers };
+}

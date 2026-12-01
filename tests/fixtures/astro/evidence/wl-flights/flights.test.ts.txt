@@ -1,0 +1,83 @@
+/**
+ * W-L 4c probe: the placement test's three recorded flights (src/lessons/assessment/flights.json)
+ * and the point-mass worked solutions of the lesson packs (tests/lesson-packs.test.ts, B1 to R2),
+ * flown as those tests fly them, with the numbers the report tabulates. Copy to tests/wlprobe/ of
+ * a scratch tree;  WL_OUT=/path/out.json npx vitest run tests/wlprobe/flights.test.ts --maxWorkers=1
+ * Read only.
+ */
+import { it } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { Simulation } from '../../src/physics/simulation';
+import { takeKeplerLog } from './kepler-log';
+import { DATASET_SPECS, resampleTelemetry } from '../../src/lessons/assessment/flights';
+import { launchWindows } from '../../src/physics/mission';
+import { siteById } from '../../src/data/sites';
+import { lessonConfig } from '../../src/lessons/config';
+import { flightEnded } from '../../src/lessons/grader';
+import { BUNDLED_PACKS, packLessons, packPath, readPackText } from '../../src/lessons/packs';
+import { isFlightLesson, type Lesson } from '../../src/lessons/types';
+import type { MissionState } from '../../src/config/mission-file';
+import { elementsFromState } from '../../src/physics/orbital';
+import { physicalApsides } from '../../src/physics/rigid/orbit-prediction';
+import { RAD } from '../../src/physics/constants';
+
+const CUT = ['evt.meco', 'evt.seco', 'evt.parkingOrbit', 'evt.targetOrbit', 'evt.offTargetOrbit', 'evt.burnComplete'];
+function numbers(sim: Simulation) {
+  const el = elementsFromState(sim.state.r, sim.state.v);
+  let phys: { pe: number; ap: number } | null = null;
+  try { const p = el.e < 1 && el.periapsisAlt > 120e3 ? physicalApsides({ r: sim.state.r, v: sim.state.v }) : null; if (p) phys = { pe: p.periapsisAlt, ap: p.apoapsisAlt }; } catch { phys = null; }
+  const prop = sim.vehicle.stages.filter((st) => st.attached && !st.spec.isSpacecraft).reduce((m, st) => m + st.propellant, 0);
+  const target = sim.events.find((e) => e.key === 'evt.targetOrbit' || e.key === 'evt.offTargetOrbit');
+  return { status: sim.state.status, t: sim.state.t, pe: el.periapsisAlt, ap: el.apoapsisAlt, physPe: phys?.pe ?? null, physAp: phys?.ap ?? null,
+    i: el.i * RAD, raan: el.raan * RAD, propLeft: prop, dvLeft: sim.vehicle.deltaVRemaining(), maxQ: sim.state.maxQ.value, maxQt: sim.state.maxQ.t,
+    cutoffs: sim.events.filter((e) => CUT.includes(e.key)).map((e) => [e.key, +e.t.toFixed(3)]),
+    target: target ? { key: target.key, ...target.params } : null };
+}
+
+it('W-L flights probe', { timeout: 3_600_000 }, () => {
+  const out: Record<string, unknown> = {};
+  // the placement test's flights, as src/lessons/assessment/record.ts flies them
+  const stored = JSON.parse(readFileSync(new URL('../../src/lessons/assessment/flights.json', import.meta.url), 'utf8'));
+  for (const [id, spec] of Object.entries(DATASET_SPECS)) {
+    const sim = new Simulation(spec.cfg(), { headless: true });
+    let guard = 0;
+    const t0 = performance.now();
+    while (sim.state.t < spec.until && !sim.done && sim.state.status !== 'landed' && guard++ < 2_000_000) sim.step(sim.suggestedDt());
+    const wall = performance.now() - t0;
+    const kepler = takeKeplerLog();
+    const { t, series } = resampleTelemetry(sim.telemetry, spec.until, spec.step, spec.series);
+    const diff: Record<string, number> = {}, at: Record<string, number> = {};
+    for (const k of Object.keys(series)) {
+      const a = series[k as keyof typeof series]!, b = stored[id].series[k] as number[];
+      let m = 0, w = -1; for (let j = 0; j < Math.min(a.length, b.length); j++) if (Math.abs(a[j] - b[j]) > m) { m = Math.abs(a[j] - b[j]); w = t[j]; }
+      diff[k] = a.length === b.length ? m : NaN; at[k] = w;
+    }
+    const events = sim.chronologicalEvents.filter((e) => e.t >= 0 && e.t <= spec.until)
+      .filter((e) => ['evt.maxQ', 'evt.meco', 'evt.stageSep', 'evt.boosterSep', 'evt.fairingSep', 'evt.seco', 'evt.engineOut'].includes(e.key))
+      .map((e) => [e.key, +e.t.toFixed(2)]);
+    out[`assessment:${id}`] = { ...numbers(sim), samples: t.length, storedSamples: stored[id].t.length, maxDiff: diff, maxDiffAt: at, events, storedEvents: stored[id].events, wallMs: wall, kepler };
+  }
+  // the point-mass worked solutions of the packs, flown as tests/lesson-packs.test.ts flies them
+  const files = import.meta.glob('../../public/lessons/packs/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const packs = BUNDLED_PACKS.map((id) => readPackText(files[`../../public/${packPath(id)}`], packPath(id))!);
+  const lesson = (id: string): Lesson => packLessons(packs).find((x) => x.id === id)!;
+  const nextWindow = (s: MissionState) => { s.launchTime = launchWindows(s.orbit, siteById(s.siteId), s.launchTime, 1)[0].time; };
+  const fly = (l: Lesson, edit?: (s: MissionState) => void, limit = 200_000) => {
+    if (!isFlightLesson(l)) throw new Error(l.id);
+    const sim = new Simulation(lessonConfig(l.mission, edit), { headless: true });
+    let guard = 0;
+    while (!flightEnded(l, sim) && !sim.done && sim.state.t < limit && guard++ < 5_000_000) sim.step(sim.suggestedDt());
+    return sim;
+  };
+  const runs: [string, string, ((s: MissionState) => void) | undefined][] = [
+    ['B1', 'ipst-b-forces', undefined], ['B2', 'ipst-b-falling-around', undefined], ['A1', 'ipst-a-kepler3', undefined],
+    ['A2 solved', 'ipst-a-sun-clock', nextWindow], ['A2 wrong', 'ipst-a-sun-clock', undefined], ['P1', 'ipst-p-geo', undefined],
+    ['P2', 'ipst-p-starlink', undefined], ['R1 solved', 'rtaf-napa1-sso', nextWindow], ['R1 wrong', 'rtaf-napa1-sso', undefined], ['R2', 'rtaf-elements', undefined],
+  ];
+  for (const [name, id, edit] of runs) {
+    const t0 = performance.now();
+    const sim = fly(lesson(id), edit);
+    out[`lesson:${name}`] = { ...numbers(sim), wallMs: performance.now() - t0, kepler: takeKeplerLog() };
+  }
+  writeFileSync(process.env.WL_OUT ?? 'wl-flights.json', JSON.stringify(out, null, 1));
+});

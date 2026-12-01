@@ -1,0 +1,53 @@
+/**
+ * W-L 4g/4i probe: the Apollo 11 point-mass flight of tests/eo-phy-6/apollo11.test.ts, flown the
+ * same way (from the pad, one step(suggestedDt()) at a time, to the entry interface), with the
+ * numbers compared against its reference (tests/eo-phy-6/ref/apollo11.json, decoded from hex).
+ * Copy to tests/wlprobe/ of a scratch tree with kepler-log.ts;
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/apollo.test.ts --maxWorkers=1
+ * Read only.
+ */
+import { it } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { Simulation } from '../../src/physics/simulation';
+import { guidanceForVehicle } from '../../src/physics/defaults';
+import { vehicleById } from '../../src/data/vehicles';
+import { watchMissionSettings } from '../../src/ui/watch-missions';
+import { hex } from '../eo-phy-6/harness';
+import { takeKeplerLog } from './kepler-log';
+
+const unhex = (h: string): number => { const d = new DataView(new ArrayBuffer(8)); d.setBigUint64(0, BigInt(`0x${h}`)); return d.getFloat64(0); };
+
+it('W-L Apollo probe', { timeout: 900_000 }, () => {
+  const REF = JSON.parse(readFileSync(new URL('../eo-phy-6/ref/apollo11.json', import.meta.url), 'utf8'));
+  const s = watchMissionSettings('apollo11');
+  takeKeplerLog();
+  const sim = new Simulation({
+    vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, launchTime: s.launchTime, padId: s.padId,
+    payloadMassOverride: s.payloadMass, guidance: guidanceForVehicle(vehicleById(s.vehicleId), undefined, 'pointMass'), guidanceResolved: true,
+    failure: s.failure, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 },
+  }, { headless: true });
+  let tli = NaN, steps = 0, failed = '';
+  const t0 = performance.now();
+  let beforeTli: ReturnType<typeof takeKeplerLog> = null;
+  for (;;) {
+    if (sim.isFailed() || sim.state.t > 800_000) { failed = `t ${sim.state.t}, failed ${sim.isFailed()}`; break; }
+    const before = sim.events.length;
+    sim.step(sim.suggestedDt()); steps++;
+    if (Number.isNaN(tli) && sim.apollo.phase === 'tli') { tli = sim.state.t; beforeTli = takeKeplerLog(); }
+    if (sim.events.slice(before).some((e) => e.key === 'evt.entryInterface')) break;
+  }
+  const wall = performance.now() - t0;
+  const entry = sim.events.find((e) => e.key === 'evt.entryInterface');
+  const last = REF.lastSample.map(unhex) as number[];
+  const { r, v } = sim.state;
+  const out = {
+    failed, steps, wallMs: wall,
+    tli, tliRef: unhex(REF.tliIgnition), entry: entry?.t ?? null, entryRef: unhex(REF.entryInterface), entryParams: entry?.params ?? null,
+    tliHexSame: hex(tli) === REF.tliIgnition, entryHexSame: entry ? hex(entry.t) === REF.entryInterface : false,
+    // the reference's last sample is the first step past a whole second before the entry step; the state here is at the entry step
+    endState: [sim.state.t, r.x, r.y, r.z, v.x, v.y, v.z], refLastSample: last,
+    events: sim.events.map((e) => [e.key, +e.t.toFixed(3)]),
+    keplerBeforeTli: beforeTli, keplerAfterTli: takeKeplerLog(),
+  };
+  writeFileSync(process.env.WL_OUT ?? 'wl-apollo.json', JSON.stringify(out, null, 1));
+});
