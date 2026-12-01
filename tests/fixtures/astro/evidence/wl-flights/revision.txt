@@ -1,0 +1,346 @@
+W-L 4d and 4g, revision of 2026-12-01: the outputs of revision.sh (stages flights, time, orbit), as tables.
+
+== today's tree flown again: its 27 hashes against the recorded ones ==
+27 of 27 equal to tests/d01-fleet-fingerprint.test.ts
+
+== 4g, K-OMEGA (the rate of the base's gmst1982) and K-J2 (C20 rescaled to R_EARTH), in metres ==
+| variant | fleet hashes moved | gate today | gate phys. | max abs Δ osc. pe / ap m | max abs Δi ° | max abs Δnode ° | max abs Δ first cut-off s | max abs Δ prop. left kg | max abs Δ max-Q Pa | assessment series moved | lesson flights: max abs Δ pe / ap m | Apollo: TLI, entry interface s (Δ against the reference), state at the entry interface Δ km against today |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| KOM | 27 of 27 | 21 | 8 | 0.015 / 0.060 | 0.0000 | 0.000 | 0.000 | 0.0 | 0.0 | 1 of 3 | 0.08 / 0.08 | same , 702185.698 (+0.011), 0.054 |
+| KJ2 | 2 of 27 | 21 | 8 | 0.167 / 0.164 | 0.0000 | 0.000 | 0.000 | 0.0 | 0.0 | 0 of 3 | 0.15 / 0.15 | same , 702185.696 (+0.009), 0.045 |
+
+== 4g fleet, KOM against today ==
+| row | excl | hash | status | osc. pe × ap km | Δpe, Δap km (osc.) | phys. pe × ap km | Δpe, Δap km (phys.) | i° (Δ) | node Δ° | first cut-off s (Δ) | last cut-off s (Δ) | prop. left kg (Δ) | Δv left m/s (Δ) | max-Q Pa (Δ) | gate today | gate phys. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| soyuz21a/leo/50 | architecture | moved | orbit | 200.0 × 498.0 | -0.0, -0.0 | 200.0 × 506.8 | -0.0, -0.0 | 51.601 (+0.000) | -0.000 | 490.611 (+0.00) | 490.611 (+0.00) | 3872 (+0) | 1658 (+0) | 38326 (+0) | fail: no evt.targetOrbit | — |
+| soyuz21b/leo/50 |  | moved | orbit | 496.9 × 497.0 | -0.0, -0.0 | 497.0 × 505.1 | -0.0, -0.0 | 51.600 (-0.000) | -0.000 | 843.64 (+0.00) | 3603.165 (+0.00) | 3437 (+0) | 1613 (+0) | 36954 (+0) | pass | pass |
+| protonm/leo/50 | capability | moved | failed | -2062.5 × 186.0 | -0.0, -0.0 | — × — | —, — | 51.600 (-0.000) | -0.000 | None | None | 17269 (+0) | 2586 (+0) | 38564 (+0) | fail: status failed; no evt.targetOrbit | — |
+| angaraa5/leo/50 | capability | moved | failed | -6086.7 × 29.3 | -0.0, -0.0 | — × — | —, — | 62.951 (-0.000) | +0.000 | None | None | 141372 (+0) | 8251 (+0) | 46036 (+0) | fail: evt.vehicleLost; evt.structuralFailure; status failed; no evt.targetOrbit | — |
+| falcon9/leo/50 |  | moved | orbit | 497.5 × 498.9 | -0.0, -0.0 | 489.3 × 497.5 | -0.0, -0.0 | 28.612 (-0.000) | +0.000 | 510.41 (+0.00) | 3224.59 (+0.00) | 7871 (+0) | 1387 (+0) | 22354 (-0) | pass | fail: perigee 489 vs 500 |
+| falconheavy/leo/50 |  | moved | orbit | 498.3 × 499.2 | -0.0, -0.0 | 489.2 × 498.3 | -0.0, -0.0 | 28.612 (-0.000) | +0.000 | 536.68 (+0.00) | 3269.031 (+0.00) | 16276 (+0) | 1267 (+0) | 23265 (-0) | pass | fail: perigee 489 vs 500 |
+| atlasv551/leo/50 |  | moved | orbit | 497.2 × 497.2 | -0.0, -0.0 | 481.6 × 497.2 | -0.0, -0.0 | 28.612 (+0.000) | -0.000 | 816.63 (+0.00) | 4671.447 (+0.00) | 7581 (-0) | 2208 (-0) | 38740 (-0) | pass | fail: perigee 482 vs 500 |
+| vulcan/leo/50 |  | moved | orbit | 500.1 × 502.0 | -0.0, -0.0 | 486.7 × 500.1 | -0.0, -0.0 | 28.612 (+0.000) | +0.000 | 1126.34 (+0.00) | 8080.135 (+0.00) | 13868 (+0) | 2817 (+0) | 25404 (-0) | pass | fail: perigee 487 vs 500 |
+| ariane64/leo/50 |  | moved | orbit | 497.1 × 497.2 | -0.0, -0.0 | 478.3 × 497.1 | -0.0, -0.0 | 5.289 (-0.000) | -0.000 | 815.42 (+0.00) | 3549.822 (+0.00) | 15881 (+0) | 3076 (+0) | 47909 (-0) | pass | fail: perigee 478 vs 500 |
+| vegac/leo/50 |  | moved | orbit | 498.7 × 498.8 | -0.0, -0.0 | 479.8 × 498.8 | -0.0, -0.0 | 5.289 (+0.000) | -0.000 | 332.33 (+0.00) | 3184.559 (+0.00) | 656 (+0) | 764 (+0) | 43330 (-0) | pass | fail: perigee 480 vs 500 |
+| longmarch2d/leo/50 | architecture | moved | orbit | 197.9 × 499.1 | -0.0, -0.0 | 197.9 × 499.0 | -0.0, -0.0 | 41.008 (-0.000) | +0.000 | 285.8 (+0.00) | 285.8 (+0.00) | 1108 (+0) | 517 (+0) | 27673 (-0) | fail: no evt.targetOrbit | — |
+| longmarch3be/leo/50 |  | moved | orbit | 497.6 × 497.8 | -0.0, -0.0 | 486.6 × 497.6 | -0.0, -0.0 | 28.500 (-0.000) | +0.000 | 638.06 (+0.00) | 3378.678 (+0.00) | 6691 (+0) | 2483 (+0) | 26157 (-0) | pass | fail: perigee 487 vs 500 |
+| h2a202/leo/50 |  | moved | orbit | 497.6 × 497.9 | -0.0, -0.0 | 487.7 × 497.6 | -0.0, -0.0 | 30.450 (+0.000) | +0.000 | 767.71 (+0.00) | 3517.652 (+0.00) | 4944 (+0) | 2109 (+0) | 39380 (-0) | pass | fail: perigee 488 vs 500 |
+| longmarch5/leo/50 |  | moved | orbit | 497.3 × 497.4 | -0.0, -0.0 | 482.1 × 497.3 | -0.0, -0.0 | 19.664 (-0.000) | +0.000 | 681.48 (+0.00) | 3429.744 (+0.00) | 16987 (+0) | 2881 (+0) | 28706 (+0) | pass | fail: perigee 482 vs 500 |
+| h3/leo/50 |  | moved | orbit | 497.3 × 497.5 | -0.0, -0.0 | 487.6 × 497.3 | -0.0, -0.0 | 30.450 (+0.000) | +0.000 | 653.81 (+0.00) | 3404.266 (+0.00) | 12685 (+0) | 3951 (+0) | 31164 (-0) | pass | fail: perigee 488 vs 500 |
+| pslvxl/leo/50 |  | moved | orbit | 497.1 × 497.1 | -0.0, -0.0 | 479.8 × 497.1 | -0.0, -0.0 | 13.770 (+0.000) | -0.000 | 731.36 (+0.00) | 3498.303 (+0.00) | 746 (+0) | 709 (+0) | 63953 (-0) | pass | fail: perigee 480 vs 500 |
+| electron/leo/50 |  | moved | orbit | 496.4 × 496.5 | -0.0, -0.0 | 491.6 × 496.5 | -0.0, -0.0 | 39.310 (+0.000) | +0.000 | 430.12 (+0.00) | 3391.893 (+0.00) | 141 (+0) | 1815 (+0) | 39797 (+0) | pass | pass |
+| starship/leo/50 |  | moved | orbit | 498.8 × 501.5 | -0.0, -0.0 | 490.4 × 498.8 | -0.0, -0.0 | 26.047 (+0.000) | +0.000 | 487.5 (+0.00) | 3217.288 (+0.00) | 124821 (+0) | 1886 (+0) | 26276 (-0) | pass | pass |
+| sputnik8k71ps/leo/50 | architecture | moved | orbit | 199.3 × 501.4 | -0.0, -0.0 | 199.3 × 509.0 | -0.0, -0.0 | 51.595 (+0.000) | -0.000 | 284.69 (+0.00) | 284.69 (+0.00) | 606 (+0) | 228 (+0) | 40289 (+0) | fail: no evt.targetOrbit | — |
+| vostok8k72k/leo/50 | architecture | moved | orbit | 200.0 × 497.5 | -0.0, -0.0 | 200.0 × 506.8 | -0.0, -0.0 | 51.600 (-0.000) | -0.000 | 598.89 (+0.00) | 598.89 (+0.00) | 2705 (+0) | 1704 (+0) | 37514 (+0) | fail: no evt.targetOrbit | — |
+| saturnv/leo/50 |  | moved | orbit | 497.5 × 497.9 | -0.0, -0.0 | 486.8 × 497.5 | -0.0, -0.0 | 28.658 (+0.000) | +0.000 | 733.54 (+0.00) | 3476.261 (+0.00) | 53888 (+0) | 2252 (+0) | 29193 (+0) | pass | fail: perigee 487 vs 500 |
+| protonm/gto/50 |  | moved | orbit | 250.0 × 35734.6 | -0.0, +0.0 | 250.2 × 35734.6 | -0.0, +0.0 | 51.600 (+0.000) | -0.000 | 574.65 (+0.00) | 41133.24 (+0.00) | 4392 (-0) | 1795 (-0) | 38759 (+0) | pass | pass |
+| soyuz21b/gto/50 |  | moved | orbit | 249.7 × 35716.9 | +0.0, -0.0 | 248.8 × 35716.9 | +0.0, -0.0 | 51.600 (+0.000) | -0.000 | 557.22 (+0.00) | 19740.359 (+0.00) | 1948 (-0) | 2222 (-0) | 37087 (+0) | pass | pass |
+| ariane64/gto/50 |  | moved | orbit | 237.5 × 35718.2 | -0.0, -0.0 | 237.4 × 35542.9 | -0.0, -0.0 | 5.289 (-0.000) | -0.000 | 791.06 (+0.00) | 7098.589 (+0.00) | 7190 (-0) | 2246 (-0) | 48459 (-0) | pass | pass |
+| vegac/sso/50 |  | moved | orbit | 599.3 × 599.4 | +0.0, +0.0 | 592.7 × 599.4 | +0.0, +0.0 | 97.787 (-0.000) | -0.000 | 338.83 (+0.00) | 3212.719 (+0.00) | 647 (-0) | 931 (-0) | 43588 (-0) | pass | pass |
+| pslvxl/sso/50 | site | moved | orbit | 597.3 × 597.5 | +0.0, +0.0 | 590.2 × 597.3 | +0.0, +0.0 | 97.788 (-0.000) | -0.000 | 691.72 (+0.00) | 3485.812 (+0.00) | 937 (-0) | 1268 (-0) | 64327 (-0) | pass | pass |
+| angaraa5/leo/25 |  | moved | orbit | 497.7 × 497.8 | -0.0, -0.0 | 497.8 × 510.9 | -0.0, -0.0 | 62.975 (-0.000) | +0.000 | 921.85 (+0.00) | 8807.494 (+0.00) | 17805 (-0) | 3613 (-0) | 25878 (+0) | pass | fail: apogee 511 vs 500 |
+
+rows 27; hashes moved 27; today's gate passes 21 -> 21; on physical apsides 8 -> 8; flying time 2.11 s -> 2.21 s
+
+== 4g fleet, KJ2 against today ==
+| row | excl | hash | status | osc. pe × ap km | Δpe, Δap km (osc.) | phys. pe × ap km | Δpe, Δap km (phys.) | i° (Δ) | node Δ° | first cut-off s (Δ) | last cut-off s (Δ) | prop. left kg (Δ) | Δv left m/s (Δ) | max-Q Pa (Δ) | gate today | gate phys. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| soyuz21a/leo/50 | architecture | same | orbit | 200.0 × 498.0 | +0.0, +0.0 | 200.0 × 506.8 | -0.0, -0.0 | 51.601 (+0.000) | +0.000 | 490.611 (+0.00) | 490.611 (+0.00) | 3872 (+0) | 1658 (+0) | 38326 (+0) | fail: no evt.targetOrbit | — |
+| soyuz21b/leo/50 |  | same | orbit | 496.9 × 497.0 | +0.0, +0.0 | 497.0 × 505.1 | +0.0, -0.0 | 51.600 (+0.000) | +0.000 | 843.64 (+0.00) | 3603.165 (+0.00) | 3437 (+0) | 1613 (+0) | 36954 (+0) | pass | pass |
+| protonm/leo/50 | capability | same | failed | -2062.5 × 186.0 | +0.0, +0.0 | — × — | —, — | 51.600 (+0.000) | +0.000 | None | None | 17269 (+0) | 2586 (+0) | 38564 (+0) | fail: status failed; no evt.targetOrbit | — |
+| angaraa5/leo/50 | capability | same | failed | -6086.7 × 29.3 | +0.0, +0.0 | — × — | —, — | 62.951 (+0.000) | +0.000 | None | None | 141372 (+0) | 8251 (+0) | 46036 (+0) | fail: evt.vehicleLost; evt.structuralFailure; status failed; no evt.targetOrbit | — |
+| falcon9/leo/50 |  | same | orbit | 497.5 × 498.9 | +0.0, +0.0 | 489.3 × 497.5 | +0.0, -0.0 | 28.612 (+0.000) | +0.000 | 510.41 (+0.00) | 3224.59 (+0.00) | 7871 (+0) | 1387 (+0) | 22354 (+0) | pass | fail: perigee 489 vs 500 |
+| falconheavy/leo/50 |  | same | orbit | 498.3 × 499.2 | +0.0, +0.0 | 489.2 × 498.3 | +0.0, -0.0 | 28.612 (+0.000) | +0.000 | 536.68 (+0.00) | 3269.031 (+0.00) | 16276 (+0) | 1267 (+0) | 23265 (+0) | pass | fail: perigee 489 vs 500 |
+| atlasv551/leo/50 |  | same | orbit | 497.2 × 497.2 | +0.0, +0.0 | 481.6 × 497.2 | +0.0, +0.0 | 28.612 (+0.000) | +0.000 | 816.63 (+0.00) | 4671.447 (+0.00) | 7581 (+0) | 2208 (+0) | 38740 (+0) | pass | fail: perigee 482 vs 500 |
+| vulcan/leo/50 |  | same | orbit | 500.1 × 502.0 | +0.0, +0.0 | 486.7 × 500.1 | +0.0, +0.0 | 28.612 (+0.000) | +0.000 | 1126.34 (+0.00) | 8080.135 (+0.00) | 13868 (+0) | 2817 (+0) | 25404 (+0) | pass | fail: perigee 487 vs 500 |
+| ariane64/leo/50 |  | same | orbit | 497.1 × 497.2 | +0.0, +0.0 | 478.3 × 497.1 | +0.0, -0.0 | 5.289 (+0.000) | +0.000 | 815.42 (+0.00) | 3549.822 (+0.00) | 15881 (+0) | 3076 (+0) | 47909 (+0) | pass | fail: perigee 478 vs 500 |
+| vegac/leo/50 |  | same | orbit | 498.7 × 498.8 | +0.0, +0.0 | 479.8 × 498.8 | +0.0, -0.0 | 5.289 (+0.000) | +0.000 | 332.33 (+0.00) | 3184.559 (+0.00) | 656 (+0) | 764 (+0) | 43330 (+0) | pass | fail: perigee 480 vs 500 |
+| longmarch2d/leo/50 | architecture | same | orbit | 197.9 × 499.1 | +0.0, +0.0 | 197.9 × 499.0 | -0.0, +0.0 | 41.008 (+0.000) | +0.000 | 285.8 (+0.00) | 285.8 (+0.00) | 1108 (+0) | 517 (+0) | 27673 (+0) | fail: no evt.targetOrbit | — |
+| longmarch3be/leo/50 |  | same | orbit | 497.6 × 497.8 | +0.0, +0.0 | 486.6 × 497.6 | +0.0, -0.0 | 28.500 (+0.000) | +0.000 | 638.06 (+0.00) | 3378.678 (+0.00) | 6691 (+0) | 2483 (+0) | 26157 (+0) | pass | fail: perigee 487 vs 500 |
+| h2a202/leo/50 |  | same | orbit | 497.6 × 497.9 | +0.0, +0.0 | 487.7 × 497.6 | +0.0, -0.0 | 30.450 (+0.000) | +0.000 | 767.71 (+0.00) | 3517.652 (+0.00) | 4944 (+0) | 2109 (+0) | 39380 (+0) | pass | fail: perigee 488 vs 500 |
+| longmarch5/leo/50 |  | same | orbit | 497.3 × 497.4 | +0.0, +0.0 | 482.1 × 497.3 | +0.0, -0.0 | 19.664 (+0.000) | +0.000 | 681.48 (+0.00) | 3429.744 (+0.00) | 16987 (+0) | 2881 (+0) | 28706 (+0) | pass | fail: perigee 482 vs 500 |
+| h3/leo/50 |  | same | orbit | 497.3 × 497.5 | +0.0, +0.0 | 487.6 × 497.3 | +0.0, -0.0 | 30.450 (+0.000) | +0.000 | 653.81 (+0.00) | 3404.266 (+0.00) | 12685 (+0) | 3951 (+0) | 31164 (+0) | pass | fail: perigee 488 vs 500 |
+| pslvxl/leo/50 |  | same | orbit | 497.1 × 497.1 | +0.0, +0.0 | 479.8 × 497.1 | +0.0, -0.0 | 13.770 (+0.000) | +0.000 | 731.36 (+0.00) | 3498.303 (+0.00) | 746 (+0) | 709 (+0) | 63953 (+0) | pass | fail: perigee 480 vs 500 |
+| electron/leo/50 |  | same | orbit | 496.4 × 496.5 | +0.0, +0.0 | 491.6 × 496.5 | +0.0, -0.0 | 39.310 (+0.000) | +0.000 | 430.12 (+0.00) | 3391.893 (+0.00) | 141 (+0) | 1815 (+0) | 39797 (+0) | pass | pass |
+| starship/leo/50 |  | same | orbit | 498.8 × 501.5 | +0.0, +0.0 | 490.4 × 498.8 | +0.0, -0.0 | 26.047 (+0.000) | +0.000 | 487.5 (+0.00) | 3217.288 (+0.00) | 124821 (+0) | 1886 (+0) | 26276 (+0) | pass | pass |
+| sputnik8k71ps/leo/50 | architecture | same | orbit | 199.3 × 501.4 | +0.0, +0.0 | 199.3 × 509.0 | -0.0, -0.0 | 51.595 (+0.000) | +0.000 | 284.69 (+0.00) | 284.69 (+0.00) | 606 (+0) | 228 (+0) | 40289 (+0) | fail: no evt.targetOrbit | — |
+| vostok8k72k/leo/50 | architecture | same | orbit | 200.0 × 497.5 | +0.0, +0.0 | 200.0 × 506.8 | -0.0, -0.0 | 51.600 (+0.000) | +0.000 | 598.89 (+0.00) | 598.89 (+0.00) | 2705 (+0) | 1704 (+0) | 37514 (+0) | fail: no evt.targetOrbit | — |
+| saturnv/leo/50 |  | same | orbit | 497.5 × 497.9 | +0.0, +0.0 | 486.8 × 497.5 | +0.0, -0.0 | 28.658 (+0.000) | +0.000 | 733.54 (+0.00) | 3476.261 (+0.00) | 53888 (+0) | 2252 (+0) | 29193 (+0) | pass | fail: perigee 487 vs 500 |
+| protonm/gto/50 |  | same | orbit | 250.0 × 35734.6 | +0.0, +0.0 | 250.2 × 35734.6 | -0.0, +0.0 | 51.600 (+0.000) | +0.000 | 574.65 (+0.00) | 41133.24 (+0.00) | 4392 (+0) | 1795 (+0) | 38759 (+0) | pass | pass |
+| soyuz21b/gto/50 |  | same | orbit | 249.7 × 35716.9 | +0.0, +0.0 | 248.8 × 35716.9 | +0.0, -0.0 | 51.600 (+0.000) | +0.000 | 557.22 (+0.00) | 19740.359 (+0.00) | 1948 (+0) | 2222 (+0) | 37087 (+0) | pass | pass |
+| ariane64/gto/50 |  | same | orbit | 237.5 × 35718.2 | +0.0, +0.0 | 237.4 × 35542.9 | +0.0, +0.0 | 5.289 (+0.000) | +0.000 | 791.06 (+0.00) | 7098.589 (+0.00) | 7190 (+0) | 2246 (+0) | 48459 (+0) | pass | pass |
+| vegac/sso/50 |  | moved | orbit | 599.3 × 599.4 | -0.0, -0.0 | 592.7 × 599.4 | -0.0, -0.0 | 97.787 (+0.000) | +0.000 | 338.83 (+0.00) | 3212.718 (-0.00) | 647 (+0) | 931 (+0) | 43588 (+0) | pass | pass |
+| pslvxl/sso/50 | site | moved | orbit | 597.3 × 597.5 | -0.0, -0.0 | 590.2 × 597.3 | -0.0, -0.0 | 97.788 (+0.000) | +0.000 | 691.72 (+0.00) | 3485.812 (+0.00) | 937 (+0) | 1268 (+0) | 64327 (+0) | pass | pass |
+| angaraa5/leo/25 |  | same | orbit | 497.7 × 497.8 | +0.0, +0.0 | 497.8 × 510.9 | +0.0, -0.0 | 62.975 (+0.000) | +0.000 | 921.85 (+0.00) | 8807.494 (+0.00) | 17805 (+0) | 3613 (+0) | 25878 (+0) | pass | fail: apogee 511 vs 500 |
+
+rows 27; hashes moved 2; today's gate passes 21 -> 21; on physical apsides 8 -> 8; flying time 2.11 s -> 2.17 s
+
+== 4c Gj (G, judged and corrected on the physical apsides in point mass) ==
+| variant | fleet hashes moved | gate today | gate phys. | max abs Δ osc. pe / ap km | max abs Δi ° | max abs Δnode ° | max abs Δ first cut-off s | max abs Δ prop. left kg | max abs Δ max-Q Pa | assessment series moved | lesson flights: max abs Δ pe / ap km | Apollo: TLI, entry interface s (Δ against the reference), state at the entry interface Δ km against today |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Gj | 27 of 27 | 5 | 5 | 19.573 / 90.678 | 0.0438 | 8.264 | 160.650 | 1621.4 | 215.1 | — | — | — |
+accepted by today's gate: ['soyuz21b/leo/50', 'electron/leo/50', 'protonm/gto/50', 'soyuz21b/gto/50', 'ariane64/gto/50']
+
+== 4c fleet, Gj against today ==
+| row | excl | hash | status | osc. pe × ap km | Δpe, Δap km (osc.) | phys. pe × ap km | Δpe, Δap km (phys.) | i° (Δ) | node Δ° | first cut-off s (Δ) | last cut-off s (Δ) | prop. left kg (Δ) | Δv left m/s (Δ) | max-Q Pa (Δ) | gate today | gate phys. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| soyuz21a/leo/50 | architecture | moved | orbit | 200.0 × 497.2 | -0.0, -0.7 | 200.0 × 506.1 | -0.0, -0.7 | 51.601 (-0.001) | +0.039 | 490.644 (+0.03) | 490.644 (+0.03) | 3868 (-4) | 1657 (-1) | 38306 (-20) | fail: no evt.targetOrbit | — |
+| soyuz21b/leo/50 |  | moved | orbit | 499.9 × 505.4 | +3.0, +8.4 | 505.4 × 509.3 | +8.4, +4.1 | 51.600 (+0.000) | -0.104 | 842.76 (-0.88) | 3606.751 (+3.59) | 3435 (-2) | 1612 (-1) | 36900 (-53) | pass | pass |
+| protonm/leo/50 | capability | moved | failed | -2069.7 × 186.0 | -7.1, -0.1 | — × — | —, — | 51.602 (+0.002) | +0.060 | None | None | 17263 (-6) | 2585 (-1) | 38555 (-9) | fail: status failed; no evt.targetOrbit | — |
+| angaraa5/leo/50 | capability | moved | failed | -5965.5 × 31.7 | +121.2, +2.4 | — × — | —, — | 63.142 (+0.192) | -5.143 | None | None | 139079 (-2292) | 7830 (-420) | 45961 (-75) | fail: evt.vehicleLost; evt.structuralFailure; status failed; no evt.targetOrbit | — |
+| falcon9/leo/50 |  | moved | orbit | 487.5 × 487.9 | -10.0, -11.1 | 471.2 × 487.8 | -18.1, -9.6 | 28.611 (-0.001) | -1.455 | 510.48 (+0.07) | 4357.373 (+1132.78) | 7826 (-45) | 1380 (-7) | 22342 (-12) | fail: no evt.targetOrbit | — |
+| falconheavy/leo/50 |  | moved | orbit | 487.0 × 487.6 | -11.2, -11.7 | 470.7 × 487.6 | -18.4, -10.7 | 28.611 (-0.001) | -0.854 | 536.69 (+0.01) | 4323.297 (+1054.27) | 16209 (-68) | 1263 (-4) | 23247 (-19) | fail: no evt.targetOrbit | — |
+| atlasv551/leo/50 |  | moved | orbit | 484.2 × 484.3 | -12.9, -12.9 | 467.9 × 484.3 | -13.7, -12.9 | 28.611 (-0.001) | -8.264 | 816.32 (-0.31) | 7097.773 (+2426.33) | 7569 (-12) | 2205 (-3) | 38723 (-16) | fail: no evt.targetOrbit | — |
+| vulcan/leo/50 |  | moved | orbit | 486.8 × 498.0 | -13.3, -3.9 | 483.1 × 486.9 | -3.6, -13.3 | 28.568 (-0.044) | -1.270 | 1126.51 (+0.17) | 10957.286 (+2877.15) | 13784 (-84) | 2804 (-13) | 25386 (-18) | fail: no evt.targetOrbit | — |
+| ariane64/leo/50 |  | moved | orbit | 479.0 × 498.0 | -18.1, +0.9 | 478.3 × 479.7 | -0.0, -17.4 | 5.299 (+0.010) | -0.834 | 816.6 (+1.18) | 9446.506 (+5896.68) | 15717 (-164) | 3053 (-23) | 47860 (-49) | fail: no evt.targetOrbit | — |
+| vegac/leo/50 |  | moved | orbit | 479.1 × 498.0 | -19.6, -0.8 | 478.5 × 479.7 | -1.3, -19.1 | 5.294 (+0.005) | -0.662 | 332.26 (-0.07) | 6160.509 (+2975.95) | 650 (-5) | 758 (-6) | 43279 (-51) | fail: no evt.targetOrbit | — |
+| longmarch2d/leo/50 | architecture | moved | orbit | 197.8 × 500.2 | -0.1, +1.1 | 197.9 × 499.9 | -0.0, +1.0 | 41.009 (+0.001) | -1.152 | 285.97 (+0.17) | 285.97 (+0.17) | 1062 (-46) | 498 (-20) | 27790 (+117) | fail: no evt.targetOrbit | — |
+| longmarch3be/leo/50 |  | moved | orbit | 485.0 × 485.5 | -12.6, -12.3 | 468.7 × 485.5 | -17.9, -12.1 | 28.499 (-0.001) | -0.625 | 638.41 (+0.35) | 4276.693 (+898.02) | 6667 (-24) | 2476 (-7) | 26164 (+7) | fail: no evt.targetOrbit | — |
+| h2a202/leo/50 |  | moved | orbit | 486.4 × 486.9 | -11.2, -11.0 | 470.5 × 486.9 | -17.2, -10.7 | 30.449 (-0.001) | -0.591 | 767.92 (+0.21) | 4419.747 (+902.10) | 4931 (-13) | 2105 (-4) | 39374 (-6) | fail: no evt.targetOrbit | — |
+| longmarch5/leo/50 |  | moved | orbit | 482.2 × 498.1 | -15.1, +0.7 | 480.8 × 482.7 | -1.4, -14.5 | 19.698 (+0.034) | -2.931 | 684.97 (+3.49) | 9324.941 (+5895.20) | 16699 (-288) | 2845 (-36) | 28921 (+215) | fail: no evt.targetOrbit | — |
+| h3/leo/50 |  | moved | orbit | 486.8 × 486.9 | -10.5, -10.6 | 470.9 × 486.9 | -16.7, -10.4 | 30.450 (-0.000) | -0.824 | 653.93 (+0.12) | 4335.274 (+931.01) | 12668 (-17) | 3948 (-3) | 31163 (-1) | fail: no evt.targetOrbit | — |
+| pslvxl/leo/50 |  | moved | orbit | 480.3 × 498.0 | -16.7, +0.9 | 479.3 × 480.9 | -0.5, -16.1 | 13.796 (+0.026) | -0.996 | 732.15 (+0.79) | 9387.274 (+5888.97) | 723 (-23) | 690 (-20) | 63913 (-40) | fail: no evt.targetOrbit | — |
+| electron/leo/50 |  | moved | orbit | 495.7 × 495.8 | -0.7, -0.7 | 490.8 × 495.8 | -0.7, -0.7 | 39.309 (-0.001) | -0.597 | 430.1 (-0.02) | 3387.263 (-4.63) | 141 (+0) | 1817 (+2) | 39801 (+4) | pass | pass |
+| starship/leo/50 |  | moved | orbit | 486.0 × 486.8 | -12.9, -14.7 | 469.2 × 486.8 | -21.2, -12.0 | 26.045 (-0.002) | -1.165 | 487.58 (+0.08) | 4362.455 (+1145.17) | 124321 (-499) | 1880 (-6) | 26302 (+26) | fail: no evt.targetOrbit | — |
+| sputnik8k71ps/leo/50 | architecture | moved | orbit | 199.3 × 504.9 | +0.0, +3.4 | 199.3 × 512.4 | +0.0, +3.4 | 51.594 (-0.001) | +0.073 | 284.79 (+0.10) | 284.79 (+0.10) | 575 (-31) | 216 (-11) | 40266 (-22) | fail: no evt.targetOrbit | — |
+| vostok8k72k/leo/50 | architecture | moved | orbit | 200.0 × 497.0 | -0.0, -0.5 | 200.0 × 506.3 | -0.0, -0.5 | 51.600 (-0.000) | +0.203 | 600.73 (+1.84) | 600.73 (+1.84) | 2675 (-31) | 1689 (-15) | 37468 (-45) | fail: no evt.targetOrbit | — |
+| saturnv/leo/50 |  | moved | orbit | 485.3 × 485.4 | -12.2, -12.5 | 469.0 × 485.4 | -17.8, -12.1 | 28.658 (-0.000) | -2.505 | 739.66 (+6.12) | 4353.721 (+877.46) | 52267 (-1621) | 2199 (-53) | 29341 (+148) | fail: no evt.targetOrbit | — |
+| protonm/gto/50 |  | moved | orbit | 249.8 × 35643.9 | -0.2, -90.7 | 250.0 × 35643.9 | -0.2, -90.7 | 51.599 (-0.001) | -0.682 | 574.7 (+0.05) | 41160.026 (+26.79) | 4389 (-3) | 1794 (-1) | 38755 (-4) | pass | pass |
+| soyuz21b/gto/50 |  | moved | orbit | 250.0 × 35740.1 | +0.3, +23.2 | 249.2 × 35740.1 | +0.3, +23.2 | 51.600 (+0.000) | +0.069 | 557.17 (-0.05) | 19740.314 (-0.05) | 1949 (+2) | 2223 (+1) | 37050 (-36) | pass | pass |
+| ariane64/gto/50 |  | moved | orbit | 236.9 × 35717.5 | -0.7, -0.7 | 236.8 × 35542.2 | -0.7, -0.7 | 5.288 (-0.001) | -0.300 | 791.89 (+0.83) | 7098.238 (-0.35) | 7168 (-23) | 2241 (-6) | 48409 (-49) | pass | pass |
+| vegac/sso/50 |  | moved | orbit | 594.0 × 594.2 | -5.3, -5.3 | 587.4 × 594.2 | -5.3, -5.3 | 97.799 (+0.011) | +0.039 | 338.78 (-0.05) | 3211.724 (-0.99) | 648 (+1) | 932 (+1) | 43530 (-59) | fail: no evt.targetOrbit | — |
+| pslvxl/sso/50 | site | moved | orbit | 591.4 × 591.5 | -6.0, -6.0 | 584.2 × 591.4 | -6.0, -6.0 | 97.797 (+0.009) | +0.038 | 691.4 (-0.32) | 3484.859 (-0.95) | 941 (+4) | 1273 (+5) | 64291 (-36) | fail: no evt.targetOrbit | — |
+| angaraa5/leo/25 |  | moved | orbit | 489.0 × 498.1 | -8.7, +0.2 | 486.3 × 489.1 | -11.6, -21.8 | 62.974 (-0.001) | -2.986 | 761.2 (-160.65) | 10064.698 (+1257.20) | 17868 (+62) | 3620 (+8) | 25672 (-206) | fail: no evt.targetOrbit | — |
+
+rows 27; hashes moved 27; today's gate passes 21 -> 5; on physical apsides 8 -> 5; flying time 2.11 s -> 5.50 s
+GATE LOST (today): falcon9/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): falconheavy/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): atlasv551/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): vulcan/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): ariane64/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): vegac/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): longmarch3be/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): h2a202/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): longmarch5/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): h3/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): pslvxl/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): starship/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): saturnv/leo/50 ['no evt.targetOrbit']
+GATE LOST (today): vegac/sso/50 ['no evt.targetOrbit']
+GATE LOST (today): pslvxl/sso/50 ['no evt.targetOrbit']
+GATE LOST (today): angaraa5/leo/25 ['no evt.targetOrbit']
+GATE LOST (physical apsides): starship/leo/50 None
+GATE LOST (physical apsides): vegac/sso/50 None
+GATE LOST (physical apsides): pslvxl/sso/50 None
+
+== 4d whole flights, the 27 fleet rows uninstrumented (fleet.test.ts.txt wallMs), s ==
+| tree | 27 rows, s (3 rounds) | median s | × today | per row, ms more than today (median) |
+|---|---|---|---|---|
+| today | 2.37, 2.49, 2.34 | 2.37 | 1.00 | +0 |
+| Ga (general fieldAcceleration at degree 2) | 5.29, 5.00, 4.89 | 5.00 | 2.11 | +97 |
+| Gac (closed-form J2, EGM2008 constants) | 2.40, 2.42, 2.14 | 2.40 | 1.01 | +1 |
+
+Ga's and Gac's hashes (the two formulas round differently): 0 of 27 equal; Gac against today: 27 of 27 moved
+
+== 4d where the time goes (steps.test.ts.txt on T, GaT, GacT; medians of three rounds) ==
+today + T: 27 of 27 hashes equal to the uninstrumented twin (time-base-1); 27 of 27 equal to the recorded D01 hashes
+Ga + T: 27 of 27 hashes equal to the uninstrumented twin (time-Ga-1); 0 of 27 equal to the recorded D01 hashes
+Gac + T: 27 of 27 hashes equal to the uninstrumented twin (time-Gac-1); 0 of 27 equal to the recorded D01 hashes
+Ga + T and Gac + T: the same steps and force evaluations, by phase and context, in 27 of 27 rows
+
+The 27 rows together. Steps and force evaluations are the same in every round; milliseconds are the median of three rounds.
+Force evaluations by the context they are made in; a ' J2' suffix would mark a closure built with useJ2 = true (stepOrbit's).
+| tree | wall s (median) | phase | steps | force evaluations | ms (median) |
+|---|---|---|---|---|---|
+| today + T | 2.68 | main:prelaunch | 2737 | 0 | 7 |
+| today + T | 2.68 | main:ascent | 135390 | 541560 | 1468 |
+| today + T | 2.68 | main:burn | 10041 | 40164 | 76 |
+| today + T | 2.68 | main:coast | 9418 | 4548 | 44 |
+| today + T | 2.68 | main:orbit | 100 | 400 | 1 |
+| today + T | 2.68 | debris |  | 1667800 | 819 |
+| today + T | 2.68 | rest |  | 0 | 169 |
+| today + T | 2.68 | outside stepOnce (suggestedDt, the sampler, the loop) | | 0 | 94 |
+| today + T | | keys seen | | ['debris', 'main:ascent', 'main:burn', 'main:coast', 'main:orbit'] | |
+| Ga + T | 5.32 | main:prelaunch | 2737 | 0 | 7 |
+| Ga + T | 5.32 | main:ascent | 127198 | 508792 | 2153 |
+| Ga + T | 5.32 | main:burn | 10398 | 41592 | 153 |
+| Ga + T | 5.32 | main:coast | 8451 | 2252 | 68 |
+| Ga + T | 5.32 | main:orbit | 100 | 400 | 2 |
+| Ga + T | 5.32 | debris |  | 1577232 | 2596 |
+| Ga + T | 5.32 | rest |  | 0 | 194 |
+| Ga + T | 5.32 | outside stepOnce (suggestedDt, the sampler, the loop) | | 0 | 151 |
+| Ga + T | | keys seen | | ['debris', 'main:ascent', 'main:burn', 'main:coast', 'main:orbit'] | |
+| Gac + T | 2.48 | main:prelaunch | 2737 | 0 | 7 |
+| Gac + T | 2.48 | main:ascent | 127198 | 508792 | 1333 |
+| Gac + T | 2.48 | main:burn | 10398 | 41592 | 81 |
+| Gac + T | 2.48 | main:coast | 8451 | 2252 | 39 |
+| Gac + T | 2.48 | main:orbit | 100 | 400 | 1 |
+| Gac + T | 2.48 | debris |  | 1577232 | 743 |
+| Gac + T | 2.48 | rest |  | 0 | 160 |
+| Gac + T | 2.48 | outside stepOnce (suggestedDt, the sampler, the loop) | | 0 | 113 |
+| Gac + T | | keys seen | | ['debris', 'main:ascent', 'main:burn', 'main:coast', 'main:orbit'] | |
+
+Per row, a few rows (round 1; ms are of that round): steps, evaluations (ascent+burn+coast+orbit / debris), ms (main / debris / rest), debris pieces
+| row | tree | wall ms | steps | evaluations, vehicle / debris | ms main / debris / rest | debris pieces |
+|---|---|---|---|---|---|---|
+| falcon9/leo/50 | today + T | 73 | 3966 | 14372 / 29884 | 54 / 12 / 4 | 3 |
+| falcon9/leo/50 | Ga + T | 123 | 3969 | 14384 / 29888 | 73 / 42 / 5 | 3 |
+| falcon9/leo/50 | Gac + T | 67 | 3969 | 14384 / 29888 | 47 / 13 / 5 | 3 |
+| soyuz21b/leo/50 | today + T | 287 | 10699 | 41304 / 136680 | 172 / 88 / 16 | 8 |
+| soyuz21b/leo/50 | Ga + T | 396 | 10677 | 41212 / 136524 | 187 / 184 / 14 | 8 |
+| soyuz21b/leo/50 | Gac + T | 239 | 10677 | 41212 / 136524 | 145 / 73 / 13 | 8 |
+| ariane64/gto/50 | today + T | 96 | 7090 | 25528 / 80268 | 54 / 32 / 6 | 7 |
+| ariane64/gto/50 | Ga + T | 264 | 7087 | 25520 / 80140 | 110 / 141 / 8 | 7 |
+| ariane64/gto/50 | Gac + T | 95 | 7087 | 25520 / 80140 | 53 / 32 / 5 | 7 |
+| h3/leo/50 | today + T | 93 | 6107 | 22924 / 63960 | 53 / 31 / 5 | 5 |
+| h3/leo/50 | Ga + T | 242 | 6109 | 22932 / 63960 | 86 / 137 / 5 | 5 |
+| h3/leo/50 | Gac + T | 82 | 6109 | 22932 / 63960 | 47 / 29 / 4 | 5 |
+| pslvxl/sso/50 | today + T | 106 | 6400 | 24080 / 120120 | 51 / 47 / 5 | 11 |
+| pslvxl/sso/50 | Ga + T | 352 | 6403 | 24092 / 120064 | 107 / 235 / 7 | 11 |
+| pslvxl/sso/50 | Gac + T | 101 | 6403 | 24092 / 120064 | 45 / 48 / 5 | 11 |
+| saturnv/leo/50 | today + T | 62 | 6257 | 23528 / 18148 | 45 / 9 / 5 | 2 |
+| saturnv/leo/50 | Ga + T | 126 | 6244 | 23476 / 18088 | 78 / 36 / 5 | 2 |
+| saturnv/leo/50 | Gac + T | 55 | 6244 | 23476 / 18088 | 40 / 8 / 4 | 2 |
+
+== 4g the Orbit unit tests (orbit rule, 79 files), one constant at a time and together ==
+ubase 224 s
+uKGM 217 s
+uKJ2 236 s
+uKOM 220 s
+uKCONST 217 s
+
+-- ubase
+ Test Files  79 passed (79)
+      Tests  971 passed (971)
+
+-- uKGM
+ Test Files  7 failed | 72 passed (79)
+      Tests  15 failed | 956 passed (971)
+ FAIL  tests/d06-disposal.test.ts > closed forms: the perigee lowered to 50 km > refuses a raise, and is zero for no change
+ FAIL  tests/eclipse.test.ts > the worst eclipse of a season (D06) > at GEO is the equinox’s, and there is none at the solstice
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > eccentric-untilDown
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > gto-sun-moon-srp-10d
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > inc0-minus-zero
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > inc0-plus-zero
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-all-30d
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-onProgress-abort
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-tol1e-12-1d
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > mean-leo300-drag-2y
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > nonfinite-mass0
+ FAIL  tests/kepler-elliptic-pin.test.ts > today's elliptic results, pinned
+ FAIL  tests/orbit-playground.test.ts > the playground's sliders and rules (O01) > frames a short shot close up and one that goes round whole
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+
+-- uKJ2
+ Test Files  4 failed | 75 passed (79)
+      Tests  5 failed | 966 passed (971)
+ FAIL  tests/eclipse.test.ts > the worst eclipse of a season (D06) > at GEO is the equinox’s, and there is none at the solstice
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+ FAIL  tests/lesson-packs.test.ts > the bundled lesson packs > are the five the research proposes, in its order, each file what its source writes
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > says what it cannot do without the instructor's lesson file, and refuses what is not a file
+
+-- uKOM
+ Test Files  2 failed | 77 passed (79)
+      Tests  2 failed | 969 passed (971)
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+
+-- uKCONST
+ Test Files  8 failed | 71 passed (79)
+      Tests  16 failed | 955 passed (971)
+ FAIL  tests/d06-disposal.test.ts > closed forms: the perigee lowered to 50 km > refuses a raise, and is zero for no change
+ FAIL  tests/eclipse.test.ts > the worst eclipse of a season (D06) > at GEO is the equinox’s, and there is none at the solstice
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > eccentric-untilDown
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > gto-sun-moon-srp-10d
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > inc0-minus-zero
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > inc0-plus-zero
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-all-30d
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-onProgress-abort
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-tol1e-12-1d
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > mean-leo300-drag-2y
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > nonfinite-mass0
+ FAIL  tests/kepler-elliptic-pin.test.ts > today's elliptic results, pinned
+ FAIL  tests/lesson-packs.test.ts > the bundled lesson packs > are the five the research proposes, in its order, each file what its source writes
+ FAIL  tests/orbit-playground.test.ts > the playground's sliders and rules (O01) > frames a short shot close up and one that goes round whole
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+
+== the assertion messages of the failed tests, per tree ==
+-- uKGM
+ FAIL  tests/d06-disposal.test.ts > closed forms: the perigee lowered to 50 km > refuses a raise, and is zero for no change
+    AssertionError: expected 9.094947017729282e-13 to be +0 // Object.is equality
+ FAIL  tests/eclipse.test.ts > the worst eclipse of a season (D06) > at GEO is the equinox’s, and there is none at the solstice
+    AssertionError: expected 0.31698312628353437 to be less than or equal to 0.3
+ FAIL  tests/kepler-elliptic-pin.test.ts > today's elliptic results, pinned
+    AssertionError: H(1), number 0: expected 25241661.821254224 to be 25241662.04601794 // Object.is equality
+ FAIL  tests/orbit-playground.test.ts > the playground's sliders and rules (O01) > frames a short shot close up and one that goes round whole
+    AssertionError: expected { x: +0, y: 6478137.000000001, …(1) } to match object { x: +0, y: 6478137, done: false }
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+    AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+    AssertionError: expected { …(9) } to deeply equal { …(9) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-all-30d
+    AssertionError: expected { count: 601, steps: 31192, …(4) } to deeply equal { count: 601, steps: 31192, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > gto-sun-moon-srp-10d
+    AssertionError: expected { count: 601, steps: 2569, …(4) } to deeply equal { count: 601, steps: 2569, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > eccentric-untilDown
+    AssertionError: expected { count: 144, steps: 14659, …(4) } to deeply equal { count: 144, steps: 14668, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-tol1e-12-1d
+    AssertionError: expected { count: 601, steps: 798, …(4) } to deeply equal { count: 601, steps: 798, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-onProgress-abort
+    AssertionError: expected { count: 181, steps: 3101, …(5) } to deeply equal { count: 181, steps: 3101, …(5) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > inc0-minus-zero
+    AssertionError: expected { count: 25, steps: 971, …(5) } to deeply equal { count: 25, steps: 971, …(5) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > nonfinite-mass0
+    AssertionError: expected { count: 1, steps: 2, …(5) } to deeply equal { count: 1, steps: 2, …(5) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > mean-leo300-drag-2y
+    AssertionError: expected { count: 26, steps: 542, …(5) } to deeply equal { count: 26, steps: 542, …(5) }
+-- uKJ2
+ FAIL  tests/eclipse.test.ts > the worst eclipse of a season (D06) > at GEO is the equinox’s, and there is none at the solstice
+    AssertionError: expected 0.36180697346958995 to be less than or equal to 0.3
+ FAIL  tests/lesson-packs.test.ts > the bundled lesson packs > are the five the research proposes, in its order, each file what its source writes
+    AssertionError: ipst-basic: expected '{\n  "format": "orbitlab.lessons",\n …' to be '{\n  "format": "orbitlab.lessons",\n …' // Object.is equality
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+    AssertionError: expected { match: 2, borderline: 1, …(2) } to deeply equal { match: 3, borderline: 2, …(2) }
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > says what it cannot do without the instructor's lesson file, and refuses what is not a file
+    AssertionError: expected [ Array(6) ] to deeply equal [ Array(6) ]
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+    AssertionError: expected { …(9) } to deeply equal { …(9) }
+-- uKOM
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+    AssertionError: expected { Object (files, records, ...) } to deeply equal { Object (files, records, ...) }
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+    AssertionError: expected { …(9) } to deeply equal { …(9) }
+-- uKCONST
+ FAIL  tests/d06-disposal.test.ts > closed forms: the perigee lowered to 50 km > refuses a raise, and is zero for no change
+    AssertionError: expected 9.094947017729282e-13 to be +0 // Object.is equality
+ FAIL  tests/eclipse.test.ts > the worst eclipse of a season (D06) > at GEO is the equinox’s, and there is none at the solstice
+    AssertionError: expected 0.36180697346958995 to be less than or equal to 0.3
+ FAIL  tests/kepler-elliptic-pin.test.ts > today's elliptic results, pinned
+    AssertionError: H(1), number 0: expected 25241661.821254224 to be 25241662.04601794 // Object.is equality
+ FAIL  tests/lesson-packs.test.ts > the bundled lesson packs > are the five the research proposes, in its order, each file what its source writes
+    AssertionError: ipst-basic: expected '{\n  "format": "orbitlab.lessons",\n …' to be '{\n  "format": "orbitlab.lessons",\n …' // Object.is equality
+ FAIL  tests/orbit-playground.test.ts > the playground's sliders and rules (O01) > frames a short shot close up and one that goes round whole
+    AssertionError: expected { x: +0, y: 6478137.000000001, …(1) } to match object { x: +0, y: 6478137, done: false }
+ FAIL  tests/recheck.test.ts > the re-check fixtures (T02) > checks the same in Node through the check_results lesson tool, within the table and bit for bit
+    AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  tests/eo-phy-6/apollo11.test.ts > EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base > flies the same states, events and targeting
+    AssertionError: expected { …(9) } to deeply equal { …(9) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-all-30d
+    AssertionError: expected { count: 601, steps: 31192, …(4) } to deeply equal { count: 601, steps: 31192, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > gto-sun-moon-srp-10d
+    AssertionError: expected { count: 601, steps: 2569, …(4) } to deeply equal { count: 601, steps: 2569, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > eccentric-untilDown
+    AssertionError: expected { count: 144, steps: 14659, …(4) } to deeply equal { count: 144, steps: 14668, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-tol1e-12-1d
+    AssertionError: expected { count: 601, steps: 798, …(4) } to deeply equal { count: 601, steps: 798, …(4) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > leo400-onProgress-abort
+    AssertionError: expected { count: 181, steps: 3101, …(5) } to deeply equal { count: 181, steps: 3101, …(5) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > inc0-minus-zero
+    AssertionError: expected { count: 25, steps: 971, …(5) } to deeply equal { count: 25, steps: 971, …(5) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > nonfinite-mass0
+    AssertionError: expected { count: 1, steps: 2, …(5) } to deeply equal { count: 1, steps: 2, …(5) }
+ FAIL  tests/eo-phy-6/propagator.test.ts > EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base > mean-leo300-drag-2y
+    AssertionError: expected { count: 26, steps: 542, …(5) } to deeply equal { count: 26, steps: 542, …(5) }

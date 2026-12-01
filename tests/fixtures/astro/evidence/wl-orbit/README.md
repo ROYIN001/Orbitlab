@@ -19,6 +19,7 @@ them up). Every script that edits source does so in a scratch tree, a detached w
 | `probe-vulcan.ts.txt` | 4m | Vulcan's fleet rows flown by `flyCase` in point mass on an unmodified tree, and its two 90 % rows with the guidance the parked comment says it had before |
 | `pf04-instrument.mjs`, `pf04-setup.ts.txt`, `vitest.pf04.config.ts.txt` | 4m | `node pf04-instrument.mjs <tree>`: a hook at each of the two PF-04 fallbacks (one call per solve, solved or not), a setup file that logs each call with the test's name to `PF04_LOG`, and a config that adds it to the repository's own |
 | `probe-pf04.ts.txt` | 4m | The station-rendezvous flights of `tests/heavy/rendezvous.test.ts` and `tests/heavy/historical-docking.test.ts`, flown without their assertions in the instrumented tree |
+| `tables.sh`, `tables.txt` | 4h, 4l, 4m | Added after the independent review (2026-12-01): `bash tables.sh <repository root> <scratch folder>` re-runs the cheap runs above (the graph, the Vulcan, GEO, re-check and 4h probes, the eight failing files with `base` and `all`) in one throwaway worktree; `tables.txt` is its output. What it does not re-run is listed in the report's header |
 
 Each probe's first lines say how to run it: copy it to `tests/` under a `.test.ts` name in the scratch tree,
 run that one file with `npx vitest run --silent=false --reporter=verbose`, delete the copy.

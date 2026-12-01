@@ -1,8 +1,12 @@
 # W-L: the Orbit figures that move with the old base, what D-64 ought to hash, and the small leftovers
 
-> **What this is.** Three measurements for W-L's draft plan ([S20-WL](../plan/S20-WL.md) §4, items 4h, 4l and 4m), made on 2026-12-01 on main at `d61d9654` (W-O merged, #287). It changes no source file of the repository and decides nothing. One seat made it; it has not had an independent review. Every number below was measured in a throwaway worktree of `d61d9654` (detached, `node_modules` linked from the main checkout, removed afterwards) or read from git; the scripts are in [`tests/fixtures/astro/evidence/wl-orbit/`](../../../tests/fixtures/astro/evidence/wl-orbit/README.md). Each section separates what was measured from what it suggests. The last section lists what was not measured.
+> **What this is.** Three measurements for W-L's draft plan ([S20-WL](../plan/S20-WL.md) §4, items 4h, 4l and 4m), made on 2026-12-01 on main at `d61d9654` (W-O merged, #287). It changes no source file of the repository and decides nothing. One seat made it; an independent review on 2026-12-01 found its probes reproduce and asked for their output to be committed (this revision; also the count of heavy entries in 4l). Every number below was measured in a throwaway worktree of `d61d9654` (detached, `node_modules` linked from the main checkout, removed afterwards) or read from git; the scripts are in [`tests/fixtures/astro/evidence/wl-orbit/`](../../../tests/fixtures/astro/evidence/wl-orbit/README.md). Each section separates what was measured from what it suggests. The last section lists what was not measured.
 >
 > **What was run.** In the scratch tree: `npx tsc --noEmit` after each source change; 86 unit test files (1,070 tests) on main and with every swap of 4h, then 8 of them per swap; three builds (`npx vite build` and `npm run budget`: main, main with 4h's swap, main with `claude/pd-r41-s1`'s diff); the 4 unit files that pin six-DOF and fleet hashes with that diff; 78 unit files and 10 copied heavy flights with the two PF-04 fallbacks instrumented; and the probes of the folder. Two workers throughout. No heavy or fleet suite was run.
+>
+> **What was run again for the record (revision, 2026-12-01).** `tables.sh` re-ran the cheap runs at `8c1cb97c` (its `src/` is `d61d9654`'s) and wrote their output to [`tables.txt`](../../../tests/fixtures/astro/evidence/wl-orbit/tables.txt): `graph.mjs` (4l), `probe-vulcan` (4m), `probe-geo` and `probe-recheck` on main and with the group `sun`, `probe-4h` with all four groups, and the eight files that failed under the swap with `base` and `all` at a 300 s timeout. Every figure of this report that those runs print came out the same (309 / 166 / 143 files; the Vulcan rows; the GEO case; the two `class-power` records; the direct differences; 88 of 88 tests on main and the same six value failures with all four groups). **Not re-run**, and so resting on the first runs only: the 86-file runs (1,070 tests, main and all four groups, and the five timeouts), the runs of each group alone, the cost table and the per-variant wall times, the three builds and the size table, everything about `claude/pd-r41-s1` (the hashes, the 39 tests, its size), the PF-04 counts (78 unit files and the ten copied heavy flights), and `geoRaan`'s two values.
+>
+> **One size margin for three reports.** The swap of 4h and `claude/pd-r41-s1` of 4m, the Launch seams of [W-L-measure-flights](W-L-measure-flights.md) and the options of [W-L-measure-refs](W-L-measure-refs.md) (the nozzle law, the Earth-orientation table) all draw on the same budget margins of main at `d61d9654`: `other chunks` 0.1 kB and `precache code` 0.6 kB, under 1 kB between them. Each report measured its own change alone; the combination was not built or measured.
 
 ---
 
@@ -114,7 +118,7 @@ By file (bytes, hashes dropped): `index` +57, `lifetime.worker` +36, and in `oth
 ### What it suggests for question 7 (interpretation)
 
 - **The Orbit rows of a re-record table are few and small**: two sidereal-angle pins (5e-10 to 9e-10 rad, tests that compare a function with the old `gmst` by definition), one β identity (to be rewritten against the new Sun), one GEO case whose failure is its own unwrapped right ascension (the eclipse moved 0.03 s), and the re-check fixture's two `class-power` records, whose power margin, depth of discharge and eclipse answer key move by 8e-4 %, −1e-3 % and −3.7e-4 min, outside the re-check's 1e-9 and 2e-4 tolerances. The passes, overflights, coverage, power and lifetime figures that are checked against Skyfield, SMAD or the published examples do not move outside their bounds.
-- **Size is not the obstacle for option ก**: the swap fits every ceiling, `other chunks` unchanged to the byte.
+- **Size is not the obstacle for option ก on its own**: the swap fits every ceiling, `other chunks` unchanged to the byte; with the Launch seams (which fail two ceilings alone) and `claude/pd-r41-s1` it was not built.
 - **Time is**: computing the full frame chain for every Sun direction makes three design files 5 to 13 times slower and pushes five tests past vitest's default 5 s. A switch would need a cheaper route to the Sun of date (for example the frame matrix once per call site, or a precession-only turn); which route keeps the figures above was not measured.
 - So the measurement supports option ก (switch in W-L, rows in the same table), with the cost of the Sun's frame as a task of its own and the re-check fixture's design records as rows that the owner signs.
 
@@ -124,22 +128,22 @@ By file (bytes, hashes dropped): `index` +57, `lifetime.worker` +36, and in `oth
 
 ### How it was measured
 
-`graph.mjs`, read-only, from the repository root at `d61d9654`: a parse by regular expressions of `import`/`export … from`, side-effect imports, `import()` and `new URL(…, import.meta.url)`, relative specifiers only, query strings dropped, resolved to `.ts`, `index.ts` or the file itself (JSON and `?raw` follow as files); type-only imports not followed. Entries: every file under `tests/heavy` (38) and `tests/sixdof-fleet` (7), the two suites' configs, and the twelve worker entries of the hash list (`HANDOVER-K2.md:351-357`): 59. Covered means inside `src/physics`, `src/data`, `tests/heavy`, `tests/sixdof-fleet`, `package-lock.json` or one of the twelve worker files. Today's list hash at `d61d9654` is `ab021b97…a6` (recomputed here; as the inventory).
+`graph.mjs`, read-only, from the repository root at `d61d9654`: a parse by regular expressions of `import`/`export … from`, side-effect imports, `import()` and `new URL(…, import.meta.url)`, relative specifiers only, query strings dropped, resolved to `.ts`, `index.ts` or the file itself (JSON and `?raw` follow as files); type-only imports not followed. Entries: every file under `tests/heavy` (38: 34 test files and the four harness matrices `delivered-matrix.ts`, `explicit-matrix.ts`, `flex-matrix.ts`, `monte-carlo-matrix.ts`) and `tests/sixdof-fleet` (7), the two suites' configs, and the twelve worker entries of the hash list (`HANDOVER-K2.md:351-357`): 59. Covered means inside `src/physics`, `src/data`, `tests/heavy`, `tests/sixdof-fleet`, `package-lock.json` or one of the twelve worker files. Today's list hash at `d61d9654` is `ab021b97…a6` (recomputed here; as the inventory).
 
 ### Result
 
-**309 files are reached at runtime; 166 are covered; 143 are not.** By tree, with the shortest chain from a heavy or fleet test file (a worker entry where no test file reaches it) and how many entries reach it:
+**309 files are reached at runtime; 166 are covered; 143 are not.** By tree, with the shortest chain from a heavy or fleet test file (a worker entry where no test file reaches it) and how many entries reach it. "Heavy" counts entries under `tests/heavy`, the four harness matrices among them; where a matrix is counted, the split into test files and matrices is given:
 
 | Not covered | Files | Shortest chain | Reached from |
 |---|---|---|---|
 | `src/astro/base` | 8 | `tests/heavy/reentry-agencies.test.ts → tests/fixtures/reentry/agencies.ts → src/orbit/reentry-job.ts → src/astro/base/time.ts` | 5 heavy files (`history-sixdof`, `lesson-packs-sixdof`, `lessons-sixdof`, `reentry-agencies`, `screening-filter`); 6 workers (`requirement-trades`, `recheck`, `lifetime-altitude`, `reentry`, `screening`, `lifetime`) |
 | `src/astro/propagate` | 10 | `… → src/orbit/reentry-job.ts → src/astro/propagate/index.ts` | 1 heavy (`reentry-agencies`); 5 workers |
-| `src/orbit` | 38 | `tests/heavy/screening-filter.test.ts → tests/screening-cases.ts → src/orbit/omm.ts` | 29 heavy files; 5 workers |
-| `tests/` helpers | 13 | `tests/heavy/soyuz-aborts.test.ts → tests/abort-harness.ts` | 29 heavy files and all 7 fleet files (`tests/fleet-harness.ts`) |
+| `src/orbit` | 38 | `tests/heavy/screening-filter.test.ts → tests/screening-cases.ts → src/orbit/omm.ts` | 29 heavy (25 test files, 4 matrices); 5 workers |
+| `tests/` helpers | 13 | `tests/heavy/soyuz-aborts.test.ts → tests/abort-harness.ts` | 29 heavy (25 test files, 4 matrices) and all 7 fleet files (`tests/fleet-harness.ts`) |
 | `tests/fixtures` | 2 | `tests/heavy/reentry-agencies.test.ts → tests/fixtures/reentry/agencies.ts` (and `agencies.json`) | 1 heavy |
 | `tests/validation` | 3 | `tests/heavy/validation-falcon9.test.ts → tests/validation/compare.ts` | 2 heavy |
-| `src/config` | 6 | `tests/heavy/history-sixdof.test.ts → src/lessons/config.ts → src/config/mission-file.ts` | 27 heavy; 3 workers |
-| `src/ui` | 5 | `tests/heavy/historical-docking.test.ts → src/ui/flown.ts` | 27 heavy; 2 workers |
+| `src/config` | 6 | `tests/heavy/history-sixdof.test.ts → src/lessons/config.ts → src/config/mission-file.ts` | 27 heavy (23 test files, 4 matrices); 3 workers |
+| `src/ui` | 5 | `tests/heavy/historical-docking.test.ts → src/ui/flown.ts` | 27 heavy (23 test files, 4 matrices); 2 workers |
 | `src/lessons` | 23 | `tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts` | 3 heavy; 1 worker |
 | `src/design` | 11 | `tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts → src/lessons/lesson-file.ts → src/data/satellite-templates.ts → src/design/satellite-link.ts` | 3 heavy; 4 workers |
 | `src/i18n` | 8 | `tests/heavy/falling-frames-sixdof.test.ts → src/ui/watch-missions.ts → src/i18n/index.ts` | 8 heavy; 1 worker |
@@ -147,7 +151,7 @@ By file (bytes, hashes dropped): `index` +57, `lifetime.worker` +36, and in `oth
 | `src/replay` | 3 | `tests/heavy/falling-frames-sixdof.test.ts → src/replay/recorder.ts` | 3 heavy; 1 worker |
 | `src/session` | 1 | `src/session/flight.worker.ts → src/session/core.ts` | the `flight` worker only |
 | `src/worksheets`, `src/workspace` | 1, 1 | via `src/lessons/lesson-file.ts`, `src/i18n/index.ts` | 3 and 8 heavy |
-| `src/` top level | 2 | `tests/heavy/lessons-sixdof.test.ts → src/physics/monte-carlo.ts → src/csv-text.ts`; `src/build-info.ts` | 7 heavy; 2 workers |
+| `src/` top level | 2 | `tests/heavy/lessons-sixdof.test.ts → src/physics/monte-carlo.ts → src/csv-text.ts`; `src/build-info.ts` | 7 heavy (6 test files, `monte-carlo-matrix.ts`); 2 workers |
 | `public/` | 1 | `tests/heavy/lesson-packs-sixdof.test.ts → public/lessons/packs/ru-24-05-06.orbitlab-lesson.json` | 1 heavy |
 | `vitest.heavy.config.ts`, `vitest.sixdof-fleet.config.ts` | 2 | the suites' own configs | — |
 
@@ -163,7 +167,7 @@ No literal file read (`readFileSync`, `fetch`) was found in a reached test file.
 
 - The hash already misses code the heavy and fleet suites run, and not only `src/astro`: the test helpers under `tests/` (13, among them the two harnesses that hold goldens and acceptance bands), the job modules behind every worker entry, `src/orbit`, and the trees the lessons and the watch missions pull in. A worker entry in the list hashes a stub of imports, not the worker's code.
 - `src/astro` belongs in the list now, as option ก says; once the flight imports the base it will be reached by every heavy and fleet file.
-- `src/orbit` belongs too by the same rule (29 heavy files reach it, and `reentry-agencies` tests its physics), but most of what reaches it are configuration and lesson helpers. A narrower and stricter rule than a list of trees is to hash the reached-file list itself, as `graph.mjs` prints it (with the configs and `.github/workflows/heavy.yml`), and to commit the script that makes it; that choice is the owner's and was not costed.
+- `src/orbit` belongs too by the same rule (25 heavy test files and the four matrices reach it, and `reentry-agencies` tests its physics), but most of what reaches it are configuration and lesson helpers. A narrower and stricter rule than a list of trees is to hash the reached-file list itself, as `graph.mjs` prints it (with the configs and `.github/workflows/heavy.yml`), and to commit the script that makes it; that choice is the owner's and was not costed.
 
 ---
 
@@ -219,7 +223,7 @@ The one unsolved transfer is the pinned `known defect (PF-04)` case, which force
 
 - **Question 7:** option ก is supported by the numbers: the Orbit rows are six tests, two of them definitional, and the moved design figures are below a thousandth of a per cent; the swap costs no size. The new cost is time, from the base's frame chain on every Sun direction; it should be a named task of (f) in §6 of the draft, with the five tests that exceed 5 s as its check. The re-check fixture's design records move, so `tests/fixtures/recheck/expected.json` is in the Orbit rows as well as the flight rows.
 - **Question 10:** the hash misses more than `src/astro`: helpers under `tests/` that hold goldens and bands, the job modules behind the worker entries, `src/orbit`. Option ก (widen now, records only) costs nothing until a run is reused; the measurement suggests widening it to the reached-file list rather than to two more trees.
-- **`claude/pd-r41-s1`:** it moves D-64's hash and no pinned value, fits the size ceilings by 27 B today, and its Vulcan comment is true of main where main's is not. Taking it as it is in W-L's ledger would spend no extra run if it lands before W-L's base commit.
+- **`claude/pd-r41-s1`:** it moves D-64's hash and no pinned value, fits the size ceilings by 27 B today on its own (not built with the other W-L changes), and its Vulcan comment is true of main where main's is not. Taking it as it is in W-L's ledger would spend no extra run if it lands before W-L's base commit.
 - **PF-04:** both fixes start from failing tests that force the fallback (as `rendezvous-transfer-fallback.test.ts` already does for the transfer); no pinned flight changes because of them today.
 
 ---

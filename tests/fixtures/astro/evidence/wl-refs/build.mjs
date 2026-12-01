@@ -7,9 +7,11 @@
 //
 // With a second argument, node build.mjs <out-folder> <parked-tree>: also bundles the parked re-baseline
 // branch's src/physics/nozzle.ts and src/data/nozzles.ts (commit 5d942b45 of
-// claude/charming-archimedes-01p1h5-wip-rebaseline-snapshot) from <parked-tree>, a throwaway copy of the
-// repository in which those two files were written with `git show 5d942b45:<path> > <path>`, into
-// <out-folder>/parked-nozzle.mjs.
+// claude/charming-archimedes-01p1h5-wip-rebaseline-snapshot) from <parked-tree>, a throwaway folder outside the
+// repository that holds, at their repository paths, the files the bundle reaches, written with
+// `git show 5d942b45:<path> > <parked-tree>/<path>`: those two and src/physics/constants.ts (P0); the type-only
+// imports (src/types.ts, src/physics/rigid/vehicle-data.ts) are erased and need not be there (run_all.sh lists
+// what the run of 2026-12-01 held). Output: <out-folder>/parked-nozzle.mjs.
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

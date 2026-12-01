@@ -1,0 +1,38 @@
+/**
+ * W-L 4d probe (revision of 2026-12-01): where a point-mass fleet flight spends its time. On a tree with the
+ * instrument T of apply_seams.py (today's tree, or Ga, or Gac, each with T), flies the 27 rows of
+ * tests/d01-fleet-fingerprint.test.ts by `flyCase` as fleet.test.ts.txt does, with `globalThis.__wlT` set, and
+ * writes per row: the fingerprint, the wall time of the flight, the steps and milliseconds of `stepOnce` by
+ * the status each step starts in, the milliseconds of `stepDebris` and of the rest of the step, and the
+ * evaluations of the point-mass force closure by context (' J2' marks the closures built with useJ2 = true).
+ * Copy to tests/wlprobe/steps.test.ts of the scratch tree and run
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/steps.test.ts --maxWorkers=1
+ * The instrument changes no number: the fingerprints are compared with the recorded ones (today) and with
+ * the uninstrumented twin's (Ga) by steps_table.py.
+ */
+import { it } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase } from '../fleet-harness';
+import { FingerprintSampler } from '../flex-golden-harness';
+
+const D01_FINGERPRINTS: Record<string, string> = Object.fromEntries([...readFileSync(new URL('../d01-fleet-fingerprint.test.ts', import.meta.url), 'utf8')
+  .matchAll(/^  '([a-z0-9]+\/[a-z]+\/\d+)': '([0-9a-f]{16})',$/gm)].map((m) => [m[1], m[2]]));
+
+it('W-L steps probe', { timeout: 3_600_000 }, async () => {
+  const cases = allCases();
+  const rows: unknown[] = [];
+  for (const key of Object.keys(D01_FINGERPRINTS)) {
+    const c = cases.find((x) => caseKey(x) === key)!;
+    const sampler = new FingerprintSampler((sim) => [sim.state.t, sim.state.r, sim.state.v]);
+    const W = { ctx: 'outside', ev: {} as Record<string, number>, ms: {} as Record<string, number>, n: {} as Record<string, number> };
+    (globalThis as Record<string, unknown>).__wlT = W;
+    const t0 = performance.now();
+    const sim = flyCase(c, 'cubesats', undefined, (s) => sampler.observe(s));
+    const wall = performance.now() - t0;
+    delete (globalThis as Record<string, unknown>).__wlT;
+    const hash = await sampler.digest(sim);
+    rows.push({ key, hash, recorded: D01_FINGERPRINTS[key], status: sim.state.status, tEnd: sim.state.t, wallMs: wall,
+      debris: sim.debris.length, ev: W.ev, ms: W.ms, n: W.n });
+  }
+  writeFileSync(process.env.WL_OUT ?? 'wl-steps.json', JSON.stringify(rows, null, 1));
+});

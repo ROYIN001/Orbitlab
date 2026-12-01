@@ -26,17 +26,40 @@ Switches of 4c (the Launch seams):
 
 Switches of 4g (one constant to the base's value):
   K-GM     MU_EARTH 3.986004418e14 -> 3.986004415e14 (EGM2008_20.gm)
-  K-J2     J2_EARTH 1.08262668e-3 -> -C20 * sqrt(5) of EGM2008_20 (1.0826261738522227e-3)
-  K-OMEGA  OMEGA_EARTH 7.2921159e-5 -> 7.292115146706979e-5 (frames.ts EARTH_ROTATION_RATE)
+  K-J2     J2_EARTH 1.08262668e-3 -> -C20 * sqrt(5) of EGM2008_20 rescaled from its radius 6,378,136.3 m to
+           R_EARTH 6,378,137 m, J2 (6378136.3 / 6378137)^2 = 1.0826259362159724e-3 (revision of 2026-12-01)
+  K-J2-EGM J2_EARTH -> -C20 * sqrt(5) of EGM2008_20 at its own radius (1.0826261738522227e-3): the value of the
+           first version of 4g, kept to reproduce tables.txt's KJ2 rows; it pairs EGM2008's C20 with a radius
+           that is not EGM2008's
+  K-OMEGA  OMEGA_EARTH 7.2921159e-5 -> 7.292115855306589e-5, the rate of the base's gmst1982 (frames.ts:250):
+           DS2R * (1 + B / (DJC * DAYSEC)) with its own B = 8640184.812866, at J2000 (in 2026 the t-terms add
+           1.1e-15). OMEGA_EARTH is the rate of the sidereal angle theta = gmst0 + OMEGA_EARTH t
+           (simulation.ts:843), so its counterpart is a sidereal-time rate (revision of 2026-12-01)
+  K-ERA    OMEGA_EARTH -> 7.292115146706979e-5 (frames.ts EARTH_ROTATION_RATE, the rate of the Earth rotation
+           angle against UT1): the value of the first version of 4g, kept to reproduce tables.txt's KOM rows.
+           It is not the counterpart of OMEGA_EARTH (a sidereal-time rate); the review of 2026-12-01 found it
   K-ISS420 the rendezvous target's 418 km (`rendezvous/station.ts`) -> 420 km, the value of `issRaanAt`
   K-ISS418 `issRaanAt`'s 420 km (`mission.ts` ISS_A) -> 418 km, the value of the rendezvous target
   K-TDB    Apollo's TDB - UTC in 1969: the constant 39.75 s -> the base's time.ts at each instant
            (TAI - UTC with its 1968-1971 drift + 32.184 s + the two-term TDB - TT), at its three uses
   K-R      R_EARTH 6378137 -> 6378136.3 (EGM2008_20.radius), for the Orbit-test run only
 
+Variant of 4c (revision of 2026-12-01, written after the review from the first version's description):
+  Gj   G with the six-DOF's judging in point mass too: `judgedElements` and `finalPhysicalCorrection`
+       (`sim/burns.ts`) without their six-DOF condition, so the planner judges and corrects on the physical
+       apsides. The first version's tree of this attempt was not kept; this is a reconstruction.
+
+Variant of 4d only (revision of 2026-12-01, for the time per flight):
+  Gac  Ga with the degree-2 term in closed form (the formula of `gravityJ2`) at EGM2008's own GM, radius and
+       C20, in place of the general `fieldAcceleration(EGM2008_20, r, 2, 0)`; timed, not judged.
+
 Instruments (change no number): H6 records what each flight of the six-DOF hash file did (WL_SIXDOF_OUT);
 I  counts the e >= 1 branch of `propagateKepler` and records,
   at each call, the distance to `keplerUniversal` of the same state and step.
+T  (revision of 2026-12-01) when `globalThis.__wlT` is set: counts the evaluations of the point-mass force
+  closure (`sim/forces.ts`) by context, and the steps and wall time of `stepOnce` by the status the step
+  starts in ('main:<status>': the dispatch and what precedes it; 'debris': `stepDebris`; 'rest': the angle,
+  `updateDerived`, the scheduled actions and the telemetry sample). Applies on today's tree and on Ga/Gac.
 """
 import math, sys, pathlib
 
@@ -288,12 +311,77 @@ def sixdof_harness():
 }''')
 
 
+# The rate of the base's gmst1982 (src/astro/base/frames.ts:250-257) at J2000, from its own constants:
+# d/dt [DS2R * (A + B t + ...) + DS2R * seconds of the day] = DS2R * (1 + B / (DJC * DAYSEC)) per UT1 second.
+DS2R, B82, DJC, DAYSEC = 7.272205216643039903848712e-5, 8640184.812866, 36525.0, 86400.0
+GMST82_RATE = DS2R * (1 + B82 / (DJC * DAYSEC))   # 7.292115855306589e-05 rad/s
+
+
+def g_closed():
+    sub('src/physics/gravity.ts', "import { Vec3, v3, norm } from './vec3';\n",
+        "import { Vec3, v3, norm } from './vec3';\nimport { EGM2008_20 } from '../astro/base/egm2008-20';\n")
+    append('src/physics/gravity.ts', '''
+/** W-L scratch (4d): the degree-2 zonal term in closed form, with EGM2008's own GM, radius and C20. */
+const WL_GM = EGM2008_20.gm, WL_R = EGM2008_20.radius, WL_J2 = -EGM2008_20.c[3] * Math.sqrt(5);
+export function closedJ2(r: Vec3): Vec3 {
+  const rm = norm(r);
+  const rm2 = rm * rm;
+  const f = -WL_GM / (rm2 * rm);
+  const z2 = r.z * r.z;
+  const k = (1.5 * WL_J2 * WL_GM * WL_R * WL_R) / (rm2 * rm2 * rm);
+  const five = (5 * z2) / rm2;
+  return v3(r.x * f + k * r.x * (five - 1), r.y * f + k * r.y * (five - 1), r.z * f + k * r.z * (five - 3));
+}
+''')
+    sub('src/physics/sim/forces.ts', "import { gravity, gravityJ2 } from '../gravity';", "import { closedJ2 } from '../gravity';")
+    sub('src/physics/sim/forces.ts', 'let a = useJ2 ? gravityJ2(r) : gravity(r);', 'let a = closedJ2(r); void useJ2;')
+
+
+def judging():
+    b = 'src/physics/sim/burns.ts'
+    sub(b, 'if ((!this.sim.rigidRuntime && !this.sim.cfg.orbit.extremes) || !(el.e < 1) || el.periapsisAlt < 120e3) return el;',
+        'if (!(el.e < 1) || el.periapsisAlt < 120e3) return el; // W-L scratch: judged on the physical apsides in point mass too')
+    sub(b, 'if (!this.sim.rigidRuntime || this.finalCorrections >= MAX_FINAL_CORRECTIONS) return null;',
+        'if (this.finalCorrections >= MAX_FINAL_CORRECTIONS) return null; // W-L scratch: point mass too')
+
+
+def timing():
+    f = 'src/physics/sim/forces.ts'
+    sub(f, '''  return (t: number, r: Vec3, v: Vec3): Vec3 => {
+    const rm = norm(r);''', '''  return (t: number, r: Vec3, v: Vec3): Vec3 => {
+    { const W = (globalThis as Record<string, any>).__wlT; if (W) { const k = W.ctx + (useJ2 ? ' J2' : ''); W.ev[k] = (W.ev[k] ?? 0) + 1; } }
+    const rm = norm(r);''')
+    sm = 'src/physics/simulation.ts'
+    sub(sm, '''  private stepOnce(dt: number, onTransition?: () => void): number {
+    const s = this.state;
+''', '''  private stepOnce(dt: number, onTransition?: () => void): number {
+    const s = this.state;
+    const wlT = (globalThis as Record<string, any>).__wlT, wlS = 'main:' + s.status;
+    let wlA = 0, wlB = 0, wlC = 0;
+    if (wlT) { wlT.ctx = wlS; wlA = performance.now(); }
+''')
+    sub(sm, '''    this.debrisTracker.stepDebris(dt);
+''', '''    if (wlT) { wlB = performance.now(); wlT.ms[wlS] = (wlT.ms[wlS] ?? 0) + wlB - wlA; wlT.n[wlS] = (wlT.n[wlS] ?? 0) + 1; wlT.ctx = 'debris'; }
+    this.debrisTracker.stepDebris(dt);
+    if (wlT) { wlC = performance.now(); wlT.ms.debris = (wlT.ms.debris ?? 0) + wlC - wlB; wlT.ctx = 'rest'; }
+''')
+    sub(sm, '''    this.sample();
+    return dt;
+  }''', '''    this.sample();
+    if (wlT) { wlT.ms.rest = (wlT.ms.rest ?? 0) + performance.now() - wlC; wlT.ctx = 'outside'; }
+    return dt;
+  }''')
+
+
 TABLE = {
     'G': [g_field, g_coast, g_forecast], 'Ga': [g_field], 'Gb': [g_field, g_coast],
     'W': [w], 'V': [v], 'S': [s_],
     'K-GM': [lambda: k_const('MU_EARTH', '3.986004418e14', '3.986004415e14')],
-    'K-J2': [lambda: k_const('J2_EARTH', '1.08262668e-3', repr(-(-0.484165143790815e-3) * math.sqrt(5)))],
-    'K-OMEGA': [lambda: k_const('OMEGA_EARTH', '7.2921159e-5', '7.292115146706979e-5')],
+    'K-J2': [lambda: k_const('J2_EARTH', '1.08262668e-3', repr(-(-0.484165143790815e-3) * math.sqrt(5) * (6378136.3 / 6378137.0) ** 2))],
+    'K-J2-EGM': [lambda: k_const('J2_EARTH', '1.08262668e-3', repr(-(-0.484165143790815e-3) * math.sqrt(5)))],
+    'K-OMEGA': [lambda: k_const('OMEGA_EARTH', '7.2921159e-5', repr(GMST82_RATE))],
+    'K-ERA': [lambda: k_const('OMEGA_EARTH', '7.2921159e-5', '7.292115146706979e-5')],
+    'Gac': [g_closed], 'T': [timing], 'Gj': [g_field, g_coast, g_forecast, judging],
     'K-R': [lambda: k_const('R_EARTH', '6378137.0', '6378136.3')],
     'K-ISS420': [lambda: k_iss(420)], 'K-ISS418': [lambda: k_iss(418)], 'K-TDB': [k_tdb],
     'I': [instrument], 'H6': [sixdof_harness],

@@ -22,6 +22,13 @@
 #   gmst.test.ts.txt      today's gmst and gmst0 + OMEGA_EARTH t against the base's gmst1982 (run on today's tree)
 #   compare.py, compare_flights.py, summary.py, compare_parked.py, kepler_summary.py, bench_table.py, time_table.py,
 #   chunks.py, map_modules.py, closure.py   the tables, each documented in its first lines
+#
+# Revised on 2026-12-01 after the independent review. The constants trees of the first version are rebuilt here
+# with the switches K-J2-EGM and K-ERA (the values it used; apply_seams.py's K-J2 and K-OMEGA now carry the
+# revised values), so this script still reproduces tables.txt. The probes gmst and selfcheck, the ten-file
+# one-constant runs and the dropped judging attempt, which the first version ran by hand and did not list, are
+# now in it. The revision's own runs (K-OMEGA on gmst1982's rate, K-J2 rescaled, the 79-file one-constant runs,
+# the judging attempt reconstructed as Gj, where the flight time goes) are revision.sh, output revision.txt.
 set -euo pipefail
 REPO=$(cd "$1" && pwd); S=$(mkdir -p "$2" && cd "$2" && pwd); HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$S/out"; OUT="$S/out"
@@ -31,19 +38,25 @@ tree() {  # tree <name> <switch...>
   ln -s "$REPO/node_modules" "$S/$t/node_modules"
   [ $# -gt 0 ] && python3 "$HERE/apply_seams.py" "$S/$t" "$@"
   mkdir -p "$S/$t/tests/wlprobe"
-  for f in fleet flights apollo bench; do cp "$HERE/$f.test.ts.txt" "$S/$t/tests/wlprobe/$f.test.ts"; done
+  for f in fleet flights apollo bench gmst selfcheck; do cp "$HERE/$f.test.ts.txt" "$S/$t/tests/wlprobe/$f.test.ts"; done
   cp "$HERE/kepler-log.ts.txt" "$S/$t/tests/wlprobe/kepler-log.ts"
 }
 probe() {  # probe <tree> <name> <probe>
   (cd "$S/$1" && WL_OUT="$OUT/$2-$3.json" npx vitest run "tests/wlprobe/$3.test.ts" --maxWorkers=1 >/dev/null)
 }
 tree base; tree Ga Ga; tree Gb Gb; tree G G; tree W W; tree V V; tree S S; tree ALL G W V S
-tree KGM K-GM; tree KJ2 K-J2; tree KOM K-OMEGA; tree KISS420 K-ISS420; tree KISS418 K-ISS418; tree KTDB K-TDB
-tree KCONST K-GM K-J2 K-OMEGA; tree I I; tree IALL G W V S I
+tree KGM K-GM; tree KJ2 K-J2-EGM; tree KOM K-ERA; tree KISS420 K-ISS420; tree KISS418 K-ISS418; tree KTDB K-TDB
+tree KCONST K-GM K-J2-EGM K-ERA; tree I I; tree IALL G W V S I; tree Gd Gj
 # 4c, 4g, 4i: the flights
 for t in base Ga Gb G W V S ALL KGM KJ2 KOM KISS420 KISS418 KTDB I IALL; do
   for p in fleet flights apollo; do probe $t $t $p; done
 done
+# 4c: the dropped judging attempt (G judged on the physical apsides in point mass; "5 of 21"). The first version's
+# tree was not kept; Gj (apply_seams.py) reconstructs it and gives the same 27 hashes as its Gd-fleet.json
+probe Gd Gd fleet
+# 4c (§2 item 6) and 4i: the sidereal angle against gmst1982 on today's tree; the instrument's self-check on I
+(cd "$S/base" && npx vitest run tests/wlprobe/gmst.test.ts --reporter=verbose --silent=false > "$OUT/gmst.log" 2>&1)
+(cd "$S/I" && npx vitest run tests/wlprobe/selfcheck.test.ts --reporter=verbose --silent=false > "$OUT/selfcheck.log" 2>&1)
 # 4c: the pinned tests themselves on each switch
 for t in base G W V S ALL; do
   (cd "$S/$t" && npx vitest run tests/lesson-packs.test.ts tests/assessment-flights.test.ts \
@@ -56,6 +69,11 @@ python3 "$HERE/apply_seams.py" "$S/ALL" H6
 # 4g: the Orbit unit tests (the change map's orbit rule) once on the constants tree
 LIST=$(cd "$REPO" && node scripts/verification/select-checks.mjs --files src/orbit/kepler.ts | sed -n 's/^  npx vitest run //p')
 (cd "$S/KCONST" && npx vitest run $LIST --maxWorkers=2 > "$OUT/KCONST-orbit-unit.log" 2>&1 || true)
+# 4g: the ten files that failed there, one constant at a time (run by hand in the first version, these files only;
+# superseded by revision.sh, which runs all 79 files on each constant with the revised values)
+TEN="tests/d06-disposal.test.ts tests/d07-coverage.test.ts tests/d07-trades.test.ts tests/eclipse.test.ts tests/eo-phy-6/apollo11.test.ts
+  tests/eo-phy-6/propagator.test.ts tests/kepler-elliptic-pin.test.ts tests/lesson-packs.test.ts tests/orbit-playground.test.ts tests/recheck.test.ts"
+for t in KGM KJ2 KOM; do (cd "$S/$t" && npx vitest run $TEN --maxWorkers=2 > "$OUT/$t-orbit10.log" 2>&1 || true); done
 # 4d: micro-benchmarks (four runs, the first a warm-up of the machine) and whole flights, alternating trees
 # the parked branch's nozzle law, copied in untracked for its benchmark rows only (nothing in src imports it)
 P=origin/claude/charming-archimedes-01p1h5-wip-rebaseline-snapshot   # 5d942b45; `git fetch origin` it first
@@ -81,3 +99,4 @@ echo "done: $OUT; tables: see the end of this file"
 #   python3 kepler_summary.py . I;  python3 kepler_summary.py . IALL
 #   python3 bench_table.py bench-2.json bench-3.json bench-4.json;  python3 time_table.py
 #   python3 chunks.py bytes-base.txt bytes-ALL.txt;  python3 map_modules.py <tree>/dist-map/assets;  python3 closure.py <tree>/dist/assets flight.worker
+#   the WLGMST lines of gmst.log; the test summary of selfcheck.log; the summaries and FAIL lines of the *-orbit10.logs
