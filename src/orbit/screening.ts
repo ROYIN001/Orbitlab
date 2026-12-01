@@ -97,8 +97,8 @@ export interface Conjunction {
   approach: Approach;
   /** each set's estimated uncertainty at the closest approach (R04) */
   sigma: { self: Sigma; other: Sigma };
-  /** the estimated probability of collision for a pair of that combined radius */
-  probability: Probability;
+  /** the estimated probability of collision for a pair of that combined radius; null where the model does not apply (AF-8) */
+  probability: Probability | null;
 }
 
 /**

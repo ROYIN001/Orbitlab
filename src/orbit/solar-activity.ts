@@ -50,9 +50,12 @@ export function dailyAp(kp: SpaceWeather['kp']): { date: string; ap: number }[] 
 export interface SolarDaily { from: string; to: string; f107: number[]; ap: number[] }
 
 let history: Promise<SolarDaily> | null = null;
-/** The bundled daily history, loaded once, when first needed (it is some 200 kB). */
+/**
+ * The bundled daily history, loaded once, when first needed (it is some 200 kB).
+ * A failed load is not kept: the next call loads it again (AF-7, M-ORBIT-070).
+ */
 export function loadSolarDaily(): Promise<SolarDaily> {
-  return history ??= import('../data/solar-daily.json').then((m) => m.default as SolarDaily);
+  return history ??= import('../data/solar-daily.json').then((m) => m.default as SolarDaily, (error: unknown) => { history = null; throw error; });
 }
 
 /**

@@ -91,3 +91,59 @@ describe('Monte Carlo worker failures release the pool (audit 2026-09-29)', () =
     released(first);
   });
 });
+
+describe('Monte Carlo: workers that die before answering end the set (AF-8, M-PHYSICS-086)', () => {
+  /** A pool whose every worker dies before it has sent anything (its chunk cannot load): how many are made, and how the set ends. */
+  function allDying(runs: number, workers: number) {
+    const made: MonteCarloWorker[] = [];
+    const createWorker = vi.fn(() => { const w = worker(); made.push(w); return w; });
+    const job = new MonteCarloJob(mission(), { ...defaultMonteCarlo(), runs }, { workers, createWorker });
+    // each live worker in turn fails, as a worker whose script cannot be fetched does
+    for (let guard = 0; job.state === 'running' && guard < 1000; guard++) {
+      const live = made.find((w) => w.onerror);
+      if (!live) break;
+      live.onerror!({ message: 'Failed to fetch a worker script', preventDefault() {} } as ErrorEvent);
+    }
+    return { job, made };
+  }
+
+  it('fails the set, with the reason, after three in a row, instead of making a worker for every run', () => {
+    const { job, made } = allDying(50, 1);
+    expect(job.state).toBe('failed');
+    expect(job.error).toMatch(/Failed to fetch a worker script/);
+    expect(made.length).toBeLessThanOrEqual(3);
+    for (const w of made) released(w);
+  });
+
+  it('a pool of several stops as soon: no more workers made than the pool and two more', () => {
+    const { job, made } = allDying(50, 4);
+    expect(job.state).toBe('failed');
+    expect(job.error).toBeDefined();
+    expect(made.length).toBeLessThanOrEqual(4 + 2);
+    for (const w of made) released(w);
+  });
+
+  it('a set so small that the third silent death is its last run still ends failed, not done (review)', () => {
+    // three runs, one law (compareLaws off by default): the third silent death is the set's last run
+    const { job } = allDying(3, 1);
+    expect(job.total).toBe(3);
+    expect(job.runs).toHaveLength(3);
+    expect(job.runs.every((r) => r.outcome === 'lost')).toBe(true);
+    expect(job.state).toBe('failed');
+    expect(job.error).toMatch(/stopped before answering/);
+  });
+
+  it('a worker that has answered resets the count: deaths between answers fly on', () => {
+    const made: MonteCarloWorker[] = [];
+    const createWorker = vi.fn(() => { const w = worker(); made.push(w); return w; });
+    const job = new MonteCarloJob(mission(), { ...defaultMonteCarlo(), runs: 12 }, { workers: 1, createWorker });
+    // die, die, answer, die, die, answer ... never three silent deaths in a row
+    for (let k = 0; job.state === 'running' && k < 100; k++) {
+      const live = made.find((w) => w.onerror)!;
+      if (k % 3 === 2) complete(live, job.runs.length);
+      else live.onerror!({ message: 'worker crashed', preventDefault() {} } as ErrorEvent);
+    }
+    expect(job.state).toBe('done');
+    expect(job.error).toBeUndefined();
+  });
+});

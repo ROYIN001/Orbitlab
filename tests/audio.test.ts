@@ -382,3 +382,69 @@ describe('launch broadcasts (V01)', () => {
     expect(formatOffset(65)).toBe('1:05');
   });
 });
+
+describe('the broadcast is fetched only once the sound is on (AF-2, M-LAUNCH-088)', () => {
+  /** A stand-in for an <audio> element: counts what the player asks of it. */
+  class FakeAudio {
+    preload = '';
+    paused = true;
+    seeking = false;
+    duration = NaN; // no metadata yet
+    currentTime = 0;
+    playbackRate = 1;
+    srcSets: string[] = [];
+    pauses = 0;
+    private url = '';
+    get src(): string { return this.url; }
+    set src(v: string) { this.url = v; this.srcSets.push(v); }
+    pause() { this.pauses += 1; this.paused = true; }
+    play() { this.paused = false; return Promise.resolve(); }
+  }
+  const setup = async () => {
+    const { SoundtrackPlayer } = await import('../src/audio/soundtrack');
+    const made: FakeAudio[] = [];
+    const player = new SoundtrackPlayer(() => { const a = new FakeAudio(); made.push(a); return a as unknown as HTMLAudioElement; });
+    return { player, made, srcSets: () => made.flatMap((a) => a.srcSets) };
+  };
+  const broadcast = { url: 'audio/soyuz-ms-27-nasa.mp3', t0: 60, credit: 'NASA', source: 'bundled' as const };
+  const other = { url: 'blob:mine', t0: 0, credit: 'mine', source: 'bundled' as const };
+
+  it('a launch with the sound off assigns no source, however long it flies', async () => {
+    const { player, srcSets } = await setup();
+    player.set(broadcast);
+    for (let t = -10; t < 30; t += 1) player.update(t, 1, true, false);
+    expect(srcSets()).toEqual([]);
+    expect(player.sounding).toBe(false);
+  });
+
+  it('turning the sound on assigns the source once, and the recording plays', async () => {
+    const { player, made, srcSets } = await setup();
+    player.set(broadcast);
+    player.update(5, 1, true, false);
+    player.update(6, 1, true, true);
+    player.update(7, 1, true, true);
+    expect(srcSets()).toEqual([broadcast.url]);
+    expect(made[0].preload).toBe('auto');
+    expect(player.sounding).toBe(true);
+  });
+
+  it('a new track while the sound is on changes the source; set(null) pauses', async () => {
+    const { player, made, srcSets } = await setup();
+    player.set(broadcast);
+    player.update(5, 1, true, true);
+    player.set(other);
+    player.update(6, 1, true, true);
+    expect(srcSets()).toEqual([broadcast.url, other.url]);
+    expect(made).toHaveLength(1);
+    player.set(null);
+    expect(made[0].pauses).toBeGreaterThan(0);
+    expect(player.sounding).toBe(false);
+  });
+
+  it('plays before the recording has said how long it is (duration NaN)', async () => {
+    const { soundtrackAction } = await import('../src/audio/soundtrack');
+    const base = { t: 5, warp: 1, playing: true, enabled: true, t0: 60, duration: NaN, currentTime: 0, paused: true };
+    expect(soundtrackAction(base)).toEqual({ kind: 'play', seek: 65, rate: 1 });
+    expect(soundtrackAction({ ...base, t: -70 })).toEqual({ kind: 'pause' });
+  });
+});

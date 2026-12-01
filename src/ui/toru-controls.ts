@@ -32,7 +32,8 @@ export class ToruControls {
   private takeBtn = document.createElement('button');
   private buttons: HTMLButtonElement[] = [];
 
-  constructor(private host: HTMLElement, private send: (cmd: ToruCommand | null) => void) {
+  /** `active`: whether the keys are the panel's where they are pressed (AF-6, src/ui/key-context.ts `toruKeysActive`). */
+  constructor(private host: HTMLElement, private send: (cmd: ToruCommand | null) => void, private active: () => boolean = () => true) {
     this.host.classList.add('toru-controls');
     this.host.hidden = true;
     this.render();
@@ -160,9 +161,9 @@ export class ToruControls {
 
   /** W/S in and out, arrows across, X stops (while TORU flies and no field has the focus). */
   private key(e: KeyboardEvent): void {
-    if (this.host.hidden || !this.manual || !this.live) return;
+    if (this.host.hidden || !this.manual || !this.live || !this.active()) return;
     const target = e.target as HTMLElement | null;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) return;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
     const act: Record<string, () => void> = {
       w: () => this.nudge('translate', 'x', AXIAL_STEP, AXIAL_MAX), s: () => this.nudge('translate', 'x', -AXIAL_STEP, AXIAL_MAX),
       ArrowUp: () => this.nudge('translate', 'z', LATERAL_STEP, LATERAL_MAX), ArrowDown: () => this.nudge('translate', 'z', -LATERAL_STEP, LATERAL_MAX),

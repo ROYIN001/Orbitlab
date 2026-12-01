@@ -107,8 +107,9 @@ export function iridiumNumbers(): { miss: number; speed: number; angle: number; 
     sigmaMiss: along,
     sigma: plane.sigma,
     majorFromMiss: Math.abs(plane.angle) / DEG,
-    logPcMessage: collisionProbability(ai, cov(f.iridium33), bi, cov(f.cosmos2251), radius).log10,
-    pcCautious: 10 ** collisionProbability(state(e), cov(e), moved, cov(f.cosmos2251), radius).log10,
+    // the case's frozen data meet at 11.6 km/s with full covariances: the model applies (tests/conjunction.test.ts)
+    logPcMessage: collisionProbability(ai, cov(f.iridium33), bi, cov(f.cosmos2251), radius)!.log10,
+    pcCautious: 10 ** collisionProbability(state(e), cov(e), moved, cov(f.cosmos2251), radius)!.log10,
   };
 }
 
