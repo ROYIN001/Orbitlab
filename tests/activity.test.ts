@@ -19,6 +19,8 @@ import {
 import { CYCLE_MINIMA, CYCLE_MONTHS, dailyAp, kpToAp, meanCycle, measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
 import { gtd7 } from '../src/astro/propagate/msis';
 import { geodeticFromEcef } from '../src/astro/base/geodesy';
+import { framesAt } from '../src/astro/base/frames';
+import { zeroEop } from '../src/astro/propagate/density';
 import { jd2 } from '../src/astro/base/time';
 import { gmst } from '../src/physics/orbital';
 import { R_EARTH } from '../src/physics/constants';
@@ -84,11 +86,20 @@ describe('the density (R05, P2.5)', () => {
     const m = msisInput(r, jd2(jd), ECSS_LEVELS.low);
     expect(m.doy).toBe(182);
     expect(m.sec).toBeCloseTo(6 * 3600, 3);
-    expect(m.lat).toBeCloseTo(20, 9);
-    expect(m.lon).toBeCloseTo(100, 9);
+    // W-O (row 5 of docs/development/reports/W-O-rerecord.md, signed): the Earth-fixed point now comes from the
+    // base's frames, which place it 2.4e-8° from the one the sidereal time above built; the reference is the base's
+    // frames, at the same 1e-9°, not a looser bound
+    const q = framesAt(jd2(jd), zeroEop(jd2(jd))).temeToItrf;
+    const want = geodeticFromEcef({
+      x: q[0] * r[0] + q[1] * r[1] + q[2] * r[2], y: q[3] * r[0] + q[4] * r[1] + q[5] * r[2], z: q[6] * r[0] + q[7] * r[1] + q[8] * r[2],
+    });
+    expect(Math.abs(want.lon / DEG - 100)).toBeLessThan(1e-7);
+    expect(m.lat).toBeCloseTo(want.lat / DEG, 9);
+    expect(m.lon).toBeCloseTo(want.lon / DEG, 9);
     expect(m.alt).toBeCloseTo(450, 6);
-    // the local time is the UT and the longitude's hours: 06:00 + 6 h 40 min
-    expect(m.lst).toBeCloseTo(6 + 100 / 15, 9);
+    // the local time is the UT and the longitude's hours: 06:00 + about 6 h 40 min, from the same longitude
+    // (the owner's "4.ก" of 2026-12-01, docs/DECISIONS.md, "Decided 2026-12-01")
+    expect(m.lst).toBeCloseTo(6 + want.lon / DEG / 15, 9);
   });
 
   it('reads the height above the WGS-84 ellipsoid, not above a sphere', () => {

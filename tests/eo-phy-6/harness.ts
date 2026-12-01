@@ -30,6 +30,14 @@
  * Earth-fixed point now comes from the base's frames (relative changes of
  * 1e-12 to 1e-11; the `gtd7` and `gtd7d` records are unchanged).
  *
+ * RE-RECORDED 2026-12-01 by W-O, on the same signature (row 1 of the table):
+ * ref/propagator.json, every case, because the core is now DOP853 at 1e-13
+ * with the base's field, Sun, Moon and frames (for example `leo400-all-30d`
+ * 78,649 → 31,192 steps). The old core's `derivCalls` counts are dropped
+ * with it; the forced-rejection check they held moved to
+ * tests/astro-propagate-rejection.test.ts (the owner's "2.ก" of 2026-12-01,
+ * docs/DECISIONS.md, "Decided 2026-12-01").
+ *
  * Hex, not decimal: it tells +0 from −0 (as `Object.is` does) and never
  * rounds. NaN is written `NaN`, by position, because its payload is not
  * specified (§07.4 step 4(a)).

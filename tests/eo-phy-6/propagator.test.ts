@@ -9,7 +9,8 @@
  * every sample. The cases are the plan's: a 400 km LEO under every force for
  * 30 days; a GTO with the Sun, the Moon and sunlight; an eccentric orbit
  * carried with `untilDown` until it is down; step rejection forced by
- * tolerance 1e-12; a run stopped by `onProgress`; an equatorial orbit with
+ * tolerance 1e-12 on the old core (on DOP853 it rejects none; W-O moved that
+ * check to tests/astro-propagate-rejection.test.ts); a run stopped by `onProgress`; an equatorial orbit with
  * z = 0 and vz = 0 exactly, from +0 and from −0, with gravity, J2 and drag
  * only so it stays in its plane — the samples cannot show the sign: after
  * the first stage the sums start from +0 and −0 + (+0) is +0, so the two
@@ -117,7 +118,7 @@ async function record(c: Case, result: PropagationResult): Promise<Recorded> {
   };
 }
 
-const ref = REF as unknown as { cases: Record<string, Recorded & { derivCalls: number }> };
+const ref = REF as unknown as { cases: Record<string, Recorded> };
 const runs: Record<string, Recorded> = {};
 const seconds: Record<string, number> = {};
 
@@ -129,15 +130,15 @@ describe('EO-PHY-6 (a): propagate(), bit for bit as on the CO-6 base', () => {
     seconds[id] = (performance.now() - t0) / 1000;
     runs[id] = await record(c, result);
     if (RECORDING) return;
-    const { derivCalls: _base, ...want } = ref.cases[id];
-    expect(runs[id]).toEqual(want);
+    expect(runs[id]).toEqual(ref.cases[id]);
   }, 120_000);
 
   it('the plan\'s cases are all here, and the special ones do what they are for', () => {
     if (RECORDING) return;
     expect(Object.keys(ref.cases).sort()).toEqual(cases().map((c) => c.id).sort());
-    // forced rejection: more calls than seven a step means steps were thrown away
-    expect(ref.cases['leo400-tol1e-12-1d'].derivCalls).toBeGreaterThan(7 * ref.cases['leo400-tol1e-12-1d'].steps);
+    // forced rejection: retired by W-O with the old core's call count. On DOP853 this case rejects no step
+    // (0 of 860, measured 2026-11-30), so the rejection path is held by tests/astro-propagate-rejection.test.ts
+    // (the owner's "2.ก", docs/DECISIONS.md, "Decided 2026-12-01"); the case stays for its record.
     // the abort stopped it early, and untilDown carried the eccentric orbit down
     expect(hex(10 * DAY)).not.toBe(ref.cases['leo400-onProgress-abort'].last[0]);
     expect(ref.cases['eccentric-untilDown'].lifetime).not.toBeNull();
