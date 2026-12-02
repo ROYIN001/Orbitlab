@@ -235,3 +235,75 @@ app against itself, named as such in the test; it is not a reference.
 - `make_drag_trajectories.py`: about 7 minutes a run; run twice on the final script, `orekit-drag.json`
   byte-identical (MD5 `7f8b45c6…d124`).
 - No test, no probe and no script of the app was run in this part.
+
+## Part 2: the app against the reference (after the first commit)
+
+Everything below was produced after the first commit (`2e45bab`), which holds part 1, the generators and the
+fixtures. The test file `tests/astro-propagate-drag.test.ts` received its bounds from part 1's tables, then was run.
+No bound, fixture or generator was changed after the app had been compared.
+
+### The test
+
+Nine cases. (a) `msisDensity` at the 400 points against each reference. (b) `propagateCowell` on level H for
+`station` and `transfer`: the GCRF state at the epoch, the forces {field 20 × 20, Sun, Moon, no radiation, drag
+`{ model: 'msis', activity: 140, 140, 15 }`}, the fixture's spacecraft, the Sun's and the Moon's GM of
+`orekit-ties.json` (the same data set's), the fixture's hourly Earth orientation, the 25 stored hours; level D is run
+beside it and printed, not asserted. (c) `propagateCowell` with `stop: 'reentry'` for each lifetime object, from the
+stored GCRF state, with the stored daily times up to 70 days (the run stops at the line). (d) C01 and C02 through
+`propagate` as `tests/astro-propagate-mean.test.ts` runs them, titled as a regression pin.
+
+### Results
+
+| Case | Bound | The app | Share of the bound |
+|---|---|---|---|
+| (a) density, against the C release | 5.635e-5 | 2.0e-15 at most | 3.5e-11 |
+| (a) density, against the NRL Fortran | 5.635e-5 | 1.878e-5 at most (point 315) | 0.333 |
+| (b) `station` H, end position | 0.996 m | 4.660e-3 m | 0.005 |
+| (b) `station` H, end velocity | 1.13e-3 m/s | 5.142e-6 m/s | 0.005 |
+| (b) `station` H, worst hour | 0.996 m | 4.660e-3 m (hour 24) | 0.005 |
+| (b) `transfer` H, end position | 4.59 m | 1.104e-2 m | 0.002 |
+| (b) `transfer` H, end velocity | 6.83e-4 m/s | 1.580e-6 m/s | 0.002 |
+| (b) `transfer` H, worst hour | 4.59 m | 3.423e-2 m (hour 20) | 0.007 |
+| (c) `L05` lifetime | 5,508.2 s | −0.2 s (28.08966 d) | 4e-5 |
+| (c) `L28` lifetime | 5,510.9 s | −0.1 s (32.95168 d) | 2e-5 |
+| (c) `L52` lifetime | 5,516.9 s | −0.3 s (43.44004 d) | 5e-5 |
+| (c) `L98` lifetime | 5,520.0 s | −0.5 s (49.01374 d) | 9e-5 |
+| (c) `E02` lifetime | 5,522.2 s | −0.2 s (31.20485 d) | 4e-5 |
+| (d) C01, regression pin | 1e-4 relative of 95.557 d | 95.5572 d, +1.8e-6 | 0.018 |
+| (d) C02, regression pin | 1e-4 relative of 33.242 d | 33.2417 d, −1.0e-5 | 0.104 |
+
+Level D beside it (printed): `station` 5.37e-3 m and 6.03e-6 m/s at the end, `transfer` 1.22e-2 m and 1.55e-6 m/s
+(worst hour 3.20e-2 m), both far inside PF-16's D rows (0.0724 m, 3.83 m). With the drag on, the end differences
+change by 0.7 mm (`station`) and 1.2 mm (`transfer`), against drag terms of 25.9 km and 5.4 km. In every lifetime run the
+daily positions stay within 0.2 km of Orekit's until the last day.
+
+**No case missed; no known miss is pinned.** The app's `msisDensity` is the C release to the last bits (2e-15), as
+a line-by-line port should be.
+
+### Findings
+
+1. **The lifetime bound cannot see small errors.** By the plan's rule, one revolution (about 5,500 s) is 99.5 % of
+   every lifetime bound; the measured differences are 0.1 to 0.5 s. A drag error of a few per cent (GTD7 in place
+   of GTD7D at 800 km, say) would pass case (c). P8 adds these figures to its 3 %, where they are about 0.1 % of a
+   30-to-50-day lifetime; this is the rule as written, not a weakness found in the app.
+2. **Orekit's default NRLMSISE00 is not the app's convention.** Its constructors use UT1 and the apparent local
+   solar time (the true Sun's hour angle), though its own documentation calls the mean time the model's. At this
+   epoch that default differs from the app's convention by 1.8e-4 (drag-weighted, `station`) and 3.2e-3 pointwise;
+   over the lifetimes, as the equation of time grows to 3.6 minutes, by 2e-4 to 1e-3. The reference uses
+   `LocalSolarTimeMode.MEAN` and UTC.
+3. **The density steps at each UTC midnight** (NRLMSISE-00 takes the day of the year as a whole number). Orekit
+   was made to end a step there (part 1); the app's core does not, and its step control absorbs it: `station` H is
+   4.7 mm from the reference after one midnight, the lifetimes within 0.5 s after 28 to 49.
+4. **`transfer` H's stored noise** (the 1e-7 m run against the 1e-9 m run) is 1.36 % of its bound, above PF-16's
+   hundredth; the 1e-9 m run is steady to 2.4 mm against 1e-8, 1e-10 and 1e-11 m. The app is 1.1 cm from it.
+5. **TEME.** The app's TEME (IAU 2000B with GMST 1982) and Orekit's `TEME` frame (IAU 1980) differ by 0.6 to 1.0 m
+   at the lifetime objects' positions; the fixture stores the app's, computed with pyerfa.
+
+### Runs (part 2)
+
+- `npx vitest run tests/astro-propagate-drag.test.ts`: 9 of 9 passed, 47 s (the five lifetimes 5 to 8 s each, the
+  pin 14 s). Every case has an explicit timeout; the file is well under ten minutes, so all five lifetimes stay in it.
+- `npm run -s typecheck`: passed.
+- `node scripts/verification/d64-hash.mjs`: `D-64 hash 3b97a396e0956082d5898aa002198b6ffd9d5153dd8ef3fdae5d6d989015b7d2`,
+  main's: no file the heavy or fleet runs reach was changed.
+- No other test file, and neither the default, heavy nor fleet suite, was run.
