@@ -823,3 +823,117 @@ Only the `elements` property that typecheck demands on a `handoffFromState` argu
 ### Not checked
 
 The playground class itself (its set and clear places are reviewed by reading, not run; the class cannot be imported in Node and no journey was run); `lifetimeHandoff` has the reference author's 14 checks. No browser journey, no default, heavy or fleet suite. The worker entry points were not run (a `Worker` is needed): each sets the table at its `propagate` call and the build shows the chunk they import. The cost of the ballistic fit at Task 2's head against main was not investigated. A manoeuvre plan that is active and not adopted hands over the plan's Kepler state as mean, as before; an orbit that came in osculating is then not converted (stated above). The table's content at the next deploy was not exercised.
+## 9. After the first review
+
+**The verdict** (the first independent review of Tasks 1 and 2): pass with fixes. The theory, `radiusShortPeriod`, the J3 rates, the step and the midpoint were each checked by derivation and found right, and every figure of this report was reproduced. The fixes asked of the tests are the five below.
+
+**The reviewer's breaks.** Each break was made in the module one at a time.
+
+| Break | Result |
+|---|---|
+| the S1 bracket's e-dependent coefficient × 1.1 | fails P1 and P3 (a) |
+| the δe term of the radius × 1.1 | fails P11 |
+| the radius term at half size | fails P4 and P6 (+11.6 %) |
+| `meanFromOsc` after one pass | fails P2 (7.64 m) |
+| the conversion made with J2 off | fails P7 |
+| J3's node-turn part dropped | passed everything (moved P12 by 0.001 %) |
+| the start-of-step activity read at the midpoint | passed everything |
+| `j2` ignored except at 0 | passed everything |
+
+Of the last three, the additions below catch two. **`j2` ignored** is caught by item 1 (the proportionality check misses by half the term). **The node-turn part** is caught by item 4 only to the extent its node increment is judged (see the run below). **The middle's activity date** is held by reading only: the reviewer's break moved P4's measured row from +0.21 to +0.11 %, below any bound a comparison with the Cowell method can carry.
+
+**The reviewer's independent orbits** (mean method against Cowell):
+
+| Orbit | Mean against Cowell |
+|---|---|
+| 450 km circular at 70° | −0.19 % |
+| i = 0.5°, e = 0.02 | +0.53 % and +0.30 % |
+| exactly 180° | +0.20 % and +0.19 % |
+
+**The reviewer's rulings:**
+- The amendment to P1, P3, P5 and P10 is sound.
+- Ruling (f), the local scale (§3c), is "a sound correction of an ill-posed bound, not a loosening to pass, though generous at the perigee". The second-order floor (δa)²/a is about 122 m there, against the old 71.5 m. Near that perigee the bound becomes 15 to 35 % of the local position term. A scale that followed (δa_local)²/a would be better posed.
+
+### The additions, with their bounds written before any run
+
+1. **The `j2` argument** (`tests/astro-propagate-short-period.test.ts`, "the j2 argument"). On every eighth orbit of P1's grid (43 orbits), at half the field's J2, three checks:
+   - P2's round trip within P2's bounds (2e-3 m, 2e-6 m/s), at four anomalies.
+   - P11 within half of P11's local bound (0.5 × 2 % × J2·R²/p × max(1, (p/r)³)), at eight anomalies.
+   - The term is proportional to j2 to first order. With d(j) the position of `oscFromMean(el, j)` less the Kepler position, |d(J2/2) − d(J2)/2| must be within 2 · J2 · (J2·R²/p) · s², with s = max(1, (p/r)³) at the mean ellipse's radius. As a share of the full local term (J2·R²/p · s) that is 2·J2·s: 0.22 % on a circular orbit and 1.06 % at the perigee of e = 0.7.
+
+   Why this bound: if the term is j·A + j²·B, the remainder is j²·B/4. B is second order, of size (local term)²/r. At e = 0.7 near the perigee, with Brouwer's δa ≈ 17 times J2·R²/p, that is about 95 m, against the bound's 169 m there. On a 400 km circle it is about 4 m against 14 m. A module that ignores j2 misses by half the term, tens of times the bound.
+
+2. **P9 also walks `elementsOfState(r, v)`**: six positions, three non-finite values each; 84 positions in all.
+
+3. **The known limit at the critical inclination** (`tests/astro-propagate-nature.test.ts`). The orbit has its perigee at 300 km, e = 0.05, 100 kg, 1 m², ECSS moderate, the whole field and drag, and starts at the perigee. The fixture `critical.json` is made by `make_critical.mjs` with the Cowell method from an osculating state: inclinations 60°, 62°, 63.4°, 65° and 67°, at perigee arguments 45° and 225°, so ten runs. The case asserts the difference at 63.4° within ±5 percentage points of the value measured once with the module at `19c9538`. The other inclinations are printed only.
+
+4. **J3 by differences.** This is the e = 0.02 orbit (perigee 350 km, 51.6°, ω 90°), drag-free over 30 days. The mean method's [j3j4 on − off] at its last sample (t = 30 d exactly) is compared with the Cowell core's [degree 3 − degree 2, order 0], averaged over the last revolution, in the node, i, e cos ω and e sin ω.
+
+   The Cowell side was measured alone first, together with its noise (the averaging window moved back by a quarter revolution, and by half):
+
+   | Element | Increment | Noise |
+   |---|---|---|
+   | node | 2.0061e-4 rad | 1.3e-7 |
+   | i | 1.7181e-5 rad | 1.2e-8 |
+   | e cos ω | 8.1354e-4 | 2.5e-7 |
+   | e sin ω | 1.1040e-3 | 9e-7 |
+
+   Each increment is 1,000 to 1,500 times its noise, so all four can be seen, the node included. The bound is max(10 % of the increment, 3 × noise), which is 10 % for each: 2.0e-5 rad, 1.7e-6 rad, 8.1e-5 and 1.1e-4. The test measures the noise itself, and leaves out any increment under three times its noise; none is.
+
+### The run
+
+The two test files were run once after the bounds above were written, against the module at `19c9538`. Nothing was adjusted after the run, except the known limit's two measured values, which item 3 asks for. `npm run -s typecheck` is clean.
+
+**`tests/astro-propagate-short-period.test.ts`: 9 of 9 pass.**
+- **The j2 argument** (43 orbits at J2/2): the round trip worst is 8.6e-5 m and 2.9e-8 m/s; P11 is at 0.21 % of the halved local term at most; the proportionality is at 34.6 % of its bound at most.
+- **P9:** all 84 positions give NaN, including `elementsOfState`.
+- **The other cases**, for the record:
+
+  | Case | Figure |
+  |---|---|
+  | P1 | 1,016 of 1,026 orbit-parts judged, worst 1.22 % of the local term |
+  | P2 | 9.3e-5 m, 9.9e-8 m/s |
+  | P11 | 0.995 % of its local term |
+  | P3 (a) | a spreads 0.28, 5.06, 35.1, 6.11 m; the eccentricity vector turned back 8.4e-6, 1.5e-6, 3.5e-6, 1.4e-6 |
+  | P3 (b) | 278.7, 154.0, 106.9, 143.4 m, against 419.1, 236.2, 164.0, 221.1 m |
+  | P7 (J2 = 0) | 8.3e-9 m |
+
+**`tests/astro-propagate-nature.test.ts`: 10 of 10 pass** (P8 is a to-do), in 210 s.
+
+J3 by differences, the mean method's increment against the Cowell core's:
+
+| Element | Mean method | Cowell core | Off by | Bound |
+|---|---|---|---|---|
+| node | 2.0148e-4 | 2.0061e-4 | 8.8e-7 | 2.0e-5 |
+| i | 1.7283e-5 | 1.7181e-5 | 1.0e-7 | 1.7e-6 |
+| e cos ω | 8.1281e-4 | 8.1354e-4 | −7.2e-7 | 8.1e-5 |
+| e sin ω | 1.1033e-3 | 1.1040e-3 | −6.6e-7 | 1.1e-4 |
+
+Each is within 0.6 % of its increment. Dropping J3's node-turn part would remove most of the node's increment (2.0e-4 rad against a bound of 2.0e-5), so this case should catch that break. It was not tried, because breaking the module is not this seat's to do.
+
+The known limit, the mean method against Cowell (`critical.json`; the ten Cowell runs took 842 s):
+
+| i | ω 45° | ω 225° |
+|---|---|---|
+| 60° | −5.15 % | +7.87 % |
+| 62° | −10.36 % | +13.32 % |
+| **63.4°** | **+33.81 %** | **−30.05 %** |
+| 65° | +22.80 % | −17.60 % |
+| 67° | +5.60 % | −5.91 % |
+
+At 63.4° the two values are pinned at +33.81 % and −30.05 %, ± 5 points; the reviewer's figures were +33.5 % and −30.0 %. **The width of the affected band:** the difference is above 5 % in size everywhere from 60° to 67°, and above 10 % from 62° to 65°. The reviewer's 55° (−1.5 %) and 75° (+0.5 %) lie outside the band.
+
+The other cases, for the record:
+
+| Case | Figures |
+|---|---|
+| P4 | +0.08 to +0.44 %, −1.18 % at 550 km, +0.21 % on the measured row |
+| P5 | 0.233 to 0.684 % |
+| P6 | +0.01 to +0.44 % |
+| P10, bounded orbits | +0.059, +0.023, +0.054, +0.022, −0.108 % |
+| P10, printed rows | −0.014 % (550 km), +0.235 % (measured), −0.057 % (e = 0.02) |
+| P12 (a) | −0.15, −0.86, +0.81 % |
+| P12 (b) | +0.01, +0.12, +0.10 % |
+| P7 | bit for bit |
+
+**Is item 4 well posed?** Yes. All four increments are 1,000 to 1,500 times their noise, so the node was not left out.

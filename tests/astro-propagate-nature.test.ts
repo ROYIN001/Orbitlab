@@ -48,6 +48,13 @@ import { measuredActivity } from '../src/orbit/solar-activity';
 import HISTORY from '../src/data/solar-daily.json';
 import nature from './fixtures/astro/propagate/nature.json';
 import lifetimes from './fixtures/astro/propagate/lifetimes.json';
+import critical from './fixtures/astro/propagate/critical.json';
+import { elementsOf } from '../src/astro/propagate/front';
+import { gcrfToTemeState, temeToGcrfState } from '../src/astro/propagate/core';
+import { zeroEop } from '../src/astro/propagate/density';
+
+/** A TEME state of an instant in GCRF, for the core. */
+const temeToGcrf = (r: V3, v: V3, epoch: Jd2) => temeToGcrfState({ r: { x: r[0], y: r[1], z: r[2] }, v: { x: v[0], y: v[1], z: v[2] } }, epoch, zeroEop);
 import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
 
 interface Run { lifetime: number; steps: number }
@@ -223,6 +230,88 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
         console.log(`P12 (${part}) ${o.id}: Cowell ${days(ref.lifetime)}, mean ${days(got.lifetime)}: ${(100 * off).toFixed(2)} %`);
         expect(Math.abs(off), `P12 (${part}) ${o.id}`).toBeLessThanOrEqual(0.03);
       }
+    }
+  });
+
+  // ─── after the first review ────────────────────────────────────────────────
+  // J3 by differences: over 30 days drag-free on the e = 0.02 orbit (perigee 350 km, 51.6°, ω 90°), the mean method's
+  // [j3j4 on − j3j4 off] in the node, i, e cos ω and e sin ω at the end, against the Cowell core's [degree 3, order 0 −
+  // degree 2, order 0] in the same elements averaged over the last revolution (96 instants): J2's own second-order
+  // terms cancel in each difference. The bound of each, written before the run (PA-P-propagator.md, "After the first
+  // review"): max(10 % of the Cowell increment, 3 × its noise), the noise the change of the Cowell increment when the
+  // averaging window is moved back by a quarter revolution. An increment under three times its noise is not judged.
+  it('J3 by differences: the mean method\'s increments against the Cowell core\'s over 30 days', { timeout: 300_000 }, () => {
+    const o = P12.find((x) => x.id === 'e0.02-hp350-w90')!;
+    const END = 30 * 86400;
+    const T = 2 * Math.PI * Math.sqrt(o.elements.a ** 3 / 3.986004415e14);
+    const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
+    const s0 = v3(o.r0), s1 = v3(o.v0);
+    // the Cowell side: the osculating elements (TEME of each instant) averaged over a window of one revolution
+    const cowellAverage = (degree: number, shift: number) => {
+      const N = 96;
+      const times = Array.from({ length: N }, (_, k) => END - shift - T + (k * T) / N);
+      const start = temeToGcrf(s0, s1, o.epoch);
+      let sn = 0, si = 0, sx = 0, sy = 0, n0: number | null = null;
+      propagateCowell(start.r, start.v, o.epoch, {
+        forces: { field: { degree, order: 0 }, sun: false, moon: false, radiation: false, drag: null },
+        body: { mass: 1, srpArea: 0, cr: 0, dragArea: 0, cd: 0 }, eop: zeroEop, times, recordShadow: false,
+        onState: (k, s) => {
+          const t = gcrfToTemeState(s, { a: o.epoch.a, b: o.epoch.b + times[k] / 86400 }, zeroEop);
+          const e = elementsOf([t.r.x, t.r.y, t.r.z], [t.v.x, t.v.y, t.v.z]);
+          if (n0 === null) n0 = e.raan;
+          sn += n0 + wrap(e.raan - n0); si += e.i; sx += e.e * Math.cos(e.argp); sy += e.e * Math.sin(e.argp);
+          return undefined;
+        },
+      });
+      return { node: sn / N, i: si / N, ex: sx / N, ey: sy / N };
+    };
+    const inc = (shift: number) => {
+      const a3 = cowellAverage(3, shift), a2 = cowellAverage(2, shift);
+      return { node: wrap(a3.node - a2.node), i: a3.i - a2.i, ex: a3.ex - a2.ex, ey: a3.ey - a2.ey };
+    };
+    const cow = inc(0), moved = inc(T / 4);
+    // the mean side: the last sample at 30 days
+    const meanEnd = (j3j4: boolean) => {
+      const res = propagate(s0, s1, o.epoch, {
+        method: 'mean', state: 'osculating', duration: END, samples: 30,
+        forces: { j2: true, j3j4, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate }, spacecraft: { ...o.spacecraft },
+      });
+      const last = res.samples[res.samples.length - 1];
+      expect(last.t, 'the last sample is at 30 days').toBe(END);
+      return { node: last.raan, i: last.i, ex: last.e * Math.cos(last.argp), ey: last.e * Math.sin(last.argp) };
+    };
+    const on = meanEnd(true), off = meanEnd(false);
+    const mean = { node: wrap(on.node - off.node), i: on.i - off.i, ex: on.ex - off.ex, ey: on.ey - off.ey };
+    let judged = 0;
+    for (const k of ['node', 'i', 'ex', 'ey'] as const) {
+      const noise = Math.abs(cow[k] - moved[k]);
+      const seen = Math.abs(cow[k]) >= 3 * noise;
+      const bound = Math.max(0.1 * Math.abs(cow[k]), 3 * noise);
+      console.log(`J3 ${k}: Cowell ${cow[k].toExponential(4)} (noise ${noise.toExponential(2)}${seen ? '' : ', not judged'}), mean ${mean[k].toExponential(4)}: ${(mean[k] - cow[k]).toExponential(3)} against ${bound.toExponential(2)}`);
+      if (!seen) continue;
+      judged++;
+      expect(Math.abs(mean[k] - cow[k]), `J3 increment of ${k}`).toBeLessThanOrEqual(bound);
+    }
+    expect(judged, 'at least the eccentricity vector is seen').toBeGreaterThanOrEqual(2);
+  });
+
+  // A known limit, pinned by name (not a defect hidden): an eccentric orbit at the critical inclination, where J3's
+  // forcing and the perigee's turn both vanish, the perigee stands still and the odd zonals beyond J3 act secularly,
+  // which the mean method does not carry. Perigee 300 km, e = 0.05, the whole field and drag (critical.json, Cowell made
+  // once by make_critical.mjs). At 63.4° the mean method's difference from Cowell is held within ± 5 percentage points
+  // of the value measured once (2026-12-02, with the module at 19c9538), so that a fix shows; at 60°, 62°, 65°, 67° it is
+  // printed only (the width of the affected band, in the report).
+  it('known limit (PA-P): the mean method at the critical inclination with e = 0.05', { timeout: 300_000 }, () => {
+    const C = critical as unknown as { epoch: Jd2; duration: number; spacecraft: Orbit['spacecraft']; orbits: { id: string; elements: Orbit['elements']; r0: number[]; v0: number[]; cowell: { lifetime: number } }[] };
+    const MEASURED: Record<string, number> = { 'e0.05-hp300-i63.4-w45': 0.3381, 'e0.05-hp300-i63.4-w225': -0.3005 };
+    for (const o of C.orbits) {
+      const res = propagate(v3(o.r0), v3(o.v0), C.epoch, {
+        method: 'mean', state: 'osculating', duration: C.duration, spacecraft: { ...C.spacecraft },
+        forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+      });
+      const off = res.lifetime === null ? Number.NaN : res.lifetime / o.cowell.lifetime - 1;
+      console.log(`critical ${o.id}: Cowell ${days(o.cowell.lifetime)}, mean ${days(res.lifetime)}: ${(100 * off).toFixed(2)} %`);
+      if (o.id in MEASURED) expect(Math.abs(off - MEASURED[o.id]), `known limit ${o.id}: within 5 points of the measured ${(100 * MEASURED[o.id]).toFixed(1)} %`).toBeLessThanOrEqual(0.05);
     }
   });
 

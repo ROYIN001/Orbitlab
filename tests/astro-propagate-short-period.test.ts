@@ -44,7 +44,7 @@
  * orientation; states are TEME of their own instant, whose z axis is the axis the field turns about.
  */
 import { describe, expect, it } from 'vitest';
-import { meanFromOsc, oscFromMean, radiusShortPeriod } from '../src/astro/propagate/short-period';
+import { elementsOfState, meanFromOsc, oscFromMean, radiusShortPeriod } from '../src/astro/propagate/short-period';
 import { meanFromOsc as meanFromOscIndex, oscFromMean as oscFromMeanIndex } from '../src/astro/propagate';
 import { elementsOf, stateAt, type Elements, type V3 } from '../src/astro/propagate/front';
 import { gcrfToTemeState, propagateCowell, temeToGcrfState, type Forces } from '../src/astro/propagate/core';
@@ -412,13 +412,66 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
       expect(Number.isNaN(radiusShortPeriod(el, x)), `radiusShortPeriod E = ${what}`).toBe(true);
       expect(Number.isNaN(radiusShortPeriod(el, E, x)), `radiusShortPeriod j2 = ${what}`).toBe(true);
       walked += 2;
+      // elementsOfState(r, v) (added after the first review)
+      for (let j = 0; j < 3; j++) {
+        const rr = [...r] as V3, vv = [...v] as V3;
+        rr[j] = x;
+        expect(allNaN(elNumbers(elementsOfState(rr, v))), `elementsOfState r[${j}] = ${what}`).toBe(true);
+        vv[j] = x;
+        expect(allNaN(elNumbers(elementsOfState(r, vv))), `elementsOfState v[${j}] = ${what}`).toBe(true);
+        walked += 2;
+      }
     }
-    // every position, three non-finite values each: 7 + 7 + 8 positions
-    expect(walked).toBe(3 * 22);
+    // every position, three non-finite values each: 7 + 7 + 8 + 6 positions
+    expect(walked).toBe(3 * 28);
     // and the finite case gives finite numbers, so that NaN above is the input's doing
     expect(stateNumbers(oscFromMean(el)).every(Number.isFinite)).toBe(true);
     expect(elNumbers(meanFromOsc(r, v)).every(Number.isFinite)).toBe(true);
     expect(Number.isFinite(radiusShortPeriod(el, E))).toBe(true);
+    expect(elNumbers(elementsOfState(r, v)).every(Number.isFinite)).toBe(true);
+  });
+
+  // ─── after the first review: the j2 argument read away from 0 ───────────────
+  // A module that ignored `j2` except at 0 passed every case before (the reviewer's break). On a subset of P1's grid
+  // (every eighth orbit, 43), at half the field's J2:
+  // - P2's round trip at j2/2, within P2's bounds (2e-3 m, 2e-6 m/s), four anomalies;
+  // - P11 at j2/2, within half of P11's local bound (2 % × J2·R²/p × max(1, (p/r)³) × 0.5), eight anomalies;
+  // - the short-period term proportional to j2 to first order: with d(j) = oscFromMean(el, j).r − the Kepler position,
+  //   |d(J2/2) − d(J2)/2| within 2 · J2 · (J2·R²/p) · s², s = max(1, (p/r)³) at the mean ellipse's radius r there (a
+  //   second-order remainder: J2 times the local term, s² for its growth near the perigee; written before the run,
+  //   docs/development/reports/PA-P-propagator.md, "After the first review"). Ignoring j2 misses by half the term.
+  it('the j2 argument: P2 and P11 at half the field\'s J2, and the term proportional to j2', { timeout: 300_000 }, () => {
+    const half = J2 / 2;
+    const SUBSET = GRID.filter((_, k) => k % 8 === 0);
+    expect(SUBSET).toHaveLength(43);
+    let worst = { r: 0, v: 0, p11: 0, lin: 0 };
+    for (const el0 of SUBSET) {
+      const term = termSize(el0), p = el0.a * (1 - el0.e * el0.e);
+      for (let k = 0; k < 4; k++) {
+        const { r, v } = keplerState({ ...el0, M: wrap(el0.M + (k * Math.PI) / 2) });
+        const back = oscFromMean(meanFromOsc(r, v, half), half);
+        const d = { r: dist(back.r, r), v: dist(back.v, v) };
+        worst = { ...worst, r: Math.max(worst.r, d.r), v: Math.max(worst.v, d.v) };
+        expect(d.r, `P2 at J2/2 ${label(el0)}, k ${k}: position, m`).toBeLessThanOrEqual(2e-3);
+        expect(d.v, `P2 at J2/2 ${label(el0)}, k ${k}: velocity, m/s`).toBeLessThanOrEqual(2e-6);
+      }
+      for (let k = 0; k < 8; k++) {
+        const E = wrap(el0.M + (k * Math.PI) / 4);
+        const el = { ...el0, M: E - el0.e * Math.sin(E) };
+        const rMean = el.a * (1 - el.e * Math.cos(E));
+        const s = localScale(p, rMean);
+        const theirs = Math.hypot(...oscFromMean(el, half).r) - rMean;
+        const miss11 = Math.abs(radiusShortPeriod(el, E, half) - theirs);
+        worst.p11 = Math.max(worst.p11, miss11 / (0.5 * term * s));
+        expect(miss11, `P11 at J2/2 ${label(el)}, E ${E.toFixed(3)}`).toBeLessThanOrEqual(0.02 * 0.5 * term * s);
+        const kep = keplerState(el).r, full = oscFromMean(el).r, halfR = oscFromMean(el, half).r;
+        const lin = Math.hypot(...([0, 1, 2].map((j) => (halfR[j] - kep[j]) - (full[j] - kep[j]) / 2)));
+        const bound = 2 * J2 * term * s * s;
+        worst.lin = Math.max(worst.lin, lin / bound);
+        expect(lin, `j2 proportional ${label(el)}, E ${E.toFixed(3)}`).toBeLessThanOrEqual(bound);
+      }
+    }
+    console.log(`j2 at half over ${SUBSET.length} orbits: P2 ${worst.r.toExponential(2)} m, ${worst.v.toExponential(2)} m/s; P11 ${(100 * worst.p11).toFixed(3)} % of the halved local term; proportionality ${(100 * worst.lin).toFixed(1)} % of its bound`);
   });
 
   it('the index exports the two conversions', () => {
