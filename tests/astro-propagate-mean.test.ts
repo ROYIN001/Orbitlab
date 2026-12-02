@@ -53,13 +53,23 @@ const byId = (id: string): StoredCase => {
 };
 const v3 = (a: number[]): V3 => [a[0], a[1], a[2]];
 
+/**
+ * What each stored request's state is (S20-audit-followup §3.2, PA-P Task 2): the design, lifetime-search and
+ * element-set requests hand a Kepler state of mean elements; M11 (the lifetime dialog's hand-off), M18 (a state
+ * after a burn), C01 and C02 (SGP4's output) a physical one.
+ */
+const NATURE: Record<string, 'osculating' | 'mean'> = {
+  M01: 'mean', M02: 'mean', M03: 'mean', M04: 'mean', M05: 'mean', M06: 'mean', M07: 'mean', M08: 'mean', M09: 'mean', M10: 'mean',
+  M12: 'mean', M13: 'mean', M14: 'mean', M15: 'mean', M16: 'mean', M11: 'osculating', M18: 'osculating', C01: 'osculating', C02: 'osculating',
+};
+
 /** The stored request through the front: epoch as Jd2 (UTC), state as TEME, no `eop`, no `tolerance`. */
 function run(c: StoredCase): Result {
   const { r0, v0, jd0, options } = c.request;
   const activity = FIXTURE.activities[options.forces.activity];
   if (!activity) throw new Error(`${c.id}: no activity ${options.forces.activity}`);
   return propagate(v3(r0), v3(v0), jd2(jd0), {
-    method: options.method, duration: options.duration, samples: options.samples, untilDown: options.untilDown,
+    method: options.method, state: NATURE[c.id], duration: options.duration, samples: options.samples, untilDown: options.untilDown,
     forces: { ...options.forces, activity }, spacecraft: { ...options.spacecraft },
   });
 }

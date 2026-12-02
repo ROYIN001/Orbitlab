@@ -14,6 +14,7 @@ export {
   type Elements, type ForceModel, type OrbitSample, type PropagationOptions, type PropagationResult, type Spacecraft,
   type V3,
 } from './front';
+export { meanFromOsc, oscFromMean } from './short-period';
 export { TOP_OF_ATMOSPHERE, airDensity, heightKm, msisInput } from './density';
 export {
   ECSS_LEVELS, indicesAt, indicesOver,

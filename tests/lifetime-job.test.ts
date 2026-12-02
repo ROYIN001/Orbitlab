@@ -24,7 +24,7 @@ function request(): LifetimeRequest {
   return {
     r0: [r, 0, 0], v0: [0, Math.sqrt(MU_EARTH / r), 0], jd0: 2461305.5,
     options: {
-      method: 'mean', duration: 365.25 * 86400, samples: 600, tolerance: 1e-9,
+      method: 'mean', state: 'mean', duration: 365.25 * 86400, samples: 600, tolerance: 1e-9,
       forces: { j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
       spacecraft: { mass: 10, area: 0.134, cd: 2.2, cr: 1.2 },
     },

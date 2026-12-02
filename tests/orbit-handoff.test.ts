@@ -109,7 +109,7 @@ describe('orbit hand-off (S03)', () => {
 
   it('is what the lifetime analysis starts from', () => {
     const h = handoffAt(electron.sim, electron.frames.at(-1)!);
-    const res = propagate(h.r, h.v, jd2(h.jd), { method: 'mean', duration: 30 * 86400,
+    const res = propagate(h.r, h.v, jd2(h.jd), { method: 'mean', state: 'osculating', duration: 30 * 86400,
       forces: { j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate }, spacecraft: h.spacecraft, samples: 20 });
     expect(res.samples[0].perigeeAlt).toBeCloseTo(handoffElements(h).periapsisAlt, -3);
     expect(res.samples.at(-1)!.t).toBeCloseTo(30 * 86400, -3);

@@ -86,7 +86,7 @@ export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activi
     return {
       r0: [r[0] * 1e3, r[1] * 1e3, r[2] * 1e3], v0: [v[0] * 1e3, v[1] * 1e3, v[2] * 1e3], jd0: s.jd,
       options: {
-        method: 'cowell', duration: horizonDays * 86400, samples: 400, untilDown: true, spacecraft,
+        method: 'cowell', state: 'osculating', duration: horizonDays * 86400, samples: 400, untilDown: true, spacecraft,
         forces: { j2: true, j3j4: true, drag: true, sun: true, moon: true, srp: false, activity },
       },
     };
@@ -94,7 +94,7 @@ export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activi
   return {
     r0: s.r, v0: s.v, jd0: s.jd,
     options: {
-      method: 'mean', duration: horizonDays * 86400, samples: 400, spacecraft,
+      method: 'mean', state: 'mean', duration: horizonDays * 86400, samples: 400, spacecraft,
       forces: { j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity },
     },
   };

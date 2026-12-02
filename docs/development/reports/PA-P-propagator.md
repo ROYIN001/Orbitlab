@@ -631,3 +631,85 @@ The plan's expectation for design orbits, "from about −20 % near the equator t
 - The fixture's thirteen Cowell lifetimes hold only while the Cowell method from an osculating state is unchanged; P7 holds that for C01, C02 and PF-16, not for these orbits themselves.
 - The nature file runs about four minutes with the module (P6's seven Cowell runs from mean states dominate); under the five-minute limit, with little room.
 - Lifetimes are from the 2026-12-02 run on this machine (Node 22.23.5); CI's Node is 22.23.3 (HANDOVER-S20 §5, trap 5).
+
+## Task 2
+
+> **What this is.** The implementer's part of PA-P (plan §3.2, §3.5 Task 2), on branch `claude/s20-pa-p-s1` over the reference author's `b207b0a`. No test, fixture or generator of Task 1 was edited; existing tests gained only the `state` property (list below). Existing pinned tests (the sixteen mean lifetimes, EO-PHY-6, the re-entry counts and the rest) were not run.
+
+### What was built
+
+- **`src/astro/propagate/short-period.ts`** (new, 212 lines): `oscFromMean(el, j2?)`, `meanFromOsc(r, v, j2?)`, `radiusShortPeriod(el, E, j2?)` and `elementsOfState(r, v)` (elements that keep the place along a circular or equatorial orbit in ω + M, which the front's `elementsOf` drops). The theory is Brouwer (1959): the J2 part of his eq. (2), the determining function S1 of his eq. (15) with A, B of eq. (12), the transformation L = L' + ∂S1/∂l and the rest of eqs. (6), (17) to (22); short-period terms only (Brouwer's J2 long-period terms are second order and carry 1 − 5θ²). The regular form is Lyddane's (1963) §2 and §3, eqs. (2) to (4), (7) and (8): S1 is written as a function of the Kepler state without any angle that is undefined at e = 0 or i = 0 or 180°, its Poisson bracket is taken in Cartesian variables (δr = −∂S1/∂v, δv = ∂S1/∂r, central differences), and the change is carried by Lyddane's elements (a, e cos l, e sin l, l + g ± h, the node's vector with sin(I/2), or cos(I/2) for i > 90°), of which the osculating state is the Kepler state. `radiusShortPeriod` is closed form from Brouwer's §9 ("Short-period terms included": δa, δe with e divided out, e δl), independent of the numerical bracket. `meanFromOsc` is a fixed-point iteration to 1e-4 m and 1e-7 m/s. The equation numbers are checked against the scans of both papers. Nothing was copied from a library.
+- **The form kept.** Three forms were measured (§3c records the stop). Applying the bracket to the Cartesian state directly fails P1 on e = 0.7 (a second-order error of the energy, 116 m in a at the perigee where δa is 57 km). Applied in elements, a takes Brouwer's δa exactly. Against the local scale of the ruling: Lyddane's set, P1 worst 1.22 % of the local term, P11 0.995 % (half the bound), P2 9.26e-5 m and 9.89e-8 m/s; equinoctial elements (Broucke and Cefola 1972), P1 1.23 %, P11 0.993 %, P2 9.94e-5 m and 9.08e-8 m/s. The two are equal within the rounding of the figures; Lyddane's set is kept, as the ruling asks.
+- **The front** (`front.ts`): `PropagationOptions.state: 'osculating' | 'mean'` (required) and `meanStepLoss?` (default 0.005). Mean method: an osculating state goes through `meanFromOsc` when `forces.j2` is on; otherwise `elementsOf` as before. Cowell: a mean state goes through `oscFromMean(elementsOfState(r0, v0))` when `forces.j2` is on; an osculating state takes exactly today's path (P7). `dragRates` moves each quadrature point along its radius by `radiusShortPeriod` when `f.j2` is on (velocity and weights of the mean ellipse); its signature is unchanged, so `ballistic.ts` and `disposal.ts` (mean elements, j2 on) get the term. The step is a midpoint step at the same loss fraction and longest step: the rates again at the elements and date of the middle, with the middle's day's activity, or the mean over a step longer than a day. The eccentricity vector is turned exactly by the perigee's rate within a step (a step of days turns it by tens of degrees); drag changes its length; J3's forcing enters as its integral over the turning step.
+- **J3** (`j3Rates`, when `forces.j3j4` is on, whether J2 is on or off): Brouwer's §8 averaged term Δ3F2p* (with A3,0 = −J3 R³; it equals the averaged J3 disturbing function of Kaula's form) through his canonical equations (1): de/dt = −C Q η² cos ω, dI/dt = C cos I (1 − 5s²/4) e cos ω, the node and perigee terms with 1/sin I, C = (3/2) n J3 (R/p)³, Q = sin I (1 − 5 sin² I / 4); written for e cos ω, e sin ω as a forcing (−C Q (1 − ex² + 4 ey²), 5 C Q ex ey), regular at e = 0, and a turn of the node with the opposite turn of the perigee (left out at i = 0 exactly). J3 = −√7 C̄(3,0) = −2.5324e-6 (C(n,0) = √(2n + 1) C̄(n,0), Jn = −C(n,0)). With J2 it gives the frozen eccentricity −(J3/2J2)(R/p) sin i at ω = 90°. No constant was fitted.
+- **Callers** (`src/`): `state: 'mean'` in `reentryRun`'s near-circular path (`meanStart`), `ballisticFromSets`, `lifetimeAt`, `designLifetimeRequest`; `'osculating'` in `reentryRun`'s SGP4 (eccentric) path. `LifetimeRequest` carries `state` through `options`, where it is required by the type. The lifetime dialog sets it by `handoffNature` (`src/ui/lifetime.ts`): 'osculating' when the hand-off names a mission or a vehicle, 'mean' otherwise; Task 3 replaces the rule by the hand-off's field. `dragMakeupPerYear` and `ballisticFromDecayRate` call `dragRates` only and are unchanged.
+
+### The checks with the module (final run)
+
+| # | Worst figure | Bound | Share of the bound |
+|---|---|---|---|
+| P1 | radial 1.22 % of the local term (7,500 km, e 0.1, 90°, ω 90°); cross-track 0.96 % (6,600 km, e 0.001, 28.5°); along-track 0.58 %; 1,016 of 1,026 parts judged | the orbit's share (≥ 2 %) of the local term | 51 % |
+| P2 | 9.26e-5 m; 9.89e-8 m/s (1,368 states) | 2e-3 m; 2e-6 m/s | 4.6 %; 4.9 % |
+| P3 (a) | a 35.13 m (98°); eccentricity vector 8.35e-6 (0.5°) | 50 m; 2e-5 | 70 %; 42 % |
+| P3 (b) | 278.72 m against 419.1 m (0.5°); 154.04/236.2, 106.87/164.0, 143.40/221.1 m | max(50 m, 1.5 S) | 67 % |
+| P4 | −1.18 % (550 km); others +0.08 to +0.44 % | 3 % | 39 % |
+| P5 | 0.684 % (0.5°); others 0.233 to 0.449 % | 1.0 % | 68 % |
+| P6 | +0.44 % (0.5°); others +0.01 to +0.31 % | 3 % | 15 % |
+| P7 | C01, C02 and 34 PF-16 rows bit for bit; j2 off: 'mean' = 'osculating' in both methods; J2 = 0: 8.33e-9 m, 1.41e-12 m/s, back 4.49e-8 m, 1.48e-11 m/s, radius 0 | exact; 1e-6 m, 1e-9 m/s | 4.5 % |
+| P8 | to-do (PA-R) | — | — |
+| P9 | 66 positions, NaN everywhere, nothing thrown | exact | — |
+| P10 | −0.108 % (300 km); others 0.022 to 0.059 %; the finer run takes 3.1 to 3.3 times the steps | 0.2 % | 54 % |
+| P11 | 0.995 % of J2·R²/p · max(1, (p/r)³) | 2 % | 50 % |
+| P12 | (a) −0.15, −0.86, +0.81 %; (b) +0.01, +0.12, +0.10 % (ω 0°, 90°, 270°) | 3 % | 29 % |
+
+**P10's printed rows** (not bounded): 550 km −0.014 % (442 and 1,404 steps); 400 km measured activity +0.235 % (607 and 1,870); e = 0.02, ω 90°, j3j4 on −0.057 % (783 and 2,506).
+
+**What J3 changed in P12 (a).** With J3's rates set to zero (scratch run, undone): ω 0° +0.49 %, ω 90° −6.20 % (the run stops at the first miss); with J3: −0.15 % and −0.86 %. The Task 1 stand-in without J3 gave +0.35, −6.10, +6.86 %.
+
+### The five breaks (each recorded, then undone; the files compared equal to the saved copies afterwards)
+
+| Break | What failed |
+|---|---|
+| (a) the sign of the cos 2u term of the radius (in δa of `radiusShortPeriod`) | P11 at once (6,600 km, e 0, 28.5°: 4,419 m against 133 m); P4 at 98° (−7.40 %; 51.6° at −2.95 %) |
+| (b) no conversion of an osculating state in the mean method | P4 (28.5° +5.17 %), P5 (0.5° spread 1.94 %), P12 (a) (ω 0° +5.39 %); P6 passes, as it must (mean states) |
+| (c) start-of-step rates in place of the midpoint | P10 (0.5°: 0.842 %); P4 moved by +0.3 to +1.1 points but passed |
+| (d) J3's rates with the wrong sign | P12 (a) ω 90°: −11.40 % (ω 0° +0.30 %) |
+| (e) `state` ignored by the Cowell method | P6 (28.5°: +5.17 %) |
+
+### Cost of the mean method (400 km, 51.6°, ECSS moderate, 1 m², from the osculating state, field beyond J2 on; mean of 10 runs after a warm-up)
+
+Before (the front at `ea340e2`, which ignored `state`): 573 steps, 158 to 162 ms, lifetime 183.661 d. After: 609 steps, 313 to 318 ms, 160.210 d; from the same state taken as mean, 585 steps, 305 to 328 ms. The midpoint step reads the drag twice per step (three times for a step over a day), so it costs about twice the time; the loss fraction was not enlarged.
+
+### Runs
+
+- While iterating: `tests/astro-propagate-short-period.test.ts` and `tests/astro-propagate-nature.test.ts`, and scratch copies (diagnosis of the stop, the cost, the breaks), deleted.
+- Before hand-off, once: `npm run -s typecheck`, clean; `npx vitest run` on `astro-propagate-short-period`, `astro-propagate-nature`, `astro-propagate-cowell`, `astro-propagate-rejection`, `astro-propagate-units`, `architecture`: 6 files, 35 passed and 1 to-do (P8), 194 s. `tests/astro-propagate-drag.test.ts` does not exist on this branch. The default, heavy and fleet suites were not run.
+
+### `state` added to existing tests (nothing else changed in them)
+
+| File | Call sites | Nature |
+|---|---|---|
+| `tests/astro-propagate-mean.test.ts` | 1 (the runner) | a map: M01 to M10 and M12 to M16 'mean'; M11, M18, C01, C02 'osculating' |
+| `tests/eo-phy-6/propagator.test.ts` | 10 | 9 Cowell cases 'osculating', the mean case 'mean' (judgment, below) |
+| `tests/propagator.test.ts` | 9 | 'mean' (Kepler states from chosen elements) |
+| `tests/activity.test.ts` | 1 | 'mean' (`meanStart`) |
+| `tests/astro-propagate-checks2.test.ts` | 1 | 'osculating' (judgment, below) |
+| `tests/d06-disposal.test.ts` | 1 | 'osculating' (a state after a burn) |
+| `tests/d07-lifetime-altitude.test.ts` | 1 | 'mean' (a circular design orbit) |
+| `tests/d07-requirements-page.test.ts` | 1 | 'mean' (a design hand-off) |
+| `tests/integrator-convergence.test.ts` | 1 | 'mean' (chosen elements; j2 off, so it changes nothing) |
+| `tests/lifetime-job.test.ts` | 1 | 'mean' (its comment says mean elements) |
+| `tests/orbit-handoff.test.ts` | 1 | 'osculating' (a flight's end state) |
+
+**Where the brief's rule did not decide, and I chose:** the nine Cowell cases of EO-PHY-6 start from `atPerigee` (chosen elements, so 'mean' by the rule), but they are pinned bit for bit and the plan's §3.4 lists them among what must not move, so they are 'osculating'; the mean case is 'mean', as the plan predicts it to move. `astro-propagate-checks2`'s front case compares the front's Cowell path with the core from the same state; 'mean' would make the front convert while the core does not, so it is 'osculating'. The orchestrating session may overrule either.
+
+### Not checked
+
+P8 (PA-R). Any existing pinned number. The radius term in `ballisticFromDecayRate` and `dragMakeupPerYear` is exercised only through `dragRates`, not by a test. `handoffNature` has no test (the dialog's request is M11). J3 near i = 0 with e > 0 (the node's 1/sin i turn) and an orbit at exactly 180° in `oscFromMean` (Lyddane's retrograde set is singular only there) are not in any case. The cost was measured on one orbit and one machine.
+
+### Concerns
+
+- The midpoint step doubles the mean method's time (the lifetime search and the ballistic fit run it many times; M8).
+- P1's local scale (§3c) was set after my stop. Without it the kept form misses on one orbit-part (e = 0.7, 90°, ω 90°, 105.7 % of the orbit-wide bound) and P11 on three points near an e = 0.7 perigee.
+- The along-track part at 26,560 km, e = 0.7, is still not judged on 10 orbits (§3c).
+- J3 is in the mean method; J4 and the field's other terms are not, and the label must say so (M2).

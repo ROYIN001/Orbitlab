@@ -146,7 +146,7 @@ describe('V-V2b: lowered to re-enter within 25 years (Hull, Fig. 30.2-1, through
     const rp = (vApogee * vApogee * r * r) / (2 * MU_EARTH - vApogee * vApogee * r);
     expect(perigeeLowerDv(hKm * KM, rp - R_EARTH)).toBeCloseTo(dv, 6);
     const res = propagate([r, 0, 0], [0, vApogee * Math.cos(inclination), vApogee * Math.sin(inclination)], jd2(JD), {
-      method: 'mean', duration: 25 * YEAR, forces: { ...ALL_FORCES, activity: ECSS_LEVELS.moderate },
+      method: 'mean', state: 'osculating', duration: 25 * YEAR, forces: { ...ALL_FORCES, activity: ECSS_LEVELS.moderate },
       spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
     });
     expect(res.lifetime, `perigee ${((rp - R_EARTH) / KM).toFixed(0)} km`).not.toBeNull();

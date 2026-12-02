@@ -116,7 +116,7 @@ export function lifetimeAt(
   const { r, v } = stateFromElements(o.a, 0, o.i, o.raan, 0, 0);
   let stopped = false;
   const res = propagate([r.x, r.y, r.z], [v.x, v.y, v.z], jd2(s.jd0), {
-    method: 'mean', duration, forces: meanForces(s.level), spacecraft: s.spacecraft, samples: 60,
+    method: 'mean', state: 'mean', duration, forces: meanForces(s.level), spacecraft: s.spacecraft, samples: 60,
     onProgress: onProgress && ((f) => { if (onProgress(f) === false) { stopped = true; return false; } return true; }),
   });
   if (stopped) throw new DOMException('Cancelled', 'AbortError');

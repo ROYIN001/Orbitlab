@@ -252,7 +252,7 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
     const start = meanStart(elementsFromRecord(s.elements as OmmRecord));
     const actual = jdOf(`${s.decay}T12:00:00Z`) - start.jd;
     const run = (activity: Activity) => propagate(start.r, start.v, jd2(start.jd), {
-      method: 'mean', duration: 3 * 365 * 86400, forces: { ...ALL_FORCES, activity },
+      method: 'mean', state: 'mean', duration: 3 * 365 * 86400, forces: { ...ALL_FORCES, activity },
       spacecraft: { mass: s.mass, area: Math.PI * (s.diameter / 2) ** 2, cd: 2.2, cr: 1.3 },
     }).lifetime;
     return { s, start, actual, run };

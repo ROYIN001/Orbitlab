@@ -82,7 +82,7 @@ export function ballisticFromSets(sets: readonly ElementSet[], activity: Activit
   const horizon = 4 * t1;
   /** log of the time to fall to the target with B = e^x, less log t1; the horizon's when it does not get there */
   const g = (x: number): number => {
-    const res = propagate(s.r, s.v, jd2(s.jd), { method: 'mean', duration: horizon, forces: forces(activity), spacecraft: { ...craftOfB(Math.exp(x)), cr: 1 }, samples: 1200 });
+    const res = propagate(s.r, s.v, jd2(s.jd), { method: 'mean', state: 'mean', duration: horizon, forces: forces(activity), spacecraft: { ...craftOfB(Math.exp(x)), cr: 1 }, samples: 1200 });
     const smp = res.samples;
     let t = res.lifetime ?? horizon;
     for (let k = 1; k < smp.length; k++) {
