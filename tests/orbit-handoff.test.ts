@@ -161,7 +161,7 @@ describe('orbit hand-off (S03)', () => {
   it('is made from the playground\'s own orbit for its tools (O03), and reads back as sound', () => {
     const f = soyuz.frames.at(-1)!;
     const h = handoffFromState({
-      r: f.r, v: f.v, jd: f.jd, label: 'the playground\'s orbit',
+      r: f.r, v: f.v, jd: f.jd, label: 'the playground\'s orbit', elements: 'osculating',
       spacecraft: { mass: 7000, area: 12, cd: 2.2, cr: 1.3, kind: 'crew', propulsion: { thrust: 3920, isp: 302, propellantMass: 300 } },
     });
     const back = parseHandoff(JSON.parse(JSON.stringify(h)));

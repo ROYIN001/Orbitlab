@@ -21,6 +21,7 @@ import type { Craft } from './budget';
 import { spacecraftFor } from './spacecraft';
 import { stateOnPlan, type Plan } from './maneuvers';
 import { thaiSatelliteById } from '../data/thai-satellites';
+import { meanFromOsc } from '../astro/propagate';
 
 /** The time warps the playground offers, orbit seconds per screen second. */
 export const PG_WARPS: readonly number[] = [1, 10, 60, 300, 600, 1800, 3600, 21_600, 86_400];
@@ -88,6 +89,31 @@ export function withApsis(o: Orbit, which: 'perigee' | 'apogee', altitude: numbe
 /** S03: an orbit handed on from a flight, as the playground's, its epoch the moment of the hand-off. */
 export function handoffOrbit(h: Pick<OrbitHandoff, 'r' | 'v' | 'jd'>): Orbit {
   return orbitFromState(v3(h.r[0], h.r[1], h.r[2]), v3(h.v[0], h.v[1], h.v[2]), h.jd);
+}
+
+/**
+ * PA-P, Task 3: what the playground hands the lifetime analysis (P07): a Kepler state of mean elements, at its time.
+ * An orbit that came in as a physical state (a flight's end state or a sky satellite's SGP4 point: `entry`, its state
+ * and instant) is converted once to mean elements with the short-period theory (`meanFromOsc`), and those are carried
+ * to the playground's time by the playground's own motion (`stateAt`, J2 as `j2` says). The playground's orbit holds
+ * the osculating elements as the mean ones, so its own state is off by the short-period terms (6 km in a at 400 km
+ * and 51.6 degrees); this does not change what the playground shows. With no entry state (preset, typed fields, the
+ * repeat tool, a design, a Thai satellite, an edited or adopted orbit) the orbit's elements are the mean ones and the
+ * state is `stateAt(orbit, t, j2)`, as before.
+ */
+export function lifetimeHandoff(orbit: Orbit, t: number, j2: boolean, entry: { r: Vec3; v: Vec3; jd: number } | null):
+  { r: Vec3; v: Vec3; jd: number; elements: 'mean' } {
+  const jd = orbit.jd0 + t / 86400;
+  if (entry) {
+    const m = meanFromOsc([entry.r.x, entry.r.y, entry.r.z], [entry.v.x, entry.v.y, entry.v.z]);
+    if ([m.a, m.e, m.i, m.raan, m.argp, m.M].every(Number.isFinite)) {
+      const mean: Orbit = { a: m.a, e: m.e, i: m.i, raan: m.raan, argp: m.argp, m0: m.M, jd0: entry.jd };
+      const s = stateAt(mean, (jd - entry.jd) * 86400, j2);
+      return { r: s.r, v: s.v, jd, elements: 'mean' };
+    }
+  }
+  const s = stateAt(orbit, t, j2);
+  return { r: s.r, v: s.v, jd, elements: 'mean' };
 }
 
 /**

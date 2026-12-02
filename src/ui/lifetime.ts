@@ -19,19 +19,10 @@ import { runLifetimeJob } from '../physics/lifetime-job';
 import { ECSS_LEVELS, type Activity, type EcssLevel, type ForceModel, type PropagationResult, type Spacecraft } from '../astro/propagate';
 import { loadSolarDaily, measuredActivity, type ForecastSide } from '../orbit/solar-activity';
 import { lifetimeSpacecraft, type OrbitHandoff } from '../orbit/handoff';
+import { lifetimeRequestOf } from './lifetime-request';
 import type { Dataset, DataProvider } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
 import { positiveNumber, ResultSlot, type Freshness } from './result-slot';
-
-/**
- * What the state of a hand-off is, for the propagator (docs/development/plan/S20-audit-followup.md, section 3.2):
- * one that names a mission or a vehicle is a flight's end state, a physical (osculating) state; any other (a
- * design, the playground's orbit) carries mean elements. The hand-off itself does not say; PA-P's Task 3 replaces
- * this rule by a field of the hand-off that does.
- */
-export function handoffNature(h: OrbitHandoff): 'osculating' | 'mean' {
-  return h.origin.mission !== null || h.origin.vehicleName !== '' ? 'osculating' : 'mean';
-}
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -289,14 +280,10 @@ export class LifetimeDialog extends Modal {
     this.applyLanguage();
     try {
       const { series, note, fallback } = await this.activityFor(ran.activity, ctl.signal);
-      const result = await runLifetimeJob({
-        r0: start.r, v0: start.v, jd0: start.jd,
-        options: {
-          method: ran.method, state: handoffNature(start), duration: ran.horizon * 86400, forces: { ...ran.forces, activity: series },
-          spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
-          samples: 600,
-        },
-      }, ctl.signal, (f) => {
+      const result = await runLifetimeJob(lifetimeRequestOf(start, {
+        method: ran.method, horizonDays: ran.horizon, forces: ran.forces, activity: series,
+        spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
+      }), ctl.signal, (f) => {
         this.progress = f;
         const s = this.body.querySelector('.life-status');
         if (s) s.textContent = t('life.running', { p: Math.round(f * 100) });

@@ -24,6 +24,7 @@
  */
 import { propagate, type Activity, type OrbitSample, type PropagationResult, type Spacecraft } from '../astro/propagate';
 import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import type { LifetimeRequest } from '../physics/lifetime-job';
 import { meanStart } from './mean-state';
 import { satrecFrom, sgp4 } from './sgp4';
@@ -115,5 +116,5 @@ export function reentryOf(run: LifetimeRequest, res: PropagationResult): Reentry
 /** Predict the re-entry of the object an element set describes, here and now (`reentryRun`). */
 export function predictReentry(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activity: Activity, horizonDays = 365): Reentry {
   const run = reentryRun(el, craft, activity, horizonDays);
-  return reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), run.options));
+  return reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, eop: tableEop }));
 }

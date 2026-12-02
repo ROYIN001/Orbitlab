@@ -32,7 +32,7 @@ const JD = 2461312.5; // 2026-09-29 00:00 UTC
 
 describe('the lifetime dialog\'s spacecraft, from a hand-off (P07)', () => {
   const sc: HandoffSpacecraft = { mass: 812.5, area: 3.25, cd: 2.4, cr: 1.45, kind: 'earthObs', propulsion: { thrust: 22, isp: 220, propellantMass: 62.5 } };
-  const h = handoffFromState({ r: { x: 7e6, y: 0, z: 0 }, v: { x: 0, y: 7546, z: 0 }, jd: JD, spacecraft: sc, label: 'test' });
+  const h = handoffFromState({ r: { x: 7e6, y: 0, z: 0 }, v: { x: 0, y: 7546, z: 0 }, jd: JD, spacecraft: sc, label: 'test', elements: 'mean' });
 
   it('is the hand-off\'s mass, area, C_D and C_R, as a copy the form may edit', () => {
     // exact: the four figures are copied, not computed
@@ -50,7 +50,7 @@ describe('the lifetime dialog\'s spacecraft, from a hand-off (P07)', () => {
     expect(playgroundLifetimeCraft(null, null)).toEqual({ ...spacecraftFor('science', 1000), kind: 'science', propulsion: null });
     // what the playground then hands the dialog is a sound hand-off
     expect(parseHandoff(JSON.parse(JSON.stringify(handoffFromState({ r: { x: 7e6, y: 0, z: 0 }, v: { x: 0, y: 7546, z: 0 }, jd: JD,
-      spacecraft: playgroundLifetimeCraft(h, { mass: 700 }), label: 'pg' }))))).not.toBeNull();
+      spacecraft: playgroundLifetimeCraft(h, { mass: 700 }), label: 'pg', elements: 'mean' }))))).not.toBeNull();
   });
 });
 
@@ -237,7 +237,7 @@ describe('Build → Orbit: a design handed on with no launch (D06, map §2.6 a)'
       // opened from the playground it went to: setHandoff makes the launch craft from it
       // (src/ui/orbit/playground.ts), and the dialog gets the orbit flown now with that spacecraft
       const pg = handoffFromState({ r: { x: h.r[0], y: h.r[1], z: h.r[2] }, v: { x: h.v[0], y: h.v[1], z: h.v[2] }, jd: h.jd,
-        spacecraft: playgroundLifetimeCraft(h, craftFromHandoff(h)), label: 'pg' });
+        spacecraft: playgroundLifetimeCraft(h, craftFromHandoff(h)), label: 'pg', elements: 'mean' });
       expect(lifetimeSpacecraft(parseHandoff(roundTrip(pg))!), d.id).toEqual(figures);
     }
     // The planner's craft is the design's engine with full tanks, so its Δv is the design's. Tolerance: 1e-12

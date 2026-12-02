@@ -82,6 +82,8 @@ export function handoffFromDesign(design: SatelliteDesign, input: DesignHandoffI
   const p = design.propulsion;
   const h = handoffFromState({
     r, v, jd: input.jd, label: input.label,
+    // the design's state is a Kepler container of its elements, not a physical state
+    elements: 'mean',
     spacecraft: {
       mass: design.bus.dryMass + (p ? p.propellant : 0),
       area: input.dragArea(design),

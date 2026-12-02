@@ -53,6 +53,12 @@ export interface OrbitHandoff {
   spacecraft: HandoffSpacecraft;
   /** for people: the payload, the orbit and the mission time, in the language it was made in */
   label: string;
+  /**
+   * What the state is, for the propagator (PA-P, Task 3): 'osculating' is a physical state (a flight's end state, a
+   * sky satellite's SGP4 point), 'mean' is a Kepler state that only carries mean elements (a design, a typed orbit).
+   * Optional, so that a hand-off stored without it still reads: `handoffNature` then reads the origin.
+   */
+  elements?: 'mean' | 'osculating';
   origin: {
     /** the mission that flew it, as a mission document (U01), when there is one */
     mission: MissionDocument | null;
@@ -127,6 +133,8 @@ export function handoffFromFlight(input: HandoffInput): OrbitHandoff {
     r: [frame.r.x, frame.r.y, frame.r.z],
     v: [frame.v.x, frame.v.y, frame.v.z],
     jd: frame.jd,
+    // a flight's end state is a physical state
+    elements: 'osculating',
     spacecraft: {
       // the estimate's keys, in its order, each overridden where the satellite has its own
       ...estimate,
@@ -149,14 +157,26 @@ export function handoffFromFlight(input: HandoffInput): OrbitHandoff {
  * estimate the user can change in the tool.
  */
 export function handoffFromState(input: { r: { x: number; y: number; z: number }; v: { x: number; y: number; z: number }; jd: number;
-  spacecraft: HandoffSpacecraft; label: string }): OrbitHandoff {
+  spacecraft: HandoffSpacecraft; label: string;
+  /** what the caller's state is: a state a physical model produced is osculating; one built from chosen or mean-theory elements is mean */
+  elements: 'mean' | 'osculating' }): OrbitHandoff {
   return {
     format: HANDOFF_FORMAT, version: HANDOFF_FORMAT_VERSION,
     r: [input.r.x, input.r.y, input.r.z], v: [input.v.x, input.v.y, input.v.z], jd: input.jd,
+    elements: input.elements,
     spacecraft: { ...input.spacecraft, propulsion: input.spacecraft.propulsion ? { ...input.spacecraft.propulsion } : null },
     label: input.label,
     origin: { mission: null, vehicleName: '', missionTime: 0 },
   };
+}
+
+/**
+ * What the hand-off's state is for the propagator: its own field when it has one; for a hand-off made before the
+ * field existed, osculating when it names a mission or a vehicle (a flight's end state), mean otherwise.
+ */
+export function handoffNature(h: Pick<OrbitHandoff, 'elements' | 'origin'>): 'mean' | 'osculating' {
+  if (h.elements === 'mean' || h.elements === 'osculating') return h.elements;
+  return h.origin.mission !== null || h.origin.vehicleName !== '' ? 'osculating' : 'mean';
 }
 
 /**

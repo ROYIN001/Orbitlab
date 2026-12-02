@@ -753,3 +753,73 @@ A scratch implementation of `lifetimeHandoff` (`meanFromOsc` of the entry, an `O
 - `tableEop` at minus infinity: the plan's rule ("before 2019: zero") and "what `eopAt` gives for a non-finite instant" (the first row held) disagree there, so it is not asserted; +Infinity, NaN and opposite infinities are.
 - The playground's ways in (preset, typed, repeat tool, design, Thai satellite, edit, adopted plan: null entry; flight and sky: kept entry) are the playground class's wiring, not a pure function; `lifetimeHandoff` is tested, the kept field and where it is cleared are not (the class cannot be imported in Node; a review item for the implementer, or a journey). A plan active and not adopted (`stateOnPlan`) is outside the function's signature; the implementer decides and says.
 - `tests/eop-callers.test.ts` cannot see whether the table is passed to every call inside a caller, only that the caller reaches it at least once, which is what the plan asks.
+
+## Task 3: the implementation
+
+Done by the implementer on the head `08cbbf0` (Task 2's source, the reference author's four test files). Nothing in the four Task 3 test files, in Task 1 or Task 2 tests, in a fixture or in `budgets.json` was edited.
+
+### What was built
+
+- **A, the hand-off.** `src/orbit/handoff.ts`: `OrbitHandoff.elements?: 'mean' | 'osculating'` (line 60); `handoffFromFlight` sets 'osculating' (137); `handoffFromState` takes `elements` as a required property of its argument (162); `handoffNature(h)` (177: the field when present, else 'osculating' when the origin names a mission or a vehicle, else 'mean'). `src/design/satellite-handoff.ts:86`: `handoffFromDesign` passes 'mean'. The format version stays 1; `parseHandoff` returns a JSON clone, so the field survives it and da67341's reader. The callers of `handoffFromState` in `src/` are two: the design hand-off (mean) and `openLifetime` of the playground (C).
+- **B.** `src/ui/lifetime-request.ts` (new, no DOM): `lifetimeRequestOf(handoff, form)`, a copy of `run()`'s old literal with `state: handoffNature(handoff)` and `samples: 600`. `src/ui/lifetime.ts` calls it (the `run()` call) and its interim `handoffNature` is gone.
+- **C, the playground.** `src/orbit/playground-model.ts:104` `lifetimeHandoff(orbit, t, j2, entry)`: with an entry state, `meanFromOsc` of it once, those mean elements as an `Orbit` at the entry's instant carried by the playground's own `stateAt` to `orbit.jd0 + t/86400`, 'mean'; without one, `stateAt(orbit, t, j2)`, 'mean'; a non-finite conversion falls back to the second. `src/ui/orbit/playground.ts`: a private field `entryState: { r, v, jd } | null` and `openLifetime` hands over `lifetimeHandoff(...)`. Nothing that draws or prints the elements was touched. Where the field is set or cleared (file `src/ui/orbit/playground.ts`):
+  - declared, null: line 109.
+  - **set** in `loadHandoff` (line 377): to the hand-off's state when `handoffNature(handoff)` is 'osculating' (a flight's end state), else null (a design). `loadHandoff` is reached from `setHandoff` (a new hand-off), `choosePreset(HANDOFF)` and the Watch tour's card -1.
+  - **set** in `fromSky` (line 306), after `setOrbit(orbit)`: the state of the orbit at its epoch (the Kepler ellipse through SGP4's point, which `orbitFromState` gives back).
+  - **cleared** in `setOrbit` (line 395): every way in through it: an edit of any element or apsis, a preset (`choosePreset`), the repeat tool, a Thai satellite (`showThai`), an adopted plan (`adopt`, `adoptReached`).
+  - **cleared** in the tour step's own assignment `this.orbit = setup.orbit` (line 512).
+  - Plan active and not adopted: `openLifetime` hands over what the playground handed before, the state on the plan (`stateNow`), with the playground's `jd`, as 'mean'; the entry state is not read then. An orbit that came in osculating and has a plan on it is therefore handed over as the plan's Kepler state (the old behaviour), not converted.
+- **D.** `src/orbit/eop-table.ts`: `EOP_TABLE` is the `data` of `public/data/earth-orientation.json`, `tableEop` is `eopAt(EOP_TABLE, utc)` except that a finite instant before JD 2458484.5 gives zero orientation; a non-finite instant (−Infinity included) gives what `eopAt` gives (the owner's ruling). `tests/architecture.test.ts` forbids a core file only from importing `ui`, `render`, `replay`, `i18n` (resolved by the first path segment under `src/`); `../../public/data/...` is none of them, so the import is allowed and no rule was touched. The JSON is imported as a default (`resolveJsonModule`), so the file's small header travels with it (about 0.3 kB).
+- **E, every caller passes the table.** `eop: tableEop` at the place each calls `propagate` or `dragRates`: `predictReentry` (`src/orbit/reentry.ts:119`, both paths since `run.options` carries either) and `predictFromRequest` (`reentry-job.ts:51`; the re-entry worker calls it), `ballisticFromSets` (`ballistic.ts:86`) and `ballisticFromDecayRate` (`ballistic.ts:55`, the sixth argument of `dragRates`), `lifetimeAt` (`lifetime-altitude.ts:120`; the lifetime-altitude worker and its inline job call it), `lifetimeNow` (`lifetime-now.ts:18`; the design request, the lesson key and the re-check go through it or through `runLifetimeJob`), `runLifetimeJob`'s inline path (`src/physics/lifetime-job.ts:24`) and `src/physics/lifetime.worker.ts:10`, `dragMakeupPerYear(o, sc, activity, eop: EopAt = tableEop)` (`disposal.ts:155`; `holdDvPerYear` and `designFigures` call it with the default, and `src/design` still imports only `src/orbit/disposal`, never the propagator, so no import rule is touched), the worksheet through `predictReentry`. `reentryRun`'s request is left without the function (`LifetimeRequest` is data; no function crosses a worker boundary): the table is added where `propagate` is called. `src/physics/lifetime-job.ts` and `lifetime.worker.ts` now import `src/orbit/eop-table` (nothing in `src/physics` imported `src/orbit` before; the module imports only `src/astro`, so there is no cycle and no rule against it). The sky panel's own loading is unchanged.
+
+### The three measurements
+
+(1) Size. `npx vite build` then `node scripts/bundle-budget.mjs`, raw kB, before = `08cbbf0` in a clean worktree, after = this change. The build succeeded in both. **The budget fails before as well**: Task 2 already put `other chunks` and `precache code` over their ceilings.
+
+| group | before | after | ceiling |
+|---|---|---|---|
+| index-*.js | 2116.1 | 2116.7 | 2151.5 |
+| other chunks | 2283.4 | 2359.4 | 2279.0 (FAIL before and after: +4.4, now +80.4) |
+| precache code | 11227.2 | 11303.8 | 11223.0 (FAIL: +4.2, now +80.8) |
+| precache | 12346.0 | 12422.6 | 12622.0 |
+| initial load (report only) | 3829.5 | 3906.0 | none |
+
+Every other group is unchanged to the first decimal (precache data/ 1118.8, the workers, the locale files). Where the table lands: **once**, in one shared chunk. The chunk that held the propagator, `propagate-*.js` (82.0 kB), is now named `eop-table-*.js` and is 157.2 kB: +75.3 kB, in `other chunks`; the index chunk, the lifetime, re-entry and altitude chunks and the re-check import it, no worker holds a copy of its own, and it is in the initial load (+76.5 kB there). The rename is the budget's trap 16 (a changed chunk name): the group "other chunks" catches it. **The bytes are paid twice**: `public/data/earth-orientation.json` (75.1 kB, under `precache data/`) is still fetched by the sky panel through the data provider, and the same numbers are now in the code. A single copy would take the sky panel (and the data dialog's "as of" line, which reads the provider's set) reading `EOP_TABLE` instead of fetching: the dataset's snapshot is its only source (`online: null`), so nothing is lost, and the file would leave `public/data/` (about 75 kB off the precache, 177 kB off nothing else). Not built.
+
+(2) Time. Median of three, wall time in ms, after one uncounted warm-up call, one process each, vitest on the three trees (a throw-away test file, not committed; the three runs were made one after another on the same machine, which is a shared one, so a 10 % difference is noise):
+
+| call | main `4b39fdc` | Task 2's head | this change |
+|---|---|---|---|
+| `lifetimeAt` 400 km (NAPA-2, ECSS moderate, sun-synchronous 22.5 h, 40 y) | 184 | 437 | 434 |
+| `lifetimeAt` 600 km (same) | 558 | 950 | 1022 |
+| `ballisticFromSets`, Starshine pair | 11,443 | 3,350 | 3,465 |
+| `predictReentry`, CZ-5B stage 2 (`CZ5B_STAGES[1]`, measured activity) | 245 | 398 | 447 |
+
+Task 2's midpoint step costs about 2.4 times on a lifetime and 1.6 times on the re-entry; the ballistic fit is 3.4 times faster at Task 2's head (the root search takes fewer or cheaper evaluations; not investigated). The table's own cost is inside the noise of the three runs: Task 2 to this change is +0 %, +8 %, +3 %, +12 %.
+
+(3) What depends on the table's content now that it is used everywhere (listed from the inventory's section 4 and a search of `tests/`; none was run). A call of `propagate` made by a test itself, without `eop`, does not read the table, and an answer through a caller does:
+- `tests/design-lessons.test.ts:148`: `sat.lifetime` `toBe` a direct `propagate(...)` without `eop`; the left side now carries the table. Exact. (Its `toEqual` of the request above it, at 134 to 143, already misses `state` since Task 2.)
+- `tests/lifetime-job.test.ts:94`: the inline job's result `toEqual` a direct `propagate`. Exact.
+- `tests/recheck.test.ts` (against `tests/fixtures/recheck/expected.json`): `sat.dvMargin` recorded 31.893966589910377, tolerance 3.19e-8 (1e-9 relative: `dragMakeupPerYear` now reads the table; the re-check's tolerance cannot hold across a table refresh); `sat.lifetime` recorded 18.0507..., tolerance 0.01805 (1e-3 relative; a table moves it by at most 6.8e-5). The same table in `tests/browser/journeys/recheck.mjs:114,122`.
+- `tests/recheck-design.test.ts:126,131-132`: lifetime relative 1e-3.
+- `tests/case-worksheets.test.ts:81-82`: `CZ5B_STORM_DAYS` (`src/worksheets/cases.ts:222`) equal to `predictReentry` runs within 1e-6 d; a table moves 9.27 d by up to 6e-4 d. `tests/case-lessons.test.ts:253-338` and `tests/lesson-packs.test.ts:316-334` grade `cz5b` with 0.05.
+- `tests/ballistic.test.ts`: M17-like B within 1e-4 relative (`tests/astro-propagate-mean.test.ts:108-119`, 0.009366074979); the counts (14 fitted, 13 predicted, 7 inside; 66 and 33; 8, 4 and 5; 61 and 32; 55 and 28; 4; 12, 12 and 6, at 104-127 and 192-201), NAPA-2's 25 % box window and the fit's 25 to 30 % (259-271), `a.b toBeCloseTo(ballisticFromSets, 12)` (both sides the table). `tests/heavy/reentry-agencies.test.ts:54-70` (all `toBe` counts).
+- `tests/d06-disposal.test.ts:244-300`: `dragMakeupPerYear` against the mean deceleration, relative 1e-4, and against the drag impulse within 1 %. `tests/d06-satellite-model.test.ts:114-124` and `tests/d07-lifetime-altitude.test.ts:115` compare with `dragMakeupPerYear` itself (default: the table on both sides).
+- `tests/d06-satellite-area.test.ts:73-86`: NAPA-2 within 25 % of 1,806 d. `tests/d07-*.test.ts`: brackets within 10 km, lifetimes below and above 5 y, 621 +- 1 km. `tests/reentry.test.ts`: the +-20 % windows.
+- `tests/browser/t1/worker-digests.mjs` (two builds compared): the lifetime, re-entry, lifetime-altitude and re-check workers' replies differ by the table.
+- Not dependent: every test that calls `propagate` itself (`tests/eo-phy-6/propagator.test.ts`'s bits, `tests/propagator.test.ts`, `tests/activity.test.ts`, `tests/d06-disposal.test.ts:141-154`, `tests/astro-propagate-*`, `tests/orbit-handoff.test.ts:112`), and every flight.
+
+### Runs
+
+- `npm run -s typecheck`: clean.
+- The four Task 3 files: 53 of 53 (`orbit-handoff-nature` 11, `playground-lifetime-handoff` 14, `eop-table` 17, `eop-callers` 11).
+- `tests/astro-propagate-short-period.test.ts`, `tests/architecture.test.ts`, `tests/workspace-legacy-readers.test.ts`: all pass. `tests/astro-propagate-nature.test.ts`: 8 passed, 1 todo (P7's bit-for-bit half included).
+- `tests/orbit-handoff.test.ts`: 7 of 8; "is what the lifetime analysis starts from" fails on a number (the mean method's first sample's perigee 594,106 m against `handoffElements` 597,264 m, bound 500 m): the mean method from an osculating state is now mean elements, Task 2's change; it fails identically on `08cbbf0` in a clean worktree. Left, as the brief says.
+
+### Edits of existing tests
+
+Only the `elements` property that typecheck demands on a `handoffFromState` argument: `tests/d06-build-orbit-handoff.test.ts` (three calls, 'mean'), `tests/design-ref.test.ts` (one, 'mean'), `tests/workspace-eo-sto-1.test.ts` (one, 'mean'), `tests/orbit-handoff.test.ts:163` (one, 'osculating', a Soyuz frame). Nothing else.
+
+### Not checked
+
+The playground class itself (its set and clear places are reviewed by reading, not run; the class cannot be imported in Node and no journey was run); `lifetimeHandoff` has the reference author's 14 checks. No browser journey, no default, heavy or fleet suite. The worker entry points were not run (a `Worker` is needed): each sets the table at its `propagate` call and the build shows the chunk they import. The cost of the ballistic fit at Task 2's head against main was not investigated. A manoeuvre plan that is active and not adopted hands over the plan's Kepler state as mean, as before; an orbit that came in osculating is then not converted (stated above). The table's content at the next deploy was not exercised.
