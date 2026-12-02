@@ -81,3 +81,5 @@ file with vitest, delete the copy.
 
 A held-out set is useful only while the writers of a module have not seen it. For a new
 module the orchestrating session writes a new one and commits it after the package merges.
+
+`af-c1/` (2026-12-02, the audit follow-up, plan S20-audit-followup §3.1): `c1_precheck.test.ts.txt` measures the lifetime of a 400 km orbit at four inclinations by the Cowell method, by the mean method as it is, from numerically averaged elements, and with J2's short-period radius in the drag and a midpoint step; `c1_precheck.out.txt` is its output on main at `4f8c52f7`. Its header says how to run it.

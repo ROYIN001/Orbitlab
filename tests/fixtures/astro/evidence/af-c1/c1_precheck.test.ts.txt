@@ -1,0 +1,148 @@
+/**
+ * Pre-check of the fix of finding C1 (docs/development/plan/S20-audit-followup.md, section 3), made on 2026-12-02 on
+ * main at 4f8c52f7 by the orchestrating session, before any task was written. Not a test of the suite: to run it,
+ * copy it to tests/zz-c1-precheck.test.ts, run
+ *   npx vitest run tests/zz-c1-precheck.test.ts --disableConsoleIntercept
+ * and delete the copy. It takes about two minutes. It prints lines that start with "PRE".
+ *
+ * What it measures, on a 400 km circular orbit (100 kg, 1 m2, C_D 2.2, ECSS moderate activity, epoch JD 2460389.5 + 0.5,
+ * the field to degree and order 20 and drag; no Sun, Moon or radiation pressure):
+ *   cowell  the app's Cowell lifetime from the state at the node (the comparison's truth)
+ *   today   the app's mean method from the same state (it takes the osculating elements as mean)
+ *   B       the mean method from numerically averaged elements (one drag-free revolution of the Cowell core)
+ *   C       B, with the drag sampled at the mean ellipse's radius corrected by J2's first-order short-period terms
+ *           for a near-circular orbit (the radius terms of Hoots and Roehrich's SGP4 report)
+ * and, at 51.6 deg, C from five points of one revolution, with the step's loss fraction a fifth as large, and with a
+ * midpoint step.
+ */
+import { it } from 'vitest';
+import { propagate, ALL_FORCES, ECSS_LEVELS } from '../src/astro/propagate';
+import { stateAt, elementsOf, type Elements, type ForceModel, type Spacecraft } from '../src/astro/propagate/front';
+import { propagateCowell, gcrfToTemeState, temeToGcrfState, secularRates } from '../src/astro/propagate/core';
+import { airDensity, zeroEop } from '../src/astro/propagate/density';
+import { indicesAt, indicesOver } from '../src/astro/propagate/activity';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
+import { EARTH_ROTATION_RATE } from '../src/astro/base/frames';
+
+type V3 = [number, number, number];
+const GM = EGM2008_20.gm, RF = EGM2008_20.radius, J2 = -EGM2008_20.c[3] * Math.sqrt(5), R = 6378137;
+const epoch = { a: 2460389.5, b: 0.5 };
+const sc: Spacecraft = { mass: 100, area: 1, cd: 2.2, cr: 1.3 };
+const forces: ForceModel = { ...ALL_FORCES, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate };
+const DURATION = 3 * 365.25 * 86400;
+const FIELD_ONLY = { field: { degree: 20, order: 20 }, sun: false, moon: false, radiation: false, drag: null };
+const NO_BODY = { mass: 1, srpArea: 0, cr: 0, dragArea: 0, cd: 0 };
+
+/** front.ts's dragRates for one arc of 24 points; `corr` moves each point to the corrected radius. */
+function rates(el: Elements, date: { a: number; b: number }, ind: ReturnType<typeof indicesAt>, corr: boolean) {
+  let da = 0, de = 0;
+  const n = 24, dE = (2 * Math.PI) / n;
+  for (let k = 0; k < n; k++) {
+    const E = dE * (k + 0.5);
+    const { r, v } = stateAt(el, E);
+    const rn = Math.hypot(...r);
+    let rr = r;
+    if (corr) {
+      const cE = Math.cos(E), nu = Math.atan2(Math.sqrt(1 - el.e * el.e) * Math.sin(E), cE - el.e), u = el.argp + nu;
+      const p = el.a * (1 - el.e * el.e), k2 = (J2 * RF * RF) / 2, ci = Math.cos(el.i);
+      const rk = rn * (1 - (1.5 * k2 * Math.sqrt(1 - el.e * el.e) * (3 * ci * ci - 1)) / (p * p)) + 0.5 * (k2 / p) * (1 - ci * ci) * Math.cos(2 * u);
+      rr = [(r[0] * rk) / rn, (r[1] * rk) / rn, (r[2] * rk) / rn];
+    }
+    const rho = airDensity(rr, date, ind, undefined);
+    const vr: V3 = [v[0] + EARTH_ROTATION_RATE * r[1], v[1] - EARTH_ROTATION_RATE * r[0], v[2]];
+    const vm = Math.hypot(...vr), kd = -0.5 * rho * sc.cd * (sc.area / sc.mass) * vm;
+    const ad = vr.map((x) => kd * x), w = (rn / el.a) * (dE / (2 * Math.PI));
+    const dot = v[0] * ad[0] + v[1] * ad[1] + v[2] * ad[2], vn = Math.hypot(...v);
+    da += w * ((2 * el.a * el.a) / GM) * dot;
+    const cosNu = (Math.cos(E) - el.e) / (1 - el.e * Math.cos(E));
+    de += w * ((2 * (el.e + cosNu)) / vn) * (dot / vn);
+  }
+  return { da, de };
+}
+
+/** front.ts's meanElements loop; `frac` is the share of the height a step may lose, `mid` a midpoint step. */
+function meanRun(el0: Elements, corr: boolean, frac = 0.005, mid = false): number | null {
+  let el = { ...el0 }, t = 0;
+  while (t < DURATION) {
+    const sr = secularRates(el.a, el.e, el.i);
+    const date = { a: epoch.a, b: epoch.b + t / 86400 }, jd = epoch.a + epoch.b + t / 86400;
+    let d = rates(el, date, indicesAt(forces.activity, jd), corr);
+    const margin = el.a * (1 - el.e) - R - 120e3 + 1000;
+    let h = Math.min(5 * 86400, DURATION - t);
+    if (d.da < 0) h = Math.max(60, Math.min(h, (frac * margin) / -d.da));
+    if (h > 86400) {
+      d = rates(el, date, indicesOver(forces.activity, jd, jd + h / 86400), corr);
+      if (d.da < 0) h = Math.max(60, Math.min(h, (frac * margin) / -d.da));
+    }
+    if (mid) {
+      const em = { ...el, a: el.a + (d.da * h) / 2, e: Math.max(0, el.e + (d.de * h) / 2) };
+      const ind = h > 86400 ? indicesOver(forces.activity, jd, jd + h / 86400) : indicesAt(forces.activity, jd + h / 172800);
+      d = rates(em, { a: epoch.a, b: epoch.b + (t + h / 2) / 86400 }, ind, corr);
+    }
+    el = { ...el, a: el.a + d.da * h, e: Math.max(0, Math.min(0.99, el.e + d.de * h)), raan: el.raan + sr.node * h, argp: el.argp + sr.perigee * h };
+    t += h;
+    if (el.a * (1 - el.e) - R < 120e3) return t;
+  }
+  return null;
+}
+
+/** Elements averaged over one drag-free revolution of the Cowell core (96 points; a second pass with the mean period). */
+function numericMean(r0: V3, v0: V3, ep: { a: number; b: number }): Elements {
+  const o = elementsOf(r0, v0);
+  let a = o.a, out: Elements = o;
+  for (let pass = 0; pass < 2; pass++) {
+    const T = 2 * Math.PI * Math.sqrt(a ** 3 / GM), N = 96;
+    const times = Array.from({ length: N + 1 }, (_, k) => (k * T) / N);
+    const start = temeToGcrfState({ r: { x: r0[0], y: r0[1], z: r0[2] }, v: { x: v0[0], y: v0[1], z: v0[2] } }, ep, zeroEop);
+    let sa = 0, sx = 0, sy = 0, si = 0, cnt = 0;
+    propagateCowell(start.r, start.v, ep, {
+      forces: FIELD_ONLY, body: NO_BODY, eop: zeroEop, times, recordShadow: false,
+      onState: (k: number, s: any) => {
+        if (k === N) return undefined;
+        const t = gcrfToTemeState(s, ep, zeroEop);
+        const e = elementsOf([t.r.x, t.r.y, t.r.z], [t.v.x, t.v.y, t.v.z]);
+        sa += e.a; sx += e.e * Math.cos(e.argp); sy += e.e * Math.sin(e.argp); si += e.i; cnt++;
+        return undefined;
+      },
+    } as any);
+    out = { a: sa / cnt, e: Math.hypot(sx / cnt, sy / cnt), i: si / cnt, raan: o.raan, argp: Math.atan2(sy / cnt, sx / cnt), M: 0 };
+    a = out.a;
+  }
+  return out;
+}
+
+const d = (x: number | null) => (x === null ? 'up' : (x / 86400).toFixed(1));
+const pc = (x: number | null, ref: number | null) => (x === null || ref === null ? '-' : `${((x / ref - 1) * 100).toFixed(1)} %`);
+
+it('C1 pre-check 1: four inclinations', { timeout: 3_000_000 }, () => {
+  for (const incDeg of [0.5, 28.5, 51.6, 98]) {
+    const s0 = stateAt({ a: R + 400e3, e: 0, i: (incDeg * Math.PI) / 180, raan: 0, argp: 0, M: 0 }, 0);
+    const cow = propagate(s0.r, s0.v, epoch, { method: 'cowell', duration: DURATION, forces, spacecraft: sc }).lifetime;
+    const today = propagate(s0.r, s0.v, epoch, { method: 'mean', duration: DURATION, forces, spacecraft: sc }).lifetime;
+    const m = numericMean(s0.r, s0.v, epoch);
+    const B = meanRun(m, false), C = meanRun(m, true), Cm = meanRun(m, true, 0.005, true);
+    console.log(`PRE i ${incDeg}: cowell ${d(cow)}  today ${d(today)} (${pc(today, cow)})  mean a - R ${((m.a - R) / 1e3).toFixed(2)} km, e ${m.e.toExponential(2)}  B ${d(B)} (${pc(B, cow)})  C ${d(C)} (${pc(C, cow)})  C midpoint ${d(Cm)} (${pc(Cm, cow)})`);
+  }
+});
+
+it('C1 pre-check 2: five points of one revolution at 51.6 deg, and the step', { timeout: 3_000_000 }, () => {
+  const a = R + 400e3;
+  const s0 = stateAt({ a, e: 0, i: (51.6 * Math.PI) / 180, raan: 0, argp: 0, M: 0 }, 0);
+  const T = 2 * Math.PI * Math.sqrt(a ** 3 / GM);
+  const times = [0, 1, 2, 3, 4].map((k) => (k * T) / 5);
+  const start = temeToGcrfState({ r: { x: s0.r[0], y: s0.r[1], z: s0.r[2] }, v: { x: s0.v[0], y: s0.v[1], z: s0.v[2] } }, epoch, zeroEop);
+  const states: { r: V3; v: V3; ep: { a: number; b: number } }[] = [];
+  propagateCowell(start.r, start.v, epoch, {
+    forces: FIELD_ONLY, body: NO_BODY, eop: zeroEop, times, recordShadow: false,
+    onState: (k: number, s: any) => {
+      const ep = { a: epoch.a, b: epoch.b + times[k] / 86400 };
+      const t = gcrfToTemeState(s, ep, zeroEop);
+      states.push({ r: [t.r.x, t.r.y, t.r.z], v: [t.v.x, t.v.y, t.v.z], ep });
+      return undefined;
+    },
+  } as any);
+  for (const [k, st] of states.entries()) {
+    const m = numericMean(st.r, st.v, st.ep);
+    console.log(`PRE point ${k}: mean a - R ${((m.a - R) / 1e3).toFixed(3)} km, e ${m.e.toExponential(3)}  C ${d(meanRun(m, true))}  C step/5 ${d(meanRun(m, true, 0.001))}  C midpoint ${d(meanRun(m, true, 0.005, true))}  C midpoint step/5 ${d(meanRun(m, true, 0.001, true))}`);
+  }
+});
