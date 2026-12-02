@@ -233,6 +233,34 @@ describe('astro reference frames', () => {
     }
   });
 
+  it('the velocity of gcrfToItrfState at 7,000 km and at 42,164 km: its error grows with the radius, at 1.5e-11 per second', () => {
+    // The reference is the centred difference over 1 s of the module's own position transform (framesAt at +-0.5 s, the
+    // point moving uniformly in GCRF), as in the case above. It tests the velocity formula against the position formula,
+    // not against ERFA (the fixture holds matrices at its instants, not a chain that can be differenced). The velocity
+    // formula takes the rotation as the constant EARTH_ROTATION_RATE, which is not the rate of the sidereal angle with
+    // precession (about 7e-12 per second smaller in effect), so the error is a rate times the radius: bound 1.5e-11 s^-1
+    // times the radius. Measured 2026-12-02 (PA-T), worst over the 25 instants, 3 directions, at rest and moving:
+    // 8.2e-5 m/s at 7,000 km (1.17e-11 s^-1) and 4.7e-4 m/s at 42,164 km (1.11e-11 s^-1; the audit: 4.4e-4).
+    const half = 0.5 / 86400;
+    const d = vec([0.6, 0.1, -0.4]);
+    for (const [radius, speed] of [[7.0e6, 7500], [42164e3, 3075]]) {
+      for (const direction of DIRECTIONS) {
+        const r = scale(unit(direction), radius);
+        const v = scale(unit(add(d, r, -dot(d, r) / dot(r, r))), speed);
+        for (const s of [{ r, v: { x: 0, y: 0, z: 0 } }, { r, v }] as State[]) {
+          for (const i of I) {
+            const u = J(i.utc);
+            const out = gcrfToItrfState(framesAt(u, eop), s);
+            const after = framesAt({ a: u.a, b: u.b + half }, eop);
+            const before = framesAt({ a: u.a, b: u.b - half }, eop);
+            const numeric = add(mv(after.gcrfToItrf, add(s.r, s.v, 0.5)), mv(before.gcrfToItrf, add(s.r, s.v, -0.5)), -1);
+            expect(dist(out.v, numeric), `${i.date} radius ${radius} m, |v| = ${norm(s.v)}`).toBeLessThanOrEqual(1.5e-11 * radius);
+          }
+        }
+      }
+    }
+  });
+
   it('matrices are rotations', () => {
     let n = 0;
     for (const i of I) {
