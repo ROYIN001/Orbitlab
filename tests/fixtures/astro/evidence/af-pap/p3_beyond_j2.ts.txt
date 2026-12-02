@@ -1,0 +1,40 @@
+// Evidence of PA-P Task 1 (docs/development/reports/PA-P-propagator.md), kept as text so that the typecheck does
+// not read it. To run: copy p3_beyond_j2.ts.txt to tests/zz-papp-feas3.test.ts (and proto.ts.txt to tests/probe/papp/proto.ts), run
+//   npx vitest run tests/zz-papp-feas3.test.ts --disableConsoleIntercept
+// and delete the copies. P3: the spread of a(degree 20) − a(J2) at eight instants (report §5, first columns).
+import { it } from 'vitest';
+import { stateAt, elementsOf, type Elements } from '../src/astro/propagate/front';
+import { propagateCowell, temeToGcrfState, gcrfToTemeState } from '../src/astro/propagate/core';
+import { zeroEop } from '../src/astro/propagate/density';
+import { fieldOnly, NO_BODY, GM, R, type V3 } from './probe/papp/proto';
+
+const epoch = { a: 2460389.5, b: 0.5 };
+const DEG = Math.PI / 180;
+
+function run(s0: { r: V3; v: V3 }, times: number[], deg: number, ord: number): { r: V3; v: V3 }[] {
+  const st = temeToGcrfState({ r: { x: s0.r[0], y: s0.r[1], z: s0.r[2] }, v: { x: s0.v[0], y: s0.v[1], z: s0.v[2] } }, epoch, zeroEop);
+  const out: { r: V3; v: V3 }[] = [];
+  propagateCowell(st.r, st.v, epoch, {
+    forces: fieldOnly(deg, ord), body: NO_BODY, eop: zeroEop, times, recordShadow: false,
+    onState: (_k, s) => { const t = gcrfToTemeState(s, epoch, zeroEop); out.push({ r: [t.r.x, t.r.y, t.r.z], v: [t.v.x, t.v.y, t.v.z] }); return undefined; },
+  });
+  return out;
+}
+const evec = (s: { r: V3; v: V3 }) => {
+  const { r, v } = s; const rn = Math.hypot(...r), v2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2, rv = r[0] * v[0] + r[1] * v[1] + r[2] * v[2];
+  return [0, 1, 2].map((k) => ((v2 - GM / rn) * r[k] - rv * v[k]) / GM);
+};
+
+it('P3: what a perfect J2-only conversion leaves at eight instants', { timeout: 3_000_000 }, () => {
+  for (const [hKm, e, iDeg] of [[400, 0, 0.5], [400, 0, 28.5], [400, 0, 51.6], [400, 0, 98], [300, 0, 51.6], [550, 0, 51.6], [300, 0.02, 51.6]] as const) {
+    const el0: Elements = { a: (R + hKm * 1e3) / (1 - e), e, i: iDeg * DEG, raan: 0, argp: 0, M: 0 };
+    const s0 = stateAt(el0, 0);
+    const T = 2 * Math.PI * Math.sqrt(el0.a ** 3 / GM);
+    const times = Array.from({ length: 9 }, (_, k) => (k * T) / 8);
+    const full = run(s0, times, 20, 20).slice(0, 8), zon = run(s0, times, 20, 0).slice(0, 8), j2 = run(s0, times, 2, 0).slice(0, 8);
+    const sp = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+    const da = (A: typeof full) => A.map((s, k) => elementsOf(s.r, s.v).a - elementsOf(j2[k].r, j2[k].v).a);
+    const de = (A: typeof full) => { const d = A.map((s, k) => { const p = evec(s), q = evec(j2[k]); return [p[0] - q[0], p[1] - q[1], p[2] - q[2]]; }); let m = 0; for (const x of d) for (const y of d) m = Math.max(m, Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])); return m; };
+    console.log(`h ${hKm} e ${e} i ${iDeg}: spread of a(deg20x20) - a(J2) ${sp(da(full)).toFixed(1)} m, of a(zonal 20) - a(J2) ${sp(da(zon)).toFixed(1)} m; e-vector ${de(full).toExponential(2)} (zonal ${de(zon).toExponential(2)})`);
+  }
+});

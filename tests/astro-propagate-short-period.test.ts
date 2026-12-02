@@ -21,6 +21,9 @@
  *   and five times the reference's own spread, of J2·R²/p; table in docs/development/reports/PA-P-propagator.md). The
  *   drift is the second-order along-track error that first-order secular rates leave whatever the short-period map (up
  *   to 9.3 % of the term after one revolution near the equator; 14.6 J2² (R/a)⁴ of the mean motion in closed form).
+ *   By the orchestrating session's ruling of 2026-12-02, a part is judged on an orbit only where an ideal first-order
+ *   theory (the core's own positions turned by the measured errors of the first-order rates; p1-ideal.json, made by
+ *   make_p1_ideal.mjs with the core alone) leaves at most half the bound; the radial part must be judged on every orbit.
  * - P2: the state round trip oscFromMean(meanFromOsc(r, v)) on P1's grid, four mean anomalies per orbit: 2e-3 m,
  *   2e-6 m/s.
  * - P3 (`meanFromOsc` at eight instants of one drag-free revolution, on the 400 km circle at 0.5°, 51.6° and 98° and
@@ -46,6 +49,7 @@ import { zeroEop } from '../src/astro/propagate/density';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import type { Jd2 } from '../src/astro/base/time';
 import nature from './fixtures/astro/propagate/nature.json';
+import p1Ideal from './fixtures/astro/propagate/p1-ideal.json';
 
 const GM = EGM2008_20.gm, RF = EGM2008_20.radius, J2 = -EGM2008_20.c[3] * Math.sqrt(5);
 const DEG = Math.PI / 180, TWO_PI = 2 * Math.PI;
@@ -108,6 +112,17 @@ const GRID: Elements[] = (() => {
   }
   return out;
 })();
+/**
+ * What an ideal first-order theory leaves in each of P1's parts on each orbit of the grid (p1-ideal.json, made by
+ * make_p1_ideal.mjs with the core alone, before the module): the orchestrating session's ruling of 2026-12-02.
+ */
+interface IdealParts { radial: number; cross: number; along: number; drift: number }
+const IDEAL = (p1Ideal as unknown as { orbits: { elements: Elements; ideal: IdealParts }[] }).orbits;
+const idealOf = (el: Elements): IdealParts => {
+  const o = IDEAL.find((x) => (['a', 'e', 'i', 'raan', 'argp', 'M'] as const).every((k) => x.elements[k] === el[k]));
+  if (!o) throw new Error(`p1-ideal.json has no orbit ${JSON.stringify(el)}`);
+  return o.ideal;
+};
 const label = (el: Elements): string => `a ${(el.a / 1e3).toFixed(0)} km, e ${el.e}, i ${(el.i / DEG).toFixed(2)}°, ω ${(el.argp / DEG).toFixed(0)}°`;
 
 /**
@@ -224,24 +239,37 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
     for (const iDeg of [0.01, 63.4, 179]) expect(has((el) => Math.abs(el.i - iDeg * DEG) < 1e-12), `i ${iDeg}°`).toBe(true);
     expect(GRID.every((el) => el.a * (1 - el.e) - R_HEIGHT > 150e3)).toBe(true);
     expect(GRID).toHaveLength(342);
+    // p1-ideal.json holds the same orbits, in the same order, bit for bit
+    expect(IDEAL.map((o) => o.elements)).toEqual(GRID);
   });
 
   it('P1: oscFromMean against one drag-free revolution of the Cowell core under J2 alone (radial, cross-track, along-track less a fitted drift)', { timeout: 1_800_000 }, () => {
     const left: string[] = [];
-    let worstShare = 0;
+    const notJudged: string[] = [];
+    let worstShare = 0, counted = 0;
     for (const el of GRID) {
       const spread = referenceSpread(el);
       const share = p1Share(spread.share);
       const term = termSize(el);
       if (share > 0.1) { left.push(`${label(el)}: share ${(100 * share).toFixed(1)} %`); continue; }
+      // the ruling of 2026-12-02: a part is judged only where an ideal first-order theory leaves at most half the bound
+      // there (p1-ideal.json, made with the core alone); the radial part on every orbit
+      const ideal = idealOf(el);
+      const bound = share * term;
+      expect(ideal.radial, `P1 ${label(el)}: the radial part must stay judged`).toBeLessThanOrEqual(0.5 * bound);
+      const judged = { radial: true, cross: ideal.cross <= 0.5 * bound, along: ideal.along <= 0.5 * bound };
+      for (const part of ['cross', 'along'] as const) if (!judged[part]) notJudged.push(`${label(el)}: ${part} (ideal ${(100 * ideal[part] / bound).toFixed(1)} % of the bound)`);
+      counted += 1 + Number(judged.cross) + Number(judged.along);
       const m = p1Miss(el);
-      worstShare = Math.max(worstShare, m.radial / term, m.cross / term, m.along / term);
+      worstShare = Math.max(worstShare, m.radial / term, judged.cross ? m.cross / term : 0, judged.along ? m.along / term : 0);
       const pc = (x: number) => `${x.toFixed(1)} m (${(100 * x / term).toFixed(2)} %)`;
-      console.log(`P1 ${label(el)}: reference spread a ${(100 * spread.a).toFixed(3)} %, e ${(100 * spread.e).toFixed(3)} %, i ${(100 * spread.i).toFixed(3)} %; bound ${(100 * share).toFixed(2)} % of ${term.toFixed(0)} m = ${(share * term).toFixed(1)} m; radial ${pc(m.radial)}, cross-track ${pc(m.cross)}, along-track less the drift ${pc(m.along)}; drift removed over the revolution ${pc(Math.abs(m.drift))}`);
-      expect(m.radial, `P1 ${label(el)}: radial`).toBeLessThanOrEqual(share * term);
-      expect(m.cross, `P1 ${label(el)}: cross-track`).toBeLessThanOrEqual(share * term);
-      expect(m.along, `P1 ${label(el)}: along-track less the fitted drift`).toBeLessThanOrEqual(share * term);
+      console.log(`P1 ${label(el)}: reference spread a ${(100 * spread.a).toFixed(3)} %, e ${(100 * spread.e).toFixed(3)} %, i ${(100 * spread.i).toFixed(3)} %; bound ${(100 * share).toFixed(2)} % of ${term.toFixed(0)} m = ${bound.toFixed(1)} m; radial ${pc(m.radial)}, cross-track ${pc(m.cross)}${judged.cross ? '' : ' (not judged)'}, along-track less the drift ${pc(m.along)}${judged.along ? '' : ' (not judged)'}; drift removed over the revolution ${pc(Math.abs(m.drift))}`);
+      expect(m.radial, `P1 ${label(el)}: radial`).toBeLessThanOrEqual(bound);
+      if (judged.cross) expect(m.cross, `P1 ${label(el)}: cross-track`).toBeLessThanOrEqual(bound);
+      if (judged.along) expect(m.along, `P1 ${label(el)}: along-track less the fitted drift`).toBeLessThanOrEqual(bound);
     }
+    console.log(`P1: ${counted} orbit-parts judged of ${3 * GRID.length}; not judged: ${notJudged.length ? notJudged.join('; ') : 'none'}`);
+    expect(counted + notJudged.length + 3 * left.length).toBe(3 * GRID.length);
     console.log(`P1: worst ${(100 * worstShare).toFixed(2)} % of the term; left out (share above 10 %): ${left.length ? left.join('; ') : 'none'}`);
   });
 

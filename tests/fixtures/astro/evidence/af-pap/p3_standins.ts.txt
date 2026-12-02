@@ -1,0 +1,32 @@
+// Evidence of PA-P Task 1 (docs/development/reports/PA-P-propagator.md), kept as text so that the typecheck does
+// not read it. To run: copy p3_standins.ts.txt to tests/zz-papp-p3.test.ts (and proto.ts.txt to tests/probe/papp/proto.ts), run
+//   npx vitest run tests/zz-papp-p3.test.ts --disableConsoleIntercept
+// and delete the copies. P3: identity, full-field and J2-alone numerical averages at eight instants (report §3, §5).
+import { it } from 'vitest';
+import { elementsOf, type Elements } from '../src/astro/propagate/front';
+import { propagateCowell, temeToGcrfState, gcrfToTemeState } from '../src/astro/propagate/core';
+import { zeroEop } from '../src/astro/propagate/density';
+import { numericMean, fieldOnly, NO_BODY, GM, type V3 } from './probe/papp/proto';
+import nature from './fixtures/astro/propagate/nature.json';
+
+const EPOCH = { a: 2460389.5, b: 0.5 };
+it('P3 stand-ins', { timeout: 600_000 }, () => {
+  for (const o of nature.orbits as any[]) {
+    const el = o.elements as Elements;
+    const T = 2 * Math.PI * Math.sqrt(el.a ** 3 / GM);
+    const times = Array.from({ length: 9 }, (_, k) => (k * T) / 8);
+    const st = temeToGcrfState({ r: { x: o.r0[0], y: o.r0[1], z: o.r0[2] }, v: { x: o.v0[0], y: o.v0[1], z: o.v0[2] } }, EPOCH, zeroEop);
+    const s: { r: V3; v: V3; ep: { a: number; b: number } }[] = [];
+    propagateCowell(st.r, st.v, EPOCH, { forces: fieldOnly(20, 20), body: NO_BODY, eop: zeroEop, times, recordShadow: false,
+      onState: (k, x) => { if (k === 8) return undefined; const ep = { a: EPOCH.a, b: EPOCH.b + times[k] / 86400 }; const t = gcrfToTemeState(x, ep, zeroEop); s.push({ r: [t.r.x, t.r.y, t.r.z], v: [t.v.x, t.v.y, t.v.z], ep }); return undefined; } });
+    const fig = (ms: Elements[]) => {
+      const as = ms.map((m) => m.a); const ev = ms.map((m) => [m.e * Math.cos(m.argp), m.e * Math.sin(m.argp)]);
+      let se = 0; for (const p of ev) for (const q of ev) se = Math.max(se, Math.hypot(p[0] - q[0], p[1] - q[1]));
+      return `a ${(Math.max(...as) - Math.min(...as)).toFixed(1)} m, e-vector ${se.toExponential(2)}`;
+    };
+    const full = s.map((x) => numericMean(x.r, x.v, x.ep));
+    const j2 = s.map((x) => numericMean(x.r, x.v, x.ep, 2, 0));
+    const osc = s.map((x) => elementsOf(x.r, x.v));
+    console.log(`P3SI ${o.id}: identity ${fig(osc)} | numeric, full field, own epoch ${fig(full)} | numeric, J2 alone ${fig(j2)}`);
+  }
+});
