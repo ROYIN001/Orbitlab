@@ -4,7 +4,7 @@
 //
 // How it is run, from the repository's root (node_modules present):
 //   node tests/fixtures/astro/propagate/make_p1_ideal.mjs
-// It bundles src/astro/propagate with the repository's rolldown, as make_nature.mjs does. About five minutes.
+// It bundles core.ts, front.ts and density.ts of src/astro/propagate with the repository's rolldown, as make_nature.mjs does. About five minutes.
 // Nothing is random.
 //
 // For each orbit (the grid's mean elements, in the test's order):
@@ -19,7 +19,8 @@
 //      (first-order rate − true rate of u) · t and about the Earth's axis by (first-order − true node rate) · t. This is
 //      what a module with an exact short-period map, carried by the plan's first-order rates, would give;
 //   4. P1's decomposition of that ideal theory against the core's own positions, as the test does it (radial,
-//      cross-track, along-track less c·t fitted through zero): the largest |part| over the instants, metres.
+//      cross-track, along-track less c·t fitted through zero): the largest |part| over the instants, metres, and the
+//      largest |part| / max(1, (p / r_k)³) over the instants (the local scale of the term; ruling of 2026-12-02).
 // Also the reference's spread share, as the test computes it (`referenceSpread`), so that the counts can be printed.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -30,14 +31,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(here, '../../../..');
 const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
-const dirty = execFileSync('git', ['status', '--porcelain', '--', 'src'], { cwd: ROOT, encoding: 'utf8' }).trim();
+// The bundle reads core.ts, front.ts and density.ts of src/astro/propagate and what they import, never index.ts or
+// short-period.ts (the module under test); those two may hold uncommitted work and are not read.
+const NOT_READ = ['src/astro/propagate/index.ts', 'src/astro/propagate/short-period.ts'];
+const dirty = execFileSync('git', ['status', '--porcelain', '--', 'src', ...NOT_READ.map((f) => `:(exclude)${f}`)], { cwd: ROOT, encoding: 'utf8' }).trim();
 if (dirty) throw new Error(`src has uncommitted changes; the fixture must come from a commit:\n${dirty}`);
 
 const scratch = mkdtempSync(join(tmpdir(), 'make-p1-ideal-'));
 const entry = join(scratch, 'entry.ts');
 const at = (p) => JSON.stringify(resolve(ROOT, p));
 writeFileSync(entry, [
-  `export * from ${at('src/astro/propagate/index.ts')};`,
+  `export { propagateCowell, gcrfToTemeState, temeToGcrfState } from ${at('src/astro/propagate/core.ts')};`,
+  `export { elementsOf, stateAt } from ${at('src/astro/propagate/front.ts')};`,
   `export { zeroEop } from ${at('src/astro/propagate/density.ts')};`,
   `export { EGM2008_20 } from ${at('src/astro/base/egm2008-20.ts')};`,
 ].join('\n'));
@@ -143,17 +148,24 @@ function numericStart(m) {
   }
   return keplerState(x);
 }
-function decompose(ref, theory, times) {
+/** The local scale of the term at a distance r (the ruling of 2026-12-02 on P1 and P11): max(1, (p / r)³). */
+const localScale = (pSemi, r) => Math.max(1, (pSemi / r) ** 3);
+function decompose(ref, theory, times, pSemi) {
   const parts = ref.map((s, k) => {
     const rh = unit(s.r), hh = unit(cross3(s.r, s.v)), th = cross3(hh, rh);
     const d = [theory[k][0] - s.r[0], theory[k][1] - s.r[1], theory[k][2] - s.r[2]];
-    return { radial: dot3(d, rh), cross: dot3(d, hh), along: dot3(d, th), t: times[k] };
+    return { radial: dot3(d, rh), cross: dot3(d, hh), along: dot3(d, th), t: times[k], scale: localScale(pSemi, Math.hypot(...s.r)) };
   });
   let st = 0, tt = 0; for (const p of parts) { st += p.along * p.t; tt += p.t * p.t; }
   const c = st / tt;
   let radial = 0, cr = 0, along = 0;
-  for (const p of parts) { radial = Math.max(radial, Math.abs(p.radial)); cr = Math.max(cr, Math.abs(p.cross)); along = Math.max(along, Math.abs(p.along - c * p.t)); }
-  return { radial, cross: cr, along, drift: c * times[times.length - 1] };
+  const local = { radial: 0, cross: 0, along: 0 };
+  for (const p of parts) {
+    const ra = Math.abs(p.radial), cx = Math.abs(p.cross), al = Math.abs(p.along - c * p.t);
+    radial = Math.max(radial, ra); cr = Math.max(cr, cx); along = Math.max(along, al);
+    local.radial = Math.max(local.radial, ra / p.scale); local.cross = Math.max(local.cross, cx / p.scale); local.along = Math.max(local.along, al / p.scale);
+  }
+  return { radial, cross: cr, along, drift: c * times[times.length - 1], local };
 }
 
 const orbits = [];
@@ -186,7 +198,7 @@ for (const [n, el] of GRID.entries()) {
     const turned = rot(s.r, unit(cross3(s.r, s.v)), dU * times[k]);
     return dN === 0 ? turned : rot(turned, [0, 0, 1], dN * times[k]);
   });
-  const f = decompose(one.slice(1), ideal.slice(1), times.slice(1));
+  const f = decompose(one.slice(1), ideal.slice(1), times.slice(1), el.a * (1 - el.e * el.e));
   const share = referenceShare(el);
   const bound = Math.max(0.02, 5 * share) * termSize(el);
   orbits.push({ elements: el, term: termSize(el), bound, ideal: f });
@@ -195,14 +207,14 @@ for (const [n, el] of GRID.entries()) {
 let judged = 0;
 const out3 = [];
 for (const o of orbits) for (const part of ['radial', 'cross', 'along']) {
-  if (o.ideal[part] <= 0.5 * o.bound) judged++;
-  else out3.push(`${(o.elements.a / 1e3).toFixed(0)} km e ${o.elements.e} i ${(o.elements.i / DEG).toFixed(2)} w ${(o.elements.argp / DEG).toFixed(0)}: ${part} ${(100 * o.ideal[part] / o.bound).toFixed(1)} % of the bound`);
+  if (o.ideal.local[part] <= 0.5 * o.bound) judged++;
+  else out3.push(`${(o.elements.a / 1e3).toFixed(0)} km e ${o.elements.e} i ${(o.elements.i / DEG).toFixed(2)} w ${(o.elements.argp / DEG).toFixed(0)}: ${part} ${(100 * o.ideal.local[part] / o.bound).toFixed(1)} % of the local bound`);
 }
-const radialWorst = Math.max(...orbits.map((o) => o.ideal.radial / o.bound));
+const radialWorst = Math.max(...orbits.map((o) => o.ideal.local.radial / o.bound));
 console.log(`judged ${judged} of ${3 * orbits.length}; radial worst ${(100 * radialWorst).toFixed(3)} % of the bound; not judged:\n${out3.join('\n')}`);
 
 const file = {
-  about: 'P1\'s ideal remainders (tests/astro-propagate-short-period.test.ts; the orchestrating session\'s ruling of 2026-12-02): for each orbit of P1\'s grid, in the test\'s order, the largest radial, cross-track and along-track-less-the-fitted-drift parts, metres, that an ideal first-order theory leaves against the Cowell core under J2 alone over one revolution at 24 instants (the core\'s own positions turned about the orbit normal and the Earth\'s axis by the measured errors of the first-order secular rates), with `drift` the along-track drift the fit removes, m; made by make_p1_ideal.mjs beside this file with the core alone at commit `base`, before the module. `term` is J2·R²/p, m, and `bound` the per-orbit bound the test computes (max(2 %, 5 × the reference\'s spread) of the term), m, both for information: the test computes its own bound. A part is judged on an orbit only where its ideal remainder is at most half the bound; the radial part on every orbit.',
+  about: 'P1\'s ideal remainders (tests/astro-propagate-short-period.test.ts; the orchestrating session\'s ruling of 2026-12-02): for each orbit of P1\'s grid, in the test\'s order, the largest radial, cross-track and along-track-less-the-fitted-drift parts, metres, that an ideal first-order theory leaves against the Cowell core under J2 alone over one revolution at 24 instants (the core\'s own positions turned about the orbit normal and the Earth\'s axis by the measured errors of the first-order secular rates), with `drift` the along-track drift the fit removes, m, and `local` the largest over the instants of each part divided by the local scale max(1, (p / r_k)³) there (r_k the core\'s distance from the centre, p of the grid\'s mean elements; the ruling of 2026-12-02 on the local scale); made by make_p1_ideal.mjs beside this file with the core alone at commit `base`, before the module. `term` is J2·R²/p, m, and `bound` the per-orbit bound the test computes (max(2 %, 5 × the reference\'s spread) of the term), m, both for information: the test computes its own bound. A part is judged on an orbit only where `local` is at most half the bound (instant by instant: at no instant does the ideal remainder pass half the local bound there); the radial part on every orbit.',
   base, orbits,
 };
 writeFileSync(resolve(here, 'p1-ideal.json'), JSON.stringify(file, null, 1) + '\n');

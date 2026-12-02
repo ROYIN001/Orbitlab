@@ -24,6 +24,9 @@
  *   By the orchestrating session's ruling of 2026-12-02, a part is judged on an orbit only where an ideal first-order
  *   theory (the core's own positions turned by the measured errors of the first-order rates; p1-ideal.json, made by
  *   make_p1_ideal.mjs with the core alone) leaves at most half the bound; the radial part must be judged on every orbit.
+ *   By a further ruling of the same day the bound is local: at instant k it is the orbit's share × J2·R²/p ×
+ *   max(1, (p / r_k)³), r_k the core's distance from the centre (the first-order term grows as (a/r)³ near the perigee
+ *   of an eccentric orbit); the leave-out rule uses the same local bound, instant by instant.
  * - P2: the state round trip oscFromMean(meanFromOsc(r, v)) on P1's grid, four mean anomalies per orbit: 2e-3 m,
  *   2e-6 m/s.
  * - P3 (`meanFromOsc` at eight instants of one drag-free revolution, on the 400 km circle at 0.5°, 51.6° and 98° and
@@ -31,7 +34,7 @@
  *   mean eccentricity vector, turned back by the first-order perigee rate, within 2e-5; (b) under the field to degree
  *   20, the mean a within max(50 m, 1.5 S), S the spread of a(degree 20) − a(J2) measured here with the core.
  * - P11: `radiusShortPeriod(el, E)` against |oscFromMean(el at the mean anomaly of E).r| − a(1 − e cos E), P1's grid
- *   at eight anomalies: 2 % of J2·R²/p.
+ *   at eight anomalies: 2 % of J2·R²/p × max(1, (p / r)³), r = a(1 − e cos E) (the ruling of 2026-12-02).
  * - P7, second half: with J2 = 0, `oscFromMean` is the Kepler state of its elements and `meanFromOsc` the elements of
  *   its state (1e-6 m, 1e-9 m/s); `radiusShortPeriod` is then 0 to 1e-6 m.
  * - P9: a non-finite number at any argument position gives NaN in every number returned, and nothing throws.
@@ -116,7 +119,8 @@ const GRID: Elements[] = (() => {
  * What an ideal first-order theory leaves in each of P1's parts on each orbit of the grid (p1-ideal.json, made by
  * make_p1_ideal.mjs with the core alone, before the module): the orchestrating session's ruling of 2026-12-02.
  */
-interface IdealParts { radial: number; cross: number; along: number; drift: number }
+interface Parts { radial: number; cross: number; along: number }
+interface IdealParts extends Parts { drift: number; local: Parts }
 const IDEAL = (p1Ideal as unknown as { orbits: { elements: Elements; ideal: IdealParts }[] }).orbits;
 const idealOf = (el: Elements): IdealParts => {
   const o = IDEAL.find((x) => (['a', 'e', 'i', 'raan', 'argp', 'M'] as const).every((k) => x.elements[k] === el[k]));
@@ -200,35 +204,40 @@ const unit = (p: V3): V3 => { const n = Math.hypot(...p); return [p[0] / n, p[1]
  * reference's at each instant t_k, in the reference orbit's own frame there (radial r/|r|, cross-track the angular
  * momentum's direction, along-track the third); the along-track part less c·t_k, with c fitted by least squares
  * through zero at the start over the instants (c = Σ along_k t_k / Σ t_k²). Returns the largest |radial|, |cross-track|
- * and |along-track − c t| over the instants, m, and c·T (the drift removed over the span), m.
+ * and |along-track − c t| over the instants, m; c·T (the drift removed over the span), m; and `local`, the largest of
+ * each part divided by the local scale of the term at that instant, max(1, (p / r_k)³), r_k the reference's distance
+ * from the centre (the orchestrating session's ruling of 2026-12-02: the bound at instant k is share · J2·R²/p · that
+ * scale, so a part meets its bound at every instant exactly when its `local` is within share · J2·R²/p).
  */
-function decompose(ref: { r: V3; v: V3 }[], theory: V3[], times: number[]): { radial: number; cross: number; along: number; drift: number } {
+const localScale = (p: number, r: number): number => Math.max(1, (p / r) ** 3);
+function decompose(ref: { r: V3; v: V3 }[], theory: V3[], times: number[], p: number): Parts & { drift: number; local: Parts } {
   const parts = ref.map((s, k) => {
     const rh = unit(s.r), hh = unit(cross3(s.r, s.v)), th = cross3(hh, rh);
     const d: V3 = [theory[k][0] - s.r[0], theory[k][1] - s.r[1], theory[k][2] - s.r[2]];
-    return { radial: dot3(d, rh), cross: dot3(d, hh), along: dot3(d, th), t: times[k] };
+    return { radial: dot3(d, rh), cross: dot3(d, hh), along: dot3(d, th), t: times[k], scale: localScale(p, Math.hypot(...s.r)) };
   });
   let st = 0, tt = 0;
-  for (const p of parts) { st += p.along * p.t; tt += p.t * p.t; }
+  for (const q of parts) { st += q.along * q.t; tt += q.t * q.t; }
   const c = st / tt;
   let radial = 0, cross = 0, along = 0;
-  for (const p of parts) {
-    radial = Math.max(radial, Math.abs(p.radial));
-    cross = Math.max(cross, Math.abs(p.cross));
-    along = Math.max(along, Math.abs(p.along - c * p.t));
+  const local: Parts = { radial: 0, cross: 0, along: 0 };
+  for (const q of parts) {
+    const ra = Math.abs(q.radial), cx = Math.abs(q.cross), al = Math.abs(q.along - c * q.t);
+    radial = Math.max(radial, ra); cross = Math.max(cross, cx); along = Math.max(along, al);
+    local.radial = Math.max(local.radial, ra / q.scale); local.cross = Math.max(local.cross, cx / q.scale); local.along = Math.max(local.along, al / q.scale);
   }
-  return { radial, cross, along, drift: c * times[times.length - 1] };
+  return { radial, cross, along, drift: c * times[times.length - 1], local };
 }
 
 /** P1 on one orbit: one revolution of the core from oscFromMean(el), the theory carried by the first-order rates, at the 24 instants k T / 24, k = 1 to 24. */
-function p1Miss(el: Elements): { radial: number; cross: number; along: number; drift: number } {
+function p1Miss(el: Elements): Parts & { drift: number; local: Parts } {
   const start = oscFromMean(el);
   const rates = secularRates(el);
   const T = TWO_PI / rates.anomaly;
   const times = Array.from({ length: 25 }, (_, k) => (k * T) / 24);
   const states = cowellStates(start.r, start.v, EPOCH, times, fieldOnly(2, 0));
   const theory = times.map((t) => oscFromMean({ ...el, raan: el.raan + rates.node * t, argp: el.argp + rates.perigee * t, M: el.M + rates.anomaly * t }).r);
-  return decompose(states.slice(1), theory.slice(1), times.slice(1));
+  return decompose(states.slice(1), theory.slice(1), times.slice(1), el.a * (1 - el.e * el.e));
 }
 
 describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up §3.3, PA-P)', () => {
@@ -252,25 +261,26 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
       const share = p1Share(spread.share);
       const term = termSize(el);
       if (share > 0.1) { left.push(`${label(el)}: share ${(100 * share).toFixed(1)} %`); continue; }
-      // the ruling of 2026-12-02: a part is judged only where an ideal first-order theory leaves at most half the bound
-      // there (p1-ideal.json, made with the core alone); the radial part on every orbit
-      const ideal = idealOf(el);
+      // the rulings of 2026-12-02: the bound at instant k is share · J2·R²/p · max(1, (p / r_k)³) (`local` divides each part
+      // by that scale, so it is held to share · J2·R²/p); a part is judged only where an ideal first-order theory leaves at
+      // most half that local bound at every instant (p1-ideal.json, made with the core alone); the radial part on every orbit
+      const ideal = idealOf(el).local;
       const bound = share * term;
       expect(ideal.radial, `P1 ${label(el)}: the radial part must stay judged`).toBeLessThanOrEqual(0.5 * bound);
       const judged = { radial: true, cross: ideal.cross <= 0.5 * bound, along: ideal.along <= 0.5 * bound };
-      for (const part of ['cross', 'along'] as const) if (!judged[part]) notJudged.push(`${label(el)}: ${part} (ideal ${(100 * ideal[part] / bound).toFixed(1)} % of the bound)`);
+      for (const part of ['cross', 'along'] as const) if (!judged[part]) notJudged.push(`${label(el)}: ${part} (ideal ${(100 * ideal[part] / bound).toFixed(1)} % of the local bound)`);
       counted += 1 + Number(judged.cross) + Number(judged.along);
       const m = p1Miss(el);
-      worstShare = Math.max(worstShare, m.radial / term, judged.cross ? m.cross / term : 0, judged.along ? m.along / term : 0);
+      worstShare = Math.max(worstShare, m.local.radial / term, judged.cross ? m.local.cross / term : 0, judged.along ? m.local.along / term : 0);
       const pc = (x: number) => `${x.toFixed(1)} m (${(100 * x / term).toFixed(2)} %)`;
-      console.log(`P1 ${label(el)}: reference spread a ${(100 * spread.a).toFixed(3)} %, e ${(100 * spread.e).toFixed(3)} %, i ${(100 * spread.i).toFixed(3)} %; bound ${(100 * share).toFixed(2)} % of ${term.toFixed(0)} m = ${bound.toFixed(1)} m; radial ${pc(m.radial)}, cross-track ${pc(m.cross)}${judged.cross ? '' : ' (not judged)'}, along-track less the drift ${pc(m.along)}${judged.along ? '' : ' (not judged)'}; drift removed over the revolution ${pc(Math.abs(m.drift))}`);
-      expect(m.radial, `P1 ${label(el)}: radial`).toBeLessThanOrEqual(bound);
-      if (judged.cross) expect(m.cross, `P1 ${label(el)}: cross-track`).toBeLessThanOrEqual(bound);
-      if (judged.along) expect(m.along, `P1 ${label(el)}: along-track less the fitted drift`).toBeLessThanOrEqual(bound);
+      console.log(`P1 ${label(el)}: reference spread a ${(100 * spread.a).toFixed(3)} %, e ${(100 * spread.e).toFixed(3)} %, i ${(100 * spread.i).toFixed(3)} %; bound ${(100 * share).toFixed(2)} % of ${term.toFixed(0)} m = ${bound.toFixed(1)} m; radial ${pc(m.radial)}, cross-track ${pc(m.cross)}${judged.cross ? '' : ' (not judged)'}, along-track less the drift ${pc(m.along)}${judged.along ? '' : ' (not judged)'}; drift removed over the revolution ${pc(Math.abs(m.drift))}; over the local scale: radial ${pc(m.local.radial)}, cross-track ${pc(m.local.cross)}, along-track ${pc(m.local.along)}`);
+      expect(m.local.radial, `P1 ${label(el)}: radial over the local scale`).toBeLessThanOrEqual(bound);
+      if (judged.cross) expect(m.local.cross, `P1 ${label(el)}: cross-track over the local scale`).toBeLessThanOrEqual(bound);
+      if (judged.along) expect(m.local.along, `P1 ${label(el)}: along-track less the fitted drift, over the local scale`).toBeLessThanOrEqual(bound);
     }
     console.log(`P1: ${counted} orbit-parts judged of ${3 * GRID.length}; not judged: ${notJudged.length ? notJudged.join('; ') : 'none'}`);
     expect(counted + notJudged.length + 3 * left.length).toBe(3 * GRID.length);
-    console.log(`P1: worst ${(100 * worstShare).toFixed(2)} % of the term; left out (share above 10 %): ${left.length ? left.join('; ') : 'none'}`);
+    console.log(`P1: worst ${(100 * worstShare).toFixed(2)} % of the local term; left out (share above 10 %): ${left.length ? left.join('; ') : 'none'}`);
   });
 
   it('P2: oscFromMean(meanFromOsc(r, v)) returns the state', { timeout: 300_000 }, () => {
@@ -291,7 +301,7 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
     console.log(`P2 worst over ${4 * GRID.length} states: ${worst.r.toExponential(2)} m, ${worst.v.toExponential(2)} m/s`);
   });
 
-  it('P11: radiusShortPeriod(el, E) against the radius of oscFromMean at the same mean anomaly less a(1 − e cos E), within 2 % of J2·R²/p', { timeout: 300_000 }, () => {
+  it('P11: radiusShortPeriod(el, E) against the radius of oscFromMean at the same mean anomaly less a(1 − e cos E), within 2 % of J2·R²/p · max(1, (p / r)³)', { timeout: 300_000 }, () => {
     let worstShare = 0;
     for (const el0 of GRID) {
       const term = termSize(el0);
@@ -300,11 +310,13 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
         const el = { ...el0, M: E - el0.e * Math.sin(E) };
         const theirs = Math.hypot(...oscFromMean(el).r) - el.a * (1 - el.e * Math.cos(E));
         const miss = Math.abs(radiusShortPeriod(el, E) - theirs);
-        worstShare = Math.max(worstShare, miss / term);
-        expect(miss, `P11 ${label(el)}, E ${E.toFixed(3)}`).toBeLessThanOrEqual(0.02 * term);
+        // the ruling of 2026-12-02: the term's local size, r = a(1 − e cos E) on the mean ellipse
+        const local = term * localScale(el.a * (1 - el.e * el.e), el.a * (1 - el.e * Math.cos(E)));
+        worstShare = Math.max(worstShare, miss / local);
+        expect(miss, `P11 ${label(el)}, E ${E.toFixed(3)}`).toBeLessThanOrEqual(0.02 * local);
       }
     }
-    console.log(`P11 worst over ${8 * GRID.length} points: ${(100 * worstShare).toFixed(3)} % of J2·R²/p`);
+    console.log(`P11 worst over ${8 * GRID.length} points: ${(100 * worstShare).toFixed(3)} % of J2·R²/p · max(1, (p / r)³)`);
   });
 
   it('P3: meanFromOsc at eight instants of one drag-free revolution, (a) under J2 alone, (b) under the field to degree 20', { timeout: 300_000 }, () => {

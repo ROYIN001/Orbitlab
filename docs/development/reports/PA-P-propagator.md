@@ -1,6 +1,6 @@
 # PA-P, Task 1: the checks of the mean-element fix, written first, and the pre-registration
 
-> **What this is.** The reference author's part of PA-P ([S20-audit-followup](../plan/S20-audit-followup.md) §3.3 to §3.5, Task 1), written on 2026-12-02 on branch `claude/s20-pa-p-s1` from main at `ea340e26`, against the plan as amended at `50a2bb0` on `claude/s20-af-plan` (read there; it is not on this branch). No file under `src` was changed or written. The module (`src/astro/propagate/short-period.ts`), the front's `state` and `meanStepLoss` options and J3 in the mean method do not exist yet, so the checks fail today by design, except P7's first half, which holds today and must keep holding. **Two checks were stopped as ill-posed (P1 and P3) and three marked at risk (P5, P10, and P12 (a), which nothing could show passable); the orchestrating session ruled on them the same day (plan at `63d045b`), and the tests follow the amended rows (§3a). The remaining P1 parts that no first-order theory can meet are not judged by a second ruling (§3b)**; the measurements are below, made with the app's Cowell core alone where the brief asks for that. The orchestrating session rules on them; nothing here repairs the plan.
+> **What this is.** The reference author's part of PA-P ([S20-audit-followup](../plan/S20-audit-followup.md) §3.3 to §3.5, Task 1), written on 2026-12-02 on branch `claude/s20-pa-p-s1` from main at `ea340e26`, against the plan as amended at `50a2bb0` on `claude/s20-af-plan` (read there; it is not on this branch). No file under `src` was changed or written. The module (`src/astro/propagate/short-period.ts`), the front's `state` and `meanStepLoss` options and J3 in the mean method do not exist yet, so the checks fail today by design, except P7's first half, which holds today and must keep holding. **Two checks were stopped as ill-posed (P1 and P3) and three marked at risk (P5, P10, and P12 (a), which nothing could show passable); the orchestrating session ruled on them the same day (plan at `63d045b`), and the tests follow the amended rows (§3a). The remaining P1 parts that no first-order theory can meet are not judged by a second ruling (§3b), and P1's and P11's bounds take the term's local size by a third (§3c)**; the measurements are below, made with the app's Cowell core alone where the brief asks for that. The orchestrating session rules on them; nothing here repairs the plan.
 
 ## 1. What was written
 
@@ -21,7 +21,7 @@ The reference is the app's Cowell core (`propagateCowell`; the front's method 'c
 
 | # | What the test does | Bound (the plan's) | Today | Status |
 |---|---|---|---|---|
-| P1 | 342 orbits (the full grid: a 6,600, 7,000, 7,500, 8,000 and 26,560 km; e 0, 0.001, 0.02, 0.1, 0.3, 0.7; i 0.01°, 28.5°, 63.4°, 90°, 98°, 179°; ω 0°, 90°, 200°; perigee above 150 km over 6,378,137 m; node and mean anomaly from a golden-ratio sequence). One revolution of the core under J2 alone (degree 2, order 0) from `oscFromMean(el)`; at 24 instants, `oscFromMean` of the elements carried by the textbook first-order rates less the core's position, in the reference orbit's own frame: radial and cross-track as they are, along-track less c·t fitted by least squares through zero (ruling of 2026-12-02) | per orbit, each part within max(2 %, 5 × the reference's spread) of J2·R²/p; the spread measured in the test (§4) | identity: 3.4 to 138.5 km in all, 1.7 to 32 times the term | active (was stopped); a part judged only where an ideal first-order theory leaves at most half the bound (§3b): 1,013 of 1,026 orbit-parts |
+| P1 | 342 orbits (the full grid: a 6,600, 7,000, 7,500, 8,000 and 26,560 km; e 0, 0.001, 0.02, 0.1, 0.3, 0.7; i 0.01°, 28.5°, 63.4°, 90°, 98°, 179°; ω 0°, 90°, 200°; perigee above 150 km over 6,378,137 m; node and mean anomaly from a golden-ratio sequence). One revolution of the core under J2 alone (degree 2, order 0) from `oscFromMean(el)`; at 24 instants, `oscFromMean` of the elements carried by the textbook first-order rates less the core's position, in the reference orbit's own frame: radial and cross-track as they are, along-track less c·t fitted by least squares through zero (ruling of 2026-12-02) | per orbit, each part within max(2 %, 5 × the reference's spread) of J2·R²/p; the spread measured in the test (§4) | identity: 3.4 to 138.5 km in all, 1.7 to 32 times the term | active (was stopped); a part judged only where an ideal first-order theory leaves at most half the bound (§3b), the bound scaled locally by max(1, (p / r_k)³) (§3c): 1,016 of 1,026 orbit-parts |
 | P2 | The same 342 orbits, the Kepler state of the elements at four mean anomalies a quarter turn apart: `oscFromMean(meanFromOsc(r, v))` against (r, v) | 2e-3 m; 2e-6 m/s | no module | active |
 | P3 | The plan's four orbits (400 km circles at 0.5°, 51.6°, 98°; perigee 350 km, e = 0.02, ω 90°, 51.6°), eight instants k T / 8 of one drag-free revolution. (a) Under J2 alone: spread of `meanFromOsc`'s a; largest distance between two of its (e cos ω, e sin ω) turned back to the first instant by the first-order perigee rate. (b) Under the field to degree and order 20: spread of the mean a (ruling of 2026-12-02) | (a) 50 m; 2e-5. (b) max(50 m, 1.5 S), S measured in the test | identity: 300 m to 19.2 km; 1.7e-3 to 3.7e-3 (under the whole field) | active (was stopped) |
 | P4 | The mean method from the osculating state against today's Cowell lifetime from the same state (fixture), seven orbits: 400 km at 0.5°, 28.5°, 51.6°, 98°; 300 km and 550 km at 51.6°; 400 km at 51.6° under the measured activity from 2024-05-01 | 3 % | +10.6 to +24.5 % | active |
@@ -32,7 +32,7 @@ The reference is the app's Cowell core (`propagateCowell`; the front's method 'c
 | P8 | PA-R's independent lifetimes | — | — | `it.todo` |
 | P9 | NaN, +∞ and −∞ at each of the 22 argument positions (oscFromMean: six elements and j2; meanFromOsc: six components and j2; radiusShortPeriod: six elements, E and j2): every number returned NaN, nothing thrown; and the finite case finite | exact | no module | active |
 | P10 | The mean method from the osculating state at its default against `meanStepLoss` 0.00125, and the finer run takes more steps, on the five orbits of P4 at 300 and 400 km under fixed activity; 550 km, the measured-activity row and the e = 0.02 orbit (ω 90°, j3j4 on) printed, not asserted (ruling of 2026-12-02) | 0.2 % (was 0.1 % on all of P4) | 0.000 % (the option is ignored, so the steps are equal and the case fails) | active |
-| P11 | `radiusShortPeriod(el, E)` against |oscFromMean(el at M = E − e sin E).r| − a(1 − e cos E), the 342 orbits at eight anomalies | 2 % of J2·R²/p | no module | active |
+| P11 | `radiusShortPeriod(el, E)` against |oscFromMean(el at M = E − e sin E).r| − a(1 − e cos E), the 342 orbits at eight anomalies | 2 % of J2·R²/p × max(1, (p / r)³), r = a(1 − e cos E) (§3c; was 2 % of J2·R²/p) | no module | active |
 | P12 | Perigee 350 km, e = 0.02, 51.6°, ω 0°, 90°, 270°: the mean method from the osculating state against today's Cowell lifetime (fixture), (a) both with the field beyond J2 on, (b) both with it off | 3 % each | (a) +7.72, −10.81, +1.29 %; (b) +7.20, −4.80, −5.07 % | active; (a) **not shown passable** |
 
 The orbits of P4 to P6 and P12 (`nature.json`): node 0, mean anomaly 0; 100 kg, C_D 2.2, j2 and drag on, no Sun, Moon or radiation pressure; ECSS moderate from JD 2460389.5 + 0.5 (the pre-check's) except the measured row (`measuredActivity(src/data/solar-daily.json, null).series`, from JD 2460431.5, 2024-05-01 0h UTC). Areas: 1 m² except 300 km (0.2 m²) and 550 km (20 m²), chosen with the prototype for about 100 days. Today's Cowell lifetimes, days: 135.166, 144.757, 159.983, 154.006, 90.738, 96.117, 101.703 (measured); P12 with the whole field 380.558, 450.617, 411.223 and under J2 alone 382.381, 422.161, 438.745 (the plan's field probe to the digit shown there). With `untilDown` the P4 lifetimes are the same as without it: the core's stop came first in each run.
@@ -129,6 +129,37 @@ The 63.4° orbits keep their along-track part judged at e = 0.7, as do the rest 
 - `proto.ts.txt`: the prototype they import.
 
 The probe behind §3a's "ideal theory" figures is superseded by `make_p1_ideal.mjs`, which does the same on the whole grid. The stand-in runs of the tests (copies of the two test files with the conversion replaced) were scratch and are not kept; their figures are in §3 and §3a.
+
+## 3c. The ruling of 2026-12-02 on the scale of P1's and P11's bounds
+
+**A further ruling of the orchestrating session of 2026-12-02; the plan will carry it.** The implementer stopped, as it should, on P1's radial bound at e = 0.7. With a first-order theory applied in nonsingular elements, one of the 1,013 judged orbit-parts missed: 26,560 km, e = 0.7, i 90°, ω 90°. Its radial part was 72.6 to 75.6 m at the single instant nearest perigee against 71.5 m; every other instant was 23 m or less. Every orbit with e < 0.7 passed, the worst at 51 % of its bound. Three valid first-order forms (the change applied to the Cartesian state, to equinoctial elements, to Lyddane's set) disagree with each other by 100 to 157 m at that instant. P11 failed there for the same reason (79 to 157 m against 65 m). The cause: the bound is scaled to the orbit-wide J2·R²/p, but near the perigee of an eccentric orbit the first-order term itself is far larger (Brouwer's δa is 57 km there, about 17 times J2·R²/p, since the terms grow as (a/r)³), and what any first-order theory leaves grows with it. The ideal theory of §3b used the core's own positions and so could not see this.
+
+The bound keeps its share (per orbit, max(2 %, 5 × spread), unchanged), but its scale becomes local. At each instant k of P1 it is share × J2·R²/p × max(1, (p / r_k)³), with r_k the core's distance from the centre at that instant. For P11 it is 2 % × J2·R²/p × max(1, (p / r)³) with r = a(1 − e cos E). Where r ≥ p (every near-circular orbit, and the outer part of an eccentric one) nothing changes. At the perigee, r = a(1 − e), so the factor is (1 + e)³:
+
+| e | 0.02 | 0.1 | 0.3 | 0.7 |
+|---|---|---|---|---|
+| local factor at the perigee, (1 + e)³ | 1.061 | 1.331 | 2.197 | 4.913 |
+
+**How the tests apply it.** In P1 each part at each instant is divided by its local factor, and the largest of these is held to share × J2·R²/p. That is the same as holding each instant to its own local bound. The leave-out rule of §3b is applied with the same local scale, instant by instant: a part is not judged when the ideal remainder passes half the local bound at any instant. The test reads this as `local` from `p1-ideal.json`. That file was regenerated because its content depends on the scale. It was made at `2b58f433` with the core alone; the generator now bundles `core.ts`, `front.ts` and `density.ts` directly and never reads `index.ts` or `short-period.ts`.
+
+**New counts: 1,016 orbit-parts judged of 1,026.** Radial 342 of 342 (worst ideal remainder 0.010 % of its bound), cross-track 342 of 342, along-track 332 of 342. Not judged, all along-track at 26,560 km, e = 0.7, as a share of the local bound:
+
+| i ° | ω ° | ideal remainder |
+|---|---|---|
+| 0.01 | 0 | 113.3 % |
+| 0.01 | 90 | 111.6 % |
+| 0.01 | 200 | 94.1 % |
+| 28.5 | 0 | 53.9 % |
+| 28.5 | 90 | 64.9 % |
+| 90 | 90 | 52.6 % |
+| 98 | 200 | 52.6 % |
+| 179 | 0 | 73.4 % |
+| 179 | 90 | 98.3 % |
+| 179 | 200 | 80.9 % |
+
+Three orbits judged out in §3b are now judged: 28.5° with ω 200°, 90° with ω 0°, 98° with ω 90°. The figures of §3b are the orbit-wide figures, kept for the record.
+
+**What was not run.** The implementer's uncommitted `src/astro/propagate/short-period.ts`, and a line of `index.ts`, are in this worktree. They were not opened, staged or committed. The short-period test file was not run, since it would load them. Nor was `npm run -s typecheck`, since it reads them too. The changed test file was checked by reading only. §6's errors are those of the commit before the implementer's files.
 
 ## 4. P1 as first written was ill-posed: a first-order theory cannot meet the bound near the equator (measurement behind the ruling)
 
@@ -592,7 +623,7 @@ The plan's expectation for design orbits, "from about −20 % near the equator t
 
 ## 8. Concerns
 
-- After the rulings: P1's along-track part is not judged on 13 orbits at 26,560 km, e = 0.7 (§3b; a line in t cannot take out an eccentric orbit's along-track error), and its radial and cross-track bounds cannot be shown meetable before the module exists. P12 (a) cannot be shown passable before J3 exists. P3, P5 and P10 pass the stand-in against the amended bounds.
+- After the rulings: P1's along-track part is not judged on 10 orbits at 26,560 km, e = 0.7 (§3c; 13 before the local scale) (§3b; a line in t cannot take out an eccentric orbit's along-track error), and its radial and cross-track bounds cannot be shown meetable before the module exists. P12 (a) cannot be shown passable before J3 exists. P3, P5 and P10 pass the stand-in against the amended bounds.
 - For the implementer: the front's `elementsOf` returns M = 0 and ω = 0 for an exactly circular state, so it loses the argument of latitude. The new module must carry the position along the orbit without it: the `Elements` it returns for a circular mean orbit hold the argument of latitude in ω + M (P2 and P7 test this at e = 0). P7's first half (bit for bit) forbids changing what the Cowell path computes, so `elementsOf` cannot be fixed there by changing the samples it gives the Cowell method.
 - The plan's P3 figures (9 m, 4e-6) and its "today 12 km" are a full-field numerical average and a single orbit at 51.6°; at 98° the identity spreads 19 km.
 - The front's `elementsOf` loses the argument of latitude at e = 0 (§3 a); any code of the fix that falls back on it for a circular mean state will put the satellite at the node.
