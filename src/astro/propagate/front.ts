@@ -139,7 +139,6 @@ export interface PropagationOptions {
 
 // ─── elements ───────────────────────────────────────────────────────────────
 
-
 export function elementsOf(r: V3, v: V3): Elements {
   const mu = GM;
   const rn = Math.hypot(r[0], r[1], r[2]);
@@ -377,7 +376,8 @@ function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): Propag
   const f = o.forces;
   const loss = o.meanStepLoss ?? 0.005;
   // the mean elements: an osculating state converted when J2 is on, a mean state (or any state without J2) as it is
-  let el = o.state === 'osculating' && f.j2 ? meanFromOsc(r0, v0, J2_FIELD) : elementsOf(r0, v0);
+  // (read with `elementsOfState`, which keeps the perigee's direction at i = 0 and the argument of latitude at e = 0)
+  let el = o.state === 'osculating' && f.j2 ? meanFromOsc(r0, v0, J2_FIELD) : elementsOfState(r0, v0);
   const every = o.duration / (o.samples ?? 600);
   const samples: OrbitSample[] = [sample(0, el)];
   let t = 0, steps = 0, nextSample = every, lifetime: number | null = null, lastProgress = 0;

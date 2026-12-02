@@ -31,7 +31,7 @@ import { PLAYGROUND_PRESET_IDS, presetOrbit } from '../../orbit/presets';
 import { TOUR, type TourView } from '../../orbit/tour';
 import { SKY_TOUR, type SkyTourStep } from '../../orbit/sky-tour';
 import {
-  PG_DEFAULT_PRESET, PG_DEFAULT_WARP, PG_LIMITS, PG_WARPS, REPEAT_LIMITS, appsOnOrbit, flownAt, handoffEntry, handoffOrbit, heldFromHandoff, lifetimeHandoff, linearScale,
+  PG_DEFAULT_PRESET, PG_DEFAULT_WARP, PG_LIMITS, PG_WARPS, REPEAT_LIMITS, appsOnOrbit, flownAt, handoffEntry, entryStateAfter, handoffOrbit, heldFromHandoff, lifetimeHandoffWithPlan, linearScale,
   logScale, orbitPath, playgroundLifetimeCraft, repeatCount, repeatGroundTrack, eoRepeatRevs, thaiInSky, tourSetup, withApsis, type HeldHandoff, type SliderScale,
 } from '../../orbit/playground-model';
 import { isPlan, porkchop, stateOnPlan, type Plan, type PlanError } from '../../orbit/maneuvers';
@@ -44,7 +44,7 @@ import {
   adoptBlock, budgetFor, craftAfter, craftFromHandoff, craftProblem, defaultCraft, reachedState, type Budget, type Craft,
 } from '../../orbit/budget';
 import type { Vec3 } from '../../physics/vec3';
-import { handoffFromState, handoffNature } from '../../orbit/handoff';
+import { handoffFromState } from '../../orbit/handoff';
 import { MANEUVER_LIMITS } from '../../orbit/maneuver-setup';
 import { appsControls, appsResults, type AppsHost } from './applications-panel';
 import { commsReport, defaultApps, eoReport, thaiOrbit, type AppKind, type AppSettings } from '../../orbit/applications-setup';
@@ -302,8 +302,7 @@ export class OrbitPlayground {
     this.skyLabel = label;
     this.setOrbit(orbit);
     // the orbit is the Kepler ellipse through SGP4's point at this instant: a physical state (`orbitFromState` gives back the state it came from)
-    const at = stateAt(orbit, 0, false);
-    this.entryState = { r: at.r, v: at.v, jd: orbit.jd0 };
+    this.entryState = entryStateAfter('sky', orbit);
     this.orbitView?.setOrbit(this.orbit, true);
     this.render();
     this.resize();
@@ -374,9 +373,7 @@ export class OrbitPlayground {
     if (!this.handoff) return;
     this.orbit = handoffOrbit(this.handoff);
     // a flight's end state is a physical state; a design's is a container of its elements
-    this.entryState = handoffNature(this.handoff) === 'osculating'
-      ? { r: { x: this.handoff.r[0], y: this.handoff.r[1], z: this.handoff.r[2] }, v: { x: this.handoff.v[0], y: this.handoff.v[1], z: this.handoff.v[2] }, jd: this.handoff.jd }
-      : null;
+    this.entryState = entryStateAfter('handoff', this.handoff);
     this.apps = appsOnOrbit(this.apps);
     this.jd0 = this.orbit.jd0;
     this.presetId = HANDOFF;
@@ -392,7 +389,7 @@ export class OrbitPlayground {
   private setOrbit(next: Orbit, presetId: string = CUSTOM, thaiId: string | null = null): void {
     this.orbit = next;
     // every way in through here (an edit, a preset, the repeat tool, a Thai satellite, an adopted plan) makes the elements the mean ones
-    this.entryState = null;
+    this.entryState = entryStateAfter('edit', null);
     this.apps = appsOnOrbit(this.apps, thaiId);
     this.presetId = presetId;
     this.replan();
@@ -509,7 +506,7 @@ export class OrbitPlayground {
     this.playing = true;
     if (setup.orbit) {
       this.orbit = setup.orbit;
-      this.entryState = null;
+      this.entryState = entryStateAfter('tour', null);
       this.apps = appsOnOrbit(this.apps);
       this.jd0 = setup.orbit.jd0;
       this.presetId = step.preset ?? CUSTOM;
@@ -914,10 +911,8 @@ export class OrbitPlayground {
    * with none from a flight, an estimate the dialog lets the user change.
    */
   private openLifetime(opener: HTMLElement): void {
-    // with a plan active (not adopted) the state is the plan's, a Kepler state: mean; otherwise the orbit's own elements, or the entry state's mean elements
-    const s = this.activePlan
-      ? { ...this.stateNow(this.time), jd: this.orbit.jd0 + this.time / 86400, elements: 'mean' as const }
-      : lifetimeHandoff(this.orbit, this.time, this.j2, this.entryState);
+    // with a plan active (not adopted): the entry state's conversion before its first burn, else the plan's Kepler state (mean)
+    const s = lifetimeHandoffWithPlan(this.orbit, this.time, this.j2, this.entryState, this.activePlan);
     const f = orbitFacts(this.flownAt(this.time).orbit, false);
     this.host.lifetime(handoffFromState({
       r: s.r, v: s.v, jd: s.jd, elements: s.elements, spacecraft: playgroundLifetimeCraft(this.handoff, this.craft),

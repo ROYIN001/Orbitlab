@@ -211,6 +211,8 @@ const positive = (v: unknown): v is number => finite(v) && v > 0;
 export function parseHandoff(raw: unknown): OrbitHandoff | null {
   if (!isObj(raw) || raw.format !== HANDOFF_FORMAT || raw.version !== HANDOFF_FORMAT_VERSION) return null;
   if (!vec(raw.r) || !vec(raw.v) || !finite(raw.jd) || typeof raw.label !== 'string') return null;
+  // the state's nature: one of the two words, or absent in a hand-off made before the field
+  if (raw.elements !== undefined && raw.elements !== 'mean' && raw.elements !== 'osculating') return null;
   const sc = raw.spacecraft, origin = raw.origin;
   if (!isObj(sc) || !positive(sc.mass) || !positive(sc.area) || !positive(sc.cd) || !positive(sc.cr)) return null;
   if (!SATELLITE_KINDS.includes(sc.kind as SatelliteKind)) return null;
