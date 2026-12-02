@@ -1,0 +1,29 @@
+/**
+ * The Cowell core's two-body error against its tolerance (plan S20-audit-followup, section 2, the amendment to I1),
+ * run on 2026-12-02 on main at 4f8c52f7 by the orchestrating session. Not a test of the suite: copy it to
+ * tests/zz-dop853-tolerances.test.ts, run `npx vitest run tests/zz-dop853-tolerances.test.ts --disableConsoleIntercept`,
+ * delete the copy. Its output is dop853_tolerances.out.txt.
+ */
+import { it } from 'vitest';
+import { propagateCowellWithCost } from '../src/astro/propagate/core';
+import { keplerUniversal } from '../src/astro/base/kepler';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
+import { jd2 } from '../src/astro/base/time';
+
+it('steps', () => {
+  const gm = EGM2008_20.gm, a = 7.0e6, vc = Math.sqrt(gm / a), T = 43200;
+  const s0 = { r: { x: a, y: 0, z: 0 }, v: { x: 0, y: vc * Math.cos(0.9), z: vc * Math.sin(0.9) } };
+  const exact = keplerUniversal(s0, T, gm);
+  for (const tol of [1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-11, 1e-12, 1e-13]) {
+    const res = propagateCowellWithCost(s0.r, s0.v, jd2(2461310.5), {
+      forces: { field: { degree: 0, order: 0 }, sun: false, moon: false, radiation: false, drag: null },
+      body: { mass: 1, srpArea: 0, cr: 0, dragArea: 0, cd: 0 }, eop: () => ({ dut1: 0, xp: 0, yp: 0 }), times: [T], tolerance: tol,
+    });
+    const e = res.states[res.states.length - 1];
+    const dr = [e.r.x - exact.r.x, e.r.y - exact.r.y, e.r.z - exact.r.z];
+    const rhat = [exact.r.x, exact.r.y, exact.r.z].map((x) => x / Math.hypot(exact.r.x, exact.r.y, exact.r.z));
+    const vhat = [exact.v.x, exact.v.y, exact.v.z].map((x) => x / Math.hypot(exact.v.x, exact.v.y, exact.v.z));
+    const rad = dr[0] * rhat[0] + dr[1] * rhat[1] + dr[2] * rhat[2], along = dr[0] * vhat[0] + dr[1] * vhat[1] + dr[2] * vhat[2];
+    console.log(`PRB tol ${tol}: steps ${res.steps} (mean ${(T / res.steps).toFixed(0)} s) rejected ${res.cost.rejected}  pos ${Math.hypot(...dr).toExponential(2)} m (radial ${rad.toExponential(2)}, along ${along.toExponential(2)})`);
+  }
+});
