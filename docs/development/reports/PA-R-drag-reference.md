@@ -351,9 +351,10 @@ byte-identical regeneration of both fixtures and the TEME states. Its fixes, mad
 |---|---|
 | drag factor 0.505 (1 % more drag) | (c) all five, at 4.6 to 8.5 times the bound; (b) both orbits (follows from the next row) |
 | drag factor 0.5005 (0.1 % more) | (b) `station` (26× its bound) and `transfer` (1.19×); (c) passes |
-| local solar time + 0.25 h | in the review's record; not repeated here |
+| local solar time + 0.25 h | (b) `station` at 116 times its bound and `transfer` at 1.8; (c) L98 at 3.1 and E02 at 1.5 times, L05, L28 and L52 pass; (d). The reviewer's figures, added by the orchestrating session at its gate |
 | F10.7 and its average exchanged in the input | before: (d) only; now (a3) (tried here: (a3) and (d) fail, the other nine pass) |
-| air not rotating; geocentric height | in the review's record; not repeated here |
+| the air not rotating with the Earth | (b) `station` at 2,201 times its bound and `transfer` at 107; (c) all five, at 16 to 59 times; (d). The reviewer's figures |
+| the geocentric height over 6,378,137 m in place of the geodetic one | (b) `station` at 2,904 times its bound and `transfer` at 1.6; (c) L28, L52, L98 and E02 at 27 to 150 times, L05 passes at 0.77; (d) C01 by −5.8 %. The reviewer's figures |
 | ptm[0] or pd[1][0] raised by 1e-6 (density 6.8e-6, 9.4e-7) | before: nothing; now (a2) (ptm[0] tried here: (a2) fails at 6.0e-10 on point 0; (a) passes at 6.8e-6 against C) |
 
 **Runs (review round):** `npx vitest run tests/astro-propagate-drag.test.ts` 11 of 11 in 44 s; `npm run -s

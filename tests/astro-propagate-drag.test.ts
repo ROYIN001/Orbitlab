@@ -47,7 +47,7 @@ const PORT_BOUND = 1e-12;
  * (a3) Added in the review round, written before the app was run on it: the app's msisInputEarthFixed at the
  * Earth-fixed position (pyerfa gd2gc, WGS-84) and UTC date (pyerfa dtf2d) of 40 of the 400 points, every field it
  * returns against the point's stored input. doy and the indices exact; sec 1e-6 s (one step of a double in the
- * milliseconds since 1970 is 2.4e-7 ms); alt 1e-6 km; lat, lon 1e-9 deg; lst 1e-9 h (circular difference).
+ * milliseconds since 1970 is 2.4e-7 s); alt 1e-6 km; lat, lon 1e-9 deg; lst 1e-9 h (circular difference).
  */
 const INPUT_BOUNDS = { sec: 1e-6, alt: 1e-6, lat: 1e-9, lon: 1e-9, lst: 1e-9 };
 /** (b) [position m, velocity m/s] at the end of the day; every stored hour within the position bound. */
