@@ -85,7 +85,7 @@ describe('integrator against exact solutions', () => {
     const forces: ForceModel = { j2: false, j3j4: false, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate };
     const err = (tolerance: number) => {
       const res = propagate([a, 0, 0], [0, vc * Math.cos(0.9), vc * Math.sin(0.9)], jd2(2461310.5), {
-        method: 'cowell', state: 'mean', duration: 43200, forces, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 4, tolerance,
+        method: 'cowell', state: 'osculating', duration: 43200, forces, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 4, tolerance,
       });
       return Math.abs(res.samples[res.samples.length - 1].a - a);
     };

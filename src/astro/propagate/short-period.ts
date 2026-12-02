@@ -39,7 +39,7 @@
  * gives NaN in every number returned, and nothing throws.
  */
 import { EGM2008_20 } from '../base/egm2008-20';
-import { stateAt, type Elements, type V3 } from './front';
+import { stateAt, type Elements, type V3 } from './elements';
 
 const GM = EGM2008_20.gm;
 const RF = EGM2008_20.radius;

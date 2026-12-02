@@ -125,7 +125,9 @@ export function nsskPerYear(di: number): number {
  * a year: μ·|ȧ|/(2a²·v_p)·1 year, with ȧ the drag rate of the semi-major
  * axis the lifetime propagator itself uses (`dragRates` in
  * src/astro/propagate/front.ts: NRLMSISE-00 at each point of the
- * revolution, the air turning with the Earth), and v_p = √(μ(1+e)/(a(1−e)))
+ * revolution, each point moved along its radius by J2's first-order
+ * short-period term, since `o` holds mean elements and J2 is on, the air
+ * turning with the Earth), and v_p = √(μ(1+e)/(a(1−e)))
  * the speed at perigee. On a circle v_p = v = √(μ/a) and it is (v/2a)·|ȧ|.
  *
  * Why that is the make-up: a small push along the motion at speed v raises a

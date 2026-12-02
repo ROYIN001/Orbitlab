@@ -937,3 +937,58 @@ The other cases, for the record:
 | P7 | bit for bit |
 
 **Is item 4 well posed?** Yes. All four increments are 1,000 to 1,500 times their noise, so the node was not left out.
+
+## Task 2, after the first review
+
+The implementer's fixes after the first independent review (verdict: pass with fixes), on `7040e33`.
+
+**1. i = 180° exactly (Minor 6): the regular form, not a threshold.** A threshold on sin i alone does not do it. J3's di/dt is not zero on an equatorial eccentric orbit, so the first step carries i off 180° to about 1e-5 rad. There the 1/sin i of the node term is still enormous, and the node and the perigee would spin all the same.
+- **What changed.** `j3Rates` now returns s·dΩ/dt = C ey cos I (1 − 15 s²/4) (`sNode`), which is regular. Where sin I < 0.5, `advance` carries the inclination vector s(cos Ω, sin Ω). Its change over a step is h (cos I · di/dt, s dΩ/dt) along and across the node. The perigee turns back by cos I times J3's turn of the node, so the eccentricity vector stays fixed in space.
+- **Where sin I ≥ 0.5** the step is the same as before: I + İh and Ω + (sNode/s)h.
+- **The clamp of i to [0, π] is gone** (Minor 7). An orbit carried through the equator now comes out on the other side with its node turned by 180°.
+- **Samples before and after.** Mean method, 450 km, e 0.02, i = π exactly, j3j4 on, 30 days:
+  - Before: i stayed clipped at π for the first 5 days while the node read 0.40, 2.94 and 3.60 rad at 0, 2.4 and 4.8 d, and then 0.33 at 6.1 d.
+  - After: π − i grows smoothly (1.2e-5, 2.6e-5, 3.3e-5, 4.6e-5 … 5.5e-5 rad, then back down). The node follows the direction of that small tilt.
+  - ω − Ω (the longitude of the perigee, retrograde) is identical before and after: 0.800, 1.124, 1.459, 1.631, 1.984 … 4.938 rad.
+  - The lifetime figures of P4 to P12 are unchanged to the digit printed.
+
+**2. The import cycle (Minor 8).** `stateAt`, `Elements` and `V3` moved unchanged from `front.ts` to a new `src/astro/propagate/elements.ts`. `front.ts` re-exports them, so its interface is the same. `short-period.ts` imports them from there and nothing from `front.ts`. P7's first half is still bit for bit (C01, C02, 34 PF-16 rows).
+
+**3. Comments.** The inclination's step is described in `advance`'s comment (above). The comment of `dragMakeupPerYear` (`src/orbit/disposal.ts`) now says that each point is moved by J2's short-period radius, since `o` holds mean elements and J2 is on. Its code is untouched.
+
+**4. The natures of Cowell-only tests (the ruling).** Only `state` values were changed. Each `'mean'` below became `'osculating'`:
+- `tests/propagator.test.ts`, line 68 (the mean run) and line 75 (the Cowell run) of "turns the plane": the two methods are compared, so both take the same nature.
+- `tests/propagator.test.ts`, line 82: Cowell only (forces off).
+- `tests/propagator.test.ts`, lines 91 and 97 (the station): the two methods are compared.
+- `tests/propagator.test.ts`, lines 124, 132 and 140: Cowell only.
+- `tests/integrator-convergence.test.ts`, line 88: Cowell only.
+
+`tests/propagator.test.ts` line 112 (the CubeSat, mean method only) stays `'mean'`. The other Cowell calls of my Task 2 commit were already `'osculating'`.
+
+**5. Two more breaks, each undone.**
+- **J3's node turn dropped** (`sNode` = 0): "J3 by differences" fails on the node. The mean method's increment is 1.0177e-4 against the Cowell core's 2.0061e-4; the miss of 9.88e-5 compares with a bound of 2.01e-5.
+- **`j2` read only as zero or not** (the field's J2 used for any j2 ≠ 0): "the j2 argument" fails on proportionality, by 5,004.8 m against 14.4 m (6,600 km, e 0, 0.01°). Everything else passes.
+- A first version of this break also ignored j2 = 0 in `radiusShortPeriod`. It made P7 fail as well (10,009.5 m against 1e-6 m), and it is not counted.
+
+**6 (a). The ballistic fit is faster because it converges.** I ran `ballisticFromSets` on the Starshine pair, with each `propagate` call logged, in a scratch worktree of `origin/main` (`afe38da`, since removed) and on this branch.
+- **On main:** 62 calls, 11.9 s, B = 0.009366075852 m²/kg. After 15 calls B is settled to 5 digits. The secant search then runs to its cap of 60 iterations, because |g| never falls under 1e-4. The time to the target jumps between 258.3, 258.5 and 258.8 d (0.08 %, about 8e-4 in g) for changes of B in the 6th digit, because the first-order step's sequence changes discretely.
+- **Now:** 11 calls, 3.4 s, B = 0.009185233221 m²/kg (−1.93 %). The midpoint step makes that dependence smooth enough for |g| < 1e-4 after nine secant steps.
+- Each call takes 1.6 to 2 times longer than on main (about 350 ms against about 190 ms). Its steps are 679 against 685, and each run ends at re-entry near 258 d in both trees.
+- This is an honest consequence of the change: a convergent root search replacing one that stalled on noise.
+- The change of B is the fit absorbing the new radius term, as the plan's §3.4 predicted. It is to be re-recorded (M17's 0.009366074979 moves).
+
+**6 (b). Circular orbits at the critical inclination.** 100 kg, C_D 2.2, ECSS moderate, the field beyond J2 on; mean method from the osculating state against the Cowell method with `untilDown`.
+
+| Orbit | Cowell (d) | Mean (d) | Difference |
+|---|---|---|---|
+| 400 km, 63.4°, 1 m² | 166.580 | 167.059 | +0.29 % |
+| 400 km, 65°, 1 m² | 167.698 | 167.237 | −0.28 % |
+| 600 km, 63.4°, 10.632 m² | 395.127 | 399.789 | +1.18 % |
+| 600 km, 65°, 10.632 m² | 398.709 | 397.962 | −0.19 % |
+
+The area at 600 km was chosen with the mean method at 63.4° for 400 days. A circular orbit is touched little: 1.18 % at most, against +33.8 % and −30.1 % at e = 0.05. The 600 km, 63.4° case is the largest of the four, consistent with the longer life giving the critical term more time.
+
+**Runs, once before hand-off.**
+- `npm run -s typecheck`: clean.
+- `npx vitest run` on nine files: `astro-propagate-short-period`, `astro-propagate-nature`, `orbit-handoff-nature`, `playground-lifetime-handoff`, `eop-table`, `eop-callers`, `astro-propagate-cowell`, `astro-propagate-units`, `architecture`. Result: 9 files, 89 passed, 1 to-do (P8), 234 s.
+- No existing pinned test was run.

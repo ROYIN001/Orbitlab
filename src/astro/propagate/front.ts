@@ -39,10 +39,10 @@ import type { Jd2 } from '../base/time';
 import { ECSS_LEVELS, indicesAt, indicesOver, type Activity, type Indices } from './activity';
 import { type EopAt, type Forces, gcrfToTemeState, propagateCowell, secularRates, temeToGcrfState } from './core';
 import { airDensity, zeroEop } from './density';
+import { stateAt, type Elements, type V3 } from './elements';
 import { elementsOfState, J2_FIELD, meanFromOsc, oscFromMean, radiusShortPeriod } from './short-period';
 
-/** A vector, m or m/s, as a tuple. */
-export type V3 = [number, number, number];
+export { stateAt, type Elements, type V3 } from './elements';
 
 export const REENTRY_ALTITUDE = 120e3;
 
@@ -139,7 +139,6 @@ export interface PropagationOptions {
 
 // ─── elements ───────────────────────────────────────────────────────────────
 
-export interface Elements { a: number; e: number; i: number; raan: number; argp: number; M: number }
 
 export function elementsOf(r: V3, v: V3): Elements {
   const mu = GM;
@@ -163,24 +162,6 @@ export function elementsOf(r: V3, v: V3): Elements {
   if (rv < 0) nu = 2 * Math.PI - nu;
   const E = 2 * Math.atan2(Math.sqrt(Math.max(0, 1 - e)) * Math.sin(nu / 2), Math.sqrt(1 + e) * Math.cos(nu / 2));
   return { a, e, i, raan: (raan + 2 * Math.PI) % (2 * Math.PI), argp, M: E - e * Math.sin(E) };
-}
-
-/** Position and velocity on an orbit at eccentric anomaly E. */
-export function stateAt(el: Elements, E: number): { r: V3; v: V3 } {
-  const { a, e, i, raan, argp } = el;
-  const mu = GM;
-  const cE = Math.cos(E), sE = Math.sin(E), q = Math.sqrt(1 - e * e);
-  const xp = a * (cE - e), yp = a * q * sE;
-  const rn = a * (1 - e * cE);
-  const k = Math.sqrt(mu * a) / rn;
-  const vx = -k * sE, vy = k * q * cE;
-  const cO = Math.cos(raan), sO = Math.sin(raan), cw = Math.cos(argp), sw = Math.sin(argp), ci = Math.cos(i), si = Math.sin(i);
-  const P: V3 = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si];
-  const Q: V3 = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
-  return {
-    r: [xp * P[0] + yp * Q[0], xp * P[1] + yp * Q[1], xp * P[2] + yp * Q[2]],
-    v: [vx * P[0] + vy * Q[0], vx * P[1] + vy * Q[1], vx * P[2] + vy * Q[2]],
-  };
 }
 
 const sample = (t: number, el: Elements): OrbitSample => ({
@@ -314,40 +295,67 @@ const J3_FIELD = -EGM2008_20.c[6] * Math.sqrt(7);
  *   dI/dt = C cos I (1 − (5/4) s²) e cos ω,   dΩ/dt = C e sin ω cos I (1 − (15/4) s²) / s.
  * Written for ex = e cos ω and ey = e sin ω, the regular part is a forcing with no singularity at e = 0,
  *   dex/dt = −C Q (1 − ex² + 4 ey²),   dey/dt = 5 C Q ex ey,
- * and the part with 1/s is a turn of the node (`node`) with the opposite turn of the perigee, cos I times as
- * large (`turn`), which leaves the orbit in place as I → 0; at I = 0 exactly, where the node is undefined, it is
- * left out. With J2's perigee rate the forcing gives the frozen eccentricity −(J3 / 2 J2)(R / p) sin I at ω = 90°.
+ * and the part with 1/s is a turn of the node with the opposite turn of the perigee, cos I times as large, which
+ * keeps the eccentricity vector where it is in space. That turn is returned as s dΩ/dt = C ey cos I (1 − (15/4) s²)
+ * (`sNode`), which is regular at I = 0 and 180°: it is the rate of the inclination vector s (cos Ω, sin Ω) at right
+ * angles to the node, and `advance` carries that vector (below). With J2's perigee rate the forcing gives the frozen
+ * eccentricity −(J3 / 2 J2)(R / p) sin I at ω = 90°.
  */
-function j3Rates(el: Elements): { fx: number; fy: number; di: number; node: number; turn: number } {
+function j3Rates(el: Elements): { fx: number; fy: number; di: number; sNode: number } {
   const n = Math.sqrt(GM / el.a ** 3), p = el.a * (1 - el.e * el.e);
   const C = 1.5 * n * J3_FIELD * (EGM2008_20.radius / p) ** 3;
   const s = Math.sin(el.i), c = Math.cos(el.i), Q = s * (1 - 1.25 * s * s);
   const ex = el.e * Math.cos(el.argp), ey = el.e * Math.sin(el.argp);
-  const k = s > 0 ? (C * ey * (1 - 3.75 * s * s)) / s : 0;
-  return { fx: -C * Q * (1 - ex * ex + 4 * ey * ey), fy: 5 * C * Q * ex * ey, di: C * c * (1 - 1.25 * s * s) * ex, node: k * c, turn: -k * c * c };
+  return { fx: -C * Q * (1 - ex * ex + 4 * ey * ey), fy: 5 * C * Q * ex * ey, di: C * c * (1 - 1.25 * s * s) * ex, sNode: C * ey * c * (1 - 3.75 * s * s) };
 }
 
-/** The mean method's rates: a and e from drag (m/s, 1/s), the node's and the perigee's turn, J3's forcing of (ex, ey) and of i. */
-interface MeanRates { da: number; de: number; node: number; turn: number; fx: number; fy: number; di: number }
+/**
+ * The mean method's rates: a and e from drag (m/s, 1/s); J2's turns of the node and the perigee (rad/s); J3's
+ * forcing of (ex, ey), its di/dt and its s dΩ/dt.
+ */
+interface MeanRates { da: number; de: number; node: number; turn: number; fx: number; fy: number; di: number; sNode: number }
 
 /** Every averaged rate the mean method carries, at mean elements `el` of the date `date`, with the activity `indices`. */
 function meanRates(el: Elements, date: Jd2, indices: Indices, o: PropagationOptions): MeanRates {
   const f = o.forces;
   const drag = f.drag ? dragRates(el, date, f, o.spacecraft, indices, o.eop) : { da: 0, de: 0 };
   const j2 = f.j2 ? secularRates(el.a, el.e, el.i) : { node: 0, perigee: 0 };
-  const j3 = f.j3j4 ? j3Rates(el) : { fx: 0, fy: 0, di: 0, node: 0, turn: 0 };
-  return { da: drag.da, de: drag.de, node: j2.node + j3.node, turn: j2.perigee + j3.turn, fx: j3.fx, fy: j3.fy, di: j3.di };
+  const j3 = f.j3j4 ? j3Rates(el) : { fx: 0, fy: 0, di: 0, sNode: 0 };
+  return { da: drag.da, de: drag.de, node: j2.node, turn: j2.perigee, fx: j3.fx, fy: j3.fy, di: j3.di, sNode: j3.sNode };
 }
 
 /**
- * The mean elements `h` seconds on at the rates `R`, held over the step. The eccentricity vector, in the plane and
- * measured from the node, is turned exactly by the perigee's rate (θ = turn · h), so that a step of days turns it
- * by tens of degrees without changing its length; drag changes the length along the vector's own direction, which
- * turns with it; J3's forcing F is added as its integral over the turning step, h (sin θ/θ, (1 − cos θ)/θ) acting on
- * F as a rotation does. Without J3 this is the old step: e + ė h, ω + ω̇ h.
+ * The mean elements `h` seconds on at the rates `R`, held over the step.
+ *
+ * The plane: J2 turns the node at its rate. J3 moves the inclination and the node; where sin I ≥ 0.5 as
+ * I + İ h and Ω + (s dΩ/dt)/s · h, and nearer the equator (or 180°) through the inclination vector
+ * s (cos Ω, sin Ω), whose change h (cos I İ, s dΩ/dt) along and across the node is regular: at I = 0 or 180°
+ * exactly, where the node is undefined (sin π is 1.2e-16 in doubles, not 0), the step gives the vector the
+ * direction J3's forcing has, and an orbit carried through the equator comes out on the other side with its node
+ * turned by 180°, not clipped at 0 as a sum on I would be. The perigee turns back by cos I times J3's turn of the
+ * node, so that the eccentricity vector stays where it is in space.
+ *
+ * The eccentricity vector, in the plane and measured from the node, is turned exactly by the perigee's rate
+ * (θ = turn · h), so that a step of days turns it by tens of degrees without changing its length; drag changes the
+ * length along the vector's own direction, which turns with it; J3's forcing F is added as its integral over the
+ * turning step, h (sin θ/θ, (1 − cos θ)/θ) acting on F as a rotation does. Without J3 this is the old step:
+ * e + ė h, ω + ω̇ h.
  */
 function advance(el: Elements, R: MeanRates, h: number): Elements {
-  const th = R.turn * h;
+  const wrap = (x: number): number => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const sI = Math.sin(el.i), cI = Math.cos(el.i);
+  let i = el.i, nodeJ3 = 0;
+  if (R.di !== 0 || R.sNode !== 0) {
+    if (sI >= 0.5) { i = el.i + R.di * h; nodeJ3 = (R.sNode / sI) * h; }
+    else {
+      const along = sI + h * cI * R.di, across = h * R.sNode;
+      const s1 = Math.min(1, Math.hypot(along, across));
+      i = cI >= 0 ? Math.asin(s1) : Math.PI - Math.asin(s1);
+      // the vector's turn from the old node; where it passed through the equator, along < 0 and the node turns by 180°
+      nodeJ3 = s1 > 0 ? Math.atan2(across, along) : 0;
+    }
+  }
+  const th = R.turn * h - cI * nodeJ3;
   const s1 = Math.abs(th) < 1e-6 ? 1 - (th * th) / 6 : Math.sin(th) / th;
   const s2 = Math.abs(th) < 1e-6 ? th / 2 : (1 - Math.cos(th)) / th;
   const e0 = Math.max(0, el.e + R.de * h), w = el.argp + th;
@@ -355,12 +363,11 @@ function advance(el: Elements, R: MeanRates, h: number): Elements {
   if (R.fx !== 0 || R.fy !== 0) { ex += h * (s1 * R.fx - s2 * R.fy); ey += h * (s2 * R.fx + s1 * R.fy); }
   let e = Math.hypot(ex, ey);
   if (e > 0.99) { ex *= 0.99 / e; ey *= 0.99 / e; e = 0.99; }
-  const wrap = (x: number): number => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
   return {
     a: el.a + R.da * h,
     e,
-    i: Math.min(Math.PI, Math.max(0, el.i + R.di * h)),
-    raan: wrap(el.raan + R.node * h),
+    i,
+    raan: wrap(el.raan + R.node * h + nodeJ3),
     argp: R.fx !== 0 || R.fy !== 0 ? wrap(Math.atan2(ey, ex)) : wrap(w),
     M: el.M + Math.sqrt(GM / el.a ** 3) * h,
   };
