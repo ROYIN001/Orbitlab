@@ -3,7 +3,7 @@
 
 Python standard library only; no random numbers. Run from the repository root:
 
-    python3 tests/fixtures/atmosphere/make_ussa76.py
+    python3 tests/fixtures/astro/atmosphere/make_ussa76.py
 
 The values come from the standard's defining equations (NOAA-S/T 76-1562), not from any code of the app:
 - geopotential height H = r0 z / (r0 + z) for geometric height z, r0 = 6,356,766 m, g0 = 9.80665 m/s^2;
@@ -97,7 +97,7 @@ def num(x):
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ussa76.json")
 with open(out, "w") as f:
     f.write("{\n")
-    f.write('  "generator": "tests/fixtures/atmosphere/make_ussa76.py",\n')
+    f.write('  "generator": "tests/fixtures/astro/atmosphere/make_ussa76.py",\n')
     f.write('  "source": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), from its defining equations",\n')
     f.write('  "constants": {"g0": %s, "r0": %s, "Rstar": %s, "M0": %s, "p0": %s},\n' % (num(G0), num(R0), num(RSTAR), num(M0), num(P0)))
     f.write('  "units": "z_m geometric height m, h_m geopotential height m, T_K K, p_Pa Pa, rho_kgm3 kg/m^3",\n')

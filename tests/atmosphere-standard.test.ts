@@ -1,6 +1,6 @@
 /**
  * The atmosphere of src/physics/atmosphere.ts against the U.S. Standard Atmosphere 1976 from 0 to 86 km (S20 audit
- * follow-up, item I7). The reference is tests/fixtures/atmosphere/ussa76.json, written by make_ussa76.py from the
+ * follow-up, item I7). The reference is tests/fixtures/astro/atmosphere/ussa76.json, written by make_ussa76.py from the
  * standard's defining equations without reading the app's code; the script checks itself against the standard's printed
  * layer-base temperatures and pressures before it writes. Rows: every kilometre of geometric height from 0 to 86, and
  * the seven layer bases (at their geometric heights).
@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { atmosphere } from '../src/physics/atmosphere';
-import ussa76 from './fixtures/atmosphere/ussa76.json';
+import ussa76 from './fixtures/astro/atmosphere/ussa76.json';
 
 interface Row { label: string; z_m: number; h_m: number; T_K: number; p_Pa: number; rho_kgm3: number }
 const fixture = ussa76 as { generator: string; rows: Row[] };
@@ -19,7 +19,7 @@ const REL_BOUND = 1e-4;
 
 describe('atmosphere against the U.S. Standard Atmosphere 1976', () => {
   it('the fixture names its generator and holds 87 kilometres and 7 layer bases', () => {
-    expect(fixture.generator).toBe('tests/fixtures/atmosphere/make_ussa76.py');
+    expect(fixture.generator).toBe('tests/fixtures/astro/atmosphere/make_ussa76.py');
     expect(fixture.rows.filter((r) => r.label === 'km')).toHaveLength(87);
     expect(fixture.rows.filter((r) => r.label === 'base')).toHaveLength(7);
   });

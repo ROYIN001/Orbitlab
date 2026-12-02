@@ -17,11 +17,11 @@ Measured once (2026-12-02):
 | 1e-12 | 1.10e-4 | 1.20e-7 | 1.66e-6 |
 | default | 1.12e-5 | 1.22e-8 | 1.56e-7 |
 
-The audit's semi-major-axis figures (5.02e-2, 2.81e-4, 1.61e-6 m) are reproduced (1.66e-6 against 1.61e-6 at 1e-12: same size). Bounds, three times the measured value rounded up to one digit: position 7e-2, 3e-2, 4e-4, 4e-5 m; velocity 3e-5, 3e-5, 4e-7, 4e-8 m/s; semi-major axis 0.2, 9e-4, 5e-6, 5e-7 m. Position and velocity errors must fall strictly from 1e-8 to 1e-12.
+The audit's semi-major-axis figures (5.02e-2, 2.81e-4, 1.61e-6 m) are reproduced (1.66e-6 against 1.61e-6 at 1e-12: same size). Bounds, three times the measured value rounded up to one digit: position 7e-2, 3e-2, 4e-4, 4e-5 m; velocity 3e-5, 3e-5, 4e-7, 4e-8 m/s; semi-major axis 0.2, 9e-4, 5e-6, 5e-7 m. Position and velocity errors must fall strictly from 1e-10 to 1e-12 to the default, and error(1e-10) / error(1e-12) must be at least 10 (position and velocity; measured about 65).
 
-**Finding (known miss).** The plan's bound error(1e-8) / error(1e-10) at least 10 is not met in position (2.87) or velocity (1.01) on today's code; the semi-major axis ratio is 179. The velocity error is flat at about 7.8e-6 m/s between 1e-8 and 1e-10. The bound was not loosened and `src` was not touched: the case `known miss (PA-T): the end state in position and velocity does not fall 10-fold from 1e-8 to 1e-10` pins the ratios in the bands 2.5 to 3.3 (position) and 0.95 to 1.1 (velocity), and asserts the semi-major-axis ratio at least 10. A fix will break that case, which is then replaced by the ratio at least 10. Cause not investigated (the end of the span is a cut step, and the end state comes from the step or dense output; not examined).
+**The ratio (fix round, after the amendment of the plan).** The first version asked error(1e-8) / error(1e-10) at least 10, as the plan first said, and measured 2.87 in position and 1.01 in velocity; it was pinned as a "known miss". The orchestrating session then measured the same case at eight tolerances, position error at the end (steps in brackets): 1e-6 127 m (62), 1e-7 5.45 m (83), 1e-8 2.04e-2 m (110), 1e-9 4.01e-2 m (147), 1e-10 7.11e-3 m (195), 1e-11 9.43e-4 m (260), 1e-12 1.10e-4 m (346), 1e-13 1.12e-5 m (462); no step rejected. The along-track part changes sign between 1e-7 and 1e-9, so the run at 1e-8 sits beside a zero of it by chance; the earlier "miss" was a coincidence, not a defect of the core. The known-miss case is removed; the assertion that 1e-8 is above 1e-10 is dropped; the ratio is asked over 1e-10 to 1e-12. There is no finding for I1 left.
 
-### I7: `tests/atmosphere-standard.test.ts`, `tests/fixtures/atmosphere/make_ussa76.py`, `ussa76.json`
+### I7: `tests/atmosphere-standard.test.ts`, `tests/fixtures/astro/atmosphere/make_ussa76.py`, `ussa76.json`
 
 The generator uses the standard library only, evaluates the defining equations (geopotential r0 = 6,356,766 m, g0 = 9.80665, R* = 8314.32, M0 = 28.9644, seven layers, hydrostatic pressure, rho = p M0 / (R* T)) and asserts, before writing, the printed layer-base temperatures (288.15, 216.65, 216.65, 228.65, 270.65, 270.65, 214.65 K), the printed base pressures (101325, 22632.1, 5474.89, 868.019, 110.906, 66.9389, 3.95642 Pa, to half a unit of the last printed digit), that 86 km geometric is 84.852 km geopotential and 186.946 K there. The fixture has 94 rows (87 whole kilometres 0 to 86 km geometric, 7 layer bases at their geometric heights), numbers with 17 significant digits, names its generator. The generator was written without reading `src/physics/atmosphere.ts` beyond the `AtmoState` interface and the signature of `atmosphere(h)`. (Two lines of that file around the signature and the end of the data table above the interface, which are in the same view of the file, were seen; neither was used.)
 
@@ -39,12 +39,16 @@ A case for the velocity of `gcrfToItrfState` at 7,000 km (7,500 m/s) and 42,164 
 
 One case: `taiMinusUtc` at eight instants, each in five splits (`{jd, 0}`, `{0, jd}`, `{2400000.5, mjd}`, `{floor + 0.5, rest}`, `{jd - 1234.56789, 1234.56789}`), within 1e-9 s of the fixture's value. Instants: two drift years (JD 2437300.5 and 2439126.5, noon), 1 s before and 1 s after each of the leap seconds of 2015-07-01 (35 s, 36 s) and 2017-01-01 (36 s, 37 s), and the first two entries of the fixture's `scales` list (their TAI − UTC read from TAI and UTC). The fixture's instant exactly at the step is not used: with the odd split it fell on the other side of the step (value off by 1 s), which is the "closer to a step than a split can resolve" case of the plan; one second after the step is used instead, with the same value (a public fact, as is 35, 36, 37 s). All pass.
 
+## Selection of checks
+
+`node scripts/verification/select-checks.mjs --files <the 11 files of the branch>` (fixtures now under `tests/fixtures/astro/atmosphere/`, because a folder directly under `tests/fixtures/` selects every suite through the rule `test-harnesses`): unit 17 of 390, browser 0 of 61, heavy 0 of 34, sixdof-fleet 0 of 6; commands 4 of 4.
+
 ## Runs
 
 | Run | Result |
 |---|---|
-| `npx vitest run tests/integrator-convergence.test.ts` | 5 passed of 5 (after one earlier run of the same file that failed on the ratio bound, which became the known miss) |
-| `npx vitest run tests/atmosphere-standard.test.ts` | 4 passed of 4 |
+| `npx vitest run tests/integrator-convergence.test.ts` | 4 passed of 4 after the fix round (5 of 5 in the first commit, with the known-miss case) |
+| `npx vitest run tests/atmosphere-standard.test.ts` | 4 passed of 4 (also after the move of the fixture) |
 | `npx vitest run tests/astro-frames.test.ts` | 18 passed of 18 |
 | `npx vitest run tests/astro-time.test.ts` | 15 passed of 15 (one earlier run failed on the exact-step instant, see M7) |
 | `node --test tests/verification/change-map.test.mjs` | 16 passed of 16 |
@@ -53,4 +57,4 @@ One case: `taiMinusUtc` at eight instants, each in five splits (`{jd, 0}`, `{0, 
 
 ## Not checked
 
-The default, heavy and fleet suites; the build and budget; the cause of the known miss; the reviewer's breaks (one DOP853 coefficient, one layer's lapse rate, one leap-second row). The atmosphere above 86 km. The comparison of the velocity formula with ERFA (see M4). Measurements of I7 and M4 were made with throwaway scripts outside the repository (run with `npx tsx`, which npm fetched into its cache; no project dependency changed, no Python package installed).
+The default, heavy and fleet suites; the build and budget; the reviewer's breaks (one DOP853 coefficient, one layer's lapse rate, one leap-second row). The atmosphere above 86 km. The comparison of the velocity formula with ERFA (see M4). Measurements of I7 and M4 were made with throwaway scripts outside the repository (run with `npx tsx`, which npm fetched into its cache; no project dependency changed, no Python package installed).

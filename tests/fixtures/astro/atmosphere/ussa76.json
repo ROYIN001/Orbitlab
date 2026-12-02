@@ -1,5 +1,5 @@
 {
-  "generator": "tests/fixtures/atmosphere/make_ussa76.py",
+  "generator": "tests/fixtures/astro/atmosphere/make_ussa76.py",
   "source": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), from its defining equations",
   "constants": {"g0": 9.8066499999999994, "r0": 6356766, "Rstar": 8314.3199999999997, "M0": 28.964400000000001, "p0": 101325},
   "units": "z_m geometric height m, h_m geopotential height m, T_K K, p_Pa Pa, rho_kgm3 kg/m^3",

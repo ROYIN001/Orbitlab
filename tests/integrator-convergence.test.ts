@@ -121,23 +121,15 @@ describe('integrator against exact solutions', () => {
       expect(r.vel, `velocity error at tolerance ${name}`).toBeLessThanOrEqual(velB[i]);
       expect(r.sma, `semi-major axis error at tolerance ${name}`).toBeLessThanOrEqual(smaB[i]);
     });
+    // Falling from 1e-10 down, and a 100-fold tolerance step at least 10-fold in error (measured about 65). Not asked of
+    // 1e-8: the orchestrating session measured the position error at eight tolerances, 1e-6 to 1e-13: 127, 5.45, 2.04e-2,
+    // 4.01e-2, 7.11e-3, 9.43e-4, 1.10e-4, 1.12e-5 m. The along-track part changes sign between 1e-7 and 1e-9, so 1e-8 sits
+    // beside a zero of it by chance (amended plan, S20-audit-followup section 2).
     for (const k of ['pos', 'vel'] as const) {
-      expect(runs[0][k], `${k} at 1e-8 above 1e-10`).toBeGreaterThan(runs[1][k]);
       expect(runs[1][k], `${k} at 1e-10 above 1e-12`).toBeGreaterThan(runs[2][k]);
+      expect(runs[2][k], `${k} at 1e-12 above the default`).toBeGreaterThan(runs[3][k]);
+      expect(runs[1][k] / runs[2][k], `${k} error at 1e-10 / error at 1e-12`).toBeGreaterThanOrEqual(10);
     }
-  });
-
-  it('known miss (PA-T): the end state in position and velocity does not fall 10-fold from 1e-8 to 1e-10', () => {
-    // The plan asks error(1e-8) / error(1e-10) >= 10 in position and in velocity. Today's core gives 2.87 in position
-    // and 1.01 in velocity (the semi-major axis, 179, does fall as asked). Pinned as measured, not loosened; a fix of
-    // the core that restores the order will break this case, which is then replaced by the ratio >= 10.
-    const runs = dop853Runs();
-    const rp = runs[0].pos / runs[1].pos, rv = runs[0].vel / runs[1].vel;
-    expect(rp, 'position ratio 1e-8 / 1e-10 (measured 2.87)').toBeGreaterThan(2.5);
-    expect(rp, 'position ratio 1e-8 / 1e-10 (measured 2.87)').toBeLessThan(3.3);
-    expect(rv, 'velocity ratio 1e-8 / 1e-10 (measured 1.01)').toBeGreaterThan(0.95);
-    expect(rv, 'velocity ratio 1e-8 / 1e-10 (measured 1.01)').toBeLessThan(1.1);
-    expect(runs[0].sma / runs[1].sma, 'semi-major axis ratio (measured 179)').toBeGreaterThanOrEqual(10);
   });
 
   it('the point-mass step schedule: halving the step', () => {
