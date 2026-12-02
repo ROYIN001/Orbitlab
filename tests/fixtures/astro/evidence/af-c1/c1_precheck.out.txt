@@ -7,5 +7,6 @@ PRE point 1: mean a - R 393.981 km, e 8.527e-4  C 162.5  C step/5 161.3  C midpo
 PRE point 2: mean a - R 393.978 km, e 8.511e-4  C 162.5  C step/5 161.3  C midpoint 161.1  C midpoint step/5 161.0
 PRE point 3: mean a - R 393.984 km, e 8.507e-4  C 162.5  C step/5 161.3  C midpoint 161.1  C midpoint step/5 161.0
 PRE point 4: mean a - R 393.981 km, e 8.493e-4  C 162.5  C step/5 161.3  C midpoint 161.1  C midpoint step/5 161.0
+PRE e 0.02: cowell 450.6  today 401.9 (-10.8 %)  mean a - R 493.65 km, e 2.065e-2  B 429.9 (-4.6 %)  C 424.3 (-5.8 %)  C midpoint 423.1 (-6.1 %)  C midpoint step/4 422.5
  Test Files  1 passed (1)
-      Tests  2 passed (2)
+      Tests  3 passed (3)

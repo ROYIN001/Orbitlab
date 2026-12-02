@@ -7,11 +7,14 @@
  *
  * What it measures, on a 400 km circular orbit (100 kg, 1 m2, C_D 2.2, ECSS moderate activity, epoch JD 2460389.5 + 0.5,
  * the field to degree and order 20 and drag; no Sun, Moon or radiation pressure):
- *   cowell  the app's Cowell lifetime from the state at the node (the comparison's truth)
+ *   cowell  the app's Cowell lifetime from the state at the node, to the core's own stop (`untilDown`: the distance from
+ *           the centre less 6,378,137 m below 60 km); the comparison's truth
  *   today   the app's mean method from the same state (it takes the osculating elements as mean)
  *   B       the mean method from numerically averaged elements (one drag-free revolution of the Cowell core)
  *   C       B, with the drag sampled at the mean ellipse's radius corrected by J2's first-order short-period terms
  *           for a near-circular orbit (the radius terms of Hoots and Roehrich's SGP4 report)
+ * The third case is one orbit of e = 0.02 (perigee 350 km, argument of perigee 90 deg, 51.6 deg), where the radius
+ * correction's near-circular form is only indicative.
  * and, at 51.6 deg, C from five points of one revolution, with the step's loss fraction a fifth as large, and with a
  * midpoint step.
  */
@@ -117,7 +120,7 @@ const pc = (x: number | null, ref: number | null) => (x === null || ref === null
 it('C1 pre-check 1: four inclinations', { timeout: 3_000_000 }, () => {
   for (const incDeg of [0.5, 28.5, 51.6, 98]) {
     const s0 = stateAt({ a: R + 400e3, e: 0, i: (incDeg * Math.PI) / 180, raan: 0, argp: 0, M: 0 }, 0);
-    const cow = propagate(s0.r, s0.v, epoch, { method: 'cowell', duration: DURATION, forces, spacecraft: sc }).lifetime;
+    const cow = propagate(s0.r, s0.v, epoch, { method: 'cowell', duration: DURATION, forces, spacecraft: sc, untilDown: true }).lifetime;
     const today = propagate(s0.r, s0.v, epoch, { method: 'mean', duration: DURATION, forces, spacecraft: sc }).lifetime;
     const m = numericMean(s0.r, s0.v, epoch);
     const B = meanRun(m, false), C = meanRun(m, true), Cm = meanRun(m, true, 0.005, true);
@@ -145,4 +148,14 @@ it('C1 pre-check 2: five points of one revolution at 51.6 deg, and the step', { 
     const m = numericMean(st.r, st.v, st.ep);
     console.log(`PRE point ${k}: mean a - R ${((m.a - R) / 1e3).toFixed(3)} km, e ${m.e.toExponential(3)}  C ${d(meanRun(m, true))}  C step/5 ${d(meanRun(m, true, 0.001))}  C midpoint ${d(meanRun(m, true, 0.005, true))}  C midpoint step/5 ${d(meanRun(m, true, 0.001, true))}`);
   }
+});
+
+it('C1 pre-check 3: e = 0.02', { timeout: 3_000_000 }, () => {
+  const rp = R + 350e3, e = 0.02, a = rp / (1 - e);
+  const s0 = stateAt({ a, e, i: (51.6 * Math.PI) / 180, raan: 0, argp: Math.PI / 2, M: 0 }, 0);
+  const cow = propagate(s0.r, s0.v, epoch, { method: 'cowell', duration: DURATION, forces, spacecraft: sc, untilDown: true }).lifetime;
+  const today = propagate(s0.r, s0.v, epoch, { method: 'mean', duration: DURATION, forces, spacecraft: sc }).lifetime;
+  const m = numericMean(s0.r, s0.v, epoch);
+  const B = meanRun(m, false), C = meanRun(m, true), Cm = meanRun(m, true, 0.005, true), Cq = meanRun(m, true, 0.00125, true);
+  console.log(`PRE e 0.02: cowell ${d(cow)}  today ${d(today)} (${pc(today, cow)})  mean a - R ${((m.a - R) / 1e3).toFixed(2)} km, e ${m.e.toExponential(3)}  B ${d(B)} (${pc(B, cow)})  C ${d(C)} (${pc(C, cow)})  C midpoint ${d(Cm)} (${pc(Cm, cow)})  C midpoint step/4 ${d(Cq)}`);
 });
