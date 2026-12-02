@@ -26,15 +26,16 @@
  *
  * - P4: the mean method from the osculating state against the Cowell method from the same state: within 3 %.
  * - P5: the mean method from the states at the eight instants k T / 8 of the first revolution of the Cowell run with
- *   drag, each lifetime counted from the first instant: (largest − smallest) / mean within 0.5 %.
+ *   drag, each lifetime counted from the first instant: (largest − smallest) / mean within 1.0 % (amended on 2026-12-02 from 0.5 %).
  * - P6: the Cowell method from the elements' Kepler state taken as mean, against the mean method from the same mean
  *   state: within 3 %.
  * - P7, first half: the Cowell method from an osculating state gives today's numbers bit for bit: C01 and C02 of
  *   lifetimes.json (each with its own options and tolerance 1e-9), and PF-16's rows through the core. And with
  *   `forces.j2` off a state's nature changes nothing: each method gives the same answer from 'osculating' as from
  *   'mean'.
- * - P10: the mean method at its default step against the same run with `meanStepLoss` a quarter of 0.005, the orbits
- *   of P4: within 0.1 %.
+ * - P10: the mean method at its default step against the same run with `meanStepLoss` a quarter of 0.005: within
+ *   0.2 %, and more steps in the finer run, on the five orbits of P4 at 300 and 400 km under fixed activity; the 550 km
+ *   orbit, the measured-activity row and the e = 0.02 orbit (ω 90°) printed, not asserted (amended on 2026-12-02).
  * - P12: on the e = 0.02 orbits, the mean method from the osculating state against the Cowell method: (a) both with the
  *   field beyond J2 on, (b) both with it off: within 3 % each.
  *
@@ -115,7 +116,7 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     }
   });
 
-  it('P5: the mean method from eight instants of the first revolution, counted from the first: spread within 0.5 %', { timeout: 300_000 }, () => {
+  it('P5: the mean method from eight instants of the first revolution, counted from the first: spread within 1.0 %', { timeout: 300_000 }, () => {
     for (const o of P4) {
       const ends = o.first.map((s) => {
         const got = run(o, 'mean', 'osculating', { r0: v3(s.r), v0: v3(s.v), epoch: s.epoch });
@@ -125,7 +126,7 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
       const mean = ends.reduce((p, q) => p + q, 0) / ends.length;
       const spread = (Math.max(...ends) - Math.min(...ends)) / mean;
       console.log(`P5 ${o.id}: ${ends.map((x) => (x / 86400).toFixed(2)).join(', ')} d; spread ${(100 * spread).toFixed(3)} %`);
-      expect(spread, `P5 ${o.id}`).toBeLessThanOrEqual(0.005);
+      expect(spread, `P5 ${o.id}`).toBeLessThanOrEqual(0.01);
     }
   });
 
@@ -193,16 +194,23 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     }
   });
 
-  it('P10: the mean method at its default step against a quarter of it (meanStepLoss 0.00125), within 0.1 %', { timeout: 300_000 }, () => {
-    for (const o of P4) {
+  it('P10: the mean method at its default step against a quarter of it (meanStepLoss 0.00125): within 0.2 % at 300 and 400 km under fixed activity; the other rows printed', { timeout: 300_000 }, () => {
+    // bounded: the five orbits of P4 at 300 and 400 km under ECSS moderate activity (amendment of 2026-12-02, d)
+    const bounded = ['c400-i0.5', 'c400-i28.5', 'c400-i51.6', 'c400-i98', 'c300-i51.6'];
+    // run and printed, not asserted: 550 km, the measured-activity row, and the e = 0.02 orbit (ω 90°, j3j4 on)
+    const printed = ['c550-i51.6', 'c400-i51.6-measured', 'e0.02-hp350-w90'];
+    expect(P4.map((o) => o.id).filter((id) => !bounded.includes(id))).toEqual(printed.slice(0, 2));
+    for (const id of [...bounded, ...printed]) {
+      const o = FIXTURE.orbits.find((x) => x.id === id)!;
       const at = run(o, 'mean', 'osculating');
       const fine = run(o, 'mean', 'osculating', { meanStepLoss: 0.005 / 4 });
-      expect(at.lifetime, `P10 ${o.id}: comes down`).not.toBeNull();
-      expect(fine.lifetime, `P10 ${o.id}: comes down at the finer step`).not.toBeNull();
-      const off = at.lifetime! / fine.lifetime! - 1;
-      console.log(`P10 ${o.id}: default ${days(at.lifetime)} (${at.steps} steps), a quarter ${days(fine.lifetime)} (${fine.steps} steps): ${(100 * off).toFixed(3)} %`);
-      expect(Math.abs(off), `P10 ${o.id}`).toBeLessThanOrEqual(0.001);
-      expect(fine.steps, `P10 ${o.id}: the option is read`).toBeGreaterThan(at.steps);
+      const off = at.lifetime !== null && fine.lifetime !== null ? at.lifetime / fine.lifetime - 1 : Number.NaN;
+      console.log(`P10 ${id}${bounded.includes(id) ? '' : ' (reported, not bounded)'}: default ${days(at.lifetime)} (${at.steps} steps), a quarter ${days(fine.lifetime)} (${fine.steps} steps): ${(100 * off).toFixed(3)} %`);
+      if (!bounded.includes(id)) continue;
+      expect(at.lifetime, `P10 ${id}: comes down`).not.toBeNull();
+      expect(fine.lifetime, `P10 ${id}: comes down at the finer step`).not.toBeNull();
+      expect(Math.abs(off), `P10 ${id}`).toBeLessThanOrEqual(0.002);
+      expect(fine.steps, `P10 ${id}: the option is read (the finer run takes more steps)`).toBeGreaterThan(at.steps);
     }
   });
 

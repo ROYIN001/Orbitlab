@@ -15,20 +15,18 @@
  * numerics on its output. Nothing here derives an expected value from the mean method or from a theory of its own,
  * except P1's secular rates, which the plan asks the test to write out (below, with their source).
  *
- * - P1 (`oscFromMean` against one drag-free revolution of the core under J2 alone): STOPPED, written and skipped.
- *   Measured with the reference alone, a first-order theory carried by first-order secular rates leaves, after one
- *   revolution, an along-track difference of up to 9 % of J2·R²/p near the equator and 5 % at 28.5°: a second-order
- *   effect that no first-order theory removes (for the exactly circular equatorial orbit it is 14.6 J2² (R/a)⁴ of the
- *   mean motion, in closed form). The plan's bound, the larger of 2 % and five times the reference's own spread, is
- *   then ill-posed for those orbits. docs/development/reports/PA-P-propagator.md, "P1", has the measurement and the
- *   per-orbit bounds; the orchestrating session rules before this case is switched on.
+ * - P1 (`oscFromMean` against one drag-free revolution of the core under J2 alone, 24 instants), as amended on
+ *   2026-12-02: the difference in the reference orbit's own frame; radial and cross-track as they are, along-track less
+ *   a drift c·t fitted by least squares through zero at the start, each within the per-orbit bound (the larger of 2 %
+ *   and five times the reference's own spread, of J2·R²/p; table in docs/development/reports/PA-P-propagator.md). The
+ *   drift is the second-order along-track error that first-order secular rates leave whatever the short-period map (up
+ *   to 9.3 % of the term after one revolution near the equator; 14.6 J2² (R/a)⁴ of the mean motion in closed form).
  * - P2: the state round trip oscFromMean(meanFromOsc(r, v)) on P1's grid, four mean anomalies per orbit: 2e-3 m,
  *   2e-6 m/s.
- * - P3 (`meanFromOsc` at eight instants of one drag-free revolution under the field to degree 20, on the 400 km circle
- *   at 0.5°, 51.6° and 98° and the e = 0.02 orbit with perigee 350 km and ω 90°): STOPPED, written and skipped. The
- *   field's terms other than J2 move the osculating semi-major axis by 109 to 279 m (spread at the eight instants,
- *   measured with the core alone against its own J2-only run) on those circles, which no J2 theory can take out; the
- *   bound is 50 m. Same report, "P3".
+ * - P3 (`meanFromOsc` at eight instants of one drag-free revolution, on the 400 km circle at 0.5°, 51.6° and 98° and
+ *   the e = 0.02 orbit with perigee 350 km and ω 90°), as amended: (a) under J2 alone, the mean a within 50 m and the
+ *   mean eccentricity vector, turned back by the first-order perigee rate, within 2e-5; (b) under the field to degree
+ *   20, the mean a within max(50 m, 1.5 S), S the spread of a(degree 20) − a(J2) measured here with the core.
  * - P11: `radiusShortPeriod(el, E)` against |oscFromMean(el at the mean anomaly of E).r| − a(1 − e cos E), P1's grid
  *   at eight anomalies: 2 % of J2·R²/p.
  * - P7, second half: with J2 = 0, `oscFromMean` is the Kepler state of its elements and `meanFromOsc` the elements of
@@ -178,20 +176,44 @@ function secularRates(el: Elements): { node: number; perigee: number; anomaly: n
   return { node: -1.5 * n * k * c, perigee: 0.75 * n * k * (5 * c * c - 1), anomaly: n * (1 + 0.75 * k * eta * (3 * c * c - 1)) };
 }
 
-/** P1 on one orbit: the largest distance at the 24 instants between the core's position and the theory's, m. */
-function p1Miss(el: Elements): number {
+const cross3 = (p: V3, q: V3): V3 => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+const dot3 = (p: V3, q: V3): number => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+const unit = (p: V3): V3 => { const n = Math.hypot(...p); return [p[0] / n, p[1] / n, p[2] / n]; };
+
+/**
+ * The amended P1's measure (S20-audit-followup §3.3, "Amendment of 2026-12-02", a): the theory's position less the
+ * reference's at each instant t_k, in the reference orbit's own frame there (radial r/|r|, cross-track the angular
+ * momentum's direction, along-track the third); the along-track part less c·t_k, with c fitted by least squares
+ * through zero at the start over the instants (c = Σ along_k t_k / Σ t_k²). Returns the largest |radial|, |cross-track|
+ * and |along-track − c t| over the instants, m, and c·T (the drift removed over the span), m.
+ */
+function decompose(ref: { r: V3; v: V3 }[], theory: V3[], times: number[]): { radial: number; cross: number; along: number; drift: number } {
+  const parts = ref.map((s, k) => {
+    const rh = unit(s.r), hh = unit(cross3(s.r, s.v)), th = cross3(hh, rh);
+    const d: V3 = [theory[k][0] - s.r[0], theory[k][1] - s.r[1], theory[k][2] - s.r[2]];
+    return { radial: dot3(d, rh), cross: dot3(d, hh), along: dot3(d, th), t: times[k] };
+  });
+  let st = 0, tt = 0;
+  for (const p of parts) { st += p.along * p.t; tt += p.t * p.t; }
+  const c = st / tt;
+  let radial = 0, cross = 0, along = 0;
+  for (const p of parts) {
+    radial = Math.max(radial, Math.abs(p.radial));
+    cross = Math.max(cross, Math.abs(p.cross));
+    along = Math.max(along, Math.abs(p.along - c * p.t));
+  }
+  return { radial, cross, along, drift: c * times[times.length - 1] };
+}
+
+/** P1 on one orbit: one revolution of the core from oscFromMean(el), the theory carried by the first-order rates, at the 24 instants k T / 24, k = 1 to 24. */
+function p1Miss(el: Elements): { radial: number; cross: number; along: number; drift: number } {
   const start = oscFromMean(el);
   const rates = secularRates(el);
   const T = TWO_PI / rates.anomaly;
   const times = Array.from({ length: 25 }, (_, k) => (k * T) / 24);
   const states = cowellStates(start.r, start.v, EPOCH, times, fieldOnly(2, 0));
-  let worst = 0;
-  for (let k = 1; k <= 24; k++) {
-    const t = times[k];
-    const theory = oscFromMean({ ...el, raan: el.raan + rates.node * t, argp: el.argp + rates.perigee * t, M: el.M + rates.anomaly * t });
-    worst = Math.max(worst, dist(states[k].r, theory.r));
-  }
-  return worst;
+  const theory = times.map((t) => oscFromMean({ ...el, raan: el.raan + rates.node * t, argp: el.argp + rates.perigee * t, M: el.M + rates.anomaly * t }).r);
+  return decompose(states.slice(1), theory.slice(1), times.slice(1));
 }
 
 describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up §3.3, PA-P)', () => {
@@ -204,8 +226,7 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
     expect(GRID).toHaveLength(342);
   });
 
-  // STOPPED: ill-posed as written (see the header and PA-P-propagator.md, "P1"). Switched on only by the orchestrating session's ruling.
-  it.skip('P1: oscFromMean against one drag-free revolution of the Cowell core under J2 alone', { timeout: 1_800_000 }, () => {
+  it('P1: oscFromMean against one drag-free revolution of the Cowell core under J2 alone (radial, cross-track, along-track less a fitted drift)', { timeout: 1_800_000 }, () => {
     const left: string[] = [];
     let worstShare = 0;
     for (const el of GRID) {
@@ -213,10 +234,13 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
       const share = p1Share(spread.share);
       const term = termSize(el);
       if (share > 0.1) { left.push(`${label(el)}: share ${(100 * share).toFixed(1)} %`); continue; }
-      const miss = p1Miss(el);
-      worstShare = Math.max(worstShare, miss / term);
-      console.log(`P1 ${label(el)}: reference spread a ${(100 * spread.a).toFixed(3)} %, e ${(100 * spread.e).toFixed(3)} %, i ${(100 * spread.i).toFixed(3)} %; bound ${(100 * share).toFixed(2)} % of ${term.toFixed(0)} m = ${(share * term).toFixed(1)} m; miss ${miss.toFixed(1)} m (${(100 * miss / term).toFixed(2)} %)`);
-      expect(miss, `P1 ${label(el)}`).toBeLessThanOrEqual(share * term);
+      const m = p1Miss(el);
+      worstShare = Math.max(worstShare, m.radial / term, m.cross / term, m.along / term);
+      const pc = (x: number) => `${x.toFixed(1)} m (${(100 * x / term).toFixed(2)} %)`;
+      console.log(`P1 ${label(el)}: reference spread a ${(100 * spread.a).toFixed(3)} %, e ${(100 * spread.e).toFixed(3)} %, i ${(100 * spread.i).toFixed(3)} %; bound ${(100 * share).toFixed(2)} % of ${term.toFixed(0)} m = ${(share * term).toFixed(1)} m; radial ${pc(m.radial)}, cross-track ${pc(m.cross)}, along-track less the drift ${pc(m.along)}; drift removed over the revolution ${pc(Math.abs(m.drift))}`);
+      expect(m.radial, `P1 ${label(el)}: radial`).toBeLessThanOrEqual(share * term);
+      expect(m.cross, `P1 ${label(el)}: cross-track`).toBeLessThanOrEqual(share * term);
+      expect(m.along, `P1 ${label(el)}: along-track less the fitted drift`).toBeLessThanOrEqual(share * term);
     }
     console.log(`P1: worst ${(100 * worstShare).toFixed(2)} % of the term; left out (share above 10 %): ${left.length ? left.join('; ') : 'none'}`);
   });
@@ -255,24 +279,39 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
     console.log(`P11 worst over ${8 * GRID.length} points: ${(100 * worstShare).toFixed(3)} % of J2·R²/p`);
   });
 
-  // STOPPED: ill-posed as written (see the header and PA-P-propagator.md, "P3"). Switched on only by the orchestrating session's ruling.
-  it.skip('P3: meanFromOsc at eight instants of one drag-free revolution under the field to degree 20', { timeout: 300_000 }, () => {
+  it('P3: meanFromOsc at eight instants of one drag-free revolution, (a) under J2 alone, (b) under the field to degree 20', { timeout: 300_000 }, () => {
     // the plan's four: the 400 km circle at 0.5°, 51.6° and 98°, and the e = 0.02 orbit of §3.1 (perigee 350 km, ω 90°)
     const orbits = ['c400-i0.5', 'c400-i51.6', 'c400-i98', 'e0.02-hp350-w90'].map((id) => nature.orbits.find((o) => o.id === id)!);
     expect(orbits.every(Boolean)).toBe(true);
+    const spreadOf = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
     for (const o of orbits) {
       const el = o.elements as Elements;
       const T = TWO_PI * Math.sqrt(el.a ** 3 / GM);
       const times = Array.from({ length: 9 }, (_, k) => (k * T) / 8);
-      const states = cowellStates(o.r0 as V3, o.v0 as V3, o.epoch, times, fieldOnly(20, 20)).slice(0, 8);
-      const means = states.map((s) => meanFromOsc(s.r, s.v));
-      const as = means.map((m) => m.a), ev = means.map((m) => [m.e * Math.cos(m.argp), m.e * Math.sin(m.argp)]);
-      const spreadA = Math.max(...as) - Math.min(...as);
+      const j2Run = cowellStates(o.r0 as V3, o.v0 as V3, o.epoch, times, fieldOnly(2, 0)).slice(0, 8);
+      const fullRun = cowellStates(o.r0 as V3, o.v0 as V3, o.epoch, times, fieldOnly(20, 20)).slice(0, 8);
+
+      // (a) under J2 alone: a within 50 m; the mean eccentricity vector, as its components along the mean node line and
+      // at right angles to it in the orbit plane (e cos ω, e sin ω of the returned mean elements: the module's mean node
+      // is smooth, so this is safe at 0.5°), each turned back to the first instant by the first-order secular rate of the
+      // perigee (secularRates above, of the first instant's mean elements), within 2e-5
+      const means = j2Run.map((s) => meanFromOsc(s.r, s.v));
+      const wdot = secularRates(means[0]).perigee;
+      const ev = means.map((m, k) => [m.e * Math.cos(m.argp - wdot * times[k]), m.e * Math.sin(m.argp - wdot * times[k])]);
       let spreadE = 0;
       for (const p of ev) for (const q of ev) spreadE = Math.max(spreadE, Math.hypot(p[0] - q[0], p[1] - q[1]));
-      console.log(`P3 ${o.id}: mean a spreads ${spreadA.toFixed(2)} m, mean eccentricity vector ${spreadE.toExponential(2)}`);
-      expect(spreadA, `P3 ${o.id}: mean a, m`).toBeLessThanOrEqual(50);
-      expect(spreadE, `P3 ${o.id}: mean eccentricity vector`).toBeLessThanOrEqual(2e-5);
+      const spreadA = spreadOf(means.map((m) => m.a));
+
+      // (b) under the field to degree 20: a within max(50 m, 1.5 S), S the spread at the same instants of the osculating
+      // a of the degree-20 run less that of the J2 run from the same state (what the field beyond J2 puts there)
+      const S = spreadOf(fullRun.map((s, k) => elementsOf(s.r, s.v).a - elementsOf(j2Run[k].r, j2Run[k].v).a));
+      const boundB = Math.max(50, 1.5 * S);
+      const spreadB = spreadOf(fullRun.map((s) => meanFromOsc(s.r, s.v).a));
+
+      console.log(`P3 ${o.id}: (a) mean a spreads ${spreadA.toFixed(2)} m, the eccentricity vector turned back ${spreadE.toExponential(2)}; (b) S ${S.toFixed(1)} m, bound ${boundB.toFixed(1)} m, mean a spreads ${spreadB.toFixed(2)} m`);
+      expect(spreadA, `P3 (a) ${o.id}: mean a, m`).toBeLessThanOrEqual(50);
+      expect(spreadE, `P3 (a) ${o.id}: mean eccentricity vector turned back by the perigee's rate`).toBeLessThanOrEqual(2e-5);
+      expect(spreadB, `P3 (b) ${o.id}: mean a, m`).toBeLessThanOrEqual(boundB);
     }
   });
 
