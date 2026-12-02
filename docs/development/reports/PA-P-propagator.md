@@ -992,3 +992,17 @@ The area at 600 km was chosen with the mean method at 63.4° for 400 days. A cir
 - `npm run -s typecheck`: clean.
 - `npx vitest run` on nine files: `astro-propagate-short-period`, `astro-propagate-nature`, `orbit-handoff-nature`, `playground-lifetime-handoff`, `eop-table`, `eop-callers`, `astro-propagate-cowell`, `astro-propagate-units`, `architecture`. Result: 9 files, 89 passed, 1 to-do (P8), 234 s.
 - No existing pinned test was run.
+
+### After the second review
+
+Two findings: with a plan active and not adopted, `openLifetime` never read the kept entry state (before the first burn the orbit's osculating Kepler state went over as mean); and nothing tested the entry state's lifecycle. New: `tests/playground-entry-state.test.ts` and case D in `tests/playground-lifetime-handoff.test.ts`.
+
+**Interface fixed.**
+- A: `entryStateAfter(way, source): { r: Vec3; v: Vec3; jd } | null` in `src/orbit/playground-model.ts`. `way` is 'handoff' (source: the `OrbitHandoff`; its state when `handoffNature` is osculating, else null), 'sky' (source: the sky `Orbit`; `stateAt(orbit, 0, false)` at `orbit.jd0`), or 'preset', 'edit', 'apsis', 'repeat', 'thai', 'adopt', 'adoptReached', 'tour' (source null; result null).
+- B: `lifetimeHandoffWithPlan(orbit, t, j2, entry, plan: Plan | null)`: no plan, or a plan with an entry state kept and `t` before the plan's first burn (its first segment, no spiral begun): `lifetimeHandoff(orbit, t, j2, entry)`; otherwise `stateOnPlan` as 'mean' (`jd = orbit.jd0 + t / 86400`).
+
+**Ways in, from today's source** (`playground.ts`): the default orbit (field initializer; a preset: mean); `choosePreset` (preset, via `setOrbit`); `set(patch)` and the typed fields and sliders (edit, via `setOrbit`); the two apsis drags (`setOrbit`); the repeat tool (`setOrbit`); `showThai` (`setOrbit`); `adopt` and `adoptReached` (`setOrbit`); `applyTourStep` (assigns `this.orbit` itself: tour, or `loadHandoff` for a tour that shows the hand-off); `loadHandoff` (from `setHandoff`, the preset menu's HANDOFF entry and the tour); `fromSky` (`setOrbit`, then the entry state). All are classified by the plan's rule; none is unclassified. Those that assign `this.orbit` directly: `setOrbit`, `loadHandoff`, `applyTourStep`; `fromSky` sets the entry state.
+
+**Guard C** reads the source text (`import.meta.glob ?raw`): every `this.orbit =` and `this.entryState =` is in `setOrbit`, `loadHandoff`, `fromSky` or `applyTourStep`; each of the four calls `entryStateAfter(`; `openLifetime` calls `lifetimeHandoffWithPlan(`. Brittle if a method header spans lines or sits at another indent, an assignment goes through an alias, or the call goes through a differently named wrapper. It checks that the decision is made by the function, not that it is right at run time; a journey (flight hand-off, edit a field, open the dialog: the request's state is the edited orbit's Kepler state, unedited the converted one) would, and none is written.
+
+**How each fails today:** A (11 cases), B (4 cases): `entryStateAfter is not a function`, `lifetimeHandoffWithPlan is not a function`. C: the five call checks fail (the functions are not called); the two "assignment only in allowed methods" checks pass today and must keep passing. D fails because `lifetimeHandoff` falls back to the unconverted state: finite numbers, not NaN. Typecheck: two errors, the two missing exports of `playground-model`.

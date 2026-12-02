@@ -217,3 +217,12 @@ describe('C(iv) with no entry state: today\'s state, as mean', () => {
     expect(dist(lifetimeHandoff(o, 0, true, ENTRY).v, lifetimeHandoff(o, 0, true, null).v), 'm/s').toBeGreaterThan(1);
   });
 });
+
+describe('D. an entry state that cannot be converted', () => {
+  it('a non-finite component gives NaN in every number of the state, not the unconverted state', () => {
+    const bad = { ...ENTRY, v: { ...ENTRY.v, y: NaN } };
+    const h = lifetimeHandoff(orbitOf(ENTRY), 0, true, bad);
+    for (const x of [h.r.x, h.r.y, h.r.z, h.v.x, h.v.y, h.v.z]) expect(Number.isNaN(x)).toBe(true);
+    expect(h.elements).toBe('mean');
+  });
+});
