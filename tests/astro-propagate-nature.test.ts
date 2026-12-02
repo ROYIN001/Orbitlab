@@ -1,0 +1,222 @@
+/**
+ * The state's nature in the front (`PropagationOptions.state: 'osculating' | 'mean'`, required) and the mean-element
+ * fix, checks P4, P5, P6, the first half of P7 with its rule for a run without J2, P10 and P12 of
+ * docs/development/plan/S20-audit-followup.md, section 3.3 (as amended at 50a2bb0 on claude/s20-af-plan), written
+ * before the fix existed (PA-P, Task 1). P8 belongs to another package (PA-R's independent lifetimes) and is left as a
+ * marked to-do.
+ *
+ * `state` says what `r0`, `v0` are (section 3.2): 'osculating', a physical state; 'mean', a Kepler state that only
+ * carries first-order Brouwer mean elements under the field's J2. The mean method converts an osculating state to mean
+ * elements before it starts; the Cowell method converts a mean state to the osculating state of the same instant. With
+ * `forces.j2` off there is no conversion and no radius term. `meanStepLoss` (default 0.005) is the mean method's loss
+ * fraction per step.
+ *
+ * The reference is the app's Cowell core, through the front's Cowell method, every lifetime to the core's own stop
+ * (`untilDown: true`). Where a Cowell run is today's and does not depend on the fix (from an osculating state), it was
+ * made once at the base commit by tests/fixtures/astro/propagate/make_nature.mjs and is read from nature.json beside
+ * it; a Cowell run from a mean state depends on the fix's conversion and is run here.
+ *
+ * The orbits (nature.json, `orbits`): 100 kg, C_D 2.2, j2 and drag on, no Sun, Moon or radiation pressure, no Earth
+ * orientation, each the Kepler state of its elements at node 0 and mean anomaly 0.
+ * - group P4: circles of 400 km at 0.5°, 28.5°, 51.6° and 98° (1 m²), 300 km (0.2 m²) and 550 km (20 m²) at 51.6°, from
+ *   JD 2460389.5 + 0.5 under ECSS moderate activity (the pre-check's), and 400 km at 51.6° (1 m²) from 2024-05-01 under
+ *   the measured activity of src/data/solar-daily.json; the field beyond J2 on;
+ * - group P12: perigee 350 km, e = 0.02, 51.6°, 1 m², perigee argument 0°, 90° and 270°, the pre-check's epoch and
+ *   activity.
+ *
+ * - P4: the mean method from the osculating state against the Cowell method from the same state: within 3 %.
+ * - P5: the mean method from the states at the eight instants k T / 8 of the first revolution of the Cowell run with
+ *   drag, each lifetime counted from the first instant: (largest − smallest) / mean within 0.5 %.
+ * - P6: the Cowell method from the elements' Kepler state taken as mean, against the mean method from the same mean
+ *   state: within 3 %.
+ * - P7, first half: the Cowell method from an osculating state gives today's numbers bit for bit: C01 and C02 of
+ *   lifetimes.json (each with its own options and tolerance 1e-9), and PF-16's rows through the core. And with
+ *   `forces.j2` off a state's nature changes nothing: each method gives the same answer from 'osculating' as from
+ *   'mean'.
+ * - P10: the mean method at its default step against the same run with `meanStepLoss` a quarter of 0.005, the orbits
+ *   of P4: within 0.1 %.
+ * - P12: on the e = 0.02 orbits, the mean method from the osculating state against the Cowell method: (a) both with the
+ *   field beyond J2 on, (b) both with it off: within 3 % each.
+ *
+ * Seconds, metres, metres per second, radians.
+ */
+import { describe, expect, it } from 'vitest';
+import { ECSS_LEVELS, propagate, propagateCowell, type ForceModel, type PropagationResult, type V3 } from '../src/astro/propagate';
+import { jd2, type Jd2 } from '../src/astro/base/time';
+import { measuredActivity } from '../src/orbit/solar-activity';
+import HISTORY from '../src/data/solar-daily.json';
+import nature from './fixtures/astro/propagate/nature.json';
+import lifetimes from './fixtures/astro/propagate/lifetimes.json';
+import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
+
+interface Run { lifetime: number; steps: number }
+interface Orbit {
+  group: 'P4' | 'P12'; id: string; epoch: Jd2; activity: 'moderate' | 'measured';
+  elements: { a: number; e: number; i: number; raan: number; argp: number; M: number };
+  spacecraft: { mass: number; area: number; cd: number; cr: number };
+  r0: number[]; v0: number[];
+  cowell: { full: Run; j2?: Run };
+  first: { t: number; epoch: Jd2; r: number[]; v: number[] }[];
+}
+const FIXTURE = nature as unknown as {
+  duration: number; orbits: Orbit[];
+  today: { requests: Record<string, { lifetime: number; steps: number; digest: string }>; pf16: Record<string, { steps: number; digest: string }> };
+};
+const P4 = FIXTURE.orbits.filter((o) => o.group === 'P4');
+const P12 = FIXTURE.orbits.filter((o) => o.group === 'P12');
+const ACTIVITY = { moderate: ECSS_LEVELS.moderate, measured: measuredActivity(HISTORY, null).series };
+const v3 = (a: number[]): V3 => [a[0], a[1], a[2]];
+const days = (s: number | null): string => (s === null ? 'up' : `${(s / 86400).toFixed(3)} d`);
+const forcesOf = (o: Orbit, j3j4 = true): ForceModel => ({ j2: true, j3j4, drag: true, sun: false, moon: false, srp: false, activity: ACTIVITY[o.activity] });
+
+/** The front on one of the orbits, from a state of the stated nature; Cowell to the core's own stop. */
+function run(o: Orbit, method: 'cowell' | 'mean', state: 'osculating' | 'mean', extra: { j3j4?: boolean; meanStepLoss?: number; r0?: V3; v0?: V3; epoch?: Jd2 } = {}): PropagationResult {
+  return propagate(extra.r0 ?? v3(o.r0), extra.v0 ?? v3(o.v0), extra.epoch ?? o.epoch, {
+    method, state, duration: FIXTURE.duration, forces: forcesOf(o, extra.j3j4 ?? true), spacecraft: { ...o.spacecraft },
+    ...(method === 'cowell' ? { untilDown: true } : {}),
+    ...(extra.meanStepLoss === undefined ? {} : { meanStepLoss: extra.meanStepLoss }),
+  });
+}
+
+// ─── P7's digests, as make_nature.mjs makes them ─────────────────────────────
+const buf = new DataView(new ArrayBuffer(8));
+const hex = (x: number): string => { buf.setFloat64(0, x); let s = ''; for (let k = 0; k < 8; k++) s += buf.getUint8(k).toString(16).padStart(2, '0'); return s; };
+/** SHA-256 of the JSON text, 64 hex digits (the same bytes as make_nature.mjs's node:crypto digest). */
+async function digest(o: unknown): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(o)));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+const FIELDS = ['t', 'a', 'e', 'i', 'raan', 'argp', 'perigeeAlt', 'apogeeAlt'] as const;
+const frontDigest = (res: PropagationResult): Promise<string> => digest({ samples: res.samples.map((s) => FIELDS.map((f) => hex(s[f]))), steps: res.steps, lifetime: res.lifetime === null ? null : hex(res.lifetime) });
+
+describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.3, PA-P)', () => {
+  it('the fixture holds the orbits of P4 and P12, and the Cowell answers P7 pins', () => {
+    expect(P4.map((o) => o.id)).toEqual(['c400-i0.5', 'c400-i28.5', 'c400-i51.6', 'c400-i98', 'c300-i51.6', 'c550-i51.6', 'c400-i51.6-measured']);
+    expect(P12.map((o) => o.id)).toEqual(['e0.02-hp350-w0', 'e0.02-hp350-w90', 'e0.02-hp350-w270']);
+    for (const o of P4) expect(o.first, o.id).toHaveLength(8);
+    for (const id of ['c300-i51.6', 'c550-i51.6']) {
+      const d = P4.find((o) => o.id === id)!.cowell.full.lifetime / 86400;
+      expect(d, id).toBeGreaterThan(60);
+      expect(d, id).toBeLessThan(200);
+    }
+    for (const o of P12) expect(o.cowell.j2, o.id).toBeDefined();
+    expect(Object.keys(FIXTURE.today.requests)).toEqual(['C01', 'C02']);
+    expect(Object.keys(FIXTURE.today.pf16)).toHaveLength(34);
+  });
+
+  it('P4: the mean method from an osculating state, against the Cowell method from the same state, within 3 %', { timeout: 300_000 }, () => {
+    for (const o of P4) {
+      const got = run(o, 'mean', 'osculating');
+      const ref = o.cowell.full.lifetime;
+      expect(got.lifetime, `P4 ${o.id}: comes down`).not.toBeNull();
+      const off = got.lifetime! / ref - 1;
+      console.log(`P4 ${o.id}: Cowell ${days(ref)}, mean ${days(got.lifetime)}: ${(100 * off).toFixed(2)} %`);
+      expect(Math.abs(off), `P4 ${o.id}`).toBeLessThanOrEqual(0.03);
+    }
+  });
+
+  it('P5: the mean method from eight instants of the first revolution, counted from the first: spread within 0.5 %', { timeout: 300_000 }, () => {
+    for (const o of P4) {
+      const ends = o.first.map((s) => {
+        const got = run(o, 'mean', 'osculating', { r0: v3(s.r), v0: v3(s.v), epoch: s.epoch });
+        expect(got.lifetime, `P5 ${o.id} at ${s.t.toFixed(0)} s: comes down`).not.toBeNull();
+        return s.t + got.lifetime!;
+      });
+      const mean = ends.reduce((p, q) => p + q, 0) / ends.length;
+      const spread = (Math.max(...ends) - Math.min(...ends)) / mean;
+      console.log(`P5 ${o.id}: ${ends.map((x) => (x / 86400).toFixed(2)).join(', ')} d; spread ${(100 * spread).toFixed(3)} %`);
+      expect(spread, `P5 ${o.id}`).toBeLessThanOrEqual(0.005);
+    }
+  });
+
+  it('P6: the Cowell method from a mean state, against the mean method from the same mean state, within 3 %', { timeout: 600_000 }, () => {
+    for (const o of P4) {
+      const cowell = run(o, 'cowell', 'mean');
+      const mean = run(o, 'mean', 'mean');
+      expect(cowell.lifetime, `P6 ${o.id}: Cowell comes down`).not.toBeNull();
+      expect(mean.lifetime, `P6 ${o.id}: mean comes down`).not.toBeNull();
+      const off = mean.lifetime! / cowell.lifetime! - 1;
+      console.log(`P6 ${o.id}: Cowell ${days(cowell.lifetime)}, mean ${days(mean.lifetime)}: ${(100 * off).toFixed(2)} %`);
+      expect(Math.abs(off), `P6 ${o.id}`).toBeLessThanOrEqual(0.03);
+    }
+  });
+
+  it('P7, first half: the Cowell method from an osculating state gives today\'s numbers bit for bit', { timeout: 600_000 }, async () => {
+    const L = lifetimes as unknown as {
+      activities: Record<string, ForceModel['activity']>;
+      cases: { id: string; request: { r0: number[]; v0: number[]; jd0: number; options: { method: string; duration: number; samples?: number; untilDown?: boolean; forces: Omit<ForceModel, 'activity'> & { activity: string }; spacecraft: { mass: number; area: number; cd: number; cr: number } } } }[];
+    };
+    const requests = L.cases.filter((c) => c.request.options.method === 'cowell');
+    expect(requests.map((c) => c.id)).toEqual(Object.keys(FIXTURE.today.requests));
+    for (const c of requests) {
+      const { r0, v0, jd0, options } = c.request;
+      const res = propagate(v3(r0), v3(v0), jd2(jd0), {
+        method: 'cowell', state: 'osculating', duration: options.duration, samples: options.samples, untilDown: options.untilDown, tolerance: 1e-9,
+        forces: { ...options.forces, activity: L.activities[options.forces.activity] }, spacecraft: { ...options.spacecraft },
+      });
+      const today = FIXTURE.today.requests[c.id];
+      console.log(`P7 ${c.id}: ${days(res.lifetime)}, ${res.steps} steps (today ${days(today.lifetime)}, ${today.steps} steps)`);
+      expect(res.lifetime, `P7 ${c.id}: lifetime`).toBe(today.lifetime);
+      expect(res.steps, `P7 ${c.id}: steps`).toBe(today.steps);
+      expect(await frontDigest(res), `P7 ${c.id}: every sample, bit for bit`).toBe(today.digest);
+    }
+    let rows = 0;
+    for (const o of ORBITS) {
+      for (const level of Object.keys(o.levels) as Level[]) {
+        const s0 = stateOf(statesOf(o, level)[0]);
+        const r = propagateCowell(s0.r, s0.v, o.epoch.utcJd, {
+          forces: levelForces(o, level), body: bodyOf(o), constants: REFERENCE_CONSTANTS, eop: referenceEop, times: timesOf(o),
+        });
+        const d = await digest({
+          states: r.states.map((s) => [s.r.x, s.r.y, s.r.z, s.v.x, s.v.y, s.v.z].map(hex)),
+          lifetime: r.lifetime === null ? null : hex(r.lifetime), steps: r.steps, initialLighting: r.initialLighting,
+          shadowEvents: r.shadowEvents.map((e) => [hex(e.t), e.kind]),
+        });
+        const today = FIXTURE.today.pf16[`${o.name} ${level}`];
+        expect(today, `P7 PF-16 ${o.name} ${level}: in the fixture`).toBeDefined();
+        expect(r.steps, `P7 PF-16 ${o.name} ${level}: steps`).toBe(today.steps);
+        expect(d, `P7 PF-16 ${o.name} ${level}: every state, bit for bit`).toBe(today.digest);
+        rows++;
+      }
+    }
+    expect(rows).toBe(Object.keys(FIXTURE.today.pf16).length);
+    console.log(`P7: ${requests.length} requests and ${rows} PF-16 rows bit for bit`);
+  });
+
+  it('P7: with forces.j2 off a state\'s nature changes nothing (a Kepler run: no conversion, no radius term)', { timeout: 120_000 }, () => {
+    const o = P4.find((x) => x.id === 'c400-i51.6')!;
+    const kepler: ForceModel = { j2: false, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate };
+    for (const method of ['mean', 'cowell'] as const) {
+      const duration = method === 'mean' ? FIXTURE.duration : 2 * 86400;
+      const at = (state: 'osculating' | 'mean') => propagate(v3(o.r0), v3(o.v0), o.epoch, { method, state, duration, samples: 48, forces: kepler, spacecraft: { ...o.spacecraft } });
+      expect(at('mean'), `P7 j2 off, ${method}: 'mean' gives what 'osculating' gives`).toEqual(at('osculating'));
+    }
+  });
+
+  it('P10: the mean method at its default step against a quarter of it (meanStepLoss 0.00125), within 0.1 %', { timeout: 300_000 }, () => {
+    for (const o of P4) {
+      const at = run(o, 'mean', 'osculating');
+      const fine = run(o, 'mean', 'osculating', { meanStepLoss: 0.005 / 4 });
+      expect(at.lifetime, `P10 ${o.id}: comes down`).not.toBeNull();
+      expect(fine.lifetime, `P10 ${o.id}: comes down at the finer step`).not.toBeNull();
+      const off = at.lifetime! / fine.lifetime! - 1;
+      console.log(`P10 ${o.id}: default ${days(at.lifetime)} (${at.steps} steps), a quarter ${days(fine.lifetime)} (${fine.steps} steps): ${(100 * off).toFixed(3)} %`);
+      expect(Math.abs(off), `P10 ${o.id}`).toBeLessThanOrEqual(0.001);
+      expect(fine.steps, `P10 ${o.id}: the option is read`).toBeGreaterThan(at.steps);
+    }
+  });
+
+  it('P12: J3, the e = 0.02 orbits: mean from the osculating state against Cowell, (a) the field beyond J2 on, (b) off, within 3 % each', { timeout: 300_000 }, () => {
+    for (const o of P12) {
+      for (const [part, j3j4, ref] of [['a', true, o.cowell.full], ['b', false, o.cowell.j2!]] as const) {
+        const got = run(o, 'mean', 'osculating', { j3j4 });
+        expect(got.lifetime, `P12 (${part}) ${o.id}: comes down`).not.toBeNull();
+        const off = got.lifetime! / ref.lifetime - 1;
+        console.log(`P12 (${part}) ${o.id}: Cowell ${days(ref.lifetime)}, mean ${days(got.lifetime)}: ${(100 * off).toFixed(2)} %`);
+        expect(Math.abs(off), `P12 (${part}) ${o.id}`).toBeLessThanOrEqual(0.03);
+      }
+    }
+  });
+
+  it.todo('P8 (PA-R\'s package): the mean method from each stored osculating state of PA-R\'s independent lifetimes, within 3 % plus PA-R\'s bound for the Cowell method on that orbit; its fixture comes from PA-R');
+});

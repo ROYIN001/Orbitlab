@@ -1,0 +1,546 @@
+# PA-P, Task 1: the checks of the mean-element fix, written first, and the pre-registration
+
+> **What this is.** The reference author's part of PA-P ([S20-audit-followup](../plan/S20-audit-followup.md) §3.3 to §3.5, Task 1), written on 2026-12-02 on branch `claude/s20-pa-p-s1` from main at `ea340e26`, against the plan as amended at `50a2bb0` on `claude/s20-af-plan` (read there; it is not on this branch). No file under `src` was changed or written. The module (`src/astro/propagate/short-period.ts`), the front's `state` and `meanStepLoss` options and J3 in the mean method do not exist yet, so the checks fail today by design, except P7's first half, which holds today and must keep holding. **Two checks are stopped as ill-posed (P1 and P3), and three are at risk (P5, P10, and P12 (a), which nothing could show passable)**; the measurements are below, made with the app's Cowell core alone where the brief asks for that. The orchestrating session rules on them; nothing here repairs the plan.
+
+## 1. What was written
+
+| File | What |
+|---|---|
+| `tests/astro-propagate-short-period.test.ts` | P1 (written, **skipped: stopped**), P2, P3 (written, **skipped: stopped**), P7's second half, P9, P11, the index's exports, and a check that P1's grid has the plan's boundaries |
+| `tests/astro-propagate-nature.test.ts` | P4, P5, P6, P7's first half and its rule for a run without J2, P10, P12; P8 as a marked `it.todo` (PA-R's package) |
+| `tests/fixtures/astro/propagate/make_nature.mjs`, `nature.json` | The Cowell side of P4, P5 and P12 (thirteen Cowell lifetimes to the core's own stop, about nine minutes of runs, and the states of each P4 orbit's first revolution) and P7's digests of today's Cowell answers; made at `ea340e26` with the repository's rolldown, as `make_lifetimes.mjs` does. 30 kB |
+| this report | the checks, the stopped bounds with their measurements, the stand-ins' figures, the predictions of §3.4 |
+
+The interface the tests are written against: `oscFromMean(el, j2?)`, `meanFromOsc(r, v, j2?)`, `radiusShortPeriod(el, E, j2?)` in `short-period.ts` (the two conversions also from `src/astro/propagate/index.ts`), `j2` defaulting to the field's −C̄(2,0)·√5 with the field's GM and radius; `PropagationOptions.state: 'osculating' | 'mean'`, required; `PropagationOptions.meanStepLoss?: number`, default 0.005.
+
+**Runs (2026-12-02, this machine).** `npx vitest run tests/astro-propagate-short-period.test.ts tests/astro-propagate-nature.test.ts`: the first file fails on import (`Cannot find module '../src/astro/propagate/short-period'`); the second runs on today's front, which ignores the unknown options, and fails P4, P5, P6, P10 and P12 (figures in §3), and passes the fixture's check, P7's first half (2 requests and 34 PF-16 rows bit for bit) and P7's rule for a run without J2 (trivially today). With the module the nature file's longest case is P6 (seven Cowell runs from mean states, about 2.5 minutes with the stand-in), the whole file about 4 minutes; the short-period file's cases take seconds each, P1, if switched on, about 20 s. `npm run -s typecheck`: only the errors of the missing module and options (§6).
+
+## 2. The checks
+
+The reference is the app's Cowell core (`propagateCowell`; the front's method 'cowell', every lifetime with `untilDown: true`), which shares no code with the module or the mean method's dynamics, and plain numerics on its output. States are TEME of their own instant (z the axis the field turns about), with no Earth orientation.
+
+| # | What the test does | Bound (the plan's) | Today | Status |
+|---|---|---|---|---|
+| P1 | 342 orbits (the full grid: a 6,600, 7,000, 7,500, 8,000 and 26,560 km; e 0, 0.001, 0.02, 0.1, 0.3, 0.7; i 0.01°, 28.5°, 63.4°, 90°, 98°, 179°; ω 0°, 90°, 200°; perigee above 150 km over 6,378,137 m; node and mean anomaly from a golden-ratio sequence). One revolution of the core under J2 alone (degree 2, order 0) from `oscFromMean(el)`; at 24 instants, the distance to `oscFromMean` of the elements carried by the textbook first-order rates | per orbit, max(2 %, 5 × the reference's spread) of J2·R²/p; the spread measured in the test (§4) | identity: 3.4 to 138.5 km, 1.7 to 32 times the term | **stopped, skipped** (§4) |
+| P2 | The same 342 orbits, the Kepler state of the elements at four mean anomalies a quarter turn apart: `oscFromMean(meanFromOsc(r, v))` against (r, v) | 2e-3 m; 2e-6 m/s | no module | active |
+| P3 | The plan's four orbits (400 km circles at 0.5°, 51.6°, 98°; perigee 350 km, e = 0.02, ω 90°, 51.6°), drag-free, the field to degree and order 20, eight instants k T / 8: the spread of `meanFromOsc`'s a, and the largest distance between two of its (e cos ω, e sin ω) | 50 m; 2e-5 | identity: 300 m to 19.2 km; 1.7e-3 to 3.7e-3 | **stopped, skipped** (§5) |
+| P4 | The mean method from the osculating state against today's Cowell lifetime from the same state (fixture), seven orbits: 400 km at 0.5°, 28.5°, 51.6°, 98°; 300 km and 550 km at 51.6°; 400 km at 51.6° under the measured activity from 2024-05-01 | 3 % | +10.6 to +24.5 % | active |
+| P5 | The mean method from the states at the eight instants k T / 8 of the first revolution of the Cowell run with drag (fixture), each counted from the first instant: (largest − smallest) / mean, P4's orbits | 0.5 % | 1.6 to 40.8 % | active, **at risk** at 0.5° (§5) |
+| P6 | The elements' Kepler state taken as mean: Cowell (run in the test) against the mean method, P4's orbits | 3 % | +10.6 to +24.5 % | active |
+| P7 (first half) | C01 and C02 of `lifetimes.json` with their own options and tolerance 1e-9, `state: 'osculating'`: lifetime, steps and a SHA-256 of every sample in hex equal to today's; PF-16's 34 rows through the core (states, lifetime, steps, lighting, shadow events) equal to today's digests. And with `forces.j2` off, each method gives from 'mean' exactly what it gives from 'osculating' (the 400 km, 51.6° orbit; the mean method over the full span, Cowell over two days) | exact | holds | active (fails today only on typecheck) |
+| P7 (second half) | On the 342 orbits with `j2 = 0`: `oscFromMean` against the Kepler state; the Kepler state of `meanFromOsc(r, v, 0)` against (r, v); `radiusShortPeriod(el, E, 0)` | 1e-6 m and 1e-9 m/s; the radius 1e-6 m | no module | active |
+| P8 | PA-R's independent lifetimes | — | — | `it.todo` |
+| P9 | NaN, +∞ and −∞ at each of the 22 argument positions (oscFromMean: six elements and j2; meanFromOsc: six components and j2; radiusShortPeriod: six elements, E and j2): every number returned NaN, nothing thrown; and the finite case finite | exact | no module | active |
+| P10 | The mean method from the osculating state at its default against `meanStepLoss` 0.00125, P4's orbits; and the finer run takes more steps (the option is read) | 0.1 % | 0.000 % (the option is ignored, so the steps are equal and the case fails) | active, **at risk** at 550 km and on the measured row (§3) |
+| P11 | `radiusShortPeriod(el, E)` against |oscFromMean(el at M = E − e sin E).r| − a(1 − e cos E), the 342 orbits at eight anomalies | 2 % of J2·R²/p | no module | active |
+| P12 | Perigee 350 km, e = 0.02, 51.6°, ω 0°, 90°, 270°: the mean method from the osculating state against today's Cowell lifetime (fixture), (a) both with the field beyond J2 on, (b) both with it off | 3 % each | (a) +7.72, −10.81, +1.29 %; (b) +7.20, −4.80, −5.07 % | active; (a) **not shown passable** |
+
+The orbits of P4 to P6 and P12 (`nature.json`): node 0, mean anomaly 0; 100 kg, C_D 2.2, j2 and drag on, no Sun, Moon or radiation pressure; ECSS moderate from JD 2460389.5 + 0.5 (the pre-check's) except the measured row (`measuredActivity(src/data/solar-daily.json, null).series`, from JD 2460431.5, 2024-05-01 0h UTC). Areas: 1 m² except 300 km (0.2 m²) and 550 km (20 m²), chosen with the prototype for about 100 days. Today's Cowell lifetimes, days: 135.166, 144.757, 159.983, 154.006, 90.738, 96.117, 101.703 (measured); P12 with the whole field 380.558, 450.617, 411.223 and under J2 alone 382.381, 422.161, 438.745 (the plan's field probe to the digit shown there). With `untilDown` the P4 lifetimes are the same as without it: the core's stop came first in each run.
+
+**Choices the plan left open** (each a guess the orchestrating session may overrule): the a values of P1's grid (6,600, 7,000, 7,500, 8,000 km); node and mean anomaly by a fixed sequence (rule 11: none zero by construction); P1's "spread of the elements" read as the spreads of a, of the length of the averaged eccentricity vector (in TEME, not relative to the node, which wobbles at 0.01°) and of i, each times a over J2·R²/p, the largest of the three taken (the vector's direction turns secularly by ω̇ within the eight starts and is left out); the eight starting points are on the core's run from the Kepler state of the mean elements, since the module does not exist when the bound is fixed; P2's input states are Kepler states of the grid's elements (any physical state would do); P5's, P6's and P10's orbits are P4's (as the plan says for P6 and P10; P5 says "the same"); the measured row's epoch is 2024-05-01 0h UTC; P7's PF-16 rows are the core's runs of `pf16-cases.ts` (the front has no exponential drag or reference constants), pinned by digest; P7's run without J2 is checked as "the state's nature changes nothing" on one orbit, not against today's numbers (the midpoint step changes the mean method's answer even without J2); P10 also asserts that the finer run takes more steps, so that an ignored option cannot pass; "both short-period functions are also exported" read as the two conversions. Today's C01 and C02 are not `lifetimes.json`'s stored answers (those are of base `6121b044`: C01 95.559 d today against 96.257 d stored, C02 33.242 against 33.283); P7 pins today's.
+
+## 3. What the stand-ins showed (prototype of the pre-check, not the module)
+
+**(a) Today's behaviour fails P1, P3, P4, P5, P6, P10 and P12.** Identity conversion (osculating taken as mean): P1 misses by 3.4 to 138.5 km, 1.7 to 32 times J2·R²/p (the run with the skip removed: all 342 orbits fail); P3 spreads 300 m to 19.2 km; P10 fails because the option is not read; the rest:
+
+| Orbit | P4 today | P5 today | P6 today |
+|---|---|---|---|
+| 400 km, 0.5° | +24.46 % | 1.65 % | +24.46 % |
+| 400 km, 28.5° | +20.58 % | 8.77 % | +20.58 % |
+| 400 km, 51.6° | +14.80 % | 23.27 % | +14.80 % |
+| 400 km, 98° | +11.58 % | 40.81 % | +11.58 % |
+| 300 km, 51.6° | +23.36 % | 34.42 % | +23.36 % |
+| 550 km, 51.6° | +16.24 % | 24.82 % | +16.24 % |
+| 400 km, 51.6°, measured | +10.61 % | 16.71 % | +10.61 % |
+
+P6 reads today's front, which ignores `state`, so it equals P4. P12 today: (a) +7.72 %, −10.81 %, +1.29 %; (b) +7.20 %, −4.80 %, −5.07 % (ω 0°, 90°, 270°).
+
+The identity also fails P2 and P7 at e = 0, because the front's `elementsOf` returns M = 0 and ω = 0 for an exactly circular state and so drops the argument of latitude: it cannot stand for the J2 = 0 limit of `meanFromOsc`. This is the front's limitation, not the test's. The identity passes P11 (both sides are zero): P11 checks the module's two functions against each other, not against the reference.
+
+**(b) A numerical stand-in.** Measured with the pre-check's prototype, not the module: the osculating state averaged numerically over one revolution of the core (`numericMean`, the field to degree 20; under J2 alone when `j3j4` is off), then the prototype's mean loop with the corrected radius (SGP4's near-circular radius terms) and the midpoint step at the loss fraction given (0.5 % by default); for a mean state in the Cowell method, an osculating state found by fixed-point iteration on that average (eight passes); with `j2` off no conversion. It has no J3.
+
+| Orbit | P4 | P5 spread | P6: Cowell from mean, mean from mean | P6 | P10 |
+|---|---|---|---|---|---|
+| 400 km, 0.5° | +0.34 % | 0.062 % | 135.806 d, 136.298 d | +0.36 % | 0.038 % |
+| 400 km, 28.5° | +0.60 % | 0.026 % | 152.034 d, 152.882 d | +0.56 % | 0.040 % |
+| 400 km, 51.6° | +0.71 % | 0.038 % | 179.054 d, 180.204 d | +0.64 % | 0.061 % |
+| 400 km, 98° | +1.27 % | 0.076 % | 183.616 d, 185.599 d | +1.08 % | 0.072 % |
+| 300 km, 51.6° | +0.86 % | 0.034 % | 107.831 d, 108.657 d | +0.77 % | −0.096 % |
+| 550 km, 51.6° | −1.40 % | 0.070 % | 108.528 d, 109.245 d | +0.66 % | **−0.351 %** |
+| 400 km, 51.6°, measured | +0.85 % | 0.162 % | 110.503 d, 110.795 d | +0.26 % | **+0.462 %** |
+
+P12 with the stand-in: (b) −0.07 %, +0.13 %, +0.14 % (passes); (a) +0.35 %, −6.10 %, +6.86 % (fails at 90° and 270°, as it must: the stand-in has no J3, and those are the J3 cases of the field probe). **P12 (a) cannot be shown passable before J3 exists.**
+
+**P10 is at risk.** The stand-in passes it on five orbits and fails on two. Run at 2, 1, 0.5, 0.125, 0.031 and 0.0078 % (against the last), the prototype's lifetime is off by 0.04 to 0.11 % at 0.5 % on the 400 km circles, −0.094 % at 300 km, −0.363 % at 550 km and +0.504 % on the measured row, and the errors do not fall smoothly with the fraction (550 km: +0.49, −0.28, −0.36, −0.012 % at 2, 1, 0.5, 0.125 %). On the measured row the activity of May 2024 (the storm of 10 to 11 May) changes within a step, which the midpoint reads at one day only; at 550 km the cause was not found. Since the design fixes the fraction at 0.5 % (§3.2), the module may meet the same; this is the prototype's figure, not the module's, so P10 stays active.
+
+**P1, P2 and P11: nothing could show them passable before the module exists, beyond the bound's rule.** P2 and P11 test the module against itself; P1 needs the module's own map. The one thing measured for P1 is what any first-order theory with first-order rates must leave (§4), which is why it is stopped.
+
+## 4. P1 is stopped: a first-order theory cannot meet the bound near the equator
+
+**What was measured, with the reference alone and the rates the test writes out.** For each of 36 orbits of the grid (each a, e of the grid at the six inclinations, ω 200°), the core was run under J2 alone for 20 revolutions from a state whose numerically averaged a and i are the mean ones (fixed point on the averaging), the secular rate of the mean longitude (Ω + ω + M; ω + M − Ω for i above 90°) was taken from the first and last revolutions' averages, and compared with the textbook first-order rate at the mean a, e, i. The difference, times one period and a, is the along-track distance a theory carried by first-order rates is off by after one revolution, whatever its short-period map. P1 compares positions over exactly one revolution, so this is a floor under its miss.
+
+**A closed form confirms it.** For the exactly circular equatorial orbit of radius r under J2, the angular rate is √(GM/r³)·√(1 + 1.5 ε), ε = J2 (R/r)², and its osculating a is constant, r / (1 − 1.5 ε), so a first-order theory gives it mean a = that value. The first-order rate Ω̇ + ω̇ + Ṁ = n(a)(1 + 3 ε(r/a)²) then differs from the true rate by 14.6 ε² of n: 2π · 14.6 ε² · a = 92 ε of J2·R²/a after one revolution, **9.3 % at a = 6,600 km**. The numerical measurement gives 9.35 % there.
+
+The core's own error over one revolution is not part of this: tolerance 1e-13 against 1e-14 differs by 1.6e-6 m at 6,600 km and 2.3e-4 m at 26,560 km, e = 0.7 (1e-12 against 1e-14: 2e-5 to 2.2e-3 m), against terms of 1,800 to 6,700 m.
+
+| a km | e | i ° | along-track after one revolution, % of J2·R²/p | P1 bound of the grid orbit with ω 200°, % | can be met |
+|---|---|---|---|---|---|
+| 6600 | 0 | 0.01 | 9.35 | 4.57 | no |
+| 6600 | 0 | 28.5 | 5.39 | 2.46 | no |
+| 6600 | 0 | 63.4 | 0.55 | 2.00 | yes |
+| 6600 | 0 | 90 | 0.11 | 2.21 | yes |
+| 6600 | 0 | 98 | 0.22 | 2.05 | yes |
+| 6600 | 0 | 179 | 9.34 | 4.57 | no |
+| 7000 | 0.001 | 0.01 | 8.31 | 3.87 | no |
+| 7000 | 0.001 | 28.5 | 4.79 | 2.53 | no |
+| 7000 | 0.001 | 63.4 | 0.49 | 2.00 | yes |
+| 7000 | 0.001 | 90 | 0.09 | 2.02 | yes |
+| 7000 | 0.001 | 98 | 0.20 | 2.00 | yes |
+| 7000 | 0.001 | 179 | 8.30 | 3.79 | no |
+| 8000 | 0 | 0.01 | 6.35 | 3.11 | no |
+| 8000 | 0 | 28.5 | 3.67 | 2.00 | no |
+| 8000 | 0 | 63.4 | 0.37 | 2.00 | yes |
+| 8000 | 0 | 90 | 0.08 | 2.00 | yes |
+| 8000 | 0 | 98 | 0.15 | 2.00 | yes |
+| 8000 | 0 | 179 | 6.35 | 3.10 | no |
+| 7500 | 0.1 | 0.01 | 7.87 | 3.56 | no |
+| 7500 | 0.1 | 28.5 | 4.61 | 2.22 | no |
+| 7500 | 0.1 | 63.4 | 0.39 | 2.00 | yes |
+| 7500 | 0.1 | 90 | -0.13 | 2.00 | yes |
+| 7500 | 0.1 | 98 | -0.02 | 2.00 | yes |
+| 7500 | 0.1 | 179 | 7.86 | 3.55 | no |
+| 26560 | 0.3 | 0.01 | 0.94 | 2.00 | yes |
+| 26560 | 0.3 | 28.5 | 0.56 | 2.00 | yes |
+| 26560 | 0.3 | 63.4 | 0.03 | 2.00 | yes |
+| 26560 | 0.3 | 90 | -0.06 | 2.00 | yes |
+| 26560 | 0.3 | 98 | -0.04 | 2.00 | yes |
+| 26560 | 0.3 | 179 | 0.94 | 2.00 | yes |
+| 26560 | 0.7 | 0.01 | 9.43 | 2.00 | no |
+| 26560 | 0.7 | 28.5 | 5.93 | 2.00 | no |
+| 26560 | 0.7 | 63.4 | 0.15 | 2.00 | yes |
+| 26560 | 0.7 | 90 | -1.13 | 2.00 | yes |
+| 26560 | 0.7 | 98 | -0.96 | 2.00 | yes |
+| 26560 | 0.7 | 179 | 9.42 | 2.00 | no |
+
+So the bound cannot be met at i = 0.01°, 28.5° and 179° on every a and e measured except e = 0.3 at 26,560 km (15 of 36), while it can at 63.4°, 90° and 98° (the largest there is 1.13 % at 26,560 km, e = 0.7, 90°). The numerical start did not reach a mean e of 0 for e = 0 (it stayed near 1e-3, the short-period amplitude); the closed form above has e = 0 exactly and agrees. It is a second-order effect of J2 that the rule's 2 % floor does not allow for; it is not the reference's spread (which the rule does allow for) and it is not removed by a better short-period map. What would make P1 well posed is the orchestrating session's to decide (for example the second-order mean motion in the rates, a shorter arc, or the periodic part only after removing a fitted along-track drift); this report does not choose.
+
+**P1's per-orbit bounds by the plan's rule**, measured in the test itself from the reference alone (the run with the skip removed and an identity stand-in, which does not enter the bound): the spreads of the elements averaged over one revolution of the core under J2 alone, from eight starting points k T / 8 of one revolution started at the Kepler state of the mean elements, each spread times a over J2·R²/p; the bound is the larger of 2 % and five times the largest of the three. 122 of the 342 orbits have a bound above 2 %, the largest 4.57 % (6,600 km, e = 0, 0.01°, from the eccentricity's spread of 0.914 %); no orbit passes 10 %, so none is left out.
+
+| a km | e | i ° | ω ° | spread a % | spread e % | spread i % | bound % | J2R²/p m | bound m |
+|---|---|---|---|---|---|---|---|---|---|
+| 6600 | 0 | 0.01 | 0 | 0.001 | 0.914 | 0.000 | 4.57 | 6673 | 305.1 |
+| 6600 | 0 | 0.01 | 90 | 0.001 | 0.914 | 0.001 | 4.57 | 6673 | 305.1 |
+| 6600 | 0 | 0.01 | 200 | 0.001 | 0.914 | 0.002 | 4.57 | 6673 | 305.1 |
+| 6600 | 0 | 28.50 | 0 | 0.213 | 0.579 | 0.196 | 2.89 | 6673 | 193.1 |
+| 6600 | 0 | 28.50 | 90 | 0.209 | 0.576 | 0.193 | 2.88 | 6673 | 192.2 |
+| 6600 | 0 | 28.50 | 200 | 0.189 | 0.492 | 0.174 | 2.46 | 6673 | 164.3 |
+| 6600 | 0 | 63.40 | 0 | 0.067 | 0.090 | 0.018 | 2.00 | 6673 | 133.5 |
+| 6600 | 0 | 63.40 | 90 | 0.065 | 0.089 | 0.017 | 2.00 | 6673 | 133.5 |
+| 6600 | 0 | 63.40 | 200 | 0.066 | 0.076 | 0.017 | 2.00 | 6673 | 133.5 |
+| 6600 | 0 | 90.00 | 0 | 0.391 | 0.414 | 0.001 | 2.07 | 6673 | 138.1 |
+| 6600 | 0 | 90.00 | 90 | 0.376 | 0.410 | 0.002 | 2.05 | 6673 | 136.7 |
+| 6600 | 0 | 90.00 | 200 | 0.442 | 0.309 | 0.002 | 2.21 | 6673 | 147.6 |
+| 6600 | 0 | 98.00 | 0 | 0.312 | 0.465 | 0.023 | 2.33 | 6673 | 155.2 |
+| 6600 | 0 | 98.00 | 90 | 0.295 | 0.453 | 0.021 | 2.26 | 6673 | 151.1 |
+| 6600 | 0 | 98.00 | 200 | 0.410 | 0.253 | 0.030 | 2.05 | 6673 | 136.7 |
+| 6600 | 0 | 179.00 | 0 | 0.001 | 0.914 | 0.010 | 4.57 | 6673 | 304.8 |
+| 6600 | 0 | 179.00 | 90 | 0.001 | 0.914 | 0.011 | 4.57 | 6673 | 304.8 |
+| 6600 | 0 | 179.00 | 200 | 0.001 | 0.913 | 0.012 | 4.57 | 6673 | 304.8 |
+| 6600 | 0.001 | 0.01 | 0 | 0.002 | 0.851 | 0.001 | 4.25 | 6673 | 283.8 |
+| 6600 | 0.001 | 0.01 | 90 | 0.001 | 0.912 | 0.002 | 4.56 | 6673 | 304.3 |
+| 6600 | 0.001 | 0.01 | 200 | 0.001 | 0.911 | 0.001 | 4.55 | 6673 | 303.9 |
+| 6600 | 0.001 | 28.50 | 0 | 0.211 | 0.491 | 0.194 | 2.45 | 6673 | 163.7 |
+| 6600 | 0.001 | 28.50 | 90 | 0.214 | 0.396 | 0.196 | 2.00 | 6673 | 133.5 |
+| 6600 | 0.001 | 28.50 | 200 | 0.183 | 0.497 | 0.169 | 2.48 | 6673 | 165.8 |
+| 6600 | 0.001 | 63.40 | 0 | 0.071 | 0.070 | 0.018 | 2.00 | 6673 | 133.5 |
+| 6600 | 0.001 | 63.40 | 90 | 0.071 | 0.085 | 0.018 | 2.00 | 6673 | 133.5 |
+| 6600 | 0.001 | 63.40 | 200 | 0.054 | 0.066 | 0.014 | 2.00 | 6673 | 133.5 |
+| 6600 | 0.001 | 90.00 | 0 | 0.452 | 0.292 | 0.002 | 2.26 | 6673 | 151.0 |
+| 6600 | 0.001 | 90.00 | 90 | 0.450 | 0.457 | 0.002 | 2.29 | 6673 | 152.6 |
+| 6600 | 0.001 | 90.00 | 200 | 0.350 | 0.424 | 0.001 | 2.12 | 6673 | 141.6 |
+| 6600 | 0.001 | 98.00 | 0 | 0.397 | 0.299 | 0.028 | 2.00 | 6673 | 133.5 |
+| 6600 | 0.001 | 98.00 | 90 | 0.391 | 0.504 | 0.028 | 2.52 | 6673 | 168.1 |
+| 6600 | 0.001 | 98.00 | 200 | 0.363 | 0.474 | 0.027 | 2.37 | 6673 | 158.1 |
+| 6600 | 0.001 | 179.00 | 0 | 0.002 | 0.849 | 0.011 | 4.24 | 6673 | 283.2 |
+| 6600 | 0.001 | 179.00 | 90 | 0.002 | 0.891 | 0.010 | 4.45 | 6673 | 297.3 |
+| 6600 | 0.001 | 179.00 | 200 | 0.001 | 0.912 | 0.013 | 4.56 | 6673 | 304.2 |
+| 7000 | 0 | 0.01 | 0 | 0.001 | 0.812 | 0.002 | 4.06 | 6292 | 255.6 |
+| 7000 | 0 | 0.01 | 90 | 0.001 | 0.812 | 0.002 | 4.06 | 6292 | 255.6 |
+| 7000 | 0 | 0.01 | 200 | 0.001 | 0.812 | 0.000 | 4.06 | 6292 | 255.6 |
+| 7000 | 0 | 28.50 | 0 | 0.145 | 0.303 | 0.134 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 28.50 | 90 | 0.153 | 0.301 | 0.140 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 28.50 | 200 | 0.192 | 0.284 | 0.178 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 63.40 | 0 | 0.054 | 0.072 | 0.014 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 63.40 | 90 | 0.055 | 0.070 | 0.014 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 63.40 | 200 | 0.061 | 0.064 | 0.017 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 90.00 | 0 | 0.371 | 0.508 | 0.002 | 2.54 | 6292 | 159.9 |
+| 7000 | 0 | 90.00 | 90 | 0.380 | 0.515 | 0.001 | 2.57 | 6292 | 162.0 |
+| 7000 | 0 | 90.00 | 200 | 0.369 | 0.508 | 0.001 | 2.54 | 6292 | 159.7 |
+| 7000 | 0 | 98.00 | 0 | 0.358 | 0.266 | 0.027 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 98.00 | 90 | 0.362 | 0.250 | 0.026 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 98.00 | 200 | 0.300 | 0.335 | 0.022 | 2.00 | 6292 | 125.8 |
+| 7000 | 0 | 179.00 | 0 | 0.001 | 0.811 | 0.011 | 4.06 | 6292 | 255.2 |
+| 7000 | 0 | 179.00 | 90 | 0.001 | 0.811 | 0.011 | 4.06 | 6292 | 255.2 |
+| 7000 | 0 | 179.00 | 200 | 0.001 | 0.811 | 0.009 | 4.06 | 6292 | 255.3 |
+| 7000 | 0.001 | 0.01 | 0 | 0.002 | 0.812 | 0.002 | 4.06 | 6292 | 255.6 |
+| 7000 | 0.001 | 0.01 | 90 | 0.001 | 0.800 | 0.000 | 4.00 | 6292 | 251.8 |
+| 7000 | 0.001 | 0.01 | 200 | 0.000 | 0.773 | 0.001 | 3.87 | 6292 | 243.2 |
+| 7000 | 0.001 | 28.50 | 0 | 0.180 | 0.461 | 0.167 | 2.31 | 6292 | 145.1 |
+| 7000 | 0.001 | 28.50 | 90 | 0.176 | 0.276 | 0.161 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 28.50 | 200 | 0.181 | 0.505 | 0.166 | 2.53 | 6292 | 158.9 |
+| 7000 | 0.001 | 63.40 | 0 | 0.055 | 0.070 | 0.014 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 63.40 | 90 | 0.053 | 0.077 | 0.014 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 63.40 | 200 | 0.062 | 0.066 | 0.016 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 90.00 | 0 | 0.311 | 0.368 | 0.001 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 90.00 | 90 | 0.295 | 0.444 | 0.001 | 2.22 | 6292 | 139.6 |
+| 7000 | 0.001 | 90.00 | 200 | 0.403 | 0.238 | 0.002 | 2.02 | 6292 | 126.8 |
+| 7000 | 0.001 | 98.00 | 0 | 0.284 | 0.329 | 0.021 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 98.00 | 90 | 0.298 | 0.341 | 0.022 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 98.00 | 200 | 0.362 | 0.252 | 0.026 | 2.00 | 6292 | 125.8 |
+| 7000 | 0.001 | 179.00 | 0 | 0.001 | 0.812 | 0.010 | 4.06 | 6292 | 255.3 |
+| 7000 | 0.001 | 179.00 | 90 | 0.002 | 0.790 | 0.012 | 3.95 | 6292 | 248.6 |
+| 7000 | 0.001 | 179.00 | 200 | 0.002 | 0.758 | 0.010 | 3.79 | 6292 | 238.5 |
+| 7000 | 0.02 | 0.01 | 0 | 0.015 | 0.810 | 0.000 | 4.05 | 6294 | 254.9 |
+| 7000 | 0.02 | 0.01 | 90 | 0.015 | 0.802 | 0.001 | 4.01 | 6294 | 252.4 |
+| 7000 | 0.02 | 0.01 | 200 | 0.017 | 0.808 | 0.002 | 4.04 | 6294 | 254.2 |
+| 7000 | 0.02 | 28.50 | 0 | 0.200 | 0.517 | 0.177 | 2.59 | 6294 | 162.8 |
+| 7000 | 0.02 | 28.50 | 90 | 0.193 | 0.277 | 0.178 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 28.50 | 200 | 0.153 | 0.478 | 0.136 | 2.39 | 6294 | 150.5 |
+| 7000 | 0.02 | 63.40 | 0 | 0.065 | 0.061 | 0.017 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 63.40 | 90 | 0.065 | 0.081 | 0.017 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 63.40 | 200 | 0.052 | 0.071 | 0.012 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 90.00 | 0 | 0.402 | 0.277 | 0.001 | 2.01 | 6294 | 126.6 |
+| 7000 | 0.02 | 90.00 | 90 | 0.400 | 0.508 | 0.002 | 2.54 | 6294 | 159.8 |
+| 7000 | 0.02 | 90.00 | 200 | 0.365 | 0.328 | 0.002 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 98.00 | 0 | 0.346 | 0.267 | 0.024 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 98.00 | 90 | 0.339 | 0.413 | 0.023 | 2.06 | 6294 | 129.9 |
+| 7000 | 0.02 | 98.00 | 200 | 0.353 | 0.235 | 0.025 | 2.00 | 6294 | 125.9 |
+| 7000 | 0.02 | 179.00 | 0 | 0.016 | 0.766 | 0.009 | 3.83 | 6294 | 241.1 |
+| 7000 | 0.02 | 179.00 | 90 | 0.015 | 0.757 | 0.009 | 3.78 | 6294 | 238.1 |
+| 7000 | 0.02 | 179.00 | 200 | 0.014 | 0.764 | 0.011 | 3.82 | 6294 | 240.5 |
+| 7500 | 0 | 0.01 | 0 | 0.001 | 0.707 | 0.002 | 3.54 | 5872 | 207.7 |
+| 7500 | 0 | 0.01 | 90 | 0.001 | 0.707 | 0.003 | 3.54 | 5872 | 207.7 |
+| 7500 | 0 | 0.01 | 200 | 0.001 | 0.707 | 0.002 | 3.54 | 5872 | 207.7 |
+| 7500 | 0 | 28.50 | 0 | 0.144 | 0.429 | 0.132 | 2.14 | 5872 | 126.0 |
+| 7500 | 0 | 28.50 | 90 | 0.149 | 0.433 | 0.136 | 2.17 | 5872 | 127.3 |
+| 7500 | 0 | 28.50 | 200 | 0.163 | 0.446 | 0.151 | 2.23 | 5872 | 130.9 |
+| 7500 | 0 | 63.40 | 0 | 0.051 | 0.068 | 0.013 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 63.40 | 90 | 0.052 | 0.069 | 0.014 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 63.40 | 200 | 0.051 | 0.069 | 0.014 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 90.00 | 0 | 0.344 | 0.262 | 0.002 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 90.00 | 90 | 0.348 | 0.245 | 0.003 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 90.00 | 200 | 0.292 | 0.319 | 0.001 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 98.00 | 0 | 0.317 | 0.417 | 0.023 | 2.08 | 5872 | 122.3 |
+| 7500 | 0 | 98.00 | 90 | 0.317 | 0.417 | 0.023 | 2.08 | 5872 | 122.4 |
+| 7500 | 0 | 98.00 | 200 | 0.229 | 0.352 | 0.018 | 2.00 | 5872 | 117.4 |
+| 7500 | 0 | 179.00 | 0 | 0.001 | 0.707 | 0.010 | 3.53 | 5872 | 207.5 |
+| 7500 | 0 | 179.00 | 90 | 0.001 | 0.707 | 0.009 | 3.53 | 5872 | 207.5 |
+| 7500 | 0 | 179.00 | 200 | 0.001 | 0.707 | 0.008 | 3.53 | 5872 | 207.5 |
+| 7500 | 0.001 | 0.01 | 0 | 0.001 | 0.701 | 0.003 | 3.50 | 5872 | 205.8 |
+| 7500 | 0.001 | 0.01 | 90 | 0.000 | 0.705 | 0.002 | 3.52 | 5872 | 207.0 |
+| 7500 | 0.001 | 0.01 | 200 | 0.001 | 0.707 | 0.000 | 3.54 | 5872 | 207.7 |
+| 7500 | 0.001 | 28.50 | 0 | 0.144 | 0.427 | 0.134 | 2.13 | 5872 | 125.4 |
+| 7500 | 0.001 | 28.50 | 90 | 0.139 | 0.336 | 0.128 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 28.50 | 200 | 0.165 | 0.401 | 0.152 | 2.00 | 5872 | 117.7 |
+| 7500 | 0.001 | 63.40 | 0 | 0.043 | 0.062 | 0.011 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 63.40 | 90 | 0.040 | 0.066 | 0.011 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 63.40 | 200 | 0.055 | 0.051 | 0.014 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 90.00 | 0 | 0.271 | 0.298 | 0.003 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 90.00 | 90 | 0.284 | 0.410 | 0.001 | 2.05 | 5872 | 120.3 |
+| 7500 | 0.001 | 90.00 | 200 | 0.349 | 0.216 | 0.001 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 98.00 | 0 | 0.276 | 0.386 | 0.020 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 98.00 | 90 | 0.286 | 0.266 | 0.022 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 98.00 | 200 | 0.303 | 0.256 | 0.022 | 2.00 | 5872 | 117.4 |
+| 7500 | 0.001 | 179.00 | 0 | 0.001 | 0.680 | 0.009 | 3.40 | 5872 | 199.7 |
+| 7500 | 0.001 | 179.00 | 90 | 0.001 | 0.662 | 0.011 | 3.31 | 5872 | 194.5 |
+| 7500 | 0.001 | 179.00 | 200 | 0.001 | 0.686 | 0.009 | 3.43 | 5872 | 201.5 |
+| 7500 | 0.02 | 0.01 | 0 | 0.014 | 0.704 | 0.002 | 3.52 | 5875 | 206.9 |
+| 7500 | 0.02 | 0.01 | 90 | 0.015 | 0.707 | 0.000 | 3.53 | 5875 | 207.7 |
+| 7500 | 0.02 | 0.01 | 200 | 0.015 | 0.708 | 0.002 | 3.54 | 5875 | 208.0 |
+| 7500 | 0.02 | 28.50 | 0 | 0.174 | 0.449 | 0.155 | 2.25 | 5875 | 132.0 |
+| 7500 | 0.02 | 28.50 | 90 | 0.167 | 0.243 | 0.156 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 28.50 | 200 | 0.135 | 0.395 | 0.126 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 63.40 | 0 | 0.056 | 0.057 | 0.014 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 63.40 | 90 | 0.055 | 0.066 | 0.015 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 63.40 | 200 | 0.050 | 0.056 | 0.013 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 90.00 | 0 | 0.333 | 0.243 | 0.001 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 90.00 | 90 | 0.328 | 0.419 | 0.001 | 2.09 | 5875 | 123.0 |
+| 7500 | 0.02 | 90.00 | 200 | 0.338 | 0.279 | 0.002 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 98.00 | 0 | 0.274 | 0.225 | 0.019 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 98.00 | 90 | 0.265 | 0.324 | 0.020 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 98.00 | 200 | 0.324 | 0.186 | 0.023 | 2.00 | 5875 | 117.5 |
+| 7500 | 0.02 | 179.00 | 0 | 0.013 | 0.670 | 0.008 | 3.35 | 5875 | 196.8 |
+| 7500 | 0.02 | 179.00 | 90 | 0.012 | 0.657 | 0.009 | 3.29 | 5875 | 193.1 |
+| 7500 | 0.02 | 179.00 | 200 | 0.014 | 0.658 | 0.010 | 3.29 | 5875 | 193.2 |
+| 7500 | 0.1 | 0.01 | 0 | 0.071 | 0.700 | 0.000 | 3.50 | 5932 | 207.5 |
+| 7500 | 0.1 | 0.01 | 90 | 0.071 | 0.709 | 0.002 | 3.55 | 5932 | 210.3 |
+| 7500 | 0.1 | 0.01 | 200 | 0.070 | 0.711 | 0.003 | 3.56 | 5932 | 211.0 |
+| 7500 | 0.1 | 28.50 | 0 | 0.195 | 0.441 | 0.152 | 2.20 | 5932 | 130.7 |
+| 7500 | 0.1 | 28.50 | 90 | 0.168 | 0.244 | 0.154 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 28.50 | 200 | 0.199 | 0.444 | 0.153 | 2.22 | 5932 | 131.7 |
+| 7500 | 0.1 | 63.40 | 0 | 0.062 | 0.057 | 0.014 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 63.40 | 90 | 0.065 | 0.071 | 0.015 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 63.40 | 200 | 0.058 | 0.061 | 0.014 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 90.00 | 0 | 0.376 | 0.219 | 0.001 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 90.00 | 90 | 0.395 | 0.479 | 0.002 | 2.39 | 5932 | 142.0 |
+| 7500 | 0.1 | 90.00 | 200 | 0.329 | 0.299 | 0.003 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 98.00 | 0 | 0.345 | 0.207 | 0.023 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 98.00 | 90 | 0.364 | 0.423 | 0.023 | 2.12 | 5932 | 125.6 |
+| 7500 | 0.1 | 98.00 | 200 | 0.306 | 0.258 | 0.020 | 2.00 | 5932 | 118.6 |
+| 7500 | 0.1 | 179.00 | 0 | 0.073 | 0.725 | 0.009 | 3.62 | 5932 | 214.9 |
+| 7500 | 0.1 | 179.00 | 90 | 0.073 | 0.719 | 0.010 | 3.59 | 5932 | 213.1 |
+| 7500 | 0.1 | 179.00 | 200 | 0.072 | 0.711 | 0.009 | 3.55 | 5932 | 210.9 |
+| 8000 | 0 | 0.01 | 0 | 0.001 | 0.621 | 0.002 | 3.11 | 5505 | 171.0 |
+| 8000 | 0 | 0.01 | 90 | 0.001 | 0.621 | 0.003 | 3.11 | 5505 | 171.0 |
+| 8000 | 0 | 0.01 | 200 | 0.001 | 0.621 | 0.003 | 3.11 | 5505 | 171.0 |
+| 8000 | 0 | 28.50 | 0 | 0.113 | 0.245 | 0.104 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 28.50 | 90 | 0.107 | 0.247 | 0.098 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 28.50 | 200 | 0.148 | 0.265 | 0.137 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 63.40 | 0 | 0.037 | 0.051 | 0.012 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 63.40 | 90 | 0.039 | 0.050 | 0.010 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 63.40 | 200 | 0.048 | 0.046 | 0.012 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 90.00 | 0 | 0.267 | 0.297 | 0.003 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 90.00 | 90 | 0.276 | 0.285 | 0.003 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 90.00 | 200 | 0.296 | 0.248 | 0.002 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 98.00 | 0 | 0.263 | 0.223 | 0.019 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 98.00 | 90 | 0.268 | 0.208 | 0.021 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 98.00 | 200 | 0.250 | 0.257 | 0.018 | 2.00 | 5505 | 110.1 |
+| 8000 | 0 | 179.00 | 0 | 0.001 | 0.621 | 0.010 | 3.10 | 5505 | 170.9 |
+| 8000 | 0 | 179.00 | 90 | 0.001 | 0.621 | 0.008 | 3.10 | 5505 | 170.9 |
+| 8000 | 0 | 179.00 | 200 | 0.001 | 0.621 | 0.007 | 3.10 | 5505 | 170.9 |
+| 8000 | 0.001 | 0.01 | 0 | 0.001 | 0.576 | 0.003 | 2.88 | 5505 | 158.7 |
+| 8000 | 0.001 | 0.01 | 90 | 0.001 | 0.578 | 0.003 | 2.89 | 5505 | 159.2 |
+| 8000 | 0.001 | 0.01 | 200 | 0.001 | 0.588 | 0.001 | 2.94 | 5505 | 161.8 |
+| 8000 | 0.001 | 28.50 | 0 | 0.144 | 0.299 | 0.132 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 28.50 | 90 | 0.141 | 0.272 | 0.132 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 28.50 | 200 | 0.130 | 0.356 | 0.119 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 63.40 | 0 | 0.045 | 0.053 | 0.012 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 63.40 | 90 | 0.044 | 0.040 | 0.012 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 63.40 | 200 | 0.046 | 0.048 | 0.012 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 90.00 | 0 | 0.259 | 0.246 | 0.003 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 90.00 | 90 | 0.249 | 0.337 | 0.002 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 90.00 | 200 | 0.305 | 0.265 | 0.001 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 98.00 | 0 | 0.206 | 0.306 | 0.015 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 98.00 | 90 | 0.204 | 0.178 | 0.017 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 98.00 | 200 | 0.279 | 0.326 | 0.020 | 2.00 | 5505 | 110.1 |
+| 8000 | 0.001 | 179.00 | 0 | 0.000 | 0.596 | 0.007 | 2.98 | 5505 | 164.0 |
+| 8000 | 0.001 | 179.00 | 90 | 0.001 | 0.613 | 0.009 | 3.06 | 5505 | 168.7 |
+| 8000 | 0.001 | 179.00 | 200 | 0.001 | 0.616 | 0.009 | 3.08 | 5505 | 169.5 |
+| 8000 | 0.02 | 0.01 | 0 | 0.012 | 0.615 | 0.003 | 3.07 | 5507 | 169.2 |
+| 8000 | 0.02 | 0.01 | 90 | 0.012 | 0.611 | 0.000 | 3.06 | 5507 | 168.3 |
+| 8000 | 0.02 | 0.01 | 200 | 0.012 | 0.610 | 0.002 | 3.05 | 5507 | 168.0 |
+| 8000 | 0.02 | 28.50 | 0 | 0.151 | 0.390 | 0.133 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 28.50 | 90 | 0.147 | 0.214 | 0.137 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 28.50 | 200 | 0.130 | 0.376 | 0.114 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 63.40 | 0 | 0.050 | 0.046 | 0.013 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 63.40 | 90 | 0.050 | 0.062 | 0.015 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 63.40 | 200 | 0.038 | 0.055 | 0.011 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 90.00 | 0 | 0.314 | 0.199 | 0.002 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 90.00 | 90 | 0.315 | 0.407 | 0.001 | 2.04 | 5507 | 112.1 |
+| 8000 | 0.02 | 90.00 | 200 | 0.258 | 0.276 | 0.003 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 98.00 | 0 | 0.275 | 0.200 | 0.020 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 98.00 | 90 | 0.273 | 0.345 | 0.020 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 98.00 | 200 | 0.259 | 0.212 | 0.018 | 2.00 | 5507 | 110.1 |
+| 8000 | 0.02 | 179.00 | 0 | 0.013 | 0.605 | 0.008 | 3.02 | 5507 | 166.6 |
+| 8000 | 0.02 | 179.00 | 90 | 0.012 | 0.589 | 0.009 | 2.94 | 5507 | 162.1 |
+| 8000 | 0.02 | 179.00 | 200 | 0.011 | 0.589 | 0.010 | 2.94 | 5507 | 162.1 |
+| 8000 | 0.1 | 0.01 | 0 | 0.061 | 0.607 | 0.000 | 3.03 | 5561 | 168.7 |
+| 8000 | 0.1 | 0.01 | 90 | 0.060 | 0.598 | 0.002 | 2.99 | 5561 | 166.2 |
+| 8000 | 0.1 | 0.01 | 200 | 0.060 | 0.596 | 0.003 | 2.98 | 5561 | 165.6 |
+| 8000 | 0.1 | 28.50 | 0 | 0.146 | 0.348 | 0.123 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 28.50 | 90 | 0.144 | 0.201 | 0.126 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 28.50 | 200 | 0.179 | 0.395 | 0.138 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 63.40 | 0 | 0.050 | 0.048 | 0.014 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 63.40 | 90 | 0.054 | 0.053 | 0.011 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 63.40 | 200 | 0.053 | 0.055 | 0.014 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 90.00 | 0 | 0.327 | 0.211 | 0.001 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 90.00 | 90 | 0.348 | 0.399 | 0.003 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 90.00 | 200 | 0.318 | 0.265 | 0.003 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 98.00 | 0 | 0.303 | 0.186 | 0.021 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 98.00 | 90 | 0.319 | 0.377 | 0.020 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 98.00 | 200 | 0.271 | 0.254 | 0.019 | 2.00 | 5561 | 111.2 |
+| 8000 | 0.1 | 179.00 | 0 | 0.064 | 0.645 | 0.011 | 3.22 | 5561 | 179.2 |
+| 8000 | 0.1 | 179.00 | 90 | 0.064 | 0.644 | 0.008 | 3.22 | 5561 | 179.0 |
+| 8000 | 0.1 | 179.00 | 200 | 0.065 | 0.643 | 0.008 | 3.22 | 5561 | 178.8 |
+| 26560 | 0 | 0.01 | 0 | 0.000 | 0.056 | 0.122 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 0.01 | 90 | 0.000 | 0.056 | 0.206 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 0.01 | 200 | 0.000 | 0.056 | 0.182 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 28.50 | 0 | 0.012 | 0.021 | 0.071 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 28.50 | 90 | 0.012 | 0.021 | 0.098 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 28.50 | 200 | 0.013 | 0.020 | 0.188 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 63.40 | 0 | 0.004 | 0.005 | 0.199 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 63.40 | 90 | 0.004 | 0.005 | 0.096 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 63.40 | 200 | 0.004 | 0.004 | 0.055 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 90.00 | 0 | 0.021 | 0.031 | 0.179 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 90.00 | 90 | 0.020 | 0.032 | 0.208 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 90.00 | 200 | 0.028 | 0.037 | 0.128 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 98.00 | 0 | 0.020 | 0.026 | 0.018 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 98.00 | 90 | 0.021 | 0.025 | 0.157 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 98.00 | 200 | 0.025 | 0.019 | 0.211 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 179.00 | 0 | 0.000 | 0.056 | 0.156 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 179.00 | 90 | 0.000 | 0.056 | 0.017 | 2.00 | 1658 | 33.2 |
+| 26560 | 0 | 179.00 | 200 | 0.000 | 0.056 | 0.129 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 0.01 | 0 | 0.000 | 0.056 | 0.208 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 0.01 | 90 | 0.000 | 0.055 | 0.178 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 0.01 | 200 | 0.000 | 0.056 | 0.054 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 28.50 | 0 | 0.013 | 0.036 | 0.091 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 28.50 | 90 | 0.013 | 0.019 | 0.205 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 28.50 | 200 | 0.010 | 0.033 | 0.195 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 63.40 | 0 | 0.004 | 0.004 | 0.090 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 63.40 | 90 | 0.004 | 0.006 | 0.064 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 63.40 | 200 | 0.004 | 0.005 | 0.183 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 90.00 | 0 | 0.027 | 0.018 | 0.206 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 90.00 | 90 | 0.026 | 0.035 | 0.121 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 90.00 | 200 | 0.025 | 0.025 | 0.028 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 98.00 | 0 | 0.023 | 0.018 | 0.162 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 98.00 | 90 | 0.022 | 0.029 | 0.211 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 98.00 | 200 | 0.024 | 0.018 | 0.150 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 179.00 | 0 | 0.000 | 0.052 | 0.009 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 179.00 | 90 | 0.000 | 0.052 | 0.136 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.001 | 179.00 | 200 | 0.000 | 0.054 | 0.210 | 2.00 | 1658 | 33.2 |
+| 26560 | 0.02 | 0.01 | 0 | 0.001 | 0.053 | 0.173 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 0.01 | 90 | 0.001 | 0.053 | 0.046 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 0.01 | 200 | 0.001 | 0.054 | 0.106 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 28.50 | 0 | 0.012 | 0.033 | 0.203 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 28.50 | 90 | 0.012 | 0.018 | 0.189 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 28.50 | 200 | 0.014 | 0.035 | 0.089 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 63.40 | 0 | 0.004 | 0.005 | 0.072 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 63.40 | 90 | 0.004 | 0.005 | 0.187 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 63.40 | 200 | 0.004 | 0.005 | 0.205 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 90.00 | 0 | 0.028 | 0.019 | 0.114 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 90.00 | 90 | 0.029 | 0.037 | 0.036 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 90.00 | 200 | 0.024 | 0.025 | 0.167 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 98.00 | 0 | 0.026 | 0.015 | 0.211 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 98.00 | 90 | 0.026 | 0.034 | 0.142 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 98.00 | 200 | 0.020 | 0.023 | 0.004 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 179.00 | 0 | 0.001 | 0.056 | 0.143 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 179.00 | 90 | 0.001 | 0.056 | 0.210 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.02 | 179.00 | 200 | 0.001 | 0.056 | 0.168 | 2.00 | 1659 | 33.2 |
+| 26560 | 0.1 | 0.01 | 0 | 0.006 | 0.057 | 0.037 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 0.01 | 90 | 0.006 | 0.057 | 0.112 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 0.01 | 200 | 0.006 | 0.056 | 0.202 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 28.50 | 0 | 0.014 | 0.033 | 0.194 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 28.50 | 90 | 0.013 | 0.018 | 0.062 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 28.50 | 200 | 0.015 | 0.033 | 0.070 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 63.40 | 0 | 0.004 | 0.004 | 0.190 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 63.40 | 90 | 0.004 | 0.003 | 0.199 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 63.40 | 200 | 0.005 | 0.004 | 0.106 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 90.00 | 0 | 0.026 | 0.018 | 0.044 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 90.00 | 90 | 0.028 | 0.031 | 0.171 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 90.00 | 200 | 0.030 | 0.022 | 0.207 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 98.00 | 0 | 0.026 | 0.017 | 0.136 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 98.00 | 90 | 0.028 | 0.031 | 0.010 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 98.00 | 200 | 0.027 | 0.021 | 0.146 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 179.00 | 0 | 0.006 | 0.058 | 0.209 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 179.00 | 90 | 0.006 | 0.058 | 0.160 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.1 | 179.00 | 200 | 0.006 | 0.058 | 0.028 | 2.00 | 1675 | 33.5 |
+| 26560 | 0.3 | 0.01 | 0 | 0.024 | 0.079 | 0.109 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 0.01 | 90 | 0.024 | 0.079 | 0.187 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 0.01 | 200 | 0.024 | 0.079 | 0.167 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 28.50 | 0 | 0.029 | 0.050 | 0.072 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 28.50 | 90 | 0.018 | 0.022 | 0.088 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 28.50 | 200 | 0.022 | 0.044 | 0.181 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 63.40 | 0 | 0.008 | 0.007 | 0.181 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 63.40 | 90 | 0.009 | 0.007 | 0.089 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 63.40 | 200 | 0.004 | 0.007 | 0.048 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 90.00 | 0 | 0.036 | 0.025 | 0.161 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 90.00 | 90 | 0.040 | 0.035 | 0.190 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 90.00 | 200 | 0.025 | 0.026 | 0.118 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 98.00 | 0 | 0.024 | 0.021 | 0.014 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 98.00 | 90 | 0.026 | 0.023 | 0.141 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 98.00 | 200 | 0.032 | 0.030 | 0.193 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 179.00 | 0 | 0.020 | 0.068 | 0.143 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 179.00 | 90 | 0.020 | 0.070 | 0.018 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.3 | 179.00 | 200 | 0.021 | 0.071 | 0.116 | 2.00 | 1822 | 36.4 |
+| 26560 | 0.7 | 0.01 | 0 | 0.104 | 0.357 | 0.106 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 0.01 | 90 | 0.127 | 0.373 | 0.091 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 0.01 | 200 | 0.154 | 0.390 | 0.029 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 28.50 | 0 | 0.038 | 0.220 | 0.061 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 28.50 | 90 | 0.146 | 0.197 | 0.090 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 28.50 | 200 | 0.190 | 0.248 | 0.185 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 63.40 | 0 | 0.008 | 0.069 | 0.047 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 63.40 | 90 | 0.057 | 0.029 | 0.031 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 63.40 | 200 | 0.082 | 0.032 | 0.099 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 90.00 | 0 | 0.334 | 0.038 | 0.105 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 90.00 | 90 | 0.440 | 0.232 | 0.063 | 2.20 | 3251 | 71.5 |
+| 26560 | 0.7 | 90.00 | 200 | 0.104 | 0.138 | 0.013 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 98.00 | 0 | 0.037 | 0.091 | 0.083 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 98.00 | 90 | 0.067 | 0.096 | 0.106 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 98.00 | 200 | 0.252 | 0.142 | 0.071 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 179.00 | 0 | 0.205 | 0.419 | 0.005 | 2.10 | 3251 | 68.2 |
+| 26560 | 0.7 | 179.00 | 90 | 0.166 | 0.397 | 0.068 | 2.00 | 3251 | 65.0 |
+| 26560 | 0.7 | 179.00 | 200 | 0.135 | 0.378 | 0.108 | 2.00 | 3251 | 65.0 |
+
+## 5. P3 is stopped, and P5 is at risk: the field's terms beyond J2
+
+**P3.** The design converts with one first-order J2 theory (§3.2), while P3's reference run carries the field to degree and order 20. What that field does to the osculating semi-major axis beyond J2 no J2 theory can remove. Measured with the core alone, from each orbit's Kepler state at the eight instants k T / 8:
+
+| Orbit | spread of a(degree 20 × 20) − a(J2 alone) | of a(zonal to degree 20) − a(J2 alone) | numerical average under J2 alone (an epoch-free conversion): a; eccentricity vector |
+|---|---|---|---|
+| 400 km, 0.5° | 279.4 m | 0.6 m | 278.7 m; 5.1e-5 |
+| 400 km, 28.5° | 176.4 m | 29.7 m | 184.5 m; 2.9e-5 |
+| 400 km, 51.6° | 157.5 m | 27.2 m | 166.4 m; 1.7e-5 |
+| 400 km, 98° | 109.3 m | 62.8 m | 106.9 m; 3.1e-5 |
+| 300 km, 51.6° | 159.4 m | 28.4 m | 168.8 m; 1.8e-5 |
+| 550 km, 51.6° | 154.3 m | 25.6 m | 162.7 m; 1.6e-5 |
+| e 0.02, perigee 300 km, ω 0°, 51.6° | 154.9 m | 28.3 m | 163.6 m; 6.6e-5 |
+| **e 0.02, perigee 350 km, ω 90°, 51.6° (P3's)** | — | — | 156.4 m; 7.0e-5 |
+
+P3's four orbits are the 400 km circles at 0.5°, 51.6° and 98° and the last row. (The first two columns were measured before the amended plan named P3's orbits, on the then P4 set; the last column on each orbit as listed. On the other two e = 0.02 orbits of P12 the J2-alone average spreads 162 m and 172 m, the eccentricity vector 6.5e-5 and 7.7e-5.) The difference is mostly the tesseral terms (the zonal field alone leaves 0.6 to 63 m), and it is 2 to 6 times P3's 50 m on every one of P3's four orbits. The plan's "9 m and 4e-6" came from averaging under the full field, which a J2 theory is not (that average, given each instant's epoch, spreads 8.8 m at 51.6°, 18.2 m at 0.5°, 34.3 m at 98° and 14.6 m on the e = 0.02 orbit). The eccentricity vector's 2e-5 is also out of reach on two of the four for a reason that has nothing to do with the theory: the mean eccentricity vector really turns by ω̇ within the eight instants, e·ω̇·7T/8 ≈ 7e-5 for e = 0.02 (measured 7.0e-5 even with the full-field average) and ≈ 2.3e-5 for the 0.5° circle, whose mean e is about 1.4e-3 (measured 4.4e-5).
+
+**P5.** The same scatter of the mean a reaches the lifetimes the mean method computes from the eight instants. With the conversion replaced by the numerical average under J2 alone (epoch-free, as any J2 theory is) and the prototype's corrected midpoint loop, P5's spreads are 0.672 % (400 km, 0.5°), 0.393 % (28.5°), 0.486 % (51.6°), 0.209 % (98°), 0.367 % (300 km) and 0.452 % (550 km) (measured before the measured-activity row was added; not measured for it): over 0.5 % at 0.5° and close at 51.6° and 550 km. The Cowell core gives the slope independently: a mean semi-major axis 6.0 km lower shortens the 400 km, 51.6° lifetime from 179.05 to 159.98 days, 1.9 % per km, so 279 m is about 0.52 %. P5 is left active, since this estimate goes through the prototype's mean loop and not the reference alone; the implementer should expect it to fail on those orbits for that reason and not for a defect.
+
+## 6. Typecheck
+
+`npm run -s typecheck` on the committed files gives exactly these errors and no other:
+
+```
+tests/astro-propagate-nature.test.ts(75,13): error TS2353: Object literal may only specify known properties, and 'state' does not exist in type 'PropagationOptions'.
+tests/astro-propagate-nature.test.ts(154,27): error TS2353: Object literal may only specify known properties, and 'state' does not exist in type 'PropagationOptions'.
+tests/astro-propagate-nature.test.ts(191,101): error TS2353: Object literal may only specify known properties, and 'state' does not exist in type 'PropagationOptions'.
+tests/astro-propagate-short-period.test.ts(43,61): error TS2307: Cannot find module '../src/astro/propagate/short-period' or its corresponding type declarations.
+tests/astro-propagate-short-period.test.ts(44,10): error TS2305: Module '"../src/astro/propagate"' has no exported member 'meanFromOsc'.
+tests/astro-propagate-short-period.test.ts(44,43): error TS2305: Module '"../src/astro/propagate"' has no exported member 'oscFromMean'.
+```
+
+The `state` errors are the missing option (P4 to P7, P10 and P12 pass it through one helper and two direct calls; `meanStepLoss` is passed by a spread, which the excess-property check does not see, so its absence is not a type error), and three the missing module and its two exports from the index.
+
+## 7. Predictions (pre-registration, §3.4)
+
+Base commit: main at `ea340e26` (this branch's start); its D-64 hash is to be printed by `scripts/verification/d64-hash.mjs` by the orchestrating session, which this seat does not run. Each prediction is the prototype's: today's lifetime reproduced by the prototype's copy of the mean loop (every case to 0.00 %), then the same loop with the corrected radius (SGP4's near-circular radius terms with the field's J2 and radius) and the midpoint step at 0.5 %, and, for an osculating request, after the numerical average of the state over one revolution of the core (field to degree 20). A mean request is not converted. "Change" is the predicted lifetime over today's, less 1; "today" is the front at `ea340e26` (equal to `lifetimes.json`'s stored answers within the mean test's bounds).
+
+The uncertainty, in percentage points: 0.3 (the module's radial term in Brouwer's form against SGP4's, and the J2-only secular rates of the loop), plus the case's own step sensitivity (the change at a quarter of the loss fraction against the change at 0.5 %, measured; §3.3's P10 shows this can reach 0.5 %), plus 0.5 where e is above 0.005 (the radial term's eccentricity terms, of e·J2·R²/p, which the near-circular formula leaves out), plus 0.5 for an osculating request (a J2-only conversion against the prototype's full-field average: up to 140 m in the mean a, §5). The amended §3.4 judges a near-circular lifetime more than 1.5 % of its value from its prediction as a stop. **Not predicted** (amended §3.4: e above 0.05, or the field beyond J2 on and e above 0.005, since the prototype has no J3): M18 (j3j4 on, e 0.021); its prototype figure is given as indicative only. None of the sixteen has e above 0.05; M13 and M14 (e 0.021 and 0.016) run with j3j4 off and are predicted. For the j3j4 cases that are predicted (M09, M10, M11, M16 and the EO-PHY-6 case, e at most 1.5e-3), J3's long-period term will add a change the prototype does not have; on near-circular orbits the field probe found it small (161.3 against 160.0 days at 400 km, 51.6°), which the uncertainties do not include.
+
+| Case | Request (PA-callers §4) | i ° | a − R, perigee height km | e | Nature | Today d | Predicted change | Uncertainty, pp | If the other nature |
+|---|---|---|---|---|---|---|---|---|---|
+| M01 | lifetimeAt, 250 km SSO, moderate | 96.50 | 250.0, 250.0 | 0 | mean | 9.421 | +13.8 % | ± 0.3 | osculating: -12.9 % ± 0.8 |
+| M02 | lifetimeAt, 400 km SSO | 97.03 | 400.0, 400.0 | 0 | mean | 265.716 | +10.5 % | ± 0.5 | osculating: -10.2 % ± 1.0 |
+| M03 | lifetimeAt, 550 km SSO | 97.59 | 550.0, 550.0 | 0 | mean | 3376.892 | +8.5 % | ± 0.3 | osculating: -7.2 % ± 0.8 |
+| M04 | lifetimeAt, 700 km SSO, 100 y | 98.19 | 700.0, 700.0 | 0 | mean | 28737.321 | +6.2 % | ± 0.3 | osculating: -6.5 % ± 0.8 |
+| M05 | lifetimeAt, 400 km 51.6°, low | 51.60 | 400.0, 400.0 | 0 | mean | 1562.838 | -1.3 % | ± 0.6 | osculating: -15.5 % ± 1.1 |
+| M06 | the same, moderate | 51.60 | 400.0, 400.0 | 0 | mean | 271.221 | -2.7 % | ± 0.3 | osculating: -14.1 % ± 0.8 |
+| M07 | the same, high | 51.60 | 400.0, 400.0 | 0 | mean | 86.350 | -2.2 % | ± 0.4 | osculating: -11.9 % ± 0.9 |
+| M09 | designLifetimeRequest, THEOS-2 | 97.87 | 621.0, 621.0 | 0 | mean | 6593.018 | +7.9 % | ± 0.3 | osculating: -6.3 % ± 0.8 |
+| M10 | designLifetimeRequest, NAPA-2, high | 97.52 | 530.0, 520.0 | 1.4e-03 | mean | 586.249 | +6.7 % | ± 0.5 | osculating: -5.9 % ± 1.0 |
+| M11 | lifetime dialog, 420 km 51.6°, mean method | 51.60 | 420.0, 420.0 | 0 | mixed | 1272.180 | as mean -2.7 %; as osculating -20.9 % | ± 0.6; ± 1.1 | (both given) |
+| M12 | reentryRun, Soyuz-2-1v Blok-I (meanStart) | 96.46 | 331.8, 322.8 | 1.3e-03 | mean | 51.546 | +10.0 % | ± 0.4 | osculating: +29.6 % ± 0.9 |
+| M13 | reentryRun, CZ-2C Y61 stage 2 | 28.51 | 349.6, 210.1 | 2.1e-02 | mean | 25.207 | -16.0 % | ± 0.8 | osculating: -17.4 % ± 1.3 |
+| M14 | reentryRun, CZ-5B Y1 | 41.10 | 266.9, 159.8 | 1.6e-02 | mean | 6.126 | -14.5 % | ± 0.8 | osculating: -1.3 % ± 1.3 |
+| M15 | reentryRun, NAPA-2 set | 97.51 | 527.1, 516.7 | 1.5e-03 | mean | 1951.194 | +9.6 % | ± 1.2 | osculating: -10.8 % ± 1.7 |
+| M16 | Starshine from meanStart, all forces | 51.59 | 388.7, 380.1 | 1.3e-03 | mean | 238.360 | -2.1 % | ± 0.7 | osculating: -12.1 % ± 1.2 |
+| M18 | V-V2b: 800 km lowered by 80 m/s, 55° | 55.00 | 649.9, 499.8 | 2.1e-02 | osculating | 5360.735 | not predicted (j3j4 on, e 0.021); prototype −11.7 %, indicative only | — | mean: +0.3 %, indicative only |
+| eo-phy-6 mean-leo300-drag-2y | EO-PHY-6, atPerigee 300 × 320 km, 51.6°, all forces | 51.60 | 310.0, 300.0 | 1.5e-03 | mean | 30.328 | -2.3 % | ± 0.3 | osculating: -14.5 % ± 0.8 |
+
+**M11** (the lifetime dialog's request) is mixed by PA-callers §4: its state is a Kepler circle standing for a hand-off. Both are given; the change depends on which nature the re-baseline gives it. **The EO-PHY-6 case** is built in the test from perigee and apogee heights (`atPerigee(300e3, 320e3, 51.6)`), a typed orbit, mean by PA-callers' rule; the osculating figure is given beside it. **M08**, which stays up, and the other moving numbers of §3.4 (M17 and the fitted coefficients, `CZ5B_STORM_DAYS`, `dragMakeupPerYear`, the stored design's `sat.lifetime`, the counts of the re-entry tests, the spheres' bias) are not predicted here: the brief asked for the sixteen lifetimes and the EO-PHY-6 case.
+
+The plan's expectation for design orbits, "from about −20 % near the equator to about +8 % at sun-synchronous inclinations", is of the same sign pattern; the prototype gives +6.2 to +13.8 % at the sun-synchronous inclinations of M01 to M04, larger at lower heights, and −1.3 to −2.7 % at 51.6°.
+
+## 8. Concerns
+
+- P1 and P3 cannot stand as written; P5 is likely to fail at 0.5° for a reason the design causes (§4, §5); P10 failed on two of seven orbits with the prototype's midpoint step at the design's fixed 0.5 % (§3 b); P12 (a) cannot be shown passable before J3 exists. The orchestrating session rules before Task 2.
+- The plan's P3 figures (9 m, 4e-6) and its "today 12 km" are a full-field numerical average and a single orbit at 51.6°; at 98° the identity spreads 19 km.
+- The front's `elementsOf` loses the argument of latitude at e = 0 (§3 a); any code of the fix that falls back on it for a circular mean state will put the satellite at the node.
+- P11 holds `radiusShortPeriod` to `oscFromMean`, not to the reference: a wrong theory used consistently in both passes it (the identity does). Through the lifetimes (P4 to P6) the radial term meets the reference only indirectly.
+- The fixture's thirteen Cowell lifetimes hold only while the Cowell method from an osculating state is unchanged; P7 holds that for C01, C02 and PF-16, not for these orbits themselves.
+- The nature file runs about four minutes with the module (P6's seven Cowell runs from mean states dominate); under the five-minute limit, with little room.
+- Lifetimes are from the 2026-12-02 run on this machine (Node 22.23.5); CI's Node is 22.23.3 (HANDOVER-S20 §5, trap 5).
