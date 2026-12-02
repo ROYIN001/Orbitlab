@@ -6,6 +6,10 @@
  * - (a) the app's `msisDensity` at the 400 points of tests/fixtures/astro/drag/msis-density.json against both
  *   references (the NRL Fortran through pymsis, the C release through nrlmsise00): within three times the two
  *   references' own largest difference;
+ * - (a2) the port's fidelity to the C version (added in the review round): msisDensity within 1e-12 of the C
+ *   package at the 400 points, a check of the port against the code it descends from, not an independent witness;
+ * - (a3) the app's msisInputEarthFixed at 40 Earth-fixed points (pyerfa's positions) against every field of the
+ *   reference's input (added in the review round);
  * - (b) the Cowell core (`propagateCowell`) on level H (PF-16's level D and NRLMSISE-00 drag at ECSS moderate
  *   activity) for `station` and `transfer` against Orekit (orekit-drag.json): the end state within the row's position
  *   and velocity bounds, every stored hour within the position bound;
@@ -21,6 +25,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { msisDensity, propagate, propagateCowell } from '../src/astro/propagate';
+import { msisInputEarthFixed } from '../src/astro/propagate/density';
 import { jd2, type Jd2 } from '../src/astro/base/time';
 import density from './fixtures/astro/drag/msis-density.json';
 import drag from './fixtures/astro/drag/orekit-drag.json';
@@ -31,6 +36,20 @@ import { REFERENCE_CONSTANTS, dist, norm, stateOf, type CowellRun, type EopAt } 
 
 /** (a) max(3 x 1.8783e-05, 1e-9): the references' largest mutual difference over the 400 points, times three. */
 const DENSITY_BOUND = 5.635e-5;
+/**
+ * (a2) Added in the review round (orchestrating session's ruling), after the app's difference from the C release
+ * had been measured at 2.0e-15: five hundred times that figure. It checks the port against the code it descends
+ * from; it is not an independent witness (the Fortran comparison at DENSITY_BOUND is). It is what sees a slip of a
+ * model coefficient: ptm[0] or pd[1][0] raised by 1e-6 moves the density by 6.8e-6 or 9.4e-7, under DENSITY_BOUND.
+ */
+const PORT_BOUND = 1e-12;
+/**
+ * (a3) Added in the review round, written before the app was run on it: the app's msisInputEarthFixed at the
+ * Earth-fixed position (pyerfa gd2gc, WGS-84) and UTC date (pyerfa dtf2d) of 40 of the 400 points, every field it
+ * returns against the point's stored input. doy and the indices exact; sec 1e-6 s (one step of a double in the
+ * milliseconds since 1970 is 2.4e-7 ms); alt 1e-6 km; lat, lon 1e-9 deg; lst 1e-9 h (circular difference).
+ */
+const INPUT_BOUNDS = { sec: 1e-6, alt: 1e-6, lat: 1e-9, lon: 1e-9, lst: 1e-9 };
 /** (b) [position m, velocity m/s] at the end of the day; every stored hour within the position bound. */
 const LEVEL_H_BOUNDS: Record<string, [number, number]> = { station: [0.996, 1.13e-3], transfer: [4.59, 6.83e-4] };
 /** (c) s: 3 x the orbit-averaged density ingredient (2.180e-6) x the lifetime + one revolution, per object. */
@@ -63,6 +82,7 @@ interface DragFixture {
 }
 const D = drag as unknown as DragFixture;
 const POINTS = (density as unknown as { points: Point[] }).points;
+const EARTH_FIXED = (density as unknown as { earthFixed: { rows: { index: number; r: { x: number; y: number; z: number }; utc: Jd2 }[] } }).earthFixed.rows;
 
 /** The reference's Earth orientation: the hourly table, linear between entries, held at the ends. */
 const EOP: EopAt = (utc) => {
@@ -84,7 +104,7 @@ const forcesD = () => ({ field: { degree: 20, order: 20 }, sun: true, moon: true
 const bodyOf = (s: { mass: number; dragArea: number; cd: number }) => ({ mass: s.mass, srpArea: 0, cr: 1, dragArea: s.dragArea, cd: s.cd });
 
 describe('PA-R: the propagator\'s NRLMSISE-00 drag against an independent reference', () => {
-  it('(a) msisDensity at the 400 points, against both references', () => {
+  it('(a) msisDensity at the 400 points, against both references', { timeout: 60_000 }, () => {
     expect(POINTS).toHaveLength(400);
     let worst = 0, at = -1, worstC = 0, worstF = 0;
     POINTS.forEach((p, i) => {
@@ -96,6 +116,41 @@ describe('PA-R: the propagator\'s NRLMSISE-00 drag against an independent refere
       expect(df, `point ${i} against the NRL Fortran`).toBeLessThanOrEqual(DENSITY_BOUND);
     });
     console.log(`msisDensity: against C at most ${worstC.toExponential(3)}, against pymsis ${worstF.toExponential(3)} (point ${at}); bound ${DENSITY_BOUND} (${(worst / DENSITY_BOUND).toFixed(3)} of it)`);
+  });
+
+  it('(a2) the port\'s fidelity to the C version: msisDensity within 1e-12 of the C package at the 400 points', { timeout: 60_000 }, () => {
+    let worst = 0, at = -1;
+    POINTS.forEach((p, i) => {
+      const got = msisDensity({ doy: p.doy, sec: p.sec, alt: p.alt, lat: p.lat, lon: p.lon, lst: p.lst, f107a: p.f107a, f107: p.f107, ap: p.ap });
+      const d = Math.abs(got / p.c - 1);
+      if (d > worst) { worst = d; at = i; }
+      expect(d, `point ${i}: the port against the C release`).toBeLessThanOrEqual(PORT_BOUND);
+    });
+    console.log(`the port against the C release: at most ${worst.toExponential(3)} (point ${at}); bound ${PORT_BOUND} (a check of the port, not an independent witness)`);
+  });
+
+  it('(a3) msisInputEarthFixed forms the reference\'s input at Earth-fixed points', { timeout: 60_000 }, () => {
+    expect(EARTH_FIXED.length).toBeGreaterThanOrEqual(20);
+    const sets = new Set(EARTH_FIXED.map((e) => POINTS[e.index].set));
+    expect(sets.has('f107-below-average') && sets.has('f107-above-average')).toBe(true);
+    const worst = { sec: 0, alt: 0, lat: 0, lon: 0, lst: 0 };
+    for (const e of EARTH_FIXED) {
+      const p = POINTS[e.index];
+      const got = msisInputEarthFixed(e.r, e.utc, { f107: p.f107, f107a: p.f107a, ap: p.ap },
+        { doy: 0, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 });
+      const what = `point ${e.index}`;
+      expect(got.doy, `${what}: doy`).toBe(p.doy);
+      expect(got.f107, `${what}: f107`).toBe(p.f107);
+      expect(got.f107a, `${what}: f107a`).toBe(p.f107a);
+      expect(got.ap, `${what}: ap`).toBe(p.ap);
+      const lstDiff = Math.abs(((got.lst - p.lst) % 24 + 36) % 24 - 12);
+      const d = { sec: Math.abs(got.sec - p.sec), alt: Math.abs(got.alt - p.alt), lat: Math.abs(got.lat - p.lat), lon: Math.abs(got.lon - p.lon), lst: lstDiff };
+      for (const k of Object.keys(d) as (keyof typeof d)[]) {
+        worst[k] = Math.max(worst[k], d[k]);
+        expect(d[k], `${what}: ${k}`).toBeLessThanOrEqual(INPUT_BOUNDS[k]);
+      }
+    }
+    console.log(`msisInputEarthFixed at ${EARTH_FIXED.length} points: doy and indices exact; worst ${Object.entries(worst).map(([k, v]) => `${k} ${v.toExponential(2)} (${(v / INPUT_BOUNDS[k as keyof typeof worst]).toFixed(3)})`).join(', ')}`);
   });
 
   for (const name of ['station', 'transfer']) {

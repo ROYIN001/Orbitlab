@@ -10,7 +10,8 @@ this package was made); the budget and the reference's own numbers are in
   from the NRL Fortran (`pymsis`, version 0) and the C release (`nrlmsise00`), each given the app's input as it is
   (`MsisInput`: day of the year, seconds of the UTC day, geodetic height, latitude and longitude, local solar time
   UT + longitude / 15, F10.7, its average, the daily Ap), the two references' largest mutual difference, the
-  bound it gives, two checks of pymsis's conventions, and what GTD7 (without the anomalous oxygen) would change.
+  bound it gives, two checks of pymsis's conventions, what GTD7 (without the anomalous oxygen) would change, and
+  (review round) the Earth-fixed position (pyerfa `gd2gc`) and UTC date of 40 of the points for the input check.
   No argument; about a second.
 - `make_drag_trajectories.py` writes `orekit-drag.json`: Orekit 13.1.9 with its `NRLMSISE00` atmosphere at ECSS
   moderate activity, given the app's convention (UTC, `LocalSolarTimeMode.MEAN`, the daily Ap); level H (PF-16's

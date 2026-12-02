@@ -283,9 +283,9 @@ a line-by-line port should be.
 ### Findings
 
 1. **The lifetime bound cannot see small errors.** By the plan's rule, one revolution (about 5,500 s) is 99.5 % of
-   every lifetime bound; the measured differences are 0.1 to 0.5 s. A drag error of a few per cent (GTD7 in place
-   of GTD7D at 800 km, say) would pass case (c). P8 adds these figures to its 3 %, where they are about 0.1 % of a
-   30-to-50-day lifetime; this is the rule as written, not a weakness found in the app.
+   every lifetime bound; the measured differences are 0.1 to 0.5 s. P8 adds these figures to its 3 %, where they
+   are about 0.1 % of a 30-to-50-day lifetime; this is the rule as written, not a weakness found in the app. What
+   case (c) can see is measured in the review round below (about 0.12 to 0.25 % of the drag and nothing smaller).
 2. **Orekit's default NRLMSISE00 is not the app's convention.** Its constructors use UT1 and the apparent local
    solar time (the true Sun's hour angle), though its own documentation calls the mean time the model's. At this
    epoch that default differs from the app's convention by 1.8e-4 (drag-weighted, `station`) and 3.2e-3 pointwise;
@@ -302,8 +302,60 @@ a line-by-line port should be.
 ### Runs (part 2)
 
 - `npx vitest run tests/astro-propagate-drag.test.ts`: 9 of 9 passed, 47 s (the five lifetimes 5 to 8 s each, the
-  pin 14 s). Every case has an explicit timeout; the file is well under ten minutes, so all five lifetimes stay in it.
+  pin 14 s). Every case but (a) had an explicit timeout (corrected in the review round: (a) now has one too); the
+  file is well under ten minutes, so all five lifetimes stay in it.
 - `npm run -s typecheck`: passed.
 - `node scripts/verification/d64-hash.mjs`: `D-64 hash 3b97a396e0956082d5898aa002198b6ffd9d5153dd8ef3fdae5d6d989015b7d2`,
   main's: no file the heavy or fleet runs reach was changed.
 - No other test file, and neither the default, heavy nor fleet suite, was run.
+
+## Review round (after the independent review; pass with fixes)
+
+The review confirmed the order of work, the independence of the references, the argument orders, GTD7D, the
+byte-identical regeneration of both fixtures and the TEME states. Its fixes, made in a third commit:
+
+- **The input's own check, case (a3)** (I1). Case (a) hands `msisDensity` a ready-made input, and level H and the
+  lifetimes use F10.7 = its average, so F10.7 and its average exchanged in `msisInputEarthFixed` passed every
+  reference case (only the regression pin (d) saw it). `make_msis_density.py` now also stores, in a new top-level
+  `earthFixed`, 40 of the 400 points (in each of the five sets the two nearest the date line on each side and the
+  two nearest 0 h local solar time on each side), each with its Earth-fixed position from pyerfa `gd2gc` on WGS-84
+  (ERFA's own `gc2gd` returns the point to 3e-11° and 3e-12 km, asserted under 1e-10) and its UTC date from pyerfa
+  `dtf2d`. No random draw was added and the 400 rows were not touched: the regenerated file's committed fields are
+  identical to the committed ones (compared field by field; only `versions.pyerfa` and `earthFixed` were added;
+  two runs byte-identical). The case runs the app's `msisInputEarthFixed` at those positions and dates and holds
+  every field it returns, bounds written before the app was run on it: doy and the three indices exact; sec 1e-6 s;
+  alt 1e-6 km; lat and lon 1e-9°; lst 1e-9 h. What limits the height is not this bound: the forward transform is
+  closed-form, the inverse transforms on either side are good to under 1e-11 km here, and a double carries about
+  1e-9 m at 7,000 km; 1e-6 km is chosen far above those so that only a wrong field fails, three orders looser than
+  PF-12's 1e-6 m for the geodesy itself. The time is limited by the app's milliseconds since 1970 in one double
+  (2.4e-7 s a step). **Measured:** doy and indices exact; sec 2.44e-7 s (0.24 of the bound), alt 1.9e-12 km, lat
+  1.4e-14°, lon 2.8e-14°, lst 6.8e-11 h (0.07).
+- **The port's fidelity to the C version, case (a2)** (I2, the orchestrating session's ruling). `msisDensity` within
+  1e-12 relative of the C package at the 400 points. This bound was added in the review round after the difference
+  had been measured at 2.0e-15; it is five hundred times that figure. It checks the port against the code it
+  descends from and is not an independent witness: the Fortran comparison at 5.635e-5 stays the independent one. It
+  is what sees a slip of a model coefficient. **Measured:** 2.0e-15.
+- **What the lifetime case can see** (M1, the reviewer's measurement): a drag error of 1 % fails all five lifetimes
+  at 4.6 to 8.5 times the bound; one of 0.1 % passes at 0.46 to 0.88 of it; so case (c) sees about 0.12 to 0.25 %
+  and nothing smaller, while level H sees 0.1 % at 26 times its bound on `station` and 1.19 times on `transfer`.
+- **What the test runs** (M2): the Cowell core, `propagateCowell`, not the front's method `'cowell'`. The front's
+  frame handling (TEME to GCRF), its mapping of the spacecraft to the core's body and its perigee rule are outside
+  this test; row P8 of PA-P and the front's own tests cover the front.
+- **L52's own ingredient** (M3): over its life it is 2.23e-6, above the 2.180e-6 the rule takes from the one-day
+  orbits; with it, L52's bound would be about 0.6 s wider (5,517.5 s). The bound is left as the rule gives it.
+- **Timeouts** (M4): case (a) had none; it and the two new cases now have 60 s.
+
+**The reviewer's breaks** (one at a time, undone; two of them also tried here once, as marked):
+
+| Break | What fails |
+|---|---|
+| drag factor 0.505 (1 % more drag) | (c) all five, at 4.6 to 8.5 times the bound; (b) both orbits (follows from the next row) |
+| drag factor 0.5005 (0.1 % more) | (b) `station` (26× its bound) and `transfer` (1.19×); (c) passes |
+| local solar time + 0.25 h | in the review's record; not repeated here |
+| F10.7 and its average exchanged in the input | before: (d) only; now (a3) (tried here: (a3) and (d) fail, the other nine pass) |
+| air not rotating; geocentric height | in the review's record; not repeated here |
+| ptm[0] or pd[1][0] raised by 1e-6 (density 6.8e-6, 9.4e-7) | before: nothing; now (a2) (ptm[0] tried here: (a2) fails at 6.0e-10 on point 0; (a) passes at 6.8e-6 against C) |
+
+**Runs (review round):** `npx vitest run tests/astro-propagate-drag.test.ts` 11 of 11 in 44 s; `npm run -s
+typecheck` passed; the D-64 hash is main's; `select-checks.mjs` on the package's files as below. No file under
+`src/` differs at the commit.

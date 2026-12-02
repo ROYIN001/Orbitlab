@@ -32,6 +32,7 @@ import datetime as dt
 import json, math
 from importlib.metadata import version
 from pathlib import Path
+import erfa
 import numpy as np
 import pymsis
 from nrlmsise00._nrlmsise00 import gtd7, gtd7d
@@ -44,7 +45,7 @@ SETS = [('ecss-low', 65.0, 65.0, 0.0), ('ecss-moderate', 140.0, 140.0, 15.0), ('
         ('f107-below-average', 95.0, 150.0, 7.0), ('f107-above-average', 210.0, 130.0, 30.0)]
 HAND_HEIGHTS = [120.0, 400.0, 800.0, 1000.0]
 SI_FLAGS = [1] + [1] * 23
-VERSIONS = dict(pymsis=version('pymsis'), nrlmsise00=version('nrlmsise00'), numpy=version('numpy'))
+VERSIONS = dict(pymsis=version('pymsis'), nrlmsise00=version('nrlmsise00'), numpy=version('numpy'), pyerfa=version('pyerfa'))
 assert VERSIONS['pymsis'] == '0.13.0' and VERSIONS['nrlmsise00'] == '0.1.2', VERSIONS
 
 
@@ -121,6 +122,35 @@ for alt in (120.0, 400.0, 800.0):
                         ratios.append(ref_c(p) / ref_c(p, gtd7) - 1)
         ao.append(dict(alt=alt, set=name, min=min(ratios), max=max(ratios), mean=sum(ratios) / len(ratios), n=len(ratios)))
 
+# ---- (review round) the input's own check: Earth-fixed positions and UTC dates of chosen points, from pyerfa, so
+# that the app's msisInputEarthFixed can be held to every field of the stored input. Chosen per set, without any
+# random draw (the 400 points above are unchanged): the two points nearest the date line on each side of it, and
+# the two points nearest 0 h local solar time on each side of it.
+def chosen():
+    idx = []
+    for name, *_ in SETS:
+        rows = [(i, p) for i, p in enumerate(points) if p['set'] == name]
+        east = sorted((p for p in rows if p[1]['lon'] > 0), key=lambda q: 180 - q[1]['lon'])[:2]
+        west = sorted((p for p in rows if p[1]['lon'] < 0), key=lambda q: 180 + q[1]['lon'])[:2]
+        before = sorted((p for p in rows if p[1]['lst'] >= 12), key=lambda q: 24 - q[1]['lst'])[:2]
+        after = sorted((p for p in rows if p[1]['lst'] < 12), key=lambda q: q[1]['lst'])[:2]
+        for i, _ in east + west + before + after:
+            if i not in idx: idx.append(i)
+    return idx
+
+
+earth_fixed = []
+for i in chosen():
+    p = points[i]
+    r = erfa.gd2gc(1, math.radians(p['lon']), math.radians(p['lat']), p['alt'] * 1000.0)   # 1: WGS-84
+    back = erfa.gc2gd(1, r)
+    # ERFA's own inverse returns the point (it is one pass of Halley's method: 3e-11 deg and 3e-12 km at worst here)
+    assert abs(back[2] / 1000.0 - p['alt']) < 1e-10 and abs(math.degrees(back[1]) - p['lat']) < 1e-10, (i, back)
+    d = date_of(p['doy'], p['sec'])
+    a, b = erfa.dtf2d('UTC', d.year, d.month, d.day, d.hour, d.minute, float(d.second))
+    earth_fixed.append(dict(index=i, r=dict(x=float(r[0]), y=float(r[1]), z=float(r[2])), utc=dict(a=float(a), b=float(b))))
+assert len(earth_fixed) >= 20
+
 
 def f17(o):
     if isinstance(o, float):
@@ -151,9 +181,14 @@ out = dict(
                 cases=checks),
     anomalousOxygen=dict(what='GTD7D / GTD7 - 1 (C version): what the other entry point would remove; 288 points per '
                               'row (lat -60, 0, 60; doy 80, 172, 264, 355; every 3 h; lon 0, 120, -120)', rows=ao),
-    points=points)
+    points=points,
+    earthFixed=dict(what='(review round) for the input check of the app\'s msisInputEarthFixed: the point\'s index, its '
+                         'Earth-fixed position (m) from pyerfa gd2gc(1 = WGS-84, lon, lat, alt), and its UTC date in two '
+                         'parts from pyerfa dtf2d; per set the two points nearest the date line on each side and the two '
+                         'nearest 0 h local solar time on each side', rows=earth_fixed))
 (HERE / 'msis-density.json').write_text(json.dumps(f17(out), indent=1) + '\n')
 print(f'versions {VERSIONS}')
+print(f'earth-fixed rows: {len(earth_fixed)}')
 print(f'mutual difference: largest |pymsis / c - 1| = {worst["rel"]:.4e} at point {worst["index"]} '
       f'({points[worst["index"]]["set"]}, {points[worst["index"]]["alt"]:.1f} km); bound for the app {BOUND:.4e}')
 for c in checks:
