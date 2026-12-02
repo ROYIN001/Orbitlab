@@ -93,7 +93,7 @@
       "id": "astro",
       "why": "S20: the physics base (src/astro/base) and the long-term propagator built on it (src/astro/propagate), with their reference fixtures. The propagator is called by the Orbit section since W-O; its changes also select the Orbit checks (rule astro-propagate, S20 section 5.3).",
       "paths": ["src/astro/**", "tests/fixtures/astro/**"],
-      "checks": { "commands": ["@app-build"], "unit": ["tests/astro-*.test.ts", "tests/architecture.test.ts"] }
+      "checks": { "commands": ["@app-build"], "unit": ["tests/astro-*.test.ts", "tests/architecture.test.ts", "tests/atmosphere-standard.test.ts"] }
     },
     {
       "id": "astro-propagate",

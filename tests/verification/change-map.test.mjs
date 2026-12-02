@@ -112,7 +112,7 @@ test('the astro-propagate rule lists exactly the base files the propagator reach
     }
   }
   const closure = [...seen].filter(file => !file.startsWith('src/astro/propagate/')).sort();
-  assert.deepEqual(closure.filter(file => !file.startsWith('src/astro/base/')), [], 'the propagator reaches files outside src/astro that the rule does not list');
+  assert.deepEqual(closure.filter(file => !file.startsWith('src/astro/base/')), [], 'the propagator reaches files outside src/astro/base that the rule does not list');
   const listed = flown.paths.filter(path => path.startsWith('src/astro/base/')).sort();
   assert.deepEqual(closure, listed);
 });

@@ -36,14 +36,14 @@ describe('astro time scales', () => {
   });
 
   it('TAI − UTC does not depend on how a date is split between its two parts (M7)', () => {
-    // Eight instants of the fixture: two in the drift years (1964, 1966), one on each side of the leap seconds of
+    // Eight instants of the fixture: two in the drift years (1961-01-01, JD 2437300.5, and 1966-01-01, JD 2439126.5), one on each side of the leap seconds of
     // 2015-07-01 (35 s before, 36 s after) and 2017-01-01 (36 s before, 37 s after), the instants one second before the
     // step and one second after it (the fixture's instant exactly at the step is not used: an odd split cannot resolve it), and two ordinary days (the first two of the "scales" list, their value TAI − UTC read from it).
     // Public facts held beside the fixture: 35 s before 2015-07-01, 36 s from it, 36 s before 2017-01-01, 37 s from it.
     const leaps = fixture.leap.slice(-3);   // 2012-07-01, 2015-07-01, 2017-01-01
     const dat = (s: { utc: number[]; tai: number[] }) => (s.tai[1] - s.utc[1]) * 86400;
     const instants: { name: string; utc: number[]; want: number }[] = [
-      { name: 'drift 1964', utc: fixture.drift.find((d) => d.utc[0] === 2437300.5)!.utc, want: fixture.drift.find((d) => d.utc[0] === 2437300.5)!.dat },
+      { name: 'drift 1961', utc: fixture.drift.find((d) => d.utc[0] === 2437300.5)!.utc, want: fixture.drift.find((d) => d.utc[0] === 2437300.5)!.dat },
       { name: 'drift 1966', utc: fixture.drift.find((d) => d.utc[0] === 2439126.5)!.utc, want: fixture.drift.find((d) => d.utc[0] === 2439126.5)!.dat },
       { name: '2015-07-01, 1 s before', utc: leaps[1].before.utc, want: leaps[1].before.dat },
       { name: '2015-07-01, 1 s after', utc: [leaps[1].at.utc[0], leaps[1].at.utc[1] + 1 / 86400], want: leaps[1].at.dat },
@@ -69,6 +69,13 @@ describe('astro time scales', () => {
       for (const [how, split] of splits) {
         expect(Math.abs(taiMinusUtc(split) - want), `${name} as ${how}`).toBeLessThanOrEqual(1e-9);
       }
+    }
+    // 1e-6 s before each step, as {the step's own JD at 0 h, -1e-6 s}: only this split can carry a microsecond at the
+    // step (a single double JD resolves 40 microseconds there, a split with a large second part is off by as much), and
+    // a function that adds the two parts before subtracting 2400000.5 loses it and returns the later value.
+    for (const l of [leaps[1], leaps[2]]) {
+      const split: Jd2 = { a: l.at.utc[0], b: -1e-6 / 86400 };
+      expect(taiMinusUtc(split), `1e-6 s before JD ${l.at.utc[0]}`).toBe(l.before.dat);
     }
   });
 

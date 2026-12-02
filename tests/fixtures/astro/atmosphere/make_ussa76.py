@@ -8,7 +8,9 @@ Python standard library only; no random numbers. Run from the repository root:
 The values come from the standard's defining equations (NOAA-S/T 76-1562), not from any code of the app:
 - geopotential height H = r0 z / (r0 + z) for geometric height z, r0 = 6,356,766 m, g0 = 9.80665 m/s^2;
 - seven layers below 84.852 km geopotential, each with a base height Hb, base temperature Tb and gradient L;
-  T = Tb + L (H - Hb) (molecular-scale temperature = kinetic temperature below 86 km geometric);
+  T_M = Tb + L (H - Hb), the molecular-scale temperature; the hydrostatic equation and the gas law below use it;
+- the kinetic temperature T = T_M M / M0 (Table 8 of the standard: M / M0 is 1 up to 80 km geometric and falls to
+  0.999579 at 86 km; the whole-kilometre entries are used), so that T equals T_M up to 80 km and is lower above;
 - pressure from the hydrostatic equation and the gas law with R* = 8314.32 J/(kmol K), M0 = 28.9644 kg/kmol:
   L != 0: p = pb (Tb / T)^(g0 M0 / (R* L)); L = 0: p = pb exp(-g0 M0 (H - Hb) / (R* Tb));
 - density rho = p M0 / (R* T).
@@ -80,10 +82,23 @@ t_top = LAYERS[-1][1] + LAYERS[-1][2] * (84852.0 - LAYERS[-1][0])
 assert abs(t_top - 186.946) < 5e-4, t_top  # 186.946 K at 84.852 km geopotential
 
 
+# M / M0 of Table 8 at whole kilometres of geometric height, 80 to 86 km; 1 below 80 km
+M_RATIO = {80: 1.000000, 81: 0.999989, 82: 0.999941, 83: 0.999870, 84: 0.999786, 85: 0.999694, 86: 0.999579}
+assert M_RATIO[80] == 1.000000 and M_RATIO[86] == 0.999579
+assert "%.2f" % (186.946 * M_RATIO[86]) == "186.87"  # the kinetic temperature at 86 km
+
+
+def m_ratio(z):
+    if z < 80000.0:
+        return 1.0
+    assert z % 1000.0 == 0.0 and int(z // 1000) in M_RATIO, z
+    return M_RATIO[int(z // 1000)]
+
+
 def row(z, label, h=None):
     h = geopotential(z) if h is None else h
     t, p, rho = state_at_geopotential(h)
-    return [label, z, h, t, p, rho]
+    return [label, z, h, t, p, rho, t * m_ratio(z)]
 
 
 # every kilometre of geometric height 0..86, then the seven layer bases (geometric height of each base)
@@ -100,10 +115,10 @@ with open(out, "w") as f:
     f.write('  "generator": "tests/fixtures/astro/atmosphere/make_ussa76.py",\n')
     f.write('  "source": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), from its defining equations",\n')
     f.write('  "constants": {"g0": %s, "r0": %s, "Rstar": %s, "M0": %s, "p0": %s},\n' % (num(G0), num(R0), num(RSTAR), num(M0), num(P0)))
-    f.write('  "units": "z_m geometric height m, h_m geopotential height m, T_K K, p_Pa Pa, rho_kgm3 kg/m^3",\n')
+    f.write('  "units": "z_m geometric height m, h_m geopotential height m, TM_K molecular-scale temperature K, Tkin_K kinetic temperature K (= TM_K M/M0, Table 8), p_Pa Pa, rho_kgm3 kg/m^3",\n')
     f.write('  "rows": [\n')
     f.write(",\n".join(
-        '    {"label": "%s", "z_m": %s, "h_m": %s, "T_K": %s, "p_Pa": %s, "rho_kgm3": %s}'
-        % (r[0], num(r[1]), num(r[2]), num(r[3]), num(r[4]), num(r[5])) for r in rows))
+        '    {"label": "%s", "z_m": %s, "h_m": %s, "TM_K": %s, "p_Pa": %s, "rho_kgm3": %s, "Tkin_K": %s}'
+        % (r[0], num(r[1]), num(r[2]), num(r[3]), num(r[4]), num(r[5]), num(r[6])) for r in rows))
     f.write("\n  ]\n}\n")
 print("wrote", out, len(rows), "rows")
