@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 audit follow-up: the record (audit of 2026-12-02) | Merged, waiting for publish (PR #N; Markdown only, no CI run) | The audit's findings as handed over, with which of them the follow-up session checked again (C1 reproduced figure for figure; I1, I3, I4 and I6 by reading); HANDOVER-S20's status rows; DECISIONS, "Decided 2026-12-02" | [physics-audit-2026-12-02.md](reports/physics-audit-2026-12-02.md) |
+| S20 audit follow-up: the record (audit of 2026-12-02) | Merged, waiting for publish (PR #296; Markdown only, no CI run) | The audit's findings as handed over, with which of them the follow-up session checked again (C1 reproduced figure for figure; I1, I3, I4 and I6 by reading); HANDOVER-S20's status rows; DECISIONS, "Decided 2026-12-02" | [physics-audit-2026-12-02.md](reports/physics-audit-2026-12-02.md) |
