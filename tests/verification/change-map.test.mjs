@@ -79,6 +79,44 @@ test('the propagator and the base files it imports select the Orbit rule\'s unit
   for (const id of ['unit:tests/propagator.test.ts', 'unit:tests/eo-phy-6/propagator.test.ts', 'unit:tests/lesson-packs.test.ts', 'heavy:tests/heavy/reentry-agencies.test.ts', 'unit:tests/astro-propagate-cowell.test.ts']) assert.ok(selection.ids.includes(id), id);
 });
 
+test('the astro-propagate rule lists exactly the base files the propagator reaches through imports (S20 5.3)', () => {
+  const flown = map.rules.find(rule => rule.id === 'astro-propagate');
+  const specifiers = source => {
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+    const found = [];
+    // import ... from '...', export ... from '...', import '...', import('...')
+    const pattern = /\b(?:import|export)\b[^;'"`]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+    for (let m = pattern.exec(code); m; m = pattern.exec(code)) found.push(m[1] ?? m[2] ?? m[3]);
+    return found;
+  };
+  const resolve = (from, spec) => {
+    const parts = from.split('/').slice(0, -1);
+    for (const piece of spec.split('/')) {
+      if (piece === '..') parts.pop();
+      else if (piece !== '.') parts.push(piece);
+    }
+    const base = parts.join('/');
+    return [`${base}.ts`, `${base}/index.ts`].find(file => tracked.includes(file));
+  };
+  const start = tracked.filter(file => file.startsWith('src/astro/propagate/') && file.endsWith('.ts'));
+  assert.ok(start.length >= 8, `expected the propagator's files, got ${start.length}`);
+  const seen = new Set(start);
+  const queue = [...start];
+  while (queue.length) {
+    const file = queue.pop();
+    for (const spec of specifiers(readFileSync(`${ROOT}/${file}`, 'utf8'))) {
+      if (!spec.startsWith('.')) continue;
+      const target = resolve(file, spec);
+      assert.ok(target, `${file}: cannot resolve '${spec}'`);
+      if (!seen.has(target)) { seen.add(target); queue.push(target); }
+    }
+  }
+  const closure = [...seen].filter(file => !file.startsWith('src/astro/propagate/')).sort();
+  assert.deepEqual(closure.filter(file => !file.startsWith('src/astro/base/')), [], 'the propagator reaches files outside src/astro that the rule does not list');
+  const listed = flown.paths.filter(path => path.startsWith('src/astro/base/')).sort();
+  assert.deepEqual(closure, listed);
+});
+
 test('a changed test selects itself', () => {
   const selection = selectChecks(['tests/mission.test.ts', 'tests/heavy/rendezvous.test.ts', 'tests/sixdof-fleet/wind.test.ts', 'tests/browser/journeys/satellite.mjs'], { map, inv });
   assert.equal(selection.full, false);

@@ -35,6 +35,43 @@ describe('astro time scales', () => {
     for (const d of fixture.drift) expect(Math.abs(taiMinusUtc(J(d.utc)) - d.dat), `${d.utc}`).toBeLessThanOrEqual(1e-9);
   });
 
+  it('TAI − UTC does not depend on how a date is split between its two parts (M7)', () => {
+    // Eight instants of the fixture: two in the drift years (1964, 1966), one on each side of the leap seconds of
+    // 2015-07-01 (35 s before, 36 s after) and 2017-01-01 (36 s before, 37 s after), the instants one second before the
+    // step and one second after it (the fixture's instant exactly at the step is not used: an odd split cannot resolve it), and two ordinary days (the first two of the "scales" list, their value TAI − UTC read from it).
+    // Public facts held beside the fixture: 35 s before 2015-07-01, 36 s from it, 36 s before 2017-01-01, 37 s from it.
+    const leaps = fixture.leap.slice(-3);   // 2012-07-01, 2015-07-01, 2017-01-01
+    const dat = (s: { utc: number[]; tai: number[] }) => (s.tai[1] - s.utc[1]) * 86400;
+    const instants: { name: string; utc: number[]; want: number }[] = [
+      { name: 'drift 1964', utc: fixture.drift.find((d) => d.utc[0] === 2437300.5)!.utc, want: fixture.drift.find((d) => d.utc[0] === 2437300.5)!.dat },
+      { name: 'drift 1966', utc: fixture.drift.find((d) => d.utc[0] === 2439126.5)!.utc, want: fixture.drift.find((d) => d.utc[0] === 2439126.5)!.dat },
+      { name: '2015-07-01, 1 s before', utc: leaps[1].before.utc, want: leaps[1].before.dat },
+      { name: '2015-07-01, 1 s after', utc: [leaps[1].at.utc[0], leaps[1].at.utc[1] + 1 / 86400], want: leaps[1].at.dat },
+      { name: '2017-01-01, 1 s before', utc: leaps[2].before.utc, want: leaps[2].before.dat },
+      { name: '2017-01-01, 1 s after', utc: [leaps[2].at.utc[0], leaps[2].at.utc[1] + 1 / 86400], want: leaps[2].at.dat },
+      { name: `ordinary ${fixture.scales[0].utc[0]}`, utc: fixture.scales[0].utc, want: dat(fixture.scales[0]) },
+      { name: `ordinary ${fixture.scales[1].utc[0]}`, utc: fixture.scales[1].utc, want: dat(fixture.scales[1]) },
+    ];
+    expect(leaps[1].at.utc[0]).toBe(jdOf(2015, 7, 1));
+    expect(leaps[2].at.utc[0]).toBe(jdOf(2017, 1, 1));
+    expect([leaps[1].before.dat, leaps[1].at.dat, leaps[2].before.dat, leaps[2].at.dat]).toEqual([35, 36, 36, 37]);
+    // the instant nearest a step is 1 s (1.2e-5 day) from it, far above the 4.7e-10 day a single double can resolve at this size
+    for (const { name, utc, want } of instants) {
+      const jd = utc[0] + utc[1];
+      const floor = Math.floor(jd);
+      const splits: [string, Jd2][] = [
+        ['{jd, 0}', { a: jd, b: 0 }],
+        ['{0, jd}', { a: 0, b: jd }],
+        ['{2400000.5, mjd}', { a: 2400000.5, b: jd - 2400000.5 }],
+        ['{floor + 0.5, rest}', { a: floor + 0.5, b: jd - (floor + 0.5) }],
+        ['{jd - 1234.56789, 1234.56789}', { a: jd - 1234.56789, b: 1234.56789 }],
+      ];
+      for (const [how, split] of splits) {
+        expect(Math.abs(taiMinusUtc(split) - want), `${name} as ${how}`).toBeLessThanOrEqual(1e-9);
+      }
+    }
+  });
+
   it('holds outside the table', () => {
     const before = taiMinusUtc(jd2(jdOf(1957, 10, 4)));
     expect(Math.abs(before - fixture.first.dat)).toBeLessThanOrEqual(1e-9);

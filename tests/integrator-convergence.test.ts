@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { rk4Step, type PointState } from '../src/physics/integrator';
-import { ECSS_LEVELS, propagate, type ForceModel } from '../src/astro/propagate';
+import { propagateCowell } from '../src/astro/propagate';
+import { keplerUniversal } from '../src/astro/base/kepler';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { jd2 } from '../src/astro/base/time';
 import { MU_EARTH } from '../src/physics/constants';
 import { Simulation } from '../src/physics/simulation';
@@ -79,24 +81,63 @@ describe('rk4Step', () => {
 });
 
 describe('integrator against exact solutions', () => {
-  it('the eighth-order pair (DOP853) answers to its tolerance', () => {
+  // The propagator's own core (propagateCowell, a field of degree 0 = the central term with the field's GM), against the
+  // universal-variable two-body solution at the same GM (exact to 2e-6 m a day, PF-15): position, velocity and
+  // semi-major axis at the end of 43,200 s from a = 7,000 km, i = 0.9 rad, at tolerances 1e-8, 1e-10, 1e-12 and the default.
+  const dop853Runs = () => {
+    const gm = EGM2008_20.gm;
     const a = 7.0e6;
-    const vc = Math.sqrt(MU_EARTH / a);
-    const forces: ForceModel = { j2: false, j3j4: false, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate };
-    const err = (tolerance: number) => {
-      const res = propagate([a, 0, 0], [0, vc * Math.cos(0.9), vc * Math.sin(0.9)], jd2(2461310.5), {
-        method: 'cowell', duration: 43200, forces, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 4, tolerance,
+    const vc = Math.sqrt(gm / a);
+    const s0 = { r: { x: a, y: 0, z: 0 }, v: { x: 0, y: vc * Math.cos(0.9), z: vc * Math.sin(0.9) } };
+    const T = 43200;
+    const exact = keplerUniversal(s0, T, gm);
+    const run = (tolerance?: number) => {
+      const res = propagateCowell(s0.r, s0.v, jd2(2461310.5), {
+        forces: { field: { degree: 0, order: 0 }, sun: false, moon: false, radiation: false, drag: null },
+        body: { mass: 1, srpArea: 0, cr: 0, dragArea: 0, cd: 0 }, eop: () => ({ dut1: 0, xp: 0, yp: 0 }), times: [T], tolerance,
       });
-      return Math.abs(res.samples[res.samples.length - 1].a - a);
+      const e = res.states[res.states.length - 1];
+      const smaOf = (s: typeof e) => 1 / (2 / Math.hypot(s.r.x, s.r.y, s.r.z) - (s.v.x ** 2 + s.v.y ** 2 + s.v.z ** 2) / gm);
+      return {
+        pos: Math.hypot(e.r.x - exact.r.x, e.r.y - exact.r.y, e.r.z - exact.r.z),
+        vel: Math.hypot(e.v.x - exact.v.x, e.v.y - exact.v.y, e.v.z - exact.v.z),
+        sma: Math.abs(smaOf(e) - a),
+      };
     };
-    const tols = [1e-8, 1e-10, 1e-12];
-    const errs = tols.map(err);
-    // An eighth-order pair: a 100-fold tolerance step does not shrink the error 30-fold as the fifth-order pair's did, so
-    // the error is held to fall from 1e-8 to 1e-10, and the tightest run to the case's own 0.1 m (W-O re-record table,
-    // row 4, signed 2026-11-30). Measured 2026-11-30: 4.49e-2 m, 4.99e-3 m, 5.27e-3 m at 1e-8 to 1e-12; ratio 9.01
-    // (the fifth-order pair, 2026-11-27: 0.94 m, 1.26e-2 m, 1.31e-4 m; ratios 75, 96)
-    expect(errs[0] / errs[1], 'error at 1e-8 / error at 1e-10').toBeGreaterThan(1);
-    expect(errs[2], 'error at tolerance 1e-12').toBeLessThanOrEqual(0.1);
+    return [1e-8, 1e-10, 1e-12, undefined].map(run);
+  };
+
+  it('the eighth-order pair (DOP853) answers to its tolerance', () => {
+    const runs = dop853Runs();
+    // Measured 2026-12-02 (PA-T, once), at tolerance 1e-8, 1e-10, 1e-12, default (1e-13):
+    //   position, m:    2.04e-2, 7.11e-3, 1.10e-4, 1.12e-5
+    //   velocity, m/s:  7.84e-6, 7.76e-6, 1.20e-7, 1.22e-8
+    //   semi-major axis, m: 5.02e-2, 2.81e-4, 1.66e-6, 1.56e-7  (the audit's 5.02e-2, 2.81e-4, 1.61e-6)
+    // Each bound is three times the measured value, rounded up to one digit.
+    const posB = [7e-2, 3e-2, 4e-4, 4e-5], velB = [3e-5, 3e-5, 4e-7, 4e-8], smaB = [0.2, 9e-4, 5e-6, 5e-7];
+    runs.forEach((r, i) => {
+      const name = ['1e-8', '1e-10', '1e-12', 'default'][i];
+      expect(r.pos, `position error at tolerance ${name}`).toBeLessThanOrEqual(posB[i]);
+      expect(r.vel, `velocity error at tolerance ${name}`).toBeLessThanOrEqual(velB[i]);
+      expect(r.sma, `semi-major axis error at tolerance ${name}`).toBeLessThanOrEqual(smaB[i]);
+    });
+    for (const k of ['pos', 'vel'] as const) {
+      expect(runs[0][k], `${k} at 1e-8 above 1e-10`).toBeGreaterThan(runs[1][k]);
+      expect(runs[1][k], `${k} at 1e-10 above 1e-12`).toBeGreaterThan(runs[2][k]);
+    }
+  });
+
+  it('known miss (PA-T): the end state in position and velocity does not fall 10-fold from 1e-8 to 1e-10', () => {
+    // The plan asks error(1e-8) / error(1e-10) >= 10 in position and in velocity. Today's core gives 2.87 in position
+    // and 1.01 in velocity (the semi-major axis, 179, does fall as asked). Pinned as measured, not loosened; a fix of
+    // the core that restores the order will break this case, which is then replaced by the ratio >= 10.
+    const runs = dop853Runs();
+    const rp = runs[0].pos / runs[1].pos, rv = runs[0].vel / runs[1].vel;
+    expect(rp, 'position ratio 1e-8 / 1e-10 (measured 2.87)').toBeGreaterThan(2.5);
+    expect(rp, 'position ratio 1e-8 / 1e-10 (measured 2.87)').toBeLessThan(3.3);
+    expect(rv, 'velocity ratio 1e-8 / 1e-10 (measured 1.01)').toBeGreaterThan(0.95);
+    expect(rv, 'velocity ratio 1e-8 / 1e-10 (measured 1.01)').toBeLessThan(1.1);
+    expect(runs[0].sma / runs[1].sma, 'semi-major axis ratio (measured 179)').toBeGreaterThanOrEqual(10);
   });
 
   it('the point-mass step schedule: halving the step', () => {
