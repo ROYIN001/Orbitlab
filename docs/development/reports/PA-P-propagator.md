@@ -2589,7 +2589,7 @@ All figures are printed. The test reads the length from the core's change at k =
 - the reviewer, at a sixteenth of the step: sun-synchronous 600 km, 10.6 years, −0.74 %; 500 km at 98°, 3.5 years, −0.68 %;
 - the same at 0d6ed6a, so it is older than this package;
 - I verified the second myself through `meanStepLoss`: 1,293.385 d at the default step, 1,290.790 d at a quarter (−0.20 %), 1,284.648 d at a sixteenth (**−0.676 %**); 6 s.
-The named limit therefore reads: "the eccentricity vector's direction on a near-circular orbit under strong drag is first-order in the step; 3.7 % of the vector's change at the default step on the 550 km, 20 m² case; a quarter step moves the 34 lifetimes of P4, P12, Z1 and Z8 by 0.16 % at most; on multi-year lifetimes the step's error is up to about 0.7 % (sun-synchronous 600 km, 10.6 years: −0.74 %; 500 km at 98°, 3.5 years: −0.68 %, at a sixteenth of the step), older than this package."
+The named limit therefore reads: "the eccentricity vector's direction on a near-circular orbit under strong drag is first-order in the step; 3.7 % of the vector's change at the default step on the 550 km, 20 m² case; a quarter step moves the 34 lifetimes of P4, P12, Z1 and Z8 by 0.16 % at most; on multi-year lifetimes the step's error is up to about 0.7 % (sun-synchronous 600 km, 10.6 years: −0.74 %; 500 km at 98°, 3.5 years: −0.68 %, at a sixteenth of the step), older than this package." *(Restated again in three tiers in "Task 9: the pins after the review", from the review of the repair's finding 3.)*
 
 **What the run will show.** Point 1 already ran the module at 0.00125 and at the default, so these bounds were written knowing those figures: (a) at 0.002 to 0.127, and (b) on the 550 km circle at 0.27 and 0.25, on the 450 km circle at 0.144 and 0.085, and on the node at 0.007. The bounds follow the ruling's rule and were not chosen from those figures; the run below confirms them in the test.
 
@@ -2943,3 +2943,100 @@ The 400 km, 51.6° case (bundled, plain node, the least of 15 runs after 3 warm-
 ### Task 9: the comments corrected (no code change)
 
 After the independent review of Task 9 (its finding 1 and note 4), the comments of `meanElements` and the section above were corrected to say when each of the bisection's ways out is taken, and what the starts that are not aloft return. **Not one token of code changed:** `front.ts` at `4f0f5fc` and after the correction, each compiled alone with the repository's `tsc` and `--removeComments`, give the same file byte for byte (292 lines, SHA-256 5dd5843e…2eea85). `npm run -s typecheck` is clean. No test was run, since nothing but comments changed.
+
+
+## Task 9: the pins after the review
+
+> The reference author's part, on 2026-12-04, at 4af0c5f: the implementer's repair 4f0f5fc, then a comment-only correction, so the compiled module is byte-identical. Tests and this report only. The repair passes Z12 entirely, and its independent review passed it. Three of the review's findings are the reference author's. Every bound below was written here before the run.
+
+**What I ran against the repaired module before writing this** (scratch probes), stated so that nothing is hidden:
+- the reviewer's instrumented copy of 4f0f5fc (counters on the bisection's ways out), on 75 candidate starts, to choose a family that reaches the second way out;
+- the Cowell method on the chosen 37 starts (8 s);
+- the edge inputs.
+
+So the figures of (d) and (e) were seen before their bounds were written. The bounds follow the rules stated, and were not chosen from those figures.
+
+### 1. Z12 (a): the ceiling on steps, tightened
+
+The review's break "the step's 60 s floor removed" escaped every check: the fourteen then take 1,245 to 1,328 steps, against a ceiling of 2,000 (and 246 to 461 with the repair).
+- **The rule:** (a)'s ceiling is **1.5 times the most the fourteen need with the repair (461), rounded up to 700**.
+- Why that number:
+  - A legitimate change of the step rule that moves the counts by tens of per cent passes.
+  - The floor's removal, at 2.7 to 2.9 times the counts, fails by 545 steps or more.
+- The public contract says only that each step "loses at most 0.5 % of the height left above the re-entry line". That gives about 1,235 steps from 480 km, which is what the rule without its floor takes. So a ceiling from the public rule would not see the floor, and I take the ceiling from the behaving range.
+- Z12 (c)'s ceiling of 2,000 is unchanged.
+
+### 2. Z12 (d): the bisection's second way out
+
+**Why it shows.** On an eccentric orbit just above the line, under strong drag, the perigee's rate is a small difference of two large terms, ȧ(1 − e) and a ė. It can halve within half a step. The middle of the step (start rates) is then under the line while the end (middle rates) is aloft for every shorter step, and the run moves on by the shorter step. This is the reviewer's account.
+
+**What I can see.** From the public options no one can see which way out a run takes. Two things show that this family reaches it:
+- the reviewer's counts: 60 of 2,880 starts within 100 m of the line at e 0.1 to 0.3 (0°, 180°, 0.5° at 100 m²/kg), and 194 of 3,000 random runs;
+- my own run of the reviewer's instrumented copy on the family: **5 of the 37 starts take the second way.**
+  - once each: e 0.2, 100 m above, 180°, 100 m²/kg; and e 0.3, 100 m above, 0° and 0.5°, 100 m²/kg;
+  - twice: e 0.3, 100 m above, 180°, 100 m²/kg;
+  - **136 times: the very eccentric case, 1.4 s.**
+
+The reviewer can confirm this on a scratch copy.
+
+**The family, 37 starts.**
+- Thirty-six regular starts: e 0.1, 0.2 and 0.3; the perigee 100 m and 1 km above the line; 0°, 0.5° and 180°; 1 and 100 m²/kg.
+- One very eccentric start: e 0.98, 283 m above, 28.5°, 218 m²/kg (the reviewer's fuzz case, with ω and M set to 0).
+- All from mean elements (`state: 'mean'`, so the perigee is as given), 100 kg, C_D 2.2, ECSS moderate, sixty days at most, with the guard of (c).
+
+**Asserted:**
+- The run ends with a lifetime.
+- Every sample is physical.
+- The last perigee height lies in the band of (b), 115 to 120 km.
+- At most 700 steps.
+- **Against the Cowell method**: the front's, from the same mean state, `untilDown`, so its lifetime is the body at 60 km.
+  - These come down within their first revolution: Cowell's lifetimes are 401 to 7,748 s (0.07 to 0.87 of a revolution), and 1,250 s for the e 0.98 case. The Cowell runs take 8 s in all.
+  - **The bound: 0 < mean ≤ Cowell.** The perigee must cross the 120 km line before the body is down to 60 km.
+  - A bound in per cent, or in revolutions, between those two different events of a sub-revolution descent means nothing; their order does.
+
+### 3. Z12 (e): the edges, a record of today's contract
+
+As the implementer's report states it and the review confirmed, not changed:
+- a start whose perigee is under the line (a 100 km circle, mean state) returns **lifetime 0 and exactly one sample**;
+- a start whose semi-major axis is under the Earth's radius (a 6,000 km circle) returns **lifetime null**;
+- a start that is no ellipse (7,000 km at 12 km/s, in both natures) returns **one sample and no lifetime**;
+- **none throws**.
+
+A change of any of these fails the record and must be recorded.
+
+### 4. The step's limit, restated in three tiers
+
+This restatement is credited to the review of the repair, finding 3; it supersedes the restatement of Task 9's first part. The step's own error at the default step:
+1. **The 34 lifetimes of the checks** (P4, P12, Z1, Z8): **0.16 %** at most, from a quarter step.
+2. **Multi-year lifetimes of ordinary satellites: about 0.7 %**: sun-synchronous 600 km, 10.6 years, −0.74 %; 500 km at 98°, 3.5 years, −0.68 % (I verified −0.676 %), at a sixteenth of the step.
+3. **Extreme area-to-mass: up to about 2.2 %**, from the reviewer's scan:
+   - 63.4°, high activity, 1,000 km, 10 m²/kg: +1.19 % against an eighth of the step, and +2.22 % against a half;
+   - 98°, low activity, 600 km, 10 m²/kg, e 0.05: −1.17 %;
+   - away from its jumping series, 19 of 653 orbits exceed 0.5 % between the default and a half step, 9 exceed 1 % (the reviewer's nine cases) and 1 exceeds 2 %;
+   - the convergence is not monotone.
+- Tiers 2 and 3 are older than this package.
+- **Which of tier 3's cases lie inside ordinary use is the subject of a follow-up by the reviewer that is still running; the orchestrating session will complete this sentence.**
+
+### The run
+
+I ran the two test files once on the repaired source (4af0c5f), after everything above was written, and adjusted nothing after the run. `npm run -s typecheck` is clean.
+
+**Both files pass: 32 tests** (the nature file 21, the short-period file 11); **392 s**.
+
+- **Z12 (a), (b):** 0 failing.
+  - The fourteen take **246 to 461 steps**, against the new ceiling of 700.
+  - P4's six end at 119.993 to 119.998 km.
+- **Z12 (c):** 180 orbits, 0 failing, 68 s.
+- **Z12 (d):** 37 starts, 0 failing.
+  - At most 137 steps: the e 0.98 case, whose mean lifetime is 614.8 s against Cowell's 1,250 s.
+  - Every last perigee lies in the 115 to 120 km band.
+  - Every mean lifetime lies in (0, Cowell].
+- **Z12 (e):** the four edge records hold, and none throws.
+  - The perigee under the line gives lifetime 0 and one sample.
+  - a under the Earth's radius gives lifetime null.
+  - The hyperbola in both natures gives one sample and lifetime null.
+- **Everything else** passes with its bound unchanged. The repair moved P4's lifetimes by at most 0.001 d (c400-i98 153.764 d, c550 96.197 d), and the second long case of Z8 by 0.001 d (2,144.840 d).
+
+**Machine time:**
+- scratch probes about 1 minute: the second-way search with the instrumented copy, 15 s; Cowell on the family, 8 s; the edge inputs;
+- the two test files, 392 s.

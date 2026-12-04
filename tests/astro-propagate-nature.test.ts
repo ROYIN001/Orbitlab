@@ -774,7 +774,7 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // DEFAULT step unless said:
   // (a) the fourteen cases of strongdrag.json (make_strongdrag.mjs: a 600 km circle at 0.5°, 28.5°, 51.6° and 98°,
   //     0.3, 1 and 3 m²/kg; the Task 8 re-review's two stalled cases, e 0.0005): within 3 % of the Cowell method; at
-  //     most STEP_CEILING steps; every sample physical (finite, 0 ≤ e < 1, a above the Earth's radius), the last one
+  //     most STEP_CEILING_A (700) steps; every sample physical (finite, 0 ≤ e < 1, a above the Earth's radius), the last one
   //     included;
   // (b) the end of the run: the last sample is the point of re-entry, so its perigee height lies at the method's
   //     re-entry line (`REENTRY_ALTITUDE`, the public contract: "both stop when the perigee is below REENTRY_ALTITUDE";
@@ -786,6 +786,10 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // A stall must fail fast, not run for minutes: each run is one year at most and is stopped through `onProgress`
   // (return false) at the first call after GUARD_MS of wall time; a run so stopped has no lifetime and fails.
   const STEP_CEILING = 2000;
+  // (a)'s ceiling, tightened after the review of the repair (PA-P-propagator.md, "Task 9: the pins after the review"):
+  // 1.5 times the most the fourteen need with the repair (461), rounded up. A step rule without its 60 s floor takes
+  // 1,245 to 1,328 here, so its removal fails; a legitimate change of the step rule by tens of per cent does not.
+  const STEP_CEILING_A = 700;
   const REENTRY_BELOW = 5e3;
   const GUARD_MS = 2000;
   const EARTH_RADIUS = 6378137;
@@ -813,7 +817,7 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
       const h = endHeight(res);
       console.log(`Z12 (a) ${c.id}: Cowell ${(c.lifetime / 86400).toFixed(3)} d, mean ${res.lifetime === null ? `not down${res.stopped ? ' (stopped by the guard)' : ''}` : `${(res.lifetime / 86400).toFixed(3)} d (${(100 * off!).toFixed(2)} %)`}, ${res.steps} steps, samples ${physicalSamples(res) ? 'physical' : 'NOT all physical'}; (b) last perigee height ${(h / 1e3).toFixed(3)} km`);
       if (off === null || Math.abs(off) > 0.03) fails.push(`(a) ${c.id}: lifetime ${off === null ? 'none' : `${(100 * off).toFixed(2)} %`}`);
-      if (res.steps > STEP_CEILING) fails.push(`(a) ${c.id}: ${res.steps} steps`);
+      if (res.steps > STEP_CEILING_A) fails.push(`(a) ${c.id}: ${res.steps} steps (ceiling ${STEP_CEILING_A})`);
       if (!physicalSamples(res)) fails.push(`(a) ${c.id}: a sample not physical`);
       if (!(h <= REENTRY_ALTITUDE && h >= REENTRY_ALTITUDE - REENTRY_BELOW)) fails.push(`(b) ${c.id}: last perigee height ${(h / 1e3).toFixed(3)} km`);
     }
@@ -848,5 +852,76 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     console.log(`Z12 (c): ${n} orbits, ${((performance.now() - t0) / 1000).toFixed(0)} s; ${fails.length} failing`);
     for (const f of fails) console.log(`Z12 (c) ${f}`);
     expect(fails).toEqual([]);
+  });
+  // Z12 (d), after the review of the repair: the bisection's SECOND way out. On an eccentric orbit just above the line
+  // under strong drag the perigee's rate can halve within half a step, so the step is cut short and the run moves on by
+  // a shorter step. The public options cannot show which way a run takes; this family is the reviewer's description
+  // (e 0.1 to 0.3, perigee 100 m and 1 km above the line, 0°, 0.5° and 180°, 1 and 100 m²/kg; and one very eccentric
+  // case, e 0.98, 283 m above, 28.5°, 218 m²/kg), from mean elements (state 'mean', so the perigee is as given). By the
+  // reviewer's instrumented copy of the repair, five of the 37 take the second way (once to 136 times). Asserted: the run
+  // ends with a lifetime, every sample physical, the last perigee height in the 115 to 120 km band, at most
+  // STEP_CEILING_A steps; and against the Cowell method (the front's, from the same mean state, `untilDown`: the body at
+  // 60 km), which these orbits reach within their first revolution: 0 < mean ≤ Cowell, since the perigee must cross the
+  // 120 km line before the body comes down to 60 km. A bound in per cent between two different events of a
+  // sub-revolution descent means nothing; their order does.
+  it('Z12 (d): eccentric starts just above the line under strong drag (the bisection\'s second way out)', { timeout: 300_000 }, () => {
+    const DEG = Math.PI / 180;
+    const epoch = { a: 2460389.5, b: 0.5 };
+    const family: { e: number; above: number; iDeg: number; am: number }[] = [];
+    for (const e of [0.1, 0.2, 0.3]) for (const above of [100, 1000]) for (const iDeg of [0, 0.5, 180]) for (const am of [1, 100]) family.push({ e, above, iDeg, am });
+    family.push({ e: 0.98, above: 283, iDeg: 28.5, am: 218 });
+    const fails: string[] = [];
+    for (const c of family) {
+      const { r, v } = stateAt({ a: (EARTH_RADIUS + REENTRY_ALTITUDE + c.above) / (1 - c.e), e: c.e, i: c.iDeg * DEG, raan: 0, argp: 0, M: 0 }, 0);
+      const common = {
+        duration: 60 * 86400, spacecraft: { mass: 100, area: 100 * c.am, cd: 2.2, cr: 1.3 },
+        forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+      };
+      const t0 = performance.now();
+      let stopped = false;
+      const m = propagate(r, v, epoch, { method: 'mean', state: 'mean', ...common, onProgress: () => { if (performance.now() - t0 > GUARD_MS) { stopped = true; return false; } return true; } });
+      const cw = propagate(r, v, epoch, { method: 'cowell', state: 'mean', ...common, untilDown: true });
+      const h = endHeight(m);
+      const id = `e${c.e} +${c.above} m i${c.iDeg} ${c.am} m²/kg`;
+      console.log(`Z12 (d) ${id}: mean ${m.lifetime === null ? `not down${stopped ? ' (stopped)' : ''}` : `${m.lifetime.toFixed(1)} s`}, ${m.steps} steps, samples ${physicalSamples(m) ? 'physical' : 'NOT all physical'}, last perigee ${(h / 1e3).toFixed(4)} km; Cowell (body at 60 km) ${cw.lifetime === null ? 'up' : `${cw.lifetime.toFixed(0)} s`}`);
+      const what: string[] = [];
+      if (m.lifetime === null) what.push('no lifetime');
+      if (!physicalSamples(m)) what.push('a sample not physical');
+      if (!(h <= REENTRY_ALTITUDE && h >= REENTRY_ALTITUDE - REENTRY_BELOW)) what.push(`last perigee ${(h / 1e3).toFixed(4)} km`);
+      if (m.steps > STEP_CEILING_A) what.push(`${m.steps} steps`);
+      if (cw.lifetime === null) what.push('Cowell not down');
+      else if (m.lifetime !== null && !(m.lifetime > 0 && m.lifetime <= cw.lifetime)) what.push(`mean ${m.lifetime.toFixed(1)} s not in (0, Cowell ${cw.lifetime.toFixed(0)} s]`);
+      if (what.length) fails.push(`${id}: ${what.join(', ')}`);
+    }
+    console.log(`Z12 (d): ${family.length} starts, ${fails.length} failing: ${fails.join('; ') || 'none'}`);
+    expect(fails).toEqual([]);
+  });
+
+  // Z12 (e), a record of the method's contract at the edges, as the implementer's report states it (Task 9, the repair)
+  // and the review confirmed: a start whose perigee is under the line is down at the epoch (lifetime 0, exactly one
+  // sample); a start whose semi-major axis is under the Earth's radius has no lifetime; a start that is no ellipse
+  // (e ≥ 1) returns one sample and no lifetime; none throws. A change of any of these fails here and must be recorded.
+  it('Z12 (e): the mean method at the edges (a record of today\'s contract)', () => {
+    const DEG = Math.PI / 180;
+    const epoch = { a: 2460389.5, b: 0.5 };
+    const go = (r: V3, v: V3, state: 'mean' | 'osculating') => propagate(r, v, epoch, {
+      method: 'mean', state, duration: 30 * 86400, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
+      forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+    });
+    const under = stateAt({ a: EARTH_RADIUS + 100e3, e: 0, i: 51.6 * DEG, raan: 0, argp: 0, M: 0 }, 0);
+    const inside = stateAt({ a: 6_000_000, e: 0, i: 51.6 * DEG, raan: 0, argp: 0, M: 0 }, 0);
+    const hyperbola = { r: [7_000_000, 0, 0] as V3, v: [0, 12_000, 0] as V3 };
+    const cases: [string, () => PropagationResult, (res: PropagationResult) => void][] = [
+      ['perigee under the line (100 km circle)', () => go(under.r, under.v, 'mean'), (res) => { expect(res.lifetime).toBe(0); expect(res.samples).toHaveLength(1); }],
+      ['semi-major axis under the Earth\'s radius (6,000 km)', () => go(inside.r, inside.v, 'mean'), (res) => { expect(res.lifetime).toBeNull(); }],
+      ['no ellipse (7,000 km at 12 km/s), state mean', () => go(hyperbola.r, hyperbola.v, 'mean'), (res) => { expect(res.samples).toHaveLength(1); expect(res.lifetime).toBeNull(); }],
+      ['no ellipse (7,000 km at 12 km/s), state osculating', () => go(hyperbola.r, hyperbola.v, 'osculating'), (res) => { expect(res.samples).toHaveLength(1); expect(res.lifetime).toBeNull(); }],
+    ];
+    for (const [name, call, check] of cases) {
+      let res: PropagationResult | undefined;
+      expect(() => { res = call(); }, `Z12 (e) ${name}: does not throw`).not.toThrow();
+      console.log(`Z12 (e) ${name}: lifetime ${res!.lifetime}, ${res!.samples.length} sample(s), ${res!.steps} steps`);
+      check(res!);
+    }
   });
 });
