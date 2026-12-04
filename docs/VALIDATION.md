@@ -2634,11 +2634,11 @@ on its content.**
     lifetimes.
 - Not measured with the re-record table: the browser halves (`tests/browser/journeys/recheck.mjs`,
   `tests/browser/t1/worker-digests.mjs`). The rest of the heavy suite and the fleet suite were run
-  once on PA-P's final head (run 47344839300 on `ae1be30`: heavy 258 of 258 cases, fleet 164 of
-  164).
+  once on PA-P's last code head (run 47344839300 on `ae1be30`: heavy 258 of 258 cases, fleet 164
+  of 164); the final head, `7ecc25d`, changed only the change fragment.
 - The fixed texts on the page that state figures or describe the method, whose wording is the
-  owner's ([PA-P-texts.md](development/reports/PA-P-texts.md)): six applied as approved on
-  2026-12-04, `life.f.j3j4` left as it is.
+  owner's ([PA-P-texts.md](development/reports/PA-P-texts.md)): of the six drafted, five changed as
+  approved on 2026-12-04, and `life.f.j3j4` left as it is.
 
 **The entries by how much they matter for ordinary use.** This ordering is a judgement, made by
 the seat that wrote this section from the figures above; it is not a measurement.
