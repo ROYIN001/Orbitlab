@@ -10,9 +10,10 @@
  */
 import { propagate } from '../astro/propagate';
 import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import type { LifetimeRequest } from '../physics/lifetime-job';
 
 /** The run's lifetime, s from its start; null when the satellite is still up at its end. */
 export function lifetimeNow(req: LifetimeRequest): number | null {
-  return propagate(req.r0, req.v0, jd2(req.jd0), req.options).lifetime;
+  return propagate(req.r0, req.v0, jd2(req.jd0), { ...req.options, eop: tableEop }).lifetime;
 }

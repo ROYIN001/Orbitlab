@@ -19,6 +19,7 @@ import { runLifetimeJob } from '../physics/lifetime-job';
 import { ECSS_LEVELS, type Activity, type EcssLevel, type ForceModel, type PropagationResult, type Spacecraft } from '../astro/propagate';
 import { loadSolarDaily, measuredActivity, type ForecastSide } from '../orbit/solar-activity';
 import { lifetimeSpacecraft, type OrbitHandoff } from '../orbit/handoff';
+import { lifetimeRequestOf } from './lifetime-request';
 import type { Dataset, DataProvider } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
 import { positiveNumber, ResultSlot, type Freshness } from './result-slot';
@@ -196,7 +197,7 @@ export class LifetimeDialog extends Modal {
       return l;
     };
     const settings = el('div', 'life-settings');
-    // W: the two menus whose choices are phrases ("Measured, then NOAA's forecast", "Mean elements (fast; J2 and drag)")
+    // W: the two menus whose choices are phrases ("Measured, then NOAA's forecast", "Mean elements (fast; gravity field and drag)")
     // take a row each, first; at 1440 px half a row cut them. The horizon, a short figure, sits beside the mass.
     const wide = (l: HTMLLabelElement): HTMLLabelElement => { l.classList.add('life-wide'); return l; };
     settings.append(
@@ -279,14 +280,10 @@ export class LifetimeDialog extends Modal {
     this.applyLanguage();
     try {
       const { series, note, fallback } = await this.activityFor(ran.activity, ctl.signal);
-      const result = await runLifetimeJob({
-        r0: start.r, v0: start.v, jd0: start.jd,
-        options: {
-          method: ran.method, duration: ran.horizon * 86400, forces: { ...ran.forces, activity: series },
-          spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
-          samples: 600,
-        },
-      }, ctl.signal, (f) => {
+      const result = await runLifetimeJob(lifetimeRequestOf(start, {
+        method: ran.method, horizonDays: ran.horizon, forces: ran.forces, activity: series,
+        spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
+      }), ctl.signal, (f) => {
         this.progress = f;
         const s = this.body.querySelector('.life-status');
         if (s) s.textContent = t('life.running', { p: Math.round(f * 100) });

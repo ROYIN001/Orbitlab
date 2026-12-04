@@ -72,19 +72,19 @@ const EQUATORIAL: ForceModel = { ...NONE, j2: true, drag: true };
 function cases(): Case[] {
   const progress: string[] = [];  // filled by the run; cases() is called afresh for each test
   return [
-    { id: 'leo400-all-30d', ...leo, options: { method: 'cowell', duration: 30 * DAY, forces: ALL_FORCES, spacecraft: SC } },
-    { id: 'gto-sun-moon-srp-10d', ...gto, options: { method: 'cowell', duration: 10 * DAY, forces: { ...ALL_FORCES, drag: false }, spacecraft: SC } },
-    { id: 'eccentric-untilDown', ...ecc, options: { method: 'cowell', duration: 60 * DAY, forces: ALL_FORCES, spacecraft: SC, untilDown: true } },
-    { id: 'leo400-tol1e-12-1d', ...leo, options: { method: 'cowell', duration: DAY, forces: ALL_FORCES, spacecraft: SC, tolerance: 1e-12 } },
+    { id: 'leo400-all-30d', ...leo, options: { method: 'cowell', state: 'osculating', duration: 30 * DAY, forces: ALL_FORCES, spacecraft: SC } },
+    { id: 'gto-sun-moon-srp-10d', ...gto, options: { method: 'cowell', state: 'osculating', duration: 10 * DAY, forces: { ...ALL_FORCES, drag: false }, spacecraft: SC } },
+    { id: 'eccentric-untilDown', ...ecc, options: { method: 'cowell', state: 'osculating', duration: 60 * DAY, forces: ALL_FORCES, spacecraft: SC, untilDown: true } },
+    { id: 'leo400-tol1e-12-1d', ...leo, options: { method: 'cowell', state: 'osculating', duration: DAY, forces: ALL_FORCES, spacecraft: SC, tolerance: 1e-12 } },
     {
       id: 'leo400-onProgress-abort', ...leo, progress,
-      options: { method: 'cowell', duration: 10 * DAY, forces: ALL_FORCES, spacecraft: SC, onProgress: (f) => { progress.push(hex(f)); return f < 0.3; } },
+      options: { method: 'cowell', state: 'osculating', duration: 10 * DAY, forces: ALL_FORCES, spacecraft: SC, onProgress: (f) => { progress.push(hex(f)); return f < 0.3; } },
     },
-    { id: 'inc0-plus-zero', r: [rEq, 0, 0], v: [0, vEq, 0], options: { method: 'cowell', duration: DAY, samples: 24, forces: EQUATORIAL, spacecraft: SC } },
-    { id: 'inc0-minus-zero', r: [rEq, 0, -0], v: [0, vEq, -0], options: { method: 'cowell', duration: DAY, samples: 24, forces: EQUATORIAL, spacecraft: SC } },
-    { id: 'nonfinite-mass0', ...leo, options: { method: 'cowell', duration: DAY, samples: 24, forces: ALL_FORCES, spacecraft: { ...SC, mass: 0 } } },
-    { id: 'nonfinite-nan-input', r: [Number.NaN, 0, 0], v: leo.v, options: { method: 'cowell', duration: DAY, samples: 24, forces: ALL_FORCES, spacecraft: SC } },
-    { id: 'mean-leo300-drag-2y', ...atPerigee(300e3, 320e3, 51.6), options: { method: 'mean', duration: 730 * DAY, forces: ALL_FORCES, spacecraft: SC } },
+    { id: 'inc0-plus-zero', r: [rEq, 0, 0], v: [0, vEq, 0], options: { method: 'cowell', state: 'osculating', duration: DAY, samples: 24, forces: EQUATORIAL, spacecraft: SC } },
+    { id: 'inc0-minus-zero', r: [rEq, 0, -0], v: [0, vEq, -0], options: { method: 'cowell', state: 'osculating', duration: DAY, samples: 24, forces: EQUATORIAL, spacecraft: SC } },
+    { id: 'nonfinite-mass0', ...leo, options: { method: 'cowell', state: 'osculating', duration: DAY, samples: 24, forces: ALL_FORCES, spacecraft: { ...SC, mass: 0 } } },
+    { id: 'nonfinite-nan-input', r: [Number.NaN, 0, 0], v: leo.v, options: { method: 'cowell', state: 'osculating', duration: DAY, samples: 24, forces: ALL_FORCES, spacecraft: SC } },
+    { id: 'mean-leo300-drag-2y', ...atPerigee(300e3, 320e3, 51.6), options: { method: 'mean', state: 'mean', duration: 730 * DAY, forces: ALL_FORCES, spacecraft: SC } },
   ];
 }
 

@@ -16,11 +16,12 @@ import { apsidesToAE, orbitFacts, orbitFromState, repeatOrbit, stateAt, type Orb
 import { presetOrbit } from './presets';
 import type { TourStep } from './tour';
 import type { ManeuverSettings, PlannerKind } from './maneuver-setup';
-import type { HandoffSpacecraft, OrbitHandoff } from './handoff';
+import { handoffNature, type HandoffSpacecraft, type OrbitHandoff } from './handoff';
 import type { Craft } from './budget';
 import { spacecraftFor } from './spacecraft';
 import { stateOnPlan, type Plan } from './maneuvers';
 import { thaiSatelliteById } from '../data/thai-satellites';
+import { meanFromOsc } from '../astro/propagate';
 
 /** The time warps the playground offers, orbit seconds per screen second. */
 export const PG_WARPS: readonly number[] = [1, 10, 60, 300, 600, 1800, 3600, 21_600, 86_400];
@@ -88,6 +89,73 @@ export function withApsis(o: Orbit, which: 'perigee' | 'apogee', altitude: numbe
 /** S03: an orbit handed on from a flight, as the playground's, its epoch the moment of the hand-off. */
 export function handoffOrbit(h: Pick<OrbitHandoff, 'r' | 'v' | 'jd'>): Orbit {
   return orbitFromState(v3(h.r[0], h.r[1], h.r[2]), v3(h.v[0], h.v[1], h.v[2]), h.jd);
+}
+
+/**
+ * PA-P, Task 3: what the playground hands the lifetime analysis (P07): a Kepler state of mean elements, at its time.
+ * An orbit that came in as a physical state (a flight's end state or a sky satellite's SGP4 point: `entry`, its state
+ * and instant) is converted once to mean elements with the short-period theory (`meanFromOsc`), and those are carried
+ * to the playground's time by the playground's own motion (`stateAt`, J2 as `j2` says). The playground's orbit holds
+ * the osculating elements as the mean ones, so its own state is off by the short-period terms (6 km in a at 400 km
+ * and 51.6 degrees); this does not change what the playground shows. With no entry state (preset, typed fields, the
+ * repeat tool, a design, a Thai satellite, an edited or adopted orbit) the orbit's elements are the mean ones and the
+ * state is `stateAt(orbit, t, j2)`, as before.
+ */
+export function lifetimeHandoff(orbit: Orbit, t: number, j2: boolean, entry: { r: Vec3; v: Vec3; jd: number } | null):
+  { r: Vec3; v: Vec3; jd: number; elements: 'mean' } {
+  const jd = orbit.jd0 + t / 86400;
+  if (entry) {
+    const m = meanFromOsc([entry.r.x, entry.r.y, entry.r.z], [entry.v.x, entry.v.y, entry.v.z]);
+    // a state that cannot be converted gives NaN in every number (the base's rule for non-finite input), not the unconverted state
+    if (![m.a, m.e, m.i, m.raan, m.argp, m.M].every(Number.isFinite)) {
+      const nan = { x: NaN, y: NaN, z: NaN };
+      return { r: nan, v: { ...nan }, jd, elements: 'mean' };
+    }
+    const mean: Orbit = { a: m.a, e: m.e, i: m.i, raan: m.raan, argp: m.argp, m0: m.M, jd0: entry.jd };
+    const s = stateAt(mean, (jd - entry.jd) * 86400, j2);
+    return { r: s.r, v: s.v, jd, elements: 'mean' };
+  }
+  const s = stateAt(orbit, t, j2);
+  return { r: s.r, v: s.v, jd, elements: 'mean' };
+}
+
+/**
+ * The same with a manoeuvre plan active and not adopted: with an entry state kept and `t` before the plan's first
+ * burn (its first segment, no spiral begun) the orbit is still the one that came in, so `lifetimeHandoff`; otherwise
+ * the state on the plan, a Kepler state of the planner's arcs: mean.
+ */
+export function lifetimeHandoffWithPlan(orbit: Orbit, t: number, j2: boolean, entry: { r: Vec3; v: Vec3; jd: number } | null, plan: Plan | null):
+  { r: Vec3; v: Vec3; jd: number; elements: 'mean' } {
+  if (!plan) return lifetimeHandoff(orbit, t, j2, entry);
+  const firstBurn = Math.min(...plan.burns.map((b) => b.t), plan.segments[1]?.t0 ?? Infinity, plan.spiral?.t0 ?? Infinity);
+  if (entry && t < firstBurn) return lifetimeHandoff(orbit, t, j2, entry);
+  const s = stateOnPlan(plan, t, j2);
+  return { r: s.r, v: s.v, jd: orbit.jd0 + t / 86400, elements: 'mean' };
+}
+
+/** The ways an orbit comes into the playground or changes there (the places of `OrbitPlayground` that assign its orbit). */
+export type EntryWay = 'handoff' | 'sky' | 'preset' | 'edit' | 'apsis' | 'repeat' | 'thai' | 'adopt' | 'adoptReached' | 'tour';
+
+/**
+ * The state the orbit's elements stand for as a physical state, kept for the lifetime hand-over, or null when they are
+ * the mean ones. A state a physical model produced is osculating: a flight's end state ('handoff' with that nature) or
+ * a real satellite's point ('sky', `source` the orbit made from it, taken at its epoch). Everything the playground makes
+ * from elements (a preset, an edit, an apsis drag, the repeat tool, a Thai satellite, an adopted plan, the tour, a
+ * design's hand-off) is mean: null.
+ */
+export function entryStateAfter(way: 'handoff', source: OrbitHandoff): { r: Vec3; v: Vec3; jd: number } | null;
+export function entryStateAfter(way: 'sky', source: Orbit): { r: Vec3; v: Vec3; jd: number } | null;
+export function entryStateAfter(way: Exclude<EntryWay, 'handoff' | 'sky'>, source: null): null;
+export function entryStateAfter(way: EntryWay, source: OrbitHandoff | Orbit | null): { r: Vec3; v: Vec3; jd: number } | null {
+  if (way === 'handoff') {
+    const h = source as OrbitHandoff;
+    return handoffNature(h) === 'osculating' ? { r: v3(h.r[0], h.r[1], h.r[2]), v: v3(h.v[0], h.v[1], h.v[2]), jd: h.jd } : null;
+  }
+  if (way === 'sky') {
+    const o = source as Orbit, at = stateAt(o, 0, false);
+    return { r: at.r, v: at.v, jd: o.jd0 };
+  }
+  return null;
 }
 
 /**

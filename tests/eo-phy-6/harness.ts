@@ -40,6 +40,17 @@
  * tests/astro-propagate-rejection.test.ts (the owner's "2.ก" of 2026-12-01,
  * docs/DECISIONS.md, "Decided 2026-12-01").
  *
+ * RE-RECORDED 2026-12-04 by PA-P (the mean-element fix of the S20 audit
+ * follow-up), on the owner's signature of row 19 of its re-record table
+ * (docs/development/reports/PA-P-rerecord-2.md, measured on the frozen source
+ * `8fbfc50`): ref/propagator.json, the one case `mean-leo300-drag-2y`, written
+ * with this file's own record mode, because the mean-element method now
+ * carries the short-period theory, the midpoint step, the zonals to degree
+ * 20, J2 at second order and drag's rates of the plane, and ends at the
+ * re-entry line (lifetime 30.33 → 29.44 d, 542 → 547 steps, 26 samples as
+ * before). The nine Cowell cases came out of the same recording bit for bit
+ * as they were.
+ *
  * Hex, not decimal: it tells +0 from −0 (as `Object.is` does) and never
  * rounds. NaN is written `NaN`, by position, because its payload is not
  * specified (§07.4 step 4(a)).

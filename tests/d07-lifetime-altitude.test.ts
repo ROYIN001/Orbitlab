@@ -40,7 +40,7 @@ async function p07(h: number, years: number): Promise<number | null> {
   const s = stateAt(o, 0, true);
   const res = await runLifetimeJob({
     r0: [s.r.x, s.r.y, s.r.z], v0: [s.v.x, s.v.y, s.v.z], jd0: JD0,
-    options: { method: 'mean', duration: years * YEAR, forces: meanForces('moderate'), spacecraft: NAPA2, samples: 600, tolerance: 1e-9 },
+    options: { method: 'mean', state: 'mean', duration: years * YEAR, forces: meanForces('moderate'), spacecraft: NAPA2, samples: 600, tolerance: 1e-9 },
   }, new AbortController().signal, () => {});
   return res.lifetime;
 }

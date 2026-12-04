@@ -1,0 +1,70 @@
+// Evidence of PA-P Task 1 (docs/development/reports/PA-P-propagator.md), kept as text so that the typecheck does
+// not read it. To run: copy p1_rates.ts.txt to tests/zz-papp-feas2.test.ts (and proto.ts.txt to tests/probe/papp/proto.ts), run
+//   npx vitest run tests/zz-papp-feas2.test.ts --disableConsoleIntercept
+// and delete the copies. P1 as first written: the along-track drift after one revolution that first-order secular rates leave (report §4, the table of 36 orbits).
+import { it } from 'vitest';
+import { stateAt, elementsOf, type Elements } from '../src/astro/propagate/front';
+import { propagateCowell, temeToGcrfState, gcrfToTemeState } from '../src/astro/propagate/core';
+import { zeroEop } from '../src/astro/propagate/density';
+import { numericMean, fieldOnly, NO_BODY, GM, RF, J2, type V3 } from './probe/papp/proto';
+
+const epoch = { a: 2460389.5, b: 0.5 };
+const DEG = Math.PI / 180;
+const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
+
+function runFrom(r: V3, v: V3, times: number[], deg: number, ord: number): { r: V3; v: V3 }[] {
+  const st = temeToGcrfState({ r: { x: r[0], y: r[1], z: r[2] }, v: { x: v[0], y: v[1], z: v[2] } }, epoch, zeroEop);
+  const out: { r: V3; v: V3 }[] = [];
+  propagateCowell(st.r, st.v, epoch, {
+    forces: fieldOnly(deg, ord), body: NO_BODY, eop: zeroEop, times, recordShadow: false,
+    onState: (_k, s) => { const t = gcrfToTemeState(s, epoch, zeroEop); out.push({ r: [t.r.x, t.r.y, t.r.z], v: [t.v.x, t.v.y, t.v.z] }); return undefined; },
+  });
+  return out;
+}
+
+/** An osculating start whose numerically averaged a, e vector and i are the target's (fixed point, J2 only). */
+export function numericStart(m: Elements): { r: V3; v: V3 } {
+  let x: Elements = { ...m };
+  for (let k = 0; k < 6; k++) {
+    const s = stateAt(x, mToE(x.M, x.e));
+    const nm = numericMean(s.r, s.v, epoch, 2, 0);
+    const ex = x.e * Math.cos(x.argp) + (m.e * Math.cos(m.argp) - nm.e * Math.cos(nm.argp));
+    const ey = x.e * Math.sin(x.argp) + (m.e * Math.sin(m.argp) - nm.e * Math.sin(nm.argp));
+    const u = x.argp + x.M;
+    const argp = Math.atan2(ey, ex);
+    x = { ...x, a: x.a + (m.a - nm.a), i: x.i + (m.i - nm.i), e: Math.hypot(ex, ey), argp, M: u - argp };
+  }
+  return stateAt(x, mToE(x.M, x.e));
+}
+function mToE(M: number, e: number): number { let E = M; for (let k = 0; k < 50; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E; }
+
+it('P1 feasibility v2', { timeout: 3_000_000 }, () => {
+  for (const [aKm, e] of [[6600, 0], [7000, 0.001], [8000, 0], [7500, 0.1], [26560, 0.3], [26560, 0.7]] as const) {
+    for (const iDeg of [0.01, 28.5, 63.4, 90, 98, 179]) {
+      const m: Elements = { a: aKm * 1e3, e, i: iDeg * DEG, raan: 0.3, argp: 200 * DEG, M: 0 };
+      const s0 = numericStart(m);
+      const T = 2 * Math.PI * Math.sqrt(m.a ** 3 / GM), nRev = 20, per = 96;
+      const times = Array.from({ length: nRev * per + 1 }, (_, k) => (k * T) / per);
+      const st = runFrom(s0.r, s0.v, times, 2, 0);
+      const retro = iDeg > 90;
+      let prev = 0, off = 0; const ang: number[] = []; let sa = 0, se = 0, si = 0;
+      st.forEach((s, k) => {
+        const o = elementsOf(s.r, s.v);
+        const x0 = retro ? o.argp + o.M - o.raan : o.raan + o.argp + o.M;
+        let x = x0 + off;
+        if (k > 0) { const d = wrap(x - prev); x = prev + d; off = x - x0; }
+        prev = x; ang.push(x);
+        if (k < nRev * per) { sa += o.a; se += o.e; si += o.i; }
+      });
+      const N = nRev * per, am = sa / N, em = se / N, im = si / N;
+      const avg = (j0: number) => { let s = 0; for (let k = j0; k < j0 + per; k++) s += ang[k]; return s / per; };
+      const rateNum = (avg(N - per) - avg(0)) / (times[N - per]);
+      const n = Math.sqrt(GM / m.a ** 3), p = m.a * (1 - m.e * m.e), eta = Math.sqrt(1 - m.e * m.e), c = Math.cos(m.i), k = J2 * (RF / p) ** 2;
+      const Md = n * (1 + 0.75 * k * eta * (3 * c * c - 1)), wd = 0.75 * n * k * (5 * c * c - 1), Od = -1.5 * n * k * c;
+      const rate1 = retro ? Md + wd - Od : Od + wd + Md;
+      const term = (J2 * RF * RF) / p;
+      const along = (rateNum - rate1) * T * m.a;
+      console.log(`a ${aKm} e ${e} i ${iDeg}: avg a - target ${(am - m.a).toFixed(1)} m, avg e ${em.toExponential(2)}; along-track per rev ${along.toFixed(1)} m = ${(100 * along / term).toFixed(2)} % of ${term.toFixed(0)} m`);
+    }
+  }
+});

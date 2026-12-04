@@ -42,6 +42,9 @@ Status on 2026-10-01:
 | Close approaches (M01, P2.5) | Constructed encounters with exact answers; Rice's integral; the Iridium 33–Cosmos 2251 conjunction data and probabilities as published (Shepperd, AMOS 2023); NASA CARA's test conjunctions as messages (Alfano 2009; Omitron) | Times and misses exact; all three published probabilities reproduced within a tenth of a decade; CARA's twelve within 0.12 % (§7), 2026-09-27 |
 | Space weather in the lifetime (R05, P2.5) | NRLMSISE-00's own test cases and NRL's Fortran; ECSS-E-ST-10-04C's tables of it; seven spheres of published mass and size, 1999–2010, and their re-entries (GCAT) | The port within 2 × 10⁻⁶ of the test cases and 10⁻⁴ of the Fortran; ECSS's averages within 0.3 %; all seven spheres within 25 % of their days in orbit with the daily Sun (+1.5 to −23 %); a fixed moderate Sun is off by −72 to +98 % (§6), 2026-09-27 |
 | The Earth's orientation (P2.5) | Vallado et al., AIAA 2006-6753, Appendix C: TEME to ITRF with UT1 − UTC and polar motion; the IERS's finals2000A | The paper's Earth-fixed position within 71 mm (262 m before) (§6), 2026-09-27 |
+| The long-term propagator's Cowell core (W-O, PF-16) | Orekit 13.1.9: six reference orbits at levels A to E and G (two-body, J2, the field to degree and order 20, the Sun and the Moon, radiation pressure, drag in an exponential atmosphere) | Levels A to D inside PF-16's bounds, at worst 0.559 of one (6.7 mm); E and G within 0.010 to 0.275 of theirs; some rows printed, not asserted ([PHYSICS.md](PHYSICS.md) §9.3; [PF-16-trajectories.md](development/reports/PF-16-trajectories.md)), with W-O, 2026-11. Orekit checks the forces over one to three days, not lifetimes |
+| The propagator's NRLMSISE-00 drag (PA-R) | The NRL Fortran (pymsis) and the C release at 400 points; Orekit 13.1.9 with this drag over a day on two orbits, and five lifetimes of 28 to 49 days | Density within 1.878·10⁻⁵ of the Fortran; the Cowell core within 4.7 mm and 1.1 cm of Orekit; the five Cowell lifetimes within 0.5 s ([PA-R-drag-reference.md](development/reports/PA-R-drag-reference.md)), 2026-12-02 |
+| The mean-element lifetime method (PA-P) | The app's Cowell method on 62 lifetimes; Orekit's five held-out lifetimes; a fixed-axis J2 integration; the seven spheres, the Long March 5B stages, 66 stages and 100 re-entries again | No lifetime over 3 % from the Cowell method (the largest +2.68 %, a named limit); within 0.25 % of Orekit; agreement with real objects not improved: all seven spheres early by 0.9 to 25.6 %, CZ-5B Y2 outside its window by 17 minutes, 31 of 66 stages inside; a register of the limits that remain (§6a), 2026-12-04. The figures of the two rows on re-entry prediction and space weather above, and of §6, §7 and §9 where they give a mean-method lifetime, are from before PA-P; §6a has the new ones |
 | Parts catalogue (D01) | The fleet's specs and 27 point-mass and 21 six-DOF flights, recorded before the catalogue; main's literal fleet after F11 | The 21 vehicles emitted value for value and key for key; every flight bit for bit; sources missing for some of the engines, stage bodies, strap-on bodies and fairings, stated (§8), 2026-09-28 |
 | The builder's figures (D02–D05) | The model's own Δv walk; the rocket equation worked by hand; published burn times; engine masses from makers, agencies, secondary sources and Wikipedia, some inferred | Exactly the walk's Δv from every state tried; the hand-worked stage figures within 1e-12; six published burn times within 10 %; a mass with its sources for every engine but the four with none published (§8), 2026-09-28 |
 | Optimal staging (D05) | Closed forms; brute-force grids; NPTEL Lecture 20's worked examples (IIT Bombay); Saturn V and Falcon 9 by hand | All met; one bound widened after a result, for the slide's truncated β, and the page's Saturn V bounds set after a probe; two of the slide's figures found not to follow from its own; the real first stage takes more than the optimum on two vehicles and less on four (§8), 2026-09-28 |
@@ -1894,6 +1897,774 @@ and time the model is asked about, and the series to the data it is built from.
   dialog offers the forecast's high and low sides, and beyond it the mean cycle's spread across
   the six cycles, to show how far it can move.
 
+## 6a. The mean-element lifetime method after PA-P (S20 audit follow-up, 2026-12)
+
+The mean-element method is what answers "how long will it stay up?" in the lifetime window, the
+re-entry prediction, the ballistic fit, the lifetime-to-altitude search, the satellite bench and
+the drag make-up budget ([PHYSICS.md](PHYSICS.md) §9.3, "Mean elements"). The physics audit of
+2026-12-02 found that it took osculating elements as mean (finding C1 of
+[physics-audit-2026-12-02.md](development/reports/physics-audit-2026-12-02.md)): one 400 km orbit
+at 51.6° gave 145 to 184 days by where in its revolution the state was handed over, against 161
+days by the Cowell method. Package PA-P rebuilt the method. This section is what it was compared
+with, the result, and the register of what is still a limit. The figures are those of the package
+report ([PA-P-propagator.md](development/reports/PA-P-propagator.md)), of the re-record table the
+owner signed on 2026-12-04 ([PA-P-rerecord-2.md](development/reports/PA-P-rerecord-2.md), measured
+once on the frozen source `8fbfc50`; the first edition, [PA-P-rerecord.md](development/reports/PA-P-rerecord.md),
+describes each row) and of the independent reviewer's own measurements, which are named as "the
+independent review" where they are used. Nothing in the method was fitted to any of them.
+
+### What is compared
+
+| Reference | What it judges | Where it is held |
+| --- | --- | --- |
+| The app's Cowell method from the same state (the field to degree and order 20, NRLMSISE-00 drag, no Sun, Moon or sunlight), to its own stop | lifetimes: the check families P4, P6, P12, Z1, Z8, Z12 (a) and the independent review's 62 | `tests/astro-propagate-nature.test.ts`; fixtures under `tests/fixtures/astro/propagate/`, made with the Cowell core before each term existed |
+| Orekit 13.1.9: five lifetimes of 28 to 49 days (PA-R; the field to 20 × 20, the Sun and the Moon, NRLMSISE-00 at F10.7 140, Ap 15), held out and opened once after the freeze | lifetimes in the ordinary regime, independently of the app's Cowell method (check P8) | the same test file; `tests/fixtures/astro/drag/orekit-drag.json` |
+| The Cowell core without drag, by differences over 30 and 60 days | the zonals' rates (Z2), J2's second-order rates (Z7), drag's rates of the plane and of the perigee (Z9, Z11) | the same test file |
+| A fixed-axis J2 integration written by the checks' author (fourth-order Runge–Kutta about z of TEME of the epoch) | J2's second-order rates where the pole's motion would hide them (Z7's inclinations, Z10) | `make_j2second.mjs`, `j2second.json` |
+| An independent quadrature of Gauss's equations | `zonalRates` itself (Z6, within 10⁻⁶ of the largest rate) | `tests/astro-propagate-short-period.test.ts` |
+| One drag-free revolution of the Cowell core under J2 alone, on 342 orbits | the conversion between osculating and mean elements and the radius term (P1, P2, P3, P11) | the same file |
+| The method before PA-P (main), judged by the Cowell method on 17 short-lived cases | whether each large difference from main is in the new method's favour | the independent review of Task 9; no test |
+| Real objects: seven spheres of known mass and size, the four Long March 5B core stages, 66 rocket stages of 2023–2025, NAPA-2, 100 re-entries of 1985–2004 | the whole chain, density model and drag coefficient included | `tests/activity.test.ts`, `tests/reentry.test.ts`, `tests/ballistic.test.ts`, `tests/heavy/reentry-agencies.test.ts` (§6, §7) |
+
+The Cowell method shares the density and nothing else with the mean method's dynamics, so the
+first row cannot see an error of the density. PA-R ties the density to two implementations that
+share no code with the app's port: the NRL Fortran, within 1.878·10⁻⁵ (0.333 of its bound), and
+Orekit along a day of two orbits, within 4.7 mm and 1.1 cm; the app's five Cowell lifetimes are
+within 0.5 s of Orekit's ([PA-R-drag-reference.md](development/reports/PA-R-drag-reference.md)).
+
+### Tolerances
+
+Fixed before the comparison: 3 % for each lifetime against the Cowell method; 1.0 % for the
+spread of the lifetime over eight instants of the first revolution (P5; the plan's 0.5 % was
+amended before any module existed, on the tesseral terms' measured 109 to 279 m in the
+semi-major axis, which no J2 theory removes); 0.2 % between the default step and a quarter of it
+on five circular orbits (P10); 3 % plus PA-R's bound for the Cowell method (5,508 to 5,522 s) for
+P8, and 1.0 % for its spread; for a rate judged by differences, the larger of 10 % of the change
+and three times the reference's noise. A bound that could not be met stopped the package; none
+was loosened to pass. The amendments are listed under "How the checks were made".
+
+### Results
+
+**Against the Cowell method.** Per cent of the Cowell lifetime, mean method less Cowell. "Before"
+is main for P4, P6 and P12, and for the other rows the package's own head before the zonals, J2's
+second order and drag's rates of the plane were built (`0d6ed6a`: the conversion, the radius term,
+the midpoint step and J3 alone), because that is where the independent review measured them.
+
+| Family | Orbits | Before | Now |
+| --- | --- | --- | --- |
+| P4 | 400 km circles at 0.5°, 28.5°, 51.6°, 98°; 300 and 550 km at 51.6°; 400 km at 51.6° with the Sun as measured from 2024-05-01 | +10.6 to +24.5 % (main) | +0.44, +0.27, +0.18, −0.16, −0.00, +0.08, +0.88 % |
+| P5, the spread over the first revolution | the same seven | 1.6 to 40.8 % (main) | under 1.0 % (0.29 to 0.69 % when the zonals were built) |
+| P6, both methods from a mean state | the same seven | +10.6 to +24.5 % (main) | −0.02 to +0.46 % (when the zonals were built) |
+| P12 (a) | perigee 350 km, e = 0.02, 51.6°, perigee argument 0°, 90°, 270° | +7.72, −10.81, +1.29 % (main) | −0.28 to +0.08 % |
+| Z1 | perigee 300 km, e = 0.05 at 60°, 62°, 63.4°, 65°, 67°, two perigee arguments (ten) | −30.05 to +33.81 % | −0.61 to +0.50 % |
+| Z8 | e = 0.1 and 0.2 at 62° to 65°, up to four years (twelve) | −45.57 to +38.72 % | −0.59 to +0.50 % |
+| Z8, the first long case | 63.4°, e = 0.2, seven years (Cowell 2,559.5 d) | −54.29 % | +2.68 % against the whole field; +0.15 % against the zonals alone (the named limit, register R-04) |
+| Z8, the second long case | 63.4°, e = 0.05, six years (Cowell 2,148.2 d) | −46.28 % | −0.16 % |
+| Z12 (a) | 600 km circles at four inclinations and 0.3, 1 and 3 m²/kg, and two cases that stalled (fourteen) | before the repair of the run's end: two stalled, four ended on a state that is no orbit | all within 0.41 % |
+| The independent review's 62 lifetimes, 2 days to 10.6 years | the families above with 27 orbits of its own: e to 0.2, 0.5° to 145°, retrograde critical, sun-synchronous | worst −54.29 % | none over 3 %: the largest +2.68 % (the named limit), then +1.19 % |
+
+**Against Orekit (P8).** The mean method at its default step from each object's stored state,
+with J2, the zonals and drag; Orekit's runs also carry the Sun, the Moon and the tesserals.
+
+| Object | Orekit | Mean method | Difference | Spread over the first revolution |
+| --- | --- | --- | --- | --- |
+| L05, 350 km, 5° | 28.0897 d | 28.1094 d | +0.070 % | 0.473 % |
+| L28, 28.5° | 32.9517 d | 32.9155 d | −0.110 % | 0.398 % |
+| L52, 51.6° | 43.4400 d | 43.3326 d | −0.247 % | 0.300 % |
+| L98, 98° | 49.0137 d | 48.9874 d | −0.054 % | 0.240 % |
+| E02, e = 0.02, 51.6° | 31.2049 d | 31.1389 d | −0.212 % | 0.309 % |
+
+All five are within 0.25 % against a bound of about 3.2 %. The set was opened once, on the source
+frozen at `287c81f` (+0.070, −0.108, −0.246, −0.053, −0.210 %); the figures above are after the
+repair of the run's end, which shortened each lifetime by under a minute.
+
+**Against main, on the cases where the two differ most** (the independent review's follow-up of
+Task 9; its figures, measured by no one else). On the 712 orbits of a scan of 1,032 that come down
+in both, the new method differs from main by −61 % to +52 % (median −3.2 %). The fifteen largest differences each way fall into groups; 17
+short-lived cases of those groups were run with the Cowell method:
+
+| Group | What main lacks | Cases | New method against Cowell | Main against Cowell |
+| --- | --- | --- | --- | --- |
+| near the equator, 28.5° and 145° | the drag sampled where the orbit is under J2 (about 10 km lower than the mean ellipse) | six, 3 to 69 d | −0.80 to +0.20 % | +12 to +50 % |
+| 98°, and 51.6° eccentric | the same term with the other sign | seven, 7 to 315 d | −0.66 to +0.76 % | −13 to −34 % |
+| the critical inclination | the zonals' and J2's second-order forcing of the eccentricity | one, 1,253.0 d | +0.16 % | +66 % |
+| very strong drag, lives over a day | several | three, 6.5 to 55 d | −0.41 to −0.11 % | −1.6 to +24 % |
+
+The new method is within 0.80 % of the Cowell method in all 17; main is 1.6 to 66 % off. Not run
+with the Cowell method: the −61 % row itself (600 km, 63.4°, 2,274 d against main's 5,860 d) and
+the other multi-year rows.
+
+**The app's own pinned answers** moved accordingly: the sixteen mean-method lifetimes of
+`lifetimes.json` by −21.65 % (the lifetime window's hand-off at 420 km and 51.6°, whose state is
+now read as osculating) to +13.75 % (250 km sun-synchronous); the drag make-up by +16.05 % on an
+equatorial 500 km circle (15.14 against 13.05 m/s a year); the stored design's `sat.lifetime` by
++7.853 % and its `sat.dvMargin` by +4.168 %. All 43 rows are in the re-record table.
+
+**Against real objects: agreement did not improve.** The propagation is now right against direct
+integration, and an early bias against real objects that the old method's own error partly hid is
+seen whole.
+
+| Sphere (`tests/activity.test.ts`, the Sun as measured) | Days in orbit | Main | Now |
+| --- | --- | --- | --- |
+| Starshine | 258.2 | 238.4 d, −7.67 % | 232.47 d, −9.95 % |
+| Starshine 2 | 130.8 | 132.8 d, +1.52 % | 129.62 d, −0.94 % |
+| Starshine 3 | 478.2 | 385.7 d, −19.35 % | 400.47 d, −16.26 % |
+| ANDE MAA | 367.6 | 286.9 d, −21.96 % | 277.81 d, −24.42 % |
+| ANDE FCal | 519.5 | 399.2 d, −23.17 % | 388.21 d, **−25.28 %** |
+| ANDE-2 Castor | 383.4 | 300.1 d, −21.74 % | 288.98 d, −24.63 % |
+| ANDE-2 Pollux | 241.4 | 186.4 d, −22.79 % | 179.60 d, **−25.60 %** |
+
+All seven come down early, by 0.9 to 25.6 % (before: six early and one 1.5 % late). The mean
+absolute log ratio is 0.2059 with the Sun as measured (0.1893 before) and 0.9073 with a fixed
+moderate Sun (0.8956).
+
+- **The four Long March 5B core stages** (`tests/reentry.test.ts`; days after the first element
+  set). Y2, the stage of the worksheet and the case lesson: predicted 8.084 d (9.318 d before),
+  window 6.467 to 9.700 d, actual 9.712 d: **outside the window by 0.0118 d, 17.0 minutes**; the
+  error is −16.8 % (−4.1 % before). The other three stay inside: Y1 5.243 d (−13.4 %), Y3 6.306 d
+  (+3.6 %), Y4 3.672 d (−5.2 %). The mean absolute error is 9.76 % with the Sun as measured
+  (7.16 % before) and 24.97 % with a moderate Sun (16.64 %).
+- **The 66 rocket stages from their first element set** (`tests/ballistic.test.ts`): 31 of 66
+  inside the ±20 % window (33 before); 27 of 58 near-circular orbits (29); 4 of 8 transfer orbits
+  (unchanged); after the screen 30 of 61 (32) and 26 of 55 (28); by whether the mass is an
+  estimate [43, 25] and [23, 6] (were [43, 26] and [23, 7]). Twelve stages changed side, seven out
+  and five in. The arm fitted from the decay rate is unchanged: 14 fitted, 13 predicted, 7 inside.
+- **The coefficient fitted from two element sets** against the spheres' known C_D A/m: −10.0,
+  −0.4, −12.2, −24.7, −25.3, −28.4, −22.0 % (Starshine 1 to 3, ANDE MAA, ANDE FCal, ANDE-2 Pollux,
+  ANDE-2 Castor; before: −8.3, +1.6, −15.0, −23.0, −23.5, −26.3, −19.8 %). All seven are now under.
+- **NAPA-2**: +18.41 % as a tumbling box of its size (2,138.4 d against 1,806 d in orbit; +8.05 %
+  before), 6.59 points inside its 25 %; −28.99 % with the coefficient fitted from its first set's
+  decay (−27.85 %).
+- **The agencies' way, 100 objects** (`tests/heavy/reentry-agencies.test.ts`, the coefficient
+  fitted from each object's own decay): 80, 85 and 79 inside at 30, 10 and 5 days (81, 85, 79
+  before); the median error +1.8, −0.5, +0.5 % and the median absolute error 7.3, 6.1, 8.1 %. The
+  criteria at 30 and 10 days are met (80.0 % against 70 %; 85.0 % against 80 %); **the 5-day
+  criterion is missed, 79.0 % against 80 %**, as it was before. Where the coefficient is fitted
+  from the object's own decay the result holds.
+
+**Misses pinned by name**, with the owner's approval (S20 Appendix A, step 5): CZ-5B Y2 outside
+its window by 17.0 minutes; ANDE FCal 25.28 % and ANDE-2 Pollux 25.60 % beyond the 25 % bound
+(ANDE-2 Castor passes by 0.37 point and ANDE MAA by 0.58); the size arm's counts 31 of 66, 27 of
+58, 30 of 61, 26 of 55, [43, 25] and [23, 6]; the heavy file's 30-day count of 80.
+
+**Figures elsewhere in this document that these supersede.** The sections below were written
+before PA-P and are left as the record of what was measured then.
+
+| Where | It says | Since PA-P |
+| --- | --- | --- |
+| §6, "The Sun's activity in the lifetime" | the seven spheres +1.5 to −23 %, all within 25 % | −0.9 to −25.6 %; two beyond 25 %, pinned by name |
+| §6, the same, "The two methods agree to 7 %" (Starshine 2) | Cowell 142.6 d against the mean method's 132.8 d, the Cowell run started from mean elements taken as osculating | the mean method gives 129.6 d; the Cowell run was not made again |
+| §7, "Re-entry prediction" | all four Long March 5B stages inside the window | three inside; Y2 outside by 17.0 minutes |
+| §7, "The drag fitted to the tracking" | the coefficient fitted to two sets, for example ANDE-2 Pollux −26.3 % | −28.4 %; all seven under, by 0.4 to 28.4 % |
+| §7, the same | 33 of 66 stages inside (29 of 58 near-circular); 32 of 61 after the screen | 31 of 66 (27 of 58); 30 of 61 |
+| §7, the agencies' way | 81 of 100 inside at 30 days | 80 of 100; 85 and 79 at 10 and 5 days unchanged |
+| §7 and §9, NAPA-2 | +8.0 % as a box of its size; −28 % with the fitted coefficient | +18.4 %; −29.0 % |
+| §9, lifetimes of the satellite bench and of the requirements page at a fixed level | the figures printed there | not measured again in this section; the design request of THEOS-2 moved by +7.85 % and that of NAPA-2 by +5.70 % |
+
+### What agrees
+
+- Against the Cowell method no lifetime that was measured is over 3 % off, from 2 days to 10.6
+  years, from 0.5° to 145°, to e = 0.2, with the largest on an orbit whose whole-field reference
+  itself moves by +1.5 % and +6.1 % when the area is changed by 1 %.
+- Against Orekit, which shares no code with the app, the ordinary regime is within 0.25 %.
+- The spread of the lifetime over one revolution, the audit's finding, is under 1 % where it was
+  1.6 to 40.8 %; what is left is the tesseral terms in the starting state.
+- The rates were each pinned by differences against an integration, not only through lifetimes:
+  the zonals' within 1.25 % of the Cowell change on all twelve (the independent review), J2's
+  second-order node and perigee rates within 0.062 of their bounds, drag's turning of the
+  eccentricity vector within 0.127 of its bounds at a fine step.
+- What must not move did not: every Cowell answer from an osculating state without the table is
+  bit for bit what it was (P7), and the flights, passes, eclipses and SGP4 are untouched.
+
+### Findings
+
+- **Four defects, not one.** Converting the state was not enough. The method also sampled the
+  drag on the mean ellipse, which under J2 is not where the orbit is (−9.7 km on the equator to
+  +4.6 km at 98°, at 400 km); its step was of the first order (+0.9 % at 51.6°); and it had no
+  term of the field beyond J2 (±6.5 % at e = 0.02, by the perigee's direction).
+- **The critical inclination took three terms.** With J3 alone an eccentric orbit between 60° and
+  67° was off by up to +34 and −30 %. The zonals to degree 20 closed it at e = 0.05; the
+  independent review then found it open at e = 0.1 and 0.2 (to −12.6 %), from J2's second-order
+  long-period rate; with that built, a seven-year case stood at +17.0 %, from drag's rate of the
+  inclination in air that turns with the Earth. Each was built before the merge under the owner's
+  answer "6.ข" as the session read it, and the owner accepted the three with the table.
+- **The stall was the package's own defect.** The independent reviewer found that under very
+  strong drag the method could sit just above the re-entry line for ever: a 600 km circle at 0.5°
+  with 100 m² on 100 kg gave 71.8 days in 54,048 steps (34.5 days at a half step) and a last sample
+  with a semi-major axis of −868,814 km. The step's floor of 60 s carried the midpoint under the
+  ground, where the density is nil. It was first reported as older than the package; the reviewer
+  then showed that main does not stall and that it came in with the package's midpoint step. It
+  was repaired before the merge (the run ends at the re-entry line, PHYSICS.md §9.3) and is held
+  by Z12. On the reviewer's scan of 1,032 orbits, 15 runs were cut or stalled and 205 had a sample
+  that is no orbit before the repair; none after it.
+- **The bias against real objects is not the propagation.** It is the open class-C question
+  (register R-01).
+- **Lives under about a day are outside the method's ground** (register R-02), and the step's
+  error is larger on multi-year lifetimes than the checks' orbits show (register R-03).
+- **The fitted coefficient is sensitive to its last sample** (register R-13): the repair of the
+  run's end moved it on five of the seven spheres, by up to 3.3·10⁻⁴.
+
+### How the checks were made
+
+- **Checks first, by a separate author.** For every task the checks, their fixtures and their
+  bounds were written by a reference author before the implementer's code existed, from
+  references that do not use the code under test (the Cowell core alone, a fixed-axis integration,
+  closed forms). The implementer edited no test. A third seat, the independent reviewer, measured
+  each task again with its own scripts and made deliberate breaks. Fifteen of the sixteen
+  lifetimes and the EO-PHY-6 case were predicted before the run, and all are within the plan's
+  1.5 % of their prediction (the sixteenth, with e = 0.021 and the field beyond J2 on, was outside
+  what the prototype could predict and was measured once as a finding); the held-out sets (PA-R's lifetimes, the
+  seven spheres) were opened once, after the freeze. Everything was measured once on the frozen
+  source: 11,206 tests, the same 18 failing in 12 files as the table's 43 rows, none outside them.
+- **Amendments made before any module existed** (2026-12-02, from the reference author's stops):
+  P1's along-track part judged less a drift proportional to the time; P3 judged under J2 alone,
+  and under the whole field at 1.5 times what the field beyond J2 puts in the semi-major axis;
+  P5 at 1.0 %; P10 at 0.2 % on five orbits.
+- **Amendments made after a result was seen.** Each is recorded in the package report with what
+  was seen, and each was ruled on by the independent reviewer. The report numbers four:
+  1. *Z2 compares changes* (Task 5). One of twelve increments failed, the inclination on a
+     near-frozen orbit, by 31 times its bound; it held an offset at the epoch (the zonals' own
+     short-period term, 3.95·10⁻⁷ rad), not a rate. All twelve are judged as the change from the
+     first revolution to the last. The review: the right quantity, nothing loosened that matters.
+  2. *Z7's inclinations against a fixed axis* (Task 6). The five inclination changes failed at
+     1.5 to 24.8 times their bounds because the Cowell core's field acts about the pole of date,
+     whose motion under the orbit (4·10⁻⁶ to 1.1·10⁻⁵ rad in 60 days) is as large as the
+     second-order change. They are judged against a fixed-axis J2 integration whose right to
+     stand is asserted on the changes that do not depend on the frame. The review: it stands. A
+     first proposal was tested and withdrawn.
+  3. *The averaging window* (Task 7). A revolution-averaged element is averaged over one
+     revolution of the track, and its noise is the spread over eight window starts. Two changes of
+     Z10 that had failed at 1.073 of their bounds sit at 0.005 and 0.034. The review: sound, the
+     rule followed, and nothing loosened that the rule does not give (two bounds widened, both by
+     the eight-start noise and not by the window; Z7's all tightened).
+  4. *Z11 at a fine step* (Task 8). A rate is pinned at a step fine enough that the step's own
+     error is under a third of the tightest bound (`meanStepLoss` 0.00125); the default step's
+     error is a separate, named thing (register R-06). The review: sound.
+
+  Two more changes of a bound or a reference followed a result and carry the same record. *The
+  local scale of P1's and P11's bounds* (Task 2, ruling (f)): one orbit-part of 1,013 missed at an
+  e = 0.7 perigee, where three valid first-order forms differ from each other by more than the
+  bound; the first review called it "a sound correction of an ill-posed bound, not a loosening to
+  pass, though generous at the perigee". *Z8's long cases by a stated principle* (Task 7, made on
+  the reviewer's recommendation): a lifetime whose Cowell reference moves by more than 3 % for 1 %
+  of area is judged against the zonals alone, and its whole-field figure is printed as a named
+  limit. The review: sound, and not written blind (the scratch builds had already given +2.68 %
+  and +0.15 %); nothing was gained by it, since the case is inside 3 % against either reference.
+- **The deliberate breaks.** The implementer's five breaks of Task 2 were each caught. The
+  reviewers' breaks that passed every check each led to a new pin: `j2` ignored and J3's node part
+  (first review; one more, the date of the midpoint's activity, is held by reading only); 24
+  quadrature points and degrees 17 to 20 dropped (Task 5's review; now Z6); the second-order
+  perigee rate, the second-order node rate, the term applied with J2 off and the cos 2ω part of the
+  forcing (Task 6's review; now Z10); drag's node rate zeroed, its turning zeroed and its turning's
+  sign flipped (Task 7's review; now Z11, which catches them at 1.8 to 85 times its bounds); the
+  60 s floor removed (Task 9's review; Z12 (a)'s ceiling on steps is now 700, the runs taking 246
+  to 461).
+
+### Limits that remain, and what could be made better
+
+The owner asked for this register on 2026-12-04: "record the points that are still limits, or
+could be made better, so that they can be come back to and improved later". The decision is
+recorded in [DECISIONS.md](DECISIONS.md), "Decided 2026-12-02", the row of 2026-12-04 (the second
+edition of the re-record table). Each entry can be picked up without the package report.
+
+How to read an entry. *Measured by* says whose figure it is, because their weight differs: **a
+check in the suite** (named; it runs in CI), **the independent review** (the reviewer's own
+scripts, kept outside the repository; measured by no one else unless said), or **a scratch
+estimate** of an implementing seat (one variant, not a derivation). *Held today* says whether a
+test would fail if it got worse. *Ordinary use* means satellites and stages of 0.01 to 0.3 m²/kg
+between 300 and 800 km that live for days to some ten years.
+
+**What any change of the method costs.** `src/astro/propagate/` is part of main's D-64 content
+hash (`node scripts/verification/d64-hash.mjs`), so a change there moves the hash and the heavy
+and fleet evidence for main has to be made again on the new one. A change of the mean method's
+arithmetic also moves every pinned mean-method answer: the sixteen lifetimes and M08 of
+`tests/fixtures/astro/propagate/lifetimes.json`, the mean case of `tests/eo-phy-6/ref/propagator.json`,
+M17 and every fitted coefficient, `CZ5B_STORM_DAYS`, `sat.lifetime` and `sat.dvMargin` of
+`tests/fixtures/recheck/expected.json`, and the counts of `tests/ballistic.test.ts` and
+`tests/heavy/reentry-agencies.test.ts`. That is a re-baseline under S20 Appendix A: pre-register,
+predict, measure once, and a before-and-after table for the owner. Below, "the full cost" means
+this; "tests only" means no file under `src/` changes and nothing a reader of the site sees moves.
+
+**R-01. Agreement with real objects (the open class-C question).**
+- *What.* With the propagation right, every one of the seven reference spheres comes down early;
+  the Long March 5B stage of the worksheet is outside its window; half the stages predicted from
+  a first element set are outside theirs; the agencies' 5-day criterion is missed.
+- *Measured.* Spheres 0.9 to 25.6 % early, ANDE FCal 25.28 % and ANDE-2 Pollux 25.60 % beyond the
+  25 % bound; CZ-5B Y2 outside by 17.0 minutes (a prediction 0.12 % longer would keep it inside);
+  31 of 66 stages inside; 79.0 % against 80 % at 5 days on 100 objects; the coefficient fitted
+  from two sets 0.4 to 28.4 % under the spheres' known C_D A/m.
+- *Measured by.* Checks in the suite: `tests/activity.test.ts` ("decay against re-entries on
+  record"), `tests/reentry.test.ts` ("known miss (PA-P): CZ-5B Y2 came down 17.0 minutes after
+  the end of the window predicted from its first element set"), `tests/ballistic.test.ts`,
+  `tests/heavy/reentry-agencies.test.ts`.
+- *Held today.* Yes, as misses pinned by name with their figures.
+- *To improve.* An investigation, not a change of the propagator: one candidate at a time, each
+  against a reference and none by fitting, judged on held-out objects opened once (the audit's
+  §3). Two candidates are now excluded: the density port (PA-R: 1.9·10⁻⁵ from the NRL Fortran)
+  and the propagation (this section). What is left, as the re-record table names it: NRLMSISE-00
+  itself at low solar activity; the drag coefficient 2.2 assumed; the area; and, from the audit,
+  the activity inputs and their dates. It would start from
+  `tests/fixtures/space-weather/spheres.json` (the four ANDE spheres are the most early, 24.4 to
+  25.6 %) and from the coefficients fitted from two sets above, which are under the known
+  C_D A/m by about as much as the lifetimes are early: the fit takes in the same error.
+- *Cost.* What it finds decides. A change of the density model or of a default coefficient is the
+  full cost and changes every lifetime on the site.
+- *Ordinary use.* The largest thing in this register: a lifetime from size and mass is 1 to 26 %
+  early on the objects that can be checked, and the page's fixed texts say so (they are drafted
+  for the owner in [PA-P-texts.md](development/reports/PA-P-texts.md)).
+
+**R-02. Lives under about a day.**
+- *What.* Where an orbit comes down within some ten revolutions the averaged method is outside
+  its ground, and it is short of the Cowell method.
+- *Measured.* −4.1 % (600 km, 0.5°, 10 m²/kg, a life of 16 h), −4.75 % (400 km, 15 h), −8.9 % and
+  −18 % (200 km, 0.1 m²/kg, 6 h and 2.6 h); −2.7 % at 24 h. Above about a day the method is
+  within 0.8 %. Under one revolution both methods are meaningless (Cowell 1,399 s, the mean method
+  104 s, main 240 s). Main is farther from Cowell in all four (+7 to +32 %, and −25 %). It is not
+  the step (a half step gives the same) and not the end rule.
+- *Measured by.* The independent review (follow-up of Task 9). The cause as stated (the orbit
+  changes by a large part of a scale height within one revolution) is the orchestrating session's
+  reading, not a measured decomposition.
+- *Held today.* No.
+- *To improve.* First decompose the cause against the Cowell method. The likely remedy is in the
+  callers, not the method: the lifetime window (`src/ui/lifetime.ts`, `src/ui/lifetime-request.ts`)
+  and the re-entry prediction (`src/orbit/reentry.ts`) would send a case whose mean-method answer
+  is under about a day to the Cowell method.
+- *Cost.* A caller's change, not the propagator's: a pinned re-entry prediction moves only if it
+  is that short. Text for the page would be the owner's.
+- *Ordinary use.* Rare: it needs 10 m²/kg, or a start at 200 km. It does reach the re-entry tool
+  in an object's last hours.
+
+**R-03. The step's error, in three tiers, and the five-day cap.**
+- *What.* The step is a midpoint step that loses at most 0.5 % of the height left, capped at five
+  days and floored at 60 s. Its error is small where the loss rule sets the step and larger where
+  the cap does, and it does not fall steadily with the step.
+- *Measured.* (1) On the 34 lifetimes of the checks (P4, P12, Z1, Z8): 0.16 % at most against a
+  quarter step. (2) On multi-year lifetimes of ordinary satellites about 0.7 %: sun-synchronous
+  600 km, 10.6 years, −0.74 %; 500 km at 98°, 3.5 years, −0.68 %, each against a sixteenth of the
+  step (at a sixty-fourth the second is 0.02 % from Cowell). (3) At extreme area-to-mass up to
+  about 2.2 %: 1,000 km, 63.4°, 10 m²/kg, high activity, +2.22 % against a half step and +1.19 %
+  against an eighth; of 653 orbits, 19 differ by over 0.5 % between the default and a half step, 9
+  by over 1 % and 1 by over 2 %. One of the nine is an ordinary orbit and is the worst found in
+  that range: 600 × 967 km, 98°, 0.1 m²/kg, high activity, +1.16 % (+0.66 % against an eighth);
+  the next there are −0.47 % and −0.41 %. Not covered by the scan: 300, 500 and 700 km, and the
+  149 ordinary orbits that stay up 20 years. Tiers 2 and 3 are older than PA-P.
+- *Measured by.* Tier 1: the independent review and the reference author (0.160 %, both). Tier 2:
+  the independent review; the reference author confirmed the 500 km figure (−0.676 %). Tier 3: the
+  independent review alone.
+- *Held today.* Partly: "P10: the mean method at its default step against a quarter of it" holds
+  0.2 % on five circles at 300 and 400 km; "Z12 (c)" holds 2 % between the default and a half step
+  on 180 strong-drag orbits near the equator. Nothing holds tier 2 or the ordinary worst case.
+- *To improve.* `src/astro/propagate/front.ts`: `STEP_MAX` (the five-day cap) and the step rule in
+  `meanElements`. A shorter cap or a step that also bounds the turn of the perigee would be the
+  first things to try, each measured against a sixteenth of the step on the tier-2 orbits.
+- *Cost.* The full cost; and time, since multi-year runs are the ones the cap makes fast (a 100
+  year run at 700 km takes 6,739 steps today).
+- *Ordinary use.* Under 1 % on everything ordinary that was measured but one orbit; small beside
+  R-01 and beside the 15 % of the density model.
+
+**R-04. Multi-year lifetimes at the critical inclination against the whole field.**
+- *What.* The method carries no tesseral term. On an eccentric orbit within about a degree of
+  63.4° that lives for years, tesseral resonance crossings kick the inclination, and the lifetime
+  under the whole field becomes ill-conditioned.
+- *Measured.* The one case judged so (63.4°, e = 0.2, perigee argument 225°, 4 m² on 100 kg,
+  2,559.5 d): the mean method is +2.68 % from the Cowell method with the whole field and +0.15 %
+  from it with the zonals alone; the tesserals move the Cowell lifetime by −2.46 %, and 1 % of
+  area moves it by +1.5 % and +6.1 %. On the second long case the tesserals' share is 0.015 %
+  (2,148.526 d with the zonals alone against 2,148.200 d with the whole field: the independent
+  review's figures of Task 7; an earlier text of this entry said 0.1 %, which that review could
+  not trace).
+- *Measured by.* A check in the suite, "Z8: the mean method near the critical inclination at
+  e = 0.1 and 0.2", which asserts 3 % against the zonals alone on this case by the stated
+  principle and prints the whole-field figure; the independent review reproduced every figure.
+- *Held today.* The +0.15 % is asserted (3 %); the +2.68 % is printed, not asserted, on purpose.
+  The other thirteen rows' sensitivity to the area was not measured. Not known: the tesserals'
+  share on other multi-year critical cases; 116.6° beyond 3.5 years.
+- *To improve.* Resonant tesseral terms averaged into the method (`src/astro/propagate/`, a new
+  module beside `zonal-rates.ts`), or, cheaper, the lifetime window saying that such an orbit's
+  lifetime depends on the field's fine structure and offering the Cowell method.
+- *Cost.* The first: the full cost and a new theory with its own checks. The second: text, the
+  owner's.
+- *Ordinary use.* None for near-circular orbits (within 0.05 % at 63.4°); it concerns eccentric
+  orbits at Molniya-like inclinations with a low perigee.
+
+**R-05. The drag is taken on the mean ellipse moved by J2's radius term, not at the osculating
+place and velocity of each sample.**
+- *What.* `dragRates` moves each sample along its radius by the short-period term and keeps the
+  mean ellipse's velocity and weights. The short-period change of the velocity, of the same order,
+  is left out.
+- *Measured.* A scratch variant that took the drag at the osculating state of each sample moved
+  lifetimes by −0.44 % at 400 km and 0.5°, −0.23 % at 28.5°, −0.05 % at 51.6°, +0.13 % at 98°,
+  −0.02 to −0.08 % on the e = 0.02 orbits; P4's six rows against Cowell would go from +0.44,
+  +0.27, +0.18, −0.16, −0.00, +0.08 % to about 0.00, +0.04, +0.13, −0.03, −0.04, +0.02 %.
+- *Measured by.* A scratch estimate of the implementing seat (the examination of Z11), not a
+  derivation: a consistent first-order treatment also needs Gauss's equations at the osculating
+  elements and the conversion's own derivative.
+- *Held today.* No (P4's 3 % holds the sum).
+- *To improve.* `src/astro/propagate/front.ts`, `dragRates`: the sample's state from `oscFromMean`
+  and the consistent first-order terms, derived first and checked against the Cowell core by
+  differences as Z9 and Z11 are.
+- *Cost.* The full cost; it also moves `dragMakeupPerYear` and the fit from a decay rate, which
+  call `dragRates`. No extra call of the atmosphere, so little time.
+- *Ordinary use.* Up to 0.4 % near the equator, less elsewhere. It is the largest known part of
+  what is left against the Cowell method on circular orbits.
+
+**R-06. `advance` lays drag's change of the eccentricity along the direction at the step's start.**
+- *What.* Within a step the eccentricity vector's length changes along the direction the vector
+  had at the start, turned by the perigee's rate, while the rate was taken along its direction at
+  the middle. On a near-circle under strong drag the forcing itself turns the vector by tenths of
+  a radian in a step, so the vector's error is of the first power of the step.
+- *Measured.* 550 km circle, 20 m² on 100 kg, 60 days: e cos ω off by +3.19·10⁻⁵ at the default
+  step, halving with the step; e sin ω by −2.94·10⁻⁵ (1.31 times Z11's bound at the default step).
+  Lifetimes barely see it: a quarter step moves them by 0.26 % at most on 85 orbits, and a variant
+  with the change given as a vector forcing by 0.14 % at most.
+- *Measured by.* The independent review and the implementing seat, to the same digits.
+- *Held today.* "Z11: drag's turning of the eccentricity vector and its direct node rate" judges
+  the rate at a fine step; its default-step form is a regression guard that allows 10 % of the
+  vector's change where the method delivers 0.9 to 2.7 %.
+- *To improve.* `advance` in `front.ts`: drag's change as a vector forcing where the orbit is
+  near-circular. It is not a one-line change: tried on all orbits it made the e = 0.02 orbits of
+  P12 worse by 0.05 to 0.13 % at five-day steps, so the form would have to depend on e.
+- *Cost.* The full cost.
+- *Ordinary use.* Negligible for a lifetime; it matters only to someone reading the eccentricity
+  vector of a decaying near-circle.
+
+**R-07. The number of points of the drag quadrature.**
+- *What.* 24 points on a circle, 24 and 12 on an eccentric orbit, older than PA-P.
+- *Measured.* With four times the points the lifetime is 0.07 to 0.39 % shorter at e = 0.1 to 0.3
+  and 0.78 % on the first long case. Drag's turning of the eccentricity vector is 21 % off on that
+  orbit, relative to a rate that is 1 % of the rate of e (its absolute error is a third of the
+  rate of e's own). On circles nothing is left.
+- *Measured by.* The independent review (Task 7, finding 5); the 21 % also by the implementer.
+- *Held today.* No: the number of points is pinned by nothing.
+- *To improve.* `dragRates`: more points in the perigee arc, or a rule matched to the density's
+  scale height. The zonals' 48 points show the way of choosing a count from the integrand.
+- *Cost.* The full cost, and time in proportion: the drag average is nearly all of a step's time
+  (about 100 µs a call against 3 µs for the zonals).
+- *Ordinary use.* Nothing on near-circular orbits; up to 0.4 % on eccentric ones.
+
+**R-08. The pole's motion under the orbit.**
+- *What.* The method works about one fixed axis. The equator of date moves under the orbit, which
+  swings the inclination with the node's period.
+- *Measured.* 4·10⁻⁶ to 1.1·10⁻⁵ rad over 60 days on the critical orbits; with −17.7 % of lifetime
+  per 10⁻³ rad on the most sensitive case that bounds a lifetime at about 0.2 %.
+- *Measured by.* The reference author (the size) and the implementer (the sensitivity); the
+  independent review argued the same bound from the precession rate and checked it on one run.
+- *Held today.* No; Z7 and Z10 use a fixed-axis reference so as not to see it.
+- *To improve.* A kinematic rate of the inclination and the node from the precession of the pole
+  (`front.ts`, `meanRates`).
+- *Cost.* The full cost.
+- *Ordinary use.* None to speak of: a bounded swing, about 0.2 % at most on the most sensitive
+  orbit found.
+
+**R-09. The starting state is converted without the short-period terms of the zonals beyond J2.**
+- *What.* `meanFromOsc` is a J2 theory. An osculating state under the whole field also carries
+  the other zonals' short-period terms, which stay in the mean elements as an offset.
+- *Measured.* On 32 low orbits (250 to 400 km; polar, 98°, equatorial, 51.6°; circular and
+  e = 0.02; four places on the revolution): the semi-major axis off by up to 56 m, the perigee
+  radius by up to 88 m, the lifetime by 0.18 % at most.
+- *Measured by.* The independent review (Task 5).
+- *Held today.* No. P5 and P8 hold the spread over a revolution at 1.0 %, most of which is the
+  tesserals (109 to 279 m), not this.
+- *To improve.* `src/astro/propagate/short-period.ts`: the first-order short-period terms of the
+  zonals in the conversion. The independent review's judgement: the design need not be extended
+  for the lifetime.
+- *Cost.* The full cost for requests that start from an osculating state.
+- *Ordinary use.* Under 0.2 %.
+
+**R-10. No conversion of the second order, and no J2 × Jₙ coupling.**
+- *What.* The conversion is of the first order in J2; the rates are J2's to the second order and
+  the other zonals' to the first. No second-order short-period terms and no mixed terms.
+- *Measured.* Not measured apart. What it leaves is inside the figures of the results above
+  (under 1 % against Cowell on ordinary orbits).
+- *Measured by.* Stated by the implementer as not done (Task 6); no figure.
+- *Held today.* No.
+- *To improve.* A measurement first: the mean method against the Cowell core under J2 alone,
+  drag-free, over years, by differences.
+- *Cost.* Tests only for the measurement.
+- *Ordinary use.* Not known to matter.
+
+**R-11. The Sun, the Moon and sunlight are not in the mean method.**
+- *What.* The method does not read their boxes. High orbits and light objects need the Cowell
+  method, as the window's note says.
+- *Measured.* Indirectly: P8's Orekit runs carry the Sun and the Moon and agree within 0.25 % on
+  lifetimes of 28 to 49 days at 350 km. Nothing was measured for years, for high orbits or for
+  high area-to-mass.
+- *Measured by.* A check in the suite (P8), for that regime only.
+- *Held today.* No.
+- *To improve.* Averaged third-body and radiation-pressure rates (a new module under
+  `src/astro/propagate/`), after a measurement with the Cowell method of where they change a
+  lifetime by more than 1 %.
+- *Cost.* The full cost; a new theory.
+- *Ordinary use.* Small below about 800 km at ordinary area-to-mass; not measured.
+
+**R-12. Lifetimes of 11 to 25 years are not checked against the Cowell method.**
+- *What.* The longest lifetime held against the Cowell method is 10.6 years. The 25-year rule is
+  what the satellite bench and the lifetime-to-altitude search answer.
+- *Measured.* Sun-synchronous 600 km, 1.5 m² on 100 kg, 3,867.0 d: +0.97 % from Cowell, and each
+  of Tasks 5 to 7 moved it away (+0.22, +0.68, +0.90, +0.97 %). At a sixteenth of the step the same
+  orbit gives 3,875.4 d, which is +0.22 % from that Cowell figure, so most of the +0.97 % is the
+  step (R-03). 500 km at 98°, 3.5 years: +0.75 %. Perigee 500 km, e = 0.1, six years: +0.34 %.
+- *Measured by.* The independent review (Tasks 7 and 8); the +0.22 % is this section's division
+  of two of its figures.
+- *Held today.* No test holds a lifetime over seven years against the Cowell method (M04, 100
+  years, is pinned to its own value).
+- *To improve.* Tests only: two or three Cowell lifetimes of 15 to 25 years as a fixture. A
+  25-year Cowell run takes minutes to hours, so it belongs in the heavy suite.
+- *Cost.* Machine time; nothing on the site moves.
+- *Ordinary use.* High: it is the regime of the design tools, and it is the least checked.
+
+**R-13. The ballistic fit: the last sample interval, and a search that runs out of iterations.**
+- *What.* `ballisticFromSets` (`src/orbit/ballistic.ts`) finds the coefficient for which the run
+  reaches the latest set's semi-major axis at the latest set's time. That time is interpolated
+  linearly between two samples; when the latest set is from the object's last days the
+  interpolation ends on the re-entry sample, where the axis falls steeply (the interval is 0.86 d
+  on Starshine). And on two spheres (Starshine 3, ANDE-2 Castor) the search uses all 60 of its
+  iterations without reaching its tolerance.
+- *Measured.* The repair of the run's end moved the fitted coefficient on five of seven spheres
+  by up to 3.3·10⁻⁴ relative (ANDE MAA), about 1.5 of the search's tolerances (10⁻⁴ in log time).
+- *Measured by.* The implementing seat, from a replay of the fit's own search that reproduces
+  both fitted values on all seven spheres to the last digit; the moves themselves by the probes
+  of the re-record table.
+- *Held today.* The fitted values are pinned (M17; `tests/ballistic.test.ts`); neither weakness
+  is.
+- *To improve.* `src/orbit/ballistic.ts`: more samples near the end or an interpolation in a
+  variable that is smooth there; and a search that reports when it stops on its iteration limit.
+- *Cost.* Not under `src/astro/propagate/`. It moves every coefficient fitted from two sets (in
+  the fourth digit) and could move a count of `tests/heavy/reentry-agencies.test.ts`.
+- *Ordinary use.* Small: the fourth digit of a coefficient known to 20 %.
+
+**R-14. Checks that are easier or blunter than they look.**
+- *What and measured.* (1) P8 is an easy set for what Tasks 5 to 7 repaired: five near-circular
+  orbits at 350 km; the method before those tasks already gave −0.03, −0.02, −0.32, +0.04,
+  −0.74 %. It says nothing of the critical inclination or of years. (2) Z9 (drag's rate of the
+  inclination) is blunt against the whole field: its bounds are 10 to 38 % of the change, the
+  rates times 0.8 are caught on one orbit only; the 8 to 12 % by which the method stands off is
+  the tesserals, and posed with the zonals on both sides it would hold 2 %. (3) Z2's 10 % is loose
+  against the 1.25 % the method delivers: all zonals times 0.95 passes Z2 and is caught by one
+  orbit of Z1. (4) Z8's long case cannot validate a term by itself (0.8 times the second-order
+  term gave a better figure than the right term). (5) Z12's guard against a stall acts at the
+  first progress call after 2 s, which is weak for long durations. (6) The bisection's second way
+  out is exercised by Z12 (d); the third by nothing, and no input was found that reaches it.
+  (7) `tests/propagator.test.ts`, "turns the plane at J2's secular rate": its bound, 5e-4, is
+  65 % of the second-order part of the node rate it now carries (7.75e-4 of the first-order
+  rate). It catches the term's absence or its sign, not a term wrong by half; the test reads
+  0.9999993. (Z10 (a) holds the term elsewhere.) (8) `tests/d06-disposal.test.ts`, the drag
+  make-up on four eccentric orbits: the test's own sum takes the place of each sample from
+  `radiusShortPeriod`, the function the method itself calls, so on J2's radius term the test is
+  a circle: a wrong term at e > 0 moves both sides alike. It still catches the term's absence
+  (7.4 to 16.0 %) and tests what it was written for (the drag's impulse against the burn at
+  perigee). The equatorial circle of the same file is not a circle of this kind: there the
+  shift is held to the closed form −(3/2)·J2·R²/a within 1 m. (9) The re-check's tolerance for
+  `sat.dvMargin`, 1e-4, is relative to the margin, while what the Earth-orientation table moves
+  is the Δv kept for drag: a design whose margin is near zero keeps a tolerance near the 1e-12
+  floor and would still read "differs" between two builds. Not met by the stored record
+  (margin 33.2 m/s). (10) The margins of the misses pinned by name (3 minutes about the 17.0 of
+  CZ-5B Y2; 0.1 point about the two spheres' per cent) are the re-record seat's, not figures the
+  owner signed. By the review's own probes they are 0.021 % of the prediction and 0.13 % of a
+  lifetime, the whole Earth-orientation table moves the CZ-5B pin by 0.11 s, and the sphere
+  pins read no refreshed data.
+- *Measured by.* The independent review (Tasks 5 to 9) for (1) to (6); the independent review of
+  the re-record (2026-12-04, on `77aafcf`) for (7) to (10).
+- *Held today.* These are statements about the tests.
+- *To improve.* Tests only: Z9 with the zonals alone on both sides; Z2 at a bound nearer what the
+  noise allows; a held-out Orekit set at the critical inclination and over years (PA-R's
+  generator, `tests/fixtures/astro/drag/make_drag_trajectories.py`). For (7), a bound of 1e-5
+  would hold on what the test reads today (the review's figure). For (8), an independent form:
+  at zero inclination J2's pull in the plane is central, −μ/r² − (3/2)·μ·J2·R²/r⁴, so the test
+  can integrate that planar orbit itself; or hold the term at i = 0, e > 0 to Brouwer's S1, of
+  which the circle's closed form is the e = 0 case (both the review's proposals, neither
+  built). For (9), not designed: the tolerance would have to follow the Δv kept for drag, not
+  the margin (`src/lessons/recheck.ts`), and the table it changes is one the owner signed. For
+  (10), the owner's word on the two margins, or none: they are stated in the tests.
+- *Cost.* Tests only, but for (9), which is a file under `src/` and a signed tolerance.
+- *Ordinary use.* None directly; it decides how much a later change can break unseen.
+
+**R-15. The measured-activity path.**
+- *What.* With the Sun as measured the indices change from day to day, and a step reads one set
+  of them (the middle's day, or the mean over a step of more than a day).
+- *Measured.* P4's measured row is +0.88 % from Cowell and step-sensitive (P10 prints 0.81 %
+  between the default and a quarter step; the storm of 10 and 11 May 2024 falls inside a step).
+  Under a synthetic series that flips daily between 65 and 250 (not data) the default and a half
+  step differ by up to 56 % (31 of 72 orbits over 2 %), and the method is +23 % from Cowell where
+  main is −12 % and −2.4 %; with a milder synthetic series it is −0.5 and −0.7 %.
+- *Measured by.* A check in the suite for the one row; the independent review for the rest.
+- *Held today.* Only by P4's measured row (3 %) and through the callers' tests with real data
+  (the spheres, the Long March 5B stages). P10 prints the row and does not bound it.
+- *To improve.* Tests first: three or four Cowell lifetimes under measured activity at other
+  epochs. Then, if needed, `meanElements`: a step that does not span a jump of the indices.
+- *Cost.* Tests only for the first; the full cost for the second.
+- *Ordinary use.* Real: the re-entry prediction and the spheres run on measured activity. On
+  plausible data the method is within 1 %.
+
+**R-16. Things that nothing pins.**
+- *What.* The date of the midpoint's activity (held by reading; a break moved P4's measured row
+  from +0.21 to +0.11 %); the number of points of the drag quadrature (R-07); the edges with drag
+  on (i = 0, 180°, e = 0: scratch runs only); the edges through the second-order term (scratch
+  run); `handoffNature` and the playground's set and clear places of its entry state (read, and a
+  guard that reads the source text, which is brittle); P1's along-track part on ten orbits at
+  26,560 km and e = 0.7; P11 holds `radiusShortPeriod` to `oscFromMean`, not to a reference; the
+  first-order theory under the zonals above e = 0.2 with drag.
+- *Measured by.* Named as not checked by the implementer, the reference author or the independent
+  review, each in its own section of the package report.
+- *To improve.* Tests only, one case each.
+- *Ordinary use.* None directly.
+
+**R-17. The pages at the edges of the method.**
+- *What.* A hand-off is accepted from a perigee of 100 km (`HANDOFF_MIN_PERIGEE`), and the method
+  calls an orbit down at 120 km. A start between the two reaches the lifetime window and reads a
+  re-entry in "0.0 days" with a chart of one point. A start that is no ellipse (e ≥ 1, or a
+  semi-major axis under the Earth's radius) returns one sample and no lifetime; a start under the
+  line returns lifetime 0, where before the repair it returned the length of one step.
+- *Measured by.* The independent review (Task 9, notes 4 and 5), by reading the callers and by
+  runs of the method; not run in a browser.
+- *Held today.* "Z12 (e): the mean method at the edges (a record of today's contract)" holds what
+  the method returns. Nothing holds what the pages show.
+- *To improve.* `src/ui/lifetime.ts`: a sentence for an orbit that is already at the re-entry
+  line, and for a state that is no orbit; or the hand-off's floor raised to 120 km
+  (`src/orbit/handoff.ts`). Wording is the owner's.
+- *Cost.* A page change and a browser journey; no propagator change.
+- *Ordinary use.* An edge a student can reach by ending a flight just above the atmosphere.
+
+**R-18. Orbits that take thousands of steps.**
+- *What.* On an eccentric orbit with a low perigee the step rule (0.5 % of the perigee's margin
+  at the present rate of the semi-major axis) gives very many short steps.
+- *Measured.* 46 of 1,032 scanned orbits take over 2,000 steps (the most 7,031; e = 0.05 to 0.2
+  over a perigee of 200 to 400 km); the same 46 before the repair, 40 on main. With e ≥ 0.7 over
+  a perigee of 121 to 150 km a run takes 6,000 to 10,500 steps and was not down within the
+  reviewer's time guard.
+- *Measured by.* The independent review (Task 9, finding 6). Older than PA-P.
+- *Held today.* No: Z12's ceiling on steps covers circular orbits under strong drag only.
+- *To improve.* The step rule in `meanElements`: a margin that follows the perigee's own rate,
+  (1 − e) da/dt − a de/dt, instead of the semi-major axis's.
+- *Cost.* The full cost.
+- *Ordinary use.* Slow, not wrong: transfer-orbit stages in the re-entry tool take longer.
+
+**R-19. The time.**
+- *What.* The midpoint step takes the drag average twice a step, and three times for a step over
+  a day.
+- *Measured.* On a quiet machine, against main: the lifetime search 184 → 464 ms at 400 km and
+  558 → 1,322 ms at 600 km; the re-entry prediction 245 → 556 ms; 2.3 to 2.5 times. The ballistic
+  fit is 2.8 times faster (11.4 → 4.1 s). Nearly all of it is the midpoint step: the zonals added
+  1 to 6 % on one case, drag's rates of the plane 1 to 2.3 %, the repair of the run's end nothing
+  that a paired timing shows (312.6 against 312.0 ms).
+- *Measured by.* The timing probe of the re-record table, twice.
+- *Held today.* No time is asserted.
+- *To improve.* The owner was offered a larger step and chose to accept the time (option ก; the
+  other was "ขยายก้าว", enlarge the step). A larger step is R-03 made worse, so it would have to be
+  bought with a better step first. Nothing else was examined in the package; where the time
+  could be won without a larger step (the drag average is nearly all of it, R-07) is an open
+  question, not a measured one.
+- *Cost.* The full cost for anything that changes the arithmetic.
+- *Ordinary use.* Half a second where it was a fifth; the lifetime-to-altitude search runs the
+  method many times and is the place a user would notice.
+
+**R-20. The browser journey for the playground's entry state.**
+- *What.* An orbit that comes into the playground from a flight or from the sky is osculating; the
+  playground keeps that entry state, converts it once and hands mean elements to the lifetime
+  window. The function is tested (`tests/playground-lifetime-handoff.test.ts`); where the page
+  sets and clears the kept state is checked by reading and by a guard on the source text only.
+  With a plan active and not adopted the orbit is handed over as the plan's Kepler state, not
+  converted (an error of up to the short-period amplitude, some kilometres in the semi-major
+  axis). The playground's constants (its GM, radius and J2) differ from the field's by 7.5·10⁻¹⁰,
+  1.1·10⁻⁷ and about 5·10⁻⁷.
+- *Measured by.* The reference author and the implementer of Task 3 (not run in a browser).
+- *Held today.* The function, yes; the page's wiring, no.
+- *To improve.* A journey under `tests/browser/journeys/`: a flight handed to the playground,
+  the lifetime window opened, the request's state compared.
+- *Cost.* Tests only.
+- *Ordinary use.* It is the path of "Continue in orbit", then "Orbit lifetime": common.
+
+**R-21. A single copy of the Earth-orientation table (the size offset), and answers that depend
+on its content.**
+- *What.* The propagator's callers import the table in code; the Sky panel and the data dialog
+  still fetch `public/data/earth-orientation.json`. The import is why two bundle ceilings were
+  raised (`other chunks` 2,279 → 2,363 kB, `precache code` 11,223 → 11,307 kB; 76 kB of the
+  increase is the table). And since the file is refreshed with each deploy, an answer stored in
+  one build and computed in a later one differs by up to 6.8·10⁻³ % of a lifetime.
+- *Measured by.* The bundle-budget script on the frozen source; the audit for the 6.8·10⁻³ %.
+- *Held today.* The ceilings are in `budgets.json`. `sat.dvMargin`'s re-check tolerance becomes
+  10⁻⁴ relative for that one measure, by the owner's answer.
+- *To improve.* The Sky panel and the data dialog reading the imported table, which takes about
+  75 kB off the precache's data: a package of its own, named as the offset when the ceilings were
+  raised.
+- *Cost.* A page change; no propagator change.
+- *Ordinary use.* None seen by a user; it is the bundle's size.
+
+**R-22. The `stage2-preflight` renderer crash on Pages.**
+- *What.* The Pages run of PA-R's merge failed in this browser journey with "Target crashed",
+  the fourth occurrence (K1-83 / M-PLATFORM-061). PA-R changed no file of the app.
+- *Measured.* 4 failures in 162 Pages runs of the journey, 0 in 370 CI runs, 0 in 46 local runs.
+  The cause is not established; the runner, the browser's software GL, the app and the journey
+  are each not excluded.
+- *Measured by.* The session's investigation,
+  [stage2-preflight-crash-2026-12.md](development/reports/stage2-preflight-crash-2026-12.md).
+- *Held today.* Recorded; the owner chose to change nothing (option (a)).
+- *To improve.* Option (b) of that report, waiting for the next occurrence: a tests-only change of
+  `tests/browser/harness.mjs` so that the next crash records the renderer's exit, memory and a
+  crash dump.
+- *Cost.* About a day of test code and a review.
+- *Ordinary use.* None in the app; it can stop a publish.
+
+**R-23. What the plan and the audit leave for W-L or after it.**
+- The flags of `src/astro/base/time.ts` (M3: the leap-second table ends at 2017-01-01 with no
+  expiry flag; forecast Earth-orientation values are not flagged; before 1960 TT is about 1.3 s
+  off with no flag) and any change of code for the velocity of `gcrfToItrfState` (M4: 7.3·10⁻⁵ m/s
+  at 7,000 km and 4.4·10⁻⁴ m/s at geostationary height from a constant rotation rate) wait until
+  W-L has merged, because W-L's plan cites that file line by line.
+- The duplicated constants (M7: J2 and the rotation rate in `src/physics/constants.ts` against the
+  field's and the base's; a third ellipsoid in `src/orbit/applications.ts`), which S20-WL leaves
+  for later.
+- The point-mass step schedule's first-order error (1.27 km at 500 s, PF-15), not found as work in
+  S20-WL: to be put to the owner and to W-L's session.
+- The re-entry default (the audit's §3): make the fitted coefficient the default where the data
+  allow, give the eccentric Cowell path a bound, and have the tool say whether the coefficient
+  comes from the object's own tracking.
+- The Cowell tolerance (M8): 10⁻¹³ takes 3.3 times the steps of 10⁻⁹ for a lifetime change of at
+  most 2·10⁻⁵ relative.
+- Documents owed by the plan's PA-D and PA-P, written by PA-D after PA-P merged:
+  - the section saying step by step what W-O's re-baseline did and did not do against Appendix A
+    (I5): the last section of
+    [PA-P-propagator.md](development/reports/PA-P-propagator.md);
+  - one page for the owner, row by row from W-O's re-record table (I6):
+    [W-O-rerecord-summary.md](development/reports/W-O-rerecord-summary.md). Whether a row is
+    reopened is the owner's decision;
+  - the statements in PHYSICS.md §9.3 of M4's limit and dates, of the tide-free field with no tide
+    modelled (M5) and of the three height definitions (M6);
+  - W-O's changelog line, corrected in its fragment so that it no longer reads as if Orekit checked
+    lifetimes.
+- Not measured with the re-record table: the browser halves (`tests/browser/journeys/recheck.mjs`,
+  `tests/browser/t1/worker-digests.mjs`). The rest of the heavy suite and the fleet suite were run
+  once on PA-P's last code head (run 47344839300 on `ae1be30`: heavy 258 of 258 cases, fleet 164
+  of 164); the final head, `7ecc25d`, changed only the change fragment.
+- The fixed texts on the page that state figures or describe the method, whose wording is the
+  owner's ([PA-P-texts.md](development/reports/PA-P-texts.md)): of the six drafted, five changed as
+  approved on 2026-12-04, and `life.f.j3j4` left as it is.
+
+**The entries by how much they matter for ordinary use.** This ordering is a judgement, made by
+the seat that wrote this section from the figures above; it is not a measurement.
+
+| Rank | Entry | Why there |
+| --- | --- | --- |
+| 1 | R-01 agreement with real objects | 1 to 26 % early on every object that can be checked |
+| 2 | R-12 lifetimes of 11 to 25 years unchecked | the design tools' regime, and the least evidence |
+| 3 | R-03 the step and the five-day cap | about 0.7 % on multi-year lifetimes, 1.16 % on one ordinary orbit |
+| 4 | R-15 the measured-activity path | every real-object prediction uses it; one row holds it |
+| 5 | R-02 lives under about a day | 4 to 18 % short, but only in an object's last hours or at extreme area-to-mass |
+| 6 | R-05 drag at the osculating place and velocity | up to 0.4 % near the equator |
+| 7 | R-17 the pages at the edges | a wrong-looking "0.0 days" a student can reach |
+| 8 | R-20 the playground's entry state in a browser | a common path, checked only as a function |
+| 9 | R-19 the time | 2.3 to 2.5 times; noticed in the altitude search |
+| 10 | R-07 the drag quadrature's points | up to 0.4 % on eccentric orbits |
+| 11 | R-04 the critical inclination against the whole field | +2.68 % on rare orbits |
+| 12 | R-18 orbits that take thousands of steps | slow, not wrong |
+| 13 | R-09 the zonals' short-period terms in the conversion | under 0.2 % |
+| 14 | R-08 the pole's motion | about 0.2 % at most |
+| 15 | R-13 the ballistic fit's last interval | the fourth digit of a coefficient |
+| 16 | R-11 Sun, Moon and sunlight | by design; the Cowell method is offered |
+| 17 | R-06 drag's change of the eccentricity in `advance` | not seen in a lifetime |
+| 18 | R-10 no second-order conversion | not known to matter |
+| — | R-14, R-16 (the checks), R-21 (size), R-22 (the Pages crash), R-23 (the plan's list) | not about a number a user reads |
+
 ## 7. The military track (M01–M03): close approaches, overflights, re-entry
 
 ### Close approaches (M01)
@@ -2631,7 +3402,7 @@ error lies between −16.7 % and +25 %.
 
 | drag | C_D A/m, m²/kg | predicted | error of the time |
 | --- | --- | --- | --- |
-| a tumbling box of its size, C_D 2.2 | 0.0134 | 2026-11-27 | +8.0 % (met) |
+| a tumbling box of its size, C_D 2.2 | 0.0134 | 2026-11-27 | +8.0 % (met); +18.4 % since PA-P (§6a) |
 | fitted to the first set's decay rate | 0.0197 | 2025-02-17 | −27.9 % (missed) |
 
 The first set's decay rate came from its first week of tracking, in the quiet Sun of mid-2021;
@@ -3538,7 +4309,7 @@ code (−0.10 dB) and Palo's convolutional code (5.52 dB): CCSDS 130.1-G could n
 | the perigee lowered to Hull's 50 km from 600, 700, 800 km | the closed form; O02's `deorbit` | ±0.1 m/s; 1e-6 m/s | met: 156.656, 182.801, 208.290 m/s |
 | a 15-year GEO budget | TU Delft Fig. 11: 2 549.3 m/s | ±0.1 m/s | met: 2 549.270 |
 | drag on 5 m² at 500 km | TU Delft p. 138: 142 µN | ±1 µN | met: 141.707 µN |
-| NAPA-2's ballistic coefficient and re-entry, the 6U built as the satellite model builds it | §7: B = 0.0134 m²/kg, lifetime +8.0 % against its re-entry of 2026-07-05 | ±0.00005; 25 % | met: 0.013437; +8.046 % |
+| NAPA-2's ballistic coefficient and re-entry, the 6U built as the satellite model builds it | §7: B = 0.0134 m²/kg, lifetime +8.0 % against its re-entry of 2026-07-05 | ±0.00005; 25 % | met: 0.013437; +8.046 % (+18.41 % since PA-P, still within 25 %: §6a) |
 
 - **Changed after the first run:** NAPA-2's lifetime was first held to +8.0 ± 0.05 points (met,
   0.004 inside). Because a refresh of the committed solar baseline could move that digit, it is now
@@ -3605,7 +4376,7 @@ gives them):
 | weather (GEO) | Δv 632.4 m/s short |
 | science (800 km polar) | Δv 25.6 m/s short of a controlled re-entry, the perigee lowered to 50 km |
 | NAPA-2 | power margin +6.8 % on 0.068 m² of body cells, with 4 + 4 W of estimated loads; battery drawn 13 %; longest eclipse of the year 35.14 min; link margin 8.43 dB at 12.5 Mbit/s |
-| NAPA-2 | 6.8 years in orbit from the design orbit on the bench, at ECSS moderate. Not a validation: it came down after 1 806 days, and the run with the Sun as measured gives +8.0 % (§7) |
+| NAPA-2 | 6.8 years in orbit from the design orbit on the bench, at ECSS moderate (7.3 years since PA-P). Not a validation: it came down after 1 806 days, and the run with the Sun as measured gives +8.0 % (§7; +18.4 % since PA-P, §6a) |
 
 - **A rule corrected in review: the 25-year rule for a satellite with an engine.** The Δv budget
   holds such a satellite's orbit through its mission, so its 25 years start when the mission ends:
@@ -4143,6 +4914,8 @@ speaker has still to read the Russian and Thai of Phase 4.
 npx vitest run tests/kepler.test.ts tests/orbit-playground.test.ts tests/maneuvers.test.ts tests/maneuver-setup.test.ts tests/budget.test.ts tests/applications.test.ts   # the Orbit section, ~3 s
 npx vitest run tests/sgp4.test.ts tests/omm.test.ts tests/real-sky.test.ts tests/satellite-catalogue.test.ts tests/passes.test.ts tests/uncertainty.test.ts   # real satellites, ~3 s
 npx vitest run tests/activity.test.ts tests/propagator.test.ts                   # the Sun's activity in the lifetime, ~5 s
+npx vitest run tests/astro-propagate-nature.test.ts tests/astro-propagate-short-period.test.ts   # §6a: the mean method against the Cowell method, Orekit's lifetimes and the fixed-axis track, ~7 min
+npx vitest run tests/astro-propagate-drag.test.ts tests/astro-propagate-mean.test.ts   # PA-R's drag reference; the app's twenty pinned lifetimes
 npx vitest run tests/conjunction.test.ts tests/overflights.test.ts tests/reentry.test.ts   # the military track, ~6 s
 npx vitest run tests/screening-filter.test.ts                                    # P2.5: the screening's time filter, ~30 s
 npx vitest run tests/msis.test.ts tests/earth-orientation.test.ts tests/cdm.test.ts tests/sensors.test.ts tests/case-worksheets.test.ts   # P2.5, ~10 s

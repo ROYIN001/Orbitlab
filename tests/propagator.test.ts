@@ -63,23 +63,40 @@ describe('forces (P07)', () => {
 
 describe('propagation (P07)', () => {
   it('turns the plane at J2’s secular rate', () => {
+    // State corrected and reference rewritten 2026-12-04 (PA-P, the mean-element fix of the S20 audit follow-up; the
+    // owner's signature of docs/development/reports/PA-P-rerecord-2.md, row 38). The Kepler state of chosen elements
+    // is a state of MEAN elements, so the mean run reads it as 'mean'. And the mean method now carries J2 at the
+    // second order, so the rate it is held to is J2's secular node rate to that order, Brouwer (1959), "Solution of
+    // the problem of artificial satellite theory without drag", Astron. J. 64, 378–397, eq. (41) without its J4 term:
+    //   dΩ/dt = n { −3 γ2' θ + (3/8) γ2'² [(−5 + 12 η + 9 η²) θ + (−35 − 36 η − 5 η²) θ³] },
+    // with γ2' = J2 R² / (2 a² η⁴), η = √(1 − e²) and θ = cos i. The first term is the first-order rate this test held
+    // before, −(3/2) n J2 (R/p)² cos i; on this circle (η = 1) the second is 7.75e-4 of it, more than the bound.
     const { r, v } = circular(500e3, 51.6);
     const days = 10;
-    const res = propagate(r, v, jd2(JD), { method: 'mean', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 } });
+    const res = propagate(r, v, jd2(JD), { method: 'mean', state: 'mean', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 } });
     const a = R_EARTH + 500e3, n = Math.sqrt(MU_EARTH / a ** 3);
-    const rate = -1.5 * n * J2_EARTH * (R_EARTH / a) ** 2 * Math.cos(51.6 * DEG);
+    const theta = Math.cos(51.6 * DEG), eta = 1, gamma = (J2_EARTH * R_EARTH ** 2) / (2 * a * a * eta ** 4);
+    const first = -3 * n * gamma * theta;
+    const second = (3 / 8) * n * gamma * gamma * ((-5 + 12 * eta + 9 * eta * eta) * theta + (-35 - 36 * eta - 5 * eta * eta) * theta ** 3);
+    const rate = first + second;
     const last = res.samples[res.samples.length - 1];
     const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
     expect(wrap(last.raan) / (rate * days * 86400)).toBeCloseTo(1, 3);
-    // and Cowell integrating the force agrees to a few hundredths of a degree a day
-    const cow = propagate(r, v, jd2(JD), { method: 'cowell', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 10 });
+    // the first-order rate alone is out of that bound (5e-4): the second-order part is seen
+    expect(Math.abs(wrap(last.raan) / (first * days * 86400) - 1)).toBeGreaterThan(5e-4);
+    // and Cowell integrating the force agrees to a few hundredths of a degree a day. Both methods are handed the
+    // state as 'mean' (corrected after the independent review of the re-record, 2026-12-04), so that both start from
+    // the same mean orbit: the Cowell method converts it to the osculating state of that orbit before it integrates.
+    // With the Cowell run left 'osculating' it flew the Kepler state itself, another orbit by J2's short-period terms,
+    // and the two ended 0.162° apart; from the same orbit they end 0.017° apart, against the 0.5° held here.
+    const cow = propagate(r, v, jd2(JD), { method: 'cowell', state: 'mean', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 10 });
     const cl = cow.samples[cow.samples.length - 1];
     expect(Math.abs(wrap(cl.raan - last.raan)) / DEG).toBeLessThan(0.05 * days);
   });
 
   it('keeps a Kepler orbit exactly with every force off', () => {
     const { r, v } = circular(700e3, 98);
-    const res = propagate(r, v, jd2(JD), { method: 'cowell', duration: 5 * 86400, forces: NONE, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 5 });
+    const res = propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: 5 * 86400, forces: NONE, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 5 });
     const a0 = elementsOf(r, v).a;
     for (const s of res.samples) expect(Math.abs(s.a - a0)).toBeLessThan(1);
   });
@@ -88,13 +105,13 @@ describe('propagation (P07)', () => {
     const { r, v } = circular(420e3, 51.6);
     const sc = { mass: 420000, area: 1600, cd: 2.2, cr: 1.3 };
     const month = 30 * 86400;
-    const mean = propagate(r, v, jd2(JD), { method: 'mean', duration: month, forces: { ...NONE, j2: true, drag: true }, spacecraft: sc });
+    const mean = propagate(r, v, jd2(JD), { method: 'mean', state: 'osculating', duration: month, forces: { ...NONE, j2: true, drag: true }, spacecraft: sc });
     const meanLoss = (mean.samples[0].a - mean.samples[mean.samples.length - 1].a) / 1000;
     expect(meanLoss).toBeGreaterThan(1);
     expect(meanLoss).toBeLessThan(6);
     // Cowell, averaged over the first and the last day (sixteen revolutions)
     // so that J2's short-period swing of the osculating a averages out
-    const cow = propagate(r, v, jd2(JD), { method: 'cowell', duration: month, forces: { ...NONE, j2: true, drag: true }, spacecraft: sc, samples: 30 * 96 });
+    const cow = propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: month, forces: { ...NONE, j2: true, drag: true }, spacecraft: sc, samples: 30 * 96 });
     const avg = (from: number, to: number) => {
       const s = cow.samples.filter((x) => x.t >= from && x.t < to);
       return s.reduce((acc, x) => acc + x.a, 0) / s.length;
@@ -109,7 +126,7 @@ describe('propagation (P07)', () => {
   it('brings a CubeSat down from 400 km within months when the Sun is active, a few years when it is quiet', () => {
     const { r, v } = circular(400e3, 51.6);
     const life = (level: EcssLevel) => propagate(r, v, jd2(JD), {
-      method: 'mean', duration: 5 * 365 * 86400, forces: { ...ALL_FORCES, activity: ECSS_LEVELS[level] }, spacecraft: { mass: 1.33, area: 0.01, cd: 2.2, cr: 1.3 },
+      method: 'mean', state: 'mean', duration: 5 * 365 * 86400, forces: { ...ALL_FORCES, activity: ECSS_LEVELS[level] }, spacecraft: { mass: 1.33, area: 0.01, cd: 2.2, cr: 1.3 },
     }).lifetime! / 86400;
     const [lo, mid, hi] = [life('low'), life('moderate'), life('high')];
     expect(hi).toBeLessThan(mid);
@@ -121,7 +138,7 @@ describe('propagation (P07)', () => {
 
   it('tilts a geostationary orbit by the Sun and the Moon at about 0.9° a year', () => {
     const { r, v } = circular(35786e3, 0);
-    const res = propagate(r, v, jd2(JD), { method: 'cowell', duration: 120 * 86400, forces: { ...NONE, j2: true, sun: true, moon: true }, spacecraft: { mass: 3000, area: 30, cd: 2.2, cr: 1.3 }, samples: 4, tolerance: 1e-9 });
+    const res = propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: 120 * 86400, forces: { ...NONE, j2: true, sun: true, moon: true }, spacecraft: { mass: 3000, area: 30, cd: 2.2, cr: 1.3 }, samples: 4, tolerance: 1e-9 });
     const perYear = (res.samples[res.samples.length - 1].i / DEG) * (365 / 120);
     expect(perYear).toBeGreaterThan(0.6);
     expect(perYear).toBeLessThan(1.2);
@@ -129,7 +146,7 @@ describe('propagation (P07)', () => {
 
   it('lets sunlight pressure pump a light satellite’s eccentricity', () => {
     const { r, v } = circular(20000e3, 55);
-    const run = (srp: boolean) => propagate(r, v, jd2(JD), { method: 'cowell', duration: 30 * 86400, forces: { ...NONE, srp }, spacecraft: { mass: 100, area: 10, cd: 2.2, cr: 1.5 }, samples: 1, tolerance: 1e-9 });
+    const run = (srp: boolean) => propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: 30 * 86400, forces: { ...NONE, srp }, spacecraft: { mass: 100, area: 10, cd: 2.2, cr: 1.5 }, samples: 1, tolerance: 1e-9 });
     const e0 = run(false).samples.at(-1)!.e, e1 = run(true).samples.at(-1)!.e;
     expect(e1 - e0).toBeGreaterThan(1e-5);
   }, 60_000);
@@ -137,7 +154,7 @@ describe('propagation (P07)', () => {
   it('can be stopped', () => {
     const { r, v } = circular(500e3, 51.6);
     let calls = 0;
-    const res = propagate(r, v, jd2(JD), { method: 'cowell', duration: 30 * 86400, forces: ALL_FORCES, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 }, onProgress: () => ++calls < 3 });
+    const res = propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: 30 * 86400, forces: ALL_FORCES, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 }, onProgress: () => ++calls < 3 });
     expect(res.samples.at(-1)!.t).toBeLessThan(30 * 86400 * 0.1);
   });
 });

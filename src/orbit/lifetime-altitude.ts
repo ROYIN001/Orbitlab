@@ -35,6 +35,7 @@ import { R_EARTH } from '../physics/constants';
 import { stateFromElements } from '../physics/orbital';
 import { propagate, ECSS_LEVELS, type EcssLevel, type ForceModel, type Spacecraft } from '../astro/propagate';
 import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import { dragMakeupPerYear, YEAR } from './disposal';
 import { raanForLocalTime, sunSynchronousInclination, type Orbit } from './kepler';
 import { REPEAT_SEARCH } from './playground-model';
@@ -116,7 +117,7 @@ export function lifetimeAt(
   const { r, v } = stateFromElements(o.a, 0, o.i, o.raan, 0, 0);
   let stopped = false;
   const res = propagate([r.x, r.y, r.z], [v.x, v.y, v.z], jd2(s.jd0), {
-    method: 'mean', duration, forces: meanForces(s.level), spacecraft: s.spacecraft, samples: 60,
+    method: 'mean', state: 'mean', duration, forces: meanForces(s.level), spacecraft: s.spacecraft, samples: 60, eop: tableEop,
     onProgress: onProgress && ((f) => { if (onProgress(f) === false) { stopped = true; return false; } return true; }),
   });
   if (stopped) throw new DOMException('Cancelled', 'AbortError');

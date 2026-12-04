@@ -26,6 +26,7 @@
 import { MU_EARTH } from '../physics/constants';
 import { dragRates, elementsOf, propagate, type Activity, type ForceModel, type Spacecraft } from '../astro/propagate';
 import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import { meanStart } from './mean-state';
 import type { ElementSet } from './tle';
 import { B_RANGE } from './ballistic-range';
@@ -51,7 +52,7 @@ export function ballisticFromDecayRate(el: ElementSet, activity: Activity): numb
   const n = Math.sqrt(MU_EARTH / s.a ** 3);
   const observed = -(2 / 3) * (s.a / n) * nDot;
   const bRef = 0.01;
-  const model = dragRates(elementsOf(s.r, s.v), jd2(s.jd), forces(activity), { ...craftOfB(bRef), cr: 1 }).da;
+  const model = dragRates(elementsOf(s.r, s.v), jd2(s.jd), forces(activity), { ...craftOfB(bRef), cr: 1 }, undefined, tableEop).da;
   if (!(model < 0)) return null;
   const b = bRef * (observed / model);
   return b >= B_RANGE[0] && b <= B_RANGE[1] ? b : null;
@@ -82,7 +83,7 @@ export function ballisticFromSets(sets: readonly ElementSet[], activity: Activit
   const horizon = 4 * t1;
   /** log of the time to fall to the target with B = e^x, less log t1; the horizon's when it does not get there */
   const g = (x: number): number => {
-    const res = propagate(s.r, s.v, jd2(s.jd), { method: 'mean', duration: horizon, forces: forces(activity), spacecraft: { ...craftOfB(Math.exp(x)), cr: 1 }, samples: 1200 });
+    const res = propagate(s.r, s.v, jd2(s.jd), { method: 'mean', state: 'mean', duration: horizon, forces: forces(activity), spacecraft: { ...craftOfB(Math.exp(x)), cr: 1 }, samples: 1200, eop: tableEop });
     const smp = res.samples;
     let t = res.lifetime ?? horizon;
     for (let k = 1; k < smp.length; k++) {
