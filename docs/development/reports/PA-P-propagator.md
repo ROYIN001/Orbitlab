@@ -2737,3 +2737,76 @@ I ran the two test files once, after everything above was written, and adjusted 
 - The known-limit record prints the table of (b) to the digit. Every case's assertion holds as recorded: the eight that behave, the four with an unphysical last sample, the 600 km stall at 2.09 times Cowell, and the 500 km stall not down at 20 days (23,765 steps). The half step is within 3 % on both stalls.
 - Everything else gives the figures of Task 8: Z11 in both forms, P8, and Task 7's ratios.
 - The record adds about 120 s to the nature file, nearly all of it the two stalled default-step runs (38 s and 17 s) and their companions.
+
+
+## Task 9: the stall is this package's own (not on main); the acceptance of its repair
+
+> The reference author's part, on 2026-12-04, at 001a615. Tests, fixtures and this report only. Every bound below was written here before any result of a repair existed; the implementer starts after this commit.
+
+**The new fact** comes from the reviewer's check of origin/main; the figures are the reviewer's.
+- **The stall is not on main.** Main takes a plain forward step, which always lowers the orbit. The same six cases come down there: the 600 km, 0.5°, 100 m² case in 39.893 d and 351 steps.
+- A scan of 336 runs at 0° to 5°, 400 to 700 km and 1 to 3 m²/kg has no stall. In 28 of the 336 the last sample is under the ground (down to −226 km), from the final 60 s step.
+- **The stall came in with this package's midpoint step** (df47160, Task 2): the midpoint can land below the re-entry line, where the density is nil, and the step then does nothing.
+- So it is **a regression of this package**, and it is repaired before the merge. No owner decision is needed for that.
+- **The freeze of the source at 287c81f is lifted for this one repair, and for nothing else.** The "known limit" record of Task 9 becomes the acceptance check below. That record and its defect assertions are removed from the test; `make_strongdrag.mjs` and `strongdrag.json` are kept.
+
+### Z12, the acceptance (in `tests/astro-propagate-nature.test.ts`)
+
+All runs are at the method's **default step** unless said otherwise.
+
+**(a) The fourteen cases of `strongdrag.json`:** the twelve, and the reviewer's two with my Cowell references of 34.409 d and 3.671 d.
+- Within **3 % of the Cowell method**.
+- **At most 2,000 steps.** The behaving cases need 275 to 461 today, and the reviewer's two need 587 and 421 at a half step. 2,000 leaves room above all of them and lies far below a stall's tens of thousands.
+- **Every sample physical**, the last one included: finite, 0 ≤ e < 1, a above the Earth's radius (6,378,137 m).
+- The reviewer's two keep their number of samples (600 and 50). All fourteen run one year at most (see the guard).
+
+**(b) The end of the run.** The last sample is the point of re-entry, so its perigee height lies at the method's re-entry line: **at most 5 km under it, and never above it.**
+- **The line, from the public contract:** the exported `REENTRY_ALTITUDE` = 120 km. The method's doc comment says "both stop when the perigee is below `REENTRY_ALTITUDE` … heights are a radius less 6,378,137 m", which is how each sample's `perigeeAlt` is made.
+- **The tolerance:** the natural repair shortens the last step to end at the line. Since the stop is "below the line", the last sample may lie under it but never above. 5 km allows the last step's own error at the steepest descent the fourteen show, which is a few kilometres in a step of seconds there.
+- Asserted on the fourteen, and on **P4's six orbits under ECSS moderate activity** (circles of 300 to 550 km), where the last sample may also overshoot today.
+
+**(c) A scan with the mean method alone**, 180 orbits: inclinations 0°, 0.5°, 2°, 5° and 15°; 400, 500, 600 and 700 km; 1, 2 and 3 m²/kg (100 kg, C_D 2.2); e 0, 0.0005 and 0.005 (node 0, ω 0, mean anomaly 0; the Kepler state at JD 2460389.5 + 0.5).
+- **The default step's lifetime within 2 % of the half step's** (`meanStepLoss` 0.0025).
+- At most 2,000 steps.
+- Every sample physical.
+
+**How long the scan runs, and the guard:**
+- Measured today in a scratch probe, with a 5 s guard and two years:
+  - **149 of the 180 behave** (within 2 %, under 2,000 steps). Their two runs take **51 s in all**, at most 322 ms for a default run, with lifetimes of 250 d at most and 390 steps at most.
+  - **14 runs stall** and were stopped, after 6 to 12 s each.
+  - Several others: the half step stalls, or the last sample is not physical.
+  - The whole scan took 272 s.
+- **The guard.** The method has no option that caps the steps. But its `onProgress` option is "called now and then with the fraction done; return false to stop".
+  - So each run is **one year at most**: the longest lifetime in the scan is 250 d, and in the fourteen 150 d.
+  - Each run is **stopped at the first progress call after 2 s of wall time**. A healthy run takes at most 0.33 s.
+  - A run so stopped has no lifetime, and fails.
+  - The calls come about once per 1 % of the run, 3.65 days, which a stall at 60 s steps covers in about 3.5 s. So a stall costs about 4 to 7 s, not minutes.
+  - The cap on duration is stated here because there is no cap on steps.
+
+**Nothing that passes today changes its bound** (P1 to P12, Z1 to Z3, Z6 to Z11). The repair should move lifetimes by a fraction of the last step. A case that then fails is a finding.
+
+### The run (today's source, before the repair: Z12 is expected to fail)
+
+I ran the two test files once on today's source, after everything above was written, and adjusted nothing after the run. `npm run -s typecheck` is clean.
+
+**28 pass and 2 fail: Z12 (a)–(b) and Z12 (c), as expected before the repair. Everything else passes with its bound unchanged.** The run took 453 s.
+
+**Z12 (a), the fourteen:**
+- **Lifetimes:** the twelve are within 0.41 % of the Cowell method, so they pass. **The reviewer's two do not come down**: both were stopped by the guard, after 7,587 and 5,484 steps, so both fail on the lifetime and on the 2,000-step ceiling.
+- **Samples:** 4 of the twelve fail because a sample is not physical: 51.6° at 1 m²/kg; 0.5°, 28.5° and 51.6° at 3 m²/kg.
+
+**Z12 (b), the end of the run:** 13 of the 20 fail.
+- **On the fourteen**, the last perigee height lies outside 115 to 120 km on 12:
+  - 114.1, 110.5, 25.8, 114.1, 109.2 and 89.3 km (overshoots below the line);
+  - −307, −1.4e6, −351 and −16,170 km (meaningless last states);
+  - 122.4 and 121.9 km on the two stalls, which are stuck above the line.
+  - Only 28.5° and 51.6° at 0.3 m²/kg pass (119.8 and 116.9 km).
+- **On P4's six:** the 550 km, 20 m² circle ends at 96.2 km and fails. The other five end at 116.0 to 119.99 km and pass.
+
+**Z12 (c), the scan:** 123 of 180 orbits fail; 161 s with the guard.
+- 31 do not come down at the default or the half step, or both: stalls stopped by the guard, or a run that never came down within the year.
+- 16 take more than 2,000 steps.
+- 97 have a sample that is not physical, 92 of them with an otherwise right lifetime: the last sample under the ground or meaningless (as low as −1.4e8 km).
+- Where both steps come down, none differs by more than 2 %.
+
+**Machine time:** the scratch scan probe 272 s; the two test files 453 s (Z12 (a)–(b) 15 s, Z12 (c) 161 s).

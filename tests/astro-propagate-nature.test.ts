@@ -52,13 +52,13 @@
  * - Task 8 (the source frozen at 287c81f): Z11, drag's turning of the eccentricity vector and drag's direct node rate
  *   by [drag − no drag] against the Cowell core at 20×0 (task8.json, make_task8.mjs); and P8, PA-R's independent
  *   lifetimes, opened once (no longer a to-do).
- * - Task 9: a known-limit record, the mean method under very strong drag (strongdrag.json, make_strongdrag.mjs), pending
- *   the owner's decision whether it is repaired: it asserts today's behaviour, and fails when that behaviour changes.
+ * - Task 9: Z12, the acceptance of the repair of the mean method's stall under very strong drag (a regression of this
+ *   package's midpoint step, not on main): strongdrag.json (make_strongdrag.mjs) and a scan with the mean method alone.
  *
  * Seconds, metres, metres per second, radians.
  */
 import { describe, expect, it } from 'vitest';
-import { ECSS_LEVELS, gcrfToTemeState, propagate, propagateCowell, type EopAt, type ForceModel, type PropagationResult, type V3 } from '../src/astro/propagate';
+import { ECSS_LEVELS, REENTRY_ALTITUDE, gcrfToTemeState, propagate, propagateCowell, stateAt, type EopAt, type ForceModel, type PropagationResult, type V3 } from '../src/astro/propagate';
 import { jd2, type Jd2 } from '../src/astro/base/time';
 import { measuredActivity } from '../src/orbit/solar-activity';
 import HISTORY from '../src/data/solar-daily.json';
@@ -766,65 +766,87 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
       expect.soft(spread, `P8 ${o.name}: spread`).toBeLessThanOrEqual(0.01);
     }
   });
-  // ─── Task 9: a KNOWN LIMIT, recorded (PA-P-propagator.md, "Task 9") ──────────────────────────────────────────
-  // The mean method under very strong drag (the Task 8 re-review's finding 1, older than Tasks 5 to 8): at the default
-  // step it can stall just above the re-entry line, return a lifetime that is wrong by a factor of two or never come
-  // down, and leave a meaningless last state. Whether it is repaired is the owner's decision. This record states TODAY's
-  // behaviour against the Cowell method (strongdrag.json, make_strongdrag.mjs: the front's Cowell method, j2, j3j4 and
-  // drag, ECSS moderate, 100 kg, C_D 2.2): a 600 km circle at 0.5°, 28.5°, 51.6° and 98°, 0.3, 1 and 3 m²/kg, and the
-  // re-review's two stalled cases (e 0.0005; 600 km, 0.5°, 100 m²; 500 km, 0.5°, 200 m², run here to 20 days). The mean
-  // method from the same osculating state at the default step, a half and a quarter of it (`meanStepLoss`).
-  // - 'behaves': the default step within 3 % of Cowell and every sample physical (finite, a above the Earth's radius,
-  //   0 ≤ e < 1): asserted.
-  // - 'last sample unphysical': within 3 % of Cowell, but a sample (the last) is not physical: both asserted, the second
-  //   as today's defect, so a repair FAILS this record and must be recorded.
-  // - 'stalls late' and 'stalls, never down': the default step's lifetime wrong (more than 1.5 times Cowell's) or none at
-  //   the end of the run, asserted as today's defect (so a repair FAILS this record); the half step within 3 % of Cowell,
-  //   asserted.
-  it('known limit (PA-P): the mean method under very strong drag', { timeout: 600_000 }, () => {
-    const S = strongDrag as unknown as { epoch: Jd2; duration: number; cases: { id: string; area: number; r0: number[]; v0: number[]; lifetime: number; mean?: { duration: number; samples: number } }[] };
-    const TODAY: Record<string, 'behaves' | 'last sample unphysical' | 'stalls late' | 'stalls, never down'> = {
-      'c600-i0.5-am0.3': 'behaves', 'c600-i28.5-am0.3': 'behaves', 'c600-i51.6-am0.3': 'behaves', 'c600-i98-am0.3': 'behaves',
-      'c600-i0.5-am1': 'behaves', 'c600-i28.5-am1': 'behaves', 'c600-i51.6-am1': 'last sample unphysical', 'c600-i98-am1': 'behaves',
-      'c600-i0.5-am3': 'last sample unphysical', 'c600-i28.5-am3': 'last sample unphysical', 'c600-i51.6-am3': 'last sample unphysical', 'c600-i98-am3': 'behaves',
-      'reviewer-c600-i0.5-A100-e0.0005': 'stalls late', 'reviewer-c500-i0.5-A200-e0.0005': 'stalls, never down',
-    };
-    // the 500 km stalled case runs to 20 days here (the re-review's 400 days take 7 minutes at the default step; it is
-    // stuck at a perigee of 122 km either way)
-    const DURATION: Record<string, number> = { 'reviewer-c500-i0.5-A200-e0.0005': 20 * 86400 };
-    expect(S.cases.map((c) => c.id)).toEqual(Object.keys(TODAY));
-    const RE = 6378137;
+  // ─── Task 9: the acceptance of the repair of the stall under very strong drag (PA-P-propagator.md, "Task 9: the
+  // stall is this package's own (not on main); the acceptance of its repair") ───────────────────────────────────
+  // Written before the repair, every bound in the report first. Under very strong drag the mean method's midpoint step
+  // (this package's, Task 2) can land below the re-entry line, where the density is nil, and the step then does
+  // nothing: the run stalls just above the line. Main's plain forward step does not stall. The checks, at the method's
+  // DEFAULT step unless said:
+  // (a) the fourteen cases of strongdrag.json (make_strongdrag.mjs: a 600 km circle at 0.5°, 28.5°, 51.6° and 98°,
+  //     0.3, 1 and 3 m²/kg; the Task 8 re-review's two stalled cases, e 0.0005): within 3 % of the Cowell method; at
+  //     most STEP_CEILING steps; every sample physical (finite, 0 ≤ e < 1, a above the Earth's radius), the last one
+  //     included;
+  // (b) the end of the run: the last sample is the point of re-entry, so its perigee height lies at the method's
+  //     re-entry line (`REENTRY_ALTITUDE`, the public contract: "both stop when the perigee is below REENTRY_ALTITUDE";
+  //     heights a radius less 6,378,137 m, as the samples' `perigeeAlt`), at most REENTRY_BELOW under it and never
+  //     above; on the fourteen and on P4's six orbits under ECSS moderate activity;
+  // (c) a scan with the mean method alone: inclinations 0°, 0.5°, 2°, 5°, 15°; 400, 500, 600, 700 km; 1, 2, 3 m²/kg;
+  //     e 0, 0.0005, 0.005 (180 orbits): the default step's lifetime within 2 % of the half step's, at most STEP_CEILING
+  //     steps, every sample physical.
+  // A stall must fail fast, not run for minutes: each run is one year at most and is stopped through `onProgress`
+  // (return false) at the first call after GUARD_MS of wall time; a run so stopped has no lifetime and fails.
+  const STEP_CEILING = 2000;
+  const REENTRY_BELOW = 5e3;
+  const GUARD_MS = 2000;
+  const EARTH_RADIUS = 6378137;
+  const physicalSamples = (res: PropagationResult) => res.samples.every((x) => Number.isFinite(x.a) && Number.isFinite(x.e) && x.e >= 0 && x.e < 1 && x.a > EARTH_RADIUS);
+  const guarded = (r: V3, v: V3, epoch: Jd2, area: number, extra: { meanStepLoss?: number; samples?: number } = {}): PropagationResult & { stopped: boolean } => {
+    const t0 = performance.now();
+    let stopped = false;
+    const res = propagate(r, v, epoch, {
+      method: 'mean', state: 'osculating', duration: 365.25 * 86400, ...extra,
+      spacecraft: { mass: 100, area, cd: 2.2, cr: 1.3 },
+      forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+      onProgress: () => { if (performance.now() - t0 > GUARD_MS) { stopped = true; return false; } return true; },
+    });
+    return { ...res, stopped };
+  };
+  const endHeight = (res: PropagationResult) => res.samples[res.samples.length - 1].perigeeAlt;
+
+  it('Z12 (a), (b): the mean method under very strong drag against the Cowell method, and the end of the run at the re-entry line', { timeout: 600_000 }, () => {
+    const S = strongDrag as unknown as { epoch: Jd2; cases: { id: string; area: number; r0: number[]; v0: number[]; lifetime: number; mean?: { duration: number; samples: number } }[] };
+    expect(S.cases).toHaveLength(14);
+    const fails: string[] = [];
     for (const c of S.cases) {
-      const run = (meanStepLoss?: number) => propagate(v3(c.r0), v3(c.v0), S.epoch, {
-        method: 'mean', state: 'osculating', duration: DURATION[c.id] ?? c.mean?.duration ?? S.duration,
-        ...(c.mean ? { samples: c.mean.samples } : {}), ...(meanStepLoss === undefined ? {} : { meanStepLoss }),
-        spacecraft: { mass: 100, area: c.area, cd: 2.2, cr: 1.3 },
-        forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
-      });
-      const physical = (res: PropagationResult) => res.samples.filter((x) => Number.isFinite(x.a) && Number.isFinite(x.e) && x.a > RE && x.e >= 0 && x.e < 1).length;
-      const runs = [run(), run(0.0025), run(0.00125)];
-      const show = (res: PropagationResult) => `${res.lifetime === null ? 'not down' : `${(res.lifetime / 86400).toFixed(3)} d (${(100 * (res.lifetime / c.lifetime - 1)).toFixed(2)} %)`}, ${res.steps} steps, ${physical(res)}/${res.samples.length} samples physical, last a ${(res.samples[res.samples.length - 1].a / 1e3).toFixed(0)} km`;
-      console.log(`known limit ${c.id} [${TODAY[c.id]}]: Cowell ${(c.lifetime / 86400).toFixed(3)} d; mean, default step: ${show(runs[0])}; a half: ${show(runs[1])}; a quarter: ${show(runs[2])}`);
-      const [d, half] = runs;
-      const off = (res: PropagationResult) => (res.lifetime === null ? Number.POSITIVE_INFINITY : Math.abs(res.lifetime / c.lifetime - 1));
-      switch (TODAY[c.id]) {
-        case 'behaves':
-          expect.soft(off(d), `known limit ${c.id}: the default step within 3 % of Cowell`).toBeLessThanOrEqual(0.03);
-          expect.soft(physical(d), `known limit ${c.id}: every sample physical`).toBe(d.samples.length);
-          break;
-        case 'last sample unphysical':
-          expect.soft(off(d), `known limit ${c.id}: the default step within 3 % of Cowell`).toBeLessThanOrEqual(0.03);
-          expect.soft(physical(d), `known limit ${c.id}: TODAY a sample is not physical (repaired? record it)`).toBeLessThan(d.samples.length);
-          break;
-        case 'stalls late':
-          expect.soft(d.lifetime! / c.lifetime, `known limit ${c.id}: TODAY the default step stalls, over 1.5 times Cowell (repaired? record it)`).toBeGreaterThan(1.5);
-          expect.soft(off(half), `known limit ${c.id}: the half step within 3 % of Cowell`).toBeLessThanOrEqual(0.03);
-          break;
-        case 'stalls, never down':
-          expect.soft(d.lifetime, `known limit ${c.id}: TODAY the default step never comes down (repaired? record it)`).toBeNull();
-          expect.soft(off(half), `known limit ${c.id}: the half step within 3 % of Cowell`).toBeLessThanOrEqual(0.03);
-          break;
-      }
+      const res = guarded(v3(c.r0), v3(c.v0), S.epoch, c.area, c.mean ? { samples: c.mean.samples } : {});
+      const off = res.lifetime === null ? null : res.lifetime / c.lifetime - 1;
+      const h = endHeight(res);
+      console.log(`Z12 (a) ${c.id}: Cowell ${(c.lifetime / 86400).toFixed(3)} d, mean ${res.lifetime === null ? `not down${res.stopped ? ' (stopped by the guard)' : ''}` : `${(res.lifetime / 86400).toFixed(3)} d (${(100 * off!).toFixed(2)} %)`}, ${res.steps} steps, samples ${physicalSamples(res) ? 'physical' : 'NOT all physical'}; (b) last perigee height ${(h / 1e3).toFixed(3)} km`);
+      if (off === null || Math.abs(off) > 0.03) fails.push(`(a) ${c.id}: lifetime ${off === null ? 'none' : `${(100 * off).toFixed(2)} %`}`);
+      if (res.steps > STEP_CEILING) fails.push(`(a) ${c.id}: ${res.steps} steps`);
+      if (!physicalSamples(res)) fails.push(`(a) ${c.id}: a sample not physical`);
+      if (!(h <= REENTRY_ALTITUDE && h >= REENTRY_ALTITUDE - REENTRY_BELOW)) fails.push(`(b) ${c.id}: last perigee height ${(h / 1e3).toFixed(3)} km`);
     }
+    for (const o of P4.filter((x) => x.activity === 'moderate')) {
+      const res = run(o, 'mean', 'osculating');
+      const h = endHeight(res);
+      console.log(`Z12 (b) ${o.id}: lifetime ${days(res.lifetime)}, last perigee height ${(h / 1e3).toFixed(3)} km`);
+      if (res.lifetime === null || !(h <= REENTRY_ALTITUDE && h >= REENTRY_ALTITUDE - REENTRY_BELOW)) fails.push(`(b) ${o.id}: last perigee height ${(h / 1e3).toFixed(3)} km`);
+    }
+    console.log(`Z12 (a), (b): ${fails.length} failing: ${fails.join('; ') || 'none'}`);
+    expect(fails).toEqual([]);
+  });
+
+  it('Z12 (c): a scan of very strong drag near the equator, the mean method alone: the default step against the half step', { timeout: 900_000 }, () => {
+    const DEG = Math.PI / 180;
+    const fails: string[] = [];
+    let n = 0;
+    const t0 = performance.now();
+    for (const iDeg of [0, 0.5, 2, 5, 15]) for (const hp of [400e3, 500e3, 600e3, 700e3]) for (const am of [1, 2, 3]) for (const e of [0, 0.0005, 0.005]) {
+      const { r, v } = stateAt({ a: (EARTH_RADIUS + hp) / (1 - e), e, i: iDeg * DEG, raan: 0, argp: 0, M: 0 }, 0);
+      const epoch = { a: 2460389.5, b: 0.5 };
+      const d = guarded(r, v, epoch, 100 * am), h = guarded(r, v, epoch, 100 * am, { meanStepLoss: 0.0025 });
+      n++;
+      const id = `i${iDeg} ${hp / 1e3} km ${am} m²/kg e${e}`;
+      const what: string[] = [];
+      if (d.lifetime === null || h.lifetime === null) what.push(`not down (default${d.stopped ? ', stopped' : ''} ${d.lifetime === null ? 'none' : (d.lifetime / 86400).toFixed(3)}, half${h.stopped ? ', stopped' : ''} ${h.lifetime === null ? 'none' : (h.lifetime / 86400).toFixed(3)})`);
+      else if (Math.abs(d.lifetime / h.lifetime - 1) > 0.02) what.push(`default ${(d.lifetime / 86400).toFixed(3)} d against half ${(h.lifetime / 86400).toFixed(3)} d`);
+      if (d.steps > STEP_CEILING) what.push(`${d.steps} steps`);
+      if (!physicalSamples(d)) what.push(`a sample not physical (last perigee ${(endHeight(d) / 1e3).toFixed(1)} km)`);
+      if (what.length) fails.push(`${id}: ${what.join(', ')}`);
+    }
+    console.log(`Z12 (c): ${n} orbits, ${((performance.now() - t0) / 1000).toFixed(0)} s; ${fails.length} failing`);
+    for (const f of fails) console.log(`Z12 (c) ${f}`);
+    expect(fails).toEqual([]);
   });
 });
