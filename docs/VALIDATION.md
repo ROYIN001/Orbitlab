@@ -2194,8 +2194,9 @@ this; "tests only" means no file under `src/` changes and nothing a reader of th
   31 of 66 stages inside; 79.0 % against 80 % at 5 days on 100 objects; the coefficient fitted
   from two sets 0.4 to 28.4 % under the spheres' known C_D A/m.
 - *Measured by.* Checks in the suite: `tests/activity.test.ts` ("decay against re-entries on
-  record"), `tests/reentry.test.ts` ("CZ-5B Y2 came down inside the window predicted from its
-  first element set"), `tests/ballistic.test.ts`, `tests/heavy/reentry-agencies.test.ts`.
+  record"), `tests/reentry.test.ts` ("known miss (PA-P): CZ-5B Y2 came down 17.0 minutes after
+  the end of the window predicted from its first element set"), `tests/ballistic.test.ts`,
+  `tests/heavy/reentry-agencies.test.ts`.
 - *Held today.* Yes, as misses pinned by name with their figures.
 - *To improve.* An investigation, not a change of the propagator: one candidate at a time, each
   against a reference and none by fitting, judged on held-out objects opened once (the audit's
@@ -2268,7 +2269,10 @@ this; "tests only" means no file under `src/` changes and nothing a reader of th
 - *Measured.* The one case judged so (63.4°, e = 0.2, perigee argument 225°, 4 m² on 100 kg,
   2,559.5 d): the mean method is +2.68 % from the Cowell method with the whole field and +0.15 %
   from it with the zonals alone; the tesserals move the Cowell lifetime by −2.46 %, and 1 % of
-  area moves it by +1.5 % and +6.1 %. On the second long case the tesserals' share is 0.1 %.
+  area moves it by +1.5 % and +6.1 %. On the second long case the tesserals' share is 0.015 %
+  (2,148.526 d with the zonals alone against 2,148.200 d with the whole field: the independent
+  review's figures of Task 7; an earlier text of this entry said 0.1 %, which that review could
+  not trace).
 - *Measured by.* A check in the suite, "Z8: the mean method near the critical inclination at
   e = 0.1 and 0.2", which asserts 3 % against the zonals alone on this case by the stated
   principle and prints the whole-field figure; the independent review reproduced every figure.
@@ -2441,12 +2445,38 @@ place and velocity of each sample.**
   term gave a better figure than the right term). (5) Z12's guard against a stall acts at the
   first progress call after 2 s, which is weak for long durations. (6) The bisection's second way
   out is exercised by Z12 (d); the third by nothing, and no input was found that reaches it.
-- *Measured by.* The independent review (Tasks 5 to 9).
+  (7) `tests/propagator.test.ts`, "turns the plane at J2's secular rate": its bound, 5e-4, is
+  65 % of the second-order part of the node rate it now carries (7.75e-4 of the first-order
+  rate). It catches the term's absence or its sign, not a term wrong by half; the test reads
+  0.9999993. (Z10 (a) holds the term elsewhere.) (8) `tests/d06-disposal.test.ts`, the drag
+  make-up on four eccentric orbits: the test's own sum takes the place of each sample from
+  `radiusShortPeriod`, the function the method itself calls, so on J2's radius term the test is
+  a circle: a wrong term at e > 0 moves both sides alike. It still catches the term's absence
+  (7.4 to 16.0 %) and tests what it was written for (the drag's impulse against the burn at
+  perigee). The equatorial circle of the same file is not a circle of this kind: there the
+  shift is held to the closed form −(3/2)·J2·R²/a within 1 m. (9) The re-check's tolerance for
+  `sat.dvMargin`, 1e-4, is relative to the margin, while what the Earth-orientation table moves
+  is the Δv kept for drag: a design whose margin is near zero keeps a tolerance near the 1e-12
+  floor and would still read "differs" between two builds. Not met by the stored record
+  (margin 33.2 m/s). (10) The margins of the misses pinned by name (3 minutes about the 17.0 of
+  CZ-5B Y2; 0.1 point about the two spheres' per cent) are the re-record seat's, not figures the
+  owner signed. By the review's own probes they are 0.021 % of the prediction and 0.13 % of a
+  lifetime, the whole Earth-orientation table moves the CZ-5B pin by 0.11 s, and the sphere
+  pins read no refreshed data.
+- *Measured by.* The independent review (Tasks 5 to 9) for (1) to (6); the independent review of
+  the re-record (2026-12-04, on `77aafcf`) for (7) to (10).
 - *Held today.* These are statements about the tests.
 - *To improve.* Tests only: Z9 with the zonals alone on both sides; Z2 at a bound nearer what the
   noise allows; a held-out Orekit set at the critical inclination and over years (PA-R's
-  generator, `tests/fixtures/astro/drag/make_drag_trajectories.py`).
-- *Cost.* Tests only.
+  generator, `tests/fixtures/astro/drag/make_drag_trajectories.py`). For (7), a bound of 1e-5
+  would hold on what the test reads today (the review's figure). For (8), an independent form:
+  at zero inclination J2's pull in the plane is central, −μ/r² − (3/2)·μ·J2·R²/r⁴, so the test
+  can integrate that planar orbit itself; or hold the term at i = 0, e > 0 to Brouwer's S1, of
+  which the circle's closed form is the e = 0 case (both the review's proposals, neither
+  built). For (9), not designed: the tolerance would have to follow the Δv kept for drag, not
+  the margin (`src/lessons/recheck.ts`), and the table it changes is one the owner signed. For
+  (10), the owner's word on the two margins, or none: they are stated in the tests.
+- *Cost.* Tests only, but for (9), which is a file under `src/` and a signed tolerance.
 - *Ordinary use.* None directly; it decides how much a later change can break unseen.
 
 **R-15. The measured-activity path.**
