@@ -145,7 +145,7 @@ const MISSION_PATHS: Step[] = [
   ['reload: start-up restores the mission with its design', async (w) => [await w.open('A'), w.page('A').designRef]],
   ['"Continue in Orbit": the hand-off carries the design, in memory only', (w) => {
     const p = w.page('A'), h = handoffFromState({ r: { x: 7e6, y: 0, z: 0 }, v: { x: 0, y: 7546, z: 0 }, jd: 2461318.5,
-      spacecraft: { mass: 1000, area: 4, cd: 2.2, cr: 1.3, kind: 'earthObs', propulsion: null }, label: 'Parts in LEO' });
+      spacecraft: { mass: 1000, area: 4, cd: 2.2, cr: 1.3, kind: 'earthObs', propulsion: null }, label: 'Parts in LEO', elements: 'mean' });
     h.origin = { mission: p.m.missionDocument(p.panel), vehicleName: 'Parts', missionTime: 600, ...(p.designRef ? { design: p.designRef } : {}) };
     return parseHandoff(JSON.parse(JSON.stringify(h)))?.origin.design ?? null;
   }],

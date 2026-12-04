@@ -133,7 +133,7 @@ describe('W-O propagator, checks after the review', () => {
     const body: Body = { mass: spacecraft.mass, srpArea: spacecraft.area, cr: spacecraft.cr, dragArea: spacecraft.area, cd: spacecraft.cd };
     interface Sample { t: number; a: number; e: number; i: number; raan: number; argp: number; perigeeAlt: number; apogeeAlt: number }
     const front = (j2: boolean, j3j4: boolean, onProgress?: (f: number) => boolean | void) => propagate(r0, v0, NEW_YEAR, {
-      method: 'cowell', duration: DURATION, samples: SAMPLES,
+      method: 'cowell', state: 'osculating', duration: DURATION, samples: SAMPLES,
       forces: { j2, j3j4, drag: false, sun: false, moon: false, srp: false, activity }, spacecraft,
       ...(onProgress ? { onProgress } : {}),
     });

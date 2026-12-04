@@ -353,7 +353,7 @@ describe('a row opened on the bench (D07 → D06, map §3 round trip)', () => {
     const res = await runLifetimeJob({
       r0: h.r, v0: h.v, jd0: h.jd,
       options: {
-        method: 'mean', duration: (d.lifeYears + 25) * YEAR,
+        method: 'mean', state: 'mean', duration: (d.lifeYears + 25) * YEAR,
         forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: levelActivity(THEOS2.activity) },
         spacecraft: lifetimeSpacecraft(d), samples: 600, tolerance: 1e-9,
       },

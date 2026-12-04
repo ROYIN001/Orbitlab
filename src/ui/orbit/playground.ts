@@ -31,7 +31,7 @@ import { PLAYGROUND_PRESET_IDS, presetOrbit } from '../../orbit/presets';
 import { TOUR, type TourView } from '../../orbit/tour';
 import { SKY_TOUR, type SkyTourStep } from '../../orbit/sky-tour';
 import {
-  PG_DEFAULT_PRESET, PG_DEFAULT_WARP, PG_LIMITS, PG_WARPS, REPEAT_LIMITS, appsOnOrbit, flownAt, handoffEntry, handoffOrbit, heldFromHandoff, linearScale,
+  PG_DEFAULT_PRESET, PG_DEFAULT_WARP, PG_LIMITS, PG_WARPS, REPEAT_LIMITS, appsOnOrbit, flownAt, handoffEntry, entryStateAfter, handoffOrbit, heldFromHandoff, lifetimeHandoffWithPlan, linearScale,
   logScale, orbitPath, playgroundLifetimeCraft, repeatCount, repeatGroundTrack, eoRepeatRevs, thaiInSky, tourSetup, withApsis, type HeldHandoff, type SliderScale,
 } from '../../orbit/playground-model';
 import { isPlan, porkchop, stateOnPlan, type Plan, type PlanError } from '../../orbit/maneuvers';
@@ -43,6 +43,7 @@ import { maneuverControls, planTable, type CraftSource, type ManeuverPanelHost }
 import {
   adoptBlock, budgetFor, craftAfter, craftFromHandoff, craftProblem, defaultCraft, reachedState, type Budget, type Craft,
 } from '../../orbit/budget';
+import type { Vec3 } from '../../physics/vec3';
 import { handoffFromState } from '../../orbit/handoff';
 import { MANEUVER_LIMITS } from '../../orbit/maneuver-setup';
 import { appsControls, appsResults, type AppsHost } from './applications-panel';
@@ -98,6 +99,14 @@ export class OrbitPlayground {
   private jd0 = julianDate(new Date());
   private orbit: Orbit = presetOrbit(PG_DEFAULT_PRESET, this.jd0);
   private presetId: string = PG_DEFAULT_PRESET;
+  /**
+   * PA-P, Task 3: the state the orbit came in as when that state is a physical (osculating) one: a flight's end state
+   * or a real satellite's SGP4 point, m and m/s, at the Julian date it came in. Null for every other way in (preset,
+   * typed fields, the repeat tool, a design, a Thai satellite, the tour), for an edit of the elements and for an
+   * adopted manoeuvre plan: then the orbit's elements are the mean ones. Read only by `openLifetime`; nothing the
+   * playground draws or prints reads it.
+   */
+  private entryState: { r: Vec3; v: Vec3; jd: number } | null = null;
   private j2 = false;
   private sectors = false;
   /** orbit time, s after the orbit's epoch */
@@ -292,6 +301,8 @@ export class OrbitPlayground {
     this.j2 = true;
     this.skyLabel = label;
     this.setOrbit(orbit);
+    // the orbit is the Kepler ellipse through SGP4's point at this instant: a physical state (`orbitFromState` gives back the state it came from)
+    this.entryState = entryStateAfter('sky', orbit);
     this.orbitView?.setOrbit(this.orbit, true);
     this.render();
     this.resize();
@@ -361,6 +372,8 @@ export class OrbitPlayground {
   private loadHandoff(): void {
     if (!this.handoff) return;
     this.orbit = handoffOrbit(this.handoff);
+    // a flight's end state is a physical state; a design's is a container of its elements
+    this.entryState = entryStateAfter('handoff', this.handoff);
     this.apps = appsOnOrbit(this.apps);
     this.jd0 = this.orbit.jd0;
     this.presetId = HANDOFF;
@@ -375,6 +388,8 @@ export class OrbitPlayground {
   /** M-ORBIT-002: `thaiId` names the Thai satellite only when `next` is the orbit made from it. */
   private setOrbit(next: Orbit, presetId: string = CUSTOM, thaiId: string | null = null): void {
     this.orbit = next;
+    // every way in through here (an edit, a preset, the repeat tool, a Thai satellite, an adopted plan) makes the elements the mean ones
+    this.entryState = entryStateAfter('edit', null);
     this.apps = appsOnOrbit(this.apps, thaiId);
     this.presetId = presetId;
     this.replan();
@@ -491,6 +506,7 @@ export class OrbitPlayground {
     this.playing = true;
     if (setup.orbit) {
       this.orbit = setup.orbit;
+      this.entryState = entryStateAfter('tour', null);
       this.apps = appsOnOrbit(this.apps);
       this.jd0 = setup.orbit.jd0;
       this.presetId = step.preset ?? CUSTOM;
@@ -895,10 +911,11 @@ export class OrbitPlayground {
    * with none from a flight, an estimate the dialog lets the user change.
    */
   private openLifetime(opener: HTMLElement): void {
-    const s = this.stateNow(this.time);
+    // with a plan active (not adopted): the entry state's conversion before its first burn, else the plan's Kepler state (mean)
+    const s = lifetimeHandoffWithPlan(this.orbit, this.time, this.j2, this.entryState, this.activePlan);
     const f = orbitFacts(this.flownAt(this.time).orbit, false);
     this.host.lifetime(handoffFromState({
-      r: s.r, v: s.v, jd: this.orbit.jd0 + this.time / 86400, spacecraft: playgroundLifetimeCraft(this.handoff, this.craft),
+      r: s.r, v: s.v, jd: s.jd, elements: s.elements, spacecraft: playgroundLifetimeCraft(this.handoff, this.craft),
       label: t('pg.life.label', { pe: num(f.perigeeAlt / 1000), ap: num(f.apogeeAlt / 1000), i: num(this.flownAt(this.time).orbit.i * RAD, 1), u: t('u.km') }),
     }), opener);
   }

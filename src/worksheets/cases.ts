@@ -217,9 +217,12 @@ export const CZ5B_SPACE_WEATHER = { f107: 75, quietKp: 1, stormKp: 7 } as const;
  * the case lesson opened or the sheet was printed. tests/case-worksheets
  * runs both again and holds these to them. Re-recorded with W-O's propagator
  * (re-record table, signed 2026-11-30): 0.15 s and 0.11 s later than the
- * earlier 9.273177459836006 and 6.985586435068399.
+ * earlier 9.273177459836006 and 6.985586435068399. Re-recorded with PA-P's
+ * mean-element method (docs/development/reports/PA-P-rerecord-2.md, row 26,
+ * signed 2026-12-04, from the runs the test itself makes): 13.03 % and
+ * 12.10 % sooner than W-O's 9.273179165553302 and 6.985587735660374.
  */
-export const CZ5B_STORM_DAYS = { quiet: 9.273179165553302, storm: 6.985587735660374 } as const;
+export const CZ5B_STORM_DAYS = { quiet: 8.065293443389237, storm: 6.1402486632578075 } as const;
 export function cz5bStormNumbers(): { quiet: number; storm: number } {
   return CZ5B_STORM_DAYS;
 }

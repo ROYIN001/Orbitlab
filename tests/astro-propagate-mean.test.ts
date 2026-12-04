@@ -11,10 +11,17 @@
  * - The sixteen mean cases that come down: the lifetime within 0.02 % of today's plus the case's noise floor
  *   (tests/fixtures/astro/evidence/wo-lifetimes/tables.txt, Table 2, last column, in per cent, written here as
  *   literals). M08, which stays up: the end semi-major axis within 0.05 m and the node within 0.05° of today's.
- * - M17, the ballistic fit: within 1e-4 relative of today's 0.009366074979 m²/kg (Table 1). It reads the measured
+ * - M17, the ballistic fit: within 1e-4 relative of today's 0.009185425276 m²/kg (Table 1 gave 0.009366074979). It reads the measured
  *   activity from its home after Task 3 (src/orbit/solar-activity.ts), so it fails until Task 3 has moved the
  *   loaders and switched ballistic.ts.
  * - C01 and C02 (Cowell): run and printed for the re-record table, not asserted.
+ *
+ * RE-RECORDED 2026-12-04 by PA-P (the mean-element fix of the S20 audit follow-up; the owner's signature of
+ * docs/development/reports/PA-P-rerecord-2.md, rows 1 to 18, measured on the frozen source `8fbfc50`): "today's"
+ * answers of the seventeen mean cases in lifetimes.json are now PA-P's (the sixteen lifetimes move by −21.65 % to
+ * +13.74 % from the base commit's; M08's end state by −12.06 m and 27.19° of node, J2's second-order node rate over
+ * 25 years), and M17's B is 0.009185425276 m²/kg (−1.929 % from 0.009366074979). The bounds are unchanged. C01 and
+ * C02 are as recorded before.
  */
 import { describe, expect, it } from 'vitest';
 import { propagate } from '../src/astro/propagate';
@@ -53,13 +60,23 @@ const byId = (id: string): StoredCase => {
 };
 const v3 = (a: number[]): V3 => [a[0], a[1], a[2]];
 
+/**
+ * What each stored request's state is (S20-audit-followup §3.2, PA-P Task 2): the design, lifetime-search and
+ * element-set requests hand a Kepler state of mean elements; M11 (the lifetime dialog's hand-off), M18 (a state
+ * after a burn), C01 and C02 (SGP4's output) a physical one.
+ */
+const NATURE: Record<string, 'osculating' | 'mean'> = {
+  M01: 'mean', M02: 'mean', M03: 'mean', M04: 'mean', M05: 'mean', M06: 'mean', M07: 'mean', M08: 'mean', M09: 'mean', M10: 'mean',
+  M12: 'mean', M13: 'mean', M14: 'mean', M15: 'mean', M16: 'mean', M11: 'osculating', M18: 'osculating', C01: 'osculating', C02: 'osculating',
+};
+
 /** The stored request through the front: epoch as Jd2 (UTC), state as TEME, no `eop`, no `tolerance`. */
 function run(c: StoredCase): Result {
   const { r0, v0, jd0, options } = c.request;
   const activity = FIXTURE.activities[options.forces.activity];
   if (!activity) throw new Error(`${c.id}: no activity ${options.forces.activity}`);
   return propagate(v3(r0), v3(v0), jd2(jd0), {
-    method: options.method, duration: options.duration, samples: options.samples, untilDown: options.untilDown,
+    method: options.method, state: NATURE[c.id], duration: options.duration, samples: options.samples, untilDown: options.untilDown,
     forces: { ...options.forces, activity }, spacecraft: { ...options.spacecraft },
   });
 }
@@ -115,8 +132,8 @@ describe('W-O propagator, the front, on the lifetime cases (S20-WO §7, Task 1)'
       measuredActivity(HISTORY, null).series,
     );
     expect(B).not.toBeNull();
-    console.log(`M17 B ${B!.toFixed(12)} m^2/kg against today's 0.009366074979: ${(B! / 0.009366074979 - 1).toExponential(3)} relative`);
-    expect(Math.abs(B! / 0.009366074979 - 1)).toBeLessThanOrEqual(1e-4);
+    console.log(`M17 B ${B!.toFixed(12)} m^2/kg against today's 0.009185425276: ${(B! / 0.009185425276 - 1).toExponential(3)} relative`);
+    expect(Math.abs(B! / 0.009185425276 - 1)).toBeLessThanOrEqual(1e-4);
   });
 
   it('C01 and C02, Cowell: printed for the re-record table, not asserted', { timeout: 1_200_000 }, () => {

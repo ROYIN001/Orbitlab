@@ -24,14 +24,27 @@
  * object. The criteria, the selection and the method are unchanged; the test
  * records the counts found, and VALIDATION.md §7 says why the 5-day one fell
  * short.
+ *
+ * RE-RECORDED 2026-12-04 by PA-P (the mean-element fix of the S20 audit
+ * follow-up), on the owner's signature of row 43 of its re-record table
+ * (docs/development/reports/PA-P-rerecord-2.md; this file run once, alone, on
+ * the frozen source `8fbfc50`): 80 of 100 inside at 30 days (it was 81:
+ * Kosmos-2106 SS 14, 21306, is now +25.3 %, outside; the 70 % is still met),
+ * 85 at 10 days and 79 at 5 days as before, so the 5-day criterion stays
+ * recorded as missed (Delta 188 stage 3, 20304, +25.7 %, outside). No B
+ * fitted: 7, 8 and 8, as before. A count that falls, signed by the owner with
+ * that table.
  */
 import { describe, expect, it } from 'vitest';
 import { AGENCY_CRITERIA, AGENCY_OBJECTS, LEADS, predictAgencyWay, quantile, type AgencyPrediction, type Lead } from '../fixtures/reentry/agencies';
 
 const results: Record<Lead, { name: string; p: AgencyPrediction }[]> = { '30': [], '10': [], '5': [] };
 
-/** Found on the first run, 2026-09-27: objects inside, objects with no B fitted (all in eccentric orbits but Kosmos-2244 at 30 days). */
-const FOUND: Record<Lead, { inside: number; noB: number }> = { '30': { inside: 81, noB: 7 }, '10': { inside: 85, noB: 8 }, '5': { inside: 79, noB: 8 } };
+/**
+ * Found on the first run, 2026-09-27: objects inside, objects with no B fitted (all in eccentric orbits but Kosmos-2244 at 30 days).
+ * Re-recorded by PA-P, 2026-12-04 (header): 80 inside at 30 days, where the first run found 81; the other five figures are the first run's.
+ */
+const FOUND: Record<Lead, { inside: number; noB: number }> = { '30': { inside: 80, noB: 7 }, '10': { inside: 85, noB: 8 }, '5': { inside: 79, noB: 8 } };
 
 const pct = (x: number): string => `${(100 * x).toFixed(1)} %`;
 
@@ -65,7 +78,7 @@ describe('re-entries predicted the agencies\' way, 1985–2004 (P2.5)', () => {
     // fixed before: at least 80 % at 5 and 10 days, 70 % at 30 days. Met at 30 and 10 days; missed
     // at 5 days (79 %), recorded as missed
     expect(s.fraction >= AGENCY_CRITERIA[lead]).toBe(lead !== '5');
-    // the counts found, recorded after the first run
+    // the counts found, recorded after the first run (30 days: re-recorded by PA-P, header)
     expect(s.inside).toBe(FOUND[lead].inside);
     expect(results[lead].filter((r) => r.p.b === null).length).toBe(FOUND[lead].noB);
   });

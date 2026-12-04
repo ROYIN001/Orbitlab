@@ -48,8 +48,9 @@
  *
  *   | kind     | design measures                                       | tolerance                         |
  *   |----------|-------------------------------------------------------|-----------------------------------|
- *   | closed   | sat.mass, .powerMargin, .batteryDod, .dvMargin,       | 1e-9 relative, at least 1e-12     |
+ *   | closed   | sat.mass, .powerMargin, .batteryDod,                  | 1e-9 relative, at least 1e-12     |
  *   |          | .linkMargin, .gsd, .swath, .wheelMargin, .torquerDipole |                                 |
+ *   | drag     | sat.dvMargin (its own kind since 2026-12-04, below)   | 1e-4 relative, at least 1e-12     |
  *   | eclipse  | sat.eclipseMax                                        | 2e-4 min                          |
  *   | revisit  | sat.revisitMax                                        | 1e-7 d                            |
  *   | contact  | sat.dataPerDay                                        | 1e-6 relative, at least 1e-12     |
@@ -69,6 +70,31 @@
  * flight record are as written in 2026-10. The table is not loosened; whether
  * sat.dvMargin should have a tolerance of its own is a separate question,
  * after W-O.
+ *
+ * A MISS RECORDED BY PA-P, 2026-12-04 (the mean-element fix of the S20 audit
+ * follow-up; the owner's signature of rows 39 and 40 of
+ * docs/development/reports/PA-P-rerecord-2.md, measured on the frozen source
+ * `8fbfc50`): the same record now differs on two criteria, and W-O's figures
+ * above are no longer the fixture's. Its sat.lifetime, the mean-element
+ * method's, re-checks as 19.468 yr against the 18.051 yr recorded in 2026-10:
+ * +7.853 %, 79 times its 0.1 %, so that criterion is `differs` where it was
+ * `match`. Its sat.dvMargin re-checks as 33.223 m/s against the recorded
+ * 31.894: +4.168 %, because the Δv kept for drag reads the air where the
+ * orbit is under J2, not on the mean ellipse (`differs`, as since W-O). The
+ * record's status (`differs`), its verdict (pass) and the counts are
+ * unchanged. Only those two criteria's re-checked value, tolerance and status
+ * were re-recorded in expected.json; the results file, the scenario and every
+ * other entry are as they were.
+ *
+ * THE TABLE CHANGED ON 2026-12-04, on the owner's signature (item 6 of
+ * section 6 of that table; docs/DECISIONS.md of that day), in one row:
+ * sat.dvMargin has a kind of its own, `drag`, held to 1e-4 relative where
+ * the closed kind's 1e-9 held it, because the Δv kept for drag reads the air
+ * at the place the Earth-orientation table gives, and that table is refreshed
+ * at each deploy (src/lessons/recheck.ts argues the figure). The journey
+ * carries the same row. In expected.json only that criterion's tolerance
+ * changed with it (3.32e-8 → 3.32e-3 m/s); its status stays `differs`, the
+ * recorded 31.894 m/s being 4.168 % from the re-checked 33.223.
  *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
@@ -107,11 +133,11 @@ const TOLERANCE = {
 // DESIGN TOLERANCE BEGIN — the design table above, as data; the journey carries the same text
 const DESIGN_TOLERANCE = {
   "kinds": {
-    "closed": { "rel": 1e-9, "abs": 1e-12 }, "eclipse": { "abs": 2e-4 }, "revisit": { "abs": 1e-7 },
+    "closed": { "rel": 1e-9, "abs": 1e-12 }, "drag": { "rel": 1e-4, "abs": 1e-12 }, "eclipse": { "abs": 2e-4 }, "revisit": { "abs": 1e-7 },
     "contact": { "rel": 1e-6, "abs": 1e-12 }, "lifetime": { "rel": 1e-3 }, "flag": { "abs": 0 }
   },
   "measures": {
-    "sat.mass": "closed", "sat.eclipseMax": "eclipse", "sat.powerMargin": "closed", "sat.batteryDod": "closed", "sat.dvMargin": "closed",
+    "sat.mass": "closed", "sat.eclipseMax": "eclipse", "sat.powerMargin": "closed", "sat.batteryDod": "closed", "sat.dvMargin": "drag",
     "sat.linkMargin": "closed", "sat.dataPerDay": "contact", "sat.gsd": "closed", "sat.swath": "closed", "sat.revisitMax": "revisit",
     "sat.lifetime": "lifetime", "sat.wheelMargin": "closed", "sat.disposal25y": "flag", "sat.torquerDipole": "closed"
   }
@@ -228,7 +254,8 @@ describe('the re-check fixtures (T02)', () => {
     const tool = createLessonTools(host()).find((x) => x.name === 'check_results')!;
     expect(tool.annotations.readOnlyHint).toBe(true);
     const out = JSON.parse(JSON.stringify(await tool.execute({ results: [results], lessons: scenario, names: [RESULTS_NAME] }))) as ResultsCheck & { counts: Record<string, number>; lessonFileIssues: string[] };
-    // W-O's recorded miss (header): the imager's sat.dvMargin, 1.65e-9 relative against its 1e-9
+    // the recorded misses (header): the imager's sat.dvMargin since W-O, and since PA-P its sat.lifetime too (+7.853 %
+    // against its 0.1 %) with sat.dvMargin at +4.168 %; one record differs, as before
     expect(out.counts).toEqual({ match: 3, borderline: 2, differs: 1, cannotRefly: 0 });
     expect(out.lessonFileIssues).toEqual([]);
     expect(misses(out, expected)).toEqual([]);

@@ -47,7 +47,7 @@ describe('R3.1 design reference', () => {
 
 describe('R3.1 the hand-off carries the design and its revision', () => {
   const base = () => JSON.parse(JSON.stringify(handoffFromState({ r: { x: 7e6, y: 0, z: 0 }, v: { x: 0, y: 7546, z: 0 }, jd: 2461318.5,
-    spacecraft: { mass: 1000, area: 4, cd: 2.2, cr: 1.3, kind: 'earthObs', propulsion: null }, label: 'test' })));
+    spacecraft: { mass: 1000, area: 4, cd: 2.2, cr: 1.3, kind: 'earthObs', propulsion: null }, label: 'test', elements: 'mean' })));
   const ref = designRefFor('satellite', { name: 'Bird', recordId: 'd1', design }, 'sat-1', record);
 
   it('reads a hand-off without one as before, and one with one with it', () => {

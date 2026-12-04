@@ -23,7 +23,21 @@
  *   unscreened counts, which stay the result of record.
  * - **NAPA-2** (src/data/napa2.ts): its lifetime from its first element set
  *   within 25 %, as a tumbling box of its published size and mass (met,
- *   +8 %) and with B fitted to that set's decay (missed, −28 %).
+ *   +18 %) and with B fitted to that set's decay (missed, −29 %).
+ *
+ * KNOWN MISSES, PINNED BY NAME (PA-P, the mean-element fix of the S20 audit
+ * follow-up; the owner's signature of
+ * docs/development/reports/PA-P-rerecord-2.md, rows 20 to 22, 2026-12-04):
+ * the size arm's counts inside the window FELL with PA-P's mean-element
+ * method. 31 of 66 (33 before), 27 of 58 near-circular (29); screened, 30 of
+ * 61 (32) and 26 of 55 near-circular (28); by the mass's flag, [43, 25] and
+ * [23, 6] ([43, 26] and [23, 7]). Twelve stages changed side, seven out and
+ * five in (the table's first edition, section 2.3, names them). Unchanged: 4
+ * of 8 transfer orbits, 5 of 8 within 25 % of the day, H3 F4 stage 2 up, the
+ * fitted arm's 14, 13, 7 and 12, 12, 6. The counts are findings, not
+ * criteria; each is held exactly, so the test fails if a count rises again
+ * or falls further. NAPA-2's figures above are that table's row 23
+ * (+18.41 % and −28.99 %; +8.05 % and −27.85 % before PA-P).
  */
 import { describe, expect, it } from 'vitest';
 import spheres from './fixtures/space-weather/spheres.json';
@@ -115,8 +129,11 @@ describe('the rocket stages of 2023–2025, from their first element sets (P2.5)
     // Long March third stages (8 400 kg against 2 800 kg), all four in transfer orbits
     expect(stages.stages.filter((s) => s.massFrom === 'DryMass' && s.gcat.mass !== s.gcat.dryMass).length).toBe(4);
     // found, and recorded after the run: 33 of 66 inside the window, 29 of 58 near-circular, 4 of 8
-    // transfer orbits — the same counts with either mass column
-    expect(res.filter((x) => inside(x.p, x.actual)).length).toBe(33);
+    // transfer orbits — the same counts with either mass column.
+    // Known miss (PA-P, header): 31 of 66 since PA-P's mean-element method, 27 of 58 near-circular; 4 of 8 as before
+    expect(res.filter((x) => inside(x.p, x.actual)).length, 'known miss (PA-P): 31 of 66 inside the window (33 before PA-P)').toBe(31);
+    expect(res.filter((x) => !x.eccentric).length).toBe(58);
+    expect(res.filter((x) => !x.eccentric && inside(x.p, x.actual)).length, 'known miss (PA-P): 27 of 58 near-circular inside (29 before PA-P)').toBe(27);
     const transfer = res.filter((x) => x.eccentric);
     expect(transfer.length).toBe(8);
     expect(transfer.filter((x) => inside(x.p, x.actual)).length).toBe(4);
@@ -187,12 +204,13 @@ describe('the rocket stages of 2023–2025, from their first element sets (P2.5)
       { name: 'Electron 77 Stage 2', why: ['a'] },
     ]);
     const kept = (x: (typeof list)[number]): boolean => screen(x).length === 0;
-    // the size arm, screened, beside the unscreened 33 of 66 (29 of 58, 4 of 8)
+    // the size arm, screened, beside the unscreened 31 of 66 (27 of 58, 4 of 8).
+    // Known miss (PA-P, header): 30 of 61 and 26 of 55 since PA-P's mean-element method (32 and 28 before)
     const size = sizes().filter(kept);
     expect(size.length).toBe(61);
-    expect(size.filter((x) => inside(x.p, x.actual)).length).toBe(32);
+    expect(size.filter((x) => inside(x.p, x.actual)).length, 'known miss (PA-P): 30 of 61 screened inside (32 before PA-P)').toBe(30);
     expect(size.filter((x) => !x.eccentric).length).toBe(55);
-    expect(size.filter((x) => !x.eccentric && inside(x.p, x.actual)).length).toBe(28);
+    expect(size.filter((x) => !x.eccentric && inside(x.p, x.actual)).length, 'known miss (PA-P): 26 of 55 screened near-circular inside (28 before PA-P)').toBe(26);
     expect(size.filter((x) => x.eccentric && inside(x.p, x.actual)).length).toBe(4);
     // the fitted arm, screened, beside the unscreened 7 inside of 13 predicted (14 fitted)
     const fit = fits().filter(kept);
@@ -204,12 +222,13 @@ describe('the rocket stages of 2023–2025, from their first element sets (P2.5)
   it('splits the size arm by whether GCAT\'s mass is its own estimate: the finding', () => {
     // GCAT's "?" flag: "an estimate, hopefully good to about 20 percent"; the split is reported, nothing
     // refitted. Found: 26 of the 43 estimated masses inside, 7 of the 23 unflagged (the Soyuz Blok-I and
-    // the Long March 2F stage 2 among them, early by 10 to 65 %)
+    // the Long March 2F stage 2 among them, early by 10 to 65 %).
+    // Known miss (PA-P, header): 25 of the 43 and 6 of the 23 since PA-P's mean-element method
     const res = sizes();
     const estimate = res.filter((x) => x.s.gcat[x.s.massFrom === 'DryMass' ? 'dryFlag' : 'massFlag'] === '?');
     const other = res.filter((x) => !estimate.includes(x));
-    expect([estimate.length, estimate.filter((x) => inside(x.p, x.actual)).length]).toEqual([43, 26]);
-    expect([other.length, other.filter((x) => inside(x.p, x.actual)).length]).toEqual([23, 7]);
+    expect([estimate.length, estimate.filter((x) => inside(x.p, x.actual)).length], 'known miss (PA-P): 25 of the 43 estimated masses inside (26 before PA-P)').toEqual([43, 25]);
+    expect([other.length, other.filter((x) => inside(x.p, x.actual)).length], 'known miss (PA-P): 6 of the 23 others inside (7 before PA-P)').toEqual([23, 6]);
   }, 600_000);
 });
 
@@ -261,11 +280,12 @@ describe('NAPA-2 (P2.5)', () => {
     expect(Math.abs((p.jd! - p.from) / actual - 1)).toBeLessThan(0.25);
   }, 60_000);
 
-  it('with B fitted to its first set\'s decay comes down 28 % early: the finding', () => {
+  it('with B fitted to its first set\'s decay comes down 29 % early: the finding', () => {
     const b = ballisticFromDecayRate(el, measured);
     expect(b).not.toBeNull();
     const p = predictReentry(el, craftOfB(b!), measured, 3000);
     // fixed before: within 25 %; found −27.9 %; this bound records it, set after the run
+    // (−28.99 % with PA-P's mean-element method, PA-P-rerecord-2.md, row 23: 1.01 points inside the −30 % end)
     const err = (p.jd! - p.from) / actual - 1;
     expect(err).toBeLessThan(-0.25);
     expect(err).toBeGreaterThan(-0.3);

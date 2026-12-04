@@ -10,6 +10,7 @@
  */
 import { propagate, type Activity, type Spacecraft } from '../astro/propagate';
 import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import { ballisticFromDecayRate, ballisticFromSets, craftOfB } from './ballistic';
 import { reentryOf, reentryRun, type Reentry } from './reentry';
 import type { ElementSet } from './tle';
@@ -47,7 +48,7 @@ export function predictFromRequest(req: ReentryRequest, onProgress: (fraction: n
     craft = craftOfB(b);
   }
   const run = reentryRun(latest, craft, req.activity, req.horizonDays);
-  return { b, reentry: reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, onProgress })) };
+  return { b, reentry: reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, eop: tableEop, onProgress })) };
 }
 
 /** Predict in a worker; resolves with the answer. */

@@ -20,7 +20,8 @@
  * each function to the published figure the map names (V-V1–V-V4).
  */
 import { G0, GEO_ALTITUDE, MU_EARTH, R_EARTH } from '../physics/constants';
-import { dragRates, indicesOver, type Activity, type ForceModel, type Spacecraft } from '../astro/propagate';
+import { dragRates, indicesOver, type Activity, type EopAt, type ForceModel, type Spacecraft } from '../astro/propagate';
+import { tableEop } from './eop-table';
 import { jd2 } from '../astro/base/time';
 import { deltaVAvailable, type Craft } from './budget';
 import type { Orbit } from './kepler';
@@ -124,7 +125,9 @@ export function nsskPerYear(di: number): number {
  * a year: μ·|ȧ|/(2a²·v_p)·1 year, with ȧ the drag rate of the semi-major
  * axis the lifetime propagator itself uses (`dragRates` in
  * src/astro/propagate/front.ts: NRLMSISE-00 at each point of the
- * revolution, the air turning with the Earth), and v_p = √(μ(1+e)/(a(1−e)))
+ * revolution, each point moved along its radius by J2's first-order
+ * short-period term, since `o` holds mean elements and J2 is on, the air
+ * turning with the Earth), and v_p = √(μ(1+e)/(a(1−e)))
  * the speed at perigee. On a circle v_p = v = √(μ/a) and it is (v/2a)·|ȧ|.
  *
  * Why that is the make-up: a small push along the motion at speed v raises a
@@ -151,7 +154,7 @@ export function nsskPerYear(di: number): number {
  * R05, docs/VALIDATION.md §6) and the drag area's (a tumbling mean,
  * src/design/satellite-area.ts) both go straight into it.
  */
-export function dragMakeupPerYear(o: Orbit, sc: Spacecraft, activity: Activity): number {
+export function dragMakeupPerYear(o: Orbit, sc: Spacecraft, activity: Activity, eop: EopAt = tableEop): number {
   finite('a', o.a, R_EARTH);
   finite('e', o.e, 0);
   if (!(o.e < 1)) throw new RangeError(`e must be below 1, a closed orbit, to be held: ${o.e}`);
@@ -161,7 +164,7 @@ export function dragMakeupPerYear(o: Orbit, sc: Spacecraft, activity: Activity):
   finite('cd', sc.cd, 0);
   const forces: ForceModel = { j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity };
   const el = { a: o.a, e: o.e, i: o.i, raan: o.raan, argp: o.argp, M: o.m0 };
-  const { da } = dragRates(el, jd2(o.jd0), forces, sc, indicesOver(activity, o.jd0, o.jd0 + YEAR / 86400));
+  const { da } = dragRates(el, jd2(o.jd0), forces, sc, indicesOver(activity, o.jd0, o.jd0 + YEAR / 86400), eop);
   const vp = Math.sqrt((MU_EARTH * (1 + o.e)) / (o.a * (1 - o.e)));
   return (MU_EARTH / (2 * o.a * o.a * vp)) * Math.abs(da) * YEAR;
 }
