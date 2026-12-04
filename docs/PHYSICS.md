@@ -2974,7 +2974,18 @@ replaced src/physics/propagator/, now deleted.
   linearly, the Sun and the Moon by cubic Hermite on their positions and velocities
   (src/astro/propagate/environment.ts). A caller of the core may ask for it computed exactly at
   every call instead (`environment: 'exact'`); on PF-16's `station` and `geostationary` at level D
-  the two end 1.8·10⁻⁵ m and 9.8·10⁻⁶ m apart.
+  the two end 1.8·10⁻⁵ m and 9.8·10⁻⁶ m apart. Two limits of the base's frames are stated here,
+  with the figures of the audit of 2026-12-02 (M4), and not repaired: a change of code waits until
+  W-L has merged, because W-L's plan cites the file line by line (S20-audit-followup.md §1). First,
+  the velocity turned into the Earth-fixed frame (`gcrfToItrfState`) takes the Earth's rotation at
+  the constant rate 7.292115146706979·10⁻⁵ rad/s and leaves out the rate of precession and
+  nutation. That leaves an error of about 10⁻¹¹ s⁻¹ times the radius. The audit measured
+  7.3·10⁻⁵ m/s at 7,000 km and 4.4·10⁻⁴ m/s at 42,164 km. PA-T's check (tests/astro-frames.test.ts,
+  against the module's own position turn differenced over 1 s) finds 8.2·10⁻⁵ and 4.7·10⁻⁴ m/s at
+  worst, under its bound of 1.5·10⁻¹¹ s⁻¹ times the radius. Second, no range of dates is enforced,
+  while the IAU 2000B chain departs from the full IAU 2006/2000A one as the date moves away from
+  the present. The audit gives 0.84 mas against the full chain without a date, and 1.03 mas by
+  2060, 2.69 mas in 1900 and 5.42 mas in 2150. These are the audit's figures, not measured again.
 - **Gravity**: EGM2008 (tide free, fully normalised; Pavlis, Holmes, Kenyon and Factor, for the
   NGA) to degree and order 20, with the field's own GM, 3.986004415·10¹⁴ m³/s², and radius,
   6,378,136.3 m. The coefficients are those of ICGEM's `EGM2008.gfc`, copied with their digits
@@ -2985,11 +2996,16 @@ replaced src/physics/propagator/, now deleted.
   without C̄₂₀; neither, the central term. That box therefore means the field beyond J2, to degree
   and order 20, not J3 and J4 alone, and its label says so ("Pear shape and beyond (the field
   beyond J2, to degree and order 20)"). Until W-O the field was the zonal J2, J3 and J4 of EGM96.
+  The field is the tide-free one, and no tide is modelled: not the permanent tide (the Earth's
+  lasting deformation by the Sun and the Moon), whose term the audit of 2026-12-02 (M5) puts at up
+  to about 2.3·10⁻⁷ m/s² at 300 km, and not the solid-Earth or ocean tides. No tide is built
+  without the owner's decision.
   That mapping is the Cowell method's. In the mean method the J2 box switches J2's secular rates
   of the first and second order, the conversion of the starting state and the radius term in the
   drag; the "J3, J4" box switches the averaged rates of the field's zonal terms of degree 3 to 20
-  and no tesseral term ("Mean elements", below). The label does not say this; a wording is drafted
-  for the owner in docs/development/reports/PA-P-texts.md.
+  and no tesseral term ("Mean elements", below). The label does not say this. The owner chose on
+  2026-12-04 to leave it as it is (form B of docs/development/reports/PA-P-texts.md); the note
+  beside the method menu (`life.methodNote`) says it instead.
 - **Drag**: −½ ρ C_D (A/m) |v_r| v_r with the air turning with the Earth about the Earth-fixed z
   axis at the base's rate, 7.292115146706979·10⁻⁵ rad/s (ω × r formed in the Earth-fixed frame and
   turned back). ρ is NRLMSISE-00's effective mass density for drag (GTD7D, the anomalous oxygen
@@ -3302,7 +3318,13 @@ the re-entry lines — stay a radius less 6,378,137 m. `groundTrack()` (src/orbi
 returns the geocentric latitude, since its one reader, src/orbit/coverage.ts, works in spherical
 geometry (its height is the state's, geodetic), and the sky view's catalogue dots
 (`skyPositions`, src/orbit/real-sky.ts), redrawn every frame, stay geocentric. The longitude is
-as before.
+as before. One Orbit screen therefore shows three heights (the audit of 2026-12-02, M6):
+- the geodetic height of the live readouts;
+- the radius less 6,378,137 m, for perigee, apogee and the re-entry lines;
+- inside the drag, the geodetic height of the Earth-fixed position, at which NRLMSISE-00's density
+  is read (§9.3, *Drag*).
+
+The first two differ by about 21.4 km × sin²(latitude).
 
 ## 10. Assumptions and limitations
 
