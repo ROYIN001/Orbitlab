@@ -2584,7 +2584,12 @@ The estimate still holds there:
 
 All figures are printed. The test reads the length from the core's change at k = 0.
 
-**The limit, named**: "the eccentricity vector's direction on a near-circular orbit under strong drag is first-order in the step; 3.7 % of the vector's change at the default step on the 550 km, 20 m² case (4.34e-5 of 1.183e-3); a quarter step moves lifetimes by 0.16 % at most (the implementer's figure, to be checked by the reviewer)." I have not measured the 0.16 %.
+**The limit, named**: "the eccentricity vector's direction on a near-circular orbit under strong drag is first-order in the step; 3.7 % of the vector's change at the default step on the 550 km, 20 m² case (4.34e-5 of 1.183e-3); ~~a quarter step moves lifetimes by 0.16 % at most (the implementer's figure, to be checked by the reviewer)~~." I have not measured the 0.16 %.
+**Corrected in Task 9**, from the Task 8 re-review's finding 2. The struck clause holds only for the 34 lifetimes it was measured on: P4, P12, Z1 and Z8, where the reviewer finds 0.160 %. As a general statement it was understated. Where the method's five-day cap on the step binds, a quarter step does not show the error. **On multi-year lifetimes the step's own error is up to about 0.7 %**:
+- the reviewer, at a sixteenth of the step: sun-synchronous 600 km, 10.6 years, −0.74 %; 500 km at 98°, 3.5 years, −0.68 %;
+- the same at 0d6ed6a, so it is older than this package;
+- I verified the second myself through `meanStepLoss`: 1,293.385 d at the default step, 1,290.790 d at a quarter (−0.20 %), 1,284.648 d at a sixteenth (**−0.676 %**); 6 s.
+The named limit therefore reads: "the eccentricity vector's direction on a near-circular orbit under strong drag is first-order in the step; 3.7 % of the vector's change at the default step on the 550 km, 20 m² case; a quarter step moves the 34 lifetimes of P4, P12, Z1 and Z8 by 0.16 % at most; on multi-year lifetimes the step's error is up to about 0.7 % (sun-synchronous 600 km, 10.6 years: −0.74 %; 500 km at 98°, 3.5 years: −0.68 %, at a sixteenth of the step), older than this package."
 
 **What the run will show.** Point 1 already ran the module at 0.00125 and at the default, so these bounds were written knowing those figures: (a) at 0.002 to 0.127, and (b) on the 550 km circle at 0.27 and 0.25, on the 450 km circle at 0.144 and 0.085, and on the node at 0.007. The bounds follow the ruling's rule and were not chosen from those figures; the run below confirms them in the test.
 
@@ -2653,3 +2658,82 @@ The eight lifetimes from the first-revolution states, counted from the first ins
 - The step probe: 1 s.
 - Two runs of the two files: 270 s and 249 s.
 - P8: 18 s.
+
+#### What Task 8's checks do not show (the re-review's notes 3 and 4, recorded in Task 9)
+
+- **P8 is an easy set** for what Tasks 5 to 7 repaired: five near-circular orbits at 350 km, with lifetimes of 28 to 49 days. The method before those tasks (0d6ed6a) already gave −0.03, −0.02, −0.32, +0.04 and −0.74 % on it (the reviewer's figures). P8 confirms the ordinary regime independently, against Orekit with the Sun and the Moon. It says nothing of the critical inclination or of multi-year lifetimes.
+- **Z11's default-step form allows 10 % of the vector's change where the method delivers 0.9 to 2.7 %.** It is a regression guard, and it still catches the zeroed and the flipped turning at 2.3 to 15.8 times its bound (the reviewer's figures). The fine-step form is the one that judges.
+
+## Task 9: the method under very strong drag (a known limit, pending the owner's decision), and the step's error stated correctly
+
+> The reference author's part, on 2026-12-04, at 104aca0, with the source frozen at its 287c81f state (front.ts not opened). Tests, fixtures, generators and this report only. The independent re-review of Task 8 passed it with two findings about the step, both older than Tasks 5 to 8 (present at 0d6ed6a).
+
+### Finding 1: very strong drag, recorded as a known limit
+
+The re-review found that the mean method can stall just above the re-entry line under very strong drag and return a wrong lifetime and a meaningless last state. Its cause, as the reviewer gives it and which I do not confirm in the source: the 60 s floor of the step overshoots below the ground, where the density is nil. Whether this is repaired before the merge or named as a limit is the owner's decision, which has been asked for. Either way, the record below lets it become an acceptance check without new reference runs.
+
+**(a) The Cowell references.** `tests/fixtures/astro/propagate/make_strongdrag.mjs` writes `strongdrag.json`, at 104aca0.
+- The cases: a 600 km circle (e 0, node 0, mean anomaly 0; TEME of JD 2460389.5 + 0.5) at 0.5°, 28.5°, 51.6° and 98°, at 0.3, 1 and 3 m²/kg (30, 100 and 300 m² on 100 kg), C_D 2.2.
+- The method: the front's Cowell method (`untilDown`), with j2, j3j4 and drag on, ECSS moderate activity.
+- Added: the reviewer's two stalled cases, exactly as its probes made them (e 0.0005, a = (R + h) / (1 − e)):
+  - 600 km, 0.5°, 100 m²; the mean method over 30 years with 600 samples;
+  - 500 km, 0.5°, 200 m²; 400 days with 50 samples.
+- The runs take 1 to 26 s each; **43 s of wall time** on four processes for the fourteen.
+
+**(b) The mean method**, through the public options only, from the same osculating state, at the default step, a half and a quarter of it (`meanStepLoss` 0.005, 0.0025, 0.00125). "Physical": every sample finite, a above the Earth's radius, 0 ≤ e < 1. Measured in a scratch probe, and printed again by the record below.
+
+| Case | Cowell | mean, default (steps; samples physical) | a half | a quarter |
+|---|---|---|---|---|
+| 0.5°, 0.3 m²/kg | 128.625 d | 129.146 d +0.40 % (404; all) | 129.063 d +0.34 % (731; 1 not) | 129.115 d +0.38 % (1,310; all) |
+| 28.5°, 0.3 | 138.481 d | 138.899 d +0.30 % (415; all) | 138.971 d +0.35 % (749; all) | 138.724 d +0.18 % (1,342; 1 not) |
+| 51.6°, 0.3 | 150.228 d | 150.700 d +0.31 % (439; all) | 150.351 d +0.08 % (786; all) | 150.166 d −0.04 % (1,396; all) |
+| 98°, 0.3 | 140.109 d | 139.540 d −0.41 % (461; all) | 139.695 d −0.30 % (820; all) | 140.230 d +0.09 % (1,454; all) |
+| 0.5°, 1 | 32.736 d | 32.817 d +0.25 % (328; all) | 32.823 d +0.27 % (584; all) | 32.822 d +0.26 % (1,029; all) |
+| 28.5°, 1 | 35.061 d | 35.057 d −0.01 % (340; all) | 35.119 d +0.17 % (605; all) | 35.120 d +0.17 % (1,066; all) |
+| 51.6°, 1 | 37.761 d | 37.910 d +0.40 % (359; **1 not**, last a 6,082 km) | 37.763 d +0.01 % (636; 1 not) | 37.773 d +0.03 % (1,118; 1 not) |
+| 98°, 1 | 36.035 d | 36.010 d −0.07 % (366; all) | 36.007 d −0.08 % (646; all) | 36.001 d −0.09 % (1,129; all) |
+| 0.5°, 3 | 11.246 d | 11.269 d +0.20 % (275; **1 not**, last a −1,832,466 km) | 11.268 d +0.20 % (482; 1 not) | 11.267 d +0.18 % (833; all) |
+| 28.5°, 3 | 12.037 d | 12.047 d +0.08 % (281; **1 not**, last a 6,036 km) | 12.045 d +0.07 % (492; 1 not) | 12.045 d +0.06 % (850; 1 not) |
+| 51.6°, 3 | 13.114 d | 13.104 d −0.07 % (289; **1 not**, last a −9,931 km) | 13.104 d −0.08 % (505; all) | 13.103 d −0.08 % (873; all) |
+| 98°, 3 | 12.175 d | 12.154 d −0.17 % (295; all) | 12.150 d −0.20 % (514; all) | 12.150 d −0.20 % (886; all) |
+| **reviewer: 600 km, 0.5°, 100 m², e 0.0005** | 34.409 d | **71.813 d, +108.7 % (54,048 steps; last a −868,814 km)** | 34.502 d +0.27 % (587) | 34.502 d +0.27 % (1,035) |
+| **reviewer: 500 km, 0.5°, 200 m², e 0.0005** | 3.671 d | **not down in 400 days** (570,965 steps; stuck at a perigee of 122 km) | 3.667 d −0.11 % (421) | 3.667 d −0.11 % (709) |
+
+**What this shows:**
+- **None of my twelve cases stalls.** At the default step every one is within 0.41 % of the Cowell method, including the 1 m²/kg case at 0.5°. That case differs from the reviewer's only by e 0 against 0.0005 (and the mean method's duration and samples). **The stall is that sensitive.**
+- **The reviewer's two cases stall exactly as it found:**
+  - On the 600 km case the default step's answer is **wrong by a factor of 2.09** (71.813 against 34.409 d, in 54,048 steps), with a last state that has a = −868,814 km.
+  - The 500 km case **never comes down** at the default step (400 days and 570,965 steps, 7 minutes of machine time), against 3.671 d.
+  - **The half step is right on both** (+0.27 % and −0.11 %), as is the quarter step.
+- **A second, milder defect, which the twelve show:** on four of them (51.6° at 1 m²/kg; 0.5°, 28.5° and 51.6° at 3 m²/kg) the lifetime is right but the last sample is not physical: a below the Earth's radius, or negative, down to −1.8e6 km. This happens at the half step too on some, so it is not only the default step's. It is the "meaningless last state" of the reviewer's finding, without the stall.
+
+**(c) The record**, in `tests/astro-propagate-nature.test.ts`: the case **"known limit (PA-P): the mean method under very strong drag"**, over the fourteen cases. Each case's run at three steps is printed. What it asserts:
+- **'behaves'** (eight cases): the default step within 3 % of the Cowell method, and every sample physical.
+- **'last sample unphysical'** (four cases): the default step within 3 % of the Cowell method, **and, as today's defect, that a sample is not physical**.
+- **'stalls late'** (the reviewer's 600 km case): **as today's defect, the default step's lifetime is more than 1.5 times the Cowell method's** (today 2.09). The half step is within 3 % of the Cowell method.
+- **'stalls, never down'** (the reviewer's 500 km case, run here to 20 days rather than 400, because the stalled default run costs 17 s to 20 days and 7 minutes to 400; it is stuck at the same 122 km either way): **as today's defect, the default step does not come down.** The half step is within 3 % of the Cowell method.
+
+The assertions marked as today's defect **fail when the behaviour is repaired**, so a repair cannot pass unnoticed: it must be recorded by moving those cases to 'behaves'. They would also fail if an unrelated change moved the stall, which is the record's purpose. The figures above were measured before the record was written; it states them, and it is not a check that was blind to them.
+
+### Finding 2: the step's error, restated
+
+The named limit of Task 8 is corrected in place, credited to the re-review: the 0.16 % holds for the 34 lifetimes it was measured on. On multi-year lifetimes the step's error is up to about 0.7 %, older than this package. I verified the 500 km, 98° figure myself (−0.676 % at a sixteenth of the step, in 6 s of machine time), and quote the sun-synchronous −0.74 % as the reviewer's. At a quarter step that case moves by −0.20 %, more than the 0.16 % of the 34.
+
+### Machine time
+
+- `make_strongdrag.mjs`: 33 s, then 43 s with the two added cases.
+- The scratch probes:
+  - the twelve at three steps: 11 s;
+  - the reviewer's two at three steps: 7 min 20 s, nearly all of it the 500 km stalled run to 400 days;
+  - the 500 km stall at 20 and 400 days: 7 min 40 s;
+  - finding 2's case: 6 s.
+- The two test files: below.
+
+### The run
+
+I ran the two test files once, after everything above was written, and adjusted nothing after the run. `npm run -s typecheck` is clean.
+
+**Both files pass: 29 tests** (the nature file 18: P4 to P8, P10, P12, Z1 to Z11, the known-limit record; the short-period file 11); **390 s**.
+- The known-limit record prints the table of (b) to the digit. Every case's assertion holds as recorded: the eight that behave, the four with an unphysical last sample, the 600 km stall at 2.09 times Cowell, and the 500 km stall not down at 20 days (23,765 steps). The half step is within 3 % on both stalls.
+- Everything else gives the figures of Task 8: Z11 in both forms, P8, and Task 7's ratios.
+- The record adds about 120 s to the nature file, nearly all of it the two stalled default-step runs (38 s and 17 s) and their companions.
