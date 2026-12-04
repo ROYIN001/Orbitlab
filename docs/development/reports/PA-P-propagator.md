@@ -1018,3 +1018,101 @@ Two findings: with a plan active and not adopted, `openLifetime` never read the 
 **The break.** The clear in `setOrbit` removed: `tests/playground-entry-state.test.ts` "setOrbit calls entryStateAfter" fails (1 of 22); nothing else fails, since the guard reads text. Restored.
 
 **Runs.** typecheck clean. Ten files, 110 of 110: orbit-handoff-nature, playground-lifetime-handoff, playground-entry-state (22), eop-table, eop-callers, astro-propagate-short-period, astro-propagate-cowell, astro-propagate-units, architecture, workspace-legacy-readers. astro-propagate-nature: 10 passed, 1 todo. The short-period figures were not compared digit by digit with the earlier section; the tests pass.
+
+## Task 5: the zonals beyond J2, the checks
+
+> Written on 2026-12-03 by the reference author, on `claude/s20-pa-p-s1` at `0d6ed6a`, after the owner's decision "6.ข": the limit near the critical inclination is repaired before the merge, not pinned. Tests, fixtures, generators and this report only. The changed parts of `front.ts` and `short-period.ts` were not opened. Every bound below was written here before anything was run against the module. Every pre-check was made with the Cowell core alone.
+
+### The design (the orchestrating session's ruling, built by Task 5's implementer)
+
+With `forces.j3j4` on, the mean method carries the first-order averaged rates of every zonal of the field from degree 3 to 20 (order 0).
+
+- **How the rates are found.** By numerical quadrature over one revolution of Gauss's variational equations. The zonal acceleration is evaluated on the mean ellipse: the field's own evaluation with its C̄(2,0) and all tesserals left out, less the central term.
+- **How they are written.** For the eccentricity vector, the inclination and the node, so that a circular or equatorial orbit is no singularity.
+- **What they replace.** The analytic J3 rates (`j3Rates`), since J3 is one of the zonals.
+- **The semi-major axis** has no rate from them: the force is conservative.
+- **J2** keeps its analytic secular rates and its short-period radius in the drag. No second-order J2 term is added.
+- **The switch.** The `j3j4` box alone decides it, with J2 on or off, as before.
+
+The reason: at 63.4° J2's perigee rate and J3's forcing vanish together. The perigee then stands still, and the odd zonals beyond J3 move the eccentricity vector secularly. Section 9 measured this as +33.8 % and −30.1 % at perigee 300 km, e = 0.05, and above 5 % from 60° to 67°.
+
+### Z0, the pre-check (Cowell core alone)
+
+`make_zonals.mjs` → `zonals.json` (`z0`), at `0d6ed6a`. The critical orbit of `critical.json`: perigee 300 km, e = 0.05, 63.4°, 100 kg, 1 m², ECSS moderate, from JD 2460389.5 + 0.5. `propagateCowell` was run with NRLMSISE-00 drag and `stop: 'reentry'`. Lifetimes in days, with the wall time of each run:
+
+| field | ω 45° | ω 225° |
+|---|---|---|
+| 2×0 | 587.326 (46 s) | 590.349 (51 s) |
+| 3×0 | 584.727 (53 s) | 593.175 (53 s) |
+| 5×0 | 512.527 (55 s) | 651.994 (65 s) |
+| 7×0 | 441.486 (47 s) | 872.081 (91 s) |
+| 20×0 | 432.287 (49 s) | 830.559 (94 s) |
+| 20×20 | 431.042 (60 s) | 833.744 (106 s) |
+
+What this shows:
+
+- **The zonals carry the effect.** J3 barely moves the lifetime here (−0.4 % and +0.5 %), as the design's reasoning says: at 63.4° its forcing vanishes. J5 moves it by −12 % and +10 %, J7 by a further −14 % and +34 %, and the zonals from 8 to 20 by −2 % and −5 %.
+- **The stop rule is not met.** The tesserals leave +0.29 % (ω 45°) and −0.38 % (ω 225°): 20×0 against 20×20 is well inside 1.5 %, so nothing stopped.
+- **The room for Z1 at 63.4°** is 3 % less those 0.3 to 0.4 %, less whatever a first-order averaged theory leaves to the 20×0 run. The pre-check of §3.1 measured that last part at 0.2 % on a J2-only orbit; on these orbits it cannot be measured before the term exists.
+- **The 20×20 runs** equal `critical.json`'s front runs (431.042 and 833.744 days), as they must.
+
+The generator ran for 13 minutes in all (Z0 about 12, Z2 about 1).
+
+### The checks and their bounds
+
+- **Z1** (`tests/astro-propagate-nature.test.ts`). The ten orbits of `critical.json` (60°, 62°, 63.4°, 65°, 67° at ω 45° and 225°): the mean method from the osculating state against the Cowell method, both with the field beyond J2 on. Bound: **3 % each**, the bound of P4 and P12.
+  - It replaces the case `known limit (PA-P): …` and its printed rows, which are deleted.
+  - **3 % at 63.4° cannot be shown meetable before the term exists**, as P12 (a) could not. Z0 says the zonals alone are within 0.4 % of the whole field there, so the room is what the averaged first-order rates leave over 430 to 830 days of a perigee that is standing still.
+- **Z2**, the zonals by differences, which replaces "J3 by differences" with the same method. Over 30 days without drag: the mean method's [j3j4 on − off] at its last sample (t = 30 d), against the Cowell core's [20×0 − 2×0], averaged over the last revolution (96 instants). The elements are the node, i, e cos ω and e sin ω.
+  - **The orbits:** (a) perigee 350 km, e = 0.02, 51.6°, ω 90°; (b) the critical orbit at ω 45°; (c) a = R + 700 km (R = 6,378,137 m), e = 0.001, 98.19°, ω 90°, near the frozen condition. For (c) "700 km" was read as the semi-major axis less R; the orbit is near-circular either way.
+  - **Bound, per increment:** max(10 % of the increment, 3 × the Cowell side's noise). The noise is the change of the increment when the averaging window is moved back a quarter revolution. An increment under three times its noise is not judged, and is named.
+  - **The Cowell side, measured first** (`zonals.json`):
+
+    | Orbit | node, rad | i, rad | e cos ω | e sin ω |
+    |---|---|---|---|---|
+    | (a) | 1.9241e-3 (noise 1.1e-6) | 1.8740e-5 (1.9e-8) | 8.6672e-4 (3.6e-7) | 1.2786e-3 (9.2e-7) |
+    | (b) | 1.8096e-3 (9.9e-7) | −7.3597e-6 (4.4e-10) | 5.0889e-4 (2.9e-7) | −6.7096e-5 (5.2e-8) |
+    | (c) | −1.0527e-3 (6.3e-7) | 1.2717e-7 (2.2e-9) | −1.1777e-3 (9.4e-8) | 1.2324e-3 (1.2e-6) |
+
+    Each increment is 57 to 16,900 times its noise, so all twelve are judged, each at 10 %. The node's increment is now ten times §9's J3 alone (1.9e-3 against 2.0e-4 rad on (a)). It is mostly J4's secular node rate, which the design carries as one of the zonals.
+- **Z3.** With drag off and j3j4 on, the mean method's semi-major axis after 30 days equals its start within **1 m**, on the three orbits of Z2.
+  - Expected size: zero to rounding if the design gives the zonals no rate in a, as it says.
+  - If the implementer instead integrated Gauss's da equation by quadrature, its average over a revolution of a smooth periodic integrand would be exponentially small in the number of points. With 24 points it would be of the order of 1e-9 of the zonal term's size in a, so micrometres over the 30-day run.
+- **Z4.** Nothing else changes. P1 to P3, P7, P9, P11, and P4, P5, P6, P10 and P12 keep their cases and bounds unchanged. P12 (a) now tests the zonals to 20 against the whole field at 51.6°, at 3 %.
+- **Z5** (printed, not asserted). The mean method's lifetime on the seven P4 orbits and the three P12 orbits, against §9's run with J3 alone, and its wall time on each, the 400 km, 51.6° case included.
+
+**P8, a ruling of the orchestrating session of 2026-12-03, recorded before the held-out lifetimes are opened.** P8's spread bound over the eight first-revolution states is **1.0 %**, not the plan's 0.5 %, for the reason of P5's amendment: the tesseral terms that a J2 theory does not remove. Its first bound, 3 % plus PA-R's bound for the Cowell method, is unchanged. P8 stays an `it.todo`.
+
+### The run
+
+Run once after the bounds above were written, against the module at `0d6ed6a`, which still carries J3 alone. Nothing was adjusted. `npm run -s typecheck` is clean.
+
+**`tests/astro-propagate-short-period.test.ts`: 9 of 9 pass** (unchanged; Z4).
+
+**`tests/astro-propagate-nature.test.ts`: 9 pass, 2 fail as expected, P8 a to-do; 174 s.** P4, P5, P6, P7, P10 and P12 give the figures of §9 unchanged.
+
+**Z1 fails on all ten orbits, as expected before the term exists.** The mean method against the Cowell method:
+
+| i | ω 45° | ω 225° |
+|---|---|---|
+| 60° | −5.15 % | +7.87 % |
+| 62° | −10.36 % | +13.32 % |
+| 63.4° | +33.81 % | −30.05 % |
+| 65° | +22.80 % | −17.60 % |
+| 67° | +5.60 % | −5.91 % |
+
+**Z2 fails on 10 of its 12 increments**, as expected while the mean method carries J3 alone. The mean method's increment less the Cowell core's, against the bound:
+
+| Orbit | node | i | e cos ω | e sin ω |
+|---|---|---|---|---|
+| (a) e = 0.02, 51.6° | −1.72e-3 against 1.92e-4 (fails) | −1.46e-6 against 1.87e-6 (passes) | −5.39e-5 against 8.67e-5 (passes) | −1.75e-4 against 1.28e-4 (fails) |
+| (b) critical, ω 45° | −1.53e-3 against 1.81e-4 (fails) | 7.28e-6 against 7.36e-7 (fails) | −5.00e-4 against 5.09e-5 (fails) | 6.26e-5 against 6.71e-6 (fails) |
+| (c) 700 km, 98.19° | 1.05e-3 against 1.05e-4 (fails) | −3.89e-7 against 1.27e-8 (fails) | 1.37e-4 against 1.18e-4 (fails) | −1.38e-4 against 1.23e-4 (fails) |
+
+On (b) the mean method's eccentricity-vector increment is under 2 % of the Cowell core's, which is the defect itself. The node fails on every orbit because J4's secular node rate is not carried today.
+
+**Z3 passes**: the mean semi-major axis is unchanged to the last digit (0 m) on all three orbits.
+
+**Z5**: unchanged today (0.000 %) on all ten orbits, as it must be until the term exists. The mean method's time is 170 to 360 ms a lifetime, 270 ms on the 400 km, 51.6° case.
+
+**Ill-posed:** nothing found. Z0 leaves 2.6 to 2.7 % of room at 63.4° for what a first-order averaged theory leaves, which cannot be measured before the term exists.
