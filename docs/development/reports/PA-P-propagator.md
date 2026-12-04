@@ -1768,8 +1768,12 @@ The same Cowell track was read three ways, against a fixed-axis J2 integration o
 | e 0.2, ω 90° | 9.041e-6 | −5.531e-6 | −1.210e-6 | 2.0e-6 |
 
 What the three readings show:
-- **The date frame carries a kinematic pole term.** Date less fixed axis is about 1.0e-5 rad on all five orbits; the implementer had 9.968e-6 on the first.
-- **The epoch frame keeps a real effect.** Epoch less fixed axis is +1.01e-5, +3.63e-6, −4.26e-6, −4.27e-6 and −4.32e-6 rad. That is the 2×0 axis moving under the orbit, a real effect that depends on where the node is.
+- ~~**The date frame carries a kinematic pole term.**~~ Date less fixed axis is about 1.0e-5 rad on all five orbits; the implementer had 9.968e-6 on the first.
+- ~~**The epoch frame keeps a real effect.**~~ Epoch less fixed axis is +1.01e-5, +3.63e-6, −4.26e-6, −4.27e-6 and −4.32e-6 rad, and depends on where the node is.
+- **Correction (Task 7, from the independent reviewer's finding 6 on Task 6; checked by the reference author):** the two struck readings were the wrong way round. The figures stand.
+  - **The date frame is the bounded one.** Over 400 days the inclination in TEME of each instant, less the fixed axis, stays a bounded swing with the node's period: 0 to +1.8e-5 rad at e 0.2, −1.4e-6 to +1.1e-5 at e 0.05. That is the inclination to the field's own axis, the pole of date.
+  - **The epoch frame is the kinematic one.** In TEME of the epoch it swings ever wider, to −6.6e-5…+1.06e-4 rad at e 0.2 and −1.0e-4…+9.7e-5 at e 0.05, because the pole moves away from the epoch's axis.
+  - This was measured with the core at 2×0 against the fixed-axis RK4, 400 days, every 10 days. The withdrawal of the epoch-frame proposal and the ruling are not affected.
 - **So the epoch frame does not give the fixed-axis quantity, and the proposal is withdrawn.** Judged in the epoch frame, a fixed-axis method would still miss by about 9.2, 5.8, 19 and 4.1 times the bound on four of the five orbits.
 - **The other seventeen changes are untouched by the frame.** The eccentricity vector differs between the two frames by 0.2 % of its change at most, and the perigee radius and |e| do not depend on the frame.
 
@@ -1846,3 +1850,164 @@ The two test files were run once after everything above was written, against the
 The J2-alone rows (printed): −0.65 % and −0.41 %.
 
 **Machine time:** the fixed-axis reference took 8 s, the probe before it about 1.5 minutes, and the test run 248 s.
+
+## Task 7: drag's rates of the plane, the long cases and the missing pins, the checks
+
+> Written on 2026-12-04 by the reference author, on `claude/s20-pa-p-s1` at `dcb2c19`, after the independent review of Task 6 (the reviewer's figures are quoted as the reviewer's). Tests, fixtures, generators and this report only; the bodies of `j2-second.ts`, `zonal-rates.ts` and the changed parts of `front.ts` were not read. Every bound below was written here before the module was run against it. The reference side is `task7.json`, made by `make_task7.mjs` with the Cowell core and with a fixed-axis J2 integration of its own; no mean method runs in it.
+
+### The ruling and the design
+
+The review found three things for the reference author.
+
+**Two long cases fail.**
+- Z8's long case (63.4°, e 0.2, ω 225°, 4 m²) misses by +17.03 %.
+- A second long case (e 0.05, 0.5 m²) misses by +3.34 % and is in no test.
+- The reviewer confirmed the implementer's diagnosis. The atmosphere turns with the Earth, so drag has a component across the orbit plane and lowers the inclination. The Cowell track falls 16.3e-3° in 700 days, and does not fall with the atmosphere's rotation off; the reviewer's drag-torque integral, −34.2e-3°, matches the measured gap of −34.8e-3°. The mean method takes from drag only the rates of the size and shape.
+
+**Four breaks pass every check:**
+- the secular second-order perigee rate dropped;
+- the second-order node rate dropped;
+- the term applied with `forces.j2` off;
+- the forcing's e² cos 2ω part (D) zeroed.
+
+**The ruling** (the orchestrating session, 2026-12-04, under the owner's standing decision that this limit is repaired and not pinned; the owner has been told and may still choose to pin). The drag average gives the rates of ALL the elements the method advances, through Gauss's equations, from the same acceleration samples it already takes: the inclination, the node, and the eccentricity vector with its turning. There is no new force and no new switch; it acts whenever drag is on.
+
+### Z8 amended: the long cases by a stated principle
+
+> **An amendment made after a result was seen.** It is the orchestrating session's ruling of 2026-12-04, from the reviewer's recommendation, for the reviewer's re-review.
+
+**The principle**, stated before any result of the new term:
+- A lifetime case is judged at 3 % against the Cowell method with the whole field...
+- ...unless the Cowell method's own lifetime moves by more than 3 % when the area is changed by +1 % or −1 %. The case is then ill-conditioned against the whole field, through tesseral resonance crossings that kick the inclination.
+- Such a case is judged at 3 % against the Cowell method with the zonals alone (20×0). Its whole-field figure is printed and recorded as a named limit: **"multi-year lifetimes at the critical inclination: tesseral resonance crossings"**.
+
+**Measured with the core alone** (`task7.json`, `z8`; whole field unless stated):
+
+| Case | Nominal | Area +1 % | Area −1 % | Zonals alone (20×0) | Ruling |
+|---|---|---|---|---|---|
+| 63.4°, e 0.2, ω 225°, 4 m² | 2,559.521 d (`j2second.json`) | 2,598.728 d (**+1.53 %**) | 2,715.296 d (**+6.09 %**) | 2,624.192 d (+2.53 %) | **ill-conditioned**: judged against the zonals alone |
+| 63.4°, e 0.05, ω 225°, 0.5 m² | 2,148.200 d | 2,121.399 d (−1.25 %) | 2,148.526 d (+0.02 %) | 2,151.259 d (+0.14 %) | judged against the whole field |
+
+The first case's figures equal the reviewer's to the digit, its 20×0 run included. The second case is added to Z8 with the whole field as its reference. **The named limit:** on the first case the tesserals move the Cowell lifetime by −2.46 % (2,559.5 against 2,624.2 days), and 1 % of area moves it by +1.5 % and +6.1 %.
+
+The other thirteen Z8 rows keep the whole field and their 3 %. Their sensitivity was not measured; they passed there.
+
+### Z9: drag's rate of the inclination, by differences
+
+**What is compared.** The change of the inclination over 60 days, [with drag − without drag], from one state:
+- **Cowell side:** the whole field, the first- to last-revolution averages of the osculating inclination.
+- **Mean side:** j2 and j3j4 on, T/2 to 60 d − T/2.
+- **Bound:** max(10 % of the change, 3 × its noise), the noise from moving all four windows a quarter revolution. Under three times its noise, not judged and named.
+
+**The frame.** The core is read in TEME of each instant. The frame's term cancels in the difference of two runs from one state: the same difference read in TEME of the epoch agrees within 1 % of the bound on every judged orbit (below), which the test asserts at a tenth of it.
+
+**Area and span.** The area-to-mass ratio was chosen so that each orbit lives well past the 60 days and its change stands 13 to 100 times above the noise.
+
+| Orbit (area, 100 kg) | [drag − no drag] Δi, rad | Noise | Times the noise | Read in TEME of the epoch | Frame difference / bound | Bound |
+|---|---|---|---|---|---|---|
+| 400 km circle, 51.6° (1 m²) | −5.7826e-5 | 4.6e-6 | 13 | −5.8028e-5 | 0.01 | 1.37e-5 |
+| 500 km circle, 98° (4 m²) | −6.0735e-5 | 5.9e-7 | 103 | −6.0712e-5 | 0.00 | 6.07e-6 |
+| 350 km circle, 90° (0.5 m²) | −8.9740e-5 | 6.1e-6 | 15 | −8.9745e-5 | 0.00 | 1.83e-5 |
+| the long case's orbit, 63.4°, e 0.2, ω 225° (4 m²) | −5.6176e-5 | 3.6e-6 | 16 | −5.6117e-5 | 0.01 | 1.06e-5 |
+| 400 km circle, 0° (1 m²) | +5.3e-7 | 3.9e-7 | 1.4 | −2.0e-7 | — | **not judged** |
+
+**The equatorial orbit** does not give an exact zero on the Cowell side. The pole's motion and the tesserals tilt it by up to 4e-5 rad in 60 days, with and without drag alike. Its [drag − no drag] difference, 5e-7, is under three times its noise and is not judged. The symmetry argument holds for the mean method, which keeps i = 0.
+
+**The node and the perigee are printed, not judged.** The Cowell side's [drag − no drag] node change is −3.7e-2 rad on the 400 km, 51.6° orbit. Almost all of it is indirect: the size shrinks under drag, so J2's node rate changes, which the method already carries. The direct part, drag's own torque on the node, is of the size of the inclination's change (about 6e-5 rad over these spans), under a thousandth of the indirect part. I found no quantity that separates it above the noise without a model of the indirect part, so none is judged.
+
+### Z10: the pins the review found missing
+
+**(a) J2's secular second-order node and perigee rates.** The reference is the fixed-axis J2 integration (its right to stand is shown in Z7), against the mean method with j2 alone.
+
+The span is one first-order perigee period, so that the offsets between revolution-averaged and mean elements return to where they started: those offsets turn with the perigee, and are of the size of the second-order part itself.
+
+The quantities are the node's change and the eccentricity vector's angle's change, both unwrapped. The bound is max(10 % of the SECOND-ORDER part, 3 × noise). The second-order part is the fixed-axis change less the textbook first-order rate (Brouwer 1959; Vallado 2013, §9.6: Ω̇ = −(3/2) n J2 (R/p)² cos i, ω̇ = (3/4) n J2 (R/p)² (5 cos² i − 1)) at the first window's averaged a, e and i, times the span between the windows' centres. Because those averaged elements carry first-order offsets of their own, the second-order part so defined is uncertain by a few tens of per cent of itself; that sets only the size of the bound.
+
+| Orbit (perigee 300 km, ω 45°) | Element | Span | Fixed-axis change | Noise | 5 s against 2.5 s | Second-order part | Times the noise | Bound |
+|---|---|---|---|---|---|---|---|---|
+| 51.6°, e 0.1 | node | 129.38 d | −8.402252 rad | 5.5e-8 | 1.7e-8 | −5.7475e-3 | 104,000 | 5.75e-4 |
+|  | perigee | | 6.287386 | 2.4e-6 | 4.4e-7 | 7.5725e-3 | 3,100 | 7.57e-4 |
+| 140°, e 0.1 | node | 62.11 d | 4.979327 | 3.4e-6 | 5.0e-9 | 7.2807e-3 | 2,100 | 7.28e-4 |
+|  | perigee | | 6.289401 | 4.5e-6 | 2.1e-7 | 1.2653e-2 | 2,800 | 1.27e-3 |
+| 10°, e 0.01 | node | 22.77 d | −3.217434 | 1.0e-5 | 2.4e-9 | −1.1269e-2 | 1,100 | 1.13e-3 |
+|  | perigee | | 6.292627 | 5.8e-4 | 1.5e-7 | 2.6800e-2 | 46 | 2.68e-3 |
+
+All six are judged; the second-order part stands 46 to 104,000 times above the noise. On 51.6°, e 0.1, it agrees in size with the reviewer's (node −4.50e-3 and perigee +6.19e-3 rad over 115 days).
+
+**(b) The forcing's e² cos 2ω part (D).** At the exact critical inclination (arccos(1/√5)) the first-order perigee rate is 0, and the eccentricity vector's turning over 60 days is J2's second order alone. Measured with the fixed axis at e 0.4:
+- ω 0° and 90° (cos 2ω = ±1): it turns +8.06e-4 and −8.00e-4 rad;
+- ω 45° and 135° (cos 2ω = 0): −2.1e-5 and +1.4e-5.
+
+So at ω 0° and 90° the turning is almost all the cos 2ω part, and that part zeroed would miss by about 100 % of the judged change.
+
+The judged changes, by Z7's rule:
+
+| Orbit | Element | Change | Noise | Judged | Bound |
+|---|---|---|---|---|---|
+| e 0.4, ω 0° | e cos ω | −1.97e-6 | 5.6e-7 | yes (3.5 times) | 1.69e-6 |
+|  | e sin ω | 3.2182e-4 | 3.4e-7 | yes | 3.22e-5 |
+|  | \|e\| | −1.84e-6 | 5.6e-7 | yes (3.3 times) | 1.69e-6 |
+|  | i | −5.5e-7 | 7.2e-7 | **no** | — |
+| e 0.4, ω 90° | e cos ω | 3.2125e-4 | 8.6e-7 | yes | 3.21e-5 |
+|  | e sin ω, \|e\|, i | | | **no** (1.1 to 1.2 times their noise) | — |
+
+**(c) `forces.j2` off.**
+- With j2 off, j3j4 off and no drag, the mean method's a, e, i, node and perigee argument must not change at all over 30 days: last sample equal to the first, exactly. Its first sample must be the state's Kepler elements, since there is no conversion (to rounding: 1e-6 m in a, 1e-12 in e and rad).
+- With j2 off and j3j4 on, the last sample's changes of e cos ω, e sin ω, i and the node must equal the test's own quadrature (Z6's, 720 points) integrated over the same 30 days by a classical Runge–Kutta step of half a day. The integration includes the node's share of the perigee's turn.
+- The bound is 1e-3 of the largest of the four changes. Z6 holds `zonalRates` to that quadrature within 4e-12 of the largest rate. What is left is the method's own step: second order, up to five days, on rates that change by about a tenth over the span. I estimate it at 2e-4 of the change.
+- The orbits: perigee 350 km, e 0.02, 51.6°, ω 90°; perigee 300 km, e 0.05, 63.4°, ω 45°.
+
+### The frame correction (Task 6)
+
+The reviewer's finding 6 on Task 6 is right, and the text of "Task 6: Z7's inclination against a fixed axis" is corrected there, attributed. Over 400 days the inclination read in TEME of each instant, less the fixed axis, stays bounded: 0 to 1.8e-5 rad at e 0.2, −1.4e-6 to 1.1e-5 at e 0.05. Read in TEME of the epoch it swings ever wider, to 1.06e-4. I measured this with the core at 2×0 against the fixed-axis RK4 over 400 days. The ruling is not affected.
+
+### For the re-record table (no change now)
+
+`tests/propagator.test.ts`, "turns the plane", reads 1.0007752 with state 'mean' against its bound of 5e-4 (the reviewer's finding 4). Its reference is the first-order node rate, −(3/2) n J2 (R/p)² cos i, while the method now carries J2's second-order node rate. A re-record would need the reference to include J2's second-order secular node rate: Brouwer (1959), the γ2² part of his eq. (41) as the module implements it. Better, the reference should be the change of a fixed-axis track as Z10 (a) measures it, rather than any closed form. That test is not edited here.
+
+### Machine time
+
+- `make_task7.mjs`: 628 s of wall time on four processes. The seven long runs of Z8 took 240 to 348 s each (about 2,100 s of core time); Z9's ten runs 3 to 9 s each; Z10's ten tracks 0 to 2 s each.
+- The probes: the 400-day frame check, about 1 minute; the cos 2ω check, seconds.
+
+### The run
+
+The two test files were run once after everything above was written, against the module at `dcb2c19`, which does not yet have drag's rates of the plane. Nothing was adjusted after the run. `npm run -s typecheck` is clean.
+
+**`tests/astro-propagate-short-period.test.ts`: 11 of 11 pass.** That includes Z10 (c), the j2-off path:
+- With j2 and j3j4 off, the elements are unchanged exactly, and the first sample is the state's Kepler elements.
+- With j3j4 on, the mean method's 30-day changes equal the quadrature's within 3.0e-8 and 3.1e-7 of the largest change (bound 1e-3).
+
+**`tests/astro-propagate-nature.test.ts`: 13 pass and 3 fail; P8 is a to-do; 259 s.**
+
+**Z8** fails on its two long cases, as expected before the new term:
+- The first long case, against the zonals alone (2,624.192 d), misses by **+14.15 %**. Against the whole field it is +17.03 % (printed).
+- The second long case, against the whole field (2,148.200 d), misses by **+3.34 %**.
+- The other thirteen rows pass as before.
+
+**Z9** fails on all four judged orbits, as expected: today's mean method has no drag rate of the plane. Its [drag − no drag] Δi is −2.5e-7, −4.9e-9, 0 and −2.5e-8 rad, against the core's:
+
+| Orbit | Core's Δi, rad | Miss, times the bound |
+|---|---|---|
+| 400 km, 51.6° | −5.78e-5 | 4.2 |
+| 500 km, 98° | −6.07e-5 | 10.0 |
+| 350 km, 90° | −8.97e-5 | 4.9 |
+| the long case's orbit | −5.62e-5 | 5.3 |
+
+The equatorial orbit is not judged. The frame's term cancelled on all four judged orbits (asserted).
+
+**Z10 (a) passes on all six**, as it should if the module's second-order node and perigee rates are right:
+
+| Orbit | Node | Perigee |
+|---|---|---|
+| 51.6°, e 0.1 | 0.017 of the bound | 0.028 |
+| 140°, e 0.1 | 0.034 | 0.031 |
+| 10°, e 0.01 | 0.067 | 0.152 |
+
+**Z10 (b), a finding: 2 of its 4 judged changes fail.**
+- The two that carry the cos 2ω part pass: e sin ω at ω 0° (0.004 of the bound) and e cos ω at ω 90° (0.046). A cos 2ω part zeroed would miss there by about 100 % of the change.
+- At ω 0°, e cos ω and |e| fail at **1.073** times their bounds. The fixed axis gives −1.97e-6 and −1.84e-6, the mean method −1.6e-7 and −2.9e-8, and the bound is 1.69e-6.
+- Those two changes are only 3.5 and 3.3 times their noise, the smallest judged changes in the file. I do not know whether that is a real second-order rate the method lacks, or an offset between averaged and mean elements that moves as the perigee turns by 8e-4 rad. The check stands as written; this is for the implementer and the reviewer.
+- Not judged: i at ω 0°; e sin ω, |e| and i at ω 90°.
+
+**Machine time:** the generator ran 628 s of wall time (about 2,100 s of core time on four processes), the probes about 1 minute, the two test files 260 s.

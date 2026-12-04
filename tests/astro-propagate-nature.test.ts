@@ -43,6 +43,9 @@
  *   Cowell core's 20×0 − 2×0; Z3, the mean semi-major axis kept within 1 m without drag; Z5, printed only.
  * - Task 6 (J2 at second order, the ruling of 2026-12-04): Z7, the second-order changes over 60 days against the Cowell
  *   core at 2×0; Z8, lifetimes near the critical inclination at e = 0.1 and 0.2 within 3 % of Cowell.
+ * - Task 7 (drag's rates of the plane, the ruling of 2026-12-04): Z9, drag's change of the inclination against the
+ *   Cowell core by [drag − no drag]; Z10, J2's second-order node and perigee rates and the forcing's cos 2ω part against
+ *   a fixed-axis J2 integration; Z8 amended by the ±1 % principle and given the second long case.
  *
  * Seconds, metres, metres per second, radians.
  */
@@ -56,6 +59,8 @@ import lifetimes from './fixtures/astro/propagate/lifetimes.json';
 import critical from './fixtures/astro/propagate/critical.json';
 import zonals from './fixtures/astro/propagate/zonals.json';
 import j2second from './fixtures/astro/propagate/j2second.json';
+import task7 from './fixtures/astro/propagate/task7.json';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
 
 interface Run { lifetime: number; steps: number }
@@ -406,20 +411,180 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // Z8: lifetimes near the critical inclination at e = 0.1 and 0.2, both methods with the field beyond J2 on, 100 kg,
   // C_D 2.2, ECSS moderate, the areas the reviewer chose for 0.5 to 7 years: within 3 % each, as Z1. The two J2-alone
   // rows are the pre-check of how much of today's miss is J2's own: printed, not asserted.
+  // Z8, amended on 2026-12-04 after a result was seen (the orchestrating session's ruling on the reviewer's
+  // recommendation; PA-P-propagator.md, "Task 7"), by a principle stated before any result of drag's rates of the
+  // plane: a lifetime case is judged at 3 % against the Cowell method with the whole field, UNLESS the Cowell method's
+  // own lifetime moves by more than 3 % when the area is changed by +1 % or −1 % (task7.json, z8: the case is then
+  // ill-conditioned against the whole field, by tesseral resonance crossings); such a case is judged at 3 % against the
+  // Cowell method with the zonals alone (20×0), and its whole-field figure is printed as a named limit. The two long
+  // cases (63.4°, perigee 300 km, ω 225°: e 0.2 with 4 m², and e 0.05 with 0.5 m²) are measured; the other rows keep
+  // the whole-field reference (their sensitivity was not measured, and they passed at the whole field).
   it('Z8: the mean method near the critical inclination at e = 0.1 and 0.2, against the Cowell method, within 3 %', { timeout: 300_000 }, () => {
     const J = j2second as unknown as { epoch: Jd2; duration: number; z8: { id: string; j3j4: boolean; spacecraft: Orbit['spacecraft']; r0: number[]; v0: number[]; cowell: { lifetime: number | null } }[] };
+    const K = task7 as unknown as { jobs: { kind: string; id: string; scale: number; field: string; area: number; r0: number[]; v0: number[]; lifetime: number }[] };
     expect(J.z8).toHaveLength(15);
+    const z8 = K.jobs.filter((j) => j.kind === 'z8');
+    const longJob = (id: string, scale: number, field: string) => z8.find((j) => j.id === id && j.scale === scale && j.field === field);
+    // the two long cases, by the principle
+    const first = J.z8.find((x) => x.id === 'e0.2-hp300-i63.4-w225-A4')!;
+    const second = longJob('long-e0.05-A0.5', 1, '20x20')!;
+    const LONG: Record<string, { nominal: number; r0: number[]; v0: number[]; area: number }> = {
+      'long-e0.2-A4': { nominal: first.cowell.lifetime!, r0: first.r0, v0: first.v0, area: 4 },
+      'long-e0.05-A0.5': { nominal: second.lifetime, r0: second.r0, v0: second.v0, area: 0.5 },
+    };
+    const reference: Record<string, { lifetime: number; against: string; wholeField: number }> = {};
+    for (const [id, c] of Object.entries(LONG)) {
+      const plus = longJob(id, 1.01, '20x20')!.lifetime, minus = longJob(id, 0.99, '20x20')!.lifetime, zonal = longJob(id, 1, '20x0')!.lifetime;
+      const sens = Math.max(Math.abs(plus / c.nominal - 1), Math.abs(minus / c.nominal - 1));
+      const ill = sens > 0.03;
+      console.log(`Z8 principle ${id}: whole field ${days(c.nominal)}, area +1 % ${days(plus)} (${(100 * (plus / c.nominal - 1)).toFixed(2)} %), −1 % ${days(minus)} (${(100 * (minus / c.nominal - 1)).toFixed(2)} %); zonals alone ${days(zonal)} (${(100 * (zonal / c.nominal - 1)).toFixed(2)} % from the whole field) => ${ill ? 'ill-conditioned: judged against the zonals alone' : 'judged against the whole field'}`);
+      reference[id] = { lifetime: ill ? zonal : c.nominal, against: ill ? 'Cowell 20×0' : 'Cowell 20×20', wholeField: c.nominal };
+    }
+    const runMean = (r0: number[], v0: number[], spacecraft: Orbit['spacecraft'], j3j4: boolean) => propagate(v3(r0), v3(v0), J.epoch, {
+      method: 'mean', state: 'osculating', duration: J.duration, spacecraft: { ...spacecraft },
+      forces: { j2: true, j3j4, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+    });
     for (const o of J.z8) {
       expect(o.cowell.lifetime, `Z8 ${o.id}: Cowell comes down`).not.toBeNull();
-      const res = propagate(v3(o.r0), v3(o.v0), J.epoch, {
-        method: 'mean', state: 'osculating', duration: J.duration, spacecraft: { ...o.spacecraft },
-        forces: { j2: true, j3j4: o.j3j4, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
-      });
-      const off = res.lifetime === null ? Number.NaN : res.lifetime / o.cowell.lifetime! - 1;
-      console.log(`Z8 ${o.id}${o.j3j4 ? '' : ' (J2 alone, printed)'}: Cowell ${days(o.cowell.lifetime)}, mean ${days(res.lifetime)}: ${(100 * off).toFixed(2)} %`);
+      const res = runMean(o.r0, o.v0, o.spacecraft, o.j3j4);
+      const longId = o.id === 'e0.2-hp300-i63.4-w225-A4' ? 'long-e0.2-A4' : null;
+      const ref = longId ? reference[longId].lifetime : o.cowell.lifetime!;
+      const off = res.lifetime === null ? Number.NaN : res.lifetime / ref - 1;
+      const whole = res.lifetime === null ? Number.NaN : res.lifetime / o.cowell.lifetime! - 1;
+      console.log(`Z8 ${o.id}${o.j3j4 ? '' : ' (J2 alone, printed)'}: ${longId ? `against ${reference[longId].against} ${days(ref)}` : `Cowell ${days(ref)}`}, mean ${days(res.lifetime)}: ${(100 * off).toFixed(2)} %${longId ? `; against the whole field ${(100 * whole).toFixed(2)} % (printed)` : ''}`);
       if (!o.j3j4) continue;
       expect.soft(Math.abs(off), `Z8 ${o.id}`).toBeLessThanOrEqual(0.03);
     }
+    // the second long case, added in Task 7 (the reviewer's finding 2): 63.4°, e 0.05, ω 225°, 0.5 m²
+    {
+      const c = LONG['long-e0.05-A0.5'], ref = reference['long-e0.05-A0.5'];
+      const res = runMean(c.r0, c.v0, { mass: 100, area: c.area, cd: 2.2, cr: 1.3 }, true);
+      expect(res.lifetime, 'Z8 long-e0.05-A0.5: comes down').not.toBeNull();
+      const off = res.lifetime! / ref.lifetime - 1;
+      console.log(`Z8 long-e0.05-A0.5: against ${ref.against} ${days(ref.lifetime)}, mean ${days(res.lifetime)}: ${(100 * off).toFixed(2)} %; against the whole field ${(100 * (res.lifetime! / ref.wholeField - 1)).toFixed(2)} % (printed)`);
+      expect.soft(Math.abs(off), 'Z8 long-e0.05-A0.5').toBeLessThanOrEqual(0.03);
+    }
+  });
+
+  // ─── Task 7: drag's rates of the plane (Z9) and the missing pins (Z10) (PA-P-propagator.md, "Task 7") ───────
+  // The design (the orchestrating session's ruling of 2026-12-04): the drag average, from the acceleration samples it
+  // already takes, gives the rates of every element the method advances (inclination, node, eccentricity vector with
+  // its turning) through Gauss's equations, whenever drag is on. Every bound was written in the report before the module
+  // was run against it. The reference side is task7.json (make_task7.mjs: the Cowell core, and a fixed-axis J2
+  // integration of its own).
+  const K7 = task7 as unknown as { epoch: Jd2; jobs: ({ kind: string; id: string; r0: number[]; v0: number[]; period: number; span: number; area?: number; drag?: boolean; h?: number; averages: Record<string, Record<string, number>> })[] };
+  const wrapA = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
+
+  // Z9: the change of the inclination over 60 days, [with drag − without drag], the Cowell core (whole field) against
+  // the mean method (j2 and j3j4 on), from one state, spans matched (the core's first- to last-revolution averages;
+  // the mean method's T/2 to 60 d − T/2). The core is read in TEME of each instant; the frame's term cancels in the
+  // difference of two runs from one state, which the case asserts: the difference read in TEME of the epoch agrees
+  // within a tenth of the bound. Bound: max(10 % of the change, 3 × its noise), the noise from moving all four windows a
+  // quarter revolution; under three times its noise not judged, and named. The node and the perigee are printed only:
+  // their direct drag rate is small beside the indirect one (the size shrinks, so J2's rates change), and no quantity
+  // separating the direct part above the noise was found (the report says why).
+  it('Z9: drag\'s rate of the inclination, [drag − no drag] over 60 days, the mean method against the Cowell core', { timeout: 300_000 }, () => {
+    const ids = ['c400-i51.6', 'c500-i98', 'c350-i90', 'long-e0.2-w225', 'c400-i0'];
+    const notJudged: string[] = [];
+    for (const id of ids) {
+      const runs = K7.jobs.filter((j) => j.kind === 'z9' && j.id === id);
+      const withDrag = runs.find((j) => j.drag)!, without = runs.find((j) => !j.drag)!;
+      const ch = (j: typeof withDrag, frame: string, last: string, first: string, k = 'i') => j.averages[`${frame} ${last}`][k] - j.averages[`${frame} ${first}`][k];
+      const diff = (frame: string, last: string, first: string, k = 'i') => ch(withDrag, frame, last, first, k) - ch(without, frame, last, first, k);
+      const cow = diff('date', 'last', 'first'), noise = Math.abs(cow - diff('date', 'last+', 'first+'));
+      const epochCow = diff('epoch', 'last', 'first');
+      const T = withDrag.period, SPAN = withDrag.span;
+      const mean = (drag: boolean) => {
+        const at = (t: number) => {
+          const res = propagate(v3(withDrag.r0), v3(withDrag.v0), K7.epoch, {
+            method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: withDrag.area!, cd: 2.2, cr: 1.3 },
+            forces: { j2: true, j3j4: true, drag, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+          });
+          const s = res.samples[res.samples.length - 1];
+          expect(Math.abs(s.t - t), `Z9 ${id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
+          return s;
+        };
+        const a = at(T / 2), b = at(SPAN - T / 2);
+        return { i: b.i - a.i, node: wrapA(b.raan - a.raan), argp: wrapA(b.argp - a.argp) };
+      };
+      const md = mean(true), mn = mean(false);
+      const got = md.i - mn.i;
+      const seen = Math.abs(cow) >= 3 * noise;
+      const bound = Math.max(0.1 * Math.abs(cow), 3 * noise);
+      const nodeCow = wrapA(diff('date', 'last', 'first', 'node'));
+      console.log(`Z9 ${id}: Cowell i ${cow.toExponential(4)} (noise ${noise.toExponential(2)}; read in the epoch frame ${epochCow.toExponential(4)}), mean ${got.toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(got - cow) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}; printed: node Cowell ${nodeCow.toExponential(3)}, mean ${wrapA(md.node - mn.node).toExponential(3)}; perigee mean ${wrapA(md.argp - mn.argp).toExponential(3)}`);
+      if (!seen) { notJudged.push(id); continue; }
+      expect(Math.abs(epochCow - cow), `Z9 ${id}: the frame's term cancels in [drag − no drag]`).toBeLessThanOrEqual(0.1 * bound);
+      expect.soft(Math.abs(got - cow), `Z9 ${id}: drag's change of the inclination`).toBeLessThanOrEqual(bound);
+    }
+    console.log(`Z9: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
+  });
+
+  // Z10: the pins the review found missing, against the fixed-axis J2 integration (its right to stand is shown in Z7).
+  // (a) J2's secular second-order node and perigee rates: over one first-order perigee period (so that the offsets
+  // between revolution-averaged and mean elements, which turn with the perigee, return to where they started), on
+  // 51.6°, e 0.1; 140°, e 0.1 (retrograde); 10°, e 0.01 (near-circular, low inclination); perigee 300 km, ω 45°. The
+  // node's and the eccentricity vector's angle's change, mean method (j2 alone) against the fixed-axis track. Bound:
+  // max(10 % of the SECOND-ORDER part, 3 × noise), the second-order part being the fixed-axis change less the textbook
+  // first-order secular rate (Brouwer 1959; Vallado 2013, section 9.6: Ω̇ = −(3/2) n J2 (R/p)² cos i,
+  // ω̇ = (3/4) n J2 (R/p)² (5 cos² i − 1)) at the first window's averaged a, e, i, times the span between the windows'
+  // centres. (b) The forcing's e² cos 2ω part: at the exact critical inclination (the first-order perigee rate is 0),
+  // e 0.4, ω 0° and 90° (cos 2ω = ±1), over 60 days: the changes of e cos ω, e sin ω, |e| and i, by Z7's rule.
+  it('Z10: J2\'s second-order node and perigee rates and the forcing\'s cos 2ω part, against the fixed-axis track', { timeout: 300_000 }, () => {
+    const GMf = EGM2008_20.gm, RFf = EGM2008_20.radius, J2f = -EGM2008_20.c[3] * Math.sqrt(5);
+    const fixedRuns = (id: string) => K7.jobs.filter((j) => j.kind === 'z10' && j.id === id);
+    const notJudged: string[] = [];
+    const meanEnd = (o: { r0: number[]; v0: number[] }, t: number) => {
+      const res = propagate(v3(o.r0), v3(o.v0), K7.epoch, {
+        method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
+        forces: { j2: true, j3j4: false, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+      });
+      const s = res.samples[res.samples.length - 1];
+      expect(Math.abs(s.t - t), `Z10: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
+      return s;
+    };
+    // (a)
+    for (const id of ['i51.6-e0.1-w45', 'i140-e0.1-w45', 'i10-e0.01-w45']) {
+      const [o, o5] = [fixedRuns(id).find((j) => j.h === 2.5)!, fixedRuns(id).find((j) => j.h === 5)!];
+      const av = o.averages, T = o.period, span = o.span, dt = span - T;
+      const a = av.first.a, e = Math.hypot(av.first.ex, av.first.ey), i = av.first.i;
+      const n = Math.sqrt(GMf / a ** 3), p = a * (1 - e * e), k = J2f * (RFf / p) ** 2, c = Math.cos(i);
+      const first = { node: -1.5 * n * k * c * dt, angle: 0.75 * n * k * (5 * c * c - 1) * dt };
+      const s0 = meanEnd(o, T / 2), s1 = meanEnd(o, span - T / 2);
+      for (const [key, meanKey] of [['node', 'raan'], ['angle', 'argp']] as const) {
+        const fixedChange = av.last[key] - av.first[key];
+        const noise = Math.abs(fixedChange - (av['last+'][key] - av['first+'][key]));
+        const step = Math.abs(fixedChange - (o5.averages.last[key] - o5.averages.first[key]));
+        const second = fixedChange - first[key];
+        const wrapped = s1[meanKey] - s0[meanKey];
+        const meanChange = wrapped + 2 * Math.PI * Math.round((fixedChange - wrapped) / (2 * Math.PI));
+        const seen = Math.abs(second) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(second), 3 * noise);
+        console.log(`Z10 (a) ${id} ${key}: fixed axis ${fixedChange.toExponential(6)} over ${(dt / 86400).toFixed(2)} d (noise ${noise.toExponential(2)}, 5 s step ${step.toExponential(2)}), first order ${first[key].toExponential(6)}, second-order part ${second.toExponential(4)}; mean ${meanChange.toExponential(6)}: ${seen ? `ratio to the bound ${(Math.abs(meanChange - fixedChange) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}`);
+        if (!seen) { notJudged.push(`${id} ${key}`); continue; }
+        expect.soft(Math.abs(meanChange - fixedChange), `Z10 (a) ${id}: change of the ${key}`).toBeLessThanOrEqual(bound);
+      }
+    }
+    // (b)
+    for (const id of ['icrit-e0.4-w0', 'icrit-e0.4-w90']) {
+      const o = fixedRuns(id).find((j) => j.h === 2.5)!, av = o.averages, T = o.period, span = o.span;
+      type Q = { ex: number; ey: number; i: number; e: number };
+      const q = (w: string): Q => ({ ex: av[w].ex, ey: av[w].ey, i: av[w].i, e: Math.hypot(av[w].ex, av[w].ey) });
+      const d = (x: Q, y: Q): Q => ({ ex: x.ex - y.ex, ey: x.ey - y.ey, i: x.i - y.i, e: x.e - y.e });
+      const ref = d(q('last'), q('first')), moved = d(q('last+'), q('first+'));
+      const m0 = meanEnd(o, T / 2), m1 = meanEnd(o, span - T / 2);
+      const qm = (s: { e: number; argp: number; i: number }): Q => ({ ex: s.e * Math.cos(s.argp), ey: s.e * Math.sin(s.argp), i: s.i, e: s.e });
+      const mean = d(qm(m1), qm(m0));
+      for (const k of ['ex', 'ey', 'i', 'e'] as const) {
+        const noise = Math.abs(ref[k] - moved[k]);
+        const seen = Math.abs(ref[k]) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(ref[k]), 3 * noise);
+        console.log(`Z10 (b) ${id} ${k}: fixed axis ${ref[k].toExponential(4)} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(mean[k] - ref[k]) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}`);
+        if (!seen) { notJudged.push(`${id} ${k}`); continue; }
+        expect.soft(Math.abs(mean[k] - ref[k]), `Z10 (b) ${id}: change of ${k}`).toBeLessThanOrEqual(bound);
+      }
+    }
+    console.log(`Z10: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
   });
 
   // P8 (ruling of the orchestrating session, 2026-12-03, recorded before the held-out lifetimes are opened): the

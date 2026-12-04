@@ -45,7 +45,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { elementsOfState, meanFromOsc, oscFromMean, radiusShortPeriod } from '../src/astro/propagate/short-period';
-import { meanFromOsc as meanFromOscIndex, oscFromMean as oscFromMeanIndex } from '../src/astro/propagate';
+import { ECSS_LEVELS, meanFromOsc as meanFromOscIndex, oscFromMean as oscFromMeanIndex, propagate } from '../src/astro/propagate';
 import { elementsOf, stateAt, type Elements, type V3 } from '../src/astro/propagate/front';
 import { gcrfToTemeState, propagateCowell, temeToGcrfState, type Forces } from '../src/astro/propagate/core';
 import { zeroEop } from '../src/astro/propagate/density';
@@ -242,6 +242,40 @@ function p1Miss(el: Elements): Parts & { drift: number; local: Parts } {
   return decompose(states.slice(1), theory.slice(1), times.slice(1), el.a * (1 - el.e * el.e));
 }
 
+/** Z6's and Z10's own quadrature of the zonals' averaged rates (Gauss's equations, the field's own evaluator). */
+const at = (n: number, m: number) => (n * (n + 1)) / 2 + m;
+const zonalSet = (from: number, to: number): GravityField => {
+  const c = EGM2008_20.c.map(() => 0);
+  c[0] = 1;
+  for (let n = from; n <= to; n++) c[at(n, 0)] = EGM2008_20.c[at(n, 0)];
+  return { ...EGM2008_20, c, s: EGM2008_20.s.map(() => 0) };
+};
+const CENTRAL = zonalSet(1, 0);
+type Rates = { fx: number; fy: number; di: number; sNode: number };
+const quadrature = (el: Elements, f: GravityField, N: number): Rates => {
+  const { a, e, i, raan, argp } = el;
+  const eta = Math.sqrt(1 - e * e), n = Math.sqrt(GM / a ** 3), p = a * eta * eta;
+  const cO = Math.cos(raan), sO = Math.sin(raan), cw = Math.cos(argp), sw = Math.sin(argp), ci = Math.cos(i), si = Math.sin(i);
+  const P = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si], Q = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
+  const H = [sO * si, -cO * si, ci];
+  const out = { fx: 0, fy: 0, di: 0, sNode: 0 };
+  for (let k = 0; k < N; k++) {
+    const E = (2 * Math.PI * (k + 0.5)) / N, cE = Math.cos(E), sE = Math.sin(E), r = a * (1 - e * cE);
+    const xp = a * (cE - e), yp = a * eta * sE;
+    const pos = [0, 1, 2].map((j) => xp * P[j] + yp * Q[j]);
+    const g = fieldAcceleration(f, { x: pos[0], y: pos[1], z: pos[2] }), g0 = fieldAcceleration(CENTRAL, { x: pos[0], y: pos[1], z: pos[2] });
+    const acc = [g.x - g0.x, g.y - g0.y, g.z - g0.z];
+    const rh = pos.map((x) => x / r), th = [H[1] * rh[2] - H[2] * rh[1], H[2] * rh[0] - H[0] * rh[2], H[0] * rh[1] - H[1] * rh[0]];
+    const Rr = acc[0] * rh[0] + acc[1] * rh[1] + acc[2] * rh[2], S = acc[0] * th[0] + acc[1] * th[1] + acc[2] * th[2], W = acc[0] * H[0] + acc[1] * H[1] + acc[2] * H[2];
+    const nu = Math.atan2(eta * sE, cE - e), u = argp + nu, cnu = Math.cos(nu), snu = Math.sin(nu);
+    const w = (1 - e * cE) / N, k1 = eta / (n * a);
+    out.fx += w * k1 * (Rr * Math.sin(u) + S * (cw * (cnu + cE) - sw * (1 + r / p) * snu));
+    out.fy += w * k1 * (-Rr * Math.cos(u) + S * (sw * (cnu + cE) + cw * (1 + r / p) * snu));
+    out.di += (w * r * Math.cos(u) * W) / (n * a * a * eta);
+    out.sNode += (w * r * Math.sin(u) * W) / (n * a * a * eta);
+  }
+  return out;
+};
 describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up §3.3, PA-P)', () => {
   it('the grid of P1 and P2 has the plan\'s boundaries', () => {
     const has = (f: (el: Elements) => boolean) => GRID.some(f);
@@ -489,39 +523,6 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
   // no coefficient set, so a case with only degree 19 or only degree 20 cannot be made; instead each case asserts that
   // its own orbit sees degrees 17 to 20 at more than 100 times the bound.
   it('Z6: zonalRates against an independent quadrature of Gauss\'s equations, within 1e-6 of the largest rate', () => {
-    const at = (n: number, m: number) => (n * (n + 1)) / 2 + m;
-    const zonalSet = (from: number, to: number): GravityField => {
-      const c = EGM2008_20.c.map(() => 0);
-      c[0] = 1;
-      for (let n = from; n <= to; n++) c[at(n, 0)] = EGM2008_20.c[at(n, 0)];
-      return { ...EGM2008_20, c, s: EGM2008_20.s.map(() => 0) };
-    };
-    const CENTRAL = zonalSet(1, 0);
-    type Rates = { fx: number; fy: number; di: number; sNode: number };
-    const quadrature = (el: Elements, f: GravityField, N: number): Rates => {
-      const { a, e, i, raan, argp } = el;
-      const eta = Math.sqrt(1 - e * e), n = Math.sqrt(GM / a ** 3), p = a * eta * eta;
-      const cO = Math.cos(raan), sO = Math.sin(raan), cw = Math.cos(argp), sw = Math.sin(argp), ci = Math.cos(i), si = Math.sin(i);
-      const P = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si], Q = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
-      const H = [sO * si, -cO * si, ci];
-      const out = { fx: 0, fy: 0, di: 0, sNode: 0 };
-      for (let k = 0; k < N; k++) {
-        const E = (2 * Math.PI * (k + 0.5)) / N, cE = Math.cos(E), sE = Math.sin(E), r = a * (1 - e * cE);
-        const xp = a * (cE - e), yp = a * eta * sE;
-        const pos = [0, 1, 2].map((j) => xp * P[j] + yp * Q[j]);
-        const g = fieldAcceleration(f, { x: pos[0], y: pos[1], z: pos[2] }), g0 = fieldAcceleration(CENTRAL, { x: pos[0], y: pos[1], z: pos[2] });
-        const acc = [g.x - g0.x, g.y - g0.y, g.z - g0.z];
-        const rh = pos.map((x) => x / r), th = [H[1] * rh[2] - H[2] * rh[1], H[2] * rh[0] - H[0] * rh[2], H[0] * rh[1] - H[1] * rh[0]];
-        const Rr = acc[0] * rh[0] + acc[1] * rh[1] + acc[2] * rh[2], S = acc[0] * th[0] + acc[1] * th[1] + acc[2] * th[2], W = acc[0] * H[0] + acc[1] * H[1] + acc[2] * H[2];
-        const nu = Math.atan2(eta * sE, cE - e), u = argp + nu, cnu = Math.cos(nu), snu = Math.sin(nu);
-        const w = (1 - e * cE) / N, k1 = eta / (n * a);
-        out.fx += w * k1 * (Rr * Math.sin(u) + S * (cw * (cnu + cE) - sw * (1 + r / p) * snu));
-        out.fy += w * k1 * (-Rr * Math.cos(u) + S * (sw * (cnu + cE) + cw * (1 + r / p) * snu));
-        out.di += (w * r * Math.cos(u) * W) / (n * a * a * eta);
-        out.sNode += (w * r * Math.sin(u) * W) / (n * a * a * eta);
-      }
-      return out;
-    };
     const R = 6378137;
     const cases: [string, Elements][] = [
       ['Z2 (a): perigee 350 km, e 0.02, 51.6°, ω 90°', { a: (R + 350e3) / 0.98, e: 0.02, i: 51.6 * DEG, raan: 0, argp: 90 * DEG, M: 0 }],
@@ -541,6 +542,66 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
       const worst = Math.max(...keys.map((k) => Math.abs(got[k] - ref[k]))) / big;
       console.log(`Z6 ${what}: largest rate ${big.toExponential(3)}; degrees 17-20 ${seen.toExponential(2)}; zonalRates off by ${worst.toExponential(2)} of it`);
       for (const k of keys) expect(Math.abs(got[k] - ref[k]) / big, `Z6 ${what}: ${k}`).toBeLessThanOrEqual(1e-6);
+    }
+  });
+
+  // ─── Task 7: Z10, the j2-off path (the reviewer's break "the term applied with forces.j2 off") ────────────────
+  // (a) With j2 off, j3j4 off and no drag the mean method's elements do not change at all over 30 days: a, e, i, the
+  // node and the perigee argument of its last sample equal its first exactly. (b) With j2 off, j3j4 on and no drag they
+  // follow the zonals alone: the last sample's e cos ω, e sin ω, i and node against this file's own quadrature
+  // (`quadrature`, 720 points; Z6 holds `zonalRates` to it within 4e-12 of the largest rate) integrated over the same
+  // 30 days by a classical Runge–Kutta step of half a day, with the node's share of the perigee's turn
+  // (d(e cos ω)/dt = fx + e sin ω · cos I · dΩ/dt, d(e sin ω)/dt = fy − e cos ω · cos I · dΩ/dt, dΩ/dt = sNode / sin I).
+  // Bound, written before the run: each change within 1e-3 of the largest of the four changes. Z6's agreement leaves
+  // the method's own step (second order, up to five days, on rates that move by about a tenth over the span) as the
+  // only difference, estimated at 2e-4 of the change. With j2 off there is no conversion: the first sample is the
+  // Kepler elements of the state, asserted exactly.
+  it('Z10: with forces.j2 off, the mean method has no J2 term: no change at all without the zonals, and the zonals alone with them', { timeout: 300_000 }, () => {
+    const R = 6378137;
+    const cases: [string, Elements][] = [
+      ['perigee 350 km, e 0.02, 51.6°, ω 90°', { a: (R + 350e3) / 0.98, e: 0.02, i: 51.6 * DEG, raan: 0.3, argp: 90 * DEG, M: 0 }],
+      ['perigee 300 km, e 0.05, 63.4°, ω 45°', { a: (R + 300e3) / 0.95, e: 0.05, i: 63.4 * DEG, raan: 0.3, argp: 45 * DEG, M: 0 }],
+    ];
+    const END = 30 * 86400;
+    for (const [what, el] of cases) {
+      const { r, v } = keplerState(el);
+      const kepler = elementsOf(r, v);
+      const runOff = (j3j4: boolean) => propagate(r, v, EPOCH, {
+        method: 'mean', state: 'osculating', duration: END, samples: 30, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
+        forces: { j2: false, j3j4, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+      });
+      // (a)
+      const still = runOff(false), s0 = still.samples[0], s1 = still.samples[still.samples.length - 1];
+      expect(s1.t, `Z10 ${what}: the last sample is at 30 days`).toBe(END);
+      // no conversion: the first sample is the state's Kepler elements (to rounding: 1e-6 m, 1e-12 in e and rad)
+      expect(Math.abs(s0.a - kepler.a), `Z10 ${what}: j2 off, no conversion (a)`).toBeLessThanOrEqual(1e-6);
+      expect(Math.abs(s0.e - kepler.e), `Z10 ${what}: j2 off, no conversion (e)`).toBeLessThanOrEqual(1e-12);
+      for (const k of ['i', 'raan', 'argp'] as const) expect(Math.abs(wrap(s0[k] - kepler[k])), `Z10 ${what}: j2 off, no conversion (${k})`).toBeLessThanOrEqual(1e-12);
+      for (const k of ['a', 'e', 'i', 'raan', 'argp'] as const) expect(s1[k], `Z10 ${what}: j2 and j3j4 off, ${k} unchanged`).toBe(s0[k]);
+      // (b)
+      const zon = runOff(true), z0 = zon.samples[0], z1 = zon.samples[zon.samples.length - 1];
+      expect(z1.t, `Z10 ${what}: the last sample is at 30 days`).toBe(END);
+      const full = zonalSet(3, 20);
+      type Y = [number, number, number, number]; // e cos ω, e sin ω, i, node
+      const deriv = (y: Y): Y => {
+        const e = Math.hypot(y[0], y[1]), argp = Math.atan2(y[1], y[0]);
+        const q = quadrature({ a: z0.a, e, i: y[2], raan: y[3], argp, M: 0 }, full, 720);
+        const nodeRate = q.sNode / Math.sin(y[2]), share = Math.cos(y[2]) * nodeRate;
+        return [q.fx + y[1] * share, q.fy - y[0] * share, q.di, nodeRate];
+      };
+      let y: Y = [z0.e * Math.cos(z0.argp), z0.e * Math.sin(z0.argp), z0.i, z0.raan];
+      const y0 = [...y];
+      const h = 43200;
+      for (let t = 0; t < END - 1; t += h) {
+        const k1 = deriv(y), k2 = deriv(y.map((x, j) => x + (h / 2) * k1[j]) as Y), k3 = deriv(y.map((x, j) => x + (h / 2) * k2[j]) as Y), k4 = deriv(y.map((x, j) => x + h * k3[j]) as Y);
+        y = y.map((x, j) => x + (h / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])) as Y;
+      }
+      const ref = y.map((x, j) => x - y0[j]);
+      const got = [z1.e * Math.cos(z1.argp) - y0[0], z1.e * Math.sin(z1.argp) - y0[1], z1.i - y0[2], wrap(z1.raan - y0[3])];
+      const big = Math.max(...ref.map(Math.abs));
+      const names = ['e cos ω', 'e sin ω', 'i', 'node'];
+      console.log(`Z10 j2 off, ${what}: changes over 30 days, quadrature ${ref.map((x) => x.toExponential(4)).join(', ')}; mean method ${got.map((x) => x.toExponential(4)).join(', ')}; worst ${(Math.max(...ref.map((x, j) => Math.abs(got[j] - x))) / big).toExponential(2)} of the largest`);
+      ref.forEach((x, j) => expect(Math.abs(got[j] - x), `Z10 ${what}: j2 off, j3j4 on, ${names[j]}`).toBeLessThanOrEqual(1e-3 * big));
     }
   });
 
