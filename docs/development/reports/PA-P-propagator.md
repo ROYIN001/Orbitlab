@@ -1746,3 +1746,103 @@ Drag's rate of the inclination alone takes the long case from +17.03 % to +3.86 
 - Brouwer's eqs. (40) and (41) were copied from the page and confirmed against eq. (29) by differences; they were not compared with a second printed source (Kozai 1962 or Liu 1974 were not opened).
 - With `forces.j2` off: 40 runs of the mean method (five orbits, drag on and off, both natures, `j3j4` on and off) equal the previous commit in every sample, by a scratch comparison; no case of the two test files asserts it with `j3j4` on.
 - Edge orbits through the new term (e = 0; i = 0, 1e-9 rad, 180°; the critical inclination exactly; e = 0.7): finite, and the semi-major axis kept, in a scratch run of 60 days; no test holds them.
+
+## Task 6: Z7's inclination against a fixed axis
+
+> **An amendment made after a result was seen.** It is the orchestrating session's ruling of 2026-12-04, and the independent reviewer rules on it.
+>
+> **What was seen.** With J2's second-order term built (at `49b7672`), the five inclination changes of Z7 failed, at 9.2, 8.1, 6.3, 24.8 and 1.5 times their bounds. The implementer stopped and pointed at the frame: the fixture reads the elements in TEME of each instant, and the equator of date moves under the orbit during the run.
+
+### The amendment first proposed, tested and withdrawn
+
+The orchestrating session first proposed reading the elements in a frame held fixed at the epoch (TEME of the epoch). I tested it with the Cowell core alone. The core integrates in GCRF, and its 2×0 field acts in the Earth-fixed frame of `framesAt`, so with zero Earth orientation it acts about the pole of date. TEME of each instant has that pole as its z axis. Over the 60 days the pole moves 1.49e-5 rad, seen from TEME of the epoch.
+
+The same Cowell track was read three ways, against a fixed-axis J2 integration of my own from the same state. Inclination change, rad:
+
+| Orbit | TEME of each instant (the fixture) | TEME of the epoch | Fixed axis | Noise |
+|---|---|---|---|---|
+| e 0.05, ω 45° | 1.0846e-5 | 1.0981e-5 | 8.804e-7 | 2–4e-8 |
+| e 0.1, ω 45° | 1.3754e-5 | 6.292e-6 | 2.662e-6 | 1.2e-7 |
+| e 0.2, ω 45° | 1.6453e-5 | 1.912e-6 | 6.171e-6 | 7e-8 |
+| e 0.2, ω 135° | 4.102e-6 | −1.0441e-5 | −6.176e-6 | 7e-8 |
+| e 0.2, ω 90° | 9.041e-6 | −5.531e-6 | −1.210e-6 | 2.0e-6 |
+
+What the three readings show:
+- **The date frame carries a kinematic pole term.** Date less fixed axis is about 1.0e-5 rad on all five orbits; the implementer had 9.968e-6 on the first.
+- **The epoch frame keeps a real effect.** Epoch less fixed axis is +1.01e-5, +3.63e-6, −4.26e-6, −4.27e-6 and −4.32e-6 rad. That is the 2×0 axis moving under the orbit, a real effect that depends on where the node is.
+- **So the epoch frame does not give the fixed-axis quantity, and the proposal is withdrawn.** Judged in the epoch frame, a fixed-axis method would still miss by about 9.2, 5.8, 19 and 4.1 times the bound on four of the five orbits.
+- **The other seventeen changes are untouched by the frame.** The eccentricity vector differs between the two frames by 0.2 % of its change at most, and the perigee radius and |e| do not depend on the frame.
+
+### The ruling
+
+The Cowell core cannot say whether the mean method carries J2's own second-order rate of the inclination. Its 2×0 field acts about the pole of date, and the pole's motion under the orbit changes the inclination by 4e-6 to 1.1e-5 rad in 60 days. That is as large as, or larger than, the second-order change itself (9e-7 to 6e-6).
+
+**A named, measured effect that is not modelled.** The pole's motion under the orbit is a real effect. The mean method works about one axis and is not asked to carry it. It is a bounded oscillation with the node's period, of 4e-6 to 1.1e-5 rad over these 60 days. The implementer measured −17.7 % of lifetime per −1e-3 rad of inclination on the most sensitive case, so 1.1e-5 rad puts a bound of about 0.2 % on a lifetime.
+
+**What changes in Z7:**
+1. The five inclination changes are judged against a fixed-axis J2 integration that I wrote: a classical fourth-order Runge–Kutta step about the z axis of TEME of the epoch, with the field's GM, radius and J2, from the same state. It is independent of the module and of the implementer's integration, and averaged and spanned exactly as the Cowell side is. It is in `make_j2second.mjs` (`fixedAxisAverages`) and stored in `j2second.json` (`z7[].fixedAxis`); `--fixed-axis-only` added it to the present file in 8 s.
+2. **Its right to stand as a reference is shown, not assumed.** On the changes that do not depend on the frame (the perigee radius and |e|, on the four orbits where they are judged), it must agree with the Cowell core within the core's own bound rule. The test asserts this.
+3. The other seventeen changes stay judged against the Cowell core, untouched.
+4. The bound rule is unchanged: max(10 % of the change, 3 × noise), where for these five the noise is the fixed-axis side's window shift. A change under three times its noise is not judged, and is named.
+
+**Convergence of the fixed-axis integration**, 2.5 s against 5 s steps: the inclination changes agree to all five printed digits (the last on ctrl-i98, 1.2e-12 rad), the perigee radius to 4 mm, |e| to 3e-10.
+
+**The agreement of point 2**, written before the module was run:
+
+| Orbit | a(1 − e): fixed axis / core, m | difference / bound | \|e\|: fixed axis / core | difference / bound |
+|---|---|---|---|---|
+| e 0.05, ω 45° | 239.145 / 239.131 | 0.014 m / 23.9 m | −3.3915e-5 / −3.3913e-5 | 2e-9 / 3.4e-6 |
+| e 0.1, ω 45° | 381.736 / 381.717 | 0.019 m / 38.2 m | −5.1206e-5 / −5.1203e-5 | 3e-9 / 5.1e-6 |
+| e 0.2, ω 45° | 490.500 / 490.481 | 0.019 m / 49.0 m | −5.8588e-5 / −5.8585e-5 | 3e-9 / 5.9e-6 |
+| e 0.2, ω 135° | −489.261 / −489.243 | 0.018 m / 48.9 m | 5.8355e-5 / 5.8353e-5 | 2e-9 / 5.8e-6 |
+
+They agree to a thousandth of their bounds. The moving pole leaves the perigee radius and the eccentricity's length alone, as it should.
+
+**The fixed-axis inclination changes and their bounds**, written before the module was run:
+
+| Orbit | Change, rad | Noise | Judged | Bound |
+|---|---|---|---|---|
+| e 0.05, ω 45° | 8.8040e-7 | 3.6e-8 | yes (24 times the noise) | 1.08e-7 |
+| e 0.1, ω 45° | 2.6616e-6 | 1.26e-7 | yes (21 times) | 3.78e-7 |
+| e 0.2, ω 45° | 6.1714e-6 | 7.5e-8 | yes (83 times) | 6.17e-7 |
+| e 0.2, ω 135° | −6.1755e-6 | 7.4e-8 | yes (83 times) | 6.18e-7 |
+| e 0.2, ω 90° | −1.2099e-6 | 1.96e-6 | **no** (0.62 times its noise) | — |
+
+So Z7 now judges 21 changes: the seventeen against the core and four inclinations against the fixed axis. One more is not judged, named: the inclination at ω 90°.
+
+Z8 is unchanged, the long case included.
+
+### The run
+
+The two test files were run once after everything above was written, against the module at `49b7672`. Nothing was adjusted. `npm run -s typecheck` is clean.
+
+**`tests/astro-propagate-short-period.test.ts`: 10 of 10 pass.**
+
+**`tests/astro-propagate-nature.test.ts`: 12 pass and 1 fails (Z8's long case); P8 is a to-do; 247 s.**
+
+**Z7 passes: all 21 judged changes are inside their bounds, worst 0.305.** Ratios to the bound:
+
+| Orbit | e cos ω | e sin ω | i (fixed axis) | a(1 − e) | \|e\| |
+|---|---|---|---|---|---|
+| e 0.05, ω 45° | 0.055 | 0.077 | 0.305 | 0.130 | 0.100 |
+| e 0.1, ω 45° | 0.058 | 0.073 | 0.217 | 0.112 | 0.066 |
+| e 0.2, ω 45° | 0.033 | 0.041 | 0.137 | 0.082 | 0.054 |
+| e 0.2, ω 135° | 0.035 | 0.038 | 0.137 | 0.054 | 0.011 |
+| e 0.2, ω 90° | 0.067 | not judged | not judged | not judged | not judged |
+
+- **Not judged at ω 90°** (each under three times its noise): e sin ω, i (against the fixed axis, 0.62 times its noise), a(1 − e), |e|.
+- **The fixed-axis reference agrees with the core** in a(1 − e) and |e| on the four judged orbits (asserted).
+- No change that passed before fails now.
+
+**Z8 fails on one of its thirteen cases, the long case:** 63.4°, e 0.2, ω 225°, 4 m², Cowell 2,559.5 d, mean method **+17.03 %**. The owner has been asked to decide on that case; it is left exactly as it was. The other twelve:
+
+| Case | Mean against Cowell |
+|---|---|
+| 63.4°, e 0.1, ω 45° / 135° / 225° / 315° | −0.56 / −2.20 / +1.92 / +0.25 % |
+| 63.4°, e 0.2, ω 45° / 135° / 225° / 315° | −0.42 / +0.43 / −1.10 / +1.17 % |
+| 62°, e 0.2, ω 45° / 225° | +0.01 / +0.56 % |
+| 65°, e 0.2, ω 45° / 225° | +1.30 / −0.44 % |
+
+The J2-alone rows (printed): −0.65 % and −0.41 %.
+
+**Machine time:** the fixed-axis reference took 8 s, the probe before it about 1.5 minutes, and the test run 248 s.

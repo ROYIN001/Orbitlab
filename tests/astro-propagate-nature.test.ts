@@ -351,16 +351,26 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // radian in 60 days, and the first-order offset between revolution-averaged and mean elements turns with it, of the
   // size of the second-order changes themselves (the report gives the estimate), so no element's 60-day change there
   // is a well-posed pin.
+  // The inclination, by the orchestrating session's ruling of 2026-12-04 (an amendment made after a result was seen;
+  // PA-P-propagator.md, "Task 6: Z7's inclination against a fixed axis"): the core's 2×0 field acts about the pole of
+  // date, whose motion under the orbit moves the inclination by 4e-6 to 1.1e-5 rad in 60 days, a real effect the mean
+  // method (about one axis) does not carry. So the five inclination changes are judged against a fixed-axis J2
+  // integration (j2second.json, z7[].fixedAxis: RK4 about the z axis of TEME of the epoch, same state, same windows),
+  // with that side's noise in the same rule. Its right to stand is asserted here: on the perigee radius and |e|, which no
+  // frame changes, it agrees with the core within the core's own bound on every orbit where those are judged.
   it('Z7: J2\'s second-order rates over 60 days, the mean method against the Cowell core at 2×0', { timeout: 300_000 }, () => {
-    const J = j2second as unknown as { epoch: Jd2; span: number; z7: { id: string; r0: number[]; v0: number[]; period: number; averages: Record<string, { ex: number; ey: number; i: number; rp: number }> }[] };
+    const J = j2second as unknown as { epoch: Jd2; span: number; z7: { id: string; r0: number[]; v0: number[]; period: number; averages: Record<string, { ex: number; ey: number; i: number; rp: number }>; fixedAxis: { averages: Record<string, { ex: number; ey: number; i: number; rp: number }> } }[] };
     expect(J.z7.map((o) => o.id)).toEqual(['crit-e0.05-w45', 'crit-e0.1-w45', 'crit-e0.2-w45', 'crit-e0.2-w135', 'crit-e0.2-w90', 'ctrl-i51.6-e0.1-w45', 'ctrl-i98-e0.02-w45']);
     type Q = { ex: number; ey: number; i: number; rp: number; e: number };
     const notJudged: string[] = [];
     for (const o of J.z7) {
-      const av = o.averages;
-      const q = (n: string): Q => ({ ...av[n], e: Math.hypot(av[n].ex, av[n].ey) });
       const diff = (p: Q, r: Q): Q => ({ ex: p.ex - r.ex, ey: p.ey - r.ey, i: p.i - r.i, rp: p.rp - r.rp, e: p.e - r.e });
-      const cow = diff(q('last'), q('first')), moved = diff(q('last+'), q('first+'));
+      const changes = (av: Record<string, { ex: number; ey: number; i: number; rp: number }>) => {
+        const q = (n: string): Q => ({ ...av[n], e: Math.hypot(av[n].ex, av[n].ey) });
+        return { change: diff(q('last'), q('first')), moved: diff(q('last+'), q('first+')) };
+      };
+      const core = changes(o.averages), axis = changes(o.fixedAxis.averages);
+      const cow = core.change, moved = core.moved;
       const T = o.period;
       const endAt = (t: number): Q => {
         const res = propagate(v3(o.r0), v3(o.v0), J.epoch, {
@@ -374,14 +384,20 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
       const mean = diff(endAt(J.span - T / 2), endAt(T / 2));
       const judged = o.id.startsWith('crit-');
       for (const k of ['ex', 'ey', 'i', 'rp', 'e'] as const) {
-        const noise = Math.abs(cow[k] - moved[k]);
-        const seen = Math.abs(cow[k]) >= 3 * noise;
-        const bound = Math.max(0.1 * Math.abs(cow[k]), 3 * noise);
-        const ratio = Math.abs(mean[k] - cow[k]) / bound;
-        console.log(`Z7 ${o.id} ${k}: Cowell ${cow[k].toExponential(4)} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${judged ? (seen ? `ratio to the bound ${ratio.toFixed(3)}` : 'not judged (under three times its noise)') : 'control, printed'}`);
+        // the inclination against the fixed axis, everything else against the core
+        const ref = k === 'i' ? axis.change : cow, refMoved = k === 'i' ? axis.moved : moved;
+        const noise = Math.abs(ref[k] - refMoved[k]);
+        const seen = Math.abs(ref[k]) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(ref[k]), 3 * noise);
+        const ratio = Math.abs(mean[k] - ref[k]) / bound;
+        console.log(`Z7 ${o.id} ${k}: ${k === 'i' ? `fixed axis ${ref[k].toExponential(4)} (core ${cow[k].toExponential(4)})` : `Cowell ${ref[k].toExponential(4)}`} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${judged ? (seen ? `ratio to the bound ${ratio.toFixed(3)}` : 'not judged (under three times its noise)') : 'control, printed'}`);
         if (!judged) continue;
         if (!seen) { notJudged.push(`${o.id} ${k}`); continue; }
-        expect.soft(Math.abs(mean[k] - cow[k]), `Z7 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
+        // the fixed axis's right to stand: on the frame-independent changes it agrees with the core within the core's bound
+        if (k === 'rp' || k === 'e') {
+          expect(Math.abs(axis.change[k] - cow[k]), `Z7 ${o.id}: the fixed-axis reference agrees with the core in ${k}`).toBeLessThanOrEqual(bound);
+        }
+        expect.soft(Math.abs(mean[k] - ref[k]), `Z7 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
       }
     }
     console.log(`Z7: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);

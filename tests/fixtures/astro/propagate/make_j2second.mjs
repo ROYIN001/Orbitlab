@@ -6,6 +6,7 @@
 //   node tests/fixtures/astro/propagate/make_j2second.mjs
 // It bundles the front and the core of src/astro/propagate with the repository's rolldown, as make_critical.mjs does,
 // and runs only the core and the front's Cowell method from an osculating state. About forty minutes. Nothing is random.
+// With --fixed-axis-only it adds only Z7's fixed-axis reference for the inclination to the present file (a minute).
 //
 //   Z7: seven orbits drag-free under J2 alone (`propagateCowell`, field 2×0) over 60 days from the Kepler state of their
 //       elements (TEME of JD 2460389.5 + 0.5): the critical inclination 63.4°, perigee 300 km, e 0.05, 0.1, 0.2 at ω 45°,
@@ -54,6 +55,64 @@ const EPOCH = { a: 2460389.5, b: 0.5 };
 const elementsAt = (hp, e, iDeg, wDeg) => ({ a: (R + hp) / (1 - e), e, i: iDeg * DEG, raan: 0, argp: wDeg * DEG, M: 0 });
 const t0all = performance.now();
 
+// ---- Z7's fixed-axis reference for the inclination (the orchestrating session's ruling of 2026-12-04; with
+// --fixed-axis-only the rest of j2second.json is kept as it is and only this is added). The core's 2×0 field acts about
+// the pole of date, whose motion under the orbit moves the inclination by 4e-6 to 1.1e-5 rad in 60 days; the mean
+// method works about one axis. So: J2 alone about one fixed axis (the z axis of TEME of the epoch), integrated here by
+// a classical fourth-order Runge–Kutta step, written for this purpose and independent of the module, from the same
+// state (TEME of the epoch), with the field's GM, radius and J2; the osculating elements averaged over exactly the
+// windows of the Cowell side. Run at steps of 5 s and 2.5 s; the 2.5 s run is stored, the 5 s run beside it as the
+// convergence evidence.
+const J2F = -app.EGM2008_20.c[3] * Math.sqrt(5), RF = app.EGM2008_20.radius;
+function fixedAxisAverages(o, h) {
+  const T = o.period, SPANF = 60 * 86400, NF = 96;
+  const windows = { first: 0, last: SPANF - T, 'first+': T / 4, 'last+': SPANF - T + T / 4 };
+  const marks = [];
+  for (const [name, from] of Object.entries(windows)) for (let k = 0; k < NF; k++) marks.push({ t: from + (k * T) / NF, name });
+  marks.sort((p, q) => p.t - q.t);
+  const sums = Object.fromEntries(Object.keys(windows).map((n) => [n, { ex: 0, ey: 0, i: 0, rp: 0 }]));
+  const f = (y) => {
+    const [x, yy, z] = y, r2 = x * x + yy * yy + z * z, r = Math.sqrt(r2), r3 = r2 * r;
+    const k = (1.5 * J2F * RF * RF) / r2, zz = (5 * z * z) / r2;
+    return [y[3], y[4], y[5], (-GM * x / r3) * (1 + k * (1 - zz)), (-GM * yy / r3) * (1 + k * (1 - zz)), (-GM * z / r3) * (1 + k * (3 - zz))];
+  };
+  const rk4 = (y, dt) => {
+    if (dt === 0) return y;
+    const k1 = f(y), k2 = f(y.map((v, j) => v + (dt / 2) * k1[j])), k3 = f(y.map((v, j) => v + (dt / 2) * k2[j])), k4 = f(y.map((v, j) => v + dt * k3[j]));
+    return y.map((v, j) => v + (dt / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]));
+  };
+  let y = [...o.r0, ...o.v0], t = 0, m = 0;
+  while (m < marks.length) {
+    while (m < marks.length && marks[m].t <= t + h) {
+      const s = rk4(y, marks[m].t - t);
+      const el = app.elementsOf([s[0], s[1], s[2]], [s[3], s[4], s[5]]);
+      const w = sums[marks[m].name];
+      w.ex += el.e * Math.cos(el.argp); w.ey += el.e * Math.sin(el.argp); w.i += el.i; w.rp += el.a * (1 - el.e);
+      m++;
+    }
+    y = rk4(y, h); t += h;
+  }
+  return Object.fromEntries(Object.entries(sums).map(([n, w]) => [n, { ex: w.ex / NF, ey: w.ey / NF, i: w.i / NF, rp: w.rp / NF }]));
+}
+if (process.argv.includes('--fixed-axis-only')) {
+  const file = JSON.parse(readFileSync(resolve(here, 'j2second.json'), 'utf8'));
+  const t0 = performance.now();
+  for (const o of file.z7) {
+    const a = fixedAxisAverages(o, 2.5), b = fixedAxisAverages(o, 5);
+    const ch = (av, k) => av.last[k] - av.first[k], nz = (av, k) => Math.abs(ch(av, k) - (av['last+'][k] - av['first+'][k]));
+    const mag = (av, n) => Math.hypot(av[n].ex, av[n].ey);
+    const dE = (av) => mag(av, 'last') - mag(av, 'first'), dEn = (av) => Math.abs(dE(av) - (mag(av, 'last+') - mag(av, 'first+')));
+    const core = o.averages, cE = mag(core, 'last') - mag(core, 'first');
+    console.log(`fixed ${o.id}: i ${ch(a, 'i').toExponential(4)} (noise ${nz(a, 'i').toExponential(2)}; 5 s ${ch(b, 'i').toExponential(4)}); rp ${ch(a, 'rp').toFixed(3)} m (noise ${nz(a, 'rp').toFixed(2)}; 5 s ${ch(b, 'rp').toFixed(3)}; core ${ch(core, 'rp').toFixed(3)}); |e| ${dE(a).toExponential(4)} (noise ${dEn(a).toExponential(2)}; 5 s ${dE(b).toExponential(4)}; core ${cE.toExponential(4)})`);
+    o.fixedAxis = { method: 'RK4 about the z axis of TEME of the epoch, J2 alone', step: 2.5, averages: a, step5: b };
+  }
+  file.fixedAxisBase = base;
+  file.about += ' `z7[].fixedAxis` (added by --fixed-axis-only, the ruling of 2026-12-04): the same windows\' averages of a J2-alone integration about one fixed axis (the z axis of TEME of the epoch) by a classical Runge–Kutta step of 2.5 s (`averages`) and of 5 s (`step5`, the convergence evidence), from `r0`, `v0`; at commit `fixedAxisBase`.';
+  writeFileSync(resolve(here, 'j2second.json'), JSON.stringify(file, null, 1) + '\n');
+  console.log(`added the fixed-axis reference in ${((performance.now() - t0) / 1000).toFixed(0)} s; base ${base}`);
+  process.exit(0);
+}
+
 // ---- Z7
 const SPAN = 60 * 86400, N = 96;
 const Z7 = [
@@ -92,6 +151,8 @@ for (const [id, iDeg, e, wDeg] of Z7) {
   console.log(`Z7 ${id} (${((performance.now() - t0) / 1000).toFixed(1)} s): ` + ['ex', 'ey', 'i', 'rp'].map((k) => `${k} ${c0[k].toExponential(4)} (noise ${Math.abs(c0[k] - c1[k]).toExponential(2)})`).join(', ') + `, |e| ${dE0.toExponential(4)} (noise ${Math.abs(dE0 - dE1).toExponential(2)})`);
   z7.push({ id, elements, r0, v0, period: T, averages });
 }
+
+for (const o of z7) o.fixedAxis = { method: 'RK4 about the z axis of TEME of the epoch, J2 alone', step: 2.5, averages: fixedAxisAverages(o, 2.5), step5: fixedAxisAverages(o, 5) };
 
 // ---- Z8
 const FORCES = { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false };
