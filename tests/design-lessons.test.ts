@@ -33,6 +33,7 @@ import { STATIONS } from '../src/orbit/applications-setup';
 import { YEAR } from '../src/orbit/disposal';
 import { levelActivity } from '../src/orbit/satellite-air';
 import { lifetimeNow } from '../src/orbit/lifetime-now';
+import { tableEop } from '../src/orbit/eop-table';
 import { propagate } from '../src/astro/propagate';
 import { jd2 } from '../src/astro/base/time';
 import {
@@ -134,18 +135,24 @@ describe('a design\'s figures (one number, one way)', () => {
   it('fly the satellite bench\'s lifetime run, field by field', () => {
     // (moderate, where NAPA-2 comes down within the run; the first run asked at ECSS low, where it is still up
     // after 28 years and the run's answer is null: a premise changed after the first run, no bound)
+    // Reference rewritten 2026-12-04 (PA-P, the mean-element fix of the S20 audit follow-up; the owner's signature of
+    // docs/development/reports/PA-P-rerecord-2.md, rows 34 and 35). Every caller now says what its state is: the
+    // design's hand-off is a Kepler state of mean elements, so the request carries `state: 'mean'`. And the lesson
+    // key's run (`lifetimeNow`) passes the Earth-orientation table, as every caller of the propagator does, so the
+    // direct call below passes it too: with it the answer is the same exactly, without it 2.5e-6 relative away
+    // (7.285009 against 7.285027 years, measured for that table).
     const req = designLifetimeRequest(napa, JD, 'moderate', napa.lifeYears + 25)!;
     const h = designHandoff(napa, JD, 'x')!;
     expect(req).toEqual({
       r0: h.r, v0: h.v, jd0: h.jd,
       options: {
-        method: 'mean', duration: (napa.lifeYears + 25) * YEAR,
+        method: 'mean', state: 'mean', duration: (napa.lifeYears + 25) * YEAR,
         forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity: levelActivity('moderate') },
         spacecraft: lifetimeSpacecraft(napa), samples: 600, tolerance: 1e-9,
       },
     });
     const v = designValuesNow(napa, { date: DATE, level: 'moderate', measures: ['sat.lifetime'] }, lifetimeNow);
-    expect(v.values['sat.lifetime']).toBe(propagate(req.r0, req.v0, jd2(req.jd0), req.options).lifetime! / YEAR);
+    expect(v.values['sat.lifetime']).toBe(propagate(req.r0, req.v0, jd2(req.jd0), { ...req.options, eop: tableEop }).lifetime! / YEAR);
     expect(v.lifetimeCapped).toBeUndefined();
   });
 

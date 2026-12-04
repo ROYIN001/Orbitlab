@@ -63,14 +63,27 @@ describe('forces (P07)', () => {
 
 describe('propagation (P07)', () => {
   it('turns the plane at J2’s secular rate', () => {
+    // State corrected and reference rewritten 2026-12-04 (PA-P, the mean-element fix of the S20 audit follow-up; the
+    // owner's signature of docs/development/reports/PA-P-rerecord-2.md, row 38). The Kepler state of chosen elements
+    // is a state of MEAN elements, so the mean run reads it as 'mean'. And the mean method now carries J2 at the
+    // second order, so the rate it is held to is J2's secular node rate to that order, Brouwer (1959), "Solution of
+    // the problem of artificial satellite theory without drag", Astron. J. 64, 378–397, eq. (41) without its J4 term:
+    //   dΩ/dt = n { −3 γ2' θ + (3/8) γ2'² [(−5 + 12 η + 9 η²) θ + (−35 − 36 η − 5 η²) θ³] },
+    // with γ2' = J2 R² / (2 a² η⁴), η = √(1 − e²) and θ = cos i. The first term is the first-order rate this test held
+    // before, −(3/2) n J2 (R/p)² cos i; on this circle (η = 1) the second is 7.75e-4 of it, more than the bound.
     const { r, v } = circular(500e3, 51.6);
     const days = 10;
-    const res = propagate(r, v, jd2(JD), { method: 'mean', state: 'osculating', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 } });
+    const res = propagate(r, v, jd2(JD), { method: 'mean', state: 'mean', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 } });
     const a = R_EARTH + 500e3, n = Math.sqrt(MU_EARTH / a ** 3);
-    const rate = -1.5 * n * J2_EARTH * (R_EARTH / a) ** 2 * Math.cos(51.6 * DEG);
+    const theta = Math.cos(51.6 * DEG), eta = 1, gamma = (J2_EARTH * R_EARTH ** 2) / (2 * a * a * eta ** 4);
+    const first = -3 * n * gamma * theta;
+    const second = (3 / 8) * n * gamma * gamma * ((-5 + 12 * eta + 9 * eta * eta) * theta + (-35 - 36 * eta - 5 * eta * eta) * theta ** 3);
+    const rate = first + second;
     const last = res.samples[res.samples.length - 1];
     const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
     expect(wrap(last.raan) / (rate * days * 86400)).toBeCloseTo(1, 3);
+    // the first-order rate alone is out of that bound (5e-4): the second-order part is seen
+    expect(Math.abs(wrap(last.raan) / (first * days * 86400) - 1)).toBeGreaterThan(5e-4);
     // and Cowell integrating the force agrees to a few hundredths of a degree a day
     const cow = propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 10 });
     const cl = cow.samples[cow.samples.length - 1];

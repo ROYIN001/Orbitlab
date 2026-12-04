@@ -17,6 +17,7 @@ import { MU_EARTH, R_EARTH } from '../src/physics/constants';
 import { ECSS_LEVELS, propagate, type PropagationResult } from '../src/astro/propagate';
 import { jd2 } from '../src/astro/base/time';
 import { runLifetimeJob, type LifetimeReply, type LifetimeRequest } from '../src/physics/lifetime-job';
+import { tableEop } from '../src/orbit/eop-table';
 
 /** A 600 km circular orbit for a year, mean elements: it stays up, so only a Stop can end it early. */
 function request(): LifetimeRequest {
@@ -91,7 +92,11 @@ describe('runs that are not stopped are as before', () => {
     const req = request();
     const seen: number[] = [];
     const res = await runLifetimeJob(req, new AbortController().signal, (f) => seen.push(f));
-    expect(res).toEqual(propagate(req.r0, req.v0, jd2(req.jd0), req.options));
+    // Reference rewritten 2026-12-04 (PA-P; the owner's signature of docs/development/reports/PA-P-rerecord-2.md,
+    // row 36): the job passes the Earth-orientation table, as every caller of the propagator now does, so the
+    // propagator's own answer is the direct call with the same table (equal in every field). Without the table the
+    // last sample's semi-major axis is 5.8e-4 m away.
+    expect(res).toEqual(propagate(req.r0, req.v0, jd2(req.jd0), { ...req.options, eop: tableEop }));
     expect(seen.length).toBeGreaterThan(10);
     for (let k = 1; k < seen.length; k++) expect(seen[k]).toBeGreaterThan(seen[k - 1]);
   });
