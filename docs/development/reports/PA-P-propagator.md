@@ -2810,3 +2810,124 @@ I ran the two test files once on today's source, after everything above was writ
 - Where both steps come down, none differs by more than 2 %.
 
 **Machine time:** the scratch scan probe 272 s; the two test files 453 s (Z12 (a)–(b) 15 s, Z12 (c) 161 s).
+
+## Task 9: the implementation
+
+> The implementer's part of Task 9, on 2026-12-04, on `claude/s20-pa-p-s1` over the reference author's `18c2ca5`. Nothing under `tests/` was edited and nothing was fitted. **Both test files pass, 30 of 30, Z12 (a), (b) and (c) with nothing failing; no stop rule was met.** The mean method now ends at the re-entry line and cannot stall. Away from the end of a life nothing changes by a bit.
+
+### The cause, as it is in the code
+
+The step of the mean method (`meanElements` in `src/astro/propagate/front.ts`), before this task:
+
+1. `h = max(60, min(h, loss · margin / −da))`. Near the line the margin is a few kilometres and, under strong drag, da is kilometres a second (−4.6 km/s at a perigee of 122.4 km with 1 m²/kg). The loss rule then asks for milliseconds, and the floor of 60 s rules.
+2. `middle = advance(el, rates, h / 2)`: half of 60 s at the start's rate puts the middle hundreds of kilometres down, under the ground.
+3. `meanRates(middle, …)`: the atmosphere model gives nothing there (−2e-22 kg/m³ at 72 km under the ground), so the drag's rates are nil (da +2.8e-11 m/s in my probe).
+4. `el = advance(el, thoseRates, h)`: the whole step leaves a and e where they were. The test "perigee under the line" does not fire, the time moves on 60 s, and the same happens at the next step. **That is the stall**: the run sits at 122 km until the date has moved the density enough for a middle to land in air.
+5. **The meaningless last state** is the other face of the same step: when the middle lands in thick air under the line, the whole step at those rates puts the end anywhere, under the ground or at a negative a, and the test at the end accepts it as the last sample.
+
+Nothing in the step ever asked whether the middle or the end was a state the rates mean anything at. The forward step of main did not have a middle, so it could overshoot at the end but not stall.
+
+### The form chosen
+
+`meanElements` only; `advance`, the rates and the Cowell paths are untouched (the Cowell front shares none of this code).
+
+- **`aloft(el)`**: an ellipse (a and e finite, 0 ≤ e < 1, a above 6,378,137 m) whose perigee is on the re-entry line or above it. These are the only states the method takes rates from.
+- **A trial step** of length dt forms the middle as before; if the middle is not aloft it gives nothing (no rate is taken); else it gives the end as before.
+- **The step rule's own step is tried first, floor of 60 s included, exactly as before.** If its middle and its end are aloft, it is the step: the same arithmetic in the same order as before.
+- **If not, the step reaches the line, and it is the last one.** It is found by bisection on its length, between a shorter step that ends aloft (at first: none, length 0) and one that does not, until a step is found whose middle is aloft and whose end is an ellipse with the perigee **within `LANDING` = 10 m under the line**. Its end is the last sample and its time the lifetime.
+- **Why bisection and not a smaller floor.** The floor is kept because it is right away from the end (it is what stops the loss rule from shrinking the steps without end as the margin goes to nothing), and keeping it keeps every earlier step bit for bit. A smaller floor near the end would only move the overshoot, and no fixed floor is right for both 0.01 and 3 m²/kg. The last step's length is a root-finding problem (the perigee's height at the end of a step, as a function of its length, crosses the line once), and bisection needs nothing of that function but its sign, which is all there is where the density rises a thousandfold in the step.
+- **Why 10 m.** It is far inside the 5 km of Z12 (b); at the line the perigee falls tens of metres to kilometres a second, so 10 m is under a second of lifetime; and it costs 2 to 16 trial steps at the end of a run (counted on P4's six and the fourteen), against 250 to 700 steps of two rate evaluations each.
+- **A start that is not aloft.** A start under the line is down at the epoch: lifetime 0, one sample, no step (as the Cowell core does). A start that is no ellipse gives its one sample and no lifetime. Before, both took steps from rates that meant nothing.
+- **Two branches for what should not happen** (a step rule or rates that jump, so that no step ends in the 10 m): the shortest step found that ends under the line as an ellipse is taken as the last one; failing that, a shorter step that stays aloft is taken as an ordinary step; and where no such step moves the time on, the run ends where it is. None of the runs below reaches them.
+
+**The five properties:**
+1. No rate from a state under the line or from a non-ellipse: the start of every step is aloft (the start is checked, and every step taken ends aloft or ends the run), and the middle is checked before its rates are taken.
+2. The last sample's perigee is within 10 m under the line, never above it.
+3. Every sample is an ellipse: all but the last are aloft, and the last is 10 m under the line.
+4. Progress: each pass of the loop either takes the step rule's step (at least 60 s where drag acts, and a real loss of height) or ends the run.
+5. Below.
+
+### Property 5: away from the end nothing changes (scratch comparison with `18c2ca5`)
+
+- **Runs that stay up: 64 of 64 equal in every sample**, steps and lifetime (eight orbits from 250 km to 20,000 km of perigee, e 0 to 0.73, 0° to 179°; drag on and off, `j3j4` on and off, both natures; 20 days).
+- **Runs that come down: every sample but the last is equal in every bit, and the number of steps is the same**, on all 43 lifetimes of the table below and on the twelve strong-drag circles (the two stalled cases have no run to compare with).
+- **With a sample at every step** (three runs: P4's 550 km and 400 km circles, Z1 at 63.4° ω 225°): 452 of 453, 616 of 617 and 1,047 of 1,048 samples equal in every bit; only the last differs.
+- So the step that is cut is always the last one, and before it nothing moved.
+
+### Z12
+
+**(a) The fourteen strong-drag cases, at the default step: all within 3 % of the Cowell method (worst −0.41 %), 246 to 461 steps, every sample physical.** (b) is the last column.
+
+| Case | Cowell | mean | off | steps | last perigee height |
+|---|---|---|---|---|---|
+| 0.5°, 0.3 m²/kg | 128.625 d | 129.146 d | +0.40 % | 404 | 119.992 km |
+| 28.5°, 0.3 | 138.481 d | 138.899 d | +0.30 % | 415 | 119.991 km |
+| 51.6°, 0.3 | 150.228 d | 150.700 d | +0.31 % | 439 | 119.998 km |
+| 98°, 0.3 | 140.109 d | 139.539 d | −0.41 % | 461 | 119.997 km |
+| 0.5°, 1 | 32.736 d | 32.817 d | +0.25 % | 328 | 119.991 km |
+| 28.5°, 1 | 35.061 d | 35.057 d | −0.01 % | 340 | 119.992 km |
+| 51.6°, 1 | 37.761 d | 37.910 d | +0.39 % | 359 | 119.994 km |
+| 98°, 1 | 36.035 d | 36.010 d | −0.07 % | 366 | 119.995 km |
+| 0.5°, 3 | 11.246 d | 11.268 d | +0.20 % | 275 | 119.990 km |
+| 28.5°, 3 | 12.037 d | 12.047 d | +0.08 % | 281 | 119.994 km |
+| 51.6°, 3 | 13.114 d | 13.104 d | −0.08 % | 289 | 119.992 km |
+| 98°, 3 | 12.175 d | 12.154 d | −0.17 % | 295 | 119.997 km |
+| **the reviewer's 600 km, 0.5°, 100 m², e 0.0005** | 34.409 d | **34.508 d** | **+0.29 %** | **330** | 119.998 km |
+| **the reviewer's 500 km, 0.5°, 200 m², e 0.0005** | 3.671 d | **3.667 d** | **−0.10 %** | **246** | 119.999 km |
+
+- The two stalls: 71.813 d in 54,048 steps and "never down" before; now +0.29 % and −0.10 % from Cowell, as their half-step runs already were (+0.27 %, −0.11 %).
+- The four whose last sample was not physical (a of 6,082 km, −1,832,466 km, 6,036 km, −9,931 km) now end at 119.99 km.
+
+**(b) The end of the run: 20 of 20 in 115 to 120 km, never above.** The fourteen: 119.990 to 119.999 km. P4's six: 119.993, 119.997, 119.998, 119.996, 119.997 and 119.995 km (before: 116.045, 119.226, 119.993, 119.929, 119.993 and **96.226** km).
+
+**(c) The scan of 180 orbits: none failing; 65 s** (it took 161 s with 123 failing). The test prints only failures, so the worst figures are from a scratch run of the same 180:
+- All come down at the default step and at the half step.
+- The default step against the half step: worst 0.199 % (15°, 700 km, 2 m²/kg, e 0), against the bound of 2 %.
+- Steps: 390 at most (15°, 700 km, 1 m²/kg, e 0.005), against the ceiling of 2,000.
+- Last perigee height: 119.990 to 120.000 km (under the line by construction) at both steps.
+- With a sample at every step: no state repeats in any run, and no sample before the last is under the line.
+
+**Everything else passes with its bound unchanged**: Z1 to Z3, Z6 to Z11, P1 to P7, P9 to P12 and P8. The printed figures of Z2, Z7, Z9, Z10 and Z11 are those of the run before; they are 30- and 60-day runs that stay up, or runs without drag.
+
+### The lifetimes before and after
+
+Every lifetime is shorter by the part of the last step that lay under the line: 0.5 to 59.3 s, never more than the 60 s of the floor. Steps and sample counts are unchanged on every row.
+
+| Case | before, d | after, d | move, s | last perigee before → after, km |
+|---|---|---|---|---|
+| P4 400 km, 0.5° | 135.7592 | 135.7587 | −39.4 | 116.045 → 119.993 |
+| P4 400 km, 28.5° | 145.1554 | 145.1551 | −26.7 | 119.226 → 119.997 |
+| P4 400 km, 51.6° | 160.2703 | 160.2703 | −0.5 | 119.993 → 119.998 |
+| P4 400 km, 98° | 153.7645 | 153.7644 | −15.0 | 119.929 → 119.996 |
+| P4 300 km, 51.6° | 90.7369 | 90.7369 | −1.9 | 119.993 → 119.997 |
+| P4 550 km, 51.6° | 96.1976 | 96.1969 | −58.9 | 96.226 → 119.995 |
+| P4 400 km, measured | 102.5988 | 102.5985 | −24.4 | 119.774 → 119.995 |
+| P12 (a) ω 0° / 90° / 270° | 380.5183 / 449.3349 / 411.5512 | 380.5178 / 449.3347 / 411.5507 | −48.8 / −24.4 / −43.1 | 119.5 to 119.8 → 119.99 |
+| P12 (b) ω 0° / 90° / 270° | 382.5704 / 422.6809 / 439.1758 | 382.5701 / 422.6807 / 439.1751 | −28.1 / −13.1 / −58.1 | 119.4 to 119.9 → 119.99 |
+| Z1, the ten | 432.7782 to 828.6319 | the same less the move | −7.5 to −56.3 | 119.66 to 119.97 → 119.99 |
+| Z8, the thirteen and the two J2-alone rows | 464.0186 to 2628.1782 | the same less the move | −0.9 to **−59.3** | 118.08 to 119.98 → 119.99 |
+| P8 L05 | 28.1095 | 28.1094 | −4.5 | 119.459 → 119.996 |
+| P8 L28 | 32.9160 | 32.9155 | −46.2 | 117.103 → 119.994 |
+| P8 L52 | 43.3333 | 43.3326 | −58.1 | 119.093 → 119.997 |
+| P8 L98 | 48.9879 | 48.9874 | −45.0 | 119.667 → 119.992 |
+| P8 E02 | 31.1392 | 31.1389 | −31.9 | 119.781 → 119.998 |
+
+- **The largest move is −59.3 s**, on Z8's 63.4°, e 0.2, ω 135° case (701.3887 to 701.3880 d, −0.0001 %). **As a share of the lifetime the largest is P8's L28: −0.0016 %.**
+- Z8's second long case, which the scratch table does not hold, reads 2144.841 → 2144.840 d in the test's own print.
+- Against Cowell nothing moves in the digits printed: P4 +0.44, +0.27, +0.18, −0.16, −0.00, +0.08, +0.88 %; P12 and Z1 as before; Z8 worst −0.59 %, the first long case +0.15 % against the zonals alone and +2.68 % against the whole field, the second −0.16 %.
+- **P8 against Orekit, before → after:** L05 +0.070 → +0.070 %; L28 −0.108 → −0.110 %; L52 −0.246 → −0.247 %; L98 −0.053 → −0.054 %; E02 −0.210 → −0.212 %. Ratios to the bound 0.022, 0.034, 0.079, 0.017, 0.066. The spreads over the eight first-revolution states: 0.473, 0.398, 0.300, 0.240, 0.309 % (were 0.475, 0.398, 0.299, 0.239, 0.309).
+- P10: +0.063, +0.018, +0.077, −0.075, −0.098 % (the third was +0.076).
+
+### The time
+
+The 400 km, 51.6° case (bundled, plain node, the least of 15 runs after 3 warm-ups, taken three times, before and after in turn): before 318.3, 312.6, 318.0 ms; after 315.0, 312.5, 312.0 ms. **The least of three: 312.6 ms before, 312.0 ms after**; 616 steps both. The bisection adds 2 to 16 trial steps to a run.
+
+### What I did not do
+
+- No tuning. `LANDING` was set before any run, from the reasons above, and no lifetime was looked at to choose it.
+- The step rule, its floor of 60 s, its five-day cap and `meanStepLoss` are as they were. The step's error named in Task 8 (first power of the step on a near-circle's eccentricity vector; up to 0.7 % on multi-year lifetimes) is not touched.
+- The Cowell core and the Cowell front are not touched; they share no code with this.
+- A start under the line now gives lifetime 0 where it gave the length of one step (60 s or more), and a start that is no ellipse gives one sample where it gave a run of meaningless ones. No test of the two files holds either; I read the callers (`ballistic.ts`, `reentry.ts`, `lifetime-altitude.ts`) and found none that depends on the old value, but I ran none of their tests.
+- The two fallback branches of the bisection are not exercised by any run here (they need rates that jump with the step's length).
+- Only the two test files, the typecheck and scratch probes were run. The files that pin mean-method lifetimes move by under a minute each with this task.
+- The drag samples still take the velocity of the mean ellipse (the side finding of the Z11 examination); that is physics, not the end of the run.

@@ -33,7 +33,8 @@
  * `forces.j2` off a run is a Kepler run: no conversion and no radius term.
  *
  * Both stop when the perigee is below `REENTRY_ALTITUDE` (Cowell unless `untilDown`, at a sample), where a
- * satellite is lost within a revolution or two; Cowell also stops where the satellite itself is 60 km above
+ * satellite is lost within a revolution or two; the mean method ends at the line itself: its last step is cut so
+ * that the last sample's perigee is within `LANDING` under it, and that sample's time is the lifetime; Cowell also stops where the satellite itself is 60 km above
  * the equatorial radius. Heights are a radius less 6,378,137 m.
  */
 import { EGM2008_20 } from '../base/egm2008-20';
@@ -64,6 +65,8 @@ const GM = EGM2008_20.gm;
  * year and a century's run would otherwise take tens of thousands of steps.
  */
 const STEP_MAX = 5 * 86400;
+/** The mean-element method's last step ends with the perigee within this under the re-entry line, m. */
+const LANDING = 10;
 
 export interface ForceModel {
   j2: boolean;
@@ -384,6 +387,21 @@ function advance(el: Elements, R: MeanRates, h: number): Elements {
   };
 }
 
+/** An ellipse: a and e finite, 0 ≤ e < 1, a above the radius heights are measured from. */
+const isEllipse = (el: Elements): boolean => Number.isFinite(el.a) && el.e >= 0 && el.e < 1 && el.a > R_HEIGHT;
+/** An ellipse whose perigee is on the re-entry line or above it: the only states the mean method takes rates from. */
+const aloft = (el: Elements): boolean => isEllipse(el) && el.a * (1 - el.e) - R_HEIGHT >= REENTRY_ALTITUDE;
+
+/**
+ * The mean-element method (the head of this file). The run ends AT the re-entry line. A step whose middle or whose
+ * end would not be `aloft` is not taken as it is: where the drag is strong the step's floor of 60 s can carry the
+ * step's middle, or its end, far under the line or under the ground, where no rate means anything (the air's density
+ * there is nil, and a step from such rates leaves the orbit where it was, for ever). Such a step is halved by
+ * bisection, between a shorter step that ends aloft and one that does not, until it ends with the perigee within
+ * `LANDING` under the line and its middle aloft: that is the last step, and its end the last sample. So no rate is
+ * taken from a state under the line, every sample is an ellipse, and each step either moves on by the time the step
+ * rule gives or ends the run. Until that last step the steps are the step rule's own, floor included.
+ */
 function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): PropagationResult {
   const f = o.forces;
   const loss = o.meanStepLoss ?? 0.005;
@@ -392,6 +410,8 @@ function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): Propag
   let el = o.state === 'osculating' && f.j2 ? meanFromOsc(r0, v0, J2_FIELD) : elementsOfState(r0, v0);
   const every = o.duration / (o.samples ?? 600);
   const samples: OrbitSample[] = [sample(0, el)];
+  // a start under the line is down at the epoch; from a state that is no ellipse nothing can be carried
+  if (!aloft(el)) return { samples, lifetime: isEllipse(el) ? 0 : null, steps: 0 };
   let t = 0, steps = 0, nextSample = every, lifetime: number | null = null, lastProgress = 0;
   while (t < o.duration) {
     // the date of the elements, and the day the activity is read for (a UTC Julian date in one number)
@@ -408,13 +428,41 @@ function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): Propag
       if (rates.da < 0) h = Math.max(60, Math.min(h, (loss * margin) / -rates.da));
     }
     // the midpoint step: the rates again at the elements and the date of the step's middle, with the activity of
-    // the middle's day (or, for a step over a day, the mean over the step), and the whole step at those rates
-    const middle = advance(el, rates, h / 2);
-    const indices = h > 86400 ? indicesOver(f.activity, jd, jd + h / 86400) : indicesAt(f.activity, jd + h / 172800);
-    el = advance(el, meanRates(middle, { a: epoch.a, b: epoch.b + (t + h / 2) / 86400 }, indices, o), h);
+    // the middle's day (or, for a step over a day, the mean over the step), and the whole step at those rates;
+    // null where the middle is not aloft, since no rate is taken there
+    const start = el, startRates = rates, t0 = t;
+    const step = (dt: number): Elements | null => {
+      const middle = advance(start, startRates, dt / 2);
+      if (!aloft(middle)) return null;
+      const indices = dt > 86400 ? indicesOver(f.activity, jd, jd + dt / 86400) : indicesAt(f.activity, jd + dt / 172800);
+      return advance(start, meanRates(middle, { a: epoch.a, b: epoch.b + (t0 + dt / 2) / 86400 }, indices, o), dt);
+    };
+    let next = step(h), down = false;
+    if (next === null || !aloft(next)) {
+      // the step reaches the line: bisect between a step that ends aloft (`lo`, none yet) and one that does not (`hi`)
+      // for the one that ends just under the line; `landed` is the shortest found that ends under it as an ellipse
+      let lo = 0, hi = h, kept: Elements | null = null, landed: Elements | null = next !== null && isEllipse(next) ? next : null, landedAt = h;
+      for (let k = 0; k < 200; k++) {
+        const dt = 0.5 * (lo + hi);
+        if (!(dt > lo && dt < hi)) break;
+        const x = step(dt);
+        if (x !== null && aloft(x)) { lo = dt; kept = x; continue; }
+        hi = dt;
+        if (x !== null && isEllipse(x)) {
+          landed = x; landedAt = dt;
+          if (x.a * (1 - x.e) - R_HEIGHT >= REENTRY_ALTITUDE - LANDING) break;
+        }
+      }
+      // (the second and third branches are for a step rule or rates that jump, which these do not: a shorter step
+      // that stays aloft is taken as a step; where none moves the time on, the orbit is on the line and the run ends)
+      if (landed !== null) { next = landed; h = landedAt; down = true; }
+      else if (kept !== null && t + lo > t) { next = kept; h = lo; }
+      else { lifetime = t; if (samples[samples.length - 1].t !== t) samples.push(sample(t, el)); break; }
+    }
+    el = next;
     t += h;
     steps++;
-    if (el.a * (1 - el.e) - R_HEIGHT < REENTRY_ALTITUDE) { lifetime = t; samples.push(sample(t, el)); break; }
+    if (down) { lifetime = t; samples.push(sample(t, el)); break; }
     if (t >= nextSample || t >= o.duration) { samples.push(sample(t, el)); nextSample += every; }
     if (o.onProgress && t / o.duration - lastProgress > 0.01) {
       lastProgress = t / o.duration;
