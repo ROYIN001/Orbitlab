@@ -1,6 +1,6 @@
 ## CHANGELOG
 
-- Orbit (W-O of S20, M-PHYSICS): the Orbit section's propagator now runs on the physics base (`src/astro/propagate/`): a Dormand–Prince 8(7) core, the EGM2008 field to degree and order 20, the base's Sun, Moon, frames and ellipsoid shadow; heights and latitudes of a point are measured on the WGS-84 ellipsoid, with labels that say so. Checked against Orekit's reference trajectories (PF-16); lifetimes move by at most 0.73 %.
+- Orbit (W-O of S20, M-PHYSICS): the Orbit section's propagator now runs on the physics base (`src/astro/propagate/`): a Dormand–Prince 8(7) core, the EGM2008 field to degree and order 20, the base's Sun, Moon, frames and ellipsoid shadow; heights and latitudes of a point are measured on the WGS-84 ellipsoid, with labels that say so. Checked against Orekit's reference trajectories over one to three days (PF-16), not over lifetimes; the two Cowell lifetimes C01 and C02 move by −0.73 % and −0.12 % against the old core.
 
 ## PROGRESS
 
