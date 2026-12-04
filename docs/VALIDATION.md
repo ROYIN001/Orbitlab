@@ -3394,7 +3394,7 @@ error lies between −16.7 % and +25 %.
 
 | drag | C_D A/m, m²/kg | predicted | error of the time |
 | --- | --- | --- | --- |
-| a tumbling box of its size, C_D 2.2 | 0.0134 | 2026-11-27 | +8.0 % (met) |
+| a tumbling box of its size, C_D 2.2 | 0.0134 | 2026-11-27 | +8.0 % (met); +18.4 % since PA-P (§6a) |
 | fitted to the first set's decay rate | 0.0197 | 2025-02-17 | −27.9 % (missed) |
 
 The first set's decay rate came from its first week of tracking, in the quiet Sun of mid-2021;
@@ -4301,7 +4301,7 @@ code (−0.10 dB) and Palo's convolutional code (5.52 dB): CCSDS 130.1-G could n
 | the perigee lowered to Hull's 50 km from 600, 700, 800 km | the closed form; O02's `deorbit` | ±0.1 m/s; 1e-6 m/s | met: 156.656, 182.801, 208.290 m/s |
 | a 15-year GEO budget | TU Delft Fig. 11: 2 549.3 m/s | ±0.1 m/s | met: 2 549.270 |
 | drag on 5 m² at 500 km | TU Delft p. 138: 142 µN | ±1 µN | met: 141.707 µN |
-| NAPA-2's ballistic coefficient and re-entry, the 6U built as the satellite model builds it | §7: B = 0.0134 m²/kg, lifetime +8.0 % against its re-entry of 2026-07-05 | ±0.00005; 25 % | met: 0.013437; +8.046 % |
+| NAPA-2's ballistic coefficient and re-entry, the 6U built as the satellite model builds it | §7: B = 0.0134 m²/kg, lifetime +8.0 % against its re-entry of 2026-07-05 | ±0.00005; 25 % | met: 0.013437; +8.046 % (+18.41 % since PA-P, still within 25 %: §6a) |
 
 - **Changed after the first run:** NAPA-2's lifetime was first held to +8.0 ± 0.05 points (met,
   0.004 inside). Because a refresh of the committed solar baseline could move that digit, it is now
@@ -4368,7 +4368,7 @@ gives them):
 | weather (GEO) | Δv 632.4 m/s short |
 | science (800 km polar) | Δv 25.6 m/s short of a controlled re-entry, the perigee lowered to 50 km |
 | NAPA-2 | power margin +6.8 % on 0.068 m² of body cells, with 4 + 4 W of estimated loads; battery drawn 13 %; longest eclipse of the year 35.14 min; link margin 8.43 dB at 12.5 Mbit/s |
-| NAPA-2 | 6.8 years in orbit from the design orbit on the bench, at ECSS moderate. Not a validation: it came down after 1 806 days, and the run with the Sun as measured gives +8.0 % (§7) |
+| NAPA-2 | 6.8 years in orbit from the design orbit on the bench, at ECSS moderate (7.3 years since PA-P). Not a validation: it came down after 1 806 days, and the run with the Sun as measured gives +8.0 % (§7; +18.4 % since PA-P, §6a) |
 
 - **A rule corrected in review: the 25-year rule for a satellite with an engine.** The Δv budget
   holds such a satellite's orbit through its mission, so its 25 years start when the mission ends:

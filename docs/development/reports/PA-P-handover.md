@@ -1,5 +1,7 @@
 # PA-P: hand-over to the session that finishes it (2026-12-04)
 
+> **Not used as a hand-over.** The owner decided the same day that the session that wrote this finishes PA-P itself ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-02", the last row of 2026-12-04). The list below is kept as the record of what was left at that moment; steps 1 and 2 were done in `02b4eb6` and the commit after it.
+
 Written by the S20 audit follow-up session (`session_01JPSDq8ApGACz8QhZyrvusX`) at the owner's instruction: that session had grown long, and the owner asked for the single heavy and fleet run to be made in a new session. **You answer the owner in Thai; repository files are in English; no AI model name in any committed file, commit message, PR title or body.** The owner's standing preferences: slowly and correctly; the fewest runs; few questions; a failure is diagnosed, never run again to get a green; never merge during a Pages run; never loosen a bound after a result; a re-record table, a size ceiling, wording and scope are the owner's.
 
 ## Read first
