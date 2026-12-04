@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 W-L: the step-schedule measurement (answer 26.ก) | Merged, waiting for publish (PR #N, CI run N on `<sha>`) | The report and its probes, scripts and outputs under `tests/fixtures/astro/evidence/wl-steps/`; reviewed independently | [W-L-measure-steps.md](reports/W-L-measure-steps.md) |
+| S20 W-L: the step-schedule measurement (answer 26.ก) | Merged, waiting for publish (PR #303, CI run N on `<sha>`) | The report and its probes, scripts and outputs under `tests/fixtures/astro/evidence/wl-steps/`; reviewed independently | [W-L-measure-steps.md](reports/W-L-measure-steps.md) |
