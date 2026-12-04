@@ -2621,16 +2621,24 @@ on its content.**
   comes from the object's own tracking.
 - The Cowell tolerance (M8): 10⁻¹³ takes 3.3 times the steps of 10⁻⁹ for a lifetime change of at
   most 2·10⁻⁵ relative.
-- Documents still owed by the plan's PA-D and PA-P: a section saying step by step what W-O's
-  re-baseline did and did not do against Appendix A (I5); one page for the owner, row by row from
-  W-O's re-record table (I6); the statements in PHYSICS.md of M4's limit and date range, of the
-  tide-free field with no tide modelled (M5) and of the three height definitions (M6); W-O's
-  changelog line, which reads as if Orekit checked lifetimes.
+- Documents owed by the plan's PA-D and PA-P, written by PA-D after PA-P merged:
+  - the section saying step by step what W-O's re-baseline did and did not do against Appendix A
+    (I5): the last section of
+    [PA-P-propagator.md](development/reports/PA-P-propagator.md);
+  - one page for the owner, row by row from W-O's re-record table (I6):
+    [W-O-rerecord-summary.md](development/reports/W-O-rerecord-summary.md). Whether a row is
+    reopened is the owner's decision;
+  - the statements in PHYSICS.md §9.3 of M4's limit and dates, of the tide-free field with no tide
+    modelled (M5) and of the three height definitions (M6);
+  - W-O's changelog line, corrected in its fragment so that it no longer reads as if Orekit checked
+    lifetimes.
 - Not measured with the re-record table: the browser halves (`tests/browser/journeys/recheck.mjs`,
-  `tests/browser/t1/worker-digests.mjs`); the rest of the heavy suite and the fleet suite, which
-  are dispatched once on the final head.
+  `tests/browser/t1/worker-digests.mjs`). The rest of the heavy suite and the fleet suite were run
+  once on PA-P's final head (run 47344839300 on `ae1be30`: heavy 258 of 258 cases, fleet 164 of
+  164).
 - The fixed texts on the page that state figures or describe the method, whose wording is the
-  owner's ([PA-P-texts.md](development/reports/PA-P-texts.md)).
+  owner's ([PA-P-texts.md](development/reports/PA-P-texts.md)): six applied as approved on
+  2026-12-04, `life.f.j3j4` left as it is.
 
 **The entries by how much they matter for ordinary use.** This ordering is a judgement, made by
 the seat that wrote this section from the figures above; it is not a measurement.
