@@ -3015,7 +3015,7 @@ This restatement is credited to the review of the repair, finding 3; it supersed
    - away from its jumping series, 19 of 653 orbits exceed 0.5 % between the default and a half step, 9 exceed 1 % (the reviewer's nine cases) and 1 exceeds 2 %;
    - the convergence is not monotone.
 - Tiers 2 and 3 are older than this package.
-- **Which of tier 3's cases lie inside ordinary use is the subject of a follow-up by the reviewer that is still running; the orchestrating session will complete this sentence.**
+- **Which of tier 3's cases lie inside ordinary use** (completed by the orchestrating session from the reviewer's follow-up, 2026-12-04; the reviewer's figures, not re-measured): of the nine orbits over 1 % between the default and a half step, eight are at 1 or 10 m²/kg. One lies inside the ordinary range (area-to-mass up to 0.3 m²/kg, 300 to 800 km) and is that range's largest: 600 × 967 km, 98°, 0.1 m²/kg, high activity, 1,189.3 d against 1,175.6 d, +1.16 % (+0.66 % against an eighth of the step); the next there are −0.47 % and −0.41 %; at 0.01 m²/kg the largest of 54 orbits is 0.20 %. Not covered by that scan: 300, 500 and 700 km, and the 149 ordinary orbits that stay up 20 years.
 
 ### The run
 
@@ -3040,3 +3040,24 @@ I ran the two test files once on the repaired source (4af0c5f), after everything
 **Machine time:**
 - scratch probes about 1 minute: the second-way search with the instrumented copy, 15 s; Cowell on the family, 8 s; the edge inputs;
 - the two test files, 392 s.
+
+## Task 9: what the review's follow-up established, and the freeze (the orchestrating session, 2026-12-04)
+
+The independent reviewer's notes are in its own files (`review-t9/review.md` in the session's scratchpad); the figures below are the reviewer's and were not re-measured by another seat.
+
+**The differences from main stand explained, in this branch's favour, wherever the package added physics.** Against main (`8521107`, matched calls) the reviewer's scan of 1,032 orbits differs by −61 % to +52 % (median −3.2 %). The fifteen largest each way fall into groups, and for each group one or more short-lived cases were run with the Cowell method (whole field, same spacecraft and activity): 17 cases, this branch within 0.80 % of Cowell in every one, main 1.6 to 66 % off.
+
+| Group | What main lacks | Cases | This branch against Cowell | Main against Cowell |
+|---|---|---|---|---|
+| near the equator, 28.5° and 145° | the drag sampled where the orbit is under J2 (about 10 km lower than the mean ellipse) | six, 3 to 69 d | −0.80 to +0.20 % | +12 to +50 % |
+| 98°, and 51.6° eccentric | the same term with the other sign | seven, 7 to 315 d | −0.66 to +0.76 % | −13 to −34 % |
+| the critical inclination | the zonals' and J2's second-order forcing of the eccentricity | one, 1,253.0 d | +0.16 % | +66 % |
+| very strong drag, lives over a day | (several) | three, 6.5 to 55 d | −0.41 to −0.11 % | −1.6 to +24 % |
+
+Not run with the Cowell method: the −61 % row itself (600 km, 63.4°, 0.1 m²/kg, low activity: 2,274 d against main's 5,860 d) and the other multi-year rows at 63.4° and 98°; each of their groups has the shorter cases above.
+
+**A limit named here for the first time: lives under about a day.** Where the orbit comes down within some ten revolutions the averaged method is outside its ground (the orbit changes by a large part of a scale height within one revolution), and this branch is short of the Cowell method by more than 3 %: −4.1 % (600 km, 0.5°, 10 m²/kg, 16 h), −4.75 % (400 km, 15 h), −8.9 % and −18 % (200 km, 0.1 m²/kg, 6 h and 2.6 h). It is not the step (a half step gives the same) and not the end rule. Main is farther from Cowell in all four (+7 to +32 %, and −25 %). Under one revolution both methods are meaningless (Cowell 1,399 s, this branch 104 s, main 240 s). The cause as stated is the orchestrating session's reading, not a measured decomposition. No check holds this limit; it is recorded for `docs/VALIDATION.md` and for the owner as a follow-up (whether the pages should send such cases to the Cowell method).
+
+**A note, not a limit of ordinary use:** under the reviewer's synthetic activity series that flips daily between 65 and 250 (not data) this branch is +23 % from Cowell where main is −12 % and −2.4 %; with a milder series this branch is −0.5 and −0.7 % and main −6.8 and +1.5 %. The measured-activity path is held by P4's measured row and the callers' tests only.
+
+**The freeze.** The reviewer's verdict on Task 9 is PASS WITH FINDINGS, none blocking; its findings 1 to 3 are answered by `4af0c5f` (comments only: the compiled module is byte-identical to `4f0f5fc`) and `dad7420` (the floor, the second way out and the edges pinned; the step's limit in three tiers). The source is frozen at the arithmetic of `4f0f5fc` for the one measurement and the re-record. The first freeze (`287c81f`) was lifted for one repair, the stall under very strong drag, which the reviewer showed to be this package's own regression (brought in by the midpoint step of Task 2, not on main); the measurement made on `287c81f` is kept as information and is not the one the owner signs.
