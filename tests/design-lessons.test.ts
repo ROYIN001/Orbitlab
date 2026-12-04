@@ -91,7 +91,7 @@ describe('the design lesson kind (T01)', () => {
   it('gives every measure a unit and a kind', () => {
     expect(DESIGN_MEASURE_IDS).toHaveLength(14);
     expect(DESIGN_MEASURE_IDS).toContain('sat.torquerDipole');
-    for (const m of DESIGN_MEASURE_IDS) expect(['closed', 'eclipse', 'revisit', 'contact', 'lifetime', 'flag']).toContain(DESIGN_MEASURES[m].kind);
+    for (const m of DESIGN_MEASURE_IDS) expect(['closed', 'drag', 'eclipse', 'revisit', 'contact', 'lifetime', 'flag']).toContain(DESIGN_MEASURES[m].kind);
   });
 });
 

@@ -12,7 +12,9 @@
  * The design lessons' records (T01; T02 for designs) are worked out again
  * in the same worker — the satellite model's figures, the contact search and
  * the lifetime run — and held to the design table below, fixed on
- * 2026-10-01 before their first run. The log prints the largest difference
+ * 2026-10-01 before their first run (one row changed on 2026-12-04, on the
+ * owner's signature: sat.dvMargin, its own kind `drag` at 1e-4 relative;
+ * tests/recheck.test.ts, header). The log prints the largest difference
  * of each measure and how long the check took. Point-mass only, so it runs
  * in well under two minutes: smoke.
  */
@@ -47,11 +49,11 @@ const TOLERANCE = {
 // DESIGN TOLERANCE BEGIN — tests/recheck.test.ts checks this text equals its own design table (fixed 2026-10-01, before the first run of a design record)
 const DESIGN_TOLERANCE = {
   "kinds": {
-    "closed": { "rel": 1e-9, "abs": 1e-12 }, "eclipse": { "abs": 2e-4 }, "revisit": { "abs": 1e-7 },
+    "closed": { "rel": 1e-9, "abs": 1e-12 }, "drag": { "rel": 1e-4, "abs": 1e-12 }, "eclipse": { "abs": 2e-4 }, "revisit": { "abs": 1e-7 },
     "contact": { "rel": 1e-6, "abs": 1e-12 }, "lifetime": { "rel": 1e-3 }, "flag": { "abs": 0 }
   },
   "measures": {
-    "sat.mass": "closed", "sat.eclipseMax": "eclipse", "sat.powerMargin": "closed", "sat.batteryDod": "closed", "sat.dvMargin": "closed",
+    "sat.mass": "closed", "sat.eclipseMax": "eclipse", "sat.powerMargin": "closed", "sat.batteryDod": "closed", "sat.dvMargin": "drag",
     "sat.linkMargin": "closed", "sat.dataPerDay": "contact", "sat.gsd": "closed", "sat.swath": "closed", "sat.revisitMax": "revisit",
     "sat.lifetime": "lifetime", "sat.wheelMargin": "closed", "sat.disposal25y": "flag", "sat.torquerDipole": "closed"
   }

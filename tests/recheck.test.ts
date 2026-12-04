@@ -48,8 +48,9 @@
  *
  *   | kind     | design measures                                       | tolerance                         |
  *   |----------|-------------------------------------------------------|-----------------------------------|
- *   | closed   | sat.mass, .powerMargin, .batteryDod, .dvMargin,       | 1e-9 relative, at least 1e-12     |
+ *   | closed   | sat.mass, .powerMargin, .batteryDod,                  | 1e-9 relative, at least 1e-12     |
  *   |          | .linkMargin, .gsd, .swath, .wheelMargin, .torquerDipole |                                 |
+ *   | drag     | sat.dvMargin (its own kind since 2026-12-04, below)   | 1e-4 relative, at least 1e-12     |
  *   | eclipse  | sat.eclipseMax                                        | 2e-4 min                          |
  *   | revisit  | sat.revisitMax                                        | 1e-7 d                            |
  *   | contact  | sat.dataPerDay                                        | 1e-6 relative, at least 1e-12     |
@@ -84,6 +85,16 @@
  * unchanged. Only those two criteria's re-checked value, tolerance and status
  * were re-recorded in expected.json; the results file, the scenario and every
  * other entry are as they were.
+ *
+ * THE TABLE CHANGED ON 2026-12-04, on the owner's signature (item 6 of
+ * section 6 of that table; docs/DECISIONS.md of that day), in one row:
+ * sat.dvMargin has a kind of its own, `drag`, held to 1e-4 relative where
+ * the closed kind's 1e-9 held it, because the Δv kept for drag reads the air
+ * at the place the Earth-orientation table gives, and that table is refreshed
+ * at each deploy (src/lessons/recheck.ts argues the figure). The journey
+ * carries the same row. In expected.json only that criterion's tolerance
+ * changed with it (3.32e-8 → 3.32e-3 m/s); its status stays `differs`, the
+ * recorded 31.894 m/s being 4.168 % from the re-checked 33.223.
  *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
@@ -122,11 +133,11 @@ const TOLERANCE = {
 // DESIGN TOLERANCE BEGIN — the design table above, as data; the journey carries the same text
 const DESIGN_TOLERANCE = {
   "kinds": {
-    "closed": { "rel": 1e-9, "abs": 1e-12 }, "eclipse": { "abs": 2e-4 }, "revisit": { "abs": 1e-7 },
+    "closed": { "rel": 1e-9, "abs": 1e-12 }, "drag": { "rel": 1e-4, "abs": 1e-12 }, "eclipse": { "abs": 2e-4 }, "revisit": { "abs": 1e-7 },
     "contact": { "rel": 1e-6, "abs": 1e-12 }, "lifetime": { "rel": 1e-3 }, "flag": { "abs": 0 }
   },
   "measures": {
-    "sat.mass": "closed", "sat.eclipseMax": "eclipse", "sat.powerMargin": "closed", "sat.batteryDod": "closed", "sat.dvMargin": "closed",
+    "sat.mass": "closed", "sat.eclipseMax": "eclipse", "sat.powerMargin": "closed", "sat.batteryDod": "closed", "sat.dvMargin": "drag",
     "sat.linkMargin": "closed", "sat.dataPerDay": "contact", "sat.gsd": "closed", "sat.swath": "closed", "sat.revisitMax": "revisit",
     "sat.lifetime": "lifetime", "sat.wheelMargin": "closed", "sat.disposal25y": "flag", "sat.torquerDipole": "closed"
   }
