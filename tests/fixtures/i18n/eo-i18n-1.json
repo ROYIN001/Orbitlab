@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "2e2fc8529ea41cd9e590834dc4a95310a3f0c3e6",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the merge base and on the head, tests/probe/eo-i18n-1/snapshot.json of the head copied here; read and compared, never written by the test (re-recorded 2026-11-30 for PR #287 (W-O), merge base main 2e2fc852: the dumps of the base and the head differ only in pg.f.altNow, pg.f.latlon and life.f.j3j4, the labels the owner accepted on 2026-11-30; earlier re-recorded 2026-11-26 on main c3da8b32 when #206 was rebased; first recorded on 8dcc4b2)"
+    "base": "85211073b9f92a3f88aec8e6b5cb27fc0e91606f",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the merge base and on the head, tests/probe/eo-i18n-1/snapshot.json of the head copied here; read and compared, never written by the test (re-recorded 2026-12-04 for PA-P (S20 audit follow-up, branch claude/s20-pa-p-s1), merge base main 85211073: the dumps of the base and the head differ only in reentry.note, reentry.historyNote, life.method.mean and life.methodNote, the texts the owner approved on 2026-12-04 (docs/DECISIONS.md, \"Decided 2026-12-02\"); earlier re-recorded 2026-11-30 for PR #287 (W-O), merge base main 2e2fc852: the dumps of the base and the head differ only in pg.f.altNow, pg.f.latlon and life.f.j3j4, the labels the owner accepted on 2026-11-30; earlier re-recorded 2026-11-26 on main c3da8b32 when #206 was rebased; first recorded on 8dcc4b2)"
   },
   "unionKeys": 5194,
   "languages": {
     "en": {
       "keys": 5194,
       "ownKeys": 5194,
-      "raw": "0a356920dcb0c21baead97fbee803479531f7332de476f9909686b2de2b303cc",
-      "resolved": "648de18c5139112f319caa49b154f12aa01f885c042e68150751bbcaa89d606e"
+      "raw": "1e1f91179471d68ead22564b29dcc337201b02e2ac56342cbdbb26087af70f4d",
+      "resolved": "26340ae4e26f1824d4f7cc4b5f46b297c68a6f772ebd55fb14fbcea492283830"
     },
     "th": {
       "keys": 5194,
       "ownKeys": 5194,
-      "raw": "e613acecb1a72508aed726cbb570302d716c8d68df60a33c5aeb0f4c363ebe38",
-      "resolved": "5a37aca469cc7330001f2f119222def249f393eb28e42043c331855b48e99195"
+      "raw": "15354f3c067a7bb376e390f9ef9349c348d7442308fb5e8f74954605bc75295f",
+      "resolved": "610c045474b61a43deb433a70002b64418d415d1634af0e5d36fee4e2b680aaa"
     },
     "ru": {
       "keys": 5194,
       "ownKeys": 5194,
-      "raw": "e3cc6415264adb01ae265605844cf2d61902877e0468b19aae3e9f99ff61ec0a",
-      "resolved": "d407e5eb1eec3fbadbccef1c4cee5e9f55f1ab0097cf7683f1b1f283a4c22b19"
+      "raw": "ed7fef93d5fd2ffc0b4299f5d2813eda859e66a6170669f6795b9324e532acbe",
+      "resolved": "d7c80821f2bb5c74bfd74a0093353e48ecb6cece9225b5c1ba2643a70a64bef6"
     }
   },
   "segments": {
@@ -61,7 +61,7 @@
     "home": "4f496da2f20b1fee9cf9b0868d48e9771805d29c1cd3cc106039369f5edcad0e",
     "hud": "b1c189ccc1a0a78a9839f7925e58965f13560577b2eff06395fbce440a052911",
     "lesson": "b2930e4fa8e37c29742652855a259cbef68221aea11e2af8a8ddc000fba8ba6a",
-    "life": "eaa90e8387a4c8b586edbe4d2cc05de503e077a707bd56faecf4aff80bad17f5",
+    "life": "638d14b934298dc38ffa27f647e07dba8f047179e58ecf9bbcaa67e3b81a0835",
     "loop": "379900238c4d9c045682599215b1b9b4d4a29e2b926a6e3600af9764127a9922",
     "map": "fb3aa4ea613b287298cb53ac6aa400c3ae00c9bf8bebc518b42d50ff775192b6",
     "mc": "8e4c73700872f7b78515b3c0ed8382e82f7841fbc4c4420bae2ce95868370736",
@@ -81,7 +81,7 @@
     "plan": "1a60e0ef462ca6e903e8120ebbef980242bb342dade8db8085c0484d1186ff0e",
     "projects": "783b4acde381fbfd70d1642a1c2900921ace947ad686a2a57451ba7a3fd3efd9",
     "pwa": "021694104624c0aafbfd9755cae9ac22a021c5c10a2ca82ee8af32b47be81de6",
-    "reentry": "7cd08f4e0feb5afca153ca16c037bd3a53e984574e12e0beb48c59a8b6439d01",
+    "reentry": "a00b1aad665c6416da47326b952c95af8e4c3f62047078870af13ae3896e0d72",
     "report": "d7d6bd88a62b8082bf720f0abd6b99282f2e099cf5ec21400a28ceb65452bf93",
     "result": "d5f75652647fe0ab7b14abba8efca9f104dd359fad39beecb9aad9be5409886b",
     "rv": "9f7e4b65bb60d4ef0174729a526cd5f3ae4bfe10fa0c30609bec0999c17e6d61",

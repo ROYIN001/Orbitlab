@@ -197,7 +197,7 @@ export class LifetimeDialog extends Modal {
       return l;
     };
     const settings = el('div', 'life-settings');
-    // W: the two menus whose choices are phrases ("Measured, then NOAA's forecast", "Mean elements (fast; J2 and drag)")
+    // W: the two menus whose choices are phrases ("Measured, then NOAA's forecast", "Mean elements (fast; gravity field and drag)")
     // take a row each, first; at 1440 px half a row cut them. The horizon, a short figure, sits beside the mass.
     const wide = (l: HTMLLabelElement): HTMLLabelElement => { l.classList.add('life-wide'); return l; };
     settings.append(
