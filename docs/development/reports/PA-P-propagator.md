@@ -2183,7 +2183,7 @@ The implementer's claim is that the fixture's averaging window is not one revolu
 
 **One revolution of the track, as defined and measured here:**
 - For e ≥ 0.05, the **mean anomalistic period**: the mean interval between perigee passages. A perigee passage is r · v crossing zero upward, found by linear interpolation between samples 2.5 s apart (fixed axis) or 5 s apart (Cowell core).
-- For e ≤ 0.02, the **mean draconitic period**: the mean interval between ascending node passages (z crossing zero upward). On the equatorial circle it is the passages of the half-plane y = 0, x > 0.
+- ~~For e ≤ 0.02~~ For e below 0.05, the **mean draconitic period**: the mean interval between ascending node passages (z crossing zero upward). On the equatorial circle it is the passages of the half-plane y = 0, x > 0. *(Correction in Task 8, from the review's finding 6: `make_window.mjs` takes the draconitic period for every e below 0.05, and this line now says what it does. No fixture orbit lies between 0.02 and 0.05, so no figure changes.)*
 - Each is taken over the four revolutions after the start (for the first window) and the four before the span's end (for the last window).
 
 **The window, in revolutions of the track**, at e 0.4 and the exact critical inclination:
@@ -2437,3 +2437,106 @@ Z3: 0 m.
 **Everything else** passes unchanged: P4 to P7, P10, P12, Z1, Z5 printed, Z8 (fourteen lifetimes) and the short-period file.
 
 **Machine time:** the two test files took 249 s and the typecheck under a minute; `make_window.mjs` ran twice at 48 s each.
+
+
+## Task 8: the last pins and the held-out lifetimes
+
+> The reference author's part, on 2026-12-04, on `claude/s20-pa-p-s1` at 287c81f. **The orchestrating session froze the source at 287c81f**: nothing under `src/` changes. A check below that fails is a finding to report, not to repair. Tests, fixtures, generators and this report only. Every bound, Cowell table and estimate below was written here before the module was run against it.
+
+### Part 1. Z11: drag's turning of the eccentricity vector, and its direct node rate
+
+The review of Task 7 (finding 1) found two of drag's three new rates pinned by nothing: zeroing drag's node rate, or zeroing or flipping its turning of the eccentricity vector, passes every check. Z11 pins them.
+
+**The check.**
+- [with drag − without drag] over the span: the Cowell core against the mean method.
+- The core: the zonals alone (20×0), NRLMSISE-00 at ECSS moderate activity, 100 kg, C_D 2.2. The zonals alone are what the mean method carries; the review's finding 2 showed that the whole field's tesseral terms do not cancel in [drag − no drag].
+- The mean method: j2 and j3j4 on, from the same osculating state (the Kepler state of the elements, TEME of JD 2460389.5 + 0.5).
+- The change: from the first track window to the last, by the averaging-window ruling of Task 7. The noise is the spread over eight starts, and the mean method is read between the windows' centres.
+- Bound: max(10 % of the change, 3 × noise). A change under three times its noise is not judged, and is named.
+
+**The reference** is `tests/fixtures/astro/propagate/make_task8.mjs`, which writes `task8.json` at 287c81f with the core alone.
+
+**The estimate of what each rate does**, from the core's side and not from the module:
+- Once a day, over 96 instants of a revolution of the core's drag track, I take the drag acceleration from the core's own density (`airDensity`), in air turning with the Earth.
+- From it, by Gauss's equations, three revolution-averaged rates:
+  - drag's **direct node rate**, r sin u N / (h sin i);
+  - the inclination rate;
+  - the **eccentricity vector's rate** (μ ė = a × h + v × (r × a)), on the axes of e cos ω and e sin ω.
+- The vector's rate is split along the revolution-averaged vector's direction, and across it: the **turning**.
+- These are integrated over the span between the windows' centres. The turning and the along part are turned by J2's first-order perigee rate from where they act to the span's end, since J2 turns any vector in those axes.
+- An "indirect" term, J2's perigee and node rates changed by the shrinking orbit, is added. Its sum with the direct parts is compared with the core's own change, to show the estimate holds.
+- Zeroing the turning (or the direct node rate) in the mean method would move the change by the integrated turning (or direct node rate). A flipped turning would move it by twice that.
+
+**Seven orbits measured, three chosen.** Candidates were near-circles at 550 km 51.6° (20 m²), 400 km 98° (1 m²) and 450 km 63.4° (4 m²); perigee 250 km, e 0.05, 28.5°; and three polar orbits with the perigee at ω 45°, where sin u cos u, the direct node rate's weight, is largest. Each was measured at spans of 5 to 120 days, and all are in `task8.json`.
+- **On the eccentric 28.5° orbit the turning is 2 % to 30 % of the bound**, as the implementer's table predicted: the turning is about 1 % of de on eccentric orbits. So it stands above the bound only on near-circles.
+- I chose the orbits and spans where the estimate puts the zeroed rate well above the bound, and where the estimate reproduces the core's change.
+
+**(a) The turning: e cos ω and e sin ω.**
+
+| Orbit, span | element | Cowell [drag − no drag] (noise over eight starts) | bound | estimate: all drag terms | zeroing the turning moves it by | of the bound |
+|---|---|---|---|---|---|---|
+| 550 km circle, 51.6°, 20 m², 60 days | e cos ω | −1.1790e-3 (2.4e-6) | 1.18e-4 | −1.249e-3 | 1.264e-3 | **10.7** |
+| | e sin ω | +9.616e-5 (7.5e-6) | 2.25e-5 | −5.1e-5 | 2.92e-4 | **13.0** |
+| 450 km circle, 63.4°, 4 m², 30 days | e cos ω | +3.107e-4 (3.1e-6) | 3.11e-5 | +3.200e-4 | 3.835e-4 | **12.3** |
+| | e sin ω | −3.810e-4 (1.0e-7) | 3.81e-5 | −3.701e-4 | 3.434e-4 | **9.0** |
+
+- At 63.4° J2 does not turn the vector (the perigee rate is 0.014° a day). There the estimate reproduces the core to 3 %.
+- At 550 km and 51.6° the vector turns by 3.5° a day and the estimate is coarser: within 6 % in e cos ω, and 1.5e-4 off in e sin ω. That is half the turning's 2.92e-4 there, but still 6 times the bound. Zeroing the turning would be caught on all four.
+- e sin ω on the 550 km circle is small (9.6e-5) beside the vector's whole drag forcing of 1e-3, so it is the most demanding of the four.
+- The two circles' areas give a perigee decay of 68 km (550 km, 60 days) and 24 km (450 km, 30 days).
+
+**(b) The direct node rate: the node, on a polar orbit**, perigee 300 km, e 0.1, ω 45°, 4 m², 10 days.
+
+| | Cowell [drag − no drag] (noise) | bound | estimate: direct + indirect | the direct part (zeroing moves it by) | of the bound |
+|---|---|---|---|---|---|
+| node | −3.514e-5 (1.9e-7) | 3.51e-6 | −1.719e-5 − 1.769e-5 = −3.487e-5 | 1.719e-5 | **4.9** |
+
+- J2 turns no node at 90°, so the shrinking orbit changes no node rate there. The indirect part, −1.77e-5, comes instead from drag's own inclination change (−3.8e-5 rad in 10 days), which gives J2's node rate a cos i.
+- The estimate reproduces the core to 0.8 %.
+- Ten days: over longer spans the indirect part grows as t² and the direct part as t, so the direct share falls. It is 1.8 times the bound at 20 days and 0.2 at 30.
+- The node is pinned only on such an orbit: on every circle I measured the direct node rate is under 1 % of the bound, because sin u cos u averages to nothing.
+- **So the direct node rate is pinned**, by one judged change, at 4.9 times the bound by the estimate.
+
+**Not chosen:** the orbits and spans where the zeroed rate is under three times the bound, among them the reviewer's 400 km, 98° circle at 120 days (15 and 29 times; not needed beside the two circles).
+
+**The review's finding 6, corrected.** Task 7's section said the draconitic period is used for e ≤ 0.02. `make_window.mjs` uses it for every e below 0.05. The section, the generator's head and the test's comment now say what the generator does. No fixture orbit lies between 0.02 and 0.05, so no figure changes. `make_task8.mjs` does the same.
+
+**Machine time:** `make_task8.mjs` 88 to 100 s of wall time on four processes, run three times while the estimate was being written. The analysis was run in the scratchpad.
+
+#### Z11's run
+
+I ran the two test files once, after everything above was written, against the frozen source at 287c81f, and adjusted nothing after the run. `npm run -s typecheck` is clean.
+
+**Z11 fails on one of its five judged changes. By the coordinator's instruction I stopped there: P8 was not opened.**
+
+| Orbit, span | element | Cowell (noise) | mean method | bound | ratio to the bound |
+|---|---|---|---|---|---|
+| 550 km circle, 51.6°, 60 days | e cos ω | −1.1794e-3 (2.36e-6) | −1.1475e-3 | 1.18e-4 | 0.270 |
+| | **e sin ω** | +9.6159e-5 (7.49e-6) | +6.6732e-5 | 2.25e-5 | **1.310 (fails)** |
+| 450 km circle, 63.4°, 30 days | e cos ω | +3.1071e-4 (3.14e-6) | +3.0361e-4 | 3.11e-5 | 0.228 |
+| | e sin ω | −3.8098e-4 (1.05e-7) | −3.8516e-4 | 3.81e-5 | 0.110 |
+| polar, perigee 300 km, e 0.1, ω 45°, 10 days | node | −3.5144e-5 (1.94e-7) | −3.5120e-5 | 3.51e-6 | 0.007 |
+
+Nothing was not judged.
+
+**The finding.** On the 550 km circle at 51.6°, over 60 days, the mean method's [drag − no drag] change of e sin ω is 2.94e-5 short of the core's: 6.67e-5 against 9.62e-5, against a bound of 2.25e-5, which is three times the eight-start noise.
+- As the table above said, this is the most demanding of the four turning changes. It is a tenth of the vector's 60-day drag forcing (1.2e-3), and the turning's estimated share in it is 2.92e-4, ten times the miss.
+- The other three e-vector changes, which also depend on the turning by 9 to 12 times their bounds, pass at 0.11 to 0.27.
+- So a zeroed or flipped turning would fail Z11 on every change. The miss itself is a tenth of what the turning is there.
+- I have not examined where the 2.9e-5 comes from, as instructed. Candidates, unmeasured:
+  - the mean-to-averaged offset of a near-circle's eccentricity vector, which moves as the orbit shrinks by 68 km;
+  - the drag quadrature;
+  - the mean method's decay over 60 days of a 96-day life.
+
+**The direct node rate is pinned:** the polar orbit's node change agrees at 0.007 of the bound, where zeroing the direct rate would move it by 4.9 times the bound.
+
+**Everything else passes**: 26 tests pass, 1 fails (Z11), P8 a to-do, in 270 s. Z2, Z7, Z9, Z10 and Z8 give the ratios of Task 7 to the digit. The short-period file passes 11 of 11.
+
+### Part 2. P8: not opened
+
+Z11 failed on a judged change, so by the orchestrating session's instruction ("if a judged change fails, STOP there and report; do not open P8") the held-out lifetimes were **not** opened.
+- No mean-method lifetime was computed against `tests/fixtures/astro/drag/orekit-drag.json`, and P8 stays an `it.todo`.
+- To prepare the comparison I read the fixture's layout: the five objects, their `teme` and `gcrf` states, the eight `firstRevolution` states, and PA-R's `LIFETIME_BOUNDS` in `tests/astro-propagate-drag.test.ts`, 5,508 to 5,522 s. In doing so I saw L05's stored Orekit lifetime, 28.09 d. No other lifetime was printed, and nothing was compared with the mean method.
+- **What P8 will compare when it is opened**, written down now:
+  - the mean method from each object's stored `teme` state (osculating), at the fixture's epoch, with j2, j3j4 and drag, the fixture's activity (F10.7 140, its average 140, Ap 15) and spacecraft; against Orekit's `lifetime`, within 3 % of it plus PA-R's bound for that object;
+  - and from the eight `firstRevolution` states (GCRF, turned to TEME by the core's `gcrfToTemeState` with the fixture's hourly Earth orientation), each lifetime counted from the first instant: (largest − smallest) / mean within 1.0 % (the ruling of 2026-12-03).

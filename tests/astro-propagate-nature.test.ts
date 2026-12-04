@@ -49,6 +49,8 @@
  * - Task 7, the averaging window (the orchestrating session's ruling of 2026-12-04, an amendment made after a result
  *   was seen): a revolution-averaged element is averaged over one revolution of the TRACK, and the noise of a change is
  *   the spread over eight window starts. Z2, Z7, Z9 and Z10 read their reference from window.json (make_window.mjs).
+ * - Task 8 (the source frozen at 287c81f): Z11, drag's turning of the eccentricity vector and drag's direct node rate
+ *   by [drag − no drag] against the Cowell core at 20×0 (task8.json, make_task8.mjs).
  *
  * Seconds, metres, metres per second, radians.
  */
@@ -64,6 +66,7 @@ import zonals from './fixtures/astro/propagate/zonals.json';
 import j2second from './fixtures/astro/propagate/j2second.json';
 import task7 from './fixtures/astro/propagate/task7.json';
 import windowRef from './fixtures/astro/propagate/window.json';
+import task8 from './fixtures/astro/propagate/task8.json';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
 
@@ -91,7 +94,7 @@ const forcesOf = (o: Orbit, j3j4 = true): ForceModel => ({ j2: true, j3j4, drag:
 // By the orchestrating session's ruling of 2026-12-04 (an amendment made after a result was seen, recorded for the
 // reviewer): a revolution-averaged element is averaged over one revolution of the TRACK (window.json, `W`: the mean
 // anomalistic period between perigee passages for e ≥ 0.05, the mean draconitic period between ascending node passages
-// for e ≤ 0.02, over the four revolutions after the start or before the span's end), at 96 instants; and the noise of a
+// for e below 0.05 (no fixture orbit lies between 0.02 and 0.05), over the four revolutions after the start or before the span's end), at 96 instants; and the noise of a
 // change is the spread, largest less smallest, of the change over eight window starts (both windows moved forward
 // k W / 8, k = 0..7). The change is the one at k = 0: the first window from 0, the last ending at the span's end; the
 // mean method's span is matched to the windows' centres, W_first / 2 to span − W_last / 2. Bound unchanged: max(10 % of
@@ -631,6 +634,62 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
       }
     }
     console.log(`Z10: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
+  });
+
+  // ─── Task 8: drag's turning of the eccentricity vector and its direct node rate (PA-P-propagator.md, "Task 8") ───
+  // Z11, written with the source frozen at 287c81f (the review of Task 7, finding 1: these two rates were pinned by
+  // nothing). By differences [with drag − without drag] over the span, the Cowell core (task8.json, make_task8.mjs:
+  // the zonals alone, 20×0, which is what the mean method carries; NRLMSISE-00 at ECSS moderate; 100 kg, C_D 2.2)
+  // against the mean method (j2 and j3j4 on, from the same osculating state), the change from the first track window
+  // to the last (windows of one revolution of the track, the noise over eight starts, the mean method between the
+  // windows' centres, as the averaging-window ruling has it). Bound: max(10 % of the change, 3 × noise); under three
+  // times its noise not judged, and named. Every bound, and the estimate of how far zeroing each rate would move each
+  // judged change (from the core's own track and density, not from the module), were in the report before the run:
+  // (a) the turning: e cos ω and e sin ω, on a 550 km circle at 51.6° (20 m², 60 days) and a 450 km circle at 63.4°
+  //     (4 m², 30 days);
+  // (b) the direct node rate: the node on a polar orbit (perigee 300 km, e 0.1, ω 45°, 4 m², 10 days), where J2 turns
+  //     no node and the node's indirect change (through drag's inclination change) is of the size of the direct one.
+  it('Z11: drag\'s turning of the eccentricity vector and its direct node rate, [drag − no drag], the mean method against the Cowell core', { timeout: 300_000 }, () => {
+    type Avg = Record<string, number>;
+    const K8 = task8 as unknown as { epoch: Jd2; jobs: { id: string; drag: boolean; area: number; r0: number[]; v0: number[]; W: { first: number; ends: Record<string, number> }; averages: { first: Avg[]; ends: Record<string, Avg[]> } }[] };
+    const CASES: { id: string; days: number; keys: ('ex' | 'ey' | 'node')[] }[] = [
+      { id: 'c550-i51.6-A20', days: 60, keys: ['ex', 'ey'] },
+      { id: 'c450-i63.4-A4', days: 30, keys: ['ex', 'ey'] },
+      { id: 'polar-e0.1-hp300-w45-A4', days: 10, keys: ['node'] },
+    ];
+    const notJudged: string[] = [];
+    for (const c of CASES) {
+      const withDrag = K8.jobs.find((j) => j.id === c.id && j.drag)!, without = K8.jobs.find((j) => j.id === c.id && !j.drag)!;
+      const end = String(c.days), span = c.days * 86400;
+      const change = (j: typeof withDrag, k: number, key: string) => {
+        const d = j.averages.ends[end][k][key] - j.averages.first[k][key];
+        return key === 'node' ? wrapA(d) : d;
+      };
+      const mean = (j: typeof withDrag) => {
+        const at = (t: number) => {
+          const res = propagate(v3(j.r0), v3(j.v0), K8.epoch, {
+            method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: j.area, cd: 2.2, cr: 1.3 },
+            forces: { j2: true, j3j4: true, drag: j.drag, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+          });
+          const s = res.samples[res.samples.length - 1];
+          expect(Math.abs(s.t - t), `Z11 ${c.id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
+          return { ex: s.e * Math.cos(s.argp), ey: s.e * Math.sin(s.argp), node: s.raan };
+        };
+        const a = at(j.W.first / 2), b = at(span - j.W.ends[end] / 2);
+        return { ex: b.ex - a.ex, ey: b.ey - a.ey, node: wrapA(b.node - a.node) };
+      };
+      const md = mean(withDrag), mn = mean(without);
+      for (const key of c.keys) {
+        const { change: cow, noise } = eightStarts((k) => change(withDrag, k, key) - change(without, k, key));
+        const got = key === 'node' ? wrapA(md.node - mn.node) : md[key] - mn[key];
+        const seen = Math.abs(cow) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(cow), 3 * noise);
+        console.log(`Z11 ${c.id} ${key} over ${c.days} d: Cowell ${cow.toExponential(4)} (noise ${noise.toExponential(2)}), mean ${got.toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(got - cow) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}`);
+        if (!seen) { notJudged.push(`${c.id} ${key}`); continue; }
+        expect.soft(Math.abs(got - cow), `Z11 ${c.id}: drag's change of ${key}`).toBeLessThanOrEqual(bound);
+      }
+    }
+    console.log(`Z11: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
   });
 
   // P8 (ruling of the orchestrating session, 2026-12-03, recorded before the held-out lifetimes are opened): the

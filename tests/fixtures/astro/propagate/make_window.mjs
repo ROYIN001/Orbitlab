@@ -15,7 +15,7 @@
 //   - for an orbit of eccentricity 0.05 or more, the mean anomalistic period of the track: the mean interval between
 //     its perigee passages (r · v crossing zero upward, the instant found by linear interpolation between samples 2.5 s
 //     (fixed axis) or 5 s (Cowell) apart);
-//   - for an orbit of eccentricity 0.02 or less, the mean draconitic period: the mean interval between ascending node
+//   - for an orbit of eccentricity below 0.05 (the fixtures have none between 0.02 and 0.05), the mean draconitic period: the mean interval between ascending node
 //     passages (z crossing zero upward); for the equatorial orbit, between passages of the half-plane y = 0, x > 0;
 //   each taken over the four revolutions after the start (for the first window) and the four before the span's end (for
 //   the last window).
