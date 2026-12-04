@@ -2838,13 +2838,17 @@ Nothing in the step ever asked whether the middle or the end was a state the rat
 - **Why bisection and not a smaller floor.** The floor is kept because it is right away from the end (it is what stops the loss rule from shrinking the steps without end as the margin goes to nothing), and keeping it keeps every earlier step bit for bit. A smaller floor near the end would only move the overshoot, and no fixed floor is right for both 0.01 and 3 m²/kg. The last step's length is a root-finding problem (the perigee's height at the end of a step, as a function of its length, crosses the line once), and bisection needs nothing of that function but its sign, which is all there is where the density rises a thousandfold in the step.
 - **Why 10 m.** It is far inside the 5 km of Z12 (b); at the line the perigee falls tens of metres to kilometres a second, so 10 m is under a second of lifetime; and it costs 2 to 16 trial steps at the end of a run (counted on P4's six and the fourteen), against 250 to 700 steps of two rate evaluations each.
 - **A start that is not aloft.** A start under the line is down at the epoch: lifetime 0, one sample, no step (as the Cowell core does). A start that is no ellipse gives its one sample and no lifetime. Before, both took steps from rates that meant nothing.
-- **Two branches for what should not happen** (a step rule or rates that jump, so that no step ends in the 10 m): the shortest step found that ends under the line as an ellipse is taken as the last one; failing that, a shorter step that stays aloft is taken as an ordinary step; and where no such step moves the time on, the run ends where it is. None of the runs below reaches them.
+- **The bisection's three ways out** (corrected after the independent review of Task 9, its finding 1; I had written that the second and third were for rates that jump and that no run reached them, and the source's comment said the same):
+  - *The first, the rule:* the shortest step found that ends under the line as an ellipse, with its middle aloft, is the last step.
+  - *The second IS reached, on eccentric orbits near the line.* The reviewer's figures: 194 of 3,000 random runs, up to 148 times in one run (e 0.98, 218 m²/kg), and 60 of 2,880 starts within 100 m of the line at e 0.1 to 0.3; never on the 730 descending orbits of its scan, and never in the runs of this section. The cause, as the reviewer gives it: the perigee's rate under drag is there the small difference of two large terms, (1 − e) da/dt and a de/dt, and can halve within half a step. The middle, carried at the start's rates, is then under the line, while the end, carried at the middle's rates, is still aloft for every shorter step, so no trial ends under the line with its middle aloft. The longest step found that stays aloft is taken as an ordinary step, shorter than the step rule's, and the run goes on from its end.
+  - *Why the result is still inside the band:* that step ends aloft and is not the last one. The last step of the run is still found by the first way. Every such run of the reviewer's landed within 10 m under the line, and none stalled.
+  - *The third:* where no shorter step moves the time on, the run ends where it is. The reviewer never reached it (0 in every probe) and found it right by reading.
 
 **The five properties:**
 1. No rate from a state under the line or from a non-ellipse: the start of every step is aloft (the start is checked, and every step taken ends aloft or ends the run), and the middle is checked before its rates are taken.
 2. The last sample's perigee is within 10 m under the line, never above it.
-3. Every sample is an ellipse: all but the last are aloft, and the last is 10 m under the line.
-4. Progress: each pass of the loop either takes the step rule's step (at least 60 s where drag acts, and a real loss of height) or ends the run.
+3. Every sample of a run that starts from an ellipse is an ellipse: all but the last are aloft, and the last is 10 m under the line. (Corrected after the review, its note 4: a start that is no ellipse returns that one sample as it is.)
+4. Progress: each pass of the loop takes the step rule's step (at least 60 s where drag acts), or takes the shorter step of the bisection's second way out, which still moves the time on (t + lo > t), or ends the run. (Corrected after the review, its finding 1: I had left the second out.)
 5. Below.
 
 ### Property 5: away from the end nothing changes (scratch comparison with `18c2ca5`)
@@ -2928,6 +2932,14 @@ The 400 km, 51.6° case (bundled, plain node, the least of 15 runs after 3 warm-
 - The step rule, its floor of 60 s, its five-day cap and `meanStepLoss` are as they were. The step's error named in Task 8 (first power of the step on a near-circle's eccentricity vector; up to 0.7 % on multi-year lifetimes) is not touched.
 - The Cowell core and the Cowell front are not touched; they share no code with this.
 - A start under the line now gives lifetime 0 where it gave the length of one step (60 s or more), and a start that is no ellipse gives one sample where it gave a run of meaningless ones. No test of the two files holds either; I read the callers (`ballistic.ts`, `reentry.ts`, `lifetime-altitude.ts`) and found none that depends on the old value, but I ran none of their tests.
-- The two fallback branches of the bisection are not exercised by any run here (they need rates that jump with the step's length).
+- **The starts that are not aloft, as recorded behaviour** (the review's note 4; the behaviour is as committed at `4f0f5fc` and was not changed afterwards):
+  - a start under the line (an ellipse with a above the Earth's radius, the perigee under 120 km or under the ground) returns lifetime 0 and one sample;
+  - a start whose semi-major axis is under the Earth's radius returns lifetime **null**, not 0, and its one sample (`isEllipse` wants a above 6,378,137 m);
+  - a start that is no ellipse (e ≥ 1, or NaN) returns its one sample, with e ≥ 1 or NaN in it, and no lifetime.
+- The bisection's second way out is exercised by no run of this section and by no test; the reviewer's scan reaches it (above). The third is reached by nothing. (Corrected after the review: I had written that both need rates that jump with the step's length.)
 - Only the two test files, the typecheck and scratch probes were run. The files that pin mean-method lifetimes move by under a minute each with this task.
 - The drag samples still take the velocity of the mean ellipse (the side finding of the Z11 examination); that is physics, not the end of the run.
+
+### Task 9: the comments corrected (no code change)
+
+After the independent review of Task 9 (its finding 1 and note 4), the comments of `meanElements` and the section above were corrected to say when each of the bisection's ways out is taken, and what the starts that are not aloft return. **Not one token of code changed:** `front.ts` at `4f0f5fc` and after the correction, each compiled alone with the repository's `tsc` and `--removeComments`, give the same file byte for byte (292 lines, SHA-256 5dd5843e…2eea85). `npm run -s typecheck` is clean. No test was run, since nothing but comments changed.

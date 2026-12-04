@@ -398,9 +398,20 @@ const aloft = (el: Elements): boolean => isEllipse(el) && el.a * (1 - el.e) - R_
  * step's middle, or its end, far under the line or under the ground, where no rate means anything (the air's density
  * there is nil, and a step from such rates leaves the orbit where it was, for ever). Such a step is halved by
  * bisection, between a shorter step that ends aloft and one that does not, until it ends with the perigee within
- * `LANDING` under the line and its middle aloft: that is the last step, and its end the last sample. So no rate is
- * taken from a state under the line, every sample is an ellipse, and each step either moves on by the time the step
- * rule gives or ends the run. Until that last step the steps are the step rule's own, floor included.
+ * `LANDING` under the line and its middle aloft: that is the last step, and its end the last sample.
+ *
+ * On an eccentric orbit near the line the bisection can find no such step. The perigee's rate under drag is there
+ * the small difference of two large terms, (1 − e) da/dt and a de/dt, and can halve within half a step; the middle,
+ * carried at the start's rates, is then under the line while the end, carried at the middle's rates, is still aloft
+ * for every shorter step. The longest step found that stays aloft is then taken as a step, shorter than the step
+ * rule's, and the run goes on from its end; its last step is found as above, so the last sample is still within
+ * `LANDING` of the line.
+ *
+ * So no rate is taken from a state under the line; every sample of a run that starts from an ellipse is an ellipse;
+ * and each pass moves the time on, by the step rule's time or by that shorter one, or ends the run. Until the first
+ * step that is cut the steps are the step rule's own, floor included. A start under the line is down at the epoch:
+ * lifetime 0 and its one sample. A start that is no ellipse (e ≥ 1, a not finite, or a under the radius heights are
+ * measured from) gives its one sample as it is and no lifetime.
  */
 function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): PropagationResult {
   const f = o.forces;
@@ -410,7 +421,8 @@ function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): Propag
   let el = o.state === 'osculating' && f.j2 ? meanFromOsc(r0, v0, J2_FIELD) : elementsOfState(r0, v0);
   const every = o.duration / (o.samples ?? 600);
   const samples: OrbitSample[] = [sample(0, el)];
-  // a start under the line is down at the epoch; from a state that is no ellipse nothing can be carried
+  // a start under the line is down at the epoch (lifetime 0); from a state that is no ellipse nothing can be carried
+  // (no lifetime)
   if (!aloft(el)) return { samples, lifetime: isEllipse(el) ? 0 : null, steps: 0 };
   let t = 0, steps = 0, nextSample = every, lifetime: number | null = null, lastProgress = 0;
   while (t < o.duration) {
@@ -453,8 +465,11 @@ function meanElements(r0: V3, v0: V3, epoch: Jd2, o: PropagationOptions): Propag
           if (x.a * (1 - x.e) - R_HEIGHT >= REENTRY_ALTITUDE - LANDING) break;
         }
       }
-      // (the second and third branches are for a step rule or rates that jump, which these do not: a shorter step
-      // that stays aloft is taken as a step; where none moves the time on, the orbit is on the line and the run ends)
+      // Three ways out. The first is the last step: the shortest found that ends under the line with its middle
+      // aloft. The second is taken where no trial ended so: every trial that did not end aloft had its middle under
+      // the line (an eccentric orbit near the line, where the perigee's rate can halve within half a step; see the
+      // head of this function); the longest step found that ends aloft is an ordinary step, and the run goes on. The
+      // third: no shorter step moves the time on, so the orbit is on the line and the run ends where it is.
       if (landed !== null) { next = landed; h = landedAt; down = true; }
       else if (kept !== null && t + lo > t) { next = kept; h = lo; }
       else { lifetime = t; if (samples[samples.length - 1].t !== t) samples.push(sample(t, el)); break; }
