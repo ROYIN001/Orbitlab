@@ -16,7 +16,8 @@
  *   TEME of the epoch.
  * - **Mean elements** (`method: 'mean'`): the orbit's first-order Brouwer mean elements (short-period.ts)
  *   carried in midpoint steps of up to five days by their averaged rates — J2's secular turn of the node and the
- *   perigee (`secularRates`, the field's constants), the averaged rates of the eccentricity vector, the
+ *   perigee (`secularRates`, the field's constants) and its rates of the second order, secular and long-period
+ *   (`j2SecondRates`, j2-second.ts), the averaged rates of the eccentricity vector, the
  *   inclination and the node under the field's zonals of degree 3 to 20 when the field beyond J2 is on
  *   (`zonalRates`, zonal-rates.ts; no tesseral term), and drag's loss of energy and
  *   eccentricity found by averaging the drag over one revolution (Gauss's equations, 24 points in eccentric
@@ -41,6 +42,7 @@ import { ECSS_LEVELS, indicesAt, indicesOver, type Activity, type Indices } from
 import { type EopAt, type Forces, gcrfToTemeState, propagateCowell, secularRates, temeToGcrfState } from './core';
 import { airDensity, zeroEop } from './density';
 import { stateAt, type Elements, type V3 } from './elements';
+import { j2SecondRates } from './j2-second';
 import { elementsOfState, J2_FIELD, meanFromOsc, oscFromMean, radiusShortPeriod } from './short-period';
 import { zonalRates } from './zonal-rates';
 
@@ -284,8 +286,9 @@ export function dragRates(el: Elements, epoch: Jd2, f: ForceModel, sc: Spacecraf
 }
 
 /**
- * The mean method's rates: a and e from drag (m/s, 1/s); J2's turns of the node and the perigee (rad/s); the
- * zonals' forcing of (ex, ey) = (e cos ω, e sin ω), their dI/dt and their sin I dΩ/dt (`zonalRates`).
+ * The mean method's rates: a and e from drag (m/s, 1/s); J2's turns of the node and the perigee, of the first order
+ * and the second (rad/s); the forcing of (ex, ey) = (e cos ω, e sin ω) and dI/dt, from the zonals beyond J2
+ * (`zonalRates`) and from J2 at the second order (`j2SecondRates`); the zonals' sin I dΩ/dt.
  */
 interface MeanRates { da: number; de: number; node: number; turn: number; fx: number; fy: number; di: number; sNode: number }
 
@@ -293,15 +296,20 @@ interface MeanRates { da: number; de: number; node: number; turn: number; fx: nu
 function meanRates(el: Elements, date: Jd2, indices: Indices, o: PropagationOptions): MeanRates {
   const f = o.forces;
   const drag = f.drag ? dragRates(el, date, f, o.spacecraft, indices, o.eop) : { da: 0, de: 0 };
-  const j2 = f.j2 ? secularRates(el.a, el.e, el.i) : { node: 0, perigee: 0 };
   const zonal = f.j3j4 ? zonalRates(el) : { fx: 0, fy: 0, di: 0, sNode: 0 };
-  return { da: drag.da, de: drag.de, node: j2.node, turn: j2.perigee, fx: zonal.fx, fy: zonal.fy, di: zonal.di, sNode: zonal.sNode };
+  if (!f.j2) return { da: drag.da, de: drag.de, node: 0, turn: 0, fx: zonal.fx, fy: zonal.fy, di: zonal.di, sNode: zonal.sNode };
+  const j2 = secularRates(el.a, el.e, el.i), second = j2SecondRates(el);
+  return {
+    da: drag.da, de: drag.de, node: j2.node + second.node, turn: j2.perigee + second.turn,
+    fx: zonal.fx + second.fx, fy: zonal.fy + second.fy, di: zonal.di + second.di, sNode: zonal.sNode,
+  };
 }
 
 /**
  * The mean elements `h` seconds on at the rates `R`, held over the step.
  *
- * The plane: J2 turns the node at its rate. The zonals beyond J2 move the inclination and the node (with s = sin I);
+ * The plane: J2 turns the node at its rate (`node`, the first order and the second). The zonals beyond J2 move the
+ * inclination and the node, and J2 at the second order the inclination (with s = sin I);
  * where s ≥ 0.5 as I + İ h and Ω + (s dΩ/dt)/s · h, and nearer the equator (or 180°) through the inclination vector
  * s (cos Ω, sin Ω), whose change h (cos I İ, s dΩ/dt) along and across the node is regular: at I = 0 or 180°
  * exactly, where the node is undefined (sin π is 1.2e-16 in doubles, not 0), the step gives the vector the
@@ -312,9 +320,9 @@ function meanRates(el: Elements, date: Jd2, indices: Indices, o: PropagationOpti
  *
  * The eccentricity vector, in the plane and measured from the node, is turned exactly by the perigee's rate
  * (θ = turn · h), so that a step of days turns it by tens of degrees without changing its length; drag changes the
- * length along the vector's own direction, which turns with it; the zonals' forcing F is added as its integral over
- * the turning step, h (sin θ/θ, (1 − cos θ)/θ) acting on F as a rotation does. Without the zonals this is the old
- * step: e + ė h, ω + ω̇ h.
+ * length along the vector's own direction, which turns with it; the forcing F (the zonals' and J2's long-period
+ * forcing of the second order) is added as its integral over the turning step, h (sin θ/θ, (1 − cos θ)/θ) acting
+ * on F as a rotation does. Without a forcing this is the old step: e + ė h, ω + ω̇ h.
  */
 function advance(el: Elements, R: MeanRates, h: number): Elements {
   const wrap = (x: number): number => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);

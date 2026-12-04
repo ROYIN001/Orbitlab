@@ -96,8 +96,9 @@ export function lifetimeHorizon(design: Pick<SatelliteDesign, 'lifeYears'>, boun
 /**
  * The lifetime run the satellite bench flies (D06; map §2.6 b), for `years`:
  * P07's mean-element method from the design in its orbit on Julian date
- * `jd` (a state of mean elements), J2's secular rates and J3's long-period
- * rates (the request's `j3j4` box; no other term of the field) and drag in NRLMSISE-00
+ * `jd` (a state of mean elements), J2's rates of the first and second order,
+ * the averaged rates of the zonals of degree 3 to 20 (the request's `j3j4`
+ * box; no tesseral term of the field) and drag in NRLMSISE-00
  * at the ECSS `level`, the Sun, the Moon and sunlight pressure left out, the
  * design's wet mass and drag area. Null for a design the hand-off refuses.
  */

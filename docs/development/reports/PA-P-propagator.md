@@ -1502,3 +1502,247 @@ e cos ω and e sin ω pass today (0.43 to 0.95 of their bounds), as foreseen: th
 **Machine time:** the generator ran 1,640 s (Z8 1,620 s, Z7 9.5 s); the test files ran 238 s.
 
 **Ill-posed:** the controls of Z7, for the reason given above; they are printed and not judged. Nothing else.
+
+## Task 6: the implementation
+
+> The implementer's part of Task 6, on 2026-12-04, on `claude/s20-pa-p-s1` over the reference author's `bacc8f5`. Nothing under `tests/` was edited and nothing was fitted to an expected value. **Two stop rules were met, and nothing was adjusted for either.**
+> - **Stop rule 2, Z7:** 17 of the 22 judged changes pass (worst 0.130 of its bound). The five that fail are the inclination on the five critical orbits. The Cowell side there holds 1.0e-5 to 1.1e-5 rad that is the motion of the equator of date under the orbit (the fixture's elements are in TEME of each instant), not a rate of J2. It is shown below to 3e-9 rad.
+> - **Stop rule 1, Z8:** 12 of the 13 lifetimes pass (worst −2.20 %). The long case (e 0.2, ω 225°, 4 m², 2,560 days) misses by **+17.03 %** (it was −12.63 %). The remainder is drag's rate of the inclination in the turning air, which the mean method does not carry; the evidence is below. No further term was built.
+>
+> Everything that passed before passes with its bound unchanged.
+
+### The form chosen: a closed form, from Brouwer's second-order Hamiltonian
+
+**The source, opened and read** (the scan of the paper, pages 378 to 387): Brouwer, D. (1959), "Solution of the problem of artificial satellite theory without drag", Astronomical Journal 64, 378–397.
+
+- His eq. (29) is F2*, the second-order part of the Hamiltonian that is left when the short-period terms have been removed. With L = √(μa), G = Lη, η = √(1 − e²), H = Gθ, θ = cos I, and k2 = J2R²/2:
+
+  F2* = (μ⁶k2²/L¹⁰) { (15/32) η⁻⁵ (1 − (18/5)θ² + θ⁴) + (3/8) η⁻⁶ (1 − 6θ² + 9θ⁴) − (15/32) η⁻⁷ (1 − 2θ² − 7θ⁴) − (3/16)(η⁻⁵ − η⁻⁷)(1 − 16θ² + 15θ⁴) cos 2g }
+
+- His canonical equations (7) give the rates: dG/dt = ∂F*/∂g, dg/dt = −∂F*/∂G, dh/dt = −∂F*/∂H. L and H are constant, so the semi-major axis has no rate.
+- The part without g gives his own eqs. (40) and (41), the secular rates of the perigee and the node at the second order. They are used as printed.
+- The part with cos 2g is the long-period term. Brouwer removes it by a second transformation, his eqs. (33) to (38), which divides by 1 − 5θ² and fails at the critical inclination. **Here it is not removed: it stays in the Hamiltonian and acts as a rate.** So nothing is divided by 1 − 5θ². With n = √(μ/a³), γ = J2R²/(2a²), s = sin I, and η⁻⁵ − η⁻⁷ = −e²η⁻⁷, 1 − 16θ² + 15θ⁴ = s²(1 − 15θ²), the derivatives are:
+  - de/dt = (3/8) n γ² η⁻⁶ e s² (1 − 15θ²) sin 2g
+  - dI/dt = −(3/8) n γ² η⁻⁸ e² s θ (1 − 15θ²) sin 2g (from H = Gθ constant)
+  - dg/dt = −(3/16) n γ² [(5η⁻⁶ − 7η⁻⁸) s² (1 − 15θ²) + e² η⁻⁸ (32θ² − 60θ⁴)] cos 2g
+  - dh/dt = (3/4) n γ² η⁻⁸ e² θ (8 − 15θ²) cos 2g
+- **Written for the elements the method advances.** For ex = e cos g and ey = e sin g, the rates of e and g with cos 2g combine into a forcing that is a polynomial in ex and ey:
+  - dex/dt = C ey − D (ex² − ey²) ey, and dey/dt = C ex + D (ex² − ey²) ex
+  - C = (3/8) n γ² η⁻⁶ s² (1 − 15θ²), D = (3/16) n γ² η⁻⁸ (7 − 144θ² + 165θ⁴)
+  - Nothing is divided by e or by sin I. A circular orbit, an equatorial one and the critical inclination are ordinary points.
+- The first of these is the reviewer's formula quoted from memory, −(3/32) n J2² (R/p)⁴ e (1 − e²) sin² i (14 − 15 sin² i) sin 2ω: the same thing, now from the page.
+
+**Why these are the rates of the module's own mean elements.** A second-order rate goes with the first-order transformation it was derived for. Brouwer's F2* of eq. (29) is derived with his determining function S1 of eq. (15), with no function of g added to it. `short-period.ts` builds `oscFromMean` and `meanFromOsc` from that same S1 (its `generator` is eq. (15) term for term; I checked it against the page again). So eq. (29) is the Hamiltonian of exactly the elements `meanFromOsc` returns. A different S1 (for instance one made to have zero mean over the revolution; Brouwer's does not) would differ by a long-period term of the first order, and its second-order rates would differ away from the critical inclination. The route (b) of the brief, a numerical second-order average of the module's own terms, was not built: the closed form is its exact result, costs 0.15 µs a call, and the fixed-axis integration below is the numerical check of the same thing.
+
+### What was built
+
+- **`src/astro/propagate/j2-second.ts`** (new, 68 lines): `j2SecondRates(el)` returns `turn` (eq. (40)), `node` (eq. (41) and the long-period dh/dt), the forcing `fx`, `fy` and `di`. J2, GM and the radius are the field's (`J2_FIELD` of `short-period.ts`).
+- **`src/astro/propagate/front.ts`**: `meanRates` adds them whenever `forces.j2` is on, with `j3j4` on or off: `turn` and `node` to J2's first-order rates, the forcing and `di` to the zonals'. `advance` is the same code; only its comments changed. With `forces.j2` off the function returns before the new call, and the rates are the same expressions as before.
+- **`src/design/design-lesson-key.ts`**: the code comment of `designLifetimeRequest` (the reviewer's leftover) now says what the request carries: J2 at the first and second order, the zonals of degree 3 to 20, no tesseral.
+- `scripts/verification/change-map.json` is untouched: `src/astro/propagate/**` covers the new file.
+
+### Checked before the tests were run (probes in the scratchpad, not kept)
+
+**A. The algebra, against the page.** Eq. (29) typed as printed, differentiated by central differences through eqs. (7), against `j2SecondRates` on eight orbits (e 1e-4 to 0.6; i 5° to 175°; the critical inclination at 63.4°, 116.6° and exactly): de/dt, dg/dt, dh/dt and dI/dt agree to 1e-7 to 2e-10 of each rate, the level of the differences. (At e = 1e-4, de/dt is 1e-14 /s and the differences leave 1e-4 of it.) This also confirms Brouwer's eqs. (40) and (41) as I copied them.
+
+**B. The perigee radius on the critical orbit, e = 0.1, ω 45° (the check the brief asks for).** With the grid's elements taken as mean: de/dt = −9.8003e-12 /s, so the perigee radius rises 6.283 m a day and **+376.5 m over 60 days less one revolution**, against the Cowell core's **+381.72 m** (1.4 % apart). |e| changes by −5.074e-5 (Cowell −5.120e-5).
+
+**C. An independent route: the J2 problem integrated about a fixed axis.** My own right-hand side (the central term and J2 about a fixed z, nothing of the core, no frames), stepped with the repository's order-8 step at about 15 s for 60 days. At 96 instants of the first and of the last revolution each state goes through `meanFromOsc`, and the mean elements are averaged. Their change is compared with the mean rates (first and second order) integrated by RK4 in the probe from the first window's mean elements. Seven of the orbits are Z7's; three are my own and are in no test.
+
+| Orbit | quantity | fixed axis, Brouwer mean | rates, first and second order | first order alone |
+|---|---|---|---|---|
+| 63.4°, e 0.05, ω 45° | perigee radius, m | 235.96 | 236.02 | 0 |
+| | i, rad | 8.4712e-7 | 8.4736e-7 | 0 |
+| 63.4°, e 0.1, ω 45° | perigee radius, m | 377.34 | 377.43 | 0 |
+| | \|e\| | −5.0851e-5 | −5.0863e-5 | 0 |
+| | i, rad | 2.5789e-6 | 2.5795e-6 | 0 |
+| | e cos ω | −5.7711e-4 | −5.7673e-4 | −5.4191e-4 |
+| | e sin ω | 5.0529e-4 | 5.0490e-4 | 5.4200e-4 |
+| 63.4°, e 0.2, ω 45° | perigee radius, m | 486.35 | 486.44 | 0 |
+| 63.4°, e 0.2, ω 135° | perigee radius, m | −486.52 | −486.62 | 0 |
+| | i, rad | −6.0895e-6 | −6.0907e-6 | 0 |
+| 63.4°, e 0.2, ω 90° | e cos ω | −6.8754e-4 | −6.8701e-4 | −6.1759e-4 |
+| 51.6°, e 0.1, ω 45° (control) | perigee radius, m | −52.15 | −52.38 | 0 |
+| 98°, e 0.02, ω 45° (control) | perigee radius, m | −5.88 | −5.76 | 0 |
+| own: 63.4°, perigee 500 km, e 0.15, ω 20° | perigee radius, m | 256.84 | 256.90 | 0 |
+| | i, rad | 2.4340e-6 | 2.4344e-6 | 0 |
+| own: 116.6°, perigee 400 km, e 0.1, ω 60° | perigee radius, m | 306.27 | 306.34 | 0 |
+| | i, rad | −2.0707e-6 | −2.0711e-6 | 0 |
+| own: 63.435°, perigee 300 km, e 0.3, ω 300° | perigee radius, m | −405.01 | −405.09 | 0 |
+| | i, rad | −7.0113e-6 | −7.0127e-6 | 0 |
+
+The two routes agree to 0.02 to 0.03 % in the perigee radius and the inclination on the critical orbits, and to 0.07 % in the eccentricity vector. The mean semi-major axis of the integration changes by 0.08 m at most in 60 days. So I am sure of the rates.
+
+The same integration, with the osculating elements averaged as the fixture averages them, gives the fixture's own figures for the perigee radius: 239.02, 381.96, 490.66 and −489.40 m against the Cowell core's 239.13, 381.72, 490.48 and −489.24 m. The 1 % between an averaged osculating radius (239.02) and a Brouwer mean one (235.96) is the first-order offset between the two definitions changing as e changes; it is inside Z7's 10 %.
+
+### The checks
+
+`npx vitest run tests/astro-propagate-nature.test.ts tests/astro-propagate-short-period.test.ts --disableConsoleIntercept`, once on the final code: **21 pass, 2 fail (Z7 on five changes, Z8 on one case), P8 a to-do**; 236 s. `npm run -s typecheck` is clean.
+
+**Z6 passes, unchanged**: `zonalRates` is off by 1.60e-12, 9.27e-13, 2.15e-13, 3.49e-12 and 3.91e-12 of the largest rate on the five orbits (bound 1e-6); degrees 17 to 20 move the rates by 2.84e-2, 2.26e-2, 1.11e-2, 2.31e-3 and 1.47e-2.
+
+**Z7.** The Cowell change, the mean method's, and the miss as a ratio to the bound:
+
+| Orbit | e cos ω | e sin ω | i | a(1 − e) | \|e\| |
+|---|---|---|---|---|---|
+| e 0.05, ω 45°: Cowell | −3.4401e-4 | 2.9825e-4 | 1.0846e-5 | 239.13 | −3.3913e-5 |
+| mean | −3.4592e-4 | 3.0055e-4 | 8.4737e-7 | 236.02 | −3.3574e-5 |
+| ratio | 0.055 | 0.077 | **9.219** | 0.130 | 0.100 |
+| e 0.1, ω 45°: Cowell | −5.7334e-4 | 5.0119e-4 | 1.3754e-5 | 381.72 | −5.1203e-5 |
+| mean | −5.7669e-4 | 5.0486e-4 | 2.5795e-6 | 377.44 | −5.0864e-5 |
+| ratio | 0.058 | 0.073 | **8.125** | 0.112 | 0.066 |
+| e 0.2, ω 45°: Cowell | −7.9694e-4 | 7.1318e-4 | 1.6453e-5 | 490.48 | −5.8585e-5 |
+| mean | −7.9958e-4 | 7.1609e-4 | 6.0866e-6 | 486.45 | −5.8267e-5 |
+| ratio | 0.033 | 0.041 | **6.301** | 0.082 | 0.054 |
+| e 0.2, ω 135°: Cowell | −8.0027e-4 | −7.2502e-4 | 4.1019e-6 | −489.24 | 5.8353e-5 |
+| mean | −8.0304e-4 | −7.2775e-4 | −6.0908e-6 | −486.62 | 5.8288e-5 |
+| ratio | 0.035 | 0.038 | **24.849** | 0.054 | 0.011 |
+| e 0.2, ω 90°: Cowell | −6.8237e-4 | −4.2031e-6 | 9.0406e-6 | −15.3 | −3.0459e-6 |
+| mean | −6.8697e-4 | −9.7521e-7 | −2.0852e-8 | −1.66 | 1.9858e-7 |
+| ratio | 0.067 | not judged | **1.542** | not judged | not judged |
+
+- 17 of the 22 judged changes pass; the worst is 0.130 of its bound. Before the term 13 failed.
+- The five inclinations fail (next section).
+- Not judged, under three times the noise, as before: e 0.2, ω 90°: e sin ω, a(1 − e), |e|.
+- The controls (printed): 51.6°: e cos ω −1.5561e-1 against −1.5563e-1, e sin ω −1.2319e-1 against −1.2317e-1, i −5.70e-7 against 6.85e-6, a(1 − e) −52.8 m against −82.9 m, |e| 7.11e-6 against 1.088e-5. 98°: −3.5417e-2 against −3.5422e-2, −1.7678e-2 against −1.7675e-2, i 2.5e-9 against −1.051e-5, a(1 − e) −5.8 m against −54.4 m, |e| 8.56e-7 against 2.218e-6. The fixed-axis integration gives the mean method's figures there when its states are read as Brouwer mean elements (−52.15 m, −5.88 m) and the Cowell core's when they are averaged as osculating (−82.73 m, −52.62 m): the controls differ by the definition, as the checks' section foresaw.
+
+**Z8.** The mean method against the Cowell method, before and after:
+
+| Case | Cowell, d | before | after |
+|---|---|---|---|
+| 63.4°, e 0.1, ω 45° | 589.885 | −2.73 % | −0.56 % |
+| 63.4°, e 0.1, ω 135° | 1416.553 | +6.03 % | −2.20 % |
+| 63.4°, e 0.1, ω 225° | 1467.203 | −5.36 % | +1.92 % |
+| 63.4°, e 0.1, ω 315° | 563.358 | +2.34 % | +0.25 % |
+| 63.4°, e 0.2, ω 45° | 506.588 | −4.48 % | −0.42 % |
+| 63.4°, e 0.2, ω 135° | 698.166 | +6.65 % | +0.43 % |
+| 63.4°, e 0.2, ω 225° | 795.904 | −6.81 % | −1.10 % |
+| 63.4°, e 0.2, ω 315° | 461.704 | +5.72 % | +1.17 % |
+| **63.4°, e 0.2, ω 225°, 4 m² (the long case)** | 2559.521 | −12.63 % | **+17.03 % (fails)** |
+| 62°, e 0.2, ω 45° | 623.806 | −0.93 % | +0.01 % |
+| 62°, e 0.2, ω 225° | 571.986 | +0.28 % | +0.56 % |
+| 65°, e 0.2, ω 45° | 529.763 | +0.50 % | +1.30 % |
+| 65°, e 0.2, ω 225° | 614.751 | −1.02 % | −0.44 % |
+| J2 alone, e 0.1, ω 225° (printed) | 840.548 | −5.39 % | −0.65 % |
+| J2 alone, e 0.2, ω 225° (printed) | 611.058 | −3.60 % | −0.41 % |
+
+Twelve of thirteen pass; seven failed before. With both methods at J2 alone the miss falls from −5.39 and −3.60 % to −0.65 and −0.41 %.
+
+**Everything else passes with its bound unchanged**: Z1 (worst now +0.50 %), Z2 (worst ratio 0.125, as before), Z3 (0 m), P4, P5 (0.691, 0.368, 0.339, 0.291, 0.329, 0.302, 0.195 %), P6 (+0.46, +0.20, +0.13, +0.11, −0.02, +0.08, +0.05 %), P7 (bit for bit), P10 (+0.060, +0.030, +0.043, −0.121, −0.108 %), P12, and the short-period file (P1, P2, P3, P9, P11, Z6).
+
+### The stop on Z7's inclination (stop rule 2)
+
+**The figures.** On the five critical orbits the Cowell core changes the inclination by 1.0846e-5, 1.3754e-5, 1.6453e-5, 4.1019e-6 and 9.0406e-6 rad; the mean method by 8.47e-7, 2.580e-6, 6.087e-6, −6.091e-6 and −2.1e-8. The misses are 1.00e-5, 1.12e-5, 1.04e-5, 1.02e-5 and 9.1e-6 rad: nearly the same number on all five, whatever e and ω.
+
+**What it is: the equator of date moving under the orbit.** The fixture's elements are in TEME of each instant, and the core's field turns with the Earth's axis of date. That axis moves by 1.49e-5 rad in the 60 days (precession and nutation, from the base's frames). An orbit's plane turns about the axis at J2's node rate, so its inclination to the axis of date changes as the axis moves. This is no rate of J2's: the mean method works about one fixed axis, as its design says.
+
+Two measurements, neither using the core:
+
+| Orbit | fixture (Cowell core) | J2 about a fixed axis, averaged as the fixture does | difference | the pole's motion alone |
+|---|---|---|---|---|
+| 63.4°, e 0.05, ω 45° | 1.0846e-5 | 8.7792e-7 | 9.9683e-6 | 9.9650e-6 |
+| 63.4°, e 0.1, ω 45° | 1.3754e-5 | 2.6644e-6 | 1.1090e-5 | 1.1091e-5 |
+| 63.4°, e 0.2, ω 45° | 1.6453e-5 | 6.1737e-6 | 1.0279e-5 | 1.0281e-5 |
+| 63.4°, e 0.2, ω 135° | 4.1019e-6 | −6.1779e-6 | 1.0280e-5 | 1.0281e-5 |
+| 63.4°, e 0.2, ω 90° | 9.0406e-6 | −1.2207e-6 | 1.0261e-5 | 1.0281e-5 |
+| 51.6°, e 0.1 (control) | 6.8510e-6 | −9.6210e-7 | 7.8131e-6 | 7.8531e-6 |
+| 98°, e 0.02 (control) | −1.0507e-5 | −2.2035e-8 | −1.0485e-5 | −1.0503e-5 |
+
+- *Third column:* the fixed-axis integration of probe C, its osculating inclination averaged over the same 96 instants.
+- *Last column:* no orbit at all. The orbit's normal is turned about the pole of date (TEME's z axis in GCRF, from `framesAt`) at J2's first-order node rate and nothing else, and the angle between the two is read at T/2 and at 60 d − T/2.
+- The two agree to 3e-9 rad on the ω 45° and 135° orbits, and to 2e-8 at ω 90° (whose noise is 2e-6).
+
+**With the pole's part taken off the Cowell side,** the mean method's changes are 3.4e-8, 8.4e-8, 8.5e-8, 8.8e-8 and 1.2e-6 rad from it, against bounds of 1.08e-6, 1.38e-6, 1.65e-6, 4.1e-7 and 5.9e-6: all five are inside the present bounds (ratios 0.03, 0.06, 0.05, 0.21, 0.21). Against bounds made again from the corrected changes (10 % of 8.8e-7, 2.66e-6, 6.17e-6 and −6.18e-6, or three times the noise) the first four are inside too (3.4e-8 against 1.1e-7, 8.4e-8 against 3.8e-7, 8.5e-8 against 6.2e-7, 8.8e-8 against 6.2e-7), and the ω 90° change, −1.24e-6, is under three times its noise. I changed nothing to that end.
+
+**What is for others to rule.** Whether Z7 should read its elements about one axis (TEME of the epoch, or the difference of two core runs as Z2 does), or whether the mean method should carry the equator's motion, is for the reference author and the orchestrating session. The same term is in every single-run inclination of the Cowell side: the controls show it (7.8e-6 and −1.05e-5). It is 1e-5 rad and oscillates with the node; on the long case of Z8 a constant 1e-4 rad moves the lifetime by 2 to 3 % (below), so 1e-5 oscillating is far below what Z8 sees.
+
+### The stop on Z8's long case (stop rule 1)
+
+**The case is very sensitive, and the miss changed sign.** Before the term the mean method came down 12.63 % early; now it comes down 17.03 % late (2,995.5 d against 2,559.5 d). The mean method's own sensitivity on this case, measured in the scratchpad:
+
+| Change | lifetime |
+|---|---|
+| inclination +1e-4 rad / −1e-4 rad | +2.92 % / −2.13 % |
+| inclination −5e-4 rad / −1e-3 rad | −9.58 % / −17.67 % |
+| area +1 % / −1 % | −2.90 % / +4.09 % |
+| perigee argument +0.01 rad / −0.01 rad | −1.36 % / +2.00 % |
+| step loss 0.0025 / 0.00125 / 0.01 | +0.01 % / +0.03 % / −0.27 % |
+
+One per cent of area moves the lifetime by 3 to 4 %, and 0.006° of inclination by 2 to 3 %. The same changes on the 8 m² case move it by 1.3 % and 0.1 %. The step is not the cause.
+
+**What the Cowell core does that the mean method does not: drag lowers the inclination.** The long case was run again with the core (20×20, NRLMSISE-00 drag, 294 s for 2,500 days), each state read through `meanFromOsc` and averaged over 96 instants every 100 days, beside the mean method's samples:
+
+| Day | Cowell: perigee height, km | e | ω, ° | i, ° | mean: perigee height, km | e | ω, ° | i, ° |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 301.41 | 0.19150 | 225.53 | 63.3967 | 301.47 | 0.19150 | 225.43 | 63.4028 |
+| 500 | 313.24 | 0.15983 | 228.78 | 63.3857 | 314.04 | 0.15973 | 227.40 | 63.4136 |
+| 1000 | 328.39 | 0.12283 | 234.43 | 63.3773 | 330.18 | 0.12281 | 229.37 | 63.4256 |
+| 1500 | 340.53 | 0.09122 | 241.76 | 63.3787 | 347.01 | 0.09178 | 230.92 | 63.4357 |
+| 2000 | 347.33 | 0.06327 | 251.99 | 63.3678 | 364.18 | 0.06601 | 232.54 | 63.4439 |
+| 2500 | 313.49 | 0.02133 | 271.11 | 63.3445 | 375.72 | 0.03981 | 235.57 | 63.4498 |
+
+- In the core the mean inclination falls by 0.055° in 2,500 days. In the mean method it rises by 0.047° from day 100 (the zonals' and J2's own long-period rates, which the core has too). They are 0.048° apart at day 1,000 and 0.105° at day 2,500.
+- The perigee argument follows: 5° apart at day 1,000, 36° at day 2,500. Near the critical inclination the perigee's turn is set by how far the inclination is from 63.435°, and 0.05° is more than the 0.035° the orbit started from it.
+- **Drag's averaged rate of the inclination in air that turns with the Earth**, by Gauss's equation with the method's own drag quadrature (scratch): −8.19e-7 rad a day at the epoch, −0.017° a year. Over 1,000 days that is −0.047°, the 0.048° measured.
+
+**A scratch experiment, for the owner's decision; nothing of it is in `src`.** A copy of `front.ts` in the scratchpad with drag's averaged rates added by the same quadrature as `dragRates`: of the inclination ("i"), also of the node ("n"), also of the perigee ("w"). The fifteen Z8 rows against Cowell:
+
+| Case | as built | + i | + i, n | + i, n, w |
+|---|---|---|---|---|
+| 63.4°, e 0.1, ω 45° / 135° / 225° / 315° | −0.56 / −2.20 / +1.92 / +0.25 | −0.27 / +0.05 / +0.50 / −0.31 | −0.26 / +0.05 / +0.52 / −0.31 | +0.04 / −0.59 / −0.18 / +0.02 |
+| 63.4°, e 0.2, ω 45° / 135° / 225° / 315° | −0.42 / +0.43 / −1.10 / +1.17 | +0.06 / +0.20 / −0.46 / +0.11 | +0.07 / +0.21 / −0.46 / +0.12 | +0.30 / +0.46 / −0.39 / +0.50 |
+| **the long case** | **+17.03** | **+3.86** | +3.81 | **+2.68** |
+| 62°, ω 45° / 225° | +0.01 / +0.56 | +0.34 / +0.32 | +0.34 / +0.32 | +0.35 / +0.30 |
+| 65°, ω 45° / 225° | +1.30 / −0.44 | +0.29 / +0.14 | +0.29 / +0.14 | +0.36 / +0.17 |
+| J2 alone, e 0.1 / e 0.2 | −0.65 / −0.41 | −0.00 / +0.15 | 0.00 / +0.15 | +0.36 / +0.36 |
+
+Drag's rate of the inclination alone takes the long case from +17.03 % to +3.86 % and brings every other row within 0.5 %. With the node and the perigee as well the long case is at +2.68 %. This is evidence of where the remainder is, not a build: it was not derived with care, not checked against the core by differences, and its cost is a second pass of the drag quadrature unless folded into `dragRates`.
+
+**What I can say about the remainder.** J2's second-order rates are right against the core (Z7's 17 changes, and the fixed-axis integration). On twelve cases they close the miss. On the long case they uncover a second, opposite error of about the same size that was hidden before: without J2's rate the perigee rose too slowly (early by 12.6 %), and without drag's fall of the inclination the perigee keeps rising where the core's turns away (late by 17 %). Whether drag's rates of the plane are built or the limit is pinned is the owner's decision.
+
+### The lifetimes before and after
+
+| Case | before | after | move |
+|---|---|---|---|
+| P4 400 km, 0.5° | 135.766 d | 135.764 d | −0.00 % |
+| P4 400 km, 28.5° | 145.188 d | 145.196 d | +0.01 % |
+| P4 400 km, 51.6° | 160.016 d | 160.025 d | +0.01 % |
+| P4 400 km, 98° | 153.983 d | 153.991 d | +0.01 % |
+| P4 300 km, 51.6° | 90.648 d | 90.651 d | +0.00 % |
+| P4 550 km, 51.6° | 94.948 d | 94.949 d | +0.00 % |
+| P4 400 km, 51.6°, measured | 101.695 d | 102.390 d | **+0.68 %** |
+| P12 (a) ω 0° / 90° / 270° | 380.398 / 449.527 / 411.593 d | 380.426 / 449.328 / 411.539 d | +0.01 / −0.04 / −0.01 % |
+| P12 (b) ω 0° / 90° / 270° | 382.435 / 422.684 / 439.199 d | 382.514 / 422.532 / 439.053 d | +0.02 / −0.04 / −0.03 % |
+| Z1 60°, ω 45° / 225° | 619.792 / 522.134 d | 619.686 / 521.905 d | −0.02 / −0.04 % |
+| Z1 62°, ω 45° / 225° | 668.737 / 493.860 d | 669.279 / 493.818 d | +0.08 / −0.01 % |
+| Z1 63.4°, ω 45° / 225° | 426.496 / 818.029 d | 430.576 / 836.178 d | +0.96 / **+2.22 %** |
+| Z1 65°, ω 45° / 225° | 505.781 / 629.999 d | 506.336 / 630.613 d | +0.11 / +0.10 % |
+| Z1 67°, ω 45° / 225° | 594.892 / 562.512 d | 594.960 / 562.424 d | +0.01 / −0.02 % |
+
+- **Against Cowell.** P4: +0.44, +0.30, +0.03, −0.01, −0.10, −1.21, +0.67 % (was +0.44, +0.30, +0.02, −0.01, −0.10, −1.22, −0.01 %). P12 (a): −0.03, −0.29, +0.08 %; (b): +0.03, +0.09, +0.07 %. Z1: 60° −0.15 / +0.50, 62° −0.47 / +0.44, 63.4° **−0.11 / +0.29** (was −1.05 / −1.88), 65° −0.47 / +0.04, 67° +0.26 / +0.03 %.
+- **The largest move is Z1 at 63.4°, ω 225°: +2.22 %**, towards Cowell, as the reviewer foresaw (his finding that Z1's −1.05 and −1.88 % were mostly this bias).
+- **The measured-activity row of P4 moved by +0.68 %**, far more than the other circles (0.01 %). It is the step on that row, not the size of the term: P10's printed row there now reads +0.734 % between the default step and a quarter of it (it was +0.068 %), and the quarter-step lifetime moved by +0.02 % only (101.625 to 101.644 d). The default run takes 604 steps where it took 608, and the storm of May 2024 falls differently in them. P10 does not bound that row; P4 holds it at 3 %.
+
+### The time
+
+- `j2SecondRates`: 0.15 µs a call (`zonalRates` 3 to 4 µs, `dragRates` 100 to 160 µs on this machine).
+- The 400 km, 51.6° case (bundled, plain node, the least of 15 runs after 3 warm-ups, taken three times, before and after in turn): before 296.1, 314.8, 287.2 ms; after 289.5, 291.0, 291.2 ms. **The least of three: 287.2 ms before, 289.5 ms after** (611 steps both; 160.016 d and 160.025 d). The difference is inside the scatter. Inside the test (Z5, one run): 358 ms, beside other work on the machine.
+
+### The reviewer's leftovers
+
+- Comments in `src/astro/propagate/` that name J3 alone as the term beyond J2: none are left (Task 5 removed them with `j3Rates`; searched again).
+- `src/design/design-lesson-key.ts`, lines 98 to 100: a code comment; corrected (above).
+- **Text a user reads, left as it is and listed for the owner:** `life.method.mean` "Mean elements (fast; J2 and drag)", `life.methodNote` "… with J2 and drag only …", and `life.f.j3j4` "(the field beyond J2, to degree and order 20)" in `en.ts`, `ru.ts` and `th.ts` (the reviewer's lines: en 1873, 1875, 1855). For the mean method the box now means the zonals of degree 3 to 20 and no tesseral, and J2 is carried to the second order.
+- `docs/PHYSICS.md`, lines 3038 to 3049 ("Only the J2 and drag boxes are read …"): a document, not touched; listed.
+
+### What I did not do
+
+- No tuning. No constant, step or point count was chosen to move a lifetime or a change.
+- **No drag rate of the inclination, the node or the perigee in `src`.** The scratch experiment above is evidence only.
+- Nothing for the motion of the equator of date: the mean method still works about one fixed axis.
+- No rate of the mean anomaly at the second order (Brouwer's eq. (39)): the method does not use the mean anomaly.
+- No second-order short-period conversion, and no J2 × Jn coupling terms.
+- The two test files were run once on the final code (their figures do not depend on the machine). No other test file was run: the files that pin mean-method lifetimes will have moved again by the amounts in the table above, and still await the re-record. `docs/development/reports/PA-P-rerecord.md` is staler by this task and was not touched.
+- Brouwer's eqs. (40) and (41) were copied from the page and confirmed against eq. (29) by differences; they were not compared with a second printed source (Kozai 1962 or Liu 1974 were not opened).
+- With `forces.j2` off: 40 runs of the mean method (five orbits, drag on and off, both natures, `j3j4` on and off) equal the previous commit in every sample, by a scratch comparison; no case of the two test files asserts it with `j3j4` on.
+- Edge orbits through the new term (e = 0; i = 0, 1e-9 rad, 180°; the critical inclination exactly; e = 0.7): finite, and the semi-major axis kept, in a scratch run of 60 days; no test holds them.
