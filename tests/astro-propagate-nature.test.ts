@@ -46,6 +46,9 @@
  * - Task 7 (drag's rates of the plane, the ruling of 2026-12-04): Z9, drag's change of the inclination against the
  *   Cowell core by [drag − no drag]; Z10, J2's second-order node and perigee rates and the forcing's cos 2ω part against
  *   a fixed-axis J2 integration; Z8 amended by the ±1 % principle and given the second long case.
+ * - Task 7, the averaging window (the orchestrating session's ruling of 2026-12-04, an amendment made after a result
+ *   was seen): a revolution-averaged element is averaged over one revolution of the TRACK, and the noise of a change is
+ *   the spread over eight window starts. Z2, Z7, Z9 and Z10 read their reference from window.json (make_window.mjs).
  *
  * Seconds, metres, metres per second, radians.
  */
@@ -60,6 +63,7 @@ import critical from './fixtures/astro/propagate/critical.json';
 import zonals from './fixtures/astro/propagate/zonals.json';
 import j2second from './fixtures/astro/propagate/j2second.json';
 import task7 from './fixtures/astro/propagate/task7.json';
+import windowRef from './fixtures/astro/propagate/window.json';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
 
@@ -82,6 +86,36 @@ const ACTIVITY = { moderate: ECSS_LEVELS.moderate, measured: measuredActivity(HI
 const v3 = (a: number[]): V3 => [a[0], a[1], a[2]];
 const days = (s: number | null): string => (s === null ? 'up' : `${(s / 86400).toFixed(3)} d`);
 const forcesOf = (o: Orbit, j3j4 = true): ForceModel => ({ j2: true, j3j4, drag: true, sun: false, moon: false, srp: false, activity: ACTIVITY[o.activity] });
+
+// ─── The averaging window (PA-P-propagator.md, "Task 7: the averaging window, and corrections") ───────────────
+// By the orchestrating session's ruling of 2026-12-04 (an amendment made after a result was seen, recorded for the
+// reviewer): a revolution-averaged element is averaged over one revolution of the TRACK (window.json, `W`: the mean
+// anomalistic period between perigee passages for e ≥ 0.05, the mean draconitic period between ascending node passages
+// for e ≤ 0.02, over the four revolutions after the start or before the span's end), at 96 instants; and the noise of a
+// change is the spread, largest less smallest, of the change over eight window starts (both windows moved forward
+// k W / 8, k = 0..7). The change is the one at k = 0: the first window from 0, the last ending at the span's end; the
+// mean method's span is matched to the windows' centres, W_first / 2 to span − W_last / 2. Bound unchanged: max(10 % of
+// the change, 3 × noise); a change under three times its noise is not judged and is named.
+type WAv = Record<string, number>;
+interface WJob { family: string; id: string; variant: string; T0: number; span: number; W: { definition: string; first: number; last: number }; averages: Record<'kepler' | 'track', { first: WAv[]; last: WAv[] }> }
+const WIN = (windowRef as unknown as { jobs: WJob[] }).jobs;
+const win = (family: string, id: string, variant: string): WJob => {
+  const j = WIN.find((x) => x.family === family && x.id === id && x.variant === variant);
+  if (!j) throw new Error(`window.json has no ${family} ${id} ${variant}`);
+  return j;
+};
+/** One revolution-averaged element of a run's track window (`which`, start k); 'e' is the eccentricity vector's length. */
+const wval = (j: WJob, which: 'first' | 'last', k: number, key: string): number => {
+  const av = j.averages.track[which][k];
+  return key === 'e' ? Math.hypot(av.ex, av.ey) : av[key];
+};
+/** The change from the first to the last track window, both moved forward k W / 8. */
+const wchange = (j: WJob, k: number, key: string): number => wval(j, 'last', k, key) - wval(j, 'first', k, key);
+/** The change at k = 0 and its noise, the spread over the eight starts. */
+const eightStarts = (f: (k: number) => number): { change: number; noise: number } => {
+  const v = Array.from({ length: 8 }, (_, k) => f(k));
+  return { change: v[0], noise: Math.max(...v) - Math.min(...v) };
+};
 
 /** The front on one of the orbits, from a state of the stated nature; Cowell to the core's own stop. */
 function run(o: Orbit, method: 'cowell' | 'mean', state: 'osculating' | 'mean', extra: { j3j4?: boolean; meanStepLoss?: number; r0?: V3; v0?: V3; epoch?: Jd2 } = {}): PropagationResult {
@@ -271,6 +305,9 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // each difference. Per increment: max(10 % of the Cowell change, 3 × its noise), the noise the change of the Cowell
   // change when both windows are moved forward a quarter revolution. An increment under three times its noise is not
   // judged, and named.
+  // The window and the noise, by the averaging-window ruling of 2026-12-04 (an amendment after a result; see the
+  // module's head): one revolution of the track, the noise over eight starts (window.json), the mean method's span from
+  // the first window's centre to the last's.
   // Z3, on the same runs: the force is conservative, so the mean semi-major axis after 30 days equals its start within 1 m.
   it('Z2 and Z3: the zonals by differences over 30 days, and the semi-major axis kept', { timeout: 300_000 }, () => {
     const Z = zonals as unknown as { epoch: Jd2; z2: { id: string; r0: number[]; v0: number[]; period: number; averages: Record<string, { node: number; i: number; ex: number; ey: number }> }[] };
@@ -279,16 +316,13 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
     const notJudged: string[] = [];
     for (const o of Z.z2) {
-      const inc = (name: string) => {
-        const p = o.averages[`20x0 ${name}`], q = o.averages[`2x0 ${name}`];
-        return { node: wrap(p.node - q.node), i: p.i - q.i, ex: p.ex - q.ex, ey: p.ey - q.ey };
-      };
-      const change = (last: string, first: string) => {
-        const p = inc(last), q = inc(first);
-        return { node: p.node - q.node, i: p.i - q.i, ex: p.ex - q.ex, ey: p.ey - q.ey };
-      };
-      const cow = change('end', 'first'), moved = change('end+', 'first+');
-      const T = o.period;
+      // the reference by the averaging-window ruling (window.json): the change of the increment 20×0 − 2×0 between the
+      // first and the last track windows, and its noise over eight starts
+      const p20 = win('Z2', o.id, '20x0'), p2 = win('Z2', o.id, '2x0');
+      const ref = Object.fromEntries((['node', 'i', 'ex', 'ey'] as const).map((k) => [k, eightStarts((s) => {
+        const inc = (which: 'first' | 'last') => { const d = wval(p20, which, s, k) - wval(p2, which, s, k); return k === 'node' ? wrap(d) : d; };
+        return inc('last') - inc('first');
+      })])) as Record<'node' | 'i' | 'ex' | 'ey', { change: number; noise: number }>;
       const meanRun = (j3j4: boolean, duration: number) => propagate(v3(o.r0), v3(o.v0), Z.epoch, {
         method: 'mean', state: 'osculating', duration, samples: 30,
         forces: { j2: true, j3j4, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
@@ -299,22 +333,24 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
         expect(Math.abs(last.t - t), `Z2 ${o.id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
         return { node: last.raan, i: last.i, ex: last.e * Math.cos(last.argp), ey: last.e * Math.sin(last.argp) };
       };
-      // the mean method over the Cowell change's span: from T/2 to 30 d − T/2
+      // the mean method over the Cowell change's span, between the windows' centres: the field beyond J2 on with the
+      // 20×0 run's windows, off with the 2×0 run's
       const at = (j3j4: boolean) => {
-        const a = endOf(meanRun(j3j4, T / 2), T / 2), b = endOf(meanRun(j3j4, END - T / 2), END - T / 2);
+        const w = (j3j4 ? p20 : p2).W, t0 = w.first / 2, t1 = END - w.last / 2;
+        const a = endOf(meanRun(j3j4, t0), t0), b = endOf(meanRun(j3j4, t1), t1);
         return { node: wrap(b.node - a.node), i: b.i - a.i, ex: b.ex - a.ex, ey: b.ey - a.ey };
       };
       const on = at(true), off = at(false);
       const mean = { node: wrap(on.node - off.node), i: on.i - off.i, ex: on.ex - off.ex, ey: on.ey - off.ey };
       const onRun = meanRun(true, END);
       for (const k of ['node', 'i', 'ex', 'ey'] as const) {
-        const noise = Math.abs(cow[k] - moved[k]);
-        const seen = Math.abs(cow[k]) >= 3 * noise;
-        const bound = Math.max(0.1 * Math.abs(cow[k]), 3 * noise);
-        console.log(`Z2 ${o.id} ${k}: Cowell ${cow[k].toExponential(4)} (noise ${noise.toExponential(2)}${seen ? '' : ', not judged'}), mean ${mean[k].toExponential(4)}: ${(mean[k] - cow[k]).toExponential(3)} against ${bound.toExponential(2)}`);
+        const cow = ref[k].change, noise = ref[k].noise;
+        const seen = Math.abs(cow) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(cow), 3 * noise);
+        console.log(`Z2 ${o.id} ${k}: Cowell ${cow.toExponential(4)} (noise ${noise.toExponential(2)}${seen ? '' : ', not judged'}), mean ${mean[k].toExponential(4)}: ${(mean[k] - cow).toExponential(3)} against ${bound.toExponential(2)}`);
         if (!seen) { notJudged.push(`${o.id} ${k}`); continue; }
-        console.log(`Z2 ${o.id} ${k}: ratio to the bound ${(Math.abs(mean[k] - cow[k]) / bound).toFixed(3)}`);
-        expect.soft(Math.abs(mean[k] - cow[k]), `Z2 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
+        console.log(`Z2 ${o.id} ${k}: ratio to the bound ${(Math.abs(mean[k] - cow) / bound).toFixed(3)}`);
+        expect.soft(Math.abs(mean[k] - cow), `Z2 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
       }
       // Z3
       const da = onRun.samples[onRun.samples.length - 1].a - onRun.samples[0].a;
@@ -363,6 +399,8 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // integration (j2second.json, z7[].fixedAxis: RK4 about the z axis of TEME of the epoch, same state, same windows),
   // with that side's noise in the same rule. Its right to stand is asserted here: on the perigee radius and |e|, which no
   // frame changes, it agrees with the core within the core's own bound on every orbit where those are judged.
+  // The window and the noise, by the averaging-window ruling of 2026-12-04 (an amendment after a result; see the
+  // module's head): both sides from window.json, one revolution of the track, the noise over eight starts.
   it('Z7: J2\'s second-order rates over 60 days, the mean method against the Cowell core at 2×0', { timeout: 300_000 }, () => {
     const J = j2second as unknown as { epoch: Jd2; span: number; z7: { id: string; r0: number[]; v0: number[]; period: number; averages: Record<string, { ex: number; ey: number; i: number; rp: number }>; fixedAxis: { averages: Record<string, { ex: number; ey: number; i: number; rp: number }> } }[] };
     expect(J.z7.map((o) => o.id)).toEqual(['crit-e0.05-w45', 'crit-e0.1-w45', 'crit-e0.2-w45', 'crit-e0.2-w135', 'crit-e0.2-w90', 'ctrl-i51.6-e0.1-w45', 'ctrl-i98-e0.02-w45']);
@@ -370,13 +408,8 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     const notJudged: string[] = [];
     for (const o of J.z7) {
       const diff = (p: Q, r: Q): Q => ({ ex: p.ex - r.ex, ey: p.ey - r.ey, i: p.i - r.i, rp: p.rp - r.rp, e: p.e - r.e });
-      const changes = (av: Record<string, { ex: number; ey: number; i: number; rp: number }>) => {
-        const q = (n: string): Q => ({ ...av[n], e: Math.hypot(av[n].ex, av[n].ey) });
-        return { change: diff(q('last'), q('first')), moved: diff(q('last+'), q('first+')) };
-      };
-      const core = changes(o.averages), axis = changes(o.fixedAxis.averages);
-      const cow = core.change, moved = core.moved;
-      const T = o.period;
+      // the reference by the averaging-window ruling (window.json): track windows, the noise over eight starts
+      const coreRun = win('Z7', o.id, '2x0'), axisRun = win('Z7', o.id, 'axis');
       const endAt = (t: number): Q => {
         const res = propagate(v3(o.r0), v3(o.v0), J.epoch, {
           method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
@@ -386,23 +419,27 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
         expect(Math.abs(s.t - t), `Z7 ${o.id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
         return { ex: s.e * Math.cos(s.argp), ey: s.e * Math.sin(s.argp), i: s.i, rp: s.a * (1 - s.e), e: s.e };
       };
-      const mean = diff(endAt(J.span - T / 2), endAt(T / 2));
+      // the mean method between the reference windows' centres (the core's for e cos ω, e sin ω, a(1 − e), |e|; the fixed
+      // axis's for i)
+      const meanOver = (run: WJob): Q => diff(endAt(J.span - run.W.last / 2), endAt(run.W.first / 2));
+      const meanCore = meanOver(coreRun), meanAxis = meanOver(axisRun);
       const judged = o.id.startsWith('crit-');
       for (const k of ['ex', 'ey', 'i', 'rp', 'e'] as const) {
         // the inclination against the fixed axis, everything else against the core
-        const ref = k === 'i' ? axis.change : cow, refMoved = k === 'i' ? axis.moved : moved;
-        const noise = Math.abs(ref[k] - refMoved[k]);
-        const seen = Math.abs(ref[k]) >= 3 * noise;
-        const bound = Math.max(0.1 * Math.abs(ref[k]), 3 * noise);
-        const ratio = Math.abs(mean[k] - ref[k]) / bound;
-        console.log(`Z7 ${o.id} ${k}: ${k === 'i' ? `fixed axis ${ref[k].toExponential(4)} (core ${cow[k].toExponential(4)})` : `Cowell ${ref[k].toExponential(4)}`} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${judged ? (seen ? `ratio to the bound ${ratio.toFixed(3)}` : 'not judged (under three times its noise)') : 'control, printed'}`);
+        const run = k === 'i' ? axisRun : coreRun, mean = k === 'i' ? meanAxis : meanCore;
+        const { change: ref, noise } = eightStarts((s) => wchange(run, s, k));
+        const cow = wchange(coreRun, 0, k), axisChange = wchange(axisRun, 0, k);
+        const seen = Math.abs(ref) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(ref), 3 * noise);
+        const ratio = Math.abs(mean[k] - ref) / bound;
+        console.log(`Z7 ${o.id} ${k}: ${k === 'i' ? `fixed axis ${ref.toExponential(4)} (core ${cow.toExponential(4)})` : `Cowell ${ref.toExponential(4)}`} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${judged ? (seen ? `ratio to the bound ${ratio.toFixed(3)}` : 'not judged (under three times its noise)') : 'control, printed'}`);
         if (!judged) continue;
         if (!seen) { notJudged.push(`${o.id} ${k}`); continue; }
         // the fixed axis's right to stand: on the frame-independent changes it agrees with the core within the core's bound
         if (k === 'rp' || k === 'e') {
-          expect(Math.abs(axis.change[k] - cow[k]), `Z7 ${o.id}: the fixed-axis reference agrees with the core in ${k}`).toBeLessThanOrEqual(bound);
+          expect(Math.abs(axisChange - cow), `Z7 ${o.id}: the fixed-axis reference agrees with the core in ${k}`).toBeLessThanOrEqual(bound);
         }
-        expect.soft(Math.abs(mean[k] - ref[k]), `Z7 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
+        expect.soft(Math.abs(mean[k] - ref), `Z7 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
       }
     }
     console.log(`Z7: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
@@ -483,18 +520,23 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // quarter revolution; under three times its noise not judged, and named. The node and the perigee are printed only:
   // their direct drag rate is small beside the indirect one (the size shrinks, so J2's rates change), and no quantity
   // separating the direct part above the noise was found (the report says why).
+  // The window and the noise, by the averaging-window ruling of 2026-12-04 (an amendment after a result; see the
+  // module's head): window.json, one revolution of each run's track, the noise over eight starts.
   it('Z9: drag\'s rate of the inclination, [drag − no drag] over 60 days, the mean method against the Cowell core', { timeout: 300_000 }, () => {
     const ids = ['c400-i51.6', 'c500-i98', 'c350-i90', 'long-e0.2-w225', 'c400-i0'];
     const notJudged: string[] = [];
     for (const id of ids) {
       const runs = K7.jobs.filter((j) => j.kind === 'z9' && j.id === id);
-      const withDrag = runs.find((j) => j.drag)!, without = runs.find((j) => !j.drag)!;
-      const ch = (j: typeof withDrag, frame: string, last: string, first: string, k = 'i') => j.averages[`${frame} ${last}`][k] - j.averages[`${frame} ${first}`][k];
-      const diff = (frame: string, last: string, first: string, k = 'i') => ch(withDrag, frame, last, first, k) - ch(without, frame, last, first, k);
-      const cow = diff('date', 'last', 'first'), noise = Math.abs(cow - diff('date', 'last+', 'first+'));
-      const epochCow = diff('epoch', 'last', 'first');
-      const T = withDrag.period, SPAN = withDrag.span;
+      const withDrag = runs.find((j) => j.drag)!;
+      // the reference by the averaging-window ruling (window.json): each run's own track windows (with drag the last
+      // revolution is shorter), the noise over eight starts
+      const dRun = win('Z9', id, 'drag'), nRun = win('Z9', id, 'nodrag');
+      const diff = (s: number, k: string) => wchange(dRun, s, k) - wchange(nRun, s, k);
+      const { change: cow, noise } = eightStarts((s) => diff(s, 'i'));
+      const epochCow = diff(0, 'iEpoch');
+      const SPAN = withDrag.span;
       const mean = (drag: boolean) => {
+        const W = (drag ? dRun : nRun).W;
         const at = (t: number) => {
           const res = propagate(v3(withDrag.r0), v3(withDrag.v0), K7.epoch, {
             method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: withDrag.area!, cd: 2.2, cr: 1.3 },
@@ -504,14 +546,14 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
           expect(Math.abs(s.t - t), `Z9 ${id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
           return s;
         };
-        const a = at(T / 2), b = at(SPAN - T / 2);
+        const a = at(W.first / 2), b = at(SPAN - W.last / 2);
         return { i: b.i - a.i, node: wrapA(b.raan - a.raan), argp: wrapA(b.argp - a.argp) };
       };
       const md = mean(true), mn = mean(false);
       const got = md.i - mn.i;
       const seen = Math.abs(cow) >= 3 * noise;
       const bound = Math.max(0.1 * Math.abs(cow), 3 * noise);
-      const nodeCow = wrapA(diff('date', 'last', 'first', 'node'));
+      const nodeCow = wrapA(wrapA(wchange(dRun, 0, 'node')) - wrapA(wchange(nRun, 0, 'node')));
       console.log(`Z9 ${id}: Cowell i ${cow.toExponential(4)} (noise ${noise.toExponential(2)}; read in the epoch frame ${epochCow.toExponential(4)}), mean ${got.toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(got - cow) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}; printed: node Cowell ${nodeCow.toExponential(3)}, mean ${wrapA(md.node - mn.node).toExponential(3)}; perigee mean ${wrapA(md.argp - mn.argp).toExponential(3)}`);
       if (!seen) { notJudged.push(id); continue; }
       expect(Math.abs(epochCow - cow), `Z9 ${id}: the frame's term cancels in [drag − no drag]`).toBeLessThanOrEqual(0.1 * bound);
@@ -530,6 +572,9 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // ω̇ = (3/4) n J2 (R/p)² (5 cos² i − 1)) at the first window's averaged a, e, i, times the span between the windows'
   // centres. (b) The forcing's e² cos 2ω part: at the exact critical inclination (the first-order perigee rate is 0),
   // e 0.4, ω 0° and 90° (cos 2ω = ±1), over 60 days: the changes of e cos ω, e sin ω, |e| and i, by Z7's rule.
+  // The window and the noise, by the averaging-window ruling of 2026-12-04 (an amendment after a result; see the
+  // module's head): window.json, one revolution of the track, the noise over eight starts, for (a) and (b); the first
+  // order of (a) at the first track window's averages, over the span between the windows' centres.
   it('Z10: J2\'s second-order node and perigee rates and the forcing\'s cos 2ω part, against the fixed-axis track', { timeout: 300_000 }, () => {
     const GMf = EGM2008_20.gm, RFf = EGM2008_20.radius, J2f = -EGM2008_20.c[3] * Math.sqrt(5);
     const fixedRuns = (id: string) => K7.jobs.filter((j) => j.kind === 'z10' && j.id === id);
@@ -545,16 +590,17 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     };
     // (a)
     for (const id of ['i51.6-e0.1-w45', 'i140-e0.1-w45', 'i10-e0.01-w45']) {
-      const [o, o5] = [fixedRuns(id).find((j) => j.h === 2.5)!, fixedRuns(id).find((j) => j.h === 5)!];
-      const av = o.averages, T = o.period, span = o.span, dt = span - T;
-      const a = av.first.a, e = Math.hypot(av.first.ex, av.first.ey), i = av.first.i;
+      // the reference by the averaging-window ruling (window.json): track windows, the noise over eight starts
+      const o = fixedRuns(id).find((j) => j.h === 2.5)!, run = win('Z10a', id, 'axis'), run5 = win('Z10a', id, 'axis5');
+      const span = o.span, t0 = run.W.first / 2, t1 = span - run.W.last / 2, dt = t1 - t0;
+      const av = run.averages.track.first[0];
+      const a = av.a, e = Math.hypot(av.ex, av.ey), i = av.i;
       const n = Math.sqrt(GMf / a ** 3), p = a * (1 - e * e), k = J2f * (RFf / p) ** 2, c = Math.cos(i);
       const first = { node: -1.5 * n * k * c * dt, angle: 0.75 * n * k * (5 * c * c - 1) * dt };
-      const s0 = meanEnd(o, T / 2), s1 = meanEnd(o, span - T / 2);
+      const s0 = meanEnd(o, t0), s1 = meanEnd(o, t1);
       for (const [key, meanKey] of [['node', 'raan'], ['angle', 'argp']] as const) {
-        const fixedChange = av.last[key] - av.first[key];
-        const noise = Math.abs(fixedChange - (av['last+'][key] - av['first+'][key]));
-        const step = Math.abs(fixedChange - (o5.averages.last[key] - o5.averages.first[key]));
+        const { change: fixedChange, noise } = eightStarts((s) => wchange(run, s, key));
+        const step = Math.abs(fixedChange - wchange(run5, 0, key));
         const second = fixedChange - first[key];
         const wrapped = s1[meanKey] - s0[meanKey];
         const meanChange = wrapped + 2 * Math.PI * Math.round((fixedChange - wrapped) / (2 * Math.PI));
@@ -567,21 +613,21 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     }
     // (b)
     for (const id of ['icrit-e0.4-w0', 'icrit-e0.4-w90']) {
-      const o = fixedRuns(id).find((j) => j.h === 2.5)!, av = o.averages, T = o.period, span = o.span;
+      // the reference by the averaging-window ruling (window.json): track windows, the noise over eight starts
+      const o = fixedRuns(id).find((j) => j.h === 2.5)!, run = win('Z10b', id, 'axis'), run5 = win('Z10b', id, 'axis5'), span = o.span;
       type Q = { ex: number; ey: number; i: number; e: number };
-      const q = (w: string): Q => ({ ex: av[w].ex, ey: av[w].ey, i: av[w].i, e: Math.hypot(av[w].ex, av[w].ey) });
       const d = (x: Q, y: Q): Q => ({ ex: x.ex - y.ex, ey: x.ey - y.ey, i: x.i - y.i, e: x.e - y.e });
-      const ref = d(q('last'), q('first')), moved = d(q('last+'), q('first+'));
-      const m0 = meanEnd(o, T / 2), m1 = meanEnd(o, span - T / 2);
+      const m0 = meanEnd(o, run.W.first / 2), m1 = meanEnd(o, span - run.W.last / 2);
       const qm = (s: { e: number; argp: number; i: number }): Q => ({ ex: s.e * Math.cos(s.argp), ey: s.e * Math.sin(s.argp), i: s.i, e: s.e });
       const mean = d(qm(m1), qm(m0));
       for (const k of ['ex', 'ey', 'i', 'e'] as const) {
-        const noise = Math.abs(ref[k] - moved[k]);
-        const seen = Math.abs(ref[k]) >= 3 * noise;
-        const bound = Math.max(0.1 * Math.abs(ref[k]), 3 * noise);
-        console.log(`Z10 (b) ${id} ${k}: fixed axis ${ref[k].toExponential(4)} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(mean[k] - ref[k]) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}`);
+        const { change: ref, noise } = eightStarts((s) => wchange(run, s, k));
+        const step = Math.abs(ref - wchange(run5, 0, k));
+        const seen = Math.abs(ref) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(ref), 3 * noise);
+        console.log(`Z10 (b) ${id} ${k}: fixed axis ${ref.toExponential(4)} (noise ${noise.toExponential(2)}, 5 s step ${step.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(mean[k] - ref) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}`);
         if (!seen) { notJudged.push(`${id} ${k}`); continue; }
-        expect.soft(Math.abs(mean[k] - ref[k]), `Z10 (b) ${id}: change of ${k}`).toBeLessThanOrEqual(bound);
+        expect.soft(Math.abs(mean[k] - ref), `Z10 (b) ${id}: change of ${k}`).toBeLessThanOrEqual(bound);
       }
     }
     console.log(`Z10: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);

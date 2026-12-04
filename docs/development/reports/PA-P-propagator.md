@@ -2171,3 +2171,269 @@ The same averages formed as vectors in space, with no split along the radius and
 - Only the two test files, the typecheck and scratch probes were run. The files that pin mean-method lifetimes move again with this task, by the amounts in the table above (the 550 km circle most), and still await the re-record; `PA-P-rerecord.md` was not touched.
 - Text a user reads was not touched: `life.methodNote` still says "J2 and drag only".
 - Edge orbits through the new rates (i = 0, 1e-9 rad, 179.5°; e = 0; the transfer orbit) were run through `dragRates` in the scratch comparison above, and the equatorial circle through the method in Z9's printed row; no test asserts them.
+
+
+## Task 7: the averaging window, and corrections
+
+> The reference author's part, on 2026-12-04, on `claude/s20-pa-p-s1` over the implementer's `69518f6`. Tests, fixtures, generators and this report only; no file under `src/` was read beyond its signatures, and no expected value comes from the module. **Every bound below was written here before the module was run against it.** The run is at the end.
+
+### 1. The window of Z10 (b): established, with the fixed-axis integration alone
+
+The implementer's claim is that the fixture's averaging window is not one revolution of the track at e = 0.4, and that this, not a missing rate, gives Z10 (b)'s two failures. I checked it with my own fixed-axis RK4 (the generator's, 2.5 s, J2 about the z axis of TEME of the epoch), not with the implementer's integration. The measurement is `tests/fixtures/astro/propagate/make_window.mjs`, which writes `window.json`; `node make_window.mjs --report` prints every figure in this section.
+
+**One revolution of the track, as defined and measured here:**
+- For e ≥ 0.05, the **mean anomalistic period**: the mean interval between perigee passages. A perigee passage is r · v crossing zero upward, found by linear interpolation between samples 2.5 s apart (fixed axis) or 5 s apart (Cowell core).
+- For e ≤ 0.02, the **mean draconitic period**: the mean interval between ascending node passages (z crossing zero upward). On the equatorial circle it is the passages of the half-plane y = 0, x > 0.
+- Each is taken over the four revolutions after the start (for the first window) and the four before the span's end (for the last window).
+
+**The window, in revolutions of the track**, at e 0.4 and the exact critical inclination:
+
+| Orbit | the track's revolution | the fixture's window (the Kepler period of the epoch's osculating a) | the window in revolutions |
+|---|---|---|---|
+| ω 0° | 11,657.240 s | 11,686.033 s | **1.002470** |
+| ω 90° | 11,726.541 s | 11,686.033 s | **0.996546** |
+
+**The change of e cos ω and |e| over eight window starts** (both windows moved forward k W / 8, k = 0…7), ω 0°:
+
+| Window | e cos ω: change at k = 0 | spread over the eight starts | \|e\|: change at k = 0 | spread |
+|---|---|---|---|---|
+| the fixture's (1.00247 revolutions) | −1.967e-6 | 2.663e-6 (from −1.97e-6 to +6.9e-7) | −1.838e-6 | 2.664e-6 |
+| one revolution of the track | **−1.589e-7** | **6.4e-10** | **−2.902e-8** | **2.8e-10** |
+
+- **It holds.** With the present window the change runs over eight starts from −1.97e-6 to +6.9e-7, as the implementer found. The one quarter-revolution shift the fixture took as the noise (5.6e-7) understates that spread nearly five times.
+- With one revolution of the track, the change is −1.589e-7 in e cos ω and −2.902e-8 in |e|, and moving the window changes it by less than 1e-9. The implementer's figures (−1.583e-7 and −2.886e-8, with one perigee-to-perigee period over 444 revolutions) differ from mine by 6e-10 and 1.6e-10. That is the difference between the two measures of the period, and 4 % and 6 % of the new bounds.
+- The same holds at ω 90°: e sin ω and |e| give −1.585e-7 and −2.865e-8 with one revolution of the track, and the inclination at both perigee arguments gives 6.856e-9 and 6.759e-9. Kozai's integral √(1 − e²) cos i alone predicts 6.9e-9 from the |e| change, which supports the inclination figure.
+
+### 2. The ruling, recorded
+
+> **An amendment made after a result was seen** (the third in this package): the orchestrating session's ruling of 2026-12-04, recorded for the reviewer.
+> - The averaging window of a revolution-averaged element is **one revolution of the TRACK**.
+> - The noise of a change is **the spread over at least eight window starts**, not one shift.
+> - It applies to Z10 (b) entirely, regenerated through the generator.
+> - For Z2, Z7, Z9 and Z10 (a), stated before their measurement: a family is regenerated with the corrected window if any of its judged changes moves by more than a tenth of its bound, or if any verdict "judged / not judged" would change with the eight-start noise. Otherwise it stays, with the measurement recorded.
+> - The bound rule is unchanged everywhere: max(10 % of the change, 3 × noise). A change under three times its noise is not judged, and is named.
+
+How I apply it:
+- **The change** is the one at k = 0: the first window from 0, the last ending at the span's end. Its noise is the largest less the smallest of the change over the eight starts.
+- **The mean method's span** is matched to the windows' centres, W_first / 2 to span − W_last / 2, with each reference run's own W. The no-drag and drag runs of Z9 have different last windows, and so do the 20×0 and 2×0 runs of Z2.
+- **Z10 (a)**'s first-order part is taken at the first track window's averages, times the span between those centres.
+
+### 3. The other families, measured with the references alone
+
+`make_window.mjs` re-runs each family's reference from its fixture's own start state:
+- Z2: the core at 20×0 and 2×0, 30 days;
+- Z7: the core at 2×0, and the fixed axis;
+- Z9: the core with the whole field, with drag and without;
+- Z10: the fixed axis, at 2.5 s and at 5 s.
+
+It averages each run over both windows at eight starts. Every orbit of every family is measured, not only the most and the least eccentric. Z7's two controls are printed only and are left out of the table.
+
+**It reproduces the fixtures:** with the present window, k = 0 and k = 2 equal the fixtures' `first`/`last` and `first+`/`last+` on every run of every family, to 1e-9 relative at worst. The core's dense output does not move with the instants asked for.
+
+**How far each window is from one revolution of the track** (first / last window):
+
+| Family | Orbits (e) | the present window, in revolutions of the track |
+|---|---|---|
+| Z2 | e 0.02 / 0.05 / 0.001 | 0.99939 / 0.99969 / 0.99686 |
+| Z7 | e 0.05, 0.1, 0.2 (ω 45°, 135°), 0.2 (ω 90°) | 0.99969, 0.99967, 0.99963, 0.99963, **0.99741** |
+| Z9, no drag | 400 km 51.6°, 500 km 98°, 350 km 90°, the long orbit (e 0.2), equatorial | 1.00212, 1.00077, 1.00074, 0.99963, 1.00290 |
+| Z9, with drag | the same | 1.00214 / **1.00864**, 1.00078 / 1.00578, 1.00075 / **1.00929**, 0.99966 / **1.00967**, 1.00292 / 1.01099 |
+| Z10 (a) | e 0.1 (51.6°), 0.1 (140°), 0.01 (10°) | 1.00013, 1.00063, **1.00420** |
+| Z10 (b) | e 0.4, ω 0° / 90° | **1.00247 / 0.99655** |
+
+With drag, the last revolution is up to 1 % shorter than the epoch's Kepler period: the orbit has shrunk.
+
+**Each judged change and its noise, present window against one revolution of the track.** The "move" is |change with the track window − change with the present window| over the present bound. For Z10 (a) the change is the second-order part, so the different span between centres is taken out by the first-order rate. The track column's bound is the new bound.
+
+| Family | Orbit | Element | present window: change (quarter-shift noise) | present window: eight-start spread | track window: change (eight-start noise) | new bound | move, of the present bound |
+|---|---|---|---|---|---|---|---|
+| Z2 | e0.02-hp350-i51.6-w90 | node | 1.922e-3 (1.329e-7) | 4.273e-7 | 1.922e-3 (4.233e-7) | 1.922e-4 | 0.000 |
+| Z2 | e0.02-hp350-i51.6-w90 | i | 1.871e-5 (1.012e-8) | 4.496e-8 | 1.871e-5 (4.897e-8) | 1.871e-6 | 0.001 |
+| Z2 | e0.02-hp350-i51.6-w90 | e cos ω | 8.648e-4 (1.358e-6) | 4.727e-6 | 8.648e-4 (4.725e-6) | 8.648e-5 | 0.000 |
+| Z2 | e0.02-hp350-i51.6-w90 | e sin ω | 1.278e-3 (9.364e-7) | 3.253e-6 | 1.278e-3 (3.240e-6) | 1.278e-4 | 0.000 |
+| Z2 | e0.05-hp300-i63.4-w45 | node | 1.804e-3 (7.701e-8) | 2.651e-7 | 1.804e-3 (2.619e-7) | 1.804e-4 | 0.000 |
+| Z2 | e0.05-hp300-i63.4-w45 | i | -7.916e-6 (4.274e-9) | 5.907e-9 | -7.918e-6 (3.145e-9) | 7.918e-7 | 0.003 |
+| Z2 | e0.05-hp300-i63.4-w45 | e cos ω | 5.068e-4 (5.366e-9) | 1.292e-8 | 5.068e-4 (7.394e-9) | 5.068e-5 | 0.000 |
+| Z2 | e0.05-hp300-i63.4-w45 | e sin ω | -6.891e-5 (1.416e-9) | 2.049e-8 | -6.890e-5 (1.114e-8) | 6.890e-6 | 0.001 |
+| Z2 | e0.001-a700-i98.19-w90 | node | -1.052e-3 (2.874e-8) | 3.558e-8 | -1.051e-3 (1.055e-8) | 1.051e-4 | 0.000 |
+| Z2 | e0.001-a700-i98.19-w90 | i | -2.677e-7 (5.601e-9) | 3.062e-8 | -2.648e-7 (1.054e-9) | 2.648e-8 | 0.107 |
+| Z2 | e0.001-a700-i98.19-w90 | e cos ω | -1.176e-3 (1.386e-6) | 4.339e-6 | -1.175e-3 (4.041e-6) | 1.175e-4 | 0.002 |
+| Z2 | e0.001-a700-i98.19-w90 | e sin ω | 1.237e-3 (1.134e-6) | 3.874e-6 | 1.237e-3 (3.823e-6) | 1.237e-4 | 0.001 |
+| Z7 | crit-e0.05-w45 | e cos ω | -3.440e-4 (5.124e-7) | 7.189e-7 | -3.437e-4 (4.197e-9) | 3.437e-5 | 0.009 |
+| Z7 | crit-e0.05-w45 | e sin ω | 2.983e-4 (1.229e-7) | 1.354e-6 | 2.983e-4 (1.257e-8) | 2.983e-5 | 0.001 |
+| Z7 | crit-e0.05-w45 | i | 8.804e-7 (3.604e-8) | 9.502e-8 | 8.501e-7 (5.023e-10) | 8.501e-8 | 0.281 |
+| Z7 | crit-e0.05-w45 | a(1 − e), m | 2.391e+2 (3.845e+0) | 5.164e+0 | 2.369e+2 (2.938e-2) | 2.369e+1 | 0.094 |
+| Z7 | crit-e0.05-w45 | \|e\| | -3.391e-5 (4.517e-7) | 8.484e-7 | -3.368e-5 (4.509e-9) | 3.368e-6 | 0.067 |
+| Z7 | crit-e0.1-w45 | e cos ω | -5.733e-4 (5.050e-8) | 3.253e-7 | -5.733e-4 (1.010e-8) | 5.733e-5 | 0.000 |
+| Z7 | crit-e0.1-w45 | e sin ω | 5.012e-4 (1.559e-7) | 5.534e-7 | 5.014e-4 (1.886e-8) | 5.014e-5 | 0.004 |
+| Z7 | crit-e0.1-w45 | i | 2.662e-6 (1.260e-7) | 2.751e-7 | 2.588e-6 (1.323e-9) | 2.588e-7 | 0.195 |
+| Z7 | crit-e0.1-w45 | a(1 − e), m | 3.817e+2 (3.845e+0) | 9.204e+0 | 3.787e+2 (4.419e-2) | 3.787e+1 | 0.079 |
+| Z7 | crit-e0.1-w45 | \|e\| | -5.120e-5 (7.783e-8) | 4.317e-7 | -5.103e-5 (2.111e-9) | 5.103e-6 | 0.033 |
+| Z7 | crit-e0.2-w45 | e cos ω | -7.969e-4 (3.055e-9) | 3.751e-7 | -7.969e-4 (2.267e-8) | 7.969e-5 | 0.000 |
+| Z7 | crit-e0.2-w45 | e sin ω | 7.132e-4 (5.522e-8) | 6.671e-7 | 7.133e-4 (3.237e-8) | 7.133e-5 | 0.002 |
+| Z7 | crit-e0.2-w45 | i | 6.171e-6 (7.461e-8) | 2.643e-7 | 6.107e-6 (9.584e-10) | 6.107e-7 | 0.104 |
+| Z7 | crit-e0.2-w45 | a(1 − e), m | 4.905e+2 (2.238e+0) | 8.453e+0 | 4.881e+2 (3.138e-2) | 4.881e+1 | 0.048 |
+| Z7 | crit-e0.2-w45 | \|e\| | -5.859e-5 (4.386e-8) | 4.425e-7 | -5.847e-5 (1.955e-9) | 5.847e-6 | 0.020 |
+| Z7 | crit-e0.2-w135 | e cos ω | -8.003e-4 (2.163e-7) | 4.298e-7 | -8.004e-4 (1.442e-8) | 8.004e-5 | 0.001 |
+| Z7 | crit-e0.2-w135 | e sin ω | -7.250e-4 (3.965e-7) | 5.959e-7 | -7.249e-4 (3.669e-9) | 7.249e-5 | 0.001 |
+| Z7 | crit-e0.2-w135 | i | -6.176e-6 (7.416e-8) | 2.642e-7 | -6.112e-6 (9.849e-10) | 6.112e-7 | 0.103 |
+| Z7 | crit-e0.2-w135 | a(1 − e), m | -4.892e+2 (4.452e-1) | 8.469e+0 | -4.883e+2 (3.200e-2) | 4.883e+1 | 0.019 |
+| Z7 | crit-e0.2-w135 | \|e\| | 5.835e-5 (4.348e-7) | 5.601e-7 | 5.849e-5 (1.818e-9) | 5.849e-6 | 0.023 |
+| Z7 | crit-e0.2-w90 | e cos ω | -6.824e-4 (1.933e-6) | 4.060e-6 | -6.832e-4 (2.593e-8) | 6.832e-5 | 0.012 |
+| Z7 | crit-e0.2-w90 | e sin ω | -4.203e-6 (1.426e-6) *not judged* | 5.117e-6 | -9.615e-7 (3.408e-9) | 9.615e-8 | 0.758 |
+| Z7 | crit-e0.2-w90 | i | -1.210e-6 (1.960e-6) *not judged* | 1.982e-6 | -2.061e-8 (5.954e-10) | 2.061e-9 | 0.202 |
+| Z7 | crit-e0.2-w90 | a(1 − e), m | -1.534e+1 (4.434e+1) *not judged* | 5.637e+1 | -1.658e+0 (1.821e-2) | 1.658e-1 | 0.103 |
+| Z7 | crit-e0.2-w90 | \|e\| | -3.046e-6 (1.432e-6) *not judged* | 5.122e-6 | 1.995e-7 (1.320e-9) | 1.995e-8 | 0.755 |
+| Z9 | c400-i51.6 | i | -5.783e-5 (4.563e-6) | 7.699e-6 | -5.441e-5 (3.038e-6) | 9.113e-6 | 0.250 |
+| Z9 | c500-i98 | i | -6.074e-5 (5.913e-7) | 1.302e-6 | -6.013e-5 (1.390e-6) | 6.013e-6 | 0.100 |
+| Z9 | c350-i90 | i | -8.974e-5 (6.115e-6) | 1.130e-5 | -8.978e-5 (1.128e-5) | 3.385e-5 | 0.002 |
+| Z9 | long-e0.2-w225 | i | -5.618e-5 (3.547e-6) | 4.904e-6 | -5.824e-5 (3.007e-6) | 9.020e-6 | 0.194 |
+| Z9 | c400-i0 | i | 5.260e-7 (3.852e-7) *not judged* | 7.824e-7 | 4.769e-7 (8.559e-7) *not judged* | — | 0.043 |
+| Z10a | i51.6-e0.1-w45 | node (2nd-order part) | -5.748e-3 (5.518e-8) | 4.932e-7 | -5.747e-3 (4.000e-7) | 5.747e-4 | 0.001 |
+| Z10a | i51.6-e0.1-w45 | angle (2nd-order part) | 7.573e-3 (2.409e-6) | 1.256e-5 | 7.573e-3 (1.038e-5) | 7.573e-4 | 0.000 |
+| Z10a | i140-e0.1-w45 | node (2nd-order part) | 7.281e-3 (3.401e-6) | 3.401e-6 | 7.279e-3 (2.020e-6) | 7.279e-4 | 0.002 |
+| Z10a | i140-e0.1-w45 | angle (2nd-order part) | 1.265e-2 (4.492e-6) | 2.136e-5 | 1.265e-2 (1.309e-5) | 1.265e-3 | 0.002 |
+| Z10a | i10-e0.01-w45 | node (2nd-order part) | -1.127e-2 (1.006e-5) | 1.006e-5 | -1.126e-2 (3.547e-7) | 1.126e-3 | 0.005 |
+| Z10a | i10-e0.01-w45 | angle (2nd-order part) | 2.680e-2 (5.791e-4) | 7.696e-4 | 2.611e-2 (1.498e-3) | 4.493e-3 | 0.257 |
+| Z10b | icrit-e0.4-w0 | e cos ω | -1.967e-6 (5.620e-7) | 2.663e-6 | -1.589e-7 (6.415e-10) | 1.589e-8 | 1.073 |
+| Z10b | icrit-e0.4-w0 | e sin ω | 3.218e-4 (3.356e-7) | 4.206e-6 | 3.217e-4 (4.507e-10) | 3.217e-5 | 0.005 |
+| Z10b | icrit-e0.4-w0 | i | -5.501e-7 (7.183e-7) *not judged* | 1.084e-6 | 6.856e-9 (1.529e-10) | 6.856e-10 | 0.258 |
+| Z10b | icrit-e0.4-w0 | \|e\| | -1.838e-6 (5.618e-7) | 2.664e-6 | -2.902e-8 (2.764e-10) | 2.902e-9 | 1.073 |
+| Z10b | icrit-e0.4-w90 | e cos ω | 3.213e-4 (8.574e-7) | 3.621e-6 | 3.224e-4 (2.256e-10) | 3.224e-5 | 0.037 |
+| Z10b | icrit-e0.4-w90 | e sin ω | -5.560e-6 (4.936e-6) *not judged* | 6.357e-6 | -1.585e-7 (5.900e-10) | 1.585e-8 | 0.365 |
+| Z10b | icrit-e0.4-w90 | i | -9.809e-7 (1.208e-6) *not judged* | 1.506e-6 | 6.759e-9 (9.895e-11) | 6.759e-10 | 0.273 |
+| Z10b | icrit-e0.4-w90 | \|e\| | -5.430e-6 (4.936e-6) *not judged* | 6.358e-6 | -2.865e-8 (2.592e-10) | 2.865e-9 | 0.365 |
+
+"*not judged*" marks a change under three times its noise. Changes not judged under either window are shown with "—" as the new bound.
+
+**The rule, family by family:**
+
+| Family | largest move of a judged change | verdicts that change with the eight-start noise | decision |
+|---|---|---|---|
+| Z2 | **0.107** (e 0.001, the inclination: −2.677e-7 → −2.648e-7, bound 2.68e-8) | none | **regenerated**, by a margin of 0.007 |
+| Z7 | **0.281** (e 0.05, the inclination against the fixed axis) | **four**, on e 0.2, ω 90°: e sin ω, i, a(1 − e) and \|e\| become judged | **regenerated** |
+| Z9 | **0.250** (400 km, 51.6°: −5.783e-5 → −5.441e-5) | none | **regenerated** |
+| Z10 (a) | **0.257** (e 0.01, the angle's second-order part) | none | **regenerated** |
+| Z10 (b) | **1.073** (e 0.4, ω 0°: e cos ω and \|e\|) | **six**: ω 0°, e cos ω and \|e\| are not judged with the present window's eight-start noise, and i is judged with the track's; ω 90°, e sin ω, \|e\| and i become judged | **regenerated** (by the ruling in any case) |
+
+So **all five families are regenerated**; none stays. Z2 crosses the line by the least: the e = 0.001 orbit's inclination change moves by 0.107 of its bound, and every other Z2 change by 0.003 or less.
+
+**What the new reference does to the bounds** (all in the table above):
+- **Z7, e 0.2, ω 90°** is now judged on all five elements:
+  - i −2.061e-8 rad, bound 2.06e-9;
+  - e sin ω −9.615e-7, bound 9.6e-8;
+  - a(1 − e) −1.658 m, bound 0.166 m;
+  - |e| +1.995e-7, bound 2.0e-8.
+  - With the present window these changes were buried under a noise of 1.4e-6 to 2e-6 in the elements and 44 m in a(1 − e).
+- **Z7's inclination** against the fixed axis moves on all five critical orbits: 8.804e-7 → 8.501e-7, 2.662e-6 → 2.588e-6, 6.171e-6 → 6.107e-6, −6.176e-6 → −6.112e-6, and −1.21e-6 (not judged) → −2.061e-8.
+- **Z9**'s noise, over eight starts, stays at 2 % to 13 % of the change even with the track's window. The whole field's tesseral terms are not periodic in the revolution.
+  - Two bounds tighten: 400 km from 1.37e-5 to 9.11e-6; the long orbit from 1.06e-5 to 9.02e-6.
+  - The 500 km bound is about the same (6.07e-6 → 6.01e-6).
+  - **The 350 km bound widens**, from 1.83e-5 to 3.39e-5: its eight-start spread is 1.13e-5 where the quarter shift gave 6.1e-6.
+  - The equatorial circle stays not judged.
+- **Z10 (a)**: the node bounds stay at 10 % of the second-order part. The near-circular orbit's angle bound widens from 2.68e-3 to 4.49e-3, by its eight-start spread (1.50e-3).
+- **Z10 (b)**: every change is now judged, with bounds of 10 % of the change. The noise falls to 1e-10 to 6e-10 and the 5 s step differs from the 2.5 s step by 2.4e-10 in e cos ω, 2.3e-10 in |e| and 2e-13 in i at ω 0° (similar at 90°).
+
+**The checks' own assertions under the new reference**, from the references alone:
+- **Z7, the fixed axis's right to stand**: on a(1 − e) and |e| the fixed axis agrees with the core within **0.0004 to 0.016 of the new bound** on all five critical orbits. The worst case is e 0.2, ω 90°: −1.6605 against −1.6583 m, bound 0.166 m.
+- **Z9, the frame's term**: on the four judged orbits the difference read in TEME of the epoch less that read in TEME of each instant is **0.0002 to 0.022 of the new bound**, under the 0.1 the test asserts.
+- **Z10 (a)**, 5 s less 2.5 s on the track windows: node 1.7e-8, 5.0e-9, 2.4e-9; angle 4.4e-7, 2.1e-7, 1.5e-7. These are under 1e-3 of every bound.
+
+**How the tests take it.** `tests/astro-propagate-nature.test.ts` reads, for Z2, Z7, Z9 and Z10, the `track` averages of `window.json` and its windows `W`:
+- the change at k = 0;
+- the noise as the spread over the eight starts;
+- the mean method between the windows' centres.
+
+The start states, areas and spans still come from `zonals.json`, `j2second.json` and `task7.json`, whose stored windows are no longer read by these checks. They stay as the record of what was judged before. `window.json` was written at `69518f6`; it uses the core, the front's `elementsOf` and the field, not the mean method.
+
+### 4. The ±1 % baselines (correction)
+
+> **Correction**, from the orchestrating session's point 2.
+
+- **My Task 7 reply** gave the first long case's sensitivities as −0.97 % and +3.47 %. Those are 2,598.728 d and 2,715.296 d taken against the zonal-only 2,624.192 d, which is the wrong baseline. The principle speaks of the Cowell method's own whole-field lifetime moving, so the baseline is the whole-field 2,559.521 d: **+1.53 % and +6.09 %** (the reviewer's figures too).
+- I checked this report and the test:
+  - The table in "Z8 amended: the long cases by a stated principle" already gives +1.53 % and +6.09 % against 2,559.521 d.
+  - The test computes the sensitivity against the whole-field nominal (`c.nominal`, the first case's `j2second.json` lifetime; the second case's 20×20 run in `task7.json`). It carries no constant for these figures.
+  - So the error was in the reply only, and nothing in a file needed changing.
+- The second long case's −1.25 % and +0.02 % are against its whole-field 2,148.200 d: 2,121.399 / 2,148.200 − 1 = −1.248 %, and 2,148.526 / 2,148.200 − 1 = +0.015 %. They stand.
+- The verdicts do not change: the first case is ill-conditioned and judged against the zonals alone; the second is judged against the whole field.
+
+### 5. What my checks hold of `eTurn` and of Z9's long-orbit miss
+
+**`eTurn`** is drag's turning of the eccentricity vector. The implementer measured it as 21 % short of a 4,000-point quadrature on the long case's orbit at the method's own points.
+- That shortfall is on the eccentric orbits only. The implementer's table shows the method's points leave nothing on the circles, so **the 21 % does not apply to P4's 550 km circle.** The +1.32 % move there is `eTurn` itself (in the implementer's one-rate-at-a-time copy), computed exactly at the method's points.
+- **No check of mine is sensitive to the 21 %.**
+  - On the eccentric orbits where it applies (Z8 and Z1 at e 0.05 to 0.2, near the critical inclination), `eTurn` is small: −1.6e-8 rad a day per m² on the long case's orbit, about 1.6e-4 in e over the case's 2,600 days at 4 m². Beside that, J2's and J3's forcing of the eccentricity vector is about 1e-6 a day. 21 % of it cannot be told from the lifetimes at 3 %.
+  - On the circles, where `eTurn` matters, P4 holds lifetimes at 3 %. The term moved the 550 km circle by 1.32 %, so even its complete absence would pass (−1.21 %). A 21 % error there would move it by about 0.28 %.
+  - Z9 prints the perigee and does not judge it.
+- **So `eTurn` is unpinned**, on circles and on eccentric orbits alike. I name it so for the reviewer.
+
+**Z9 on the long orbit**: the mean method is 12 % above the core (−6.31e-5 against −5.62e-5 rad, inside the bound at 0.652). With the track window the core gives −5.824e-5 and the bound becomes 9.02e-6. The same mean value would then sit at about 0.54 of the bound; the run below says what it is. The 12 % is not the quadrature: the implementer measured 0.1 % in `di` there.
+
+### 6. Machine time
+
+- `make_window.mjs`: 48 s of wall time on four processes, about 3 minutes of core time, run twice (the second time with the 5 s runs added). `--report`: under a second.
+- The two test files and the typecheck: below.
+
+### 7. The run
+
+I ran the two test files once, after everything above was written, against the module at `69518f6`, and adjusted nothing after the run. `npm run -s typecheck` is clean.
+
+**Both files pass: 26 tests pass, P8 is a to-do (the short-period file 11 of 11, the nature file 15); 248 s.** The ratios to the bound of everything regenerated:
+
+**Z10 (b)**, every change now judged:
+
+| Orbit | e cos ω | e sin ω | i | \|e\| |
+|---|---|---|---|---|
+| e 0.4, ω 0° | 0.005 | 0.000 | 0.019 | 0.034 |
+| e 0.4, ω 90° | 0.008 | 0.004 | 0.081 | 0.051 |
+
+The two changes that failed at 1.073 now sit at 0.005 and 0.034. The mean method gives −1.5883e-7 and −2.8918e-8; the track gives −1.5891e-7 and −2.9018e-8.
+
+**Z10 (a)**:
+
+| Orbit | node | angle |
+|---|---|---|
+| 51.6°, e 0.1 | 0.017 | 0.029 |
+| 140°, e 0.1 | 0.033 | 0.030 |
+| 10°, e 0.01 | 0.062 | 0.062 |
+
+**Z7**, the five critical orbits; the elements of ω 90° marked † were not judged before:
+
+| Orbit | e cos ω | e sin ω | i (fixed axis) | a(1 − e) | \|e\| |
+|---|---|---|---|---|---|
+| e 0.05, ω 45° | 0.064 | 0.076 | 0.032 | 0.036 | 0.033 |
+| e 0.1, ω 45° | 0.059 | 0.069 | 0.033 | 0.034 | 0.033 |
+| e 0.2, ω 45° | 0.034 | 0.039 | 0.034 | 0.034 | 0.034 |
+| e 0.2, ω 135° | 0.033 | 0.039 | 0.034 | 0.034 | 0.034 |
+| e 0.2, ω 90° | 0.055 | 0.142 † | 0.116 † | 0.012 † | 0.047 † |
+
+- The fixed axis's right to stand holds on all five, as measured beforehand.
+- The inclination now sits at 0.03 against bounds of 10 % of the change. On ω 90° the mean method gives −2.085e-8 rad against the track's −2.061e-8.
+
+**Z9**, the inclination change [drag − no drag]:
+
+| Orbit | Cowell core (noise) | mean method | ratio to the bound |
+|---|---|---|---|
+| 400 km, 51.6° | −5.4407e-5 (3.04e-6) | −6.0495e-5 | 0.668 |
+| 500 km, 98° | −6.0130e-5 (1.39e-6) | −5.8519e-5 | 0.268 |
+| 350 km, 90° | −8.9783e-5 (1.13e-5) | −9.7475e-5 | 0.227 |
+| the long case's orbit | −5.8243e-5 (3.01e-6) | −6.3119e-5 | 0.541 |
+
+- The equatorial circle is not judged.
+- The frame's term cancels on all four judged orbits (asserted).
+- The 400 km case moved from 0.195 to 0.668. The core's change with the track window is 6 % smaller (−5.441e-5 against −5.783e-5), so the mean method's 11 % excess over it is now the largest of the four. It is inside the bound.
+
+**Z2**:
+
+| Orbit | node | i | e cos ω | e sin ω |
+|---|---|---|---|---|
+| e 0.02 | 0.048 | 0.029 | 0.004 | 0.008 |
+| e 0.05 | 0.093 | 0.044 | 0.039 | 0.043 |
+| e 0.001 | 0.125 | 0.216 | 0.041 | 0.037 |
+
+Z3: 0 m.
+
+**Everything else** passes unchanged: P4 to P7, P10, P12, Z1, Z5 printed, Z8 (fourteen lifetimes) and the short-period file.
+
+**Machine time:** the two test files took 249 s and the typecheck under a minute; `make_window.mjs` ran twice at 48 s each.
