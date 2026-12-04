@@ -2540,3 +2540,116 @@ Z11 failed on a judged change, so by the orchestrating session's instruction ("i
 - **What P8 will compare when it is opened**, written down now:
   - the mean method from each object's stored `teme` state (osculating), at the fixture's epoch, with j2, j3j4 and drag, the fixture's activity (F10.7 140, its average 140, Ap 15) and spacecraft; against Orekit's `lifetime`, within 3 % of it plus PA-R's bound for that object;
   - and from the eight `firstRevolution` states (GCRF, turned to TEME by the core's `gcrfToTemeState` with the fixture's hourly Earth orientation), each lifetime counted from the first instant: (largest − smallest) / mean within 1.0 % (the ruling of 2026-12-03).
+
+### Task 8: Z11 at a fine step, and the default step's limit
+
+> The reference author's part, on 2026-12-04, at `fdf13b1`, with the source frozen at 287c81f. The implementer examined the failure without touching source or tests, and found the mean method's step error. I verified that through the method's public option `meanStepLoss`, without reading the source.
+
+**1. The step dependence, my own measurement.** These are Z11's five changes, the mean method [drag − no drag] less my stored core figure, through `propagate` at four values of `meanStepLoss`. Brackets give the fraction of the bound of Z11 as it stands, and the drag run's steps. The probe was a scratch bundle of `src/astro/propagate/index.ts`; it took 1 s.
+
+| Change | bound | 0.005 (default) | 0.0025 | 0.00125 | 0.000625 |
+|---|---|---|---|---|---|
+| 550 km circle, e cos ω | 1.18e-4 | +3.190e-5 (0.270; 36) | +1.490e-5 (0.126; 73) | +7.784e-6 (0.066; 146) | +4.490e-6 (0.038; 292) |
+| 550 km circle, e sin ω | 2.25e-5 | **−2.943e-5 (1.310)** | +9.91e-7 (0.044) | −2.851e-6 (0.127) | −1.229e-6 (0.055) |
+| 450 km circle, e cos ω | 3.11e-5 | −7.098e-6 (0.228; 16) | +1.699e-6 (0.055; 32) | −6.88e-7 (0.022; 63) | −2.76e-7 (0.009; 125) |
+| 450 km circle, e sin ω | 3.81e-5 | −4.181e-6 (0.110) | −2.549e-6 (0.067) | −9.66e-7 (0.025) | −7.95e-7 (0.021) |
+| polar orbit, node | 3.51e-6 | +2.38e-8 (0.007; 18) | +8.8e-9 (0.002; 35) | +5.4e-9 (0.002; 70) | +6.8e-9 (0.002; 140) |
+
+- **The implementer's table holds**: at 0.005, 0.0025 and 0.00125 my figures for the 550 km circle equal its figures to the digits it gives.
+- **How each change scales:**
+  - The 550 km circle's e cos ω falls by about half with each halving (3.19 → 1.49 → 0.78 → 0.45e-5): first order in the step, flattening at the finest.
+  - Its e sin ω is not monotone: −2.94e-5, then +9.9e-7, −2.85e-6, −1.23e-6. The default's error is first order but crosses zero between 0.005 and 0.0025, and from 0.00125 to 0.000625 it again halves.
+  - The 450 km circle's two changes fall by 2 to 4 times per halving to 0.00125, then flatten at 3e-7 to 8e-7, near the core's own noise.
+  - The node does not depend on the step (2e-8 to 5e-9, against a bound of 3.5e-6).
+
+**2. The ruling, recorded.**
+
+> **An amendment made after a result was seen** (the fourth in this package): the orchestrating session's ruling of 2026-12-04, recorded for the reviewer. A pin of a RATE is taken at a step fine enough that the step's own error is well under the bound; the step's error at the default is a separate, named thing.
+
+**(a) Z11 at `meanStepLoss` 0.00125**, the bound rule unchanged: max(10 % of the change, 3 × noise), the bounds of the table in Part 1.
+
+Why 0.00125:
+- It is the first value at which the step's share of every change falls under a third of the tightest bound, 2.25e-5 / 3 = 7.5e-6. I take the step's share at a step h as twice the difference between h and h / 2, as for a first-order error.
+- At 0.00125 that share is 6.6e-6 in the 550 km circle's e cos ω, 3.2e-6 in its e sin ω, 8e-7 and 3.4e-7 on the 450 km circle, and 0 on the node.
+- At 0.0025 it would be 1.4e-5 in e cos ω, which is over a third of 2.25e-5.
+
+The estimate still holds there:
+- Zeroing the turning moves the four eccentricity-vector changes by 10.7, 13.0, 12.3 and 9.0 bounds, and zeroing the direct node rate moves the node by 4.9 bounds.
+- That estimate is from the core's side and does not depend on the method's step.
+- At 0.00125 the method's remaining distance from the core is 0.002 to 0.127 of the bound. So a zeroed (or flipped) rate would still miss by about 9 to 26 bounds less that.
+
+**(b) At the default step**, the five changes are asserted against what the default step delivers:
+- **each component of the eccentricity vector within 10 % of the LENGTH of the vector's [drag − no drag] change on that orbit**: on the 550 km circle 10 % of 1.1833e-3 = 1.18e-4; on the 450 km circle 10 % of 4.916e-4 = 4.92e-5;
+- the node with the bound of (a), 3.51e-6.
+
+All figures are printed. The test reads the length from the core's change at k = 0.
+
+**The limit, named**: "the eccentricity vector's direction on a near-circular orbit under strong drag is first-order in the step; 3.7 % of the vector's change at the default step on the 550 km, 20 m² case (4.34e-5 of 1.183e-3); a quarter step moves lifetimes by 0.16 % at most (the implementer's figure, to be checked by the reviewer)." I have not measured the 0.16 %.
+
+**What the run will show.** Point 1 already ran the module at 0.00125 and at the default, so these bounds were written knowing those figures: (a) at 0.002 to 0.127, and (b) on the 550 km circle at 0.27 and 0.25, on the 450 km circle at 0.144 and 0.085, and on the node at 0.007. The bounds follow the ruling's rule and were not chosen from those figures; the run below confirms them in the test.
+
+#### The run (Z11 in both forms)
+
+I ran the two test files once after the amendment and adjusted nothing after the run. `npm run -s typecheck` is clean.
+
+**Both files pass: 27 tests pass, P8 a to-do; 249 s.** Z11 passes in both forms:
+
+| Change | (a) at 0.00125, ratio to the bound | (b) at the default step, ratio to its bound |
+|---|---|---|
+| 550 km circle, e cos ω | 0.066 | 0.270 (of 10 % of the vector's change, 1.18e-4) |
+| 550 km circle, e sin ω | 0.127 | 0.249 (same) |
+| 450 km circle, e cos ω | 0.022 | 0.144 (of 4.92e-5) |
+| 450 km circle, e sin ω | 0.025 | 0.085 (same) |
+| polar orbit, node | 0.002 | 0.007 (of 3.51e-6) |
+
+Everything else gives the figures of Task 7. Z11 passed, so P8 follows.
+
+### Part 2. P8: the held-out lifetimes, opened once
+
+**This is the one opening.** Before this run no mean-method lifetime of these five objects has been computed by me. What I had seen of the fixture is stated in Part 1's account: its layout, PA-R's bounds, and L05's Orekit lifetime of 28.09 d. The test below is written and these bounds recorded before it runs. It runs once, and whatever comes out is the result: nothing in the test or its bounds changes after it.
+
+**What is compared.** The source frozen at 287c81f; the mean method at its **default** step (`meanStepLoss` unset), since P8 tests what the app delivers.
+- The reference: `tests/fixtures/astro/drag/orekit-drag.json` (PA-R), `lifetimes`: the five objects L05, L28, L52, L98 (a = R + 350 km, e 0.001, i 5°, 28.5°, 51.6°, 98°, 1.6 m²) and E02 (a = R + 360 km, e 0.02, 51.6°, 1.0 m²), 100 kg, C_D 2.2.
+  - Orekit 13.1.9's `lifetime`: the field to 20×20, the Sun and the Moon, NRLMSISE-00 at F10.7 140, F10.7 average 140, Ap 15, to 60 km above a sphere of 6,378,137 m.
+- **(i) The lifetime.** The mean method (`propagate`, `method: 'mean'`, `state: 'osculating'`) from each object's stored `teme` state at the fixture's epoch (2024-04-15 12:00 UTC).
+  - Forces: j2, j3j4 and drag on; Sun, Moon and radiation pressure off, which the method leaves out by design. Activity: the fixture's indices. Spacecraft: the object's mass, drag area and C_D. Duration 365 days.
+  - **Bound: |mean − Orekit| ≤ 3 % of Orekit's lifetime + PA-R's bound for the Cowell method on that object** (`LIFETIME_BOUNDS` of `tests/astro-propagate-drag.test.ts`: 5,508.2, 5,510.9, 5,516.9, 5,520.0, 5,522.2 s).
+- **(ii) The spread.** The mean method from each of the object's eight stored `firstRevolution` states.
+  - The states are GCRF, turned to TEME by the core's `gcrfToTemeState` at each instant with the fixture's hourly Earth orientation, linear between entries, as PA-R's test does. Each run starts at epoch + t_k.
+  - Each lifetime is counted from the first instant (t_k + lifetime_k).
+  - **Bound: (largest − smallest) / mean ≤ 1.0 %**, the ruling of 2026-12-03, recorded before the opening.
+  - Printed beside it: the first state turned by the core against the fixture's own `teme` state, as a check of the conversion.
+
+#### P8's run
+
+The test was run once, alone (`vitest run tests/astro-propagate-nature.test.ts -t P8`), against the frozen source. Nothing was changed after it. **P8 passes: all five lifetimes and all five spreads within their bounds; 18 s.** `npm run -s typecheck` is clean.
+
+| Object | Orekit | mean method | difference | bound (3 % + PA-R's) | ratio to the bound | spread over the first revolution (bound 1.0 %) |
+|---|---|---|---|---|---|---|
+| L05 (5°) | 28.0897 d | 28.1095 d | +0.070 % (+0.0198 d) | 0.9064 d | 0.022 | 0.475 % |
+| L28 (28.5°) | 32.9517 d | 32.9160 d | −0.108 % (−0.0357 d) | 1.0523 d | 0.034 | 0.398 % |
+| L52 (51.6°) | 43.4400 d | 43.3333 d | −0.246 % (−0.1067 d) | 1.3671 d | 0.078 | 0.299 % |
+| L98 (98°) | 49.0137 d | 48.9879 d | −0.053 % (−0.0258 d) | 1.5343 d | 0.017 | 0.239 % |
+| E02 (e 0.02) | 31.2049 d | 31.1392 d | −0.210 % (−0.0656 d) | 1.0001 d | 0.066 | 0.309 % |
+
+The eight lifetimes from the first-revolution states, counted from the first instant, in days:
+
+| Object | the eight lifetimes |
+|---|---|
+| L05 | 28.109, 28.243, 28.187, 28.153, 28.146, 28.136, 28.185, 28.141 |
+| L28 | 32.916, 33.047, 33.022, 32.968, 32.972, 32.976, 33.019, 32.991 |
+| L52 | 43.333, 43.426, 43.460, 43.383, 43.389, 43.394, 43.463, 43.449 |
+| L98 | 48.988, 48.898, 48.966, 48.924, 48.954, 48.967, 48.965, 49.015 |
+| E02 | 31.139, 31.163, 31.189, 31.123, 31.130, 31.149, 31.219, 31.191 |
+
+- **The conversion check:** the first state, turned to TEME by the core, equals the fixture's own TEME state to 1.1e-9 m at worst.
+- **The mean method lies within 0.25 % of Orekit's lifetime on all five**, against a bound of about 3.2 %. That is closer than the 3 % the mean method is held to against the app's own Cowell method elsewhere. The comparison includes the Sun, the Moon and the tesserals, which the method leaves out.
+- The largest spread is L05's 0.475 %, on the near-equatorial orbit.
+
+**The state of both files.** The full run before P8 gave 27 pass with P8 a to-do. P8's own run passes, so the nature file now holds 16 tests and the short-period file 11, and nothing is a to-do.
+
+**Machine time for Task 8:**
+- `make_task8.mjs`: about 90 s, three times.
+- The step probe: 1 s.
+- Two runs of the two files: 270 s and 249 s.
+- P8: 18 s.

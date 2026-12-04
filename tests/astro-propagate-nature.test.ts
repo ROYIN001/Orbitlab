@@ -50,12 +50,13 @@
  *   was seen): a revolution-averaged element is averaged over one revolution of the TRACK, and the noise of a change is
  *   the spread over eight window starts. Z2, Z7, Z9 and Z10 read their reference from window.json (make_window.mjs).
  * - Task 8 (the source frozen at 287c81f): Z11, drag's turning of the eccentricity vector and drag's direct node rate
- *   by [drag − no drag] against the Cowell core at 20×0 (task8.json, make_task8.mjs).
+ *   by [drag − no drag] against the Cowell core at 20×0 (task8.json, make_task8.mjs); and P8, PA-R's independent
+ *   lifetimes, opened once (no longer a to-do).
  *
  * Seconds, metres, metres per second, radians.
  */
 import { describe, expect, it } from 'vitest';
-import { ECSS_LEVELS, propagate, propagateCowell, type ForceModel, type PropagationResult, type V3 } from '../src/astro/propagate';
+import { ECSS_LEVELS, gcrfToTemeState, propagate, propagateCowell, type EopAt, type ForceModel, type PropagationResult, type V3 } from '../src/astro/propagate';
 import { jd2, type Jd2 } from '../src/astro/base/time';
 import { measuredActivity } from '../src/orbit/solar-activity';
 import HISTORY from '../src/data/solar-daily.json';
@@ -67,6 +68,7 @@ import j2second from './fixtures/astro/propagate/j2second.json';
 import task7 from './fixtures/astro/propagate/task7.json';
 import windowRef from './fixtures/astro/propagate/window.json';
 import task8 from './fixtures/astro/propagate/task8.json';
+import dragReference from './fixtures/astro/drag/orekit-drag.json';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
 
@@ -649,6 +651,12 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   //     (4 m², 30 days);
   // (b) the direct node rate: the node on a polar orbit (perigee 300 km, e 0.1, ω 45°, 4 m², 10 days), where J2 turns
   //     no node and the node's indirect change (through drag's inclination change) is of the size of the direct one.
+  // Amended on 2026-12-04 after a result was seen (the orchestrating session's ruling, the fourth amendment after a
+  // result; PA-P-propagator.md, "Task 8: Z11 at a fine step, and the default step's limit"): the 550 km circle's e sin ω
+  // failed at the default step by the step's own error, first-order in the step (measured through `meanStepLoss`). A pin
+  // of a RATE is taken at a step fine enough that the step's error is well under the bound: (a) the five changes, bound
+  // unchanged, with the mean method at `meanStepLoss` 0.00125; (b) at the DEFAULT step, what it delivers: each component
+  // of the eccentricity vector within 10 % of the LENGTH of the vector's change on that orbit, the node as in (a)'s rule.
   it('Z11: drag\'s turning of the eccentricity vector and its direct node rate, [drag − no drag], the mean method against the Cowell core', { timeout: 300_000 }, () => {
     type Avg = Record<string, number>;
     const K8 = task8 as unknown as { epoch: Jd2; jobs: { id: string; drag: boolean; area: number; r0: number[]; v0: number[]; W: { first: number; ends: Record<string, number> }; averages: { first: Avg[]; ends: Record<string, Avg[]> } }[] };
@@ -665,10 +673,11 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
         const d = j.averages.ends[end][k][key] - j.averages.first[k][key];
         return key === 'node' ? wrapA(d) : d;
       };
-      const mean = (j: typeof withDrag) => {
+      const mean = (j: typeof withDrag, meanStepLoss?: number) => {
         const at = (t: number) => {
           const res = propagate(v3(j.r0), v3(j.v0), K8.epoch, {
             method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: j.area, cd: 2.2, cr: 1.3 },
+            ...(meanStepLoss === undefined ? {} : { meanStepLoss }),
             forces: { j2: true, j3j4: true, drag: j.drag, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
           });
           const s = res.samples[res.samples.length - 1];
@@ -678,15 +687,21 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
         const a = at(j.W.first / 2), b = at(span - j.W.ends[end] / 2);
         return { ex: b.ex - a.ex, ey: b.ey - a.ey, node: wrapA(b.node - a.node) };
       };
-      const md = mean(withDrag), mn = mean(without);
+      const FINE = 0.00125;
+      const fd = mean(withDrag, FINE), fn = mean(without, FINE), dd = mean(withDrag), dn = mean(without);
+      const pick = (p: typeof fd, q: typeof fd, key: 'ex' | 'ey' | 'node') => (key === 'node' ? wrapA(p.node - q.node) : p[key] - q[key]);
+      // the length of the Cowell side's change of the eccentricity vector (for (b))
+      const length = Math.hypot(change(withDrag, 0, 'ex') - change(without, 0, 'ex'), change(withDrag, 0, 'ey') - change(without, 0, 'ey'));
       for (const key of c.keys) {
         const { change: cow, noise } = eightStarts((k) => change(withDrag, k, key) - change(without, k, key));
-        const got = key === 'node' ? wrapA(md.node - mn.node) : md[key] - mn[key];
+        const fine = pick(fd, fn, key), dflt = pick(dd, dn, key);
         const seen = Math.abs(cow) >= 3 * noise;
         const bound = Math.max(0.1 * Math.abs(cow), 3 * noise);
-        console.log(`Z11 ${c.id} ${key} over ${c.days} d: Cowell ${cow.toExponential(4)} (noise ${noise.toExponential(2)}), mean ${got.toExponential(4)}; ${seen ? `ratio to the bound ${(Math.abs(got - cow) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}`);
+        const boundDefault = key === 'node' ? bound : 0.1 * length;
+        console.log(`Z11 ${c.id} ${key} over ${c.days} d: Cowell ${cow.toExponential(4)} (noise ${noise.toExponential(2)}); (a) at meanStepLoss ${FINE}: mean ${fine.toExponential(4)}, ${seen ? `ratio to the bound ${(Math.abs(fine - cow) / bound).toFixed(3)}` : 'not judged (under three times its noise)'}; (b) at the default step: mean ${dflt.toExponential(4)}, ratio to ${key === 'node' ? 'the same bound' : `10 % of the vector's change (${boundDefault.toExponential(2)})`} ${(Math.abs(dflt - cow) / boundDefault).toFixed(3)}`);
         if (!seen) { notJudged.push(`${c.id} ${key}`); continue; }
-        expect.soft(Math.abs(got - cow), `Z11 ${c.id}: drag's change of ${key}`).toBeLessThanOrEqual(bound);
+        expect.soft(Math.abs(fine - cow), `Z11 (a) ${c.id}: drag's change of ${key} at a fine step`).toBeLessThanOrEqual(bound);
+        expect.soft(Math.abs(dflt - cow), `Z11 (b) ${c.id}: drag's change of ${key} at the default step`).toBeLessThanOrEqual(boundDefault);
       }
     }
     console.log(`Z11: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
@@ -695,5 +710,57 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
   // P8 (ruling of the orchestrating session, 2026-12-03, recorded before the held-out lifetimes are opened): the
   // spread over the eight first-revolution states is bounded at 1.0 %, not the plan's 0.5 % (the reason of P5's
   // amendment); the first bound, 3 % plus PA-R's bound for the Cowell method, is unchanged.
-  it.todo('P8 (PA-R\'s package): the mean method from each stored osculating state of PA-R\'s independent lifetimes, within 3 % plus PA-R\'s bound for the Cowell method on that orbit; its fixture comes from PA-R');
+  // Opened once, in Task 8, with the source frozen at 287c81f (PA-P-propagator.md, "Task 8", Part 2; written there
+  // before the run): PA-R's independent lifetimes (tests/fixtures/astro/drag/orekit-drag.json, Orekit 13.1.9 with the
+  // field to 20×20, the Sun, the Moon and NRLMSISE-00), the mean method at its default step from each object's stored
+  // TEME state (j2, j3j4 and drag; the fixture's activity and spacecraft): within 3 % of Orekit's lifetime plus PA-R's
+  // bound for the Cowell method on that object; and from the eight stored first-revolution states (GCRF, turned to TEME
+  // by the core with the fixture's hourly Earth orientation), each lifetime counted from the first instant: the spread
+  // (largest − smallest) / mean within 1.0 %.
+  it('P8: the mean method against PA-R\'s independent lifetimes, within 3 % plus PA-R\'s bound for the Cowell method; spread over the first revolution within 1.0 %', { timeout: 300_000 }, () => {
+    const R = dragReference as unknown as {
+      epoch: { utcJd: Jd2 }; activity: { f107: number; f107a: number; ap: number }; eop: { step: number; dut1: number[]; xp: number[]; yp: number[] };
+      lifetimes: { name: string; spacecraft: { mass: number; dragArea: number; cd: number }; teme: number[]; lifetime: number; firstRevolution: { times: number[]; states: number[][] } }[];
+    };
+    // PA-R's bound for the Cowell method on each object (tests/astro-propagate-drag.test.ts, LIFETIME_BOUNDS, s)
+    const COWELL_BOUND: Record<string, number> = { L05: 5508.2, L28: 5510.9, L52: 5516.9, L98: 5520.0, E02: 5522.2 };
+    expect(R.lifetimes.map((o) => o.name)).toEqual(['L05', 'L28', 'L52', 'L98', 'E02']);
+    const t0 = R.epoch.utcJd;
+    const eop: EopAt = (utc) => {
+      const k0 = ((utc.a - t0.a) + (utc.b - t0.b)) * 86400 / R.eop.step;
+      const n = R.eop.dut1.length;
+      const k = Math.min(Math.max(Math.floor(k0), 0), n - 2);
+      const u = Math.min(Math.max(k0 - k, 0), 1);
+      const lin = (x: number[]) => x[k] + u * (x[k + 1] - x[k]);
+      return { dut1: lin(R.eop.dut1), xp: lin(R.eop.xp), yp: lin(R.eop.yp) };
+    };
+    const activity = { f107: R.activity.f107, f107a: R.activity.f107a, ap: R.activity.ap };
+    const meanLifetime = (o: (typeof R.lifetimes)[number], r: V3, v: V3, epoch: Jd2) => propagate(r, v, epoch, {
+      method: 'mean', state: 'osculating', duration: 365 * 86400,
+      forces: { j2: true, j3j4: true, drag: true, sun: false, moon: false, srp: false, activity },
+      spacecraft: { mass: o.spacecraft.mass, area: o.spacecraft.dragArea, cd: o.spacecraft.cd, cr: 1.3 },
+    }).lifetime;
+    for (const o of R.lifetimes) {
+      const got = meanLifetime(o, v3(o.teme.slice(0, 3)), v3(o.teme.slice(3, 6)), t0);
+      expect(got, `P8 ${o.name}: comes down`).not.toBeNull();
+      const bound = 0.03 * o.lifetime + COWELL_BOUND[o.name];
+      const off = got! - o.lifetime;
+      console.log(`P8 ${o.name}: Orekit ${(o.lifetime / 86400).toFixed(4)} d, mean ${(got! / 86400).toFixed(4)} d: ${(100 * off / o.lifetime).toFixed(3)} % (${(off / 86400).toFixed(4)} d), bound ${(bound / 86400).toFixed(4)} d (3 % + ${COWELL_BOUND[o.name]} s); ratio to the bound ${(Math.abs(off) / bound).toFixed(3)}`);
+      expect.soft(Math.abs(off), `P8 ${o.name}: lifetime`).toBeLessThanOrEqual(bound);
+      // the spread over the eight first-revolution states
+      const ends = o.firstRevolution.times.map((t, k) => {
+        const s = o.firstRevolution.states[k];
+        const utc = { a: t0.a, b: t0.b + t / 86400 };
+        const teme = gcrfToTemeState({ r: { x: s[0], y: s[1], z: s[2] }, v: { x: s[3], y: s[4], z: s[5] } }, utc, eop);
+        if (k === 0) console.log(`P8 ${o.name}: the first state turned to TEME by the core, against the fixture's TEME state: ${Math.hypot(teme.r.x - o.teme[0], teme.r.y - o.teme[1], teme.r.z - o.teme[2]).toExponential(2)} m`);
+        const life = meanLifetime(o, [teme.r.x, teme.r.y, teme.r.z], [teme.v.x, teme.v.y, teme.v.z], utc);
+        expect(life, `P8 ${o.name} at ${t.toFixed(0)} s: comes down`).not.toBeNull();
+        return t + life!;
+      });
+      const mean = ends.reduce((p, q) => p + q, 0) / ends.length;
+      const spread = (Math.max(...ends) - Math.min(...ends)) / mean;
+      console.log(`P8 ${o.name}: from the eight first-revolution states ${ends.map((x) => (x / 86400).toFixed(3)).join(', ')} d; spread ${(100 * spread).toFixed(3)} %`);
+      expect.soft(spread, `P8 ${o.name}: spread`).toBeLessThanOrEqual(0.01);
+    }
+  });
 });
