@@ -16,8 +16,9 @@
  *   TEME of the epoch.
  * - **Mean elements** (`method: 'mean'`): the orbit's first-order Brouwer mean elements (short-period.ts)
  *   carried in midpoint steps of up to five days by their averaged rates — J2's secular turn of the node and the
- *   perigee (`secularRates`, the field's constants), J3's long-period drift of the eccentricity vector, the
- *   inclination and the node when the field beyond J2 is on (`j3Rates`), and drag's loss of energy and
+ *   perigee (`secularRates`, the field's constants), the averaged rates of the eccentricity vector, the
+ *   inclination and the node under the field's zonals of degree 3 to 20 when the field beyond J2 is on
+ *   (`zonalRates`, zonal-rates.ts; no tesseral term), and drag's loss of energy and
  *   eccentricity found by averaging the drag over one revolution (Gauss's equations, 24 points in eccentric
  *   anomaly, 36 for an eccentric orbit, most of them near its perigee), each point at the radius where the orbit
  *   is under J2, not on the mean ellipse (`radiusShortPeriod`). Sun, Moon and sunlight are left out, and so is
@@ -41,6 +42,7 @@ import { type EopAt, type Forces, gcrfToTemeState, propagateCowell, secularRates
 import { airDensity, zeroEop } from './density';
 import { stateAt, type Elements, type V3 } from './elements';
 import { elementsOfState, J2_FIELD, meanFromOsc, oscFromMean, radiusShortPeriod } from './short-period';
+import { zonalRates } from './zonal-rates';
 
 export { stateAt, type Elements, type V3 } from './elements';
 
@@ -281,36 +283,9 @@ export function dragRates(el: Elements, epoch: Jd2, f: ForceModel, sc: Spacecraf
   return { da, de };
 }
 
-/** J3 of the field: C̄(3,0) = −J3 / √7 turned round (the unnormalized C(n,0) is √(2n + 1) C̄(n,0), and Jn = −C(n,0)). */
-const J3_FIELD = -EGM2008_20.c[6] * Math.sqrt(7);
-
 /**
- * J3's long-period (averaged) rates, with the field's GM, radius and J3. The averaged J3 part of the force function
- * is Brouwer's (1959) section 8, Δ3F2p* = (μ⁵ A3,0 / (L³ G⁵)) e sin I (3/8 − (15/8) cos² I) sin g with
- * A3,0 = −J3 R³, which is (3/8) n² a² J3 (R/a)³ e sin I (5 cos² I − 1) sin ω / η⁵. His canonical equations (1)
- * (dG/dt = ∂F/∂g, dg/dt = −∂F/∂G, dh/dt = −∂F/∂H; Lagrange's planetary equations in Delaunay's variables) give,
- * with C = (3/2) n J3 (R/p)³, s = sin I and Q = s (1 − (5/4) s²):
- *   de/dt = −C Q η² cos ω,   e dω/dt = C Q (1 + 4e²) sin ω − C e² sin ω cos² I (1 − (15/4) s²) / s,
- *   dI/dt = C cos I (1 − (5/4) s²) e cos ω,   dΩ/dt = C e sin ω cos I (1 − (15/4) s²) / s.
- * Written for ex = e cos ω and ey = e sin ω, the regular part is a forcing with no singularity at e = 0,
- *   dex/dt = −C Q (1 − ex² + 4 ey²),   dey/dt = 5 C Q ex ey,
- * and the part with 1/s is a turn of the node with the opposite turn of the perigee, cos I times as large, which
- * keeps the eccentricity vector where it is in space. That turn is returned as s dΩ/dt = C ey cos I (1 − (15/4) s²)
- * (`sNode`), which is regular at I = 0 and 180°: it is the rate of the inclination vector s (cos Ω, sin Ω) at right
- * angles to the node, and `advance` carries that vector (below). With J2's perigee rate the forcing gives the frozen
- * eccentricity −(J3 / 2 J2)(R / p) sin I at ω = 90°.
- */
-function j3Rates(el: Elements): { fx: number; fy: number; di: number; sNode: number } {
-  const n = Math.sqrt(GM / el.a ** 3), p = el.a * (1 - el.e * el.e);
-  const C = 1.5 * n * J3_FIELD * (EGM2008_20.radius / p) ** 3;
-  const s = Math.sin(el.i), c = Math.cos(el.i), Q = s * (1 - 1.25 * s * s);
-  const ex = el.e * Math.cos(el.argp), ey = el.e * Math.sin(el.argp);
-  return { fx: -C * Q * (1 - ex * ex + 4 * ey * ey), fy: 5 * C * Q * ex * ey, di: C * c * (1 - 1.25 * s * s) * ex, sNode: C * ey * c * (1 - 3.75 * s * s) };
-}
-
-/**
- * The mean method's rates: a and e from drag (m/s, 1/s); J2's turns of the node and the perigee (rad/s); J3's
- * forcing of (ex, ey), its di/dt and its s dΩ/dt.
+ * The mean method's rates: a and e from drag (m/s, 1/s); J2's turns of the node and the perigee (rad/s); the
+ * zonals' forcing of (ex, ey) = (e cos ω, e sin ω), their dI/dt and their sin I dΩ/dt (`zonalRates`).
  */
 interface MeanRates { da: number; de: number; node: number; turn: number; fx: number; fy: number; di: number; sNode: number }
 
@@ -319,42 +294,43 @@ function meanRates(el: Elements, date: Jd2, indices: Indices, o: PropagationOpti
   const f = o.forces;
   const drag = f.drag ? dragRates(el, date, f, o.spacecraft, indices, o.eop) : { da: 0, de: 0 };
   const j2 = f.j2 ? secularRates(el.a, el.e, el.i) : { node: 0, perigee: 0 };
-  const j3 = f.j3j4 ? j3Rates(el) : { fx: 0, fy: 0, di: 0, sNode: 0 };
-  return { da: drag.da, de: drag.de, node: j2.node, turn: j2.perigee, fx: j3.fx, fy: j3.fy, di: j3.di, sNode: j3.sNode };
+  const zonal = f.j3j4 ? zonalRates(el) : { fx: 0, fy: 0, di: 0, sNode: 0 };
+  return { da: drag.da, de: drag.de, node: j2.node, turn: j2.perigee, fx: zonal.fx, fy: zonal.fy, di: zonal.di, sNode: zonal.sNode };
 }
 
 /**
  * The mean elements `h` seconds on at the rates `R`, held over the step.
  *
- * The plane: J2 turns the node at its rate. J3 moves the inclination and the node; where sin I ≥ 0.5 as
- * I + İ h and Ω + (s dΩ/dt)/s · h, and nearer the equator (or 180°) through the inclination vector
+ * The plane: J2 turns the node at its rate. The zonals beyond J2 move the inclination and the node (with s = sin I);
+ * where s ≥ 0.5 as I + İ h and Ω + (s dΩ/dt)/s · h, and nearer the equator (or 180°) through the inclination vector
  * s (cos Ω, sin Ω), whose change h (cos I İ, s dΩ/dt) along and across the node is regular: at I = 0 or 180°
  * exactly, where the node is undefined (sin π is 1.2e-16 in doubles, not 0), the step gives the vector the
- * direction J3's forcing has, and an orbit carried through the equator comes out on the other side with its node
- * turned by 180°, not clipped at 0 as a sum on I would be. The perigee turns back by cos I times J3's turn of the
- * node, so that the eccentricity vector stays where it is in space.
+ * direction the zonals' forcing has, and an orbit carried through the equator comes out on the other side with its
+ * node turned by 180°, not clipped at 0 as a sum on I would be. The perigee turns back by cos I times the zonals'
+ * turn of the node (the node's share of Gauss's equation for ω, which `zonalRates` leaves out), so that the
+ * eccentricity vector stays where it is in space.
  *
  * The eccentricity vector, in the plane and measured from the node, is turned exactly by the perigee's rate
  * (θ = turn · h), so that a step of days turns it by tens of degrees without changing its length; drag changes the
- * length along the vector's own direction, which turns with it; J3's forcing F is added as its integral over the
- * turning step, h (sin θ/θ, (1 − cos θ)/θ) acting on F as a rotation does. Without J3 this is the old step:
- * e + ė h, ω + ω̇ h.
+ * length along the vector's own direction, which turns with it; the zonals' forcing F is added as its integral over
+ * the turning step, h (sin θ/θ, (1 − cos θ)/θ) acting on F as a rotation does. Without the zonals this is the old
+ * step: e + ė h, ω + ω̇ h.
  */
 function advance(el: Elements, R: MeanRates, h: number): Elements {
   const wrap = (x: number): number => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
   const sI = Math.sin(el.i), cI = Math.cos(el.i);
-  let i = el.i, nodeJ3 = 0;
+  let i = el.i, nodeZonal = 0;
   if (R.di !== 0 || R.sNode !== 0) {
-    if (sI >= 0.5) { i = el.i + R.di * h; nodeJ3 = (R.sNode / sI) * h; }
+    if (sI >= 0.5) { i = el.i + R.di * h; nodeZonal = (R.sNode / sI) * h; }
     else {
       const along = sI + h * cI * R.di, across = h * R.sNode;
       const s1 = Math.min(1, Math.hypot(along, across));
       i = cI >= 0 ? Math.asin(s1) : Math.PI - Math.asin(s1);
       // the vector's turn from the old node; where it passed through the equator, along < 0 and the node turns by 180°
-      nodeJ3 = s1 > 0 ? Math.atan2(across, along) : 0;
+      nodeZonal = s1 > 0 ? Math.atan2(across, along) : 0;
     }
   }
-  const th = R.turn * h - cI * nodeJ3;
+  const th = R.turn * h - cI * nodeZonal;
   const s1 = Math.abs(th) < 1e-6 ? 1 - (th * th) / 6 : Math.sin(th) / th;
   const s2 = Math.abs(th) < 1e-6 ? th / 2 : (1 - Math.cos(th)) / th;
   const e0 = Math.max(0, el.e + R.de * h), w = el.argp + th;
@@ -366,7 +342,7 @@ function advance(el: Elements, R: MeanRates, h: number): Elements {
     a: el.a + R.da * h,
     e,
     i,
-    raan: wrap(el.raan + R.node * h + nodeJ3),
+    raan: wrap(el.raan + R.node * h + nodeZonal),
     argp: R.fx !== 0 || R.fy !== 0 ? wrap(Math.atan2(ey, ex)) : wrap(w),
     M: el.M + Math.sqrt(GM / el.a ** 3) * h,
   };

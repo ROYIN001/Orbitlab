@@ -1116,3 +1116,176 @@ On (b) the mean method's eccentricity-vector increment is under 2 % of the Cowel
 **Z5**: unchanged today (0.000 %) on all ten orbits, as it must be until the term exists. The mean method's time is 170 to 360 ms a lifetime, 270 ms on the 400 km, 51.6° case.
 
 **Ill-posed:** nothing found. Z0 leaves 2.6 to 2.7 % of room at 63.4° for what a first-order averaged theory leaves, which cannot be measured before the term exists.
+
+## Task 5: the implementation
+
+> The implementer's part of Task 5, on 2026-12-04, on `claude/s20-pa-p-s1` over the reference author's `c5319ef`. Nothing under `tests/` was edited, and no expected value was read in order to fit anything. **One of Z2's twelve increments fails (the inclination on orbit (c)); stop rule 2 was met there and nothing was adjusted.** The figures and what was measured about it are in "The stop" below. Every other case of the two test files passes.
+
+### What was built
+
+- **`src/astro/propagate/zonal-rates.ts`** (new, 91 lines), two functions.
+  - `zonalPull(r, u)`: the pull of the zonals of degree 3 to 20 at the distance r and the sine u of the latitude. With U = (GM/r) Σ C(n,0) (R/r)ⁿ Pn(u) it returns ∂U/∂r (`radial`) and (1/r) ∂U/∂u (`axial`); the acceleration is `radial` · r̂ + `axial` · (ẑ − u r̂). Legendre's polynomials and their derivatives come from n Pn = (2n − 1) u Pn−1 − (n − 1) Pn−2 and Pn′ = n Pn−1 + u Pn−1′. The coefficients are read from `EGM2008_20` when the module loads (C(n,0) = √(2n + 1) C̄(n,0)); no number of the field is written a second time. C̄(2,0), the tesserals and the central term are not in it.
+  - `zonalRates(el)`: the averages over one revolution of the mean ellipse of Gauss's equations, written for ex = e cos ω and ey = e sin ω, the inclination and sin I dΩ/dt. With S = ∂U/∂r, T = g sin I cos θ, W = g cos I (g the `axial` part, θ the argument of latitude), p = a(1 − e²) and h = √(GM p):
+    - dex/dt = [p S sin θ + T ((p + r) cos θ + r ex)] / h
+    - dey/dt = [−p S cos θ + T ((p + r) sin θ + r ey)] / h
+    - dI/dt = r cos θ W / h, and sin I dΩ/dt = r sin θ W / h
+    - Nothing is divided by e or by sin I. The node's share of the perigee's turn (−cos I dΩ/dt) is left out of the first two, because `advance` already applies it, as it did for J3.
+- **`src/astro/propagate/front.ts`** (22 lines added, 46 removed). `j3Rates` and `J3_FIELD` are deleted; nothing else used them. `meanRates` calls `zonalRates` when `forces.j3j4` is on, whether J2 is on or off, and returns the same four numbers in the same fields (`fx`, `fy`, `di`, `sNode`). `advance` is the same code: one local name changed (`nodeJ3` to `nodeZonal`) and the comments now say "the zonals". J2's secular rates, its short-period radius in the drag, the step and the midpoint are untouched. The semi-major axis has no rate from the zonals. With `forces.j3j4` off `zonalRates` is not called, and P7's first half passes bit for bit.
+- **`scripts/verification/change-map.json`** was not touched: the rule's path `src/astro/propagate/**` already covers the new file, and the only base file it imports (`egm2008-20.ts`) is in the rule's list.
+
+### The evaluator against the field's own
+
+A one-off probe in the scratchpad (not kept): `zonalPull`, turned to a Cartesian vector, against `fieldAcceleration` of the base less the central term GM r / r³. Two zonal-only sets were given to the field's evaluator: the field's own coefficients with every tesseral and C̄(2,0) set to zero, summed to 20 × 20; and the field with only C̄(2,0) set to zero, summed to 20 × 0. Both gave the same figures to the digits shown.
+
+| r km, latitude °, longitude ° | difference, m/s² | zonal pull, m/s² | relative |
+|---|---|---|---|
+| 6678, 0, 10 | 2.11e-15 | 4.142e-5 | 5.1e-11 |
+| 6678, 51.6, 200 | 3.90e-16 | 5.370e-5 | 7.3e-12 |
+| 6678, −63.4, 75 | 2.16e-15 | 4.071e-5 | 5.3e-11 |
+| 7078, 89.9, 0 | 2.53e-16 | 1.268e-4 | 2.0e-12 |
+| 7078, −90, 0 | 1.30e-16 | 3.617e-5 | 3.6e-12 |
+| 6578, 28.5, 310 | 2.83e-15 | 6.133e-5 | 4.6e-11 |
+| 26560, 45, 120 | 2.80e-17 | 3.915e-8 | 7.2e-10 |
+| 6400, −15, 33 | 3.33e-15 | 4.781e-5 | 7.0e-11 |
+
+The differences are the rounding of the field's side: its sum carries the central term (8 to 10 m/s² at these heights, whose last bit is 1e-15 m/s²), which the probe then takes away.
+
+**J3 alone against the closed form it replaces.** The same quadrature with only degree 3, against the deleted `j3Rates` (Brouwer's closed form), on the five orbits of the table below: the largest difference of the four rates over the largest rate is 5.1e-16, 4.9e-15, 9.5e-16, 6.1e-16 and 4.9e-16. So the Gauss equations as written here and the rule for the node's share agree with the analytic rates to rounding.
+
+### The quadrature: 48 equal steps of the true anomaly
+
+The time average needs the weight dM = (r/a)² dν / √(1 − e²) in the true anomaly ν, or dM = (r/a) dE in the eccentric anomaly E. The probe computed the four rates with N points in each variable and compared them with 384 points in ν. Each figure is the largest difference of the four rates over the largest of the four.
+
+| Orbit | variable | N = 12 | 24 | 36 | 42 | 48 | 96 | 192 |
+|---|---|---|---|---|---|---|---|---|
+| (a) perigee 350 km, e 0.02, 51.6°, ω 90° | ν | 4.3e-1 | 3.2e-6 | 7.5e-16 | 7.3e-16 | 9.0e-16 | 4.5e-16 | 6.0e-16 |
+| | E | 4.5e-1 | 3.5e-5 | 1.0e-15 | 9.0e-16 | 7.5e-16 | 7.5e-16 | 6.0e-16 |
+| (b) perigee 300 km, e 0.05, 63.4°, ω 45° | ν | 5.7e-1 | 3.6e-4 | 1.6e-15 | 1.9e-15 | 1.5e-15 | 1.7e-15 | 8.1e-16 |
+| | E | 6.3e-1 | 4.5e-3 | 2.7e-13 | 1.1e-15 | 7.5e-16 | 9.8e-16 | 1.8e-15 |
+| (c) a = R + 700 km, e 0.001, 98.19°, ω 90° | ν | 6.1e-1 | 2.1e-8 | 4.2e-16 | 2.7e-15 | 1.3e-15 | 8.8e-16 | 1.3e-15 |
+| | E | 6.1e-1 | 2.5e-7 | 2.4e-15 | 2.0e-15 | 1.8e-15 | 1.1e-15 | 1.9e-15 |
+| (d) perigee 300 km, e 0.3, 51.6°, ω 30° | ν | 3.7e-1 | 1.0e-3 | 2.2e-13 | 2.0e-15 | 1.8e-15 | 4.5e-15 | 2.5e-15 |
+| | E | 3.4e-1 | 4.6e-2 | 1.8e-4 | 1.7e-6 | 7.7e-9 | 3.0e-15 | 2.5e-15 |
+| (e) perigee 300 km, e 0.7, 28.5°, ω 200° | ν | 1.1e-1 | 1.2e-5 | 2.5e-14 | 1.1e-15 | 8.5e-16 | 2.1e-16 | 1.4e-15 |
+| | E | 4.6e-1 | 1.8e-1 | 2.7e-2 | 6.5e-3 | 1.2e-3 | 1.2e-12 | 2.3e-15 |
+
+- **The rule chosen: 48 equal steps of ν**, starting at the perigee. From 42 points on, the result in ν is at rounding at every eccentricity, e = 0.7 included. In E the same number of points leaves 7.7e-9 at e = 0.3 and 1.2e-3 at e = 0.7.
+- **Why ν is exact.** After the weight, the integrand of degree n is a trigonometric polynomial in ν: (1 + e cos ν)ⁿ from the powers of 1/r, degree n from Pn (or n − 1 from its derivative) and the factors sin θ and cos θ. Its degree is at most 2n + 1, which is 41 for degree 20. A rule of N equal steps gives the mean of such a polynomial exactly when N is more than its degree, so 42 is the least number and 48 leaves a margin. The table shows it: 36 is not yet at rounding at e = 0.3 (2.2e-13), 42 and 48 are.
+- 24 points would not do: 3.6e-4 on the critical orbit and 1.0e-3 at e = 0.3.
+- The module's `zonalRates` equals the probe's 48-point figure to 1e-15 on all five orbits. The same quadrature of Gauss's equation for a gives −8.7e-19 to −5.6e-18 m/s on the five orbits, which is rounding, so leaving the rate of a out loses nothing.
+
+### The checks
+
+`npx vitest run tests/astro-propagate-nature.test.ts tests/astro-propagate-short-period.test.ts --disableConsoleIntercept`, run twice on the final code (the lifetimes and increments were equal to the digit in both): **19 pass, 1 fails (Z2 and Z3, on one increment), P8 a to-do**; the nature file took 172 s on the quiet machine and 230 s beside another job. `npm run -s typecheck` is clean. `package.json` has no lint script, so none was run.
+
+**Z1: all ten within 3 %.** The mean method against the Cowell method, as printed, with the figure before this task beside it:
+
+| Orbit | Cowell | mean | off | before |
+|---|---|---|---|---|
+| 60°, ω 45° | 620.605 d | 619.792 d | −0.13 % | −5.15 % |
+| 60°, ω 225° | 519.316 d | 522.134 d | +0.54 % | +7.87 % |
+| 62°, ω 45° | 672.407 d | 668.737 d | −0.55 % | −10.36 % |
+| 62°, ω 225° | 491.647 d | 493.860 d | +0.45 % | +13.32 % |
+| 63.4°, ω 45° | 431.042 d | 426.496 d | −1.05 % | +33.81 % |
+| 63.4°, ω 225° | 833.744 d | 818.029 d | −1.88 % | −30.05 % |
+| 65°, ω 45° | 508.742 d | 505.781 d | −0.58 % | +22.80 % |
+| 65°, ω 225° | 630.385 d | 629.999 d | −0.06 % | −17.60 % |
+| 67°, ω 45° | 593.416 d | 594.892 d | +0.25 % | +5.60 % |
+| 67°, ω 225° | 562.253 d | 562.512 d | +0.05 % | −5.91 % |
+
+The worst is −1.88 %, 63 % of the bound. Stop rule 1 was not met, so its diagnostic (the perigee's drift under 2×0) was not made.
+
+**Z2: eleven of twelve increments pass; one fails.** As printed: the Cowell core's increment, the mean method's, the difference against the bound, and the difference as a share of the bound.
+
+| Orbit | element | Cowell (noise) | mean | difference | bound | share |
+|---|---|---|---|---|---|---|
+| (a) e 0.02, 51.6° | node | 1.9241e-3 (1.12e-6) | 1.9168e-3 | −7.285e-6 | 1.92e-4 | 3.8 % |
+| | i | 1.8740e-5 (1.92e-8) | 1.8779e-5 | 3.874e-8 | 1.87e-6 | 2.1 % |
+| | e cos ω | 8.6672e-4 (3.64e-7) | 8.6777e-4 | 1.045e-6 | 8.67e-5 | 1.2 % |
+| | e sin ω | 1.2786e-3 (9.23e-7) | 1.2787e-3 | 1.580e-7 | 1.28e-4 | 0.1 % |
+| (b) critical, ω 45° | node | 1.8096e-3 (9.90e-7) | 1.7915e-3 | −1.810e-5 | 1.81e-4 | 10.0 % |
+| | i | −7.3597e-6 (4.35e-10) | −7.9053e-6 | −5.456e-7 | 7.36e-7 | 74.1 % |
+| | e cos ω | 5.0889e-4 (2.93e-7) | 5.0596e-4 | −2.936e-6 | 5.09e-5 | 5.8 % |
+| | e sin ω | −6.7096e-5 (5.17e-8) | −6.8691e-5 | −1.595e-6 | 6.71e-6 | 23.8 % |
+| (c) 700 km, 98.19° | node | −1.0527e-3 (6.25e-7) | −1.0671e-3 | −1.440e-5 | 1.05e-4 | 13.7 % |
+| | **i** | 1.2717e-7 (2.23e-9) | −2.7106e-7 | **−3.982e-7** | **1.27e-8** | **31 times: fails** |
+| | e cos ω | −1.1777e-3 (9.37e-8) | −1.1722e-3 | 5.431e-6 | 1.18e-4 | 4.6 % |
+| | e sin ω | 1.2324e-3 (1.21e-6) | 1.2353e-3 | 2.933e-6 | 1.23e-4 | 2.4 % |
+
+Not judged (under three times the noise): none. Before this task ten of the twelve failed; the inclination on (c) was one of them, off by −3.890e-7 with J3 alone.
+
+**Z3 passes**: the mean semi-major axis after 30 days less its start is 0.000e+0 m on all three orbits.
+
+**Z5** (printed, not asserted): the mean method against the report's run with J3 alone, and the time of each run inside the test.
+
+| Orbit | mean | with J3 alone | change | time |
+|---|---|---|---|---|
+| 400 km, 0.5° | 135.766 d | 135.764 d | +0.001 % | 222 ms |
+| 400 km, 28.5° | 145.188 d | 145.232 d | −0.031 % | 247 ms |
+| 400 km, 51.6° | 160.016 d | 160.210 d | −0.121 % | 280 ms |
+| 400 km, 98° | 153.983 d | 154.554 d | −0.370 % | 292 ms |
+| 300 km, 51.6° | 90.648 d | 90.815 d | −0.184 % | 331 ms |
+| 550 km, 51.6° | 94.948 d | 94.983 d | −0.037 % | 175 ms |
+| 400 km, 51.6°, measured | 101.695 d | 101.916 d | −0.217 % | 275 ms |
+| e 0.02, ω 0° | 380.398 d | 379.983 d | +0.109 % | 369 ms |
+| e 0.02, ω 90° | 449.527 d | 446.739 d | +0.624 % | 344 ms |
+| e 0.02, ω 270° | 411.593 d | 414.548 d | −0.713 % | 331 ms |
+
+**The P-cases all pass; none that passed before fails.** Where a figure moved (before → after):
+
+| Check | Bound | Before | After |
+|---|---|---|---|
+| P4 (0.5°, 28.5°, 51.6°, 98°, 300 km, 550 km, measured) | 3 % | +0.44, +0.33, +0.14, +0.36, +0.08, −1.18, +0.21 % | +0.44, +0.30, +0.02, −0.01, −0.10, −1.22, −0.01 % |
+| P5, same order | 1.0 % | 0.684, 0.386, 0.307, 0.233, 0.391, 0.323, 0.449 % | 0.692, 0.369, 0.337, 0.291, 0.328, 0.302, 0.641 % |
+| P6, same order | 3 % | +0.44, +0.22, +0.22, +0.31, +0.11, +0.26, +0.01 % | +0.46, +0.19, +0.12, +0.11, −0.02, +0.07, +0.10 % |
+| P10 (0.5°, 28.5°, 51.6°, 98°, 300 km) | 0.2 % | +0.059, +0.023, +0.054, +0.022, −0.108 % | +0.059, +0.024, +0.041, **−0.122**, −0.107 % |
+| P10, printed rows (550 km, measured, e 0.02) | none | −0.014, +0.235, −0.057 % | −0.030, +0.068, +0.016 % |
+| P12 (a) (ω 0°, 90°, 270°) | 3 % | −0.15, −0.86, +0.81 % | −0.04, −0.24, +0.09 % |
+| P12 (b) | 3 % | +0.01, +0.12, +0.10 % | unchanged (j3j4 off) |
+
+- **P10 at 98° moved from 11 % to 61 % of its bound** (+0.022 % to −0.122 %). It passes. The default run takes 654 steps and the finer one 2,018.
+- P7: C01, C02 and the 34 PF-16 rows bit for bit; with J2 off the two natures give the same answer in both methods.
+- The short-period file (P1, P2, P3, P7's second half, P9, P11) is unchanged to the digit, as it must be: `short-period.ts` was not touched. P1 worst 1.22 % of the local term with 1,016 of 1,026 parts judged, P2 9.26e-5 m and 9.89e-8 m/s, P11 0.995 %.
+
+### The stop: the inclination on orbit (c) (stop rule 2)
+
+**The figures.** On (c) the Cowell core's increment of the inclination is +1.2717e-7 rad (noise 2.23e-9), the mean method's −2.7106e-7 rad, the bound 1.27e-8 rad (10 % of the increment). The miss is 3.98e-7 rad, about 2.8 m at the orbit's radius.
+
+**Why I am sure of the term.** The evaluator equals the field's to rounding; the quadrature is exact; J3 alone equals the closed form to rounding; the other eleven increments are inside their bounds, seven of them under 6 % of the bound.
+
+**What the miss is, measured.** It is not a rate. The two Cowell runs of the check (20×0 and 2×0) start from the same osculating state. Under 20×0 that state also carries the short-period terms of the zonals beyond J2, so its mean elements differ from the 2×0 run's from the first revolution on, by an amount that does not grow. The mean method's two runs (j3j4 on and off) start from the same mean elements, because `meanFromOsc` is a J2 theory by design, so its difference has no such offset. Two measurements, both in the scratchpad and not kept:
+
+- *The Cowell core alone, the fixture's averaging moved to the start* (96 instants of one revolution, 20×0 less 2×0, from the fixture's own states):
+
+  | Orbit | i, revolution 1 | i, revolution 2 | i, last revolution (fixture) |
+  |---|---|---|---|
+  | (a) | 2.803e-8 | 2.827e-8 | 1.8740e-5 |
+  | (b) | 5.567e-7 | 5.388e-7 | −7.3597e-6 |
+  | (c) | **3.948e-7** | **3.948e-7** | 1.2717e-7 |
+
+  On (c) the difference is +3.948e-7 rad in the first revolution, before any time has passed, and the same in the second.
+- *The offset predicted at first order*: the integral of Gauss's equations under `zonalPull` along the mean ellipse from the epoch, less its mean rate, averaged over the revolution. For the inclination it gives +2.662e-8 (a), +5.661e-7 (b) and **+3.932e-7** (c), against the core's 2.803e-8, 5.567e-7 and 3.948e-7. For e sin ω on (c) it gives −5.025e-6 against the core's −5.042e-6 in the first revolution.
+
+**The rate itself agrees.** Taking the core's change from its first revolution to its last as the rate's part: on (c) −2.676e-7 rad against the mean method's −2.711e-7, a difference of 3.5e-9 rad (1.3 %, and 1.6 times the noise). On (b) −7.916e-6 against −7.905e-6 (0.14 %); on (a) 1.8712e-5 against 1.8779e-5 (0.36 %). The core's span is one revolution shorter than 30 days (0.23 %), which was not corrected for.
+
+**Why only this increment fails.** The offset is of the size of the zonals' short-period terms, 3e-8 to 6e-7 rad in the inclination, whatever the increment is. On (c) the increment is small, because the orbit is near the frozen condition and the averaged rate of the inclination follows e cos ω, which starts at zero; 10 % of it is 1.3e-8 rad, thirty times less than the offset. On (b) an offset of the same size (5.6e-7) leaves a miss of 74 % of the bound, which passes; on (a) it is 2 %.
+
+**What is for others to rule.** Whether the check is ill-posed on this increment (the Cowell side's difference holds an epoch offset that is no part of an averaged rate), or the design should also convert the osculating state by the zonals' short-period terms, is for the reference author and the orchestrating session. I changed nothing to move this figure. The lifetimes do not show the offset: Z1, P4 and P12 (a) pass with it left out.
+
+### The time
+
+- **Per call** (bundled with rolldown, plain node, a quiet machine): `zonalRates` 3.1 µs; `dragRates` 102 to 106 µs on the 400 km orbit. The zonal average is 3 % of one drag average. A first form with a division in the Legendre recursion took 6.8 µs; the recursion's two ratios are now tabulated when the module loads.
+- **The 400 km, 51.6° case** (from the osculating state, the field beyond J2 on, the fixture's options; the least of 15 runs after 3 warm-up runs, each taken three times, before and after in turn):
+  - On the quiet machine: before 215.2 ms (609 steps, 160.210 d); after 216.9 ms (611 steps, 160.016 d).
+  - After the container was restarted, with another job running beside it: before 281.7 ms, after 288.7 ms (the least of three each; the three were 291.5, 281.7, 282.4 and 313.7, 288.7, 311.3).
+  - So the change is +1 to +2.5 %, inside the scatter of the second set.
+- **Inside the test (Z5, one run each)**: 276 ms before (a run of the same day at `c5319ef`), 280 ms after; 426 ms in the second run, beside the other job, which is the machine and not the method.
+
+### What I did not do
+
+- I did not tune anything: no step, point count or constant was chosen to move a lifetime or an increment. The point count comes from the degree of the integrand and the table above.
+- No second-order J2 term, no short-period conversion for the zonals beyond J2, no tesseral term, and no rate of the mean anomaly from the zonals (the method gave it none before either).
+- `advance` still holds the zonals' forcing constant over a step in the frame that turns with the perigee. That suited J3's nearly constant forcing; the even zonals' part is a slow turn of the eccentricity vector, which the midpoint step takes to second order. It was not measured apart from P10.
+- Orbits with e above 0.05 were not compared with the Cowell method under the zonals; the quadrature is exact there, the first-order theory was not checked there.
+- Only the two test files of the brief, the typecheck and the scratch probes were run. `tests/astro-propagate-mean.test.ts` and the other files that pin lifetimes were not run or touched, nor `tests/architecture.test.ts`, nor the change-map's closure test (the new file imports `../base/egm2008-20` and the `Elements` type of `./elements`, as `short-period.ts` does).
+- The break tests of Task 2 were not repeated for the new term (a wrong sign of the forcing fails Z2 by construction; it was not shown by a run).
