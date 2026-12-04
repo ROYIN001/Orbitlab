@@ -404,10 +404,10 @@
           "rechecked": {
             "id": "life",
             "state": "pass",
-            "value": 18.050700740143334
+            "value": 19.46815807087761
           },
-          "tol": 0.01805070569574072,
-          "status": "match"
+          "tol": 0.019468158070877612,
+          "status": "differs"
         },
         {
           "id": "down",
@@ -472,9 +472,9 @@
           "rechecked": {
             "id": "dv",
             "state": "pass",
-            "value": 31.893966642601242
+            "value": 33.22323373469561
           },
-          "tol": 3.1893966642601244e-8,
+          "tol": 3.322323373469562e-8,
           "status": "differs"
         },
         {

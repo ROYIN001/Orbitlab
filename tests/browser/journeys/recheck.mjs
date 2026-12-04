@@ -119,7 +119,8 @@ export default async function recheck(t) {
   const seconds = (Date.now() - t0) / 1000;
   t.log(`check_results: ${out.records.length} records in ${seconds.toFixed(1)} s; counts ${JSON.stringify(out.counts)}; the page's build ${out.app}`);
   t.check(out.files?.[0]?.checksum === true, `the results file's checksum holds in Chromium (got ${out.files?.[0]?.checksum})`);
-  // W-O's recorded miss, 2026-12-01: the imager's sat.dvMargin differs (tests/recheck.test.ts, header)
+  // the recorded misses (tests/recheck.test.ts, header): the imager's sat.dvMargin differs since W-O, 2026-12-01, and since PA-P,
+  // 2026-12-04, its sat.lifetime too; still one record that differs
   t.check(JSON.stringify(out.counts) === JSON.stringify({ match: 3, borderline: 2, differs: 1, cannotRefly: 0 }), `counts ${JSON.stringify(out.counts)}`);
   const { misses, largest } = compare(out, expected);
   t.log(`largest |Chromium − Node| by measure: ${JSON.stringify(largest)}`);

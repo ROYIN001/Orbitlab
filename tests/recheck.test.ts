@@ -70,6 +70,21 @@
  * sat.dvMargin should have a tolerance of its own is a separate question,
  * after W-O.
  *
+ * A MISS RECORDED BY PA-P, 2026-12-04 (the mean-element fix of the S20 audit
+ * follow-up; the owner's signature of rows 39 and 40 of
+ * docs/development/reports/PA-P-rerecord-2.md, measured on the frozen source
+ * `8fbfc50`): the same record now differs on two criteria, and W-O's figures
+ * above are no longer the fixture's. Its sat.lifetime, the mean-element
+ * method's, re-checks as 19.468 yr against the 18.051 yr recorded in 2026-10:
+ * +7.853 %, 79 times its 0.1 %, so that criterion is `differs` where it was
+ * `match`. Its sat.dvMargin re-checks as 33.223 m/s against the recorded
+ * 31.894: +4.168 %, because the Δv kept for drag reads the air where the
+ * orbit is under J2, not on the mean ellipse (`differs`, as since W-O). The
+ * record's status (`differs`), its verdict (pass) and the counts are
+ * unchanged. Only those two criteria's re-checked value, tolerance and status
+ * were re-recorded in expected.json; the results file, the scenario and every
+ * other entry are as they were.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference
@@ -228,7 +243,8 @@ describe('the re-check fixtures (T02)', () => {
     const tool = createLessonTools(host()).find((x) => x.name === 'check_results')!;
     expect(tool.annotations.readOnlyHint).toBe(true);
     const out = JSON.parse(JSON.stringify(await tool.execute({ results: [results], lessons: scenario, names: [RESULTS_NAME] }))) as ResultsCheck & { counts: Record<string, number>; lessonFileIssues: string[] };
-    // W-O's recorded miss (header): the imager's sat.dvMargin, 1.65e-9 relative against its 1e-9
+    // the recorded misses (header): the imager's sat.dvMargin since W-O, and since PA-P its sat.lifetime too (+7.853 %
+    // against its 0.1 %) with sat.dvMargin at +4.168 %; one record differs, as before
     expect(out.counts).toEqual({ match: 3, borderline: 2, differs: 1, cannotRefly: 0 });
     expect(out.lessonFileIssues).toEqual([]);
     expect(misses(out, expected)).toEqual([]);

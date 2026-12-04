@@ -61,7 +61,10 @@ describe('the cases\' numbers (P2.5)', () => {
    * stage's days' own flux rounded and a field as quiet as theirs, comes
    * within 5 % of the prediction with the Sun as measured, and the storm's
    * comes down sooner. The first run gave quiet 9.27 days, storm 6.99 and
-   * the measured Sun 9.32 (recorded, not tuned).
+   * the measured Sun 9.32 (recorded, not tuned). With PA-P's mean-element
+   * method (PA-P-rerecord-2.md, row 26, signed 2026-12-04; the recorded days
+   * re-recorded from the two runs below): quiet 8.07 days, storm 6.14 and the
+   * measured Sun 8.08; the quiet run is 0.23 % from the measured Sun's.
    */
   it('the Long March 5B stage through a storm: the days\' own flux, the quiet run within 5 % of the measured Sun\'s, the storm\'s sooner', () => {
     const h = HISTORY as SolarDaily;
