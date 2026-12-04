@@ -20,7 +20,11 @@
  *   re-entry to 1e-9 day — because +8.046 sits 0.004 points inside it and the
  *   run's last months read the committed solar baseline
  *   (src/data/solar-daily.json), whose next refresh would move it without
- *   anything here being wrong. The 25 % criterion is unchanged.
+ *   anything here being wrong. The 25 % criterion is unchanged. SINCE PA-P
+ *   (the mean-element fix of the S20 audit follow-up; row 42 of
+ *   docs/development/reports/PA-P-rerecord-2.md, signed 2026-12-04) the run
+ *   gives +18.41 % (2,138.4 d against 1,806 d), 6.59 points inside the 25 %;
+ *   the +8.0 % and +8.046 % above are the figures of the method before it.
  * - **TU Delft p. 138** (B.T.C. Zandbergen, *Spacecraft bus design and
  *   sizing*, TU Delft 2020, https://repository.tudelft.nl/file/File_124a068a-158f-4b40-a44f-9ba407a14845):
  *   500 km, 5 m², C_D 2, 7.613 km/s, 4.89 × 10⁻¹³ kg/m³ (its Appendix H
@@ -70,7 +74,7 @@ describe('NAPA-2 as a 6U design (VALIDATION §7)', () => {
     expect(dragArea(napa2)).toBe(tumblingBoxArea(NAPA2.size));
   });
 
-  it('lasts within 25 % from its first element set: the run VALIDATION records (+8.0 %)', () => {
+  it('lasts within 25 % from its first element set: the run VALIDATION records (+18.4 %)', () => {
     const el = elementsFromRecord(NAPA2.elements);
     const measured = measuredActivity(HISTORY as SolarDaily, null).series;
     // GCAT gives the day: noon
@@ -78,7 +82,7 @@ describe('NAPA-2 as a 6U design (VALIDATION §7)', () => {
     const p = predictReentry(el, lifetimeSpacecraft(napa2), measured, 3000);
     const err = (p.jd! - p.from) / actual - 1;
     expect(Math.abs(err)).toBeLessThan(0.25);
-    // the box run of tests/ballistic.test.ts (VALIDATION §7's +8.0 %): the same re-entry
+    // the box run of tests/ballistic.test.ts (VALIDATION §7's +18.4 %; +8.0 % before PA-P): the same re-entry
     const box = predictReentry(el, { mass: NAPA2.mass, area: tumblingBoxArea(NAPA2.size), cd: 2.2 }, measured, 3000);
     expect(Math.abs(p.jd! - box.jd!)).toBeLessThan(1e-9);
   }, 60_000);

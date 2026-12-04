@@ -280,7 +280,7 @@ describe('NAPA-2 (P2.5)', () => {
     expect(Math.abs((p.jd! - p.from) / actual - 1)).toBeLessThan(0.25);
   }, 60_000);
 
-  it('with B fitted to its first set\'s decay comes down 28 % early: the finding', () => {
+  it('with B fitted to its first set\'s decay comes down 29 % early: the finding', () => {
     const b = ballisticFromDecayRate(el, measured);
     expect(b).not.toBeNull();
     const p = predictReentry(el, craftOfB(b!), measured, 3000);

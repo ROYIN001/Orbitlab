@@ -84,8 +84,12 @@ describe('propagation (P07)', () => {
     expect(wrap(last.raan) / (rate * days * 86400)).toBeCloseTo(1, 3);
     // the first-order rate alone is out of that bound (5e-4): the second-order part is seen
     expect(Math.abs(wrap(last.raan) / (first * days * 86400) - 1)).toBeGreaterThan(5e-4);
-    // and Cowell integrating the force agrees to a few hundredths of a degree a day
-    const cow = propagate(r, v, jd2(JD), { method: 'cowell', state: 'osculating', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 10 });
+    // and Cowell integrating the force agrees to a few hundredths of a degree a day. Both methods are handed the
+    // state as 'mean' (corrected after the independent review of the re-record, 2026-12-04), so that both start from
+    // the same mean orbit: the Cowell method converts it to the osculating state of that orbit before it integrates.
+    // With the Cowell run left 'osculating' it flew the Kepler state itself, another orbit by J2's short-period terms,
+    // and the two ended 0.162° apart; from the same orbit they end 0.017° apart, against the 0.5° held here.
+    const cow = propagate(r, v, jd2(JD), { method: 'cowell', state: 'mean', duration: days * 86400, forces: { ...NONE, j2: true }, spacecraft: { mass: 1, area: 0, cd: 0, cr: 0 }, samples: 10 });
     const cl = cow.samples[cow.samples.length - 1];
     expect(Math.abs(wrap(cl.raan - last.raan)) / DEG).toBeLessThan(0.05 * days);
   });

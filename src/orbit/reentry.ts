@@ -15,7 +15,7 @@
  * Aerospace Corporation quotes the same. So the window is wide days before
  * and narrows with each later element set — the prediction is only as good
  * as the time left. This model's own error, measured on seven spheres of known
- * size (R05), was 0 to 22 % early: it is a teaching model, not an agency's.
+ * size (R05), is 1 to 26 % early: it is a teaching model, not an agency's.
  *
  * DOM-free; tests/reentry.test.ts holds it to the four Long March 5B core
  * stages' published re-entries, and tests/ballistic.test.ts, with the drag

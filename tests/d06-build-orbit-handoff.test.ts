@@ -120,7 +120,7 @@ describe('a flight\'s hand-off prefers the satellite\'s own area, C_D and C_R (D
  * (https://www.janes.com/defence-intelligence-insights/defence-news/spacex-launches-royal-thai-air-forces-second-earth-observation-satellite),
  * which gives no mass, and 10 kg from GCAT (https://planet4589.org/space/gcat/,
  * satcat.tsv, NORAD 48963). Nothing is compared with those figures here: they are
- * inputs, and the NAPA-2 lifetime check (+8.0 % against 25 %) waits for the
+ * inputs, and the NAPA-2 lifetime check (+18.4 % against 25 %; +8.0 % before PA-P) waits for the
  * template and the drag area (tracks B and A4).
  */
 const imager: SatelliteDesign = {

@@ -200,7 +200,7 @@ const PAIRS: ReadonlyArray<{ m: DesignMeasureId; bound: Partial<Record<'min' | '
   // swath waits 10 days at Bangkok by day, and a 1 cm lens's 1 241 km one sees it daily but for a 6-day hole a week
   { m: 'sat.revisitMax', bound: { max: 7 }, pass: at(napa, 'payload.focalLength', 0.01), fail: napa, req: BANGKOK,
     why: 'a 1 cm lens\'s 1 241 km swath sees Bangkok by day at least once a week; NAPA-2\'s 20 km swath not once in 30 days' },
-  { m: 'sat.lifetime', bound: { min: 5 }, pass: napa, fail: at(at(napa, 'orbit.perigee', 400e3), 'orbit.apogee', 420e3), why: 'NAPA-2 lasts some 6.8 years from 520 × 540 km; from 400 × 420 km about one' },
+  { m: 'sat.lifetime', bound: { min: 5 }, pass: napa, fail: at(at(napa, 'orbit.perigee', 400e3), 'orbit.apogee', 420e3), why: 'NAPA-2 lasts some 7.3 years from 520 × 540 km; from 400 × 420 km about one' },
   { m: 'sat.wheelMargin', bound: { min: 1 }, pass: napa, fail: at(napa, 'adcs.wheelH', 1e-5), why: 'a wheel of 10 µN·m·s holds less than the torques build up' },
   { m: 'sat.disposal25y', bound: { min: 1 }, pass: napa, fail: at(at(napa, 'orbit.perigee', 800e3), 'orbit.apogee', 800e3), why: 'down in some 7 years from 530 km; still up after 28 from 800 km' },
   { m: 'sat.torquerDipole', bound: { max: 0.05 }, pass: napa, fail: at(napa, 'adcs.residualDipole', 0.1), why: 'a residual dipole of 0.1 A·m² takes a torquer at least as strong' },
