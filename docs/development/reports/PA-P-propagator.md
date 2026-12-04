@@ -1279,6 +1279,10 @@ Not judged (under three times the noise): none. Before this task ten of the twel
   - On the quiet machine: before 215.2 ms (609 steps, 160.210 d); after 216.9 ms (611 steps, 160.016 d).
   - After the container was restarted, with another job running beside it: before 281.7 ms, after 288.7 ms (the least of three each; the three were 291.5, 281.7, 282.4 and 313.7, 288.7, 311.3).
   - So the change is +1 to +2.5 %, inside the scatter of the second set.
+  - *Added by the reference author in Task 6, from the independent review of Task 5 (the reviewer's figures, not
+    re-measured here):* the least of 15 runs after 3 warm-ups, three rounds: before 291.1, 293.3, 292.6 ms, after
+    307.6, 300.3, 305.8 ms, so **+2.4 to +5.6 %**. `zonalRates` took 4.4 µs a call against `dragRates`' 160 µs on
+    the reviewer's machine (2.8 %).
 - **Inside the test (Z5, one run each)**: 276 ms before (a run of the same day at `c5319ef`), 280 ms after; 426 ms in the second run, beside the other job, which is the machine and not the method.
 
 ### What I did not do
@@ -1348,3 +1352,153 @@ The two test files were run once after the table above was written, against the 
 (c)'s inclination, the case that stopped the implementer, now changes by −2.7058e-7 in the mean method against the Cowell core's −2.6767e-7: 1.1 % apart. No increment that passed in the first form fails now.
 
 **Z1, all ten pass:** 60° −0.13 / +0.54 %, 62° −0.55 / +0.45 %, 63.4° −1.05 / −1.88 %, 65° −0.58 / −0.06 %, 67° +0.25 / +0.05 % (ω 45° / ω 225°). **Z3:** 0 m on all three orbits.
+
+## Task 6: J2 at second order and the direct pins, the checks
+
+> Written on 2026-12-04 by the reference author, on `claude/s20-pa-p-s1` at `832daaf`, after the independent review of Task 5. Tests, fixtures, generators and this report only. Every bound below was written here before anything was run against the module, and the Cowell sides come from the core alone. The reviewer's own figures are quoted as the reviewer's.
+
+### The ruling and the design
+
+**The finding.** The review found that the repair of Task 5 reaches only e = 0.05. At 63.4°, perigee 300 km, the reviewer measured the mean method against Cowell:
+- e = 0.1: −2.73 % (590 d) and −5.36 % (1,467 d);
+- e = 0.2: −4.48 % (507 d), −6.81 % (796 d) and −12.63 % (2,560 d).
+
+The cause is J2's second-order long-period rate, which the first-order method leaves out. With J2 alone the miss is −5.39 % and −3.60 %. Drag-free, the core at 2×0 raises the perigee 8.12 m a day where the mean method gives 0.
+
+**The ruling** (the orchestrating session, 2026-12-04, under the owner's decision that this limit is repaired and not pinned). With `forces.j2` on, the mean method also carries J2's second-order (J2²) averaged rates of:
+- the eccentricity vector,
+- the inclination,
+- the node,
+- the perigee.
+
+They act whenever `forces.j2` is on: they are J2's own, and the Cowell method at 2×0 has them. They give no rate of the semi-major axis, and with `forces.j2` off nothing changes by a bit. The implementer chooses the form (a closed form from the literature with its source, or a numerical second-order average); these checks decide whether it is right.
+
+### Z7, J2's second-order rates, drag-free (Cowell core at 2×0 against the mean method, j2 on, j3j4 off)
+
+**What is compared.** The CHANGE over 60 days from the first-revolution average to the last-revolution average, with the span matched as in the amended Z2:
+- **Cowell side:** the osculating elements averaged over 96 instants. Its noise is the change of the change when both windows move forward a quarter revolution.
+- **Mean side:** from T/2 to 60 d − T/2, from the last sample of two runs.
+- **Elements:** e cos ω, e sin ω, i, the perigee radius a(1 − e), and the eccentricity's length |e|.
+- **Orbits:** the critical orbit (63.4°, perigee 300 km) at e = 0.05, 0.1, 0.2 with ω 45°; e = 0.2 with ω 135° (sin 2ω of the opposite sign); e = 0.2 with ω 90°. Two controls: 51.6°, e 0.1, ω 45°; 98°, e 0.02, ω 45°; both perigee 300 km.
+
+**Bound, on the five critical orbits:** max(10 % of the change, 3 × its noise). A change under three times its noise is not judged, and is named.
+
+**What the critical orbits can see.** 63.4° is not exactly the critical inclination (63.435°), so the first-order perigee still turns by 5e-3 rad in 60 days. The mean method carries that turning; it dominates the changes of e cos ω and e sin ω, and a missing second-order term is under 10 % of those. The changes that only second order makes are the perigee radius and |e| (the first-order turning changes neither) and, coupled to them, the inclination. At ω 90° the sin 2ω forcing vanishes, and the second-order perigee rate shows instead in e cos ω: its change, −6.8e-4, against e · ω̇₁ · 60 d ≈ −1.1e-3 from the first-order turning alone, is the second-order part's own signature.
+
+**The controls are printed, not judged.** At 51.6° and 98° the perigee turns by 2.9 rad (51.6°) and 2.2 rad (98°) in 60 days. The first-order offset between revolution-averaged osculating elements and mean elements depends on cos 2ω, and so it turns as well. In e that offset is of the order (J2/2)(R/p)² · e · Δcos 2ω ≈ 4e-5 · e · 2 ≈ 8e-6 for e = 0.1. In i it is of the order (J2/2)(R/p)² · e² · sin i cos i · Δcos 2ω ≈ 4e-6. The measured 60-day changes there are 1.1e-5 in |e| and 6.9e-6 in i: the same size. So no element's 60-day change at the controls is a well-posed pin of a second-order rate, even the eccentricity's length and the inclination, which have no first-order secular part. The orbits are kept as printed rows. At the critical inclination the perigee turns by under 0.01 rad, the offset changes by about 1 % of the change, and the check is well posed.
+
+**The Cowell side** (`make_j2second.mjs` → `j2second.json`, `z7`; 9.5 s in all):
+
+| Orbit | e cos ω | e sin ω | i, rad | a(1 − e), m | \|e\| |
+|---|---|---|---|---|---|
+| 63.4°, e 0.05, ω 45° | −3.4401e-4 (noise 5.1e-7) | 2.9825e-4 (1.2e-7) | 1.0846e-5 (3.8e-8) | +239.13 (3.84) | −3.3913e-5 (4.5e-7) |
+| 63.4°, e 0.1, ω 45° | −5.7334e-4 (5.1e-8) | 5.0119e-4 (1.6e-7) | 1.3754e-5 (1.3e-7) | +381.72 (3.85) | −5.1203e-5 (7.8e-8) |
+| 63.4°, e 0.2, ω 45° | −7.9694e-4 (3.1e-9) | 7.1318e-4 (5.5e-8) | 1.6453e-5 (7.6e-8) | +490.48 (2.24) | −5.8585e-5 (4.4e-8) |
+| 63.4°, e 0.2, ω 135° | −8.0027e-4 (2.2e-7) | −7.2502e-4 (4.0e-7) | 4.1019e-6 (7.3e-8) | −489.24 (0.45) | +5.8353e-5 (4.4e-7) |
+| 63.4°, e 0.2, ω 90° | −6.8237e-4 (1.9e-6) | −4.2031e-6 (1.4e-6) | 9.0406e-6 (2.0e-6) | −15.3 (44.3) | −3.0459e-6 (1.4e-6) |
+| control 51.6°, e 0.1 | −1.5563e-1 (1.1e-4) | −1.2317e-1 (1.4e-4) | 6.8510e-6 (1.5e-7) | −82.86 (1.83) | +1.0876e-5 (1.3e-7) |
+| control 98°, e 0.02 | −3.5422e-2 (1.6e-5) | −1.7675e-2 (3.6e-5) | −1.0507e-5 (3.8e-8) | −54.38 (9.48) | +2.2180e-6 (1.7e-6) |
+
+Judged on the critical orbits:
+- **ω 45° and 135°:** all five elements.
+- **ω 90°:** e cos ω and i. Not judged at ω 90°, each under three times its noise: e sin ω (2.9 times), a(1 − e) (0.35 times), |e| (2.1 times).
+
+The perigee radius rises 4.0 m a day at e = 0.05, 6.4 at e = 0.1 and 8.2 at e = 0.2 with ω 45°, and falls by the same at ω 135°. The reviewer's 8.12 m a day (e 0.2, ω 225°) agrees in size and sign: sin 2ω is the same at 45° and 225°.
+
+### Z8, lifetimes near the critical inclination (both methods with the field beyond J2 on)
+
+**The cases.** 100 kg, C_D 2.2, C_R 1.3, ECSS moderate (the spacecraft and activity of `critical.json`), with the areas the reviewer chose so the lifetimes fall within twelve years:
+- 63.4°, perigee 300 km, e = 0.1 with 2 m² and e = 0.2 with 8 m², each at ω 45°, 135°, 225° and 315°;
+- the long case, e = 0.2, ω 225°, 4 m² (the reviewer's 2,559.5 d);
+- 62° and 65° at e = 0.2, 8 m², ω 45° and 225°.
+
+**Bound: 3 % each, as Z1.** 3 % cannot be shown meetable before the term exists. Z0 measured the tesserals' share at e = 0.05 (0.3 to 0.4 %). For e = 0.1 and 0.2 the room is 3 % less that share (not measured again, as the brief says) less what a second-order averaged J2 leaves to the core.
+
+**The pre-check of how much of today's miss is J2's own.** Two cases are run with BOTH methods at J2 alone and drag on: e 0.1, ω 225°, 2 m², and e 0.2, ω 225°, 8 m². These are printed rows of the test, not asserted.
+
+The Cowell lifetimes (`j2second.json`, `z8`):
+
+| Case | Cowell, days | steps | run |
+|---|---|---|---|
+| e0.1-hp300-i63.4-w45-A2 | 589.885 | 531,967 | 93.0 s |
+| e0.1-hp300-i63.4-w135-A2 | 1416.553 | 1,294,948 | 209.7 s |
+| e0.1-hp300-i63.4-w225-A2 | 1467.203 | 1,337,471 | 216.3 s |
+| e0.1-hp300-i63.4-w315-A2 | 563.358 | 507,563 | 79.5 s |
+| e0.2-hp300-i63.4-w45-A8 | 506.588 | 420,641 | 62.1 s |
+| e0.2-hp300-i63.4-w135-A8 | 698.166 | 586,501 | 87.0 s |
+| e0.2-hp300-i63.4-w225-A8 | 795.904 | 668,572 | 96.2 s |
+| e0.2-hp300-i63.4-w315-A8 | 461.704 | 380,902 | 54.6 s |
+| e0.2-hp300-i63.4-w225-A4 | 2559.521 | 2,181,349 | 314.2 s |
+| e0.2-hp300-i62-w45-A8 | 623.806 | 521,519 | 75.6 s |
+| e0.2-hp300-i62-w225-A8 | 571.986 | 469,208 | 67.7 s |
+| e0.2-hp300-i65-w45-A8 | 529.763 | 443,447 | 65.5 s |
+| e0.2-hp300-i65-w225-A8 | 614.751 | 514,464 | 76.8 s |
+| e0.1-hp300-i63.4-w225-A2-j2only | 840.548 | 760,657 | 70.5 s |
+| e0.2-hp300-i63.4-w225-A8-j2only | 611.058 | 508,142 | 41.8 s |
+
+The fifteen runs took 1,620 s (27 minutes) of the core in all, with Z7's seven 60-day runs at 9.5 s. The reviewer's figures for the same cases are met to the digit printed there: 589.885, 1,467.203, 506.588, 795.904, 2,559.521, and under J2 alone 840.548 and 611.058.
+
+### Z6, the zonal rates pinned directly
+
+**What is compared.** `zonalRates(el)` of `src/astro/propagate/zonal-rates.ts` (only its signature and doc comment were read) against a quadrature written in the test:
+- Gauss's equations averaged over one revolution in 1,440 equal steps of the eccentric anomaly, weighted by dM = (1 − e cos E) dE;
+- the acceleration from the field's own evaluator `fieldAcceleration` on a coefficient set holding only the zonals of degree 3 to 20 (every other coefficient zero), less the same evaluator's central term;
+- the rates defined as the doc comment defines them: fx and fy, the forcing of (e cos ω, e sin ω) without the node's share of the perigee's turn; di = dI/dt; sNode = sin I dΩ/dt.
+
+**The orbits:** the three of Z2; perigee 300 km, e 0.3, 40°, ω 30°; perigee 300 km, e 0.7, 63.4°, ω 120°.
+
+**Bound: each rate within 1e-6 of the largest rate of the case.** Where it comes from, measured without the module:
+- the quadrature's own convergence, 1,440 against 2,880 points, is 1e-12 to 5e-12 of the largest rate;
+- the reviewer found 1e-9 between two independent routes;
+- 24 points leave 3.6e-4 to 1.0e-3 (the implementer's probe);
+- degrees 17 to 20 dropped move the rates by 2.3e-3 to 2.8e-2, which each case asserts on its own orbit (more than 1e-4).
+
+So both of the reviewer's silent breaks are caught with margins of hundreds to thousands.
+
+**What could not be done:**
+- `zonalRates` takes no coefficient set, so cases with only degree 19 or only degree 20 cannot be made. The orbits above show degrees 17 to 20 instead.
+- The closed forms (J3's long-period rates, J4's secular node and perigee rates) are left out. I cannot cite their equations exactly from a source I hold, and the brief forbids writing them from memory.
+
+### The small things
+
+- **P12's title** now says what the case tests: the mean method's zonals of degree 3 to 20 against the whole field. Its bounds and its body are unchanged.
+- **The time in "Task 5: the implementation"** carries a line with the reviewer's figures, +2.4 to +5.6 %, attributed.
+- **P7.** No case of these two files asserts "bit for bit with j3j4 off and J2 on". P7's first half is the Cowell method from an osculating state, which this design does not touch. P7's other case compares the two natures with `forces.j2` off, which the design leaves unchanged by a bit. Both say what they test, and neither needs re-stating.
+- **Everything that passes today keeps its bound:** Z1 to Z3, P1 to P7, P9 to P12. The second-order term will move every lifetime a little; a case that then fails is a finding.
+
+### The run
+
+The two test files were run once after everything above was written, against the module at `832daaf`, which has no second-order term. Nothing was adjusted. `npm run -s typecheck` is clean.
+
+**`tests/astro-propagate-short-period.test.ts`: 10 of 10 pass. Z6 passes**, as it should if the term is right: `zonalRates` is within 2.2e-13 to 3.9e-12 of the largest rate on all five orbits, against a bound of 1e-6, while degrees 17 to 20 move the rates by 2.3e-3 to 2.8e-2 there.
+
+**`tests/astro-propagate-nature.test.ts`: 11 pass and 2 fail, as expected before the term exists; P8 is a to-do; 237 s.** Everything that passed before passes with its bound unchanged: Z1 to Z3, P4 to P7, P10, P12.
+
+**Z7 fails on 13 of its 22 judged changes.** Today's mean method changes the inclination, the perigee radius and |e| by nothing at all (0 to 1e-16), so each misses by its whole change, 10 times its bound:
+- the ω 45° orbits at e 0.05, 0.1 and 0.2: i, a(1 − e) and |e|;
+- e 0.2, ω 135°: the same three;
+- e 0.2, ω 90°: i (1.54 times its bound).
+
+e cos ω and e sin ω pass today (0.43 to 0.95 of their bounds), as foreseen: the first-order turning dominates them. Not judged: e 0.2, ω 90°, e sin ω, a(1 − e) and |e|.
+
+**Z8 fails on 7 of its 13 cases:**
+
+| Case | Today |
+|---|---|
+| 63.4°, e 0.1, ω 45° | −2.73 % (passes) |
+| 63.4°, e 0.1, ω 135° | **+6.03 %** |
+| 63.4°, e 0.1, ω 225° | **−5.36 %** |
+| 63.4°, e 0.1, ω 315° | +2.34 % (passes) |
+| 63.4°, e 0.2, ω 45° | **−4.48 %** |
+| 63.4°, e 0.2, ω 135° | **+6.65 %** |
+| 63.4°, e 0.2, ω 225° | **−6.81 %** |
+| 63.4°, e 0.2, ω 315° | **+5.72 %** |
+| 63.4°, e 0.2, ω 225°, the long case | **−12.63 %** |
+| 62°, e 0.2, ω 45° / 225° | −0.93 % / +0.28 % (pass) |
+| 65°, e 0.2, ω 45° / 225° | +0.50 % / −1.02 % (pass) |
+
+**The J2-alone pre-check** (printed): e 0.1, ω 225° is −5.39 % and e 0.2, ω 225° is −3.60 %, with both methods at J2 alone. With the field beyond J2 on, the same cases miss by −5.36 % and −6.81 %. So at e = 0.1 the whole miss is J2's own. At e = 0.2 about half is J2's own as measured this way, and the rest comes with the zonals (they move the perigee, and with it what J2's second-order rate acts on).
+
+**Machine time:** the generator ran 1,640 s (Z8 1,620 s, Z7 9.5 s); the test files ran 238 s.
+
+**Ill-posed:** the controls of Z7, for the reason given above; they are printed and not judged. Nothing else.

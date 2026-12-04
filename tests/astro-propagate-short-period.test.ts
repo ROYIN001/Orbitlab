@@ -50,6 +50,8 @@ import { elementsOf, stateAt, type Elements, type V3 } from '../src/astro/propag
 import { gcrfToTemeState, propagateCowell, temeToGcrfState, type Forces } from '../src/astro/propagate/core';
 import { zeroEop } from '../src/astro/propagate/density';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
+import { fieldAcceleration, type GravityField } from '../src/astro/base/gravity';
+import { zonalRates } from '../src/astro/propagate/zonal-rates';
 import type { Jd2 } from '../src/astro/base/time';
 import nature from './fixtures/astro/propagate/nature.json';
 import p1Ideal from './fixtures/astro/propagate/p1-ideal.json';
@@ -472,6 +474,74 @@ describe('the first-order J2 theory of the mean-element fix (S20 audit follow-up
       }
     }
     console.log(`j2 at half over ${SUBSET.length} orbits: P2 ${worst.r.toExponential(2)} m, ${worst.v.toExponential(2)} m/s; P11 ${(100 * worst.p11).toFixed(3)} % of the halved local term; proportionality ${(100 * worst.lin).toFixed(1)} % of its bound`);
+  });
+
+  // ─── Task 6: the zonal rates pinned directly (Z6) ─────────────────────────────
+  // `zonalRates(el)` of src/astro/propagate/zonal-rates.ts (read: its signature and doc comment only) against a quadrature
+  // written here: Gauss's equations averaged over one revolution in 1,440 equal steps of the eccentric anomaly, weighted
+  // by dM = (1 − e cos E) dE, with the acceleration of the field's own evaluator (`fieldAcceleration`) on a coefficient
+  // set holding only the zonals of degree 3 to 20, less the same evaluator's central term. The rates, as the doc comment
+  // defines them: fx, fy the forcing of (e cos ω, e sin ω) without the node's share of the perigee's turn, di = dI/dt,
+  // sNode = sin I dΩ/dt. Bound, written before the run (PA-P-propagator.md, "Task 6"): each rate within 1e-6 of the
+  // largest rate of the case. The quadrature converges to 5e-12 of it (1,440 against 2,880 points, measured without the
+  // module); 24 points leave 3.6e-4 to 1e-3 (the implementer's probe) and degrees 17 to 20 dropped move the rates by
+  // 2.3e-3 to 2.8e-2 (measured here, in the case), so both of the reviewer's silent breaks are caught. The function takes
+  // no coefficient set, so a case with only degree 19 or only degree 20 cannot be made; instead each case asserts that
+  // its own orbit sees degrees 17 to 20 at more than 100 times the bound.
+  it('Z6: zonalRates against an independent quadrature of Gauss\'s equations, within 1e-6 of the largest rate', () => {
+    const at = (n: number, m: number) => (n * (n + 1)) / 2 + m;
+    const zonalSet = (from: number, to: number): GravityField => {
+      const c = EGM2008_20.c.map(() => 0);
+      c[0] = 1;
+      for (let n = from; n <= to; n++) c[at(n, 0)] = EGM2008_20.c[at(n, 0)];
+      return { ...EGM2008_20, c, s: EGM2008_20.s.map(() => 0) };
+    };
+    const CENTRAL = zonalSet(1, 0);
+    type Rates = { fx: number; fy: number; di: number; sNode: number };
+    const quadrature = (el: Elements, f: GravityField, N: number): Rates => {
+      const { a, e, i, raan, argp } = el;
+      const eta = Math.sqrt(1 - e * e), n = Math.sqrt(GM / a ** 3), p = a * eta * eta;
+      const cO = Math.cos(raan), sO = Math.sin(raan), cw = Math.cos(argp), sw = Math.sin(argp), ci = Math.cos(i), si = Math.sin(i);
+      const P = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si], Q = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
+      const H = [sO * si, -cO * si, ci];
+      const out = { fx: 0, fy: 0, di: 0, sNode: 0 };
+      for (let k = 0; k < N; k++) {
+        const E = (2 * Math.PI * (k + 0.5)) / N, cE = Math.cos(E), sE = Math.sin(E), r = a * (1 - e * cE);
+        const xp = a * (cE - e), yp = a * eta * sE;
+        const pos = [0, 1, 2].map((j) => xp * P[j] + yp * Q[j]);
+        const g = fieldAcceleration(f, { x: pos[0], y: pos[1], z: pos[2] }), g0 = fieldAcceleration(CENTRAL, { x: pos[0], y: pos[1], z: pos[2] });
+        const acc = [g.x - g0.x, g.y - g0.y, g.z - g0.z];
+        const rh = pos.map((x) => x / r), th = [H[1] * rh[2] - H[2] * rh[1], H[2] * rh[0] - H[0] * rh[2], H[0] * rh[1] - H[1] * rh[0]];
+        const Rr = acc[0] * rh[0] + acc[1] * rh[1] + acc[2] * rh[2], S = acc[0] * th[0] + acc[1] * th[1] + acc[2] * th[2], W = acc[0] * H[0] + acc[1] * H[1] + acc[2] * H[2];
+        const nu = Math.atan2(eta * sE, cE - e), u = argp + nu, cnu = Math.cos(nu), snu = Math.sin(nu);
+        const w = (1 - e * cE) / N, k1 = eta / (n * a);
+        out.fx += w * k1 * (Rr * Math.sin(u) + S * (cw * (cnu + cE) - sw * (1 + r / p) * snu));
+        out.fy += w * k1 * (-Rr * Math.cos(u) + S * (sw * (cnu + cE) + cw * (1 + r / p) * snu));
+        out.di += (w * r * Math.cos(u) * W) / (n * a * a * eta);
+        out.sNode += (w * r * Math.sin(u) * W) / (n * a * a * eta);
+      }
+      return out;
+    };
+    const R = 6378137;
+    const cases: [string, Elements][] = [
+      ['Z2 (a): perigee 350 km, e 0.02, 51.6°, ω 90°', { a: (R + 350e3) / 0.98, e: 0.02, i: 51.6 * DEG, raan: 0, argp: 90 * DEG, M: 0 }],
+      ['Z2 (b): perigee 300 km, e 0.05, 63.4°, ω 45°', { a: (R + 300e3) / 0.95, e: 0.05, i: 63.4 * DEG, raan: 0, argp: 45 * DEG, M: 0 }],
+      ['Z2 (c): a = R + 700 km, e 0.001, 98.19°, ω 90°', { a: R + 700e3, e: 0.001, i: 98.19 * DEG, raan: 0, argp: 90 * DEG, M: 0 }],
+      ['perigee 300 km, e 0.3, 40°, ω 30°', { a: (R + 300e3) / 0.7, e: 0.3, i: 40 * DEG, raan: 0.5, argp: 30 * DEG, M: 0 }],
+      ['perigee 300 km, e 0.7, 63.4°, ω 120°', { a: (R + 300e3) / 0.3, e: 0.7, i: 63.4 * DEG, raan: 0.5, argp: 120 * DEG, M: 0 }],
+    ];
+    const keys = ['fx', 'fy', 'di', 'sNode'] as const;
+    for (const [what, el] of cases) {
+      const ref = quadrature(el, zonalSet(3, 20), 1440);
+      const big = Math.max(...keys.map((k) => Math.abs(ref[k])));
+      const cut = quadrature(el, zonalSet(3, 16), 1440);
+      const seen = Math.max(...keys.map((k) => Math.abs(cut[k] - ref[k]))) / big;
+      expect(seen, `Z6 ${what}: degrees 17 to 20 move the rates by more than 100 times the bound`).toBeGreaterThan(1e-4);
+      const got = zonalRates(el);
+      const worst = Math.max(...keys.map((k) => Math.abs(got[k] - ref[k]))) / big;
+      console.log(`Z6 ${what}: largest rate ${big.toExponential(3)}; degrees 17-20 ${seen.toExponential(2)}; zonalRates off by ${worst.toExponential(2)} of it`);
+      for (const k of keys) expect(Math.abs(got[k] - ref[k]) / big, `Z6 ${what}: ${k}`).toBeLessThanOrEqual(1e-6);
+    }
   });
 
   it('the index exports the two conversions', () => {

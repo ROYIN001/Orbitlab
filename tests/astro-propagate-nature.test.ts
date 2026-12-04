@@ -41,6 +41,8 @@
  * - Task 5 (the zonals of degree 3 to 20 in the mean method, the owner's decision of 2026-12-03): Z1, the ten orbits
  *   near the critical inclination with e = 0.05 within 3 % of Cowell; Z2, the zonals' increments over 30 days against the
  *   Cowell core's 20×0 − 2×0; Z3, the mean semi-major axis kept within 1 m without drag; Z5, printed only.
+ * - Task 6 (J2 at second order, the ruling of 2026-12-04): Z7, the second-order changes over 60 days against the Cowell
+ *   core at 2×0; Z8, lifetimes near the critical inclination at e = 0.1 and 0.2 within 3 % of Cowell.
  *
  * Seconds, metres, metres per second, radians.
  */
@@ -53,6 +55,7 @@ import nature from './fixtures/astro/propagate/nature.json';
 import lifetimes from './fixtures/astro/propagate/lifetimes.json';
 import critical from './fixtures/astro/propagate/critical.json';
 import zonals from './fixtures/astro/propagate/zonals.json';
+import j2second from './fixtures/astro/propagate/j2second.json';
 import { ORBITS, REFERENCE_CONSTANTS, bodyOf, levelForces, referenceEop, stateOf, statesOf, timesOf, type Level } from './fixtures/astro/propagate/pf16-cases';
 
 interface Run { lifetime: number; steps: number }
@@ -219,7 +222,7 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     }
   });
 
-  it('P12: J3, the e = 0.02 orbits: mean from the osculating state against Cowell, (a) the field beyond J2 on, (b) off, within 3 % each', { timeout: 300_000 }, () => {
+  it('P12: the field beyond J2 (the mean method\'s zonals of degree 3 to 20 against the whole field), the e = 0.02 orbits: mean from the osculating state against Cowell, (a) the field beyond J2 on, (b) off, within 3 % each', { timeout: 300_000 }, () => {
     for (const o of P12) {
       for (const [part, j3j4, ref] of [['a', true, o.cowell.full], ['b', false, o.cowell.j2!]] as const) {
         const got = run(o, 'mean', 'osculating', { j3j4 });
@@ -329,6 +332,77 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
       const ms = performance.now() - t0;
       const was = J3_ALONE[o.id];
       console.log(`Z5 ${o.id}: mean ${days(got.lifetime)} against ${was.toFixed(3)} d with J3 alone: ${got.lifetime === null ? '-' : ((got.lifetime / 86400 / was - 1) * 100).toFixed(3)} %; ${ms.toFixed(0)} ms`);
+    }
+  });
+
+  // ─── Task 6: J2 at second order (PA-P-propagator.md, "Task 6: J2 at second order and the direct pins, the checks") ───
+  // The design (the orchestrating session's ruling of 2026-12-04): with `forces.j2` on, the mean method also carries
+  // J2's second-order averaged rates of the eccentricity vector, the inclination, the node and the perigee; no rate of
+  // the semi-major axis; with `forces.j2` off nothing changes. The Cowell side is j2second.json (make_j2second.mjs, the
+  // core alone). Every bound was written in the report before the module was run against it.
+
+  // Z7: the rates, drag-free, J2 alone: the Cowell core at 2×0 against the mean method with j2 on and j3j4 off. The
+  // CHANGE over 60 days from the first-revolution average to the last-revolution average (Cowell; the osculating
+  // elements averaged over 96 instants), against the mean method's change over the same span (T/2 to 60 d − T/2), of
+  // e cos ω, e sin ω, i, the perigee radius a(1 − e) and the eccentricity's length |e|. Judged on the five orbits at
+  // the critical inclination: max(10 % of the change, 3 × its noise), the noise the change of the Cowell change when
+  // both windows move forward a quarter revolution; a change under three times its noise is not judged and is named.
+  // The two controls away from the critical inclination are printed, not judged: there the perigee turns by more than a
+  // radian in 60 days, and the first-order offset between revolution-averaged and mean elements turns with it, of the
+  // size of the second-order changes themselves (the report gives the estimate), so no element's 60-day change there
+  // is a well-posed pin.
+  it('Z7: J2\'s second-order rates over 60 days, the mean method against the Cowell core at 2×0', { timeout: 300_000 }, () => {
+    const J = j2second as unknown as { epoch: Jd2; span: number; z7: { id: string; r0: number[]; v0: number[]; period: number; averages: Record<string, { ex: number; ey: number; i: number; rp: number }> }[] };
+    expect(J.z7.map((o) => o.id)).toEqual(['crit-e0.05-w45', 'crit-e0.1-w45', 'crit-e0.2-w45', 'crit-e0.2-w135', 'crit-e0.2-w90', 'ctrl-i51.6-e0.1-w45', 'ctrl-i98-e0.02-w45']);
+    type Q = { ex: number; ey: number; i: number; rp: number; e: number };
+    const notJudged: string[] = [];
+    for (const o of J.z7) {
+      const av = o.averages;
+      const q = (n: string): Q => ({ ...av[n], e: Math.hypot(av[n].ex, av[n].ey) });
+      const diff = (p: Q, r: Q): Q => ({ ex: p.ex - r.ex, ey: p.ey - r.ey, i: p.i - r.i, rp: p.rp - r.rp, e: p.e - r.e });
+      const cow = diff(q('last'), q('first')), moved = diff(q('last+'), q('first+'));
+      const T = o.period;
+      const endAt = (t: number): Q => {
+        const res = propagate(v3(o.r0), v3(o.v0), J.epoch, {
+          method: 'mean', state: 'osculating', duration: t, samples: 30, spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
+          forces: { j2: true, j3j4: false, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+        });
+        const s = res.samples[res.samples.length - 1];
+        expect(Math.abs(s.t - t), `Z7 ${o.id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
+        return { ex: s.e * Math.cos(s.argp), ey: s.e * Math.sin(s.argp), i: s.i, rp: s.a * (1 - s.e), e: s.e };
+      };
+      const mean = diff(endAt(J.span - T / 2), endAt(T / 2));
+      const judged = o.id.startsWith('crit-');
+      for (const k of ['ex', 'ey', 'i', 'rp', 'e'] as const) {
+        const noise = Math.abs(cow[k] - moved[k]);
+        const seen = Math.abs(cow[k]) >= 3 * noise;
+        const bound = Math.max(0.1 * Math.abs(cow[k]), 3 * noise);
+        const ratio = Math.abs(mean[k] - cow[k]) / bound;
+        console.log(`Z7 ${o.id} ${k}: Cowell ${cow[k].toExponential(4)} (noise ${noise.toExponential(2)}), mean ${mean[k].toExponential(4)}; ${judged ? (seen ? `ratio to the bound ${ratio.toFixed(3)}` : 'not judged (under three times its noise)') : 'control, printed'}`);
+        if (!judged) continue;
+        if (!seen) { notJudged.push(`${o.id} ${k}`); continue; }
+        expect.soft(Math.abs(mean[k] - cow[k]), `Z7 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
+      }
+    }
+    console.log(`Z7: not judged (under three times the noise): ${notJudged.length ? notJudged.join(', ') : 'none'}`);
+  });
+
+  // Z8: lifetimes near the critical inclination at e = 0.1 and 0.2, both methods with the field beyond J2 on, 100 kg,
+  // C_D 2.2, ECSS moderate, the areas the reviewer chose for 0.5 to 7 years: within 3 % each, as Z1. The two J2-alone
+  // rows are the pre-check of how much of today's miss is J2's own: printed, not asserted.
+  it('Z8: the mean method near the critical inclination at e = 0.1 and 0.2, against the Cowell method, within 3 %', { timeout: 300_000 }, () => {
+    const J = j2second as unknown as { epoch: Jd2; duration: number; z8: { id: string; j3j4: boolean; spacecraft: Orbit['spacecraft']; r0: number[]; v0: number[]; cowell: { lifetime: number | null } }[] };
+    expect(J.z8).toHaveLength(15);
+    for (const o of J.z8) {
+      expect(o.cowell.lifetime, `Z8 ${o.id}: Cowell comes down`).not.toBeNull();
+      const res = propagate(v3(o.r0), v3(o.v0), J.epoch, {
+        method: 'mean', state: 'osculating', duration: J.duration, spacecraft: { ...o.spacecraft },
+        forces: { j2: true, j3j4: o.j3j4, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
+      });
+      const off = res.lifetime === null ? Number.NaN : res.lifetime / o.cowell.lifetime! - 1;
+      console.log(`Z8 ${o.id}${o.j3j4 ? '' : ' (J2 alone, printed)'}: Cowell ${days(o.cowell.lifetime)}, mean ${days(res.lifetime)}: ${(100 * off).toFixed(2)} %`);
+      if (!o.j3j4) continue;
+      expect.soft(Math.abs(off), `Z8 ${o.id}`).toBeLessThanOrEqual(0.03);
     }
   });
 
