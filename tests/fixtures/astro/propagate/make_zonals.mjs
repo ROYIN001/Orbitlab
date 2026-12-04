@@ -5,7 +5,7 @@
 // How it is run, from the repository's root (node_modules present):
 //   node tests/fixtures/astro/propagate/make_zonals.mjs
 // It bundles the core of src/astro/propagate with the repository's rolldown, as make_nature.mjs does. About
-// half an hour. Nothing is random.
+// fifteen minutes, or one with --z2-only, which keeps Z0 (and its commit) from the present zonals.json. Nothing is random.
 //
 // What it does:
 //   Z0 (pre-check, printed and stored): the critical orbit of critical.json (perigee 300 km, e = 0.05, 63.4°, perigee
@@ -54,10 +54,12 @@ const critical = JSON.parse(readFileSync(resolve(here, 'critical.json'), 'utf8')
 const toGcrf = (r, v, ep) => app.temeToGcrfState({ r: { x: r[0], y: r[1], z: r[2] }, v: { x: v[0], y: v[1], z: v[2] } }, ep, app.zeroEop);
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 
-// ---- Z0
+// ---- Z0 (with --z2-only, kept from the present zonals.json with its commit)
+const Z2_ONLY = process.argv.includes('--z2-only');
+const previous = Z2_ONLY ? JSON.parse(readFileSync(resolve(here, 'zonals.json'), 'utf8')) : null;
 const CUTS = [[2, 0], [3, 0], [5, 0], [7, 0], [20, 0], [20, 20]];
-const z0 = [];
-for (const wDeg of [45, 225]) {
+const z0 = previous ? previous.z0 : [];
+for (const wDeg of previous ? [] : [45, 225]) {
   const o = critical.orbits.find((x) => x.id === `e0.05-hp300-i63.4-w${wDeg}`);
   const sc = critical.spacecraft;
   const start = toGcrf(o.r0, o.v0, critical.epoch);
@@ -94,8 +96,10 @@ for (const o of Z2) {
   const T = 2 * Math.PI * Math.sqrt(o.elements.a ** 3 / GM);
   const averages = {};
   for (const degree of [20, 2]) {
-    for (const [name, shift] of [['end', 0], ['quarter', T / 4]]) {
-      const times = Array.from({ length: N }, (_, k) => END - shift - T + (k * T) / N);
+    // windows of one revolution: the last (ending at 30 days) and the first (from the start), and each moved
+    // forward by a quarter revolution for the noise ('end+', 'first+'); 'quarter' (the last moved back) as before
+    for (const [name, from] of [['end', END - T], ['quarter', END - T - T / 4], ['first', 0], ['end+', END - T + T / 4], ['first+', T / 4]]) {
+      const times = Array.from({ length: N }, (_, k) => from + (k * T) / N);
       const start = toGcrf(r0, v0, EPOCH);
       let sn = 0, si = 0, sx = 0, sy = 0, n0 = null;
       const t0 = performance.now();
@@ -117,14 +121,17 @@ for (const o of Z2) {
     const p = averages[`20x0 ${name}`], q = averages[`2x0 ${name}`];
     return { node: wrap(p.node - q.node), i: p.i - q.i, ex: p.ex - q.ex, ey: p.ey - q.ey };
   };
-  const e0 = inc('end'), e1 = inc('quarter');
-  for (const k of ['node', 'i', 'ex', 'ey']) console.log(`Z2 ${o.id} ${k}: increment ${e0[k].toExponential(4)}, noise ${Math.abs(e0[k] - e1[k]).toExponential(2)} (${(Math.abs(e0[k]) / Math.abs(e0[k] - e1[k])).toFixed(0)} times)`);
+  const e0 = inc('end'), e1 = inc('quarter'), f0 = inc('first'), e2 = inc('end+'), f2 = inc('first+');
+  for (const k of ['node', 'i', 'ex', 'ey']) {
+    const change = e0[k] - f0[k], noise = Math.abs(change - (e2[k] - f2[k]));
+    console.log(`Z2 ${o.id} ${k}: last-revolution increment ${e0[k].toExponential(4)}, first-revolution ${f0[k].toExponential(4)}; change ${change.toExponential(4)}, noise ${noise.toExponential(2)} (${(Math.abs(change) / noise).toFixed(0)} times)`);
+  }
   z2.push({ id: o.id, elements: o.elements, r0, v0, period: T, averages });
 }
 
 const file = {
-  about: 'The Cowell side of PA-P Task 5 (docs/development/reports/PA-P-propagator.md, "Task 5: the zonals beyond J2, the checks"), written by make_zonals.mjs beside this file with the Cowell core alone at commit `base`. `z0`: the critical orbit\'s lifetime (s) with the field cut at degree × order, NRLMSISE-00 drag, stop at the core\'s re-entry line (`seconds` wall time). `z2`: three drag-free orbits from the Kepler state `r0`, `v0` of `elements` (TEME of `epoch`), the osculating node (unwrapped), i, e cos ω and e sin ω averaged over 96 instants of one revolution of `period` s ending at 30 days (`end`) or a quarter revolution earlier (`quarter`), with the field at 20×0 and at 2×0.',
-  base, epoch: EPOCH, z0, z2,
+  about: 'The Cowell side of PA-P Task 5 (docs/development/reports/PA-P-propagator.md, "Task 5: the zonals beyond J2, the checks"), written by make_zonals.mjs beside this file with the Cowell core alone at commit `base`. `z0`: the critical orbit\'s lifetime (s) with the field cut at degree × order, NRLMSISE-00 drag, stop at the core\'s re-entry line (`seconds` wall time). `z2`: three drag-free orbits from the Kepler state `r0`, `v0` of `elements` (TEME of `epoch`), the osculating node (unwrapped), i, e cos ω and e sin ω averaged over 96 instants of one revolution of `period` s ending at 30 days (`end`) or a quarter revolution earlier (`quarter`), starting at 0 (`first`), and the last and first moved forward by a quarter revolution (`end+`, `first+`), with the field at 20×0 and at 2×0. Z2 as amended on 2026-12-04 compares the change from `first` to `end`, its noise from `first+` to `end+`.',
+  base: previous ? previous.base : base, baseZ2: base, epoch: EPOCH, z0, z2,
 };
 writeFileSync(resolve(here, 'zonals.json'), JSON.stringify(file, null, 1) + '\n');
-console.log(`wrote zonals.json, base ${base}`);
+console.log(`wrote zonals.json, base of z0 ${file.base}, of z2 ${base}`);

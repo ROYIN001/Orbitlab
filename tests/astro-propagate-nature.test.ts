@@ -254,14 +254,18 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
     }
   });
 
-  // Z2: the zonals by differences. Over 30 days without drag, the mean method's [j3j4 on − j3j4 off] in the node, i,
-  // e cos ω and e sin ω at its last sample (t = 30 d), against the Cowell core's [20×0 − 2×0] in the same elements
-  // averaged over the last revolution (zonals.json): J2's own terms cancel in each difference. Per increment:
-  // max(10 % of the Cowell increment, 3 × its noise), the noise the change of the Cowell increment when the averaging
-  // window is moved back a quarter revolution. An increment under three times its noise is not judged, and named.
+  // Z2: the zonals by differences, as amended on 2026-12-04 after a result was seen (the orchestrating session's ruling;
+  // PA-P-propagator.md, "Task 5: Z2 amended to compare changes"): CHANGES, not the epoch offset that the zonals'
+  // short-period terms put between osculating and averaged elements. Over 30 days without drag, the Cowell core's
+  // [20×0 − 2×0] in the node, i, e cos ω and e sin ω, of (the average over the last revolution − the average over the
+  // first revolution) (zonals.json), against the mean method's [j3j4 on − j3j4 off] of (the elements at 30 d − T/2 −
+  // the elements at T/2): the same span, centre of the first revolution to centre of the last. J2's own terms cancel in
+  // each difference. Per increment: max(10 % of the Cowell change, 3 × its noise), the noise the change of the Cowell
+  // change when both windows are moved forward a quarter revolution. An increment under three times its noise is not
+  // judged, and named.
   // Z3, on the same runs: the force is conservative, so the mean semi-major axis after 30 days equals its start within 1 m.
   it('Z2 and Z3: the zonals by differences over 30 days, and the semi-major axis kept', { timeout: 300_000 }, () => {
-    const Z = zonals as unknown as { epoch: Jd2; z2: { id: string; r0: number[]; v0: number[]; averages: Record<string, { node: number; i: number; ex: number; ey: number }> }[] };
+    const Z = zonals as unknown as { epoch: Jd2; z2: { id: string; r0: number[]; v0: number[]; period: number; averages: Record<string, { node: number; i: number; ex: number; ey: number }> }[] };
     expect(Z.z2.map((o) => o.id)).toEqual(['e0.02-hp350-i51.6-w90', 'e0.05-hp300-i63.4-w45', 'e0.001-a700-i98.19-w90']);
     const END = 30 * 86400;
     const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
@@ -271,26 +275,38 @@ describe('the state\'s nature and the mean-element fix (S20 audit follow-up §3.
         const p = o.averages[`20x0 ${name}`], q = o.averages[`2x0 ${name}`];
         return { node: wrap(p.node - q.node), i: p.i - q.i, ex: p.ex - q.ex, ey: p.ey - q.ey };
       };
-      const cow = inc('end'), moved = inc('quarter');
-      const meanRun = (j3j4: boolean) => propagate(v3(o.r0), v3(o.v0), Z.epoch, {
-        method: 'mean', state: 'osculating', duration: END, samples: 30,
+      const change = (last: string, first: string) => {
+        const p = inc(last), q = inc(first);
+        return { node: p.node - q.node, i: p.i - q.i, ex: p.ex - q.ex, ey: p.ey - q.ey };
+      };
+      const cow = change('end', 'first'), moved = change('end+', 'first+');
+      const T = o.period;
+      const meanRun = (j3j4: boolean, duration: number) => propagate(v3(o.r0), v3(o.v0), Z.epoch, {
+        method: 'mean', state: 'osculating', duration, samples: 30,
         forces: { j2: true, j3j4, drag: false, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate },
         spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
       });
-      const endOf = (res: PropagationResult) => {
+      const endOf = (res: PropagationResult, t: number) => {
         const last = res.samples[res.samples.length - 1];
-        expect(last.t, `Z2 ${o.id}: the last sample is at 30 days`).toBe(END);
+        expect(Math.abs(last.t - t), `Z2 ${o.id}: the last sample is at ${t} s`).toBeLessThanOrEqual(1e-6);
         return { node: last.raan, i: last.i, ex: last.e * Math.cos(last.argp), ey: last.e * Math.sin(last.argp) };
       };
-      const onRun = meanRun(true), on = endOf(onRun), off = endOf(meanRun(false));
+      // the mean method over the Cowell change's span: from T/2 to 30 d − T/2
+      const at = (j3j4: boolean) => {
+        const a = endOf(meanRun(j3j4, T / 2), T / 2), b = endOf(meanRun(j3j4, END - T / 2), END - T / 2);
+        return { node: wrap(b.node - a.node), i: b.i - a.i, ex: b.ex - a.ex, ey: b.ey - a.ey };
+      };
+      const on = at(true), off = at(false);
       const mean = { node: wrap(on.node - off.node), i: on.i - off.i, ex: on.ex - off.ex, ey: on.ey - off.ey };
+      const onRun = meanRun(true, END);
       for (const k of ['node', 'i', 'ex', 'ey'] as const) {
         const noise = Math.abs(cow[k] - moved[k]);
         const seen = Math.abs(cow[k]) >= 3 * noise;
         const bound = Math.max(0.1 * Math.abs(cow[k]), 3 * noise);
         console.log(`Z2 ${o.id} ${k}: Cowell ${cow[k].toExponential(4)} (noise ${noise.toExponential(2)}${seen ? '' : ', not judged'}), mean ${mean[k].toExponential(4)}: ${(mean[k] - cow[k]).toExponential(3)} against ${bound.toExponential(2)}`);
         if (!seen) { notJudged.push(`${o.id} ${k}`); continue; }
-        expect.soft(Math.abs(mean[k] - cow[k]), `Z2 ${o.id}: increment of ${k}`).toBeLessThanOrEqual(bound);
+        console.log(`Z2 ${o.id} ${k}: ratio to the bound ${(Math.abs(mean[k] - cow[k]) / bound).toFixed(3)}`);
+        expect.soft(Math.abs(mean[k] - cow[k]), `Z2 ${o.id}: change of ${k}`).toBeLessThanOrEqual(bound);
       }
       // Z3
       const da = onRun.samples[onRun.samples.length - 1].a - onRun.samples[0].a;

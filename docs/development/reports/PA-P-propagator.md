@@ -1289,3 +1289,62 @@ Not judged (under three times the noise): none. Before this task ten of the twel
 - Orbits with e above 0.05 were not compared with the Cowell method under the zonals; the quadrature is exact there, the first-order theory was not checked there.
 - Only the two test files of the brief, the typecheck and the scratch probes were run. `tests/astro-propagate-mean.test.ts` and the other files that pin lifetimes were not run or touched, nor `tests/architecture.test.ts`, nor the change-map's closure test (the new file imports `../base/egm2008-20` and the `Elements` type of `./elements`, as `short-period.ts` does).
 - The break tests of Task 2 were not repeated for the new term (a wrong sign of the forcing fails Z2 by construction; it was not shown by a run).
+
+## Task 5: Z2 amended to compare changes
+
+> **This is an amendment made AFTER a result was seen.** It is the orchestrating session's ruling of 2026-12-04, and the independent reviewer rules on it.
+>
+> **What was seen.** The implementation at `7f03ecf` passed Z1 (worst −1.88 %), Z3 and eleven of Z2's twelve increments. It stopped, as its stop rule says, on the inclination of orbit (c): Cowell side +1.2717e-7 rad, mean method −2.7106e-7.
+>
+> **The implementer's evidence, from the Cowell core alone:** the Cowell side [20×0 − 2×0, averaged over the last revolution] already holds about +3.95e-7 rad in the first revolution. The two Cowell runs start from one osculating state, so their revolution-averaged elements differ from the start by the zonals' own short-period term (first-order prediction +3.932e-7). That is an offset at the epoch, not a rate.
+>
+> **The ruling.** No first-order mean method that starts both of its variants from one state can or should reproduce that offset as a secular change. The design is not extended by a short-period conversion for the zonals beyond J2: the offset is 4e-7 rad, under 3 m, far below anything the lifetime sees. Z2 is amended, for all twelve increments alike and not only the one that failed, to compare **changes**: the Cowell side from the first revolution to the last, the mean method from the matching start to the matching end.
+>
+> **Why the bound is not loosened by it.** The bound rule is unchanged: max(10 % of the increment, 3 × the Cowell side's noise). Removing a constant present in both of the Cowell side's windows takes away what the check never meant to measure. Every other increment stays as large, and each comparison stays as tight relative to its size, as before. An increment that passed before and now fails is reported as a finding.
+
+**Verified independently, with the Cowell core alone** (`make_zonals.mjs --z2-only`, at `7f03ecf`; 27 s). On orbit (c), the [20×0 − 2×0] inclination averaged over the first revolution is **+3.9484e-7 rad** (the implementer had +3.948e-7). From the first revolution to the last it changes by **−2.6767e-7 rad** (the implementer had −2.676e-7). The offset is confirmed. Z0's lifetimes and their commit `0d6ed6a` are kept unchanged in the file.
+
+**The amended Z2.**
+- **Cowell side:** [20×0 − 2×0] of (the average over the last revolution − the average over the first revolution), each average over 96 instants of one revolution. The change spans the centre of the first revolution, T/2, to the centre of the last, 30 d − T/2.
+- **Mean side:** [j3j4 on − off] of (the elements at 30 d − T/2 − the elements at T/2). It is given exactly the same span, from the last sample of two runs of the mean method, one to T/2 and one to 30 d − T/2.
+- **Noise:** the change of the Cowell change when both windows are moved forward a quarter revolution (the same span).
+- **Bound, per increment:** max(10 % of the change, 3 × its noise). An increment under three times its noise is not judged, and is named.
+
+The Cowell side, written here before the module was run against it:
+
+| Orbit | Element | Change | Noise | Times the noise | Bound |
+|---|---|---|---|---|---|
+| (a) e = 0.02, 51.6° | node, rad | 1.9221e-3 | 1.3e-7 | 14,457 | 1.92e-4 |
+|  | i, rad | 1.8712e-5 | 1.0e-8 | 1,848 | 1.87e-6 |
+|  | e cos ω | 8.6477e-4 | 1.4e-6 | 637 | 8.65e-5 |
+|  | e sin ω | 1.2780e-3 | 9.4e-7 | 1,365 | 1.28e-4 |
+| (b) critical, ω 45° | node, rad | 1.8041e-3 | 7.7e-8 | 23,428 | 1.80e-4 |
+|  | i, rad | −7.9164e-6 | 4.3e-9 | 1,852 | 7.92e-7 |
+|  | e cos ω | 5.0678e-4 | 5.4e-9 | 94,436 | 5.07e-5 |
+|  | e sin ω | −6.8912e-5 | 1.4e-9 | 48,654 | 6.89e-6 |
+| (c) 700 km, 98.19° | node, rad | −1.0515e-3 | 2.9e-8 | 36,586 | 1.05e-4 |
+|  | i, rad | −2.6767e-7 | 5.6e-9 | 48 | 2.68e-8 |
+|  | e cos ω | −1.1755e-3 | 1.4e-6 | 848 | 1.18e-4 |
+|  | e sin ω | 1.2374e-3 | 1.1e-6 | 1,091 | 1.24e-4 |
+
+All twelve are judged. Against the first form, the first-revolution offsets are 0.1 % to 3 % of the change, except (b)'s inclination (7 %), (b)'s e sin ω (3 %) and (c)'s inclination (147 %).
+
+### The run
+
+The two test files were run once after the table above was written, against the module at `7f03ecf`. Nothing was adjusted. `npm run -s typecheck` is clean.
+
+**`tests/astro-propagate-short-period.test.ts`: 9 of 9 pass.**
+
+**`tests/astro-propagate-nature.test.ts`: 11 of 11 pass** (P8 is a to-do), in 238 s.
+
+**Z2, amended: all twelve changes are inside their bounds, and none is left unjudged.** The miss, with its ratio to the bound in brackets:
+
+| Orbit | node | i | e cos ω | e sin ω |
+|---|---|---|---|---|
+| (a) | −9.5e-6 (0.050) | 3.8e-8 (0.020) | 1.7e-6 (0.020) | −1.2e-6 (0.009) |
+| (b) | −1.7e-5 (0.093) | 2.9e-8 (0.037) | −2.0e-6 (0.039) | 3.8e-7 (0.055) |
+| (c) | −1.3e-5 (0.125) | −2.9e-9 (0.108) | 5.3e-6 (0.045) | −4.3e-6 (0.035) |
+
+(c)'s inclination, the case that stopped the implementer, now changes by −2.7058e-7 in the mean method against the Cowell core's −2.6767e-7: 1.1 % apart. No increment that passed in the first form fails now.
+
+**Z1, all ten pass:** 60° −0.13 / +0.54 %, 62° −0.55 / +0.45 %, 63.4° −1.05 / −1.88 %, 65° −0.58 / −0.06 %, 67° +0.25 / +0.05 % (ω 45° / ω 225°). **Z3:** 0 m on all three orbits.
