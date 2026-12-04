@@ -2011,3 +2011,163 @@ The equatorial orbit is not judged. The frame's term cancelled on all four judge
 - Not judged: i at ω 0°; e sin ω, |e| and i at ω 90°.
 
 **Machine time:** the generator ran 628 s of wall time (about 2,100 s of core time on four processes), the probes about 1 minute, the two test files 260 s.
+
+## Task 7: the implementation
+
+> The implementer's part of Task 7, on 2026-12-04, on `claude/s20-pa-p-s1` over the reference author's `ce8e0e7`. Nothing under `tests/` was edited and nothing was fitted to an expected value. **Z9 passes on its four judged orbits and Z8 on all fourteen lifetimes; no stop rule was met.** One case fails, as it did before this task: Z10 (b)'s two changes at ω 0° (1.073 times their bound). I examined it as asked: **no rate is missing**; the fixture's averaging window is not one revolution at e = 0.4. The evidence is in "Z10 (b), examined" below, and I changed nothing for it.
+
+### What was built
+
+One file, `src/astro/propagate/front.ts` (49 lines added, 21 removed). No new file, no new force, no new switch.
+
+- **`dragRates`** takes from each of the samples it already has (the drag acceleration at its 24 or 36 points; no further call of the atmosphere) three more averages, by Gauss's equations on the mean ellipse. With S, T and N the drag along the radius, across it in the plane and along the orbit's normal, θ the argument of latitude, p = a(1 − e²) and h = √(GM p):
+  - `di` = ⟨r cos θ N / h⟩, the rate of the inclination;
+  - `sNode` = ⟨r sin θ N / h⟩, sin I dΩ/dt;
+  - `eTurn` = ⟨[−p cos ν S + (p + r) sin ν T] / h⟩, the rate of the eccentricity vector at right angles to the direction ω gives it (e dω/dt without the node's share).
+  - It still returns `da` and `de`, from the same lines as before. The two callers outside the method (`ballistic.ts`, `disposal.ts`) read `da` only.
+- **Regular forms.** N is the drag along (sin I sin Ω, −sin I cos Ω, cos I), which is defined at every inclination, and nothing is divided by sin I: `advance` already carries `di` and `sNode` through the inclination vector where sin I is small. Nothing is divided by e: on a circle `eTurn` is the rate along the direction ω + 90°, and `de` (as before) the rate along ω, so together they are the whole forcing of the vector.
+- **`meanRates`** adds them whenever `forces.drag` is on, with J2 on or off: `di` and `sNode` beside the zonals', and `eTurn` as a forcing (−sin ω, cos ω) · `eTurn` of (e cos ω, e sin ω). `advance` is the same code: it gives the perigee the node's share (−cos I times the node's turn) for drag as it does for the zonals. Only comments changed there.
+- With J2 on the samples stay where `radiusShortPeriod` puts them; the wind is the same (air turning with the Earth at the base's rate).
+
+### The rates of the size and shape are unchanged (scratch comparison with `ce8e0e7`)
+
+- `dragRates(...).da` and `.de` against the commit before, on nine orbits with J2 on and off: **18 of 18 calls equal in every bit**. The orbits: 400 km at 51.6° and at 0°, 500 km at 98°, 350 km at 90°, the long case's orbit, perigee 250 km with e 0.05 at 28.5°, a transfer orbit (perigee 200 km, e 0.73, 27°), 179.5° with e 0.02, and i = 1e-9 rad.
+- The mean method with drag off, 48 runs (six orbits, J2 on and off, `j3j4` on and off, both natures): equal to the commit before in every sample.
+- Drag on, above the atmosphere (2,500 km): equal in every sample.
+
+### The new rates against an independent route
+
+The same averages formed as vectors in space, with no split along the radius and no Gauss equations: the torque r × a (whose part across the normal turns the plane) and the rate of the eccentricity vector, μ ė = a × h + v × (r × a). First at the method's own points, which checks the formulas; then at 4,000 even points of the eccentric anomaly, which shows what the method's 24 or 36 points leave. Rates per day, for 100 kg, 1 m² and C_D 2.2 at the fixtures' epoch; J2 on.
+
+| Orbit | `di` | `sNode` | `eTurn` | vector route, same points | 4,000 points: `di`, `sNode`, `eTurn` |
+|---|---|---|---|---|---|
+| 400 km circle, 51.6° | −7.6399e-7 | 2.8029e-8 | 2.4018e-6 | 2.4e-15 | −7.6399e-7, 2.8029e-8, 2.4018e-6 |
+| 500 km circle, 98° | −1.9103e-7 | 4.9599e-10 | −1.2564e-7 | 3.3e-15 | −1.9103e-7, 4.9599e-10, −1.2564e-7 |
+| 350 km circle, 90° | −2.0402e-6 | 1.1887e-9 | −2.7866e-7 | 2.5e-15 | −2.0402e-6, 1.1887e-9, −2.7866e-7 |
+| the long case's orbit (e 0.2, 63.4°, ω 225°) | −2.0637e-7 | −1.8716e-7 | −1.5705e-8 | 5.2e-15 | −2.0658e-7, −1.8719e-7, −1.9802e-8 |
+| 400 km circle, 0° | 0 | 0 | 5.2697e-6 | 8.5e-16 | 0, 0, 5.2697e-6 |
+| perigee 250 km, e 0.05, 28.5° | −5.0933e-7 | 4.0885e-7 | −8.1160e-6 | 2.3e-15 | −5.0980e-7, 4.0885e-7, −8.1316e-6 |
+| transfer orbit (e 0.73, 27°) | −3.5158e-7 | 1.1791e-8 | −2.7472e-8 | 1.5e-14 | −3.5176e-7, 1.1765e-8, −3.0322e-8 |
+| e 0.02, 179.5° | −1.8386e-8 | −5.9389e-9 | 6.6542e-6 | 5.2e-15 | −1.8386e-8, −5.9390e-9, 6.6542e-6 |
+| e 0.001, i = 1e-9 rad | −6.3494e-15 | 9.2274e-17 | −3.4589e-5 | 6.5e-16 | −6.3494e-15, 9.2271e-17, −3.4589e-5 |
+
+- The fifth column is the largest difference of the three over the largest: rounding. So the three lines of `dragRates` are Gauss's equations rightly written.
+- **What the method's points leave:** nothing on the circles; on the eccentric orbits 0.1 % in `di`, and in `eTurn`, which is small there, 0.2 % (e 0.05), 9 % (the transfer orbit) and 21 % (the long case's orbit: −1.57e-8 against −1.98e-8 a day). The points are the ones the method had; the ruling adds no call of the atmosphere, so they were not changed.
+- On the exactly equatorial orbit `di` and `sNode` are exactly 0, and at 1e-9 rad they are 1e-14 and less: an ordinary point.
+- The long case's orbit: `di` is −2.06e-7 rad a day for 1 m², so −8.3e-7 a day, −0.017° a year, for the case's 4 m². Task 6's scratch figure was −8.19e-7 a day and the reviewer's −0.0177° a year.
+
+### The checks
+
+`npx vitest run tests/astro-propagate-nature.test.ts tests/astro-propagate-short-period.test.ts --disableConsoleIntercept`, once on the final code: **25 pass, 1 fails (Z10, on (b)'s two changes at ω 0°, as before this task), P8 a to-do**; 253 s. `npm run -s typecheck` is clean.
+
+**Z9 passes: all four judged changes inside their bounds.** [drag − no drag] of the inclination's change over 60 days:
+
+| Orbit | Cowell core, rad | mean method, rad | bound | ratio to the bound | before this task |
+|---|---|---|---|---|---|
+| 400 km circle, 51.6° | −5.7826e-5 | −6.0495e-5 | 1.37e-5 | **0.195** | 4.2 |
+| 500 km circle, 98° | −6.0735e-5 | −5.8519e-5 | 6.07e-6 | **0.365** | 10.0 |
+| 350 km circle, 90° | −8.9740e-5 | −9.7474e-5 | 1.83e-5 | **0.422** | 4.9 |
+| the long case's orbit | −5.6176e-5 | −6.3118e-5 | 1.06e-5 | **0.652** | 5.3 |
+| 400 km circle, 0° | +5.3e-7 | −4.3e-7 | — | not judged | not judged |
+
+- The mean method is 5 %, 9 % and 12 % above the core on three orbits and 4 % under it on the fourth; the core's own noise is 8 %, 1 %, 7 % and 6 % of the change. The largest, 12 % on the long case's orbit, is not the quadrature (0.1 % in `di` there, above).
+- The frame's term cancels on all four (asserted by the test).
+- Printed, not judged, [drag − no drag] of the node, core against mean: −3.727e-2 / −3.723e-2, 5.990e-3 / 5.937e-3, −3.812e-4 / −3.887e-4, −1.787e-2 / −1.786e-2 rad. Almost all of it is the node's rate changing as the orbit shrinks, as the checks' section says.
+- On the equatorial orbit the mean method's −4.3e-7 rad is not drag tilting an equatorial orbit: `di` is 0 at i = 0. I take it to be the zonals, which tilt the plane a little with and without drag while drag changes the size they act on; I did not examine it further, and it is not judged.
+
+**Z8 passes: all fourteen lifetimes within 3 %.** The mean method against its reference:
+
+| Case | reference, d | before this task | now |
+|---|---|---|---|
+| 63.4°, e 0.1, ω 45° | 589.885 | −0.56 % | **+0.04 %** |
+| 63.4°, e 0.1, ω 135° | 1416.553 | −2.20 % | **−0.59 %** |
+| 63.4°, e 0.1, ω 225° | 1467.203 | +1.92 % | **−0.18 %** |
+| 63.4°, e 0.1, ω 315° | 563.358 | +0.25 % | **+0.02 %** |
+| 63.4°, e 0.2, ω 45° | 506.588 | −0.42 % | **+0.30 %** |
+| 63.4°, e 0.2, ω 135° | 698.166 | +0.43 % | **+0.46 %** |
+| 63.4°, e 0.2, ω 225° | 795.904 | −1.10 % | **−0.39 %** |
+| 63.4°, e 0.2, ω 315° | 461.704 | +1.17 % | **+0.50 %** |
+| the first long case (e 0.2, ω 225°, 4 m²), against the zonals alone | 2624.192 | +14.15 % | **+0.15 %** |
+| 62°, e 0.2, ω 45° | 623.806 | +0.01 % | **+0.35 %** |
+| 62°, e 0.2, ω 225° | 571.986 | +0.56 % | **+0.30 %** |
+| 65°, e 0.2, ω 45° | 529.763 | +1.30 % | **+0.36 %** |
+| 65°, e 0.2, ω 225° | 614.751 | −0.44 % | **+0.17 %** |
+| the second long case (e 0.05, ω 225°, 0.5 m²), against the whole field | 2148.200 | +3.34 % | **−0.16 %** |
+
+- The worst is −0.59 %.
+- **The first long case against the whole field (printed, the named limit): +2.68 %** (2,628.178 d against 2,559.521 d); it was +17.03 %.
+- The J2-alone rows (printed): +0.36 % and +0.36 % (were −0.65 and −0.41).
+- These are the figures of Task 6's scratch experiment with all three rates, and of the reviewer's scratch build, to the digit printed there (+2.68 %, −0.16 %, +0.15 % against the zonals alone).
+
+**Z10.** (a) passes on all six, unchanged (it runs without drag): node 0.017, 0.034, 0.067 and perigee 0.028, 0.031, 0.152 of their bounds. (c) passes, unchanged: with J2, the field beyond it and drag off the elements do not change at all; with `j3j4` on the 30-day changes equal the test's quadrature within 2.98e-8 and 3.12e-7 of the largest (bound 1e-3). (b):
+
+| Orbit | element | fixed axis (noise) | mean method | ratio to the bound |
+|---|---|---|---|---|
+| e 0.4, ω 0° | e cos ω | −1.9674e-6 (5.62e-7) | −1.5883e-7 | **1.073 (fails)** |
+| | e sin ω | 3.2182e-4 (3.36e-7) | 3.2168e-4 | 0.004 |
+| | \|e\| | −1.8376e-6 (5.62e-7) | −2.8918e-8 | **1.073 (fails)** |
+| | i | −5.50e-7 (7.18e-7) | 6.87e-9 | not judged |
+| e 0.4, ω 90° | e cos ω | 3.2125e-4 (8.57e-7) | 3.2272e-4 | 0.046 |
+| | e sin ω, \|e\|, i | | | not judged |
+
+**Everything else passes with its bound unchanged**: Z1 (worst −0.61 %), Z2 (worst ratio 0.125), Z3 (0 m), Z6 (unchanged), Z7 (all 21, worst 0.305, unchanged: it runs without drag), P4, P5 (0.680, 0.360, 0.371, 0.226, 0.321, 0.333, 0.276 %), P6 (+0.44, +0.19, +0.09, −0.08, +0.02, +0.57, +0.19 %), P7 (bit for bit), P10 (+0.063, +0.018, +0.076, −0.075, −0.098 %; printed rows +0.057, +0.810, +0.022 %), P12, and the short-period file.
+
+### The lifetimes before and after
+
+| Case | before | after | move | against Cowell, before → after |
+|---|---|---|---|---|
+| P4 400 km, 0.5° | 135.764 d | 135.759 d | −0.00 % | +0.44 → +0.44 % |
+| P4 400 km, 28.5° | 145.196 d | 145.155 d | −0.03 % | +0.30 → +0.27 % |
+| P4 400 km, 51.6° | 160.025 d | 160.270 d | +0.15 % | +0.03 → +0.18 % |
+| P4 400 km, 98° | 153.991 d | 153.765 d | −0.15 % | −0.01 → −0.16 % |
+| P4 300 km, 51.6° | 90.651 d | 90.737 d | +0.09 % | −0.10 → −0.00 % |
+| **P4 550 km, 51.6°** | 94.949 d | 96.198 d | **+1.32 %** | **−1.21 → +0.08 %** |
+| P4 400 km, 51.6°, measured | 102.390 d | 102.599 d | +0.20 % | +0.67 → +0.88 % |
+| P12 (a) ω 0° / 90° / 270° | 380.426 / 449.328 / 411.539 d | 380.518 / 449.335 / 411.551 d | +0.02 / +0.00 / +0.00 % | −0.03, −0.29, +0.08 → −0.01, −0.28, +0.08 % |
+| P12 (b) ω 0° / 90° / 270° | 382.514 / 422.532 / 439.053 d | 382.570 / 422.681 / 439.176 d | +0.01 / +0.04 / +0.03 % | +0.03, +0.09, +0.07 → +0.05, +0.12, +0.10 % |
+| Z1 60°, ω 45° / 225° | 619.686 / 521.905 d | 620.292 / 521.920 d | +0.10 / +0.00 % | −0.15, +0.50 → −0.05, +0.50 % |
+| Z1 62°, ω 45° / 225° | 669.279 / 493.818 d | 668.916 / 493.430 d | −0.05 / −0.08 % | −0.47, +0.44 → −0.52, +0.36 % |
+| Z1 63.4°, ω 45° / 225° | 430.576 / 836.178 d | 432.778 / 828.632 d | +0.51 / −0.90 % | −0.11, +0.29 → +0.40, −0.61 % |
+| Z1 65°, ω 45° / 225° | 506.336 / 630.613 d | 506.177 / 630.933 d | −0.03 / +0.05 % | −0.47, +0.04 → −0.50, +0.09 % |
+| Z1 67°, ω 45° / 225° | 594.960 / 562.424 d | 594.782 / 562.676 d | −0.03 / +0.04 % | +0.26, +0.03 → +0.23, +0.08 % |
+
+- **The largest move is P4's 550 km circle: +1.32 %, and it lands on Cowell** (−1.21 % becomes +0.08 %; it was the worst P4 row since Task 2). It is not the plane: in a scratch copy with one rate at a time, `di` alone gives 94.946 d, `sNode` alone 94.949 d, `eTurn` alone 96.200 d. On a near-circle the old method gave the eccentricity vector only the part of drag's forcing along the direction ω happened to have; the part at right angles was missing, and with it part of the perigee's sinking where the air is thick on one side of the orbit.
+- The same holds for the other circles: the moves of +0.15 % (400 km, 51.6°) and −0.15 % (98°) are `eTurn`'s; `di` and `sNode` move them by 0.005 % and less. The reviewer foresaw +0.15 % on the 400 km case.
+- The measured-activity row moved +0.20 %; it stays the step-sensitive row (P10 prints 0.810 % for it).
+
+### The time
+
+- The 400 km, 51.6° case (bundled, plain node, the least of 15 runs after 3 warm-ups, taken three times, before and after in turn): before 302.6, 290.9, 298.3 ms (611 steps); after 303.0, 297.6, 308.1 ms (616 steps). **The least of three: 290.9 ms before, 297.6 ms after, +2.3 %**, of which 0.8 % is the five more steps.
+- `dragRates` alone, per call, the least of three: 139.8 µs before, 141.9 µs after (+1.5 %).
+
+### Z10 (b), examined: no rate is missing; the window is not one revolution
+
+**What the theory gives at ω 0°.** In Brouwer's eq. (29) the only term with g is the one in cos 2g, so the rate of G, and with it of e, carries sin 2g and is zero at g = 0. No term in the eccentricity was left out of that derivative: Task 6's probe A compared all four rates with differences of eq. (29) itself. Over the 60 days the perigee turns by 8e-4 rad, so sin 2g grows to 1.6e-3 and the rates give −2.9e-8 in |e| and −1.6e-7 in e cos ω. That is what the mean method shows (−2.89e-8, −1.59e-7).
+
+**What the fixed-axis track gives, with my own integration** (the order-8 step, J2 about z; not the fixture's code). It reproduces the fixture: −1.966e-6 for e cos ω, and −1.394e-6 with both windows moved a quarter (the fixture: −1.9674e-6 and −1.4054e-6). Then three more readings of the same track:
+
+| Reading | change of e cos ω | change of \|e\| |
+|---|---|---|
+| the fixture's window (length T), started at 0 | −1.966e-6 | −1.837e-6 |
+| the same, started at j T/8, j = 1 … 7 | +6.9e-7, −1.39e-6, −1.43e-6, +4.7e-7, +2.3e-8, −7.4e-7, +1.1e-7 | +8.2e-7, −1.26e-6, −1.30e-6, +6.0e-7, +1.5e-7, −6.1e-7, +2.4e-7 |
+| the fixture's window, each state turned to Brouwer mean elements by `meanFromOsc` first (all eight starts) | −1.58e-7 to −1.60e-7 | −2.77e-8 to −2.93e-8 |
+| a window of one revolution of the track itself (perigee to perigee, 11,657.240 s), osculating elements | −1.583e-7 (moved a quarter: −1.585e-7) | −2.886e-8 (−2.889e-8) |
+| the rates, first and second order, over that span | −1.581e-7 | −2.880e-8 |
+
+- **The cause.** The fixture's window is the Kepler period of the epoch's osculating semi-major axis, 11,686.033 s. The epoch is the perigee, where the osculating a stands 19 km above its mean (11,130.2 against 11,110.9 km), so that period is 0.25 % too long: the track's own period, perigee to perigee over 444 revolutions, is 11,657.240 s, and the window is **1.00247 revolutions**. At e = 0.4 the osculating e at perigee is 8e-4 above its mean, so a window that starts at the perigee and counts 0.25 % of a revolution twice is biased by about 2e-6. The first window starts at the perigee; the last does not.
+- **The noise is understated.** Moving both windows a quarter revolution, the fixture's measure of noise, gives 5.6e-7. Over eight starts the change runs from −1.97e-6 to +6.9e-7.
+- **With a window of exactly one revolution the track agrees with the rates** to 2e-10 in e cos ω and 6e-11 in |e| (0.1 to 0.2 % of the change), and moving the window changes nothing (2e-10). The inclination agrees too: 6.856e-9 against 6.841e-9.
+- At ω 90° it is the same: the window is 0.99655 revolutions (the track's period is 11,726.541 s); with one revolution the track gives e sin ω −1.582e-7 and |e| −2.842e-8, the rates −1.585e-7 and −2.849e-8.
+- **So nothing was changed in `j2-second.ts`.** The check's two failing changes are a property of its window at this eccentricity, and the ruling on it is the reference author's and the reviewer's. A window of one revolution of the track, or the states turned to mean elements before averaging, would make both well posed; the mean method then sits at 0.1 % of the change.
+- The same window is used in Z7, Z9 and Z10 (a). There the judged changes are 20 to 100,000 times their noise and the eccentricities are 0.2 at most; I did not re-measure their noise over eight starts.
+
+### What I did not do
+
+- No tuning: no constant, step or point count was chosen to move a lifetime or a change.
+- **`de` is as it was**, by the ruling: the part of drag along the velocity. The whole in-plane drag would change it by 1e-4 to 2.5e-4 of itself on the nine orbits above (for example −1.8252e-5 against −1.8250e-5 a day on the long case's orbit, −9.6268e-5 against −9.6292e-5 at 179.5°). That is not built.
+- The drag quadrature's points are as they were. What they leave in `eTurn` on eccentric orbits (above) was measured, not repaired.
+- Nothing for the tesserals: the first long case's +2.68 % against the whole field is the named limit of the checks' section.
+- Nothing in `j2-second.ts`, `zonal-rates.ts` or `short-period.ts`.
+- Only the two test files, the typecheck and scratch probes were run. The files that pin mean-method lifetimes move again with this task, by the amounts in the table above (the 550 km circle most), and still await the re-record; `PA-P-rerecord.md` was not touched.
+- Text a user reads was not touched: `life.methodNote` still says "J2 and drag only".
+- Edge orbits through the new rates (i = 0, 1e-9 rad, 179.5°; e = 0; the transfer orbit) were run through `dragRates` in the scratch comparison above, and the equatorial circle through the method in Z9's printed row; no test asserts them.
