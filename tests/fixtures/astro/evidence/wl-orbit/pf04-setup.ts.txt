@@ -1,0 +1,11 @@
+// W-L measurement 4m: a vitest setup file (copied to tests/wl-pf04-setup.ts by pf04-instrument.mjs). Each call of
+// the hook appends one JSON line to the file named by PF04_LOG: the test file, the test's name, the site, solved.
+import { appendFileSync } from 'node:fs';
+import { expect } from 'vitest';
+
+const log = process.env.PF04_LOG;
+(globalThis as { __pf04?: (site: string, solved: boolean) => void }).__pf04 = (site, solved) => {
+  if (!log) return;
+  const st = expect.getState();
+  appendFileSync(log, `${JSON.stringify({ file: st.testPath?.split('/tests/').pop(), test: st.currentTestName, site, solved })}\n`);
+};

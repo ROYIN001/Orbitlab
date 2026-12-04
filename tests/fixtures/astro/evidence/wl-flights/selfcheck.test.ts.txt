@@ -1,0 +1,12 @@
+// W-L 4i: the instrument sees the e >= 1 branch (a hyperbolic state, ten minutes)
+import { it, expect } from 'vitest';
+import { propagateKepler } from '../../src/physics/orbital';
+import { takeKeplerLog } from './kepler-log';
+it('instrument', () => {
+  takeKeplerLog();
+  propagateKepler({ x: 7000e3, y: 0, z: 0 }, { x: 0, y: 11.5e3, z: 0 }, 600);
+  propagateKepler({ x: 7000e3, y: 0, z: 0 }, { x: 0, y: 7.6e3, z: 0 }, 600);
+  const log = takeKeplerLog()!;
+  console.log(JSON.stringify(log));
+  expect(log.calls).toBe(2); expect(log.n).toBe(1);
+});

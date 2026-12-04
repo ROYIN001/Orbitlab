@@ -1,0 +1,374 @@
+# Output of run_all.sh on 2026-12-01 (b560f42f; main d61d9654). refs_4a.py, reintegrate_4b.py, geodesy_4f.py, nozzle_4j.py, density_4k.py, in that order.
+
+== 4a pads: groundPositionEci (sphere, catalogue latitude as geocentric) against ERFA gd2gc (WGS-84)
+pad                               lat       lon    h m |    |dr| m dRadius m  dHoriz m angle deg |   base m   appl m | pad-dir deg
+baikonur                       45.965    63.305     90 |   24058.2   11007.6   21410.7   0.1923 |  1.0e-09  1.0e-09 |    0.1923
+baikonur/site31                45.996    63.564     90 |   24062.8   11019.2   21410.0   0.1923 |  0.0e+00  0.0e+00 |    0.1923
+baikonur/site1                 45.920    63.342     90 |   24051.4   10990.8   21411.7   0.1923 |  9.6e-10  9.6e-10 |    0.1923
+plesetsk                       62.925    40.578    100 |   24254.8   16924.9   17396.6   0.1563 |  0.0e+00  0.0e+00 |    0.1563
+vostochny                      51.884   128.334    250 |   24632.1   13194.6   20821.6   0.1870 |  6.6e-10  6.6e-10 |    0.1870
+cape                           28.562   -80.577      3 |   18595.8    4856.7   17957.2   0.1613 |  0.0e+00  0.0e+00 |    0.1613
+cape/slc40                     28.562   -80.577      3 |   18595.8    4856.7   17957.2   0.1613 |  0.0e+00  0.0e+00 |    0.1613
+cape/lc5                       28.439   -80.573      3 |   18537.6    4818.5   17907.1   0.1609 |  0.0e+00  0.0e+00 |    0.1609
+ksc39a                         28.608   -80.604      3 |   18617.7    4871.2   17976.0   0.1615 |  0.0e+00  0.0e+00 |    0.1615
+vandenberg                     34.742  -120.573    100 |   21184.6    6905.7   20038.2   0.1800 |  0.0e+00  0.0e+00 |    0.1800
+wallops                        37.840   -75.470      3 |   22217.1    8005.6   20737.7   0.1863 |  0.0e+00  0.0e+00 |    0.1863
+starbase                       25.997   -97.155      5 |   17325.4    4080.8   16843.3   0.1513 |  0.0e+00  0.0e+00 |    0.1513
+kourou                          5.239   -52.768     10 |    3886.6     176.8    3882.7   0.0349 |  0.0e+00  0.0e+00 |    0.0349
+wenchang                       19.614   110.951     10 |   13718.9    2391.8   13511.3   0.1214 |  0.0e+00  0.0e+00 |    0.1214
+tanegashima                    30.400   130.970     10 |   19437.2    5441.8   18667.8   0.1677 |  0.0e+00  0.0e+00 |    0.1677
+sriharikota                    13.720    80.230     10 |    9912.8    1193.5    9841.7   0.0884 |  0.0e+00  0.0e+00 |    0.0884
+jiuquan                        40.958   100.291   1000 |   23072.1    9144.8   21197.5   0.1904 |  0.0e+00  0.0e+00 |    0.1904
+taiyuan                        38.849   111.608   1500 |   22514.1    8371.4   20913.6   0.1878 |  0.0e+00  0.0e+00 |    0.1878
+xichang                        28.246   102.027   1825 |   18445.2    4758.5   17827.5   0.1601 |  0.0e+00  0.0e+00 |    0.1601
+mahia                         -39.260   177.865     40 |   22629.5    8521.2   20977.9   0.1884 |  0.0e+00  0.0e+00 |    0.1884
+yasny                          51.094    59.842    300 |   24590.7   12906.8   20952.5   0.1882 |  0.0e+00  0.0e+00 |    0.1882
+kapustinyar                    48.567    46.295     20 |   24386.7   11975.9   21263.5   0.1910 |  0.0e+00  0.0e+00 |    0.1910
+svobodny                       51.817   128.300    200 |   24629.0   13170.2   20833.4   0.1871 |  0.0e+00  0.0e+00 |    0.1871
+palmachim                      31.884    34.680     10 |   20073.2    5930.3   19186.0   0.1724 |  0.0e+00  0.0e+00 |    0.1724
+largest |dr| 24632.1 m (vostochny), smallest 3886.6 m (kourou); largest radius error 16924.9 m; largest horizontal 21411.7 m; largest angle 0.1923 deg
+the base forward and orbit/applications forward against ERFA: at most 1.0e-09 m and 1.0e-09 m
+
+== 4a vertical: the flight's radial up (enuFrame, normalize(r)) against the ellipsoid normal at the same point (ERFA gc2gd)
+   deflection = angle between them; dh = the flight's height |r| - R_EARTH minus the WGS-84 height
+ falcon9/iss/50 (3512 ascent steps, T+0.1 to T+514.2 s)
+         T+ s  sphere km   WGS84 km      dh km    defl deg  gd lat deg
+          0.1      0.003      4.910     -4.907      0.1618     28.7238
+         21.2      1.002      5.910     -4.907      0.1618     28.7238
+         44.3      5.004      9.912     -4.908      0.1617     28.7253
+         62.2     10.001     14.910     -4.909      0.1615     28.7295
+         85.4     20.055     24.969     -4.914      0.1613     28.7448
+        125.0     50.040     54.995     -4.955      0.1611     28.8740
+        198.4    100.014    105.295     -5.281      0.1633     29.9012
+        327.6    150.036    156.173     -6.137      0.1700     32.4981
+        514.2    199.990    208.144     -8.154      0.1810     38.2472  (last ascent step)
+   over the ascent: deflection 0.1610 to 0.1810 deg; dh -8.15 to -4.91 km
+ soyuz21a/iss/50 (3364 ascent steps, T+0.1 to T+489.9 s)
+         T+ s  sphere km   WGS84 km      dh km    defl deg  gd lat deg
+          0.1      0.090     11.169    -11.079      0.1920     46.1570
+         20.1      1.007     12.086    -11.079      0.1919     46.1570
+         43.1      5.003     16.083    -11.081      0.1918     46.1603
+         58.9     10.015     21.099    -11.084      0.1917     46.1692
+         80.3     20.002     31.097    -11.095      0.1913     46.1994
+        118.5     50.089     61.242    -11.153      0.1904     46.3539
+        173.1    100.037    111.337    -11.301      0.1888     46.7494
+        245.8    150.036    161.610    -11.574      0.1870     47.4829
+        410.2    200.001    212.469    -12.468      0.1836     49.8940
+        489.9    200.003    212.880    -12.877      0.1822     51.0102  (last ascent step)
+   over the ascent: deflection 0.1822 to 0.1920 deg; dh -12.88 to -11.08 km
+ vegac/sso/50 (2500 ascent steps, T+0.2 to T+338.8 s)
+         T+ s  sphere km   WGS84 km      dh km    defl deg  gd lat deg
+          0.2      0.010      0.189     -0.179      0.0351      5.2741
+         14.3      1.004      1.183     -0.179      0.0351      5.2743
+         31.7      5.007      5.186     -0.179      0.0351      5.2784
+         44.8     10.009     10.189     -0.180      0.0351      5.2866
+         63.3     20.047     20.229     -0.182      0.0352      5.3098
+        100.9     50.085     50.276     -0.191      0.0360      5.4488
+        158.3    100.038    100.281     -0.244      0.0403      6.1540
+        221.3    150.151    150.543     -0.392      0.0505      7.8162
+        338.3    200.000    201.206     -1.206      0.0861     13.7894
+        338.8    200.004    201.215     -1.212      0.0863     13.8248  (last ascent step)
+   over the ascent: deflection 0.0351 to 0.0863 deg; dh -1.21 to -0.18 km
+
+== 4a Earth angle: the flight's theta = gmst0 + OMEGA_EARTH t and gmst(julianDate) against ERFA gmst82 (UT1) and gst00b
+case                 launch UTC                    t s | th-g82 as th-gst as gJd-g82 as |   th m@eq  gJd m@eq |    dUT1 s note
+soyuz21a/leo/50      2026-09-15T12:00:00        launch |    0.1129   -7.8837    0.1129 |       3.5       3.5 |   -0.0075 
+soyuz21a/leo/50      2026-09-15T12:00:00          30 h |    0.1368   -7.8528    0.1268 |       4.2       3.9 |   -0.0084 
+vulcan/leo/50        2026-09-15T12:00:00          8081 |    0.1148   -7.8793    0.1140 |       3.5       3.5 |   -0.0076 
+protonm/gto/50       2026-09-15T12:00:00         41134 |    0.1224   -7.8649    0.1184 |       3.8       3.7 |   -0.0079 
+soyuz21b/gto/50      2026-09-15T12:00:00         19742 |    0.1175   -7.8736    0.1156 |       3.6       3.6 |   -0.0077 
+ariane64/gto/50      2026-09-15T12:00:00          7100 |    0.1146   -7.8798    0.1141 |       3.5       3.5 |   -0.0076 
+vegac/sso/50         2026-09-15T13:50:01        launch |    0.1139   -7.8806    0.1139 |       3.5       3.5 |   -0.0076 
+vegac/sso/50         2026-09-15T13:50:01          30 h |    0.1377   -7.8531    0.1277 |       4.3       4.0 |   -0.0085 
+pslvxl/sso/50        2026-09-15T17:08:30        launch |    0.1155   -7.8759    0.1155 |       3.6       3.6 |   -0.0077 
+pslvxl/sso/50        2026-09-15T17:08:30          30 h |    0.1390   -7.8546    0.1290 |       4.3       4.0 |   -0.0086 
+angaraa5/leo/25      2026-09-15T12:00:00          8809 |    0.1150   -7.8789    0.1141 |       3.6       3.5 |   -0.0076 
+falcon9/iss/50       2026-09-16T07:28:53        launch |    0.1222   -7.8636    0.1222 |       3.8       3.8 |   -0.0081 
+falcon9/iss/50       2026-09-16T07:28:53          30 h |    0.1428   -7.8682    0.1328 |       4.4       4.1 |   -0.0088 
+soyuz21a/iss/50      2026-09-15T23:58:27        launch |    0.1190   -7.8681    0.1190 |       3.7       3.7 |   -0.0079 
+soyuz21a/iss/50      2026-09-15T23:58:27          30 h |    0.1409   -7.8598    0.1310 |       4.4       4.1 |   -0.0087 
+cases sharing a launch time (one row shown for launch and 30 h; "end" rows for flights longer than 5,000 s):
+   2026-09-15T12:00:00: 25 cases (soyuz21a/leo/50, soyuz21b/leo/50, protonm/leo/50, angaraa5/leo/50, falcon9/leo/50, falconheavy/leo/50, atlasv551/leo/50, vulcan/leo/50, ariane64/leo/50, vegac/leo/50, longmarch2d/leo/50, longmarch3be/leo/50, h2a202/leo/50, longmarch5/leo/50, h3/leo/50, pslvxl/leo/50, electron/leo/50, starship/leo/50, sputnik8k71ps/leo/50, vostok8k72k/leo/50, saturnv/leo/50, protonm/gto/50, soyuz21b/gto/50, ariane64/gto/50, angaraa5/leo/25)
+   2026-09-15T13:50:01: 1 cases (vegac/sso/50)
+   2026-09-15T17:08:30: 1 cases (pslvxl/sso/50)
+   2026-09-16T07:28:53: 1 cases (falcon9/iss/50)
+   2026-09-15T23:58:27: 1 cases (soyuz21a/iss/50)
+largest |difference| over every case and sample, arcsec: {'flight-g82': 0.1428, 'flight-gst00b': 7.8837, 'gmstJd-g82': 0.1328}
+the formula alone (gmst(jd) against gmst82(jd as UT1)): at most 1.13e-04 arcsec
+rates: OMEGA_EARTH 7.2921159000e-05 rad/s; d(gmst82)/dt at 2026 7.2921158554e-05 rad/s; difference 4.458e-13 rad/s = 0.246 m a day at the equator
+
+== 4a Sun: sunDirectionEci and the base sunState (turned by biasPrecessionNutation) against Skyfield + DE421
+over 1688 instants from 1957 to 2049 (2050 to 2100 not compared: DE421 ends in 2050):
+  app vs apparent, mean of date                max 0.00987 deg  rms 0.00309 deg  (35.5 arcsec max)
+  app vs apparent, true of date                max 0.01358 deg  rms 0.00475 deg  (48.9 arcsec max)
+  app vs apparent, TEME                        max 0.01020 deg  rms 0.00350 deg  (36.7 arcsec max)
+  base of date vs geometric, true of date      max 0.00213 deg  rms 0.00075 deg  (7.7 arcsec max)
+  base GCRF vs geometric GCRS                  max 0.00213 deg  rms 0.00075 deg  (7.7 arcsec max)
+  base of date vs apparent, true of date       max 0.00777 deg  rms 0.00588 deg  (28.0 arcsec max)
+  app vs base of date (what the swap moves)    max 0.01640 deg  rms 0.00685 deg  (59.1 arcsec max)
+  app RA - apparent RA of date (deg)           max 0.01281 deg  rms 0.00456 deg  (46.1 arcsec max)
+  named instants: angle of sunDirectionEci from the apparent Sun of date (true equator), deg; true minus mean Sun RA, minutes of time:
+    fleet LAUNCH_TIME 2026-09-15 12:00 0.00771  (mean-of-date 0.00527; base 0.00511)   true-mean -4.80 min   app RA - true RA -0.00719 deg
+    d06 2026-10-01 12:00               0.00497  (mean-of-date 0.00266; base 0.00498)   true-mean -10.35 min   app RA - true RA -0.00447 deg
+    passes 2026-09-21 00:00            0.00822  (mean-of-date 0.00573; base 0.00505)   true-mean -6.76 min   app RA - true RA -0.00756 deg
+    eclipse 2027-03-20 20:25           0.00176  (mean-of-date 0.00145; base 0.00564)   true-mean +7.43 min   app RA - true RA -0.00163 deg
+    eclipse 2027-06-21 14:11           0.00238  (mean-of-date 0.00271; base 0.00596)   true-mean +1.80 min   app RA - true RA -0.00089 deg
+    Apollo 11 1969-07-16 13:32         0.00290  (mean-of-date 0.00282; base 0.00591)   true-mean +5.97 min   app RA - true RA +0.00177 deg
+    Sputnik-1 1957-10-04 19:28         0.00265  (mean-of-date 0.00058; base 0.00582)   true-mean -11.31 min   app RA - true RA -0.00262 deg
+    vegac/sso/50 launch                0.00773  (mean-of-date 0.00529; base 0.00511)   true-mean -4.83 min   app RA - true RA -0.00721 deg
+    pslvxl/sso/50 launch               0.00777  (mean-of-date 0.00533; base 0.00510)   true-mean -4.88 min   app RA - true RA -0.00724 deg
+  sunRightAscension - meanSunRightAscension, every day of 2026 at 12:00 UTC (365 days): -4.112 to +3.550 deg (-16.4 to +14.2 min of time)
+
+== 4b falcon9/iss/50: 3851 app steps from T+0.10 s (3584 segments; half-step times off the middle by at most 4.5e-13 s)
+   mark                                                           app-cen |dr| app-cen |dv| |  J2-cen dr  J2-cen dv  E20-J2 dr  E20-E2 dr   E2-J2 dr
+                                                                             m          m/s |          m        m/s          m          m          m
+   cut-off T+158.3                                                   1.087e-08    1.304e-10 |      176.9      2.214       3.12       3.12      0.000
+   cut-off T+515.2                                                   1.111e-07    3.198e-10 |     1770.7      6.568      34.09      34.09      0.002
+   end of longest coast (2672 s, T+515 to T+3187)                    2.999e-06    3.021e-09 |    43410.6     51.068     316.91     316.84      0.079
+   end T+3190.5                                                      3.042e-06    3.115e-09 |    43483.0     51.149     317.19     317.12      0.079
+   velocity differences, m/s:   cut-off T+158.3: E20-J2 0.0393, E20-E2 0.0393, E2-J2 0.00000; cut-off T+515.2: E20-J2 0.1389, E20-E2 0.1389, E2-J2 0.00001; end of longest coast (2672 s: E20-J2 0.3903, E20-E2 0.3902, E2-J2 0.00009; end T+3190.5: E20-J2 0.3906, E20-E2 0.3905, E2-J2 0.00009
+   osculating apoapsis / periapsis radius - R_EARTH (km), inclination and node (deg) at each mark, per model:
+     cut-off T+158.3                          app 106.00/-5988.15 49.093 -0.713 | central 106.00/-5988.15 49.093 -0.713 | J2 105.86/-5988.58 49.067 -0.740 | EGM20 105.86/-5988.59 49.067 -0.740 | EGM(2,0) 105.86/-5988.58 49.067 -0.740
+     cut-off T+515.2                          app 417.62/199.82 51.638 2.194 | central 417.62/199.82 51.638 2.194 | J2 401.22/199.16 51.608 2.168 | EGM20 401.09/199.18 51.609 2.168 | EGM(2,0) 401.22/199.16 51.608 2.168
+     end of longest coast (2672 s, T+515 to T app 418.05/199.82 51.638 2.194 | central 418.05/199.82 51.638 2.194 | J2 402.80/199.33 51.611 2.005 | EGM20 402.81/199.25 51.612 2.005 | EGM(2,0) 402.80/199.33 51.611 2.005
+     end T+3190.5                             app 419.95/418.05 51.640 2.197 | central 419.95/418.05 51.640 2.197 | J2 419.36/402.66 51.614 2.009 | EGM20 419.28/402.66 51.615 2.009 | EGM(2,0) 419.36/402.66 51.614 2.009
+
+== 4b soyuz21a/iss/50: 3369 app steps from T+0.10 s (3369 segments; half-step times off the middle by at most 2.8e-14 s)
+   mark                                                           app-cen |dr| app-cen |dv| |  J2-cen dr  J2-cen dv  E20-J2 dr  E20-E2 dr   E2-J2 dr
+                                                                             m          m/s |          m        m/s          m          m          m
+   cut-off T+490.9                                                   8.451e-08    2.808e-10 |     2087.3      8.359      45.89      45.89      0.001
+   end T+491.2                                                       8.473e-08    2.808e-10 |     2089.4      8.363      45.94      45.94      0.001
+   velocity differences, m/s:   cut-off T+490.9: E20-J2 0.1819, E20-E2 0.1819, E2-J2 0.00000; end T+491.2: E20-J2 0.1820, E20-E2 0.1820, E2-J2 0.00000
+   osculating apoapsis / periapsis radius - R_EARTH (km), inclination and node (deg) at each mark, per model:
+     cut-off T+490.9                          app 418.35/200.00 51.641 3.600 | central 418.35/200.00 51.641 3.600 | J2 409.69/200.92 51.621 3.545 | EGM20 409.61/200.96 51.621 3.546 | EGM(2,0) 409.69/200.92 51.621 3.545
+     end T+491.2                              app 418.66/200.00 51.641 3.600 | central 418.66/200.00 51.641 3.600 | J2 410.00/200.92 51.621 3.545 | EGM20 409.92/200.96 51.621 3.546 | EGM(2,0) 410.00/200.92 51.621 3.545
+
+== 4b ariane64/gto/50: 6988 app steps from T+0.20 s (6383 segments; half-step times off the middle by at most 9.1e-13 s)
+   mark                                                           app-cen |dr| app-cen |dv| |  J2-cen dr  J2-cen dv  E20-J2 dr  E20-E2 dr   E2-J2 dr
+                                                                             m          m/s |          m        m/s          m          m          m
+   cut-off T+446.4                                                   4.228e-08    1.186e-10 |     1555.7      7.107      29.12      29.11      0.002
+   cut-off T+792.1                                                   3.521e-07    2.930e-10 |     5165.5     14.225      76.56      76.56      0.006
+   end of longest coast (6050 s, T+792 to T+6842)                    1.610e-06    5.971e-10 |   165942.0    197.059    1158.32    1158.10      0.223
+   cut-off T+7099.6                                                  1.713e-06    2.740e-10 |   166927.5    199.585    1102.87    1102.65      0.224
+   end T+7099.8                                                      1.713e-06    2.733e-10 |   166928.8    199.582    1102.82    1102.60      0.224
+   velocity differences, m/s:   cut-off T+446.4: E20-J2 0.1243, E20-E2 0.1242, E2-J2 0.00001; cut-off T+792.1: E20-J2 0.1558, E20-E2 0.1558, E2-J2 0.00002; end of longest coast (6050 s: E20-J2 1.3658, E20-E2 1.3655, E2-J2 0.00026; cut-off T+7099.6: E20-J2 1.3301, E20-E2 1.3299, E2-J2 0.00026; end T+7099.8: E20-J2 1.3301, E20-E2 1.3298, E2-J2 0.00026
+   osculating apoapsis / periapsis radius - R_EARTH (km), inclination and node (deg) at each mark, per model:
+     cut-off T+446.4                          app 215.90/-2682.69 5.289 40.532 | central 215.90/-2682.69 5.289 40.532 | J2 214.05/-2683.09 5.287 40.423 | EGM20 214.08/-2683.07 5.287 40.419 | EGM(2,0) 214.05/-2683.09 5.287 40.423
+     cut-off T+792.1                          app 1997.34/226.72 5.289 40.514 | central 1997.34/226.72 5.289 40.514 | J2 1993.57/225.11 5.288 40.366 | EGM20 1993.88/225.14 5.288 40.362 | EGM(2,0) 1993.57/225.11 5.288 40.366
+     end of longest coast (6050 s, T+792 to T app 1997.42/226.72 5.289 40.514 | central 1997.42/226.72 5.289 40.514 | J2 1994.16/224.74 5.287 39.999 | EGM20 1994.54/224.67 5.286 39.994 | EGM(2,0) 1994.16/224.74 5.287 39.999
+     cut-off T+7099.6                         app 35716.50/237.53 5.289 40.514 | central 35716.50/237.53 5.289 40.514 | J2 35618.59/235.11 5.286 40.059 | EGM20 35622.06/235.03 5.286 40.052 | EGM(2,0) 35618.59/235.11 5.286 40.059
+     end T+7099.8                             app 35718.22/237.53 5.289 40.514 | central 35718.22/237.53 5.289 40.514 | J2 35620.29/235.11 5.286 40.059 | EGM20 35623.76/235.03 5.286 40.052 | EGM(2,0) 35620.29/235.11 5.286 40.059
+
+== 4b vegac/sso/50: 3110 app steps from T+0.20 s (2835 segments; half-step times off the middle by at most 4.5e-13 s)
+   mark                                                           app-cen |dr| app-cen |dv| |  J2-cen dr  J2-cen dv  E20-J2 dr  E20-E2 dr   E2-J2 dr
+                                                                             m          m/s |          m        m/s          m          m          m
+   cut-off T+135.7                                                   1.119e-08    7.631e-11 |      144.1      2.118       2.90       2.90      0.000
+   cut-off T+230.5                                                   2.058e-08    9.827e-11 |      413.8      3.567       8.28       8.28      0.000
+   cut-off T+343.6                                                   5.887e-08    2.703e-10 |      913.1      5.270      18.37      18.37      0.001
+   end of longest coast (2750 s, T+344 to T+3094)                    1.877e-06    1.679e-09 |    39382.9     41.197     695.86     695.79      0.071
+   end T+3214.0                                                      2.012e-06    1.795e-09 |    41859.4     43.892     693.79     693.72      0.075
+   velocity differences, m/s:   cut-off T+135.7: E20-J2 0.0423, E20-E2 0.0423, E2-J2 0.00000; cut-off T+230.5: E20-J2 0.0713, E20-E2 0.0712, E2-J2 0.00000; cut-off T+343.6: E20-J2 0.1083, E20-E2 0.1083, E2-J2 0.00001; end of longest coast (2750 s: E20-J2 0.5893, E20-E2 0.5892, E2-J2 0.00007; end T+3214.0: E20-J2 0.6075, E20-E2 0.6074, E2-J2 0.00008
+   osculating apoapsis / periapsis radius - R_EARTH (km), inclination and node (deg) at each mark, per model:
+     cut-off T+135.7                          app 122.42/-6253.79 89.332 149.625 | central 122.42/-6253.79 89.332 149.625 | J2 122.08/-6253.86 89.332 149.624 | EGM20 122.08/-6253.86 89.332 149.625 | EGM(2,0) 122.08/-6253.86 89.332 149.624
+     cut-off T+230.5                          app 194.70/-5003.57 96.815 150.461 | central 194.70/-5003.57 96.815 150.461 | J2 193.88/-5004.15 96.816 150.461 | EGM20 193.90/-5004.17 96.816 150.461 | EGM(2,0) 193.88/-5004.15 96.816 150.461
+     cut-off T+343.6                          app 599.65/199.94 97.770 150.634 | central 599.65/199.94 97.770 150.634 | J2 594.14/199.12 97.771 150.634 | EGM20 593.99/199.13 97.771 150.634 | EGM(2,0) 594.14/199.12 97.771 150.634
+     end of longest coast (2750 s, T+344 to T app 599.99/199.94 97.770 150.634 | central 599.99/199.94 97.770 150.634 | J2 588.73/203.42 97.771 150.670 | EGM20 588.76/203.53 97.769 150.669 | EGM(2,0) 588.73/203.42 97.771 150.670
+     end T+3214.0                             app 599.42/599.31 97.787 150.640 | central 599.42/599.31 97.787 150.640 | J2 599.93/588.18 97.789 150.675 | EGM20 599.97/588.20 97.787 150.674 | EGM(2,0) 599.93/588.18 97.789 150.675
+
+
+== 4f: largest |difference| by height band, 4286 points (seeded; every latitude, both poles, the equator)
+quantity                                                           -10..0 km     0..100 km  100..1000 km 1000..2000.1 km
+forward: base ecefFromGeodetic - ERFA gd2gc, m                     1.613e-09     1.920e-09     2.134e-09     2.184e-09
+forward: applications geodeticToEcef - ERFA gd2gc, m               1.613e-09     1.920e-09     2.134e-09     2.184e-09
+forward: base - applications, m                                    0.000e+00     0.000e+00     0.000e+00     0.000e+00
+inverse: base geodeticFromEcef, latitude, m                        1.415e-09     1.415e-09     1.415e-09     1.415e-09
+inverse: base geodeticFromEcef, height, m                          1.440e-09     1.954e-09     2.387e-09     2.561e-09
+inverse: physics geodetic (2 Bowring passes), latitude, m          1.415e-09     1.415e-09     1.415e-09     1.415e-09
+inverse: physics geodetic (2 Bowring passes), height, m            1.843e-09     3.070e-09     3.376e-09     3.725e-09
+inverse: ERFA gc2gd, latitude, m                                   2.122e-09     5.659e-09     3.316e-06     1.615e-05
+inverse: ERFA gc2gd, height, m                                     1.772e-09     1.921e-09     2.328e-09     2.561e-09
+flight sphere eciToLatLon: latitude (geocentric), m                2.142e+04     2.139e+04     2.103e+04     1.841e+04
+flight sphere eciToLatLon: height |r| - R_EARTH, m                 2.138e+04     2.138e+04     2.138e+04     2.138e+04
+the round trip: base inverse of base forward, height, m            1.863e-09     2.794e-09     2.794e-09     3.725e-09
+the round trip: physics inverse of base forward, height, m         9.313e-10     3.725e-09     2.794e-09     3.725e-09
+inverse: base geodeticFromEcef, longitude, m                       2.733e-09     2.733e-09     2.829e-09     2.829e-09
+
+== ns per call (Node v22.23.5, one core shared with other work; median of 7 runs of 200,000 calls, [fastest, slowest])
+   base geodeticFromEcef                        375.9 ns  [373.8, 380.6]
+   physics geodetic (two Bowring passes)        238.0 ns  [233.7, 241.9]
+   sphere eciToLatLon                            72.8 ns  [71.4, 75.8]
+   base ecefFromGeodetic                         48.1 ns  [46.9, 53.2]
+   applications geodeticToEcef                   39.9 ns  [38.5, 41.1]
+   sphere groundPositionEci                      31.3 ns  [30.0, 32.9]
+
+== 4j: thrust per engine, kN (SL = 101,325 Pa; Lmin = the catalogue minThrottle, - where the engine has none)
+   today = engineThrust x level; parked = the branch's engineThrustAt; ref = this script, branch rule for k;
+   ref k=1 = the plain one-dimensional wall; "sep" marks a separated nozzle in the ref; dev = today / ref - 1
+engine                     vac?   Lmin    F_vac     F_SL |    today    today |   parked   parked |      ref      ref |  ref k=1  ref k=1 |     dev     dev
+                                        catalog  catalog |   SL L=1  SL Lmin |   SL L=1  SL Lmin |   SL L=1  SL Lmin |   SL L=1  SL Lmin |     L=1    Lmin
+RD-108A                           0.50    990.2    792.5 |    792.5    396.2 |    792.5    368.6 |   792.5    368.6* |   810.0*   377.9* |   +0.0%   +7.5%
+RD-107A                           0.50   1021.3    838.5 |    838.5    419.2 |    838.5    391.8 |   838.5    391.8* |   843.2*   394.2* |   +0.0%   +7.0%
+RD-0110                     vac   0.50    298.0    200.0 |    298.0    149.0 |    243.2    114.0 |   243.2*   114.0* |   243.2*   114.0* |  +22.6%  +30.7%
+RD-0124                     vac   0.50    294.3    200.0 |    294.3    147.2 |    237.9    113.2 |   237.9*   113.2* |   237.9*   113.2* |  +23.7%  +30.0%
+S5.92                       vac      -     19.9     15.0 |     19.9     19.9 |     16.2     16.2 |    16.2*    16.2* |    16.2*    16.2* |  +22.2%  +22.2%
+RD-276                            0.60   1915.0   1745.0 |   1745.0   1047.0 |   1745.0    979.0 |  1745.0    979.0  |  1745.0    979.0  |   +0.0%   +6.9%
+RD-0210/0211                         -    582.0    500.0 |    500.0    500.0 |    500.0    500.0 |   500.0    500.0  |   500.0    500.0  |   +0.0%   +0.0%
+RD-0213 + RD-0214                    -    613.8    520.0 |    520.0    520.0 |    520.0    520.0 |   520.0    520.0  |   525.4*   525.4* |   +0.0%   +0.0%
+S5.98M                      vac      -     19.6     15.0 |     19.6     19.6 |     16.0     16.0 |    16.0*    16.0* |    16.0*    16.0* |  +22.6%  +22.6%
+RD-191                            0.30   2090.0   1920.0 |   1920.0    576.0 |   1920.0    510.7 |  1920.0    510.7* |  1920.0    510.7* |   +0.0%  +12.8%
+RD-0124A                    vac      -    294.3    200.0 |    294.3    294.3 |    237.9    237.9 |   237.9*   237.9* |   237.9*   237.9* |  +23.7%  +23.7%
+Merlin 1D                         0.40    914.0    845.0 |    845.0    338.0 |    845.0    298.9 |   845.0    298.9* |   845.0    298.9* |   +0.0%  +13.1%
+Merlin Vacuum               vac   0.40    981.0    700.0 |    981.0    392.4 |    775.2    286.6 |   775.2*   286.6* |   775.2*   286.6* |  +26.5%  +36.9%
+RD-180                            0.47   4152.0   3827.0 |   3827.0   1798.7 |   3827.0   1648.2 |  3827.0   1648.2* |  3827.0   1648.2* |   +0.0%   +9.1%
+GEM-63                               -   1300.0   1180.0 |   1180.0   1180.0 |   1180.0   1180.0 |  1180.0   1180.0  |  1180.0   1180.0  |   +0.0%   +0.0%
+RL10C-1                     vac      -    101.8     60.0 |    101.8    101.8 |     77.0     77.0 |    77.0*    77.0* |    77.0*    77.0* |  +32.1%  +32.1%
+BE-4                              0.40   2600.0   2400.0 |   2400.0    960.0 |   2400.0    853.4 |  2400.0    853.4* |  2400.0    853.4* |   +0.0%  +12.5%
+GEM-63XL                             -   1460.0   1340.0 |   1340.0   1340.0 |   1340.0   1340.0 |  1340.0   1340.0  |  1340.0   1340.0  |   +0.0%   +0.0%
+RL10C-1-1                   vac      -    106.0     60.0 |    106.0    106.0 |     80.2     80.2 |    80.2*    80.2* |    80.2*    80.2* |  +32.1%  +32.1%
+Vulcain 2.1                          -   1370.0    960.0 |    960.0    960.0 |    960.0    960.0 |   960.0    960.0  |  1144.9*  1144.9* |   +0.0%   +0.0%
+P120C                                -   2845.6   2677.0 |   2677.0   2677.0 |   2677.0   2677.0 |  2677.0   2677.0  |  2677.0   2677.0  |   +0.0%   +0.0%
+Vinci                       vac      -    180.0    100.0 |    180.0    180.0 |    140.0    140.0 |   140.0*   140.0* |   140.0*   140.0* |  +28.6%  +28.6%
+Zefiro 40                            -   1122.9   1033.0 |   1033.0   1033.0 |   1033.0   1033.0 |  1033.0   1033.0  |  1033.0   1033.0  |   +0.0%   +0.0%
+Zefiro 9                             -    256.4    234.0 |    234.0    234.0 |    234.0    234.0 |   234.0    234.0  |   234.0    234.0  |   +0.0%   +0.0%
+AVUM+ (RD-869)              vac      -      2.4      1.9 |      2.4      2.4 |      1.7      1.7 |     1.7*     1.7* |     1.7*     1.7* |  +41.1%  +41.1%
+YF-21C (4× YF-20C)                   -    823.0    740.4 |    740.4    740.4 |    740.4    740.4 |   740.4    740.4  |   740.4    740.4  |   +0.0%   +0.0%
+YF-24C (YF-22C + 4× YF-23C           -    789.1    700.0 |    700.0    700.0 |    700.0    700.0 |   700.0    700.0  |   700.0    700.0  |   +0.0%   +0.0%
+YF-25                                -    820.9    740.4 |    740.4    740.4 |    740.4    740.4 |   740.4    740.4  |   740.4    740.4  |   +0.0%   +0.0%
+YF-75                       vac      -    167.2    120.0 |    167.2    167.2 |    126.7    126.7 |   126.7*   126.7* |   126.7*   126.7* |  +32.0%  +32.0%
+LE-7A                                -   1098.0    843.0 |    843.0    843.0 |    843.0    843.0 |   843.0    843.0  |   925.8*   925.8* |   +0.0%   +0.0%
+SRB-A3                               -   1857.9   1736.0 |   1736.0   1736.0 |   1736.0   1736.0 |  1736.0   1736.0  |  1736.0   1736.0  |   +0.0%   +0.0%
+LE-5B                       vac      -    137.0     90.0 |    137.0    137.0 |    102.4    102.4 |   102.4*   102.4* |   102.4*   102.4* |  +33.7%  +33.7%
+YF-77                                -    700.0    510.0 |    510.0    510.0 |    510.0    510.0 |   510.0    510.0  |   583.0*   583.0* |   +0.0%   +0.0%
+YF-100                               -   1340.0   1200.0 |   1200.0   1200.0 |   1200.0   1200.0 |  1200.0   1200.0  |  1200.0   1200.0  |   +0.0%   +0.0%
+YF-75D                      vac      -     88.4     50.0 |     88.4     88.4 |     67.5     67.5 |    67.5*    67.5* |    67.5*    67.5* |  +30.9%  +30.9%
+LE-9                              0.63   1471.0   1220.0 |   1220.0    768.6 |   1220.0    742.3 |  1220.0    742.3* |  1253.5*   764.5* |   +0.0%   +3.5%
+SRB-3                                -   1780.0   1650.0 |   1650.0   1650.0 |   1650.0   1650.0 |  1650.0   1650.0  |  1650.0   1650.0  |   +0.0%   +0.0%
+LE-5B-3                     vac      -    137.0     80.0 |    137.0    137.0 |    102.5    102.5 |   102.5*   102.5* |   102.5*   102.5* |  +33.6%  +33.6%
+S139                                 -   3400.0   3000.0 |   3000.0   3000.0 |   3000.0   3000.0 |  3000.0   3000.0  |  3000.0   3000.0  |   +0.0%   +0.0%
+PSOM-XL                              -    460.0    420.0 |    420.0    420.0 |    420.0    420.0 |   420.0    420.0  |   420.0    420.0  |   +0.0%   +0.0%
+Vikas                                -    803.0    725.0 |    725.0    725.0 |    725.0    725.0 |   725.0    725.0  |   725.0    725.0  |   +0.0%   +0.0%
+HPS3                                 -    174.0    150.0 |    150.0    150.0 |    150.0    150.0 |   150.0    150.0  |   150.0    150.0  |   +0.0%   +0.0%
+L-2-5                       vac      -      7.3      5.0 |      7.3      7.3 |      4.6      4.6 |     4.6*     4.6* |     4.6*     4.6* |  +59.2%  +59.2%
+Rutherford                        0.50     25.8     24.0 |     24.0     12.0 |     24.0     11.1 |    24.0     11.1  |    24.0     11.1  |   +0.0%   +8.1%
+Rutherford Vacuum           vac   0.50     25.8     18.0 |     25.8     12.9 |     21.4     10.1 |    21.4*    10.1* |    21.4*    10.1* |  +20.5%  +27.1%
+Curie                       vac      -      0.1      0.1 |      0.1      0.1 |      0.1      0.1 |     0.1*     0.1* |     0.1*     0.1* |  +56.4%  +56.4%
+Raptor 2                          0.40   2500.0   2300.0 |   2300.0    920.0 |   2300.0    832.0 |  2300.0    832.0* |  2300.0    832.0* |   +0.0%  +10.6%
+Raptor 2 / RVac                   0.40   2400.0   2000.0 |   2000.0    800.0 |   2000.0    751.4 |  2000.0    751.4* |  2070.9*   782.9* |   +0.0%   +6.5%
+RD-108 (8D75PS)                      -    941.0    745.0 |    745.0    745.0 |    745.0    745.0 |   745.0    745.0  |   766.3*   766.3* |   +0.0%   +0.0%
+RD-107 (8D74PS)                      -   1000.0    813.0 |    813.0    813.0 |    813.0    813.0 |   813.0    813.0  |   823.1*   823.1* |   +0.0%   +0.0%
+RD-108 (8D75K)                       -    941.0    745.0 |    745.0    745.0 |    745.0    745.0 |   745.0    745.0  |   766.3*   766.3* |   +0.0%   +0.0%
+RD-107 (8D74K)                       -   1000.0    821.0 |    821.0    821.0 |    821.0    821.0 |   821.0    821.0  |   825.1*   825.1* |   +0.0%   +0.0%
+RD-0109                     vac      -     54.5     40.0 |     54.5     54.5 |     43.7     43.7 |    43.7*    43.7* |    43.7*    43.7* |  +24.8%  +24.8%
+F-1                                  -   7770.0   6770.0 |   6770.0   6770.0 |   6770.0   6770.0 |  6770.0   6770.0  |  6770.0   6770.0  |   +0.0%   +0.0%
+J-2                         vac      -   1033.0    486.0 |   1033.0   1033.0 |    836.6    836.6 |   836.6*   836.6* |   836.6*   836.6* |  +23.5%  +23.5%
+   (* = separated in the reference)
+
+largest |parked - ref| / ref over SL L=1, SL Lmin and vacuum: 3.52e-05 (L-2-5 sl1)
+reference self-checks: vacuum thrust against the catalogue at most 0.0e+00 relative; ground-lit sea-level thrust at L=1 against the catalogue at most 2.6e-17
+ground-lit engines with a minimum throttle (11): today at Lmin at sea level is +3.5% to +13.1% against the reference
+   Merlin 1D                  Lmin 0.40  today +13.1%  (against the attached law alone, L F_vac - p0 A_e: +14.0%; ref separated at Lmin: yes; eps_s 15.2 of 16.0)
+   RD-191                     Lmin 0.30  today +12.8%  (against the attached law alone, L F_vac - p0 A_e: +26.0%; ref separated at Lmin: yes; eps_s 22.1 of 37.0)
+   BE-4                       Lmin 0.40  today +12.5%  (against the attached law alone, L F_vac - p0 A_e: +14.3%; ref separated at Lmin: yes; eps_s 17.3 of 19.1)
+   Raptor 2                   Lmin 0.40  today +10.6%  (against the attached law alone, L F_vac - p0 A_e: +15.0%; ref separated at Lmin: yes; eps_s 27.0 of 34.3)
+   RD-180                     Lmin 0.47  today  +9.1%  (against the attached law alone, L F_vac - p0 A_e: +10.6%; ref separated at Lmin: yes; eps_s 33.5 of 36.9)
+   Rutherford                 Lmin 0.50  today  +8.1%  (against the attached law alone, L F_vac - p0 A_e:  +8.1%; ref separated at Lmin: no; eps_s 15.0 of 15.0)
+   RD-108A                    Lmin 0.50  today  +7.5%  (against the attached law alone, L F_vac - p0 A_e: +33.2%; ref separated at Lmin: yes; eps_s 10.7 of 19.3)
+   RD-107A                    Lmin 0.50  today  +7.0%  (against the attached law alone, L F_vac - p0 A_e: +27.9%; ref separated at Lmin: yes; eps_s 10.5 of 19.1)
+   RD-276                     Lmin 0.60  today  +6.9%  (against the attached law alone, L F_vac - p0 A_e:  +6.9%; ref separated at Lmin: no; eps_s 26.2 of 26.2)
+   Raptor 2 / RVac            Lmin 0.40  today  +6.5%  (against the attached law alone, L F_vac - p0 A_e: +42.9%; ref separated at Lmin: yes; eps_s 43.2 of 94.9)
+   LE-9                       Lmin 0.63  today  +3.5%  (against the attached law alone, L F_vac - p0 A_e: +13.7%; ref separated at Lmin: yes; eps_s 25.1 of 37.0)
+vacuum engines at sea level, L = 1 (today flies F_vac there; the reference separates):
+   RD-0110                    today / ref 1.23   (exit Mach 4.14)
+   RD-0124                    today / ref 1.24   (exit Mach 5.80, beyond Schmucker's M <= 5: capped)
+   S5.92                      today / ref 1.22   (exit Mach 4.86)
+   S5.98M                     today / ref 1.23   (exit Mach 4.98)
+   RD-0124A                   today / ref 1.24   (exit Mach 5.80, beyond Schmucker's M <= 5: capped)
+   Merlin Vacuum              today / ref 1.27   (exit Mach 5.46, beyond Schmucker's M <= 5: capped)
+   RL10C-1                    today / ref 1.32   (exit Mach 5.66, beyond Schmucker's M <= 5: capped)
+   RL10C-1-1                  today / ref 1.32   (exit Mach 5.82, beyond Schmucker's M <= 5: capped)
+   Vinci                      today / ref 1.29   (exit Mach 5.93, beyond Schmucker's M <= 5: capped)
+   AVUM+ (RD-869)             today / ref 1.41   (exit Mach 4.80)
+   YF-75                      today / ref 1.32   (exit Mach 5.21, beyond Schmucker's M <= 5: capped)
+   LE-5B                      today / ref 1.34   (exit Mach 5.50, beyond Schmucker's M <= 5: capped)
+   YF-75D                     today / ref 1.31   (exit Mach 5.21, beyond Schmucker's M <= 5: capped)
+   LE-5B-3                    today / ref 1.34   (exit Mach 5.50, beyond Schmucker's M <= 5: capped)
+   L-2-5                      today / ref 1.59   (exit Mach 4.80)
+   Rutherford Vacuum          today / ref 1.21   (exit Mach 4.66)
+   Curie                      today / ref 1.56   (exit Mach 4.80)
+   RD-0109                    today / ref 1.25   (exit Mach 4.01)
+   J-2                        today / ref 1.23   (exit Mach 4.28)
+ground-lit engines whose plain one-dimensional wall (k = 1) separates at full thrust at sea level (k needed by the branch rule):
+   RD-108A                    k = 1.17, exit Mach 3.82, p_e 27029 Pa
+   RD-107A                    k = 1.05, exit Mach 3.81, p_e 30281 Pa
+   RD-0213 + RD-0214          k = 1.10, exit Mach 4.49, p_e 25459 Pa
+   Vulcain 2.1                k = 2.53, exit Mach 5.04, p_e 10258 Pa
+   LE-7A                      k = 1.85, exit Mach 4.83, p_e 14380 Pa
+   YF-77                      k = 2.14, exit Mach 4.78, p_e 12555 Pa
+   LE-9                       k = 1.26, exit Mach 4.53, p_e 22074 Pa
+   Raptor 2 / RVac            k = 1.35, exit Mach 5.02, p_e 19185 Pa
+   RD-108 (8D75PS)            k = 1.21, exit Mach 3.80, p_e 26131 Pa
+   RD-107 (8D74PS)            k = 1.10, exit Mach 3.83, p_e 28723 Pa
+   RD-108 (8D75K)             k = 1.21, exit Mach 3.80, p_e 26131 Pa
+   RD-107 (8D74K)             k = 1.04, exit Mach 3.79, p_e 30515 Pa
+effect of capping Schmucker's criterion at M = 5 (the branch caps): largest change at SL Lmin 3.64e-04 relative
+
+== M-PHYSICS-083: exit areas implied by the catalogue pair, A_e = (F_vac - F_SL)/p0, against what was read
+   Raptor 2       published 1.3406 m^2 (FAA, Appendix G, Exhaust Plume Calculations, report 2022-001P (31 May 2022), Table 1: "Nozzle exit radius Rj (in) 25.718" (Raptor2 booster engine))
+                  implied by the catalogue pair 1.9738 m^2: +47.2% in area; sea-level thrust from the law with the published area 2364.2 kN against the catalogue 2300.0 kN (+2.79%)
+   Raptor (2019)  published 1.3297 m^2 (FAA, Appendix G, report 2019-001b (18 June 2019), Table 1: "Nozzle exit diameter (in) 51.226", "Throat Radius (in) 4.362" (Raptor, Pc 3669.5 psia))
+                  implied by the catalogue pair 1.9738 m^2: +48.4% in area; sea-level thrust from the law with the published area 2365.3 kN against the catalogue 2300.0 kN (+2.84%)
+   Raptor (2019) area ratio from the same table: (51.226/2 / 4.362)^2 = 34.48
+   Vulcain 2.1    implied by the catalogue pair 4.0464 m^2; no primary exit size read here
+   F-1            implied by the catalogue pair 9.8692 m^2; no primary exit size read here
+   Merlin 1D      implied by the catalogue pair 0.6810 m^2; no primary exit size read here
+
+== 4k: Launch density / lifetime-model density at the same position and instant (2026-09-15T12:00:00.000Z)
+   the position is at radius R_EARTH + h (the height the flight's sphere gives); latitudes 0, 28.5, 51.6, 80;
+   Earth-fixed longitudes 0, 90, 180, 270 at 12:00 UTC (local solar times about 12, 18, 0, 6 h)
+   ratio range over the 16 places: min .. max (and the geometric mean), per ECSS level
+    h km  Launch rho | low                        | moderate                   | high                      
+      86   6.958e-06 |   0.924 ..    40.2 (  5.65) |   0.953 ..    51.8 (  6.31) |   0.986 ..    64.8 (  6.98)
+      90   3.396e-06 |   0.895 ..    38.2 (  5.41) |   0.973 ..      50 (  6.31) |    1.04 ..    65.2 (  7.26)
+     100   5.297e-07 |   0.736 ..    28.9 (  4.69) |   0.862 ..    28.4 (  5.12) |   0.985 ..    27.7 (  5.56)
+     110   9.661e-08 |   0.823 ..    15.4 (  3.97) |   0.789 ..    13.9 (  3.77) |   0.783 ..    12.7 (  3.62)
+     120   2.438e-08 |    1.05 ..    8.37 (  3.14) |   0.982 ..    7.19 (  2.86) |   0.912 ..     6.3 (   2.6)
+     130   8.484e-09 |    1.15 ..    5.43 (  2.49) |    1.06 ..    4.41 (  2.18) |    0.96 ..    3.68 (  1.91)
+     150   2.070e-09 |    1.09 ..    3.73 (  2.05) |    0.93 ..    2.62 (  1.58) |   0.769 ..    1.99 (  1.25)
+     180   5.464e-10 |    1.32 ..    3.57 (  2.17) |   0.862 ..    1.94 (  1.32) |   0.595 ..    1.27 ( 0.885)
+     200   2.789e-10 |    1.51 ..    3.91 (  2.43) |   0.862 ..    1.77 (  1.25) |    0.53 ..    1.06 ( 0.757)
+     250   7.248e-11 |    2.01 ..    5.45 (  3.45) |   0.819 ..    1.61 (  1.19) |   0.402 ..   0.772 ( 0.569)
+     300   2.418e-11 |    2.64 ..    7.76 (  4.89) |   0.768 ..    1.61 (  1.17) |   0.308 ..   0.639 ( 0.463)
+     350   9.518e-12 |    3.53 ..    12.5 (  7.11) |   0.751 ..    1.69 (  1.22) |   0.252 ..   0.575 ( 0.404)
+     400   3.725e-12 |    4.32 ..    18.4 (  9.41) |   0.678 ..    1.61 (  1.16) |   0.193 ..   0.477 ( 0.328)
+     450   1.585e-12 |    5.38 ..    26.6 (  12.5) |   0.635 ..    1.65 (  1.13) |   0.154 ..   0.406 ( 0.277)
+     500   6.967e-13 |    6.48 ..    33.8 (  15.6) |   0.594 ..    1.68 (   1.1) |   0.123 ..   0.346 ( 0.232)
+     600   1.454e-13 |    7.99 ..    28.9 (  16.1) |   0.517 ..    1.89 (  1.02) |  0.0799 ..   0.286 ( 0.163)
+     700   3.614e-14 |    6.38 ..    14.8 (  10.4) |   0.476 ..    1.84 ( 0.954) |  0.0579 ..   0.274 ( 0.125)
+     800   1.170e-14 |    4.12 ..    8.08 (  6.16) |   0.481 ..    1.59 (  0.93) |  0.0516 ..   0.286 ( 0.116)
+     900   5.245e-15 |    3.02 ..    5.69 (  4.41) |   0.528 ..     1.5 ( 0.964) |  0.0594 ..   0.322 ( 0.134)
+    1000   3.019e-15 |    2.64 ..    4.89 (   3.8) |   0.579 ..    1.43 (  1.02) |  0.0803 ..   0.357 ( 0.175)
+   low      over 86-1,000 km: ratio 0.736 to 40.2
+   moderate over 86-1,000 km: ratio 0.476 to 51.8
+   high     over 86-1,000 km: ratio 0.0516 to 66.6
+
+   the same, Launch's table read at the WGS-84 height instead of the sphere's (the datum part of W-L alone):
+      86  WGS-84 height - sphere height   0.0 ..  20.7 km |   0.924 ..    1.13 |   0.953 ..    1.25 |   0.986 ..    1.57
+     100  WGS-84 height - sphere height   0.0 ..  20.7 km |   0.736 ..    1.23 |   0.862 ..    1.31 |   0.985 ..    1.49
+     120  WGS-84 height - sphere height   0.0 ..  20.7 km |    1.05 ..     1.4 |   0.982 ..    1.32 |   0.912 ..    1.23
+     150  WGS-84 height - sphere height   0.0 ..  20.7 km |    1.09 ..    1.48 |    0.93 ..     1.1 |   0.756 ..   0.926
+     200  WGS-84 height - sphere height   0.0 ..  20.7 km |    1.51 ..    2.24 |    0.86 ..    1.11 |    0.53 ..   0.666
+     300  WGS-84 height - sphere height   0.0 ..  20.7 km |    2.64 ..    6.05 |    0.74 ..    1.26 |   0.305 ..     0.5
+     400  WGS-84 height - sphere height   0.0 ..  20.7 km |    4.32 ..    14.7 |   0.665 ..    1.32 |   0.193 ..   0.381
+     600  WGS-84 height - sphere height   0.0 ..  20.7 km |    7.99 ..    24.1 |   0.517 ..    1.89 |  0.0799 ..   0.286
+    1000  WGS-84 height - sphere height   0.0 ..  20.7 km |    2.64 ..    4.53 |   0.579 ..    1.36 |  0.0803 ..   0.357
+
+== 4k derived (an estimate): days for a circular 51.6 deg orbit to fall to 120 km, B = 0.022 m^2/kg
+   h0 km       Launch | NRLMSISE-00 low        | NRLMSISE-00 moderate   | NRLMSISE-00 high      
+     150         0.06 |      0.11 (x 0.56)     |      0.10 (x 0.65)     |      0.08 (x 0.77)    
+     180         0.38 |      0.68 (x 0.55)     |      0.50 (x 0.76)     |      0.37 (x 1.01)    
+     200         0.91 |      1.76 (x 0.52)     |      1.11 (x 0.82)     |      0.77 (x 1.19)    
+     250         4.80 |     12.22 (x 0.39)     |      5.46 (x 0.88)     |      3.06 (x 1.57)    
+     300        17.62 |     60.55 (x 0.29)     |     19.35 (x 0.91)     |      9.02 (x 1.95)    
+     350        52.38 |    246.32 (x 0.21)     |     57.44 (x 0.91)     |     22.63 (x 2.31)    
+     400       140.66 |    885.34 (x 0.16)     |    152.45 (x 0.92)     |     51.35 (x 2.74)    
+   (x = Launch days / lifetime-model days)

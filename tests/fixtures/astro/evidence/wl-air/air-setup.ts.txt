@@ -1,0 +1,33 @@
+/**
+ * W-L air/field measurement: what a probe gives the switched flight before it flies, from the environment.
+ * Copy to tests/wlprobe/air-setup.ts of a scratch tree; run_all.sh puts `import './air-setup';` at the top of each
+ * probe it copies, so this runs before the probe's test.
+ *
+ *   WL_AIR_ACTIVITY=measured   globalThis.__wlAirActivity = the daily series the lifetime dialog builds offline
+ *                              (src/ui/lifetime.ts): measuredActivity(the bundled history src/data/solar-daily.json,
+ *                              the snapshot public/data/space-weather.json's data, 'expected'); the A switch then reads
+ *                              the indices of each instant from it (indicesAt)
+ *   WL_AIR_ACTIVITY=low|moderate|high   one of ECSS's levels, held
+ *   (unset)                    nothing: the A switch's default, ECSS moderate
+ *   WL_EOP=1                   globalThis.__wlEop = public/data/earth-orientation.json's table (the Ef switch's run-time
+ *                              table; the E switch has it imported)
+ * Read only: it changes nothing a flight on today's tree does (today's tree reads neither global).
+ */
+import { readFileSync } from 'node:fs';
+import { measuredActivity, type SolarDaily } from '../../src/orbit/solar-activity';
+import { ECSS_LEVELS } from '../../src/astro/propagate/activity';
+
+const g = globalThis as Record<string, unknown>;
+const mode = process.env.WL_AIR_ACTIVITY;
+if (mode === 'measured') {
+  const history = JSON.parse(readFileSync(new URL('../../src/data/solar-daily.json', import.meta.url), 'utf8')) as SolarDaily;
+  const sw = JSON.parse(readFileSync(new URL('../../public/data/space-weather.json', import.meta.url), 'utf8'));
+  const m = measuredActivity(history, sw.data, 'expected');
+  g.__wlAirActivity = m.series;
+  g.__wlAirActivityInfo = { measuredTo: m.measuredTo, recentTo: m.recentTo, forecastTo: m.forecastTo, repeatFrom: m.repeatFrom, history: [history.from, history.to], spaceWeatherAsOf: sw.asOf };
+} else if (mode === 'low' || mode === 'moderate' || mode === 'high') {
+  g.__wlAirActivity = ECSS_LEVELS[mode];
+}
+if (process.env.WL_EOP === '1') {
+  g.__wlEop = JSON.parse(readFileSync(new URL('../../public/data/earth-orientation.json', import.meta.url), 'utf8')).data;
+}

@@ -1,0 +1,87 @@
+/**
+ * W-L measurement 4h, the direct differences: today's old functions against the base's equivalents of
+ * wl-base.ts.txt, at the dates the Orbit tests use and over 1990-2060. Run in a scratch tree where
+ * `node apply.mjs <tree> all` has been run (it writes src/orbit/wl-base.ts): copy this file to
+ * <tree>/tests/wl-probe-4h.test.ts, run `npx vitest run tests/wl-probe-4h.test.ts`, read the printed table,
+ * delete the copy. It asserts nothing.
+ */
+import { it } from 'vitest';
+import { gmst, sunDirectionEci } from '../src/physics/orbital';
+import { AU, sunPosition } from '../src/physics/ephemeris-series';
+import { gmstBase, sunDirectionTeme, sunDistanceBase, temeToItrfBase, earthAngleBase } from '../src/orbit/wl-base';
+import { jd2, utcToTt, eopAt } from '../src/astro/base/time';
+import { sunState } from '../src/astro/base/sun-moon';
+import { parseSnapshot } from '../src/provider/data-provider';
+import { v3, type Vec3 } from '../src/physics/vec3';
+import type { EarthOrientation } from '../src/provider/earth-orientation';
+
+// today's src/orbit/earth-orientation.ts at d61d9654, copied operation for operation (the scratch tree has replaced it)
+const ARCSEC = Math.PI / (180 * 3600);
+function oldEopAt(jd: number, e: EarthOrientation | null) {
+  if (!e) return { dut1: 0, xp: 0, yp: 0 };
+  const start = Date.parse(`${e.from}T00:00:00Z`) / 86400000 + 2440587.5;
+  const n = e.dut1.length, x = jd - start;
+  if (x <= 0) return { dut1: e.dut1[0], xp: e.xp[0] * ARCSEC, yp: e.yp[0] * ARCSEC };
+  if (x >= n - 1) return { dut1: e.dut1[n - 1], xp: e.xp[n - 1] * ARCSEC, yp: e.yp[n - 1] * ARCSEC };
+  const k = Math.floor(x), f = x - k;
+  const lerp = (a: number[]) => a[k] + (a[k + 1] - a[k]) * f;
+  const dut1 = Math.abs(e.dut1[k + 1] - e.dut1[k]) > 0.5 ? e.dut1[k] : lerp(e.dut1);
+  return { dut1, xp: lerp(e.xp) * ARCSEC, yp: lerp(e.yp) * ARCSEC };
+}
+const oldEarthAngle = (jd: number, e: EarthOrientation | null) => gmst(jd + oldEopAt(jd, e).dut1 / 86400);
+function oldTemeToItrf(r: Vec3, jd: number, e: EarthOrientation | null): Vec3 {
+  const { dut1, xp, yp } = oldEopAt(jd, e);
+  const th = gmst(jd + dut1 / 86400);
+  const c = Math.cos(th), s = Math.sin(th);
+  const px = c * r.x + s * r.y, py = -s * r.x + c * r.y, pz = r.z;
+  return v3(px + xp * pz, py - yp * pz, pz - xp * px + yp * py);
+}
+
+const EOP_FILE = import.meta.glob('../public/data/earth-orientation.json', { eager: true, import: 'default' });
+const eop = parseSnapshot(Object.values(EOP_FILE)[0], 'earthOrientation').data;
+const DEG = 180 / Math.PI;
+const ang = (a: number[], b: number[]) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b)))) * DEG;
+const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
+const jdOf = (iso: string) => Date.parse(iso) / 86400e3 + 2440587.5;
+
+it('prints the differences', () => {
+  const dates: [string, number][] = [
+    ['eclipse JD 2026-09-26', 2461309.5], ['2027 March equinox 20:25', jdOf('2027-03-20T20:25:00Z')],
+    ['2027 June solstice 14:11', jdOf('2027-06-21T14:11:00Z')], ['coverage 2026-09-21', jdOf('2026-09-21T00:00:00Z')],
+    ['J2000', 2451545.0], ['1969-07-16 13:32', jdOf('1969-07-16T13:32:00Z')], ['2050-01-01', jdOf('2050-01-01T00:00:00Z')],
+  ];
+  const rows: string[] = ['case | Sun: old vs base in TEME, deg | old series vs base GCRF, deg | gmst - gmst1982, arcsec | Sun distance, series/base - 1'];
+  for (const [label, jd] of dates) {
+    const so = sunDirectionEci(jd), sn = sunDirectionTeme(jd);
+    const p = sunPosition(jd), g = sunState(utcToTt(jd2(jd))).r;
+    rows.push(`${label} | ${ang([so.x, so.y, so.z], [sn.x, sn.y, sn.z]).toFixed(5)} | ${ang(p, [g.x, g.y, g.z]).toFixed(5)} | `
+      + `${(wrap(gmst(jd) - gmstBase(jd)) * DEG * 3600).toExponential(3)} | ${(Math.hypot(...p) / sunDistanceBase(jd) - 1).toExponential(3)}`);
+  }
+  // sweeps
+  let maxSun = 0, minSun = 1e9, maxG = 0, maxD = 0, maxSeries = 0, minSeries = 1e9;
+  for (let jd = jdOf('1990-01-01T00:00:00Z'); jd < jdOf('2060-01-01T00:00:00Z'); jd += 1.37) {
+    const so = sunDirectionEci(jd), sn = sunDirectionTeme(jd);
+    const a = ang([so.x, so.y, so.z], [sn.x, sn.y, sn.z]);
+    maxSun = Math.max(maxSun, a); minSun = Math.min(minSun, a);
+    maxG = Math.max(maxG, Math.abs(wrap(gmst(jd) - gmstBase(jd))));
+    const p = sunPosition(jd), g = sunState(utcToTt(jd2(jd))).r;
+    maxD = Math.max(maxD, Math.abs(Math.hypot(...p) / Math.hypot(g.x, g.y, g.z) - 1));
+    const s = ang(p, [g.x, g.y, g.z]); maxSeries = Math.max(maxSeries, s); minSeries = Math.min(minSeries, s);
+  }
+  rows.push(`sweep 1990-2060 every 1.37 d | ${minSun.toFixed(5)} to ${maxSun.toFixed(5)} | ${minSeries.toFixed(5)} to ${maxSeries.toFixed(5)} | max |d| ${(maxG * DEG * 3600).toExponential(3)} | max |d| ${maxD.toExponential(3)}`);
+  // the Earth's orientation with the table: earthAngle and temeToItrf at 7,000 km
+  let maxEa = 0, maxPos = 0, maxPosNoTable = 0;
+  const r = v3(4.1e6, -3.3e6, 4.6e6);
+  const start = Date.parse(`${eop.from}T00:00:00Z`) / 86400e3 + 2440587.5;
+  for (let jd = start - 30; jd < start + eop.dut1.length + 30; jd += 0.173) {
+    maxEa = Math.max(maxEa, Math.abs(wrap(oldEarthAngle(jd, eop) - earthAngleBase(jd, eopAt(eop, jd2(jd)).dut1))));
+    const a = oldTemeToItrf(r, jd, eop), b = temeToItrfBase(r, jd, eopAt(eop, jd2(jd)));
+    maxPos = Math.max(maxPos, Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z));
+    const c = oldTemeToItrf(r, jd, null), d = temeToItrfBase(r, jd, { dut1: 0, xp: 0, yp: 0 });
+    maxPosNoTable = Math.max(maxPosNoTable, Math.hypot(c.x - d.x, c.y - d.y, c.z - d.z));
+  }
+  rows.push(`earthAngle with the table ${eop.from} + ${eop.dut1.length} d (±30 d): max |old - base| ${(maxEa * DEG * 3600).toExponential(3)} arcsec`);
+  rows.push(`temeToItrf at |r| = ${(Math.hypot(r.x, r.y, r.z) / 1e3).toFixed(0)} km: max |old - base| ${maxPos.toExponential(3)} m with the table, ${maxPosNoTable.toExponential(3)} m without`);
+  rows.push(`AU: series ${AU}, base 149597870700, equal: ${AU === 149597870700}`);
+  console.log(rows.join('\n'));
+});

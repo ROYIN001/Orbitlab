@@ -1,0 +1,59 @@
+/**
+ * W-L measurement 4m: the flights of the two heavy files that fly the station rendezvous, flown here without
+ * their assertions so that the PF-04 hook (pf04-instrument.mjs, pf04-setup.ts.txt) sees each solve:
+ * tests/heavy/rendezvous.test.ts (each profile to Rassvet, each port on the two-orbit profile, all point mass;
+ * the two-orbit profile with the six-DOF ascent) and tests/heavy/historical-docking.test.ts (Soyuz MS-16 and
+ * MS-25, point mass). The missions are copied from those files at d61d9654. In an instrumented tree: copy to
+ * tests/wl-probe-pf04.test.ts and run with the pf04 config and PF04_LOG set; delete the copy. Each test prints
+ * its flight's end (note, contact time) so that the copy can be compared with what the heavy file asserts.
+ */
+import { describe, it } from 'vitest';
+import { Simulation } from '../src/physics/simulation';
+import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
+import { vehicleById } from '../src/data/vehicles';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { launchWindows } from '../src/physics/mission';
+import type { RendezvousProfileId } from '../src/physics/rendezvous/profiles';
+import { PORT_IDS, type PortId } from '../src/physics/rendezvous/ports';
+import { watchMissionSettings, type WatchMissionId } from '../src/ui/watch-missions';
+import type { MissionConfig } from '../src/types';
+
+function mission(profile: RendezvousProfileId, port: PortId, model: 'pointMass' | 'sixDof'): MissionConfig {
+  const w = launchWindows(orbitById('iss'), siteById('baikonur'), new Date('2026-09-20T00:00:00Z'), 1)[0];
+  return {
+    vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: 'baikonur', orbit: orbitById('iss'), launchTime: w.time,
+    guidance: { ...DEFAULT_GUIDANCE }, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 7150,
+    dynamics: { model, wind: 'calm', seed: 1 }, rendezvous: { profile, port },
+  };
+}
+function fly(cfg: MissionConfig): string {
+  const sim = new Simulation(cfg, { headless: true });
+  let guard = 0;
+  while (!sim.done && sim.state.t < 60 * 3600 && guard++ < 5e6) sim.step(sim.suggestedDt());
+  const c = sim.state.rendezvous?.contact;
+  return `note ${sim.state.note}; contact ${c ? `${(c.t / 60).toFixed(1)} min` : 'none'}`;
+}
+
+describe('heavy/rendezvous.test.ts flights', () => {
+  for (const profile of ['twoOrbit', 'fourOrbit', 'twoDay'] as RendezvousProfileId[]) {
+    it(`profile ${profile} to rassvet, point mass`, { timeout: 600_000 }, () => { console.log(profile, fly(mission(profile, 'rassvet', 'pointMass'))); });
+  }
+  for (const port of PORT_IDS) {
+    it(`port ${port}, twoOrbit, point mass`, { timeout: 600_000 }, () => { console.log(port, fly(mission('twoOrbit', port, 'pointMass'))); });
+  }
+  it('twoOrbit to rassvet, six-DOF ascent', { timeout: 1_800_000 }, () => { console.log('sixDof', fly(mission('twoOrbit', 'rassvet', 'sixDof'))); });
+});
+
+describe('heavy/historical-docking.test.ts flights', () => {
+  for (const id of ['soyuzMs16', 'soyuzMs25'] as WatchMissionId[]) {
+    it(`${id}, point mass`, { timeout: 900_000 }, () => {
+      const s = watchMissionSettings(id);
+      console.log(id, fly({
+        vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, launchTime: s.launchTime, padId: s.padId,
+        payloadMassOverride: s.payloadMass, guidance: guidanceForVehicle(vehicleById(s.vehicleId), undefined, 'pointMass'), guidanceResolved: true,
+        failure: s.failure, boosterRecovery: false, rendezvous: s.rendezvous, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 },
+      }));
+    });
+  }
+});

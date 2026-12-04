@@ -1,0 +1,7 @@
+// W-L measurement 4m: the repository's own vite.config.ts with the PF-04 hook added as a second setup file
+// (mergeConfig appends it after src/i18n/all.ts). Copied to the tree's root by pf04-instrument.mjs; run with
+//   PF04_LOG=/tmp/pf04.jsonl npx vitest run -c vitest.pf04.config.ts --maxWorkers=2 <files>
+import { mergeConfig } from 'vitest/config';
+import base from './vite.config';
+
+export default mergeConfig(base, { test: { setupFiles: ['tests/wl-pf04-setup.ts'] } });

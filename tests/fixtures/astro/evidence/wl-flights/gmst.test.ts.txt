@@ -1,0 +1,17 @@
+// W-L 4c: the flight's sidereal angle (physics/orbital.ts gmst, and gmst0 + OMEGA_EARTH t over 30 h) against the base's gmst1982(jd2(jd)), UT1 = UTC.
+// Copy to tests/wlprobe/gmst.test.ts of a tree of today's code; npx vitest run tests/wlprobe/gmst.test.ts --reporter=verbose prints the WLGMST lines.
+import { it } from 'vitest';
+import { gmst, julianDate } from '../../src/physics/orbital';
+import { gmst1982 } from '../../src/astro/base/frames';
+import { jd2 } from '../../src/astro/base/time';
+import { OMEGA_EARTH } from '../../src/physics/constants';
+it('gmst', () => {
+  for (const d of ['1969-07-16T13:32:00Z', '2026-09-15T12:00:00Z', '2026-12-01T00:00:00Z']) {
+    const jd = julianDate(new Date(d));
+    const a = gmst(jd), b = gmst1982(jd2(jd));
+    let dd = a - b; if (dd > Math.PI) dd -= 2 * Math.PI; if (dd < -Math.PI) dd += 2 * Math.PI;
+    // over 30 h: the flight's gmst0 + OMEGA_EARTH t against the base at t
+    const t = 30 * 3600; let e = (a + OMEGA_EARTH * t) - gmst1982(jd2(jd + t / 86400)); e = Math.atan2(Math.sin(e), Math.cos(e));
+    console.log(`WLGMST ${d} app-base ${dd.toExponential(3)} rad (${(dd * 6378137).toExponential(3)} m at the equator); after 30 h, gmst0+OMEGA_EARTH*t minus base ${e.toExponential(3)} rad (${(e * 6378137).toFixed(3)} m)`);
+  }
+});

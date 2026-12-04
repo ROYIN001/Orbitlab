@@ -1,0 +1,81 @@
+/**
+ * W-L 4d probe: the cost of one evaluation, by function. Batches of N calls over positions spread
+ * from the pad to 2,000 km at every latitude (so no call repeats the last), one warm-up batch, then
+ * nine; the median time per call in microseconds, with the fastest and slowest batch (as W-O's
+ * wo-integrator/evalcost.mjs). Copy to tests/wlprobe/ of a scratch tree of today's code;
+ * the nozzle law of the parked branch is benchmarked when its two files are copied in beside
+ * (src/physics/nozzle.ts and src/data/nozzles.ts of claude/charming-archimedes-01p1h5-wip-rebaseline-snapshot).
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/bench.test.ts --maxWorkers=1
+ */
+import { it } from 'vitest';
+import { existsSync, writeFileSync } from 'node:fs';
+import { gravity, gravityJ2 } from '../../src/physics/gravity';
+import { geodetic, geodeticHeight } from '../../src/physics/geodesy';
+import { gmst, propagateKepler } from '../../src/physics/orbital';
+import { engineThrust } from '../../src/physics/vehicle';
+import { rk4Step } from '../../src/physics/integrator';
+import { MU_EARTH, R_EARTH, J2_EARTH } from '../../src/physics/constants';
+import { fieldAcceleration, zonalField } from '../../src/astro/base/gravity';
+import { EGM2008_20 } from '../../src/astro/base/egm2008-20';
+import { geodeticFromEcef } from '../../src/astro/base/geodesy';
+import { framesAt, gmst1982, matT, matVec } from '../../src/astro/base/frames';
+import { jd2 } from '../../src/astro/base/time';
+import { keplerUniversal } from '../../src/astro/base/kepler';
+import { engineSpec } from '../../src/data/parts';
+
+const N = 4000;
+const pts = Array.from({ length: N }, (_, i) => {
+  const lat = Math.asin(2 * ((i * 0.618034) % 1) - 1), lon = (i * 2.399963) % (2 * Math.PI), h = -100 + ((i * 0.7548777) % 1) * 2000e3;
+  const R = R_EARTH + h;
+  return { x: R * Math.cos(lat) * Math.cos(lon), y: R * Math.cos(lat) * Math.sin(lon), z: R * Math.sin(lat) };
+});
+const vel = pts.map((r) => { const rm = Math.hypot(r.x, r.y, r.z), s = Math.sqrt(MU_EARTH / rm) * 1.01; const k = Math.hypot(r.x, r.y);
+  return k > 1 ? { x: -r.y / k * s, y: r.x / k * s, z: 0 } : { x: s, y: 0, z: 0 }; });
+const jds = Array.from({ length: N }, (_, i) => 2461299.0 + i * 0.37);
+const ps = Array.from({ length: N }, (_, i) => (i / N) * 101325);
+let sink = 0;
+function bench(name: string, fn: (i: number) => unknown) {
+  const per: number[] = [];
+  for (let b = 0; b < 10; b++) {
+    const t0 = process.hrtime.bigint();
+    for (let i = 0; i < N; i++) { const r = fn(i) as { x?: number; r?: { x: number }; h?: number } | number; sink += typeof r === 'number' ? r : (r?.x ?? r?.r?.x ?? r?.h ?? 0); }
+    const dt = Number(process.hrtime.bigint() - t0) / N / 1000;
+    if (b > 0) per.push(dt);
+  }
+  per.sort((p, q) => p - q);
+  return { name, medianUs: per[4], minUs: per[0], maxUs: per[8] };
+}
+
+it('W-L micro-benchmarks', { timeout: 600_000 }, async () => {
+  const zonal = zonalField(MU_EARTH, R_EARTH, [J2_EARTH]);
+  const eop0 = { dut1: 0, xp: 0, yp: 0 };
+  const F = framesAt(jd2(2461299.5), eop0); const M = F.gcrfToItrf, MT = matT(M);
+  const engine = engineSpec('merlin1d', 1);
+  const j2acc = (_t: number, r: { x: number; y: number; z: number }) => fieldAcceleration(EGM2008_20, r, 2, 0);
+  const rows = [
+    bench('gravity (central), physics/gravity.ts', (i) => gravity(pts[i])),
+    bench('gravityJ2, physics/gravity.ts', (i) => gravityJ2(pts[i])),
+    bench('base zonal degree 2: fieldAcceleration(zonalField(MU_EARTH, R_EARTH, [J2_EARTH]), r)', (i) => fieldAcceleration(zonal, pts[i])),
+    bench('base field degree 2 order 0: fieldAcceleration(EGM2008_20, r, 2, 0)', (i) => fieldAcceleration(EGM2008_20, pts[i], 2, 0)),
+    bench('fieldAcceleration(EGM2008_20, r, 20, 20), no turn', (i) => fieldAcceleration(EGM2008_20, pts[i], 20, 20)),
+    bench('fieldAcceleration(EGM2008_20, r, 20, 20) with the turn by a given matrix (M r, then M^T g)', (i) => matVec(MT, fieldAcceleration(EGM2008_20, matVec(M, pts[i]), 20, 20))),
+    bench('framesAt(utc, zero EOP): the IAU 2000B matrix of the instant', (i) => framesAt(jd2(jds[i]), eop0).gcrfToItrf[0]),
+    bench('fieldAcceleration 20 x 20 with framesAt computed for the call', (i) => { const m = framesAt(jd2(jds[i]), eop0).gcrfToItrf; return matVec(matT(m), fieldAcceleration(EGM2008_20, matVec(m, pts[i]), 20, 20)); }),
+    bench('height on the sphere: |r| - R_EARTH', (i) => Math.hypot(pts[i].x, pts[i].y, pts[i].z) - R_EARTH),
+    bench('geodetic height, physics/geodesy.ts (Bowring, two passes)', (i) => geodeticHeight(pts[i])),
+    bench('geodetic latitude and height, physics/geodesy.ts geodetic()', (i) => geodetic(pts[i].x, pts[i].y, pts[i].z)),
+    bench('geodetic latitude, longitude and height, base geodeticFromEcef (iterated to the last bit)', (i) => geodeticFromEcef(pts[i])),
+    bench("gmst(jd), physics/orbital.ts", (i) => gmst(jds[i])),
+    bench('gmst1982(jd2(jd)), base frames.ts', (i) => gmst1982(jd2(jds[i]))),
+    bench('propagateKepler, 10 s, elliptic', (i) => propagateKepler(pts[i], vel[i], 10).r),
+    bench('keplerUniversal, 10 s', (i) => keplerUniversal({ r: pts[i], v: vel[i] }, 10, MU_EARTH).r),
+    bench('one RK4 step of 10 s on fieldAcceleration(EGM2008_20, r, 2, 0) (4 evaluations)', (i) => rk4Step(0, { r: pts[i], v: vel[i] }, 10, j2acc).r),
+    bench("engineThrust(Merlin 1D, p), today's law", (i) => engineThrust(engine as never, ps[i])),
+  ];
+  if (existsSync(new URL('../../src/physics/nozzle.ts', import.meta.url))) {
+    const nozzle = await import('../../src/physics/nozzle' as string) as { engineThrustAt: (e: unknown, p: number, l: number) => number };
+    rows.push(bench("engineThrustAt(Merlin 1D, p, 1), the parked branch's nozzle law", (i) => nozzle.engineThrustAt(engine, ps[i], 1)));
+    rows.push(bench("engineThrustAt(Merlin 1D, p, 0.5), the parked branch's nozzle law, throttled", (i) => nozzle.engineThrustAt(engine, ps[i], 0.5)));
+  }
+  writeFileSync(process.env.WL_OUT ?? 'wl-bench.json', JSON.stringify({ node: process.version, rows, sink: sink === 0 ? 0 : 1 }, null, 1));
+});

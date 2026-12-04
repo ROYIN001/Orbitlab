@@ -1,0 +1,28 @@
+// A recorder around the app's point-mass force function, for the W-L measurement 4b
+// (docs/development/reports/W-L-measure-refs.md). build.mjs bundles the app with every import of
+// src/physics/sim/forces.ts sent here instead; this file imports the real one and returns, for each call,
+// a closure that gives exactly the app's acceleration and, while REC.on, also stores each evaluation:
+// [t, r.x, r.y, r.z, v.x, v.y, v.z, a.x, a.y, a.z, g.x, g.y, g.z], g being the gravity part the app adds
+// (central, or central + J2 when useJ2). The flight is therefore the app's flight, bit for bit
+// (record.mjs checks the fleet fingerprint of each flown case against tests/d01-fleet-fingerprint.test.ts
+// where the case is pinned there).
+import { pointMassAcceleration as original } from '@ROOT@/src/physics/sim/forces';
+import { gravity, gravityJ2 } from '@ROOT@/src/physics/gravity';
+import type { Vec3 } from '@ROOT@/src/physics/vec3';
+
+export const REC: { on: boolean; calls: { useJ2: boolean; ev: number[][] }[] } = { on: false, calls: [] };
+
+export function pointMassAcceleration(...args: Parameters<typeof original>): (t: number, r: Vec3, v: Vec3) => Vec3 {
+  const f = original(...args);
+  const useJ2 = args[6];
+  const entry = { useJ2, ev: [] as number[][] };
+  if (REC.on) REC.calls.push(entry);
+  return (t: number, r: Vec3, v: Vec3): Vec3 => {
+    const a = f(t, r, v);
+    if (REC.on) {
+      const g = useJ2 ? gravityJ2(r) : gravity(r);
+      entry.ev.push([t, r.x, r.y, r.z, v.x, v.y, v.z, a.x, a.y, a.z, g.x, g.y, g.z]);
+    }
+    return a;
+  };
+}

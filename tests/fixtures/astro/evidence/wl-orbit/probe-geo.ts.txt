@@ -1,0 +1,22 @@
+/**
+ * W-L measurement 4h: the GEO case of tests/eclipse.test.ts ("at GEO is the equinox's"), its numbers printed.
+ * Run once in a clean tree and once after `node apply.mjs <tree> sun`: copy to tests/wl-probe-geo.test.ts,
+ * `npx vitest run tests/wl-probe-geo.test.ts`, delete the copy. sDot is the test's own expression.
+ */
+import { it } from 'vitest';
+import { eclipseDuration, worstEclipse } from '../src/orbit/eclipse';
+import { orbitFacts, type Orbit } from '../src/orbit/kepler';
+import { GEO_RADIUS } from '../src/orbit/applications';
+import { julianDate, sunRightAscension } from '../src/physics/orbital';
+import { DEG, R_EARTH } from '../src/physics/constants';
+
+it('GEO', () => {
+  const eq = julianDate(new Date(Date.UTC(2027, 2, 20, 20, 25)));
+  const geo: Orbit = { a: GEO_RADIUS, e: 0, i: 0, raan: 0, argp: 0, m0: 0, jd0: eq - 15 };
+  const w = worstEclipse(geo, eq - 15, 30);
+  const h = GEO_RADIUS - R_EARTH, period = orbitFacts(geo, true).nodalPeriod;
+  const sDot = (sunRightAscension(w.jd + 1 / 24) - sunRightAscension(w.jd - 1 / 24)) / 7200;
+  const expected = eclipseDuration(h, 0) / (1 - sDot / (2 * Math.PI / period));
+  console.log(`worst at ${new Date((w.jd - 2440587.5) * 86400e3).toISOString()} (jd ${w.jd}), beta ${(w.beta / DEG).toFixed(5)} deg, duration ${w.duration.toFixed(3)} s; `
+    + `RA at w.jd -1 h ${sunRightAscension(w.jd - 1 / 24)}, +1 h ${sunRightAscension(w.jd + 1 / 24)}; sDot ${sDot}; expected ${expected.toFixed(3)} s; |diff| ${Math.abs(w.duration - expected).toFixed(3)} s`);
+});
