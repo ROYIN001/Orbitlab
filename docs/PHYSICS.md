@@ -2998,7 +2998,8 @@ replaced src/physics/propagator/, now deleted.
   beyond J2, to degree and order 20)"). Until W-O the field was the zonal J2, J3 and J4 of EGM96.
   The field is the tide-free one, and no tide is modelled: not the permanent tide (the Earth's
   lasting deformation by the Sun and the Moon), whose term the audit of 2026-12-02 (M5) puts at up
-  to about 2.3·10⁻⁷ m/s² at 300 km, and not the solid-Earth or ocean tides. No tide is built without the owner's decision.
+  to about 2.3·10⁻⁷ m/s² at 300 km, and not the solid-Earth or ocean tides. No tide is built
+  without the owner's decision.
   That mapping is the Cowell method's. In the mean method the J2 box switches J2's secular rates
   of the first and second order, the conversion of the starting state and the radius term in the
   drag; the "J3, J4" box switches the averaged rates of the field's zonal terms of degree 3 to 20
