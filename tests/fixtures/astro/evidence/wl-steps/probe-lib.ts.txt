@@ -1,0 +1,45 @@
+// Scratch helper (S20 step-order measurement): the cases and the variant switch. Copy to tests/zz-probe-lib.ts.
+import { __probe } from '../src/physics/simulation';
+import { __noDrag } from '../src/physics/sim/forces';
+import { __flatSolid } from '../src/physics/vehicle';
+import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
+import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
+import { VEHICLES } from '../src/data/vehicles';
+import { launchWindows } from '../src/physics/mission';
+import { allCases, caseKey, LAUNCH_TIME } from './fleet-harness';
+import type { MissionConfig } from '../src/types';
+
+export function configFor(key: string): MissionConfig {
+  if (key === 'f9iss') {
+    return { vehicleId: 'falcon9', satelliteId: 'starlink', siteId: 'cape', orbit: orbitById('iss'),
+      launchTime: new Date(Date.UTC(2026, 8, 15, 12, 0, 0)), guidance: { ...DEFAULT_GUIDANCE }, failure: { ...DEFAULT_FAILURE },
+      boosterRecovery: false } as MissionConfig;
+  }
+  const c = allCases().find((x) => caseKey(x) === key)!;
+  const spec = VEHICLES.find((v) => v.id === c.vehicle)!;
+  const orbit = orbitById(c.orbit);
+  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+  return { vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: window?.time ?? LAUNCH_TIME,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE), guidanceResolved: true, failure: { ...DEFAULT_FAILURE },
+    boosterRecovery: false, payloadMassOverride: c.mass };
+}
+
+export function setVariant(v: string) {
+  __probe.land = v.includes('L');
+  __probe.press = v.includes('P');
+  __probe.dir = v.includes('D');
+  __probe.bucket = v.includes('Q');
+  __probe.phase = v.includes('G');
+  __probe.nobucket = v.includes('B');
+  __probe.noaccel = v.includes('A');
+  __probe.fairing = v.includes('F');
+  __probe.stage = v.includes('S');
+  __probe.inputs = v.includes('E');
+  if (__probe.inputs) __probe.dir = true;
+  __noDrag.on = v.includes('N');
+  __probe.extrap = v.includes('X');
+  __flatSolid.on = v.includes('R');
+  __probe.hold = v.includes('H');
+}
+
