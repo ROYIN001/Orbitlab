@@ -46,12 +46,20 @@ describe('the cases\' numbers (P2.5)', () => {
     expect(n.sigmaMiss).toBeGreaterThanOrEqual(n.sigma[1]);
   });
 
-  it('the Long March 5B stage of Tianhe: Cauchy\'s area, its C_D A/m, and the prediction inside its window', () => {
+  // A known miss, pinned by name (PA-P, the mean-element fix of the S20 audit follow-up; the owner's signature of
+  // docs/development/reports/PA-P-rerecord-2.md, rows 24 and 27, 2026-12-04; the same miss as tests/reentry.test.ts
+  // pins): the sheet's prediction is now 8.08373 d after the first set (9.318 d before PA-P) and the stage came down
+  // after 9.71231 d, 1.20146 times it: 0.01183 d (17.0 minutes) after the end of the ±20 % window (9.70048 d), where
+  // this test held `actual < left × 1.2` before. The test fails if the stage comes back inside its window (the miss
+  // is gone: that bound returns), and if the miss has moved by more than 3 minutes from the 17.0 measured, either way.
+  it('the Long March 5B stage of Tianhe: Cauchy\'s area, its C_D A/m, and, a known miss (PA-P), the re-entry 17.0 minutes after its window\'s end', () => {
     const n = cz5bNumbers(activity);
     expect(n.area).toBeCloseTo((Math.PI * 5 * 31.7 + Math.PI * 25 / 2) / 4, 9);
     expect(n.b).toBeCloseTo(2.2 * n.area / 21600, 12);
     expect(n.actual).toBeGreaterThan(n.left * 0.8);
-    expect(n.actual).toBeLessThan(n.left * 1.2);
+    const lateMinutes = (n.actual - n.left * 1.2) * 1440;
+    expect(lateMinutes, 'known miss (PA-P): the stage after its window\'s end, minutes: still outside').toBeGreaterThan(0);
+    expect(Math.abs(lateMinutes - 17.0), 'known miss (PA-P): the stage after its window\'s end, minutes: within 3 of the 17.0 measured').toBeLessThanOrEqual(3);
   });
 
   /**

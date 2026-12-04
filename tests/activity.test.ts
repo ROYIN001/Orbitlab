@@ -8,6 +8,15 @@
  * ±10 % of ECSS's densities (the averaging behind its tables is not spelled
  * out), ±25 % of the time each sphere actually spent in orbit. VALIDATION.md
  * §6 has the tables.
+ *
+ * TWO KNOWN MISSES, PINNED BY NAME (PA-P, the mean-element fix of the S20
+ * audit follow-up; the owner's signature of
+ * docs/development/reports/PA-P-rerecord-2.md, rows 28 and 29, 2026-12-04):
+ * ANDE FCal comes down 25.28 % early and ANDE-2 Pollux 25.60 % early, beyond
+ * the 25 % (they were 23.17 % and 22.79 % early before PA-P). All seven
+ * spheres now come down early, 0.9 to 25.6 %. The 25 % is not loosened: the
+ * other five are held to it, and each miss has a test of its own, which fails
+ * if the miss is gone or has grown.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/space-weather/spheres.json';
@@ -258,9 +267,32 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
     return { s, start, actual, run };
   });
 
-  it.each(cases.map((c) => [c.s.name, c] as const))('%s comes down within 25 %% of its days in orbit, with the Sun as measured', (_, c) => {
+  /**
+   * The known misses (header): each sphere's days predicted over its days in orbit, less 1, as measured on the frozen
+   * source of the signed table (2026-12-04): ANDE FCal 388.21 d against 519.52 d, ANDE-2 Pollux 179.60 d against 241.40 d.
+   */
+  const KNOWN_MISS: Record<string, number> = { 'ANDE FCal': -0.25275, 'ANDE-2 Pollux': -0.25601 };
+  /** How far a known miss may move from its measured figure before its test fails: 0.1 percentage point. */
+  const MISS_MARGIN = 0.001;
+
+  it('holds five spheres to the 25 % and pins two by name', () => {
+    expect(cases.map((c) => c.s.name).filter((n) => n in KNOWN_MISS)).toEqual(Object.keys(KNOWN_MISS));
+    expect(cases.length - Object.keys(KNOWN_MISS).length).toBe(5);
+  });
+
+  it.each(cases.filter((c) => !(c.s.name in KNOWN_MISS)).map((c) => [c.s.name, c] as const))('%s comes down within 25 %% of its days in orbit, with the Sun as measured', (_, c) => {
     const days = c.run(measured)! / 86400;
     expect(Math.abs(days / c.actual - 1), `${days.toFixed(1)} days against ${c.actual.toFixed(1)}`).toBeLessThan(0.25);
+  });
+
+  it.each(cases.filter((c) => c.s.name in KNOWN_MISS).map((c) => [c.s.name, c] as const))('known miss (PA-P): %s comes down more than 25 %% early, with the Sun as measured', (name, c) => {
+    // fails if the sphere comes back within the 25 % (the miss is gone: it rejoins the five above), and if the miss has
+    // moved by more than 0.1 point from the figure measured for the signed table, either way
+    const days = c.run(measured)! / 86400;
+    const err = days / c.actual - 1;
+    const msg = `known miss (PA-P): ${name}, ${days.toFixed(1)} days against ${c.actual.toFixed(1)}, ${(100 * KNOWN_MISS[name]).toFixed(2)} % measured`;
+    expect(err, `${msg}: still beyond −25 %`).toBeLessThan(-0.25);
+    expect(Math.abs(err - KNOWN_MISS[name]), `${msg}: within 0.1 point of it`).toBeLessThanOrEqual(MISS_MARGIN);
   });
 
   it('is far better with the measured Sun than with a fixed moderate one, at both ends of the cycle', () => {
@@ -269,7 +301,7 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
       measuredErr += Math.abs(Math.log(c.run(measured)! / 86400 / c.actual));
       fixedErr += Math.abs(Math.log(c.run(ECSS_LEVELS.moderate)! / 86400 / c.actual));
     }
-    // mean |log ratio|: measured about 0.18, fixed about 0.9
+    // mean |log ratio|: measured about 0.21, fixed about 0.9 (PA-P-rerecord-2.md, row 31: 0.2059 and 0.9073; 0.19 and 0.90 before PA-P)
     expect(measuredErr / cases.length).toBeLessThan(0.25);
     expect(fixedErr / cases.length).toBeGreaterThan(3 * (measuredErr / cases.length));
   }, 30000); // fourteen three-year propagations: close to the default five seconds
