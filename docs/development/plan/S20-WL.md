@@ -116,6 +116,7 @@ Among the answers that hold is "11 ก": the fleet gate on the physical apsides 
 - per-engine wall pressures;
 - OE-4's Lambert plan under J2;
 - NRLMSISE-00's temperature for Mach and drag (the table's stays; a call of §6);
+- the table's temperature from 82 to 86 km (PA-T's known miss, pinned in `tests/atmosphere-standard.test.ts`): `atmosphere(h).T` is the molecular-scale temperature up to 86 km, 0.012 to 0.079 K above the standard's kinetic temperature from 82 km, and the kinetic 186.87 K above it, a step of 0.08 K at 86 km (2e-4 of the speed of sound); W-L's Mach and drag coefficient read the table as today's flight does, so W-L neither moves it nor fixes it;
 - extending the Earth-orientation table before 2019;
 - the constants that have two values today (Task 2, item 1).
 
@@ -710,7 +711,7 @@ The deletions of "Then", item 1 are those whose importers are all switched, froz
 ### Calls made by the author, open to correction
 
 - **The site table** above: every truth site takes the field and, where the table says drag, NRLMSISE-00 above 86 km (which adds drag to three coasts that fly none today, by 8.ข's "in orbit"); Apollo's entry aim and its coast take the field without drag; the planner's forecasts, the gates' measure and the rendezvous coasts take the field without drag, as their J2 forecasts have none today; the Launch map's forecast stays two-body (display); `issRaanAt`'s J2 node rate stays (a planning formula).
-- **NRLMSISE-00 gives the density only.** Mach and the drag coefficient above 86 km keep the table's temperature. The flight's 1,000 km top of drag stays. The Monte Carlo density factor multiplies it as it multiplies the table.
+- **NRLMSISE-00 gives the density only.** Mach and the drag coefficient above 86 km keep the table's temperature (186.87 K to 91 km, then 8 K a km more, to 1,000 K; PA-T's step at 86 km is left, "Left for later"). The flight's 1,000 km top of drag stays. The Monte Carlo density factor multiplies it as it multiplies the table.
 - **The Earth's rate stays `OMEGA_EARTH`** for every `ω×r` and every resting body; only the angle becomes one function (Task 3, "The Earth's rate").
 - **The vehicle's predictors take the field and keep their own drag** (return guidance's on the table); 18.ข names the field only.
 - **Radial frames that are not on 2.ก's list stay radial:** the vertical speed, the attitude in orbit, abort and return guidance, the readout frames, the Moon's frame (`enuFrame` stays).
