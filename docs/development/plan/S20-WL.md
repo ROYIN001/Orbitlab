@@ -1,8 +1,8 @@
 # S20 W-L — the Launch side moves onto the new base. Work plan
 
-> **Status, 2026-12-04: revised after five readers with no context (§8), then after the audit follow-up merged and a sixth reader checked the citations (PA-P #300, PA-D #301, #302; main `c27b3754`). The tasks (§6) are not dispatched.**
+> **Status, 2026-12-05: revised after five readers with no context (§8), then after the audit follow-up merged and a sixth reader checked the citations (PA-P #300, PA-D #301, #302; main `c27b3754`), then after the step-schedule measurement of answer 26.ก ([W-L-measure-steps](../reports/W-L-measure-steps.md), "steps") and the owner's answer 27.ก, which adds Task 3 (k). The tasks (§6) are not dispatched.**
 >
-> **The answers.** The owner's answers are recorded in [DECISIONS](../../DECISIONS.md), "Decided 2026-12-01", in the "evening" and "night" rows: "1.ก 2.ก 3.ข 4.ค 5.ข 6.ก 7.ก 8.ข 9.ก 10.ก 11.ก 12.ก", then "15.ก", "16.ข", "17.ก", "18.ข", "19.ข" and "20.ก". 13 and 14 were the Pages fixes, now done. Questions 21 to 26 came from the readers' points and the audit, and were answered on 2026-12-04: "21.ก 22.ก 23.ข 24.ก 25.ก 26.ก" (DECISIONS, "Decided 2026-12-04"; §7). 26.ก asks for a measurement before dispatch, under way. §7 records each answer and what it changes.
+> **The answers.** The owner's answers are recorded in [DECISIONS](../../DECISIONS.md), "Decided 2026-12-01", in the "evening" and "night" rows: "1.ก 2.ก 3.ข 4.ค 5.ข 6.ก 7.ก 8.ข 9.ก 10.ก 11.ก 12.ก", then "15.ก", "16.ข", "17.ก", "18.ข", "19.ข" and "20.ก". 13 and 14 were the Pages fixes, now done. Questions 21 to 26 came from the readers' points and the audit, and were answered on 2026-12-04: "21.ก 22.ก 23.ข 24.ก 25.ก 26.ก" (DECISIONS, "Decided 2026-12-04"; §7). 26.ก asked for a measurement before dispatch: it is [W-L-measure-steps](../reports/W-L-measure-steps.md), reviewed independently, and question 27 came from it, answered on 2026-12-05: "ก" (DECISIONS, "Decided 2026-12-05"). §7 records each answer and what it changes.
 >
 > **Seven answers moved the plan away from the draft's recommendations:**
 > - the true Sun everywhere (3.ข);
@@ -39,6 +39,7 @@
   - the true Sun for LTAN, in Launch and in Orbit alike;
   - the nozzle thrust law, with Raptor 2's published exit area;
   - the guidance on the geodetic vertical;
+  - the point mass's steps landing on separation, depletion and the other changes it knows in advance, its hold-down release at T−0, and its fairing judged on the state it goes in (27.ก);
   - each result saying which Earth-orientation and solar data it was flown with.
 - **One stop for the owner comes for certain, and one may come:**
   - **The size (D-38), certain.** The Earth-orientation table is in the code already since PA-P (#300; its refresh headroom by #302, "R-21"), and the flight takes that same module, so W-L adds the flight's code (the fast field, NRLMSISE-00 in the flight, the nozzle and its texts) and, by 23.ข, the solar history and forecast: a fifth reader's scratch build measured those three files together at `precache code` +93 kB and `other chunks` +97 kB, of which the table's 75 kB is now paid. The ceilings at main `c27b3754` are `other chunks` 2,368 kB, `precache code` 11,312 kB, `precache data/` 1,394 kB and `precache` 12,706 kB. The figures to sign come from the implementation's build, at the end of Task 3.
@@ -88,6 +89,7 @@ Among the answers that hold is "11 ก": the fleet gate on the physical apsides 
 | Historical checks | M-PHYSICS-084 (datum); 9.ก | measured on a sphere | measured on WGS-84, misses pinned by name |
 | Close-out | M-PHYSICS-085 | — | the answers of 2026-10-18; S2's bound stays at 1,500 m (12.ก) |
 | Orbit tools' last old functions | 7.ก | `sunDirectionEci`, `gmst`, `eopAt`, `earthAngle`, `temeToItrf`, `ephemeris-series` | the base |
+| The step schedule's local defects | PF-15, VALIDATION R-23; 26.ก, 27.ก | separation timed from the burnout step's start; changes known in advance not landed in the point mass; the hold-down release a prelaunch step late; the fairing judged on step-start values; no way to halve the integration step alone | each fixed from a failing test (Task 3 (k)); a sub-step count for the point mass, default 1, so that a test bounds the integrator's own error apart from the decision cadence |
 | Two silent fallbacks | PF-04 | `sim/rendezvous.ts:262-268`, `rendezvous/plan.ts:125` | fixed, each from a failing test: a warning, no burn on the guess (22.ก) |
 | Constants | M-PHYSICS-015; 6.ก | bit-identical duplicates | one definition each, values unchanged; a literal guard with an allowlist (Task 2, item 1) |
 | `claude/pd-r41-s1` | R4.1 | — | taken as it is (Task 0, item 2) |
@@ -118,7 +120,8 @@ Among the answers that hold is "11 ก": the fleet gate on the physical apsides 
 - NRLMSISE-00's temperature for Mach and drag (the table's stays; a call of §6);
 - the table's temperature from 82 to 86 km (PA-T's known miss, pinned in `tests/atmosphere-standard.test.ts`): `atmosphere(h).T` is the molecular-scale temperature up to 86 km, 0.012 to 0.079 K above the standard's kinetic temperature from 82 km, and the kinetic 186.87 K above it, a step of 0.08 K at 86 km (2e-4 of the speed of sound); W-L's Mach and drag coefficient read the table as today's flight does, so W-L neither moves it nor fixes it;
 - extending the Earth-orientation table before 2019;
-- the constants that have two values today (Task 2, item 1).
+- the constants that have two values today (Task 2, item 1);
+- the flight's convergence with its step (27.ก; steps §1e, §2 and "What it suggests"): a package of its own after W-L, with model decisions first: the point-mass guidance as a continuous law (evaluated at each RK4 stage, about twice the wall time) or a sampled controller at a fixed cadence like the six-DOF's; the max-Q bucket's hysteresis (`qEnd`, carried by the type and its validation but not read); the solid propellant as an integrated state; event location for the guidance's switches, the ascent cut-off and the burn completions.
 
 **Superseded in S20,** recorded as its amendment 20 in this plan's pull request:
 - PF-14's row (S20:166): "the mean Sun of `src/orbit/kepler.ts` stays as a named convention". It does not stay (3.ข).
@@ -450,6 +453,8 @@ Callers and messages:
 | `astro-wl: constants` | the literal guard of Task 2, item 1 (`tests/astro-wl-constants.test.ts`): for each value of its set, the number of numeric literals in `src/` with that value (matched by value, so `6_378_137`, `6378137` and `6.378137e6` are one), outside its definition, is at most the allowlist's count for each file; it fails when `6371e3` is written as a new literal | — | — | fails (no guard) |
 | `astro-wl: PF-04` | each fallback forced (as `rendezvous-transfer-fallback.test.ts:193` does, with its `vi.mock` wrapper) logs its event (22.ก), at the burn's or plan's time and before any burn in the same step (rule 15), and flies no burn on the guess; the cross-track case of PF-04's Step 2 (+300 m, +1 km) does not end in a silent impulse of hundreds of m/s | PF-04 | orbit 4m | fails (silent today) |
 | `astro-wl: the data record` | a flight's result carries `data` equal to `FLIGHT_DATA.record` in tests (the committed files' `asOf` and last days); the re-check of two records whose `data` differ says so | — | — | fails |
+| `astro-wl: the step schedule's events` | point mass, `falcon9/leo/50`, `ariane64/gto/50` and `vegac/sso/50` as `tests/d01-fleet-fingerprint.test.ts` flies them (`flyCase`'s configuration), each step's end logged to the end of the ascent: (i) every depletion (core and strap-on), every engine event and jettison, the end of every start-up, tail-off and thrust ramp, the strap-on throttle step (`throttleWithBoosters`) and every timed fairing jettison (`sepTime`, `sepAfterIgnition`) falls within 1e-6 s of a step's end; (ii) each stage separation is due at its stage's depletion plus the stage's delay, within 1e-6 s; (iii) Falcon 9's hold-down release is at T+0 within 1e-9 s, at the step and at the step divided by 2 and 4 under the convergence test's loop; (iv) the fairing goes at the first step end whose own logged state meets its rule (heat flux, q, the altitude floor, the backstop), and the rule evaluated on the step end before it is not met | the flight's own rules (`sim/staging.ts`, `vehicle.ts`, `simulation.ts`) | steps §1a, §1c (today: Falcon 9's depletion at 0.73 of its step; separation due 3 s after that step's start, at 159.3 s for a depletion at about 156.37 s; the release at T+0.1/k) | fails (S, L, H, F) |
+| `astro-wl: the sub-step count` | (i) `new Simulation(cfg, { headless: true, pointMassSubsteps: 1 })` flies the step-halving case's Falcon 9 to T+500 s bit for bit as without the option, and a count that is not an integer of at least 1 throws `RangeError`; (ii) the integrator's own error: that Falcon 9 and `ariane64/gto/50` and `vegac/sso/50` by `flyCase`'s configuration, today's step schedule, each step integrated with k sub-steps, the position at T+120, 300 and 500 s against k = 64 within 1 cm at k = 1; on Falcon 9 from T+120 s the ratios e2/e4 and e4/e8 at least 8 | self-convergence at a fixed decision cadence | steps §1b, on today's code (1.5, 4.9 and 1.9 mm at T+500 s; Falcon 9's e2/e4 12.8 to 13.2 and e4/e8 20 to 32 from T+120 s) | fails (no option) |
 
 **Which check commit each case travels in** (the step whose code makes it pass):
 - *Check commit 0, first on the branch:* the frozen copies of §6, "Deletions" (they pass before and after), the constants guard (at most the base's counts), the recorders, the probes and the fixtures.
@@ -463,6 +468,7 @@ Callers and messages:
 - *(g):* the ported `nozzle-law.test.ts`, `design-warnings.test.ts`'s hold-down case, `83df8bd6`'s stand case, the decided law's statements.
 - *(i):* PF-04.
 - *(j):* the re-pointed `lunar-ephemeris.test.ts:51-58`, `:128-131`; `tests/vostok-render.test.ts` (24.ก).
+- *(k):* the step schedule's events; the sub-step count; the comment of the step-halving case (`tests/integrator-convergence.test.ts:135-166`), which then says it bounds the flight's sensitivity to its decision cadence and that the sub-step case measures the integrator (its bounds are a row of Task 4's table).
 
 Each implementer greps every caller of every signature its step changes; a test caller not in its step's check commit stops the step, and the orchestrating session has the reference author add it.
 
@@ -495,6 +501,8 @@ Each implementer greps every caller of every signature its step changes; a test 
 | the data record | `asOf` left out; `dataDiffers` always false |
 | the gates' measure | the field's degree cut to 2 |
 | non-finite input | one argument position not checked |
+| the step schedule's events | each alone: the clock advanced after the staging handlers (S); the point mass's depletion split removed (L); the release test without its slack (H); the fairing judged on step-start values (F) |
+| the sub-step count | the sub-steps' forces held at the step start |
 
 **The review focus** (Task 1's reviewer, and again after Tasks 2 and 3): the frames at every seam (TEME in, ITRF to the base, TEME out); the one date split; the 86 km and 1,000 km boundaries; NaN for a non-finite input (the case above); that no flight file imports `src/astro/propagate`; the stored format of `LessonRecord` (D-25); the breaks above, each made where its case can see it. Known and left: Apollo's frame (the calls).
 
@@ -619,6 +627,15 @@ The speed of sound, Mach and the drag coefficient read `atmosphere(h)` at the el
 - **(j) The callers no group above reaches** (the sweep's §3, item 1): the display and UI callers of the sphere functions, `gmst`, `sunDirectionEci` and `geodeticHeight` (`main.ts:2484`, `:2568`, `:2591`, `:2751`; `render/orbit-view.ts:443`, `:498`, `render/datum.ts:35`, `render/debris.ts:54`, `render/launchpad.ts:251`, `render/recovery.ts:68`; `ui/map.ts:93`, `:140`, `:181`, `:199`; `ui/telemetry.ts:74`, `:812`; `ui/watch-logic.ts:457`), the replay's reference (`replay/reference.ts:85`), the lesson source `lessons/pack-sources/common.ts:85`, and Apollo's series fallback (`lunar/ephemeris.ts:18`).
   - By answer 24 (ก), `f96d39f` and `b18ce48c` (the drawn Earth and its sky on the WGS-84 ellipsoid; the Vostok-only display mapping retired) are redone here, and the render callers of `enuFrame` that lay ground (`main.ts:2591`, `:2751`, `render/debris.ts:54`, `render/launchpad.ts:251`, `render/recovery.ts:68`) take the ellipsoid's normal with them; `tests/vostok-render.test.ts` follows as `f96d39f` made it, by the reference author. Under ข, they keep `enuFrame` and `render/datum.ts`'s mapping is applied to every flight.
   - Predicted: no recorded flight moves (display and replay read the flight); a value of the lesson source or of Apollo's fallback that moves is a re-record row.
+- **(k) The step schedule's four defects and the sub-step count** (27.ก; steps §2 and "Answer"). Not the first draft's (k), which is gone (§8, reader 2, point 4). It comes last, so that the groups before it keep the predictions measured for them on today's tree.
+  - S: the point mass advances its clock before `consume` and the staging handlers, as the six-DOF does (`simulation.ts:1221`, `:1235`; `sim/staging.ts:111`, `:255`).
+  - L: `suggestedDt` ends a point-mass step on each change known in advance (the events case's list), and the point mass splits its step at the propellant boundary, as the six-DOF does (`simulation.ts:751-759`, `:1048`).
+  - H: the hold-down release (`simulation.ts:884`, `s.t >= 0`) takes the step that lands on the pending `liftoff` action, whose end the clock reaches as −1.88e-14 s.
+  - F: the fairing's rule (`checkFairing`, `simulation.ts:1246`) is judged on the step's end state, and the step ends at the rule's crossings.
+  - The sub-step count: `Simulation`'s options gain `pointMassSubsteps?: number` (default 1); the point-mass branch integrates each step with that many RK4 sub-steps under the step's held decisions (steps' switch C, about 8 lines). The six-DOF has its own sub-steps and is not changed.
+  - `tests/fixtures/astro/evidence/wl-steps/apply_probe.py` shows one scratch way for each; the implementer writes the code against the checks, not by copying the scratch.
+  - Files: `src/physics/simulation.ts`, `src/physics/vehicle.ts`, `src/physics/sim/staging.ts`.
+  - Predicted: steps §2, LSHF on today's tree: the gate 21 with no row flipped; the insertion apogee by a median of 0.31 km and at most 83.8 km (`angaraa5/leo/25`; 2.9 km next); the node by at most 0.010°; steps +0.4 %; no measurable wall time. It was measured on today's tree, not after (a) to (j), so the band is read loosely, as (e)'s is: a figure outside it is ruled on, not stopped at, while a verdict or debris outcome that changes still stops the task. F is shared code and H may be, so six-DOF flights may move too; the hash file measures it ("Then", item 3).
 
 **Then:**
 
@@ -678,7 +695,7 @@ Appendix A in order:
 6. **Two reviewers** read the table against the run's output (S20 §8).
 7. **The speed figures of the head run** go to the owner with it (the size table was signed before the head run).
 8. **On signature, the re-record commit** (the reference author's seat, from the signed table only): the heavy and fleet values copied from the head run's output, and the default suite's (the 27 hashes, `flights.json`, the packs, `apollo11.json` by its recording mode at `tests/eo-phy-6/apollo11.test.ts:131`, the re-check fixtures) from that suite run on the head commit; the retired tests removed; the modules held for tests deleted (§6, "Deletions"). The reviewers check it against the table.
-9. **The close-out's documents:** a VALIDATION §10 note; validation rows as disagreements and PSLV-XL's counterfactual ("9."); S2's bound kept at 1,500 m (12.ก); `docs/PHYSICS.md` and `docs/VALIDATION.md` in the same pull request.
+9. **The close-out's documents:** a VALIDATION §10 note; validation rows as disagreements and PSLV-XL's counterfactual ("9."); S2's bound kept at 1,500 m (12.ก); `docs/PHYSICS.md` says what the two point-mass cases of `tests/integrator-convergence.test.ts` measure (the step-halving case the decision cadence, the sub-step case the integrator; steps), and VALIDATION R-23's step-schedule item names Task 3 (k) and the package after W-L (27.ก); `docs/PHYSICS.md` and `docs/VALIDATION.md` in the same pull request.
 10. **The confirming run** (global constraints, "Runs", item 3), green. After it no file in the D-64 hash changes (`node scripts/verification/d64-hash.mjs`).
 11. An independent re-run of the headline numbers ("confirmed N of M").
 
@@ -722,6 +739,7 @@ The deletions of "Then", item 1 are those whose importers are all switched, froz
 - **The page flies its probes and plans at `TABLE_DATA`:** the one table, and ECSS moderate activity in place of the day's indices, which only a flying worker holds (answer 23).
 - **The height rule** of Task 3 (b): a point's height on the ellipsoid, an orbit's shape on the radius less `R_EARTH`.
 - **Apollo's frame stays as it is:** `lunar/ephemeris.ts:5-9` turns the DE441 week to the mean equator and equinox of date, while the flight's frame is TEME; the difference is today's and the DE441 table must not move (§1.3). The review focus records it as known, not as a seam to fix.
+- **Task 3 (k) comes last,** after (j), so that the groups before it keep the predictions measured for them; the sub-step case's bounds (1 cm at k = 1, ratios of at least 8 on Falcon 9 from T+120 s) are set from steps §1b on today's code, with W-L's new forces in between, and a miss on the head is a finding, not a bound to move.
 - **The held-out set** (§7) is proposed by the author.
 
 ## 7. Questions and answers
@@ -761,11 +779,17 @@ The deletions of "Then", item 1 are those whose importers are all switched, froz
 | 23 | How the flight receives the day's solar indices (19.ข); asked again later on 2026-12-01 after the second reader found the flights no page starts (the re-check's worker, Monte Carlo, autotune, the assessment, 199 test sites) | ก. each starter that has the history passes the flight its window, others fly ECSS moderate / ข. the flight's code imports the history and the forecast, about 225 to 240 kB more per flying worker, and every flight flies the same day's indices | ข (it was ก before the second reader); answered ข |
 | 24 | Whether W-L takes `f96d39f` and `b18ce48c`: the drawn Earth, clouds, sky and ground on the WGS-84 ellipsoid (a change of look) | ก. take them: the scene draws the Earth the flight flies, and the Vostok-only display mapping goes / ข. keep the drawn sphere and apply the display mapping to every flight | ก; answered ก |
 | 25 | The geodetic guidance's new constant: the across-plane lean faded out over the first Θ_f of pitch-over (guide-NOTES) | ก. Θ_f = 1°, as guide-NOTES proposes, named in the report; the head run shows whether it matters / ข. no fade: the lean taken out at the first pitched point, today's form, no new constant | ก; answered ก |
-| 26 | The point-mass step schedule converges at about first order, not fourth (PF-15: halving the step again divides the difference by 1.4 to 2.4; the audit of 2026-12-02 gives 1.27 km at 500 s, `tests/integrator-convergence.test.ts`, the step-schedule case), and this plan only re-records that case | ก. before dispatch, the orchestrating session finds the cause with reference tools and today's code (where the schedule loses order: a step that straddles a staging, a throttle change or a guidance switch, or the schedule itself); if the fix is local (steps that land on the events), W-L makes it in Task 3 with its own check, since every flight moves once anyway; if not, it becomes its own package after W-L / ข. leave the schedule as it is and say so in `docs/PHYSICS.md` | ก; answered ก |
+| 26 | The point-mass step schedule converges at about first order, not fourth (PF-15: halving the step again divides the difference by 1.4 to 2.4; the audit of 2026-12-02 gives 1.27 km at 500 s, `tests/integrator-convergence.test.ts`, the step-schedule case), and this plan only re-records that case | ก. before dispatch, the orchestrating session finds the cause with reference tools and today's code (where the schedule loses order: a step that straddles a staging, a throttle change or a guidance switch, or the schedule itself); if the fix is local (steps that land on the events), W-L makes it in Task 3 with its own check, since every flight moves once anyway; if not, it becomes its own package after W-L / ข. leave the schedule as it is and say so in `docs/PHYSICS.md` | ก; answered ก. Measured in [W-L-measure-steps](../reports/W-L-measure-steps.md) (PR #303): the order is the flight's decision cadence, which no local fix removes; four local defects were found on the way; question 27 |
+
+**Asked on 2026-12-05, from the measurement of 26.ก; answered the same day, "ก"** (DECISIONS, "Decided 2026-12-05"):
+
+| # | Question | Options | Recommended and answered |
+|---|---|---|---|
+| 27 | What W-L takes from the step measurement: four local defects (S, L, H, F; together on today's tree the gate 21 kept, the insertion apogee by a median of 0.31 km, steps +0.4 %) and a sub-step count that lets a test bound the integrator's error apart from the decision cadence; the flight's full convergence needs model decisions | ก. W-L takes the four defects in its re-baseline, each from a failing test, and the sub-step count (default 1) with a convergence case on the integrator's error; full convergence becomes a package of its own after W-L / ข. W-L takes the sub-step count only; the four defects go to the later package (every flight then moves twice) / ค. W-L takes nothing; both go to the later package, and `docs/PHYSICS.md` says why the schedule is first order | ก; answered ก: Task 3 (k), Task 1's two cases, "Left for later" |
 
 **Still to come, and when:**
 
-- **Before the request to dispatch: the measurement of 26.ก** (the point-mass step schedule's first order): its report, and the plan's place for the fix in Task 3 with its own check, or a package after W-L.
+- **The measurement of 26.ก: done** ([W-L-measure-steps](../reports/W-L-measure-steps.md), PR #303), and its place given by 27.ก (Task 3 (k)).
 - **With the request to dispatch** (after §8's readers): the author's calls above, and **the held-out set**. Proposed: the validation timelines and Falcon 9 webcast rows (`tests/validation/*`, `tests/heavy/validation-*`), against which nothing in W-L is adjusted. Their files are left out of hand-off runs until Task 3 (b) freezes the one adjustment (Angara-A5's kick, made against the fleet's acceptance rows); after that they are run and never fitted to. The head run is their one held-out reading; Task 4's re-record of their lists records the misses as findings, and PSLV-XL's counterfactual is a documented row, not a fit.
 - **At the end of Task 3: the size table [D-38],** with the build's chunk-by-chunk figures.
 - **At the end of Task 3, only if the ×3 target is missed: the speed [stop: speed],** with the options that change an answer and their measured costs.
@@ -861,6 +885,7 @@ Nine citations PA-P and PA-T moved are corrected (the guard, `RecordCheck`, `act
 - **The true Sun on the Orbit side:** which designs, presets and pinned figures move under 3.ข.
 - **The bounds marked "to be pre-checked" in Task 1:** the turn with the table, the contact's geometry, the air's relative bound, the Sun in TEME and the cheap route, the LTAN against Skyfield, and the coast integration with the full field.
 - **The nozzle law inside a flight.**
+- **How Task 3 (k) moves the six-DOF flights** (F is shared code, and H may be), and how far its point-mass figures differ after (a) to (j) from those measured on today's tree.
 - **UT1 − UTC on historical dates**, and the Sun after 2049.
 - **How long the browser keeps stepping a flight in orbit after it ends**, which sets how often the in-flight re-entry on NRLMSISE-00 is seen.
 - **The PF-04 fallbacks after the switch.**
