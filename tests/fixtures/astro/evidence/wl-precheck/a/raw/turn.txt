@@ -1,0 +1,23 @@
+stand-in earth.turn(t) vs framesAt(...).temeToItrf (flight split): {'bitSame': 20000, 'bitDiff': 0}
+instants: 20000 per split; range ['2019-01-01', '2028-01-01'] ; table 2019-01-01 + 3196 d
+
+[jd2] 20000 instants
+  base temeToItrf vs ERFA pom00(xp, yp, 0)·rz(gmst82): largest per-element |diff| 1.110e-16; 18716 of 20000 bit for bit; 0 over 1e-14
+  per element (row-major) largest: 1.1e-16 1.1e-16 0.0e+00 1.1e-16 1.1e-16 0.0e+00 8.5e-22 4.2e-22 0.0e+00
+  gmst82 base vs ERFA, largest |diff| rad: 0.000e+00
+  against pom00(xp, yp, sp00(TT)) instead (s' kept): largest per-element |diff| 6.374e-11
+
+[flight] 20000 instants
+  base temeToItrf vs ERFA pom00(xp, yp, 0)·rz(gmst82): largest per-element |diff| 1.110e-16; 18707 of 20000 bit for bit; 0 over 1e-14
+  per element (row-major) largest: 1.1e-16 1.1e-16 0.0e+00 1.1e-16 1.1e-16 0.0e+00 8.5e-22 8.5e-22 0.0e+00
+  gmst82 base vs ERFA, largest |diff| rad: 0.000e+00
+  against pom00(xp, yp, sp00(TT)) instead (s' kept): largest per-element |diff| 6.374e-11
+
+[whole] 20000 instants
+  base temeToItrf vs ERFA pom00(xp, yp, 0)·rz(gmst82): largest per-element |diff| 1.110e-16; 18699 of 20000 bit for bit; 0 over 1e-14
+  per element (row-major) largest: 1.1e-16 1.1e-16 0.0e+00 1.1e-16 1.1e-16 0.0e+00 8.5e-22 8.5e-22 0.0e+00
+  gmst82 base vs ERFA, largest |diff| rad: 0.000e+00
+  against pom00(xp, yp, sp00(TT)) instead (s' kept): largest per-element |diff| 6.374e-11
+
+[mpmath, 60 digits, first 2,000 of the flight split] the formula exact on the same doubles (UT1 = a + (b + dut1/86400) as rounded):
+  base vs exact 7.200e-14; ERFA vs exact 7.200e-14 (largest per element); the double DS2R constant alone moves the exact value by 9.950e-15

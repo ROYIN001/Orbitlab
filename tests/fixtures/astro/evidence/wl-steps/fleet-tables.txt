@@ -1,0 +1,65 @@
+Table 1. Each variant at k = 1 (today's step schedule) against today's flight, 27 D01 rows.
+Insertion = osculating elements at the first step that leaves ascent for coast or orbit; end = at sim.done (rows in orbit in both).
+Cells "median / max" of |delta| over the rows; pe, ap in km, i and node in degrees.
+
+| Variant | Rows whose end status changes | Today's gate passes (rows that flip) | ins. pe | ins. ap | ins. i | ins. node | end pe | end ap | Steps (x today) | Wall (x today) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| base-again | 0 | 21 (no row flips) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 157,686 (1.000) | 1.9 s (1.00) |
+| L | 0 | 21 (no row flips) | 0.000251 / 11.4 | 0.163 / 1.6 | 2.58e-08 / 2.93e-05 | 0.000137 / 0.0119 | 0.0501 / 1.34 | 0.119 / 19.8 | 157,800 (1.001) | 2.3 s (1.19) |
+| S | 0 | 21 (no row flips) | 0.000766 / 0.741 | 0.188 / 9.15 | 6.68e-08 / 8.59e-05 | 0.000156 / 0.0226 | 0.0457 / 0.895 | 0.167 / 11.3 | 157,960 (1.002) | 2.1 s (1.11) |
+| LS | 0 | 21 (no row flips) | 0.000426 / 11.7 | 0.466 / 5.84 | 2.62e-08 / 6.13e-06 | 0.000151 / 0.0101 | 0.0861 / 1.34 | 0.405 / 12.6 | 157,864 (1.001) | 2.0 s (1.05) |
+| P | 0 | 21 (no row flips) | 9.45e-05 / 0.145 | 0.218 / 8.33 | 1.55e-09 / 1.78e-06 | 8.17e-05 / 0.000922 | 0.0814 / 1.08 | 0.195 / 1.75 | 157,495 (0.999) | 2.3 s (1.19) |
+| DE | 0 | 21 (no row flips) | 0.00254 / 4.33 | 0.235 / 1.41e+03 | 6.79e-07 / 0.00044 | 0.00384 / 0.0909 | 0.125 / 3.78 | 0.411 / 19.2 | 177,565 (1.126) | 4.1 s (2.12) |
+| G | 0 | 21 (no row flips) | 0.000161 / 6.73 | 0.373 / 1.42e+03 | 6.52e-08 / 4.84e-05 | 0.00321 / 0.036 | 0.082 / 3.99 | 0.271 / 12 | 177,074 (1.123) | 2.2 s (1.14) |
+| F | 0 | 21 (no row flips) | 8.9e-05 / 0.09 | 0.126 / 4.67 | 1.97e-09 / 1.95e-05 | 2.67e-05 / 0.00107 | 0.0179 / 0.482 | 0.119 / 4.85 | 157,796 (1.001) | 2.3 s (1.18) |
+| Q | 0 | 21 (no row flips) | 0 / 0.0219 | 0 / 1.25 | 0 / 1.67e-08 | 0 / 0.000958 | 0 / 0.903 | 0 / 0.855 | 157,737 (1.000) | 2.1 s (1.07) |
+| LSDEGFPQ | 1 | 20 (angaraa5/leo/25) | 0.00293 / 4.8 | 0.304 / 4.52 | 6.66e-07 / 0.000336 | 0.00527 / 0.0687 | 0.112 / 1.19 | 0.462 / 4.6 | 145,667 (0.924) | 3.7 s (1.92) |
+
+Today's flight: 157,686 steps; wall 2.48 s on its first pass, 1.93 s on its second (the second is the reference for the wall column). Gate passes today: 21 of 27.
+
+Table 2. LSDEGFPQ (all numerical changes together) row by row against today, k = 1. Insertion elements; end status; gate.
+
+| Row | Status (today) | Ins. pe x ap km today | Delta pe, ap km | Delta i deg | Delta node deg | Ins. time s (delta) | Gate today -> variant |
+|---|---|---|---|---|---|---|---|
+| soyuz21a/leo/50 | orbit | 200.0 x 470.4 | +0.000, -0.467 | +0.0000 | -0.0010 | 490.61 (-0.03) | fail -> fail: no evt.targetOrbit |
+| soyuz21b/leo/50 | orbit | 200.0 x 495.1 | +0.003, +0.103 | +0.0000 | -0.0011 | 843.64 (-0.33) | pass -> pass |
+| protonm/leo/50 | failed | no insertion | | | |  | fail -> fail: status failed; no evt.targetOrbit |
+| angaraa5/leo/50 | failed | no insertion | | | |  | fail -> fail: evt.vehicleLost; evt.structuralFailure; status failed; no evt.targetOrbit |
+| falcon9/leo/50 | orbit | 199.9 x 461.7 | -0.013, +0.161 | +0.0000 | -0.0227 | 510.41 (-0.02) | pass -> pass |
+| falconheavy/leo/50 | orbit | 200.0 x 482.2 | -0.002, -0.395 | +0.0000 | -0.0071 | 536.68 (-0.21) | pass -> pass |
+| atlasv551/leo/50 | orbit | 171.6 x 495.0 | -0.336, -0.017 | -0.0000 | +0.0026 | 816.63 (-0.64) | pass -> pass |
+| vulcan/leo/50 | orbit | 135.8 x 1168.9 | +0.012, -1.835 | -0.0000 | -0.0038 | 1126.34 (-0.55) | pass -> pass |
+| ariane64/leo/50 | orbit | 200.0 x 492.3 | -0.003, +0.256 | -0.0000 | +0.0055 | 815.42 (-0.58) | pass -> pass |
+| vegac/leo/50 | orbit | 200.1 x 358.1 | +0.013, +1.389 | -0.0000 | +0.0687 | 332.33 (-0.03) | pass -> pass |
+| longmarch2d/leo/50 | orbit | 196.7 x 399.7 | +0.091, +4.517 | +0.0000 | -0.0165 | 285.80 (+0.06) | fail -> fail: no evt.targetOrbit |
+| longmarch3be/leo/50 | orbit | 200.0 x 488.1 | -0.001, -0.560 | +0.0000 | -0.0055 | 638.06 (+0.12) | pass -> pass |
+| h2a202/leo/50 | orbit | 200.0 x 488.4 | -0.000, -0.098 | +0.0000 | -0.0058 | 767.71 (-0.22) | pass -> pass |
+| longmarch5/leo/50 | orbit | 200.0 x 492.9 | -0.000, -0.215 | +0.0000 | -0.0393 | 681.48 (-0.73) | pass -> pass |
+| h3/leo/50 | orbit | 200.0 x 491.7 | -0.000, -0.281 | +0.0000 | -0.0157 | 653.81 (-0.41) | pass -> pass |
+| pslvxl/leo/50 | orbit | 199.5 x 493.8 | +0.081, -0.024 | -0.0000 | +0.0004 | 731.36 (-0.14) | pass -> pass |
+| electron/leo/50 | orbit | 199.9 x 462.4 | -0.004, +0.034 | -0.0000 | +0.0050 | 430.12 (-0.05) | pass -> pass |
+| starship/leo/50 | orbit | 200.0 x 463.4 | -0.003, +0.961 | +0.0000 | -0.0128 | 487.50 (-0.07) | pass -> pass |
+| sputnik8k71ps/leo/50 | orbit | 198.9 x 403.2 | -0.015, +1.648 | -0.0001 | +0.0014 | 284.69 (-0.06) | fail -> fail: no evt.targetOrbit |
+| vostok8k72k/leo/50 | orbit | 200.0 x 490.1 | +0.000, -0.063 | -0.0000 | +0.0095 | 598.89 (-0.10) | fail -> fail: no evt.targetOrbit |
+| saturnv/leo/50 | orbit | 200.0 x 490.5 | -0.000, -0.422 | +0.0000 | -0.0157 | 733.54 (-0.15) | pass -> pass |
+| protonm/gto/50 | orbit | -1081.7 x 299.8 | -4.797, -0.675 | -0.0000 | +0.0016 | 574.90 (-0.02) | pass -> pass |
+| soyuz21b/gto/50 | orbit | 200.0 x 1962.9 | -0.000, +1.418 | +0.0000 | -0.0013 | 557.22 (-0.02) | pass -> pass |
+| ariane64/gto/50 | orbit | 226.6 x 1990.3 | -0.401, -0.152 | -0.0000 | +0.0026 | 791.06 (-0.19) | pass -> pass |
+| vegac/sso/50 | orbit | 199.9 x 429.2 | -0.002, -0.327 | -0.0003 | -0.0001 | 338.83 (-0.04) | pass -> pass |
+| pslvxl/sso/50 | orbit | 200.0 x 592.7 | -0.000, -0.076 | -0.0000 | +0.0004 | 691.72 (-0.24) | pass -> pass |
+| angaraa5/leo/25 | orbit -> failed | no insertion | | | |  | pass -> fail: status failed; no evt.targetOrbit |
+
+Table 3. Insertion convergence: |x(k) - x(8)| over the rows that insert at every k (median / max); pe, ap km, node deg.
+A first-order flight halves these with each halving of the step; a fourth-order one divides them by 16.
+
+| Variant | k | rows | ins. pe | ins. ap | ins. node | ins. time s |
+|---|---|---|---|---|---|---|
+| base | 1 | 24 | 0.00299 / 2.75 | 0.47 / 2.96 | 0.00499 / 0.0516 | 0.0756 / 0.646 |
+| base | 2 | 24 | 0.00124 / 0.333 | 0.0967 / 1.1 | 0.00133 / 0.0136 | 0.0831 / 0.415 |
+| base | 4 | 24 | 0.000417 / 2.24 | 0.066 / 1.14 | 0.000367 / 0.00993 | 0.01 / 0.0925 |
+| LS | 1 | 24 | 0.00276 / 6.06 | 0.289 / 6.5 | 0.00426 / 0.046 | 0.149 / 1.13 |
+| LS | 2 | 24 | 0.00125 / 2.34 | 0.162 / 2.82 | 0.0015 / 0.0139 | 0.0699 / 0.491 |
+| LS | 4 | 24 | 0.000294 / 0.969 | 0.0363 / 0.901 | 0.000277 / 0.00994 | 0.0198 / 0.164 |
+| LSDEGFPQ | 1 | 24 | 0.000515 / 0.223 | 0.36 / 5.4 | 0.000477 / 0.0112 | 0.0131 / 0.237 |
+| LSDEGFPQ | 2 | 24 | 0.000344 / 0.0633 | 0.16 / 3.44 | 0.00023 / 0.0245 | 0.00791 / 0.133 |
+| LSDEGFPQ | 4 | 24 | 0.000128 / 0.0272 | 0.0588 / 1.48 | 6.52e-05 / 0.0152 | 0.00333 / 0.045 |

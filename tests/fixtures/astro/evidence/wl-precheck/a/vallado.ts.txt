@@ -1,0 +1,44 @@
+/**
+ * W-L pre-check A, bound 2: tests/earth-orientation.test.ts:33-45 (Vallado et al., AIAA 2006-6753, Appendix C)
+ * re-pointed at the base's framesAt. The test's own inputs, through framesAt(utc, eop).temeToItrf, in three date
+ * splits, with the example's orientation, with zero orientation (the test's 200-300 m case), and with the base's
+ * eopAt reading the test's one-day table (the test's :43-45 case). Also today's Orbit function for comparison.
+ *   npx tsx wlprobe/vallado.ts
+ */
+import { framesAt, matVec } from '../src/astro/base/frames';
+import { eopAt, jd2, type Jd2 } from '../src/astro/base/time';
+import { temeToItrf } from '../src/orbit/earth-orientation';
+
+const ARCSEC = Math.PI / (180 * 3600);
+const jdOf = (iso: string): number => Date.parse(iso) / 86400000 + 2440587.5;
+const day = { from: '2004-04-06', dut1: [-0.439961, -0.439961], xp: [-0.140682, -0.140682], yp: [0.333309, 0.333309] };
+const jd = jdOf('2004-04-06T07:51:28.386Z');
+const teme = { x: 5094.18010720, y: 6127.64470520, z: 6380.34453270 };
+const itrf = { x: -1033.47938300, y: 7901.29527540, z: 6380.35659580 };
+const pef = { x: -1033.4750313, y: 7901.3055856, z: 6380.3445328 }; // the paper's PEF, for the split of the error
+const offM = (a: { x: number; y: number; z: number }, b: typeof a) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) * 1000;
+const fmt = (x: number) => x.toFixed(6);
+
+const eopEx = { dut1: -0.439961, xp: -0.140682 * ARCSEC, yp: 0.333309 * ARCSEC };
+const zero = { dut1: 0, xp: 0, yp: 0 };
+const splits: [string, Jd2][] = [['jd2(jd)', jd2(jd)], ['{ a: jd, b: 0 }', { a: jd, b: 0 }], ['{ a: 2453101.5, b: jd - 2453101.5 }', { a: 2453101.5, b: jd - 2453101.5 }]];
+console.log('jd', jd, '(the test\'s jdOf of 2004-04-06T07:51:28.386Z)');
+for (const [name, u] of splits) {
+  const f = framesAt(u, eopEx);
+  const got = matVec(f.temeToItrf, teme);
+  const z = matVec(framesAt(u, zero).temeToItrf, teme);
+  const e = eopAt(day, u);
+  const viaTable = matVec(framesAt(u, e).temeToItrf, teme);
+  // the PEF step alone: R3(gmst82) of UT1, before the pole
+  const c = Math.cos(f.gmst82), s = Math.sin(f.gmst82);
+  const p = { x: c * teme.x + s * teme.y, y: -s * teme.x + c * teme.y, z: teme.z };
+  console.log(`\n[${name}] a=${u.a} b=${u.b}`);
+  console.log(`  framesAt, the example's orientation: off ${fmt(offM(got, itrf))} m from the paper's ITRF (test bound < 1 m)`);
+  console.log(`     ITRF km ${got.x.toFixed(7)} ${got.y.toFixed(7)} ${got.z.toFixed(7)}; components (m) ${((got.x - itrf.x) * 1000).toFixed(6)} ${((got.y - itrf.y) * 1000).toFixed(6)} ${((got.z - itrf.z) * 1000).toFixed(6)}`);
+  console.log(`     the PEF step alone: off ${fmt(offM(p, pef))} m from the paper's PEF`);
+  console.log(`  framesAt, eopAt(the test's one-day table): dut1 ${e.dut1}, xp ${e.xp / ARCSEC}", yp ${e.yp / ARCSEC}" (quality ${e.quality}); off ${fmt(offM(viaTable, itrf))} m (test bound < 1 m)`);
+  console.log(`  framesAt, zero orientation: off ${fmt(offM(z, itrf))} m (test: between 200 and 300 m)`);
+}
+const today = temeToItrf(teme as never, jd, { ...day, predictedFrom: '2004-04-08' } as never);
+const todayZero = temeToItrf(teme as never, jd, null);
+console.log(`\ntoday's src/orbit/earth-orientation.ts temeToItrf: off ${fmt(offM(today, itrf))} m; with no table ${fmt(offM(todayZero, itrf))} m`);

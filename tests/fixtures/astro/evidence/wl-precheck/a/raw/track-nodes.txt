@@ -1,0 +1,1 @@
+nodes as one rounded Julian date: worst 9.382e-12 rad

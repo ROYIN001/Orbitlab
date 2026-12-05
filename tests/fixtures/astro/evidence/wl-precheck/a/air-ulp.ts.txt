@@ -1,0 +1,36 @@
+/**
+ * W-L pre-check A, bound 5, the scale of rounding: airDensity at the 10,000 Halton states of wlprobe/air.ts (clock
+ * (i)) with each TEME component of r moved by one unit in the last place (up or down by a fixed pseudo-random
+ * pattern), against the unmoved r: what a different but equivalent order of arithmetic before the model (a
+ * product summed in another order) could cost.
+ *   npx tsx wlprobe/air-ulp.ts [N]
+ */
+import { readFileSync } from 'node:fs';
+import { ecefFromGeodetic } from '../src/astro/base/geodesy';
+import { matT, matVec } from '../src/astro/base/frames';
+import { airDensity } from '../src/astro/propagate/density';
+import { EOP_TABLE, tableEop } from '../src/orbit/eop-table';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
+import { flightEarth } from './standin';
+
+const N = Number(process.argv[2] ?? 10000);
+const history = JSON.parse(readFileSync(new URL('../src/data/solar-daily.json', import.meta.url), 'utf8')) as SolarDaily;
+const sw = JSON.parse(readFileSync(new URL('../public/data/space-weather.json', import.meta.url), 'utf8'));
+const activity = measuredActivity(history, sw.data, 'expected').series;
+const halton = (i: number, b: number) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+const JD_FIRST = 2458484.5, JD_END = JD_FIRST + EOP_TABLE.dut1.length;
+const buf = new Float64Array(1), bits = new BigInt64Array(buf.buffer);
+const ulp = (x: number, dir: number) => { buf[0] = x; bits[0] += BigInt(dir * Math.sign(x)); return buf[0]; };
+const earth = flightEarth(JD_FIRST, EOP_TABLE, activity);
+let worst = 0, sum = 0;
+for (let i = 1; i <= N; i++) {
+  const h = 86e3 + 914e3 * halton(i, 2), lat = Math.asin(-1 + 2 * halton(i, 3)), lon = -Math.PI + 2 * Math.PI * halton(i, 5);
+  const t = (JD_END - JD_FIRST) * halton(i, 7) * 86400;
+  const r = matVec(matT(earth.turn(t)), ecefFromGeodetic(lat, lon, h));
+  const u = earth.utc(t), ind = earth.indices(t);
+  const b = airDensity([r.x, r.y, r.z], u, ind, tableEop);
+  const s = [(i * 7) % 3 - 1, (i * 5) % 3 - 1, (i * 11) % 3 - 1];
+  const b2 = airDensity([ulp(r.x, s[0]), ulp(r.y, s[1]), ulp(r.z, s[2])], u, ind, tableEop);
+  const rel = Math.abs(b2 - b) / b; worst = Math.max(worst, rel); sum += rel;
+}
+console.log(`${N} states: r moved by one ulp per component: largest relative change of airDensity ${worst.toExponential(3)}, mean ${(sum / N).toExponential(3)}`);

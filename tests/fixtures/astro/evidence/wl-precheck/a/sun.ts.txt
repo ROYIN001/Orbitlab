@@ -1,0 +1,43 @@
+/**
+ * W-L pre-check A, bounds 3 (a) and 4: sunOfDate and raanForLtan(12) (stand-ins, wlprobe/standin.ts) at the 1,688
+ * instants of refs 4a, with tableEop (the committed table from 2019-01-01, zero orientation before). The instants
+ * are made as wl-refs/record.mjs makes them: its seven named dates, the launches of vegac/sso/50 and pslvxl/sso/50
+ * (their ms as that run's sun.json holds them, from flyCase's launch windows), and 2,600 instants
+ * t0 + (t1 - t0)(k + 0.37)/2600 from 1957-01-01 to 2100-12-31, of which those before 2050-01-01 (DE421's end).
+ *   npx tsx wlprobe/sun.ts <out.json>
+ */
+import { writeFileSync } from 'node:fs';
+import { framesAt, matVec } from '../src/astro/base/frames';
+import { jd2, utcToTt } from '../src/astro/base/time';
+import { sunState } from '../src/astro/base/sun-moon';
+import { tableEop } from '../src/orbit/eop-table';
+import { sunOfDate, raanForLtan } from './standin';
+
+const named: Record<string, number> = {
+  'fleet LAUNCH_TIME 2026-09-15 12:00': Date.UTC(2026, 8, 15, 12),
+  'd06 2026-10-01 12:00': Date.UTC(2026, 9, 1, 12),
+  'passes 2026-09-21 00:00': Date.UTC(2026, 8, 21),
+  'eclipse 2027-03-20 20:25': Date.UTC(2027, 2, 20, 20, 25),
+  'eclipse 2027-06-21 14:11': Date.UTC(2027, 5, 21, 14, 11),
+  'Apollo 11 1969-07-16 13:32': Date.UTC(1969, 6, 16, 13, 32),
+  'Sputnik-1 1957-10-04 19:28': Date.UTC(1957, 9, 4, 19, 28, 34),
+  'vegac/sso/50 launch': 1789480201615,
+  'pslvxl/sso/50 launch': 1789492110817,
+};
+const t0 = Date.UTC(1957, 0, 1), t1 = Date.UTC(2100, 11, 31), N = 2600;
+const inst = Object.entries(named).map(([name, ms]) => ({ name, ms }));
+for (let k = 0; k < N; k++) inst.push({ name: null as unknown as string, ms: t0 + ((t1 - t0) * (k + 0.37)) / N });
+const rows = inst.filter((x) => x.ms < 2524608000000).map(({ name, ms }) => {
+  const jd = ms / 86400000 + 2440587.5;
+  const utc = jd2(jd);
+  const e = tableEop(utc);
+  const tt = utcToTt(utc);
+  const f = framesAt(utc, e);
+  const s = sunOfDate(utc, e);
+  const g = sunState(tt).r;
+  return { name, ms, utc: [utc.a, utc.b], tt: [tt.a, tt.b], eop: [e.dut1, e.xp, e.yp], sun: [s.x, s.y, s.z],
+    ra12: raanForLtan(12, utc, e), gcrfToTeme: [...f.gcrfToTeme], gcrfToTod: null, sunGcrf: [g.x, g.y, g.z],
+    gst: f.gst, gmst82: f.gmst82 };
+});
+writeFileSync(process.argv[2], JSON.stringify({ count: rows.length, rows }));
+console.log(`${rows.length} instants (${rows.filter((r) => r.name).length} named), ${new Date(rows.reduce((m, r) => Math.min(m, r.ms), Infinity)).toISOString()} to ${new Date(rows.reduce((m, r) => Math.max(m, r.ms), -Infinity)).toISOString()}; with the table (from 2019): ${rows.filter((r) => r.utc[0] + r.utc[1] >= 2458484.5).length}`);

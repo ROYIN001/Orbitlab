@@ -1,0 +1,130 @@
+/**
+ * W-L pre-check A: stand-ins for the two W-L modules that do not exist yet, built from the base exactly as the
+ * plan's interface (docs/development/plan/S20-WL.md, section 6, "The interface") defines them. Evidence only.
+ *
+ *  - FlightEarth's utc, eop, angle, turn, height, density, indices, sun (src/physics/flight-earth.ts, Task 2 item 5)
+ *  - sunOfDate, raanForLtan, sunTrack (src/astro/base/ltan.ts, Task 2 item 4)
+ *
+ * The turn is formed "as framesAt forms temeToItrf": ir(), rz(gmst82, ·), then rxr(pole, ·). frames.ts does not
+ * export ir and rz today (Task 2 item 5 exports them unchanged), so they are copied here operation for operation.
+ */
+import {
+  framesAt, gmst1982, polarMotion, matMul, matT, matVec, type Mat3,
+} from '../src/astro/base/frames';
+import { eopAt, utcToTt, utcToUt1, type EopTable, type Eop, type Jd2 } from '../src/astro/base/time';
+import { geodeticFromEcef, type V3 } from '../src/astro/base/geodesy';
+import { sunState } from '../src/astro/base/sun-moon';
+import { msisInputEarthFixed } from '../src/astro/propagate/density';
+import { msisDensity, type MsisInput } from '../src/astro/propagate/msis';
+import { indicesAt, type Activity, type Indices } from '../src/astro/propagate/activity';
+import { atmosphere } from '../src/physics/atmosphere';
+
+// ---- copied from src/astro/base/frames.ts (private there today)
+const ir = (): number[] => [1, 0, 0, 0, 1, 0, 0, 0, 1];
+function rz(psi: number, r: number[]): void {
+  const s = Math.sin(psi), c = Math.cos(psi);
+  const a00 = c * r[0] + s * r[3], a01 = c * r[1] + s * r[4], a02 = c * r[2] + s * r[5];
+  const a10 = -s * r[0] + c * r[3], a11 = -s * r[1] + c * r[4], a12 = -s * r[2] + c * r[5];
+  r[0] = a00; r[1] = a01; r[2] = a02; r[3] = a10; r[4] = a11; r[5] = a12;
+}
+
+/** JD of 2019-01-01T00:00Z: the flight's rule, zero orientation before it. */
+export const FIRST_JD = 2458484.5;
+
+export interface StandinEarth {
+  jd0: number;
+  utc(t: number): Jd2;
+  eop(t: number): Eop;
+  angle(t: number): number;
+  turn(t: number): Mat3;
+  height(t: number, r: V3): number;
+  density(t: number, r: V3): number;
+  indices(t: number): Indices;
+  sun(t: number): V3;
+}
+
+export function flightEarth(jd0: number, eopTable: EopTable | null, activity: Activity): StandinEarth {
+  const scratch: MsisInput = { doy: 1, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 };
+  let lastT = NaN, lastTurn: Mat3 | null = null;
+  const e: StandinEarth = {
+    jd0,
+    utc: (t) => ({ a: jd0, b: t / 86400 }),
+    eop: (t) => {
+      if (!Number.isFinite(t)) return { dut1: 0, xp: 0, yp: 0, quality: 'none' };
+      const u = e.utc(t);
+      if (u.a + u.b < FIRST_JD) return { dut1: 0, xp: 0, yp: 0, quality: 'none' };
+      return eopAt(eopTable, u);
+    },
+    angle: (t) => gmst1982(utcToUt1(e.utc(t), e.eop(t).dut1)),
+    turn: (t) => {
+      if (lastTurn && t === lastT) return lastTurn;
+      const o = e.eop(t);
+      const m = ir();
+      rz(e.angle(t), m);
+      lastTurn = matMul(polarMotion(o.xp, o.yp), m);
+      lastT = t;
+      return lastTurn;
+    },
+    height: (t, r) => geodeticFromEcef(matVec(e.turn(t), r)).h,
+    density: (t, r) => {
+      const p = matVec(e.turn(t), r);
+      const h = geodeticFromEcef(p).h;
+      if (h < 86_000) return atmosphere(h).rho;
+      if (h > 1_000_000) return 0;
+      return msisDensity(msisInputEarthFixed(p, e.utc(t), e.indices(t), scratch));
+    },
+    indices: (t) => { const u = e.utc(t); return indicesAt(activity, u.a + u.b); },
+    sun: (t) => sunOfDate(e.utc(t), e.eop(t)),
+  };
+  return e;
+}
+
+// ---- ltan.ts
+
+type EopLike = { dut1: number; xp: number; yp: number };
+const unit = (v: V3): V3 => { const n = Math.hypot(v.x, v.y, v.z); return { x: v.x / n, y: v.y / n, z: v.z / n }; };
+
+/** framesAt(utc, eop).gcrfToTeme · sunState(utcToTt(utc)).r, normalised. */
+export function sunOfDate(utc: Jd2, eop: EopLike): V3 {
+  return unit(matVec(framesAt(utc, eop).gcrfToTeme, sunState(utcToTt(utc)).r));
+}
+
+const TWO_PI = 2 * Math.PI;
+const wrap = (x: number) => { let w = x % TWO_PI; if (w < 0) w += TWO_PI; return w === TWO_PI ? 0 : w; };
+
+/** atan2(s.y, s.x) + (h − 12)·π/12, wrapped to [0, 2π). */
+export function raanForLtan(ltanHours: number, utc: Jd2, eop: EopLike): number {
+  const s = sunOfDate(utc, eop);
+  return wrap(Math.atan2(s.y, s.x) + (ltanHours - 12) * Math.PI / 12);
+}
+
+/**
+ * The cheap route: sunOfDate at whole UTC hours; between hours k and k + 1 a cubic Hermite per component whose
+ * slopes are central differences of the neighbouring nodes (Catmull-Rom, nodes k − 1 .. k + 2); normalised; the
+ * four nodes of the last interval kept. Hour k counts from JD 2440587.5 (1970-01-01T00Z); node k is the Jd2
+ * { a: 2440587.5 + floor(k / 24), b: (k mod 24) / 24 }.
+ */
+export function sunTrack(eopAtFn: (utc: Jd2) => EopLike): (utc: Jd2) => V3 {
+  const E = 2440587.5;
+  let kept = NaN; let P: V3[] = [];
+  const node = (k: number): V3 => {
+    const d = Math.floor(k / 24), hr = k - 24 * d;
+    const u = { a: E + d, b: hr / 24 };
+    return sunOfDate(u, eopAtFn(u));
+  };
+  return (utc: Jd2) => {
+    const x = ((utc.a - E) + utc.b) * 24;
+    const k = Math.floor(x), f = x - k;
+    if (k !== kept) { P = [node(k - 1), node(k), node(k + 1), node(k + 2)]; kept = k; }
+    const f2 = f * f, f3 = f2 * f;
+    const h00 = 2 * f3 - 3 * f2 + 1, h10 = f3 - 2 * f2 + f, h01 = -2 * f3 + 3 * f2, h11 = f3 - f2;
+    const c = (g: (v: V3) => number) => {
+      const p0 = g(P[1]), p1 = g(P[2]);
+      const m0 = (g(P[2]) - g(P[0])) / 2, m1 = (g(P[3]) - g(P[1])) / 2;
+      return h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1;
+    };
+    return unit({ x: c((v) => v.x), y: c((v) => v.y), z: c((v) => v.z) });
+  };
+}
+
+export { matT, matVec, framesAt };

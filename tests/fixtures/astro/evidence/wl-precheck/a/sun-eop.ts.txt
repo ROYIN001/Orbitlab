@@ -1,0 +1,25 @@
+/**
+ * W-L pre-check A, bounds 3 and 4, information: how much the Earth orientation moves sunOfDate in TEME. At the 566
+ * of refs 4a's instants from 2019 (wlprobe/sun.ts's output), sunOfDate with tableEop against sunOfDate with zero
+ * orientation, and with dut1 moved by 1 s.
+ *   npx tsx wlprobe/sun-eop.ts <sun.json>
+ */
+import { readFileSync } from 'node:fs';
+import { sunOfDate } from './standin';
+
+type V = { x: number; y: number; z: number };
+const ang = (a: V, b: V) => {
+  const cx = a.y * b.z - a.z * b.y, cy = a.z * b.x - a.x * b.z, cz = a.x * b.y - a.y * b.x;
+  return Math.atan2(Math.hypot(cx, cy, cz), a.x * b.x + a.y * b.y + a.z * b.z);
+};
+const rows = JSON.parse(readFileSync(process.argv[2], 'utf8')).rows as { utc: [number, number]; eop: [number, number, number] }[];
+let w0 = 0, w1 = 0, n = 0;
+for (const r of rows) {
+  if (r.utc[0] + r.utc[1] < 2458484.5) continue;
+  n++;
+  const u = { a: r.utc[0], b: r.utc[1] };
+  const s = sunOfDate(u, { dut1: r.eop[0], xp: r.eop[1], yp: r.eop[2] });
+  w0 = Math.max(w0, ang(s, sunOfDate(u, { dut1: 0, xp: 0, yp: 0 })));
+  w1 = Math.max(w1, ang(s, sunOfDate(u, { dut1: r.eop[0] + 1, xp: r.eop[1], yp: r.eop[2] })));
+}
+console.log(`${n} instants with the table: table vs zero orientation ${w0.toExponential(2)} rad; dut1 + 1 s ${w1.toExponential(2)} rad`);

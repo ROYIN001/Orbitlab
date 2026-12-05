@@ -1,0 +1,44 @@
+/**
+ * W-L pre-check A, bound 3 (b), the leap seconds: the cheap route's error in the three hours around each UTC leap
+ * second of 1990 .. 2060 (TAI - UTC steps at 0 h UTC after it, time.ts), scanned every second (and at the last
+ * millisecond of each hour), and in the same hours of the day before, for comparison.
+ *   npx tsx wlprobe/track-leap.ts
+ */
+import { jd2, taiMinusUtc } from '../src/astro/base/time';
+import { tableEop } from '../src/orbit/eop-table';
+import { sunOfDate, sunTrack } from './standin';
+
+const ang = (a: { x: number; y: number; z: number }, b: typeof a) => {
+  const cx = a.y * b.z - a.z * b.y, cy = a.z * b.x - a.x * b.z, cz = a.x * b.y - a.y * b.x;
+  return Math.atan2(Math.hypot(cx, cy, cz), a.x * b.x + a.y * b.y + a.z * b.z);
+};
+// the leap seconds of 1990 .. 2060: the days at whose 0 h UTC TAI - UTC steps
+const steps: number[] = [];
+for (let d = Date.UTC(1990, 0, 1); d < Date.UTC(2060, 0, 1); d += 86400000) {
+  const jd = d / 86400000 + 2440587.5;
+  if (taiMinusUtc(jd2(jd)) !== taiMinusUtc(jd2(jd - 0.5))) steps.push(d);
+}
+console.log(`${steps.length} steps of TAI - UTC in 1990 .. 2060: ${steps.map((d) => new Date(d).toISOString().slice(0, 10)).join(', ')}`);
+const track = sunTrack(tableEop);
+const scan = (L: number) => {
+  // hours L-2h .. L+1h, each second, plus the last ms of each hour
+  const out = [0, 0, 0];
+  for (let h = 0; h < 3; h++) {
+    const start = L - 2 * 3600000 + h * 3600000;
+    const pts: number[] = [];
+    for (let s = 0; s < 3600; s++) pts.push(start + s * 1000);
+    pts.push(start + 3600000 - 1);
+    for (const ms of pts) {
+      const u = jd2(ms / 86400000 + 2440587.5);
+      out[h] = Math.max(out[h], ang(track(u), sunOfDate(u, tableEop(u))));
+    }
+  }
+  return out;
+};
+let worst = 0, worstQuiet = 0;
+for (const L of steps) {
+  const a = scan(L), q = scan(L - 86400000);
+  worst = Math.max(worst, ...a); worstQuiet = Math.max(worstQuiet, ...q);
+  console.log(`  ${new Date(L).toISOString().slice(0, 10)}: hours 22-23, 23-24, 0-1 (rad) ${a.map((x) => x.toExponential(3)).join('  ')}   the day before ${q.map((x) => x.toExponential(2)).join(' ')}`);
+}
+console.log(`largest in the three hours around a step: ${worst.toExponential(4)} rad = ${(worst * 180 / Math.PI).toExponential(3)} deg; the same hours a day earlier: ${worstQuiet.toExponential(3)} rad`);

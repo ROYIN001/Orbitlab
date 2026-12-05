@@ -1,0 +1,3361 @@
+{
+ "commit": "c27b3754",
+ "ledger": "5d942b45",
+ "P0": 101325,
+ "gammaByFamily": {
+  "hydrolox": 1.26,
+  "kerolox": 1.22,
+  "methalox": 1.22,
+  "hypergolic": 1.24,
+  "solid": 1.18
+ },
+ "rows": [
+  {
+   "name": "RD-108A",
+   "where": [
+    "soyuz21a",
+    "soyuz21b",
+    "part:rd108a"
+   ],
+   "thrustSL": 792500,
+   "thrustVac": 990200,
+   "minThrottle": 0.5,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 792500,
+    "slMin": 368591.24267444387,
+    "vac1": 990200,
+    "vacMin": 495100,
+    "exitArea": 1.9511472982975573,
+    "engineExitArea": 1.9511472982975573,
+    "expansionRatio": 19.303702021787736,
+    "gamma": 1.22,
+    "chamberPressure": 5439999.999999999,
+    "exitPressure": 27028.904103280565,
+    "exitMach": 3.8171376293857406,
+    "wallFactor": 1.169030029473043,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5440000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 50662.50005066251
+   },
+   "faa": {
+    "sl1": 792500,
+    "slMin": 368591.24267444387,
+    "vac1": 990200,
+    "vacMin": 495100,
+    "exitArea": 1.9511472982975573,
+    "engineExitArea": 1.9511472982975573,
+    "expansionRatio": 19.303702021787736,
+    "gamma": 1.22,
+    "chamberPressure": 5439999.999999999,
+    "exitPressure": 27028.904103280565,
+    "exitMach": 3.8171376293857406,
+    "wallFactor": 1.169030029473043,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5440000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 50662.50005066251
+   }
+  },
+  {
+   "name": "RD-107A",
+   "where": [
+    "soyuz21a",
+    "soyuz21b",
+    "part:rd107a"
+   ],
+   "thrustSL": 838500,
+   "thrustVac": 1021300,
+   "minThrottle": 0.5,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 838500,
+    "slMin": 391756.201500386,
+    "vac1": 1021300,
+    "vacMin": 510650,
+    "exitArea": 1.8040957315568715,
+    "engineExitArea": 1.8040957315568715,
+    "expansionRatio": 19.074593975196695,
+    "gamma": 1.22,
+    "chamberPressure": 6000000,
+    "exitPressure": 30281.27577739768,
+    "exitMach": 3.8083973944604574,
+    "wallFactor": 1.0452505267770065,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 6000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 50662.50005066251
+   },
+   "faa": {
+    "sl1": 838500,
+    "slMin": 391756.201500386,
+    "vac1": 1021300,
+    "vacMin": 510650,
+    "exitArea": 1.8040957315568715,
+    "engineExitArea": 1.8040957315568715,
+    "expansionRatio": 19.074593975196695,
+    "gamma": 1.22,
+    "chamberPressure": 6000000,
+    "exitPressure": 30281.27577739768,
+    "exitMach": 3.8083973944604574,
+    "wallFactor": 1.0452505267770065,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 6000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 50662.50005066251
+   }
+  },
+  {
+   "name": "RD-0110",
+   "where": [
+    "soyuz21a",
+    "part:rd0110"
+   ],
+   "thrustSL": 200000,
+   "thrustVac": 298000,
+   "minThrottle": 0.5,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 243150.1114475245,
+    "slMin": 113998.71690074804,
+    "vac1": 298000,
+    "vacMin": 149000,
+    "exitArea": 0.7143563362070103,
+    "engineExitArea": 0.7143563362070103,
+    "expansionRatio": 30,
+    "gamma": 1.22,
+    "chamberPressure": 6799999.999999999,
+    "exitPressure": 19026.200260476715,
+    "exitMach": 4.141502218403694,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 30,
+     "chamberPressure": 6800000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 64801.62864100691,
+    "separationPressureMin": 32400.814320503454
+   },
+   "faa": {
+    "sl1": 243150.1114475245,
+    "slMin": 113998.71690074804,
+    "vac1": 298000,
+    "vacMin": 149000,
+    "exitArea": 0.7143563362070103,
+    "engineExitArea": 0.7143563362070103,
+    "expansionRatio": 30,
+    "gamma": 1.22,
+    "chamberPressure": 6799999.999999999,
+    "exitPressure": 19026.200260476715,
+    "exitMach": 4.141502218403694,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 30,
+     "chamberPressure": 6800000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 64801.62864100691,
+    "separationPressureMin": 32400.814320503454
+   }
+  },
+  {
+   "name": "RD-0124",
+   "where": [
+    "soyuz21b",
+    "part:rd0124"
+   ],
+   "thrustSL": 200000,
+   "thrustVac": 294300,
+   "minThrottle": 0.5,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 237941.75894066272,
+    "slMin": 113209.75247202345,
+    "vac1": 294300,
+    "vacMin": 147150,
+    "exitArea": 2.374843135898373,
+    "engineExitArea": 2.374843135898373,
+    "expansionRatio": 250,
+    "gamma": 1.22,
+    "chamberPressure": 15689999.999999998,
+    "exitPressure": 2949.9652880755348,
+    "exitMach": 5.797725757036341,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 250,
+     "chamberPressure": 15690000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 11517.431787163729,
+    "separationPressureMin": 5758.715893581864
+   },
+   "faa": {
+    "sl1": 237941.75894066272,
+    "slMin": 113209.75247202345,
+    "vac1": 294300,
+    "vacMin": 147150,
+    "exitArea": 2.374843135898373,
+    "engineExitArea": 2.374843135898373,
+    "expansionRatio": 250,
+    "gamma": 1.22,
+    "chamberPressure": 15689999.999999998,
+    "exitPressure": 2949.9652880755348,
+    "exitMach": 5.797725757036341,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 250,
+     "chamberPressure": 15690000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 11517.431787163729,
+    "separationPressureMin": 5758.715893581864
+   }
+  },
+  {
+   "name": "S5.92",
+   "where": [
+    "soyuz21b",
+    "part:s592"
+   ],
+   "thrustSL": 15000,
+   "thrustVac": 19850,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 16247.536861814595,
+    "slMin": 16247.536861814595,
+    "vac1": 19850,
+    "vacMin": 19850,
+    "exitArea": 0.07049439805863632,
+    "engineExitArea": 0.07049439805863632,
+    "expansionRatio": 64,
+    "gamma": 1.24,
+    "chamberPressure": 9610000,
+    "exitPressure": 9306.546025462801,
+    "exitMach": 4.857352964773316,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 64,
+     "chamberPressure": 9610000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 35588.4289099958,
+    "separationPressureMin": 35588.4289099958
+   },
+   "faa": {
+    "sl1": 16247.536861814595,
+    "slMin": 16247.536861814595,
+    "vac1": 19850,
+    "vacMin": 19850,
+    "exitArea": 0.07049439805863632,
+    "engineExitArea": 0.07049439805863632,
+    "expansionRatio": 64,
+    "gamma": 1.24,
+    "chamberPressure": 9610000,
+    "exitPressure": 9306.546025462801,
+    "exitMach": 4.857352964773316,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 64,
+     "chamberPressure": 9610000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 35588.4289099958,
+    "separationPressureMin": 35588.4289099958
+   }
+  },
+  {
+   "name": "RD-276",
+   "where": [
+    "protonm",
+    "part:rd276"
+   ],
+   "thrustSL": 1745000,
+   "thrustVac": 1915000,
+   "minThrottle": 0.6,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 1745000,
+    "slMin": 979000,
+    "vac1": 1915000,
+    "vacMin": 1149000,
+    "exitArea": 1.677769553417222,
+    "engineExitArea": 1.677769553417222,
+    "expansionRatio": 26.2,
+    "gamma": 1.24,
+    "chamberPressure": 16506007.126009854,
+    "exitPressure": 51272.84152790201,
+    "exitMach": 4.140791007398601,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 26.2,
+     "chamberPressure": 16500000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 174608.93898126142,
+    "separationPressureMin": 104765.36338875684
+   },
+   "faa": {
+    "sl1": 1745000,
+    "slMin": 979000,
+    "vac1": 1915000,
+    "vacMin": 1149000,
+    "exitArea": 1.677769553417222,
+    "engineExitArea": 1.677769553417222,
+    "expansionRatio": 26.2,
+    "gamma": 1.24,
+    "chamberPressure": 16506007.126009854,
+    "exitPressure": 51272.84152790201,
+    "exitMach": 4.140791007398601,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 26.2,
+     "chamberPressure": 16500000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 174608.93898126142,
+    "separationPressureMin": 104765.36338875684
+   }
+  },
+  {
+   "name": "RD-0210/0211",
+   "where": [
+    "protonm",
+    "part:rd0210"
+   ],
+   "thrustSL": 500000,
+   "thrustVac": 582000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 500000,
+    "slMin": 500000,
+    "vac1": 582000,
+    "vacMin": 582000,
+    "exitArea": 0.8092770787071305,
+    "engineExitArea": 0.8092770787071305,
+    "expansionRatio": 37.601102165077236,
+    "gamma": 1.24,
+    "chamberPressure": 14699999.999999996,
+    "exitPressure": 28430.0172710597,
+    "exitMach": 4.426442883236504,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 14700000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101655.11543946694,
+    "separationPressureMin": 101655.11543946694
+   },
+   "faa": {
+    "sl1": 500000,
+    "slMin": 500000,
+    "vac1": 582000,
+    "vacMin": 582000,
+    "exitArea": 0.8092770787071305,
+    "engineExitArea": 0.8092770787071305,
+    "expansionRatio": 37.601102165077236,
+    "gamma": 1.24,
+    "chamberPressure": 14699999.999999996,
+    "exitPressure": 28430.0172710597,
+    "exitMach": 4.426442883236504,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 14700000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101655.11543946694,
+    "separationPressureMin": 101655.11543946694
+   }
+  },
+  {
+   "name": "RD-0213 + RD-0214",
+   "where": [
+    "protonm",
+    "part:rd0213"
+   ],
+   "thrustSL": 520000,
+   "thrustVac": 613800,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 520000,
+    "slMin": 520000,
+    "vac1": 613800,
+    "vacMin": 613800,
+    "exitArea": 0.92573402417962,
+    "engineExitArea": 0.92573402417962,
+    "expansionRatio": 40.918164054350015,
+    "gamma": 1.24,
+    "chamberPressure": 14700000,
+    "exitPressure": 25458.920966105863,
+    "exitMach": 4.494044351039477,
+    "wallFactor": 1.100883222566338,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 14700000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   },
+   "faa": {
+    "sl1": 520000,
+    "slMin": 520000,
+    "vac1": 613800,
+    "vacMin": 613800,
+    "exitArea": 0.92573402417962,
+    "engineExitArea": 0.92573402417962,
+    "expansionRatio": 40.918164054350015,
+    "gamma": 1.24,
+    "chamberPressure": 14700000,
+    "exitPressure": 25458.920966105863,
+    "exitMach": 4.494044351039477,
+    "wallFactor": 1.100883222566338,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 14700000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   }
+  },
+  {
+   "name": "S5.98M",
+   "where": [
+    "protonm",
+    "angaraa5",
+    "part:s598m"
+   ],
+   "thrustSL": 15000,
+   "thrustVac": 19620,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 16006.8431135461,
+    "slMin": 16006.8431135461,
+    "vac1": 19620,
+    "vacMin": 19620,
+    "exitArea": 0.07863336508550943,
+    "engineExitArea": 0.07863336508550943,
+    "expansionRatio": 74,
+    "gamma": 1.24,
+    "chamberPressure": 9800000,
+    "exitPressure": 7865.631798282282,
+    "exitMach": 4.977518132962393,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 74,
+     "chamberPressure": 9800000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 30610.49018387297,
+    "separationPressureMin": 30610.49018387297
+   },
+   "faa": {
+    "sl1": 16006.8431135461,
+    "slMin": 16006.8431135461,
+    "vac1": 19620,
+    "vacMin": 19620,
+    "exitArea": 0.07863336508550943,
+    "engineExitArea": 0.07863336508550943,
+    "expansionRatio": 74,
+    "gamma": 1.24,
+    "chamberPressure": 9800000,
+    "exitPressure": 7865.631798282282,
+    "exitMach": 4.977518132962393,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 74,
+     "chamberPressure": 9800000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 30610.49018387297,
+    "separationPressureMin": 30610.49018387297
+   }
+  },
+  {
+   "name": "RD-191",
+   "where": [
+    "angaraa5",
+    "part:rd191"
+   ],
+   "thrustSL": 1920000,
+   "thrustVac": 2090000,
+   "minThrottle": 0.3,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 1920000,
+    "slMin": 510652.0642804216,
+    "vac1": 2090000,
+    "vacMin": 627000,
+    "exitArea": 1.677769553417222,
+    "engineExitArea": 1.677769553417222,
+    "expansionRatio": 37,
+    "gamma": 1.22,
+    "chamberPressure": 24813714.54993857,
+    "exitPressure": 52942.08010423654,
+    "exitMach": 4.297303295639281,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 37,
+     "chamberPressure": 25800000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 185259.41311439412,
+    "separationPressureMin": 55577.82393431823
+   },
+   "faa": {
+    "sl1": 1920000,
+    "slMin": 510652.0642804216,
+    "vac1": 2090000,
+    "vacMin": 627000,
+    "exitArea": 1.677769553417222,
+    "engineExitArea": 1.677769553417222,
+    "expansionRatio": 37,
+    "gamma": 1.22,
+    "chamberPressure": 24813714.54993857,
+    "exitPressure": 52942.08010423654,
+    "exitMach": 4.297303295639281,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 37,
+     "chamberPressure": 25800000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 185259.41311439412,
+    "separationPressureMin": 55577.82393431823
+   }
+  },
+  {
+   "name": "RD-0124A",
+   "where": [
+    "angaraa5",
+    "part:rd0124a"
+   ],
+   "thrustSL": 200000,
+   "thrustVac": 294300,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 237941.75894066272,
+    "slMin": 237941.75894066272,
+    "vac1": 294300,
+    "vacMin": 294300,
+    "exitArea": 2.374843135898373,
+    "engineExitArea": 2.374843135898373,
+    "expansionRatio": 250,
+    "gamma": 1.22,
+    "chamberPressure": 15689999.999999998,
+    "exitPressure": 2949.9652880755348,
+    "exitMach": 5.797725757036341,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 250,
+     "chamberPressure": 15690000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 11517.431787163729,
+    "separationPressureMin": 11517.431787163729
+   },
+   "faa": {
+    "sl1": 237941.75894066272,
+    "slMin": 237941.75894066272,
+    "vac1": 294300,
+    "vacMin": 294300,
+    "exitArea": 2.374843135898373,
+    "engineExitArea": 2.374843135898373,
+    "expansionRatio": 250,
+    "gamma": 1.22,
+    "chamberPressure": 15689999.999999998,
+    "exitPressure": 2949.9652880755348,
+    "exitMach": 5.797725757036341,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 250,
+     "chamberPressure": 15690000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 11517.431787163729,
+    "separationPressureMin": 11517.431787163729
+   }
+  },
+  {
+   "name": "Merlin 1D",
+   "where": [
+    "falcon9",
+    "falconheavy",
+    "part:merlin1d"
+   ],
+   "thrustSL": 845000,
+   "thrustVac": 914000,
+   "minThrottle": 0.4,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 845000,
+    "slMin": 298896.0848032723,
+    "vac1": 914000,
+    "vacMin": 365600,
+    "exitArea": 0.6809770540340488,
+    "engineExitArea": 0.6809770540340488,
+    "expansionRatio": 16,
+    "gamma": 1.22,
+    "chamberPressure": 12049078.189195082,
+    "exitPressure": 76605.85486823898,
+    "exitMach": 3.6798868620789573,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 16,
+     "chamberPressure": 9700000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 239035.6820171148,
+    "separationPressureMin": 95614.27280684593
+   },
+   "faa": {
+    "sl1": 845000,
+    "slMin": 298896.0848032723,
+    "vac1": 914000,
+    "vacMin": 365600,
+    "exitArea": 0.6809770540340488,
+    "engineExitArea": 0.6809770540340488,
+    "expansionRatio": 16,
+    "gamma": 1.22,
+    "chamberPressure": 12049078.189195082,
+    "exitPressure": 76605.85486823898,
+    "exitMach": 3.6798868620789573,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 16,
+     "chamberPressure": 9700000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 239035.6820171148,
+    "separationPressureMin": 95614.27280684593
+   }
+  },
+  {
+   "name": "Merlin Vacuum",
+   "where": [
+    "falcon9",
+    "falconheavy",
+    "part:mvac"
+   ],
+   "thrustSL": 700000,
+   "thrustVac": 981000,
+   "minThrottle": 0.4,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 775225.8220572268,
+    "slMin": 286597.51844627707,
+    "vac1": 981000,
+    "vacMin": 392400,
+    "exitArea": 8.540200132875329,
+    "engineExitArea": 8.540200132875329,
+    "expansionRatio": 165,
+    "gamma": 1.22,
+    "chamberPressure": 9700000,
+    "exitPressure": 3078.306158091126,
+    "exitMach": 5.455895437945928,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 165,
+     "chamberPressure": 9700000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 12018.50792588471,
+    "separationPressureMin": 4807.403170353885
+   },
+   "faa": {
+    "sl1": 775225.8220572268,
+    "slMin": 286597.51844627707,
+    "vac1": 981000,
+    "vacMin": 392400,
+    "exitArea": 8.540200132875329,
+    "engineExitArea": 8.540200132875329,
+    "expansionRatio": 165,
+    "gamma": 1.22,
+    "chamberPressure": 9700000,
+    "exitPressure": 3078.306158091126,
+    "exitMach": 5.455895437945928,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 165,
+     "chamberPressure": 9700000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 12018.50792588471,
+    "separationPressureMin": 4807.403170353885
+   }
+  },
+  {
+   "name": "RD-180",
+   "where": [
+    "atlasv551",
+    "part:rd180"
+   ],
+   "thrustSL": 3827000,
+   "thrustVac": 4152000,
+   "minThrottle": 0.47,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 3827000,
+    "slMin": 1648239.359885311,
+    "vac1": 4152000,
+    "vacMin": 1951440,
+    "exitArea": 3.207500616827042,
+    "engineExitArea": 3.207500616827042,
+    "expansionRatio": 36.87,
+    "gamma": 1.22,
+    "chamberPressure": 25698325.001069408,
+    "exitPressure": 55078.962036845216,
+    "exitMach": 4.294678508461226,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 36.87,
+     "chamberPressure": 26700000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 192650.97435241405,
+    "separationPressureMin": 90545.9579456346
+   },
+   "faa": {
+    "sl1": 3827000,
+    "slMin": 1648239.359885311,
+    "vac1": 4152000,
+    "vacMin": 1951440,
+    "exitArea": 3.207500616827042,
+    "engineExitArea": 3.207500616827042,
+    "expansionRatio": 36.87,
+    "gamma": 1.22,
+    "chamberPressure": 25698325.001069408,
+    "exitPressure": 55078.962036845216,
+    "exitMach": 4.294678508461226,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 36.87,
+     "chamberPressure": 26700000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 192650.97435241405,
+    "separationPressureMin": 90545.9579456346
+   }
+  },
+  {
+   "name": "GEM-63",
+   "where": [
+    "atlasv551",
+    "part:gem63"
+   ],
+   "thrustSL": 1180000,
+   "thrustVac": 1300000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 1180000,
+    "slMin": 1180000,
+    "vac1": 1300000,
+    "vacMin": 1300000,
+    "exitArea": 1.1843079200592155,
+    "engineExitArea": 1.1843079200592155,
+    "expansionRatio": 14,
+    "gamma": 1.18,
+    "chamberPressure": 8552171.314742284,
+    "exitPressure": 73220.24210373746,
+    "exitMach": 3.443439504036103,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 14
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 217334.8050739472,
+    "separationPressureMin": 217334.8050739472
+   },
+   "faa": {
+    "sl1": 1180000,
+    "slMin": 1180000,
+    "vac1": 1300000,
+    "vacMin": 1300000,
+    "exitArea": 1.1843079200592155,
+    "engineExitArea": 1.1843079200592155,
+    "expansionRatio": 14,
+    "gamma": 1.18,
+    "chamberPressure": 8552171.314742284,
+    "exitPressure": 73220.24210373746,
+    "exitMach": 3.443439504036103,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 14
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 217334.8050739472,
+    "separationPressureMin": 217334.8050739472
+   }
+  },
+  {
+   "name": "RL10C-1",
+   "where": [
+    "atlasv551",
+    "part:rl10c1"
+   ],
+   "thrustSL": 60000,
+   "thrustVac": 101800,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 77048.48179670687,
+    "slMin": 77048.48179670687,
+    "vac1": 101800,
+    "vacMin": 101800,
+    "exitArea": 1.64629259958777,
+    "engineExitArea": 1.64629259958777,
+    "expansionRatio": 130,
+    "gamma": 1.26,
+    "chamberPressure": 4252189.831167883,
+    "exitPressure": 1496.6021619690282,
+    "exitMach": 5.656681195774757,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 130,
+     "exitDiameter": {
+      "value": 1.4478,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 5843.124114943377,
+    "separationPressureMin": 5843.124114943377
+   },
+   "faa": {
+    "sl1": 77048.48179670687,
+    "slMin": 77048.48179670687,
+    "vac1": 101800,
+    "vacMin": 101800,
+    "exitArea": 1.64629259958777,
+    "engineExitArea": 1.64629259958777,
+    "expansionRatio": 130,
+    "gamma": 1.26,
+    "chamberPressure": 4252189.831167883,
+    "exitPressure": 1496.6021619690282,
+    "exitMach": 5.656681195774757,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 130,
+     "exitDiameter": {
+      "value": 1.4478,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 5843.124114943377,
+    "separationPressureMin": 5843.124114943377
+   }
+  },
+  {
+   "name": "BE-4",
+   "where": [
+    "vulcan",
+    "part:be4"
+   ],
+   "thrustSL": 2400000,
+   "thrustVac": 2600000,
+   "minThrottle": 0.4,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 2400000,
+    "slMin": 853376.4611063595,
+    "vac1": 2600000,
+    "vacMin": 1040000,
+    "exitArea": 1.9738465334320257,
+    "engineExitArea": 1.9738465334320257,
+    "expansionRatio": 19.130849331232973,
+    "gamma": 1.22,
+    "chamberPressure": 13999999.999999994,
+    "exitPressure": 70384.19700794677,
+    "exitMach": 3.810553009930225,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "methalox",
+     "chamberPressure": 14000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 225413.54716540858,
+    "separationPressureMin": 90165.41886616344
+   },
+   "faa": {
+    "sl1": 2400000,
+    "slMin": 853376.4611063595,
+    "vac1": 2600000,
+    "vacMin": 1040000,
+    "exitArea": 1.9738465334320257,
+    "engineExitArea": 1.9738465334320257,
+    "expansionRatio": 19.130849331232973,
+    "gamma": 1.22,
+    "chamberPressure": 13999999.999999994,
+    "exitPressure": 70384.19700794677,
+    "exitMach": 3.810553009930225,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "methalox",
+     "chamberPressure": 14000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 225413.54716540858,
+    "separationPressureMin": 90165.41886616344
+   }
+  },
+  {
+   "name": "GEM-63XL",
+   "where": [
+    "vulcan",
+    "part:gem63xl"
+   ],
+   "thrustSL": 1340000,
+   "thrustVac": 1460000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 1340000,
+    "slMin": 1340000,
+    "vac1": 1460000,
+    "vacMin": 1460000,
+    "exitArea": 1.1843079200592155,
+    "engineExitArea": 1.1843079200592155,
+    "expansionRatio": 14,
+    "gamma": 1.18,
+    "chamberPressure": 9604746.245787488,
+    "exitPressure": 82231.96420881285,
+    "exitMach": 3.443439504036103,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 14
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 244083.7041599715,
+    "separationPressureMin": 244083.7041599715
+   },
+   "faa": {
+    "sl1": 1340000,
+    "slMin": 1340000,
+    "vac1": 1460000,
+    "vacMin": 1460000,
+    "exitArea": 1.1843079200592155,
+    "engineExitArea": 1.1843079200592155,
+    "expansionRatio": 14,
+    "gamma": 1.18,
+    "chamberPressure": 9604746.245787488,
+    "exitPressure": 82231.96420881285,
+    "exitMach": 3.443439504036103,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 14
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 244083.7041599715,
+    "separationPressureMin": 244083.7041599715
+   }
+  },
+  {
+   "name": "RL10C-1-1",
+   "where": [
+    "vulcan",
+    "part:rl10c11"
+   ],
+   "thrustSL": 60000,
+   "thrustVac": 106000,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 80215.9872049928,
+    "slMin": 80215.9872049928,
+    "vac1": 106000,
+    "vacMin": 106000,
+    "exitArea": 1.9477835496507812,
+    "engineExitArea": 1.9477835496507812,
+    "expansionRatio": 155,
+    "gamma": 1.26,
+    "chamberPressure": 4443531.15409105,
+    "exitPressure": 1244.3975827505863,
+    "exitMach": 5.823643107534485,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 155,
+     "exitDiameter": {
+      "value": 1.5748,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 4858.45183784899,
+    "separationPressureMin": 4858.45183784899
+   },
+   "faa": {
+    "sl1": 80215.9872049928,
+    "slMin": 80215.9872049928,
+    "vac1": 106000,
+    "vacMin": 106000,
+    "exitArea": 1.9477835496507812,
+    "engineExitArea": 1.9477835496507812,
+    "expansionRatio": 155,
+    "gamma": 1.26,
+    "chamberPressure": 4443531.15409105,
+    "exitPressure": 1244.3975827505863,
+    "exitMach": 5.823643107534485,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 155,
+     "exitDiameter": {
+      "value": 1.5748,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 4858.45183784899,
+    "separationPressureMin": 4858.45183784899
+   }
+  },
+  {
+   "name": "Vulcain 2.1",
+   "where": [
+    "ariane64",
+    "part:vulcain21"
+   ],
+   "thrustSL": 960000,
+   "thrustVac": 1370000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 960000,
+    "slMin": 960000,
+    "vac1": 1370000,
+    "vacMin": 1370000,
+    "exitArea": 4.046385393535653,
+    "engineExitArea": 4.046385393535653,
+    "expansionRatio": 66.22846188523624,
+    "gamma": 1.26,
+    "chamberPressure": 12079999.999999998,
+    "exitPressure": 10257.60262957397,
+    "exitMach": 5.040085845101672,
+    "wallFactor": 2.530066864803528,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "chamberPressure": 12080000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   },
+   "faa": {
+    "sl1": 960000,
+    "slMin": 960000,
+    "vac1": 1370000,
+    "vacMin": 1370000,
+    "exitArea": 4.046385393535653,
+    "engineExitArea": 4.046385393535653,
+    "expansionRatio": 66.22846188523624,
+    "gamma": 1.26,
+    "chamberPressure": 12079999.999999998,
+    "exitPressure": 10257.60262957397,
+    "exitMach": 5.040085845101672,
+    "wallFactor": 2.530066864803528,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "chamberPressure": 12080000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   }
+  },
+  {
+   "name": "P120C",
+   "where": [
+    "ariane64",
+    "vegac",
+    "part:p120c"
+   ],
+   "thrustSL": 2677000,
+   "thrustVac": 2845600,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 2677000,
+    "slMin": 2677000,
+    "vac1": 2845600,
+    "vacMin": 2845600,
+    "exitArea": 1.6639526276831977,
+    "engineExitArea": 1.6639526276831977,
+    "expansionRatio": 16,
+    "gamma": 1.18,
+    "chamberPressure": 15095371.88418015,
+    "exitPressure": 108851.72133935065,
+    "exitMach": 3.530829645881993,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 16
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 329270.90847409633,
+    "separationPressureMin": 329270.90847409633
+   },
+   "faa": {
+    "sl1": 2677000,
+    "slMin": 2677000,
+    "vac1": 2845600,
+    "vacMin": 2845600,
+    "exitArea": 1.6639526276831977,
+    "engineExitArea": 1.6639526276831977,
+    "expansionRatio": 16,
+    "gamma": 1.18,
+    "chamberPressure": 15095371.88418015,
+    "exitPressure": 108851.72133935065,
+    "exitMach": 3.530829645881993,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 16
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 329270.90847409633,
+    "separationPressureMin": 329270.90847409633
+   }
+  },
+  {
+   "name": "Vinci",
+   "where": [
+    "ariane64",
+    "part:vinci"
+   ],
+   "thrustSL": 100000,
+   "thrustVac": 180000,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 140003.06987184822,
+    "slMin": 140003.06987184822,
+    "vac1": 180000,
+    "vacMin": 180000,
+    "exitArea": 2.601552876437708,
+    "engineExitArea": 2.601552876437708,
+    "expansionRatio": 174,
+    "gamma": 1.26,
+    "chamberPressure": 6325475.530230505,
+    "exitPressure": 1524.6307536583972,
+    "exitMach": 5.934905892974751,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 174,
+     "chamberPressure": 6000000,
+     "exitDiameter": {
+      "value": 1.82,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 5952.555027292576,
+    "separationPressureMin": 5952.555027292576
+   },
+   "faa": {
+    "sl1": 140003.06987184822,
+    "slMin": 140003.06987184822,
+    "vac1": 180000,
+    "vacMin": 180000,
+    "exitArea": 2.601552876437708,
+    "engineExitArea": 2.601552876437708,
+    "expansionRatio": 174,
+    "gamma": 1.26,
+    "chamberPressure": 6325475.530230505,
+    "exitPressure": 1524.6307536583972,
+    "exitMach": 5.934905892974751,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 174,
+     "chamberPressure": 6000000,
+     "exitDiameter": {
+      "value": 1.82,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 5952.555027292576,
+    "separationPressureMin": 5952.555027292576
+   }
+  },
+  {
+   "name": "Zefiro 40",
+   "where": [
+    "vegac",
+    "part:zefiro40"
+   ],
+   "thrustSL": 1033000,
+   "thrustVac": 1122900,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 1033000,
+    "slMin": 1033000,
+    "vac1": 1122900,
+    "vacMin": 1122900,
+    "exitArea": 0.8872440167776955,
+    "engineExitArea": 0.8872440167776955,
+    "expansionRatio": 25,
+    "gamma": 1.18,
+    "chamberPressure": 17001103.643444963,
+    "exitPressure": 69414.81410249014,
+    "exitMach": 3.8214918388473214,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 25
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 222783.39608031776,
+    "separationPressureMin": 222783.39608031776
+   },
+   "faa": {
+    "sl1": 1033000,
+    "slMin": 1033000,
+    "vac1": 1122900,
+    "vacMin": 1122900,
+    "exitArea": 0.8872440167776955,
+    "engineExitArea": 0.8872440167776955,
+    "expansionRatio": 25,
+    "gamma": 1.18,
+    "chamberPressure": 17001103.643444963,
+    "exitPressure": 69414.81410249014,
+    "exitMach": 3.8214918388473214,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 25
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 222783.39608031776,
+    "separationPressureMin": 222783.39608031776
+   }
+  },
+  {
+   "name": "Zefiro 9",
+   "where": [
+    "vegac",
+    "part:zefiro9"
+   ],
+   "thrustSL": 234000,
+   "thrustVac": 256399.99999999997,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 234000,
+    "slMin": 234000,
+    "vac1": 256399.99999999997,
+    "vacMin": 256399.99999999997,
+    "exitArea": 0.22107081174438659,
+    "engineExitArea": 0.22107081174438659,
+    "expansionRatio": 58,
+    "gamma": 1.18,
+    "chamberPressure": 34706021.96407314,
+    "exitPressure": 49274.115028603344,
+    "exitMach": 4.3703453409723725,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 58
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 174557.3776338498,
+    "separationPressureMin": 174557.3776338498
+   },
+   "faa": {
+    "sl1": 234000,
+    "slMin": 234000,
+    "vac1": 256399.99999999997,
+    "vacMin": 256399.99999999997,
+    "exitArea": 0.22107081174438659,
+    "engineExitArea": 0.22107081174438659,
+    "expansionRatio": 58,
+    "gamma": 1.18,
+    "chamberPressure": 34706021.96407314,
+    "exitPressure": 49274.115028603344,
+    "exitMach": 4.3703453409723725,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 58
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 174557.3776338498,
+    "separationPressureMin": 174557.3776338498
+   }
+  },
+  {
+   "name": "AVUM+ (RD-869)",
+   "where": [
+    "vegac",
+    "part:avum-plus"
+   ],
+   "thrustSL": 1900,
+   "thrustVac": 2420,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 1715.1059197338298,
+    "slMin": 1715.1059197338298,
+    "vac1": 2420,
+    "vacMin": 2420,
+    "exitArea": 0.03803734745136071,
+    "engineExitArea": 0.03803734745136071,
+    "expansionRatio": 60,
+    "gamma": 1.24,
+    "chamberPressure": 2040000.0000000002,
+    "exitPressure": 2147.8649095903324,
+    "exitMach": 4.8043071396245995,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 60,
+     "chamberPressure": 2040000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 8148.872111149159,
+    "separationPressureMin": 8148.872111149159
+   },
+   "faa": {
+    "sl1": 1715.1059197338298,
+    "slMin": 1715.1059197338298,
+    "vac1": 2420,
+    "vacMin": 2420,
+    "exitArea": 0.03803734745136071,
+    "engineExitArea": 0.03803734745136071,
+    "expansionRatio": 60,
+    "gamma": 1.24,
+    "chamberPressure": 2040000.0000000002,
+    "exitPressure": 2147.8649095903324,
+    "exitMach": 4.8043071396245995,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 60,
+     "chamberPressure": 2040000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 8148.872111149159,
+    "separationPressureMin": 8148.872111149159
+   }
+  },
+  {
+   "name": "YF-21C (4× YF-20C)",
+   "where": [
+    "longmarch2d",
+    "longmarch3be",
+    "part:yf21c"
+   ],
+   "thrustSL": 740400,
+   "thrustVac": 823000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 740400,
+    "slMin": 740400,
+    "vac1": 823000,
+    "vacMin": 823000,
+    "exitArea": 0.8151986183074266,
+    "engineExitArea": 0.8151986183074266,
+    "expansionRatio": 12.69,
+    "gamma": 1.24,
+    "chamberPressure": 7340953.255185077,
+    "exitPressure": 59796.860766981314,
+    "exitMach": 3.5789850734796156,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 12.69,
+     "chamberPressure": 7100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 182736.02805210685,
+    "separationPressureMin": 182736.02805210685
+   },
+   "faa": {
+    "sl1": 740400,
+    "slMin": 740400,
+    "vac1": 823000,
+    "vacMin": 823000,
+    "exitArea": 0.8151986183074266,
+    "engineExitArea": 0.8151986183074266,
+    "expansionRatio": 12.69,
+    "gamma": 1.24,
+    "chamberPressure": 7340953.255185077,
+    "exitPressure": 59796.860766981314,
+    "exitMach": 3.5789850734796156,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 12.69,
+     "chamberPressure": 7100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 182736.02805210685,
+    "separationPressureMin": 182736.02805210685
+   }
+  },
+  {
+   "name": "YF-24C (YF-22C + 4× YF-23C)",
+   "where": [
+    "longmarch2d",
+    "longmarch3be",
+    "part:yf24c"
+   ],
+   "thrustSL": 700000,
+   "thrustVac": 789140,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 700000,
+    "slMin": 700000,
+    "vac1": 789140,
+    "vacMin": 789140,
+    "exitArea": 0.8797433999506539,
+    "engineExitArea": 0.8797433999506539,
+    "expansionRatio": 13.886138251623864,
+    "gamma": 1.24,
+    "chamberPressure": 7100000,
+    "exitPressure": 51245.10154036855,
+    "exitMach": 3.6482803785919584,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 7100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 158872.36054578767,
+    "separationPressureMin": 158872.36054578767
+   },
+   "faa": {
+    "sl1": 700000,
+    "slMin": 700000,
+    "vac1": 789140,
+    "vacMin": 789140,
+    "exitArea": 0.8797433999506539,
+    "engineExitArea": 0.8797433999506539,
+    "expansionRatio": 13.886138251623864,
+    "gamma": 1.24,
+    "chamberPressure": 7100000,
+    "exitPressure": 51245.10154036855,
+    "exitMach": 3.6482803785919584,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 7100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 158872.36054578767,
+    "separationPressureMin": 158872.36054578767
+   }
+  },
+  {
+   "name": "YF-25",
+   "where": [
+    "longmarch3be",
+    "part:yf25"
+   ],
+   "thrustSL": 740400,
+   "thrustVac": 820900,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 740400,
+    "slMin": 740400,
+    "vac1": 820900,
+    "vacMin": 820900,
+    "exitArea": 0.7944732297063903,
+    "engineExitArea": 0.7944732297063903,
+    "expansionRatio": 12.69,
+    "gamma": 1.24,
+    "chamberPressure": 7513236.264011925,
+    "exitPressure": 61200.2184418254,
+    "exitMach": 3.5789850734796156,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 12.69,
+     "chamberPressure": 7100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 187024.61451213472,
+    "separationPressureMin": 187024.61451213472
+   },
+   "faa": {
+    "sl1": 740400,
+    "slMin": 740400,
+    "vac1": 820900,
+    "vacMin": 820900,
+    "exitArea": 0.7944732297063903,
+    "engineExitArea": 0.7944732297063903,
+    "expansionRatio": 12.69,
+    "gamma": 1.24,
+    "chamberPressure": 7513236.264011925,
+    "exitPressure": 61200.2184418254,
+    "exitMach": 3.5789850734796156,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 12.69,
+     "chamberPressure": 7100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 187024.61451213472,
+    "separationPressureMin": 187024.61451213472
+   }
+  },
+  {
+   "name": "YF-75",
+   "where": [
+    "longmarch3be",
+    "part:yf75"
+   ],
+   "thrustSL": 120000,
+   "thrustVac": 167170,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 126679.72346961331,
+    "slMin": 126679.72346961331,
+    "vac1": 167170,
+    "vacMin": 167170,
+    "exitArea": 1.9055568862711898,
+    "engineExitArea": 1.9055568862711898,
+    "expansionRatio": 80,
+    "gamma": 1.26,
+    "chamberPressure": 3760000.0000000005,
+    "exitPressure": 2492.848795044003,
+    "exitMach": 5.209249975827797,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 80,
+     "chamberPressure": 3760000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 9732.73009980497,
+    "separationPressureMin": 9732.73009980497
+   },
+   "faa": {
+    "sl1": 126679.72346961331,
+    "slMin": 126679.72346961331,
+    "vac1": 167170,
+    "vacMin": 167170,
+    "exitArea": 1.9055568862711898,
+    "engineExitArea": 1.9055568862711898,
+    "expansionRatio": 80,
+    "gamma": 1.26,
+    "chamberPressure": 3760000.0000000005,
+    "exitPressure": 2492.848795044003,
+    "exitMach": 5.209249975827797,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 80,
+     "chamberPressure": 3760000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 9732.73009980497,
+    "separationPressureMin": 9732.73009980497
+   }
+  },
+  {
+   "name": "LE-7A",
+   "where": [
+    "h2a202",
+    "part:le7a"
+   ],
+   "thrustSL": 843000,
+   "thrustVac": 1098000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 843000,
+    "slMin": 843000,
+    "vac1": 1098000,
+    "vacMin": 1098000,
+    "exitArea": 2.516654330125833,
+    "engineExitArea": 2.516654330125833,
+    "expansionRatio": 51.9,
+    "gamma": 1.26,
+    "chamberPressure": 12293096.663003307,
+    "exitPressure": 14380.269680899695,
+    "exitMach": 4.8255053262674785,
+    "wallFactor": 1.8513279819009436,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 51.9,
+     "chamberPressure": 12000000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   },
+   "faa": {
+    "sl1": 843000,
+    "slMin": 843000,
+    "vac1": 1098000,
+    "vacMin": 1098000,
+    "exitArea": 2.516654330125833,
+    "engineExitArea": 2.516654330125833,
+    "expansionRatio": 51.9,
+    "gamma": 1.26,
+    "chamberPressure": 12293096.663003307,
+    "exitPressure": 14380.269680899695,
+    "exitMach": 4.8255053262674785,
+    "wallFactor": 1.8513279819009436,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 51.9,
+     "chamberPressure": 12000000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   }
+  },
+  {
+   "name": "SRB-A3",
+   "where": [
+    "h2a202",
+    "part:srba3"
+   ],
+   "thrustSL": 1736000,
+   "thrustVac": 1857900,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 1736000,
+    "slMin": 1736000,
+    "vac1": 1857900,
+    "vacMin": 1857900,
+    "exitArea": 1.2030594621268196,
+    "engineExitArea": 1.2030594621268196,
+    "expansionRatio": 12,
+    "gamma": 1.18,
+    "chamberPressure": 10422637.58115226,
+    "exitPressure": 108904.83397972214,
+    "exitMach": 3.342127991794559,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 12
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 316010.34728119586,
+    "separationPressureMin": 316010.34728119586
+   },
+   "faa": {
+    "sl1": 1736000,
+    "slMin": 1736000,
+    "vac1": 1857900,
+    "vacMin": 1857900,
+    "exitArea": 1.2030594621268196,
+    "engineExitArea": 1.2030594621268196,
+    "expansionRatio": 12,
+    "gamma": 1.18,
+    "chamberPressure": 10422637.58115226,
+    "exitPressure": 108904.83397972214,
+    "exitMach": 3.342127991794559,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 12
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 316010.34728119586,
+    "separationPressureMin": 316010.34728119586
+   }
+  },
+  {
+   "name": "LE-5B",
+   "where": [
+    "h2a202",
+    "part:le5b"
+   ],
+   "thrustSL": 90000,
+   "thrustVac": 137000,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 102442.84353371387,
+    "slMin": 102442.84353371387,
+    "vac1": 137000,
+    "vacMin": 137000,
+    "exitArea": 2.235956771457996,
+    "engineExitArea": 2.235956771457996,
+    "expansionRatio": 110,
+    "gamma": 1.26,
+    "chamberPressure": 3580000.0000000005,
+    "exitPressure": 1566.1246808685294,
+    "exitMach": 5.500568597296345,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 110,
+     "chamberPressure": 3580000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 6114.558111924125,
+    "separationPressureMin": 6114.558111924125
+   },
+   "faa": {
+    "sl1": 102442.84353371387,
+    "slMin": 102442.84353371387,
+    "vac1": 137000,
+    "vacMin": 137000,
+    "exitArea": 2.235956771457996,
+    "engineExitArea": 2.235956771457996,
+    "expansionRatio": 110,
+    "gamma": 1.26,
+    "chamberPressure": 3580000.0000000005,
+    "exitPressure": 1566.1246808685294,
+    "exitMach": 5.500568597296345,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 110,
+     "chamberPressure": 3580000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 6114.558111924125,
+    "separationPressureMin": 6114.558111924125
+   }
+  },
+  {
+   "name": "YF-77",
+   "where": [
+    "longmarch5",
+    "part:yf77"
+   ],
+   "thrustSL": 510000,
+   "thrustVac": 700000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 510000,
+    "slMin": 510000,
+    "vac1": 700000,
+    "vacMin": 700000,
+    "exitArea": 1.8751542067604243,
+    "engineExitArea": 1.8751542067604243,
+    "expansionRatio": 49,
+    "gamma": 1.26,
+    "chamberPressure": 9949555.852330409,
+    "exitPressure": 12554.53308921477,
+    "exitMach": 4.775473835135479,
+    "wallFactor": 2.136523484193009,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 49,
+     "chamberPressure": 10100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   },
+   "faa": {
+    "sl1": 510000,
+    "slMin": 510000,
+    "vac1": 700000,
+    "vacMin": 700000,
+    "exitArea": 1.8751542067604243,
+    "engineExitArea": 1.8751542067604243,
+    "expansionRatio": 49,
+    "gamma": 1.26,
+    "chamberPressure": 9949555.852330409,
+    "exitPressure": 12554.53308921477,
+    "exitMach": 4.775473835135479,
+    "wallFactor": 2.136523484193009,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 49,
+     "chamberPressure": 10100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   }
+  },
+  {
+   "name": "YF-100",
+   "where": [
+    "longmarch5",
+    "part:yf100"
+   ],
+   "thrustSL": 1200000,
+   "thrustVac": 1340000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 1200000,
+    "slMin": 1200000,
+    "vac1": 1340000,
+    "vacMin": 1340000,
+    "exitArea": 1.381692573402418,
+    "engineExitArea": 1.381692573402418,
+    "expansionRatio": 35,
+    "gamma": 1.22,
+    "chamberPressure": 18317775.344411846,
+    "exitPressure": 41988.27667498749,
+    "exitMach": 4.255904150118333,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 35,
+     "chamberPressure": 18000000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 145893.00248991506,
+    "separationPressureMin": 145893.00248991506
+   },
+   "faa": {
+    "sl1": 1200000,
+    "slMin": 1200000,
+    "vac1": 1340000,
+    "vacMin": 1340000,
+    "exitArea": 1.381692573402418,
+    "engineExitArea": 1.381692573402418,
+    "expansionRatio": 35,
+    "gamma": 1.22,
+    "chamberPressure": 18317775.344411846,
+    "exitPressure": 41988.27667498749,
+    "exitMach": 4.255904150118333,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 35,
+     "chamberPressure": 18000000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 145893.00248991506,
+    "separationPressureMin": 145893.00248991506
+   }
+  },
+  {
+   "name": "YF-75D",
+   "where": [
+    "longmarch5",
+    "part:yf75d"
+   ],
+   "thrustSL": 50000,
+   "thrustVac": 88360,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 67506.67178466964,
+    "slMin": 67506.67178466964,
+    "vac1": 88360,
+    "vacMin": 88360,
+    "exitArea": 0.9236836816190733,
+    "engineExitArea": 0.9236836816190733,
+    "expansionRatio": 80,
+    "gamma": 1.26,
+    "chamberPressure": 4100000,
+    "exitPressure": 2718.2659733192586,
+    "exitMach": 5.209249975827797,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 80,
+     "chamberPressure": 4099999.9999999995
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 10612.81739606393,
+    "separationPressureMin": 10612.81739606393
+   },
+   "faa": {
+    "sl1": 67506.67178466964,
+    "slMin": 67506.67178466964,
+    "vac1": 88360,
+    "vacMin": 88360,
+    "exitArea": 0.9236836816190733,
+    "engineExitArea": 0.9236836816190733,
+    "expansionRatio": 80,
+    "gamma": 1.26,
+    "chamberPressure": 4100000,
+    "exitPressure": 2718.2659733192586,
+    "exitMach": 5.209249975827797,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 80,
+     "chamberPressure": 4099999.9999999995
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 10612.81739606393,
+    "separationPressureMin": 10612.81739606393
+   }
+  },
+  {
+   "name": "LE-9",
+   "where": [
+    "h3",
+    "part:le9"
+   ],
+   "thrustSL": 1220000,
+   "thrustVac": 1471000,
+   "minThrottle": 0.63,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 1220000,
+    "slMin": 742250.7479929014,
+    "vac1": 1471000,
+    "vacMin": 926730,
+    "exitArea": 2.4771773994571924,
+    "engineExitArea": 2.4771773994571924,
+    "expansionRatio": 37,
+    "gamma": 1.26,
+    "chamberPressure": 12070298.378858207,
+    "exitPressure": 22073.563534434383,
+    "exitMach": 4.533990659172833,
+    "wallFactor": 1.2615966944729735,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 37,
+     "chamberPressure": 10000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 63834.750063834756
+   },
+   "faa": {
+    "sl1": 1220000,
+    "slMin": 742250.7479929014,
+    "vac1": 1471000,
+    "vacMin": 926730,
+    "exitArea": 2.4771773994571924,
+    "engineExitArea": 2.4771773994571924,
+    "expansionRatio": 37,
+    "gamma": 1.26,
+    "chamberPressure": 12070298.378858207,
+    "exitPressure": 22073.563534434383,
+    "exitMach": 4.533990659172833,
+    "wallFactor": 1.2615966944729735,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 37,
+     "chamberPressure": 10000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 63834.750063834756
+   }
+  },
+  {
+   "name": "SRB-3",
+   "where": [
+    "h3",
+    "part:srb3"
+   ],
+   "thrustSL": 1650000,
+   "thrustVac": 1780000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 1650000,
+    "slMin": 1650000,
+    "vac1": 1780000,
+    "vacMin": 1780000,
+    "exitArea": 1.2830002467308166,
+    "engineExitArea": 1.2830002467308166,
+    "expansionRatio": 12,
+    "gamma": 1.18,
+    "chamberPressure": 9363444.863860272,
+    "exitPressure": 97837.46200875295,
+    "exitMach": 3.342127991794559,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 12
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 283896.0330471063,
+    "separationPressureMin": 283896.0330471063
+   },
+   "faa": {
+    "sl1": 1650000,
+    "slMin": 1650000,
+    "vac1": 1780000,
+    "vacMin": 1780000,
+    "exitArea": 1.2830002467308166,
+    "engineExitArea": 1.2830002467308166,
+    "expansionRatio": 12,
+    "gamma": 1.18,
+    "chamberPressure": 9363444.863860272,
+    "exitPressure": 97837.46200875295,
+    "exitMach": 3.342127991794559,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 12
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 283896.0330471063,
+    "separationPressureMin": 283896.0330471063
+   }
+  },
+  {
+   "name": "LE-5B-3",
+   "where": [
+    "h3",
+    "part:le5b3"
+   ],
+   "thrustSL": 80000,
+   "thrustVac": 137000,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 102525.53725618102,
+    "slMin": 102525.53725618102,
+    "vac1": 137000,
+    "vacMin": 137000,
+    "exitArea": 2.2173754132464336,
+    "engineExitArea": 2.2173754132464336,
+    "expansionRatio": 110,
+    "gamma": 1.26,
+    "chamberPressure": 3610000.0000000005,
+    "exitPressure": 1579.2486307082097,
+    "exitMach": 5.500568597296345,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 110,
+     "chamberPressure": 3610000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 6165.797425711199,
+    "separationPressureMin": 6165.797425711199
+   },
+   "faa": {
+    "sl1": 102525.53725618102,
+    "slMin": 102525.53725618102,
+    "vac1": 137000,
+    "vacMin": 137000,
+    "exitArea": 2.2173754132464336,
+    "engineExitArea": 2.2173754132464336,
+    "expansionRatio": 110,
+    "gamma": 1.26,
+    "chamberPressure": 3610000.0000000005,
+    "exitPressure": 1579.2486307082097,
+    "exitMach": 5.500568597296345,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 110,
+     "chamberPressure": 3610000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 6165.797425711199,
+    "separationPressureMin": 6165.797425711199
+   }
+  },
+  {
+   "name": "S139",
+   "where": [
+    "pslvxl",
+    "part:s139"
+   ],
+   "thrustSL": 3000000,
+   "thrustVac": 3400000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 3000000,
+    "slMin": 3000000,
+    "vac1": 3400000,
+    "vacMin": 3400000,
+    "exitArea": 3.9476930668640513,
+    "engineExitArea": 3.9476930668640513,
+    "expansionRatio": 8,
+    "gamma": 1.18,
+    "chamberPressure": 3996741.346955462,
+    "exitPressure": 70954.80390338453,
+    "exitMach": 3.0723182445094244,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 8
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 193010.32450090043,
+    "separationPressureMin": 193010.32450090043
+   },
+   "faa": {
+    "sl1": 3000000,
+    "slMin": 3000000,
+    "vac1": 3400000,
+    "vacMin": 3400000,
+    "exitArea": 3.9476930668640513,
+    "engineExitArea": 3.9476930668640513,
+    "expansionRatio": 8,
+    "gamma": 1.18,
+    "chamberPressure": 3996741.346955462,
+    "exitPressure": 70954.80390338453,
+    "exitMach": 3.0723182445094244,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 8
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 193010.32450090043,
+    "separationPressureMin": 193010.32450090043
+   }
+  },
+  {
+   "name": "PSOM-XL",
+   "where": [
+    "pslvxl",
+    "part:psomxl"
+   ],
+   "thrustSL": 420000,
+   "thrustVac": 460000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 420000,
+    "slMin": 420000,
+    "vac1": 460000,
+    "vacMin": 460000,
+    "exitArea": 0.39476930668640514,
+    "engineExitArea": 0.39476930668640514,
+    "expansionRatio": 10,
+    "gamma": 1.18,
+    "chamberPressure": 6641295.798770851,
+    "exitPressure": 87967.60015783162,
+    "exitMach": 3.221512990423772,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 10
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 248189.66708947986,
+    "separationPressureMin": 248189.66708947986
+   },
+   "faa": {
+    "sl1": 420000,
+    "slMin": 420000,
+    "vac1": 460000,
+    "vacMin": 460000,
+    "exitArea": 0.39476930668640514,
+    "engineExitArea": 0.39476930668640514,
+    "expansionRatio": 10,
+    "gamma": 1.18,
+    "chamberPressure": 6641295.798770851,
+    "exitPressure": 87967.60015783162,
+    "exitMach": 3.221512990423772,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 10
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 248189.66708947986,
+    "separationPressureMin": 248189.66708947986
+   }
+  },
+  {
+   "name": "Vikas",
+   "where": [
+    "pslvxl",
+    "part:vikas"
+   ],
+   "thrustSL": 725000,
+   "thrustVac": 803000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 725000,
+    "slMin": 725000,
+    "vac1": 803000,
+    "vacMin": 803000,
+    "exitArea": 0.7698001480384901,
+    "engineExitArea": 0.7698001480384901,
+    "expansionRatio": 9.618635657884974,
+    "gamma": 1.24,
+    "chamberPressure": 5850000,
+    "exitPressure": 69314.50328942908,
+    "exitMach": 3.366006642595975,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 5850000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 202222.76237785164,
+    "separationPressureMin": 202222.76237785164
+   },
+   "faa": {
+    "sl1": 725000,
+    "slMin": 725000,
+    "vac1": 803000,
+    "vacMin": 803000,
+    "exitArea": 0.7698001480384901,
+    "engineExitArea": 0.7698001480384901,
+    "expansionRatio": 9.618635657884974,
+    "gamma": 1.24,
+    "chamberPressure": 5850000,
+    "exitPressure": 69314.50328942908,
+    "exitMach": 3.366006642595975,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "chamberPressure": 5850000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 202222.76237785164,
+    "separationPressureMin": 202222.76237785164
+   }
+  },
+  {
+   "name": "HPS3",
+   "where": [
+    "pslvxl",
+    "part:hps3"
+   ],
+   "thrustSL": 150000,
+   "thrustVac": 174000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": true,
+   "inParts": true,
+   "parked": {
+    "sl1": 150000,
+    "slMin": 150000,
+    "vac1": 174000,
+    "vacMin": 174000,
+    "exitArea": 0.23686158401184307,
+    "engineExitArea": 0.23686158401184307,
+    "expansionRatio": 50,
+    "gamma": 1.18,
+    "chamberPressure": 19072735.19941769,
+    "exitPressure": 32582.9824798437,
+    "exitMach": 4.273063356312141,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 50
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 113546.8320451551,
+    "separationPressureMin": 113546.8320451551
+   },
+   "faa": {
+    "sl1": 150000,
+    "slMin": 150000,
+    "vac1": 174000,
+    "vacMin": 174000,
+    "exitArea": 0.23686158401184307,
+    "engineExitArea": 0.23686158401184307,
+    "expansionRatio": 50,
+    "gamma": 1.18,
+    "chamberPressure": 19072735.19941769,
+    "exitPressure": 32582.9824798437,
+    "exitMach": 4.273063356312141,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "solid",
+     "expansionRatio": 50
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 113546.8320451551,
+    "separationPressureMin": 113546.8320451551
+   }
+  },
+  {
+   "name": "L-2-5",
+   "where": [
+    "pslvxl",
+    "part:l25"
+   ],
+   "thrustSL": 5000,
+   "thrustVac": 7300,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 4584.402764788197,
+    "slMin": 4584.402764788197,
+    "vac1": 7300,
+    "vacMin": 7300,
+    "exitArea": 0.26007905337266474,
+    "engineExitArea": 0.26007905337266474,
+    "expansionRatio": 60,
+    "gamma": 1.24,
+    "chamberPressure": 900000,
+    "exitPressure": 947.5874601133818,
+    "exitMach": 4.8043071396245995,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 60,
+     "chamberPressure": 900000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 3595.090637271687,
+    "separationPressureMin": 3595.090637271687
+   },
+   "faa": {
+    "sl1": 4584.402764788197,
+    "slMin": 4584.402764788197,
+    "vac1": 7300,
+    "vacMin": 7300,
+    "exitArea": 0.26007905337266474,
+    "engineExitArea": 0.26007905337266474,
+    "expansionRatio": 60,
+    "gamma": 1.24,
+    "chamberPressure": 900000,
+    "exitPressure": 947.5874601133818,
+    "exitMach": 4.8043071396245995,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 60,
+     "chamberPressure": 900000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 3595.090637271687,
+    "separationPressureMin": 3595.090637271687
+   }
+  },
+  {
+   "name": "Rutherford",
+   "where": [
+    "electron",
+    "part:rutherford"
+   ],
+   "thrustSL": 24000,
+   "thrustVac": 25800,
+   "minThrottle": 0.5,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 24000,
+    "slMin": 11100,
+    "vac1": 25800,
+    "vacMin": 12900,
+    "exitArea": 0.01776461880088823,
+    "engineExitArea": 0.01776461880088823,
+    "expansionRatio": 15,
+    "gamma": 1.22,
+    "chamberPressure": 12268585.574881079,
+    "exitPressure": 84930.26303980242,
+    "exitMach": 3.632752431085648,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 15
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 262464.1919385805,
+    "separationPressureMin": 131232.09596929024
+   },
+   "faa": {
+    "sl1": 24000,
+    "slMin": 11100,
+    "vac1": 25800,
+    "vacMin": 12900,
+    "exitArea": 0.01776461880088823,
+    "engineExitArea": 0.01776461880088823,
+    "expansionRatio": 15,
+    "gamma": 1.22,
+    "chamberPressure": 12268585.574881079,
+    "exitPressure": 84930.26303980242,
+    "exitMach": 3.632752431085648,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 15
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 262464.1919385805,
+    "separationPressureMin": 131232.09596929024
+   }
+  },
+  {
+   "name": "Rutherford Vacuum",
+   "where": [
+    "electron",
+    "part:rutherford-vac"
+   ],
+   "thrustSL": 18000,
+   "thrustVac": 25800,
+   "minThrottle": 0.5,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 21404.95442016428,
+    "slMin": 10146.420870131475,
+    "vac1": 25800,
+    "vacMin": 12900,
+    "exitArea": 0.06647945067956983,
+    "engineExitArea": 0.06647945067956983,
+    "expansionRatio": 60,
+    "gamma": 1.22,
+    "chamberPressure": 12300000,
+    "exitPressure": 14106.267779987727,
+    "exitMach": 4.661656737813109,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 60,
+     "chamberPressure": 12300000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 52367.73689728597,
+    "separationPressureMin": 26183.868448642985
+   },
+   "faa": {
+    "sl1": 21404.95442016428,
+    "slMin": 10146.420870131475,
+    "vac1": 25800,
+    "vacMin": 12900,
+    "exitArea": 0.06647945067956983,
+    "engineExitArea": 0.06647945067956983,
+    "expansionRatio": 60,
+    "gamma": 1.22,
+    "chamberPressure": 12300000,
+    "exitPressure": 14106.267779987727,
+    "exitMach": 4.661656737813109,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 60,
+     "chamberPressure": 12300000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 52367.73689728597,
+    "separationPressureMin": 26183.868448642985
+   }
+  },
+  {
+   "name": "Curie",
+   "where": [
+    "electron",
+    "part:curie"
+   ],
+   "thrustSL": 100,
+   "thrustVac": 120,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 76.74871885389803,
+    "slMin": 76.74871885389803,
+    "vac1": 120,
+    "vacMin": 120,
+    "exitArea": 0.0038477448992120258,
+    "engineExitArea": 0.0038477448992120258,
+    "expansionRatio": 60,
+    "gamma": 1.24,
+    "chamberPressure": 1000000.0000000001,
+    "exitPressure": 1052.8749556815353,
+    "exitMach": 4.8043071396245995,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 60,
+     "chamberPressure": 1000000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 3994.5451525240965,
+    "separationPressureMin": 3994.5451525240965
+   },
+   "faa": {
+    "sl1": 76.74871885389803,
+    "slMin": 76.74871885389803,
+    "vac1": 120,
+    "vacMin": 120,
+    "exitArea": 0.0038477448992120258,
+    "engineExitArea": 0.0038477448992120258,
+    "expansionRatio": 60,
+    "gamma": 1.24,
+    "chamberPressure": 1000000.0000000001,
+    "exitPressure": 1052.8749556815353,
+    "exitMach": 4.8043071396245995,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hypergolic",
+     "expansionRatio": 60,
+     "chamberPressure": 1000000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 3994.5451525240965,
+    "separationPressureMin": 3994.5451525240965
+   }
+  },
+  {
+   "name": "Raptor 2",
+   "where": [
+    "starship",
+    "part:raptor2"
+   ],
+   "thrustSL": 2300000,
+   "thrustVac": 2500000,
+   "minThrottle": 0.4,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 2300000,
+    "slMin": 831972.6096492882,
+    "vac1": 2500000,
+    "vacMin": 1000000,
+    "exitArea": 1.9738465334320257,
+    "engineExitArea": 1.9738465334320257,
+    "expansionRatio": 34.34,
+    "gamma": 1.22,
+    "chamberPressure": 23490773.551906563,
+    "exitPressure": 55186.24033775548,
+    "exitMach": 4.24174161263049,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "methalox",
+     "expansionRatio": 34.34,
+     "chamberPressure": 30000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 191283.78263687462,
+    "separationPressureMin": 76513.51305474986
+   },
+   "faa": {
+    "sl1": 2364166.0586573533,
+    "slMin": 864166.0586573533,
+    "vac1": 2500000,
+    "vacMin": 1000000,
+    "exitArea": 1.3405767712079617,
+    "engineExitArea": 1.3405767712079617,
+    "expansionRatio": 34.34,
+    "gamma": 1.22,
+    "chamberPressure": 34587487.221106425,
+    "exitPressure": 81255.45028329248,
+    "exitMach": 4.24174161263049,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "methalox",
+     "expansionRatio": 34.34,
+     "chamberPressure": 30000000,
+     "exitDiameter": {
+      "value": 1.3064744,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 281643.57265369105,
+    "separationPressureMin": 112657.42906147643
+   }
+  },
+  {
+   "name": "Raptor 2 / RVac",
+   "where": [
+    "starship",
+    "part:raptor2-rvac"
+   ],
+   "thrustSL": 2000000,
+   "thrustVac": 2400000,
+   "minThrottle": 0.4,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 2000000,
+    "slMin": 751391.0887886144,
+    "vac1": 2400000,
+    "vacMin": 960000,
+    "exitArea": 3.9476930668640513,
+    "engineExitArea": 3.9476930668640513,
+    "expansionRatio": 94.8799748110852,
+    "gamma": 1.22,
+    "chamberPressure": 29999999.999999993,
+    "exitPressure": 19185.191108043757,
+    "exitMach": 5.015427325224717,
+    "wallFactor": 1.3527319263723983,
+    "basis": "data",
+    "record": {
+     "family": "methalox",
+     "chamberPressure": 30000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 40530.00004053
+   },
+   "faa": {
+    "sl1": 2000000,
+    "slMin": 751391.0887886144,
+    "vac1": 2400000,
+    "vacMin": 960000,
+    "exitArea": 3.9476930668640513,
+    "engineExitArea": 3.9476930668640513,
+    "expansionRatio": 94.8799748110852,
+    "gamma": 1.22,
+    "chamberPressure": 29999999.999999993,
+    "exitPressure": 19185.191108043757,
+    "exitMach": 5.015427325224717,
+    "wallFactor": 1.3527319263723983,
+    "basis": "data",
+    "record": {
+     "family": "methalox",
+     "chamberPressure": 30000000
+    },
+    "sepSL1": false,
+    "sepSLMin": true,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 40530.00004053
+   }
+  },
+  {
+   "name": "RD-108 (8D75PS)",
+   "where": [
+    "sputnik8k71ps",
+    "part:rd108-8d75ps"
+   ],
+   "thrustSL": 745000,
+   "thrustVac": 941000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 745000,
+    "slMin": 745000,
+    "vac1": 941000,
+    "vacMin": 941000,
+    "exitArea": 1.9343696027633852,
+    "engineExitArea": 1.9343696027633852,
+    "expansionRatio": 18.855996461099263,
+    "gamma": 1.22,
+    "chamberPressure": 5099999.999999998,
+    "exitPressure": 26130.848566442193,
+    "exitMach": 3.799961249051165,
+    "wallFactor": 1.2132704578004916,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 101325.000101325
+   },
+   "faa": {
+    "sl1": 745000,
+    "slMin": 745000,
+    "vac1": 941000,
+    "vacMin": 941000,
+    "exitArea": 1.9343696027633852,
+    "engineExitArea": 1.9343696027633852,
+    "expansionRatio": 18.855996461099263,
+    "gamma": 1.22,
+    "chamberPressure": 5099999.999999998,
+    "exitPressure": 26130.848566442193,
+    "exitMach": 3.799961249051165,
+    "wallFactor": 1.2132704578004916,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 101325.000101325
+   }
+  },
+  {
+   "name": "RD-107 (8D74PS)",
+   "where": [
+    "sputnik8k71ps",
+    "part:rd107-8d74ps"
+   ],
+   "thrustSL": 813000,
+   "thrustVac": 1000000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 813000,
+    "slMin": 813000,
+    "vac1": 1000000,
+    "vacMin": 1000000,
+    "exitArea": 1.845546508758944,
+    "engineExitArea": 1.845546508758944,
+    "expansionRatio": 19.55583392190244,
+    "gamma": 1.22,
+    "chamberPressure": 5880000,
+    "exitPressure": 28722.746213055536,
+    "exitMach": 3.8266390169899758,
+    "wallFactor": 1.0980583851711407,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5880000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   },
+   "faa": {
+    "sl1": 813000,
+    "slMin": 813000,
+    "vac1": 1000000,
+    "vacMin": 1000000,
+    "exitArea": 1.845546508758944,
+    "engineExitArea": 1.845546508758944,
+    "expansionRatio": 19.55583392190244,
+    "gamma": 1.22,
+    "chamberPressure": 5880000,
+    "exitPressure": 28722.746213055536,
+    "exitMach": 3.8266390169899758,
+    "wallFactor": 1.0980583851711407,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5880000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.00010132501,
+    "separationPressureMin": 101325.00010132501
+   }
+  },
+  {
+   "name": "RD-108 (8D75K)",
+   "where": [
+    "vostok8k72k",
+    "part:rd108-8d75k"
+   ],
+   "thrustSL": 745000,
+   "thrustVac": 941000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 745000,
+    "slMin": 745000,
+    "vac1": 941000,
+    "vacMin": 941000,
+    "exitArea": 1.9343696027633852,
+    "engineExitArea": 1.9343696027633852,
+    "expansionRatio": 18.855996461099263,
+    "gamma": 1.22,
+    "chamberPressure": 5099999.999999998,
+    "exitPressure": 26130.848566442193,
+    "exitMach": 3.799961249051165,
+    "wallFactor": 1.2132704578004916,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 101325.000101325
+   },
+   "faa": {
+    "sl1": 745000,
+    "slMin": 745000,
+    "vac1": 941000,
+    "vacMin": 941000,
+    "exitArea": 1.9343696027633852,
+    "engineExitArea": 1.9343696027633852,
+    "expansionRatio": 18.855996461099263,
+    "gamma": 1.22,
+    "chamberPressure": 5099999.999999998,
+    "exitPressure": 26130.848566442193,
+    "exitMach": 3.799961249051165,
+    "wallFactor": 1.2132704578004916,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5100000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 101325.000101325
+   }
+  },
+  {
+   "name": "RD-107 (8D74K)",
+   "where": [
+    "vostok8k72k",
+    "part:rd107-8d74k"
+   ],
+   "thrustSL": 821000,
+   "thrustVac": 1000000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 821000,
+    "slMin": 821000,
+    "vac1": 1000000,
+    "vacMin": 1000000,
+    "exitArea": 1.7665926474216629,
+    "engineExitArea": 1.7665926474216629,
+    "expansionRatio": 18.67305502156996,
+    "gamma": 1.22,
+    "chamberPressure": 5879999.999999999,
+    "exitPressure": 30514.86201247502,
+    "exitMach": 3.792826780780561,
+    "wallFactor": 1.0404163728123288,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5880000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 101325.000101325
+   },
+   "faa": {
+    "sl1": 821000,
+    "slMin": 821000,
+    "vac1": 1000000,
+    "vacMin": 1000000,
+    "exitArea": 1.7665926474216629,
+    "engineExitArea": 1.7665926474216629,
+    "expansionRatio": 18.67305502156996,
+    "gamma": 1.22,
+    "chamberPressure": 5879999.999999999,
+    "exitPressure": 30514.86201247502,
+    "exitMach": 3.792826780780561,
+    "wallFactor": 1.0404163728123288,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "chamberPressure": 5880000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 101325.000101325,
+    "separationPressureMin": 101325.000101325
+   }
+  },
+  {
+   "name": "RD-0109",
+   "where": [
+    "vostok8k72k",
+    "part:rd0109"
+   ],
+   "thrustSL": 40000,
+   "thrustVac": 54500,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 43660.14249479294,
+    "slMin": 43660.14249479294,
+    "vac1": 54500,
+    "vacMin": 54500,
+    "exitArea": 0.1499095723629643,
+    "engineExitArea": 0.1499095723629643,
+    "expansionRatio": 25.1,
+    "gamma": 1.22,
+    "chamberPressure": 5000000.000000001,
+    "exitPressure": 17634.112137618846,
+    "exitMach": 4.009868314843496,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 25.1,
+     "chamberPressure": 5000000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 58649.16441334702,
+    "separationPressureMin": 58649.16441334702
+   },
+   "faa": {
+    "sl1": 43660.14249479294,
+    "slMin": 43660.14249479294,
+    "vac1": 54500,
+    "vacMin": 54500,
+    "exitArea": 0.1499095723629643,
+    "engineExitArea": 0.1499095723629643,
+    "expansionRatio": 25.1,
+    "gamma": 1.22,
+    "chamberPressure": 5000000.000000001,
+    "exitPressure": 17634.112137618846,
+    "exitMach": 4.009868314843496,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 25.1,
+     "chamberPressure": 5000000
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 58649.16441334702,
+    "separationPressureMin": 58649.16441334702
+   }
+  },
+  {
+   "name": "F-1",
+   "where": [
+    "saturnv",
+    "part:f1"
+   ],
+   "thrustSL": 6770000,
+   "thrustVac": 7770000,
+   "minThrottle": null,
+   "vacuumOnly": false,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 6770000,
+    "slMin": 6770000,
+    "vac1": 7770000,
+    "vacMin": 7770000,
+    "exitArea": 9.869232667160128,
+    "engineExitArea": 9.869232667160128,
+    "expansionRatio": 16,
+    "gamma": 1.22,
+    "chamberPressure": 7067693.971086607,
+    "exitPressure": 44935.1170355678,
+    "exitMach": 3.6798868620789573,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 16,
+     "chamberPressure": 7000000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 140212.4728663411,
+    "separationPressureMin": 140212.4728663411
+   },
+   "faa": {
+    "sl1": 6770000,
+    "slMin": 6770000,
+    "vac1": 7770000,
+    "vacMin": 7770000,
+    "exitArea": 9.869232667160128,
+    "engineExitArea": 9.869232667160128,
+    "expansionRatio": 16,
+    "gamma": 1.22,
+    "chamberPressure": 7067693.971086607,
+    "exitPressure": 44935.1170355678,
+    "exitMach": 3.6798868620789573,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "kerolox",
+     "expansionRatio": 16,
+     "chamberPressure": 7000000
+    },
+    "sepSL1": false,
+    "sepSLMin": false,
+    "separationPressure1": 140212.4728663411,
+    "separationPressureMin": 140212.4728663411
+   }
+  },
+  {
+   "name": "J-2",
+   "where": [
+    "saturnv",
+    "part:j2"
+   ],
+   "thrustSL": 486000,
+   "thrustVac": 1033000,
+   "minThrottle": null,
+   "vacuumOnly": true,
+   "solid": false,
+   "inParts": true,
+   "parked": {
+    "sl1": 836570.9091077287,
+    "slMin": 836570.9091077287,
+    "vac1": 1033000,
+    "vacMin": 1033000,
+    "exitArea": 3.02321976,
+    "engineExitArea": 3.02321976,
+    "expansionRatio": 27.5,
+    "gamma": 1.26,
+    "chamberPressure": 5222565.177825967,
+    "exitPressure": 14165.420600967125,
+    "exitMach": 4.283719948719508,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 27.5,
+     "chamberPressure": 5260000,
+     "exitDiameter": {
+      "value": 1.9619589574852854,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 49454.323658501016,
+    "separationPressureMin": 49454.323658501016
+   },
+   "faa": {
+    "sl1": 836570.9091077287,
+    "slMin": 836570.9091077287,
+    "vac1": 1033000,
+    "vacMin": 1033000,
+    "exitArea": 3.02321976,
+    "engineExitArea": 3.02321976,
+    "expansionRatio": 27.5,
+    "gamma": 1.26,
+    "chamberPressure": 5222565.177825967,
+    "exitPressure": 14165.420600967125,
+    "exitMach": 4.283719948719508,
+    "wallFactor": 1,
+    "basis": "data",
+    "record": {
+     "family": "hydrolox",
+     "expansionRatio": 27.5,
+     "chamberPressure": 5260000,
+     "exitDiameter": {
+      "value": 1.9619589574852854,
+      "nozzles": 1
+     }
+    },
+    "sepSL1": true,
+    "sepSLMin": true,
+    "separationPressure1": 49454.323658501016,
+    "separationPressureMin": 49454.323658501016
+   }
+  }
+ ]
+}
