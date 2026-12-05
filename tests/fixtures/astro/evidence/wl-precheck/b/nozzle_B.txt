@@ -1,0 +1,51 @@
+== 1. Raptor 2 with the FAA exit area (radius 25.718 in), eps 34.34, gamma 1.22 (methalox), F_vac 2,500 kN, rule-7 wall factor
+   exit area 1.34057677120796 m^2 (1.3405767712)
+   sea level, L = 1:    2364166.05865735 N  = F_vac - p0 A_e exactly? 0.0   separated: False
+   sea level, L = 0.4:  864166.058657353 N   separated: False
+   vacuum, L = 1:       2500000.0 N
+   flown chamber pressure 34.587487 MPa (the record's 30 MPa is shown, not flown); exit Mach 4.2417416; exit pressure 81.25545 kPa; wall factor k = 1.0
+   ambient pressure at which the exit would separate: 281.6436 kPa at L = 1 (2.780 p0), 112.6574 kPa at L = 0.4 (1.112 p0); the level at which p0 separates it: 0.359763
+   for comparison: the ledger's area from the catalogue pair 1.9738465 m^2 gives 2300000.0 N at L = 1 (the catalogue's 2,300 kN)
+   refs 4j printed 2,364.2 kN: |difference| 33.94 N
+
+   sensitivity (the full law, re-evaluated; d = change against the line above, N and relative):
+     gamma 1.215 (1.22 rounded to 2 decimals)                   L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     gamma 1.225 (1.22 rounded to 2 decimals)                   L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     gamma 1.20 (1.22 range)                                    L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     gamma 1.24 (1.22 range)                                    L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     eps 34.335 (last digit)                                    L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     eps 34.345 (last digit)                                    L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     eps 34.48 (FAA 2019 Raptor)                                L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     eps 30 (a lower Raptor 2 eps)                              L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     eps 25 (lower still)                                       L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     p_c 30.0 MPa, eps closed from it (29.5877) instead of 34.34 L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     p_c 29.5 MPa, eps closed from it (29.0711) instead of 34.34 L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     p_c 30.5 MPa, eps closed from it (30.1047) instead of 34.34 L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     p_c 35.0 MPa, eps closed from it (34.7683) instead of 34.34 L=1       +0.000 N (+0.00e+00);  L=0.4       +0.000 N (+0.00e+00);  vacuum +0.000 N
+     radius 25.7175 in (FAA last digit -): A 1.3405246 m^2      L=1       +5.282 N (+2.23e-06);  L=0.4       +5.282 N (+6.11e-06);  vacuum +0.000 N
+     radius 25.7185 in (FAA last digit +): A 1.3406289 m^2      L=1       -5.282 N (-2.23e-06);  L=0.4       -5.282 N (-6.11e-06);  vacuum +0.000 N
+     area written 1.3406 m^2: A 1.3406 m^2                      L=1       -2.354 N (-9.96e-07);  L=0.4       -2.354 N (-2.72e-06);  vacuum +0.000 N
+     diameter written 1.30647 m (6 s.f.): A 1.3405677 m^2       L=1       +0.915 N (+3.87e-07);  L=0.4       +0.915 N (+1.06e-06);  vacuum +0.000 N
+     diameter written 1.3065 m (5 s.f.): A 1.3406293 m^2        L=1       -5.323 N (-2.25e-06);  L=0.4       -5.323 N (-6.16e-06);  vacuum +0.000 N
+     diameter written 1.306 m: A 1.3396034 m^2                  L=1      +98.629 N (+4.17e-05);  L=0.4      +98.629 N (+1.14e-04);  vacuum +0.000 N
+     diameter written 1.31 m (the ledger's note): A 1.3478218 m^2 L=1     -734.101 N (-3.11e-04);  L=0.4     -734.101 N (-8.49e-04);  vacuum +0.000 N
+     the 2019 Raptor's exit, 51.226 in diameter: A 1.3296527 m^2 L=1    +1106.886 N (+4.68e-04);  L=0.4    +1106.886 N (+1.28e-03);  vacuum +0.000 N
+     dF/dA_e at L = 1 = -p0 = -101325.0 N per m^2; dF/d(diameter) = -p0 pi d/2 = -207.94 N per mm
+
+== 2. every engine (55 specs at c27b3754, 55 in the parts catalogue): the ledger's code and the FAA stand-in against the reference
+   Raptor 2, reference on the stand-in's geometry: k 1.0 (stand-in 1), exit area 1.3405767712 (stand-in 1.3405767712), p_c 34587487.22 (stand-in 34587487.2)
+   ledger  worst relative difference over SL L=1, SL Lmin and vacuum: 3.52e-05 (L-2-5 sl1 (separated))
+   stand-in worst relative difference over SL L=1, SL Lmin and vacuum: 3.52e-05 (L-2-5 sl1 (separated))
+   Raptor 2 ledger   sl1    reference 2300000.000000 N, code 2300000.000000 N, relative 3.67e-19
+   Raptor 2 ledger   slMin  reference 831977.427578 N, code 831972.609649 N, relative 5.79e-06 (separated)
+   Raptor 2 ledger   vac1   reference 2500000.000000 N, code 2500000.000000 N, relative 0.00e+00
+   Raptor 2 stand-in sl1    reference 2364166.058657 N, code 2364166.058657 N, relative 8.95e-19
+   Raptor 2 stand-in slMin  reference 864166.058657 N, code 864166.058657 N, relative 6.67e-17
+   Raptor 2 stand-in vac1   reference 2500000.000000 N, code 2500000.000000 N, relative 0.00e+00
+   the minimum-throttle sea-level points nearest the separation onset (ambient that separates / p0; the stand-in's geometry):
+     RD-276                     1.0340
+     Merlin 1D                  0.9436
+     Raptor 2                   1.1118
+     RD-180                     0.8936
+     BE-4                       0.8899
+     Rutherford                 1.2952

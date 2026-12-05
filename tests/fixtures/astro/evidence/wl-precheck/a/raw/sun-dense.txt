@@ -1,0 +1,3 @@
+100000 instants evenly spread over 1957-2049 (Skyfield at the base TT):
+  angle sunOfDate vs geometric Sun, Skyfield TEME    max 0.002147 deg at 2013-08-08 02:16:16.896000; over 0.0022 deg: 0; over 0.00213: 50; 99.9th pct 0.002100
+  |dRA| cos(dec)                                     max 0.002076 deg at 2013-08-02 15:50:03.264000; over 0.0022 deg: 0; over 0.00213: 0; 99.9th pct 0.002011

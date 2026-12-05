@@ -1,0 +1,24 @@
+jd 2453101.827411875 (the test's jdOf of 2004-04-06T07:51:28.386Z)
+
+[jd2(jd)] a=2453101.5 b=0.32741187512874603
+  framesAt, the example's orientation: off 0.078255 m from the paper's ITRF (test bound < 1 m)
+     ITRF km -1033.4794606 7901.2952653 6380.3565958; components (m) -0.077599 -0.010110 -0.000049
+     the PEF step alone: off 0.078271 m from the paper's PEF
+  framesAt, eopAt(the test's one-day table): dut1 -0.439961, xp -0.140682", yp 0.333309" (quality data); off 0.078255 m (test bound < 1 m)
+  framesAt, zero orientation: off 261.682951 m (test: between 200 and 300 m)
+
+[{ a: jd, b: 0 }] a=2453101.827411875 b=0
+  framesAt, the example's orientation: off 0.078255 m from the paper's ITRF (test bound < 1 m)
+     ITRF km -1033.4794606 7901.2952653 6380.3565958; components (m) -0.077599 -0.010110 -0.000049
+     the PEF step alone: off 0.078271 m from the paper's PEF
+  framesAt, eopAt(the test's one-day table): dut1 -0.439961, xp -0.140682", yp 0.333309" (quality data); off 0.078255 m (test bound < 1 m)
+  framesAt, zero orientation: off 261.682951 m (test: between 200 and 300 m)
+
+[{ a: 2453101.5, b: jd - 2453101.5 }] a=2453101.5 b=0.32741187512874603
+  framesAt, the example's orientation: off 0.078255 m from the paper's ITRF (test bound < 1 m)
+     ITRF km -1033.4794606 7901.2952653 6380.3565958; components (m) -0.077599 -0.010110 -0.000049
+     the PEF step alone: off 0.078271 m from the paper's PEF
+  framesAt, eopAt(the test's one-day table): dut1 -0.439961, xp -0.140682", yp 0.333309" (quality data); off 0.078255 m (test bound < 1 m)
+  framesAt, zero orientation: off 261.682951 m (test: between 200 and 300 m)
+
+today's src/orbit/earth-orientation.ts temeToItrf: off 0.071389 m; with no table 261.683044 m

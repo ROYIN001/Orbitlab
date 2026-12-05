@@ -1,0 +1,37 @@
+/**
+ * W-L pre-check A, bound 3 (b), implementation latitude: the cheap route with its hour nodes formed as one rounded
+ * Julian date (jd2(2440587.5 + k / 24)) instead of the exact two-part node of wlprobe/standin.ts, at the 10,000
+ * instants of wlprobe/track.ts (same seed), against sunOfDate.
+ *   npx tsx wlprobe/track-nodes.ts
+ */
+import { jd2, type Jd2 } from '../src/astro/base/time';
+import { tableEop } from '../src/orbit/eop-table';
+import { sunOfDate } from './standin';
+
+let seed = 20261205 >>> 0;
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) >>> 0;
+  let t = seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+type V = { x: number; y: number; z: number };
+const ang = (a: V, b: V) => {
+  const cx = a.y * b.z - a.z * b.y, cy = a.z * b.x - a.x * b.z, cz = a.x * b.y - a.y * b.x;
+  return Math.atan2(Math.hypot(cx, cy, cz), a.x * b.x + a.y * b.y + a.z * b.z);
+};
+const E = 2440587.5;
+const node = (k: number): V => { const u = jd2(E + k / 24); return sunOfDate(u, tableEop(u)); };
+const unit = (v: V): V => { const n = Math.hypot(v.x, v.y, v.z); return { x: v.x / n, y: v.y / n, z: v.z / n }; };
+const ms0 = Date.UTC(1990, 0, 1), ms1 = Date.UTC(2060, 0, 1);
+let w = 0;
+for (let i = 0; i < 10000; i++) {
+  const u: Jd2 = jd2((ms0 + rnd() * (ms1 - ms0)) / 86400000 + E);
+  const x = ((u.a - E) + u.b) * 24, k = Math.floor(x), f = x - k;
+  const P = [node(k - 1), node(k), node(k + 1), node(k + 2)];
+  const f2 = f * f, f3 = f2 * f, h00 = 2 * f3 - 3 * f2 + 1, h10 = f3 - 2 * f2 + f, h01 = -2 * f3 + 3 * f2, h11 = f3 - f2;
+  const c = (g: (v: V) => number) => h00 * g(P[1]) + h10 * (g(P[2]) - g(P[0])) / 2 + h01 * g(P[2]) + h11 * (g(P[3]) - g(P[1])) / 2;
+  w = Math.max(w, ang(unit({ x: c((v) => v.x), y: c((v) => v.y), z: c((v) => v.z) }), sunOfDate(u, tableEop(u))));
+}
+console.log(`nodes as one rounded Julian date: worst ${w.toExponential(3)} rad`);

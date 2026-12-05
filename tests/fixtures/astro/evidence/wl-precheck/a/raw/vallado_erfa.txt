@@ -1,0 +1,2 @@
+ERFA route: ITRF off the paper by 0.084719 m (PEF off by 0.084735 m)
+the paper's PEF is turned -1.063e-08 rad (-0.00219 arcsec, 0.146 ms of UT1) about z from ERFA's

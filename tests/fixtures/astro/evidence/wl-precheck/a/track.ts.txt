@@ -1,0 +1,51 @@
+/**
+ * W-L pre-check A, bound 3 (b): the cheap route sunTrack(tableEop) (stand-in, wlprobe/standin.ts) against
+ * sunOfDate(utc, tableEop(utc)) at N instants seeded uniform in UTC over 1990-01-01 .. 2060-01-01 (mulberry32, seed
+ * 20261205; the Jd2 is jd2's split of the instant's Julian date). The angle is atan2(|a x b|, a . b).
+ * Also: the same instants taken in time order (the cache of the last interval in use), and the angle's spread over
+ * the phase within the hour.
+ *   npx tsx wlprobe/track.ts [N]
+ */
+import { jd2 } from '../src/astro/base/time';
+import { tableEop } from '../src/orbit/eop-table';
+import { sunOfDate, sunTrack } from './standin';
+
+const N = Number(process.argv[2] ?? 10000);
+let seed = 20261205 >>> 0;
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) >>> 0;
+  let t = seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const ms0 = Date.UTC(1990, 0, 1), ms1 = Date.UTC(2060, 0, 1);
+const ang = (a: { x: number; y: number; z: number }, b: typeof a) => {
+  const cx = a.y * b.z - a.z * b.y, cy = a.z * b.x - a.x * b.z, cz = a.x * b.y - a.y * b.x;
+  return Math.atan2(Math.hypot(cx, cy, cz), a.x * b.x + a.y * b.y + a.z * b.z);
+};
+const jds: number[] = [];
+for (let i = 0; i < N; i++) jds.push((ms0 + rnd() * (ms1 - ms0)) / 86400000 + 2440587.5);
+const run = (list: number[]) => {
+  const track = sunTrack(tableEop);
+  let worst = 0, at = 0, sum2 = 0;
+  const byPhase = new Array(10).fill(0);
+  const t0 = performance.now();
+  for (const jd of list) {
+    const u = jd2(jd);
+    const a = ang(track(u), sunOfDate(u, tableEop(u)));
+    sum2 += a * a;
+    const ph = Math.min(9, Math.floor((((u.a - 2440587.5) + u.b) * 24 % 1) * 10));
+    byPhase[ph] = Math.max(byPhase[ph], a);
+    if (a > worst) { worst = a; at = jd; }
+  }
+  return { worst, at, rms: Math.sqrt(sum2 / list.length), byPhase, ms: performance.now() - t0 };
+};
+const r1 = run(jds);
+const r2 = run([...jds].sort((p, q) => p - q));
+const iso = (jd: number) => new Date((jd - 2440587.5) * 86400000).toISOString();
+const DEG = 180 / Math.PI;
+console.log(`N ${N}, 1990-01-01 .. 2060-01-01, seed 20261205`);
+console.log(`  random order: worst ${r1.worst.toExponential(3)} rad = ${(r1.worst * DEG).toExponential(3)} deg at ${iso(r1.at)}; rms ${r1.rms.toExponential(3)} rad; ${r1.ms.toFixed(0)} ms`);
+console.log(`  time order:   worst ${r2.worst.toExponential(3)} rad (same instants, the kept interval reused); ${r2.ms.toFixed(0)} ms`);
+console.log(`  worst by tenth of the hour (rad): ${r1.byPhase.map((x: number) => x.toExponential(2)).join(' ')}`);
