@@ -23,8 +23,11 @@ PROBE_OUT=$OUT/conv-final-test.txt PROBE_CASES=$CASES PROBE_VARIANTS=base PROBE_
 PROBE_OUT=$OUT/conv-final.txt PROBE_CASES=$CASES PROBE_VARIANTS=base,L,S,LS,P,DE,G,F,Q,LSDEGFPQ,LSDEGFPQB,LSDEGFPQA,LSDEGFPQR,LSDEGFPQBAR,X \
   PROBE_HARNESS=inside PROBE_KS=1,2,4,8,16,32,64 npx vitest run tests/zz-conv.test.ts
 PROBE_OUT=$OUT/conv-sub.txt PROBE_CASES=$CASES PROBE_VARIANTS=base,LS PROBE_HARNESS=sub PROBE_KS=1,2,4,8,16,32,64 npx vitest run tests/zz-conv.test.ts
-python3 "$OUT/conv_tables.py" "$OUT/conv-final-test.txt" "$OUT/conv-final.txt" > "$OUT/conv-tables.txt"
-python3 "$OUT/conv_tables.py" "$OUT/conv-sub.txt" > "$OUT/conv-sub-tables.txt" || true   # ratios at the round-off floor may divide by zero
+# no drag force: the integrator alone at the round-off floor (added after the independent review of 2026-12-05)
+PROBE_OUT=$OUT/conv-sub-N.txt PROBE_CASES=$CASES PROBE_VARIANTS=N PROBE_HARNESS=sub PROBE_KS=1,2,4,8,16,32,64 npx vitest run tests/zz-conv.test.ts
+(cd "$OUT" && python3 conv_tables.py conv-final-test.txt conv-final.txt > conv-tables.txt)   # bare names: the tables print them as headers
+(cd "$OUT" && python3 conv_tables.py conv-sub.txt > conv-sub-tables.txt) || true   # ratios at the round-off floor may divide by zero
+(cd "$OUT" && python3 conv_tables.py conv-sub-N.txt > conv-sub-N-tables.txt) || true
 
 # 2. what falls inside a step (today's code, k = 1)
 PROBE_OUT=$OUT/events-base.jsonl PROBE_CASES=$CASES PROBE_VARIANT=base PROBE_UNTIL=200000 npx vitest run tests/zz-events.test.ts

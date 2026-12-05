@@ -32,6 +32,7 @@ They are not fixtures, and no suite reads them. The `.ts.txt` files are kept as 
 | `conv-final-test.log`, `conv-final.log` | none | vitest's console output of those two runs (pass counts and duration) |
 | `conv-tables.txt` | 1a, 1e | `conv_tables.py` over the two files above |
 | `conv-sub.txt`, `conv-sub-tables.txt` | 1b | Three rows, `sub` harness (switch C), base and LS, and its tables. A division by zero at the round-off floor is caught, so the table file may stop there |
+| `conv-sub-N.txt`, `conv-sub-N-tables.txt` | 1b | The same with no drag force (variant N): every error at the round-off floor from k = 1. Run by the independent reviewer of 2026-12-05 with the same probes and `apply_probe.py`, and added to `run_all.sh` |
 | `events-base.jsonl` | 1c | Today's code, k = 1, three rows to the end of each flight |
 | `events-base-classified.txt` | 1c | `classify_events.py` to T+900 s, as the report's table quotes it |
 | `events-base-classified-all.txt` | 1c | The same to the end of each flight |
@@ -43,7 +44,7 @@ They are not fixtures, and no suite reads them. The `.ts.txt` files are kept as 
 | `fleet-k1-order2.jsonl` | 2 (wall time) | Base, LSDEGFPQ, DE, LS, G and base again, in a second order, for the wall-time noise |
 | `fleet-k1-small.jsonl` | 2 (H, F, LSHF) | Base, H, F, LSH, LSHF and base again |
 | `fleet-tables.txt`, `fleet-tables-small.txt` | 2 | `analyze_fleet.py` over `fleet-k1.jsonl` with `fleet-kn.jsonl`, and over `fleet-k1-small.jsonl` |
-| `earlier/` (`README.txt` and 14 output files) | 1d, 1e (X) | Runs made on earlier states of `apply_probe.py`, kept as made. Its README says what changed between states. The report cites them only for today's flight (`errtime-f9.txt`), for the staging trace (`errtime-f9-all*.txt`) and for X (`conv-f9-extrap.txt`). They are not reproduced by `run_all.sh`. |
+| `earlier/` (`README.txt` and 14 output files) | 1d, 1e (X) | Runs made on earlier states of `apply_probe.py`, kept as made. Its README says what changed between states. They are not reproduced by `run_all.sh`, and which state made each file is not recorded beyond the changes `earlier/README.txt` lists. The report takes figures from `errtime-f9.txt` only (`base`); it names `errtime-f9-all*.txt` and `conv-f9-extrap.txt` as a record, with no figure taken from them. |
 
 ## Re-running
 
@@ -56,7 +57,7 @@ They are not fixtures, and no suite reads them. The `.ts.txt` files are kept as 
 - runs the probes in the order of the report: convergence, events, release, error against time, fleet;
 - runs the table scripts, and writes `scratch-src.diff`.
 
-It writes its outputs into the folder it sits in, so run it on a copy of this folder. The output files `run_all.sh` appends to must be removed first, or their lines will double.
+It writes its outputs into the folder it sits in, so run it on a copy of this folder. Every probe appends, so remove these outputs from the copy first, or their lines will double: `conv-final-test.txt`, `conv-final.txt`, `conv-sub.txt`, `conv-sub-N.txt`, `events-base.jsonl`, `liftoff.txt`, `errtime-final.txt`, `fleet-k1.jsonl`, `fleet-kn.jsonl`, `fleet-k1-order2.jsonl` and `fleet-k1-small.jsonl`.
 
 `TREE` must be outside the repository's tree: the script's default, `../steps` next to its own folder, is that only when run from a scratch copy. It leaves the worktree for `git -C <checkout> worktree remove --force <tree>`; unlink `<tree>/node_modules` first.
 
@@ -64,4 +65,4 @@ It does not make `events-angara.jsonl`, `conv-final*.log` or `earlier/`. The fir
 
     for v in base LSDEGFPQ DE; do PROBE_OUT=<out>/events-angara.jsonl PROBE_CASES=angaraa5/leo/25 PROBE_VARIANT=$v PROBE_UNTIL=2000 npx vitest run tests/zz-events.test.ts; done
 
-When they were made the runs took about ten minutes in all on one worker; the 15-variant convergence run was 4.3 minutes of it. Wall times in the fleet outputs come from a shared machine and differ by up to 25 % between orderings.
+When they were made the runs took about ten minutes in all on one worker; the 15-variant convergence run was 4.3 minutes of it. Wall times in the fleet outputs come from a shared machine: one variant differs by up to 13 % between the two orderings, and today's own 26-row pass by up to 54 % between a first and a later pass (32 % in `fleet-k1.jsonl` and `fleet-k1-order2.jsonl`).
