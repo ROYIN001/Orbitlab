@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { EscapeFlight, VOSTOK_CAPSULE, capsuleConfiguration, pairConfiguration, retroDeltaV, retroDirection, retroPropellantGone,
   type DescentCapsule, type EscapeEvent, type EscapeRelease } from '../src/physics/rigid/escape';
 import { geodeticHeight, WGS84_A, WGS84_F } from '../src/physics/geodesy';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { quatFromAxisAngle } from '../src/physics/rigid/math';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';

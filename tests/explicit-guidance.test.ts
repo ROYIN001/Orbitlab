@@ -4,7 +4,7 @@ import { vehicleById } from '../src/data/vehicles';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { elementsFromState } from '../src/physics/orbital';
 import { planeNormalThrough } from '../src/physics/guidance';
 import { VehicleModel } from '../src/physics/vehicle';

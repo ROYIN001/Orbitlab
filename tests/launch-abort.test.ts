@@ -15,7 +15,8 @@ import { ESCAPE, EscapeFlight, capsuleConfiguration, motorImpulse } from '../src
 import { captureFrame, interpolateFrames, stackLayout } from '../src/physics/frame';
 import { G0, R_EARTH, OMEGA_EARTH } from '../src/physics/constants';
 import { addScaled, cross, norm, v3 } from '../src/physics/vec3';
-import { groundPositionEci, enuFrame } from '../src/physics/orbital';
+import { enuFrame } from '../src/physics/orbital';
+import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { ABORT_LAUNCH, crewedSoyuz, flyAbort } from './abort-harness';
 

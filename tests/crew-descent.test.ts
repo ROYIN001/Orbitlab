@@ -11,7 +11,7 @@ import { FallingBody } from '../src/physics/sim/fall';
 import { canopy } from '../src/physics/rigid/escape';
 import type { DebrisEnvironment, DebrisFlight, DebrisFlightEvent } from '../src/physics/sim/debris';
 import type { Debris } from '../src/physics/sim/types';
-import { geodeticHeight } from '../src/physics/geodesy';
+import { geodeticHeight } from './fixtures/astro/wl/legacy/geodesy';
 import { atmosphere } from '../src/physics/atmosphere';
 import { G0, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { cross, norm, sub, v3, type Vec3 } from '../src/physics/vec3';

@@ -33,7 +33,7 @@ import {
 } from '../src/orbit/power';
 import { C_LIGHT } from '../src/orbit/applications';
 import { DEFAULT_CONSTANTS } from '../src/astro/propagate';
-import { AU } from '../src/physics/ephemeris-series';
+import { AU } from './fixtures/astro/wl/legacy/ephemeris-series';
 import { julianDate } from '../src/physics/orbital';
 import { DEG } from '../src/physics/constants';
 

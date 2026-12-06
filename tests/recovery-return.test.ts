@@ -24,7 +24,8 @@ import {
 import { SURFACE_MIN_Q, allocateSurfaces, gridFinSurfaces, stepSurfaces, surfaceWrench } from '../src/physics/rigid/surfaces';
 import { add, dot, norm, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { DEG, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { enuFrame, groundPositionEci, groundVelocityEci } from '../src/physics/orbital';
+import { enuFrame, groundVelocityEci } from '../src/physics/orbital';
+import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
 import type { MissionConfig, RecoveryPlan } from '../src/types';
 import type { Debris } from '../src/physics/sim/types';
 

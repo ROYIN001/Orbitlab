@@ -32,3 +32,9 @@ a reference, a held-out set, the pre-check of a bound). No test reads them;
 its README says what each one shows.
 
 `atmosphere/` holds the U.S. Standard Atmosphere 1976 reference (made by `make_ussa76.py`, standard library only) for `src/physics/atmosphere.ts`; it lives under `astro/` because the verification map selects only the unit suites for this folder, where a new top-level fixtures folder would select every suite.
+
+`wl/` holds the references of W-L's checks (plan S20-WL, Task 1): the generators `make_*.py` (SciPy is
+among the pinned packages for `make_coast.py`; `make_sun.py` takes the folder holding DE421), the Node
+recorders `record_*.test.ts.txt`, run once at the base commit by copying them into `tests/` (each header says
+how), whose JSON output is committed with them, and under `wl/legacy/` the frozen copies of the functions W-L
+deletes, which some tests still compare with (S20-WL §6, "Deletions").
