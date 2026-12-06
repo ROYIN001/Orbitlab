@@ -1,0 +1,44 @@
+== state: ariane64/gto/50 coast start at c27b3754, t0 = 792.310000 s, jd0 = 2461299.0; osculating 226.717 x 1997.424 km, period 6451.3670 s
+field: this Python field against the app's fieldAcceleration + gmst1982 turn, 4 instants: worst relative 1.15e-15; last angle difference 0.0e+00 rad
+DOP853 loose (1e-12)    end at t0 + 6050.0 s: 602 evaluations, 0.3 s
+DOP853 refs 4b (1e-13)  end at t0 + 6050.0 s: 794 evaluations, 0.6 s
+DOP853 tight (3e-14)    end at t0 + 6050.0 s: 938 evaluations, 0.6 s
+   loose (1e-12)    minus refs 4b: |dr| 1.359e-04 m  |dv| 1.320e-07 m/s
+   refs 4b (1e-13)  minus refs 4b: |dr| 0.000e+00 m  |dv| 0.000e+00 m/s
+   tight (3e-14)    minus refs 4b: |dr| 1.026e-05 m  |dv| 9.946e-09 m/s
+
+== bound 2: stand-in RK4 (Python) at t0 + 6,050 s against DOP853 (refs 4b tolerances); and the TS stand-in on the app's field
+stepS 20.00: |dr| 2.0742e-01 m  |dv| 2.6632e-04 m/s  (radial -2.533e-03, along +2.074e-01, cross -8.045e-06 m); TS stand-in minus Python stand-in |dr| 2.1e-08 m |dv| 2.9e-11 m/s [0.7 s]
+stepS 10.00: |dr| 1.2240e-02 m  |dv| 1.5881e-05 m/s  (radial -8.898e-05, along +1.224e-02, cross -4.713e-07 m); TS stand-in minus Python stand-in |dr| 3.1e-08 m |dv| 3.1e-11 m/s [1.4 s]
+stepS  5.00: |dr| 7.5503e-04 m  |dv| 9.7997e-07 m/s  (radial -3.681e-06, along +7.550e-04, cross -1.350e-08 m); TS stand-in minus Python stand-in |dr| 2.9e-08 m |dv| 3.0e-11 m/s [2.9 s]
+stepS  2.50: |dr| 5.8973e-05 m  |dv| 7.2605e-08 m/s  (radial -4.180e-07, along +5.897e-05, cross +1.328e-08 m); TS stand-in minus Python stand-in |dr| 8.9e-09 m |dv| 1.1e-11 m/s [5.5 s]
+stepS  1.25: |dr| 1.6290e-05 m  |dv| 1.6772e-08 m/s  (radial -3.106e-07, along +1.629e-05, cross +1.819e-08 m) [13.1 s]
+   ratio e(20)/e(10): position 16.945, velocity 16.770
+   ratio e(10)/e(5): position 16.212, velocity 16.205
+   ratio e(5)/e(2.5): position 12.803, velocity 13.497
+   ratio e(2.5)/e(1.25): position 3.620, velocity 4.329
+   reference uncertainty (largest tolerance change): |dr| 1.4e-04 m, |dv| 1.3e-07 m/s; at 1.25 s the RK4 error is 1.6e-05 m, 1.7e-08 m/s
+
+== bound 3: one osculating period (MU_EARTH, as physicalApsides forms it): 6451.366998 s
+DOP853 loose (1e-12)    periapsis at t0 + ['6163.8812792'] s, r ['6604239.035801'] (fresh ['6604239.035802']); apoapsis at t0 + ['2943.5779684'] s, r ['8353618.477367'] (fresh ['8353618.477367']); r(0) 6644755.968486, r(P) 6647795.501928
+DOP853 refs 4b (1e-13)  periapsis at t0 + ['6163.8812792'] s, r ['6604239.035800'] (fresh ['6604239.035801']); apoapsis at t0 + ['2943.5779683'] s, r ['8353618.477346'] (fresh ['8353618.477346']); r(0) 6644755.968486, r(P) 6647795.501938
+DOP853 tight (3e-14)    periapsis at t0 + ['6163.8812792'] s, r ['6604239.035801'] (fresh ['6604239.035801']); apoapsis at t0 + ['2943.5779683'] s, r ['8353618.477344'] (fresh ['8353618.477344']); r(0) 6644755.968486, r(P) 6647795.501939
+reference: lowest radius 6604239.035801 m (alt 226102.036 m above R_EARTH) at t0 + 6163.8812792 s; highest 8353618.477346 m (alt 1975481.477 m) at t0 + 2943.5779683 s
+   its uncertainty (three tolerances, dense against fresh): radius 9.1e-07 m (low), 2.1e-05 m (high); time 3.6e-08 s (low), 1.8e-08 s (high)
+   endpoints: r(0) - lowest = 40516.9 m, r(P) - lowest = 43556.5 m; the dense scan at 0.01 s finds the lowest -9.1e-07 m above the root's radius
+
+== bound 3: stand-in of today's search on the field (Python; the TS stand-in on the app's field beside it)
+stepS 10.0 physicalApsides: lowest -1.903e-04 m, at -1.17e-06 s; highest -3.266e-03 m, at +3.11e-06 s   (against the reference)
+            TS stand-in:      lowest -1.903e-04 m, at -1.17e-06 s; highest -3.266e-03 m, at +3.11e-06 s
+            nextApsis:        periapsis at -1.17e-06 s (r -1.903e-04 m); apoapsis at +3.11e-06 s (r -3.266e-03 m)
+            TS nextApsis:     periapsis at -1.17e-06 s; apoapsis at +3.11e-06 s
+stepS  5.0 physicalApsides: lowest -9.981e-06 m, at -1.17e-06 s; highest -2.027e-04 m, at +3.11e-06 s   (against the reference)
+            TS stand-in:      lowest -9.961e-06 m, at -1.17e-06 s; highest -2.027e-04 m, at +3.11e-06 s
+            nextApsis:        periapsis at -1.17e-06 s (r -9.981e-06 m); apoapsis at +3.11e-06 s (r -2.027e-04 m)
+            TS nextApsis:     periapsis at -1.17e-06 s; apoapsis at +3.11e-06 s
+stepS  2.5 physicalApsides: lowest -4.610e-07 m, at -1.17e-06 s; highest -1.455e-05 m, at +3.11e-06 s   (against the reference)
+            TS stand-in:      lowest -4.657e-07 m, at -1.17e-06 s; highest -1.455e-05 m, at +3.11e-06 s
+            nextApsis:        periapsis at -1.17e-06 s (r -4.610e-07 m); apoapsis at +3.11e-06 s (r -1.455e-05 m)
+            TS nextApsis:     periapsis at -1.17e-06 s; apoapsis at +3.11e-06 s
+the RK4 trajectory at stepS 10 ended exactly at the reference lowest time: |r| - reference -1.903e-04 m; r.v/|r| -1.08e-06 m/s
+the RK4 trajectory at stepS 10 ended exactly at the reference highest time: |r| - reference -3.266e-03 m; r.v/|r| 2.33e-08 m/s

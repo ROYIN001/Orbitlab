@@ -1,0 +1,3 @@
+f9iss: up in the step [176.6000, 176.7000] s (85.964 -> 86.025 km), status ascent to T+520 s
+ariane64/gto/50: up in the step [131.1000, 131.2000] s (85.915 -> 86.002 km), status ascent to T+520 s
+vegac/sso/50: up in the step [141.9000, 142.0000] s (85.988 -> 86.074 km), status ascent to T+520 s

@@ -1,0 +1,23 @@
+== 1. RK4 at 1.25 s and 0.625 s, Richardson-extrapolated, at t0 + 6,050 s (34 s)
+   y(0.625) - y(1.25): |dr| 3.072e-06 m |dv| 3.931e-09 m/s, so the extrapolation removes about that over 15
+   DOP853 loose (1e-12)    minus R: |dr| 1.489e-04 m  |dv| 1.446e-07 m/s
+   DOP853 refs 4b (1e-13)  minus R: |dr| 1.301e-05 m  |dv| 1.258e-08 m/s
+   DOP853 tight (3e-14)    minus R: |dr| 2.761e-06 m  |dv| 2.634e-09 m/s
+   (refs 4b end state in coast_ref.json minus this run's: 0.0e+00 m)
+
+== the stand-in RK4 against R and against DOP853 at refs 4b's tolerances
+   stepS 20.00: against R |dr| 2.0740e-01 m |dv| 2.6631e-04 m/s;   against DOP853 (4b) |dr| 2.0742e-01 m |dv| 2.6632e-04 m/s
+   stepS 10.00: against R |dr| 1.2227e-02 m |dv| 1.5868e-05 m/s;   against DOP853 (4b) |dr| 1.2240e-02 m |dv| 1.5881e-05 m/s
+   stepS  5.00: against R |dr| 7.4202e-04 m |dv| 9.6739e-07 m/s;   against DOP853 (4b) |dr| 7.5503e-04 m |dv| 9.7997e-07 m/s
+   stepS  2.50: against R |dr| 4.5959e-05 m |dv| 6.0026e-08 m/s;   against DOP853 (4b) |dr| 5.8973e-05 m |dv| 7.2605e-08 m/s
+   ratio e(20)/e(10): against R position 16.962 velocity 16.783;  against DOP853 (4b) position 16.945 velocity 16.770
+   ratio e(10)/e(5): against R position 16.478 velocity 16.403;  against DOP853 (4b) position 16.212 velocity 16.205
+   ratio e(5)/e(2.5): against R position 16.145 velocity 16.116;  against DOP853 (4b) position 12.803 velocity 13.497
+
+== 2. what the bounds see: deliberate mistakes in the stand-in at stepS 10 s, against the references
+   as specified                                                   coast end |dr| 1.224e-02 m |dv| 1.588e-05 m/s; lowest -1.903e-04 m at -1.2e-06 s; highest -3.266e-03 m at +3.1e-06 s
+   (a) the field turned at the time since the coast start         coast end |dr| 1.161e+02 m |dv| 1.261e-01 m/s; lowest -1.412e+00 m at -2.4e-02 s; highest -1.755e+01 m at -2.0e-02 s
+   (b) the refinement turned at t0, not t0 + beforeTime           coast end |dr| 1.224e-02 m |dv| 1.588e-05 m/s; lowest +1.954e-02 m at -2.6e-03 s; highest -5.345e-03 m at -4.5e-04 s
+   (c) the field cut to C20                                       coast end |dr| 7.119e+02 m |dv| 7.995e-01 m/s; lowest +1.145e+02 m at +7.2e-02 s; highest +4.386e+01 m at +2.6e-02 s
+   (d) stepS 20 s                                                 coast end |dr| 2.074e-01 m |dv| 2.663e-04 m/s; lowest -3.998e-03 m at +1.8e-05 s; highest -5.395e-02 m at +3.1e-06 s
+   (e) every stage turned at its step's start                     coast end |dr| 7.511e-01 m |dv| 8.264e-04 m/s; lowest -1.029e-02 m at -1.3e-04 s; highest -1.136e-01 m at -1.2e-04 s

@@ -1,0 +1,65 @@
+// Scratch helper (S20 W-L pre-check C): the cases and the variant switch. Copy to tests/zz-probe-lib.ts.
+// Extends wl-steps/probe-lib.ts.txt: the case 'apollo11' (Saturn V AS-506 as the watch mission flies it, point mass),
+// the switches J, Z, K, W, U, V, M, O<n> (grid offset n x 0.0125 s), Y<nn> (grid offset nn x 0.005 s), and a '-xyz' suffix naming kinds of L's landings turned off.
+import { __probe } from '../src/physics/simulation';
+import { __noDrag, __jump } from '../src/physics/sim/forces';
+import { __flatSolid, __landOff, __pc } from '../src/physics/vehicle';
+import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
+import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
+import { VEHICLES, vehicleById } from '../src/data/vehicles';
+import { launchWindows } from '../src/physics/mission';
+import { watchMissionSettings } from '../src/ui/watch-missions';
+import { allCases, caseKey, LAUNCH_TIME } from './fleet-harness';
+import type { MissionConfig, OrbitSpec } from '../src/types';
+
+export function configFor(key: string): MissionConfig {
+  if (key === 'f9iss') {
+    return { vehicleId: 'falcon9', satelliteId: 'starlink', siteId: 'cape', orbit: orbitById('iss'),
+      launchTime: new Date(Date.UTC(2026, 8, 15, 12, 0, 0)), guidance: { ...DEFAULT_GUIDANCE }, failure: { ...DEFAULT_FAILURE },
+      boosterRecovery: false } as MissionConfig;
+  }
+  if (key === 'apollo11') {
+    const s = watchMissionSettings('apollo11');
+    return { vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit as OrbitSpec, launchTime: s.launchTime,
+      padId: s.padId, payloadMassOverride: s.payloadMass, guidance: guidanceForVehicle(vehicleById(s.vehicleId), undefined, 'pointMass'),
+      guidanceResolved: true, failure: s.failure, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } } as MissionConfig;
+  }
+  const c = allCases().find((x) => caseKey(x) === key)!;
+  const spec = VEHICLES.find((v) => v.id === c.vehicle)!;
+  const orbit = orbitById(c.orbit);
+  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+  return { vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: window?.time ?? LAUNCH_TIME,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE), guidanceResolved: true, failure: { ...DEFAULT_FAILURE },
+    boosterRecovery: false, payloadMassOverride: c.mass };
+}
+
+/** `v` is a string of switch letters, optionally followed by '-' and the kinds of L's landings to turn off. */
+export function setVariant(variant: string) {
+  const [v, off = ''] = variant.split('-');
+  __probe.land = v.includes('L');
+  __probe.press = v.includes('P');
+  __probe.dir = v.includes('D');
+  __probe.bucket = v.includes('Q');
+  __probe.phase = v.includes('G');
+  __probe.nobucket = v.includes('B');
+  __probe.noaccel = v.includes('A');
+  __probe.fairing = v.includes('F') || v.includes('K');
+  __probe.fairStart = v.includes('K');
+  __probe.stage = v.includes('S');
+  __probe.inputs = v.includes('E');
+  if (__probe.inputs) __probe.dir = true;
+  __noDrag.on = v.includes('N');
+  __probe.extrap = v.includes('X');
+  __flatSolid.on = v.includes('R');
+  __probe.hold = v.includes('H');
+  __jump.on = v.includes('J');
+  __probe.held = v.includes('Z');
+  __probe.thresh = v.includes('W') ? 1e-10 : 1e-4;
+  __landOff.s = off;
+  __pc.sensor = v.includes('U');
+  __pc.twb = v.includes('V');
+  __probe.fairNoLand = v.includes('M');
+  __probe.offset = /O(\d)/.test(v) ? Number(/O(\d)/.exec(v)![1]) * 0.0125 : /Y(\d\d)/.test(v) ? Number(/Y(\d\d)/.exec(v)![1]) * 0.005 : 0;
+  if (v.includes('M')) __probe.fairing = true;
+}

@@ -1,0 +1,73 @@
+// Scratch probe (S20 step-order measurement), not part of any suite. Copy to tests/zz-conv.test.ts of a tree with
+// apply_probe.py applied, then
+//   PROBE_OUT=out.txt PROBE_CASES=f9iss,ariane64/gto/50 PROBE_VARIANTS=base,L PROBE_HARNESS=inside PROBE_KS=1,2,4,8,16,32,64 \
+//     npx vitest run tests/zz-conv.test.ts
+// Errors are against the largest k of PROBE_KS, of the same variant and harness. Writes to PROBE_OUT (vitest swallows
+// console output of a passing test). Uses Node's fs and process: delete before a typecheck.
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import type { MissionConfig } from '../src/types';
+import { configFor, setVariant } from './zz-probe-lib';
+
+const OUT = process.env.PROBE_OUT!;
+const log = (s: string) => appendFileSync(OUT, s + '\n');
+const CASES = (process.env.PROBE_CASES ?? 'f9iss').split(',');
+const VARIANTS = (process.env.PROBE_VARIANTS ?? 'base').split(',');
+const HARNESS = process.env.PROBE_HARNESS ?? 'inside';
+const KS = (process.env.PROBE_KS ?? '1,2,4,8,16,32').split(',').map(Number);
+const TIMES = (process.env.PROBE_TIMES ?? '60,120,300,500').split(',').map(Number);
+
+type Snap = { t: number; status: string; phase: string | null; r: { x: number; y: number; z: number }; v: { x: number; y: number; z: number }; steps: number };
+
+function fly(cfg: MissionConfig, k: number) {
+  // harness 'sub': today's schedule (k = 1) and decisions, each step integrated with k RK4 sub-steps
+  __probe.k = HARNESS === 'sub' ? 1 : k;
+  __probe.sub = HARNESS === 'sub' ? k : 1;
+  __probe.inside = HARNESS === 'inside';
+  const sim = new Simulation(cfg, { headless: true });
+  const snaps: Snap[] = [];
+  let i = 0, steps = 0, guard = 0;
+  const t0 = performance.now();
+  while (!sim.done && i < TIMES.length && guard++ < 20_000_000) {
+    const until = TIMES[i];
+    const base = sim.suggestedDt();
+    const dt = HARNESS === 'test' ? Math.min(base / k, until - sim.state.t) : Math.min(base, until - sim.state.t);
+    sim.step(dt);
+    steps++;
+    if (sim.state.t >= until - 1e-9) {
+      snaps.push({ t: sim.state.t, status: sim.state.status, phase: sim.state.ascentPhase, r: { ...sim.state.r }, v: { ...sim.state.v }, steps });
+      i++;
+    }
+  }
+  return { snaps, steps, ms: performance.now() - t0, done: sim.done };
+}
+
+const d = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+describe('step order', () => {
+  for (const key of CASES) for (const variant of VARIANTS) {
+    it(`${key} ${variant} ${HARNESS}`, () => {
+      setVariant(variant);
+      const cfg = configFor(key);
+      const runs = KS.map((k) => ({ k, ...fly(cfg, k) }));
+      const ref = runs[runs.length - 1];
+      log(`\n== ${key}  variant ${variant}  harness ${HARNESS}  reference k = ${ref.k}`);
+      log(`steps to T+${TIMES[TIMES.length - 1]} s: ` + runs.map((r) => `k=${r.k}: ${r.steps} (${r.ms.toFixed(0)} ms)`).join(', '));
+      for (let j = 0; j < TIMES.length; j++) {
+        const rs = ref.snaps[j];
+        if (!rs) { log(`T+${TIMES[j]}: reference ended before`); continue; }
+        const st = runs.map((r) => r.snaps[j] ? `${r.snaps[j].status}/${r.snaps[j].phase}` : 'ended');
+        const same = st.every((x) => x === st[0]);
+        const er = runs.slice(0, -1).map((r) => r.snaps[j] ? d(r.snaps[j].r, rs.r) : NaN);
+        const ev = runs.slice(0, -1).map((r) => r.snaps[j] ? d(r.snaps[j].v, rs.v) : NaN);
+        const rr = er.slice(0, -1).map((e, i) => e / er[i + 1]);
+        log(`T+${TIMES[j]} s [${same ? st[0] : st.join(' ')}]`);
+        log('  |dr| m   ' + er.map((e, i) => `k=${KS[i]}: ${e.toExponential(3)}`).join('  '));
+        log('  ratio    ' + rr.map((q, i) => `${KS[i]}/${KS[i + 1]}: ${q.toFixed(2)}`).join('  '));
+        log('  |dv| m/s ' + ev.map((e, i) => `k=${KS[i]}: ${e.toExponential(3)}`).join('  '));
+        log('  ratio    ' + ev.slice(0, -1).map((e, i) => `${KS[i]}/${KS[i + 1]}: ${(e / ev[i + 1]).toFixed(2)}`).join('  '));
+      }
+    }, 3_600_000);
+  }
+});

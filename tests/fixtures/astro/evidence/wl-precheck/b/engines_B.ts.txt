@@ -1,0 +1,51 @@
+// W-L pre-check B, bound 1 (the nozzle law): the engines, at main c27b3754, through the ledger's nozzle law.
+// Kept as .ts.txt; build_engines.mjs fills @TREE@ (a detached worktree of c27b3754), @PARKED@ (the ledger's
+// src/physics/nozzle.ts, src/data/nozzles.ts and src/physics/constants.ts written by `git show 5d942b45:<path>`)
+// and @PARKEDFAA@ (the same three with one stand-in change, parked-faa.diff: a ground-lit engine whose record
+// gives an exit diameter takes its exit area from it, and Raptor 2's record gains the FAA 2022 radius, 25.718 in).
+// Collects every engine spec of the built-in vehicles and the parts catalogue as refs 4j's record.mjs does and
+// evaluates both laws at sea level and in vacuum, at full and minimum throttle. Run: node <build>/engines_B.mjs <out>.
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { VEHICLES } from '@TREE@/src/data/vehicles';
+import { ENGINE_PARTS } from '@TREE@/src/data/parts';
+import { P0 } from '@TREE@/src/physics/constants';
+import * as parked from '@PARKED@/src/physics/nozzle';
+import { NOZZLES as NOZ0, NOZZLE_GAMMA } from '@PARKED@/src/data/nozzles';
+import * as faa from '@PARKEDFAA@/src/physics/nozzle';
+import { NOZZLES as NOZ1 } from '@PARKEDFAA@/src/data/nozzles';
+
+const OUT = resolve(process.argv[2] ?? '.');
+const seen = new Map<string, { spec: any; where: Set<string> }>();
+const walk = (o: any, where: string) => {
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o)) { o.forEach((x) => walk(x, where)); return; }
+  if (typeof o.thrustVac === 'number' && typeof o.name === 'string' && typeof o.thrustSL === 'number') {
+    const k = JSON.stringify([o.name, o.thrustSL, o.thrustVac, o.vacuumOnly ?? false, o.minThrottle ?? null, o.solid ?? false]);
+    if (!seen.has(k)) seen.set(k, { spec: o, where: new Set() });
+    seen.get(k)!.where.add(where);
+  }
+  for (const x of Object.values(o)) if (x && typeof x === 'object') walk(x, where);
+};
+for (const veh of VEHICLES) walk(veh, veh.id);
+for (const p of ENGINE_PARTS) walk(p, `part:${p.id}`);
+const law = (mod: any, NOZ: any, e: any) => {
+  const lmin = e.minThrottle ?? 1, m = mod.nozzleModel(e);
+  return {
+    sl1: mod.engineThrustAt(e, P0, 1), slMin: mod.engineThrustAt(e, P0, lmin), vac1: mod.engineThrustAt(e, 0, 1), vacMin: mod.engineThrustAt(e, 0, lmin),
+    exitArea: m.exitArea, engineExitArea: mod.engineExitArea(e), expansionRatio: m.expansionRatio, gamma: m.gamma, chamberPressure: m.chamberPressure,
+    exitPressure: m.exitPressure, exitMach: m.exitMach, wallFactor: m.wallFactor, basis: m.basis, record: NOZ[e.name] ?? null,
+    sepSL1: mod.nozzleFlow(e, P0, 1).separated, sepSLMin: mod.nozzleFlow(e, P0, lmin).separated,
+    separationPressure1: mod.separationPressure(e, 1), separationPressureMin: mod.separationPressure(e, lmin),
+  };
+};
+const rows = [...seen.values()].map(({ spec: e, where }) => ({
+  name: e.name, where: [...where], thrustSL: e.thrustSL, thrustVac: e.thrustVac, minThrottle: e.minThrottle ?? null,
+  vacuumOnly: !!e.vacuumOnly, solid: !!e.solid, inParts: [...where].some((w) => w.startsWith('part:')),
+  parked: law(parked, NOZ0, e), faa: law(faa, NOZ1, e),
+}));
+writeFileSync(resolve(OUT, 'engines_B.json'), JSON.stringify({ commit: 'c27b3754', ledger: '5d942b45', P0, gammaByFamily: NOZZLE_GAMMA, rows }, null, 1));
+const r2 = rows.find((r) => r.name === 'Raptor 2')!;
+console.log(rows.length, 'engine specs;', rows.filter((r) => r.inParts).length, 'in the parts catalogue');
+console.log('Raptor 2 (ledger):', JSON.stringify({ sl1: r2.parked.sl1, slMin: r2.parked.slMin, A: r2.parked.exitArea, k: r2.parked.wallFactor }));
+console.log('Raptor 2 (FAA stand-in):', JSON.stringify({ sl1: r2.faa.sl1, slMin: r2.faa.slMin, A: r2.faa.exitArea, pc: r2.faa.chamberPressure, pe: r2.faa.exitPressure, Me: r2.faa.exitMach, k: r2.faa.wallFactor, sepMin: r2.faa.sepSLMin, psep1: r2.faa.separationPressure1, psepMin: r2.faa.separationPressureMin }));

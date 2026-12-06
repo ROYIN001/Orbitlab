@@ -1,0 +1,37 @@
+// Scratch probe (S20 step-order measurement): per-step log of what changed inside each step, k = 1 (or PROBE_K).
+// Copy to tests/zz-events.test.ts of a tree with apply_probe.py applied, then
+//   PROBE_OUT=events.jsonl PROBE_CASES=f9iss PROBE_UNTIL=600 npx vitest run tests/zz-events.test.ts
+// Writes one JSON line per step whose signature changed, plus every pending action fired and every burnout, to PROBE_OUT.
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import { configFor, setVariant } from './zz-probe-lib';
+
+const OUT = process.env.PROBE_OUT!;
+const CASES = (process.env.PROBE_CASES ?? 'f9iss').split(',');
+const UNTIL = Number(process.env.PROBE_UNTIL ?? 600);
+const K = Number(process.env.PROBE_K ?? 1);
+const ALL = process.env.PROBE_ALL === '1';
+
+describe('events', () => {
+  for (const key of CASES) {
+    it(key, () => {
+      setVariant(process.env.PROBE_VARIANT ?? 'base');
+      __probe.k = K;
+      __probe.inside = true;
+      const w = (o: Record<string, unknown>) => appendFileSync(OUT, JSON.stringify({ case: key, ...o }) + '\n');
+      __probe.evts = (r) => w({ ev: r });
+      __probe.log = (r) => {
+        const pre = r.pre as Record<string, unknown>, post = r.post as Record<string, unknown>;
+        const changed = Object.keys(pre).filter((x) => !['alt', 'q', 'm', 'T'].includes(x) && pre[x] !== post[x]);
+        if (ALL || changed.length) w({ t0: r.t0, dt: r.dt, changed, pre, post });
+      };
+      const sim = new Simulation(configFor(key), { headless: true });
+      let guard = 0;
+      while (!sim.done && sim.state.t < UNTIL && guard++ < 5_000_000) sim.step(sim.suggestedDt());
+      w({ end: sim.state.t, status: sim.state.status, events: sim.events.map((e) => [e.key, +e.t.toFixed(4)]) });
+      __probe.log = null;
+      __probe.evts = null;
+    }, 600_000);
+  }
+});

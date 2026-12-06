@@ -1,0 +1,1 @@
+correct stack: |axis x vertical(cg)| largest 4.61e-16 over 20 sites; a stack on the radial: smallest 6.087e-4

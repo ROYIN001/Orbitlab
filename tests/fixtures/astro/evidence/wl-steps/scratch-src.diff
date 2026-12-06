@@ -1,0 +1,509 @@
+diff --git a/src/physics/sim/forces.ts b/src/physics/sim/forces.ts
+index 35910f9d..14f30354 100644
+--- a/src/physics/sim/forces.ts
++++ b/src/physics/sim/forces.ts
+@@ -1,4 +1,6 @@
+ /** Point-mass force model shared by powered flight, orbit and debris. */
++/** SCRATCH probe diagnostic: no drag (N). */
++export const __noDrag = { on: false };
+ import { OMEGA_EARTH, R_EARTH } from '../constants';
+ import { Vec3, v3, sub, cross, norm, addScaled } from '../vec3';
+ import { atmosphere } from '../atmosphere';
+@@ -17,18 +19,20 @@ import { gravity, gravityJ2 } from '../gravity';
+  * fairing halves all fell with 2–7× too little drag and landed too fast and
+  * too far downrange.
+  */
+-export function pointMassAcceleration(thrustAccel: number, dir: Vec3, mass0: number, mdot: number, t0: number, area: number, useJ2: boolean, cd0?: number,
+-  densityFactor?: number) {
++export function pointMassAcceleration(thrustAccel: number, dir: Vec3 | ((t: number, r: Vec3, v: Vec3) => Vec3), mass0: number, mdot: number, t0: number, area: number, useJ2: boolean, cd0?: number,
++  densityFactor?: number, thrustAt?: (alt: number, p: number) => number) {
+   return (t: number, r: Vec3, v: Vec3): Vec3 => {
+     const rm = norm(r);
+     const alt = rm - R_EARTH;
+     let a = useJ2 ? gravityJ2(r) : gravity(r);
+     const m = Math.max(1, mass0 - mdot * (t - t0));
+     if (thrustAccel > 0) {
+-      const T = thrustAccel * mass0; // thrust force
+-      a = addScaled(a, dir, T / m);
++      // SCRATCH probe: thrust with the stage's own ambient pressure, direction at the stage
++      const T = thrustAt ? thrustAt(alt, alt < 1000e3 ? atmosphere(alt).p : 0) : thrustAccel * mass0; // thrust force
++      const d = typeof dir === 'function' ? dir(t, r, v) : dir;
++      a = addScaled(a, d, T / m);
+     }
+-    if (alt < 1000e3) {
++    if (alt < 1000e3 && !__noDrag.on) {
+       const atm = atmosphere(alt);
+       const vAir = sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
+       const vAirMag = norm(vAir);
+diff --git a/src/physics/simulation.ts b/src/physics/simulation.ts
+index ca3b56b6..559a982c 100644
+--- a/src/physics/simulation.ts
++++ b/src/physics/simulation.ts
+@@ -50,6 +50,7 @@ import { gravity, gravityJ2 } from './gravity';
+ import { runningEngines } from './eom';
+ import { validateDynamics } from './rigid/config';
+ import { rk4Step } from './integrator';
++import { P0 } from './constants';
+ import { type OrbitalElements, elementsFromState, groundPositionEci, groundVelocityEci, eciToLatLon, propagateKepler, gmst, julianDate, planeNormal, wrapPi } from './orbital';
+ import { VehicleModel, StageState, engineMassFlow } from './vehicle';
+ import { AscentGuidance, planeNormalThrough } from './guidance';
+@@ -69,13 +70,47 @@ import type { FlightAction } from './sim/actions';
+ import { Staging } from './sim/staging';
+ import { pointMassAcceleration } from './sim/forces';
+ import { ApolloFlight } from './sim/apollo';
+-import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
++import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, TELEMETRY_CAP, TRANSIENT_DT, FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT, FAIRING_ALTITUDE_FLOOR } from './sim/constants';
+ import type { Debris, EventSeverity, EventState, PendingAction, SimEvent, SimState, TelemetrySample } from './sim/types';
+ 
+ export type { SimStatus, DescentPhase, EventSeverity, EventState, SimEvent, TelemetrySample, DebrisVisual, Debris, Losses, SimState } from './sim/types';
+ export { hashSeed, mulberry32 } from './sim/seed';
+ export { FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT, FAIRING_ALTITUDE_FLOOR } from './sim/constants';
+ 
++/** SCRATCH (S20 step-order probe), not for commit. All defaults fly today's code. */
++export const __probe: {
++  /** step divisor applied inside suggestedDt to the regime's own step only (event clamps keep landing) */
++  k: number; inside: boolean;
++  /** L: end steps on every change known in advance (engine events, start-up end, tail-off end, ramp ends, throttle-with-boosters, depletion) */
++  land: boolean;
++  /** P: thrust's pressure term at each RK4 stage */
++  press: boolean;
++  /** D: guidance direction at each RK4 stage (peek, phase state restored), slew-limited from the step start */
++  dir: boolean;
++  /** Q: land the step on the throttle bucket's q crossing (predicted by secant on the previous step) */
++  bucket: boolean;
++  /** G: land the guidance's state-triggered phase switches (vertical->kick altitude, kick end time) */
++  phase: boolean;
++  /** diagnostics, not fixes: no max-Q throttle bucket (B), no acceleration limit (A) */
++  nobucket: boolean; noaccel: boolean;
++  /** F: land the fairing placard's crossing (secant) and decide it on the step's end state */
++  fairing: boolean;
++  /** S: the point mass advances its clock before propellant and staging, as the six-DOF does (separation from the cut-off, not the step start) */
++  stage: boolean;
++  /** E: with D, the guidance's vehicle-derived inputs (time to go, stage burn time and delta-v left, accelerations) at each stage, from the propellant advanced to it */
++  inputs: boolean;
++  /** diagnostic: no drag force (N) */
++  nodrag: boolean;
++  /** X: the held direction extrapolated linearly in time from the last two steps' directions at each RK4 stage (no extra guidance call) */
++  extrap: boolean;
++  /** C: today's decisions at today's steps, each step integrated with `sub` RK4 sub-steps (the controls held as today) */
++  sub: number;
++  /** H: the hold-down release at T-0 (a nanosecond of slack on the clock), not one prelaunch step later */
++  hold: boolean;
++  log: null | ((r: Record<string, unknown>) => void);
++  evts: null | ((r: Record<string, unknown>) => void);
++} = { k: 1, inside: false, land: false, press: false, dir: false, bucket: false, phase: false, nobucket: false, noaccel: false, fairing: false, stage: false, inputs: false, nodrag: false, extrap: false, sub: 1, hold: false, log: null, evts: null };
++
+ /**
+  * Merge a vehicle's `guidanceDefaults` into a guidance set, overriding only the
+  * fields the caller left at the library default. A parameter the operator (or a
+@@ -533,7 +568,9 @@ export class Simulation {
+     const wasIgnited = !!activeBefore?.ignited && !activeBefore.cutoff && !activeBefore.burnedOut;
+     let changed = false;
+     while (!this.isFailed() && this.pending.length > 0 && this.pending[0].t <= this.state.t + 1e-9) {
+-      this.pending.shift()!.fn();
++      const p = this.pending.shift()!;
++      __probe.evts?.({ kind: 'pending', label: p.label, due: p.t, at: this.state.t });
++      p.fn();
+       changed = true;
+     }
+     if (changed) {
+@@ -683,11 +720,12 @@ export class Simulation {
+   /** Step size the simulation would like to take next, s. */
+   suggestedDt(): number {
+     const s = this.state;
++    const K = __probe.inside ? __probe.k : 1;
+     let dt: number;
+     switch (s.status) {
+       case 'prelaunch': dt = 0.1; break;
+       case 'ascent': {
+-        dt = s.altitude < 100e3 ? 0.1 : 0.25;
++        dt = (s.altitude < 100e3 ? 0.1 : 0.25) / K;
+         // Near cut-off the orbit is almost circular, where a metre per second
+         // moves the apoapsis by kilometres: a 0.25 s step at 40 m/s² would
+         // overshoot the insertion apoapsis by 30 km, which is outside the
+@@ -700,7 +738,7 @@ export class Simulation {
+         // of a nearly empty upper stage, 250 m/s is the last six to twelve
+         // seconds of the burn.
+         const vh = Math.sqrt(Math.max(0, s.speed * s.speed - s.vz * s.vz));
+-        if (s.altitude > 100e3 && this.ascent.insertionSpeed - vh < 250) dt = 0.02;
++        if (s.altitude > 100e3 && this.ascent.insertionSpeed - vh < 250) dt = 0.02 / K;
+         // C01: a backup cut-off lands on its own speed, not a step past it
+         dt = Math.min(dt, Math.max(1e-3, this.ascent.overrunTimeLeft()));
+         break;
+@@ -717,15 +755,15 @@ export class Simulation {
+         // What is left once the tail-off is counted, which is what ends the burn.
+         const tail = st ? this.vehicle.tailoffDeltaV(s.t, 0, Math.max(1, s.mass)) : 0;
+         const dv = s.burnDvRemaining > 0 ? Math.max(0.01, s.burnDvRemaining - tail) : 20;
+-        dt = aT > 0 ? Math.max(0.01, Math.min(0.5, dv / (20 * aT))) : 0.5;
++        dt = (aT > 0 ? Math.max(0.01, Math.min(0.5, dv / (20 * aT))) : 0.5) / K;
+         break;
+       }
+       // Exo-atmospheric coasts are propagated analytically (Kepler), so a long
+       // step costs no accuracy; it only has to stay short enough to resolve the
+       // scheduled burn, which the pending-action clamp below takes care of.
+-      case 'coast': dt = s.altitude > 2000e3 ? 60 : s.altitude > 140e3 ? 10 : 0.5; break;
++      case 'coast': dt = (s.altitude > 2000e3 ? 60 : s.altitude > 140e3 ? 10 : 0.5) / K; break;
+       case 'orbit': dt = this.apollo.active ? this.apollo.suggestedDt()
+-        : Math.min(30, Math.max(1, (s.elements.period || 5400) / 300)); break;
++        : Math.min(30, Math.max(1, (s.elements.period || 5400) / 300)) / K; break;
+       case 'descent': {
+         // Kepler above the air; the entry resolved at its speed; the flip and
+         // the landing burn finely.
+@@ -747,7 +785,64 @@ export class Simulation {
+     // An engine spinning up or tailing off is flown in short steps whatever
+     // the regime: a coast or an orbit would otherwise take its whole tail-off
+     // in one 10-30 s step.
+-    if (s.status !== 'prelaunch' && dt > TRANSIENT_DT && this.vehicle.inTransient(s.t)) dt = TRANSIENT_DT;
++    if (s.status !== 'prelaunch' && dt > TRANSIENT_DT / K && this.vehicle.inTransient(s.t)) dt = TRANSIENT_DT / K;
++    // L: every change the flight knows in advance ends a step exactly
++    if (__probe.land && s.status !== 'prelaunch') {
++      const gap = this.vehicle.__nextKnown(s.t) - s.t;
++      if (gap > 1e-9 && gap < dt) dt = gap;
++    }
++    // Q: the throttle bucket's edge, q = qStart, predicted from the last step's q rate (secant)
++    if (__probe.bucket && s.status === 'ascent' && this.vehicleSpec.maxQThrottle && (this.vehicle.active?.index ?? 0) === 0 && this.__qPrev) {
++      const qs = this.vehicleSpec.maxQThrottle.qStart, [tp, qp] = this.__qPrev;
++      const rate = s.t > tp ? (s.q - qp) / (s.t - tp) : 0;
++      if (rate !== 0) {
++        const gap = (qs - s.q) / rate + 1e-7;
++        if (gap > 1e-7 && gap < dt) dt = gap;
++      }
++    }
++    // G: the vertical rise ends at the pitch-over height, the kick after kickDuration (and its angle)
++    if (__probe.phase && s.status === 'ascent') {
++      const g = this.guidance as unknown as { phase: string; kickStart: number };
++      if (g.phase === 'vertical' && s.vz > 1 && s.liftoff) {
++        const gap = ((this.guidance as unknown as { params: { pitchOverAltitude: number } }).params.pitchOverAltitude - s.altitudeAGL) / s.vz + 1e-7;
++        if (gap > 1e-7 && gap < dt) dt = gap;
++      }
++      if (g.phase === 'kick') {
++        const gp = (this.guidance as unknown as { params: { kickDuration: number; kickAngle: number } }).params;
++        const gap = g.kickStart + gp.kickDuration - s.t;
++        if (gap > 1e-6 && gap < dt) dt = gap;
++        else if (gap <= 1e-6 && this.__angPrev) {
++          const a1 = this.__kickAngle(), [tp, ap] = this.__angPrev;
++          const rate = s.t > tp ? (a1 - ap) / (s.t - tp) : 0;
++          if (rate > 0) {
++            const g2 = (gp.kickAngle * DEG - a1) / rate + 1e-7;
++            if (g2 > 1e-7 && g2 < dt) dt = g2;
++          }
++        }
++      }
++    }
++    // F: the fairing placard's crossing, heat flux (log) and q, secant on the previous step
++    if (__probe.fairing && this.vehicle.fairingAttached && this.vehicleSpec.fairing && s.liftoff && this.__fairPrev && s.status !== 'prelaunch') {
++      const f = this.vehicleSpec.fairing, [tp, hp, qp] = this.__fairPrev, [h1, q1] = this.__fairNow();
++      if (f.sepTime === undefined && !f.sepAfterIgnition && s.t > tp) {
++        for (const [now, prev, lim] of [[h1, hp, Math.log(FAIRING_HEAT_FLUX_LIMIT)], [q1, qp, FAIRING_Q_LIMIT]] as const) {
++          const rate = (now - prev) / (s.t - tp);
++          if (rate < 0) { const gap = (lim - now) / rate + 1e-7; if (gap > 1e-7 && gap < dt) dt = gap; }
++        }
++      }
++      // and the altitude floor below which no rule drops it, and the backstop above
++      const alt = norm(s.r) - R_EARTH;
++      for (const h of [Math.min(f.sepAltitude, FAIRING_ALTITUDE_FLOOR), f.sepAltitude + 40e3]) {
++        if (s.vz > 1) { const gap = (h - alt) / s.vz + 1e-7; if (gap > 1e-7 && gap < dt) dt = gap; }
++      }
++    }
++    if (__probe.land && this.vehicle.fairingAttached && this.vehicleSpec.fairing && s.status !== 'prelaunch') {
++      const f = this.vehicleSpec.fairing;
++      const ruleStage = f.sepAfterIgnition && this.vehicle.stages.find((x) => x.spec.id === f.sepAfterIgnition!.stage);
++      const at = f.sepTime ?? (ruleStage && ruleStage.ignited ? ruleStage.ignitionTime + f.sepAfterIgnition!.delay : Infinity);
++      const gap = at - s.t;
++      if (gap > 1e-9 && gap < dt) dt = gap;
++    }
+     if (this.pending.length > 0) {
+       const gap = this.pending[0].t - s.t;
+       if (gap > 1e-4 && gap < dt) dt = gap;
+@@ -816,6 +911,31 @@ export class Simulation {
+     }
+   }
+ 
++  /** SCRATCH probe: the discrete and threshold state a step may change. */
++  __sig(): Record<string, unknown> {
++    const s = this.state, v = this.vehicle, a = v.active;
++    const g = this.guidance as unknown as { phase: string };
++    return { st: s.status, ph: g.phase, thr: s.throttle, idx: a?.index ?? -1, fair: v.fairingAttached,
++      ign: a?.ignited, co: a?.cutoff, bo: a?.burnedOut, ee: a?.engineEventsDone ?? 0, jd: a?.jettisonsDone ?? 0,
++      b: a ? a.boosters.map((x) => `${x.attached ? 'A' : 'a'}${x.ignited ? 'I' : 'i'}${x.burnedOut ? 'B' : 'b'}`).join('') : '',
++      alt: s.altitudeAGL, q: s.q, m: s.mass, tr: v.inTransient(s.t), T: s.thrust, pend: this.pending.length,
++      hot: !!v.hotStage(), pay: v.payloadAttached };
++  }
++  __qPrev: [number, number] | null = null;
++  __dirPrev: [number, Vec3] | null = null;
++  __angPrev: [number, number] | null = null;
++  __fairPrev: [number, number, number] | null = null;
++  __kickAngle(): number {
++    const s = this.state, up = normalize(s.r), va = sub(s.v, cross(v3(0, 0, OMEGA_EARTH), s.r)), n = norm(va);
++    return n > 1 ? Math.acos(Math.max(-1, Math.min(1, dot(va, up) / n))) : 0;
++  }
++  __fairNow(): [number, number] {
++    const s = this.state, alt = norm(s.r) - R_EARTH, at = atmosphere(Math.max(0, alt));
++    const rho = this.densityFactor === undefined ? at.rho : at.rho * this.densityFactor;
++    const va = norm(sub(s.v, cross(v3(0, 0, OMEGA_EARTH), s.r)));
++    return [Math.log(Math.max(1e-300, 0.5 * rho * va * va * va)), 0.5 * rho * va * va];
++  }
++
+   private stepOnce(dt: number, onTransition?: () => void): number {
+     const s = this.state;
+     if (s.status === 'failed') return 0;
+@@ -825,6 +945,8 @@ export class Simulation {
+     if (this.isFailed()) return 0;
+     // an action may have changed the regime (e.g. coast -> burn): re-clamp the step
+     dt = Math.min(dt, this.suggestedDt());
++    const __t0 = s.t, __q0 = s.q, __pre = __probe.log ? this.__sig() : null;
++    const __a0 = __probe.phase ? this.__kickAngle() : 0, __f0 = __probe.fairing ? this.__fairNow() : null;
+     // E02: written by a flight step, so no step's record outlives it.
+     s.eom = undefined;
+ 
+@@ -855,6 +977,10 @@ export class Simulation {
+       }
+     }
+     this.sample();
++    if (__pre) __probe.log!({ t0: __t0, dt, pre: __pre, post: this.__sig() });
++    this.__qPrev = [__t0, __q0];
++    this.__angPrev = [__t0, __a0];
++    if (__f0) this.__fairPrev = [__t0, __f0[0], __f0[1]];
+     return dt;
+   }
+ 
+@@ -881,7 +1007,7 @@ export class Simulation {
+     // Held down: the pad carries the whole weight, so the proper acceleration is
+     // exactly 1 g until release (the field used to keep its initial value).
+     s.gLoad = 1;
+-    if (s.t >= 0) {
++    if (s.t >= (__probe.hold ? -1e-9 : 0)) {
+       // Local gravity at the pad, not standard gravity: G0 is 0.09 % high at
+       // Baikonur's radius and the release test is a hold-down release, not a
+       // convention (audit item B40(8)).
+@@ -936,10 +1062,12 @@ export class Simulation {
+     let slewRate = this.cfg.guidance.slewRate * DEG;
+     const active = this.vehicle.active;
+     const fullThrust = this.vehicle.thrust(s.t, atm.p, 1);
+-    const maxAccel = this.cfg.guidance.maxAccel > 0 ? this.cfg.guidance.maxAccel : this.vehicleSpec.maxAccel;
++    const maxAccel = __probe.noaccel ? 0 : this.cfg.guidance.maxAccel > 0 ? this.cfg.guidance.maxAccel : this.vehicleSpec.maxAccel;
+ 
++    let __gin: Parameters<AscentGuidance['update']>[0] | null = null;
++    const __dir0 = s.dir;
+     if (s.status === 'ascent') {
+-      const cmd = this.guidance.update({
++      const cmd = this.guidance.update(__gin = {
+         requireDownrangeKick: !!this.rigidRuntime,
+         vGround: this.rigidRuntime ? sub(known.v, cross(v3(0, 0, OMEGA_EARTH), known.r)) : undefined,
+         t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.alt - this.site.altitude, altitude: known.alt, q,
+@@ -954,7 +1082,7 @@ export class Simulation {
+         // place the lofted hand-off has to see it (see `GuidanceInputs`).
+         kickStageAccel: this.vehicle.nextStageAccel(false),
+         apoapsisAlt: known.el.e < 1 ? known.el.apoapsisAlt : Infinity,
+-        maxQThrottle: this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
++        maxQThrottle: __probe.nobucket ? undefined : this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
+       });
+       dirCmd = cmd.dir;
+       throttleCmd = cmd.throttle;
+@@ -1038,6 +1166,60 @@ export class Simulation {
+     // slew-limited attitude
+     const slew = slewRate * dt;
+     if (!this.rigidRuntime) s.dir = slerpLimited(s.dir, dirCmd, slew);
++    let __dirAt: ((t: number, r: Vec3, v: Vec3) => Vec3) | undefined;
++    if (__probe.extrap && !__probe.dir && !this.rigidRuntime && (s.status === 'ascent' || s.status === 'burn' || s.status === 'descent')) {
++      const prev = this.__dirPrev, t0 = s.t, d1 = s.dir;
++      if (prev && t0 - prev[0] > 1e-9 && t0 - prev[0] < 1) {
++        const [tp, dp] = prev, h = t0 - tp;
++        const rate = { x: (d1.x - dp.x) / h, y: (d1.y - dp.y) / h, z: (d1.z - dp.z) / h };
++        // centred on the step: the held direction is the command at the step start, so extrapolate from there
++        __dirAt = (t: number) => normalize({ x: d1.x + rate.x * (t - t0), y: d1.y + rate.y * (t - t0), z: d1.z + rate.z * (t - t0) });
++      }
++      this.__dirPrev = [t0, d1];
++    }
++    if (__probe.dir && !this.rigidRuntime && __gin && s.status === 'ascent' && !this.ascent.overrun && !this.explicitGuidance) {
++      const gin = __gin, g = this.guidance as unknown as Record<string, unknown>, t0 = s.t, rate = slewRate, dirStart = __dir0, cmd0 = dirCmd;
++      const thrStart = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
++      const siteAlt = this.site.altitude, m0 = mass, mdot0 = thrStart.mdot;
++      __dirAt = (t: number, r: Vec3, v: Vec3): Vec3 => {
++        let c = cmd0;
++        if (t > t0) {
++          const saved = { phase: g.phase, kickStart: g.kickStart, kickEnd: g.kickEnd, lastPitch: g.lastPitch };
++          const alt = norm(r) - R_EARTH, at = atmosphere(alt);
++          const rho = this.densityFactor === undefined ? at.rho : at.rho * this.densityFactor;
++          const vA = sub(v, cross(v3(0, 0, OMEGA_EARTH), r)), va = norm(vA);
++          const el = elementsFromState(r, v), m = Math.max(1, m0 - mdot0 * (t - t0));
++          let extra: Partial<typeof gin> = { thrustAccelFull: gin.thrustAccelFull * m0 / m, thrustAccel: gin.thrustAccel * m0 / m };
++          const undo: (() => void)[] = [];
++          if (__probe.inputs && active) {
++            // advance each burning tank to the stage time, read the vehicle, then put the tanks back
++            const e = active.spec.engine, tau = t - t0;
++            const coreFlow = engineMassFlow(e) * VehicleModel.enginesRunning(active) * thrStart.coreLevel;
++            const p0 = active.propellant; active.propellant = p0 - coreFlow * tau; undo.push(() => { active.propellant = p0; });
++            active.boosters.forEach((b, i) => {
++              const f = engineMassFlow(b.spec.engine) * b.spec.engine.count * (thrStart.boosterLevels[i] ?? 0);
++              if (f > 0) { const b0 = b.propellant; b.propellant = b0 - f * tau; undo.push(() => { b.propellant = b0; }); }
++            });
++            const hot = this.vehicle.hotStage();
++            if (hot && thrStart.hotLevel) {
++              const f = engineMassFlow(hot.spec.engine) * VehicleModel.enginesRunning(hot) * Math.min(1, thrStart.hotLevel);
++              const h0 = hot.propellant; hot.propellant = h0 - f * tau; undo.push(() => { hot.propellant = h0; });
++            }
++            const mt = this.vehicle.totalMass(), full = this.vehicle.thrust(t, at.p, 1);
++            extra = {
++              thrustAccelFull: full.thrustFullVac / mt, thrustAccel: Math.min(full.thrust, maxAccel > 0 ? maxAccel * mt : Infinity) / mt,
++              stageBurnTimeLeft: this.vehicle.stageBurnTimeLeft(), stageDvLeft: this.vehicle.stageDvLeft(),
++              nextStageAccel: this.vehicle.nextStageAccel(this.plan.weakFinalStage), kickStageAccel: this.vehicle.nextStageAccel(false),
++            };
++          }
++          c = this.guidance.update({ ...gin, ...extra, t, r, v, vAir: vA, altitudeAGL: alt - siteAlt, altitude: alt, q: 0.5 * rho * va * va,
++            apoapsisAlt: el.e < 1 ? el.apoapsisAlt : Infinity }).dir;
++          for (const u of undo) u();
++          Object.assign(g, saved);
++        }
++        return slerpLimited(dirStart, c, rate * (t - t0));
++      };
++    }
+     if (this.rigidRuntime?.command.mode === 'manual') throttleCmd = this.rigidRuntime.command.throttle;
+     this.rigidLink.applyManualEngineCommand(active, throttleCmd);
+ 
+@@ -1045,7 +1227,7 @@ export class Simulation {
+     // Averaged over the step: an engine spinning up or tailing off delivers the
+     // same impulse whatever the step length, and `consume` takes the same mean.
+     let thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
+-    if (this.rigidRuntime && active && thr.burning) {
++    if ((this.rigidRuntime || __probe.land) && active && thr.burning) {
+       // Liquid reference profiles: split exactly at the first propellant
+       // boundary using the command actually applied in this interval. The
+       // boundary is where the depletion sensor shuts the engine down, with
+@@ -1141,7 +1323,21 @@ export class Simulation {
+     } else if (s.status === 'descent') {
+       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
+     } else {
+-      next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t, area, false, undefined, this.densityFactor));
++      let thrustAt: ((alt: number, p: number) => number) | undefined;
++      if (__probe.press && thr.thrust > 0) {
++        const T0 = this.vehicle.thrust(s.t, 0, throttleCmd, dt).thrust, T1 = this.vehicle.thrust(s.t, P0, throttleCmd, dt).thrust;
++        thrustAt = (_alt: number, p: number) => T0 - (T0 - T1) * Math.min(1, Math.max(0, p / P0));
++      }
++      const __acc = pointMassAcceleration(thrustAccel, __dirAt ?? s.dir, mass, thr.mdot, s.t, area, false, undefined, this.densityFactor, thrustAt);
++      if (__probe.sub > 1) {
++        // C: k RK4 sub-steps over the same step, every decision and held control as today
++        let x = { r: s.r, v: s.v };
++        const h = dt / __probe.sub;
++        for (let i = 0; i < __probe.sub; i++) x = rk4Step(s.t + i * h, x, h, __acc);
++        next = x;
++      } else next = rk4Step(s.t, { r: s.r, v: s.v }, dt, __acc);
++      // D: the direction the next step starts from is the one at this step's end, from the end state
++      if (__dirAt) s.dir = __dirAt(s.t + dt, next.r, next.v);
+     }
+     // --- ascent losses (evaluated at step start)
+     //
+@@ -1218,9 +1414,25 @@ export class Simulation {
+ 
+     // --- propellant & staging
+     const stepStartTime = s.t;
+-    if (this.rigidRuntime) { s.r = next.r; s.v = next.v; s.t += dt; }
++    if (this.rigidRuntime || __probe.stage) { s.r = next.r; s.v = next.v; s.t += dt; }
+     if (thr.burning) {
++      const __u0 = __probe.evts && active ? this.vehicle.usablePropellant(active) : 0;
++      const __bu0 = __probe.evts && active ? active.boosters.map((b) => this.vehicle.usableBoosterPropellant(b)) : [];
+       const res = this.vehicle.consume(stepStartTime, throttleCmd, dt);
++      if (__probe.evts && active) {
++        if (res.coreBurnout) {
++          const e = active.spec.engine, flow = engineMassFlow(e) * VehicleModel.enginesRunning(active) * active.stopLevel;
++          const lvlFlow = engineMassFlow(e) * VehicleModel.enginesRunning(active) * (thr.coreLevel || 1);
++          const reserve = VehicleModel.tailoffReserve(e, lvlFlow);
++          __probe.evts({ kind: 'coreBurnout', t0: stepStartTime, dt, frac: (__u0 - reserve) / (lvlFlow * dt), u0: __u0, reserve, flow, cmd: active.spec.cutoffAt !== undefined });
++        }
++        for (const b of res.boosterBurnout) {
++          const i = active.boosters.indexOf(b), be = b.spec.engine;
++          const lvlFlow = engineMassFlow(be) * be.count * (thr.boosterLevels[i] || 1);
++          const reserve = VehicleModel.tailoffReserve(be, lvlFlow);
++          __probe.evts({ kind: 'boosterBurnout', t0: stepStartTime, dt, frac: (__bu0[i] - reserve) / (lvlFlow * dt), name: b.spec.name });
++        }
++      }
+       // the stage above lights through the truss at the end of this step (`StageSpec.hotStage`)
+       const lighting = res.hotIgnition;
+       if (lighting) this.schedule(stepStartTime + dt, 'ignition', () => this.staging.igniteHotStage(lighting, stepStartTime + dt));
+@@ -1232,7 +1444,7 @@ export class Simulation {
+         this.staging.onCoreBurnout(active, end.r, tail > 0 ? addScaled(end.v, end.dir, tail) : end.v);
+       }
+     }
+-    if (!this.rigidRuntime) { s.r = next.r; s.v = next.v; s.t += dt; }
++    if (!this.rigidRuntime && !__probe.stage) { s.r = next.r; s.v = next.v; s.t += dt; }
+     s.mass = this.vehicle.totalMass();
+ 
+     this.ascent.reportMaxQ(q);
+@@ -1243,7 +1455,12 @@ export class Simulation {
+     if (this.ascent.checkStructural(q)) return dt;
+     if (this.checkShellLoads()) return dt;
+     if (this.checkAeroBreakup(q)) return dt;
+-    this.staging.checkFairing(alt, q, atm.rho, vAirMag);
++    if (__probe.fairing) {
++      const alt1 = norm(s.r) - R_EARTH, at1 = atmosphere(Math.max(0, alt1));
++      const rho1 = this.densityFactor === undefined ? at1.rho : at1.rho * this.densityFactor;
++      const va1 = norm(sub(s.v, cross(omega, s.r)));
++      this.staging.checkFairing(alt1, 0.5 * rho1 * va1 * va1, rho1, va1);
++    } else this.staging.checkFairing(alt, q, atm.rho, vAirMag);
+ 
+     // --- mission logic
+     const el2 = elementsFromState(s.r, s.v);
+diff --git a/src/physics/vehicle.ts b/src/physics/vehicle.ts
+index ae5e9094..63939ac7 100644
+--- a/src/physics/vehicle.ts
++++ b/src/physics/vehicle.ts
+@@ -99,6 +99,8 @@ export interface StageState {
+  * out together took ~3.3 MN off the stack in one 10 ms step, and the six-DOF
+  * attitude loop answered it with a nose dip.
+  */
++/** SCRATCH probe diagnostic: solid motors at their mean thrust, no regressive profile (R). */
++export const __flatSolid = { on: false };
+ export const LIQUID_STARTUP_S = 1.0;
+ export const SOLID_STARTUP_S = 0.3;
+ export const LIQUID_TAILOFF_S = 0.25;
+@@ -542,10 +544,12 @@ export class VehicleModel {
+    * tail-off, because the reserve it may not touch still counts as unburned.
+    */
+   private solidProfileFor(st: StageState): number {
++    if (__flatSolid.on) return 1;
+     const usable = Math.max(1e-9, st.spec.propellantMass - (st.index === 0 ? this.recoveryReserve * st.spec.propellantMass : 0));
+     return solidProfile(1 - this.usablePropellant(st) / usable, st.spec.engine.peakFactor);
+   }
+   private solidProfileForBooster(b: BoosterState): number {
++    if (__flatSolid.on) return 1;
+     const usable = Math.max(1e-9, b.spec.propellantMass * (1 - this.boosterRecoveryReserve));
+     return solidProfile(1 - this.usableBoosterPropellant(b) / usable, b.spec.engine.peakFactor);
+   }
+@@ -727,6 +731,37 @@ export class VehicleModel {
+     return next;
+   }
+ 
++  /** SCRATCH probe (L): the next change of thrust or mass the flight knows in advance, s after liftoff. */
++  __nextKnown(t: number): number {
++    const st = this.active;
++    let next = Infinity;
++    const at = (x: number) => { if (x > t + 1e-9 && x < next) next = x; };
++    if (!st) return next;
++    const burning = st.ignited && !st.cutoff && !st.burnedOut;
++    if (burning) {
++      const since = t - st.ignitionTime;
++      for (const e of (st.spec.engineEvents ?? []).slice(st.engineEventsDone ?? 0)) at(st.ignitionTime + e.t);
++      for (const j of (st.spec.jettisons ?? []).slice(st.jettisonsDone ?? 0)) at(st.ignitionTime + j.t);
++      at(st.startTime + engineStartupS(st.spec.engine));
++      if (st.spec.throttleWithBoosters !== undefined && since <= 20) at(st.ignitionTime + 20);
++      // a planned thrust step or commanded cut-off on the command clock (`nextPlannedChange`), and its ramp's end
++      at(this.nextPlannedChange(t));
++    } else if (this.coreTailingOff(st, t)) at(st.cutoffTime + TAILOFF_SPAN * engineTailoffS(st.spec.engine));
++    for (const b of st.boosters) {
++      if (!b.attached || !b.ignited) continue;
++      if (!b.burnedOut) {
++        at(b.startTime + engineStartupS(b.spec.engine));
++        for (const step of b.spec.thrustSteps ?? []) if (step.level > 0) at(t + (step.t + THRUST_STEP_RAMP_S - b.commandClock));
++      } else if (this.boosterTailingOff(b, t)) at(b.burnoutTime + TAILOFF_SPAN * engineTailoffS(b.spec.engine));
++    }
++    const hot = this.hotStage();
++    if (hot) {
++      if (!hot.cutoff && !hot.burnedOut) at(hot.startTime + engineStartupS(hot.spec.engine));
++      else if (this.coreTailingOff(hot, t)) at(hot.cutoffTime + TAILOFF_SPAN * engineTailoffS(hot.spec.engine));
++    }
++    return next;
++  }
++
+   /** The stage's core was shut down (or ran dry) and is still tailing off at `t`. */
+   coreTailingOff(st: StageState, t: number): boolean {
+     return st.ignited && (st.cutoff || st.burnedOut) && st.stopLevel > 0 && st.engineFraction > 0

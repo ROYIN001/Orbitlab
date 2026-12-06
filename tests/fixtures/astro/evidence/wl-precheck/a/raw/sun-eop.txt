@@ -1,0 +1,1 @@
+566 instants with the table: table vs zero orientation 1.73e-12 rad; dut1 + 1 s 9.98e-12 rad

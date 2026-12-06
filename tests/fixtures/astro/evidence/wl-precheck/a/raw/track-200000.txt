@@ -1,0 +1,4 @@
+N 200000, 1990-01-01 .. 2060-01-01, seed 20261205
+  random order: worst 1.628e-7 rad = 9.328e-6 deg at 2015-06-30T23:47:51.016Z; rms 5.644e-10 rad; 18666 ms
+  time order:   worst 1.628e-7 rad (same instants, the kept interval reused); 14112 ms
+  worst by tenth of the hour (rad): 5.42e-12 2.59e-8 7.59e-12 6.33e-12 9.44e-8 1.17e-7 6.29e-12 1.63e-7 1.20e-8 1.63e-10

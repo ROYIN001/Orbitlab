@@ -1,0 +1,31 @@
+instants equal to refs 4a's run (wlrun/sun.json): True 1688
+over 1688 instants (1957 to 2049; 566 with the table):
+  U: sunOfDate vs geometric Sun, Skyfield TEME                                   max 0.002133 deg  rms 0.000753  (7.68 arcsec)  max/0.0022 = 0.970
+  U: sunState GCRF vs geometric Sun, ICRS axes                                   max 0.002133 deg  rms 0.000753  (7.68 arcsec)  max/0.0022 = 0.970
+  U: sunOfDate vs apparent Sun, Skyfield TEME                                    max 0.007773 deg  rms 0.005884  (27.98 arcsec)  max/0.0022 = 3.533
+  U: frames alone, base gcrfToTeme vs Skyfield TEME (rotation angle)             max 3.892e-07 deg  rms 1.096e-07  (0.0014 arcsec)
+  U: frames alone, on the Sun (base TEME vs Skyfield TEME of one vector)         max 3.197e-07 deg  rms 8.290e-08  (0.0012 arcsec)
+  U: |RA(raanForLtan h=12) - Skyfield TEME RA| cos(dec)                          max 0.002065 deg  rms 0.000716  (7.43 arcsec)  max/0.0022 = 0.939
+  U: |RA(raanForLtan h=12) - Skyfield TEME RA|                                   max 0.002187 deg  rms 0.000747  (7.87 arcsec)  max/0.0022 = 0.994
+  T: sunOfDate vs geometric Sun, Skyfield TEME                                   max 0.002133 deg  rms 0.000752  (7.68 arcsec)  max/0.0022 = 0.970
+  T: sunState GCRF vs geometric Sun, ICRS axes                                   max 0.002133 deg  rms 0.000752  (7.68 arcsec)  max/0.0022 = 0.970
+  T: sunOfDate vs apparent Sun, Skyfield TEME                                    max 0.007773 deg  rms 0.005894  (27.98 arcsec)  max/0.0022 = 3.533
+  T: frames alone, base gcrfToTeme vs Skyfield TEME (rotation angle)             max 3.892e-07 deg  rms 1.097e-07  (0.0014 arcsec)
+  T: frames alone, on the Sun (base TEME vs Skyfield TEME of one vector)         max 3.197e-07 deg  rms 8.306e-08  (0.0012 arcsec)
+  T: |RA(raanForLtan h=12) - Skyfield TEME RA| cos(dec)                          max 0.002065 deg  rms 0.000715  (7.43 arcsec)  max/0.0022 = 0.939
+  T: |RA(raanForLtan h=12) - Skyfield TEME RA|                                   max 0.002187 deg  rms 0.000746  (7.87 arcsec)  max/0.0022 = 0.994
+  T: |dRA| cos(dec) / angle                                                      max 1.000e+00
+  U vs T: Skyfield geometric Sun in TEME, the two instants                       max 1.069e-04 deg  rms 3.054e-05  (0.3847 arcsec)
+  U vs T: TT difference, s                                                       max 9.057 s  (273 instants over 1 ms)
+  base gcrfToTeme vs ERFA R3(gst00b - gmst82).pnm00b (max element)               max 4.441e-16
+worst instants:
+  U: sunOfDate vs geometric Sun, Skyfield TEME                 0.002133 deg at 2013-08-15 23:20:00.073846  (zero orientation)
+  U: |RA(raanForLtan h=12) - Skyfield TEME RA| cos(dec)        0.002065 deg at 2013-07-26 17:51:00.996923  (zero orientation)
+  T: sunOfDate vs geometric Sun, Skyfield TEME                 0.002133 deg at 2013-08-15 23:20:00.073846  (zero orientation)
+  T: |RA(raanForLtan h=12) - Skyfield TEME RA| cos(dec)        0.002065 deg at 2013-07-26 17:51:00.996923  (zero orientation)
+  T: before 1972      n= 273  max 0.001266 deg
+  T: 1972 to 2018     n= 849  max 0.002133 deg
+  T: 2019 on (table)  n= 566  max 0.002099 deg
+  U: before 1972      n= 273  max 0.001366 deg
+  U: 1972 to 2018     n= 849  max 0.002133 deg
+  U: 2019 on (table)  n= 566  max 0.002099 deg

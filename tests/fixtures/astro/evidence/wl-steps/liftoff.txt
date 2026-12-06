@@ -1,0 +1,6 @@
+f9iss test: k=1: 0.100000 (prev step end -1.879e-14); k=2: 0.049902 (prev step end -9.785e-5); k=4: 0.024925 (prev step end -7.533e-5); k=8: 0.012403 (prev step end -9.658e-5); k=64: 0.001463 (prev step end -9.952e-5)
+f9iss inside: k=1: 0.100000 (prev step end -1.879e-14); k=2: 0.100000 (prev step end -1.879e-14); k=4: 0.100000 (prev step end -1.879e-14); k=8: 0.100000 (prev step end -1.879e-14); k=64: 0.100000 (prev step end -1.879e-14)
+ariane64/gto/50 test: k=1: 0.200000 (prev step end 1.000e-1); k=2: 0.249902 (prev step end 1.999e-1); k=4: 0.174925 (prev step end 1.499e-1); k=8: 0.162403 (prev step end 1.499e-1); k=64: 0.140525 (prev step end 1.390e-1)
+ariane64/gto/50 inside: k=1: 0.200000 (prev step end 1.000e-1); k=2: 0.200000 (prev step end 1.000e-1); k=4: 0.200000 (prev step end 1.000e-1); k=8: 0.200000 (prev step end 1.000e-1); k=64: 0.200000 (prev step end 1.000e-1)
+vegac/sso/50 test: k=1: 0.200000 (prev step end 1.000e-1); k=2: 0.249902 (prev step end 1.999e-1); k=4: 0.199925 (prev step end 1.749e-1); k=8: 0.174904 (prev step end 1.624e-1); k=64: 0.153026 (prev step end 1.515e-1)
+vegac/sso/50 inside: k=1: 0.200000 (prev step end 1.000e-1); k=2: 0.200000 (prev step end 1.000e-1); k=4: 0.200000 (prev step end 1.000e-1); k=8: 0.200000 (prev step end 1.000e-1); k=64: 0.200000 (prev step end 1.000e-1)
