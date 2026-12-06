@@ -1,0 +1,5 @@
+timeToleranceS 1e-05: periapsis time error -1.17e-06 s, apoapsis +3.11e-06 s; |err|/tol 0.12, 0.31
+timeToleranceS 4e-06: periapsis time error +2.07e-08 s, apoapsis -4.67e-07 s; |err|/tol 0.01, 0.12
+timeToleranceS 2e-06: periapsis time error +6.17e-07 s, apoapsis +1.29e-07 s; |err|/tol 0.31, 0.06
+timeToleranceS 1e-06: periapsis time error +9.15e-07 s, apoapsis -1.69e-07 s; |err|/tol 0.91, 0.17
+timeToleranceS 1e-07: periapsis time error +1.03e-06 s, apoapsis +1.72e-08 s; |err|/tol 10.27, 0.17

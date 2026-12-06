@@ -7,8 +7,8 @@ Python is run without `-I`, because pyerfa, SciPy and mpmath are installed in th
 repository files and this folder's own JSON. Importing PF-13's script makes Python write
 `<WL>/tests/fixtures/astro/evidence/__pycache__/`; it was deleted after the runs (never commit it) (run with `PYTHONDONTWRITEBYTECODE=1` to avoid it).
 
-Setup (removed at the end): `git -C /home/user/Orbitlab worktree add --detach <S>/tree c27b3754` and
-`ln -s /home/user/Orbitlab/node_modules <S>/tree/node_modules`. The bundles go to `<S>/build`, outside the repository.
+Setup (removed at the end): `git -C <repo> worktree add --detach <S>/tree c27b3754` and
+`ln -s <repo>/node_modules <S>/tree/node_modules`. The bundles go to `<S>/build`, outside the repository.
 The ledger's nozzle files: for `d` in `parked`, `parked-faa`, `git show 5d942b45:<path> > <S>/<d>/<path>` for
 `src/physics/nozzle.ts`, `src/data/nozzles.ts` and `src/physics/constants.ts`; then
 `patch -d <S>/parked-faa -p1 < parked-faa.diff`.

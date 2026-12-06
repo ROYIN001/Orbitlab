@@ -100,7 +100,7 @@ The test's own inputs (Vallado, Crawford, Hujsak and Kelso, AIAA 2006-6753, Appe
 
 - **The stand-in.** As the interface: `sunOfDate` at whole UTC hours (hour k counted from 1970-01-01 0 h, node `{ a: 2440587.5 + ⌊k/24⌋, b: (k mod 24)/24 }`); a Catmull-Rom cubic Hermite per component on nodes k − 1 to k + 2; normalised; the four nodes kept.
 - **10,000 instants** seeded uniform in 1990 to 2060: largest **7.31e-12 rad** (4.2e-10°), rms 4.3e-12 rad. Time order (the kept interval reused) gives the same.
-- **200,000 instants:** away from leap seconds the largest is 7.6e-12 rad. But one instant, **2015-06-30 23:47:51, gave 1.63e-7 rad**.
+- **200,000 instants:** away from leap seconds the largest is 7.6e-12 rad (the independent reviewer, with the 10 instants that straddle a step left out: 7.594e-12 rad). But one instant, **2015-06-30 23:47:51, gave 1.63e-7 rad**.
 - **The leap seconds.** The app's UTC has no 23:59:60, so `sunOfDate(utc)` jumps at 0 h UTC after each leap second by the Sun's motion in one second (`utcToTt` steps there). The Hermite smooths across the jump. Scanned every second through the three hours around each of the 13 steps of 1990 to 2060 (1990-01-01 to 2017-01-01):
 
 | Hour | Largest error |
@@ -146,7 +146,7 @@ At the 1,688 instants of section 3 (a): the stand-in's `raanForLtan(12, utc, tab
 
 ### Proposed bound
 
-**0.0022°/cos δ, as written. It holds,** with a margin of 6.5 % over 0.002065°. It is implied by section 3 (a)'s bound, since \|ΔRA\| cos δ cannot exceed the angle between the two directions, and the measurement confirms that (ratio at most 1.000). The cos δ must stay: without it the largest \|ΔRA\| is 0.002187°, a margin of 0.6 %.
+**0.0022°/cos δ, as written. It holds,** with a margin of 6.5 % over 0.002065°. It is implied by section 3 (a)'s bound, since \|ΔRA\| cos δ cannot exceed the angle between the two directions to first order (the excess is of order Δα² sin²δ / 24, negligible here), and the measurement confirms that (ratio at most 1.000). The cos δ must stay: without it the largest \|ΔRA\| is 0.002187°, a margin of 0.6 %.
 
 ---
 

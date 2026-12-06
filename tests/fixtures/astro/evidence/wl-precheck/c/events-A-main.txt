@@ -1,0 +1,785 @@
+== f9iss base: steps 3798, end T+1509.84 coast, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 s1                   depletion  tI 156.372936  step [156.300000, 156.400000] frac 0.729358  end-tI 0.0270642  (u_end-R)/flow -0.0270642 s  cutoffTime-tI 0.0270642  evt-tI -0.0729358  delay 3  sepDue-(tI+d) -0.0729358  sepAct-(tI+d) -0.0729358
+  inst  depletion            stage 0 s1                       t 156.372936  nearest step end 0.0270642
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 157.650000  nearest step end 0.05
+  inst  startupEnd           stage 1 s2                       t 164.300000  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 529.840000  nearest step end 0
+  fair  jettison T+221.5000000 (step from 221.2500000); first step end meeting the rule minus jettison step end (steps): -1; jettison - timed -
+        start alt 109114.805 m  q 0.413472 Pa  hf 1121.8855 W/m2  rho 1.12323e-07  va 2713.3306  floor 80000 back 150000 timed None  met True
+        end   alt 109224.928 m  q 0.406265 Pa  hf 1102.9683 W/m2  rho 1.10238e-07  va 2714.8977  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': -0.6932547518296998, 'q': -152580.58945709077, 'floor': -264.3848659128891, 'back': 371.2690755590678, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, -5.551115123125783e-17, 0, 0]  start [0, -5.551115123125783e-17, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== f9iss LSHF: steps 3803, end T+1509.90 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.372852  step [156.278887, 156.372852] frac 1  end-tI 0  (u_end-R)/flow 9.331e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.372852  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 157.622852  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.372852  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 529.898766  nearest step end 0
+  fair  jettison T+221.3687665 (step from 221.3687662); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met False
+        end   alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.6422485402810524, 'q': -134209010909.68765, 'floor': -236660177.0059074, 'back': 333314022.23728096, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== f9iss LSHFU: steps 3803, end T+1509.90 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.372852  step [156.278887, 156.372852] frac 1  end-tI 0  (u_end-R)/flow 9.331e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.372852  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 157.622852  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.372852  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 529.898766  nearest step end 0
+  fair  jettison T+221.3687665 (step from 221.3687662); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met False
+        end   alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.6422485402810524, 'q': -134209010909.68765, 'floor': -236660177.0059074, 'back': 333314022.23728096, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== f9iss LSHFV: steps 3803, end T+1509.90 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.372852  step [156.278887, 156.372852] frac 1  end-tI 0  (u_end-R)/flow 9.331e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.372852  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 157.622852  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.372852  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 529.898766  nearest step end 0
+  fair  jettison T+221.3687665 (step from 221.3687662); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met False
+        end   alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.6422485402810524, 'q': -134209010909.68765, 'floor': -236660177.0059074, 'back': 333314022.23728096, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== f9iss LSHFUV: steps 3803, end T+1509.90 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.372852  step [156.278887, 156.372852] frac 1  end-tI 0  (u_end-R)/flow 9.331e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.372852  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 157.622852  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.372852  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 529.898766  nearest step end 0
+  fair  jettison T+221.3687665 (step from 221.3687662); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met False
+        end   alt 109064.846 m  q 0.41787 Pa  hf 1135 W/m2  rho 1.13282e-07  va 2716.1549  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.6422485402810524, 'q': -134209010909.68765, 'floor': -236660177.0059074, 'back': 333314022.23728096, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== falcon9/leo/50 base: steps 3722, end T+1501.66 coast, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 s1                   depletion  tI 156.963465  step [156.900000, 157.000000] frac 0.634647  end-tI 0.0365353  (u_end-R)/flow -0.0365353 s  cutoffTime-tI 0.0365353  evt-tI -0.0634647  delay 3  sepDue-(tI+d) -0.0634647  sepAct-(tI+d) -0.0634647
+  inst  depletion            stage 0 s1                       t 156.963465  nearest step end 0.0365353
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 158.250000  nearest step end 0.05
+  inst  startupEnd           stage 1 s2                       t 164.900000  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 511.660000  nearest step end 0
+  fair  jettison T+218.6000000 (step from 218.3500000); first step end meeting the rule minus jettison step end (steps): -1; jettison - timed -
+        start alt 109520.636 m  q 0.404394 Pa  hf 1123.2623 W/m2  rho 1.04829e-07  va 2777.6458  floor 80000 back 150000 timed None  met True
+        end   alt 109640.453 m  q 0.396692 Pa  hf 1102.5102 W/m2  rho 1.02713e-07  va 2779.2571  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': -0.56561578831978, 'q': -142782.01727987887, 'floor': -246.38171364135783, 'back': 337.8441786585286, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== falcon9/leo/50 LSHF: steps 3730, end T+1501.66 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.938522  step [156.893251, 156.938522] frac 1  end-tI 0  (u_end-R)/flow -9.032e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.938522  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 158.188522  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.938522  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 511.661826  nearest step end 0
+  fair  jettison T+218.3318262 (step from 218.3316829); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109471.475 m  q 0.408346 Pa  hf 1135.0121 W/m2  rho 1.05709e-07  va 2779.5362  floor 80000 back 150000 timed None  met False
+        end   alt 109471.543 m  q 0.408341 Pa  hf 1135 W/m2  rho 1.05708e-07  va 2779.5371  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.999691066606199, 'q': -244547591.36135304, 'floor': -429497.9808183997, 'back': 590636.2000316049, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== falcon9/leo/50 LSHFU: steps 3730, end T+1501.66 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.938522  step [156.893251, 156.938522] frac 1  end-tI 0  (u_end-R)/flow -9.032e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.938522  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 158.188522  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.938522  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 511.661826  nearest step end 0
+  fair  jettison T+218.3318262 (step from 218.3316829); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109471.475 m  q 0.408346 Pa  hf 1135.0121 W/m2  rho 1.05709e-07  va 2779.5362  floor 80000 back 150000 timed None  met False
+        end   alt 109471.543 m  q 0.408341 Pa  hf 1135 W/m2  rho 1.05708e-07  va 2779.5371  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.999691066606199, 'q': -244547591.36135304, 'floor': -429497.9808183997, 'back': 590636.2000316049, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== falcon9/leo/50 LSHFV: steps 3730, end T+1501.66 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.938522  step [156.893251, 156.938522] frac 1  end-tI 0  (u_end-R)/flow -9.032e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.938522  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 158.188522  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.938522  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 511.661826  nearest step end 0
+  fair  jettison T+218.3318262 (step from 218.3316829); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109471.475 m  q 0.408346 Pa  hf 1135.0121 W/m2  rho 1.05709e-07  va 2779.5362  floor 80000 back 150000 timed None  met False
+        end   alt 109471.543 m  q 0.408341 Pa  hf 1135 W/m2  rho 1.05708e-07  va 2779.5371  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.999691066606199, 'q': -244547591.36135304, 'floor': -429497.9808183997, 'back': 590636.2000316049, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== falcon9/leo/50 LSHFUV: steps 3730, end T+1501.66 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 s1                   depletion  tI 156.938522  step [156.893251, 156.938522] frac 1  end-tI 0  (u_end-R)/flow -9.032e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 s1                       t 156.938522  nearest step end 0
+  inst  startupEnd           stage 0 s1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 s1                       t 158.188522  nearest step end 0
+  inst  startupEnd           stage 1 s2                       t 164.938522  nearest step end -5.684e-14
+  inst  tailoffEnd           stage 1 s2                       t 511.661826  nearest step end 0
+  fair  jettison T+218.3318262 (step from 218.3316829); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 109471.475 m  q 0.408346 Pa  hf 1135.0121 W/m2  rho 1.05709e-07  va 2779.5362  floor 80000 back 150000 timed None  met False
+        end   alt 109471.543 m  q 0.408341 Pa  hf 1135 W/m2  rho 1.05708e-07  va 2779.5371  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.999691066606199, 'q': -244547591.36135304, 'floor': -429497.9808183997, 'back': 590636.2000316049, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 5; late by > 1e-9 s: 
+== ariane64/gto/50 base: steps 5983, end T+1502.31 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 llpm                 depletion  tI 445.099562  step [444.900000, 445.150000] frac 0.798247  end-tI 0.0504383  (u_end-R)/flow -0.0504383 s  cutoffTime-tI 0.0504383  evt-tI -0.199562  delay 3  sepDue-(tI+d) -0.199562  sepAct-(tI+d) -0.199562
+  cut   boosters 0.0 p120c           depletion  tI 135.396745  step [135.300000, 135.400000] frac 0.967454  end-tI 0.00325465  (u_end-R)/flow -0.00325465 s  cutoffTime-tI 0.00325465  evt-tI -0.0967454  delay 2  sepDue-(tI+d) -0.0967454  sepAct-(tI+d) -0.0967454
+  inst  depletion            stage 0 llpm                     t 445.099562  nearest step end 0.0504383
+  inst  startupEnd           stage 0 llpm                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 llpm                     t 446.400000  nearest step end 0
+  inst  depletion            boosters 0.0 p120c               t 135.396745  nearest step end 0.00325465
+  inst  startupEnd           boosters 0.0                     t 0.300000  nearest step end 5.551e-17
+  inst  startupEnd           stage 1 ulpm                     t 454.900000  nearest step end 0
+  inst  tailoffEnd           stage 1 ulpm                     t 792.310000  nearest step end 0
+  inst  fairingTimed         sepTime                          t 200.000000  nearest step end -0.1
+  fair  jettison T+200.1500000 (step from 199.9000000); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0.15
+        start alt 136988.814 m  q 0.0181448 Pa  hf 49.481671 W/m2  rho 4.87975e-09  va 2727.0443  floor 80000 back 155000 timed 200  met False
+        end   alt 137144.790 m  q 0.0179461 Pa  hf 48.972572 W/m2  rho 4.81989e-09  va 2728.8646  floor 80000 back 155000 timed 200  met True
+        crossing fraction in the jettison step: {'hf': -2132.2335908324553, 'q': -5536885.048727709, 'floor': -365.36945959823146, 'back': 115.47419323074664, 'timed': 0.40000000001657554}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== ariane64/gto/50 LSHF: steps 5987, end T+1502.49 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 llpm                 depletion  tI 445.099562  step [445.000000, 445.099562] frac 1  end-tI 0  (u_end-R)/flow 2.368e-14 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 p120c           depletion  tI 135.397124  step [135.355085, 135.397124] frac 1  end-tI 0  (u_end-R)/flow 8.990e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) -1.137e-13
+  inst  depletion            stage 0 llpm                     t 445.099562  nearest step end 0
+  inst  startupEnd           stage 0 llpm                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 llpm                     t 446.349562  nearest step end 0
+  inst  depletion            boosters 0.0 p120c               t 135.397124  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t 0.300000  nearest step end 0
+  inst  startupEnd           stage 1 ulpm                     t 455.099562  nearest step end 0
+  inst  tailoffEnd           stage 1 ulpm                     t 792.489562  nearest step end 0
+  inst  fairingTimed         sepTime                          t 200.000000  nearest step end 0
+  fair  jettison T+200.0000000 (step from 199.9971242); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 137052.295 m  q 0.0180668 Pa  hf 49.28643 W/m2  rho 4.8553e-09  va 2728.0173  floor 80000 back 155000 timed 200  met False
+        end   alt 137054.089 m  q 0.0180645 Pa  hf 49.280565 W/m2  rho 4.85461e-09  va 2728.0382  floor 80000 back 155000 timed 200  met True
+        crossing fraction in the jettison step: {'hf': -185129.769081298, 'q': -480675113.2281461, 'floor': -31791.34211935778, 'back': 10001.028830268442, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== ariane64/gto/50 LSHFU: steps 5987, end T+1502.49 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 llpm                 depletion  tI 445.099562  step [445.000000, 445.099562] frac 1  end-tI 0  (u_end-R)/flow 2.368e-14 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 p120c           depletion  tI 135.397124  step [135.355085, 135.397124] frac 1  end-tI 0  (u_end-R)/flow 8.990e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) -1.137e-13
+  inst  depletion            stage 0 llpm                     t 445.099562  nearest step end 0
+  inst  startupEnd           stage 0 llpm                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 llpm                     t 446.349562  nearest step end 0
+  inst  depletion            boosters 0.0 p120c               t 135.397124  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t 0.300000  nearest step end 0
+  inst  startupEnd           stage 1 ulpm                     t 455.099562  nearest step end 0
+  inst  tailoffEnd           stage 1 ulpm                     t 792.489562  nearest step end 0
+  inst  fairingTimed         sepTime                          t 200.000000  nearest step end 0
+  fair  jettison T+200.0000000 (step from 199.9971242); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 137052.295 m  q 0.0180668 Pa  hf 49.28643 W/m2  rho 4.8553e-09  va 2728.0173  floor 80000 back 155000 timed 200  met False
+        end   alt 137054.089 m  q 0.0180645 Pa  hf 49.280565 W/m2  rho 4.85461e-09  va 2728.0382  floor 80000 back 155000 timed 200  met True
+        crossing fraction in the jettison step: {'hf': -185129.769081298, 'q': -480675113.2281461, 'floor': -31791.34211935778, 'back': 10001.028830268442, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== ariane64/gto/50 LSHFV: steps 5987, end T+1502.49 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 llpm                 depletion  tI 445.099562  step [445.000000, 445.099562] frac 1  end-tI 0  (u_end-R)/flow 2.368e-14 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 p120c           depletion  tI 135.397124  step [135.355085, 135.397124] frac 1  end-tI 0  (u_end-R)/flow 8.990e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) -1.137e-13
+  inst  depletion            stage 0 llpm                     t 445.099562  nearest step end 0
+  inst  startupEnd           stage 0 llpm                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 llpm                     t 446.349562  nearest step end 0
+  inst  depletion            boosters 0.0 p120c               t 135.397124  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t 0.300000  nearest step end 0
+  inst  startupEnd           stage 1 ulpm                     t 455.099562  nearest step end 0
+  inst  tailoffEnd           stage 1 ulpm                     t 792.489562  nearest step end 0
+  inst  fairingTimed         sepTime                          t 200.000000  nearest step end 0
+  fair  jettison T+200.0000000 (step from 199.9971242); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 137052.295 m  q 0.0180668 Pa  hf 49.28643 W/m2  rho 4.8553e-09  va 2728.0173  floor 80000 back 155000 timed 200  met False
+        end   alt 137054.089 m  q 0.0180645 Pa  hf 49.280565 W/m2  rho 4.85461e-09  va 2728.0382  floor 80000 back 155000 timed 200  met True
+        crossing fraction in the jettison step: {'hf': -185129.769081298, 'q': -480675113.2281461, 'floor': -31791.34211935778, 'back': 10001.028830268442, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== ariane64/gto/50 LSHFUV: steps 5987, end T+1502.49 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 llpm                 depletion  tI 445.099562  step [445.000000, 445.099562] frac 1  end-tI 0  (u_end-R)/flow 2.368e-14 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 p120c           depletion  tI 135.397124  step [135.355085, 135.397124] frac 1  end-tI 0  (u_end-R)/flow 8.990e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) -1.137e-13
+  inst  depletion            stage 0 llpm                     t 445.099562  nearest step end 0
+  inst  startupEnd           stage 0 llpm                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 llpm                     t 446.349562  nearest step end 0
+  inst  depletion            boosters 0.0 p120c               t 135.397124  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t 0.300000  nearest step end 0
+  inst  startupEnd           stage 1 ulpm                     t 455.099562  nearest step end 0
+  inst  tailoffEnd           stage 1 ulpm                     t 792.489562  nearest step end 0
+  inst  fairingTimed         sepTime                          t 200.000000  nearest step end 0
+  fair  jettison T+200.0000000 (step from 199.9971242); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 137052.295 m  q 0.0180668 Pa  hf 49.28643 W/m2  rho 4.8553e-09  va 2728.0173  floor 80000 back 155000 timed 200  met False
+        end   alt 137054.089 m  q 0.0180645 Pa  hf 49.280565 W/m2  rho 4.85461e-09  va 2728.0382  floor 80000 back 155000 timed 200  met True
+        crossing fraction in the jettison step: {'hf': -185129.769081298, 'q': -480675113.2281461, 'floor': -31791.34211935778, 'back': 10001.028830268442, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== vegac/sso/50 base: steps 2739, end T+1505.83 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 p120c                depletion  tI 134.821369  step [134.800000, 134.900000] frac 0.213691  end-tI 0.0786309  (u_end-R)/flow -0.0786309 s  cutoffTime-tI 0.0786309  evt-tI -0.0213691  delay 1  sepDue-(tI+d) -0.0213691  sepAct-(tI+d) -0.0213691
+  cut   stage 1 z40                  depletion  tI 228.811593  step [228.800000, 229.050000] frac 0.046371  end-tI 0.238407  (u_end-R)/flow -0.238407 s  cutoffTime-tI 0.238407  evt-tI -0.0115928  delay 2  sepDue-(tI+d) -0.0115928  sepAct-(tI+d) -0.0115928
+  inst  depletion            stage 0 p120c                    t 134.821369  nearest step end -0.0213691
+  inst  startupEnd           stage 0 p120c                    t 0.300000  nearest step end 5.551e-17
+  inst  depletion            stage 1 z40                      t 228.811593  nearest step end -0.0115928
+  inst  startupEnd           stage 1 z40                      t 137.100000  nearest step end -2.842e-14
+  inst  startupEnd           stage 2 z9                       t 233.100000  nearest step end -0.05
+  inst  tailoffEnd           stage 2 z9                       t 343.830000  nearest step end 0
+  inst  fairingTimed         sepTime                          t 220.000000  nearest step end 0.05
+  fair  jettison T+220.0500000 (step from 219.8000000); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0.05
+        start alt 149078.551 m  q 0.0197802 Pa  hf 84.040551 W/m2  rho 2.19153e-09  va 4248.7114  floor 80000 back 160000 timed 220  met False
+        end   alt 149257.704 m  q 0.0196657 Pa  hf 83.774992 W/m2  rho 2.16735e-09  va 4259.9554  floor 80000 back 160000 timed 220  met True
+        crossing fraction in the jettison step: {'hf': -3957.5419952663688, 'q': -9602836.305125525, 'floor': -385.5850894012683, 'back': 60.96172706957209, 'timed': 0.8000000000189402}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, -3.469446951953614e-18, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== vegac/sso/50 LSHF: steps 2741, end T+1505.85 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 p120c                depletion  tI 134.821369  step [134.800000, 134.821369] frac 1  end-tI 0  (u_end-R)/flow 7.933e-15 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 z40                  depletion  tI 228.832768  step [228.750000, 228.832768] frac 1  end-tI 0  (u_end-R)/flow -5.601e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p120c                    t 134.821369  nearest step end 0
+  inst  startupEnd           stage 0 p120c                    t 0.300000  nearest step end 0
+  inst  depletion            stage 1 z40                      t 228.832768  nearest step end 0
+  inst  startupEnd           stage 1 z40                      t 137.121369  nearest step end -2.842e-14
+  inst  startupEnd           stage 2 z9                       t 233.132768  nearest step end 0
+  inst  tailoffEnd           stage 2 z9                       t 343.852768  nearest step end 0
+  inst  fairingTimed         sepTime                          t 220.000000  nearest step end 0
+  fair  jettison T+220.0000000 (step from 219.8213691); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 149086.593 m  q 0.0197718 Pa  hf 84.007893 W/m2  rho 2.19044e-09  va 4248.8662  floor 80000 back 160000 timed 220  met False
+        end   alt 149214.606 m  q 0.0196899 Pa  hf 83.817974 W/m2  rho 2.17314e-09  va 4256.8952  floor 80000 back 160000 timed 220  met True
+        crossing fraction in the jettison step: {'hf': -5533.901651048736, 'q': -13429687.899231093, 'floor': -539.6829006890649, 'back': 85.25213225896562, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== vegac/sso/50 LSHFU: steps 2741, end T+1505.85 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 p120c                depletion  tI 134.821369  step [134.800000, 134.821369] frac 1  end-tI 0  (u_end-R)/flow 7.933e-15 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 z40                  depletion  tI 228.832768  step [228.750000, 228.832768] frac 1  end-tI 0  (u_end-R)/flow -5.601e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p120c                    t 134.821369  nearest step end 0
+  inst  startupEnd           stage 0 p120c                    t 0.300000  nearest step end 0
+  inst  depletion            stage 1 z40                      t 228.832768  nearest step end 0
+  inst  startupEnd           stage 1 z40                      t 137.121369  nearest step end -2.842e-14
+  inst  startupEnd           stage 2 z9                       t 233.132768  nearest step end 0
+  inst  tailoffEnd           stage 2 z9                       t 343.852768  nearest step end 0
+  inst  fairingTimed         sepTime                          t 220.000000  nearest step end 0
+  fair  jettison T+220.0000000 (step from 219.8213691); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 149086.593 m  q 0.0197718 Pa  hf 84.007893 W/m2  rho 2.19044e-09  va 4248.8662  floor 80000 back 160000 timed 220  met False
+        end   alt 149214.606 m  q 0.0196899 Pa  hf 83.817974 W/m2  rho 2.17314e-09  va 4256.8952  floor 80000 back 160000 timed 220  met True
+        crossing fraction in the jettison step: {'hf': -5533.901651048736, 'q': -13429687.899231093, 'floor': -539.6829006890649, 'back': 85.25213225896562, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== vegac/sso/50 LSHFV: steps 2741, end T+1505.85 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 p120c                depletion  tI 134.821369  step [134.800000, 134.821369] frac 1  end-tI 0  (u_end-R)/flow 7.933e-15 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 z40                  depletion  tI 228.832768  step [228.750000, 228.832768] frac 1  end-tI 0  (u_end-R)/flow -5.601e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p120c                    t 134.821369  nearest step end 0
+  inst  startupEnd           stage 0 p120c                    t 0.300000  nearest step end 0
+  inst  depletion            stage 1 z40                      t 228.832768  nearest step end 0
+  inst  startupEnd           stage 1 z40                      t 137.121369  nearest step end -2.842e-14
+  inst  startupEnd           stage 2 z9                       t 233.132768  nearest step end 0
+  inst  tailoffEnd           stage 2 z9                       t 343.852768  nearest step end 0
+  inst  fairingTimed         sepTime                          t 220.000000  nearest step end 0
+  fair  jettison T+220.0000000 (step from 219.8213691); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 149086.593 m  q 0.0197718 Pa  hf 84.007893 W/m2  rho 2.19044e-09  va 4248.8662  floor 80000 back 160000 timed 220  met False
+        end   alt 149214.606 m  q 0.0196899 Pa  hf 83.817974 W/m2  rho 2.17314e-09  va 4256.8952  floor 80000 back 160000 timed 220  met True
+        crossing fraction in the jettison step: {'hf': -5533.901651048736, 'q': -13429687.899231093, 'floor': -539.6829006890649, 'back': 85.25213225896562, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== vegac/sso/50 LSHFUV: steps 2741, end T+1505.85 coast, liftoff 0.2, last prelaunch step end 0.1
+  cut   stage 0 p120c                depletion  tI 134.821369  step [134.800000, 134.821369] frac 1  end-tI 0  (u_end-R)/flow 7.933e-15 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 z40                  depletion  tI 228.832768  step [228.750000, 228.832768] frac 1  end-tI 0  (u_end-R)/flow -5.601e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p120c                    t 134.821369  nearest step end 0
+  inst  startupEnd           stage 0 p120c                    t 0.300000  nearest step end 0
+  inst  depletion            stage 1 z40                      t 228.832768  nearest step end 0
+  inst  startupEnd           stage 1 z40                      t 137.121369  nearest step end -2.842e-14
+  inst  startupEnd           stage 2 z9                       t 233.132768  nearest step end 0
+  inst  tailoffEnd           stage 2 z9                       t 343.852768  nearest step end 0
+  inst  fairingTimed         sepTime                          t 220.000000  nearest step end 0
+  fair  jettison T+220.0000000 (step from 219.8213691); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 149086.593 m  q 0.0197718 Pa  hf 84.007893 W/m2  rho 2.19044e-09  va 4248.8662  floor 80000 back 160000 timed 220  met False
+        end   alt 149214.606 m  q 0.0196899 Pa  hf 83.817974 W/m2  rho 2.17314e-09  va 4256.8952  floor 80000 back 160000 timed 220  met True
+        crossing fraction in the jettison step: {'hf': -5533.901651048736, 'q': -13429687.899231093, 'floor': -539.6829006890649, 'back': 85.25213225896562, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== soyuz21b/leo/50 base: steps 10338, end T+1504.89 coast, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 blokA                commanded  tI 286.580000  step [286.340000, 286.580000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 1.02  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 blokBVGD        commanded  tI 117.700000  step [117.600000, 117.700000] frac 1  end-tI -2.444e-12  (u_end-R)/flow - s  cutoffTime-tI -2.444e-12  evt-tI -0.1  delay 0.4  sepDue-(tI+d) -0.1  sepAct-(tI+d) -0.1
+  cut   stage 1 blokI                depletion  tI 561.731029  step [561.600000, 561.850000] frac 0.524115  end-tI 0.118971  (u_end-R)/flow -0.118971 s  cutoffTime-tI 0.118971  evt-tI -0.131029  delay 2  sepDue-(tI+d) -0.131029  sepAct-(tI+d) -0.131029
+  inst  cutoffAt             stage 0 blokA                    t 286.580000  nearest step end 0
+  inst  hotLight             stage 1                          t 286.340000  nearest step end 0
+  inst  startupEnd           stage 0 blokA                    t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  boosterCutoff        boosters 0.0 blokBVGD            t 117.700000  nearest step end -2.444e-12
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  thrustStep           boosters 0.0 step 112            t 112.000000  nearest step end -2.117e-12
+  inst  thrustRampEnd        boosters 0.0 step 112            t 112.250000  nearest step end 0.05
+  inst  depletion            stage 1 blokI                    t 561.731029  nearest step end 0.118971
+  inst  startupEnd           stage 1 blokI                    t 287.340000  nearest step end -0.01
+  inst  tailoffEnd           stage 1 blokI                    t 563.100000  nearest step end 0
+  inst  jettison             stage 1 blokI +14.06             t 300.400000  nearest step end -0.05  applied from step start - I: 0.2
+  inst  startupEnd           stage 2 fregat                   t 567.600000  nearest step end 0
+  inst  tailoffEnd           stage 2 fregat                   t 844.890000  nearest step end 0
+  inst  fairingTimed         sepTime                          t 208.400000  nearest step end -0.1
+  fair  jettison T+208.5500000 (step from 208.3000000); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0.15
+        start alt 108914.370 m  q 0.346959 Pa  hf 847.79694 W/m2  rho 1.1622e-07  va 2443.5052  floor 80000 back 135000 timed 208.4  met False
+        end   alt 109044.560 m  q 0.340194 Pa  hf 832.29015 W/m2  rho 1.13674e-07  va 2446.5145  floor 80000 back 135000 timed 208.4  met True
+        crossing fraction in the jettison step: {'hf': -18.521124373398763, 'q': -162548.29162474183, 'floor': -222.09452218645984, 'back': 200.36665178403584, 'timed': 0.40000000002669367}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, -5.551115123125783e-17, 0, 0]  start [0, -5.551115123125783e-17, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== soyuz21b/leo/50 LSHF: steps 10338, end T+1503.79 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 blokA                commanded  tI 286.580000  step [286.340000, 286.580000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 1.02  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 blokBVGD        commanded  tI 117.700000  step [117.650000, 117.700000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 0.4  sepDue-(tI+d) 0  sepAct-(tI+d) -2.842e-14
+  cut   stage 1 blokI                depletion  tI 561.731029  step [561.650000, 561.731029] frac 1  end-tI 0  (u_end-R)/flow 5.291e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  cutoffAt             stage 0 blokA                    t 286.580000  nearest step end 0
+  inst  hotLight             stage 1                          t 286.340000  nearest step end 0
+  inst  startupEnd           stage 0 blokA                    t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  boosterCutoff        boosters 0.0 blokBVGD            t 117.700000  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  thrustStep           boosters 0.0 step 112            t 112.000000  nearest step end -2.117e-12
+  inst  thrustRampEnd        boosters 0.0 step 112            t 112.250000  nearest step end 0
+  inst  depletion            stage 1 blokI                    t 561.731029  nearest step end 0
+  inst  startupEnd           stage 1 blokI                    t 287.340000  nearest step end 0
+  inst  tailoffEnd           stage 1 blokI                    t 562.981029  nearest step end 0
+  inst  jettison             stage 1 blokI +14.06             t 300.400000  nearest step end 0  applied from step start - I: 0
+  inst  startupEnd           stage 2 fregat                   t 567.731029  nearest step end 0
+  inst  tailoffEnd           stage 2 fregat                   t 843.791029  nearest step end 0
+  inst  fairingTimed         sepTime                          t 208.400000  nearest step end 0
+  fair  jettison T+208.4000000 (step from 208.2925889); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 109073.501 m  q 0.337946 Pa  hf 826.08655 W/m2  rho 1.13116e-07  va 2444.4302  floor 80000 back 135000 timed 208.4  met False
+        end   alt 109129.595 m  q 0.33509 Pa  hf 819.53738 W/m2  rho 1.12041e-07  va 2445.7220  floor 80000 back 135000 timed 208.4  met True
+        crossing fraction in the jettison step: {'hf': -47.168330979384855, 'q': -384993.2540976471, 'floor': -518.302953017153, 'back': 462.20028978086003, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== soyuz21b/leo/50 LSHFU: steps 10338, end T+1503.79 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 blokA                commanded  tI 286.580000  step [286.340000, 286.580000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 1.02  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 blokBVGD        commanded  tI 117.700000  step [117.650000, 117.700000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 0.4  sepDue-(tI+d) 0  sepAct-(tI+d) -2.842e-14
+  cut   stage 1 blokI                depletion  tI 561.731029  step [561.650000, 561.731029] frac 1  end-tI 0  (u_end-R)/flow 5.291e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  cutoffAt             stage 0 blokA                    t 286.580000  nearest step end 0
+  inst  hotLight             stage 1                          t 286.340000  nearest step end 0
+  inst  startupEnd           stage 0 blokA                    t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  boosterCutoff        boosters 0.0 blokBVGD            t 117.700000  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  thrustStep           boosters 0.0 step 112            t 112.000000  nearest step end -2.117e-12
+  inst  thrustRampEnd        boosters 0.0 step 112            t 112.250000  nearest step end 0
+  inst  depletion            stage 1 blokI                    t 561.731029  nearest step end 0
+  inst  startupEnd           stage 1 blokI                    t 287.340000  nearest step end 0
+  inst  tailoffEnd           stage 1 blokI                    t 562.981029  nearest step end 0
+  inst  jettison             stage 1 blokI +14.06             t 300.400000  nearest step end 0  applied from step start - I: 0
+  inst  startupEnd           stage 2 fregat                   t 567.731029  nearest step end 0
+  inst  tailoffEnd           stage 2 fregat                   t 843.791029  nearest step end 0
+  inst  fairingTimed         sepTime                          t 208.400000  nearest step end 0
+  fair  jettison T+208.4000000 (step from 208.2925889); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 109073.501 m  q 0.337946 Pa  hf 826.08655 W/m2  rho 1.13116e-07  va 2444.4302  floor 80000 back 135000 timed 208.4  met False
+        end   alt 109129.595 m  q 0.33509 Pa  hf 819.53738 W/m2  rho 1.12041e-07  va 2445.7220  floor 80000 back 135000 timed 208.4  met True
+        crossing fraction in the jettison step: {'hf': -47.168330979384855, 'q': -384993.2540976471, 'floor': -518.302953017153, 'back': 462.20028978086003, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== soyuz21b/leo/50 LSHFV: steps 10338, end T+1503.79 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 blokA                commanded  tI 286.580000  step [286.340000, 286.580000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 1.02  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 blokBVGD        commanded  tI 117.700000  step [117.650000, 117.700000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 0.4  sepDue-(tI+d) 0  sepAct-(tI+d) -2.842e-14
+  cut   stage 1 blokI                depletion  tI 561.731029  step [561.650000, 561.731029] frac 1  end-tI 0  (u_end-R)/flow 5.291e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  cutoffAt             stage 0 blokA                    t 286.580000  nearest step end 0
+  inst  hotLight             stage 1                          t 286.340000  nearest step end 0
+  inst  startupEnd           stage 0 blokA                    t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  boosterCutoff        boosters 0.0 blokBVGD            t 117.700000  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  thrustStep           boosters 0.0 step 112            t 112.000000  nearest step end -2.117e-12
+  inst  thrustRampEnd        boosters 0.0 step 112            t 112.250000  nearest step end 0
+  inst  depletion            stage 1 blokI                    t 561.731029  nearest step end 0
+  inst  startupEnd           stage 1 blokI                    t 287.340000  nearest step end 0
+  inst  tailoffEnd           stage 1 blokI                    t 562.981029  nearest step end 0
+  inst  jettison             stage 1 blokI +14.06             t 300.400000  nearest step end 0  applied from step start - I: 0
+  inst  startupEnd           stage 2 fregat                   t 567.731029  nearest step end 0
+  inst  tailoffEnd           stage 2 fregat                   t 843.791029  nearest step end 0
+  inst  fairingTimed         sepTime                          t 208.400000  nearest step end 0
+  fair  jettison T+208.4000000 (step from 208.2925889); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 109073.501 m  q 0.337946 Pa  hf 826.08655 W/m2  rho 1.13116e-07  va 2444.4302  floor 80000 back 135000 timed 208.4  met False
+        end   alt 109129.595 m  q 0.33509 Pa  hf 819.53738 W/m2  rho 1.12041e-07  va 2445.7220  floor 80000 back 135000 timed 208.4  met True
+        crossing fraction in the jettison step: {'hf': -47.168330979384855, 'q': -384993.2540976471, 'floor': -518.302953017153, 'back': 462.20028978086003, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== soyuz21b/leo/50 LSHFUV: steps 10338, end T+1503.79 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 blokA                commanded  tI 286.580000  step [286.340000, 286.580000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 1.02  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 blokBVGD        commanded  tI 117.700000  step [117.650000, 117.700000] frac 1  end-tI 0  (u_end-R)/flow - s  cutoffTime-tI 0  evt-tI 0  delay 0.4  sepDue-(tI+d) 0  sepAct-(tI+d) -2.842e-14
+  cut   stage 1 blokI                depletion  tI 561.731029  step [561.650000, 561.731029] frac 1  end-tI 0  (u_end-R)/flow 5.291e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  cutoffAt             stage 0 blokA                    t 286.580000  nearest step end 0
+  inst  hotLight             stage 1                          t 286.340000  nearest step end 0
+  inst  startupEnd           stage 0 blokA                    t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  boosterCutoff        boosters 0.0 blokBVGD            t 117.700000  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  thrustStep           boosters 0.0 step 112            t 112.000000  nearest step end -2.117e-12
+  inst  thrustRampEnd        boosters 0.0 step 112            t 112.250000  nearest step end 0
+  inst  depletion            stage 1 blokI                    t 561.731029  nearest step end 0
+  inst  startupEnd           stage 1 blokI                    t 287.340000  nearest step end 0
+  inst  tailoffEnd           stage 1 blokI                    t 562.981029  nearest step end 0
+  inst  jettison             stage 1 blokI +14.06             t 300.400000  nearest step end 0  applied from step start - I: 0
+  inst  startupEnd           stage 2 fregat                   t 567.731029  nearest step end 0
+  inst  tailoffEnd           stage 2 fregat                   t 843.791029  nearest step end 0
+  inst  fairingTimed         sepTime                          t 208.400000  nearest step end 0
+  fair  jettison T+208.4000000 (step from 208.2925889); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 109073.501 m  q 0.337946 Pa  hf 826.08655 W/m2  rho 1.13116e-07  va 2444.4302  floor 80000 back 135000 timed 208.4  met False
+        end   alt 109129.595 m  q 0.33509 Pa  hf 819.53738 W/m2  rho 1.12041e-07  va 2445.7220  floor 80000 back 135000 timed 208.4  met True
+        crossing fraction in the jettison step: {'hf': -47.168330979384855, 'q': -384993.2540976471, 'floor': -518.302953017153, 'back': 462.20028978086003, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== protonm/gto/50 base: steps 4693, end T+1507.40 coast, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 p1                   depletion  tI 113.715342  step [113.700000, 113.800000] frac 0.153423  end-tI 0.0846577  (u_end-R)/flow -0.0846577 s  cutoffTime-tI 0.0846577  evt-tI -0.0153423  delay 0  sepDue-(tI+d) -0.0153423  sepAct-(tI+d) 0.0846577
+  cut   stage 1 p2                   depletion  tI 330.729363  step [330.650000, 330.900000] frac 0.317454  end-tI 0.170637  (u_end-R)/flow -0.170637 s  cutoffTime-tI 0.170637  evt-tI -0.0793635  delay 1  sepDue-(tI+d) -0.0793635  sepAct-(tI+d) -0.0793635
+  cut   stage 2 p3                   depletion  tI 574.872545  step [574.650000, 574.900000] frac 0.89018  end-tI 0.0274549  (u_end-R)/flow -0.0274549 s  cutoffTime-tI 0.0274549  evt-tI -0.222545  delay 2  sepDue-(tI+d) -0.222545  sepAct-(tI+d) -0.222545
+  inst  depletion            stage 0 p1                       t 113.715342  nearest step end -0.0153423
+  inst  startupEnd           stage 0 p1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 p2                       t 330.729363  nearest step end -0.0793635
+  inst  startupEnd           stage 1 p2                       t 114.800000  nearest step end -5.684e-14
+  inst  depletion            stage 2 p3                       t 574.872545  nearest step end 0.0274549
+  inst  startupEnd           stage 2 p3                       t 333.650000  nearest step end 0
+  inst  tailoffEnd           stage 2 p3                       t 576.150000  nearest step end 0
+  inst  startupEnd           stage 3 brizm                    t 705.548671  nearest step end 0
+  inst  tailoffEnd           stage 3 brizm                    t 1277.404550  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 342.650000  nearest step end 0
+  fair  jettison T+342.6500000 (step from 342.4000000); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 170301.238 m  q 0.00809075 Pa  hf 35.50095 W/m2  rho 8.40459e-10  va 4387.8438  floor 80000 back 160000 timed 342.6499999999945  met False
+        end   alt 170361.377 m  q 0.0080756 Pa  hf 35.44859 W/m2  rho 8.38218e-10  va 4389.5908  floor 80000 back 160000 timed 342.6499999999945  met True
+        crossing fraction in the jettison step: {'hf': -20998.79405295331, 'q': -72615482.18399891, 'floor': -1501.5225528953627, 'back': -171.28824465373273, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, -1.734723475976807e-18, 0, 0]
+  pending fired: 10; late by > 1e-9 s: stageSep@113.7000 late 0.1
+== protonm/gto/50 LSHF: steps 4704, end T+1501.02 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 p1                   depletion  tI 113.707127  step [113.700000, 113.707127] frac 1  end-tI 0  (u_end-R)/flow -1.594e-15 s  cutoffTime-tI 0  evt-tI 0  delay 0  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 p2                   depletion  tI 330.636490  step [330.483872, 330.636490] frac 1  end-tI 0  (u_end-R)/flow 1.037e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 2 p3                   depletion  tI 574.859035  step [574.636490, 574.859035] frac 1  end-tI 0  (u_end-R)/flow 4.162e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p1                       t 113.707127  nearest step end 0
+  inst  startupEnd           stage 0 p1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 p2                       t 330.636490  nearest step end 0
+  inst  startupEnd           stage 1 p2                       t 114.707127  nearest step end -5.684e-14
+  inst  depletion            stage 2 p3                       t 574.859035  nearest step end 0
+  inst  startupEnd           stage 2 p3                       t 333.636490  nearest step end 0
+  inst  tailoffEnd           stage 2 p3                       t 576.109035  nearest step end 0
+  inst  startupEnd           stage 3 brizm                    t 706.096042  nearest step end 0
+  inst  tailoffEnd           stage 3 brizm                    t 1281.018459  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 342.636490  nearest step end 0
+  fair  jettison T+342.6364901 (step from 342.3864901); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 170185.091 m  q 0.00812596 Pa  hf 35.640899 W/m2  rho 8.44804e-10  va 4386.0563  floor 80000 back 160000 timed 342.6364901151607  met False
+        end   alt 170245.112 m  q 0.00811079 Pa  hf 35.588541 W/m2  rho 8.42556e-10  va 4387.8034  floor 80000 back 160000 timed 342.6364901151607  met True
+        crossing fraction in the jettison step: {'hf': -20996.977767262684, 'q': -72520034.68330309, 'floor': -1502.565917327782, 'back': -169.69291573981866, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, -1.734723475976807e-18, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 11; late by > 1e-9 s: 
+== protonm/gto/50 LSHFU: steps 4704, end T+1501.02 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 p1                   depletion  tI 113.707127  step [113.700000, 113.707127] frac 1  end-tI 0  (u_end-R)/flow -1.594e-15 s  cutoffTime-tI 0  evt-tI 0  delay 0  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 p2                   depletion  tI 330.636490  step [330.483872, 330.636490] frac 1  end-tI 0  (u_end-R)/flow 1.037e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 2 p3                   depletion  tI 574.859035  step [574.636490, 574.859035] frac 1  end-tI 0  (u_end-R)/flow 4.162e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p1                       t 113.707127  nearest step end 0
+  inst  startupEnd           stage 0 p1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 p2                       t 330.636490  nearest step end 0
+  inst  startupEnd           stage 1 p2                       t 114.707127  nearest step end -5.684e-14
+  inst  depletion            stage 2 p3                       t 574.859035  nearest step end 0
+  inst  startupEnd           stage 2 p3                       t 333.636490  nearest step end 0
+  inst  tailoffEnd           stage 2 p3                       t 576.109035  nearest step end 0
+  inst  startupEnd           stage 3 brizm                    t 706.096042  nearest step end 0
+  inst  tailoffEnd           stage 3 brizm                    t 1281.018459  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 342.636490  nearest step end 0
+  fair  jettison T+342.6364901 (step from 342.3864901); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 170185.091 m  q 0.00812596 Pa  hf 35.640899 W/m2  rho 8.44804e-10  va 4386.0563  floor 80000 back 160000 timed 342.6364901151607  met False
+        end   alt 170245.112 m  q 0.00811079 Pa  hf 35.588541 W/m2  rho 8.42556e-10  va 4387.8034  floor 80000 back 160000 timed 342.6364901151607  met True
+        crossing fraction in the jettison step: {'hf': -20996.977767262684, 'q': -72520034.68330309, 'floor': -1502.565917327782, 'back': -169.69291573981866, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, -1.734723475976807e-18, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 11; late by > 1e-9 s: 
+== protonm/gto/50 LSHFV: steps 4704, end T+1501.02 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 p1                   depletion  tI 113.707127  step [113.700000, 113.707127] frac 1  end-tI 0  (u_end-R)/flow -1.594e-15 s  cutoffTime-tI 0  evt-tI 0  delay 0  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 p2                   depletion  tI 330.636490  step [330.483872, 330.636490] frac 1  end-tI 0  (u_end-R)/flow 1.037e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 2 p3                   depletion  tI 574.859035  step [574.636490, 574.859035] frac 1  end-tI 0  (u_end-R)/flow 4.162e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p1                       t 113.707127  nearest step end 0
+  inst  startupEnd           stage 0 p1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 p2                       t 330.636490  nearest step end 0
+  inst  startupEnd           stage 1 p2                       t 114.707127  nearest step end -5.684e-14
+  inst  depletion            stage 2 p3                       t 574.859035  nearest step end 0
+  inst  startupEnd           stage 2 p3                       t 333.636490  nearest step end 0
+  inst  tailoffEnd           stage 2 p3                       t 576.109035  nearest step end 0
+  inst  startupEnd           stage 3 brizm                    t 706.096042  nearest step end 0
+  inst  tailoffEnd           stage 3 brizm                    t 1281.018459  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 342.636490  nearest step end 0
+  fair  jettison T+342.6364901 (step from 342.3864901); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 170185.091 m  q 0.00812596 Pa  hf 35.640899 W/m2  rho 8.44804e-10  va 4386.0563  floor 80000 back 160000 timed 342.6364901151607  met False
+        end   alt 170245.112 m  q 0.00811079 Pa  hf 35.588541 W/m2  rho 8.42556e-10  va 4387.8034  floor 80000 back 160000 timed 342.6364901151607  met True
+        crossing fraction in the jettison step: {'hf': -20996.977767262684, 'q': -72520034.68330309, 'floor': -1502.565917327782, 'back': -169.69291573981866, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, -1.734723475976807e-18, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 11; late by > 1e-9 s: 
+== protonm/gto/50 LSHFUV: steps 4704, end T+1501.02 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 p1                   depletion  tI 113.707127  step [113.700000, 113.707127] frac 1  end-tI 0  (u_end-R)/flow -1.594e-15 s  cutoffTime-tI 0  evt-tI 0  delay 0  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 p2                   depletion  tI 330.636490  step [330.483872, 330.636490] frac 1  end-tI 0  (u_end-R)/flow 1.037e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 2 p3                   depletion  tI 574.859035  step [574.636490, 574.859035] frac 1  end-tI 0  (u_end-R)/flow 4.162e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 p1                       t 113.707127  nearest step end 0
+  inst  startupEnd           stage 0 p1                       t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 p2                       t 330.636490  nearest step end 0
+  inst  startupEnd           stage 1 p2                       t 114.707127  nearest step end -5.684e-14
+  inst  depletion            stage 2 p3                       t 574.859035  nearest step end 0
+  inst  startupEnd           stage 2 p3                       t 333.636490  nearest step end 0
+  inst  tailoffEnd           stage 2 p3                       t 576.109035  nearest step end 0
+  inst  startupEnd           stage 3 brizm                    t 706.096042  nearest step end 0
+  inst  tailoffEnd           stage 3 brizm                    t 1281.018459  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 342.636490  nearest step end 0
+  fair  jettison T+342.6364901 (step from 342.3864901); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 170185.091 m  q 0.00812596 Pa  hf 35.640899 W/m2  rho 8.44804e-10  va 4386.0563  floor 80000 back 160000 timed 342.6364901151607  met False
+        end   alt 170245.112 m  q 0.00811079 Pa  hf 35.588541 W/m2  rho 8.42556e-10  va 4387.8034  floor 80000 back 160000 timed 342.6364901151607  met True
+        crossing fraction in the jettison step: {'hf': -20996.977767262684, 'q': -72520034.68330309, 'floor': -1502.565917327782, 'back': -169.69291573981866, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, -1.734723475976807e-18, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 11; late by > 1e-9 s: 
+== angaraa5/leo/25 base: steps 14553, end T+1503.10 coast, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 urm1core             depletion  tI 330.730620  step [330.600000, 330.850000] frac 0.522481  end-tI 0.11938  (u_end-R)/flow -0.11938 s  cutoffTime-tI 0.11938  evt-tI -0.13062  delay 1  sepDue-(tI+d) -0.13062  sepAct-(tI+d) -0.13062
+  cut   boosters 0.0 urm1            depletion  tI 201.858626  step [201.800000, 201.900000] frac 0.586258  end-tI 0.0413742  (u_end-R)/flow -0.0413742 s  cutoffTime-tI 0.0413742  evt-tI -0.0586258  delay 1  sepDue-(tI+d) -0.0586258  sepAct-(tI+d) -0.0586258
+  cut   stage 1 urm2                 depletion  tI 761.112055  step [761.110000, 761.130000] frac 0.102765  end-tI 0.0179447  (u_end-R)/flow -0.0179447 s  cutoffTime-tI 0.0179447  evt-tI -0.0020553  delay 2  sepDue-(tI+d) -0.0020553  sepAct-(tI+d) -0.0020553
+  inst  depletion            stage 0 urm1core                 t 330.730620  nearest step end 0.11938
+  inst  startupEnd           stage 0 urm1core                 t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  throttleWithBoosters stage 0 urm1core                 t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 1], [17.7, 0.3]]  applied from step start - I: 0.1
+  inst  depletion            boosters 0.0 urm1                t 201.858626  nearest step end 0.0413742
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 urm2                     t 761.112055  nearest step end -0.0020553
+  inst  startupEnd           stage 1 urm2                     t 333.600000  nearest step end 0
+  inst  tailoffEnd           stage 1 urm2                     t 762.380000  nearest step end 0.01
+  inst  startupEnd           stage 2 brizm                    t 767.110000  nearest step end -9.095e-13
+  inst  tailoffEnd           stage 2 brizm                    t 923.100000  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 341.600000  nearest step end 0
+  fair  jettison T+341.6000000 (step from 341.3500000); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 110161.944 m  q 1.30112 Pa  hf 6828.4275 W/m2  rho 9.44797e-08  va 5248.1235  floor 80000 back 160000 timed 341.60000000000326  met False
+        end   alt 110252.519 m  q 1.2854 Pa  hf 6746.9896 W/m2  rho 9.33088e-08  va 5248.9507  floor 80000 back 160000 timed 341.60000000000326  met True
+        crossing fraction in the jettison step: {'hf': 69.91131710507928, 'q': -69891.24477885746, 'floor': -333.00346549981623, 'back': 550.2379201511573, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== angaraa5/leo/25 LSHF: steps 16210, end T+1505.02 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 urm1core             depletion  tI 330.701658  step [330.488263, 330.701658] frac 1  end-tI 0  (u_end-R)/flow 9.722e-15 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 urm1            depletion  tI 201.858626  step [201.800000, 201.858626] frac 1  end-tI 0  (u_end-R)/flow -1.020e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) -5.684e-14
+  cut   stage 1 urm2                 depletion  tI 761.213713  step [761.201658, 761.213713] frac 1  end-tI 0  (u_end-R)/flow -2.095e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 urm1core                 t 330.701658  nearest step end 0
+  inst  startupEnd           stage 0 urm1core                 t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  throttleWithBoosters stage 0 urm1core                 t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 1], [17.7, 0.3]]  applied from step start - I: 0.1
+  inst  depletion            boosters 0.0 urm1                t 201.858626  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 urm2                     t 761.213713  nearest step end 0
+  inst  startupEnd           stage 1 urm2                     t 333.701658  nearest step end 0
+  inst  tailoffEnd           stage 1 urm2                     t 762.463713  nearest step end 0
+  inst  startupEnd           stage 2 brizm                    t 767.213713  nearest step end -9.095e-13
+  inst  tailoffEnd           stage 2 brizm                    t 955.023713  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 341.701658  nearest step end 0
+  fair  jettison T+341.7016582 (step from 341.4516582); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 107999.553 m  q 1.87301 Pa  hf 9837.4968 W/m2  rho 1.35795e-07  va 5252.2253  floor 80000 back 160000 timed 341.70165818801854  met False
+        end   alt 108088.812 m  q 1.84537 Pa  hf 9693.804 W/m2  rho 1.33748e-07  va 5253.0545  floor 80000 back 160000 timed 341.70165818801854  met True
+        crossing fraction in the jettison step: {'hf': 60.56320921929947, 'q': -39715.55776235547, 'floor': -313.6867473228864, 'back': 582.575414923141, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 2.220446049250313e-16, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== angaraa5/leo/25 LSHFU: steps 16210, end T+1505.02 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 urm1core             depletion  tI 330.701658  step [330.488263, 330.701658] frac 1  end-tI 0  (u_end-R)/flow 9.722e-15 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 urm1            depletion  tI 201.858626  step [201.800000, 201.858626] frac 1  end-tI 0  (u_end-R)/flow -1.020e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) -5.684e-14
+  cut   stage 1 urm2                 depletion  tI 761.213713  step [761.201658, 761.213713] frac 1  end-tI 0  (u_end-R)/flow -2.095e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 urm1core                 t 330.701658  nearest step end 0
+  inst  startupEnd           stage 0 urm1core                 t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  throttleWithBoosters stage 0 urm1core                 t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 1], [17.7, 0.3]]  applied from step start - I: 0.1
+  inst  depletion            boosters 0.0 urm1                t 201.858626  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 urm2                     t 761.213713  nearest step end 0
+  inst  startupEnd           stage 1 urm2                     t 333.701658  nearest step end 0
+  inst  tailoffEnd           stage 1 urm2                     t 762.463713  nearest step end 0
+  inst  startupEnd           stage 2 brizm                    t 767.213713  nearest step end -9.095e-13
+  inst  tailoffEnd           stage 2 brizm                    t 955.023713  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 341.701658  nearest step end 0
+  fair  jettison T+341.7016582 (step from 341.4516582); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 107999.553 m  q 1.87301 Pa  hf 9837.4968 W/m2  rho 1.35795e-07  va 5252.2253  floor 80000 back 160000 timed 341.70165818801854  met False
+        end   alt 108088.812 m  q 1.84537 Pa  hf 9693.804 W/m2  rho 1.33748e-07  va 5253.0545  floor 80000 back 160000 timed 341.70165818801854  met True
+        crossing fraction in the jettison step: {'hf': 60.56320921929947, 'q': -39715.55776235547, 'floor': -313.6867473228864, 'back': 582.575414923141, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 2.220446049250313e-16, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== angaraa5/leo/25 LSHFV: steps 22118, end T+1500.95 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 urm1core             depletion  tI 330.770954  step [330.714744, 330.770954] frac 1  end-tI 0  (u_end-R)/flow 2.827e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 urm1            depletion  tI 201.857620  step [201.800000, 201.857620] frac 1  end-tI 0  (u_end-R)/flow -1.196e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) -5.684e-14
+  cut   stage 1 urm2                 depletion  tI 761.283010  step [761.280954, 761.283010] frac 1  end-tI 0  (u_end-R)/flow -9.435e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 urm1core                 t 330.770954  nearest step end 0
+  inst  startupEnd           stage 0 urm1core                 t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  throttleWithBoosters stage 0 urm1core                 t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 0.3], [17.7, 0.3]]  applied from step start - I: -1.776e-14
+  inst  depletion            boosters 0.0 urm1                t 201.857620  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 urm2                     t 761.283010  nearest step end 0
+  inst  startupEnd           stage 1 urm2                     t 333.770954  nearest step end 0
+  inst  tailoffEnd           stage 1 urm2                     t 762.533010  nearest step end 0
+  inst  startupEnd           stage 2 brizm                    t 767.283010  nearest step end -9.095e-13
+  inst  tailoffEnd           stage 2 brizm                    t 1070.953010  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 341.770954  nearest step end 0
+  fair  jettison T+341.7709544 (step from 341.5209544); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 103376.944 m  q 4.12293 Pa  hf 21681.128 W/m2  rho 2.98183e-07  va 5258.6750  floor 80000 back 160000 timed 341.77095442808746  met False
+        end   alt 103463.483 m  q 4.06395 Pa  hf 21374.37 W/m2  rho 2.93824e-07  va 5259.5082  floor 80000 back 160000 timed 341.77095442808746  met True
+        crossing fraction in the jettison step: {'hf': 66.97826253787865, 'q': -18581.227803815927, 'floor': -270.1330410830381, 'back': 654.3095614641683, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== angaraa5/leo/25 LSHFUV: steps 22118, end T+1500.95 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 urm1core             depletion  tI 330.770954  step [330.714744, 330.770954] frac 1  end-tI 0  (u_end-R)/flow 2.827e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 urm1            depletion  tI 201.857620  step [201.800000, 201.857620] frac 1  end-tI 0  (u_end-R)/flow -1.196e-14 s  cutoffTime-tI 0  evt-tI 0  delay 1  sepDue-(tI+d) 0  sepAct-(tI+d) -5.684e-14
+  cut   stage 1 urm2                 depletion  tI 761.283010  step [761.280954, 761.283010] frac 1  end-tI 0  (u_end-R)/flow -9.435e-15 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 urm1core                 t 330.770954  nearest step end 0
+  inst  startupEnd           stage 0 urm1core                 t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  throttleWithBoosters stage 0 urm1core                 t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 0.3], [17.7, 0.3]]  applied from step start - I: -1.776e-14
+  inst  depletion            boosters 0.0 urm1                t 201.857620  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  depletion            stage 1 urm2                     t 761.283010  nearest step end 0
+  inst  startupEnd           stage 1 urm2                     t 333.770954  nearest step end 0
+  inst  tailoffEnd           stage 1 urm2                     t 762.533010  nearest step end 0
+  inst  startupEnd           stage 2 brizm                    t 767.283010  nearest step end -9.095e-13
+  inst  tailoffEnd           stage 2 brizm                    t 1070.953010  nearest step end 0
+  inst  fairingTimed         sepAfterIgnition                 t 341.770954  nearest step end 0
+  fair  jettison T+341.7709544 (step from 341.5209544); first step end meeting the rule minus jettison step end (steps): None; jettison - timed 0
+        start alt 103376.944 m  q 4.12293 Pa  hf 21681.128 W/m2  rho 2.98183e-07  va 5258.6750  floor 80000 back 160000 timed 341.77095442808746  met False
+        end   alt 103463.483 m  q 4.06395 Pa  hf 21374.37 W/m2  rho 2.93824e-07  va 5259.5082  floor 80000 back 160000 timed 341.77095442808746  met True
+        crossing fraction in the jettison step: {'hf': 66.97826253787865, 'q': -18581.227803815927, 'floor': -270.1330410830381, 'back': 654.3095614641683, 'timed': 1}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 8; late by > 1e-9 s: 
+== falconheavy/leo/50 base: steps 4124, end T+1507.93 coast, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 core                 depletion  tI 215.014852  step [214.950000, 215.200000] frac 0.259407  end-tI 0.185148  (u_end-R)/flow -0.185148 s  cutoffTime-tI 0.185148  evt-tI -0.0648518  delay 3  sepDue-(tI+d) -0.0648518  sepAct-(tI+d) -0.0648518
+  cut   boosters 0.0 side            depletion  tI 161.625374  step [161.600000, 161.700000] frac 0.253744  end-tI 0.0746256  (u_end-R)/flow -0.0746256 s  cutoffTime-tI 0.0746256  evt-tI -0.0253744  delay 2  sepDue-(tI+d) -0.0253744  sepAct-(tI+d) -0.0253744
+  inst  depletion            stage 0 core                     t 215.014852  nearest step end -0.0648518
+  inst  startupEnd           stage 0 core                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 core                     t 216.450000  nearest step end 0
+  inst  throttleWithBoosters stage 0 core                     t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 1], [17.7, 0.55]]  applied from step start - I: 0.1
+  inst  depletion            boosters 0.0 side                t 161.625374  nearest step end -0.0253744
+  inst  tailoffEnd           boosters 0.0                     t 162.950000  nearest step end 0.05
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  startupEnd           stage 1 s2                       t 222.950000  nearest step end 0
+  inst  tailoffEnd           stage 1 s2                       t 537.930000  nearest step end 0
+  fair  jettison T+220.9500000 (step from 220.7000000); first step end meeting the rule minus jettison step end (steps): -1; jettison - timed -
+        start alt 119078.255 m  q 0.259726 Pa  hf 1125.1152 W/m2  rho 2.76811e-08  va 4331.9270  floor 80000 back 150000 timed None  met True
+        end   alt 119213.551 m  q 0.254898 Pa  hf 1104.1257 W/m2  rho 2.71702e-08  va 4331.6331  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': -0.47094096718046763, 'q': -227782.96111572543, 'floor': -288.83473504552114, 'back': 228.54844004975658, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== falconheavy/leo/50 LSHF: steps 4127, end T+1507.83 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 core                 depletion  tI 214.968900  step [214.947596, 214.968900] frac 1  end-tI 0  (u_end-R)/flow 5.951e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 side            depletion  tI 161.597596  step [161.565010, 161.597596] frac 1  end-tI 0  (u_end-R)/flow -1.346e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 core                     t 214.968900  nearest step end 0
+  inst  startupEnd           stage 0 core                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 core                     t 216.218900  nearest step end 0
+  inst  throttleWithBoosters stage 0 core                     t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 1], [17.7, 0.55]]  applied from step start - I: 0.1
+  inst  depletion            boosters 0.0 side                t 161.597596  nearest step end 0
+  inst  tailoffEnd           boosters 0.0                     t 162.847596  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  startupEnd           stage 1 s2                       t 222.968900  nearest step end 0
+  inst  tailoffEnd           stage 1 s2                       t 537.828900  nearest step end 0
+  fair  jettison T+220.5618552 (step from 220.5616788); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 119024.702 m  q 0.26189 Pa  hf 1135.0151 W/m2  rho 2.7886e-08  va 4333.9306  floor 80000 back 150000 timed None  met False
+        end   alt 119024.798 m  q 0.261887 Pa  hf 1135 W/m2  rho 2.78856e-08  va 4333.9304  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.9999481745394605, 'q': -316582389.2144828, 'floor': -408024.5913340304, 'back': 323863.6660225968, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== falconheavy/leo/50 LSHFU: steps 4127, end T+1507.83 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 core                 depletion  tI 214.968900  step [214.947596, 214.968900] frac 1  end-tI 0  (u_end-R)/flow 5.951e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 side            depletion  tI 161.597596  step [161.565010, 161.597596] frac 1  end-tI 0  (u_end-R)/flow -1.346e-14 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 core                     t 214.968900  nearest step end 0
+  inst  startupEnd           stage 0 core                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 core                     t 216.218900  nearest step end 0
+  inst  throttleWithBoosters stage 0 core                     t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 1], [17.7, 0.55]]  applied from step start - I: 0.1
+  inst  depletion            boosters 0.0 side                t 161.597596  nearest step end 0
+  inst  tailoffEnd           boosters 0.0                     t 162.847596  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  startupEnd           stage 1 s2                       t 222.968900  nearest step end 0
+  inst  tailoffEnd           stage 1 s2                       t 537.828900  nearest step end 0
+  fair  jettison T+220.5618552 (step from 220.5616788); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 119024.702 m  q 0.26189 Pa  hf 1135.0151 W/m2  rho 2.7886e-08  va 4333.9306  floor 80000 back 150000 timed None  met False
+        end   alt 119024.798 m  q 0.261887 Pa  hf 1135 W/m2  rho 2.78856e-08  va 4333.9304  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.9999481745394605, 'q': -316582389.2144828, 'floor': -408024.5913340304, 'back': 323863.6660225968, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== falconheavy/leo/50 LSHFV: steps 4126, end T+1507.85 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 core                 depletion  tI 215.009621  step [214.938393, 215.009621] frac 1  end-tI 0  (u_end-R)/flow -7.576e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 side            depletion  tI 161.588393  step [161.504548, 161.588393] frac 1  end-tI 0  (u_end-R)/flow 0 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 core                     t 215.009621  nearest step end 0
+  inst  startupEnd           stage 0 core                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 core                     t 216.259621  nearest step end 0
+  inst  throttleWithBoosters stage 0 core                     t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 0.55], [17.7, 0.55]]  applied from step start - I: -1.776e-14
+  inst  depletion            boosters 0.0 side                t 161.588393  nearest step end 0
+  inst  tailoffEnd           boosters 0.0                     t 162.838393  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  startupEnd           stage 1 s2                       t 223.009621  nearest step end 0
+  inst  tailoffEnd           stage 1 s2                       t 537.849621  nearest step end 0
+  fair  jettison T+220.6074704 (step from 220.6074703); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 119026.109 m  q 0.261871 Pa  hf 1135 W/m2  rho 2.78806e-08  va 4334.1911  floor 80000 back 150000 timed None  met False
+        end   alt 119026.109 m  q 0.261871 Pa  hf 1135 W/m2  rho 2.78806e-08  va 4334.1911  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.020741188572375325, 'q': -546700538682.76874, 'floor': -704588053.8186572, 'back': 559211110.171725, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== falconheavy/leo/50 LSHFUV: steps 4126, end T+1507.85 coast, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 core                 depletion  tI 215.009621  step [214.938393, 215.009621] frac 1  end-tI 0  (u_end-R)/flow -7.576e-15 s  cutoffTime-tI 0  evt-tI 0  delay 3  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   boosters 0.0 side            depletion  tI 161.588393  step [161.504548, 161.588393] frac 1  end-tI 0  (u_end-R)/flow 0 s  cutoffTime-tI 0  evt-tI 0  delay 2  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 core                     t 215.009621  nearest step end 0
+  inst  startupEnd           stage 0 core                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  tailoffEnd           stage 0 core                     t 216.259621  nearest step end 0
+  inst  throttleWithBoosters stage 0 core                     t 17.500000  nearest step end -1.776e-14  levels [[17.3, 1], [17.4, 1], [17.5, 1], [17.6, 0.55], [17.7, 0.55]]  applied from step start - I: -1.776e-14
+  inst  depletion            boosters 0.0 side                t 161.588393  nearest step end 0
+  inst  tailoffEnd           boosters 0.0                     t 162.838393  nearest step end 0
+  inst  startupEnd           boosters 0.0                     t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  startupEnd           stage 1 s2                       t 223.009621  nearest step end 0
+  inst  tailoffEnd           stage 1 s2                       t 537.849621  nearest step end 0
+  fair  jettison T+220.6074704 (step from 220.6074703); first step end meeting the rule minus jettison step end (steps): None; jettison - timed -
+        start alt 119026.109 m  q 0.261871 Pa  hf 1135 W/m2  rho 2.78806e-08  va 4334.1911  floor 80000 back 150000 timed None  met False
+        end   alt 119026.109 m  q 0.261871 Pa  hf 1135 W/m2  rho 2.78806e-08  va 4334.1911  floor 80000 back 150000 timed None  met True
+        crossing fraction in the jettison step: {'hf': 0.020741188572375325, 'q': -546700538682.76874, 'floor': -704588053.8186572, 'back': 559211110.171725, 'timed': None}
+        passed by checkFairing minus the state after the step (alt, q, rho, va): end [0, 0, 0, 0]  start [0, 0, 0, 0]
+  pending fired: 6; late by > 1e-9 s: 
+== apollo11 base: steps 5910, end T+699.84 orbit, liftoff 0.1, last prelaunch step end -1.879e-14
+  cut   stage 0 sic506               depletion  tI 161.471775  step [161.400000, 161.500000] frac 0.717751  end-tI 0.0282249  (u_end-R)/flow -0.0282249 s  cutoffTime-tI 0.0282249  evt-tI -0.0717751  delay 0.67  sepDue-(tI+d) -0.0717751  sepAct-(tI+d) -0.0717751
+  cut   stage 1 sii506               depletion  tI 548.059441  step [547.890000, 548.140000] frac 0.677762  end-tI 0.0805594  (u_end-R)/flow -0.0805594 s  cutoffTime-tI 0.0805594  evt-tI -0.169441  delay 0.78  sepDue-(tI+d) -0.169441  sepAct-(tI+d) -0.169441
+  inst  depletion            stage 0 sic506                   t 161.471775  nearest step end 0.0282249
+  inst  startupEnd           stage 0 sic506                   t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  engineEvent          stage 0 sic506 +137.7            t 135.200000  nearest step end -3.382e-12  applied from step start - I: -3.382e-12
+  inst  depletion            stage 1 sii506                   t 548.059441  nearest step end 0.0805594
+  inst  startupEnd           stage 1 sii506                   t 166.490000  nearest step end -5.684e-14
+  inst  engineEvent          stage 1 sii506 +294.9            t 460.390000  nearest step end -2.331e-12  applied from step start - I: -2.331e-12
+  inst  engineEvent          stage 1 sii506 +332.32           t 497.810000  nearest step end 0.08  applied from step start - I: 0.08
+  inst  jettison             stage 1 sii506 +26.58            t 192.070000  nearest step end 0.02  applied from step start - I: 0.02
+  inst  jettison             stage 1 sii506 +32.18            t 197.670000  nearest step end 0.02  applied from step start - I: 0.02
+  inst  startupEnd           stage 2 sivb506                  t 552.870000  nearest step end 0
+  inst  tailoffEnd           stage 2 sivb506                  t 699.690000  nearest step end -0.05
+  pending fired: 6; late by > 1e-9 s: 
+== apollo11 LSHF: steps 5909, end T+699.86 orbit, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 sic506               depletion  tI 161.471775  step [161.400000, 161.471775] frac 1  end-tI 0  (u_end-R)/flow -1.233e-14 s  cutoffTime-tI 0  evt-tI 0  delay 0.67  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 sii506               depletion  tI 548.158913  step [548.158913, 548.160598] frac 0  end-tI 0.00168449  (u_end-R)/flow -0.00168449 s  cutoffTime-tI 0.00168449  evt-tI 0.00168449  delay 0.78  sepDue-(tI+d) 0.00168449  sepAct-(tI+d) 0.00168449
+  inst  depletion            stage 0 sic506                   t 161.471775  nearest step end 0
+  inst  startupEnd           stage 0 sic506                   t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  engineEvent          stage 0 sic506 +137.7            t 135.200000  nearest step end -3.382e-12  applied from step start - I: -3.382e-12
+  inst  depletion            stage 1 sii506                   t 548.158913  nearest step end 0
+  inst  startupEnd           stage 1 sii506                   t 166.561775  nearest step end -5.684e-14
+  inst  engineEvent          stage 1 sii506 +294.9            t 460.461775  nearest step end 0  applied from step start - I: 0
+  inst  engineEvent          stage 1 sii506 +332.32           t 497.881775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +26.58            t 192.141775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +32.18            t 197.741775  nearest step end -3.126e-13  applied from step start - I: -3.126e-13
+  inst  startupEnd           stage 2 sivb506                  t 553.140598  nearest step end 0
+  inst  tailoffEnd           stage 2 sivb506                  t 699.860598  nearest step end 0
+  pending fired: 6; late by > 1e-9 s: 
+== apollo11 LSHFU: steps 5908, end T+699.86 orbit, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 sic506               depletion  tI 161.471775  step [161.400000, 161.471775] frac 1  end-tI 0  (u_end-R)/flow -1.233e-14 s  cutoffTime-tI 0  evt-tI 0  delay 0.67  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 sii506               depletion  tI 548.158913  step [548.131775, 548.158913] frac 1  end-tI 0  (u_end-R)/flow 4.849e-14 s  cutoffTime-tI 0  evt-tI 0  delay 0.78  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 sic506                   t 161.471775  nearest step end 0
+  inst  startupEnd           stage 0 sic506                   t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  engineEvent          stage 0 sic506 +137.7            t 135.200000  nearest step end -3.382e-12  applied from step start - I: -3.382e-12
+  inst  depletion            stage 1 sii506                   t 548.158913  nearest step end 0
+  inst  startupEnd           stage 1 sii506                   t 166.561775  nearest step end -5.684e-14
+  inst  engineEvent          stage 1 sii506 +294.9            t 460.461775  nearest step end 0  applied from step start - I: 0
+  inst  engineEvent          stage 1 sii506 +332.32           t 497.881775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +26.58            t 192.141775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +32.18            t 197.741775  nearest step end -3.126e-13  applied from step start - I: -3.126e-13
+  inst  startupEnd           stage 2 sivb506                  t 553.138913  nearest step end 0
+  inst  tailoffEnd           stage 2 sivb506                  t 699.858913  nearest step end 0
+  pending fired: 6; late by > 1e-9 s: 
+== apollo11 LSHFV: steps 5909, end T+699.86 orbit, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 sic506               depletion  tI 161.471775  step [161.400000, 161.471775] frac 1  end-tI 0  (u_end-R)/flow -1.233e-14 s  cutoffTime-tI 0  evt-tI 0  delay 0.67  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 sii506               depletion  tI 548.158913  step [548.158913, 548.160598] frac 0  end-tI 0.00168449  (u_end-R)/flow -0.00168449 s  cutoffTime-tI 0.00168449  evt-tI 0.00168449  delay 0.78  sepDue-(tI+d) 0.00168449  sepAct-(tI+d) 0.00168449
+  inst  depletion            stage 0 sic506                   t 161.471775  nearest step end 0
+  inst  startupEnd           stage 0 sic506                   t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  engineEvent          stage 0 sic506 +137.7            t 135.200000  nearest step end -3.382e-12  applied from step start - I: -3.382e-12
+  inst  depletion            stage 1 sii506                   t 548.158913  nearest step end 0
+  inst  startupEnd           stage 1 sii506                   t 166.561775  nearest step end -5.684e-14
+  inst  engineEvent          stage 1 sii506 +294.9            t 460.461775  nearest step end 0  applied from step start - I: 0
+  inst  engineEvent          stage 1 sii506 +332.32           t 497.881775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +26.58            t 192.141775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +32.18            t 197.741775  nearest step end -3.126e-13  applied from step start - I: -3.126e-13
+  inst  startupEnd           stage 2 sivb506                  t 553.140598  nearest step end 0
+  inst  tailoffEnd           stage 2 sivb506                  t 699.860598  nearest step end 0
+  pending fired: 6; late by > 1e-9 s: 
+== apollo11 LSHFUV: steps 5908, end T+699.86 orbit, liftoff -1.879e-14, last prelaunch step end -0.1
+  cut   stage 0 sic506               depletion  tI 161.471775  step [161.400000, 161.471775] frac 1  end-tI 0  (u_end-R)/flow -1.233e-14 s  cutoffTime-tI 0  evt-tI 0  delay 0.67  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  cut   stage 1 sii506               depletion  tI 548.158913  step [548.131775, 548.158913] frac 1  end-tI 0  (u_end-R)/flow 4.849e-14 s  cutoffTime-tI 0  evt-tI 0  delay 0.78  sepDue-(tI+d) 0  sepAct-(tI+d) 0
+  inst  depletion            stage 0 sic506                   t 161.471775  nearest step end 0
+  inst  startupEnd           stage 0 sic506                   t -1.500000  nearest step end 8.882e-16 (prelaunch)
+  inst  engineEvent          stage 0 sic506 +137.7            t 135.200000  nearest step end -3.382e-12  applied from step start - I: -3.382e-12
+  inst  depletion            stage 1 sii506                   t 548.158913  nearest step end 0
+  inst  startupEnd           stage 1 sii506                   t 166.561775  nearest step end -5.684e-14
+  inst  engineEvent          stage 1 sii506 +294.9            t 460.461775  nearest step end 0  applied from step start - I: 0
+  inst  engineEvent          stage 1 sii506 +332.32           t 497.881775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +26.58            t 192.141775  nearest step end 0  applied from step start - I: 0
+  inst  jettison             stage 1 sii506 +32.18            t 197.741775  nearest step end -3.126e-13  applied from step start - I: -3.126e-13
+  inst  startupEnd           stage 2 sivb506                  t 553.138913  nearest step end 0
+  inst  tailoffEnd           stage 2 sivb506                  t 699.858913  nearest step end 0
+  pending fired: 6; late by > 1e-9 s: 

@@ -1,0 +1,28 @@
+// Scratch probe (S20 W-L pre-check C, part B): when each row first crosses 86 km (|r| - R_EARTH, the altitude the
+// point-mass force reads), with the step that straddles it, flown as the sub-step case flies it (today's schedule).
+// Copy to tests/zz-pc-cross.test.ts with zz-probe-lib.ts; PROBE_OUT=cross.txt npx vitest run tests/zz-pc-cross.test.ts
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import { norm } from '../src/physics/vec3';
+import { R_EARTH } from '../src/physics/constants';
+import { configFor, setVariant } from './zz-probe-lib';
+
+describe('86 km', () => {
+  it('crossing times', () => {
+    for (const key of ['f9iss', 'ariane64/gto/50', 'vegac/sso/50']) {
+      setVariant('base'); __probe.k = 1; __probe.inside = false; __probe.sub = 1;
+      const sim = new Simulation(configFor(key), { headless: true });
+      const out: string[] = [];
+      let prev = norm(sim.state.r) - R_EARTH, t0 = sim.state.t;
+      while (!sim.done && sim.state.t < 520) {
+        t0 = sim.state.t;
+        sim.step(sim.suggestedDt());
+        const h = norm(sim.state.r) - R_EARTH;
+        if ((prev - 86e3) * (h - 86e3) < 0 || h === 86e3) out.push(`${h > prev ? 'up' : 'down'} in the step [${t0.toFixed(4)}, ${sim.state.t.toFixed(4)}] s (${(prev / 1e3).toFixed(3)} -> ${(h / 1e3).toFixed(3)} km), status ${sim.state.status}`);
+        prev = h;
+      }
+      appendFileSync(process.env.PROBE_OUT!, `${key}: ${out.length ? out.join('; ') : 'no crossing'} to T+520 s\n`);
+    }
+  });
+});

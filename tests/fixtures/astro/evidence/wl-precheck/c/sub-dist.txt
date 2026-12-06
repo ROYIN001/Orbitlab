@@ -1,0 +1,11 @@
+Per row, over every alignment run (base, H, LSHF*, O1-O7, Y01-Y19), without and with the 86 km step:
+max e1, max e8 (m) at T+120/300/500; min e1 at T+500; min e1/e8; F9's min e2/e4 and e4/e8 at T+120; count of alignments
+  ariane64/gto/50  J    n=31  max e1 2.631e-02 (JY07 T+500), max e8 4.765e-04, min e1@500 2.351e-04, min e1/e8 1.74; e1 > 1 cm at 16 of 93 checkpoints
+  ariane64/gto/50  held-force break min e1 61.9 m (every checkpoint)
+  ariane64/gto/50  noJ  n=28  max e1 2.609e-02 (Y07 T+500), max e8 4.286e-04, min e1@500 4.561e-04, min e1/e8 1.74; e1 > 1 cm at 16 of 84 checkpoints
+  f9iss            J    n=31  max e1 5.166e-03 (JY03 T+500), max e8 8.070e-05, min e1@500 2.830e-05, min e1/e8 0.62, T+120 min e2/e4 0.41 min e4/e8 0.21 (plan's ratios fail at 30 of 31); e1 > 1 cm at 0 of 93 checkpoints
+  f9iss            held-force break min e1 39 m (every checkpoint)
+  f9iss            noJ  n=35  max e1 5.392e-03 (Y03 T+500), max e8 7.301e-05, min e1@500 2.407e-04, min e1/e8 38.27, T+120 min e2/e4 0.41 min e4/e8 0.21 (plan's ratios fail at 31 of 35); e1 > 1 cm at 0 of 105 checkpoints
+  vegac/sso/50     J    n=31  max e1 1.152e-02 (JY04 T+500), max e8 1.457e-04, min e1@500 1.417e-04, min e1/e8 1.13; e1 > 1 cm at 1 of 93 checkpoints
+  vegac/sso/50     held-force break min e1 47.2 m (every checkpoint)
+  vegac/sso/50     noJ  n=28  max e1 1.138e-02 (Y04 T+500), max e8 1.377e-04, min e1@500 2.389e-04, min e1/e8 1.41; e1 > 1 cm at 1 of 84 checkpoints
