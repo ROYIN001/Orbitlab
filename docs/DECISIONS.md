@@ -965,6 +965,7 @@ In the session that plans W-L (`session_01TKnZLKH22xpWrjXXsFais6`). The bounds o
 | Date | Question | Answer | Where it lands |
 |---|---|---|---|
 | 2026-12-06 | "28. whether Task 3 (k) also takes U (the depletion sensor missing a landed boundary by rounding; moves no fleet row) and V (the strap-on throttle step a step late; no gate verdict flips, `angaraa5/leo/25`'s insertion apogee 509 → 812 km) / ก. both (recommended) / ข. U only / ค. neither" | "ก" | S20-WL §6, Task 3 (k): U and V with S, L, H and F; Task 1's events case (E1b, E2) checks them; (k)'s prediction from pre-check C's LSHFUV. |
+| 2026-12-06 | "29. whether to dispatch W-L (the plan merged as records by #292 and #303; every bound pre-checked; seven readers), with the author's calls of §6 as written (the site table; density only from NRLMSISE-00; `OMEGA_EARTH` for every rate; the vehicle's predictors keep their own drag; radial frames off 2.ก's list stay radial; NRLMSISE-00 moves into the base; ellipsoidal heights; the table's last values held; ×3 on each measure; `TABLE_DATA` on the page; the height rule; Apollo's frame kept; (k) last, its landings for the point mass only) and the held-out set (the validation timelines and Falcon 9 webcast rows) / ก. dispatch as planned (recommended) / ข. change some calls first / ค. not yet" | "ก" | W-L dispatched: `claude/s20-wl` from main `ef375870` with `claude/pd-r41-s1`'s two commits rebased (Task 0, item 2); the reference author's checks on `claude/s20-wl-checks`. |
 
 ## Follow-through at GK1 (S08 §08.6)
 
