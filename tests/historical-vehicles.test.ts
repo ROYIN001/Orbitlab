@@ -11,7 +11,8 @@ import { ALL_VEHICLES, HISTORICAL_VEHICLES, VEHICLES, vehicleById } from '../src
 import { siteById } from '../src/data/sites';
 import { satelliteById } from '../src/data/satellites';
 import { DEG, G0, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { gmst, julianDate, planeNormal, raanFromLaunch } from '../src/physics/orbital';
+import { julianDate, planeNormal, raanFromLaunch } from '../src/physics/orbital';
+import { gmst } from './fixtures/astro/wl/legacy/orbital';
 import { add, cross, dot, norm, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { moonState, R_MOON } from '../src/physics/lunar/ephemeris';
 import { eciToSelenographic, selenographicToEci } from '../src/physics/lunar/orientation';

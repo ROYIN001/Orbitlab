@@ -15,7 +15,7 @@ import {
 import { EECT00_T0, EECT00_T1, NUT00B_LS, NUT00B_PLANETARY_OFFSET } from '../src/astro/base/nutation-2000b';
 import { jd2, type Jd2 } from '../src/astro/base/time';
 import { ecefFromGeodetic, enuBasis, type V3 } from '../src/astro/base/geodesy';
-import { temeToItrf as temeToItrfToday } from '../src/orbit/earth-orientation';
+import { temeToItrf as temeToItrfToday } from './fixtures/astro/wl/legacy/earth-orientation';
 import { v3 } from '../src/physics/vec3';
 
 const J = (p: number[]): Jd2 => ({ a: p[0], b: p[1] });

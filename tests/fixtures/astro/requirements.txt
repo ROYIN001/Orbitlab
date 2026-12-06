@@ -4,3 +4,4 @@ skyfield==1.55
 sgp4==2.27
 jplephem==2.24
 mpmath==1.4.1
+scipy==1.18.1

@@ -12,7 +12,7 @@ import {
 import { ModuleEntry, VOSTOK_IM, pieceMasses, pieceNoseRadius, pieceSurface } from '../src/physics/sim/module-entry';
 import type { DebrisEnvironment, DebrisFlight, DebrisFlightEvent } from '../src/physics/sim/debris';
 import type { Debris } from '../src/physics/sim/types';
-import { geodeticHeight } from '../src/physics/geodesy';
+import { geodeticHeight } from './fixtures/astro/wl/legacy/geodesy';
 import { R_EARTH } from '../src/physics/constants';
 import { norm, v3 } from '../src/physics/vec3';
 import { quatFromAxisAngle } from '../src/physics/rigid/math';

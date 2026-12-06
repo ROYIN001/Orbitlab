@@ -1,0 +1,209 @@
+/**
+ * W-L's probe for Task 3 (plan S20-WL, Task 1, "The reference author's other checks"; Task 3, the groups' hand-offs and
+ * "Then", item 2): each group's figures, and the flying time.
+ *
+ *   - the fleet: the 27 point-mass rows of tests/d01-fleet-fingerprint.test.ts, flown by tests/fleet-harness.ts's
+ *     `flyCase` as that test flies them, with the fingerprint, the end state's osculating apsides, inclination and node,
+ *     the physical apsides (`physicalApsides` of the tree, called with the flight's `earth` and clock where the tree's
+ *     signature takes them), the harness's verdict (`acceptanceFailures`), the cut-offs, Δv left, max-Q, and each debris
+ *     piece's outcome, where and when it came down, or its height and perigee if still up;
+ *   - the placement test's three recorded flights (src/lessons/assessment/flights.ts, `DATASET_SPECS`), flown as
+ *     src/lessons/assessment/record.ts flies them, against the stored series of src/lessons/assessment/flights.json;
+ *   - the point-mass worked solutions of the lesson packs (as tests/lesson-packs.test.ts flies them: B1 to R2);
+ *   - Apollo 11 as the watch mission flies it, point mass, from the pad to the entry interface;
+ *   - three six-DOF flights, `falcon9/leo/50`, `ariane64/gto/50` and `vegac/sso/50`, timed only.
+ * Time: the probe's own `performance.now()` around each flight (flights 4d and air section 4's way), in WL_ROUNDS rounds
+ * (default 3) through every part in turn; the fleet's figure is the median of the rounds' sums over its 27 rows, the
+ * others are reported each on its own (the median of the rounds). The figures are taken from the first round; each
+ * later round's fingerprints are compared with it (a flight that is not deterministic is reported, not hidden).
+ *
+ * It reads only what each tree exposes: where a signature changes in W-L (the physical apsides take `earth` and the
+ * flight time from group (c)), it asks the tree which one it has. Copy it into tests/ of the tree to measure and run it
+ * alone, one worker, the base commit and the head on one machine:
+ *   cp tests/fixtures/astro/evidence/wl-time/flights.test.ts.txt tests/wl-time-flights.test.ts
+ *   WL_OUT=/path/out.json npx vitest run tests/wl-time-flights.test.ts --maxWorkers=1; rm tests/wl-time-flights.test.ts
+ * WL_PARTS (comma-separated: fleet, placement, lessons, apollo, sixdof; default all) and WL_ROUNDS narrow a run.
+ * Read only: it changes nothing the flight does. Evidence, not a test: it asserts nothing.
+ */
+import { it } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase, acceptanceFailures, insertionTime } from './fleet-harness';
+import { FingerprintSampler } from './flex-golden-harness';
+import { Simulation } from '../src/physics/simulation';
+import { elementsFromState } from '../src/physics/orbital';
+import * as prediction from '../src/physics/rigid/orbit-prediction';
+import { RAD, R_EARTH } from '../src/physics/constants';
+import { DATASET_SPECS, resampleTelemetry } from '../src/lessons/assessment/flights';
+import { launchWindows } from '../src/physics/mission';
+import { siteById } from '../src/data/sites';
+import { lessonConfig } from '../src/lessons/config';
+import { flightEnded } from '../src/lessons/grader';
+import { BUNDLED_PACKS, packLessons, packPath, readPackText } from '../src/lessons/packs';
+import { isFlightLesson, type Lesson } from '../src/lessons/types';
+import type { MissionState } from '../src/config/mission-file';
+import { guidanceForVehicle } from '../src/physics/defaults';
+import { vehicleById } from '../src/data/vehicles';
+import { watchMissionSettings } from '../src/ui/watch-missions';
+import type { Vec3 } from '../src/physics/vec3';
+
+const PARTS = new Set((process.env.WL_PARTS ?? 'fleet,placement,lessons,apollo,sixdof').split(','));
+const ROUNDS = Number(process.env.WL_ROUNDS ?? 3);
+const D01 = Object.fromEntries([...readFileSync(new URL('./d01-fleet-fingerprint.test.ts', import.meta.url), 'utf8')
+  .matchAll(/^  '([a-z0-9]+\/[a-z]+\/\d+)': '([0-9a-f]{16})',$/gm)].map((m) => [m[1], m[2]])) as Record<string, string>;
+const CUT = ['evt.meco', 'evt.seco', 'evt.parkingOrbit', 'evt.targetOrbit', 'evt.offTargetOrbit', 'evt.burnComplete', 'evt.kickCutoff'];
+const SIXDOF = ['falcon9/leo/50', 'ariane64/gto/50', 'vegac/sso/50'];
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[(s.length - 1) >> 1] : NaN; };
+
+/** The physical apsides of the tree: `physicalApsides(earth, s, t0)` from group (c), `physicalApsides(s)` before it. */
+function physical(sim: Simulation, r: Vec3, v: Vec3): { pe: number; ap: number } | null {
+  const f = prediction.physicalApsides as unknown as (...a: unknown[]) => { periapsisAlt: number; apoapsisAlt: number } | null;
+  const earth = (sim as unknown as { earth?: unknown }).earth;
+  try {
+    const p = earth !== undefined ? f(earth, { r, v }, sim.state.t) : f({ r, v });
+    return p ? { pe: p.periapsisAlt, ap: p.apoapsisAlt } : null;
+  } catch (e) { return null; }
+}
+
+function numbers(sim: Simulation) {
+  const el = elementsFromState(sim.state.r, sim.state.v);
+  const phys = el.e < 1 && el.periapsisAlt > 120e3 ? physical(sim, sim.state.r, sim.state.v) : null;
+  const prop = sim.vehicle.stages.filter((st) => st.attached && !st.spec.isSpacecraft).reduce((m, st) => m + st.propellant, 0);
+  const target = sim.events.find((e) => e.key === 'evt.targetOrbit' || e.key === 'evt.offTargetOrbit');
+  return {
+    status: sim.state.status, t: sim.state.t, pe: el.periapsisAlt, ap: el.apoapsisAlt, physPe: phys?.pe ?? null, physAp: phys?.ap ?? null,
+    i: el.i * RAD, raan: el.raan * RAD, propLeft: prop, dvLeft: sim.vehicle.deltaVRemaining(), maxQ: sim.state.maxQ.value, maxQt: sim.state.maxQ.t,
+    cutoffs: sim.events.filter((e) => CUT.includes(e.key)).map((e) => [e.key, e.t]),
+    target: target ? { key: target.key, ...target.params } : null,
+    special: sim.events.filter((e) => /reentry|burnedUp|BurnedUp|breakUp|structuralFailure|offTarget|Unsolved|vehicleLost|impact/.test(e.key)).map((e) => [e.key, e.t, e.params ?? null]),
+    events: sim.events.length,
+  };
+}
+
+function debrisOf(sim: Simulation) {
+  return sim.debris.map((d) => {
+    const alt = Math.hypot(d.r.x, d.r.y, d.r.z) - R_EARTH;
+    let pe: number | null = null;
+    if (d.alive) { const el = elementsFromState(d.r, d.v); pe = el.e < 1 ? el.periapsisAlt : null; }
+    return { id: d.id, name: d.name, outcome: d.outcome ?? null, alive: d.alive, createdAt: d.createdAt,
+      impact: d.impact ? { lat: d.impact.lat, lon: d.impact.lon, t: d.impact.t ?? null } : null, alt, pe };
+  });
+}
+
+it('W-L time and figures probe', { timeout: 6 * 3_600_000 }, async () => {
+  const cases = allCases();
+  const out: Record<string, unknown> = { rounds: ROUNDS, parts: [...PARTS], node: process.version };
+  const fleetSums: number[] = [];
+  const fleet: Record<string, { figures?: unknown; hash: string[]; ms: number[] }> = {};
+  const others: Record<string, { figures?: unknown; ms: number[]; hash?: string[] }> = {};
+  const other = (k: string) => (others[k] ??= { ms: [] });
+
+  for (let round = 0; round < ROUNDS; round++) {
+    if (PARTS.has('fleet')) {
+      let sum = 0;
+      for (const key of Object.keys(D01)) {
+        const c = cases.find((x) => caseKey(x) === key)!;
+        const sampler = new FingerprintSampler((sim) => [sim.state.t, sim.state.r, sim.state.v]);
+        const t0 = performance.now();
+        const sim = flyCase(c, 'cubesats', undefined, (s) => sampler.observe(s));
+        const ms = performance.now() - t0;
+        sum += ms;
+        const hash = await sampler.digest(sim);
+        const row = (fleet[key] ??= { hash: [], ms: [] });
+        row.hash.push(hash); row.ms.push(ms);
+        if (round === 0) {
+          row.figures = { ...numbers(sim), recorded: D01[key], same: hash === D01[key], fails: acceptanceFailures(sim, c),
+            insertion: insertionTime(sim), launch: sim.cfg.launchTime.toISOString(),
+            targetRaan: sim.plan.target.raan === null ? null : sim.plan.target.raan * RAD, debris: debrisOf(sim) };
+        }
+      }
+      fleetSums.push(sum);
+    }
+    if (PARTS.has('placement')) {
+      const stored = JSON.parse(readFileSync(new URL('../src/lessons/assessment/flights.json', import.meta.url), 'utf8'));
+      for (const [id, spec] of Object.entries(DATASET_SPECS)) {
+        const t0 = performance.now();
+        const sim = new Simulation(spec.cfg(), { headless: true });
+        let guard = 0;
+        while (sim.state.t < spec.until && !sim.done && sim.state.status !== 'landed' && guard++ < 2_000_000) sim.step(sim.suggestedDt());
+        const o = other(`placement:${id}`);
+        o.ms.push(performance.now() - t0);
+        if (round === 0) {
+          const { t, series } = resampleTelemetry(sim.telemetry, spec.until, spec.step, spec.series);
+          const maxDiff: Record<string, number> = {}, at: Record<string, number> = {};
+          for (const k of Object.keys(series)) {
+            const a = series[k as keyof typeof series]!, b = stored[id].series[k] as number[];
+            let m = 0, w = -1;
+            for (let j = 0; j < Math.min(a.length, b.length); j++) if (Math.abs(a[j] - b[j]) > m) { m = Math.abs(a[j] - b[j]); w = t[j]; }
+            maxDiff[k] = a.length === b.length ? m : NaN; at[k] = w;
+          }
+          o.figures = { ...numbers(sim), samples: t.length, storedSamples: stored[id].t.length, maxDiff, maxDiffAt: at };
+        }
+      }
+    }
+    if (PARTS.has('lessons')) {
+      const files = import.meta.glob('../public/lessons/packs/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+      const packs = BUNDLED_PACKS.map((id) => readPackText(files[`../public/${packPath(id)}`], packPath(id))!);
+      const lesson = (id: string): Lesson => packLessons(packs).find((x) => x.id === id)!;
+      const nextWindow = (s: MissionState) => { s.launchTime = launchWindows(s.orbit, siteById(s.siteId), s.launchTime, 1)[0].time; };
+      const runs: [string, string, ((s: MissionState) => void) | undefined][] = [
+        ['B1', 'ipst-b-forces', undefined], ['B2', 'ipst-b-falling-around', undefined], ['A1', 'ipst-a-kepler3', undefined],
+        ['A2 solved', 'ipst-a-sun-clock', nextWindow], ['A2 wrong', 'ipst-a-sun-clock', undefined], ['P1', 'ipst-p-geo', undefined],
+        ['P2', 'ipst-p-starlink', undefined], ['R1 solved', 'rtaf-napa1-sso', nextWindow], ['R1 wrong', 'rtaf-napa1-sso', undefined], ['R2', 'rtaf-elements', undefined],
+      ];
+      for (const [name, id, edit] of runs) {
+        const l = lesson(id);
+        if (!isFlightLesson(l)) throw new Error(id);
+        const t0 = performance.now();
+        const sim = new Simulation(lessonConfig(l.mission, edit), { headless: true });
+        let guard = 0;
+        while (!flightEnded(l, sim) && !sim.done && sim.state.t < 200_000 && guard++ < 5_000_000) sim.step(sim.suggestedDt());
+        const o = other(`lesson:${name}`);
+        o.ms.push(performance.now() - t0);
+        if (round === 0) o.figures = numbers(sim);
+      }
+    }
+    if (PARTS.has('apollo')) {
+      const s = watchMissionSettings('apollo11');
+      const t0 = performance.now();
+      const sim = new Simulation({
+        vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, launchTime: s.launchTime, padId: s.padId,
+        payloadMassOverride: s.payloadMass, guidance: guidanceForVehicle(vehicleById(s.vehicleId), undefined, 'pointMass'), guidanceResolved: true,
+        failure: s.failure, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 },
+      }, { headless: true });
+      let tli = NaN, failed = '';
+      for (;;) {
+        if (sim.isFailed() || sim.state.t > 800_000) { failed = `t ${sim.state.t}, failed ${sim.isFailed()}`; break; }
+        const before = sim.events.length;
+        sim.step(sim.suggestedDt());
+        if (Number.isNaN(tli) && sim.apollo.phase === 'tli') tli = sim.state.t;
+        if (sim.events.slice(before).some((e) => e.key === 'evt.entryInterface')) break;
+      }
+      const o = other('apollo11');
+      o.ms.push(performance.now() - t0);
+      if (round === 0) {
+        const entry = sim.events.find((e) => e.key === 'evt.entryInterface');
+        const { r, v } = sim.state;
+        o.figures = { failed, tli, entry: entry?.t ?? null, entryParams: entry?.params ?? null, endState: [sim.state.t, r.x, r.y, r.z, v.x, v.y, v.z],
+          events: sim.events.map((e) => [e.key, e.t]) };
+      }
+    }
+    if (PARTS.has('sixdof')) {
+      for (const key of SIXDOF) {
+        const c = cases.find((x) => caseKey(x) === key)!;
+        const t0 = performance.now();
+        const sim = flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 });
+        const o = other(`sixdof:${key}`);
+        o.ms.push(performance.now() - t0);
+        if (round === 0) o.figures = { status: sim.state.status, t: sim.state.t, fails: acceptanceFailures(sim, c) };
+      }
+    }
+  }
+
+  out.fleet = {
+    msPerRound: fleetSums, medianMs: median(fleetSums),
+    deterministic: Object.values(fleet).every((r) => r.hash.every((h) => h === r.hash[0])),
+    rows: Object.fromEntries(Object.entries(fleet).map(([k, r]) => [k, { ...(r.figures as object), hash: r.hash[0], hashes: r.hash, ms: r.ms }])),
+  };
+  out.others = Object.fromEntries(Object.entries(others).map(([k, o]) => [k, { ...(o.figures as object), ms: o.ms, medianMs: median(o.ms) }]));
+  writeFileSync(process.env.WL_OUT ?? 'wl-time-flights.json', `${JSON.stringify(out, null, 1)}\n`);
+});

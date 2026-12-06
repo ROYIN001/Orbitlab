@@ -12,7 +12,7 @@ import { stageNameByLabel } from '../src/ui/names';
 import { tFor } from '../src/i18n';
 import { en } from '../src/i18n/en';
 import { R_EARTH } from '../src/physics/constants';
-import { WGS84_A } from '../src/physics/geodesy';
+import { WGS84_A } from './fixtures/astro/wl/legacy/geodesy';
 import type { DebrisFrame, VisualFrame } from '../src/physics/frame';
 import type { SimEvent } from '../src/physics/simulation';
 

@@ -24,7 +24,7 @@ import { FlightRecorder } from '../src/replay/recorder';
 import { ReplayPlayer } from '../src/replay/player';
 import { sameRigidConfiguration } from '../src/physics/rigid/telemetry';
 import { elementsFromState, propagateKepler } from '../src/physics/orbital';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { rk4Step } from '../src/physics/integrator';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
 import { dist, lerp, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';

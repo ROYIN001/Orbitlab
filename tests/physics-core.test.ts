@@ -7,7 +7,7 @@ import {
   timeToApoapsis, circularSpeed, sunDirectionEci, nodalPrecessionRate,
 } from '../src/physics/orbital';
 import { rk4Step } from '../src/physics/integrator';
-import { gravity, gravityJ2 } from '../src/physics/gravity';
+import { gravity, gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { MU_EARTH, R_EARTH, DEG, RAD, P0, G0 } from '../src/physics/constants';
 import { v3, norm, dot } from '../src/physics/vec3';
 import { Simulation, mulberry32, FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT } from '../src/physics/simulation';

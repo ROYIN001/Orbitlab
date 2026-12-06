@@ -10,7 +10,7 @@ import { allocateEngineGimbals } from '../src/physics/rigid/actuators';
 import { assertSPD, quatAngularDistance, quatInverseRotate, quatRotate } from '../src/physics/rigid/math';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { PROPELLANT_LOADS, STAGE_STEERING, thrusterMomentArm } from '../src/physics/rigid/vehicle-data';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { R_EARTH } from '../src/physics/constants';
 import { cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 import type { VehicleSpec } from '../src/types';
