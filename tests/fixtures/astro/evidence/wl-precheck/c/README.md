@@ -54,8 +54,8 @@ Every run below is made from `<S>/tree`.
 | `cross-B.txt` | B | `PROBE_OUT=<S>/out/cross-B.txt npx vitest run tests/zz-pc-cross.test.ts` |
 | `conv-sub-B.txt`, `conv-sub-B.log`, `conv-sub-B-tables.txt` | B | `PROBE_OUT=<S>/out/conv-sub-B.txt PROBE_CASES=f9iss,ariane64/gto/50,vegac/sso/50 PROBE_VARIANTS=base,J,Z,JZ PROBE_HARNESS=sub PROBE_KS=1,2,4,8,16,32,64 PROBE_TIMES=60,120,300,500 npx vitest run tests/zz-conv.test.ts`, then the same with `PROBE_VARIANTS=LSHFUV,LSHFUVJ` appended; `python3 conv_tables.py conv-sub-B.txt` |
 | `conv-sub-B2.txt`, `.log`, `-tables.txt` | B | the same, `PROBE_CASES=f9iss PROBE_VARIANTS=H,L,S,F,LSHF,LSHFU,LSHFV` |
-| `conv-sub-B3.txt`, `.log` | B | the same, three rows, `PROBE_KS=1,2,4,8,64 PROBE_TIMES=120,300,500 PROBE_VARIANTS=O1,...,O7,JO1,...,JO7,HJ,LSHFUVJO2,LSHFUVJO5` |
-| `conv-sub-B4.txt`, `.log` | B | the same, `PROBE_VARIANTS=Y01,...,Y19,JY01,...,JY19` |
+| `conv-sub-B3.txt`, `.log` | B | the same, three rows, `PROBE_KS=1,2,4,8,64 PROBE_TIMES=120,300,500 PROBE_VARIANTS=O1,O2,O3,O4,O5,O6,O7,JO1,JO2,JO3,JO4,JO5,JO6,JO7,HJ,LSHFUVJO2,LSHFUVJO5` |
+| `conv-sub-B4.txt`, `.log` | B | the same, `PROBE_VARIANTS=Y01,Y02,Y03,Y04,Y05,Y06,Y07,Y08,Y09,Y10,Y11,Y12,Y13,Y14,Y15,Y16,Y17,Y18,Y19,JY01,JY02,JY03,JY04,JY05,JY06,JY07,JY08,JY09,JY10,JY11,JY12,JY13,JY14,JY15,JY16,JY17,JY18,JY19` |
 | `conv-sub-B-timing.txt`, `.log` | B (timing) | the same, `PROBE_VARIANTS=base,base,base PROBE_KS=1,2,4,8,64 PROBE_TIMES=120,300,500` (three rounds) |
 | `sub-bounds.txt` | B | `python3 sub_bounds.py conv-sub-B.txt conv-sub-B2.txt conv-sub-B3.txt conv-sub-B4.txt` |
 | `sub-dist.txt` | B | `python3 sub_dist.py conv-sub-B.txt conv-sub-B2.txt conv-sub-B3.txt conv-sub-B4.txt` |

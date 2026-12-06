@@ -1,0 +1,33 @@
+// Scratch probe (S20 W-L pre-check C, part A iii): the hold-down release per step divisor k, under the convergence
+// test's loop (`test`: every step, prelaunch included, sim.step(suggestedDt() / k)), and under a capped loop (`cap`:
+// sim.step(min(suggestedDt(), 0.1 / k)), which never divides a clamped step). Variants: base, LSHF, and W (the event
+// clamps' 1e-4 s threshold lowered to 1e-10 s). Copy to tests/zz-pc-liftoff.test.ts with zz-probe-lib.ts;
+//   PROBE_OUT=liftoff.txt npx vitest run tests/zz-pc-liftoff.test.ts
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import { configFor, setVariant } from './zz-probe-lib';
+
+describe('liftoff', () => {
+  it('release time by k', () => {
+    for (const key of (process.env.PROBE_CASES ?? 'f9iss').split(',')) for (const variant of (process.env.PROBE_VARIANTS ?? 'base').split(',')) for (const harness of ['test', 'cap']) {
+      const cells: string[] = [];
+      for (const k of [1, 2, 4, 8, 64]) {
+        setVariant(variant);
+        __probe.k = 1; __probe.inside = false; __probe.sub = 1;
+        const sim = new Simulation(configFor(key), { headless: true });
+        let last = 0, steps = 0;
+        while (!sim.state.liftoff && sim.state.t < 5) {
+          last = sim.state.t;
+          sim.step(harness === 'test' ? sim.suggestedDt() / k : Math.min(sim.suggestedDt(), 0.1 / k));
+          steps++;
+        }
+        const lift = sim.events.find((e) => e.key === 'evt.liftoff')?.t;
+        const liftAct = sim.events.findIndex((e) => e.key === 'evt.liftoff');
+        cells.push(`k=${k}: release ${lift?.toExponential(4)} (step end before ${last.toExponential(4)}, ${steps} steps)`);
+        void liftAct;
+      }
+      appendFileSync(process.env.PROBE_OUT!, `${key} ${variant} ${harness}: ${cells.join('; ')}\n`);
+    }
+  });
+});

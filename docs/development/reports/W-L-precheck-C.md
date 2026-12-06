@@ -10,7 +10,7 @@
 
 ## In short
 
-- **The events case can be made exact and implementation-independent.** Five assertions (E1 to E5 below) fail today's code on every row, pass the four fixes on every row with margins of 10 to 10⁵, and catch each of the plan's deliberate breaks.
+- **The events case can be made exact and implementation-independent.** Five assertions (E1 to E5 below) fail today's code on every row, pass the four fixes with the two more found here (LSHF with U and V) on every row with margins of 10 to 10⁵, and catch each of the plan's deliberate breaks. LSHF alone fails E1b on Angara and Falcon Heavy (V) and E2 and E3 on AS-506 (U). (Corrected after the independent review: this sentence first said "the four fixes".)
 - **Two more defects of the same family.** Neither is in S, L, H or F as written.
   - **The depletion sensor can miss a landed boundary by rounding.** On Apollo 11's S-II, LSHF's split ends the step on the boundary, the sensor does not trip, and the cut-off comes one step later (1.7e-3 s). A slack of flow × 1e-6 s in the sensor fixes it (U). U changes no fleet row.
   - **The strap-on throttle step is applied one step late.** `throttleWithBoosters` tests `t − ignitionTime > 20` at the step start, so a step that starts exactly at 20 s is flown unclamped. Angara and Falcon Heavy apply it at T+17.6 s, not 17.5 s, under both today's code and LSHF. The 0.1 s grid already lands the instant, so "within 1e-6 s of a step end" cannot see this. `>= 20 − 1e-9` fixes it (V). V flips no gate verdict, but it moves `angaraa5/leo/25`'s insertion apogee by 303 km (509 to 812 km).
@@ -76,7 +76,7 @@ The strict `t − ignitionTime > 20` (`vehicle.ts:611-613`, `:807`) is read at t
 
 `t_d = t_end + (u1 − tailoffReserve(e, flow)) / flow`
 
-This is the same as `t_start + (u0 − R)/flow`. The details that make it exact:
+This is the same as `t_start + (u0 − R)/flow` unless `consume` clamps the propellant at burnout; the probe computes the `u0` form, which is the split's own arithmetic and gives exactly 0 under the fixes (the `u1` form gives up to 5.3e-14 s). The details that make it exact:
 - For a core, `flow = VehicleModel.enginesRunning(st) × engineMassFlow(st.spec.engine) × st.level`. `st.level` is read after the step. `st.spec` is the live one: S-II's mixture shift replaces `spec.engine`.
 - For a strap-on group, `flow = b.spec.engine.count × engineMassFlow(b.spec.engine) × b.level`. This is per booster, as `b.propellant` is.
 - `u` comes from `usablePropellant` or `usableBoosterPropellant`.
