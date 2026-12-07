@@ -17,15 +17,24 @@ import { brakeImpulse, leadAngle, planRendezvous } from '../src/physics/rendezvo
 import { AIM_POINT, APPROACH, PROFILES, PROFILE_IDS, type RendezvousProfileId } from '../src/physics/rendezvous/profiles';
 import { PORTS, PORT_IDS, TARGET_OFFSET, targetOffset, type PortId } from '../src/physics/rendezvous/ports';
 import { STATION_RADIUS, circularState, toLvlh, type PointState } from '../src/physics/rendezvous/station';
-import { apsisImpulse, coastJ2, interceptImpulse } from '../src/physics/rendezvous/targeting';
+import { apsisImpulse, coast, interceptImpulse } from '../src/physics/rendezvous/targeting';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { validateConfigInput } from '../src/config/validation';
 import { watchMissionSettings } from '../src/ui/watch-missions';
 import { flightEnding, watchBeat } from '../src/ui/watch-logic';
 import { niceSpan } from '../src/ui/rendezvous-plot';
 import { captureFrame } from '../src/physics/frame';
-import { elementsFromState } from '../src/physics/orbital';
+import { elementsFromState, julianDate } from '../src/physics/orbital';
 import { quatInverseRotate } from '../src/physics/rigid/math';
 import type { MissionConfig } from '../src/types';
+
+/**
+ * The synthetic separation has no date of its own: it is flown in the flight's Earth at the fleet's lift-off,
+ * 2026-09-15 12:00 UTC (plan S20-WL, the interface), at T+530 s, where these plans put it.
+ */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
+const T_SEP = 530;
 
 /** A 200 × 242 km orbit at 51.64°, at perigee: where Soyuz MS separates. */
 function separation(): PointState {
@@ -55,7 +64,7 @@ const at = (sim: Simulation, key: string) => sim.events.find((e) => e.key === ke
 describe('the plan', () => {
   it.each(PROFILE_IDS)('%s: phases the station inside the flown window and arrives at the aim point', (id) => {
     const s0 = separation();
-    const plan = planRendezvous(id, 530, s0, STATION_RADIUS);
+    const plan = planRendezvous(EARTH, id, 530, s0, STATION_RADIUS);
     const lead = leadAngle(s0, plan.station.at(530)) / DEG;
     // lozga.livejournal.com, Roscosmos; SoyCOM's 240°–30° for the two-day
     if (id === 'twoOrbit') expect(lead).toBeGreaterThan(8), expect(lead).toBeLessThan(18);
@@ -64,11 +73,11 @@ describe('the plan', () => {
     // the plan flown impulsively ends at the aim point, at rest there before the braking
     let st = s0, t = 530;
     for (const b of plan.burns.filter((x) => x.kind !== 'brake')) {
-      st = coastJ2(st, b.t - t);
+      st = coast(EARTH, st, t, b.t - t);
       t = b.t;
       st = { r: st.r, v: add(st.v, b.dv) };
     }
-    st = coastJ2(st, plan.tArrive - t);
+    st = coast(EARTH, st, t, plan.tArrive - t);
     const rel = toLvlh(plan.station.at(plan.tArrive), st);
     expect(Math.abs(rel.r.x - AIM_POINT.x)).toBeLessThan(1);
     expect(Math.abs(rel.r.z - AIM_POINT.z)).toBeLessThan(1);
@@ -86,7 +95,7 @@ describe('the plan', () => {
   });
 
   it('brakes to the approach speed, straight at the station', () => {
-    const plan = planRendezvous('twoOrbit', 530, separation(), STATION_RADIUS);
+    const plan = planRendezvous(EARTH, 'twoOrbit', 530, separation(), STATION_RADIUS);
     const st = plan.station.at(plan.tArrive), sc = plan.nominal.brake!;
     const after = { r: sc.r, v: add(sc.v, brakeImpulse(st, sc)) };
     const rel = toLvlh(st, after);
@@ -98,7 +107,7 @@ describe('the plan', () => {
     const saved = PROFILES.twoOrbit.burns[1].t;
     (PROFILES.twoOrbit.burns[1] as { t: number }).t = 100;
     try {
-      expect(() => planRendezvous('twoOrbit', 530, separation(), STATION_RADIUS)).toThrow(RangeError);
+      expect(() => planRendezvous(EARTH, 'twoOrbit', 530, separation(), STATION_RADIUS)).toThrow(RangeError);
     } finally {
       (PROFILES.twoOrbit.burns[1] as { t: number }).t = saved;
     }
@@ -108,14 +117,14 @@ describe('the plan', () => {
 describe('targeting on the J2 coast', () => {
   it('shoots an impulse onto a point and arrives level at a height', () => {
     const s0 = separation();
-    const target = coastJ2({ r: s0.r, v: add(s0.v, scale(s0.v, 5 / norm(s0.v))) }, 2000).r;
-    const shot = interceptImpulse(s0, 2000, target, scale(s0.v, 3 / norm(s0.v)));
+    const target = coast(EARTH, { r: s0.r, v: add(s0.v, scale(s0.v, 5 / norm(s0.v))) }, T_SEP, 2000).r;
+    const shot = interceptImpulse(EARTH, T_SEP, s0, 2000, target, scale(s0.v, 3 / norm(s0.v)));
     expect(shot).not.toBeNull();
     expect(shot!.miss).toBeLessThan(1);
     const r = R_EARTH + 300e3;
-    const dv = apsisImpulse(s0, 2700, r, scale(s0.v, 20 / norm(s0.v)));
+    const dv = apsisImpulse(EARTH, T_SEP, s0, 2700, r, scale(s0.v, 20 / norm(s0.v)));
     expect(dv).not.toBeNull();
-    const end = coastJ2({ r: s0.r, v: add(s0.v, dv!) }, 2700);
+    const end = coast(EARTH, { r: s0.r, v: add(s0.v, dv!) }, T_SEP, 2700);
     expect(Math.abs(norm(end.r) - r)).toBeLessThan(1);
     expect(Math.abs((end.r.x * end.v.x + end.r.y * end.v.y + end.r.z * end.v.z) / norm(end.r))).toBeLessThan(1e-3);
   });
@@ -344,7 +353,7 @@ describe('the viewer and the plot', () => {
   });
 
   it('keeps the station in the spacecraft\'s plane, at the ISS\'s inclination', () => {
-    const plan = planRendezvous('twoOrbit', 530, separation(), STATION_RADIUS);
+    const plan = planRendezvous(EARTH, 'twoOrbit', 530, separation(), STATION_RADIUS);
     const el = elementsFromState(plan.station.at(3000).r, plan.station.at(3000).v);
     expect(el.i / DEG).toBeCloseTo(51.64, 1);
   });

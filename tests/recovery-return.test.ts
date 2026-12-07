@@ -35,7 +35,7 @@ import type { Debris } from '../src/physics/sim/types';
 const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 const GMST0 = EARTH.angle(0);
 const CAPE: ReturnTarget = { kind: 'pad', id: 'lz1', lat: 28.48575 * DEG, lon: -80.54294 * DEG, alt: 3, radius: 43 };
-const STAGE: DescentModel = { cd: 1.2, area: Math.PI * 1.83 ** 2 * 1.5, j2: false };
+const STAGE: DescentModel = { cd: 1.2, area: Math.PI * 1.83 ** 2 * 1.5, earth: EARTH };
 
 /**
  * A stage above the Cape at `alt`, moving `east`/`north`/`up` m/s over the ground.
@@ -60,7 +60,7 @@ describe('return guidance', () => {
   it('predicts a vertical drop in vacuum-like conditions', () => {
     // Straight down from 100 km with a negligible drag area: the time is the free fall's.
     const s = above(CAPE, 100e3, 0, 0, 0);
-    const p = predictDescent(s, { cd: 1, area: 1e-9, j2: false }, CAPE.alt);
+    const p = predictDescent(s, { cd: 1, area: 1e-9, earth: EARTH }, CAPE.alt);
     expect(p.landed).toBe(true);
     const g = MU_EARTH / (R_EARTH + 50e3) ** 2;
     expect(p.t).toBeCloseTo(Math.sqrt(2 * 100e3 / g), -1);

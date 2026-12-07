@@ -287,7 +287,7 @@ describe('six-DOF for custom vehicles (D03): in flight', () => {
 
 describe('six-DOF for custom vehicles (D03): what stays with a catalogue origin', () => {
   it('flies the R-7 trim allowance only for an R-7 or a vehicle made from one', () => {
-    const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 20260919 });
+    const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 20260919 }, undefined, { earth: EARTH });
     const lifting = (spec: VehicleSpec) => {
       const vm = new VehicleModel(spec, 1000);
       vm.igniteStage(vm.stages[0], 0);

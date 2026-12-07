@@ -59,14 +59,16 @@ export const RAAN_TOLERANCE_DEG = 1.5;
  *
  * `sim.state.elements` is maintained by the simulation; this goes back to
  * `sim.state.r` / `sim.state.v` so that a bug in the bookkeeping of the cached
- * elements cannot pass the gate. A six-DOF flight coasts under J2, so its
- * apsides are the lowest and highest altitude of the next revolution
- * propagated from that state, not the osculating ellipse of the instant.
+ * elements cannot pass the gate. Every flight coasts in the flight's field —
+ * six-DOF, and since plan S20-WL's group (c) the point mass — so its apsides
+ * are the lowest and highest altitude of the next revolution propagated from
+ * that state in the flight's own Earth, not the osculating ellipse of the
+ * instant (M-LAUNCH-031, both models: "11 ก", the parked re-baseline's 73bf55e).
  */
 export function achievedElements(sim: Simulation): ReturnType<typeof elementsFromState> {
   const el = elementsFromState(sim.state.r, sim.state.v);
-  if (sim.cfg.dynamics?.model !== 'sixDof' || !(el.e < 1) || el.periapsisAlt < 120e3) return el;
-  const apsides = physicalApsides({ r: sim.state.r, v: sim.state.v });
+  if (!(el.e < 1) || el.periapsisAlt < 120e3) return el;
+  const apsides = physicalApsides(sim.earth, { r: sim.state.r, v: sim.state.v }, sim.state.t);
   return apsides ? { ...el, ...apsides } : el;
 }
 

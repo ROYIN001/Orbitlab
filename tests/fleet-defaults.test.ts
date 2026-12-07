@@ -79,6 +79,8 @@ import {
   ORBIT_INSERTION_FLOOR, kickStageSink, launchWindows,
 } from '../src/physics/mission';
 import { probeInsertion } from '../src/physics/autotune';
+import { physicalApsides, type PhysicalApsides } from '../src/physics/rigid/orbit-prediction';
+import { LIQUID_TAILOFF_S, SOLID_TAILOFF_S, TAILOFF_SPAN } from '../src/physics/vehicle';
 import type { MissionConfig } from '../src/types';
 import { BUILTIN_LESSONS } from '../src/lessons/catalog';
 import { lessonConfig } from '../src/lessons/config';
@@ -273,23 +275,55 @@ describe('excluded combinations', () => {
    */
   it('a retrograde apsis trim moves the apsis it was aimed at', () => {
     const byKey = new Map(allCases().map((c) => [caseKey(c), c]));
+    // The orbit each burn leaves, read once the engine's tail-off is over (no engine in the fleet tails off for
+    // longer than a solid's).
+    const settle = TAILOFF_SPAN * Math.max(LIQUID_TAILOFF_S, SOLID_TAILOFF_S);
+    const ends = ['evt.parkingOrbit', 'evt.burnComplete'];
     for (const key of ['atlasv551/iss/50', 'vulcan/iss/50', 'h2a202/iss/90']) {
       const c = byKey.get(key)!;
-      const sim = flyCase(c);
+      const waiting: { key: string; t: number }[] = [];
+      const read: { key: string; t: number; apsides: PhysicalApsides | null }[] = [];
+      let seen = 0;
+      const watch = (s: Simulation) => {
+        for (; seen < s.events.length; seen++) {
+          const e = s.events[seen];
+          if (ends.includes(e.key)) waiting.push({ key: e.key, t: e.t });
+          // no engine may light before the orbit the last burn left has been read
+          if (e.key === 'evt.ignition' && waiting.length) read.push({ key: 'an ignition before the orbit was read', t: e.t, apsides: null });
+        }
+        while (waiting.length && s.state.t >= waiting[0].t + settle) {
+          read.push({ ...waiting.shift()!, apsides: physicalApsides(s.earth, { r: s.state.r, v: s.state.v }, s.state.t) });
+        }
+      };
+      const sim = flyCase(c, undefined, undefined, watch);
       const log = `${key}: ` + sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
       expect(acceptanceFailures(sim, c), log).toEqual([]);
+      // the last burn ends the mission inside its own tail-off: the flight is coasted on to read it
+      for (let guard = 0; waiting.length && guard < 1000; guard++) { sim.step(sim.suggestedDt()); watch(sim); }
       // Every completed burn has to leave the orbit measurably closer to the
       // target than the one before it. A burn's DURATION is not the test — the
       // H-IIA's final trim is a legitimate 0.4 s and moves the apogee 14 km —
       // the test is whether the apsis moved.
+      //
+      // The orbit a burn leaves is read on its physical apsides, the lowest and
+      // highest altitude of the next revolution in the flight's field, which is
+      // what every flight is judged on from plan S20-WL's group (c) ("11 ก"). This
+      // read each event's conic, the osculating ellipse of the cut-off's instant
+      // (`params.ap`/`pe`), which a point-mass orbit no longer keeps: on the
+      // parked re-baseline (126efba9, instr-NOTES.md) H-IIA's last trim moved the
+      // conic from 412 × 422 to 412 × 430 km, a residual of 10 → 18 km, on an
+      // orbit whose physical apsides it brought from 409.3 × 412.9 to
+      // 411.9 × 420.1 km, a residual of 17.8 → 8.2 km. Read at the event itself
+      // the engine is still tailing off (b3 read 410.7 × 415.8 there). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18.
+      expect(read.map((x) => x.key), log).toEqual(sim.events.filter((e) => ends.includes(e.key)).map((e) => e.key));
       const target = resolveTarget(orbitById(c.orbit), siteById(c.site), LAUNCH_TIME);
-      const residual = (e: { params?: Record<string, string | number> }): number =>
-        Math.abs(Number(e.params!.ap) * 1e3 - target.apogee) + Math.abs(Number(e.params!.pe) * 1e3 - target.perigee);
-      const completions = sim.events.filter((e) => e.key === 'evt.burnComplete');
-      let prev = residual(sim.events.find((e) => e.key === 'evt.parkingOrbit')!);
-      for (const [i, e] of completions.entries()) {
-        const now = residual(e);
-        expect(prev - now, `burn ${i} left the residual at ${Math.round(now / 1e3)} km — ${log}`)
+      const residual = (a: PhysicalApsides | null): number => a === null ? Infinity
+        : Math.abs(a.apoapsisAlt - target.apogee) + Math.abs(a.periapsisAlt - target.perigee);
+      expect(read[0].key, log).toBe('evt.parkingOrbit');
+      let prev = residual(read[0].apsides);
+      for (const [i, x] of read.slice(1).entries()) {
+        const now = residual(x.apsides);
+        expect(prev - now, `burn ${i} left the residual at ${(now / 1e3).toFixed(1)} km — ${log}`)
           .toBeGreaterThan(1e3);
         prev = now;
       }
@@ -514,7 +548,10 @@ describe('default mission', () => {
     expect(keys, log).toContain('evt.parkingOrbit');
     expect(keys, log).toContain('evt.targetOrbit');
     expect(sim.state.status, log).toBe('orbit');
-    const el = sim.state.elements;
+    // On the physical apsides, as the flight is judged from plan S20-WL's group (c) ("11 ก"): the osculating
+    // ellipse of the last instant read 404.3 × 427.2 km on the parked re-baseline (perigee 15.7 km off), the
+    // physical apsides 412.6 × 427.2 km (instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18; the inclination is the conic's.
+    const el = achievedElements(sim);
     expect(Math.abs(el.periapsisAlt - 420e3), `perigee ${Math.round(el.periapsisAlt / 1e3)} km`).toBeLessThanOrEqual(10e3);
     expect(Math.abs(el.apoapsisAlt - 420e3), `apogee ${Math.round(el.apoapsisAlt / 1e3)} km`).toBeLessThanOrEqual(10e3);
     expect(Math.abs(el.i * RAD - 51.64)).toBeLessThanOrEqual(0.3);
@@ -592,7 +629,10 @@ describe('real missions', () => {
       // The mission is delivered, not merely survived.
       expect(keys, log).toContain('evt.targetOrbit');
       expect(sim.state.status, log).toBe('orbit');
-      const el = sim.state.elements;
+      // On the physical apsides, as the flight is judged from plan S20-WL's group (c) ("11 ก"), not the osculating
+      // ellipse of the last instant (on the parked re-baseline 573.6 × 599.9 km against 597.2 × 602.9 km physical
+      // at 650 kg, instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18; the inclination is the conic's.
+      const el = achievedElements(sim);
       expect(Math.abs(el.periapsisAlt - 600e3) / 1e3, log).toBeLessThanOrEqual(15);
       expect(Math.abs(el.apoapsisAlt - 600e3) / 1e3, log).toBeLessThanOrEqual(15);
       // The plane is the mission: a sun-synchronous launch that misses the
@@ -1272,7 +1312,11 @@ describe('single-shot direct insertion', () => {
       expect(sim.events.map((e) => e.key), log).toContain('evt.targetOrbit');
       expect(sim.events.map((e) => e.key), log).not.toContain('evt.offTargetOrbit');
       expect(sim.state.status, log).toBe('orbit');
-      const el = sim.state.elements;
+      // On the physical apsides, as the flight is judged from plan S20-WL's group (c) ("11 ก"). The figures below
+      // were the conic of the cut-off's instant; on the parked re-baseline the conic read 190.9 × 200.0 km at
+      // 1 755 kg (margin 0.9 km) and the physical apsides 199.0 × 201.6, 199.3 × 203.5 and 197.7 × 204.6 km at the
+      // three masses (margins 8.4, 6.5 and 5.4 km; instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18.
+      const el = achievedElements(sim);
       // Two-sided, and with the MARGIN asserted rather than discovered.
       //
       // This row used to read 190.4 x 200.1 km against a 10 km band — 395 m of

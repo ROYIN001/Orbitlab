@@ -16,13 +16,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PointState } from '../src/physics/rendezvous/station';
 import type { Vec3 } from '../src/physics/vec3';
+import type { FlightEarth } from '../src/physics/flight-earth';
 
+/** The arguments after `earth` and `t0` (plan S20-WL, group (c): interceptImpulse gains them first). */
 type Shot = [s: PointState, duration: number, target: Vec3, dv0: Vec3, tolerance?: number, maxIterations?: number];
 
 /** The transfer calls (tolerance 5 m) the flight makes, and whether the wrapper is to answer null for them. */
 const rec = vi.hoisted(() => ({
   fail: false,
-  calls: [] as { args: Shot; solved: boolean; iterations: number; miss: number }[],
+  calls: [] as { earth: FlightEarth; t0: number; args: Shot; solved: boolean; iterations: number; miss: number }[],
 }));
 
 vi.mock('../src/physics/rendezvous/targeting', async (original) => {
@@ -30,10 +32,11 @@ vi.mock('../src/physics/rendezvous/targeting', async (original) => {
   return {
     ...m,
     interceptImpulse: (...a: Parameters<typeof m.interceptImpulse>) => {
-      // tolerance 5 m is what the transfer burn of the station flight passes
-      if (a[4] !== 5) return m.interceptImpulse(...a);
+      // tolerance 5 m is what the transfer burn of the station flight passes (after earth and t0, the seventh argument)
+      if (a[6] !== 5) return m.interceptImpulse(...a);
       const r = rec.fail ? null : m.interceptImpulse(...a);
-      rec.calls.push({ args: structuredClone(a) as Shot, solved: r !== null, iterations: r ? r.iterations : -1, miss: r ? r.miss : NaN });
+      const [earth, t0, ...shot] = a;
+      rec.calls.push({ earth, t0, args: structuredClone(shot) as Shot, solved: r !== null, iterations: r ? r.iterations : -1, miss: r ? r.miss : NaN });
       return r;
     },
   };
@@ -107,10 +110,10 @@ describe('the station transfer on the nominal flights', () => {
 describe('how far the solver is from failing', () => {
   it('where the solver gives up', () => {
     toTransfer('twoOrbit', WINDOWS[0].time);
-    const [s, duration, target, guess] = rec.calls[0].args;
+    const { earth, t0, args: [s, duration, target, guess] } = rec.calls[0];
     // the burn's own frame: radial, along-track, cross-track
     const R = normalize(s.r), N = normalize(cross(s.r, s.v)), T = cross(N, R);
-    const solve = (st: PointState, dt = duration) => interceptImpulse(st, dt, target, guess, 5);
+    const solve = (st: PointState, dt = duration) => interceptImpulse(earth, t0, st, dt, target, guess, 5);
     const pos = (e: Vec3, m: number) => solve({ r: add(s.r, scale(e, m)), v: s.v });
     const vel = (e: Vec3, ms: number) => solve({ r: s.r, v: add(s.v, scale(e, ms)) });
 

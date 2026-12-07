@@ -22,6 +22,7 @@ import { vehicleById } from '../src/data/vehicles';
 import { guidanceForVehicle } from '../src/physics/defaults';
 import { watchMissionSettings } from '../src/ui/watch-missions';
 import { bodyStep, refly, type BodyStep } from './dense-fall';
+import type { FlightEarth } from '../src/physics/flight-earth';
 
 /**
  * Point-mass Sputnik to `until` (its boosters are down by T+720 s), recorded within `maxFrames`; each booster's
@@ -51,14 +52,14 @@ function sputnik(maxFrames?: number, until = 720) {
 }
 
 /** The furthest any booster is drawn from where it was, at every second of its fall below 100 km in orbit. */
-function worstDrawn(rec: FlightRecorder, steps: BodyStep[]): { worst: number; samples: number } {
+function worstDrawn(earth: FlightEarth, rec: FlightRecorder, steps: BodyStep[]): { worst: number; samples: number } {
   let worst = 0, samples = 0;
   const frames = rec.frames;
   for (let i = 0; i + 1 < steps.length; i++) {
     const p = steps[i];
     const q = steps.slice(i + 1).find((s) => s.id === p.id);
     if (!q || q.t - p.t > 60) continue;
-    for (const truth of refly(p, q)) {
+    for (const truth of refly(earth, p, q)) {
       const k = frames.findIndex((f) => f.t > truth.t) - 1;
       const a = frames[k], b = frames[k + 1];
       if (!a || !b || a.status !== 'orbit') continue;
@@ -83,8 +84,8 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
   });
 
   it('draws it close to where it was between those frames', () => {
-    const { rec, steps } = sputnik();
-    const { worst, samples } = worstDrawn(rec, steps);
+    const { sim, rec, steps } = sputnik();
+    const { worst, samples } = worstDrawn(sim.earth, rec, steps);
     expect(samples).toBeGreaterThan(100);
     // before: 1,596 m, 38.5 s spans in the drag pulse (every other step); the step itself is 19.25 s
     expect(worst).toBeLessThan(450);
@@ -92,12 +93,12 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
 
   it('keeps those frames, and draws it as close, when a long recording is thinned to its budget', () => {
     // five hours in orbit after the boosters are down, inside 800 frames: the orbit is thinned past a frame a minute
-    const { rec, steps } = sputnik(800, 18000);
+    const { sim, rec, steps } = sputnik(800, 18000);
     expect(rec.stats().decimations).toBeGreaterThan(0);
     expect(rec.frames.length).toBeLessThanOrEqual(rec.frameLimit);
     expect(rec.frameLimit).toBe(800);
     // before: 4.7 km, on spans of 77 s
-    expect(worstDrawn(rec, steps).worst).toBeLessThan(450);
+    expect(worstDrawn(sim.earth, rec, steps).worst).toBeLessThan(450);
     const times = new Set(rec.frames.map((f) => f.t));
     const pulse = steps.filter((s) => norm(s.r) - R_EARTH < 60e3 && norm(s.v) > 1000 && rec.frames.find((f) => f.t >= s.t)?.status === 'orbit');
     expect(pulse.filter((s) => !times.has(s.t)).map((s) => s.t)).toEqual([]);
@@ -129,7 +130,7 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
       const p = steps[i];
       const q = steps.slice(i + 1).find((s) => s.id === p.id);
       if (!q || q.t - p.t > 60) continue;
-      for (const truth of refly(p, q)) {
+      for (const truth of refly(sim.earth, p, q)) {
         const k = rec.frames.findIndex((f) => f.t > truth.t) - 1;
         const a = rec.frames[k], b = rec.frames[k + 1];
         const da = a?.debris.find((d) => d.id === p.id);
