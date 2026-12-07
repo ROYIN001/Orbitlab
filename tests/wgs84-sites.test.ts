@@ -1,0 +1,114 @@
+/**
+ * D-51 (the owner's "ทำพร้อมกัน", 2026-10-17; plan R4.2 + R4.5): the launch
+ * sites on the WGS-84 ellipsoid, and the field in the point-mass flight, from
+ * the pad through every coast, as one model.
+ *
+ * Ported from the parked re-baseline (`63f631fc`) by plan S20-WL, Task 1 ("The
+ * reference author's other checks"): its pad and site cases stand on
+ * `padPosition` and `padPlaneLatitude` (src/physics/flight-earth.ts), its
+ * geodesy is the base's (src/astro/base/geodesy.ts) in place of the deleted
+ * `geodeticFast`, `geodetic` and `geodeticHeight`, and its weighing of the
+ * stack on `effectiveGravityJ2` and `gravityJ2` is dropped (4.ค). These travel
+ * with group (b). "The field in the point mass" (for the ledger's "J2 in the
+ * point mass", 4.ค) travels with group (c), and the drawn ellipsoid
+ * (`ellipsoidGeometry`, `ellipsoidRadius`, kept by 24.ก) with group (j), whose
+ * code they read.
+ *
+ * Every expected number here is computed by this file from the published
+ * constants, independently of src/astro/base/geodesy.ts: the WGS-84 ellipsoid
+ * (NIMA TR8350.2: a = 6,378,137 m, 1/f = 298.257223563).
+ */
+import { describe, expect, it } from 'vitest';
+import { SITES, siteById } from '../src/data/sites';
+import { vehicleById } from '../src/data/vehicles';
+import { orbitById } from '../src/data/orbits';
+import { Simulation } from '../src/physics/simulation';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { DEG, R_EARTH } from '../src/physics/constants';
+import { padPlaneLatitude, padPosition } from '../src/physics/flight-earth';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
+import { matVec } from '../src/astro/base/frames';
+import { norm, sub } from '../src/physics/vec3';
+import type { MissionConfig } from '../src/types';
+import { LAUNCH_TIME } from './fleet-harness';
+
+const A = 6378137, F = 1 / 298.257223563, E2 = F * (2 - F);
+/** A point at geodetic latitude `lat`, longitude `lon` (rad) and height `h` (m) on WGS-84, Earth-fixed, m. */
+const wgs84 = (lat: number, lon: number, h: number) => {
+  const n = A / Math.sqrt(1 - E2 * Math.sin(lat) ** 2);
+  return { x: (n + h) * Math.cos(lat) * Math.cos(lon), y: (n + h) * Math.cos(lat) * Math.sin(lon), z: (n * (1 - E2) + h) * Math.sin(lat) };
+};
+
+function flight(siteId: string, vehicleId = 'soyuz21b', orbit = 'leo', model: 'pointMass' | 'sixDof' = 'pointMass', padId?: string): Simulation {
+  const cfg: MissionConfig = {
+    vehicleId, satelliteId: 'cubesats', siteId, ...(padId ? { padId } : {}), orbit: orbitById(orbit), launchTime: LAUNCH_TIME,
+    guidance: guidanceForVehicle(vehicleById(vehicleId), DEFAULT_GUIDANCE, model), guidanceResolved: true,
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 1000,
+    ...(model === 'sixDof' ? { dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } } : {}),
+  } as MissionConfig;
+  return new Simulation(cfg, { headless: true });
+}
+
+describe('the sites stand on WGS-84 (R4.5)', () => {
+  it('places every site and pad at the WGS-84 radius of its geodetic latitude and altitude, to a metre', () => {
+    let n = 0;
+    for (const site of SITES) {
+      for (const p of [site, ...(site.pads ?? [])]) {
+        const lat = p.latitude * DEG, lon = p.longitude * DEG;
+        const want = wgs84(lat, lon, site.altitude);
+        const got = padPosition({ latitude: p.latitude, longitude: p.longitude, altitude: site.altitude });
+        expect(norm(sub(got, want))).toBeLessThan(1);
+        expect(Math.abs(norm(got) - Math.hypot(want.x, want.y, want.z))).toBeLessThan(1);
+        // and reads back its own latitude, longitude and height
+        const ll = geodeticFromEcef(got);
+        expect(Math.abs(ll.lat - lat)).toBeLessThan(1e-8);
+        expect(Math.abs(Math.atan2(Math.sin(ll.lon - lon), Math.cos(ll.lon - lon)))).toBeLessThan(1e-12);
+        expect(Math.abs(ll.h - site.altitude)).toBeLessThan(1e-3);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(SITES.length);
+  });
+
+  it('puts the pads as far under the old sphere as the ellipsoid lies there', () => {
+    // R_EARTH less the WGS-84 radius at the site's latitude, at sea level, km (the review's figures)
+    const gap = (id: string) => (R_EARTH - norm(padPosition({ latitude: siteById(id).latitude, longitude: 0, altitude: 0 }))) / 1000;
+    expect(gap('baikonur')).toBeCloseTo(11.01, 2);
+    expect(gap('plesetsk')).toBeCloseTo(16.92, 2);
+    expect(gap('vostochny')).toBeCloseTo(13.19, 2);
+    expect(gap('cape')).toBeCloseTo(4.86, 2);
+  });
+
+  it('reads the site altitude as the height at the pad, and no height above the ground', () => {
+    for (const id of ['baikonur', 'plesetsk', 'cape', 'xichang', 'kourou']) {
+      const site = siteById(id);
+      const vehicle = id === 'cape' ? 'falcon9' : id === 'kourou' ? 'ariane64' : id === 'xichang' ? 'longmarch3be' : 'soyuz21b';
+      const sim = flight(id, vehicle);
+      // the height above WGS-84 of the state's position, turned to the Earth-fixed frame by the flight's own turn
+      const height = () => geodeticFromEcef(matVec(sim.earth.turn(sim.state.t), sim.state.r)).h;
+      expect(Math.abs(height() - site.altitude)).toBeLessThan(1);
+      sim.step(0.1);
+      expect(sim.state.status).toBe('prelaunch');
+      expect(Math.abs(sim.state.altitude - site.altitude)).toBeLessThan(1);
+      expect(Math.abs(sim.state.altitudeAGL)).toBeLessThan(1);
+      expect(Math.abs(sim.state.lat - site.latitude)).toBeLessThan(1e-6);
+    }
+  });
+
+  it('gives the planner the pad\'s geocentric latitude for the plane through it', () => {
+    const site = siteById('baikonur');
+    const pad = padPosition(site);
+    expect(Math.abs(padPlaneLatitude(site) - Math.atan2(pad.z, Math.hypot(pad.x, pad.y)))).toBeLessThan(1e-12);
+    expect(padPlaneLatitude(site) / DEG).toBeCloseTo(45.773, 3);
+  });
+
+  it('computes the geodetic height and latitude on the base\'s geodesy, to a micrometre, from the pad to the Moon', () => {
+    for (let k = 0; k < 2000; k++) {
+      const lat = (k % 179 - 89) * DEG * 1.003, lon = k * 0.37, h = -20e3 + (k * 7919) % 400e6 * (k % 3 === 0 ? 1 : 0.001);
+      const p = wgs84(lat, lon, h);
+      const g = geodeticFromEcef(p);
+      expect(Math.abs(g.h - h)).toBeLessThan(1e-6);
+      expect(Math.abs(g.lat - lat)).toBeLessThan(1e-7);
+    }
+  });
+});

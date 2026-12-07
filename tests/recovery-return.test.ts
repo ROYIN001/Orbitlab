@@ -37,9 +37,20 @@ const GMST0 = EARTH.angle(0);
 const CAPE: ReturnTarget = { kind: 'pad', id: 'lz1', lat: 28.48575 * DEG, lon: -80.54294 * DEG, alt: 3, radius: 43 };
 const STAGE: DescentModel = { cd: 1.2, area: Math.PI * 1.83 ** 2 * 1.5, j2: false };
 
-/** A stage above the Cape at `alt`, moving `east`/`north`/`up` m/s over the ground. */
+/**
+ * A stage above the Cape at `alt`, moving `east`/`north`/`up` m/s over the ground.
+ *
+ * Above the target where the guidance has it: on its plumb line (the WGS-84
+ * normal, `earth.vertical`), at the height `alt` over the ellipsoid. The pad
+ * stands on WGS-84 from plan S20-WL's group (b) on; this built the stage over
+ * the sphere's point of the same latitude (`groundPositionEci`), the same point
+ * on the sphere and 0.161° (about 18 km) from the WGS-84 target at the Cape on
+ * the ellipsoid. The same quantity on WGS-84, every bound unchanged: the
+ * owner's answer "3.ก" of 2026-10-18.
+ */
 function above(target: ReturnTarget, alt: number, east: number, north: number, up: number, t = 0) {
-  const r = groundPositionEci(target.lat, target.lon, alt, GMST0);
+  const at = targetPosition(target, EARTH, t);
+  const r = add(at, scale(EARTH.vertical(t, at), alt - target.alt));
   const f = enuFrame(r);
   const v = add(groundVelocityEci(r), add(add(scale(f.east, east), scale(f.north, north)), scale(f.up, up)));
   return { r, v, t, mass: 40000, propellant: 10000 };
@@ -95,7 +106,19 @@ describe('return guidance', () => {
   });
 
   it('diverts towards the target and against the drift over the ground', () => {
-    const s = above(CAPE, 2000, 0, 0, -200);
+    // A stage falling straight down onto the pad, 2 km over it, needs no
+    // divert. "Straight down" is the plumb line: the WGS-84 normal at the pad
+    // (`earth.vertical`), which the stage's position 2 km above it lies on and
+    // which the divert's horizontal plane is square to (plan S20-WL, group
+    // (b)). This built the fall along the radius (`above`, the ENU frame of r),
+    // the same line on the sphere and 0.161° off the plumb line at the Cape on
+    // the ellipsoid, and read 0.225 m/s² of divert for a fall that was not
+    // straight down; down the normal, 1.35 × 10⁻¹¹ m/s² (measured on the parked
+    // re-baseline, d7a6fea6). The same quantity on WGS-84, the same 10⁻⁶ bound:
+    // the owner's answer "3.ก" of 2026-10-18.
+    const at = targetPosition(CAPE, EARTH, 0), plumb = EARTH.vertical(0, at);
+    const r0 = add(at, scale(plumb, 2000 - CAPE.alt));
+    const s = { r: r0, v: add(groundVelocityEci(r0), scale(plumb, -200)) };
     expect(norm(divertAcceleration(s.r, s.v, CAPE, EARTH, 0, 10))).toBeLessThan(1e-6);
     const f = enuFrame(s.r);
     const east = add(s.r, scale(f.east, 100));
@@ -265,8 +288,15 @@ describe('point-mass returns', () => {
     expect(booster.outcome).toBe('landed');
     expect(booster.recovery!.missDistance!).toBeLessThan(landingZoneById('olm').radius);
     expect(sim.events.some((e) => e.key === 'evt.boosterCaught')).toBe(true);
-    // Held by the arms, its base 13 m above the launch mount it lifted off from.
-    const height = norm(booster.r) - R_EARTH - sim.site.altitude;
+    // Held by the arms, its base 13 m above the launch mount it lifted off from:
+    // its height above the ground less the site's altitude. That height is
+    // above the WGS-84 ellipsoid, where the pad stands (plan S20-WL, group (b));
+    // this read it as |r| − 6 378 137 m, the height over the sphere, which at
+    // Starbase (25.997° N) lies 4.08 km above the ellipsoid, so the caught
+    // booster read −4 067.8 m; above WGS-84, 12.98 m (measured on the parked
+    // re-baseline, d7a6fea6). The same quantity on WGS-84, the same 8-18 m
+    // bounds: the owner's answer "3.ก" of 2026-10-18.
+    const height = sim.earth.height(sim.state.t, booster.r) - sim.site.altitude;
     expect(height).toBeGreaterThan(8);
     expect(height).toBeLessThan(18);
   });
