@@ -25,7 +25,8 @@ import { vehicleById } from '../src/data/vehicles';
 import { guidanceForVehicle } from '../src/physics/defaults';
 import { defaultDynamics } from '../src/physics/rigid/config';
 import { eciToLatLon } from '../src/physics/orbital';
-import { OMEGA_EARTH, RAD } from '../src/physics/constants';
+import { RAD } from '../src/physics/constants';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { RigidDebrisRuntime } from '../src/physics/rigid/debris-runtime';
 import type { Vec3 } from '../src/physics/vec3';
 import type { DynamicsConfig } from '../src/types';
@@ -84,8 +85,15 @@ function fly(sim: Simulation, until: (contacts: Contact[]) => boolean, limit: nu
   return contacts;
 }
 
-/** The longitude at the contact, degrees: its position with the sidereal angle at its time. */
-const lonAt = (sim: Simulation, c: Contact) => eciToLatLon(c.r, sim.plan.gmst0 + OMEGA_EARTH * c.t).lon * RAD;
+/**
+ * The longitude at the contact, degrees: its position turned to the Earth-fixed frame by the flight's one Earth angle
+ * at its time (`sim.earth.angle`, plan S20-WL group (a), which the app's impact longitude takes), read by the base's
+ * geodesy. A mirror of the app's model, its bound unchanged.
+ */
+const lonAt = (sim: Simulation, c: Contact) => {
+  const th = sim.earth.angle(c.t), cs = Math.cos(th), sn = Math.sin(th);
+  return geodeticFromEcef({ x: cs * c.r.x + sn * c.r.y, y: -sn * c.r.x + cs * c.r.y, z: c.r.z }).lon * RAD;
+};
 
 describe('a spent body\'s impact longitude is taken at its contact time', () => {
   afterEach(() => { vi.restoreAllMocks(); });

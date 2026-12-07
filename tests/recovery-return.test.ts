@@ -24,12 +24,16 @@ import {
 import { SURFACE_MIN_Q, allocateSurfaces, gridFinSurfaces, stepSurfaces, surfaceWrench } from '../src/physics/rigid/surfaces';
 import { add, dot, norm, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { DEG, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { enuFrame, groundVelocityEci } from '../src/physics/orbital';
+import { enuFrame, groundVelocityEci, julianDate } from '../src/physics/orbital';
 import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import type { MissionConfig, RecoveryPlan } from '../src/types';
 import type { Debris } from '../src/physics/sim/types';
 
-const GMST0 = 1.234;
+/** The guidance pieces' states have no date of their own: they take the fleet's lift-off, 2026-09-15 12:00 UTC (the interface). */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
+const GMST0 = EARTH.angle(0);
 const CAPE: ReturnTarget = { kind: 'pad', id: 'lz1', lat: 28.48575 * DEG, lon: -80.54294 * DEG, alt: 3, radius: 43 };
 const STAGE: DescentModel = { cd: 1.2, area: Math.PI * 1.83 ** 2 * 1.5, j2: false };
 
@@ -49,7 +53,7 @@ describe('return guidance', () => {
     expect(p.landed).toBe(true);
     const g = MU_EARTH / (R_EARTH + 50e3) ** 2;
     expect(p.t).toBeCloseTo(Math.sqrt(2 * 100e3 / g), -1);
-    expect(distanceFromTarget(p.r, CAPE, GMST0, p.t)).toBeLessThan(1500); // Coriolis only
+    expect(distanceFromTarget(p.r, CAPE, EARTH, p.t)).toBeLessThan(1500); // Coriolis only
   });
 
   it('steps the entry burn through armed, burning and done', () => {
@@ -75,30 +79,30 @@ describe('return guidance', () => {
     const east = enuFrame(s.r).east;
     s.r = add(s.r, scale(east, 60e3));
     const before = predictDescent(s, STAGE, CAPE.alt);
-    const c = boostbackCommand(s, STAGE, CAPE, GMST0);
-    expect(distanceFromTarget(before.r, CAPE, GMST0, before.t)).toBeGreaterThan(50e3);
+    const c = boostbackCommand(s, STAGE, CAPE, EARTH);
+    expect(distanceFromTarget(before.r, CAPE, EARTH, before.t)).toBeGreaterThan(50e3);
     // It points back west, in the horizontal plane.
     expect(dot(c.dir, east)).toBeLessThan(-0.9);
     expect(Math.abs(dot(c.dir, normalize(s.r)))).toBeLessThan(1e-9);
     // One Newton step of the solution takes most of the miss out.
     let state = { ...s, v: add(s.v, scale(c.dir, c.dvNeeded)) };
     for (let i = 0; i < 4; i++) {
-      const next = boostbackCommand(state, STAGE, CAPE, GMST0);
+      const next = boostbackCommand(state, STAGE, CAPE, EARTH);
       state = { ...state, v: add(state.v, scale(next.dir, next.dvNeeded)) };
     }
     const after = predictDescent(state, STAGE, CAPE.alt);
-    expect(distanceFromTarget(after.r, CAPE, GMST0, after.t)).toBeLessThan(20);
+    expect(distanceFromTarget(after.r, CAPE, EARTH, after.t)).toBeLessThan(20);
   });
 
   it('diverts towards the target and against the drift over the ground', () => {
     const s = above(CAPE, 2000, 0, 0, -200);
-    expect(norm(divertAcceleration(s.r, s.v, CAPE, GMST0, 0, 10))).toBeLessThan(1e-6);
+    expect(norm(divertAcceleration(s.r, s.v, CAPE, EARTH, 0, 10))).toBeLessThan(1e-6);
     const f = enuFrame(s.r);
     const east = add(s.r, scale(f.east, 100));
-    expect(dot(divertAcceleration(east, s.v, CAPE, GMST0, 0, 10), f.east)).toBeLessThan(0);
+    expect(dot(divertAcceleration(east, s.v, CAPE, EARTH, 0, 10), f.east)).toBeLessThan(0);
     const drifting = add(s.v, scale(f.north, 20));
-    expect(dot(divertAcceleration(s.r, drifting, CAPE, GMST0, 0, 10), f.north)).toBeLessThan(0);
-    expect(norm(sub(targetPosition(CAPE, GMST0, 0), groundPositionEci(CAPE.lat, CAPE.lon, CAPE.alt, GMST0)))).toBeLessThan(1e-6);
+    expect(dot(divertAcceleration(s.r, drifting, CAPE, EARTH, 0, 10), f.north)).toBeLessThan(0);
+    expect(norm(sub(targetPosition(CAPE, EARTH, 0), groundPositionEci(CAPE.lat, CAPE.lon, CAPE.alt, GMST0)))).toBeLessThan(1e-6);
   });
 });
 
@@ -174,7 +178,7 @@ describe('point-mass returns', () => {
     const target = stage.recovery!.target!, miss = stage.recovery!.missDistance!;
     const t0 = sim.state.t;
     while (sim.state.t < t0 + 300) sim.step(sim.suggestedDt());
-    expect(Math.abs(distanceFromTarget(stage.r, target, sim.plan.gmst0, sim.state.t) - miss)).toBeLessThan(0.01);
+    expect(Math.abs(distanceFromTarget(stage.r, target, sim.earth, sim.state.t) - miss)).toBeLessThan(0.01);
     expect(norm(sub(stage.v, groundVelocityEci(stage.r)))).toBeLessThan(1e-6);
   });
 
@@ -246,7 +250,7 @@ describe('point-mass returns', () => {
     // The ship is stationed where the core comes down, some 900 km downrange
     // (Of Course I Still Love You was 967 km out for the real flight).
     const core = sim.debris.find((d) => d.recovery?.target?.kind === 'droneShip')!;
-    const ship = targetPosition(core.recovery!.target!, sim.plan.gmst0, 0);
+    const ship = targetPosition(core.recovery!.target!, sim.earth, 0);
     const pad = groundPositionEci(sim.site.latitude * DEG, sim.site.longitude * DEG, 0, sim.plan.gmst0);
     const range = R_EARTH * Math.acos(dot(normalize(ship), normalize(pad)));
     expect(range).toBeGreaterThan(700e3);
