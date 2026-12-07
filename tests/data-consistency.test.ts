@@ -20,6 +20,7 @@ import { ORBIT_PRESETS } from '../src/data/orbits';
 import { engineMassFlow, liftoffMass, liftoffThrust, solidProfile } from '../src/physics/vehicle';
 import { circularSpeed, rotatingLaunchAzimuth } from '../src/physics/orbital';
 import { corridorReach } from '../src/physics/mission';
+import { padPlaneLatitude } from '../src/physics/flight-earth';
 import { G0, DEG, R_EARTH } from '../src/physics/constants';
 import type { EngineSpec, StageSpec, VehicleSpec } from '../src/types';
 
@@ -316,6 +317,17 @@ describe('geometry and references', () => {
    * site's published minimum is quoted for a pad that is not exactly at the
    * coordinates used here — Plesetsk declares 62.8 deg at 62.925 deg N — and at
    * those sites the binding limit is the latitude rather than the corridor.
+   *
+   * The sweep starts from the pad's geocentric latitude (`padPlaneLatitude`),
+   * the latitude of the orbit plane through the pad and the Earth's centre,
+   * which the planner's heading is worked from once the pads stand on WGS-84
+   * (plan S20-WL, group (b)). Until then it took the site's geodetic
+   * `latitude`, which on the sphere was the same number; on the ellipsoid the
+   * two are 0.03-0.19° apart, and the geodetic sweep read Baikonur's reach
+   * 0.19° off `corridorReach` against the 0.051° bound below (measured on the
+   * parked re-baseline, d7a6fea6, whose pads are the same WGS-84 points: every
+   * site within 0.049° from the geocentric latitude). The same quantity on
+   * WGS-84 with every bound unchanged: the owner's answer "3.ก" of 2026-10-18.
    */
   it('the declared inclination pair is inside the site azimuth corridor', () => {
     const vOrb = circularSpeed(R_EARTH + 300e3);
@@ -330,7 +342,7 @@ describe('geometry and references', () => {
       let lo = NaN; let hi = NaN;
       for (let i = 0; i <= 180; i += 0.05) {
         const hit = [false, true].some((descending) => {
-          const az = rotatingLaunchAzimuth(s.latitude * DEG, i * DEG, vOrb, descending);
+          const az = rotatingLaunchAzimuth(padPlaneLatitude(s), i * DEG, vOrb, descending);
           return az !== null && inCorridor(s, az / DEG);
         });
         if (!hit) continue;

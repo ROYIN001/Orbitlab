@@ -10,6 +10,7 @@ import { EscapeFlight, VOSTOK_CAPSULE, capsuleConfiguration, pairConfiguration, 
   type DescentCapsule, type EscapeEvent, type EscapeRelease } from '../src/physics/rigid/escape';
 import { geodeticHeight, WGS84_A, WGS84_F } from '../src/physics/geodesy';
 import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { quatFromAxisAngle } from '../src/physics/rigid/math';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
@@ -69,8 +70,11 @@ describe('the WGS-84 datum', () => {
     expect(geodeticHeight(r) / 1000).toBeLessThan(13.3);
   });
   it('measures the return from it', () => {
+    // A mirror of the app's height (plan S20-WL, "Deletions"): the height the
+    // return reads is the base's WGS-84 height once the flight's geodesy.ts goes
+    // (group (b)); this read the deleted `geodeticHeight`, up to 2.8e-9 m from it.
     const f = flight(start());
-    expect(f.altitude(f.state.r)).toBeCloseTo(geodeticHeight(f.state.r), 9);
+    expect(f.altitude(f.state.r)).toBeCloseTo(geodeticFromEcef(f.state.r).h, 9);
   });
 });
 
