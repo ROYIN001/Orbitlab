@@ -3,8 +3,9 @@ import { Simulation } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
-import { elementsFromState } from '../src/physics/orbital';
-import { gravityJ2 } from '../src/physics/gravity';
+import { elementsFromState, julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { R_EARTH } from '../src/physics/constants';
 import { add, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 import { quatFromAxisAngle, quatMultiply, quatRotate, type Quat } from '../src/physics/rigid/math';
@@ -20,13 +21,20 @@ const PERFECT: ImuSpec = { gyroBiasDegH: 0, gyroBiasInstabilityDegH: 0, gyroArwD
   accelBiasUg: 0, accelBiasInstabilityUg: 0, accelVrwMsRtH: 0, accelScalePpm: 0, alignmentDeg: 0 };
 const NO_AIDING = { ...AIDING_DEFAULTS, gnss: false, starTracker: false };
 const size = (v: Vec3) => Math.hypot(v.x, v.y, v.z);
+/**
+ * The navigation built directly flies in the flight's Earth at the fleet's lift-off (plan S20-WL, the interface), and the
+ * truths below fall in the same field, each evaluation at its own time (a mirror of the app's model, group (c): the
+ * filter's gravity is the field, 18.ข), their bounds unchanged.
+ */
+const EARTH = flightEarth(julianDate(LAUNCH_TIME), FLIGHT_DATA);
+const field = (t: number, r: Vec3): Vec3 => EARTH.gravity(t, r);
 
 /** A truth that thrusts along a slowly turning body axis, integrated finely (RK4 at 1 ms). */
 function thrustingTruth(seconds: number, sample: number, visit: (t: number, r: Vec3, v: Vec3, q: Quat) => void): void {
   let r = v3(R_EARTH + 100e3, 0, 0), v = v3(0, 7000, 0), t = 0;
   const q0 = quatFromAxisAngle(v3(0, 0, 1), Math.PI / 2), rate = 0.01, h = 0.001;
   const attitude = (tt: number) => quatMultiply(q0, quatFromAxisAngle(v3(0, 0, 1), rate * tt));
-  const accel = (tt: number, rr: Vec3) => add(gravityJ2(rr), quatRotate(attitude(tt), v3(20, 0, 0)));
+  const accel = (tt: number, rr: Vec3) => add(field(tt, rr), quatRotate(attitude(tt), v3(20, 0, 0)));
   let next = 0;
   while (t <= seconds + 1e-9) {
     if (t >= next - 1e-9) { visit(t, r, v, attitude(t)); next += sample; }
@@ -41,7 +49,7 @@ function thrustingTruth(seconds: number, sample: number, visit: (t: number, r: V
 
 describe('the strapdown navigation (roadmap G02)', () => {
   it('follows the truth with perfect sensors, keeping the attitude exactly and its velocity error from the pad', () => {
-    const nav = new NavigationSystem({ imu: PERFECT, aiding: NO_AIDING, seed: 7 });
+    const nav = new NavigationSystem({ imu: PERFECT, aiding: NO_AIDING, seed: 7, earth: EARTH });
     let first: NavigationRecord | undefined, last: NavigationRecord | undefined;
     thrustingTruth(120, 0.01, (t, r, v, q) => {
       nav.reading(t, r, v, q, v3(0, 0, 0.01));
@@ -56,16 +64,16 @@ describe('the strapdown navigation (roadmap G02)', () => {
 
   it('coasts through long steps (a held coast) as through short ones', () => {
     const run = (step: number) => {
-      const nav = new NavigationSystem({ imu: PERFECT, aiding: NO_AIDING, seed: 3 });
+      const nav = new NavigationSystem({ imu: PERFECT, aiding: NO_AIDING, seed: 3, earth: EARTH });
       let r = v3(R_EARTH + 400e3, 0, 0), v = v3(0, 7670, 0), t = 0;
       const q = { w: 1, x: 0, y: 0, z: 0 };
       nav.reading(0, r, v, q, v3());
       // The truth in fine RK4 steps; the navigation sees it every `step` seconds.
       const h = 0.05;
       while (t < 600 - 1e-9) {
-        const a1 = gravityJ2(r), r2 = add(r, scale(v, h / 2)), v2 = add(v, scale(a1, h / 2)), a2 = gravityJ2(r2);
-        const r3 = add(r, scale(v2, h / 2)), v3_ = add(v, scale(a2, h / 2)), a3 = gravityJ2(r3), r4 = add(r, scale(v3_, h)), v4 = add(v, scale(a3, h));
-        r = add(r, scale(add(add(v, scale(add(v2, v3_), 2)), v4), h / 6)); v = add(v, scale(add(add(a1, scale(add(a2, a3), 2)), gravityJ2(r4)), h / 6));
+        const a1 = field(t, r), r2 = add(r, scale(v, h / 2)), v2 = add(v, scale(a1, h / 2)), a2 = field(t + h / 2, r2);
+        const r3 = add(r, scale(v2, h / 2)), v3_ = add(v, scale(a2, h / 2)), a3 = field(t + h / 2, r3), r4 = add(r, scale(v3_, h)), v4 = add(v, scale(a3, h));
+        r = add(r, scale(add(add(v, scale(add(v2, v3_), 2)), v4), h / 6)); v = add(v, scale(add(add(a1, scale(add(a2, a3), 2)), field(t + h, r4)), h / 6));
         t = Math.round((t + h) * 1000) / 1000;
         if (Math.abs(t / step - Math.round(t / step)) < 1e-6) nav.advance(t, r, v, q, v3());
       }
@@ -76,7 +84,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
   });
 
   it('reads the rate with the gyro\'s white noise, and says how much there is (for the jets\' deadband)', () => {
-    const nav = new NavigationSystem({ imu: { ...PERFECT, gyroArwDegRtH: IMU_PRESETS.tactical.gyroArwDegRtH }, aiding: NO_AIDING, seed: 5 });
+    const nav = new NavigationSystem({ imu: { ...PERFECT, gyroArwDegRtH: IMU_PRESETS.tactical.gyroArwDegRtH }, aiding: NO_AIDING, seed: 5, earth: EARTH });
     const r = v3(R_EARTH + 400e3, 0, 0), v = v3(0, 7670, 0), q = { w: 1, x: 0, y: 0, z: 0 }, dt = 0.01;
     expect(nav.rateNoise).toBe(0);
     nav.reading(0, r, v, q, v3());
@@ -93,7 +101,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
 
   it('draws the same errors from the same seed, and others from another', () => {
     const errors = (seed: number) => {
-      const nav = new NavigationSystem({ imu: IMU_PRESETS.mems, aiding: NO_AIDING, seed });
+      const nav = new NavigationSystem({ imu: IMU_PRESETS.mems, aiding: NO_AIDING, seed, earth: EARTH });
       thrustingTruth(5, 0.01, (t, r, v, q) => { nav.reading(t, r, v, q, v3()); nav.advance(t, r, v, q, v3()); });
       return nav.record()!.positionError;
     };
@@ -101,16 +109,17 @@ describe('the strapdown navigation (roadmap G02)', () => {
     expect(errors(12)).not.toEqual(errors(11));
   });
 
-  /** Free fall at 400 km under J2 (RK4, 0.5 s), the navigation advanced every `step` seconds until `until`. */
+  /** Free fall at 400 km in the flight's field (RK4, 0.5 s), the navigation advanced every `step` seconds until `until`. */
   function inOrbit(nav: NavigationSystem, until: number, step = 1): void {
     let r = v3(R_EARTH + 400e3, 0, 0), v = v3(0, 7670 * Math.cos(0.9), 7670 * Math.sin(0.9)), t = 0;
     const q = { w: 1, x: 0, y: 0, z: 0 }, h = 0.5;
     nav.reading(0, r, v, q, v3());
     while (t < until - 1e-9) {
       for (let i = 0; i < step / h; i++) {
-        const a1 = gravityJ2(r), r2 = add(r, scale(v, h / 2)), v2 = add(v, scale(a1, h / 2)), a2 = gravityJ2(r2);
-        const r3 = add(r, scale(v2, h / 2)), v3_ = add(v, scale(a2, h / 2)), a3 = gravityJ2(r3), r4 = add(r, scale(v3_, h)), v4 = add(v, scale(a3, h));
-        r = add(r, scale(add(add(v, scale(add(v2, v3_), 2)), v4), h / 6)); v = add(v, scale(add(add(a1, scale(add(a2, a3), 2)), gravityJ2(r4)), h / 6));
+        const ti = t + i * h;
+        const a1 = field(ti, r), r2 = add(r, scale(v, h / 2)), v2 = add(v, scale(a1, h / 2)), a2 = field(ti + h / 2, r2);
+        const r3 = add(r, scale(v2, h / 2)), v3_ = add(v, scale(a2, h / 2)), a3 = field(ti + h / 2, r3), r4 = add(r, scale(v3_, h)), v4 = add(v, scale(a3, h));
+        r = add(r, scale(add(add(v, scale(add(v2, v3_), 2)), v4), h / 6)); v = add(v, scale(add(add(a1, scale(add(a2, a3), 2)), field(ti + h, r4)), h / 6));
       }
       t += step;
       nav.advance(t, r, v, q, v3());
@@ -124,7 +133,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     const s = IMU_PRESETS.mems;
     let gyro = 0, accel = 0, n = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      const nav = new NavigationSystem({ imu: s, aiding: NO_AIDING, seed });
+      const nav = new NavigationSystem({ imu: s, aiding: NO_AIDING, seed, earth: EARTH });
       inOrbit(nav, 1500, 30);
       const rec = nav.record()!;
       for (const k of AXES) { gyro += rec.gyroBias[k] ** 2; accel += rec.accelBias[k] ** 2; n++; }
@@ -142,7 +151,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     // inside [0.70, 1.36] with 99.9 % probability.
     const M = 200, sums = { position: [0, 0, 0], velocity: [0, 0, 0], attitude: [0, 0, 0] };
     for (let seed = 1; seed <= M; seed++) {
-      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: NO_AIDING, seed });
+      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: NO_AIDING, seed, earth: EARTH });
       inOrbit(nav, 1500, 5);
       const rec = nav.record()!;
       AXES.forEach((k, j) => {
@@ -162,7 +171,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     // to a fraction of its 1 °/h and 500 µg, and its error is the size of the filter's σ of it.
     let gyro = 0, accel = 0, gyroZ = 0, accelZ = 0, n = 0;
     for (let seed = 1; seed <= 20; seed++) {
-      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: AIDING_DEFAULTS, seed });
+      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: AIDING_DEFAULTS, seed, earth: EARTH });
       inOrbit(nav, 2000);
       const b = nav.turnOnBiases;
       for (const k of AXES) {
@@ -188,7 +197,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     // small a part of the drift for this test to see (0.90 with them held); the next test checks it step by step.
     let sum = 0, n = 0;
     for (let seed = 1; seed <= 20; seed++) {
-      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: { ...AIDING_DEFAULTS, starTracker: false, gnssOutages: [[100, 700]] }, seed });
+      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: { ...AIDING_DEFAULTS, starTracker: false, gnssOutages: [[100, 700]] }, seed, earth: EARTH });
       inOrbit(nav, 699);
       const rec = nav.record()!;
       expect(rec.gnss).toBe('outage');
@@ -202,7 +211,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     // own dynamics. Tactical, GNSS fixes to 100 s and then lost, no star tracker: the same seed flown to 150 s and to
     // 151 s gives the estimates one step apart with no fix between.
     const at = (until: number) => {
-      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: { ...AIDING_DEFAULTS, starTracker: false, gnssOutages: [[100, 700]] }, seed: 1 });
+      const nav = new NavigationSystem({ imu: IMU_PRESETS.tactical, aiding: { ...AIDING_DEFAULTS, starTracker: false, gnssOutages: [[100, 700]] }, seed: 1, earth: EARTH });
       inOrbit(nav, until);
       const rec = nav.record()!, on = nav.turnOnBiases;
       expect(rec.gnss).toBe('outage');

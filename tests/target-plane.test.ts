@@ -8,6 +8,7 @@ import { vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { missionVerdict } from '../src/ui/panel';
 import { DEG } from '../src/physics/constants';
+import { physicalApsides } from '../src/physics/rigid/orbit-prediction';
 import type { MissionConfig } from '../src/types';
 
 const spec = vehicleById('soyuz21a');
@@ -26,6 +27,14 @@ function fly(cfg: MissionConfig): Simulation {
   }
   return sim;
 }
+/**
+ * The orbit the flight is judged on: its conic's plane and its physical apsides, the lowest and highest altitude of the
+ * next revolution in the flight's field (plan S20-WL, group (c), "11 ก"). This read the conic of the last instant,
+ * whose perigee a point-mass orbit no longer keeps (404.3 km on the parked re-baseline, against 412.6 km physical;
+ * instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18.
+ */
+const judged = (sim: Simulation) => ({ ...sim.state.elements, ...physicalApsides(sim.earth, { r: sim.state.r, v: sim.state.v }, sim.state.t) });
+
 function verdict(cfg: MissionConfig) {
   const satellite = satelliteById(cfg.satelliteId);
   const plan = planMission(cfg, site, spec);
@@ -43,7 +52,7 @@ describe('requested mission plane', () => {
     expect(sim.state.note).toBe('orbitOffTarget');
     expect(sim.events.some(e => e.key === 'evt.targetOrbit')).toBe(false);
     expect(sim.events.some(e => e.key === 'evt.offTargetOrbit')).toBe(true);
-    const result = orbitResiduals(sim.plan.target, sim.state.elements, true);
+    const result = orbitResiduals(sim.plan.target, judged(sim), true);
     expect(result.misses.map(m => m.param)).toEqual(['raan']);
     expect(Math.abs(result.raan!)).toBeGreaterThan(150);
   });
@@ -55,7 +64,7 @@ describe('requested mission plane', () => {
     expect(verdict(cfg).text).not.toContain('Outside the launch window');
     const sim = fly(cfg);
     expect(sim.events.some(e => e.key === 'evt.targetOrbit')).toBe(true);
-    expect(orbitResiduals(sim.plan.target, sim.state.elements, true).misses).toEqual([]);
+    expect(orbitResiduals(sim.plan.target, judged(sim), true).misses).toEqual([]);
   });
 
   it('leaves unconstrained planes free and handles the 0/360 degree boundary', () => {

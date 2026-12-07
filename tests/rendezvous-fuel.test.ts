@@ -7,7 +7,7 @@ import { Simulation } from '../src/physics/simulation';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE } from '../src/physics/defaults';
 import { G0, R_EARTH } from '../src/physics/constants';
-import { gravityJ2 } from '../src/physics/gravity';
+import type { FlightEarth } from '../src/physics/flight-earth';
 import { rk4Step } from '../src/physics/integrator';
 import { SPACECRAFT } from '../src/physics/rendezvous/profiles';
 import { circularState } from '../src/physics/rendezvous/station';
@@ -76,15 +76,18 @@ function atStationkeeping(f: ReturnType<typeof fixture>) {
   return f;
 }
 
-/** Independent finely stepped orbit oracle with force limited by tank lifetime. */
-function referencePoint(initial: { r: Vec3; v: Vec3 }, mass0: number, force: Vec3, flow: number, powered: number, total: number) {
+/**
+ * Independent finely stepped orbit oracle with force limited by tank lifetime, in the flight's field from the flight
+ * time `t0` (a mirror of the app's model, plan S20-WL group (c): the coast is the field, each evaluation at its own time).
+ */
+function referencePoint(earth: FlightEarth, t0: number, initial: { r: Vec3; v: Vec3 }, mass0: number, force: Vec3, flow: number, powered: number, total: number) {
   let state = initial;
   const segments = [{ start: 0, end: powered, force }, { start: powered, end: total, force: v3() }];
   for (const segment of segments) {
     let t = segment.start;
     while (t < segment.end - 1e-12) {
       const h = Math.min(0.005, segment.end - t);
-      state = rk4Step(t, state, h, (time, r) => add(gravityJ2(r), scale(segment.force, 1 / (mass0 - flow * Math.min(time, powered)))));
+      state = rk4Step(t, state, h, (time, r) => add(earth.gravity(t0 + time, r), scale(segment.force, 1 / (mass0 - flow * Math.min(time, powered)))));
       t += h;
     }
   }
@@ -94,7 +97,7 @@ function referencePoint(initial: { r: Vec3; v: Vec3 }, mass0: number, force: Vec
 describe('rendezvous main-engine finite fuel', () => {
   it('coasts without engine impulse at zero fuel and never completes the requested burn', () => {
     const { sim, rv, actuator, initial, dryMass } = fixture(0);
-    const expected = rk4Step(0, initial, 0.5, (_t, r) => gravityJ2(r));
+    const expected = rk4Step(sim.state.t, initial, 0.5, (t, r) => sim.earth.gravity(t, r));
     rv.step(0.5);
     closeVectors(sim.state.r, expected.r, 1e-8);
     closeVectors(sim.state.v, expected.v, 1e-10);
@@ -116,7 +119,7 @@ describe('rendezvous main-engine finite fuel', () => {
     const fuel = MAIN_FLOW * 0.125;
     const { sim, rv, actuator, initial, dryMass } = fixture(fuel);
     const dir = actuator.burnDir;
-    const expected = referencePoint(initial, dryMass + fuel, scale(dir, SPACECRAFT.mainThrust), MAIN_FLOW, 0.125, 0.5);
+    const expected = referencePoint(sim.earth, sim.state.t, initial, dryMass + fuel, scale(dir, SPACECRAFT.mainThrust), MAIN_FLOW, 0.125, 0.5);
     const delivered = SPACECRAFT.mainIsp * G0 * Math.log((dryMass + fuel) / dryMass);
     rv.step(0.5);
     closeVectors(sim.state.r, expected.r, 1e-7);
@@ -136,7 +139,7 @@ describe('rendezvous main-engine finite fuel', () => {
     const wanted = 0.08, mass0 = dryMass + 50;
     actuator.burnLeft = wanted;
     const consumed = mass0 * -Math.expm1(-wanted / (SPACECRAFT.mainIsp * G0));
-    const expected = referencePoint(initial, mass0, scale(actuator.burnDir, SPACECRAFT.mainThrust), MAIN_FLOW, consumed / MAIN_FLOW, 0.5);
+    const expected = referencePoint(sim.earth, sim.state.t, initial, mass0, scale(actuator.burnDir, SPACECRAFT.mainThrust), MAIN_FLOW, consumed / MAIN_FLOW, 0.5);
     rv.step(0.5);
     expect(rv.phase).toBe('coast');
     closeVectors(sim.state.r, expected.r, 1e-7);
@@ -183,8 +186,8 @@ describe('rendezvous RCS finite fuel', () => {
   it('applies neither translation nor control torque with an empty tank', () => {
     const { sim, rv, actuator, initial, dryMass } = fixture(0, true);
     actuator.rateFeed = v3(1, 1, 1);
-    const expected = integrateRigidStep(530, actuator.body!, 0.25, (_t, body) => ({
-      mass: dryMass, inertiaBody: inertia, forceECI: v3(), momentBody: v3(), externalAccelerationECI: gravityJ2(body.r),
+    const expected = integrateRigidStep(530, actuator.body!, 0.25, (t, body) => ({
+      mass: dryMass, inertiaBody: inertia, forceECI: v3(), momentBody: v3(), externalAccelerationECI: sim.earth.gravity(t, body.r),
     })).state;
     actuator.integrate(0.25, v3(1, 1, 1), v3());
     rv.sync();
@@ -202,7 +205,7 @@ describe('rendezvous RCS finite fuel', () => {
     const powered = 0.125, total = 0.5;
     const { sim, rv, actuator, initial, dryMass } = fixture(flow * powered, true);
     actuator.rateFeed = v3(1, 0, 0); // saturated roll torque, no pitch/yaw
-    const expected = referencePoint(initial, dryMass + flow * powered, v3(SPACECRAFT.translationAxial, 0, 0), flow, powered, total);
+    const expected = referencePoint(sim.earth, sim.state.t, initial, dryMass + flow * powered, v3(SPACECRAFT.translationAxial, 0, 0), flow, powered, total);
     actuator.integrate(total, v3(1, 0, 0), v3());
     rv.sync();
     closeVectors(sim.state.r, expected.r, 1e-7);

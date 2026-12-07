@@ -10,9 +10,9 @@
  * `geodeticFast`, `geodetic` and `geodeticHeight`, and its weighing of the
  * stack on `effectiveGravityJ2` and `gravityJ2` is dropped (4.ค). These travel
  * with group (b). "The field in the point mass" (for the ledger's "J2 in the
- * point mass", 4.ค) travels with group (c), and the drawn ellipsoid
- * (`ellipsoidGeometry`, `ellipsoidRadius`, kept by 24.ก) with group (j), whose
- * code they read.
+ * point mass", 4.ค) travels with group (c), whose field and judging it reads,
+ * and the drawn ellipsoid (`ellipsoidGeometry`, `ellipsoidRadius`, kept by
+ * 24.ก) with group (j), whose code it reads.
  *
  * Every expected number here is computed by this file from the published
  * constants, independently of src/astro/base/geodesy.ts: the WGS-84 ellipsoid
@@ -110,5 +110,51 @@ describe('the sites stand on WGS-84 (R4.5)', () => {
       expect(Math.abs(g.h - h)).toBeLessThan(1e-6);
       expect(Math.abs(g.lat - lat)).toBeLessThan(1e-7);
     }
+  });
+});
+
+describe('the field in the point mass, from the pad through every coast (R4.2)', () => {
+  it('records the field as the gravity of every point-mass step, powered and coasting', { timeout: 120_000 }, () => {
+    const sim = flight('cape', 'falcon9', 'gto');
+    let powered = 0, coasting = 0, worst = 0;
+    while (sim.state.t < 3000 && !sim.done) {
+      const status = sim.state.status;
+      sim.step(sim.suggestedDt());
+      const e = sim.state.eom;
+      if (!e) continue;
+      expect(e.integrator === 'rigid' || e.integrator === 'heldCoast', e.integrator).toBe(false);
+      if (e.integrator === 'pointMass' && e.thrust > 0) powered++;
+      if (status === 'coast' && e.thrust === 0) coasting++;
+      const field = sim.earth.gravity(e.t, e.r);
+      worst = Math.max(worst, norm(sub(e.gravityAccel, field)) / norm(e.gravityAccel));
+    }
+    expect(powered).toBeGreaterThan(0);
+    expect(coasting).toBeGreaterThan(0);
+    expect(worst).toBe(0);
+  });
+
+  it('closes the Δv budget on the field: thrust Δv less the losses is the speed gained, to 1 %', { timeout: 120_000 }, () => {
+    for (const [vehicle, site] of [['soyuz21b', 'plesetsk'], ['falcon9', 'cape'], ['h3', 'tanegashima']] as const) {
+      const sim = flight(site, vehicle, vehicle === 'soyuz21b' ? 'sso' : 'leo');
+      const v0 = norm(sim.state.v);
+      while (sim.state.status !== 'orbit' && sim.state.status !== 'failed' && sim.state.t < 2000) {
+        sim.step(sim.suggestedDt());
+        if (sim.events.some((e) => e.key === 'evt.seco' || e.key === 'evt.parkingOrbit')) break;
+      }
+      const l = sim.state.losses, gained = norm(sim.state.v) - v0;
+      const residual = l.dvThrust - l.gravity - l.drag - l.steering - gained;
+      expect(Math.abs(residual), `${vehicle}: ${l.dvThrust.toFixed(1)} − ${l.gravity.toFixed(1)} − ${l.drag.toFixed(1)} − ${l.steering.toFixed(1)} vs ${gained.toFixed(1)}`)
+        .toBeLessThan(0.01 * l.dvThrust);
+    }
+  });
+
+  it('judges a point-mass orbit on its physical apsides, as six-DOF (M-LAUNCH-031)', { timeout: 120_000 }, () => {
+    const sim = flight('cape', 'falcon9', 'leo');
+    while (!sim.done && sim.state.t < 20000) sim.step(sim.suggestedDt());
+    const verdict = sim.events.find((e) => e.key === 'evt.targetOrbit');
+    expect(verdict).toBeDefined();
+    // the physical apsides are recorded beside the rounded ones when they are what was judged
+    expect(typeof verdict!.params?.apAltM).toBe('number');
+    expect(typeof verdict!.params?.peAltM).toBe('number');
   });
 });

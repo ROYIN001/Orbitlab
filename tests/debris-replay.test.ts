@@ -269,7 +269,7 @@ describe('a spent body falling through the air between two recorded frames', () 
     let n = 0, drawn = 0, line = 0;
     for (let i = 0; i + 1 < steps.length; i++) {
       if (steps[i + 1].t - steps[i].t > 60) continue;
-      for (const p of refly(steps[i], steps[i + 1])) {
+      for (const p of refly(sim.earth, steps[i], steps[i + 1])) {
         const k = frames.findIndex((f) => f.t > p.t) - 1, a = frames[k], b = frames[k + 1];
         const da = a?.debris.find((d) => d.id === id), db = b?.debris.find((d) => d.id === id);
         if (!da?.alive || !db?.alive || p.t <= a.t || Math.min(norm(da.r), norm(db.r)) - R_EARTH > 140e3) continue;

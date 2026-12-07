@@ -15,8 +15,10 @@ import { ESCAPE, EscapeFlight, capsuleConfiguration, motorImpulse } from '../src
 import { captureFrame, interpolateFrames, stackLayout } from '../src/physics/frame';
 import { G0, R_EARTH, OMEGA_EARTH } from '../src/physics/constants';
 import { addScaled, cross, norm, v3 } from '../src/physics/vec3';
-import { enuFrame } from '../src/physics/orbital';
+import { enuFrame, julianDate } from '../src/physics/orbital';
 import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { ABORT_LAUNCH, crewedSoyuz, flyAbort } from './abort-harness';
 
@@ -75,7 +77,7 @@ describe('the escape system', () => {
     const v = addScaled(cross(v3(0, 0, OMEGA_EARTH), r), up, -600);
     const q = targetAttitude(up, east);
     const flight = new EscapeFlight('separation', { r, v, attitudeQ: q, omegaBody: v3(0, 0.02, 0) }, 0, v3(0, 1, 0),
-      { groundElevation: () => 0, wind: () => v3() }, () => undefined);
+      { groundElevation: () => 0, wind: () => v3(), earth: flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA) }, () => undefined);
     // a spacecraft releases its descent module after 10 s; fly 40 s
     for (let t = 0; t < 40; t += 0.1) flight.step(t, 0.1);
     expect(flight.status.body).toBe('capsule');

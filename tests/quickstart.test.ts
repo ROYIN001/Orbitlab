@@ -6,6 +6,7 @@ import { vehicleById } from '../src/data/vehicles';
 import { guidanceForVehicle } from '../src/physics/defaults';
 import { elementsFromState, wrapPi } from '../src/physics/orbital';
 import { RAD } from '../src/physics/constants';
+import { physicalApsides } from '../src/physics/rigid/orbit-prediction';
 
 const EPOCH = new Date('2026-09-20T12:00:00Z');
 
@@ -41,7 +42,10 @@ describe('quick-start mission settings', () => {
     // Crewed spacecraft separates in parking orbit and then raises its own
     // orbit; payload separation alone is not completion of the ISS mission.
     while (sim.state.t < 20000 && !(sim.state.payloadSeparated && sim.events.some((event) => event.key === 'evt.targetOrbit')) && !sim.state.destroyed && guard++ < 220000) sim.advance(1);
-    const achieved = elementsFromState(sim.state.r, sim.state.v);
+    // The apsides the flight is judged on, the physical ones of the next revolution in the flight's field (plan S20-WL,
+    // group (c), "11 ก"); the plane is the conic's. This read the osculating apsides of the instant, 10 014.8 m (leo
+    // apogee) and 15 674.6 m (iss perigee) off on the parked re-baseline against 10 000 m (instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18.
+    const achieved = { ...elementsFromState(sim.state.r, sim.state.v), ...physicalApsides(sim.earth, { r: sim.state.r, v: sim.state.v }, sim.state.t) };
     const target = sim.plan.target;
     expect(sim.state.destroyed).toBe(false);
     expect(sim.state.payloadSeparated, `${id}: ${sim.state.status} at ${sim.state.t}`).toBe(true);
