@@ -105,4 +105,25 @@ describe('astro-wl: the force closure', () => {
     }
     expect({ differing: misses.length, first: misses.slice(0, 5) }).toEqual({ differing: 0, first: [] });
   });
+
+  it('above 86 km: the field and NRLMSISE-00, at the ten orbit states of closure-states.json (group (d))', () => {
+    const C = fixture('closure-states.json');
+    expect([C.generator, C.seed]).toEqual(['tests/fixtures/astro/wl/make_closure.py', 20261209]);
+    const cases: Case[] = C.states.map((s: Record<string, any>, k: number) => ({
+      label: `orbit state ${k} (${s.height / 1e3} km)`, jd0: s.jd0, t: s.t, dt: s.dt, r: vec(s.r), v: vec(s.v), force: force(s.force) }));
+    expect(cases).toHaveLength(10);
+    // both drag laws, coasting and burning, and a Monte Carlo density factor among them
+    expect(new Set(cases.map((c) => c.force.cd0 ?? 'slender'))).toEqual(new Set(['slender', 2.2]));
+    expect(cases.filter((c) => c.force.thrustAccel > 0)).toHaveLength(5);
+    expect(cases.filter((c) => c.force.densityFactor !== undefined)).toHaveLength(2);
+    const misses: string[] = [];
+    for (const c of cases) {
+      // every state is between 86 km and the flight's 1,000 km top of drag, where the air is NRLMSISE-00's
+      const h = flightEarth(c.jd0, FLIGHT_DATA).height(c.t, c.r);
+      expect(h > 86e3 && h < 1000e3, `${c.label}: ${h} m`).toBe(true);
+      expect(flightEarth(c.jd0, FLIGHT_DATA).density(c.t, c.r), c.label).toBeGreaterThan(0);
+      misses.push(...compare(c));
+    }
+    expect({ differing: misses.length, first: misses.slice(0, 5) }).toEqual({ differing: 0, first: [] });
+  });
 });
