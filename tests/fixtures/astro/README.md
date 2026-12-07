@@ -37,4 +37,5 @@ its README says what each one shows.
 among the pinned packages for `make_coast.py`; `make_sun.py` takes the folder holding DE421), the Node
 recorders `record_*.test.ts.txt`, run once at the base commit by copying them into `tests/` (each header says
 how), whose JSON output is committed with them, and under `wl/legacy/` the frozen copies of the functions W-L
-deletes, which some tests still compare with (S20-WL §6, "Deletions").
+deletes, which some tests still compare with (S20-WL §6, "Deletions"), and of today's ascent guidance
+(`legacy/guidance.ts`), which group (e) must reproduce bit for bit for a caller that gives no plumb line.
