@@ -12,13 +12,15 @@
  * with group (b). "The field in the point mass" (for the ledger's "J2 in the
  * point mass", 4.ค) travels with group (c), whose field and judging it reads,
  * and the drawn ellipsoid (`ellipsoidGeometry`, `ellipsoidRadius`, kept by
- * 24.ก) with group (j), whose code it reads.
+ * 24.ก) with group (j), whose code it reads (src/render/earth-shape.ts, and the
+ * launch complex drawn on it), its `geodeticHeight` the base's.
  *
  * Every expected number here is computed by this file from the published
  * constants, independently of src/astro/base/geodesy.ts: the WGS-84 ellipsoid
  * (NIMA TR8350.2: a = 6,378,137 m, 1/f = 298.257223563).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
 import { SITES, siteById } from '../src/data/sites';
 import { vehicleById } from '../src/data/vehicles';
 import { orbitById } from '../src/data/orbits';
@@ -29,6 +31,10 @@ import { padPlaneLatitude, padPosition } from '../src/physics/flight-earth';
 import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { matVec } from '../src/astro/base/frames';
 import { norm, sub } from '../src/physics/vec3';
+import { ellipsoidGeometry, ellipsoidRadius } from '../src/render/earth-shape';
+import { LaunchPadView } from '../src/render/launchpad';
+import type { SceneManager } from '../src/render/scene';
+import type { VisualFrame } from '../src/physics/frame';
 import type { MissionConfig } from '../src/types';
 import { LAUNCH_TIME } from './fleet-harness';
 
@@ -156,5 +162,48 @@ describe('the field in the point mass, from the pad through every coast (R4.2)',
     // the physical apsides are recorded beside the rounded ones when they are what was judged
     expect(typeof verdict!.params?.apAltM).toBe('number');
     expect(typeof verdict!.params?.peAltM).toBe('number');
+  });
+});
+
+describe('the drawn Earth is the WGS-84 ellipsoid, and the pads sit on it', () => {
+  it('builds a globe whose every vertex lies on WGS-84 once its pole is turned to +z', () => {
+    const geo = ellipsoidGeometry(R_EARTH, 128, 96);
+    const turn = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+    const p = new THREE.Vector3();
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    let worst = 0;
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(turn);
+      worst = Math.max(worst, Math.abs(geodeticFromEcef(p).h), Math.abs(p.length() - ellipsoidRadius(R_EARTH, p.x / p.length(), p.y / p.length(), p.z / p.length())));
+    }
+    // float32 vertices: their unit in the last place at 6 400 km is half a metre
+    expect(worst).toBeLessThan(1);
+    geo.dispose();
+  });
+
+  it('draws every pad on the flattened globe, where the physics puts it, to a metre', () => {
+    // the pads' canvases are textures, which nothing here draws
+    const context = new Proxy({}, { get: () => () => ({ addColorStop: () => undefined }) });
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => context }) });
+    try {
+      for (const id of ['baikonur', 'plesetsk', 'cape', 'kourou', 'starbase']) {
+        const sim = flight(id, id === 'starbase' ? 'starship' : id === 'cape' ? 'falcon9' : id === 'kourou' ? 'ariane64' : 'soyuz21b');
+        const camera = new THREE.PerspectiveCamera();
+        const manager = { scene: new THREE.Scene(), camera, toScene: (q: { x: number; y: number; z: number }, out: THREE.Vector3) => out.set(q.x, q.y, q.z) } as unknown as SceneManager;
+        const view = new LaunchPadView(sim.site, sim.vehicleSpec, { azimuth: sim.plan.azimuthRotating });
+        const theta = sim.state.theta;
+        camera.position.copy(view.group.position);
+        view.update(manager, { t: sim.state.t, theta, debris: [], stages: [], altitudeAGL: 0, thrust: 0, throttle: 0, r: sim.state.r } as unknown as VisualFrame, 0);
+        const drawn = view.group.position;
+        // where the physics stands the vehicle on the pad
+        expect(drawn.distanceTo(new THREE.Vector3(sim.state.r.x, sim.state.r.y, sim.state.r.z))).toBeLessThan(1);
+        // on the drawn globe's surface plus the site's altitude
+        const n = drawn.length();
+        expect(Math.abs(n - ellipsoidRadius(R_EARTH, drawn.x / n, drawn.y / n, drawn.z / n) - sim.site.altitude)).toBeLessThan(1);
+        view.dispose();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

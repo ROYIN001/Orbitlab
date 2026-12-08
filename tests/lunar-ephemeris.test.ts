@@ -2,7 +2,7 @@
  * The Moon and the Sun for Apollo 11 (roadmap C01, src/physics/lunar/ephemeris.ts):
  * JPL's DE441 states, interpolated, precessed to the simulation's mean equator of
  * date — checked against the table itself, the precession against its own
- * rates, and the low-precision series against the table; and the way the Moon
+ * rates, and the fallback outside the table against the table; and the way the Moon
  * faces (src/physics/lunar/orientation.ts). The whole chain, frames and forces,
  * is checked in tests/historical-vehicles.test.ts, where the flown injection
  * state, propagated, meets the Moon where the Mission Report said it would.
@@ -10,12 +10,23 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_1969, SUN_1969 } from '../src/data/ephemeris-1969';
 import { inEphemerisTable, moonState, precessionFromJ2000, sunState, TDB_MINUS_UTC_1969 } from '../src/physics/lunar/ephemeris';
-import { moonPosition } from '../src/physics/ephemeris-series';
+import { moonState as baseMoonState } from '../src/astro/base/sun-moon';
+import { jd2, utcToTt } from '../src/astro/base/time';
 import { eciToSelenographic, moonBodyToEci, selenographicToEci } from '../src/physics/lunar/orientation';
 import { hex, sha256 } from './eo-phy-6/harness';
 
 const utc = (jdTdb: number) => jdTdb - TDB_MINUS_UTC_1969 / 86400;
 const norm = (x: number, y: number, z: number) => Math.hypot(x, y, z);
+/**
+ * The Moon of Apollo's fallback outside the DE441 week, geocentric, GCRF (the ICRF's axes, to 23 mas), m: from plan
+ * S20-WL's group (j) on, the base's `moonState` (moon98) at the TT of the UTC date `jd`, where it was the low-precision
+ * series of src/physics/ephemeris-series.ts, which W-L deletes (§6, "Deletions": lunar/ephemeris.ts:18 onto the base's
+ * sunState and moonState). The bounds are the series' own, unchanged.
+ */
+const fallbackMoon = (jd: number): [number, number, number] => {
+  const r = baseMoonState(utcToTt(jd2(jd))).r;
+  return [r.x, r.y, r.z];
+};
 
 describe('the Moon for Apollo 11', () => {
   it('interpolates the DE441 states to the metre at the table\'s own hours, and smoothly between them', () => {
@@ -48,9 +59,9 @@ describe('the Moon for Apollo 11', () => {
     expect(ra).toBeCloseTo(-(46.1244 * 30.461) / 3600, 3);
   });
 
-  it('keeps the low-precision series (the drawing\'s, outside the table) within a few hundred kilometres', () => {
+  it('keeps the fallback (the drawing\'s, outside the table) within a few hundred kilometres', () => {
     const jd = utc(MOON_1969.jd0 + 3), s = moonState(jd);
-    const p = precessionFromJ2000(jd), q = moonPosition(jd);
+    const p = precessionFromJ2000(jd), q = fallbackMoon(jd);
     const r = { x: p[0] * q[0] + p[1] * q[1] + p[2] * q[2], y: p[3] * q[0] + p[4] * q[1] + p[5] * q[2], z: p[6] * q[0] + p[7] * q[1] + p[8] * q[2] };
     expect(norm(r.x - s.r.x, r.y - s.r.y, r.z - s.r.z)).toBeLessThan(1500e3);
     // the Sun an astronomical unit away, the Moon 356–407 thousand km
@@ -116,7 +127,7 @@ describe('the DE441 table, Apollo 11\'s week, packed as integers', () => {
     }
   });
 
-  it('keeps the Moon and the Sun at their distances of July 1969, and the series within a few hundred kilometres', () => {
+  it('keeps the Moon and the Sun at their distances of July 1969, and the fallback within a few hundred kilometres', () => {
     for (let i = 0; i < MOON_1969.count; i++) {
       const k = i * 6, m = norm(MOON_1969.data[k], MOON_1969.data[k + 1], MOON_1969.data[k + 2]);
       const su = norm(SUN_1969.data[k], SUN_1969.data[k + 1], SUN_1969.data[k + 2]) * 1e3 / 1.495978707e11;
@@ -125,7 +136,7 @@ describe('the DE441 table, Apollo 11\'s week, packed as integers', () => {
       expect(su).toBeGreaterThan(1.01);
       expect(su).toBeLessThan(1.017);
       if (i % 24 === 0) {
-        const jd = utc(MOON_1969.jd0 + i / 24), st = moonState(jd), p = precessionFromJ2000(jd), q = moonPosition(jd);
+        const jd = utc(MOON_1969.jd0 + i / 24), st = moonState(jd), p = precessionFromJ2000(jd), q = fallbackMoon(jd);
         const r = { x: p[0] * q[0] + p[1] * q[1] + p[2] * q[2], y: p[3] * q[0] + p[4] * q[1] + p[5] * q[2], z: p[6] * q[0] + p[7] * q[1] + p[8] * q[2] };
         expect(norm(r.x - st.r.x, r.y - st.r.y, r.z - st.r.z)).toBeLessThan(500e3);
       }
