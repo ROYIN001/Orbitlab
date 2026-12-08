@@ -132,6 +132,14 @@ describe('integrator against exact solutions', () => {
     }
   });
 
+  /**
+   * What this case bounds (plan S20-WL, Task 3 (k); docs/development/reports/W-L-measure-steps.md): dividing the flight's
+   * step divides its decision cadence with it, since the guidance, the throttle and the switches are sampled once a step,
+   * so the differences between k = 1, 2 and 4 bound the flight's sensitivity to its decision cadence, which is first
+   * order by construction. They are not the integrator's error: that is measured at a fixed cadence, the step split into
+   * `pointMassSubsteps` RK4 sub-steps, by the sub-step case of tests/astro-wl-steps.test.ts. The bounds below are
+   * unchanged here; they are a row of Task 4's table, re-recorded from the head run.
+   */
   it('the point-mass step schedule: halving the step', () => {
     const cfg = {
       vehicleId: 'falcon9', satelliteId: 'starlink', siteId: 'cape', orbit: orbitById('iss'),
