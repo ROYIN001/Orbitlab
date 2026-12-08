@@ -42,31 +42,85 @@ function cut(f: GravityField, degree: number | undefined, order: number | undefi
 }
 
 /**
+ * The recursion's and the sum's square roots and quotients for one field, up to degree + 1: each the expression the
+ * sum would form at (n, m), formed once, so the doubles are the same (tests/astro-fast-field.test.ts).
+ */
+interface Tables {
+  /** sectoral f_m, by m */
+  readonly f: Float64Array;
+  /** α and β of the step in n, at index at(n, m) */
+  readonly a: Float64Array;
+  readonly b: Float64Array;
+  /** the sum's factors at index at(n, m): k3 every m, k1 and k2 for m > 0; k0 by n */
+  readonly k0: Float64Array;
+  readonly k1: Float64Array;
+  readonly k2: Float64Array;
+  readonly k3: Float64Array;
+}
+const TABLES = new WeakMap<GravityField, Tables>();
+
+function tablesOf(fld: GravityField): Tables {
+  const hit = TABLES.get(fld);
+  if (hit) return hit;
+  const top = fld.degree + 1, size = at(top + 1, 0);
+  const f = new Float64Array(top + 1), a = new Float64Array(size), b = new Float64Array(size);
+  const k0 = new Float64Array(top + 1), k1 = new Float64Array(size), k2 = new Float64Array(size), k3 = new Float64Array(size);
+  for (let m = 0; m <= top; m++) {
+    if (m > 0) f[m] = m === 1 ? Math.sqrt(3) : Math.sqrt((2 * m + 1) / (2 * m));
+    for (let n = m + 1; n <= top; n++) {
+      a[at(n, m)] = Math.sqrt(((2 * n - 1) * (2 * n + 1)) / ((n - m) * (n + m)));
+      if (n - 2 >= m) b[at(n, m)] = Math.sqrt(((2 * n + 1) * (n + m - 1) * (n - m - 1)) / ((2 * n - 3) * (n + m) * (n - m)));
+    }
+  }
+  for (let n = 2; n <= fld.degree; n++) {
+    const g = (2 * n + 1) / (2 * n + 3);
+    k0[n] = Math.sqrt((g * (n + 1) * (n + 2)) / 2);
+    for (let m = 0; m <= n; m++) {
+      k3[at(n, m)] = Math.sqrt(g * (n + m + 1) * (n - m + 1));
+      if (m > 0) {
+        k1[at(n, m)] = Math.sqrt(g * (n + m + 1) * (n + m + 2));
+        k2[at(n, m)] = Math.sqrt((m === 1 ? 2 : 1) * g * (n - m + 2) * (n - m + 1));
+      }
+    }
+  }
+  const t = { f, a, b, k0, k1, k2, k3 };
+  TABLES.set(fld, t);
+  return t;
+}
+
+/** The recursion's two work arrays, kept and grown to the largest degree asked; each call writes what it reads. */
+let workV = new Float64Array(0), workW = new Float64Array(0);
+
+/**
  * Normalized V̄(n,m) and W̄(n,m) for 0 ≤ m ≤ mMax, m ≤ n ≤ nMax, from V̄(0,0) = R/r:
  * sectoral V̄(m,m) = f_m·(x̃·V̄ − ỹ·W̄)(m−1,m−1), f_1 = √3, f_m = √((2m+1)/2m);
  * then V̄(n,m) = α·z̃·V̄(n−1,m) − β·(R/r)²·V̄(n−2,m), with x̃ = xR/r² and so on.
+ * Into the kept work arrays, which it returns; the next call overwrites them.
  */
-function cunningham(R: number, r: V3, nMax: number, mMax: number): { v: Float64Array; w: Float64Array } {
+function cunningham(T: Tables, R: number, r: V3, nMax: number, mMax: number): { v: Float64Array; w: Float64Array } {
+  const size = at(nMax + 1, 0);
+  if (workV.length < size) { workV = new Float64Array(size); workW = new Float64Array(size); }
+  const v = workV, w = workW, ta = T.a, tb = T.b;
   const r2 = r.x * r.x + r.y * r.y + r.z * r.z;
   const rho = R / r2;
   const X = r.x * rho, Y = r.y * rho, Z = r.z * rho, Q = R * rho;
-  const v = new Float64Array(at(nMax + 1, 0)), w = new Float64Array(at(nMax + 1, 0));
   v[0] = R / Math.sqrt(r2);
+  w[0] = 0;
   for (let m = 0; m <= mMax; m++) {
     if (m > 0) {
       const k = at(m, m), p = at(m - 1, m - 1);
-      const fm = m === 1 ? Math.sqrt(3) : Math.sqrt((2 * m + 1) / (2 * m));
+      const fm = T.f[m];
       v[k] = fm * (X * v[p] - Y * w[p]);
       w[k] = fm * (X * w[p] + Y * v[p]);
     }
     for (let n = m + 1; n <= nMax; n++) {
       const k = at(n, m), p = at(n - 1, m);
-      const a = Math.sqrt(((2 * n - 1) * (2 * n + 1)) / ((n - m) * (n + m)));
+      const a = ta[k];
       v[k] = a * Z * v[p];
       w[k] = a * Z * w[p];
       if (n - 2 >= m) {
         const q = at(n - 2, m);
-        const b = Math.sqrt(((2 * n + 1) * (n + m - 1) * (n - m - 1)) / ((2 * n - 3) * (n + m) * (n - m)));
+        const b = tb[k];
         v[k] -= b * Q * v[q];
         w[k] -= b * Q * w[q];
       }
@@ -79,6 +133,8 @@ function cunningham(R: number, r: V3, nMax: number, mMax: number): { v: Float64A
  * m/s², in the Earth-fixed frame r is given in. `degree` defaults to the field's and `order` to `degree`;
  * the sum runs over n from 2 to `degree` and m to min(n, `order`), on top of the central term. A degree or
  * order the field does not hold, a non-finite input or r = 0 gives NaN in every number.
+ * The square roots and quotients come from the field's tables and the recursion runs in kept arrays (W-L,
+ * Task 2, item 2): the same operations on the same doubles as forming them in place, so the same result.
  */
 export function fieldAcceleration(f: GravityField, r: V3, degree?: number, order?: number): V3 {
   if (nonFinite(r.x, r.y, r.z)) return NAN3();
@@ -87,22 +143,24 @@ export function fieldAcceleration(f: GravityField, r: V3, degree?: number, order
   if (nm === null || r2 === 0) return NAN3();
   const [N, M] = nm;
   const R = f.radius;
-  const { v, w } = cunningham(R, r, N + 1, Math.min(M + 1, N + 1));
+  const T = tablesOf(f);
+  const { v, w } = cunningham(T, R, r, N + 1, Math.min(M + 1, N + 1));
+  const fc = f.c, fs = f.s, t0 = T.k0, t1 = T.k1, t2 = T.k2, t3 = T.k3;
   let ax = 0, ay = 0, az = 0;
   for (let n = N; n >= 2; n--) {
-    const g = (2 * n + 1) / (2 * n + 3);
     for (let m = Math.min(n, M); m >= 0; m--) {
-      const c = f.c[at(n, m)], s = f.s[at(n, m)];
-      const k3 = Math.sqrt(g * (n + m + 1) * (n - m + 1));
+      const i = at(n, m);
+      const c = fc[i], s = fs[i];
+      const k3 = t3[i];
       const v3 = v[at(n + 1, m)], w3 = w[at(n + 1, m)];
       az += k3 * (-c * v3 - s * w3);
       if (m === 0) {
-        const k0 = Math.sqrt((g * (n + 1) * (n + 2)) / 2);
+        const k0 = t0[n];
         ax -= k0 * c * v[at(n + 1, 1)];
         ay -= k0 * c * w[at(n + 1, 1)];
       } else {
-        const k1 = Math.sqrt(g * (n + m + 1) * (n + m + 2));
-        const k2 = Math.sqrt((m === 1 ? 2 : 1) * g * (n - m + 2) * (n - m + 1));
+        const k1 = t1[i];
+        const k2 = t2[i];
         const v1 = v[at(n + 1, m + 1)], w1 = w[at(n + 1, m + 1)];
         const v2 = v[at(n + 1, m - 1)], w2 = w[at(n + 1, m - 1)];
         ax += 0.5 * (k1 * (-c * v1 - s * w1) + k2 * (c * v2 + s * w2));
@@ -122,7 +180,7 @@ export function fieldPotential(f: GravityField, r: V3, degree?: number, order?: 
   const r2 = r.x * r.x + r.y * r.y + r.z * r.z;
   if (nm === null || r2 === 0) return NaN;
   const [N, M] = nm;
-  const { v, w } = cunningham(f.radius, r, N, M);
+  const { v, w } = cunningham(tablesOf(f), f.radius, r, N, M);
   let u = 0;
   for (let n = N; n >= 2; n--)
     for (let m = Math.min(n, M); m >= 0; m--) u += f.c[at(n, m)] * v[at(n, m)] + f.s[at(n, m)] * w[at(n, m)];
