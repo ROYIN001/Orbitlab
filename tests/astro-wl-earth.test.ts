@@ -11,7 +11,9 @@
  *     turn . r, turned back to TEME, at the states recorded at the base commit (vertical-states.json, vertical.json);
  *   - `astro-wl: the air`: `earth.density(t, r)` is `airDensity` (src/astro/propagate/density.ts) bit for bit from 86 to
  *     1,000 km, both routes given the same utc(t) and the same indices object and `tableEop`; below 86 km the table at
- *     the ellipsoidal height exactly; above 1,000 km 0 (samples.json);
+ *     the ellipsoidal height exactly; above 1,000 km 0 (samples.json); and the two boundaries themselves (added at Task
+ *     1's review): h = earth.height(t, r) < 86 km the table, 86 km <= h < 1,000 km msisDensity(msisInputEarthFixed(turn . r,
+ *     utc(t), indices(t), scratch)), h >= 1,000 km 0, at states whose height is exactly 86 km and 1,000 km and 1 mm either side;
  *   - `astro-wl: the indices`: FLIGHT_DATA's series is `measuredActivity(...)`'s on the committed files and its record is
  *     as the interface defines it; `earth.indices(t)` is `indicesAt` of that series.
  * Every case fails today: the modules do not exist yet.
@@ -22,7 +24,8 @@ import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { framesAt, matT, matVec } from '../src/astro/base/frames';
 import { eopAt, jd2, type EopTable, type Jd2 } from '../src/astro/base/time';
 import { ecefFromGeodetic, geodeticFromEcef } from '../src/astro/base/geodesy';
-import { airDensity } from '../src/astro/propagate/density';
+import { airDensity, msisInputEarthFixed } from '../src/astro/propagate/density';
+import { msisDensity, type MsisInput } from '../src/astro/propagate/msis';
 import { indicesAt } from '../src/astro/propagate/activity';
 import { EOP_TABLE, tableEop } from '../src/orbit/eop-table';
 import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
@@ -207,6 +210,97 @@ describe('astro-wl: the air', () => {
         if (!Object.is(got, want)) misses.push(`${band === B.below ? 'below' : 'above'} ${i}: h ${h}, ${got} against ${want}`);
       }
     }
+    expect({ differing: misses.length, first: misses.slice(0, 10) }).toEqual({ differing: 0, first: [] });
+  });
+
+  /**
+   * The boundaries themselves (added at Task 1's review; the interface's `density`): with h = earth.height(t, r), the table
+   * for h < 86 km, NRLMSISE-00 for 86 km <= h < 1,000 km, 0 for h >= 1,000 km. The states are found through earth.height
+   * itself: a bisection on the radius along a fixed TEME direction brackets the boundary, then a bisection on the
+   * smallest component of the state, stepped one double at a time outward (each step moves h by far less than its
+   * quantum, about 9.3e-10 m), gives two states one double apart, the lower with h < H and the upper with h >= H; the
+   * upper is mostly at exactly H. The points and the wrong comparison each one catches:
+   *   - exactly 86 km (h === 86,000): NRLMSISE-00. Catches `h <= 86 km` for the table (`h > 86 km` for NRLMSISE-00);
+   *   - one double under 86 km (h < 86,000, one quantum below): the table. Catches a cut below 86 km by any amount, and a
+   *     height or cut rounded before it is compared;
+   *   - 86 km - 1 mm the table and 86 km + 1 mm NRLMSISE-00: a cut within a millimetre of 86 km, where the exact state
+   *     is not found, and a height other than the ellipsoidal one;
+   *   - exactly 1,000 km (h === 1,000,000): 0. Catches `h > 1,000 km` for 0 (`h <= 1,000 km` keeps the air), today's
+   *     airDensity's form (`alt * 1000 > TOP_OF_ATMOSPHERE`) at that height;
+   *   - one double under 1,000 km: NRLMSISE-00. Catches a cut below 1,000 km by any amount, and a rounded height or cut;
+   *   - 1,000 km - 1 mm NRLMSISE-00 and 1,000 km + 1 mm 0: a cut within a millimetre, and airDensity's top at 2,500 km.
+   * Where no state gives exactly H (the height is not strictly monotone in the last bits), the two doubles either side
+   * stand in for it; the case asks for at least one exact state per boundary, so that `<` against `<=` is decided.
+   * NRLMSISE-00 is formed as the interface forms it: msisDensity(msisInputEarthFixed(turn . r, utc(t), indices(t), scratch)),
+   * turn . r row by row (frames.ts's matVec, density.ts:73-78's order), not airDensity, which may take the other model
+   * at 86 km.
+   */
+  it('takes the table below 86 km, NRLMSISE-00 from 86 km to below 1,000 km and 0 from 1,000 km, at the boundaries themselves', () => {
+    const LOW = 86e3, HIGH = 1e6;
+    const bits = new Float64Array(1), word = new BigInt64Array(bits.buffer);
+    /** x moved n doubles away from zero (x not 0). */
+    const outward = (x: number, n: number) => { bits[0] = x; word[0] += BigInt(n); return bits[0]; };
+    const scratch: MsisInput = { doy: 1, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 };
+    const jdOf = (iso: string) => Date.parse(iso) / 86400000 + 2440587.5;
+    const clocks: [ReturnType<typeof flightEarth>, number][] = [
+      [flightEarth(FIRST_DAY, FLIGHT_DATA), 0.25 * 86400],
+      [flightEarth(FIRST_DAY, FLIGHT_DATA), 106_649_568],   // 1,234.37 days on
+      [flightEarth(jdOf('2026-09-15T00:00:00Z'), FLIGHT_DATA), 4000.5],
+    ];
+    // TEME directions (not normalised): near the equator, at about 60 deg north and at about 53 deg south
+    const directions: Vec3[] = [{ x: 0.86, y: 0.5, z: 0.017 }, { x: 0.012, y: -0.5, z: 0.866 }, { x: -0.6, y: -0.003, z: -0.8 }];
+    const misses: string[] = [];
+    const exact: Record<number, number> = { [LOW]: 0, [HIGH]: 0 };
+    for (const [earth, t] of clocks) {
+      const h = (r: Vec3): number => earth.height(t, r);
+      const want = (r: Vec3): number => {
+        const height = h(r);
+        if (height < LOW) return atmosphere(height).rho;
+        if (height < HIGH) return msisDensity(msisInputEarthFixed(matVec(earth.turn(t), r), earth.utc(t), earth.indices(t), scratch));
+        return 0;
+      };
+      /** The state's density against the interface's; `placed` says the state is where the search meant it. */
+      const check = (what: string, r: Vec3, placed: (height: number) => boolean) => {
+        const height = h(r);
+        expect(placed(height), `${what}: h ${height}`).toBe(true);
+        const model = height < LOW ? 'the table' : height < HIGH ? 'NRLMSISE-00' : '0';
+        const got: number = earth.density(t, r), w = want(r);
+        if (!Object.is(got, w)) misses.push(`${what} (h ${height}, ${model}): ${got} against ${w}`);
+      };
+      for (const dir of directions) {
+        const along = (rho: number): Vec3 => ({ x: rho * dir.x, y: rho * dir.y, z: rho * dir.z });
+        /** The radii one double apart either side of height H along dir: [lo, hi] with h(lo) < H <= h(hi). */
+        const bracket = (H: number): [number, number] => {
+          let lo = 6.0e6, hi = 1.0e7;
+          expect(h(along(lo)) < H && h(along(hi)) >= H).toBe(true);
+          for (;;) {
+            const mid = (lo + hi) / 2;
+            if (mid === lo || mid === hi) return [lo, hi];
+            if (h(along(mid)) < H) lo = mid; else hi = mid;
+          }
+        };
+        for (const H of [LOW, HIGH]) {
+          const where = `t ${t} jd0 ${earth.jd0} dir ${JSON.stringify(dir)} H ${H}`;
+          // the boundary: from the state under it, step its smallest component outward one double at a time
+          const r0 = along(bracket(H)[0]);
+          const key = (['x', 'y', 'z'] as const).reduce((a, b) => (Math.abs(r0[b]) < Math.abs(r0[a]) ? b : a));
+          const stepped = (n: number): Vec3 => ({ ...r0, [key]: outward(r0[key], n) });
+          let n = 1;
+          while (h(stepped(n)) < H) { n *= 2; expect(n, where).toBeLessThan(2 ** 40); }
+          let a = 0, b = n;
+          while (b - a > 1) { const c = Math.floor((a + b) / 2); if (h(stepped(c)) < H) a = c; else b = c; }
+          const under = stepped(a), upper = stepped(b);
+          check(`${where}: one double under`, under, (x) => x < H);
+          if (h(upper) === H) { exact[H]++; check(`${where}: exactly`, upper, (x) => x === H); }
+          else check(`${where}: one double over`, upper, (x) => x > H);
+          // one millimetre either side
+          check(`${where}: 1 mm under`, along(bracket(H - 1e-3)[0]), (x) => x < H - 1e-3);
+          check(`${where}: 1 mm over`, along(bracket(H + 1e-3)[1]), (x) => x >= H + 1e-3);
+        }
+      }
+    }
+    expect(exact[LOW], 'states at exactly 86 km').toBeGreaterThan(0);
+    expect(exact[HIGH], 'states at exactly 1,000 km').toBeGreaterThan(0);
     expect({ differing: misses.length, first: misses.slice(0, 10) }).toEqual({ differing: 0, first: [] });
   });
 });
