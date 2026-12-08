@@ -34,7 +34,7 @@ import { G0, OMEGA_EARTH, R_EARTH } from '../constants';
 import { gravityJ2 } from '../gravity';
 import { geodeticHeight } from '../geodesy';
 import { stagnationHeatFlux } from '../sim/entry-heating';
-import { add, addScaled, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
+import { add, addScaled, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { integrateRigidStep, type RigidLoads, type RigidState } from './integrator';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatRotate, type Mat3 } from './math';
 import type { RigidTelemetry } from './telemetry';
@@ -345,7 +345,6 @@ export function hatchNormal(rails: number): Vec3 {
 }
 
 const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
-const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Piecewise-linear table lookup. */
 function table(points: readonly (readonly [number, number])[], x: number): number {

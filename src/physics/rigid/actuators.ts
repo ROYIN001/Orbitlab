@@ -1,5 +1,5 @@
 /** Finite actuators. All positions and wrenches are body-frame SI quantities. */
-import { add, cross, dot, norm, rotateAxis, scale, sub, v3, type Vec3 } from '../vec3';
+import { add, clamp, cross, dot, norm, rotateAxis, scale, sub, v3, type Vec3 } from '../vec3';
 import { G0 } from '../constants';
 
 export interface Wrench { forceBody: Vec3; momentBody: Vec3 }
@@ -33,7 +33,6 @@ export interface RcsThrusterSpec {
 }
 export interface RcsAllocation { duties: number[]; wrench: Wrench; residualMomentBody: Vec3; saturated: boolean }
 
-const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 const zeroWrench = (): Wrench => ({ forceBody: v3(), momentBody: v3() });
 const finiteVector = (v: Vec3): boolean => [v.x, v.y, v.z].every(Number.isFinite);
 const unit = (v: Vec3): Vec3 => {

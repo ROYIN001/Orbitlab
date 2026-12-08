@@ -19,7 +19,7 @@
 import type { Simulation } from '../simulation';
 import { DEG, G0, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../constants';
 import { rk4Step } from '../integrator';
-import { elementsFromState, wrap2pi } from '../orbital';
+import { elementsFromState, stillAirVelocity, wrap2pi } from '../orbital';
 import { targetAttitude } from '../rigid/runtime';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { VehicleModel, engineStartupS, engineTailoffS } from '../vehicle';
@@ -32,7 +32,7 @@ import { PoweredDescent, type DescentPhase } from './apollo-descent';
 import { gravityJ2 } from '../gravity';
 import { TliGuidance, type TliTarget } from './tli-guidance';
 import { planTli, type TliAim } from './tli-target';
-import { CHUTES, EI_ALT, EntryGuidance, airVelocity, cmAerodynamics, coastToEntryInterface, coastToPerigee, earthFixed, entryAcceleration, opened, perigeeOfEntry,
+import { CHUTES, EI_ALT, EntryGuidance, cmAerodynamics, coastToEntryInterface, coastToPerigee, earthFixed, entryAcceleration, opened, perigeeOfEntry,
   targetEntry } from './apollo-entry';
 import { AscentGuidance, apsPoint, brakingAcceleration, cdhImpulse, closingSpeed, csiImpulse, elevation, heightBelow, interceptImpulse,
   STATIONKEEPING_M, type OrbitState } from './apollo-rendezvous';
@@ -1289,7 +1289,7 @@ export class ApolloFlight {
     const s = this.sim.state, here = earthFixed(s.r, this.jd0 + s.t / 86400), e = APOLLO11.entryInterface, a = APOLLO11.splashdown;
     const la = e.lat * DEG, lb = a.lat * DEG, dl = (a.lon - e.lon) * DEG;
     const arc = Math.acos(Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl));
-    const up = normalize(s.r), east = normalize(cross(v3(0, 0, 1), up)), north = cross(up, east), va = airVelocity(s.r, s.v);
+    const up = normalize(s.r), east = normalize(cross(v3(0, 0, 1), up)), north = cross(up, east), va = stillAirVelocity(s.r, s.v);
     const brg = Math.atan2(dot(va, east), dot(va, north)) - e.heading * DEG
       + Math.atan2(Math.sin(dl) * Math.cos(lb), Math.cos(la) * Math.sin(lb) - Math.sin(la) * Math.cos(lb) * Math.cos(dl));
     const lat = Math.asin(Math.sin(here.lat) * Math.cos(arc) + Math.cos(here.lat) * Math.sin(arc) * Math.cos(brg));
@@ -1298,7 +1298,7 @@ export class ApolloFlight {
 
   /** The CM's state's other fields: heat shield into the air, or apex up under the parachutes. */
   private cmState(load: number): void {
-    const s = this.sim.state, va = airVelocity(s.r, s.v);
+    const s = this.sim.state, va = stillAirVelocity(s.r, s.v);
     s.dir = this.phase === 'drogues' || this.phase === 'mains' || norm(va) < 1 ? normalize(s.r) : normalize(scale(va, -1));
     s.thrust = 0; s.throttle = 0; s.coreThrottle = 0; s.boosterThrottle = 0;
     s.gLoad = load;

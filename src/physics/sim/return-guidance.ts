@@ -26,7 +26,7 @@ import { type Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled 
 import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
 import { gravity, gravityJ2 } from '../gravity';
-import { enuFrame, groundPositionEci } from '../orbital';
+import { enuFrame, groundPositionEci, stillAirVelocity } from '../orbital';
 
 /** A landing site fixed to the Earth. */
 export interface ReturnTarget {
@@ -153,9 +153,6 @@ export function entryStep(state: EntryState, falling: boolean, alt: number, spee
 
 const OMEGA = v3(0, 0, OMEGA_EARTH);
 
-/** Air-relative velocity with the Earth's atmosphere turning underneath. */
-const airVelocity = (r: Vec3, v: Vec3): Vec3 => sub(v, cross(OMEGA, r));
-
 /**
  * Where the stage comes down. Integrates with 1 s steps high up and 0.25 s
  * below 20 km, which is well inside the accuracy anything downstream of it
@@ -167,7 +164,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
   const accel = (rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
     let a = model.j2 ? gravityJ2(rr) : gravity(rr);
     const alt = norm(rr) - R_EARTH;
-    const air = airVelocity(rr, vv), speed = norm(air);
+    const air = stillAirVelocity(rr, vv), speed = norm(air);
     if (alt < 1000e3 && speed > 0.1) {
       const atm = atmosphere(alt);
       if (atm.rho > 0) {
@@ -184,7 +181,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
   while (t < end) {
     const alt = norm(r) - R_EARTH;
     let h = alt > 20e3 ? 1 : landingOn ? 0.1 : 0.25;
-    const air = airVelocity(r, v), speed = norm(air);
+    const air = stillAirVelocity(r, v), speed = norm(air);
     const falling = dot(air, r) < 0;
     // Step onto the entry burn's ceiling rather than across it: a burn that
     // starts up to a step late moves the landing point by a hundred metres,
@@ -336,7 +333,7 @@ export function boostbackCommand(s: DescentState, model: DescentModel, target: R
     dvE = m0.east * scaleBack; dvN = m0.north * scaleBack;
   }
   const dvNeeded = Math.hypot(dvE, dvN);
-  const dir = dvNeeded > 1e-9 ? normalize(add(scale(east, dvE), scale(north, dvN))) : normalize(sub(v3(0, 0, 0), airVelocity(s.r, s.v)));
+  const dir = dvNeeded > 1e-9 ? normalize(add(scale(east, dvE), scale(north, dvN))) : normalize(sub(v3(0, 0, 0), stillAirVelocity(s.r, s.v)));
   return { dir, dvNeeded, miss: Math.hypot(m0.east, m0.north) };
 }
 

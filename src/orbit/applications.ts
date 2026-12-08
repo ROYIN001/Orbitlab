@@ -17,6 +17,7 @@
  * holds them to their closed forms, to exact special cases, and to the
  * published orbits of Thailand's own Earth-observation satellites.
  */
+import { WGS84_A, WGS84_F } from '../astro/base/geodesy';
 import { MU_EARTH, R_EARTH, SIDEREAL_DAY } from '../physics/constants';
 import { dot, norm, sub, v3, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
@@ -27,7 +28,7 @@ export const C_LIGHT = 299_792_458;
 export const BOLTZMANN_DB = 10 * Math.log10(1.380649e-23);
 
 /** WGS-84: the equatorial radius, m, and the flattening. */
-export const WGS84 = { a: 6_378_137, f: 1 / 298.257223563 } as const;
+export const WGS84 = { a: WGS84_A, f: WGS84_F } as const;
 const E2 = WGS84.f * (2 - WGS84.f);
 
 /** The geostationary radius: a circle turning once a sidereal day, m (42 164 km). */

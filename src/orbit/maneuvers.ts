@@ -16,13 +16,12 @@
  *
  * DOM-free, SI units and radians, the simulator's ECI frame.
  */
-import { MU_EARTH, R_EARTH } from '../physics/constants';
+import { MU_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
 import { gmst, meanFromTrue, stateFromElements, wrap2pi } from '../physics/orbital';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from '../physics/vec3';
 import { orbitFromState, secularRates, stateAt, type Orbit, type OrbitState } from './kepler';
 import { groundPoint } from './ground-point';
 
-const TWO_PI = 2 * Math.PI;
 /** The height below which an orbit is taken to be re-entering, m: the entry interface. */
 export const ENTRY_ALTITUDE = 100e3;
 

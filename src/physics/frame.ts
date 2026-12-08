@@ -32,7 +32,7 @@ import type { AscentPhase } from './guidance';
 import type { VehicleSpec } from '../types';
 import type { Vec3 } from './vec3';
 import type { ReturnTarget } from './sim/return-guidance';
-import { clone, norm, v3 } from './vec3';
+import { clone, lerp, norm, v3 } from './vec3';
 import { propagateKepler } from './orbital';
 import { atmosphere } from './atmosphere';
 import { OMEGA_EARTH, R_EARTH } from './constants';
@@ -594,12 +594,6 @@ function slerp(a: Vec3, b: Vec3, u: number): Vec3 {
   return { x: a.x * k0 + b.x * k1, y: a.y * k0 + b.y * k1, z: a.z * k0 + b.z * k1 };
 }
 
-const lerpVec = (a: Vec3, b: Vec3, u: number): Vec3 => ({
-  x: a.x + (b.x - a.x) * u,
-  y: a.y + (b.y - a.y) * u,
-  z: a.z + (b.z - a.z) * u,
-});
-
 /**
  * A point on the turning ground between `a` and `b`, `u` of the way: turned
  * about the Earth's axis (+z) through `u` of the angle between them, its
@@ -775,7 +769,7 @@ function blendAbort(a: AbortState | undefined, b: AbortState | undefined, u: num
   // C01: the retro-rockets (Mercury's, Vostok's TDU-1) blend like the other motors; they were once dropped here,
   // which put the TDU-1's plume out between stored frames ten seconds apart
   const retro = a.motors.retro !== undefined || b.motors.retro !== undefined ? { retro: mix(a.motors.retro ?? 0, b.motors.retro ?? 0, u) } : {};
-  const tether = a.tether && b.tether ? { tether: { sphere: lerpVec(a.tether.sphere, b.tether.sphere, u), module: lerpVec(a.tether.module, b.tether.module, u) } } : {};
+  const tether = a.tether && b.tether ? { tether: { sphere: lerp(a.tether.sphere, b.tether.sphere, u), module: lerp(a.tether.module, b.tether.module, u) } } : {};
   return { ...near, drogue: mix(a.drogue, b.drogue, u), main: mix(a.main, b.main, u),
     ...(a.pilot !== undefined && b.pilot !== undefined ? { pilot: mix(a.pilot, b.pilot, u) } : {}),
     ...(a.heatFlux !== undefined && b.heatFlux !== undefined ? { heatFlux: mix(a.heatFlux, b.heatFlux, u) } : {}),
@@ -898,7 +892,7 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
   const path = (ar: Vec3, av: Vec3, br: Vec3, bv: Vec3, coasts = true): { r: Vec3; v: Vec3 } =>
     coasts && vehicleCoasts && !a.rigid && a.thrust <= 0 ? propagateKepler(ar, av, dt)
       : coasts && ((vehicleCoasts && a.rigid && 4 * span < a.elements.period) || (a.status === 'rendezvous' && b.status === 'rendezvous') || (a.apollo && b.apollo)) ? hermite(ar, av, br, bv, u, span)
-      : { r: lerpVec(ar, br, u), v: lerpVec(av, bv, u) };
+      : { r: lerp(ar, br, u), v: lerp(av, bv, u) };
   const { r, v } = path(a.r, a.v, b.r, b.v);
   const ea = a.elements, eb = b.elements;
   const debris: DebrisFrame[] = a.debris.map((d) => {

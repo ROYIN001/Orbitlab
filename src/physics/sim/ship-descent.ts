@@ -33,7 +33,7 @@ import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient } from '../aero';
 import { gravity } from '../gravity';
-import { eciToLatLon } from '../orbital';
+import { eciToLatLon, stillAirVelocity } from '../orbital';
 import { engineMassFlow, engineThrust } from '../vehicle';
 import { atMach, crossflowDragCoefficient, shipDescentAeroTable, type AeroTable } from '../rigid/aero-tables';
 import { targetAttitude } from '../rigid/runtime';
@@ -247,9 +247,6 @@ export class ShipDescent {
     return this.table ??= shipDescentAeroTable(this.spec.length, this.spec.diameter, this.referenceArea);
   }
 
-  /** Air-relative velocity with the Earth's rotation only (the point-mass model has no wind). */
-  private static airVelocity(r: Vec3, v: Vec3): Vec3 { return sub(v, cross(v3(0, 0, OMEGA_EARTH), r)); }
-
   private updateHeading(vAir: Vec3, up: Vec3): Vec3 {
     const horizontal = sub(vAir, scale(up, dot(vAir, up)));
     if (norm(horizontal) > 30 || !this.heading) {
@@ -310,8 +307,8 @@ export class ShipDescent {
   command(): DescentCommand {
     const sim = this.sim, s = sim.state, st = sim.vehicle.active!;
     const up = normalize(s.r);
-    const vAir = sim.rigidRuntime ? sim.rigidRuntime.airVelocity(s, s.t) : ShipDescent.airVelocity(s.r, s.v);
-    const vGround = ShipDescent.airVelocity(s.r, s.v);
+    const vAir = sim.rigidRuntime ? sim.rigidRuntime.airVelocity(s, s.t) : stillAirVelocity(s.r, s.v);
+    const vGround = stillAirVelocity(s.r, s.v);
     const heading = this.updateHeading(this.phase === 'coast' ? s.v : vAir, up);
     const g = gravityAt(norm(s.r));
     const vDown = -dot(vGround, up);
@@ -423,7 +420,7 @@ export class ShipDescent {
     const alt = norm(r) - R_EARTH;
     if (!(alt < 1000e3)) return v3();
     const atm = atmosphere(alt);
-    return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, ShipDescent.airVelocity(r, v), atm.rho, atm.a), 1 / Math.max(1, mass));
+    return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, stillAirVelocity(r, v), atm.rho, atm.a), 1 / Math.max(1, mass));
   }
 
   /**
@@ -446,7 +443,7 @@ export class ShipDescent {
   touchdown(): void {
     const sim = this.sim, s = sim.state, st = sim.vehicle.active;
     const up = normalize(s.r);
-    const vGround = ShipDescent.airVelocity(s.r, s.v);
+    const vGround = stillAirVelocity(s.r, s.v);
     const vertical = Math.max(0, -dot(vGround, up));
     const horizontal = norm(sub(vGround, scale(up, dot(vGround, up))));
     const tilt = Math.acos(Math.max(-1, Math.min(1, dot(s.dir, up))));

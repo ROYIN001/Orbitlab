@@ -16,7 +16,7 @@ import { DEG, G0, MU_EARTH } from '../constants';
 import { gravityJ2 } from '../gravity';
 import { rk4Step } from '../integrator';
 import { elementsFromState, planeNormal, wrapPi } from '../orbital';
-import { add, cross, dot, norm, normalize, scale, sub, type Vec3 } from '../vec3';
+import { add, clamp, cross, dot, norm, normalize, scale, sub, type Vec3 } from '../vec3';
 
 /** The conic aimed at: energy (m²/s²), eccentricity, inclination, node and argument of perigee (rad). */
 export interface TliTarget { c3: number; e: number; inc: number; raan: number; argp: number }
@@ -41,7 +41,6 @@ const FREEZE_S = 8;
 /** The prediction's step, s. */
 const PREDICT_STEP_S = 1;
 
-const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 /** The start-up's rise, as the vehicle model's (`startupFactor`): smoothstep over its time. */
 const rise = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 

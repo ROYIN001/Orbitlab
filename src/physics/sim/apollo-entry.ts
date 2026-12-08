@@ -14,10 +14,10 @@
  * two drogues open, at 10,000 ft the three mains, reefed, then in full.
  */
 import { density } from '../atmosphere';
-import { G0, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../constants';
+import { G0, MU_EARTH, R_EARTH } from '../constants';
 import { gravityJ2 } from '../gravity';
 import { rk4Step } from '../integrator';
-import { elementsFromState, gmst, propagateKepler, timeToPeriapsis } from '../orbital';
+import { elementsFromState, gmst, propagateKepler, stillAirVelocity, timeToPeriapsis } from '../orbital';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { cislunarRk4, cislunarStep, type CislunarState } from '../lunar/cislunar';
 
@@ -55,18 +55,13 @@ export function opened(since: number, reef: readonly [number, number][]): number
   return 1;
 }
 
-/** The air's velocity relative to a point: the atmosphere turns with the Earth. */
-export function airVelocity(r: Vec3, v: Vec3): Vec3 {
-  return sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
-}
-
 /**
  * The command module's aerodynamic acceleration at `r`, `v` (ECI): drag along
  * the air-relative velocity and, without the parachutes, lift at its L/D
  * across it, rolled by `bank` (rad; 0 lift up, positive to the right).
  */
 export function cmAerodynamics(r: Vec3, v: Vec3, bank: number, mass: number, chuteCdA: number): Vec3 {
-  const va = airVelocity(r, v), sp = norm(va);
+  const va = stillAirVelocity(r, v), sp = norm(va);
   if (sp < 1e-6) return v3();
   const rho = density(norm(r) - R_EARTH), q = 0.5 * rho * sp * sp, vh = scale(va, 1 / sp);
   const drag = scale(vh, (-q * (CM_AERO.cd * CM_AERO.area + chuteCdA)) / mass);
@@ -81,7 +76,7 @@ const LOAD_LIMIT = 5;
 
 /** Whether the CM, falling, is past the load limit: the guidance rolls its lift up. */
 function limited(r: Vec3, v: Vec3, m: number): boolean {
-  const va = airVelocity(r, v), sp = norm(va);
+  const va = stillAirVelocity(r, v), sp = norm(va);
   if (dot(va, r) >= 0) return false;
   const load = (0.5 * density(norm(r) - R_EARTH) * sp * sp * CM_AERO.cd * CM_AERO.area * Math.hypot(1, CM_AERO.ld)) / m / G0;
   return load > LOAD_LIMIT;
@@ -147,7 +142,7 @@ export class EntryGuidance {
   private guide(t: number, r: Vec3, v: Vec3, m: number): void {
     if (t < this.next) return;
     this.next = t + 2;
-    const va = airVelocity(r, v), sp = norm(va), vh = scale(va, 1 / Math.max(1e-6, sp));
+    const va = stillAirVelocity(r, v), sp = norm(va), vh = scale(va, 1 / Math.max(1e-6, sp));
     const up = normalize(r), right = normalize(cross(vh, normalize(sub(up, scale(vh, dot(up, vh))))));
     // the side: towards the target, reversed when it lies too far the other way
     const tgt = surfaceUnit(this.target, this.jd0 + t / 86400);

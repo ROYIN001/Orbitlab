@@ -6,7 +6,7 @@ import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
 import { DEG, G0, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../constants';
 import { engineMassFlow, engineThrust } from '../vehicle';
-import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
+import { add, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { buildDetachedStage, type RigidVehicleSnapshot } from './mass';
 import type { PartitionedRigidBody } from './partition';
 import { RigidRuntime, type RigidRuntimeOptions } from './runtime';
@@ -102,7 +102,6 @@ export interface RigidDebrisOptions {
   returnGuidance?: ReturnGuidanceOptions;
 }
 const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
-const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /** Cylinder support approximation about the actual CG, including sideways
  * contact. Landing legs/contact elasticity are outside this disclosed model. */

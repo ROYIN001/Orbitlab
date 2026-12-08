@@ -17,7 +17,7 @@ import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH, R_EARTH } from '../constants';
 import { gravityJ2 } from '../gravity';
 import { rk4Step } from '../integrator';
-import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
+import { add, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { integrateRigidStep, type RigidState } from '../rigid/integrator';
 import { quatFromMatrix, quatInverseRotate, quatMultiply, quatRotate, type Mat3, type Quat } from '../rigid/math';
 import { targetAttitude } from '../rigid/runtime';
@@ -67,7 +67,6 @@ export interface ToruCommand { translate: Vec3; rotate: Vec3 }
 
 const ZERO_Q: Quat = { w: 1, x: 0, y: 0, z: 0 };
 const INERTIA: Mat3 = [SPACECRAFT.inertia[0], 0, 0, 0, SPACECRAFT.inertia[1], 0, 0, 0, SPACECRAFT.inertia[2]];
-const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 const quatConj = (q: Quat): Quat => ({ w: q.w, x: -q.x, y: -q.y, z: -q.z });
 const normalizeQ = (q: Quat): Quat => { const n = Math.hypot(q.w, q.x, q.y, q.z) || 1; return { w: q.w / n, x: q.x / n, y: q.y / n, z: q.z / n }; };
 /** The rotation by `angle` about the unit axis `k`. */

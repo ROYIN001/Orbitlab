@@ -3,7 +3,7 @@
  * frame: +Z toward the north pole, +X toward the vernal equinox at the
  * reference epoch, right-handed.
  */
-import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG } from './constants';
+import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG, TWO_PI } from './constants';
 import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize } from './vec3';
 
 export interface OrbitalElements {
@@ -33,7 +33,6 @@ export interface OrbitalElements {
   u: number;
 }
 
-const TWO_PI = 2 * Math.PI;
 export const wrap2pi = (x: number): number => ((x % TWO_PI) + TWO_PI) % TWO_PI;
 export const wrapPi = (x: number): number => {
   const w = wrap2pi(x);
@@ -246,6 +245,11 @@ export function groundPositionEci(latRad: number, lonRad: number, altM: number, 
 /** Inertial velocity of a point fixed to the rotating Earth. */
 export function groundVelocityEci(rEci: Vec3): Vec3 {
   return cross(v3(0, 0, OMEGA_EARTH), rEci);
+}
+
+/** The velocity of a body at `r`, `v` (ECI) through still air: the atmosphere turns with the Earth, and no wind. */
+export function stillAirVelocity(r: Vec3, v: Vec3): Vec3 {
+  return sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
 }
 
 /** Geographic latitude/longitude (rad) from an ECI position and sidereal angle. */

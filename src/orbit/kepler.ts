@@ -13,14 +13,12 @@
  * and what the published repeat cycles of Earth-observation satellites are
  * computed with; tests/kepler.test.ts holds it to them.
  */
-import { DEG, J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../physics/constants';
+import { DEG, J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
 import {
   elementsFromState, gmst, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
 } from '../physics/orbital';
 import { cross, scale, sub, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
-
-const TWO_PI = 2 * Math.PI;
 
 /** An orbit at an epoch: mean classical elements, and where on it the satellite is then. */
 export interface Orbit {

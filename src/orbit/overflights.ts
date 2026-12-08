@@ -19,7 +19,7 @@
  * DOM-free; tests/overflights.test.ts holds it to R03's passes and to the
  * published local times of sun-synchronous imagers.
  */
-import { OMEGA_EARTH } from '../physics/constants';
+import { OMEGA_EARTH, R_EARTH_MEAN } from '../physics/constants';
 import { v3, type Vec3 } from '../physics/vec3';
 import { geodeticToEcef, type GroundStation } from './applications';
 import { temeToItrf } from './earth-orientation';
@@ -49,9 +49,6 @@ export interface Overflight {
 const R = [0, 0, 0], V = [0, 0, 0];
 const angle = (p: Vec3, q: Vec3): number =>
   Math.acos(Math.max(-1, Math.min(1, (p.x * q.x + p.y * q.y + p.z * q.z) / (Math.hypot(p.x, p.y, p.z) * Math.hypot(q.x, q.y, q.z)))));
-/** The mean Earth radius, m, for distances along the ground. */
-const R_MEAN = 6371e3;
-
 /** The view from the satellite at the highest point of one of its passes over `st`; null where SGP4 cannot place it. */
 export function overflightOf(o: SkyObject, st: GroundStation, pass: Pass): Overflight | null {
   const jd = pass.top.jd;
@@ -68,7 +65,7 @@ export function overflightOf(o: SkyObject, st: GroundStation, pass: Pass): Overf
   return {
     object: o, pass,
     offNadir: angle(down, toSite),
-    groundRange: angle(sat, site) * R_MEAN,
+    groundRange: angle(sat, site) * R_EARTH_MEAN,
     daylight: sunElevation(st, jd) > 0,
     solarTime: (((utcHours + (st.lon * 180) / Math.PI / 15) % 24) + 24) % 24,
     // TEME's z is the Earth's axis
