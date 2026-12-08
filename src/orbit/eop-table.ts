@@ -10,6 +10,8 @@ import FILE from '../../public/data/earth-orientation.json';
 
 /** The snapshot's daily values from 2019-01-01 at 0 h UTC: UT1 - UTC in s, the pole in arcseconds. */
 export const EOP_TABLE: EopTable = FILE.data;
+/** The snapshot's date, as its file gives it (outside its `data`): what a flight records it flew (S20-WL, `DataRecord`). */
+export const EOP_AS_OF: string = FILE.asOf;
 
 /** JD of the table's first day, 2019-01-01T00:00Z. */
 const FIRST_JD = 2458484.5;
