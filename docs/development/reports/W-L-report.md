@@ -80,3 +80,28 @@ As Task 3 gives them, with their measurement: (a) switch S and the table, microm
 ### Still to come in this section
 
 The references with their hashes (the fixtures of Task 1's check commits, after Task 1's review), the bounds as committed, the must-not-move list of §1.3 with its files, and the held-out set's files with the base commit's figures.
+
+## Task 1: the checks
+
+On `claude/s20-wl-checks`, from the base commit, written by the reference author against the interface; the orchestrating session pushes the branch for safekeeping and cherry-picks each check commit onto `claude/s20-wl` with the code it serves, after Task 1's review.
+
+| Check commit | Contents | At the base |
+|---|---|---|
+| 0, `d892ed35` | frozen copies under `tests/fixtures/astro/wl/legacy/` (26 test files changed in their import lines only; `earth-orientation.test.ts:33-45` re-pointed at `framesAt`, bounds unchanged), the constants guard (`tests/astro-wl-constants.test.ts`, 22 allowlist entries), the recorders and their outputs, the probes (`tests/fixtures/astro/evidence/wl-time/`), the generators and fixtures, `scipy==1.18.1` | every touched file passes (27 files, 549 tests); typecheck, build and `node --test tests/verification` pass; the D-64 hash is unchanged |
+| "Task 2", `b88ed5a6` | seven test files of the new modules | the six that need a new module fail on "Cannot find module" only (21 tests); typecheck fails on TS2307 only, for the nine new modules; the fast field passes, as the table says |
+
+**Rulings on the reference author's open points** (phase 1):
+1. A vacuum-only engine's exit area, when no diameter is given, follows the parked model's own rule (from the area ratio and the chamber pressure, as `src/data/nozzles.ts`' header says); the interface's "else from the thrust pair" covers ground-lit engines.
+2. The functions (`engineThrustAt`, `engineExitArea`) are exported from `src/physics/nozzle.ts`, the data (`NOZZLES`, `NOZZLE_GAMMA`, `NOZZLE_SOURCES`) from `src/data/nozzles.ts`, as the ledger's test imports them.
+3. The ledger's nozzle records were taken from pre-check B's `engines_B.json`; Task 1's reviewer compares them with the ledger's `src/data/nozzles.ts` at `5d942b45`.
+4. `utc(t)` for t = ±∞ is "not finite" (b = ±∞, as the interface forms it); NaN stays NaN.
+5. The NRLMSISE-00 move is held by the re-exports and `ref/msis.json`'s pin; the moved files are not hashed, since the speed work may still change them bit for bit.
+6. The fixtures' own choices (the flight clocks of the samples, the closure's orbit states) stand; the reviewer checks them.
+
+**Phase 2** (groups (a) to (e)), a second reference-author seat: `86eb44b9` (a), `b5d45bb0` (b), `513cdf47` (c), `1eeef5af` (d), `b5f4e3a9` (e). At the base each fails only on the missing modules and the signatures its group changes (typecheck), and where a case can run, for the plan's reason: the vertical's kick and programme 3.4e-3 rad off radial; the contact (i); the 390 cases of coasts past e = 1. The coast fixture against a stand-in RK4 gives 12.24 mm and the ratio 16.21, as pre-check B.
+
+**Rulings on phase 2's points:** `RigidDebrisOptions` gains a required `earth` from (b), and the 20 tests that build a rigid debris directly pass `flightEarth` of their own date or the fleet's lift-off (the plan's rule for tests that build a model directly); the escape's height is `geodeticFromEcef(r).h` with no turn in (b) and `earth.height(t, r)` in (c), the `vostok-descent.test.ts:73` mirror with it; `wgs84-sites.test.ts` is ported across (b), (c) and (j); `fx5-031` and `126efba9` (with `instr-NOTES.md` steps 2 to 6) travel in (c); panel-verdict's values, range-safety's headings and `rigid-orbit-prediction.test.ts`'s J2 comparisons and pinned apsides stay for Task 4's table; `instr-NOTES.md` step 7 (the six-DOF Vostok-1 now on target, a verdict change) is not edited and is read in the head run. Found: `rigid-event-boundary.test.ts:37-39` goes red from (a) (about 7e-6 m against 1e-8 m, the rate), not only from (b); it is on the expected-to-move list.
+
+**Phase 3** (groups (f) to (k)), a third reference-author seat. No (h) commit: no test calls a signature (h) changes. **A deviation, disclosed by the seat:** while placing (g)'s callers it opened `src/` parts of ledger commits (the diffs of `src/design/test-stand.ts` and `static-fire.ts`, the `warnings.ts` hunk of `102eca5`, the export lines of the ledger's `vehicle.ts` and `nozzle.ts`); every ported statement is the ledger's own test text, and the view only confirmed names the tests use. Task 1's reviewer checks (g)'s statements against the plan's law, not against the ledger's code.
+
+**Rulings on phase 3's points:** the hold-down case and its call travel in (b) with `102eca5`'s code; a ledger statement at Raptor 2's 40 % moves to 30 %, since with the FAA exit (11.ก) the flow stays attached down to about 36 %; the interface takes the ledger's exports the ported tests call, and (g)'s files gain `src/design/warnings.ts` and the new warning's text (wording [owner signs]); PF-04's "the transfer burn's time" is the span from the step that starts the burn to the plan's burn centre, and "plans no rendezvous" means `sim.rendezvous.plan` is null; (j) draws the pad where the flight's own turn puts it (polar motion included, about 11.8 m), so that the drawn pad's 1 m holds; the events case flies each flight to T+1,500 s or `sim.done` (Apollo 11's ascent to T+700 s), so that E3 sees Proton's third-stage separation; one LTAN (iii) also holds `nodeLocalTime`; `b18ce48c`'s test parts travel in (j). The plan is amended to match.
