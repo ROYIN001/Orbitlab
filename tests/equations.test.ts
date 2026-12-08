@@ -142,9 +142,25 @@ describe('the equations panel\'s numbers', () => {
     expect(gost.find((r) => r.axis === 'yaw')!.right).toBeCloseTo(-iso.find((r) => r.axis === 'yaw')!.right, 9);
   });
 
+  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion as
+  // it stood before the thrust law, kept as it is until then; from Task 3 (g) on a vacuum engine has its nozzle's exit
+  // area, so the panel no longer marks the pressure term as not applying, and this fails. The law's statement is the
+  // next test.
   it('marks what does not apply on the second stage above the air, and the vacuum engine', () => {
     const upper = frames[3].list;
     expect(byId(upper, 'pressureThrust').note).toBe('eq.note.vacuumOnly');
+    expect(byId(upper, 'rocket').values.isp).toBeGreaterThan(340);
+  });
+
+  // Since the owner's decision of 2026-10-17 a vacuum engine has its nozzle's exit area (the Merlin Vacuum's 8.5 m²), and
+  // above the air the term takes almost nothing (src/physics/nozzle.ts, Task 3 (g); the parked re-baseline's c6191ee).
+  it('marks what does not apply on the second stage above the air, and gives the vacuum engine its exit area', () => {
+    const upper = frames[3].list;
+    const pressure = byId(upper, 'pressureThrust');
+    expect(pressure.note).toBeUndefined();
+    expect(pressure.values.Ae).toBeGreaterThan(8);
+    expect(pressure.values.loss).toBeLessThan(1e-3 * pressure.values.vac);
+    expect(pressure.check!.ok).toBe(true);
     expect(byId(upper, 'rocket').values.isp).toBeGreaterThan(340);
   });
 

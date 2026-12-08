@@ -15,7 +15,9 @@ import { DEFAULT_GUIDANCE } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import type { MissionConfig, FailureMode, EngineSpec } from '../src/types';
 import { VEHICLES } from '../src/data/vehicles';
-import { solidProfile, deliveredIspSL, engineThrust, engineIsp, engineMassFlow } from '../src/physics/vehicle';
+import { solidProfile, deliveredIspSL, engineIsp, engineMassFlow } from '../src/physics/vehicle';
+// `engineThrust(e, p)` is `engineThrustAt(e, p, 1)` under the thrust law (src/physics/nozzle.ts, Task 3 (g))
+import { engineThrustAt } from '../src/physics/nozzle';
 
 describe('atmosphere (USSA-76 + exponential)', () => {
   it('matches sea level standard values', () => {
@@ -351,8 +353,27 @@ describe('delivered engine performance (B27)', () => {
         for (const e of [st.engine, ...(st.boosters ?? []).map((b) => b.engine)]) {
           const mdot = engineMassFlow(e);
           for (const p of [0, 0.25 * P0, P0]) {
-            expect(engineThrust(e, p) / (mdot * G0), `${v.id} ${e.name} at ${Math.round(p)} Pa`)
+            expect(engineThrustAt(e, p, 1) / (mdot * G0), `${v.id} ${e.name} at ${Math.round(p)} Pa`)
               .toBeCloseTo(engineIsp(e, p), 6);
+          }
+          expect(engineIsp(e, 0), `${v.id} ${e.name} vacuum`).toBeCloseTo(e.ispVac, 6);
+        }
+      }
+    }
+  });
+
+  // The same identity at every level under the thrust law (the owner's decision of 2026-10-17, src/physics/nozzle.ts;
+  // Task 3 (g); the parked re-baseline's c6191ee): F(p, λ) = λ·ṁ·g0·Isp(p, λ).
+  it('thrust, mass flow and Isp are one consistent set at every altitude and level, through the thrust law', () => {
+    for (const v of VEHICLES) {
+      for (const st of v.stages) {
+        for (const e of [st.engine, ...(st.boosters ?? []).map((b) => b.engine)]) {
+          const mdot = engineMassFlow(e);
+          for (const p of [0, 0.25 * P0, P0]) {
+            for (const level of [1, 0.6]) {
+              expect(engineThrustAt(e, p, level) / (level * mdot * G0), `${v.id} ${e.name} at ${Math.round(p)} Pa, level ${level}`)
+                .toBeCloseTo(engineIsp(e, p, level), 6);
+            }
           }
           expect(engineIsp(e, 0), `${v.id} ${e.name} vacuum`).toBeCloseTo(e.ispVac, 6);
         }
@@ -394,12 +415,30 @@ describe('delivered engine performance (B27)', () => {
       .toEqual(['Raptor 2 2.4 %', 'Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
   });
 
+  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion as
+  // it stood before the thrust law, kept as it is until then (`engineThrust(e, p)` called as `engineThrustAt(e, p, 1)`);
+  // from Task 3 (g) on a vacuum-only engine flies what its nozzle gives in air, so it fails. The law's statement is the
+  // next test.
   it('a vacuum-only engine never uses its placeholder sea-level figures', () => {
     const e: EngineSpec = { name: 'probe', count: 1, thrustSL: 1, thrustVac: 100, ispSL: 1, ispVac: 400, vacuumOnly: true };
-    expect(engineThrust(e, P0)).toBe(100);
+    expect(engineThrustAt(e, P0, 1)).toBe(100);
     expect(engineIsp(e, P0)).toBeCloseTo(400, 6);
     const real: EngineSpec = { ...e, vacuumOnly: false, thrustSL: 80, ispSL: 320 };
-    expect(engineThrust(real, P0)).toBe(80);
+    expect(engineThrustAt(real, P0, 1)).toBe(80);
+  });
+
+  // Since the owner's decision of 2026-10-17 a vacuum-only engine flies what its nozzle gives (src/physics/nozzle.ts):
+  // never the placeholder sea-level pair, and never its vacuum figure in air either.
+  it('a vacuum-only engine flies its nozzle\'s thrust in air, never its placeholder sea-level figures', () => {
+    const e: EngineSpec = { name: 'probe', count: 1, thrustSL: 1, thrustVac: 100, ispSL: 1, ispVac: 400, vacuumOnly: true };
+    const atSeaLevel = engineThrustAt(e, P0, 1);
+    expect(atSeaLevel).toBeLessThan(100);
+    expect(atSeaLevel).toBeGreaterThan(1);
+    expect(engineThrustAt({ ...e, thrustSL: 50 }, P0, 1)).toBe(atSeaLevel);
+    expect(engineThrustAt(e, 0, 1)).toBe(100);
+    expect(engineIsp(e, 0)).toBeCloseTo(400, 6);
+    const real: EngineSpec = { ...e, vacuumOnly: false, thrustSL: 80, ispSL: 320 };
+    expect(engineThrustAt(real, P0, 1)).toBeCloseTo(80, 9);
   });
 });
 
