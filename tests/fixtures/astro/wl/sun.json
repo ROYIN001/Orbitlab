@@ -1,6 +1,6 @@
 {
  "generator": "tests/fixtures/astro/wl/make_sun.py",
- "libraries": "Skyfield 1.55 (load.timescale(builtin=True), sgp4lib.TEME.rotation_at), JPL DE421, pyerfa 2.0.1.5 (jd2cal, dat), numpy 2.5.3; Python 3.13.18",
+ "libraries": "Skyfield 1.55 (load.timescale(builtin=True), sgp4lib.TEME.rotation_at), JPL DE421, pyerfa 2.0.1.5 (jd2cal, dat), numpy 2.5.5; Python 3.13.18",
  "de421Sha256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
  "note": "per instant: name (or null for the grid), ms (JavaScript time value), utc = jd2(ms / 86400000 + 2440587.5) as [a, b], tt as [a, b] (the base's utcToTt), the geometric Sun's unit vector in Skyfield's TEME at that TT, its right ascension in [0, 2 pi) and declination, rad",
  "rows": [

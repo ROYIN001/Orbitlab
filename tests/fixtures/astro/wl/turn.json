@@ -1,6 +1,6 @@
 {
  "generator": "tests/fixtures/astro/wl/make_turn.py",
- "libraries": "pyerfa 2.0.1.5 (gmst82, pom00, rz, rxr), numpy 2.5.3 (default_rng, PCG64); Python 3.13.18",
+ "libraries": "pyerfa 2.0.1.5 (gmst82, pom00, rz, rxr), numpy 2.5.5 (default_rng, PCG64); Python 3.13.18",
  "seed": 20261208,
  "table": "public/data/earth-orientation.json, asOf 2026-09-24T00:00:00Z",
  "note": "per instant: era, jd0, t (s), utc = [jd0, t / 86400], eop = [dut1 s, xp rad, yp rad] as the base reads the table (zero before 2019), gmst82 of UT1 = [a, b + dut1/86400] (rad), and the row-major TEME -> ITRF matrix pom00(xp, yp, 0) . R3(gmst82); instants: 25 seeded uniform in UTC from 2019-01-01 to 2028-01-01, then 5 from 1957-01-01 to 2019-01-01, each with a seeded offset t of 0 to 3 days",

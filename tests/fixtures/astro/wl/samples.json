@@ -1,6 +1,6 @@
 {
  "generator": "tests/fixtures/astro/wl/make_samples.py",
- "libraries": "numpy 2.5.3 (default_rng, PCG64); Python 3.13.18",
+ "libraries": "numpy 2.5.5 (default_rng, PCG64); Python 3.13.18",
  "field": {
   "halton": {
    "bases": [
