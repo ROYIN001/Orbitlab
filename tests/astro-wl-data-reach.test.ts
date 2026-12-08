@@ -5,11 +5,17 @@
  * page's start load reaches:
  *   - each worker entry whose static graph reaches src/physics/simulation.ts reaches src/physics/flight-data.ts
  *     statically (the six the interface names by name, and any other this walk finds);
- *   - src/main.ts's static graph does not reach it (the page's own flights import it dynamically, a lazy chunk).
+ *   - src/main.ts's static graph does not reach it (the page's own flights import it dynamically, a lazy chunk);
+ *   - every test and script setup the interface names reaches it (Task 1's review, ruling 1): the setup list
+ *     (`test.setupFiles`) of vite.config.ts, vitest.heavy.config.ts, vitest.sixdof-fleet.config.ts,
+ *     scripts/validation-vitest.config.ts and scripts/audit-stage1/vitest.config.ts names a file whose static graph
+ *     reaches flight-data.ts, and tests/recheck-fixture-build.ts's static graph reaches it, so that
+ *     scripts/recheck-fixtures.ts records with the data the tests read.
  * In the form of tests/i18n-worker-path.test.ts: the files are parsed with the bundler's own parser (`parseAst`), the
  * workers found as the app constructs them (`new Worker(new URL('<literal>', import.meta.url))`), and a static graph is
  * the static imports and re-exports that survive type erasure (an `import()` is a lazy chunk, not the start load).
- * It fails today: nothing imports flight-data.ts, which does not exist yet.
+ * It fails today: nothing imports flight-data.ts, which does not exist yet, and of the five configs only vite.config.ts
+ * has a setup list.
  */
 import { describe, expect, it } from 'vitest';
 import { parseAst } from 'vite';
@@ -41,6 +47,12 @@ const rel = (f: string): string => relative(ROOT, f);
 const SIMULATION = join(SRC, 'physics/simulation.ts');
 const FLIGHT_DATA = join(SRC, 'physics/flight-data.ts');
 const MAIN = join(SRC, 'main.ts');
+/** The configs whose setup lists import the flight's data, and the fixture builder (the interface, "Who imports it"). */
+const CONFIGS = [
+  'vite.config.ts', 'vitest.heavy.config.ts', 'vitest.sixdof-fleet.config.ts', 'scripts/validation-vitest.config.ts',
+  'scripts/audit-stage1/vitest.config.ts',
+];
+const FIXTURE_BUILD = join(ROOT, 'tests/recheck-fixture-build.ts');
 /** The flying worker entries the interface names (group (a), "Who imports it"). */
 const NAMED = [
   'src/lessons/recheck.worker.ts', 'src/physics/monte-carlo.worker.ts', 'src/physics/tune.worker.ts', 'src/session/flight.worker.ts',
@@ -145,6 +157,33 @@ function staticGraph(entry: string): Set<string> {
   return seen;
 }
 
+const keyIs = (n: unknown, name: string): boolean => isNode(n) && ((n.type === 'Identifier' && n.name === name) || literal(n) === name);
+
+/**
+ * A config's setup list, read from its source: the `setupFiles` of its `test` object, a string or an array of strings
+ * (an entry that is not a string literal is kept as null, which no file matches). null when the config has none.
+ */
+function setupList(config: string): (string | null)[] | null {
+  const ast = parseAst(readFileSync(join(ROOT, config), 'utf8'), { lang: 'ts' }) as unknown as { body: Node[] };
+  let found: (string | null)[] | null = null;
+  walkNodes(ast.body, (n) => {
+    if (n.type !== 'Property' || !keyIs(n.key, 'test') || !isNode(n.value) || n.value.type !== 'ObjectExpression') return;
+    for (const p of n.value.properties as Node[]) {
+      if (p.type !== 'Property' || !keyIs(p.key, 'setupFiles')) continue;
+      const v = p.value as Node;
+      found = v.type === 'ArrayExpression' ? (v.elements as unknown[]).map(literal) : [literal(v)];
+    }
+  });
+  return found;
+}
+
+/** A setup file as vitest finds it, relative to the repository root (the folder every config is run from). */
+function setupFile(path: string): string | null {
+  const base = resolve(ROOT, path);
+  for (const p of [base, `${base}.ts`, join(base, 'index.ts')]) if (existsSync(p) && statSync(p).isFile()) return p;
+  return null;
+}
+
 describe('astro-wl: the data\'s reach', () => {
   const entries = workerEntries();
   const flying = entries.filter((e) => staticGraph(e).has(SIMULATION));
@@ -166,5 +205,21 @@ describe('astro-wl: the data\'s reach', () => {
     // the page flies its verdict probes and plans (at TABLE_DATA, the interface), so it reaches the simulation
     expect(page.has(SIMULATION)).toBe(true);
     expect(page.has(FLIGHT_DATA)).toBe(false);
+  });
+
+  it('every test and script setup reaches it: the five configs\' setup lists and tests/recheck-fixture-build.ts', () => {
+    expect(existsSync(FLIGHT_DATA)).toBe(true);
+    const misses: string[] = [];
+    for (const config of CONFIGS) {
+      const list = setupList(config);
+      if (list === null || list.length === 0) { misses.push(`${config}: no setup list`); continue; }
+      const reaching = list.filter((f) => {
+        const file = f === null ? null : setupFile(f);
+        return file !== null && staticGraph(file).has(FLIGHT_DATA);
+      });
+      if (reaching.length === 0) misses.push(`${config}: no setup file of ${JSON.stringify(list)} reaches src/physics/flight-data.ts`);
+    }
+    if (!staticGraph(FIXTURE_BUILD).has(FLIGHT_DATA)) misses.push('tests/recheck-fixture-build.ts does not reach src/physics/flight-data.ts');
+    expect(misses).toEqual([]);
   });
 });

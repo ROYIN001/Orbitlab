@@ -7,11 +7,16 @@
  *   - on the page the shell has it from the worker's reply to `start` (src/session/protocol.ts, src/session/mirror.ts):
  *     a worker flying under another default records that one, and the shell says so;
  *   - `flightRecord` keeps the `data` it is given, and a record made without it has none (every record made before W-L);
+ *   - the stored format (D-25; Task 1's review, ruling 2): a record with `data` passes the project validator
+ *     (`validProgress`, src/projects/validation.ts) and keeps its `data` through the store (`saveProgress`, `loadProgress`);
+ *     a record without it stays valid; any `data` but a record of exactly the four keys, each a string or null, is refused;
  *   - the re-check (`checkRecord`) of two records of one live flight whose `data` differ says so for the one whose
  *     `data` is not the re-flight's (`dataDiffers`), and not for the other, nor for a record without `data`; the
  *     re-flight is the same flight, so the rest of the check is the same.
- * It fails today: no flight records its data, and the modules do not exist yet. The deliberate breaks: `asOf` left out;
- * `dataDiffers` always false.
+ * It fails today: no flight records its data, and the modules do not exist yet (the stored format's keeping cases would
+ * pass on today's loader and validator, which keep and ignore an unknown key; its refusals fail: today's validator
+ * accepts any `data`). The deliberate breaks: `asOf` left out; `dataDiffers` always false; a validator that accepts any
+ * `data`.
  */
 import { describe, expect, it } from 'vitest';
 import { defaultEarthData, setDefaultEarthData, TABLE_DATA, type DataRecord, type EarthData } from '../src/physics/flight-earth';
@@ -20,7 +25,8 @@ import { Simulation } from '../src/physics/simulation';
 import { SimCore } from '../src/session/core';
 import { WorkerSession, type SessionWorker } from '../src/session/session';
 import type { FromCore, ToCore } from '../src/session/protocol';
-import { flightRecord, type LessonRecord } from '../src/lessons/progress';
+import { emptyProgress, flightRecord, loadProgress, PROGRESS_STORAGE_KEY, saveProgress, type KeyValueStore, type LessonRecord, type ProgressData } from '../src/lessons/progress';
+import { validProgress } from '../src/projects/validation';
 import { checkRecord, type RecheckJob } from '../src/lessons/recheck';
 import { allLessons, BUILTIN_LESSONS } from '../src/lessons/catalog';
 import { lessonConfig } from '../src/lessons/config';
@@ -110,6 +116,72 @@ describe('astro-wl: the data record', () => {
     // the stored format: it survives JSON as it is
     expect((JSON.parse(JSON.stringify(kept)) as LessonRecord).data).toEqual(COMMITTED);
     expect(flightRecord(input).data).toBeUndefined();
+  });
+
+  describe('the stored format', () => {
+    /** A graded flight as the store keeps it (tests/progress-storage-recovery.test.ts's), with `data` when given. */
+    const stored = (data?: unknown): LessonRecord => ({
+      at: '2026-09-29T20:00:00Z', verdict: 'pass', criteria: [], answers: {}, hintsShown: 0, t: 612.5, clock: 612.25, app: 'x+y',
+      ...(data === undefined ? {} : { data }),
+    } as LessonRecord);
+    const progress = (record: LessonRecord): ProgressData => ({
+      ...emptyProgress(), lessons: { 'orbit-first': { attempts: 1, hintsShown: 0, passed: true, passedRecord: record, last: record } },
+    });
+    /** An in-memory store, as tests/progress-storage-recovery.test.ts's. */
+    const memory = (): KeyValueStore => {
+      const values = new Map<string, string>();
+      return { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => { values.set(k, v); } };
+    };
+
+    it('(i) a record with data passes validProgress and keeps its data through saveProgress and loadProgress', () => {
+      for (const data of [COMMITTED, { eopAsOf: EOP_FILE.asOf, eopLastDay: '2027-10-02', activityLastMeasured: null, spaceWeatherAsOf: null }]) {
+        const kept = progress(stored(structuredClone(data)));
+        expect(validProgress(kept), JSON.stringify(data)).toBe(true);
+        const store = memory();
+        expect(saveProgress(kept, store)).toBe(true);
+        expect(JSON.parse(store.getItem(PROGRESS_STORAGE_KEY)!).lessons['orbit-first'].last.data).toEqual(data);
+        const loaded = loadProgress(store);
+        expect(validProgress(loaded)).toBe(true);
+        expect(loaded.lessons['orbit-first'].last?.data).toEqual(data);
+        expect(loaded.lessons['orbit-first'].passedRecord?.data).toEqual(data);
+        expect(loaded).toEqual(kept);
+      }
+    });
+
+    it('(ii) a record without data stays valid (every record made before W-L)', () => {
+      const old = progress(stored());
+      expect('data' in old.lessons['orbit-first'].last!).toBe(false);
+      expect(validProgress(old)).toBe(true);
+      const store = memory();
+      expect(saveProgress(old, store)).toBe(true);
+      const loaded = loadProgress(store);
+      expect(loaded.lessons['orbit-first'].last?.data).toBeUndefined();
+      expect(validProgress(loaded)).toBe(true);
+    });
+
+    it('(iii) validProgress refuses any data but a record of exactly the four keys, each a string or null', () => {
+      const keys = ['eopAsOf', 'eopLastDay', 'activityLastMeasured', 'spaceWeatherAsOf'] as const;
+      const malformed: [string, unknown][] = [
+        ['data: 5', 5],
+        ['data: null', null],
+        ...keys.map((k): [string, unknown] => {
+          const { [k]: _gone, ...rest } = COMMITTED;
+          void _gone;
+          return [`${k} missing`, rest];
+        }),
+        ...keys.map((k): [string, unknown] => [`${k} a number`, { ...COMMITTED, [k]: 5 }]),
+        ['an extra key', { ...COMMITTED, other: 'x' }],
+      ];
+      const accepted = malformed.filter(([, data]) => validProgress(progress(stored(data)))).map(([what]) => what);
+      expect(accepted).toEqual([]);
+      // and in the first passed record alone
+      const onlyPassed = malformed.filter(([, data]) => {
+        const p = progress(stored());
+        p.lessons['orbit-first'].passedRecord = stored(data);
+        return validProgress(p);
+      }).map(([what]) => what);
+      expect(onlyPassed).toEqual([]);
+    });
   });
 
   it('the re-check says when a record\'s data are not the re-flight\'s, and only then', { timeout: 60_000 }, () => {
