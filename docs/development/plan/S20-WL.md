@@ -287,7 +287,9 @@ export interface FlightEarth {
                                         // which tableEop does not before 2019
   angle(t: number): number;             // gmst1982(utcToUt1(utc(t), eop(t).dut1)), rad in [0, 2π)
   turn(t: number): Mat3;                // TEME → ITRF: polarMotion(eop(t).xp, eop(t).yp) · R3(angle(t)), as framesAt
-                                        // forms temeToItrf; formed once per distinct t and reused
+                                        // forms temeToItrf; formed once per distinct t and reused; the matrix
+                                        // returned is shared and read-only: callers never write into it (ruled at
+                                        // Task 2's review)
   gravity(t: number, r: Vec3): Vec3;    // turnᵀ · fieldAcceleration(EGM2008_20, turn · r, 20, 20); r TEME, m; result TEME, m/s²
   height(t: number, r: Vec3): number;   // geodeticFromEcef(turn · r).h: m above the WGS-84 ellipsoid
   density(t: number, r: Vec3): number;  // kg/m³. h = height(t, r): h < 86 km, atmosphere(h).rho (today's table at the
