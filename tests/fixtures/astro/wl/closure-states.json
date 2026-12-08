@@ -1,6 +1,6 @@
 {
  "generator": "tests/fixtures/astro/wl/make_closure.py",
- "libraries": "numpy 2.5.3 (default_rng, PCG64); Python 3.13.18",
+ "libraries": "numpy 2.5.5 (default_rng, PCG64); Python 3.13.18",
  "seed": 20261209,
  "note": "per state: height above R_EARTH (m), jd0, flight clock t (s), RK4 step dt (s), r and v in the flight's inertial frame (TEME of date), m and m/s, and the closure's arguments (null: undefined)",
  "states": [

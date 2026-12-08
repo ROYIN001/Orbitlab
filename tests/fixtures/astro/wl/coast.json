@@ -1,6 +1,6 @@
 {
  "generator": "tests/fixtures/astro/wl/make_coast.py",
- "libraries": "scipy 1.18.1 (solve_ivp DOP853), pyerfa 2.0.1.5 (gmst82), numpy 2.5.3, mpmath 1.4.1 (imported by pf13_gravity_precheck.py, not used here); Python 3.13.18",
+ "libraries": "scipy 1.18.1 (solve_ivp DOP853), pyerfa 2.0.1.5 (gmst82), numpy 2.5.5, mpmath 1.4.1 (imported by pf13_gravity_precheck.py, not used here); Python 3.13.18",
  "field": "EGM2008 to degree and order 20 (tests/fixtures/astro/gravity/EGM2008-to-20.gfc, GM 398600441500000.0, radius 6378136.3), pf13_gravity_precheck.py accel_cunningham, turned by gmst82(jd0, t / 86400): zero Earth orientation",
  "start": "coast-start.json (record_coast.test.ts.txt at ef375870ef4d57ac58abd3afefb6f9c205fff93f)",
  "jd0": 2461299,

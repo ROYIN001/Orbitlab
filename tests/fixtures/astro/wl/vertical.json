@@ -1,6 +1,6 @@
 {
  "generator": "tests/fixtures/astro/wl/make_vertical.py",
- "libraries": "pyerfa 2.0.1.5 (gc2gd, gmst82, pom00, rz, rxr), numpy 2.5.3; Python 3.13.18",
+ "libraries": "pyerfa 2.0.1.5 (gc2gd, gmst82, pom00, rz, rxr), numpy 2.5.5; Python 3.13.18",
  "states": "vertical-states.json (record_vertical.test.ts.txt at ef375870ef4d57ac58abd3afefb6f9c205fff93f)",
  "note": "per recorded state, in its order: t (s), phase, the geodetic lat, lon (rad) and h (m) of turn . r by gc2gd, and the unit normal in TEME",
  "flights": [
