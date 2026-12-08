@@ -197,3 +197,82 @@ A large-tier reviewer that wrote none of the checks reviewed `ef375870..2a836181
 8. *(Minor) Check commit 0's count.* Corrected above (28 files, 553 tests).
 
 **The fix round and the re-review.** A reference-author seat that saw no implementation wrote three commits, each to travel with the check commit it names: `2e233cd` with check commit 0 (the six fixtures regenerated; only the numpy version changed), `b5e77ed` with "Task 2" (the air at its two boundaries: states at exactly 86 km and 1,000 km found through `earth.height`, the doubles either side and 1 mm either side; at least one exact state is required per boundary), `be641c1` with (a) (the setup lists of the five configs and the fixture builder; `tests/astro-wl-data-setup.test.ts`, which imports no `flight-data.ts`; the stored record through `validProgress`, `saveProgress` and `loadProgress`, and eleven malformed `data` refused). Typecheck at `2a836181` 263 errors (the hand-over's count), at `be641c1` 268, the five new ones members (a) adds. A middle-tier re-reviewer found findings 1, 2, 3 and 5 addressed, no breakage, and **Task 1 passes**. Its two minor notes: the reach case reads each config's own literal `setupFiles`, so a list put in a shared constant or inherited through `mergeConfig` fails it (ruled: the implementer writes the list literally in each config, as the case reads it); the stored-format cases were run against the base's loaders in a copy, since their file cannot import at the base.
+
+## Task 2: the modules
+
+On the local branch `wl-task2` (from `claude/s20-wl` at `a6ac6230`), six code commits, one per item, written against the "Task 2" check commit (`b88ed5a6` with its fix `b5e77ed`), which was run but not committed (the orchestrating session cherry-picks it after the last code commit). Typecheck and build pass at each commit with the seven check files set aside. Nothing the flight calls imports a new module: the point-mass fleet fingerprint passes unchanged.
+
+### What each item built
+
+1. **Constants and helpers** (M-PHYSICS-015; values unchanged, 6.ก). `G0` of `physics/atmosphere.ts` is an import (`R_EARTH_USSA` stays); `R_MEAN` of `orbit/sensors.ts` and `orbit/overflights.ts` is `R_EARTH_MEAN`; `orbit/applications.ts`'s `WGS84` is `{ a: WGS84_A, f: WGS84_F }` of the base; `TWO_PI` is defined once, in `physics/constants.ts`, for its six definitions; the six clamps of one form are one `clamp` in `physics/vec3.ts`; `frame.ts`'s `lerpVec` is `vec3.lerp`; the three windless air velocities are one `stillAirVelocity` in `physics/orbital.ts`; the bench diagrams' `DEG` (`ui/build/satellite-diagrams-svg.ts:13`, which is 180/π) is the constants' `RAD`. `clamp01` of `design/satellite-diagrams.ts` got its test first, `tests/satellite-diagrams-clamp.test.ts` (a new file beside `tests/satellite-diagrams.test.ts`): through `eclipseDiagram` it gives +0 for −0, 0 below 0, 1 above 1 and NaN for NaN, bit for bit. It is **not merged**: the only other `clamp01`, `render/noise.ts:96`, gives −0 for −0, and `design/` may not import `render/`, so a merge would change one of the two; the test holds the difference. The constants guard's counts fell (sensors, overflights, atmosphere and applications: 1 to 0).
+2. **The fast field**, in place in `astro/base/gravity.ts`: the recursion's two work arrays kept (grown to the largest degree asked; each call writes what it reads, `w[0]` included), and the recursion's and the sum's square roots and quotients tabled once per field (a `WeakMap` on the field object), each the expression the routine formed in place. `fieldPotential` runs the same recursion. `egm2008-20.ts` and the field object are unchanged; `gravity.ts` imports nothing new.
+3. **NRLMSISE-00 into the base.** `msis.ts`, `msis-data.ts` and `activity.ts` moved from `astro/propagate/` to `astro/base/` byte for byte (the SHA-256 of each equal at both paths across the commit); the old paths are one-line `export * from '../base/…'`; `msisInputEarthFixed` moved, with its two constants, into the new `astro/base/air.ts`; `density.ts` imports from the base and re-exports it; `astro/propagate/index.ts` is unchanged. The change map's `astro-propagate` rule gains exactly `activity.ts`, `air.ts`, `msis-data.ts` and `msis.ts`.
+4. **The Sun of date and LTAN**, `astro/base/ltan.ts`: `sunOfDate`, `raanForLtan`, `ltanOfRaan` and `sunTrack` as the interface says; the cheap route's grid counts whole UTC hours from 1970-01-01T00:00Z. Its speed is measured in Task 3 (h).
+5. **The flight's Earth**, `physics/flight-earth.ts`: `FlightEarth` as a class, its methods on the prototype and its own fields plain data; the turn formed with frames.ts's `ir`, `rz`, `polarMotion` and `matMul` as `framesAt` forms `temeToItrf`, kept for the last distinct t with its transpose; `padPosition`, `padPlaneLatitude`, `TABLE_DATA`, `defaultEarthData`, `setDefaultEarthData`. Its data, `physics/flight-data.ts`: `FLIGHT_DATA`, registered on import. `measuredActivity`, `meanCycle`, `kpToAp`, `dailyAp`, the cycle constants and their types moved unchanged into the loader-free `orbit/solar-series.ts`, which `solar-activity.ts` re-exports (it keeps `loadSolarDaily`); `eop-table.ts` gained `EOP_AS_OF`; `frames.ts` exports `ir` and `rz`, unchanged. The setup lists: `src/physics/flight-data.ts` written literally in the `test.setupFiles` of `vite.config.ts` (after `src/i18n/all.ts`), `vitest.heavy.config.ts`, `vitest.sixdof-fleet.config.ts`, `scripts/validation-vitest.config.ts` and `scripts/audit-stage1/vitest.config.ts`, and imported by `tests/recheck-fixture-build.ts`. D-64 hashes the heavy and fleet configs, so the branch's D-64 hash moves with this commit; no flight value does.
+6. **The nozzle module and data**, ported from the ledger (`5d942b45:src/physics/nozzle.ts` and `:src/data/nozzles.ts`, as `11b0cbbc` left them), with two changes: Raptor 2's record gains the FAA's exit diameter (2 × 25.718 in; 11.ก) with its source in `NOZZLE_SOURCES` (its note rewritten: the law flies F_vac − p₀·A_e at sea level, 2,364 kN against the pair's 2,300 kN), and a ground-lit engine whose record gives an exit diameter takes its exit area from it (only Raptor 2 does), as `engineExitArea` says; the module comments say so. A vacuum-only engine without a diameter keeps the parked rule (its area ratio and chamber pressure). Nothing calls it yet (Task 3 (g)).
+
+### Item 1's grep lists, made before the change (at `a6ac6230`)
+
+- `TWO_PI` and its kin: `orbit/kepler.ts:23`, `orbit/maneuvers.ts:25`, `orbit/sgp4.ts:39` (`2 * PI`, `PI = Math.PI`), `orbit/screening-filter.ts:134`, `physics/orbital.ts:36`, `physics/reference-frames.ts:89` (merged); `astro/propagate/short-period.ts:48`, and ERFA's `D2PI` literal in `astro/base/frames.ts:52` and `astro/base/sun-moon.ts:35` (not merged: `src/astro` may not import `src/physics`, `tests/architecture.test.ts`).
+- Clamps of the form `Math.max(lo, Math.min(hi, x))`: `physics/sim/rendezvous.ts:70`, `physics/sim/tli-guidance.ts:44`, `physics/rigid/debris-runtime.ts:105`, `physics/rigid/actuators.ts:36`, `physics/rigid/surfaces.ts:56`, `physics/rigid/escape.ts:348` (merged). Not merged: `orbit/playground-model.ts:73` (lo > hi behaves differently), `ui/hudlayout.ts:155` (a ternary form), `ui/home-logic.ts:38` (a local [0, 1] clamp), `physics/reference-frames.ts:92` (`clamp1`, fixed bounds), `design/satellite-diagrams.ts:33` and `render/noise.ts:96` (`clamp01`, above).
+- `lerpVec`: `physics/frame.ts:597` only (the same expression as `vec3.lerp`; merged).
+- Windless air-speed helpers of one form, `sub(v, cross(Ω ẑ, r))`: `physics/sim/return-guidance.ts:157`, `physics/sim/apollo-entry.ts:59` (exported, read by `sim/apollo.ts`), `physics/sim/ship-descent.ts:251` (merged). Not merged: the wind variants (`sim/fall.ts:21`, `RigidRuntime.airVelocity` at `rigid/runtime.ts:228`, `EscapeFlight.airVelocity` at `rigid/escape.ts:1035`); the inline expressions of the same arithmetic in `simulation.ts`, `sim/forces.ts`, `sim/debris.ts` and `sim/return-guidance.ts` are not helpers and stay.
+- Seen and left, not in the item's list: `orbit/sensors.ts:30`'s own `DEG = Math.PI / 180`, the same double as the constants' `DEG`.
+
+### What was measured, per case
+
+| Case | Bound | Measured |
+|---|---|---|
+| the fast field | bit for bit | 800,000 of 800,000 components equal |
+| the field against PF-13 | PF-13's | passes unchanged (`tests/astro-gravity.test.ts`) |
+| the Earth-fixed turn | bit for bit with `framesAt`; 1e-14 per element against ERFA | passes, both |
+| the table | bit for bit | passes |
+| pads | 1e-6 m; the plane's latitude bit for bit | passes |
+| the vertical (i) | 1e-11 rad | passes |
+| NRLMSISE-00 moved | the three files unchanged; `ref/msis.json` unmoved | pass; the three moved files byte-identical |
+| the air | bit for bit; the two boundaries | passes (20,000 of 20,000; both bands; both boundaries) |
+| the indices | bit for bit | passes |
+| the Sun of date | 0.0022°; 1e-10 rad and 3e-7 rad; bit for bit | 0.0021333°; 7.27e-12 rad away from the leap seconds, 1.82e-7 rad beside them; `earth.sun` equal |
+| one LTAN (i), (ii) | 1e-9 h; 0.0022°/cos δ | 7.1e-15 h; 0.0020647° |
+| the nozzle law | 1e-4 relative; Raptor 2 5e-5 m² and 10 N | 3.52e-5 at worst; 1.3405768 m²; 2,364,166.0587 N (0.0013 N off) |
+| non-finite input (but for `propagateCoast`) | NaN, no throw | passes |
+| constants | at most the allowlist | passes |
+
+### The deliberate breaks
+
+Each made once on the working tree, its case run, then undone (`git diff` clean of it before going on):
+
+| Case | Break | What went red |
+|---|---|---|
+| the fast field | `α` at (3, 1) one ulp up in the field's table | the fast field: 705 of 800,000 components differ |
+| the Earth-fixed turn | the pole left out | the turn; also the vertical (i) and two air cases |
+| the table | the day's value held, not interpolated | the table; also the turn, the vertical (i) and an air case |
+| pads | the catalogue latitude taken as geocentric | pads |
+| the vertical | the radial in place of the normal (the guidance's breaks belong to (e)) | the vertical (i) |
+| NRLMSISE-00 moved | one coefficient of `msis-data.ts` (`pt[1]`, 0.0162228 to 0.0162229) | `tests/eo-phy-6/msis-order.test.ts` (2 tests) and `tests/eo-phy-6/propagator.test.ts` (7); `tests/msis.test.ts`, `tests/activity.test.ts` and `tests/astro-msis-moved.test.ts` stayed green (their tolerances; the move case checks identity, not values) |
+| the air | the height on the sphere; NRLMSISE-00 below 86 km | all three air cases; the band and boundary cases |
+| the indices | `FLIGHT_DATA` built with the forecast left out (`null`) | the indices (i) and (ii) |
+| the Sun of date | the true equinox in place of TEME; the mean Sun; the cheap route linear between hours | the Sun of date's first case (each of the first two); its cheap-route case |
+| one LTAN | `raanForLtan` on the mean Sun | one LTAN (i) and (ii) |
+| the nozzle law | today's linear law; hydrolox engines on kerolox's γ | both cases; the catalogue case |
+| non-finite input | `indices` without its guard; `eop` by the date comparison only | the flight's Earth, with both data |
+| constants | `6371e3` written as a literal in `src/orbit/sensors.ts` | **nothing** (the finding below); the same literal in `src/orbit/passes.ts` turns the guard red |
+
+**A finding, the constants guard:** its allowlist holds the base commit's counts, so a file whose count item 1 lowered may gain its literal back unseen. After item 1, `orbit/sensors.ts`, `orbit/overflights.ts`, `physics/atmosphere.ts` and `orbit/applications.ts` each hold 0 literals against an allowance of 1, and a new `6371e3` in `sensors.ts` passes the guard. The check was not changed; lowering those four entries (or removing them) is the reference author's.
+
+### The runs
+
+At the last commit, once each:
+- `npm run typecheck` (the seven check files set aside, as at every commit): 0 errors; with them in place, 0 as well.
+- The seven check files of Task 2: 7 files, 27 tests passed (the fast field 1, NRLMSISE-00 moved 3, the Sun of date 3, the flight's Earth 12, one LTAN 2, non-finite input 4, the nozzle law 2).
+- `node scripts/verification/select-checks.mjs ef375870..HEAD`: 119 changed paths, the **full set** (`physics-shared`; `scripts/audit-stage1/vitest.config.ts` also falls to the fallback rule): 4 commands, 408 unit files, 61 browser journeys, 34 heavy and 6 fleet files.
+- Of those, the unit files that are not the whole default suite: `tests/architecture.test.ts`, `tests/msis.test.ts`, `tests/activity.test.ts`, `tests/propagator.test.ts`, `tests/astro-propagate-*.test.ts`, `tests/eo-phy-6/*.test.ts`, `tests/astro-*.test.ts` (the seven checks among them), `tests/i18n-worker-path.test.ts`, `tests/d01-fleet-fingerprint.test.ts` and `tests/satellite-diagrams-clamp.test.ts`: 34 files, 318 tests passed. The fleet fingerprint, the witness that nothing flown moved, passes. `node --test tests/verification/*.test.mjs`: 127 of 127.
+- `npm run build`: passes. `npm run budget`: ok.
+
+### Not run, not checked
+
+- `npm test` (the whole default suite), anything under `tests/heavy/`, the fleet suites and the browser journeys: not run, as the brief says (the orchestrating session's gate).
+- The six-DOF fingerprint and the other flight pins but the point-mass fleet fingerprint: not run; nothing they fly reads a changed value, but that is by reading, not by a run.
+- The fast field's and the cheap Sun's speed: not measured (Task 3).
+- `clamp01`: left unmerged, with its test (item 1); a reviewer may rule otherwise.
+- The D-64 hash after item 5: not recomputed.
