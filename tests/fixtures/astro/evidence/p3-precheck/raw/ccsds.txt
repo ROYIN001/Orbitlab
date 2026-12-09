@@ -1,0 +1,29 @@
+OPM written by hand, read by the reference: version 3.0 frame GCRF time system UTC ; state against what was written (m, m/s): 0.0 ; epoch off 0.0 s; mass 1000.0
+   written by the reference as kvn and read again: state off 0.000e+00, epoch off 0.0 s; 21 lines
+   written by the reference as xml and read again: state off 0.000e+00, epoch off 0.0 s; 37 lines
+   the X line as the reference writes it: X                         = 1935.684328945994               [km] ; as written by hand: X = 1935.684328945994 [km]
+OEM written by the reference as kvn (378 lines, 1 segment, 361 states), read again: at the stored instants off 1.57e-07 m; half way between them, interpolated by the reference at degree 7, off 1.50e-07 m
+OEM written by the reference as xml (4357 lines, 1 segment, 361 states), read again: at the stored instants off 1.57e-07 m; half way between them, interpolated by the reference at degree 7, off 1.50e-07 m
+   the first lines:
+      CCSDS_OEM_VERS            = 3.0
+      CREATION_DATE             = 2026-12-09T22:54:18.000
+      ORIGINATOR                = PRECHECK
+      
+      
+      META_START
+      OBJECT_NAME               = STATION
+      OBJECT_ID                 = 2024-999A
+      CENTER_NAME               = EARTH
+      REF_FRAME                 = GCRF
+      TIME_SYSTEM               = UTC
+      START_TIME                = 2024-03-20T12:00:00.000
+      STOP_TIME                 = 2024-03-20T18:00:00.000
+      INTERPOLATION             = LAGRANGE
+      INTERPOLATION_DEGREE      = 7
+      META_STOP
+      
+      2024-03-20T12:00:00.000 1935.684328945994 4580.8154343900715 4595.710716119462 -7.062287242791492 -0.033423382211827876 3.0079058368505094 -0.0024803182793016825 -0.005869833494342025 -0.005905896960566974
+      2024-03-20T12:01:00.000 1507.8102816694848 4568.250851099118 4765.420387646301 -7.194692939550834 -0.38521981817149753 2.64691840281913 -0.0019315547411735258 -0.005852211008270809 -0.0061223619169731595
+      2024-03-20T12:02:00.000 1072.985222973576 4534.626392673454 4913.098076297568 -7.293901450698044 -0.7351497837689406 2.273790359113919 -0.0013741746972179393 -0.005807647223549564 -0.006310434182895983
+      2024-03-20T12:03:00.000 633.2149433590256 4480.102415111119 5038.066968608071 -7.359473370155933 -1.0816034687561447 1.8902506970017683 -8.107679863095812E-4 -0.0057363867877938636 -0.006469291798557354
+      2024-03-20T12:04:00.000 190.52692865942436 4404.93534502014 5139.755378186456 -7.391124960096492 -1.4229895723331927 1.4980731498183706 -2.4392838246031957E-4 -0.005638798519095067 -0.0065982633927144825

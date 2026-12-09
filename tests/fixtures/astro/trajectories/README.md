@@ -37,6 +37,14 @@ packing is `data.contentSha256`: the SHA-256 of the files sorted by path with th
 file its path, a NUL, its own SHA-256 in hex, a newline). For this commit it is
 `4c509a3ce19443585dd1db800a9ba535b2b4423eefa132ae14b73c717322e5e2` (352 files).
 
+**Found on 2026-12-09: that hash does depend on the host.** One of the 352 files, `._version.py`, is marked
+`export-subst` in the data set: the host fills in the names of the refs that point at the commit when it builds the
+archive. The archive fetched on 2026-12-09 holds `git_refnames = ""` there and its content hash is
+`cef4a23d2fd19772525fb1157ff7a1b2bf0b0c3e5db18fcab9e15857cc2ee781`. Orekit does not read that file, and a run of the
+generator on that archive gave every state, tie and constant of the seven fixtures unchanged; only this one recorded
+line differs. The hash of the other 351 files is `1ab4a0b7d9269a87451fa8910e1e54409e496f59256fb98b3f368f437aeaf5cb`.
+The fixtures were not rewritten ([P3-precheck.md](../../../../docs/development/reports/P3-precheck.md) §1).
+
 ## Running it
 
     pf16-env/bin/python tests/fixtures/astro/trajectories/make_trajectories.py orekit-data.zip <a scratch folder>
