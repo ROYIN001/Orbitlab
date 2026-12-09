@@ -974,6 +974,7 @@ In the session that continues W-L (`session_01TKnZLNueXPUUYhtJwgoNZm`). From Tas
 | Date | Question | Answer | Where it lands |
 |---|---|---|---|
 | 2026-12-09 | "the browser journeys while the budget is red / ก. go on as planned: every journey runs once after the owner signs the D-38 table, before the head run, and meanwhile the orchestrating session runs, on its own machine, the journeys the change map selects for a group that touches the UI, recorded in the report (recommended) / ข. sign an interim ceiling now so the journeys run on every push, the final table after the speed work / ค. other" | "ก" | S20-WL, Task 3's hand-offs (W-L-report); the journeys' one CI reading after the D-38 signature |
+| 2026-12-09 | "whether other sessions can share W-L's work / ก. the hand-off run is CI's sharded run on the pushed head, in place of the orchestrating session's own `npm test`, and a separate cloud session runs the local journeys of ก above; the groups stay one at a time (recommended) / ข. ก, and one more session prepares Task 4's documents / ค. as now" | "ก", with the work moved to a new orchestrating session of the owner's chosen model and effort ("ย้ายไปทำในเซสชั่นใหม่ … และทำตามคำแนะนำข้อ ก.") | S20-WL, Task 3's hand-offs; `docs/development/reports/W-L-handover.md` |
 
 ## Follow-through at GK1 (S08 §08.6)
 

@@ -608,3 +608,29 @@ Each made once on the working tree, its case run, then undone (`git diff` of the
 ### Not run, not checked
 
 `npm test`, anything heavy or fleet, the six-DOF flights (the probe's `sixdof` part was not asked for), the browser, `npm run budget`, the D-64 hash.
+
+### Group (c)'s hand-off (the orchestrating session, 2026-12-09): open
+
+On `claude/s20-wl` the code commit `caa7f80d` (the implementer's `98ca3f4e`) is followed by (c)'s check commit `06b312b4` (from `4a3e4372`) and the check fix `611fa5bd` (a reference author's `d3838b08`, ruled below: the closure's precondition below 86 km; `debris-replay.test.ts`'s expectations on the replay's coast on the field, bounds unchanged), pushed together; at the head both fixed files pass, 19 of 19, and typecheck is clean.
+
+**Rulings made:**
+
+Implementer's commit `98ca3f4e` on `wl-c` (from `90304fd9`); its section "## Task 3 (c)" in the report. It stopped at the hand-off; the acceptance target holds: the same 21 of 27 rows accepted, now on the physical-apsides gate.
+
+1. **Vostok-1's point-mass flight ends off target** (168 × 268 km physical against 168 × 314 km, no backup cut-off; 4 cases of `historical-vehicles.test.ts`, which is on the list). Measured by the implementer: swapping only the closure's field, central gravity restores the old flight and J2 alone reproduces the new one. The flight is right to feel J2; its programme was tuned on central gravity. Ruled: a historical miss under answer 9.ก ("historical checks on WGS-84, misses pinned"); nothing is tuned to recover it; it goes to Task 4's table by name, **[owner signs]**.
+2. **`angaraa5/leo/50`** (an excluded row) no longer breaks up: it ends in `insertionAbandoned` at T+331.7 s (it broke up at T+224.6 s after (b)). The same single swap explains it, and the parked branch's table shows the same outcome (−4,465 km perigee, 5,056 m/s left). Accepted: the row stays excluded.
+3. **`soyuz21a/leo/50`'s fourth booster** now comes down after the flight ends instead of just before (end-of-flight timing, as (b)'s ruling 3). Not an outcome change.
+4. **The closure check's precondition** (`tests/astro-wl-closure.test.ts:103`: every recorded state below 10 km) contradicts its own case and the plan's row ("below 86 km"); Proton's recorded states sit 11.2 to 12.3 km above the ellipsoid. The comparison itself is bit for bit (65 of 65 with an 86 km limit, measured by the implementer). Ruled: the check's to fix; a reference author sets the precondition to 86 km, the comparison unchanged.
+5. **`debris-replay.test.ts`** (6 cases) holds the replayed arc equal to `propagateKepler` (`:15`, e.g. `:517`'s `propagateKepler(SHIP.r, SHIP.v, 450)` within 1e-3 m; now 1,376 m, J2 over 450 s), while the site table replaces the replay's Kepler coast with the coast the flight flew. A check that (c)'s check commit should have moved and did not. Ruled: a reference author points those expectations at the plan's coast (`propagateCoast`, field alone, `TABLE_DATA`), bounds unchanged; the replay's choice of interpolation (cubic, line) is unchanged.
+6. **`falling-frames.test.ts`**: a 5 s time-out on one of two runs (passes with the replay's coast on Kepler). Ruled: the "slow" list (global constraints), cleared by the speed work; not a stop.
+7. **`rendezvous-transfer-fallback`'s "solved on every nominal flight"**: 51.6 s against its 30 s limit (9.2 s at the base). Ruled: the "slow" list.
+8. **`interceptImpulse` returns null** when a trial impulse sends its coast into the ground (the field coast reports the ground), where it threw; two of the solver table's values move with it (`rendezvous-transfer-fallback.test.ts`, on the list). Accepted as the coast's contract (the interface's coast returns null); recorded.
+9. **Wording for the owner:** `eq.note.centralGravity` removed in three languages, as `73bf55e` did; `mc.point.about.final` is no longer accurate and was left unchanged. Both go to Task 4's wording list **[owner signs]**.
+10. **Typecheck:** the code commit alone has 72 errors, all in the 21 test files (c)'s check commit edits; with the checks, 0; the pair is the unit, as ruled at (a).
+
+**Open, for the session that continues (W-L-handover.md):** CI's run on `8eaad139` (the same code as `611fa5bd`): `build` red at the budget step only (`other chunks` +24.1 kB, `precache code` +22.9 kB; `th-*.js` back under its ceiling with `eq.note.centralGravity` removed); shards 1 and 2 failed on files of the list but for four: `tests/mission.test.ts` ("autotune covers all vehicles", a 300 s time-out: the slow list), `tests/falling-frames.test.ts` (a 5 s time-out: the slow list, ruling 6), and two **stops without a cause yet**:
+- `tests/orbit-handoff.test.ts:124`: the hand-off's osculating perigee should sit 2 to 5 km above the lifetime analysis's mean perigee (`osculatingHigher`); it is −18,988 m. About the ellipsoid's equator-to-pole difference: a suspected mix of height conventions at the hand-off (the physical apsides against a perigee on the radius). Not measured.
+- `tests/recovery-untargeted-events.test.ts:53`: Falcon Heavy's centre core is not burning at its own `evt.landingBurnStart` (`:95`'s case). A debris outcome may have changed. Not measured.
+
+Shard 3 had not reported, and the orchestrating session's local `npm test` had not finished, when the work moved to a new session.
+
