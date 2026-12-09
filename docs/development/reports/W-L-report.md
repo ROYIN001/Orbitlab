@@ -293,3 +293,17 @@ Reviewed with Task 2, as Task 0 item 2 asks (M-PHYSICS-041 = M-PLATFORM-070; tex
 - (c) `88df9ad5`'s subject still says it is unfinished and not reviewed: it is history and is not rewritten; this section records its review and what was finished.
 
 Runs before the fix commit: `npm run typecheck` 0 errors; `tests/rigid-data-assumptions.test.ts`, `tests/astro-wl-nozzle.test.ts` and `tests/d01-fleet-fingerprint.test.ts` 3 files, 34 tests passed; the fleet hashes unchanged.
+
+### The orchestrating session's gate (2026-12-09)
+
+At `8b8e546d` (code unchanged at `0fab42bf`, which adds only the held-out set):
+
+- **The held-out set** (`tests/fixtures/astro/evidence/wl-gate2/`): numpy's PCG64, seed 20261209, a sampler other than the fixtures' Halton sequences, with hard points by hand (the table's first instant and a millisecond either side, its last day and a second either side, days after it, the poles, the equator, 86 km and 1,000 km and a millimetre about each). 569 instants, 1,707 places, 305 pads, against ERFA (the turn, gd2gc, c2t06a) and DE421's geometric Sun, with `FLIGHT_DATA` and `TABLE_DATA`. Every quantity is inside the bound of the case table that covers it: the turn 2.2e-16 per element (bound 1e-14), the height 4.9e-9 m (1e-6 m), gravity's frame 6.8e-16 of |g| (3e-14, the turn's bound carried), the air bit for bit with `airDensity` at `tableEop` at every state, the Sun of date 0.00214° (0.0022°: 97 % of the bound, the base Sun's own model error, as the checks' 0.0021333° found), the pads 2.0e-9 m (1e-6 m).
+- **Read line by line:** `flight-earth.ts`, `flight-data.ts`, `ltan.ts`, `air.ts`, the fast field's change to `gravity.ts` (each tabled expression is the one formed in place; a call reads only what it has written: n + 1 ≤ nMax, m + 1 ≤ mMax) and `nozzle.ts`. One finding: `engineThrustAt` gives 0 for a NaN level (the ledger's `!(level > 0)`), against the base's rule that a non-finite input gives NaN, and no non-finite case covers the nozzle law (§8, point 9 asks one for every new module). Nothing calls the law before (g); ruled: NaN for a non-finite `p` or `level`, its case written by the reference author in (g)'s check commit and the change made in (g), before the flight calls it (the interface amended).
+- **Runs, once:** `npm test` (the change map selects the whole default suite for `src/physics/`): 408 files, 11,247 tests, all passed, the fleet fingerprints among them; 22 min 45 s on the cloud machine. Typecheck clean at the head; CI green on every head it completed.
+- **The changed files** are all Task 2's (item 1's grep lists, the moves, the new modules, the setup configs, the change map), R4.1's finish (`src/data/vehicles.ts`, comments) and the checks; no AI model name in an added line.
+- **Across the fix round** the only `src/` lines changed are comments (`git diff -U0 7813513d..8b8e546d -- src`, code lines: none), so every number the modules return is the one reviewed; the held-out set was read after the fix.
+- **D-64:** `313de58d…` at `7813513d` (item 5's setup files change hashed configs); W-L's own head run is the run of the branch.
+
+**Task 2 passes the gate.** Next: Task 3 (a), with a comment on #304 first saying what is red by design.
+

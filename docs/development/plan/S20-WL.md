@@ -414,6 +414,8 @@ export function sunTrack(eopAt: (utc: Jd2) => { dut1: number; xp: number; yp: nu
 
 // src/physics/nozzle.ts and src/data/nozzles.ts (Task 2, item 6; from the ledger)
 export function engineThrustAt(e: EngineSpec, p: number, level: number): number;   // N; p ambient Pa; level 0 to 1
+  // ruled at Task 2's gate: a non-finite p or level gives NaN (the base's rule; the ledger's law gives 0 for a NaN
+  // level); its case and the change travel in (g), before the flight calls it
 export function engineExitArea(e: EngineSpec): number;                               // m²: from NOZZLES[name].exitDiameter
   // where it is given (Raptor 2: 1.3406 m², FAA), else from the thrust pair, (F_vac − F_SL)/p₀, as the parked model;
   // eom.ts:61's function of the same name goes in (g) and its callers read this one
