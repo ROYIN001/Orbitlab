@@ -8,8 +8,9 @@
  * Starship's descent coast), a docked spacecraft 1.5 km off the station's
  * port. On a span of a quarter of the orbit or more, which only a hard-thinned
  * recording leaves, it keeps the line: the cubic swings out further there. Kepler from the earlier
- * frame, which the point-mass vehicle takes, is not the path either: a six-DOF
- * coast is flown with J2 and misses the later frame by metres. The cubic meets
+ * frame is not the path either (the point-mass vehicle takes the replay's coast
+ * on the field from it): a six-DOF coast is flown with J2, and Kepler misses
+ * the later frame by metres. The cubic meets
  * both ends, so it needs no engine off at the earlier frame either: the tail
  * of a cut-off was on the line, 394 m off over Starship's 18 s span. A spent
  * body coasting beside the vehicle goes the same way
@@ -24,6 +25,8 @@ import { FlightRecorder } from '../src/replay/recorder';
 import { ReplayPlayer } from '../src/replay/player';
 import { sameRigidConfiguration } from '../src/physics/rigid/telemetry';
 import { elementsFromState, propagateKepler } from '../src/physics/orbital';
+import { propagateCoast } from '../src/physics/rigid/orbit-prediction';
+import { flightEarth, TABLE_DATA } from '../src/physics/flight-earth';
 import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { rk4Step } from '../src/physics/integrator';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
@@ -48,6 +51,12 @@ const LOW = { r: v3(R_EARTH + 90e3, -800e3, 0), v: v3(-500, 6000, 0) };
 
 type State = { r: Vec3; v: Vec3 };
 const kepler = (s: State) => (dt: number): State => propagateKepler(s.r, s.v, dt);
+/**
+ * The replay's coast (plan S20-WL, the site table's `frame.ts:899` and the interface): `propagateCoast` from the
+ * earlier frame `f`'s state `s`, the field alone, without drag, on an earth of `TABLE_DATA` built from that frame's
+ * own `jd`, `dt` s on (display only, between recorded frames).
+ */
+const coast = (f: VisualFrame, s: State, dt: number): State => propagateCoast(flightEarth(f.jd, TABLE_DATA), { r: s.r, v: s.v }, 0, dt)!;
 /** Flown the way a six-DOF coast is: central gravity and J2, integrated in 0.05 s steps. */
 const withJ2 = (s: State) => (dt: number): State => {
   let x = { r: s.r, v: s.v };
@@ -257,14 +266,14 @@ describe('a six-DOF vehicle between two recorded frames', () => {
     }
   });
 
-  it('leaves a point-mass vehicle and the bodies beside it on their Kepler arcs, bit for bit', () => {
+  it('leaves a point-mass vehicle and the bodies beside it on the replay\'s coast on the field, bit for bit', () => {
     const pointMass = (f: VisualFrame): VisualFrame => ({ ...f, rigid: undefined });
     const [a, b] = pair(kepler(SHIP), [{ id: 1, s: kepler(BLOK) }]).map(pointMass);
     for (const dt of [0.5, 15, 29.5]) {
-      const f = interpolateFrames(a, b, T0 + dt), flown = propagateKepler(a.r, a.v, dt);
+      const f = interpolateFrames(a, b, T0 + dt), flown = coast(a, a, dt);
       expect(f.r).toEqual(flown.r);
       expect(f.v).toEqual(flown.v);
-      expect(f.debris[0].r).toEqual(propagateKepler(a.debris[0].r, a.debris[0].v, dt).r);
+      expect(f.debris[0].r).toEqual(coast(a, a.debris[0], dt).r);
     }
   });
 
