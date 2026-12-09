@@ -56,8 +56,8 @@ export interface BurnPlan {
   /** Six-DOF corrective transfer targets a forecast physical apex, not the
    * current osculating conic. Metres above R_EARTH; legacy plans omit this. */
   physicalApoapsis?: number;
-  /** Six-DOF final correction: aimed by J2 shooting at the lowest, highest or
-   * mean altitude of the next revolution (`shootJ2Altitude`), metres above
+  /** Final correction (six-DOF, and the point mass from plan S20-WL's group (c)): aimed by shooting in the
+   * flight's field at the lowest, highest or mean altitude of the next revolution (`shootAltitude`), metres above
    * R_EARTH. A shape burn flies it at the highest point, an apoapsis burn at
    * the lowest. */
   physicalObjective?: { measure: AltitudeMeasure; altitudeM: number };

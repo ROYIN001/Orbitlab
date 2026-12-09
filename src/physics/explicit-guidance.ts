@@ -38,7 +38,7 @@
  * still the ascent's (src/physics/sim/ascent.ts).
  */
 import { MU_EARTH, R_EARTH } from './constants';
-import { gravityJ2 } from './gravity';
+import type { FlightEarth } from './flight-earth';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from './vec3';
 import { elementsFromState } from './orbital';
 import { engineMassFlow, type VehicleModel } from './vehicle';
@@ -217,14 +217,15 @@ function turnRate(rGo: Vec3, lambda: Vec3, I: ThrustIntegrals, tLambda: number, 
 }
 
 /**
- * The flight from (r, v) over tGo on the law: J2 gravity and the thrust, RK4 in
- * steps of at most 2 s that break at every staging boundary; with the thrust's
- * own double integral, for PEG's gravity displacement.
+ * The flight from (r, v) at the flight time `t0` over tGo on the law: the flight's field (plan S20-WL, group (c), by
+ * 18.ข: J2 before), each evaluation at its own time, and the thrust, RK4 in steps of at most 2 s that break at every
+ * staging boundary; with the thrust's own double integral, for PEG's gravity displacement. `steer` counts from `t0`.
  */
-export function predictCutoff(r: Vec3, v: Vec3, tGo: number, profile: readonly BurnSegment[], steer: (t: number) => Vec3): { r: Vec3; v: Vec3; rThrust: Vec3 } {
+export function predictCutoff(earth: FlightEarth, t0: number, r: Vec3, v: Vec3, tGo: number, profile: readonly BurnSegment[],
+  steer: (t: number) => Vec3): { r: Vec3; v: Vec3; rThrust: Vec3 } {
   const edges: number[] = [0];
-  let t0 = 0;
-  for (const s of profile) { t0 += s.tb; if (t0 < tGo) edges.push(t0); }
+  let tEdge = 0;
+  for (const s of profile) { tEdge += s.tb; if (tEdge < tGo) edges.push(tEdge); }
   edges.push(tGo);
   let rr = r, vv = v, rt = v3(), vt = v3();
   const thrust = (t: number) => scale(steer(t), accelAt(profile, Math.min(t, tGo - 1e-9)));
@@ -236,13 +237,14 @@ export function predictCutoff(r: Vec3, v: Vec3, tGo: number, profile: readonly B
       // Inside a segment the thrust is smooth: sample it just inside the edges.
       const ta = edges[k] + i * h + 1e-9, tm = ta + h / 2, tb = Math.min(ta + h, edges[k + 1]) - 1e-9;
       const f1 = thrust(ta), f2 = thrust(tm), f4 = thrust(tb);
-      const a1 = add(gravityJ2(rr), f1);
+      const ti = t0 + edges[k] + i * h;
+      const a1 = add(earth.gravity(ti, rr), f1);
       const r2 = add(rr, scale(vv, h / 2)), v2 = add(vv, scale(a1, h / 2));
-      const a2 = add(gravityJ2(r2), f2);
+      const a2 = add(earth.gravity(ti + h / 2, r2), f2);
       const r3 = add(rr, scale(v2, h / 2)), v3_ = add(vv, scale(a2, h / 2));
-      const a3 = add(gravityJ2(r3), f2);
+      const a3 = add(earth.gravity(ti + h / 2, r3), f2);
       const r4 = add(rr, scale(v3_, h)), v4 = add(vv, scale(a3, h));
-      const a4 = add(gravityJ2(r4), f4);
+      const a4 = add(earth.gravity(ti + h, r4), f4);
       rr = add(rr, scale(add(add(vv, scale(add(v2, v3_), 2)), v4), h / 6));
       vv = add(vv, scale(add(add(a1, scale(add(a2, a3), 2)), a4), h / 6));
       // The thrust alone, twice integrated (Simpson on each step).
@@ -259,6 +261,8 @@ export function predictCutoff(r: Vec3, v: Vec3, tGo: number, profile: readonly B
  * `vGo` and the gravity displacement carry from one cycle to the next.
  */
 export class Peg {
+  /** @param earth the flight's Earth, whose field the predictor flies (18.ข) */
+  constructor(private readonly earth: FlightEarth) {}
   private vGo?: Vec3;
   private rGrav = v3();
   /** The desired cut-off position's direction, from the last prediction. */
@@ -272,11 +276,11 @@ export class Peg {
     if (!this.vGo) {
       this.vGo = sub(desiredVelocity(target, inPlane(r, iy), iy), v);
       this.rdHat = undefined;
-      this.rGrav = scale(gravityJ2(r), 0.5 * (norm(this.vGo) / Math.max(1, profile.find((s) => s.kind !== 'coast')?.a0 ?? 10)) ** 2);
+      this.rGrav = scale(this.earth.gravity(t, r), 0.5 * (norm(this.vGo) / Math.max(1, profile.find((s) => s.kind !== 'coast')?.a0 ?? 10)) ** 2);
     } else if (this.last) {
       // What the engines gave since the last cycle: the velocity change less the gravity's.
       const dt = t - this.last.t;
-      const gained = sub(sub(v, this.last.v), scale(add(gravityJ2(r), gravityJ2(sub(r, scale(v, dt)))), dt / 2));
+      const gained = sub(sub(v, this.last.v), scale(add(this.earth.gravity(t, r), this.earth.gravity(this.last.t, sub(r, scale(v, dt)))), dt / 2));
       this.vGo = sub(this.vGo, gained);
     }
     this.last = { t, v };
@@ -299,7 +303,7 @@ export class Peg {
       }
       const lambdaDot = turnRate(rGo, lambda, I, tLambda, tGo);
       const steer = tangentLaw(t, lambda, lambdaDot, tLambda);
-      const p = predictCutoff(r, v, tGo, profile, (s) => steer(t + s));
+      const p = predictCutoff(this.earth, t, r, v, tGo, profile, (s) => steer(t + s));
       this.rGrav = sub(sub(sub(p.r, r), scale(v, tGo)), p.rThrust);
       const rdHat = inPlane(p.r, iy), vd = desiredVelocity(target, rdHat, iy), miss = sub(vd, p.v);
       this.rdHat = rdHat;
@@ -396,7 +400,11 @@ export interface ExplicitGuidanceRecord {
   stages: number;
 }
 
-export interface ExplicitGuidanceOptions { law: ExplicitLaw; cycleS: number }
+export interface ExplicitGuidanceOptions {
+  law: ExplicitLaw; cycleS: number;
+  /** the flight's Earth: PEG's predictor flies its field at the flight's own time (plan S20-WL, group (c), 18.ข) */
+  earth: FlightEarth;
+}
 export interface ExplicitEvent { key: string; params: Record<string, string | number> }
 
 /**
@@ -406,7 +414,7 @@ export interface ExplicitEvent { key: string; params: Record<string, string | nu
  * they can.
  */
 export class ExplicitGuidance {
-  private readonly peg = new Peg();
+  private readonly peg: Peg;
   private readonly igm = new Igm();
   private solution?: LawSolution;
   private nextCycle = -Infinity;
@@ -419,7 +427,9 @@ export class ExplicitGuidance {
   private readonly events: ExplicitEvent[] = [];
   record?: ExplicitGuidanceRecord;
 
-  constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {}
+  constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {
+    this.peg = new Peg(options.earth);
+  }
 
   get engaged(): boolean { return this.status === 'engaged' || this.status === 'terminal'; }
   takeEvents(): ExplicitEvent[] { return this.events.splice(0); }

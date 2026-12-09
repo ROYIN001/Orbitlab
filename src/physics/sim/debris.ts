@@ -20,10 +20,12 @@ import type { PartitionedRigidBody } from '../rigid/partition';
 import { createRigidDebris, RETURN_CONTROL_GAINS, RETURN_LANDING_LEVEL, returnPropellant, zoneLabel, type RigidDebrisRuntime } from '../rigid/debris-runtime';
 import { rk4Step } from '../integrator';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate } from '../rigid/math';
-import { elementsFromState, eciToLatLon, propagateKepler } from '../orbital';
+import { elementsFromState, eciToLatLon } from '../orbital';
+import { propagateCoast } from '../rigid/orbit-prediction';
 import type { StageState, BoosterState } from '../vehicle';
 import { targetedRecovery } from '../vehicle';
 import type { Simulation } from '../simulation';
+import type { FlightEarth } from '../flight-earth';
 import type { Debris, EventSeverity } from './types';
 import { pointMassAcceleration } from './forces';
 
@@ -52,6 +54,11 @@ export interface DebrisEnvironment {
   theta(t: number): number;
   /** an id for a new body */
   nextId(): number;
+  /**
+   * The flight's Earth: its field and heights at the absolute flight time, which every body flying in this
+   * environment evaluates them at (plan S20-WL, group (c); `Simulation.earth`)
+   */
+  earth: FlightEarth;
 }
 
 /**
@@ -172,6 +179,8 @@ export class DebrisTracker {
       wind: (r, t) => sim.escape.windAt(r, t),
       theta: (t) => sim.earth.angle(t),
       nextId: () => sim.nextDebrisId(),
+      // read when flown: the tracker is made before the simulation forms its Earth
+      get earth() { return sim.earth; },
     };
   }
 
@@ -295,9 +304,10 @@ export class DebrisTracker {
 
   /**
    * What the returning stage's descent looks like to the prediction: its own
-   * drag and the entry burn it is going to fly. The rigid body carries J2 in
-   * its gravity, the point-mass debris does not, and the prediction has to
-   * agree with whichever one is flying.
+   * drag and the entry burn it is going to fly, in the flight's field, which
+   * both the rigid body and the point-mass debris fly (plan S20-WL, group (c):
+   * the rigid body carried J2 and the point-mass debris the central field, and
+   * the prediction took whichever one was flying).
    */
   descentModel(d: Debris): DescentModel {
     const rc = d.recovery!;
@@ -307,7 +317,7 @@ export class DebrisTracker {
       // the centre engine and its two opposite neighbours, the landing on the
       // centre engine alone, timed by its vacuum-stop rule.
       return {
-        cd: d.cd, area: d.area, j2: true,
+        cd: d.cd, area: d.area, earth: this.sim.earth,
         entry: { thrustVac: 3 * e.thrustVac, thrustSL: 3 * e.thrustSL, mdot: (3 * e.thrustVac) / (G0 * e.ispVac),
           targetSpeed: entrySpeedOf(rc), reserve: rc.landingReserve },
         landing: { thrustVac: e.thrustVac, thrustSL: e.thrustSL, mdot: e.thrustVac / (G0 * e.ispVac), count: 1,
@@ -316,7 +326,7 @@ export class DebrisTracker {
     }
     const n = e ? entryEngineCount(e, d.mass - rc.propellant, rc.landingReserve) : 0;
     return {
-      cd: d.cd, area: d.area, j2: !!this.sim.rigidRuntime,
+      cd: d.cd, area: d.area, earth: this.sim.earth,
       entry: e ? {
         thrustVac: n * e.thrustVac, thrustSL: n * e.thrustSL, mdot: (n * e.thrustVac) / (G0 * e.ispVac),
         targetSpeed: entrySpeedOf(rc), reserve: rc.landingReserve,
@@ -545,7 +555,8 @@ export class DebrisTracker {
       const thrust = burning ? thrustOf(level) : 0;
       const flow = burning ? rc.mdot * level : 0;
       if (flow > 0) h = Math.min(h, Math.max(1e-3, rc.propellant / flow));
-      const next = rk4Step(0, { r: d.r, v: d.v }, h, pointMassAcceleration(thrust / d.mass, dir, d.mass, flow, 0, d.area, false, d.cd));
+      // the flight's field at the stage's own flight time (plan S20-WL, group (c): a central field from 0 before)
+      const next = rk4Step(t, { r: d.r, v: d.v }, h, pointMassAcceleration(earth, thrust / d.mass, dir, d.mass, flow, t, d.area, d.cd));
       d.r = next.r;
       d.v = next.v;
       d.dir = dir;
@@ -725,17 +736,23 @@ export class DebrisTracker {
       const t0 = this.sim.state.t - span;
       const alt = this.sim.earth.height(t0, d.r);
       if (d.outcome === 'orbit') {
-        // Orbital debris is Kepler-propagated — but the outcome has to stay
-        // true. An object promoted with a 121 km perigee decays, and the branch
-        // skipped every touchdown, drag and lifetime test, so it orbited through
-        // the planet forever (audit item B28). Re-check the perigee each step
-        // and hand it back to the drag path when it can no longer stay up.
-        const next = propagateKepler(d.r, d.v, span);
-        d.r = next.r;
-        d.v = next.v;
-        const elD = elementsFromState(d.r, d.v);
-        if (!(elD.e < 1) || elD.periapsisAlt < 120e3) d.outcome = undefined;
-        continue;
+        // Orbital debris coasts on the flight's one coast, `propagateCoast`,
+        // in the flight's field (plan S20-WL, group (c): it was a Kepler conic;
+        // drag joins it in (d)) — but the outcome has to stay true. An object
+        // promoted with a 121 km perigee decays, and the branch skipped every
+        // touchdown, drag and lifetime test, so it orbited through the planet
+        // forever (audit item B28). Re-check the perigee each step and hand it
+        // back to the drag path when it can no longer stay up; a coast that
+        // meets the ground is flown by that path at once.
+        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span);
+        if (next) {
+          d.r = next.r;
+          d.v = next.v;
+          const elD = elementsFromState(d.r, d.v);
+          if (!(elD.e < 1) || elD.periapsisAlt < 120e3) d.outcome = undefined;
+          continue;
+        }
+        d.outcome = undefined;
       }
       // sub-step for accuracy when low and fast
       const sub_ = alt < 60e3 ? Math.max(1, Math.ceil(span / 0.5)) : Math.max(1, Math.ceil(span / 2));
@@ -810,7 +827,8 @@ export class DebrisTracker {
             rc.burning = false;
           }
         }
-        const next = rk4Step(0, { r: d.r, v: d.v }, h, pointMassAcceleration(thrustAccel, thrustDir, d.mass, 0, 0, d.area, false, d.cd));
+        // the flight's field at the piece's own flight time (plan S20-WL, group (c): a central field from 0 before)
+        const next = rk4Step(t0 + k * h, { r: d.r, v: d.v }, h, pointMassAcceleration(this.sim.earth, thrustAccel, thrustDir, d.mass, 0, t0 + k * h, d.area, d.cd));
         d.r = next.r;
         d.v = next.v;
         if (vAirMag > 1 && d.recovery) d.dir = scale(vAir, -1 / vAirMag);

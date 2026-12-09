@@ -22,7 +22,6 @@
  */
 import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH } from '../constants';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
 import { canopy } from '../rigid/escape';
 import { quatFromAxisAngle, quatRotate } from '../rigid/math';
 import { cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
@@ -143,7 +142,7 @@ export class CrewDescent implements DebrisFlight {
   step(d: Debris, to: number, env: DebrisEnvironment): DebrisFlightResult {
     const sp = this.spec, events: DebrisFlightEvent[] = [], spawn: NonNullable<DebrisFlightResult['spawn']> = [];
     while (this.t < to - 1e-9 && d.alive) {
-      const alt0 = geodeticFromEcef(d.r).h;
+      const alt0 = env.earth.height(this.t, d.r);
       const speed0 = norm(airVelocity(d.r, d.v, v3()));
       let h = this.inflating(this.t) ? 0.005 : this.seatLeftAt === undefined ? (alt0 < sp.main.altitude + 300 ? 0.02 : 0.05) : speed0 > 15 ? 0.05 : 0.1;
       // land on the stabiliser's opening
@@ -152,7 +151,7 @@ export class CrewDescent implements DebrisFlight {
       const step = fallStepToGround({ r: d.r, v: d.v }, this.t, h, this.mass, (tt) => this.cda(tt), env);
       d.r = step.state.r; d.v = step.state.v;
       this.t += step.h;
-      const alt = geodeticFromEcef(d.r).h, atm = atmosphere(Math.max(0, alt));
+      const alt = env.earth.height(this.t, d.r), atm = atmosphere(Math.max(0, alt));
       const u = airVelocity(d.r, d.v, env.wind(d.r, this.t)), speed = norm(u);
       if (speed > 0.5) d.dir = scale(u, -1 / speed);
       const g = 0.5 * atm.rho * speed * speed * this.cda(this.t) / this.mass / G0;

@@ -32,7 +32,6 @@ import { DEG, G0, OMEGA_EARTH, R_EARTH } from '../constants';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient } from '../aero';
-import { gravity } from '../gravity';
 import { eciToLatLon, stillAirVelocity } from '../orbital';
 import { engineMassFlow, engineThrust } from '../vehicle';
 import { atMach, crossflowDragCoefficient, shipDescentAeroTable, type AeroTable } from '../rigid/aero-tables';
@@ -425,12 +424,14 @@ export class ShipDescent {
   }
 
   /**
-   * The point-mass model's force field for the descent: gravity, thrust along
-   * the nose, and the ship's table at the attitude it is flying, lift and all.
+   * The point-mass model's force field for the descent: the flight's field at
+   * the evaluation's own time (plan S20-WL, group (c): a central field before),
+   * thrust along the nose, and the ship's table at the attitude it is flying,
+   * lift and all.
    */
   pointMassAcceleration(thrustAccel: number, dir: Vec3, mass0: number, mdot: number, t0: number) {
     return (t: number, r: Vec3, v: Vec3): Vec3 => {
-      let a = gravity(r);
+      let a = this.sim.earth.gravity(t, r);
       const m = Math.max(1, mass0 - mdot * (t - t0));
       if (thrustAccel > 0) a = add(a, scale(dir, thrustAccel * mass0 / m));
       return add(a, this.aeroAcceleration(r, v, dir, m, t));

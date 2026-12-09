@@ -1,13 +1,15 @@
 /** Point-mass force model shared by powered flight, orbit and debris. */
 import { OMEGA_EARTH, R_EARTH } from '../constants';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
+import type { FlightEarth } from '../flight-earth';
 import { Vec3, v3, sub, cross, norm, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from '../aero';
-import { gravity, gravityJ2 } from '../gravity';
 
-  /**
- * Acceleration field for the integrator.
+/**
+ * Acceleration field for the integrator, in the flight's Earth (plan S20-WL, group (c)): the field is
+ * `earth.gravity(t, r)` and the air's height `earth.height(t, r)`, each at the evaluation's own flight time `t`.
+ * The density is the table's at that height until group (d) puts NRLMSISE-00 above 86 km; below 86 km it is
+ * `earth.density` itself. Every evaluation turns by its own t: nothing is held over a step.
  *
  * `cd0` selects the drag law: undefined keeps the slender-body ascent curve
  * (`dragCoefficient(mach)`, 0.22–0.64), a number is the blunt-body drag
@@ -18,14 +20,13 @@ import { gravity, gravityJ2 } from '../gravity';
  * fairing halves all fell with 2–7× too little drag and landed too fast and
  * too far downrange.
  */
-export function pointMassAcceleration(thrustAccel: number, dir: Vec3, mass0: number, mdot: number, t0: number, area: number, useJ2: boolean, cd0?: number,
-  densityFactor?: number) {
+export function pointMassAcceleration(earth: FlightEarth, thrustAccel: number, dir: Vec3, mass0: number, mdot: number, t0: number, area: number,
+  cd0?: number, densityFactor?: number) {
   return (t: number, r: Vec3, v: Vec3): Vec3 => {
-    // the air is on WGS-84 (plan S20-WL, group (b), as switch W did; the base's height with no turn until group
-    // (c) gives the force closure its `earth`), which lies within 21.4 km under the sphere: above 1,000 km over
-    // the sphere there is no air to look up
-    const alt = norm(r) - R_EARTH < 1000e3 ? geodeticFromEcef(r).h : Infinity;
-    let a = useJ2 ? gravityJ2(r) : gravity(r);
+    // the air is on WGS-84 (plan S20-WL, group (b)), which lies within 21.4 km under the sphere: above 1,000 km
+    // over the sphere there is no air to look up
+    const alt = norm(r) - R_EARTH < 1000e3 ? earth.height(t, r) : Infinity;
+    let a = earth.gravity(t, r);
     const m = Math.max(1, mass0 - mdot * (t - t0));
     if (thrustAccel > 0) {
       const T = thrustAccel * mass0; // thrust force

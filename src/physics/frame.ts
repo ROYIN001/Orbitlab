@@ -33,7 +33,8 @@ import type { VehicleSpec } from '../types';
 import type { Vec3 } from './vec3';
 import type { ReturnTarget } from './sim/return-guidance';
 import { clone, lerp, v3 } from './vec3';
-import { propagateKepler } from './orbital';
+import { flightEarth, TABLE_DATA } from './flight-earth';
+import { propagateCoast } from './rigid/orbit-prediction';
 import { atmosphere } from './atmosphere';
 import { OMEGA_EARTH } from './constants';
 import { geodeticFromEcef } from '../astro/base/geodesy';
@@ -792,7 +793,7 @@ function blendDebrisExtras(d: DebrisFrame, o: DebrisFrame, u: number): Pick<Debr
 
 /**
  * Height above WGS-84, 140 km, above which the simulation flies a coast with
- * no air: the vehicle's on a Kepler arc (`useKepler`, simulation.ts), and a
+ * no air: the vehicle's on the flight's coast (`propagateCoast`, simulation.ts), and a
  * spent stage counts as in orbit from it (sim/debris.ts). Below it drag slows
  * a falling body, and the two-body arc is not the path it flew. A height of
  * the point, as the flight's own switches read it (group (b)); the page's
@@ -868,10 +869,12 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
   // comes down, is at rest a step after its landing event, and the cubic through the landing's velocity is 8 m off.
   const coasting = (f: VisualFrame) => ({ coast: true, orbit: true, descent: f.descentPhase === 'coast',
     abort: f.abort?.phase !== 'landed' } satisfies Partial<Record<SimStatus, boolean>> as Partial<Record<SimStatus, boolean>>)[f.status];
-  // A coast. A point mass with its engine off at the earlier frame: Kepler from that frame, which is how a coast
-  // above the air is flown (`useKepler`); one in orbit is flown with J2, which Kepler misses at the next frame by
-  // metres (left as it was). A six-DOF coast is flown with J2 too, and a docked spacecraft (rigid telemetry from the
-  // rendezvous) rides the station's port on the station's J2 orbit: the cubic through both ends, as in a rendezvous,
+  // A coast. A point mass with its engine off at the earlier frame: the flight's one coast from that frame,
+  // `propagateCoast` in the field, which is how a coast above the air is flown (plan S20-WL, group (c): a Kepler arc
+  // before, as the coast was), in an Earth of the app's one table (`TABLE_DATA`) built at the frame's own date: the
+  // page holds no flight data, and the field turns with the table alone (display only, between recorded frames); a
+  // span whose coast meets the ground takes the line. A six-DOF coast is flown in the field too, and a docked
+  // spacecraft (rigid telemetry from the rendezvous) rides the station's port on the station's orbit: the cubic through both ends, as in a rendezvous,
   // whatever the engine read at the earlier frame (a cut-off's tail), since the cubic meets both ends' states. On
   // the straight line they sagged a kilometre under their orbit half way through a 30 s frame.
   // C01: Apollo between the Earth and the Moon is not on a Kepler arc about the Earth: the cubic through both ends,
@@ -893,10 +896,13 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
   // thinned hard leaves such a span: the recorder thins a coast to a frame every ten minutes at most
   // (`MAX_COAST_GAP`), and further only once the rest of the flight is at a frame a minute; a six-DOF spacecraft
   // docked for 12,000 s once kept a span of 7,981 s.
+  const earth = vehicleCoasts && !a.rigid && a.thrust <= 0 ? flightEarth(a.jd, TABLE_DATA) : null;
+  const coasted = (ar: Vec3, av: Vec3): { r: Vec3; v: Vec3 } | null =>
+    earth && earth.height(0, ar) > 0 ? propagateCoast(earth, { r: ar, v: av }, 0, dt) : null;
   const path = (ar: Vec3, av: Vec3, br: Vec3, bv: Vec3, coasts = true): { r: Vec3; v: Vec3 } =>
-    coasts && vehicleCoasts && !a.rigid && a.thrust <= 0 ? propagateKepler(ar, av, dt)
-      : coasts && ((vehicleCoasts && a.rigid && 4 * span < a.elements.period) || (a.status === 'rendezvous' && b.status === 'rendezvous') || (a.apollo && b.apollo)) ? hermite(ar, av, br, bv, u, span)
-      : { r: lerp(ar, br, u), v: lerp(av, bv, u) };
+    (coasts && coasted(ar, av))
+      || (coasts && ((vehicleCoasts && a.rigid && 4 * span < a.elements.period) || (a.status === 'rendezvous' && b.status === 'rendezvous') || (a.apollo && b.apollo))
+        ? hermite(ar, av, br, bv, u, span) : { r: lerp(ar, br, u), v: lerp(av, bv, u) });
   const { r, v } = path(a.r, a.v, b.r, b.v);
   const ea = a.elements, eb = b.elements;
   const debris: DebrisFrame[] = a.debris.map((d) => {

@@ -2,8 +2,10 @@
  * Launch-to-orbit simulation.
  *
  * Frame: Earth-centered inertial (ECI). The legacy point-mass model uses a
- * slew-limited thrust direction, RK4 and analytic Kepler coasts. Supported
- * six-DOF profiles integrate translation and rigid-body rotation under J2,
+ * slew-limited thrust direction, RK4 and, above the air, the flight's one
+ * coast (`propagateCoast`). Both models fly the flight's field (EGM2008 to
+ * degree and order 20, `earth.gravity`; plan S20-WL, group (c)). Supported
+ * six-DOF profiles integrate translation and rigid-body rotation in it,
  * finite engine/RCS wrenches and estimated aerodynamics. Guidance and control
  * use a 0.01 s clock; a smaller numerical step refines integration inside that
  * same control interval, without changing the controller's update frequency.
@@ -46,11 +48,11 @@ import { AeroEnvelopeEvents } from './rigid/envelope-events';
 import { buildRigidVehicle } from './rigid/mass';
 import { rigidContactMetrics } from './rigid/debris-runtime';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate, type Quat } from './rigid/math';
-import { gravity, gravityJ2 } from './gravity';
 import { runningEngines } from './eom';
 import { validateDynamics } from './rigid/config';
 import { rk4Step } from './integrator';
-import { type OrbitalElements, elementsFromState, groundPointEci, groundVelocityEci, eciToLatLon, toEarthFixed, propagateKepler, julianDate, planeNormal, wrapPi } from './orbital';
+import { propagateCoast } from './rigid/orbit-prediction';
+import { type OrbitalElements, elementsFromState, groundPointEci, groundVelocityEci, eciToLatLon, toEarthFixed, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow } from './vehicle';
 import { AscentGuidance, planeNormalThrough } from './guidance';
 import { ExplicitGuidance, LOAD_RELIEF_RELEASE_RATE, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
@@ -204,7 +206,7 @@ export class Simulation {
   readonly ascent: AscentMonitor;
   /** @internal injected failures */
   readonly failures: FailureInjector;
-  constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: RigidRuntimeOptions; equations?: boolean;
+  constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: Omit<RigidRuntimeOptions, 'earth'>; equations?: boolean;
     dispersion?: FlightDispersion; data?: EarthData; } = {}) {
     this.headless = opts.headless ?? false;
     this.recordEquations = opts.equations ?? true;
@@ -213,6 +215,11 @@ export class Simulation {
     const dispersion = opts.dispersion
       ?? (cfgIn.dynamics?.dispersion ? configuredDispersion(missionVehicle(cfgIn), cfgIn.dynamics.dispersion) : undefined);
     this.densityFactor = dispersion?.densityFactor;
+    // the flight's Earth and its data record, formed once and first: the plan, the flight and every model that
+    // evaluates the field or the air (the six-DOF runtime among them, plan S20-WL group (c)) take it
+    const data = opts.data ?? defaultEarthData();
+    this.earth = flightEarth(julianDate(cfgIn.launchTime), data);
+    this.dataRecord = this.earth.record;
     const integrationStepS = opts.rigidDt ?? opts.rigidOptions?.integrationStepS ?? 0.01;
     if (!(integrationStepS > 0 && integrationStepS <= 0.02)) throw new RangeError('Rigid timestep must be in (0, 0.02] s');
     this.rigidDt = 0.01;
@@ -224,7 +231,7 @@ export class Simulation {
         // Slosh, bending and the notch filter fly on the vehicle only, never on its debris.
         const flex = resolveFlexOptions(cfgIn.dynamics.flex);
         // G03: the flown vehicle records its attitude loop for the inspector (its debris do not).
-        const options = { ...opts.rigidOptions, integrationStepS, recordLoop: opts.rigidOptions?.recordLoop ?? true,
+        const options = { ...opts.rigidOptions, earth: this.earth, integrationStepS, recordLoop: opts.rigidOptions?.recordLoop ?? true,
           ...(dispersion ? { air: { densityFactor: dispersion.densityFactor, windENU: dispersion.windENU, windSeed: dispersion.windSeed } } : {}) };
         // E04: the mission's autopilot tuning, on the vehicle only; absent, the runtime's defaults untouched.
         const control = resolveControl(cfgIn.dynamics.control);
@@ -261,10 +268,6 @@ export class Simulation {
     // D06: a custom satellite flies its own engine, size and mass, as a custom vehicle its own stages
     this.satellite = missionSatellite(cfg);
     this.payloadMass = cfg.payloadMassOverride ?? this.satellite.mass;
-    // the flight's Earth and its data record, formed once: the plan and the flight take their angle from it
-    const data = opts.data ?? defaultEarthData();
-    this.earth = flightEarth(julianDate(cfg.launchTime), data);
-    this.dataRecord = this.earth.record;
     this.plan = planMission(cfg, this.site, this.vehicleSpec, data);
     this.vehicle = new VehicleModel(dispersion ? dispersedVehicle(this.vehicleSpec, dispersion.vehicle) : this.vehicleSpec,
       this.payloadMass, cfg.boosterRecovery, this.satellite, cfg.recoveryPlan);
@@ -278,7 +281,7 @@ export class Simulation {
     // G01: PEG or IGM, aimed at the same insertion orbit (orbital targets only: a suborbital flight keeps its own guidance).
     const explicit = cfgIn.dynamics?.explicitGuidance;
     if (explicit && !this.plan.suborbitalAim) {
-      this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1 },
+      this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1, earth: this.earth },
         insertionTarget(this.plan.insertionAltitude, this.plan.insertionApoapsis, this.plan.ascentInclination),
         { periapsis: this.plan.insertionAltitude, apoapsis: Math.max(this.plan.insertionAltitude, this.plan.insertionApoapsis) });
     }
@@ -898,11 +901,10 @@ export class Simulation {
     if (s.t >= 0) {
       // Local gravity at the pad, not standard gravity: G0 is 0.09 % high at
       // Baikonur's radius and the release test is a hold-down release, not a
-      // convention (audit item B40(8)). μ/|r|² at the WGS-84 pad, as the
-      // Build's hold-down replay weighs it (design/warnings.ts, group (b)); the
-      // field replaces both in group (c).
-      const rmPad = norm(s.r);
-      const weight = s.mass * (MU_EARTH / (rmPad * rmPad));
+      // convention (audit item B40(8)). The flight's field at the WGS-84 pad,
+      // as the Build's hold-down replay weighs it (design/warnings.ts; plan
+      // S20-WL group (c): μ/|r|² before).
+      const weight = s.mass * norm(this.earth.gravity(s.t, s.r));
       if (thr.thrust > weight) {
         s.status = 'ascent';
         s.liftoff = true;
@@ -1110,8 +1112,11 @@ export class Simulation {
     const rigidBefore = s.rigid; // E02: the body rates and attitude at the step start
     const area = this.vehicle.frontalArea();
     const thrustAccel = thr.thrust / mass;
-    const useKepler = !thr.burning && alt > 140e3 && s.status !== 'ascent';
+    // A free coast above the air: the flight's one coast, `propagateCoast`, in the flight's field (plan S20-WL,
+    // group (c): it was a Kepler conic; the parked re-baseline's 73bf55e flew it under J2). Drag joins it in (d).
+    const freeCoast = !thr.burning && alt > 140e3 && s.status !== 'ascent';
     let next: { r: Vec3; v: Vec3 };
+    let coasted: { r: Vec3; v: Vec3 } | null = null;
     let rigidGLoad: number | undefined;
     let rigidAccelerations: { propulsionECI: Vec3; aerodynamicECI: Vec3; gravityECI: Vec3 } | undefined;
     const held = this.rigidRuntime && s.rigid && dt > this.rigidDt + 1e-9
@@ -1155,12 +1160,16 @@ export class Simulation {
       rigidAccelerations = result.accelerationsStart;
       this.burns.accountDeliveredDv(result.accelerationsStart.propulsionECI, thr.burning, dt);
       this.faultOutcome();
-    } else if (useKepler) {
-      next = propagateKepler(s.r, s.v, dt);
+    } else if (freeCoast && (coasted = propagateCoast(this.earth, { r: s.r, v: s.v }, s.t, dt))) {
+      next = coasted;
     } else if (s.status === 'descent') {
       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
     } else {
-      next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t, area, false, undefined, this.densityFactor));
+      // the point mass flies the flight's field from the pad (plan S20-WL, group (c): a central field before)
+      next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor));
+      // an aimed burn counts the impulse it has delivered along its direction, as six-DOF does (`BurnSequencer.rigidTransfer`;
+      // plan S20-WL, group (c), from the parked re-baseline's 73bf55e)
+      if (s.status === 'burn') this.burns.accountDeliveredDv(scale(s.dir, thrustAccel), thr.burning, dt);
     }
     // --- ascent losses (evaluated at step start)
     //
@@ -1219,15 +1228,16 @@ export class Simulation {
       const engines = runningEngines(active, thr.coreLevel, thr.boosterLevels, hotEngines ? { stage: hotEngines, level: thr.hotLevel! } : undefined);
       const pointDrag = vAirMag > 0.1 && atm.rho > 0 && alt < 1000e3 ? scale(vAir, -dragAccel / vAirMag) : v3();
       s.eom = {
-        t: s.t, dt, integrator: held ? 'heldCoast' : rigidAccelerations ? 'rigid' : useKepler ? 'kepler' : 'pointMass',
+        t: s.t, dt, integrator: held ? 'heldCoast' : rigidAccelerations ? 'rigid' : coasted ? 'coast' : 'pointMass',
         mass, r: { ...s.r }, v: { ...s.v }, density: atm.rho, soundSpeed: atm.a, pressure: atm.p, airspeed: vAirMag,
         airVelocity: { ...vAir }, dynamicPressure: q, mach: atm.a > 0 ? vAirMag / atm.a : 0,
         thrust: thr.thrust, vacuumThrust: engines.vacuumThrust, exitArea: engines.exitArea,
         referenceArea: rigidAccelerations ? this.rigidRuntime!.snapshot?.aero.referenceArea ?? area : area,
-        ...(rigidAccelerations || held || useKepler ? {} : { dragCoefficient: dragCoefficient(vAirMag / atm.a) }),
-        thrustAccel: rigidAccelerations ? { ...rigidAccelerations.propulsionECI } : held || useKepler ? v3() : scale(s.dir, thrustAccel),
-        aeroAccel: rigidAccelerations ? { ...rigidAccelerations.aerodynamicECI } : held || useKepler ? v3() : pointDrag,
-        gravityAccel: rigidAccelerations ? { ...rigidAccelerations.gravityECI } : held ? gravityJ2(s.r) : gravity(s.r),
+        ...(rigidAccelerations || held || coasted ? {} : { dragCoefficient: dragCoefficient(vAirMag / atm.a) }),
+        thrustAccel: rigidAccelerations ? { ...rigidAccelerations.propulsionECI } : held || coasted ? v3() : scale(s.dir, thrustAccel),
+        aeroAccel: rigidAccelerations ? { ...rigidAccelerations.aerodynamicECI } : held || coasted ? v3() : pointDrag,
+        // the field the step flew, at its start (plan S20-WL, group (c): the central field or J2 before)
+        gravityAccel: rigidAccelerations ? { ...rigidAccelerations.gravityECI } : this.earth.gravity(s.t, s.r),
         measuredAccel: scale(sub(next.v, s.v), 1 / dt),
         speedEnd: norm(next.v), losses: { ...s.losses },
         ...(rigidBefore && s.rigid && rigidAccelerations ? { omega0: { ...rigidBefore.omegaBody }, omega1: { ...s.rigid.omegaBody },
@@ -1394,7 +1404,7 @@ export class Simulation {
     // A separated spacecraft is a blunt body in free molecular flow, not a
     // slender launcher (audit items B15/B33).
     const cd = s.payloadSeparated ? 2.2 : undefined;
-    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(0, s.dir, mass, 0, s.t, area, true, cd));
+    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, 0, s.dir, mass, 0, s.t, area, cd));
     s.r = next.r;
     s.v = next.v;
     s.t += dt;

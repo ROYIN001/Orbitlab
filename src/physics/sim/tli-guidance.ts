@@ -7,13 +7,14 @@
  * thrust is pitched by an angle that changes linearly with time, the two
  * numbers of that line solved, every guidance cycle, by Newton's method against
  * a prediction of the rest of the burn — the engine, its mixture shift and its
- * tail-off, the Earth with its J2 — so that the conic's perigee comes out at
+ * tail-off, the Earth's field (the flight's, at the mission time; J2 before
+ * plan S20-WL's group (c)) — so that the conic's perigee comes out at
  * the height and in the direction wanted; out of the plane, the thrust takes
  * the stack's distance from it and its speed across it to zero together at the
  * predicted cut-off. The energy, the tail-off counted, ends the burn.
  */
 import { DEG, G0, MU_EARTH } from '../constants';
-import { gravityJ2 } from '../gravity';
+import type { FlightEarth } from '../flight-earth';
 import { rk4Step } from '../integrator';
 import { elementsFromState, planeNormal, wrapPi } from '../orbital';
 import { add, clamp, cross, dot, norm, normalize, scale, sub, type Vec3 } from '../vec3';
@@ -53,7 +54,8 @@ export class TliGuidance {
   private readonly rp: number;
   private readonly energy: number;
 
-  constructor(readonly target: TliTarget, readonly engine: TliEngine) {
+  /** @param earth the flight's Earth, whose field the prediction flies */
+  constructor(private readonly earth: FlightEarth, readonly target: TliTarget, readonly engine: TliEngine) {
     this.n = planeNormal(target.inc, target.raan);
     const a = -MU_EARTH / target.c3;
     this.rp = a * (1 - target.e);
@@ -104,7 +106,7 @@ export class TliGuidance {
       const eng = this.engineAt(p.t, h);
       const aT = eng.F / p.m;
       const dir = this.direction(p.t, p.r, p.v, aT, law, tCut);
-      const acc = (tt: number, r: Vec3): Vec3 => add(gravityJ2(r), scale(dir, eng.F / Math.max(1, p.m - eng.mdot * (tt - p.t))));
+      const acc = (tt: number, r: Vec3): Vec3 => add(this.earth.gravity(tt, r), scale(dir, eng.F / Math.max(1, p.m - eng.mdot * (tt - p.t))));
       const next = rk4Step(p.t, { r: p.r, v: p.v }, h, (tt, r) => acc(tt, r));
       const q: Point = { t: p.t + h, r: next.r, v: next.v, m: p.m - eng.mdot * h };
       const e1 = energyOf(q, dir, eng.F);

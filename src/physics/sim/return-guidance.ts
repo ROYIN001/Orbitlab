@@ -25,9 +25,7 @@ import { MU_EARTH, OMEGA_EARTH, P0 } from '../constants';
 import { type Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
-import { gravity, gravityJ2 } from '../gravity';
 import { enuFrame, groundPointEci, stillAirVelocity } from '../orbital';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
 import type { FlightEarth } from '../flight-earth';
 
 /** A landing site fixed to the Earth. */
@@ -52,8 +50,12 @@ export interface DescentModel {
   /** blunt-body axial drag coefficient and its reference area, m² (the debris' own `cd`, `area`) */
   cd: number;
   area: number;
-  /** J2 in the gravity field: the rigid body flies with it, the point-mass debris without */
-  j2: boolean;
+  /**
+   * The flight's Earth: the prediction falls in its field (EGM2008 to degree and order 20, as both flight models fly
+   * it; plan S20-WL, group (c), by 18.ข: J2 for the rigid body and the central field for the point mass before), at
+   * the state's own flight time, its heights on WGS-84; its own drag stays on the table's density.
+   */
+  earth: FlightEarth;
   /** the entry burn the stage will fly, if it has one */
   entry?: EntryBurnModel;
   /** the landing burn it will fly, if it has one: the prediction then ends where the burn stops it */
@@ -163,9 +165,10 @@ const OMEGA = v3(0, 0, OMEGA_EARTH);
 export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt: number, maxTime = 1500): DescentPrediction {
   let r = s.r, v = s.v, t = s.t, mass = s.mass, fuel = s.propellant;
   let entry: EntryState = model.entry ? s.entry ?? 'pending' : 'done';
-  const accel = (rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
-    let a = model.j2 ? gravityJ2(rr) : gravity(rr);
-    const alt = geodeticFromEcef(rr).h;
+  const earth = model.earth;
+  const accel = (tt: number, rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
+    let a = earth.gravity(tt, rr);
+    const alt = earth.height(tt, rr);
     const air = stillAirVelocity(rr, vv), speed = norm(air);
     if (alt < 1000e3 && speed > 0.1) {
       const atm = atmosphere(alt);
@@ -181,7 +184,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
   const lb = model.landing;
   let landingOn = false, landingEngines = 0, landingLevel = 0;
   while (t < end) {
-    const alt = geodeticFromEcef(r).h;
+    const alt = earth.height(t, r);
     let h = alt > 20e3 ? 1 : landingOn ? 0.1 : 0.25;
     const air = stillAirVelocity(r, v), speed = norm(air);
     const falling = dot(air, r) < 0;
@@ -241,13 +244,13 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
     }
     // RK4 with the thrust and flow held over the step.
     const m0 = mass, m1 = Math.max(1, mass - flow * h / 2), m2 = Math.max(1, mass - flow * h);
-    const k1v = accel(r, v, m0, thrust), k1r = v;
-    const k2v = accel(addScaled(r, k1r, h / 2), addScaled(v, k1v, h / 2), m1, thrust), k2r = addScaled(v, k1v, h / 2);
-    const k3v = accel(addScaled(r, k2r, h / 2), addScaled(v, k2v, h / 2), m1, thrust), k3r = addScaled(v, k2v, h / 2);
-    const k4v = accel(addScaled(r, k3r, h), addScaled(v, k3v, h), m2, thrust), k4r = addScaled(v, k3v, h);
+    const k1v = accel(t, r, v, m0, thrust), k1r = v;
+    const k2v = accel(t + h / 2, addScaled(r, k1r, h / 2), addScaled(v, k1v, h / 2), m1, thrust), k2r = addScaled(v, k1v, h / 2);
+    const k3v = accel(t + h / 2, addScaled(r, k2r, h / 2), addScaled(v, k2v, h / 2), m1, thrust), k3r = addScaled(v, k2v, h / 2);
+    const k4v = accel(t + h, addScaled(r, k3r, h), addScaled(v, k3v, h), m2, thrust), k4r = addScaled(v, k3v, h);
     const rNext = add(r, scale(add(add(k1r, scale(k2r, 2)), add(scale(k3r, 2), k4r)), h / 6));
     const vNext = add(v, scale(add(add(k1v, scale(k2v, 2)), add(scale(k3v, 2), k4v)), h / 6));
-    const altNext = geodeticFromEcef(rNext).h;
+    const altNext = earth.height(t + h, rNext);
     if (altNext <= surfaceAlt) {
       // Linear in altitude across the last step.
       const f = alt > altNext ? Math.max(0, Math.min(1, (alt - surfaceAlt) / (alt - altNext))) : 1;
@@ -265,7 +268,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
  * `maxTime`. What a stage that cannot turn during its coast must already be
  * pointing along when it gets there.
  */
-export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'mass'>, model: Pick<DescentModel, 'cd' | 'area' | 'j2'>,
+export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'mass'>, model: Pick<DescentModel, 'cd' | 'area' | 'earth'>,
   altitude: number, maxTime = 1500): Vec3 | undefined {
   const p = predictDescent({ ...s, propellant: 0, entry: 'done' }, { ...model }, altitude, maxTime);
   if (!p.landed) return undefined;

@@ -93,13 +93,14 @@ export interface RigidDebrisOptions {
   vehicleId: string;
   /**
    * The flight's Earth (plan S20-WL, group (b)): the body's heights and its contact with the ground are on the WGS-84
-   * ellipsoid at the flight's own time, as `earth.height` and `earth.vertical` turn them.
+   * ellipsoid at the flight's own time, as `earth.height` and `earth.vertical` turn them; its runtime flies the field
+   * (group (c)).
    */
   earth: FlightEarth; stage?: StageSpec; consumed?: Readonly<Record<string, number>>;
   /** Preserve the parent's spatial engine-out allocation; separation is no repair. */
   engineFraction?: number;
-  /** Continue the same explicit sensitivity model after separation. */
-  runtimeOptions?: RigidRuntimeOptions;
+  /** Continue the same explicit sensitivity model after separation (in this `earth`). */
+  runtimeOptions?: Omit<RigidRuntimeOptions, 'earth'>;
   /** Disclosed terminal timing sensitivity; predictor and plant use the same values. */
   terminalRestart?: { ignitionDelayS: number; thrustRiseS: number };
   /** A strap-on: its attached model has no attitude thrusters, so the returning body has none either. */
@@ -166,7 +167,7 @@ export class RigidDebrisRuntime {
     if (![this.terminalRestart.ignitionDelayS, this.terminalRestart.thrustRiseS]
       .every(value => Number.isFinite(value) && value >= 0)) throw new RangeError('Invalid terminal restart timing');
     this.state = { r: { ...split.state.r }, v: { ...split.state.v }, attitudeQ: { ...split.state.attitudeQ }, omegaBody: { ...split.state.omegaBody } };
-    this.runtime = new RigidRuntime(config, `debris.${debris.id}`, options.runtimeOptions);
+    this.runtime = new RigidRuntime(config, `debris.${debris.id}`, { ...options.runtimeOptions, earth: options.earth });
     Object.assign(this.runtime.consumed, options.consumed ?? {});
     this.recoveryEnabled = !!debris.recovery && !!options.stage && RIGID_RECOVERABLE.has(`${options.vehicleId}:${options.stage.id}`);
     const length = debris.visual.length, radius = debris.visual.diameter / 2;

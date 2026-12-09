@@ -31,8 +31,7 @@
  */
 import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH } from '../constants';
-import { gravityJ2 } from '../gravity';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
+import type { FlightEarth } from '../flight-earth';
 import { stagnationHeatFlux } from '../sim/entry-heating';
 import { add, addScaled, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { integrateRigidStep, type RigidLoads, type RigidState } from './integrator';
@@ -634,6 +633,11 @@ export type EscapeRelease = 'head' | 'modules' | 'instrumentModule' | 'hatch' | 
 export interface EscapeEnvironment {
   groundElevation: (r: Vec3) => number;
   wind: (r: Vec3, t: number) => Vec3;
+  /**
+   * The flight's Earth: the escape flies its field and reads its heights on WGS-84 at the absolute mission time
+   * (plan S20-WL, group (c); `Simulation.earth`)
+   */
+  earth: FlightEarth;
 }
 
 /**
@@ -683,20 +687,23 @@ export class EscapeFlight {
     this.status = { mode, capsule: capsule.id, phase: mode === 'separation' ? 'coast' : mode === 'capsule' ? 'fall' : 'escape', body: this.config.body, t0,
       motors: { main: 0, control: 0, fairing: 0, softLanding: 0, ...(capsule.retro ? { retro: 0 } : {}) }, finsOpen: false, drogue: 0, main: 0, heatShield: true, maxG: 0, maxGT: t0,
       ...(capsule.pilot ? { pilot: 0 } : {}) };
-    if (mode === 'capsule') { this.freedAt = t0; this.freedAlt = this.altitude(this.state.r); }
+    if (mode === 'capsule') { this.freedAt = t0; this.freedAlt = this.altitude(this.state.r, t0); }
     // C01: Vostok's pair, its hatch and its pilot, and the heat on its sphere
     if (this.tdu) { this.status.joint = 'joined'; this.status.heatFlux = 0; }
     if (mode === 'capsule' && capsule.ejection?.hatch !== undefined) { this.status.hatch = true; this.status.pilotAboard = true; }
   }
 
   /**
-   * Height of a point above the WGS-84 ellipsoid, m, on which the air and the
-   * ground lie (plan S20-WL, group (b)): the base's geodesy with no turn, the
-   * escape having no Earth of its own until group (c) gives it `earth`.
+   * Height of a point above the WGS-84 ellipsoid at mission time `t`, m, on
+   * which the air and the ground lie: the flight's `earth.height` (plan
+   * S20-WL, group (c); the base's geodesy with no turn in (b)). `t` is the
+   * flight's own clock unless given: its start until it is first stepped.
    */
-  altitude(r: Vec3): number {
-    return geodeticFromEcef(r).h;
+  altitude(r: Vec3, t: number = this.stepped ? this.lastT : this.t0): number {
+    return this.env.earth.height(t, r);
   }
+  /** it has been stepped: `lastT` is its clock */
+  private stepped = false;
 
   /** C01: the retro is a liquid engine on a module of its own (Vostok's TDU-1 on the instrument module) */
   private readonly tdu: boolean;
@@ -799,6 +806,7 @@ export class EscapeFlight {
   /** Advance to `t + dt`. */
   step(t: number, dt: number): void {
     this.lastT = t;
+    this.stepped = true;
     let elapsed = 0;
     while (elapsed < dt - 1e-9 && !this.landed) {
       const now = t + elapsed;
@@ -849,7 +857,7 @@ export class EscapeFlight {
       if (rp.pitch !== undefined) this.retroDir = retroDirection(this.state.r, this.state.v, rp.pitch * Math.PI / 180);
     }
     if (this.tdu) this.tduSequence(t);
-    const alt = this.altitude(this.state.r);
+    const alt = this.altitude(this.state.r, t);
     const up = normalize(this.state.r);
     const vz = dot(this.state.v, up);
     if (s.body === 'head' && !s.finsOpen && tau >= ESCAPE.fairing.finsOpen) {
@@ -946,7 +954,7 @@ export class EscapeFlight {
       this.strapsGone = true;
       this.status.joint = 'tethered';
       this.updateTether();
-      this.log({ key: 'evt.vostokStraps', severity: 'info', params: { alt: Math.round(this.altitude(this.state.r) / 1000) } }, t);
+      this.log({ key: 'evt.vostokStraps', severity: 'info', params: { alt: Math.round(this.altitude(this.state.r, t) / 1000) } }, t);
     }
     if (this.packOn && tau >= rp.jettison - eps) {
       // the instrument module goes at its own CG, `packX` beyond the sphere's, with the spin's speed there
@@ -958,7 +966,7 @@ export class EscapeFlight {
       this.status.joint = 'free';
       delete this.status.tether;
       this.rebuild(t);
-      this.log({ key: 'evt.vostokSeparation', severity: 'major', params: { alt: Math.round(this.altitude(st.r) / 1000) } }, t);
+      this.log({ key: 'evt.vostokSeparation', severity: 'major', params: { alt: Math.round(this.altitude(st.r, t) / 1000) } }, t);
     }
   }
 
@@ -1012,7 +1020,7 @@ export class EscapeFlight {
       omegaBody: { x: -this.state.omegaBody.x, y: this.state.omegaBody.y, z: -this.state.omegaBody.z } };
     this.config = c;
     s.body = 'capsule'; s.phase = 'fall'; s.finsOpen = false;
-    this.freedAt = t; this.freedAlt = this.altitude(r);
+    this.freedAt = t; this.freedAlt = this.altitude(r, t);
     this.log({ key: 'evt.escapeCapsule', severity: 'major', params: { alt: Math.round(this.freedAlt) } }, t);
   }
 
@@ -1060,7 +1068,7 @@ export class EscapeFlight {
       addForce(v3(-soft.thrust, 0, 0), c.bottomX);
     }
     // aerodynamics
-    const alt = this.altitude(st.r);
+    const alt = this.altitude(st.r, t);
     const atm = atmosphere(Math.max(0, alt));
     const air = this.airVelocity(st, t);
     const u = quatInverseRotate(st.attitudeQ, air), speed = norm(u);
@@ -1125,7 +1133,7 @@ export class EscapeFlight {
       if (retros > 0 && speed > 1e-3) forceECI = addScaled(forceECI, normalize(st.v), -retros * this.capsule.retro!.thrust);
       this.lastSpecificForce = norm(force) / c.mass / G0;
     }
-    return { mass, inertiaBody: c.inertia, forceECI, momentBody: moment, externalAccelerationECI: gravityJ2(st.r) };
+    return { mass, inertiaBody: c.inertia, forceECI, momentBody: moment, externalAccelerationECI: this.env.earth.gravity(t, st.r) };
   }
 
   /** Motors' state and the crew's g, after an accepted step. */
@@ -1140,14 +1148,14 @@ export class EscapeFlight {
       // the retropack falls away once the retros are spent (Vostok's instrument module: `tduSequence`)
       if (!this.tdu && this.config.body === 'capsule' && !this.retroPackOn && this.config.mass > this.capsule.mass - this.capsule.retro.packMass + 1e-6) {
         this.config = capsuleConfiguration(true, this.capsule, this.capsule.retro.packMass + (this.ejected ? this.capsule.ejection!.mass : 0));
-        this.log({ key: 'evt.retroPackOff', severity: 'info', params: { alt: Math.round(this.altitude(this.state.r) / 1000) } }, t);
+        this.log({ key: 'evt.retroPackOff', severity: 'info', params: { alt: Math.round(this.altitude(this.state.r, t) / 1000) } }, t);
       }
     }
     // re-evaluate the loads at the accepted state for the specific force
     this.loads(t, this.state);
     // C01: the heat on Vostok's sphere at its stagnation point, its radius the nose radius; the cables turning with the pair
     if (this.tdu) {
-      const alt = this.altitude(this.state.r);
+      const alt = this.altitude(this.state.r, t);
       s.heatFlux = alt < 1000e3 ? stagnationHeatFlux(atmosphere(Math.max(0, alt)).rho, norm(this.airVelocity(this.state, t)), this.config.radius) : 0;
       if (s.joint === 'tethered') this.updateTether();
     }

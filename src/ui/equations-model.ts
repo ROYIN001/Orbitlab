@@ -12,9 +12,9 @@ import { atmosphere } from '../physics/atmosphere';
 import { ecefFromGeodetic } from '../astro/base/geodesy';
 import type { EomRecord } from '../physics/eom';
 import type { VisualFrame } from '../physics/frame';
-import { gravity, gravityJ2 } from '../physics/gravity';
+import { flightEarth, TABLE_DATA } from '../physics/flight-earth';
 import { matVecMul, quatInverseRotate, quatMultiply, quatNormalize, type Mat3, type Quat } from '../physics/rigid/math';
-import { add, cross, dot, norm, scale, sub } from '../physics/vec3';
+import { add, cross, dot, norm, scale, sub, v3, type Vec3 } from '../physics/vec3';
 import type { StageState } from '../physics/vehicle';
 import { LOOP_AXES, loopView, triple, type LoopAxis } from './loop-view';
 import { aeroAngles, type Notation } from './notation';
@@ -153,15 +153,30 @@ function visViva(frame: VisualFrame): Equation {
     check: check(apo, frame.elements.apoapsisAlt, 1e-4, 50), ...(peri < 0 ? { note: 'eq.note.suborbital' } : {}) };
 }
 
-/** Gravity with Earth's oblateness (J2), against the gravity the step used. */
+/**
+ * The panel's formula, which it writes out: the central field μ/r² and the J2 term at r (ECI, m), m/s². The flight
+ * itself flies the field to degree and order 20 (`earth.gravity`), which the check below holds the step to.
+ */
+function j2Formula(r: Vec3): { central: Vec3; full: Vec3 } {
+  const rm = norm(r), rm2 = rm * rm, f = -MU_EARTH / (rm2 * rm);
+  const k = (1.5 * J2_EARTH * MU_EARTH * R_EARTH * R_EARTH) / (rm2 * rm2 * rm), z2 = r.z * r.z, five = (5 * z2) / rm2;
+  const central = v3(r.x * f, r.y * f, r.z * f);
+  return { central, full: v3(central.x + k * r.x * (five - 1), central.y + k * r.y * (five - 1), central.z + k * r.z * (five - 3)) };
+}
+
+/**
+ * Gravity with Earth's oblateness (J2), against the gravity the step used: the flight's field (EGM2008 to degree
+ * and order 20) in both models, from the pad through every coast (plan S20-WL, group (c)). The page holds no flight
+ * data: the field is evaluated in an Earth of the app's one table (`TABLE_DATA`) at the launch's date, which turns
+ * the field as the flight's own data do (the solar indices, which differ, do not enter it).
+ */
 function gravityEquation(e: EomRecord | undefined, frame: VisualFrame): Equation {
-  const r = e?.r ?? frame.r, rm = norm(r), central = norm(gravity(r)), full = gravityJ2(r), j2 = norm(sub(full, gravity(r)));
+  const r = e?.r ?? frame.r, rm = norm(r), terms = j2Formula(r), central = norm(terms.central), full = terms.full, j2 = norm(sub(full, terms.central));
   const values = { r: rm, mu: MU_EARTH, central, j2, total: norm(full), latitude: Math.asin(r.z / rm), J2: J2_EARTH };
   if (!e) return { id: 'gravity', available: true, values };
-  // Six-DOF and the long coasts fly J2; the point-mass ascent flies a central field.
-  const used = norm(e.gravityAccel), model = e.integrator === 'pointMass' || e.integrator === 'kepler' ? central : norm(full);
-  return { id: 'gravity', available: true, values: { ...values, used }, check: check(used, model, 1e-9, 1e-9),
-    ...(e.integrator === 'pointMass' || e.integrator === 'kepler' ? { note: 'eq.note.centralGravity' } : {}) };
+  const field = norm(flightEarth(frame.jd - frame.t / 86400, TABLE_DATA).gravity(e.t, e.r));
+  const used = norm(e.gravityAccel);
+  return { id: 'gravity', available: true, values: { ...values, used }, check: check(used, field, 1e-9, 1e-9) };
 }
 
 /** α and β from the velocity relative to the air in the standard's body axes. */

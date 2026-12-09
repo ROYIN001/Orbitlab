@@ -23,8 +23,6 @@
  * places, the drag coefficients and the skin are estimates.
  */
 import { atmosphere } from '../atmosphere';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
-import { gravityJ2 } from '../gravity';
 import { tumblingDragCoefficient } from '../aero';
 import { integrateRigidStep, type RigidState } from '../rigid/integrator';
 import { quatRotate, type Mat3 } from '../rigid/math';
@@ -170,7 +168,7 @@ class FragmentEntry implements DebrisFlight {
       d.r = step.state.r; d.v = step.state.v;
       this.t += step.h;
       const u = airVelocity(d.r, d.v, env.wind(d.r, this.t)), speed = norm(u);
-      const alt = geodeticFromEcef(d.r).h;
+      const alt = env.earth.height(this.t, d.r);
       const q = alt < 1000e3 ? stagnationHeatFlux(atmosphere(Math.max(0, alt)).rho, speed, this.noseRadius) : 0;
       this.ablator.step((this.q + q) / 2, step.h);
       this.heatLoad += (this.q + q) / 2 * step.h;
@@ -242,22 +240,23 @@ export class ModuleEntry implements DebrisFlight {
   step(d: Debris, to: number, env: DebrisEnvironment): DebrisFlightResult {
     const spec = this.spec;
     while (this.t < to - 1e-9 && d.alive) {
-      const alt0 = geodeticFromEcef(this.state.r).h;
+      const alt0 = env.earth.height(this.t, this.state.r);
       const h = Math.min(to - this.t, alt0 > 120e3 ? 0.2 : 0.05);
       this.wind = env.wind(this.state.r, this.t);
-      const result = integrateRigidStep(this.t, this.state, h, (_t, st) => {
-        const alt = geodeticFromEcef(st.r).h;
+      // the flight's field and its heights at each evaluation's own mission time (plan S20-WL, group (c): J2 before)
+      const result = integrateRigidStep(this.t, this.state, h, (tt, st) => {
+        const alt = env.earth.height(tt, st.r);
         let force = v3();
         if (alt < 1000e3) {
           const atm = atmosphere(Math.max(0, alt)), air = airVelocity(st.r, st.v, this.wind), speed = norm(air);
           if (atm.rho > 0 && speed > 1e-3) force = scale(air, -0.5 * atm.rho * speed * tumblingDragCoefficient(spec.cd, speed / atm.a) * this.area);
         }
-        return { mass: this.mass, inertiaBody: this.inertia, forceECI: force, momentBody: v3(), externalAccelerationECI: gravityJ2(st.r) };
+        return { mass: this.mass, inertiaBody: this.inertia, forceECI: force, momentBody: v3(), externalAccelerationECI: env.earth.gravity(tt, st.r) };
       });
       this.quaternionError = Math.abs(result.quaternionNormBeforeNormalize - 1);
       this.state = result.state;
       this.t += h;
-      const alt = geodeticFromEcef(this.state.r).h;
+      const alt = env.earth.height(this.t, this.state.r);
       const speed = norm(airVelocity(this.state.r, this.state.v, this.wind));
       const q = alt < 1000e3 ? stagnationHeatFlux(atmosphere(Math.max(0, alt)).rho, speed, spec.diameter / 2) : 0;
       this.heatLoad += (this.q + q) / 2 * h;
@@ -304,7 +303,7 @@ export class ModuleEntry implements DebrisFlight {
    */
   private breakUp(d: Debris, env: DebrisEnvironment): DebrisFlightResult {
     const spec = this.spec, st = this.state, t = this.t;
-    const alt = geodeticFromEcef(st.r).h;
+    const alt = env.earth.height(t, st.r);
     const masses = pieceMasses(spec, this.mass);
     const n = spec.pieces.reduce((s, p) => s + p.count, 0);
     const group = new FragmentGroup(n, spec.pieces.length);

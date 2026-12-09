@@ -29,7 +29,7 @@ import { MU_MOON, inEphemerisTable, moonState, R_MOON } from '../lunar/ephemeris
 import { eciToSelenographic, selenographicToEci } from '../lunar/orientation';
 import { pointMassAcceleration } from './forces';
 import { PoweredDescent, type DescentPhase } from './apollo-descent';
-import { gravityJ2 } from '../gravity';
+import type { FlightEarth } from '../flight-earth';
 import { TliGuidance, type TliTarget } from './tli-guidance';
 import { planTli, type TliAim } from './tli-target';
 import { CHUTES, EI_ALT, EntryGuidance, cmAerodynamics, coastToEntryInterface, coastToPerigee, earthFixed, entryAcceleration, opened, perigeeOfEntry,
@@ -133,7 +133,7 @@ export interface ApolloState {
 
 /** Integration step while the engine burns, s. */
 export const TLI_STEP_S = 0.2;
-/** Integration step in the coasts near the Earth, s: a few hundred steps an orbit under J2. */
+/** Integration step in the coasts near the Earth, s: a few hundred steps an orbit in the field. */
 export const APOLLO_COAST_STEP_S = 10;
 /**
  * Another launch's mission, s from its launch: to the flown splashdown, which its timeline keeps, and an hour for
@@ -258,6 +258,12 @@ export class ApolloFlight {
   get cislunar(): boolean { return APOLLO_OUT.includes(this.phase) && !this.sps; }
 
   private get jd0(): number { return this.sim.plan.jd0; }
+  /**
+   * The flight's Earth, built for Apollo's own launch date (`sim.earth`): the Earth's pull is its field at the
+   * mission time (plan S20-WL, group (c); J2 before), and every function that took the launch's Julian date for it
+   * takes this. The Moon's and the Sun's ephemerides keep the date (`jd0`).
+   */
+  private get earth(): FlightEarth { return this.sim.earth; }
 
   /**
    * The parking orbit is reached. Apollo 11's own launch — at range zero, into the flown parking orbit — flies
@@ -355,14 +361,14 @@ export class ApolloFlight {
    * flight stays in its parking orbit and says why.
    */
   private planInjection(): void {
-    const inj = this.spec!, s = this.sim.state, st = this.sim.vehicle.active, jd0 = this.jd0;
+    const inj = this.spec!, s = this.sim.state, st = this.sim.vehicle.active;
     if (!st || this.phase !== 'parking' || this.conic) return;
     const t0 = s.t, ventK = inj.vent && this.ventImpulse > 0 ? inj.vent.mass / this.ventImpulse : 0;
     // the parking orbit as `step` flies it, in its 10-s steps: the vent along the velocity, its propellant spent
     type Park = { r: Vec3; v: Vec3; m: number };
     const fly = (t: number, x: Park, h: number): Park => {
-      const vent = this.ventThrust(t), base = pointMassAcceleration(vent / x.m, normalize(x.v), x.m, 0, t, 10, true, 2.2);
-      const n = rk4Step(t, x, h, (tt, r, v) => add(base(tt, r, v), lunisolar(jd0, tt, r)));
+      const vent = this.ventThrust(t), base = pointMassAcceleration(this.earth, vent / x.m, normalize(x.v), x.m, 0, t, 10, 2.2);
+      const n = rk4Step(t, x, h, (tt, r, v) => add(base(tt, r, v), lunisolar(this.earth, tt, r)));
       return { r: n.r, v: n.v, m: x.m - vent * h * ventK };
     };
     const states: Park[] = [{ r: s.r, v: s.v, m: this.sim.vehicle.totalMass() }], step = APOLLO_COAST_STEP_S;
@@ -385,7 +391,7 @@ export class ApolloFlight {
     }
     const mid = inj.time + length / 2, half = Math.PI * Math.sqrt(norm(s.r) ** 3 / MU_EARTH);
     const aim: TliAim = { perilune: APOLLO11.siteRadius + APOLLO11.mcc2.perilune - R_MOON, time: APOLLO11.mcc2.arrival, lat: APOLLO11.mcc2.lat };
-    const plan = planTli(jd0, park, mid - half, mid + half, climb, length / 2,
+    const plan = planTli(this.earth, park, mid - half, mid + half, climb, length / 2,
       { points, startupS: engineStartupS(e), tailoffS: engineTailoffS(e), mass: (t) => park(t).m }, aim);
     // what the S-IVB has left at the cut-off: the steering's prediction, against its tail-off and the reserve
     const flow = (inj.mixture ? inj.mixture.thrustVac * n / (inj.mixture.ispVac * G0) : points[0].thrust / (points[0].isp * G0));
@@ -415,7 +421,7 @@ export class ApolloFlight {
     const e = st.spec.engine, n = e.count, mixAt = (inj.mixture?.t ?? 0) + this.shift;
     const points = [{ from: s.t, thrust: e.thrustVac * n, isp: e.ispVac }];
     if (inj.mixture && mixAt > s.t) points.push({ from: mixAt, thrust: inj.mixture.thrustVac * n, isp: inj.mixture.ispVac });
-    this.guidance = new TliGuidance({ ...this.conic! }, { ignition: s.t, startupS: engineStartupS(e), tailoffS: engineTailoffS(e), points });
+    this.guidance = new TliGuidance(this.earth, { ...this.conic! }, { ignition: s.t, startupS: engineStartupS(e), tailoffS: engineTailoffS(e), points });
     this.guidance.update(s.t, s.r, s.v, this.sim.vehicle.totalMass());
   }
 
@@ -494,9 +500,8 @@ export class ApolloFlight {
         if (st) st.propellant = Math.max(0, st.propellant - spent);
       }
     }
-    const jd0 = this.jd0;
-    const base = pointMassAcceleration(thrust / mass, dir, mass, mdot, s.t, 10, true, 2.2);
-    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, (t, r, v) => add(base(t, r, v), lunisolar(jd0, t, r)));
+    const base = pointMassAcceleration(this.earth, thrust / mass, dir, mass, mdot, s.t, 10, 2.2);
+    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, (t, r, v) => add(base(t, r, v), lunisolar(this.earth, t, r)));
     s.r = next.r; s.v = next.v; s.t += dt;
     if (sps) {
       vehicle.payloadMass = Math.max(1, vehicle.payloadMass - mdot * dt);
@@ -580,13 +585,13 @@ export class ApolloFlight {
     if (this.phase === 'cmSeparated') {
       // the last seconds to the entry interface a step at a time
       const s = this.sim.state, alt = norm(s.r) - R_EARTH, vr = -dot(s.v, normalize(s.r));
-      return Math.max(0.2, Math.min(cislunarStep(this.jd0, s.t, s), vr > 0 ? (alt - EI_ALT) / (2 * vr) : 60));
+      return Math.max(0.2, Math.min(cislunarStep(this.earth, s.t, s), vr > 0 ? (alt - EI_ALT) / (2 * vr) : 60));
     }
     // the half hour before the descent's ignition, which is timed by the LM's position: a second at a time
     if (this.phase === 'descentOrbit' && this.sim.state.t > this.pdiWatch) return 0.5;
     if (this.burning || this.sps) return this.burnStep();
     if (this.sim.vehicle.inTransient(this.sim.state.t)) return TLI_STEP_S;
-    if (this.cislunar) return cislunarStep(this.jd0, this.sim.state.t, this.sim.state);
+    if (this.cislunar) return cislunarStep(this.earth, this.sim.state.t, this.sim.state);
     return APOLLO_COAST_STEP_S;
   }
 
@@ -612,7 +617,7 @@ export class ApolloFlight {
 
   /** The Moon's closest approach from the state now, as the Mission Report gives it. */
   private predictPerilune(t: number, st: { r: Vec3; v: Vec3 }): ApolloState['perilune'] {
-    const p = coastToPerilune(this.jd0, t, st, APOLLO11.loi1.t + 12 * 3600);
+    const p = coastToPerilune(this.earth, t, st, APOLLO11.loi1.t + 12 * 3600);
     if (!p) return undefined;
     const sel = eciToSelenographic(p.rel.r, this.jd0 + p.t / 86400);
     return { alt: norm(p.rel.r) - APOLLO11.siteRadius, t: p.t, lat: sel.lat, lon: sel.lon };
@@ -728,7 +733,7 @@ export class ApolloFlight {
   /** The LM's flight — and the CSM's beside it — from the undocking to the surface. */
   private stepLunarModule(dt: number): void {
     const sim = this.sim, s = sim.state, vehicle = sim.vehicle, jd0 = this.jd0;
-    const gravity = (t: number, r: Vec3) => add(gravityJ2(r), lunisolar(jd0, t, r));
+    const gravity = (t: number, r: Vec3) => add(this.earth.gravity(t, r), lunisolar(this.earth, t, r));
     // Columbia, and its separation maneuver radially down
     if (this.csm) {
       const c = this.csm, sep = APOLLO11.csmSep;
@@ -843,9 +848,9 @@ export class ApolloFlight {
 
   // ---------------------------------------------------------- back to Columbia
 
-  /** A coast under the flight's own forces — the Earth with its J2, the Moon with its field, the Sun — in 10-s steps. */
+  /** A coast under the flight's own forces — the Earth's field, the Moon with its field, the Sun — in 10-s steps. */
   private coast = (t0: number, st: OrbitState, t1: number): OrbitState => {
-    const jd0 = this.jd0, gravity = (t: number, r: Vec3) => add(gravityJ2(r), lunisolar(jd0, t, r));
+    const gravity = (t: number, r: Vec3) => add(this.earth.gravity(t, r), lunisolar(this.earth, t, r));
     let t = t0, x = { r: st.r, v: st.v };
     while (t1 - t > 1e-9) {
       const h = Math.min(10, t1 - t);
@@ -999,7 +1004,7 @@ export class ApolloFlight {
   /** The ascent stage's flight — and the CSM's beside it — from the lift-off to the docking. */
   private stepAscentStage(dt: number): void {
     const sim = this.sim, s = sim.state, vehicle = sim.vehicle, jd0 = this.jd0;
-    const gravity = (t: number, r: Vec3) => add(gravityJ2(r), lunisolar(jd0, t, r));
+    const gravity = (t: number, r: Vec3) => add(this.earth.gravity(t, r), lunisolar(this.earth, t, r));
     const c0 = this.csm!;
     const cn = rk4Step(s.t, { r: c0.r, v: c0.v }, dt, gravity);
     const mass = Math.max(1, vehicle.totalMass()), rel = this.moonRel(s.t, s.r, s.v);
@@ -1098,7 +1103,7 @@ export class ApolloFlight {
   /** The CSM again, with the ascent stage docked or drifting off, and its separation push retrograde. */
   private stepCsmBack(dt: number): void {
     const sim = this.sim, s = sim.state, jd0 = this.jd0;
-    const gravity = (t: number, r: Vec3) => add(gravityJ2(r), lunisolar(jd0, t, r));
+    const gravity = (t: number, r: Vec3) => add(this.earth.gravity(t, r), lunisolar(this.earth, t, r));
     if (this.ascentStage) {
       const n = rk4Step(s.t, this.ascentStage, dt, gravity);
       this.ascentStage = { r: n.r, v: n.v };
@@ -1122,7 +1127,7 @@ export class ApolloFlight {
    */
   private get entryAim(): { alt: number; time: number; lat: number } {
     const e = APOLLO11.entryInterface;
-    const p = perigeeOfEntry(this.jd0, { t: e.t, lat: e.lat, lon: e.lon, alt: EI_ALT, speed: e.speed, fpa: e.fpa, heading: e.heading });
+    const p = perigeeOfEntry(this.earth, { t: e.t, lat: e.lat, lon: e.lon, alt: EI_ALT, speed: e.speed, fpa: e.fpa, heading: e.heading });
     return { alt: p.alt, time: p.t, lat: p.lat };
   }
 
@@ -1161,7 +1166,7 @@ export class ApolloFlight {
       };
       const perigee = (t: number, k: number) => {
         const b = along(t);
-        return coastToPerigee(this.jd0, b.mid, { r: b.sm.r, v: add(b.sm.v, scale(b.u, k)) }, aim.time + 86400);
+        return coastToPerigee(this.earth, b.mid, { r: b.sm.r, v: add(b.sm.v, scale(b.u, k)) }, aim.time + 86400);
       };
       const sized = (t: number) => {
         const k = secant((x) => (perigee(t, x)?.t ?? NaN) - aim.time, size, size + 10, 30);
@@ -1181,9 +1186,9 @@ export class ApolloFlight {
       this.teiAt = at;
       this.sim.schedule(at, 'tei', () => this.transearthInjection());
     }
-    const b = along(at), guess = scale(b.u, size), impulse = targetEntry(this.jd0, b.mid, b.sm, aim, guess) ?? guess;
+    const b = along(at), guess = scale(b.u, size), impulse = targetEntry(this.earth, b.mid, b.sm, aim, guess) ?? guess;
     const st = this.coast(s.t, { r: s.r, v: s.v }, at);
-    const dv = targetEntry(this.jd0, at, st, aim, impulse, { thrust: SPS.thrust, isp: SPS.isp, mass: e.mass });
+    const dv = targetEntry(this.earth, at, st, aim, impulse, { thrust: SPS.thrust, isp: SPS.isp, mass: e.mass });
     // the flown flight flies its best aim; another launch's only an aim found
     if (this.computed && !dv) this.sim.event('evt.burnSkipped', 'warn', { burn: 'TEI' });
     else this.teiDv = dv ?? impulse;
@@ -1205,7 +1210,7 @@ export class ApolloFlight {
   private returnMidcourse(): void {
     if (this.phase !== 'transearth') return;
     const s = this.sim.state;
-    const dv = targetEntry(this.jd0, s.t, { r: s.r, v: s.v }, this.homeAim ?? this.entryAim, v3(), { ...SM_RCS, mass: this.sim.vehicle.totalMass() });
+    const dv = targetEntry(this.earth, s.t, { r: s.r, v: s.v }, this.homeAim ?? this.entryAim, v3(), { ...SM_RCS, mass: this.sim.vehicle.totalMass() });
     if (!dv || norm(dv) < 0.03) { this.sim.event('evt.mccSkipped', 'info'); return; }
     this.startSps('returnMidcourse', normalize(dv), norm(dv), 'transearth', undefined, SM_RCS);
     this.sim.event('evt.transearthMcc', 'major', { dv: +norm(dv).toFixed(2) });
@@ -1230,21 +1235,21 @@ export class ApolloFlight {
    * and its mains; and in the water, turning with the Earth.
    */
   private stepCm(dt: number): void {
-    const sim = this.sim, s = sim.state, jd0 = this.jd0, vehicle = sim.vehicle;
+    const sim = this.sim, s = sim.state, vehicle = sim.vehicle;
     // the service module on its own arc, until it breaks up in the air (MR §7.6)
     if (this.serviceModule) {
-      const n = rk4Step(s.t, this.serviceModule, dt, (t, r, v) => add(add(gravityJ2(r), lunisolar(jd0, t, r)),
-        sim.earth.height(t, r) < EI_ALT ? cmAerodynamics(r, v, 0, SM_MASS, 0) : v3()));
+      const n = rk4Step(s.t, this.serviceModule, dt, (t, r, v) => add(add(this.earth.gravity(t, r), lunisolar(this.earth, t, r)),
+        sim.earth.height(t, r) < EI_ALT ? cmAerodynamics(this.earth, t, r, v, 0, SM_MASS, 0) : v3()));
       // the module's air and its break-up at its height above WGS-84 (group (b), as switch W made them)
       this.serviceModule = sim.earth.height(s.t + dt, n.r) > SM_BREAKUP ? { r: n.r, v: n.v } : undefined;
     }
     if (this.phase === 'cmSeparated') {
-      const n = rk4Step(s.t, { r: s.r, v: s.v }, dt, (t, r) => add(gravityJ2(r), lunisolar(jd0, t, r)));
+      const n = rk4Step(s.t, { r: s.r, v: s.v }, dt, (t, r) => add(this.earth.gravity(t, r), lunisolar(this.earth, t, r)));
       s.r = n.r; s.v = n.v; s.t += dt;
       this.cmState(0);
       if (norm(s.r) - R_EARTH <= EI_ALT) {
         const a = APOLLO11.splashdown, e = APOLLO11.cmSep;
-        this.entryGuidance = new EntryGuidance(jd0, this.computed ? this.recoveryPoint() : { lat: a.lat * DEG, lon: a.lon * DEG });
+        this.entryGuidance = new EntryGuidance(this.earth, this.computed ? this.recoveryPoint() : { lat: a.lat * DEG, lon: a.lon * DEG });
         vehicle.payloadMass = e.ei;
         s.mass = vehicle.totalMass();
         this.phase = 'entry';
@@ -1272,8 +1277,8 @@ export class ApolloFlight {
     const drogue = this.phase === 'drogues' ? opened(s.t - this.chuteAt.drogue, CHUTES.drogueReef) : 0;
     const main = this.phase === 'mains' ? opened(s.t - this.chuteAt.main, CHUTES.mainReef) : 0;
     const cda = drogue * CHUTES.drogueCdA + main * CHUTES.mainCdA(sp.mass);
-    const acc = entryAcceleration(bank, m, cda);
-    const load = norm(sub(acc(s.t, s.r, s.v), gravityJ2(s.r))) / G0;
+    const acc = entryAcceleration(this.earth, bank, m, cda);
+    const load = norm(sub(acc(s.t, s.r, s.v), this.earth.gravity(s.t, s.r))) / G0;
     const n = rk4Step(s.t, { r: s.r, v: s.v }, dt, acc);
     s.r = n.r; s.v = n.v; s.t += dt;
     s.mass = vehicle.totalMass();
@@ -1288,7 +1293,7 @@ export class ApolloFlight {
    * entry's range, flown from where this one meets the air.
    */
   private recoveryPoint(): { lat: number; lon: number } {
-    const s = this.sim.state, here = earthFixed(s.r, this.jd0 + s.t / 86400), e = APOLLO11.entryInterface, a = APOLLO11.splashdown;
+    const s = this.sim.state, here = earthFixed(this.earth, s.t, s.r), e = APOLLO11.entryInterface, a = APOLLO11.splashdown;
     const la = e.lat * DEG, lb = a.lat * DEG, dl = (a.lon - e.lon) * DEG;
     const arc = Math.acos(Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl));
     const up = normalize(s.r), east = normalize(cross(v3(0, 0, 1), up)), north = cross(up, east), va = stillAirVelocity(s.r, s.v);
@@ -1310,7 +1315,7 @@ export class ApolloFlight {
 
   /** In the water: at sea level, turning with the Earth from here on, the flight landed. */
   private splashdown(): void {
-    const s = this.sim.state, jd = this.jd0 + s.t / 86400, p = earthFixed(s.r, jd), a = APOLLO11.splashdown;
+    const s = this.sim.state, p = earthFixed(this.earth, s.t, s.r), a = APOLLO11.splashdown;
     // at sea level on WGS-84 (group (b), as switch W made it)
     s.r = scale(s.r, 1 - this.sim.earth.height(s.t, s.r) / norm(s.r));
     s.v = cross(v3(0, 0, OMEGA_EARTH), s.r);
@@ -1545,9 +1550,9 @@ export class ApolloFlight {
    * 0.5°). With no Jacobian (a coast that finds no perilune) the burn is along the velocity.
    */
   private evasiveAside(): void {
-    const s = this.sim.state, jd0 = this.jd0, dv = APOLLO11.evasive.dv, aim = this.lunarAim, axes = [v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)];
+    const s = this.sim.state, dv = APOLLO11.evasive.dv, aim = this.lunarAim, axes = [v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)];
     const jacobian = (t: number, x: { r: Vec3; v: Vec3 }, h: number): { m: number[]; J: number[][] } | null => {
-      const m = arrivalMiss(jd0, t, x, aim), cols = axes.map((e) => arrivalMiss(jd0, t, { r: x.r, v: add(x.v, scale(e, h)) }, aim));
+      const m = arrivalMiss(this.earth, t, x, aim), cols = axes.map((e) => arrivalMiss(this.earth, t, { r: x.r, v: add(x.v, scale(e, h)) }, aim));
       if (!m || cols.some((c) => !c)) return null;
       return { m, J: [0, 1, 2].map((i) => [0, 1, 2].map((k) => (cols[k]![i] - m[i]) / h)) };
     };
@@ -1591,7 +1596,7 @@ export class ApolloFlight {
     this.sim.vehicle.payloadMass = APOLLO11.mass.mcc2;
     s.mass = this.sim.vehicle.totalMass();
     const aim = this.lunarAim;
-    const dv = targetMidcourse(this.jd0, s.t, { r: s.r, v: s.v }, aim);
+    const dv = targetMidcourse(this.earth, s.t, { r: s.r, v: s.v }, aim);
     if (!dv || !(norm(dv) > 1e-3)) {
       this.sim.event('evt.mccSkipped', 'warn');
       return;
@@ -1634,7 +1639,7 @@ export class ApolloFlight {
       // on the way home: where the flight will meet the air
       this.phase = 'transearth';
       this.sim.state.note = 'transearth';
-      const s = this.sim.state, ei = coastToEntryInterface(this.jd0, s.t, { r: s.r, v: s.v }, APOLLO11.entryInterface.t + 12 * 3600);
+      const s = this.sim.state, ei = coastToEntryInterface(this.earth, s.t, { r: s.r, v: s.v }, APOLLO11.entryInterface.t + 12 * 3600);
       this.interfaceAhead = ei ? { fpa: ei.fpa, t: ei.t } : undefined;
       this.sim.event(b.kind === 'tei' ? 'evt.transearth' : 'evt.spsCutoff', 'success', ei ? { fpa: +ei.fpa.toFixed(2), dv: +b.done.toFixed(1) } : { dv: +b.done.toFixed(1) });
       return;

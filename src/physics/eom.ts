@@ -14,8 +14,12 @@ import type { Vec3 } from './vec3';
 import { engineThrustSL, type StageState } from './vehicle';
 import type { EngineSpec } from '../types';
 
-/** How the step was integrated. */
-export type EomIntegrator = 'rigid' | 'pointMass' | 'kepler' | 'heldCoast';
+/**
+ * How the step was integrated: the six-DOF body, the point mass's RK4 step, its free coast above the air
+ * (`propagateCoast`, the flight's field; a Kepler conic, 'kepler', before plan S20-WL's group (c)), or the six-DOF's
+ * held coast.
+ */
+export type EomIntegrator = 'rigid' | 'pointMass' | 'coast' | 'heldCoast';
 
 export interface EomRecord {
   /** Step start, s, and length, s. */

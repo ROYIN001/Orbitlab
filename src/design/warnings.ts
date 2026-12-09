@@ -55,8 +55,10 @@ import type { VehicleSpec } from '../types';
 import { vehicleSpecProblems } from '../config/vehicle-spec';
 import { isCatalogueVehicle, vehicleById } from '../data/vehicles';
 import { siteById, type SiteExtra } from '../data/sites';
-import { DEG, G0, MU_EARTH } from '../physics/constants';
+import { DEG, G0 } from '../physics/constants';
 import { ecefFromGeodetic } from '../astro/base/geodesy';
+import { EGM2008_20 } from '../astro/base/egm2008-20';
+import { fieldAcceleration } from '../astro/base/gravity';
 import { atmosphere } from '../physics/atmosphere';
 import { guidanceForVehicle } from '../physics/defaults';
 import { VehicleModel, engineMassFlow, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
@@ -172,10 +174,12 @@ export interface HoldDownRelease {
  * stage and its liquid strap-ons lit at T−2.5 s, solids at T+0, air-lit
  * strap-ons not at all), the same 0.1 s step with thrust and propellant taken
  * together, the thrust at the pad's pressure, and the weight under the pad's
- * gravity μ/|r|² at the site's pad on the WGS-84 ellipsoid, as the flight
- * weighs it (plan S20-WL, group (b), from the parked re-baseline's 102eca5:
- * the replay takes the site; μ/(R + h)² on the sphere before; the field
- * replaces both in group (c)). Released at the first step ending at or after T+0 whose
+ * gravity, the flight's field (EGM2008 to degree and order 20) at the site's
+ * pad on the WGS-84 ellipsoid, as the flight weighs it (plan S20-WL: the
+ * replay takes the site, from the parked re-baseline's 102eca5, group (b);
+ * the field in place of μ/|r|², group (c); μ/(R + h)² on the sphere before).
+ * Its size is the flight's to rounding: the flight turns the same field to
+ * its inertial frame. Released at the first step ending at or after T+0 whose
  * mean thrust exceeds the weight at its end; given up at the first step
  * ending after T+3 s. A step ends on T+0 exactly here; the flight's clock,
  * counted up from T−10 s in 0.1 s steps, reaches it a rounding short and
@@ -183,14 +187,14 @@ export interface HoldDownRelease {
  * 0.06 % of the mass of a Falcon 9). tests/design-warnings.test.ts holds the
  * two to the same verdict across the edge of liftoff.
  */
-export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick<SiteExtra, 'latitude' | 'altitude'>): HoldDownRelease {
+export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick<SiteExtra, 'latitude' | 'longitude' | 'altitude'>): HoldDownRelease {
   const vm = new VehicleModel(spec, payloadKg);
   const st0 = vm.stages[0];
   const groundLitBoosters = st0.boosters.filter((b) => (b.spec.igniteAt ?? 0) <= 0);
   const pressure = atmosphere(site.altitude).p;
-  // the pad's distance from the centre, as `padPosition` (physics/flight-earth.ts) places it
-  const p = ecefFromGeodetic(site.latitude * DEG, 0, site.altitude), r = Math.hypot(p.x, p.y, p.z);
-  const gravity = MU_EARTH / (r * r);
+  // the field at the pad, Earth-fixed, where `padPosition` (physics/flight-earth.ts) places it
+  const p = ecefFromGeodetic(site.latitude * DEG, site.longitude * DEG, site.altitude), g = fieldAcceleration(EGM2008_20, p, 20, 20);
+  const gravity = Math.hypot(g.x, g.y, g.z);
   const ignition = st0.spec.engine.solid ? 0 : LIQUID_IGNITION_T;
   let best = 0;
   for (let k = 0; ; k++) {

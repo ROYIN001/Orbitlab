@@ -1,6 +1,7 @@
 /**
  * The space station a rendezvous flies to (roadmap G07): its orbit, flown
- * under the same J2 gravity as the spacecraft, and the local frame the
+ * in the same field as the spacecraft (the flight's, EGM2008 to degree and
+ * order 20; J2 before plan S20-WL's group (c)), and the local frame the
  * approach is judged in.
  *
  * The station's orbit is not measured weather but a reference: the plane of
@@ -12,7 +13,7 @@
  * loses some 50–100 m a day, nothing over a rendezvous.
  */
 import { MU_EARTH, R_EARTH } from '../constants';
-import { gravityJ2 } from '../gravity';
+import type { FlightEarth } from '../flight-earth';
 import { rk4Step } from '../integrator';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 
@@ -36,7 +37,11 @@ const STEP = 5;
 export class StationEphemeris {
   private readonly states: PointState[];
 
-  constructor(readonly t0: number, initial: PointState) {
+  /**
+   * @param earth the flight's Earth, whose field the station flies, each step at its own flight time
+   * @param t0 the flight time of `initial`
+   */
+  constructor(private readonly earth: FlightEarth, readonly t0: number, initial: PointState) {
     this.states = [{ r: { ...initial.r }, v: { ...initial.v } }];
   }
 
@@ -45,8 +50,8 @@ export class StationEphemeris {
     const u = Math.max(0, (t - this.t0) / STEP);
     const i = Math.floor(u);
     while (this.states.length < i + 2) {
-      const last = this.states[this.states.length - 1];
-      this.states.push(rk4Step(0, last, STEP, (_t, r) => gravityJ2(r)));
+      const last = this.states[this.states.length - 1], tLast = this.t0 + (this.states.length - 1) * STEP;
+      this.states.push(rk4Step(tLast, last, STEP, (tt, r) => this.earth.gravity(tt, r)));
     }
     const a = this.states[i], b = this.states[i + 1], s = u - i;
     // cubic Hermite on position with velocity as the tangent, and its derivative for velocity

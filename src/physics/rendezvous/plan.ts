@@ -3,7 +3,7 @@
  * the spacecraft's state at separation, and the station placed where that
  * plan meets it.
  *
- * The plan is flown forward first, under J2, with each burn as an impulse at
+ * The plan is flown forward first, in the flight's field, with each burn as an impulse at
  * its centre: the phasing burns (and the correction) posigrade along the
  * horizontal at the sizes the profile gives, then the transfer, which puts
  * the spacecraft at the aim point's height half a transfer later, arriving
@@ -15,12 +15,12 @@
  * profile the nominal one for the flight that is actually flown.
  */
 import { MU_EARTH } from '../constants';
-import { gravityJ2 } from '../gravity';
+import type { FlightEarth } from '../flight-earth';
 import { rk4Step } from '../integrator';
 import { add, cross, dot, norm, normalize, scale, sub, type Vec3 } from '../vec3';
 import { AIM_POINT, APPROACH, PROFILES, type BurnId, type BurnKind, type RendezvousProfileId } from './profiles';
 import { StationEphemeris, fromLvlh, toLvlh, type PointState } from './station';
-import { apsisImpulse, coastJ2 } from './targeting';
+import { apsisImpulse, coast } from './targeting';
 
 export type { BurnId, BurnKind };
 
@@ -71,13 +71,17 @@ export function leadAngle(sc: PointState, st: PointState): number {
   return Math.atan2(dot(cross(a, b), h), dot(a, b));
 }
 
-/** A coast backwards in time under J2. */
-function coastBack(s: PointState, duration: number, step = 5): PointState {
+/**
+ * A coast backwards in time in the flight's field from `s` at the flight time `tEnd` over `duration` seconds, each
+ * evaluation at its own time. Its own loop: `propagateCoast` flies forwards only, and the two-day profile's
+ * coast back (about 177,000 s) is past its cap.
+ */
+function coastBack(earth: FlightEarth, s: PointState, tEnd: number, duration: number, step = 5): PointState {
   let state: PointState = { r: { ...s.r }, v: { ...s.v } };
   let t = 0;
   while (t < duration - 1e-9) {
     const h = Math.min(step, duration - t);
-    state = rk4Step(0, state, -h, (_t, r) => gravityJ2(r));
+    state = rk4Step(tEnd - t, state, -h, (tt, r) => earth.gravity(tt, r));
     t += h;
   }
   return state;
@@ -102,11 +106,11 @@ export const posigrade = (s: PointState, dv: number): Vec3 => scale(alongTrack(s
 
 /**
  * The nominal plan of `profile` from the state `s0` at separation (`t0`),
- * and the station phased to it.
+ * and the station phased to it, in the flight's Earth.
  *
  * @param stationRadius the station's orbital radius, m
  */
-export function planRendezvous(profileId: RendezvousProfileId, t0: number, s0: PointState, stationRadius: number): RendezvousPlan {
+export function planRendezvous(earth: FlightEarth, profileId: RendezvousProfileId, t0: number, s0: PointState, stationRadius: number): RendezvousPlan {
   const p = PROFILES[profileId];
   const rAim = stationRadius - AIM_POINT.z;
   const burns: PlannedBurn[] = [];
@@ -115,16 +119,16 @@ export function planRendezvous(profileId: RendezvousProfileId, t0: number, s0: P
   for (const b of p.burns) {
     const tb = t0 + b.t;
     if (!(tb > t + 30)) throw new RangeError(`Profile ${profileId}: ${b.id} must come after the burn before it`);
-    s = coastJ2(s, tb - t);
+    s = coast(earth, s, t, tb - t);
     t = tb;
     nominal[b.id] = s;
     if (b.kind === 'transfer') {
       // to the aim point's height, arriving there level half a transfer later
       tArrive = tb + halfTransfer(norm(s.r), rAim);
       const guess = raiseImpulse(s, rAim);
-      const dv = apsisImpulse(s, tArrive - tb, rAim, guess) ?? guess;
+      const dv = apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess) ?? guess;
       burns.push({ id: b.id, kind: b.kind, t: tb, dv });
-      s = coastJ2(burned(s, dv), tArrive - tb);
+      s = coast(earth, burned(s, dv), tb, tArrive - tb);
       break;
     }
     const dv = posigrade(s, b.dv ?? 0);
@@ -141,7 +145,7 @@ export function planRendezvous(profileId: RendezvousProfileId, t0: number, s0: P
   const rHat = normalize(sArr.r);
   const dir = add(scale(rHat, Math.cos(theta)), scale(cross(h, rHat), Math.sin(theta)));
   const stArr: PointState = { r: scale(dir, rSt), v: scale(cross(h, dir), Math.sqrt(MU_EARTH / rSt)) };
-  const station = new StationEphemeris(t0, coastBack(stArr, tArrive - t0));
+  const station = new StationEphemeris(earth, t0, coastBack(earth, stArr, tArrive, tArrive - t0));
   burns.push({ id: 'brake', kind: 'brake', t: tArrive, dv: brakeImpulse(station.at(tArrive), sArr) });
   const transfer = burns.find((b) => b.kind === 'transfer')!;
   return { profile: profileId, t0, burns, tArrive, station, leadAtTransfer: leadAngle(nominal[transfer.id]!, station.at(transfer.t)), nominal };

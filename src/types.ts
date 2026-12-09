@@ -458,10 +458,12 @@ export interface OrbitSpec {
    * heights the orbit reaches, not one instant's conic (C01: Vostok-1, whose
    * figures are the Soviet reports' least and greatest distance from the
    * Earth): the ascent is cut off on, and the flight judged on, the extremes of
-   * the next revolution under J2 (`physicalApsides`) in both models. Absent:
-   * the ascent is cut off on the osculating conic, and the flight judged on the
-   * extremes in six-DOF and on the conic in point-mass — which, cut off at
-   * 63° N, puts the apogee 18 km under the extreme the orbit then reaches.
+   * the next revolution in the flight's field (`physicalApsides`) in both
+   * models. Since plan S20-WL's group (c) every flight is cut off and judged on
+   * them as its orbit nears the aim (`AscentMonitor.measured`); before, absent,
+   * the ascent was cut off on the osculating conic and a point-mass flight
+   * judged on it — which, cut off at 63° N, put the apogee 18 km under the
+   * extreme the orbit then reaches.
    */
   extremes?: boolean;
   description: string;

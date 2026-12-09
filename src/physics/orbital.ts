@@ -4,9 +4,10 @@
  * reference epoch, right-handed.
  */
 import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG, TWO_PI } from './constants';
-import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize } from './vec3';
+import { Vec3, v3, sub, scale, dot, cross, norm, normalize } from './vec3';
 import { ecefFromGeodetic, geodeticFromEcef } from '../astro/base/geodesy';
 import { matVec } from '../astro/base/frames';
+import { keplerUniversal } from '../astro/base/kepler';
 import type { FlightEarth } from './flight-earth';
 
 export interface OrbitalElements {
@@ -188,22 +189,16 @@ export function timeToPeriapsis(el: OrbitalElements, mu = MU_EARTH): number {
   return timeToArgumentOfLatitude(el, el.argp, mu);
 }
 
-/** Propagate a Keplerian state by dt seconds (two-body, analytic). */
+/**
+ * Propagate a Keplerian state by dt seconds (two-body, analytic). A parabolic or hyperbolic state (and anything the
+ * elements cannot place on an ellipse) goes through the base's universal-variable solver, `keplerUniversal` (plan
+ * S20-WL, group (c); PF-15: it was a chain of 10 s steps); the elliptic branch is as it was.
+ */
 export function propagateKepler(r: Vec3, v: Vec3, dt: number, mu = MU_EARTH): { r: Vec3; v: Vec3 } {
   const el = elementsFromState(r, v, mu);
   if (!(el.e < 1) || el.a <= 0) {
-    // hyperbolic/parabolic: fall back to a short numeric step chain (rare in this app)
-    let rr = r, vv = v;
-    const steps = Math.max(1, Math.ceil(Math.abs(dt) / 10));
-    const h = dt / steps;
-    for (let k = 0; k < steps; k++) {
-      const a1 = scale(rr, -mu / Math.pow(norm(rr), 3));
-      const rMid = add(rr, scale(vv, h / 2));
-      const a2 = scale(rMid, -mu / Math.pow(norm(rMid), 3));
-      rr = add(add(rr, scale(vv, h)), scale(a1, h * h / 2));
-      vv = add(vv, scale(add(a1, a2), h / 2));
-    }
-    return { r: rr, v: vv };
+    const s = keplerUniversal({ r, v }, dt, mu);
+    return { r: v3(s.r.x, s.r.y, s.r.z), v: v3(s.v.x, s.v.y, s.v.z) };
   }
   const n = Math.sqrt(mu / (el.a * el.a * el.a));
   const M = meanFromTrue(el.nu, el.e) + n * dt;

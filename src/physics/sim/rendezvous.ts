@@ -7,7 +7,7 @@
  * at 150 m, the final approach — and the docking: contact, capture, the hooks
  * closed. In the Engineer mode the final metres can be flown by hand (TORU).
  *
- * The far phases are flown as a point under J2 with the attitude set where
+ * The far phases are flown as a point in the flight's field with the attitude set where
  * each burn needs it; from the approach on the spacecraft is a rigid body in
  * six degrees of freedom, as the station's docking port is judged against its
  * probe. Numbers and sources: docs/PHYSICS.md §9.2.
@@ -15,7 +15,6 @@
 import type { Simulation } from '../simulation';
 import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH } from '../constants';
-import { gravityJ2 } from '../gravity';
 import { rk4Step } from '../integrator';
 import { add, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { integrateRigidStep, type RigidState } from '../rigid/integrator';
@@ -27,7 +26,7 @@ import { vehicleDataId } from '../../data/vehicles';
 import { PORTS, type PortId } from '../rendezvous/ports';
 import { brakeImpulse, leadAngle, planRendezvous, posigrade, raiseImpulse, type BurnId, type RendezvousPlan } from '../rendezvous/plan';
 import { STATION_RADIUS, fromLvlh, lvlhFrame, toLvlh, type PointState } from '../rendezvous/station';
-import { coastJ2, interceptImpulse } from '../rendezvous/targeting';
+import { coast, interceptImpulse } from '../rendezvous/targeting';
 
 export type RendezvousPhase = 'separation' | 'coast' | 'burn' | 'approach' | 'flyaround' | 'stationkeeping' | 'final' | 'retreat' | 'capture' | 'docked' | 'aborted';
 
@@ -137,7 +136,7 @@ export class Rendezvous {
     const sim = this.sim, s = sim.state;
     const sc = sim.vehicle.stages.find((st) => st.spec.isSpacecraft && st.attached);
     this.propellant = sc ? sc.propellant : 0;
-    this.plan = planRendezvous(this.profile, s.t, { r: s.r, v: s.v }, STATION_RADIUS);
+    this.plan = planRendezvous(this.sim.earth, this.profile, s.t, { r: s.r, v: s.v }, STATION_RADIUS);
     this.burnIndex = 0;
     this.phase = 'coast';
     this.attitude = targetAttitude(s.v, scale(s.r, -1));
@@ -221,8 +220,8 @@ export class Rendezvous {
   step(dt: number): void {
     const sim = this.sim, s = sim.state;
     if (this.phase === 'separation') {
-      // the spent stage is still tailing off: coast with it
-      const next = rk4Step(0, { r: s.r, v: s.v }, dt, (_t, r) => gravityJ2(r));
+      // the spent stage is still tailing off: coast with it (the flight's field at its own time, plan S20-WL group (c))
+      const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, (tt, r) => sim.earth.gravity(tt, r));
       s.r = next.r; s.v = next.v; s.t += dt;
       if (s.payloadSeparated) this.start();
       return;
@@ -230,7 +229,7 @@ export class Rendezvous {
     const plan = this.plan!;
     switch (this.phase) {
       case 'coast': {
-        const next = rk4Step(0, { r: s.r, v: s.v }, dt, (_t, r) => gravityJ2(r));
+        const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, (tt, r) => sim.earth.gravity(tt, r));
         s.r = next.r; s.v = next.v; s.t += dt;
         this.attitude = targetAttitude(s.v, scale(s.r, -1));
         const b = plan.burns[this.burnIndex];
@@ -252,7 +251,7 @@ export class Rendezvous {
     const b = plan.burns[this.burnIndex];
     // each impulse is solved where the finite burn is centred, half its length ahead
     const half = Math.max(0, b.t - s.t);
-    const here: PointState = coastJ2({ r: s.r, v: s.v }, half, 1);
+    const here: PointState = coast(sim.earth, { r: s.r, v: s.v }, s.t, half, 1);
     const tc = s.t + half;
     let dv: Vec3;
     switch (b.kind) {
@@ -261,7 +260,7 @@ export class Rendezvous {
       case 'transfer': {
         const aim = fromLvlh(plan.station.at(plan.tArrive), { r: v3(AIM_POINT.x, 0, AIM_POINT.z), v: v3() });
         const guess = raiseImpulse(here, norm(aim.r));
-        const shot = interceptImpulse(here, plan.tArrive - tc, aim.r, guess, 5);
+        const shot = interceptImpulse(sim.earth, tc, here, plan.tArrive - tc, aim.r, guess, 5);
         dv = shot ? shot.dv : guess;
         break;
       }
@@ -286,7 +285,7 @@ export class Rendezvous {
     return PROFILES[this.profile].burns.find((b) => b.id === id)?.dv ?? 0;
   }
 
-  /** A posigrade impulse that brings the station's lead at the transfer back to the plan's (secant on the J2 coast from the burn's centre `tc`). */
+  /** A posigrade impulse that brings the station's lead at the transfer back to the plan's (secant on the coast in the flight's field from the burn's centre `tc`). */
   private phasingCorrection(here: PointState, tc: number): Vec3 {
     const plan = this.plan!;
     const transfer = plan.burns.find((b) => b.kind === 'transfer')!;
@@ -295,11 +294,11 @@ export class Rendezvous {
     const leadAt = (x: number) => {
       let st: PointState = { r: here.r, v: add(here.v, posigrade(here, x)) }, t = tc;
       for (const b of later) {
-        st = coastJ2(st, b.t - t, 10);
+        st = coast(this.sim.earth, st, t, b.t - t, 10);
         st = { r: st.r, v: add(st.v, posigrade(st, this.nominalDv(b.id))) };
         t = b.t;
       }
-      return leadAngle(coastJ2(st, transfer.t - t, 10), plan.station.at(transfer.t)) - plan.leadAtTransfer;
+      return leadAngle(coast(this.sim.earth, st, t, transfer.t - t, 10), plan.station.at(transfer.t)) - plan.leadAtTransfer;
     };
     const x0 = this.nominalDv('corr');
     let a = x0, b = x0 + 0.5, fa = leadAt(a), fb = leadAt(b);
@@ -322,8 +321,9 @@ export class Rendezvous {
     const h = Math.min(dt, wantedTime, tankTime);
     const used = h >= tankTime ? this.propellant : flow * h;
     if (h > 0) {
-      const next = rk4Step(0, { r: s.r, v: s.v }, h, (time, r) =>
-        add(gravityJ2(r), scale(this.burnDir, SPACECRAFT.mainThrust / (mass - flow * time))));
+      const t0 = s.t;
+      const next = rk4Step(t0, { r: s.r, v: s.v }, h, (time, r) =>
+        add(sim.earth.gravity(time, r), scale(this.burnDir, SPACECRAFT.mainThrust / (mass - flow * (time - t0)))));
       s.r = next.r; s.v = next.v;
     }
     this.burnLeft = Math.max(0, this.burnLeft + exhaustSpeed * Math.log1p(-used / mass));
@@ -362,13 +362,13 @@ export class Rendezvous {
   private coast(dt: number): void {
     const s = this.sim.state;
     if (this.body) {
-      const result = integrateRigidStep(s.t, this.body, dt, (_t, body) => ({
-        mass: this.mass(), inertiaBody: INERTIA, forceECI: v3(), momentBody: v3(), externalAccelerationECI: gravityJ2(body.r),
+      const result = integrateRigidStep(s.t, this.body, dt, (time, body) => ({
+        mass: this.mass(), inertiaBody: INERTIA, forceECI: v3(), momentBody: v3(), externalAccelerationECI: this.sim.earth.gravity(time, body.r),
       }));
       this.body = result.state;
       s.r = result.state.r; s.v = result.state.v;
     } else {
-      const next = rk4Step(0, { r: s.r, v: s.v }, dt, (_t, r) => gravityJ2(r));
+      const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, (time, r) => this.sim.earth.gravity(time, r));
       s.r = next.r; s.v = next.v;
     }
     s.t += dt;
@@ -545,7 +545,7 @@ export class Rendezvous {
     if (h > 0) {
       const t = s.t;
       const result = integrateRigidStep(t, body, h, (time, st) => ({
-        mass: mass - flow * (time - t), inertiaBody: INERTIA, forceECI, momentBody: torque, externalAccelerationECI: gravityJ2(st.r),
+        mass: mass - flow * (time - t), inertiaBody: INERTIA, forceECI, momentBody: torque, externalAccelerationECI: this.sim.earth.gravity(time, st.r),
       }));
       this.body = result.state;
       s.r = result.state.r; s.v = result.state.v;
