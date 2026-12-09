@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 Phase 3: a draft work plan (OE-1 to OE-9) | Merged, waiting for publish (PR #N; Markdown only, no CI run) | An inventory read on main `ef375870` with the cited lines of the propagator, the planner, the base, the D-64 list, the change map and the budget checked by the author; `tests/repo-hygiene.test.ts` run once; no reference tool run, no bound set, no reader with no context yet | [S20-phase3.md](plan/S20-phase3.md) |
+| S20 Phase 3: a draft work plan (OE-1 to OE-9) | Merged, waiting for publish (PR #305; Markdown only, no CI run) | An inventory read on main `ef375870` with the cited lines of the propagator, the planner, the base, the D-64 list, the change map and the budget checked by the author; `tests/repo-hygiene.test.ts` run once; no reference tool run, no bound set, no reader with no context yet | [S20-phase3.md](plan/S20-phase3.md) |
