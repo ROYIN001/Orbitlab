@@ -68,6 +68,8 @@ Sources: **P**, the parked re-baseline's failing files and goldens (`argon4-fu-r
 | `tests/propagator.test.ts` | S | `:24-33` retired with its module |
 | `tests/validation/pslv-first-stage.test.ts` | P | the counterfactual at a peak factor of 2 (a documented row, "9.") |
 | `tests/i18n-resolved-snapshot.test.ts` | (a) | added at (a)'s hand-off: the new key `recheck.dataDiffers` (5,195 keys, segment `recheck`); re-recorded with the signed wording |
+| `tests/rendezvous-transfer-fallback.test.ts` | (b) | added at (b)'s hand-off: the flown transfer's third burn, `dv` 41.8 → 42.1 m/s (`:185`), a value of a flown flight that moves with the pad on WGS-84; a row of Task 4's table |
+| `tests/linear-loop.test.ts` | (b), until (e) | added at (b)'s hand-off: the bending mode's frequency against the linear model, 0.0507 against 0.05 (`:270`); red by design from (b) to (e) and to pass again at (e)'s hand-off, bound unchanged (below) |
 
 **Held out** (§7; left out of hand-off runs until (b)'s commit, read once in the head run): `tests/validation/falcon9-webcast.test.ts`, `tests/validation/timelines.test.ts` (P, T: the recorded disagreements; Electron's fairing callout re-set after the head run).
 
@@ -488,3 +490,24 @@ Each made once on the working tree, its case run, then undone (`git diff` of the
 ### Not run, not checked
 
 `npm test`, anything heavy or fleet, the six-DOF flights (the probe's `sixdof` part was not asked for); `npm run budget`; the browser; the D-64 hash; the six-DOF heights left on no-turn geodesy against `earth.height` (up to about 2 cm, by the ruling).
+
+### Group (b)'s hand-off (the orchestrating session, 2026-12-09)
+
+**The site list and the rulings on it** are in the implementer's section. On `claude/s20-wl` the code commit is `43a85903` (the implementer's `856b0ae7`), followed by (b)'s check commit `69cbee8c` (cherry-picked from `0fe55b59`), pushed together.
+
+**The stop at the hand-off, and the measurement that explains it.** The implementer stopped on a figure outside the band (`protonm/gto/50`'s apogee 8.98 km against twice switch W's 3.6 km) and on two debris differences. It then measured, on scratch trees from `ce857823`, one change at a time (the fleet part of the probe, one round): (b)+(c) the pads alone, then with the air's height, cannot fly (every row hits the sphere's ground at T+0.2 s: the pad and the ground test move together); (d) the heights with the guidance's altitude split, without the four ledger commits; (e) the same unsplit; (f) the commit; (f-4°) the commit with the kick at its old value; (g) flights 4c's `w()` applied to `ce857823`. Rulings:
+1. **`protonm/gto/50`:** in every tree that flies, W's own included, the flight drops today's 1,276 s parking burn, and the apogee then lands anywhere from −17.3 km to +4.6 km (W: −3.6 km; the commit: −9.0 km), with 20 m/s more Δv left; the row passes in every tree. The band, built on W's one draw, does not bound this row; the move comes with the pad on WGS-84, which (b) cannot avoid. Accepted; the row is read again in the head run.
+2. **The guidance's altitude stays split** (the plan's rule: a comparison with a mission's target perigee or insertion altitude is a height of the orbit's shape, the radius less `R_EARTH`; `e5bb419e` splits it the same way). Split, the insertions keep their targets (Atlas V 500.19 × 501.84 km with a second, trimming burn; Long March 2D 199.6 km and Soyuz-2.1a 200.0 km perigees); unsplit, as flights 4c's W flew it, those perigees fall 9 to 13 km because an ellipsoidal height is compared with a target on the radius. W's figures for these rows measured a variant the plan's rule does not allow; Atlas V's +4.6 km and Long March 2D's +3.4 km are accepted.
+3. **Soyuz-2.1a's boosters** land where and when they did (more than 250 km from the pad, ground 0 m under both rules); the flight now ends 0.79 s later (its cut-off at T+491.40 s against T+490.61 s), so they come down before its end where they were 102 to 181 m up. Not an outcome change.
+4. **Angara-A5:** the pad alone brings `angaraa5/leo/50`'s break-up (an excluded row, broken up today) from T+179.4 s to T+160.2 s; the kick, `ba4572d`'s 3.5° as it is, moves it to T+224.6 s, after its boosters separate (four more debris pieces), and puts `angaraa5/leo/25` in orbit: the gate 21 of 27, the adjustment's aim. The kick is frozen at this commit.
+5. **`design-warnings.test.ts`** (on the list): two cases fail, Soyuz-2.1a's release T/W (1.02 logged, 1.0075 replayed, 0.0125 against 0.01) and Falcon Heavy's core peak in one 0.1 s step (47.2 against 45.9). The implementer traces both to the step schedule's defects (the event logged a step late; one step in a tail-off), which are (k)'s. Ruled: both must pass at (k)'s hand-off, bounds unchanged; if not, that is a stop.
+
+**The default suite once** (`npm test` at `69cbee8c`): 414 files, 22 failed, 392 passed; 11,270 tests, 65 failed; no time-out; 26 min 8 s. CI's three shards failed on the same 22 files. Nineteen are on the list. Three are not:
+- `tests/validation/timelines.test.ts`: the held-out file, which the report lists as expected to move (P, T). It runs from (b) on, as the plan says; it is not read further until the head run, so that nothing is fitted to it.
+- `tests/rendezvous-transfer-fallback.test.ts` (`:185`): the flown transfer's third burn, 41.8 → 42.1 m/s, a value of a flown flight that moves with the pad on WGS-84. Ruled: joins the list (Task 4's table).
+- `tests/linear-loop.test.ts` (`:270`): the first bending mode's frequency in a three-second six-DOF lift-off against the linear model, 0.0507 against a bound of 0.05; the growth rate moved too (−0.20 against a bound of 0.3). Measured by the orchestrating session: at `ce857823` −0.00496 and −0.0248; at the head +0.0507 and −0.204; at the head with only the stack's levelling put back on the radial (one line of `sim/rigid-link.ts`), −0.00496 and −0.0247. The cause is (b)'s stack standing on the ellipsoid normal (`52a2521`, which the plan places in (b)) while the guidance's vertical stays radial until (e) and gravity central until (c): at lift-off the controller corrects about 0.17° at Cape Canaveral and excites the mode. Ruled: red by design from (b) to (e); it must pass at (e)'s hand-off with its bound unchanged, else a stop.
+
+**CI's `build` job** is red at the budget step (`other chunks` +20.7 kB, `precache code` +20.0 kB; (b) adds about 1 kB), and the journeys are skipped, as at (a).
+
+**Group (b) is accepted as explained.** Next: (c).
+
