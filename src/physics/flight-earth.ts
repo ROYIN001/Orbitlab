@@ -75,7 +75,10 @@ export interface FlightEarth {
   eop(t: number): Eop;
   /** GMST-82 on UT1, rad in [0, 2π) */
   angle(t: number): number;
-  /** TEME → ITRF: polarMotion(xp, yp) · R3(angle(t)) */
+  /**
+   * TEME → ITRF: polarMotion(xp, yp) · R3(angle(t)). The matrix returned is shared and read-only (the one kept for
+   * the last distinct t, or a frozen NaN matrix): callers never write into it.
+   */
   turn(t: number): Mat3;
   /** the field (EGM2008 to degree and order 20) at r, TEME, m; m/s², TEME */
   gravity(t: number, r: Vec3): Vec3;
@@ -128,6 +131,8 @@ class Earth implements FlightEarth {
     return gmst1982(utcToUt1(this.utc(t), this.eop(t).dut1));
   }
 
+  /** The kept matrix itself, not a copy (the flight turns at every force evaluation): shared and read-only, callers
+   * never write into it. */
   turn(t: number): Mat3 {
     if (t === this.turnT) return this.turnM;
     if (!Number.isFinite(t)) return NANM;

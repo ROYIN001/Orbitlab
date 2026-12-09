@@ -9,12 +9,15 @@
  * Treat every figure as approximate (±10 %). The hardware figures and their
  * sources live in the parts catalogue, src/data/parts.ts (roadmap D01).
  *
- * FAIRING JETTISON. Eight vehicles carry a `fairing.sepTime`, the operator's own
- * published callout, because their operators publish one and fly it: Soyuz-2.1a
+ * FAIRING JETTISON. Ten vehicles carry a `fairing.sepTime`, a published
+ * callout, because one is published and was flown: of VEHICLES, Soyuz-2.1a
  * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 200 s, Vega-C 220 s, Long
- * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 250 s, Vostok-K 156 s. Proton-M and Angara-A5 carry a
- * `fairing.sepAfterIgnition`: Khrunichev drops it ten seconds into third-stage
- * flight. The rest stay on the physical
+ * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 250 s, Vostok-K 156 s; of
+ * HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
+ * (`vostokk`) 156 s. Proton-M and Angara-A5 carry a
+ * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
+ * stage (`p3`) ignites, Angara-A5 nine seconds after its URM-2 (`urm2`)
+ * ignites. The rest stay on the physical
  * free-molecular-heating placard, and the altitude floor applies to both, so a
  * trajectory still deep in the atmosphere at its published time does not shed
  * the fairing there. See `FairingSpec.sepTime` in src/types.ts for why a
@@ -481,7 +484,9 @@ export const VEHICLES: VehicleSpec[] = [
     // `parkingAltitude: 250e3` plans the insertion at 250 km x the target's
     // apogee instead of the library's 200 km, because ULA's own low-orbit
     // insertions sit near 250 km. The ascent does not fly that orbit yet.
-    // Measured at 5055370 (point mass, tests/fleet-harness.ts `flyCase`): the
+    // Measured at 50553703, on this branch's earlier base (2026-10), before
+    // S20 W-L's flight changes, which move these figures (point mass,
+    // tests/fleet-harness.ts `flyCase`): the
     // leo and iss rows at 25 % and 50 % cut off at about 136 x 1 010-1 300 km,
     // leo/90 at 134 x 538 km, iss/90 at 242 x 412 km and the gto rows at
     // 316-392 x 1 990 km; one or two later burns then reach the target orbit

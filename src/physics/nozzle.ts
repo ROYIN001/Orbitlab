@@ -2,7 +2,10 @@
  * The thrust law: what one engine gives at an ambient pressure and a level
  * (owner decision of 2026-10-17, option (b): the attached-flow law plus flow
  * separation; vacuum engines lit in the air fly what their nozzle really
- * gives). Every thrust in the simulation comes from `engineThrustAt`.
+ * gives). The law and its data (src/data/nozzles.ts) are held by
+ * tests/astro-wl-nozzle.test.ts against an independent evaluation of the
+ * published formulas; the flight takes its thrust from `engineThrustAt` from
+ * S20-WL's Task 3 (g) on, which wires it in (until then nothing calls it).
  *
  * ATTACHED FLOW. The vacuum thrust is ṁ·v_e + p_e·A_e. At a level λ — a
  * throttle setting, a solid's thrust profile, the start-up and tail-off — the
@@ -50,13 +53,14 @@
  * (the catalogue's sea-level thrust is that point). So an engine with a
  * sea-level pair gets the least factor on its wall pressure that keeps
  * (λ = 1, p₀) attached (`wallFactor`, 1 for most of the fleet, up to 2.5 for
- * Vulcain 2.1); a vacuum engine, with no sea-level point, gets 1. Checked by
- * tests/nozzle-law.test.ts over every catalogue engine.
+ * Vulcain 2.1); a vacuum engine, with no sea-level point, gets 1. That the
+ * qualified point stays attached for every catalogue engine is checked from
+ * Task 3 (g) on, with the ledger's tests/nozzle-law.test.ts.
  *
  * SIDE LOADS. A separated nozzle sees asymmetric side loads (Schmucker's
- * Part 2). No sourced criterion for when they break an engine is modelled: the
- * flight reports the separated flow (`evt.nozzleSeparation`) and flies the
- * thrust.
+ * Part 2). No sourced criterion for when they break an engine is modelled:
+ * `nozzleFlow` says whether the flow separates, and the thrust is flown; the
+ * flight's report of it (`evt.nozzleSeparation`) arrives with Task 3 (g).
  *
  * DOM-free, SI units.
  */

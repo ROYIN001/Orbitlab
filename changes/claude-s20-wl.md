@@ -5,4 +5,4 @@
 
 ## PROGRESS
 
-| S20 W-L: the Launch side on the new base | In progress (PR #304) | Tasks 0 to 2 done: `claude/s20-wl` from main `ef375870`, `claude/pd-r41-s1` rebased; the checks (Task 1); the new modules, not yet flown (Task 2) | [S20-WL.md](plan/S20-WL.md) |
+| S20 W-L: the Launch side on the new base | In progress (PR #304) | Tasks 0 and 1 done: `claude/s20-wl` from main `ef375870`, `claude/pd-r41-s1` rebased; the checks (Task 1). Task 2's code (the new modules, not yet flown) is in and under review | [S20-WL.md](plan/S20-WL.md) |
