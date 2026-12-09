@@ -8,4 +8,4 @@
 
 ## PROGRESS
 
-| S20 W-L: the Launch side on the new base | In progress (PR #304) | Tasks 0 and 1 done: `claude/s20-wl` from main `ef375870`, `claude/pd-r41-s1` rebased; the checks (Task 1). Task 2's code (the new modules) passed its gate. Task 3 (a) and (b) handed off; (c) at its hand-off: the flight flies the EGM2008 field and is judged on the physical apsides in both models | [S20-WL.md](plan/S20-WL.md) |
+| S20 W-L: the Launch side on the new base | In progress (PR #304) | Tasks 0 and 1 done: `claude/s20-wl` from main `ef375870`, `claude/pd-r41-s1` rebased; the checks (Task 1). Task 2's code (the new modules) passed its gate. Task 3 (a), (b) and (c) handed off: the flight flies the EGM2008 field and is judged on the physical apsides in both models | [S20-WL.md](plan/S20-WL.md) |
