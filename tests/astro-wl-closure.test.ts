@@ -100,7 +100,7 @@ describe('astro-wl: the force closure', () => {
     const misses: string[] = [];
     for (const c of cases) {
       // every stage of these steps is below 86 km
-      expect(flightEarth(c.jd0, FLIGHT_DATA).height(c.t, c.r), c.label).toBeLessThan(10e3);
+      expect(flightEarth(c.jd0, FLIGHT_DATA).height(c.t, c.r), c.label).toBeLessThan(86e3);
       misses.push(...compare(c));
     }
     expect({ differing: misses.length, first: misses.slice(0, 5) }).toEqual({ differing: 0, first: [] });
