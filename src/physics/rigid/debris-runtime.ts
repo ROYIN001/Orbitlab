@@ -4,7 +4,7 @@ import type { DynamicsConfig, StageSpec } from '../../types';
 import type { Debris } from '../simulation';
 import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
-import { DEG, G0, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../constants';
+import { DEG, G0, MU_EARTH, OMEGA_EARTH } from '../constants';
 import { engineMassFlow, engineThrust } from '../vehicle';
 import { add, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { buildDetachedStage, type RigidVehicleSnapshot } from './mass';
@@ -90,7 +90,12 @@ export interface RigidDebrisStepResult {
   contactTime?: number;
 }
 export interface RigidDebrisOptions {
-  vehicleId: string; stage?: StageSpec; consumed?: Readonly<Record<string, number>>;
+  vehicleId: string;
+  /**
+   * The flight's Earth (plan S20-WL, group (b)): the body's heights and its contact with the ground are on the WGS-84
+   * ellipsoid at the flight's own time, as `earth.height` and `earth.vertical` turn them.
+   */
+  earth: FlightEarth; stage?: StageSpec; consumed?: Readonly<Record<string, number>>;
   /** Preserve the parent's spatial engine-out allocation; separation is no repair. */
   engineFraction?: number;
   /** Continue the same explicit sensitivity model after separation. */
@@ -105,24 +110,31 @@ export interface RigidDebrisOptions {
 const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
 
 /** Cylinder support approximation about the actual CG, including sideways
- * contact. Landing legs/contact elasticity are outside this disclosed model. */
+ * contact. Landing legs/contact elasticity are outside this disclosed model.
+ *
+ * The ground is the WGS-84 ellipsoid (plan S20-WL, group (b), after the parked
+ * re-baseline's `52a2521`): "down" at a contact is its normal at the flight's
+ * time `t` (`earth.vertical`), not the radius, and the clearance is the lowest
+ * point's height above it (`earth.height`) less the ground's own: a base
+ * square to the radius on a level pad has a rim 0.19° off the ground, 17 mm at
+ * a 5.2 m rim. */
 export function rigidContactMetrics(state: RigidState, snapshot: RigidVehicleSnapshot,
-  length: number, radius: number, groundElevation: (r: Vec3) => number): RigidContact {
+  length: number, radius: number, groundElevation: (r: Vec3) => number, earth: FlightEarth, t: number): RigidContact {
   const axis = quatRotate(state.attitudeQ, v3(1, 0, 0));
-  const up = normalize(state.r), tiltRad = Math.acos(clamp(dot(axis, up), -1, 1));
+  const up = earth.vertical(t, state.r), tiltRad = Math.acos(clamp(dot(axis, up), -1, 1));
   const evaluate = (x: number) => {
     const offset = quatRotate(state.attitudeQ, sub(v3(x, 0, 0), snapshot.cg));
-    const centre = add(state.r, offset), radial = normalize(centre);
-    const projection = sub(radial, scale(axis, dot(radial, axis)));
+    const centre = add(state.r, offset), vertical = earth.vertical(t, centre);
+    const projection = sub(vertical, scale(axis, dot(vertical, axis)));
     const side = norm(projection) > 1e-12 ? scale(normalize(projection), -radius) : v3();
     const contactOffset = add(offset, side), point = add(state.r, contactOffset);
-    return { clearance: norm(point) - R_EARTH - groundElevation(point), point, contactOffset };
+    return { clearance: earth.height(t, point) - groundElevation(point), point, contactOffset };
   };
   const tail = evaluate(0), nose = evaluate(length), lowest = tail.clearance <= nose.clearance ? tail : nose;
   const omegaI = quatRotate(state.attitudeQ, state.omegaBody);
   const pointVelocity = add(state.v, cross(omegaI, lowest.contactOffset));
   const surfaceVelocity = sub(pointVelocity, cross(EARTH_RATE, lowest.point));
-  const normal = normalize(lowest.point), verticalSpeed = dot(surfaceVelocity, normal);
+  const normal = earth.vertical(t, lowest.point), verticalSpeed = dot(surfaceVelocity, normal);
   return { r: lowest.point, clearance: lowest.clearance, tailClearance: tail.clearance, tiltRad,
     angularRateRadS: norm(sub(omegaI, EARTH_RATE)), verticalSpeed,
     horizontalSpeed: norm(sub(surfaceVelocity, scale(normal, verticalSpeed))), totalSpeed: norm(surfaceVelocity) };
@@ -229,7 +241,7 @@ export class RigidDebrisRuntime {
     if (!this.recoveryEnabled || !rc || !this.options.stage) return { nose: d.dir, throttle: 0, engines: [] };
     if (rc.target && this.options.returnGuidance) return this.applyCommand(this.returnGuidance(time, contact));
     const air = this.runtime.airVelocity(this.state, time), speed = norm(air), downward = -dot(air, up);
-    const height = Math.max(0, norm(this.state.r) - R_EARTH);
+    const height = Math.max(0, this.options.earth.height(time, this.state.r));
     let throttle = 0, engines: number[] = [];
     if (downward > 0 && rc.phase === 'coast' && height < 70000) rc.phase = 'entry';
     if (rc.phase === 'entry') {
@@ -258,7 +270,7 @@ export class RigidDebrisRuntime {
     { nose: Vec3; throttle: number; engines: number[] } | undefined {
     const d = this.debris, rc = d.recovery!, up = normalize(this.state.r), stage = this.options.stage!;
     const air = this.runtime.airVelocity(this.state, time), downward = -dot(air, up);
-    const height = Math.max(0, norm(this.state.r) - R_EARTH);
+    const height = Math.max(0, this.options.earth.height(time, this.state.r));
     let nose = coastNose, throttle = 0, engines: number[] = [];
     if ((downward > 0 || this.terminalCoast) && height < 20000) {
       const g = MU_EARTH / norm(this.state.r) ** 2;
@@ -347,7 +359,7 @@ export class RigidDebrisRuntime {
     const d = this.debris, rc = d.recovery!, stage = this.options.stage!, rg = this.options.returnGuidance!, target = rc.target!;
     const up = normalize(this.state.r);
     const air = this.runtime.airVelocity(this.state, time), downward = -dot(air, up);
-    const height = Math.max(0, norm(this.state.r) - R_EARTH);
+    const height = Math.max(0, this.options.earth.height(time, this.state.r));
     const g = MU_EARTH / norm(this.state.r) ** 2;
     const perEngine = engineThrust(stage.engine, atmosphere(height).p);
     const one = perEngine * this.health(this.centre);
@@ -388,7 +400,7 @@ export class RigidDebrisRuntime {
    */
   private aeroSteerNose(time: number, retro: Vec3): Vec3 {
     const table = this.snapshot.aero.table;
-    const up = normalize(this.state.r), height = norm(this.state.r) - R_EARTH;
+    const up = normalize(this.state.r), height = this.options.earth.height(time, this.state.r);
     const air = this.runtime.airVelocity(this.state, time), speed = norm(air);
     const atm = atmosphere(Math.max(0, height));
     const q = 0.5 * atm.rho * speed * speed;
@@ -547,7 +559,7 @@ export class RigidDebrisRuntime {
     const d = this.debris, rc = d.recovery!, stage = this.options.stage!, rg = this.options.returnGuidance!;
     const up = normalize(this.state.r);
     const air = this.runtime.airVelocity(this.state, time), speed = norm(air), downward = -dot(air, up);
-    const height = norm(this.state.r) - R_EARTH;
+    const height = this.options.earth.height(time, this.state.r);
     const retro = speed > 20 ? scale(air, -1 / speed) : up;
     const minimum = stage.engine.minThrottle ?? 1;
     const angleTo = (dir: Vec3) => Math.acos(clamp(dot(d.dir, dir), -1, 1));
@@ -637,7 +649,8 @@ export class RigidDebrisRuntime {
     if (![time, dt].every(Number.isFinite) || dt < 0) throw new RangeError('Invalid detached-body timestep');
     const d = this.debris, events: RigidDebrisEvent[] = [];
     if (!d.alive) return { events };
-    const contactNow = () => rigidContactMetrics(this.state, this.snapshot, d.visual.length, d.visual.diameter / 2, groundElevation);
+    const contactNow = (at: number) => rigidContactMetrics(this.state, this.snapshot, d.visual.length, d.visual.diameter / 2, groundElevation,
+      this.options.earth, at);
     const finish = (contact: RigidContact, contactTime: number): RigidDebrisStepResult => {
       let landed = acceptsRigidLanding(contact, this.recoveryEnabled);
       const target = d.recovery?.target, rg = this.options.returnGuidance;
@@ -693,11 +706,11 @@ export class RigidDebrisRuntime {
           horizontalSpeed: contact.horizontalSpeed, zone: zoneLabel(rc.target!), miss: Math.round(miss) } });
       return { events, contact, contactTime };
     };
-    const initialContact = contactNow();
+    const initialContact = contactNow(time);
     if (initialContact.clearance <= 0) return finish(initialContact, time);
     let elapsed = 0;
     while (elapsed < dt - 1e-12 && d.alive) {
-      const at = time + elapsed, contact = contactNow(), command = this.guidance(at, contact);
+      const at = time + elapsed, contact = contactNow(at), command = this.guidance(at, contact);
       if (this.raised.length) { events.push(...this.raised); this.raised = []; }
       let h = Math.min(0.01, dt - elapsed);
       const rc = d.recovery;
@@ -707,7 +720,7 @@ export class RigidDebrisRuntime {
         h = Math.min(h, usable / rc.mdot);
       }
       if (!(h > 0)) throw new RangeError('Detached body integration made no progress');
-      const pressure = atmosphere(norm(this.state.r) - R_EARTH).p;
+      const pressure = atmosphere(this.options.earth.height(at, this.state.r)).p;
       // A targeted stage turns round and boosts back on its engines' gimbals
       // and keeps its cold gas for the coast that follows.
       const engineTurn = !!rc?.target && (rc.phase === 'flip' || rc.phase === 'boostback');
@@ -724,7 +737,7 @@ export class RigidDebrisRuntime {
       // Preserve numerical status from the actual integration, including any
       // out-of-envelope aero continuation and actuator saturation.
       d.rigid = result.telemetry;
-      const nextContact = contactNow();
+      const nextContact = contactNow(time + elapsed);
       const tower = rc?.target?.kind === 'tower' && !rc.catchPassed && this.options.returnGuidance ? rc.target : undefined;
       if (tower && nextContact.tailClearance - (tower.catchHeight ?? 0) <= 0) {
         const miss = distanceFromTarget(this.state.r, tower, this.options.returnGuidance!.earth, time + elapsed);

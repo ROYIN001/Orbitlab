@@ -107,7 +107,7 @@ import { FramesView } from './render/frames';
 import { EscapeView } from './render/escape';
 import { crewViewSize } from './render/cosmonaut';
 import { drawnFrame, onDrawnSphere, onEllipsoid } from './render/datum';
-import { geodeticHeight } from './physics/geodesy';
+import { geodeticFromEcef } from './astro/base/geodesy';
 import { StationView } from './render/station';
 import { apolloViewSize, buildAscentStage, buildCsm, buildDescentStage, CSM_LENGTH, LM_HEIGHT } from './render/apollo';
 import { PORTS, TARGET_OFFSET, targetOffset } from './physics/rendezvous/ports';
@@ -2494,7 +2494,7 @@ class App {
     // ω × r with ω along +z, as `groundSpeed` does for the vehicle
     const vx = d.v.x + OMEGA_EARTH * d.r.y, vy = d.v.y - OMEGA_EARTH * d.r.x;
     // C01: Vostok-1's pilot, like the sphere, flies on WGS-84 heights
-    const h = this.shown && onEllipsoid(this.shown) ? geodeticHeight(d.r) : r - R_EARTH;
+    const h = this.shown && onEllipsoid(this.shown) ? geodeticFromEcef(d.r).h : r - R_EARTH;
     return { altitude: Math.max(0, h - this.sim.groundElevation(d.r)), speed: d.alive ? Math.hypot(vx, vy, d.v.z) : 0 };
   }
 

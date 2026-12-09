@@ -525,8 +525,9 @@ export class ApolloFlight {
     if (norm(rel.r) < APOLLO11.siteRadius) {
       this.sim.event('evt.impact', 'fail', { speed: Math.round(norm(rel.v)) });
       this.sim.destroy();
-    } else if (norm(s.r) - R_EARTH < 80e3) {
-      this.sim.event('evt.stackReentry', 'fail', { alt: Math.round((norm(s.r) - R_EARTH) / 1000) });
+    } else if (this.sim.earth.height(s.t, s.r) < 80e3) {
+      // a point's height above WGS-84 (plan S20-WL, group (b))
+      this.sim.event('evt.stackReentry', 'fail', { alt: Math.round(this.sim.earth.height(s.t, s.r) / 1000) });
       s.status = 'failed';
       s.note = 'reentry';
     }
@@ -1233,8 +1234,9 @@ export class ApolloFlight {
     // the service module on its own arc, until it breaks up in the air (MR §7.6)
     if (this.serviceModule) {
       const n = rk4Step(s.t, this.serviceModule, dt, (t, r, v) => add(add(gravityJ2(r), lunisolar(jd0, t, r)),
-        norm(r) - R_EARTH < EI_ALT ? cmAerodynamics(r, v, 0, SM_MASS, 0) : v3()));
-      this.serviceModule = norm(n.r) - R_EARTH > SM_BREAKUP ? { r: n.r, v: n.v } : undefined;
+        sim.earth.height(t, r) < EI_ALT ? cmAerodynamics(r, v, 0, SM_MASS, 0) : v3()));
+      // the module's air and its break-up at its height above WGS-84 (group (b), as switch W made them)
+      this.serviceModule = sim.earth.height(s.t + dt, n.r) > SM_BREAKUP ? { r: n.r, v: n.v } : undefined;
     }
     if (this.phase === 'cmSeparated') {
       const n = rk4Step(s.t, { r: s.r, v: s.v }, dt, (t, r) => add(gravityJ2(r), lunisolar(jd0, t, r)));
@@ -1252,8 +1254,8 @@ export class ApolloFlight {
       }
       return;
     }
-    // the drogues below 24,000 ft, the mains below 10,000 ft
-    const alt = norm(s.r) - R_EARTH, sp = APOLLO11.splashdown;
+    // the drogues below 24,000 ft, the mains below 10,000 ft (above WGS-84, as the air: group (b))
+    const alt = sim.earth.height(s.t, s.r), sp = APOLLO11.splashdown;
     if (this.phase === 'entry' && alt <= CHUTES.drogueAlt) {
       this.phase = 'drogues'; s.note = 'drogues'; this.chuteAt.drogue = s.t;
       vehicle.payloadMass = sp.drogueMass;
@@ -1277,7 +1279,7 @@ export class ApolloFlight {
     s.mass = vehicle.totalMass();
     this.entryState = { bank: (bank * 180) / Math.PI, load, maxLoad: Math.max(this.entryState.maxLoad, load), drogue, main };
     this.cmState(load);
-    if (norm(s.r) - R_EARTH <= 0) this.splashdown();
+    if (this.sim.earth.height(s.t, s.r) <= 0) this.splashdown();
   }
 
   /**
@@ -1309,7 +1311,8 @@ export class ApolloFlight {
   /** In the water: at sea level, turning with the Earth from here on, the flight landed. */
   private splashdown(): void {
     const s = this.sim.state, jd = this.jd0 + s.t / 86400, p = earthFixed(s.r, jd), a = APOLLO11.splashdown;
-    s.r = scale(normalize(s.r), R_EARTH);
+    // at sea level on WGS-84 (group (b), as switch W made it)
+    s.r = scale(s.r, 1 - this.sim.earth.height(s.t, s.r) / norm(s.r));
     s.v = cross(v3(0, 0, OMEGA_EARTH), s.r);
     this.splash = { lat: p.lat / DEG, lon: p.lon / DEG, t: s.t };
     this.phase = 'splashdown';

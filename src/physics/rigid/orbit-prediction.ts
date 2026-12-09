@@ -9,6 +9,7 @@
 import { MU_EARTH, R_EARTH } from '../constants';
 import { gravityJ2 } from '../gravity';
 import { rk4Step, type PointState } from '../integrator';
+import { geodeticFromEcef } from '../../astro/base/geodesy';
 import { dot, norm, normalize, scale, type Vec3 } from '../vec3';
 
 export type ApsisKind = 'apoapsis' | 'periapsis';
@@ -36,9 +37,14 @@ const finiteVector = (v: Vec3) => [v.x, v.y, v.z].every(Number.isFinite);
 const copy = (state: PointState): PointState => ({ r: { ...state.r }, v: { ...state.v } });
 const radialSpeed = (state: PointState) => dot(state.r, state.v) / norm(state.r);
 const step = (state: PointState, dt: number) => rk4Step(0, state, dt, (_t, r) => gravityJ2(r));
+/**
+ * Above the ground: the height above the WGS-84 ellipsoid (plan S20-WL, group (b)), by the base's geodesy with no
+ * turn until group (c) gives the coast its `earth` (the two differ by up to about 2 cm through the pole).
+ */
+const aboveGround = (r: Vec3) => geodeticFromEcef(r).h > 0;
 
 function checkedStep(state: PointState, options: J2CoastOptions): number {
-  if (!finiteVector(state.r) || !finiteVector(state.v) || !(norm(state.r) > R_EARTH)) throw new RangeError('Coast forecast requires a finite state above the surface');
+  if (!finiteVector(state.r) || !finiteVector(state.v) || !aboveGround(state.r)) throw new RangeError('Coast forecast requires a finite state above the surface');
   const dt = options.stepS ?? 10;
   if (!Number.isFinite(dt) || !(dt > 0) || dt > 60) throw new RangeError('Coast forecast step must be in (0, 60] seconds');
   return dt;
@@ -50,7 +56,7 @@ function checkedDuration(duration: number, dt: number): void {
   }
 }
 
-/** A null result means the ballistic path intersects the spherical surface. */
+/** A null result means the ballistic path meets the ground (the WGS-84 ellipsoid). */
 export function propagateJ2Coast(initial: PointState, durationS: number, options: J2CoastOptions = {}): PointState | null {
   const dt = checkedStep(initial, options);
   checkedDuration(durationS, dt);
@@ -58,7 +64,7 @@ export function propagateJ2Coast(initial: PointState, durationS: number, options
   for (let time = 0; time < durationS;) {
     const h = Math.min(dt, durationS - time);
     state = step(state, h);
-    if (!(norm(state.r) > R_EARTH)) return null;
+    if (!aboveGround(state.r)) return null;
     time += h;
   }
   return state;
@@ -87,7 +93,7 @@ export function nextJ2Apsis(initial: PointState, kind: ApsisKind, options: J2Aps
   let armed = sign * radial > 1e-7;
   for (let time = 0; time < duration;) {
     const h = Math.min(dt, duration - time), after = step(state, h);
-    if (!(norm(after.r) > R_EARTH)) return null;
+    if (!aboveGround(after.r)) return null;
     const afterRadial = radialSpeed(after);
     if (armed && sign * radial > 0 && sign * afterRadial <= 0) {
       let low = 0, high = h;
@@ -139,7 +145,7 @@ export function physicalApsides(initial: PointState, options: J2CoastOptions = {
   let low = { radius: norm(state.r), before: state, beforeTime: 0, time: 0 }, high = low;
   for (let time = 0; time < period;) {
     const h = Math.min(dt, period - time), after = step(state, h), radius = norm(after.r);
-    if (!(radius > R_EARTH)) return null;
+    if (!aboveGround(after.r)) return null;
     if (radius < low.radius) low = { radius, before: state, beforeTime: time, time: time + h };
     if (radius > high.radius) high = { radius, before: state, beforeTime: time, time: time + h };
     state = after; time += h;

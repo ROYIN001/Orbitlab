@@ -37,7 +37,7 @@ import { fmtTime } from './hud';
 import { eventLabel } from './phase';
 import { localizeEventParams, stageNameByLabel } from './names';
 import { OMEGA_EARTH, R_EARTH, DEG, RAD } from '../physics/constants';
-import { geodeticHeight } from '../physics/geodesy';
+import { ecefFromGeodetic, geodeticFromEcef } from '../astro/base/geodesy';
 import { onEllipsoid } from '../render/datum';
 import { VOSTOK_IM } from '../physics/sim/module-entry';
 import { buildTelemetryCsv, telemetryCsvFilename } from './csv';
@@ -71,7 +71,7 @@ const WGS84_BODIES: ReadonlySet<string> = new Set(['instrumentModule', 'hatch', 
  */
 export function debrisRowAltitude(d: Pick<Debris, 'r' | 'visual'>, frame: Pick<VisualFrame, 'abort'> | null): { km: number; wgs84: boolean } {
   const wgs84 = !!frame && onEllipsoid(frame) && WGS84_BODIES.has(d.visual.kind);
-  return { km: Math.max(0, (wgs84 ? geodeticHeight(d.r) : Math.hypot(d.r.x, d.r.y, d.r.z) - R_EARTH) / 1000), wgs84 };
+  return { km: Math.max(0, (wgs84 ? geodeticFromEcef(d.r).h : Math.hypot(d.r.x, d.r.y, d.r.z) - R_EARTH) / 1000), wgs84 };
 }
 
 // --- P05: two more charts, only for a flight that modelled the flexible body
@@ -770,7 +770,9 @@ export class TelemetryPanel {
     // Δv budget — the frame's own loss book-keeping, so it rewinds.
     const L = view.state.losses;
     const site = view.site;
-    const vRot = OMEGA_EARTH * R_EARTH * Math.cos(site.latitude * DEG);
+    // the pad's speed on the turning Earth: ω times its distance from the axis, the pad on WGS-84 (group (b))
+    const padEcef = ecefFromGeodetic(site.latitude * DEG, 0, site.altitude);
+    const vRot = OMEGA_EARTH * Math.hypot(padEcef.x, padEcef.y);
     this.beginRows(this.losses);
     this.row(this.losses, t('tel.loss.thrust'), `${L.dvThrust.toFixed(0)} m/s`);
     this.row(this.losses, t('tel.loss.gravity'), `${L.gravity.toFixed(0)} m/s`);
@@ -809,7 +811,7 @@ export class TelemetryPanel {
       any = true;
       // above WGS-84, as the rest of Vostok's return is measured: over the steppe at 51° N the 6,378 km sphere
       // lies some 11 km above the ground
-      const h = Math.max(0, geodeticHeight(d.r) / 1000);
+      const h = Math.max(0, geodeticFromEcef(d.r).h / 1000);
       const c = d.crew;
       const st = c.phase === 'landed' || !d.alive ? t('tel.crew.landed')
         : c.phase === 'main' ? t(c.reserve > 0 ? 'tel.crew.mainReserve' : 'tel.crew.main')

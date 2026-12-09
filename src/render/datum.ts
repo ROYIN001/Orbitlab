@@ -16,7 +16,7 @@
  */
 import type { VisualFrame } from '../physics/frame';
 import { R_EARTH } from '../physics/constants';
-import { geodeticHeight } from '../physics/geodesy';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 import { MERCURY_CAPSULE, SOYUZ_DESCENT, VOSTOK_CAPSULE, type DescentCapsule } from '../physics/rigid/escape';
 import { dot, norm, scale, type Vec3 } from '../physics/vec3';
 import { quatRotate } from '../physics/rigid/math';
@@ -32,7 +32,7 @@ export function onEllipsoid(frame: Pick<VisualFrame, 'abort'>): boolean {
 /** A position at its WGS-84 height over the drawn sphere, on the same radius. */
 export function onDrawnSphere(r: Vec3): Vec3 {
   const n = norm(r);
-  return n > 1 ? scale(r, (R_EARTH + geodeticHeight(r)) / n) : r;
+  return n > 1 ? scale(r, (R_EARTH + geodeticFromEcef(r).h) / n) : r;
 }
 
 /**

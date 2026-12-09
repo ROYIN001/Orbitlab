@@ -13,7 +13,10 @@ import {
   circularSpeed, visViva, inertialLaunchAzimuth, rotatingLaunchAzimuth, inclinationForRotatingAzimuth,
   sunSyncInclination, raanFromLaunch, julianDate, sunRightAscension, nodalPrecessionRate, wrap2pi, wrapPi,
 } from './orbital';
-import { flightEarth, defaultEarthData, type EarthData } from './flight-earth';
+// The orbit plane passes through the pad and the Earth's centre, so its geometry (the corridor's reach, the launch
+// direction, the plan's azimuth and node, the windows) reads the pad's geocentric latitude, `padPlaneLatitude`, the
+// pad standing on WGS-84 at its geodetic one (plan S20-WL, group (b), as switch W made it: 0.19° apart at 45°).
+import { flightEarth, defaultEarthData, padPlaneLatitude, type EarthData } from './flight-earth';
 
 export interface ResolvedTarget {
   perigee: number;
@@ -268,7 +271,7 @@ export function azimuthInWindow(site: SiteExtra, azRad: number): boolean {
  * plane beyond it may still be flown with a dogleg (`launchDirection`).
  */
 export function corridorReach(site: SiteExtra): { lo: number; hi: number } {
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const atMin = inclinationForRotatingAzimuth(lat, site.azimuthMin * DEG, CORRIDOR_REFERENCE_SPEED);
   const atMax = inclinationForRotatingAzimuth(lat, site.azimuthMax * DEG, CORRIDOR_REFERENCE_SPEED);
   return {
@@ -357,7 +360,7 @@ export interface LaunchDirection {
  *   window.
  */
 export function launchDirection(site: SiteExtra, inc: number, vOrbit = CORRIDOR_REFERENCE_SPEED, descending?: boolean): LaunchDirection {
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const customary = descending ?? (inc > 75 * DEG ? site.descendingForPolar : false);
   const solution = (descending: boolean) => {
     const azimuth = rotatingLaunchAzimuth(lat, inc, vOrbit, descending);
@@ -1033,7 +1036,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const { inc: ascentInclination } = ascentInclinationFor(target, site);
   const direction = launchDirection(site, ascentInclination, undefined, cfg.orbit.descending);
   const descending = direction.descending;
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const parkingOverride = cfg.guidance.parkingAltitude > 0 ? cfg.guidance.parkingAltitude : 0;
   const azimuthInertial = cfg.orbit.flightAzimuth !== undefined ? cfg.orbit.flightAzimuth * DEG
     : inertialLaunchAzimuth(lat, ascentInclination, descending) ?? Math.PI / 2;
@@ -1212,7 +1215,7 @@ export interface LaunchWindow {
  * matches the target RAAN. Returns an empty list when RAAN is unconstrained.
  */
 export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4, data: EarthData = defaultEarthData()): LaunchWindow[] {
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const lon = site.longitude * DEG;
   const t0 = resolveTarget(orbit, site, from);
   if (t0.raan === null) return [];

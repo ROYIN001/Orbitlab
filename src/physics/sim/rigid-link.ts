@@ -16,7 +16,7 @@ import { propagateJ2Coast } from '../rigid/orbit-prediction';
 import type { RigidState } from '../rigid/integrator';
 import type { RigidTelemetry } from '../rigid/telemetry';
 import { BURN_PREORIENT_TIME } from './constants';
-import { groundPositionEci, groundVelocityEci } from '../orbital';
+import { groundPointEci, groundVelocityEci } from '../orbital';
 import type { StageState } from '../vehicle';
 import type { Simulation } from '../simulation';
 
@@ -58,7 +58,8 @@ export class RigidLink {
 
   /** Fixed launch-plane roll reference; independent from camera/render frames. */
   rigidSide(): Vec3 {
-    const up = normalize(groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.earth.angle(0)));
+    // the pad on WGS-84 at T+0 (group (b)); its radial "up" stays the roll reference until group (e)
+    const up = normalize(groundPointEci(this.sim.earth, 0, this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude));
     const east = normalize(cross(v3(0, 0, 1), up));
     const north = normalize(cross(up, east));
     const heading = add(scale(east, Math.sin(this.sim.plan.azimuthRotating)), scale(north, Math.cos(this.sim.plan.azimuthRotating)));
@@ -71,8 +72,10 @@ export class RigidLink {
     const snapshot = buildRigidVehicle(this.sim.vehicle, { pressure: atmosphere(s.altitude).p,
       payloadDiameter: this.sim.satellite.size ? Math.max(this.sim.satellite.size.width, this.sim.satellite.size.depth) : undefined, payloadLength: this.sim.satellite.size?.height,
       coreThrottle: s.coreThrottle, boosterThrottle: s.boosterThrottle, time: s.t, rcsConsumedKgByStage: runtime.consumed });
-    const pad = groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.earth.angle(s.t));
-    const attitudeQ = targetAttitude(normalize(pad), this.rigidSide());
+    const pad = groundPointEci(this.sim.earth, s.t, this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude);
+    // The pad is level (plan S20-WL, group (b), after the parked re-baseline's 52a2521): the stack stands on the
+    // plumb line, the WGS-84 normal (`earth.vertical`, 0.19° from the radius at 45°), its base flat on the ground.
+    const attitudeQ = targetAttitude(this.sim.earth.vertical(s.t, pad), this.rigidSide());
     s.r = add(pad, quatRotate(attitudeQ, snapshot.cg));
     s.v = groundVelocityEci(s.r);
     const rigid = { r: s.r, v: s.v, attitudeQ, omegaBody: quatInverseRotate(attitudeQ, v3(0, 0, OMEGA_EARTH)) };

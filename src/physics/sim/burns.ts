@@ -112,7 +112,7 @@ export class BurnSequencer {
    */
   extremesOf(el: OrbitalElements): OrbitalElements {
     const s = this.sim.state;
-    const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, norm(s.r) - R_EARTH)).p, s.mass);
+    const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
     const apsides = physicalApsides({ r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v });
     return apsides ? { ...el, ...apsides } : el;
   }

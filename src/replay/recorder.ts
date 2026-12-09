@@ -84,8 +84,8 @@ const RETRO_EVENT_WINDOW_S = 30;
 import { quatRotate } from '../physics/rigid/math';
 import type { RigidTelemetry } from '../physics/rigid/telemetry';
 import type { AbortState } from '../physics/sim/types';
-import { norm, type Vec3 } from '../physics/vec3';
-import { R_EARTH } from '../physics/constants';
+import type { Vec3 } from '../physics/vec3';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 
 /** Altitude below which a coast is still an atmospheric one, m. */
 const ATMOSPHERIC_CEILING = 140e3;
@@ -156,18 +156,20 @@ const MAX_COAST_GAP = 600;
 const FALLING_INTERVAL = 5;
 /**
  * The air a falling body is drawn through, m: within `FALLING_HALF` of
- * `FALLING_MID` from the Earth's centre, 10 to 100 km up. Above 100 km drag has
+ * `FALLING_MID` above the WGS-84 ellipsoid, 10 to 100 km up, where the
+ * flight's air and ground are (plan S20-WL, group (b); the base's height with
+ * no turn: the recorder holds frames, not the flight's Earth). Above 100 km drag has
  * yet to bend its path. Below 10 km it is close to its terminal speed, and the
  * cubic draws it within 10 m 30 s apart. A fairing or a module's shell spends
  * most of its fall there: counted, it cost six-DOF Vostok-1 77 frames more, past
  * the 101 MB its recording is sized for (tests/heavy/vostok1-recording.test.ts).
  */
-const FALLING_MID = R_EARTH + 55e3;
+const FALLING_MID = 55e3;
 const FALLING_HALF = 45e3;
 
 /** A spent body alive between 10 and 100 km up, falling through the air (`FALLING_INTERVAL`). */
 const falling = (debris: readonly { alive: boolean; r: Vec3 }[]): boolean =>
-  debris.some((d) => d.alive && Math.abs(norm(d.r) - FALLING_MID) < FALLING_HALF);
+  debris.some((d) => d.alive && Math.abs(geodeticFromEcef(d.r).h - FALLING_MID) < FALLING_HALF);
 
 /** What the cadence reads: a frame and the simulation's state carry the same fields. */
 type Cadence = Pick<VisualFrame, 'status' | 't' | 'altitude' | 'nextBurnTime' | 'rendezvous' | 'thrust' | 'abort'>;

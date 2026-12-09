@@ -2,12 +2,13 @@
  * A body falling through the air on its own, its heights read on the WGS-84
  * ellipsoid as the return it came from reads them (C01: Vostok-1's
  * instrument module and its pieces, the hatch, the seat and Gagarin;
- * src/physics/geodesy.ts): a point mass under J2 gravity and its drag, by
+ * src/astro/base/geodesy.ts, with no turn until group (c) gives the debris
+ * environment its `earth`): a point mass under J2 gravity and its drag, by
  * RK4, and its contact with the ground found within the step.
  */
 import { atmosphere } from '../atmosphere';
 import { OMEGA_EARTH, RAD } from '../constants';
-import { geodetic, geodeticHeight } from '../geodesy';
+import { geodeticFromEcef } from '../../astro/base/geodesy';
 import { gravityJ2 } from '../gravity';
 import { rk4Step, type PointState } from '../integrator';
 import { eciToLatLon } from '../orbital';
@@ -24,7 +25,7 @@ export function airVelocity(r: Vec3, v: Vec3, wind: Vec3): Vec3 {
 
 /** Height above the ground under a point, m: above WGS-84, less the ground's own height. */
 export function heightAboveGround(r: Vec3, env: DebrisEnvironment): number {
-  return geodeticHeight(r) - env.groundElevation(r);
+  return geodeticFromEcef(r).h - env.groundElevation(r);
 }
 
 /**
@@ -34,7 +35,7 @@ export function heightAboveGround(r: Vec3, env: DebrisEnvironment): number {
  */
 export function fallStep(s: PointState, t: number, h: number, mass: number, cda: (t: number, mach: number) => number, wind: Vec3): PointState {
   return rk4Step(t, s, h, (tt, r, v) => {
-    const a = gravityJ2(r), alt = geodeticHeight(r);
+    const a = gravityJ2(r), alt = geodeticFromEcef(r).h;
     if (alt > 1000e3) return a;
     const atm = atmosphere(Math.max(0, alt));
     const air = airVelocity(r, v, wind), speed = norm(air);
@@ -62,7 +63,7 @@ export function fallStepToGround(s: PointState, t: number, h: number, mass: numb
 
 /** Where a body is, geodetic latitude and longitude, degrees, at mission time `t`. */
 export function placeOf(r: Vec3, t: number, env: DebrisEnvironment): { lat: number; lon: number } {
-  return { lat: geodetic(r.x, r.y, r.z).lat * RAD, lon: eciToLatLon(r, env.theta(t)).lon * RAD };
+  return { lat: geodeticFromEcef(r).lat * RAD, lon: eciToLatLon(r, env.theta(t)).lon * RAD };
 }
 
 /**

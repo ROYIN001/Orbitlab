@@ -284,7 +284,7 @@ export class ShipDescent {
     if (!s.rigid || !snapshot) return s.altitude - surface;
     // The engines' end of the ship, which is what meets the water upright.
     const base = add(s.r, quatRotate(s.rigid.attitudeQ, sub(snapshot.activeBase, snapshot.cg)));
-    return norm(base) - R_EARTH - surface;
+    return this.sim.earth.height(s.t, base) - surface;
   }
 
   /**
@@ -415,9 +415,10 @@ export class ShipDescent {
     return { nose: normalize(aThrust), belly: null, throttle, slewRate: 15 * DEG };
   }
 
-  /** Aerodynamic acceleration of the point-mass ship flying nose along `dir`, m/s² (ECI). */
-  aeroAcceleration(r: Vec3, v: Vec3, dir: Vec3, mass: number): Vec3 {
-    const alt = norm(r) - R_EARTH;
+  /** Aerodynamic acceleration of the point-mass ship flying nose along `dir` at flight time `t`, m/s² (ECI): the air
+   * at the height above WGS-84 (group (b)). */
+  aeroAcceleration(r: Vec3, v: Vec3, dir: Vec3, mass: number, t: number): Vec3 {
+    const alt = this.sim.earth.height(t, r);
     if (!(alt < 1000e3)) return v3();
     const atm = atmosphere(alt);
     return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, stillAirVelocity(r, v), atm.rho, atm.a), 1 / Math.max(1, mass));
@@ -432,7 +433,7 @@ export class ShipDescent {
       let a = gravity(r);
       const m = Math.max(1, mass0 - mdot * (t - t0));
       if (thrustAccel > 0) a = add(a, scale(dir, thrustAccel * mass0 / m));
-      return add(a, this.aeroAcceleration(r, v, dir, m));
+      return add(a, this.aeroAcceleration(r, v, dir, m, t));
     };
   }
 

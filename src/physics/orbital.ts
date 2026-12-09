@@ -5,6 +5,9 @@
  */
 import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG, TWO_PI } from './constants';
 import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize } from './vec3';
+import { ecefFromGeodetic, geodeticFromEcef } from '../astro/base/geodesy';
+import { matVec } from '../astro/base/frames';
+import type { FlightEarth } from './flight-earth';
 
 export interface OrbitalElements {
   /** semi-major axis, m (negative for hyperbolic) */
@@ -235,11 +238,36 @@ export function gmst(jd: number): number {
   return wrap2pi(s * DEG);
 }
 
-/** ECI position of a ground point (geodetic-ish spherical model). */
+/**
+ * ECI position of a ground point on the 6,378.137 km sphere, its latitude taken
+ * as geocentric. The flight no longer reads it (plan S20-WL, group (b): the
+ * ground is the WGS-84 ellipsoid, `groundPointEci`); a test still imports it,
+ * and it goes with Task 4's deletions.
+ */
 export function groundPositionEci(latRad: number, lonRad: number, altM: number, theta: number): Vec3 {
   const R = R_EARTH + altM;
   const lam = lonRad + theta;
   return v3(R * Math.cos(latRad) * Math.cos(lam), R * Math.cos(latRad) * Math.sin(lam), R * Math.sin(latRad));
+}
+
+/** An Earth-fixed (ITRF) point or vector in the flight's TEME at flight time `t`: `turn(t)ᵀ · p`. */
+export function fromEarthFixed(earth: FlightEarth, t: number, p: Vec3): Vec3 {
+  const m = earth.turn(t);
+  return v3(m[0] * p.x + m[3] * p.y + m[6] * p.z, m[1] * p.x + m[4] * p.y + m[7] * p.z, m[2] * p.x + m[5] * p.y + m[8] * p.z);
+}
+
+/** A TEME position in the Earth-fixed frame (ITRF) at flight time `t`: `turn(t) · r`, as `earth.height` turns it. */
+export function toEarthFixed(earth: FlightEarth, t: number, r: Vec3): Vec3 {
+  return matVec(earth.turn(t), r);
+}
+
+/**
+ * ECI (TEME) position at flight time `t` of a ground point at geodetic latitude
+ * `latRad`, longitude `lonRad` and height `h` above the WGS-84 ellipsoid (plan
+ * S20-WL, group (b)): where the flight's own turn, the pole included, puts it.
+ */
+export function groundPointEci(earth: FlightEarth, t: number, latRad: number, lonRad: number, h: number): Vec3 {
+  return fromEarthFixed(earth, t, ecefFromGeodetic(latRad, lonRad, h));
 }
 
 /** Inertial velocity of a point fixed to the rotating Earth. */
@@ -252,12 +280,16 @@ export function stillAirVelocity(r: Vec3, v: Vec3): Vec3 {
   return sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
 }
 
-/** Geographic latitude/longitude (rad) from an ECI position and sidereal angle. */
+/**
+ * Geodetic latitude, longitude (rad) and height above WGS-84 (m) from an ECI
+ * position and sidereal angle (plan S20-WL, group (b), as switch W made it):
+ * the latitude and height do not depend on the turn about the axis; the
+ * longitude is counted from the angle `theta`.
+ */
 export function eciToLatLon(r: Vec3, theta: number): { lat: number; lon: number; alt: number } {
-  const rm = norm(r);
-  const lat = Math.asin(r.z / rm);
+  const g = geodeticFromEcef(r);
   const lon = wrapPi(Math.atan2(r.y, r.x) - theta);
-  return { lat, lon, alt: rm - R_EARTH };
+  return { lat: g.lat, lon, alt: g.h };
 }
 
 /** Local East/North/Up unit vectors at an ECI position. */

@@ -21,12 +21,13 @@
  * burn: the burn is short, starts a few kilometres up nearly straight down,
  * and its divert takes out what the ballistic point and the burn disagree on.
  */
-import { MU_EARTH, OMEGA_EARTH, P0, R_EARTH } from '../constants';
+import { MU_EARTH, OMEGA_EARTH, P0 } from '../constants';
 import { type Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
 import { gravity, gravityJ2 } from '../gravity';
-import { enuFrame, groundPositionEci, stillAirVelocity } from '../orbital';
+import { enuFrame, groundPointEci, stillAirVelocity } from '../orbital';
+import { geodeticFromEcef } from '../../astro/base/geodesy';
 import type { FlightEarth } from '../flight-earth';
 
 /** A landing site fixed to the Earth. */
@@ -164,7 +165,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
   let entry: EntryState = model.entry ? s.entry ?? 'pending' : 'done';
   const accel = (rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
     let a = model.j2 ? gravityJ2(rr) : gravity(rr);
-    const alt = norm(rr) - R_EARTH;
+    const alt = geodeticFromEcef(rr).h;
     const air = stillAirVelocity(rr, vv), speed = norm(air);
     if (alt < 1000e3 && speed > 0.1) {
       const atm = atmosphere(alt);
@@ -180,7 +181,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
   const lb = model.landing;
   let landingOn = false, landingEngines = 0, landingLevel = 0;
   while (t < end) {
-    const alt = norm(r) - R_EARTH;
+    const alt = geodeticFromEcef(r).h;
     let h = alt > 20e3 ? 1 : landingOn ? 0.1 : 0.25;
     const air = stillAirVelocity(r, v), speed = norm(air);
     const falling = dot(air, r) < 0;
@@ -246,7 +247,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
     const k4v = accel(addScaled(r, k3r, h), addScaled(v, k3v, h), m2, thrust), k4r = addScaled(v, k3v, h);
     const rNext = add(r, scale(add(add(k1r, scale(k2r, 2)), add(scale(k3r, 2), k4r)), h / 6));
     const vNext = add(v, scale(add(add(k1v, scale(k2v, 2)), add(scale(k3v, 2), k4v)), h / 6));
-    const altNext = norm(rNext) - R_EARTH;
+    const altNext = geodeticFromEcef(rNext).h;
     if (altNext <= surfaceAlt) {
       // Linear in altitude across the last step.
       const f = alt > altNext ? Math.max(0, Math.min(1, (alt - surfaceAlt) / (alt - altNext))) : 1;
@@ -276,9 +277,12 @@ export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'ma
   return sub(v, cross(OMEGA, p.r));
 }
 
-/** Where the target is, in ECI, at mission time `t`: the ground turned by the flight's one Earth angle (`earth.angle`). */
+/**
+ * Where the target is, in ECI, at mission time `t`: the ground point at the target's geodetic latitude and height
+ * above the WGS-84 ellipsoid, where the flight's own turn puts it (plan S20-WL, group (b)).
+ */
 export function targetPosition(target: ReturnTarget, earth: FlightEarth, t: number): Vec3 {
-  return groundPositionEci(target.lat, target.lon, target.alt, earth.angle(t));
+  return groundPointEci(earth, t, target.lat, target.lon, target.alt);
 }
 
 /**
@@ -343,10 +347,17 @@ export function boostbackCommand(s: DescentState, model: DescentModel, target: R
  * velocity with the time to go `tgo`, `a = 6·ZEM/t² − 2·ZEV/t`, which in the
  * horizontal plane is `6·Δr/t² − 4·v/t`. The caller bounds its size by the tilt
  * the burn can afford.
+ *
+ * The horizontal plane is the target's own, square to its plumb line, the
+ * WGS-84 normal (`earth.vertical`; the parked re-baseline's `a744ea7`, plan
+ * S20-WL group (b)): a stage straight above the pad along it is over the pad.
+ * The radius's plane, which this took while the sites stood on the sphere, is
+ * 0.16° off it at the Cape and read 5.6 m of miss for a stage 2 km straight
+ * above LZ-1 (tests/recovery-return.test.ts).
  */
 export function divertAcceleration(r: Vec3, v: Vec3, target: ReturnTarget, earth: FlightEarth, t: number, tgo: number): Vec3 {
   const at = targetPosition(target, earth, t);
-  const up = normalize(r);
+  const up = earth.vertical(t, at);
   const horizontal = (x: Vec3) => sub(x, scale(up, dot(x, up)));
   const dr = horizontal(sub(at, r));
   const vGround = horizontal(sub(v, cross(OMEGA, r)));

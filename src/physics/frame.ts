@@ -32,10 +32,11 @@ import type { AscentPhase } from './guidance';
 import type { VehicleSpec } from '../types';
 import type { Vec3 } from './vec3';
 import type { ReturnTarget } from './sim/return-guidance';
-import { clone, lerp, norm, v3 } from './vec3';
+import { clone, lerp, v3 } from './vec3';
 import { propagateKepler } from './orbital';
 import { atmosphere } from './atmosphere';
-import { OMEGA_EARTH, R_EARTH } from './constants';
+import { OMEGA_EARTH } from './constants';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 import { cloneRigidTelemetry, interpolateRigidTelemetry, sameRigidConfiguration, type RigidTelemetry } from './rigid/telemetry';
 import { quatFromAxisAngle, quatRotate } from './rigid/math';
 import { cloneEom, type EomRecord } from './eom';
@@ -395,9 +396,10 @@ function debrisAnchor(sim: Simulation, d: Debris, layout: StackLayout): number {
 }
 
 /** Ambient pressure at a debris item's own altitude (a landing booster at 2 km
- *  must not draw the vacuum-expanded plume of a second stage at 200 km). */
-function debrisPressure(r: Vec3): number {
-  const alt = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z) - R_EARTH;
+ *  must not draw the vacuum-expanded plume of a second stage at 200 km): its height above WGS-84 at the flight's
+ *  time (group (b)). */
+function debrisPressure(sim: Simulation, r: Vec3): number {
+  const alt = sim.earth.height(sim.state.t, r);
   return alt > 1000e3 ? 0 : atmosphere(Math.max(0, alt)).p;
 }
 
@@ -470,7 +472,7 @@ export function captureFrame(sim: Simulation): VisualFrame {
   const debris: DebrisFrame[] = sim.debris.map((d) => ({
     rigid: cloneRigidTelemetry(d.rigid),
     id: d.id,
-    pressure: debrisPressure(d.r),
+    pressure: debrisPressure(sim, d.r),
     name: d.name,
     r: clone(d.r),
     v: clone(d.v),
@@ -789,13 +791,15 @@ function blendDebrisExtras(d: DebrisFrame, o: DebrisFrame, u: number): Pick<Debr
 }
 
 /**
- * Distance from the Earth's centre, 140 km up, above which the simulation flies
- * a coast with no air: the vehicle's on a Kepler arc (`useKepler`,
- * simulation.ts), and a spent stage counts as in orbit from it (sim/debris.ts).
- * Below it drag slows a falling body, and the two-body arc is not the path it
- * flew. A distance, not a height, so the test is one comparison.
+ * Height above WGS-84, 140 km, above which the simulation flies a coast with
+ * no air: the vehicle's on a Kepler arc (`useKepler`, simulation.ts), and a
+ * spent stage counts as in orbit from it (sim/debris.ts). Below it drag slows
+ * a falling body, and the two-body arc is not the path it flew. A height of
+ * the point, as the flight's own switches read it (group (b)); the page's
+ * frames carry no Earth, so the base's height with no turn (about 2 cm through
+ * the pole), until a later group gives the replay its `earth`.
  */
-const AIRLESS_RADIUS = R_EARTH + 140e3;
+const AIRLESS_HEIGHT = 140e3;
 
 /**
  * Interpolate between two recorded frames for a seek to mission time `time`.
@@ -925,7 +929,7 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
     }
     // out of the air at both ends
     const rigid = ownFaults(interpolateRigidTelemetry(d.rigid, other!.rigid, w)),
-      out = norm(d.r) > AIRLESS_RADIUS && norm(other!.r) > AIRLESS_RADIUS;
+      out = geodeticFromEcef(d.r).h > AIRLESS_HEIGHT && geodeticFromEcef(other!.r).h > AIRLESS_HEIGHT;
     return {
       ...d,
       rigid,

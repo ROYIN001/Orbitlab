@@ -5,6 +5,7 @@
 import type { Simulation } from '../physics/simulation';
 import { eciToLatLon, propagateKepler, sunDirectionEci, stateFromElements, elementsFromState } from '../physics/orbital';
 import { OMEGA_EARTH, RAD, DEG, R_EARTH } from '../physics/constants';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 import { t } from '../i18n';
 import { CANVAS_SANS } from './web-fonts';
 
@@ -176,8 +177,8 @@ export class OrbitalMap {
         for (let k = 0; k <= steps; k++) {
           const dt = (T * k) / steps;
           const p = propagateKepler(sim.state.r, sim.state.v, dt);
-          const alt = Math.hypot(p.r.x, p.r.y, p.r.z) - R_EARTH;
-          if (alt < 0) break;
+          // under the ground: below the WGS-84 ellipsoid (group (b); the base's height, no turn, on the display)
+          if (geodeticFromEcef(p.r).h < 0) break;
           const ll = eciToLatLon(p.r, theta + OMEGA_EARTH * dt);
           pts.push({ lat: ll.lat * RAD, lon: ll.lon * RAD });
         }

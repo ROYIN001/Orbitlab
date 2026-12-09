@@ -10,7 +10,8 @@ import type { VehicleSpec } from '../types';
 import type { VisualFrame } from '../physics/frame';
 import type { Vec3 } from '../physics/vec3';
 import { enuFrame } from '../physics/orbital';
-import { DEG, R_EARTH } from '../physics/constants';
+import { DEG } from '../physics/constants';
+import { ecefFromGeodetic, geodeticFromEcef } from '../astro/base/geodesy';
 import type { SceneManager } from './scene';
 import { buildPad, type PadBuild, type TowerReturn } from './pads';
 import { GroundSmoke, PadGlow } from './smoke';
@@ -76,10 +77,11 @@ export class LaunchPadView {
   private zAxis = new THREE.Vector3();
   /** site position in ECI, recomputed in place every frame (no allocation) */
   private siteVec: Vec3 = { x: 0, y: 0, z: 0 };
-  private cosLat: number;
-  private sinLat: number;
+  /** the pad, Earth-fixed, on the WGS-84 ellipsoid (group (b)): its distance from the axis and its height on it */
+  private padAxisDistance: number;
+  private padZ: number;
   private lonRad: number;
-  private siteRadius: number;
+  private siteAltitude: number;
   /** radius used for the shadow frustum, m */
   readonly shadowRadius: number;
 
@@ -89,10 +91,13 @@ export class LaunchPadView {
    * @param opts.dynamics the flight's physics: its wind, if any, carries the cloud
    */
   constructor(site: SiteExtra, vehicle: VehicleSpec, opts: { padId?: string; azimuth?: number; dynamics?: DynamicsConfig } = {}) {
-    this.cosLat = Math.cos(site.latitude * DEG);
-    this.sinLat = Math.sin(site.latitude * DEG);
+    // the pad where the flight stands it: at its geodetic latitude and its altitude above WGS-84 (plan S20-WL,
+    // group (b)), turned here by the frame's Earth angle; group (j) adds the pole the flight's turn includes
+    const pad = ecefFromGeodetic(site.latitude * DEG, 0, site.altitude);
+    this.padAxisDistance = Math.hypot(pad.x, pad.y);
+    this.padZ = pad.z;
     this.lonRad = site.longitude * DEG;
-    this.siteRadius = R_EARTH + site.altitude;
+    this.siteAltitude = site.altitude;
     const mat = (color: number, metal = 0.1, rough = 0.7): THREE.MeshStandardMaterial => {
       const key = `${color}|${metal}|${rough}`;
       let m = this.matCache.get(key);
@@ -197,12 +202,12 @@ export class LaunchPadView {
    */
   private siteEci(frame: VisualFrame): Vec3 {
     const out = this.siteVec;
-    // groundPositionEci(lat, lon, alt, theta), inlined so the hot path does
-    // not allocate a Vec3 per rendered frame
+    // the WGS-84 pad turned by the frame's Earth angle, inlined so the hot
+    // path does not allocate a Vec3 per rendered frame
     const lam = this.lonRad + frame.theta;
-    out.x = this.siteRadius * this.cosLat * Math.cos(lam);
-    out.y = this.siteRadius * this.cosLat * Math.sin(lam);
-    out.z = this.siteRadius * this.sinLat;
+    out.x = this.padAxisDistance * Math.cos(lam);
+    out.y = this.padAxisDistance * Math.sin(lam);
+    out.z = this.padZ;
     return out;
   }
 
@@ -217,7 +222,7 @@ export class LaunchPadView {
       if (target?.kind !== 'tower') continue;
       const anchor = d.anchor ?? 0;
       const bx = d.r.x + d.dir.x * anchor, by = d.r.y + d.dir.y * anchor, bz = d.r.z + d.dir.z * anchor;
-      return { baseHeight: Math.hypot(bx, by, bz) - this.siteRadius, catchHeight: target.catchHeight ?? 0 };
+      return { baseHeight: geodeticFromEcef({ x: bx, y: by, z: bz }).h - this.siteAltitude, catchHeight: target.catchHeight ?? 0 };
     }
     return undefined;
   }

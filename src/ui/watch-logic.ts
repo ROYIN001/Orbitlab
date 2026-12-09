@@ -17,7 +17,7 @@ import { STATIONKEEPING_M } from '../physics/sim/apollo-rendezvous';
 import type { SimEvent } from '../physics/simulation';
 import { OMEGA_EARTH } from '../physics/constants';
 import { VOSTOK_CAPSULE } from '../physics/rigid/escape';
-import { geodeticHeight } from '../physics/geodesy';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 
 export type WatchBeat =
   | 'countdown' | 'liftoff' | 'climb' | 'transonic' | 'maxQ' | 'gravityTurn' | 'boosterSep' | 'boosterSepCross' | 'boosterSepSolid'
@@ -454,7 +454,7 @@ export function crewAloft(frame: VisualFrame): DebrisFrame | null {
  * taken to be as high.
  */
 export function heightNearFlight(frame: VisualFrame, r: VisualFrame['r']): number {
-  return geodeticHeight(r) - (frame.altitude - frame.altitudeAGL);
+  return geodeticFromEcef(r).h - (frame.altitude - frame.altitudeAGL);
 }
 
 /** A stage still flying home, in the frame. */

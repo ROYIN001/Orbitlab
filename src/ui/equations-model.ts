@@ -9,6 +9,7 @@
  */
 import { G0, J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../physics/constants';
 import { atmosphere } from '../physics/atmosphere';
+import { ecefFromGeodetic } from '../astro/base/geodesy';
 import type { EomRecord } from '../physics/eom';
 import type { VisualFrame } from '../physics/frame';
 import { gravity, gravityJ2 } from '../physics/gravity';
@@ -125,7 +126,9 @@ function rocket(e: EomRecord | undefined, frame: VisualFrame, ctx: EquationConte
 function budget(e: EomRecord | undefined, frame: VisualFrame, ctx: EquationContext): Equation {
   if (!frame.liftoff) return none('budget', 'eq.none.prelaunch');
   const losses = e?.losses ?? frame.losses, speed = e?.speedEnd ?? frame.speed;
-  const v0 = OMEGA_EARTH * (R_EARTH + ctx.siteAltitudeM) * Math.cos(ctx.siteLatitudeDeg * Math.PI / 180);
+  // the pad's speed on the turning Earth: ω times its distance from the axis, the pad on WGS-84 (group (b))
+  const pad = ecefFromGeodetic(ctx.siteLatitudeDeg * Math.PI / 180, 0, ctx.siteAltitudeM);
+  const v0 = OMEGA_EARTH * Math.hypot(pad.x, pad.y);
   const net = losses.dvThrust - losses.gravity - losses.drag - losses.steering;
   const values = { ideal: losses.dvThrust, gravity: losses.gravity, drag: losses.drag, steering: losses.steering, net, v0, speed, gain: speed - v0 };
   if (frame.status !== 'ascent' || !e) return { id: 'budget', available: true, values, note: 'eq.note.budgetFrozen' };
