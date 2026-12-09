@@ -170,7 +170,7 @@ export class DebrisTracker {
       groundElevation: (r) => sim.groundElevation(r),
       // the bodies that fly themselves are those a return lets go of (C01: Vostok-1's), in its air
       wind: (r, t) => sim.escape.windAt(r, t),
-      theta: (t) => sim.plan.gmst0 + OMEGA_EARTH * t,
+      theta: (t) => sim.earth.angle(t),
       nextId: () => sim.nextDebrisId(),
     };
   }
@@ -230,7 +230,7 @@ export class DebrisTracker {
     const runtime = createRigidDebris(d, body, this.sim.cfg.dynamics!, parent,
       { stage: asStage, vehicleId: vehicleDataId(this.sim.vehicleSpec), consumed: this.sim.rigidRuntime!.consumed, engineFraction,
         withoutRcs: booster || undefined,
-        returnGuidance: rc?.target ? { gmst0: this.sim.plan.gmst0, model: this.descentModel(d),
+        returnGuidance: rc?.target ? { earth: this.sim.earth, model: this.descentModel(d),
           entryTargetSpeed: entrySpeedOf(rc) } : undefined,
         runtimeOptions: { massFlowModel: this.sim.rigidRuntime!.massFlowModel,
           controlGains: rc?.target ? RETURN_CONTROL_GAINS : this.sim.rigidRuntime!.controlGains, fuelAwareCoast: !!rc?.target || undefined,
@@ -336,7 +336,7 @@ export class DebrisTracker {
    */
   planReturn(d: Debris, mode: TargetedRecovery): void {
     const rc = d.recovery!;
-    const theta = this.sim.plan.gmst0 + OMEGA_EARTH * this.sim.state.t;
+    const theta = this.sim.earth.angle(this.sim.state.t);
     if (mode.kind === 'landingZone') {
       const zone = landingZoneById(mode.zoneId);
       const lat = zone.latitude * DEG, lon = zone.longitude * DEG;
@@ -351,8 +351,9 @@ export class DebrisTracker {
     const surface = 0;
     const p = predictDescent({ r: d.r, v: d.v, t: this.sim.state.t, mass: d.mass, propellant: rc.propellant },
       { ...this.descentModel(d) }, surface);
-    const ll = eciToLatLon(p.r, this.sim.plan.gmst0 + OMEGA_EARTH * p.t);
-    const alt = this.sim.groundElevation(groundPositionEci(ll.lat, ll.lon, 0, this.sim.plan.gmst0 + OMEGA_EARTH * p.t));
+    const thetaLanding = this.sim.earth.angle(p.t);
+    const ll = eciToLatLon(p.r, thetaLanding);
+    const alt = this.sim.groundElevation(groundPositionEci(ll.lat, ll.lon, 0, thetaLanding));
     rc.target = { kind: 'droneShip', id: 'droneShip', lat: ll.lat, lon: ll.lon, alt, radius: DRONE_SHIP_RADIUS };
     // A rigid stage with no cold gas left cannot turn during its coast; it
     // turns on its centre engine first (rigid/debris-runtime.ts), and the
@@ -403,7 +404,7 @@ export class DebrisTracker {
     const rc = d.recovery!;
     const memo = rc.guidance;
     if (memo && t - memo.t < every - 1e-9) return memo;
-    const c = boostbackCommand(this.descentState(d, t), this.descentModel(d), rc.target!, this.sim.plan.gmst0);
+    const c = boostbackCommand(this.descentState(d, t), this.descentModel(d), rc.target!, this.sim.earth);
     rc.guidance = { t, dir: c.dir, dvNeeded: c.dvNeeded, miss: c.miss, trim: memo?.trim ?? false, lateral: memo?.lateral };
     return rc.guidance;
   }
@@ -415,7 +416,7 @@ export class DebrisTracker {
    * its guidance wants it to.
    */
   private stepReturning(d: Debris, dt: number): void {
-    const rc = d.recovery!, target = rc.target!, sim = this.sim, gmst0 = sim.plan.gmst0;
+    const rc = d.recovery!, target = rc.target!, sim = this.sim, earth = sim.earth;
     const omega = v3(0, 0, OMEGA_EARTH);
     let t = sim.state.t - dt, remaining = dt;
     while (remaining > 1e-9 && d.alive) {
@@ -528,7 +529,7 @@ export class DebrisTracker {
             const vTouch = touchSpeed(target);
             const aV = gLocal + Math.max(0, vDown * vDown - vTouch ** 2) / (2 * hAgl);
             const tgo = (2 * hAgl) / Math.max(1, vDown + vTouch);
-            const aH = landingDivert(d.r, d.v, target, gmst0, t, tgo, aV, LANDING_MAX_TILT);
+            const aH = landingDivert(d.r, d.v, target, earth, t, tgo, aV, LANDING_MAX_TILT);
             const aCmd = add(scale(up, aV), aH);
             const want = (d.mass * norm(aCmd)) / Math.max(1, T);
             dir = normalize(aCmd);
@@ -569,7 +570,7 @@ export class DebrisTracker {
    */
   private catchAttempt(d: Debris, t: number): void {
     const rc = d.recovery!, target = rc.target!;
-    const miss = distanceFromTarget(d.r, target, this.sim.plan.gmst0, t);
+    const miss = distanceFromTarget(d.r, target, this.sim.earth, t);
     if (miss > target.radius) { rc.catchPassed = true; return; }
     const up = normalize(d.r);
     const ground = sub(d.v, cross(v3(0, 0, OMEGA_EARTH), d.r));
@@ -584,7 +585,7 @@ export class DebrisTracker {
     d.restT = t;
     rc.burning = false;
     rc.missDistance = miss;
-    const ll = eciToLatLon(d.r, this.sim.plan.gmst0 + OMEGA_EARTH * t);
+    const ll = eciToLatLon(d.r, this.sim.earth.angle(t));
     d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
     d.outcome = caught ? 'landed' : 'impact';
     rc.landed = caught;
@@ -600,11 +601,11 @@ export class DebrisTracker {
     d.alive = false;
     d.restT = t;
     rc.burning = false;
-    const theta = this.sim.plan.gmst0 + OMEGA_EARTH * t;
+    const theta = this.sim.earth.angle(t);
     const ll = eciToLatLon(d.r, theta);
     d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
     const speed = norm(sub(d.v, cross(v3(0, 0, OMEGA_EARTH), d.r)));
-    const miss = distanceFromTarget(d.r, target, this.sim.plan.gmst0, t);
+    const miss = distanceFromTarget(d.r, target, this.sim.earth, t);
     rc.missDistance = miss;
     const at = { lat: +d.impact.lat.toFixed(2), lon: +d.impact.lon.toFixed(2) };
     // A booster without legs, meant for a tower's arms, does not land on the ground.

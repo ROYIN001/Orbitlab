@@ -4604,6 +4604,7 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'lesson.check.build.unknown': 'Версия Orbitlab, в которой выполнен полёт, не записана.',
   'lesson.check.build.same': 'Выполнен в этой версии Orbitlab.',
   'lesson.check.build.other': 'Выполнен в другой версии Orbitlab ({build}).',
+  'recheck.dataDiffers': 'Данные, с которыми летит эта версия (ориентация Земли и активность Солнца), не те, с которыми выполнен этот полёт, поэтому расхождение может быть из-за них.',
   'lesson.check.lateActions': 'Команд, поданных позже записанного: {n}. Полёт выполнялся не целыми шагами.',
   'lesson.check.lockBroken': 'Изменено параметров, заданных уроком: {n}.',
   'lesson.check.flownTo': 'Повторён до T+{t} с за {steps} расчёта.',

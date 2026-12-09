@@ -4,6 +4,8 @@
  * A fast-forward yields between chunks through a message channel rather than
  * `setTimeout`, whose nesting clamp would add 4 ms to every 30 ms chunk.
  */
+// the flight's data, registered as this worker's default (plan S20-WL, group (a)): the worker flies it, the page does not load it
+import '../physics/flight-data';
 import { SimCore } from './core';
 import type { ToCore } from './protocol';
 

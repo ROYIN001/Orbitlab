@@ -27,6 +27,7 @@ import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
 import { gravity, gravityJ2 } from '../gravity';
 import { enuFrame, groundPositionEci, stillAirVelocity } from '../orbital';
+import type { FlightEarth } from '../flight-earth';
 
 /** A landing site fixed to the Earth. */
 export interface ReturnTarget {
@@ -275,17 +276,17 @@ export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'ma
   return sub(v, cross(OMEGA, p.r));
 }
 
-/** Where the target is, in ECI, at mission time `t`. */
-export function targetPosition(target: ReturnTarget, gmst0: number, t: number): Vec3 {
-  return groundPositionEci(target.lat, target.lon, target.alt, gmst0 + OMEGA_EARTH * t);
+/** Where the target is, in ECI, at mission time `t`: the ground turned by the flight's one Earth angle (`earth.angle`). */
+export function targetPosition(target: ReturnTarget, earth: FlightEarth, t: number): Vec3 {
+  return groundPositionEci(target.lat, target.lon, target.alt, earth.angle(t));
 }
 
 /**
  * The miss of a predicted landing point, as metres east and north of the
  * target in its own horizontal plane.
  */
-export function missEastNorth(point: DescentPrediction, target: ReturnTarget, gmst0: number): { east: number; north: number } {
-  const at = targetPosition(target, gmst0, point.t);
+export function missEastNorth(point: DescentPrediction, target: ReturnTarget, earth: FlightEarth): { east: number; north: number } {
+  const at = targetPosition(target, earth, point.t);
   const { east, north } = enuFrame(at);
   const d = sub(point.r, at);
   return { east: dot(d, east), north: dot(d, north) };
@@ -311,13 +312,13 @@ const JACOBIAN_STEP = 5;
  * the vertical velocity too, and the cheapest way to shorten a flight is then
  * to thrust at the ground — locally right and globally a crash.
  */
-export function boostbackCommand(s: DescentState, model: DescentModel, target: ReturnTarget, gmst0: number): BoostbackCommand {
+export function boostbackCommand(s: DescentState, model: DescentModel, target: ReturnTarget, earth: FlightEarth): BoostbackCommand {
   const base = predictDescent(s, model, target.alt);
-  const m0 = missEastNorth(base, target, gmst0);
+  const m0 = missEastNorth(base, target, earth);
   const { east, north } = enuFrame(s.r);
   const column = (axis: Vec3) => {
     const p = predictDescent({ ...s, v: addScaled(s.v, axis, JACOBIAN_STEP) }, model, target.alt);
-    const m = missEastNorth(p, target, gmst0);
+    const m = missEastNorth(p, target, earth);
     return { e: (m.east - m0.east) / JACOBIAN_STEP, n: (m.north - m0.north) / JACOBIAN_STEP };
   };
   const ce = column(east), cn = column(north);
@@ -343,8 +344,8 @@ export function boostbackCommand(s: DescentState, model: DescentModel, target: R
  * horizontal plane is `6·Δr/t² − 4·v/t`. The caller bounds its size by the tilt
  * the burn can afford.
  */
-export function divertAcceleration(r: Vec3, v: Vec3, target: ReturnTarget, gmst0: number, t: number, tgo: number): Vec3 {
-  const at = targetPosition(target, gmst0, t);
+export function divertAcceleration(r: Vec3, v: Vec3, target: ReturnTarget, earth: FlightEarth, t: number, tgo: number): Vec3 {
+  const at = targetPosition(target, earth, t);
   const up = normalize(r);
   const horizontal = (x: Vec3) => sub(x, scale(up, dot(x, up)));
   const dr = horizontal(sub(at, r));
@@ -377,9 +378,9 @@ export const DIVERT_MIN_TGO = 8;
  * the vertical deceleration `aV`, and faded to nothing over the last
  * `UPRIGHT_S` seconds.
  */
-export function landingDivert(r: Vec3, v: Vec3, target: ReturnTarget, gmst0: number, t: number,
+export function landingDivert(r: Vec3, v: Vec3, target: ReturnTarget, earth: FlightEarth, t: number,
   tgo: number, aV: number, maxTilt: number): Vec3 {
-  const a = divertAcceleration(r, v, target, gmst0, t, Math.max(DIVERT_MIN_TGO, tgo - UPRIGHT_S));
+  const a = divertAcceleration(r, v, target, earth, t, Math.max(DIVERT_MIN_TGO, tgo - UPRIGHT_S));
   const fade = Math.max(0, Math.min(1, (tgo - 0.5) / (UPRIGHT_S - 0.5)));
   const cap = aV * Math.tan(maxTilt) * fade;
   const size = norm(a);
@@ -387,8 +388,8 @@ export function landingDivert(r: Vec3, v: Vec3, target: ReturnTarget, gmst0: num
 }
 
 /** Horizontal distance from the target, m. */
-export function distanceFromTarget(r: Vec3, target: ReturnTarget, gmst0: number, t: number): number {
-  const at = targetPosition(target, gmst0, t);
+export function distanceFromTarget(r: Vec3, target: ReturnTarget, earth: FlightEarth, t: number): number {
+  const at = targetPosition(target, earth, t);
   const up = normalize(at);
   const d = sub(r, at);
   return norm(sub(d, scale(up, dot(d, up))));

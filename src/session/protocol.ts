@@ -16,6 +16,7 @@ import type { AttitudeTestSpec } from '../physics/rigid/attitude-test';
 import type { ControlFaultSpec } from '../types';
 import type { SimEvent, TelemetrySample } from '../physics/simulation';
 import type { SimState } from '../physics/sim/types';
+import type { DataRecord } from '../physics/flight-earth';
 import type { FlightAction } from '../physics/sim/actions';
 import type { MissionConfig } from '../types';
 
@@ -102,6 +103,11 @@ export interface RecordingDelta {
   plan?: MissionPlan;
   extras: ShellExtras;
   decimations: number;
+  /**
+   * The data the worker's flight flies (`sim.dataRecord`), in the reply to `start` (the first delta of a session): the
+   * shell on the page flies none, and takes the record from here (plan S20-WL 19.ข).
+   */
+  dataRecord?: DataRecord;
 }
 
 /** Worker → main thread. */

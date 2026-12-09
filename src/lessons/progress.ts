@@ -19,6 +19,7 @@ import type { Worksheet } from '../worksheets/types';
 import type { CatalogLesson, CriterionGrade, DesignMeasureId, LessonGrade } from './types';
 import type { SatelliteDesign } from '../design/satellite-spec';
 import type { FlightAction } from '../physics/sim/actions';
+import type { DataRecord } from '../physics/flight-earth';
 
 export const PROGRESS_STORAGE_KEY = 'orbitlab.lessons';
 export const RESULTS_FORMAT = 'orbitlab.results';
@@ -66,6 +67,12 @@ export interface LessonRecord {
   actions?: FlightAction[];
   /** T02: the build the flight was flown on, `<version>+<commit>` (`appBuildId`, src/build-info.ts) */
   app?: string;
+  /**
+   * What data the flight flew with (plan S20-WL 19.ข): the Earth-orientation table's `asOf` and last day, the last day
+   * of measured solar activity and the space-weather snapshot's `asOf` (`sim.dataRecord`). The re-check says when
+   * these are not its own build's. Absent from a record made before W-L, which it does not say anything of.
+   */
+  data?: DataRecord;
   /**
    * A design lesson's (T01; owner decision 3, 2026-09-29: a results file may
    * carry the satellite design): the design handed in, the design date and
@@ -220,6 +227,8 @@ export interface FlightRecordInput {
   actions: readonly FlightAction[];
   /** the build flying it (`appBuildId`, src/build-info.ts) */
   app: string;
+  /** the data the flight flew with (`sim.dataRecord`); absent, the record has none */
+  data?: DataRecord;
 }
 
 export function flightRecord(input: FlightRecordInput): LessonRecord {
@@ -229,6 +238,7 @@ export function flightRecord(input: FlightRecordInput): LessonRecord {
     at: input.at.toISOString(), verdict: grade.verdict, criteria: grade.criteria, answers: { ...input.answers }, hintsShown: input.hintsShown,
     mission: flownMission(input.cfg), ...(revealed.length ? { revealed } : {}),
     t: grade.t, clock: input.clock, actions: structuredClone([...input.actions]), app: input.app,
+    ...(input.data ? { data: { ...input.data } } : {}),
   };
 }
 

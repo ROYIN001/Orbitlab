@@ -109,15 +109,19 @@ export function runRatingsJob(spec: VehicleSpec, signal: AbortSignal, onProgress
     if (!worker) {
       // no module workers: here, a flight at a time, so the progress line is
       // drawn and Stop is heard between flights (the first after a frame)
-      const search = ratingsSearch(spec, { ...BUILD_RATING_OPTIONS, onFlight: onProgress });
-      const step = (): void => {
-        if (signal.aborted) { reject(new DOMException('Cancelled', 'AbortError')); return; }
-        try {
-          const next = search.next();
-          if (next.done) resolve(next.value); else setTimeout(step, 0);
-        } catch (e) { reject(e); }
-      };
-      setTimeout(step, 50);
+      // The flight's data (plan S20-WL, group (a)) is a lazy chunk the page loads only here, before it flies: a load that
+      // fails flies the table's data, which the search then records no differently from a worker's.
+      void import('../../physics/flight-data').then(() => undefined, () => undefined).then(() => {
+        const search = ratingsSearch(spec, { ...BUILD_RATING_OPTIONS, onFlight: onProgress });
+        const step = (): void => {
+          if (signal.aborted) { reject(new DOMException('Cancelled', 'AbortError')); return; }
+          try {
+            const next = search.next();
+            if (next.done) resolve(next.value); else setTimeout(step, 0);
+          } catch (e) { reject(e); }
+        };
+        setTimeout(step, 50);
+      });
       return;
     }
     const w = worker;

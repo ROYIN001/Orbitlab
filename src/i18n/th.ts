@@ -4605,6 +4605,7 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'lesson.check.build.unknown': 'ไม่ได้บันทึกรุ่นของ Orbitlab ที่ใช้บิน',
   'lesson.check.build.same': 'บินด้วย Orbitlab รุ่นนี้',
   'lesson.check.build.other': 'บินด้วย Orbitlab รุ่นอื่น ({build})',
+  'recheck.dataDiffers': 'ข้อมูลที่รุ่นนี้ใช้บิน (การหมุนของโลกและกัมมันตภาพของดวงอาทิตย์) ไม่ใช่ข้อมูลที่ใช้บินเที่ยวนี้ ความต่างที่พบจึงอาจมาจากข้อมูลเหล่านี้',
   'lesson.check.lateActions': 'มีคำสั่ง {n} รายการที่ให้ช้ากว่าที่บันทึกไว้ แสดงว่าการบินไม่ได้คำนวณเป็นขั้นเต็ม',
   'lesson.check.lockBroken': 'มีค่าที่บทเรียนล็อกไว้ถูกเปลี่ยน {n} รายการ',
   'lesson.check.flownTo': 'บินซ้ำถึง T+{t} วินาที ใน {steps}',

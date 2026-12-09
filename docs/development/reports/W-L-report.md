@@ -307,3 +307,69 @@ At `8b8e546d` (code unchanged at `0fab42bf`, which adds only the held-out set):
 
 **Task 2 passes the gate.** Next: Task 3 (a), with a comment on #304 first saying what is red by design.
 
+
+## Task 3 (a)
+
+The Earth's angle with the table; the flight's data and its record. On the local branch `wl-a` (from `claude/s20-wl` at `0dddd5de`), one commit, written against the group's check commit (seven check files, applied to the working tree and not staged by the implementer: the four new `tests/astro-wl-*.test.ts` of (a) and the edits to `debris-impact-longitude.test.ts`, `recovery-return.test.ts` and `rigid-return.test.ts`).
+
+### The sites changed
+
+The angle is `earth.angle(t)` (UT1 and the pole in the turn) in place of `gmst0 + OMEGA_EARTH·t`, at:
+- `simulation.ts`: the constructor forms `earth` and `dataRecord` (`:264-267`) before `planMission`, which takes the same `data`; the pad seed and the countdown state (`:289-296`, `theta0 = earth.angle(−10)`); `step`'s `s.theta` (`:852`); `stepPrelaunch` (`:882`); `siderealAngle()` (`:1607-1609`, `earth.angle(state.t)`; it was `gmst` of the Julian date, a second rate).
+- `mission.ts`: `planMission` (`:1022-1042`: `gmst0 = earth.angle(0)`, the plan's node `earth.angle(T_PLANE)` in place of `gmst0 + OMEGA_EARTH·T_PLANE`) and `launchWindows` (`:1214-1240`: the site's angle and the candidate's from one `earth` counted from `from`; the rate `dtheta / OMEGA_EARTH` stays). Both gain `data: EarthData = defaultEarthData()` (on the page that is `TABLE_DATA`).
+- `sim/return-guidance.ts:279-391`: `targetPosition`, `missEastNorth`, `boostbackCommand`, `divertAcceleration`, `landingDivert` and `distanceFromTarget` take `earth` in place of `gmst0`; `rigid/debris-runtime.ts:47` (`ReturnGuidanceOptions.earth` in place of `gmst0`) with its seven readers (`:319`, `:368`, `:435`, `:464`, `:536`, `:646`, `:730`).
+- `sim/debris.ts`: `:173` (`env.theta`, which `sim/fall.ts:65` reads, so `fall.ts` itself is unchanged), `:233` (the return guidance's `earth`), `:339`, `:354-356`, `:407`, `:419`, `:532`, `:573`, `:588`, `:604`, `:608`.
+- `sim/rigid-link.ts:61` (`earth.angle(0)`, the roll reference, bit for bit the plan's `gmst0`) and `:74`.
+- `sim/apollo-entry.ts:86-110`, `:236` (`earthFixed`, `surfaceUnit`, `perigeeOfEntry`): a local `angleAt(jd)`, the angle of an Earth built at `jd` itself; Apollo's dates are before 2019, where the flight's orientation is zero and UT1 is UTC. The functions keep their `jd0` arguments: the plan's "an earth built for Apollo's own launch date" in their place is (c)'s change of signature.
+
+Every rotation *rate* keeps `OMEGA_EARTH`, as the plan says: `sim/forces.ts:33`, `rigid/debris-runtime.ts:104`, `simulation.ts:916`, `:944`, `:1305`, `:1316`, `:1330`, `:1384`, `:1515`, `sim/abort.ts`, `sim/crew-descent.ts:205`, `frame.ts:919`, `sim/debris.ts`'s resting bodies and air velocities, `mission.ts`'s `dtheta / OMEGA_EARTH`.
+
+**The grep** for other places that form the angle from the date or the rate (`gmst(`, `gmst0`, `theta +`, `OMEGA_EARTH *` with a time), none changed here, with where each belongs:
+- `ui/map.ts:140`, `:181` (`plan.gmst0 + OMEGA_EARTH·dt` and `theta + OMEGA_EARTH·dt` on the Launch map's Kepler forecast): the display forecast, (c)'s (the site table's row).
+- `render/trails.ts:223`, `:298`, `audio/launch-audio.ts:40`: display turns of a frame by the rate, (j).
+- `replay/reference.ts:85` (`gmst(launchJd)`), `render/orbit-view.ts:443`, `ui/orbit/ground-track.ts:158`, `lessons/pack-sources/common.ts:85`: `gmst` of the sphere on the display or Orbit side, (h) and (j).
+- `tests/rigid-event-boundary.test.ts:38` (`plan.gmst0 + OMEGA_EARTH·t` in the test's own mirror): the file is on the expected-to-move list (about 1.2e-5 and 1.6e-5 m against 1e-8 m; the rate).
+
+**The record and the data's reach:**
+- `LessonRecord.data` and `FlightRecordInput.data` (`lessons/progress.ts`); `flightRecord` keeps a copy; `ui/lessons/lesson-mode.ts:790` writes `sim.dataRecord`; `LessonFlight` picks `earth` and `dataRecord` (`lessons/types.ts`).
+- `projects/validation.ts`: `validLessonRecord` accepts `data` only as a record of exactly the four keys, each a string or null (a record without it stays valid).
+- `lessons/recheck.ts`: `RecordCheck.dataDiffers` (true when the record has `data` and it differs from the re-flight's `sim.dataRecord`; false for a record without), its three construction sites; `ui/lessons/check-view.ts` shows the note `recheck.dataDiffers` beside the build note. The CSV is unchanged.
+- `session/protocol.ts` (`RecordingDelta.dataRecord`), `session/core.ts` (the first delta after `start` carries it), `session/mirror.ts` (the shell's `dataRecord`).
+- Imported statically by the flying workers: `session/flight.worker.ts`, `lessons/recheck.worker.ts`, `physics/monte-carlo.worker.ts`, `physics/tune.worker.ts`, `ui/build/ratings.worker.ts`, `ui/build/readiness.worker.ts` (the reach check finds no other flying worker). Dynamically, before they fly: the `InlineSession` (`session/session.ts`'s `loadFlightData`; `main.ts`'s `preview` waits for it when the mode is `inline`, and `physicsFallback` loads it before it previews on the main thread), the inline re-check (`lessons/recheck-job.ts`) and the inline ratings (`ui/build/ratings-job.ts`); a load that fails flies the table's data and records it. The setup lists were written literally in each config by Task 2.
+- **One file outside (a)'s list, forced by the plan's own type change:** `lessons/grader.ts` (`shownFlight` builds a `LessonFlight` by hand, and now carries `earth` and `dataRecord`). `src/lessons/types.ts` and `src/lessons/progress.ts`, `src/projects/validation.ts`, `src/lessons/recheck-job.ts`, `src/ui/build/ratings-job.ts`, `src/main.ts` and the six worker entries are the plan's named importers and record files.
+
+### The probe, `0dddd5de` against the commit
+
+`flights.test.ts.txt` on both, `WL_ROUNDS=1`, `fleet,placement,lessons,apollo`, each in a scratch worktree (the two ran at once on four cores: the times in the files are not a measurement). All 27 fleet rows, the 3 placement flights, the 10 lesson flights and Apollo 11 moved; no row is unmoved.
+- **The prediction held.** Apsides, largest over the 40 flights (Apollo apart): 5.4e-6 m in a perigee (lesson P1), 6.1e-6 m in an apogee (`soyuz21b/gto/50`), micrometres; the node (`raan`) at most 3.3e-5° (lesson B2; 3.1e-5° over the fleet and the placement flights: the predicted 3.2e-5°); the inclination at most 7e-13°; Δv left 3.1e-9 m/s; max-Q 1.0e-7 Pa; a time of cut-off or insertion 8e-8 s; a debris height 8.5e-7 m, an impact longitude 2.3e-7°, an impact time 2.2e-10 s. The two sun-synchronous rows' window moved 7 ms (`launch` 13:50:01.615 to .622 and 17:08:30.817 to .825; UT1 in the window search), their target node 8.3e-8°.
+- **Verdicts and debris:** every fleet row's `status`, harness verdict (`fails`, the gate: 21 of 27 accepted before and after) and target event, every debris piece's outcome and aliveness, unchanged. No break-up, no NaN. Every D01 hash moved (27 of 27), as in 4c (the recorded hashes are the expected-to-move list's first row). `tests/assessment-flights.test.ts` passes: no placement flight moved at its stored four figures.
+- **Apollo 11** (not in (a)'s prediction; 4c's S row): the entry interface at +0.0116 s (4c's S: +0.006 s; twice is 0.012 s, the floor 0.01 s), the state at it 39.4 m from today's (K-OMEGA, 4c: 54 m for +0.011 s); the events' times to 0.067 s at the last ones. In the band, close to its edge; `tests/eo-phy-6/apollo11.test.ts` fails as listed.
+- **Not comparable at (a):** the probe's `physPe` and `physAp` are null in the head's output. The probe asks the tree which signature `physicalApsides` has by testing whether `sim.earth` exists, which it now does; (c) changes the function, so the call it then makes fails and is caught as null. The osculating `pe` and `ap` above are what (a) is compared on.
+- Output: `a/probe-e5edb178.json` and `a/probe-0dddd5de.json` in the scratchpad (`e5edb178` is the commit as first made; the report and the fragment were added to it afterwards, its code the commit's).
+
+### The deliberate breaks
+
+Each made once on the working tree, its case run, then undone (`git diff` clean of it):
+- one angle, one rate: `s.theta = this.plan.gmst0 + OMEGA_EARTH * s.t` put back in `step` (`simulation.ts:852`): `astro-wl: one angle, one rate`, the flight's `state.theta` case red (3,707 differing instants).
+- the data record: the record's `spaceWeatherAsOf` left out of `sim.dataRecord` (`null`): `astro-wl: the data record`, "a flight records the data it flew with" red.
+- the data record: `dataDiffers: false` always (`recheck.ts`): "the re-check says when a record's data are not the re-flight's" red.
+
+### The runs
+
+- The seven check files of (a), on the commit with the checks: 7 files, 38 of 38 (angle 2, reach 4, record 7, setup 2, `debris-impact-longitude` 2, `recovery-return` 19, `rigid-return` 2).
+- `npm run typecheck` in the checkout with the checks: 0 errors. At the commit alone, without the uncommitted checks: 13 errors, all in `tests/recovery-return.test.ts` and `tests/rigid-return.test.ts` (their calls still pass a number for the earth: the edits to those two files are in the group's check commit); with those three edited test files copied in, 0, and `npm run build` passes there.
+- `tests/architecture.test.ts` 7 of 7, `tests/i18n-worker-path.test.ts` 16 of 16, the other `tests/i18n*.test.ts`: `i18n` 19, `i18n-counts` 7, `i18n-loader` 12, `i18n-thai-terms` 4 pass; **`i18n-resolved-snapshot` 0 of 4 fail**, by the new key alone (5,195 keys against 5,194; one new first segment, `recheck`). Its header says a change that adds a string re-records the fixture in the same pull request; the fixture is not the implementer's to edit, and the wording is the owner's to sign first. Not on the expected-to-move list: the orchestrating session rules.
+- `node --test tests/verification/*.test.mjs`: 127 of 127 (the directory form `node --test tests/verification` fails to start on this Node, as before).
+- Files touched, run as a check on the way: `session`, `recheck-core`, `recheck-design`, `progress-storage-recovery`, `mission`, `lessons-round2`, `lesson-grading-end`, `worker-language-boundary` pass; `recheck.test.ts` (one case: the fixture's flown values moved by 1.1e-10, and `dataDiffers` is a new field), `rigid-event-boundary.test.ts` (2) and `eo-phy-6/apollo11.test.ts`, `lesson-packs.test.ts` (one case each: the window's milliseconds in the pack text, the Apollo digest) fail, every one on the expected-to-move list.
+- `npm run build` passes at the commit (checks in place); the built `index.html`'s start load holds no `flight-data` chunk and no `solar-daily` chunk (both are lazy). **`npm run budget` fails** (D-38, Task 4's step): `other chunks` +19.8 kB (the lazy `flight-data` chunk 16.5 kB; `solar-daily` 207 kB is in the data), `precache code` +18.9 kB over its ceiling of 11,312 kB, `th-*.js` at its ceiling by the new line; the figures are Task 4's table, and `budgets.json` is not the implementer's.
+
+### Wording for the owner
+
+The note `recheck.dataDiffers`, shown beside the build note of a record whose `data` are not the re-flight's (drafts, not signed):
+- en: "The data this version flies with (Earth orientation and solar activity) are not the data this flight was flown with, so a difference may come from them."
+- th: "ข้อมูลที่รุ่นนี้ใช้บิน (การหมุนของโลกและกัมมันตภาพของดวงอาทิตย์) ไม่ใช่ข้อมูลที่ใช้บินเที่ยวนี้ ความต่างที่พบจึงอาจมาจากข้อมูลเหล่านี้"
+- ru: "Данные, с которыми летит эта версия (ориентация Земли и активность Солнца), не те, с которыми выполнен этот полёт, поэтому расхождение может быть из-за них."
+
+### Not run, not checked
+
+`npm test`, anything under `tests/heavy/`, the fleet suites, the browser journeys; the six-DOF flights (the probe's `sixdof` part was not asked for, and (a) changes nothing the six-DOF reads but the debris's return target); the page's inline fallback in a browser (`?physics=inline`, the lazy chunk's load and `preview`'s wait for it are read, built and not run); `physPe` and `physAp` of the probe at (a) (above); the D-64 hash.

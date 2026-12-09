@@ -50,11 +50,12 @@ import { gravity, gravityJ2 } from './gravity';
 import { runningEngines } from './eom';
 import { validateDynamics } from './rigid/config';
 import { rk4Step } from './integrator';
-import { type OrbitalElements, elementsFromState, groundPositionEci, groundVelocityEci, eciToLatLon, propagateKepler, gmst, julianDate, planeNormal, wrapPi } from './orbital';
+import { type OrbitalElements, elementsFromState, groundPositionEci, groundVelocityEci, eciToLatLon, propagateKepler, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow } from './vehicle';
 import { AscentGuidance, planeNormalThrough } from './guidance';
 import { ExplicitGuidance, LOAD_RELIEF_RELEASE_RATE, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
 import { MissionPlan, planMission, RAAN_TOLERANCE } from './mission';
+import { flightEarth, defaultEarthData, type DataRecord, type EarthData, type FlightEarth } from './flight-earth';
 import { DEFAULT_GUIDANCE, guidanceForVehicle, profiledGuidance, programmeOverridden } from './defaults';
 import { chronologicalEvents } from './events';
 import { AscentMonitor } from './sim/ascent';
@@ -195,12 +196,16 @@ export class Simulation {
   readonly explicitGuidance?: ExplicitGuidance;
   /** G01: the load relief's last command, from which a PEG/IGM flight releases it at a bounded rate. */
   private relievedCommand: Vec3 | null = null;
+  /** The flight's Earth: its one angle, from the flight's data (an own property, so that `{ ...sim }` keeps it). */
+  readonly earth: FlightEarth;
+  /** What the flight's data were: the table's and the indices' dates (the result records it, plan S20-WL 19.ข). */
+  dataRecord: DataRecord;
   /** @internal ascent cut-off, max-Q, structural placard, insertion floor */
   readonly ascent: AscentMonitor;
   /** @internal injected failures */
   readonly failures: FailureInjector;
   constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: RigidRuntimeOptions; equations?: boolean;
-    dispersion?: FlightDispersion; } = {}) {
+    dispersion?: FlightDispersion; data?: EarthData; } = {}) {
     this.headless = opts.headless ?? false;
     this.recordEquations = opts.equations ?? true;
     // G05: a Monte Carlo run — the vehicle that flies and its air dispersed; the mission is planned on the nominal ones.
@@ -256,7 +261,11 @@ export class Simulation {
     // D06: a custom satellite flies its own engine, size and mass, as a custom vehicle its own stages
     this.satellite = missionSatellite(cfg);
     this.payloadMass = cfg.payloadMassOverride ?? this.satellite.mass;
-    this.plan = planMission(cfg, this.site, this.vehicleSpec);
+    // the flight's Earth and its data record, formed once: the plan and the flight take their angle from it
+    const data = opts.data ?? defaultEarthData();
+    this.earth = flightEarth(julianDate(cfg.launchTime), data);
+    this.dataRecord = this.earth.record;
+    this.plan = planMission(cfg, this.site, this.vehicleSpec, data);
     this.vehicle = new VehicleModel(dispersion ? dispersedVehicle(this.vehicleSpec, dispersion.vehicle) : this.vehicleSpec,
       this.payloadMass, cfg.boosterRecovery, this.satellite, cfg.recoveryPlan);
     const fixedPlane = this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
@@ -278,14 +287,14 @@ export class Simulation {
 
     const lat = this.site.latitude * DEG;
     const lon = this.site.longitude * DEG;
-    const theta0 = this.plan.gmst0;
     // The clock starts at T−10 s, so the pad is where the Earth's rotation has
     // carried it by then: the sidereal angle used to place `r` must be the same
     // `theta` the state carries, or the very first frame shows the vehicle 3–5 km
     // away from its own launch pad. (`stepPrelaunch` re-derives both from
-    // `gmst0 + OMEGA_EARTH * t` on every step, so only the seed was wrong.)
+    // `earth.angle(t)` on every step, so only the seed was wrong.)
     const t0 = -10;
-    this.siteR0 = groundPositionEci(lat, lon, this.site.altitude, theta0 + OMEGA_EARTH * t0);
+    const theta0 = this.earth.angle(t0);
+    this.siteR0 = groundPositionEci(lat, lon, this.site.altitude, theta0);
     // Constants for `groundElevation`: the pad as an Earth-fixed unit vector,
     // and its 50 km / 250 km fade radii pre-converted to cosines.
     this.padEcef = v3(Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat));
@@ -300,7 +309,7 @@ export class Simulation {
       elements: elementsFromState(r, v), maxQ: { value: 0, t: 0, alt: 0 },
       losses: { dvThrust: 0, gravity: 0, drag: 0, steering: 0 }, currentBurn: null, burnStartTime: 0,
       burnDvRemaining: 0, burnPlaneNormal: null, nextBurnTime: -1, payloadSeparated: false, destroyed: false, liftoff: false,
-      theta: theta0 + OMEGA_EARTH * t0, pitchCmd: 90, predictedApoapsis: 0, vz: 0, note: 'countdown',
+      theta: theta0, pitchCmd: 90, predictedApoapsis: 0, vz: 0, note: 'countdown',
     };
     // ignition sequence for liquid first stages
     const st0 = this.vehicle.stages[0];
@@ -840,7 +849,7 @@ export class Simulation {
     else dt = this.stepFlight(dt);
 
     this.debrisTracker.stepDebris(dt);
-    s.theta = this.plan.gmst0 + OMEGA_EARTH * s.t;
+    s.theta = this.earth.angle(s.t);
     this.updateDerived();
     // Commit on arrival too, so pausing exactly on ignition/staging is current.
     this.processScheduledActions();
@@ -870,7 +879,7 @@ export class Simulation {
     s.thrust = thr.thrust;
     s.throttle = thr.burning ? 1 : 0;
     s.t = tNew;
-    const theta = this.plan.gmst0 + OMEGA_EARTH * s.t;
+    const theta = this.earth.angle(s.t);
     s.r = groundPositionEci(lat, lon, this.site.altitude, theta);
     s.v = groundVelocityEci(s.r);
     s.dir = normalize(s.r);
@@ -1595,8 +1604,8 @@ export class Simulation {
   julianDate(): number {
     return julianDate(this.cfg.launchTime) + this.state.t / 86400;
   }
-  /** Greenwich sidereal angle now. */
+  /** Greenwich sidereal angle now: the flight's one Earth angle (`earth.angle`) at the clock. */
   siderealAngle(): number {
-    return gmst(this.julianDate());
+    return this.earth.angle(this.state.t);
   }
 }

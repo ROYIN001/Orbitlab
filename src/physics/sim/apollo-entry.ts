@@ -17,8 +17,9 @@ import { density } from '../atmosphere';
 import { G0, MU_EARTH, R_EARTH } from '../constants';
 import { gravityJ2 } from '../gravity';
 import { rk4Step } from '../integrator';
-import { elementsFromState, gmst, propagateKepler, stillAirVelocity, timeToPeriapsis } from '../orbital';
+import { elementsFromState, propagateKepler, stillAirVelocity, timeToPeriapsis } from '../orbital';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
+import { defaultEarthData, flightEarth } from '../flight-earth';
 import { cislunarRk4, cislunarStep, type CislunarState } from '../lunar/cislunar';
 
 /** The entry interface, 400,000 ft up (MR Table 7-VII). */
@@ -82,10 +83,18 @@ function limited(r: Vec3, v: Vec3, m: number): boolean {
   return load > LOAD_LIMIT;
 }
 
+/**
+ * The Earth's angle at UTC Julian date `jd`, rad: the flight's one angle (`earth.angle`, GMST-82 of UT1) of an Earth
+ * built at `jd` itself. Apollo's dates are before 2019, where the flight's Earth orientation is zero and UT1 is UTC.
+ */
+function angleAt(jd: number): number {
+  return flightEarth(jd, defaultEarthData()).angle(0);
+}
+
 /** Geocentric latitude and east longitude (rad) of an ECI position at UTC Julian date `jd`. */
 export function earthFixed(r: Vec3, jd: number): { lat: number; lon: number } {
   const rm = norm(r);
-  let lon = Math.atan2(r.y, r.x) - gmst(jd);
+  let lon = Math.atan2(r.y, r.x) - angleAt(jd);
   lon = Math.atan2(Math.sin(lon), Math.cos(lon));
   return { lat: Math.asin(r.z / rm), lon };
 }
@@ -98,7 +107,7 @@ function arc(a: { lat: number; lon: number }, b: { lat: number; lon: number }): 
 
 /** The point on the Earth's surface under a latitude and longitude, ECI at `jd`, unit. */
 function surfaceUnit(p: { lat: number; lon: number }, jd: number): Vec3 {
-  const lam = p.lon + gmst(jd);
+  const lam = p.lon + angleAt(jd);
   return v3(Math.cos(p.lat) * Math.cos(lam), Math.cos(p.lat) * Math.sin(lam), Math.sin(p.lat));
 }
 
@@ -224,7 +233,7 @@ export function coastToPerigee(jd0: number, t0: number, s0: CislunarState, tMax:
  * perigee.
  */
 export function perigeeOfEntry(jd0: number, e: { t: number; lat: number; lon: number; alt: number; speed: number; fpa: number; heading: number }): Perigee {
-  const d = Math.PI / 180, lat = e.lat * d, lam = e.lon * d + gmst(jd0 + e.t / 86400);
+  const d = Math.PI / 180, lat = e.lat * d, lam = e.lon * d + angleAt(jd0 + e.t / 86400);
   const up = v3(Math.cos(lat) * Math.cos(lam), Math.cos(lat) * Math.sin(lam), Math.sin(lat));
   const east = normalize(cross(v3(0, 0, 1), up)), north = cross(up, east);
   const g = e.fpa * d, h = e.heading * d;

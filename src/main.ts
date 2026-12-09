@@ -83,7 +83,7 @@ import { Simulation, type SimEvent } from './physics/simulation';
 import { JUMP_LEAD_S, fitLevel } from './ui/event-jump';
 import { cloneFrame, type VisualFrame } from './physics/frame';
 import { FlightRecorder, type RecordingSource } from './replay/recorder';
-import { InlineSession, WorkerSession, createPhysicsWorker, type FlightSession, type SessionWorker } from './session/session';
+import { InlineSession, WorkerSession, createPhysicsWorker, flightDataReady, loadFlightData, type FlightSession, type SessionWorker } from './session/session';
 import { ReplayPlayer } from './replay/player';
 import { ExplosionEffect } from './replay/explosion';
 import { ExhaustTrails, SITE_HUMIDITY } from './render/trails';
@@ -345,6 +345,8 @@ class App {
   /** The one physics worker, shared by every mission; undefined until first needed. */
   private physicsWorker: SessionWorker | null | undefined;
   private sessionCount = 0;
+  /** the latest mission asked for while the flight's data loads for a flight on the main thread */
+  private inlineAsked = 0;
   /** mission time at the previous animation frame, for the achieved-warp readout */
   private rateLastT: number | null = null;
   simView: FrameSimView | null = null;
@@ -1956,6 +1958,14 @@ class App {
   /** Build a paused simulation so the vehicle is shown on the pad. */
   preview(cfg: MissionConfig): void {
     if (!this.scene) return;
+    // A flight on the main thread flies the flight's data, a lazy chunk (plan S20-WL, group (a)): the mission is built
+    // when it has loaded, the latest one asked for only.
+    if (this.physicsMode === 'inline' && !flightDataReady()) {
+      const asked = ++this.inlineAsked;
+      void loadFlightData().then(() => { if (asked === this.inlineAsked) this.preview(cfg); });
+      return;
+    }
+    this.inlineAsked++;
     this.flightNo++;
     this.audio.reset();
     // every new flight drops the broadcast; `startWatch` puts its own back after launching
@@ -2038,8 +2048,11 @@ class App {
     if (this.physicsWorker === worker) this.physicsWorker = null;
     this.physicsMode = 'inline';
     const wasPlaying = this.playing;
-    this.preview(cfg);
-    if (wasPlaying) { this.playing = true; this.panel.setRunning(true); this.updatePlayButton(); }
+    // the flight on the main thread flies the flight's data, loaded first (plan S20-WL, group (a))
+    void loadFlightData().then(() => {
+      this.preview(cfg);
+      if (wasPlaying) { this.playing = true; this.panel.setRunning(true); this.updatePlayButton(); }
+    });
   }
 
   /**

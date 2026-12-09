@@ -35,13 +35,15 @@ export function runRecheckJob(input: RecheckInput, signal: AbortSignal, onProgre
       worker = typeof Worker === 'function' ? new Worker(new URL('./recheck.worker.ts', import.meta.url), { type: 'module' }) : null;
     } catch { worker = null; }
     if (!worker) {
-      // no module workers: here, a record at a time, letting the page draw between them
-      checkResults(input, {
+      // no module workers: here, a record at a time, letting the page draw between them. The flight's data (plan S20-WL,
+      // group (a)) is a lazy chunk loaded here, before the first flight; one that fails to load leaves the table's data,
+      // and each record whose data differ says so (`dataDiffers`).
+      import('../physics/flight-data').then(() => undefined, () => undefined).then(() => checkResults(input, {
         onFiles: (files, n) => { sofar.files = [...files]; total = n; onProgress(0, n, sofar); },
         onRecord: (record, done, n) => { sofar.records.push(record); onProgress(done, n, sofar); },
         stopped: () => signal.aborted,
         pause: () => new Promise((r) => setTimeout(r, 0)),
-      }).then(resolve, reject);
+      })).then(resolve, reject);
       return;
     }
     const w = worker;

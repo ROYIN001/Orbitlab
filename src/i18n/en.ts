@@ -4628,6 +4628,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'lesson.check.build.unknown': 'The version of Orbitlab it was flown on is not recorded.',
   'lesson.check.build.same': 'Flown on this version of Orbitlab.',
   'lesson.check.build.other': 'Flown on another version of Orbitlab ({build}).',
+  'recheck.dataDiffers': 'The data this version flies with (Earth orientation and solar activity) are not the data this flight was flown with, so a difference may come from them.',
   'lesson.check.lateActions': 'Commands given later than recorded: {n}. The flight was not flown in whole steps.',
   'lesson.check.lockBroken': 'Settings the lesson fixes that were changed: {n}.',
   'lesson.check.flownTo': 'Flown again to T+{t} s in {steps}.',

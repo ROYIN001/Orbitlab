@@ -114,6 +114,7 @@ export function shownFlight(flight: LessonFlight, clock: number): LessonFlight {
   const done = (flight as { readonly done?: unknown }).done;
   const view = {
     cfg: flight.cfg, plan: flight.plan, state: flight.state, telemetry: flight.telemetry, debris: flight.debris, site: flight.site,
+    earth: flight.earth, dataRecord: flight.dataRecord,
     events: events.filter((e) => e.t <= clock + 1e-9),
   };
   return typeof done === 'boolean' ? { ...view, done } as LessonFlight : view;

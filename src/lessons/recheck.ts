@@ -45,6 +45,7 @@
  * The re-check's verdict is the instructor's re-grade.
  */
 import { Simulation } from '../physics/simulation';
+import type { DataRecord } from '../physics/flight-earth';
 import { applyAction, readActions, type FlightAction } from '../physics/sim/actions';
 import { parseMissionDocument } from '../config/mission-file';
 import { appBuildId } from '../build-info';
@@ -235,6 +236,12 @@ export interface RecordCheck {
   steps: number;
   /** journal commands the re-fly gave at a boundary later than recorded (a record not flown on whole steps) */
   lateActions: number;
+  /**
+   * The record has `data` (the table's and the indices' dates the flight flew with, `LessonRecord.data`) and it is not
+   * the re-flight's: this build's data are not the ones the flight had, so a difference may come from them. False for
+   * a record without `data` (every record made before W-L).
+   */
+  dataDiffers: boolean;
 }
 
 export interface FileCheck {
@@ -434,7 +441,7 @@ function unreadableRecord(job: RecheckJob): RecordCheck {
   return {
     file: job.file, student: job.student, lessonId: job.lessonId, which: job.which, at: r.at, kind: 'flight', status: 'cannotRefly', reason: 'error',
     missing: [], sameBuild: null, app: typeof r.app === 'string' ? r.app : null, recordedVerdict: r.verdict, recheckedVerdict: null,
-    lockBroken: [], criteria: [], flownTo: null, steps: 0, lateActions: 0,
+    lockBroken: [], criteria: [], flownTo: null, steps: 0, lateActions: 0, dataDiffers: false,
   };
 }
 
@@ -530,7 +537,7 @@ export function checkRecord(job: RecheckJob, catalogue: readonly CatalogLesson[]
     sameBuild: typeof r.app === 'string' ? r.app === app : null, app: typeof r.app === 'string' ? r.app : null,
     recordedVerdict: r.verdict, recheckedVerdict: null, lockBroken: [],
     criteria: r.criteria.map((g) => ({ id: g.id, kind: 'missing', recorded: g, rechecked: null, tol: null, status: 'cannotRefly' as const })),
-    flownTo: null, steps: 0, lateActions: 0,
+    flownTo: null, steps: 0, lateActions: 0, dataDiffers: false,
   };
   if (kind === 'case') return { ...out, reason: 'caseLesson' };
   if (kind === 'design') {
@@ -562,7 +569,14 @@ export function checkRecord(job: RecheckJob, catalogue: readonly CatalogLesson[]
     ...out, status: incomplete ? 'cannotRefly' : status, ...(incomplete ? { reason: 'incomplete' as const } : {}),
     recheckedVerdict: grade.verdict, lockBroken: grade.lockBroken, criteria,
     flownTo: sim.state.t, steps: flown.steps, lateActions: flown.lateActions,
+    dataDiffers: r.data !== undefined && !sameDataRecord(r.data, sim.dataRecord),
   };
+}
+
+/** Whether two data records say the same: the four fields, each the same string or both null. */
+function sameDataRecord(a: DataRecord, b: DataRecord): boolean {
+  return a.eopAsOf === b.eopAsOf && a.eopLastDay === b.eopLastDay
+    && a.activityLastMeasured === b.activityLastMeasured && a.spaceWeatherAsOf === b.spaceWeatherAsOf;
 }
 
 export interface CheckOptions {

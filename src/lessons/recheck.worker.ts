@@ -1,4 +1,6 @@
 /** The instructor's re-check in a Web Worker (roadmap T02; src/lessons/recheck-job.ts). */
+// the flight's data, registered as this worker's default (plan S20-WL, group (a)): the worker flies it, the page does not load it
+import '../physics/flight-data';
 import { checkResults, type RecheckInput } from './recheck';
 import type { RecheckReply } from './recheck-job';
 

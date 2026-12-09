@@ -13,6 +13,7 @@ import { RigidRuntime, type RigidRuntimeOptions } from './runtime';
 import type { RigidState } from './integrator';
 import { quatRotate } from './math';
 import { eciToLatLon } from '../orbital';
+import type { FlightEarth } from '../flight-earth';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from '../sim/return-constants';
 import { minimumBurnDistance, TERMINAL_PLANNED_THROTTLE_FRACTION, TERMINAL_RESTART } from './recovery-guidance';
 import { detachedAeroTable, GRID_FIN_SLOPE_PER_M2 } from './aero-tables';
@@ -43,8 +44,8 @@ export const RETURN_CONTROL_GAINS: ControlGains = {
 
 /** What a targeted return needs beyond the body itself. */
 export interface ReturnGuidanceOptions {
-  /** Greenwich sidereal angle at mission time zero, rad */
-  gmst0: number;
+  /** the flight's Earth: its one angle (`earth.angle`) turns the target with the ground */
+  earth: FlightEarth;
   /** the descent as the prediction flies it */
   model: DescentModel;
   /** entry-burn target speed, m/s */
@@ -315,7 +316,7 @@ export class RigidDebrisRuntime {
         // With a target, the zero-effort-miss divert over the time the
         // constant deceleration takes to reach the ground.
         const lateral = target && this.options.returnGuidance
-          ? landingDivert(this.state.r, this.state.v, target, this.options.returnGuidance.gmst0, time,
+          ? landingDivert(this.state.r, this.state.v, target, this.options.returnGuidance.earth, time,
             (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), demandedAcceleration, LANDING_MAX_TILT)
           : scale(horizontal, -0.35);
         const lateralLimit = demandedAcceleration * Math.tan(target ? LANDING_MAX_TILT : 15 * DEG);
@@ -364,7 +365,7 @@ export class RigidDebrisRuntime {
     if (this.landingSet === 'three') {
       const groundDownward = -contact.verticalSpeed;
       const aV = Math.max(0, g + (groundDownward ** 2 - 4) / (2 * Math.max(1, contact.tailClearance)));
-      const lateral = landingDivert(this.state.r, this.state.v, target, rg.gmst0, time,
+      const lateral = landingDivert(this.state.r, this.state.v, target, rg.earth, time,
         (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), aV, LANDING_MAX_TILT);
       const wanted = add(scale(up, aV), lateral);
       const force = this.snapshot.mass * norm(wanted);
@@ -431,7 +432,7 @@ export class RigidDebrisRuntime {
     if (lit && Math.acos(clamp(dot(d.dir, nose), -1, 1)) < SHIP_FLIP_DONE_ANGLE && rate < SHIP_FLIP_DONE_RATE) {
       const p = predictDescent({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass, propellant: rc.propellant, entry: 'pending' },
         rg.model, rc.target!.alt);
-      const ll = eciToLatLon(p.r, rg.gmst0 + OMEGA_EARTH * p.t);
+      const ll = eciToLatLon(p.r, rg.earth.angle(p.t));
       // A new object: recorded frames share the old one.
       rc.target = { ...rc.target!, lat: ll.lat, lon: ll.lon };
       rc.phase = 'coast';
@@ -460,7 +461,7 @@ export class RigidDebrisRuntime {
     if (!this.descentMiss || time - this.descentMiss.t >= RETURN_REPLAN_S) {
       const p = predictDescent({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass, propellant: rc.propellant, entry: 'done' },
         rg.model, rc.target!.alt);
-      this.descentMiss = { t: time, miss: distanceFromTarget(p.r, rc.target!, rg.gmst0, p.t) };
+      this.descentMiss = { t: time, miss: distanceFromTarget(p.r, rc.target!, rg.earth, p.t) };
     }
     const decel = (downward * downward - 4) / (2 * Math.max(1, contact.tailClearance));
     const aV = g + decel;
@@ -532,7 +533,7 @@ export class RigidDebrisRuntime {
     if (memo && time - memo.t < every - 1e-9) return memo;
     const carried = returnPropellant(rc, this.snapshot.mass, this.options.stage!.engine.ispVac);
     const c = boostbackCommand({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass - (rc.propellant - carried),
-      propellant: carried, entry: this.entryState() }, rg.model, rc.target!, rg.gmst0);
+      propellant: carried, entry: this.entryState() }, rg.model, rc.target!, rg.earth);
     rc.guidance = { t: time, dir: c.dir, dvNeeded: c.dvNeeded, miss: c.miss, trim: memo?.trim ?? false };
     return rc.guidance;
   }
@@ -642,7 +643,7 @@ export class RigidDebrisRuntime {
       const target = d.recovery?.target, rg = this.options.returnGuidance;
       let miss: number | undefined;
       if (target && rg) {
-        miss = distanceFromTarget(contact.r, target, rg.gmst0, contactTime);
+        miss = distanceFromTarget(contact.r, target, rg.earth, contactTime);
         d.recovery!.missDistance = miss;
         // Off a drone ship's deck is the open sea; a booster meant for a
         // tower's arms has no legs to land on the ground with.
@@ -726,7 +727,7 @@ export class RigidDebrisRuntime {
       const nextContact = contactNow();
       const tower = rc?.target?.kind === 'tower' && !rc.catchPassed && this.options.returnGuidance ? rc.target : undefined;
       if (tower && nextContact.tailClearance - (tower.catchHeight ?? 0) <= 0) {
-        const miss = distanceFromTarget(this.state.r, tower, this.options.returnGuidance!.gmst0, time + elapsed);
+        const miss = distanceFromTarget(this.state.r, tower, this.options.returnGuidance!.earth, time + elapsed);
         if (miss > tower.radius) rc!.catchPassed = true;
         else return catchAt(nextContact, time + elapsed, miss);
       }

@@ -58,7 +58,7 @@ export class RigidLink {
 
   /** Fixed launch-plane roll reference; independent from camera/render frames. */
   rigidSide(): Vec3 {
-    const up = normalize(groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.plan.gmst0));
+    const up = normalize(groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.earth.angle(0)));
     const east = normalize(cross(v3(0, 0, 1), up));
     const north = normalize(cross(up, east));
     const heading = add(scale(east, Math.sin(this.sim.plan.azimuthRotating)), scale(north, Math.cos(this.sim.plan.azimuthRotating)));
@@ -71,7 +71,7 @@ export class RigidLink {
     const snapshot = buildRigidVehicle(this.sim.vehicle, { pressure: atmosphere(s.altitude).p,
       payloadDiameter: this.sim.satellite.size ? Math.max(this.sim.satellite.size.width, this.sim.satellite.size.depth) : undefined, payloadLength: this.sim.satellite.size?.height,
       coreThrottle: s.coreThrottle, boosterThrottle: s.boosterThrottle, time: s.t, rcsConsumedKgByStage: runtime.consumed });
-    const pad = groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.plan.gmst0 + OMEGA_EARTH * s.t);
+    const pad = groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.earth.angle(s.t));
     const attitudeQ = targetAttitude(normalize(pad), this.rigidSide());
     s.r = add(pad, quatRotate(attitudeQ, snapshot.cg));
     s.v = groundVelocityEci(s.r);
