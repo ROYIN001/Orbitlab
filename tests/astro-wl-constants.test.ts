@@ -6,6 +6,8 @@
  * (so `6_378_137`, `6378137` and `6.378137e6` are one), and each file's count must be at most the allowlist's. The
  * allowlist was built from the base commit's tree (ef375870), one entry per file with its count and the reason the
  * literal is there; W-L's item 1 and its deletions only lower the counts, and a file not in the list may hold none.
+ * Each count is lowered to the tree's own as the code lowers it (an entry at 0 is removed): after Task 2, item 1 every
+ * other entry equals today's count.
  * Units and epochs (86400, 2451545.0, 101325) are not in the set: they are not M-PHYSICS-015's.
  *
  * Literals are read with the repository's pinned TypeScript scanner, as tests/i18n.test.ts reads its dictionaries:
@@ -43,11 +45,9 @@ const ALLOWLIST: readonly Allowed[] = [
   { value: 6378137, file: 'src/astro/base/geodesy.ts', count: 1, reason: 'the base\'s WGS84_A: src/astro may not import src/physics (tests/architecture.test.ts)' },
   { value: 1.32712440018e20, file: 'src/physics/lunar/ephemeris.ts', count: 1, reason: 'the definition of MU_SUN' },
   { value: 4.902800066e12, file: 'src/physics/lunar/ephemeris.ts', count: 1, reason: 'the definition of MU_MOON' },
-  // what Task 2, item 1 makes single
-  { value: 6371e3, file: 'src/orbit/sensors.ts', count: 1, reason: 'R_MEAN, which item 1 makes R_EARTH_MEAN' },
-  { value: 6371e3, file: 'src/orbit/overflights.ts', count: 1, reason: 'R_MEAN, which item 1 makes R_EARTH_MEAN' },
-  { value: 9.80665, file: 'src/physics/atmosphere.ts', count: 1, reason: 'G0, which item 1 makes an import' },
-  { value: 6378137, file: 'src/orbit/applications.ts', count: 1, reason: 'WGS84, which item 1 makes { a: WGS84_A, f: WGS84_F } of the base' },
+  // what Task 2, item 1 made single: src/orbit/sensors.ts and src/orbit/overflights.ts (6371e3), src/physics/atmosphere.ts
+  // (9.80665) and src/orbit/applications.ts (6378137) held one literal each at the base commit and hold none since item 1
+  // (Task 2's review, finding 1): their entries are gone, so a literal written there again goes red as in any other file
   // what W-L deletes
   { value: 6378137, file: 'src/physics/geodesy.ts', count: 1, reason: 'WGS84_A of the file W-L deletes after group (b)' },
   // out of scope (plan S20-WL, Task 2, item 1)
@@ -133,7 +133,15 @@ describe('astro-wl: constants', () => {
     expect(overCounts({ '../src/physics/new-copy.ts': 'export const R = 6371e3;' })).toEqual([
       'src/physics/new-copy.ts: 1 literal(s) of 6371000 (R_EARTH_MEAN), at most 0 allowed',
     ]);
+    // a file item 1 brought to 0 is held at 0 (Task 2's review, finding 1)
+    for (const file of ['src/orbit/sensors.ts', 'src/orbit/overflights.ts', 'src/physics/atmosphere.ts', 'src/orbit/applications.ts']) {
+      expect(overCounts({ [`../${file}`]: 'const R_MEAN = 6371e3;' }), file).toEqual([
+        `${file}: 1 literal(s) of 6371000 (R_EARTH_MEAN), at most 0 allowed`,
+      ]);
+    }
     expect(overCounts({ '../src/orbit/sensors.ts': 'const R_MEAN = 6371e3;\nconst R2 = 6.371e6;' })).toHaveLength(1);
+    expect(overCounts({ '../src/physics/atmosphere.ts': 'const G0 = 9.80665;' })).toHaveLength(1);
+    expect(overCounts({ '../src/orbit/applications.ts': 'const WGS84 = { a: 6378137, f: 1 / 298.257223563 };' })).toHaveLength(1);
   });
 
   it('every allowlist entry is a value of the set and says why', () => {

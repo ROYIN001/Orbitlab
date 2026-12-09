@@ -16,14 +16,21 @@
  *     utc(t), indices(t), scratch)), h >= 1,000 km 0, at states whose height is exactly 86 km and 1,000 km and 1 mm either side;
  *   - `astro-wl: the indices`: FLIGHT_DATA's series is `measuredActivity(...)`'s on the committed files and its record is
  *     as the interface defines it; `earth.indices(t)` is `indicesAt` of that series.
+ *   - `astro-wl: the field in the flight's frame` (added after Task 2's review, finding 2): `earth.gravity(t, r)` is
+ *     turn^T . fieldAcceleration(EGM2008_20, turn . r, 20, 20) bit for bit with turn = earth.turn(t), and, without
+ *     earth.turn, turned into ITRF by framesAt's temeToItrf it is the ITRF field within 1e-15 relative;
+ *   - `astro-wl: the table left out` (added after Task 2's review, finding 4): data with `eop: null` flies zero orientation
+ *     before, inside and after the table; `setDefaultEarthData(x)` makes `defaultEarthData()` return x.
  * Every case fails today: the modules do not exist yet.
  */
 import { describe, expect, it } from 'vitest';
-import { flightEarth, padPosition, padPlaneLatitude } from '../src/physics/flight-earth';
+import { defaultEarthData, flightEarth, padPosition, padPlaneLatitude, setDefaultEarthData, TABLE_DATA, type EarthData } from '../src/physics/flight-earth';
 import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { framesAt, matT, matVec } from '../src/astro/base/frames';
 import { eopAt, jd2, type EopTable, type Jd2 } from '../src/astro/base/time';
 import { ecefFromGeodetic, geodeticFromEcef } from '../src/astro/base/geodesy';
+import { fieldAcceleration } from '../src/astro/base/gravity';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { airDensity, msisInputEarthFixed } from '../src/astro/propagate/density';
 import { msisDensity, type MsisInput } from '../src/astro/propagate/msis';
 import { indicesAt } from '../src/astro/propagate/activity';
@@ -327,5 +334,147 @@ describe('astro-wl: the indices', () => {
         expect(earth.indices(t), `${a} ${b}`).toEqual(indicesAt(measured.series, utc.a + utc.b));
       }
     }
+  });
+});
+
+/**
+ * The field in the flight's frame (added after Task 2's review, finding 2: no case held `earth.gravity`; a field turned
+ * forward instead of back passed every check). The interface: gravity(t, r) = turn^T . fieldAcceleration(EGM2008_20,
+ * turn . r, 20, 20), r and the result in TEME, turn = earth.turn(t). The products are frames.ts' exported helpers:
+ * turn . r is matVec(turn, r) (row by row, as density.ts forms it), turn^T . a is matVec(matT(turn), a), which is the
+ * transposed product written out row by row (column k of turn times a, in the order x, y, z).
+ *   (i) bit for bit against earth.turn(t), at 3,000 seeded states (heights 0 to 2,000 km above the ellipsoid, sin(latitude)
+ *       uniform on [-1, 1], every longitude) and instants: 2,500 from 2019-01-01 to the table's last day, where the pole and
+ *       UT1 - UTC are not zero, and 500 of 1960 to 2018, zero orientation; each at a flight clock up to 3 days after
+ *       lift-off. Catches the field turned forward (turn . a), a field formed in TEME or turned once only, a field of
+ *       another degree or model, and a gravity whose turn differs from earth.turn (its own turn without the pole, or at
+ *       another date than utc(t)).
+ *   (ii) the witness that does not read earth.turn: at 12 instants (8 in the table, 4 before 2019) and 5 states each,
+ *       framesAt(utc, eop).temeToItrf . earth.gravity(t, r) against fieldAcceleration(EGM2008_20, temeToItrf . r, 20, 20),
+ *       utc = { a: jd0, b: t / 86400 } and eop by the interface's rule (eopAt on the table from JD 2458484.5, zero before),
+ *       within 1e-15 relative (measured: under 2e-16). Catches what (i) cannot: a turn and a gravity wrong together, the
+ *       pole left out of both (measured: 6e-9 to 8e-9 relative at two table instants; only the field's non-zonal part
+ *       feels a turn), and the wrong date in both (jd0 alone for utc(t), or UT1 - UTC left out: a turn of about 7.3e-5 rad
+ *       per second, felt by the same part, far above 1e-15).
+ */
+describe('astro-wl: the field in the flight\'s frame', () => {
+  /** mulberry32: the case's own seeded sampler. */
+  const sampler = (seed: number) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  const LAST_DAY = Date.parse(`${TABLE.from}T00:00:00Z`) / 86400000 + 2440587.5 + (TABLE.dut1.length - 1);
+  const JD_1960 = 2436934.5, JD_2019 = FIRST_DAY;
+  /** The interface's eop at a UTC instant: the table from 2019-01-01, zero orientation before. */
+  const eopOf = (utc: Jd2) => (utc.a + utc.b >= FIRST_DAY ? eopAt(TABLE, utc) : ZERO);
+  /** A state: a launch jd0 and a clock t, and the TEME point at a height, latitude and longitude at that instant. */
+  const draw = (rnd: () => number, from: number, to: number) => {
+    const t = rnd() * 3 * 86400;
+    const jd0 = from + (to - from - 3) * rnd();
+    const utc: Jd2 = { a: jd0, b: t / 86400 };
+    const lat = Math.asin(2 * rnd() - 1), lon = 2 * Math.PI * rnd(), h = 2e6 * rnd();
+    const r = matVec(matT(framesAt(utc, eopOf(utc)).temeToItrf), ecefFromGeodetic(lat, lon, h));
+    return { jd0, t, r };
+  };
+
+  it('(i) is turn^T . fieldAcceleration(EGM2008_20, turn . r, 20, 20) with turn = earth.turn(t), bit for bit', () => {
+    const rnd = sampler(20261208);
+    const misses: string[] = [];
+    let inTable = 0, before = 0;
+    for (let i = 0; i < 3000; i++) {
+      const table = i % 6 !== 5;
+      const { jd0, t, r } = table ? draw(rnd, JD_2019, LAST_DAY) : draw(rnd, JD_1960, JD_2019);
+      const earth = flightEarth(jd0, FLIGHT_DATA);
+      const e = earth.eop(t);
+      if (table) {
+        expect(e.quality).toBe('data');
+        expect(e.dut1 !== 0 && e.xp !== 0 && e.yp !== 0, `the pole and UT1 - UTC at ${jd0} + ${t} s`).toBe(true);
+        inTable++;
+      } else {
+        expect(e).toEqual(ZERO);
+        before++;
+      }
+      const turn = earth.turn(t);
+      const want = matVec(matT(turn), fieldAcceleration(EGM2008_20, matVec(turn, r), 20, 20));
+      const got: Vec3 = earth.gravity(t, r);
+      if (!(Object.is(got.x, want.x) && Object.is(got.y, want.y) && Object.is(got.z, want.z))) {
+        misses.push(`${i} jd0 ${jd0} t ${t}: ${JSON.stringify(got)} against ${JSON.stringify(want)}`);
+      }
+    }
+    expect([inTable, before]).toEqual([2500, 500]);
+    expect({ differing: misses.length, first: misses.slice(0, 10) }).toEqual({ differing: 0, first: [] });
+  });
+
+  it('(ii) turned into ITRF by framesAt (not earth.turn), is the ITRF field within 1e-15 relative', () => {
+    const rnd = sampler(1957);
+    let worst = 0, n = 0;
+    for (let k = 0; k < 12; k++) {
+      const table = k < 8;
+      for (let j = 0; j < 5; j++) {
+        const { jd0, t, r } = table ? draw(rnd, JD_2019, LAST_DAY) : draw(rnd, JD_1960, JD_2019);
+        const utc: Jd2 = { a: jd0, b: t / 86400 };
+        const m = framesAt(utc, eopOf(utc)).temeToItrf;
+        const g = matVec(m, flightEarth(jd0, FLIGHT_DATA).gravity(t, r));
+        const want = fieldAcceleration(EGM2008_20, matVec(m, r), 20, 20);
+        const rel = Math.hypot(g.x - want.x, g.y - want.y, g.z - want.z) / Math.hypot(want.x, want.y, want.z);
+        worst = Math.max(worst, rel);
+        n++;
+      }
+    }
+    expect(n).toBe(60);
+    expect(worst).toBeLessThanOrEqual(1e-15);
+  });
+});
+
+/**
+ * The table left out, and the registered default (added after Task 2's review, finding 4: no case reached
+ * `EarthData.eop = null`, `defaultEarthData()` or `setDefaultEarthData()`).
+ *   - eop null: `eop(t)` is { dut1: 0, xp: 0, yp: 0, quality: 'none' } before, inside and after the table's span, and
+ *     `turn(t)` is the zero-orientation turn bit for bit: the interface's polarMotion(0, 0) . R3(angle(t)), as framesAt
+ *     forms temeToItrf at { dut1: 0, xp: 0, yp: 0 }. Catches a null table read as the committed one (or as TABLE_DATA's),
+ *     a null that throws, and a quality other than 'none'.
+ *   - the default: importing flight-data.ts registers FLIGHT_DATA (the interface; this file imports it), and
+ *     `setDefaultEarthData(x)` makes `defaultEarthData()` return x itself. The previous default is put back in `finally`,
+ *     so that no later case of this worker flies a changed default.
+ */
+describe('astro-wl: the table left out', () => {
+  const NO_TABLE: EarthData = {
+    eop: null,
+    activity: TABLE_DATA.activity,
+    record: { eopAsOf: null, eopLastDay: null, activityLastMeasured: null, spaceWeatherAsOf: null },
+  };
+
+  it('flies zero orientation with eop null, before, inside and after the table', () => {
+    const jdOf = (iso: string) => Date.parse(iso) / 86400000 + 2440587.5;
+    const cases: [string, number, number][] = [
+      ['before 2019', jdOf('2004-03-10T00:00:00Z'), 12345.5],
+      ['inside the table', jdOf('2022-06-21T00:00:00Z'), 40000.25],
+      ['inside the table, a later lift-off', jdOf('2025-11-02T06:00:00Z'), 2 * 86400 + 17],
+      ['after the table', jdOf('2029-01-15T00:00:00Z'), 777.75],
+    ];
+    for (const [what, jd0, t] of cases) {
+      const earth = flightEarth(jd0, NO_TABLE);
+      expect(earth.eop(t), what).toEqual(ZERO);
+      const utc: Jd2 = earth.utc(t);
+      expect([...earth.turn(t)], what).toEqual([...framesAt(utc, { dut1: 0, xp: 0, yp: 0 }).temeToItrf]);
+      // the committed table differs there inside it: the case would not pass on the table
+      if (what.startsWith('inside')) expect([...flightEarth(jd0, FLIGHT_DATA).turn(t)]).not.toEqual([...earth.turn(t)]);
+    }
+  });
+
+  it('registers FLIGHT_DATA on import, and setDefaultEarthData(x) makes defaultEarthData() return x', () => {
+    const before = defaultEarthData();
+    expect(before).toBe(FLIGHT_DATA);
+    try {
+      setDefaultEarthData(NO_TABLE);
+      expect(defaultEarthData()).toBe(NO_TABLE);
+      setDefaultEarthData(TABLE_DATA);
+      expect(defaultEarthData()).toBe(TABLE_DATA);
+    } finally {
+      setDefaultEarthData(before);
+    }
+    expect(defaultEarthData()).toBe(before);
   });
 });
