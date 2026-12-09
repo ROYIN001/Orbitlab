@@ -67,6 +67,7 @@ Sources: **P**, the parked re-baseline's failing files and goldens (`argon4-fu-r
 | `tests/vostok-descent.test.ts` | S | `:63-70` retired with its module |
 | `tests/propagator.test.ts` | S | `:24-33` retired with its module |
 | `tests/validation/pslv-first-stage.test.ts` | P | the counterfactual at a peak factor of 2 (a documented row, "9.") |
+| `tests/i18n-resolved-snapshot.test.ts` | (a) | added at (a)'s hand-off: the new key `recheck.dataDiffers` (5,195 keys, segment `recheck`); re-recorded with the signed wording |
 
 **Held out** (§7; left out of hand-off runs until (b)'s commit, read once in the head run): `tests/validation/falcon9-webcast.test.ts`, `tests/validation/timelines.test.ts` (P, T: the recorded disagreements; Electron's fairing callout re-set after the head run).
 
@@ -373,3 +374,19 @@ The note `recheck.dataDiffers`, shown beside the build note of a record whose `d
 ### Not run, not checked
 
 `npm test`, anything under `tests/heavy/`, the fleet suites, the browser journeys; the six-DOF flights (the probe's `sixdof` part was not asked for, and (a) changes nothing the six-DOF reads but the debris's return target); the page's inline fallback in a browser (`?physics=inline`, the lazy chunk's load and `preview`'s wait for it are read, built and not run); `physPe` and `physAp` of the probe at (a) (above); the D-64 hash.
+
+### Group (a)'s hand-off (the orchestrating session, 2026-12-09)
+
+On `claude/s20-wl` the code commit `fd0f4717` (the implementer's `9c397d10`) is followed by (a)'s check commits `9ea2f7e3` and `2c60a453` (cherry-picked from `86eb44b9` and `be641c1c`), pushed together.
+
+- **The default suite once** (`npm test`, at `2c60a453`): 412 files, 7 failed, 405 passed; 11,262 tests, 40 failed; no time-out. CI's shards on the same head failed on the same seven files. Six are on the expected-to-move list: `d01-fleet-fingerprint`, `eo-phy-6/apollo11`, `lesson-packs`, `recheck`, `rigid-event-boundary`, `rigid-flex-golden`.
+- **A failing file outside the list:** `tests/i18n-resolved-snapshot.test.ts` (4 tests). Cause found: (a)'s new key `recheck.dataDiffers` (the plan's own new note) makes 5,195 resolved keys against the snapshot's 5,194 and adds the segment `recheck`. Ruled: caused by the group's predicted change; it joins the expected-to-move list, its snapshot re-recorded with the wording the owner signs (Task 4).
+- **The probe**, checked by the orchestrating session from the two outputs: all 27 fleet rows moved, as predicted; apsides at most 6.1e-6 m, the node at most 3.1e-5° (predicted 3.2e-5°), Δv left 3e-9 m/s; every acceptance result (21 of 27), event, cut-off verdict and the state of all 158 debris pieces unchanged; the two sun-synchronous launch windows 7 to 8 ms later; the placement and lesson flights by at most 3.1e-5 in any figure. Apollo 11's entry interface +0.0116 s (switch S measured +0.006 s; the band, twice it, is 0.012 s: inside, near its edge) and its state there about 55 m along the path. As predicted. The probe's physical apsides are null at (a), because it reads `sim.earth` to choose `physicalApsides`'s signature, which changes only in (c); the osculating apsides carry the comparison until then.
+- **Typecheck and build:** clean at the head. At the code commit alone, 13 typecheck errors, all in `tests/recovery-return.test.ts` and `tests/rigid-return.test.ts`, which pass the old argument until (a)'s check commit edits them; at the check commit, 0. Ruled: where a check commit edits an existing test to a signature its group changes, neither commit typechecks alone (the code breaks the old call, the check calls what the code adds), so the pair, pushed together, is the unit, and typecheck and build hold at each push's head. The same holds for the later groups.
+- **A file outside (a)'s list:** `src/lessons/grader.ts` (`shownFlight` builds a `LessonFlight` by hand, and the interface's `Pick` of `earth` and `dataRecord` forces it). Ruled: part of (a); the plan's file list is read as including it.
+- **CI's `build` job is red** at the budget step (`other chunks` +19.8 kB, `precache code` +18.9 kB, `th-*.js` at its ceiling): red by design until the D-38 table is signed, as #304's comment says. It means **the browser journeys are skipped on every push** while the budget is red (`browser-smoke` needs `build`); taken to the owner.
+- **The held-out files** (`tests/validation/falcon9-webcast.test.ts`, `timelines.test.ts`) ran in this hand-off run and in CI, which runs the whole default suite on every push, and passed; the plan's "left out of hand-off runs until (b)" cannot hold in CI. Nothing was adjusted against them; (a) adjusts nothing.
+- **Wording for the owner:** the draft of `recheck.dataDiffers` in three languages is in the implementer's section above, unsigned; it goes to the owner with Task 4's wording list.
+
+**Group (a) is as predicted.** Next: (b), whose implementer lists every height site with its class before any code.
+
