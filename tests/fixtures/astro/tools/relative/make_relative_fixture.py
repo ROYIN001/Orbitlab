@@ -36,6 +36,7 @@ Blocks:
                36 numbers (row-major) of formulas (1) to (10) of the task evaluated in mpmath at the case's doubles,
                r1 of formula (3) the position of the exact Kepler step.
   yaBackwards  8: each family, e = 0.3, anomaly 135 degrees, n dt = -2 and -7.3; the same fields.
+  yaShort      8: each family, e = 0.1 and 0.728312, anomaly 135 degrees, n dt = 1e-9; the same fields (review round).
   cw           48: n = sqrt(mu / a^3) of each family's e = 0 orbit rounded to a double, n dt of 1e-6, 1e-4, 1e-2, 0.1,
                0.7, pi/2, pi, 2 pi, 7.3, 4 pi, 10 pi, -2, dt = nominal n dt / the stored n rounded once; `matrix` the
                exact linearization of a circular target of radius (mu / n^2)^(1/3) built at 140 digits from the stored
@@ -51,9 +52,13 @@ Blocks:
                (2 pi over the many-digit mean motion of the target's doubles; dt rounded once). Stored: target, rel,
                dt, mu, n, and `exact`, the exact relative state at the end (both flown by the exact Kepler step).
 
-Before it writes, the generator asserts: the counts (4 families; 360, 8, 48, 120 and 144 cases; 28 orientation draws
+  keplerBackwards 16: each family, e of 0 and 0.1, anomaly 135 degrees (the targets of `kepler`), start states
+               [0, 1000, 0, 0, 0, 0] and [0, 0, 0, 0, 1, 0], over -1 revolution (dt = -2 pi over the many-digit mean
+               motion, rounded once; the exact step on the reversed velocity); the fields of `kepler` (review round).
+
+Before it writes, the generator asserts: the counts (4 families; 360, 8, 48, 120, 144, 8 and 16 cases; 28 orientation draws
 and 240 directions); that the 28 draws of three are the 84 scalar draws in order; that formulas (1) to (10), in mpmath
-at each `ya` and `yaBackwards` case's doubles, equal the exact linearization there to 1e-60 in form S; that the printed
+at each `ya`, `yaBackwards` and `yaShort` case's doubles, equal the exact linearization there to 1e-60 in form S; that the printed
 Clohessy-Wiltshire matrix, in mpmath at each `cw` case's doubles n and dt, equals the stored exact linearization of its
 circular target to 1e-60 in form S; that every stored number is finite; and that the file is under 1 MB.
 Form S: with n the target's mean motion, the position-from-rate block times n and the rate-from-position block over n;
@@ -338,6 +343,10 @@ def main():
                  for name, mu_s, kind, size in FAMILIES for label, x in BACK_NDT]
     cw_jobs = [(name, mu_s, float(mp.sqrt(mpf(mu_s) / semi_major(kind, size, '0') ** 3)), orient[(name, '0')], label, x)
                for name, mu_s, kind, size in FAMILIES for label, x in CW_NDT]
+    short_jobs = [(name, mu_s, kind, size, e, orient[(name, e)], 135, '1e-9', mpf('1e-9'))
+                  for name, mu_s, kind, size in FAMILIES for e in ('0.1', '0.728312')]
+    kep_back_jobs = [(name, mu_s, kind, size, e, orient[(name, e)], rn, rel, -1) for name, mu_s, kind, size in FAMILIES
+                     for e in ('0', '0.1') for rn, rel in (KEPLER_RELS[1], KEPLER_RELS[3])]
     kep_jobs = [(name, mu_s, kind, size, e, orient[(name, e)], rn, rel, rev) for name, mu_s, kind, size in FAMILIES
                 for e in ('0', '0.1', '0.728312') for rn, rel in KEPLER_RELS for rev in REVS]
 
@@ -369,13 +378,17 @@ def main():
         back_out = pool.map(ya_job, back_jobs, chunksize=1)
         cw_out = pool.map(cw_job, cw_jobs, chunksize=4)
         kep_out = pool.map(kepler_job, kep_jobs, chunksize=8)
+        short_out = pool.map(ya_job, short_jobs, chunksize=1)
+        kep_back_out = pool.map(kepler_job, kep_back_jobs, chunksize=1)
+    assert all(c['dt'] < 0 and c['revolutions'] == -1 for c in kep_back_out)
 
     # ---- the counts -----------------------------------------------------------------------------------------------
-    counts = [len(FAMILIES), len(ya_out), len(back_out), len(cw_out), len(coords), len(kep_out)]
-    assert counts == [4, 360, 8, 48, 120, 144], counts
+    counts = [len(FAMILIES), len(ya_out), len(back_out), len(cw_out), len(coords), len(kep_out), len(short_out),
+              len(kep_back_out)]
+    assert counts == [4, 360, 8, 48, 120, 144, 8, 16], counts
 
     # ---- formulas (1)-(10) and Clohessy-Wiltshire as printed against the exact linearization ----------------------
-    for blk, out in (('ya', ya_out), ('yaBackwards', back_out), ('cw', cw_out)):
+    for blk, out in (('ya', ya_out), ('yaBackwards', back_out), ('cw', cw_out), ('yaShort', short_out)):
         for i, (c, S) in enumerate(out):
             assert S <= LIMIT, f'BLOCKED: {blk}[{i}] ({c["family"]}, n dt {c["nDtLabel"]}): form S = {mp.nstr(S, 3)} > 1e-60'
     lg = lambda S: float(mp.log10(S)) if S != 0 else -999.0
@@ -402,6 +415,8 @@ def main():
             coordinates='[{family, e, anomalyDeg, separation, mu, target {r, v}, chaser {r, v}, rel, chaserOfRel '
                         '{r, v}}], 120',
             kepler='[{family, e, anomalyDeg, start, revolutions, mu, target {r, v}, rel, dt, n, exact}], 144',
+            yaShort='as ya, 8 (n dt = 1e-9)',
+            keplerBackwards='as kepler, 16 (revolutions = -1, dt < 0)',
             state='[x, y, z, vx, vy, vz] along r^, s^, w^ of the target: r_c - r_t and (v_c - v_t) - omega x '
                   '(r_c - r_t), omega = (r_t x v_t) / |r_t|^2',
             units='m, s, m/s, rad/s, m^3/s^2; angles of orientations in rad, anomalyDeg in degrees'),
@@ -409,18 +424,20 @@ def main():
         orientations=[{'family': k[0], 'e': float(k[1]), 'inclination': v[0], 'node': v[1], 'argumentOfPerigee': v[2]}
                       for k, v in orient.items()],
         ya=[c for c, _ in ya_out], yaBackwards=[c for c, _ in back_out], cw=[c for c, _ in cw_out],
-        coordinates=coords, kepler=kep_out)
+        coordinates=coords, kepler=kep_out, yaShort=[c for c, _ in short_out], keplerBackwards=kep_back_out)
     text = dump(doc) + '\n'
     back = json.loads(text)
-    assert [len(back[k]) for k in ('families', 'ya', 'yaBackwards', 'cw', 'coordinates', 'kepler')] == [4, 360, 8, 48, 120, 144]
+    assert [len(back[k]) for k in ('families', 'ya', 'yaBackwards', 'cw', 'coordinates', 'kepler', 'yaShort', 'keplerBackwards')] == [
+        4, 360, 8, 48, 120, 144, 8, 16]
     assert len(text.encode()) < 1024 * 1024
     OUT.write_text(text)
 
     print(f'{OUT.name}: {OUT.stat().st_size} bytes')
-    print('counts: families %d, ya %d, yaBackwards %d, cw %d, coordinates %d, kepler %d; orientation draws %d, directions %d'
+    print('counts: families %d, ya %d, yaBackwards %d, cw %d, coordinates %d, kepler %d, yaShort %d, keplerBackwards %d; orientation draws %d, directions %d'
           % (*counts, len(orient), directions))
     print('formulas (1)-(10) against the exact linearization, form S, log10 of the worst: ya %.1f | yaBackwards %.1f'
           % (max(lg(S) for _, S in ya_out), max(lg(S) for _, S in back_out)))
+    print('the same, yaShort: %.1f' % max(lg(S) for _, S in short_out))
     by = {}
     for c, S in ya_out:
         by[(c['family'], c['e'])] = max(by.get((c['family'], c['e']), -999.0), lg(S))

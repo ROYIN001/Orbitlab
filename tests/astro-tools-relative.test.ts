@@ -2,7 +2,7 @@
  * Relative motion (P3-E2, Task 3): src/astro/tools/relative.ts against the exact linearization and the exact two-body
  * answer in many digits (tests/fixtures/astro/tools/relative/mpmath-relative.json, made by make_relative_fixture.py
  * there): 360 `ya`, 8 `yaBackwards`, 48 `cw`, 120 `coordinates` and 144 `kepler` cases on four families, the Earth's
- * mu and the Moon's.
+ * mu and the Moon's; and, from the review round, 8 `yaShort` (n dt = 1e-9) and 16 `keplerBackwards` (-1 revolution).
  *
  * A relative state is [x, y, z, vx, vy, vz] in the target's turning frame: the components along r^, s^, w^ (rswBasis of
  * the base) of r_c - r_t and of (v_c - v_t) - omega x (r_c - r_t), omega = (r_t x v_t) / |r_t|^2.
@@ -36,7 +36,7 @@ interface KeplerCase {
 
 const F = fixture as unknown as {
   families: Family[]; ya: MatrixCase[]; yaBackwards: MatrixCase[]; cw: CwCase[]; coordinates: CoordCase[];
-  kepler: KeplerCase[];
+  kepler: KeplerCase[]; yaShort: MatrixCase[]; keplerBackwards: KeplerCase[];
 };
 const FAMILIES = F.families;
 const YA = F.ya;
@@ -44,6 +44,8 @@ const BACK = F.yaBackwards;
 const CW = F.cw;
 const COORDS = F.coordinates;
 const KEPLER = F.kepler;
+const SHORT = F.yaShort;
+const KBACK = F.keplerBackwards;
 const MU_EARTH = 3.986004415e14;
 const MU_MOON = 4.9028e12;
 const NON_FINITE = [NaN, Infinity, -Infinity];
@@ -101,7 +103,7 @@ const matLabel = (blk: string, k: number, c: MatrixCase) =>
   lab(blk, k, c, `e ${c.e}, anomaly ${c.anomalyDeg} deg, n dt ${c.nDtLabel}`);
 const cwLabel = (k: number, c: CwCase) => lab('cw', k, c, `n dt ${c.nDtLabel}`);
 const coLabel = (k: number, c: CoordCase) => lab('coordinates', k, c, `e ${c.e}, separation ${c.separation} m`);
-const kLabel = (k: number, c: KeplerCase) => lab('kepler', k, c, `e ${c.e}, ${c.start}, ${c.revolutions} rev`);
+const kLabel = (blk: string, k: number, c: KeplerCase) => lab(blk, k, c, `e ${c.e}, ${c.start}, ${c.revolutions} rev`);
 
 function expectMatrix(M: number[], what: string) {
   expect(M, what).toHaveLength(36);
@@ -129,13 +131,13 @@ function expectCircular(k: number, c: MatrixCase) {
   expect(formS(M, C, c.n), `${matLabel('ya', k, c)}: form S against cwMatrix(n, dt)`).toBeLessThanOrEqual(2e-12);
 }
 /** `the exact two-body answer`: 2e-5 m and 2e-9 m/s for e <= 0.1; 5e-4 m and 2e-7 m/s for e = 0.728312. */
-function expectKepler(k: number, c: KeplerCase) {
+function expectKepler(blk: string, k: number, c: KeplerCase) {
   const out = relativeKepler(c.target, rel6(c.rel), c.dt, c.mu);
-  expect(out, kLabel(k, c)).toHaveLength(6);
+  expect(out, kLabel(blk, k, c)).toHaveLength(6);
   const high = c.e === E_HIGH;
-  expect(c.e === E_HIGH || c.e <= 0.1, kLabel(k, c)).toBe(true);
-  expect(dist(pos(out), pos(c.exact)), `${kLabel(k, c)}: position`).toBeLessThanOrEqual(high ? 5e-4 : 2e-5);
-  expect(dist(rate(out), rate(c.exact)), `${kLabel(k, c)}: rate`).toBeLessThanOrEqual(high ? 2e-7 : 2e-9);
+  expect(c.e === E_HIGH || c.e <= 0.1, kLabel(blk, k, c)).toBe(true);
+  expect(dist(pos(out), pos(c.exact)), `${kLabel(blk, k, c)}: position`).toBeLessThanOrEqual(high ? 5e-4 : 2e-5);
+  expect(dist(rate(out), rate(c.exact)), `${kLabel(blk, k, c)}: rate`).toBeLessThanOrEqual(high ? 2e-7 : 2e-9);
 }
 
 describe('astro tools relative', () => {
@@ -146,12 +148,15 @@ describe('astro tools relative', () => {
     expect(CW).toHaveLength(48);
     expect(COORDS).toHaveLength(120);
     expect(KEPLER).toHaveLength(144);
+    expect(SHORT).toHaveLength(8);
+    expect(KBACK).toHaveLength(16);
     expect(FAMILIES[0].mu).toBe(MU_EARTH);
     expect(FAMILIES[1].mu).toBe(MU_EARTH);
     expect(FAMILIES[2].mu).toBe(MU_MOON);
     expect(FAMILIES[3].mu).toBe(MU_MOON);
     const muOf = new Map(FAMILIES.map((f) => [f.name, f.mu]));
-    for (const [blk, cases] of [['ya', YA], ['yaBackwards', BACK], ['coordinates', COORDS], ['kepler', KEPLER]] as const) {
+    for (const [blk, cases] of [['ya', YA], ['yaBackwards', BACK], ['coordinates', COORDS], ['kepler', KEPLER],
+      ['yaShort', SHORT], ['keplerBackwards', KBACK]] as const) {
       for (const [k, c] of (cases as readonly { family: string; mu: number }[]).entries()) {
         expect(c.mu, `${blk}[${k}] (${c.family}): mu`).toBe(muOf.get(c.family));
       }
@@ -174,7 +179,7 @@ describe('astro tools relative', () => {
       expectMatrix(M, cwLabel(k, c));
       for (const i of ZERO16) expect(M[i] === 0, `${cwLabel(k, c)}: cwMatrix entry ${i} = ${M[i]}`).toBe(true);
     }
-    for (const [blk, cases] of [['ya', YA], ['yaBackwards', BACK]] as const) {
+    for (const [blk, cases] of [['ya', YA], ['yaBackwards', BACK], ['yaShort', SHORT]] as const) {
       for (const [k, c] of cases.entries()) {
         const M = yaMatrix(c.target, c.dt, c.mu);
         expectMatrix(M, matLabel(blk, k, c));
@@ -197,6 +202,16 @@ describe('astro tools relative', () => {
     for (const [k, c] of BACK.entries()) {
       expect(c.dt < 0, matLabel('yaBackwards', k, c)).toBe(true);
       expectYa('yaBackwards', k, c, 1e-11);
+    }
+  });
+
+  it('a very short span', () => {
+    for (const [k, c] of SHORT.entries()) {
+      expect(c.nDt, matLabel('yaShort', k, c)).toBe(1e-9);
+      // the stored matrix is not the identity at a level the bound can see, so a module returning it cannot pass
+      expect(formS(c.matrix, IDENTITY, c.n), `${matLabel('yaShort', k, c)}: the stored matrix against the identity`)
+        .toBeGreaterThan(1e-10);
+      expectYa('yaShort', k, c, 1e-11);
     }
   });
 
@@ -266,9 +281,14 @@ describe('astro tools relative', () => {
     const fams = new Set<string>();
     for (const [k, c] of KEPLER.entries()) {
       fams.add(c.family);
-      expectKepler(k, c);
+      expectKepler('kepler', k, c);
     }
     expect(fams.size).toBe(4);
+    // a negative span: -1 revolution, e of 0 and 0.1, the bounds of e <= 0.1
+    for (const [k, c] of KBACK.entries()) {
+      expect(c.dt < 0 && c.e <= 0.1, kLabel('keplerBackwards', k, c)).toBe(true);
+      expectKepler('keplerBackwards', k, c);
+    }
   });
 
   it('mu is used', () => {
@@ -281,8 +301,10 @@ describe('astro tools relative', () => {
       if (c.e === 0) { circ++; expectCircular(k, c); }
     }
     for (const [k, c] of BACK.entries()) if (c.mu === MU_MOON) { back++; expectYa('yaBackwards', k, c, 1e-11); }
-    for (const [k, c] of KEPLER.entries()) if (c.mu === MU_MOON) { kep++; expectKepler(k, c); }
-    expect([ya, back, circ, kep]).toEqual([180, 4, 24, 72]);
+    for (const [k, c] of KEPLER.entries()) if (c.mu === MU_MOON) { kep++; expectKepler('kepler', k, c); }
+    let kb = 0;
+    for (const [k, c] of KBACK.entries()) if (c.mu === MU_MOON) { kb++; expectKepler('keplerBackwards', k, c); }
+    expect([ya, back, circ, kep, kb]).toEqual([180, 4, 24, 72, 8]);
   });
 
   it('not an ellipse, and a bad mean motion', () => {
@@ -304,6 +326,10 @@ describe('astro tools relative', () => {
       expectAllNaN(cwMatrix(0, dt), 36, `cwMatrix(0, ${dt})`);
       expectAllNaN(cwMatrix(-1e-3, dt), 36, `cwMatrix(-1e-3, ${dt})`);
     }
+    // a matrix with a non-finite entry in it is returned as NaN in all 36 numbers: the true [1][4] entry of
+    // cwMatrix(1e-300, 1e308), (4s - 3 n dt) / n, overflows while others are finite
+    expectAllFinite(cwMatrix(1e-3, 1e3), 36, 'cwMatrix(1e-3, 1e3)');
+    expectAllNaN(cwMatrix(1e-300, 1e308), 36, 'cwMatrix(1e-300, 1e308)');
   });
 
   it('a non-finite input gives NaN in every number returned', () => {
