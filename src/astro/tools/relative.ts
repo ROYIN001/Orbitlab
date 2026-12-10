@@ -75,13 +75,14 @@ export function absoluteState(target: State, rel: Rel6): State {
 /**
  * Clohessy–Wiltshire: the 6 x 6 transition matrix over dt for a circular target of mean motion n (rad/s); row-major,
  * 36 numbers. n must be finite and above 0; a bad n or dt gives NaN in all 36 (checked before the branch for dt = 0,
- * which returns the identity). 1 - cos(n dt) is taken as 2 sin^2(n dt / 2).
+ * which returns the identity). 1 - cos(n dt) is taken as 2 sin^2(n dt / 2). A matrix with a non-finite entry in it (an
+ * overflow) is returned as NaN in all 36 numbers.
  */
 export function cwMatrix(n: number, dt: number): number[] {
   if (nonFinite(n, dt) || !(n > 0)) return NAN_MATRIX();
   if (dt === 0) return identity();
   const nt = n * dt, c = Math.cos(nt), s = Math.sin(nt), h = Math.sin(nt / 2), omc = 2 * h * h;
-  return [
+  const M = [
     4 - 3 * c, 0, 0, s / n, (2 * omc) / n, 0,
     6 * (s - nt), 1, 0, (-2 * omc) / n, (4 * s - 3 * nt) / n, 0,
     0, 0, c, 0, 0, s / n,
@@ -89,13 +90,14 @@ export function cwMatrix(n: number, dt: number): number[] {
     -6 * n * omc, 0, 0, -2 * s, 4 * c - 3, 0,
     0, 0, -n * s, 0, 0, c,
   ];
+  return M.some((x) => !Number.isFinite(x)) ? NAN_MATRIX() : M;
 }
 
 /**
  * The transition matrix for an elliptic target, from the target's state at the start: it carries a relative state in
  * the target's frame at t0 to the relative state in the target's frame at t0 + dt. Row-major, 36 numbers. NaN in all
  * 36 unless every input is finite, mu > 0, the target's orbit is an ellipse and |r0 x v0| > 0. The numbered steps are
- * the task's formulas (1) to (10); the 20 entries outside the in-plane 4 x 4 (indices 0, 1, 3, 4) and the cross-track
+ * the task's formulas (1) to (10); the 16 entries outside the in-plane 4 x 4 (indices 0, 1, 3, 4) and the cross-track
  * 2 x 2 (indices 2, 5) are 0.
  */
 export function yaMatrix(target: State, dt: number, mu: number): number[] {
@@ -151,8 +153,7 @@ export function yaMatrix(target: State, dt: number, mu: number): number[] {
     const col = j === 0 ? crossTrack(1, 0) : crossTrack(0, 1);
     for (let i = 0; i < 2; i++) M[6 * CT[i] + CT[j]] = col[i];
   }
-  if (M.some((x) => !Number.isFinite(x))) return NAN_MATRIX();
-  return M;
+  return M.some((x) => !Number.isFinite(x)) ? NAN_MATRIX() : M;
 }
 
 /**

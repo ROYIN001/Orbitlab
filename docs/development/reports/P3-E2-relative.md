@@ -4,14 +4,14 @@ The work package is Task 3 of [S20-phase3-3A.md](../plan/S20-phase3-3A.md). The 
 
 ## What was built
 
-- `src/astro/tools/relative.ts` (167 lines): `relativeState`, `absoluteState`, `cwMatrix`, `yaMatrix` and `relativeKepler`, with the type `Rel6`, as the task's interface gives them. It imports `State` and `rswBasis` of `../base/frames`, the type `V3` of `../base/geodesy` and `keplerUniversal` of `../base/kepler`; nothing from `../propagate`. No file of the app imports it (`grep -rn "astro/tools/relative" src/ | grep -v "^src/astro/tools"` prints nothing).
+- `src/astro/tools/relative.ts` (168 lines after the review round; 167 before it): `relativeState`, `absoluteState`, `cwMatrix`, `yaMatrix` and `relativeKepler`, with the type `Rel6`, as the task's interface gives them. It imports `State` and `rswBasis` of `../base/frames`, the type `V3` of `../base/geodesy` and `keplerUniversal` of `../base/kepler`; nothing from `../propagate`. No file of the app imports it (`grep -rn "astro/tools/relative" src/ | grep -v "^src/astro/tools"` prints nothing).
 - It was written from the task's text alone: the frame and the state as it defines them, the Clohessy–Wiltshire matrix as printed row by row, and formulas (1) to (10) as printed. The Yamanaka–Ankersen paper was not consulted, no library's source was read, and neither the evidence folders nor the generator were opened.
 
 How it works:
 
 - **The frame.** `rswBasis` of the target gives r^, s^, w^; the rate of turning is |r_t × v_t| / |r_t|² about w^. A target with r = 0 or r × v exactly zero has no frame and gives NaN in every number, decided before `rswBasis` is called (the base would give NaN there too).
 - **The change of coordinates.** With d = x r^ + y s^ + z w^, ω × d = ω (x s^ − y r^), so the rate is formed in the frame's own components: vx = r^·Δv + ω y, vy = s^·Δv − ω x, vz = w^·Δv, with Δr and Δv the plain differences of the doubles (exact for close states). `absoluteState` undoes it: the inertial difference along r^ and s^ is (vx − ω y, vy + ω x), and each of r_c and v_c is the target's vector plus the sum along the three axes.
-- **`cwMatrix`.** The six printed rows, with 1 − cos(n dt) as 2 sin²(n dt / 2). Guards first (a non-finite n or dt, n ≤ 0: NaN in all 36), then dt = 0 gives the identity.
+- **`cwMatrix`.** The six printed rows, with 1 − cos(n dt) as 2 sin²(n dt / 2). Guards first (a non-finite n or dt, n ≤ 0: NaN in all 36), then dt = 0 gives the identity. A matrix with a non-finite entry in it (finite inputs whose entries overflow, such as n = 1e-300, dt = 1e308) is returned as NaN in all 36 numbers, as `yaMatrix` does (added in the review round).
 - **`yaMatrix`.** Guards first (a non-finite number, mu ≤ 0, |r0| or |r0 × v0| not above 0, 2/|r0| − |v0|²/mu not above 0), then dt = 0 gives the identity; then formulas (1) to (4) once, with r1 the position of `keplerUniversal(target, dt, mu)`, and (5) to (9) applied to each unit state as (10) says: four in-plane columns written into rows and columns 0, 1, 3, 4, two cross-track columns into 2, 5. The array starts as 36 literal zeros, so the 16 entries outside the two blocks are never computed and are exactly 0. A non-finite entry (the base's step failing) makes the whole answer NaN.
 - **`relativeKepler`.** The chaser by `absoluteState`, both flown by `keplerUniversal`, then `relativeState` at the end; guarded for a non-finite input, mu ≤ 0 and a target with no frame.
 
@@ -44,7 +44,7 @@ Measured by a throwaway script over the cases each test reads, with the test's o
 | mu is used | the bounds above | the Moon's 180 + 4 + 24 + 72 cases inside them | |
 | not an ellipse, and a bad mean motion; a non-finite input | pass or fail | pass | |
 
-Every figure is within a few per cent of the text's, or below it, but one: the velocity of `absoluteState`, 2.45 steps against the text's 2.23 (bound 64). The rate there is assembled differently from the reference author's (along the frame's own axes, ω x and ω y added before the rotation back), which moves the last bits.
+Every figure is within a few per cent of the text's, or below it, but one: the velocity of `absoluteState`, 2.45 steps against the text's 2.23 (bound 64). The text quotes 2.23 from the pre-check's measuring device; the reviewer found the two to be √6 against √5 steps, one component rounded one step differently, against a bound of 64.
 
 ## The deliberate breaks
 
@@ -65,12 +65,19 @@ Each made once on the module in the tree, the test file run, a throwaway tally t
 
 ## Size
 
-`node_modules/.bin/rolldown src/astro/tools/relative.ts --format esm --minify -d <dir>` (rolldown 1.2.8, from the repository root): 9,288 bytes of source, 6,524 bytes minified (2,877 gzip -9). The bundle holds the module with what it takes from the base, `keplerUniversal` and `rswBasis` with their helpers, so it is not comparable with `lambert.ts`'s 4,315 bytes, which import nothing. Nothing in `src` imports it, so the app's bundle cannot change.
+`node_modules/.bin/rolldown src/astro/tools/relative.ts --format esm --minify -d <dir>` (rolldown 1.2.8, from the repository root): 9,438 bytes of source, 6,564 bytes minified (2,886 gzip -9), after the review round (before it: 9,288, 6,524 and 2,877). The bundle holds the module with what it takes from the base, `keplerUniversal` and `rswBasis` with their helpers, so it is not comparable with `lambert.ts`'s 4,315 bytes, which import nothing. Nothing in `src` imports it, so the app's bundle cannot change.
+
+## Review round
+
+The reviewer (a seat that wrote none of it) checked all 36 entries of `cwMatrix` and formulas (1) to (10) symbol for symbol, and found no fixture-specific code. It made 25 breaks, of which 23 were caught, every one named in its brief. It re-derived nine stored cases with a 120-digit Kepler step and differences of its own (equal to the storage limit of 17 digits), and probed 55 seeded cases of its own (Mars, Jupiter, the Sun; e to 0.95; to 30 revolutions): worst S 7.7e-12 at e = 0.8 after 30 revolutions, and 1.05e-11 at e = 0.95, beyond where the bounds are stated. It found two gaps in the tests: no `relativeKepler` case with a negative span (a module flying |dt| passed), and no `yaMatrix` span shorter than 1e-3 s; the reference author adds cases for both after this commit. And it found four small items, each ruled on by the orchestrating session: the doc comment of `yaMatrix` still said "the 20 entries" (now 16); `cwMatrix` with finite inputs whose entries overflow returned a mix (n = 1e-300, dt = 1e308 gave −Infinity in one entry and 35 finite ones), now NaN in all 36 by the text's added rule "a matrix with a non-finite entry in it is returned as NaN in all 36 numbers", which changes no number where all 36 entries are finite; the range of |r_t| over which ω is formed (no code change; see Limits); and two corrections to this report (the source of the text's 2.23 steps, and the span of the base's Kepler step in Limits, now what was run).
+
+After the fix: `npx vitest run tests/astro-tools-relative.test.ts`, 14 of 14 pass; `npm run -s typecheck`, clean; `cwMatrix(1e-300, 1e308)` is NaN in all 36; every figure of the worst-per-row table was measured again with the throwaway script and is unchanged.
 
 ## Limits
 
 - **The eccentricity.** The bounds are stated, and the matrices measured, for e ≤ 0.9. η² = 1 − q1² − q2² is formed as printed and loses digits as e approaches 1, and the coefficients carry 1/η²; the accuracy falls towards e = 1 (at e = 0.9 the worst S is already 17 times that of e ≤ 0.728312). A parabola or a hyperbola is refused (NaN).
-- **`relativeKepler` inherits `keplerUniversal`'s contract**: a chaser with r parallel to v is outside it; its noise is that of two independent Kepler steps whose difference is taken, about 1e-6 m for these spans and up to 5e-5 m at e = 0.728312 on the pre-check's wider grid; a span beyond what the base carries (about 1e150 s) is not defined.
+- **`relativeKepler` inherits `keplerUniversal`'s contract**: a chaser with r parallel to v is outside it; its noise is that of two independent Kepler steps whose difference is taken, about 1e-6 m for these spans and up to 5e-5 m at e = 0.728312 on the pre-check's wider grid; a span beyond what the base carries is not defined: of the spans run, dt = 1e15 s gives finite numbers and dt = 1e300 s gives NaN in every number; nothing between was tried.
+- **The range of |r_t|.** ω is formed as |r_t × v_t| / (r_t · r_t), which overflows above |r_t| ≈ 1.3e154 and underflows below ≈ 1.5e-154: at |r_t| = 1e160 `relativeState` returns with ω = 0, and at 1e-170 a valid target is refused (NaN). No physical case comes near either; changing the expression would move the last bits of every answer, so it stays (the orchestrating session's ruling in the review round).
 - **The change of coordinates** is accurate relative to the separation; `absoluteState` and a round trip are limited by one step of a double at |r_t| and |v_t|, so a separation below a few steps at |r_t| (about 1e-8 m at the Earth's radius) is not carried.
 
 ## Not checked
