@@ -81,5 +81,5 @@ After the fix: `npx vitest run tests/astro-tools-lambert.test.ts`, 15 of 15 pass
 - More than three revolutions: the fixture stops at three; larger counts follow the same code but no many-digit answer judged them.
 - Any engine but this Node's V8 (Node 22.23).
 - Inputs beyond the fixture's scales and the reviewer's probes (see Limits).
-- The pull request number and its CI run, which the orchestrating session adds; the telling of W-L's session at the merge.
+- The telling of W-L's session, which is made at the merge. (Added by the orchestrating session: the pull request is #309; CI run 48608797091 on `3e9ee92c`, attempt 1, every job green; the D-64 hash of that head is `f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2`, main's. Its gate, with a held-out set of its own, is in the pull request's text.)
 - The default, heavy, fleet and browser suites (not selected).
