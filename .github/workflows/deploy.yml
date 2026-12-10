@@ -204,6 +204,8 @@ jobs:
         with:
           name: pages-dist
           path: dist
+      # Some runners' apt-get update reads no Ubuntu list, and the install below then fails (see the script).
+      - run: bash .github/scripts/apt-lists.sh
       - run: npx playwright install --with-deps chromium
       - run: node scripts/verification/run-browser.mjs browser-${{ matrix.shard }}of5
       - if: always()
