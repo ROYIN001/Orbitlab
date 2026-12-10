@@ -20,9 +20,16 @@ import type { EarthTextures } from './scene';
 import { ORBIT_VIEW_MAX_PIXEL_RATIO, sharpenEarthTextures } from './sharpness';
 import { buildStarField } from './stars';
 import { R_EARTH } from '../physics/constants';
-import { gmst, sunDirectionEci } from '../physics/orbital';
+import { ellipsoidGeometry } from './earth-shape';
+import { sunTrack } from '../astro/base/ltan';
+import { jd2 } from '../astro/base/time';
+import { siderealAngle } from '../orbit/earth-turn';
+import { tableEop } from '../orbit/eop-table';
 import { equalTimeCuts, hitsEarth, stateAt, type Orbit } from '../orbit/kepler';
 import { isCameraInputTarget, wheelZoomFactor } from './gestures';
+
+/** The Sun of date from the cheap route on the app's one Earth-orientation table (src/astro/base/ltan.ts `sunTrack`), as the Orbit tools take it. */
+const sunNow = sunTrack(tableEop);
 
 /** metres to scene units (thousands of km) */
 const S = 1e-6;
@@ -179,7 +186,8 @@ export class OrbitView {
       uniforms: { dayMap: { value: null }, nightMap: { value: null }, hasMaps: { value: 0 },
         sunDir: { value: new THREE.Vector3(1, 0, 0) }, camPos: { value: new THREE.Vector3() } },
     });
-    this.earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 96, 64), this.earthMat);
+    // the WGS-84 ellipsoid, as the launch scene's (D-51): flattened along the geometry's y, the pole once turned
+    this.earth = new THREE.Mesh(ellipsoidGeometry(RE, 96, 64), this.earthMat);
     this.stars.material.uniforms.uPixelRatio.value = this.renderer.getPixelRatio();
     this.scene.add(this.earth, this.stars);
     textures?.then((tex) => {
@@ -440,7 +448,7 @@ export class OrbitView {
     const drawn = !!o;
     for (const part of [this.perifocal, this.node, this.nodeLabel, this.nodeLine, this.sat, this.radius, this.normal]) part.visible = drawn;
     if (!o) {
-      this.turnEarth(gmst(this.bareJd), this.bareJd);
+      this.turnEarth(siderealAngle(this.bareJd), this.bareJd);
       this.equator.scale.setScalar(Math.max(RE * 1.6, this.reach * S * 1.1));
       this.axes.visible = this.options.engineer;
       return;
@@ -495,7 +503,7 @@ export class OrbitView {
   private turnEarth(theta: number, jd: number): void {
     this.earth.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), theta)
       .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
-    const sun = sunDirectionEci(jd);
+    const sun = sunNow(jd2(jd));
     (this.earthMat.uniforms.sunDir.value as THREE.Vector3).set(sun.x, sun.y, sun.z);
   }
 

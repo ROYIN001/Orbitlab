@@ -1703,3 +1703,115 @@ Carried forward:
 - **Rows for Task 4's table [owner signs]:** the known-defect case's pins (ruling 4); the wording (ruling 5).
 - **For the D-38 table:** ruling 7.
 
+
+## Task 3 (j)
+
+The callers no group above reaches, and the drawn Earth on WGS-84 (answer 24 (ก)). Built on `5c1da38b` (groups (a) to (i)) in the tree `wl-j`; the check commit `031fff5b`'s five files (`tests/lunar-ephemeris.test.ts`, `vostok-render.test.ts`, `wgs84-sites.test.ts`, `render-aerial.test.ts`, `render-atmo-shell.test.ts`) are applied to the tree uncommitted and byte for byte (sha256 of the five kept in the scratch directory, compared after the one run that put them aside). No test, fixture or generator was touched or staged; no bound, timeout or assertion changed; nothing skipped; no pinned value, golden image or lesson-pack file re-recorded. The work was made in small steps, the site list first.
+
+**Nothing under `src/physics/` changed but `lunar/ephemeris.ts`** (the fallback). **No wording changed** (comments only; `docs/PHYSICS.md` takes `b18ce48c`'s paragraph, true here).
+
+### The sites, listed by grep before any code (tree at `5c1da38b`; the plan's lines have moved)
+
+A star marks a site the plan does not name, with the reason. "Draws / reads out / computes" is the site's kind.
+
+| site (old line) | read today | becomes | kind |
+|---|---|---|---|
+| `main.ts:96` import; `:2581` `sunDirectionEci(frame.jd)` | the old low-precision Sun | the Sun of date from the cheap route (`sunTrack(tableEop)` of `astro/base/ltan.ts`, as `ui/orbit/ground-track.ts` takes it) at `jd2(frame.jd)` | draws (sky, exposure, shading, pad floodlights) |
+| `main.ts:2604` `enuFrame(frame.r)` (the stack's side and the camera's up) | radial frame | `enuBasis` of the base at the geodetic latitude of `frame.r` (the plumb line group (e) stands the stack on) | draws |
+| `main.ts:2764` `enuFrame(focus.r)` (a stage flown home) | radial frame | the same `enuBasis` | draws |
+| `main.ts:2788` `enuFrame(lunar)` (the Moon's frame) | radial about the Moon | **stays** (`enuFrame` stays for the Moon, plan §6) | draws |
+| `main.ts:2497` (debris readout height of a Vostok return; already `geodeticFromEcef` since (b)) and `:242`, `:2775`, `:2803`, `:2812` (heights by `norm(r) − R_EARTH`) * | the sphere's height | `geodeticFromEcef(r).h`, as `f96d39f` has them (the vostokPartner's 100 km, the followed stage's `agl`, the camera's height for the shadows, the Vostok shadow focus) | reads out / draws |
+| `main.ts:2393`, `:2451-2463` (the trail and the predicted conic through `onDrawnSphere`) * | mapped onto the drawn sphere | drawn as flown (the mapping retired) | draws |
+| `render/orbit-view.ts:443` `gmst(bareJd)` | GMST (UTC as UT1) | `siderealAngle(jd)` of `orbit/earth-turn.ts`: the angle every designed orbit's state turns by (`stateAt`), as (h) ruled | draws |
+| `render/orbit-view.ts:498` `sunDirectionEci(jd)` | old Sun | `sunTrack(tableEop)` at `jd2(jd)` | draws |
+| `render/orbit-view.ts` globe `SphereGeometry(RE, 96, 64)` * | sphere | `ellipsoidGeometry(RE, 96, 64)` (`f96d39f`) | draws |
+| `render/datum.ts:35` `geodeticFromEcef` (was `geodeticHeight`) in `onDrawnSphere`; `:58` `R_EARTH` in `onDrawnGround` | the display mapping onto the sphere; the sphere at rest on the sphere | mapping retired (`onEllipsoid`, `onDrawnSphere` gone); `landReturn` (was `onEllipsoid`); the sphere at rest stood on the WGS-84 ground | draws |
+| `render/debris.ts:54` `enuFrame(r)` (a spent part's roll) | radial | `enuBasis` at the geodetic latitude of `r` | draws |
+| `render/launchpad.ts:251` `enuFrame(r)`; `siteEci` (the pad turned by the frame's angle only) | radial; pad without the pole | `enuBasis(latitude, inertial longitude)`; the pad turned by the flight's own turn, the pole included (see "the pole") | draws |
+| `render/recovery.ts:68` `enuFrame(eci)`, `SurfaceAnchor` on `R_EARTH + h`; `:~250` the sea's and the steppe's latitude by `asin(z/r)` | radial frame on the sphere; geocentric latitude | `SurfaceAnchor(lat, lon, height)` at the geodetic latitude and height (`ecefFromGeodetic`), up on the ellipsoid's normal (`enuBasis`); the sea's and the steppe's latitude geodetic | draws |
+| `render/steppe.ts` (comments) * | sphere | the same code; the comments say the ground is the WGS-84 one (`f96d39f`) | draws |
+| `render/scene.ts` globe, clouds, the rim shell, the sky's camera, `uAerialCam` * | sphere | `ellipsoidGeometry`, the rim shell flattened along z, the sky and the haze from the camera on its radius at its WGS-84 height, the sky pass's margin 25 km (`f96d39f`, `b18ce48c`) | draws |
+| `render/atmosphere.ts` (the sky pass's margin; the uniform `uAerialCam`) * | 10 km | 25 km; the uniform declared (`b18ce48c`) | draws |
+| `render/vostok-debris.ts:~188` glow height * | `|r| − R_EARTH` | `geodeticFromEcef(r).h` (`f96d39f`) | draws |
+| `audio/launch-audio.ts:69` `heightOver` * | `|r| − R_EARTH − ground` | `geodeticFromEcef(r).h − ground` (`f96d39f`; the ground's elevation is above WGS-84 since (b)) | reads (the sound's height) |
+| `ui/map.ts:93` `sunDirectionEci(jd)` | old Sun | `sunTrack(tableEop)` at `jd2(jd)` | draws (the terminator) |
+| `ui/map.ts:140`, `:181`, `:199` `eciToLatLon(r, θ)` | `eciToLatLon` (geodetic since (b)) | `geodeticFromEcef` with the longitude counted from θ, `wrapPi`: the same numbers, the function not called | draws |
+| `ui/telemetry.ts:74` `debrisRowAltitude`; `:812` the crew rows (`geodeticFromEcef` since (b)) | a stage's height above the sphere, a return's bodies above WGS-84 | every body above WGS-84; the row's flag `wgs84` is `fine` (`f96d39f`) | reads out |
+| `ui/watch-logic.ts:457` | `geodeticFromEcef` already (b) | nothing changes in the code; its comment says "as every flight's" (`f96d39f`) | reads out |
+| `ui/watch-missions.ts` (comment on Vostok's pad) * | comment | the ledger's text, true since (b) | comment |
+| `replay/reference.ts:85` `gmst(launchJd) − gmst(ref.launchJd)` | GMST | `earthAngleAt` (the angle the flights turned by, with the table's UT1) | computes |
+| `lessons/pack-sources/common.ts:85` `geoRaan` | `gmst(jd)` | `siderealAngle(jd)` (a design's orbit turns the Earth by it) | computes (a lesson's stored number) |
+| `physics/lunar/ephemeris.ts:18` (Apollo's fallback) | `moonPosition`, `sunPosition` of `ephemeris-series.ts` | the base's `moonState`, `sunState` at the TT of the UTC date, then the same precession and central difference | computes (only outside the DE441 week) |
+
+### What was taken from the two ledger commits, and what was not
+
+- **`f96d39f` (the drawn Earth is the WGS-84 ellipsoid), taken:** `render/earth-shape.ts` (`ellipsoidGeometry`, `ellipsoidRadius`, on the base's `WGS84_F`); the globe, the clouds, the rim shell flattened along z and the sky's camera in `scene.ts`; the orbit view's globe; `datum.ts` (the mapping `onEllipsoid`/`onDrawnSphere` retired; `landReturn`; the sphere at rest stood on the ground WGS-84 gives, along the radius); `recovery.ts` (`SurfaceAnchor` at a geodetic latitude, longitude and height, up on the ellipsoid's normal; the sea's and the steppe's latitude geodetic); `steppe.ts`'s comments; `launchpad.ts` (the pad where the physics stands the vehicle, on the ellipsoid's normal); `vostok-debris.ts` and `audio/launch-audio.ts` (heights above WGS-84: the glow, the sound's height: the commit names the audio, the plan's list does not); `main.ts`'s hunks (the vostokPartner's 100 km, the trail and the predicted conic as flown, the followed stage's `agl`, the camera's height for the shadows, the Vostok shadow focus, the watch subject's height); `telemetry.ts` (every row's height above WGS-84, the row's flag `fine`); `watch-logic.ts`'s and `watch-missions.ts`'s comments (true since (b)).
+- **`f96d39f`, not taken:** `src/physics/geodesy.ts`'s `geodeticEnu` (the module goes; the base's `enuBasis` is the ellipsoid's normal frame, called where the commit called `geodeticEnu`) and every `geodeticHeight` (the base's `geodeticFromEcef(r).h`); the rotation-credit row of the telemetry (`vRot`) and the launch pad's `groundPositionEci` placement (group (b) did both already, on the base); `tests/vostok-render.test.ts` (the check commit's); `onLand` as the capsule's flag (here `DescentCapsule.datum === 'wgs84'`, in `src/physics/rigid/escape.ts`, which is not touched: its comment still says group (j) retires the mapping, and does).
+- **`b18ce48c` (the haze and the sky pass over the WGS-84 globe), taken:** `atmosphere.ts` (the sky pass's margin 10 km to 25 km; the uniform `uAerialCam`), `scene.ts` (`uAerialCam`: the camera on its radius at its WGS-84 height, in the globe's and the clouds' aerial perspective, set from the same `skyEci` the sky pass takes), and `docs/PHYSICS.md`'s paragraph (true of this tree). Its tests are the check commit's.
+- **Added by this tree's differences, named:** the pad is drawn where the flight's own turn puts it, **the pole included** (plan §5, "(j) draws the pad where the flight's own turn puts it": 9.5 m at Baikonur and 11.8 m at the fleet's lift-off, the check's 1 m). `LaunchPadView.siteEci` forms the turn as `earth.turn` forms it: the frame's Earth angle, and the pole `polarMotion(xp, yp)` of `tableEop` at the frame's `jd` (read again only when `(xp, yp)` changes), so `render/launchpad.ts` now imports `orbit/eop-table.ts` and `astro/base/frames.ts`. **The check's frame has no `jd`** (`{ t, theta, debris, stages, altitudeAGL, thrust, throttle, r }`), so the pole cannot come from a date there: for a frame with no date the pad is where the vehicle's own place puts it when the vehicle stands within 50 m of it, and the angle alone otherwise. The dated path is the app's (every frame `captureFrame` makes has `jd`); I flew three pads (Baikonur, Plesetsk, Cape) 3 s on the pad, took the frame `captureFrame` makes and drew the pad: 0, 2.3e-10 and 9.3e-10 m from `sim.state.r`. **No check holds the dated path** (break G below stays green): a reviewer should read it. The landing zones, the drone ship, the sea and the steppe are placed by the Earth's angle alone (as `recovery.ts` did, on the ellipsoid now): they are not on the plan's list for the pole, and the physics' landing target (`groundPointEci`) includes it, so a drawn zone can stand up to the pole's 12 m from the physics' target; left, named.
+
+### The callers' replacements, and the choices in them
+
+- **The Sun** (`main.ts`, `ui/map.ts`, `render/orbit-view.ts`): `sunTrack(tableEop)` (the cheap route, as `ui/orbit/ground-track.ts` takes it) at `jd2(jd)`. The old Sun and the base's Sun of date differ over 2026, sampled every 6 h, by 0.0113° at most, 0.0052° on average (the picture's sky, exposure, terminator).
+- **The Earth angle**: the orbit view's bare Earth takes `siderealAngle` (the designed orbits' own: `stateAt`'s `theta`, (h)'s ruling 4); the lesson source's `geoRaan` takes `siderealAngle` too (a design's orbit turns the Earth by it): **129.243° as before** (the unrounded 129.2425911° moves by 5e-8°); the replay's `alignTrajectory` takes `earthAngleAt` (the angle the flights turned by: the table's UT1), a choice between the two the sweep leaves blank: it differs from `siderealAngle`'s by the Earth's rate times the two launches' UT1 - UTC difference (up to about 50 m on the ground between launches months apart) and `compare.test.ts` (6 digits) is unchanged.
+- **`enuFrame`**: the stack's side and camera frame (`main.ts`), a followed stage's (`main.ts`), a spent part's roll (`render/debris.ts`), the pad's and the recovery anchors' take the base's `enuBasis` at the geodetic latitude (the plumb line group (e) stands the stack on); `enuFrame` stays for the Moon's frame (`main.ts`, `enuFrame(lunar)`), abort and return guidance and the readout frames (§6).
+- **Apollo's fallback** (`lunar/ephemeris.ts`): the base's `moonState` and `sunState` (GCRF) at `utcToTt(jd2(jd))`, then the same precession and central difference as before (the check's `fallbackMoon` is this). It is reached only outside the DE441 week, by the drawn Moon (`main.ts`) of every flight outside it; **the probe never reaches it** (a counter in a scratch copy: 0 calls over the whole probe, Apollo 11 included). Its values move (rows for Task 4's table, old to new): the Moon, against the DE441 table at the table's days (every 24 h, the week), the series was within 281 km at the worst and the base is within 10.8 km; the two differ by 284 km at the worst (60 to 143 km at the days sampled); outside the week the two differ by 182 km on 2026-10-01 and 132 km on 1969-08-01; the Sun, against the table, the series was 271,000 km off (0.1°) and the base is 969 km off. No pinned value reads it.
+
+
+### The moved cases (the import-walk set, base against this tree, each at its own run)
+
+The set: 81 files chosen by an import walk from every test file to the changed sources (`j/walk.mjs`), the long flights left out (the six `watch-missions-flights-*`, `eo-phy-6/apollo11`), run once at the base with the five check files in place (`j/base`, 909 cases: 880 passed, 30 failed; 12 of the failures outside the known-failing file, all in the group's five files) and once at this tree (919 cases: 898 passed, 21 failed; 16 in the known-failing file, 5 the marked ones). Compared case by case (`j/cmp-cases.mjs`), 25 cases moved, exactly these:
+
+- **The five marked ones of `vostok-render.test.ts`, red from (j) on, as the check commit says:** "puts a body on the real ground on the drawn ground", "moves only a Vostok return…" (red at the base through the renamed call, red here through the value: 12.97 km), "stands on the drawn ground, whatever the recording's chord…", "puts the fields on the drawn sphere…", "reads the hatch, the seat and the module… Blok E above the sphere" (red at the base through the renamed flag, red here through the value). Three of them moved passed to failed, two stay failed.
+- **Every new statement green:** `vostok-render` 4 (the return where it flies; the sphere at rest on the WGS-84 ground; the fields on the WGS-84 ground, the worst vertex under 5 cm; every body above WGS-84), `render-aerial` 4 (the pinned shader lines and the skip replay), `render-atmo-shell` 1 (the haze's camera over Plesetsk's pad), `wgs84-sites` 10 of 10 (the file could not load at the base: the missing module).
+- **Two time-outs in the known-failing file passed** (`rendezvous.test.ts` TORU: "docks by hand…", "misses a contact…"): not findings.
+- **No other case moved.** The 16 failures left in the known-failing file are the same cases, with the same messages (`lesson-packs.test.ts`'s six included: its "each file what its source writes" is on the expected-to-move list already, and the lesson source's one stored number is unchanged, above).
+
+### The probe, against the prediction ("no recorded flight moves")
+
+The probe (`WL_ROUNDS=1`, `WL_PARTS=fleet,placement,lessons,apollo`, `--maxWorkers=1`), on the base (`j/base`, `j/probe-base.json`, 96 s) and on the base with this diff applied (`j/tree`, `j/probe-tree.json`, 93 s), each 1 of 1, compared with the earlier groups' script (`j/probe-compare.txt`): the gate 21 of 27 and 21 of 27, the same rows; **hashes moved 0 of 27**; rows with a changed status, verdict, event set or debris outcome 0; every apsis, inclination, node, dv left, max-Q and end time differs by 0.0000 at the largest; debris 158 and 158, 136 impact points moved by 0.00 km and 0.00 s; every placement and lesson flight "hash same"; Apollo 11: the same 64 event keys, the largest event time change 0.0000 s, TLI and entry the same, the state after the entry interface 0.0 m apart. **The prediction holds. The probe's Apollo part, and the whole probe, never reaches the fallback** (a counter in a scratch copy, 0 calls; the counter was shown to count by one call outside the week).
+
+### The deliberate breaks
+
+Each on the scratch worktree `j/tree` with the five check files copied in, one file changed, restored and compared byte for byte (`cmp`); logs in `j/breaks/`. The five marked ones are red in every row that runs `vostok-render` (C to F) and are left out of the "red" column.
+
+| Break | Cases red besides the marked ones |
+|---|---|
+| A. a pad drawn on the sphere (`launchpad.ts`: the pad at `R_EARTH + altitude`, geocentric) | `wgs84-sites`: "draws every pad on the flattened globe, where the physics puts it, to a metre" (1 of 10) |
+| B1. the fallback left on the series (`lunar/ephemeris.ts` of the base) | none: `lunar-ephemeris` 8 of 8 |
+| B2. the fallback's Moon is the base's Sun; B3. the base's Moon 1.2 h late | none: 8 of 8; with `astro-propagate-units`, `astro-wl-constants`, `fx3-thai-moon-labels`, `sky` (B2): 30 of 30 |
+| C. the globe left a sphere (`ellipsoidGeometry` unflattened) | `wgs84-sites`: "builds a globe whose every vertex lies on WGS-84…" (1) |
+| D. the haze's camera not at its WGS-84 height (`uAerialCam` from `camEci`) | `render-atmo-shell`: "the haze sees the camera at its height above WGS-84…" (1) |
+| E. the sphere at rest stood on the 6,378.137 km sphere (`datum.ts`) | `vostok-render`: "stands on the drawn WGS-84 ground…" (1) |
+| F. a telemetry row's height above the sphere (`telemetry.ts`) | `vostok-render`: "reads every body above WGS-84, the hatch, the seat and the module to a tenth in the return" (1) |
+| G. the dated pad without the pole (`launchpad.ts`) | none: `wgs84-sites` 10 of 10 |
+
+**Two findings for the reviewer: the check holds no wiring of Apollo's fallback** (B1 to B3: the re-pointed test computes its own base Moon, `fallbackMoon`, and compares it with the table, so it holds the base's Moon against DE441, and `lunar/ephemeris.ts`'s fallback branch is called by no check; the drawn Moon of every flight outside the week goes through it), **and none holds the dated pad's pole** (G: the check's frame has no date, the fallback branch of `siteEci` carries it). Neither is mine to add (no test is written here); they are rows for Task 4's reference author.
+
+### The runs (counts)
+
+- The five check files: 73 cases, 68 pass; the five red are the marked ones (`j/set-head.json` among the 81 files).
+- The import-walk set, above: 919 cases, 898 passed, 21 failed (16 known, 5 marked); 5 min 35 s at this tree, 6 min 8 s at the base (not a measurement).
+- `npm run typecheck` passes with the five in place; with the five put back to their committed text it fails at five lines of the old `tests/vostok-render.test.ts` (TS2305 on `onDrawnSphere` and `onEllipsoid`, TS2339 on the row's `wgs84`: the old file is what the check commit replaces), and the five were restored byte for byte (sha256 compared). `npm run build` passes.
+- `npx vitest run tests/architecture.test.ts tests/i18n-worker-path.test.ts tests/astro-wl-constants.test.ts`: 3 files, 27 of 27. `node --test tests/verification/*.test.mjs`: 127 of 127.
+- **`select-checks`** (the changed files of this commit, with the report and the fragment): the full set, because `physics/lunar/ephemeris.ts` is `physics-shared`: commands typecheck, build, budget; unit 421/421; browser 61/61; heavy 34/34; sixdof-fleet 6/6. The render, launch-ui, audio, watch, replay and lessons rules are named for the others (`app-build`, `render`, `launch-ui`, `audio`, `watch`, `replay`, `lessons-worksheets`, `composition-root`, `privacy-inventory`). The journeys that look at the picture are a separate session's.
+
+### The sizes (`node scripts/bundle-budget.mjs` on the build's log, base built in `j/base`; reported, not gated)
+
+`index-*.js` 2,114.8 to 2,115.2 kB (+0.4), `other chunks` 2,403.8 to 2,402.4 (-1.4), `precache` code 11,350.1 to 11,349.1 (-1.0), `ru-*.js` and `th-*.js` unchanged (599.7 and 766.3). The budget stays red in the same four groups as at the base (other chunks +34.4, precache code +37.1, ru +0.7, th +1.3).
+
+### Which old functions have no source importer left
+
+`groundPositionEci`, `sunDirectionEci`, `sunRightAscension` (`orbital.ts`), the whole of `src/physics/geodesy.ts` (`geodeticHeight`, `geodeticLatitude`, `geodetic`, `WGS84_A`, `WGS84_F`), and the whole of `src/physics/ephemeris-series.ts`: none is imported by a source file now (comments name them); tests still import them, so they stay until Task 4. `gmst`: one source importer, `orbit/earth-orientation.ts` (the Sky panel's holder, kept by (h)); **`eciToLatLon` keeps five source importers, all under `src/physics/`** (`simulation.ts`, `sim/fall.ts`, `sim/ship-descent.ts`, `sim/debris.ts`, `rigid/debris-runtime.ts`), which this group may not change (it already returns the geodetic latitude, since (b)); `enuFrame` stays by §6; `onEllipsoid` and `onDrawnSphere` of `render/datum.ts` are gone.
+
+### Would have been made otherwise
+
+Nothing that changes a flight. Three things a reviewer may want otherwise: the dateless-frame branch of the pad's pole (it exists because the check's frame has no `jd`; a dated frame is the app's); `earthAngleAt` for the replay's alignment (a choice between two, above); and that the landing zones and the steppe take no pole.
+
+### Not run, and not checked (the picture)
+
+`npm test`, `tests/heavy/`, the fleet suites, `tests/validation/*` and the browser, never, by the brief: **nothing was seen**. A person, or a journey, should look at: the globe's limb and haze from the pad and from orbit (the flattened globe, the rim shell, the sky over Plesetsk (the ledger found it black without the camera put on its radius), the polar limb where the 25 km margin matters); a pad at high latitude, Plesetsk above all, and the pad's terrain rim; a landing zone at the Cape and the drone ship's sea; Vostok's return (the capsule over the steppe, its fields, Gagarin on the ground, the sphere at rest, the shadows) and the telemetry's debris and crew heights (the hatch and the seat to a tenth, a stage above WGS-84 now); the orbit view's flattened Earth with its Sun and its turn; the map's terminator and tracks; the sound's height. Also the old Sun's 0.011° and the pole's 12 m on the pad.
+
+### Left
+
+Task 4's rows: the five marked assertions; the fallback's old to new values (above); the check's two gaps (the fallback's wiring, the dated pad); `DescentCapsule.datum`'s comment in `src/physics/rigid/escape.ts`, which says group (j) retires the mapping (physics, not touched here); the five `eciToLatLon` physics importers.
