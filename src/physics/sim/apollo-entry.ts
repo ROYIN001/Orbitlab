@@ -64,12 +64,13 @@ export function opened(since: number, reef: readonly [number, number][]): number
  * The command module's aerodynamic acceleration at `r`, `v` (ECI) at mission time `t`: drag along
  * the air-relative velocity and, without the parachutes, lift at its L/D
  * across it, rolled by `bank` (rad; 0 lift up, positive to the right). The air
- * is the table's at the height above WGS-84 (`earth.height`).
+ * is the flight's at mission time `t` (`earth.density`: the table below 86 km,
+ * NRLMSISE-00 with the flight's indices above; plan S20-WL, group (d)).
  */
 export function cmAerodynamics(earth: FlightEarth, t: number, r: Vec3, v: Vec3, bank: number, mass: number, chuteCdA: number): Vec3 {
   const va = stillAirVelocity(r, v), sp = norm(va);
   if (sp < 1e-6) return v3();
-  const rho = density(earth.height(t, r)), q = 0.5 * rho * sp * sp, vh = scale(va, 1 / sp);
+  const rho = earth.density(t, r), q = 0.5 * rho * sp * sp, vh = scale(va, 1 / sp);
   const drag = scale(vh, (-q * (CM_AERO.cd * CM_AERO.area + chuteCdA)) / mass);
   if (chuteCdA > 0) return drag;
   const up = normalize(r), liftUp = normalize(sub(up, scale(vh, dot(up, vh)))), right = normalize(cross(vh, liftUp));

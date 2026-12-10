@@ -684,3 +684,96 @@ Twenty-six files are on the list and one is held out. The eight others, each wit
 - **The journeys** the change map selects for (a) to (c), all 61, run once on this head's build in a separate cloud session (the owner's ก); the result is recorded below when it reports.
 
 Next: (d).
+
+
+## Task 3 (d)
+
+The air above 86 km: every site the site table marks (d) takes the flight's air, `earth.density(t, r)` (the table below 86 km, NRLMSISE-00 with `FLIGHT_DATA`'s indices from 86 km to the 1,000 km top, by the flight's own turn, "Ac"), at the evaluation's own flight time; the three coasts the table gives drag fly it through `propagateCoast`'s new `drag` option. On the local branch `wl-d` (from `claude/s20-wl` at `93c4a35a`), one commit, written against the group's check commit `9ba78beb` (one new case in `tests/astro-wl-closure.test.ts`, applied to the working tree and not staged by the implementer).
+
+**The group stops at its hand-off** on the band (Task 3, "What counts as predicted"): the fleet's largest apsis moves are outside twice air §1's figures (`falcon9/leo/50` +374 m in osculating perigee against a predicted 69 m; `protonm/gto/50` −177 m in apogee, inside 2 × 114 m, but its cut-off and node outside the floors), and the placement and lesson flights built on Falcon 9 move by up to 451 m. No "stop at once" condition met: every row's status and harness verdict, the gate (the same 21 of 27 on the physical apsides), every debris outcome, no break-up and no NaN, as predicted. What moves it was measured one change at a time on scratch trees (below, "Stop"): two sites air §1 did not switch, the step's air at the step start (which the fairing's placard reads) and drag on the long coasts. Nothing was changed to meet the band.
+
+### The grep, made before the code, and what each site does after (d)
+
+Every read of `atmosphere(`, `density(` or a density in the flight (`src/physics/**`) and in the UI file that checks a step (`src/ui/equations-model.ts`), at the base `93c4a35a`'s lines:
+
+*Air (the site table's rows, or the paragraph under it):*
+- `sim/forces.ts:36-43`, the point-mass closure ("point-mass powered flight"): `earth.density(t, r)` at each evaluation's `t`, times `densityFactor`; Mach and the drag coefficient on `atmosphere(h)`'s speed of sound at the ellipsoidal height; the 1,000 km top kept. Through it: `stepOrbit` (`simulation.ts:1407`), the debris in flight (`sim/debris.ts:559`, `:831`), Apollo's two parking-orbit closures.
+- `simulation.ts:935-940`, the step's air at its start ("the state's dynamic pressure and Mach above 86 km", the plan's `:913-915`): `ρ = earth.density(s.t, s.r)` × the density factor, the table's speed of sound and pressure. It feeds the step's `q` (max-Q, the structural and insertion checks, the six-DOF load relief), the Δv book's drag, the EOM record's `density` and `dynamicPressure`, and `checkFairing(alt, q, ρ, …)` (`:1275`).
+- `simulation.ts:1416-1420`, `stepOrbit`'s g-load readout ("`stepOrbit`: air"): `earth.density`.
+- `simulation.ts:1557-1559`, `updateDerived`'s `s.q` ("the state's dynamic pressure"): `earth.density(s.t, s.r)`; `s.mach` on the table's speed of sound. My reading of the sentence (it names `:913-915`, the step's air, and "the state's dynamic pressure", which is `s.q`): put to the orchestrating session.
+- `sim/ship-descent.ts:422-423` ("ship descent"): `earth.density(t, r)`.
+- `rigid/runtime.ts:242-243` ("six-DOF", and through its runtimes "six-DOF debris"): `earth.density(time, r)` × the density factor, the table's speed of sound.
+- `rigid/escape.ts:1072-1111` and `:1159` ("escape, its air at `:1065`, `:1152`"): the aerodynamics, the parachutes and the heat flux on `earth.density(t, r)`.
+- `sim/crew-descent.ts:154-157` ("crew descent"): the opening load on `earth.density`; its drag flies through `sim/fall.ts`.
+- `sim/fall.ts:42-45` ("`sim/fall.ts` … air where the site flies drag"): `earth.density(tt, r)` at each RK4 stage.
+- `sim/module-entry.ts:251-252` ("`sim/module-entry.ts:255` (and its air)"): the drag at each stage; and its two heat fluxes, `:172` and `:261`, read as "its air" by the escape row's precedent (`:1152` is the escape's heat flux). Named for a ruling: if "its air" means the drag only, the two heat fluxes go back to the table.
+- `sim/apollo-entry.ts:72`, `cmAerodynamics` ("Apollo's entry aerodynamics from 122 km, `:133`, `:308`"): `earth.density(t, r)`; through it the entry's flight, the guidance's prediction (`:135`) and `sim/apollo.ts:1242` (the service module after separation, below the entry interface).
+
+*Drag added to a coast (`J2CoastOptions.drag`):*
+- the point-mass coast (`simulation.ts:1163`): `{ area: frontalArea, mass: totalMass, densityFactor }`, `cd` undefined (the closure's slender curve, as the step it replaces).
+- debris in orbit (`sim/debris.ts:747`): `{ area: d.area, mass: d.mass, cd: d.cd }`, no density factor (the debris in flight fly none today).
+- the six-DOF's held coast (`sim/rigid-link.ts:177`): the stack's reference area (`snapshot.aero.referenceArea`), its mass, `cd` undefined, the flight's density factor.
+
+*Unchanged:*
+- every ambient pressure (the thrust's back-pressure, the tail-off, the stack's snapshot): `simulation.ts:561`, `:582`, `:588`, `:628`, `:885`, `:1284`; `frame.ts:404`, `:523`; `sim/burns.ts:114`, `:134`; `sim/rendezvous.ts:124`; `sim/rigid-link.ts:73`, `:96`; `sim/ship-descent.ts:299`, `:400`; `sim/debris.ts:439`, `:531`, `:770`; `rigid/debris-runtime.ts:278`, `:293`, `:365`, `:371`, `:521`, `:595`, `:612`, `:724`; `sim/return-guidance.ts:203`, `:215`, `:240` ("NRLMSISE-00 gives the density only").
+- the return guidance's own drag (`sim/return-guidance.ts:174-176`, `:426-427`) and the six-DOF return's estimates (`rigid/debris-runtime.ts:302`, the terminal braking distance below 20 km; `:406-407`, the fins' steering q): "the vehicle's predictors take the field and keep their own drag".
+- the planner's forecasts, the gates' measure, the rendezvous coasts, Apollo's entry aim and the replay's coast: no drag, as (c) left them (`physicalApsides`, `nextApsis` and the shooting functions ignore `drag`).
+- *Unsure, left as it is, for a ruling:* `sim/apollo-entry.ts:87`, `limited` (the guidance's 5 g load test, table at the ellipsoidal height; not named; it decides at heights where the two airs agree in practice); `ui/equations-model.ts:69`, `:91` (the panel's fallback air for a frame with no record, the table at `frame.altitude`; the page holds no flight indices, and `tests/equations.test.ts` reads the orbit frame's "no air" from it).
+
+**The equations panel's check of the step's air** (left by (c)): the panel checks the step's drag against `e.dynamicPressure` and `e.density`, which the record now takes from the air the step flew at its start (above); no panel code changed.
+
+**Files outside the table:** `rigid/orbit-prediction.ts` (the interface's `J2CoastOptions.drag`, forced); `simulation.ts`'s `densityFactor` loses `private` (an `@internal` readonly), forced so that the held coast in `sim/rigid-link.ts` can fly the flight's factor, as the interface says.
+
+### The probe, `93c4a35a` against the code
+
+`flights.test.ts.txt` on both, `WL_ROUNDS=1`, `fleet,placement,lessons,apollo`, one after the other, each in a scratch worktree (`d/base` at `93c4a35a`; `d/head` at `93c4a35a` with this commit's code and the check, applied as one patch); `d/probe-93c4a35a.json`, `d/probe-head.json` in the scratchpad, compared by `d/compare.py`.
+- **The gate:** 21 of 27 accepted at both, on the physical apsides, the same rows; every row's status, harness verdict and set of cut-off and special events unchanged. No NaN, no break-up.
+- **Apsides** (osculating, all 27): median 0.73 m in perigee, 0.78 m in apogee; the largest `falcon9/leo/50` +373.7 m in perigee and −156.2 m in apogee (physical −102.1 / +57.0 m), `protonm/gto/50` −176.6 m in apogee, `sputnik8k71ps/leo/50` +153.0 m in apogee, `longmarch5/leo/50` +18.4 m in perigee; the rest within 15 m. Physical apsides: largest 102.1 m in perigee, 176.6 m in apogee. **Predicted** (air §1): at most 69 m and 114 m; the band, twice, 138 m and 228 m: `falcon9/leo/50`'s perigee is outside.
+- **Nodes, Δv, times:** the node by at most 4.8e-4° (`atlasv551/leo/50`; air §1 1.4e-6°, floor 1e-4°: outside), the inclination 3.7e-5°; Δv left by at most 1.03 m/s (`h3/leo/50`; air §1 −0.02 to +0.01: outside); max-Q unchanged on every row (below 86 km); the last cut-off by up to 1.11 s (`electron/leo/50`), 0.53 s (`vulcan`), 0.41 s (`pslvxl/leo/50`) (air §1 0.10 s: outside).
+- **Debris:** 163 pieces at both, every outcome and aliveness unchanged (paired by name and creation time). Impact points by a median of 3.3 m; the largest the fairings of `vulcan` (18.5 km, 5.6 s earlier), `atlasv551` (16.7 km), `h3` (15.1 km).
+- **Placement and lessons:** every status and lesson verdict unchanged. `f9-leo` −450 m in apogee, `f9-leo-engine-out` +181 m; lesson B1 −451 m in osculating perigee (physical +30 / −65 m), A1 and R2 +424 m in apogee, P2 −137 m in perigee (physical +4 / −2 m), P1 +4.4 m; the stored placement figures' largest differences (`maxDiff`) the same at both.
+- **Apollo 11:** the entry interface +0.0021 s against `93c4a35a` (predicted −0.008 s with July 1969's indices: inside the band and the 0.01 s floor), its state 9.7 m away; the events' keys unchanged, their times by at most 0.0097 s.
+- **Time** (not a measurement): the fleet's 27 rows 26.1 s at `93c4a35a`, 42.7 s at the head.
+
+### Stop: what moves the fleet beyond air §1, measured one change at a time
+
+Air §1's switch Ac changed the closure's air alone (its coasts were Kepler conics without drag, and the step's start air, which the fairing reads, stayed on the table). Three scratch trees of the head, each probed as above (`d/s1`, `d/s2`, `d/s3`; outputs `d/probe-s1.json` to `s3.json`):
+
+| Tree | Change from the head | Largest osc. Δ perigee / apogee | Node, Δv left |
+|---|---|---|---|
+| head | — | 373.7 m / 176.6 m | 4.8e-4°, 1.03 m/s |
+| s1 | the step's start air (`simulation.ts:941`) back on the table | 12.5 m / 176.6 m | 1.3e-4°, 0.018 m/s |
+| s2 | the point-mass coast without drag (`simulation.ts:1171`) | 374.9 m / 156.1 m | 4.8e-4°, 1.03 m/s |
+| s3 | both | 12.5 m / 45.4 m | 1.9e-5°, 0.0015 m/s |
+
+- **The step's air moves the fairing.** `checkFairing` judges the placard on the step's ρ and q, now NRLMSISE-00's at 107 to 110 km: Falcon 9's fairing goes at T+215.50 s where it went at T+218.25 s (108 km against 110 km), Sputnik's 8K71PS's at T+146.7 s against T+147.2 s (`d/diag/ev-*.json`, the events of four rows at both commits). The rows whose fairing falls above 86 km move with it: `falcon9`, `sputnik8k71ps`, `longmarch5`, `h3`, `atlasv551`, `vulcan`, `pslvxl/*`, the Falcon 9 placement and lesson flights; it is also where the fairings' impact points move 15 to 18 km. This is the plan's reading ((k) F: the fairing rule "in the terms (b) and (d) have given the step… ρ = `earth.density`… the placard jettisons fall at 109 to 119 km, where NRLMSISE-00 and the table differ"), but air §1 did not measure it.
+- **The coast's drag moves the long coasts.** `protonm/gto/50` (burns at T+9,933 s, T+20,220 s, T+39,506 s) and `electron/leo/50` (two more revolutions since (c), ending near T+14,000 s): with drag on the coasts their burns come 0.07 to 0.18 s and 1.1 s earlier and Proton's apogee −177 m (+45 m without it). Air §1's coasts had none (the plan: "adds drag to three coasts that fly none today", "so that … (d)'s [figures compare] with air §1").
+- **Without both, the closure's air alone (s3)** moves the fleet by at most 12.5 m in perigee (the failed `protonm/leo/50`) and 45 m in apogee, within air §1's 69 m and 114 m; Apollo the same +0.0021 s.
+
+For the orchestrating session to rule: whether the two sites, which the plan's own sentences put in (d), are accepted with these figures. Nothing was tuned.
+
+### The deliberate breaks
+
+Each made once in the working tree on `sim/forces.ts`, `tests/astro-wl-closure.test.ts` run, then the file restored (compared byte for byte with a copy):
+1. the closure above 86 km on the table (`air = atm.rho`): "above 86 km" red, 40 stage evaluations differing.
+2. the closure's air held at the step's start time (`earth.density(t0, r)`): both cases red, 185 differing below 86 km and 33 above.
+3. the air's height on the sphere at the closure (`alt = |r| − R_EARTH`): "below 86 km" red, 28 differing (above 86 km the speed of sound is the table's 1,000 K plateau, the same on either height).
+
+### The runs
+
+- The check file with the commit: `tests/astro-wl-closure.test.ts` 2 of 2 (with `astro-wl-coast` 5 of 5).
+- The test files of the modules touched, a few at a time: 37 files, 558 tests, 551 pass; the 7 failing are all in the base's failing list: `rigid-orbit-prediction` 5 (Task 4's), `rigid-runtime` 1 (`:188`, against `gravityJ2`; its drag at 1 km passes), `falling-frames` 1 (the long flight's 5 s time-out, 8.3 to 8.6 s: the slow list). Passing among them: `equations`, `crew-descent`, `entry-heating`, `vostok-descent`, `launch-abort`, `fairing-rule`, `ship-descent`, `reentry`, `rigid-debris`, `debris-release`, `debris-replay`, `apollo-computed-guards`, `apollo-own-launch`, `abort-replay-arc`, `crew-dragon`, `monte-carlo`, `rigid-fleet`, `rigid-replay-arc`, `rigid-orbit-planning`, `target-plane`, `quickstart`, the six-DOF unit files.
+- `npm run typecheck` with the check: 0 errors; `npm run build`: passes. The commit alone (the check file at its committed text): 0 errors (no signature a test calls changes: `drag` is optional).
+- `tests/architecture.test.ts`, `tests/i18n-worker-path.test.ts`, `tests/astro-wl-constants.test.ts`: 27 of 27. `node --test tests/verification/*.test.mjs`: 127 of 127.
+- The must-not-move witnesses `tests/eo-phy-6/propagator.test.ts`, `msis-order.test.ts`, `tests/msis.test.ts`, `astro-propagate-nature`, `astro-propagate-mean`, `tests/propagator.test.ts`: 80 of 80; nothing under `tests/eo-phy-6/ref/` or `tests/fixtures/astro/propagate/` touched.
+- The probe on `93c4a35a` and the head, and on the three scratch trees, each once.
+
+### Left for later
+
+- The placard rule judged on the step's end state, and its landing ((k) F), which will move the fairings again.
+- The speed: the fleet's flying time rises again (NRLMSISE-00 at every evaluation from 86 km, the coasts' drag); "Then", item 2.
+- The rulings asked above: the two sites outside air §1's band; `updateDerived`'s `s.q`; the module entry's heat flux; `limited` and the panel's fallback air.
+
+### Not run, not checked
+
+`npm test`, anything heavy or fleet, the browser, `npm run budget`, the D-64 hash; the six-DOF flights (the probe's `sixdof` part was not asked for); the decay of an orbit to `evt.reentry` (no probed flight reaches it); `tests/eo-phy-6/apollo11.test.ts`, `historical-vehicles`, `fleet-defaults` (on the list; not run here).

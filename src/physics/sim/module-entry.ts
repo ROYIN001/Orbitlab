@@ -168,8 +168,9 @@ class FragmentEntry implements DebrisFlight {
       d.r = step.state.r; d.v = step.state.v;
       this.t += step.h;
       const u = airVelocity(d.r, d.v, env.wind(d.r, this.t)), speed = norm(u);
+      // the heat in the flight's air, the air its fall flies (plan S20-WL, group (d): `earth.density`)
       const alt = env.earth.height(this.t, d.r);
-      const q = alt < 1000e3 ? stagnationHeatFlux(atmosphere(Math.max(0, alt)).rho, speed, this.noseRadius) : 0;
+      const q = alt < 1000e3 ? stagnationHeatFlux(env.earth.density(this.t, d.r), speed, this.noseRadius) : 0;
       this.ablator.step((this.q + q) / 2, step.h);
       this.heatLoad += (this.q + q) / 2 * step.h;
       this.q = q;
@@ -248,8 +249,9 @@ export class ModuleEntry implements DebrisFlight {
         const alt = env.earth.height(tt, st.r);
         let force = v3();
         if (alt < 1000e3) {
-          const atm = atmosphere(Math.max(0, alt)), air = airVelocity(st.r, st.v, this.wind), speed = norm(air);
-          if (atm.rho > 0 && speed > 1e-3) force = scale(air, -0.5 * atm.rho * speed * tumblingDragCoefficient(spec.cd, speed / atm.a) * this.area);
+          // the flight's air (group (d): `earth.density`), the table's speed of sound
+          const atm = atmosphere(Math.max(0, alt)), rho = env.earth.density(tt, st.r), air = airVelocity(st.r, st.v, this.wind), speed = norm(air);
+          if (rho > 0 && speed > 1e-3) force = scale(air, -0.5 * rho * speed * tumblingDragCoefficient(spec.cd, speed / atm.a) * this.area);
         }
         return { mass: this.mass, inertiaBody: this.inertia, forceECI: force, momentBody: v3(), externalAccelerationECI: env.earth.gravity(tt, st.r) };
       });
@@ -258,7 +260,7 @@ export class ModuleEntry implements DebrisFlight {
       this.t += h;
       const alt = env.earth.height(this.t, this.state.r);
       const speed = norm(airVelocity(this.state.r, this.state.v, this.wind));
-      const q = alt < 1000e3 ? stagnationHeatFlux(atmosphere(Math.max(0, alt)).rho, speed, spec.diameter / 2) : 0;
+      const q = alt < 1000e3 ? stagnationHeatFlux(env.earth.density(this.t, this.state.r), speed, spec.diameter / 2) : 0;
       this.heatLoad += (this.q + q) / 2 * h;
       // the skin where the flow stops on it: a thin aluminium shell warmed by the flux and radiating, held at its melting point
       const al = MATERIALS.aluminium;

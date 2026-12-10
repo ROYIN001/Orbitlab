@@ -737,14 +737,15 @@ export class DebrisTracker {
       const alt = this.sim.earth.height(t0, d.r);
       if (d.outcome === 'orbit') {
         // Orbital debris coasts on the flight's one coast, `propagateCoast`,
-        // in the flight's field (plan S20-WL, group (c): it was a Kepler conic;
-        // drag joins it in (d)) — but the outcome has to stay true. An object
+        // in the flight's field and air (plan S20-WL: it was a Kepler conic;
+        // the field from group (c), the piece's own drag, its area and drag
+        // coefficient as it flies in the air, from group (d)) — but the outcome has to stay true. An object
         // promoted with a 121 km perigee decays, and the branch skipped every
         // touchdown, drag and lifetime test, so it orbited through the planet
         // forever (audit item B28). Re-check the perigee each step and hand it
         // back to the drag path when it can no longer stay up; a coast that
         // meets the ground is flown by that path at once.
-        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span);
+        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span, { drag: { area: d.area, mass: d.mass, cd: d.cd } });
         if (next) {
           d.r = next.r;
           d.v = next.v;

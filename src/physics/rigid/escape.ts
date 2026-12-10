@@ -1068,12 +1068,13 @@ export class EscapeFlight {
       addForce(v3(-soft.thrust, 0, 0), c.bottomX);
     }
     // aerodynamics
+    // the flight's air (plan S20-WL, group (d): `earth.density`), the table's speed of sound at the height
     const alt = this.altitude(st.r, t);
-    const atm = atmosphere(Math.max(0, alt));
+    const atm = atmosphere(Math.max(0, alt)), rho = this.env.earth.density(t, st.r);
     const air = this.airVelocity(st, t);
     const u = quatInverseRotate(st.attitudeQ, air), speed = norm(u);
-    if (atm.rho > 0 && speed > 1e-3) {
-      const q = 0.5 * atm.rho * speed * speed, a = c.aero, mach = speed / atm.a;
+    if (rho > 0 && speed > 1e-3) {
+      const q = 0.5 * rho * speed * speed, a = c.aero, mach = speed / atm.a;
       const cosA = clamp(u.x / speed, -1, 1), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
       if (a.sphere) {
         // a sphere: drag along the flow through its centre, the same whatever the attitude
@@ -1105,10 +1106,10 @@ export class EscapeFlight {
       if (cp.pilot) this.status.pilot = pilot / (cp.pilot.area * cp.pilot.cd);
       const cdA = drogue + main + pilot;
       if (cdA > 0) {
-        const q = 0.5 * atm.rho * speed * speed;
+        const q = 0.5 * rho * speed * speed;
         addForce(scale(u, -q * cdA / speed), RISER_X);
         // the canopy's own damping of the swing, as a drag 3 m from the riser point
-        const k = 0.5 * atm.rho * speed * cdA * 9;
+        const k = 0.5 * rho * speed * cdA * 9;
         moment.y -= k * st.omegaBody.y; moment.z -= k * st.omegaBody.z; moment.x -= 0.05 * k * st.omegaBody.x;
       }
       this.status.drogue = drogue / (cp.drogue.area * cp.drogue.cd);
@@ -1156,7 +1157,7 @@ export class EscapeFlight {
     // C01: the heat on Vostok's sphere at its stagnation point, its radius the nose radius; the cables turning with the pair
     if (this.tdu) {
       const alt = this.altitude(this.state.r, t);
-      s.heatFlux = alt < 1000e3 ? stagnationHeatFlux(atmosphere(Math.max(0, alt)).rho, norm(this.airVelocity(this.state, t)), this.config.radius) : 0;
+      s.heatFlux = alt < 1000e3 ? stagnationHeatFlux(this.env.earth.density(t, this.state.r), norm(this.airVelocity(this.state, t)), this.config.radius) : 0;
       if (s.joint === 'tethered') this.updateTether();
     }
     if (this.lastSpecificForce > s.maxG) { s.maxG = this.lastSpecificForce; s.maxGT = t; }

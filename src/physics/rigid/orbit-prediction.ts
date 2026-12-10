@@ -2,8 +2,10 @@
  * gates. These are advisory states, never replacements for the integrated vehicle, except where a flight flies its
  * coast on `propagateCoast` itself (the point mass above the air, the six-DOF's held coast). Cowell propagation
  * integrates Cartesian r/v in the flight's field (`earth.gravity`: EGM2008 to degree and order 20, turned by the
- * flight's own Earth at each evaluation's own time, t0 plus the time into the coast). No thrust, drag or RCS
- * translation is assumed during the forecast interval (drag is group (d)'s).
+ * flight's own Earth at each evaluation's own time, t0 plus the time into the coast). No thrust or RCS translation is
+ * assumed during the forecast interval; `propagateCoast` flies drag where its caller gives it (`J2CoastOptions.drag`:
+ * the drag of `sim/forces.ts` in the flight's air, `earth.density`, plan S20-WL group (d)), and the apsis, gate and
+ * shooting functions fly none (forecasts).
  * Cache at burn/replan boundaries: this is not a per-controller-tick function.
  * Osculating conic elements describe one instant, not a future trajectory in the field:
  * https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/oscelt_c.html
@@ -11,12 +13,20 @@
 import { MU_EARTH, R_EARTH } from '../constants';
 import type { FlightEarth } from '../flight-earth';
 import { rk4Step, type PointState } from '../integrator';
-import { dot, norm, normalize, scale, type Vec3 } from '../vec3';
+import { pointMassAcceleration } from '../sim/forces';
+import { dot, norm, normalize, scale, v3, type Vec3 } from '../vec3';
 
 export type ApsisKind = 'apoapsis' | 'periapsis';
 export interface J2CoastOptions {
   /** Maximum RK4 step. Default 10 s; use finer steps for convergence checks. */
   stepS?: number;
+  /**
+   * `propagateCoast` only (the apsis, gate and shooting functions fly no drag): absent or null, the field alone; given,
+   * the drag of `sim/forces.ts` at `earth.density` on `mass` kg through `area` m², `cd` undefined meaning
+   * `dragCoefficient(mach)` as `stepOrbit` flies it, else the tumbling body's, and the Monte Carlo `densityFactor` of
+   * the flight that owns the coast, where it has one.
+   */
+  drag?: { area: number; mass: number; cd?: number; densityFactor?: number } | null;
 }
 export interface J2ApsisOptions extends J2CoastOptions {
   /** Finite search horizon. Default 1.5 osculating periods, capped at 2 days. */
@@ -56,16 +66,19 @@ function checkedDuration(duration: number, dt: number): void {
 }
 
 /**
- * The coast from `initial` at the flight time `t0` over `durationS` seconds, in the flight's field: full steps of
- * `stepS`, then one shorter last step. A null result means the ballistic path meets the ground (the WGS-84 ellipsoid).
+ * The coast from `initial` at the flight time `t0` over `durationS` seconds, in the flight's field (and its air, where
+ * `options.drag` gives the body): full steps of `stepS`, then one shorter last step. A null result means the ballistic path meets the ground (the WGS-84 ellipsoid).
  */
 export function propagateCoast(earth: FlightEarth, initial: PointState, t0: number, durationS: number, options: J2CoastOptions = {}): PointState | null {
   const dt = checkedStep(earth, initial, t0, options);
   checkedDuration(durationS, dt);
+  const drag = options.drag;
+  // the drag of the point mass's own closure with no thrust and a constant mass (its t0 then plays no part)
+  const field = drag ? pointMassAcceleration(earth, 0, v3(), drag.mass, 0, t0, drag.area, drag.cd, drag.densityFactor) : null;
   let state = copy(initial);
   for (let time = 0; time < durationS;) {
     const h = Math.min(dt, durationS - time);
-    state = step(earth, t0 + time, state, h);
+    state = field ? rk4Step(t0 + time, state, h, field) : step(earth, t0 + time, state, h);
     time += h;
     if (!aboveGround(earth, t0 + time, state.r)) return null;
   }

@@ -414,13 +414,14 @@ export class ShipDescent {
     return { nose: normalize(aThrust), belly: null, throttle, slewRate: 15 * DEG };
   }
 
-  /** Aerodynamic acceleration of the point-mass ship flying nose along `dir` at flight time `t`, m/s² (ECI): the air
-   * at the height above WGS-84 (group (b)). */
+  /** Aerodynamic acceleration of the point-mass ship flying nose along `dir` at flight time `t`, m/s² (ECI): the
+   * flight's air (`earth.density`, group (d)) and the table's speed of sound at the height above WGS-84 (group (b)). */
   aeroAcceleration(r: Vec3, v: Vec3, dir: Vec3, mass: number, t: number): Vec3 {
     const alt = this.sim.earth.height(t, r);
     if (!(alt < 1000e3)) return v3();
     const atm = atmosphere(alt);
-    return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, stillAirVelocity(r, v), atm.rho, atm.a), 1 / Math.max(1, mass));
+    return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, stillAirVelocity(r, v), this.sim.earth.density(t, r), atm.a),
+      1 / Math.max(1, mass));
   }
 
   /**

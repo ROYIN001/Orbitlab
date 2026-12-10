@@ -152,8 +152,11 @@ export class Simulation {
    * candidate flights, which nothing displays, leave it off: it is over a tenth of their time.
    */
   private readonly recordEquations: boolean;
-  /** G05: a Monte Carlo run's air density over the standard atmosphere's; absent, the standard atmosphere. */
-  private readonly densityFactor?: number;
+  /**
+   * G05: a Monte Carlo run's air density over the flight's own (whatever its model); absent, the flight's air as it is.
+   * @internal read by the six-DOF's held coast (`sim/rigid-link.ts`), which flies the flight's drag (plan S20-WL, group (d))
+   */
+  readonly densityFactor?: number;
   readonly rigidRuntime?: RigidRuntime;
   private readonly rigidDt: number;
   private advanceRemainder = 0;
@@ -932,8 +935,11 @@ export class Simulation {
     // flown in radius (`radial`, as the insertion orbit's apsides are counted).
     const radial = rm - R_EARTH;
     const alt = this.earth.height(s.t, s.r);
+    // Group (d): the step's air is the flight's (`earth.density`: the table below 86 km, NRLMSISE-00 above), its speed
+    // of sound and pressure the table's at the height; the Monte Carlo density factor multiplies it, whatever its model.
     const standard = atmosphere(alt);
-    const atm = this.densityFactor === undefined ? standard : { ...standard, rho: standard.rho * this.densityFactor };
+    const air = this.earth.density(s.t, s.r);
+    const atm = { ...standard, rho: this.densityFactor === undefined ? air : air * this.densityFactor };
     const omega = v3(0, 0, OMEGA_EARTH);
     const vAir = this.rigidRuntime ? this.rigidRuntime.airVelocity(s, s.t) : sub(s.v, cross(omega, s.r));
     const vAirMag = norm(vAir);
@@ -1112,8 +1118,9 @@ export class Simulation {
     const rigidBefore = s.rigid; // E02: the body rates and attitude at the step start
     const area = this.vehicle.frontalArea();
     const thrustAccel = thr.thrust / mass;
-    // A free coast above the air: the flight's one coast, `propagateCoast`, in the flight's field (plan S20-WL,
-    // group (c): it was a Kepler conic; the parked re-baseline's 73bf55e flew it under J2). Drag joins it in (d).
+    // A free coast above 140 km: the flight's one coast, `propagateCoast`, in the flight's field (plan S20-WL,
+    // group (c): it was a Kepler conic; the parked re-baseline's 73bf55e flew it under J2) and its air, with the
+    // drag the step's closure would fly (group (d): the stack's frontal area, the slender-body curve, the density factor).
     const freeCoast = !thr.burning && alt > 140e3 && s.status !== 'ascent';
     let next: { r: Vec3; v: Vec3 };
     let coasted: { r: Vec3; v: Vec3 } | null = null;
@@ -1160,7 +1167,8 @@ export class Simulation {
       rigidAccelerations = result.accelerationsStart;
       this.burns.accountDeliveredDv(result.accelerationsStart.propulsionECI, thr.burning, dt);
       this.faultOutcome();
-    } else if (freeCoast && (coasted = propagateCoast(this.earth, { r: s.r, v: s.v }, s.t, dt))) {
+    } else if (freeCoast && (coasted = propagateCoast(this.earth, { r: s.r, v: s.v }, s.t, dt,
+      { drag: { area, mass, densityFactor: this.densityFactor } }))) {
       next = coasted;
     } else if (s.status === 'descent') {
       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
@@ -1413,11 +1421,12 @@ export class Simulation {
     // Not zero: drag is still applied below 1000 km, and the g-load readout is
     // the non-gravitational acceleration, which is exactly that drag.
     {
+      // the air the step flew (group (d): `earth.density`), the table's speed of sound
       const atm = atmosphere(Math.max(0, this.earth.height(s.t, s.r)));
       const vAirO = sub(s.v, cross(v3(0, 0, OMEGA_EARTH), s.r));
       const vAirO2 = dot(vAirO, vAirO);
       const cdO = cd === undefined ? dragCoefficient(Math.sqrt(vAirO2) / atm.a) : tumblingDragCoefficient(cd, Math.sqrt(vAirO2) / atm.a);
-      s.gLoad = (0.5 * atm.rho * vAirO2 * cdO * area) / mass / G0;
+      s.gLoad = (0.5 * this.earth.density(s.t, s.r) * vAirO2 * cdO * area) / mass / G0;
     }
     s.elements = elementsFromState(s.r, s.v);
     const up = normalize(s.r);
@@ -1554,8 +1563,9 @@ export class Simulation {
     if (this.rigidRuntime?.snapshot && !this.escape.flight) s.mass = this.rigidRuntime.snapshot.mass;
     s.airspeed = norm(vAir);
     s.speed = norm(s.v);
+    // the state's dynamic pressure in the flight's air (group (d): `earth.density`), its Mach number on the table's speed of sound
     const atm = atmosphere(Math.max(0, s.altitude));
-    s.q = 0.5 * atm.rho * s.airspeed * s.airspeed;
+    s.q = 0.5 * this.earth.density(s.t, s.r) * s.airspeed * s.airspeed;
     s.mach = s.airspeed / atm.a;
     const ll = eciToLatLon(s.r, s.theta);
     s.lat = geo.lat * RAD;

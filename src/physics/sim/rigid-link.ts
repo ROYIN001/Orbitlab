@@ -171,10 +171,15 @@ export class RigidLink {
     return window;
   }
 
-  /** One held-coast step; null when the ballistic path would meet the ground. */
+  /**
+   * One held-coast step; null when the ballistic path would meet the ground. The coast flies the flight's field and its
+   * air (plan S20-WL, group (d)): the stack's reference area and mass, the slender-body drag curve (`cd` undefined, as
+   * `stepOrbit`), the flight's Monte Carlo density factor.
+   */
   heldCoastStep(dt: number): { state: RigidState; telemetry: RigidTelemetry } | null {
-    const s = this.sim.state, runtime = this.sim.rigidRuntime!;
-    const next = propagateCoast(this.sim.earth, { r: s.r, v: s.v }, s.t, dt, { stepS: 10 });
+    const s = this.sim.state, runtime = this.sim.rigidRuntime!, snapshot = runtime.snapshot!;
+    const next = propagateCoast(this.sim.earth, { r: s.r, v: s.v }, s.t, dt, { stepS: 10,
+      drag: { area: snapshot.aero.referenceArea, mass: snapshot.mass, densityFactor: this.sim.densityFactor } });
     if (!next) return null;
     // The inertial rotation that takes the old velocity direction to the new one.
     const from = normalize(s.v), to = normalize(next.v);
@@ -182,6 +187,6 @@ export class RigidLink {
     const rotation = norm(axis) > 1e-15 ? quatFromAxisAngle(normalize(axis), turn) : quatIdentity();
     const attitudeQ = quatNormalize(quatMultiply(rotation, s.rigid!.attitudeQ));
     const state: RigidState = { r: next.r, v: next.v, attitudeQ, omegaBody: quatInverseRotate(attitudeQ, progradeRate(this.sim.earth, s.t + dt, next.r, next.v)) };
-    return { state, telemetry: runtime.telemetry(state, s.t + dt, runtime.snapshot!, false, 0) };
+    return { state, telemetry: runtime.telemetry(state, s.t + dt, snapshot, false, 0) };
   }
 }

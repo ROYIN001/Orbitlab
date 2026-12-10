@@ -31,18 +31,21 @@ export function heightAboveGround(r: Vec3, t: number, env: DebrisEnvironment): n
 
 /**
  * One RK4 step of `h` s from mission time `t`: the flight's field and a drag
- * area `cda(t, mach)` m² (drag coefficient × area) on `mass` kg, in the air
- * at the body's height above WGS-84 and the wind `wind` (held over the step).
+ * area `cda(t, mach)` m² (drag coefficient × area) on `mass` kg, in the
+ * flight's air at each evaluation's own time (`earth.density`: the table below
+ * 86 km, NRLMSISE-00 above, plan S20-WL group (d)), the Mach number on the
+ * table's speed of sound at the body's height above WGS-84, and the wind
+ * `wind` (held over the step).
  */
 export function fallStep(earth: FlightEarth, s: PointState, t: number, h: number, mass: number, cda: (t: number, mach: number) => number,
   wind: Vec3): PointState {
   return rk4Step(t, s, h, (tt, r, v) => {
     const a = earth.gravity(tt, r), alt = earth.height(tt, r);
     if (alt > 1000e3) return a;
-    const atm = atmosphere(Math.max(0, alt));
+    const atm = atmosphere(Math.max(0, alt)), rho = earth.density(tt, r);
     const air = airVelocity(r, v, wind), speed = norm(air);
-    if (!(atm.rho > 0) || speed < 1e-3) return a;
-    return addScaled(a, air, -0.5 * atm.rho * speed * cda(tt, speed / atm.a) / mass);
+    if (!(rho > 0) || speed < 1e-3) return a;
+    return addScaled(a, air, -0.5 * rho * speed * cda(tt, speed / atm.a) / mass);
   });
 }
 

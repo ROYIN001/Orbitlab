@@ -6,10 +6,12 @@ import { atmosphere } from '../atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from '../aero';
 
 /**
- * Acceleration field for the integrator, in the flight's Earth (plan S20-WL, group (c)): the field is
- * `earth.gravity(t, r)` and the air's height `earth.height(t, r)`, each at the evaluation's own flight time `t`.
- * The density is the table's at that height until group (d) puts NRLMSISE-00 above 86 km; below 86 km it is
- * `earth.density` itself. Every evaluation turns by its own t: nothing is held over a step.
+ * Acceleration field for the integrator, in the flight's Earth (plan S20-WL, groups (c) and (d)): the field is
+ * `earth.gravity(t, r)`, the air's height `earth.height(t, r)` and its density `earth.density(t, r)` (the table
+ * below 86 km, NRLMSISE-00 with the flight's indices from 86 km to the 1,000 km top), each at the evaluation's own
+ * flight time `t`. NRLMSISE-00 gives the density only: the speed of sound, so the Mach number and the drag
+ * coefficient, is the table's at that height. The Monte Carlo `densityFactor` multiplies the density, whatever its
+ * model. Every evaluation turns by its own t: nothing is held over a step.
  *
  * `cd0` selects the drag law: undefined keeps the slender-body ascent curve
  * (`dragCoefficient(mach)`, 0.22–0.64), a number is the blunt-body drag
@@ -34,13 +36,14 @@ export function pointMassAcceleration(earth: FlightEarth, thrustAccel: number, d
     }
     if (alt < 1000e3) {
       const atm = atmosphere(alt);
+      const air = earth.density(t, r);
       const vAir = sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
       const vAirMag = norm(vAir);
-      if (vAirMag > 0.1 && atm.rho > 0) {
+      if (vAirMag > 0.1 && air > 0) {
         const mach = vAirMag / atm.a;
         const cd = cd0 === undefined ? dragCoefficient(mach) : tumblingDragCoefficient(cd0, mach);
-        // G05: a Monte Carlo run's density factor; absent, the standard atmosphere.
-        const rho = densityFactor === undefined ? atm.rho : atm.rho * densityFactor;
+        // G05: a Monte Carlo run's density factor; absent, the flight's air as it is.
+        const rho = densityFactor === undefined ? air : air * densityFactor;
         const D = 0.5 * rho * vAirMag * vAirMag * cd * area;
         a = addScaled(a, vAir, -D / (m * vAirMag));
       }

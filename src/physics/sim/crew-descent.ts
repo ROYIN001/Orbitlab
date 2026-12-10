@@ -20,7 +20,6 @@
  * confidence). The rest, the drag coefficients, the canopies' filling, the
  * reserve's part-filling and when the kit went are estimates.
  */
-import { atmosphere } from '../atmosphere';
 import { G0, OMEGA_EARTH } from '../constants';
 import { canopy } from '../rigid/escape';
 import { quatFromAxisAngle, quatRotate } from '../rigid/math';
@@ -151,10 +150,11 @@ export class CrewDescent implements DebrisFlight {
       const step = fallStepToGround({ r: d.r, v: d.v }, this.t, h, this.mass, (tt) => this.cda(tt), env);
       d.r = step.state.r; d.v = step.state.v;
       this.t += step.h;
-      const alt = env.earth.height(this.t, d.r), atm = atmosphere(Math.max(0, alt));
+      // the load in the flight's air (plan S20-WL, group (d): `earth.density`), as `fallStep` flies it
+      const alt = env.earth.height(this.t, d.r), rho = env.earth.density(this.t, d.r);
       const u = airVelocity(d.r, d.v, env.wind(d.r, this.t)), speed = norm(u);
       if (speed > 0.5) d.dir = scale(u, -1 / speed);
-      const g = 0.5 * atm.rho * speed * speed * this.cda(this.t) / this.mass / G0;
+      const g = 0.5 * rho * speed * speed * this.cda(this.t) / this.mass / G0;
       if (this.seatLeftAt !== undefined && !this.mainLogged) this.openingG = Math.max(this.openingG, g);
       if (step.contact) { this.land(d, env, to, events); break; }
       // the stabilising chute, out of its container on the seat

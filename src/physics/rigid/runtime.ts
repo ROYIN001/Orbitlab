@@ -238,9 +238,11 @@ export class RigidRuntime {
   airVelocity(state: Pick<RigidState, 'r' | 'v'>, time: number): Vec3 {
     return sub(sub(state.v, cross(v3(0, 0, OMEGA_EARTH), state.r)), this.windAt(state.r, time));
   }
+  /** The air at `time` (plan S20-WL, group (d)): the flight's density (`earth.density`) times the Monte Carlo factor,
+   * whatever its model, and the table's speed of sound at the height above WGS-84. */
   private environment(state: RigidState, time: number, snapshot: RigidVehicleSnapshot) {
-    const atm = atmosphere(this.earth.height(time, state.r));
-    return aerodynamicWrench(snapshot.aero, { density: this.densityFactor === undefined ? atm.rho : atm.rho * this.densityFactor, speedOfSound: atm.a,
+    const atm = atmosphere(this.earth.height(time, state.r)), air = this.earth.density(time, state.r);
+    return aerodynamicWrench(snapshot.aero, { density: this.densityFactor === undefined ? air : air * this.densityFactor, speedOfSound: atm.a,
       airVelocityBody: quatInverseRotate(state.attitudeQ, this.airVelocity(state, time)),
       omegaBody: state.omegaBody, cgBody: snapshot.cg });
   }
