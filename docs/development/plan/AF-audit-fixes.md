@@ -1,6 +1,8 @@
 # AF — fixes from the checked audit of 2026-11-28. Work plan
 
 > **Status, 2026-11-29: registered, not started.** Nine fix packages (AF-1 to AF-9), outside the waves, on the owner's word of 2026-11-29 ([DECISIONS](../../DECISIONS.md), "Decided 2026-11-29 (the audit fixes: …)"). The work is done in a session of its own, which the owner asked to be opened for it. When the nine are done, work returns to the waves.
+>
+> **State on 2026-12-10: all nine are merged.** They merged on 2026-11-30: AF-1 #280, AF-2 #281, AF-3 #282, AF-4 #283, AF-5 #284, AF-6 #289, AF-7 #290, AF-8 #291, AF-9 #288, with a follow-up to AF-7 on 2026-12-01 (#293). Each has its report under [reports/](../reports/), `AF-1-…` to `AF-9-…`. This plan and the placement of its items stayed on their branch as a draft pull request (#279) while the fixes merged, so the reports on main pointed at a file that was not there. The branch was brought up to main on the owner's word of 2026-12-10 (chat; asked whether to merge main into the branch, resolve the one conflict and push: "จัดการให้เรียบร้อย"). The text below is as written on 2026-11-29: "not started" in the line above, the line numbers (those of `4a0ddcc`) and "today" are of that day. In the register the eleven items keep `open`, as every item does: its `status` column is the plan's item status when the item was placed, not the package's state ([plan index](README.md), "Register"). §5's question was not looked at again; the file it names, `src/physics/propagator/propagate.ts`, is no longer on main, and `meanElements` is now in `src/astro/propagate/front.ts`.
 
 ## สรุปสำหรับเจ้าของ
 
@@ -34,7 +36,7 @@ What the check found, in short:
 1. One package, one branch, one PR ([SESSION-PROTOCOL](../SESSION-PROTOCOL.md) §5). AF-5 and AF-6 both edit `src/main.ts`: one after the other, not side by side.
 2. The failing test first, then the fix. Unit tests run in Node with no DOM (`vite.config.ts`, `environment: 'node'`); what needs a page is a journey under `tests/browser/journeys/`.
 3. Before the PR: `npm run typecheck`, `npx vitest run` on the files concerned, `npm run build`, `npm run budget`. Several budget groups have under 1 kB of room; no ceiling is raised here (D-38). A package that cannot fit stops and asks.
-4. One fragment per PR under `changes/` ([changes/README.md](../../changes/README.md)); a report per package under `docs/development/reports/` (D-25).
+4. One fragment per PR under `changes/` ([changes/README.md](../../../changes/README.md)); a report per package under `docs/development/reports/` (D-25).
 5. No package changes a physics result. If a snapshot or a baseline moves, stop and report.
 6. Merging follows SESSION-PROTOCOL §1. Each package is a fix of an existing bug with a regression test; whether the standing approval for bug fixes applies is the integration session's call, and the owner's approval in chat is valid at any time. AF-4 changes what an import does and AF-5 changes accessible names: both are shown to the owner before merging.
 7. A second agent reviews AF-4 (storage) and AF-8's Monte Carlo part (physics job) (D-25).
