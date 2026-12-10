@@ -27,3 +27,5 @@ node c6_node.mjs > raw/c6_node.txt
 "$PY" c6_circ.py > raw/c6_circ.txt
 "$PY" c7_misc.py > raw/c7_misc.txt
 node c7_node.mjs > raw/c7_node.txt
+"$PY" fixture_cases.py > raw/fixture_cases.txt
+node fixture_measure.mjs > raw/fixture_measure.txt

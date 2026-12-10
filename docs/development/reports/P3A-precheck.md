@@ -135,6 +135,21 @@ Arrival alone catches one of the six. A fixture of the audit's rows alone would 
 
 The whole table (360 rows, with a start at 135° as well) is `e2/raw/c5_table.txt`. `relativeKepler` in doubles reproduces it within 1.6 % at 10 m and 1e-6 at 1 km: its noise is 1.5e-6 m or less for a circular target at 42,164 km and 5.1e-5 m at worst (e = 0.728312, five revolutions), because the two Kepler steps err alike. Below about 1 mm a tool should print "under 1 mm".
 
+**On the fixture's own cases** (`e2/fixture_cases.py`, `e2/fixture_measure.mjs`; made after a reader found slots of the plan's fixture that the grid above did not hold). The 680 cases of the plan's Step 1 were built from its text; formulas (1) to (10) equal the exact linearization at every one of the 368 matrix cases to 1e-82. JavaScript on the base, against them:
+
+| Row of the plan's table | Measured worst | Bound | Inside by |
+|---|---|---|---|
+| Clohessy–Wiltshire (48) | 3.8e-15 | 1e-13 | 26 |
+| the eccentric matrix, e ≤ 0.728312 (312) / e = 0.9 (48) / backwards (8) | 4.9e-13 / 8.3e-12 / 2.2e-15 | 1e-11 / 5e-10 / 1e-11 | 20 / 60 / 4,500 |
+| the eccentric matrix against Clohessy–Wiltshire (48) | 1.15e-13 | 2e-12 (was 1e-12: 8.7) | 17 |
+| `relativeState`, position and rate (120) | 3.0e-16, 2.6e-16 | 4e-15 | 13, 16 |
+| `absoluteState`, position / velocity, steps | 0.50 / 2.23 | 16 / 64 (was 16: 7.2) | 32 / 29 |
+| round trips, position / velocity or rate, steps | 1.50 / 3.40 | 16 / 64 (was 16: 4.7) | 11 / 19 |
+| `relativeKepler`, position, e ≤ 0.1 / e = 0.728312, four families (144) | 8.1e-7 m / 9.5e-7 m | 2e-5 m / 5e-4 m | 25 / 530 |
+| `relativeKepler`, rate, the same | 1.35e-10 m/s / 9.0e-11 m/s | 2e-9 m/s / 2e-7 m/s (new) | 15 / 2,200 |
+
+The velocity figures over 2 steps are the Moon's cases at a separation of 1,000 km, whose rate of 1 km/s is of the size of the target's own speed. Wrong versions on these cases: a fixed Earth mu inside `relativeKepler` alone fails all 72 Moon cases, by 150 m or more, and passes the 72 Earth ones; the rate of `relativeKepler` formed as the inertial difference passes every position assertion (the first text's only one) and fails all 144 rate assertions; the two `2s` entries flipped fails 32 of 48, passing at n·dt of π, 2π, 4π and 10π; mean motion in J fails every case with e ≥ 0.01 (264) and none with e ≤ 1e-8; `cwMatrix` without a branch for a zero span gives −0 at [1][3], [4][0], [4][3] and [5][2].
+
 **The author's check** (`author/check_e2.py`): formulas (1) to (10) and the Clohessy–Wiltshire matrix coded again from the plan's text, against an exact linearization also coded again: 432 cases (three centres and sizes, six eccentricities to 0.9, four start anomalies, five spans forward and one backward), 9.0e-74 and 4.7e-74.
 
 **Not checked:** the paper itself; spans beyond five revolutions; bounds above e = 0.9; hyperbolic targets in doubles; the table for the Moon.
@@ -176,5 +191,5 @@ The whole table (360 rows, with a start at 135° as well) is `e2/raw/c5_table.tx
 - **The measuring devices are not the product.** Each bound is what a correct implementation in another language leaves. V8's `sin`, `cos` and `acos` may differ from Python's in the last bit; the margins (ten times or more, except where a result is exact) are there for that.
 - **One machine, one run each,** except Task 3's chain and Task 2's, which were run twice with identical output.
 - **The helpers' work was read, not re-derived.** What the author checked independently is each closed form the plan prints; the measurements themselves (the tables above) are the helpers'.
-- **The plan's fixtures are smaller than the sets measured** (so that no fixture passes 1 MB). Each bound was measured on a superset of the fixture's kind of case, not on the fixture's own cases, which do not exist yet. A reference author who meets a slot outside a bound stops and reports.
-- **No reader with no context has read this report.** Readers are asked to try the plan's tasks, one each; where that stands is in the plan's status.
+- **The plan's fixtures are smaller than the sets measured** (so that no fixture passes 1 MB). For Tasks 1, 2 and 4 each bound was measured on a superset of the fixture's kind of case, not on the fixture's own cases, which do not exist yet; for Task 3 the fixture's own cases were then built and measured (§3), after a reader found slots the grid had not held, and three bounds moved. A reference author who meets a slot outside a bound stops and reports.
+- **No reader with no context has read this report.** Four tried the plan's tasks, one each; what they found (48 points, nine that blocked) and how it was answered is in the plan's status. Two of their findings corrected figures of this report (the components against Orekit; which steps the author's calendar check covers).

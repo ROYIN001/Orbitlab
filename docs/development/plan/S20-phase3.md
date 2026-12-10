@@ -167,7 +167,7 @@ Nothing under `src/physics` or `src/data`; no flight, fingerprint, golden or les
 11. **R-01 and D-10:** where the follow-up's investigation of the early spheres stands; the licence terms of NRLMSIS 2.1, read before the owner is asked.
 12. **The open EQ items on the same files** (M-ORBIT-013 to -018, on passes, the collision probability and the screening cache): S14 puts identical-output work before realism work on one file; whether any of it has to come first.
 13. **The look.** Where the tools sit in the Orbit section at the Engineer level, on a phone and on a desk, in three languages; drafts to the owner before any interface is built.
-14. **Written for the same four engines** ([S20-phase3-3A.md](S20-phase3-3A.md)); its status says where the readers stand. **The tasks written,** each with its interface, files, case table, bounds and review focus, then **readers with no context** until none finds a point it cannot act on (HANDOVER-S20 §5, rule 6).
+14. **Written for the same four engines** ([S20-phase3-3A.md](S20-phase3-3A.md)); four readers with no context tried its tasks, one each, and their findings are answered in it (its status lists them). **The tasks written,** each with its interface, files, case table, bounds and review focus, then **readers with no context** until none finds a point it cannot act on (HANDOVER-S20 §5, rule 6).
 
 ## 6. Questions that will go to the owner with the finished plan
 
