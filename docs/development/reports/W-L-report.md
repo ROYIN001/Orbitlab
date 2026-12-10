@@ -1697,7 +1697,15 @@ On `claude/s20-wl` the code commit `ddda0d83` (the implementer's `c050233`, midd
 6. **The deliberate breaks:** the transfer's event logged after the burn (2 of the check's 3 cases red), the transfer's guess flown (1 red), the planner's guess flown (1 red); each restored and compared byte for byte. The plan's two breaks, the second made at both sites.
 7. **Sizes, for the D-38 table:** `th-*.js` now 1.3 kB over its ceiling and `ru-*.js` 0.7 kB over (the four keys add 0.8 and 0.6 kB), `precache code` +2.3 kB, `index` unchanged. `i18n-resolved-snapshot` counts 5,201 keys against the pinned 5,194.
 
-**Group (i) is accepted as explained**, subject to the hand-off run: CI's on this push's head, read as far as the 30-minute limit lets it report and completed locally; recorded below when read.
+**Group (i) is accepted as explained.**
+
+**The hand-off run:** CI's run [48525973601](https://github.com/ROYIN001/Orbitlab/actions/runs/48525973601) on `5c1da38b`. `typecheck` green; `build` red at the budget step only (`other chunks` +35.8 kB, `precache code` +38.1 kB, `th-*.js` +1.3 kB, `ru-*.js` +0.7 kB: the implementer's figures). **Shard 3 was cancelled at 30 minutes**, on a slow runner (its reported case times sum to 5,000 s against 3,326 s on the last run it finished).
+- Shard 2 finished (954 s): 19 files and 58 cases fail. New against the run on `fb51f5db`: the known-defect case of `rendezvous-transfer-fallback` (ruling 4: it passed before (i), pinning the silence). `astro-wl-pf04` passes; four time-outs of the run before pass (`d06-satellite-verdict` 1, `rendezvous`' TORU 3).
+- Shard 1 finished (1,360 s): 15 files and 31 cases fail. Against the last shard 1 that finished (the run on `97ad37ad`) the only new case is (h)'s `real-sky.test.ts:33`; nothing of (i)'s; `mission`'s autotune at its limit and `design-ratings`' budget as before.
+- Shard 3 reported 137 of 139 files (`worker-language-boundary` and `watch-missions-flights-f` no result; `watch-missions-flights-v` 1 case of 4; `rigid-return` 1 of 2). New against the last shard 3 that finished (the run on `97ad37ad`): four time-outs (`ascent`'s Soyuz crew ship at 53.8 s and Electron at 44.0 s against 30 s; `fleet-defaults`' two 300 s cases at 534 and 499 s). No assertion fails that passed before.
+- The four unfinished files, run by the orchestrating session at the head: 11 cases, all pass.
+
+No file is outside the lists. Group (i) stands as ruled.
 
 Carried forward:
 - **Rows for Task 4's table [owner signs]:** the known-defect case's pins (ruling 4); the wording (ruling 5).
@@ -1831,3 +1839,34 @@ The check's frame was at fault and is given its date by a reference author (`jd:
 | starbase | 9.6e-10 | 9.87 |
 
 The five check files as they stand: `wgs84-sites` red on the pad case (the frame is not yet dated) and the five marked cases of `vostok-render` red; `render-aerial` and `render-atmo-shell` green. `npm run typecheck` passes.
+
+### Group (j)'s hand-off (the orchestrating session, 2026-12-10)
+
+On `claude/s20-wl` the code commit `5afc8e70` (the implementer's `042b3ecc`, middle tier) and its fix `e6136fb7` (the implementer's `e8b7dc7c`, ruling 2) are followed by (j)'s check commit `080276bd` (from `031fff5b`) and a reference author's fix to it, `5cea7cfa` (from `88efecf0`, large tier, written on the checks' lineage without the implementation: rulings 2 and 3), pushed together.
+
+**Checked by the orchestrating session:**
+- Read line by line: the pad (`render/launchpad.ts`), the fallback (`physics/lunar/ephemeris.ts`) and the replay's alignment (`replay/reference.ts`), and the fix's diff. The rest of the picture's files were read against the implementer's table of sites only: the picture is for the journeys and for Task 3's independent reviewer (ruling 9).
+- At the head, with the two check commits: typecheck clean; the five check files, 74 cases, 69 pass. The five that fail are the marked ones of `vostok-render`, with the implementer's figures (12.97 km). The pad case passes with its frame dated; the new fallback case passes.
+- Three deliberate breaks on a scratch tree at the head, each restored: the fallback's Moon a minute late (the new case red: 64.09 km against 1 mm); the fallback's Sun read at the UTC date taken as TT (red: 1,002.6 km); the dated pad without the pole (the pad case red: 9.55 m against 1 m). The implementer's breaks B1 to B3 and G, which no check saw, are seen now.
+- The probe, from the implementer's two outputs with the orchestrating session's comparer: no hash moves, 27 of 27; the gate 21; its base output has (i)'s tree's hashes. The fix changes `render/launchpad.ts` only.
+- The fleet's acceptance grid was not run on this group's tree: no flight reads what changed. Under `src/physics/` only the fallback of `lunar/ephemeris.ts` changed, and the one profile that flies by the Moon starts only with the whole mission inside the DE441 table (`sim/apollo.ts`, `inEphemerisTable`).
+
+**Rulings:**
+1. **The prediction holds: no recorded flight moves** (the probe). In the import-walk set (the implementer's run) the cases that moved are the check commit's: the five marked ones, the new statements, and two time-outs that passed.
+2. **The pad of a frame with no date.** The implementer's first commit drew the pad at the vehicle's own place when a frame had no date and the vehicle stood within 50 m: a path made for the check's hand-made frame, which carried no `jd`, and one under which "the pad where the physics stands the vehicle, to a metre" could not fail. **The check was at fault, not the code's dated path**: a picture can take the pole only from a date, and every frame the app makes has one. The reference author dated the frame (`jd: sim.julianDate()`, the bound of 1 m unchanged); the implementer removed the path and its constant. A frame with no date now gets the pad where the Earth's angle alone puts it, 9.5 to 11.7 m from the vehicle at the five pads measured; the app makes no such frame.
+3. **A case for Apollo's fallback, which none called.** The interface, ruled from the plan's §6 "Deletions" (the fallback onto the base's `moonState` and `sunState`): outside the DE441 week `r = P · b(jd)` and `v = P · (b(jd + 60 s) − b(jd − 60 s)) / 120 s`, with `P = precessionFromJ2000(jd)` and `b` the base's position at `utcToTt(jd2(jd))`; held to 1e-3 m and 1e-6 m/s (rounding room, not a tolerance on the model) at four dates from 1961 to 2049, with the base's Moon a minute on asserted more than 50 km away so that the bound is seen to tell.
+4. **The fallback's values move** (the implementer's figures: the Moon by up to 284 km between the series and the base, and against DE441 at the table's days from 281 km to 10.8 km at the worst; the Sun from 271,000 km off to 969 km). The plan's deletion, so predicted in kind; no pinned value reads it and no flight flies on it (above); the drawn Moon of every flight outside Apollo's week does. Rows of Task 4's table.
+5. **The landing zones, the drone ship, the sea and the steppe are drawn without the pole**, by the Earth's angle alone, as they were before (j); the physics' landing target has the pole since (b). A stage that lands on its target can therefore stand up to 12 m from the drawn zone's centre. **Known and left** ((j)'s list in the plan names the pad, not these), and named for Task 3's reviewer and the owner: the pad's dated turn would serve them the same way, a small change if it is wanted.
+6. **The replay's alignment takes `earthAngleAt`** (the table's UT1, the angle the flights turned by) where the sweep leaves the choice open; the designed orbits' views and the lesson source's `geoRaan` take `siderealAngle`, as (h)'s ruling 4 has the designed orbits. Accepted: `compare.test.ts` is unchanged and the lesson's stored 129.243° is unchanged (5e-8° in the unrounded figure).
+7. **The five marked assertions of `tests/vostok-render.test.ts`** are red from (j) on, as the check commit says. Rows of Task 4's table.
+8. **Sizes, for the D-38 table** (the implementer's figures): `index-*.js` +0.4 kB, `other chunks` −1.4 kB, `precache code` −1.0 kB; the budget red in the same four groups (`other chunks` +34.4, `precache code` +37.1, `ru-*.js` +0.7, `th-*.js` +1.3 kB).
+9. **Nothing of the picture was seen by a seat** (the implementer's own words). The browser journeys are run once more on this push's head by a separate cloud session (the decision of 2026-12-09), asked this time to describe what the screenshots of a pad, the globe's limb, a landing and Vostok's return show; its result is recorded below when it reports. A person should still look, at what the implementer lists under "Not run, and not checked (the picture)": above all the limb and the haze over Plesetsk, a pad at high latitude, a landing zone, Vostok's return and the orbit view's flattened Earth.
+10. **Without a source importer after (j):** `groundPositionEci`, `sunDirectionEci`, `sunRightAscension`, the whole of `src/physics/geodesy.ts` and of `src/physics/ephemeris-series.ts`; they stay for the tests that import them until "Then", item 1, and Task 4. `eciToLatLon` keeps its five importers under `src/physics/`, and the comment on `DescentCapsule.datum` in `src/physics/rigid/escape.ts` still speaks of (j) as to come: both for "Then", item 1.
+
+**Group (j) is accepted as explained**, subject to the hand-off run (CI's on this push's head, read as far as the 30-minute limit lets it report and completed locally) and to the journeys; both recorded below when read.
+
+Carried forward:
+- **Rows for Task 4's table [owner signs]:** rulings 4 and 7.
+- **For Task 3's reviewer:** rulings 5 and 6, and the picture's files (ruling 9).
+- **For the owner:** ruling 5's choice and ruling 9's look at the picture, with the journeys' result.
+- **For the D-38 table:** ruling 8.
