@@ -1,0 +1,173 @@
+pyerfa 2.0.1.5; seed 20261209, numpy default_rng (PCG64). Each cell: failures / comparisons.
+
+== correct
+   K1 fields, sample S1                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K1 fields, sample S3                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                         0 / 3840   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2b fields, carries inside the day            0 / 1920   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s             0 / 50000
+   K5 time round trip, bound 7e-10 s             0 / 50000
+   K5 time round trip, bound 1e-9 s              0 / 50000   worst 5.1799e-10 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== julian-leap
+   K1 fields, sample S1                      10150 / 2000000   by decimals [1015, 1015, 1015, 1015, 1015, 1015, 1015, 1015, 1015, 1015]
+   K1 fields, sample S3                      10150 / 2000000   by decimals [1015, 1015, 1015, 1015, 1015, 1015, 1015, 1015, 1015, 1015]
+   K2 fields, hand cases                       960 / 3840   by decimals [96, 96, 96, 96, 96, 96, 96, 96, 96, 96]   ('1900-01-01 00:00:00', 0, (1900, 1, 1, 0, 0, 0, 0), (1900, 1, 2, 0, 0, 0, 0))
+   K2b fields, carries inside the day          480 / 1920   by decimals [48, 48, 48, 48, 48, 48, 48, 48, 48, 48]   ('1900-01-01 12:34:59.9996', 0, (1900, 1, 1, 12, 35, 0, 0), (1900, 1, 2, 12, 35, 0, 0))
+   K3 parts bit for bit                       1111 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s             0 / 50000
+   K5 time round trip, bound 7e-10 s             0 / 50000
+   K5 time round trip, bound 1e-9 s              0 / 50000   worst 5.1799e-10 s
+   K6 day-of-year, every day                   365 / 73414
+   K7 refused dates                              4 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== truncate
+   K1 fields, sample S1                     854155 / 2000000   by decimals [99652, 96542, 93728, 89808, 87124, 86029, 81056, 78850, 74131, 67235]
+   K1 fields, sample S3                     886923 / 2000000   by decimals [88816, 88851, 88652, 88438, 88618, 88882, 88452, 88779, 89079, 88356]
+   K2 fields, hand cases                      1344 / 3840   by decimals [192, 192, 192, 192, 96, 96, 96, 96, 96, 96]   ('1900-01-01 23:59:59.9996', 0, (1900, 1, 2, 0, 0, 0, 0), (1900, 1, 1, 23, 59, 59, 0))
+   K2b fields, carries inside the day          768 / 1920   by decimals [192, 192, 192, 192, 0, 0, 0, 0, 0, 0]   ('1900-01-01 12:34:59.9996', 0, (1900, 1, 1, 12, 35, 0, 0), (1900, 1, 1, 12, 34, 59, 0))
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)       12930 / 200000   by decimals [2688, 3048, 3363, 3831]
+   K5 time round trip, bound 6e-10 s         13806 / 50000
+   K5 time round trip, bound 7e-10 s         10883 / 50000
+   K5 time round trip, bound 1e-9 s            226 / 50000   worst 1.0024e-09 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== carry-minute
+   K1 fields, sample S1                     111805 / 2000000   by decimals [15159, 14655, 13919, 13580, 12844, 12224, 11871, 11132, 4831, 1590]
+   K1 fields, sample S3                       9377 / 2000000   by decimals [3988, 2126, 1429, 839, 321, 14, 1, 4, 69, 586]
+   K2 fields, hand cases                      1344 / 3840   by decimals [192, 192, 192, 192, 96, 96, 96, 96, 96, 96]   ('1900-01-01 23:59:59.9996', 0, (1900, 1, 2, 0, 0, 0, 0), (1900, 1, 1, 23, 59, 60, 0))
+   K2b fields, carries inside the day          768 / 1920   by decimals [192, 192, 192, 192, 0, 0, 0, 0, 0, 0]   ('1900-01-01 12:34:59.9996', 0, (1900, 1, 1, 12, 35, 0, 0), (1900, 1, 1, 12, 34, 60, 0))
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)          55 / 200000   by decimals [49, 3, 1, 2]
+   K5 time round trip, bound 6e-10 s           274 / 50000
+   K5 time round trip, bound 7e-10 s           274 / 50000
+   K5 time round trip, bound 1e-9 s            274 / 50000   worst 5.0839e-10 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== no-day-carry
+   K1 fields, sample S1                      98186 / 2000000   by decimals [13695, 13134, 12557, 11978, 11408, 10835, 10277, 9678, 3479, 1145]
+   K1 fields, sample S3                       6961 / 2000000   by decimals [2522, 1961, 1385, 805, 288, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                      1344 / 3840   by decimals [192, 192, 192, 192, 96, 96, 96, 96, 96, 96]   ('1900-01-01 23:59:59.9996', 0, (1900, 1, 2, 0, 0, 0, 0), (1900, 1, 1, 0, 0, 0, 0))
+   K2b fields, carries inside the day            0 / 1920   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s           273 / 50000
+   K5 time round trip, bound 7e-10 s           273 / 50000
+   K5 time round trip, bound 1e-9 s            273 / 50000   worst 8.6400e+04 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== doy-leap
+   K1 fields, sample S1                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K1 fields, sample S3                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                         0 / 3840   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2b fields, carries inside the day            0 / 1920   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s             0 / 50000
+   K5 time round trip, bound 7e-10 s             0 / 50000
+   K5 time round trip, bound 1e-9 s              0 / 50000   worst 5.1799e-10 s
+   K6 day-of-year, every day                 15043 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== b-sum
+   K1 fields, sample S1                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K1 fields, sample S3                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                         0 / 3840   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2b fields, carries inside the day            0 / 1920   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K3 parts bit for bit                      73419 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s             0 / 50000
+   K5 time round trip, bound 7e-10 s             0 / 50000
+   K5 time round trip, bound 1e-9 s              0 / 50000   worst 5.1799e-10 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== naive-split
+   K1 fields, sample S1                     891971 / 2000000   by decimals [1866, 1910, 2059, 3274, 15913, 134139, 174892, 180163, 187403, 190352]
+   K1 fields, sample S3                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                       384 / 3840   by decimals [0, 0, 0, 0, 0, 0, 96, 96, 96, 96]   ('1900-01-01 23:59:59.9996', 6, (1900, 1, 1, 23, 59, 59, 999600), (1900, 1, 1, 23, 59, 59, 999598))
+   K2b fields, carries inside the day          960 / 1920   by decimals [0, 0, 0, 0, 0, 192, 192, 192, 192, 192]   ('1900-01-01 12:34:59.9996', 5, (1900, 1, 1, 12, 34, 59, 99960), (1900, 1, 1, 12, 34, 59, 99959))
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)       98767 / 200000   by decimals [0, 0, 48772, 49995]
+   K5 time round trip, bound 6e-10 s         47520 / 50000
+   K5 time round trip, bound 7e-10 s         47494 / 50000
+   K5 time round trip, bound 1e-9 s          47415 / 50000   worst 2.0117e-05 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== scale-first
+   K1 fields, sample S1                       3775 / 2000000   by decimals [0, 469, 444, 442, 427, 456, 441, 442, 434, 220]
+   K1 fields, sample S3                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                         0 / 3840   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2b fields, carries inside the day            0 / 1920   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s             0 / 50000
+   K5 time round trip, bound 7e-10 s             0 / 50000
+   K5 time round trip, bound 1e-9 s              0 / 50000   worst 5.1799e-10 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                         0 / 500000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== sec-sum
+   K1 fields, sample S1                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K1 fields, sample S3                          0 / 2000000   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2 fields, hand cases                         0 / 3840   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K2b fields, carries inside the day            0 / 1920   by decimals [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   K3 parts bit for bit                          0 / 200384
+   K4 text round trip (n = 0, 3, 6, 9)           0 / 200000   by decimals [0, 0, 0, 0]
+   K5 time round trip, bound 6e-10 s             0 / 50000
+   K5 time round trip, bound 7e-10 s             0 / 50000
+   K5 time round trip, bound 1e-9 s              0 / 50000   worst 5.1799e-10 s
+   K6 day-of-year, every day                     0 / 73414
+   K7 refused dates                              0 / 6
+   K8 second as a double                      4704 / 500000   by decimals [0, 0, 290, 528, 611, 631, 642, 676, 645, 681]
+
+(s * 10^n + f) / 10^n against float("ss.ddd") on the texts of n = 3, 6, 9: 0 differ
+
+By kind of instant (split S1): samples whose fields differ from ERFA at n = 0, 3, 6, 9
+   truncate       P1-uniform   [50016, 49829, 49888, 50025] of 100000
+   truncate       P2-decimal   [18167, 12952, 8153, 3345] of 40000
+   truncate       P3-half      [16518, 12077, 7981, 2524] of 30000
+   truncate       P4-midnight  [14951, 14950, 15034, 11341] of 30000
+   carry-minute   P1-uniform   [890, 0, 0, 342] of 100000
+   carry-minute   P2-decimal   [300, 186, 192, 1] of 40000
+   carry-minute   P3-half      [272, 1416, 1402, 0] of 30000
+   carry-minute   P4-midnight  [13697, 11978, 10277, 1247] of 30000
+   no-day-carry   P1-uniform   [0, 0, 0, 0] of 100000
+   no-day-carry   P2-decimal   [0, 0, 0, 0] of 40000
+   no-day-carry   P3-half      [0, 0, 0, 0] of 30000
+   no-day-carry   P4-midnight  [13695, 11978, 10277, 1145] of 30000
+   scale-first    P1-uniform   [0, 0, 0, 187] of 100000
+   scale-first    P2-decimal   [0, 52, 48, 0] of 40000
+   scale-first    P3-half      [0, 390, 393, 0] of 30000
+   scale-first    P4-midnight  [0, 0, 0, 33] of 30000
+   naive-split    P1-uniform   [3, 993, 97392, 99999] of 100000
+   naive-split    P2-decimal   [235, 385, 39050, 39992] of 40000
+   naive-split    P3-half      [1628, 1816, 29194, 29994] of 30000
+   naive-split    P4-midnight  [0, 80, 9256, 20367] of 30000
+
+b = hour/24 + minute/1440 + second/86400 against (60 * (60 * hour + minute) + second) / 86400, ERFA fields of S1:
+   n=0: differ in 54078 of 200000 (27.0 %); worst 1.110e-16 day = 9.59e-12 s = 1.0 steps of a double below 1
+   n=3: differ in 70417 of 200000 (35.2 %); worst 2.220e-16 day = 1.92e-11 s = 2.0 steps of a double below 1
+   n=9: differ in 73419 of 200000 (36.7 %); worst 2.220e-16 day = 1.92e-11 s = 2.0 steps of a double below 1
+
+Summary: which checks fail each wrong variant (a variant no check fails would be a defect of the checks)
+   correct        none
+   julian-leap    K1, K2, K2b, K3, K6, K7
+   truncate       K1, K2, K2b, K4, K5
+   carry-minute   K1, K2, K2b, K4, K5
+   no-day-carry   K1, K2, K5
+   doy-leap       K6
+   b-sum          K3
+   naive-split    K1, K2, K2b, K4, K5
+   scale-first    K1
+   sec-sum        K8

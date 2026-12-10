@@ -1,0 +1,26 @@
+600 states (the first 100 of each group of rt.mjs). Worst over each group, relative to |r| and |v|:
+  "matrices": |exact round trip - s|, the transposes not being exact inverses; "rounding": |doubles - exact round trip|;
+  "total": |doubles - s| as rt.mjs measures it.
+  frame    group               matrices r  rounding r   total r    matrices v  rounding v   total v
+  eme2000  6,600-8,000 km        1.14e-16    3.15e-16  2.87e-16      1.13e-16    3.02e-16  3.63e-16
+  eme2000  8,000-20,000 km       1.13e-16    3.63e-16  4.62e-16      1.13e-16    3.05e-16  3.40e-16
+  eme2000  20,000-40,000 km      1.10e-16    2.75e-16  3.61e-16      1.14e-16    3.50e-16  3.84e-16
+  eme2000  40,000-45,000 km      1.13e-16    3.26e-16  3.70e-16      1.14e-16    2.71e-16  3.69e-16
+  eme2000  7,000 km exactly      1.14e-16    2.57e-16  2.76e-16      1.14e-16    2.47e-16  2.76e-16
+  eme2000  42,164 km exactly     1.14e-16    4.16e-16  5.30e-16      1.14e-16    2.57e-16  3.31e-16
+  teme     6,600-8,000 km        9.85e-16    2.73e-16  9.90e-16      6.90e-16    2.33e-16  6.29e-16
+  teme     8,000-20,000 km       6.72e-16    2.38e-16  7.90e-16      9.84e-16    2.96e-16  1.09e-15
+  teme     20,000-40,000 km      8.74e-16    2.78e-16  8.86e-16      6.86e-16    3.26e-16  9.96e-16
+  teme     40,000-45,000 km      9.46e-16    3.05e-16  1.12e-15      7.29e-16    2.32e-16  7.41e-16
+  teme     7,000 km exactly      8.55e-16    2.18e-16  8.05e-16      8.36e-16    2.62e-16  8.84e-16
+  teme     42,164 km exactly     7.93e-16    3.65e-16  7.55e-16      8.43e-16    2.84e-16  7.73e-16
+  itrf     6,600-8,000 km        8.74e-16    3.51e-16  8.86e-16      6.33e-16    3.04e-16  7.26e-16
+  itrf     8,000-20,000 km       8.08e-16    3.62e-16  6.48e-16      7.41e-16    4.57e-16  8.83e-16
+  itrf     20,000-40,000 km      6.42e-16    4.40e-16  5.96e-16      6.82e-16    6.84e-16  8.66e-16
+  itrf     40,000-45,000 km      8.05e-16    4.29e-16  9.47e-16      6.51e-16    9.61e-16  9.70e-16
+  itrf     7,000 km exactly      7.00e-16    3.74e-16  8.01e-16      6.23e-16    3.89e-16  7.33e-16
+  itrf     42,164 km exactly     6.87e-16    5.20e-16  6.49e-16      7.66e-16    6.35e-16  9.10e-16
+
+  eme2000: matrices 1.14e-16 / rounding 4.16e-16 / total 5.30e-16 of |r|; matrices 1.14e-16 / rounding 3.50e-16 / total 3.84e-16 of |v|
+  teme: matrices 9.85e-16 / rounding 3.65e-16 / total 1.12e-15 of |r|; matrices 9.84e-16 / rounding 3.26e-16 / total 1.09e-15 of |v|
+  itrf: matrices 8.74e-16 / rounding 5.20e-16 / total 9.47e-16 of |r|; matrices 7.66e-16 / rounding 9.61e-16 / total 9.70e-16 of |v|

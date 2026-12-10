@@ -1,0 +1,566 @@
+Orekit 13.1.9
+section.HeaderKey (5): COMMENT CLASSIFICATION CREATION_DATE ORIGINATOR MESSAGE_ID
+section.KvnStructureKey (2): META DATA
+section.MetadataKey (2): COMMENT TIME_SYSTEM
+ndm.odm.OdmMetadataKey (1): OBJECT_NAME
+ndm.odm.CommonMetadataKey (4): OBJECT_ID CENTER_NAME REF_FRAME REF_FRAME_EPOCH
+ndm.odm.StateVectorKey (11): COMMENT EPOCH X Y Z X_DOT Y_DOT Z_DOT X_DDOT Y_DDOT Z_DDOT
+ndm.odm.KeplerianElementsKey (11): COMMENT EPOCH SEMI_MAJOR_AXIS MEAN_MOTION ECCENTRICITY INCLINATION RA_OF_ASC_NODE ARG_OF_PERICENTER TRUE_ANOMALY MEAN_ANOMALY GM
+ndm.odm.SpacecraftParametersKey (6): COMMENT MASS SOLAR_RAD_AREA SOLAR_RAD_COEFF DRAG_AREA DRAG_COEFF
+ndm.odm.CartesianCovarianceKey (24): COMMENT EPOCH COV_REF_FRAME CX_X CY_X CY_Y CZ_X CZ_Y CZ_Z CX_DOT_X CX_DOT_Y CX_DOT_Z CX_DOT_X_DOT CY_DOT_X CY_DOT_Y CY_DOT_Z CY_DOT_X_DOT CY_DOT_Y_DOT CZ_DOT_X CZ_DOT_Y CZ_DOT_Z CZ_DOT_X_DOT CZ_DOT_Y_DOT CZ_DOT_Z_DOT
+ndm.odm.opm.ManeuverKey (8): COMMENT MAN_EPOCH_IGNITION MAN_REF_FRAME MAN_DURATION MAN_DELTA_MASS MAN_DV_1 MAN_DV_2 MAN_DV_3
+ndm.odm.oem.OemMetadataKey (6): START_TIME STOP_TIME USEABLE_START_TIME USEABLE_STOP_TIME INTERPOLATION INTERPOLATION_DEGREE
+ndm.odm.oem.OemDataSubStructureKey (3): stateVector covarianceMatrix COVARIANCE
+ndm.odm.oem.InterpolationMethod (4): HERMITE LAGRANGE LINEAR PROPAGATE
+ndm.ParsedUnitsBehavior (3): IGNORE_PARSED CONVERT_COMPATIBLE STRICT_COMPLIANCE
+utils.lexical.TokenType (4): START ENTRY STOP RAW_LINE
+definitions.TimeSystem (12): GMST GPS MET MRT SCLK TAI TCB TDB TCG TT UT1 UTC
+definitions.CelestialBodyFrame (25): EME2000 J2000 GCRF GRC GTOD ICRF ITRF ITRF2020 ITRF2014 ITRF2008 ITRF2005 ITRF2000 ITRF1997 ITRF1996 ITRF1994 ITRF1993 ITRF1992 ITRF1991 ITRF1990 ITRF1989 ITRF1988 MCI TDR TEME TOD
+definitions.OrbitRelativeFrame (22): EQW_INERTIAL LVLH_ROTATING LVLH_INERTIAL LVLH NSW_ROTATING NSW_INERTIAL NTW_ROTATING NTW_INERTIAL PQW_INERTIAL RSW_ROTATING RSW_INERTIAL RSW RIC RTN QSW TNW_ROTATING TNW_INERTIAL TNW SEZ_ROTATING SEZ_INERTIAL VNC_ROTATING VNC_INERTIAL
+definitions.CenterName (13): SOLAR_SYSTEM_BARYCENTER SUN MERCURY VENUS EARTH_MOON EARTH MOON MARS JUPITER SATURN URANUS NEPTUNE PLUTO
+
+== ndm.odm.opm.OpmParser
+   F private final double ndm.odm.opm.OpmParser.defaultMass 
+   F private ndm.odm.OdmHeader ndm.odm.opm.OpmParser.header 
+   F private List<section.Segment<ndm.odm.OdmCommonMetadata, ndm.odm.opm.OpmData>> ndm.odm.opm.OpmParser.segments 
+   F private ndm.odm.OdmCommonMetadata ndm.odm.opm.OpmParser.metadata 
+   F private utils.ContextBinding ndm.odm.opm.OpmParser.context 
+   F private ndm.odm.StateVector ndm.odm.opm.OpmParser.stateVectorBlock 
+   F private ndm.odm.KeplerianElements ndm.odm.opm.OpmParser.keplerianElementsBlock 
+   F private ndm.odm.SpacecraftParameters ndm.odm.opm.OpmParser.spacecraftParametersBlock 
+   F private ndm.odm.CartesianCovariance ndm.odm.opm.OpmParser.covarianceBlock 
+   F private ndm.odm.opm.Maneuver ndm.odm.opm.OpmParser.currentManeuver 
+   F private List<ndm.odm.opm.Maneuver> ndm.odm.opm.OpmParser.maneuverBlocks 
+   F private ndm.odm.UserDefined ndm.odm.opm.OpmParser.userDefinedBlock 
+   F private utils.parsing.ProcessingState ndm.odm.opm.OpmParser.structureProcessor 
+   M boolean ndm.odm.opm.OpmParser.manageCovarianceSection(boolean)
+   M boolean ndm.odm.opm.OpmParser.manageKeplerianElementsSection(boolean)
+   M boolean ndm.odm.opm.OpmParser.manageManeuversSection(boolean)
+   M boolean ndm.odm.opm.OpmParser.manageSpacecraftParametersSection(boolean)
+   M boolean ndm.odm.opm.OpmParser.manageStateVectorSection(boolean)
+   M boolean ndm.odm.opm.OpmParser.manageUserDefinedParametersSection(boolean)
+   M private boolean ndm.odm.opm.OpmParser.moveCommentsIfEmpty(section.CommentsContainer,section.CommentsContainer)
+   M private boolean ndm.odm.opm.OpmParser.processCovarianceToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processKeplerianElementsToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processManeuverToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processMetadataToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processSpacecraftParametersToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processStateVectorToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processUserDefinedToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.opm.OpmParser.processXmlSubStructureToken(utils.lexical.ParseToken)
+   M public Map<String, utils.lexical.XmlTokenBuilder> ndm.odm.opm.OpmParser.getSpecialXmlElementsBuilders()
+   M public Object ndm.odm.opm.OpmParser.build()
+   M public boolean ndm.odm.opm.OpmParser.finalizeData()
+   M public boolean ndm.odm.opm.OpmParser.finalizeHeader()
+   M public boolean ndm.odm.opm.OpmParser.finalizeMetadata()
+   M public boolean ndm.odm.opm.OpmParser.inData()
+   M public boolean ndm.odm.opm.OpmParser.inHeader()
+   M public boolean ndm.odm.opm.OpmParser.inMetadata()
+   M public boolean ndm.odm.opm.OpmParser.prepareData()
+   M public boolean ndm.odm.opm.OpmParser.prepareHeader()
+   M public boolean ndm.odm.opm.OpmParser.prepareMetadata()
+   M public ndm.odm.OdmHeader ndm.odm.opm.OpmParser.getHeader()
+   M public ndm.odm.opm.Opm ndm.odm.opm.OpmParser.build()
+   M public section.Header ndm.odm.opm.OpmParser.getHeader()
+   M public void ndm.odm.opm.OpmParser.reset(utils.FileFormat)
+
+== ndm.odm.oem.OemParser
+   F private static final String ndm.odm.oem.OemParser.COMMENT   = 'COMMENT'
+   F private static final regex.Pattern ndm.odm.oem.OemParser.SPLIT_AT_BLANKS   = '\\s+'
+   F private ndm.odm.OdmHeader ndm.odm.oem.OemParser.header 
+   F private List<ndm.odm.oem.OemSegment> ndm.odm.oem.OemParser.segments 
+   F private ndm.odm.oem.OemMetadata ndm.odm.oem.OemParser.metadata 
+   F private utils.ContextBinding ndm.odm.oem.OemParser.context 
+   F private ndm.odm.oem.OemData ndm.odm.oem.OemParser.currentBlock 
+   F private boolean ndm.odm.oem.OemParser.inCovariance 
+   F private ndm.odm.CartesianCovariance ndm.odm.oem.OemParser.currentCovariance 
+   F private int ndm.odm.oem.OemParser.currentRow 
+   F private int ndm.odm.oem.OemParser.defaultInterpolationDegree 
+   F private utils.parsing.ProcessingState ndm.odm.oem.OemParser.structureProcessor 
+   F private ndm.odm.StateVector ndm.odm.oem.OemParser.stateVectorBlock 
+   M boolean ndm.odm.oem.OemParser.manageCovarianceSection(boolean)
+   M boolean ndm.odm.oem.OemParser.manageXmlStateVectorSection(boolean)
+   M private boolean ndm.odm.oem.OemParser.processKvnCovarianceToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.oem.OemParser.processKvnDataToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.oem.OemParser.processMetadataToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.oem.OemParser.processXmlCovarianceToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.oem.OemParser.processXmlStateVectorToken(utils.lexical.ParseToken)
+   M private boolean ndm.odm.oem.OemParser.processXmlSubStructureToken(utils.lexical.ParseToken)
+   M public Object ndm.odm.oem.OemParser.build()
+   M public boolean ndm.odm.oem.OemParser.finalizeData()
+   M public boolean ndm.odm.oem.OemParser.finalizeHeader()
+   M public boolean ndm.odm.oem.OemParser.finalizeMetadata()
+   M public boolean ndm.odm.oem.OemParser.inData()
+   M public boolean ndm.odm.oem.OemParser.inHeader()
+   M public boolean ndm.odm.oem.OemParser.inMetadata()
+   M public boolean ndm.odm.oem.OemParser.prepareData()
+   M public boolean ndm.odm.oem.OemParser.prepareHeader()
+   M public boolean ndm.odm.oem.OemParser.prepareMetadata()
+   M public ndm.odm.OdmHeader ndm.odm.oem.OemParser.getHeader()
+   M public ndm.odm.oem.Oem ndm.odm.oem.OemParser.build()
+   M public ndm.odm.oem.Oem ndm.odm.oem.OemParser.parse(org.orekit.data.DataSource)
+   M public org.orekit.files.general.EphemerisFile ndm.odm.oem.OemParser.parse(org.orekit.data.DataSource)
+   M public section.Header ndm.odm.oem.OemParser.getHeader()
+   M public void ndm.odm.oem.OemParser.reset(utils.FileFormat)
+
+== ndm.odm.OdmParser
+   F private final org.orekit.time.AbsoluteDate ndm.odm.OdmParser.missionReferenceDate 
+   F private final double ndm.odm.OdmParser.muSet 
+   F private double ndm.odm.OdmParser.muParsed 
+   F private double ndm.odm.OdmParser.muCreated 
+   M protected double ndm.odm.OdmParser.getMuSet()
+   M protected void ndm.odm.OdmParser.setMuCreated(double)
+   M protected void ndm.odm.OdmParser.setMuParsed(double)
+   M public double ndm.odm.OdmParser.getSelectedMu()
+   M public org.orekit.time.AbsoluteDate ndm.odm.OdmParser.getMissionReferenceDate()
+
+== utils.parsing.AbstractConstituentParser
+   F private final org.orekit.utils.IERSConventions utils.parsing.AbstractConstituentParser.conventions 
+   F private final boolean utils.parsing.AbstractConstituentParser.simpleEOP 
+   F private final org.orekit.data.DataContext utils.parsing.AbstractConstituentParser.dataContext 
+   F private final ndm.ParsedUnitsBehavior utils.parsing.AbstractConstituentParser.parsedUnitsBehavior 
+   F private final definitions.CcsdsFrameMapper utils.parsing.AbstractConstituentParser.frameMapper 
+   M public abstract H utils.parsing.AbstractConstituentParser.getHeader()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.finalizeData()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.finalizeHeader()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.finalizeMetadata()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.inData()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.inHeader()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.inMetadata()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.prepareData()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.prepareHeader()
+   M public abstract boolean utils.parsing.AbstractConstituentParser.prepareMetadata()
+   M public boolean utils.parsing.AbstractConstituentParser.isSimpleEOP()
+   M public definitions.CcsdsFrameMapper utils.parsing.AbstractConstituentParser.getFrameMapper()
+   M public ndm.ParsedUnitsBehavior utils.parsing.AbstractConstituentParser.getParsedUnitsBehavior()
+   M public org.orekit.data.DataContext utils.parsing.AbstractConstituentParser.getDataContext()
+   M public org.orekit.utils.IERSConventions utils.parsing.AbstractConstituentParser.getConventions()
+
+== utils.lexical.KvnLexicalAnalyzer
+   F private static final String utils.lexical.KvnLexicalAnalyzer.LINE_START   = '^\\p{Blank}*'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.COMMENT_KEY   = '(COMMENT)\\p{Blank}*'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.NON_COMMENT_KEY   = '([A-Z][A-Z_0-9]*)\\p{Blank}*=\\p{Blank}*'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.START_KEY   = '([A-Z][A-Z_0-9]*)_START'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.STOP_KEY   = '([A-Z][A-Z_0-9]*)_STOP'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.OPTIONAL_VALUE   = '((?:(?:\\p{Graph}.*?)?))'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS_OPERATORS   = '-+*×.·/⁄^√⁺⁻'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS_LETTERS   = 'A-Za-zµμ'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS_DIGITS   = '0-9⁰¹²³⁴⁵⁶⁷⁸⁹'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS_FRACTIONS   = '¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS_SYMBOLS   = '%°◦′\'″\\"#'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS_PARENTHESES   = '()'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.UNITS   = '(?:\\p{Blank}+\\[([-+*×.·/⁄^√⁺⁻A-Za-zµμ0-9⁰¹²³⁴⁵⁶⁷⁸⁹¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞%°◦′\'″\\"#()]*)\\])?'
+   F private static final String utils.lexical.KvnLexicalAnalyzer.LINE_END   = '\\p{Blank}*$'
+   F private static final regex.Pattern utils.lexical.KvnLexicalAnalyzer.COMMENT_ENTRY   = '^\\p{Blank}*(COMMENT)\\p{Blank}*((?:(?:\\p{Graph}.*?)?))\\p{Blank}*$'
+   F private static final regex.Pattern utils.lexical.KvnLexicalAnalyzer.NON_COMMENT_ENTRY   = '^\\p{Blank}*([A-Z][A-Z_0-9]*)\\p{Blank}*=\\p{Blank}*((?:(?:\\p{Graph}.*?)?))(?:\\p{Blank}+\\[([-+*×.·/⁄^√⁺⁻A-Za-zµμ0-9⁰¹²³⁴⁵⁶⁷⁸⁹¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞%°◦′\'″\\"#()]*)\\])?\\p{Blank}*$'
+   F private static final regex.Pattern utils.lexical.KvnLexicalAnalyzer.START_ENTRY   = '^\\p{Blank}*([A-Z][A-Z_0-9]*)_START\\p{Blank}*$'
+   F private static final regex.Pattern utils.lexical.KvnLexicalAnalyzer.STOP_ENTRY   = '^\\p{Blank}*([A-Z][A-Z_0-9]*)_STOP\\p{Blank}*$'
+   F private final org.orekit.data.DataSource utils.lexical.KvnLexicalAnalyzer.source 
+   F private final org.orekit.utils.units.UnitsCache utils.lexical.KvnLexicalAnalyzer.cache 
+   M public <T> T utils.lexical.KvnLexicalAnalyzer.accept(utils.lexical.MessageParser<T>)
+
+== utils.lexical.ParseToken
+   F private static final regex.Pattern utils.lexical.ParseToken.DASH   = '-'
+   F private static final regex.Pattern utils.lexical.ParseToken.SPACE   = '\\p{Space}+'
+   F private static final regex.Pattern utils.lexical.ParseToken.SPLIT_AT_COMMAS   = '\\p{Space}*,\\p{Space}*'
+   F private static final regex.Pattern utils.lexical.ParseToken.SPLIT_AT_COMMAS_NO_SPACE   = ','
+   F private static final regex.Pattern utils.lexical.ParseToken.BOOLEAN_TRUE   = '(?:yes)|(?:true)'
+   F private static final regex.Pattern utils.lexical.ParseToken.BOOLEAN_FALSE   = '(?:no)|(?:false)'
+   F private utils.lexical.TokenType utils.lexical.ParseToken.type 
+   F private final String utils.lexical.ParseToken.name 
+   F private final String utils.lexical.ParseToken.content 
+   F private final org.orekit.utils.units.Unit utils.lexical.ParseToken.units 
+   F private final int utils.lexical.ParseToken.lineNumber 
+   F private final String utils.lexical.ParseToken.fileName 
+   M private <T extends Enum<T>> T utils.lexical.ParseToken.toEnum(Class<T>,String)
+   M private org.orekit.bodies.CelestialBody utils.lexical.ParseToken.body(String,org.orekit.bodies.CelestialBodies)
+   M public <T extends Enum<T>> List<T> utils.lexical.ParseToken.getContentAsEnumList(Class<T>)
+   M public <T extends Enum<T>> T utils.lexical.ParseToken.getContentAsEnum(Class<T>)
+   M public <T extends Enum<T>> boolean utils.lexical.ParseToken.processAsEnum(Class<T>,utils.lexical.ParseToken$EnumConsumer<T>)
+   M public <T extends Enum<T>> boolean utils.lexical.ParseToken.processAsEnumsList(Class<T>,utils.lexical.ParseToken$EnumListConsumer<T>)
+   M public List<String> utils.lexical.ParseToken.getContentAsFreeTextList()
+   M public List<String> utils.lexical.ParseToken.getContentAsNormalizedList()
+   M public List<String> utils.lexical.ParseToken.getContentAsUppercaseList()
+   M public String utils.lexical.ParseToken.getContentAsNormalizedString()
+   M public String utils.lexical.ParseToken.getContentAsUppercaseString()
+   M public String utils.lexical.ParseToken.getFileName()
+   M public String utils.lexical.ParseToken.getName()
+   M public String utils.lexical.ParseToken.getRawContent()
+   M public boolean utils.lexical.ParseToken.getContentAsBoolean()
+   M public boolean utils.lexical.ParseToken.processAsBoolean(utils.lexical.ParseToken$BooleanConsumer)
+   M public boolean utils.lexical.ParseToken.processAsCenter(utils.lexical.ParseToken$CenterConsumer,org.orekit.bodies.CelestialBodies)
+   M public boolean utils.lexical.ParseToken.processAsCenterList(utils.lexical.ParseToken$CenterListConsumer,org.orekit.bodies.CelestialBodies)
+   M public boolean utils.lexical.ParseToken.processAsDate(utils.lexical.ParseToken$DateConsumer,utils.ContextBinding)
+   M public boolean utils.lexical.ParseToken.processAsDouble(org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$DoubleConsumer)
+   M public boolean utils.lexical.ParseToken.processAsDoubleArray(org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$DoubleArrayConsumer)
+   M public boolean utils.lexical.ParseToken.processAsDoublyIndexedDouble(int,int,org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$DoublyIndexedDoubleConsumer)
+   M public boolean utils.lexical.ParseToken.processAsFrame(utils.lexical.ParseToken$FrameConsumer,utils.ContextBinding,boolean,boolean,boolean)
+   M public boolean utils.lexical.ParseToken.processAsFreeTextList(utils.lexical.ParseToken$StringListConsumer)
+   M public boolean utils.lexical.ParseToken.processAsFreeTextString(utils.lexical.ParseToken$StringConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIndexedDouble(int,org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$IndexedDoubleConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIndexedDoubleArray(int,org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$IndexedDoubleArrayConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIndexedInteger(int,utils.lexical.ParseToken$IndexedIntConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIndexedNormalizedString(int,utils.lexical.ParseToken$IndexedStringConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIndexedUppercaseString(int,utils.lexical.ParseToken$IndexedStringConsumer)
+   M public boolean utils.lexical.ParseToken.processAsInteger(utils.lexical.ParseToken$IntConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIntegerArray(utils.lexical.ParseToken$IntegerArrayConsumer)
+   M public boolean utils.lexical.ParseToken.processAsIntegerArrayNoSpace(utils.lexical.ParseToken$IntegerArrayConsumer)
+   M public boolean utils.lexical.ParseToken.processAsLabeledDouble(char,org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$LabeledDoubleConsumer)
+   M public boolean utils.lexical.ParseToken.processAsManeuvrableEnum(utils.lexical.ParseToken$ManeuvrableConsumer)
+   M public boolean utils.lexical.ParseToken.processAsNormalizedCharacter(utils.lexical.ParseToken$CharConsumer)
+   M public boolean utils.lexical.ParseToken.processAsNormalizedList(utils.lexical.ParseToken$StringListConsumer)
+   M public boolean utils.lexical.ParseToken.processAsNormalizedString(utils.lexical.ParseToken$StringConsumer)
+   M public boolean utils.lexical.ParseToken.processAsRotationOrder(utils.lexical.ParseToken$RotationOrderConsumer)
+   M public boolean utils.lexical.ParseToken.processAsTimeSystem(utils.lexical.ParseToken$TimeSystemConsumer)
+   M public boolean utils.lexical.ParseToken.processAsUnitList(utils.lexical.ParseToken$UnitListConsumer)
+   M public boolean utils.lexical.ParseToken.processAsUppercaseList(utils.lexical.ParseToken$StringListConsumer)
+   M public boolean utils.lexical.ParseToken.processAsUppercaseString(utils.lexical.ParseToken$StringConsumer)
+   M public boolean utils.lexical.ParseToken.processAsVector(org.orekit.utils.units.Unit,ndm.ParsedUnitsBehavior,utils.lexical.ParseToken$VectorConsumer)
+   M public char utils.lexical.ParseToken.getContentAsUppercaseCharacter()
+   M public double utils.lexical.ParseToken.getContentAsDouble()
+   M public int utils.lexical.ParseToken.getContentAsInt()
+   M public int utils.lexical.ParseToken.getLineNumber()
+   M public org.hipparchus.geometry.euclidean.threed.Vector3D utils.lexical.ParseToken.getContentAsVector()
+   M public org.orekit.errors.OrekitException utils.lexical.ParseToken.generateException(Exception)
+   M public org.orekit.utils.units.Unit utils.lexical.ParseToken.getUnits()
+   M public utils.lexical.TokenType utils.lexical.ParseToken.getType()
+
+== ndm.ParserBuilder
+   F private final boolean ndm.ParserBuilder.simpleEOP 
+   F private final double ndm.ParserBuilder.mu 
+   F private final double ndm.ParserBuilder.defaultMass 
+   F private final int ndm.ParserBuilder.defaultInterpolationDegree 
+   F private final ndm.ParsedUnitsBehavior ndm.ParserBuilder.parsedUnitsBehavior 
+   F private final function.Function<utils.lexical.ParseToken, List<utils.lexical.ParseToken>>[] ndm.ParserBuilder.filters 
+   F private final definitions.CcsdsFrameMapper ndm.ParserBuilder.frameMapper 
+   M protected ndm.AbstractBuilder ndm.ParserBuilder.create(org.orekit.utils.IERSConventions,double,double,org.orekit.data.DataContext,org.orekit.time.AbsoluteDate,ndm.tdm.RangeUnitsConverter)
+   M protected ndm.ParserBuilder ndm.ParserBuilder.create(org.orekit.utils.IERSConventions,double,double,org.orekit.data.DataContext,org.orekit.time.AbsoluteDate,ndm.tdm.RangeUnitsConverter)
+   M public boolean ndm.ParserBuilder.isSimpleEOP()
+   M public definitions.CcsdsFrameMapper ndm.ParserBuilder.getFrameMapper()
+   M public double ndm.ParserBuilder.getDefaultMass()
+   M public double ndm.ParserBuilder.getMu()
+   M public function.Function<utils.lexical.ParseToken, List<utils.lexical.ParseToken>>[] ndm.ParserBuilder.getFilters()
+   M public int ndm.ParserBuilder.getDefaultInterpolationDegree()
+   M public ndm.NdmParser ndm.ParserBuilder.buildNdmParser()
+   M public ndm.ParsedUnitsBehavior ndm.ParserBuilder.getParsedUnitsBehavior()
+   M public ndm.ParserBuilder ndm.ParserBuilder.withDefaultInterpolationDegree(int)
+   M public ndm.ParserBuilder ndm.ParserBuilder.withDefaultMass(double)
+   M public ndm.ParserBuilder ndm.ParserBuilder.withFilter(function.Function<utils.lexical.ParseToken, List<utils.lexical.ParseToken>>)
+   M public ndm.ParserBuilder ndm.ParserBuilder.withFrameMapper(definitions.CcsdsFrameMapper)
+   M public ndm.ParserBuilder ndm.ParserBuilder.withMu(double)
+   M public ndm.ParserBuilder ndm.ParserBuilder.withParsedUnitsBehavior(ndm.ParsedUnitsBehavior)
+   M public ndm.ParserBuilder ndm.ParserBuilder.withSimpleEOP(boolean)
+   M public ndm.adm.acm.AcmParser ndm.ParserBuilder.buildAcmParser()
+   M public ndm.adm.aem.AemParser ndm.ParserBuilder.buildAemParser()
+   M public ndm.adm.apm.ApmParser ndm.ParserBuilder.buildApmParser()
+   M public ndm.cdm.CdmParser ndm.ParserBuilder.buildCdmParser()
+   M public ndm.odm.ocm.OcmParser ndm.ParserBuilder.buildOcmParser()
+   M public ndm.odm.oem.OemParser ndm.ParserBuilder.buildOemParser()
+   M public ndm.odm.omm.OmmParser ndm.ParserBuilder.buildOmmParser()
+   M public ndm.odm.opm.OpmParser ndm.ParserBuilder.buildOpmParser()
+   M public ndm.tdm.TdmParser ndm.ParserBuilder.buildTdmParser()
+
+== ndm.AbstractBuilder
+   F private final org.orekit.utils.IERSConventions ndm.AbstractBuilder.conventions 
+   F private final double ndm.AbstractBuilder.equatorialRadius 
+   F private final double ndm.AbstractBuilder.flattening 
+   F private final org.orekit.data.DataContext ndm.AbstractBuilder.dataContext 
+   F private final org.orekit.time.AbsoluteDate ndm.AbstractBuilder.missionReferenceDate 
+   F private final ndm.tdm.RangeUnitsConverter ndm.AbstractBuilder.rangeUnitsConverter 
+   M protected abstract T ndm.AbstractBuilder.create(org.orekit.utils.IERSConventions,double,double,org.orekit.data.DataContext,org.orekit.time.AbsoluteDate,ndm.tdm.RangeUnitsConverter)
+   M public T ndm.AbstractBuilder.withConventions(org.orekit.utils.IERSConventions)
+   M public T ndm.AbstractBuilder.withDataContext(org.orekit.data.DataContext)
+   M public T ndm.AbstractBuilder.withEquatorialRadius(double)
+   M public T ndm.AbstractBuilder.withFlattening(double)
+   M public T ndm.AbstractBuilder.withMissionReferenceDate(org.orekit.time.AbsoluteDate)
+   M public T ndm.AbstractBuilder.withRangeUnitsConverter(ndm.tdm.RangeUnitsConverter)
+   M public double ndm.AbstractBuilder.getEquatorialRadius()
+   M public double ndm.AbstractBuilder.getFlattening()
+   M public ndm.tdm.RangeUnitsConverter ndm.AbstractBuilder.getRangeUnitsConverter()
+   M public org.orekit.data.DataContext ndm.AbstractBuilder.getDataContext()
+   M public org.orekit.time.AbsoluteDate ndm.AbstractBuilder.getMissionReferenceDate()
+   M public org.orekit.utils.IERSConventions ndm.AbstractBuilder.getConventions()
+
+== ndm.WriterBuilder
+   M protected ndm.AbstractBuilder ndm.WriterBuilder.create(org.orekit.utils.IERSConventions,double,double,org.orekit.data.DataContext,org.orekit.time.AbsoluteDate,ndm.tdm.RangeUnitsConverter)
+   M protected ndm.WriterBuilder ndm.WriterBuilder.create(org.orekit.utils.IERSConventions,double,double,org.orekit.data.DataContext,org.orekit.time.AbsoluteDate,ndm.tdm.RangeUnitsConverter)
+   M public ndm.NdmWriter ndm.WriterBuilder.buildNdmWriter()
+   M public ndm.adm.acm.AcmWriter ndm.WriterBuilder.buildAcmWriter()
+   M public ndm.adm.aem.AemWriter ndm.WriterBuilder.buildAemWriter()
+   M public ndm.adm.apm.ApmWriter ndm.WriterBuilder.buildApmWriter()
+   M public ndm.cdm.CdmWriter ndm.WriterBuilder.buildCdmWriter()
+   M public ndm.odm.ocm.OcmWriter ndm.WriterBuilder.buildOcmWriter()
+   M public ndm.odm.oem.OemWriter ndm.WriterBuilder.buildOemWriter()
+   M public ndm.odm.omm.OmmWriter ndm.WriterBuilder.buildOmmWriter()
+   M public ndm.odm.opm.OpmWriter ndm.WriterBuilder.buildOpmWriter()
+   M public ndm.tdm.TdmWriter ndm.WriterBuilder.buildTdmWriter()
+
+== utils.generation.KvnGenerator
+   F private static final String utils.generation.KvnGenerator.COMMENT   = 'COMMENT'
+   F private static final String utils.generation.KvnGenerator.START   = '_START'
+   F private static final String utils.generation.KvnGenerator.STOP   = '_STOP'
+   F private final String utils.generation.KvnGenerator.kvFormat 
+   F private final int utils.generation.KvnGenerator.unitsColumn 
+   F private final String utils.generation.KvnGenerator.commentFormat 
+   M public String utils.generation.KvnGenerator.exitSection() throws java.io.IOException
+   M public utils.FileFormat utils.generation.KvnGenerator.getFormat()
+   M public void utils.generation.KvnGenerator.endMessage(String)
+   M public void utils.generation.KvnGenerator.enterSection(String) throws java.io.IOException
+   M public void utils.generation.KvnGenerator.startMessage(String,String,double) throws java.io.IOException
+   M public void utils.generation.KvnGenerator.writeComments(List<String>) throws java.io.IOException
+   M public void utils.generation.KvnGenerator.writeEntry(String,String,org.orekit.utils.units.Unit,boolean) throws java.io.IOException
+
+== utils.generation.AbstractGenerator
+   F private static final char utils.generation.AbstractGenerator.NEW_LINE 
+   F private final Appendable utils.generation.AbstractGenerator.output 
+   F private final String utils.generation.AbstractGenerator.outputName 
+   F private final double utils.generation.AbstractGenerator.maxRelativeOffset 
+   F private final boolean utils.generation.AbstractGenerator.writeUnits 
+   F private final Deque<String> utils.generation.AbstractGenerator.sections 
+   F private final Map<String, String> utils.generation.AbstractGenerator.siToCcsds 
+   F private final org.orekit.utils.Formatter utils.generation.AbstractGenerator.formatter 
+   M private void utils.generation.AbstractGenerator.appendBase(StringBuilder,CharSequence)
+   M private void utils.generation.AbstractGenerator.appendExponent(StringBuilder,org.hipparchus.fraction.Fraction)
+   M private void utils.generation.AbstractGenerator.appendScale(StringBuilder,double)
+   M protected void utils.generation.AbstractGenerator.complain(String,boolean)
+   M public String utils.generation.AbstractGenerator.dateToCalendarString(definitions.TimeConverter,org.orekit.time.AbsoluteDate)
+   M public String utils.generation.AbstractGenerator.dateToString(definitions.TimeConverter,org.orekit.time.AbsoluteDate)
+   M public String utils.generation.AbstractGenerator.dateToString(int,int,int,int,int,double)
+   M public String utils.generation.AbstractGenerator.dateToString(org.orekit.time.DateTimeComponents)
+   M public String utils.generation.AbstractGenerator.doubleToString(double)
+   M public String utils.generation.AbstractGenerator.exitSection() throws java.io.IOException
+   M public String utils.generation.AbstractGenerator.getOutputName()
+   M public String utils.generation.AbstractGenerator.siToCcsdsName(String)
+   M public String utils.generation.AbstractGenerator.unitsListToString(List<org.orekit.utils.units.Unit>)
+   M public boolean utils.generation.AbstractGenerator.writeUnits(org.orekit.utils.units.Unit)
+   M public org.orekit.utils.Formatter utils.generation.AbstractGenerator.getFormatter()
+   M public void utils.generation.AbstractGenerator.close() throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.enterSection(String) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.newLine() throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,Double,org.orekit.utils.units.Unit,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,Enum<?>,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,List<String>,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,char,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,definitions.TimeConverter,org.orekit.time.AbsoluteDate,boolean,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,double,org.orekit.utils.units.Unit,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeEntry(String,int,boolean) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeRawData(CharSequence) throws java.io.IOException
+   M public void utils.generation.AbstractGenerator.writeRawData(char) throws java.io.IOException
+
+== ndm.odm.oem.OemWriter
+   F public static final double ndm.odm.oem.OemWriter.CCSDS_OEM_VERS   = '3.0'
+   F public static final String ndm.odm.oem.OemWriter.DEFAULT_FILE_NAME   = '<OEM output>'
+   F public static final int ndm.odm.oem.OemWriter.KVN_PADDING_WIDTH   = '20'
+   M private void ndm.odm.oem.OemWriter.writeCovariance(utils.generation.Generator,ndm.odm.oem.OemMetadata,ndm.odm.CartesianCovariance) throws java.io.IOException
+   M protected void ndm.odm.oem.OemWriter.writeSegmentContent(utils.generation.Generator,double,ndm.odm.oem.OemSegment) throws java.io.IOException
+   M protected void ndm.odm.oem.OemWriter.writeSegmentContent(utils.generation.Generator,double,section.Segment) throws java.io.IOException
+   M void ndm.odm.oem.OemWriter.endData(utils.generation.Generator) throws java.io.IOException
+   M void ndm.odm.oem.OemWriter.startData(utils.generation.Generator) throws java.io.IOException
+   M void ndm.odm.oem.OemWriter.writeCovariances(utils.generation.Generator,ndm.odm.oem.OemMetadata,List<ndm.odm.CartesianCovariance>) throws java.io.IOException
+   M void ndm.odm.oem.OemWriter.writeMetadata(utils.generation.Generator,ndm.odm.oem.OemMetadata) throws java.io.IOException
+   M void ndm.odm.oem.OemWriter.writeOrbitEphemerisLine(utils.generation.Generator,ndm.odm.oem.OemMetadata,org.orekit.utils.TimeStampedPVCoordinates,boolean) throws java.io.IOException
+
+== ndm.odm.opm.OpmWriter
+   F public static final double ndm.odm.opm.OpmWriter.CCSDS_OPM_VERS   = '3.0'
+   F public static final int ndm.odm.opm.OpmWriter.KVN_PADDING_WIDTH   = '18'
+   M protected void ndm.odm.opm.OpmWriter.writeSegmentContent(utils.generation.Generator,double,section.Segment<ndm.odm.OdmCommonMetadata, ndm.odm.opm.OpmData>) throws java.io.IOException
+
+== ndm.odm.opm.OpmData
+   F private final ndm.odm.StateVector ndm.odm.opm.OpmData.stateVectorBlock 
+   F private final ndm.odm.KeplerianElements ndm.odm.opm.OpmData.keplerianElementsBlock 
+   F private final ndm.odm.SpacecraftParameters ndm.odm.opm.OpmData.spacecraftParametersBlock 
+   F private final ndm.odm.CartesianCovariance ndm.odm.opm.OpmData.covarianceBlock 
+   F private final List<ndm.odm.opm.Maneuver> ndm.odm.opm.OpmData.maneuverBlocks 
+   F private final ndm.odm.UserDefined ndm.odm.opm.OpmData.userDefinedBlock 
+   F private final double ndm.odm.opm.OpmData.mass 
+   M public List<ndm.odm.opm.Maneuver> ndm.odm.opm.OpmData.getManeuvers()
+   M public boolean ndm.odm.opm.OpmData.hasManeuvers()
+   M public double ndm.odm.opm.OpmData.getMass()
+   M public int ndm.odm.opm.OpmData.getNbManeuvers()
+   M public ndm.odm.CartesianCovariance ndm.odm.opm.OpmData.getCovarianceBlock()
+   M public ndm.odm.KeplerianElements ndm.odm.opm.OpmData.getKeplerianElementsBlock()
+   M public ndm.odm.SpacecraftParameters ndm.odm.opm.OpmData.getSpacecraftParametersBlock()
+   M public ndm.odm.StateVector ndm.odm.opm.OpmData.getStateVectorBlock()
+   M public ndm.odm.UserDefined ndm.odm.opm.OpmData.getUserDefinedBlock()
+   M public ndm.odm.opm.Maneuver ndm.odm.opm.OpmData.getManeuver(int)
+   M public void ndm.odm.opm.OpmData.validate(double)
+
+== ndm.odm.oem.OemMetadata
+   F private org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.startTime 
+   F private org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.stopTime 
+   F private org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.useableStartTime 
+   F private org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.useableStopTime 
+   F private ndm.odm.oem.InterpolationMethod ndm.odm.oem.OemMetadata.interpolationMethod 
+   F private int ndm.odm.oem.OemMetadata.interpolationDegree 
+   M ndm.odm.oem.OemMetadata ndm.odm.oem.OemMetadata.copy(double)
+   M public int ndm.odm.oem.OemMetadata.getInterpolationDegree()
+   M public ndm.odm.oem.InterpolationMethod ndm.odm.oem.OemMetadata.getInterpolationMethod()
+   M public org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.getStartTime()
+   M public org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.getStopTime()
+   M public org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.getUseableStartTime()
+   M public org.orekit.time.AbsoluteDate ndm.odm.oem.OemMetadata.getUseableStopTime()
+   M public void ndm.odm.oem.OemMetadata.setInterpolationDegree(int)
+   M public void ndm.odm.oem.OemMetadata.setInterpolationMethod(ndm.odm.oem.InterpolationMethod)
+   M public void ndm.odm.oem.OemMetadata.setStartTime(org.orekit.time.AbsoluteDate)
+   M public void ndm.odm.oem.OemMetadata.setStopTime(org.orekit.time.AbsoluteDate)
+   M public void ndm.odm.oem.OemMetadata.setUseableStartTime(org.orekit.time.AbsoluteDate)
+   M public void ndm.odm.oem.OemMetadata.setUseableStopTime(org.orekit.time.AbsoluteDate)
+   M public void ndm.odm.oem.OemMetadata.validate(double)
+   M void ndm.odm.oem.OemMetadata.checkMandatoryEntriesExceptDates(double)
+
+== ndm.odm.OdmHeader
+
+== section.Header
+   F private double section.Header.formatVersion 
+   F private String section.Header.classification 
+   F private org.orekit.time.AbsoluteDate section.Header.creationDate 
+   F private String section.Header.originator 
+   F private String section.Header.messageId 
+   F private final double section.Header.minVersionMessageId 
+   F private final double section.Header.minVersionClassification 
+   M public String section.Header.getClassification()
+   M public String section.Header.getMessageId()
+   M public String section.Header.getOriginator()
+   M public double section.Header.getFormatVersion()
+   M public org.orekit.time.AbsoluteDate section.Header.getCreationDate()
+   M public void section.Header.setClassification(String)
+   M public void section.Header.setCreationDate(org.orekit.time.AbsoluteDate)
+   M public void section.Header.setFormatVersion(double)
+   M public void section.Header.setMessageId(String)
+   M public void section.Header.setOriginator(String)
+   M public void section.Header.validate(double)
+
+== ndm.odm.oem.OemSegment
+   F private final double ndm.odm.oem.OemSegment.mu 
+   M public List<ndm.odm.CartesianCovariance> ndm.odm.oem.OemSegment.getCovarianceMatrices()
+   M public List<org.orekit.utils.TimeStampedPVCoordinates> ndm.odm.oem.OemSegment.getCoordinates()
+   M public double ndm.odm.oem.OemSegment.getMu()
+   M public int ndm.odm.oem.OemSegment.getInterpolationSamples()
+   M public org.orekit.frames.Frame ndm.odm.oem.OemSegment.getFrame()
+   M public org.orekit.time.AbsoluteDate ndm.odm.oem.OemSegment.getStart()
+   M public org.orekit.time.AbsoluteDate ndm.odm.oem.OemSegment.getStop()
+   M public org.orekit.utils.CartesianDerivativesFilter ndm.odm.oem.OemSegment.getAvailableDerivatives()
+
+== ndm.odm.oem.OemData
+   F private final List<org.orekit.utils.TimeStampedPVCoordinates> ndm.odm.oem.OemData.ephemeridesDataLines 
+   F private org.orekit.utils.CartesianDerivativesFilter ndm.odm.oem.OemData.cartesianDerivativesFilter 
+   F private final List<ndm.odm.CartesianCovariance> ndm.odm.oem.OemData.covarianceMatrices 
+   M public List<ndm.odm.CartesianCovariance> ndm.odm.oem.OemData.getCovarianceMatrices()
+   M public List<org.orekit.utils.TimeStampedPVCoordinates> ndm.odm.oem.OemData.getCoordinates()
+   M public List<org.orekit.utils.TimeStampedPVCoordinates> ndm.odm.oem.OemData.getEphemeridesDataLines()
+   M public boolean ndm.odm.oem.OemData.addData(org.orekit.utils.TimeStampedPVCoordinates,boolean)
+   M public org.orekit.utils.CartesianDerivativesFilter ndm.odm.oem.OemData.getAvailableDerivatives()
+   M public void ndm.odm.oem.OemData.addCovarianceMatrix(ndm.odm.CartesianCovariance)
+
+== utils.generation.AbstractMessageWriter
+   F public static final String utils.generation.AbstractMessageWriter.DEFAULT_ORIGINATOR   = 'OREKIT'
+   F private final String utils.generation.AbstractMessageWriter.root 
+   F private final String utils.generation.AbstractMessageWriter.formatVersionKey 
+   F private final double utils.generation.AbstractMessageWriter.defaultVersion 
+   F private utils.ContextBinding utils.generation.AbstractMessageWriter.context 
+   F private definitions.TimeConverter utils.generation.AbstractMessageWriter.timeConverter 
+   F private double utils.generation.AbstractMessageWriter.version 
+   M protected abstract void utils.generation.AbstractMessageWriter.writeSegmentContent(utils.generation.Generator,double,S) throws java.io.IOException
+   M public String utils.generation.AbstractMessageWriter.getFormatVersionKey()
+   M public String utils.generation.AbstractMessageWriter.getRoot()
+   M public definitions.TimeConverter utils.generation.AbstractMessageWriter.getTimeConverter()
+   M public double utils.generation.AbstractMessageWriter.getDefaultVersion()
+   M public double utils.generation.AbstractMessageWriter.getVersion()
+   M public utils.ContextBinding utils.generation.AbstractMessageWriter.getContext()
+   M public void utils.generation.AbstractMessageWriter.setContext(utils.ContextBinding)
+   M public void utils.generation.AbstractMessageWriter.writeFooter(utils.generation.Generator) throws java.io.IOException
+   M public void utils.generation.AbstractMessageWriter.writeHeader(utils.generation.Generator,H) throws java.io.IOException
+   M public void utils.generation.AbstractMessageWriter.writeSegment(utils.generation.Generator,S) throws java.io.IOException
+
+== utils.parsing.AbstractMessageParser
+   F private static final String utils.parsing.AbstractMessageParser.COMMENT   = 'COMMENT'
+   F private static final int utils.parsing.AbstractMessageParser.MAX_LOOP   = '100'
+   F private final String utils.parsing.AbstractMessageParser.root 
+   F private final String utils.parsing.AbstractMessageParser.formatVersionKey 
+   F private final function.Function<utils.lexical.ParseToken, List<utils.lexical.ParseToken>>[] utils.parsing.AbstractMessageParser.filters 
+   F private utils.parsing.ProcessingState utils.parsing.AbstractMessageParser.next 
+   F private utils.parsing.ProcessingState utils.parsing.AbstractMessageParser.current 
+   F private utils.parsing.ProcessingState utils.parsing.AbstractMessageParser.fallback 
+   F private utils.FileFormat utils.parsing.AbstractMessageParser.format 
+   F private boolean utils.parsing.AbstractMessageParser.endTagSeen 
+   M protected void utils.parsing.AbstractMessageParser.reset(utils.FileFormat,utils.parsing.ProcessingState)
+   M public Map<String, utils.lexical.XmlTokenBuilder> utils.parsing.AbstractMessageParser.getSpecialXmlElementsBuilders()
+   M public String utils.parsing.AbstractMessageParser.getFormatVersionKey()
+   M public T utils.parsing.AbstractMessageParser.parseMessage(org.orekit.data.DataSource)
+   M public boolean utils.parsing.AbstractMessageParser.wasEndTagSeen()
+   M public utils.FileFormat utils.parsing.AbstractMessageParser.getFileFormat()
+   M public utils.parsing.ProcessingState utils.parsing.AbstractMessageParser.getCurrent()
+   M public void utils.parsing.AbstractMessageParser.anticipateNext(utils.parsing.ProcessingState)
+   M public void utils.parsing.AbstractMessageParser.process(utils.lexical.ParseToken)
+   M public void utils.parsing.AbstractMessageParser.setEndTagSeen(boolean)
+   M public void utils.parsing.AbstractMessageParser.setFallback(utils.parsing.ProcessingState)
+
+== messages of the reference that name CCSDS, a keyword, a unit or a date (English file of the jar)
+   UNEXPECTED_DATA_AFTER_LINE_IN_FILE=unexpected data after line {0} in file {1}: {2}
+   UNEXPECTED_DATA_AT_LINE_IN_FILE=unexpected data at line {0} in file {1}
+   NON_CHRONOLOGICAL_DATES_IN_FILE=non-chronological dates in file {0}, line {1}
+   UNEXPECTED_END_OF_FILE_AFTER_LINE=unexpected end of file {0} (after line {1})
+   UNABLE_TO_PARSE_LINE_IN_FILE=unable to parse line {0} of file {1}:\n{2}
+   UNABLE_TO_PARSE_ELEMENT_IN_FILE=unable to parse element {0} at line {1}, file {2}
+   UNEXPECTED_FILE_FORMAT_ERROR_FOR_LOADER=unexpected format error for file {0} with loader {1}
+   NON_EXISTENT_MONTH=non-existent month {0}
+   NON_EXISTENT_YEAR_MONTH_DAY=non-existent date {0,number,0000}-{1,number,00}-{2,number,00}
+   NON_EXISTENT_WEEK_DATE=non-existent week date {0}-W{1}-{2}
+   NON_EXISTENT_DATE=non-existent date {0}
+   NON_EXISTENT_DAY_NUMBER_IN_YEAR=no day number {0} in year {1}
+   NON_EXISTENT_HMS_TIME=non-existent time {0}:{1}:{2}
+   NON_EXISTENT_TIME=non-existent time {0}
+   INCONSISTENT_ASTRONOMICAL_UNIT_IN_FILES=inconsistent values of astronomical unit in JPL ephemerides files: ({0} and {1})
+   OUT_OF_RANGE_DATE=out of range date: {0}, [{1}, {2}]
+   UNEXPECTED_TWO_ELEVATION_VALUES_FOR_ONE_AZIMUTH=unexpected two elevation values: {0} and {1}, for one azimuth: {2}
+   # invalid preamble field in CCSDS date: {0}
+   CCSDS_DATE_INVALID_PREAMBLE_FIELD=invalid preamble field in CCSDS date: {0}
+   # invalid time field length in CCSDS date: {0}, expected {1}
+   CCSDS_DATE_INVALID_LENGTH_TIME_FIELD=invalid time field length in CCSDS date: {0}, expected {1}
+   # missing agency epoch in CCSDS date
+   CCSDS_DATE_MISSING_AGENCY_EPOCH=missing agency epoch in CCSDS date
+   # missing mandatory key {0} in CCSDS file {1}
+   CCSDS_MISSING_KEYWORD=missing mandatory key {0} in CCSDS file {1}
+   CCSDS_KEYWORD_NOT_ALLOWED_IN_VERSION=key {0} is not allowed in format version {1}
+   # unexpected keyword in CCSDS line number {0} of file {1}:\n{2}
+   CCSDS_UNEXPECTED_KEYWORD=unexpected keyword in CCSDS line number {0} of file {1}:\n{2}
+   CCSDS_UNKNOWN_GM=the central body gravitational coefficient cannot be retrieved from the ODM
+   CCSDS_UNKNOWN_SPACECRAFT_MASS=there is no spacecraft mass associated with this ODM file
+   CCSDS_UNKNOWN_CONVENTIONS=no IERS conventions have been set before parsing
+   # frame {0} is not valid in this CCSDS file context
+   CCSDS_INVALID_FRAME=frame {0} is not valid in this CCSDS file context
+   # this LVLH local orbital frame uses a different definition, please use LVLH_CCSDS instead
+   CCSDS_DIFFERENT_LVLH_DEFINITION=this LVLH local orbital frame uses a different definition, please use LVLH_CCSDS instead
+   CCSDS_INCONSISTENT_TIME_SYSTEMS=inconsistent time systems: {0} ≠ {1}
+   # No CCSDS TDM keyword was found at line {0} of file {1}:\n{2}
+   CCSDS_TDM_KEYWORD_NOT_FOUND=No CCSDS TDM keyword was found at line {0} of file {1}:\n{2}
+   CCSDS_TDM_MISSING_RANGE_UNITS_CONVERTER=no Range Units converter configured for parsing Tracking Data Message
+   CCSDS_TIME_SYSTEM_NOT_READ_YET=Time system should have already been set before line {0} of file {1}
+   STK_UNEXPECTED_END_OF_FILE=unexpected end of STK file (after line {0})
+   UNSUPPORTED_FILE_FORMAT_VERSION=version {0} from file {1} is not supported, supported version: {2}
+   NON_EXISTENT_GEOMAGNETIC_MODEL=non-existent geomagnetic model {0} for year {1}
+   NON_CHRONOLOGICALLY_SORTED_ENTRIES=generated entries not sorted: {0} > {1} by {2,number,0.0##############E0} s
+   # use of time system {0} in CCSDS files requires an additional ICD and is not implemented in Orekit
+   CCSDS_TIME_SYSTEM_NOT_IMPLEMENTED=use of time system {0} in CCSDS files requires an additional ICD and is not implemented in Orekit
+   CCSDS_UNKNOWN_ATTITUDE_TYPE=unknown attitude type {0}
+   CCSDS_INCOMPLETE_DATA=incomplete data
+   CCSDS_INVALID_ROTATION_SEQUENCE=invalid rotation sequence {0} at line {1} of file {2}
+   CCSDS_UNSUPPORTED_ELEMENT_SET_TYPE=element set type {0} ({1}) is not supported yet
+   CCSDS_UNSUPPORTED_RETROGRADE_EQUINOCTIAL=retrograde factor not supported in element set {0}
+   CCSDS_MANEUVER_UNITS_WRONG_NB_COMPONENTS=wrong number of units for maneuver {0}
+   CCSDS_MANEUVER_MISSING_TIME=missing time field for maneuver {0}
+   CCSDS_INCONSISTENT_NUMBER_OF_ATTITUDE_STATES=attitude type {0} and rate type {1} calls for {2} states, got {3}
+   CCSDS_INCOMPATIBLE_KEYS_BOTH_USED=incompatible keys {0} and {1} should not both be used
+   CCSDS_SENSOR_INDEX_ALREADY_USED=sensor index {0} is already used
+   CCSDS_MISSING_SENSOR_INDEX=missing sensor index {0}
+   UNKNOWN_TIME_SYSTEM=unknown time system {0}
+   UNSUPPORTED_FILE_FORMAT=unsupported format for file {0}
+   UNEXPECTED_END_OF_FILE=unexpected end of file {0}
+   NON_CHRONOLOGICAL_DATES_FOR_OBSERVATIONS=observations are not in chronological order: {0} is {2,number,0.0##############E0} s after {1}
+   CPF_UNEXPECTED_END_OF_FILE=Unexpected end of CPF file (after line {0})
+   UNEXPECTED_FORMAT_FOR_ILRS_FILE=Unexpected file format. Must be {0} but is {1}
+   CRD_UNEXPECTED_END_OF_FILE=Unexpected end of CRD file (after line {0})
+   UNEXPECTED_CONTENT_TYPE=unexpected content type {0}
+   UNINITIALIZED_VALUE_FOR_KEY=value for key {0} has not been initialized
+   UNKNOWN_UNIT=unknown unit {0}
+   INCOMPATIBLE_UNITS=units {0} and {1} are not compatible

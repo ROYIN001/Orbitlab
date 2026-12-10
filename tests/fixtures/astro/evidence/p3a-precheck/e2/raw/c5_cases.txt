@@ -1,0 +1,1 @@
+table rows: 360  noise sample: 3600

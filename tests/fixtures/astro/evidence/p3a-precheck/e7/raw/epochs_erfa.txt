@@ -1,0 +1,4 @@
+random.Random(20261209 + 2), 200000 cases each, 9 decimals:
+- epochs read from a text of 0 to 9 decimals (two-part date as parseIso forms it): ERFA d2dtf gives another text than the exactly rounded one in 0
+- arbitrary two-part dates (a = a Julian date within 100 years of J2000, b = a random fraction added to it): ERFA d2dtf gives another text in 752 (ERFA rounds in doubles; a text one unit of the ninth decimal away is still within the bound proposed for arbitrary dates)
+- the same arbitrary dates: the instant ERFA's 9-decimal text names is off the exact a + b by at most 5.1471e-10 s; read back by the formula, by at most 5.1799e-10 s

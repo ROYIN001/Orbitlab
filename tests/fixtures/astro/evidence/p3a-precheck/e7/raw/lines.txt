@@ -1,0 +1,177 @@
+
+### keyword = value lines
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| the base OPM | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| `X=1935.684328945994 [km]` (no spaces round =) | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| `X       =      1935.684328945994     [km]` | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| four spaces before the keyword | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| trailing spaces on every line | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| a TAB on each side of = | ok, X = 1935684.328945994 m | bad-line (line 10: a character outside printable ASCII) |
+| a TAB between value and units | ok, X = 1935684.328945994 m | bad-line (line 10: a character outside printable ASCII) |
+| lower-case keyword `x = ...` | NullPointerException: Cannot invoke "String.startsWith(String)" because the return value of "org.orekit.files. | bad-line (line 10: x = 1935.684328945994 [km]) |
+| mixed case `Object_Name = STATION` | value for key TIME_SYSTEM has not been initialized | bad-line (line 4: Object_Name = STATION) |
+| two assignments on a line `X = 1.0 Y = 2.0` | unable to parse element X at line 10 | bad-number (line 10: 1.0 Y = 2.0) |
+| value with = inside (`OBJECT_NAME = A = B`) | ok, OBJECT_NAME = "A = B" | ok, OBJECT_NAME = "A = B" |
+| value with inner blanks (`OBJECT_NAME = SPACE   STATION`) | ok, OBJECT_NAME = "SPACE STATION" | ok, OBJECT_NAME = "SPACE   STATION" |
+| empty value `OBJECT_NAME =` | value for key OBJECT_NAME has not been initialized | missing-keyword (line 4: OBJECT_NAME has no value) |
+| empty value `X =` | value for key {X/Y/Z} has not been initialized | missing-keyword (line 10: X has no value) |
+| a keyword twice with two values (`OBJECT_NAME = FIRST`, then `OBJECT_NAME = SECOND`) | ok, OBJECT_NAME = "SECOND" | keyword-out-of-place (line 5: OBJECT_NAME) |
+| `X = 1.0 [km]`, then `X = 2.0 [km]` | ok, X = 2000.0 m | keyword-out-of-place (line 11: X) |
+| unknown keyword `FOO = 1` after ORIGINATOR | value for key TIME_SYSTEM has not been initialized | unknown-keyword (line 4: FOO) |
+| a keyword of another message (`X_DDOT = 1.0` after Z_DOT) | ok, X = 1935684.328945994 m | unknown-keyword (line 16: X_DDOT) |
+| a line that is no assignment (`hello`) | value for key TIME_SYSTEM has not been initialized | bad-line (line 4: hello) |
+
+### units in square brackets (the reference at its default, ParsedUnitsBehavior.CONVERT_COMPATIBLE)
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| no units at all | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| `[km]` without a blank before it | unable to parse element X at line 10 | bad-number (line 10: 1935.684328945994[km]) |
+| `X = 1935684.328945994 [m]` (another unit of length) | ok, X = 1935684.328945994 m | bad-unit (line 10: 1935684.328945994 [m]) |
+| `X = 1935.684328945994 [km/s]` (wrong dimension) | units km/s and km are not compatible | bad-unit (line 10: 1935.684328945994 [km/s]) |
+| `[KM]` | unknown unit KM | bad-unit (line 10: 1935.684328945994 [KM]) |
+| `[ km ]` | unable to parse element X at line 10 | bad-number (line 10: 1935.684328945994 [ km ]) |
+| `[]` | ok, X = 1935684.328945994 m | bad-unit (line 10: 1935.684328945994 []) |
+| `[furlong]` | unknown unit furlong | bad-unit (line 10: 1935.684328945994 [furlong]) |
+| `SOLAR_RAD_COEFF = 1.5 [km]` (units on a pure number) | units km and 1 are not compatible | bad-unit (line 17: 1.5 [km]) |
+| `SOLAR_RAD_COEFF = 1.5 [n/a]` | ok, X = 1935684.328945994 m | bad-unit (line 17: 1.5 [n/a]) |
+| `OBJECT_NAME = STATION [km]` (units on a text) | ok, OBJECT_NAME = "STATION" | ok, OBJECT_NAME = "STATION [km]" |
+| `EPOCH = 2024-03-20T12:00:00 [s]` | ok, EPOCH = 2024-03-20T12:00:00.000Z | bad-epoch (line 9: 2024-03-20T12:00:00 [s]) |
+| `MASS = 1000.0 [g]` | ok, mass 1.0 kg | bad-unit (line 16: 1000.0 [g]) |
+
+### the reference with its two other settings
+- `X = 1935684.328945994 [m]` with STRICT_COMPLIANCE: units m and km are not compatible
+- `X = 1935684.328945994 [m]` with IGNORE_PARSED: ok, X = 1935684328.945994 m
+- `X = 1935.684328945994 [km/s]` with STRICT_COMPLIANCE: units km/s and km are not compatible
+- `X = 1935.684328945994 [km/s]` with IGNORE_PARSED: ok, X = 1935684.328945994 m
+- `[KM]` with STRICT_COMPLIANCE: unknown unit KM
+- `[KM]` with IGNORE_PARSED: unknown unit KM
+
+### COMMENT lines
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| COMMENT after the version line | ok, comments: header 1, metadata 0, state 0, spacecraft 0 | ok, comments: header 1, metadata 0, state 0, spacecraft 0 |
+| COMMENT after CREATION_DATE (inside the header) | value for key TIME_SYSTEM has not been initialized | keyword-out-of-place (line 3: COMMENT) |
+| COMMENT after ORIGINATOR (= start of the metadata) | ok, comments: header 0, metadata 1, state 0, spacecraft 0 | ok, comments: header 0, metadata 1, state 0, spacecraft 0 |
+| COMMENT after OBJECT_NAME (inside the metadata) | value for key TIME_SYSTEM has not been initialized | keyword-out-of-place (line 5: COMMENT) |
+| COMMENT before EPOCH (= start of the state) | ok, comments: header 0, metadata 0, state 1, spacecraft 0 | ok, comments: header 0, metadata 0, state 1, spacecraft 0 |
+| COMMENT between X and Y (inside the state) | unexpected keyword, line 12 "Y" | keyword-out-of-place (line 11: COMMENT) |
+| COMMENT before MASS (= start of the spacecraft block) | ok, comments: header 0, metadata 0, state 0, spacecraft 1 | ok, comments: header 0, metadata 0, state 0, spacecraft 1 |
+| COMMENT between MASS and SOLAR_RAD_COEFF | unexpected keyword, line 18 "SOLAR_RAD_COEFF" | keyword-out-of-place (line 17: COMMENT) |
+| COMMENT as the last line | missing mandatory key CX_X in CCSDS file {1} | keyword-out-of-place (line 18: COMMENT) |
+| COMMENT as the first line | unsupported format for | not-an-odm (line 1: COMMENT a comment) |
+| COMMENT before a USER_DEFINED_ keyword | ok, comments: header 0, metadata 0, state 0, spacecraft 0 | keyword-out-of-place (line 18: COMMENT) |
+| a bare `COMMENT` | ok, comments: header 1, metadata 0, state 0, spacecraft 0 | ok, comments: header 1, metadata 0, state 0, spacecraft 0 |
+| `COMMENTtext` (no blank) | ok, comments: header 1, metadata 0, state 0, spacecraft 0 | bad-line (line 2: COMMENTtext) |
+| `comment text` (lower case) | value for key TIME_SYSTEM has not been initialized | bad-line (line 2: comment text) |
+| `COMMENT = text` | ok, header comment "text" | ok |
+| the text kept of `COMMENT   two   spaces  ` | ok, "two spaces" | "two   spaces" |
+
+### blank lines, line ends, encodings, line length
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| a blank line after every line | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| lines of spaces only between the lines | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| three blank lines first | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| no line end after the last line | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| CR LF line ends | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| CR alone as line end | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| LF CR line ends | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| a byte-order mark (EF BB BF) first | unsupported format for | ok, X = 1935684.328945994 m |
+| a byte-order mark and CR LF | unsupported format for | ok, X = 1935684.328945994 m |
+| UTF-16 with its byte-order mark | unsupported format for | bad-line (line 1: a character outside printable ASCII) |
+| a non-ASCII letter in a comment (UTF-8) | ok, comments: header 1, metadata 0, state 0, spacecraft 0 | bad-line (line 2: a character outside printable ASCII) |
+| a non-ASCII letter in OBJECT_NAME | ok, OBJECT_NAME = "STATIÖN" | bad-line (line 4: a character outside printable ASCII) |
+| a line of 300 characters (a comment) | ok, comments: header 1, metadata 0, state 0, spacecraft 0 | ok, comments: header 1, metadata 0, state 0, spacecraft 0 |
+| `META_START` / `META_STOP` round the metadata of an OPM | value for key TIME_SYSTEM has not been initialized | bad-line (line 4: META_START) |
+
+### number forms
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| `X = +1935.684328945994 [km]` | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| `X = 1935. [km]` | ok, X = 1935000.0 m | bad-number (line 10: 1935.) |
+| `X = .5 [km]` | ok, X = 500.0 m | bad-number (line 10: .5) |
+| `X = 1935 [km]` | ok, X = 1935000.0 m | ok, X = 1935000.0 m |
+| `X = 1E3 [km]` | ok, X = 1000000.0 m | ok, X = 1000000.0 m |
+| `X = 1e3 [km]` | ok, X = 1000000.0 m | ok, X = 1000000.0 m |
+| `X = 1.0E+3 [km]` | ok, X = 1000000.0 m | ok, X = 1000000.0 m |
+| `X = 1D3 [km]` | unable to parse element X at line 10 | bad-number (line 10: 1D3) |
+| `X = 1935,684 [km]` | unable to parse element X at line 10 | bad-number (line 10: 1935,684) |
+| `X = 1_935.6 [km]` | unable to parse element X at line 10 | bad-number (line 10: 1_935.6) |
+| `X = 0x1p3 [km]` | ok, X = 8000.0 m | bad-number (line 10: 0x1p3) |
+| `X = 1935.6f [km]` | ok, X = 1935600.0 m | bad-number (line 10: 1935.6f) |
+| `X = 1935.6d [km]` | ok, X = 1935600.0 m | bad-number (line 10: 1935.6d) |
+| `X = NaN [km]` | value for key {X/Y/Z} has not been initialized | bad-number (line 10: NaN) |
+| `X = Infinity [km]` | ok, X = inf m | bad-number (line 10: Infinity) |
+| `X = -Infinity [km]` | ok, X = -inf m | bad-number (line 10: -Infinity) |
+| `X = 1e999 [km]` | ok, X = inf m | not-finite (line 10: 1e999) |
+| `X = 1e-999 [km]` | ok, X = 0.0 m | ok, X = 0.0 m |
+| `X = 0001935.684328945994 [km]` | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| `X = 1935.68432894599400000000000000000000001 [km]` | ok, X = 1935684.328945994 m | ok, X = 1935684.328945994 m |
+| `X = 1 935.6 [km]` | unable to parse element X at line 10 | bad-number (line 10: 1 935.6) |
+| `X = ١٢٣ [km]` | NullPointerException: Cannot invoke "String.startsWith(String)" because the return value of "org.orekit.files. | bad-line (line 10: a character outside printable ASCII) |
+
+### version line and kind of message
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| `CCSDS_OPM_VERS = 3.0` | ok, version 3.0 | ok |
+| `CCSDS_OPM_VERS = 3` | ok, version 3.0 | unsupported-version (line 1: 3) |
+| `CCSDS_OPM_VERS = 03.0` | ok, version 3.0 | unsupported-version (line 1: 03.0) |
+| `CCSDS_OPM_VERS = 3.00` | ok, version 3.0 | unsupported-version (line 1: 3.00) |
+| `CCSDS_OPM_VERS = 2.0` | ok, version 2.0 | ok |
+| `CCSDS_OPM_VERS = 1.0` | ok, version 1.0 | ok |
+| `CCSDS_OPM_VERS = 4.0` | ok, version 4.0 | unsupported-version (line 1: 4.0) |
+| `CCSDS_OPM_VERS = 2.1` | ok, version 2.1 | unsupported-version (line 1: 2.1) |
+| `CCSDS_OPM_VERS = 0.9` | ok, version 0.9 | unsupported-version (line 1: 0.9) |
+| `CCSDS_OPM_VERS = abc` | unable to parse element CCSDS_OPM_VERS at line 1 | unsupported-version (line 1: abc) |
+| `CCSDS_OPM_VERS = ` | unsupported format for | unsupported-version (line 1: ) |
+| `CCSDS_OEM_VERS = 3.0` | ok, version 3.0 | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| `CCSDS_OEM_VERS = 2.0` | ok, version 2.0 | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| `CCSDS_OEM_VERS = 1.0` | ok, version 1.0 | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| `CCSDS_OEM_VERS = 4.0` | ok, version 4.0 | unsupported-version (line 1: 4.0) |
+| `CCSDS_OEM_VERS = 1.0` with acceleration columns | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| an OEM given to the OPM reader | unsupported format for | not-an-odm (line 1: CCSDS_OEM_VERS = 3.0) |
+| an OPM given to the OEM reader | unsupported format for | not-an-odm (line 1: CCSDS_OPM_VERS = 3.0) |
+| `CCSDS_OMM_VERS = 3.0` first | unsupported format for | not-an-odm (line 1: CCSDS_OMM_VERS = 3.0) |
+| an XML OPM (`<?xml ...><opm ...>`) | ok at parse, then java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0 | not-an-odm (line 1: <?xml version="1.0" encoding="UTF-8"?>) |
+| an empty text | ok at parse, then java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0 | not-an-odm (line 1: empty) |
+| ordinary prose | unsupported format for | not-an-odm (line 1: hello world) |
+
+### conditional groups of an OPM (the reference shows: mass, number of maneuvers, Keplerian block)
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| a spacecraft block with SOLAR_RAD_COEFF only (no MASS, no maneuver) | value for key MASS has not been initialized | ok |
+| no spacecraft block, no maneuver | ok, mass nan, maneuvers 0, Keplerian block absent | ok |
+| no spacecraft block, one maneuver | ok, mass nan, maneuvers 1, Keplerian block absent | missing-keyword (line 23: MASS) |
+| MASS and two maneuvers | ok, mass 1000.0, maneuvers 2, Keplerian block absent | ok |
+| a maneuver without MAN_DV_3 | ok, mass 1000.0, maneuvers 0, Keplerian block absent | missing-keyword (line 24: MAN_DV_3) |
+| a maneuver with MAN_DURATION before MAN_EPOCH_IGNITION | ok, mass 1000.0, maneuvers 1, Keplerian block absent | missing-keyword (line 18: MAN_EPOCH_IGNITION) |
+| a Keplerian block before MASS | ok, mass 1000.0, maneuvers 0, Keplerian block present | ok |
+| a Keplerian block with MEAN_ANOMALY for TRUE_ANOMALY | ok, mass 1000.0, maneuvers 0, Keplerian block present | ok |
+| a Keplerian block with both anomalies | ok, mass 1000.0, maneuvers 0, Keplerian block present | keyword-out-of-place (line 22: MEAN_ANOMALY) |
+| a Keplerian block without GM | ok, mass 1000.0, maneuvers 0, Keplerian block present | missing-keyword (line 24: GM) |
+| a Keplerian block AFTER the spacecraft block | unexpected keyword, line 18 "SEMI_MAJOR_AXIS" | keyword-out-of-place (line 18: SEMI_MAJOR_AXIS) |
+| a USER_DEFINED_ keyword before MASS | unexpected keyword, line 17 "MASS" | keyword-out-of-place (line 17: MASS) |
+
+### OEM lines
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| the base OEM | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| several spaces between the columns | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| TABs between the columns | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | bad-line (line 13: a character outside printable ASCII) |
+| spaces before and after a data line | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| commas between the columns | unable to parse line 13 "2024-03-20T12:00:00,1935.68432" | bad-line (line 13: 1 fields) |
+| a line of 6 fields (one number missing) | unable to parse line 13 "2024-03-20T12:00:00 1935.68432" | bad-line (line 13: 6 fields) |
+| a line of 8 fields | unable to parse line 13 "2024-03-20T12:00:00 1935.68432" | bad-line (line 13: 8 fields) |
+| a line of 10 fields (accelerations) | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a line of 11 fields | unable to parse line 13 "2024-03-20T12:00:00 1935.68432" | bad-line (line 13: 11 fields) |
+| units on a data line (`... [km]`) | unable to parse line 13 "2024-03-20T12:00:00 1935.68432" | bad-line (line 13: 8 fields) |
+| `META_START` written `meta_start` | unexpected data at line 4 | bad-line (line 4: meta_start) |
+| `META_START = 1` | unexpected keyword, line 4 "META_START" | missing-keyword (line 4: META_START) |
+| `  META_START  ` with blanks round it | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a COMMENT between two data lines | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | keyword-out-of-place (line 14: COMMENT) |
+| a COMMENT after META_STOP | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a COMMENT before META_START | unexpected keyword, line 4 "COMMENT" | keyword-out-of-place (line 4: COMMENT) |
+| a COMMENT before META_STOP | unexpected keyword, line 12 "COMMENT" | keyword-out-of-place (line 12: COMMENT) |
+| CR LF line ends | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a blank line after every line | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |

@@ -1,0 +1,73 @@
+
+### REF_FRAME
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| `REF_FRAME = GCRF` | ok, name "GCRF", known as celestial-body frame GCRF; Orekit frame: GCRF; an orbit can be built | ok, refFrame "GCRF" |
+| `REF_FRAME = EME2000` | ok, name "EME2000", known as celestial-body frame EME2000; Orekit frame: EME2000; an orbit can be built | ok, refFrame "EME2000" |
+| `REF_FRAME = TEME` | ok, name "TEME", known as celestial-body frame TEME; Orekit frame: TEME; an orbit can be built | ok, refFrame "TEME" |
+| `REF_FRAME = ICRF` | ok, name "ICRF", known as celestial-body frame ICRF; Orekit frame: ICRF; an orbit can be built | ok, refFrame "ICRF" |
+| `REF_FRAME = ITRF2014` | ok, name "ITRF2014", known as celestial-body frame ITRF2014; Orekit frame: ITRF-2014/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-2014/CIO/2010-based  | ok, refFrame "ITRF2014" |
+| `REF_FRAME = ITRF2020` | ok, name "ITRF2020", known as celestial-body frame ITRF2020; Orekit frame: ITRF-2020/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-2020/CIO/2010-based  | ok, refFrame "ITRF2020" |
+| `REF_FRAME = ITRF2000` | ok, name "ITRF2000", known as celestial-body frame ITRF2000; Orekit frame: ITRF-2000/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-2000/CIO/2010-based  | ok, refFrame "ITRF2000" |
+| `REF_FRAME = ITRF-93` | ok, name "ITRF1993", known as celestial-body frame ITRF1993; Orekit frame: ITRF-1993/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-1993/CIO/2010-based  | ok, refFrame "ITRF-93" |
+| `REF_FRAME = ITRF93` | ok, name "ITRF1993", known as celestial-body frame ITRF1993; Orekit frame: ITRF-1993/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-1993/CIO/2010-based  | ok, refFrame "ITRF93" |
+| `REF_FRAME = ITRF1993` | ok, name "ITRF1993", known as celestial-body frame ITRF1993; Orekit frame: ITRF-1993/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-1993/CIO/2010-based  | ok, refFrame "ITRF1993" |
+| `REF_FRAME = ITRF-97` | ok, name "ITRF1997", known as celestial-body frame ITRF1997; Orekit frame: ITRF-1997/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-1997/CIO/2010-based  | ok, refFrame "ITRF-97" |
+| `REF_FRAME = ITRF` | ok, name "ITRF", known as celestial-body frame ITRF; Orekit frame: ITRF-2020/CIO/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "ITRF-2020/CIO/2010-based  | ok, refFrame "ITRF" |
+| `REF_FRAME = TOD` | ok, name "TOD", known as celestial-body frame TOD; Orekit frame: TOD/2010 simple EOP; an orbit can be built | ok, refFrame "TOD" |
+| `REF_FRAME = MOD` | ok, name "MOD", known as nothing; Orekit frame: none; building an orbit throws: org.orekit.errors.frame MOD is not valid in this CCSDS file context | ok, refFrame "MOD" |
+| `REF_FRAME = GRC` | ok, name "GRC", known as celestial-body frame GRC; Orekit frame: Equinox/2010-based ITRF simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "Equinox/2010-based ITRF s | ok, refFrame "GRC" |
+| `REF_FRAME = GTOD` | ok, name "GTOD", known as celestial-body frame GTOD; Orekit frame: GTOD/2010 simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "GTOD/2010 simple EOP" | ok, refFrame "GTOD" |
+| `REF_FRAME = TDR` | ok, name "TDR", known as celestial-body frame TDR; Orekit frame: GTOD/2010 simple EOP; building an orbit throws: org.orekit.errors.non pseudo-inertial frame "GTOD/2010 simple EOP" | ok, refFrame "TDR" |
+| `REF_FRAME = MCI` | ok, name "MCI", known as celestial-body frame MCI; Orekit frame: Mars/inertial; an orbit can be built | ok, refFrame "MCI" |
+| `REF_FRAME = J2000` | ok, name "J2000", known as celestial-body frame J2000; Orekit frame: EME2000; an orbit can be built | ok, refFrame "J2000" |
+| `REF_FRAME = gcrf` | ok, name "GCRF", known as celestial-body frame GCRF; Orekit frame: GCRF; an orbit can be built | ok, refFrame "gcrf" |
+| `REF_FRAME = Gcrf` | ok, name "GCRF", known as celestial-body frame GCRF; Orekit frame: GCRF; an orbit can be built | ok, refFrame "Gcrf" |
+| `REF_FRAME = RTN` | ok, name "RTN", known as nothing; Orekit frame: none; building an orbit throws: org.orekit.errors.frame RTN is not valid in this CCSDS file context | ok, refFrame "RTN" |
+| `REF_FRAME = TNW` | ok, name "TNW", known as nothing; Orekit frame: none; building an orbit throws: org.orekit.errors.frame TNW is not valid in this CCSDS file context | ok, refFrame "TNW" |
+| `REF_FRAME = FOO` | ok, name "FOO", known as nothing; Orekit frame: none; building an orbit throws: org.orekit.errors.frame FOO is not valid in this CCSDS file context | ok, refFrame "FOO" |
+| `REF_FRAME = GCRF 2` | ok, name "GCRF_2", known as nothing; Orekit frame: none; building an orbit throws: org.orekit.errors.frame GCRF_2 is not valid in this CCSDS file context | ok, refFrame "GCRF 2" |
+| `REF_FRAME = ` | value for key REF_FRAME has not been initialized | missing-keyword (line 7: REF_FRAME has no value) |
+
+### TIME_SYSTEM (the epoch text is 2024-03-20T12:00:00 in every case)
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| `TIME_SYSTEM = UTC` | ok, time system UTC, EPOCH = 2024-03-20T12:00:00.000Z (UTC) | ok, timeSystem "UTC", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = TAI` | ok, time system TAI, EPOCH = 2024-03-20T11:59:23.000Z (UTC) | ok, timeSystem "TAI", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = TT` | ok, time system TT, EPOCH = 2024-03-20T11:58:50.816Z (UTC) | ok, timeSystem "TT", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = GPS` | ok, time system GPS, EPOCH = 2024-03-20T11:59:42.000Z (UTC) | ok, timeSystem "GPS", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = TDB` | ok, time system TDB, EPOCH = 2024-03-20T11:58:50.814390338207207966Z (UTC) | ok, timeSystem "TDB", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = TCB` | ok, time system TCB, EPOCH = 2024-03-20T11:58:27.711472995893505538Z (UTC) | ok, timeSystem "TCB", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = TCG` | ok, time system TCG, EPOCH = 2024-03-20T11:58:49.777567987582726544Z (UTC) | ok, timeSystem "TCG", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = UT1` | ok, time system UT1, EPOCH = 2024-03-20T12:00:00.009308347200096672Z (UTC) | ok, timeSystem "UT1", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = GMST` | ok, time system GMST, EPOCH = 2024-03-20T00:07:54.190861245223193058Z (UTC) | ok, timeSystem "GMST", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = MET` | NullPointerException: Cannot invoke "org.orekit.time.AbsoluteDate.getComponents(org.orekit.time.TimeScale)" be | ok, timeSystem "MET", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = MRT` | NullPointerException: Cannot invoke "org.orekit.time.AbsoluteDate.getComponents(org.orekit.time.TimeScale)" be | ok, timeSystem "MRT", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = SCLK` | NullPointerException: Cannot invoke "org.orekit.time.AbsoluteDate.getComponents(org.orekit.time.TimeScale)" be | ok, timeSystem "SCLK", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = utc` | ok, time system UTC, EPOCH = 2024-03-20T12:00:00.000Z (UTC) | ok, timeSystem "utc", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = Utc` | ok, time system UTC, EPOCH = 2024-03-20T12:00:00.000Z (UTC) | ok, timeSystem "Utc", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = QZSS` | use of time system QZSS in CCSDS files requires an additional ICD and is not implemented in Orekit | ok, timeSystem "QZSS", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = GST` | use of time system GST in CCSDS files requires an additional ICD and is not implemented in Orekit | ok, timeSystem "GST", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = FOO` | use of time system FOO in CCSDS files requires an additional ICD and is not implemented in Orekit | ok, timeSystem "FOO", epoch (2460389.5, 0.5) |
+| `TIME_SYSTEM = ` | value for key TIME_SYSTEM has not been initialized | missing-keyword (line 8: TIME_SYSTEM has no value) |
+
+### CENTER_NAME
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| `CENTER_NAME = EARTH` | ok, center name "EARTH", body Earth | ok, centerName "EARTH" |
+| `CENTER_NAME = MOON` | ok, center name "MOON", body Moon | ok, centerName "MOON" |
+| `CENTER_NAME = SUN` | ok, center name "SUN", body Sun | ok, centerName "SUN" |
+| `CENTER_NAME = MARS` | ok, center name "MARS", body Mars | ok, centerName "MARS" |
+| `CENTER_NAME = EARTH BARYCENTER` | ok, center name "EARTH BARYCENTER", body Earth-Moon barycenter | ok, centerName "EARTH BARYCENTER" |
+| `CENTER_NAME = EARTH-MOON` | ok, center name "EARTH-MOON", body none | ok, centerName "EARTH-MOON" |
+| `CENTER_NAME = SOLAR SYSTEM BARYCENTER` | ok, center name "SOLAR SYSTEM BARYCENTER", body solar system barycenter | ok, centerName "SOLAR SYSTEM BARYCENTER" |
+| `CENTER_NAME = earth` | ok, center name "EARTH", body Earth | ok, centerName "earth" |
+| `CENTER_NAME = STS 106` | ok, center name "STS 106", body none | ok, centerName "STS 106" |
+| `CENTER_NAME = FOO` | ok, center name "FOO", body none | ok, centerName "FOO" |
+
+### an OEM whose second segment has TIME_SYSTEM = TAI after a first in UTC
+- the reference: inconsistent time systems: UTC ≠ TAI
+- the mock: time-system-changes (line 24: TAI)
+### an OEM whose second segment has another REF_FRAME and another OBJECT_ID
+- the reference: ok, 2 segment(s), 6 states, first X = 1935684.328945994 m
+- the mock: ok, 2 segment(s), 6 states, first X = 1935684.328945994 m

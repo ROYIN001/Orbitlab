@@ -1,0 +1,88 @@
+
+### OPM written by the reference, KvnGenerator(padding width 0, units column 0)
+- 68 lines, longest 56 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {15: 5, 14: 3, 11: 3, 12: 4, 10: 3, 6: 4, 2: 3, 16: 2, 13: 9, 18: 1, 3: 1, 5: 7, 9: 12, 19: 1, 25: 1}; column of the [ of units: no units written
+- blank lines at lines [8]
+- a comment line: 'COMMENT E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; EPOCH=2024-03-20T12:00:00.000; MAN_EPOCH_IGNITION=2024-03-20T13:00:00.000
+- the mock reads it: ok
+
+### OPM written by the reference, KvnGenerator(padding width 18, units column 0)
+- 68 lines, longest 69 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {19: 58, 25: 1}; column of the [ of units: no units written
+- blank lines at lines [8]
+- a comment line: 'COMMENT              E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; EPOCH=2024-03-20T12:00:00.000; MAN_EPOCH_IGNITION=2024-03-20T13:00:00.000
+- the mock reads it: ok
+
+### OPM written by the reference, KvnGenerator(padding width 25, units column 60)
+- 68 lines, longest 76 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {26: 59}; column of the [ of units: {60: 41}
+- blank lines at lines [8]
+- a comment line: 'COMMENT                     E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; EPOCH=2024-03-20T12:00:00.000; MAN_EPOCH_IGNITION=2024-03-20T13:00:00.000
+- the mock reads it: ok
+
+### OPM written by the reference, KvnGenerator(padding width 40, units column 90)
+- 68 lines, longest 102 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {41: 59}; column of the [ of units: {90: 41}
+- blank lines at lines [8]
+- a comment line: 'COMMENT                                    E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; EPOCH=2024-03-20T12:00:00.000; MAN_EPOCH_IGNITION=2024-03-20T13:00:00.000
+- the mock reads it: ok
+
+### OEM written by the reference, KvnGenerator(padding width 0, units column 0)
+- 141 lines, longest 202 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {15: 2, 14: 3, 11: 4, 12: 6, 10: 6, 19: 1, 18: 1, 21: 2, 6: 1}; column of the [ of units: no units written
+- blank lines at lines [8, 9, 24, 87, 99]
+- a comment line: 'COMMENT E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; START_TIME=2024-03-20T12:00:00.000; USEABLE_START_TIME=2024-03-20T12:03:00.000; USEABLE_STOP_TIME=2024-03-20T12:57:00.000; STOP_TIME=2024-03-20T13:00:00.000; START_TIME=2024-03-20T13:00:00.12
+- data lines: 92, fields per line {7: 61, 10: 31}, separator one blank, epoch form '2024-03-20T12:00:00.000'; numbers in exponent form 11 of 645, with a lower-case e 0, with more than 16 digits 227, smallest exponent form -1.8257976408525984E-5, largest fixed form -6537.703609695564
+- the mock reads it: ok
+
+### OEM written by the reference, KvnGenerator(padding width 20, units column 0)
+- 141 lines, longest 202 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {21: 26}; column of the [ of units: no units written
+- blank lines at lines [8, 9, 24, 87, 99]
+- a comment line: 'COMMENT                E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; START_TIME=2024-03-20T12:00:00.000; USEABLE_START_TIME=2024-03-20T12:03:00.000; USEABLE_STOP_TIME=2024-03-20T12:57:00.000; STOP_TIME=2024-03-20T13:00:00.000; START_TIME=2024-03-20T13:00:00.12
+- data lines: 92, fields per line {7: 61, 10: 31}, separator one blank, epoch form '2024-03-20T12:00:00.000'; numbers in exponent form 11 of 645, with a lower-case e 0, with more than 16 digits 227, smallest exponent form -1.8257976408525984E-5, largest fixed form -6537.703609695564
+- the mock reads it: ok
+
+### OEM written by the reference, KvnGenerator(padding width 25, units column 60)
+- 141 lines, longest 202 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {26: 26}; column of the [ of units: no units written
+- blank lines at lines [8, 9, 24, 87, 99]
+- a comment line: 'COMMENT                     E-7 pre-check sample written by the mock writer'
+- epoch-valued lines: CREATION_DATE=2026-12-09T00:00:00.000; START_TIME=2024-03-20T12:00:00.000; USEABLE_START_TIME=2024-03-20T12:03:00.000; USEABLE_STOP_TIME=2024-03-20T12:57:00.000; STOP_TIME=2024-03-20T13:00:00.000; START_TIME=2024-03-20T13:00:00.12
+- data lines: 92, fields per line {7: 61, 10: 31}, separator one blank, epoch form '2024-03-20T12:00:00.000'; numbers in exponent form 11 of 645, with a lower-case e 0, with more than 16 digits 227, smallest exponent form -1.8257976408525984E-5, largest fixed form -6537.703609695564
+- the mock reads it: ok
+
+(the reference's own defaults: OpmWriter.KVN_PADDING_WIDTH = 18 , OemWriter.KVN_PADDING_WIDTH = 20 )
+
+### OEM written by the reference's streaming writer: no creation date set, MESSAGE_ID and CLASSIFICATION set, TIME_SYSTEM = TAI, REF_FRAME = EME2000, accelerations
+- 55 lines, longest 209 characters; line end LF; last line ends with a line end: True
+- column of the = sign: {21: 13}; column of the [ of units: no units written
+- blank lines at lines [6, 7, 18]
+- no comment line
+- epoch-valued lines: CREATION_DATE=2026-12-09T23:53:18.000; START_TIME=2024-03-20T12:00:37.000; STOP_TIME=2024-03-20T18:00:37.123456788998737472
+- data lines: 37, fields per line {10: 37}, separator one blank, epoch form '2024-03-20T12:00:37.000'; numbers in exponent form 128 of 333, with a lower-case e 0, with more than 16 digits 199, smallest exponent form 6.806310909416302E-8, largest fixed form -42162.423614583284
+- the mock reads it: ok
+- its first lines:
+      CCSDS_OEM_VERS       = 3.0
+      CLASSIFICATION       = public
+      CREATION_DATE        = 2026-12-09T23:53:18.000
+      ORIGINATOR           = PRECHECK
+      MESSAGE_ID           = E7-0003
+      
+      
+      META_START
+      OBJECT_NAME          = GEO
+      OBJECT_ID            = 2024-998A
+      CENTER_NAME          = EARTH
+      REF_FRAME            = EME2000
+      TIME_SYSTEM          = TAI
+      START_TIME           = 2024-03-20T12:00:37.000
+      STOP_TIME            = 2024-03-20T18:00:37.123456788998737472
+      INTERPOLATION_DEGREE = 7
+      META_STOP
