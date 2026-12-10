@@ -338,8 +338,7 @@ export class Simulation {
       // the R-7's run on the pad at intermediate levels before the main stage (`VehicleSpec.padBurnS`)
       const pad = this.vehicleSpec.padBurnS ?? 0;
       if (pad > 0 && !st0.spec.engine.solid) {
-        st0.propellant = Math.max(0, st0.propellant - pad * st0.spec.engine.count * engineMassFlow(st0.spec.engine));
-        for (const b of st0.boosters) if (b.ignited) b.propellant = Math.max(0, b.propellant - pad * b.spec.engine.count * engineMassFlow(b.spec.engine));
+        this.vehicle.takePadRun(pad);
         this.state.mass = this.vehicle.totalMass();
       }
       this.event('evt.ignition', 'major', { stage: st0.spec.name });
@@ -1029,6 +1028,9 @@ export class Simulation {
         t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.height - this.site.altitude, altitude: known.alt, height: known.height, plumb, q,
         thrustAccelFull: fullThrust.thrustFullVac / mass, isFirstStage: (active?.index ?? 0) === 0,
         thrustAccel: Math.min(fullThrust.thrust, maxAccel > 0 ? maxAccel * mass : Infinity) / mass,
+        // the thrust no throttle commands (engines tailing off), at the step's start: it falls through the step, so the
+        // start's value is the largest the step can hold and the limit cannot be passed by the mean
+        thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
         timeToGo: (dv: number) => this.vehicle.burnTimeFor(dv, false, this.plan.weakFinalStage),
         stageBurnTimeLeft: this.vehicle.stageBurnTimeLeft(),
         stageDvLeft: this.vehicle.stageDvLeft(),

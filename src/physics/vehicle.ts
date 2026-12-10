@@ -1029,6 +1029,18 @@ export class VehicleModel {
     st.startTime = t;
   }
   /**
+   * The run on the pad (`VehicleSpec.padBurnS`, the R-7's at intermediate
+   * levels): `padBurnS` seconds of full flow taken off the first stage and its
+   * lit liquid strap-ons at ignition, before the modelled burn. One rule for the
+   * flight (`Simulation`) and for the design warning's hold-down replay.
+   */
+  takePadRun(padBurnS: number): void {
+    const st0 = this.stages[0];
+    if (!(padBurnS > 0) || st0.spec.engine.solid) return;
+    st0.propellant = Math.max(0, st0.propellant - padBurnS * st0.spec.engine.count * engineMassFlow(st0.spec.engine));
+    for (const b of st0.boosters) if (b.ignited) b.propellant = Math.max(0, b.propellant - padBurnS * b.spec.engine.count * engineMassFlow(b.spec.engine));
+  }
+  /**
    * Light a strap-on group. Without a time the motor is taken as already at
    * full thrust (a fixture that is not flying the start-up).
    */

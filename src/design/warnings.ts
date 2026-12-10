@@ -196,7 +196,8 @@ export interface HoldDownRelease {
  * Its size is the flight's to rounding: the flight turns the same field to
  * its inertial frame. Released at the first step ending at or after T+0 whose
  * mean thrust exceeds the weight at its end; given up at the first step
- * ending after T+3 s. A step ends on T+0 exactly here; the flight's clock,
+ * ending after T+3 s. The run on the pad (`padBurnS`) is taken off the tanks at
+ * ignition, by the flight's own function (`VehicleModel.takePadRun`). A step ends on T+0 exactly here; the flight's clock,
  * counted up from T−10 s in 0.1 s steps, reaches it a rounding short and
  * checks a step later, which can move the verdict by one step's burn (about
  * 0.06 % of the mass of a Falcon 9). tests/design-warnings.test.ts holds the
@@ -217,6 +218,8 @@ export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick
     if (k === 0) {
       vm.igniteStage(st0, t);
       for (const b of groundLitBoosters) if (!b.spec.engine.solid) vm.igniteBooster(b, t);
+      // the run on the pad, taken off the tanks at ignition as the flight takes it (`Simulation`, the same function)
+      vm.takePadRun(spec.padBurnS ?? 0);
     }
     // T+0: the solids light (and a solid first stage, if it was not lit above)
     if (Math.abs(t) < 1e-9) {

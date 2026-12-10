@@ -131,6 +131,12 @@ export interface GuidanceInputs {
   thrustAccelFull: number;
   /** current thrust acceleration at the commanded throttle, m/s^2 */
   thrustAccel: number;
+  /**
+   * The thrust acceleration no throttle commands: engines of the stack shut down and tailing off (strap-ons after their
+   * burnout, still attached), at the step's start, m/s^2. The acceleration limit counts it beside the commanded thrust
+   * (plan S20-WL, Task 3 after (k)). Absent, none: every command is the one before, bit for bit.
+   */
+  thrustAccelTail?: number;
   /** estimated burn time to deliver a given delta-v with the remaining stages, s */
   timeToGo: (dv: number) => number;
   /** remaining burn time of the current stage (with its boosters), s */
@@ -612,7 +618,12 @@ export class AscentGuidance {
     let throttle = 1;
     if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;
     throttle = Math.min(throttle, loadReliefThrottle(inp.q, inp.maxQPlacard));
-    if (inp.thrustAccelFull > inp.maxAccel && inp.maxAccel > 0) throttle = Math.min(throttle, inp.maxAccel / inp.thrustAccelFull);
+    // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
+    // it is the commanded thrust alone, as it was.
+    const tail = inp.thrustAccelTail ?? 0;
+    if (inp.thrustAccelFull + tail > inp.maxAccel && inp.maxAccel > 0 && inp.thrustAccelFull > 0) {
+      throttle = Math.min(throttle, Math.max(0, inp.maxAccel - tail) / inp.thrustAccelFull);
+    }
     this.lastPitch = pitchDeg;
     return { dir, throttle, pitchDeg, phase: this.phase, predictedApoapsis };
   }

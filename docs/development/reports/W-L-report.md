@@ -2463,3 +2463,70 @@ The single options' gains outside the fleet part; Ac in the six-DOF; the browser
 3. **Of the three levels of F, 8 × 8 gives the gain of 2 × 2** (0.760 against 0.756, within the noise) **and moves the flights least** (39 m at the most, against 260 m): what a forecast costs under degree 8 is no longer the field's sum. F2 and F4 have nothing to say for themselves beside F8.
 4. **Da1 keeps the owner's answer 8.ข** (the debris flies NRLMSISE-00) and Da2 undoes it for the debris; the probe cannot show what Da2 changes most, the life of a piece left in orbit, since such a piece only stays alive to the flight's end in both.
 5. **What the menu left out is larger than what it holds.** It lowers the model at the forecasts and the debris; it does not touch how often and how finely the forecasts are flown, which the first round's profile and the seat both name: on `ariane64/gto/50` and lesson A1 the raise burn's apex is asked at every step near the cut-off, each ask a coast of half a day at 10 s. Such changes keep every model the owner chose and change an answer only as a tolerance does. **They are measured next, with a profile of where the time goes once F8, Dg2 and Da1 are on, and a cleaner six-DOF figure, and the whole is put to the owner once.** Nothing is chosen meanwhile.
+
+## Task 3, after (k): the two fixes
+
+The implementer's section (a local branch `wl-kfix` from `claude/s20-wl` at `2aae189f`; the owner's answer of 2026-12-10, "ข้อ 1 เลือก ก."). Nothing was stopped at; no test, fixture or generator was edited, staged or committed; no bound, timeout or assertion changed.
+
+### The sites, listed by grep before any code
+
+| Site | What it forms | Became |
+|---|---|---|
+| `guidance.ts`, the throttle of `Guidance.update` (the standard law; closed loop included) | the ascent's one throttle command: `maxQThrottle`, the load relief, then `maxAccel / thrustAccelFull` | **the rule** (below) |
+| `simulation.ts`, `stepFlight`, the call of `guidance.update` | its inputs; the same step for the point mass and the six-DOF (`dt` 0.1 s and 0.01 s) | passes `thrustAccelTail`; one site serves both models |
+| `explicit-guidance.ts` (PEG, IGM) | steers only: `update` returns a direction; `burnProfile` reads `maxAccel` to plan | stays: forms no throttle; the plan's cap is a forecast |
+| `sim/burns.ts:957`, `burnCommand` (orbital burns) | `maxAccel / (thrustFullVac / mass)` | stays: an orbital burn starts minutes after the last cut-off and strap-ons are gone; no engine of the stack tails off |
+| `rigid-link.ts`, `applyManualEngineCommand`, and `simulation.ts` `rigidRuntime.command.mode === 'manual'` | the pilot's own throttle | stays: a command the user gives is not the law's |
+| `vehicle.ts`, `thrust(…, throttleCmd, dt)` and `consume` | clamp to `minThrottle`, the engines' levels | stays: the six-DOF's engines are fed from the same `thrust` result |
+
+### The rule, as coded
+
+`GuidanceInputs.thrustAccelTail?` (optional, absent = 0) is the thrust acceleration of the engines shut down and tailing off, at the step's start. In `guidance.ts` the limit is `throttle <= (maxAccel - tail) / thrustAccelFull`, floored at 0, applied when `thrustAccelFull + tail > maxAccel`. With no tail it is the old line bit for bit (`x - 0`, and `thrustAccelFull > 0` is implied by the old condition). `simulation.ts` passes `this.vehicle.thrust(s.t, p, 0).thrust / mass` when a limit is set (`thrust` with a command of 0 lights nothing and returns the tail-offs alone: a stage's core, a strap-on group, a hot stage).
+
+**The open choice: the tail-off's thrust at the step's start, not its mean over the step.** The tail-off is an exponential decay (and the tank clamp only lowers it), so the start's value is the largest the step can hold and the mean cannot pass the limit. The thrust is the real one at the step's pressure; the commanded part is, as before, in vacuum (the larger).
+
+### B
+
+`VehicleModel.takePadRun(padBurnS)` in `vehicle.ts` holds the run's arithmetic as it stood in `Simulation`'s ignition callback; both the flight (`simulation.ts`, which keeps its own `state.mass` update) and `holdDownRelease` call it, so it is **shared**, bit for bit (the probe's 27 hashes, below). `vehicle.ts` is a file beyond the brief's list: both callers already hold a `VehicleModel`, and the other way round (the physics importing `design/`) would break the layering.
+
+### Taken from the scratch (`variant-R-and-A.diff`), and not
+
+Taken: the idea and the figures to compare with (the thrust at command 0 as the tail; the run taken off at `k === 0` after the ground-lit strap-ons are lit). Not taken: the code. The scratch sat inline in `simulation.ts` with the cap in the caller; here the rule is in `guidance.ts` beside the law it limits, as an input, and B is one function.
+
+### The probe, against the prediction
+
+27 rows, base and tree each in its own worktree: **hashes moved 3 of 27, the other 24 the same**; the gate 21 of 27, the same rows; no verdict, status, event set or debris outcome changed (158 pieces, same outcomes); no NaN. `falconheavy/leo/50`: physical apsides -25.4 m and +22.3 m (osculating perigee +118 m, apogee -45 m), end 0.072 s; `longmarch5/leo/50`: -3.4 and +8.6 m, dv left -0.17 m/s, end 0.193 s; `angaraa5/leo/25`: -0.4 and 0.0 m, node 0.00018 deg. Placement flights, lessons and Apollo 11 hashes the same. As predicted. Files: `kfix/probe-base.json`, `kfix/probe-tree.json`.
+
+### Peak thrust acceleration, point mass (`kfix/peak-*.txt`)
+
+| Vehicle (limit) | Base, stage 0 | Tree |
+|---|---|---|
+| Falcon Heavy (45) | 47.378 | **45.167** |
+| Long March 5 (45) | 54.363 | 54.363 (fixed thrust over the limit, warned) |
+| Angara-A5 (50) | 33.351 | 33.351 |
+
+### The six-DOF (the scratch test, Falcon Heavy to T+166 s)
+
+Base: peak 51.986 m/s^2 after T+100 s at 161.162 s, **6 ticks above 45.9**. Tree: peak **44.559** m/s^2 at 161.232 s, **0 ticks above 45.9**; boosters' burnout 161.1622 s and separation 163.1622 s in both.
+
+### The flights run (default suite, at the tree, `--maxWorkers=1`)
+
+`ascent`, `recovery-panel`, `recovery-return`, `recovery-untargeted-events`, `rigid-return`, `watch-missions-flights-a/f/g/s/v/z` (grep: Falcon Heavy in the three recovery files, H-IIA 202, Proton-M and Soyuz-2.1a in `ascent`; the watch files name the vehicles otherwise): 11 files, 57 cases, 55 pass; the two failures are on the known-failing list (`ascent`'s Soyuz crew ship, a time-out of 35.8 s; `recovery-return`'s divert case). No landing, docking or lesson verdict changed.
+
+### Deliberate breaks (each restored, `cmp` identical, the source diff's hash the same after)
+
+- the rule out in the point mass only: `fixedThrustOverAccel` red (1 failed, 15 passed);
+- the rule out in the six-DOF only: the scratch test back to 51.986 and the six ticks; `design-warnings` 16 of 16 (it flies the point mass);
+- B out: `noLiftoff is the flight's evt.noLiftoff` red (1 failed, 15 passed).
+
+### Sizes
+
+`other chunks` +0.2 kB (2,407.4 to 2,407.6), `precache code` +0.3 kB (11,353.9 to 11,354.2), measured on the base and on the tree; the budget is red in the same four groups as at the base (+39.6, +42.2, +0.7, +1.3 kB), reported, not gated.
+
+### Runs
+
+`design-warnings` 16 of 16 (2 red at the base). The test files of what the change reaches (found by grep: `astro-wl-vertical`, `design-sizing`, `design-warning-text`, `explicit-guidance`, `r7-sequence`, `rigid-wind-guidance`, `ship-descent`, `control-tuning`, `custom-vehicle`, `design-assemble`, `lessons-round2`, `rigid-event-boundary`, `workspace-eo-sto-1`): 124 of 126 pass; the two that fail (`rigid-event-boundary`'s pad cases) are on the known list and fail the same at the base. `npm run typecheck` clean; `tests/architecture.test.ts` 7 of 7; `node --test tests/verification/*.test.mjs` 127 of 127.
+
+### Not run and not checked
+
+`npm test`, `tests/heavy/`, the fleet suites and the six-DOF fleet, the browser, `tests/validation/*`; the six-DOF flights other than Falcon Heavy's; the unit tests of `guidance.ts` with a tail (the rule's statement has no case of its own: the two `design-warnings` cases and the breaks above are its check).
