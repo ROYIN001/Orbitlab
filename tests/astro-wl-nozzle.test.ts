@@ -9,6 +9,10 @@
  *   - Raptor 2: `engineExitArea` within 5e-5 m² of 1.3406 m² (the FAA radius, 25.718 in, gives 1.3405768 m²), with
  *     `NOZZLE_SOURCES` naming the FAA; `engineThrustAt` at 101,325 Pa and level 1 within 10 N of 2,364,166.06 N, which is
  *     F_vac - p0 A_e, since rule 7 keeps that point attached (a diameter copied as 1.306 m moves it 99 N).
+ *   - A non-finite input (ruled at Task 2's gate, the interface amended under `engineThrustAt`): for Merlin 1D (exit implied
+ *     by its thrust pair), Raptor 2 (exit given), Merlin Vacuum (vacuum-only) and GEM-63 (a solid), `engineThrustAt` with
+ *     p in turn NaN, +∞ and −∞ at level 1, and level in turn NaN, +∞ and −∞ at 101,325 Pa, returns NaN and does not throw,
+ *     where the same calls with the ordinary values return a finite number.
  * The functions are read from src/physics/nozzle.ts and the data from src/data/nozzles.ts, as the ledger's
  * tests/nozzle-law.test.ts reads them. It fails today: the modules do not exist yet.
  */
@@ -60,5 +64,30 @@ describe('astro-wl: the nozzle law', () => {
     expect(Math.abs(engineThrustAt(e, P0, 1) - 2364166.06)).toBeLessThanOrEqual(10);
     // the fixture's own figure, for the record: the closed form from the FAA radius
     expect(Math.abs(NOZZLE.raptor2.seaLevel - 2364166.06)).toBeLessThan(0.01);
+  });
+
+  it('gives NaN for a non-finite pressure or level, and does not throw (ruled at Task 2\'s gate)', () => {
+    // one engine of each kind the law evaluates, the kind read from the fixture's record of it
+    const KINDS = [
+      ['Merlin 1D', 'pair', false], ['Raptor 2', 'diameter', false],
+      ['Merlin Vacuum', 'area ratio and chamber pressure', true], ['GEM-63', 'pair', false],
+    ] as const;
+    const BAD = [NaN, Infinity, -Infinity];
+    for (const [name, basis, vacuumOnly] of KINDS) {
+      const row = ROWS.find((r) => r.name === name)! as Row & { vacuumOnly: boolean; family: string; geometry: { basis: string } };
+      expect(row.geometry.basis, name).toBe(basis);
+      expect(row.vacuumOnly, name).toBe(vacuumOnly);
+      if (name === 'GEM-63') expect(row.family).toBe('solid');
+      const e: EngineSpec = engineSpec(ENGINE_PARTS.find((p) => p.name === name)!, 1);
+      // the ordinary values give a number, so a NaN below is the input's
+      expect(Number.isFinite(engineThrustAt(e, P0, 1)), `${name} at ${P0} Pa, level 1`).toBe(true);
+      for (const bad of BAD) {
+        let got = 0;
+        expect(() => { got = engineThrustAt(e, bad, 1); }, `${name}, p ${bad}`).not.toThrow();
+        expect(got, `${name}, p ${bad}, level 1`).toBeNaN();
+        expect(() => { got = engineThrustAt(e, P0, bad); }, `${name}, level ${bad}`).not.toThrow();
+        expect(got, `${name}, ${P0} Pa, level ${bad}`).toBeNaN();
+      }
+    }
   });
 });
