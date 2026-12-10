@@ -685,6 +685,11 @@ Twenty-six files are on the list and one is held out. The eight others, each wit
 
 Next: (d).
 
+**After the hand-off (2026-12-10):**
+- **The confirming run:** CI's run [48432620933](https://github.com/ROYIN001/Orbitlab/actions/runs/48432620933) on `93c4a35a` (the second check fix and this hand-off's text): 417 files, 32 failed (13, 12 and 7); 11,281 tests, 91 failed. Twenty-eight files on the list, one held out, three slow (`mission`'s autotune at 300 s; `design-ratings`' 8 s budget again; `falling-frames` at 5 s). `rigid-replay-arc`'s re-pointed case passes there. Shards 1 and 2 fail the same cases as on `8ded4bde`, case for case; shard 3 ran in 1,195 s where it took 1,457 s, and `ascent`'s Soyuz case (18.6 s against 30 s), `explore`'s (4.5 s against 5 s) and `fleet-defaults`' two 300 s cases (256 s and 257 s) passed: a slow-list case passes or fails with the runner's speed.
+- **`mission`'s autotune case** (ruling 14) was also run at the head with its limit raised in a scratch copy: it passes, 1 of 1, in 468 s on a shared machine (not a measurement).
+- **The browser journeys for (a) to (c)** (the owner's ก of 2026-12-09), run once by a separate cloud session (`session_01TKnZLJbwoaDXQxe5F7n8Jw`) on a production build of `93c4a35a` (Node 22.23.5, four cores, software WebGL; 2026-12-09 23:42 UTC, 4,364 s): of the 61 the change map selects, 6 are held with the teaching tools and listed, not run (`case-worksheet-exports`, `classroom-preparation`, `fx2-design-check-focus`, `instructor-loading`, `lesson-packs`, `recheck`); 55 ran, **54 passed and one failed, `af7-chunk-retry`**, in its third part (the solar history behind the re-entry cases): after one refused load of the `solar-daily` chunk NAPA-2's case ends as failed with its reason, as it should, and run again it ends as failed with `Cannot read properties of undefined (reading 'from')` where it should give its prediction. Run once more alone, as the session's instructions allowed, it failed the same way; the first run is the result. **A stop:** a journey that passes on main fails on the branch. Its cause is being measured (a seat, on builds of the base, Task 2's head, (a)'s head and this head; no fix before the ruling); the ruling follows in this report.
+
 
 ## Task 3 (d)
 
@@ -777,3 +782,26 @@ Each made once in the working tree on `sim/forces.ts`, `tests/astro-wl-closure.t
 ### Not run, not checked
 
 `npm test`, anything heavy or fleet, the browser, `npm run budget`, the D-64 hash; the six-DOF flights (the probe's `sixdof` part was not asked for); the decay of an orbit to `evt.reentry` (no probed flight reaches it); `tests/eo-phy-6/apollo11.test.ts`, `historical-vehicles`, `fleet-defaults` (on the list; not run here).
+
+### Group (d)'s hand-off (the orchestrating session, 2026-12-10)
+
+On `claude/s20-wl` the code commit `5dec4ce8` (the implementer's `b76de6d`) is followed by (d)'s check commit `3bc521db` (from `9ba78beb`), pushed together. The implementer was stopped by the tool's usage limit at 00:04 UTC, after its probes, and resumed at 03:02 UTC; the commit's source is, byte for byte, the patch its probes ran on (`d/wip.patch` of 23:56 UTC against the commit's diff), and the check file in its tree is the check commit's.
+
+**The probe**, checked by the orchestrating session from the implementer's two outputs (`d/probe-93c4a35a.json`, whose 27 hashes and other flights equal the orchestrating session's own run of the same code at (c)'s hand-off, and `d/probe-head.json`):
+- **The gate:** 21 of 27 at both, the same rows, on the physical apsides; every status, verdict and event set unchanged; 26 of 27 hashes moved (`angaraa5/leo/50`'s does not: the flight is abandoned at 52 km). No NaN, no break-up.
+- **Apsides** (osculating, the 25 rows in orbit): median 0.73 m and 0.78 m; the largest `falcon9/leo/50`'s perigee, +373.7 m (physical −102.1 m), `protonm/gto/50`'s apogee, −176.6 m, `sputnik8k71ps/leo/50`'s apogee, +153.0 m. The node at most 4.8e-4°, Δv left at most 1.03 m/s, the last cut-off at most 1.11 s. Predicted (air §1): 69 m and 114 m, so a band of 138 m and 228 m: **outside**, as the implementer says.
+- **Debris:** 163 pieces at both, every outcome unchanged; impact points by a median of 3.3 m, the largest a fairing's 18.5 km (`vulcan/leo/50`). On `falconheavy/leo/50` the fairings now go at T+217.30 s, before the centre core separates at T+217.80 s, where they went at T+219.80 s, after it: the order of two events half a second apart, and of the pieces' numbers; no outcome changes.
+- **Placement, lessons, Apollo 11:** every status and verdict unchanged; the Falcon 9 flights by up to 451 m; Apollo 11's entry interface +0.0021 s (predicted −0.008 s; inside the 0.01 s floor), its state 9.7 m away, its 64 events' keys unchanged and their times within 0.0097 s.
+- **Without the two sites** (`d/probe-s3.json` against the base): at most 2.1 m in a perigee and 45.4 m in an apogee over the rows in orbit (12.5 m on the failed `protonm/leo/50`), the node 1.9e-5°, Δv left 0.0015 m/s: inside air §1's figures.
+
+**Rulings** (the implementer's stop and its questions):
+1. **The figures outside air §1's band are accepted as explained.** The measurement separates them into two sites that the plan's own text gives (d) and that air §1 did not switch: the step's air at its start, which the fairing's placard reads (Falcon 9's fairing at T+215.50 s for T+218.25 s, Sputnik's launcher's at T+146.7 s for T+147.2 s), and drag on the coasts above 140 km (Proton's and Electron's long coasts). With both put back, the rest is inside air §1's figures. Nothing is tuned.
+2. **`updateDerived`'s `s.q` reads `earth.density`** (the plan: "the state's dynamic pressure and Mach above 86 km read `earth.density` and the table's speed of sound"). Accepted: the state shows the air the step flew. It carries no Monte Carlo factor, as before.
+3. **The module entry's two heat fluxes** (`sim/module-entry.ts:172`, `:261`) read the air its drag flies. Accepted: one air for a body at an instant; the site table's own escape row counts a heat flux as "its air" (`rigid/escape.ts:1152`).
+4. **Left on the table, and they stay:** `sim/apollo-entry.ts:87` (`limited`, the entry guidance's own 5 g test: a predictor keeps its own air, as the return guidance does, and below 86 km the two are one); `ui/equations-model.ts:69`, `:91` (the panel's air for a frame that carries no record: the page holds no flight indices). Both are named here for Task 3's reviewer.
+5. **Outside the table's files, forced:** `rigid/orbit-prediction.ts` (the interface's `J2CoastOptions.drag`); `Simulation.densityFactor`, read by the held coast, no longer `private`. Accepted.
+6. **The slow list:** `falling-frames`' long flight now takes 8.3 to 8.6 s on the implementer's machine against its 5 s (it was on the list). The fleet's flying time, 26.1 s at the base and 42.7 s at the head, is the speed work's (not a measurement).
+
+**One deliberate break made again** by the orchestrating session on the implementer's tree (the closure's air above 86 km put back on the table, then restored and compared): the new case red, 40 stage evaluations differing, the implementer's figure. At the head, with the check commit, typecheck is clean and the check file passes 2 of 2.
+
+**The hand-off run** is CI's on this push's head; its reading is recorded below when it has reported.
