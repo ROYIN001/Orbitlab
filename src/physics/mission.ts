@@ -9,9 +9,11 @@ import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
 import { vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel } from './vehicle';
+import { raanForLtan } from '../astro/base/ltan';
+import { tableEop } from '../orbit/eop-table';
 import {
   circularSpeed, visViva, inertialLaunchAzimuth, rotatingLaunchAzimuth, inclinationForRotatingAzimuth,
-  sunSyncInclination, raanFromLaunch, julianDate, sunRightAscension, nodalPrecessionRate, wrap2pi, wrapPi,
+  sunSyncInclination, raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
 } from './orbital';
 // The orbit plane passes through the pad and the Earth's centre, so its geometry (the corridor's reach, the launch
 // direction, the plan's azimuth and node, the windows) reads the pad's geocentric latitude, `padPlaneLatitude`, the
@@ -191,8 +193,8 @@ export function issRaanAt(date: Date): number {
 
 /** RAAN for a given local time of ascending node (hours) at a date. */
 export function raanFromLtan(date: Date, ltanHours: number): number {
-  const alphaSun = sunRightAscension(julianDate(date));
-  return wrap2pi(alphaSun + (ltanHours - 12) * 15 * DEG);
+  const u = { a: julianDate(date), b: 0 };
+  return raanForLtan(ltanHours, u, tableEop(u));
 }
 
 /**
@@ -461,7 +463,11 @@ export function resolveTarget(orbit: OrbitSpec, site: SiteExtra, launchTime: Dat
   switch (orbit.raanMode) {
     case 'fixed': raan = (orbit.raan ?? 0) * DEG; break;
     case 'iss': raan = issRaanAt(launchTime); break;
-    case 'ltan': raan = raanFromLtan(launchTime, orbit.ltan ?? 10.5); break;
+    case 'ltan': {
+      const u = { a: julianDate(launchTime), b: 0 };
+      raan = raanForLtan(orbit.ltan ?? 10.5, u, tableEop(u));
+      break;
+    }
     default: raan = null;
   }
   return { perigee, apogee, a, e, inclination, argp: orbit.argPerigee * DEG, raan, raanMode: orbit.raanMode,
