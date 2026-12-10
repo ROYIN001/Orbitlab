@@ -7,7 +7,7 @@
  *
  * The satellite is where SGP4 puts it (src/orbit/real-sky.ts), turned into
  * the Earth-fixed frame by the sidereal time of UT1 and the pole's wander
- * (src/orbit/earth-orientation.ts, P2.5); a dish's look angles are
+ * (src/orbit/earth-turn.ts, on `eop-table.ts`'s table; P2.5); a dish's look angles are
  * src/orbit/applications.ts's, on the WGS-84 ellipsoid. Heights are
  * geometric unless the search is asked for the air's refraction
  * (src/orbit/visibility.ts, P2.5): then a pass rises and sets at the horizon
@@ -30,11 +30,14 @@
  * element sets, and `findPassesOf` on a Kepler orbit to the closed form of an
  * overhead pass.
  */
+import { ecefFromGeodetic } from '../astro/base/geodesy';
+import { sunTrack } from '../astro/base/ltan';
+import { jd2 } from '../astro/base/time';
 import { R_EARTH } from '../physics/constants';
-import { sunDirectionEci } from '../physics/orbital';
 import { v3, type Vec3 } from '../physics/vec3';
-import { geodeticToEcef, lookAngles, type GroundStation } from './applications';
-import { temeToItrf } from './earth-orientation';
+import { lookAngles, type GroundStation } from './applications';
+import { temeToItrfAt } from './earth-turn';
+import { tableEop } from './eop-table';
 import { phaseAngle, refraction, visualMagnitude } from './visibility';
 import { minutesSinceEpoch, sgp4 } from './sgp4';
 import { skyFacts, type SkyObject } from './real-sky';
@@ -59,6 +62,14 @@ export interface Look {
 
 const R = [0, 0, 0], V = [0, 0, 0];
 
+/**
+ * The Sun's direction at a Julian date (UTC), unit, TEME of date: the base's Sun of date with the table's Earth orientation,
+ * by the cheap route (`sunTrack`, src/astro/base/ltan.ts), since a search asks for it at thousands of instants a minute
+ * apart: the shadow, the Sun's elevation and a pass's visible stretch (plan S20-WL, Task 3 (h)).
+ */
+const sunAtUtc = sunTrack(tableEop);
+const sunDirection = (jd: number): Vec3 => sunAtUtc(jd2(jd));
+
 /** Where the satellite is at `jd`, TEME as inertial, m; null where SGP4 cannot place it. */
 function positionAt(o: SkyObject, jd: number): Vec3 | null {
   if (sgp4(o.sat, minutesSinceEpoch(o.sat, jd), R, V) !== 0) return null;
@@ -67,7 +78,7 @@ function positionAt(o: SkyObject, jd: number): Vec3 | null {
 
 /** Whether a point (inertial, m) is in sunlight at `jd`: outside the Earth's cylindrical shadow. */
 export function inSunlight(r: Vec3, jd: number): boolean {
-  const s = sunDirectionEci(jd);
+  const s = sunDirection(jd);
   const along = r.x * s.x + r.y * s.y + r.z * s.z;
   if (along >= 0) return true;
   const px = r.x - along * s.x, py = r.y - along * s.y, pz = r.z - along * s.z;
@@ -76,17 +87,17 @@ export function inSunlight(r: Vec3, jd: number): boolean {
 
 /** The Sun's elevation at a station at `jd`, rad. */
 export function sunElevation(st: GroundStation, jd: number): number {
-  const s = sunDirectionEci(jd);
+  const s = sunDirection(jd);
   // the Sun's direction, far enough that the station's offset from the centre does not matter
   const far = 1.496e11;
-  return lookAngles(st, temeToItrf(v3(s.x * far, s.y * far, s.z * far), jd)).elevation;
+  return lookAngles(st, temeToItrfAt(v3(s.x * far, s.y * far, s.z * far), jd)).elevation;
 }
 
 /** What an observer at `st` sees of the satellite at `jd`; null where SGP4 cannot place it. */
 export function lookFrom(o: SkyObject, st: GroundStation, jd: number): Look | null {
   const r = positionAt(o, jd);
   if (!r) return null;
-  const la = lookAngles(st, temeToItrf(r, jd));
+  const la = lookAngles(st, temeToItrfAt(r, jd));
   return { jd, az: la.azimuth, el: la.elevation, range: la.range, sunlit: inSunlight(r, jd), sunEl: sunElevation(st, jd) };
 }
 
@@ -94,7 +105,7 @@ export function lookFrom(o: SkyObject, st: GroundStation, jd: number): Look | nu
 function elevation(o: SkyObject, st: GroundStation, jd: number, refract: boolean): number {
   const r = positionAt(o, jd);
   if (!r) return -Math.PI / 2;
-  const el = lookAngles(st, temeToItrf(r, jd)).elevation;
+  const el = lookAngles(st, temeToItrfAt(r, jd)).elevation;
   return refract ? el + refraction(el) : el;
 }
 
@@ -234,10 +245,10 @@ export function findPasses(o: SkyObject, st: GroundStation, jd0: number, jd1: nu
 export function magnitudeAt(o: SkyObject, st: GroundStation, jd: number, standard: number): number | null {
   const r = positionAt(o, jd);
   if (!r || !inSunlight(r, jd)) return null;
-  const sat = temeToItrf(r, jd), site = geodeticToEcef(st);
-  const s = sunDirectionEci(jd);
+  const sat = temeToItrfAt(r, jd), site = ecefFromGeodetic(st.lat, st.lon, st.h);
+  const s = sunDirection(jd);
   // the Sun's direction turned with the Earth, as a far point
-  const far = 1.496e11, sun = temeToItrf(v3(s.x * far, s.y * far, s.z * far), jd);
+  const far = 1.496e11, sun = temeToItrfAt(v3(s.x * far, s.y * far, s.z * far), jd);
   const sn = Math.hypot(sun.x, sun.y, sun.z);
   const range = Math.hypot(site.x - sat.x, site.y - sat.y, site.z - sat.z);
   return visualMagnitude(standard, range, phaseAngle(sat, site, v3(sun.x / sn, sun.y / sn, sun.z / sn)));

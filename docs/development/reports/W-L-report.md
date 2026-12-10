@@ -1453,3 +1453,88 @@ Carried forward from this hand-off:
 - **Rows for Task 4's table [owner signs]:** the eleven marked assertions and `physics-core`'s twelfth; Raptor 2's catalogue thrust (ruling 4); `i18n-resolved-snapshot`'s count and digests; the wording (ruling 8).
 - **For the D-38 table:** ruling 9.
 
+
+## Task 3 (h)
+
+The Orbit tools' last old functions, on the base: `gmst`, `sunDirectionEci`, `eopAt`, `earthAngle`, `temeToItrf`, `sunPosition`/`AU` and `geodeticToEcef` have no caller left among the Orbit tools and the Orbit UI that group (h) names. Built on `97ad37ad` (groups (a) to (g)); group (h) has no check commit. No test, fixture or generator was touched or staged (`git status`: twelve `src/` files and this report and the fragment). Nothing is deleted. Scratch work (the worktrees `main`, `base`, `head`, the scripts, the logs and the two probe files) is in `/tmp/claude-0/s/537600833662/scratchpad/h/`.
+
+**One figure is outside "no more than twice orbit 4h's", and is reported as the brief asks:** `tests/real-sky.test.ts:33` moves by −1.2708e-6 rad, not orbit 4h's −5.33e-10 rad (about 2,400 times). The measurement that explains it is below ("The moved cases"): orbit 4h's swap read the page's holder, empty in that test (UT1 = UTC); the tool now reads `tableEop`, as the plan's §6 and the owner's ruling of 2026-12-02 say, and at that test's date (the table's last day) UT1 − UTC is −0.017420 s. Everything else was run to its end so that the ruling has the whole evidence; the commit is the plan's switch, nothing changed to get past it. The speed target is **met, by 0.06** (1.44 against 1.5, below).
+
+### The sites, listed before the code (by grep at `97ad37ad`)
+
+`grep -rnE "\b(gmst|sunDirectionEci|sunRightAscension|eopAt|earthAngle|temeToItrf|sunPosition|moonPosition|geodeticToEcef)\b|\bAU\b|\bWGS84\b" src` outside `src/astro`, read line by line. The Sun's route: **`sunTrack`** where a tool asks at many nearby instants (the cache holds the hour's four nodes, so a run of consecutive instants costs an interpolation: 0.36 µs against 27 µs for `sunOfDate`, measured); **`sunOfDate`** where it asks once, or at instants hours apart (a `sunTrack` call that changes the hour costs four `sunOfDate`).
+
+| Site | Was | Became | Sun route and why |
+|---|---|---|---|
+| `orbit/passes.ts:70` `inSunlight` | `sunDirectionEci(jd)` | `sunTrack(tableEop)` (module-level, `sunDirection`) | `sunTrack`: the shadow is asked at every sample of an eclipse walk, a pass's visible stretch and the magnitude's 10 s steps |
+| `passes.ts:79` `sunElevation`, `:82` | `sunDirectionEci`, `temeToItrf` | the same `sunTrack`; `temeToItrfAt` | `sunTrack`: every `lookFrom` and `visibleWithin` step |
+| `passes.ts:89`, `:97` (`lookFrom`, `elevation`) | `temeToItrf(r, jd)` | `temeToItrfAt(r, jd)` (new `orbit/earth-turn.ts`, `tableEop`) | (no Sun) |
+| `passes.ts:237-240` `magnitudeAt` | `geodeticToEcef`, `sunDirectionEci`, `temeToItrf` ×2 | `ecefFromGeodetic`, the same `sunTrack`, `temeToItrfAt` | `sunTrack`: `brightest` steps every 10 s |
+| `orbit/overflights.ts:56-60` | `temeToItrf` ×2, `geodeticToEcef` | one `temeToItrfMatrix(jd)` applied to the position and the velocity; `ecefFromGeodetic` | (no Sun; its `daylight` is `sunElevation` of `passes.ts`) |
+| `orbit/real-sky.ts:67`, `:115` | `earthAngle(jd)` | `earthAngleAt(jd)` = `gmst1982(utcToUt1(jd2(jd), tableEop(utc).dut1))` | (no Sun) |
+| `orbit/eclipse.ts:68` `betaAngle` | `sunDirectionEci(jd)` | `sunOfDate(utc, tableEop(utc))` | `sunOfDate`: one Sun per β; the callers' dates (`worstEclipse`'s one per season, a design's one, `requirement-inverses`' bisection) are not consecutive hours. 13 calls of `sunOfDate` for the 24 templates' figures against 892,108 of the track (measured) |
+| `orbit/coverage.ts:111` `sunElevationAt`, `:111` `gmst` | `sunDirectionEci`, `gmst` | `sunOfDate`; `siderealAngle(jd)` (`gmst1982(jd2(jd))`, UT1 = UTC as `gmst` was) | `sunOfDate`: one per look, looks an orbit apart (hours), where `sunTrack` would refill four nodes each |
+| `coverage.ts:160`, `applications.ts:74`, `overflights.ts:60`, `passes.ts:237` | `geodeticToEcef(s)` | `ecefFromGeodetic(s.lat, s.lon, s.h)` (the sweep's four, "bit for bit, refs 4f": the two expressions are the same operations) | (no Sun) |
+| `orbit/kepler.ts:205`, `:214` `stateAt` | `gmst(jd)` | `siderealAngle(jd)` | (no Sun) |
+| `orbit/maneuvers.ts:487` | `gmst(jd)` | `siderealAngle(jd)` | (no Sun) |
+| `orbit/power.ts:71-73` `solarFlux` | `sunPosition(jd)`, `AU` | `sunState(utcToTt(jd2(jd))).r`, the base's `AU` (the same number, 149,597,870,700 m) | (distance only; 12 µs a call) |
+| `ui/orbit/ground-track.ts:156-158` terminator | `sunDirectionEci(jd)`, `gmst(jd)` | `sunTrack(tableEop)` (module-level); `siderealAngle(jd)` when there is no state | `sunTrack`: the map redraws at every frame |
+| `ui/orbit/playground.ts:828`, `:1425` | `nodeLocalTime(raan, jd)` | `nodeLocalTimeAtFrame(raan, jd)` (new, `orbit/kepler.ts`): `sunTrack(tableEop)`, the node counted from it as `ltanOfRaan` counts it | `sunTrack`: once per displayed frame (group (f)'s ruling 7 left it); within 4e-10 h of `nodeLocalTime`. `nodeLocalTime` itself keeps its body (`ltanOfRaan`, `sunOfDate`) for the planner and the designs |
+| `orbit/earth-orientation.ts` `eopAt`, `earthAngle`, `temeToItrf` | | **unchanged**; no source importer left (below) | |
+
+**Not named by the sweep's list, changed (forced by the switch):** `src/orbit/earth-turn.ts` (new, 38 lines: `temeToItrfMatrix`, `temeToItrfAt`, `earthAngleAt`, `siderealAngle`), because the base's `framesAt` takes a UTC pair and an orientation and also evaluates the precession-nutation chain these tools never read (orbit 4h built the same product); the matrix is formed as `framesAt` forms its `temeToItrf`, operation for operation, with the helpers Task 2 exported (`ir`, `rz`, `polarMotion`, `matMul`), so it is `framesAt(utc, tableEop(utc)).temeToItrf` bit for bit, at 0.69 µs. `nodeLocalTimeAtFrame` in `kepler.ts` (above). Comments that named the old functions in `passes.ts`, `coverage.ts`, `eclipse.ts`, `power.ts` and `real-sky.ts`.
+
+**Left, with their callers, for group (j):** `lessons/pack-sources/common.ts:16`, `:85` (`gmst`); `render/orbit-view.ts:23`, `:443`, `:498` (`gmst`, `sunDirectionEci`); `replay/reference.ts:17`, `:85` (`gmst`); `main.ts:96`, `:2581` (`sunDirectionEci`); `ui/map.ts:6`, `:94` (`sunDirectionEci`); `physics/lunar/ephemeris.ts:18` (`sunPosition`, `moonPosition`: Apollo's fallback). The flight's callers are done by (a) and (f). `ui/orbit/sky-panel.ts:64` keeps `setEarthOrientation` (the Sky panel's holder, which stays). No site is unsure; one is a call for the orchestrating session: the playground's, the ground track's, `coverage`'s and `maneuvers`' Earth angle stay `gmst1982` on UT1 = UTC (the sweep's column; designed orbits have no real clock to correct), while `real-sky`'s and the passes' take the table's UT1 and pole, so a real satellite's state and a designed orbit's state on the same page differ in angle by UT1 − UTC (at most 0.9 s of rotation), as they did before.
+
+### The moved cases, against orbit 4h's six
+
+The Orbit-side file set: an import walk from each test file to the twelve changed source files (`h/walk.mjs`; 179 files reach one), leaving out the 46 that fly a Launch flight (CI covers them): **133 files, 1,565 cases**, run at `97ad37ad` (13 failing, all in the known-failing file) and on the commit (16 failing), `h/cases.py` comparing case by case (`h/set-base.json`, `h/set-head.json`). Moved: **three cases, all named by orbit 4h**:
+
+| Case | Group in 4h | Old | New | Orbit 4h |
+|---|---|---|---|---|
+| `eclipse.test.ts:141` β is Rickman's closed form | sun | 1e-12 rad | 8.3328e-5 rad (0.0048°) | 8.33e-5 rad: the same |
+| `eclipse.test.ts:297` at GEO is the equinox's | sun | off by 1.205 s | off by 3,852.860 s (worst at 20:25 UTC; the Sun's unwrapped rate) | 3,852.860 s: the same |
+| `real-sky.test.ts:33` the Earth turned by sidereal time | eo | `gmst(jd)` 4.493313125547957 | 4.493311854746473 rad (−1.2708e-6) | −5.33e-10 rad: **2,400 times** |
+
+The explanation of the third, one old function put back at a time (`h/probe-rs.txt`, at the test's date, JD 2461310.19984368, the table's last day): `tableEop` gives UT1 − UTC = −0.017420 s; the sidereal angle on UT1 = UTC is 4.493313125014815 rad, orbit 4h's figure to the digit (−5.33e-10 rad from `gmst`); the angle on the table's UT1 is 4.493311854746473 (−1.2708e-6 rad = ω × −0.017420 s). Orbit 4h's `eo` swap passed the page's holder, empty in the test; the plan sends the tools to the table. The bound is `toBe`; the case is a row of Task 4's table either way, its figure now −1.27e-6 rad.
+
+Of orbit 4h's other three: `earth-orientation.test.ts:46` **does not move** (it calls `earthAngle` and `gmst` themselves, which stay until Task 4 retires it); `recheck.test.ts:259` and `:279` were already red at the base (group (f)), **with the same assertion text at the base and on the commit**. **The re-check's counts, derived again** (`h/zz-recheck-probe.test.ts`, the test's own call, printed): `{ match 0, borderline 0, differs 6, cannotRefly 0 }` at `97ad37ad` and on the commit, the six statuses `differs` in both (`h/recheck-base.json`, `h/recheck-head.json`); only the two `class-power` records move, as orbit 4h found: the power margin 10.430602 → 10.431550 (+9.5e-4) and 7.249361 → 7.250282 (+9.2e-4), the depth of discharge 12.937218 → 12.937056 (−1.6e-4), the answer key of `sat.eclipseMax` 34.930488 → 34.930051 min (−4.4e-4 min), against 8e-4, −1.4e-4 and −3.7e-4 in orbit 4h. In a case already red at both: `lesson-packs-design.test.ts:158` (P6's third hint, on (f)'s list) reads 67.2015 → 67.2222 s (+0.021 s), still over its 60 s bound; the other twelve failing cases give the same assertion text at both. No test, preset, design or figure outside these moved; the list of a failing file at the commit is the known-failing file's, plus the three.
+
+**Must-not-move:** `passes` (12 of 12), `overflights` (9 of 9), `power` (22 of 22), `d07-coverage` (7 of 7), `kepler` (16 of 16), `maneuvers` (20 of 20) pass; `eclipse` passes 18 of its 20 (the two above). The pinned files' hashes: no file of the D-64 hash list changed (the change map's test, `tests/verification/*.test.mjs`, 127 of 127).
+
+### The speed target
+
+The eight files, `npx vitest run` of the eight with the json reporter, wall time by `date`, nothing else running (load average 0.8 over the minute before the first run; one tree at a time, round robin main, base, head, three rounds, 09:02 to 09:05 by the machine's clock, four cores), each tree in its own scratch worktree: `ef375870` (main), `97ad37ad` (the base of (h)), the commit's source.
+
+| Tree | Wall, three runs | Median | Against main |
+|---|---|---|---|
+| `ef375870` | 16.33, 16.19, 16.48 s | **16.33 s** | 1.00 |
+| `97ad37ad` | 23.99, 23.34, 24.04 s | **23.99 s** | 1.47 |
+| the commit | 23.01, 25.75, 23.52 s | **23.52 s** | **1.44** |
+
+**Met: 1.44 against 1.5.** The margin is 0.06: the base was at 1.47 before this group's change, so groups (a) to (g) used almost all of it (the finding the brief asks for: `recheck.test.ts` 8.9 → 19.2 s of it, `design-lessons.test.ts` 12.4 → 13.4 s, the flights of record and the design figures). The file medians (seconds; the slowest test of each in brackets), main / base / commit: `recheck` 8.89 (5.45) / 19.24 (10.52) / 19.00 (10.51); `design-lessons` 12.43 (2.78) / 13.44 (2.80) / 12.55 (2.44); `satellite-diagrams` 1.80 (1.79) / 1.76 (1.76) / **3.95 (3.95)**; `d06-satellite-date` 1.44 (0.75) / 1.55 (0.93) / 1.86 (1.09); `eclipse` 0.47 / 0.52 / 0.89 (0.26); `earth-orientation`, `real-sky`, `astro-time` under 0.1 s. **No test is past its 5 s timeout** except `recheck`'s two, which carry their own 120 s (`recheck.test.ts:266`, `:280`) and were at 10.5 s at the base already; the slowest of the others on the commit is `satellite-diagrams` at 3.95 s (4.67 s in its worst run): within the limit by 0.3 s.
+
+Where the commit's added cost is (measured with counters, `satellite-diagrams`' 24 templates): 892,108 calls of the cheap route and about 71,000 `tableEop` calls, of which most are nodes: `sunTrack` refills **all four** nodes when the hour changes, though a walk forward needs one (the three others are the last interval's). A sliding window in `sunTrack` (a change in `src/astro/base/ltan.ts`, same values bit for bit, not mine to make) would cut the nodes by three quarters, about 1.4 s of `satellite-diagrams`' 2.2 s. Not done; reported for the orchestrating session.
+
+### The probe
+
+`flights.test.ts.txt` as the brief gives it, `WL_ROUNDS=1`, parts fleet, placement, lessons and apollo, on the commit (134 s) and on `97ad37ad` (142 s), each in its own scratch worktree one after the other (`h/probe-head.json`, `h/probe-base.json`): **every row the same in every field but its timing** (57 differing fields, all `ms`, `medianMs` or `msPerRound`).
+
+### The size
+
+`tsc --noEmit` clean at both. `npx vite build`, then `node scripts/bundle-budget.mjs`: red at the base and on the commit in the same groups (the table is the owner's to sign); the groups' sizes at the base then the commit, kB: `index-*.js` 2114.7 → 2114.8, `other chunks` 2403.2 → 2402.9, `precache` 12466.9 → 12466.6, `precache code` 11348.1 → 11347.8, `workers` unchanged. By file, all `.js` together **−173 B** (orbit 4h: +94 B): `simulation` +1,298, `ltan` +326, `kepler` +304, `index` +89, `real-sky` −729, `ephemeris-series` −1,355 (its last Orbit importer gone; the chunk is no longer built), `coverage` −51, `profile-menu` −42. The initial load 3930.8 → 3930.6 kB.
+
+### The runs
+
+- `npm run typecheck`: clean; `npx vite build`: passes; `node scripts/bundle-budget.mjs`: reported above, red as at the base.
+- `npx vitest run tests/architecture.test.ts tests/i18n-worker-path.test.ts tests/astro-wl-constants.test.ts tests/astro-wl-ltan.test.ts`: 4 files, **30 of 30** pass. `node --test tests/verification/*.test.mjs`: **127 of 127**.
+- The Orbit-side set: 1,565 cases in 133 files at the base (1,552 pass, 13 fail), 1,565 on the commit (1,549 pass, 16 fail): the three moved cases above, the 13 others identical.
+- The re-check probe, the flights probe and the speed runs above.
+
+### Old functions with no source importer left
+
+`eopAt`, `earthAngle`, `temeToItrf` of `orbit/earth-orientation.ts` (only tests, and the module's own `earthAngle` and `temeToItrf` read `gmst` and `eopAt`); `sunRightAscension` of `orbital.ts` (only `orbital.ts` itself: its flight caller went at (f)); `geodeticToEcef` and `WGS84` of `orbit/applications.ts` (only tests and the module's own constants); `AU` and `sunPosition` of `physics/ephemeris-series.ts` (no Orbit importer; `moonPosition` and `sunPosition` still have `lunar/ephemeris.ts:18`). **Still imported by source** (group (j)): `gmst` (`earth-orientation.ts`'s own, `lessons/pack-sources/common.ts`, `render/orbit-view.ts`, `replay/reference.ts`), `sunDirectionEci` (`ui/map.ts`, `render/orbit-view.ts`, `main.ts`).
+
+### Not run, and not checked
+
+Not run: `npm test`, anything under `tests/heavy/`, the fleet suites, the browser, `tests/validation/*`; the 46 test files that fly a Launch flight (the probe above covers the flights). Not checked: the Orbit UI in a browser (the ground track's terminator, the playground's readout: the changes are the Sun's route and the Earth angle, read by no unit test of the canvas); the playground's local time of the node against `nodeLocalTime` beyond the bound 4e-10 h the cheap route's 1e-10 rad gives (`astro-wl-ltan` holds the route); the timings of the Orbit tools' own search loops (`passes`, `overflights`: their files pass inside their bounds, and the set's wall time was 207 s at the base, 228 s on the commit).

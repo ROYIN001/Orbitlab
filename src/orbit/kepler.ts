@@ -15,11 +15,12 @@
  */
 import { J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
 import {
-  elementsFromState, gmst, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
+  elementsFromState, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
 } from '../physics/orbital';
 import { cross, scale, sub, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
-import { ltanOfRaan, raanForLtan } from '../astro/base/ltan';
+import { ltanOfRaan, raanForLtan, sunTrack } from '../astro/base/ltan';
+import { siderealAngle } from './earth-turn';
 import { tableEop } from './eop-table';
 
 /** An orbit at an epoch: mean classical elements, and where on it the satellite is then. */
@@ -202,7 +203,7 @@ export function stateAt(o: Orbit, t: number, j2: boolean): OrbitState {
     const stable = nearParabolic ? nearParabolicState(o, o.m0 + n * t, o.raan, o.argp) : null;
     const nu = stable?.nu ?? hyperbolicTrueFromMean(o.m0 + n * t, o.e);
     const { r, v } = stable ?? stateFromElements(o.a, o.e, o.i, o.raan, o.argp, nu);
-    const theta = gmst(o.jd0 + t / 86400);
+    const theta = siderealAngle(o.jd0 + t / 86400);
     const g = groundPoint(r.x, r.y, r.z, theta);
     return { t, r, v, nu, raan: o.raan, argp: o.argp, theta, lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt };
   }
@@ -211,7 +212,7 @@ export function stateAt(o: Orbit, t: number, j2: boolean): OrbitState {
   const stable = nearParabolic ? nearParabolicState(o, o.m0 + rates.meanMotion * t, raan, argp) : null;
   const nu = stable?.nu ?? trueFromMean(o.m0 + rates.meanMotion * t, o.e);
   const { r, v } = stable ?? stateFromElements(o.a, o.e, o.i, raan, argp, nu);
-  const theta = gmst(o.jd0 + t / 86400);
+  const theta = siderealAngle(o.jd0 + t / 86400);
   const g = groundPoint(r.x, r.y, r.z, theta);
   return { t, r, v, nu, raan, argp, theta, lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt };
 }
@@ -286,6 +287,20 @@ export function meanSunRightAscension(jd: number): number {
 export function nodeLocalTime(raan: number, jd: number): number {
   const u = { a: jd, b: 0 };
   return ltanOfRaan(raan, u, tableEop(u));
+}
+
+const sunNow = sunTrack(tableEop);
+
+/**
+ * `nodeLocalTime` for a caller that asks at every displayed frame (the playground's readout and its applications' report):
+ * the Sun from the cheap route (`sunTrack(tableEop)`, within 1e-10 rad of `sunOfDate`, so within 4e-10 h of the local time
+ * `nodeLocalTime` gives), the node counted from it as `ltanOfRaan` counts it. Frames are consecutive, and the route keeps the
+ * hour's four nodes, so a frame costs an interpolation, not the frame chain.
+ */
+export function nodeLocalTimeAtFrame(raan: number, jd: number): number {
+  const s = sunNow({ a: jd, b: 0 });
+  const h = 12 + (wrap2pi(raan - Math.atan2(s.y, s.x)) * 12) / Math.PI;
+  return h >= 24 ? h - 24 : h;
 }
 
 /** The node that puts the ascending node at local solar time `hours` (the true Sun's) on Julian date `jd`, rad. */

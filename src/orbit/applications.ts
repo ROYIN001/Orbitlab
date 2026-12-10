@@ -17,7 +17,7 @@
  * holds them to their closed forms, to exact special cases, and to the
  * published orbits of Thailand's own Earth-observation satellites.
  */
-import { WGS84_A, WGS84_F } from '../astro/base/geodesy';
+import { ecefFromGeodetic, WGS84_A, WGS84_F } from '../astro/base/geodesy';
 import { MU_EARTH, R_EARTH, SIDEREAL_DAY } from '../physics/constants';
 import { dot, norm, sub, v3, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
@@ -72,7 +72,7 @@ export interface LookAngles {
  * ellipsoid's normal (the geodetic vertical a spirit level finds).
  */
 export function lookAngles(station: GroundStation, sat: Vec3): LookAngles {
-  const p = geodeticToEcef(station);
+  const p = ecefFromGeodetic(station.lat, station.lon, station.h);
   const rho = sub(sat, p), range = norm(rho);
   const sl = Math.sin(station.lat), cl = Math.cos(station.lat), so = Math.sin(station.lon), co = Math.cos(station.lon);
   const east = v3(-so, co, 0), north = v3(-sl * co, -sl * so, cl), up = v3(cl * co, cl * so, sl);

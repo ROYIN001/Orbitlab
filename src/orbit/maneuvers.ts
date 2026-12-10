@@ -17,9 +17,10 @@
  * DOM-free, SI units and radians, the simulator's ECI frame.
  */
 import { MU_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
-import { gmst, meanFromTrue, stateFromElements, wrap2pi } from '../physics/orbital';
+import { meanFromTrue, stateFromElements, wrap2pi } from '../physics/orbital';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from '../physics/vec3';
 import { orbitFromState, secularRates, stateAt, type Orbit, type OrbitState } from './kepler';
+import { siderealAngle } from './earth-turn';
 import { groundPoint } from './ground-point';
 
 /** The height below which an orbit is taken to be re-entering, m: the entry interface. */
@@ -483,7 +484,7 @@ function spiralState(sp: SpiralPath, t: number, start: Pick<Orbit, 'jd0'>, shown
   const f = (tt - times[lo]) / (times[hi] - times[lo] || 1);
   const u = sp.u[lo] + (sp.u[hi] - sp.u[lo]) * f;
   const st = stateFromElements(r, 0, i, sp.raan, 0, u);
-  const gm = gmst(start.jd0 + shownT / 86400);
+  const gm = siderealAngle(start.jd0 + shownT / 86400);
   const g = groundPoint(st.r.x, st.r.y, st.r.z, gm);
   const lon = Math.atan2(st.r.y, st.r.x) - gm;
   return {

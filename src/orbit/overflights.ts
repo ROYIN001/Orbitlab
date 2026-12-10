@@ -19,10 +19,12 @@
  * DOM-free; tests/overflights.test.ts holds it to R03's passes and to the
  * published local times of sun-synchronous imagers.
  */
+import { matVec } from '../astro/base/frames';
 import { OMEGA_EARTH, R_EARTH_MEAN } from '../physics/constants';
 import { v3, type Vec3 } from '../physics/vec3';
-import { geodeticToEcef, type GroundStation } from './applications';
-import { temeToItrf } from './earth-orientation';
+import { ecefFromGeodetic } from '../astro/base/geodesy';
+import type { GroundStation } from './applications';
+import { temeToItrfMatrix } from './earth-turn';
 import { findPasses, sunElevation, type Pass } from './passes';
 import type { SkyObject } from './real-sky';
 import { minutesSinceEpoch, sgp4 } from './sgp4';
@@ -53,11 +55,12 @@ const angle = (p: Vec3, q: Vec3): number =>
 export function overflightOf(o: SkyObject, st: GroundStation, pass: Pass): Overflight | null {
   const jd = pass.top.jd;
   if (sgp4(o.sat, minutesSinceEpoch(o.sat, jd), R, V) !== 0) return null;
-  const sat = temeToItrf(v3(R[0] * 1e3, R[1] * 1e3, R[2] * 1e3), jd);
-  const site = geodeticToEcef(st);
+  const turn = temeToItrfMatrix(jd);
+  const sat = matVec(turn, v3(R[0] * 1e3, R[1] * 1e3, R[2] * 1e3));
+  const site = ecefFromGeodetic(st.lat, st.lon, st.h);
   const down = v3(-sat.x, -sat.y, -sat.z), toSite = v3(site.x - sat.x, site.y - sat.y, site.z - sat.z);
   // the velocity over the ground: turned as the position is, less the Earth's turning under it
-  const vi = temeToItrf(v3(V[0] * 1e3, V[1] * 1e3, V[2] * 1e3), jd);
+  const vi = matVec(turn, v3(V[0] * 1e3, V[1] * 1e3, V[2] * 1e3));
   const vg = v3(vi.x + OMEGA_EARTH * sat.y, vi.y - OMEGA_EARTH * sat.x, vi.z);
   // up × ahead points to the left
   const left = v3(sat.y * vg.z - sat.z * vg.y, sat.z * vg.x - sat.x * vg.z, sat.x * vg.y - sat.y * vg.x);
