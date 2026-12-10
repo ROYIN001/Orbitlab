@@ -108,6 +108,12 @@ export const LIQUID_TAILOFF_S = 0.25;
 export const SOLID_TAILOFF_S = 1.0;
 /** A tail-off is over after this many time constants (e⁻⁵ ≈ 0.7 % of its start). */
 export const TAILOFF_SPAN = 5;
+/**
+ * How long after its ignition a core that burns with strap-ons is throttled back (`StageSpec.throttleWithBoosters`), s.
+ * The step starting there applies it: the nanosecond of slack makes the step landed on the instant (`nextKnownChange`)
+ * read it as reached whatever the rounding of the sum (plan S20-WL, group (k), V).
+ */
+export const THROTTLE_WITH_BOOSTERS_AFTER_S = 20;
 
 export function engineStartupS(e: EngineSpec): number {
   return e.startupS ?? (e.solid ? SOLID_STARTUP_S : LIQUID_STARTUP_S);
@@ -644,7 +650,7 @@ export class VehicleModel {
       let thr = throttleCmd;
       if (boostersBurning && st.spec.throttleWithBoosters !== undefined) {
         const tSince = t - st.ignitionTime;
-        if (tSince > 20) thr = Math.min(thr, st.spec.throttleWithBoosters);
+        if (tSince >= THROTTLE_WITH_BOOSTERS_AFTER_S - 1e-9) thr = Math.min(thr, st.spec.throttleWithBoosters);
       }
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
       thr = Math.max(minT, Math.min(1, thr));
@@ -772,6 +778,61 @@ export class VehicleModel {
     return next;
   }
 
+  /**
+   * The next change after `t` that the flight knows in advance, s after liftoff, beyond `nextPlannedChange`'s: the ends of
+   * a start-up and of a tail-off (the active core's, a strap-on group's, the hot stage's), the end of a thrust step's ramp,
+   * the active stage's next engine event and jettison (`StageSpec.engineEvents`, `jettisons`), the strap-on throttle step
+   * (`throttleWithBoosters`) and a fairing's timed jettison (`sepTime`, `sepAfterIgnition`). The point mass ends a step on it
+   * (`Simulation.suggestedDt`; plan S20-WL, group (k), L). An instant within a nanosecond of `t` is reached, not ahead (a
+   * fairing's, which its rule reads with no slack, is ahead until `t` is at it).
+   */
+  nextKnownChange(t: number): number {
+    const st = this.active;
+    let next = Infinity;
+    // an instant within a nanosecond of `t` is reached, but for the fairing's: its rule reads `t >= instant` with no slack
+    const after = (x: number, reached = 1e-9) => { if (x - t > reached && x < next) next = x; };
+    if (st) {
+      const e = st.spec.engine;
+      const burning = st.ignited && !st.cutoff && !st.burnedOut;
+      if (burning) after(st.startTime + engineStartupS(e));
+      if (this.coreTailingOff(st, t)) after(st.cutoffTime + TAILOFF_SPAN * engineTailoffS(e));
+      for (const b of st.boosters) {
+        if (!b.attached || !b.ignited) continue;
+        const be = b.spec.engine;
+        if (b.burnedOut) {
+          if (this.boosterTailingOff(b, t)) after(b.burnoutTime + TAILOFF_SPAN * engineTailoffS(be));
+          continue;
+        }
+        after(b.startTime + engineStartupS(be));
+        // the ramp's end (its start is `nextPlannedChange`'s), on the group's command clock
+        for (const step of b.spec.thrustSteps ?? []) {
+          if (step.level > 0 && step.t + THRUST_STEP_RAMP_S > b.commandClock) after(t + (step.t + THRUST_STEP_RAMP_S - b.commandClock));
+        }
+      }
+      const hot = this.hotStage();
+      if (hot && !hot.cutoff && !hot.burnedOut) after(hot.startTime + engineStartupS(hot.spec.engine));
+      if (burning) {
+        const events = st.spec.engineEvents ?? [], drops = st.spec.jettisons ?? [];
+        const doneEvents = st.engineEventsDone ?? 0, doneDrops = st.jettisonsDone ?? 0;
+        if (doneEvents < events.length) after(st.ignitionTime + events[doneEvents].t);
+        if (doneDrops < drops.length) after(st.ignitionTime + drops[doneDrops].t);
+        if (st.spec.throttleWithBoosters !== undefined && st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) {
+          after(st.ignitionTime + THROTTLE_WITH_BOOSTERS_AFTER_S);
+        }
+      }
+    }
+    // a fairing that goes on the clock or on a stage's ignition (the placard's own crossings are the flight's, `Staging.fairingGap`)
+    const f = this.spec.fairing;
+    if (this.fairingAttached && f) {
+      if (f.sepTime !== undefined) after(f.sepTime, 0);
+      else if (f.sepAfterIgnition) {
+        const ruleStage = this.stages.find((x) => x.spec.id === f.sepAfterIgnition!.stage);
+        if (ruleStage?.ignited) after(ruleStage.ignitionTime + f.sepAfterIgnition.delay, 0);
+      }
+    }
+    return next;
+  }
+
   /** The stage's core was shut down (or ran dry) and is still tailing off at `t`. */
   coreTailingOff(st: StageState, t: number): boolean {
     return st.ignited && (st.cutoff || st.burnedOut) && st.stopLevel > 0 && st.engineFraction > 0
@@ -789,6 +850,15 @@ export class VehicleModel {
    */
   static tailoffReserve(e: EngineSpec, flow: number): number {
     return flow * engineTailoffS(e) * (1 - Math.exp(-TAILOFF_SPAN));
+  }
+
+  /**
+   * The depletion sensor: the usable propellant is at the tail-off reserve, or within `flow × 1e-6` s of it. The slack is
+   * the one the six-DOF's split at the propellant boundary uses (`Simulation.stepFlight`), so that a step landed on the
+   * boundary trips the sensor and is not missed by the rounding of the landing (plan S20-WL, group (k), U).
+   */
+  private static depleted(usable: number, e: EngineSpec, flow: number): boolean {
+    return usable <= VehicleModel.tailoffReserve(e, flow) + flow * 1e-6;
   }
 
   /**
@@ -849,7 +919,7 @@ export class VehicleModel {
     const n = VehicleModel.enginesRunning(st);
     if (throttleCmd > 0 && st.ignited && !st.cutoff && !st.burnedOut && st.engineFraction > 0) {
       let thr = throttleCmd;
-      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime > 20) {
+      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime >= THROTTLE_WITH_BOOSTERS_AFTER_S - 1e-9) {
         thr = Math.min(thr, st.spec.throttleWithBoosters);
       }
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
@@ -871,7 +941,7 @@ export class VehicleModel {
         st.cutoffTime = t + dt;
         st.stopLevel = level;
         res.coreBurnout = true;
-      } else if (this.usablePropellant(st) <= VehicleModel.tailoffReserve(e, flow)) {
+      } else if (VehicleModel.depleted(this.usablePropellant(st), e, flow)) {
         st.propellant = Math.max(st.propellant, st.index === 0 ? this.recoveryReserve * st.spec.propellantMass : 0);
         st.burnedOut = true;
         st.cutoffTime = t + dt;
@@ -910,7 +980,7 @@ export class VehicleModel {
           b.burnoutTime = t + dt;
           b.stopLevel = level;
           res.boosterBurnout.push(b);
-        } else if (this.usableBoosterPropellant(b) <= VehicleModel.tailoffReserve(be, flow)) {
+        } else if (VehicleModel.depleted(this.usableBoosterPropellant(b), be, flow)) {
           b.propellant = Math.max(b.propellant, this.boosterRecoveryReserve * b.spec.propellantMass);
           b.burnedOut = true;
           b.burnoutTime = t + dt;
@@ -934,7 +1004,7 @@ export class VehicleModel {
         hot.level = h.level;
         hot.propellant -= flow * dt;
         hot.commandClock += h.thr * dt;
-        if (this.usablePropellant(hot) <= VehicleModel.tailoffReserve(he, flow)) {
+        if (VehicleModel.depleted(this.usablePropellant(hot), he, flow)) {
           hot.burnedOut = true;
           hot.cutoffTime = t + dt;
           const perLevel = VehicleModel.tailoffReserve(he, nh * engineMassFlow(he));

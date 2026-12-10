@@ -69,7 +69,7 @@ import { ShipDescent } from './sim/ship-descent';
 import { LaunchEscape } from './sim/abort';
 import { Rendezvous, type ToruCommand } from './sim/rendezvous';
 import type { FlightAction } from './sim/actions';
-import { Staging } from './sim/staging';
+import { Staging, type FairingSample } from './sim/staging';
 import { pointMassAcceleration } from './sim/forces';
 import { ApolloFlight } from './sim/apollo';
 import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
@@ -159,7 +159,12 @@ export class Simulation {
   readonly densityFactor?: number;
   readonly rigidRuntime?: RigidRuntime;
   private readonly rigidDt: number;
+  /** RK4 sub-steps of each point-mass step, under the step's held decisions (plan S20-WL, group (k); the six-DOF has its own). */
+  private readonly pointMassSubsteps: number;
   private advanceRemainder = 0;
+  /** The fairing's rule at the last two point-mass step ends, from which `Staging.fairingGap` lands the next on its crossing. */
+  private fairingNow: FairingSample | null = null;
+  private fairingBefore: FairingSample | null = null;
   private readonly aeroEnvelopeEvents = new AeroEnvelopeEvents();
   /** @internal Queued actions (ignition, separations, burns), ordered by time. */
   pending: PendingAction[] = [];
@@ -210,7 +215,7 @@ export class Simulation {
   /** @internal injected failures */
   readonly failures: FailureInjector;
   constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: Omit<RigidRuntimeOptions, 'earth'>; equations?: boolean;
-    dispersion?: FlightDispersion; data?: EarthData; } = {}) {
+    dispersion?: FlightDispersion; data?: EarthData; pointMassSubsteps?: number; } = {}) {
     this.headless = opts.headless ?? false;
     this.recordEquations = opts.equations ?? true;
     // G05: a Monte Carlo run — the vehicle that flies and its air dispersed; the mission is planned on the nominal ones.
@@ -226,6 +231,9 @@ export class Simulation {
     const integrationStepS = opts.rigidDt ?? opts.rigidOptions?.integrationStepS ?? 0.01;
     if (!(integrationStepS > 0 && integrationStepS <= 0.02)) throw new RangeError('Rigid timestep must be in (0, 0.02] s');
     this.rigidDt = 0.01;
+    const substeps = opts.pointMassSubsteps ?? 1;
+    if (!(Number.isInteger(substeps) && substeps >= 1)) throw new RangeError('Point-mass sub-step count must be an integer of at least 1');
+    this.pointMassSubsteps = substeps;
     // S02: a catalogue vehicle, or the custom one the mission carries inline
     const vehicleSpec = missionVehicle(cfgIn);
     if (cfgIn.dynamics) {
@@ -796,6 +804,21 @@ export class Simulation {
     // the regime: a coast or an orbit would otherwise take its whole tail-off
     // in one 10-30 s step.
     if (s.status !== 'prelaunch' && dt > TRANSIENT_DT && this.vehicle.inTransient(s.t)) dt = TRANSIENT_DT;
+    // The point mass ends a step on each change known in advance (the six-DOF's 0.01 s tick lands them): plan S20-WL,
+    // group (k), L. A step then starts on the instant, where the change is acted on.
+    if (!this.rigidRuntime && s.status !== 'prelaunch') {
+      const at = this.vehicle.nextKnownChange(s.t), gap = at - s.t;
+      if (gap > 0 && gap < dt) {
+        dt = gap;
+        // the step ends on the instant, not a rounding short of it (a rule on the clock reads `t >= instant`)
+        for (let n = 0; s.t + dt < at && n < 4; n++) dt += at - (s.t + dt);
+      }
+    }
+    // and on the fairing's rule's next crossing (F), from where its quantities were at the last two step ends
+    if (!this.rigidRuntime && s.liftoff && this.fairingNow && this.fairingBefore && this.fairingNow.t === s.t && this.vehicle.fairingAttached
+      && this.fairingNow.t - this.fairingBefore.t <= 2) {
+      dt = Math.min(dt, this.staging.fairingGap(this.fairingNow, this.fairingBefore));
+    }
     if (this.pending.length > 0) {
       const gap = this.pending[0].t - s.t;
       if (gap > 1e-4 && gap < dt) dt = gap;
@@ -930,7 +953,9 @@ export class Simulation {
     // Held down: the pad carries the whole weight, so the proper acceleration is
     // exactly 1 g until release (the field used to keep its initial value).
     s.gLoad = 1;
-    if (s.t >= 0) {
+    // The release takes the step that lands on the pending `liftoff` action (plan S20-WL, group (k), H): the clock reaches T+0
+    // as -1.9e-14 s, so the test has the nanosecond of slack `processScheduledActions` has for the same action.
+    if (s.t >= -1e-9) {
       // Local gravity at the pad, not standard gravity: G0 is 0.09 % high at
       // Baikonur's radius and the release test is a hold-down release, not a
       // convention (audit item B40(8)). The flight's field at the WGS-84 pad,
@@ -1094,9 +1119,6 @@ export class Simulation {
     // A hot stage lit through the truss holds it too, from its ignition to the
     // separation: the R-7 holds its programmed attitude through staging.
     if (this.rigidRuntime && active && (this.vehicle.coreTailingOff(active, s.t) || this.vehicle.hotStage()) && s.status !== 'descent') dirCmd = s.dir;
-    // slew-limited attitude
-    const slew = slewRate * dt;
-    if (!this.rigidRuntime) s.dir = slerpLimited(s.dir, dirCmd, slew);
     if (this.rigidRuntime?.command.mode === 'manual') throttleCmd = this.rigidRuntime.command.throttle;
     this.rigidLink.applyManualEngineCommand(active, throttleCmd);
 
@@ -1104,36 +1126,45 @@ export class Simulation {
     // Averaged over the step: an engine spinning up or tailing off delivers the
     // same impulse whatever the step length, and `consume` takes the same mean.
     let thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
-    if (this.rigidRuntime && active && thr.burning) {
+    if (active && thr.burning) {
+      // Both models (plan S20-WL, group (k), L; the six-DOF's alone before).
       // Liquid reference profiles: split exactly at the first propellant
       // boundary using the command actually applied in this interval. The
       // boundary is where the depletion sensor shuts the engine down, with
       // its tail-off propellant still aboard.
-      const dt0 = dt;
-      const coreFlow = active.litEngines ? engineMassFlow(active.spec.engine) * VehicleModel.enginesRunning(active) * thr.coreThrottle
-        : engineMassFlow(active.spec.engine) * active.spec.engine.count * active.engineFraction * thr.coreThrottle;
-      if (coreFlow > 0 && !active.cutoff && !active.burnedOut && this.vehicle.usablePropellant(active) > 0) {
-        const left = this.vehicle.usablePropellant(active) - VehicleModel.tailoffReserve(active.spec.engine, coreFlow);
-        // A boundary already reached is the depletion sensor's to act on: never
-        // shrink the step towards it forever.
-        if (left > coreFlow * 1e-6) dt = Math.min(dt, left / coreFlow);
-      }
-      for (const [group, booster] of active.boosters.entries()) {
-        if (!booster.attached || !booster.ignited || booster.burnedOut) continue;
-        const flow = engineMassFlow(booster.spec.engine) * booster.spec.engine.count * (thr.boosterLevels[group] ?? thr.boosterThrottle);
-        if (flow > 0 && this.vehicle.usableBoosterPropellant(booster) > 0) {
-          const left = this.vehicle.usableBoosterPropellant(booster) - VehicleModel.tailoffReserve(booster.spec.engine, flow);
-          if (left > flow * 1e-6) dt = Math.min(dt, left / flow);
+      // The boundary moves with the level the step flies at (the reserve is a tail-off at that flow), and a step longer
+      // than the tanks hold flies a lower level than the shorter one the split leaves: it is split again on the level of
+      // the step it left, until it stands (a step the tanks never limited stands at once).
+      for (let pass = 0; pass < 3; pass++) {
+        const dt0 = dt;
+        const coreFlow = active.litEngines ? engineMassFlow(active.spec.engine) * VehicleModel.enginesRunning(active) * thr.coreThrottle
+          : engineMassFlow(active.spec.engine) * active.spec.engine.count * active.engineFraction * thr.coreThrottle;
+        if (coreFlow > 0 && !active.cutoff && !active.burnedOut && this.vehicle.usablePropellant(active) > 0) {
+          const left = this.vehicle.usablePropellant(active) - VehicleModel.tailoffReserve(active.spec.engine, coreFlow);
+          // A boundary already reached is the depletion sensor's to act on: never
+          // shrink the step towards it forever.
+          if (left > coreFlow * 1e-6) dt = Math.min(dt, left / coreFlow);
         }
+        for (const [group, booster] of active.boosters.entries()) {
+          if (!booster.attached || !booster.ignited || booster.burnedOut) continue;
+          const flow = engineMassFlow(booster.spec.engine) * booster.spec.engine.count * (thr.boosterLevels[group] ?? thr.boosterThrottle);
+          if (flow > 0 && this.vehicle.usableBoosterPropellant(booster) > 0) {
+            const left = this.vehicle.usableBoosterPropellant(booster) - VehicleModel.tailoffReserve(booster.spec.engine, flow);
+            if (left > flow * 1e-6) dt = Math.min(dt, left / flow);
+          }
+        }
+        const hot = this.vehicle.hotStage();
+        if (hot && thr.hotLevel !== undefined && !hot.cutoff && !hot.burnedOut) {
+          const flow = engineMassFlow(hot.spec.engine) * VehicleModel.enginesRunning(hot) * Math.min(1, thr.hotLevel);
+          const left = this.vehicle.usablePropellant(hot) - VehicleModel.tailoffReserve(hot.spec.engine, flow);
+          if (flow > 0 && left > flow * 1e-6) dt = Math.min(dt, left / flow);
+        }
+        if (!(dt < dt0)) break;
+        thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
       }
-      const hot = this.vehicle.hotStage();
-      if (hot && thr.hotLevel !== undefined && !hot.cutoff && !hot.burnedOut) {
-        const flow = engineMassFlow(hot.spec.engine) * VehicleModel.enginesRunning(hot) * Math.min(1, thr.hotLevel);
-        const left = this.vehicle.usablePropellant(hot) - VehicleModel.tailoffReserve(hot.spec.engine, flow);
-        if (flow > 0 && left > flow * 1e-6) dt = Math.min(dt, left / flow);
-      }
-      if (dt < dt0) thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
     }
+    // slew-limited attitude, over the step as flown: the point mass turns by the rate times the step the split left
+    if (!this.rigidRuntime) s.dir = slerpLimited(s.dir, dirCmd, slewRate * dt);
     s.thrust = thr.thrust;
     if (thr.separated) this.reportSeparation(thr.separated);
     s.throttle = thr.burning ? throttleCmd : 0;
@@ -1207,7 +1238,15 @@ export class Simulation {
       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
     } else {
       // the point mass flies the flight's field from the pad (plan S20-WL, group (c): a central field before)
-      next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor));
+      const accel = pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor);
+      // each step in `pointMassSubsteps` RK4 sub-steps under the decisions it holds (plan S20-WL, group (k)): the thrust, the
+      // direction and the mass flow are the step's, the field and the air are each sub-step's own; one is a single `rk4Step`
+      if (this.pointMassSubsteps === 1) next = rk4Step(s.t, { r: s.r, v: s.v }, dt, accel);
+      else {
+        const h = dt / this.pointMassSubsteps;
+        next = { r: s.r, v: s.v };
+        for (let i = 0; i < this.pointMassSubsteps; i++) next = rk4Step(s.t + i * h, next, h, accel);
+      }
       // an aimed burn counts the impulse it has delivered along its direction, as six-DOF does (`BurnSequencer.rigidTransfer`;
       // plan S20-WL, group (c), from the parked re-baseline's 73bf55e)
       if (s.status === 'burn') this.burns.accountDeliveredDv(scale(s.dir, thrustAccel), thr.burning, dt);
@@ -1288,7 +1327,9 @@ export class Simulation {
 
     // --- propellant & staging
     const stepStartTime = s.t;
-    if (this.rigidRuntime) { s.r = next.r; s.v = next.v; s.t += dt; }
+    // the clock is the step's end for `consume` and the staging handlers, in both models (plan S20-WL, group (k), S): a
+    // separation is timed from the burnout step's end, as the six-DOF's was
+    s.r = next.r; s.v = next.v; s.t += dt;
     if (thr.burning) {
       const res = this.vehicle.consume(stepStartTime, throttleCmd, dt);
       // the stage above lights through the truss at the end of this step (`StageSpec.hotStage`)
@@ -1302,7 +1343,6 @@ export class Simulation {
         this.staging.onCoreBurnout(active, end.r, tail > 0 ? addScaled(end.v, end.dir, tail) : end.v);
       }
     }
-    if (!this.rigidRuntime) { s.r = next.r; s.v = next.v; s.t += dt; }
     s.mass = this.vehicle.totalMass();
 
     this.ascent.reportMaxQ(q);
@@ -1313,7 +1353,21 @@ export class Simulation {
     if (this.ascent.checkStructural(q)) return dt;
     if (this.checkShellLoads()) return dt;
     if (this.checkAeroBreakup(q)) return dt;
-    this.staging.checkFairing(alt, q, atm.rho, vAirMag);
+    // The fairing's rule is judged on the step's end state, in the terms the step gives the air (plan S20-WL, group (k), F):
+    // the height `earth.height`, ρ = `earth.density` times the density factor, q = ½ρv² and the air speed from the
+    // function the step start reads (the six-DOF's with its wind; the point mass's v − ω×r).
+    if (this.vehicleSpec.fairing && s.liftoff && this.vehicle.fairingAttached) {
+      const altEnd = this.earth.height(s.t, s.r);
+      const airEnd = this.earth.density(s.t, s.r);
+      const rhoEnd = this.densityFactor === undefined ? airEnd : airEnd * this.densityFactor;
+      const airspeedEnd = norm(this.rigidRuntime ? this.rigidRuntime.airVelocity(s, s.t) : sub(s.v, cross(omega, s.r)));
+      const qEnd = 0.5 * rhoEnd * airspeedEnd * airspeedEnd;
+      if (!this.rigidRuntime) {
+        this.fairingBefore = this.fairingNow;
+        this.fairingNow = { t: s.t, alt: altEnd, heat: 0.5 * rhoEnd * airspeedEnd ** 3, q: qEnd };
+      }
+      this.staging.checkFairing(altEnd, qEnd, rhoEnd, airspeedEnd);
+    }
 
     // --- mission logic
     const el2 = elementsFromState(s.r, s.v);

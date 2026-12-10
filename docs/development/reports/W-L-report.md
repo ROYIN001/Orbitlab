@@ -1870,3 +1870,106 @@ Carried forward:
 - **For Task 3's reviewer:** rulings 5 and 6, and the picture's files (ruling 9).
 - **For the owner:** ruling 5's choice and ruling 9's look at the picture, with the journeys' result.
 - **For the D-38 table:** ruling 8.
+
+## Task 3 (k)
+
+The step schedule's six defects and the sub-step count (answers 27 (ก) and 28 (ก)). Built on `6c11c4eb` (groups (a) to (j)) in the tree `wl-k`; the check commit `2a836181`'s two files (`tests/astro-wl-steps.test.ts`, `tests/integrator-convergence.test.ts`'s comment) are applied to the tree uncommitted and byte for byte (sha256 `f464e14a…` and `85703b0e…`, as in `k/check-sha.txt`; compared again after the one run that put them aside). No test, fixture or generator was touched or staged; no bound, timeout or assertion changed; nothing skipped; no pinned value, hash or lesson-pack file re-recorded. The work was made in small steps, the site list first, then one defect at a time with `tests/astro-wl-steps.test.ts` and `tests/integrator-convergence.test.ts` run after each (`k/runs/`).
+
+### The sites, listed by grep before any code (tree at `6c11c4eb`; the plan's lines have moved)
+
+| site (old line) | read today | becomes | defect |
+|---|---|---|---|
+| `simulation.ts:212` the constructor's `opts` type, `:225` beside `rigidDt`'s check | no such option | `pointMassSubsteps?: number`; an integer of at least 1 (default 1), else `RangeError`; kept in a `readonly` field | sub-step count |
+| `simulation.ts:1210` (the point-mass branch's `rk4Step`; `:1207` descent and `:1448` the debris step are other branches and stay) | one `rk4Step` over the step | `pointMassSubsteps` RK4 sub-steps over the same step, the acceleration closure built once (the step's held decisions); one sub-step is today's call | sub-step count |
+| `simulation.ts:933` `if (s.t >= 0)` (the hold-down release) | step end must be at or past 0 | past `−1e-9`, the slack `processScheduledActions` already uses for the same action (`:555`, `:558`) | H (shared) |
+| `simulation.ts:1291` and `:1305` (`s.t += dt` before `consume` for the six-DOF only, after the staging handlers for the point mass) | the point mass's clock is the step's start while `consume` and the handlers run | one unconditional advance before `consume`, as the six-DOF's | S |
+| `sim/staging.ts:111` `s.t + delay`, `:255` `s.t + sepDelay`, `:240` `prev.cutoffTime + …` | read the clock the point mass had not yet advanced | **no edit**: they take the advanced clock by S (the plan names them as the sites S reaches) | S |
+| `simulation.ts:798` (`suggestedDt`, after the transient clamp) and `:803-807` (the planned-change clamp) | ends a step on a pending action and on `nextPlannedChange` only | adds, for `!this.rigidRuntime` and not prelaunch, a clamp on `VehicleModel.nextKnownChange` (the list of the events case) and on the fairing's next crossing | L, F |
+| `vehicle.ts:757` `nextPlannedChange` | thrust steps, commanded cut-off, hot light | stays; a new `nextKnownChange(t)` beside it adds start-up ends, tail-off ends, thrust-ramp ends, engine events, jettisons, the strap-on throttle step and the timed fairing | L |
+| `simulation.ts:1107` `if (this.rigidRuntime && active && thr.burning)` (the split at the propellant boundary) | six-DOF only | `active && thr.burning`, both models; for the point mass the slew limit (`:1173`) is applied after it, over the step the split left | L |
+| `simulation.ts:1316` `checkFairing(alt, q, atm.rho, vAirMag)` | the step-start height, q, ρ and air speed | the step's end state: `earth.height`, `earth.density` times the density factor, ½ρv², and the air speed from `airVelocity` (six-DOF) or `v − ω×r` (point mass); the end state is kept for the next step's prediction | F (shared) |
+| `sim/staging.ts:280` `fairingReleased` (the rule) and `:366` `checkFairing` | the rule and its action | the rule stays as it is; a new `fairingGaps` beside it predicts the crossings of its four conditions from two end states, for the point mass's steps to end on | F |
+| `vehicle.ts:647` (`thrust`) and `:852` (`consume`) `tSince > 20` | the throttle step applies one step after a landed 20 s | `>= 20 − 1e-9` at both | V (shared) |
+| `vehicle.ts:874` (core), `:913` (strap-on), `:937` (hot stage) `usablePropellant <= tailoffReserve(…)` | the sensor trips at or below the reserve | at or below the reserve plus `flow × 1e-6`, the slack the split uses (`simulation.ts:1118`, `:1127`, `:1133`) | U (shared) |
+| `vehicle.ts:869` (the commanded cut-off's own `> reserve`) | commanded cut-off with propellant above the reserve | **unsure, left as it is** (a margin of `flow × 1e-6` where the two branches both read true; the first wins; no flight reaches it) | U |
+
+Not changed, though read: `simulation.ts:1207` (descent), `:1448` (debris), `stepOrbit`, the coasts (`propagateCoast`), `rigid/runtime.ts:593` (the six-DOF's own sub-steps), `sim/apollo.ts:399` (its own reserve arithmetic).
+
+**The order, stated:** (1) the sub-step count (independent of the rest; it turns the sub-step case's refusals and its k = 1 against 64 green or not); (2) U; (3) V; (4) H; (5) S; (6) L, in two parts (the depletion split, then `nextKnownChange`); (7) F, in two parts (the end state's judging, then the crossings). Each followed by the two files.
+
+**What was found that the plan does not say (sites the table does not carry).** The depletion split, now flown by the point mass, is split again on the level of the step it left (up to three passes; a step the tanks never limited stands at once, so the six-DOF's 0.01 s steps are bit for bit what they were): the reserve is a tail-off at the step's flow, and a 0.25 s step that runs the tanks short flies a lower level than the shorter step the split leaves, which put Apollo 11's S-II 5.2e-4 s late (E2, E3). The point mass's slew limit is applied over the step the split left (it was applied over the step asked for). The landed instant is rounded up to the instant itself (`s.t + dt >= instant`), and a fairing's clock instant is ahead until `t` is at it, since its rule reads `t >= instant` with no slack. These are mine to explain, not the plan's; each is a few lines in `simulation.ts` and `vehicle.ts`.
+
+### Each defect, in the order made, and what it turned green (`k/runs/01…11`; the two files after each)
+
+| step | defect | turns green | figures after the last step |
+|---|---|---|---|
+| 1 | sub-step count | the sub-step case: seven `RangeError`s, k = 1 against 64 at T+500 s on three rows, its bounds | k = 1 within 2.5 mm, k = 8 within 0.093 mm of k = 64 (bounds 5 cm, 2 mm); k = 1 at T+500 s at least 4.4e-4 m (bound 1e-6 m) |
+| 2 | U | E6 (three vehicles) | trips in the step |
+| 3 | V | E1b on Falcon Heavy | 1.8e-14 s |
+| 4 | H | E4 on the five liquid-first rows, own step and k = 2, 4 | evt.liftoff at −1.9e-14, −5.1e-16, −4.7e-15 s |
+| 5 | S | nothing alone: the cut-off event stamps move to the step end (E2 7.7e-2 → 2.2e-3 s on Falcon 9) | |
+| 6a | L, the split (second pass included) | E2 and E3 on all seven rows (with S) | E2 exactly 0, E3 ≤ 1.1e-13 s |
+| 6b | L, known instants | E1 and E1b on all rows but Soyuz's timed fairing; then rounded up: Soyuz | E1 ≤ 3.4e-12 s (Apollo), E1b ≤ 3.4e-12 s |
+| 7a | F, judged on the end state | nothing alone: E5 stays red (crossing 0.14 s, 0.12 s before the end) | |
+| 7b | F, the landing | E5 on Falcon 9 and Falcon Heavy | the crossing 6.0e-8 s before the jettison step end |
+
+After step 7: `astro-wl-steps.test.ts` 9 of 9; `integrator-convergence.test.ts` the step-halving case still red ("T+500 s, k = 2 to 4 against k = 1 to 2, position"), on the known-failing list, bounds unchanged (Task 4's row).
+
+**What was taken from the scratch (`apply_probe.py`, `scratch-src.diff`) and what was not.** Taken as an idea, written again: the landing on the placard's quantities by a secant on the heat flux's and q's logarithm and on the height (the scratch aimed 1e-7 s past; here each step aims 2 % short until the prediction is within 2e-6 s, then 6e-8 s past, so an error of the secant cannot take the step over the crossing by more than that); the end-state judging; the clock before `consume`; the point mass in the split; the nanosecond of slack of H; the list of instants of L (from the plan's, not the scratch's `__nextKnown`). Not taken: P, D, E, G, Q, X, the diagnostics B, A, R, N, and the scratch's switches and `__probe` plumbing. Not in the scratch: the second pass of the split, the round-up of a landed instant, the fairing's no-slack instant, the slew over the split step.
+
+### Stops
+
+**The group is stopped on three findings; nothing was changed to get past any of them.** Measured one defect at a time on scratch trees (`k/wt-v`, the commit with one defect taken back out; `k/tools/variant.py`).
+
+1. **`design-warnings.test.ts`, "noLiftoff is the flight's `evt.noLiftoff`" still fails** (`soyuz21a` at static T/W 1.00: release T/W 0.0115 apart against 0.01), the case the hand-off of (b) said (k) must turn green. H does what it should: the flight now releases in the replay's own step (−1.9e-14 s; the replay's `end` = 0). The flight's unrounded T/W there is 1.01632 (1.01672 with H taken out, a step later), the replay's 1.00846; logged rounded 1.02. The 0.0079 is mass: `padBurnS: 2` (the R-7's pad run, `simulation.ts:338`, at ignition) takes about 2.4 t from the flight (302,822 kg at release) that `holdDownRelease` (`src/design/warnings.ts`) does not carry (about 305.2 t), 0.8 % of T/W. Falcon 9 (no pad run) agrees to 0.004. H moves the figure by 0.0004. **What would turn it green is not in group (k)'s files and is not a defect of the step schedule.**
+2. **`design-warnings.test.ts`, "fixedThrustOverAccel names exactly the stages the fleet flies over its acceleration limit" fails with the commit and passes at the base** (not in the known-failing file): Falcon Heavy's core peaks at 47.38 m/s² at [161.2279, 161.3279] s against 45 (the bound 45.9), 45.17 at the base. Variants: S, L's known instants, F, U, V, H taken out: 47.38 to 47.40; **L's depletion split taken out: 45.17.** The side boosters' depletion now lands at its instant with its tail-off starting from the full level (`stopLevel = level`); at the base the sensor trips up to a step late with `stopLevel` scaled down to the propellant left, a weaker tail-off. The core, no longer throttled once the boosters are `burnedOut`, goes to 1.0 while they still tail off (boost 0.548 in the step): 17.24 MN over 363.9 t. The model's rule (core unthrottled at the boosters' burnout, the tail-off 0.25 s) is not (k)'s; the static warning does not name the core. The peak was 47.2 at (b)'s hand-off at the same place and ruled for (k) to remove; it is the exactness of L that puts it back.
+3. **A debris outcome changes: `soyuz21a/leo/50`, the fourth of the Blok B/V/G/D boosters** (impact at 492.41 s at the base; alive at the flight's end, 492.609 s, in the tree; the other three impact, 0.45 to 0.5 s later). Variants: **S taken out restores it** (end 492.619, impacts 491.87 to 492.37, all four); L, H, F, U, V taken out do not. S times the separation from the burnout step's end (117.910 s against 117.871 at the base, 117.810 without S): the plan's own E3; the falls are 0.5 s later on the debris's step grid, and the flight ends (at the insertion, 492.6 s) 0.25 s before the last impact. It is a coincidence of the flight's end with a falling piece, not a different fall (the three others impact at 492.36, 491.86, 492.36 s).
+
+### The probe (base and tree, each once in its own scratch worktree; `k/probe-base.json`, `k/probe-tree.json`, `k/probe-compare.txt`; 534 s and 533 s)
+
+- **Gate 21 of 27 and 21 of 27, the same rows; no row flipped.** Statuses unchanged on 27 rows; the verdicts (`acceptanceFailures`) unchanged; hashes moved 27 of 27 (as predicted); no NaN.
+- Point mass, end state, 25 rows in orbit at both (the prediction's insertion figures are not in the output; the end-state ones are): osculating perigee median 31 m, at most 1.08 km (`angaraa5/leo/25`); apogee median 85 m (band 0.48 km), at most 7.13 km (`protonm/gto/50`; band 20.2); node median 0.0010° (band 0.0016°), **at most 0.429° (`angaraa5/leo/25`, band 0.012°; outside it)**; Δv left median 1.0 m/s, at most 37.3 m/s (same row); max-Q median 8.6 Pa, at most 76.7 Pa (same row); end time median 0.16 s, **at most 122.4 s (`electron/leo/50`: its trim burns end at T+13,586 s against 13,708; the same status, the same verdict)**. `angaraa5/leo/25`: the insertion 50 s later (the end 51 s), the parking orbit at 1,032.6 s against 981.4 (V, as predicted: 509 → 812 km on the plan's day).
+- Debris: 158 and 158 pieces; **one outcome changes** (stop 3); 135 impact points, median 710 m, 95th percentile 19.5 km, largest 424 km and −53.7 s (`angaraa5/leo/25`'s URM-2).
+- Placement flights: statuses the same (`coast`, `coast`, `burn`); the recorded series no longer matched at the base in `assessment-flights` (known), the flown series differ from the stored by at most 4.3 m in height, 22 m/s. Lessons: all `orbit`, the verdicts the same; **P1 loses one `evt.burnComplete` in its list (10 → 9 cut-offs, the end 21,464 s earlier on the trim burn, the same target)**: named, not ruled.
+- Apollo 11: 64 event keys, the same; TLI the same; entry interface 0.033 s earlier; the state after the entry interface 146 m apart; the largest event time change 10.2 s.
+- **Six-DOF** (three flights): `falcon9/leo/50`, `ariane64/gto/50`, `vegac/sso/50` all `orbit`, no acceptance failures at both; end times −0.129 s, 0 and 0 s.
+
+### The landings and the other flight files
+
+Not run (the stop; see below).
+
+### The deliberate breaks (`k/runs/brk-*.txt`, each on `k/wt-v`, the three source files written from the tree with one defect out; the tree itself untouched)
+
+| break | red |
+|---|---|
+| S out | E2, E3 on all seven rows (up to 0.22 s) |
+| L out (both parts) | E1, E1b, E2, E3 |
+| L's split out | E2, E3 on all seven |
+| L's known instants out | E1 on six rows, E1b on four |
+| H out | E4 on the five liquid-first rows (0.1 s) |
+| F out (judged on the start; no landing) | E5 on Falcon 9 and Falcon Heavy |
+| F's landing out | E5, the crossing 0.144 s and 0.122 s before the end |
+| U out | E6; E2, E3 on Apollo 11 (1.7e-3 s) |
+| V out | E1b on Falcon Heavy (0.1 s) |
+| sub-step option ignored | the three lower bounds (k = 1 against 64 is 0 m) |
+
+Every defect is seen by at least one statement.
+
+### The sizes (`node scripts/bundle-budget.mjs` on the builds' logs, base and tree built in scratch worktrees; reported, not gated)
+
+`index-*.js` 2,115.0 and 2,115.0 kB, `other chunks` 2,402.4 to 2,405.5 (+3.1), `precache` code 11,349.0 to 11,352.0 (+3.0), `ru-*.js` and `th-*.js` unchanged. The budget is red in the same four groups as at the base.
+
+### The runs (counts)
+
+- `astro-wl-steps` and `integrator-convergence`: 12 passed of 13 (the step-halving case red, known).
+- `design-warnings`, `physics-core`, `fairing-rule`, `engine-transients`, `debris-release`: 64 cases, 60 pass; at the base 61 pass: the new red one is `fixedThrustOverAccel` (stop 2); `noLiftoff` and `physics-core`'s two (Isp list) are the known ones.
+- `npm run typecheck` passes with the two check files in place, and without them (the commit alone; the files restored byte for byte, sha256 compared). `npm run build` passes. `tests/architecture`, `tests/astro-wl-constants`: 11 of 11. `node --test tests/verification/*.test.mjs`: 127 of 127.
+- One run of the two files was killed once (exit 137, `k/runs/11`) while `tsc` ran beside it; a rerun was clean; not reproduced.
+
+### Not run, and not checked
+
+`npm test`, `tests/heavy/`, the fleet suites, `tests/validation/*` and the browser, never, by the brief. **Not run because of the stop:** the recoveries, descents, aborts and debris files (`recovery-*`, `ship-descent`, `rigid-return`, `debris-*`, `launch-abort`, `crew-descent`), the `watch-missions-flights-*` files, and the rest of the files that import the three sources (`ascent`, `explicit-guidance`, `monte-carlo` …): no landing, docking or stage outcome beyond the probe's was checked, and no comparison with the known-failing file beyond the five files above.
+
+### Would have been made otherwise
+
+The fairing's placard landing could be one prediction on the binding crossing, not on each of four (it costs about 15 steps a flight). The second pass of the split could live in `VehicleModel.thrust`, which knows its own tank limit.
