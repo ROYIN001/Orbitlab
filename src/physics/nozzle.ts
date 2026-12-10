@@ -4,8 +4,8 @@
  * separation; vacuum engines lit in the air fly what their nozzle really
  * gives). The law and its data (src/data/nozzles.ts) are held by
  * tests/astro-wl-nozzle.test.ts against an independent evaluation of the
- * published formulas; the flight takes its thrust from `engineThrustAt` from
- * S20-WL's Task 3 (g) on, which wires it in (until then nothing calls it).
+ * published formulas, and tests/nozzle-law.test.ts; the flight takes its
+ * thrust from `engineThrustAt` at every thrust site (S20-WL, Task 3 (g)).
  *
  * ATTACHED FLOW. The vacuum thrust is ṁ·v_e + p_e·A_e. At a level λ — a
  * throttle setting, a solid's thrust profile, the start-up and tail-off — the
@@ -54,13 +54,13 @@
  * sea-level pair gets the least factor on its wall pressure that keeps
  * (λ = 1, p₀) attached (`wallFactor`, 1 for most of the fleet, up to 2.5 for
  * Vulcain 2.1); a vacuum engine, with no sea-level point, gets 1. That the
- * qualified point stays attached for every catalogue engine is checked from
- * Task 3 (g) on, with the ledger's tests/nozzle-law.test.ts.
+ * qualified point stays attached for every catalogue engine is checked by
+ * tests/nozzle-law.test.ts.
  *
  * SIDE LOADS. A separated nozzle sees asymmetric side loads (Schmucker's
  * Part 2). No sourced criterion for when they break an engine is modelled:
  * `nozzleFlow` says whether the flow separates, and the thrust is flown; the
- * flight's report of it (`evt.nozzleSeparation`) arrives with Task 3 (g).
+ * flight reports it (`evt.nozzleSeparation`).
  *
  * DOM-free, SI units.
  */
@@ -268,6 +268,8 @@ function separated(m: NozzleModel, p: number, level: number): { thrust: number; 
  * (throttle × solid profile × start-up or tail-off), N.
  */
 export function engineThrustAt(e: EngineSpec, p: number, level: number): number {
+  // a non-finite pressure or level is a fault upstream, not a thrust: it gives NaN, as the linear law did (the ruling of S20-WL, Task 2's gate)
+  if (!Number.isFinite(p) || !Number.isFinite(level)) return Number.NaN;
   if (!(level > 0)) return 0;
   const fv = e.thrustVac;
   if (!(p > 0)) return level * fv;
@@ -280,6 +282,7 @@ export function engineThrustAt(e: EngineSpec, p: number, level: number): number 
 /** `engineThrustAt` with whether, and where, the flow separates. */
 export function nozzleFlow(e: EngineSpec, p: number, level: number): NozzleFlow {
   const m = nozzleModel(e);
+  if (!Number.isFinite(p) || !Number.isFinite(level)) return { thrust: Number.NaN, separated: false, separationAreaRatio: m.expansionRatio };
   if (!(level > 0)) return { thrust: 0, separated: false, separationAreaRatio: m.expansionRatio };
   if (!(p > 0) || !(m.exitArea > 0)) return { thrust: level * e.thrustVac, separated: false, separationAreaRatio: m.expansionRatio };
   const sep = separated(m, p, level);

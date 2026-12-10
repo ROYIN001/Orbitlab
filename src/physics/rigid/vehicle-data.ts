@@ -354,7 +354,7 @@ const rotateX = (p: Vec3, angle: number): Vec3 => v3(p.x,
  * Soyuz vernier thrust partitions the existing cluster budget; it is not added.
  *
  * The chambers' `thrustFraction`s are shares of ONE engine's thrust (the mass
- * model multiplies them by `engineThrust`, which is per engine), so they add up
+ * model multiplies them by `engineThrustAt`, which is per engine), so they add up
  * to `engine.count`. The Falcon and R-7 branches are written for the
  * catalogue's counts (nine Merlins; one RD-107/108/0110 cluster). Any other
  * count, and any stage with several engines and no steering entry of its own —

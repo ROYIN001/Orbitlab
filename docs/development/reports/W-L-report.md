@@ -1217,3 +1217,192 @@ Carried forward:
 - **Wording for the owner:** ruling 5's note.
 - **For (h):** ruling 7.
 
+
+## Task 3 (g)
+
+The thrust law and the exits: one law, `engineThrustAt(e, p, level)` (`src/physics/nozzle.ts`), at every thrust site of inventory §1.4, in place of today's linear law times the throttle. Built on `0b1c1871` (groups (a) to (f)); the check commit `e9d51e23` (ten files) is applied and not touched (`sha256` of the ten recorded before the first edit and compared after every run: identical). Ported as new code from the ledger's `c6191ee` (the sites, the Build, the warning), `169b687` and `11b0cbb` (already in the tree with Task 2's modules, the data), `93423a5` and `7d5ef17` (the texts); `c6191ee`'s patch was applied with a three-way merge and the six conflicts (imports and the `th.ts` neighbours) resolved by hand against this tree's `earth`, `groundPointEci` and `stillAirVelocity`.
+
+**Stopped.** No prediction for this group; its figures are below, in full. One row's outcome changes: **`angaraa5/leo/50` (an excluded row, already `failed` at the base) breaks up at T+192.0 s instead of T+291.4 s, before the strap-ons separate, so its four debris pieces no longer exist.** Measured one site at a time (below): the cause is the core's steady-thrust line in `VehicleModel.thrust`, RD-191 throttled in the air. Nothing was changed to get past it; the commit is the law at every site, as the brief asks. Also reported: one assertion outside the eleven marked ones and outside the known-failing file (`physics-core` "records how far each ground-lit engine is from its quoted sea-level Isp", a consequence of Raptor 2's catalogue value), and one i18n count case.
+
+### The sites, listed before the code (by grep at `0b1c1871`), and what each became
+
+`git grep -n "thrustSL\|thrustVac\|engineThrust\|P0"` over `src/` (154 lines, kept as `g/thrust-grep-before.txt`), read line by line.
+
+| Site (base lines) | Was | Became |
+|---|---|---|
+| `physics/vehicle.ts:215-223` `engineThrustSL`, `engineThrust` | `e.vacuumOnly ? thrustVac : thrustSL`; `F_vac − (F_vac − F_SL)·min(1, p/P0)` | `engineThrustSL(e) = engineThrustAt(e, P0, 1)`; `engineThrust` removed (the plan's "Deletions"); `engineThrustAt` and `nozzleFlow` imported, `engineThrustAt` re-exported |
+| `vehicle.ts:251-255` `engineIsp(e, p)` | `engineThrust(e, p)/(G0·ṁ)` | `engineIsp(e, p, level = 1)` = `engineThrustAt(e, p, level)/(G0·ṁ·level)`; NaN for a non-finite `p` or `level` |
+| `vehicle.ts:620-667` core, core tail-off, boosters, tail-off, hot stage | `n·engineThrust(e, p)·level` | `n·nozzleFlow(e, p, level).thrust` (steady), `n·engineThrustAt(e, p, level)` (tail-off); the steady flow with separated flow and past start-up is returned in `ThrustResult.separated` |
+| `vehicle.ts:794` `tailoffDeltaV` | `engineThrust(e, p)·level·τ·fraction` | `tailoffImpulse(e, p, level, τ, from)`: closed form in vacuum, Simpson (24 intervals) in air, the law not being linear in the level |
+| `vehicle.ts:1187`, `:1190` `liftoffThrust` | `engineThrustSL(·)·solidProfile(0)` | `engineThrustAt(·, P0, solidProfile(0))` (the profile is a level through the law) |
+| `vehicle.ts` (new) | | `SeparatedEngine`, `ThrustResult.separated`, `tailoffImpulse` |
+| `physics/simulation.ts:1200-1206` (EOM record) | `runningEngines(...)` | `runningEngines(..., atm.p)`; `EomRecord.separated`; `reportSeparation` (event `evt.nozzleSeparation`, `warn`, once per group and flight) called after both thrust calls of the pre-launch and the flight step |
+| `physics/eom.ts:61-85` `engineExitArea`, `runningEngines` | `(F_vac − F_SL)/P0` times the level | `engineExitArea` from `nozzle.ts` (re-exported), the whole exit area of an engine once it runs; the engines it really runs (`litEngines`); `separated` |
+| `sim/ship-descent.ts:303`, `:404` | `engineThrust(e, p)`·`LANDING_PLAN_LEVEL`; `need/(engines·perEngine)` | `engineThrustAt(e, p, LANDING_PLAN_LEVEL)`; the least thrust at `minThrottle` through the law; the level that gives the thrust asked for is `engineLevelFor` |
+| `rigid/debris-runtime.ts:265, 280, 352, 358, 508, 582, 599` (now `:278-293, :365-371, :500, :521-531, :595, :612`) | `engineThrust(stage.engine, p)·health` and `thrust/setThrust` as a ratio | `engineThrustAt(·, p, 1)` or at the level; the throttle that gives a thrust is `engineLevelFor`; `hoverSet` compares with the thrust at `minThrottle`; `rc.thrustSL` is the law at P0 and the throttle |
+| `rigid/mass.ts:355, :371, :451` | `engineThrust(·, p)·throttle` | `engineThrustAt(·, p, throttle)` |
+| `sim/return-guidance.ts:202, :213, :239` | inline `thrustVac − (thrustVac − thrustSL)·p` on `EntryBurnModel`/`LandingBurnModel` | the models carry `engine` (and `count`); thrust is `engineThrustAt`; `landingEngineCount(engineThrustSL(·), …)`; the landing level is `engineLevelFor` |
+| `sim/debris.ts:429, :520, :771` (now `:452, :544, :786-808`) | inline `rc.thrustVac − (rc.thrustVac − rc.thrustSL)·pressure` | `recoveryThrust`, `recoveryLevel` (`rc.engines` × the law for `rc.engine`); `setRecoveryEngines` stores the count; `entryEngineCount`, `landingEngineCount` on `engineThrustSL(e)`; `Debris.recovery.engines` (`sim/types.ts`) |
+| `dispersion.ts:144` | `thrustSL·f`, `thrustVac·f` | `thrustVac·f` and `thrustSL + (f − 1)·thrustVac`: the thrust factor moves the same newtons at sea level, the exit area `(F_vac − F_SL)/P0` the law reads is kept |
+| `design/budget.ts:218` | `engineThrust(e, 0)·profile` | `engineThrustAt(e, 0, profile)` |
+| `design/test-stand.ts:193` | `engineThrust(engine, p)·level` | `engineThrustAt(engine, p, level)`; `engineIsp(engine, p, level)`; `StandRun.separatedAt`; the comparison of a throttled engine's Isp in air is not made |
+| `design/static-fire.ts:73`, `:118` | refusal `'vacuumOnlyAtPressure'` | removed: a vacuum engine fires in air with what its nozzle gives; `'solidShutdown'` stays |
+| `ui/equations-model.ts:138-140` | `thrust = vac − p·Ae` checked; note `eq.note.vacuumOnly` | the check is skipped with `eq.note.separated` when the flow separates; `eq.note.noExitArea` where there is no exit area |
+| `data/parts.ts:545` | Raptor 2 `thrustSL: 2300 * kN` | `2364166.0586573533` (see Raptor 2) |
+| **Not named by the plan, changed (forced or ported):** `design/build-tour.ts:26, :101` (`engineThrustSL` → `engineThrustAt(e, P0, profile)`), `design/warnings.ts` and `design/warning-text.ts` (`vacuumEngineInAir`), `ui/build/stand-panel.ts` (the refusal box and the separated note), the three `src/i18n/*.ts`, `physics/nozzle.ts` (the non-finite rule and three comments that said "until (g) nothing calls it"), and two comments that named the removed function (`data/parts.ts:225`, `rigid/vehicle-data.ts:357`) | | |
+| **Read and left as they are (vacuum figures, not the law):** `design/warnings.ts:270, :296` (acceleration at `thrustVac`), `sim/burns.ts:437`, `sim/apollo.ts` (`thrustVac` of the injection and the mixture shift), `sim/staging.ts:182`, `explicit-guidance.ts:89`, `mission.ts:1067`, `vehicle.ts:1139`, `simulation.ts:486, :736` (vacuum thrust figures of the planner and the events), `design/sizing.ts:240` (`engineThrustSL`, now the law at P0), `config/vehicle-spec.ts` (validation of the pair), `render/plume.ts` (a pressure ratio for the picture, not a thrust), `ui/build/part-card.ts` (shows the catalogue) | | |
+
+No site is unsure.
+
+### What was taken from each ledger commit, and what was not
+
+- `c6191ee`, its `src/` files except `nozzle.ts` and `data/nozzles.ts` (Task 2's): all of them, as above. Not taken: its tests (the check commit's). The `evt.nozzleSeparation` event, ported with the simulation, adds a `warn` event to a flight whose engine runs separated at a steady level; RD-191 on Angara-A5's core reports it at T+17.6 s, 0.6 km (the probe's rows show it in `events`).
+- `169b687`, `11b0cbb`: already in the tree (Task 2), unchanged here but for the NaN rule.
+- `93423a5`, `7d5ef17`: the texts, taken as they are (the table below).
+- Changed against the ledger: Raptor 2's thrust (below), and `engineThrustAt` and `nozzleFlow` return NaN for a non-finite `p` or `level` (the ruling at Task 2's gate; the ledger's law gave 0 for a NaN level and the vacuum thrust for a NaN pressure).
+
+**The non-finite rule's case:** the check commit has no case for it (`grep -in "nan\|finite" tests/nozzle-law.test.ts` finds none for the law), so none is in this commit and I did not write one (a test file is not mine to touch). The change is in `nozzle.ts`; `engineIsp` also gives NaN. For the reference author: a case on `engineThrustAt(e, NaN, 1)`, `(e, 1e5, NaN)`, `(e, Infinity, 1)`, `(e, 1e5, Infinity)` giving NaN.
+
+### Raptor 2
+
+Exit area 1.9740 m² (the pair, 2,500 − 2,300 kN over 101,325 Pa) → 1.34058 m² (FAA, 25.718 in radius). Sea-level thrust `F_vac − p₀·A_e` = 2,500,000 − 101,325 × 1.3405768 = **2,364,166.0587 N**, written to the double the law gives (`thrustSL: 2364166.0586573533`, `parts.ts`): the plan's 2,364,166 N rounded to the newton would fail `design-static-fire`'s steady-state case, which asks `count × thrustSL` to be the stand's thrust exactly (`toBe`; Starship Super Heavy 33 engines: 78,017,479.94 against 78,017,478). The delivered sea-level Isp is 328.1 s against the quoted 327 s (0.3 %): Raptor 2 leaves the list of engines more than 2 % off (`design-static-fire` takes it as the check commit says), and **so `physics-core` "records how far each ground-lit engine is from its quoted sea-level Isp" fails** (`['Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']` against its `['Raptor 2 2.4 %', …]`): an assertion the check commit did not mark among its eleven; it is a twelfth row of Task 4's table, `physics-core.test.ts` being on the expected-to-move list. Starship's fleet row moves (below). F-1 and Vulcain 2.1 keep their pair-implied exit areas, `NOZZLE_SOURCES` says why (no primary size found), as before.
+
+### Wording for the owner
+
+All of it the ledger's (`93423a5`, `7d5ef17`), none of it changed by me; text not listed is not changed. A removed key has no "after"; a new key has no "before". (Six keys are new, three removed; the key count of each language is +3.)
+
+| Key | Lang | Before | After |
+|---|---|---|---|
+| `evt.nozzleSeparation` | en | (none) | "Nozzle flow separation: {engine} ({stage}) at area ratio {at} of {eps}, {alt} km up" |
+| `evt.nozzleSeparation` | th | (none) | "การไหลแยกตัวในหัวฉีด: {engine} ({stage}) ที่อัตราส่วนพื้นที่ {at} จาก {eps} สูง {alt} กม." |
+| `evt.nozzleSeparation` | ru | (none) | "Отрыв потока в сопле: {engine} ({stage}), степень расширения {at} из {eps}, высота {alt} км" |
+| `tl.evt.nozzleSeparation` | en | (none) | "Nozzle flow separation" |
+| `tl.evt.nozzleSeparation` | th | (none) | "การไหลแยกตัวในหัวฉีด" |
+| `tl.evt.nozzleSeparation` | ru | (none) | "Отрыв потока в сопле" |
+| `build.warn.vacuumEngineInAir` | en | (none) | "A vacuum engine is lit in the air: below about {h} its flow separates inside the nozzle, giving {sl} of its {vac} at sea level, with side loads it is not built for." |
+| `build.warn.vacuumEngineInAir` | th | (none) | "มีเครื่องยนต์สำหรับสุญญากาศถูกจุดในอากาศ ต่ำกว่าราว {h} การไหลแยกตัวในหัวฉีด ที่ระดับน้ำทะเลได้ {sl} จาก {vac} และมีแรงด้านข้างที่หัวฉีดไม่ได้ออกแบบมารับ" |
+| `build.warn.vacuumEngineInAir` | ru | (none) | "В воздухе включается высотный двигатель: ниже примерно {h} поток отрывается внутри сопла, у земли он даёт {sl} из {vac}, с боковыми нагрузками, на которые не рассчитан." |
+| `build.warn.vacuumEngineOnPad` | en | "A vacuum engine is lit on the pad. Its nozzle is made for the near-vacuum high up and cannot work in the thick air at sea level: give it an engine made for the pad." | "A vacuum engine is lit on the pad: at sea level its flow separates in the bell, and the side loads would break a real nozzle. Use an engine made for the pad." |
+| `build.warn.vacuumEngineOnPad` | th | "มีเครื่องยนต์สำหรับสุญญากาศถูกจุดบนฐานปล่อย หัวฉีดของเครื่องยนต์นี้ออกแบบมาสำหรับที่สูงซึ่งแทบไม่มีอากาศ จึงทำงานในอากาศหนาแน่นที่ระดับน้ำทะเลไม่ได้ ให้ใช้เครื่องยนต์ที่ออกแบบมาสำหรับจุดบนฐานปล่อย" | "มีเครื่องยนต์สำหรับสุญญากาศถูกจุดบนฐานปล่อย ที่ระดับน้ำทะเลการไหลในหัวฉีดจะแยกตัวจากผนัง และแรงด้านข้างจะทำให้หัวฉีดจริงเสียหาย ให้ใช้เครื่องยนต์ที่ออกแบบมาสำหรับจุดบนฐานปล่อย" |
+| `build.warn.vacuumEngineOnPad` | ru | "На старте включается высотный двигатель. Его сопло рассчитано на почти пустое пространство наверху и не может работать в плотном воздухе у земли: поставьте двигатель, предназначенный для старта." | "На старте включается высотный двигатель: у земли поток в его сопле отрывается от стенок, и боковые нагрузки разрушили бы настоящее сопло. Поставьте двигатель для старта." |
+| `build.refuse.vacuumEngineOnPad` | en | "A vacuum engine cannot be lit on the pad: its nozzle only works high above the air. The first stage and the strap-ons need engines made for sea level." | "A vacuum engine cannot be lit on the pad: at sea level its flow separates in the bell and the side loads would break it. The first stage and strap-ons need sea-level engines." |
+| `build.refuse.vacuumEngineOnPad` | th | "เครื่องยนต์สำหรับสุญญากาศจุดบนฐานปล่อยไม่ได้ เพราะหัวฉีดทำงานได้เฉพาะที่สูงเหนือชั้นบรรยากาศ ท่อนแรกและบูสเตอร์ต้องใช้เครื่องยนต์สำหรับระดับน้ำทะเล" | "เครื่องยนต์สำหรับสุญญากาศจุดบนฐานปล่อยไม่ได้ ที่ระดับน้ำทะเลการไหลในหัวฉีดจะแยกตัว และแรงด้านข้างจะทำให้หัวฉีดเสียหาย ท่อนแรกและบูสเตอร์ต้องใช้เครื่องยนต์สำหรับระดับน้ำทะเล" |
+| `build.refuse.vacuumEngineOnPad` | ru | "Высотный двигатель нельзя включать на старте: его сопло работает только высоко над атмосферой. Первой ступени и боковым блокам нужны двигатели для работы у земли." | "Высотный двигатель нельзя включать на старте: у земли поток в сопле отрывается, и боковые нагрузки разрушили бы его. Первой ступени и боковым блокам нужны двигатели для работы у земли." |
+| `build.eng.stand.note.pad` | en | "Nobody publishes figures at this pressure: the model scales the thrust between the sea-level and vacuum figures in proportion to the air pressure, and the mass flow stays the same." | "Nobody publishes figures at this pressure: the model takes the air pressure times the exit area off the vacuum thrust; the mass flow stays the same." |
+| `build.eng.stand.note.pad` | th | "ไม่มีใครเผยแพร่ค่าที่ความดันนี้ แบบจำลองปรับแรงขับระหว่างค่าที่ระดับน้ำทะเลกับค่าในสุญญากาศตามสัดส่วนความดันอากาศ ส่วนอัตราการไหลของมวลคงเดิม" | "ไม่มีใครเผยแพร่ค่าที่ความดันนี้ แบบจำลองหักความดันอากาศคูณพื้นที่ปากท่อออกจากแรงขับในสุญญากาศ อัตราการไหลของมวลคงเดิม" |
+| `build.eng.stand.note.pad` | ru | "При таком давлении характеристик никто не публикует: модель берёт тягу между значениями у земли и в пустоте пропорционально давлению воздуха, а массовый расход не меняется." | "При таком давлении характеристик не публикуют: модель вычитает из пустотной тяги давление воздуха, умноженное на площадь среза; расход не меняется." |
+| `build.eng.stand.note.throttled` | en | "The stand fired at {p} % throttle, so its thrust is not set against the full-thrust figures; its Isp is, because the model's Isp does not change with the throttle." | "Fired at {p} % throttle: its thrust is not set against the full-thrust figures, nor, in air, its Isp (the air pushes on the exit with the same force at any throttle). In vacuum the Isp does not change with the throttle." |
+| `build.eng.stand.note.throttled` | th | "แท่นจุดทดสอบที่ระดับแรงขับ {p} % จึงไม่นำแรงขับไปเทียบกับค่าที่แรงขับเต็มที่ แต่เทียบแรงดลจำเพาะได้ เพราะในแบบจำลองแรงดลจำเพาะไม่เปลี่ยนตามระดับแรงขับ" | "จุดที่แรงขับ {p} % จึงไม่เทียบแรงขับกับค่าที่แรงขับเต็มที่ และในอากาศไม่เทียบแรงดลจำเพาะด้วย (อากาศกดปากท่อด้วยแรงเท่ากันทุกระดับแรงขับ) ในสุญญากาศแรงดลจำเพาะไม่เปลี่ยนตามแรงขับ" |
+| `build.eng.stand.note.throttled` | ru | "Стенд работал на {p} % тяги, поэтому его тяга не сравнивается с характеристиками на полной тяге; удельный импульс сравнивается, потому что в модели он от уровня тяги не зависит." | "Тяга {p} %: тяга не сравнивается с полной, а в воздухе и удельный импульс (воздух давит на срез с той же силой при любой тяге). В пустоте удельный импульс от тяги не зависит." |
+| `build.eng.stand.note.vacuumOnly` | en | "A vacuum engine's sea-level figures in the data are placeholders, not measurements, and the model never uses them." | "A vacuum engine's sea-level figures in the data are placeholders the model never uses: in air it gives what its nozzle really gives there." |
+| `build.eng.stand.note.vacuumOnly` | th | "ค่าที่ระดับน้ำทะเลของเครื่องยนต์สำหรับสุญญากาศในข้อมูลเป็นเพียงค่าสมมุติ ไม่ใช่ค่าวัด และแบบจำลองไม่เคยนำไปใช้" | "ค่าที่ระดับน้ำทะเลของเครื่องยนต์สำหรับสุญญากาศเป็นค่าสมมุติที่แบบจำลองไม่ใช้ เมื่อจุดในอากาศจะได้แรงขับเท่าที่หัวฉีดให้ได้จริง" |
+| `build.eng.stand.note.vacuumOnly` | ru | "Значения у земли для высотного двигателя в данных — заглушки, а не измерения, и модель их никогда не использует." | "Значения у земли для высотного двигателя — заглушки, модель их не использует: в воздухе он даёт то, что там действительно даёт его сопло." |
+| `build.eng.stand.note.separated` | en | (none) | "Here the flow leaves the nozzle wall at area ratio {at} of {eps}: the bell beyond feels the outside air, which gives more thrust than a full nozzle. The side loads a real nozzle takes this way are not modelled." |
+| `build.eng.stand.note.separated` | th | (none) | "ที่นี่การไหลแยกตัวจากผนังที่อัตราส่วนพื้นที่ {at} จาก {eps} หัวฉีดส่วนที่เลยไปรับอากาศภายนอก แรงขับจึงมากกว่าตอนไหลเต็มหัวฉีด แบบจำลองไม่ได้คิดแรงด้านข้างที่หัวฉีดจริงรับในสภาพนี้" |
+| `build.eng.stand.note.separated` | ru | (none) | "Здесь поток отрывается от стенки при степени расширения {at} из {eps}: дальше на раструб действует наружный воздух, и тяга больше, чем у полного сопла. Боковые нагрузки настоящего сопла на таком режиме не моделируются." |
+| `build.eng.stand.refuse.vacuumOnly` | en | "{engine} is a vacuum engine. Its nozzle is built for the near-vacuum of space and would not run full in air, so no sea-level figure is published for it and the model has none to fire it with: in air it would report its full vacuum thrust, which is wrong. It fires in the vacuum chamber only." | (none) |
+| `build.eng.stand.refuse.vacuumOnly` | th | "{engine} เป็นเครื่องยนต์สำหรับสุญญากาศ หัวฉีดออกแบบมาสำหรับสภาพเกือบสุญญากาศในอวกาศ และจะทำงานได้ไม่เต็มที่ในอากาศ จึงไม่มีการเผยแพร่ค่าที่ระดับน้ำทะเล และแบบจำลองก็ไม่มีค่าให้ใช้ ถ้าจุดในอากาศ แบบจำลองจะรายงานแรงขับสุญญากาศเต็มที่ ซึ่งผิด จึงจุดทดสอบได้ในห้องสุญญากาศเท่านั้น" | (none) |
+| `build.eng.stand.refuse.vacuumOnly` | ru | "{engine} — высотный двигатель. Его сопло рассчитано на почти полную пустоту космоса и в воздухе не работало бы на расчётном режиме, поэтому характеристик у земли для него не публикуют и в модели их нет: в воздухе она показала бы полную пустотную тягу, а это неверно. Его испытывают только в барокамере." | (none) |
+| `build.eng.stand.toVacuum` | en | "Fire it in the vacuum chamber" | (none) |
+| `build.eng.stand.toVacuum` | th | "จุดทดสอบในห้องสุญญากาศ" | (none) |
+| `build.eng.stand.toVacuum` | ru | "Испытать в барокамере" | (none) |
+| `eq.note.vacuumOnly` | en | "A vacuum engine: the model gives it no sea-level operating point, so no pressure term." | (none) |
+| `eq.note.vacuumOnly` | th | "เครื่องยนต์สุญญากาศ: แบบจำลองไม่มีจุดทำงานที่ระดับน้ำทะเลให้ จึงไม่มีเทอมความดัน" | (none) |
+| `eq.note.vacuumOnly` | ru | "Высотный двигатель: у модели нет для него режима у Земли, поэтому члена с давлением нет." | (none) |
+| `eq.note.noExitArea` | en | (none) | "Equal sea-level and vacuum thrust in the data: no exit-area term." |
+| `eq.note.noExitArea` | th | (none) | "ในข้อมูลแรงขับที่ระดับน้ำทะเลกับในสุญญากาศเท่ากัน จึงไม่มีเทอมพื้นที่ปากท่อ" |
+| `eq.note.noExitArea` | ru | (none) | "В данных тяга у Земли и в пустоте одинакова: члена с площадью среза нет." |
+| `eq.note.separated` | en | (none) | "The flow separates inside a nozzle: the bell beyond feels the outside air, so the thrust is above this full-nozzle formula." |
+| `eq.note.separated` | th | (none) | "การไหลแยกตัวในหัวฉีด หัวฉีดส่วนที่เลยจุดแยกรับความดันอากาศภายนอก แรงขับจึงสูงกว่าสูตรนี้ที่ถือว่าไหลเต็มหัวฉีด" |
+| `eq.note.separated` | ru | (none) | "Поток отрывается внутри сопла: за отрывом на раструб действует наружное давление, и тяга выше, чем по этой формуле для полного сопла." |
+
+### The probe, `0b1c1871` against the commit
+
+`flights.test.ts.txt`, `WL_ROUNDS=1`, `fleet,placement,lessons,apollo`, `--maxWorkers=1`, one after the other, each in its own scratch worktree (`g/base`, 105 s; `g/head`, the base with this commit's source applied as one patch `g/wip.patch`, 115 s); outputs `g/probe-base.json`, `g/probe-head.json`, compared by `f/compare.py` (`g/compare-out.txt`). No prediction: the figures, as measured.
+
+- **The gate: 21 of 27 at both, the same rows**; every row's status and harness failures (`fails`) are the same sets; no NaN in the head's output; 4 orbit-kind debris pieces and 136 impacts at both (a piece alive at the end: 22 → 18, the four of `angaraa5/leo/50`).
+- **Hashes: all 27 rows' fingerprints change**. Per row, osculating (Pe, Ap) and physical apsides, node, inclination, Δv left, max-Q, and the largest shift of a recorded cut-off or burn event (m, °, m/s, Pa, s):
+
+| Row | ΔPe | ΔAp | ΔPhysPe | ΔPhysAp | Δnode ° | Δinc ° | ΔΔv left m/s | Δmax-Q Pa | max cut-off dt s |
+|---|---|---|---|---|---|---|---|---|---|
+| soyuz21a/leo/50 | −0.05 | −382.31 | −0.05 | −383.00 | 0.000029 | 9e-8 | 0.0000 | −6.8 | 0.0014 |
+| soyuz21b/leo/50 | 96.78 | −98.57 | 96.52 | −98.55 | −0.000002 | −1.0e-6 | −0.0275 | 0 | 0.074 |
+| protonm/leo/50 | 46.59 | 8.28 | none | none | 0.000011 | 2e-7 | 0 | −8.0 | 0 |
+| angaraa5/leo/50 (failed) | −863,247 | −13,089 | none | none | 0.0874 | −0.0036 | +1,877 | +20,100 | 0 (break-up 291.4 → 192.0 s) |
+| falcon9/leo/50 | −168.59 | 103.90 | 83.34 | −20.19 | 0.000559 | −1.7e-6 | −3.2996 | −215.3 | 0.130 |
+| falconheavy/leo/50 | 313.93 | −80.36 | −35.36 | 91.79 | 0.002914 | −3.5e-6 | −10.0424 | −411.4 | 0.400 |
+| atlasv551/leo/50 | −0.30 | −17.85 | −0.50 | 0.49 | −0.005130 | −9.1e-6 | +1.7961 | −262.7 | 1.327 |
+| vulcan/leo/50 | 0.28 | −3.42 | −0.70 | 0.59 | −0.011701 | 1.4e-6 | +7.7025 | −46.1 | 1.987 |
+| ariane64/leo/50 | −193.29 | 182.52 | 131.35 | −183.37 | −0.011217 | 2.1e-5 | +12.7397 | +530.9 | 2.212 |
+| vegac/leo/50 | 8.25 | −15.04 | −9.62 | 6.75 | −0.011955 | −2.8e-6 | +0.5983 | +559.3 | 9.095 |
+| longmarch2d/leo/50 | 0.00 | −0.04 | 0.00 | −0.04 | 0 | 0 | 0 | 0 | 0 |
+| longmarch3be/leo/50 | 0.11 | 0.02 | 0.04 | 0.04 | 0 | 0 | −0.0005 | 0 | 1.0e-4 |
+| h2a202/leo/50 | 7.41 | −14.31 | −8.32 | −6.33 | 0.003015 | 7.1e-6 | +5.3865 | +88.4 | 0.670 |
+| longmarch5/leo/50 | 0.05 | 0.01 | 0.02 | 0.02 | 0 | 0 | −0.0003 | 0 | 8.5e-5 |
+| h3/leo/50 | 2.50 | −12.58 | −5.50 | −4.41 | 0.009652 | 2.9e-7 | +4.3675 | +66.8 | 0.592 |
+| pslvxl/leo/50 | −22.39 | −22.23 | −37.75 | −37.01 | 0.001673 | 2.39e-4 | +22.7470 | +558.7 | 5.730 |
+| electron/leo/50 | −0.16 | 1.97 | 0.15 | 0.16 | 0.000007 | 4.4e-6 | +0.0002 | 0 | 0.099 |
+| starship/leo/50 | 698.05 | 70.45 | 118.68 | 347.20 | −0.009079 | 1.0e-5 | +16.1017 | +67.7 | 0.293 |
+| sputnik8k71ps/leo/50 | 0.00 | −0.96 | 0.00 | −0.96 | 0 | 0 | 0 | 0 | 0 |
+| vostok8k72k/leo/50 | 0.00 | −2.69 | 0.00 | −2.69 | 0 | 0 | 0 | 0 | 0 |
+| saturnv/leo/50 | 0.21 | 0.11 | 0.14 | 0.16 | 0 | −3e-8 | −0.0034 | 0 | 0.0010 |
+| protonm/gto/50 | 20.63 | 286.05 | 20.86 | 286.19 | 0.000167 | −1.3e-5 | +0.0367 | −12.4 | 7.449 |
+| soyuz21b/gto/50 | 0.03 | −249.63 | 0.04 | −249.63 | 0.000002 | 1e-8 | −0.0235 | 0 | 0.139 |
+| ariane64/gto/50 | 216.97 | 4,182.83 | 216.50 | 4,189.47 | −0.002323 | 5.9e-6 | +11.5696 | +535.8 | 1.740 |
+| vegac/sso/50 | 353.76 | −252.84 | 281.86 | −369.76 | −0.001469 | 8.5e-5 | +0.1129 | +557.6 | 0.150 |
+| pslvxl/sso/50 | −11.03 | −9.79 | −26.04 | −67.64 | −0.002411 | −1.1e-5 | +22.1610 | +558.3 | 4.318 |
+| angaraa5/leo/25 | 1,863.20 | −1,267.44 | 42.43 | −44.63 | 1.650928 | 0.0020 | −38.4392 | +583.8 | **51.681** |
+
+- **The largest moves.** Apsis (the rows that reached orbit): ariane64/gto +4,182.8 m (physical +4,189.5), angaraa5/leo/25 +1,863.2 / −1,267.4 m, starship +698 m (Pe) and +347 m (physical Ap), vegac/sso +354 / −253 m. Δv left: angaraa5/leo/25 −38.44 m/s, pslvxl +22.75 and +22.16, starship +16.10, ariane64 +12.74 and +11.57, falconheavy −10.04, vulcan +7.70, h2a202 +5.39, h3 +4.37, falcon9 −3.30. Time: angaraa5/leo/25's parking-orbit burn ends 51.7 s later (T+929.8 → 981.5 s; its stage separation at 331.6 s and cut-off 761.2 → 761.0 s hardly move), vegac/leo 9.1 s, protonm/gto 7.4 s, pslvxl 5.7 and 4.3 s, ariane64 2.2 and 1.7 s, vulcan 2.0 s, atlasv551 1.3 s; max-Q +530 to +584 Pa for ariane64, vegac, pslvxl and angaraa5/leo/25, −411 Pa falconheavy, −263 atlasv551, −215 falcon9.
+- **Debris:** 158 pieces at the base, 154 at the head: all 136 impacts at both, **the only outcome change is `angaraa5/leo/50`'s four pieces (above)**. Impact points: median move 0.89 km; largest: angaraa5/leo/25's URM-2 1,020 km (−133 s), its fairings 270 km (−54 s); then pslvxl 25.7 km (4.3 s), ariane64/gto 17.7 km, ariane64/leo 13.1 km, vulcan 9.2 km.
+- **Placement flights (3):** statuses `coast`, `coast`, `burn` at both; f9-leo ΔPe +0.08, ΔAp +671.4 m, Δv −3.50 m/s; f9-leo-engine-out −2.8 / −394.6 m, −3.56 m/s; soyuz-iss −3.6 / −219.9 m, 0.00 m/s; the recorded series differ at most by: f9-leo none (identical samples); f9-leo-engine-out 4.3 m, 22 m/s, 0.24 Pa, 3.21 g, 2,019 N; soyuz-iss 13.1 m, 74 m/s, 0.26 Pa, 0.424 g, 0.274 kg, 34.7 N.
+- **Lesson flights (13):** all `orbit`, all with the same events and target verdicts (`evt.targetOrbit`, or `evt.offTargetOrbit` for the wrong ones); B1 +671.7 / −244.6 m, B2 +34.7 / −35.1, A1 −12.7 / −3,952.3, A2 and R1 +353.8 / −252.8 (A2 wrong and R1 wrong the same), P1 +36,467 / +36,479 (a failed-to-insert lesson's end state at both: it moves with the flight's duration), P2 +20.7 / +182.1, R2 as A1; Δv −3.5 to +0.1 m/s.
+- **Apollo 11:** entry interface +0.0127 s, end state 59.7 m, the same events, at most 0.050 s apart (point mass, from the pad: its Saturn V stages fly the law).
+- Timing, a note only: the fleet's time 56.1 s → 62.3 s (the machine's load decides).
+
+### Stop: `angaraa5/leo/50`, measured one site at a time
+
+At the base the row (an excluded Briz-M stack, `failed`) breaks up at T+291.4 s (`evt.structuralFailure`, q 46 kPa, `evt.vehicleLost`), after the strap-ons separate at T+202.7 s. At the commit it breaks up at T+192.0 s, before them: max-Q arrives later (T+105.6 s, 27.3 kPa, against T+96.2 s, 25.9 kPa), the climb is lower from T+30 s (altitude 1.468 km against 1.475 at T+30 s, 5.34 against 5.43 km at T+60 s), `evt.nozzleSeparation` at T+17.6 s: the core's RD-191 throttled (`minThrottle` 0.3) in the air at 0.6 km runs with its flow separated (area ratio 23.5 of 37). RD-191 core, thrust law against today's linear law (kN, level:law/old): at sea level 0.9: 1,711/1,728, 0.8: 1,502/1,536, 0.7: 1,293/1,344, 0.6: 1,084/1,152; at 5 km 0.7: 1,372/1,400; at 14 km 0.7: 1,439/1,446. Scratch trees on the commit's source (`g/vcore`, `vboost`, `vtail`, `vall`; each only the named lines of `vehicle.ts` `thrust()` put back on the old law, `g/mkvar.sh`), the row as the fleet harness flies it (`e/angara-probe`):
+
+| Tree | Old law at | Outcome |
+|---|---|---|
+| base | everywhere | break-up T+291.4 s, strap-ons separate T+202.7 s, max-Q T+96.2 s |
+| commit | nowhere | break-up T+192.0 s, no separation, max-Q T+105.6 s |
+| `vcore` | the core's steady thrust | **as the base: break-up T+291.4 s, separation T+202.7 s, max-Q T+96.2 s** |
+| `vboost` | the strap-ons' steady thrust | as the commit (192.0 s) |
+| `vtail` | the core's and the strap-ons' tail-off | as the commit (192.0 s) |
+| `vall` | all five lines of `thrust()` | as the base |
+
+`angaraa5/leo/25` (which reaches orbit at both) takes the same site: with the core's steady line on the old law its events are the base's to 0.1 s (max-Q T+87.5 s; the commit's T+92.2 s). So the whole of the row's change, and Angara-A5's, is the law on the throttled core. Not tuned.
+
+### The landings
+
+No fleet row lands a stage (the probe's debris: impacts and orbit pieces only; no `landed`). The default-suite files that fly a landing, once, on the commit: `recovery-return` (19 cases: 18 pass, the one failing, "diverts towards the target and against the drift over the ground", is in the known-failing file and fails at the base with the same figure, 18,548.97 against 1e-6), `rigid-recovery`, `rigid-return`, `ship-descent` (the three pass), `debris-impact-longitude`, `debris-release`, `crew-descent`, `reentry`, `plume-throttle`, `launch-abort`, `custom-vehicle`, `custom-vehicle-rigid`, `rigid-replay-arc` and `watch-missions-flights-a`, `-f`, `-g`, `-s`, `-v`, `-z` pass; `debris-replay` (Soyuz-2.1a's Blok I), `falling-frames` (the long flight to the station) and `historical-vehicles` (Mercury-Redstone 3) fail on cases that are in the known-failing file. No landing is lost or gained among them.
+
+### The deliberate breaks
+
+Both on scratch trees (`g/vcore`, `g/vgam`: the commit's source, the ten check files copied in, the committed tree untouched).
+1. **Today's linear law at one flight site** (`vcore`, the core's steady thrust in `thrust()`): `npx vitest run` of `nozzle-law`, `monte-carlo`, `rigid-fleet`, `design-test-stand`, `design-static-fire`, `physics-core`, `design-warnings`: 19 red against 13 on the commit's tree. The cases red beyond the commit's: `design-static-fire` "fires a vacuum-only engine in air with the thrust its nozzle gives there" (101,800 against < 101,800), "…each sample at its own level", "pays for every newton-second … in vacuum, at the law's in air" (2,958.9757986 against < 2,958.9757986), "flies a throttled burn in air at the law's Isp, lower than at full thrust" (0.0363 against < 1e-12); `design-test-stand` "fires a vacuum engine in air with its nozzle separated" (347.94 s against < 295.8); `design-warnings` "fixedThrustOverAccel names exactly the stages the fleet flies over its acceleration limit" (falconheavy peaks 46.1 and 18.3 against 45); `rigid-fleet` "vegac puts the thrust the flight model flies into its chambers" (1.01165 against 1) and "pslvxl …" (1.01104).
+2. **γ of the wrong family** (`vgam`: `NOZZLE_GAMMA` hydrolox 1.26 ↔ kerolox 1.22 swapped): `nozzle-law` 2 red (a vacuum engine at sea level: Merlin Vacuum and RL10C-1 from their geometry, 0.02785 against 5e-6; "closes the vacuum thrust with the geometry": Merlin 1D 0.2616 against < 0.25) and `astro-wl-nozzle` 1 red (worst 2.29e-2 against 1e-4 over 34 engines): 3 red, 21 pass.
+
+### The sizes
+
+`npm run build`, then `node scripts/bundle-budget.mjs` on the build's log, **reported, not gated**: the base (`0b1c1871`, built the same way) → the commit: `index-*.js` 2,114.5 → 2,114.7 kB (+0.2); `other chunks` 2,393.0 → 2,403.2 (+10.2; ceiling 2,368.0, over by 35.2 against 25.0); `precache code` 11,336.4 → 11,348.1 (+11.7; ceiling 11,312.0, over by 36.1 against 24.4); precache 12,455.1 → 12,466.9; initial load 3,920.4 → 3,930.8. **Two language chunks pass their ceilings with the new texts:** `ru-*.js` 598.5 → 599.1 kB (ceiling 599.0, +0.1) and `th-*.js` 764.7 → 765.5 (ceiling 765.0, +0.5); `en` is in `index`. No INEFFECTIVE_DYNAMIC_IMPORT.
+
+### The runs
+
+- The ten check files and `astro-wl-nozzle` (11 files): 267 pass, 13 fail. The 13: the **eleven** the check commit marks (`physics-core` 1, `monte-carlo` 2, `rigid-fleet` 1, `equations` 1, `data-consistency` 1, `design-static-fire` 3, `design-test-stand` 2), `design-warnings` "noLiftoff is the flight's evt.noLiftoff" (in the known-failing file; the same assertion and value at the base, 0.011537 against 0.01), and `physics-core` "records how far each ground-lit engine…" (the twelfth, above). `nozzle-law.test.ts` passes whole (all its cases, with every new statement of the other files); the new statements beside the eleven all pass.
+- `npm run typecheck`: clean with the checks in place; **the commit alone**, the ten check files put back to their committed text (the nine `git checkout --`, `nozzle-law.test.ts` moved aside): one error, `tests/physics-core.test.ts(18,40)` TS2724, its import of `engineThrust`, which the commit removes and the check commit's text of that file replaces (as the check commit's message says: the check files travel with their code); the check files restored from the copies taken before the first edit, `sha256` of all ten and `cmp` identical, typecheck clean again. `npm run build`: passes.
+- `tests/architecture`, `i18n-worker-path`, `astro-wl-constants`, `i18n-counts`, `i18n-loader`, `i18n`, `i18n-thai-terms`, `profiles-i18n`: 71 of 71. `i18n-resolved-snapshot`: 4 fail, the three on the list since (a) and the key-count case "holds the same number of keys in each language" (5,197 against 5,194: +3 keys, the table above), new here, a pinned value (Task 4's row). `node --test tests/verification/*.test.mjs`: 127 of 127.
+- Files of the modules touched, a few at a time: `rigid-mass`, `rigid-debris`, `rigid-budget`, `design-explore-model`, `design-staging-model`, `design-stage-table`, `design-optimal-staging`, `design-readiness`, `design-review-model`, `monte-carlo-job-failures`, `recovery-panel`, `recovery-untargeted-events` (12 files, 147 of 147); `design-budget`, `design-build-tour`, `design-sizing`, `design-part-card`, `astro-wl-nonfinite` pass; the landing files above (18 files: 148 of 151, the three known-failing). Slow list: `physics-core` "delta-v budget closes (B14)" timed out at 5 s once (in the batch with `design-static-fire`, `design-test-stand` and `rigid-fleet`, as the known-failing file lists) and passed in the run of the eleven files; no timeout is changed.
+- Not the default suite: `npm test` was not run.
+
+### Left for later groups
+
+- Task 4's rows: the eleven marked assertions and the twelfth (`physics-core`'s Isp list), `i18n-resolved-snapshot` (the digests and the count), every pinned flight value of the rows above (hashes of 22 rows), Raptor 2's catalogue thrust (Build's part card shows 2,364 kN), the lesson-pack, placement and Apollo figures above.
+- To the reference author: a case for the non-finite rule (above); `physics-core`'s twelfth case, to be marked beside the eleven.
+- To the orchestrating session: the ruling on `angaraa5/leo/50`; whether `evt.nozzleSeparation` (a `warn` event in the flight's log, ported as the ledger had it) is wanted in the recorded events; Raptor 2's thrust written as the double.
+
+### Not run, not checked
+
+`npm test`, `tests/heavy/`, the fleet suites, the browser, `tests/validation/*` (not opened); the six-DOF fleet rows (the probe's six-DOF part was not run: `sixdof` is not among the brief's parts); the bundle budget is red by design (above); the Build panel's rendering of the new notes and the warning in the browser; the lesson-pack JSON files; the 110 default-suite files that name no thrust site and no LTAN were not run (CI covers them at the hand-off).
