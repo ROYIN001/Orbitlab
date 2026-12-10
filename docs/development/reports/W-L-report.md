@@ -804,7 +804,29 @@ On `claude/s20-wl` the code commit `5dec4ce8` (the implementer's `b76de6d`) is f
 
 **One deliberate break made again** by the orchestrating session on the implementer's tree (the closure's air above 86 km put back on the table, then restored and compared): the new case red, 40 stage evaluations differing, the implementer's figure. At the head, with the check commit, typecheck is clean and the check file passes 2 of 2.
 
-**The hand-off run** is CI's on this push's head; its reading is recorded below when it has reported.
+**The hand-off run:** CI's run [48462091325](https://github.com/ROYIN001/Orbitlab/actions/runs/48462091325) on `7afb7875`. `typecheck` green; `build` red at the budget step only (`other chunks` +24.5 kB, `precache code` +23.3 kB: (d) adds 0.4 kB); the journeys skipped. **Shards 1 and 3 did not finish: each was cancelled at the `test` job's 30-minute limit** (`.github/workflows/ci.yml:75`). Shard 2 finished (11 minutes): 12 failing files, 52 cases, the same as before (d) case for case, and (d)'s new case passes.
+
+| Head | Shard 1 | Shard 2 | Shard 3 (the job's whole time, s) |
+|---|---|---|---|
+| Task 2's (`0dddd5de`) | 714 | 461 | 890 |
+| (a)'s (`2c60a453`) | 553 | 607 | 521 |
+| (b)'s (`69cbee8c`) | 700 | 613 | 860 |
+| (c)'s (`93c4a35a`) | 1,069 | 771 | 1,217 |
+| (d)'s (`7afb7875`) | cut at 1,817 | 651 | cut at 1,816 |
+
+What the two cut shards had reported, read from their logs against the complete run on `93c4a35a`, and what the orchestrating session then ran itself:
+- **Shard 1:** every one of its 139 files had started; `mission.test.ts` (11 of 15 cases) and `watch-missions-flights-z.test.ts` (3 of 4) had not finished. **Shard 3:** 138 of 139; `watch-missions-flights-f.test.ts` had reported nothing, `rigid-return.test.ts` (1 of 2) and `watch-missions-flights-v.test.ts` (1 of 4) had not finished.
+- **Those five files, run at `7afb7875` on the orchestrating session's machine** (one run, three workers, 945 s): 28 cases, 27 pass; the one failing is `mission`'s autotune case, the slow list's (933 s against 300 s; all 14 vehicles tuned).
+- **Cases failing that did not fail before (d):** thirteen. Twelve are time-outs, each a flight-heavy case past its own limit: `design-ratings` "stops at its time and flight budgets" (5 s), `lesson-packs` "11.2, 12.2, 13.2 and 14.1 (circles)" (5 s), `lessons` "1.2 into the station's plane" (5 s), `physics-core` "delta-v budget closes (B14)" (5 s), `explore` "lightens an overloaded Soyuz" (5 s; it passed on the faster of (c)'s two runs), `explicit-guidance` "PEG puts a stage into its orbit and plane from far off it" (5 s), `panel-verdict` "is never 'ready' for a BEYOND_CAPABILITY row" (30 s), `ascent`'s Soyuz-2.1a, Electron and Falcon 9 to the ISS cases (30 s), and `fleet-defaults`' two 300 s cases (527 s and 556 s). The thirteenth is an assertion (ruling 7).
+- **CI's wall times are not a measure of (d):** cases of the Orbit side that (d) cannot reach also ran longer on that run (`astro-propagate-nature`'s 159 s case in 245 s, `ballistic`'s 135 s case in 188 s), the workers sharing a busier machine. The probe's figure for (d) is the fleet's 26.1 s to 42.7 s.
+
+**Rulings, continued:**
+
+7. **`tests/physics-core.test.ts`, "fairing jettison placard"** (`:236`: 1,359.26 against `FAIRING_HEAT_FLUX_LIMIT`, 1,135): the test forms the heating at the jettison itself with the table's density (`atmosphere(altitude).rho`, `:226-227`), while the flight now judges its placard on `earth.density`, as the plan's (d) and (k) F say; at Falcon 9's 108 km the two airs differ. A mirror that (d)'s check commit should have moved (§6, "Deletions", *Mirrors that a frozen copy cannot keep*). **Ruled:** the check's to move. A reference author, on the checks' lineage and without the implementation, formed the heating with `sim.earth.density(sim.state.t, sim.state.r)`, every bound unchanged (`c2abad0`, cherry-picked as `d21b3afe`); it searched `tests/**` for another mirror of the kind and found none. At the head `physics-core`, `fairing-rule` and `chunk-retry` pass 47 of 47 and typecheck is clean.
+8. **The slow list grows** by the twelve cases above (and keeps (c)'s). None is a stop; no limit is lengthened.
+9. **CI's 30-minute limit** is a new fact: from (d) on, the hand-off run the owner's ก of 2026-12-09 chose cannot finish on two of three shards, and every later group will meet the same limit until the speed work. For (d) the reading was completed from the cut logs and the five files run locally (above). How the later hand-offs are read is put to the owner (2026-12-10): the answer-preserving part of the speed work brought forward, before (e); or the job's limit raised on this branch until the speed work; or the suite run locally again. No limit is changed without the owner's word.
+
+**Group (d) is accepted as explained.** Next: (e), once the owner has answered.
 
 ## Task 3 (a), a fix after the journeys (2026-12-10)
 
@@ -871,3 +893,11 @@ On `claude/s20-wl` the code commit `5dec4ce8` (the implementer's `b76de6d`) is f
 **Not run, not checked.**
 - Not run: `npm test`, heavy, fleet, the other journeys, `npm run budget`, `tests/validation/*`.
 - Not checked: Firefox and Safari. On Safari the error names no address, so the retry calls `load()` again, which this fix reads through the same `solarDailyIn`.
+
+### The orchestrating session's ruling and check of the fix (2026-12-10)
+
+- **Ruled** from the seat's measurement (its first phase, no code): a defect of group (a)'s change, the fix as the section above gives it, the candidates not taken for the reasons there. The cases the fix is written to were added first by a reference author on the checks' lineage, to the interface `solarDailyIn` (`aa0cabe`: six new cases in `tests/chunk-retry.test.ts`, failing there for want of the function; the seven earlier cases untouched).
+- **On `claude/s20-wl`:** the fix `4711b1f0` (the implementer's `81717fd`), then its check commit `0e58aede` (from `aa0cabe`), pushed together. At the head `tests/chunk-retry.test.ts` passes 13 of 13 and typecheck is clean (the orchestrating session's own run; with `astro-wl-data-reach`, `i18n-worker-path` and `architecture`, 40 of 40 on the implementer's tree).
+- **The journey** `af7-chunk-retry` passes on a build of the fix, run once, alone (the implementer's log, read by the orchestrating session: NAPA-2 run again `done`, predicted); with the retry's reader put back, the same journey fails as before. The other 54 journeys were not run again: the fix touches one module of the Orbit side's loader, and every journey runs once more after (j), and on CI after the D-38 signature.
+- **For the D-38 step** ("Then", item 4): the plan's list of what the start load must not hold names `src/orbit/solar-series.ts`, whose code is in the base's start load already through `solar-activity.ts`'s re-export; the data files are not. The list item is ruled on at that step.
+- **Why CI did not see it:** the journeys have been skipped on every push since (a), with the budget red; this is the case the owner's ก of 2026-12-09 was made for.
