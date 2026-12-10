@@ -1,0 +1,5 @@
+station drag (drivers ['global drag factor', 'drag coefficient']): d(position)/d(coefficient) 7.9159e+03 m per unit; against differences of its own runs (half-width 0.5): 1.9e-07 of it
+station radiation (drivers ['global radiation factor', 'reflection coefficient']): d(position)/d(coefficient) 3.4192e+00 m per unit; against differences of its own runs (half-width 0.5): 9.4e-04 of it
+gps radiation (drivers ['global radiation factor', 'reflection coefficient']): d(position)/d(coefficient) 3.3673e+02 m per unit; against differences of its own runs (half-width 0.5): 4.6e-09 of it
+transfer drag (drivers ['global drag factor', 'drag coefficient']): d(position)/d(coefficient) 5.9471e+03 m per unit; against differences of its own runs (half-width 0.5): 1.3e-07 of it
+transfer radiation (drivers ['global radiation factor', 'reflection coefficient']): d(position)/d(coefficient) 6.1177e+01 m per unit; against differences of its own runs (half-width 0.5): 5.8e-05 of it

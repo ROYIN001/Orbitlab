@@ -1,0 +1,40 @@
+CLAIM 5, in many digits (every answer of the catalogue: both ways of its 188 problems; and of the extra and sample sets)
+  answers checked: 2450 (the 24 rectilinear ones left out: sigma = 0, the form is 0/0)
+  the stated Vr1, Vt1 against the catalogue's v1 (using the catalogue's x): worst relative difference 3.55e-40 at S162|long|0|None
+  the closed form for x against the catalogue's x: worst |difference| / max(1, |x|) = 4.71e-40 at B065|long|0|None
+  (the catalogue stores x and v1 to 40 and 50 digits: the form is exact; algebra: lambda (1 - rho) A - B = x (lambda^2 (1 - rho) + 1 + rho))
+  pairs (problem, way, N >= 1) with both branches: 778; pairs where x(left) is not below x(right): 0
+  smallest gaps x(right) - x(left): 2.35e-09 E105|short|2|left; 1.06e-08 E005|short|1|left; 1.06e-08 E405|short|2|left; 1.55e-08 E206|short|3|left
+
+In doubles, the closed form evaluated exactly as written (lambda = +-sqrt(1 - c/s), sigma = sqrt(1 - rho^2)) on the double solver's v1:
+angle, degrees             n    worst error         median
+[0        , 0.0001   )    52         0.0215       7.15e-05
+[0.0001   , 0.01     )    90       3.84e-05       7.28e-09
+[0.01     , 1        )   130       1.11e-09       1.14e-12
+[1        , 5        )    36       3.16e-13       3.33e-16
+[5        , 175      )  1874        1.2e-08       4.63e-16
+[175      , 179      )    38       1.41e-14       2.16e-15
+[179      , 179.99   )   228       1.88e-12       1.87e-13
+[179.99   , 179.9999 )   144       8.48e-11       6.56e-12
+[179.9999 , 180.0000001)   116       1.73e-08       2.67e-09
+  (error = |closed form - many-digit x| / max(1, |x|); it includes the solver's own error in v1, which is what dominates at a minimum time)
+ordering by the double closed form, pairs with both branches 'ok': 874; x(left) < x(right) fails on 6 (equal on 6, reversed on 0)
+   dt/min - 1 = 0.00e+00 angle 120  ('E105', 'short', 2, 'bis-plain')  closed form left 0.085819534418280469 right 0.085819534418280469 | solver x left 0.085819534418281371 right 0.085819534418281371
+   dt/min - 1 = 0.00e+00 angle 120  ('E105', 'short', 2, 'hh-plain')  closed form left 0.085819534418280469 right 0.085819534418280469 | solver x left 0.085819534418281371 right 0.085819534418281371
+   dt/min - 1 = 2.22e-16 angle 75  ('E406', 'short', 2, 'bis-plain')  closed form left 0.085815985720609014 right 0.085815985720609014 | solver x left 0.08581598572060925 right 0.08581598572060925
+   dt/min - 1 = 2.22e-16 angle 75  ('E406', 'short', 2, 'hh-plain')  closed form left 0.085815985720609014 right 0.085815985720609014 | solver x left 0.08581598572060925 right 0.08581598572060925
+   dt/min - 1 = 2.22e-16 angle 120  ('E306', 'long', 1, 'bis-plain')  closed form left 0.145986284440729 right 0.145986284440729 | solver x left 0.1459862844407285 right 0.1459862844407285
+   dt/min - 1 = 2.22e-16 angle 120  ('E306', 'long', 1, 'hh-plain')  closed form left 0.145986284440729 right 0.145986284440729 | solver x left 0.1459862844407285 right 0.1459862844407285
+  largest dt/minimumTime - 1 among the failures: 2.22e-16; smallest angle among them: 75 degrees
+  pairs with dt/minimumTime - 1 > 1e-9: 734, smallest closed-form gap 5.11e-05, all ordered: True
+
+a rule for the ordering test: angle between r1 and r2 at least A degrees and dt >= (1 + m) minimumTime
+  A = 0     m = 1e-09  pairs  734  smallest closed-form gap 5.11e-05  largest closed-form error 4.63e-06  gap / error at least 11
+  A = 0     m = 1e-06  pairs  688  smallest closed-form gap 0.00163  largest closed-form error 4.63e-06  gap / error at least 352
+  A = 0     m = 0.001  pairs  652  smallest closed-form gap 0.0508  largest closed-form error 4.63e-06  gap / error at least 1.1e+04
+  A = 0.01  m = 1e-09  pairs  710  smallest closed-form gap 5.11e-05  largest closed-form error 8.55e-09  gap / error at least 5.97e+03
+  A = 0.01  m = 1e-06  pairs  664  smallest closed-form gap 0.00163  largest closed-form error 8.55e-09  gap / error at least 1.91e+05
+  A = 0.01  m = 0.001  pairs  628  smallest closed-form gap 0.0508  largest closed-form error 8.55e-09  gap / error at least 5.94e+06
+  A = 1     m = 1e-09  pairs  674  smallest closed-form gap 5.11e-05  largest closed-form error 8.55e-09  gap / error at least 5.97e+03
+  A = 1     m = 1e-06  pairs  628  smallest closed-form gap 0.00163  largest closed-form error 8.55e-09  gap / error at least 1.91e+05
+  A = 1     m = 0.001  pairs  592  smallest closed-form gap 0.0508  largest closed-form error 8.55e-09  gap / error at least 5.94e+06

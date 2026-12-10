@@ -1,0 +1,27 @@
+cases: ya 360 | yaBackwards 8 | cw 48 | coordinates 120 | kepler 144
+orientation draws: 28
+formulas (1)-(10) against the exact linearization, form S, log10 of the worst: ya -82.7 | yaBackwards -89.6   (asserted below -60)
+   per family and e (log10):
+      Earth, perigee 6778137 m e 0: -89.9 e 1e-8: -89.9 e 0.01: -89.3 e 0.1: -89.2 e 0.3: -88.8 e 0.728312: -87.0 e 0.9: -84.9
+      Earth, a = 42164000 m e 0: -89.3 e 1e-8: -89.3 e 0.01: -89.3 e 0.1: -89.1 e 0.3: -88.7 e 0.728312: -87.2 e 0.9: -84.5
+      Moon, perigee 1838000 m e 0: -88.8 e 1e-8: -88.8 e 0.01: -88.1 e 0.1: -88.0 e 0.3: -87.7 e 0.728312: -85.9 e 0.9: -83.8
+      Moon, a = 5000000 m e 0: -88.3 e 1e-8: -88.3 e 0.01: -88.3 e 0.1: -88.1 e 0.3: -87.8 e 0.728312: -85.6 e 0.9: -82.7
+Clohessy-Wiltshire as printed against the stored exact linearization of the cw cases, form S, log10 of the worst: -88.3
+size of fixture.json: indent=1 682435 bytes | compact 494494 bytes   (floats with 17 significant digits)
+smallest perigee radius among the targets (m): {'Earth, perigee 6778137 m': 6778137.0, 'Earth, a = 42164000 m': 4216400.0, 'Moon, perigee 1838000 m': 1838000.0, 'Moon, a = 5000000 m': 500000.0}
+GUESSES (the plan's Step 1 text does not settle these; the choice made here):
+ G1 dt of a `ya`, `yaBackwards` case: (the nominal n dt, with pi at 140 digits) / (the many-digit mean motion of the case's doubles), rounded once.
+    Not said: whether dt comes from the stored double n, from the many-digit n of the doubles, or from the nominal a.
+ G2 `cw`: n is the nominal sqrt(mu / a^3) of the family's e = 0 orbit (a = perigee radius or a), rounded to a double; the text says
+    "n of each family's e = 0 orbit" without saying from which state or energy.  dt = (nominal n dt) / (the stored double n), rounded once.
+ G3 `cw`: the circular target has the orientation draw of its (family, e = 0) and starts at argument of latitude 0; the text gives neither
+    (they change the stored numbers only below 1e-80).  The entries the closed form prints as 0 are stored as the quotient gives them (about 1e-90), not as 0.
+ G4 `coordinates`: a seeded direction is a vector of three standard normals (Generator.normal(size=3)) divided by its length; per case first the
+    direction of the offset, then the direction of the rate; loop order family, e (0 then 0.3), separation, direction 1..3.
+ G5 `coordinates`: the offset and the rate are components in the target's frame (a relative state), from which the chaser is formed at 140 digits
+    and rounded; "anomaly 135 deg" is taken to apply to e = 0 as well (as an angle from the drawn perigee direction).
+ G6 `coordinates`: one stored `rel` serves both halves: it is the many-digit relative state of (target, chaser), and, read as doubles, the input
+    whose many-digit chaser is stored as `chaserOfRel`.
+ G7 `kepler`: a revolution is 2 pi / n with n the many-digit mean motion of the target's doubles; dt rounded once.  "a quarter, one and five" = 0.25, 1, 5.
+ G8 for e = 0 the three "start anomalies" are angles from the drawn perigee direction; nDt is stored as the double nearest the nominal value.
+ G9 the names of the JSON fields (the text lists what is stored, not the keys); a vector is {x, y, z} as the common rules say.

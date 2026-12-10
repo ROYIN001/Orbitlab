@@ -1,0 +1,2 @@
+2000000 comparisons, 1900 to 2100, five splits, decimals 0, 3, 6, 9: fields differing from d2dtf 0; parts differing from dtf2d 0
+23:59:59.9996 on 2024-02-29 at 3 and at 4 decimals: (2024, 3, 1, 0, 0, 0, 0) (2024, 2, 29, 23, 59, 59, 9996)

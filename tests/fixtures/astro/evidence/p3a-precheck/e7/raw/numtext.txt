@@ -1,0 +1,61 @@
+sample: 1000000 doubles, random.Random(20261209) (Mersenne Twister), composition in sample.py; 95 subnormal
+(a) proposed rule, k = 3: write-then-read differs from the double written in 0 of 1000000
+(a) proposed rule, k = 0: write-then-read differs from the double written in 0 of 1000000
+    edge forms (double -> text written as km -> read back, same bits?):
+                           0.0 -> 0.0                          same   float(text)*1000 same
+                          -0.0 -> -0.0                         same   float(text)*1000 same
+                         1e-07 -> 1.0E-10                      same   float(text)*1000 differs by 1 ulp
+                       1.5e+21 -> 1500000000000000000.0        same   float(text)*1000 same
+                         1e+21 -> 1000000000000000000.0        same   float(text)*1000 same
+                         1e+22 -> 10000000000000000000.0       same   float(text)*1000 same
+         9.999999999999999e+20 -> 999999999999999900.0         same   float(text)*1000 same
+                         1e-06 -> 1.0E-9                       same   float(text)*1000 differs by 1 ulp
+                         1e-05 -> 1.0E-8                       same   float(text)*1000 same
+                        0.0001 -> 1.0E-7                       same   float(text)*1000 differs by 1 ulp
+                         0.001 -> 1.0E-6                       same   float(text)*1000 same
+         0.0009999999999999998 -> 9.999999999999998E-7         same   float(text)*1000 same
+                           1.0 -> 0.001                        same   float(text)*1000 same
+                          -1.0 -> -0.001                       same   float(text)*1000 same
+                        1000.0 -> 1.0                          same   float(text)*1000 same
+             999.9999999999999 -> 0.9999999999999999           same   float(text)*1000 same
+                     7000000.0 -> 7000.0                       same   float(text)*1000 same
+                    42164170.0 -> 42164.17                     same   float(text)*1000 same
+        1.2345678901234568e+17 -> 123456789012345.68           same   float(text)*1000 same
+            9007199254740992.0 -> 9007199254740.992            same   float(text)*1000 same
+            9007199254740994.0 -> 9007199254740.994            same   float(text)*1000 same
+                           0.1 -> 1.0E-4                       same   float(text)*1000 same
+                           0.3 -> 3.0E-4                       same   float(text)*1000 same
+            0.3333333333333333 -> 3.333333333333333E-4         same   float(text)*1000 same
+                        5e-324 -> 5.0E-327                     same   float(text)*1000 differs by 1 ulp
+       2.2250738585072014e-308 -> 2.2250738585072014E-311      same   float(text)*1000 differs by 496 ulp
+        2.225073858507201e-308 -> 2.225073858507201E-311       same   float(text)*1000 differs by 495 ulp
+       1.7976931348623157e+308 -> 1.7976931348623157E305       same   float(text)*1000 differs by 1 ulp
+                      4.9e-321 -> 4.9E-324                     same   float(text)*1000 differs by 8 ulp
+                        1e-320 -> 1.0E-323                     same   float(text)*1000 differs by 24 ulp
+                        0.0005 -> 5.0E-7                       same   float(text)*1000 same
+                    0.00049999 -> 4.9999E-7                    same   float(text)*1000 differs by 1 ulp
+                      0.000435 -> 4.35E-7                      same   float(text)*1000 same
+         0.0010000000000000002 -> 1.0000000000000002E-6        same   float(text)*1000 same
+                     6378137.0 -> 6378.137                     same   float(text)*1000 same
+                    -6778137.0 -> -6778.137                    same   float(text)*1000 same
+             1935684.328945994 -> 1935.684328945994            same   float(text)*1000 same
+            -7062.287242791492 -> -7.062287242791492           same   float(text)*1000 differs by 1 ulp
+                         5e-07 -> 5.0E-10                      same   float(text)*1000 differs by 1 ulp
+                      8.41e+21 -> 8410000000000000000.0        same   float(text)*1000 same
+        1.1805916207174113e+21 -> 1180591620717411300.0        same   float(text)*1000 same
+                    4.946e-321 -> 4.946E-324                   same   float(text)*1000 differs by 1 ulp
+                        1e+300 -> 1.0E297                      same   float(text)*1000 same
+                       -1e-300 -> -1.0E-303                    same   float(text)*1000 differs by 1 ulp
+    edge forms that do not come back: 0 of 44
+(b) naive way (x / 1000 written with the shortest text, text * 1000 on reading), the 800000 non-raw values: not the same double in 12653 (1.58 %); by 1 ulp 12653, by 2 ulp 0, more 0; worst 1 ulp
+    largest position error of the naive way among the 300,000 positions: 3.725e-09 m at -33109893.371444322 (one step of a double there: 3.725e-09 m)
+    half-naive (x / 1000 written, read by the proposed decimal shift): not the same double in 124494 (15.56 %), worst 2 ulp
+    half-naive the other way (written by the proposed rule, read as float(text) * 1000): not the same double in 143479 (17.93 %), worst 1 ulp
+(c) written with 15 significant digits (no decimal shift involved): 839606 of 1000000 do not come back (83.96 %), worst 44 ulp
+(c) written with 16 significant digits (no decimal shift involved): 367495 of 1000000 do not come back (36.75 %), worst 4 ulp
+(c) written with 17 significant digits (no decimal shift involved): 0 of 1000000 do not come back (0.00 %), worst 0 ulp
+    digits in the shortest text: 4: 12, 5: 82, 6: 631, 7: 3961, 8: 14292, 9: 14310, 10: 14405, 11: 14364, 12: 14159, 13: 14218, 14: 15673, 15: 54287, 16: 472111, 17: 367495 ; 17 digits needed by 36.7 %
+(d) longest km text: 24 characters (-3.7280624786508345E-149); texts with more than 16 digits before any E (the standard's 7.5.6 / 7.5.7 b): 452932 of 1000000
+    an OEM line of a 9-decimal epoch (29 characters) and nine numbers of the longest length: 254 characters (limit 254)
+    forms among the 800,000 non-raw values: {'fixed': 741679, 'exponent': 58321}
+(e) Node v22.23.5: text different from the Python mock's in 0 of 1000044; JavaScript read-back different from the double written in 0; canonical form from toExponential() and from String() differ in 0

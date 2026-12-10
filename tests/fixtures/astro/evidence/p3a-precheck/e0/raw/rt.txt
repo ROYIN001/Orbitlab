@@ -1,0 +1,53 @@
+node v22.23.5; Earth orientation: public/data/earth-orientation.json (3197 days from 2019-01-01), read by the base's eopAt
+2600 states; instants inside the table 2523, after its last day (last values held) 77; largest |dut1| 0.2562 s, |xp| 0.310", |yp| 0.513"
+
+1. toGcrf(fromGcrf(s)) - s: the worst length of the difference in position (m) and velocity (m/s), by frame and radius.
+   "step": one step of a double at the largest radius (speed) of the row. "rel": the worst difference over |r| (|v|).
+   frame    states                n  worst dr (m)   step(r)  dr/step       rel  worst dv (m/s)   step(v)  dv/step       rel  back bit for bit
+   gcrf     6,600-8,000 km      500       0.00e+0  9.31e-10     0.00   0.00e+0         0.00e+0  1.82e-12     0.00   0.00e+0  500
+   gcrf     8,000-20,000 km     500       0.00e+0   3.73e-9     0.00   0.00e+0         0.00e+0  1.82e-12     0.00   0.00e+0  500
+   gcrf     20,000-40,000 km    500       0.00e+0   7.45e-9     0.00   0.00e+0         0.00e+0  9.09e-13     0.00   0.00e+0  500
+   gcrf     40,000-45,000 km    500       0.00e+0   7.45e-9     0.00   0.00e+0         0.00e+0  9.09e-13     0.00   0.00e+0  500
+   gcrf     7,000 km exactly    300       0.00e+0  9.31e-10     0.00   0.00e+0         0.00e+0  9.09e-13     0.00   0.00e+0  300
+   gcrf     42,164 km exactly   300       0.00e+0   7.45e-9     0.00   0.00e+0         0.00e+0  4.55e-13     0.00   0.00e+0  300
+   eme2000  6,600-8,000 km      500       2.80e-9  9.31e-10     3.01  3.92e-16        3.69e-12  1.82e-12     2.03  4.02e-16  3
+   eme2000  8,000-20,000 km     500       7.51e-9   3.73e-9     2.02  4.62e-16        2.08e-12  1.82e-12     1.15  3.81e-16  1
+   eme2000  20,000-40,000 km    500       1.50e-8   7.45e-9     2.02  4.27e-16        1.87e-12  9.09e-13     2.06  4.54e-16  2
+   eme2000  40,000-45,000 km    500       1.67e-8   7.45e-9     2.24  3.92e-16        1.29e-12  9.09e-13     1.41  4.09e-16  1
+   eme2000  7,000 km exactly    300       2.80e-9  9.31e-10     3.01  4.01e-16        2.74e-12  9.09e-13     3.01  3.63e-16  1
+   eme2000  42,164 km exactly   300       2.24e-8   7.45e-9     3.00  5.30e-16        1.04e-12  4.55e-13     2.29  3.39e-16  3
+   teme     6,600-8,000 km      500       7.52e-9  9.31e-10     8.08  1.01e-15        9.20e-12  1.82e-12     5.06  9.38e-16  0
+   teme     8,000-20,000 km     500       2.27e-8   3.73e-9     6.09  1.18e-15        8.31e-12  1.82e-12     4.57  1.09e-15  0
+   teme     20,000-40,000 km    500       3.77e-8   7.45e-9     5.06  9.74e-16        3.75e-12  9.09e-13     4.12  9.96e-16  0
+   teme     40,000-45,000 km    500       4.61e-8   7.45e-9     6.19  1.12e-15        3.31e-12  9.09e-13     3.64  8.84e-16  0
+   teme     7,000 km exactly    300       6.56e-9  9.31e-10     7.04  9.37e-16        1.01e-11  9.09e-13    11.12  1.34e-15  0
+   teme     42,164 km exactly   300       4.49e-8   7.45e-9     6.03  1.07e-15        3.26e-12  4.55e-13     7.18  1.06e-15  0
+   itrf     6,600-8,000 km      500       6.73e-9  9.31e-10     7.23  8.86e-16        9.55e-12  1.82e-12     5.25  1.01e-15  0
+   itrf     8,000-20,000 km     500       2.01e-8   3.73e-9     5.39  1.04e-15        6.53e-12  1.82e-12     3.59  9.75e-16  0
+   itrf     20,000-40,000 km    500       3.08e-8   7.45e-9     4.13  9.63e-16        3.72e-12  9.09e-13     4.09  1.16e-15  0
+   itrf     40,000-45,000 km    500       3.89e-8   7.45e-9     5.23  9.47e-16        4.33e-12  9.09e-13     4.76  1.09e-15  0
+   itrf     7,000 km exactly    300       5.89e-9  9.31e-10     6.33  8.42e-16        9.16e-12  9.09e-13    10.07  1.21e-15  0
+   itrf     42,164 km exactly   300       3.00e-8   7.45e-9     4.03  7.12e-16        3.26e-12  4.55e-13     7.17  1.06e-15  0
+
+   worst relative difference over all 2,600 states: gcrf 0.00e+0 (r) 0.00e+0 (v); eme2000 5.30e-16 (r) 4.54e-16 (v); teme 1.18e-15 (r) 1.34e-15 (v); itrf 1.04e-15 (r) 1.21e-15 (v)
+
+2. The claim "within 1e-8 m and 1e-11 m/s at 7,000 km, within 1e-7 m at 42,164 km":
+   7,000 km exactly   eme2000  worst dr 2.80e-9 m = 0.280 of 1.00e-8; worst dv 2.74e-12 m/s = 0.274 of 1.00e-11
+   7,000 km exactly   teme     worst dr 6.56e-9 m = 0.656 of 1.00e-8; worst dv 1.01e-11 m/s = 1.012 of 1.00e-11
+   7,000 km exactly   itrf     worst dr 5.89e-9 m = 0.589 of 1.00e-8; worst dv 9.16e-12 m/s = 0.916 of 1.00e-11
+   42,164 km exactly  eme2000  worst dr 2.24e-8 m = 0.224 of 1.00e-7; worst dv 1.04e-12 m/s (no bound claimed)
+   42,164 km exactly  teme     worst dr 4.49e-8 m = 0.449 of 1.00e-7; worst dv 3.26e-12 m/s (no bound claimed)
+   42,164 km exactly  itrf     worst dr 3.00e-8 m = 0.300 of 1.00e-7; worst dv 3.26e-12 m/s (no bound claimed)
+
+3. The matrices against their transposes: worst element of |M Mt - I| over the 2,600 instants (in doubles), and that times 7,000 km and 42,164 km
+   gcrfToEme2000  1.11e-16   7.77e-10 m   4.68e-9 m
+   gcrfToTeme     1.33e-15   9.33e-9 m   5.62e-8 m
+   gcrfToPef      1.33e-15   9.33e-9 m   5.62e-8 m
+   pole           2.22e-16   1.55e-9 m   9.36e-9 m
+   gcrfToItrf     1.22e-15   8.55e-9 m   5.15e-8 m
+
+4. Wrong inverses (all 2,600 states): the smallest and the worst difference they leave
+   toGcrf("eme2000") a copy (the bias not undone)           dr 5.57e-2 .. 5.03e+0 m (least dr/|r| 4.60e-9); dv 8.13e-6 .. 1.14e-3 m/s (least dv/|v| 4.48e-9)
+   toGcrf("itrf") without omega x r                         dr 0.00e+0 .. 3.77e-8 m (least dr/|r| 0.00e+0); dv 5.66e+1 .. 3.27e+3 m/s (least dv/|v| 7.23e-3)
+   omega x r taken with the ITRF position (after the pole)  dr 0.00e+0 .. 3.89e-8 m (least dr/|r| 0.00e+0); dv 2.48e-7 .. 8.07e-3 m/s (least dv/|v| 3.29e-11)
+   the rotation rate cut to 7.292115e-5                     dr 0.00e+0 .. 3.89e-8 m (least dr/|r| 0.00e+0); dv 1.14e-6 .. 6.58e-5 m/s (least dv/|v| 1.45e-10)

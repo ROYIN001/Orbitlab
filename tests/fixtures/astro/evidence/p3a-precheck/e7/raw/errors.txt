@@ -1,0 +1,52 @@
+| file under samples/broken/ | what is wrong | the mock | the reference reader |
+|---|---|---|---|
+| not-an-odm.opm | the version line removed | not-an-odm, line 1 | unsupported format for |
+| unsupported-version.opm | version 4.0 | unsupported-version, line 1 | ok, X = 1935684.328945994 m |
+| missing-keyword.opm | Z_DOT removed | missing-keyword, line 17 | value for key {X/Y/Z}_DOT has not been initialized |
+| missing-keyword-header.opm | ORIGINATOR removed | missing-keyword, line 17 | ok, X = 1935684.328945994 m |
+| missing-keyword.oem | STOP_TIME removed | missing-keyword, line 11 | value for key STOP_TIME has not been initialized |
+| missing-keyword-group.opm | two of the seven Keplerian keywords added after the state | missing-keyword, line 20 | value for key INCLINATION has not been initialized |
+| keyword-out-of-place.opm | X and Y swapped | keyword-out-of-place, line 11 | ok, X = 1935684.328945994 m |
+| keyword-out-of-place-twice.opm | OBJECT_ID written twice | keyword-out-of-place, line 6 | ok, X = 1935684.328945994 m |
+| keyword-out-of-place-comment.oem | a COMMENT between two data lines | keyword-out-of-place, line 14 | ok, 3 states; using it: ok |
+| unknown-keyword.opm | FOO = 1 added (code proposed, not in the draft) | unknown-keyword, line 9 | unexpected keyword, line 9 "FOO" |
+| bad-number.opm | a comma for the decimal point | bad-number, line 10 | unable to parse element X at line 10 |
+| bad-number.oem | km glued to a number of a data line | bad-number, line 13 | unable to parse line 13 "2024-03-20T12:00:00 1935.68432" |
+| bad-epoch.opm | 30 February | bad-epoch, line 9 | unexpected keyword, line 9 "EPOCH" |
+| bad-epoch-leap.opm | seconds 60 (a true leap second) | bad-epoch, line 9 | ok, X = 1935684.328945994 m |
+| bad-epoch.oem | a state epoch without seconds | bad-epoch, line 14 | ok, 3 states; using it: ok |
+| bad-unit.opm | X given in [m] | bad-unit, line 10 | ok, X = 1935684.328945994 m |
+| bad-line.opm | the = of a line removed | bad-line, line 4 | value for key TIME_SYSTEM has not been initialized |
+| bad-line.oem | a data line of six fields | bad-line, line 14 | unable to parse line 14 "2024-03-20T12:01:00 1507.81028" |
+| empty-segment.oem | all data lines removed | empty-segment, line 13 | NullPointerException: Cannot invoke "org.orekit.files.ccsds.ndm.odm.oem.OemData.validate(double)" because "thi |
+| not-ascending.oem | the first two states swapped | not-ascending, line 14 | ok, 3 states; using it: ok |
+| not-ascending-twice.oem | the first state written twice | not-ascending, line 14 | ok, 4 states; using it: ok |
+| outside-segment-span.oem | STOP_TIME before the last state | outside-segment-span, line 15 | ok, 3 states; using it: ok |
+| not-finite.opm | a number too large for a double | not-finite, line 10 | ok, X = inf m |
+| time-system-changes.oem | a second segment in TAI (code proposed, not in the draft) | time-system-changes, line 24 | inconsistent time systems: UTC ≠ TAI |
+
+every broken file gets the expected code from the mock: True; 24 files, 14 codes
+
+### the writer's refusals (mock)
+- unchanged content: a file is written
+- a NaN position component: not-finite (line 0: nan)
+- an infinite velocity component: not-finite (line 0: -inf)
+- a NaN mass: not-finite (line 0: nan)
+- a NaN in the epoch: not-finite (line 0: (2460389.5, nan))
+- an epoch in the year 12000: bad-epoch (line 0: (6100000.5, 0.0))
+- a comment with a line break in it: bad-line (line 2: a character outside printable ASCII)
+- a non-ASCII object name: bad-line (line 4: a character outside printable ASCII)
+- an empty originator: missing-keyword (line 3: ORIGINATOR has no value)
+- a creation date that is no epoch: bad-epoch (line 2: today)
+- a lower-case key in `other`: bad-line (line 18: user_defined_x = 1)
+- a key in `other` that the standard does not have: unknown-keyword (line 18: FOO)
+- half a Keplerian block in `other`: missing-keyword (line 19: ECCENTRICITY)
+- `other` entries in the wrong order (user-defined before a maneuver): keyword-out-of-place (line 19: MAN_EPOCH_IGNITION)
+- a comment of 300 characters: bad-line (line 2: longer than 254 characters)
+- OEM: unchanged content: a file is written
+- OEM: a NaN acceleration: not-finite (line 0: nan)
+- OEM: states not ascending: not-ascending (line 14: 2024-03-20T12:01:00)
+- OEM: a state after stopTime: outside-segment-span (line 15: 2024-03-20T12:02:00)
+- OEM: no states: empty-segment (line 13: )
+- OEM: no segments: missing-keyword (line 4: META_START)
+- OEM: a two-part date split another way (a = 2460390.0, b = 0.0) for the first state: a file is written

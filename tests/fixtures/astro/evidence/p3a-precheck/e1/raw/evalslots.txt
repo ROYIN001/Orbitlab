@@ -1,0 +1,11 @@
+3088 slots, 10 runs, 23 s
+hh-plain none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+bis-plain none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+hh-exact none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+bis-exact none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+W-swap_branch none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+W-ignore_way none->below-minimum-time:1662 none->ok:44 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+W-fixed_mu none->below-minimum-time:1474 none->ok:232 ok->below-minimum-time:106 ok->n/a (no way to ask: :14 ok->ok:1250 rectilinear->no-unique-plane:12
+W-flip_vr2 none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12
+W-tmin_prev none->below-minimum-time:1012 none->ok:694 ok->n/a (no way to ask: :14 ok->ok:1356 rectilinear->no-unique-plane:12
+W-zero_rev none->below-minimum-time:1698 none->ok:8 ok->below-minimum-time:2 ok->n/a (no way to ask: :14 ok->ok:1354 rectilinear->no-unique-plane:12

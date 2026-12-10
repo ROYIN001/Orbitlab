@@ -1,0 +1,265 @@
+the fixture is whole: ya 360, yaBackwards 8, cw 48, coordinates 120, kepler 144 | mu of the families: 398600441500000, 398600441500000, 4902800000000, 4902800000000
+
+ROW OF THE STEP 2 TABLE | measured worst | bound | margin      (JavaScript on the base; split lines show the worst per group)
+Clohessy-Wiltshire equals the exact linearization (48), S | 3.82e-15 | 1.00e-13 | 26.2x
+      n dt 1e-6: 2.67e-16
+      n dt 1e-4: 1.57e-16
+      n dt 1e-2: 2.22e-16
+      n dt 0.1: 3.39e-16
+      n dt 0.7: 2.98e-16
+      n dt pi/2: 2.25e-16
+      n dt pi: 3.06e-16
+      n dt 2pi: 9.26e-16
+      n dt 7.3: 9.79e-16
+      n dt 4pi: 1.85e-15
+      n dt 10pi: 3.82e-15
+      n dt -2: 1.90e-16
+   worst case: Earth, a = 42164000 m, n dt 10pi
+the printed zeros are zeros, cwMatrix, 48 cases: true
+the eccentric matrix, e <= 0.728312 (312), S | 4.91e-13 | 1.00e-11 | 20.4x
+      Earth, perigee 6778137 m, e 0: 1.12e-13
+      Earth, perigee 6778137 m, e 1e-8: 3.60e-14
+      Earth, perigee 6778137 m, e 0.01: 5.09e-14
+      Earth, perigee 6778137 m, e 0.1: 1.69e-14
+      Earth, perigee 6778137 m, e 0.3: 3.10e-14
+      Earth, perigee 6778137 m, e 0.728312: 8.94e-14
+      Earth, a = 42164000 m, e 0: 8.61e-14
+      Earth, a = 42164000 m, e 1e-8: 5.04e-14
+      Earth, a = 42164000 m, e 0.01: 4.40e-14
+      Earth, a = 42164000 m, e 0.1: 8.94e-15
+      Earth, a = 42164000 m, e 0.3: 4.75e-14
+      Earth, a = 42164000 m, e 0.728312: 4.91e-13
+      Moon, perigee 1838000 m, e 0: 1.11e-13
+      Moon, perigee 1838000 m, e 1e-8: 6.36e-14
+      Moon, perigee 1838000 m, e 0.01: 4.00e-14
+      Moon, perigee 1838000 m, e 0.1: 8.91e-15
+      Moon, perigee 1838000 m, e 0.3: 3.01e-14
+      Moon, perigee 1838000 m, e 0.728312: 3.91e-13
+      Moon, a = 5000000 m, e 0: 9.53e-14
+      Moon, a = 5000000 m, e 1e-8: 8.06e-14
+      Moon, a = 5000000 m, e 0.01: 2.71e-14
+      Moon, a = 5000000 m, e 0.1: 7.14e-15
+      Moon, a = 5000000 m, e 0.3: 2.11e-14
+      Moon, a = 5000000 m, e 0.728312: 6.46e-14
+   worst case: Earth, a = 42164000 m, e 0.728312, anomaly 60, n dt 10pi
+the eccentric matrix, e = 0.9 (48), S | 8.27e-12 | 5.00e-10 | 60.4x
+      Earth, perigee 6778137 m: 8.27e-12
+      Earth, a = 42164000 m: 3.16e-12
+      Moon, perigee 1838000 m: 1.11e-12
+      Moon, a = 5000000 m: 3.93e-12
+   worst case: Earth, perigee 6778137 m, anomaly 60, n dt 10pi
+backwards in time (8), S | 2.21e-15 | 1.00e-11 | 4526.4x
+      Earth, perigee 6778137 m, n dt -2: 4.66e-16
+      Earth, perigee 6778137 m, n dt -7.3: 1.84e-15
+      Earth, a = 42164000 m, n dt -2: 3.71e-16
+      Earth, a = 42164000 m, n dt -7.3: 6.14e-16
+      Moon, perigee 1838000 m, n dt -2: 7.06e-16
+      Moon, perigee 1838000 m, n dt -7.3: 2.21e-15
+      Moon, a = 5000000 m, n dt -2: 1.34e-15
+      Moon, a = 5000000 m, n dt -7.3: 1.10e-15
+the printed zeros are zeros, yaMatrix, 368 cases: true
+a zero span is the identity (one e = 0.9 target per family, with the explicit branches): 
+      Earth, perigee 6778137 m: yaMatrix identity true, cwMatrix identity true; WITHOUT the branch yaMatrix is off the identity by S = 4.87e-13, 14 of 36 entries not toBe
+      Earth, a = 42164000 m: yaMatrix identity true, cwMatrix identity true; WITHOUT the branch yaMatrix is off the identity by S = 4.98e-13, 12 of 36 entries not toBe
+      Moon, perigee 1838000 m: yaMatrix identity true, cwMatrix identity true; WITHOUT the branch yaMatrix is off the identity by S = 3.49e-13, 17 of 36 entries not toBe
+      Moon, a = 5000000 m: yaMatrix identity true, cwMatrix identity true; WITHOUT the branch yaMatrix is off the identity by S = 3.16e-13, 17 of 36 entries not toBe
+   (f) cwMatrix(1e-3, 0) WITHOUT the branch: entries that are -0 (row, column): [1][3] [4][0] [4][3] [5][2]; entries not toBe the identity: 4
+   the same with 1 - c taken as 2 sin^2(n dt / 2): -0 at [1][3] [4][0] [4][3] [5][2]
+a circular target built from a state gives Clohessy-Wiltshire (48), S | 1.15e-13 | 1.00e-12 | 8.7x   <-- INSIDE BY LESS THAN TEN TIMES
+      Earth, perigee 6778137 m: 1.08e-13
+      n dt 1e-3: 2.66e-15
+      n dt 0.7: 1.82e-15
+      n dt 2pi: 2.38e-14
+      n dt 10pi: 1.15e-13
+      Earth, a = 42164000 m: 9.40e-14
+      Moon, perigee 1838000 m: 9.96e-14
+      Moon, a = 5000000 m: 1.15e-13
+   worst case: Moon, a = 5000000 m, anomaly 135, n dt 10pi; against a bound of 2e-12 the margin would be 17.4x
+relativeState, position / separation (120) | 2.99e-16 | 4.00e-15 | 13.4x
+      Earth, perigee 6778137 m: 2.99e-16
+      separation 0.001 m: 2.48e-16
+      separation 1 m: 2.99e-16
+      separation 1000 m: 2.54e-16
+      separation 100000 m: 2.95e-16
+      separation 1000000 m: 2.60e-16
+      Earth, a = 42164000 m: 2.48e-16
+      Moon, perigee 1838000 m: 2.95e-16
+      Moon families at 1e6 m: 2.60e-16
+      Moon, a = 5000000 m: 2.09e-16
+relativeState, rate / (|omega| separation + |v_c - v_t|) (120) | 2.57e-16 | 4.00e-15 | 15.6x
+      Earth, perigee 6778137 m: 1.68e-16
+      separation 0.001 m: 2.35e-16
+      separation 1 m: 1.68e-16
+      separation 1000 m: 2.22e-16
+      separation 100000 m: 1.71e-16
+      separation 1000000 m: 2.57e-16
+      Earth, a = 42164000 m: 2.57e-16
+      Moon, perigee 1838000 m: 1.68e-16
+      Moon families at 1e6 m: 1.43e-16
+      Moon, a = 5000000 m: 1.66e-16
+absoluteState, position, steps at |r_t| (120) | 5.02e-1 | 1.60e+1 | 31.9x
+      Earth, perigee 6778137 m: 9.38e-2
+      separation 0.001 m: 0
+      separation 1 m: 0
+      separation 1000 m: 0
+      separation 100000 m: 7.81e-3
+      separation 1000000 m: 5.02e-1
+      Earth, a = 42164000 m: 0
+      Moon, perigee 1838000 m: 5.02e-1
+      Moon families at 1e6 m: 5.02e-1
+      Moon, a = 5000000 m: 2.50e-1
+absoluteState, velocity, steps at |v_t| (120) | 2.23e+0 | 1.60e+1 | 7.2x   <-- INSIDE BY LESS THAN TEN TIMES
+      Earth, perigee 6778137 m: 7.07e-1
+      separation 0.001 m: 0
+      separation 1 m: 0
+      separation 1000 m: 5.00e-1
+      separation 100000 m: 1.03e+0
+      separation 1000000 m: 2.23e+0
+      Earth, a = 42164000 m: 1.01e+0
+      Moon, perigee 1838000 m: 7.07e-1
+      Moon families at 1e6 m: 2.23e+0
+      Moon, a = 5000000 m: 2.23e+0
+round trip chaser -> rel -> chaser, position, steps (120) | 1.50e+0 | 1.60e+1 | 10.7x
+      Earth, perigee 6778137 m: 6.25e-2
+      separation 0.001 m: 0
+      separation 1 m: 0
+      separation 1000 m: 0
+      separation 100000 m: 3.13e-2
+      separation 1000000 m: 1.50e+0
+      Earth, a = 42164000 m: 0
+      Moon, perigee 1838000 m: 1.50e+0
+      Moon families at 1e6 m: 1.50e+0
+      Moon, a = 5000000 m: 2.80e-1
+round trip chaser -> rel -> chaser, velocity, steps (120) | 3.40e+0 | 1.60e+1 | 4.7x   <-- INSIDE BY LESS THAN TEN TIMES
+      Earth, perigee 6778137 m: 1.12e+0
+      separation 0.001 m: 0
+      separation 1 m: 0
+      separation 1000 m: 5.00e-1
+      separation 100000 m: 5.00e-1
+      separation 1000000 m: 3.40e+0
+      Earth, a = 42164000 m: 1.18e+0
+      Moon, perigee 1838000 m: 1.50e+0
+      Moon families at 1e6 m: 3.40e+0
+      Moon, a = 5000000 m: 3.40e+0
+round trip rel -> chaser -> rel, position part, steps at |r_t| (120) | 1.12e+0 | 1.60e+1 | 14.3x
+      Earth, perigee 6778137 m: 1.88e-1
+      separation 0.001 m: 1.04e-9
+      separation 1 m: 7.15e-7
+      separation 1000 m: 7.32e-4
+      separation 100000 m: 1.27e-1
+      separation 1000000 m: 1.12e+0
+      Earth, a = 42164000 m: 1.61e-2
+      Moon, perigee 1838000 m: 1.12e+0
+      Moon families at 1e6 m: 1.12e+0
+      Moon, a = 5000000 m: 1.88e-1
+round trip rel -> chaser -> rel, rate part, steps at |v_t| (120) | 2.45e+0 | 1.60e+1 | 6.5x   <-- INSIDE BY LESS THAN TEN TIMES
+      Earth, perigee 6778137 m: 6.37e-1
+      separation 0.001 m: 1.61e-9
+      separation 1 m: 1.35e-6
+      separation 1000 m: 5.00e-1
+      separation 100000 m: 1.03e+0
+      separation 1000000 m: 2.45e+0
+      Earth, a = 42164000 m: 9.01e-1
+      Moon, perigee 1838000 m: 1.04e+0
+      Moon families at 1e6 m: 2.45e+0
+      Moon, a = 5000000 m: 2.45e+0
+   worst case of the absoluteState velocity row: Moon, a = 5000000 m, e 0, separation 1000000 m (|v_t| 990 m/s, |v_c| 558 m/s, |r_t| 5000000 m, |r_c| 4969155 m)
+   worst case of the chaser -> rel -> chaser velocity row: Moon, a = 5000000 m, e 0, separation 1000000 m (|v_t| 990 m/s, |v_c| 558 m/s, |r_t| 5000000 m, |r_c| 4969155 m)
+   worst case of the rel -> chaser -> rel rate row: Moon, a = 5000000 m, e 0, separation 1000000 m (|v_t| 990 m/s, |v_c| 1822 m/s, |r_t| 5000000 m, |r_c| 5665804 m)
+   largest |v_c| / |v_t| among the 120 cases: 2.11 (Moon, a = 5000000 m, e 0.3, separation 1000000 m): the rate of 1e-3 x separation per second is 1000 m/s at 1e6 m
+   THE SAME SIX MEASURES WITH THE STEP TAKEN AT THE LARGER OF TARGET AND CHASER (|r_t| or |r_c|; |v_t| or |v_c|), bound 16:
+      absoluteState position: 5.02e-1 steps, margin 31.9x
+      absoluteState velocity: 2.23e+0 steps, margin 7.2x
+      chaser -> rel -> chaser position: 1.15e+0 steps, margin 14.0x
+      chaser -> rel -> chaser velocity: 3.40e+0 steps, margin 4.7x
+      rel -> chaser -> rel position part: 8.66e-1 steps, margin 18.5x
+      rel -> chaser -> rel rate part: 1.22e+0 steps, margin 13.1x
+   WITHOUT the Moon's 1e6 m cases (108 cases), the plan's own scale (steps at |v_t|): absoluteState velocity 1.03e+0, chaser -> rel -> chaser velocity 1.18e+0, rel -> chaser -> rel rate 1.03e+0
+the exact two-body answer, position, e <= 0.1 (96) | 8.10e-7 m | 2.00e-5 m | 24.7x
+      Earth, perigee 6778137 m, e 0: 1.55e-7
+      0.25 rev: 4.79e-8
+      1 rev: 1.54e-7
+      5 rev: 8.10e-7
+      Earth, perigee 6778137 m, e 0.1: 1.02e-7
+      Earth, a = 42164000 m, e 0: 8.10e-7
+      Earth, a = 42164000 m, e 0.1: 6.19e-7
+      Moon, perigee 1838000 m, e 0: 3.81e-8
+      Moon, perigee 1838000 m, e 0.1: 3.17e-8
+      Moon, a = 5000000 m, e 0: 1.04e-7
+      Moon, a = 5000000 m, e 0.1: 8.02e-8
+   worst case: Earth, a = 42164000 m, e 0, 1 km along-track, 5 rev
+the exact two-body answer, position, e = 0.728312 (48) | 9.50e-7 m | 5.00e-4 m | 526.3x
+      Earth, perigee 6778137 m, e 0.728312: 9.50e-7
+      0.25 rev: 2.36e-8
+      1 rev: 1.99e-7
+      5 rev: 9.50e-7
+      Earth, a = 42164000 m, e 0.728312: 5.50e-7
+      Moon, perigee 1838000 m, e 0.728312: 8.64e-8
+      Moon, a = 5000000 m, e 0.728312: 1.13e-7
+   worst case: Earth, perigee 6778137 m, e 0.728312, 10 m radial, 5 rev; against the proposed 0.00002 m the margin would be 21.1x
+the exact two-body answer, RATE (not in the plan; bound proposed here), e <= 0.1 (96) | 1.35e-10 m/s | 2.00e-9 m/s | 14.8x
+      Earth, perigee 6778137 m, e 0: 5.35e-11
+      0.25 rev: 7.17e-12
+      1 rev: 1.67e-11
+      5 rev: 1.35e-10
+      Earth, perigee 6778137 m, e 0.1: 1.35e-10
+      Earth, a = 42164000 m, e 0: 5.83e-11
+      Earth, a = 42164000 m, e 0.1: 2.34e-11
+      Moon, perigee 1838000 m, e 0: 1.30e-11
+      Moon, perigee 1838000 m, e 0.1: 1.40e-11
+      Moon, a = 5000000 m, e 0: 7.78e-12
+      Moon, a = 5000000 m, e 0.1: 4.86e-12
+   worst case: Earth, perigee 6778137 m, e 0.1, 50 km cross-track, 5 rev (|rate| there 1.10e+0 m/s)
+the exact two-body answer, RATE (not in the plan; bound proposed here), e = 0.728312 (48) | 9.03e-11 m/s | 2.00e-9 m/s | 22.1x
+      Earth, perigee 6778137 m, e 0.728312: 9.03e-11
+      0.25 rev: 2.69e-12
+      1 rev: 1.59e-11
+      5 rev: 9.03e-11
+      Earth, a = 42164000 m, e 0.728312: 3.65e-11
+      Moon, perigee 1838000 m, e 0.728312: 8.98e-12
+      Moon, a = 5000000 m, e 0.728312: 1.90e-11
+   worst case: Earth, perigee 6778137 m, e 0.728312, 10 m radial, 5 rev (|rate| there 1.86e-1 m/s)
+not an ellipse: energy term 2/R - v^2/mu of the first state = 0 (exactly 0: true); yaMatrix NaN in all 36 for the five states: true, true, true, true, true; cwMatrix(0, 10) and cwMatrix(-1e-3, 10) all NaN: true, true
+   WITHOUT the guards (rel.mjs as it is): yaMatrix all NaN for the five states: true, true, true, true, false
+a non-finite input gives NaN in every number: 144 substitutions (NaN, +inf, -inf in each argument position of the five functions); with the explicit guards 144 pass; WITHOUT them (the formulas alone) 103 pass, 41 leave a finite or infinite number somewhere
+
+WRONG VARIANTS on the same cases: cases failing the row / cases of the row  [smallest and largest value of the failing measure over the row]
+(a) a fixed Earth mu inside relativeKepler only
+   the exact two-body answer, position (plan bounds), Moon cases: 72 / 72   [1.53e+2 .. 5.20e+5]
+   the same against the proposed single 2e-5 m: 72 / 72   [1.53e+2 .. 5.20e+5]
+   the exact two-body answer, rate (proposed bounds), Moon cases: 72 / 72   [9.01e-2 .. 4.18e+3]
+   the exact two-body answer, position, Earth cases (same mu: cannot fail): 0 / 72   [3.80e-10 .. 9.50e-7]
+(b) the rate part of relativeKepler formed as the inertial difference
+   the exact two-body answer, position (plan bounds: the only assertion of the plan): 0 / 144   [1.81e-10 .. 9.50e-7]
+   the exact two-body answer, rate (proposed bounds): 144 / 144   [5.54e-4 .. 9.46e+1]
+(c) the two 2s entries of cwMatrix flipped
+   Clohessy-Wiltshire equals the exact linearization: 32 / 48   [6.32e-17 .. 2.00e+0]
+      passing: n dt pi, n dt 2pi, n dt 4pi, n dt 10pi (each of the 4 families)
+   a circular target built from a state gives Clohessy-Wiltshire (cwMatrix is the reference there): 24 / 48   [3.08e-15 .. 2.00e+0]
+(d) J = n dt (mean motion) in place of k dt in the eccentric matrix
+   the eccentric matrix, e <= 0.728312: 216 / 312   [3.25e-16 .. 2.32e+0]
+         of which e 0: 0 / 48   [3.25e-16 .. 1.12e-13]
+         of which e 1e-8: 0 / 48   [3.33e-16 .. 8.06e-14]
+         of which e 0.01: 48 / 48   [8.78e-7 .. 3.72e-4]
+         of which e 0.1: 60 / 60   [7.13e-8 .. 3.93e-2]
+         of which e 0.3: 48 / 48   [4.38e-4 .. 4.39e-1]
+         of which e 0.728312: 60 / 60   [2.42e-6 .. 2.32e+0]
+   the eccentric matrix, e = 0.9: 48 / 48   [3.19e-2 .. 1.16e+1]
+   backwards in time: 8 / 8   [1.57e-1 .. 2.06e-1]
+   a circular target built from a state gives Clohessy-Wiltshire: 0 / 48   [2.83e-16 .. 1.15e-13]
+(e) omega x rho left out of relativeState
+   relativeState, position: 0 / 120   [0 .. 2.99e-16]
+   relativeState, rate: 120 / 120   [1.46e-2 .. 7.13e-1]
+   absoluteState (not touched: cannot fail), velocity steps: 0 / 120   [0 .. 2.23e+0]
+   round trip chaser -> rel -> chaser, velocity steps: 120 / 120   [3.49e+4 .. 3.72e+15]
+   round trip rel -> chaser -> rel, rate part steps: 120 / 120   [3.49e+4 .. 3.72e+15]
+   the exact two-body answer, position (plan bounds): 0 / 144   [1.81e-10 .. 9.50e-7]
+   the exact two-body answer, rate (proposed bounds): 144 / 144   [5.54e-4 .. 9.46e+1]
+(f) cwMatrix without an explicit branch for dt = 0
+   a zero span is the identity (cwMatrix, toBe), one per family: 4 / 4   [1.00e+0 .. 1.00e+0]
+
+CORRECT RESULTS INSIDE A BOUND BY LESS THAN TEN TIMES, OR OUTSIDE:
+   a circular target built from a state gives Clohessy-Wiltshire (48), S: worst 1.15e-13, bound 1.00e-12, margin 8.70x
+   absoluteState, velocity, steps at |v_t| (120): worst 2.23e+0, bound 1.60e+1, margin 7.19x
+   round trip chaser -> rel -> chaser, velocity, steps (120): worst 3.40e+0, bound 1.60e+1, margin 4.71x
+   round trip rel -> chaser -> rel, rate part, steps at |v_t| (120): worst 2.45e+0, bound 1.60e+1, margin 6.53x

@@ -1,0 +1,51 @@
+
+### order, span, segments
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| the base OEM (one segment, three states) | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| two segments, the second one hour later | ok, 2 segment(s), states [3, 3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 2 segment(s), 6 states, first X = 1935684.328945994 m |
+| two segments, the second one hour EARLIER | ok, 2 segment(s), states [3, 3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 2 segment(s), 6 states, first X = 1935684.328945994 m |
+| two segments over the same span (repeated time tags) | ok, 2 segment(s), states [3, 3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 2 segment(s), 6 states, first X = 1935684.328945994 m |
+| states 2 and 3 swapped | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | not-ascending (line 15: 2024-03-20T12:01:00) |
+| states in descending order | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | not-ascending (line 14: 2024-03-20T12:01:00) |
+| state 2 written twice | ok, 1 segment(s), states [4]; an ephemeris built from it and asked 45 s after its start: ok | not-ascending (line 15: 2024-03-20T12:01:00) |
+| two states at the same epoch with different positions | ok, 1 segment(s), states [4]; an ephemeris built from it and asked 45 s after its start: ok | not-ascending (line 15: 2024-03-20T12:01:00) |
+| START_TIME after the first state | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | outside-segment-span (line 13: 2024-03-20T12:00:00) |
+| STOP_TIME before the last state | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | outside-segment-span (line 15: 2024-03-20T12:02:00) |
+| START_TIME after STOP_TIME | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: unable to generate new data after 2024-03-20T12:02:00.000Z, but data i | outside-segment-span (line 13: 2024-03-20T12:00:00) |
+| START_TIME and STOP_TIME wider than the states | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: unable to generate new data before 2024-03-20T12:00:00.000Z, but data  | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| USEABLE_START_TIME before START_TIME | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: unable to generate new data before 2024-03-20T12:00:00.000Z, but data  | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| USEABLE_STOP_TIME before USEABLE_START_TIME | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: unable to generate new data after 2024-03-20T12:02:00.000Z, but data i | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a segment with no data line | NullPointerException: Cannot invoke "org.orekit.files.ccsds.ndm.odm.oem.OemData.validate(double)" because "thi | empty-segment (line 13: ) |
+| a segment with one state | ok, 1 segment(s), states [1]; an ephemeris built from it and asked 45 s after its start: too small number of cached neighbors: 1 (must be at least 2) | ok, 1 segment(s), 1 states, first X = 1935684.328945994 m |
+| the header alone (no segment) | ok, 0 segment(s), states []; no satellite in the message | missing-keyword (line 4: META_START) |
+| data lines before any META_START | unexpected data at line 4 | bad-line (line 4: 2024-03-20T12:00:00 1935.684328945994 45) |
+| META_STOP missing | unexpected data at line 12 | bad-line (line 12: 2024-03-20T12:00:00 1935.684328945994 45) |
+| META_START twice | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | bad-line (line 5: META_START) |
+
+the reference, accelerations on the second line only: accelerations held (m/s^2): [[0.0, 0.0, 0.0], [-2.4, -5.8, -5.8999999999999995], [0.0, 0.0, 0.0]]
+the mock, same file: accelerations held: [None, (-2.4, -5.8, -5.9), None]
+
+### acceleration columns and interpolation keywords
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| accelerations on every line | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| accelerations on the second line only | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| INTERPOLATION = HERMITE without INTERPOLATION_DEGREE | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | missing-keyword (line 13: INTERPOLATION_DEGREE) |
+| INTERPOLATION_DEGREE = 7 without INTERPOLATION | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: too small number of cached neighbors: 3 (must be at least 8) | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| INTERPOLATION_DEGREE = 7.5 | unable to parse element INTERPOLATION_DEGREE at line 13 | bad-number (line 13: 7.5) |
+| INTERPOLATION = SPLINE (not a method the reference knows) | unable to parse element INTERPOLATION at line 12 | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| INTERPOLATION = hermite (lower case) | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: too small number of cached neighbors: 3 (must be at least 4) | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+
+### covariance section (the mock keeps its lines as text and does not look inside)
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| a covariance section after the states | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| two matrices in one covariance section | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| two covariance sections after one block of states | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | missing-keyword (line 26: META_START) |
+| the covariance section before the states | unable to parse line 23 "2024-03-20T12:00:00 1935.68432" | empty-segment (line 13: ) |
+| COVARIANCE_STOP missing | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | missing-keyword (line 25: COVARIANCE_STOP) |
+| a covariance row with a number too many | unable to parse line 20 "0.0 1.0E-6 0.0" | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| no EPOCH in the covariance section | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a COMMENT first in the covariance section | ok, 1 segment(s), states [3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 1 segment(s), 3 states, first X = 1935684.328945994 m |
+| a covariance section, then a second segment | ok, 2 segment(s), states [3, 3]; an ephemeris built from it and asked 45 s after its start: ok | ok, 2 segment(s), 6 states, first X = 1935684.328945994 m |

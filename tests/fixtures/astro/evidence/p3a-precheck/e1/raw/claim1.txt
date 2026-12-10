@@ -1,0 +1,71 @@
+Slots with a many-digit answer: 1370 (catalogue 430, of which 14 at exactly 180 degrees that the interface cannot ask: status 'no-unique-plane'; extra 134; sample 806).  u = 2^-52.
+Columns (a), (b), (e) are reference data (all slots); (c), (d) the double solver: worst over its 4 configurations
+(Householder or bisection; plain or exact cross product), median of the Householder/plain one.  Metres; sens in s.
+
+Table 1.1  by group
+                n n ok | (a) floor           | (b) 1 ulp of v1     | (c) many-digit step | (d) keplerUniversal | its own   | (e) sens, s         | sens x ulp(|v1|)   
+                       | worst     median    | worst     median    | worst     median    | worst     median    | worst     | worst     median    | worst     median   
+audit         108  108 |  7.45e-04  2.22e-09 |  2.40e-03  1.41e-08 |  6.48e-03  1.03e-08 |  6.94e-03  5.63e-08 |  4.46e-03 |  9.09e+08  1.90e+04 |  1.65e-03  1.84e-08
+general        64   64 |  3.10e-06  5.52e-07 |  1.15e-05  2.77e-06 |  1.08e-05  2.46e-06 |  1.14e-05  2.07e-06 |  3.64e-06 |  4.68e+06  1.92e+06 |  8.52e-06  3.49e-06
+inclined       84   84 |  3.44e-06  2.03e-07 |  8.65e-06  1.35e-06 |  1.40e-05  1.17e-06 |  1.51e-05  1.14e-06 |  4.95e-06 |  3.60e+06  1.41e+06 |  6.55e-06  1.92e-06
+near180        56   42 |  3.07e-06  1.05e-06 |  1.12e-05  4.41e-06 |  1.37e-05  4.71e-06 |  1.64e-05  5.31e-06 |  4.19e-06 |  4.70e+06  2.12e+06 |  8.55e-06  3.86e-06
+near0-360      42   42 |  2.89e-06  7.42e-07 |  1.13e-05  4.94e-06 |  1.55e-05  2.74e-06 |  1.66e-05  3.29e-06 |  4.41e-06 |  4.64e+06  2.17e+06 |  8.45e-06  3.94e-06
+tmin-edge      60   60 |  7.56e-07  1.70e-07 |  3.45e-06  1.00e-06 |  3.53e-06  3.14e-07 |  3.17e-06  4.22e-07 |  2.40e-06 |  2.12e+06  6.28e+05 |  3.85e-06  1.14e-06
+n0-special     16   16 |  1.41e-04  1.08e-08 |  7.93e-04  3.99e-08 |  5.23e-04  2.47e-08 |  5.56e-04  2.68e-07 |  1.82e-04 |  3.66e+08  1.74e+04 |  6.65e-04  3.88e-08
+helio          18   18 |  3.79e-03  4.83e-04 |  1.58e-02  2.21e-03 |  1.76e-02  2.18e-03 |  1.76e-02  1.87e-03 |  2.24e-03 |  1.72e+09  4.77e+08 |  1.26e-02  1.91e-03
+tmin-ulp      116  114 |  2.88e-07  6.49e-08 |  8.17e-07  3.19e-07 |  5.47e-07  1.03e-07 |  6.47e-07  1.80e-07 |  6.60e-07 |  3.25e+05  1.47e+05 |  5.91e-07  2.68e-07
+sample-gen    452  452 |  2.42e-02  6.73e-08 |  8.66e-02  3.33e-07 |  1.67e-01  2.06e-07 |  2.62e-01  3.26e-07 |  2.62e-01 |  1.24e+10  5.96e+05 |  9.00e-02  3.95e-07
+sample-180    168  168 |  1.28e-02  1.34e-07 |  5.63e-02  7.89e-07 |  7.25e-02  7.43e-07 |  1.02e-01  7.91e-07 |  4.56e-02 |  1.55e+10  1.55e+06 |  5.63e-02  1.09e-06
+sample-0       66   66 |  1.05e-03  8.01e-09 |  4.55e-03  6.83e-08 |  4.46e-03  3.54e-08 |  3.27e-03  5.85e-08 |  2.31e-03 |  9.66e+08  8.34e+04 |  3.51e-03  7.22e-08
+sample-tmin   120  120 |  3.26e-03  9.34e-09 |  8.92e-03  6.27e-08 |  9.47e-03  6.13e-08 |  1.10e-02  9.43e-08 |  9.26e-03 |  9.47e+08  1.24e+05 |  6.89e-03  8.72e-08
+
+Table 1.2  the catalogue by revolution count
+                n n ok | (a) floor           | (b) 1 ulp of v1     | (c) many-digit step | (d) keplerUniversal | its own   | (e) sens, s         | sens x ulp(|v1|)   
+                       | worst     median    | worst     median    | worst     median    | worst     median    | worst     | worst     median    | worst     median   
+N = 0         176  174 |  7.45e-04  8.05e-08 |  2.40e-03  5.25e-07 |  6.48e-03  1.33e-07 |  6.94e-03  3.73e-07 |  4.46e-03 |  9.09e+08  2.85e+05 |  1.65e-03  8.36e-07
+N = 1          96   92 |  1.41e-04  5.63e-07 |  7.93e-04  3.54e-06 |  5.23e-04  1.85e-06 |  5.56e-04  1.87e-06 |  5.04e-05 |  3.62e+08  2.54e+06 |  6.59e-04  4.61e-06
+N = 2          84   80 |  1.44e-05  3.65e-07 |  4.18e-04  2.17e-06 |  3.96e-04  1.45e-06 |  4.57e-04  1.43e-06 |  1.47e-04 |  2.24e+08  1.69e+06 |  4.07e-04  3.08e-06
+N = 3          74   70 |  9.80e-05  3.99e-07 |  4.01e-04  2.04e-06 |  9.80e-05  1.14e-06 |  1.75e-04  1.29e-06 |  8.23e-05 |  1.68e+08  1.20e+06 |  3.06e-04  2.18e-06
+
+Table 1.3  extra and sample slots by revolution count
+                n n ok | (a) floor           | (b) 1 ulp of v1     | (c) many-digit step | (d) keplerUniversal | its own   | (e) sens, s         | sens x ulp(|v1|)   
+                       | worst     median    | worst     median    | worst     median    | worst     median    | worst     | worst     median    | worst     median   
+N = 0         306  306 |  2.42e-02  1.46e-08 |  5.63e-02  5.71e-08 |  1.67e-01  4.38e-08 |  2.62e-01  1.42e-07 |  2.62e-01 |  1.55e+10  1.18e+05 |  9.00e-02  7.79e-08
+N = 1         272  272 |  1.28e-02  6.62e-08 |  8.66e-02  3.05e-07 |  1.02e-01  1.46e-07 |  1.14e-01  2.22e-07 |  3.47e-02 |  1.30e+10  4.21e+05 |  8.31e-02  2.57e-07
+N = 2         208  206 |  2.21e-02  6.87e-08 |  6.79e-02  3.78e-07 |  5.16e-02  2.43e-07 |  4.91e-02  3.16e-07 |  2.81e-02 |  6.99e+09  3.48e+05 |  4.83e-02  4.18e-07
+N = 3         154  154 |  1.09e-02  8.47e-08 |  4.38e-02  4.97e-07 |  2.84e-02  2.50e-07 |  4.62e-02  3.23e-07 |  2.83e-02 |  4.72e+09  4.23e+05 |  3.43e-02  5.19e-07
+
+Table 1.4  how many slots a fixed bound in metres would lose (reference data alone, then the double solver)
+bound          (a) floor above it     (b) 1 ulp above it           (c) above it           (d) above it
+1e-06                  290 of 1370             563 of 1370             509 of 1354             552 of 1354
+0.001                   50 of 1370             117 of 1370             125 of 1354             143 of 1354
+1                        0 of 1370               0 of 1370               0 of 1354               0 of 1354
+
+Table 1.5  the same misses as multiples of a scale (worst per group)
+  s0 = sens |v1| u                         (the form suggested in the brief)
+  sc = (sens |v1| + |v2| dt) u             (adds the timing error: the root x is found to a few u of T)
+  sd = (1 + q)(sens |v1| + |v2| dt + |r2|) u,  q = max(0, max(|r1|,|r2|) (|v1|^2/mu - 2/|r1|))  (0 on an ellipse)
+             n ok |   (a)/s0   (b)/s0 |   (c)/s0   (c)/sc          |     (d)/sc (d)/(sc+|r2|u)   (d)/sd | largest q
+audit         108 |     0.39     1.18 |     3.49     2.97          |     1580.3     1579.4     4.82 |       940
+general        64 |     0.38     1.15 |     1.28     1.23          |        1.2        1.2     1.22 |         0
+inclined       84 |     0.42     1.11 |     2.63     1.86          |        2.0        2.0     2.01 |         0
+near180        42 |     0.38     1.17 |     1.65     1.61          |        1.7        1.7     1.73 |         0
+near0-360      42 |     0.40     1.20 |     1.62     1.60          |        1.7        1.7     1.71 |         0
+tmin-edge      60 |     0.42     1.15 |     1.01     0.98          |        1.2        1.1     1.14 |         0
+n0-special     16 |     0.28     1.00 |     1.16     0.78          |        7.4        6.5     2.85 |       614
+helio          18 |     0.38     1.25 |     1.46     1.22          |        1.3        1.2     1.16 |         0
+tmin-ulp      114 |     0.42     1.15 |     1.67     1.57          |        1.9        1.8     1.81 |         0
+sample-gen    452 |     0.40     1.36 |    12.41     2.58          |      428.6      427.8     2.99 |       331
+sample-180    168 |     0.36     1.14 |     2.48     1.89          |       15.5       14.4     2.49 |       111
+sample-0       66 |     0.30     1.13 |    28.03     3.04          |       46.1       45.6     3.04 |       160
+sample-tmin   120 |     0.37     1.11 |    34.90     1.98          |        3.6        2.9     2.86 |         0
+ALL          1354 |     0.42     1.36 |    34.90     3.04          |     1580.3     1579.4     4.82 |       940
+
+Worst (c)/s0 = 34.9 at S317|long|3|right: the suggested form with k = 32 fails there, hence sc.
+Worst (c)/sc = 3.04 at S270|long|1|right; worst (d)/sd = 4.82 at A051|long|0|None.
+Proposed for the test (keplerUniversal in doubles):  |r(dt) - r2| <= 64 sd   margin 13.3 x the measured worst.
+Under an exact step the same K with sc leaves 21.0 x.
+Size of the proposed bound over the 1354 slots: smallest 4.17e-08 m, median 6.71e-05 m, largest 4.77e+01 m.
+keplerUniversal on hyperbolas: 148 slots have q > 0; its own error there reaches 1579 (sc + |r2| u), 4.81 sd.
+Largest own errors of keplerUniversal, m: S139|long|0|None 2.62e-01 (q 102); S074|long|0|None 1.14e-01 (q 119); S119|long|0|None 5.66e-02 (q 67.1); S245|short|0|None 4.56e-02 (q 0); S254|short|0|None 3.69e-02 (q 0); S042|long|0|None 3.67e-02 (q 0)
+Slots where its own error is above 1 mm: 115; above 3.2e-6 m: 236 of 1354.

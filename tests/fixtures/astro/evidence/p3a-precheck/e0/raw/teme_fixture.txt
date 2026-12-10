@@ -1,0 +1,4 @@
+Skyfield 1.55 (TEME frame, load.timescale(builtin=True)), numpy 2.5.5; 20 instants (2460675.5 to 2459419.5), 60 vectors of 7000 km
+correct    fromGcrf("teme") against the fixture's TEME vector: 9.42e-4 .. 2.14e-2 m (0.028 .. 0.631 mas); toGcrf("teme") against its GCRS vector: 9.42e-4 .. 2.14e-2 m
+gmst2000   fromGcrf("teme") against the fixture's TEME vector: 9.83e-1 .. 2.24e+0 m (28.963 .. 66.077 mas); toGcrf("teme") against its GCRS vector: 9.83e-1 .. 2.24e+0 m
+transposed fromGcrf("teme") against the fixture's TEME vector: 4.22e+4 .. 1.00e+5 m (1243654.348 .. 2959822.963 mas); toGcrf("teme") against its GCRS vector: not run (the variant is in fromGcrf only)

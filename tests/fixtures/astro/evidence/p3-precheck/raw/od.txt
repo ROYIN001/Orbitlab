@@ -1,0 +1,6 @@
+position fixes, no noise, Gauss-Newton: iterations 4, evaluations 4; off the truth 1.122e-06 m, 1.704e-09 m/s; formal sigma 1.487e+00 m, 1.546e-03 m/s; residual RMS per component [1.11252208e-06 7.36833646e-07 8.51041649e-07]
+position fixes, no noise, Levenberg-Marquardt: iterations 12, evaluations 13; off the truth 7.275e-07 m, 1.224e-09 m/s; formal sigma 1.487e+00 m, 1.546e-03 m/s; residual RMS per component [1.07511009e-06 7.07061855e-07 8.30874911e-07]
+position fixes, noise 10 m: iterations 4, evaluations 4; off the truth 1.273e+00 m, 8.179e-04 m/s; formal sigma 1.487e+00 m, 1.546e-03 m/s; residual RMS per component [10.01048292  9.87608709  9.50523642]
+   error over formal sigma, per component: [-0.3   1.72 -0.87 -0.34  0.1  -0.77] (a correct estimator gives numbers of order 1)
+   azimuth and elevation from one site: 7 observations above 5 degrees in 6 h
+angles from one site, no noise, started 100 m off: iterations 11, evaluations 11; off the truth 1.493e-03 m, 1.746e-06 m/s; formal sigma 3.819e+05 m, 4.465e+02 m/s; residual RMS per component [4.83824594e-13 9.09606445e-13]

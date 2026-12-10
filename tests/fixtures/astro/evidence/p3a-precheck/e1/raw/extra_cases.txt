@@ -1,0 +1,17 @@
+121 problems {'helio': 6, 'tmin-ulp': 115} in 63 s
+H000 short Earth to Mars, short 0|None:ok 1|left:none 1|right:none 2|left:none 2|right:none 3|left:none 3|right:none
+H001 short near Hohmann, inclined 0|None:ok 1|left:none 1|right:none 2|left:none 2|right:none 3|left:none 3|right:none
+H002 long long way 0|None:ok 1|left:none 1|right:none 2|left:none 2|right:none 3|left:none 3|right:none
+H003 short to Venus, several revolutions fit 0|None:ok 1|left:ok 1|right:ok 2|left:ok 2|right:ok 3|left:ok 3|right:ok
+H004 long retrograde, several revolutions fit 0|None:ok 1|left:ok 1|right:ok 2|left:ok 2|right:ok 3|left:ok 3|right:ok
+H005 short to Jupiter 0|None:ok 1|left:none 1|right:none 2|left:none 2|right:none 3|left:none 3|right:none
+('E0', 'below') 11
+('E0', 'has answer') 12
+('E1', 'below') 11
+('E1', 'has answer') 12
+('E2', 'below') 12
+('E2', 'has answer') 11
+('E3', 'below') 12
+('E3', 'has answer') 11
+('E4', 'below') 11
+('E4', 'has answer') 12

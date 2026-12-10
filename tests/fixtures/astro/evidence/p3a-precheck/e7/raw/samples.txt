@@ -1,0 +1,26 @@
+mock writer: samples/mock.opm 67 lines, samples/mock.oem 136 lines (longest 203 characters)
+mock reader on the mock writer's files: the whole content comes back equal (every text, every number bit for bit, every two-part date): True
+
+the reference reads samples/mock.opm: state against the metres written: 6 numbers: same bits 3, 1 ulp apart 3, 2 ulp 0, more 0
+   epoch: the reference holds (2024, 3, 20, Fraction(43200, 1)), the text written is (2024, 3, 20, Fraction(43200, 1)): equal True
+   spacecraft: mass 1000.0, areas 10.0 10.0, coefficients 1.5 2.2 (written 1000.0, 10.0 10.0, 1.5 2.2)
+   kept as text by the mock, understood by the reference: a = 6778137.0 m (written 6778137.0), GM = 398600441500000.0 (written 398600441500000.0), 1 maneuver, covariance present, user-defined {'FORCE_MODEL': 'level D'}
+   comments: header ['E-7 pre-check sample written by the mock writer', 'not a product file'], metadata ['the station orbit of the reference trajectories'], state ['state at the start of the reference trajectories'], keplerian ['osculating elements of the same state'], spacecraft ['the spacecraft of the reference trajectories'], covariance ['a made-up covariance'], maneuver ['a made-up maneuver']
+   header: classification public, creation 2026-12-09T00:00:00.000Z, originator ORBITLAB, message id E7-SAMPLE-OPM
+the reference reads samples/mock.oem, segment: 61 states, interpolation HERMITE degree 7, comments metadata ['first segment: no accelerations'] data ['states every 60 s'], covariance matrices 0
+the reference reads samples/mock.oem, segment: 31 states, interpolation None degree 1, comments metadata ['second segment: with accelerations'] data ['states every 30 s, epochs with a fraction of a second'], covariance matrices 1
+   states against the metres written: 645 numbers: same bits 523, 1 ulp apart 122, 2 ulp 0, more 0; largest difference 9.313e-10
+   epochs (states and metadata times): 98 of 98 are held by the reference exactly as the text written
+   float(text) * 1000 against the reference's reading: 645 numbers: same bits 645, 1 ulp apart 0, 2 ulp 0, more 0
+
+reference writer: samples/reference.opm 68 lines, samples/reference.oem 141 lines (longest 202 characters)
+the mock reads samples/reference.opm: ok ; samples/reference.oem: ok
+   OPM state: against what the reference held 6 numbers: same bits 3, 1 ulp apart 3, 2 ulp 0, more 0; against the metres first written 6 numbers: same bits 6, 1 ulp apart 0, 2 ulp 0, more 0
+   OPM epoch two-part date equal to the one first written: True; spacecraft equal: True
+   OPM header differs from what was first written (first written, read from the reference's file): {'creationDate': ('2026-12-09T00:00:00', '2026-12-09T00:00:00.000')}
+   OPM other differs from what was first written (first written, read from the reference's file): ([({'key': 'SEMI_MAJOR_AXIS', 'value': '6778.137 [km]'}, {'key': 'SEMI_MAJOR_AXIS', 'value': '6778.137                        [km]'}), ({'key': 'INCLINATION', 'value': '51.6 [deg]'}, {'key': 'INCLINATION', 'value': '51.6                            [deg]'}), ({'key': 'RA_OF_ASC_NODE', 'value': '20.0 [deg]'}, {'key': 'RA_OF_ASC_NODE', 'value': '20.0                            [deg]'}), ({'key': 'ARG_OF_PERICENTER', 'value': '60.0 [deg]'}, {'key': 'ARG_OF_PERICENTER', 'value': '59.99999999999999               [deg]'}), ({'key': 'TRUE_ANOMALY', 'value': '0.0 [deg]'}, {'key': 'TRUE_ANOMALY', 'value': '0.0                             [deg]'}), ({'key': 'GM', 'value': '398600.4415 [km**3/s**2]'}, {'key': 'GM', 'value': '398600.4415                     [km**3/s**2]'}), ({'key': 'CX_X', 'value': '1.0E-6 [km**2]'}, {'key': 'CX_X', 'value': '1.0E-6                          [km**2]'}), ({'key': 'CY_X', 'value': '0.0'}, {'key': 'CY_X', 'value': '0.0                             [km**2]'}), ({'key': 'CY_Y', 'value': '1.0E-6'}, {'key': 'CY_Y', 'value': '1.0E-6                          [km**2]'}), ({'key': 'CZ_X', 'value': '0.0'}, {'key': 'CZ_X', 'value': '0.0                             [km**2]'}), ({'key': 'CZ_Y', 'value': '0.0'}, {'key': 'CZ_Y', 'value': '0.0                             [km**2]'}), ({'key': 'CZ_Z', 'value': '1.0E-6'}, {'key': 'CZ_Z', 'value': '1.0E-6                          [km**2]'})], 'lengths 40 and 40')
+   OEM metadata interpolationDegree: first written None, read from the reference's file 1
+   OEM covariance text: first written ['COMMENT a made-up covariance', 'EPOCH = 2024-03-20T13:00:00.125', 'COV_REF_FRAME = RTN', '1.0E-6']..., from the reference's file ['EPOCH                     = 2024-03-20T13:00:00.125', 'COV_REF_FRAME             = RTN', '1.0E-6', '0.0 1.0E-6', '0.0 0.0 1.0E-6']...
+   OEM states: against what the reference held 645 numbers: same bits 493, 1 ulp apart 152, 2 ulp 0, more 0; against the metres first written 645 numbers: same bits 565, 1 ulp apart 78, 2 ulp 2, more 0
+   OEM state epochs: two-part date the same bits as first written in 92 of 92
+   OEM header read from the reference's file: {'version': '3.0', 'comments': ['E-7 pre-check sample written by the mock writer', 'not a product file'], 'classification': 'public', 'creationDate': '2026-12-09T00:00:00.000', 'originator': 'ORBITLAB', 'messageId': 'E7-SAMPLE-OEM'}

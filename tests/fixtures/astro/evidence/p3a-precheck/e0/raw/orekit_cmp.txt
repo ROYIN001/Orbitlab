@@ -1,0 +1,71 @@
+node v22.23.5; 73 instants, 294 states; the base is handed Orekit's dut1, xp, yp of each instant (orekit-ties.json)
+
+1. The views against Orekit, worst over each orbit's hourly states: |dr| (m), the angle |dr| / |r| (mas), |dv| (m/s)
+   orbit              n  eme2000: dr m, mas, dv m/s         teme: dr m, mas, dv m/s            itrf: dr m, mas, dv m/s            geodetic: dlat rad, dlon rad, dh m
+   station           25  4.19e-9   0.0000 2.73e-12          1.01e+0  30.7899 1.15e-3           1.56e-2   0.4752 1.97e-5           2.24e-9 1.52e-9 4.72e-5
+   sun-synchronous   25  2.95e-9   0.0000 3.86e-12          1.06e+0  30.7777 1.15e-3           1.67e-2   0.4833 3.27e-5           2.33e-9 1.08e-8 4.49e-5
+   gps               73  1.59e-8   0.0000 1.87e-12          3.97e+0  30.5396 6.92e-4           6.77e-2   0.5241 9.26e-5           2.54e-9 3.66e-9 4.37e-5
+   geostationary     73  2.27e-8   0.0000 1.44e-12          6.30e+0  30.8119 4.99e-4           1.06e-1   0.5200 1.51e-4           2.52e-9 3.71e-10 2.24e-7
+   transfer          49  3.01e-8   0.0000 4.55e-12          6.26e+0  30.8371 1.27e-3           5.94e-2   0.5073 1.22e-4           2.46e-9 7.24e-10 4.18e-5
+   molniya           49  2.36e-8   0.0000 5.53e-12          5.90e+0  30.8007 8.09e-4           1.12e-1   0.5240 1.49e-4           2.54e-9 4.13e-9 5.20e-5
+   all              294  3.01e-8   0.0000 5.53e-12          6.30e+0  30.8371 1.27e-3           1.12e-1   0.5241 1.51e-4           2.54e-9 1.08e-8 5.20e-5
+   geodetic point as an angle on the sphere: worst 0.5250 mas
+
+2. Causes.
+   (a) EME2000  matrix, base against Orekit: rotation angle up to 0.0000 mas; about the frame's z axis up to 0.0000 mas (0.000 to 0.000); about axes in the equator up to 0.0000 mas
+   (a) TEME     matrix, base against Orekit: rotation angle up to 30.9075 mas; about the frame's z axis up to 14.5983 mas (-14.598 to -14.509); about axes in the equator up to 27.2427 mas
+   (a) ITRF     matrix, base against Orekit: rotation angle up to 0.5243 mas; about the frame's z axis up to 0.0775 mas (-0.008 to 0.077); about axes in the equator up to 0.5241 mas
+       TEME built with GMST of 2000 against the base's TEME: a turn about z of -52.092 to -52.070 mas
+   (b) Orekit's rotation rate of ITRF against GCRF minus the base's (0, 0, 0.00007292115146706979) seen through the pole:
+       along the axis -5.43e-13 to -1.95e-13 rad/s; that plus rate * LOD / 86400 leaves at most 5.41e-18 rad/s (so it is the length of day);
+       across the axis up to 3.78e-12 rad/s (precession and nutation of the pole; Orekit takes it from its interpolated frames)
+       the rotation rate Orekit carries for TEME: up to 8.03e-12 rad/s; for EME2000: 0.00e+0 rad/s
+   (c) the ITRF velocity, worst per orbit (m/s): total = the base against Orekit; orientation = the 0.52 mas between the two frames;
+       rate = the rate terms Orekit has and the base leaves out (Orekit's matrix with the base's rate, against Orekit); of that, what is left
+       when the base's rate is reduced by the length of day; then each tool against Orekit's own Earth-fixed positions differenced (Richardson, 1 s and 2 s)
+       orbit                total  orientation      rate  rate w/o LOD  Orekit-diff  base-diff   TEME: Orekit's v against its own matrix applied to v
+       station            1.97e-5      1.69e-5   2.51e-5       2.51e-5      7.01e-7    2.01e-5   5.41e-5
+       sun-synchronous    3.27e-5      1.73e-5   2.64e-5       2.66e-5      7.44e-7    3.23e-5   5.61e-5
+       gps                9.26e-5      1.06e-5   9.84e-5       9.78e-5      4.75e-6    9.24e-5   2.13e-4
+       geostationary      1.51e-4      7.78e-6   1.57e-4       1.57e-4      1.95e-6    1.51e-4   3.37e-4
+       transfer           1.22e-4      2.50e-5   1.25e-4       1.25e-4      4.34e-6    1.18e-4   3.22e-4
+       molniya            1.49e-4      1.92e-5   1.55e-4       1.58e-4      5.68e-6    1.50e-4   1.77e-4
+   (d) geodeticFromEcef on Orekit's own ITRF positions: against Orekit's point 3.01e-16 rad, 4.44e-16 rad, 2.24e-8 m; against the 40-digit point 2.22e-16 rad, 4.44e-16 rad, 1.49e-8 m
+       so the geodetic difference of table 1 is the ITRF difference carried through, not the routine
+
+3. The wrong variants against Orekit: the least and the worst over all 294 states (a bound catches a variant on every state when it lies below the least)
+   variant      frame    angle mas: least .. worst    dr m: least .. worst     dv m/s: least .. worst
+   correct      eme2000  0.0000 .. 0.0000             0.00e+0 .. 3.01e-8       0.00e+0 .. 5.53e-12
+   correct      teme     3.4770 .. 30.8371            1.54e-1 .. 6.30e+0       4.79e-5 .. 1.27e-3
+   correct      itrf     0.0080 .. 0.5241             2.61e-4 .. 1.12e-1       9.72e-6 .. 1.51e-4
+   correct      geodetic 0.0080 .. 0.5250             height 0.00e+0 .. 5.20e-5 m
+   transposed   eme2000  9.9901 .. 46.2943            3.29e-1 .. 9.74e+0       8.04e-5 .. 1.87e-3
+   transposed   teme     187728.6777 .. 2434902.0703  6.44e+3 .. 4.98e+5       5.11e+0 .. 1.20e+2
+   transposed   itrf     712093.1177 .. 412529158.1553 2.45e+4 .. 8.43e+7       4.46e-2 .. 1.87e+4
+   transposed   geodetic 706345.4366 .. 647467794.2467 height 2.98e-4 .. 9.88e+1 m
+   no-bias      eme2000  4.9951 .. 23.1472            1.64e-1 .. 4.87e+0       4.02e-5 .. 9.33e-4
+   no-omega     itrf     0.0080 .. 0.5241             2.61e-4 .. 1.12e-1       7.23e+1 .. 3.08e+3
+   gmst2000     teme     3.4529 .. 72.0014            1.18e-1 .. 1.47e+1       1.15e-4 .. 3.54e-3
+   no-pole      geodetic 10.5365 .. 318.3919          height 3.28e-7 .. 3.20e-2 m   (the point taken before polar motion; the pole here is 314.2 mas from the axis)
+
+3b. TEME against Skyfield 1.55's TEME frame and against ERFA R3(gst06a - gmst82) pnm06a, the state turned by their matrices (TEME as inertial):
+   reference  variant    angle mas: least .. worst    dr m: least .. worst     dv m/s: least .. worst      matrix angle mas
+   Skyfield   correct    0.0203 .. 0.3889             4.15e-3 .. 7.93e-2       1.17e-7 .. 1.75e-5    0.2561 .. 0.3899
+   Skyfield   gmst2000   7.4994 .. 52.0890            2.57e-1 .. 1.07e+1       3.00e-4 .. 2.42e-3    51.9813 .. 52.0893
+   Skyfield   transposed 187719.2704 .. 2434877.7952  6.44e+3 .. 4.98e+5       5.11e+0 .. 1.20e+2    2434443.0196 .. 2435194.8929
+   ERFA 06A   correct    0.0181 .. 0.3949             3.70e-3 .. 8.05e-2       1.29e-7 .. 1.78e-5    0.2605 .. 0.3960
+   ERFA 06A   gmst2000   7.5052 .. 52.0890            2.57e-1 .. 1.07e+1       3.00e-4 .. 2.42e-3    51.9814 .. 52.0893
+   ERFA 06A   transposed 187719.2757 .. 2434877.7953  6.44e+3 .. 4.98e+5       5.11e+0 .. 1.20e+2    2434443.0197 .. 2435194.8930
+   Orekit     correct    3.4770 .. 30.8371            1.54e-1 .. 6.30e+0       4.62e-5 .. 1.26e-3    30.7748 .. 30.9075
+   Orekit     gmst2000   3.4529 .. 72.0014            1.18e-1 .. 1.47e+1       1.48e-4 .. 3.54e-3    71.9144 .. 72.0402
+   Orekit     transposed 187728.6777 .. 2434902.0703  6.44e+3 .. 4.98e+5       5.11e+0 .. 1.20e+2    2434467.2547 .. 2435219.0550
+
+3c. Orekit's ITRF velocity against its own differenced positions: worst 5.68e-6 m/s; after subtracting (-dyp/dt, -dxp/dt, 0) x r (the pole's own motion, up to 1.81e-13 rad/s, from the hourly ties): 1.51e-6 m/s
+
+4. By orbit, the correct views and the wrong sidereal angle in TEME (angle, mas: least .. worst), and the missing omega x r in ITRF (dv, m/s: least .. worst)
+   station          TEME correct 29.592 .. 30.790; GMST 2000 62.155 .. 71.850 | ITRF dv correct 1.97e-5; no omega x r 3.08e+2 .. 4.94e+2 | EME2000 correct 0.00000; no bias 4.995 .. 23.116 mas
+   sun-synchronous  TEME correct 4.464 .. 30.778; GMST 2000 3.453 .. 71.861 | ITRF dv correct 3.27e-5; no omega x r 7.23e+1 .. 5.16e+2 | EME2000 correct 0.00000; no bias 11.498 .. 23.147 mas
+   gps              TEME correct 4.112 .. 30.540; GMST 2000 30.000 .. 71.310 | ITRF dv correct 9.26e-5; no omega x r 1.11e+3 .. 1.95e+3 | EME2000 correct 0.00000; no bias 10.338 .. 23.147 mas
+   geostationary    TEME correct 14.542 .. 30.812; GMST 2000 66.608 .. 72.001 | ITRF dv correct 1.51e-4; no omega x r 3.07e+3 .. 3.08e+3 | EME2000 correct 0.00000; no bias 14.586 .. 23.147 mas
+   transfer         TEME correct 25.204 .. 30.837; GMST 2000 71.624 .. 71.970 | ITRF dv correct 1.22e-4; no omega x r 4.83e+2 .. 3.06e+3 | EME2000 correct 0.00000; no bias 5.102 .. 23.147 mas
+   molniya          TEME correct 3.477 .. 30.801; GMST 2000 20.042 .. 71.928 | ITRF dv correct 1.49e-4; no omega x r 2.46e+2 .. 1.57e+3 | EME2000 correct 0.00000; no bias 17.358 .. 23.109 mas

@@ -1,0 +1,3 @@
+1999558 texts written and read (500,000 of orbital size, the finite ones of 500,000 raw bit patterns, 20 edge forms; shifts 3 and 0): 0 do not come back with the same bits
+the dividing way on the 500000 of orbital size: 8452 do not come back (1.69 %)
+the longest text: 24 characters; examples: 7078.137123  -1.23E-7  1500000000000000000.0  1.0E-10  6778.137

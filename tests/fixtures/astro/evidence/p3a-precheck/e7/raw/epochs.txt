@@ -1,0 +1,87 @@
+
+### (A) epoch forms (the reference prints the instant in UTC; the mock prints its two-part date back with 9 decimals)
+| case | the reference reader (Orekit 13.1.9) | the mock (proposed rules) |
+|---|---|---|
+| calendar, no fraction: `2024-03-20T12:00:07` | ok, EPOCH = 2024-03-20T12:00:07.000Z | ok, EPOCH = 2024-03-20T12:00:07 (b = 0.5000810185185185) |
+| with Z: `2024-03-20T12:00:07Z` | ok, EPOCH = 2024-03-20T12:00:07.000Z | ok, EPOCH = 2024-03-20T12:00:07 (b = 0.5000810185185185) |
+| 3 decimals: `2024-03-20T12:00:07.125` | ok, EPOCH = 2024-03-20T12:00:07.125Z | ok, EPOCH = 2024-03-20T12:00:07.125 (b = 0.5000824652777778) |
+| 9 decimals: `2024-03-20T12:00:07.123456789` | ok, EPOCH = 2024-03-20T12:00:07.123456789Z | ok, EPOCH = 2024-03-20T12:00:07.123456789 (b = 0.5000824474165393) |
+| 18 decimals: `2024-03-20T12:00:07.123456789012345678` | ok, EPOCH = 2024-03-20T12:00:07.123456789012345678Z | ok, EPOCH = 2024-03-20T12:00:07.123456789 (b = 0.5000824474165395) |
+| 22 decimals: `2024-03-20T12:00:07.1234567890123456789012` | ok, EPOCH = 2024-03-20T12:00:07.123456789012345678Z | ok, EPOCH = 2024-03-20T12:00:07.123456789 (b = 0.5000824474165395) |
+| a point and no digit: `2024-03-20T12:00:07.` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-03-20T12:00:07.) |
+| day of year 080 (leap year: 20 March): `2024-080T12:00:07.5` | ok, EPOCH = 2024-03-20T12:00:07.500Z | ok, EPOCH = 2024-03-20T12:00:07.5 (b = 0.5000868055555555) |
+| day of year with Z: `2024-080T12:00:07Z` | ok, EPOCH = 2024-03-20T12:00:07.000Z | ok, EPOCH = 2024-03-20T12:00:07 (b = 0.5000810185185185) |
+| day 366 of a leap year: `2024-366T00:00:00` | ok, EPOCH = 2024-12-31T00:00:00.000Z | ok, EPOCH = 2024-12-31T00:00:00 (b = 0.0) |
+| day 366 of a common year: `2023-366T00:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2023-366T00:00:00) |
+| day 000: `2024-000T00:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-000T00:00:00) |
+| day 60 written `2024-60T...`: `2024-60T00:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-60T00:00:00) |
+| lower-case t: `2024-03-20t12:00:07` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-03-20t12:00:07) |
+| a blank for the T: `2024-03-20 12:00:07` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-03-20 12:00:07) |
+| no leading zeros `2024-3-20T1:02:03`: `2024-3-20T1:02:03` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-3-20T1:02:03) |
+| date only: `2024-03-20` | ok, EPOCH = 2024-03-20T00:00:00.000Z | bad-epoch (line 9: 2024-03-20) |
+| no seconds `T12:00`: `2024-03-20T12:00` | ok, EPOCH = 2024-03-20T12:00:00.000Z | bad-epoch (line 9: 2024-03-20T12:00) |
+| offset `+01:00`: `2024-03-20T12:00:07+01:00` | ok, EPOCH = 2024-03-20T11:00:07.000Z | bad-epoch (line 9: 2024-03-20T12:00:07+01:00) |
+| comma for the point: `2024-03-20T12:00:07,5` | ok, EPOCH = 2024-03-20T12:00:07.500Z | bad-epoch (line 9: 2024-03-20T12:00:07,5) |
+| 30 February: `2024-02-30T00:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-02-30T00:00:00) |
+| 29 February of a common year: `2023-02-29T00:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2023-02-29T00:00:00) |
+| month 13: `2024-13-01T00:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-13-01T00:00:00) |
+| hour 24: `2024-03-20T24:00:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-03-20T24:00:00) |
+| minute 60: `2024-03-20T12:60:00` | unexpected keyword, line 9 "EPOCH" | bad-epoch (line 9: 2024-03-20T12:60:00) |
+| seconds 60 on a day with no leap second: `2024-03-20T12:00:60` | ok, EPOCH = 2024-03-20T12:01:00.000Z | bad-epoch (line 9: 2024-03-20T12:00:60) |
+| seconds 60.5 in the leap second of 2016-12-31 (UTC): `2016-12-31T23:59:60.5` | ok, EPOCH = 2016-12-31T23:59:60.500Z | bad-epoch (line 9: 2016-12-31T23:59:60.5) |
+| seconds 61.5 on that day (UTC): `2016-12-31T23:59:61.5` | ok, EPOCH = 2017-01-01T00:00:00.500Z | bad-epoch (line 9: 2016-12-31T23:59:61.5) |
+| year 1858: `1858-11-17T00:00:00` | ok, EPOCH = 1858-11-17T00:00:00.000Z | ok, EPOCH = 1858-11-17T00:00:00 (b = 0.0) |
+| year 0001: `0001-01-01T00:00:00` | ok, EPOCH = 0001-01-01T00:00:00.000Z | ok, EPOCH = 0001-01-01T00:00:00 (b = 0.0) |
+| year 9999: `9999-12-31T23:59:59.999` | ok, EPOCH = 9999-12-31T23:59:59.999Z | ok, EPOCH = 9999-12-31T23:59:59.999 (b = 0.9999999884259259) |
+| five-digit year: `12024-03-20T12:00:07` | ok, EPOCH = 12024-03-20T12:00:07.000Z | bad-epoch (line 9: 12024-03-20T12:00:07) |
+| negative year: `-2024-03-20T12:00:07` | ok, EPOCH = -2024-03-20T12:00:07.000Z | bad-epoch (line 9: -2024-03-20T12:00:07) |
+| TIME_SYSTEM = TAI, seconds 60.5: `2016-12-31T23:59:60.5` | ok, EPOCH = 2017-01-01T00:00:00.500 TAI | bad-epoch (line 9: 2016-12-31T23:59:60.5) |
+| TIME_SYSTEM = TAI, ordinary: `2016-12-31T23:59:59.5` | ok, EPOCH = 2016-12-31T23:59:59.500 TAI | ok, EPOCH = 2016-12-31T23:59:59.5 (b = 0.999994212962963) |
+
+### (B) decimals the reference writes (an OPM read by it and written by it again)
+- read `12:00:07` -> held as 7 s + 0 as -> written `EPOCH = 2024-03-20T12:00:07.000`
+- read `12:00:07.5` -> held as 7 s + 500000000000000000 as -> written `EPOCH = 2024-03-20T12:00:07.500`
+- read `12:00:07.123` -> held as 7 s + 123000000000000000 as -> written `EPOCH = 2024-03-20T12:00:07.123`
+- read `12:00:07.1234` -> held as 7 s + 123400000000000000 as -> written `EPOCH = 2024-03-20T12:00:07.1234`
+- read `12:00:07.123456789` -> held as 7 s + 123456789000000000 as -> written `EPOCH = 2024-03-20T12:00:07.123456789`
+- read `12:00:07.000000000001` -> held as 7 s + 1000000 as -> written `EPOCH = 2024-03-20T12:00:07.000000000001`
+- read `12:00:07.123456789012345678` -> held as 7 s + 123456789012345678 as -> written `EPOCH = 2024-03-20T12:00:07.123456789012345678`
+- read `12:00:07.1234567890123456789012` -> held as 7 s + 123456789012345678 as -> written `EPOCH = 2024-03-20T12:00:07.123456789012345678`
+- read `12:00:07.999999999999999999` -> held as 7 s + 999999999999999999 as -> written `EPOCH = 2024-03-20T12:00:07.999999999999999999`
+
+### (C) the fraction of a day b formed from hh:mm:ss.d...: E-0's formula against other ways, 1,000,000 seeded times
+- sample: random.Random(20261209); hour, minute, second uniform, 0 to 9 decimals (count uniform), fraction uniform
+- `h/24 + m/1440 + s/86400` gives another double than the formula in 399410 of 1000000 (39.94 %)
+- `(h + (m + s/60)/60) / 24` gives another double than the formula in 359468 of 1000000 (35.95 %)
+- `the correctly rounded fraction of a day` gives another double than the formula in 251580 of 1000000 (25.16 %)
+- `seconds built as integer + fraction / 10**d` gives another double than the formula in 653 of 1000000 (0.07 %)
+- the formula's b against the exact time of day: worst 1.204e-11 s (one step of b just below 1 is 9.592e-12 s; one step of the seconds of day above 65,536 is 1.455e-11 s)
+- ERFA dtf2d (scale TAI) on the first 200000: its second part differs from the formula's b in 0; its first part for 2024-03-20 is np.float64(2460389.5), the mock's 2460389.5
+
+### (D) b -> text with n decimals (exactly rounded) -> b by the formula: how many of 1,000,000 seeded b in [0, 1) do not come back
+| decimals | not the same b | of which rounded up to the next day | worst difference, s |
+|---|---|---|---|
+| 6 | 999995 (100.00 %) | 0 | 5.00e-07 |
+| 9 | 993618 (99.36 %) | 0 | 5.08e-10 |
+| 10 | 936400 (93.64 %) | 0 | 5.76e-11 |
+| 11 | 487510 (48.75 %) | 0 | 9.59e-12 |
+| 12 | 199623 (19.96 %) | 0 | 9.59e-12 |
+| 13 | 168318 (16.83 %) | 0 | 9.59e-12 |
+| 14 | 165116 (16.51 %) | 0 | 9.59e-12 |
+| 15 | 164706 (16.47 %) | 0 | 9.59e-12 |
+| 16 | 164679 (16.47 %) | 0 | 9.59e-12 |
+| 17 | 164673 (16.47 %) | 0 | 9.59e-12 |
+- b that NO seconds-of-day double T gives (T / 86400 never equals b, T tried 3 steps each side of 86400 b): 164673 of 1000000 (16.47 %): no count of decimals can bring these back
+    0.379 <= b < 0.5: reachable 79241, not reachable 40944
+    0.5 <= b < 0.7585: reachable 257201, not reachable 0
+    b < 0.379 (T < 32,768 s): reachable 339259, not reachable 40708
+    b >= 0.7585 (T >= 65,536 s): reachable 159626, not reachable 83021
+
+### (E) what a test can demand
+- epochs read from a text of 0..9 decimals (300000 seeded, day-of-year form), written with 9 decimals, read again: text not the same in 0, two-part date not the same bits in 0; with the rounding done in doubles (floor(b * 86400 * 10**9 + 0.5)) the ticks are wrong in 0
+- epochs read from a text of 0..10 decimals (300000 seeded, day-of-year form), written with 10 decimals, read again: text not the same in 0, two-part date not the same bits in 0; with the rounding done in doubles (floor(b * 86400 * 10**10 + 0.5)) the ticks are wrong in 0
+- epochs read from a text of 0..11 decimals (300000 seeded, day-of-year form), written with 11 decimals, read again: text not the same in 36528, two-part date not the same bits in 4949; with the rounding done in doubles (floor(b * 86400 * 10**11 + 0.5)) the ticks are wrong in 33839
+- epochs read from a text of 0..12 decimals (300000 seeded, day-of-year form), written with 12 decimals, read again: text not the same in 230121, two-part date not the same bits in 1685; with the rounding done in doubles (floor(b * 86400 * 10**12 + 0.5)) the ticks are wrong in 84225
+- any two-part date (200,000 seeded, 1900 to 2100, four kinds of split), written with 9 decimals and read again: the instant differs by at most 5.0839e-10 s (half a unit of the ninth decimal is 5e-10 s; one step of b is up to 9.59e-12 s)
+  wrong variants: 8 decimals: worst 5.007e-09 s; 9 decimals truncated instead of rounded: worst 1.000e-09 s
+  the split does not come back: the reader always returns a = the Julian date of 0 h (it ends in .5) and 0 <= b < 1

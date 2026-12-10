@@ -1,0 +1,2 @@
+n = 0, dt = 10: {"4-3c":1,"s/n":"NaN","2(1-c)/n":"NaN","6(s-n dt)":0,"the entry printed as 1":1,"the entries printed as 0":0,"3ns":0,"c":1}
+n = 1e-3, dt = Infinity: {"4-3c":"NaN","s/n":"NaN","2(1-c)/n":"NaN","6(s-n dt)":"NaN","the entry printed as 1":1,"the entries printed as 0":0,"3ns":"NaN","c":"NaN"}

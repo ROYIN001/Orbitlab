@@ -1,0 +1,3 @@
+432 cases (3 centres and sizes, 6 eccentricities, 4 start anomalies, 6 spans, one negative):
+formulas (1)-(10) against the exact linearization, form S, worst: 8.98e-74
+the printed Clohessy-Wiltshire matrix against it, circular cases, worst: 4.67e-74

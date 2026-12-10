@@ -1,0 +1,3 @@
+430 catalogue slots + 134 extra slots + 806 sample slots in 38 s
+worst symplectic defect of a differenced matrix (inf-norm of Prr^T Pvv - Pvr^T Prv - I): 7.15e-57
+largest sens 1.546e+10 s, smallest sens_min 3.767e-44 s

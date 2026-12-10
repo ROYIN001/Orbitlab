@@ -1,0 +1,4 @@
+station D: prototype against the reference's matrix 1.2e-9; prototype against the reference's differences 3.9e-8; the reference's matrix against its own differences 3.9e-8
+station G: prototype against the reference's matrix 1.4e-8; prototype against the reference's differences 1.0e-8; the reference's matrix against its own differences 2.4e-8
+transfer D: prototype against the reference's matrix 1.5e-8; prototype against the reference's differences 2.1e-8; the reference's matrix against its own differences 7.0e-9
+transfer G: prototype against the reference's matrix 1.4e-7; prototype against the reference's differences 1.4e-8; the reference's matrix against its own differences 1.4e-7

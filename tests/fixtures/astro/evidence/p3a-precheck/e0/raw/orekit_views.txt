@@ -1,0 +1,24 @@
+Orekit (orekit_jpype 13.1.9.0, ok.py), pyerfa 2.0.1.5; 73 hourly instants from 2024-03-20 12:00 UTC, 294 states (level E of station, sun-synchronous, gps, geostationary, transfer, molniya)
+ellipsoid of ok.py: a = 6378137.0 m, f = 0.0033528106647474805; body frame CIO/2010-based ITRF simple EOP
+Orekit EOP history against the stored ties (dut1 in s, pole in rad), worst difference: 0.000e+00
+Orekit GCRF->ITRF matrix against the stored tie matrix, worst element: 0.000e+00
+Orekit LOD over the span: 0.2312 to 0.6434 ms; dX, dY of its EOP: up to 0.343 mas
+
+The reference against better tools, worst rotation angle over the 73 instants (mas):
+  ITRF   Orekit vs ERFA IAU 2006/2000A (xy06, s06, era00, sp00, pom00) with Orekit's dut1, xp, yp, dX, dY      0.00001
+  ITRF   Orekit vs ERFA c2t06a (the same without dX, dY and with its own s')                               0.37433
+  ITRF   Orekit vs ERFA IAU 2000B equinox chain (pnm00b, gst00b, pom00: the base's chain)                   0.52429
+  EME2000 Orekit vs ERFA frame bias (the rb of bp00: the base's FRAME_BIAS)                                 0.00000
+  EME2000 Orekit vs the identity (the size of the bias)                                                    23.14716
+  TEME   Orekit vs R3(gst00b - gmst82) pnm00b (the base's definition)                                      30.90747
+  TEME   Orekit vs R3(eqeq94) pnm80 (IAU 1976 precession, 1980 nutation, no dpsi/deps, no bias)                 23.15016
+  TEME   Orekit vs R3(eqeq94) pnm80 . bias (the same after the frame bias)                                 0.00490
+  TEME   Orekit vs Skyfield 1.55 TEME                                                                      30.99936
+  TEME   Skyfield 1.55 TEME vs R3(gst00b - gmst82) pnm00b                                                   0.38994
+  TEME   R3(gst06a - gmst82) pnm06a (ERFA, IAU 2006/2000A) vs Skyfield 1.55 TEME                              0.00609
+  TEME   R3(gst06a - gmst82) pnm06a vs R3(gst00b - gmst82) pnm00b                                           0.39598
+  TEME   Orekit vs R3(gst00b - gmst00) pnm00b (the wrong sidereal angle)                                   72.04016
+  geodetic Orekit vs ERFA gc2gd(WGS84) on Orekit's own ITRF positions: latitude 2.617e-11 rad, longitude 4.441e-16 rad, height 2.235e-08 m
+  geodetic Orekit vs a 40-digit solution of the same positions (forward residual at most 1.8e-33 m): latitude 3.013e-16 rad, longitude 0.000e+00 rad, height 1.490e-08 m
+  geodetic ERFA gc2gd vs the 40-digit solution: latitude 2.617e-11 rad, height 1.490e-08 m
+  heights of the 294 states: 250 to 39312 km; one step of a double in the height at 35,786 km: 7.45e-09 m, in an angle near 1 rad: 2.22e-16

@@ -1,0 +1,18 @@
+node v22.23.5; 206 cases. Worst over each kind of |component - reference| / |d| (any of the three components).
+The step of a double at 1 is 2.2e-16. "along v": the wrong variant (along-track taken along the velocity), least and worst against the 50-digit values.
+   kind                                       n  vs 50 digits  vs Orekit QSW  basis: |b bT - I|   along v: least .. worst
+   seeded                                   100      3.84e-16       5.26e-16           7.77e-16   1.08e-3 .. 1.08e+0
+   angle 0.01                                20      3.93e-15       3.81e-15           4.44e-16   8.60e-2 .. 1.29e+0
+   angle 0.0001                              20      3.64e-13       3.64e-13           5.55e-16   2.69e-1 .. 1.37e+0
+   angle 1e-06                               20      2.77e-11       2.77e-11           6.66e-16   8.77e-2 .. 1.32e+0
+   angle 1e-08                               20       5.03e-9        5.03e-9           6.66e-16   9.91e-2 .. 1.37e+0
+   station                                   25      2.27e-16       4.55e-16           6.66e-16   5.68e-17 .. 1.25e-3
+   e = 0.7, nu = 90 deg, d = 1 km along v     1      1.14e-16       2.27e-16           5.55e-17   1.81e-1 .. 1.81e-1
+
+The worked example (e = 0.7, true anomaly 90 deg, d = 1,000 m along the velocity):
+   rswComponents       r 573.4623443633282, s 819.2319205190404, w 5.684341886080802e-14
+   50 digits           r 573.4623443633282, s 819.2319205190405, w -1.3004403308171866e-14
+   Orekit QSW          r 573.4623443633282, s 819.2319205190406, w 1.1368683772161603e-13
+   along-track along v r 573.4623443633282, s 1000, w 5.684341886080802e-14      (Orekit TNW: T 999.9999999999998)
+   r parallel to v: {"r":"NaN","s":"NaN","w":"NaN"}; a NaN in d: {"r":"NaN","s":"NaN","w":"NaN"}
+   the angle between position and velocity in the 100 seeded states: at least 6.21 deg from parallel; over all 206 cases the worst error times sin(angle) is 3.35e-16 |d|

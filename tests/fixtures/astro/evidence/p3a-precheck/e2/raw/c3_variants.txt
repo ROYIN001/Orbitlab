@@ -1,0 +1,29 @@
+=== cwMatrix (48 cases, bound 1e-13 in both forms)
+correct (literal 1 - c) | cases where the variant differs in principle: 48 | caught by A: 0 | caught by B: 0 | A: smallest 2.5e-17, largest 3.8e-15 | B: smallest 4.2e-17, largest 3.6e-15
+correct (half-angle 1 - c) | cases where the variant differs in principle: 48 | caught by A: 0 | caught by B: 0 | A: smallest 1.7e-17, largest 3.8e-15 | B: smallest 4.2e-17, largest 3.6e-15
+1a Coriolis sign: the two 2s entries flipped | cases where the variant differs in principle: 48 | caught by A: 40 | caught by B: 40 | A: smallest 8.9e-16, largest 2.0e+00 | B: smallest 7.1e-16, largest 3.0e+00
+    not caught by A at: n dt 31.4159 (Earth, a = 42164 km); n dt 31.4159 (Earth, perigee 6778 km); n dt 31.4159 (Moon, a = 5000 km); n dt 31.4159 (Moon, perigee 1838 km); n dt 6.28319 (Earth, a = 42164 km); n dt 6.28319 (Earth, perigee 6778 km); n dt 6.28319 (Moon, a = 5000 km); n dt 6.28319 (Moon, perigee 1838 km) 
+1b Coriolis sign: frame turning the other way (every radial/along coupling flipped) | cases where the variant differs in principle: 48 | caught by A: 48 | caught by B: 48 | A: smallest 4.0e-06, largest 2.0e+00 | B: smallest 3.3e-06, largest 3.2e+00
+2 rates as the inertial difference (no omega x rho) | cases where the variant differs in principle: 48 | caught by A: 48 | caught by B: 48 | A: smallest 1.0e-06, largest 9.4e+01 | B: smallest 1.0e-06, largest 1.2e+02
+3 radial and along-track swapped | cases where the variant differs in principle: 48 | caught by A: 48 | caught by B: 48 | A: smallest 4.0e-06, largest 2.0e+00 | B: smallest 4.3e-06, largest 1.0e+01
+5 mu ignored (n from the Earth value) | cases where the variant differs in principle: 24 | caught by A: 24 | caught by B: 24 | A: smallest 2.4e-04, largest 3.7e+01 | B: smallest 3.8e-05, largest 2.5e+01
+
+=== eccentric matrix (1650 cases; bound 1e-11 for e <= 0.728312, 5e-10 for e = 0.9, in both forms)
+correct | cases where the variant differs in principle: 1650 | caught by A: 0 | caught by B: 0 | A: smallest 1.0e-16, largest 1.2e-11 | B: smallest 8.5e-17, largest 1.2e-11
+1a Coriolis sign: the two entries [3][4], [4][3] flipped | cases where the variant differs in principle: 1650 | caught by A: 1602 | caught by B: 1602 | A: smallest 3.9e-15, largest 2.0e+00 | B: smallest 1.9e-15, largest 2.4e+01
+    not caught by A at: e 0, n dt 31.4159; e 0, n dt 6.28319; e 1e-8, n dt 31.4159; e 1e-8, n dt 6.28319 
+1b Coriolis sign: frame turning the other way | cases where the variant differs in principle: 1650 | caught by A: 1650 | caught by B: 1650 | A: smallest 4.8e-07, largest 2.0e+00 | B: smallest 3.9e-07, largest 1.5e+02
+2 rates as the inertial difference (no omega x rho) | cases where the variant differs in principle: 1650 | caught by A: 1650 | caught by B: 1650 | A: smallest 1.2e-07, largest 9.8e+01 | B: smallest 1.2e-07, largest 1.3e+02
+3 radial and along-track swapped | cases where the variant differs in principle: 1650 | caught by A: 1650 | caught by B: 1650 | A: smallest 4.8e-07, largest 2.0e+00 | B: smallest 4.5e-07, largest 6.3e+02
+4a mean motion for the true-anomaly rate (in the rate scaling) | cases where the variant differs in principle: 1450 | caught by A: 1402 | caught by B: 1402 | A: smallest 3.1e-15, largest 3.6e+02 | B: smallest 3.2e-15, largest 3.7e+02
+    not caught by A at: e 1e-8, n dt 0.0001; e 1e-8, n dt 1e-06; e 1e-8, n dt 31.4159; e 1e-8, n dt 6.28319 
+4b mean motion for the true-anomaly rate (in the time integral J) | cases where the variant differs in principle: 1450 | caught by A: 1230 | caught by B: 1230 | A: smallest 1.0e-16, largest 2.8e+01 | B: smallest 1.3e-16, largest 1.6e+01
+    not caught by A at: e 0.001, n dt 1e-06; e 1e-8, n dt 0.0001; e 1e-8, n dt 0.01; e 1e-8, n dt 0.1; e 1e-8, n dt 1; e 1e-8, n dt 1.5708; e 1e-8, n dt 14.5; e 1e-8, n dt 1e-06; e 1e-8, n dt 3; e 1e-8, n dt 31.4159; e 1e-8, n dt 6.28319 
+5 mu ignored (Earth value used) | cases where the variant differs in principle: 800 | caught by A: 800 | caught by B: 800 | A: smallest 2.3e-05, largest 6.1e+04 | B: smallest 1.9e-06, largest 4.4e+04
+6 cwMatrix(n) returned for every target (e ignored) | cases where the variant differs in principle: 1450 | caught by A: 1414 | caught by B: 1416 | A: smallest 2.0e-14, largest 2.8e+01 | B: smallest 8.5e-15, largest 4.0e+01
+    not caught by A at: e 1e-8, n dt 0.0001; e 1e-8, n dt 1e-06 
+
+per eccentricity, the smallest Form A value of variants 4a, 4b, 6 (they vanish as e -> 0):
+   4a mean motion for the true-anomaly rate (in the rate scaling) {'0': '1.6e-16', '1e-8': '3.1e-15', '0.001': '2.0e-09', '0.01': '2.0e-08', '0.1': '2.0e-07', '0.3': '6.9e-07', '0.5': '9.4e-07', '0.728312': '1.5e-06', '0.9': '2.2e-06'}
+   4b mean motion for the true-anomaly rate (in the time integral J) {'0': '1.6e-16', '1e-8': '1.0e-16', '0.001': '9.0e-12', '0.01': '8.7e-10', '0.1': '6.4e-08', '0.3': '2.9e-07', '0.5': '4.0e-07', '0.728312': '3.4e-07', '0.9': '2.1e-07'}
+   6 cwMatrix(n) returned for every target (e ignored) {'0': '7.8e-17', '1e-8': '2.0e-14', '0.001': '2.0e-09', '0.01': '2.0e-08', '0.1': '2.1e-07', '0.3': '9.8e-07', '0.5': '1.3e-06', '0.728312': '1.1e-06', '0.9': '2.7e-06'}
