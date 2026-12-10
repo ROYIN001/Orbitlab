@@ -23,7 +23,7 @@
   3. สำหรับ Lambert ไม่มีเครื่องมือสำเร็จรูปตัวไหนใช้เป็นค่าอ้างอิงได้ครบ (ลองสี่ตัว ทุกตัวตอบไม่ครบและคลาดเคลื่อน 2 ซม. ถึง 26 ม. ใกล้มุม 180°) ค่าอ้างอิงจึงเป็นคำตอบเลขหลายสิบหลักที่ตรวจด้วยการเดินวงโคจรแบบแม่นตรง
   4. 48 กรณีที่ตัวแก้ Lambert ของเว็บคืนค่าว่างวันนี้ จัดประเภทได้ครบแล้ว: 24 กรณีมีวงโคจรแต่ทะลุผิวโลก, 12 กรณีที่เขียนว่า 180° มีคำตอบ (8 กรณีอยู่เหนือผิวโลก), 12 กรณีเป็นเส้นตรง
   5. covariance ของเครื่องมืออ้างอิงเท่ากับสูตรเชิงเส้นของ matrix ตัวเดียวกันพอดี ตัวตรวจอิสระจริงจึงเป็น Monte Carlo ซึ่งแสดงว่าแบบจำลองเชิงเส้นขาดอะไรไป (ที่ 24 ชั่วโมง ค่าเบี่ยงเบนแนวรัศมีต่างกัน 7 %)
-- **งานย่อยของตัวคำนวณสี่ชุดแรกเขียนแล้ว** (2026-12-10 ตามคำตอบ "ก." ครั้งที่สอง): [S20-phase3-3A.md](S20-phase3-3A.md) พร้อมขอบเขตของเทสต์ที่ตรวจล่วงหน้า ยังไม่สั่งงาน และมีคำถามใหม่หนึ่งข้อถึงคุณ (ข้อ 14: ตัวเลขในไฟล์ OPM/OEM 17 หลักหรือ 16 หลัก)
+- **งานย่อยของตัวคำนวณสี่ชุดแรกเขียนแล้ว** (2026-12-10 ตามคำตอบ "ก." ครั้งที่สอง): [S20-phase3-3A.md](S20-phase3-3A.md) พร้อมขอบเขตของเทสต์ที่ตรวจล่วงหน้า ยังไม่สั่งงาน คุณตอบแล้วสองข้อเมื่อ 2026-12-10 (ข้อ 2: ให้ merge ระหว่างที่ W-L ยังเปิดอยู่ได้; ข้อ 14: ตัวเลขในไฟล์ OPM/OEM ใช้ 17 หลัก) เหลือข้อ 13 (ใครเป็นผู้ดำเนินเฟส 3)
 - **ก่อนจะเป็นแผนได้ (§5):** อ่านโค้ดซ้ำหลัง W-L merge, ตรวจขอบเขตทุกข้อล่วงหน้า, วัดขนาดและเวลาในเบราว์เซอร์ด้วย build ทดลอง, เขียนงานย่อย แล้วให้ผู้อ่านที่ไม่มีบริบทลองอ่าน
 
 The English text below says everything this summary says.
@@ -171,10 +171,10 @@ Nothing under `src/physics` or `src/data`; no flight, fingerprint, golden or les
 
 ## 6. Questions that will go to the owner with the finished plan
 
-Not asked yet: each needs the numbers of §5 first. The first option is the author's recommendation today.
+Questions 2 and 14 were answered on 2026-12-10, when the 3A plan needed them (marked below). The others are not asked yet: each needs the numbers of §5 first. The first option is the author's recommendation today.
 
 1. **The order of the tools.** ก. as §3B proposes (frames and time, then numerical propagation, messages, Lambert, relative motion, finite burns, covariance, orbit determination) / ข. another order, by what the owner and the cadets would use first.
-2. **Engines beside W-L.** ก. a 3A package that adds files only, with its D-64 hash shown equal to main's, may merge while W-L is open, and W-L's session is told / ข. nothing merges before W-L; the packages wait on their branches.
+2. **Engines beside W-L.** ก. a 3A package that adds files only, with its D-64 hash shown equal to main's, may merge while W-L is open, and W-L's session is told / ข. nothing merges before W-L; the packages wait on their branches. **Answered on 2026-12-10: ก.** ("ข้อ 2 ให้ merge ได้"; [DECISIONS](../../DECISIONS.md), "Decided 2026-12-10").
 3. **OE-4's finite burn without R5.2.** ก. the solver is written once in the base under this phase and R5.2 reuses it later, which keeps S14's "no second solver" / ข. OE-4 delivers the targeting and the corrected Lambert plan now, and the finite burn waits for R5.
 4. **The Lambert plan under J2.** ก. with the J2 flag on, the corrected plan replaces today's; the figures move once, in 3C's table / ข. the corrected plan is shown beside today's as an option, and nothing moves.
 5. **Where OE-7's first covariance comes from.** ก. from a conjunction message, from an orbit determination of OE-8, or typed by the user; an object with none of these keeps the class table, named as an estimate of its class / ข. also from the differences of an object's own earlier element sets, which needs their history stored.
@@ -186,7 +186,7 @@ Not asked yet: each needs the numbers of §5 first. The first option is the auth
 11. **The name "J2000".** ก. the tools show GCRF as the inertial frame and offer EME2000 beside it, each under its own name / ข. one frame labelled J2000.
 12. **D-10,** as S20 §10 leaves it for this gate: NRLMSIS 2.1 under its terms, or NRLMSISE-00 kept with its bias shown.
 13. **Who runs Phase 3.** The session that wrote this draft holds no role in the track.
-14. **Digits in a written OPM or OEM** (found by the 3A pre-check; [P3A-precheck.md](../reports/P3A-precheck.md) §4). The standard's 7.5.6 and 7.5.7 allow a number 16 digits; 36.7 % of doubles need 17 for a text that reads back as the same double, and the reference tool writes 17. ก. up to 17 digits, as the reference tool does, so that a state written and read comes back bit for bit, with the departure from the standard's letter said in the tool / ข. 16 digits at most, to the letter, and a state comes back within one step of a double (about 1e-9 m) in a third of its numbers.
+14. **Digits in a written OPM or OEM** (found by the 3A pre-check; [P3A-precheck.md](../reports/P3A-precheck.md) §4). The standard's 7.5.6 and 7.5.7 allow a number 16 digits; 36.7 % of doubles need 17 for a text that reads back as the same double, and the reference tool writes 17. ก. up to 17 digits, as the reference tool does, so that a state written and read comes back bit for bit, with the departure from the standard's letter said in the tool / ข. 16 digits at most, to the letter, and a state comes back within one step of a double (about 1e-9 m) in a third of its numbers. **Answered on 2026-12-10: ก., 17 digits** ("ข้อ 14 เอา 17 หลักครับ"; DECISIONS, "Decided 2026-12-10").
 
 ## 7. Tasks
 

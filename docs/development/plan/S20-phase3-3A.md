@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Not dispatchable yet.** Written on 2026-12-09 and 2026-12-10 by the session on `claude/laughing-faraday-5njcww` (`session_01TKnZLM68zyBUiVXcLKuakQ`), which holds no role in the track, on the owner's answer "ก." to the question that closed the pre-check's report ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-09", third row). No package is authorized (D-65). Before a task is dispatched: the owner's answers to questions 2, 13 and 14 of [S20-phase3](S20-phase3.md) §6 (may a package that only adds files merge while W-L is open; who runs Phase 3; 17 digits or 16 in a written file), and a session that holds the orchestrating role reads the task again against main as it then is.
+> **Not dispatchable yet.** Written on 2026-12-09 and 2026-12-10 by the session on `claude/laughing-faraday-5njcww` (`session_01TKnZLM68zyBUiVXcLKuakQ`), which holds no role in the track, on the owner's answer "ก." to the question that closed the pre-check's report ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-09", third row). No package is authorized (D-65). On 2026-12-10 the owner answered two of the three questions a dispatch waited for ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-10"): a package of this plan may merge while W-L is open (question 2 of [S20-phase3](S20-phase3.md) §6), and a written file carries up to 17 digits (question 14). Before a task is dispatched there remain: the owner's answer to question 13 (who runs Phase 3), and a session that holds the orchestrating role reading the task again against main as it then is.
 
 ## สรุปสำหรับเจ้าของ
 
@@ -17,8 +17,8 @@
   2. กรอบ TEME ตรวจกับ Skyfield ไม่ใช่ Orekit เพราะ TEME ของ Orekit เป็นคนละนิยาม (ห่างกัน 31 mas)
   3. วินาทีที่ 60 (leap second) ในไฟล์ถูกปฏิเสธพร้อมเหตุผล เพราะเวลา UTC ของฐานนี้ไม่มีวินาทีที่ 60
   4. ไฟล์ OEM ที่สถานะไม่เรียงตามเวลาหรืออยู่นอกช่วงที่ประกาศถูกปฏิเสธ ซึ่งเข้มกว่ามาตรฐานและกว่า Orekit
-- **คำถามใหม่หนึ่งข้อถึงคุณ (ข้อ 14 ใน S20-phase3 §6):** มาตรฐาน CCSDS ให้ตัวเลขมีได้ไม่เกิน 16 หลัก แต่ตัวเลข 37 % ต้องใช้ 17 หลักจึงจะอ่านกลับได้ตรงทุกบิต และ Orekit เองก็เขียน 17 หลัก ผมแนะนำ 17 หลัก
-- **ก่อนสั่งงานได้:** คำตอบของคุณข้อ 2 (ให้ merge ระหว่างที่ W-L ยังเปิดอยู่ได้ไหม), ข้อ 13 (ใครเป็นผู้ดำเนินเฟส 3) และข้อ 14
+- **คำตอบของคุณเมื่อ 2026-12-10:** ข้อ 2 ให้ชุดที่เพิ่มแต่ไฟล์ใหม่ merge ระหว่างที่ W-L ยังเปิดอยู่ได้ และข้อ 14 ตัวเลขในไฟล์ OPM/OEM ใช้ได้ถึง 17 หลัก (มาตรฐาน CCSDS ให้ 16 หลัก แต่ตัวเลข 37 % ต้องใช้ 17 หลักจึงจะอ่านกลับได้ตรงทุกบิต และ Orekit เองก็เขียน 17 หลัก)
+- **ก่อนสั่งงานได้ เหลือ:** คำตอบของคุณข้อ 13 (ใครเป็นผู้ดำเนินเฟส 3) และให้ผู้ดำเนินงานอ่านงานย่อยเทียบกับ main ณ ตอนนั้นอีกครั้ง
 
 The English text below says everything this summary says.
 
@@ -44,7 +44,7 @@ The English text below says everything this summary says.
 - **Evidence scripts are reference-side code.** A reference author may read and reuse `tests/fixtures/astro/evidence/p3-precheck/` and `p3a-precheck/`; an implementer does not open them. They hold a correct implementation of each module in another language.
 - **One task, one branch from `origin/main`, one pull request,** each merged before the next is opened: `claude/p-p3e0-s1`, `claude/p-p3e1-s1`, `claude/p-p3e2-s1`, `claude/p-p3e7-s1`. Tasks 1, 2 and 3 depend on nothing in this plan and may run in any order. Task 4 needs Task 1 merged (it reads epochs with the calendar). Near 400 changed source lines each; Task 4's reader and writer are a stated reason to pass it.
 - **Roles per task** (S20 §8): a reference author who writes the generator, the fixture and the failing test and never sees the implementation; an implementer; a reviewer that wrote neither, who breaks the module on purpose, one input and one constant at a time (HANDOVER-S20 §5, rule 13); one fix round; then the orchestrating session's gate with a held-out set of its own. Levels: Tasks 2 and 3 large tier throughout; Task 1 middle tier writes and large tier reviews; Task 4 middle tier writes and large tier reviews.
-- **While W-L is open** these packages do not merge unless the owner has said they may ([S20-phase3](S20-phase3.md) §6, question 2). They add files only and move no hash, so a merge costs W-L one merge of main at its end; that is the owner's to weigh, not this plan's.
+- **While W-L is open** these packages may merge: the owner said so on 2026-12-10 (question 2 of [S20-phase3](S20-phase3.md) §6, option ก.; DECISIONS, "Decided 2026-12-10"). The conditions are the question's own: the package adds files only, its pull request shows the D-64 hash equal to main's, and W-L's session is told at the merge, since each such merge is one more commit of main for W-L to take in at its end.
 
 ## Review focus
 
@@ -405,7 +405,7 @@ export function relativeKepler(target: State, rel: Rel6, dt: number, mu: number)
 
 ### Task 4: orbit data messages, OPM and OEM (P3-E7, for OE-3)
 
-> **Needs Task 1 merged** (epochs are read and written with `calendar.ts`), **and the owner's answer to question 14 of [S20-phase3](S20-phase3.md) §6** (17 digits or the standard's 16). The text below is written for the recommended answer.
+> **Needs Task 1 merged** (epochs are read and written with `calendar.ts`). The owner's answer to question 14 of [S20-phase3](S20-phase3.md) §6 is in: up to 17 digits (2026-12-10), which is what the text below is written for.
 
 **What it is.** A reader and a writer of two messages of the CCSDS Orbit Data Messages standard (CCSDS 502.0-B-3, April 2023; version 2 of the messages is 502.0-B-2): the Orbit Parameter Message, one state at one epoch, and the Orbit Ephemeris Message, a table of states. Keyword = value notation (KVN) only; XML is not read or written. The module turns text into numbers and back and judges nothing else: it keeps a frame's and a time system's name as text, and a caller decides which it can use. The CSV with inputs and sources of OE-3, and files kept per profile, are not in this task (they need the tool: 3B).
 
@@ -481,7 +481,7 @@ export function numberOf(text: string, shift: 0 | 3): number;
   3. If the result is not finite: `'not-finite'`.
 
 - This holds between this module's writer and its reader. A reader that multiplies by 1,000, as the reference tool does, returns the neighbouring double for about 18 % of the numbers this writer makes (and for 1.6 % of its own). A file from such a tool, read here, gives the correctly rounded value of its text, which is one step from that tool's own reading in about 18 % of numbers and never more.
-- The text may carry 17 significant digits. The standard's 7.5.6 and 7.5.7 say 16 or fewer; 36.7 % of doubles need 17 to come back, and the reference tool writes 17 too (question 14).
+- The text may carry 17 significant digits. The standard's 7.5.6 and 7.5.7 say 16 or fewer; 36.7 % of doubles need 17 to come back, and the reference tool writes 17 too. The owner chose 17 on 2026-12-10 (question 14; DECISIONS); the tool that exports such a file says so to its user (3B).
 - The longest number text is 24 characters, so an OEM line of an epoch with nine decimals and nine numbers is at most 254 characters, the standard's limit for a line (7.3.2).
 
 **Epochs.** Read with `parseIso`: the calendar and the day-of-year forms, an optional final Z, any count of decimals with at least one digit after a point. Written with `isoOf(t, 9)`, then the trailing zeros of the fraction and a bare point removed. An epoch that came from a text of at most nine decimals comes back as the same text and the same two parts; any other two-part date comes back as the same instant within 7e-10 s, split at 0 h. A seconds field of 60 or more is `'bad-epoch'`: the standard and the reference tool allow a leap second there, and this base's UTC cannot hold one.

@@ -171,7 +171,7 @@ The velocity figures over 2 steps are the Moon's cases at a separation of 1,000 
 | this rule reading Orekit's files | the correctly rounded value in 335,529 of 335,529; one step from Orekit's own reading in 17 to 18 %, never more |
 
 - The draft said the reference would read this module's files bit for bit. It cannot: it multiplies. The dividing way would agree with Orekit more often (98.4 %) and with itself less; the plan takes the exact round trip, knowingly.
-- **The standard's 7.5.6 and 7.5.7 allow 16 digits.** 36.7 % of doubles need 17 for the shortest text that reads back, and Orekit writes 17. This is question 14 for the owner.
+- **The standard's 7.5.6 and 7.5.7 allow 16 digits.** 36.7 % of doubles need 17 for the shortest text that reads back, and Orekit writes 17. This was question 14 for the owner, who chose 17 digits on 2026-12-10 ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-10").
 - The longest text of the rule is 24 characters, so an OEM line with nine numbers and a nine-decimal epoch is 254 characters at most, the standard's limit (7.3.2). A tenth decimal would pass it.
 
 **Epochs.** Texts of at most nine decimals (and ten) come back as the same text and the same two parts: 0 of 300,000 differ. No count of decimals returns every fraction of a day: 16.47 % of the doubles in [0, 1) are produced by no seconds-of-day double. Any other two-part date comes back within 5.18e-10 s. Orekit keeps a seconds field of 60 on 2016-12-31 in UTC; this module refuses one.
