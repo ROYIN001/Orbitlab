@@ -116,6 +116,15 @@ hand_out = [dict(name=name, a=a, b=b, rows=[fields(a, b, n) for n in range(10)])
 named = next(h for h in hand_out if h['name'] == '2024-02-29 23:59:59.9996')
 assert named['rows'][3] == [2024, 3, 1, 0, 0, 0, 0] and named['rows'][4] == [2024, 2, 29, 23, 59, 59, 9996]
 
+# ---- the edge instants: splits with a negative or tiny part, where step 5's inner branch is reached
+edge_in = [('(2460000.5, -2^-60)', 2460000.5, -2.0 ** -60), ('(-2^-60, 2460000.5)', -2.0 ** -60, 2460000.5), ('(2460001.0, 0.49999999999999994)', 2460001.0, 0.49999999999999994)]
+for i in range(100):
+    edge_in.append((f'instant {i}: first split, day + 1 and fraction - 1', instants[i]['splits'][0]['a'] + 1.0, instants[i]['splits'][0]['b'] - 1.0))
+edge = [dict(name=name, a=a, b=b, rows=[fields(a, b, n) for n in range(10)]) for name, a, b in edge_in]
+assert len(edge) == 103 and sum(len(e['rows']) for e in edge) == 1030
+assert edge[0]['rows'][3] == [2023, 2, 25, 0, 0, 0, 0] and edge[1]['rows'][3] == [2023, 2, 25, 0, 0, 0, 0]
+assert edge[2]['rows'][3] == [2023, 2, 26, 0, 0, 0, 0]
+
 # ---- the parts: the text 'ss.fffffffff' is the double (s * 1e9 + f) / 1e9
 parts = []
 for inst in instants:
@@ -184,8 +193,9 @@ doc = dict(
                  'instants 0-399 uniform, 400-499 half-way at n = 0, 500-599 at n = 3, 600-699 at n = 6',
         hand='[{name, a, b, rows: [10 x the seven integers, for n = 0 to 9]}], first split',
         parts='[[a, b]] of erfa.dtf2d(TAI, ...) for instants[i].splits[0].fields["9"], second = (s * 1e9 + f) / 1e9',
-        refused='dates (YYYY-MM-DD) that erfa.dtf2d refuses'),
-    instants=instants, hand=hand_out, parts=parts, refused=refused)
+        refused='dates (YYYY-MM-DD) that erfa.dtf2d refuses',
+        edge='[{name, a, b, rows: [10 x the seven integers, for n = 0 to 9]}]: 3 named instants, then instants[0..99].splits[0] as (a + 1, b - 1)'),
+    instants=instants, hand=hand_out, parts=parts, refused=refused, edge=edge)
 OUT.write_text(json.dumps(f17(doc), separators=(',', ':')) + '\n')
 print(f'{OUT.name}: {OUT.stat().st_size} bytes; instants {len(instants)} x 4 splits; hand {len(hand_out)} x 10 rows; parts {len(parts)}; '
-      f'refused {len(refused)}; text round trips checked {roundtrip}; worst instant-and-back {worst_back:.3e} s')
+      f'refused {len(refused)}; edge {len(edge)}; text round trips checked {roundtrip}; worst instant-and-back {worst_back:.3e} s')

@@ -70,7 +70,11 @@ describe('astro tools views', () => {
       expect(g.r, label).not.toBe(s.r);
       expect(g.v, label).not.toBe(s.v);
       expectSame(g, s, `${label} gcrf copy`);
-      expectSame(toGcrf('gcrf', s, f), s, `${label} toGcrf gcrf`);
+      const tg = toGcrf('gcrf', s, f);
+      expect(tg, label).not.toBe(s);
+      expect(tg.r, label).not.toBe(s.r);
+      expect(tg.v, label).not.toBe(s.v);
+      expectSame(tg, s, `${label} toGcrf gcrf`);
       // the five views
       const all = stateViews(s, f);
       expectSame(all.gcrf, s, `${label} stateViews gcrf`);

@@ -19,6 +19,7 @@ const instants = fixture.instants as unknown as { mjd: number; fraction: number;
 const hand = fixture.hand as unknown as { name: string; a: number; b: number; rows: number[][] }[];
 const parts = fixture.parts as unknown as number[][];
 const refused = fixture.refused as string[];
+const edge = fixture.edge as unknown as { name: string; a: number; b: number; rows: number[][] }[];
 const at = (sp: Split, n: number): number[] => sp.fields[String(n)];
 
 /** ERFA's seven integers: year, month, day, hour, minute, whole second, fraction in units of 1e-n s. */
@@ -64,6 +65,11 @@ describe('astro tools calendar', () => {
     }
     expect(parts).toHaveLength(700);
     expect(refused).toHaveLength(8);
+    expect(edge).toHaveLength(103);
+    for (const e of edge) {
+      expect(e.rows, e.name).toHaveLength(10);
+      for (const r of e.rows) expect(r, e.name).toHaveLength(7);
+    }
   });
 
   it("fields equal ERFA's", () => {
@@ -78,15 +84,19 @@ describe('astro tools calendar', () => {
     for (const h of hand) {
       for (let n = 0; n <= 9; n++) expectFields(calendarOf(T(h), n), h.rows[n], n, `${h.name} n=${n}`);
     }
+    // the edge instants: splits with a negative or a tiny part
+    for (const e of edge) {
+      for (let n = 0; n <= 9; n++) expectFields(calendarOf(T(e), n), e.rows[n], n, `${e.name} n=${n}`);
+    }
     // the end of February in a leap year rounds across midnight into March, and does not at four decimals
-    const edge = hand.find((h) => h.name === '2024-02-29 23:59:59.9996')!;
-    expect(edge).toBeDefined();
-    const three = calendarOf(T(edge), 3);
+    const feb = hand.find((h) => h.name === '2024-02-29 23:59:59.9996')!;
+    expect(feb).toBeDefined();
+    const three = calendarOf(T(feb), 3);
     expect(three).toEqual({ year: 2024, month: 3, day: 1, hour: 0, minute: 0, second: 0 });
-    const four = calendarOf(T(edge), 4);
+    const four = calendarOf(T(feb), 4);
     expect(four).toEqual({ year: 2024, month: 2, day: 29, hour: 23, minute: 59, second: 59.9996 });
-    expect(isoOf(T(edge), 3)).toBe('2024-03-01T00:00:00.000');
-    expect(isoOf(T(edge), 4)).toBe('2024-02-29T23:59:59.9996');
+    expect(isoOf(T(feb), 3)).toBe('2024-03-01T00:00:00.000');
+    expect(isoOf(T(feb), 4)).toBe('2024-02-29T23:59:59.9996');
   });
 
   it("the parts equal ERFA's", () => {
@@ -172,12 +182,16 @@ describe('astro tools calendar', () => {
     ];
     for (const [name, text] of texts) expectNaN2(parseIso(text), name);
     // the same refusals through the calendar form
-    const ok = { year: 2024, month: 6, day: 15, hour: 12, minute: 34, second: 56 };
+    const ok = { year: 2024, month: 3, day: 20, hour: 12, minute: 34, second: 56.5 };
     expectFinite2(jd2OfCalendar(ok), 'the calendar the refusals start from');
     expectNaN2(jd2OfCalendar({ ...ok, year: 0 }), 'year 0');
     expectNaN2(jd2OfCalendar({ ...ok, hour: 24 }), 'hour 24');
     expectNaN2(jd2OfCalendar({ ...ok, second: 60 }), 'second 60');
     expectNaN2(jd2OfCalendar({ ...ok, second: 60.5 }), 'second 60.5');
+    // the integer rule: a half in any of year, month, day, hour, minute; and a negative second
+    expectFinite2(jd2OfCalendar({ ...ok }), 'the unchanged calendar');
+    for (const k of ['year', 'month', 'day', 'hour', 'minute'] as const) expectNaN2(jd2OfCalendar({ ...ok, [k]: ok[k] + 0.5 }), `${k} + 0.5`);
+    expectNaN2(jd2OfCalendar({ ...ok, second: -0.5 }), 'second -0.5');
   });
 
   it('outside the range', () => {
