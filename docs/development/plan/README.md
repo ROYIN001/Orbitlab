@@ -38,6 +38,7 @@ Version 2.0, index as of 2026-11-25 (K2 adoption of 2026-10-28; first written 20
 | S18 | รูปแบบการทำงาน: เลนและเจ้าของไฟล์ ไฟล์ hotspot กฎ fold ขนาด PR หลักฐาน task envelope DoR/DoD และการตรวจทาน | **Approved for K0–K1** — [S18-execution-model.md](S18-execution-model.md) (includes §18.14a, the Merge Desk) | Owner, 2026-10-05 (K0–K1 usage set) |
 | S19 | ภาคผนวก: ตาราง ID coverage แผนที่รหัสเดิมสู่ใหม่ รายการที่ปฏิเสธ/เลื่อน/ถูกแทนที่ และเอกสารที่ถูกแทนที่ | Draft — [on the plan branch](https://github.com/ROYIN001/Orbitlab/blob/claude/hopeful-allen-1o0vmh/docs/development/plan-v2-draft/sections/S19-appendices.md) | — |
 | S20 | ฐานฟิสิกส์ (แทร็ก PF): ฐานร่วมถึงระดับ A, เครื่องมือวิศวกรใน Orbit, จรวด 4 ตระกูล | **Approved 2026-11-26** — [S20-physics-foundation.md](S20-physics-foundation.md); first work plan [S20-wave1.md](S20-wave1.md); state and how to continue: [HANDOVER-S20.md](../HANDOVER-S20.md); the audit it starts from: [physics-audit-2026-11-26.md](../reports/physics-audit-2026-11-26.md) | Owner, 2026-11-26, chat: "1.ก 2.ก 3.ก 4.ก." (DECISIONS, "Decided 2026-11-26, the plan-review chat") |
+| AF | งานแก้จากผลตรวจรายงาน audit (2026-11-28): 9 ชุด AF-1 ถึง AF-9 นอก wave | **Registered 2026-11-29, outside the waves; all nine merged on 2026-11-30** (#280 to #284, #288 to #291) — [AF-audit-fixes.md](AF-audit-fixes.md): the check it starts from, the nine packages step by step, what is left out and why | Owner, 2026-11-29, chat: "ลงทะเบียนแยกเป็นงานแก้ นอก wave เมื่อทำเสร็จจึงค่อยกลับไปทำงานตาม wave ต่อ" (DECISIONS, "Decided 2026-11-29 (the audit fixes: …)") |
 
 The owner's plain-language timeline (`TIMELINE-TH.md`), the work ledgers (`ledger/`) and the performance tool (`perf-baseline/`) also stay on the plan branch.
 
@@ -92,7 +93,7 @@ The adopted sections cite the plan's tables as `$F/<file>`; here `$F` is [data/]
 
 | File | What |
 |---|---|
-| [data/assignment.tsv](data/assignment.tsv) | The 445 plan items (429 at the 2026-10-04 refresh, 16 placed since): id, status, priority, effort, kind, home section, package, wave, owner, alias, title, notes. |
+| [data/assignment.tsv](data/assignment.tsv) | The 456 plan items (429 at the 2026-10-04 refresh, 27 placed since, the last 11 being the audit fixes AF-1 to AF-9, outside the waves): id, status, priority, effort, kind, home section, package, wave, owner, alias, title, notes. |
 | [data/packages.tsv](data/packages.tsv) | The packages: home section, wave, owner, agent-days, PR estimate, `execution_authorized`, title, items. |
 | [data/decisions.tsv](data/decisions.tsv) | Decisions D-28…D-75 as proposed: batch, needed-by, question, recommendation, what they block. The answers are in DECISIONS. |
 | [data/kpis.tsv](data/kpis.tsv) | The KPIs S01 cites. |
