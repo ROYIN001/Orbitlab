@@ -1,6 +1,6 @@
 # P3-E0: the calendar, held to ERFA bit for bit, and one state in every frame
 
-The work package is Task 1 of [S20-phase3-3A.md](../plan/S20-phase3-3A.md). The reference author's commit `849496c` holds the reference side (the two generators, the two fixtures and the two test files); this report covers the implementation. The implementer was not blocked.
+The work package is Task 1 of [S20-phase3-3A.md](../plan/S20-phase3-3A.md). The reference author's commit `849496c` holds the reference side (the two generators, the two fixtures and the two test files); this report covers the implementation. The implementer was not blocked. A review round followed (below).
 
 ## What was built
 
@@ -10,7 +10,7 @@ The work package is Task 1 of [S20-phase3-3A.md](../plan/S20-phase3-3A.md). The 
 
 ## Authorization
 
-The plan's global constraint 13 rests on the owner's answer to question 2 of [S20-phase3.md](../plan/S20-phase3.md) section 6, option ก. ("a 3A package that adds files only, with its D-64 hash shown equal to main's, may merge while W-L is open, and W-L's session is told"). DECISIONS.md, "Decided 2026-12-10 (the S20 track: two answers for Phase 3's stage 3A; chat)", records the answer verbatim as "ข้อ 2 ให้ merge ได้" (question 2: may merge). The implementer's brief quoted it as "2.ก" under the heading "Decided 2026-12-10, later"; no such heading or wording is in `docs/DECISIONS.md` at `origin/main` (`b168cee`), so the quotation here is the file's. The authorization of the four packages under D-65 is the owner's answer to question 13, "ข้อ 13 เอา ก." (a new session holds the orchestrating role for stage 3A), in the same section of DECISIONS.md. The conditions are the question's own: files added only, the D-64 hash equal to main's, W-L's session told at the merge.
+The four packages of the 3A plan were authorized by the owner on 2026-12-10, in answer to the question "2. การอนุญาตตาม D-65" put with lettered options, verbatim "2.ก" (part of the one message "1.ก 2.ก 3.ก"): all four tasks, one at a time, the next opened when the one before has merged ([DECISIONS.md](../../DECISIONS.md), "Decided 2026-12-10, later (the S20 track: stage 3A's orchestrating session, its merging rule, its authorization and its first task; chat)"; that section reaches main with pull request #306). The merging rule of the plan's global constraint 13 (files added only, the D-64 hash equal to main's, W-L's session told at the merge) is the owner's answer to question 2 of S20-phase3 section 6, option ก.
 
 ## Worst measured difference per case
 
@@ -19,7 +19,7 @@ Measured by a throwaway script over the rows the tests read (bundled with the re
 | Case | Bound | Measured worst |
 |---|---|---|
 | fields equal ERFA's | `toBe`, 67,200 comparisons (700 instants x 4 splits x n of 0, 3, 6, 9 x 6 fields) | 0 differing (the test passes) |
-| the hand cases | `toBe`, 23,400 comparisons (390 instants x 10 decimals x 6 fields) | 0 differing |
+| the hand cases | `toBe`, 29,580 comparisons (390 hand instants and 103 edge instants, each x 10 decimals x 6 fields: 23,400 and 6,180) | 0 differing |
 | the parts equal ERFA's | `toBe`, 1,400 comparisons (700 x a, b) | 0 differing |
 | the instant and back | 7e-10 s | 4.99e-10 s |
 | each view is the base's own function, one instant in every scale | `toBe` | passes (294 states, 50 instants) |
@@ -56,8 +56,20 @@ Each module bundled alone and minified by the repository's rolldown (ES module),
 - `npx vitest run tests/astro-tools-calendar.test.ts tests/astro-tools-views.test.ts`: 2 files, 20 of 20 pass (10 and 10).
 - `npm run -s typecheck`: clean.
 - `select-checks.mjs` for the eleven files of this branch (the two modules, the two tests, the three fixture files, `NOTICE.md`, this report and the fragment) lists 23 unit files. Run on exactly those files: 209 of 209 pass (23 files).
-- `npx vite build && node scripts/bundle-budget.mjs`: `bundle budget: ok`. Groups: `index-*.js` 2116.5 kB of 2151.5, `index-*.css` 182.0 of 182.5, `flight.worker-*.js` 4.5 of 5.0, initial load 34 files 3909.5 kB. The sizes were not compared with a build of `origin/main` in a second worktree: the only files that changed under `src` are not imported by anything, and the budget script is the check.
-- D-64 hash: `node scripts/verification/d64-hash.mjs HEAD` (taken on `849496c`, before this package's commit, with the modules in the tree) f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2; `node scripts/verification/d64-hash.mjs origin/main` (`b168cee`) f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2. Equal.
+- `npx vite build && node scripts/bundle-budget.mjs`: `bundle budget: ok`, on the head and on `origin/main` built in a git worktree (removed afterwards), 28 budget rows each. Every group's raw size and every budget column are equal: for example `index-*.js` 2116.5 kB of 2151.5 on both, `index-*.css` 182.0 of 182.5, `flight.worker-*.js` 4.5 of 5.0, `other chunks` 2363.2 of 2368.0, `precache` 12426.6 of 12706.0, `precache code` 11307.8 of 11312.0, `initial load` 34 files 3909.5 kB, `textures` 3789.4 kB. The list of one: index-*.js, index-*.css, 12 worker groups (flight, tune, monte-carlo, ratings, readiness, reentry, lifetime, screening, attitude-tune, recheck, lifetime-altitude, requirement-trades), other chunks, precache, precache code, precache data/, author-view, check-view, workspace-content (js, css), structure (js, css), structure-en, structure-ru, ru, th, initial load, textures. The only differences between the two outputs are in the report-only gzip and brotli columns, by 0.1 kB in six rows (`index-*.js` gzip 630.7 on main, 630.6 on the head; `other chunks` brotli, `precache` brotli, `precache code` brotli, `check-view-*.js` gzip and `initial load` brotli likewise), and the manifest hash: the build stamps the commit's short SHA into the bundle (`vite.config.ts`, `__ORBITLAB_BUILD__`), so every chunk's file name hash changes with the commit. The multiset of file sizes in `dist` (without `SHA256SUMS`, `build-info.json` and `sw.js`) is the same on both (md5 of the sorted list equal), and the total, 33,111,807 bytes, is the same.
+- D-64 hash, taken again after the review round (the script reads a commit's git objects, never the working tree, so the first figure of this report, taken on `849496c`, which held no module, is replaced): `node scripts/verification/d64-hash.mjs HEAD` on `0871a2c` (the reference author's review commit, which contains both modules) f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2; `node scripts/verification/d64-hash.mjs origin/main` on `b168cee` the same. Equal. The orchestrating session re-takes it on the final head.
+
+## Review round
+
+A reviewer (a seat that wrote none of it) found the code as the 17 steps and the views text have it and asked for no code change. It broke the module about thirty ways, one input or one constant at a time, and three breaks passed every test: step 5's inner condition `f > -2^-53` written as `f > 0` (a date a whole day early for a split with a part just under zero), step 12's integer rule removed, and `toGcrf('gcrf')` returning its input object. The reference author added cases for the three (commit `0871a2c`: an `edge` key of 103 instants in the calendar fixture, the integer rule and a negative second, and the new-object check for `toGcrf('gcrf')`). No source file changed in the round.
+
+After it, `npx vitest run tests/astro-tools-calendar.test.ts tests/astro-tools-views.test.ts`: 2 files, 20 of 20 pass. Then the three breaks, each made once and restored (`git checkout` of the file; the tree is clean and the two files pass again, 20 of 20):
+
+1. `f > -(2 ** -53)` written as `f > 0` in step 5: 1 failed, 19 passed: `the hand cases`.
+2. The integer rule of step 12 removed (`every(Number.isInteger)` out): 1 failed, 19 passed: `refused texts and dates`.
+3. `toGcrf('gcrf', ...)` returns its input object: 1 failed, 19 passed: `each view is the base's own function`.
+
+The typecheck and the hand-off unit run of 23 files (209 of 209) were made before the review round; after it only the two test files were run again, since the round changed tests and a fixture and no source. The build, the budget and the hashes above were made after it.
 
 ## Not checked
 
