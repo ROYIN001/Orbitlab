@@ -1,0 +1,87 @@
+1354 slots answered by the double solver and by the catalogue.  u = 2^-52.  Worst over the 4 configurations unless said.
+
+Table 2.1  |v - many-digit v|, m/s, and as multiples of u |v| and of the conditioned scale
+  cs_i = u (|v_i| + |d v_i/d r1| |r1| + |d v_i/d r2| |r2| + |d v_i/d dt| dt)   (2-norms of the many-digit Jacobians)
+                n | |dv1| m/s           | |dv2| m/s           | /(u|v|) plain cross   | /(u|v|) exact cross   | /cs          
+                  | worst     median    | worst     median    | worst      median     | worst      median     | v1     v2    
+audit         108 |  1.59e-10  2.09e-12 |  7.79e-11  2.08e-12 |       4.78       1.27 |       4.78       1.27 |   1.39   1.85
+general        64 |  3.48e-12  1.50e-12 |  2.41e-12  4.22e-13 |       2.97       0.95 |       2.97       0.95 |   0.68   1.33
+inclined       84 |  5.52e-12  1.38e-12 |  2.86e-12  8.33e-13 |       3.96       1.01 |       3.96       1.01 |   0.95   1.12
+near180        42 |  1.00e-10  2.57e-12 |  1.61e-11  5.49e-13 |       43.7       1.13 |       2.08       0.96 |   0.04   0.04
+near0-360      42 |  3.81e-12  1.29e-12 |  1.74e-12  4.92e-13 |       2.85       0.86 |       2.85       0.86 |   0.69   0.79
+tmin-edge      60 |  4.01e-07  1.51e-12 |  4.46e-07  4.88e-13 |   1.37e+06       0.96 |   1.37e+06       0.96 |   0.64   0.60
+n0-special     16 |  1.23e-11  1.31e-12 |  8.72e-12  1.31e-12 |       2.47       1.55 |       2.47       1.55 |   0.44   1.20
+helio          18 |  1.09e-11  5.31e-12 |  1.62e-11  4.91e-12 |       1.93       1.11 |       1.93       1.11 |   0.54   0.62
+tmin-ulp      114 |  3.39e-05  2.10e-06 |  5.04e-05  2.34e-06 |   1.99e+08 14675587.16 |   1.99e+08 14675587.16 |   0.85   0.85
+sample-gen    452 |  8.49e-11  1.13e-12 |  5.57e-11  1.06e-12 |        150       1.31 |        150       1.28 |   1.39   1.35
+sample-180    168 |  3.00e-05  6.89e-10 |  2.31e-05  5.72e-10 |   4.63e+06     426.31 |       5.27       1.30 |   0.33   0.25
+sample-0       66 |  5.77e-11  1.45e-12 |  3.87e-11  1.10e-12 |       28.5       1.74 |       27.5       1.74 |   1.70   1.31
+sample-tmin   120 |  9.23e-07  1.36e-10 |  9.22e-07  1.24e-10 |   5.52e+05     400.76 |   5.52e+05     432.43 |   0.99   0.99
+ALL          1354 |  3.39e-05  2.24e-12 |  5.04e-05  1.82e-12 |   1.99e+08       1.66 |   1.99e+08       1.40 |   1.70   1.85
+
+Form A (every answered slot):  |v_i - many-digit v_i| <= 32 cs_i.   Worst measured 1.85 cs at A022|short|0|None: margin 17.3 x.
+  size of the v1 bound: smallest 9.52e-12, median 4.06e-10, largest 8.99e+05 m/s; above 1e-6 m/s on 254 slots, above 1e-3 m/s on 78, above 1 m/s on 12.
+
+Table 2.2  the plain multiple |dv| / (u |v|) against dt / minimumTime - 1   (N >= 1; angle 5..175 degrees)
+dt/minimumTime - 1         n        worst  worst x sqrt(.)
+( -1e+00,   1e-13]       84     1.99e+08             3.21
+(  1e-13,   1e-11]       20     2.58e+06             2.58
+(  1e-11,   1e-09]       36     4.98e+05             1.91
+(  1e-09,   1e-07]       38     6.46e+04             2.04
+(  1e-07,   1e-05]       12     1.61e+03             1.61
+(  1e-05,   1e-03]       32     1.36e+03             4.29
+(  1e-03,   1e-02]       20          150             12.8
+(  1e-02,   3e-02]       18           26             3.74
+(  3e-02,   1e-01]       18         22.2             4.12
+(  1e-01,   3e-01]       40         7.15             3.39
+(  3e-01,   1e+00]      138          3.9             2.87
+(  1e+00,   1e+09]      216         2.97             13.7
+
+Table 2.3  the same multiple against the angle between r1 and r2   (N = 0, or dt/minimumTime - 1 > 0.1)
+angle, degrees           n |      plain   in-plane out-of-pl.      out x sin | exact cross
+[0       , 0.0001  )    26 |       7.51       7.51      0.601       4.05e-07 |       7.51
+[0.0001  , 0.01    )    45 |       17.1       17.1      0.577       1.37e-05 |       16.9
+[0.01    , 1       )    65 |       28.5       28.5       2.43        0.00959 |       27.5
+[1       , 5       )    18 |       7.62       7.62      0.147        0.00834 |       7.62
+[5       , 175     )   659 |       7.15       7.14       1.72          0.932 |       7.12
+[175     , 179     )    17 |       4.87       1.91        4.8          0.255 |       1.91
+[179     , 179.9   )    35 |         68       3.09         68          0.192 |       2.86
+[179.9   , 179.99  )    79 |        329       4.97        329          0.127 |       5.27
+[179.99  , 179.9999)    70 |   2.33e+04        3.5   2.33e+04          0.197 |       4.13
+[179.9999, 180     )    44 |   4.63e+06       2.73   4.63e+06            0.2 |       2.87
+[180     , 180.0000001)    12 |       1.98       1.98          0              0 |       1.98
+  (the rows at 180 - 7e-15 degrees are the audit's "180": both vectors in the xy plane, r1 on the x axis,
+   so the plain cross product is exact there; a general plane loses 1/sin(angle), as the rows above show)
+
+Table 2.4  Form B: a plain bound K u |v| on the slots inside a rule computed from the inputs
+  rule: A <= angle <= 180 - A, and (revolutions = 0 or dt >= (1 + m) minimumTime)
+A, deg        m |   kept  excluded | excluded by angle / time / both |   worst kept
+     1     0.01 |    744       610 |      368 /      242 /        0   |           26
+     1      0.1 |    706       648 |      364 /      280 /        4   |         7.62
+     1      0.5 |    626       728 |      336 /      360 /       32   |         7.62
+     5     0.01 |    695       659 |      417 /      242 /        0   |           26
+     5      0.1 |    659       695 |      411 /      278 /        6   |         7.15
+     5      0.5 |    579       775 |      383 /      358 /       34   |         7.12
+    10     0.01 |    656       698 |      456 /      234 /        8   |         22.2
+    10      0.1 |    626       728 |      444 /      264 /       20   |         7.15
+    10      0.5 |    548       806 |      414 /      342 /       50   |         7.12
+
+Form B with A = 5 degrees, m = 0.1: worst kept 7.15 u|v| at S166|long|1|left (N 1, x -0.229); K = 128 leaves 17.9 x.
+  top five kept: S166|long|1|left 7.15 (amp 11.1); S064|long|0|None 7.12 (amp 5.28); S152|long|0|None 7 (amp 13.4); S058|long|0|None 6.75 (amp 5.11); S143|long|0|None 6.73 (amp 4.88)
+  by set: catalogue 207 kept of 416; extra 16 of 132; sample 436 of 806
+
+Table 2.5  how far the conditioned scale cs stands above plain rounding u|v| (amp = cs / (u |v|), larger of v1, v2)
+amp                 slots worst |dv|/(u|v|) there
+[  1e+00,   1e+01)    756         8.67
+[  1e+01,   1e+02)    139         51.5
+[  1e+02,   1e+03)     70          405
+[  1e+03,   1e+06)    225     2.99e+05
+[  1e+06,   1e+09)    150     1.99e+08
+[  1e+09,   1e+30)     14     1.45e+07
+
+Form B (A = 5 degrees, m = 0.1) by set: kept / excluded by the angle / by the time / by both
+  catalogue    416 slots:   207 /   193 /    16 /     0
+  extra        132 slots:    16 /     0 /   116 /     0
+  sample       806 slots:   436 /   218 /   146 /     6
+  all         1354 slots:   659 /   411 /   278 /     6
+Form A, slots whose bound stands more than 100 x above plain rounding (cs > 100 u |v|): catalogue 109 of 416, all 459 of 1354

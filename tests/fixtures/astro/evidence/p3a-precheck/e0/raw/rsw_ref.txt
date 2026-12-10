@@ -1,0 +1,15 @@
+206 cases written to rsw_cases.json. Orekit LOFType.QSW against the 50-digit evaluation (radial, along-track = W x radial, W = r x v):
+  seeded                                   n = 100  worst |component - exact| / |d| = 5.92e-16
+  angle 0.01                               n =  20  worst |component - exact| / |d| = 3.41e-16
+  angle 0.0001                             n =  20  worst |component - exact| / |d| = 3.41e-16
+  angle 1e-06                              n =  20  worst |component - exact| / |d| = 5.12e-16
+  angle 1e-08                              n =  20  worst |component - exact| / |d| = 5.12e-16
+  station                                  n =  25  worst |component - exact| / |d| = 4.55e-16
+  e = 0.7, nu = 90 deg, d = 1 km along v   n =   1  worst |component - exact| / |d| = 1.27e-16
+
+The convention, on the last case (e = 0.7, true anomaly 90 deg; d = 1,000 m along the velocity):
+  flight-path angle (between the velocity and the along-track axis): 34.9920 deg
+  50 digits, (radial, along-track, cross-track): [573.4623443633282, 819.2319205190405, -1.3004403308171866e-14]
+  Orekit QSW        (Q, S, W):                   [573.4623443633282, 819.2319205190406, 1.1368683772161603e-13]
+  Orekit TNW        (T along v, N, W):           [999.9999999999998, -1.1368683772161603e-13, 1.1368683772161603e-13]
+  Orekit LVLH_CCSDS (x, y, z):                   [819.2319205190404, 0.0, -573.4623443633282]   (x = S, y = -W, z = -Q: the base's lvlhBasis)

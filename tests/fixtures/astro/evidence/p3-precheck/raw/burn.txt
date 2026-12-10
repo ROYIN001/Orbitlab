@@ -1,0 +1,11 @@
+standard gravity of the reference: 9.80665
+level A: impulse of 10.0 m/s: mass 996.606716201 kg (rocket equation 996.606716201)
+   burn of  600.0 s at     16.64 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference -1.1e-13); from the impulsive answer at the end 5.239e+02 m; two tolerances 9.8e-07 m
+   burn of   60.0 s at    166.38 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference -1.1e-13); from the impulsive answer at the end 5.674e+00 m; two tolerances 2.9e-07 m
+   burn of    6.0 s at   1663.84 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference +0.0e+00); from the impulsive answer at the end 1.034e-01 m; two tolerances 1.1e-06 m
+   burn of    0.6 s at  16638.37 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference -4.1e-10); from the impulsive answer at the end 6.235e-03 m; two tolerances 1.0e-05 m
+level D: impulse of 10.0 m/s: mass 996.606716201 kg (rocket equation 996.606716201)
+   burn of  600.0 s at     16.64 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference -2.3e-13); from the impulsive answer at the end 5.264e+02 m; two tolerances 7.9e-07 m
+   burn of   60.0 s at    166.38 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference +0.0e+00); from the impulsive answer at the end 5.702e+00 m; two tolerances 4.5e-07 m
+   burn of    6.0 s at   1663.84 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference -1.1e-13); from the impulsive answer at the end 1.038e-01 m; two tolerances 1.1e-06 m
+   burn of    0.6 s at  16638.37 N centred on the impulse: mass 996.606716201 kg (flow law 996.606716201, difference -5.1e-10); from the impulsive answer at the end 6.250e-03 m; two tolerances 1.8e-05 m

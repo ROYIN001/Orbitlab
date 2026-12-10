@@ -1,0 +1,33 @@
+wayFor(r1, r2, prograde) on the 188 problems of the catalogue (their "prograde" flag):
+   (r1 x r2).z != 0   catalogue way long     wayFor long      78
+   (r1 x r2).z != 0   catalogue way short    wayFor short     96
+   (r1 x r2).z = 0    catalogue way hz+      wayFor short      1
+   (r1 x r2).z = 0    catalogue way hz-      wayFor short      1
+   (r1 x r2).z = 0    catalogue way long     wayFor short      6
+   (r1 x r2).z = 0    catalogue way short    wayFor short      6
+   (where (r1 x r2).z = 0 the catalogue marks the audit's long-way rows "long" and the exactly opposite problems hz+/hz-;
+    the interface says "short" there, and lambert then says no-unique-plane)
+
+statuses of the device (nothing raised):
+   a NaN in r1                      invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   an infinity in r2                invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   dt NaN                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   dt infinite                      invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   mu = 0                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   mu < 0                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   dt = 0                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   dt < 0                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   r1 = 0                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   r2 = 0                           invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   revolutions -1                   invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions 0
+   revolutions 1.5                  invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions 0
+   revolutions NaN                  invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions 0
+   unknown way                      invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   unknown branch, revolutions 0    invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions 0
+   unknown branch, revolutions 1    invalid              v all NaN: True  minimumTime nan                    lambertMaxRevolutions 19
+   r2 = r1                          no-unique-plane      v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   r2 = 2 r1                        no-unique-plane      v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   r2 = -r1                         no-unique-plane      v all NaN: True  minimumTime nan                    lambertMaxRevolutions nan
+   revolutions 1, dt too short      below-minimum-time   v all NaN: True  minimumTime 7339.891102362736      lambertMaxRevolutions 0
+   ordinary                         ok                   v all NaN: False minimumTime 0.0                    lambertMaxRevolutions 0
+   (the draft says both "branch is ignored for revolutions = 0" and "an unknown branch is invalid": the device takes the second)

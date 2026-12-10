@@ -1,0 +1,89 @@
+CLAIM 6  arcMinimumRadius (the full rule; see below) against the catalogue's minimum radius on the arc
+                 n | from the solver's v1, v2  | from the many-digit v rounded
+                   | worst rel.    median      | worst rel.    median     
+audit          108 |     3.45e-15            0 |     3.46e-15            0
+general         64 |     6.32e-16     1.61e-16 |     4.32e-16            0
+inclined        84 |     1.01e-15     2.45e-16 |     5.26e-16     1.41e-16
+near180         42 |     4.33e-16     1.42e-16 |     4.45e-16     1.44e-16
+near0-360       42 |     6.62e-16     1.36e-16 |     4.11e-16     1.25e-16
+tmin-edge       60 |     4.33e-11     2.11e-16 |     6.34e-16      1.3e-16
+n0-special      16 |     7.36e-16     1.42e-16 |     4.18e-16     6.69e-17
+helio           18 |     1.05e-15     1.77e-16 |      2.9e-15     1.45e-16
+tmin-ulp       114 |     7.91e-09     2.66e-10 |     3.78e-16     1.71e-16
+sample-gen     452 |     9.85e-14     2.33e-16 |     2.36e-13     1.31e-16
+sample-180     168 |     2.04e-15     2.01e-16 |     1.37e-15     1.26e-16
+sample-0        66 |        6e-08     1.38e-14 |     2.76e-08     6.58e-15
+sample-tmin    120 |     1.19e-10     3.29e-14 |     1.12e-14      1.7e-16
+ALL           1354 |        6e-08     2.65e-16 |     2.76e-08     1.39e-16
+worst: S295|long|0|None rel 6.00e-08 (min radius 1.2e-09 m, e 1); S295|long|0|None rel 6.00e-08 (min radius 1.2e-09 m, e 1); S295|long|0|None rel 6.00e-08 (min radius 1.2e-09 m, e 1); S295|long|0|None rel 6.00e-08 (min radius 1.2e-09 m, e 1); S296|long|0|None rel 2.60e-08 (min radius 2.74e-11 m, e 1)
+worst relative error by size of the minimum radius (the solver's v1, v2):
+   [0, 0.001) m:   31 slots, worst 6e-08
+   [0.001, 1000) m:   64 slots, worst 1.72e-11
+   [1000, 1e+06) m:  116 slots, worst 6.04e-14
+   [1e+06, 1e+13) m: 1143 slots, worst 7.91e-09
+worst relative error by minimum radius / min(|r1|, |r2|), inputs = the many-digit v1, v2 rounded to doubles (the function alone):
+   [0, 1e-09):   43 slots, worst 2.76e-08 (from the solver's v: 6e-08)
+   [1e-09, 1e-06):   26 slots, worst 6.64e-13 (from the solver's v: 1.19e-12)
+   [1e-06, 0.001):   38 slots, worst 6.61e-13 (from the solver's v: 1.11e-13)
+   [0.001, 0.1):  122 slots, worst 6.16e-15 (from the solver's v: 2.11e-11)
+   [0.1, 1): 1125 slots, worst 1.12e-14 (from the solver's v: 7.91e-09)
+slots with minimum radius >= 0.001 min(|r1|, |r2|) and dt/minimumTime - 1 > 1e-6: 1061, worst from the solver's v 1.38e-13, from the rounded many-digit v 6.16e-15
+audit rows whose minimum radius is within 50% of 6,378,137 m: 64; the closest to it: 6707681 m, 6726998 m, 6729010 m
+
+the sentence of the draft interface for revolutions = 0 ("radial velocity negative at r1 and positive at r2"):
+   radial velocity in at both ends    catalogue: does not pass         15 slots
+   radial velocity in at both ends    catalogue: passes periapsis      45 slots
+   radial velocity in then out        catalogue: passes periapsis     177 slots
+   radial velocity out at both ends   catalogue: does not pass         19 slots
+   radial velocity out at both ends   catalogue: passes periapsis      15 slots
+   radial velocity out then in        catalogue: does not pass        209 slots
+   N = 0: the full rule's "passes periapsis" equals the catalogue's: 480 slots
+   N = 0: the sentence as written gives the same number as the full rule: 420 slots
+   N = 0: the sentence as written is WRONG: it gives min(|r1|, |r2|) where the arc passes periapsis: 60 slots
+   largest error of the sentence as written: 2.94e+13 x at A017|long|0|None (it gives 6.778e+06 m, the arc goes down to 2.303e-07 m)
+   proposed sentence: the arc passes periapsis when the radial velocity is negative at r1 and positive at r2, or positive at
+   both ends with |r2| < |r1|, or negative at both ends with |r2| > |r1|.
+
+the audit's 48 null rows (the app's solver returned null), as the double solver and arcMinimumRadius report them:
+   0 degrees                r1 x r2 exactly 0  no-unique-plane  -                       12
+   ordinary                 r1 x r2 not 0      ok               arc below 6,378,137 m   24
+   written as 180 degrees   r1 x r2 not 0      ok               arc below 6,378,137 m    4
+   written as 180 degrees   r1 x r2 not 0      ok               arc stays above          8
+   with the sentence of the draft interface as written instead: 8 rows change class (below -> above)
+   all 108 audit rows with an answer: below the surface 44 (of which the app answered 16); the sentence as written calls 16 of them above
+   by status: no-unique-plane / -: 12; ok / arc below 6,378,137 m: 28; ok / arc stays above: 8
+   the 12 rows written as 180 degrees: r2 = (-7078137, 8.6682178209764492e-10, 0), so r1 x r2 = (0, 0, 0.00587544): not zero
+      A108 dt       60 short minimum radius 2.209860e+05 m (catalogue 2.209860e+05) below
+      A109 dt       60 long  minimum radius 2.209860e+05 m (catalogue 2.209860e+05) below
+      A110 dt      600 short minimum radius 1.891054e+06 m (catalogue 1.891054e+06) below
+      A111 dt      600 long  minimum radius 1.891054e+06 m (catalogue 1.891054e+06) below
+      A112 dt     2800 short minimum radius 6.729030e+06 m (catalogue 6.729030e+06) above
+      A113 dt     2800 long  minimum radius 6.729030e+06 m (catalogue 6.729030e+06) above
+      A114 dt     5400 short minimum radius 6.778137e+06 m (catalogue 6.778137e+06) above
+      A115 dt     5400 long  minimum radius 6.778137e+06 m (catalogue 6.778137e+06) above
+      A116 dt    86400 short minimum radius 6.778137e+06 m (catalogue 6.778137e+06) above
+      A117 dt    86400 long  minimum radius 6.778137e+06 m (catalogue 6.778137e+06) above
+      A118 dt  2592000 short minimum radius 6.778137e+06 m (catalogue 6.778137e+06) above
+      A119 dt  2592000 long  minimum radius 6.778137e+06 m (catalogue 6.778137e+06) above
+
+CLAIM 7  the audit's 120 rows (GM 3.986004418e14): the double solver's answer flown by keplerUniversal in doubles
+   status: no-unique-plane 12, ok 108
+                                  rows | |r(dt) - r2|, m: worst, margin to 1 m | |v(dt) - v2|, m/s: worst, margin to 1 mm/s | under the many-digit step
+   all rows with an answer         108 |  6.94e-03 (A047)        144 x      |  1.44e-04 (A013)        6.9 x           |  6.48e-03 m  4.88e-06 m/s
+   arc stays above 6,378,137 m      64 |  6.19e-03 (A022)        162 x      |  4.65e-06 (A022)      215.0 x           |  6.05e-03 m  4.56e-06 m/s
+   arc below 6,378,137 m            44 |  6.94e-03 (A047)        144 x      |  1.44e-04 (A013)        6.9 x           |  6.48e-03 m  4.88e-06 m/s
+   the app answered                 72 |  6.19e-03 (A022)        162 x      |  4.65e-06 (A022)      215.0 x           |  6.05e-03 m  4.56e-06 m/s
+   the app returned null            36 |  6.94e-03 (A047)        144 x      |  1.44e-04 (A013)        6.9 x           |  6.48e-03 m  4.88e-06 m/s
+   dt = 60 s                        18 |  4.46e-03 (A013)        224 x      |  1.44e-04 (A013)        6.9 x           |  9.45e-09 m  8.68e-11 m/s
+   dt = 600 s                       18 |  5.29e-07 (A051)    1890326 x      |  1.57e-09 (A051)   636263.7 x           |  6.95e-09 m  7.33e-12 m/s
+   dt = 2800 s                      18 |  1.96e-08 (A040)   51130536 x      |  2.18e-11 (A028) 45812984.5 x           |  2.28e-08 m  2.85e-11 m/s
+   dt = 5400 s                      18 |  1.44e-07 (A018)    6927367 x      |  1.65e-10 (A018)  6074649.9 x           |  1.42e-07 m  1.48e-10 m/s
+   dt = 86400 s                     18 |  1.24e-05 (A045)      80632 x      |  1.02e-08 (A032)    98381.5 x           |  1.33e-05 m  1.04e-08 m/s
+   dt = 2.592e+06 s                 18 |  6.94e-03 (A047)        144 x      |  5.22e-06 (A047)      191.4 x           |  6.48e-03 m  4.88e-06 m/s
+   met on every row with an answer: True
+   without A013, A025, A037, A049 (60 s, long way at 1e-6 to 1 degree: the arc passes within 0.3 m of the centre, and the error is
+   keplerUniversal's own): worst |v(dt) - v2| 5.22e-06 m/s at A047, margin 191 x; worst |r(dt) - r2| 6.94e-03 m.
+      A013: keplerUniversal's own error 4.46e-03 m, 1.44e-04 m/s; the same v1 under the many-digit step: 5.81e-09 m, 1.99e-11 m/s
+      A025: keplerUniversal's own error 3.53e-03 m, 1.15e-04 m/s; the same v1 under the many-digit step: 6.06e-09 m, 4.34e-11 m/s
+      A037: keplerUniversal's own error 1.26e-03 m, 4.08e-05 m/s; the same v1 under the many-digit step: 9.45e-09 m, 8.68e-11 m/s
+      A049: keplerUniversal's own error 1.29e-03 m, 4.19e-05 m/s; the same v1 under the many-digit step: 4.50e-09 m, 7.20e-11 m/s

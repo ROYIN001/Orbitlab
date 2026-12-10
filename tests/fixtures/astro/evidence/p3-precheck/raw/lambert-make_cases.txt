@@ -1,0 +1,1 @@
+188 Counter({'audit': 120, 'general': 16, 'tmin-edge': 16, 'inclined': 12, 'n0-special': 10, 'near180': 8, 'near0-360': 6}) slots 596

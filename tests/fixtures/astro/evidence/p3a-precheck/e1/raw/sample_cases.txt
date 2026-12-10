@@ -1,0 +1,13 @@
+360 problems, 2220 slots, 89 s
+{'earth': 222, 'moon': 66, 'sun': 72}
+('sample-0', 'N0', 'ok') 40
+('sample-0', 'N>=1', 'none') 214
+('sample-0', 'N>=1', 'ok') 26
+('sample-180', 'N0', 'ok') 60
+('sample-180', 'N>=1', 'none') 252
+('sample-180', 'N>=1', 'ok') 108
+('sample-gen', 'N0', 'ok') 200
+('sample-gen', 'N>=1', 'none') 948
+('sample-gen', 'N>=1', 'ok') 252
+('sample-tmin', 'N>=1', 'ok') 120
+worst many-digit Kepler residual of a many-digit answer, relative to |r2|: 5.43e-47

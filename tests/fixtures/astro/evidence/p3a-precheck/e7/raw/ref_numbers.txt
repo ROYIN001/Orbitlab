@@ -1,0 +1,26 @@
+
+== seeded states (random.Random(20261209), positions +-5e7 m, velocities +-1.2e4 m/s, accelerations +-10 m/s^2): seeded.oem, 20016 lines, 180000 numbers; longest line 210 characters; read by the reference in 0.27 s, by the mock in 0.34 s
+   the reference's reading against float(text) * 1000          : same bits 180000 (100.00 %), 1 ulp apart 0 (0.00 %), 2 ulp 0, more 0
+   the reference's reading against the exactly rounded text*1000: same bits 149105 (82.84 %), 1 ulp apart 30895 (17.16 %), 2 ulp 0, more 0
+   the mock's reading      against the exactly rounded text*1000: same bits 180000 (100.00 %), 1 ulp apart 0 (0.00 %), 2 ulp 0, more 0
+   the mock's reading      against the reference's reading      : same bits 149105 (82.84 %), 1 ulp apart 30895 (17.16 %), 2 ulp 0, more 0
+   the reference's reading against the metres it had written    : same bits 177176 (98.43 %), 1 ulp apart 2824 (1.57 %), 2 ulp 0, more 0
+   the mock's reading      against the metres the reference had : same bits 148075 (82.26 %), 1 ulp apart 31781 (17.66 %), 2 ulp 144, more 0
+   how the reference writes: the km text is the double x / 1000 in 180000 of 180000, the double x * 0.001 in 156199; the text is the shortest that reads back as that double in 180000;
+      digits written (leading zeros not counted): 12: 12, 13: 125, 14: 1222, 15: 12014, 16: 102018, 17: 64609; exponent form in 5959
+   largest difference mock - reference: 7.451e-09 (text 42567.1181553318: mock 42567118.1553318, reference 42567118.155331805)
+   largest difference in a POSITION component: 7.451e-09 m
+
+== propagation, station orbit, Earth 20x20 + Sun + Moon, 2 days at 10 s: propagated.oem, 17297 lines, 155529 numbers; longest line 209 characters; read by the reference in 0.10 s, by the mock in 0.28 s
+   the reference's reading against float(text) * 1000          : same bits 155529 (100.00 %), 1 ulp apart 0 (0.00 %), 2 ulp 0, more 0
+   the reference's reading against the exactly rounded text*1000: same bits 126788 (81.52 %), 1 ulp apart 28741 (18.48 %), 2 ulp 0, more 0
+   the mock's reading      against the exactly rounded text*1000: same bits 155529 (100.00 %), 1 ulp apart 0 (0.00 %), 2 ulp 0, more 0
+   the mock's reading      against the reference's reading      : same bits 126788 (81.52 %), 1 ulp apart 28741 (18.48 %), 2 ulp 0, more 0
+   the reference's reading against the metres it had written    : same bits 153063 (98.41 %), 1 ulp apart 2466 (1.59 %), 2 ulp 0, more 0
+   the mock's reading      against the metres the reference had : same bits 126012 (81.02 %), 1 ulp apart 29343 (18.87 %), 2 ulp 174, more 0
+   how the reference writes: the km text is the double x / 1000 in 155529 of 155529, the double x * 0.001 in 134637; the text is the shortest that reads back as that double in 155529;
+      digits written (leading zeros not counted): 11: 1, 12: 10, 13: 93, 14: 991, 15: 10018, 16: 95423, 17: 48993; exponent form in 4880
+   largest difference mock - reference: 9.313e-10 (text 4580.187723426756: mock 4580187.723426756, reference 4580187.7234267555)
+   largest difference in a POSITION component: 9.313e-10 m
+
+total numbers written by the reference and compared: 335529

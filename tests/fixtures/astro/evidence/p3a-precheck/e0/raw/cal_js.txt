@@ -1,0 +1,35 @@
+node v22.23.5
+1. fields(t, n) against ERFA d2dtf, calendarOf(t, n).second against (s * 10^n + f) / 10^n, and jd2OfCalendar(calendarOf(t, n))
+   against ERFA dtf2d (Object.is on both parts); decimals 0..9
+   S1 a=day.5, b in [0,1)      100000 comparisons: fields differing 0, second differing 0, parts differing 0
+   S2 a=2400000.5, b=MJD       100000 comparisons: fields differing 0, second differing 0, parts differing 0
+   S3 a=whole date, b=0        100000 comparisons: fields differing 0, second differing 0, parts differing 0
+   S4 a=day.5+k, b=fr-k        100000 comparisons: fields differing 0, second differing 0, parts differing 0
+   S5 a=2451545.0, b=rest      100000 comparisons: fields differing 0, second differing 0, parts differing 0
+   S6 a=fraction, b=day.5      100000 comparisons: fields differing 0, second differing 0, parts differing 0
+   hand cases                    3840 comparisons: fields differing 0, second differing 0, parts differing 0
+   total 603840: fields 0, second 0, parts 0
+2. texts: parseIso(text) against ERFA dtf2d (bit for bit), isoOf(parseIso(text), n) === text, and the day-of-year form of the same instant
+   50000 texts (5,000 per decimals 0..9): parts differing 0; round trip failing 0; day-of-year form differing 0
+3. the day number against JavaScript Date (an independent proleptic Gregorian calendar), every day of 0001-01-01 to 9999-12-31
+   3652059 days: day number -> date differing 0; date -> day number differing 0
+4. bad input
+   calendarOf({a: NaN, b: 0}, 3)                        {"year":"NaN","month":"NaN","day":"NaN","hour":"NaN","minute":"NaN","second":"NaN"}
+   calendarOf({a: 2460389.5, b: Infinity}, 3)           {"year":"NaN","month":"NaN","day":"NaN","hour":"NaN","minute":"NaN","second":"NaN"}
+   isoOf({a: NaN, b: 0}, 3)                             "NaN"
+   isoOf(t, 2.5)                                        "NaN"
+   isoOf(t, 10)                                         "NaN"
+   isoOf(t, -1)                                         "NaN"
+   jd2OfCalendar(second 60)                             {"a":"NaN","b":"NaN"}
+   jd2OfCalendar(day 2.5)                               {"a":"NaN","b":"NaN"}
+   jd2OfCalendar(second -0)                             {"a":2460389.5,"b":0}
+   jd2OfCalendar(1900-02-29)                            {"a":"NaN","b":"NaN"}
+   parseIso("2024-03-20T12:00:00.5Z")                   {"a":2460389.5,"b":0.500005787037037}
+   parseIso("2024-080T12:00:00")                        {"a":2460389.5,"b":0.5}
+   parseIso("2024-03-20T12:00:60")                      {"a":"NaN","b":"NaN"}
+   parseIso("2024-03-20 12:00:00")                      {"a":"NaN","b":"NaN"}
+   parseIso("٢٠٢٤-03-20T12:00:00") (non-ASCII digits)   {"a":"NaN","b":"NaN"}
+   parseIso(42)                                         {"a":"NaN","b":"NaN"}
+   isoOf of year 10000 (a = 5373484.5)                  "10000-01-01T00:00:00"
+   isoOf of year -1 (a = 1721057.5)                     "00-1-12-30T00:00:00"
+   isoOf({a: 1e9, b: 0}, 0)                             "2733194-11-27T12:00:00"

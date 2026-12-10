@@ -1,0 +1,2 @@
+elliptic answers compared: 776 (hyperbolic/parabolic not covered by the classical step: 72)
+worst universal-vs-classical difference: 4.85e-44 m, 1.13e-47 m/s

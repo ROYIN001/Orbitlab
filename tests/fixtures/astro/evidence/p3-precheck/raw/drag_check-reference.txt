@@ -1,0 +1,4 @@
+station D two steps differ 5.148417020537766e-09
+station G two steps differ 4.883019294177615e-09
+transfer D two steps differ 3.861281165501304e-09
+transfer G two steps differ 7.054277668275555e-09

@@ -1,0 +1,9 @@
+station A  1.5 h: provider against Phi P0 Phi^T 9.7e-17; sigma R 104.5 m, T 2520.9 m, N 99.7 m | Monte Carlo (4,000, Kepler): sigma R 104.4, T 2553.0, N 99.8; ratio to linear 0.999 1.013 1.001; mean offset R 0.5, T -2.7 m (sampling error of a sigma: 0.011)
+station A  6.0 h: provider against Phi P0 Phi^T 6.9e-17; sigma R 160.6 m, T 10054.4 m, N 95.3 m | Monte Carlo (4,000, Kepler): sigma R 161.7, T 10169.6, N 95.6; ratio to linear 1.007 1.011 1.003; mean offset R -8.1, T -15.1 m (sampling error of a sigma: 0.011)
+station A 24.0 h: provider against Phi P0 Phi^T 4.2e-17; sigma R 467.7 m, T 39300.8 m, N 98.8 m | Monte Carlo (4,000, Kepler): sigma R 500.3, T 39724.1, N 98.4; ratio to linear 1.070 1.011 0.996; mean offset R -117.6, T -72.7 m (sampling error of a sigma: 0.011)
+station D  1.5 h: provider against Phi P0 Phi^T 1.9e-16; sigma R 104.8 m, T 2523.0 m, N 99.4 m
+station D  6.0 h: provider against Phi P0 Phi^T 1.4e-16; sigma R 163.8 m, T 10065.6 m, N 94.9 m
+station D 24.0 h: provider against Phi P0 Phi^T 2.0e-17; sigma R 487.5 m, T 39264.7 m, N 97.7 m
+station G  1.5 h: provider against Phi P0 Phi^T 9.7e-17; sigma R 104.9 m, T 2523.3 m, N 99.4 m
+station G  6.0 h: provider against Phi P0 Phi^T 1.4e-16; sigma R 164.0 m, T 10070.1 m, N 94.9 m
+station G 24.0 h: provider against Phi P0 Phi^T 4.0e-17; sigma R 488.1 m, T 39339.2 m, N 97.7 m

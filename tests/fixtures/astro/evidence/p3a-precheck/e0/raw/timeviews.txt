@@ -1,0 +1,4 @@
+node v22.23.5; 2,000 instants 1960 to 2060 and dut1 in (-0.9, 0.9) s, mulberry32 seeded 20261209
+every output identical (Object.is) to the base's own function of the same arguments, utc a fresh copy: 2000 of 2000
+tdbMinusTt taken at UTC instead of TT: differs in 2000 of 2000, by up to 2.32e-8 s; at TAI: differs in 2000, by up to 1.08e-8 s
+TT formed through one number (a + b): differs in 2000 of 2000, by up to 4.00e-5 s

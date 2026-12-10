@@ -1,0 +1,2 @@
+(a) the closed form for x against the catalogue: 820 answers, worst difference 4.86e-39
+(b) the rule for passing periapsis, zero revolutions, against the time from periapsis by the classical anomalies in many digits: 348 arcs; the rule differs on 0; the catalogue's own least radius is the periapsis distance exactly where the arc passes it, and not elsewhere, except on 0 arcs

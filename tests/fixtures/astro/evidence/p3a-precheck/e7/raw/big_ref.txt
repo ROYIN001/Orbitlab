@@ -1,0 +1,3 @@
+big-1d-60s.oem: the reference reads 1441 states in 0.38 s
+big-30d-10s.oem: the reference reads 259201 states in 1.71 s
+big-30d-10s-acc.oem: the reference reads 259201 states in 1.78 s
