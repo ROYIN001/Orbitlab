@@ -805,3 +805,69 @@ On `claude/s20-wl` the code commit `5dec4ce8` (the implementer's `b76de6d`) is f
 **One deliberate break made again** by the orchestrating session on the implementer's tree (the closure's air above 86 km put back on the table, then restored and compared): the new case red, 40 stage evaluations differing, the implementer's figure. At the head, with the check commit, typecheck is clean and the check file passes 2 of 2.
 
 **The hand-off run** is CI's on this push's head; its reading is recorded below when it has reported.
+
+## Task 3 (a), a fix after the journeys (2026-12-10)
+
+**What failed.** All the browser journeys were run once on a local production build of `93c4a35a`. One of them failed, and it failed again when run alone: `af7-chunk-retry`, part 3. NAPA-2 is refused its solar history once, and that first run ends `failed` as it should. Run again, it also ends `failed`, with "Cannot read properties of undefined (reading 'from')" (requests for the chunk: 2, the second at `?retry=1`). Each tree below was built and its journey run once:
+
+| Commit | What it is | Journey |
+|---|---|---|
+| `ef375870` | main's base of the package | pass |
+| `0dddd5de` | Task 2's head | pass (the last) |
+| `fd0f4717` | Task 3 (a) (its `tsc` fails in two test files that its check commit fixes; built with `npx vite build`) | **fail (the first)** |
+| `2c60a453` | group (a)'s head | fail |
+| `93c4a35a` | the head after (c) | fail |
+
+**The mechanism.**
+- `fd0f4717` brought `src/physics/flight-data.ts` into the build. Its `import SOLAR from '../data/solar-daily.json'` gives the history a second, static importer beside the page's lazy one. With two importers, the bundler emits the history as a shared chunk and names its exports itself.
+- At `0dddd5de` the chunk ended `export{e as default};`, and the page read it with `import(\`./solar-daily-Bvt8ZPKr.js\`).then(e=>e.default),[],import.meta.url),e=>e.default)`.
+- From `fd0f4717` the chunk ends `export{t as n,s as t};`: `n` is a namespace object the bundler builds (`e({ap:…,default:()=>s,…})`), and `t` is the history itself. There is no `default`. The bundler rewrote the page's first-load path to `import(\`./solar-daily-Cj3AozvS.js\`).then(e=>e.n).then(e=>e.default)`, but it left the retry's `pick`, `e=>e.default`, as written.
+- AF-7's retry (`src/lazy-chunk.ts`) imports the chunk at a fresh address and hands the raw chunk namespace, `{n, t}`, to `pick`. A direct import of each built chunk shows the keys: `[ 'default' ]` at `0dddd5de` and `[ 'n', 't' ]` at `93c4a35a`.
+- So `pick` returned `undefined`, and `lazyChunk` kept it. `measuredActivity(undefined, …)` then failed at `h.from` (`solar-series.ts:96`). Every later call on that page got the same `undefined`.
+
+**The fix** (the orchestrating session's ruling on candidate A, made independent of the bundler's names).
+- `src/orbit/solar-activity.ts` exports `solarDailyIn(namespace)`. It recognises a history by its own fields (`from` and `to` strings, `f107` and `ap` arrays) and looks in this order: the namespace's `default`; then the `default` of any of its exports; then an export that is itself a history. It hands back that very object.
+- A namespace that holds no history throws a TypeError that names the solar history. It never returns `undefined`.
+- `loadSolarDaily()`'s chunk is `lazyChunk(() => import('../data/solar-daily.json').then(solarDailyIn), solarDailyIn)`, so both the first load and the retry read their module through it. A load that hands over no history is therefore a failed load with a reason, and it is not kept.
+- `lazyChunk`'s signature and behaviour are unchanged. Its header comment, which said a lazy chunk "exports only that", now says what was measured: a chunk with a second, static importer is shared, and the bundler names its exports.
+- `solarDailyIn` lives in `solar-activity.ts`, which the page's start load already holds (`main.ts` → `ui/lifetime.ts`). No flying worker imports that module, so no worker gains a module or a byte: all 12 worker files have the same sizes as at `7afb787`.
+
+**Not taken** (the ruling):
+- B: no retry design was shown to work on Chromium 153.
+- C1: about 207 kB of precache, and a size is the owner's decision.
+- C2: changes the interface's synchronous `FLIGHT_DATA`.
+- D: a wrapper's own import of the data chunk resolves to the address that already failed, so a refused data chunk stays dead; the journey asks for the data chunk at a new address.
+- E: `vite.config.ts` is not this fix's to touch.
+
+**Known and left.**
+- `assessment-view`'s `lazyChunk` use (identity `pick`) keeps its shape only while nothing imports that module statically. At `7afb787` its chunk ends `export{q as datasetIds,…,ee as renderAssessment}` and the page imports it without a rewrite. That module is outside W-L's change.
+- The page's lazy imports of `flight-data` (`.then(e=>e.t)` in the build) have no retry. They fall back to the table's data by design (group (a): "a load that fails flies the table's data and records it").
+
+**Runs** (each once, on `wl-a-fix` with the reference author's six new cases applied uncommitted):
+- `npx vitest run tests/chunk-retry.test.ts`: 13 of 13.
+- `tests/activity.test.ts` 28/28, `architecture` 7/7, `astro-wl-data-reach` 4/4, `i18n-worker-path` 16/16, `lifetime-job` 5/5, `sky-import` 5/5, `sky-interval` 7/7, `sky-tour` 9/9, `sky` 4/4. With chunk-retry, 98 of 98.
+- `npm run typecheck`: clean with the check file. Also clean with the check file set aside (`git stash` of that file alone, then restored; `cmp` identical).
+- `npm run build`: exit 0.
+
+**The built lines after the fix** (`npm run build`).
+- The chunk is unchanged, `solar-daily-Cj3AozvS.js`, 206,985 B, ending `export{t as n,s as t};`.
+- The page's lazy import now carries the same reader on both paths:
+  ```
+  function zT(e){if(typeof e==`object`&&e){let t=e;if(RT(t.default))return t.default;let n=Object.keys(t).map(e=>t[e]);for(let e of n){let t=typeof e==`object`&&e?e.default:void 0;if(RT(t))return t}for(let e of n)if(RT(e))return e}throw TypeError(`The solar history (src/data/solar-daily.json) is not in the module that was loaded`)}var BT=LT(()=>jn(()=>import(`./solar-daily-Cj3AozvS.js`).then(e=>e.n).then(zT),__vite__mapDeps([0,1]),import.meta.url),zT);
+  ```
+- `index.html`'s module preloads, by name without hashes, are the same 32 as a build of `7afb787`.
+- The start load (the entry, the preloads and their static imports, 33 files at both) holds no `solar-daily`, `flight-data` or space-weather chunk.
+- `src/orbit/solar-series.ts`: its code (`AP_OF_KP`, found only in that source file) is already in the base's start load, in `index-*`, `simulation-*` and `recheck-*`, and is equally there with the fix. The fix neither adds it nor removes it. It is recorded here against the plan's list for the D-38 step.
+- Sizes (`vite build`), `7afb787` → fix: `index` 2,113.93 → 2,114.40 kB (gzip 636.33 → 636.48); `solar-daily` 206.98 → 206.98 kB; `flight-data` 16.53 → 16.53 kB.
+
+**The journey**, once, alone, on that build: `af7-chunk-retry` passes (1/1, 30.3 s), all three parts.
+- Parts 1 and 2: "test page: chunk requested 2 times; opened true (no query), ?retry=1".
+- Part 3: the refused load ends `failed` ("Failed to fetch dynamically imported module: …/solar-daily-Cj3AozvS.js"); run again, `{"threw":null,"state":"done","reason":"","predicted":true}`.
+
+**The deliberate break.** The retry's `pick` was put back on `.default` (`(m) => (m as { default: SolarDaily }).default`), then restored (`cmp` identical).
+- No unit case goes red (chunk-retry 13 of 13). The unit level cannot take the fresh-address path, because that `import()` is the browser's.
+- That tree was built once (`npx vite build`; the import reads `….then(e=>e.n).then(zT),…,e=>e.default)`) and the journey run once. It failed as at `93c4a35a`: NAPA-2 run again ended `failed`, "Cannot read properties of undefined (reading 'from')" (requests for the chunk: 2). The journey is the check that sees this.
+
+**Not run, not checked.**
+- Not run: `npm test`, heavy, fleet, the other journeys, `npm run budget`, `tests/validation/*`.
+- Not checked: Firefox and Safari. On Safari the error names no address, so the retry calls `load()` again, which this fix reads through the same `solarDailyIn`.
