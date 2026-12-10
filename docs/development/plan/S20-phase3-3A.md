@@ -1,12 +1,12 @@
-# S20 Phase 3, stage 3A — the first four engines: work plan (written and pre-checked, not dispatched)
+# S20 Phase 3, stage 3A — the first four engines: work plan (written and pre-checked; ready for its orchestrating session)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Not dispatchable yet.** Written on 2026-12-09 and 2026-12-10 by the session on `claude/laughing-faraday-5njcww` (`session_01TKnZLM68zyBUiVXcLKuakQ`), which holds no role in the track, on the owner's answer "ก." to the question that closed the pre-check's report ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-09", third row). No package is authorized (D-65). On 2026-12-10 the owner answered two of the three questions a dispatch waited for ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-10"): a package of this plan may merge while W-L is open (question 2 of [S20-phase3](S20-phase3.md) §6), and a written file carries up to 17 digits (question 14). Before a task is dispatched there remain: the owner's answer to question 13 (who runs Phase 3), and a session that holds the orchestrating role reading the task again against main as it then is.
+> **No task is dispatched yet.** Written on 2026-12-09 and 2026-12-10 by the session on `claude/laughing-faraday-5njcww` (`session_01TKnZLM68zyBUiVXcLKuakQ`), which holds no role in the track, on the owner's answer "ก." to the question that closed the pre-check's report ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-09", third row). No package is authorized (D-65). On 2026-12-10 the owner answered two of the three questions a dispatch waited for ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-10"): a package of this plan may merge while W-L is open (question 2 of [S20-phase3](S20-phase3.md) §6), and a written file carries up to 17 digits (question 14). The same day the owner answered the third (question 13): a new session takes the orchestrating role for this stage, beside the session that orchestrates W-L. That session, before it dispatches a task: confirms the role and the merging rule with the owner once ([HANDOVER-S20](../HANDOVER-S20.md) §7, "Merging"); reads the task again against main as it then is; and has one fresh reader try the corrected text of the task it dispatches first (Status, below).
 
 ## สรุปสำหรับเจ้าของ
 
-แผนลงมือของตัวคำนวณสี่ชุดแรกของเฟส 3 ซึ่งไม่ขึ้นกับงาน W-L เขียนครบพร้อมขอบเขตของเทสต์ที่ตรวจล่วงหน้าแล้ว **ยังไม่มีชุดไหนถูกสั่งงาน** และไม่แตะโค้ดของเว็บ
+แผนลงมือของตัวคำนวณสี่ชุดแรกของเฟส 3 ซึ่งไม่ขึ้นกับงาน W-L เขียนครบพร้อมขอบเขตของเทสต์ที่ตรวจล่วงหน้าแล้ว **ยังไม่มีชุดไหนถูกสั่งงาน** และแผนนี้เองไม่แตะโค้ดของเว็บ
 
 - **ชุดที่ 1 ปฏิทิน กรอบอ้างอิง และมาตราเวลา (สำหรับ OE-2):** แปลงวันที่แบบ Julian สองส่วนเป็นปีเดือนวันชั่วโมงนาทีวินาทีและกลับ ตรงกับ ERFA ทุกบิต (ตรวจแล้ว 12 ล้านครั้ง) และแสดงสถานะหนึ่งเดียวในกรอบ GCRF, EME2000, TEME, ITRF กับพิกัดภูมิศาสตร์ โดยใช้ฟังก์ชันของฐานที่มีอยู่แล้วเท่านั้น
 - **ชุดที่ 2 Lambert ฉบับเต็ม (สำหรับ OE-5 และ OE-4):** ทุกจำนวนรอบ ทั้งสองกิ่ง ทั้งสองทิศ และบอกเหตุผลเมื่อไม่มีคำตอบ ขอบเขตของเทสต์ปรับตามความไวของแต่ละกรณี เพราะขอบเขตคงที่ 1 มม. ใช้ไม่ได้กับคำตอบที่ถูกต้อง 143 จาก 1,354 กรณี
@@ -18,7 +18,7 @@
   3. วินาทีที่ 60 (leap second) ในไฟล์ถูกปฏิเสธพร้อมเหตุผล เพราะเวลา UTC ของฐานนี้ไม่มีวินาทีที่ 60
   4. ไฟล์ OEM ที่สถานะไม่เรียงตามเวลาหรืออยู่นอกช่วงที่ประกาศถูกปฏิเสธ ซึ่งเข้มกว่ามาตรฐานและกว่า Orekit
 - **คำตอบของคุณเมื่อ 2026-12-10:** ข้อ 2 ให้ชุดที่เพิ่มแต่ไฟล์ใหม่ merge ระหว่างที่ W-L ยังเปิดอยู่ได้ และข้อ 14 ตัวเลขในไฟล์ OPM/OEM ใช้ได้ถึง 17 หลัก (มาตรฐาน CCSDS ให้ 16 หลัก แต่ตัวเลข 37 % ต้องใช้ 17 หลักจึงจะอ่านกลับได้ตรงทุกบิต และ Orekit เองก็เขียน 17 หลัก)
-- **ก่อนสั่งงานได้ เหลือ:** คำตอบของคุณข้อ 13 (ใครเป็นผู้ดำเนินเฟส 3) และให้ผู้ดำเนินงานอ่านงานย่อยเทียบกับ main ณ ตอนนั้นอีกครั้ง
+- **ข้อ 13 คุณตอบแล้วเช่นกัน (2026-12-10):** ให้เปิด session ใหม่ถือบทบาทผู้ดำเนินงานของช่วง 3A คู่กับ session ของ W-L ก่อนสั่งงานชุดแรก session นั้นจะยืนยันบทบาทและกติกาการ merge กับคุณหนึ่งครั้ง อ่านงานย่อยเทียบกับ main ณ ตอนนั้น และให้ผู้อ่านคนใหม่อ่านข้อความที่แก้แล้วของชุดแรกที่จะสั่ง
 
 The English text below says everything this summary says.
 
