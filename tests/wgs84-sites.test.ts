@@ -193,7 +193,9 @@ describe('the drawn Earth is the WGS-84 ellipsoid, and the pads sit on it', () =
         const view = new LaunchPadView(sim.site, sim.vehicleSpec, { azimuth: sim.plan.azimuthRotating });
         const theta = sim.state.theta;
         camera.position.copy(view.group.position);
-        view.update(manager, { t: sim.state.t, theta, debris: [], stages: [], altitudeAGL: 0, thrust: 0, throttle: 0, r: sim.state.r } as unknown as VisualFrame, 0);
+        // dated as every captured frame is (VisualFrame.jd, required): the flight stands the vehicle by its own turn, which
+        // takes the Earth-orientation table's pole, and a picture can take the pole only from the frame's date
+        view.update(manager, { t: sim.state.t, jd: sim.julianDate(), theta, debris: [], stages: [], altitudeAGL: 0, thrust: 0, throttle: 0, r: sim.state.r } as unknown as VisualFrame, 0);
         const drawn = view.group.position;
         // where the physics stands the vehicle on the pad
         expect(drawn.distanceTo(new THREE.Vector3(sim.state.r.x, sim.state.r.y, sim.state.r.z))).toBeLessThan(1);
