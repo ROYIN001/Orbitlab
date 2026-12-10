@@ -95,38 +95,41 @@ let workV = new Float64Array(0), workW = new Float64Array(0);
  * Normalized V̄(n,m) and W̄(n,m) for 0 ≤ m ≤ mMax, m ≤ n ≤ nMax, from V̄(0,0) = R/r:
  * sectoral V̄(m,m) = f_m·(x̃·V̄ − ỹ·W̄)(m−1,m−1), f_1 = √3, f_m = √((2m+1)/2m);
  * then V̄(n,m) = α·z̃·V̄(n−1,m) − β·(R/r)²·V̄(n−2,m), with x̃ = xR/r² and so on.
- * Into the kept work arrays, which it returns; the next call overwrites them.
+ * Into the kept work arrays `workV` and `workW`; the next call overwrites them. The indices at(n, m) are stepped as
+ * integers along each column (at(n + 1, m) = at(n, m) + n + 1; W-L, Task 3, "Then", item 2): the same elements, the
+ * same operations.
  */
-function cunningham(T: Tables, R: number, r: V3, nMax: number, mMax: number): { v: Float64Array; w: Float64Array } {
+function cunningham(T: Tables, R: number, rx: number, ry: number, rz: number, nMax: number, mMax: number): void {
   const size = at(nMax + 1, 0);
   if (workV.length < size) { workV = new Float64Array(size); workW = new Float64Array(size); }
-  const v = workV, w = workW, ta = T.a, tb = T.b;
-  const r2 = r.x * r.x + r.y * r.y + r.z * r.z;
+  const v = workV, w = workW, ta = T.a, tb = T.b, tf = T.f;
+  const r2 = rx * rx + ry * ry + rz * rz;
   const rho = R / r2;
-  const X = r.x * rho, Y = r.y * rho, Z = r.z * rho, Q = R * rho;
+  const X = rx * rho, Y = ry * rho, Z = rz * rho, Q = R * rho;
   v[0] = R / Math.sqrt(r2);
   w[0] = 0;
   for (let m = 0; m <= mMax; m++) {
+    const kmm = at(m, m);
     if (m > 0) {
-      const k = at(m, m), p = at(m - 1, m - 1);
-      const fm = T.f[m];
-      v[k] = fm * (X * v[p] - Y * w[p]);
-      w[k] = fm * (X * w[p] + Y * v[p]);
+      const p = kmm - m - 1; // at(m - 1, m - 1)
+      const fm = tf[m];
+      v[kmm] = fm * (X * v[p] - Y * w[p]);
+      w[kmm] = fm * (X * w[p] + Y * v[p]);
     }
+    // k = at(n, m), p = at(n - 1, m), q = at(n - 2, m), from n = m + 1
+    let q = -1, p = kmm, k = kmm + m + 1;
     for (let n = m + 1; n <= nMax; n++) {
-      const k = at(n, m), p = at(n - 1, m);
       const a = ta[k];
       v[k] = a * Z * v[p];
       w[k] = a * Z * w[p];
       if (n - 2 >= m) {
-        const q = at(n - 2, m);
         const b = tb[k];
         v[k] -= b * Q * v[q];
         w[k] -= b * Q * w[q];
       }
+      q = p; p = k; k += n + 1;
     }
   }
-  return { v, w };
 }
 
 /**
@@ -137,32 +140,37 @@ function cunningham(T: Tables, R: number, r: V3, nMax: number, mMax: number): { 
  * Task 2, item 2): the same operations on the same doubles as forming them in place, so the same result.
  */
 export function fieldAcceleration(f: GravityField, r: V3, degree?: number, order?: number): V3 {
-  if (nonFinite(r.x, r.y, r.z)) return NAN3();
-  const nm = cut(f, degree, order);
-  const r2 = r.x * r.x + r.y * r.y + r.z * r.z;
-  if (nm === null || r2 === 0) return NAN3();
-  const [N, M] = nm;
+  // the checks of `nonFinite` and `cut`, written out (W-L, Task 3, "Then", item 2: no array per call)
+  const rx = r.x, ry = r.y, rz = r.z;
+  if (((0 + rx * 0) + ry * 0) + rz * 0 !== 0) return NAN3();
+  const N = degree ?? f.degree;
+  const M = order ?? N;
+  const r2 = rx * rx + ry * ry + rz * rz;
+  if (!Number.isInteger(N) || !Number.isInteger(M) || N < 0 || N > f.degree || M < 0 || M > N || r2 === 0) return NAN3();
   const R = f.radius;
   const T = tablesOf(f);
-  const { v, w } = cunningham(T, R, r, N + 1, Math.min(M + 1, N + 1));
+  cunningham(T, R, rx, ry, rz, N + 1, Math.min(M + 1, N + 1));
+  const v = workV, w = workW;
   const fc = f.c, fs = f.s, t0 = T.k0, t1 = T.k1, t2 = T.k2, t3 = T.k3;
   let ax = 0, ay = 0, az = 0;
   for (let n = N; n >= 2; n--) {
+    // i = at(n, m), j = at(n + 1, m)
+    const row = at(n, 0), row1 = row + n + 1;
     for (let m = Math.min(n, M); m >= 0; m--) {
-      const i = at(n, m);
+      const i = row + m, j = row1 + m;
       const c = fc[i], s = fs[i];
       const k3 = t3[i];
-      const v3 = v[at(n + 1, m)], w3 = w[at(n + 1, m)];
+      const v3 = v[j], w3 = w[j];
       az += k3 * (-c * v3 - s * w3);
       if (m === 0) {
         const k0 = t0[n];
-        ax -= k0 * c * v[at(n + 1, 1)];
-        ay -= k0 * c * w[at(n + 1, 1)];
+        ax -= k0 * c * v[row1 + 1];
+        ay -= k0 * c * w[row1 + 1];
       } else {
         const k1 = t1[i];
         const k2 = t2[i];
-        const v1 = v[at(n + 1, m + 1)], w1 = w[at(n + 1, m + 1)];
-        const v2 = v[at(n + 1, m - 1)], w2 = w[at(n + 1, m - 1)];
+        const v1 = v[j + 1], w1 = w[j + 1];
+        const v2 = v[j - 1], w2 = w[j - 1];
         ax += 0.5 * (k1 * (-c * v1 - s * w1) + k2 * (c * v2 + s * w2));
         ay += 0.5 * (k1 * (-c * w1 + s * v1) + k2 * (-c * w2 + s * v2));
       }
@@ -170,7 +178,7 @@ export function fieldAcceleration(f: GravityField, r: V3, degree?: number, order
   }
   const d = Math.sqrt(r2);
   const k = -f.gm / (r2 * d), h = f.gm / (R * R);
-  return { x: k * r.x + h * ax, y: k * r.y + h * ay, z: k * r.z + h * az };
+  return { x: k * rx + h * ax, y: k * ry + h * ay, z: k * rz + h * az };
 }
 
 /** m²/s², positive: GM/r·(1 + …). The acceleration is its gradient. Degree, order and NaN as above. */
@@ -180,7 +188,8 @@ export function fieldPotential(f: GravityField, r: V3, degree?: number, order?: 
   const r2 = r.x * r.x + r.y * r.y + r.z * r.z;
   if (nm === null || r2 === 0) return NaN;
   const [N, M] = nm;
-  const { v, w } = cunningham(tablesOf(f), f.radius, r, N, M);
+  cunningham(tablesOf(f), f.radius, r.x, r.y, r.z, N, M);
+  const v = workV, w = workW;
   let u = 0;
   for (let n = N; n >= 2; n--)
     for (let m = Math.min(n, M); m >= 0; m--) u += f.c[at(n, m)] * v[at(n, m)] + f.s[at(n, m)] * w[at(n, m)];

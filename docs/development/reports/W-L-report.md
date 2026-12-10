@@ -2238,3 +2238,125 @@ The slowest fleet test, `protonm/gto/50`, goes from 4.8 to 7.9 min against 54; n
 2. **The heavy Monte Carlo jobs fly the six-DOF model** (`tests/heavy/monte-carlo-matrix.ts`, read, not run), so the six-DOF ratio is the right one for the job that reaches its limit: `monte-carlo-falcon9-peg` needs that ratio under about ×1.29 (54 against 41.7 min), and Falcon 9's own six-DOF flight is at ×1.30 with a spread from ×1.21 to ×1.70. No timeout may be lengthened, so the head run cannot be dispatched as things stand.
 3. **The head is more than twice as slow as the measurement of 2026-12-01 forecast** on the tree of its day ([W-L-measure-air-field](W-L-measure-air-field.md) §4: ×6.9 against the base with the fast routes, the debris flying 70 % of the force evaluations). Why is the speed work's first question.
 4. **By the plan the speed work is one implementer round and one fix round of changes that keep every answer bit for bit**; the first round started the same hour (large tier). If the unit probes or the browser stay above ×3 after it, Task 3 stops before the head run and the options that change an answer go to the owner, each with its measured cost. Said to the owner on 2026-12-10 with these figures.
+
+## Task 3, "Then", item 2: the speed work, round 1
+
+The implementer's seat (large tier), 2026-12-10, 14:25 to 17:50 UTC, on the local branch `wl-speed` from `7ecef964`. **Stopped at the end of the exact means, the target missed:** six changes, each kept, each bit for bit on every check; the fleet's flying time falls to 0.70 to 0.81 of the head's, measured head and tree in turn, and is still about ×12 to ×15 the base commit's against ×3. What would bring it further changes an answer, and is listed below for the owner, not made.
+
+**The machine drifted over the afternoon, and that bears on every figure below.** The same tree (`7ecef964`, the fleet part alone) took 57.67 s at 14:46, 47.97 s at 17:03, and 38.49, 35.37 and 44.53 s between 17:27 and 17:40 (a restart came at 17:33), with one command at a time and the load under 0.5 before each run. So a figure is only compared with one made beside it; the per-change table's medians, made one after another over three hours, carry the drift too, and the interleaved runs are the measure of the gain.
+
+### 1. The profile, before any change (at `7ecef964`)
+
+**How:** a scratch test (not committed) flies one flight as the probe flies it, named by an environment variable; `npx vitest run <it> --maxWorkers=1 --pool=forks --execArgv=--cpu-prof --execArgv=--cpu-prof-dir=<dir> --execArgv=--cpu-prof-interval=250`, one flight per run, in a scratch worktree of the head; a script keeps the samples whose stack passes through the test's flight and sums each function's self and total time. The counts come from a second scratch worktree with counters in `flight-earth.ts` and by context (the vehicle's step; `stepDebris`; the coasts and forecasts of `rigid/orbit-prediction.ts`). The counters move no hash. Profiles, tables and counts: `scratchpad/speed/prof/head/`, `prof/count/`.
+
+| Flight (profiled s) | Field: `fieldAcceleration` + `cunningham`, self (total) | NRLMSISE-00 (`msisDensity`, total) | Where from (total) | Other self |
+|---|---|---|---|---|
+| `ariane64/gto/50` (6.27) | 27.6 + 21.8 (49.6) | 19.5 | the apex forecast of the raise burn (`checkBurn` → `apexOf` → `nextApsis`) 51.4; `stepDebris` 22.1 | `geodeticFromEcef` 5.1, `eopAt` 4.3; the turn 8.4 total |
+| `pslvxl/sso/50` (4.27) | 16.5 + 12.7 (29.4) | 33.7 | `stepDebris` 49.4; `scheduleNextBurn`'s forecasts 12.9 | `geodeticFromEcef` 7.7, `eopAt` 3.0 |
+| `soyuz21b/leo/50` (5.25) | 13.6 + 10.5 (24.3) | 34.6 | `stepDebris` 43.5; forecasts 7.0 | `geodeticFromEcef` 8.5, `eopAt` 2.8 |
+| lesson A1 (4.83) | 29.8 + 22.6 (52.6) | 14.9 | `apexOf` → `nextApsis` 56.9; `stepDebris` 12.8 | `eopAt` 4.5, `geodeticFromEcef` 4.0 |
+| placement `f9-leo` (2.22) | 16.8 + 13.8 (30.9) | 27.4 | `scheduleNextBurn` 22.7 (of it `shootApsisVelocity` 14.9); `stepDebris` 23.3 | `geodeticFromEcef` 4.5, `eopAt` 3.2 |
+| Apollo 11 (19.53) | 30.8 + 23.6 (54.5) | 5.8 | the cislunar coasts (`cislunarGravity` 51.0; `targetEntry` → `coastToPerigee` 42.0); `stepDebris` 14.9 | the Moon and Sun's ephemeris about 9 |
+| six-DOF `falcon9/leo/50`, first 200 s (33.53) | 1.1 + 0.8 (2.0) | 5.0 | the rigid model: `allocate` (actuators) 36.5, `integrateRigidStep` 23.3 | the flight's Earth in all about 11 (density 6.0, height 2.3, gravity 2.1) |
+
+The flight's Earth's evaluations, counted on the same flights (vehicle / debris / coasts and forecasts):
+
+| Flight | Field | Density (NRLMSISE-00 calls) | Turns formed |
+|---|---|---|---|
+| `ariane64/gto/50` | 32,667 / 80,224 / 653,478 | 122,637 (66,392) | 413,340 |
+| `pslvxl/sso/50` | 30,744 / 121,468 / 122,701 | 161,021 (80,309) | 177,390 |
+| `soyuz21b/leo/50` | 52,415 / 137,420 / 65,879 | 203,714 (91,479) | 177,061 |
+| lesson A1 | 18,357 / 19,232 / 490,857 | 43,407 (20,514) | 276,176 |
+| placement `f9-leo` | 17,696 / 18,460 / 115,441 | 41,880 (19,062) | 87,704 |
+| Apollo 11 | 1,946,536 / 389,308 / 4,436 | 108,899 (50,028) | 1,247,929 |
+| six-DOF, 200 s | 86,781 / 21,324 / 0 | 230,826 (67,288) | 99,802 |
+
+Every density call followed a height call at the same place and instant (both turned r and solved the geodetic place again, and NRLMSISE-00's input solved it a third time). Of the debris's turns, 91 % (`ariane64`) to 99 % (A1) were of an instant one of the last eight turns had had. A turn read the table through `eopAt`, which parsed the table's start date from a string at every call, and formed the table's orientation twice (`turn` and the `angle` inside it).
+
+**Against air §4.** That tree flew the 27 rows' 2.07 million field evaluations with 207,512 (10 %) in the coasts and forecasts, and the debris made 70.7 % of the closure's. The head's debris make the same share of the closure (`ariane64`: 80,224 of 112,891). **What the head spends that the tree of air §4 did not is the forecasts on the full field:** air §4 left the planner's predictions on their own J2 ("Not measured, and why"), and group (c) put every forecast on `earth.gravity`. On `ariane64/gto/50` the coasts and forecasts are 653,478 of its 766,369 field evaluations (85 %), on lesson A1 491,000 of 528,000 (93 %), most of them in `apexOf`: once the conic is within 5 % of a transfer's apogee, the raise burn's cut-off asks the field's apex at every step, and each ask flies up to 1.5 revolutions at 10 s. Those two flights carry ×34 and ×56 of then2's table. The rest of the difference is the turn's cost per instant (the date string, the orientation twice), which air §4's scratch wiring did not pay.
+
+### 2. The changes, one at a time
+
+Each change had all of the checks below on the tree with it. The timing is the fleet part, `WL_ROUNDS=3 WL_PARTS=fleet`, median of three, made right after the checks, with a wait for the load to fall under 0.5 first.
+
+| # | Change | Files | What it removes | Fleet before → after (s) | Kept |
+|---|---|---|---|---|---|
+| 1a | NRLMSISE-00's input without `new Date(t)` and `Date.UTC` at every call: the year's bounds and its 1 January kept, read when `trunc(t)` (what `new Date` reads) is in that year | `src/astro/base/air.ts` | two `Date` objects and a calendar computation per density call above 86 km | 57.67 → 57.23 | yes (within the noise; exact; a call is about 0.1 µs cheaper in a bench) |
+| 1b | the field routine without its per-call arrays and holders: `nonFinite`'s rest array, `cut`'s pair and `cunningham`'s `{ v, w }` written out, the indices at(n, m) stepped as integers; every floating-point operation and its order as before | `src/astro/base/gravity.ts` | three allocations and the index arithmetic per field evaluation (bench: 3.0 → 2.6 µs) | 57.23 → 56.37 | yes (within the noise; exact; `astro-fast-field` 800,000 of 800,000) |
+| 2 | one turn per instant, kept for the last eight distinct instants with its transpose and its angle; `angle(t)` reads a kept turn's; a turn reads the table once, not twice | `src/physics/flight-earth.ts` | most of the debris's turns (the pieces step at the same instants in turn) and half of each turn's orientation | 56.37 → 45.07 | yes |
+| 3 | one Earth-fixed place per (t, r): the turned position, its geodetic place and the field and density formed there are kept for the last place asked (t and r compared with `Object.is`); NRLMSISE-00's input takes the geodetic place already solved (`msisInputAt`; `msisInputEarthFixed` now calls it) | `src/physics/flight-earth.ts`, `src/astro/base/air.ts` | two of the three geodetic solutions and two of the three turnings of r per evaluation above 86 km; the density and field asked again at a place just asked | 45.07 → 44.63 | yes |
+| 4 | `eopAt`'s table start formed once per table and `from` (a `WeakMap`) | `src/astro/base/time.ts` | a string built and parsed at every turn formed | 44.63 → 40.99 | yes |
+| 5 | densu's spline below za formed once while its inputs are the same doubles: re, the node count, the nodes' heights and temperatures and the two end gradients kept as a key, which densm clears when it writes the same arrays | `src/astro/base/msis.ts` | the spline of every species after the first in one call of gts7 (all but the anomalous oxygen's) | 40.99 → 39.66 | yes |
+| 6 | the closure's Earth-rate vector formed once | `src/physics/sim/forces.ts` | one object per evaluation | 39.66 → 39.43 | yes (within the noise; exact) |
+
+**The gain, interleaved (the measure of it):** the fleet part, the head (in a scratch worktree) and the final tree in turn: head 38.49 s, tree 27.01, head 35.37 (17:27 to 17:34); after the restart, tree 36.18, head 44.53 (17:35 to 17:40). **The tree takes 0.70 to 0.81 of the head's time.** The table's 57.67 → 39.43 (0.68) overstates it: part of that trend was the machine.
+
+**Tried and dropped, or not tried:** none was dropped for moving an answer. Not made, as too small for its risk on the profile: a memo of the field for the bisection's repeated first RK4 stage in `nextApsis` (about 25 % of a bisection's evaluations, under 1 % of a flight's); a cache of `physicalApsides` and `nextApsis` by their arguments (2 to 5 repeats in 30 to 100 calls a flight); `Math.cos` reused across `globe7`'s parameter sets where the phases are equal (several are 0); `indicesAt`'s object per call.
+
+### The checks (the definition of "kept"), each change and the final tree
+
+- **The probe**, `7ecef964` once (`speed/out/probe-base.json`) against the tree after each change (`speed/out/c*/probe.json`), `WL_ROUNDS=1`, fleet, placement, lessons, Apollo: **27 of 27 hashes the same, 3,408 of 3,408 values the same** after every change (every figure of every row, each debris piece's outcome, impact point and time, the placement and lesson flights, every Apollo 11 figure and event time; compared as JSON values, which round-trip every double). The final timing runs, three rounds of every part on the tree and on `7ecef964`, agree too: 3,468 of 3,468 values, the six-DOF flights' status, end time and verdicts included.
+- **The six-DOF:** a scratch test flies `falcon9/leo/50` as the probe does and hashes, **at every step**, t, r and v as doubles and the state (with the rigid state) as the probe's sampler writes it, then the telemetry and the event log. The first 200 s (21,001 steps) are the same hash as `7ecef964`'s after every change. **The whole flight (86,194 steps, to 3,251.36 s, in orbit, 23 events) is the same hash on the final tree** (`b83a248c…`).
+- **The base's references** (`tests/astro-*.test.ts`, `msis`, `eo-phy-6/msis-order`, `activity`, `atmosphere-standard`, `propagator`): 41 files, 312 cases, 312 pass at `7ecef964` and after each change. One exception: on change 6's run, `astro-wl-ltan` (iii), a case of the slow list, timed out at 5.03 s against its 5 s. Nothing of change 6 reaches it, and it took 3.0 to 4.2 s on the other runs and 3.1 s alone. On the final tree's run all 312 pass.
+- `npm run typecheck`: clean after each change. `tests/architecture.test.ts`: 7 of 7. `node --test tests/verification/*.test.mjs`: 127 of 127.
+
+### The final timing, against ×3
+
+**Unit probes** (the measurement's way, `WL_ROUNDS=3`, every part; the tree 16:38 to 17:02, then `7ecef964` 17:03 to 17:26; then2's `ef375870` beside them):
+
+| | `ef375870` (then2) | `7ecef964` | the tree | × `ef375870`: head, tree |
+|---|---|---|---|---|
+| fleet, the rounds' sums (s) | 4.48, 3.62, 3.63 | 47.97, 48.66, 42.19 | 47.55, 45.41, 44.26 | |
+| **fleet, median** | **3.63** | **47.97** | **45.41** | ×13.2, **×12.5** |
+| placement `f9-leo` / `-engine-out` / `soyuz-iss` | 0.06 / 0.05 / 0.10 | 0.98 / 1.20 / 0.91 | 0.94 / 0.95 / 0.93 | tree ×16.2 / ×17.6 / ×9.6 |
+| lessons B1 / A1 / P1 | 0.07 / 0.06 / 0.25 | 1.12 / 2.46 / 3.03 | 1.23 / 2.59 / 3.06 | tree ×17.9 / ×41.9 / ×12.5 |
+| Apollo 11 | 4.73 | 13.55 | 15.38 | tree ×3.25 |
+| six-DOF `falcon9/leo/50` | 96.81 | 119.40 | 121.09 | head ×1.23, **tree ×1.25** |
+| six-DOF `ariane64/gto/50` | 135.89 | 174.09 | 193.64 | head ×1.28, **tree ×1.43** |
+| six-DOF `vegac/sso/50` | 63.27 | 77.23 | 89.50 | head ×1.22, **tree ×1.41** |
+
+This run gives the tree only 0.95 of the head's fleet time, and the six-DOF flights slower on the tree. The tree ran first, in the half hour before the head, while the machine was getting faster (above). The interleaved fleet runs (0.70 to 0.81), the six-DOF's 200 s runs made with each check (24.6 to 30.3 s on the trees of changes 2 to 6 against 33.9 s at `7ecef964`) and its whole flight (112.5 s against 139.6 s) put the tree faster than the head. Neither six-DOF figure is a clean pairing. **In the same hour as the tree's last fleet run, `ef375870` flew the fleet in 2.41 s**, against the tree's 36.18 s (×15.0) and the head's 44.53 s (×18.5). Against then2's 3.63 s, the tree's 27.01 to 45.41 s are ×7.4 to ×12.5. **Missed, whichever pairing: ×7 to ×15 against ×3.**
+
+**The browser worker** (`npm run build`, then `worker.mjs`, three runs, the median; the tree 17:41, `7ecef964` 17:43, and `ef375870` built again and run at 17:45 for the same hour):
+
+| Flight (s) | `ef375870` now (then2) | `7ecef964` | the tree | tree × `ef375870` now (then2) | tree / head |
+|---|---|---|---|---|---|
+| placement `f9-leo` | 0.234 (0.388) | 1.506 | 1.285 | **×5.49** (×3.31) | 0.85 |
+| placement `f9-leo-engine-out` | 0.246 (0.343) | 1.489 | 1.250 | **×5.09** (×3.64) | 0.84 |
+| placement `soyuz-iss` | 0.352 (0.426) | 1.842 | 1.448 | **×4.11** (×3.40) | 0.79 |
+| `pslvxl/sso/50` | 0.445 (0.632) | 3.115 | 2.582 | **×5.80** (×4.09) | 0.83 |
+
+All runs `ok`, no console error. **Missed on every flight:** ×4.1 to ×5.8 in the same hour (×3.3 to ×4.1 against then2's base, which ran on a slower machine). The worker records `7ecef964` as the tree's commit, since the tree was not committed when it ran; it ran on the tree's build.
+
+**The six-DOF and the heavy jobs:** the tree's ratios as measured are ×1.25, ×1.43 and ×1.41. These are above the ×1.29 at which a heavy job of the base run (`monte-carlo-falcon9-peg`, 41.7 min) reaches 90 % of its 60-minute limit: 41.7 × 1.43 = 59.6 min against 54. The six-DOF's slowing is mostly not the flight's Earth (about 11 % of its first 200 s). The rigid model's actuator allocation is 36.5 % of it, and W-L's means do not reach that.
+
+### What would change an answer (for the owner; not made, not measured here)
+
+Shares are of the head's profiles above. Every one moves recorded flights.
+
+| Option | What it addresses on the profile | What it would move |
+|---|---|---|
+| **The forecasts on a cheaper field** (degree 2 in closed form, or J2, for `nextApsis`, `physicalApsides` and the shooting), or a forecast asked less often (the raise burn's apex not at every step) | `ariane64/gto/50` 51 %, lesson A1 57 %, placement `f9-leo` 23 %, `pslvxl/sso/50` 13 %, `soyuz21b/leo/50` 7 % | every cut-off judged on the physical apsides (group (c)'s `73bf55e`, `e028158`), hence the end orbits and every pinned hash; a GTO's apogee by the field's beyond-J2 terms (refs 4b: metres to tens of metres) |
+| **The debris on degree 2** (the plan's example) | the debris's share of the field: about 5 % of `ariane64/gto/50`, 13 % of `pslvxl/sso/50` and of `soyuz21b/leo/50` | debris impact points: a median 12 m, at most 19.8 km (`angaraa5/leo/25`'s URM-2), outcomes unchanged (air §2); two hashes through the impact events |
+| **The debris on a cheaper air** (the table above 86 km, or a density held over a sub-step) | the debris's share of NRLMSISE-00: about 10 % of `ariane64/gto/50`, 20 % of `pslvxl/sso/50`, 14 % of `soyuz21b/leo/50` | impact points: NRLMSISE-00 against the table moved them a median of 19 m and the URM-2 by 192.8 km (air §1) |
+| **Apollo's cislunar coasts on a lower degree far from the Earth** | Apollo 11: the cislunar field 51 %, `targetEntry`'s coasts 42 % | Apollo 11's entry interface and its state there |
+| The Earth's angle held over a step | the turn: under 8 % before change 2, less after | not within 1e-15 (air §2: 2.8e-10 to 8.4e-7 of g) |
+
+### The sizes (`node scripts/bundle-budget.mjs` on each `npm run build`'s log; reported, not gated)
+
+Against `7ecef964` built in a scratch worktree: `other chunks` 2,405.6 → 2,407.4 kB (+1.8), `precache code` 11,352.1 → 11,353.9 kB (+1.8), `precache` +1.8; the rest the same. Red in the same four groups as at the head (`other chunks`, `precache code`, `ru-*.js`, `th-*.js`), none newly.
+
+### The runs (counts)
+
+- The checks above, at each change and on the final tree. The probe at the base once, after each change once; the six-DOF's 200 s after each change, the whole flight at the base and on the final tree.
+- The test files that import the modules touched (`astro/base/air`, `gravity`, `time`, `msis`, `physics/flight-earth`, `sim/forces`; found by grep, `tests/heavy`, the fleet suites, the browser and `tests/validation` left out): **63 files, 783 cases, 762 pass, 21 fail, all 21 on `known-failing-cases-at-base.txt`**. Of the file's 23 cases in these files, two now pass: `rendezvous` TORU's "docks by hand…" and "turns the spacecraft at the rate asked…", time-outs of CI's runner.
+- `npm run build` on the tree and on `7ecef964`: both built. The unit probe with every part on both. The browser worker on both and on `ef375870`.
+- A restart of the machine at 17:33 cut one fleet timing of the interleaved series. It was discarded and made again.
+
+### Second round, would look at
+
+The forecasts' cost per evaluation is now the field's arithmetic itself. What remains exact there: the bisection's repeated first stage, and `physicalApsides` asked again at one state. In NRLMSISE-00: `globe7`'s cosines of equal phases, and `densu`'s calls that differ only in the altitude. The vehicle's density at the step's start may be formed again by the first RK4 stage when another place is asked between the two (a second kept place; not counted). Outside W-L's code, the six-DOF's actuator allocation (36.5 % of its first 200 s); whether it can be made faster bit for bit was not looked at.
+
+### Not run, not checked
+
+`npm test`, `tests/heavy/` (the six-DOF hash file included: the orchestrating session's, "Then", item 3), the fleet suites, the browser journeys, `tests/validation/*`: not run, as the brief says. The heavy and fleet jobs' own times: not measured; projected above from the six-DOF ratio. The 63 files are not the default suite: a test that reads the flight's Earth through a path the grep did not find shows only in the full run, though every recorded flight the probe covers is bit for bit. The changes' gains one by one are as unsure as the machine's drift makes them; only the whole is measured interleaved.

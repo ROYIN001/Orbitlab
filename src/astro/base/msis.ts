@@ -80,6 +80,14 @@ const sw = new Float64Array(24), swc = new Float64Array(24);
 let tzOut = 0;
 
 const xs = new Float64Array(10), ys = new Float64Array(10), y2out = new Float64Array(10), uScratch = new Float64Array(10);
+/**
+ * What densu's spline below za was last formed from (W-L, Task 3, "Then", item 2): re, the node count, the nodes'
+ * heights and temperatures and the two end gradients. One call of gts7 asks the same spline of every species but the
+ * anomalous oxygen; while these are the same doubles and nothing else has written xs, ys and y2out, forming it again
+ * would write the same numbers, so it is not formed again. densm, which writes the three arrays too, clears it.
+ */
+const splineKey = new Float64Array(14);
+let splineKept = false;
 const tg = new Float64Array(15), ts = new Float64Array(14);
 
 function tselec(switches: readonly number[]): void {
@@ -229,6 +237,7 @@ function densm(
   }
   let yd1 = (-tgn2[0] / (t1 * t1)) * zgdif;
   let yd2 = (-tgn2[1] / (t2 * t2)) * zgdif * ((re + z2) / (re + z1)) ** 2.0;
+  splineKept = false;
   spline(xs, ys, mn, yd1, yd2, y2out);
   let x = zg / zgdif;
   let y = splint(xs, ys, y2out, mn, x);
@@ -274,6 +283,25 @@ function densm(
   return xm === 0.0 ? tz : densmTmp;
 }
 
+/**
+ * True if densu's spline (xs, ys, y2out) was last formed from these same doubles (`splineKey`); otherwise the key
+ * becomes these and false is returned, for the caller to form it. Up to five nodes, as gts7 gives.
+ */
+function splineFormedFrom(mn: number, zn: Float64Array, tn: Float64Array, tgn: Float64Array): boolean {
+  const key = splineKey;
+  if (mn <= 5 && splineKept && Object.is(key[0], re) && key[1] === mn && Object.is(key[2], tgn[0]) && Object.is(key[3], tgn[1])) {
+    let same = true;
+    for (let k = 0; k < mn && same; k++) same = Object.is(key[4 + k], zn[k]) && Object.is(key[9 + k], tn[k]);
+    if (same) return true;
+  }
+  splineKept = false;
+  if (mn > 5) return false;
+  key[0] = re; key[1] = mn; key[2] = tgn[0]; key[3] = tgn[1];
+  for (let k = 0; k < mn; k++) { key[4 + k] = zn[k]; key[9 + k] = tn[k]; }
+  splineKept = true;
+  return false;
+}
+
 /** Temperature (xm 0) or density profile above 72.5 km: Bates's temperature, a spline below za. */
 function densu(
   alt: number, dlb: number, tinf: number, tlb: number, xm: number, alpha: number,
@@ -305,13 +333,15 @@ function densu(
     const t2 = tn1[mn - 1];
     const zg = zeta(z, z1);
     zgdif = zeta(z2, z1);
-    for (let k = 0; k < mn; k++) {
-      xs[k] = zeta(zn1[k], z1) / zgdif;
-      ys[k] = 1.0 / tn1[k];
+    if (!splineFormedFrom(mn, zn1, tn1, tgn1)) {
+      for (let k = 0; k < mn; k++) {
+        xs[k] = zeta(zn1[k], z1) / zgdif;
+        ys[k] = 1.0 / tn1[k];
+      }
+      const yd1 = (-tgn1[0] / (t1 * t1)) * zgdif;
+      const yd2 = (-tgn1[1] / (t2 * t2)) * zgdif * ((re + z2) / (re + z1)) ** 2.0;
+      spline(xs, ys, mn, yd1, yd2, y2out);
     }
-    const yd1 = (-tgn1[0] / (t1 * t1)) * zgdif;
-    const yd2 = (-tgn1[1] / (t2 * t2)) * zgdif * ((re + z2) / (re + z1)) ** 2.0;
-    spline(xs, ys, mn, yd1, yd2, y2out);
     x = zg / zgdif;
     const y = splint(xs, ys, y2out, mn, x);
     tz = 1.0 / y;

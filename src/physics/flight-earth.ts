@@ -17,10 +17,10 @@ import { atmosphere } from './atmosphere';
 import { DEG } from './constants';
 import type { Vec3 } from './vec3';
 import { indicesAt, ECSS_LEVELS, type Activity, type Indices } from '../astro/base/activity';
-import { msisInputEarthFixed } from '../astro/base/air';
+import { msisInputAt } from '../astro/base/air';
 import { EGM2008_20 } from '../astro/base/egm2008-20';
 import { gmst1982, ir, matMul, matT, matVec, polarMotion, rz, type Mat3 } from '../astro/base/frames';
-import { ecefFromGeodetic, ellipsoidNormal, geodeticFromEcef } from '../astro/base/geodesy';
+import { ecefFromGeodetic, ellipsoidNormal, geodeticFromEcef, type Geodetic } from '../astro/base/geodesy';
 import { fieldAcceleration } from '../astro/base/gravity';
 import { sunOfDate } from '../astro/base/ltan';
 import { msisDensity, type MsisInput } from '../astro/base/msis';
@@ -59,6 +59,12 @@ const TOP = 1e6;
 const NAN3 = (): Vec3 => ({ x: NaN, y: NaN, z: NaN });
 const NANM: Mat3 = Object.freeze(new Array<number>(9).fill(NaN));
 const zeroEop = (): Eop => ({ dut1: 0, xp: 0, yp: 0, quality: 'none' });
+/**
+ * How many distinct instants' turns are kept (W-L, Task 3, "Then", item 2): a debris piece's sub-steps fall at the
+ * instants the pieces stepped before it turned at, and the step's own calls come back to the instants its RK4 stages
+ * turned at. A kept turn is the one forming it again would give: the same t, the same operations.
+ */
+const TURNS = 8;
 
 /** A table's last day, YYYY-MM-DD: its `from` plus its length less one, in days. */
 export function eopLastDay(table: EopTable): string {
@@ -102,10 +108,33 @@ class Earth implements FlightEarth {
   readonly record: DataRecord;
   private readonly table: EopTable | null;
   private readonly activity: Activity;
-  /** the last distinct t turned, its turn and the turn's transpose */
-  private turnT = NaN;
-  private turnM: Mat3 = NANM;
-  private turnInv: Mat3 = NANM;
+  /** the last TURNS distinct finite t turned, each with its turn, the turn's transpose and its angle; `turnNext` is
+   * the slot written next, `turnLast` the slot last asked */
+  private readonly turnTs: number[] = new Array<number>(TURNS).fill(NaN);
+  private readonly turnMs: Mat3[] = new Array<Mat3>(TURNS).fill(NANM);
+  private readonly turnInvs: Mat3[] = new Array<Mat3>(TURNS).fill(NANM);
+  private readonly turnAngles: number[] = new Array<number>(TURNS).fill(NaN);
+  private turnNext = 0;
+  private turnLast = 0;
+  /**
+   * The last place asked (W-L, Task 3, "Then", item 2): t and r, compared with Object.is; r turned to ITRF at t, the
+   * turn's transpose, and what has been formed there so far (the geodetic place, the field, the density), each the
+   * value forming it again would give. The step's calls ask one place for its height, field and air in turn.
+   */
+  private placeT = NaN;
+  private placeX = NaN;
+  private placeY = NaN;
+  private placeZ = NaN;
+  private placeKept = false;
+  private placeP: Vec3 = NAN3();
+  private placeInv: Mat3 = NANM;
+  private placeG: Geodetic | null = null;
+  private placeGravity = false;
+  private placeGx = NaN;
+  private placeGy = NaN;
+  private placeGz = NaN;
+  private placeDensity = false;
+  private placeRho = NaN;
   /** NRLMSISE-00's input, written in place */
   private readonly scratch: MsisInput = { doy: 1, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 };
 
@@ -128,46 +157,101 @@ class Earth implements FlightEarth {
   }
 
   angle(t: number): number {
-    return gmst1982(utcToUt1(this.utc(t), this.eop(t).dut1));
+    const k = this.slot(t);
+    return k >= 0 ? this.turnAngles[k] : gmst1982(utcToUt1(this.utc(t), this.eop(t).dut1));
+  }
+
+  /** The slot whose turn is t's, or −1 (never for a non-finite t, which is not kept). */
+  private slot(t: number): number {
+    if (t === this.turnTs[this.turnLast]) return this.turnLast;
+    for (let k = 0; k < TURNS; k++) if (t === this.turnTs[k]) return (this.turnLast = k);
+    return -1;
   }
 
   /** The kept matrix itself, not a copy (the flight turns at every force evaluation): shared and read-only, callers
    * never write into it. */
   turn(t: number): Mat3 {
-    if (t === this.turnT) return this.turnM;
+    const kept = this.slot(t);
+    if (kept >= 0) return this.turnMs[kept];
     if (!Number.isFinite(t)) return NANM;
+    // the orientation once: `angle(t)` reads the same `eop(t)`
     const e = this.eop(t);
+    const angle = gmst1982(utcToUt1(this.utc(t), e.dut1));
     const teme = ir();
-    rz(this.angle(t), teme);
-    this.turnM = matMul(polarMotion(e.xp, e.yp), teme);
-    this.turnInv = matT(this.turnM);
-    this.turnT = t;
-    return this.turnM;
+    rz(angle, teme);
+    const m = matMul(polarMotion(e.xp, e.yp), teme);
+    const k = this.turnNext;
+    this.turnNext = (k + 1) % TURNS;
+    this.turnTs[k] = t;
+    this.turnMs[k] = m;
+    this.turnInvs[k] = matT(m);
+    this.turnAngles[k] = angle;
+    this.turnLast = k;
+    return m;
   }
 
   /** turnᵀ at t, after `turn(t)`. */
   private back(t: number): Mat3 {
-    return t === this.turnT ? this.turnInv : NANM;
+    const k = this.slot(t);
+    return k >= 0 ? this.turnInvs[k] : NANM;
+  }
+
+  /** Make (t, r) the kept place: r turned at t (`matVec(turn(t), r)`) and the transpose `back(t)`. */
+  private place(t: number, r: Vec3): void {
+    if (this.placeKept && Object.is(t, this.placeT) && Object.is(r.x, this.placeX) && Object.is(r.y, this.placeY)
+      && Object.is(r.z, this.placeZ)) return;
+    // turn · r row by row, as density.ts forms it for the lifetime model
+    this.placeP = matVec(this.turn(t), r);
+    this.placeInv = this.back(t);
+    this.placeT = t;
+    this.placeX = r.x;
+    this.placeY = r.y;
+    this.placeZ = r.z;
+    this.placeG = null;
+    this.placeGravity = false;
+    this.placeDensity = false;
+    this.placeKept = true;
+  }
+
+  /** The kept place's geodetic place, `geodeticFromEcef` of the turned position, formed once. */
+  private geodetic(): Geodetic {
+    return (this.placeG ??= geodeticFromEcef(this.placeP));
   }
 
   gravity(t: number, r: Vec3): Vec3 {
-    const m = this.turn(t);
-    const a = fieldAcceleration(EGM2008_20, matVec(m, r), 20, 20);
-    return matVec(this.back(t), a);
+    this.place(t, r);
+    if (!this.placeGravity) {
+      const g = matVec(this.placeInv, fieldAcceleration(EGM2008_20, this.placeP, 20, 20));
+      this.placeGx = g.x;
+      this.placeGy = g.y;
+      this.placeGz = g.z;
+      this.placeGravity = true;
+    }
+    return { x: this.placeGx, y: this.placeGy, z: this.placeGz };
   }
 
   height(t: number, r: Vec3): number {
-    return geodeticFromEcef(matVec(this.turn(t), r)).h;
+    this.place(t, r);
+    return this.geodetic().h;
   }
 
   density(t: number, r: Vec3): number {
-    // turn · r row by row, as density.ts forms it for the lifetime model
-    const p = matVec(this.turn(t), r);
-    const h = geodeticFromEcef(p).h;
+    this.place(t, r);
+    if (!this.placeDensity) {
+      this.placeRho = this.air(t);
+      this.placeDensity = true;
+    }
+    return this.placeRho;
+  }
+
+  /** The density at the kept place, its instant t. */
+  private air(t: number): number {
+    const g = this.geodetic();
+    const h = g.h;
     if (Number.isNaN(h)) return NaN;
     if (h < MSIS_FROM) return atmosphere(h).rho;
     if (h >= TOP) return 0;
-    return msisDensity(msisInputEarthFixed(p, this.utc(t), this.indices(t), this.scratch));
+    return msisDensity(msisInputAt(this.placeP, g, this.utc(t), this.indices(t), this.scratch));
   }
 
   indices(t: number): Indices {
@@ -181,9 +265,9 @@ class Earth implements FlightEarth {
   }
 
   vertical(t: number, r: Vec3): Vec3 {
-    const m = this.turn(t);
-    const g = geodeticFromEcef(matVec(m, r));
-    return matVec(this.back(t), ellipsoidNormal(g.lat, g.lon));
+    this.place(t, r);
+    const g = this.geodetic();
+    return matVec(this.placeInv, ellipsoidNormal(g.lat, g.lon));
   }
 }
 

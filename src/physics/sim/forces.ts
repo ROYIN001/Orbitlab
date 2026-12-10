@@ -5,6 +5,9 @@ import { Vec3, v3, sub, cross, norm, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from '../aero';
 
+/** The Earth's rotation vector, formed once (W-L, Task 3, "Then", item 2): `cross` only reads it. */
+const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
+
 /**
  * Acceleration field for the integrator, in the flight's Earth (plan S20-WL, groups (c) and (d)): the field is
  * `earth.gravity(t, r)`, the air's height `earth.height(t, r)` and its density `earth.density(t, r)` (the table
@@ -37,7 +40,7 @@ export function pointMassAcceleration(earth: FlightEarth, thrustAccel: number, d
     if (alt < 1000e3) {
       const atm = atmosphere(alt);
       const air = earth.density(t, r);
-      const vAir = sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
+      const vAir = sub(v, cross(EARTH_RATE, r));
       const vAirMag = norm(vAir);
       if (vAirMag > 0.1 && air > 0) {
         const mach = vAirMag / atm.a;
