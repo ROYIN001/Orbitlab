@@ -1588,3 +1588,84 @@ Carried forward:
 - **For the speed work:** `sunTrack`'s refill at a change of hour; `recheck.test.ts`'s flights.
 - **For Task 3's reviewer:** ruling 4.
 
+
+## Task 3 (i)
+
+The two PF-04 fixes, each from its failing test, by answer 22 (ก): where the station transfer and the planner found no solution, the flight no longer flies the guess in silence; it says so, flies no burn on the guess, and stays in `orbit`. Built on `fb51f5db` (groups (a) to (h)); the check commit's file `tests/astro-wl-pf04.test.ts` (`ff94ac38`) is applied to the tree uncommitted and byte for byte (sha256 `b8184272…`, as in the commit). No test, fixture or generator was touched or staged. The work was started by a first seat that was cut off; its diff was read in full by the second, who made the runs that were left and wrote this section. Changed: `src/physics/rendezvous/plan.ts`, `src/physics/sim/rendezvous.ts`, and four new keys in each of `src/i18n/en.ts`, `ru.ts`, `th.ts`. No file outside the plan's list (the plan names the two sources and the event texts).
+
+### The two fallbacks as they were (at `fb51f5db`)
+
+- **The transfer** (`sim/rendezvous.ts`, `startBurn()`, the `transfer` burn): `interceptImpulse(earth, tc, here, plan.tArrive - tc, aim.r, guess, 5)` returned null where no impulse reached the aim point within 5 m (12 passes spent, or, by group (c)'s ruling 8, a trial impulse sending its coast into the ground); the code then took `dv = guess`, the first guess `raiseImpulse(here, |aim|)` (about 30 m/s on the check's flight where the solution is 41.8 to 42.1 m/s), set `this.solved`, started the burn and logged `evt.rendezvousBurn` (`info`) with the guess's size. Nothing said the solver had failed; the flight went on to a braking burn and Kurs 107 km out and ended in `evt.rendezvousFuelDepleted`.
+- **The planner** (`rendezvous/plan.ts`, `planRendezvous()`, the transfer burn's case): `apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess) ?? guess`: the guess went into the plan as the burn's impulse, the plan went on from the state it gives, and `evt.rendezvousPlan` (`info`) announced a plan that no solution backed. Orbit 4m: no recorded flight reaches either today.
+
+### The two as they are
+
+- **Planner:** where `apsisImpulse` returns null, `planRendezvous` throws a new exported `RendezvousPlanUnsolved(profile)`. It has one source caller, `Rendezvous.start()`, which catches that class only (anything else is rethrown), sets `plan = null`, and calls the new private `leaveInOrbit('evt.rendezvousPlanUnsolved')`: the event at `warn`, at the plan's time (the step in which `evt.rendezvousPlan` would have been logged), before any burn; no plan; the flight in `orbit`. No re-plan and no abort is added.
+- **Transfer:** where `interceptImpulse` returns null, `startBurn()` calls `leaveInOrbit('evt.rendezvousTransferUnsolved')` and returns before `this.solved`, `b.dv`, the burn state or `evt.rendezvousBurn`: the event at `warn` in the step that called the solver (the transfer burn's time: from the burn's start to its centre), no burn flown.
+- **`leaveInOrbit`** (new, private): phase `aborted`, `manualMode` off, `toru` null, `status` and `note` `orbit`, thrust and throttle 0, then the event. After it, the flight coasts (`aborted` coasts) with no further rendezvous event; the plan, when there is one, is kept (the transfer case), so the panel's data stay readable.
+- No solver, tolerance, profile or constant is changed; no bound, timeout or assertion; nothing skipped; no pinned value re-recorded.
+- **What the player sees, besides the log (no new HUD text, as it is, for the owner):** after an unsolved plan the HUD shows the note "Target orbit achieved" and no rendezvous panel; after an unsolved transfer it shows the phase `aborted` ("Docking called off", with its detail text "Docking has been called off. The spacecraft continues on its orbit; see the event log for the cause.") and the note "Target orbit achieved". Both are existing texts; whether the note should say so differently is the owner's.
+
+### The wording, for the owner to sign
+
+New events carry a timeline label (`tl.evt.*`) as their neighbours (`rendezvousFuelDepleted`, `dockingAborted`) do. Nothing else is changed in any language.
+
+| Key | Language | Text |
+|---|---|---|
+| `evt.rendezvousPlanUnsolved` | en | Rendezvous not planned: no transfer solution to the station; the spacecraft stays in its orbit |
+| | ru | Сближение не спланировано: нет решения для перелёта к станции; корабль остаётся на своей орбите |
+| | th | ไม่วางแผนการนัดพบ: หาคำตอบการเปลี่ยนวงโคจรไปยังสถานีไม่ได้ ยานคงอยู่ในวงโคจรเดิม |
+| `evt.rendezvousTransferUnsolved` | en | Transfer burn not flown: no solution for the intercept; the rendezvous stops and the spacecraft stays in its orbit |
+| | ru | Импульс перелёта не выдан: нет решения для перехвата; сближение прекращено, корабль остаётся на своей орбите |
+| | th | ไม่จุดเครื่องยนต์เปลี่ยนวงโคจร: หาคำตอบการสกัดกั้นไม่ได้ หยุดการนัดพบ ยานคงอยู่ในวงโคจรเดิม |
+| `tl.evt.rendezvousPlanUnsolved` | en | No rendezvous plan |
+| | ru | Сближение не спланировано |
+| | th | ไม่มีแผนนัดพบ |
+| `tl.evt.rendezvousTransferUnsolved` | en | No transfer burn |
+| | ru | Нет импульса перелёта |
+| | th | ไม่เผาเครื่องเปลี่ยนวงโคจร |
+
+The two HUD lines above ("Target orbit achieved" after either; "Docking called off" after an unsolved transfer) are existing texts, listed so that the owner sees them with the new ones. The Thai and Russian texts were written without a native reader: signing them is the owner's.
+
+### The known-defect case now fails where it pins the silence
+
+`tests/rendezvous-transfer-fallback.test.ts` is left as it is; its `known defect (PF-04)` case stops at its first failing assertion (`:201`); read with every `expect` made soft on a scratch copy (`i/soft-known-defect-2.txt`; the file itself untouched), it fails at ten lines: `:201` (the transfer's event is `evt.rendezvousTransferUnsolved`, not `evt.rendezvousBurn`), `:202` (no `burn` parameter: undefined, not `dv3`), `:203` (no `dv`: undefined, not 31.1), `:206` (the solving step's events are not `['evt.rendezvousBurn info']`: it holds the warn), `:211` (the flight's warn or fail events are not `['evt.rendezvousFuelDepleted fail']`), `:214` (nothing after: `[]`, not the five events of the flown guess), `:220` and `:221` (the late range and the arrival range are NaN: no arrival to measure), `:224` (the distance at the arrival is 0.74 m from the bound, not 107,195 m), `:225` (the note is `orbit`, not `rendezvousFuelDepleted`). Still holding: `:198` (the solver gave no solution), `:199` to `:200` (the guess's size), `:226` (phase `aborted`) and `:227` (no docking). These are rows of Task 4's table (they pin the silence, which answer 22 ends).
+
+### The probe, against the prediction ("no recorded flight moves")
+
+The probe (`WL_ROUNDS=1`, parts fleet, placement, lessons, apollo, `--maxWorkers=1`) on the base (scratch worktree `i/base-wt`, `i/probe-base.json`) and on the base with this diff applied (`i/tree-wt`, `i/probe-tree.json`), each 1 of 1 passed, 105 to 107 s; compared row by row with the earlier groups' script (`i/probe-compare.txt`): the gate 21 of 27 and 21 of 27, the same rows; hashes moved 0 of 27; rows with a changed status, verdict, event set or debris outcome 0; every apsis, inclination, node, dv left, max-Q and end time differs by 0.0000 at the largest; debris 158 and 158 with the same outcomes, 136 impact points moved by 0.00 km and 0.00 s; every placement and lesson flight "hash same"; Apollo 11: the same 64 event keys, the largest event time change 0.0000 s, TLI and entry the same. **The prediction holds: no flight moves, and none reached a fallback unforced.**
+
+### The deliberate breaks (the plan's, for PF-04)
+
+Each on the scratch worktree `i/tree-wt`, the file restored and compared byte for byte afterwards (`cmp`), the check copied there for the run only:
+
+| Break | Cases red | Message |
+|---|---|---|
+| transfer: the event logged after the burn (`i/breakA.ts`) | the transfer case; the cross-track case (2 of 3) | `a burn logged before the event: expected [ { t: 6939.74…} ] to deeply equal []`; `300 m: the solver answered null; the step logged evt.rendezvousBurn info, evt.rendezvousTransferUnsolved warn: expected false to be true` |
+| transfer: the event logged, the guess flown (`i/breakB.ts`) | the transfer case (1 of 3) | `no burn flown on the guess: expected [ { t: 6939.74…} ] to deeply equal []` |
+| planner: the guess flown, the old line (`plan.ts` of the base) | the planner case (1 of 3) | `the step that planned: expected [ 'evt.rendezvousPlan info' ] to include 'evt.rendezvousPlanUnsolved warn'` |
+
+The planner's "event after the burn" is not a case of its own (the plan logs before any burn by its place in `start()`); not made.
+
+### The runs (counts)
+
+- `tests/astro-wl-pf04.test.ts` 3 of 3. `tests/rendezvous-transfer-fallback.test.ts`: four cases fail, the three in the known-failing file (the solver table at `:135`, the 41.8 against 42.1 m/s at `:188`, and the nominal flights' time-out, 99 to 114 s against 30 s) and the known-defect case (above). Together 3 passed, 4 failed of 7 (`i/run-final-fallback.txt`).
+- `rendezvous.test.ts`, `rendezvous-fuel.test.ts` and the six `watch-missions-flights-*` files, once, `--maxWorkers=1`: 8 files, 58 of 58 passed, 1,833 s (`i/run-dock.txt`); the three TORU cases the known-failing file lists passed for this run (a run's time-out in that file passing is not a finding).
+- Earlier seat's runs, quoted: `architecture`, `i18n-worker-path`, `astro-wl-constants` and the i18n files, 10 files of 11 passed, 109 of 113 cases; the four failing are `i18n-resolved-snapshot` (on the known-failing file already), which now counts **5,201 keys against the pinned 5,194** (the base's 5,197 plus the four new keys); `node --test tests/verification/*.test.mjs` 127 of 127.
+- `npm run typecheck` passes with the check in place and without it (the check file moved aside and put back; sha256 `b8184272…` as in `ff94ac38`); `npm run build` passes (earlier seat's).
+
+### The sizes (earlier seat's `node scripts/bundle-budget.mjs`, against the base built in a scratch worktree; reported, not gated)
+
+`precache` code 11,347.8 to 11,350.1 kB (+2.3), `ru-*.js` 599.1 to 599.7 (+0.6), `th-*.js` 765.5 to 766.3 (+0.8), `index-*.js` unchanged at 2,114.8. The language chunks that were over their ceilings stay over by that much more.
+
+### Would have been made otherwise
+
+Nothing that changes behaviour. One choice to name: the unsolved transfer leaves phase `aborted` (the panel's existing "Docking called off") rather than clearing the rendezvous; this keeps the plan readable and adds no HUD text, and is the only reading under which the check's "flies nothing after" holds with the existing coast. The planner throws a typed error that its one caller catches, rather than returning null, so that no future caller can use a missing plan.
+
+### Not run, and not checked
+
+`npm test`, `tests/heavy/`, the fleet suites, the browser and `tests/validation/*` (never, by the brief). The HUD's two lines were read in the source, not seen in a browser. The Thai and Russian wording was not read by a native speaker. The planner's flight path was forced only by the check's mock of `apsisImpulse`, as no real flight reaches it.
+
+### Left
+
+The owner's signature on the table; Task 4's rows for the known-defect case's ten lines; the slow list (the nominal flights' case, 99 to 114 s).

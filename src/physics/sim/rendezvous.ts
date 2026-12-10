@@ -24,7 +24,7 @@ import type { RigidTelemetry } from '../rigid/telemetry';
 import { AIM_POINT, APPROACH, PROFILES, SPACECRAFT, rendezvousAvailable, type RendezvousProfileId } from '../rendezvous/profiles';
 import { vehicleDataId } from '../../data/vehicles';
 import { PORTS, type PortId } from '../rendezvous/ports';
-import { brakeImpulse, leadAngle, planRendezvous, posigrade, raiseImpulse, type BurnId, type RendezvousPlan } from '../rendezvous/plan';
+import { RendezvousPlanUnsolved, brakeImpulse, leadAngle, planRendezvous, posigrade, raiseImpulse, type BurnId, type RendezvousPlan } from '../rendezvous/plan';
 import { STATION_RADIUS, fromLvlh, lvlhFrame, toLvlh, type PointState } from '../rendezvous/station';
 import { coast, interceptImpulse } from '../rendezvous/targeting';
 
@@ -136,7 +136,15 @@ export class Rendezvous {
     const sim = this.sim, s = sim.state;
     const sc = sim.vehicle.stages.find((st) => st.spec.isSpacecraft && st.attached);
     this.propellant = sc ? sc.propellant : 0;
-    this.plan = planRendezvous(this.sim.earth, this.profile, s.t, { r: s.r, v: s.v }, STATION_RADIUS);
+    try {
+      this.plan = planRendezvous(this.sim.earth, this.profile, s.t, { r: s.r, v: s.v }, STATION_RADIUS);
+    } catch (e) {
+      if (!(e instanceof RendezvousPlanUnsolved)) throw e;
+      // PF-04 (answer 22): no solution, no rendezvous: said at the plan's time, the flight left in its orbit
+      this.plan = null;
+      this.leaveInOrbit('evt.rendezvousPlanUnsolved');
+      return;
+    }
     this.burnIndex = 0;
     this.phase = 'coast';
     this.attitude = targetAttitude(s.v, scale(s.r, -1));
@@ -261,7 +269,12 @@ export class Rendezvous {
         const aim = fromLvlh(plan.station.at(plan.tArrive), { r: v3(AIM_POINT.x, 0, AIM_POINT.z), v: v3() });
         const guess = raiseImpulse(here, norm(aim.r));
         const shot = interceptImpulse(sim.earth, tc, here, plan.tArrive - tc, aim.r, guess, 5);
-        dv = shot ? shot.dv : guess;
+        if (!shot) {
+          // PF-04 (answer 22): no solution, no burn on the guess: said before any burn, the flight left in its orbit
+          this.leaveInOrbit('evt.rendezvousTransferUnsolved');
+          return;
+        }
+        dv = shot.dv;
         break;
       }
       default: dv = brakeImpulse(plan.station.at(tc), here);
@@ -340,6 +353,22 @@ export class Rendezvous {
       s.thrust = 0; s.throttle = 0;
       if (b.kind === 'brake') this.startApproach();
     } else if (this.propellant <= 0) this.fuelDepleted();
+  }
+
+  /**
+   * PF-04: the flight to the station cannot go on for want of a solution. The event (`warn`) is the step's first; the
+   * rendezvous is not done, no burn is flown on a guess, and the flight is back in its orbit, the plan (if there is
+   * one) held as a coast.
+   */
+  private leaveInOrbit(key: 'evt.rendezvousPlanUnsolved' | 'evt.rendezvousTransferUnsolved'): void {
+    const s = this.sim.state;
+    this.phase = 'aborted';
+    this.manualMode = false;
+    this.toru = null;
+    s.status = 'orbit';
+    s.note = 'orbit';
+    s.thrust = 0; s.throttle = 0;
+    this.sim.event(key, 'warn');
   }
 
   /** An unmet impulse/approach must not be reported as a successful burn.

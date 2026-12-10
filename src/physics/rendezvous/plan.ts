@@ -104,11 +104,20 @@ export function brakeImpulse(st: PointState, s: PointState): Vec3 {
 /** A posigrade impulse of `dv` along the horizontal. */
 export const posigrade = (s: PointState, dv: number): Vec3 => scale(alongTrack(s), dv);
 
+/** The planner found no impulse that takes the spacecraft to the aim point: there is no plan for the profile (PF-04, plan S20-WL answer 22). */
+export class RendezvousPlanUnsolved extends Error {
+  constructor(readonly profile: RendezvousProfileId) {
+    super(`Profile ${profile}: no transfer impulse reaches the aim point`);
+    this.name = 'RendezvousPlanUnsolved';
+  }
+}
+
 /**
  * The nominal plan of `profile` from the state `s0` at separation (`t0`),
  * and the station phased to it, in the flight's Earth.
  *
  * @param stationRadius the station's orbital radius, m
+ * @throws RendezvousPlanUnsolved where the transfer's impulse has no solution
  */
 export function planRendezvous(earth: FlightEarth, profileId: RendezvousProfileId, t0: number, s0: PointState, stationRadius: number): RendezvousPlan {
   const p = PROFILES[profileId];
@@ -126,7 +135,9 @@ export function planRendezvous(earth: FlightEarth, profileId: RendezvousProfileI
       // to the aim point's height, arriving there level half a transfer later
       tArrive = tb + halfTransfer(norm(s.r), rAim);
       const guess = raiseImpulse(s, rAim);
-      const dv = apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess) ?? guess;
+      const dv = apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess);
+      // no solution: no plan (the caller says so), not the guess flown as if it were one
+      if (!dv) throw new RendezvousPlanUnsolved(profileId);
       burns.push({ id: b.id, kind: b.kind, t: tb, dv });
       s = coast(earth, burned(s, dv), tb, tArrive - tb);
       break;
