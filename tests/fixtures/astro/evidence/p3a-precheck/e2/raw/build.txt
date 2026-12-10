@@ -1,4 +1,4 @@
 <DIR>/base.mjs  chunk │ size: 9.11 kB
 
-√ rolldown v1.2.8 Finished in 25.07 ms
+√ rolldown v1.2.8 Finished in 18.68 ms
 bundle written: 9111 bytes

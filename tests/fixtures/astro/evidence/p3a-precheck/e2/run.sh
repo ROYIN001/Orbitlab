@@ -27,5 +27,6 @@ node c6_node.mjs > raw/c6_node.txt
 "$PY" c6_circ.py > raw/c6_circ.txt
 "$PY" c7_misc.py > raw/c7_misc.txt
 node c7_node.mjs > raw/c7_node.txt
+# the plan's own fixture cases (Task 3 of S20-phase3-3A.md, Step 1) and the measuring device run on them
 "$PY" fixture_cases.py > raw/fixture_cases.txt
 node fixture_measure.mjs > raw/fixture_measure.txt

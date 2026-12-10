@@ -37,7 +37,7 @@ export function cwMatrix(n, dt, half = false) {
     0, 0, -n * s, 0, 0, c];
 }
 const mm4 = (A, B) => A.map((row) => [0, 1, 2, 3].map((j) => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j] + row[3] * B[3][j]));
-export function yaMatrix(t, dt, mu) {
+export function yaMatrix(t, dt, mu, variant) {   // variant 'mean-J': a WRONG variant, J = n dt with n the mean motion
   const t1 = keplerUniversal(t, dt, mu);
   const hv = cross(t.r, t.v), h = Math.hypot(hv.x, hv.y, hv.z);
   const R0 = Math.hypot(t.r.x, t.r.y, t.r.z), R1 = Math.hypot(t1.r.x, t1.r.y, t1.r.z);
@@ -47,7 +47,7 @@ export function yaMatrix(t, dt, mu) {
   const eta2 = 1 - q1 * q1 - q2 * q2;
   const b = rswBasis(t);
   const cf = dot(b.r, t1.r) / R1, sf = dot(b.s, t1.r) / R1;
-  const kap = q1 * cf - q2 * sf, sig = q1 * sf + q2 * cf, rho = 1 + kap, J = k2 * dt;
+  const kap = q1 * cf - q2 * sf, sig = q1 * sf + q2 * cf, rho = 1 + kap, J = variant === 'mean-J' ? k2 * Math.pow(eta2, 1.5) * dt : k2 * dt;
   const S = rho * sf, C = rho * cf, Sp = rho * cf - sig * sf, Cp = -rho * sf - sig * cf;
   const u0 = 1 / (k2 * rho0), u1 = k2;
   const B0 = [[rho0, 0, 0, 0], [0, rho0, 0, 0], [-q2, 0, u0, 0], [0, -q2, 0, u0]];
