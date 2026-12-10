@@ -1580,7 +1580,15 @@ On `claude/s20-wl` the code commit `943536bb` (the implementer's `a2a5c54`, midd
 7. **Size:** every `.js` together 173 B smaller (orbit 4h: +94 B). The budget is red in the same four groups as at (g).
 8. **Left for (j)**, as the sweep has them: `lessons/pack-sources/common.ts:85`, `render/orbit-view.ts:443`, `:498`, `replay/reference.ts:85`, `main.ts`, `ui/map.ts:94`, Apollo's fallback `lunar/ephemeris.ts:18`. **Without a source importer after (h):** `eopAt`, `earthAngle` and `temeToItrf` of `orbit/earth-orientation.ts`, `sunRightAscension`, `geodeticToEcef` and `WGS84`; they stay for the tests that import them until "Then", item 1, and Task 4.
 
-**Group (h) is accepted as explained but for ruling 5**, which is carried to the speed work and is the owner's; subject to the hand-off run: CI's on this push's head, read as far as the 30-minute limit lets it report and completed locally; recorded below when read.
+**Group (h) is accepted as explained but for ruling 5**, which is carried to the speed work and is the owner's.
+
+**The hand-off run:** CI's run [48516323086](https://github.com/ROYIN001/Orbitlab/actions/runs/48516323086) on `fb51f5db`. `typecheck` green; `build` red at the budget step only (`other chunks` +34.9 kB, `precache code` +35.8 kB, `th-*.js` +0.5 kB, `ru-*.js` +0.1 kB: 0.3 kB less than at (g) in the first two). **Shards 1 and 3 were cancelled at 30 minutes**, on slow runners (shard 3's reported case times sum to 5,153 s against 3,326 s on the run before).
+- Shard 2 finished (1,348 s): 20 files, 61 cases. New against the run on `97ad37ad`: `eclipse`'s two predicted cases; five time-outs of the slow runner (`d06-satellite-verdict` 2, `rendezvous`' TORU 3).
+- Shard 1 reported all 140 files, `mission` 11 of its 15 cases. New: `real-sky.test.ts:33`, predicted; nothing else.
+- Shard 3 reported 138 of 139 files (`watch-missions-flights-f` no result; `watch-missions-flights-v` 1 case of 4; `rigid-return` 1 of 2). New: six time-outs (`ascent`'s three at 41.6, 55.1 and 30.3 s against 30 s; `explicit-guidance`'s PEG case at 5.6 s against 5 s; `fleet-defaults`' two 300 s cases at 538 and 581 s). No assertion fails that passed on the run before. `satellite-diagrams` passes there (ruling 6).
+- The four unfinished files, run by the orchestrating session at the head: 24 cases, 23 pass; the one failing is `mission`'s autotune at its 300 s limit (the slow list).
+
+No file is outside the lists. Group (h) stands as ruled.
 
 Carried forward:
 - **For the owner, with the speed task's figures:** ruling 5.
@@ -1669,3 +1677,29 @@ Nothing that changes behaviour. One choice to name: the unsolved transfer leaves
 ### Left
 
 The owner's signature on the table; Task 4's rows for the known-defect case's ten lines; the slow list (the nominal flights' case, 99 to 114 s).
+
+### Group (i)'s hand-off (the orchestrating session, 2026-12-10)
+
+On `claude/s20-wl` the code commit `ddda0d83` (the implementer's `c050233`, middle tier) is followed by (i)'s check commit `4bf03ff6` (from `ff94ac38`), pushed together. Two seats made it: the first wrote the source and had the check passing, and was cut off three times before its runs were done; a second took the working tree over, read the diff before anything else ("I would have made nothing different"), made the runs that were left and the commit. Nothing of the first seat's work was lost, and its figures are quoted as its own in the section above.
+
+**Checked by the orchestrating session:**
+- The diff, read: 48 lines in `rendezvous/plan.ts` and `sim/rendezvous.ts`, and four keys in each language.
+- At the head, with the check commit: typecheck clean; `tests/astro-wl-pf04.test.ts` passes; `rendezvous` and `rendezvous-fuel` pass; `rendezvous-transfer-fallback` fails four cases: the three it failed before (the nominal flights' time-out; the solver table; 41.8 against 42.1 m/s) and its known-defect case, now red where it pins the silence, as the check commit said it would be.
+- The probe, from the two outputs with the orchestrating session's comparer: no hash moves, 27 of 27; the gate 21; its base output has (h)'s head hashes.
+- The fleet's acceptance grid on the group's tree: 131 rows, the two held rows fail (`h2a202/iss/90`, `angaraa5/sso/25`), nothing else.
+
+**Rulings:**
+1. **The prediction holds: no recorded flight moves**, and no flight reaches either fallback unforced (the probe; the docking flights of `watch-missions-flights-*`, 58 of 58 in the implementer's run; the grid).
+2. **The planner says "no plan" by throwing** a typed error, `RendezvousPlanUnsolved`, which its one source caller (`Rendezvous.start()`) catches: the event at `warn` at the plan's time, no plan, the flight in `orbit`. The return type of `planRendezvous` is as it was, so the four test callers keep theirs. Every other reach of the planner (the panel, the verdict, the lessons, Monte Carlo, the session) is through a stepped `Simulation` (the implementer's audit). **Accepted:** a later caller cannot fly on a missing plan in silence.
+3. **The unsolved transfer leaves the rendezvous in its phase `aborted`, the plan held as a coast**, where it might have cleared the rendezvous: the reading under which the check's "flies nothing after, to the plan's arrival" holds with the existing coast, and it adds no text. Accepted.
+4. **The known-defect case of `tests/rendezvous-transfer-fallback.test.ts`** is red at the lines that pin the silence (`:201`, `:202`, `:203`, `:206`, `:211`, `:214`, `:220`, `:221`, `:224`, `:225`; read by the implementer on a scratch copy with the assertions made soft). Rows of Task 4's table ("the PF-04 pins"), as the check commit says.
+5. **Wording for the owner [owner signs]:** the implementer's table above: `evt.rendezvousPlanUnsolved`, `evt.rendezvousTransferUnsolved` and their timeline labels, in three languages; the Thai and Russian texts have had no native reader. **And, for the owner to see with them, what the HUD shows after each, in texts that exist today:** after an unsolved plan, the note "Target orbit achieved" and no rendezvous panel; after an unsolved transfer, "Docking called off" with its detail, and the same note. The events say what happened; whether the note should is the owner's to ask.
+6. **The deliberate breaks:** the transfer's event logged after the burn (2 of the check's 3 cases red), the transfer's guess flown (1 red), the planner's guess flown (1 red); each restored and compared byte for byte. The plan's two breaks, the second made at both sites.
+7. **Sizes, for the D-38 table:** `th-*.js` now 1.3 kB over its ceiling and `ru-*.js` 0.7 kB over (the four keys add 0.8 and 0.6 kB), `precache code` +2.3 kB, `index` unchanged. `i18n-resolved-snapshot` counts 5,201 keys against the pinned 5,194.
+
+**Group (i) is accepted as explained**, subject to the hand-off run: CI's on this push's head, read as far as the 30-minute limit lets it report and completed locally; recorded below when read.
+
+Carried forward:
+- **Rows for Task 4's table [owner signs]:** the known-defect case's pins (ruling 4); the wording (ruling 5).
+- **For the D-38 table:** ruling 7.
+
