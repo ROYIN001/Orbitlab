@@ -76,5 +76,5 @@ The typecheck and the hand-off unit run of 23 files (209 of 209) were made befor
 - Any engine but this Node's V8 (Node 22.23): the bit-for-bit cases depend on IEEE doubles and on `Math.floor`, which every engine does the same way, but no other engine ran.
 - ERFA beyond the fixture: the 700 instants, 390 hand instants, 700 parts and 8 refused dates are all that was compared; the ERFA sources were not read.
 - The handling of text the tests do not name (for example a text with a very long fraction) follows the printed steps only.
-- The pull request number, its CI run and the telling of W-L's session at the merge, which the orchestrating session adds.
+- The telling of W-L's session, which is made at the merge. (Added by the orchestrating session: the pull request is #307; CI run 48587181150 on `c998303e`, attempt 1, every job green. Its gate, with a held-out set of its own, is in the pull request's text.)
 - The default, heavy, fleet and browser suites (not selected).

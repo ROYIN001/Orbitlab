@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| P3-E0 (Phase 3 stage 3A, task 1, D-65) | Merged, waiting for publish (PR #N, CI run N on <sha>) | `calendar.ts` and `views.ts` added under `src/astro/tools/`, held bit for bit to 700 ERFA instants in four splits (and 103 edge instants) and to Orekit and Skyfield for the views; no file of the app imports them, the D-64 hash equals main's | [P3-E0-views.md](../docs/development/reports/P3-E0-views.md) |
+| P3-E0 (Phase 3 stage 3A, task 1, D-65) | Merged, waiting for publish (PR #307, CI run 48587181150 on `c998303e`) | `calendar.ts` and `views.ts` added under `src/astro/tools/`, held bit for bit to 700 ERFA instants in four splits (and 103 edge instants) and to Orekit and Skyfield for the views; no file of the app imports them, the D-64 hash equals main's | [P3-E0-views.md](reports/P3-E0-views.md) |
