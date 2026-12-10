@@ -1,0 +1,82 @@
+through-centre residual (not counted): 1.1494e-39 2
+through-centre residual (not counted): 1.4666e-43 2
+through-centre residual (not counted): 2.2792e-43 2
+through-centre residual (not counted): 3.9751e-44 2
+through-centre residual (not counted): 5.6754e-44 2
+through-centre residual (not counted): 5.6904e-38 2
+('audit', 'N0', 'ok', 'rectilinear') 12
+('audit', 'N0', 'ok', 'rectilinear-through-centre') 12
+('audit', 'N0', 'ok', None) 216
+('b', 'N0', 'ok', 'antipodal-with-normal') 4
+('b', 'N0', 'ok', None) 132
+('b', 'N>=1', 'none', None) 320
+('b', 'N>=1', 'ok', 'antipodal-with-normal') 24
+('b', 'N>=1', 'ok', None) 472
+worst mp Kepler residual  dr = 3.7044e-37 ('A022', 'short|0|None')
+worst mp Kepler residual  dv = 2.7892e-40 ('A022', 'short|0|None')
+kepler errors []
+32 time of flight below the minimum for N=1 (dt=40000.0 s < dt_
+32 time of flight below the minimum for N=2 (dt=40000.0 s < dt_
+32 time of flight below the minimum for N=3 (dt=40000.0 s < dt_
+4 time of flight below the minimum for N=2 (dt=52797.625385101
+4 time of flight below the minimum for N=3 (dt=52797.625385101
+2 time of flight below the minimum for N=1 (dt=52797.625385101
+4 time of flight below the minimum for N=1 (dt=52797.519789956
+4 time of flight below the minimum for N=2 (dt=52797.519789956
+4 time of flight below the minimum for N=3 (dt=52797.519789956
+4 time of flight below the minimum for N=2 (dt=52797.572587582
+4 time of flight below the minimum for N=3 (dt=52797.572587582
+2 time of flight below the minimum for N=1 (dt=52797.572587582
+4 time of flight below the minimum for N=1 (dt=52797.572587476
+4 time of flight below the minimum for N=2 (dt=52797.572587476
+4 time of flight below the minimum for N=3 (dt=52797.572587476
+4 time of flight below the minimum for N=3 (dt=89843.347237348
+2 time of flight below the minimum for N=2 (dt=89843.347237348
+4 time of flight below the minimum for N=2 (dt=89843.167550833
+4 time of flight below the minimum for N=3 (dt=89843.167550833
+4 time of flight below the minimum for N=3 (dt=89843.257394180
+2 time of flight below the minimum for N=2 (dt=89843.257394180
+4 time of flight below the minimum for N=2 (dt=89843.257394000
+4 time of flight below the minimum for N=3 (dt=89843.257394000
+2 time of flight below the minimum for N=3 (dt=126482.45053032
+4 time of flight below the minimum for N=3 (dt=126482.19756567
+2 time of flight below the minimum for N=3 (dt=126482.32404812
+4 time of flight below the minimum for N=3 (dt=126482.32404787
+4 time of flight below the minimum for N=2 (dt=52885.693791758
+4 time of flight below the minimum for N=3 (dt=52885.693791758
+4 time of flight below the minimum for N=2 (dt=52885.693685987
+4 time of flight below the minimum for N=3 (dt=52885.693685987
+2 time of flight below the minimum for N=1 (dt=52885.693685987
+4 time of flight below the minimum for N=3 (dt=82691.050422960
+2 time of flight below the minimum for N=2 (dt=82691.050422960
+4 time of flight below the minimum for N=2 (dt=82691.050257578
+4 time of flight below the minimum for N=3 (dt=82691.050257578
+4 time of flight below the minimum for N=1 (dt=3000.0 s < dt_m
+4 time of flight below the minimum for N=2 (dt=3000.0 s < dt_m
+4 time of flight below the minimum for N=3 (dt=3000.0 s < dt_m
+4 time of flight below the minimum for N=1 (dt=600.0 s < dt_mi
+4 time of flight below the minimum for N=2 (dt=600.0 s < dt_mi
+4 time of flight below the minimum for N=3 (dt=600.0 s < dt_mi
+4 time of flight below the minimum for N=1 (dt=2500.0 s < dt_m
+4 time of flight below the minimum for N=2 (dt=2500.0 s < dt_m
+4 time of flight below the minimum for N=3 (dt=2500.0 s < dt_m
+4 time of flight below the minimum for N=1 (dt=4000.0 s < dt_m
+4 time of flight below the minimum for N=2 (dt=4000.0 s < dt_m
+4 time of flight below the minimum for N=3 (dt=4000.0 s < dt_m
+4 time of flight below the minimum for N=1 (dt=7670.4659725237
+4 time of flight below the minimum for N=2 (dt=7670.4659725237
+4 time of flight below the minimum for N=3 (dt=7670.4659725237
+4 time of flight below the minimum for N=1 (dt=7670.4659801941
+4 time of flight below the minimum for N=2 (dt=7670.4659801941
+4 time of flight below the minimum for N=3 (dt=7670.4659801941
+4 time of flight below the minimum for N=1 (dt=7670.4659648532
+4 time of flight below the minimum for N=2 (dt=7670.4659648532
+4 time of flight below the minimum for N=3 (dt=7670.4659648532
+4 time of flight below the minimum for N=1 (dt=1000.0 s < dt_m
+4 time of flight below the minimum for N=2 (dt=1000.0 s < dt_m
+4 time of flight below the minimum for N=3 (dt=1000.0 s < dt_m
+4 time of flight below the minimum for N=1 (dt=900.0 s < dt_mi
+4 time of flight below the minimum for N=2 (dt=900.0 s < dt_mi
+4 time of flight below the minimum for N=3 (dt=900.0 s < dt_mi
+audit app v1 vs mp: 72 rows, worst relative difference 5.673e-11
+T_min grid check: 123 distinct (lambda, N), failures 0, worst dT/dx formula error 4.16e-41

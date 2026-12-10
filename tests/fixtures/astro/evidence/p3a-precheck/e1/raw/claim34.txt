@@ -1,0 +1,74 @@
+CLAIM 3  minimumTime of the double solver against the many-digit one (u = 2^-52)
+set        N       pairs     worst, u    median, u
+catalogue  1         132         2.76         0.43
+catalogue  2         132         2.10         0.54
+catalogue  3         132         3.07         0.63
+extra      1         104         1.11         0.43
+extra      2         104         1.47         0.63
+extra      3          58         1.78         0.63
+sample     1         642         2.65         0.62
+sample     2         640         3.03         0.58
+sample     3         638         2.87         0.63
+ALL        1         878         2.76         0.43
+ALL        2         876         3.03         0.58
+ALL        3         828         3.07         0.63
+worst 3.07 u at ('B039', 3, 'plain'); minimum times from 3.9e+03 s to 9.28e+08 s (one step of a double there: 4.5e-13 s to 1.2e-07 s)
+reference: the many-digit minimum is a bisection on dT/dx at 150 digits, checked on a grid by the earlier pre-check (0 failures of 52).
+Proposed: |minimumTime / many-digit - 1| <= 64 u = 1.42e-14   margin 20.8 x.
+larger counts (every 6th problem-way whose count is 4 or more, at N = its count, up to 1236): 28 pairs, worst 2.28 u
+
+CLAIM 4  lambertMaxRevolutions against the many-digit count
+  exactly opposite (many-digit count 4 with a normal given)      NaN         4
+  exactly parallel (many-digit count 0)                          NaN        10
+  exactly parallel (many-digit count 1)                          NaN         4
+  exactly parallel (many-digit count 1236)                       NaN         4
+  exactly parallel (many-digit count 2)                          NaN         2
+  exactly parallel (many-digit count 40)                         NaN         2
+  exactly parallel (many-digit count 41)                         NaN         2
+  further than 1e-13 from every minimum time                     equal     748
+  within 1e-13 of a minimum time                                 differs     5
+  within 1e-13 of a minimum time                                 equal      76
+  differs: E004 short double 1, many-digit 0; T/T_min(count+1) - 1 = -9.50e-17, T/T_min(count) - 1 = None
+  differs: E204 short double 3, many-digit 2; T/T_min(count+1) - 1 = -1.40e-16, T/T_min(count) - 1 = 0.4078109778811224
+  differs: E205 short double 3, many-digit 2; T/T_min(count+1) - 1 = -2.46e-17, T/T_min(count) - 1 = 0.4078109778811226
+  differs: E305 long double 1, many-digit 0; T/T_min(count+1) - 1 = -1.56e-17, T/T_min(count) - 1 = None
+  differs: E405 short double 1, many-digit 2; T/T_min(count+1) - 1 = -2.90e-01, T/T_min(count) - 1 = 4.2549539741180215e-17
+  largest count met: 1236
+
+Table 4.1  times at a minimum time: 5 geometries x 23 offsets (group tmin-ulp), slots (N, left) and (N, right)
+dt                         | many-digit             | double solver (5 geometries)   | count = many-digit
+double(min) -64 ulp        | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+double(min) -16 ulp        | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+double(min) -4 ulp         | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+double(min) -2 ulp         | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+double(min) -1 ulp         | 0 answer, 5 none       | 2 'ok', 3 'below-minimum-time' | 3 of 5
+double(min) +0 ulp         | 3 answer, 2 none       | 4 'ok', 1 'below-minimum-time' | 2 of 5
+double(min) +1 ulp         | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+double(min) +2 ulp         | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+double(min) +4 ulp         | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+double(min) +16 ulp        | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+double(min) +64 ulp        | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+min x (1 -1e-09)           | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+min x (1 -1e-10)           | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+min x (1 -1e-12)           | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+min x (1 -1e-13)           | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+min x (1 -1e-14)           | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+min x (1 -1e-15)           | 0 answer, 5 none       | 0 'ok', 5 'below-minimum-time' | 5 of 5
+min x (1 +1e-15)           | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+min x (1 +1e-14)           | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+min x (1 +1e-13)           | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+min x (1 +1e-12)           | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+min x (1 +1e-10)           | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+min x (1 +1e-09)           | 5 answer, 0 none       | 5 'ok', 0 'below-minimum-time' | 5 of 5
+slots where the double status differs from the many-digit one: 10, all in tmin-ulp: True
+  largest |dt / many-digit minimum - 1| among them: 1.40e-16 = 0.63 u
+  8 of them are 'ok' where no answer exists (dt below the true minimum by up to 0.63 u): flown by the many-digit
+  Kepler step they miss r2 by at most 1.09e-07 m; by keplerUniversal 2.32e-07 m (|v2| dt u = 4.13e-08 m there)
+
+consistency of the double solver with itself on every slot of every set (N >= 1):
+  status 'ok' exactly when N <= lambertMaxRevolutions, and 'below-minimum-time' exactly when dt < minimumTime: 0 violations in 2212 calls
+
+Proposed for the test: where |dt / many-digit minimum(N) - 1| > 128 u = 2.84e-14 for every N, status and count must
+equal the many-digit ones; inside that band either status, but always: status is below-minimum-time exactly when
+dt < the returned minimumTime; lambertMaxRevolutions >= N exactly when status(N) is 'ok'; the two branches of an
+'ok' answer pass the arrival bound.  Measured: the double decision differs only within 0.63 u (margin 204 x).

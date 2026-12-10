@@ -1,0 +1,18 @@
+Table 1. Each variant at k = 1 (today's step schedule) against today's flight, 27 D01 rows.
+Insertion = osculating elements at the first step that leaves ascent for coast or orbit; end = at sim.done (rows in orbit in both).
+Cells "median / max" of |delta| over the rows; pe, ap in km, i and node in degrees.
+
+| Variant | Rows whose end status changes | Today's gate passes (rows that flip) | ins. pe | ins. ap | ins. i | ins. node | end pe | end ap | Steps (x today) | Wall (x today) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| base-again | 0 | 21 (no row flips) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 157,686 (1.000) | 2.7 s (1.00) |
+| LSHF | 0 | 21 (no row flips) | 0.000705 / 7.16 | 0.307 / 83.8 | 1.13e-07 / 1.01e-05 | 0.000677 / 0.0104 | 0.0839 / 2.16 | 0.475 / 20.2 | 158,317 (1.004) | 6.3 s (2.32) |
+| LSHFU | 0 | 21 (no row flips) | 0.000705 / 7.16 | 0.307 / 83.8 | 1.13e-07 / 1.01e-05 | 0.000677 / 0.0104 | 0.0839 / 2.16 | 0.475 / 20.2 | 158,317 (1.004) | 3.7 s (1.34) |
+| LSHFV | 0 | 21 (no row flips) | 0.000705 / 7.16 | 0.307 / 387 | 1.13e-07 / 1.01e-05 | 0.0016 / 0.012 | 0.0839 / 2.64 | 0.475 / 20.2 | 164,803 (1.045) | 3.7 s (1.35) |
+| LSHFUV | 0 | 21 (no row flips) | 0.000705 / 7.16 | 0.307 / 387 | 1.13e-07 / 1.01e-05 | 0.0016 / 0.012 | 0.0839 / 2.64 | 0.475 / 20.2 | 164,803 (1.045) | 4.2 s (1.55) |
+
+Today's flight: 157,686 steps; wall 5.58 s on its first pass, 2.73 s on its second (the second is the reference for the wall column). Gate passes today: 21 of 27.
+
+Table 2. LSDEGFPQ (all numerical changes together) row by row against today, k = 1. Insertion elements; end status; gate.
+
+| Row | Status (today) | Ins. pe x ap km today | Delta pe, ap km | Delta i deg | Delta node deg | Ins. time s (delta) | Gate today -> variant |
+|---|---|---|---|---|---|---|---|

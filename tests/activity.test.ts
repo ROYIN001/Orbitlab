@@ -8,18 +8,29 @@
  * ±10 % of ECSS's densities (the averaging behind its tables is not spelled
  * out), ±25 % of the time each sphere actually spent in orbit. VALIDATION.md
  * §6 has the tables.
+ *
+ * TWO KNOWN MISSES, PINNED BY NAME (PA-P, the mean-element fix of the S20
+ * audit follow-up; the owner's signature of
+ * docs/development/reports/PA-P-rerecord-2.md, rows 28 and 29, 2026-12-04):
+ * ANDE FCal comes down 25.28 % early and ANDE-2 Pollux 25.60 % early, beyond
+ * the 25 % (they were 23.17 % and 22.79 % early before PA-P). All seven
+ * spheres now come down early, 0.9 to 25.6 %. The 25 % is not loosened: the
+ * other five are held to it, and each miss has a test of its own, which fails
+ * if the miss is gone or has grown.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/space-weather/spheres.json';
 import HISTORY from '../src/data/solar-daily.json';
 import {
-  CYCLE_MINIMA, CYCLE_MONTHS, ECSS_LEVELS, dailyAp, indicesAt, kpToAp, meanCycle, measuredActivity,
-  type Activity, type DailyActivity, type SolarDaily,
-} from '../src/physics/propagator/activity';
-import { TOP_OF_ATMOSPHERE, airDensity, geodetic, heightKm, msisInput } from '../src/physics/propagator/density';
-import { gtd7 } from '../src/physics/propagator/msis';
-import { propagate } from '../src/physics/propagator/propagate';
-import { ALL_FORCES } from '../src/physics/propagator/forces';
+  ALL_FORCES, ECSS_LEVELS, TOP_OF_ATMOSPHERE, airDensity, heightKm, indicesAt, msisInput, propagate,
+  type Activity, type DailyActivity,
+} from '../src/astro/propagate';
+import { CYCLE_MINIMA, CYCLE_MONTHS, dailyAp, kpToAp, meanCycle, measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
+import { gtd7 } from '../src/astro/propagate/msis';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
+import { framesAt } from '../src/astro/base/frames';
+import { zeroEop } from '../src/astro/propagate/density';
+import { jd2 } from '../src/astro/base/time';
 import { gmst } from '../src/physics/orbital';
 import { R_EARTH } from '../src/physics/constants';
 import { geodeticToEcef } from '../src/orbit/applications';
@@ -63,16 +74,16 @@ describe('the density (R05, P2.5)', () => {
       const r: [number, number, number] = [R_EARTH + alt * 1e3, 0, 0];
       let last = 0;
       for (const f107a of [65, 100, 140, 200, 250]) {
-        const rho = airDensity(r, jd, { f107: f107a, f107a, ap: 15 });
+        const rho = airDensity(r, jd2(jd), { f107: f107a, f107a, ap: 15 });
         expect(rho, `${alt} km, F10.7 ${f107a}`).toBeGreaterThan(last);
         last = rho;
       }
-      expect(airDensity(r, jd, { f107: 140, f107a: 140, ap: 100 })).toBeGreaterThan(airDensity(r, jd, ECSS_LEVELS.moderate));
+      expect(airDensity(r, jd2(jd), { f107: 140, f107a: 140, ap: 100 })).toBeGreaterThan(airDensity(r, jd2(jd), ECSS_LEVELS.moderate));
     }
     // at the March equinox noon UT, the point under the Sun's afternoon (14 h, 30° east) against the night side
     const th = gmst(jd), r = R_EARTH + 400e3;
     const place = (lonDeg: number): [number, number, number] => [r * Math.cos(th + lonDeg * DEG), r * Math.sin(th + lonDeg * DEG), 0];
-    expect(airDensity(place(30), jd, ECSS_LEVELS.moderate) / airDensity(place(-150), jd, ECSS_LEVELS.moderate)).toBeGreaterThan(2);
+    expect(airDensity(place(30), jd2(jd), ECSS_LEVELS.moderate) / airDensity(place(-150), jd2(jd), ECSS_LEVELS.moderate)).toBeGreaterThan(2);
   });
 
   it('asks the model about the right place and time', () => {
@@ -81,14 +92,26 @@ describe('the density (R05, P2.5)', () => {
     const e = geodeticToEcef({ lat: 20 * DEG, lon: 100 * DEG, h: 450e3 });
     const th = gmst(jd);
     const r: [number, number, number] = [e.x * Math.cos(th) - e.y * Math.sin(th), e.x * Math.sin(th) + e.y * Math.cos(th), e.z];
-    const m = msisInput(r, jd, ECSS_LEVELS.low);
+    const m = msisInput(r, jd2(jd), ECSS_LEVELS.low);
     expect(m.doy).toBe(182);
     expect(m.sec).toBeCloseTo(6 * 3600, 3);
+    // W-O (row 5 of docs/development/reports/W-O-rerecord.md, signed): the Earth-fixed point now comes from the
+    // base's frames, which place it 2.39e-8° in longitude from the one the sidereal time above built. Latitude is
+    // still held to the built point at 1e-9°; longitude to it only at 1e-7° (the frames' difference, measured), and
+    // at 1e-9° to the base's frames, which ties msisInput to them (the same computation, so that half alone holds
+    // only the plumbing)
+    const q = framesAt(jd2(jd), zeroEop(jd2(jd))).temeToItrf;
+    const want = geodeticFromEcef({
+      x: q[0] * r[0] + q[1] * r[1] + q[2] * r[2], y: q[3] * r[0] + q[4] * r[1] + q[5] * r[2], z: q[6] * r[0] + q[7] * r[1] + q[8] * r[2],
+    });
+    expect(Math.abs(want.lon / DEG - 100)).toBeLessThan(1e-7);
     expect(m.lat).toBeCloseTo(20, 9);
-    expect(m.lon).toBeCloseTo(100, 9);
+    expect(m.lat).toBeCloseTo(want.lat / DEG, 9);
+    expect(m.lon).toBeCloseTo(want.lon / DEG, 9);
     expect(m.alt).toBeCloseTo(450, 6);
-    // the local time is the UT and the longitude's hours: 06:00 + 6 h 40 min
-    expect(m.lst).toBeCloseTo(6 + 100 / 15, 9);
+    // the local time is the UT and the longitude's hours: 06:00 + about 6 h 40 min, from the same longitude
+    // (the owner's "4.ก" of 2026-12-01, docs/DECISIONS.md, "Decided 2026-12-01")
+    expect(m.lst).toBeCloseTo(6 + want.lon / DEG / 15, 9);
   });
 
   it('reads the height above the WGS-84 ellipsoid, not above a sphere', () => {
@@ -99,7 +122,7 @@ describe('the density (R05, P2.5)', () => {
     for (const lat of [-89.9, -60, -30, 0.5, 13.7, 45, 75, 89.9]) {
       for (const alt of [0, 150e3, 800e3, 2000e3]) {
         const p = geodeticToEcef({ lat: lat * DEG, lon: 1, h: alt });
-        const g = geodetic(p.x, p.y, p.z);
+        const g = geodeticFromEcef(p);
         // 10⁻⁹ degrees is a tenth of a millimetre
         expect(Math.abs(g.lat / DEG - lat), `${lat}°, ${alt} m`).toBeLessThan(1e-9);
         expect(Math.abs(g.h - alt), `${lat}°, ${alt} m`).toBeLessThan(1e-4);
@@ -108,8 +131,8 @@ describe('the density (R05, P2.5)', () => {
   });
 
   it('has no air above the top of the atmosphere', () => {
-    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE + 1e3, 0, 0], 2451545, ECSS_LEVELS.high)).toBe(0);
-    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE - 1e3, 0, 0], 2451545, ECSS_LEVELS.high)).toBeGreaterThan(0);
+    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE + 1e3, 0, 0], jd2(2451545), ECSS_LEVELS.high)).toBe(0);
+    expect(airDensity([R_EARTH + TOP_OF_ATMOSPHERE - 1e3, 0, 0], jd2(2451545), ECSS_LEVELS.high)).toBeGreaterThan(0);
   });
 });
 
@@ -237,16 +260,39 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
   const cases = fixture.spheres.map((s) => {
     const start = meanStart(elementsFromRecord(s.elements as OmmRecord));
     const actual = jdOf(`${s.decay}T12:00:00Z`) - start.jd;
-    const run = (activity: Activity) => propagate(start.r, start.v, start.jd, {
-      method: 'mean', duration: 3 * 365 * 86400, forces: { ...ALL_FORCES, activity },
+    const run = (activity: Activity) => propagate(start.r, start.v, jd2(start.jd), {
+      method: 'mean', state: 'mean', duration: 3 * 365 * 86400, forces: { ...ALL_FORCES, activity },
       spacecraft: { mass: s.mass, area: Math.PI * (s.diameter / 2) ** 2, cd: 2.2, cr: 1.3 },
     }).lifetime;
     return { s, start, actual, run };
   });
 
-  it.each(cases.map((c) => [c.s.name, c] as const))('%s comes down within 25 %% of its days in orbit, with the Sun as measured', (_, c) => {
+  /**
+   * The known misses (header): each sphere's days predicted over its days in orbit, less 1, as measured on the frozen
+   * source of the signed table (2026-12-04): ANDE FCal 388.21 d against 519.52 d, ANDE-2 Pollux 179.60 d against 241.40 d.
+   */
+  const KNOWN_MISS: Record<string, number> = { 'ANDE FCal': -0.25275, 'ANDE-2 Pollux': -0.25601 };
+  /** How far a known miss may move from its measured figure before its test fails: 0.1 percentage point. */
+  const MISS_MARGIN = 0.001;
+
+  it('holds five spheres to the 25 % and pins two by name', () => {
+    expect(cases.map((c) => c.s.name).filter((n) => n in KNOWN_MISS)).toEqual(Object.keys(KNOWN_MISS));
+    expect(cases.length - Object.keys(KNOWN_MISS).length).toBe(5);
+  });
+
+  it.each(cases.filter((c) => !(c.s.name in KNOWN_MISS)).map((c) => [c.s.name, c] as const))('%s comes down within 25 %% of its days in orbit, with the Sun as measured', (_, c) => {
     const days = c.run(measured)! / 86400;
     expect(Math.abs(days / c.actual - 1), `${days.toFixed(1)} days against ${c.actual.toFixed(1)}`).toBeLessThan(0.25);
+  });
+
+  it.each(cases.filter((c) => c.s.name in KNOWN_MISS).map((c) => [c.s.name, c] as const))('known miss (PA-P): %s comes down more than 25 %% early, with the Sun as measured', (name, c) => {
+    // fails if the sphere comes back within the 25 % (the miss is gone: it rejoins the five above), and if the miss has
+    // moved by more than 0.1 point from the figure measured for the signed table, either way
+    const days = c.run(measured)! / 86400;
+    const err = days / c.actual - 1;
+    const msg = `known miss (PA-P): ${name}, ${days.toFixed(1)} days against ${c.actual.toFixed(1)}, ${(100 * KNOWN_MISS[name]).toFixed(2)} % measured`;
+    expect(err, `${msg}: still beyond −25 %`).toBeLessThan(-0.25);
+    expect(Math.abs(err - KNOWN_MISS[name]), `${msg}: within 0.1 point of it`).toBeLessThanOrEqual(MISS_MARGIN);
   });
 
   it('is far better with the measured Sun than with a fixed moderate one, at both ends of the cycle', () => {
@@ -255,7 +301,7 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
       measuredErr += Math.abs(Math.log(c.run(measured)! / 86400 / c.actual));
       fixedErr += Math.abs(Math.log(c.run(ECSS_LEVELS.moderate)! / 86400 / c.actual));
     }
-    // mean |log ratio|: measured about 0.18, fixed about 0.9
+    // mean |log ratio|: measured about 0.21, fixed about 0.9 (PA-P-rerecord-2.md, row 31: 0.2059 and 0.9073; 0.19 and 0.90 before PA-P)
     expect(measuredErr / cases.length).toBeLessThan(0.25);
     expect(fixedErr / cases.length).toBeGreaterThan(3 * (measuredErr / cases.length));
   }, 30000); // fourteen three-year propagations: close to the default five seconds

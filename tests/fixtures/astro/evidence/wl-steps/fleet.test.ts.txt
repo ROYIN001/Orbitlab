@@ -1,0 +1,56 @@
+// Scratch probe (S20 step-order measurement): the 27 rows of tests/d01-fleet-fingerprint.test.ts flown to their end as
+// `flyCase` flies them (same configuration, same loop, a larger step guard), once per variant, at step divisor PROBE_K
+// (1 = today's schedule). Copy to tests/zz-fleet.test.ts (with zz-probe-lib.ts), then
+//   PROBE_OUT=fleet.jsonl PROBE_VARIANTS=base,LS PROBE_K=1 npx vitest run tests/zz-fleet.test.ts
+// One JSON line per row and variant: end status and time, steps, wall time, the osculating elements at the end of the
+// flight and at insertion (the first step that leaves `ascent` for `coast` or `orbit`), the insertion time, and today's
+// gate (`acceptanceFailures`).
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import { elementsFromState } from '../src/physics/orbital';
+import { RAD } from '../src/physics/constants';
+import { acceptanceFailures, allCases, caseKey, insertionTime } from './fleet-harness';
+import { configFor, setVariant } from './zz-probe-lib';
+
+const OUT = process.env.PROBE_OUT!;
+const VARIANTS = (process.env.PROBE_VARIANTS ?? 'base').split(',');
+const K = Number(process.env.PROBE_K ?? 1);
+// the 27 rows of tests/d01-fleet-fingerprint.test.ts, in its order (not imported: importing a test file runs it)
+const D01_ROWS = ['soyuz21a/leo/50', 'soyuz21b/leo/50', 'protonm/leo/50', 'angaraa5/leo/50', 'falcon9/leo/50', 'falconheavy/leo/50',
+  'atlasv551/leo/50', 'vulcan/leo/50', 'ariane64/leo/50', 'vegac/leo/50', 'longmarch2d/leo/50', 'longmarch3be/leo/50', 'h2a202/leo/50',
+  'longmarch5/leo/50', 'h3/leo/50', 'pslvxl/leo/50', 'electron/leo/50', 'starship/leo/50', 'sputnik8k71ps/leo/50', 'vostok8k72k/leo/50',
+  'saturnv/leo/50', 'protonm/gto/50', 'soyuz21b/gto/50', 'ariane64/gto/50', 'vegac/sso/50', 'pslvxl/sso/50', 'angaraa5/leo/25'];
+const KEYS = process.env.PROBE_ROWS ? process.env.PROBE_ROWS.split(',') : D01_ROWS;
+const CASES = allCases();
+
+const els = (sim: Simulation) => {
+  const e = elementsFromState(sim.state.r, sim.state.v);
+  return { pe: e.periapsisAlt / 1000, ap: e.apoapsisAlt / 1000, inc: e.i * RAD, raan: e.raan * RAD };
+};
+
+describe('fleet', () => {
+  for (const variant of VARIANTS) {
+    it(variant, () => {
+      for (const key of KEYS) {
+        setVariant(variant);
+        __probe.inside = true;
+        __probe.k = K;
+        const c = CASES.find((x) => caseKey(x) === key)!;
+        const sim = new Simulation(configFor(key), { headless: true });
+        const maxTime = c.orbit === 'gto' ? 30 * 3600 : 10 * 3600;
+        let guard = 0, steps = 0, ins: ReturnType<typeof els> | null = null, insT = -1;
+        const t0 = performance.now();
+        while (!sim.done && sim.state.t < maxTime && guard++ < 8_000_000) {
+          const was = sim.state.status;
+          sim.step(sim.suggestedDt());
+          steps++;
+          if (!ins && was === 'ascent' && (sim.state.status === 'coast' || sim.state.status === 'orbit')) { ins = els(sim); insT = sim.state.t; }
+        }
+        const ms = performance.now() - t0;
+        appendFileSync(OUT, JSON.stringify({ variant, k: K, key, status: sim.state.status, t: sim.state.t, steps, ms,
+          end: els(sim), ins, insT, insertion: insertionTime(sim), gate: acceptanceFailures(sim, c) }) + '\n');
+      }
+    }, 3_600_000);
+  }
+});

@@ -384,7 +384,7 @@
       ],
       "at": "2026-10-06T08:00:00.000Z",
       "kind": "design",
-      "status": "match",
+      "status": "differs",
       "missing": [],
       "sameBuild": false,
       "app": "0.1.0+fixture",
@@ -404,10 +404,10 @@
           "rechecked": {
             "id": "life",
             "state": "pass",
-            "value": 18.050705695740717
+            "value": 19.46815807087761
           },
-          "tol": 0.01805070569574072,
-          "status": "match"
+          "tol": 0.019468158070877612,
+          "status": "differs"
         },
         {
           "id": "down",
@@ -472,10 +472,10 @@
           "rechecked": {
             "id": "dv",
             "state": "pass",
-            "value": 31.893966589910377
+            "value": 33.22323373469561
           },
-          "tol": 3.189396658991038e-8,
-          "status": "match"
+          "tol": 0.003322323373469561,
+          "status": "differs"
         },
         {
           "id": "swath",

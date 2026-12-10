@@ -10,8 +10,9 @@
  *   Environments", TFAWS 2023, slides 96–97 (β), 116–118 (eclipse):
  *   https://tfaws.nasa.gov/wp-content/uploads/16.On-Orbit-Thermal-Environments-TFAWS-2023_SRickman.pdf
  * - V-E3: `inSunlight` (src/orbit/passes.ts, held to Skyfield's ISS shadow
- *   edges within ±3 s in tests/passes.test.ts) sampled along `stateAt`, with
- *   the propagator's own `inShadow` (forces.ts) asserted alongside.
+ *   edges within ±3 s in tests/passes.test.ts) sampled along `stateAt`. (The
+ *   old propagator's own `inShadow` was asserted alongside until W-O replaced
+ *   it with the core's shadow, held in tests/astro-propagate-cowell.test.ts.)
  * - Dates: the 2027 March equinox (20 March 20:25 UTC) and June solstice
  *   (21 June 14:11 UTC) from the US Naval Observatory,
  *   https://aa.usno.navy.mil/api/seasons?year=2027
@@ -26,8 +27,7 @@ import {
 import { orbitFacts, stateAt, type Orbit } from '../src/orbit/kepler';
 import { inSunlight } from '../src/orbit/passes';
 import { GEO_RADIUS } from '../src/orbit/applications';
-import { inShadow } from '../src/physics/propagator/forces';
-import { sunPosition } from '../src/physics/propagator/ephemeris';
+import { sunPosition } from '../src/physics/ephemeris-series';
 import { julianDate, planeNormal, sunDirectionEci, sunRightAscension } from '../src/physics/orbital';
 import { DEG, R_EARTH } from '../src/physics/constants';
 import { cross, dot, v3 } from '../src/physics/vec3';
@@ -177,26 +177,16 @@ describe('the shadow sampled against the closed form (V-E3)', () => {
   ];
   const RAANS = [0, 45, 90, 135, 180, 225, 270, 315];
 
-  it('agrees within 2 s a revolution in low orbit, with inShadow asserted alongside', () => {
+  it('agrees within 2 s a revolution in low orbit', () => {
     // Tolerance, fixed before the first run (map V-E3): 2 s per orbit, for inSunlight sampled at 1 s (its
     // edges then bisected to 1 ms) against eclipseDuration(h, β), with β taken in the middle of the
     // revolution (its eclipse is placed there). Two-body motion, as the closed form assumes; what is
     // left is the Sun's own motion, about eclipse × P/year = 0.4 s. (First run: within 0.47 s everywhere.)
     //
-    // inShadow(r, s), the propagator's copy of the cylinder, with the opposite polarity, sampled at the same
-    // 1 s steps:
-    // - fed inSunlight's Sun (sunDirectionEci at 1 AU), it is exactly !inSunlight at every sample (0);
-    // - fed its own Sun, sunPosition(jd), its shadow (samples × 1 s) is within the same 2 s of the closed
-    //   form at that Sun's β.
-    // CHANGED AFTER THE FIRST RUN. The first run held inShadow with its own Sun to the closed form at
-    // sunDirectionEci's β (2 s) and to at most 4 samples of disagreement with inSunlight a revolution, on
-    // the map's word that the two Suns differ by arc-minutes. They are 0.45° apart in 2026 (the next test
-    // says why): the edges moved by up to 11 samples each (22 disagreeing samples a revolution) and, the
-    // offset tilting β by up to 0.45°, the eclipse by up to 12.8 s at 700 km and β ≈ 47°. Both checks were
-    // replaced by the two above, which the first run's numbers already met (0 samples; within 1.1 s): the
-    // same Sun for the same-Sun comparison, and each Sun's own β for the closed form.
+    // The old propagator's `inShadow` half of this case (its cylinder, fed inSunlight's Sun and its own
+    // `sunPosition`) was retired in W-O, with `inShadow`: the core's shadow replaces it, and the plan's
+    // Task 1 case `cowell: the shadow is the reference's` holds that against Orekit.
     let eclipsed = 0;
-    const AU_M = 1.495978707e11;
     for (const { h, i } of ORBITS) {
       for (const raan of RAANS) {
         const o = noonStart(h, i, raan * DEG, JD);
@@ -208,17 +198,6 @@ describe('the shadow sampled against the closed form (V-E3)', () => {
         const label = `${h / 1e3} km, Ω ${raan}°, β ${(beta / DEG).toFixed(2)}°`;
         expect(Math.abs(sampled.duration - closed), label).toBeLessThanOrEqual(2);
         expect(Math.abs(sampled.fraction - closed / period), label).toBeLessThanOrEqual(2 / period);
-        const own = sunPosition(mid), n = planeNormal(i, raan * DEG);
-        const betaOwn = Math.asin((own[0] * n.x + own[1] * n.y + own[2] * n.z) / Math.hypot(...own));
-        let shadow = 0, disagree = 0;
-        for (let t = 0; t < period; t += 1) {
-          const jd = JD + t / 86400, r = stateAt(o, t, false).r, rv: [number, number, number] = [r.x, r.y, r.z];
-          const s = sunDirectionEci(jd);
-          if (inShadow(rv, [s.x * AU_M, s.y * AU_M, s.z * AU_M]) === inSunlight(r, jd)) disagree += 1;
-          if (inShadow(rv, sunPosition(jd))) shadow += 1;
-        }
-        expect(disagree, `${label}, predicates on one Sun`).toBe(0);
-        expect(Math.abs(shadow - eclipseDuration(h, betaOwn)), `${label}, inShadow`).toBeLessThanOrEqual(2);
         if (closed > 0) eclipsed += 1;
       }
     }

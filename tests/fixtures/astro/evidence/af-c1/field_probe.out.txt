@@ -1,0 +1,17 @@
+Made on 2026-12-02 on main at 4f8c52f7 by the orchestrating session with two probes that were not kept as files; each
+is a few lines on the same calls as c1_precheck.test.ts.txt. The orbit is the third case of that script: perigee 350 km,
+e = 0.02, 51.6 deg, 100 kg, 1 m2, C_D 2.2, ECSS moderate activity, epoch JD 2460389.5 + 0.5; lifetimes in days to the
+core's stop (distance from the centre less 6,378,137 m below 60 km).
+
+1. The front, method 'cowell' with untilDown, and method 'mean' as it is today, for three arguments of perigee:
+   argp  90: cowell, field to 20x20 450.6   cowell, J2 only 422.2   mean today 401.9
+   argp   0: cowell, field to 20x20 380.6   cowell, J2 only 382.4   mean today 409.9
+   argp 270: cowell, field to 20x20 411.2   cowell, J2 only 438.7   mean today 416.5
+
+2. propagateCowell with NRLMSISE-00 drag and the field cut at degree x order:
+   argp  90: 2x0 422.2   3x0 446.8   4x0 447.4   20x0 449.3   20x20 450.6
+   argp 270: 2x0 438.7   3x0 413.9   4x0 414.1   20x0 411.3   20x20 411.2
+
+Reading: the corrected mean method of c1_precheck's third case (423.1 days at argp 90) is 0.2 % from the Cowell run
+under J2 alone and 6.1 % from the run under the whole field; J3 alone carries 87 % (argp 90) and 90 % (argp 270) of the
+difference between J2 and the whole field, and what is left beyond J3 is 0.9 % and 0.7 % of the lifetime.

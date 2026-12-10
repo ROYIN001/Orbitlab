@@ -17,7 +17,8 @@ import { isCaseLesson, type CaseKey, type CaseLesson, type LessonGrade } from '.
 import { CASE_FOCUS, CASE_IDS, CASE_ITEM_IDS, CZ5B_CASE_STAGE, caseAnswersShown, caseStudyErrorShown } from '../src/worksheets/case-ids';
 import { CZ5B_STAGES } from '../src/data/cz5b';
 import { caseKey, caseWorksheet } from '../src/worksheets/cases';
-import { indicesAt, indicesOver, measuredActivity, type DailyActivity, type SolarDaily } from '../src/physics/propagator/activity';
+import { indicesAt, indicesOver, type DailyActivity } from '../src/astro/propagate';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
 import HISTORY from '../src/data/solar-daily.json';
 import { setLang } from '../src/i18n';
 import { elementsFromRecord } from '../src/orbit/omm';

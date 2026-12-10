@@ -62,7 +62,6 @@ const inI18n = (f: string): boolean => f.startsWith(`${I18N}/`);
 /** The dynamic imports a worker's graph may hold today: data loaded on first use, no dictionary. */
 const ALLOWED_DYNAMIC = [
   "src/orbit/visibility.ts: import('../data/standard-magnitudes.json')",
-  "src/physics/propagator/activity.ts: import('../../data/solar-daily.json')",
 ];
 /** The runtime edges from outside `src/i18n` into it, as "importer -> imported". */
 const KNOWN_EDGES = [

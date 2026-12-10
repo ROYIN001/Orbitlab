@@ -1,0 +1,237 @@
+// Scratch probe (S20 W-L pre-check C, part A): every step end of the ascent, every known instant computed from the
+// specs and the logged states (not from where the steps end), and what the events case would assert on them.
+// Copy to tests/zz-pc-events.test.ts with zz-probe-lib.ts, then
+//   PROBE_OUT=out.jsonl PROBE_CASES=f9iss,... PROBE_VARIANTS=base,LSHF,... npx vitest run tests/zz-pc-events.test.ts
+// Only the scratch hooks __probe.fair and __probe.evts are read beyond the public API (to log what checkFairing is
+// passed and each pending action's due time when it fires inside the step that scheduled it).
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe, FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT, FAIRING_ALTITUDE_FLOOR } from '../src/physics/simulation';
+import { VehicleModel, engineMassFlow, engineStartupS, engineTailoffS, TAILOFF_SPAN, THRUST_STEP_RAMP_S, boosterCutoffAt } from '../src/physics/vehicle';
+import { atmosphere } from '../src/physics/atmosphere';
+import { configFor, setVariant } from './zz-probe-lib';
+
+const OUT = process.env.PROBE_OUT!;
+const CASES = (process.env.PROBE_CASES ?? 'f9iss').split(',');
+const VARIANTS = (process.env.PROBE_VARIANTS ?? 'base').split(',');
+const UNTIL = Number(process.env.PROBE_UNTIL ?? 1500);
+
+type B = { att: boolean; ign: boolean; bo: boolean; u: number; lvl: number; stop: number; bot: number; st: number; cc: number };
+type St = { att: boolean; ign: boolean; co: boolean; bo: boolean; u: number; lvl: number; stop: number; cot: number; it: number;
+  st: number; cc: number; ee: number; jd: number; n: number; b: B[] };
+type Snap = { t: number; status: string; fair: boolean; alt: number; q: number; va: number; s: St[]; pend: [string, number][]; ne: number };
+
+function snap(sim: Simulation): Snap {
+  const v = sim.vehicle;
+  return {
+    t: sim.state.t, status: sim.state.status, fair: v.fairingAttached, alt: sim.state.altitude, q: sim.state.q, va: sim.state.airspeed,
+    s: v.stages.map((st) => ({ att: st.attached, ign: st.ignited, co: st.cutoff, bo: st.burnedOut, u: v.usablePropellant(st), lvl: st.level,
+      stop: st.stopLevel, cot: st.cutoffTime, it: st.ignitionTime, st: st.startTime, cc: st.commandClock, ee: st.engineEventsDone ?? 0,
+      jd: st.jettisonsDone ?? 0, n: VehicleModel.enginesRunning(st),
+      b: st.boosters.map((b) => ({ att: b.attached, ign: b.ignited, bo: b.burnedOut, u: v.usableBoosterPropellant(b), lvl: b.level,
+        stop: b.stopLevel, bot: b.burnoutTime, st: b.startTime, cc: b.commandClock })) })),
+    pend: sim.pending.map((p) => [p.label, p.t] as [string, number]), ne: sim.events.length,
+  };
+}
+
+describe('pre-check C: the events case', () => {
+  for (const key of CASES) for (const variant of VARIANTS) {
+    it(`${key} ${variant}`, () => {
+      setVariant(variant);
+      __probe.k = 1; __probe.inside = false; __probe.sub = 1;
+      const fairLog: Record<string, unknown>[] = [];
+      const fired: { label: string; due: number; at: number }[] = [];
+      __probe.fair = (r) => fairLog.push(r);
+      __probe.evts = (r) => { if (r.kind === 'pending') fired.push({ label: r.label as string, due: r.due as number, at: r.at as number }); };
+      const sim = new Simulation(configFor(key), { headless: true });
+      const snaps: Snap[] = [snap(sim)];
+      let guard = 0;
+      const t0w = performance.now();
+      while (!sim.done && sim.state.t < UNTIL && guard++ < 2_000_000) { sim.step(sim.suggestedDt()); snaps.push(snap(sim)); }
+      const wall = performance.now() - t0w;
+      __probe.fair = null; __probe.evts = null;
+      const v = sim.vehicle, T = snaps.map((x) => x.t);
+      const near = (t: number) => { // nearest step end and whether a step strictly straddles t
+        let lo = 0, hi = T.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+        const d = Math.min(Math.abs(T[lo] - t), Math.abs(T[hi] - t));
+        return { dist: d, signed: Math.abs(T[lo] - t) <= Math.abs(T[hi] - t) ? T[lo] - t : T[hi] - t, idx: Math.abs(T[lo] - t) <= Math.abs(T[hi] - t) ? lo : hi };
+      };
+      const at = (t: number) => { let i = 0; while (i < snaps.length - 1 && snaps[i + 1].t <= t + 1e-9) i++; return snaps[i]; };
+      const ev = (j: number, keys: string[]) => sim.events.slice(snaps[j].ne, snaps[j + 1].ne).filter((e) => keys.includes(e.key)).map((e) => e.t);
+      const instants: Record<string, unknown>[] = [];
+      const add = (kind: string, what: string, t: number, extra: Record<string, unknown> = {}) => {
+        if (!(t <= T[T.length - 1])) return;
+        const n = near(t);
+        instants.push({ kind, what, t, dist: n.dist, signed: n.signed, prelaunch: t < 0, ...extra });
+      };
+      const ccTime = (get: (s: Snap) => number, c: number) => { // mission time at which a command clock reaches c (interpolated)
+        for (let j = 0; j + 1 < snaps.length; j++) {
+          const a = get(snaps[j]), b = get(snaps[j + 1]);
+          if (a < c - 1e-9 && b >= c - 1e-9 && b > a) return snaps[j].t + (c - a) * (snaps[j + 1].t - snaps[j].t) / (b - a);
+          if (Math.abs(a - c) <= 1e-9) return snaps[j].t;
+        }
+        return NaN;
+      };
+      const cutoffs: Record<string, unknown>[] = [];
+      const liftoff = sim.events.find((e) => e.key === 'evt.liftoff')?.t ?? NaN;
+      let lastPre = NaN;
+      for (const x of snaps) if (x.status === 'prelaunch') lastPre = x.t;
+      v.stages.forEach((stage, i) => {
+        const spec = stage.spec, e = spec.engine;
+        // core cut-off: commanded (cutoffAt) or depletion, as consume decides it
+        for (let j = 0; j + 1 < snaps.length; j++) {
+          const a = snaps[j].s[i], b = snaps[j + 1].s[i];
+          if (!(!a.bo && b.bo)) continue;
+          const t0 = snaps[j].t, t1 = snaps[j + 1].t;
+          let tI: number, how: string, uEndMinusR = NaN, flow = NaN;
+          if (spec.cutoffAt !== undefined && b.cc >= spec.cutoffAt - 1e-9 && b.cc > a.cc) {
+            tI = t0 + (spec.cutoffAt - a.cc) * (t1 - t0) / (b.cc - a.cc); how = 'commanded';
+          } else {
+            flow = b.n * engineMassFlow(e) * b.lvl;
+            const R = VehicleModel.tailoffReserve(e, flow);
+            tI = t0 + (a.u - R) / flow; how = 'depletion';
+            uEndMinusR = (a.u - flow * (t1 - t0) - R) / flow;
+          }
+          const next = v.stages[i + 1];
+          const hot = !!next?.spec.hotStage;
+          const delay = next ? (next.spec.sepDelay ?? (hot ? 0 : 2)) : NaN;
+          const sepP = snaps.slice(j + 1).map((x) => x.pend.find((p) => p[0] === 'stageSep')).find((p) => p);
+          const sepF = fired.find((p) => p.label === 'stageSep' && p.due > t0 - 1e-6 && p.due < t1 + (Number.isFinite(delay) ? delay : 0) + 1e-3);
+          let sepAct = NaN;
+          for (let k = j; k + 1 < snaps.length; k++) if (snaps[k].s[i].att && !snaps[k + 1].s[i].att) { sepAct = snaps[k + 1].t; break; }
+          const evts = ev(j, ['evt.meco', 'evt.stageCutoff', 'evt.spacecraftPropellantOut']);
+          cutoffs.push({ what: `stage ${i} ${spec.id}`, how, tI, t0, t1, frac: (tI - t0) / (t1 - t0), stepEndMinusI: t1 - tI, uEndMinusR_s: uEndMinusR,
+            cutoffTimeMinusI: b.cot - tI, evtMinusI: evts.length ? evts[0] - tI : null, delay, sepDueMinus: sepF ? sepF.due - (tI + delay) : null, sepPubMinus: sepP ? sepP[1] - (tI + delay) : null,
+            sepActMinus: Number.isFinite(sepAct) ? sepAct - (tI + delay) : null, hot });
+          add(how === 'commanded' ? 'cutoffAt' : 'depletion', `stage ${i} ${spec.id}`, tI);
+          break;
+        }
+        // hot stage lighting ahead of the cut-off (on the command clock)
+        if (next(i)?.spec.hotStage && spec.cutoffAt !== undefined) add('hotLight', `stage ${i + 1}`, ccTime((x) => x.s[i].cc, spec.cutoffAt - next(i)!.spec.hotStage!.leadS));
+        // start-up ends, at every (re)start while the stage burns
+        const starts = new Set<number>();
+        for (const x of snaps) if (x.s[i].ign && Number.isFinite(x.s[i].st)) starts.add(x.s[i].st);
+        for (const s0 of starts) {
+          const tE = s0 + engineStartupS(e), y = at(tE).s[i];
+          if (y.att && y.ign && !y.co && !y.bo) add('startupEnd', `stage ${i} ${spec.id}`, tE);
+        }
+        // tail-off end, while the stage is attached and still tailing off
+        const cots = new Set<number>();
+        for (let j = 0; j + 1 < snaps.length; j++) { const a = snaps[j].s[i], b = snaps[j + 1].s[i]; if ((!a.co && b.co) || (!a.bo && b.bo)) cots.add(b.cot); }
+        for (const c of cots) {
+          const tE = c + TAILOFF_SPAN * engineTailoffS(e), y = at(tE - 1e-6).s[i];
+          if (y.att && y.stop > 0) add('tailoffEnd', `stage ${i} ${spec.id}`, tE);
+        }
+        if (spec.throttleWithBoosters !== undefined) {
+          const ig = snaps.find((x) => x.s[i].ign)?.s[i].it;
+          if (ig !== undefined) {
+            const tE = ig + 20, y = at(tE).s[i];
+            if (y.b.some((b) => b.att && b.ign && !b.bo)) {
+              const n = near(tE);
+              const lv = [-2, -1, 0, 1, 2].map((d) => snaps[Math.min(snaps.length - 1, Math.max(0, n.idx + d))]).map((x) => [+x.t.toFixed(6), +x.s[i].lvl.toFixed(4)]);
+              // the first step flown at the clamped level: where the change is applied
+              let from = NaN;
+              for (let j = 0; j + 1 < snaps.length; j++) if (snaps[j].t > ig + engineStartupS(e) + 1 && snaps[j + 1].s[i].lvl <= spec.throttleWithBoosters + 1e-12) { from = snaps[j].t; break; }
+              add('throttleWithBoosters', `stage ${i} ${spec.id}`, tE, { levels: lv, appliedFromMinusI: from - tE });
+            }
+          }
+        }
+        for (const [m, list] of [['engineEvent', spec.engineEvents ?? []], ['jettison', spec.jettisons ?? []]] as const) {
+          const ig = snaps.find((x) => x.s[i].ign)?.s[i].it;
+          if (ig === undefined) continue;
+          for (const item of list as { t: number }[]) {
+            const tE = ig + item.t, y = at(tE).s[i];
+            // the step in which the stage's counter moves: engineSchedule acts at a step's start
+            const idx = (list as { t: number }[]).indexOf(item);
+            let from = NaN;
+            for (let j = 0; j + 1 < snaps.length; j++) {
+              const c0 = m === 'engineEvent' ? snaps[j].s[i].ee : snaps[j].s[i].jd, c1 = m === 'engineEvent' ? snaps[j + 1].s[i].ee : snaps[j + 1].s[i].jd;
+              if (c0 <= idx && c1 > idx) { from = snaps[j].t; break; }
+            }
+            if (y.ign && !y.co && !y.bo) add(m, `stage ${i} ${spec.id} +${item.t}`, tE, { appliedFromMinusI: from - tE });
+          }
+        }
+        stage.boosters.forEach((bs, g) => {
+          const be = bs.spec.engine;
+          for (let j = 0; j + 1 < snaps.length; j++) {
+            const a = snaps[j].s[i].b[g], b = snaps[j + 1].s[i].b[g];
+            if (!(!a.bo && b.bo)) continue;
+            const t0 = snaps[j].t, t1 = snaps[j + 1].t;
+            let tI: number, how: string, uEndMinusR = NaN;
+            const cAt = boosterCutoffAt(bs.spec);
+            if (Number.isFinite(cAt) && b.cc >= cAt - 1e-9 && b.cc > a.cc) { tI = t0 + (cAt - a.cc) * (t1 - t0) / (b.cc - a.cc); how = 'commanded'; }
+            else {
+              const flow = be.count * engineMassFlow(be) * b.lvl, R = VehicleModel.tailoffReserve(be, flow);
+              tI = t0 + (a.u - R) / flow; how = 'depletion'; uEndMinusR = (a.u - flow * (t1 - t0) - R) / flow;
+            }
+            const delay = bs.spec.sepDelay ?? 2;
+            const sepP = snaps.slice(j + 1).map((x) => x.pend.find((p) => p[0] === 'boosterSep')).find((p) => p);
+            const sepF = fired.find((p) => p.label === 'boosterSep' && p.due > t0 - 1e-6 && p.due < t1 + delay + 1e-3);
+            let sepAct = NaN;
+            for (let k = j; k + 1 < snaps.length; k++) if (snaps[k].s[i].b[g].att && !snaps[k + 1].s[i].b[g].att) { sepAct = snaps[k + 1].t; break; }
+            const evts = ev(j, ['evt.boosterBurnout']);
+            cutoffs.push({ what: `boosters ${i}.${g} ${bs.spec.id}`, how, tI, t0, t1, frac: (tI - t0) / (t1 - t0), stepEndMinusI: t1 - tI, uEndMinusR_s: uEndMinusR,
+              cutoffTimeMinusI: b.bot - tI, evtMinusI: evts.length ? evts[0] - tI : null, delay, sepDueMinus: sepF ? sepF.due - (tI + delay) : null, sepPubMinus: sepP ? sepP[1] - (tI + delay) : null,
+              sepActMinus: Number.isFinite(sepAct) ? sepAct - (tI + delay) : null });
+            add(how === 'commanded' ? 'boosterCutoff' : 'depletion', `boosters ${i}.${g} ${bs.spec.id}`, tI);
+            const tE = b.bot + TAILOFF_SPAN * engineTailoffS(be), y = at(tE - 1e-6).s[i].b[g];
+            if (y.att && b.stop > 0) add('tailoffEnd', `boosters ${i}.${g}`, tE);
+            break;
+          }
+          const s0 = snaps.find((x) => x.s[i].b[g].ign && Number.isFinite(x.s[i].b[g].st))?.s[i].b[g].st;
+          if (s0 !== undefined) add('startupEnd', `boosters ${i}.${g}`, s0 + engineStartupS(be));
+          for (const step of bs.spec.thrustSteps ?? []) {
+            if (step.level <= 0) continue;
+            add('thrustStep', `boosters ${i}.${g} step ${step.t}`, ccTime((x) => x.s[i].b[g].cc, step.t));
+            add('thrustRampEnd', `boosters ${i}.${g} step ${step.t}`, ccTime((x) => x.s[i].b[g].cc, step.t + THRUST_STEP_RAMP_S));
+          }
+        });
+      });
+      function next(i: number) { return v.stages[i + 1]; }
+      // the fairing
+      const f = sim.vehicleSpec.fairing;
+      let fairing: Record<string, unknown> | null = null;
+      if (f) {
+        const ruleAt = (x: Snap) => {
+          const rho = atmosphere(Math.max(0, x.alt)).rho, hf = 0.5 * rho * x.va ** 3, q = 0.5 * rho * x.va ** 2;
+          const floor = Math.min(f.sepAltitude, FAIRING_ALTITUDE_FLOOR), back = f.sepAltitude + 40e3;
+          let timed: number | undefined;
+          if (f.sepTime !== undefined) timed = f.sepTime;
+          const rs = f.sepAfterIgnition && v.stages.findIndex((s) => s.spec.id === f.sepAfterIgnition!.stage);
+          if (f.sepTime === undefined && f.sepAfterIgnition && rs !== undefined && rs >= 0) timed = x.s[rs].ign ? x.s[rs].it + f.sepAfterIgnition.delay : Infinity;
+          const met = x.alt >= floor && (timed !== undefined ? x.t >= timed : (hf < FAIRING_HEAT_FLUX_LIMIT && q < FAIRING_Q_LIMIT) || x.alt >= back);
+          return { t: x.t, alt: x.alt, q, hf, rho, va: x.va, floor, back, timed, met };
+        };
+        let jj = -1, first = -1;
+        for (let j = 0; j + 1 < snaps.length; j++) {
+          if (first < 0 && snaps[j].status !== 'prelaunch' && snaps[j].fair && j > 0 && sim.events.find((e) => e.key === 'evt.liftoff') && snaps[j].t > liftoff && ruleAt(snaps[j]).met) first = j;
+          if (snaps[j].fair && !snaps[j + 1].fair) { jj = j; break; }
+        }
+        if (jj >= 0) {
+          const a = ruleAt(snaps[jj]), b = ruleAt(snaps[jj + 1]);
+          const frac = (x0: number, x1: number, thr: number) => (x1 === x0 ? null : (thr - x0) / (x1 - x0));
+          const hook = fairLog.find((r) => r.released);
+          const end = hook?.end as number[] | undefined, start = hook?.start as number[] | undefined;
+          fairing = {
+            jettisonT: snaps[jj + 1].t, stepT0: snaps[jj].t, firstMetIdxMinusJettisonIdx: first >= 0 ? first - (jj + 1) : null,
+            start: a, end: b,
+            crossing: { hf: frac(a.hf, b.hf, FAIRING_HEAT_FLUX_LIMIT), q: frac(a.q, b.q, FAIRING_Q_LIMIT), floor: frac(a.alt, b.alt, a.floor), back: frac(a.alt, b.alt, a.back),
+              timed: a.timed !== undefined && Number.isFinite(a.timed) ? frac(a.t, b.t, a.timed) : null },
+            jettisonMinusTimed: a.timed !== undefined && Number.isFinite(a.timed) ? snaps[jj + 1].t - a.timed : null,
+            hookPassed: hook ? { t: hook.t, alt: end && start ? [start[0], end[0]] : null } : null,
+            // what checkFairing was passed (start: today; end: F) against the state the test reads after the step
+            hookEndMinusState: end ? [end[0] - b.alt, end[1] - b.q, end[2] - b.rho, end[3] - b.va] : null,
+            hookStartMinusPrevState: start ? [start[0] - a.alt, start[1] - a.q, start[2] - a.rho, start[3] - a.va] : null,
+          };
+          if (f.sepTime === undefined && !f.sepAfterIgnition) add('fairingPlacard', 'fairing', NaN);
+          if (a.timed !== undefined && Number.isFinite(a.timed)) add('fairingTimed', f.sepTime !== undefined ? 'sepTime' : 'sepAfterIgnition', a.timed as number);
+        }
+      }
+      const pend = fired.map((p) => ({ label: p.label, due: p.due, lateBy: p.at - p.due, landed: Math.abs(near(p.due).dist) }));
+      appendFileSync(OUT, JSON.stringify({ case: key, variant, steps: snaps.length - 1, end: sim.state.t, status: sim.state.status, wallMs: +wall.toFixed(1),
+        liftoff, lastPrelaunchStepEnd: lastPre, cutoffs, instants, fairing, pending: pend,
+        events: sim.events.filter((e) => /meco|stageCutoff|boosterBurnout|stageSep|boosterSep|fairingSep|seco|ceco|mixture|interstage|aftSkirt|tower|liftoff/.test(e.key)).map((e) => [e.key, e.t]) }) + '\n');
+    }, 600_000);
+  }
+});

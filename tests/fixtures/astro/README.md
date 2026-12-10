@@ -30,3 +30,5 @@ PyPI, JPL and the IERS were reachable from the cloud environment on 2026-11-26.
 `evidence/` holds measurements that back a claim in plan S20 (the accuracy of
 a reference, a held-out set, the pre-check of a bound). No test reads them;
 its README says what each one shows.
+
+`atmosphere/` holds the U.S. Standard Atmosphere 1976 reference (made by `make_ussa76.py`, standard library only) for `src/physics/atmosphere.ts`; it lives under `astro/` because the verification map selects only the unit suites for this folder, where a new top-level fixtures folder would select every suite.

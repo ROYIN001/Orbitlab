@@ -1,0 +1,8 @@
+# W-L pre-check C: two runs made in its independent review
+
+Made on 2026-12-06 by the independent review of [`W-L-precheck-C.md`](../../../../../../docs/development/reports/W-L-precheck-C.md), against main `c27b3754`, in a scratch tree set up as `../c/README.md` says (`apply_probe.py` of `../c/`, `probe-lib.ts.txt` as `tests/zz-probe-lib.ts`). Each probe is copied into the tree's `tests/` as `zz-<name>.test.ts` and run from the tree with `npx vitest run`.
+
+| File | What it checks | Command | Output |
+|---|---|---|---|
+| `pc-liftoff-rows.test.ts.txt` | the events case's E4 on every liquid-first row, not only the two Falcon 9 rows of `../c/liftoff-A.txt`: the release per step divisor k under the convergence test's loop (`test`) and the capped loop (`cap`, `sim.step(Math.min(sim.suggestedDt(), 0.1 / k))`), variants base, LSHF, LSHFUV; its rows from `PROBE_CASES` | `PROBE_CASES=soyuz21b/leo/50,falconheavy/leo/50,protonm/gto/50,apollo11,angaraa5/leo/25 PROBE_OUT=liftoff-rows.txt npx vitest run tests/zz-pc-liftoff-rows.test.ts` | `liftoff-rows.txt`: with the fixes, the capped loop releases at T−1.9e-14, −5.1e-16, −4.7e-15, −3.3e-14 and −7.5e-14 s for k = 1, 2, 4, 8, 64 on every row; today's code at 0.1/k |
+| `pc-events-pub.test.ts.txt` | E3's due time read from the public `sim.pending` instead of the scratch hook `__probe.evts` | `PROBE_OUT=events-pub.jsonl PROBE_CASES=<the seven flights> PROBE_VARIANTS=base,LSHFUV,LHFUV npx vitest run tests/zz-pc-events-pub.test.ts` | `events-pub.jsonl`: equal to the hook for every separation with a delay above 0; with the fixes 0 from t_d + delay, today and with S off 0.2225 s at most |

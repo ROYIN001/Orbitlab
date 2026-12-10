@@ -250,7 +250,7 @@ describe('the laws behind the rules (analytic)', () => {
     expect(solarTorque(1367, 1, 1, 0, 1) / black).toBeCloseTo(2, 12);
     expect(solarTorque(1367, 1, 0, 60 * DEG, 1) / black).toBeCloseTo(0.5, 12);
     expect(solarTorque(1367, 1, 0, 120 * DEG, 1)).toBe(0);
-    // 1367 W/m² over c is the propagator's P_SUN, 4.56e-6 N/m² (src/physics/propagator/forces.ts)
+    // 1367 W/m² over c is 4.56e-6 N/m², the P_SUN of the old long-term propagator (forces.ts, before W-O moved it to 1361 W/m² over c)
     expectPrinted(black, '4.56e-6');
   });
 

@@ -1,0 +1,58 @@
+pyerfa 2.0.1.5; numpy 2.5.5; seed 20261209, numpy default_rng (PCG64)
+200000 instants, MJD 15020 to 88433 (1900-01-01 to 2100-12-31): P1-uniform 100000, P2-decimal 40000, P3-half 30000, P4-midnight 30000
+
+1. Fields (year, month, day, hour, minute, second, fraction) against erfa.d2dtf("TAI", n, a, b), and the two
+   parts of jd2OfCalendar(those fields) against erfa.dtf2d("TAI", ...), compared bit for bit.
+   Cells: samples whose fields differ / samples whose parts differ in any bit.
+split                       n=0      n=1      n=2      n=3      n=4      n=5      n=6      n=7      n=8      n=9      to next day (n=0 .. n=9)
+S1 a=day.5, b in [0,1)      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      13695 13134 12557 11978 11408 10835 10277 9678 3479 1145
+S2 a=2400000.5, b=MJD       0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      3517 2956 2379 1800 1230 642 71 0 0 0
+S3 a=whole date, b=0        0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      2522 1961 1385 805 288 0 0 0 0 0
+S4 a=day.5+k, b=fr-k        0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      13562 13001 12424 11845 11275 10702 10144 9545 3348 1020
+S5 a=2451545.0, b=rest      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      4132 3571 2994 2415 1845 1269 707 332 24 0
+S6 a=fraction, b=day.5      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      0/0      13695 13134 12557 11978 11408 10835 10277 9678 3479 1145
+   comparisons: 12000000; fields differing: 0; parts differing: 0
+
+2. The date and the fraction of the day alone (split_day + gregorian against erfa.jd2cal), all six splits:
+   S1 a=day.5, b in [0,1)     dates differing 0, fractions differing in any bit 0; fraction in [8.47e-22, 0.99999999999999989]
+   S2 a=2400000.5, b=MJD      dates differing 0, fractions differing in any bit 0; fraction in [0, 0.99999999999818101]
+   S3 a=whole date, b=0       dates differing 0, fractions differing in any bit 0; fraction in [0, 0.99999999953433871]
+   S4 a=day.5+k, b=fr-k       dates differing 0, fractions differing in any bit 0; fraction in [0, 0.99999999999999989]
+   S5 a=2451545.0, b=rest     dates differing 0, fractions differing in any bit 0; fraction in [0, 0.99999999999998579]
+   S6 a=fraction, b=day.5     dates differing 0, fractions differing in any bit 0; fraction in [8.47e-22, 0.99999999999999989]
+
+3. Hand cases: 384 instants (first and last day of each month of 1900, 2000, 2024, 2100 at 0 h, 12 h,
+   23:59:59.9996 and one step of a double before midnight) x decimals 0..9 = 3840 comparisons:
+   fields differing 0; parts differing 0
+   2024-02-29 23:59:59.9996   n=3: ERFA (2024, 3, 1, 0, 0, 0, 0)   here 2024-03-01T00:00:00.000
+   2024-02-29 23:59:59.9996   n=4: ERFA (2024, 2, 29, 23, 59, 59, 9996)   here 2024-02-29T23:59:59.9996
+   2024-01-31 23:59:59.9996   n=3: ERFA (2024, 2, 1, 0, 0, 0, 0)   here 2024-02-01T00:00:00.000
+   1900-02-28 23:59:59.9996   n=3: ERFA (1900, 3, 1, 0, 0, 0, 0)   here 1900-03-01T00:00:00.000
+   2100-02-28 23:59:59.9996   n=3: ERFA (2100, 3, 1, 0, 0, 0, 0)   here 2100-03-01T00:00:00.000
+   2000-02-29 23:59:59.9996   n=3: ERFA (2000, 3, 1, 0, 0, 0, 0)   here 2000-03-01T00:00:00.000
+   2024-12-31 23:59:59.9996   n=3: ERFA (2025, 1, 1, 0, 0, 0, 0)   here 2025-01-01T00:00:00.000
+   2024-12-31 24h-1ulp        n=9: ERFA (2025, 1, 1, 0, 0, 0, 0)   here 2025-01-01T00:00:00.000000000
+   2024-12-31 24h-1ulp        n=0: ERFA (2025, 1, 1, 0, 0, 0, 0)   here 2025-01-01T00:00:00
+   1900-12-31 24h-1ulp        n=9: ERFA (1901, 1, 1, 0, 0, 0, 0)   here 1901-01-01T00:00:00.000000000
+   2100-01-01 00:00:00        n=9: ERFA (2100, 1, 1, 0, 0, 0, 0)   here 2100-01-01T00:00:00.000000000
+   2024-03-01 00:00:00        n=0: ERFA (2024, 3, 1, 0, 0, 0, 0)   here 2024-03-01T00:00:00
+
+4. How good the reference is: ERFA rounds the double 10^n * (86400 * f). Against the exact value of the Jd2
+   (fractions), split S1, the whole sample: worst |double product - exact| in units of the last decimal, and
+   the number of samples where ERFA's fields differ from the exact instant rounded half up exactly.
+   (in split S1 the fraction of the day jd2cal returns is b itself in 200000 of 200000 samples)
+   n=0: worst product error 7.276e-12 units (7.28e-12 s); fields differ from exact rounding in 1639 of 200000 {'P2-decimal': 203, 'P3-half': 1436}
+   n=1: worst product error 1.310e-10 units (1.31e-11 s); fields differ from exact rounding in 1708 of 200000 {'P2-decimal': 209, 'P3-half': 1499}
+   n=2: worst product error 1.635e-09 units (1.63e-11 s); fields differ from exact rounding in 1431 of 200000 {'P2-decimal': 183, 'P3-half': 1248}
+   n=3: worst product error 1.464e-08 units (1.46e-11 s); fields differ from exact rounding in 1646 of 200000 {'P2-decimal': 190, 'P3-half': 1456}
+   n=4: worst product error 1.318e-07 units (1.32e-11 s); fields differ from exact rounding in 1410 of 200000 {'P2-decimal': 178, 'P3-half': 1232}
+   n=5: worst product error 1.671e-06 units (1.67e-11 s); fields differ from exact rounding in 1414 of 200000 {'P2-decimal': 145, 'P3-half': 1269}
+   n=6: worst product error 1.484e-05 units (1.48e-11 s); fields differ from exact rounding in 1577 of 200000 {'P2-decimal': 191, 'P3-half': 1386}
+   n=7: worst product error 1.336e-04 units (1.34e-11 s); fields differ from exact rounding in 1466 of 200000 {'P1-uniform': 6, 'P2-decimal': 164, 'P3-half': 1296}
+   n=8: worst product error 1.216e-03 units (1.22e-11 s); fields differ from exact rounding in 1342 of 200000 {'P1-uniform': 21, 'P2-decimal': 145, 'P3-half': 1169, 'P4-midnight': 7}
+   n=9: worst product error 1.506e-02 units (1.51e-11 s); fields differ from exact rounding in 471 of 200000 {'P1-uniform': 366, 'P4-midnight': 105}
+
+5. The day algorithm against Python datetime (proleptic Gregorian, independent of ERFA):
+   every day of 0001-01-01 to 9999-12-31 (3652059 days): day number -> date differing 0; date -> day number differing 0
+   erfa.jd2cal and erfa.cal2jd against datetime, every day of 1900-01-01 to 2100-12-31 (73414 days): jd2cal all agree; cal2jd round trip all agree
+   which dates are accepted (40 years around 1900, 2000, 2024, 2100; month 0..13, day 0..32; 18480 triples): 0 disagreements among datetime, erfa.dtf2d (status 0) and jd2OfCalendar (not NaN)

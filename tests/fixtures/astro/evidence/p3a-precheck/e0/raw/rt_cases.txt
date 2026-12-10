@@ -1,0 +1,1 @@
+wrote rt_cases.json: 2600 states (2,000 seeded in four bands of radius, 300 at 7,000 km, 300 at 42,164 km), instants 2019-01-01 to 2027-12-31

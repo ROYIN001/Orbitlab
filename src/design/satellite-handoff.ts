@@ -19,12 +19,12 @@
  * (src/design/satellite-area.ts, track A4): the mean cross-section of the
  * body and wings tumbling at random, an estimate and labelled one. It is also
  * the area sunlight pressure sees in Cowell mode, as one area serves both in
- * the propagator (src/physics/propagator/forces.ts; map risk R8).
+ * the propagator (src/astro/propagate/front.ts; map risk R8).
  *
- * DOM-free, and it imports no src/physics/propagator module itself
+ * DOM-free, and it imports no src/astro/propagate module itself
  * (tests/propagator.test.ts): only src/orbit and the physical constants.
  * src/orbit/handoff.ts, which it calls, reaches the payload classes' area
- * table (propagator/spacecraft.ts) for a flight's estimates; that is the
+ * table (src/orbit/spacecraft.ts) for a flight's estimates; that is the
  * route src/design/satellite-spec.ts names, and no integrator comes with it.
  * SI and radians inside; the design's degrees and hours
  * (src/design/satellite-spec.ts) are converted here, in `designOrbit`.
@@ -82,6 +82,8 @@ export function handoffFromDesign(design: SatelliteDesign, input: DesignHandoffI
   const p = design.propulsion;
   const h = handoffFromState({
     r, v, jd: input.jd, label: input.label,
+    // the design's state is a Kepler container of its elements, not a physical state
+    elements: 'mean',
     spacecraft: {
       mass: design.bus.dryMass + (p ? p.propellant : 0),
       area: input.dragArea(design),

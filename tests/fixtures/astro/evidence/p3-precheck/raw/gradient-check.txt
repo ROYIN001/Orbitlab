@@ -1,0 +1,4 @@
+degree 0 order 0: acceleration from the tables against the base's 7.5e-16; gradient against differences of the base's acceleration 0.0e+0; trace 2.3e-16
+degree 2 order 0: acceleration from the tables against the base's 4.5e-16; gradient against differences of the base's acceleration 2.1e-10; trace 2.6e-16
+degree 20 order 20: acceleration from the tables against the base's 1.9e-15; gradient against differences of the base's acceleration 2.0e-10; trace 3.1e-15
+degree 8 order 5: acceleration from the tables against the base's 9.5e-16; gradient against differences of the base's acceleration 2.1e-10; trace 1.2e-15

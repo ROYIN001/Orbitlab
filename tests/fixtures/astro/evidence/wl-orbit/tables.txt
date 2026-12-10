@@ -1,0 +1,170 @@
+W-L 4h, 4l, 4m: the output of tables.sh, run on 2026-12-01 at 8c1cb97cfee36e8ae670a1fc0f8fe20539e9e1ae (src as main's d61d9654).
+
+== 4l graph.mjs ==
+entries 59; files reached at runtime 309; covered by the hash 166; not covered 143
+
+group | files | first file | shortest chain to it
+public/ (top level) | 1 | public/lessons/packs/ru-24-05-06.orbitlab-lesson.json | tests/heavy/lesson-packs-sixdof.test.ts → public/lessons/packs/ru-24-05-06.orbitlab-lesson.json
+src/ (top level) | 2 | src/build-info.ts | src/lessons/recheck.worker.ts → src/lessons/recheck.ts → src/build-info.ts
+src/astro/base | 8 | src/astro/base/time.ts | src/physics/lifetime.worker.ts → src/astro/base/time.ts
+src/astro/propagate | 10 | src/astro/propagate/index.ts | src/physics/lifetime.worker.ts → src/astro/propagate/index.ts
+src/config | 6 | src/config/mission-file.ts | tests/heavy/history-sixdof.test.ts → src/lessons/config.ts → src/config/mission-file.ts
+src/design | 11 | src/design/ratings.ts | src/ui/build/ratings.worker.ts → src/design/ratings.ts
+src/i18n | 8 | src/i18n/index.ts | tests/heavy/falling-frames-sixdof.test.ts → src/ui/watch-missions.ts → src/i18n/index.ts
+src/lessons | 23 | src/lessons/catalog.ts | tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts
+src/orbit | 38 | src/orbit/lifetime-altitude.ts | src/orbit/lifetime-altitude.worker.ts → src/orbit/lifetime-altitude.ts
+src/provider | 5 | src/provider/data-provider.ts | tests/heavy/screening-filter.test.ts → tests/screening-cases.ts → src/provider/data-provider.ts
+src/replay | 3 | src/replay/recorder.ts | tests/heavy/falling-frames-sixdof.test.ts → src/replay/recorder.ts
+src/session | 1 | src/session/core.ts | src/session/flight.worker.ts → src/session/core.ts
+src/ui | 5 | src/ui/build/ratings-budget.ts | src/ui/build/ratings.worker.ts → src/ui/build/ratings-budget.ts
+src/worksheets | 1 | src/worksheets/case-ids.ts | tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts → src/lessons/lesson-file.ts → src/worksheets/case-ids.ts
+src/workspace | 1 | src/workspace/storage.ts | tests/heavy/falling-frames-sixdof.test.ts → src/ui/watch-missions.ts → src/i18n/index.ts → src/workspace/storage.ts
+tests/ (top level) | 13 | tests/abort-harness.ts | tests/heavy/soyuz-aborts.test.ts → tests/abort-harness.ts
+tests/fixtures | 2 | tests/fixtures/reentry/agencies.ts | tests/heavy/reentry-agencies.test.ts → tests/fixtures/reentry/agencies.ts
+tests/validation | 3 | tests/validation/compare.ts | tests/heavy/validation-falcon9.test.ts → tests/validation/compare.ts
+vitest.heavy.config.ts | 1 | vitest.heavy.config.ts | vitest.heavy.config.ts
+vitest.sixdof-fleet.config.ts | 1 | vitest.sixdof-fleet.config.ts | vitest.sixdof-fleet.config.ts
+
+group | shortest chain from a heavy or fleet test file (- where only a worker entry reaches it)
+public/ (top level) | tests/heavy/lesson-packs-sixdof.test.ts → public/lessons/packs/ru-24-05-06.orbitlab-lesson.json
+src/ (top level) | tests/heavy/lessons-sixdof.test.ts → src/physics/monte-carlo.ts → src/csv-text.ts
+src/astro/base | tests/heavy/reentry-agencies.test.ts → tests/fixtures/reentry/agencies.ts → src/orbit/reentry-job.ts → src/astro/base/time.ts
+src/astro/propagate | tests/heavy/reentry-agencies.test.ts → tests/fixtures/reentry/agencies.ts → src/orbit/reentry-job.ts → src/astro/propagate/index.ts
+src/config | tests/heavy/history-sixdof.test.ts → src/lessons/config.ts → src/config/mission-file.ts
+src/design | tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts → src/lessons/lesson-file.ts → src/data/satellite-templates.ts → src/design/satellite-link.ts
+src/i18n | tests/heavy/falling-frames-sixdof.test.ts → src/ui/watch-missions.ts → src/i18n/index.ts
+src/lessons | tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts
+src/orbit | tests/heavy/screening-filter.test.ts → tests/screening-cases.ts → src/orbit/omm.ts
+src/provider | tests/heavy/screening-filter.test.ts → tests/screening-cases.ts → src/provider/data-provider.ts
+src/replay | tests/heavy/falling-frames-sixdof.test.ts → src/replay/recorder.ts
+src/session | -
+src/ui | tests/heavy/historical-docking.test.ts → src/ui/flown.ts
+src/worksheets | tests/heavy/history-sixdof.test.ts → src/lessons/catalog.ts → src/lessons/lesson-file.ts → src/worksheets/case-ids.ts
+src/workspace | tests/heavy/falling-frames-sixdof.test.ts → src/ui/watch-missions.ts → src/i18n/index.ts → src/workspace/storage.ts
+tests/ (top level) | tests/heavy/soyuz-aborts.test.ts → tests/abort-harness.ts
+tests/fixtures | tests/heavy/reentry-agencies.test.ts → tests/fixtures/reentry/agencies.ts
+tests/validation | tests/heavy/validation-falcon9.test.ts → tests/validation/compare.ts
+vitest.heavy.config.ts | vitest.heavy.config.ts
+vitest.sixdof-fleet.config.ts | vitest.sixdof-fleet.config.ts
+
+which entries reach each group: heavy files, fleet files, worker entries
+public/ (top level): 1 heavy (lesson-packs-sixdof.test.ts); 0 fleet; workers: -
+src/ (top level): 7 heavy (lessons-sixdof.test.ts, monte-carlo-falcon9-igm.test.ts, monte-carlo-falcon9-navigation.test.ts, monte-carlo-falcon9-peg.test.ts, monte-carlo-falcon9-standard.test.ts, monte-carlo-matrix.ts, monte-carlo-soyuz21b.test.ts); 0 fleet; workers: recheck.worker.ts, monte-carlo.worker.ts
+src/astro/base: 5 heavy (history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts, reentry-agencies.test.ts, screening-filter.test.ts); 0 fleet; workers: requirement-trades.worker.ts, recheck.worker.ts, lifetime-altitude.worker.ts, reentry.worker.ts, screening.worker.ts, lifetime.worker.ts
+src/astro/propagate: 1 heavy (reentry-agencies.test.ts); 0 fleet; workers: requirement-trades.worker.ts, recheck.worker.ts, lifetime-altitude.worker.ts, reentry.worker.ts, lifetime.worker.ts
+src/config: 27 heavy (delivered-falcon-wind.test.ts, delivered-matrix.ts, delivered-reduced-flux.test.ts, delivered-soyuz-wind.test.ts, explicit-fleet-1.test.ts, explicit-fleet-2.test.ts, explicit-matrix.ts, falling-frames-sixdof.test.ts, flex-fleet-1.test.ts, flex-fleet-2.test.ts, flex-fleet-3.test.ts, flex-fleet-4.test.ts, flex-matrix.ts, historical-docking.test.ts, history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts, mercury-redstone.test.ts, monte-carlo-falcon9-igm.test.ts, monte-carlo-falcon9-navigation.test.ts, monte-carlo-falcon9-peg.test.ts, monte-carlo-falcon9-standard.test.ts, monte-carlo-matrix.ts, monte-carlo-soyuz21b.test.ts, navigation-burns.test.ts, vostok1-recording.test.ts, vostok1-return.test.ts); 0 fleet; workers: recheck.worker.ts, ratings.worker.ts, readiness.worker.ts
+src/design: 3 heavy (history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts); 0 fleet; workers: requirement-trades.worker.ts, recheck.worker.ts, ratings.worker.ts, readiness.worker.ts
+src/i18n: 8 heavy (falling-frames-sixdof.test.ts, historical-docking.test.ts, history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts, mercury-redstone.test.ts, vostok1-recording.test.ts, vostok1-return.test.ts); 0 fleet; workers: recheck.worker.ts
+src/lessons: 3 heavy (history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts); 0 fleet; workers: recheck.worker.ts
+src/orbit: 29 heavy (delivered-falcon-wind.test.ts, delivered-matrix.ts, delivered-reduced-flux.test.ts, delivered-soyuz-wind.test.ts, explicit-fleet-1.test.ts, explicit-fleet-2.test.ts, explicit-matrix.ts, falling-frames-sixdof.test.ts, flex-fleet-1.test.ts, flex-fleet-2.test.ts, flex-fleet-3.test.ts, flex-fleet-4.test.ts, flex-matrix.ts, historical-docking.test.ts, history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts, mercury-redstone.test.ts, monte-carlo-falcon9-igm.test.ts, monte-carlo-falcon9-navigation.test.ts, monte-carlo-falcon9-peg.test.ts, monte-carlo-falcon9-standard.test.ts, monte-carlo-matrix.ts, monte-carlo-soyuz21b.test.ts, navigation-burns.test.ts, reentry-agencies.test.ts, screening-filter.test.ts, vostok1-recording.test.ts, vostok1-return.test.ts); 0 fleet; workers: requirement-trades.worker.ts, recheck.worker.ts, lifetime-altitude.worker.ts, reentry.worker.ts, screening.worker.ts
+src/provider: 1 heavy (screening-filter.test.ts); 0 fleet; workers: -
+src/replay: 3 heavy (custom-satellite-sixdof.test.ts, falling-frames-sixdof.test.ts, vostok1-recording.test.ts); 0 fleet; workers: flight.worker.ts
+src/session: 0 heavy (); 0 fleet; workers: flight.worker.ts
+src/ui: 27 heavy (delivered-falcon-wind.test.ts, delivered-matrix.ts, delivered-reduced-flux.test.ts, delivered-soyuz-wind.test.ts, explicit-fleet-1.test.ts, explicit-fleet-2.test.ts, explicit-matrix.ts, falling-frames-sixdof.test.ts, flex-fleet-1.test.ts, flex-fleet-2.test.ts, flex-fleet-3.test.ts, flex-fleet-4.test.ts, flex-matrix.ts, historical-docking.test.ts, history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts, mercury-redstone.test.ts, monte-carlo-falcon9-igm.test.ts, monte-carlo-falcon9-navigation.test.ts, monte-carlo-falcon9-peg.test.ts, monte-carlo-falcon9-standard.test.ts, monte-carlo-matrix.ts, monte-carlo-soyuz21b.test.ts, navigation-burns.test.ts, vostok1-recording.test.ts, vostok1-return.test.ts); 0 fleet; workers: recheck.worker.ts, ratings.worker.ts
+src/worksheets: 3 heavy (history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts); 0 fleet; workers: recheck.worker.ts
+src/workspace: 8 heavy (falling-frames-sixdof.test.ts, historical-docking.test.ts, history-sixdof.test.ts, lesson-packs-sixdof.test.ts, lessons-sixdof.test.ts, mercury-redstone.test.ts, vostok1-recording.test.ts, vostok1-return.test.ts); 0 fleet; workers: recheck.worker.ts
+tests/ (top level): 29 heavy (custom-satellite-sixdof.test.ts, delivered-falcon-wind.test.ts, delivered-matrix.ts, delivered-reduced-flux.test.ts, delivered-soyuz-wind.test.ts, explicit-fleet-1.test.ts, explicit-fleet-2.test.ts, explicit-matrix.ts, falcon-heavy-returns.test.ts, flex-fleet-1.test.ts, flex-fleet-2.test.ts, flex-fleet-3.test.ts, flex-fleet-4.test.ts, flex-golden.test.ts, flex-matrix.ts, mercury-redstone.test.ts, monte-carlo-falcon9-igm.test.ts, monte-carlo-falcon9-navigation.test.ts, monte-carlo-falcon9-peg.test.ts, monte-carlo-falcon9-standard.test.ts, monte-carlo-matrix.ts, monte-carlo-soyuz21b.test.ts, navigation-burns.test.ts, screening-filter.test.ts, sixdof-fingerprint.test.ts, soyuz-aborts.test.ts, starship-flight5.test.ts, vostok1-recording.test.ts, vostok1-return.test.ts); 7 fleet; workers: -
+tests/fixtures: 1 heavy (reentry-agencies.test.ts); 0 fleet; workers: -
+tests/validation: 2 heavy (validation-falcon9.test.ts, validation-timelines.test.ts); 0 fleet; workers: -
+vitest.heavy.config.ts: 0 heavy (); 0 fleet; workers: -
+vitest.sixdof-fleet.config.ts: 0 heavy (); 0 fleet; workers: -
+
+imports from a hashed file into a file the hash does not cover (where a hashed tree depends on an unhashed one)
+src/design/requirement-trades.worker.ts → src/design/requirement-trades.ts
+src/lessons/recheck.worker.ts → src/lessons/recheck.ts
+src/orbit/lifetime-altitude.worker.ts → src/orbit/lifetime-altitude.ts
+src/orbit/reentry.worker.ts → src/orbit/reentry-job.ts
+src/orbit/screening.worker.ts → src/orbit/screening-job.ts
+src/physics/lifetime.worker.ts → src/astro/propagate/index.ts
+src/physics/lifetime.worker.ts → src/astro/base/time.ts
+src/session/flight.worker.ts → src/session/core.ts
+src/ui/build/ratings.worker.ts → src/design/ratings.ts
+src/ui/build/ratings.worker.ts → src/ui/build/ratings-budget.ts
+src/ui/build/readiness.worker.ts → src/design/readiness-core.ts
+src/physics/monte-carlo.ts → src/csv-text.ts
+src/data/satellite-templates.ts → src/design/satellite-link.ts
+
+fleet test files and the files outside the hash each reaches directly or through tests/*
+tests/sixdof-fleet/ariane64-h2a202-protonm-starship.test.ts: tests/fleet-harness.ts
+tests/sixdof-fleet/cases.ts: tests/fleet-harness.ts
+tests/sixdof-fleet/dedicated.test.ts: tests/fleet-harness.ts
+tests/sixdof-fleet/electron-longmarch5-vegac-falcon9.test.ts: tests/fleet-harness.ts
+tests/sixdof-fleet/h3-atlasv551-angaraa5-pslvxl.test.ts: tests/fleet-harness.ts
+tests/sixdof-fleet/vulcan-soyuz21b-falconheavy-longmarch3be.test.ts: tests/fleet-harness.ts
+tests/sixdof-fleet/wind.test.ts: tests/fleet-harness.ts
+
+literal file reads in reached test files (not followed; listed for reading by hand)
+
+== 4m probe-vulcan (clean src) ==
+KNOWN_GUIDANCE_FAILURES has 0 entries
+vulcan/leo/25 (5350 kg): accepted; targetOrbit T+2.22 h; end t=2.22 h status orbit; evt.seco@1020s 136x1011 km | evt.parkingOrbit@1020s 136x1011 km | evt.targetOrbit@7975s 500x508 km
+vulcan/leo/50 (10700 kg): accepted; targetOrbit T+2.24 h; end t=2.24 h status orbit; evt.seco@1126s 136x1169 km | evt.parkingOrbit@1126s 136x1169 km | evt.targetOrbit@8080s 500x508 km
+vulcan/leo/90 (19260 kg): accepted; targetOrbit T+2.25 h; end t=2.25 h status orbit; evt.seco@1306s 134x538 km | evt.parkingOrbit@1306s 134x538 km | evt.targetOrbit@8113s 500x508 km
+vulcan/iss/25 (5350 kg): accepted; targetOrbit T+2.21 h; end t=2.21 h status orbit; evt.seco@1058s 136x1282 km | evt.parkingOrbit@1058s 136x1282 km | evt.targetOrbit@7958s 420x429 km
+vulcan/iss/50 (10700 kg): accepted; targetOrbit T+2.25 h; end t=2.25 h status orbit; evt.seco@1162s 136x1299 km | evt.parkingOrbit@1162s 136x1299 km | evt.targetOrbit@8094s 420x428 km
+vulcan/iss/90 (19260 kg): accepted; targetOrbit T+1.13 h; end t=1.13 h status orbit; evt.seco@1368s 242x412 km | evt.parkingOrbit@1368s 242x412 km | evt.targetOrbit@4082s 411x417 km
+vulcan/sso/25: not in fleetCases() (SITE_GEOMETRY: a 97.8° orbit from Cape Canaveral SLC-40 needs a 348.2° heading, 46.8° outside the site's …)
+vulcan/sso/50: not in fleetCases() (SITE_GEOMETRY: a 97.8° orbit from Cape Canaveral SLC-40 needs a 348.2° heading, 46.8° outside the site's …)
+vulcan/sso/90: not in fleetCases() (SITE_GEOMETRY: a 97.8° orbit from Cape Canaveral SLC-40 needs a 348.2° heading, 46.8° outside the site's …)
+vulcan/gto/25 (2900 kg): accepted; targetOrbit T+5.60 h; end t=5.60 h status orbit; evt.seco@1029s 316x1990 km | evt.parkingOrbit@1029s 316x1990 km | evt.targetOrbit@20146s 276x35721 km
+vulcan/gto/50 (5800 kg): accepted; targetOrbit T+5.64 h; end t=5.64 h status orbit; evt.seco@1076s 388x1992 km | evt.parkingOrbit@1076s 388x1992 km | evt.targetOrbit@20321s 276x35717 km
+vulcan/gto/90 (10440 kg): accepted; targetOrbit T+5.67 h; end t=5.67 h status orbit; evt.seco@1164s 392x1992 km | evt.parkingOrbit@1164s 392x1992 km | evt.targetOrbit@20426s 276x35715 km
+vulcan/leo/90 at 30°/80 km/1.5°: status failed; no evt.targetOrbit; last events evt.meco@309s, evt.stageSep@312s, evt.ignition@322s, evt.insertionAbandoned@927s; end t=927 s, -3109x193 km; ideal delta-v left on the last step before the failure 3.17 km/s
+vulcan/iss/90 at 30°/80 km/1.5°: status failed; no evt.targetOrbit; last events evt.meco@309s, evt.stageSep@312s, evt.ignition@322s, evt.insertionAbandoned@867s; end t=867 s, -3624x191 km; ideal delta-v left on the last step before the failure 3.42 km/s
+
+== 4h probe-geo (main) ==
+worst at 2027-03-20T17:40:07.572Z (jd 2461485.2361987513), beta 0.15116 deg, duration 4174.169 s; RA at w.jd -1 h 6.280675488037593, +1 h 6.282001666552391; sDot 1.8419146038864102e-7; expected 4175.373 s; |diff| 1.205 s
+
+== 4h probe-geo (sun) ==
+worst at 2027-03-20T20:25:00.000Z (jd 2461485.3506944445), beta 0.19922 deg, duration 4174.137 s; RA at w.jd -1 h 6.282497572581289, +1 h 0.0006383577189552625; sDot -0.0008724804465086575; expected 321.277 s; |diff| 3852.860 s
+
+== 4h probe-recheck: the records whose numbers differ between main and the sun group ==
+.records[3].status: main 'borderline' -> sun 'differs'
+.records[3].criteria[0].rechecked.value: main 10.000000002000009 -> sun 10.000806466233758
+.records[3].criteria[0].tol: main 1.000000000200001e-08 -> sun 1.0000806466233759e-08
+.records[3].criteria[0].status: main 'borderline' -> sun 'differs'
+.records[3].criteria[0].bound: main 10 -> sun None
+.records[3].criteria[1].rechecked.value: main 13.01070731749505 -> sun 13.010569595490344
+.records[3].criteria[1].status: main 'match' -> sun 'differs'
+.records[3].criteria[2].rechecked.expected: main 35.12890975723664 -> sun 35.12853790782392
+.records[3].criteria[2].status: main 'match' -> sun 'differs'
+.records[4].status: main 'match' -> sun 'differs'
+.records[4].criteria[0].rechecked.value: main 6.831164394302602 -> sun 6.8319476262401535
+.records[4].criteria[0].tol: main 6.831164394302603e-09 -> sun 6.831947626240154e-09
+.records[4].criteria[0].status: main 'match' -> sun 'differs'
+.records[4].criteria[1].rechecked.value: main 13.01070731749505 -> sun 13.010569595490344
+.records[4].criteria[1].status: main 'match' -> sun 'differs'
+.records[4].criteria[2].rechecked.expected: main 35.12890975723664 -> sun 35.12853790782392
+.records[4].criteria[2].status: main 'match' -> sun 'differs'
+.counts.match: main 3 -> sun 2
+.counts.borderline: main 2 -> sun 1
+.counts.differs: main 1 -> sun 3
+(20 differing leaves of 336)
+
+== 4h probe-4h (apply.mjs all) ==
+case | Sun: old vs base in TEME, deg | old series vs base GCRF, deg | gmst - gmst1982, arcsec | Sun distance, series/base - 1
+eclipse JD 2026-09-26 | 0.00986 | 0.09023 | 1.131e-4 | 3.547e-5
+2027 March equinox 20:25 | 0.00485 | 0.08769 | 1.142e-4 | 2.621e-5
+2027 June solstice 14:11 | 0.00451 | 0.08720 | 1.140e-4 | 2.978e-5
+coverage 2026-09-21 | 0.01123 | 0.09155 | 1.127e-4 | 2.270e-5
+J2000 | 0.00273 | 0.00248 | -1.800e-5 | -1.072e-5
+1969-07-16 13:32 | 0.00377 | 0.10189 | -1.638e-4 | -3.410e-5
+2050-01-01 | 0.00590 | 0.16239 | 2.272e-4 | -3.552e-5
+sweep 1990-2060 every 1.37 d | 0.00006 to 0.01321 | 0.00001 to 0.19749 | max |d| 2.749e-4 | max |d| 8.405e-5
+earthAngle with the table 2019-01-01 + 3197 d (±30 d): max |old - base| 4.189e-4 arcsec
+temeToItrf at |r| = 6990 km: max |old - base| 1.070e-2 m with the table, 3.026e-3 m without
+AU: series 149597870700, base 149597870700, equal: true
+
+== 4h run-variants.sh base / all on the eight files (300 s timeout) ==
+base: 8 s
+all: 35 s
+-- base
+tests 88: passed 88, failed 0
+-- all
+tests 88: passed 82, failed 6
+  FAIL earth-orientation.test.ts > TEME to the Earth-fixed frame (P2.5) reads the dataset set for the page: AssertionError: expected 5.4595625868378335 to be close to 5.45956258769926, received difference is 8.614264856987575e-10, but expected 5e-13
+  FAIL eclipse.test.ts > the β angle (D06) is Rickman’s closed form, with the node held and with it drifting under J2: AssertionError: expected 0.00008332800474849383 to be less than 1e-12
+  FAIL eclipse.test.ts > the worst eclipse of a season (D06) at GEO is the equinox’s, and there is none at the solstice: AssertionError: expected 3852.8602708597095 to be less than or equal to 2
+  FAIL real-sky.test.ts > one real satellite is where SGP4 puts it, in metres, the Earth turned by sidereal time: AssertionError: expected 4.493313125014815 to be 4.493313125547957 // Object.is equality
+  FAIL recheck.test.ts > the re-check fixtures (T02) checks the same in Node through the check_results lesson tool, within the table and bit for bit: AssertionError: expected { match: 2, borderline: 1, …(2) } to deeply equal { match: 3, borderline: 2, …(2) }
+  FAIL recheck.test.ts > the re-check fixtures (T02) says what it cannot do without the instructor's lesson file, and refuses what is not a file: AssertionError: expected [ Array(6) ] to deeply equal [ Array(6) ]

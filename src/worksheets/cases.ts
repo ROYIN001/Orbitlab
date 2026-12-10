@@ -17,7 +17,8 @@
 import { t, type Lang } from '../i18n';
 import { J2_EARTH, MU_EARTH, R_EARTH } from '../physics/constants';
 import { v3 } from '../physics/vec3';
-import { kpToAp, type Activity } from '../physics/propagator/activity';
+import type { Activity } from '../astro/propagate';
+import { kpToAp } from '../orbit/solar-activity';
 import IRIDIUM from '../data/iridium33-cosmos2251.json';
 import { CZ5B_STAGES } from '../data/cz5b';
 import { collisionProbability, inertialVelocity, rtnAxes, rtnToFrame, type Mat3, type PosVel } from '../orbit/conjunction';
@@ -106,8 +107,9 @@ export function iridiumNumbers(): { miss: number; speed: number; angle: number; 
     sigmaMiss: along,
     sigma: plane.sigma,
     majorFromMiss: Math.abs(plane.angle) / DEG,
-    logPcMessage: collisionProbability(ai, cov(f.iridium33), bi, cov(f.cosmos2251), radius).log10,
-    pcCautious: 10 ** collisionProbability(state(e), cov(e), moved, cov(f.cosmos2251), radius).log10,
+    // the case's frozen data meet at 11.6 km/s with full covariances: the model applies (tests/conjunction.test.ts)
+    logPcMessage: collisionProbability(ai, cov(f.iridium33), bi, cov(f.cosmos2251), radius)!.log10,
+    pcCautious: 10 ** collisionProbability(state(e), cov(e), moved, cov(f.cosmos2251), radius)!.log10,
   };
 }
 
@@ -213,9 +215,14 @@ export const CZ5B_SPACE_WEATHER = { f107: 75, quietKp: 1, stormKp: 7 } as const;
  * page. Fixed indices give the same days on every device and day, and the
  * two runs held the main thread some 0.7 s in Node (longer on a phone) when
  * the case lesson opened or the sheet was printed. tests/case-worksheets
- * runs both again and holds these to them.
+ * runs both again and holds these to them. Re-recorded with W-O's propagator
+ * (re-record table, signed 2026-11-30): 0.15 s and 0.11 s later than the
+ * earlier 9.273177459836006 and 6.985586435068399. Re-recorded with PA-P's
+ * mean-element method (docs/development/reports/PA-P-rerecord-2.md, row 26,
+ * signed 2026-12-04, from the runs the test itself makes): 13.03 % and
+ * 12.10 % sooner than W-O's 9.273179165553302 and 6.985587735660374.
  */
-export const CZ5B_STORM_DAYS = { quiet: 9.273177459836006, storm: 6.985586435068399 } as const;
+export const CZ5B_STORM_DAYS = { quiet: 8.065293443389237, storm: 6.1402486632578075 } as const;
 export function cz5bStormNumbers(): { quiet: number; storm: number } {
   return CZ5B_STORM_DAYS;
 }

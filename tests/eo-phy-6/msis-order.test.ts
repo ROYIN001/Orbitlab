@@ -16,10 +16,9 @@
  * check itself is held to catch a double that leaks one call into the next.
  */
 import { describe, expect, it } from 'vitest';
-import { gtd7, gtd7d, msisDensity, MSIS_DEFAULT_SWITCHES, type MsisInput } from '../../src/physics/propagator/msis';
-import { airDensity } from '../../src/physics/propagator/density';
-import { ECSS_LEVELS, type Indices } from '../../src/physics/propagator/activity';
-import type { V3 } from '../../src/physics/propagator/ephemeris';
+import { gtd7, gtd7d, msisDensity, MSIS_DEFAULT_SWITCHES, type MsisInput } from '../../src/astro/propagate/msis';
+import { ECSS_LEVELS, airDensity, type Indices, type V3 } from '../../src/astro/propagate';
+import { jd2 } from '../../src/astro/base/time';
 import { R_EARTH } from '../../src/physics/constants';
 import { RECORDING, hex, writeReference } from './harness';
 import REF from './ref/msis.json';
@@ -87,9 +86,9 @@ function histories(n: number, poison: History): [readonly number[], History?][] 
 }
 
 const msisPoint: Density = (i) => msisDensity({ ...POINTS[i] });
-const eciPoint: Density = (i) => airDensity(ECI[i][0], ECI[i][1], moderate);
+const eciPoint: Density = (i) => airDensity(ECI[i][0], jd2(ECI[i][1]), moderate);
 const poisonMsis: History = () => { msisDensity(POISON); };
-const poisonEci: History = (i) => { airDensity([-(R_EARTH + 90e3), 0, 0], ECI[i][1] + 0.5, high); };
+const poisonEci: History = (i) => { airDensity([-(R_EARTH + 90e3), 0, 0], jd2(ECI[i][1] + 0.5), high); };
 
 describe('EO-PHY-6 (d): NRLMSISE-00 answers the same whatever came before', () => {
   it('msisDensity: every point, every history, Object.is-equal, and as recorded', async () => {

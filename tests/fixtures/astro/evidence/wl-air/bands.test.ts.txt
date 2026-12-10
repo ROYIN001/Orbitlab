@@ -1,0 +1,38 @@
+/**
+ * W-L air/field probe: where the force evaluations fall and where the time goes. On a tree with the instruments T
+ * (../wl-flights/apply_seams.py) and TA (apply_air.py), flies the 27 rows of tests/d01-fleet-fingerprint.test.ts by
+ * `flyCase` with `globalThis.__wlT` set and writes per row: the fingerprint, the wall time, the steps and milliseconds of
+ * `stepOnce` by the status each step starts in (T), the force evaluations by context (T), the same by height band (TA:
+ * below 86 km, 86 to 1,000 km, 1,000 km and above), the air's density calls by context (TA, on a tree with A or Ac), and
+ * with TC (revision after the review) the calls of airDensity's frame matrix and those that recomputed it, by context.
+ * The instruments change no number: the fingerprints are compared with the uninstrumented twin's by air_tables.py.
+ * Copy to tests/wlprobe/bands.test.ts of the scratch tree and run
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/bands.test.ts --maxWorkers=1
+ */
+import { it } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase } from '../fleet-harness';
+import { FingerprintSampler } from '../flex-golden-harness';
+
+const D01_FINGERPRINTS: Record<string, string> = Object.fromEntries([...readFileSync(new URL('../d01-fleet-fingerprint.test.ts', import.meta.url), 'utf8')
+  .matchAll(/^  '([a-z0-9]+\/[a-z]+\/\d+)': '([0-9a-f]{16})',$/gm)].map((m) => [m[1], m[2]]));
+
+it('W-L bands probe', { timeout: 3_600_000 }, async () => {
+  const cases = allCases();
+  const rows: unknown[] = [];
+  for (const key of Object.keys(D01_FINGERPRINTS)) {
+    const c = cases.find((x) => caseKey(x) === key)!;
+    const sampler = new FingerprintSampler((sim) => [sim.state.t, sim.state.r, sim.state.v]);
+    const W = { ctx: 'outside', ev: {} as Record<string, number>, ms: {} as Record<string, number>, n: {} as Record<string, number>,
+      band: {} as Record<string, number>, air: {} as Record<string, number>, frames: {} as Record<string, number[]>, coastEv: {} as Record<string, number> };
+    (globalThis as Record<string, unknown>).__wlT = W;
+    const t0 = performance.now();
+    const sim = flyCase(c, 'cubesats', undefined, (s) => sampler.observe(s));
+    const wall = performance.now() - t0;
+    delete (globalThis as Record<string, unknown>).__wlT;
+    const hash = await sampler.digest(sim);
+    rows.push({ key, hash, recorded: D01_FINGERPRINTS[key], status: sim.state.status, tEnd: sim.state.t, wallMs: wall,
+      debris: sim.debris.length, ev: W.ev, ms: W.ms, n: W.n, band: W.band, air: W.air, frames: W.frames, coastEv: W.coastEv });
+  }
+  writeFileSync(process.env.WL_OUT ?? 'wl-bands.json', JSON.stringify(rows, null, 1));
+});

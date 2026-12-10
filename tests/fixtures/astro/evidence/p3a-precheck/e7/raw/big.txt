@@ -1,0 +1,8 @@
+1 day at 60 s: 1453 lines (1441 states), 0.19 MB, longest line 138 characters, mean data line 132; Python mock: written in 0.03 s, read in 0.02 s (content equal to what was written: True); peak memory of this process so far 17 MB
+   Node v22.23.5: 1454 lines, 1441 states; file read 0 ms, lines read 11 ms; heap used 5 MB; last epoch 2460390.5,0; checksum of X -35048826.19375212
+30 days at 10 s: 259213 lines (259201 states), 34.47 MB, longest line 141 characters, mean data line 132; Python mock: written in 5.26 s, read in 4.09 s (content equal to what was written: True); peak memory of this process so far 442 MB
+   Node v22.23.5: 259214 lines, 259201 states; file read 47 ms, lines read 868 ms; heap used 115 MB; last epoch 2460419.5,0; checksum of X -588455873.6695021
+30 days at 10 s with accelerations: 259213 lines (259201 states), 51.33 MB, longest line 206 characters, mean data line 197; Python mock: written in 6.31 s, read in 5.53 s (content equal to what was written: True); peak memory of this process so far 760 MB
+   Node v22.23.5: 259214 lines, 259201 states; file read 76 ms, lines read 1344 ms; heap used 137 MB; last epoch 2460419.5,0; checksum of X -588455873.6695021
+
+the same files read by the reference: see raw/big_ref.txt (big_ref.py)

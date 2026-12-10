@@ -1,0 +1,1 @@
+linear between hours: worst 2.464e-9 rad; Hermite with one-sided slopes: worst 2.464e-9 rad

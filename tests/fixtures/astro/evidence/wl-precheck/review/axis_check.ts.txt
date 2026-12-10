@@ -1,0 +1,44 @@
+/**
+ * W-L pre-check B, review: the axis check of `astro-wl: the contact` (i), |axis × earth.vertical(t, r)| ≤ 1e-11
+ * (S20-WL Task 1; W-L-precheck-B.md section 4 proposes it without measuring it). At the 20 sites of src/data/sites.ts:
+ *  - a correct stack: the tail centre at the pad (ecefFromGeodetic of the catalogue latitude as geodetic, the altitude
+ *    as ellipsoidal height), the axis on the ellipsoid normal through targetAttitude's quaternion (as holdRigidOnPad
+ *    builds the attitude, with the normal in place of the radial) and quatRotate of the body x axis; the vertical
+ *    evaluated at the CG, 28.701 m up the axis (falcon9's CG above its base at T−10 s, probe_B.json), as
+ *    ellipsoidNormal at geodeticFromEcef of that point. Printed: the largest |axis × vertical|.
+ *  - a stack levelled on the radial (today's levelling): the pad's radial unit vector against the same vertical.
+ *    Printed: the smallest |radial × vertical| over the sites.
+ * The inertial frame is the Earth-fixed one turned about the polar axis by gmst1982 at T−10 s of the fleet's lift-off
+ * (jd 2461299.0), zero orientation; a turn about z changes neither quantity beyond rounding.
+ * Evidence only, at main c27b3754. Copy to <tree>/wlprobe/axis_check.ts and run from <tree>:
+ *   npx tsx wlprobe/axis_check.ts > axis_check.txt
+ */
+import { geodeticFromEcef, ecefFromGeodetic, ellipsoidNormal } from '../src/astro/base/geodesy';
+import { targetAttitude } from '../src/physics/rigid/runtime';
+import { quatRotate } from '../src/physics/rigid/math';
+import { SITES } from '../src/data/sites';
+import { gmst1982 } from '../src/astro/base/frames';
+const DEG = Math.PI / 180;
+const cross = (a: any, b: any) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const norm = (a: any) => Math.hypot(a.x, a.y, a.z);
+let worst = 0, worstRadial = Infinity;
+for (const s of SITES) {
+  const lat = s.latitude * DEG, lon = s.longitude * DEG;
+  // a turn about z (the clock's angle at T-10 s), as TEME vs ITRF
+  const th = gmst1982({ a: 2461299.0, b: -10 / 86400 }); const c = Math.cos(th), sn = Math.sin(th);
+  const toI = (p: any) => ({ x: c * p.x - sn * p.y, y: sn * p.x + c * p.y, z: p.z });
+  const toF = (p: any) => ({ x: c * p.x + sn * p.y, y: -sn * p.x + c * p.y, z: p.z });
+  const padF = ecefFromGeodetic(lat, lon, s.altitude);
+  const nF = ellipsoidNormal(lat, lon);
+  const pad = toI(padF), n = toI(nF);
+  const side = cross(n, { x: 0, y: 0, z: 1 });
+  const q = targetAttitude(n, side);
+  const axis = quatRotate(q, { x: 1, y: 0, z: 0 });
+  const cg = { x: pad.x + axis.x * 28.701, y: pad.y + axis.y * 28.701, z: pad.z + axis.z * 28.701 };
+  const g = geodeticFromEcef(toF(cg));
+  const vert = toI(ellipsoidNormal(g.lat, g.lon));
+  const e = norm(cross(axis, vert));
+  const ur = { x: pad.x / norm(pad), y: pad.y / norm(pad), z: pad.z / norm(pad) };
+  worst = Math.max(worst, e); worstRadial = Math.min(worstRadial, norm(cross(ur, vert)));
+}
+console.log(`correct stack: |axis x vertical(cg)| largest ${worst.toExponential(2)} over ${SITES.length} sites; a stack on the radial: smallest ${worstRadial.toExponential(3)}`);

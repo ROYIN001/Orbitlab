@@ -1,0 +1,26 @@
+// The app entry of the W-L reference measurements (docs/development/reports/W-L-measure-refs.md). Kept as
+// .ts.txt so that the project's typecheck does not read it; build.mjs writes it out as entry.ts with @ROOT@
+// filled in and bundles it with the repository's rolldown. Every import is the repository's own file,
+// unchanged, except that build.mjs redirects src/physics/sim/forces.ts to forces-wrap.ts (a recorder around
+// the same function; see that file).
+export { groundPositionEci, eciToLatLon, enuFrame, gmst, julianDate, sunDirectionEci, sunRightAscension, elementsFromState, propagateKepler } from '@ROOT@/src/physics/orbital';
+export { MU_EARTH, R_EARTH, J2_EARTH, OMEGA_EARTH, P0, G0 } from '@ROOT@/src/physics/constants';
+export { geodetic as physicsGeodetic } from '@ROOT@/src/physics/geodesy';
+export { geodeticFromEcef, ecefFromGeodetic, ellipsoidNormal } from '@ROOT@/src/astro/base/geodesy';
+export { geodeticToEcef as applicationsGeodeticToEcef } from '@ROOT@/src/orbit/applications';
+export { biasPrecessionNutation, gmst1982, greenwichSiderealTime, matVec } from '@ROOT@/src/astro/base/frames';
+export { jd2, utcToTt, utcToUt1 } from '@ROOT@/src/astro/base/time';
+export { sunState } from '@ROOT@/src/astro/base/sun-moon';
+export { meanSunRightAscension } from '@ROOT@/src/orbit/kepler';
+export { atmosphere } from '@ROOT@/src/physics/atmosphere';
+export { airDensity } from '@ROOT@/src/astro/propagate/density';
+export { ECSS_LEVELS } from '@ROOT@/src/astro/propagate/activity';
+export { gravity, gravityJ2 } from '@ROOT@/src/physics/gravity';
+export { SITES } from '@ROOT@/src/data/sites';
+export { VEHICLES } from '@ROOT@/src/data/vehicles';
+export { ENGINE_PARTS } from '@ROOT@/src/data/parts';
+export { engineThrust, engineThrustSL } from '@ROOT@/src/physics/vehicle';
+export { allCases, caseKey, flyCase, LAUNCH_TIME } from '@ROOT@/tests/fleet-harness';
+export { Simulation } from '@ROOT@/src/physics/simulation';
+export { FingerprintSampler } from '@ROOT@/tests/flex-golden-harness';
+export { REC } from './forces-wrap';

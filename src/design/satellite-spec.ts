@@ -17,7 +17,7 @@
  * (src/orbit/satellite-cores.ts); the satellite model converts, in one place.
  *
  * DOM-free, and free of the propagator: src/design must not import
- * src/physics/propagator/* (tests/propagator.test.ts), not even a type, so
+ * src/astro/propagate/* (tests/propagator.test.ts), not even a type, so
  * the drag area reaches P07 through `HandoffSpacecraft` (src/orbit/handoff.ts).
  */
 import type { SatelliteKind } from '../types';
@@ -195,7 +195,7 @@ export interface SatelliteTemplate {
 /**
  * G. The drag area P07 flies (src/design/satellite-area.ts, track A4; map
  * §2.2 G). It imports src/orbit/reentry.ts only. Validation: the NAPA-2 6U
- * template reproduces B = 0.0134 m²/kg and the +8.0 % lifetime within 25 %
+ * template reproduces B = 0.0134 m²/kg and the +18.4 % lifetime within 25 %
  * (docs/VALIDATION.md), and TU Delft p. 138's drag force, 142 µN, within 1 µN.
  */
 export interface SatelliteAreaCore {

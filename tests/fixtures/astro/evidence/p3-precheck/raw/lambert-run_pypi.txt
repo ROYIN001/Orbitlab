@@ -1,0 +1,76 @@
+{
+ "lamberthub": "1.0.0",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "numba": "0.68.1",
+ "llvmlite": "0.50.0",
+ "python": "3.13.18",
+ "pykep": "3.1.0 (core extension loaded directly; package import fails)",
+ "heyoka": "7.11.0 (pykep pins 7.10.1, not on PyPI)",
+ "pykep_package_import": "FAILED: ImportError('generic_type: type \"el_type\" is already registered!')",
+ "lamberthub_solvers": [
+  "gauss1809",
+  "battin1984",
+  "gooding1990",
+  "avanzini2008",
+  "arora2013",
+  "vallado2013",
+  "izzo2015"
+ ],
+ "lamberthub_signatures": {
+  "gauss1809": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=250, atol=1e-05, rtol=1e-07, full_output=False)",
+  "battin1984": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=35, atol=1e-05, rtol=1e-07, full_output=False)",
+  "gooding1990": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=35, atol=1e-05, rtol=1e-07, full_output=False)",
+  "avanzini2008": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=35, atol=1e-05, rtol=1e-07, full_output=False)",
+  "arora2013": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=35, atol=1e-05, rtol=1e-07, full_output=False)",
+  "vallado2013": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=100, atol=1e-05, rtol=1e-07, full_output=False)",
+  "izzo2015": "(mu, r1, r2, tof, M=0, prograde=True, low_path=True, maxiter=35, atol=1e-05, rtol=1e-07)"
+ }
+}
+{
+ "dt=0": {
+  "gooding1990": {
+   "exception": "ValueError",
+   "message": "Time of flight must be positive!"
+  },
+  "izzo2015": {
+   "exception": "ZeroDivisionError",
+   "message": "division by zero"
+  },
+  "pykep": {
+   "exception": "ValueError",
+   "message": "lambert_problem: Time of flight is negative!"
+  }
+ },
+ "dt=-100": {
+  "gooding1990": {
+   "exception": "ValueError",
+   "message": "Time of flight must be positive!"
+  },
+  "izzo2015": {
+   "exception": "ValueError",
+   "message": "No feasible solution, try lower M!"
+  },
+  "pykep": {
+   "exception": "ValueError",
+   "message": "lambert_problem: Time of flight is negative!"
+  }
+ },
+ "r1==r2, dt=5000": {
+  "gooding1990": {
+   "exception": "ValueError",
+   "message": "Initial and final position vectors cannot be equal!"
+  },
+  "izzo2015": {
+   "exception": "AssertionError",
+   "message": ""
+  },
+  "pykep": {
+   "v1": [
+    NaN,
+    NaN,
+    NaN
+   ]
+  }
+ }
+}

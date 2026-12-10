@@ -122,11 +122,14 @@ describe('a design criterion held to its record', () => {
   const g = (value: number | null, state: 'pass' | 'fail' = 'pass') => ({ id: 'c', state, value });
 
   it('keeps the design engine tolerances of the table in recheck.ts (fixed 2026-10-01)', () => {
+    // one row changed on 2026-12-04, on the owner's signature (docs/development/reports/PA-P-rerecord-2.md, section 6,
+    // item 6): sat.dvMargin is its own kind, `drag`, at 1e-4 relative, where it was a closed form at 1e-9
     expect(DESIGN_ENGINE_TOLERANCE).toEqual({
-      closed: { rel: 1e-9, abs: 1e-12 }, eclipse: { abs: 2e-4 }, revisit: { abs: 1e-7 }, contact: { rel: 1e-6, abs: 1e-12 }, lifetime: { rel: 1e-3 }, flag: { abs: 0 },
+      closed: { rel: 1e-9, abs: 1e-12 }, drag: { rel: 1e-4, abs: 1e-12 }, eclipse: { abs: 2e-4 }, revisit: { abs: 1e-7 }, contact: { rel: 1e-6, abs: 1e-12 }, lifetime: { rel: 1e-3 }, flag: { abs: 0 },
     });
     expect(designTolerance('sat.powerMargin', 12, 12.5)).toBeCloseTo(12.5e-9, 20);
     expect(designTolerance('sat.dvMargin', 0, 0)).toBe(1e-12);
+    expect(designTolerance('sat.dvMargin', 31.9, 33.2)).toBeCloseTo(33.2e-4, 15);
     expect(designTolerance('sat.eclipseMax', 35, 35)).toBe(2e-4);
     expect(designTolerance('sat.lifetime', 6.8, 6.8)).toBeCloseTo(6.8e-3, 15);
     expect(designTolerance('sat.disposal25y', 1, 1)).toBe(0);

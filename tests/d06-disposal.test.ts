@@ -33,7 +33,7 @@
  *   value **plus its 10 m/s reading error**, the mean-element lifetime at
  *   ECSS's moderate level must be **at most 25 years**. Hull gives neither
  *   C_D, inclination nor year ("depending on … launch year"): C_D 2.2 (the
- *   free-molecular value src/physics/propagator/spacecraft.ts uses), 55°
+ *   free-molecular value src/orbit/spacecraft.ts uses), 55°
  *   (FireSat II's orbit in the same chapter, §30.6.1), 2026-01-01.
  * - **V-V3**, IADC Space Debris Mitigation Guidelines, IADC-02-01 Rev. 4,
  *   §5.3.1.1, doc p. 13, as UN A/AC.105/C.1/2025/CRP.9
@@ -71,7 +71,17 @@
  *   probe: on eccentric orbits (e 0.014 to 0.73) the make-up is the drag's
  *   impulse, the mean along-track deceleration times the year, **within 1 %**
  *   (the probe found 0.44–0.54 % under; the circle's speed the function took
- *   before gave 1 % to 150 % over).
+ *   before gave 1 % to 150 % over). REFERENCE REWRITTEN 2026-12-04 (PA-P, the
+ *   mean-element fix of the S20 audit follow-up; the owner's signature of
+ *   docs/development/reports/PA-P-rerecord-2.md, rows 32 and 33): the function
+ *   now takes the air where the orbit is under J2, not on the mean ellipse, so
+ *   both tests' own sums take each sampled point at its radius moved along
+ *   itself by the first-order short-period term (`radiusShortPeriod`; on the
+ *   equatorial circle that is −(3/2)·J2·R²/a, 9.6 km lower, held here to the
+ *   closed form). The velocity, the weights and the bounds (1e-4 and 1 %) are
+ *   unchanged. Against the sums on the mean ellipse the function is now
+ *   16.0 % over on the circle and 7.4 to 16.0 % over on the four eccentric
+ *   orbits; against the moved sums −6.7e-8 and −0.44 to −0.53 %.
  *
  * Source defects recorded, not tuned away: Hull (p. 10) gives C_R "typically
  * 1 – 2 kg/m²"; C_R has no unit, and IADC gives 1.2 to 1.5.
@@ -85,11 +95,10 @@ import { deltaVAvailable, type Craft } from '../src/orbit/budget';
 import { deorbit, hohmannDv, isPlan } from '../src/orbit/maneuvers';
 import type { Orbit } from '../src/orbit/kepler';
 import { SATELLITES } from '../src/data/satellites';
-import { DEG, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
-import { propagate } from '../src/physics/propagator/propagate';
-import { airDensity } from '../src/physics/propagator/density';
-import { ALL_FORCES } from '../src/physics/propagator/forces';
-import { ECSS_LEVELS } from '../src/physics/propagator/activity';
+import { DEG, J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
+import { ALL_FORCES, ECSS_LEVELS, airDensity, propagate } from '../src/astro/propagate';
+import { radiusShortPeriod } from '../src/astro/propagate/short-period';
+import { jd2 } from '../src/astro/base/time';
 
 const KM = 1000;
 /** 2026-01-01 00:00 UTC */
@@ -147,8 +156,8 @@ describe('V-V2b: lowered to re-enter within 25 years (Hull, Fig. 30.2-1, through
     // the perigee of the ellipse with that speed at r: v² r (r + rp) = 2 μ rp
     const rp = (vApogee * vApogee * r * r) / (2 * MU_EARTH - vApogee * vApogee * r);
     expect(perigeeLowerDv(hKm * KM, rp - R_EARTH)).toBeCloseTo(dv, 6);
-    const res = propagate([r, 0, 0], [0, vApogee * Math.cos(inclination), vApogee * Math.sin(inclination)], JD, {
-      method: 'mean', duration: 25 * YEAR, forces: { ...ALL_FORCES, activity: ECSS_LEVELS.moderate },
+    const res = propagate([r, 0, 0], [0, vApogee * Math.cos(inclination), vApogee * Math.sin(inclination)], jd2(JD), {
+      method: 'mean', state: 'osculating', duration: 25 * YEAR, forces: { ...ALL_FORCES, activity: ECSS_LEVELS.moderate },
       spacecraft: { mass: 100, area: 1, cd: 2.2, cr: 1.3 },
     });
     expect(res.lifetime, `perigee ${((rp - R_EARTH) / KM).toFixed(0)} km`).not.toBeNull();
@@ -246,11 +255,20 @@ describe('drag make-up', () => {
   it('is the mean drag deceleration round an equatorial circle, times a year', () => {
     const a = R_EARTH + 500 * KM, v = Math.sqrt(MU_EARTH / a);
     const o: Orbit = { a, e: 0, i: 0, raan: 0, argp: 0, m0: 0, jd0: JD };
+    const el = { a, e: 0, i: 0, raan: 0, argp: 0, M: 0 };
+    // Under J2 the orbit of these mean elements is not on the mean circle: each point is taken at its radius moved
+    // by the first-order short-period term (PA-P; header). On an equatorial circle the term is the same all the way
+    // round, −(3/2)·J2·R²/a (Brouwer 1959, section 9, at e = 0 and i = 0), 9.6 km at 500 km: held to that within 1 m
+    const lower = -1.5 * J2_EARTH * R_EARTH * R_EARTH / a;
+    expect(lower / KM).toBeCloseTo(-9.6, 1);
     const N = 720;
     let sum = 0;
     for (let k = 0; k < N; k++) {
       const th = (2 * Math.PI * (k + 0.5)) / N;
-      const rho = airDensity([a * Math.cos(th), a * Math.sin(th), 0], JD, ECSS_LEVELS.moderate);
+      const dr = radiusShortPeriod(el, th);
+      expect(Math.abs(dr - lower)).toBeLessThan(1);
+      const s = (a + dr) / a;
+      const rho = airDensity([a * s * Math.cos(th), a * s * Math.sin(th), 0], jd2(JD), ECSS_LEVELS.moderate);
       sum += dragForce(rho, sc.cd, sc.area, v - OMEGA_EARTH * a) / sc.mass;
     }
     const expected = (sum / N) * YEAR;
@@ -261,10 +279,14 @@ describe('drag make-up', () => {
   // gave the eccentric orbits below 11 % and 150 % more than the drag's impulse (v_p/v). The perigee
   // speed the function now takes came out 0.44–0.54 % under it (the burn at perigee buys a little more
   // than the drag spread about it takes); the bound, 1 %, was set after that probe.
+  // Since PA-P (header) the air is taken where the orbit is under J2: the sum below moves each sampled point along
+  // itself by the short-period radius term, with the velocity and the weights as before; the function is then 0.44,
+  // 0.48, 0.46 and 0.53 % under it (PA-P-rerecord-2.md, row 33), and the bound stays 1 %.
   it('on an eccentric orbit is the drag\'s own impulse: the burn at perigee', () => {
     for (const [hp, ha] of [[400, 600], [300, 2000], [250, 10000], [300, 35786]]) {
       const a = R_EARTH + ((hp + ha) * KM) / 2, e = ((ha - hp) * KM) / (2 * a);
       const o: Orbit = { a, e, i: 0, raan: 0, argp: 0, m0: 0, jd0: JD };
+      const el = { a, e, i: 0, raan: 0, argp: 0, M: 0 };
       // the mean along-track drag deceleration, sampled evenly in time (mean anomaly)
       const N = 20_000;
       let sum = 0;
@@ -278,7 +300,10 @@ describe('drag make-up', () => {
         const v = Math.hypot(vRad, vTan);
         // the air turns with the Earth: it takes ω·r off the transverse speed
         const vr = Math.hypot(vRad, vTan - OMEGA_EARTH * r), along = (vRad * vRad + vTan * (vTan - OMEGA_EARTH * r)) / v;
-        sum += (0.5 * airDensity(pos, JD, ECSS_LEVELS.moderate) * sc.cd * (sc.area / sc.mass) * vr * along);
+        // the place the air is read at: the point moved along its radius to where the orbit is under J2
+        const s = (r + radiusShortPeriod(el, E)) / r;
+        const where: [number, number, number] = [pos[0] * s, pos[1] * s, 0];
+        sum += (0.5 * airDensity(where, jd2(JD), ECSS_LEVELS.moderate) * sc.cd * (sc.area / sc.mass) * vr * along);
       }
       const impulse = (sum / N) * YEAR;
       expect(Math.abs(dragMakeupPerYear(o, sc, ECSS_LEVELS.moderate) / impulse - 1), `perigee ${hp} km, apogee ${ha} km`).toBeLessThan(0.01);

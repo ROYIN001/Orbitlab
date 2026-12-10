@@ -8,8 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { EscapeFlight, VOSTOK_CAPSULE, capsuleConfiguration, pairConfiguration, retroDeltaV, retroDirection, retroPropellantGone,
   type DescentCapsule, type EscapeEvent, type EscapeRelease } from '../src/physics/rigid/escape';
-import { geodetic, geodeticHeight, WGS84_A, WGS84_F } from '../src/physics/geodesy';
-import { geodetic as densityGeodetic } from '../src/physics/propagator/density';
+import { geodeticHeight, WGS84_A, WGS84_F } from '../src/physics/geodesy';
 import { gravityJ2 } from '../src/physics/gravity';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { quatFromAxisAngle } from '../src/physics/rigid/math';
@@ -59,9 +58,8 @@ function coast(s: RigidState, until: number): { r: Vec3; v: Vec3 } {
 }
 
 describe('the WGS-84 datum', () => {
-  it('is shared with the long-term propagator', () => {
-    expect(densityGeodetic).toBe(geodetic);
-  });
+  // Retired in W-O: "is shared with the long-term propagator" held the old density's `geodetic` to the flight's;
+  // the new density reads the base's `geodeticFromEcef` (src/astro/base/geodesy.ts), not the flight's.
   it('puts the ellipsoid on the equator at the sphere and 21.4 km under it at the poles', () => {
     expect(geodeticHeight(v3(WGS84_A, 0, 0))).toBeCloseTo(0, 6);
     expect(geodeticHeight(v3(0, 0, WGS84_A * (1 - WGS84_F)))).toBeCloseTo(0, 6);

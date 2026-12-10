@@ -1,0 +1,311 @@
+==================== orekit.IodLambert
+  N0/ok                              slots 176  answered 172  null   2  exc   0  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 1.027e-03 m/s at ('A096', 'short|0|None') ; >1e-6: 15, >1e-3: 2, >1: 0
+      worst Kepler |r(dt)-r2| = 2.584e+01 m at ('A094', 'short|0|None') ; >1e-3 m: 33, >1 m: 5, >1 km: 0 ; worst |v(dt)-v2| = 0.000e+00 m/s
+         audit       slots 108 answered 108 worst dv1 1.03e-03 worst dr 2.58e+01
+         general     slots  16 answered  16 worst dv1 2.16e-11 worst dr 4.66e-05
+         inclined    slots  12 answered  12 worst dv1 1.48e-11 worst dr 5.28e-05
+         n0-special  slots  10 answered   8 worst dv1 1.36e-05 worst dr 7.42e-02
+         near0-360   slots   6 answered   6 worst dv1 1.59e-11 worst dr 7.35e-05
+         near180     slots   8 answered   6 worst dv1 6.84e-09 worst dr 6.77e-04
+         tmin-edge   slots  16 answered  16 worst dv1 1.07e-11 worst dr 6.32e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N>=1/none                          slots 154  answered   0  null  76  exc   0  nan   1  unavailable  77  missing 0
+  N>=1/ok                            slots 254  answered 119  null   0  exc   0  nan  14  unavailable 121  missing 0
+      worst |v1 - mp| = 4.002e-07 m/s at ('B052', 'short|3|right') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 5.302e-03 m at ('B062', 'short|1|right') ; >1e-3 m: 3, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 0.000e+00 m/s
+         general     slots  48 answered  24 worst dv1 1.95e-11 worst dr 3.77e-05
+         inclined    slots  72 answered  36 worst dv1 1.63e-11 worst dr 1.67e-05
+         n0-special  slots   6 answered   3 worst dv1 1.69e-11 worst dr 5.30e-03
+         near0-360   slots  36 answered  18 worst dv1 1.04e-11 worst dr 3.03e-05
+         near180     slots  48 answered  18 worst dv1 6.83e-09 worst dr 4.98e-04
+         tmin-edge   slots  44 answered  20 worst dv1 4.00e-07 worst dr 9.14e-06
+==================== orekit.LambertSolver
+  N0/ok                              slots 176  answered 172  null   2  exc   0  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 1.027e-03 m/s at ('A096', 'short|0|None') ; >1e-6: 15, >1e-3: 2, >1: 0
+      worst Kepler |r(dt)-r2| = 2.584e+01 m at ('A094', 'short|0|None') ; >1e-3 m: 33, >1 m: 5, >1 km: 0 ; worst |v(dt)-v2| = 4.004e-03 m/s
+         audit       slots 108 answered 108 worst dv1 1.03e-03 worst dr 2.58e+01
+         general     slots  16 answered  16 worst dv1 2.16e-11 worst dr 4.66e-05
+         inclined    slots  12 answered  12 worst dv1 1.48e-11 worst dr 5.28e-05
+         n0-special  slots  10 answered   8 worst dv1 1.36e-05 worst dr 7.42e-02
+         near0-360   slots   6 answered   6 worst dv1 1.59e-11 worst dr 7.35e-05
+         near180     slots   8 answered   6 worst dv1 6.84e-09 worst dr 6.77e-04
+         tmin-edge   slots  16 answered  16 worst dv1 1.07e-11 worst dr 6.32e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N>=1/none                          slots 154  answered   0  null  76  exc   0  nan   1  unavailable  77  missing 0
+  N>=1/ok                            slots 254  answered 119  null   0  exc   0  nan  14  unavailable 121  missing 0
+      worst |v1 - mp| = 4.002e-07 m/s at ('B052', 'short|3|right') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 5.302e-03 m at ('B062', 'short|1|right') ; >1e-3 m: 3, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 1.870e-07 m/s
+         general     slots  48 answered  24 worst dv1 1.95e-11 worst dr 3.77e-05
+         inclined    slots  72 answered  36 worst dv1 1.63e-11 worst dr 1.67e-05
+         n0-special  slots   6 answered   3 worst dv1 1.69e-11 worst dr 5.30e-03
+         near0-360   slots  36 answered  18 worst dv1 1.04e-11 worst dr 3.03e-05
+         near180     slots  48 answered  18 worst dv1 6.83e-09 worst dr 4.98e-04
+         tmin-edge   slots  44 answered  20 worst dv1 4.00e-07 worst dr 9.14e-06
+==================== lh.izzo2015.default
+  N0/ok                              slots 176  answered 174  null   0  exc   0  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 1.027e-03 m/s at ('A096', 'short|0|None') ; >1e-6: 17, >1e-3: 2, >1: 0
+      worst Kepler |r(dt)-r2| = 1.238e-01 m at ('A107', 'long|0|None') ; >1e-3 m: 15, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 4.019e-03 m/s
+         audit       slots 108 answered 108 worst dv1 1.03e-03 worst dr 1.24e-01
+         general     slots  16 answered  16 worst dv1 1.17e-11 worst dr 1.14e-05
+         inclined    slots  12 answered  12 worst dv1 8.88e-12 worst dr 8.70e-06
+         n0-special  slots  10 answered  10 worst dv1 2.79e-09 worst dr 1.68e-04
+         near0-360   slots   6 answered   6 worst dv1 1.64e-07 worst dr 8.14e-04
+         near180     slots   8 answered   6 worst dv1 2.01e-09 worst dr 2.78e-05
+         tmin-edge   slots  16 answered  16 worst dv1 5.31e-12 worst dr 3.18e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N>=1/none                          slots 154  answered   0  null   0  exc 154  nan   0  unavailable   0  missing 0
+      154 x ValueError: No feasible solution, try lower M!
+  N>=1/ok                            slots 254  answered 232  null   0  exc  10  nan  12  unavailable   0  missing 0
+      worst |v1 - mp| = 1.639e-07 m/s at ('B037', 'short|1|right') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 9.618e-04 m at ('B062', 'short|1|right') ; >1e-3 m: 0, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 7.067e-08 m/s
+         general     slots  48 answered  48 worst dv1 1.24e-11 worst dr 1.23e-05
+         inclined    slots  72 answered  72 worst dv1 7.55e-12 worst dr 4.99e-06
+         n0-special  slots   6 answered   6 worst dv1 8.82e-12 worst dr 9.62e-04
+         near0-360   slots  36 answered  36 worst dv1 1.64e-07 worst dr 8.14e-04
+         near180     slots  48 answered  36 worst dv1 2.01e-09 worst dr 2.88e-05
+         tmin-edge   slots  44 answered  34 worst dv1 4.90e-10 worst dr 4.00e-06
+       10 x ValueError: No feasible solution, try lower M!
+==================== lh.izzo2015.tight
+  N0/ok                              slots 176  answered 174  null   0  exc   0  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 1.027e-03 m/s at ('A096', 'short|0|None') ; >1e-6: 17, >1e-3: 2, >1: 0
+      worst Kepler |r(dt)-r2| = 1.238e-01 m at ('A107', 'long|0|None') ; >1e-3 m: 15, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 4.019e-03 m/s
+         audit       slots 108 answered 108 worst dv1 1.03e-03 worst dr 1.24e-01
+         general     slots  16 answered  16 worst dv1 1.08e-11 worst dr 1.42e-05
+         inclined    slots  12 answered  12 worst dv1 7.14e-12 worst dr 8.70e-06
+         n0-special  slots  10 answered  10 worst dv1 2.79e-09 worst dr 1.68e-04
+         near0-360   slots   6 answered   6 worst dv1 1.64e-07 worst dr 8.14e-04
+         near180     slots   8 answered   6 worst dv1 2.01e-09 worst dr 2.78e-05
+         tmin-edge   slots  16 answered  16 worst dv1 5.31e-12 worst dr 3.18e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N>=1/none                          slots 154  answered   0  null   0  exc 154  nan   0  unavailable   0  missing 0
+      154 x ValueError: No feasible solution, try lower M!
+  N>=1/ok                            slots 254  answered 232  null   0  exc  10  nan  12  unavailable   0  missing 0
+      worst |v1 - mp| = 1.639e-07 m/s at ('B037', 'short|1|right') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 1.466e-03 m at ('B062', 'short|2|right') ; >1e-3 m: 2, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 7.890e-08 m/s
+         general     slots  48 answered  48 worst dv1 1.24e-11 worst dr 1.23e-05
+         inclined    slots  72 answered  72 worst dv1 7.55e-12 worst dr 4.99e-06
+         n0-special  slots   6 answered   6 worst dv1 1.01e-11 worst dr 1.47e-03
+         near0-360   slots  36 answered  36 worst dv1 1.64e-07 worst dr 8.14e-04
+         near180     slots  48 answered  36 worst dv1 2.01e-09 worst dr 2.88e-05
+         tmin-edge   slots  44 answered  34 worst dv1 4.52e-10 worst dr 4.00e-06
+       10 x ValueError: No feasible solution, try lower M!
+==================== lh.gooding1990.default
+  N0/ok                              slots 176  answered 174  null   0  exc   0  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 6.433e-04 m/s at ('A023', 'long|0|None') ; >1e-6: 26, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 1.886e-02 m at ('A107', 'long|0|None') ; >1e-3 m: 27, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 5.877e-04 m/s
+         audit       slots 108 answered 108 worst dv1 6.43e-04 worst dr 1.89e-02
+         general     slots  16 answered  16 worst dv1 4.17e-12 worst dr 1.91e-05
+         inclined    slots  12 answered  12 worst dv1 4.72e-12 worst dr 1.15e-05
+         n0-special  slots  10 answered  10 worst dv1 4.27e-10 worst dr 1.26e-04
+         near0-360   slots   6 answered   6 worst dv1 5.51e-09 worst dr 3.29e-05
+         near180     slots   8 answered   6 worst dv1 3.21e-10 worst dr 5.65e-06
+         tmin-edge   slots  16 answered  16 worst dv1 4.64e-12 worst dr 4.62e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N>=1/none                          slots 154  answered   0  null   0  exc 154  nan   0  unavailable   0  missing 0
+      154 x ValueError: No feasible solution, try lower M!
+  N>=1/ok                            slots 254  answered 240  null   0  exc   2  nan  12  unavailable   0  missing 0
+      worst |v1 - mp| = 5.116e-07 m/s at ('B048', 'short|2|right') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 1.288e-03 m at ('B062', 'short|1|left') ; >1e-3 m: 1, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 6.928e-08 m/s
+         general     slots  48 answered  48 worst dv1 1.15e-11 worst dr 1.28e-05
+         inclined    slots  72 answered  72 worst dv1 1.06e-11 worst dr 1.58e-05
+         n0-special  slots   6 answered   6 worst dv1 5.71e-12 worst dr 1.29e-03
+         near0-360   slots  36 answered  36 worst dv1 5.49e-09 worst dr 2.99e-05
+         near180     slots  48 answered  36 worst dv1 3.23e-10 worst dr 1.23e-05
+         tmin-edge   slots  44 answered  42 worst dv1 5.12e-07 worst dr 2.99e-06
+        2 x ValueError: No feasible solution, try lower M!
+==================== lh.gooding1990.tight
+  N0/ok                              slots 176  answered 174  null   0  exc   0  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 6.433e-04 m/s at ('A023', 'long|0|None') ; >1e-6: 26, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 1.886e-02 m at ('A107', 'long|0|None') ; >1e-3 m: 27, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 5.877e-04 m/s
+         audit       slots 108 answered 108 worst dv1 6.43e-04 worst dr 1.89e-02
+         general     slots  16 answered  16 worst dv1 4.17e-12 worst dr 1.91e-05
+         inclined    slots  12 answered  12 worst dv1 4.72e-12 worst dr 1.15e-05
+         n0-special  slots  10 answered  10 worst dv1 4.27e-10 worst dr 1.26e-04
+         near0-360   slots   6 answered   6 worst dv1 5.51e-09 worst dr 3.29e-05
+         near180     slots   8 answered   6 worst dv1 3.21e-10 worst dr 5.65e-06
+         tmin-edge   slots  16 answered  16 worst dv1 4.64e-12 worst dr 4.62e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N>=1/none                          slots 154  answered   0  null   0  exc 154  nan   0  unavailable   0  missing 0
+      154 x ValueError: No feasible solution, try lower M!
+  N>=1/ok                            slots 254  answered 242  null   0  exc   0  nan  12  unavailable   0  missing 0
+      worst |v1 - mp| = 5.144e-07 m/s at ('B048', 'short|2|left') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 1.288e-03 m at ('B062', 'short|1|left') ; >1e-3 m: 1, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 6.928e-08 m/s
+         general     slots  48 answered  48 worst dv1 9.52e-12 worst dr 1.28e-05
+         inclined    slots  72 answered  72 worst dv1 1.02e-11 worst dr 1.44e-05
+         n0-special  slots   6 answered   6 worst dv1 5.71e-12 worst dr 1.29e-03
+         near0-360   slots  36 answered  36 worst dv1 5.49e-09 worst dr 2.99e-05
+         near180     slots  48 answered  36 worst dv1 3.23e-10 worst dr 1.23e-05
+         tmin-edge   slots  44 answered  44 worst dv1 5.14e-07 worst dr 2.99e-06
+==================== pykep
+  N0/ok                              slots 176  answered 173  null   0  exc   0  nan   3  unavailable   0  missing 0
+      worst |v1 - mp| = 1.027e-03 m/s at ('A096', 'short|0|None') ; >1e-6: 24, >1e-3: 2, >1: 0
+      worst Kepler |r(dt)-r2| = 1.242e-01 m at ('A107', 'long|0|None') ; >1e-3 m: 30, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 4.019e-03 m/s
+         audit       slots 108 answered 108 worst dv1 1.03e-03 worst dr 1.24e-01
+         general     slots  16 answered  16 worst dv1 9.07e-12 worst dr 1.27e-05
+         inclined    slots  12 answered  12 worst dv1 5.57e-12 worst dr 1.43e-05
+         n0-special  slots  10 answered   9 worst dv1 2.80e-09 worst dr 9.91e-04
+         near0-360   slots   6 answered   6 worst dv1 6.39e-07 worst dr 3.16e-03
+         near180     slots   8 answered   6 worst dv1 2.01e-09 worst dr 1.92e-05
+         tmin-edge   slots  16 answered  16 worst dv1 1.03e-11 worst dr 3.48e-06
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   0  nan   6  unavailable   0  missing 0
+  N>=1/none                          slots 154  answered   0  null 154  exc   0  nan   0  unavailable   0  missing 0
+  N>=1/ok                            slots 254  answered 242  null   0  exc   0  nan  12  unavailable   0  missing 0
+      worst |v1 - mp| = 6.370e-07 m/s at ('B037', 'short|1|right') ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 3.164e-03 m at ('B039', 'long|1|left') ; >1e-3 m: 12, >1 m: 0, >1 km: 0 ; worst |v(dt)-v2| = 2.746e-07 m/s
+         general     slots  48 answered  48 worst dv1 1.03e-11 worst dr 1.51e-05
+         inclined    slots  72 answered  72 worst dv1 6.16e-12 worst dr 8.15e-06
+         n0-special  slots   6 answered   6 worst dv1 4.21e-11 worst dr 5.11e-04
+         near0-360   slots  36 answered  36 worst dv1 6.37e-07 worst dr 3.16e-03
+         near180     slots  48 answered  36 worst dv1 2.01e-09 worst dr 2.23e-05
+         tmin-edge   slots  44 answered  44 worst dv1 2.54e-07 worst dr 5.23e-06
+==================== lh.vallado2013.default
+  N0/ok                              slots 176  answered 148  null   0  exc  28  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 1.328e+03 m/s at ('A099', 'long|0|None') ; >1e-6: 143, >1e-3: 26, >1: 10
+      worst Kepler |r(dt)-r2| = 1.210e+10 m at ('A106', 'short|0|None') ; >1e-3 m: 147, >1 m: 119, >1 km: 22 ; worst |v(dt)-v2| = 1.453e+04 m/s
+         audit       slots 108 answered  84 worst dv1 1.33e+03 worst dr 1.21e+10
+         general     slots  16 answered  16 worst dv1 1.28e-04 worst dr 6.27e+01
+         inclined    slots  12 answered  12 worst dv1 4.08e-05 worst dr 1.08e+02
+         n0-special  slots  10 answered   8 worst dv1 1.02e-03 worst dr 8.01e+02
+         near0-360   slots   6 answered   6 worst dv1 7.67e-06 worst dr 3.56e+01
+         near180     slots   8 answered   6 worst dv1 1.63e-05 worst dr 2.59e+01
+         tmin-edge   slots  16 answered  16 worst dv1 7.32e-05 worst dr 3.63e+01
+       14 x ValueError: Exceeded maximum number of iterations!
+       14 x RuntimeError: Cannot compute orbit, phase angle is 180 degrees
+  N0/rectilinear                     slots   6  answered   6  null   0  exc   0  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 1.983e-04 m/s at ('A000', 'short|0|None') ; >1e-6: 6, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 2.249e+03 m at ('A010', 'short|0|None') ; >1e-3 m: 6, >1 m: 4, >1 km: 1 ; worst |v(dt)-v2| = 1.694e+00 m/s
+         audit       slots   6 answered   6 worst dv1 1.98e-04 worst dr 2.25e+03
+  N0/rectilinear-through-centre      slots   6  answered   6  null   0  exc   0  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 2.348e+05 m/s at ('A001', 'long|0|None') ; >1e-6: 6, >1e-3: 6, >1: 6
+      worst Kepler |r(dt)-r2| = 2.249e+03 m at ('A011', 'long|0|None') ; >1e-3 m: 6, >1 m: 4, >1 km: 1 ; worst |v(dt)-v2| = 1.694e+00 m/s
+         audit       slots   6 answered   6 worst dv1 2.35e+05 worst dr 2.25e+03
+  N>=1/none                          slots 154  answered 142  null   0  exc  12  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 0.000e+00 m/s at None ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 2.731e+01 m at ('B053', 'short|3|left') ; >1e-3 m: 136, >1 m: 102, >1 km: 0 ; worst |v(dt)-v2| = 1.842e-03 m/s
+         general     slots  48 answered  48 worst dv1 0.00e+00 worst dr 8.03e+00
+         n0-special  slots  54 answered  42 worst dv1 0.00e+00 worst dr 2.44e+00
+         tmin-edge   slots  52 answered  52 worst dv1 0.00e+00 worst dr 2.73e+01
+       12 x ValueError: Exceeded maximum number of iterations!
+  N>=1/ok                            slots 254  answered 242  null   0  exc  12  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 7.323e+03 m/s at ('B023', 'short|1|right') ; >1e-6: 242, >1e-3: 242, >1: 242
+      worst Kepler |r(dt)-r2| = 8.006e+02 m at ('B062', 'short|1|left') ; >1e-3 m: 242, >1 m: 240, >1 km: 0 ; worst |v(dt)-v2| = 8.888e-02 m/s
+         general     slots  48 answered  48 worst dv1 6.05e+03 worst dr 6.27e+01
+         inclined    slots  72 answered  72 worst dv1 7.32e+03 worst dr 1.08e+02
+         n0-special  slots   6 answered   6 worst dv1 8.77e+02 worst dr 8.01e+02
+         near0-360   slots  36 answered  36 worst dv1 3.82e+02 worst dr 3.56e+01
+         near180     slots  48 answered  36 worst dv1 6.60e+03 worst dr 2.59e+01
+         tmin-edge   slots  44 answered  44 worst dv1 5.51e+03 worst dr 3.63e+01
+       12 x RuntimeError: Cannot compute orbit, phase angle is 180 degrees
+==================== lh.battin1984.default
+  N0/ok                              slots 176  answered 150  null   0  exc   0  nan  26  unavailable   0  missing 0
+      worst |v1 - mp| = 2.044e+02 m/s at ('A025', 'long|0|None') ; >1e-6: 150, >1e-3: 150, >1: 131
+      worst Kepler |r(dt)-r2| = 1.197e+08 m at ('A059', 'long|0|None') ; >1e-3 m: 150, >1 m: 150, >1 km: 142 ; worst |v(dt)-v2| = 1.359e+04 m/s
+         audit       slots 108 answered  84 worst dv1 2.04e+02 worst dr 1.20e+08
+         general     slots  16 answered  16 worst dv1 1.16e+01 worst dr 7.34e+06
+         inclined    slots  12 answered  12 worst dv1 5.96e+00 worst dr 1.55e+07
+         n0-special  slots  10 answered  10 worst dv1 4.13e+01 worst dr 9.09e+07
+         near0-360   slots   6 answered   6 worst dv1 1.65e+00 worst dr 7.26e+06
+         near180     slots   8 answered   6 worst dv1 5.17e+00 worst dr 7.32e+06
+         tmin-edge   slots  16 answered  16 worst dv1 9.99e+00 worst dr 4.11e+06
+  N0/rectilinear                     slots   6  answered   6  null   0  exc   0  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 1.184e+01 m/s at ('A006', 'short|0|None') ; >1e-6: 6, >1e-3: 6, >1: 4
+      worst Kepler |r(dt)-r2| = 1.155e+08 m at ('A010', 'short|0|None') ; >1e-3 m: 6, >1 m: 6, >1 km: 4 ; worst |v(dt)-v2| = 8.215e+03 m/s
+         audit       slots   6 answered   6 worst dv1 1.18e+01 worst dr 1.16e+08
+  N0/rectilinear-through-centre      slots   6  answered   6  null   0  exc   0  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 2.348e+05 m/s at ('A001', 'long|0|None') ; >1e-6: 6, >1e-3: 6, >1: 6
+      worst Kepler |r(dt)-r2| = 1.155e+08 m at ('A011', 'long|0|None') ; >1e-3 m: 6, >1 m: 6, >1 km: 4 ; worst |v(dt)-v2| = 8.215e+03 m/s
+         audit       slots   6 answered   6 worst dv1 2.35e+05 worst dr 1.16e+08
+  N>=1/none                          slots 154  answered 154  null   0  exc   0  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 0.000e+00 m/s at None ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 4.111e+06 m at ('B053', 'short|3|left') ; >1e-3 m: 154, >1 m: 154, >1 km: 154 ; worst |v(dt)-v2| = 2.530e+02 m/s
+         general     slots  48 answered  48 worst dv1 0.00e+00 worst dr 7.30e+05
+         n0-special  slots  54 answered  54 worst dv1 0.00e+00 worst dr 1.38e+05
+         tmin-edge   slots  52 answered  52 worst dv1 0.00e+00 worst dr 4.11e+06
+  N>=1/ok                            slots 254  answered 242  null   0  exc   0  nan  12  unavailable   0  missing 0
+      worst |v1 - mp| = 7.328e+03 m/s at ('B023', 'short|1|right') ; >1e-6: 242, >1e-3: 242, >1: 242
+      worst Kepler |r(dt)-r2| = 9.094e+07 m at ('B062', 'short|1|left') ; >1e-3 m: 242, >1 m: 242, >1 km: 242 ; worst |v(dt)-v2| = 1.359e+04 m/s
+         general     slots  48 answered  48 worst dv1 6.06e+03 worst dr 7.34e+06
+         inclined    slots  72 answered  72 worst dv1 7.33e+03 worst dr 1.55e+07
+         n0-special  slots   6 answered   6 worst dv1 8.77e+02 worst dr 9.09e+07
+         near0-360   slots  36 answered  36 worst dv1 3.83e+02 worst dr 7.26e+06
+         near180     slots  48 answered  36 worst dv1 6.60e+03 worst dr 7.32e+06
+         tmin-edge   slots  44 answered  44 worst dv1 5.52e+03 worst dr 4.11e+06
+==================== lh.gauss1809.default
+  N0/ok                              slots 176  answered  14  null   0  exc 162  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 2.251e+05 m/s at ('A049', 'long|0|None') ; >1e-6: 14, >1e-3: 14, >1: 6
+      worst Kepler |r(dt)-r2| = 4.356e+07 m at ('B059', 'short|0|None') ; >1e-3 m: 14, >1 m: 10, >1 km: 6 ; worst |v(dt)-v2| = 1.583e+04 m/s
+         audit       slots 108 answered  12 worst dv1 2.25e+05 worst dr 6.22e+05
+         general     slots  16 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+         inclined    slots  12 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+         n0-special  slots  10 answered   2 worst dv1 7.39e+04 worst dr 4.36e+07
+         near0-360   slots   6 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+         near180     slots   8 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+         tmin-edge   slots  16 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+      148 x ValueError: Exceeded maximum number of iterations.
+       14 x ValueError: Transfer angle was found to be 180 degrees!
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N>=1/none                          slots 154  answered  12  null   0  exc 142  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 0.000e+00 m/s at None ; >1e-6: 0, >1e-3: 0, >1: 0
+      worst Kepler |r(dt)-r2| = 4.356e+07 m at ('B059', 'short|1|left') ; >1e-3 m: 12, >1 m: 12, >1 km: 12 ; worst |v(dt)-v2| = 1.583e+04 m/s
+         general     slots  48 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+         n0-special  slots  54 answered  12 worst dv1 0.00e+00 worst dr 4.36e+07
+         tmin-edge   slots  52 answered   0 worst dv1 0.00e+00 worst dr 0.00e+00
+      142 x ValueError: Exceeded maximum number of iterations.
+  N>=1/ok                            slots 254  answered   0  null   0  exc 254  nan   0  unavailable   0  missing 0
+      242 x ValueError: Exceeded maximum number of iterations.
+       12 x ValueError: Transfer angle was found to be 180 degrees!
+==================== lh.avanzini2008.default
+  N0/ok                              slots 176  answered 172  null   0  exc   2  nan   2  unavailable   0  missing 0
+      worst |v1 - mp| = 2.218e+05 m/s at ('A013', 'long|0|None') ; >1e-6: 109, >1e-3: 82, >1: 79
+      worst Kepler |r(dt)-r2| = 9.254e+08 m at ('A034', 'short|0|None') ; >1e-3 m: 138, >1 m: 88, >1 km: 67 ; worst |v(dt)-v2| = 2.371e+04 m/s
+         audit       slots 108 answered 106 worst dv1 2.22e+05 worst dr 9.25e+08
+         general     slots  16 answered  16 worst dv1 2.09e+04 worst dr 7.30e+07
+         inclined    slots  12 answered  12 worst dv1 2.01e-06 worst dr 5.44e+00
+         n0-special  slots  10 answered  10 worst dv1 7.91e+03 worst dr 1.40e+07
+         near0-360   slots   6 answered   6 worst dv1 5.33e+02 worst dr 1.93e+07
+         near180     slots   8 answered   6 worst dv1 2.01e+04 worst dr 1.47e+05
+         tmin-edge   slots  16 answered  16 worst dv1 1.99e+04 worst dr 7.30e+07
+        2 x RuntimeError: Failed to converge after 35 iterations, value is nan.
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N>=1/none                          slots 154  answered   0  null   0  exc 154  nan   0  unavailable   0  missing 0
+      154 x ValueError: Avanzini is not able to work within the multi-revolution scenario!
+  N>=1/ok                            slots 254  answered   0  null   0  exc 254  nan   0  unavailable   0  missing 0
+      254 x ValueError: Avanzini is not able to work within the multi-revolution scenario!
+==================== lh.arora2013.default
+  N0/ok                              slots 176  answered 162  null   0  exc  14  nan   0  unavailable   0  missing 0
+      worst |v1 - mp| = 1.328e+03 m/s at ('A097', 'long|0|None') ; >1e-6: 72, >1e-3: 34, >1: 18
+      worst Kepler |r(dt)-r2| = 1.210e+10 m at ('A106', 'short|0|None') ; >1e-3 m: 111, >1 m: 59, >1 km: 16 ; worst |v(dt)-v2| = 1.453e+04 m/s
+         audit       slots 108 answered  96 worst dv1 1.33e+03 worst dr 1.21e+10
+         general     slots  16 answered  16 worst dv1 1.77e-05 worst dr 1.10e+00
+         inclined    slots  12 answered  12 worst dv1 1.17e-05 worst dr 3.18e+01
+         n0-special  slots  10 answered  10 worst dv1 3.22e-03 worst dr 8.02e+00
+         near0-360   slots   6 answered   6 worst dv1 1.96e-12 worst dr 9.05e-06
+         near180     slots   8 answered   6 worst dv1 3.88e-07 worst dr 1.73e+00
+         tmin-edge   slots  16 answered  16 worst dv1 9.03e-06 worst dr 6.37e+00
+       14 x ValueError: Did not found a suitable equaiton to find W!
+  N0/rectilinear                     slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N0/rectilinear-through-centre      slots   6  answered   0  null   0  exc   6  nan   0  unavailable   0  missing 0
+        6 x ValueError: Transfer angle was found to be zero!
+  N>=1/none                          slots 154  answered   0  null   0  exc 154  nan   0  unavailable   0  missing 0
+      154 x NotImplementedError: See https://github.com/jorgepiloto/lamberthub/issues/3
+  N>=1/ok                            slots 254  answered   0  null   0  exc 254  nan   0  unavailable   0  missing 0
+      254 x NotImplementedError: See https://github.com/jorgepiloto/lamberthub/issues/3

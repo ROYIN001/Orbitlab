@@ -1,0 +1,24 @@
+/**
+ * W-L measurement 4h: the re-check fixtures' records, every criterion with its recorded and rechecked number, as
+ * tests/recheck.test.ts computes them through the check_results lesson tool. Run it once in a clean tree and once
+ * after `node apply.mjs <tree> sun` (or all): copy to tests/wl-probe-recheck.test.ts, run with
+ * WL_RECHECK_OUT=<file> npx vitest run tests/wl-probe-recheck.test.ts, compare the two files, delete the copy.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import scenarioText from './fixtures/recheck/scenario.orbitlab-lesson.json?raw';
+import resultsText from './fixtures/recheck/results.orbitlab-results.json?raw';
+import { createLessonTools, type LessonToolsHost } from '../src/lessons/mcp-tools';
+import { allLessons } from '../src/lessons/catalog';
+import { emptyProgress } from '../src/lessons/progress';
+import { RESULTS_NAME } from './recheck-fixture-build';
+
+const host = (): LessonToolsHost => ({
+  catalogue: () => allLessons(), progress: () => emptyProgress(), startLesson: () => ({ ok: false, reason: 'no' }),
+  activeLesson: () => null, assessmentResult: () => null,
+});
+it('dumps the records', async () => {
+  const tool = createLessonTools(host()).find((x) => x.name === 'check_results')!;
+  const out = await tool.execute({ results: [JSON.parse(resultsText)], lessons: JSON.parse(scenarioText), names: [RESULTS_NAME] });
+  writeFileSync(process.env.WL_RECHECK_OUT ?? '/dev/stdout', `${JSON.stringify(out, null, 1)}\n`);
+}, 300_000);

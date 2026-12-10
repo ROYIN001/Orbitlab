@@ -1,10 +1,11 @@
 /**
  * "Orbit lifetime" (roadmap P07): after the flight reaches orbit, carry the
  * orbit on for days to decades with the long-term perturbations switched on
- * one by one — J2, J3/J4, drag in an atmosphere that swells with the Sun,
- * the Sun and the Moon, sunlight pressure — and see how the perigee and the
- * apogee fall and when the satellite comes down. An analysis beside the
- * flight: the flight and its verdict are not touched.
+ * one by one — J2, the rest of the Earth's field to degree and order 20
+ * (Cowell; the mean elements read J2 alone), drag in an atmosphere that
+ * swells with the Sun, the Sun and the Moon, sunlight pressure — and see how
+ * the perigee and the apogee fall and when the satellite comes down. An
+ * analysis beside the flight: the flight and its verdict are not touched.
  *
  * R05: the Sun's activity is measured by default — GFZ's monthly history,
  * then the space-weather dataset (offline its snapshot, online NOAA SWPC),
@@ -15,10 +16,10 @@ import { Modal } from './dialogs';
 import { t, getLang } from '../i18n';
 import { drawChart } from './charts';
 import { runLifetimeJob } from '../physics/lifetime-job';
-import type { ForceModel, Spacecraft } from '../physics/propagator/forces';
-import type { PropagationResult } from '../physics/propagator/propagate';
-import { ECSS_LEVELS, loadSolarDaily, measuredActivity, type Activity, type EcssLevel, type ForecastSide } from '../physics/propagator/activity';
+import { ECSS_LEVELS, type Activity, type EcssLevel, type ForceModel, type PropagationResult, type Spacecraft } from '../astro/propagate';
+import { loadSolarDaily, measuredActivity, type ForecastSide } from '../orbit/solar-activity';
 import { lifetimeSpacecraft, type OrbitHandoff } from '../orbit/handoff';
+import { lifetimeRequestOf } from './lifetime-request';
 import type { Dataset, DataProvider } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
 import { positiveNumber, ResultSlot, type Freshness } from './result-slot';
@@ -196,7 +197,7 @@ export class LifetimeDialog extends Modal {
       return l;
     };
     const settings = el('div', 'life-settings');
-    // W: the two menus whose choices are phrases ("Measured, then NOAA's forecast", "Mean elements (fast; J2 and drag)")
+    // W: the two menus whose choices are phrases ("Measured, then NOAA's forecast", "Mean elements (fast; gravity field and drag)")
     // take a row each, first; at 1440 px half a row cut them. The horizon, a short figure, sits beside the mass.
     const wide = (l: HTMLLabelElement): HTMLLabelElement => { l.classList.add('life-wide'); return l; };
     settings.append(
@@ -279,14 +280,10 @@ export class LifetimeDialog extends Modal {
     this.applyLanguage();
     try {
       const { series, note, fallback } = await this.activityFor(ran.activity, ctl.signal);
-      const result = await runLifetimeJob({
-        r0: start.r, v0: start.v, jd0: start.jd,
-        options: {
-          method: ran.method, duration: ran.horizon * 86400, forces: { ...ran.forces, activity: series },
-          spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
-          samples: 600, tolerance: 1e-9,
-        },
-      }, ctl.signal, (f) => {
+      const result = await runLifetimeJob(lifetimeRequestOf(start, {
+        method: ran.method, horizonDays: ran.horizon, forces: ran.forces, activity: series,
+        spacecraft: { mass: ran.mass, area: ran.area, cd: ran.cd, cr: ran.cr },
+      }), ctl.signal, (f) => {
         this.progress = f;
         const s = this.body.querySelector('.life-status');
         if (s) s.textContent = t('life.running', { p: Math.round(f * 100) });

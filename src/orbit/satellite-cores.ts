@@ -36,8 +36,7 @@
  * `R_EARTH` (src/orbit/passes.ts), the pair Skyfield checks; the Earth is a
  * sphere of radius `R_EARTH` in every closed form.
  */
-import type { Activity } from '../physics/propagator/activity';
-import type { Spacecraft } from '../physics/propagator/forces';
+import type { Activity, Spacecraft } from '../astro/propagate';
 import type { Craft } from './budget';
 import type { Orbit } from './kepler';
 

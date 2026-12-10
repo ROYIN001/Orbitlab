@@ -20,8 +20,12 @@ import type { SatelliteDesign } from '../design/satellite-spec';
 import type { DesignFigureOptions } from '../design/design-lesson-key';
 import type { CriterionGrade, DesignBound, DesignKey, DesignLesson, DesignLockKey, DesignMeasureId, LessonGrade } from './types';
 
-/** How a measure is worked out, which sets the re-check's engine tolerance (src/lessons/recheck.ts `designTolerance`). */
-export type DesignMeasureKind = 'closed' | 'eclipse' | 'revisit' | 'contact' | 'lifetime' | 'flag';
+/**
+ * How a measure is worked out, which sets the re-check's engine tolerance (src/lessons/recheck.ts `designTolerance`).
+ * `drag` is a closed form that also reads the air's density where the orbit is (the Δv kept for drag in
+ * `sat.dvMargin`), so it follows the Earth-orientation table of the build that works it out.
+ */
+export type DesignMeasureKind = 'closed' | 'drag' | 'eclipse' | 'revisit' | 'contact' | 'lifetime' | 'flag';
 
 export interface DesignMeasure {
   /** the unit a lesson file's bounds are in, as src/lessons/text.ts `unitText` prints it ('' for a plain number) */
@@ -61,7 +65,7 @@ export const DESIGN_MEASURES: Readonly<Record<DesignMeasureId, DesignMeasure>> =
   'sat.eclipseMax': { unit: 'min', digits: 2, kind: 'eclipse' },
   'sat.powerMargin': { unit: '%', digits: 1, kind: 'closed' },
   'sat.batteryDod': { unit: '%', digits: 1, kind: 'closed' },
-  'sat.dvMargin': { unit: 'm/s', digits: 1, kind: 'closed' },
+  'sat.dvMargin': { unit: 'm/s', digits: 1, kind: 'drag' },
   'sat.linkMargin': { unit: 'dB', digits: 2, kind: 'closed' },
   'sat.dataPerDay': { unit: 'Gbit', digits: 2, kind: 'contact' },
   'sat.gsd': { unit: 'm', digits: 3, kind: 'closed' },

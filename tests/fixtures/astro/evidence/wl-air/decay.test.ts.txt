@@ -1,0 +1,46 @@
+/**
+ * W-L air probe: the in-flight re-entry event (`evt.reentry`, `stepOrbit`, simulation.ts:1374-1396) of a flight left in
+ * orbit. The four fleet rows whose orbit is low enough to come down within months (the archived 200 × 500 km rows of
+ * tests/d01-fleet-fingerprint.test.ts) are flown by `flyCase` as that test flies them, then stepped on, one
+ * `step(suggestedDt())` at a time as the app steps a flight in orbit, until the flight fails with `evt.reentry` or
+ * WL_DECAY_DAYS (default 400) days have passed. Records the day of the event, the orbit it started from, the ballistic
+ * area and mass `stepOrbit` uses, the steps and the wall time. How long the app itself keeps stepping a flight after it
+ * ends was not traced (the refs report's 4k); this measures what the event would say if it did.
+ * Copy to tests/wlprobe/decay.test.ts of a scratch tree (with air-setup.ts) and run
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/decay.test.ts --maxWorkers=1
+ * Read only.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase } from '../fleet-harness';
+import { elementsFromState, julianDate } from '../../src/physics/orbital';
+import { indicesAt, type Activity } from '../../src/astro/propagate/activity';
+
+const ROWS = (process.env.WL_DECAY_ROWS ?? 'soyuz21a/leo/50,longmarch2d/leo/50,sputnik8k71ps/leo/50,vostok8k72k/leo/50').split(',');
+
+it('W-L decay probe', { timeout: 7_200_000 }, () => {
+  const cases = allCases();
+  const limit = Number(process.env.WL_DECAY_DAYS ?? 400) * 86400;
+  const activity = (globalThis as Record<string, unknown>).__wlAirActivity as Activity | undefined;
+  const out: unknown[] = [];
+  for (const key of ROWS) {
+    const c = cases.find((x) => caseKey(x) === key)!;
+    const sim = flyCase(c, 'cubesats');
+    const t0 = performance.now();
+    const tIns = sim.state.t, el0 = elementsFromState(sim.state.r, sim.state.v);
+    const sep = sim.state.payloadSeparated, mass = sim.vehicle.totalMass();
+    const area = sep ? Math.max(1, mass * 0.01) : sim.vehicle.frontalArea();
+    let steps = 0;
+    const startStatus = sim.state.status;
+    while (sim.state.status === 'orbit' && sim.state.t - tIns < limit) { sim.step(sim.suggestedDt()); steps++; }
+    const ev = sim.events.find((e) => e.key === 'evt.reentry');
+    const jd0 = julianDate(sim.cfg.launchTime);
+    out.push({
+      key, startStatus, insertion: tIns, pe0: el0.periapsisAlt, ap0: el0.apoapsisAlt, payloadSeparated: sep, mass, area,
+      reentry: ev ? { t: ev.t, days: (ev.t - tIns) / 86400, params: ev.params ?? null } : null,
+      endStatus: sim.state.status, endDays: (sim.state.t - tIns) / 86400, steps, wallMs: performance.now() - t0,
+      indicesAtLaunch: activity ? indicesAt(activity, jd0) : null,
+    });
+  }
+  writeFileSync(process.env.WL_OUT ?? 'wl-decay.json', JSON.stringify(out, null, 1));
+});

@@ -14,11 +14,11 @@
  *
  * DOM-free: tests/real-sky.test.ts holds it.
  */
-import { R_EARTH } from '../physics/constants';
 import { wrapPi } from '../physics/orbital';
 import { earthAngle } from './earth-orientation';
 import { v3 } from '../physics/vec3';
 import { orbitFromState, type Orbit, type OrbitState } from './kepler';
+import { groundPoint } from './ground-point';
 import { minutesSinceEpoch, satrecFrom, sgp4, type Satrec, type Sgp4Error } from './sgp4';
 import type { ElementSet } from './tle';
 import type { SatGroupId } from '../provider/satellites';
@@ -55,8 +55,8 @@ export const elementAge = (el: ElementSet, jd: number): number => (jd - el.jdEpo
 
 /**
  * Where one satellite is at Julian date `jd` (UTC), as the playground's orbit
- * state: position and velocity in m and m/s, the point below, the height
- * above the equatorial radius. Null when SGP4 cannot give it (the set's error
+ * state: position and velocity in m and m/s, the point below and the height
+ * above the WGS-84 ellipsoid (above the equatorial radius beyond 40,000 km). Null when SGP4 cannot give it (the set's error
  * code in `error`) — decayed, or elements that do not hold at that time.
  */
 export function skyState(o: SkyObject, jd: number): (OrbitState & { error: 0 }) | { error: Exclude<Sgp4Error, 0> } {
@@ -64,12 +64,12 @@ export function skyState(o: SkyObject, jd: number): (OrbitState & { error: 0 }) 
   if (e !== 0) return { error: e as Exclude<Sgp4Error, 0> };
   const r = v3(scratchR[0] * 1e3, scratchR[1] * 1e3, scratchR[2] * 1e3);
   const v = v3(scratchV[0] * 1e3, scratchV[1] * 1e3, scratchV[2] * 1e3);
-  const theta = earthAngle(jd), rm = Math.hypot(r.x, r.y, r.z);
+  const theta = earthAngle(jd), g = groundPoint(r.x, r.y, r.z, theta);
   // the angles an orbit state carries are the osculating orbit's, for the playground's readouts
   const o2 = orbitFromState(r, v, jd);
   return {
     error: 0, t: 0, r, v, nu: 0, raan: o2.raan, argp: o2.argp, theta,
-    lat: Math.asin(r.z / rm), lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: rm - R_EARTH,
+    lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt,
   };
 }
 

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { initLang, setLang, getLang, t, applyStatic, type Lang } from './i18n';
 import { ensureLang, loadStartupLanguages, prefetchLanguages } from './i18n/loader';
 import { registerServiceWorker } from './pwa/register';
+import { namedByTitle } from './ui/accessible-name';
+import { modalOpen, toruKeysActive } from './ui/key-context';
 import { downloadFlightReport } from './ui/report';
 import { LaunchAudio } from './audio/launch-audio';
 import { TwilightPlume } from './render/twilight-plume';
@@ -582,7 +584,7 @@ class App {
     this.flown = new FlownPanel(document.getElementById('flown-result')!);
     this.toruControls = new ToruControls(document.getElementById('toru-controls')!, (cmd) => {
       if (this.mode === 'engineer' && this.player.live) this.session?.commandToru(cmd);
-    });
+    }, () => toruKeysActive({ mode: this.mode, section: this.route.section, lessonsPage: !!document.body.dataset.lessonsPage, modalOpen: modalOpen() }));
     this.rigidControls = new RigidControls(document.getElementById('rigid-controls')!, command => {
       if (!this.session || !this.player.live) return;
       this.session.setRigidCommand(command);
@@ -1093,8 +1095,10 @@ class App {
   private async loadSoundtrack(id: WatchMissionId): Promise<void> {
     this.watchSoundtrackId = id;
     const track = await soundtrackFor(id, (name) => t('snd.mine', { name }));
-    // a different flight may have started while the recording was being read
+    // a different flight may have started while the recording was being read:
+    // then the user's own recording's blob URL is let go, not kept for the page's life
     if (this.watchSoundtrackId === id) this.soundtrack.set(track);
+    else if (track?.source === 'user') URL.revokeObjectURL(track.url);
   }
 
   /**
@@ -1452,7 +1456,8 @@ class App {
    */
   private onKey(e: KeyboardEvent): void {
     if (!this.started) return;
-    if (this.aboutDialog.isOpen || this.cameraDialog.isOpen) return;
+    // AF-6: any of the app's modal dialogs owns the keyboard (Work, Profile, Data sources, Lifetime, …), not only these two
+    if (this.aboutDialog.isOpen || this.cameraDialog.isOpen || modalOpen()) return;
     if (document.body.dataset.lessonsPage) return; // E03: the lessons page owns the keyboard
     // O01: the Orbit section's playground has its own clock
     if (this.route.section === 'orbit') { this.playground.onKey(e); return; }
@@ -1557,8 +1562,12 @@ class App {
     document.getElementById('camera-tabs')?.setAttribute('aria-label', t('a11y.cameraGroup'));
     document.getElementById('controls')?.setAttribute('aria-label', t('a11y.playback'));
     // icon-only buttons (and the warp select, whose word can give way: bindControls) take their accessible name
-    // from the same key as the tooltip
-    document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((node) => node.setAttribute('aria-label', node.title));
+    // from the same key as the tooltip; a button that shows a word is named by it (AF-5, WCAG 2.5.3), and its
+    // tooltip describes it
+    document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((node) => {
+      if (namedByTitle(node)) node.setAttribute('aria-label', node.title);
+      else if (!node.hasAttribute('data-i18n-aria-label')) node.removeAttribute('aria-label');
+    });
     this.viewport.setAttribute('aria-label', t('a11y.viewport'));
     this.framesMenu?.applyLanguage();
     // the dialogs rebuild their body from the dictionaries when opened; an

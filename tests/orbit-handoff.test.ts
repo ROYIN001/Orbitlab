@@ -11,8 +11,9 @@ import { FlightRecorder } from '../src/replay/recorder';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import { satelliteById } from '../src/data/satellites';
-import { propagate } from '../src/physics/propagator/propagate';
-import { ECSS_LEVELS } from '../src/physics/propagator/activity';
+import { ECSS_LEVELS, meanFromOsc, propagate } from '../src/astro/propagate';
+import { R_EARTH } from '../src/physics/constants';
+import { jd2 } from '../src/astro/base/time';
 import {
   HANDOFF_FORMAT, handoffAvailable, handoffElements, handoffFromFlight, handoffFromState, parseHandoff, type OrbitHandoff,
 } from '../src/orbit/handoff';
@@ -109,9 +110,19 @@ describe('orbit hand-off (S03)', () => {
 
   it('is what the lifetime analysis starts from', () => {
     const h = handoffAt(electron.sim, electron.frames.at(-1)!);
-    const res = propagate(h.r, h.v, h.jd, { method: 'mean', duration: 30 * 86400,
+    const res = propagate(h.r, h.v, jd2(h.jd), { method: 'mean', state: 'osculating', duration: 30 * 86400,
       forces: { j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity: ECSS_LEVELS.moderate }, spacecraft: h.spacecraft, samples: 20 });
-    expect(res.samples[0].perigeeAlt).toBeCloseTo(handoffElements(h).periapsisAlt, -3);
+    // Reference rewritten 2026-12-04 (PA-P, the mean-element fix of the S20 audit follow-up; the owner's signature of
+    // docs/development/reports/PA-P-rerecord-2.md, row 37). The flight hands over a physical (osculating) state and
+    // the mean method now starts from its mean elements, so the first sample is held to the perigee height of
+    // `meanFromOsc` of the handed state, within the same 500 m; it is no longer that of the hand-off's own osculating
+    // elements, which on this near-circle is 3.2 km higher (594.1 km against 597.3 km: J2's short-period terms in a
+    // and e), held here between 2 and 5 km so that the conversion is seen to have been made.
+    const mean = meanFromOsc(h.r, h.v);
+    expect(res.samples[0].perigeeAlt).toBeCloseTo(mean.a * (1 - mean.e) - R_EARTH, -3);
+    const osculatingHigher = handoffElements(h).periapsisAlt - res.samples[0].perigeeAlt;
+    expect(osculatingHigher).toBeGreaterThan(2000);
+    expect(osculatingHigher).toBeLessThan(5000);
     expect(res.samples.at(-1)!.t).toBeCloseTo(30 * 86400, -3);
   });
 
@@ -161,7 +172,7 @@ describe('orbit hand-off (S03)', () => {
   it('is made from the playground\'s own orbit for its tools (O03), and reads back as sound', () => {
     const f = soyuz.frames.at(-1)!;
     const h = handoffFromState({
-      r: f.r, v: f.v, jd: f.jd, label: 'the playground\'s orbit',
+      r: f.r, v: f.v, jd: f.jd, label: 'the playground\'s orbit', elements: 'osculating',
       spacecraft: { mass: 7000, area: 12, cd: 2.2, cr: 1.3, kind: 'crew', propulsion: { thrust: 3920, isp: 302, propellantMass: 300 } },
     });
     const back = parseHandoff(JSON.parse(JSON.stringify(h)));

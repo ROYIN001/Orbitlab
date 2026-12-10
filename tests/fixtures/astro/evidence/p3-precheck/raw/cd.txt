@@ -1,0 +1,36 @@
+tolerance default (1e-13); sizes of the displacement in position (m): 1, 10, 100; in velocity, that times the mean motion
+orbit level | worst over the samples, per size | Richardson of (10 m, 1 m) and of (100 m, 10 m) | at the end, 10 m | one run ms | twelve runs ms
+station          A | 1.2e-8 2.7e-8 2.6e-6 | 1.2e-8 6.9e-10 | 2.7e-8 | 19 | 39 | end state off 1.5e-5 m, 11629 evaluations
+station          B | 1.1e-8 2.5e-8 2.6e-6 | 1.1e-8 1.6e-9 | 2.5e-8 | 59 | 391 | end state off 6.7e-3 m, 11629 evaluations
+station          C | 9.2e-9 2.7e-8 2.6e-6 | 9.3e-9 1.4e-9 | 2.7e-8 | 151 | 1392 | end state off 6.8e-3 m, 11653 evaluations
+station          D | 1.1e-8 2.6e-8 2.6e-6 | 1.1e-8 1.9e-9 | 2.6e-8 | 115 | 1349 | end state off 6.3e-3 m, 11653 evaluations
+station          E | 9.9e-6 9.9e-6 1.2e-5 | 9.9e-6 9.9e-6 | 9.9e-6 | 149 | 1668 | end state off 3.4e-3 m, 13585 evaluations
+station          F | 8.4e-6 8.5e-6 9.6e-6 | 8.4e-6 8.5e-6 | 1.6e-6 | 146 | 1679 | end state off 4.7e-3 m, 13561 evaluations
+station          G | 1.7e-8 4.0e-8 2.6e-6 | 1.7e-8 1.4e-8 | 4.0e-8 | 110 | 1430 | end state off 6.0e-3 m, 11653 evaluations
+sun-synchronous  A | 1.1e-8 2.8e-8 2.6e-6 | 1.1e-8 1.4e-9 | 2.8e-8 | 3 | 32 | end state off 1.2e-5 m, 10897 evaluations
+sun-synchronous  B | 1.7e-8 2.5e-8 2.5e-6 | 1.7e-8 1.6e-9 | 2.5e-8 | 25 | 380 | end state off 1.4e-3 m, 10861 evaluations
+sun-synchronous  C | 6.9e-9 2.5e-8 2.5e-6 | 7.0e-9 1.0e-9 | 2.5e-8 | 103 | 1294 | end state off 1.4e-3 m, 10873 evaluations
+sun-synchronous  D | 1.4e-8 2.5e-8 2.5e-6 | 1.4e-8 1.6e-9 | 2.5e-8 | 118 | 1247 | end state off 2.4e-3 m, 10873 evaluations
+sun-synchronous  E | 1.7e-8 2.6e-8 2.5e-6 | 1.7e-8 1.7e-9 | 2.6e-8 | 112 | 1315 | end state off 2.4e-3 m, 10873 evaluations
+gps              A | 2.7e-8 5.1e-9 1.8e-8 | 2.7e-8 5.3e-9 | 5.1e-9 | 1 | 14 | end state off 5.2e-5 m, 4549 evaluations
+gps              B | 5.8e-8 6.6e-9 1.8e-8 | 5.9e-8 6.6e-9 | 6.6e-9 | 9 | 155 | end state off 4.6e-4 m, 4549 evaluations
+gps              C | 5.5e-8 5.0e-9 1.8e-8 | 5.5e-8 4.9e-9 | 5.0e-9 | 42 | 715 | end state off 4.7e-4 m, 4549 evaluations
+gps              D | 3.7e-8 6.4e-9 2.1e-8 | 3.7e-8 6.5e-9 | 6.4e-9 | 56 | 548 | end state off 1.0e-1 m, 4549 evaluations
+gps              E | 3.9e-8 8.1e-9 2.1e-8 | 3.9e-8 8.0e-9 | 8.1e-9 | 53 | 550 | end state off 1.2e-1 m, 4549 evaluations
+geostationary    A | 2.7e-8 4.6e-9 3.2e-9 | 2.7e-8 4.6e-9 | 4.2e-9 | 1 | 8 | end state off 3.3e-5 m, 2305 evaluations
+geostationary    B | 4.7e-8 6.0e-9 3.3e-9 | 4.7e-8 6.1e-9 | 4.3e-9 | 5 | 82 | end state off 7.8e-5 m, 2305 evaluations
+geostationary    C | 3.3e-8 4.5e-9 3.3e-9 | 3.4e-8 4.5e-9 | 4.5e-9 | 16 | 264 | end state off 7.9e-5 m, 2305 evaluations
+geostationary    D | 5.6e-8 2.9e-8 2.9e-8 | 5.6e-8 2.9e-8 | 2.9e-8 | 30 | 266 | end state off 1.2e+0 m, 2305 evaluations
+geostationary    E | 1.4e-6 9.4e-8 2.8e-8 | 1.4e-6 9.4e-8 | 8.8e-8 | 34 | 445 | end state off 1.2e+0 m, 3433 evaluations
+transfer         A | 4.0e-8 3.7e-6 3.7e-4 | 3.2e-8 3.8e-9 | 9.4e-9 | 2 | 17 | end state off 1.2e-4 m, 5989 evaluations
+transfer         B | 4.1e-8 4.3e-6 4.3e-4 | 2.5e-8 3.2e-9 | 1.0e-8 | 11 | 209 | end state off 1.8e-3 m, 5989 evaluations
+transfer         C | 4.3e-8 4.3e-6 4.3e-4 | 2.1e-8 2.7e-9 | 1.0e-8 | 41 | 702 | end state off 1.8e-3 m, 5989 evaluations
+transfer         D | 1.4e-7 4.4e-6 4.3e-4 | 1.4e-7 8.3e-8 | 1.4e-8 | 72 | 733 | end state off 1.8e-1 m, 5989 evaluations
+transfer         E | 2.2e-5 2.3e-5 4.5e-4 | 2.2e-5 2.2e-5 | 2.0e-5 | 64 | 843 | end state off 1.7e-1 m, 6619 evaluations
+transfer         F | 7.9e-6 7.9e-6 4.3e-4 | 7.9e-6 7.9e-6 | 6.1e-6 | 80 | 851 | end state off 1.6e-1 m, 6619 evaluations
+transfer         G | 1.5e-7 4.3e-6 4.3e-4 | 1.5e-7 1.5e-7 | 1.4e-7 | 62 | 754 | end state off 1.6e-1 m, 5989 evaluations
+molniya          A | 4.3e-7 2.5e-8 1.9e-7 | 4.3e-7 2.6e-8 | 2.5e-8 | 1 | 15 | end state off 3.3e-4 m, 5209 evaluations
+molniya          B | 2.7e-7 2.9e-8 1.9e-7 | 2.7e-7 3.0e-8 | 2.9e-8 | 10 | 215 | end state off 1.3e-3 m, 5197 evaluations
+molniya          C | 1.3e-7 4.3e-8 1.9e-7 | 1.4e-7 4.3e-8 | 4.3e-8 | 38 | 703 | end state off 1.3e-3 m, 5197 evaluations
+molniya          D | 3.5e-7 6.2e-8 2.4e-7 | 3.6e-7 6.0e-8 | 1.2e-8 | 67 | 706 | end state off 1.3e-1 m, 5197 evaluations
+molniya          E | 2.6e-7 7.3e-8 2.5e-7 | 2.6e-7 7.4e-8 | 3.7e-8 | 67 | 745 | end state off 1.3e-1 m, 5197 evaluations

@@ -13,7 +13,7 @@ import { skyObjects } from '../src/orbit/real-sky';
 import { elementsFromRecord } from '../src/orbit/omm';
 import { stationOf } from '../src/orbit/applications-setup';
 import { predictFromRequest } from '../src/orbit/reentry-job';
-import { loadSolarDaily, measuredActivity } from '../src/physics/propagator/activity';
+import { loadSolarDaily, measuredActivity } from '../src/orbit/solar-activity';
 import { describeLifetime, type LifetimeInputs } from '../src/ui/lifetime';
 import { getLang } from '../src/i18n';
 

@@ -8,7 +8,7 @@
  * both altitudes).
  *
  * THE SEARCH. Bisection over the circular altitude, each trial a run of P07's
- * mean-element method (`propagate`, src/physics/propagator/propagate.ts: J2
+ * mean-element method (`propagate`, src/astro/propagate/front.ts: J2
  * and drag in NRLMSISE-00, Sun, Moon and sunlight pressure left out) for the
  * years asked: a trial that is still up at the end lasts, one that comes down
  * does not. Lifetime grows with altitude (the air thins about tenfold every
@@ -33,14 +33,14 @@
  */
 import { R_EARTH } from '../physics/constants';
 import { stateFromElements } from '../physics/orbital';
-import { propagate } from '../physics/propagator/propagate';
-import { ECSS_LEVELS, type EcssLevel } from '../physics/propagator/activity';
-import type { ForceModel, Spacecraft } from '../physics/propagator/forces';
+import { propagate, ECSS_LEVELS, type EcssLevel, type ForceModel, type Spacecraft } from '../astro/propagate';
+import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import { dragMakeupPerYear, YEAR } from './disposal';
 import { raanForLocalTime, sunSynchronousInclination, type Orbit } from './kepler';
 import { REPEAT_SEARCH } from './playground-model';
 
-export type { EcssLevel } from '../physics/propagator/activity';
+export type { EcssLevel } from '../astro/propagate';
 
 /** The plane of the circular orbits tried: sun-synchronous with its ascending node at `ltan` h on the epoch, or a fixed inclination and node, rad. */
 export type LifetimePlane = { sso: true; ltan: number } | { sso: false; inclination: number; raan: number };
@@ -116,8 +116,8 @@ export function lifetimeAt(
   const o = circularOrbit(h, s.plane, s.jd0);
   const { r, v } = stateFromElements(o.a, 0, o.i, o.raan, 0, 0);
   let stopped = false;
-  const res = propagate([r.x, r.y, r.z], [v.x, v.y, v.z], s.jd0, {
-    method: 'mean', duration, forces: meanForces(s.level), spacecraft: s.spacecraft, samples: 60,
+  const res = propagate([r.x, r.y, r.z], [v.x, v.y, v.z], jd2(s.jd0), {
+    method: 'mean', state: 'mean', duration, forces: meanForces(s.level), spacecraft: s.spacecraft, samples: 60, eop: tableEop,
     onProgress: onProgress && ((f) => { if (onProgress(f) === false) { stopped = true; return false; } return true; }),
   });
   if (stopped) throw new DOMException('Cancelled', 'AbortError');

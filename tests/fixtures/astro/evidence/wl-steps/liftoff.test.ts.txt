@@ -1,0 +1,25 @@
+// Scratch probe (S20 step-order measurement): the liftoff time per step divisor under the test's harness (every step,
+// prelaunch included, divided by k) and the 'inside' harness (the regime's step divided, prelaunch not). Copy to
+// tests/zz-liftoff.test.ts (with zz-probe-lib.ts); PROBE_OUT=liftoff.txt npx vitest run tests/zz-liftoff.test.ts
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import { configFor, setVariant } from './zz-probe-lib';
+
+describe('liftoff', () => {
+  it('liftoff time by k', () => {
+    for (const key of ['f9iss', 'ariane64/gto/50', 'vegac/sso/50']) for (const harness of ['test', 'inside']) {
+      const cells: string[] = [];
+      for (const k of [1, 2, 4, 8, 64]) {
+        setVariant('base');
+        __probe.k = k;
+        __probe.inside = harness === 'inside';
+        const sim = new Simulation(configFor(key), { headless: true });
+        let last = 0;
+        while (!sim.state.liftoff && sim.state.t < 5) { last = sim.state.t; sim.step(harness === 'test' ? sim.suggestedDt() / k : sim.suggestedDt()); }
+        cells.push(`k=${k}: ${sim.events.find((e) => e.key === 'evt.liftoff')?.t.toFixed(6)} (prev step end ${last.toExponential(3)})`);
+      }
+      appendFileSync(process.env.PROBE_OUT!, `${key} ${harness}: ${cells.join('; ')}\n`);
+    }
+  });
+});

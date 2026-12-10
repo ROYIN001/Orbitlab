@@ -1,0 +1,98 @@
+/**
+ * W-L pre-check A, bound 5 (astro-wl: the air). The stand-in earth.density(t, r) (wlprobe/standin.ts: the flight's
+ * own turn, the base's geodetic place on WGS-84, NRLMSISE-00 from 86 to 1,000 km, the table below, 0 above) against
+ * airDensity(rTuple, utc(t), indices(t), tableEop) of src/astro/propagate/density.ts:90, at 10,000 states of a Halton
+ * sequence (bases 2, 3, 5, 7; indices 1 .. N) in height above the ellipsoid (86 .. 1,000 km), sin(geodetic latitude),
+ * longitude and UTC (2019-01-01 0 h .. the end of the table's last day). The indices are FLIGHT_DATA's as the
+ * interface defines it: measuredActivity(src/data/solar-daily.json, public/data/space-weather.json's data,
+ * 'expected').series, read by indicesAt at utc(t).a + utc(t).b. r is TEME: the Halton point's ITRF position turned
+ * back by turn(t)ᵀ.
+ * Three clocks: (i) one FlightEarth with jd0 = 2019-01-01 0 h and t = (jd - jd0) 86400; (ii) one FlightEarth per
+ * state with jd0 = the state's JD and t = 0; (iii) jd0 a launch up to 3 days before and t the rest. A variant gives
+ * airDensity the instant re-split by jd2 (a different Jd2 for the same instant), to show what a split costs.
+ * Then the bands: below 86 km and above 1,000 km.
+ *   npx tsx wlprobe/air.ts [N]
+ */
+import { readFileSync } from 'node:fs';
+import { ecefFromGeodetic, geodeticFromEcef } from '../src/astro/base/geodesy';
+import { matT, matVec } from '../src/astro/base/frames';
+import { jd2 } from '../src/astro/base/time';
+import { airDensity } from '../src/astro/propagate/density';
+import { EOP_TABLE, tableEop } from '../src/orbit/eop-table';
+import { measuredActivity, type SolarDaily } from '../src/orbit/solar-activity';
+import { atmosphere } from '../src/physics/atmosphere';
+import { flightEarth } from './standin';
+
+const N = Number(process.argv[2] ?? 10000);
+const history = JSON.parse(readFileSync(new URL('../src/data/solar-daily.json', import.meta.url), 'utf8')) as SolarDaily;
+const sw = JSON.parse(readFileSync(new URL('../public/data/space-weather.json', import.meta.url), 'utf8'));
+const m = measuredActivity(history, sw.data, 'expected');
+const activity = m.series;
+console.log(`FLIGHT_DATA.activity: measuredActivity(solar-daily ${history.from}..${history.to}, space-weather asOf ${sw.asOf}, 'expected').series; measuredTo ${m.measuredTo}, recentTo ${m.recentTo}; ${activity.f107.length} days from JD ${activity.from}`);
+
+const halton = (i: number, b: number) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+const JD_FIRST = 2458484.5;
+const lastDayJd = JD_FIRST + EOP_TABLE.dut1.length - 1;
+const JD_END = lastDayJd + 1;
+console.log(`UTC range JD ${JD_FIRST} .. ${JD_END} (the table's last day ${new Date((lastDayJd - 2440587.5) * 86400000).toISOString().slice(0, 10)}, to its end)`);
+
+type Pt = { h: number; lat: number; lon: number; jd: number };
+const pts = (n: number, h0: number, h1: number, off = 0): Pt[] => {
+  const out: Pt[] = [];
+  for (let i = 1 + off; i <= n + off; i++) {
+    out.push({ h: h0 + (h1 - h0) * halton(i, 2), lat: Math.asin(-1 + 2 * halton(i, 3)), lon: -Math.PI + 2 * Math.PI * halton(i, 5), jd: JD_FIRST + (JD_END - JD_FIRST) * halton(i, 7) });
+  }
+  return out;
+};
+const main = pts(N, 86e3, 1000e3);
+const clocks: [string, (p: Pt, i: number) => { earth: ReturnType<typeof flightEarth>; t: number }][] = [
+  ['(i) jd0 = 2019-01-01, t = (jd - jd0) 86400', (p) => ({ earth: flightEarth(JD_FIRST, EOP_TABLE, activity), t: (p.jd - JD_FIRST) * 86400 })],
+  ['(ii) jd0 = the state\'s JD, t = 0', (p) => ({ earth: flightEarth(p.jd, EOP_TABLE, activity), t: 0 })],
+  ['(iii) jd0 a launch up to 3 d before, t the rest', (p, i) => { const back = 3 * halton(i + 1, 11); return { earth: flightEarth(p.jd - back, EOP_TABLE, activity), t: back * 86400 }; }],
+];
+for (const [name, clock] of clocks) {
+  let worst = 0, worstSplit = 0, equal = 0, minMargin = Infinity, maxDh = 0, worstAt: Pt | null = null;
+  main.forEach((p, i) => {
+    const { earth, t } = clock(p, i + 1);
+    const r = matVec(matT(earth.turn(t)), ecefFromGeodetic(p.lat, p.lon, p.h));
+    const h = earth.height(t, r);
+    minMargin = Math.min(minMargin, h - 86e3, 1000e3 - h); maxDh = Math.max(maxDh, Math.abs(h - p.h));
+    const a = earth.density(t, r);
+    const u = earth.utc(t);
+    const b = airDensity([r.x, r.y, r.z], u, earth.indices(t), tableEop);
+    const rel = Math.abs(a - b) / b;
+    if (Object.is(a, b)) equal++;
+    if (rel > worst) { worst = rel; worstAt = p; }
+    const b2 = airDensity([r.x, r.y, r.z], jd2(u.a + u.b), earth.indices(t), tableEop);
+    worstSplit = Math.max(worstSplit, Math.abs(a - b2) / b2);
+  });
+  console.log(`\n${name}: ${N} states`);
+  console.log(`  stand-in vs airDensity(r, utc(t), indices(t), tableEop): ${equal} of ${N} bit for bit; largest relative difference ${worst.toExponential(3)}${worstAt ? ` at h ${(worstAt as Pt).h.toFixed(0)} m` : ''}`);
+  console.log(`  airDensity given jd2(utc.a + utc.b) instead (another split of the same instant): largest relative difference ${worstSplit.toExponential(3)}`);
+  console.log(`  the turned-back height vs the sampled one: largest |dh| ${maxDh.toExponential(2)} m; nearest to a band edge ${minMargin.toFixed(3)} m`);
+}
+
+// the bands
+const earth = flightEarth(JD_FIRST, EOP_TABLE, activity);
+const band = (lo: number, hi: number, n: number, check: (rho: number, h: number) => boolean) => {
+  let ok = 0, airTop = 0, airTopMax = 0;
+  for (const p of pts(n, lo, hi, 20000)) {
+    const t = (p.jd - JD_FIRST) * 86400;
+    const r = matVec(matT(earth.turn(t)), ecefFromGeodetic(p.lat, p.lon, p.h));
+    const h = geodeticFromEcef(matVec(earth.turn(t), r)).h;
+    if (check(earth.density(t, r), h)) ok++;
+    if (lo >= 1000e3) { const b = airDensity([r.x, r.y, r.z], earth.utc(t), earth.indices(t), tableEop); if (b > 0) airTop++; airTopMax = Math.max(airTopMax, b); }
+  }
+  return { ok, airTop, airTopMax };
+};
+const below = band(-500, 86e3, 2000, (rho, h) => Object.is(rho, atmosphere(h).rho));
+console.log(`\nbelow 86 km (2,000 Halton states, -0.5 .. 86 km): density === atmosphere(height(t, r)).rho in ${below.ok} of 2000`);
+const above = band(1000e3 + 1, 2500e3, 2000, (rho) => Object.is(rho, 0));
+console.log(`above 1,000 km (2,000 states, 1,000 .. 2,500 km): density === 0 in ${above.ok} of 2000; airDensity there > 0 in ${above.airTop} (largest ${above.airTopMax.toExponential(2)} kg/m3; its own top is 2,500 km)`);
+// the edges, a millimetre either side
+const edge = (h: number) => {
+  const t = 1e7; const r = matVec(matT(earth.turn(t)), ecefFromGeodetic(0.3, 1.1, h));
+  const hh = earth.height(t, r); const rho = earth.density(t, r);
+  return `h ${hh.toFixed(4)} m: ${rho.toExponential(6)} (${hh < 86e3 ? 'table ' + atmosphere(hh).rho.toExponential(6) : hh > 1e6 ? 'zero' : 'msis ' + airDensity([r.x, r.y, r.z], earth.utc(t), earth.indices(t), tableEop).toExponential(6)})`;
+};
+console.log('edges: ' + [86e3 - 1e-3, 86e3 + 1e-3, 1e6 - 1e-3, 1e6 + 1e-3].map(edge).join('; '));

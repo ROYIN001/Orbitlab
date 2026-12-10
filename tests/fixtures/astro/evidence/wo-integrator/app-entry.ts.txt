@@ -1,0 +1,8 @@
+// The entry of app-bundle.mjs (evalcost.mjs and longrun.mjs read it): today's propagator. Kept as .txt so that the
+// project's typecheck does not read it. Copy it to app-entry.ts in this folder, then, from the repository root:
+//   node_modules/.bin/rolldown tests/fixtures/astro/evidence/wo-integrator/app-entry.ts --format esm --file tests/fixtures/astro/evidence/wo-integrator/app-bundle.mjs
+// Delete app-entry.ts and app-bundle.mjs afterwards; they are not committed. Valid while src/physics/propagator/ exists.
+export { propagate, elementsOf, REENTRY_ALTITUDE } from '../../../../../src/physics/propagator/propagate';
+export { acceleration, MU_SUN, MU_MOON, P_SUN, J3_EARTH, J4_EARTH } from '../../../../../src/physics/propagator/forces';
+export { MU_EARTH, R_EARTH, J2_EARTH } from '../../../../../src/physics/constants';
+export { keplerUniversal } from '../../../../../src/astro/base/kepler';

@@ -1,0 +1,50 @@
+// Scratch probe (S20 step-order measurement): the position error against time, one sample a second, for k = 1, 2, 4
+// against k = PROBE_REF. Copy to tests/zz-errtime.test.ts (with zz-probe-lib.ts), then
+//   PROBE_OUT=err.txt PROBE_CASES=f9iss PROBE_VARIANT=LPDGBA PROBE_UNTIL=120 npx vitest run tests/zz-errtime.test.ts
+// Each line: t, status/phase, |dr| for k = 1, 2, 4 (m) and the ratios e1/e2, e2/e4.
+import { appendFileSync } from 'node:fs';
+import { describe, it } from 'vitest';
+import { Simulation, __probe } from '../src/physics/simulation';
+import { configFor, setVariant } from './zz-probe-lib';
+
+const OUT = process.env.PROBE_OUT!;
+const CASES = (process.env.PROBE_CASES ?? 'f9iss').split(',');
+const UNTIL = Number(process.env.PROBE_UNTIL ?? 120);
+const FROM = Number(process.env.PROBE_FROM ?? 0);
+const EVERY = Number(process.env.PROBE_EVERY ?? 1);
+const REF = Number(process.env.PROBE_REF ?? 64);
+
+type P = { x: number; y: number; z: number };
+function samples(key: string, k: number) {
+  __probe.k = k;
+  __probe.inside = true;
+  const sim = new Simulation(configFor(key), { headless: true });
+  const out: { t: number; tag: string; r: P; v: P }[] = [];
+  let next = Math.max(FROM, EVERY), guard = 0;
+  while (!sim.done && next <= UNTIL && guard++ < 20_000_000) {
+    sim.step(Math.min(sim.suggestedDt(), next - sim.state.t));
+    if (sim.state.t >= next - 1e-9) {
+      out.push({ t: next, tag: `${sim.state.status}/${sim.state.ascentPhase}/${sim.state.throttle.toFixed(3)}`, r: { ...sim.state.r }, v: { ...sim.state.v } });
+      next += EVERY;
+    }
+  }
+  return out;
+}
+const d = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+describe('error against time', () => {
+  for (const key of CASES) {
+    it(key, () => {
+      const variant = process.env.PROBE_VARIANT ?? 'base';
+      setVariant(variant);
+      const [s1, s2, s4, sr] = [1, 2, 4, REF].map((k) => samples(key, k));
+      appendFileSync(OUT, `\n== ${key} variant ${variant} reference k = ${REF}\n t  tag(k=ref)  e1  e2  e4  e1/e2  e2/e4  |dv| e1 e2\n`);
+      for (let i = 0; i < sr.length; i++) {
+        if (!s1[i] || !s2[i] || !s4[i]) break;
+        const e = [s1, s2, s4].map((s) => d(s[i].r, sr[i].r));
+        const ev = [s1, s2].map((s) => d(s[i].v, sr[i].v));
+        appendFileSync(OUT, `${sr[i].t} ${sr[i].tag} ${e.map((x) => x.toExponential(3)).join(' ')} ${(e[0] / e[1]).toFixed(2)} ${(e[1] / e[2]).toFixed(2)} ${ev.map((x) => x.toExponential(3)).join(' ')}\n`);
+      }
+    }, 3_600_000);
+  }
+});

@@ -1,0 +1,70 @@
+/**
+ * W-L 4c/4d/4g probe: the 27 point-mass fleet cases of tests/d01-fleet-fingerprint.test.ts,
+ * flown by `flyCase` exactly as that test flies them, with the fingerprint and the numbers
+ * the report tabulates. Copy to tests/wlprobe/fleet.test.ts of a scratch tree and run
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/fleet.test.ts --maxWorkers=1
+ * Read only: it changes nothing the flight does.
+ */
+import { it } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase, acceptanceFailures, insertionTime, EXCLUDED, SITE_GEOMETRY, BEYOND_CAPABILITY, ARCHITECTURE,
+  KNOWN_GUIDANCE_FAILURES, APSIS_TOLERANCE, TRANSFER_PERIGEE_TOLERANCE, INCLINATION_TOLERANCE_DEG, RAAN_TOLERANCE_DEG } from '../fleet-harness';
+import { FingerprintSampler } from '../flex-golden-harness';
+import { elementsFromState, wrapPi } from '../../src/physics/orbital';
+import { physicalApsides } from '../../src/physics/rigid/orbit-prediction';
+import { RAD, DEG } from '../../src/physics/constants';
+import type { Simulation } from '../../src/physics/simulation';
+import { takeKeplerLog } from './kepler-log';
+
+/** The recorded rows, read as text (importing the test file would run its 28 tests too). */
+const D01_FINGERPRINTS: Record<string, string> = Object.fromEntries([...readFileSync(new URL('../d01-fleet-fingerprint.test.ts', import.meta.url), 'utf8')
+  .matchAll(/^  '([a-z0-9]+\/[a-z]+\/\d+)': '([0-9a-f]{16})',$/gm)].map((m) => [m[1], m[2]]));
+
+const CUT = ['evt.meco', 'evt.seco', 'evt.parkingOrbit', 'evt.targetOrbit', 'evt.burnComplete', 'evt.kickCutoff'];
+
+/** The gate's band test on given apsides (the harness's own tolerances), for the physical-apsides reading. */
+function misses(sim: Simulation, pe: number, ap: number, i: number, raan: number): string[] {
+  const target = sim.plan.target; const out: string[] = [];
+  const elliptical = target.apogee - target.perigee > 50e3;
+  const peTol = elliptical ? TRANSFER_PERIGEE_TOLERANCE(target.perigee) : APSIS_TOLERANCE(target.perigee);
+  if (!(Math.abs(ap - target.apogee) <= APSIS_TOLERANCE(target.apogee))) out.push(`apogee ${Math.round(ap / 1e3)} vs ${Math.round(target.apogee / 1e3)}`);
+  if (!(Math.abs(pe - target.perigee) <= peTol)) out.push(`perigee ${Math.round(pe / 1e3)} vs ${Math.round(target.perigee / 1e3)}`);
+  const dInc = (i - target.inclination) / DEG;
+  if (!(Math.abs(dInc) <= INCLINATION_TOLERANCE_DEG)) out.push(`inclination ${dInc.toFixed(2)} off`);
+  if (target.raan !== null) { const d = wrapPi(raan - target.raan) / DEG; if (!(Math.abs(d) <= RAAN_TOLERANCE_DEG)) out.push(`RAAN ${d.toFixed(1)} off`); }
+  return out;
+}
+
+it('W-L fleet probe', { timeout: 3_600_000 }, async () => {
+  const cases = allCases();
+  const only = process.env.WL_ONLY ? new Set(process.env.WL_ONLY.split(',')) : null;
+  const rows: unknown[] = [];
+  for (const key of Object.keys(D01_FINGERPRINTS)) {
+    if (only && !only.has(key)) continue;
+    const c = cases.find((x) => caseKey(x) === key)!;
+    const sampler = new FingerprintSampler((sim) => [sim.state.t, sim.state.r, sim.state.v]);
+    const t0 = performance.now();
+    const sim = flyCase(c, 'cubesats', undefined, (s) => sampler.observe(s));
+    const wall = performance.now() - t0;
+    const kepler = takeKeplerLog();
+    const hash = await sampler.digest(sim);
+    const el = elementsFromState(sim.state.r, sim.state.v);
+    let phys: { pe: number; ap: number } | null = null;
+    try { const p = el.e < 1 && el.periapsisAlt > 120e3 ? physicalApsides({ r: sim.state.r, v: sim.state.v }) : null; if (p) phys = { pe: p.periapsisAlt, ap: p.apoapsisAlt }; } catch { phys = null; }
+    const fails = acceptanceFailures(sim, c);
+    const gateBase = fails.filter((f) => !/^(apogee|perigee|inclination|RAAN)/.test(f));
+    const physFails = phys && gateBase.length === 0 ? [...gateBase, ...misses(sim, phys.pe, phys.ap, el.i, el.raan)] : null;
+    const prop = sim.vehicle.stages.filter((st) => st.attached && !st.spec.isSpacecraft).reduce((m, st) => m + st.propellant, 0);
+    const excl = EXCLUDED[key] ? (SITE_GEOMETRY[key] ? 'site' : BEYOND_CAPABILITY[key] ? 'capability' : ARCHITECTURE[key] ? 'architecture' : KNOWN_GUIDANCE_FAILURES[key] ? 'guidance' : 'excluded') : '';
+    rows.push({
+      key, excl, hash, recorded: D01_FINGERPRINTS[key], same: hash === D01_FINGERPRINTS[key],
+      status: sim.state.status, tEnd: sim.state.t,
+      pe: el.periapsisAlt, ap: el.apoapsisAlt, physPe: phys?.pe ?? null, physAp: phys?.ap ?? null,
+      i: el.i * RAD, raan: el.raan * RAD, targetRaan: sim.plan.target.raan === null ? null : sim.plan.target.raan * RAD,
+      cutoffs: sim.events.filter((e) => CUT.includes(e.key)).map((e) => [e.key, +e.t.toFixed(3)]),
+      insertion: insertionTime(sim), propLeft: prop, dvLeft: sim.vehicle.deltaVRemaining(),
+      maxQ: sim.state.maxQ.value, maxQt: sim.state.maxQ.t, fails, physFails, events: sim.events.length, wallMs: wall, kepler,
+    });
+  }
+  writeFileSync(process.env.WL_OUT ?? 'wl-fleet.json', JSON.stringify(rows, null, 1));
+});

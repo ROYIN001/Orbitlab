@@ -1,0 +1,102 @@
+// Evidence of PA-P Task 1: the pre-check's prototype (numericMean, the corrected-radius rates, the mean loop with an
+// optional midpoint step), generalised; imported by the other files here as tests/probe/papp/proto.ts.
+// Scratch (not committed): the pre-check's prototype, generalised.
+import { stateAt, elementsOf, type Elements, type ForceModel, type Spacecraft } from '../../../src/astro/propagate/front';
+import { propagateCowell, gcrfToTemeState, temeToGcrfState, secularRates } from '../../../src/astro/propagate/core';
+import { airDensity, zeroEop } from '../../../src/astro/propagate/density';
+import { indicesAt, indicesOver } from '../../../src/astro/propagate/activity';
+import { EGM2008_20 } from '../../../src/astro/base/egm2008-20';
+import { EARTH_ROTATION_RATE } from '../../../src/astro/base/frames';
+import type { Jd2 } from '../../../src/astro/base/time';
+
+export type V3 = [number, number, number];
+export const GM = EGM2008_20.gm, RF = EGM2008_20.radius, J2 = -EGM2008_20.c[3] * Math.sqrt(5), R = 6378137;
+export const NO_BODY = { mass: 1, srpArea: 0, cr: 0, dragArea: 0, cd: 0 };
+export const fieldOnly = (degree: number, order: number) => ({ field: { degree, order }, sun: false, moon: false, radiation: false, drag: null });
+
+/** The near-circular corrected radius of the pre-check (SGP4's radius terms). */
+export function corrRadius(el: Elements, E: number, rn: number): number {
+  const cE = Math.cos(E), nu = Math.atan2(Math.sqrt(1 - el.e * el.e) * Math.sin(E), cE - el.e), u = el.argp + nu;
+  const p = el.a * (1 - el.e * el.e), k2 = (J2 * RF * RF) / 2, ci = Math.cos(el.i);
+  return rn * (1 - (1.5 * k2 * Math.sqrt(1 - el.e * el.e) * (3 * ci * ci - 1)) / (p * p)) + 0.5 * (k2 / p) * (1 - ci * ci) * Math.cos(2 * u);
+}
+
+const PERIGEE_ARC_HEIGHT = 300e3;
+/** front.ts's dragRates, with an optional corrected radius. */
+export function rates(el: Elements, date: Jd2, sc: Spacecraft, ind: ReturnType<typeof indicesAt>, corr: boolean) {
+  let da = 0, de = 0;
+  const arc = (from: number, to: number, n: number) => {
+    const dE = (to - from) / n;
+    for (let k = 0; k < n; k++) {
+      const E = from + dE * (k + 0.5);
+      const { r, v } = stateAt(el, E);
+      const rn = Math.hypot(...r);
+      let rr = r;
+      if (corr) { const rk = corrRadius(el, E, rn); rr = [(r[0] * rk) / rn, (r[1] * rk) / rn, (r[2] * rk) / rn]; }
+      const rho = airDensity(rr, date, ind, undefined);
+      if (rho === 0) continue;
+      const vr: V3 = [v[0] + EARTH_ROTATION_RATE * r[1], v[1] - EARTH_ROTATION_RATE * r[0], v[2]];
+      const vm = Math.hypot(...vr), kd = -0.5 * rho * sc.cd * (sc.area / sc.mass) * vm;
+      const ad = vr.map((x) => kd * x), w = (rn / el.a) * (dE / (2 * Math.PI));
+      const dot = v[0] * ad[0] + v[1] * ad[1] + v[2] * ad[2], vn = Math.hypot(...v);
+      da += w * ((2 * el.a * el.a) / GM) * dot;
+      const cE = Math.cos(E), cosNu = (cE - el.e) / (1 - el.e * cE);
+      de += w * ((2 * (el.e + cosNu)) / vn) * (dot / vn);
+    }
+  };
+  const ae = el.a * el.e;
+  if (ae * 2 <= PERIGEE_ARC_HEIGHT) arc(0, 2 * Math.PI, 24);
+  else { const Ec = Math.acos(1 - PERIGEE_ARC_HEIGHT / ae); arc(-Ec, Ec, 24); arc(Ec, 2 * Math.PI - Ec, 12); }
+  return { da, de };
+}
+
+/** front.ts's meanElements loop on given elements; corr = corrected radius, mid = midpoint step. Returns lifetime s or null. */
+export function meanRun(el0: Elements, epoch: Jd2, duration: number, f: ForceModel, sc: Spacecraft, corr: boolean, mid: boolean, frac = 0.005): number | null {
+  let el = { ...el0 }, t = 0;
+  while (t < duration) {
+    const sr = f.j2 ? secularRates(el.a, el.e, el.i) : { node: 0, perigee: 0 };
+    const date = { a: epoch.a, b: epoch.b + t / 86400 }, jd = epoch.a + epoch.b + t / 86400;
+    let d = f.drag ? rates(el, date, sc, indicesAt(f.activity, jd), corr) : { da: 0, de: 0 };
+    const margin = el.a * (1 - el.e) - R - 120e3 + 1000;
+    let h = Math.min(5 * 86400, duration - t);
+    if (d.da < 0) h = Math.max(60, Math.min(h, (frac * margin) / -d.da));
+    if (f.drag && h > 86400) {
+      d = rates(el, date, sc, indicesOver(f.activity, jd, jd + h / 86400), corr);
+      if (d.da < 0) h = Math.max(60, Math.min(h, (frac * margin) / -d.da));
+    }
+    if (mid && f.drag) {
+      const em = { ...el, a: el.a + (d.da * h) / 2, e: Math.max(0, el.e + (d.de * h) / 2) };
+      const ind = h > 86400 ? indicesOver(f.activity, jd, jd + h / 86400) : indicesAt(f.activity, jd + h / 172800);
+      d = rates(em, { a: epoch.a, b: epoch.b + (t + h / 2) / 86400 }, sc, ind, corr);
+    }
+    el = { ...el, a: el.a + d.da * h, e: Math.max(0, Math.min(0.99, el.e + d.de * h)), raan: el.raan + sr.node * h, argp: el.argp + sr.perigee * h };
+    t += h;
+    if (el.a * (1 - el.e) - R < 120e3) return t;
+  }
+  return null;
+}
+
+/** Elements averaged over one drag-free revolution of the Cowell core (96 points, second pass with the mean period). */
+export function numericMean(r0: V3, v0: V3, ep: Jd2, degree = 20, order = 20): Elements {
+  const o = elementsOf(r0, v0);
+  let a = o.a, out: Elements = o;
+  for (let pass = 0; pass < 2; pass++) {
+    const T = 2 * Math.PI * Math.sqrt(a ** 3 / GM), N = 96;
+    const times = Array.from({ length: N + 1 }, (_, k) => (k * T) / N);
+    const start = temeToGcrfState({ r: { x: r0[0], y: r0[1], z: r0[2] }, v: { x: v0[0], y: v0[1], z: v0[2] } }, ep, zeroEop);
+    let sa = 0, sx = 0, sy = 0, si = 0, cnt = 0;
+    propagateCowell(start.r, start.v, ep, {
+      forces: fieldOnly(degree, order), body: NO_BODY, eop: zeroEop, times, recordShadow: false,
+      onState: (k, s) => {
+        if (k === N) return undefined;
+        const t = gcrfToTemeState(s, ep, zeroEop);
+        const e = elementsOf([t.r.x, t.r.y, t.r.z], [t.v.x, t.v.y, t.v.z]);
+        sa += e.a; sx += e.e * Math.cos(e.argp); sy += e.e * Math.sin(e.argp); si += e.i; cnt++;
+        return undefined;
+      },
+    });
+    out = { a: sa / cnt, e: Math.hypot(sx / cnt, sy / cnt), i: si / cnt, raan: o.raan, argp: Math.atan2(sy / cnt, sx / cnt), M: 0 };
+    a = out.a;
+  }
+  return out;
+}

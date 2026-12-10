@@ -1,0 +1,165 @@
+The assertions:
+  status        status equals the many-digit one (outside the band of 128 u around a minimum time)
+  arrival       |keplerUniversal(r1, v1, dt).r - r2| <= 64 (1+q)(sens |v1| + |v2| dt + |r2|) u
+  v1 form A     |v1 - many-digit v1| <= 32 u (|v1| + cond1)
+  v2 form A     |v2 - many-digit v2| <= 32 u (|v2| + cond2)
+  v form B      |v_i - many-digit| <= 128 u |v_i|, both, on slots with angle in 5..175 deg and (N = 0 or dt >= 1.1 minimumTime)
+  minimumTime   |minimumTime / many-digit - 1| <= 64 u (N >= 1, either status)
+  count         lambertMaxRevolutions equals the many-digit count (outside the band), one per problem
+  x order       closed-form x(left) < x(right), pairs with dt >= (1 + 1e-6) minimumTime and angle >= 0.01 deg
+  audit 1 m     audit rows: |keplerUniversal(...).r - r2| <= 1 m
+  audit 1 mm/s  audit rows: |keplerUniversal(...).v - v2| <= 1 mm/s
+
+hh-plain
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v2 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v form B      |     0 fail of   207 |     0 fail of    16 |                  - |     0 fail of   436 |     0 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |     0 fail of   107 |     0 fail of     6 |                  - |     0 fail of   219 |     0 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+bis-plain
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v2 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v form B      |     0 fail of   207 |     0 fail of    16 |                  - |     0 fail of   436 |     0 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |     0 fail of   107 |     0 fail of     6 |                  - |     0 fail of   219 |     0 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+hh-exact
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v2 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v form B      |     0 fail of   207 |     0 fail of    16 |                  - |     0 fail of   436 |     0 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |     0 fail of   107 |     0 fail of     6 |                  - |     0 fail of   219 |     0 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+bis-exact
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v2 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v form B      |     0 fail of   207 |     0 fail of    16 |                  - |     0 fail of   436 |     0 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |     0 fail of   107 |     0 fail of     6 |                  - |     0 fail of   219 |     0 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+W-swap_branch
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |   242 fail of   416 |    12 fail of    18 |    60 fail of   114 |   506 fail of   806 |   820 fail of  1354
+   v2 form A     |   242 fail of   416 |    12 fail of    18 |    60 fail of   114 |   506 fail of   806 |   820 fail of  1354
+   v form B      |   154 fail of   207 |    10 fail of    16 |                  - |   230 fail of   436 |   394 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |   107 fail of   107 |     6 fail of     6 |                  - |   219 fail of   219 |   332 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+W-ignore_way
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     2 fail of   596 |     0 fail of    42 |     8 fail of    80 |    12 fail of  2220 |    22 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |   170 fail of   416 |     8 fail of    18 |    22 fail of   114 |   361 fail of   806 |   561 fail of  1354
+   v2 form A     |   170 fail of   416 |     8 fail of    18 |    22 fail of   114 |   361 fail of   806 |   561 fail of  1354
+   v form B      |    78 fail of   207 |     8 fail of    16 |                  - |   191 fail of   436 |   277 fail of   659
+   minimumTime   |   144 fail of   396 |    12 fail of    36 |    46 fail of   230 |   848 fail of  1920 |  1050 fail of  2582
+   count         |    12 fail of   186 |     0 fail of     6 |     4 fail of    40 |     7 fail of   360 |    23 fail of   592
+   x order       |    18 fail of   107 |     0 fail of     6 |                  - |    14 fail of   219 |    32 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+W-fixed_mu
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     6 fail of   596 |    12 fail of    42 |    30 fail of    80 |   216 fail of  2220 |   264 fail of  2938
+   arrival       |   307 fail of   416 |     6 fail of     6 |   116 fail of   116 |   707 fail of   712 |  1136 fail of  1250
+   v1 form A     |   308 fail of   416 |     6 fail of     6 |   116 fail of   116 |   672 fail of   712 |  1102 fail of  1250
+   v2 form A     |   308 fail of   416 |     6 fail of     6 |   116 fail of   116 |   673 fail of   712 |  1103 fail of  1250
+   v form B      |   207 fail of   207 |     6 fail of     6 |                  - |   402 fail of   402 |   615 fail of   615
+   minimumTime   |   396 fail of   396 |    36 fail of    36 |   230 fail of   230 |  1920 fail of  1920 |  2582 fail of  2582
+   count         |     3 fail of   186 |     2 fail of     6 |    15 fail of    40 |    74 fail of   360 |    94 fail of   592
+   x order       |     0 fail of   107 |                  - |                  - |     0 fail of   175 |     0 fail of   282
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+W-flip_vr2
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v2 form A     |   404 fail of   416 |    18 fail of    18 |   114 fail of   114 |   806 fail of   806 |  1342 fail of  1354
+   v form B      |   207 fail of   207 |    16 fail of    16 |                  - |   436 fail of   436 |   659 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |     0 fail of   107 |     0 fail of     6 |                  - |     0 fail of   219 |     0 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |   108 fail of   108 |                  - |                  - |                  - |   108 fail of   108
+
+W-tmin_prev
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |    62 fail of   596 |     8 fail of    42 |    40 fail of    80 |   510 fail of  2220 |   620 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   116 |     0 fail of   806 |     0 fail of  1356
+   v1 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   116 |     0 fail of   806 |     0 fail of  1356
+   v2 form A     |     0 fail of   416 |     0 fail of    18 |     0 fail of   116 |     0 fail of   806 |     0 fail of  1356
+   v form B      |     0 fail of   207 |     0 fail of    16 |                  - |     0 fail of   436 |     0 fail of   659
+   minimumTime   |   396 fail of   396 |    36 fail of    36 |   230 fail of   230 |  1920 fail of  1920 |  2582 fail of  2582
+   count         |   174 fail of   186 |     6 fail of     6 |    40 fail of    40 |   360 fail of   360 |   580 fail of   592
+   x order       |     0 fail of   107 |     0 fail of     6 |                  - |     0 fail of   219 |     0 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+W-zero_rev
+   assertion     | catalogue          | helio              | tmin-ulp           | sample             | all sets
+   status        |     0 fail of   596 |     0 fail of    42 |     0 fail of    80 |     0 fail of  2220 |     0 fail of  2938
+   arrival       |     0 fail of   416 |     0 fail of    18 |     0 fail of   114 |     0 fail of   806 |     0 fail of  1354
+   v1 form A     |   242 fail of   416 |    12 fail of    18 |   114 fail of   114 |   506 fail of   806 |   874 fail of  1354
+   v2 form A     |   242 fail of   416 |    12 fail of    18 |   114 fail of   114 |   506 fail of   806 |   874 fail of  1354
+   v form B      |   154 fail of   207 |    10 fail of    16 |                  - |   230 fail of   436 |   394 fail of   659
+   minimumTime   |     0 fail of   396 |     0 fail of    36 |     0 fail of   230 |     0 fail of  1920 |     0 fail of  2582
+   count         |     0 fail of   186 |     0 fail of     6 |     0 fail of    40 |     0 fail of   360 |     0 fail of   592
+   x order       |   107 fail of   107 |     6 fail of     6 |                  - |   219 fail of   219 |   332 fail of   332
+   audit 1 m     |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+   audit 1 mm/s  |     0 fail of   108 |                  - |                  - |                  - |     0 fail of   108
+
+Summary: slots (or problems, or pairs) on which each assertion fails each wrong variant, all sets (in the catalogue alone)
+               status           arrival          v1 form A        v2 form A        v form B         minimumTime      count            x order          audit 1 m        audit 1 mm/s     
+hh-plain       0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            
+bis-plain      0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            
+hh-exact       0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            
+bis-exact      0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            0 (0)            
+W-swap_branch  0 (0)            0 (0)            820 (242)        820 (242)        394 (154)        0 (0)            0 (0)            332 (107)        0 (0)            0 (0)            
+W-ignore_way   22 (2)           0 (0)            561 (170)        561 (170)        277 (78)         1050 (144)       23 (12)          32 (18)          0 (0)            0 (0)            
+W-fixed_mu     264 (6)          1136 (307)       1102 (308)       1103 (308)       615 (207)        2582 (396)       94 (3)           0 (0)            0 (0)            0 (0)            
+W-flip_vr2     0 (0)            0 (0)            0 (0)            1342 (404)       659 (207)        0 (0)            0 (0)            0 (0)            0 (0)            108 (108)        
+W-tmin_prev    620 (62)         0 (0)            0 (0)            0 (0)            0 (0)            2582 (396)       580 (174)        0 (0)            0 (0)            0 (0)            
+W-zero_rev     0 (0)            0 (0)            874 (242)        874 (242)        394 (154)        0 (0)            0 (0)            332 (107)        0 (0)            0 (0)            
+
+correct configuration hh-plain: 0 failures in all
+correct configuration bis-plain: 0 failures in all
+correct configuration hh-exact: 0 failures in all
+correct configuration bis-exact: 0 failures in all
+variant swap_branch  caught by: v1 form A, v2 form A, v form B, x order
+variant ignore_way   caught by: status, v1 form A, v2 form A, v form B, minimumTime, count, x order
+variant fixed_mu     caught by: status, arrival, v1 form A, v2 form A, v form B, minimumTime, count
+variant flip_vr2     caught by: v2 form A, v form B, audit 1 mm/s
+variant tmin_prev    caught by: status, minimumTime, count
+variant zero_rev     caught by: v1 form A, v2 form A, v form B, x order

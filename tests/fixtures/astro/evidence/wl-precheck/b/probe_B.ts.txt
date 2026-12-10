@@ -1,0 +1,204 @@
+// W-L pre-check B (bounds 2, 3, 4): the app side, at main c27b3754, read-only.
+// Kept as .ts.txt; build_probe.mjs writes it out with @TREE@ filled in (a detached worktree of c27b3754) into a
+// folder outside the repository and bundles it with the repository's rolldown. Run: node <build>/probe_B.mjs <out>.
+//
+// 1. Records ariane64/gto/50 point mass (flyCase, today's code) step by step and writes the state at the start of
+//    the coast after the first Vinci burn (the first Kepler step after it), its flight time t0 and jd0.
+// 2. A STAND-IN of the plan's propagateCoast / physicalApsides / nextApsis (not the implementation, which does not
+//    exist): today's orbit-prediction.ts algorithms copied, with the step's force replaced by the plan's
+//    FlightEarth.gravity at zero orientation: turn(t) = R3(gmst1982(utc(t))) (UT1 = UTC, xp = yp = 0),
+//    gravity(t, r) = turn^T fieldAcceleration(EGM2008_20, turn r, 20, 20). The turn is formed once per distinct t.
+// 3. The six-DOF stack on its pad at T-10 s at each of the 20 sites (falcon9 vehicle, the 'leo' orbit, whose
+//    inclination is the site's minInclination): the snapshot's cg, activeBase, aero.referenceLength, the radius as
+//    simulation.ts:1268-1274 forms it, the stack axis against the radial, and today's rigidContactMetrics clearance.
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { allCases, caseKey, flyCase, LAUNCH_TIME } from '@TREE@/tests/fleet-harness';
+import { julianDate, elementsFromState } from '@TREE@/src/physics/orbital';
+import { MU_EARTH, R_EARTH, OMEGA_EARTH } from '@TREE@/src/physics/constants';
+import { fieldAcceleration } from '@TREE@/src/astro/base/gravity';
+import { EGM2008_20 } from '@TREE@/src/astro/base/egm2008-20';
+import { gmst1982 } from '@TREE@/src/astro/base/frames';
+import { utcToUt1 } from '@TREE@/src/astro/base/time';
+import { rk4Step, type PointState } from '@TREE@/src/physics/integrator';
+import { dot, norm, sub, type Vec3 } from '@TREE@/src/physics/vec3';
+import { quatRotate } from '@TREE@/src/physics/rigid/math';
+import { Simulation } from '@TREE@/src/physics/simulation';
+import { SITES } from '@TREE@/src/data/sites';
+import { orbitById } from '@TREE@/src/data/orbits';
+import { VEHICLES } from '@TREE@/src/data/vehicles';
+import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '@TREE@/src/physics/defaults';
+import { rigidContactMetrics } from '@TREE@/src/physics/rigid/debris-runtime';
+
+const OUT = resolve(process.argv[2] ?? '.');
+const v = (p: Vec3) => [p.x, p.y, p.z];
+
+// ------------------------------------------------------------------ 1. the coast start
+const c = allCases().find((x) => caseKey(x) === 'ariane64/gto/50')!;
+type Row = { t: number; status: string; thrust: number; r: Vec3; v: Vec3 };
+const rows: Row[] = [];
+const sim = flyCase(c, 'cubesats', undefined, (s) => {
+  rows.push({ t: s.state.t, status: s.state.status, thrust: s.state.thrust, r: { ...s.state.r }, v: { ...s.state.v } });
+});
+const jd0 = julianDate(sim.cfg.launchTime);
+// the first burn of the last stage ends where a step starts with status 'coast' and no thrust for the first time after
+// a burning step; the coast is the run of steps with zero thrust that follows
+let k0 = -1;
+for (let i = 1; i < rows.length; i++) {
+  if (rows[i - 1].thrust > 0 && rows[i].thrust === 0 && rows[i].status === 'coast' && rows[i].t > 600) { k0 = i; break; }
+}
+let k1 = k0;
+while (k1 + 1 < rows.length && rows[k1 + 1].thrust === 0) k1++;
+const start = rows[k0];
+const el = elementsFromState(start.r, start.v);
+const coast = {
+  case: 'ariane64/gto/50', launchTime: sim.cfg.launchTime.toISOString(), jd0, t0: start.t, status: start.status,
+  r: v(start.r), v: v(start.v), coastEndT: rows[k1].t, coastLengthS: rows[k1].t - start.t,
+  nextBurningStepT: rows[k1 + 1]?.t, osculating: { periapsisAlt: el.periapsisAlt, apoapsisAlt: el.apoapsisAlt, e: el.e, a: el.a, period: el.period },
+  MU_EARTH, R_EARTH, OMEGA_EARTH, events: sim.events.map((e) => [e.key, e.t]).filter(([, t]) => (t as number) > 400 && (t as number) < 7200),
+  around: rows.slice(Math.max(0, k0 - 3), k0 + 3).map((x) => ({ t: x.t, status: x.status, thrust: x.thrust })),
+};
+
+// ------------------------------------------------------------------ 2. the stand-in
+const turnCache = new Map<number, { c: number; s: number }>();
+function turn(t: number) {
+  let q = turnCache.get(t);
+  if (!q) {
+    const th = gmst1982(utcToUt1({ a: jd0, b: t / 86400 }, 0));
+    q = { c: Math.cos(th), s: Math.sin(th) };
+    if (turnCache.size > 64) turnCache.clear();
+    turnCache.set(t, q);
+  }
+  return q;
+}
+function gravity(t: number, r: Vec3): Vec3 {
+  const { c, s } = turn(t);
+  const rf = { x: c * r.x + s * r.y, y: -s * r.x + c * r.y, z: r.z };
+  const a = fieldAcceleration(EGM2008_20, rf, 20, 20);
+  return { x: c * a.x - s * a.y, y: s * a.x + c * a.y, z: a.z };
+}
+const stepAt = (t: number, state: PointState, h: number) => rk4Step(t, state, h, (tt, r) => gravity(tt, r));
+const copy = (state: PointState): PointState => ({ r: { ...state.r }, v: { ...state.v } });
+const radialSpeed = (state: PointState) => dot(state.r, state.v) / norm(state.r);
+
+function propagateCoast(s: PointState, t0: number, duration: number, dt = 10): PointState | null {
+  let state = copy(s);
+  for (let time = 0; time < duration;) {
+    const h = Math.min(dt, duration - time);
+    state = stepAt(t0 + time, state, h);
+    if (!(norm(state.r) > R_EARTH)) return null;
+    time += h;
+  }
+  return state;
+}
+type Kind = 'apoapsis' | 'periapsis';
+function nextApsis(initial: PointState, t0: number, kind: Kind, o: { stepS?: number; maxTimeS?: number; includeInitial?: boolean; timeToleranceS?: number } = {}) {
+  const dt = o.stepS ?? 10;
+  const energy = dot(initial.v, initial.v) / 2 - MU_EARTH / norm(initial.r);
+  const semimajor = energy < 0 ? -MU_EARTH / (2 * energy) : Infinity;
+  const period = Number.isFinite(semimajor) ? 2 * Math.PI * Math.sqrt(semimajor ** 3 / MU_EARTH) : 28800;
+  const duration = o.maxTimeS ?? Math.min(172800, 1.5 * period);
+  const tolerance = o.timeToleranceS ?? 1e-5;
+  const sign = kind === 'apoapsis' ? 1 : -1;
+  const result = (state: PointState, timeS: number) => ({ ...state, kind, timeS, radiusM: norm(state.r), radialSpeedMS: radialSpeed(state) });
+  let state = copy(initial), radial = radialSpeed(state);
+  const radialAcceleration = (dot(state.v, state.v) + dot(state.r, gravity(t0, state.r)) - radial ** 2) / norm(state.r);
+  if (o.includeInitial && Math.abs(radial) < 1e-7 && sign * radialAcceleration < -1e-9) return result(state, 0);
+  let armed = sign * radial > 1e-7;
+  for (let time = 0; time < duration;) {
+    const h = Math.min(dt, duration - time), after = stepAt(t0 + time, state, h);
+    if (!(norm(after.r) > R_EARTH)) return null;
+    const afterRadial = radialSpeed(after);
+    if (armed && sign * radial > 0 && sign * afterRadial <= 0) {
+      let low = 0, high = h;
+      while (high - low > tolerance) {
+        const mid = (low + high) / 2;
+        if (sign * radialSpeed(stepAt(t0 + time, state, mid)) > 0) low = mid;
+        else high = mid;
+      }
+      const offset = (low + high) / 2;
+      return result(stepAt(t0 + time, state, offset), time + offset);
+    }
+    if (sign * afterRadial > 1e-7) armed = true;
+    state = after; radial = afterRadial; time += h;
+  }
+  return null;
+}
+function physicalApsides(initial: PointState, t0: number, dt = 10) {
+  const energy = dot(initial.v, initial.v) / 2 - MU_EARTH / norm(initial.r);
+  if (!(energy < 0)) return null;
+  const period = 2 * Math.PI * Math.sqrt((-MU_EARTH / (2 * energy)) ** 3 / MU_EARTH);
+  let state = copy(initial);
+  let low = { radius: norm(state.r), before: state, beforeTime: 0, time: 0 }, high = low;
+  for (let time = 0; time < period;) {
+    const h = Math.min(dt, period - time), after = stepAt(t0 + time, state, h), radius = norm(after.r);
+    if (!(radius > R_EARTH)) return null;
+    if (radius < low.radius) low = { radius, before: state, beforeTime: time, time: time + h };
+    if (radius > high.radius) high = { radius, before: state, beforeTime: time, time: time + h };
+    state = after; time += h;
+  }
+  const refined = (sample: typeof low, kind: Kind) => {
+    const found = nextApsis(sample.before, t0 + sample.beforeTime, kind, { stepS: dt, maxTimeS: 2 * dt, includeInitial: true });
+    const better = found && (kind === 'apoapsis' ? found.radiusM > sample.radius : found.radiusM < sample.radius);
+    return better ? { radius: found!.radiusM, time: sample.beforeTime + found!.timeS, refined: true } : { radius: sample.radius, time: sample.time, refined: false };
+  };
+  const lowest = refined(low, 'periapsis'), highest = refined(high, 'apoapsis');
+  return { period, periapsisRadius: lowest.radius, apoapsisRadius: highest.radius, periapsisTimeS: lowest.time, apoapsisTimeS: highest.time,
+    periapsisRefined: lowest.refined, apoapsisRefined: highest.refined, lowSampleTime: low.time, highSampleTime: high.time };
+}
+const s0: PointState = { r: start.r, v: start.v };
+const standin: Record<string, unknown> = {};
+for (const dt of [20, 10, 5, 2.5]) {
+  const t = performance.now();
+  const e = propagateCoast(s0, start.t, 6050, dt)!;
+  standin[`coast_${dt}`] = { r: v(e.r), v: v(e.v), ms: performance.now() - t };
+}
+for (const dt of [10, 5, 2.5]) {
+  standin[`apsides_${dt}`] = physicalApsides(s0, start.t, dt);
+  const p = nextApsis(s0, start.t, 'periapsis', { stepS: dt }), a = nextApsis(s0, start.t, 'apoapsis', { stepS: dt });
+  standin[`next_${dt}`] = { periapsis: p && { timeS: p.timeS, radiusM: p.radiusM }, apoapsis: a && { timeS: a.timeS, radiusM: a.radiusM } };
+}
+// the field itself at the coast start (for the Python field's check against the app's)
+const fieldCheck = [0, 1000, 3000, 6050].map((dtt) => {
+  const t = start.t + dtt, th = gmst1982(utcToUt1({ a: jd0, b: t / 86400 }, 0));
+  return { t, theta: th, r: v(start.r), a: v(gravity(t, start.r)) };
+});
+
+// ------------------------------------------------------------------ 3. the pads
+const spec = VEHICLES.find((x) => x.id === 'falcon9')!;
+const pads = [];
+for (const site of SITES) {
+  const cfg = {
+    vehicleId: 'falcon9', satelliteId: 'cubesats', siteId: site.id, orbit: orbitById('leo'), launchTime: LAUNCH_TIME,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'sixDof'), guidanceResolved: true,
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 50,
+    dynamics: { model: 'sixDof' as const, wind: 'calm' as const, seed: 1 },
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const s: any = new Simulation(cfg as any, { headless: true });
+  const snapshot = s.rigidRuntime.snapshot;
+  let radius = s.satellite.size ? Math.max(s.satellite.size.width, s.satellite.size.depth) / 2 : 1;
+  for (const stage of s.vehicle.stages) if (stage.attached) {
+    radius = Math.max(radius, stage.spec.diameter / 2);
+    for (const booster of stage.boosters) if (booster.attached) radius = Math.max(radius, stage.spec.diameter / 2 + booster.spec.diameter);
+  }
+  if (s.vehicle.fairingAttached && s.vehicleSpec.fairing) radius = Math.max(radius, s.vehicleSpec.fairing.diameter / 2);
+  if (s.vehicle.payloadAttached && s.vehicleSpec.exposedPayload) radius = Math.max(radius, s.vehicleSpec.exposedPayload.diameter / 2);
+  const st = s.state;
+  const contact = rigidContactMetrics({ r: st.r, v: st.v, attitudeQ: st.rigid.attitudeQ, omegaBody: st.rigid.omegaBody },
+    { ...snapshot, cg: sub(snapshot.cg, snapshot.activeBase) }, snapshot.aero.referenceLength, radius, (r: Vec3) => s.groundElevation(r));
+  const axis = quatRotate(st.rigid.attitudeQ, { x: 1, y: 0, z: 0 });
+  pads.push({
+    site: site.id, lat: site.latitude, lon: site.longitude, alt: site.altitude, minInclination: site.minInclination,
+    t: st.t, theta: st.theta, r: v(st.r), axis: v(axis), cg: v(snapshot.cg), activeBase: v(snapshot.activeBase),
+    referenceLength: snapshot.aero.referenceLength, radius, fairing: s.vehicleSpec.fairing?.diameter ?? null,
+    stageDiameters: s.vehicle.stages.map((x: { spec: { diameter: number } }) => x.spec.diameter),
+    todayClearance: contact.clearance, todayTailClearance: contact.tailClearance, todayTilt: contact.tiltRad,
+    groundAtPad: s.groundElevation(st.r),
+  });
+}
+
+writeFileSync(resolve(OUT, 'probe_B.json'), JSON.stringify({ commit: 'c27b3754', coast, standin, fieldCheck, pads }, null, 1));
+console.log('coast start t0 =', start.t, 'coast length', coast.coastLengthS, 'osculating', el.periapsisAlt, el.apoapsisAlt);
+console.log('stand-in', JSON.stringify(standin, null, 1));
+console.log('pads', pads.length, 'radius', pads[0].radius, 'length', pads[0].referenceLength);

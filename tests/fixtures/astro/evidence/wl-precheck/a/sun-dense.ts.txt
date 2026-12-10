@@ -1,0 +1,24 @@
+/**
+ * W-L pre-check A, bound 3 (a), information: sunOfDate (stand-in, tableEop) and its gcrfToTeme at N instants
+ * spread evenly over 1957-01-01 .. 2050-01-01 (k + 0.5 of N), to see how the base Sun's error against DE421 behaves
+ * between the 1,688 instants of refs 4a. sun_dense.py compares.
+ *   npx tsx wlprobe/sun-dense.ts <out.json> [N]
+ */
+import { writeFileSync } from 'node:fs';
+import { framesAt } from '../src/astro/base/frames';
+import { jd2, utcToTt } from '../src/astro/base/time';
+import { tableEop } from '../src/orbit/eop-table';
+import { sunOfDate } from './standin';
+
+const N = Number(process.argv[3] ?? 100000);
+const t0 = Date.UTC(1957, 0, 1), t1 = Date.UTC(2050, 0, 1);
+const out: number[][] = [];
+for (let k = 0; k < N; k++) {
+  const ms = t0 + ((t1 - t0) * (k + 0.5)) / N;
+  const utc = jd2(ms / 86400000 + 2440587.5);
+  const e = tableEop(utc), tt = utcToTt(utc);
+  const s = sunOfDate(utc, e);
+  out.push([ms, tt.a, tt.b, s.x, s.y, s.z, ...framesAt(utc, e).gcrfToTeme]);
+}
+writeFileSync(process.argv[2], JSON.stringify(out));
+console.log(`${N} instants written`);

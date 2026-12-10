@@ -1,0 +1,66 @@
+{'orekit': 'orekit-13.1.9.jar', 'hipparchus': 'hipparchus-geometry-4.0.3.jar', 'orekit_jpype': '13.1.9.0', 'jpype1': '1.7.1', 'java': '21.0.13.1', 'has_control_heuristics_lambert': True}
+{
+ "dt=0": {
+  "iod": {
+   "v1": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "orbit_type": "CARTESIAN"
+  },
+  "new": {
+   "v1": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "v2": [
+    NaN,
+    NaN,
+    NaN
+   ]
+  }
+ },
+ "dt=-100": {
+  "iod": {
+   "exception": "org.orekit.errors.OrekitException",
+   "message": "observations are not in chronological order: 2000-01-01T11:58:55.816Z is 1.0E2 s after 2000-01-01T11:57:15.816Z"
+  },
+  "new": {
+   "v1": [
+    137424.40675257184,
+    -8387.93384031656,
+    0.0
+   ],
+   "v2": [
+    137546.763452532,
+    5632.75524236243,
+    0.0
+   ]
+  }
+ },
+ "r1==r2, dt=5000": {
+  "iod": {
+   "v1": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "orbit_type": "CARTESIAN"
+  },
+  "new": {
+   "v1": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "v2": [
+    NaN,
+    NaN,
+    NaN
+   ]
+  }
+ }
+}
+dt exact for all: True

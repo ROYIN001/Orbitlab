@@ -105,8 +105,9 @@ export const EVENT_TIME_TOLERANCE = 0.01;
  *
  *   | kind     | measures                                              | tolerance                                     |
  *   |----------|-------------------------------------------------------|-----------------------------------------------|
- *   | closed   | mass, power and Δv and link margins, battery depth,   | 1e-9 relative (of the larger of the two), and |
+ *   | closed   | mass, power and link margins, battery depth,          | 1e-9 relative (of the larger of the two), and |
  *   |          | GSD, swath, wheel margin, torquer dipole              | never under 1e-12 in the unit (a zero)        |
+ *   | drag     | sat.dvMargin (since 2026-12-04, below)                | 1e-4 relative, and never under 1e-12          |
  *   | eclipse  | sat.eclipseMax                                        | 2e-4 min (0.012 s)                            |
  *   | revisit  | sat.revisitMax                                        | 1e-7 d (8.6 ms)                               |
  *   | contact  | sat.dataPerDay                                        | 1e-6 relative                                 |
@@ -128,9 +129,22 @@ export const EVENT_TIME_TOLERANCE = 0.01;
  * hundred times that. A look whose closest approach lies within a hair of
  * the swath's edge can come and go between engines; it shows as "differs",
  * not loosened here.
+ *
+ * CHANGED ON 2026-12-04, on the owner's signature (item 6 of
+ * docs/development/reports/PA-P-rerecord-2.md, section 6; docs/DECISIONS.md
+ * of that day): `sat.dvMargin` leaves the closed kind for a kind of its own,
+ * `drag`, at 1e-4 relative. The Δv margin is closed forms less the Δv kept
+ * for drag (src/orbit/disposal.ts `dragMakeupPerYear`), and that reads the
+ * air's density at the place the Earth-orientation table gives. The table is
+ * used by every caller and refreshed at each deploy, so a design recorded by
+ * one build and worked out again by a later one differs by up to about 1e-5
+ * in a figure that depends on the drag: 1e-9 could not hold between two
+ * builds, and 1e-4 is ten times what the table moves. No other measure's
+ * tolerance changed.
  */
 export const DESIGN_ENGINE_TOLERANCE: Readonly<Record<DesignMeasureKind, { rel?: number; abs?: number }>> = {
   closed: { rel: 1e-9, abs: 1e-12 },
+  drag: { rel: 1e-4, abs: 1e-12 },
   eclipse: { abs: 2e-4 },
   revisit: { abs: 1e-7 },
   contact: { rel: 1e-6, abs: 1e-12 },

@@ -1,0 +1,31 @@
+dt = 0 (keplerUniversal returns its input): eccentric matrix against the identity, Form A
+  e 0.0: 2.57e-16
+  e 0.3: 7.75e-16
+  e 0.9: 1.12e-12
+dt < 0: eccentric matrix in doubles against many digits, Form A; and (matrix back from the later state) x (matrix forward) - identity
+  e 0.0, dt = -0.3 rev: against many digits 6.37e-16; back x forward - I 2.84e-14
+  e 0.1, dt = -1.7 rev: against many digits 3.33e-15; back x forward - I 5.50e-12
+  e 0.5, dt = -0.25 rev: against many digits 7.33e-16; back x forward - I 5.13e-14
+  e 0.728312, dt = -2.3 rev: against many digits 2.39e-14; back x forward - I 8.66e-11
+  e 0.9, dt = -1.0 rev: against many digits 3.29e-15; back x forward - I 2.01e-14
+e close to 1 (perigee 6778 km), eccentric matrix in doubles against many digits, Form A, worst over start anomalies 0, 60, 135, 180, 270 deg
+  e 0.9, 0.01 rev: 1.26e-14
+  e 0.9, 0.25 rev: 1.59e-14
+  e 0.9, 1 rev: 9.44e-13
+  e 0.9, 5 rev: 2.59e-12
+  e 0.95, 0.01 rev: 1.92e-14
+  e 0.95, 0.25 rev: 1.98e-14
+  e 0.95, 1 rev: 1.91e-12
+  e 0.95, 5 rev: 1.72e-11
+  e 0.99, 0.01 rev: 5.05e-13
+  e 0.99, 0.25 rev: 3.68e-13
+  e 0.99, 1 rev: 3.17e-10
+  e 0.99, 5 rev: 8.94e-10
+  e 0.999, 0.01 rev: 7.84e-12
+  e 0.999, 0.25 rev: 2.70e-12
+  e 0.999, 1 rev: 1.70e-07
+  e 0.999, 5 rev: 7.16e-07
+cwMatrix: n < 0 is NOT the same matrix (entries odd in n change sign): largest |cw(-n, dt) - cw(n, dt)| entry, n = 1.1e-3, dt = 1000: 1986.9231948160825
+cwMatrix: cw(n, -dt) cw(n, dt) - I, Form A: 5.91e-16
+cwMatrix as printed with n = 0: Python raises ZeroDivisionError; in JavaScript the entries s/n and 2(1-c)/n are 0/0 = NaN while 4-3c = 1, 1, c = 1 stay finite (not "NaN in every number" without a guard)
+cwMatrix as printed with dt = inf, n = 1e-3 (no guard): entries cos(inf) raises in Python; in JavaScript Math.cos(Infinity) = NaN but the entries 0 and 1 stay finite (a guard is needed for "NaN in every number")

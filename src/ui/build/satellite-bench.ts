@@ -30,7 +30,7 @@
  */
 import { t, tCount } from '../../i18n';
 import { runLifetimeJob } from '../../physics/lifetime-job';
-import type { PropagationResult } from '../../physics/propagator/propagate';
+import type { PropagationResult } from '../../astro/propagate';
 import {
   SATELLITE_FIELDS, estimateTexts, fieldByPath, fieldOrigin, problemTexts, satelliteChecks,
   type FieldGroup, type SatText, type SatelliteFigures,

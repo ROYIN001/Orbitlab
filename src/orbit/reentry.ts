@@ -15,17 +15,17 @@
  * Aerospace Corporation quotes the same. So the window is wide days before
  * and narrows with each later element set — the prediction is only as good
  * as the time left. This model's own error, measured on seven spheres of known
- * size (R05), was 0 to 22 % early: it is a teaching model, not an agency's.
+ * size (R05), is 1 to 26 % early: it is a teaching model, not an agency's.
  *
  * DOM-free; tests/reentry.test.ts holds it to the four Long March 5B core
  * stages' published re-entries, and tests/ballistic.test.ts, with the drag
  * fitted to the element sets (P2.5), to the rocket stages of 2023–2025 and to
  * NAPA-2.
  */
-import { propagate, type OrbitSample, type PropagationResult } from '../physics/propagator/propagate';
+import { propagate, type Activity, type OrbitSample, type PropagationResult, type Spacecraft } from '../astro/propagate';
+import { jd2 } from '../astro/base/time';
+import { tableEop } from './eop-table';
 import type { LifetimeRequest } from '../physics/lifetime-job';
-import type { Activity } from '../physics/propagator/activity';
-import type { Spacecraft } from '../physics/propagator/forces';
 import { meanStart } from './mean-state';
 import { satrecFrom, sgp4 } from './sgp4';
 import type { ElementSet } from './tle';
@@ -73,9 +73,10 @@ export const REENTRY_BELOW = 700e3;
  * The run that predicts the re-entry of the object an element set
  * describes, looking up to `horizonDays` ahead: a near-circular orbit by the
  * mean elements, in well under a second; an eccentric one (`ECCENTRIC`) by
- * Cowell from SGP4's state at the epoch, with J2–J4, the Sun and the Moon,
- * until it is down — some seconds, so a page runs it off its own thread
- * (src/physics/lifetime-job.ts) and reads it with `reentryOf`.
+ * Cowell from SGP4's state at the epoch, with the Earth's field to degree
+ * and order 20, drag, the Sun and the Moon, until it is down — some seconds,
+ * so a page runs it off its own thread (src/physics/lifetime-job.ts) and
+ * reads it with `reentryOf`.
  */
 export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activity: Activity, horizonDays = 365): LifetimeRequest {
   const s = meanStart(el);
@@ -86,7 +87,7 @@ export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activi
     return {
       r0: [r[0] * 1e3, r[1] * 1e3, r[2] * 1e3], v0: [v[0] * 1e3, v[1] * 1e3, v[2] * 1e3], jd0: s.jd,
       options: {
-        method: 'cowell', duration: horizonDays * 86400, samples: 400, tolerance: 1e-9, untilDown: true, spacecraft,
+        method: 'cowell', state: 'osculating', duration: horizonDays * 86400, samples: 400, untilDown: true, spacecraft,
         forces: { j2: true, j3j4: true, drag: true, sun: true, moon: true, srp: false, activity },
       },
     };
@@ -94,7 +95,7 @@ export function reentryRun(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activi
   return {
     r0: s.r, v0: s.v, jd0: s.jd,
     options: {
-      method: 'mean', duration: horizonDays * 86400, samples: 400, spacecraft,
+      method: 'mean', state: 'mean', duration: horizonDays * 86400, samples: 400, spacecraft,
       forces: { j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity },
     },
   };
@@ -115,5 +116,5 @@ export function reentryOf(run: LifetimeRequest, res: PropagationResult): Reentry
 /** Predict the re-entry of the object an element set describes, here and now (`reentryRun`). */
 export function predictReentry(el: ElementSet, craft: Omit<Spacecraft, 'cr'>, activity: Activity, horizonDays = 365): Reentry {
   const run = reentryRun(el, craft, activity, horizonDays);
-  return reentryOf(run, propagate(run.r0, run.v0, run.jd0, run.options));
+  return reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, eop: tableEop }));
 }

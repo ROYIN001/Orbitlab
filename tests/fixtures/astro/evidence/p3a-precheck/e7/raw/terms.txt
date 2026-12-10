@@ -1,0 +1,16 @@
+https://public.ccsds.org/Pubs/502x0b3e1.pdf
+   -> 200 https://ccsds.org/Pubs/502x0b3e1.pdf; 2346017 bytes; SHA-256 97d1687b4a461ffdf965b9b65923820cc6aa9d1d1c4d4df77a598a53d4a49d81; starts b'%PDF-1.6'
+https://ccsds.org/Pubs/502x0b2s.pdf
+   -> 200 https://ccsds.org/Pubs/502x0b2s.pdf; 1381441 bytes; SHA-256 3dd6102c119cd4d33a97f03437787b5bdfb6b6acaa036a0e0b716c6c9f5747db; starts b'%PDF-1.6'
+https://public.ccsds.org/Pubs/502x0b2c1e2.pdf
+   -> 404 https://ccsds.org/Pubs/502x0b2c1e2.pdf; 146 bytes; SHA-256 55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0; starts b'<html>\r\n'
+https://ccsds.org/about/faqs/
+   -> 200 https://ccsds.org/about/faqs/; 613537 bytes
+   QUOTE: Reproduction Permission Statement for Publications In general, reasonable reuse of materials published in CCSDS documents is permitted with attribution, and reprint permission can be provided in writing for those organizations that require formal permission statements. Reprint requests should be submitted to secretariat@mailman.ccsds.org .
+   page footer: Copyright © 2026 CCSDS/ASRC Federal Agile Decision Sciences All rights reserved.
+   other mentions of copyright/licence/permission on the page: 2
+https://ccsds.org/publications/
+   -> 200 https://ccsds.org/publications/; 579463 bytes
+   QUOTE: Reproduction Permission Statement for Publications In general, reasonable reuse of materials published in CCSDS documents is permitted with attribution, and reprint permission can be provided in writing for those organizations that require formal permission statements. Reprint requests should be submitted to secretariat@mailman.ccsds.org .
+   page footer: Copyright © 2026 CCSDS/ASRC Federal Agile Decision Sciences All rights reserved.
+   other mentions of copyright/licence/permission on the page: 2

@@ -1,0 +1,9 @@
+   6 lines,   233 characters of code, about   7 lines of TypeScript  head (imports, error class)
+  24 lines,   975 characters of code, about  29 lines of TypeScript  numbers (point 3)
+  28 lines,  1261 characters of code, about   0 lines of TypeScript  epochs (point 4): a mock of E-0's parseIso and isoOf  (E-0's functions in the product: not counted)
+  24 lines,  2469 characters of code, about  74 lines of TypeScript  the standard's tables (CCSDS 502.0-B-3, tables 3-1..3-3, 5-2, 5-3)
+ 118 lines,  6599 characters of code, about 198 lines of TypeScript  reading
+  42 lines,  2430 characters of code, about  73 lines of TypeScript  writing (always version 3.0)
+ 242 lines, 13967 characters in all (mean 58 characters a line)
+estimate for TypeScript: characters of code x 1.2 (type annotations, braces) / 40 (the mean code line of the repository's base modules: time.ts 38.6, frames.ts 41.1, kepler.ts 38.9, geodesy.ts 40.9 characters), plus 45 lines of interface declarations: about 426 source lines
+22 functions: canon, num_text, num_of, parse_iso, iso_of, lines_of, kvn_block, read_value, version_of, fields_of, parse_opm_or_raise, parse_oem_or_raise, header_lines, meta_lines, write_opm_or_raise, write_oem_or_raise, finish, result, parse_opm, parse_oem, write_opm, write_oem

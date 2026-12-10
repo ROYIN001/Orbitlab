@@ -1,0 +1,88 @@
+pyerfa 2.0.1.5; seed 20261209, numpy default_rng (PCG64)
+
+1. Text round trip isoOf(parseIso(text), n) == text, 200,000 seeded texts per n over 1900 to 2100 plus the hand
+   texts (23:59:59.99..9, 00:00:00.00..1, .49..9, .50..0 on the first and last day of every month of 1900, 2000,
+   2024, 2100). "noise": worst |10^n * (86400 * b) - the text's value| in units of the last decimal (it must stay
+   under 0.5). "b = 1": texts whose parsed b is exactly 1. ERFA column: dtf2d then d2dtf give the fields back.
+    n   texts failures  noise (units)  b = 1  ERFA
+    0  200384        0         0.0000      0  0 failures
+    1  201920        0         0.0000      0  0 failures
+    2  201920        0         0.0000      0  0 failures
+    3  201920        0         0.0000      0  0 failures
+    4  201920        0         0.0000      0  0 failures
+    5  201920        0         0.0000      0  0 failures
+    6  201920        0         0.0000      0  0 failures
+    7  201920        0         0.0001      0  0 failures
+    8  201920        0         0.0010      0  0 failures
+    9  201920        0         0.0078      0  0 failures
+   10  201920        0         0.1250      0  not run (ERFA holds the fraction in a 32-bit int: 9 decimals at most)
+   11  201920    71367         1.0000      0  not run (ERFA holds the fraction in a 32-bit int: 9 decimals at most)   first: 1916-11-12T17:11:06.00000000001 -> 1916-11-12T17:11:06.00000000002
+   12  201920   160957        15.0000     96  not run (ERFA holds the fraction in a 32-bit int: 9 decimals at most)   first: 2021-07-25T20:21:05.237395572689 -> 2021-07-25T20:21:05.237395572688
+   The bound behind it: |sec - S| <= 3.6e-15 s (half a step at 60), the sum 60*(60h+m)+sec rounds by <= 7.3e-12 s
+   (half a step at 86,400), dividing by 86,400 and multiplying back <= 2 * 1.1e-16 * 86,400 = 1.9e-11 s, the scaling
+   by 10^n <= 1.1e-16 relative: at most 2.65e-11 s * 10^n + 9.6e-18 * 86,400 * 10^n units = 0.036 at n = 9, 0.36 at n = 10,
+   3.6 at n = 11. So the round trip is certain to n = 10 in this arithmetic and fails from n = 11.
+
+2. Time round trip parseIso(isoOf(t, n)) - t in seconds, 200,000 instants per split. "exact": the difference of the
+   two instants in rational arithmetic. "in doubles": ((a2 - a) + (b2 - b)) * 86400 as a test would form it.
+   split                       n  worst exact (s)  worst in doubles (s)  doubles - exact (s)  one step of the instant (s)
+   S1 a=day.5, b in [0,1)      9       5.1799e-10            5.1799e-10            5.170e-26  9.59e-12
+   S1 a=day.5, b in [0,1)      6       5.0001e-07            5.0001e-07            5.294e-23  9.59e-12
+   S1 a=day.5, b in [0,1)      3       5.0000e-04            5.0000e-04            5.421e-20  9.59e-12
+   S1 a=day.5, b in [0,1)      0       5.0000e-01            5.0000e-01            5.551e-17  9.59e-12
+   S2 a=2400000.5, b=MJD       9       5.0839e-10            0.0000e+00            5.084e-10  6.29e-07
+   S3 a=whole date, b=0        9       5.0839e-10            5.0839e-10            0.000e+00  4.02e-05
+   S4 a=day.5+k, b=fr-k        9       5.1799e-10            5.3717e-10            1.918e-11  3.84e-11
+   S5 a=2451545.0, b=rest      9       5.1799e-10            6.1391e-10            5.180e-10  1.57e-07
+   S6 a=fraction, b=day.5      9       5.1799e-10            4.0233e-05            4.023e-05  4.02e-05
+   (S6 holds the fraction exactly in a; the step shown for it is that of b, which is a whole day number there.)
+
+3. The day-of-year form against Python datetime, every day of 1900-01-01 to 2100-12-31:
+   73414 days: parts differing from 0 h of that day + the stated b: 0; differing from the calendar form of the same day: 0
+   days 000, 365, 366, 367 of every year 1900 to 2100 (804 texts): 0 accepted or refused wrongly
+
+4. What parseIso gives for texts at the edges (NaN = refused); ERFA's dtf2d status where the fields can be handed to it:
+   '2024-03-20T12:00:00'                        -> (2460389.5, 0.5)  ERFA: ok (2460389.5, 0.5)
+   '2024-03-20T12:00:00Z'                       -> (2460389.5, 0.5)  ERFA: ok (2460389.5, 0.5)
+   '2024-03-20T12:00:00.5Z'                     -> (2460389.5, 0.500005787037037)  ERFA: ok (2460389.5, 0.500005787037037)
+   '2024-080T12:00:00'                          -> (2460389.5, 0.5)  
+   '2024-366T23:59:59.999Z'                     -> (2460675.5, 0.9999999884259259)  
+   '2023-366T00:00:00'                          -> (nan, nan)  
+   '2024-000T00:00:00'                          -> (nan, nan)  
+   '2024-02-30T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad day"
+   '2023-02-29T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad day"
+   '1900-02-29T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad day"
+   '2100-02-29T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad day"
+   '2000-02-29T00:00:00'                        -> (2451603.5, 0.0)  ERFA: ok (2451603.5, 0.0)
+   '2024-13-01T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad month"
+   '2024-00-10T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad month"
+   '2024-01-00T00:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad day"
+   '2024-01-01T24:00:00'                        -> (nan, nan)  ERFA: error 1 of "bad hour"
+   '2024-01-01T23:60:00'                        -> (nan, nan)  ERFA: error 1 of "bad minute"
+   '2024-01-01T23:59:60'                        -> (nan, nan)  ERFA: 1 of "time is after end of day (Note 5)"
+   '2024-01-01T23:59:60.5'                      -> (nan, nan)  ERFA: 1 of "time is after end of day (Note 5)"
+   '2016-12-31T23:59:60'                        -> (nan, nan)  ERFA: 1 of "time is after end of day (Note 5)"
+   '2024-01-01T23:59:59.99999999999999999'      -> (nan, nan)  ERFA: 1 of "time is after end of day (Note 5)"
+   '2024-01-01T23:59:59.999999999999'           -> (2460310.5, 1.0)  ERFA: ok (2460310.5, 1.0)
+   '2024-01-01T23:59:59.99999999999'            -> (2460310.5, 0.9999999999999998)  ERFA: ok (2460310.5, 0.9999999999999998)
+   '2024-1-01T00:00:00'                         -> (nan, nan)  
+   '2024-01-01t00:00:00'                        -> (nan, nan)  
+   '2024-01-01 00:00:00'                        -> (nan, nan)  
+   '2024-01-01T00:00:00z'                       -> (nan, nan)  
+   '2024-01-01T00:00:00+00:00'                  -> (nan, nan)  
+   '2024-01-01T00:00:00,5'                      -> (nan, nan)  
+   '2024-01-01T00:00:00.'                       -> (nan, nan)  
+   '2024-01-01T00:00'                           -> (nan, nan)  
+   '2024-01-01'                                 -> (nan, nan)  
+   ' 2024-01-01T00:00:00'                       -> (nan, nan)  
+   '2024-01-01T00:00:00 '                       -> (nan, nan)  
+   '2024-01-01T00:00:00ZZ'                      -> (nan, nan)  
+   '-2024-01-01T00:00:00'                       -> (nan, nan)  
+   '+2024-01-01T00:00:00'                       -> (nan, nan)  
+   '12024-01-01T00:00:00'                       -> (nan, nan)  
+   '0000-01-01T00:00:00'                        -> (1721059.5, 0.0)  ERFA: ok (1721059.5, 0.0)
+   '9999-12-31T23:59:59.999999999'              -> (5373483.5, 0.9999999999999883)  ERFA: ok (5373483.5, 0.9999999999999883)
+   '2024-01-01T00:00:1e1'                       -> (nan, nan)  
+   '2024-01-01T-1:00:00'                        -> (nan, nan)  
+   ''                                           -> (nan, nan)  
+   'NaN'                                        -> (nan, nan)  

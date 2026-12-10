@@ -1,0 +1,69 @@
+
+## base: per kind, max |instant - nearest step end| (s) after T+0, by row (blank: the kind does not occur)
+kind                       F9iss        F9       A64       VgC       Soy       Pro       Ang        FH     AS506
+boosterCutoff                                                   2.44e-12                                        
+cutoffAt                                                        0.00e+00                                        
+depletion               2.71e-02  3.65e-02  5.04e-02  2.14e-02  1.19e-01  7.94e-02  1.19e-01  6.49e-02  8.06e-02
+engineEvent                                                                                             8.00e-02
+fairingTimed                                1.00e-01  5.00e-02  1.00e-01  0.00e+00  0.00e+00                    
+hotLight                                                        0.00e+00                                        
+jettison                                                        5.00e-02                                2.00e-02
+startupEnd              5.68e-14  5.68e-14  5.55e-17  5.00e-02  1.00e-02  5.68e-14  9.09e-13  0.00e+00  5.68e-14
+tailoffEnd              5.00e-02  5.00e-02  0.00e+00  0.00e+00  0.00e+00  0.00e+00  1.00e-02  5.00e-02  5.00e-02
+throttleWithBoosters                                                                1.78e-14  1.78e-14          
+thrustRampEnd                                                   5.00e-02                                        
+thrustStep                                                      2.12e-12                                        
+(applied from - I)           nan       nan       nan       nan  2.00e-01       nan  1.00e-01  1.00e-01  8.00e-02
+depletion: fraction of     0.729     0.635     0.798    0.0464     0.524     0.153     0.103     0.254     0.678   depletion: fraction of its step
+burnout step end - t_d    0.0271    0.0365    0.0504     0.238     0.119     0.171     0.119     0.185    0.0806   burnout step end - t_d
+cutoffTime - t_d          0.0271    0.0365    0.0504     0.238     0.119     0.171     0.119     0.185    0.0806   cutoffTime - t_d
+cut-off event - t_d      -0.0729   -0.0635      -0.2   -0.0214    -0.131    -0.223    -0.131   -0.0649    -0.169   cut-off event - t_d
+sep due - (t_d + delay   -0.0729   -0.0635      -0.2   -0.0214    -0.131    -0.223    -0.131   -0.0649    -0.169   sep due - (t_d + delay)
+sep at - (t_d + delay)   -0.0729   -0.0635      -0.2   -0.0214    -0.131    -0.223    -0.131   -0.0649    -0.169   sep at - (t_d + delay)
+release (evt.liftoff)        0.1       0.1       0.2       0.2       0.1       0.1       0.1       0.1       0.1
+
+## LSHF: per kind, max |instant - nearest step end| (s) after T+0, by row (blank: the kind does not occur)
+kind                       F9iss        F9       A64       VgC       Soy       Pro       Ang        FH     AS506
+boosterCutoff                                                   0.00e+00                                        
+cutoffAt                                                        0.00e+00                                        
+depletion               0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00
+engineEvent                                                                                             3.38e-12
+fairingTimed                                0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00                    
+hotLight                                                        0.00e+00                                        
+jettison                                                        0.00e+00                                3.13e-13
+startupEnd              5.68e-14  5.68e-14  0.00e+00  2.84e-14  0.00e+00  5.68e-14  9.09e-13  0.00e+00  5.68e-14
+tailoffEnd              0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00
+throttleWithBoosters                                                                1.78e-14  1.78e-14          
+thrustRampEnd                                                   0.00e+00                                        
+thrustStep                                                      2.12e-12                                        
+(applied from - I)           nan       nan       nan       nan  0.00e+00       nan  1.00e-01  1.00e-01  3.38e-12
+depletion: fraction of         1         1         1         1         1         1         1         1         0   depletion: fraction of its step
+burnout step end - t_d         0         0         0         0         0         0         0         0   0.00168   burnout step end - t_d
+cutoffTime - t_d               0         0         0         0         0         0         0         0   0.00168   cutoffTime - t_d
+cut-off event - t_d            0         0         0         0         0         0         0         0   0.00168   cut-off event - t_d
+sep due - (t_d + delay         0         0         0         0         0         0         0         0   0.00168   sep due - (t_d + delay)
+sep at - (t_d + delay)         0         0 -1.14e-13         0         0         0 -5.68e-14         0   0.00168   sep at - (t_d + delay)
+release (evt.liftoff)  -1.88e-14 -1.88e-14       0.2       0.2 -1.88e-14 -1.88e-14 -1.88e-14 -1.88e-14 -1.88e-14
+
+## LSHFUV: per kind, max |instant - nearest step end| (s) after T+0, by row (blank: the kind does not occur)
+kind                       F9iss        F9       A64       VgC       Soy       Pro       Ang        FH     AS506
+boosterCutoff                                                   0.00e+00                                        
+cutoffAt                                                        0.00e+00                                        
+depletion               0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00
+engineEvent                                                                                             3.38e-12
+fairingTimed                                0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00                    
+hotLight                                                        0.00e+00                                        
+jettison                                                        0.00e+00                                3.13e-13
+startupEnd              5.68e-14  5.68e-14  0.00e+00  2.84e-14  0.00e+00  5.68e-14  9.09e-13  0.00e+00  5.68e-14
+tailoffEnd              0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00  0.00e+00
+throttleWithBoosters                                                                1.78e-14  1.78e-14          
+thrustRampEnd                                                   0.00e+00                                        
+thrustStep                                                      2.12e-12                                        
+(applied from - I)           nan       nan       nan       nan  0.00e+00       nan  1.78e-14  1.78e-14  3.38e-12
+depletion: fraction of         1         1         1         1         1         1         1         1         1   depletion: fraction of its step
+burnout step end - t_d         0         0         0         0         0         0         0         0         0   burnout step end - t_d
+cutoffTime - t_d               0         0         0         0         0         0         0         0         0   cutoffTime - t_d
+cut-off event - t_d            0         0         0         0         0         0         0         0         0   cut-off event - t_d
+sep due - (t_d + delay         0         0         0         0         0         0         0         0         0   sep due - (t_d + delay)
+sep at - (t_d + delay)         0         0 -1.14e-13         0         0         0 -5.68e-14         0         0   sep at - (t_d + delay)
+release (evt.liftoff)  -1.88e-14 -1.88e-14       0.2       0.2 -1.88e-14 -1.88e-14 -1.88e-14 -1.88e-14 -1.88e-14

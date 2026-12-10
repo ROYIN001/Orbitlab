@@ -1,0 +1,24 @@
+the proposed rules (no switch): every assertion holds
+   A write then read returns the same bits (1,000,000 seeded doubles): 0 differ
+   B a reference-written OEM (180,000 numbers): same bits as the exactly rounded text * 1000: 0 differ
+   C the same file: within 1 ulp of the reference's own reading: worst 1 ulp
+   D samples/mock.oem read: every state equal to the fixture's (bits): equal
+   E samples/reference.opm (units, padded keys) is read, X = 1935684.328945994 m: 1935684.328945994
+   F the writer's text of the fixture content equals samples/mock.oem: equal
+   G day-of-year form 2024-080T12:00:07.5 gives the two-part date of 2024-03-20T12:00:07.5: equal
+   G day-of-year form 2023-365T00:00:00 gives the two-part date of 2023-12-31T00:00:00: equal
+   H samples/broken/not-ascending.oem gives not-ascending: not-ascending
+   H samples/broken/not-ascending-twice.oem gives not-ascending: not-ascending
+   H samples/broken/bad-unit.opm gives bad-unit: bad-unit
+   H samples/broken/bad-number.oem gives bad-number: bad-number
+
+| wrong variant | assertions that fail (what was measured) | caught |
+|---|---|---|
+| km read as metres (no factor of 1,000) | A: 1000000 differ; B: 180000 differ; C: worst 4.5e+16 ulp; D: 645 of 645 numbers differ, largest difference 6.531e+06; E: 1935.684328945994 | yes |
+| velocity and position columns swapped in an OEM line | B: 120000 differ; C: worst 9.4e+18 ulp; D: 552 of 645 numbers differ, largest difference 6.538e+06 | yes |
+| the day-of-year form read one day off | G: +1.0 day; G: bad-epoch | yes |
+| numbers written with 15 significant digits | A: 839606 differ; F: 596 words differ | yes |
+| an OEM segment's states accepted out of order | H: ok; H: ok | yes |
+| units in square brackets treated as part of the number (strict number form) | E: not read: bad-number; H: bad-number | yes |
+| units treated as part of the number, the number read like parseFloat (leading part) | H: ok, X = 1935684328.945994 m; H: ok | yes |
+| the naive way: x / 1000 written, text * 1000 read | A: 18187 differ; B: 30895 differ; D: 122 of 645 numbers differ, largest difference 9.313e-10; F: 254 words differ | yes |

@@ -1,0 +1,260 @@
+/**
+ * W-L air/field probe: the cost of one evaluation, and the exact deviation of each faster route of the field.
+ * Run on a scratch tree with the switches Ac and Ff (apply_air.py), whose src/physics/wl-air.ts holds the fast routine
+ * `wlField20`; everything else is imported from the tree's own src. Batches of N calls over positions spread at every
+ * latitude (the air from 86 to 1,000 km, the field from the pad to 2,000 km), one warm-up batch, then nine; the median
+ * time per call in microseconds, with the fastest and slowest batch (as ../wl-flights/bench.test.ts.txt).
+ *   WL_OUT=/path/out.json npx vitest run tests/wlprobe/bench.test.ts --maxWorkers=1
+ *
+ * The deviations: the fast routine against `fieldAcceleration(EGM2008_20, p, 20, 20)` at 200,000 points from the pad to
+ * the geostationary height (each component compared bit for bit, and the largest |Δg| / |g|); the field turned by the
+ * flight's own angle (one rotation about z by gmst1982) against the same turned by `framesAt(utc, zero EOP).temeToItrf`;
+ * the field at the Earth angle of a step's start against the angle of its later RK4 stages (h/2, h), for the step sizes
+ * the flight uses; and the degree-2 term against the whole field (the debris question).
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { gravity, gravityJ2 } from '../../src/physics/gravity';
+import { atmosphere } from '../../src/physics/atmosphere';
+import { OMEGA_EARTH, R_EARTH } from '../../src/physics/constants';
+import { fieldAcceleration } from '../../src/astro/base/gravity';
+import { EGM2008_20 } from '../../src/astro/base/egm2008-20';
+import { framesAt, gmst1982, polarMotion } from '../../src/astro/base/frames';
+import { eopAt, jd2, type EopTable } from '../../src/astro/base/time';
+import { airDensity, msisInputEarthFixed } from '../../src/astro/propagate/density';
+import { msisDensity, type MsisInput } from '../../src/astro/propagate/msis';
+import { ECSS_LEVELS } from '../../src/astro/propagate/activity';
+import { wlField20 } from '../../src/physics/wl-air';
+import { readFileSync } from 'node:fs';
+
+type V = { x: number; y: number; z: number };
+const N = 4000;
+const spread = (n: number, h0: number, h1: number): V[] => Array.from({ length: n }, (_, i) => {
+  const lat = Math.asin(2 * ((i * 0.618034) % 1) - 1), lon = (i * 2.399963) % (2 * Math.PI), h = h0 + ((i * 0.7548777) % 1) * (h1 - h0);
+  const R = R_EARTH + h;
+  return { x: R * Math.cos(lat) * Math.cos(lon), y: R * Math.cos(lat) * Math.sin(lon), z: R * Math.sin(lat) };
+});
+const pts = spread(N, -100, 2000e3);           // the field, as W-L 4d
+const air = spread(N, 86e3, 1000e3);           // the air above 86 km
+const airLow = spread(N, 86e3, 120e3), airHigh = spread(N, 120e3, 1000e3);
+const jds = Array.from({ length: N }, (_, i) => 2461299.0 + i * 0.37);
+const ind = ECSS_LEVELS.moderate;
+let sink = 0;
+function bench(name: string, fn: (i: number) => unknown) {
+  const per: number[] = [];
+  for (let b = 0; b < 10; b++) {
+    const t0 = process.hrtime.bigint();
+    for (let i = 0; i < N; i++) { const r = fn(i) as { x?: number } | number; sink += typeof r === 'number' ? r : (r?.x ?? 0); }
+    const dt = Number(process.hrtime.bigint() - t0) / N / 1000;
+    if (b > 0) per.push(dt);
+  }
+  per.sort((p, q) => p - q);
+  return { name, medianUs: per[4], minUs: per[0], maxUs: per[8] };
+}
+
+// a copy of src/astro/base/gravity.ts's Cunningham recursion (general: square roots per call, arrays per call), to time it alone
+const at = (n: number, m: number) => (n * (n + 1)) / 2 + m;
+function cunninghamGeneral(R: number, r: V, nMax: number, mMax: number) {
+  const r2 = r.x * r.x + r.y * r.y + r.z * r.z, rho = R / r2;
+  const X = r.x * rho, Y = r.y * rho, Z = r.z * rho, Q = R * rho;
+  const v = new Float64Array(at(nMax + 1, 0)), w = new Float64Array(at(nMax + 1, 0));
+  v[0] = R / Math.sqrt(r2);
+  for (let m = 0; m <= mMax; m++) {
+    if (m > 0) {
+      const k = at(m, m), p = at(m - 1, m - 1);
+      const fm = m === 1 ? Math.sqrt(3) : Math.sqrt((2 * m + 1) / (2 * m));
+      v[k] = fm * (X * v[p] - Y * w[p]); w[k] = fm * (X * w[p] + Y * v[p]);
+    }
+    for (let n = m + 1; n <= nMax; n++) {
+      const k = at(n, m), p = at(n - 1, m);
+      const a = Math.sqrt(((2 * n - 1) * (2 * n + 1)) / ((n - m) * (n + m)));
+      v[k] = a * Z * v[p]; w[k] = a * Z * w[p];
+      if (n - 2 >= m) {
+        const q = at(n - 2, m);
+        const b = Math.sqrt(((2 * n + 1) * (n + m - 1) * (n - m - 1)) / ((2 * n - 3) * (n + m) * (n - m)));
+        v[k] -= b * Q * v[q]; w[k] -= b * Q * w[q];
+      }
+    }
+  }
+  return v[at(nMax, 0)] + w[at(nMax, mMax)];
+}
+// the same with the tables and the kept arrays of the fast routine (wl-air.ts), recursion only
+const SZ = at(23, 0), VV = new Float64Array(SZ), WW = new Float64Array(SZ), TA = new Float64Array(SZ), TB = new Float64Array(SZ), TF = new Float64Array(23);
+for (let m = 0; m <= 21; m++) {
+  if (m > 0) TF[m] = m === 1 ? Math.sqrt(3) : Math.sqrt((2 * m + 1) / (2 * m));
+  for (let n = m + 1; n <= 21; n++) {
+    TA[at(n, m)] = Math.sqrt(((2 * n - 1) * (2 * n + 1)) / ((n - m) * (n + m)));
+    if (n - 2 >= m) TB[at(n, m)] = Math.sqrt(((2 * n + 1) * (n + m - 1) * (n - m - 1)) / ((2 * n - 3) * (n + m) * (n - m)));
+  }
+}
+function cunninghamTables(R: number, r: V) {
+  const v = VV, w = WW, r2 = r.x * r.x + r.y * r.y + r.z * r.z, rho = R / r2;
+  const X = r.x * rho, Y = r.y * rho, Z = r.z * rho, Q = R * rho;
+  v[0] = R / Math.sqrt(r2); w[0] = 0;
+  for (let m = 0; m <= 21; m++) {
+    if (m > 0) { const k = at(m, m), p = at(m - 1, m - 1), fm = TF[m]; v[k] = fm * (X * v[p] - Y * w[p]); w[k] = fm * (X * w[p] + Y * v[p]); }
+    for (let n = m + 1; n <= 21; n++) {
+      const k = at(n, m), p = at(n - 1, m), a = TA[k];
+      v[k] = a * Z * v[p]; w[k] = a * Z * w[p];
+      if (n - 2 >= m) { const q = at(n - 2, m), b = TB[k]; v[k] -= b * Q * v[q]; w[k] -= b * Q * w[q]; }
+    }
+  }
+  return v[at(21, 0)] + w[at(21, 21)];
+}
+
+// the general recursion with its square roots per call but the arrays kept (the allocation taken out, nothing else)
+function cunninghamSqrtKept(R: number, r: V) {
+  const v = VV, w = WW, r2 = r.x * r.x + r.y * r.y + r.z * r.z, rho = R / r2;
+  const X = r.x * rho, Y = r.y * rho, Z = r.z * rho, Q = R * rho;
+  v[0] = R / Math.sqrt(r2); w[0] = 0;
+  for (let m = 0; m <= 21; m++) {
+    if (m > 0) { const k = at(m, m), p = at(m - 1, m - 1), fm = m === 1 ? Math.sqrt(3) : Math.sqrt((2 * m + 1) / (2 * m)); v[k] = fm * (X * v[p] - Y * w[p]); w[k] = fm * (X * w[p] + Y * v[p]); }
+    for (let n = m + 1; n <= 21; n++) {
+      const k = at(n, m), p = at(n - 1, m), a = Math.sqrt(((2 * n - 1) * (2 * n + 1)) / ((n - m) * (n + m)));
+      v[k] = a * Z * v[p]; w[k] = a * Z * w[p];
+      if (n - 2 >= m) { const q = at(n - 2, m), b = Math.sqrt(((2 * n + 1) * (n + m - 1) * (n - m - 1)) / ((2 * n - 3) * (n + m) * (n - m))); v[k] -= b * Q * v[q]; w[k] -= b * Q * w[q]; }
+    }
+  }
+  return v[at(21, 0)] + w[at(21, 21)];
+}
+// the fast recursion, then the general sum with its square roots per call (on the kept arrays)
+function sumSqrtAfterTables(r: V) {
+  cunninghamTables(EGM2008_20.radius, r);
+  const v = VV, w = WW, f = EGM2008_20;
+  let ax = 0, ay = 0, az = 0;
+  for (let n = 20; n >= 2; n--) {
+    const g = (2 * n + 1) / (2 * n + 3);
+    for (let m = n; m >= 0; m--) {
+      const c = f.c[at(n, m)], s = f.s[at(n, m)];
+      const k3 = Math.sqrt(g * (n + m + 1) * (n - m + 1));
+      const v3 = v[at(n + 1, m)], w3 = w[at(n + 1, m)];
+      az += k3 * (-c * v3 - s * w3);
+      if (m === 0) { const k0 = Math.sqrt((g * (n + 1) * (n + 2)) / 2); ax -= k0 * c * v[at(n + 1, 1)]; ay -= k0 * c * w[at(n + 1, 1)]; }
+      else {
+        const k1 = Math.sqrt(g * (n + m + 1) * (n + m + 2)), k2 = Math.sqrt((m === 1 ? 2 : 1) * g * (n - m + 2) * (n - m + 1));
+        const v1 = v[at(n + 1, m + 1)], w1 = w[at(n + 1, m + 1)], v2 = v[at(n + 1, m - 1)], w2 = w[at(n + 1, m - 1)];
+        ax += 0.5 * (k1 * (-c * v1 - s * w1) + k2 * (c * v2 + s * w2));
+        ay += 0.5 * (k1 * (-c * w1 + s * v1) + k2 * (-c * w2 + s * v2));
+      }
+    }
+  }
+  return ax + ay + az;
+}
+
+/** The field turned: p = R3(θ) r, g = R3(θ)ᵀ f(p) (the F switch's route). */
+function turned(f: (p: V) => V, r: V, th: number): V {
+  const c = Math.cos(th), s = Math.sin(th);
+  const g = f({ x: c * r.x + s * r.y, y: -s * r.x + c * r.y, z: r.z });
+  return { x: c * g.x - s * g.y, y: s * g.x + c * g.y, z: g.z };
+}
+function byMatrix(f: (p: V) => V, r: V, m: number[]): V {
+  const p = { x: m[0] * r.x + m[1] * r.y + m[2] * r.z, y: m[3] * r.x + m[4] * r.y + m[5] * r.z, z: m[6] * r.x + m[7] * r.y + m[8] * r.z };
+  const g = f(p);
+  return { x: m[0] * g.x + m[3] * g.y + m[6] * g.z, y: m[1] * g.x + m[4] * g.y + m[7] * g.z, z: m[2] * g.x + m[5] * g.y + m[8] * g.z };
+}
+const general = (p: V) => fieldAcceleration(EGM2008_20, p, 20, 20);
+const D2_GM = EGM2008_20.gm, D2_R = EGM2008_20.radius, D2_J2 = -EGM2008_20.c[3] * Math.sqrt(5);
+function deg2(r: V): V {
+  const rm = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z), rm2 = rm * rm, f = -D2_GM / (rm2 * rm), z2 = r.z * r.z;
+  const k = (1.5 * D2_J2 * D2_GM * D2_R * D2_R) / (rm2 * rm2 * rm), five = (5 * z2) / rm2;
+  return { x: r.x * f + k * r.x * (five - 1), y: r.y * f + k * r.y * (five - 1), z: r.z * f + k * r.z * (five - 3) };
+}
+
+it('W-L air/field micro-benchmarks and deviations', { timeout: 1_800_000 }, () => {
+  const eopTable = JSON.parse(readFileSync(new URL('../../public/data/earth-orientation.json', import.meta.url), 'utf8')).data as EopTable;
+  const eop0 = { dut1: 0, xp: 0, yp: 0 };
+  const jdFix = jd2(2461299.25);
+  const msisIn: MsisInput = { doy: 1, sec: 0, alt: 0, lat: 0, lon: 0, lst: 0, f107a: 0, f107: 0, ap: 0 };
+  const inputsLow = airLow.map((p) => ({ ...msisInputEarthFixed(p, jd2(2461299.25), ind, { ...msisIn }) }));
+  const inputsHigh = airHigh.map((p) => ({ ...msisInputEarthFixed(p, jd2(2461299.25), ind, { ...msisIn }) }));
+  const rows = [
+    // the air
+    bench("air: atmosphere(h).rho, today's table, 86-1,000 km", (i) => atmosphere(Math.hypot(air[i].x, air[i].y, air[i].z) - R_EARTH).rho),
+    bench('air: msisDensity(input) alone, input prepared, 86-120 km', (i) => msisDensity(inputsLow[i])),
+    bench('air: msisDensity(input) alone, input prepared, 120-1,000 km', (i) => msisDensity(inputsHigh[i])),
+    bench('air: msisInputEarthFixed + msisDensity (an Earth-fixed position given), 86-1,000 km', (i) => msisDensity(msisInputEarthFixed(air[i], jdFix, ind, msisIn))),
+    bench("air, Ac: the flight's angle (one turn about z) + msisInputEarthFixed + msisDensity", (i) => {
+      const th = 1.234 + i * 1e-4, c = Math.cos(th), s = Math.sin(th), r = air[i];
+      return msisDensity(msisInputEarthFixed({ x: c * r.x + s * r.y, y: -s * r.x + c * r.y, z: r.z }, jdFix, ind, msisIn));
+    }),
+    bench('air, A: airDensity(r, utc, indices), the same instant every call (framesAt kept)', (i) => airDensity([air[i].x, air[i].y, air[i].z], jdFix, ind)),
+    bench('air, A: airDensity(r, utc, indices), a new instant every call (framesAt each call)', (i) => airDensity([air[i].x, air[i].y, air[i].z], jd2(jds[i]), ind)),
+    bench('air, A: airDensity, a new instant every second call (one body alone in RK4: 2 of 4 stage instants are new)', (i) => airDensity([air[i].x, air[i].y, air[i].z], jd2(jds[i >> 1]), ind)),
+    // the field
+    bench('field: gravity (central), physics/gravity.ts', (i) => gravity(pts[i])),
+    bench('field: gravityJ2, physics/gravity.ts', (i) => gravityJ2(pts[i])),
+    bench('field: degree 2 in closed form, EGM2008 constants (Gac, Fd2 debris)', (i) => deg2(pts[i])),
+    bench('field: fieldAcceleration(EGM2008_20, p, 20, 20), general, no turn', (i) => general(pts[i])),
+    bench('field: wlField20(p), fast (tables, arrays kept), no turn', (i) => wlField20(pts[i])),
+    bench("field: the general routine's recursion alone (a copy: square roots and arrays per call), to degree and order 21", (i) => cunninghamGeneral(EGM2008_20.radius, pts[i], 21, 21)),
+    bench("field: the fast routine's recursion alone (tables, arrays kept)", (i) => cunninghamTables(EGM2008_20.radius, pts[i])),
+    bench('field: the general recursion with its square roots per call, arrays kept', (i) => cunninghamSqrtKept(EGM2008_20.radius, pts[i])),
+    bench('field: the fast recursion, then the general sum with its square roots per call', (i) => sumSqrtAfterTables(pts[i])),
+    bench("field: the turn alone (cos, sin of the flight's angle, there and back)", (i) => turned((p) => p, pts[i], 1.234 + i * 1e-4)),
+    bench('field: gmst1982(jd2(jd)) (the angle of S, per evaluation)', (i) => gmst1982(jd2(jds[i]))),
+    bench('field: eopAt(table, jd2(jd)) + polarMotion (E, per new instant)', (i) => { const e = eopAt(eopTable, jd2(jds[i] - 2000)); return polarMotion(e.xp, e.yp)[1]; }),
+    bench('field: framesAt(utc, zero EOP), per call', (i) => framesAt(jd2(jds[i]), eop0).temeToItrf[0]),
+    bench("field, F: the flight's angle (gmst0 + OMEGA t) + general 20 x 20", (i) => turned(general, pts[i], 1.234 + i * 1e-4)),
+    bench("field, Ff: the flight's angle (gmst0 + OMEGA t) + fast 20 x 20", (i) => turned(wlField20, pts[i], 1.234 + i * 1e-4)),
+    bench('field, Ff with S and E: gmst1982 of UT1 + eopAt + polarMotion + fast 20 x 20, per evaluation', (i) => {
+      const jd = jds[i] - 2000, e = eopAt(eopTable, jd2(jd));
+      const th = gmst1982(jd2(jd + e.dut1 / 86400)), W = polarMotion(e.xp, e.yp) as unknown as number[];
+      const c = Math.cos(th), s = Math.sin(th), r = pts[i];
+      const px = c * r.x + s * r.y, py = -s * r.x + c * r.y, pz = r.z;
+      const g = wlField20({ x: W[0] * px + W[1] * py + W[2] * pz, y: W[3] * px + W[4] * py + W[5] * pz, z: W[6] * px + W[7] * py + W[8] * pz });
+      const hx = W[0] * g.x + W[3] * g.y + W[6] * g.z, hy = W[1] * g.x + W[4] * g.y + W[7] * g.z;
+      return c * hx - s * hy;
+    }),
+    bench('field: framesAt per call + general 20 x 20 (W-L 4d\'s 123x row)', (i) => byMatrix(general, pts[i], framesAt(jd2(jds[i]), eop0).temeToItrf as unknown as number[])),
+  ];
+
+  // ---- deviations
+  const big = spread(200_000, -100, 35_786e3);
+  let same = 0, comps = 0, maxRel = 0, maxRelAt = -1;
+  for (let i = 0; i < big.length; i++) {
+    const a = general(big[i]), b = wlField20(big[i]);
+    for (const k of ['x', 'y', 'z'] as const) { comps++; if (Object.is(a[k], b[k])) same++; }
+    const rel = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) / Math.hypot(a.x, a.y, a.z);
+    if (rel > maxRel) { maxRel = rel; maxRelAt = i; }
+  }
+  const fastVsGeneral = { points: big.length, components: comps, bitIdentical: same, maxRel, maxRelAt };
+
+  // the flight's own turn (R3 of gmst1982 at UT1 = UTC) against framesAt's temeToItrf at zero EOP, same instant
+  let maxTurn = 0, sameTurn = 0;
+  for (let i = 0; i < 20_000; i++) {
+    const jd = 2461299.0 + i * 0.013, r = big[i * 10];
+    const a = turned(general, r, gmst1982(jd2(jd)));
+    const b = byMatrix(general, r, framesAt(jd2(jd), eop0).temeToItrf as unknown as number[]);
+    const rel = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) / Math.hypot(b.x, b.y, b.z);
+    if (rel === 0) sameTurn++;
+    maxTurn = Math.max(maxTurn, rel);
+  }
+  const flightTurnVsFrames = { points: 20_000, bitIdentical: sameTurn, maxRel: maxTurn };
+
+  // the Earth angle held at a step's start for its later RK4 stages: the stage at h/2 and at h, relative to |g|
+  const holdTurn = [0.02, 0.1, 0.5, 2, 10, 30].map((h) => {
+    let half = 0, full = 0;
+    for (let i = 0; i < 20_000; i++) {
+      const r = pts[i % N], th = 1.234 + i * 0.001;
+      const g0 = turned(general, r, th + OMEGA_EARTH * h / 2), g1 = turned(general, r, th + OMEGA_EARTH * h);
+      const held = turned(general, r, th);
+      half = Math.max(half, Math.hypot(g0.x - held.x, g0.y - held.y, g0.z - held.z) / Math.hypot(g0.x, g0.y, g0.z));
+      full = Math.max(full, Math.hypot(g1.x - held.x, g1.y - held.y, g1.z - held.z) / Math.hypot(g1.x, g1.y, g1.z));
+    }
+    return { h, maxRelHalf: half, maxRelFull: full };
+  });
+
+  // degree 2 (closed form) against the whole field, by height band, as |Δg| / |g| and |Δg| in m/s²
+  const deg2VsField = [[-100, 100e3], [100e3, 300e3], [300e3, 1000e3], [1000e3, 36000e3]].map(([h0, h1]) => {
+    const ps = spread(20_000, h0, h1);
+    let maxAbs = 0, maxRel = 0, sumAbs = 0;
+    for (const r of ps) {
+      const a = general(r), b = deg2(r);
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      maxAbs = Math.max(maxAbs, d); sumAbs += d; maxRel = Math.max(maxRel, d / Math.hypot(a.x, a.y, a.z));
+    }
+    return { fromKm: h0 / 1e3, toKm: h1 / 1e3, maxAbs, meanAbs: sumAbs / ps.length, maxRel };
+  });
+
+  writeFileSync(process.env.WL_OUT ?? 'wl-bench.json', JSON.stringify({ node: process.version, rows, fastVsGeneral, flightTurnVsFrames, holdTurn, deg2VsField, sink: sink === 0 ? 0 : 1 }, null, 1));
+});

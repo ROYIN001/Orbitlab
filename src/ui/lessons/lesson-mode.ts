@@ -75,6 +75,7 @@ import type { AssessmentResult } from '../../lessons/assessment/score';
 import { downloadBlob } from '../download';
 import { keepUnits } from '../keep-units';
 import { nameForFile } from '../file-name';
+import { lazyChunk } from '../../lazy-chunk';
 import { icon } from '../dialogs';
 import { decimal, measureText, unitAfter } from './measure-text';
 import { PanelLocks } from './locks';
@@ -230,7 +231,8 @@ export class LessonMode implements LessonToolsHost {
   /** An older import may finish after leaving a page and opening it again. */
   private pageRevision = 0;
   private assessmentView: { applyLanguage(): void } | null = null;
-  private assessmentModule: Promise<typeof import('./assessment-view')> | null = null;
+  /** AF-7: kept once loaded; after a failed load the next call asks again, at a fresh address (src/lazy-chunk.ts) */
+  private readonly assessmentModule = lazyChunk(() => import('./assessment-view'));
   private notice: { level: 'ok' | 'warn' | 'error'; text: string; details: string[] } | null = null;
   /** whether the last save reached the browser's storage; null before the first (audit 2026-09-27 A19) */
   private saved: boolean | null = null;
@@ -1479,11 +1481,23 @@ export class LessonMode implements LessonToolsHost {
   private assessmentSummary: (() => { kind: string; finishedAt?: string; result: AssessmentResult } | null) | null = null;
 
   private loadAssessment(): Promise<typeof import('./assessment-view')> {
-    this.assessmentModule ??= import('./assessment-view').then((m) => {
+    return this.assessmentModule().then((m) => {
       this.assessmentSummary = () => m.latestResult(this.progressData, this.ownCatalogue());
       return m;
     });
-    return this.assessmentModule;
+  }
+
+  /**
+   * AF-7 (M-LEARNING-077): the assessment module for a press on the catalogue
+   * (open a file, a scenario link, export the results): null when it could not
+   * be loaded, and the catalogue says so, as a page that cannot load does.
+   */
+  private async assessmentForAction(): Promise<typeof import('./assessment-view') | null> {
+    try { return await this.loadAssessment(); } catch {
+      this.notice = { level: 'error', text: t('lesson.page.loadFailed'), details: [] };
+      if (this.pageView === 'catalog') this.renderCatalog();
+      return null;
+    }
   }
 
   private renderCatalog(): void {
@@ -1549,7 +1563,8 @@ export class LessonMode implements LessonToolsHost {
     } else assess.append(el('p', undefined, t('lesson.catalog.assessLead')));
     assess.append(startBtn);
     body.append(assess);
-    if (!summary && !this.assessmentSummary) void this.loadAssessment().then(() => { if (this.pageView === 'catalog' && this.assessmentResult()) this.renderCatalog(); });
+    // the last test's line is extra: if its module cannot load now, the catalogue stands without it
+    if (!summary && !this.assessmentSummary) void this.loadAssessment().then(() => { if (this.pageView === 'catalog' && this.assessmentResult()) this.renderCatalog(); }, () => { /* tried again on the next visit */ });
 
     // the tracks (a pack's own lessons are listed under the pack, below)
     const grid = el('div', 'lesson-tracks');
@@ -1680,7 +1695,7 @@ export class LessonMode implements LessonToolsHost {
   }
 
   /** Load an optional instructor page only when opened, keeping navigation responsive. */
-  private async loadInstructorPage<T>(view: 'author' | 'check', load: () => Promise<T>,
+  private async loadInstructorPage<T>(view: 'author' | 'check' | 'test', load: () => Promise<T>,
     render: (module: T) => { applyLanguage(): void }): Promise<void> {
     const revision = this.pageRevision;
     const current = (): boolean => this.pageView === view && this.pageRevision === revision;
@@ -1746,23 +1761,23 @@ export class LessonMode implements LessonToolsHost {
     return { lesson: a.lesson, sheet: a.case.sheet, keyOpen: this.caseAnswersOpen(a) };
   }
 
-  private async showAssessment(): Promise<void> {
-    const m = await this.loadAssessment();
-    if (this.pageView !== 'test') return;
-    this.assessmentView = m.renderAssessment({
+  private showAssessment(): Promise<void> {
+    // AF-7: a failed load says so and offers a reload, as the teacher pages do
+    return this.loadInstructorPage('test', () => this.loadAssessment(), (m) => m.renderAssessment({
       progress: () => this.progressData,
       save: () => this.save(),
       lessons: () => this.ownCatalogue(),
       goToLesson: (id) => { this.startLesson(id); },
       exportResults: () => void this.exportResults(),
       back: () => this.openCatalog(),
-    }, this.content);
+    }, this.content));
   }
 
   private async openFile(file: File): Promise<void> {
     let raw: unknown = null;
     try { raw = JSON.parse(await file.text()); } catch { /* reported below */ }
-    const m = await this.loadAssessment();
+    const m = await this.assessmentForAction();
+    if (!m) return;
     this.addFromFile(parseLessonFile(raw, m.datasetIds(), KNOWN_EVENTS), 'lesson.file.unusable');
     this.renderCatalog();
   }
@@ -1798,7 +1813,8 @@ export class LessonMode implements LessonToolsHost {
   private async openScenario(param: string): Promise<void> {
     let raw: unknown = null;
     try { raw = await readScenarioParam(param); } catch { /* reported as unusable */ }
-    const m = await this.loadAssessment();
+    const m = await this.assessmentForAction();
+    if (!m) { this.openCatalog(); return; }
     const parsed = parseLessonFile(raw, m.datasetIds(), KNOWN_EVENTS);
     if (!this.addFromFile(parsed, 'lesson.author.linkUnusable')) { this.openCatalog(); return; }
     const written = parsed.lessons.filter((l) => !l.comingSoon);
@@ -1827,7 +1843,8 @@ export class LessonMode implements LessonToolsHost {
     const snapshot = structuredClone(this.progressData);
     const catalogue = structuredClone(this.ownCatalogue());
     const exportedAt = new Date();
-    const module = await this.loadAssessment();
+    const module = await this.assessmentForAction();
+    if (!module) return;
     const summary = module.latestResult(snapshot, catalogue);
     const file = await resultsFile(snapshot, exportedAt, student || undefined,
       summary ? { kind: summary.kind, percent: summary.result.percent, areas: summary.result.domains, start: summary.result.start } : undefined);

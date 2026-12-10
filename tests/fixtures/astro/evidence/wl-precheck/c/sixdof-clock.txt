@@ -1,0 +1,2 @@
+tick 0.1: liftoff action fires at the step end t = -1.8791e-14 (100 steps); release test s.t >= 0 fails there: release one tick later
+tick 0.01: liftoff action fires at the step end t = -1.6889e-13 (1000 steps); release test s.t >= 0 fails there: release one tick later

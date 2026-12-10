@@ -1,0 +1,29 @@
+== bound 4: a six-DOF stack on its pad at each site (length 72.394 m, radius 2.60 m, CG 28.701 m above the base, activeBase [0, 0, 0])
+site              lat    alt |     delta  R sin d |   n, ref u   n, ref n |   u, ref u   u, ref n   u lowest   ERFA chk |    R^2/2M    R^2/2N
+                  deg      m |      mrad       mm |          m          m |          m          m          m          m |         m         m
+baikonur      45.9650     90 |    3.3568    8.728 |  +5.31e-07  -6.99e-11 |  -6.99e-11  -8.73e-03  -8.73e-03  +5.31e-07 |  5.31e-07  5.29e-07   pad h - alt -7.0e-11, |proj| for ref n 0e+00
+plesetsk      62.9250    100 |    2.7275    7.091 |  +5.28e-07  -1.25e-09 |  -1.25e-09  -7.09e-03  -7.09e-03  +5.29e-07 |  5.29e-07  5.29e-07   pad h - alt -1.2e-09, |proj| for ref n 0e+00
+vostochny     51.8840    250 |    3.2644    8.487 |  +5.30e-07  -3.77e-10 |  -3.77e-10  -8.49e-03  -8.49e-03  +5.29e-07 |  5.30e-07  5.29e-07   pad h - alt -3.8e-10, |proj| for ref n 0e+00
+cape          28.5620      3 |    2.8154    7.320 |  +5.32e-07  -6.80e-10 |  -6.80e-10  -7.32e-03  -7.32e-03  +5.32e-07 |  5.32e-07  5.30e-07   pad h - alt -6.8e-10, |proj| for ref n 1e-41
+ksc39a        28.6083      3 |    2.8184    7.328 |  +5.33e-07  +9.18e-10 |  +9.18e-10  -7.33e-03  -7.33e-03  +5.33e-07 |  5.32e-07  5.30e-07   pad h - alt +9.2e-10, |proj| for ref n 3e-41
+vandenberg    34.7420    100 |    3.1417    8.168 |  +5.31e-07  -3.33e-10 |  -3.33e-10  -8.17e-03  -8.17e-03  +5.31e-07 |  5.32e-07  5.29e-07   pad h - alt -3.3e-10, |proj| for ref n 0e+00
+wallops       37.8400      3 |    3.2514    8.454 |  +5.31e-07  -2.01e-10 |  -2.01e-10  -8.45e-03  -8.45e-03  +5.31e-07 |  5.31e-07  5.29e-07   pad h - alt -2.0e-10, |proj| for ref n 0e+00
+starbase      25.9970      5 |    2.6408    6.866 |  +5.32e-07  -7.43e-10 |  -7.43e-10  -6.87e-03  -6.87e-03  +5.31e-07 |  5.32e-07  5.30e-07   pad h - alt -7.4e-10, |proj| for ref n 3e-41
+kourou         5.2390     10 |    0.6087    1.583 |  +5.33e-07  -2.83e-10 |  -2.83e-10  -1.58e-03  -1.58e-03  +5.34e-07 |  5.33e-07  5.30e-07   pad h - alt -2.8e-10, |proj| for ref n 3e-41
+wenchang      19.6140     10 |    2.1184    5.508 |  +5.32e-07  -6.40e-10 |  -6.40e-10  -5.51e-03  -5.51e-03  +5.33e-07 |  5.33e-07  5.30e-07   pad h - alt -6.4e-10, |proj| for ref n 0e+00
+tanegashima   30.4000     10 |    2.9268    7.610 |  +5.31e-07  -8.23e-10 |  -8.23e-10  -7.61e-03  -7.61e-03  +5.31e-07 |  5.32e-07  5.29e-07   pad h - alt -8.2e-10, |proj| for ref n 0e+00
+sriharikota   13.7200     10 |    1.5430    4.012 |  +5.32e-07  -7.63e-10 |  -7.63e-10  -4.01e-03  -4.01e-03  +5.32e-07 |  5.33e-07  5.30e-07   pad h - alt -7.6e-10, |proj| for ref n 1e-41
+jiuquan       40.9580   1000 |    3.3230    8.640 |  +5.31e-07  -1.38e-10 |  -1.38e-10  -8.64e-03  -8.64e-03  +5.32e-07 |  5.31e-07  5.29e-07   pad h - alt -1.4e-10, |proj| for ref n 2e-41
+taiyuan       38.8490   1500 |    3.2782    8.523 |  +5.31e-07  -5.79e-10 |  -5.79e-10  -8.52e-03  -8.52e-03  +5.30e-07 |  5.31e-07  5.29e-07   pad h - alt -5.8e-10, |proj| for ref n 0e+00
+xichang       28.2460   1825 |    2.7943    7.265 |  +5.32e-07  -3.69e-10 |  -3.69e-10  -7.26e-03  -7.26e-03  +5.32e-07 |  5.32e-07  5.30e-07   pad h - alt -3.7e-10, |proj| for ref n 0e+00
+mahia        -39.2600     40 |    3.2890    8.551 |  +5.32e-07  +2.96e-10 |  +2.96e-10  -8.55e-03  -8.55e-03  +5.31e-07 |  5.31e-07  5.29e-07   pad h - alt +3.0e-10, |proj| for ref n 0e+00
+yasny         51.0939    300 |    3.2849    8.541 |  +5.30e-07  +9.57e-11 |  +9.57e-11  -8.54e-03  -8.54e-03  +5.32e-07 |  5.30e-07  5.29e-07   pad h - alt +9.6e-11, |proj| for ref n 2e-41
+kapustinyar   48.5667     20 |    3.3338    8.668 |  +5.31e-07  +4.49e-10 |  +4.49e-10  -8.67e-03  -8.67e-03  +5.31e-07 |  5.30e-07  5.29e-07   pad h - alt +4.5e-10, |proj| for ref n 0e+00
+svobodny      51.8167    200 |    3.2663    8.492 |  +5.30e-07  -2.12e-10 |  -2.12e-10  -8.49e-03  -8.49e-03  +5.31e-07 |  5.30e-07  5.29e-07   pad h - alt -2.1e-10, |proj| for ref n 0e+00
+palmachim     31.8844     10 |    3.0081    7.821 |  +5.33e-07  +6.70e-10 |  +6.70e-10  -7.82e-03  -7.82e-03  +5.34e-07 |  5.32e-07  5.29e-07   pad h - alt +6.7e-10, |proj| for ref n 0e+00
+
+a correctly placed, correctly levelled stack: clearance +5.28e-07 to +5.33e-07 m (reference direction the radial: the rim, R^2/2rho); -1.2e-09 to +9.2e-10 m (reference direction the vertical: the centre)
+levelled on the radial instead: the contact rule on the radial shows -1.2e-09 to +9.2e-10 m (the centre: the tilt is not seen); on the vertical, -8.73 to -1.58 mm; the stack's true lowest point is -8.73 to -1.58 mm below the ground
+delta (normal against radial) 0.609 to 3.357 mrad; radius x sin(delta) 1.58 to 8.73 mm; curvature over the footprint 5.29e-07 to 5.33e-07 m
+a levelling error of 1e-11 rad moves the rim by radius x 1e-11 = 2.6e-11 m and the tail (28.7 m below the CG) by 28.7 x (1e-11)^2/2 = 1.4e-21 m
+the pad itself: ERFA gd2gc against the mpmath height: largest |h(P) - alt| 1.2e-09 m

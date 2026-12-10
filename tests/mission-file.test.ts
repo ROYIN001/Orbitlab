@@ -459,3 +459,48 @@ describe('R3.1 the stored mission keeps the design it flies beside the mission',
     expect(parseMissionDocument(withRef, fallback())).toEqual(parseMissionDocument(without, fallback()));
   });
 });
+
+describe('a link parameter has a size limit (AF-9, M-PLATFORM-086)', () => {
+  /** A deflated parameter of `n` bytes of zeros: a few kB that inflate to `n`. */
+  const bomb = async (n: number) => {
+    const stream = new Blob([new Uint8Array(n)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
+    return `z${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  };
+
+  it('refuses a parameter over 16 000 characters before inflating anything', async () => {
+    const Real = globalThis.DecompressionStream;
+    let made = 0;
+    globalThis.DecompressionStream = class extends Real { constructor(f: CompressionFormat) { super(f); made += 1; } } as typeof DecompressionStream;
+    try {
+      await expect(decodeMissionParam(`z${'A'.repeat(16_000)}`)).rejects.toThrow(/too long/);
+      await expect(decodeMissionParam(`j${'A'.repeat(16_000)}`)).rejects.toThrow(/too long/);
+      expect(made).toBe(0);
+    } finally { globalThis.DecompressionStream = Real; }
+  });
+
+  it('refuses a short parameter that inflates past 1 MB (5 MB of zeros)', async () => {
+    const param = await bomb(5_000_000);
+    expect(param.length).toBeLessThan(16_000);
+    await expect(decodeMissionParam(param)).rejects.toThrow(/limit/);
+  });
+
+  it('still reads the largest mission the app writes, and a scenario link of 8 000 characters', async () => {
+    // the largest measured: a Soyuz-2.1a as a custom vehicle with a custom satellite (2 353 characters)
+    const soyuz = vehicleById('soyuz21a');
+    const big: MissionState = { ...everything(), vehicleId: 'my-soyuz', vehicleSpec: { ...structuredClone(soyuz), id: 'my-soyuz', name: 'My Soyuz', derivedFrom: 'soyuz21a' },
+      dynamics: defaultDynamics('soyuz21a'), satelliteId: 'my-imager',
+      satelliteSpec: { ...structuredClone(satelliteById('earthObs')), id: 'my-imager', name: 'My imager', derivedFrom: 'earthObs' } };
+    const doc = missionDocument(big);
+    expect(await decodeMissionParam(await encodeMissionParam(doc))).toEqual(JSON.parse(JSON.stringify(doc)));
+    // a parameter of about 8 000 characters of text that does not compress
+    let seed = 7;
+    const words = Array.from({ length: 1190 }, () => { seed = (seed * 48271) % 2147483647; return seed.toString(36); });
+    const doc8k = { format: 'orbitlab.lessons', words };
+    const param = await encodeMissionParam(doc8k as never);
+    expect(param.length).toBeGreaterThan(7_000);
+    expect(param.length).toBeLessThanOrEqual(8_000);
+    expect(await decodeMissionParam(param)).toEqual(doc8k);
+  });
+});

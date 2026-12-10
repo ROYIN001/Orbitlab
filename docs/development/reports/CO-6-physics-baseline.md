@@ -41,6 +41,8 @@ These are the first full heavy runs on a main that carries #36, and the first fl
 
 ### Physics-tree hashes (for D-64: reuse a passing run only if these are unchanged)
 
+> **Note, 2026-12-01.** On the owner's "10.ก" of 2026-12-01 the committed script `scripts/verification/d64-hash.mjs` replaces the hand-written list below: a heavy or fleet run stands for another commit only while the script prints the same hash at both ([HANDOVER-K2](../HANDOVER-K2.md) §13). The list, its hash and the checks below are kept as they were recorded.
+
 The owner answered D-64 (ก) on 2026-10-05: reuse is allowed for heavy and fleet only. That answer is recorded in DECISIONS.md through CO-8. Git object ids at `5f9aa2e`:
 
 ```

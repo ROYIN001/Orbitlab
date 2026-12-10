@@ -10,7 +10,7 @@ import {
   MANIFEST_KEY, PRECACHE_PREFIX, RUNTIME_CACHE, SKIP_WAITING, installServiceWorker, precache, precacheName, prune, respond, routeFor,
   type CacheLike, type CachesLike, type PrecacheManifest, type SwScope,
 } from '../src/pwa/sw-core';
-import { SKIP_WAITING_MESSAGE } from '../src/pwa/register';
+import { SKIP_WAITING_MESSAGE, updateReloader } from '../src/pwa/register';
 import { DATA_CACHE, DATA_HOSTS } from '../src/pwa/sw-core';
 import { DATA_HOSTS as DATASET_HOSTS } from '../src/provider/datasets';
 import { PRECACHE_PLACEHOLDER, injectPrecacheManifest, precacheManifest, precacheable } from '../src/pwa/manifest';
@@ -471,5 +471,35 @@ describe('media seeks from the cache (U03 with V01)', () => {
     expect(await (await rangeResponse(whole(), 'bytes=7-')).text()).toBe('789');
     expect(await (await rangeResponse(whole(), 'bytes=-3')).text()).toBe('789');
     expect((await rangeResponse(whole(), 'bytes=20-')).status).toBe(416);
+  });
+});
+
+describe('the update toast reloads the page (AF-1, M-PLATFORM-083)', () => {
+  const reloader = (hadController: boolean) => {
+    let reloads = 0;
+    return { change: updateReloader(hadController, () => { reloads += 1; }), reloads: () => reloads };
+  };
+
+  it('a tab opened with no worker: the install claim does not reload, the update that follows does, once', () => {
+    const r = reloader(false);
+    r.change(); // clients.claim() of the first install
+    expect(r.reloads()).toBe(0);
+    r.change(); // a later version took over: the toast's Reload
+    expect(r.reloads()).toBe(1);
+  });
+
+  it('a tab opened under a worker: the first change is an update and reloads once', () => {
+    const r = reloader(true);
+    r.change();
+    expect(r.reloads()).toBe(1);
+  });
+
+  it('a further change while the reload is under way does not reload again', () => {
+    const first = reloader(false);
+    first.change(); first.change(); first.change();
+    expect(first.reloads()).toBe(1);
+    const controlled = reloader(true);
+    controlled.change(); controlled.change();
+    expect(controlled.reloads()).toBe(1);
   });
 });

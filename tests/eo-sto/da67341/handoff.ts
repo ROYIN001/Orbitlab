@@ -1,6 +1,6 @@
 /** da67341's hand-off reader: lines 21-27 and 174-199 of da67341:src/orbit/handoff.ts, verbatim. */
 import type { SatelliteKind } from '../../../src/types';
-import type { V3 } from '../../../src/physics/propagator/ephemeris';
+import type { V3 } from '../../../src/astro/propagate';
 import { handoffElements, type OrbitHandoff } from '../../../src/orbit/handoff';
 
 export const HANDOFF_FORMAT = 'orbitlab.handoff';

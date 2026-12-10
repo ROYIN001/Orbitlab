@@ -10,6 +10,8 @@
 //     REENTRY_ALTITUDE (src/physics/propagator/propagate.ts), acceleration, MU_SUN, MU_MOON, P_SUN, J3_EARTH,
 //     J4_EARTH (forces.ts), MU_EARTH, R_EARTH, J2_EARTH (src/physics/constants.ts), keplerUniversal
 //   node_modules/.bin/rolldown <entry.ts> --format esm --file tests/fixtures/astro/evidence/wo-integrator/<name>
+// The two entries are committed as base-entry.ts.txt and app-entry.ts.txt (added 2026-11-29 with S20-WO section 8);
+// each says how to use it.
 //
 // The force model is pf16_gate_integration.mjs lines 39 to 138 (helpers, constants, Earth orientation, the
 // diagnostic frame correction, the Sun and Moon correction, environment(), thirdBody(), acceleration()),

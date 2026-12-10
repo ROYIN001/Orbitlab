@@ -13,7 +13,7 @@ import type { SatelliteDesign } from '../src/design/satellite-spec';
 import type { MissionRequirements } from '../src/design/requirements';
 import type { HandoffSpacecraft } from '../src/orbit/handoff';
 import type { OrbitCores } from '../src/orbit/satellite-cores';
-import { ECSS_LEVELS, type EcssLevel } from '../src/physics/propagator/activity';
+import { ECSS_LEVELS, type EcssLevel } from '../src/astro/propagate';
 import type { SatelliteKind } from '../src/types';
 
 describe('Phase 4 contracts', () => {
