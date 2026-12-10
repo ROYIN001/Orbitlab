@@ -85,7 +85,7 @@ After the fix: `npx vitest run tests/astro-tools-relative.test.ts`, 14 of 14 pas
 - Yamanaka and Ankersen's paper: not consulted; the module follows the formulas as the task prints them.
 - Spans beyond the fixture's (more than five revolutions; n dt beyond 10π or below 1e-6) and targets beyond e = 0.9.
 - Any engine but this Node's V8 (Node 22.23).
-- The pull request number and its CI run, which the orchestrating session adds; the telling of W-L's session, made at the merge.
+- The telling of W-L's session, which is made at the merge. (Added by the orchestrating session: the pull request is #311; CI run 48654670732 on `c193646a`, attempt 1, every job green; the D-64 hash of that head is `f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2`, main's. An earlier run, 48651861182 on `82e355a8`, lost one browser job to a runner whose apt read no Ubuntu list, before any journey ran, and was cancelled when main was merged in; it was not re-run.)
 - The default, heavy, fleet and browser suites (not selected).
 
 ## Added at the gate (the orchestrating session)
