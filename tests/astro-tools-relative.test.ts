@@ -90,10 +90,10 @@ function formS(M: readonly number[], R: readonly number[], n: number): number {
 }
 
 const IDENTITY: number[] = Array.from({ length: 36 }, (_, i) => (i % 7 === 0 ? 1 : 0));
-/** The 20 entries outside the in-plane 4 x 4 (indices 0, 1, 3, 4) and the cross-track 2 x 2 (indices 2, 5). */
-const ZERO20: number[] = [];
+/** The 16 entries outside the in-plane 4 x 4 (indices 0, 1, 3, 4) and the cross-track 2 x 2 (indices 2, 5). */
+const ZERO16: number[] = [];
 for (let i = 0; i < 6; i++) {
-  for (let j = 0; j < 6; j++) if ((i === 2 || i === 5) !== (j === 2 || j === 5)) ZERO20.push(6 * i + j);
+  for (let j = 0; j < 6; j++) if ((i === 2 || i === 5) !== (j === 2 || j === 5)) ZERO16.push(6 * i + j);
 }
 
 const lab = (blk: string, k: number, c: { family: string }, more: string) => `${blk}[${k}] (${c.family}, ${more})`;
@@ -168,17 +168,17 @@ describe('astro tools relative', () => {
   });
 
   it('the printed zeros are zeros', () => {
-    expect(ZERO20).toHaveLength(20);
+    expect(ZERO16).toHaveLength(16);
     for (const [k, c] of CW.entries()) {
       const M = cwMatrix(c.n, c.dt);
       expectMatrix(M, cwLabel(k, c));
-      for (const i of ZERO20) expect(M[i] === 0, `${cwLabel(k, c)}: cwMatrix entry ${i} = ${M[i]}`).toBe(true);
+      for (const i of ZERO16) expect(M[i] === 0, `${cwLabel(k, c)}: cwMatrix entry ${i} = ${M[i]}`).toBe(true);
     }
     for (const [blk, cases] of [['ya', YA], ['yaBackwards', BACK]] as const) {
       for (const [k, c] of cases.entries()) {
         const M = yaMatrix(c.target, c.dt, c.mu);
         expectMatrix(M, matLabel(blk, k, c));
-        for (const i of ZERO20) expect(M[i] === 0, `${matLabel(blk, k, c)}: yaMatrix entry ${i} = ${M[i]}`).toBe(true);
+        for (const i of ZERO16) expect(M[i] === 0, `${matLabel(blk, k, c)}: yaMatrix entry ${i} = ${M[i]}`).toBe(true);
       }
     }
   });
