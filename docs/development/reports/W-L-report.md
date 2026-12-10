@@ -2015,3 +2015,108 @@ Carried forward:
 - **Rows for Task 4's table [owner signs]:** the step-halving case of `integrator-convergence`; the lesson packs (ruling 1); every pinned hash; `debris-impact-longitude`'s configuration (ruling 10).
 - **For Task 3's reviewer:** ruling 5.
 - **For the D-38 table:** ruling 8.
+
+## Task 3, "Then", item 1
+
+The implementer's section (a local branch `wl-then1` from `claude/s20-wl` at `4b377ae2`, group (k)'s hand-off). The plan's item 1: delete what no importer holds, switch the five physics importers of `eciToLatLon`, widen the change map. Nothing was stopped at; no test, fixture or generator was edited, staged or committed; no bound, timeout or assertion changed.
+
+### The importers, listed by grep before any code (tree at `4b377ae2`; `src/`, `tests/`, `scripts/`, `public/`)
+
+The list is made by a regular-expression import graph (static `import` and `export … from`, dynamic `import()`, side-effect imports; relative specifiers resolved), then `grep -w` of each name for uses that are not imports. A frozen copy under `tests/fixtures/astro/wl/legacy/` is a copy, not an importer. `public/` holds no importer. Labels are the sweep's ([W-L-deletions](W-L-deletions.md)).
+
+| Item (the plan's "What is deleted, settled") | Importers today | Done |
+|---|---|---|
+| `gravity.ts`: `gravity` | none | **deleted** |
+| `gravity.ts`: `gravityJ2` | `tests/rigid-runtime.test.ts:7` (re-record, NEW row: `toEqual(gravityJ2(r))`) | **kept for Task 4** |
+| `geodesy.ts`: `geodeticLatitude` | none | **deleted** |
+| `geodesy.ts`: `geodetic`, `geodeticHeight`, `WGS84_A`, `WGS84_F` | `tests/vostok-descent.test.ts:11` (`:64-69` retire; `:73` must follow). `geodetic` is read by `geodeticHeight` | **kept for Task 4** |
+| `orbit/applications.ts`: `geodeticToEcef` | `tests/applications.test.ts:23` (`:221` retire) | **kept for Task 4** |
+| `orbit/applications.ts`: `WGS84`, private `E2` | no file imports them; `geodeticToEcef` (kept) uses them | **kept with it** |
+| `orbital.ts`: `groundPositionEci` | `tests/rigid-event-boundary.test.ts:7` (re-record, NEW row: the pad on the sphere to 1e-8 m) | **kept for Task 4** |
+| `orbital.ts`: `eciToLatLon` | five in `src/physics/` (`simulation.ts:55`, `sim/fall.ts:15`, `sim/ship-descent.ts:35`, `sim/debris.ts:23`, `rigid/debris-runtime.ts:16`); `tests/debris-impact-longitude.test.ts:27` (follow, NEW row) | **five switched** (below); **kept for Task 4** for the one test |
+| `orbital.ts`: `gmst` | `src/orbit/earth-orientation.ts:25` (the Sky panel's holder); `tests/earth-orientation.test.ts:14` (retire), `tests/real-sky.test.ts:13` (re-record, plan), `tests/physics-core.test.ts:4` (`:127` retire) | **source importer stays by the plan**; kept for Task 4 |
+| `orbital.ts`: `sunDirectionEci` | `tests/physics-core.test.ts:4` (`:157` retire); called by `sunRightAscension` (kept) | **kept for Task 4** |
+| `orbital.ts`: `sunRightAscension` | `tests/d06-satellite-launch.test.ts:52` (plan, `:314`), `scripts/audit-stage1/satellite.test.ts:14` (retire) | **kept for Task 4** |
+| `orbital.ts`: the `e >= 1` branch of `propagateKepler` | gone since (c) (`keplerUniversal`); `propagateKepler` has `sim/apollo-entry.ts:24`, `ui/map.ts:6` and nine tests | **stays by the plan** (elliptic branch) |
+| `orbit/earth-orientation.ts`: `eopAt`, `earthAngle` | `tests/earth-orientation.test.ts:11` (`:46-64` retire, plan) | **kept for Task 4** |
+| `orbit/earth-orientation.ts`: `temeToItrf` | none | **deleted**, with the `Vec3`/`v3` import only it used |
+| `orbit/earth-orientation.ts`: `setEarthOrientation`, `earthOrientation`, `Eop` | `src/ui/orbit/sky-panel.ts:64`; `tests/earth-orientation.test.ts`, `tests/passes.test.ts:21` | **stays by the plan** (the Sky panel's holder) |
+| `physics/ephemeris-series.ts`: `sunPosition`, `moonPosition`, `AU`, `V3` | none in `src/`; `tests/eclipse.test.ts:30` (`sunPosition`, plan `:209-223`), `tests/propagator.test.ts:10` (all four, `:24-33` retire) | **kept for Task 4** |
+| `orbit/kepler.ts`: `meanSunRightAscension` | `tests/d06-satellite-launch.test.ts:53` (plan), `tests/orbit-playground.test.ts:18` (`:66-68` retire), `scripts/audit-stage1/satellite.test.ts:15` (retire) | **kept for Task 4** |
+| `orbit/kepler.ts`: `nodeLocalTime`, `raanForLocalTime` | six source callers (`design/requirement-trades.ts:85`, `design/satellite-handoff.ts:33`, `orbit/applications-setup.ts:19`, `orbit/lifetime-altitude.ts:40`, `orbit/presets.ts:13`, `ui/orbit/playground.ts:28`) and the tests | **stay by the plan** (calls of the base) |
+| `SUN_RATE`, `enuFrame`, `groundVelocityEci` | `tests/kepler.test.ts:23` and `tests/orbit-playground.test.ts:18`; `enuFrame`: `main.ts:96`, `guidance.ts:35`, `reference-frames.ts:34`, `sim/abort.ts:18`, `sim/return-guidance.ts:31` and tests; `groundVelocityEci`: `simulation.ts:55`, `sim/rigid-link.ts:19` | **stay by the plan** |
+| `mission.ts`: `raanFromLtan` | `tests/orbit-playground.test.ts:16` (`:77`, plan), `scripts/audit-stage1/satellite.test.ts:16` (retire); `resolveTarget` no longer calls it | **kept for Task 4** |
+| `rigid/orbit-prediction.ts`: `propagateJ2Coast`, `nextJ2Apsis`, `shootJ2*`; `rendezvous/targeting.ts`: `coastJ2` | the names no longer exist (renamed at (c): `propagateCoast`, `nextApsis`, `shoot*`, `coast`); comments only in `tests/astro-wl-coast.test.ts`, `tests/rigid-orbit-prediction.test.ts` | nothing to do |
+
+**Deleted: three exports** (`gravity`, `geodeticLatitude`, `temeToItrf`) and the one import only `temeToItrf` used. I took the item as the export, as the sweep's table lists them; a module with a test importer on one export keeps that export and loses the unimported ones. **Kept for Task 4: twelve rows**, all with test or `scripts/` importers only, none edited. **Nothing else has a source importer that the plan says should have none**: the only source importers left of a deleted item are `eciToLatLon`'s five (switched here) and `gmst`'s one (the plan's).
+
+The old "what no source importer has left" of (h) and (j) is as they said, with these corrections on today's tree: `sunDirectionEci` and `groundPositionEci` have a test importer each (`physics-core.test.ts`, `rigid-event-boundary.test.ts`); `geodesy.ts` and `ephemeris-series.ts` stay whole for tests (`vostok-descent.test.ts`, `eclipse.test.ts`, `propagator.test.ts`).
+
+### The five `eciToLatLon` sites
+
+`eciToLatLon(r, θ)` was `{ lat: geodeticFromEcef(r).lat, lon: wrapPi(Math.atan2(r.y, r.x) − θ), alt }` (group (b)). Every site now writes the first two members in place, with `alt` dropped (none read it); `θ` is the argument it had.
+
+| Site | Before | After |
+|---|---|---|
+| `simulation.ts` `updateDerived` (`:1657`, the hot path) | `eciToLatLon(s.r, s.theta)` | `{ lat: geodeticFromEcef(s.r).lat, lon: wrapPi(Math.atan2(s.r.y, s.r.x) − s.theta) }`; `s.lat` stays `geo.lat` (the Earth-fixed position's), and the downrange keeps the inertial `lat`, as before |
+| `sim/fall.ts` `placeOf` | `.lon` of `eciToLatLon(r, env.theta(t))` | `wrapPi(Math.atan2(r.y, r.x) − env.theta(t))` (its `lat` was already `geodeticFromEcef(r).lat`) |
+| `sim/ship-descent.ts` `touchdown` | `eciToLatLon(s.r, s.theta)` | the pair, in place |
+| `sim/debris.ts` (five calls: `:386`, `:622`, `:639`, `:720`, `:869`) | `eciToLatLon(…)` | one file-local `latLonAt(r, θ)` with the same two members |
+| `rigid/debris-runtime.ts` `:454` | `eciToLatLon(p.r, rg.earth.angle(p.t))` | the pair, in place |
+
+**How each was shown bit for bit.** By construction (the expression is the function's own, the arguments the sites' own), and by a scratch check outside the repository (`then1/bit.ts`, bundled with the tree's `rolldown`): the old `eciToLatLon` against the new pair, `Object.is` on both numbers, over 2,000,007 inputs (2,000,000 pseudo-random positions in a 20,000 km cube with random angles, and seven edge cases: `y = −0` with `x < 0`, `y = +0`, the poles, `NaN`, `Infinity`): **0 differ**. Written with the base's `g.lon` instead of `Math.atan2` (as group (j)'s `ui/map.ts` has it, a display), it would differ on 2 of them (`y = −0`, `x < 0`: the base maps −π to +π, `wrapPi` of the two differs in the last bit), so the physics' sites keep the `atan2`. The probe (below) is the flight-level check: 27 of 27 hashes and every debris impact point the same.
+
+Not switched to `geo.lat` at `simulation.ts`: the Earth-fixed position's latitude is not the inertial one's to the last bit, and the downrange reads the inertial one. Would have been simpler otherwise, and would move bits.
+
+`eciToLatLon` stays in `orbital.ts` for `tests/debris-impact-longitude.test.ts:27` (Task 4). The comment on `DescentCapsule.datum` (`rigid/escape.ts`) is brought up to date: `render/datum.ts` keeps `landReturn` and the sphere at rest, and the mapping group (j) retired is named as retired.
+
+### The change map
+
+`src/astro/base` holds fourteen files and **the flight reaches all fourteen** (a walk of the relative imports from `src/physics/**`, the propagator pruned, and again from `src/physics/simulation.ts` alone: both give fourteen). Each, with the first importer that reaches it from `simulation.ts`:
+
+| Base file | Reached by |
+|---|---|
+| `activity.ts`, `air.ts`, `egm2008-20.ts`, `gravity.ts`, `time.ts` | `physics/flight-earth.ts` |
+| `msis.ts` (and `msis-data.ts` through it) | `physics/flight-earth.ts` |
+| `frames.ts` (and `nutation-2000b.ts` through it) | `physics/orbital.ts`; also `flight-earth.ts` |
+| `geodesy.ts` | `physics/simulation.ts` itself (and eight more physics files) |
+| `kepler.ts` | `physics/orbital.ts` |
+| `ltan.ts` (and `sun-moon.ts`, `sun-moon-tables.ts` through it) | `physics/mission.ts`; `sun-moon.ts` also `physics/lunar/ephemeris.ts` |
+
+The other non-physics files the flight reads: `src/orbit/eop-table.ts` (`mission.ts`, `flight-data.ts`), `src/orbit/solar-series.ts` (`flight-data.ts`), `src/data/**`, `src/types.ts`.
+
+**Before:** `physics-shared` had `src/physics/**`, `src/data/**`, `src/config/vehicle-spec.ts`, `src/config/validation.ts`; the base files selected only `astro` and (eleven of them) `astro-propagate`; `ltan.ts`, `sun-moon*.ts` and `kepler.ts` only `astro`. **After:** `physics-shared` also lists the fourteen base files by name (a list, as `astro-propagate`'s is, so that a future base file the flight does not import does not select the fleet), `src/physics/flight-earth.ts`, `src/physics/flight-data.ts` (both already matched by `src/physics/**`: named as the plan asks, with no effect of their own), `src/orbit/solar-series.ts` and `src/orbit/eop-table.ts`; the `astro` rule's `paths` gain `tests/astro-wl-*.test.ts`. `astro-propagate`'s list is untouched. `tests/verification/*.test.mjs`: **127 of 127 pass with the map as widened and the tests unchanged**; none of them needed to move.
+
+The four selections (`node scripts/verification/select-checks.mjs --files …`, base `4b377ae2` against this tree; unit / browser / heavy / fleet counts, of 422 / 61 / 34 / 6):
+
+| Changed file | At the base | At this tree |
+|---|---|---|
+| `src/astro/base/gravity.ts` | 125 / 0 / 3 / 0 (`astro`, `astro-propagate`) | **422 / 14 / 34 / 6** (`physics-shared` added) |
+| `src/physics/flight-earth.ts` | 422 / 14 / 34 / 6 | 422 / 14 / 34 / 6 (as before: `src/physics/**`) |
+| `src/orbit/eop-table.ts` | 88 / 4 / 3 / 0 (`orbit`) | **422 / 17 / 34 / 6** (`orbit` and `physics-shared`) |
+| `tests/astro-wl-steps.test.ts` | 2 / 0 / 0 / 0 (itself and repo hygiene) | **39 / 0 / 0 / 0** (`astro` added, and the three build commands) |
+
+**Findings, not acted on.** (1) The explicit list of fourteen is the whole directory; nothing guards that a new base file the flight imports is added (`change-map.test.mjs` holds only `astro-propagate`'s list), so the rule is only as good as the next author's reading of S20 §5.3. A glob `src/astro/base/**` would be the same today and never stale; the plan says "every file the flight imports", so I listed them. (2) `tests/fixtures/astro/wl/legacy/*.ts` (the frozen copies Task 1 made; imported by `eclipse`, `sensors`, `recovery-return`, `launch-abort`, `physics-core` and others) sit under the `astro` rule, which selects only `tests/astro-*.test.ts`: a change to a frozen copy does not select the tests that import it. (3) `src/provider/space-weather.ts` and `src/astro/propagate/index.ts` are imported by `solar-series.ts` and `eop-table.ts` as types only; a change to them selects `orbit` and not `physics-shared`, which cannot move a flight number. (4) The data the flight reads, `public/data/earth-orientation.json` and `space-weather.json`, select everything (`toolchain-and-public`); `src/data/solar-daily.json` selects `physics-shared`. Nothing the flight reads at run time is left unselected.
+
+### The probe (base `4b377ae2` and this tree, each once in its own scratch worktree; `then1/probe-base.json`, `probe-tree.json`, `probe-compare.txt`)
+
+`WL_ROUNDS=1 WL_PARTS=fleet,placement,lessons,apollo`, one test passing in each. **27 of 27 hashes the same** (`hash` and `hashes`), all 27 fleet records the same in every field but the timing (`debris` impact points included), the three placement flights, the ten lesson flights and Apollo 11 the same in every field but the timing: 14 of 14. The timing is not a measure here (shared machine).
+
+### The sizes (`node scripts/bundle-budget.mjs` on each build's log; base built in `then1/wt-base`; reported, not gated)
+
+`index-*.js` 2,115.0 to 2,115.0 kB, `other chunks` 2,405.5 to 2,405.6 (+0.1), `precache` 12,470.8 to 12,470.9 (+0.1), `precache code` 11,352.0 to 11,352.1 (+0.1), `initial load` 3,933.4 to 3,933.5 (+0.1), `ru-*.js` and `th-*.js` unchanged (599.7, 766.3). The budget stays red in the same groups as the base (`other chunks` +37.5 to +37.6, `precache code` +40.0 to +40.1 over their ceilings). For the D-38 table: +0.1 kB in four groups (three deleted exports against five in-place pairs and a helper).
+
+### The runs (each once)
+
+- `npm run typecheck`: clean. `npx vite build`: built, no `INEFFECTIVE_DYNAMIC_IMPORT`.
+- `node --test tests/verification/*.test.mjs`: **127 of 127**.
+- `npx vitest run tests/architecture.test.ts tests/astro-wl-constants.test.ts tests/propagator.test.ts`: 3 files, **32 of 32**.
+- The test files that import what was touched, found by grep of the direct importers of `fall`, `ship-descent`, `debris`, `debris-runtime`, `escape`, `geodesy`, `gravity` and `earth-orientation`, with the brief's seven and the neighbours that fly a landing or read a pad (24 files): `debris-impact-longitude`, `debris-release`, `debris-replay`, `ship-descent`, `recovery-untargeted-events`, `crew-descent`, `vostok-replay`, `astro-wl-contact`, `custom-vehicle-rigid`, `earth-orientation`, `entry-heating`, `launch-abort`, `passes`, `r7-sequence`, `rigid-debris`, `rigid-runtime`, `vostok-descent`, `vostok-render`, `real-sky`, `recovery-return`, `recovery-panel`, `rigid-return`, `falling-frames`, `rigid-event-boundary`: **248 cases, 236 pass, 12 fail; all 12 are in `known-failing-cases-at-base.txt`**: `debris-impact-longitude` (1: the precondition of ruling 10), `falling-frames` (1: the 5,000 ms time-out of the slow list), `real-sky` (1), `recovery-return` (1), `rigid-event-boundary` (2), `rigid-runtime` (1), `vostok-render` (5). No assertion fails that the file lacks.
+
+### Would have been made otherwise
+
+A glob for the base files (finding 1). `latLonAt` once, shared, in a module of its own, in place of the same two members in four files: it would be `eciToLatLon` renamed, and `orbital.ts` is the module Task 4 empties. `geodeticLatitude` could stay with its module until Task 4; it goes now because nothing reads it.
+
+### Not run, not checked
+
+`npm test`, `tests/heavy/`, the fleet suites, the browser and `tests/validation/*`, as the brief says. The 24 files above are not the whole default suite: a test that reads a latitude or longitude through a path I did not find by grep would show only in the full run. The picture was not looked at (no drawn Earth changed). The base's `geodeticFromEcef` for a non-finite position was checked by the scratch run (NaN, Infinity), not by a test of the repository.

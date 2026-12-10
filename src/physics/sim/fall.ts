@@ -12,7 +12,7 @@ import { OMEGA_EARTH, RAD } from '../constants';
 import { geodeticFromEcef } from '../../astro/base/geodesy';
 import type { FlightEarth } from '../flight-earth';
 import { rk4Step, type PointState } from '../integrator';
-import { eciToLatLon } from '../orbital';
+import { wrapPi } from '../orbital';
 import { addScaled, cross, norm, sub, v3, type Vec3 } from '../vec3';
 import type { Debris } from './types';
 import type { DebrisEnvironment, DebrisFlight, DebrisFlightResult } from './debris';
@@ -68,7 +68,7 @@ export function fallStepToGround(s: PointState, t: number, h: number, mass: numb
 
 /** Where a body is, geodetic latitude and longitude, degrees, at mission time `t`. */
 export function placeOf(r: Vec3, t: number, env: DebrisEnvironment): { lat: number; lon: number } {
-  return { lat: geodeticFromEcef(r).lat * RAD, lon: eciToLatLon(r, env.theta(t)).lon * RAD };
+  return { lat: geodeticFromEcef(r).lat * RAD, lon: wrapPi(Math.atan2(r.y, r.x) - env.theta(t)) * RAD };
 }
 
 /**

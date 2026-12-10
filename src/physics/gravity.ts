@@ -1,13 +1,6 @@
 import { MU_EARTH, R_EARTH, J2_EARTH } from './constants';
 import { Vec3, v3, norm } from './vec3';
 
-/** Point-mass gravitational acceleration. */
-export function gravity(r: Vec3, mu = MU_EARTH): Vec3 {
-  const rm = norm(r);
-  const f = -mu / (rm * rm * rm);
-  return v3(r.x * f, r.y * f, r.z * f);
-}
-
 /** Point-mass gravity plus the J2 oblateness perturbation. */
 export function gravityJ2(r: Vec3, mu = MU_EARTH): Vec3 {
   const rm = norm(r);

@@ -52,7 +52,7 @@ import { runningEngines } from './eom';
 import { validateDynamics } from './rigid/config';
 import { rk4Step } from './integrator';
 import { propagateCoast } from './rigid/orbit-prediction';
-import { type OrbitalElements, elementsFromState, groundPointEci, groundVelocityEci, eciToLatLon, toEarthFixed, julianDate, planeNormal, wrapPi } from './orbital';
+import { type OrbitalElements, elementsFromState, groundPointEci, groundVelocityEci, toEarthFixed, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
 import { AscentGuidance, planeNormalThrough } from './guidance';
 import { ExplicitGuidance, LOAD_RELIEF_RELEASE_RATE, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
@@ -1654,7 +1654,8 @@ export class Simulation {
     const atm = atmosphere(Math.max(0, s.altitude));
     s.q = 0.5 * this.earth.density(s.t, s.r) * s.airspeed * s.airspeed;
     s.mach = s.airspeed / atm.a;
-    const ll = eciToLatLon(s.r, s.theta);
+    // the inertial position's own geodetic latitude, and its longitude counted from the sidereal angle `theta`
+    const ll = { lat: geodeticFromEcef(s.r).lat, lon: wrapPi(Math.atan2(s.r.y, s.r.x) - s.theta) };
     s.lat = geo.lat * RAD;
     s.lon = ll.lon * RAD;
     const lat0 = this.site.latitude * DEG, lon0 = this.site.longitude * DEG;

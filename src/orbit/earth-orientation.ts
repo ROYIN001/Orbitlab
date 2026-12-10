@@ -23,7 +23,6 @@
  * DOM-free; tests/earth-orientation.test.ts holds it to the paper's example.
  */
 import { gmst } from '../physics/orbital';
-import { v3, type Vec3 } from '../physics/vec3';
 import type { EarthOrientation } from '../provider/earth-orientation';
 
 /** Arcseconds to radians. */
@@ -67,17 +66,4 @@ export function eopAt(jd: number, e: EarthOrientation | null = current): Eop {
 /** The Greenwich mean sidereal time of UT1 at a Julian date (UTC), rad: the angle that turns TEME into the pseudo-Earth-fixed frame. */
 export function earthAngle(jd: number, e: EarthOrientation | null = current): number {
   return gmst(jd + eopAt(jd, e).dut1 / 86400);
-}
-
-/**
- * A position in TEME at a Julian date (UTC) in the Earth-fixed frame (ITRF),
- * same units: turned by the sidereal time of UT1, then by the pole's offset
- * (x_p, y_p, small angles).
- */
-export function temeToItrf(r: Vec3, jd: number, e: EarthOrientation | null = current): Vec3 {
-  const { dut1, xp, yp } = eopAt(jd, e);
-  const th = gmst(jd + dut1 / 86400);
-  const c = Math.cos(th), s = Math.sin(th);
-  const px = c * r.x + s * r.y, py = -s * r.x + c * r.y, pz = r.z;
-  return v3(px + xp * pz, py - yp * pz, pz - xp * px + yp * py);
 }

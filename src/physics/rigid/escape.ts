@@ -189,8 +189,10 @@ export interface DescentCapsule {
    * Since plan S20-WL's group (b) every altitude a return reads (the air and
    * the Mach number, the barometric commands, the ground) is the height above
    * the WGS-84 ellipsoid, on which the air, the ground and the launch sites
-   * lie. 'wgs84' now only tells the display to draw the return over its
-   * ground (src/render/datum.ts); group (j) retires that mapping.
+   * lie. 'wgs84' now only marks a return that comes down on land, which the
+   * display tells apart (`landReturn`, src/render/datum.ts): group (j) retired
+   * the mapping that moved such a return from the ellipsoid onto the drawn
+   * sphere, and what is left is the sphere at rest stood on its ground.
    */
   datum?: 'sphere' | 'wgs84';
   /** axial drag coefficient against Mach on π(diameter/2)² (default: `CAPSULE_CD`, a bell's) */

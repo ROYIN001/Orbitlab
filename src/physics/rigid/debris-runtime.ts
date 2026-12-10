@@ -13,7 +13,8 @@ import type { PartitionedRigidBody } from './partition';
 import { RigidRuntime, type RigidRuntimeOptions } from './runtime';
 import type { RigidState } from './integrator';
 import { quatRotate } from './math';
-import { eciToLatLon } from '../orbital';
+import { wrapPi } from '../orbital';
+import { geodeticFromEcef } from '../../astro/base/geodesy';
 import type { FlightEarth } from '../flight-earth';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from '../sim/return-constants';
 import { minimumBurnDistance, TERMINAL_PLANNED_THROTTLE_FRACTION, TERMINAL_RESTART } from './recovery-guidance';
@@ -451,7 +452,7 @@ export class RigidDebrisRuntime {
     if (lit && Math.acos(clamp(dot(d.dir, nose), -1, 1)) < SHIP_FLIP_DONE_ANGLE && rate < SHIP_FLIP_DONE_RATE) {
       const p = predictDescent({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass, propellant: rc.propellant, entry: 'pending' },
         rg.model, rc.target!.alt);
-      const ll = eciToLatLon(p.r, rg.earth.angle(p.t));
+      const ll = { lat: geodeticFromEcef(p.r).lat, lon: wrapPi(Math.atan2(p.r.y, p.r.x) - rg.earth.angle(p.t)) };
       // A new object: recorded frames share the old one.
       rc.target = { ...rc.target!, lat: ll.lat, lon: ll.lon };
       rc.phase = 'coast';

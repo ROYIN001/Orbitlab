@@ -58,8 +58,8 @@
     },
     {
       "id": "physics-shared",
-      "why": "VERIFICATION.md: shared physics/propulsion/rendezvous need affected vehicle/mission tests plus relevant heavy and six-DOF fleet runs (#63 Soyuz, #64 burn order).",
-      "paths": ["src/physics/**", "src/data/**", "src/config/vehicle-spec.ts", "src/config/validation.ts"],
+      "why": "VERIFICATION.md: shared physics/propulsion/rendezvous need affected vehicle/mission tests plus relevant heavy and six-DOF fleet runs (#63 Soyuz, #64 burn order). S20 5.3, rules after a switch (W-L): every src/astro/base file the flight simulation imports (followed from src/physics through the base: all fourteen), and the two Orbit modules and the two flight modules every flight reads (the Earth-orientation table, the solar series, the flight's Earth and its data), select what this rule selects. ltan.ts, flight-earth.ts, flight-data.ts, solar-series.ts and eop-table.ts are named here and not under astro-propagate, whose list tests/verification/change-map.test.mjs holds exact.",
+      "paths": ["src/physics/**", "src/data/**", "src/config/vehicle-spec.ts", "src/config/validation.ts", "src/astro/base/activity.ts", "src/astro/base/air.ts", "src/astro/base/egm2008-20.ts", "src/astro/base/frames.ts", "src/astro/base/geodesy.ts", "src/astro/base/gravity.ts", "src/astro/base/kepler.ts", "src/astro/base/ltan.ts", "src/astro/base/msis-data.ts", "src/astro/base/msis.ts", "src/astro/base/nutation-2000b.ts", "src/astro/base/sun-moon-tables.ts", "src/astro/base/sun-moon.ts", "src/astro/base/time.ts", "src/physics/flight-earth.ts", "src/physics/flight-data.ts", "src/orbit/solar-series.ts", "src/orbit/eop-table.ts"],
       "checks": { "commands": ["@app-build"], "unit": ["*"], "heavy": ["*"], "sixdof-fleet": ["*"], "browser": ["@flight-journeys", "satellite", "recheck"] }
     },
     {
@@ -92,7 +92,7 @@
     {
       "id": "astro",
       "why": "S20: the physics base (src/astro/base) and the long-term propagator built on it (src/astro/propagate), with their reference fixtures. The propagator is called by the Orbit section since W-O; its changes also select the Orbit checks (rule astro-propagate, S20 section 5.3).",
-      "paths": ["src/astro/**", "tests/fixtures/astro/**"],
+      "paths": ["src/astro/**", "tests/fixtures/astro/**", "tests/astro-wl-*.test.ts"],
       "checks": { "commands": ["@app-build"], "unit": ["tests/astro-*.test.ts", "tests/architecture.test.ts", "tests/atmosphere-standard.test.ts"] }
     },
     {
