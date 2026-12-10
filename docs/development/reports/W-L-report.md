@@ -2387,4 +2387,79 @@ On `claude/s20-wl` the commit `7a4a461d` (the implementer's `5b3dd3a9`, large ti
 
 **The first round is accepted.** Its hand-off run is CI's on the head it is pushed with: the same failing cases as on `7ecef964` are expected, less time-outs.
 
-**No run started on `fd9ff09b`.** CI runs on `pull_request` only, and from main's `dc44311b` (#307, 16:54 UTC) the pull request was in conflict with main in one document, `docs/development/HANDOVER-S20.md` (the branch had rewritten §1's line of 2026-12-05, and main added a line after the old one). GitHub then makes no merge ref, and nothing started for `7a4a461d` or `fd9ff09b`; found at 20:05 UTC, when the run was to be read. **Main is merged into the branch here**, earlier than Task 4's merge: `68549b22` (#305 to #309 and #279: documents, reference-side evidence and, with P3-E0 and P3-E1, the new `src/astro/tools/` with its three test files and fixtures; nothing that existed changes outside the documents), both lines of the document kept. The D-64 hash is the same before the merge and after it (`8150f35e…`, 347 files), so no file a heavy or fleet suite reaches came with it. The first round's hand-off run is CI's on the merge's head; the three new test files run there against this branch's base for the first time. At Task 4 main is merged again as the plan has it, whatever it holds by then.
+**No run started on `fd9ff09b`.** CI runs on `pull_request` only, and from main's `dc44311b` (#307, 16:54 UTC) the pull request was in conflict with main in one document, `docs/development/HANDOVER-S20.md` (the branch had rewritten §1's line of 2026-12-05, and main added a line after the old one). GitHub then makes no merge ref, and nothing started for `7a4a461d` or `fd9ff09b`; found at 20:05 UTC, when the run was to be read. **Main is merged into the branch here**, earlier than Task 4's merge: `68549b22` (#305 to #309 and #279: documents, reference-side evidence and, with P3-E0 and P3-E1, the new `src/astro/tools/` with its three test files and fixtures; nothing that existed changes outside the documents), both lines of the document kept. The D-64 hash is the same before the merge and after it (`8150f35e…`, 347 files), so no file a heavy or fleet suite reaches came with it. The first round's hand-off run is CI's on the merge's head; the three new test files run there against this branch's base for the first time. At Task 4 main is merged again as the plan has it, whatever it holds by then. On the merge's tree before the push: typecheck clean; the verification tests of CI's `plan` job, 132 of 132; main's three new test files and the repository's hygiene check, 46 cases, pass.
+
+## Task 3, "Then", item 2: the options that change an answer, a first menu measured
+
+*Measured by a measurement seat (large tier) on 2026-12-10, 18:00 to 21:15 UTC, at `fd9ff09b`, in scratch worktrees; nothing committed, no tracked file changed, no test, fixture, bound or timeout edited; `npm test`, the heavy and fleet suites and the journeys not run, `tests/validation/*` not opened. One command at a time; every timed run waited for a one-minute load under 0.5; the machine did not restart and every run exited 0. The seat chose nothing. Its outputs are under the orchestrating session's scratch space (`options/`: a probe and a comparison per variant, five timing sessions, the worker's runs, the switch's diff); this section is written from its report by the orchestrating session, which made every ratio below again from the raw files.*
+
+### The switch, and that it is exact when off
+
+Each option sits behind a switch read once (`WL_OPT`, or a constant for a build) in a scratch module: an option wraps the flight's Earth at the sites named for it, and with none on each wrapper hands back the flight's own Earth. With none on, against the head's probe: 27 of 27 hashes and 3,408 of 3,408 values the same; the six-DOF's first 200 s of `falcon9/leo/50`, hashed at every step, gives the head's hash (21,001 steps).
+
+### The sites, classed before any code (by grep; T a state that is flown or recorded, F a forecast made for a decision)
+
+| Site | Class | Option |
+|---|---|---|
+| the vehicle's point-mass step and coasts, `stepOrbit`, the ship's descent; the rigid vehicle, the escape system, the held coast; the rendezvous spacecraft and the station; Apollo's own steps | T | none (Ac on Apollo's cislunar coast only) |
+| the debris: point-mass pieces (`sim/debris.ts`), their orbital coast with drag, `stepReturning`; the rigid pieces through their runtime's Earth | T (debris) | Dg2, Da1, Da2 |
+| the planner (`sim/burns.ts`: the burn's forecast, the gate's measure, the apex, the shots, the apsis times); `physicalApsides` in `lessons/measures.ts` and `monte-carlo.ts` | F | F |
+| the guidance predictors (`explicit-guidance.ts`'s PEG and IGM, `tli-guidance.ts`, `return-guidance.ts`'s descent prediction) | F | F |
+| the rendezvous plan and its impulses; Apollo's targeting (`cislunar.ts`'s coasts, `apollo.ts`'s `coast` and `planInjection`, the entry guidance's predictor) | F | F (and Ac on the cislunar ones) |
+| navigation's `freeFall` (an estimator); Vostok-1's return bodies (flown through the debris tracker's environment, but the capsule and the cosmonaut) | unsure | none: left on the full models |
+
+### The variants
+
+- **F2, F4, F8:** every F site on the field to degree and order 2, 4 or 8, turned as the flight's own; the T sites keep 20 × 20; no drag added or removed.
+- **Dg2:** the debris's own flight on degree and order 2 (all five terms), point-mass and rigid pieces alike.
+- **Da1:** the debris's NRLMSISE-00 asked once at each step's start and held over the step's stages at or above 86 km. **Da2:** the debris above 86 km on the table's own extension, as before group (d).
+- **Ac:** in Apollo 11's cislunar coasts and their targeting, the Earth's field at 2 × 2 beyond ten radii, 8 × 8 from three to ten, 20 × 20 below.
+- **ALL2** = F2, Dg2, Da1, Ac; **ALL4** = F4, Dg2, Da1, Ac; and F2, Dg2, Da1 without Apollo's.
+
+Made otherwise than written: Da1 on a rigid piece holds the density over each vehicle step, not each 0.01 s sub-step; Ac's coast is the code's own `cislunar` state and the translunar phase (the LM's, the ascent stage's and the CSM's steps near the Moon stay on 20 × 20); where F and Ac meet at an Apollo site, the lower degree.
+
+### How far the answers move, and the fleet's gain
+
+The probe once per variant against the head's (the orchestrating session's comparer). The gain is the fleet part, three rounds, the variant's median over the mean of the two reference medians flown before and after it (smaller is faster). The end apsides are over the 25 rows in orbit at both.
+
+| Variant | Fleet time / reference | Gate | Largest end-apsis change (row) | Median end-apsis change (osculating perigee, apogee; physical perigee, apogee), m | Debris's impact points: median, 95th percentile, largest | Lessons and placement flights, largest | Apollo 11's entry interface: time; state apart |
+|---|---|---|---|---|---|---|---|
+| F2 | 0.756 | 21, same rows | 260 m (`pslvxl/leo/50`, osculating perigee) | 7.6, 46; 47, 57 | none moves | 784 m (placement `f9-leo`, the coast's end apogee) | −0.006 s; 77 m |
+| F4 | 0.795 | same | 190 m (`longmarch5/leo/50`) | 9.2, 11.5; 21, 8.5 | none | 139 m | −0.001 s; 86 m |
+| F8 | 0.760 | same | 39 m (`protonm/gto/50`, apogee) | 2.4, 10.4; 7.8, 3.7 | none | 18 m | −0.006 s; 67 m |
+| Dg2 | 0.898 | same | 0 (no vehicle moves) | 0 | 8.5 m, 108 m, 1.27 km (`angaraa5/leo/25`, URM-2) | 0 | 0 |
+| Da1 | 0.850 | same | 0 | 0 | 0.2 m, 29 m, 0.29 km (URM-2) | 0 | 0 |
+| Da2 | 0.813 | same | 0 | 0 | 2.1 m, 28 m, 0.08 km (`soyuz21b/leo/50`, Blok I) | 0 | 0 |
+| Ac | not a fleet option | same | 0 | 0 | none | 0 | +0.002 s; 8.6 m |
+| ALL2 | 0.468 | same | as F2 | as F2 | 8.7 m, 86 m, 0.98 km | as F2 | −0.008 s; 78 m |
+| ALL4 | 0.528 | same | as F4 | as F4 | 8.7 m, 85 m, 0.98 km | as F4 | +0.127 s; 579 m |
+| F2, Dg2, Da1 | 0.472 | same | as F2 | as F2 | 8.7 m, 86 m, 0.98 km | as F2 | as F2 |
+
+**No row changes its status, its verdict or its event set in any variant, and the gate's 21 rows are the same in every one.** One debris piece changes its outcome wherever Dg2 is on: `soyuz21a/leo/50`'s boosters, still falling 0.1 m above the ground at the flight's end at the head ((k)'s ruling 2), touch within it. Every lesson flight, graded by the lesson's own grader on a scratch test, has the head's verdict and the head's state in every criterion in all ten variants, the two "wrong" ones still failing. Apollo 11 keeps its 64 events, its translunar injection's time and its entry interface's speed and angle in every variant; its largest event shift is `evt.throttleRecovery`, by about 2.0 s, wherever F or Ac is on. The other figures of F (node, the Δv left, the end time): at most 0.001° (`soyuz21b/gto/50`, F2), 0.065 m/s and 5.3 s (`atlasv551/leo/50`). The probe's own measure of the physical apsides stayed on the full field in every variant, so the changes above are of the flown orbit, not of the instrument.
+
+### Against the base commit, the same hour (the base's tree flown first and last in each session)
+
+| Measure | Base | The head | ALL2 | ALL4 | F2, Dg2, Da1 | Against |
+|---|---|---|---|---|---|---|
+| The fleet's flying time (median of three rounds) | 2.50 s | ×14.5 to ×16.3 | **×7.2** | **×8.4** | **×7.1** | ×3 |
+| The placement flights (`f9-leo`, engine out, `soyuz-iss`) | 0.05, 0.05, 0.08 s | ×15 to 17, ×16 to 18, ×8 to 9 | ×7.9, ×8.6, ×4.9 | ×7.6, ×8.5, ×4.9 | ×7.0, ×8.1, ×5.2 | ×3 |
+| Lessons B1, A1, P1 | 0.06, 0.05, 0.21 s | ×14 to 16, ×38 to 40, ×11 to 13 | ×7.5, ×12.9, ×6.3 | ×7.7, ×14.3, ×6.4 | ×7.0, ×13.1, ×6.5 | ×3 |
+| Apollo 11 | 3.45 s | ×3.2 to 3.4 | ×2.2 | ×1.7 | ×1.7 | ×3 |
+| The browser worker (`f9-leo`, engine out, `soyuz-iss`, `pslvxl/sso/50`; a build of each) | 0.25, 0.26, 0.37, 0.48 s | ×5.5, ×5.1, ×4.2, ×5.7 | ×3.30, ×3.08, ×2.84, ×3.42 | ×3.22, ×3.15, ×2.82, ×3.36 | not built | ×3 |
+| Six-DOF `falcon9/leo/50`, two passes | 74.2, 71.2 s | ×1.2 to ×1.5 | ×1.25, ×1.27 | ×1.22, ×1.33 | ×1.28, ×1.60 | ×1.29 |
+| Six-DOF `ariane64/gto/50` | 105.7, 96.2 s | ×1.5 to ×1.9 | ×1.23, ×1.55 | ×1.28, ×1.51 | ×1.29, ×1.62 | ×1.29 |
+| Six-DOF `vegac/sso/50` | 51.3, 48.9 s | ×1.5 to ×1.6 | ×1.14, ×1.35 | ×1.17, ×1.34 | ×1.26, ×1.44 | ×1.29 |
+
+Ac's own gain is on Apollo 11: 0.665 of the head's time; it changes no other flight's. **The six-DOF figures are the least sure:** one round a run, and the base's own `falcon9/leo/50` took 64.1 s at the start of the first pass and 84.2 s at its end. Against the references flown before and after it, a combination's six-DOF time is 0.90 to 1.05 of the head's on `falcon9/leo/50`, 0.78 to 0.92 on `ariane64/gto/50` and 0.77 to 0.90 on `vegac/sso/50`. The three six-DOF flights keep their status (`orbit`) and have no acceptance failure under every combination; their end times move by at most 0.6 s.
+
+### Not measured
+
+The single options' gains outside the fleet part; Ac in the six-DOF; the browser worker for F2, Dg2, Da1 and for F8 in any combination. **Named by the seat as a large lever that was not on the menu:** asking the raise burn's apex less often (`apexOf`, asked at every step near the cut-off, each ask a coast of up to a revolution and a half); and, outside W-L's code, the six-DOF's actuator allocation (36.5 % of its first 200 s in the first round's profile).
+
+### The orchestrating session's ruling on the first menu (2026-12-10)
+
+1. **The figures stand.** Every gain, every multiple of the base and the worker's ratios were made again by the orchestrating session from the seat's raw files and agree; the comparisons were read as written.
+2. **The first menu does not reach the target on the unit probes, whatever is taken from it:** the fleet stands at ×7.1 to ×8.4 the base commit's with everything on, against ×3. In the browser worker everything on comes to ×2.8 to ×3.4, at the target or just above it. The six-DOF flights cannot be told from ×1.29 on this machine's hour: the figure that decides whether one heavy job fits in its limit needs a cleaner measure than a whole flight timed once.
+3. **Of the three levels of F, 8 × 8 gives the gain of 2 × 2** (0.760 against 0.756, within the noise) **and moves the flights least** (39 m at the most, against 260 m): what a forecast costs under degree 8 is no longer the field's sum. F2 and F4 have nothing to say for themselves beside F8.
+4. **Da1 keeps the owner's answer 8.ข** (the debris flies NRLMSISE-00) and Da2 undoes it for the debris; the probe cannot show what Da2 changes most, the life of a piece left in orbit, since such a piece only stays alive to the flight's end in both.
+5. **What the menu left out is larger than what it holds.** It lowers the model at the forecasts and the debris; it does not touch how often and how finely the forecasts are flown, which the first round's profile and the seat both name: on `ariane64/gto/50` and lesson A1 the raise burn's apex is asked at every step near the cut-off, each ask a coast of half a day at 10 s. Such changes keep every model the owner chose and change an answer only as a tolerance does. **They are measured next, with a profile of where the time goes once F8, Dg2 and Da1 are on, and a cleaner six-DOF figure, and the whole is put to the owner once.** Nothing is chosen meanwhile.
