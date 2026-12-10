@@ -2360,3 +2360,23 @@ The forecasts' cost per evaluation is now the field's arithmetic itself. What re
 ### Not run, not checked
 
 `npm test`, `tests/heavy/` (the six-DOF hash file included: the orchestrating session's, "Then", item 3), the fleet suites, the browser journeys, `tests/validation/*`: not run, as the brief says. The heavy and fleet jobs' own times: not measured; projected above from the six-DOF ratio. The 63 files are not the default suite: a test that reads the flight's Earth through a path the grep did not find shows only in the full run, though every recorded flight the probe covers is bit for bit. The changes' gains one by one are as unsure as the machine's drift makes them; only the whole is measured interleaved.
+
+### The speed work's first round: hand-off (the orchestrating session, 2026-12-10)
+
+On `claude/s20-wl` the commit `7a4a461d` (the implementer's `5b3dd3a9`, large tier, cherry-picked onto the documents commit `25edd527`; its section above follows the measurement's, both kept). The seat was cut once by a restart of the machine at 17:33 UTC and resumed from where it stood; nothing was lost, and the one timing the restart cut was made again.
+
+**Checked by the orchestrating session:**
+- `src/physics/flight-earth.ts`'s change read line by line: the kept turns are found by the instant's own value and the kept place by t and the three coordinates' values (`Object.is`), never by an object's identity, each per flight's Earth; a kept value is the one forming it again would give. The other five files by their description and the checks.
+- At the head with the commit: typecheck clean; the physics base's references (`tests/astro-*.test.ts`, `msis`, `eo-phy-6/msis-order`, `activity`, `atmosphere-standard`, `propagator`), 41 files, 312 of 312.
+- The probe flown again at the head and set against the seat's output at `7ecef964`: no hash moves, 27 of 27, **and every value of every row is the same** (the 27 fleet rows, each debris piece's outcome, impact point and time; the three placement flights, the ten lesson flights and Apollo 11: 14 of 14), compared as written, the times left out.
+- The fleet's acceptance grid was not run again: no flight moves by a bit.
+
+**Rulings:**
+1. **The six changes are exact and are kept.**
+2. **The target is missed after them, on each of the first two measures and by far:** the fleet's flying time is 0.70 to 0.81 of the head's (the tree and the head in turn), ×7 to ×15 the base commit's according to the pairing, against ×3; the browser worker ×4.1 to ×5.8 in the same hour. The six-DOF flights stand at ×1.25 to ×1.43 on a pairing that is not clean, at or above the ×1.29 at which one heavy job of the base run reaches 90 % of its limit.
+3. **Why the head is slower than the measurement of 2026-12-01 forecast** ([W-L-measure-air-field](W-L-measure-air-field.md) §4, ×6.9): that measurement left the planner's forecasts on their own J2, and the plan's site table then put every forecast on the flight's field, which group (c) did. On `ariane64/gto/50` 85 % of the field's evaluations are forecasts and coasts (the raise burn asks the field's apex at every step near its cut-off, each ask flying up to a revolution and a half); on lesson A1, 93 %. The rest, the cost of forming the Earth's turn, this round removed.
+4. **The machine's speed drifted by a third over the afternoon** (the same tree's fleet part from 57.7 s to 35 to 48 s): from here on a ratio is read only from runs made in turn.
+5. **The exact means are used up.** What the implementer would look at in a second round is under a few per cent in all. The plan's fix round cannot bring ×12 to ×3, and is not spent on it. **By the plan Task 3 stops here, before the head run [stop: speed].** The options that change an answer (the implementer's table above: the forecasts on a cheaper field or asked less often; the debris on degree 2; the debris on a cheaper air; Apollo's cislunar coasts on a lower degree) are measured next, each with its gain and with how far it moves the recorded flights, and put to the owner; nothing that changes an answer is chosen by a seat. Said to the owner on 2026-12-10.
+6. **Sizes, for the D-38 table:** `other chunks` and `precache code` +1.8 kB each.
+
+**The first round is accepted.** Its hand-off run is CI's on the head it is pushed with: the same failing cases as on `7ecef964` are expected, less time-outs.
