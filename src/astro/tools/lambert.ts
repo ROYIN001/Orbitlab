@@ -195,11 +195,17 @@ function velocities(g: Geometry, x: number): [V3, V3] {
   return [comb(vr1, g.ir1, vt1, g.it1), comb(vr2, g.ir2, vt2, g.it2)];
 }
 
-/** True when a problem's numbers break the contract (before any question of a plane). */
+/**
+ * True when a problem's numbers break the contract (before any question of a plane), including a problem whose own
+ * quantities overflow a double: a squared length, the cross product, or dt sqrt(2 mu / s^3) not finite.
+ */
 function badProblem(r1: V3, r2: V3, dt: number, mu: number, way: string): boolean {
   if (nonFinite(r1.x, r1.y, r1.z, r2.x, r2.y, r2.z, dt, mu)) return true;
   if (!(mu > 0) || !(dt > 0) || (way !== 'short' && way !== 'long')) return true;
-  return !(len(r1) > 0) || !(len(r2) > 0);
+  const R1 = len(r1), R2 = len(r2);
+  if (!(R1 > 0) || !(R2 > 0)) return true;
+  const h = cross(r1, r2), s = (R1 + R2 + Math.hypot(r2.x - r1.x, r2.y - r1.y, r2.z - r1.z)) / 2;
+  return nonFinite(dot(r1, r1), dot(r2, r2), h.x, h.y, h.z, dt * (Math.sqrt((2 * mu) / s) / s));
 }
 
 /**
@@ -232,6 +238,8 @@ export function lambert(r1: V3, r2: V3, dt: number, mu: number, way: 'short' | '
     }
   }
   const [v1, v2] = velocities(g, x);
+  // the last line of defence: an answer is never 'ok' with a number that is not finite
+  if (nonFinite(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, minimumTime)) return empty('invalid');
   return { status: 'ok', v1, v2, minimumTime };
 }
 
@@ -240,10 +248,13 @@ export function lambertMaxRevolutions(r1: V3, r2: V3, dt: number, mu: number, wa
   if (badProblem(r1, r2, dt, mu, way)) return NaN;
   const g = geometry(r1, r2, mu, way);
   if (!g) return NaN;
-  // the least time of N revolutions exceeds N pi in Izzo's units and rises with N: a search between 0 and that bound
+  // the least time of N revolutions exceeds N pi in Izzo's units and rises with N: a search between 0 and that bound.
+  // lo is always a count found to answer (0 always does). Above 2^53 not every integer is a double: the search ends
+  // when no double lies strictly between lo and hi, and returns lo.
   let lo = 0, hi = Math.floor((dt * g.tScale) / Math.PI) + 2;
   while (hi - lo > 1) {
     const mid = Math.floor(lo + (hi - lo) / 2);
+    if (!(mid > lo && mid < hi)) break;
     if (dt < minimumTimeOf(g, mid)[0]) hi = mid; else lo = mid;
   }
   return lo;

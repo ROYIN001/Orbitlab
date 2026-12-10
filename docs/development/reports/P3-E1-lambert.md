@@ -4,7 +4,7 @@ The work package is Task 2 of [S20-phase3-3A.md](../plan/S20-phase3-3A.md). The 
 
 ## What was built
 
-- `src/astro/tools/lambert.ts` (279 lines): `lambert`, `lambertMaxRevolutions`, `wayFor` and `arcMinimumRadius`, with the types `LambertStatus` and `LambertAnswer` as the task's interface gives them. It imports only the type `V3` of `../base/geodesy`, nothing from `../propagate`. No file of the app imports it (`grep -rn "astro/tools/lambert" src/ | grep -v "^src/astro/tools"` prints nothing).
+- `src/astro/tools/lambert.ts` (290 lines after the review round; 279 before it): `lambert`, `lambertMaxRevolutions`, `wayFor` and `arcMinimumRadius`, with the types `LambertStatus` and `LambertAnswer` as the task's interface gives them. It imports only the type `V3` of `../base/geodesy`, nothing from `../propagate`. No file of the app imports it (`grep -rn "astro/tools/lambert" src/ | grep -v "^src/astro/tools"` prints nothing).
 - It was written from the task's text and from Izzo's formulation (D. Izzo, "Revisiting Lambert's problem", Celest. Mech. Dyn. Astron. 121, 2015; arXiv 1403.2705) as the implementer knew it: the paper was not fetched during the work. The formulas used are the ones the task defines (x, lambda, rho, sigma, gamma, y and the four velocity components), Lancaster's time equation with the M pi term, Battin's series for the parabola's neighbourhood, and Izzo's recurrences for dT/dx and d2T/dx2. Each formula was checked numerically before use: T(0) = acos(lambda) + lambda sqrt(1 - lambda^2) and T(1) = 2/3 (1 - lambda^3) to the last bits, and the two derivatives against central differences over lambda from -0.999999 to 0.999999999 and M of 0, 1 and 3. No library's source was read, nor the evidence folders, nor the generator, nor the app's `lambert`.
 
 How it works:
@@ -61,13 +61,25 @@ After the restore the file passes again, 15 of 15.
 
 ## Size
 
-`node_modules/.bin/rolldown src/astro/tools/lambert.ts --format esm --minify -d <dir>` (rolldown 1.2.8, from the repository root): 14,845 bytes of source, 4,107 bytes minified (2,062 gzip -9). Nothing in `src` imports it, so the app's bundle cannot change.
+`node_modules/.bin/rolldown src/astro/tools/lambert.ts --format esm --minify -d <dir>` (rolldown 1.2.8, from the repository root): 15,621 bytes of source, 4,315 bytes minified (2,152 gzip -9), after the review round (before it: 14,845, 4,107 and 2,062). Nothing in `src` imports it, so the app's bundle cannot change.
+
+## Limits
+
+- **A very long time of flight.** When dt sqrt(2 mu / s^3) is so large that x is within a step of a double of -1 (about 1e23 and above for zero revolutions), the answer has no digits: it is returned as 'ok' but need not arrive (the reviewer saw r = 1, mu = 1, dt = 1e308 return 'ok' with an answer that does not arrive). The bounds were measured up to 1e5 periods: the reviewer's probe at 1e3 to 2e5 revolutions gave arrivals of 1e-12 to 5e-10 relative, which is what |v2| dt u allows.
+- **`lambertMaxRevolutions` above 2^53.** The search between 0 and floor(T*/pi) + 2 keeps as its lower end only counts it has found to answer (0 always does), and ends when no double lies strictly between its two ends. Above 2^53, where not every integer is a double, it returns the largest double it has verified (dt at least that count's `minimumTime`), a finite integer on which `lambert` says 'ok' on both branches; the true largest count may be a few integers above it that no double names. Checked after the fix: r1 = (1, 0, 0), r2 = (0, 1, 0), mu = 1, 'short' gives 20182459696037308 for dt = 1e17 (1.8 ms) and 2.0182459696037304e299 for dt = 1e300 (1.0 ms); r = 7e6 m about the Earth, dt = 1e22 s, gives 2175684519882073300 (0.6 ms); 'ok' on both branches at each.
+- **An overflowing problem.** A problem whose own quantities overflow a double (a squared length, the cross product, or dt sqrt(2 mu / s^3) not finite) is 'invalid', with NaN in v1, v2 and `minimumTime`, and `lambertMaxRevolutions` gives NaN; this is decided with the other 'invalid' conditions, before the plane. As a last line of defence an answer whose v1, v2 or `minimumTime` holds a non-finite number is returned as 'invalid', never 'ok'. Nothing is scaled. Checked: r1 = (1e160, 0, 0), r2 = (0, 1e160, 0), dt = 1e240, mu = 1e14 gives 'invalid' and NaN, and the count NaN.
+
+## Review round
+
+The reviewer (a seat that wrote none of it) read the module line by line, confirmed by algebra the identities behind rho, lambda^2, sigma^2 and the like-sign pairs, and found no fixture-specific code. It made 23 breaks, and the tests caught all 16 of the breaks named for it. It re-derived nine slots with a many-digit solver of its own (velocities within 0.02 to 0.44 ulp of the fixture's) and probed 100 seeded problems of its own (worst arrival 3.25 sd). It found the endless loop of `lambertMaxRevolutions` above 2^53 and the 'ok' answer with NaN velocities on an overflowing problem (both fixed, see Limits), and two gaps in the tests: the order of the statuses is pinned only by r1 = 0, and an exactly zero cross product is told apart from a tolerance only at 1.2e-16 relative. The reference author adds cases for both after this fix.
+
+After the fix: `npx vitest run tests/astro-tools-lambert.test.ts`, 15 of 15 pass; `npm run -s typecheck`, clean. Every worst-per-row figure above was measured again with the throwaway script and is unchanged. The module's line count and size moved (above).
 
 ## Not checked
 
 - Izzo's paper itself: it was not consulted during the work; the module follows the task's definitions and the formulation as the implementer knew it, with each formula checked numerically as above.
 - More than three revolutions: the fixture stops at three; larger counts follow the same code but no many-digit answer judged them.
 - Any engine but this Node's V8 (Node 22.23).
-- Inputs beyond the fixture's scales (positions near the limits of a double, times of flight of many thousands of revolutions).
+- Inputs beyond the fixture's scales and the reviewer's probes (see Limits).
 - The pull request number and its CI run, which the orchestrating session adds; the telling of W-L's session at the merge.
 - The default, heavy, fleet and browser suites (not selected).
