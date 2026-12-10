@@ -223,8 +223,10 @@ describe('fairing jettison placard', () => {
       const attached = sim.vehicle.fairingAttached;
       sim.step(sim.suggestedDt());
       if (attached && !sim.vehicle.fairingAttached) {
-        const atm = atmosphere(Math.max(0, sim.state.altitude));
-        heatAtSep = 0.5 * atm.rho * sim.state.airspeed ** 3;
+        // The air the flight flies and judges its placard on (S20-WL plan, Task 3 group (d) and (k) F):
+        // earth.density, NRLMSISE-00 above 86 km, where the jettison falls; the table's rho would be a mirror.
+        const rho = sim.earth.density(sim.state.t, sim.state.r);
+        heatAtSep = 0.5 * rho * sim.state.airspeed ** 3;
         qAtSep = sim.state.q;
       }
     }
