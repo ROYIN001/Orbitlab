@@ -36,13 +36,13 @@
 | ITRF velocity against Orekit | 1.51e-4 m/s | 1.5e-3 m/s | no ω × r 72 m/s |
 | geodetic point against Orekit | 2.5e-9 rad, 5.2e-5 m | 9.7e-9 rad, 5e-4 m | point taken before the pole 318 mas |
 | TEME against Skyfield (the existing fixture) | 2.14e-2 m | 0.2 m | sidereal time of 2000: 0.98 m or more |
-| components along the orbit's axes against Orekit's QSW | 3.84e-16 of \|d\| | 1e-14 | along the velocity: 1e-3 to 1 of \|d\| |
+| components along the orbit's axes against Orekit's QSW | 5.3e-16 of \|d\| (3.8e-16 against 50 digits) | 1e-14 | along the velocity: 1e-3 to 1 of \|d\| |
 
 - The round trip's 1.2e-15 is the base's matrices, which are orthogonal to 1.3e-15 (shown in exact rational arithmetic), plus rounding. The draft's bound in metres (1e-8 m and 1e-11 m/s at 7,000 km) was missed in velocity by TEME.
 - ITRF: the 0.52 mas is PF-16's, the two tools' precession and nutation; Orekit also applies the celestial pole offsets, which the base does not take. The velocity differs because Orekit carries the rate of precession and nutation and the length of day, and the base's `gcrfToItrfState` carries neither.
 - **TEME: Orekit's is another frame.** It is within 0.005 mas of the 1976/1980 true equator without corrections; the base's is within 0.39 mas of Skyfield's and of a construction from ERFA's 2006/2000A functions. They differ by 30.8 mas, 6.3 m at geostationary radius. Against Orekit a TEME built with the sidereal time of 2000 is 3.5 to 72 mas off, so no bound has both a margin and teeth. The plan holds TEME to Skyfield.
 
-**The author's check** (`author/check_e0.py`): the plan's steps 1 to 14 coded again from its text: 2,000,000 comparisons with ERFA over 1900 to 2100 in five splits at decimals 0, 3, 6 and 9, none differing.
+**The author's check** (`author/check_e0.py`): the plan's steps 1 to 10, 13 and 14 coded again from its text (not the texts of steps 11 and 15 to 17, nor the refusals of step 12): 2,000,000 comparisons with ERFA over 1900 to 2100 in five splits at decimals 0, 3, 6 and 9, none differing.
 
 **Not checked:** a TypeScript implementation (none exists); ERFA built other than as the x86-64 pyerfa wheel; times of day outside 1900 to 2100; the second tool's agreement at instants other than the 73 hours from 2024-03-20; the NaN guards of the views beyond a few cases.
 
