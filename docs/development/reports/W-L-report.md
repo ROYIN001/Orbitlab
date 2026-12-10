@@ -1815,3 +1815,19 @@ Nothing that changes a flight. Three things a reviewer may want otherwise: the d
 ### Left
 
 Task 4's rows: the five marked assertions; the fallback's old to new values (above); the check's two gaps (the fallback's wiring, the dated pad); `DescentCapsule.datum`'s comment in `src/physics/rigid/escape.ts`, which says group (j) retires the mapping (physics, not touched here); the five `eciToLatLon` physics importers.
+
+### A fix at the hand-off
+
+`src/render/launchpad.ts` had a second path for a frame with no date: where the vehicle stood within 50 m of the pad (`PAD_STANDS_WITHIN`), the vehicle's own place marked the pad. It existed because the check's hand-made frame carried no `jd`, and it made "the pad drawn where the physics stands the vehicle, to a metre" true by taking the vehicle's place for the pad's. It is removed, with the constant. A frame with no finite date now gets the pad where the Earth's angle alone puts it (the pole unknown, up to 15 m); nothing reads the vehicle's place to place the pad. A dated frame, the only kind the app has (`VisualFrame.jd` is required), is unchanged: the pole of `tableEop` included.
+
+The check's frame was at fault and is given its date by a reference author (`jd: sim.julianDate()`). Verified on a scratch copy of `tests/wgs84-sites.test.ts` (removed, never staged), the one frame of the pad case given that date: the case passes. Distance between the drawn pad and the vehicle, m:
+
+| Pad | dated | dateless |
+|---|---|---|
+| baikonur | 4.7e-10 | 9.55 |
+| plesetsk | 4.7e-10 | 10.49 |
+| cape | 0 | 11.18 |
+| kourou | 9.3e-10 | 11.69 |
+| starbase | 9.6e-10 | 9.87 |
+
+The five check files as they stand: `wgs84-sites` red on the pad case (the frame is not yet dated) and the five marked cases of `vostok-render` red; `render-aerial` and `render-atmo-shell` green. `npm run typecheck` passes.

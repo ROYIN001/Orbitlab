@@ -53,8 +53,6 @@ const TERRAIN_NEAR = 25e3;
 const TERRAIN_FAR = 120e3;
 /** slant range past which the metre-scale pad structures stop being drawn, m */
 const STRUCTURES_FAR = 55e3;
-/** a frame with no date takes the vehicle's own place for the pad's when it stands within this of it (the pole's 15 m at most), m */
-const PAD_STANDS_WITHIN = 50;
 
 export class LaunchPadView {
   readonly group = new THREE.Group();
@@ -208,7 +206,7 @@ export class LaunchPadView {
   private siteEci(frame: VisualFrame): Vec3 {
     const out = this.siteVec;
     const p = this.padFixed;
-    let q = this.padPole;
+    let q = p;
     if (Number.isFinite(frame.jd)) {
       // the flight's turn is the pole's matrix times the Earth's angle (src/physics/flight-earth.ts): the angle is the
       // frame's, the pole the table's at the frame's instant, as `earth.turn` forms it; the pad is that turn's inverse
@@ -216,16 +214,12 @@ export class LaunchPadView {
       const e = tableEop({ a: frame.jd, b: 0 });
       if (e.xp !== this.poleKey[0] || e.yp !== this.poleKey[1]) {
         this.poleKey[0] = e.xp; this.poleKey[1] = e.yp;
-        this.padPole = q = matVec(matT(polarMotion(e.xp, e.yp)), p);
+        this.padPole = matVec(matT(polarMotion(e.xp, e.yp)), p);
       }
-    } else {
-      // a frame with no date (one made by hand): where the vehicle stands on the pad, the vehicle's own place marks
-      // it; anywhere else the pad is where the Earth's angle alone puts it
-      const c0 = Math.cos(frame.theta), s0 = Math.sin(frame.theta);
-      const r = frame.r;
-      const fx = r ? c0 * r.x + s0 * r.y : NaN, fy = r ? -s0 * r.x + c0 * r.y : NaN;
-      q = r && Math.hypot(fx - p.x, fy - p.y, r.z - p.z) < PAD_STANDS_WITHIN ? { x: fx, y: fy, z: r.z } : p;
+      q = this.padPole;
     }
+    // a frame with no finite date has no pole to read: the pad is where the Earth's angle alone puts it (the pole
+    // unknown, up to 15 m), and nothing here reads the vehicle's place
     // turned by the frame's Earth angle, inlined so the hot path does not allocate a Vec3 per rendered frame
     const c = Math.cos(frame.theta), s = Math.sin(frame.theta);
     out.x = c * q.x - s * q.y;
