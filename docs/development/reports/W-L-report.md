@@ -901,3 +901,125 @@ What the two cut shards had reported, read from their logs against the complete 
 - **The journey** `af7-chunk-retry` passes on a build of the fix, run once, alone (the implementer's log, read by the orchestrating session: NAPA-2 run again `done`, predicted); with the retry's reader put back, the same journey fails as before. The other 54 journeys were not run again: the fix touches one module of the Orbit side's loader, and every journey runs once more after (j), and on CI after the D-38 signature.
 - **For the D-38 step** ("Then", item 4): the plan's list of what the start load must not hold names `src/orbit/solar-series.ts`, whose code is in the base's start load already through `solar-activity.ts`'s re-export; the data files are not. The list item is ruled on at that step.
 - **Why CI did not see it:** the journeys have been skipped on every push since (a), with the budget red; this is the case the owner's ก of 2026-12-09 was made for.
+
+## Task 3 (e)
+
+The vertical (2.ก): the registry's list on `earth.vertical`, by the design of guide-NOTES (`c919a57`, "Mode by mode"). `GuidanceInputs` gains `plumb?: Vec3`, which `Simulation.stepFlight` sets to `earth.vertical(t, r)` at the position the guidance knows (`known.r`, the navigation's where it has one); without it every command is the one before (e), bit for bit (the check holds it against the frozen copy). The vertical rise flies the plumb line n̂; the kick turns from n̂ into the plane, `cos θ·v̂(1 − f) + sin θ·ĥ(1 − f)`, and its end test measures in that frame; a stored programme is measured from the geodetic vertical, `sin θ·v̂(λ) + cos θ·ĥ(λ)` with λ = max(0, 1 − (90° − θ)/Θ_f); the gravity turn's azimuth hold and pitch floor are measured in the geodetic plane frame (n̂_p, ĥ_p); the closed loop, PEG and IGM fly the radius as before. Each mode reports its pitch from the vertical it flies (the closed loop from the radius); the explicit guidance's readouts are on the plumb line. The attitude on the pad and the six-DOF's roll reference take the plumb line. On the local branch `wl-e` (from `claude/s20-wl` at `ec3c0fc8`), one commit, written against the group's check commit `2fa1d02b` (`tests/astro-wl-vertical.test.ts`, the frozen `tests/fixtures/astro/wl/legacy/guidance.ts`, a line of `tests/fixtures/astro/README.md`), applied to the working tree and not staged by the implementer.
+
+**Θ_f = 1° is a new modelling constant** (answer 25 (ก)): `PROGRAMME_LEAN_FADE_DEG` in `src/physics/guidance.ts`, the pitch-over over which a stored programme's across-plane lean is faded out. It is W-L's, not a vehicle's figure.
+
+**The group stops at its hand-off** on Task 3's "stop at once" conditions: the excluded row `angaraa5/leo/50`, which ended `evt.insertionAbandoned` at the base, now breaks up (`evt.structuralFailure` at T+291.4 s), and one of its debris pieces (the URM-1 core) is no longer made. V did not predict it. What moves it was measured one change at a time (below, "Stop"). Separately, the six-DOF Progress MS (`tests/rigid-soyuz-programme.test.ts`, on the expected-to-move list) loses 64 km of perigee to the in-plane part of the lean (below). `tests/linear-loop.test.ts` passes, its bound unchanged. Nothing was changed to meet any figure.
+
+### The sites, listed before the code (at `ec3c0fc8`'s lines), and what each became
+
+Every site in the four files that forms an "up", a pitch or a horizontal from the radius.
+
+*`src/physics/guidance.ts`:*
+- `:236` `enuFrame(inp.r)` and `:237` the downrange d̂ on the rotating azimuth: **stay radial**. They are the design's r̂ and d̂ ("d̂ … ⊥ r̂ (as now)"), from which ĉ = r̂ × d̂, ε⊥ = n̂·ĉ, n̂_p and ĥ_p are formed once per update (`inp.plumb ?? up`, so that without `plumb` all of them are r̂ and d̂ themselves).
+- `:239` the command's default `dir = up`: the plumb line (every phase assigns it; no effect).
+- `:258-261` the kick's end test (`dot(v, up)`, `dot(v, downrange)`): **the kick's frame**, v̂(1 − f) and ĥ(1 − f) (design: "The end test measures the velocity's angle from v̂(1 − f) and ĥ(1 − f)").
+- `:486` the vertical rise (and a programme's 90° part): **the plumb line** (design: "n̂, unchanged: the stack stands on it").
+- `:496-498` a stored programme: **the geodetic vertical with the lean faded over Θ_f** (design's row "Stored programme").
+- `:502-505` the kick: **from the plumb line into the plane** (design's row "Kick").
+- `:510` the gravity turn's fallback direction (no speed), `:520-523` the R-7 azimuth hold, `:527-532` the pitch-rate floor (`pitchNow`, `pitchMinRad`, the re-composed direction): **the geodetic plane frame** n̂_p, ĥ_p (design's row "Gravity turn"; plan: "the gravity turn's floors and azimuth holds").
+- `:544` the gravity turn's reported pitch: **from n̂_p** (design: "the reported pitch from n̂_p"); `:559` the q·α placard's reported pitch: **from the vertical the mode flies** (v̂(1 − f) in the kick, v̂(λ) in a programme, n̂_p in the turn, the radius in the closed loop: "the reported pitch is on the same vertical the mode flies").
+- `:278-482` `closedLoopDir` (`up`, `rHat`, `vz`, `vh`, `hDir`, the in-plane command) and `:86-99` `planeNormalThrough`: **stay radial** (design: "Closed loop (linear tangent): r̂, kept"; its targets are geocentric).
+- `:582-611` `desiredVelocity` (orbital burns): **stays radial** ("the attitude in orbit", not on 2.ก's list).
+
+*`src/physics/explicit-guidance.ts`:*
+- `:442` (the plan's `:432`) `up = normalize(input.r)`, from which `standardPitchDeg` and `pitchDeg` are read: **the plumb line**, passed as the update's new optional `plumb` (the same vector the standard law receives), the radius without it ("the pitch readout on the same vertical"; the brief: "`explicit-guidance.ts:432`'s readout is on the geodetic vertical").
+- `:181-182`, `:339-345` PEG's and IGM's `rHat` and their desired velocity: **stay radial** ("PEG and IGM stay radial").
+
+*`src/physics/simulation.ts`:*
+- `:896` (the plan's `:876`) the attitude on the pad each prelaunch step, `s.dir = normalize(s.r)`: **the plumb line**.
+- `:315` the same attitude seeded at T−10 s (`dir: normalize(r)`): **the plumb line**, as the same site (the attitude on the pad before the first prelaunch step replaces it). Not named by line in the plan: put to the orchestrating session.
+- `:953-954` the step's `up` and `vz`, `:413` the navigation's `vz`, `:1576` `s.vz`: **stay radial** (the vertical speed, `:926`, `:1534`).
+- `:995` the explicit guidance's plane `iy` (`planeNormalThrough(normalize(known.r), …)`): **stays radial** (PEG and IGM).
+- `:1021` `burnCommand(…, up)`: **stays radial** (orbital burns).
+- `:1209` the Δv book's gravity loss, `sinGamma = dot(s.v, up)/|v|`: **stays radial** (the loss identity is written with the central term along the radius; not a guidance frame). Listed as unsure only in kind; left as it is.
+- `:1331-1341` the landed body put on the surface: (b)'s (`:1293`), unchanged. `:1432-1433` the attitude in orbit: **stays radial** (`:1390`).
+- New: `stepFlight` forms `plumb = earth.vertical(s.t, known.r)` once per ascent step and gives it to both guidances.
+
+*`src/physics/sim/rigid-link.ts`:*
+- `:62-67` `rigidSide()`, the launch-plane roll reference: **the plumb line at the pad** at T+0 (`earth.vertical(0, pad)`), from which east, north and the heading are formed. East is unchanged (n̂ lies in the pad's meridian); north and the side are now square to the plumb line on which the stack stands.
+- `:78-80` the stack levelled on `earth.vertical(t, pad)`: (b)'s (ruling 8), unchanged, not doubled.
+
+No file outside the four was changed.
+
+### `tests/linear-loop.test.ts`
+
+Passes, 16 of 16, bound unchanged. The diverging mode, printed from a scratch copy of the case (`e/linear-loop-head.txt` in the scratchpad): frequency `omega/m.growthFrequency − 1` = **−0.00496** (7.1400 against 7.1756 rad/s; bound 0.05), growth `sigma/m.growthRate − 1` = **−0.0245** (2.8362 against 2.9075 s⁻¹; bound 0.3). At `ce857823` (before (b)) the orchestrating session measured −0.00496 and −0.0248; after (b), +0.0507 and −0.204. With the vertical rise on the plumb line the stack's command at release equals its attitude on the pad, and the step that excited the mode is gone.
+
+### The probe, `ec3c0fc8` against the commit
+
+`flights.test.ts.txt`, `WL_ROUNDS=1`, `fleet,placement,lessons,apollo`, one after the other, each in a scratch worktree (`e/base` at `ec3c0fc8`; `e/head` at `ec3c0fc8` with this commit's source applied as one patch, `e/wip.patch`); outputs `e/probe-ec3c0fc8.json` and `e/probe-head.json` in the scratchpad, compared by `e/compare.py` (`e/compare-out.txt`).
+- **The gate:** 21 of 27 accepted at both, the same rows, on the physical apsides; every accepted row's status, verdict and set of cut-off and special events unchanged. 27 hashes moved. No NaN. **One break-up: `angaraa5/leo/50`** (excluded; below).
+- **Apsides** (osculating, the 25 rows in orbit at both): median 23.7 m in perigee, 161.0 m in apogee (43.9 m over both); the 16 gated `leo` rows' apogee, 4c's measure, median 45.4 m (V 0.24 km). Largest: `electron/leo/50`'s apogee +4.56 km (physical +205 m; it ends 295 s earlier, at T+13,708.5 s, its last correction a revolution's coast after the others), `protonm/gto/50`'s apogee +2.05 km, `soyuz21b/gto/50`'s −1.57 km, `vegac/sso/50`'s perigee −0.88 km, `angaraa5/leo/25`'s −0.70 km (V's largest 16.6 km, `protonm/gto/50`). Physical apsides: median 27.3 m, largest 0.71 km in perigee (`vegac/sso/50`) and 2.05 km in apogee (`protonm/gto/50`). **Inside V's band.**
+- **Nodes, inclinations, Δv, max-Q, times:** the free node of the `leo` rows by a median of 0.18° (V 7.3°), largest `angaraa5/leo/25` 16.7° and `vulcan/leo/50` 15.6° (V up to 13.1°: within twice; these rows' inclination is their site's latitude, where the node is the most sensitive); the sun-synchronous rows' targeted node 1.6e-4° and 3e-6°. Inclination at most 0.0118° (`electron/leo/50`; V 0.0018°: **outside**, as is `angaraa5/leo/25`'s 0.0037°). Δv left −72.4 m/s (`angaraa5/leo/25`) to +47.9 m/s (`saturnv/leo/50`), median of the absolute 2.1 m/s (V −16 to +5: **outside** on those two rows and `vostok8k72k` +29.0, `longmarch2d` +25.9, `sputnik8k71ps` +18.3). Max-Q −199 Pa to +136 Pa. SECO by at most 6.05 s; the last cut-off by up to 295 s (`electron/leo/50`, above) and +73 s (`vulcan/leo/50`, its final correction).
+- **Debris:** 163 pieces at the base, 162 at the commit. Two outcome differences: `angaraa5/leo/50` (the break-up: its URM-1 core is not made, its four URM-1 boosters still falling at the earlier end); `soyuz21a/leo/50`'s fourth booster now comes down at T+492.41 s, before the flight's end at T+492.66 s, where at the base it was still falling at the end (T+492.67 s) — the end-of-flight timing of (b)'s ruling 3 and (c)'s ruling 3, every booster on the ground at both. Impact points by a median of 3.5 km; the largest `angaraa5/leo/25`'s URM-2 (a nearly orbital stage, 7,692 km, 1,021 s earlier), then its URM-1 core and fairings (689 to 704 km), `vulcan/leo/50`'s first stage (396 km).
+- **Placement flights:** every status as before (coast, coast, burn). `f9-leo` +1 m / −16 m, `f9-leo-engine-out` +2 m / −335 m, `soyuz-iss` −52 m / +854 m. The stored series' largest differences: `f9-leo-engine-out` thrust 755 kN (at T+520) → **2,019 kN at T+64** (below, "T+64 s"), `soyuz-iss` vInertial 68 → 74 m/s; `f9-leo`'s series are one sample shorter than the stored ones at both (133 against 136), so the probe gives no figure there; its largest thrust difference sits at T+64 at the commit.
+- **Lessons:** every flight's target event as before; `tests/lesson-packs.test.ts -t "each point-mass pack lesson"` run on both trees: **the same three fail at both, on the same criteria** (A1 and R2: `a` 24,367.1 → 24,368.1 km against 24,406.9 → 24,407.5 km expected; P1: `period` 1,436.07 min against 1,430.3 → 1,428.5 min); 5 pass at both. **A1 does not change verdict**: it already fails at the base (it is on the base's failing list), so V's prediction "A1 failing" holds but is not a change. Figures: B1 +77 / −116 m, A1 and R2 −22 m / +1.36 km, A2 and R1 (Vega-C) −885 / +528 m, P2 +77 / −90 m, **P1 −35.1 km in both apsides** (35,673.6 → 35,638.5 km; ends 9 s earlier; V moved P1 by nothing it reported, ALL by −43 km: outside the band, read loosely).
+- **Apollo 11:** the entry interface −0.0040 s (V +0.070 s), its state 94.7 m away; the 64 events' keys unchanged, their times by at most 11.98 s (a stage's impact).
+- **Time** (not a measurement): the fleet's 27 rows 52.3 s at the base, 49.2 s at the commit.
+
+### Stop: `angaraa5/leo/50` breaks up, measured one change at a time
+
+At the base the row (excluded, a Briz-M stack flown out of Plesetsk) flies its gravity turn below 52 km and ends `evt.insertionAbandoned` at T+331.7 s; at the commit it breaks up at T+291.4 s (`evt.structuralFailure`, q 46 kPa, falling at 274 m/s). Its history: broken up at the package's base (T+179.4 s), after (b) at T+224.6 s, after (c) abandoned (ruling 2 of (c)): a row at the edge of its performance. Scratch probe `e/angara-probe.test.ts.txt` (the row as the fleet harness flies it, its state each second) on `e/head` with one change put back at a time (`e/variant.py`; the tree restored and compared with `e/wip.patch` after each):
+
+| Tree | Change from the commit | Outcome |
+|---|---|---|
+| base | — | abandoned at T+331.7 s |
+| commit | — | break-up at T+291.4 s |
+| turn | the gravity turn's floor and hold back on r̂, d̂ | break-up at T+320.1 s |
+| vert | the vertical rise back on r̂ | break-up at T+315.1 s |
+| pad | the attitude on the pad back on r̂ | break-up at T+291.4 s |
+| kick | the kick and its end test back on r̂, d̂ | abandoned at T+331.7 s, as the base |
+
+**The kick's frame is the cause.** The kick ends when the air velocity is `kickAngle` (3.5°, `ba4572d`) from the kick's vertical; measured from v̂(1 − f) = n̂_p at its end, the angle is reached 0.1 s (one step) earlier than from r̂ (the plumb line's lean down the plane, ε∥). The turn's pitch floor, `90° − kickAngle − maxTurnRate·(t − kickEnd)` at 0.3°/s, then lies 0.03° lower from T+21 s to about T+55 s, where it binds (83.83° → 83.80° at T+30 s, 77.83° → 77.80° at T+50 s). From T+60 s the commit's flight runs flatter (T+150 s: 29.9 km against 30.1 km, climbing 260 against 268 m/s; T+200 s: 40.9 against 42.3 km), turns down at about T+240 s instead of climbing on to 52 km, and falls back into the air. This is the design as written (the end test in the kick's frame); nothing was tuned. For the orchestrating session to rule: whether this excluded row's outcome change is accepted as explained.
+
+### Not stopped at, reported: what the lean costs the R-7's programme in six-DOF (`tests/rigid-soyuz-programme.test.ts`, on the list)
+
+The Progress MS case (Baikonur, the cargo programme, six-DOF), printed from a scratch copy (`e/pm-probe.test.ts.txt`; outputs `e/pm-*.txt`):
+
+| Tree | Core at T+287.4 s | Fairing at T+183.2 s | Progress at separation (osc.) |
+|---|---|---|---|
+| base | 142.26 km | 97.63 km | 182.9 × 212.3 km |
+| commit | 141.48 km | 97.35 km | **118.8 × 228.3 km** |
+| commit, programme back on r̂, d̂ | 142.26 | 97.63 | 183.0 × 212.5 |
+| commit, programme with the in-plane lean ε∥ removed (the across lean still faded) | 142.26 | 97.63 | 183.0 × 212.5 |
+| commit, vertical rise / pad attitude / roll reference back on r̂ (each alone) | 141.48 | 97.35 | 118.5 to 118.8 × 228.3 to 228.4 |
+| commit, no `plumb` passed | 142.26 | 97.63 | 182.9 × 212.3 |
+
+The across-plane part, faded over Θ_f, costs about 0.1 km; **the in-plane part ε∥ (the programme measured from the geodetic vertical, which 2.ก keeps) costs 64 km of Progress's perigee** and 0.78 km of the core's height at separation (the case's bound 141.5 km: 141.48 km; at the base the case already failed on the perigee, 182.9 against 193 km). By guide-NOTES ("Re-fitting the R-7 programme belongs to the historical-vehicle data step … Report it; do not change data here"), no data was changed. The point-mass R-7 rows move little (`soyuz21a/leo/50` +0.33 km in apogee, `soyuz-iss` −52 m / +854 m).
+
+### Why the Falcon 9 placement flights' thrust jumps at T+64 s
+
+A sampling of throttle chatter, not a change of the flight. Falcon 9's first stage flies its max-Q bucket (`maxQThrottle`: throttle 0.75 while q > 22 kPa, `guidance.ts`'s throttle line, a switch with no hysteresis). From T+58 s to T+67 s q rides the 22 kPa line and the throttle switches between 0.75 and 1 every 0.1 to 0.5 s (51 switches at the base, 50 at the commit, in 0.1 s steps; scratch probe `e/t64-probe.test.ts.txt`, outputs `e/t64-base.json`, `e/t64-head.json`). The 4 s series reads the telemetry at T+64 s: at the base that step is throttled (6,058 kN, q 21,995 Pa), at the commit it is not (8,077 kN, q 22,033 Pa); 0.25 × 8,077 kN = 2,019 kN, the jump, and the g-load sample with it. The time-averaged throttle over T+58 to T+67.5 s is 0.8537 at both. **It is there with the design's fade** (2,019 kN at T+64 on both flights) as under 4c's V: any change of the trajectory that moves q by a few tens of pascals at that instant flips that sample. Not changed (the bucket's switching is the vehicle data's and the throttle law's, not (e)'s).
+
+### The deliberate breaks
+
+Each made once in the working tree, the case run, the file restored and compared byte for byte (`cmp` with a copy in `e/breaks/`):
+1. `plumb` radial (`Simulation` passing `normalize(known.r)`): `tests/linear-loop.test.ts` red, frequency 0.0507 against 0.05 ((b)'s figure); `tests/astro-wl-vertical.test.ts` stays green (it does not fly a `Simulation`).
+2. the guidance ignoring `inp.plumb`: `astro-wl-vertical` (ii) red (22 of 22 states missed), (iii) the kick red (0.003357 rad = 0.192° from n̂, Baikonur's lean) and the programme red (|dir·ĉ| 0.003357); `linear-loop` red, 0.0507.
+3. the lean not faded (λ = 1 throughout a programme): `astro-wl-vertical` (iii) "a stored programme at θ = 90° − Θ_f has no across-plane part" red, |dir·ĉ| = 0.002963.
+
+### The runs
+
+- `tests/astro-wl-vertical.test.ts`: 5 of 5. `tests/linear-loop.test.ts`: 16 of 16.
+- `rigid-wind-guidance`, `explicit-guidance`, `ascent`: 30 tests, 28 pass; 2 time-outs, both on the base's list: `ascent`'s Soyuz-2.1a crew ship (41.8 s) and Electron (36.2 s) against 30 s (the slow list). `explicit-guidance`'s PEG case (on the list as a time-out) passed.
+- The six-DOF lift-off files `rigid-simulation`, `rigid-guidance-attitude`, `rigid-staging-integration`, `rigid-flex-flight`, `custom-vehicle-rigid`, `baikonur-pads`, `astro-wl-contact`: 40 of 40. `rigid-soyuz-programme`, `rigid-event-boundary`, `rigid-control-clock`, `rigid-pointing`, `rigid-burn-alignment`, `rigid-runtime`: 40 tests, 36 pass, 4 fail, all on the base's list (`rigid-event-boundary` 2, `rigid-runtime` 1, `rigid-soyuz-programme` 1: above).
+- The readers of the reported pitch: `mcp`, `telemetry-layout`, `replay`: 133 tests, 131 pass; `replay`'s two (Soyuz-2.1a's max-Q instant) on the list.
+- `lesson-packs -t "each point-mass pack lesson"` on both trees: 3 of 8 fail at both, the same (above).
+- `npm run typecheck` with the checks: 0 errors; `npm run build`: passes. The commit alone (the two new check files removed and the README at `ec3c0fc8`'s text): 0 errors (`plumb` is optional); the three files restored, `sha256sum -c` OK.
+- `tests/architecture.test.ts`, `tests/i18n-worker-path.test.ts`, `tests/astro-wl-constants.test.ts`: 27 of 27. `node --test tests/verification/*.test.mjs`: 127 of 127.
+- The probe on `ec3c0fc8` and on the commit, each once; the scratch probes above.
+
+### Left for later
+
+- The ruling on `angaraa5/leo/50`; the pad's seeded attitude at T−10 s (`simulation.ts:315`) taken as the same site as `:896`.
+- The R-7 programme's re-fit for the geodetic vertical (the historical-vehicle data step), with Progress MS's 64 km.
+- Falcon 9's bucket switching every step at q = 22 kPa (a throttle law without hysteresis): not (e)'s.
+
+### Not run, not checked
+
+`npm test`, anything heavy or fleet, `tests/validation/*`, the browser, `npm run budget`, the D-64 hash; the probe's six-DOF part; the HUD's and the charts' reading of the reported pitch (guide-NOTES' open point: what the HUD compares `pitchCmd` with) was not checked; `historical-vehicles` (Vostok-1 and Sputnik-1 fly the R-7's kick and programme; on the list) was not run; the slow-list time-outs were not run with raised limits.

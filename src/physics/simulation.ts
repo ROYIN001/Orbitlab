@@ -312,7 +312,8 @@ export class Simulation {
     const r = clone(this.siteR0);
     const v = groundVelocityEci(r);
     this.state = {
-      t: t0, r, v, dir: normalize(r), status: 'prelaunch', ascentPhase: 'vertical', throttle: 0, coreThrottle: 0, boosterThrottle: 0, thrust: 0,
+      // the attitude on the pad: the plumb line (group (e)), as each prelaunch step holds it
+      t: t0, r, v, dir: this.earth.vertical(t0, r), status: 'prelaunch', ascentPhase: 'vertical', throttle: 0, coreThrottle: 0, boosterThrottle: 0, thrust: 0,
       mass: this.vehicle.totalMass(), q: 0, mach: 0, gLoad: 1, altitude: this.site.altitude, altitudeAGL: 0,
       airspeed: 0, speed: norm(v), downrange: 0, lat: this.site.latitude, lon: this.site.longitude,
       elements: elementsFromState(r, v), maxQ: { value: 0, t: 0, alt: 0 },
@@ -893,7 +894,8 @@ export class Simulation {
     s.t = tNew;
     s.r = groundPointEci(this.earth, s.t, lat, lon, this.site.altitude);
     s.v = groundVelocityEci(s.r);
-    s.dir = normalize(s.r);
+    // the attitude on the pad: the plumb line, from which the vertical rise flies on (plan S20-WL, group (e))
+    s.dir = this.earth.vertical(s.t, s.r);
     s.mass = this.vehicle.totalMass();
     s.coreThrottle = thr.coreThrottle;
     s.boosterThrottle = thr.boosterThrottle;
@@ -966,10 +968,13 @@ export class Simulation {
     const maxAccel = this.cfg.guidance.maxAccel > 0 ? this.cfg.guidance.maxAccel : this.vehicleSpec.maxAccel;
 
     if (s.status === 'ascent') {
+      // the plumb line where the guidance knows the vehicle to be (group (e), 2.ก): the vertical rise, the kick, a
+      // stored programme and the gravity turn's floors and holds are measured from it; PEG and IGM do not read it
+      const plumb = this.earth.vertical(s.t, known.r);
       const cmd = this.guidance.update({
         requireDownrangeKick: !!this.rigidRuntime,
         vGround: this.rigidRuntime ? sub(known.v, cross(v3(0, 0, OMEGA_EARTH), known.r)) : undefined,
-        t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.height - this.site.altitude, altitude: known.alt, height: known.height, q,
+        t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.height - this.site.altitude, altitude: known.alt, height: known.height, plumb, q,
         thrustAccelFull: fullThrust.thrustFullVac / mass, isFirstStage: (active?.index ?? 0) === 0,
         thrustAccel: Math.min(fullThrust.thrust, maxAccel > 0 ? maxAccel * mass : Infinity) / mass,
         timeToGo: (dv: number) => this.vehicle.burnTimeFor(dv, false, this.plan.weakFinalStage),
@@ -993,7 +998,7 @@ export class Simulation {
       const explicit = this.explicitGuidance;
       if (explicit) {
         const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
-        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir,
+        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
           profile: () => burnProfile(this.vehicle, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel }) });
         for (const e of explicit.takeEvents()) this.event(e.key, e.key === 'evt.guidanceShort' || e.key === 'evt.guidanceDiverged' ? 'warn' : 'info', e.params);

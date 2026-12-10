@@ -438,8 +438,10 @@ export class ExplicitGuidance {
    * The explicit direction this step, or undefined for the standard law's. `ready` says whether
    * it may take over (the first stage out of the atmosphere, or a later stage lit).
    */
-  update(input: { t: number; r: Vec3; v: Vec3; ready: boolean; profile: () => BurnSegment[] | null; iy: Vec3; standardDir: Vec3 }): Vec3 | undefined {
-    const up = normalize(input.r), standardPitch = Math.asin(Math.max(-1, Math.min(1, dot(input.standardDir, up)))) * 180 / Math.PI;
+  update(input: { t: number; r: Vec3; v: Vec3; ready: boolean; profile: () => BurnSegment[] | null; iy: Vec3; standardDir: Vec3; plumb?: Vec3 }): Vec3 | undefined {
+    // The readouts' vertical (the pitches recorded below): the plumb line when given (plan S20-WL, group (e), 2.ก: "the
+    // pitch readout on the same vertical"), else the radius. PEG and IGM themselves fly the radius and never read it.
+    const up = input.plumb ?? normalize(input.r), standardPitch = Math.asin(Math.max(-1, Math.min(1, dot(input.standardDir, up)))) * 180 / Math.PI;
     if (this.status === 'standby' && !input.ready) {
       this.record = { law: this.options.law, status: 'standby', targetApoapsis: this.insertion.apoapsis, targetPeriapsis: this.insertion.periapsis, standardPitchDeg: standardPitch, stages: 0 };
       return undefined;

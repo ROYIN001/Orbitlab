@@ -59,8 +59,9 @@ export class RigidLink {
 
   /** Fixed launch-plane roll reference; independent from camera/render frames. */
   rigidSide(): Vec3 {
-    // the pad on WGS-84 at T+0 (group (b)); its radial "up" stays the roll reference until group (e)
-    const up = normalize(groundPointEci(this.sim.earth, 0, this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude));
+    // the pad on WGS-84 at T+0 (group (b)); its "up" the plumb line there (group (e)), on which the stack stands
+    const pad = groundPointEci(this.sim.earth, 0, this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude);
+    const up = this.sim.earth.vertical(0, pad);
     const east = normalize(cross(v3(0, 0, 1), up));
     const north = normalize(cross(up, east));
     const heading = add(scale(east, Math.sin(this.sim.plan.azimuthRotating)), scale(north, Math.cos(this.sim.plan.azimuthRotating)));

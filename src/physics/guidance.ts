@@ -118,6 +118,13 @@ export interface GuidanceInputs {
    * turn's hand-over and its blend read it; absent, `altitude`
    */
   height?: number;
+  /**
+   * The plumb line at `r`, unit (the flight's `earth.vertical(t, r)`, the WGS-84 normal; plan S20-WL, group (e), 2.ก).
+   * The vertical rise flies it; the kick, a stored programme and the gravity turn's floors and azimuth hold are
+   * measured from it (guide-NOTES, c919a57, "Mode by mode"); the closed loop stays radial. Absent, the radius:
+   * every command is the one before (e), bit for bit.
+   */
+  plumb?: Vec3;
   /** dynamic pressure, Pa */
   q: number;
   /** full-thrust acceleration available (vacuum), m/s^2 */
@@ -200,6 +207,13 @@ const SUBORBITAL_TERMINAL_BAND = 10e3;
 const SUBORBITAL_TERMINAL_S = 60;
 const SUBORBITAL_TERMINAL_TAU = 15;
 
+/**
+ * Θ_f, deg: a stored programme's across-plane lean (the plumb line's component across the flight plane) is faded out
+ * over this much of its pitch-over, from 90° to 90° − Θ_f (plan S20-WL, group (e); answer 25 (ก)). A modelling
+ * constant of W-L's, not a vehicle's figure: 1° is about T+5 to T+10 s of the R-7's programme.
+ */
+export const PROGRAMME_LEAN_FADE_DEG = 1;
+
 export class AscentGuidance {
   phase: AscentPhase = 'vertical';
   private kickStart = -1;
@@ -235,8 +249,29 @@ export class AscentGuidance {
     const p = this.params;
     const { east, north, up } = enuFrame(inp.r);
     const downrange = add(scale(north, Math.cos(this.azimuthRotating)), scale(east, Math.sin(this.azimuthRotating)));
+    // Group (e) (2.ก; guide-NOTES, c919a57): the plumb line n̂ and the geodetic frame in the flight plane, ĉ = r̂ × d̂
+    // the plane's normal, ε⊥ = n̂·ĉ the lean across it, n̂_p = normalize(n̂ − ε⊥ĉ) the geodetic vertical in the plane,
+    // ĥ_p = ĉ × n̂_p its horizontal downrange. Without `plumb` these are today's r̂ and d̂ themselves.
+    const plumb = inp.plumb;
+    const nHat = plumb ?? up;
+    let cHat = up, ePerp = 0, nP = up, hP = downrange;
+    if (plumb) {
+      cHat = normalize(cross(up, downrange));
+      ePerp = dot(plumb, cHat);
+      nP = normalize(add(plumb, scale(cHat, -ePerp)));
+      hP = normalize(cross(cHat, nP));
+    }
+    /** The vertical with a fraction λ of the across lean left (λ = 1: n̂; λ = 0: n̂_p), and its horizontal downrange. */
+    const leaned = (lambda: number): { v: Vec3; h: Vec3 } => {
+      if (!plumb) return { v: up, h: downrange };
+      const v = normalize(add(scale(nP, Math.sqrt(Math.max(0, 1 - ePerp * ePerp))), scale(cHat, lambda * ePerp)));
+      return { v, h: normalize(cross(cHat, v)) };
+    };
+    const kickProgress = (): number => Math.min(1, (inp.t - this.kickStart) / Math.max(0.1, p.kickDuration));
     const turnVelocity = inp.vGround ?? inp.vAir;
-    let dir = up;
+    let dir = nHat;
+    /** The vertical the reported pitch is measured from: the one the mode flies (radial in the closed loop). */
+    let pitchUp = nHat;
     let pitchDeg = 90;
     let predictedApoapsis = 0;
 
@@ -253,11 +288,13 @@ export class AscentGuidance {
       this.kickStart = inp.t;
     }
     if (this.phase === 'kick') {
+      // measured in the kick's own frame, v̂(1 − f) and ĥ(1 − f): n̂_p and ĥ_p once the kick is complete
+      const frame = leaned(1 - kickProgress());
       const kickVelocity = inp.requireDownrangeKick ? turnVelocity : inp.vAir;
       const kickSpeed = norm(kickVelocity);
-      const upwardSpeed = dot(kickVelocity, up);
+      const upwardSpeed = dot(kickVelocity, frame.v);
       const angFromVertical = inp.requireDownrangeKick
-        ? kickSpeed > 1 && upwardSpeed > 0 ? Math.atan2(dot(kickVelocity, downrange), upwardSpeed) : 0
+        ? kickSpeed > 1 && upwardSpeed > 0 ? Math.atan2(dot(kickVelocity, frame.h), upwardSpeed) : 0
         : kickSpeed > 1 ? Math.acos(Math.max(-1, Math.min(1, upwardSpeed / kickSpeed))) : 0;
       if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= p.kickAngle * DEG) {
         this.phase = 'gravityTurn';
@@ -483,7 +520,8 @@ export class AscentGuidance {
 
     switch (this.phase) {
       case 'vertical':
-        dir = up;
+        // on the plumb line, on which the stack stands on its pad (group (b))
+        dir = nHat;
         pitchDeg = 90;
         break;
       case 'pitchProgram': {
@@ -493,21 +531,28 @@ export class AscentGuidance {
         // the plane: a plane fixed in inertial space where the programme starts
         // left the pad's eastward speed across it, 0.8° of RAAN off an ISS
         // target at insertion and up to 9° of yaw on Blok I (2026-10-01).
+        // Measured from the geodetic vertical, the across-plane lean faded out over the first Θ_f of pitch-over.
         const theta = programmePitch(programme!, inp.t) * DEG;
-        dir = normalize(add(scale(up, Math.sin(theta)), scale(downrange, Math.cos(theta))));
+        const frame = leaned(Math.max(0, 1 - (90 - theta / DEG) / PROGRAMME_LEAN_FADE_DEG));
+        dir = normalize(add(scale(frame.v, Math.sin(theta)), scale(frame.h, Math.cos(theta))));
         pitchDeg = theta / DEG;
+        pitchUp = frame.v;
         break;
       }
       case 'kick': {
-        const f = Math.min(1, (inp.t - this.kickStart) / Math.max(0.1, p.kickDuration));
+        // From the plumb line into the plane: cos θ·v̂(1 − f) + sin θ·ĥ(1 − f), the pitch from the geodetic vertical.
+        const f = kickProgress();
         const theta = p.kickAngle * DEG * f;
-        dir = normalize(add(scale(up, Math.cos(theta)), scale(downrange, Math.sin(theta))));
+        const frame = leaned(1 - f);
+        dir = normalize(add(scale(frame.v, Math.cos(theta)), scale(frame.h, Math.sin(theta))));
         pitchDeg = 90 - theta / DEG;
+        pitchUp = frame.v;
         break;
       }
       case 'gravityTurn': {
         const turnSpeed = norm(turnVelocity);
-        let vDir = turnSpeed > 1 ? scale(turnVelocity, 1 / turnSpeed) : up;
+        // It follows the velocity; its azimuth hold and pitch floor are measured in the geodetic plane frame (n̂_p, ĥ_p).
+        let vDir = turnSpeed > 1 ? scale(turnVelocity, 1 / turnSpeed) : nP;
         // A pitch programme flown open-loop to a fixed hand-over (`closedLoopStart`)
         // holds the launch azimuth, as the R-7's lateral stabilisation held its
         // strap-ons in the firing plane (PHY-01). Following the ground track
@@ -518,17 +563,17 @@ export class AscentGuidance {
         // plane (`this.plane`) steers it out itself; the point mass has neither wind
         // nor an attitude loop (six-DOF only, `requireDownrangeKick`).
         if (fixedHandover && !this.plane && inp.requireDownrangeKick) {
-          const climb = Math.max(-1, Math.min(1, dot(vDir, up)));
-          vDir = normalize(add(scale(up, climb), scale(downrange, Math.sqrt(1 - climb * climb))));
+          const climb = Math.max(-1, Math.min(1, dot(vDir, nP)));
+          vDir = normalize(add(scale(nP, climb), scale(hP, Math.sqrt(1 - climb * climb))));
         }
         // Pitch-program limit: do not let the commanded pitch fall faster than
         // maxTurnRate. Flying the nose above the velocity vector costs angle of
         // attack, so the deviation is charged against the q·α budget below.
-        const pitchNow = Math.asin(Math.max(-1, Math.min(1, dot(vDir, up))));
+        const pitchNow = Math.asin(Math.max(-1, Math.min(1, dot(vDir, nP))));
         const pitchMinRad = (90 - p.kickAngle - p.maxTurnRate * Math.max(0, inp.t - this.kickEnd)) * DEG;
         if (pitchNow < pitchMinRad && pitchMinRad > 0) {
-          const horiz = normalize(add(vDir, scale(up, -dot(vDir, up))));
-          vDir = normalize(add(scale(horiz, Math.cos(pitchMinRad)), scale(up, Math.sin(pitchMinRad))));
+          const horiz = normalize(add(vDir, scale(nP, -dot(vDir, nP))));
+          vDir = normalize(add(scale(horiz, Math.cos(pitchMinRad)), scale(nP, Math.sin(pitchMinRad))));
         }
         // Blend toward the closed-loop command as the atmosphere thins out.
         const wQ = inp.t > 30 && height > 20e3 ? smoothstep((12000 - inp.q) / 8000) : 0;
@@ -541,11 +586,14 @@ export class AscentGuidance {
         } else {
           dir = vDir;
         }
-        pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) / DEG;
+        pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, nP)))) / DEG;
+        pitchUp = nP;
         break;
       }
       case 'closedLoop':
+        // radial, as before (e): its law and its targets are geocentric (guide-NOTES)
         dir = closedLoopDir();
+        pitchUp = up;
         break;
     }
 
@@ -556,7 +604,7 @@ export class AscentGuidance {
       if (vAirMag > 30) {
         const vDir = scale(inp.vAir, 1 / vAirMag);
         dir = slerpLimited(vDir, dir, alphaBudget(inp.q));
-        pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) / DEG;
+        pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, pitchUp)))) / DEG;
       }
     }
 
