@@ -87,3 +87,9 @@ After the fix: `npx vitest run tests/astro-tools-relative.test.ts`, 14 of 14 pas
 - Any engine but this Node's V8 (Node 22.23).
 - The pull request number and its CI run, which the orchestrating session adds; the telling of W-L's session, made at the merge.
 - The default, heavy, fleet and browser suites (not selected).
+
+## Added at the gate (the orchestrating session)
+
+- After the review round the reference author added two blocks to the fixture and one case to the test (commit `43fac350`): 16 backward two-body answers (`keplerBackwards`) and 8 matrices over a very short span (`yaShort`), each measured first with the pre-check's device (9.9e-8 m and 2.3e-11 m/s; S 1.55e-15) and held to the bounds the plan already had. The task's test file is then 15 of 15, where the sections above say 14 of 14.
+- A second look at the fix round found all six findings addressed and made five more breaks. One passed every test: a check in `cwMatrix` that returned NaN whenever |n dt| is above 1e3. No case holds a span of a circular target beyond 10 pi (the gate's own set goes to 60), so a finite answer for a very long span is read from the code, not held by a test.
+- The gate's held-out set (seeded; the Earth, the Moon, Mars and Jupiter): 140 eccentric matrices to e = 0.9, S 7.0e-14 for e up to 0.728312 and 2.5e-13 above; 40 Clohessy–Wiltshire matrices, 4.1e-15; 60 coordinate cases, 3.5e-16 of the separation, 0.40 and 1.12 steps; 48 two-body answers, 8.7e-5 m at worst, about Jupiter at a radius of 1.8e9 m, which is 4.8e-14 of that radius (the plan's bounds in metres are stated for the fixture's Earth and Moon orbits). Across the fix round the module's 348 outputs on that set were compared before and after: bit for bit the same.
