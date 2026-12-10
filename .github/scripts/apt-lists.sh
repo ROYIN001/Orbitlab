@@ -5,9 +5,13 @@
 # `apt-get update` read only packages.microsoft.com and never Ubuntu's own lists (no `apt-mirrors.txt Mirrorlist`
 # line in its output), so the font packages Playwright asks for could not be located and the job failed with exit
 # code 100 before any journey ran: four times on 2026-12-10 (Pages run 48579544112; CI runs 48570058484, 48613623150
-# and 48651861182). Other runners of the same image version read the lists. Why a runner lacks them is not known:
-# no log of a failed job shows the state of /etc/apt. This script shows it, and then asks for the same archive by a
-# sources file of its own.
+# and 48651861182; a fifth, CI run 48658229428). Other runners of the same image version read the lists.
+#
+# What a faulty runner looks like, from this script's first run on one (CI run 48654678953, browser-smoke (1)):
+# /etc/apt/sources.list.d/ubuntu.sources is there and empty, 0 bytes, written when the runner started, and
+# /etc/apt/apt-mirrors.txt beside it names another cloud's mirror than a healthy runner's. Why the runner's own
+# set-up leaves the file empty is not known and is not this repository's to mend. With the sources file below added,
+# apt read the lists and the browser was installed.
 #
 # What it does:
 #   1. apt-get update, then asks apt whether it knows a package that is only in Ubuntu's lists.
