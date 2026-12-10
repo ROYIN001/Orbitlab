@@ -2020,7 +2020,7 @@ No assertion fails outside the lists and the two held cases.
 11. **Found in the hand-off run: (e)'s held case of `tests/debris-replay.test.ts` passes from (k) on, by S.** The case's own flight (Soyuz-2.1a with a Progress to the station's orbit, 2026-09-20), flown by the orchestrating session at (k)'s base and at the head: at the base Blok I runs dry in the step from 532.212 s, the payload is released at 532.212 s, the step's start, and Blok I keeps 22.7 kg; the ship is left on 99.5 by 239.2 km (osculating) and Blok I on 96.9 by 238.1 km, not an orbital piece. At the head the tail-off burns out, the payload is released at its end, 533.462 s, the ship is on 130.8 by 246.7 km and Blok I on 129.9 by 245.9 km, an orbital piece again. **The cause is the defect S itself:** `Staging.separatePayload` holds the payload while the stage tails off, "so releasing the payload in the middle of it hands that impulse to the spent stage" (its comment), and the point mass called it with the clock still at the step's start, before the cut-off time, so that a stage that ran dry let its payload go before its tail-off: 7.5 m/s here. The six-DOF, with its clock advanced first, never did. Blok I still runs dry on the programme measured from the geodetic vertical ((e)'s ruling 9: the ship's perigee was 155 km before (e), 99.5 km after it, 130.8 km now), so that ruling's question to the owner stands as a choice, with no failing case behind it any more. The expected-to-move list's row is brought up to this. The orchestrating session's own run of the landings before the push had this case passing and did not see it, having compared only what newly failed: said to the owner on 2026-12-10, with the correction.
 
 Carried forward:
-- **For the owner:** rulings 3 and 4 (two small fixes outside (k)'s list, each measured), asked on 2026-12-10 with the two questions of that day that are still open.
+- **For the owner:** rulings 3 and 4 (two small fixes outside (k)'s list, each measured), asked on 2026-12-10. **Answered the same day: both are made in this package** ("ข้อ 1 เลือก ก."; `docs/DECISIONS.md`, "Decided 2026-12-10"), as one commit after the speed work's first round, which changes no answer and is under way in the same files. **And the two fleet rows that fall short are adjusted, not pinned** ("ข้อ 2 เลือก ข."): each launcher's own default guidance as far as needed, once, then frozen; a row that still cannot be met is pinned by name at Task 4.
 - **Rows for Task 4's table [owner signs]:** the step-halving case of `integrator-convergence`; the lesson packs (ruling 1); every pinned hash; `debris-impact-longitude`'s configuration (ruling 10).
 - **For Task 3's reviewer:** ruling 5.
 - **For the D-38 table:** ruling 8.
@@ -2149,8 +2149,92 @@ On `claude/s20-wl` the commit `70242943` (the implementer's, middle tier). No ch
 6. **The evidence files of the plan's measurements** (`tests/fixtures/astro/evidence/**/*.ts.txt`, `apply_seams.py`) name functions that are gone now. They are records of the tree of their day and are not run again; the speed probe (`wl-time/flights.test.ts.txt`) names none of them.
 7. **Sizes:** +0.1 kB in four groups; for the D-38 table with the rest.
 
-**Item 1 is accepted.** Its hand-off run is CI's on the head it is pushed with.
+**Item 1 is accepted.**
+
+**The hand-off run:** CI's run [48557284208](https://github.com/ROYIN001/Orbitlab/actions/runs/48557284208) on `7ecef964`. `typecheck` green; `build` red at the budget step only (`other chunks` +37.6 kB, `precache code` +40.1 kB, `ru-*.js` +0.7 kB, `th-*.js` +1.3 kB). **All three shards finished:** 422 files, 49 fail; 11,356 cases, 128 fail.
+- Shard 1 (1,386 s): 15 files and 34 cases fail: the cases of the run on `4b377ae2` less `lesson-packs`' circles case, a time-out of the slow list that passes here.
+- Shard 2 (1,323 s): 21 files and 63 cases fail: the same 63 as on `4b377ae2`.
+- Shard 3 (1,579 s): 13 files and 31 cases fail. It is the first shard 3 to finish on (k)'s code. Against the last that finished (the run on `6c11c4eb`): `fixedThrustOverAccel` ((k)'s ruling 3); `ascent`'s 30 s time-out is the Soyuz crew ship's here, not Electron's; a second case of the held-out `validation/falcon9-webcast` (from (k); not read). The two time-outs of the cut run on `4b377ae2` (`astro-wl-ltan`'s case (iii), `explicit-guidance`'s PEG case) pass here.
+
+No assertion fails outside the lists and the two held cases of `design-warnings`, and nothing moves with item 1. Item 1 stands as ruled.
 
 Carried forward:
 - **Rows for Task 4's table [owner signs]:** ruling 2's twelve.
 - **For Task 3's reviewer:** ruling 5.
+
+## Task 3, "Then", item 2: the speed, measured
+
+A measurement seat (large tier), 2026-12-10, 13:32 to 14:20 UTC; its figures, checked by the orchestrating session against the raw outputs (the medians and ratios below computed again from the four JSON files and the job list: the same). No tracked file changed; the two probe files were copied into the trees and removed after use. **The base commit** is `ef375870`. **The head** is `7ecef964` (groups (a) to (k) and "Then", item 1), each in its own worktree with the repository's `node_modules` (`package-lock.json` is the same at both). Four cores, Node v22.23.5, Playwright's Chromium 158.0.8127.88. One command ran at a time, the load under 0.5 before each run, no restart and no kill during the runs.
+
+**Against ×3, on each of the three measures:**
+
+| Measure | Base | Head | Ratio | Spread | Verdict |
+|---|---|---|---|---|---|
+| 1. Unit probes: the 27 fleet rows, the median of three rounds' sums | 3.63 s | 58.21 s | **×16.0** | rounds differ by up to 24 % (base) and 14 % (head); any pairing ×12.1 to ×17.4 | **missed** |
+| 2. A browser worker: the median of three runs, per flight | 0.343 to 0.632 s | 1.805 to 4.993 s | **×5.2 to ×7.9** | the worst pairings ×4.8 to ×6.9 | **missed**, on every flight |
+| 3. The heavy and fleet suites, projected at the six-DOF ratio ×1.66 | run 47344839300 | not run | | | **one heavy job reaches 90 % of its limit** (`monte-carlo-falcon9-peg`: 41.7 → 69.3 min against 54); no fleet job or fleet test does |
+
+### 1. Unit probes
+
+The head's committed probe (`tests/fixtures/astro/evidence/wl-time/flights.test.ts.txt`), copied into each tree and run unchanged, base then head, each once: `WL_ROUNDS=3 npx vitest run tests/wl-time-flights.test.ts --maxWorkers=1`, every part. Both runs report `deterministic: true`.
+
+| Fleet rows' flying time, summed (s) | R1 | R2 | R3 | Median |
+|---|---|---|---|---|
+| `ef375870` | 4.48 | 3.62 | 3.63 | **3.63** |
+| `7ecef964` | 63.16 | 54.16 | 58.21 | **58.21** |
+
+Each row's median (s) at the base and the head, and the ratio, the largest shares first: `ariane64/gto/50` 0.17 → 5.67 (×34); `protonm/gto/50` 0.16 → 4.06 (×25); `pslvxl/leo/50` 0.26 → 3.84 (×15); `pslvxl/sso/50` 0.21 → 3.77 (×18); `soyuz21b/gto/50` 0.12 → 3.35 (×27); `soyuz21b/leo/50` 0.26 → 2.91 (×11); `longmarch5/leo/50` 0.15 → 2.87 (×20); `h3/leo/50` 0.12 → 2.56 (×21); `vulcan/leo/50` 0.21 → 2.40 (×12); `longmarch3be/leo/50` 0.12 → 2.32 (×19); `electron/leo/50` 0.10 → 2.19 (×22); `ariane64/leo/50` 0.14 → 2.12 (×15); `atlasv551/leo/50` 0.22 → 2.04 (×9); `h2a202/leo/50` 0.12 → 1.98 (×16); `angaraa5/leo/25` 0.35 → 1.89 (×5); `vostok8k72k/leo/50` 0.15 → 1.76 (×12); `falconheavy/leo/50` 0.14 → 1.69 (×12); `protonm/leo/50` 0.16 → 1.53 (×10); `saturnv/leo/50` 0.11 → 1.48 (×13); `vegac/sso/50` 0.07 → 1.44 (×22); `soyuz21a/leo/50` 0.08 → 1.37 (×16); `vegac/leo/50` 0.06 → 1.36 (×24); `falcon9/leo/50` 0.11 → 1.34 (×12); `starship/leo/50` 0.07 → 0.99 (×15); `sputnik8k71ps/leo/50` 0.06 → 0.69 (×12); `longmarch2d/leo/50` 0.03 → 0.51 (×16); `angaraa5/leo/50` 0.04 → 0.11 (×2.4). A base row takes 0.03 to 0.43 s, so one row's ratio carries the timer's noise; the sum is the figure. The three GTO rows and the two PSLV rows carry 21 of the head's 58 s.
+
+| Beside the figure (s; three rounds, the median) | Base | Head | Ratio |
+|---|---|---|---|
+| placement `f9-leo` | 0.06 | 1.02 | ×17.6 |
+| placement `f9-leo-engine-out` | 0.05 | 1.22 | ×22.7 |
+| placement `soyuz-iss` | 0.10 | 1.13 | ×11.6 |
+| lesson B1 | 0.07 | 1.41 | ×20.6 |
+| lesson A1 | 0.06 | 3.45 | ×55.7 |
+| lesson P1 | 0.25 | 3.78 | ×15.4 |
+| Apollo 11 | 4.73 | 15.29 | ×3.23 (within its spread of 3: pairings ×2.70 to ×4.23) |
+| six-DOF `falcon9/leo/50` | 96.81 | 125.84 | **×1.30** (pairings ×1.21 to ×1.70) |
+| six-DOF `ariane64/gto/50` | 135.89 | 225.71 | **×1.66** |
+| six-DOF `vegac/sso/50` | 63.27 | 103.62 | **×1.64** |
+
+**Where the time goes:** the point-mass flights (×10 to ×35 a fleet row, ×12 to ×56 for the placement flights and the lessons). The six-DOF flights, whose own steps dominate, slow by ×1.3 to ×1.7.
+
+### 2. A browser worker
+
+The head's committed `worker.mjs`, copied into the base tree and run unchanged on a production build of each tree (`npx vite build`); both runs `ok`, no console error.
+
+| Flight (s; three runs, the median) | Base | Head | Ratio | Worst pairing |
+|---|---|---|---|---|
+| placement `f9-leo` | 0.388 | 2.025 | **×5.22** | ×4.91 |
+| placement `f9-leo-engine-out` | 0.343 | 1.805 | **×5.26** | ×4.87 |
+| placement `soyuz-iss` | 0.426 | 2.205 | **×5.18** | ×4.79 |
+| `pslvxl/sso/50` | 0.632 | 4.993 | **×7.90** | ×6.92 |
+
+The worker's first reply (its module load) grows from 0.04–0.08 s to 0.09–0.18 s, a small part of the total. The head's worker sends 33 to 111 replies over the same 6,000 s where the base's sent 7 to 15.
+
+### 3. The heavy and fleet suites, projected (not run)
+
+From the base run, 47344839300 (34 heavy jobs, 6 fleet jobs, green), each job's duration times the largest of the three six-DOF ratios, ×1.66, against 90 % of its limit (`heavy.yml`: a heavy job 60 minutes, the fleet job 300; `vitest.sixdof-fleet.config.ts:13`, `testTimeout: 3_600_000`, the line the plan cites as `:11`):
+
+| Job | Base (min) | ×1.66 | 90 % of the limit | Reached |
+|---|---|---|---|---|
+| fleet `ariane64-h2a202-protonm-starship` | 61.0 | 101.3 | 270 | no |
+| fleet `h3-atlasv551-angaraa5-pslvxl` | 59.5 | 98.9 | 270 | no |
+| fleet `electron-longmarch5-vegac-falcon9` | 41.9 | 69.5 | 270 | no |
+| heavy `monte-carlo-falcon9-peg` | 41.7 | **69.3** | 54 | **yes** (at ×1.30 too: 54.3) |
+| heavy `monte-carlo-soyuz21b` | 27.8 | 46.2 | 54 | no |
+| heavy `monte-carlo-falcon9-standard` | 27.3 | 45.3 | 54 | no |
+| heavy `reentry-agencies` | 22.1 | 36.7 | 54 | no |
+| the other 27 heavy jobs | 0.5 to 18.9 | at most 31.3 | 54 | no |
+
+The slowest fleet test, `protonm/gto/50`, goes from 4.8 to 7.9 min against 54; none of the 164 reaches its limit. **The projection takes every heavy job to slow by the six-DOF ratio, as the plan has it; a heavy job that flies point-mass flights would slow by far more** (measure 1), and which do was not looked at by the seat.
+
+**Not measured:** the head run's own heavy and fleet sum (not dispatched); the heavy tests' own time limits.
+
+### The orchestrating session's ruling on the measurement (2026-12-10)
+
+1. **All three measures miss ×3**, the first two by far. The figures were made again from the seat's raw outputs and are the same.
+2. **The heavy Monte Carlo jobs fly the six-DOF model** (`tests/heavy/monte-carlo-matrix.ts`, read, not run), so the six-DOF ratio is the right one for the job that reaches its limit: `monte-carlo-falcon9-peg` needs that ratio under about ×1.29 (54 against 41.7 min), and Falcon 9's own six-DOF flight is at ×1.30 with a spread from ×1.21 to ×1.70. No timeout may be lengthened, so the head run cannot be dispatched as things stand.
+3. **The head is more than twice as slow as the measurement of 2026-12-01 forecast** on the tree of its day ([W-L-measure-air-field](W-L-measure-air-field.md) §4: ×6.9 against the base with the fast routes, the debris flying 70 % of the force evaluations). Why is the speed work's first question.
+4. **By the plan the speed work is one implementer round and one fix round of changes that keep every answer bit for bit**; the first round started the same hour (large tier). If the unit probes or the browser stay above ×3 after it, Task 3 stops before the head run and the options that change an answer go to the owner, each with its measured cost. Said to the owner on 2026-12-10 with these figures.
