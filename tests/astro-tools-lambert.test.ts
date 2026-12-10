@@ -13,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/astro/tools/lambert/mpmath-lambert.json';
 import {
-  arcMinimumRadius, lambert, lambertMaxRevolutions, wayFor, type LambertAnswer,
+  arcMinimumRadius, lambert as lambertOfModule, lambertMaxRevolutions, wayFor, type LambertAnswer,
 } from '../src/astro/tools/lambert';
 import { keplerUniversal } from '../src/astro/base/kepler';
 import type { State } from '../src/astro/base/frames';
@@ -50,6 +50,16 @@ const cross = (a: V3, b: V3): V3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - 
 const scale = (k: number, a: V3): V3 => ({ x: k * a.x, y: k * a.y, z: k * a.z });
 const label = (p: Problem, s: Slot) => `${p.id} (${p.group}) N = ${s.revolutions} ${s.branch ?? ''}`.trim();
 const numbers = (a: LambertAnswer) => [a.v1.x, a.v1.y, a.v1.z, a.v2.x, a.v2.y, a.v2.z, a.minimumTime];
+
+/** Every call of the module's lambert goes through here: an answer is never 'ok' with a non-finite number in it. */
+function lambert(...args: Parameters<typeof lambertOfModule>): LambertAnswer {
+  const a = lambertOfModule(...args);
+  if (a.status === 'ok') {
+    const x = numbers(a);
+    for (let k = 0; k < x.length; k++) expect(Number.isFinite(x[k]), `an 'ok' answer, number ${k} = ${x[k]}`).toBe(true);
+  }
+  return a;
+}
 
 /** The module's answer for a slot, asked once. */
 const answers = new Map<string, LambertAnswer>();
@@ -461,6 +471,27 @@ describe('astro tools lambert', () => {
         expect(lambertMaxRevolutions(a, b, 20000, MU_EARTH_B, w), `${name}, ${w}: lambertMaxRevolutions`).toBeNaN();
       }
     }
+    // 'invalid' is decided before 'no-unique-plane': an invalid branch, dt = 0 or mu = 0 on a pair without a plane
+    for (const [name, b] of pairs) {
+      for (const w of ['short', 'long'] as const) {
+        const forms: [string, () => LambertAnswer, (() => number) | null][] = [
+          ['branch not left or right, one revolution', () => lambert(a, b, 20000, MU_EARTH_B, w, 1, bad('middle')), null],
+          ['dt = 0', () => lambert(a, b, 0, MU_EARTH_B, w, 1, 'left'), () => lambertMaxRevolutions(a, b, 0, MU_EARTH_B, w)],
+          ['mu = 0', () => lambert(a, b, 20000, 0, w, 1, 'left'), () => lambertMaxRevolutions(a, b, 20000, 0, w)],
+        ];
+        for (const [form, call, count] of forms) {
+          const what = `${name}, ${w}, ${form}: invalid, not no-unique-plane`;
+          expectInvalid(call(), what);
+          if (count) expect(count(), `${what}: lambertMaxRevolutions`).toBeNaN();
+        }
+      }
+    }
+    // a problem whose own quantities overflow a double is 'invalid'
+    {
+      const o1: V3 = { x: 1e160, y: 0, z: 0 }, o2: V3 = { x: 0, y: 1e160, z: 0 };
+      expectInvalid(lambert(o1, o2, 1e240, 1e14, 'short'), 'overflow: |r|^2 and the cross product are not finite');
+      expect(lambertMaxRevolutions(o1, o2, 1e240, 1e14, 'short'), 'overflow: lambertMaxRevolutions').toBeNaN();
+    }
     // arcMinimumRadius
     const s = p.slots.find((q) => q.revolutions === 1 && q.branch === 'left') as Slot;
     const v1 = vec(s.v1 as number[]), v2 = vec(s.v2 as number[]);
@@ -472,6 +503,39 @@ describe('astro tools lambert', () => {
     expect(arcMinimumRadius(r1, v1, Z, v2, mu, 0), 'arcMinimumRadius, r2 = 0, zero revolutions').toBeNaN();
     expect(arcMinimumRadius(r1, v1, r2, v2, mu, -1), 'arcMinimumRadius, revolutions = -1').toBeNaN();
     expect(arcMinimumRadius(r1, v1, r2, v2, mu, 1.5), 'arcMinimumRadius, revolutions = 1.5').toBeNaN();
+  });
+
+  it('a pair a hair from opposite is solved', () => {
+    const r1: V3 = { x: 6778137, y: 0, z: 0 }, r2: V3 = { x: -7078137, y: 1e-12, z: 0 };
+    const mu = 3.986004418e14, dt = 3000;
+    expect(cross(r1, r2).z).not.toBe(0);
+    for (const w of ['short', 'long'] as const) {
+      const a = lambert(r1, r2, dt, mu, w);
+      expect(a.status, w).toBe('ok');
+      const st = keplerUniversal({ r: r1, v: a.v1 }, dt, mu);
+      expect(dist(st.r, r2), `${w}: within 1 m of r2`).toBeLessThanOrEqual(1);
+      expect(dist(st.v, a.v2), `${w}: within 1 mm/s of v2`).toBeLessThanOrEqual(1e-3);
+    }
+  });
+
+  it('the count of revolutions for a very long time', () => {
+    const geometries: [V3, V3, number, number][] = [
+      [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, 1, 1e17],
+      [{ x: 7e6, y: 0, z: 0 }, { x: 0, y: 7e6, z: 0 }, MU_EARTH_B, 1e22],
+    ];
+    for (const [r1, r2, mu, dt] of geometries) {
+      const what = `|r1| = ${norm(r1)}, mu = ${mu}, dt = ${dt}`;
+      const N = lambertMaxRevolutions(r1, r2, dt, mu, 'short');
+      expect(Number.isInteger(N), `${what}: N = ${N}`).toBe(true);
+      expect(N, what).toBeGreaterThanOrEqual(0);
+      const left = lambert(r1, r2, dt, mu, 'short', N, 'left'), right = lambert(r1, r2, dt, mu, 'short', N, 'right');
+      expect(left.status === 'ok' || right.status === 'ok', `${what}: N = ${N} answers on some branch`).toBe(true);
+      const s = (norm(r1) + norm(r2) + dist(r2, r1)) / 2;
+      const T = dt * Math.sqrt((2 * mu) / s ** 3);
+      expect(Math.abs(N / (T / Math.PI) - 1), `${what}: N = ${N}, T / pi = ${T / Math.PI}`).toBeLessThanOrEqual(1e-9);
+    }
+    const huge = lambertMaxRevolutions({ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, 1e300, 1, 'short');
+    expect(Number.isInteger(huge), `dt = 1e300: N = ${huge}`).toBe(true);
   });
 
   it("a non-finite input gives the status 'invalid' and NaN in every number", () => {
