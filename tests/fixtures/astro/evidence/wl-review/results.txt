@@ -60,3 +60,22 @@ break, R1 (simulation.ts: the radius in place of earth.vertical): 4 of 4 rows fa
 right code, R2 (debris-tick.diff.txt, WL_DEBRIS_HOLD=tick): passes, 62.6 s
 right code, R3 (a) (geodeticOfEci = geodeticFromEcef(toEarthFixed(earth, t, r)) appended to orbital.ts, no site changed): (a) 3 of 3 pass; (b) still fails on the same figures
 wrong code, R3 (a) (geodeticOfEci the old way: no pole): both round trips fail at all 48 points: 7.69 to 11.97 m; latitude 3.3e-7 to 1.8e-6 rad, longitude 2.1e-8 to 3.5e-6 rad, height 6 to 31 mm
+
+== The fix round's commit (10edd018), checked by the orchestrating session in a tree of its own
+cases: the two new vitest files 12 of 12 (R2 60.5 s); tests/verification 128 of 128; typecheck clean; repo-hygiene and architecture 16 of 16
+tests/debris-impact-longitude.test.ts: 2 of 2 fail: the point mass "Blok A (core): expected 0 to be greater than 0.1" (on the list);
+  the six-DOF at its latitude line: expected 51.45225151348289 to be close to 51.45216488872898 (8.66e-5 deg): a row of Task 4's table
+the W-L probe (WL_ROUNDS=1, fleet, placement, lessons, Apollo) against the head's flights: 3,476 values, 334 differ:
+  54 hash values (27 rows, two each) and 280 = the latitude and longitude of 140 impact points, each point moved 8.11 to 11.82 m; nothing else
+tests/fleet-defaults.test.ts whole: 164 cases, 161 pass, 3 fail (the same three, the same first lines); the acceptance grid 131 of 131
+debris-hold.test.ts.txt, vegac/sso/50 at the commit:
+  against the scratch-switch flight (tick): every piece's r, v and rest time the same to the last digit; reported points moved 11.78, 11.80, 11.80, 11.80 m
+  against the flight with no hold at the commit (WL_AIR=each): P120C 18.6 m, fairing halves 0.2 m and 0.2 m, Zefiro 40 2.2 m; no time moved
+ship-station.test.ts.txt (falcon9/leo/50, first stage on a drone ship; the hook by ship-hook.py), the station against the predicted point:
+  before (ec943fd9): point mass 11.382 m (stationed at T+145.51 s for T+447.39 s); six-DOF 11.425 m (T+146.21 s for T+499.19 s) and 11.435 m (after the flip, T+175.66 s for T+513.96 s)
+  at the commit: 0.000 m, 0.000 m and 0.000 m
+  the stage lands on the deck every time; its distance from the ship's centre 1.503 -> 1.447 m (point mass), 2.262 -> 2.260 m (six-DOF)
+one six-DOF flight in cycles (wl-speed/one-sixdof.test.ts.txt; B = ef375870, H = c73d6e51, T = 10edd018), seconds and x that cycle's base:
+  falcon9/leo/50: c1 B 81.8, H 63.7 (0.778), T 64.1 (0.783); c2 B 71.4, H 52.9 (0.741), T 55.9 (0.783); c3 B 80.5, H 58.0 (0.721), T 70.9 (0.881); T over H 1.006, 1.058, 1.222
+  vegac/sso/50:   c1 B 65.1, H 58.3 (0.895), T 56.8 (0.873); c2 B 61.7, H 63.6 (1.031), T 61.4 (0.996); T over H 0.976, 0.966
+  every run in orbit, no acceptance failure; H and T end at the same time (3251.3596 s; 3150.9702 s)
