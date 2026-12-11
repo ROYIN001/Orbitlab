@@ -5,7 +5,7 @@
  */
 import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG, TWO_PI } from './constants';
 import { Vec3, v3, sub, scale, dot, cross, norm, normalize } from './vec3';
-import { ecefFromGeodetic, geodeticFromEcef } from '../astro/base/geodesy';
+import { ecefFromGeodetic, geodeticFromEcef, type Geodetic } from '../astro/base/geodesy';
 import { matVec } from '../astro/base/frames';
 import { keplerUniversal } from '../astro/base/kepler';
 import type { FlightEarth } from './flight-earth';
@@ -254,6 +254,17 @@ export function fromEarthFixed(earth: FlightEarth, t: number, p: Vec3): Vec3 {
 /** A TEME position in the Earth-fixed frame (ITRF) at flight time `t`: `turn(t) · r`, as `earth.height` turns it. */
 export function toEarthFixed(earth: FlightEarth, t: number, r: Vec3): Vec3 {
   return matVec(earth.turn(t), r);
+}
+
+/**
+ * Geodetic latitude, longitude (rad) and height above WGS-84 (m) of a TEME position at flight time `t`: the position
+ * turned to the Earth-fixed frame by the flight's own turn, the pole included (`toEarthFixed`), as `groundPointEci`
+ * turns it back. The one way from a point of the flight to its latitude and longitude (W-L, Task 3, the review's fix
+ * round): an inertial position given to `geodeticFromEcef` with its longitude counted from `earth.angle` leaves out the
+ * pole's motion, up to about 15 m.
+ */
+export function geodeticOfEci(earth: FlightEarth, t: number, r: Vec3): Geodetic {
+  return geodeticFromEcef(toEarthFixed(earth, t, r));
 }
 
 /**

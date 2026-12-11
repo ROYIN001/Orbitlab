@@ -32,8 +32,7 @@ import { DEG, G0, OMEGA_EARTH, R_EARTH } from '../constants';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient } from '../aero';
-import { stillAirVelocity, wrapPi } from '../orbital';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
+import { geodeticOfEci, stillAirVelocity } from '../orbital';
 import { engineMassFlow, engineThrustAt } from '../vehicle';
 import { engineLevelFor } from '../nozzle';
 import { atMach, crossflowDragCoefficient, shipDescentAeroTable, type AeroTable } from '../rigid/aero-tables';
@@ -456,8 +455,8 @@ export class ShipDescent {
     const tilt = Math.acos(Math.max(-1, Math.min(1, dot(s.dir, up))));
     const intact = this.phase === 'landing' && vertical <= SPLASHDOWN_LIMITS.vertical
       && horizontal <= SPLASHDOWN_LIMITS.horizontal && tilt <= SPLASHDOWN_LIMITS.tilt;
-    // geodetic latitude of the inertial position; the longitude counted from the sidereal angle `theta`
-    const ll = { lat: geodeticFromEcef(s.r).lat, lon: wrapPi(Math.atan2(s.r.y, s.r.x) - s.theta) };
+    // geodetic latitude and longitude of the position by the flight's own turn (`geodeticOfEci`)
+    const ll = geodeticOfEci(sim.earth, s.t, s.r);
     const params = {
       speed: +vertical.toFixed(1), across: +horizontal.toFixed(1), tilt: +(tilt / DEG).toFixed(1),
       lat: +(ll.lat / DEG).toFixed(2), lon: +(ll.lon / DEG).toFixed(2),

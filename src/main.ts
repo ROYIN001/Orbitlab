@@ -1960,15 +1960,24 @@ class App {
     this.seek(prev !== null ? prev : this.player.startTime);
   }
 
-  /** Build a paused simulation so the vehicle is shown on the pad. */
-  preview(cfg: MissionConfig): void {
-    if (!this.scene) return;
+  /**
+   * Build a paused simulation so the vehicle is shown on the pad. False when the mission waits for the flight's data
+   * (a flight on the main thread): it is built when they have loaded, and flown then if `launch` is set.
+   */
+  preview(cfg: MissionConfig, launch = false): boolean {
+    if (!this.scene) return true;
+    // a page with no physics worker to be had flies on the main thread from its first flight (asked before the data's check)
+    this.physicsWorkerOrNone();
     // A flight on the main thread flies the flight's data, a lazy chunk (plan S20-WL, group (a)): the mission is built
-    // when it has loaded, the latest one asked for only.
+    // when it has loaded, the latest one asked for only, and a Launch pressed meanwhile is kept for it.
     if (this.physicsMode === 'inline' && !flightDataReady()) {
       const asked = ++this.inlineAsked;
-      void loadFlightData().then(() => { if (asked === this.inlineAsked) this.preview(cfg); });
-      return;
+      void loadFlightData().then(() => {
+        if (asked !== this.inlineAsked) return;
+        this.preview(cfg);
+        if (launch) this.startFlying();
+      });
+      return false;
     }
     this.inlineAsked++;
     this.flightNo++;
@@ -1991,7 +2000,7 @@ class App {
       this.toruControls.reset();
     } catch (err) {
       console.error(err);
-      return;
+      return true;
     }
     this.session?.dispose();
     this.session = session;
@@ -2025,6 +2034,18 @@ class App {
     this.updatePlayButton();
     this.updateMissionName();
     this.setupViews();
+    return true;
+  }
+
+  /**
+   * The physics worker, made the first time it is asked for; null on the main thread. Where none can be had the
+   * page flies on the main thread from then on.
+   */
+  private physicsWorkerOrNone(): SessionWorker | null {
+    if (this.physicsMode !== 'worker') return null;
+    if (this.physicsWorker === undefined) this.physicsWorker = createPhysicsWorker();
+    if (!this.physicsWorker) this.physicsMode = 'inline';
+    return this.physicsWorker;
   }
 
   /**
@@ -2033,15 +2054,11 @@ class App {
    * given up for the rest of the page, and the mission is rebuilt in-process.
    */
   private createSession(cfg: MissionConfig): FlightSession {
-    if (this.physicsMode === 'worker') {
-      if (this.physicsWorker === undefined) this.physicsWorker = createPhysicsWorker();
-      const worker = this.physicsWorker;
-      if (worker) {
-        return new WorkerSession(cfg, worker, ++this.sessionCount,
-          (message) => this.physicsFallback(cfg, message, worker),
-          (message) => { console.error('physics worker:', message); this.playing = false; this.updatePlayButton(); });
-      }
-      this.physicsMode = 'inline';
+    const worker = this.physicsWorkerOrNone();
+    if (worker) {
+      return new WorkerSession(cfg, worker, ++this.sessionCount,
+        (message) => this.physicsFallback(cfg, message, worker),
+        (message) => { console.error('physics worker:', message); this.playing = false; this.updatePlayButton(); });
     }
     return new InlineSession(cfg);
   }
@@ -2191,7 +2208,11 @@ class App {
 
   launch(cfg: MissionConfig): void {
     if (!this.started || !this.panel.isValid()) return;
-    this.preview(cfg);
+    // a mission waiting for the flight's data is flown when it has been built (`preview`), not the one before it
+    if (this.preview(cfg, true)) this.startFlying();
+  }
+
+  private startFlying(): void {
     this.playing = true;
     this.panel.setRunning(true);
     this.updatePlayButton();

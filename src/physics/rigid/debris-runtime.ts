@@ -13,10 +13,10 @@ import type { PartitionedRigidBody } from './partition';
 import { RigidRuntime, type RigidRuntimeOptions } from './runtime';
 import type { RigidState } from './integrator';
 import { quatRotate } from './math';
-import { wrapPi } from '../orbital';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
+import { geodeticOfEci } from '../orbital';
 import type { FlightEarth } from '../flight-earth';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from '../sim/return-constants';
+import { heldDensity } from '../sim/forces';
 import { minimumBurnDistance, TERMINAL_PLANNED_THROTTLE_FRACTION, TERMINAL_RESTART } from './recovery-guidance';
 import { detachedAeroTable, GRID_FIN_SLOPE_PER_M2 } from './aero-tables';
 import { gridFinSurfaces, type ControlSurfaceSpec } from './surfaces';
@@ -46,7 +46,7 @@ export const RETURN_CONTROL_GAINS: ControlGains = {
 
 /** What a targeted return needs beyond the body itself. */
 export interface ReturnGuidanceOptions {
-  /** the flight's Earth: its one angle (`earth.angle`) turns the target with the ground */
+  /** the flight's Earth: its turn (`earth.turn`, the pole included) turns the target with the ground and back */
   earth: FlightEarth;
   /** the descent as the prediction flies it */
   model: DescentModel;
@@ -452,7 +452,7 @@ export class RigidDebrisRuntime {
     if (lit && Math.acos(clamp(dot(d.dir, nose), -1, 1)) < SHIP_FLIP_DONE_ANGLE && rate < SHIP_FLIP_DONE_RATE) {
       const p = predictDescent({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass, propellant: rc.propellant, entry: 'pending' },
         rg.model, rc.target!.alt);
-      const ll = { lat: geodeticFromEcef(p.r).lat, lon: wrapPi(Math.atan2(p.r.y, p.r.x) - rg.earth.angle(p.t)) };
+      const ll = geodeticOfEci(rg.earth, p.t, p.r);
       // A new object: recorded frames share the old one.
       rc.target = { ...rc.target!, lat: ll.lat, lon: ll.lon };
       rc.phase = 'coast';
@@ -654,7 +654,20 @@ export class RigidDebrisRuntime {
     return clamp(index + 1 - failed, 0, 1);
   }
 
-  step(time: number, dt: number, groundElevation: (r: Vec3) => number): RigidDebrisStepResult {
+  /**
+   * Flies the body from `time` over `dt` s in ticks of at most 0.01 s. `holdAir`: the air's density above 86 km held over
+   * each tick from that tick's start (`heldDensity`, K2's Da1), a detached body's undivided step being its tick (W-L,
+   * Task 3, the review's fix round); false, each evaluation asks its own. Back to NaN once the span is flown.
+   */
+  step(time: number, dt: number, groundElevation: (r: Vec3) => number, holdAir = false): RigidDebrisStepResult {
+    try {
+      return this.flySpan(time, dt, groundElevation, holdAir);
+    } finally {
+      this.runtime.heldDensity = NaN;
+    }
+  }
+
+  private flySpan(time: number, dt: number, groundElevation: (r: Vec3) => number, holdAir: boolean): RigidDebrisStepResult {
     if (![time, dt].every(Number.isFinite) || dt < 0) throw new RangeError('Invalid detached-body timestep');
     const d = this.debris, events: RigidDebrisEvent[] = [];
     if (!d.alive) return { events };
@@ -733,6 +746,8 @@ export class RigidDebrisRuntime {
       // A targeted stage turns round and boosts back on its engines' gimbals
       // and keeps its cold gas for the coast that follows.
       const engineTurn = !!rc?.target && (rc.phase === 'flip' || rc.phase === 'boostback');
+      // the air held over the tick from its start (K2's Da1)
+      this.runtime.heldDensity = holdAir ? heldDensity(this.options.earth, at, this.state.r) : NaN;
       const result = this.runtime.step(at, this.state, h, command.nose, v3(0, 0, 1),
         (offset, consumed) => {
           if (!this.recoveryEnabled) return this.initialSnapshot;

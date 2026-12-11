@@ -3767,3 +3767,64 @@ The file alone was run once at the base and once on the implementer's working tr
 The six-DOF case stays red at its latitude line until Task 4's table, of which it is already a row.
 
 At this commit: `npm run typecheck` is clean on the implementer's tree, and `tests/repo-hygiene.test.ts` passes 9 of 9.
+
+## Task 3, the review's fix round (implementer)
+
+*Written by the implementer on 2026-12-11 on `wl-fix` (from `ec943fd9`, committed on `423a2797`). Nothing under `tests/` edited; `npm test`, the heavy and fleet suites, the browser and `tests/validation/*` not run. One command at a time with `--maxWorkers=1`; wall times are not measurements. Scratch instruments and outputs in the session's scratchpad (`fix/impl/`), not committed.*
+
+**One stop, ruled.** After the fixes, `tests/debris-impact-longitude.test.ts`'s six-DOF case (not on the known-failing list) failed at its longitude line: its mirror `lonAt` turned the contact by `sim.earth.angle` alone, the old way, 6.111e-5° from the reported longitude against 1e-6. The implementer stopped with nothing changed. Ruled: the reference author re-pointed the mirror onto the flight's turn (`423a2797`, by the plan's §6 rule for mirrors); the case then fails at its latitude line, `expected 51.45225151348289 to be close to 51.45216488872898, received difference is 0.00008662475391219004, but expected 5e-10` (`eciToLatLon(c.r, 0).lat`, the impact latitude without the pole), a row of Task 4's table already. **That case is the fix round's one named addition to the known-failing list, by design.**
+
+### The fixes
+
+1. **A detached rigid body's air per tick** (`src/physics/rigid/debris-runtime.ts`, `src/physics/sim/debris.ts`). `RigidDebrisRuntime.step(time, dt, ground, holdAir = false)` sets `runtime.heldDensity = holdAir ? heldDensity(earth, at, state.r) : NaN` before each tick's `runtime.step`, at that tick's start, and NaN once the span is flown (a `finally`); `stepDebris` passes `!airEachStage` and no longer sets the density itself. The scratch switch's arithmetic, with no switch and no counter. The vehicle's own hold and the point-mass debris untouched.
+2. **One way from a point to its latitude and longitude.** `geodeticOfEci(earth, t, r)` = `geodeticFromEcef(toEarthFixed(earth, t, r))` in `src/physics/orbital.ts`. Changed at: `sim/debris.ts` `latLonAt(earth, t, r)` and its five callers (the drone ship's station, the catch, the touchdown, the rigid contact at `restT`, the point-mass contact at `restT`); `rigid/debris-runtime.ts` the ship's station after the flip (and the `earth` field's comment); `sim/fall.ts` `placeOf` (degrees, as before); `sim/ship-descent.ts` the splashdown's place (radians, as before); `simulation.ts` `updateDerived`, whose `geo` is now `geodeticOfEci` and from which `s.lon` and the downrange are now taken (the latitude was already the turned position's).
+3. **The readiness review's data** (`src/ui/build/readiness-job.ts`): the inline run awaits `import('../../physics/flight-data')`, a failed load ignored, before its 30 ms timer, as `ratings-job.ts` does.
+4. **The page's own flight when no worker can be had** (`src/main.ts`). (a) `physicsWorkerOrNone()` makes the worker the first time it is asked for and puts the page in its inline mode when none can be had; `preview` asks it before the data's check, so the first such flight waits for the data as `physicsFallback`'s does (the latest asked for only); `createSession` uses it. (b) **Confirmed by reading:** in the inline mode with the data loading, `launch` calls `preview`, which schedules the build and returns; `launch` then sets `playing = true` on the session already there (the previous mission flies, or there is none), and the deferred `preview` sets `playing = false` on the new one: the press is lost. Now `preview(cfg, launch = false)` returns false only when it waits for the data, the deferred build starts the flight when `launch` is set, and `launch` starts it at once only when `preview` built now. **Not changed:** `startWatch` calls `launch` and then `watch.begin`, which the deferred `preview`'s `watch.reset()` clears (as it did in the inline mode before; now also on a page with no worker). No unit case reaches `main.ts`: the browser journeys after this round are its check.
+
+### Fix 2's sites under `src/physics/`
+
+| site | what it is | done |
+|---|---|---|
+| `sim/debris.ts` `latLonAt` and 5 callers | impact points, the drone ship's station | `geodeticOfEci` |
+| `rigid/debris-runtime.ts` `shipFlip` | the ship's station after the flip | `geodeticOfEci` |
+| `sim/fall.ts` `placeOf` | a falling body's impact (degrees) | `geodeticOfEci` |
+| `sim/ship-descent.ts` `touchdown` | the splashdown's place | `geodeticOfEci` |
+| `simulation.ts` `updateDerived` | the state's latitude, longitude and downrange | `geodeticOfEci` |
+| `flight-earth.ts:219` | the kept place, `geodeticFromEcef` of the already-turned position | left: Earth-fixed already |
+| `frame.ts:938` | the drawn debris frame's "out of the air at both ends", height only | left: no latitude or longitude |
+| `measured-wind.ts:112` | the record's wind along east and north of the inertial position | left: a direction in the inertial frame, not a place |
+| `orbital.ts` `eciToLatLon` | the old form, no importer in `src/` | left for its tests, with Task 4's deletions |
+| `simulation.ts` `groundElevation` | the pad's fade by `state.theta` (a distance, no latitude or longitude) | left |
+| `simulation.ts` `theta0`, `s.theta`, `siderealAngle`; `mission.ts` `earth.angle(0)`, `T_PLANE`, the windows | sidereal angles for the plan and the state | left |
+| `sim/apollo-entry.ts` `earthFixed`, `surfaceUnit`, `perigeeOfEntry`; `sim/apollo.ts` `recoveryPoint`, `splashdown` | a geocentric sphere with its own inverse: the entry's aim and the splash point | **left, a note for the owner's list:** geodetic latitude there moves Apollo 11's splash by kilometres, not the pole's metres, and its aim with it |
+
+`DebrisEnvironment.theta` is kept (tests build environments with it); no site in `src/` reads it now.
+
+### Runs
+
+| run | result |
+|---|---|
+| 1, before any edit | `astro-wl-review`: 10 cases, 5 fail (R2: the halves 131.78 m, 8.73 m/s and 106.00 m, 6.43 m/s; R3 (a)'s two round trips; R3 (b) 11.49 to 11.76 m); R4: 2 cases, 1 fails, naming `readiness-job.ts` alone; R5: 1 of 1 |
+| 2, after the fixes | `astro-wl-review` 10 of 10 (68 s); R4 2 of 2; R5 1 of 1; `node --test tests/verification/*.test.mjs` 128 of 128 |
+| 4, the touched area's 31 files (before `423a2797`) | 207 cases, 203 pass, 4 fail: three on the list with the same first line (`debris-impact-longitude` point mass, `falling-frames`, `recovery-return` "diverts towards"), and the stop above |
+| 4, `debris-impact-longitude` at `423a2797` | 2 of 2 fail: the point mass as on the list (`Blok A (core): expected 0 to be greater than 0.1`); the six-DOF at its latitude line, as ruled |
+| 5 | `npm run typecheck` clean; `repo-hygiene` and `architecture` 16 of 16; `npm run build` passes; `bundle-budget` red as the base, the same four groups (other chunks +42.2 kB, precache code +45.1 kB over its ceiling, `ru` +0.7, `th` +1.3): `index-*.js` 2,115.0 → 2,115.4 kB, other chunks 2,410.3 → 2,410.2 kB, precache code 11,356.8 → 11,357.1 kB (+0.3) |
+
+### The predictions
+
+- **Fix 1 alone, the W-L probe** (`WL_ROUNDS=1`, fleet, placement, lessons, Apollo) against the head's `probe-81dc4bc1.json`: 3,476 values, **0 differ**.
+- **`vegac/sso/50` six-DOF** (`debris-hold.test.ts.txt`) with fix 1 against the orchestrating session's flight with the scratch switch: **every value the same** (only the file's `debrisHold` label and the switch's tick counter differ). After fix 2: the four impacts (P120C, both halves, Zefiro 40) 11.78 to 11.80 m from it, their times the same to the last digit, the Zefiro 9 in orbit at the same place; nothing else differs.
+- **Fix 2, the probe:** 334 values differ, every one a hash (27 rows, `hash` and `hashes[0]`) or a debris impact latitude or longitude (140 points, **8.11 to 11.82 m**). Placement, lessons and Apollo 11: the same. The hashes cover the telemetry's longitude and downrange; a scratch read of the 27 rows with those (and latitude) left out of every telemetry sample, with the events' keys and times and the state each second: **27 of 27 the same**; in the telemetry, the longitude moves at most 11.56 m, the latitude not at all, the downrange at most 11.77 m.
+- **A drone-ship return** (Falcon 9's first stage off Demo-2's ascent, as `recovery-return.test.ts` flies it), head against this tree: the ship's station moves **11.26 m** (point mass) and **11.29 m** (six-DOF); both land on the deck; the miss 5.993 → 5.956 m and 2.514 → 2.513 m; the point mass's contact 0.02 s earlier, the six-DOF's landing burn 0.01 s earlier and its landing at the same time; propellant left +2.6 kg and −1.1 kg.
+
+### The breaks (each on the tree, from a scratch copy, restored `cmp`-equal)
+
+| break | caught by |
+|---|---|
+| (a) the tick's hold taken from the span's start again | R2 alone: the halves 131.78 m, 8.73 m/s and 106.00 m, 6.43 m/s, today's figures |
+| (b) `geodeticOfEci` without the turn (`geodeticFromEcef(r)`) | R3 (a)'s two round trips (longitude 3.04 rad off at t = 0) and both R3 (b) rows (3.2 to 5.3 thousand km); "the pole matters" passes, as it should |
+| (c) the readiness import removed | R4 (a), naming `src/ui/build/readiness-job.ts` alone |
+
+### Not run
+
+`npm test`, the fleet's acceptance grid (`tests/fleet-defaults.test.ts`, the orchestrating session's), the heavy and fleet suites, the browser journeys (the check of `main.ts`), `tests/validation/*`. The 31 files were not repeated after `423a2797` (it touches only `debris-impact-longitude.test.ts`, run on its own).

@@ -7,7 +7,8 @@
  * keeps drawing while it flies. A newer review supersedes an older one: the
  * older one's answer is dropped when it arrives (it costs at most one probe,
  * so it is not worth killing the worker for). Where no module worker is to be
- * had, the review runs here, after the screen has painted its progress line.
+ * had, the review runs here, after the flight's data have loaded and the screen
+ * has painted its progress line.
  *
  * A catalogue vehicle is sent by its id, not its spec: the review knows the
  * catalogue by identity (`isCatalogueEntry`), and a copy that crossed into
@@ -48,11 +49,15 @@ export class ReadinessRunner {
       this.waiting = { id, resolve, reject };
       const w = this.ensureWorker();
       if (!w) {
-        setTimeout(() => {
-          if (this.waiting?.id !== id) return;
-          this.waiting = null;
-          try { resolve(readiness(spec, mission)); } catch (e) { reject(e); }
-        }, 30);
+        // The flight's data (plan S20-WL, group (a)) is a lazy chunk the page loads only here, before the probe flies,
+        // as the ratings do (`ratings-job.ts`): a load that fails flies the table's data and does not stop the review.
+        void import('../../physics/flight-data').then(() => undefined, () => undefined).then(() => {
+          setTimeout(() => {
+            if (this.waiting?.id !== id) return;
+            this.waiting = null;
+            try { resolve(readiness(spec, mission)); } catch (e) { reject(e); }
+          }, 30);
+        });
         return;
       }
       const req: ReadinessRequest = isCatalogueEntry(spec) ? { id, vehicleId: spec.id, mission } : { id, spec, mission };

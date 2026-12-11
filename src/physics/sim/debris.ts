@@ -9,7 +9,7 @@ import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled, clon
 import { atmosphere } from '../atmosphere';
 import { landingZoneById } from '../../data/landing-zones';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from './return-constants';
-import { groundPointEci } from '../orbital';
+import { geodeticOfEci, groundPointEci } from '../orbital';
 import {
   boostbackCommand, brakingHeight, distanceFromTarget, ENTRY_BURN_CEILING, entryStep, landingDivert, landingEngineCount, localGravity,
   predictDescent, type DescentModel, type DescentState, type EntryState, type ReturnTarget,
@@ -20,8 +20,7 @@ import type { PartitionedRigidBody } from '../rigid/partition';
 import { createRigidDebris, RETURN_CONTROL_GAINS, RETURN_LANDING_LEVEL, returnPropellant, zoneLabel, type RigidDebrisRuntime } from '../rigid/debris-runtime';
 import { rk4Step } from '../integrator';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate } from '../rigid/math';
-import { elementsFromState, wrapPi } from '../orbital';
-import { geodeticFromEcef } from '../../astro/base/geodesy';
+import { elementsFromState } from '../orbital';
 import { propagateCoast } from '../rigid/orbit-prediction';
 import type { StageState, BoosterState } from '../vehicle';
 import { engineThrustAt, engineThrustSL, targetedRecovery } from '../vehicle';
@@ -89,9 +88,10 @@ const ENTRY_BURN_TARGET_SPEED = 1400;
  */
 const ENTRY_DV_USE = 0.75;
 
-/** Geodetic latitude and longitude (rad) of an inertial position, the longitude counted from the sidereal angle `theta`. */
-function latLonAt(r: Vec3, theta: number): { lat: number; lon: number } {
-  return { lat: geodeticFromEcef(r).lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta) };
+/** Geodetic latitude and longitude (rad) of an inertial position at flight time `t`, by the flight's own turn (`geodeticOfEci`). */
+function latLonAt(earth: FlightEarth, t: number, r: Vec3): { lat: number; lon: number } {
+  const g = geodeticOfEci(earth, t, r);
+  return { lat: g.lat, lon: g.lon };
 }
 
 /** The airspeed a targeted return's entry burn ends at, m/s. */
@@ -383,7 +383,7 @@ export class DebrisTracker {
     const surface = 0;
     const p = predictDescent({ r: d.r, v: d.v, t: this.sim.state.t, mass: d.mass, propellant: rc.propellant },
       { ...this.descentModel(d) }, surface);
-    const ll = latLonAt(p.r, this.sim.earth.angle(p.t));
+    const ll = latLonAt(this.sim.earth, p.t, p.r);
     const alt = this.sim.groundElevation(groundPointEci(this.sim.earth, p.t, ll.lat, ll.lon, 0));
     rc.target = { kind: 'droneShip', id: 'droneShip', lat: ll.lat, lon: ll.lon, alt, radius: DRONE_SHIP_RADIUS };
     // A rigid stage with no cold gas left cannot turn during its coast; it
@@ -621,7 +621,7 @@ export class DebrisTracker {
     d.restT = t;
     rc.burning = false;
     rc.missDistance = miss;
-    const ll = latLonAt(d.r, this.sim.earth.angle(t));
+    const ll = latLonAt(this.sim.earth, t, d.r);
     d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
     d.outcome = caught ? 'landed' : 'impact';
     rc.landed = caught;
@@ -637,8 +637,7 @@ export class DebrisTracker {
     d.alive = false;
     d.restT = t;
     rc.burning = false;
-    const theta = this.sim.earth.angle(t);
-    const ll = latLonAt(d.r, theta);
+    const ll = latLonAt(this.sim.earth, t, d.r);
     d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
     const speed = norm(sub(d.v, cross(v3(0, 0, OMEGA_EARTH), d.r)));
     const miss = distanceFromTarget(d.r, target, this.sim.earth, t);
@@ -714,15 +713,13 @@ export class DebrisTracker {
       const rigid = this.rigidDebris.get(d.id);
       if (rigid) {
         const from = Math.max(d.createdAt, this.sim.state.t - dt);
-        // the air held over the step from its start (K2's Da1)
-        rigid.runtime.heldDensity = this.sim.airEachStage ? NaN : heldDensity(this.sim.earth, from, rigid.state.r);
-        const result = rigid.step(from, Math.max(0, this.sim.state.t - from), r => this.sim.groundElevation(r));
-        rigid.runtime.heldDensity = NaN;
+        // the air held over each of its ticks from the tick's start (K2's Da1): a detached body's undivided step is its tick
+        const result = rigid.step(from, Math.max(0, this.sim.state.t - from), r => this.sim.groundElevation(r), !this.sim.airEachStage);
         if (result.contactTime !== undefined) d.restT = result.contactTime;
         if (result.contact) {
-          // the Earth's angle at the contact, part-way through the step, not at its end: its
+          // the Earth's turn at the contact, part-way through the step, not at its end: its
           // time is in `restT` from the line above (the runtime gives every contact its time)
-          const ll = latLonAt(result.contact.r, this.environment.theta(d.restT!));
+          const ll = latLonAt(this.sim.earth, d.restT!, result.contact.r);
           d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
         }
         for (const event of result.events) {
@@ -872,8 +869,8 @@ export class DebrisTracker {
           // Contact ends the burn, latched on through the hoverslam's gaps
           // (an output: nothing reads it once the body is down).
           if (d.recovery) d.recovery.burning = false;
-          // the Earth's angle at the contact: `state.theta` is still the step's start's here
-          const ll = latLonAt(d.r, this.environment.theta(d.restT));
+          // the Earth's turn at the contact: `state.theta` is still the step's start's here
+          const ll = latLonAt(this.sim.earth, d.restT, d.r);
           d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
           const vImpact = vImpactNow;
           if (d.recovery && vImpact < 12) {

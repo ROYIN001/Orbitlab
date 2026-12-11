@@ -29,7 +29,6 @@ import { missionSatellite } from '../data/satellites';
 import { G0, MU_EARTH, R_EARTH, OMEGA_EARTH, DEG, RAD } from './constants';
 import { Vec3, v3, add, addScaled, sub, scale, dot, cross, norm, normalize, slerpLimited, clone } from './vec3';
 import { atmosphere } from './atmosphere';
-import { geodeticFromEcef } from '../astro/base/geodesy';
 import { dragCoefficient, tumblingDragCoefficient } from './aero';
 import { cloneRigidTelemetry, type RigidCommand } from './rigid/telemetry';
 import { RigidRuntime, type RigidRuntimeOptions } from './rigid/runtime';
@@ -52,7 +51,7 @@ import { runningEngines } from './eom';
 import { validateDynamics } from './rigid/config';
 import { rk4Step } from './integrator';
 import { propagateCoast } from './rigid/orbit-prediction';
-import { type OrbitalElements, elementsFromState, groundPointEci, groundVelocityEci, toEarthFixed, julianDate, planeNormal, wrapPi } from './orbital';
+import { type OrbitalElements, elementsFromState, geodeticOfEci, groundPointEci, groundVelocityEci, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
 import { AscentGuidance, planeNormalThrough } from './guidance';
 import { ExplicitGuidance, LOAD_RELIEF_RELEASE_RATE, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
@@ -1660,9 +1659,10 @@ export class Simulation {
   /** @internal */
   updateDerived(): void {
     const s = this.state;
-    // Group (b): the height above WGS-84, which the air and the ground are on, and the geodetic latitude, of the
-    // position turned to the Earth-fixed frame by the flight's own turn (as `earth.height` turns it)
-    const geo = geodeticFromEcef(toEarthFixed(this.earth, s.t, s.r));
+    // Group (b): the height above WGS-84, which the air and the ground are on, and the geodetic latitude and longitude
+    // (the ground track's), of the position turned to the Earth-fixed frame by the flight's own turn (as `earth.height`
+    // turns it; `geodeticOfEci`)
+    const geo = geodeticOfEci(this.earth, s.t, s.r);
     s.altitude = geo.h;
     s.altitudeAGL = s.altitude - this.groundElevation(s.r);
     const omega = v3(0, 0, OMEGA_EARTH);
@@ -1679,12 +1679,10 @@ export class Simulation {
     const atm = atmosphere(Math.max(0, s.altitude));
     s.q = 0.5 * this.earth.density(s.t, s.r) * s.airspeed * s.airspeed;
     s.mach = s.airspeed / atm.a;
-    // the inertial position's own geodetic latitude, and its longitude counted from the sidereal angle `theta`
-    const ll = { lat: geodeticFromEcef(s.r).lat, lon: wrapPi(Math.atan2(s.r.y, s.r.x) - s.theta) };
     s.lat = geo.lat * RAD;
-    s.lon = ll.lon * RAD;
+    s.lon = geo.lon * RAD;
     const lat0 = this.site.latitude * DEG, lon0 = this.site.longitude * DEG;
-    const cosC = Math.sin(lat0) * Math.sin(ll.lat) + Math.cos(lat0) * Math.cos(ll.lat) * Math.cos(ll.lon - lon0);
+    const cosC = Math.sin(lat0) * Math.sin(geo.lat) + Math.cos(lat0) * Math.cos(geo.lat) * Math.cos(geo.lon - lon0);
     s.downrange = R_EARTH * Math.acos(Math.max(-1, Math.min(1, cosC)));
     s.vz = dot(s.v, normalize(s.r));
     if (s.status === 'prelaunch' || s.status === 'orbit' || s.status === 'abort' || s.status === 'rendezvous') s.elements = elementsFromState(s.r, s.v);
