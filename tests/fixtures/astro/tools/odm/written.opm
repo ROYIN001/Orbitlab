@@ -1,0 +1,76 @@
+CCSDS_OPM_VERS = 3.0
+COMMENT P3-E7 sample written by the generator
+COMMENT not a product file
+CLASSIFICATION = public
+CREATION_DATE = 2026-12-09T00:00:00
+ORIGINATOR = ORBITLAB
+MESSAGE_ID = E7-SAMPLE-OPM
+COMMENT the station orbit of the reference trajectories
+OBJECT_NAME = STATION
+OBJECT_ID = 2024-999A
+CENTER_NAME = EARTH
+REF_FRAME = GCRF
+TIME_SYSTEM = UTC
+COMMENT the state at the start of the reference trajectories
+EPOCH = 2024-03-20T12:00:00
+X = 1935.684328945994 [km]
+Y = 4580.815434390072 [km]
+Z = 4595.710716119462 [km]
+X_DOT = -7.062287242791493 [km/s]
+Y_DOT = -0.03342338221182788 [km/s]
+Z_DOT = 3.0079058368505093 [km/s]
+COMMENT osculating elements of the same state
+SEMI_MAJOR_AXIS = 6778.137 [km]
+ECCENTRICITY = 0.001
+INCLINATION = 51.6 [deg]
+RA_OF_ASC_NODE = 20.0 [deg]
+ARG_OF_PERICENTER = 60.0 [deg]
+TRUE_ANOMALY = 0.0 [deg]
+GM = 398600.4415 [km**3/s**2]
+COMMENT the spacecraft of the reference trajectories
+MASS = 1000.0 [kg]
+SOLAR_RAD_AREA = 10.0 [m**2]
+SOLAR_RAD_COEFF = 1.5
+DRAG_AREA = 10.0 [m**2]
+DRAG_COEFF = 2.2
+COMMENT a made-up covariance
+COV_REF_FRAME = RTN
+CX_X = 1.0E-6 [km**2]
+CY_X = 0.0
+CY_Y = 1.0E-6
+CZ_X = 0.0
+CZ_Y = 0.0
+CZ_Z = 1.0E-6
+CX_DOT_X = 0.0
+CX_DOT_Y = 0.0
+CX_DOT_Z = 0.0
+CX_DOT_X_DOT = 1.0E-12
+CY_DOT_X = 0.0
+CY_DOT_Y = 0.0
+CY_DOT_Z = 0.0
+CY_DOT_X_DOT = 0.0
+CY_DOT_Y_DOT = 1.0E-12
+CZ_DOT_X = 0.0
+CZ_DOT_Y = 0.0
+CZ_DOT_Z = 0.0
+CZ_DOT_X_DOT = 0.0
+CZ_DOT_Y_DOT = 0.0
+CZ_DOT_Z_DOT = 1.0E-12
+COMMENT a made-up maneuver
+MAN_EPOCH_IGNITION = 2024-03-20T13:00:00
+MAN_DURATION = 0.0 [s]
+MAN_DELTA_MASS = -1.0 [kg]
+MAN_REF_FRAME = RTN
+MAN_DV_1 = 0.001 [km/s]
+MAN_DV_2 = 0.0 [km/s]
+MAN_DV_3 = 0.0 [km/s]
+COMMENT and a second one
+MAN_EPOCH_IGNITION = 2024-03-20T14:30:00.5
+MAN_DURATION = 0.0 [s]
+MAN_DELTA_MASS = -1.0 [kg]
+MAN_REF_FRAME = RTN
+MAN_DV_1 = -0.0005 [km/s]
+MAN_DV_2 = 0.0 [km/s]
+MAN_DV_3 = 0.0 [km/s]
+USER_DEFINED_FORCE_MODEL = level D
+USER_DEFINED_NOTE = made by the generator
