@@ -4362,3 +4362,25 @@ The group is the owner's answer on the time limits (`docs/DECISIONS.md`, "Decide
 **Ruling.** Accepted. With this the three time-outs that came and went on slow runners and the four that failed on every run are no longer failures of the suite: the list of known failures is expected to stand at 110 on the hand-off run (the 114 less `mission`'s autotune case, `rendezvous-transfer-fallback`'s nominal-flights case, `falling-frames`' long flight and `design-ratings`' validation), every one of them a pinned figure or a recorded value for Task 4's table.
 
 The hand-off run is CI's on the head this is pushed with (it carries the journey's commits of the round before as well, which CI's unit shards do not run). Expected: 110 cases failing, each on the first line it has now.
+
+## The size's ceilings, written as the owner signed [D-38] (the orchestrating session, 2026-12-11)
+
+The owner's answer is `docs/DECISIONS.md`, "Decided 2026-12-11, later", the first row: the table of "item 4: the size [D-38]" above as proposed, and one run of the journeys on a build with refreshed data before the merge. It was held until groups A, B and C were in, so that the ceilings are written against the code that merges. Two commits, by the orchestrating session: main `fbdc4d4a` merged into the branch (six commits: five of the Phase 3 track and CI's apt step; no conflict, no file of W-L's touched but `docs/DECISIONS.md`, where both sides added entries), then `budgets.json`.
+
+**Measured again at the merged head** (`npx vite build`, then `node scripts/bundle-budget.mjs` on the build's log; the committed data):
+
+| group | measured | ceiling before | ceiling now | room |
+|---|---|---|---|---|
+| `precache code` | 11,357.5 | 11,312 | **11,362** | 4.5 |
+| `other chunks` | 2,410.2 | 2,368 | **2,415** | 4.8 |
+| `precache data/` | 1,118.8 | 1,394 | **1,344** | 225.2 |
+| `precache` (code and data) | 12,476.2 | 12,706 | 12,706 | 229.8 |
+| `th-*.js` | 766.3 | 765 | **767** | 0.7 |
+| `ru-*.js` | 599.7 | 599 | **600** | 0.3 |
+| `index-*.js` | 2,115.8 | 2,151.5 | 2,151.5 | 35.7 |
+
+Against the measurement the owner signed on (`fa6caccc`): `precache code` +0.7 kB and `index-*.js` +0.8 kB, group B's gate and its calls in `main.ts`; the kick and the time limits add nothing; main's new modules (`src/astro/tools/odm.ts`, `relative.ts`) are reached by no page and are in no chunk. A Pages build stands 1.5 kB higher on the code side (the refresh, as measured in item 4), which leaves it about 3 kB under `precache code`, some 125 days of the Earth-orientation table's growth at 23.8 B a day, and 3.3 kB under `other chunks`.
+
+**What was written.** In `budgets.json`, five figures and a clause at the end of each of the five groups' notes in `_notes.set` (the measured size, the reason by chunk, the 50 kB moved from the data side as #302 did, no new offset named, and the owner's approval with its place in `DECISIONS.md`). Ten lines of the file differ and no other byte. `tests/bundle-budget.test.ts`, `tests/budget.test.ts` and `tests/repo-hygiene.test.ts`: 33 of 33. The budget script on the merged build: every group within its ceiling, exit 0 (before the edit: four groups over).
+
+**What this opens.** CI's `build` job has failed at its budget step on this branch's runs since the flight's data entered the bundle (on `8b41a860`'s run: `build` failed, `browser-smoke` skipped), and the five browser shards need it, so the journeys have not run on CI with W-L's flights. The run on the head this is pushed with is expected to be the first with them, the `wl-flight-data-gate` journey among them; each journey's result is read there, a failed one diagnosed and not run again for a green, and `recheck` stays held. The journeys' run on a refreshed build (the answer's second half) is a separate session's, after that.
