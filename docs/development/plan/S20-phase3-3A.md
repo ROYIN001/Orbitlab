@@ -419,7 +419,7 @@ export function relativeKepler(target: State, rel: Rel6, dt: number, mu: number)
 **Files:**
 - Create: `src/astro/tools/odm.ts`
 - Create: `tests/astro-tools-odm.test.ts`
-- Create: `tests/fixtures/astro/tools/odm/make_odm_fixture.py`, `odm.json`, `base.opm`, `base.oem`, `written.opm`, `written.oem`, `reference.opm`, `reference.oem`, and `broken/` (26 files) in the same folder
+- Create: `tests/fixtures/astro/tools/odm/make_odm_fixture.py`, `odm.json`, `base.opm`, `base.oem`, `written.opm`, `written.oem`, `reference.opm`, `reference.oem`, and `broken/` (41 files) in the same folder
 
 **Interfaces:**
 - Consumes: `Jd2` of `../base/time`; `State` of `../base/frames`; `V3` of `../base/geodesy`; `parseIso`, `isoOf` of `./calendar`.
@@ -508,6 +508,14 @@ export function numberOf(text: string, shift: 0 | 3): number;
   - **An OEM data line** is judged in this order: the count of its fields (`'bad-line'`), its epoch, its numbers left to right, its order after the state before it (`'not-ascending'`), the segment's span (`'outside-segment-span'`). A keyword line between two data lines is `'keyword-out-of-place'`.
   - **`'time-system-changes'`** is reported at the TIME_SYSTEM line of the segment that changes it.
 
+  Ruled in the review round of 2026-12-10/11, where the text above was still open and the generator's reader and the module read it two ways (each is the module's reading, and now pinned by a case):
+  - A COMMENT line before the first USER_DEFINED_x line is read into `other`, with the key `COMMENT`.
+  - An empty comment is written as the line `COMMENT`, with no blank after it.
+  - A version line with an empty value is `'missing-keyword'` at that line.
+  - In an OEM, a metadata keyword met before its segment's META_START is `'keyword-out-of-place'` at its own line.
+  - A well-formed keyword the message does not have is `'unknown-keyword'` wherever it stands: between two data lines, EPOCH in an OEM header, a bare META_START in an OPM.
+  - A data line where none may stand, after COVARIANCE_STOP, is `'bad-line'`.
+
   *OPM* (M mandatory, O optional, C conditional; 3.0 / 2.0; "-" absent from 2.0):
 
 | Block | Keywords, in order | 3.0 / 2.0 | Here |
@@ -539,7 +547,7 @@ export function numberOf(text: string, shift: 0 | 3): number;
   - `epochs` (300): texts with 0 to 9 decimals in both forms, with and without Z, on days drawn from the same generator over 1960-01-01 to 2100-12-31, each with the two parts of `erfa.dtf2d('TAI', …)` and its `canonical` text (the calendar form, no Z, the fraction's trailing zeros and a bare point removed). `dates` (200): two-part dates, the day uniform over the same span and the fraction uniform in [0, 1), each in the first three splits of Task 1's fixture (the day's Julian date at 0 h and the fraction; 2400000.5 and the rest; the whole date in one double and 0).
   - `opm` and `oem`: one full message of each as JSON in the interface's shape (the `station` orbit, propagated by Orekit from the initial state of `tests/fixtures/astro/trajectories/orekit-station.json` as `samples.py` of the evidence folder does, since that file holds hourly states and no accelerations; every date of the content is `parseIso` of a text of at most nine decimals, so that the writer's text does not hang on how a date that is no such text rounds; the OEM with two segments, one with accelerations and one without, comments, a covariance section; the OPM with every block, a second maneuver among them), and `written.opm`, `written.oem`: the generator's writer's text of them.
   - `reference.opm`, `reference.oem`: the same content written by Orekit 13.1.9 (`WriterBuilder`, KVN), with its padding, its units column, its blank lines and its 17 digits; and `referenceReading`: for each number of the state lines of those two files (positions, velocities, accelerations: shift 3) and of the OPM's spacecraft block (shift 0), in file order, the correctly rounded value of its text times 10^shift (by Python's `fractions`), and Orekit's own reading of it. The numbers of `other` are not in it.
-  - `broken/` and `broken` in `odm.json`: 26 files, each `base.opm` or `base.oem` with one change, and the code a reader must give; the line where the table pins one:
+  - `broken/` and `broken` in `odm.json`: 41 files (26 in the first text; 15 added in the review round, each a rule the text settles that no case held: units glued to a number, a maneuver member skipped and a maneuver cut short, a covariance with 20 of its 21 keys, a COMMENT out of place in an OPM and in an OEM's metadata, OBJECT_ID missing from each message, REF_FRAME_EPOCH that is no epoch, a bracket after SOLAR_RAD_COEFF, a degree that is not an integer's text, META_START missing, an unknown keyword between data lines, a data line after the covariance, an empty version line; `make_odm_fixture.py` lists them), each `base.opm` or `base.oem` with one change, and the code a reader must give; the line where the table pins one:
 
     | File | The one change to the base message | Code | Line |
     |---|---|---|---|
@@ -576,7 +584,7 @@ export function numberOf(text: string, shift: 0 | 3): number;
 
 | Case | Assertion |
 |---|---|
-| `the fixture is whole` | 2,044 numbers, 300 epoch texts, 200 dates, 26 broken files, 14 codes among them; `parseOpm(base.opm)` and `parseOem(base.oem)` equal `baseOpm` and `baseOem` |
+| `the fixture is whole` | 2,044 numbers, 300 epoch texts, 200 dates, 41 broken files, 14 codes among them; `parseOpm(base.opm)` and `parseOem(base.oem)` equal `baseOpm` and `baseOem` |
 | `a number's text` | `numberText(x, 3)` and `numberText(x, 0)` equal the fixture's texts |
 | `a number comes back` | `numberOf(numberText(x, k), k)` is x, `Object.is`, for every number and both shifts |
 | `the writer's text` | `writeOpm(opm)` and `writeOem(oem)` equal `written.opm` and `written.oem`, character for character |

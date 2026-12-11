@@ -4,6 +4,7 @@
 - Plans (S20, Phase 3, stage 3A): Task 2 (Lambert) read again by a reader with no context before its dispatch: ten places a seat would have guessed written in, one of which could fail a correct module (the norm behind a `toBe`). No bound changed. Markdown only.
 - Plans (S20, Phase 3, stage 3A): Task 3 (relative motion) read again by a reader with no context before its dispatch: twelve places a seat would have guessed written in. No bound changed. Markdown only.
 - Plans (S20, Phase 3, stage 3A): Task 3's review-round rulings written in, and Task 4 (OPM and OEM) read again by a reader with no context before its dispatch: two pinned lines of its table corrected, the facts of the format an implementer would have guessed settled in the text, two files added to its broken set. No bound changed. Markdown only.
+- Plans (S20, Phase 3, stage 3A): Task 4's review round written in: six rulings where the text was open, and fifteen broken files added to the fixture's set (41). No bound changed. Markdown only.
 
 ## PROGRESS
 
@@ -11,3 +12,4 @@
 | S20 Phase 3, stage 3A: Task 2 read again | Merged, waiting for publish (Markdown only, no CI run) | The reader re-derived the closed form for x and matched the fixture's counts and sixteen quoted figures against the pre-check's raw output; ten points, none that blocked, answered in the plan | [S20-phase3-3A.md](plan/S20-phase3-3A.md) |
 | S20 Phase 3, stage 3A: Task 3 read again | Merged, waiting for publish (Markdown only, no CI run) | The reader coded the task's printed formulas with a Kepler step and a difference of its own (form S 6e-34 or better) and derived four Clohessy–Wiltshire entries from the equations of motion; twelve points, none that blocked, answered in the plan | [S20-phase3-3A.md](plan/S20-phase3-3A.md) |
 | S20 Phase 3, stage 3A: Task 4 read again | Merged, waiting for publish (PR #310; Markdown only, no CI run) | The reader ran the task's number rules from the printed text (399,910 round trips), the pre-check's mock on the table's changes and the reference tool on two maneuvers; 24 points, two that blocked, answered in the plan | [S20-phase3-3A.md](plan/S20-phase3-3A.md) |
+| S20 Phase 3, stage 3A: Task 4's review-round rulings | Merged, waiting for publish (Markdown only, no CI run) | Six places where the generator's reader and the module read the text two ways, ruled for the module's reading and pinned by cases; the broken set from 26 to 41 files | [S20-phase3-3A.md](plan/S20-phase3-3A.md) |
