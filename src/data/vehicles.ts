@@ -352,12 +352,17 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
     // Low liftoff T/W with the core throttled to 30 %; lofts so that the URM-2 takes over climbing.
-    // Kick 3.5° (4° until S20 W-L, group (b)): the parked D-51 re-baseline's value (ba4572d), taken as
-    // it is and frozen as W-L's one adjustment. There, on WGS-84 with J2 the stack weighed 0.31 % more at
+    // Kick 3.1° (4° until S20 W-L, group (b); 3.5° until W-L's Task 3, "Then"). Group (b) took the parked
+    // D-51 re-baseline's 3.5° (ba4572d) as it was: on WGS-84 with J2 the stack weighed 0.31 % more at
     // Plesetsk than on the old sphere (9.821 against 9.791 m/s², Somigliana's normal gravity), and the 4°
     // turn, which sat half a degree under the kick that broke every row up (4.5°), broke leo/25 up at
-    // T+202 s; 3.5° is again half a degree under that edge and flew every row that flew before.
-    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
+    // T+202 s. Then the nozzle law (group (g)) gave the core, held at 30 % beside its strap-ons, less
+    // thrust low in the air, and sso/25 left the strap-ons 12 km lower and 6° flatter and was abandoned
+    // in the air; at 3.1° it flies again, the URM-2 cutting off on an apogee of 221 km (the coast to it
+    // needs 197) with 3,059 m/s left at the target, and the other rows move by 24 m/s or less. The owner's
+    // decision of 2026-12-10 (the launcher's own default guidance adjusted once, as far as needed):
+    // W-L's second and last adjustment, frozen at this value. The six-DOF flies its own 8° kick below.
+    guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
     // As Atlas V: the rigid body cannot hold the angle of attack the point mass
     // pitches over at, and handed the Briz-M a slower, higher arc — 257 m/s short
     // of the point mass at SECO to the sun-synchronous orbit, which stopped
@@ -646,7 +651,13 @@ export const VEHICLES: VehicleSpec[] = [
     // cases (the three sun-synchronous rows are ruled out by Tanegashima's
     // azimuth corridor). No loft: the core burn is long enough to place the
     // apogee by itself.
-    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
+    // Pitch ceiling 36° (35° until S20 W-L, Task 3, "Then"): with the kick turned from the plumb line and
+    // ended in its own frame (group (e)) iss/90 reached its cut-off on an apogee 111 km higher with 49 m/s
+    // less, and its stage ran dry bringing it down (29.9 m/s to spare before). With 36° it cuts off on
+    // 579 km with 213 m/s and keeps 86 m/s at the target; the other rows move by 3 m/s or less, leo/90 by
+    // -25 (301 left). The owner's decision of 2026-12-10 (the launcher's own default guidance adjusted
+    // once, as far as needed); frozen at this value. The six-DOF flies it too (no override).
+    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 36, loftAltitude: 0 },
     notes: 'Retired 28 June 2025 after 50 flights. Hydrogen LE-7A core with two SRB-A solids and a restartable LE-5B upper stage; the direct ancestor of H3.',
   },
   {

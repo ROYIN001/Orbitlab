@@ -3071,3 +3071,332 @@ Sixteen files were on the slow list (a case timing out before the speed work, to
 2. **The target is recorded as missed on two measures at the figures above,** by the owner's answer, and met on the third.
 3. **Four cases cannot pass at the speed chosen** and wait for the owner's word on their limits. Until then they are on the list as the speed stop's own.
 4. Apollo 11's time and the entry targeting's stalled solve are carried to the owner as a matter apart (K2's hand-off, point 4).
+
+## Task 3, "Then": the two launchers' default guidance
+
+*Written by the implementer on 2026-12-11, 07:55 to 10:00 UTC, on `wl-adjust` from `claude/s20-wl` at `9f1d9500`, by the owner's answer of 2026-12-10 ("ข้อ 2 เลือก ข."): each launcher's own default guidance adjusted as far as needed to regain its row, once, and frozen. Nothing under `tests/` edited, staged or committed; the scratch probe (`adjust/rows-probe.test.ts.txt`: every `fleetCases()` row of one launcher flown by `flyCase(c)`, one `guidanceDefaults` value set on the spec in memory, the figures written per row) and the W-L probe copied into `tests/` for their runs and removed after. One command at a time with `--maxWorkers=1`; wall times are not measurements. Outputs in the scratchpad's `adjust/out/`.*
+
+"Margin" is the Δv left at the end of the flight (`deltaVRemaining()`); a failed row's figure is what was aboard when it ended. The probe's in-memory value and the value written in the file fly the same flight: at the commit every row of both launchers has the event list and the Δv left of the scan's run at the chosen value.
+
+### H-IIA 202: `pitchMax` 35 → 36
+
+**At the base**, `tests/fleet-defaults.test.ts -t "h2a202 →"`: 11 of 12 pass; `iss/90` fails (`no evt.targetOrbit`). Its flight: SECO at T+920.6 s with 154.8 m/s on an apogee of 897 km; the shaping burn, then the raise burn runs the LE-5B dry (`evt.stageCutoff`, `evt.insufficientDv`, `evt.offTargetOrbit`). The other rows' smallest margin is `leo/90`, 325.8 m/s. The rows, at the base and at the commit, with the six-DOF's:
+
+| row | base: status, failures, Δv left | commit: status, failures, Δv left | change | six-DOF base | six-DOF commit |
+|---|---|---|---|---|---|
+| `h2a202/leo/25` | orbit, —, 3614.9 | orbit, —, 3614.9 | +0.0 | orbit, —, 3564.1 | orbit, —, 3564.1 |
+| `h2a202/leo/50` | orbit, —, 2094.2 | orbit, —, 2094.4 | +0.2 | orbit, —, 2052.7 | orbit, —, 2052.8 |
+| `h2a202/leo/90` | orbit, —, 325.8 | orbit, —, 300.7 | -25.1 | orbit, —, 283.4 | orbit, —, 260.1 |
+| `h2a202/iss/25` | orbit, —, 3500.1 | orbit, —, 3500.0 | -0.1 | orbit, —, 3452.8 | orbit, —, 3452.8 |
+| `h2a202/iss/50` | orbit, —, 1953.9 | orbit, —, 1956.1 | +2.2 | orbit, —, 1917.4 | orbit, —, 1918.9 |
+| `h2a202/iss/90` | orbit, no targetOrbit, 0.0 | orbit, —, 86.0 | +86.0 | orbit, —, 53.3 | orbit, —, 73.1 |
+| `h2a202/sso/25` | orbit, —, 4346.5 | orbit, —, 4346.4 | -0.1 | orbit, —, 4304.6 | orbit, —, 4304.6 |
+| `h2a202/sso/50` | orbit, —, 3487.9 | orbit, —, 3487.9 | +0.0 | orbit, —, 3449.6 | orbit, —, 3449.6 |
+| `h2a202/sso/90` | orbit, —, 2381.5 | orbit, —, 2384.4 | +2.9 | orbit, —, 2354.8 | orbit, —, 2356.8 |
+| `h2a202/gto/25` | orbit, —, 2401.5 | orbit, —, 2400.9 | -0.6 | orbit, —, 2348.4 | orbit, —, 2348.4 |
+| `h2a202/gto/50` | orbit, —, 1488.3 | orbit, —, 1488.3 | +0.0 | orbit, —, 1439.7 | orbit, —, 1440.7 |
+| `h2a202/gto/90` | orbit, —, 347.1 | orbit, —, 348.7 | +1.6 | orbit, —, 308.0 | orbit, —, 310.5 |
+
+**The scan**, one parameter at a time; the parameters H-IIA sets (`kickAngle` 4, `maxTurnRate` 0.3, `pitchMax` 35, `loftAltitude` 0), and `pitchMin` (not set: the library's −15) because the brief names it. "Smallest other margin" is over the other rows that pass; "largest other move" is the largest change of Δv left against the base.
+
+**`kickAngle`**, every row:
+
+| value | `h2a202/iss/90`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 3 | orbit, no targetOrbit, 0.0 | none | leo/90 249.1 | leo/90 -76.7 |
+| 3.25 | orbit, no targetOrbit, 0.0 | none | leo/90 269.4 | iss/50 -56.4 |
+| 3.5 | orbit, no targetOrbit, 0.0 | none | leo/90 288.5 | leo/90 -37.3 |
+| 3.75 | orbit, no targetOrbit, 0.0 | none | leo/90 307.4 | leo/90 -18.4 |
+| 3.9 | orbit, no targetOrbit, 0.0 | none | leo/90 318.5 | iss/50 -7.3 |
+| 4.1 | orbit, no targetOrbit, 0.0 | none | leo/90 333.0 | leo/90 +7.2 |
+| 4.25 | orbit, —, 10.3 | none | leo/90 343.7 | leo/90 +17.9 |
+| 4.5 | orbit, —, 64.2 | none | leo/90 361.3 | leo/90 +35.5 |
+| 4.75 | orbit, no targetOrbit, 110.5 | none | leo/90 378.4 | leo/90 +52.6 |
+| 5 | orbit, —, 147.5 | none | leo/90 395.2 | leo/90 +69.4 |
+| 5.5 | orbit, —, 188.9 | none | leo/90 419.9 | iss/50 +98.1 |
+| 6 | orbit, —, 214.0 | none | leo/90 433.5 | iss/50 +113.0 |
+
+**`maxTurnRate`**, every row:
+
+| value | `h2a202/iss/90`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 0.2 | orbit, no targetOrbit, 0.0 | none | leo/90 308.1 | leo/90 -17.7 |
+| 0.24 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.26 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.28 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.29 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.31 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.32 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.34 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.36 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+| 0.4 | orbit, no targetOrbit, 0.0 | none | leo/90 325.8 | leo/25 +0.0 |
+
+**`pitchMax`**, every row:
+
+| value | `h2a202/iss/90`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 25 | failed, status failed; no targetOrbit, 2173.5 | leo/90 (status failed; no targetOrbit) | gto/90 494.4 | leo/90 +1485.1 |
+| 28 | failed, status failed; no targetOrbit, 1474.2 | leo/90 (status failed; no targetOrbit) | gto/90 443.0 | leo/90 -323.0 |
+| 30 | failed, status failed; no targetOrbit, 2.8 | leo/90 (status failed; no targetOrbit) | gto/90 409.4 | leo/90 -325.8 |
+| 32 | failed, status failed; no targetOrbit, 0.0 | leo/90 (no targetOrbit) | gto/90 376.1 | leo/90 -325.8 |
+| 34 | orbit, no targetOrbit, 0.0 | none | gto/90 345.3 | leo/90 +26.8 |
+| 36 | orbit, —, 86.0 | none | leo/90 300.7 | leo/90 -25.1 |
+| 38 | orbit, —, 71.4 | none | leo/90 250.3 | leo/90 -75.5 |
+| 40 | orbit, —, 13.8 | none | leo/90 204.5 | leo/90 -121.3 |
+| 45 | orbit, —, 24.8 | none | leo/90 257.4 | leo/90 -68.4 |
+
+**`pitchMin`**, every row:
+
+| value | `h2a202/iss/90`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| -25 | orbit, no targetOrbit, 0.0 | none | gto/90 318.2 | gto/90 -28.9 |
+| -20 | orbit, no targetOrbit, 0.0 | none | leo/90 320.9 | gto/90 -14.5 |
+| -10 | orbit, no targetOrbit, 0.0 | none | leo/90 284.0 | leo/90 -41.8 |
+| -5 | orbit, no targetOrbit, 0.0 | none | leo/90 201.7 | leo/90 -124.1 |
+| 0 | orbit, no targetOrbit, 0.0 | none | leo/90 62.6 | leo/90 -263.2 |
+| 5 | orbit, no targetOrbit, 0.0 | none | leo/90 110.3 | leo/90 -215.5 |
+| 10 | failed, status failed; no targetOrbit, 0.0 | none | leo/90 254.7 | gto/25 +75.1 |
+
+**`loftAltitude`**, every row:
+
+| value | `h2a202/iss/90`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 10000 | orbit, no targetOrbit, 55.5 | none | leo/90 308.4 | leo/90 -17.4 |
+| 25000 | orbit, no targetOrbit, 0.0 | none | leo/90 319.8 | sso/90 -10.8 |
+| 50000 | orbit, no targetOrbit, 0.0 | none | leo/90 272.5 | leo/90 -53.3 |
+| 100000 | failed, status failed; no targetOrbit, 0.0 | none | leo/90 121.0 | leo/90 -204.8 |
+| 150000 | orbit, no targetOrbit, 0.0 | none | leo/90 277.6 | leo/90 -48.2 |
+
+The two parameters that regain the row, in fine steps on the row alone:
+
+`h2a202/iss/90` alone, `kickAngle` in fine steps:
+
+| value | status, failures | Δv left at the end | SECO: Δv left, apogee km | after SECO |
+|---|---|---|---|---|
+| 4.15 | orbit, no targetOrbit | 0.0 | 182, 834.4 | 1 burns done, `stageCutoff; insufficientDv; offTargetOrbit` |
+| 4.2 | orbit, no targetOrbit | 0.0 | 190.3, 816.3 | 2 burns done, `stageCutoff; insufficientDv; offTargetOrbit` |
+| 4.25 | orbit, — | 10.3 | 198.3, 799.6 | 3 burns done, `targetOrbit` |
+| 4.3 | orbit, — | 21.8 | 205.8, 784.5 | 3 burns done, `targetOrbit` |
+| 4.35 | orbit, — | 33.4 | 213.3, 769.4 | 3 burns done, `targetOrbit` |
+| 4.4 | orbit, — | 44.4 | 220.5, 755.6 | 3 burns done, `targetOrbit` |
+| 4.45 | orbit, — | 54.4 | 227.3, 743 | 3 burns done, `targetOrbit` |
+| 4.5 | orbit, — | 64.2 | 233.9, 731.3 | 3 burns done, `targetOrbit` |
+| 4.55 | orbit, — | 73.8 | 240.4, 719.9 | 3 burns done, `targetOrbit` |
+| 4.6 | orbit, no targetOrbit | 84.9 | 246.8, 709 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.65 | orbit, no targetOrbit | 93.8 | 253, 698.8 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.7 | orbit, no targetOrbit | 102.3 | 258.9, 689.4 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.75 | orbit, no targetOrbit | 110.5 | 264.7, 680.4 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.8 | orbit, no targetOrbit | 118.5 | 270.4, 671.8 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.85 | orbit, no targetOrbit | 126.1 | 275.8, 663.9 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.9 | orbit, no targetOrbit | 133.2 | 281.1, 656.8 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 4.95 | orbit, no targetOrbit | 140.7 | 286.4, 649.3 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 5 | orbit, — | 147.5 | 291.5, 642.9 | 2 burns done, `targetOrbit` |
+| 5.1 | orbit, — | 161.0 | 301.5, 630 | 2 burns done, `targetOrbit` |
+| 5.2 | orbit, — | 171.4 | 309.4, 620.7 | 2 burns done, `targetOrbit` |
+
+`h2a202/iss/90` alone, `pitchMax` in fine steps:
+
+| value | status, failures | Δv left at the end | SECO: Δv left, apogee km | after SECO |
+|---|---|---|---|---|
+| 35.25 | orbit, no targetOrbit | 11.3 | 185.4, 755.1 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 35.5 | orbit, no targetOrbit | 49.8 | 201.4, 670.2 | 2 burns done, `burnPredictionUnavailable; offTargetOrbit` |
+| 35.75 | orbit, — | 72.7 | 209.4, 615.3 | 2 burns done, `targetOrbit` |
+| 36 | orbit, — | 86.0 | 212.7, 578.5 | 2 burns done, `targetOrbit` |
+| 36.25 | orbit, — | 92.6 | 212.6, 554.2 | 2 burns done, `targetOrbit` |
+| 36.5 | orbit, — | 95.4 | 210.6, 537 | 2 burns done, `targetOrbit` |
+| 36.75 | orbit, — | 94.3 | 206.7, 526.9 | 2 burns done, `targetOrbit` |
+| 37 | orbit, — | 91.4 | 201.9, 520.2 | 2 burns done, `targetOrbit` |
+| 37.5 | orbit, — | 82.8 | 190.9, 511.7 | 2 burns done, `targetOrbit` |
+
+**Reading the scan.** `maxTurnRate` does not bind at 0.24 and above (every row's Δv left as at the base); `pitchMin` and `loftAltitude` never regain the row and from −10 and 25 km on cost it more. Two parameters regain it, each in a band with a failure on both sides: the kick from 4.25° to 4.55° (three burns after SECO, as before group (e)), then 4.6° to 4.95° fail by `evt.burnPredictionUnavailable` with 85 to 141 m/s aboard (the planner's forecast of the third burn, not a shortage), then two burns from 5°; the ceiling from 35.75° (two burns), with 35.25° and 35.5° failing the same way, and every value tried up to 45° passing, the margin highest near 36.5° (95.4 m/s).
+
+**Side by side**, the first values that leave the row a margin I take as enough: at least the 29.9 m/s it had before group (e), and the scan's next value either side also passing.
+
+| | `kickAngle` 4.35 | `pitchMax` 36 |
+|---|---|---|
+| `iss/90`, Δv left | 33.4 m/s | 86.0 m/s |
+| the next value either side | 4.3: 21.8, 4.4: 44.4 (both pass) | 35.75: 72.7, 36.25: 92.6 (both pass) |
+| how far the nearest failure stands | 0.15° below (4.2: tanks dry), 0.25° above (4.6: forecast unavailable) | 0.5° below (35.5: forecast unavailable); none above up to 45° |
+| the other 11 rows | all move, +20.6 to +25.0 m/s | 10 within 3 m/s; `leo/90` −25.1 (325.8 → 300.7) |
+
+(the other rows at 4.3 and 4.4, and at 35.75 and 36.25: +17.7 to +28.5 and −31.4 to +3.4 m/s; `adjust/out/h2-cand-*.json`)
+
+**Chosen: `pitchMax` 36.** It moves the other rows least (the closed loop's ceiling binds where the second stage asks for more than 35°, which is mostly the heavy rows `leo/90` and `iss/90`; the kick changes every row's whole ascent), it leaves the row the larger margin and the farther failure, and no realism is claimed for either value. 35.75° is nearer today's but has a failing value 0.25° under it. **The cause in one clause:** with the kick turned from the plumb line and ended in its own frame (group (e)), the second stage cut off on an apogee 111 km higher with 49 m/s less; with the ceiling a degree higher it cuts off at T+915.3 s on 579 km with 212.7 m/s, and two burns (no trim) reach the target. Two parameters were not needed.
+
+**At the commit**, `-t "h2a202 →"`: 12 of 12 pass. `iss/90` 86.0 m/s; the smallest margin among the other rows 325.8 (`leo/90`) before, 300.7 (`leo/90`) after. The case `a retrograde apsis trim moves the apsis it was aimed at` (which flies `h2a202/iss/90`) passes.
+
+**The six-DOF** (H-IIA has no `guidanceDefaultsSixDof`, so it flies 36° too): the twelve rows `tests/sixdof-fleet/ariane64-h2a202-protonm-starship.test.ts` flies for it, flown by `flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 })` at the base and with 36°: 12 of 12 in orbit with no acceptance failure at both (table above); `iss/90` 53.3 → 73.1 m/s, `leo/90` 283.4 → 260.1, the rest within 2.5 m/s. No override needed.
+
+### Angara-A5: `kickAngle` 3.5 → 3.1
+
+**At the base**, `-t "angaraa5 →"`: 4 of 5 pass; `sso/25` fails (`status failed`, `no evt.targetOrbit`): the strap-ons separate at 44.6 km and 5.5° (group (g) measured 46.1 km and 6.6° on its commit), the stack tops out at 91 km and is abandoned in the air at T+564.4 s. The other rows' smallest margin is `gto/90`, 1,711.0 m/s.
+
+| row | base: status, failures, Δv left | commit: status, failures, Δv left | change | six-DOF base | six-DOF commit |
+|---|---|---|---|---|---|
+| `angaraa5/leo/25` | orbit, —, 3482.8 | orbit, —, 3458.4 | -24.4 | orbit, —, 3506.9 | orbit, —, 3506.9 |
+| `angaraa5/sso/25` | failed, status failed; no targetOrbit, 5297.9 | orbit, —, 3059.4 | -2238.5 | orbit, —, 3098.4 | orbit, —, 3098.4 |
+| `angaraa5/gto/25` | orbit, —, 3458.0 | orbit, —, 3455.4 | -2.6 | orbit, —, 3306.2 | orbit, —, 3306.2 |
+| `angaraa5/gto/50` | orbit, —, 2637.3 | orbit, —, 2636.0 | -1.3 | orbit, —, 2642.4 | orbit, —, 2642.4 |
+| `angaraa5/gto/90` | orbit, —, 1711.0 | orbit, —, 1708.7 | -2.3 | orbit, —, 1755.3 | orbit, —, 1755.3 |
+
+**The scan** (Angara-A5 sets `kickAngle` 3.5, `maxTurnRate` 0.3, `pitchMax` 25, `loftAltitude` 150 km; `pitchMin` the library's −15):
+
+**`kickAngle`**, every row:
+
+| value | `angaraa5/sso/25`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 2.5 | orbit, —, 2902.3 | none | gto/90 1643.9 | leo/25 -166.7 |
+| 2.8 | orbit, —, 2971.5 | none | gto/90 1635.1 | gto/90 -75.9 |
+| 3 | orbit, —, 3026.6 | none | gto/90 1657.2 | gto/90 -53.8 |
+| 3.1 | orbit, —, 3059.4 | none | gto/90 1708.7 | leo/25 -24.4 |
+| 3.2 | orbit, insertion at T+1904 s, limit 1900 s, 2458.1 | none | gto/90 1715.6 | leo/25 +26.4 |
+| 3.3 | orbit, —, 3045.0 | none | gto/90 1718.7 | leo/25 +76.4 |
+| 3.4 | orbit, insertion at T+2038 s, limit 1900 s, 2169.8 | none | gto/90 1718.3 | leo/25 +80.0 |
+| 3.6 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 8173.5 | none | gto/90 1686.6 | leo/25 -675.1 |
+| 3.7 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 8867.1 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit) | gto/90 1629.1 | leo/25 +4050.5 |
+| 3.8 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 9503.9 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/90 (status failed; no targetOrbit) | gto/50 2661.8 | gto/90 +5205.9 |
+| 4 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 10133.5 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/50 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/90 (vehicleLost; structuralFailure; status failed; no targetOrbit) | gto/25 3760.2 | gto/90 +7878.5 |
+
+**`maxTurnRate`**, every row:
+
+| value | `angaraa5/sso/25`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 0.2 | orbit, —, 2695.8 | none | gto/90 1638.5 | leo/25 -246.8 |
+| 0.22 | orbit, —, 2779.9 | none | gto/90 1669.3 | leo/25 -217.0 |
+| 0.24 | orbit, —, 2891.3 | none | gto/90 1667.0 | leo/25 -181.4 |
+| 0.26 | orbit, —, 2976.8 | none | gto/90 1639.7 | gto/90 -71.3 |
+| 0.28 | orbit, —, 3064.9 | none | gto/90 1715.5 | gto/90 +4.5 |
+| 0.29 | orbit, —, 3085.4 | none | gto/90 1720.1 | leo/25 +85.9 |
+| 0.31 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 8600.3 | leo/25 (status failed; no targetOrbit) | gto/90 1655.4 | leo/25 +2239.6 |
+| 0.32 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 9551.6 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/90 (vehicleLost; structuralFailure; status failed; no targetOrbit) | gto/50 2708.6 | gto/90 +5833.9 |
+| 0.34 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 10344.4 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/50 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/90 (vehicleLost; structuralFailure; status failed; no targetOrbit) | — | gto/90 +8453.2 |
+| 0.36 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 10725.3 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/50 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/90 (vehicleLost; structuralFailure; status failed; no targetOrbit) | — | gto/90 +9160.1 |
+| 0.4 | failed, vehicleLost; structuralFailure; status failed; no targetOrbit, 11114.9 | leo/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/25 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/50 (vehicleLost; structuralFailure; status failed; no targetOrbit), gto/90 (vehicleLost; structuralFailure; status failed; no targetOrbit) | — | gto/25 +9819.2 |
+
+**`pitchMax`**, every row:
+
+| value | `angaraa5/sso/25`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 15 | failed, status failed; no targetOrbit, 6472.9 | leo/25 (status failed; no targetOrbit), gto/25 (status failed; no targetOrbit), gto/50 (status failed; no targetOrbit), gto/90 (status failed; no targetOrbit) | — | gto/90 +4192.3 |
+| 18 | failed, status failed; no targetOrbit, 6365.9 | leo/25 (status failed; no targetOrbit), gto/90 (status failed; no targetOrbit) | gto/50 2882.4 | gto/90 +2501.6 |
+| 20 | failed, status failed; no targetOrbit, 6280.6 | leo/25 (status failed; no targetOrbit) | gto/90 1788.4 | leo/25 +717.4 |
+| 22 | failed, status failed; no targetOrbit, 5869.6 | none | gto/90 1705.3 | leo/25 -729.3 |
+| 24 | failed, status failed; no targetOrbit, 5512.3 | none | gto/90 1730.9 | leo/25 -34.6 |
+| 26 | failed, status failed; no targetOrbit, 5033.7 | none | gto/90 1692.4 | gto/25 -159.6 |
+| 28 | failed, status failed; no targetOrbit, 3723.3 | none | gto/90 1613.9 | gto/25 -416.3 |
+| 30 | failed, status failed; no targetOrbit, 3413.2 | none | gto/90 1642.8 | gto/50 -486.7 |
+| 35 | failed, status failed; no targetOrbit, 3083.7 | none | gto/90 1167.3 | gto/90 -543.7 |
+| 40 | failed, status failed; no targetOrbit, 3080.0 | leo/25 (no targetOrbit), gto/90 (status failed; no targetOrbit) | gto/50 2602.6 | gto/90 +2021.4 |
+| 45 | failed, status failed; no targetOrbit, 3137.7 | none | gto/90 1300.9 | leo/25 -761.5 |
+| 50 | failed, status failed; no targetOrbit, 3174.0 | none | gto/90 1040.7 | leo/25 -1056.8 |
+| 60 | failed, status failed; no targetOrbit, 3230.5 | leo/25 (status failed; no targetOrbit) | gto/90 629.1 | gto/90 -1081.9 |
+
+**`pitchMin`**, every row:
+
+| value | `angaraa5/sso/25`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| -25 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1691.9 | gto/25 -21.4 |
+| -20 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1705.2 | gto/25 -14.3 |
+| -10 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1712.9 | gto/25 +19.7 |
+| -5 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1675.6 | gto/25 +47.2 |
+| 0 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1681.0 | gto/25 +85.2 |
+| 5 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1678.9 | gto/50 +144.2 |
+| 10 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1674.1 | gto/25 -374.6 |
+
+**`loftAltitude`**, every row:
+
+| value | `angaraa5/sso/25`: status, failures, Δv left | other rows failing | smallest other margin | largest other move |
+|---|---|---|---|---|
+| 50000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | leo/25 +0.0 |
+| 100000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | leo/25 +0.0 |
+| 120000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | leo/25 +0.0 |
+| 140000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | leo/25 +0.0 |
+| 145000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | leo/25 +0.0 |
+| 155000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | leo/25 +0.0 |
+| 160000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | gto/50 -0.1 |
+| 180000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.0 | gto/50 -0.1 |
+| 200000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.1 | gto/25 -0.8 |
+| 250000 | failed, status failed; no targetOrbit, 5297.9 | none | gto/90 1711.4 | gto/25 -0.9 |
+
+The two parameters that regain the row, in fine steps on the row alone (the URM-2's cut-off is at T+761.3 s whatever the value; at it the flight either coasts to apoapsis and Briz-M circularises there, when the apoapsis is within 3 km of the insertion apoapsis, about 197 km here (`onCoreBurnout`, `sim/staging.ts`), or Briz-M burns on from the cut-off, a slow kick stage that reaches its insertion late):
+
+`angaraa5/sso/25` alone, `kickAngle` in fine steps:
+
+| value | status, failures | Δv left | insertion (s) | URM-2's cut-off: apoapsis km, then | strap-ons' sep. γ ° |
+|---|---|---|---|---|---|
+| 2.5 | orbit, — | 2902.3 | 761.3 | 312.4, coast to apoapsis | 15.85 |
+| 2.55 | orbit, — | 2910.9 | 761.3 | 311.6, coast to apoapsis | 15.79 |
+| 2.6 | orbit, — | 2919.3 | 761.3 | 311.1, coast to apoapsis | 15.73 |
+| 2.65 | orbit, — | 2928.1 | 761.3 | 310.1, coast to apoapsis | 15.65 |
+| 2.7 | orbit, — | 2940.3 | 761.3 | 307, coast to apoapsis | 15.56 |
+| 2.75 | orbit, — | 2955.0 | 761.3 | 302.1, coast to apoapsis | 15.46 |
+| 2.8 | orbit, — | 2971.5 | 761.3 | 295.6, coast to apoapsis | 15.35 |
+| 2.85 | orbit, — | 2989.5 | 761.3 | 287.4, coast to apoapsis | 15.22 |
+| 2.9 | orbit, — | 3008.0 | 761.3 | 277.9, coast to apoapsis | 15.07 |
+| 2.95 | orbit, — | 3027.4 | 761.3 | 266.3, coast to apoapsis | 14.89 |
+| 3 | orbit, — | 3026.6 | 761.3 | 252.8, coast to apoapsis | 14.68 |
+| 3.05 | orbit, — | 3044.6 | 761.3 | 237.5, coast to apoapsis | 14.42 |
+| 3.1 | orbit, — | 3059.4 | 761.3 | 220.8, coast to apoapsis | 14.11 |
+| 3.15 | orbit, — | 3065.3 | 761.3 | 203.2, coast to apoapsis | 13.75 |
+| 3.2 | orbit, insertion at T+1904 s, limit 1900 s | 2458.1 | 1904 | 196.7, Briz-M flies on | 13.32 |
+| 3.25 | orbit, — | 3059.1 | 761.3 | 198.5, coast to apoapsis | 12.8 |
+| 3.3 | orbit, — | 3045.0 | 761.3 | 197.8, coast to apoapsis | 12.14 |
+| 3.35 | orbit, — | 3087.5 | 1462 | 181.3, Briz-M flies on | 11.27 |
+| 3.4 | orbit, insertion at T+2038 s, limit 1900 s | 2169.8 | 2038.2 | 142.4, Briz-M flies on | 10.02 |
+| 3.45 | failed, status failed; no targetOrbit | 3607.3 | — | 81.7, Briz-M flies on | 7.91 |
+
+`angaraa5/sso/25` alone, `maxTurnRate` in fine steps:
+
+| value | status, failures | Δv left | insertion (s) | URM-2's cut-off: apoapsis km, then | strap-ons' sep. γ ° |
+|---|---|---|---|---|---|
+| 0.25 | orbit, — | 2924.2 | 761.3 | 312.3, coast to apoapsis | 15.73 |
+| 0.255 | orbit, — | 2946.4 | 761.3 | 306.7, coast to apoapsis | 15.56 |
+| 0.26 | orbit, — | 2976.8 | 761.3 | 294.7, coast to apoapsis | 15.35 |
+| 0.265 | orbit, — | 3010.2 | 761.3 | 278.1, coast to apoapsis | 15.08 |
+| 0.27 | orbit, — | 3024.8 | 761.3 | 255.4, coast to apoapsis | 14.73 |
+| 0.275 | orbit, — | 3055.3 | 761.3 | 227, coast to apoapsis | 14.24 |
+| 0.28 | orbit, — | 3064.9 | 761.3 | 197.8, coast to apoapsis | 13.61 |
+| 0.285 | orbit, — | 3058.5 | 761.3 | 198.6, coast to apoapsis | 12.76 |
+| 0.29 | orbit, — | 3085.4 | 1471.2 | 189.2, Briz-M flies on | 11.52 |
+| 0.2925 | orbit, — | 2663.9 | 1824.4 | 160.9, Briz-M flies on | 10.63 |
+| 0.295 | orbit, insertion at T+2090 s, limit 1900 s | 1992.0 | 2090.5 | 122.4, Briz-M flies on | 9.35 |
+| 0.2975 | failed, status failed; no targetOrbit | 3718.1 | — | 67.4, Briz-M flies on | 7.38 |
+
+**Reading the scan.** `loftAltitude` changes nothing (every row's figures as at the base, 50 to 250 km), `pitchMin` nothing on the row, and `pitchMax` raises the path after the strap-ons (the row's peak 91 → 456 km) without bringing the strap-ons' separation off 44.6 km and 5.5°: the row is abandoned at every value from 15° to 60°, and other rows fail below 22° and at 40° and 60°. Two parameters regain it, both by turning the stack over less in the strap-on phase: the kick at or below 3.3°, and the turn rate at or below 0.2925°/s. Near the coast test's line the row passes or fails by which branch the cut-off takes and by a few seconds of the 1,900 s insertion clock (3.2°: 1,904 s; 3.4°: 2,038 s; 3.25° and 3.3° coast and pass, 3.35° burns on and passes): there a pass is an accident of the step. Below it the row coasts every time, the cut-off apoapsis rising about 15 km per 0.05°.
+
+**Side by side**, the first values that leave the row a margin I take as enough: the URM-2 cut off on the coast branch at least 20 km over the coast test's line (about 197 km), and the next scan value either side passing on the same branch.
+
+| | `kickAngle` 3.1 | `maxTurnRate` 0.275 |
+|---|---|---|
+| `sso/25`: Δv left; the cut-off apoapsis | 3,059.4 m/s; 220.8 km | 3,055.3 m/s; 227.0 km |
+| the next value either side | 3.05 (237.5 km) and 3.15 (203.2 km): coast, pass | 0.27 (255.4 km) and 0.28 (197.8 km): coast, pass |
+| the nearest failure | 3.2° (0.1° above): insertion 4 s late | 0.295 (0.02 above): insertion 190 s late |
+| the other point-mass rows | `leo/25` −24.4, the three `gto` −1.3 to −2.6 m/s | `leo/25` −15.4, the three `gto` −1.3 to −2.6 m/s |
+| the six-DOF | unchanged: it flies its own `kickAngle` 8 (`guidanceDefaultsSixDof`) | moved: its turn rate is `guidanceDefaults`' (not flown) |
+
+**Chosen: `kickAngle` 3.1.** In the point mass the two move the other rows nearly alike (`leo/25` 9 m/s apart, of 3,460); the kick leaves every six-DOF row as it was by construction (measured: the five rows' event lists and Δv left identical), where the turn rate would move all five; and it is the parameter W-L already adjusted for this launcher. 3.15° is nearer today's but its cut-off is 6 km over the line with a failing value 0.05° above it. **The cause in one clause:** the nozzle law gives the core, held at 30 % beside its strap-ons, less thrust in the low air (group (g)), the gravity turn followed it down to a 5.5° separation, and a kick 0.4° smaller turns the stack over that much later: the strap-ons separate at 14.1° (the base's flight before (g): 12.7°) and the URM-2 cuts off on an apogee of 221 km. Two parameters were not needed. The other side of today's value is nearer its edge too: `leo/25` broke up from 3.7° (group (b)'s edge was 4.5°), so 3.1° is also 0.6° under the break-up where 3.5° was 0.2°.
+
+**At the commit**, `-t "angaraa5 →"`: 5 of 5 pass. `sso/25` 3,059.4 m/s, insertion T+761.3 s, `evt.targetOrbit` T+4,441.1 s; the smallest margin among the other rows `gto/90` 1,711.0 before, 1,708.7 after.
+
+**The six-DOF**, the five rows `tests/sixdof-fleet/h3-atlasv551-angaraa5-pslvxl.test.ts` flies for it, at the base and at the commit: 5 of 5 in orbit with no failure at both, every event list and Δv left identical (it flies `kickAngle` 8).
+
+### No other launcher moves: the probe
+
+`tests/fixtures/astro/evidence/wl-time/flights.test.ts.txt`, `WL_ROUNDS=1 WL_PARTS=fleet,placement,lessons,apollo`, in two scratch worktrees (`adjust/wt-base` at `9f1d9500`, `adjust/wt-tree` the same with this commit's `vehicles.ts`), base then tree; `adjust/probe-base.json`, `adjust/probe-tree.json`. **24 of 27 hashes the same; the three that move are the two launchers' rows**, and the placement, lesson and Apollo parts are equal in every figure but the times.
+- `h2a202/leo/50`: SECO 0.02 s earlier, `evt.targetOrbit` T+3,530.5 → 3,531.4 s, the physical apsides within 1.4 m, Δv left +0.2 m/s; the same five debris pieces, impact points within 0.005°.
+- `angaraa5/leo/25`: accepted at both; `evt.targetOrbit` T+3,952.6 → 3,984.8 s, apsides 496.3 × 503.4 → 496.0 × 503.6 km, node 137.4° → 135.2°, Δv left −24.4 m/s, max-Q 25.4 → 24.0 kPa; the same eight pieces, the strap-ons' impact about 2.6° east.
+- `angaraa5/leo/50` (excluded, failed at both): at the base it breaks up at T+188.7 s (`evt.structuralFailure`, q 46 kPa, before its strap-ons separate); at the commit **it no longer breaks up**: the strap-ons separate, the core cuts off at T+330.7 s, and the flight ends failed at T+782.9 s (`status failed`, `no evt.targetOrbit`), eight debris pieces where there were none. No NaN, and no break-up that was not there.
+
+### Where else the launchers are flown
+
+At the commit, one run, 24 files, `--maxWorkers=1`: `watch-missions-flights-g` (Angara-A5's first flight) and `-z` (H-IIA's Hayabusa2), `watch-missions`, `historical-vehicles`, `ascent`, `mission` (the autotune), `design-warnings`, `build-catalogue-matrix`, `fx3-catalogue-load`, `satellite-catalogue`, `panel-historical`, `range-safety`, `fairing-rule`, `exhaust-trails`, `d06-satellite-spec`, `data-consistency`, `design-budget`, `design-build-tour`, `design-remix`, `design-stage-table`, `parts`, `i18n`, `rigid-flex-golden`, `d01-vehicles-identity`. **6,708 cases: 6,697 pass, 11 fail, every one in the known-failing file with its first error line**; no case that passed at the base fails. The lessons' bank names Angara-A5 only as a picture (`b-vehicle-similar`); it flies neither launcher. `tests/panel-verdict.test.ts`: 18 of 19 at the commit against 17 at the base: `never fails a row the acceptance suite flies` passes (at the base it named `angaraa5/sso/25`, "the probe says it does not reach orbit"); the corridor case fails as listed.
+
+### The rest
+
+`npm run typecheck` exit 0; `node --test tests/verification/*.test.mjs` 127 of 127; `npm run build` exit 0 and `node scripts/bundle-budget.mjs` red exactly as the base built the same hour (`precache code` 11,356.8 kB, 44.8 kB over; `other chunks` +42.3 kB; the initial load 3,938.2 kB): no size moves.
+
+**Sizes:** `src/data/vehicles.ts` +16 −5 (two values and their comments); this section; the fragment's line.
+
+**Runs:** the scratch probe 26 times in the point mass (5 and 12 rows at the base, 5 coarse scans each, 2 fine scans each, 2 candidate sets each, 5 and 12 rows at the commit), 5 times in the six-DOF (each launcher's rows at the base and at the chosen value, and one timing flight: 35 six-DOF flights); `fleet-defaults` filtered to each launcher at the base and the commit (4 runs) and to the trim case (1); `panel-verdict` at the base and the commit; the W-L probe twice; the 24 files once; typecheck, the verification tests, two builds.
+
+**Not run and not checked:** `npm test`, the whole of `fleet-defaults`, `d01-fleet-fingerprint`, `tests/heavy/`, `tests/sixdof-fleet/` as files (their rows flown by the scratch test instead, the six-DOF wind case not), the browser, `tests/validation/*`. The two adjustments are not checked against other launch dates or payloads than the grid's; the `evt.burnPredictionUnavailable` band that bounds both H-IIA candidates (a forecast the planner could not make, with 11 to 141 m/s aboard) is a finding, not looked into.
