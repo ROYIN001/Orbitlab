@@ -2564,7 +2564,136 @@ On `claude/s20-wl` the implementer's commit `6e78725d` (middle tier), cherry-pic
 
 **The two fixes are accepted.** The expected-to-move list's row for `tests/design-warnings.test.ts` is brought up to date. The hand-off run is CI's on the head this is pushed with: the two cases are expected to leave shard 3's failing list, and nothing else to change but time-outs.
 
+**The hand-off run:** CI's run [48661506302](https://github.com/ROYIN001/Orbitlab/actions/runs/48661506302) on `be1f8123`. `typecheck` green; `build` red at the budget step only (`precache code` 11,354.2 kB, 42.2 kB over its ceiling: 0.3 kB more than before the fixes, as measured). **All three shards finished:** 425 files, 46 fail; 11,393 cases, 121 fail.
+- Shard 1 (939 s): 15 files and 34 cases fail, the 34 of the runs on `7ecef964` and `2aae189f`.
+- Shard 2 (625 s): 19 files and 58 cases fail, the 58 of the run on `2aae189f`.
+- Shard 3 (1,722 s, its job 29 of its 30 minutes): 12 files and 29 cases fail. **`design-warnings`' two cases have left the list, as expected**, and the file passes. Against the run on `481eccc1`, four time-outs of the slow list are back (`ascent`'s Soyuz crew ship, `explore`'s, `fleet-defaults`' two 300 s cases), the four that passed on that run's faster runner; no assertion is new.
+
+No file is outside the lists. The two fixes stand as ruled.
+
 Carried forward:
 - **For Task 3's reviewer:** ruling 4.
 - **For Task 4's table [owner signs]:** ruling 6.
 - **For the D-38 table:** ruling 7.
+
+## Task 3, "Then", item 2: a second menu measured, every model kept
+
+*Measured by the same measurement seat (large tier) from 2026-12-10, 21:20 UTC, to 2026-12-11, 01:54 UTC, at `fd9ff09b`, in scratch worktrees with their own installed modules; nothing committed, no tracked file changed, no test, fixture, bound or timeout edited; `npm test`, the heavy and fleet suites and the journeys not run, `tests/validation/*` not opened. The seat chose nothing. One command at a time; every timed run waited for a one-minute load under 0.5 and exited 0. The container restarted once during the timing (23:52 UTC); the session it cut, D2, was made again from its start. The seat handed back before its chain of timing scripts ended; the chain went on alone and was cut in its last session (D1b, at its third run) when the seat ended. The orchestrating session ran that session's remaining runs (D1c) and one more (D6) itself with the seat's scripts, one run at a time on the quiet machine, 01:54 to 02:20 UTC. This section is written by the orchestrating session, which made every ratio below from the raw files. The switch as measured is kept in `tests/fixtures/astro/evidence/wl-speed/` (a diff against `fd9ff09b`; it is a measuring instrument, not a proposal for the code).*
+
+### Where the time is once the first menu's F8, Dg2 and Da1 are on
+
+A CPU profile of six point-mass flights and one six-DOF flight, the samples classed by the site that asked and by the leaf (shares of the flight's own time, %):
+
+| Flight | The vehicle's own step (of which NRLMSISE-00; the field) | The debris, point mass | The forecasts |
+|---|---|---|---|
+| `ariane64/gto/50` | 43.9 (16.5; 4.5) | 13.9 | the raise burn's apex 38.5; the judged apsides 2.4 |
+| `falcon9/leo/50` | 64.2 (21.6; 5.8) | 14.2 | the shots 15.8; the apsides 2.5 |
+| `pslvxl/sso/50` | 58.5 (19.6; 5.9) | 31.0 | the shots 7.9; the apsides 1.2 |
+| `soyuz21b/leo/50` | 70.6 (27.4; 7.7) | 23.9 | the shots 3.6; the apsides 0.8 |
+| lesson A1 | 42.5 (12.5; 4.2) | 7.9 | the apex 45.6; the apsides 4.0 |
+| placement `f9-leo` | 70.4 (21.8; 8.3) | 10.5 | the shots 15.7; the apsides 2.2 |
+| six-DOF `falcon9/leo/50` | 83.5 (5.4; 1.2), the actuator allocation alone 41.8 | rigid pieces 14.7; point mass 1.5 | 0.1 |
+
+The rest of the vehicle's step (19 to 32 % of a point-mass flight) is the simulation's own code, spread thin: the orchestrating session looked into it and found no single thing (`stepFlight` at most 6 %, then `stepOnce`, the guidance, the vector helpers, the nozzle). With nothing on, the raise burn's apex is 51.7 % of `ariane64/gto/50` and 65.2 % of lesson A1: `BurnSequencer.apexOf` asks `nextApsis` at every step once the conic is within 5 % of a transfer's apogee, 81 asks of about 1,870 steps each on `ariane64/gto/50`. It is the only forecast asked at every step of a phase. **The six-DOF's time is the rigid model's own:** at the base commit `allocate` of `src/physics/rigid/actuators.ts` is 35.6 % of `falcon9/leo/50` and that file's anonymous functions 14.0 %, together 49.6 % (26.2 and 15.6 % in the row above), and no leaf of W-L's models is in the base's profile at all.
+
+### The variants
+
+Each sits behind the first menu's switch and is exact when off (27 of 27 hashes and 3,408 of 3,408 values shown again each time the switch module changed). None lowers a model: the field stays 20 × 20 and the air NRLMSISE-00 at every site.
+
+- **G. The forecasts' ground check by the sphere first.** A forecast's step is above the ground when its radius is beyond the ellipsoid's equatorial radius, and only otherwise asks the ellipsoidal height. Exact by construction.
+- **Q. The raise burn's apex asked when it can matter.** `apexOf` keeps, per burn, the apex of its last ask and the conic's apoapsis then, and asks the field again only when the conic's apoapsis has moved by half the distance from that apex to the line the caller compares it with; between asks it returns the kept apex moved by the conic's change. The asks fall from 81 to 10 on `ariane64/gto/50`, 39 to 8 on `protonm/gto/50`, 31 to 7 on `soyuz21b/gto/50`, 61 to 8 on lesson A1.
+- **S20, S30, S60. The forecasts' default step** 20, 30 or 60 s in place of 10 s (fourth-order Runge–Kutta, the guard at 60 s as today).
+- **Sa. The forecasts' step by where the orbit is:** the step times max(1, (r / (R + 200 km))^1.5), at most 600 s; an apsis is refined at the step its sample was taken with. With S30 the product.
+- **Va1. The vehicle's NRLMSISE-00 once per step,** as Da1 is for the debris: at or above 86 km the density is asked at the step's start and held over its stages, in the point mass's powered step and coasts, `stepOrbit`, and over one vehicle step of the six-DOF.
+- **Dz. The point-mass piece's sub-step above the air:** 8 s where a sub-step starts above 150 km, in place of 2 s.
+- **Dr, Dr100. The six-DOF's rigid pieces stepped four times coarser** where a step starts above 150 km (100 km).
+- **K1** = G, Q. **K2** = G, Q, S30, Sa, Da1, Va1. **K3** = K2, Dz, Dr; **K3b** = K2, Dz, Dr100. **K4** = K3 with the first menu's F8 and Dg2 (the forecasts on 8 × 8, the debris on 2 × 2).
+
+**Made, and found to be no option:** Dz thins only the vehicle steps longer than 2 s, and gains nothing. Dr and Dr100 thin nothing at all: in a six-DOF ascent a piece is stepped on the vehicle's own 0.01 s step, so a coarser step for it would be a change of the debris tracker, not of a switch. Dr never engages on `falcon9/leo/50` at 150 km; on `vegac/sso/50` it takes 44,650 coarser steps and every piece's outcome and impact point stay the same.
+
+### How far the answers move
+
+The probe once per variant against the head's (the orchestrating session's comparer), the lessons graded by their own graders. The end apsides are over the 25 rows in orbit at both.
+
+| Variant | Hashes moved, of 27 | Largest end-apsis change (row) | Median end-apsis change, osculating perigee, apogee; physical perigee, apogee (m) | Debris's impact points: median, 95th percentile, largest | Lessons and placement flights, largest apsis | Apollo 11's entry interface: time; state apart |
+|---|---|---|---|---|---|---|
+| G | 0 | 0 | 0 | none moves | 0 | 0 |
+| Q | 0 | 0 | 0 | none | 0 | 0 |
+| S20 | 21 | 0.47 m (`electron/leo/50`) | 0.0001, 0.0002; 0.002, 0.003 | none | under 0.1 m | 0 |
+| S30 | 21 | 0.86 m (`longmarch3be/leo/50`) | 0.002, 0.001; 0.015, 0.015 | none | 1.6 m (lesson R1's wrong answer) | 0 |
+| S60 | 21 | 7.7 m (`soyuz21b/leo/50`) | 2.5, 1.8; 2.0, 2.4 | none | 6.6 m | 0 |
+| Sa | 21 | 3.9 mm (`soyuz21b/gto/50`) | under 0.0003 | none | 0 | 0 |
+| Va1 | 26 | 1.94 m (`protonm/gto/50`, apogee) | 0.057, 0.004; 0.016, 0.092 | 0 m, 0.1 m, under 5 m | 1.6 m | +0.129 s; 572 m and 0.78 m/s |
+| Dz | 0 | 0 | 0 | at most 0.27 mm | 0 | 0 |
+| Dr, Dr100 | 0 | 0 | 0 | none | 0 | 0 |
+| **K2**, K3, K3b | 26 | **1.58 m** (`protonm/gto/50`, apogee) | 0.17, 0.013; 0.035, 0.13 | 0.2 m, 29 m, 0.28 km (`angaraa5/leo/25`, URM-2: Da1's) | 1.6 m | +0.129 s; 572 m and 0.78 m/s (Va1's) |
+| K4 | 26 | 40.6 m (`protonm/gto/50`, apogee) | 1.8, 10.4; 7.5, 3.8 | 8.7 m, 85 m, 0.99 km | 17.8 m | −0.009 s; 63 m |
+
+**No row changes its status, its verdict or its event set in any variant; the gate's 21 rows are the same in every one; every lesson keeps the head's verdict.** No debris piece changes its outcome except under K4, where Dg2 lets `soyuz21a/leo/50`'s boosters touch the ground within the flight, as in the first menu. Apollo 11 keeps its 64 events and its entry interface's speed and angle (11,032 m/s, −6.48°) in every variant; under Va1 its entry interface comes 0.129 s later, the only event moved by more than 0.04 s. The other figures of K2: the node and the inclination by at most 3.3e-6°, the Δv left by 0.0002 m/s, the end time by 0.06 s. The six-DOF flights under Va1, K2, K3b and K4 keep their status and have no acceptance failure; `falcon9/leo/50` ends at 3,251.360 s as at the head (3,251.551 s under K4).
+
+**Q is exact on every recorded flight and not by construction:** between asks it trusts the conic for the apex's change, so a flight can be made on which a cut-off moves by a step. G is exact by construction.
+
+### The fleet's gain
+
+The fleet part, three rounds; a variant's median over the mean of the two reference medians flown before and after it (smaller is faster).
+
+| Session | Variant | Fleet time / reference | The two references (s) |
+|---|---|---|---|
+| D1 | G | 0.965 | 35.1, 36.9 |
+| D1 | Q | 0.948 | 36.9, 38.4 |
+| D1 | Sa | 0.820 | 38.4, 47.6 (more than 10 % apart) |
+| D1b, D1c | Sa | 0.964 | 34.7, 34.2 (the second flown five minutes after, at the next session's start) |
+| D1 | S30 | 0.872 | 47.6, 38.5 (more than 10 % apart) |
+| D1c | S30 | 0.817 | 34.2, 35.0 |
+| D1 | S60 | 0.739 | 38.5, 36.7 |
+| D1 | Va1 | 0.983 | 36.7, 31.4 (more than 10 % apart) |
+| D1c | Va1 | 0.926 | 35.0, 34.5 |
+| D1 | Dz | 1.035 | 31.4, 29.2 |
+| D2 | **K1** | **0.909** | 31.6, 32.2 |
+| D2 | **K2** | **0.508** | 32.2, 34.0 |
+| D2 | K3 | 0.515 | 34.0, 33.4 |
+| D2 | **K4** | **0.359** | 33.4, 34.6 |
+
+The machine's own speed moved during D1 (its reference took 29 to 48 s), so the three single options whose references differ by more than a tenth were timed again, and the second reading is the one to take: Sa 0.964, S30 0.817, Va1 0.926. D2's references are within 6 % of each other. The single options' second readings and Da1's 0.850 of the first menu multiply to 0.56, beside K2's measured 0.508.
+
+### Against the base commit, the same hour
+
+The base's tree flown first and last in each session (D2, D3) or first in each cycle (D4, D4v); the browser worker on a build of each tree with the options fixed in it (D5).
+
+| Measure | Base | The head | K1 | K2 | K4 | Against |
+|---|---|---|---|---|---|---|
+| **The fleet's flying time** (median of three rounds) | 2.04, 2.45 s | ×14.1 to ×15.4 | ×12.9 | **×7.5** | **×5.4** | ×3 |
+| Placement `f9-leo`, engine out, `soyuz-iss` | 0.04, 0.04, 0.08 s | ×17 to 18, ×18 to 19, ×9 to 10 | ×17.8, ×17.4, ×9.2 | ×10.2, ×9.7, ×6.1 | ×5.9, ×6.8, ×4.6 | ×3 |
+| Lessons B1, A1, P1 | 0.06, 0.05, 0.18 s | ×15 to 16, ×37 to 41, ×12 to 14 | ×14.5, ×13.8, ×12.1 | ×8.9, ×5.8, ×6.0 | ×5.3, ×4.5, ×4.6 | ×3 |
+| Apollo 11 | 3.17, 3.43 s | ×3.3 to ×3.5 | ×3.3 | ×4.5 (see below) | ×1.9 | ×3 |
+| **The browser worker** (`f9-leo`, engine out, `soyuz-iss`, `pslvxl/sso/50`; median of three) | 0.24, 0.25, 0.33, 0.46 s | ×5.0 to 5.2, ×4.9 to 5.1, ×4.3 to 4.7, ×5.4 to 5.7 | ×5.1, ×4.9, ×4.2, ×5.4 | **×3.39, ×3.33, ×3.05, ×3.87** | **×2.77, ×2.72, ×2.60, ×2.82** | ×3 |
+| **Six-DOF `falcon9/leo/50`** (five cycles: the median, the range) | 60.6 to 64.6 s | ×1.46 (×1.39 to ×1.51) | not timed | **×1.31** (×1.26 to ×1.39); K3b ×1.32 (×1.29 to ×1.35) | **×1.26** (×1.19 to ×1.39) | ×1.29 |
+| Six-DOF `vegac/sso/50` (three cycles) | 40.4 to 41.8 s | ×1.68 (×1.67 to ×1.69) | not timed | ×1.36 (×1.36 to ×1.49); K3 ×1.39 (×1.31 to ×1.49) | not timed | ×1.29 |
+
+Every worker run is `ok` with no console error. K1's builds reach the same clocks as the head's; K2's differ by a millisecond on one flight; K4's by up to 0.06 s.
+
+**The six-DOF, read as the heavy job it stands for** (`monte-carlo-falcon9-peg`, 41.7 minutes at the base, a limit of 60, the plan's mark at 54): the head 60.8 minutes (58.1 to 63.0), over the limit itself; K2 54.7 (52.6 to 57.8); K4 52.6 (49.5 to 58.1). No variant is surely under the mark, and K4 cannot be told from K2.
+
+### Apollo 11 under K2
+
+Apollo 11 took 1.32 of the head's time under K2 in D3, and 0.57 under K4. Apollo alone, three rounds, each option between references of 10.6 to 11.1 s (D6): S30 0.976, Sa 1.016, Da1 0.978, G with Q 0.988, **Va1 1.299**, K2 1.288. **The slowing is Va1's, and it is the switch's making, not the option's.** The switch's hold asks the ellipsoidal height at the start of every vehicle step, wherever the vehicle is; the flight's own force asks it only where the radius is within 1,000 km of the surface (`sim/forces.ts:33`). Far from the Earth each of Apollo's steps thus pays a turn of the Earth and a geodetic conversion that the head never makes. Made with the flight's own check first, Va1 has nothing to add to a step above the drag's top, and Apollo under K2 is expected at the head's ×3.3 to ×3.5, not ×4.5; that was not measured. The fleet's rows spend few steps that high, so K2's 0.508 stands.
+
+### Not made, not measured
+
+- A unit of `monte-carlo-falcon9-peg` flown as the job flies it: the permission check refused the scratch test twice (it imports from `tests/heavy/`); the orchestrating session ruled it not run and nothing made in its place. The six-DOF figure is the probe's own `falcon9/leo/50`, in cycles.
+- K1 in the six-DOF; K4 on `vegac/sso/50`; `ariane64/gto/50` in the six-DOF (the first menu's whole-flight figures stand for it, unsure as they are).
+- The browser worker for K2 with F8 alone.
+- A rigid piece stepped coarser than the vehicle (a change of the debris tracker).
+- **The six-DOF's actuator allocation**, outside W-L's models: a bit-for-bit rewrite of `allocate` (its arrays and closures are made anew at each of up to 256 iterations of every call) was not tried. On the base's profile it is half the six-DOF's time, so it is the one change that could bring the six-DOF under the base commit's own time without moving any answer.
+
+### The orchestrating session's ruling on the second menu (2026-12-11)
+
+1. **The figures stand.** Every gain, every multiple of the base, the six-DOF's cycles and the worker's ratios were made by the orchestrating session from the raw files; the comparisons were read as written. The seat's own tables agree where it gave them.
+2. **K1 moves no recorded answer and gains a tenth on the fleet** (0.909), almost all of it on the transfers and lesson A1 (0.37): the apex asked at every step was those flights' cost, not the fleet's.
+3. **K2 keeps every model the owner chose and halves the fleet's time** (0.508 of the head's; ×7.5 the base). No orbit moves by more than 1.6 m, no verdict, gate or event set changes; what moves most is Da1's (a debris impact point by 0.28 km at the most, a median of 0.2 m) and Va1's (Apollo 11's entry interface 0.129 s later).
+4. **No option of either menu reaches ×3 on the unit probes:** ×7.5 with every model kept, ×5.4 with the forecasts and the debris on lower fields besides. What is left is the vehicle's own step on the models chosen (4.ค, 17.ก, 18.ข) and the simulation's own code at the step schedule of group (k). That measure's target cannot be met by anything measured.
+5. **In the browser worker K2 comes to ×3.05 to ×3.87, above the target on every flight, and K4 to ×2.60 to ×2.82, under it.** What separates them is the first menu's F8 and Dg2, which lower two models the owner chose (18.ข for the forecasts, 4.ค for the debris) and move an orbit by 41 m and an impact point by a kilometre. In seconds, for placement `f9-leo`, it is 0.83 against 0.67 s for a fast-forward of 6,000 s of flight (0.24 s at the base, 1.2 to 1.3 s at the head).
+6. **The six-DOF is the stop that no option lifts.** With nothing on, the head would take `monte-carlo-falcon9-peg` past its limit (60.8 minutes of 60); K2 brings it to 54.7, at the plan's mark of 54, and K4 cannot be told from K2. The head run cannot be dispatched on a projection that sits on the mark. Three ways remain, none a seat's to choose: the six-DOF's actuator allocation made faster bit for bit (the plan's fix round is unspent, but the file is the rigid model's, outside W-L's models: a matter of scope); the job's limit lengthened; the job split in two. The last two are the owner's by the plan's own words.
+7. **Dropped:** Dz, Dr and Dr100 (no gain, or nothing thinned); S20 (dominated by S30); S60 (0.739, but metres at every low orbit where S30 stays under a metre). F2, F4, Da2 and Ac were ruled on with the first menu.
+8. **For the implementer of whatever is chosen:** Va1 is made with the flight's own radius check before any height is asked (above); Q is exact on the recorded flights and not by construction, so it comes with a case of its reference author's; the switch is a measuring instrument and no part of it is taken as code.
+9. **The whole goes to the owner now, as one question** (2026-12-11): which options are taken, with the target on the unit probes and in the browser stated as missed by the figures above; and what is done about the heavy job's limit. Nothing is chosen meanwhile and no implementer is seated.

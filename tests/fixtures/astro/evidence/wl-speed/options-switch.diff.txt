@@ -1,0 +1,899 @@
+diff --git a/src/lessons/measures.ts b/src/lessons/measures.ts
+index 74dbb6fd..4fe17733 100644
+--- a/src/lessons/measures.ts
++++ b/src/lessons/measures.ts
+@@ -22,6 +22,7 @@ import type { Lesson, LessonFlight, MeasureId } from './types';
+ import { unitText } from './text';
+ import { linearModelAt } from '../physics/rigid/linear';
+ import { pulseMetrics, type AttitudeTestRecord } from '../physics/rigid/attitude-test';
++import { forecastEarth } from '../physics/wl-opt';
+ 
+ export interface MeasureDef {
+   /** the unit it is given in (a symbol, the same in every language) */
+@@ -62,7 +63,7 @@ export function flightElements(flight: LessonFlight, end?: EventState): OrbitalE
+   const el = end ? elementsFromState(r, v) : flight.state.elements;
+   if (!(el.e < 1) || el.periapsisAlt < 120e3) return el;
+   try {
+-    const apsides = physicalApsides(flight.earth, { r, v }, end ? end.t : flight.state.t);
++    const apsides = physicalApsides(forecastEarth(flight.earth), { r, v }, end ? end.t : flight.state.t);
+     return apsides ? { ...el, ...apsides } : el;
+   } catch {
+     return el;
+diff --git a/src/physics/explicit-guidance.ts b/src/physics/explicit-guidance.ts
+index f3044c65..609a5906 100644
+--- a/src/physics/explicit-guidance.ts
++++ b/src/physics/explicit-guidance.ts
+@@ -42,6 +42,7 @@ import type { FlightEarth } from './flight-earth';
+ import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from './vec3';
+ import { elementsFromState } from './orbital';
+ import { engineMassFlow, type VehicleModel } from './vehicle';
++import { forecastEarth } from './wl-opt';
+ 
+ export type ExplicitLaw = 'peg' | 'igm';
+ /** A stretch of the burn ahead: constant thrust (the acceleration growing as the mass falls), constant acceleration (throttled at the ceiling), or a coast. */
+@@ -262,7 +263,8 @@ export function predictCutoff(earth: FlightEarth, t0: number, r: Vec3, v: Vec3,
+  */
+ export class Peg {
+   /** @param earth the flight's Earth, whose field the predictor flies (18.ข) */
+-  constructor(private readonly earth: FlightEarth) {}
++  private readonly earth: FlightEarth;
++  constructor(earth: FlightEarth) { this.earth = forecastEarth(earth); }
+   private vGo?: Vec3;
+   private rGrav = v3();
+   /** The desired cut-off position's direction, from the last prediction. */
+diff --git a/src/physics/flight-earth.ts b/src/physics/flight-earth.ts
+index 36d6ae2d..d09bf9b2 100644
+--- a/src/physics/flight-earth.ts
++++ b/src/physics/flight-earth.ts
+@@ -230,6 +230,12 @@ class Earth implements FlightEarth {
+     return { x: this.placeGx, y: this.placeGy, z: this.placeGz };
+   }
+ 
++  /** SCRATCH (src/physics/wl-opt.ts): the field to degree and order n at r, turned as `gravity` turns it; not kept. */
++  gravityDegree(t: number, r: Vec3, n: number): Vec3 {
++    this.place(t, r);
++    return matVec(this.placeInv, fieldAcceleration(EGM2008_20, this.placeP, n, n));
++  }
++
+   height(t: number, r: Vec3): number {
+     this.place(t, r);
+     return this.geodetic().h;
+diff --git a/src/physics/lunar/cislunar.ts b/src/physics/lunar/cislunar.ts
+index fe9deef7..d65d860f 100644
+--- a/src/physics/lunar/cislunar.ts
++++ b/src/physics/lunar/cislunar.ts
+@@ -14,6 +14,7 @@ import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../
+ import { MU_MOON, MU_SUN, R_MOON, moonState, sunState, thirdBody } from './ephemeris';
+ import { eciToSelenographic, moonBodyToEci, selenographicToEci } from './orientation';
+ import { moonDegree2 } from './gravity';
++import { apolloForecastEarth } from '../wl-opt';
+ 
+ export interface CislunarState { r: Vec3; v: Vec3 }
+ 
+@@ -44,7 +45,7 @@ export function lunisolar(earth: FlightEarth, t: number, r: Vec3): Vec3 {
+ 
+ /** The gravitational acceleration at `r`, mission time `t`, of the flight whose Earth is `earth`: its field and the third bodies. */
+ export function cislunarGravity(earth: FlightEarth, t: number, r: Vec3): Vec3 {
+-  return add(earth.gravity(t, r), lunisolar(earth, t, r));
++  return add(apolloForecastEarth(earth).gravity(t, r), lunisolar(earth, t, r));
+ }
+ 
+ /**
+diff --git a/src/physics/monte-carlo.ts b/src/physics/monte-carlo.ts
+index 4a4cd737..cd7b3fdb 100644
+--- a/src/physics/monte-carlo.ts
++++ b/src/physics/monte-carlo.ts
+@@ -18,6 +18,7 @@ import {
+   cloneDispersions, DEFAULT_DISPERSIONS, drawDispersion, PROPULSION_KEYS, propulsionElements, validDispersions,
+   type DispersionDraw, type DispersionKey, type DispersionSettings, type DrawnRun,
+ } from './dispersion';
++import { forecastEarth } from './wl-opt';
+ 
+ export type GuidanceLaw = 'standard' | 'peg' | 'igm';
+ export const GUIDANCE_LAWS: readonly GuidanceLaw[] = ['standard', 'peg', 'igm'];
+@@ -109,7 +110,7 @@ function orbitOf(sim: Simulation, physical: boolean): RunOrbit {
+   const s = sim.state, el = elementsFromState(s.r, s.v);
+   // the extremes of the next revolution in the flight's field: every coast is flown in it, in both models since plan
+   // S20-WL's group (c) (M-LAUNCH-031; the parked re-baseline's 89d57ff)
+-  const apsides = physical && el.e < 1 && el.periapsisAlt >= 120e3 ? physicalApsides(sim.earth, { r: s.r, v: s.v }, s.t) : null;
++  const apsides = physical && el.e < 1 && el.periapsisAlt >= 120e3 ? physicalApsides(forecastEarth(sim.earth), { r: s.r, v: s.v }, s.t) : null;
+   const periapsis = apsides?.periapsisAlt ?? el.periapsisAlt, apoapsis = apsides?.apoapsisAlt ?? (el.e < 1 ? el.apoapsisAlt : Infinity);
+   return { perigeeKm: periapsis / 1000, apogeeKm: apoapsis / 1000, inclinationDeg: el.i * RAD,
+     dvLeft: s.payloadSeparated ? sim.vehicle.spacecraftDeltaV() : sim.vehicle.deltaVRemaining(), t: s.t };
+diff --git a/src/physics/rendezvous/plan.ts b/src/physics/rendezvous/plan.ts
+index 0ecd1fe3..78eaa9e1 100644
+--- a/src/physics/rendezvous/plan.ts
++++ b/src/physics/rendezvous/plan.ts
+@@ -21,6 +21,7 @@ import { add, cross, dot, norm, normalize, scale, sub, type Vec3 } from '../vec3
+ import { AIM_POINT, APPROACH, PROFILES, type BurnId, type BurnKind, type RendezvousProfileId } from './profiles';
+ import { StationEphemeris, fromLvlh, toLvlh, type PointState } from './station';
+ import { apsisImpulse, coast } from './targeting';
++import { forecastEarth } from '../wl-opt';
+ 
+ export type { BurnId, BurnKind };
+ 
+@@ -128,18 +129,18 @@ export function planRendezvous(earth: FlightEarth, profileId: RendezvousProfileI
+   for (const b of p.burns) {
+     const tb = t0 + b.t;
+     if (!(tb > t + 30)) throw new RangeError(`Profile ${profileId}: ${b.id} must come after the burn before it`);
+-    s = coast(earth, s, t, tb - t);
++    s = coast(forecastEarth(earth), s, t, tb - t);
+     t = tb;
+     nominal[b.id] = s;
+     if (b.kind === 'transfer') {
+       // to the aim point's height, arriving there level half a transfer later
+       tArrive = tb + halfTransfer(norm(s.r), rAim);
+       const guess = raiseImpulse(s, rAim);
+-      const dv = apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess);
++      const dv = apsisImpulse(forecastEarth(earth), tb, s, tArrive - tb, rAim, guess);
+       // no solution: no plan (the caller says so), not the guess flown as if it were one
+       if (!dv) throw new RendezvousPlanUnsolved(profileId);
+       burns.push({ id: b.id, kind: b.kind, t: tb, dv });
+-      s = coast(earth, burned(s, dv), tb, tArrive - tb);
++      s = coast(forecastEarth(earth), burned(s, dv), tb, tArrive - tb);
+       break;
+     }
+     const dv = posigrade(s, b.dv ?? 0);
+diff --git a/src/physics/rigid/debris-runtime.ts b/src/physics/rigid/debris-runtime.ts
+index 2301ab02..11939f1b 100644
+--- a/src/physics/rigid/debris-runtime.ts
++++ b/src/physics/rigid/debris-runtime.ts
+@@ -1,5 +1,6 @@
+ /** Physical detached-body evolution. Recovery commands finite actuators; it
+  * never replaces velocity or attitude with a desired value. */
++import { OPT_DR, OPT_DR100 } from '../wl-opt';
+ import type { DynamicsConfig, StageSpec } from '../../types';
+ import type { Debris } from '../simulation';
+ import { atmosphere } from '../atmosphere';
+@@ -721,7 +722,11 @@ export class RigidDebrisRuntime {
+     while (elapsed < dt - 1e-12 && d.alive) {
+       const at = time + elapsed, contact = contactNow(at), command = this.guidance(at, contact);
+       if (this.raised.length) { events.push(...this.raised); this.raised = []; }
+-      let h = Math.min(0.01, dt - elapsed);
++      // SCRATCH (wl-opt.ts, Dr): a step that starts above 150 km is 0.04 s, and the runtime integrates it at 0.04 s
++      const coarse = (OPT_DR || OPT_DR100) && this.options.earth.height(at, this.state.r) > (OPT_DR100 ? 100e3 : 150e3);
++      let h = Math.min(coarse ? 0.04 : 0.01, dt - elapsed);
++      this.runtime.stepCap = coarse ? 0.04 : 0.01;
++      if (coarse) { const g = globalThis as { __wlDrSteps?: number }; g.__wlDrSteps = (g.__wlDrSteps ?? 0) + 1; }
+       const rc = d.recovery;
+       if (this.recoveryEnabled && rc && rc.mdot > 0) {
+         const usable = rc.phase === 'entry' || (rc.phase === 'boostback' && rc.target)
+diff --git a/src/physics/rigid/orbit-prediction.ts b/src/physics/rigid/orbit-prediction.ts
+index 3b6c7124..b2b70290 100644
+--- a/src/physics/rigid/orbit-prediction.ts
++++ b/src/physics/rigid/orbit-prediction.ts
+@@ -15,6 +15,7 @@ import type { FlightEarth } from '../flight-earth';
+ import { rk4Step, type PointState } from '../integrator';
+ import { pointMassAcceleration } from '../sim/forces';
+ import { dot, norm, normalize, scale, v3, type Vec3 } from '../vec3';
++import { OPT_G, adaptiveOn, adaptiveStep, defaultForecastStep, holdAir, releaseAir } from '../wl-opt';
+ 
+ export type ApsisKind = 'apoapsis' | 'periapsis';
+ export interface J2CoastOptions {
+@@ -27,6 +28,10 @@ export interface J2CoastOptions {
+    * the flight that owns the coast, where it has one.
+    */
+   drag?: { area: number; mass: number; cd?: number; densityFactor?: number } | null;
++  /** SCRATCH (wl-opt.ts, Da1): hold the debris's air at each step's start */
++  holdAir?: boolean;
++  /** SCRATCH (wl-opt.ts, Sa): a refinement's own step, taken as given (no scaling, up to 600 s) */
++  fixedStep?: boolean;
+ }
+ export interface J2ApsisOptions extends J2CoastOptions {
+   /** Finite search horizon. Default 1.5 osculating periods, capped at 2 days. */
+@@ -50,12 +55,18 @@ const radialSpeed = (state: PointState) => dot(state.r, state.v) / norm(state.r)
+ /** One RK4 step of `dt` from the flight time `t` in the flight's field, each stage at its own time. */
+ const step = (earth: FlightEarth, t: number, state: PointState, dt: number) => rk4Step(t, state, dt, (time, r) => earth.gravity(time, r));
+ /** Above the ground: the height above the WGS-84 ellipsoid at the flight time `t` (`earth.height`). */
+-const aboveGround = (earth: FlightEarth, t: number, r: Vec3) => earth.height(t, r) > 0;
++const aboveGround = (earth: FlightEarth, t: number, r: Vec3) =>
++  (OPT_G && r.x * r.x + r.y * r.y + r.z * r.z > WGS84_A2) || earth.height(t, r) > 0;
++/** SCRATCH (wl-opt.ts, G): the WGS-84 equatorial radius squared; a point beyond it is above the ellipsoid. */
++const WGS84_A2 = 6378137 * 6378137;
++/** SCRATCH (Sa): the step of the step starting at `state` (stepS itself unless Sa is on at a forecast's Earth). */
++const stepAt = (earth: FlightEarth, dt: number, state: PointState, options: J2CoastOptions) =>
++  options.fixedStep ? dt : adaptiveStep(earth, dt, state.r);
+ 
+ function checkedStep(earth: FlightEarth, state: PointState, t0: number, options: J2CoastOptions): number {
+   if (!finiteVector(state.r) || !finiteVector(state.v) || !aboveGround(earth, t0, state.r)) throw new RangeError('Coast forecast requires a finite state above the surface');
+-  const dt = options.stepS ?? 10;
+-  if (!Number.isFinite(dt) || !(dt > 0) || dt > 60) throw new RangeError('Coast forecast step must be in (0, 60] seconds');
++  const dt = options.stepS ?? defaultForecastStep(earth);
++  if (!Number.isFinite(dt) || !(dt > 0) || dt > (options.fixedStep ? 600 : 60)) throw new RangeError('Coast forecast step must be in (0, 60] seconds');
+   return dt;
+ }
+ 
+@@ -77,8 +88,10 @@ export function propagateCoast(earth: FlightEarth, initial: PointState, t0: numb
+   const field = drag ? pointMassAcceleration(earth, 0, v3(), drag.mass, 0, t0, drag.area, drag.cd, drag.densityFactor) : null;
+   let state = copy(initial);
+   for (let time = 0; time < durationS;) {
+-    const h = Math.min(dt, durationS - time);
++    const h = Math.min(stepAt(earth, dt, state, options), durationS - time);
++    if (options.holdAir) holdAir(earth, t0 + time, state.r);
+     state = field ? rk4Step(t0 + time, state, h, field) : step(earth, t0 + time, state, h);
++    if (options.holdAir) releaseAir(earth);
+     time += h;
+     if (!aboveGround(earth, t0 + time, state.r)) return null;
+   }
+@@ -107,7 +120,7 @@ export function nextApsis(earth: FlightEarth, initial: PointState, t0: number, k
+   // A circular orbit with numerical radial noise must not create a fake apsis.
+   let armed = sign * radial > 1e-7;
+   for (let time = 0; time < duration;) {
+-    const h = Math.min(dt, duration - time), after = step(earth, t0 + time, state, h);
++    const h = Math.min(stepAt(earth, dt, state, options), duration - time), after = step(earth, t0 + time, state, h);
+     if (!aboveGround(earth, t0 + time + h, after.r)) return null;
+     const afterRadial = radialSpeed(after);
+     if (armed && sign * radial > 0 && sign * afterRadial <= 0) {
+@@ -157,16 +170,19 @@ export function physicalApsides(earth: FlightEarth, initial: PointState, t0: num
+   let state = copy(initial);
+   // Each extreme sample keeps the state one step before it (the initial
+   // state for the starting point itself) and when that was.
+-  let low = { radius: norm(state.r), before: state, beforeTime: 0, time: 0 }, high = low;
++  let low = { radius: norm(state.r), before: state, beforeTime: 0, time: 0, h: dt }, high = low;
+   for (let time = 0; time < period;) {
+-    const h = Math.min(dt, period - time), after = step(earth, t0 + time, state, h), radius = norm(after.r);
++    const h = Math.min(stepAt(earth, dt, state, options), period - time), after = step(earth, t0 + time, state, h), radius = norm(after.r);
+     if (!aboveGround(earth, t0 + time + h, after.r)) return null;
+-    if (radius < low.radius) low = { radius, before: state, beforeTime: time, time: time + h };
+-    if (radius > high.radius) high = { radius, before: state, beforeTime: time, time: time + h };
++    if (radius < low.radius) low = { radius, before: state, beforeTime: time, time: time + h, h };
++    if (radius > high.radius) high = { radius, before: state, beforeTime: time, time: time + h, h };
+     state = after; time += h;
+   }
+   const refined = (sample: typeof low, kind: ApsisKind) => {
+-    const found = nextApsis(earth, sample.before, t0 + sample.beforeTime, kind, { stepS: dt, maxTimeS: 2 * dt, includeInitial: true });
++    // Sa: the refinement about the extreme sample at the step that sample was taken with, as given
++    const found = adaptiveOn(earth)
++      ? nextApsis(earth, sample.before, t0 + sample.beforeTime, kind, { stepS: sample.h, maxTimeS: 2 * sample.h, includeInitial: true, fixedStep: true })
++      : nextApsis(earth, sample.before, t0 + sample.beforeTime, kind, { stepS: dt, maxTimeS: 2 * dt, includeInitial: true });
+     const better = found && (kind === 'apoapsis' ? found.radiusM > sample.radius : found.radiusM < sample.radius);
+     return better ? { radius: found.radiusM, time: sample.beforeTime + found.timeS } : sample;
+   };
+diff --git a/src/physics/rigid/runtime.ts b/src/physics/rigid/runtime.ts
+index 583899b3..9b22b394 100644
+--- a/src/physics/rigid/runtime.ts
++++ b/src/physics/rigid/runtime.ts
+@@ -148,6 +148,8 @@ export class RigidRuntime {
+   readonly wind: WindScenario;
+   readonly massFlowModel: 'quasiSteady' | 'reducedFlux';
+   readonly integrationStepS: number;
++  /** SCRATCH (wl-opt.ts, Dr): the integration step's cap, 0.01 s; a rigid piece's coarse step sets 0.04 s for one step */
++  stepCap = 0.01;
+   readonly derivativeStepS: number;
+   readonly controlGains: ControlGains;
+   private readonly fuelAwareCoast: boolean;
+@@ -602,7 +604,8 @@ export class RigidRuntime {
+     // Control targets, RCS duties and their finite impulse are chosen once above.
+     // Refining only this coupled plant integration cannot change control cadence.
+     // All trial snapshots/deflections retain elapsed time from the outer interval.
+-    const substeps = Math.max(1, Math.ceil(dt / Math.min(this.integrationStepS, 0.01)));
++    // SCRATCH (Dr): stepCap 0.01 is the old expression; a coarse step integrates at four times the step
++    const substeps = Math.max(1, Math.ceil(dt / (this.stepCap === 0.01 ? Math.min(this.integrationStepS, 0.01) : 4 * Math.min(this.integrationStepS, 0.01))));
+     const stepSize = dt / substeps;
+     // With bending the flexible solution runs even with nothing to integrate (a
+     // quasi-static mode), for its loads; slosh alone only while a tank sloshes.
+diff --git a/src/physics/sim/apollo-entry.ts b/src/physics/sim/apollo-entry.ts
+index e6637aaa..e1429194 100644
+--- a/src/physics/sim/apollo-entry.ts
++++ b/src/physics/sim/apollo-entry.ts
+@@ -25,6 +25,7 @@ import { elementsFromState, propagateKepler, stillAirVelocity, timeToPeriapsis }
+ import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
+ import type { FlightEarth } from '../flight-earth';
+ import { cislunarRk4, cislunarStep, type CislunarState } from '../lunar/cislunar';
++import { apolloForecastEarth } from '../wl-opt';
+ 
+ /** The entry interface, 400,000 ft up (MR Table 7-VII). */
+ export const EI_ALT = 400000 * 0.3048;
+@@ -129,7 +130,7 @@ export class EntryGuidance {
+    * less the arc to the target (rad).
+    */
+   private predict(t: number, r: Vec3, v: Vec3, bank: number, mass: number): number {
+-    const earth = this.earth;
++    const earth = apolloForecastEarth(this.earth);
+     let s = { r, v }, tt = t;
+     for (let i = 0; i < 1000 && earth.height(tt, s.r) > CHUTES.drogueAlt; i++) {
+       const b = limited(earth, tt, s.r, s.v, mass) ? 0 : bank;
+diff --git a/src/physics/sim/apollo.ts b/src/physics/sim/apollo.ts
+index c4b3cf54..c6b77251 100644
+--- a/src/physics/sim/apollo.ts
++++ b/src/physics/sim/apollo.ts
+@@ -36,6 +36,7 @@ import { CHUTES, EI_ALT, EntryGuidance, cmAerodynamics, coastToEntryInterface, c
+   targetEntry } from './apollo-entry';
+ import { AscentGuidance, apsPoint, brakingAcceleration, cdhImpulse, closingSpeed, csiImpulse, elevation, heightBelow, interceptImpulse,
+   STATIONKEEPING_M, type OrbitState } from './apollo-rendezvous';
++import { apolloCoastEarth, apolloForecastEarth } from '../wl-opt';
+ 
+ /**
+  * Where the flight is: in the parking orbit; burning for the Moon; coasting
+@@ -367,7 +368,7 @@ export class ApolloFlight {
+     // the parking orbit as `step` flies it, in its 10-s steps: the vent along the velocity, its propellant spent
+     type Park = { r: Vec3; v: Vec3; m: number };
+     const fly = (t: number, x: Park, h: number): Park => {
+-      const vent = this.ventThrust(t), base = pointMassAcceleration(this.earth, vent / x.m, normalize(x.v), x.m, 0, t, 10, 2.2);
++      const vent = this.ventThrust(t), base = pointMassAcceleration(apolloForecastEarth(this.earth), vent / x.m, normalize(x.v), x.m, 0, t, 10, 2.2);
+       const n = rk4Step(t, x, h, (tt, r, v) => add(base(tt, r, v), lunisolar(this.earth, tt, r)));
+       return { r: n.r, v: n.v, m: x.m - vent * h * ventK };
+     };
+@@ -500,7 +501,7 @@ export class ApolloFlight {
+         if (st) st.propellant = Math.max(0, st.propellant - spent);
+       }
+     }
+-    const base = pointMassAcceleration(this.earth, thrust / mass, dir, mass, mdot, s.t, 10, 2.2);
++    const base = pointMassAcceleration(this.cislunar || this.phase === 'translunar' ? apolloCoastEarth(this.earth) : this.earth, thrust / mass, dir, mass, mdot, s.t, 10, 2.2);
+     const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, (t, r, v) => add(base(t, r, v), lunisolar(this.earth, t, r)));
+     s.r = next.r; s.v = next.v; s.t += dt;
+     if (sps) {
+@@ -850,7 +851,7 @@ export class ApolloFlight {
+ 
+   /** A coast under the flight's own forces — the Earth's field, the Moon with its field, the Sun — in 10-s steps. */
+   private coast = (t0: number, st: OrbitState, t1: number): OrbitState => {
+-    const gravity = (t: number, r: Vec3) => add(this.earth.gravity(t, r), lunisolar(this.earth, t, r));
++    const gravity = (t: number, r: Vec3) => add(apolloForecastEarth(this.earth).gravity(t, r), lunisolar(this.earth, t, r));
+     let t = t0, x = { r: st.r, v: st.v };
+     while (t1 - t > 1e-9) {
+       const h = Math.min(10, t1 - t);
+diff --git a/src/physics/sim/burns.ts b/src/physics/sim/burns.ts
+index 3c3528f7..ef069513 100644
+--- a/src/physics/sim/burns.ts
++++ b/src/physics/sim/burns.ts
+@@ -13,6 +13,7 @@ import { BurnPlan, replanBurns, orbitResiduals, apsisTolerance, ORBIT_INSERTION_
+ import type { Simulation } from '../simulation';
+ import { TAILOFF_SPAN, engineTailoffS } from '../vehicle';
+ import { BURN_IGNITION_ALIGNMENT, BURN_PREORIENT_TIME, MAX_REPLANS, RIGID_BURN_IGNITION_ALIGNMENT } from './constants';
++import { OPT_Q, forecastEarth } from '../wl-opt';
+ 
+ /** Longest a six-DOF burn waits for its attitude, s. */
+ const MAX_ALIGNMENT_S = 1800;
+@@ -78,7 +79,7 @@ export class BurnSequencer {
+   rigidForecastAt(burn: BurnPlan, time: number): { r: Vec3; v: Vec3 } | null {
+     const context = this.rigidOrbitContext(), cached = this.rigidBurnForecast;
+     if (cached?.burn === burn && cached.time === time && cached.context === context) return cached;
+-    const predicted = propagateCoast(this.sim.earth, this.sim.state, this.sim.state.t, Math.max(0, time - this.sim.state.t));
++    const predicted = propagateCoast(forecastEarth(this.sim.earth), this.sim.state, this.sim.state.t, Math.max(0, time - this.sim.state.t));
+     this.rigidBurnForecast = predicted ? { ...predicted, burn, time, context } : null;
+     return predicted;
+   }
+@@ -112,7 +113,7 @@ export class BurnSequencer {
+   extremesOf(el: OrbitalElements): OrbitalElements {
+     const s = this.sim.state;
+     const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
+-    const apsides = physicalApsides(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t);
++    const apsides = physicalApsides(forecastEarth(this.sim.earth), { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t);
+     return apsides ? { ...el, ...apsides } : el;
+   }
+ 
+@@ -126,14 +127,25 @@ export class BurnSequencer {
+    * to a geostationary transfer: 35 720 km on the conic, 35 540 km flown).
+    * Every other raise: the conic of `el`.
+    */
++  /** SCRATCH (wl-opt.ts, Q): per burn, the last ask's apex A and the conic's apoapsis C then */
++  private readonly apexAsked = new WeakMap<BurnPlan, { A: number; C: number }>();
+   apexOf(el: OrbitalElements, b: BurnPlan): number {
+     const target = this.sim.plan.target;
+     if (b.targetApoapsis !== target.apogee || !(target.apogee - target.perigee > 50e3) || !(el.e < 1)
+       || Math.abs(el.apoapsisAlt - target.apogee) > 0.05 * target.apogee) return el.apoapsisAlt;
++    // SCRATCH (wl-opt.ts, Q): ask the field again only when the conic's apoapsis has moved from the last ask's by half
++    // the distance from that ask's apex to the line the caller compares with
++    const kept = OPT_Q ? this.apexAsked.get(b) : undefined;
++    if (kept) {
++      const goal = b.targetApoapsis ?? 0, tolA = Math.max(2e3, goal * 0.002), line = b.lowering ? goal + tolA : goal - tolA;
++      if (Math.abs(el.apoapsisAlt - kept.C) < 0.5 * Math.abs(line - kept.A)) return kept.A + (el.apoapsisAlt - kept.C);
++    }
+     const s = this.sim.state;
+     const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
+-    const apex = nextApsis(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true });
+-    return apex ? apex.radiusM - R_EARTH : el.apoapsisAlt;
++    const apex = nextApsis(forecastEarth(this.sim.earth), { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true });
++    const A = apex ? apex.radiusM - R_EARTH : el.apoapsisAlt;
++    if (OPT_Q) this.apexAsked.set(b, { A, C: el.apoapsisAlt });
++    return A;
+   }
+ 
+   failRigidOrbitPrediction(): void {
+@@ -154,7 +166,7 @@ export class BurnSequencer {
+   physicalApexShot(burn: BurnPlan, state: { r: Vec3; v: Vec3 }, t: number) {
+     const speed = norm(state.v);
+     const width = Math.max(30, Math.min(1500, 2 * burn.dvEstimate + 20));
+-    return shootApsisVelocity(this.sim.earth, state, t, state.v, R_EARTH + burn.physicalApoapsis!, 'apoapsis', {
++    return shootApsisVelocity(forecastEarth(this.sim.earth), state, t, state.v, R_EARTH + burn.physicalApoapsis!, 'apoapsis', {
+       minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width,
+     });
+   }
+@@ -163,7 +175,7 @@ export class BurnSequencer {
+   physicalObjectiveShot(burn: BurnPlan, state: { r: Vec3; v: Vec3 }, t: number) {
+     const speed = norm(state.v);
+     const width = Math.max(30, Math.min(1500, 2 * burn.dvEstimate + 20));
+-    return shootAltitude(this.sim.earth, state, t, state.v, burn.physicalObjective!.measure, burn.physicalObjective!.altitudeM, {
++    return shootAltitude(forecastEarth(this.sim.earth), state, t, state.v, burn.physicalObjective!.measure, burn.physicalObjective!.altitudeM, {
+       minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width,
+     });
+   }
+@@ -298,7 +310,7 @@ export class BurnSequencer {
+     // First raise the actual ballistic apex with a bounded physical impulse.
+     let physicalApex: ReturnType<typeof nextApsis> = null;
+     if (burn.kind !== 'raiseApoapsis' && el.e < 1 && el.periapsisAlt > 120e3) {
+-      physicalApex = nextApsis(this.sim.earth, s, s.t, 'apoapsis', { includeInitial: true });
++      physicalApex = nextApsis(forecastEarth(this.sim.earth), s, s.t, 'apoapsis', { includeInitial: true });
+       if (!physicalApex) { this.failRigidOrbitPrediction(); return; }
+       const perigee = burn.targetPeriapsis ?? this.sim.plan.target.perigee, apogee = this.sim.plan.target.apogee;
+       const apex = physicalApex.radiusM - R_EARTH;
+@@ -397,7 +409,7 @@ export class BurnSequencer {
+         : 0;
+     }
+     if (burn.kind === 'raiseApoapsis' && tGo > 0 && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
+-      const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true });
++      const peri = nextApsis(forecastEarth(this.sim.earth), s, s.t, 'periapsis', { includeInitial: true });
+       if (!peri) { this.failRigidOrbitPrediction(); return; }
+       // Keep explicit node/argument choices. Replace only the apsis-timed path.
+       tGo = peri.timeS > el.period - 150 ? 0 : peri.timeS;
+@@ -406,12 +418,12 @@ export class BurnSequencer {
+       // A final correction is flown at the true extreme of the revolution —
+       // the highest point to lift the lowest, the lowest to bring the highest
+       // down — which on a round orbit in the field need not be the next local apsis.
+-      const extremes = physicalApsides(this.sim.earth, s, s.t);
++      const extremes = physicalApsides(forecastEarth(this.sim.earth), s, s.t);
+       if (!extremes) { this.failRigidOrbitPrediction(); return; }
+       tGo = burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS;
+     }
+     if (!isFinite(tGo)) tGo = 0;
+-    let at = propagateCoast(this.sim.earth, s, s.t, tGo);
++    let at = propagateCoast(forecastEarth(this.sim.earth), s, s.t, tGo);
+     // Six-DOF, a cut-off just past a suborbital apex (Angara-A5 to low orbit
+     // with its fairing kept to the third stage: SECO at 200.5 km, 1 km after
+     // the 201.6 km apex, perigee -602 km): the next apoapsis is a revolution
+diff --git a/src/physics/sim/debris.ts b/src/physics/sim/debris.ts
+index 7b09c4db..0051a1d6 100644
+--- a/src/physics/sim/debris.ts
++++ b/src/physics/sim/debris.ts
+@@ -30,6 +30,7 @@ import type { Simulation } from '../simulation';
+ import type { FlightEarth } from '../flight-earth';
+ import type { Debris, EventSeverity } from './types';
+ import { pointMassAcceleration } from './forces';
++import { OPT_DZ, debrisEarth, holdAir, releaseAir } from '../wl-opt';
+ 
+ /** An event a debris flight raises, at the mission time it happened. */
+ export interface DebrisFlightEvent {
+@@ -259,7 +260,7 @@ export class DebrisTracker {
+       : stage as StageSpec | undefined;
+     const rc = d.recovery;
+     const runtime = createRigidDebris(d, body, this.sim.cfg.dynamics!, parent,
+-      { stage: asStage, vehicleId: vehicleDataId(this.sim.vehicleSpec), earth: this.sim.earth, consumed: this.sim.rigidRuntime!.consumed, engineFraction,
++      { stage: asStage, vehicleId: vehicleDataId(this.sim.vehicleSpec), earth: debrisEarth(this.sim.earth), consumed: this.sim.rigidRuntime!.consumed, engineFraction,
+         withoutRcs: booster || undefined,
+         returnGuidance: rc?.target ? { earth: this.sim.earth, model: this.descentModel(d),
+           entryTargetSpeed: entrySpeedOf(rc) } : undefined,
+@@ -579,7 +580,10 @@ export class DebrisTracker {
+       const flow = burning ? rc.mdot * level : 0;
+       if (flow > 0) h = Math.min(h, Math.max(1e-3, rc.propellant / flow));
+       // the flight's field at the stage's own flight time (plan S20-WL, group (c): a central field from 0 before)
+-      const next = rk4Step(t, { r: d.r, v: d.v }, h, pointMassAcceleration(earth, thrust / d.mass, dir, d.mass, flow, t, d.area, d.cd));
++      const dE = debrisEarth(earth);
++      holdAir(dE, t, d.r);
++      const next = rk4Step(t, { r: d.r, v: d.v }, h, pointMassAcceleration(dE, thrust / d.mass, dir, d.mass, flow, t, d.area, d.cd));
++      releaseAir(dE);
+       d.r = next.r;
+       d.v = next.v;
+       d.dir = dir;
+@@ -712,7 +716,10 @@ export class DebrisTracker {
+       const rigid = this.rigidDebris.get(d.id);
+       if (rigid) {
+         const from = Math.max(d.createdAt, this.sim.state.t - dt);
++        const dE = debrisEarth(this.sim.earth);
++        holdAir(dE, from, rigid.state.r);
+         const result = rigid.step(from, Math.max(0, this.sim.state.t - from), r => this.sim.groundElevation(r));
++        releaseAir(dE);
+         if (result.contactTime !== undefined) d.restT = result.contactTime;
+         if (result.contact) {
+           // the Earth's angle at the contact, part-way through the step, not at its end: its
+@@ -768,7 +775,7 @@ export class DebrisTracker {
+         // forever (audit item B28). Re-check the perigee each step and hand it
+         // back to the drag path when it can no longer stay up; a coast that
+         // meets the ground is flown by that path at once.
+-        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span, { drag: { area: d.area, mass: d.mass, cd: d.cd } });
++        const next = propagateCoast(debrisEarth(this.sim.earth), { r: d.r, v: d.v }, t0, span, { drag: { area: d.area, mass: d.mass, cd: d.cd }, holdAir: true });
+         if (next) {
+           d.r = next.r;
+           d.v = next.v;
+@@ -779,7 +786,7 @@ export class DebrisTracker {
+         d.outcome = undefined;
+       }
+       // sub-step for accuracy when low and fast
+-      const sub_ = alt < 60e3 ? Math.max(1, Math.ceil(span / 0.5)) : Math.max(1, Math.ceil(span / 2));
++      const sub_ = alt < 60e3 ? Math.max(1, Math.ceil(span / 0.5)) : OPT_DZ && alt > 150e3 ? Math.max(1, Math.ceil(span / 8)) : Math.max(1, Math.ceil(span / 2));
+       const h = span / sub_;
+       for (let k = 0; k < sub_ && d.alive; k++) {
+         let thrustAccel = 0;
+@@ -851,7 +858,10 @@ export class DebrisTracker {
+           }
+         }
+         // the flight's field at the piece's own flight time (plan S20-WL, group (c): a central field from 0 before)
+-        const next = rk4Step(t0 + k * h, { r: d.r, v: d.v }, h, pointMassAcceleration(this.sim.earth, thrustAccel, thrustDir, d.mass, 0, t0 + k * h, d.area, d.cd));
++        const dE = debrisEarth(this.sim.earth);
++        holdAir(dE, t0 + k * h, d.r);
++        const next = rk4Step(t0 + k * h, { r: d.r, v: d.v }, h, pointMassAcceleration(dE, thrustAccel, thrustDir, d.mass, 0, t0 + k * h, d.area, d.cd));
++        releaseAir(dE);
+         d.r = next.r;
+         d.v = next.v;
+         if (vAirMag > 1 && d.recovery) d.dir = scale(vAir, -1 / vAirMag);
+diff --git a/src/physics/sim/rendezvous.ts b/src/physics/sim/rendezvous.ts
+index c3c1b96e..ba8df677 100644
+--- a/src/physics/sim/rendezvous.ts
++++ b/src/physics/sim/rendezvous.ts
+@@ -27,6 +27,7 @@ import { PORTS, type PortId } from '../rendezvous/ports';
+ import { RendezvousPlanUnsolved, brakeImpulse, leadAngle, planRendezvous, posigrade, raiseImpulse, type BurnId, type RendezvousPlan } from '../rendezvous/plan';
+ import { STATION_RADIUS, fromLvlh, lvlhFrame, toLvlh, type PointState } from '../rendezvous/station';
+ import { coast, interceptImpulse } from '../rendezvous/targeting';
++import { forecastEarth } from '../wl-opt';
+ 
+ export type RendezvousPhase = 'separation' | 'coast' | 'burn' | 'approach' | 'flyaround' | 'stationkeeping' | 'final' | 'retreat' | 'capture' | 'docked' | 'aborted';
+ 
+@@ -259,7 +260,7 @@ export class Rendezvous {
+     const b = plan.burns[this.burnIndex];
+     // each impulse is solved where the finite burn is centred, half its length ahead
+     const half = Math.max(0, b.t - s.t);
+-    const here: PointState = coast(sim.earth, { r: s.r, v: s.v }, s.t, half, 1);
++    const here: PointState = coast(forecastEarth(sim.earth), { r: s.r, v: s.v }, s.t, half, 1);
+     const tc = s.t + half;
+     let dv: Vec3;
+     switch (b.kind) {
+@@ -268,7 +269,7 @@ export class Rendezvous {
+       case 'transfer': {
+         const aim = fromLvlh(plan.station.at(plan.tArrive), { r: v3(AIM_POINT.x, 0, AIM_POINT.z), v: v3() });
+         const guess = raiseImpulse(here, norm(aim.r));
+-        const shot = interceptImpulse(sim.earth, tc, here, plan.tArrive - tc, aim.r, guess, 5);
++        const shot = interceptImpulse(forecastEarth(sim.earth), tc, here, plan.tArrive - tc, aim.r, guess, 5);
+         if (!shot) {
+           // PF-04 (answer 22): no solution, no burn on the guess: said before any burn, the flight left in its orbit
+           this.leaveInOrbit('evt.rendezvousTransferUnsolved');
+@@ -307,11 +308,11 @@ export class Rendezvous {
+     const leadAt = (x: number) => {
+       let st: PointState = { r: here.r, v: add(here.v, posigrade(here, x)) }, t = tc;
+       for (const b of later) {
+-        st = coast(this.sim.earth, st, t, b.t - t, 10);
++        st = coast(forecastEarth(this.sim.earth), st, t, b.t - t, 10);
+         st = { r: st.r, v: add(st.v, posigrade(st, this.nominalDv(b.id))) };
+         t = b.t;
+       }
+-      return leadAngle(coast(this.sim.earth, st, t, transfer.t - t, 10), plan.station.at(transfer.t)) - plan.leadAtTransfer;
++      return leadAngle(coast(forecastEarth(this.sim.earth), st, t, transfer.t - t, 10), plan.station.at(transfer.t)) - plan.leadAtTransfer;
+     };
+     const x0 = this.nominalDv('corr');
+     let a = x0, b = x0 + 0.5, fa = leadAt(a), fb = leadAt(b);
+diff --git a/src/physics/sim/return-guidance.ts b/src/physics/sim/return-guidance.ts
+index 5946ae4e..11edf3f2 100644
+--- a/src/physics/sim/return-guidance.ts
++++ b/src/physics/sim/return-guidance.ts
+@@ -30,6 +30,7 @@ import { atmosphere } from '../atmosphere';
+ import { tumblingDragCoefficient } from '../aero';
+ import { enuFrame, groundPointEci, stillAirVelocity } from '../orbital';
+ import type { FlightEarth } from '../flight-earth';
++import { forecastEarth } from '../wl-opt';
+ 
+ /** A landing site fixed to the Earth. */
+ export interface ReturnTarget {
+@@ -167,7 +168,7 @@ const OMEGA = v3(0, 0, OMEGA_EARTH);
+ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt: number, maxTime = 1500): DescentPrediction {
+   let r = s.r, v = s.v, t = s.t, mass = s.mass, fuel = s.propellant;
+   let entry: EntryState = model.entry ? s.entry ?? 'pending' : 'done';
+-  const earth = model.earth;
++  const earth = forecastEarth(model.earth);
+   const accel = (tt: number, rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
+     let a = earth.gravity(tt, rr);
+     const alt = earth.height(tt, rr);
+diff --git a/src/physics/sim/rigid-link.ts b/src/physics/sim/rigid-link.ts
+index 3d4f877c..f0e8102a 100644
+--- a/src/physics/sim/rigid-link.ts
++++ b/src/physics/sim/rigid-link.ts
+@@ -13,6 +13,7 @@ import { partitionRigidSnapshot, type ComponentPartition, type PartitionedRigidB
+ import { quatAngularDistance, quatFromAxisAngle, quatIdentity, quatInverseRotate, quatMultiply, quatNormalize, quatRotate } from '../rigid/math';
+ import { nosePointingTarget } from '../rigid/guidance-attitude';
+ import { propagateCoast } from '../rigid/orbit-prediction';
++import { OPT_VA1, vehicleEarth } from '../wl-opt';
+ import type { RigidState } from '../rigid/integrator';
+ import type { RigidTelemetry } from '../rigid/telemetry';
+ import { BURN_PREORIENT_TIME } from './constants';
+@@ -179,8 +180,8 @@ export class RigidLink {
+    */
+   heldCoastStep(dt: number): { state: RigidState; telemetry: RigidTelemetry } | null {
+     const s = this.sim.state, runtime = this.sim.rigidRuntime!, snapshot = runtime.snapshot!;
+-    const next = propagateCoast(this.sim.earth, { r: s.r, v: s.v }, s.t, dt, { stepS: 10,
+-      drag: { area: snapshot.aero.referenceArea, mass: snapshot.mass, densityFactor: this.sim.densityFactor } });
++    const next = propagateCoast(vehicleEarth(this.sim.earth), { r: s.r, v: s.v }, s.t, dt, { stepS: 10,
++      drag: { area: snapshot.aero.referenceArea, mass: snapshot.mass, densityFactor: this.sim.densityFactor }, ...(OPT_VA1 ? { holdAir: true } : {}) });
+     if (!next) return null;
+     // The inertial rotation that takes the old velocity direction to the new one.
+     const from = normalize(s.v), to = normalize(next.v);
+diff --git a/src/physics/sim/tli-guidance.ts b/src/physics/sim/tli-guidance.ts
+index 98e21a2f..f880bf1f 100644
+--- a/src/physics/sim/tli-guidance.ts
++++ b/src/physics/sim/tli-guidance.ts
+@@ -18,6 +18,7 @@ import type { FlightEarth } from '../flight-earth';
+ import { rk4Step } from '../integrator';
+ import { elementsFromState, planeNormal, wrapPi } from '../orbital';
+ import { add, clamp, cross, dot, norm, normalize, scale, sub, type Vec3 } from '../vec3';
++import { forecastEarth } from '../wl-opt';
+ 
+ /** The conic aimed at: energy (m²/s²), eccentricity, inclination, node and argument of perigee (rad). */
+ export interface TliTarget { c3: number; e: number; inc: number; raan: number; argp: number }
+@@ -106,7 +107,7 @@ export class TliGuidance {
+       const eng = this.engineAt(p.t, h);
+       const aT = eng.F / p.m;
+       const dir = this.direction(p.t, p.r, p.v, aT, law, tCut);
+-      const acc = (tt: number, r: Vec3): Vec3 => add(this.earth.gravity(tt, r), scale(dir, eng.F / Math.max(1, p.m - eng.mdot * (tt - p.t))));
++      const acc = (tt: number, r: Vec3): Vec3 => add(forecastEarth(this.earth).gravity(tt, r), scale(dir, eng.F / Math.max(1, p.m - eng.mdot * (tt - p.t))));
+       const next = rk4Step(p.t, { r: p.r, v: p.v }, h, (tt, r) => acc(tt, r));
+       const q: Point = { t: p.t + h, r: next.r, v: next.v, m: p.m - eng.mdot * h };
+       const e1 = energyOf(q, dir, eng.F);
+diff --git a/src/physics/simulation.ts b/src/physics/simulation.ts
+index e49c1bd6..be1cbfc4 100644
+--- a/src/physics/simulation.ts
++++ b/src/physics/simulation.ts
+@@ -52,6 +52,7 @@ import { runningEngines } from './eom';
+ import { validateDynamics } from './rigid/config';
+ import { rk4Step } from './integrator';
+ import { propagateCoast } from './rigid/orbit-prediction';
++import { OPT_VA1, holdAir, releaseAir, vehicleEarth } from './wl-opt';
+ import { type OrbitalElements, elementsFromState, groundPointEci, groundVelocityEci, toEarthFixed, julianDate, planeNormal, wrapPi } from './orbital';
+ import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
+ import { AscentGuidance, planeNormalThrough } from './guidance';
+@@ -242,7 +243,7 @@ export class Simulation {
+         // Slosh, bending and the notch filter fly on the vehicle only, never on its debris.
+         const flex = resolveFlexOptions(cfgIn.dynamics.flex);
+         // G03: the flown vehicle records its attitude loop for the inspector (its debris do not).
+-        const options = { ...opts.rigidOptions, earth: this.earth, integrationStepS, recordLoop: opts.rigidOptions?.recordLoop ?? true,
++        const options = { ...opts.rigidOptions, earth: vehicleEarth(this.earth), integrationStepS, recordLoop: opts.rigidOptions?.recordLoop ?? true,
+           ...(dispersion ? { air: { densityFactor: dispersion.densityFactor, windENU: dispersion.windENU, windSeed: dispersion.windSeed } } : {}) };
+         // E04: the mission's autopilot tuning, on the vehicle only; absent, the runtime's defaults untouched.
+         const control = resolveControl(cfgIn.dynamics.control);
+@@ -1216,6 +1217,7 @@ export class Simulation {
+         }
+       }
+       this.faultStage();
++      holdAir(runtime.earth, s.t, s.r);
+       const result = runtime.step(s.t, { r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody }, dt,
+         dirCmd, s.status === 'ascent' ? this.rigidLink.rigidSide() : bellyCmd
+           ?? quatRotate(nosePointingTarget(s.rigid.attitudeQ, dirCmd), v3(0, 0, 1)), (elapsed, consumed) => buildRigidVehicle(this.vehicle, {
+@@ -1223,6 +1225,7 @@ export class Simulation {
+           pressure: atm.p, coreThrottle: thr.coreLevel, boosterThrottle: thr.boosterThrottle, boosterThrottles: thr.boosterLevels,
+           hotThrottle: thr.hotLevel, time: s.t + elapsed,
+           propellantOffsetSeconds: elapsed, rcsConsumedKgByStage: consumed }));
++      releaseAir(this.rigidRuntime!.earth);
+       next = result.state;
+       s.rigid = result.telemetry;
+       if (loadRelief && s.rigid.attitudeLoop) s.rigid.attitudeLoop.loadRelief = loadRelief;
+@@ -1231,21 +1234,22 @@ export class Simulation {
+       rigidAccelerations = result.accelerationsStart;
+       this.burns.accountDeliveredDv(result.accelerationsStart.propulsionECI, thr.burning, dt);
+       this.faultOutcome();
+-    } else if (freeCoast && (coasted = propagateCoast(this.earth, { r: s.r, v: s.v }, s.t, dt,
+-      { drag: { area, mass, densityFactor: this.densityFactor } }))) {
++    } else if (freeCoast && (coasted = propagateCoast(vehicleEarth(this.earth), { r: s.r, v: s.v }, s.t, dt,
++      OPT_VA1 ? { drag: { area, mass, densityFactor: this.densityFactor }, holdAir: true } : { drag: { area, mass, densityFactor: this.densityFactor } }))) {
+       next = coasted;
+     } else if (s.status === 'descent') {
+       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
+     } else {
+       // the point mass flies the flight's field from the pad (plan S20-WL, group (c): a central field before)
+-      const accel = pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor);
++      const vE = vehicleEarth(this.earth);
++      const accel = pointMassAcceleration(vE, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor);
+       // each step in `pointMassSubsteps` RK4 sub-steps under the decisions it holds (plan S20-WL, group (k)): the thrust, the
+       // direction and the mass flow are the step's, the field and the air are each sub-step's own; one is a single `rk4Step`
+-      if (this.pointMassSubsteps === 1) next = rk4Step(s.t, { r: s.r, v: s.v }, dt, accel);
++      if (this.pointMassSubsteps === 1) { holdAir(vE, s.t, s.r); next = rk4Step(s.t, { r: s.r, v: s.v }, dt, accel); releaseAir(vE); }
+       else {
+         const h = dt / this.pointMassSubsteps;
+         next = { r: s.r, v: s.v };
+-        for (let i = 0; i < this.pointMassSubsteps; i++) next = rk4Step(s.t + i * h, next, h, accel);
++        for (let i = 0; i < this.pointMassSubsteps; i++) { holdAir(vE, s.t + i * h, next.r); next = rk4Step(s.t + i * h, next, h, accel); releaseAir(vE); }
+       }
+       // an aimed burn counts the impulse it has delivered along its direction, as six-DOF does (`BurnSequencer.rigidTransfer`;
+       // plan S20-WL, group (c), from the parked re-baseline's 73bf55e)
+@@ -1477,9 +1481,11 @@ export class Simulation {
+       const nav = this.rigidRuntime.navigation?.aligned ? this.rigidRuntime.navigation.estimate : undefined;
+       const prograde = normalize(nav ? nav.v : s.v), attitude = nav ? nav.attitudeQ : s.rigid.attitudeQ;
+       this.faultStage();
++      holdAir(this.rigidRuntime.earth, s.t, s.r);
+       const result = this.rigidRuntime.step(s.t, { r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody },
+         dt, prograde, quatRotate(nosePointingTarget(attitude, prograde), v3(0, 0, 1)), (_elapsed, consumed) => buildRigidVehicle(this.vehicle, {
+           payloadDiameter: this.satellite.size ? Math.max(this.satellite.size.width, this.satellite.size.depth) : undefined, payloadLength: this.satellite.size?.height, rcsConsumedKgByStage: consumed }));
++      releaseAir(this.rigidRuntime!.earth);
+       s.r = result.state.r; s.v = result.state.v; s.t += dt; s.rigid = result.telemetry;
+       s.dir = quatRotate(result.state.attitudeQ, v3(1, 0, 0)); s.mass = result.snapshot.mass;
+       s.thrust = 0; s.throttle = 0; s.coreThrottle = 0; s.boosterThrottle = 0;
+@@ -1499,7 +1505,10 @@ export class Simulation {
+     // A separated spacecraft is a blunt body in free molecular flow, not a
+     // slender launcher (audit items B15/B33).
+     const cd = s.payloadSeparated ? 2.2 : undefined;
+-    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, 0, s.dir, mass, 0, s.t, area, cd));
++    const vE = vehicleEarth(this.earth);
++    holdAir(vE, s.t, s.r);
++    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(vE, 0, s.dir, mass, 0, s.t, area, cd));
++    releaseAir(vE);
+     s.r = next.r;
+     s.v = next.v;
+     s.t += dt;
+diff --git a/src/physics/wl-opt.ts b/src/physics/wl-opt.ts
+new file mode 100644
+index 00000000..f2664f3c
+--- /dev/null
++++ b/src/physics/wl-opt.ts
+@@ -0,0 +1,178 @@
++/**
++ * SCRATCH (W-L, Task 3, "Then", item 2: the options that change an answer, measured). Not for commit.
++ *
++ * The options are read once, from the environment variable WL_OPT (a comma-separated list), or from FIXED below
++ * (for a browser build, which no environment variable reaches). With none on, every function here hands back the
++ * flight's own Earth, so the tree flies as the head.
++ *
++ *   F2, F4, F8  every forecast site on the field to degree and order 2, 4 or 8 (truth sites keep 20 x 20)
++ *   Dg2         the debris's own flight on degree and order 2
++ *   Da1         the debris's NRLMSISE-00 evaluated once per piece and step (at its start), held over the step's
++ *               stages above 86 km
++ *   Da2         the debris above 86 km on the table's own extension (`atmosphere(h).rho`, as before group (d))
++ *   Ac          Apollo 11's cislunar coasts and their targeting: the Earth's field at 2 x 2 beyond ten equatorial
++ *               radii, 8 x 8 between three and ten, 20 x 20 below three
++ *   ALL2 = F2,Dg2,Da1,Ac; ALL4 = F4,Dg2,Da1,Ac
++ */
++import { atmosphere } from './atmosphere';
++import { R_EARTH } from './constants';
++import type { FlightEarth } from './flight-earth';
++import type { Vec3 } from './vec3';
++
++/** Set to a list (e.g. 'F2,Dg2,Da1,Ac') to fix the options in a build. */
++const FIXED: string | null = null;
++
++const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
++const raw: string = FIXED ?? env?.WL_OPT ?? '';
++const K2 = ['G', 'Q', 'S30', 'Sa', 'Da1', 'Va1'];
++const ALIAS: Record<string, string[]> = { ALL2: ['F2', 'Dg2', 'Da1', 'Ac'], ALL4: ['F4', 'Dg2', 'Da1', 'Ac'],
++  K1: ['G', 'Q'], K2, K3: [...K2, 'Dz', 'Dr'], K3b: [...K2, 'Dz', 'Dr100'], K4: [...K2, 'Dz', 'Dr', 'F8', 'Dg2'] };
++const OPTS = new Set<string>(raw.split(',').map((s: string) => s.trim()).filter(Boolean).flatMap((s: string) => ALIAS[s] ?? [s]));
++for (const o of OPTS) if (!['F2', 'F4', 'F8', 'Dg2', 'Da1', 'Da2', 'Ac', 'S20', 'S30', 'S60', 'Sa', 'Q', 'G', 'Va1', 'Dz', 'Dr', 'Dr100'].includes(o)) throw new Error(`WL_OPT: unknown option ${o}`);
++if (OPTS.has('Da1') && OPTS.has('Da2')) throw new Error('WL_OPT: Da1 and Da2 together');
++
++/** The forecasts' degree, or 0 when F is off. */
++export const OPT_F = OPTS.has('F2') ? 2 : OPTS.has('F4') ? 4 : OPTS.has('F8') ? 8 : 0;
++export const OPT_DG2 = OPTS.has('Dg2');
++export const OPT_DA1 = OPTS.has('Da1');
++export const OPT_DA2 = OPTS.has('Da2');
++export const OPT_AC = OPTS.has('Ac');
++/** Second menu: the forecasts' default step (0: off), the step by where the orbit is, the apex asked when it can
++ * matter, the ground check by the sphere first. */
++export const OPT_S = OPTS.has('S20') ? 20 : OPTS.has('S30') ? 30 : OPTS.has('S60') ? 60 : 0;
++export const OPT_SA = OPTS.has('Sa');
++export const OPT_Q = OPTS.has('Q');
++export const OPT_G = OPTS.has('G');
++if ([OPTS.has('S20'), OPTS.has('S30'), OPTS.has('S60')].filter(Boolean).length > 1) throw new Error('WL_OPT: one forecast step only');
++/** Third part: the vehicle's NRLMSISE-00 once per step; the point-mass piece's sub-step above 150 km; the rigid piece's step above 150 km. */
++export const OPT_VA1 = OPTS.has('Va1');
++export const OPT_DZ = OPTS.has('Dz');
++export const OPT_DR = OPTS.has('Dr');
++/** Dr100: Dr with its threshold at 100 km */
++export const OPT_DR100 = OPTS.has('Dr100');
++if (OPT_DR && OPT_DR100) throw new Error('WL_OPT: Dr and Dr100 together');
++export const OPT_LIST = [...OPTS].sort().join(',');
++
++const FULL = 20;
++const MSIS_FROM = 86e3;
++const TOP = 1e6;
++const acDegree = (r: Vec3): number => {
++  const d = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z);
++  return d > 10 * R_EARTH ? 2 : d > 3 * R_EARTH ? 8 : FULL;
++};
++
++/** The flight's Earth's own field at a lower degree and order (the method the scratch tree adds to flight-earth.ts). */
++interface Graded extends FlightEarth {
++  gravityDegree(t: number, r: Vec3, n: number): Vec3;
++}
++
++/** A flight's Earth with its field (and, for the debris, its air) changed; every other answer is the flight's own. */
++class OptEarth implements FlightEarth {
++  /** Da1: the held density, NaN when none is held */
++  private heldRho = NaN;
++  constructor(private readonly base: Graded, private readonly degreeOf: ((r: Vec3) => number) | null,
++    private readonly air: 'held' | 'table' | null, readonly forecast = false) {}
++  get jd0() { return this.base.jd0; }
++  get record() { return this.base.record; }
++  utc(t: number) { return this.base.utc(t); }
++  eop(t: number) { return this.base.eop(t); }
++  angle(t: number) { return this.base.angle(t); }
++  turn(t: number) { return this.base.turn(t); }
++  gravity(t: number, r: Vec3): Vec3 {
++    const n = this.degreeOf ? this.degreeOf(r) : FULL;
++    return n >= FULL ? this.base.gravity(t, r) : this.base.gravityDegree(t, r, n);
++  }
++  height(t: number, r: Vec3) { return this.base.height(t, r); }
++  density(t: number, r: Vec3): number {
++    if (this.air === null) return this.base.density(t, r);
++    const h = this.base.height(t, r);
++    if (!(h >= MSIS_FROM) || h >= TOP) return this.base.density(t, r);
++    if (this.air === 'table') return atmosphere(h).rho;
++    return Number.isNaN(this.heldRho) ? this.base.density(t, r) : this.heldRho;
++  }
++  indices(t: number) { return this.base.indices(t); }
++  sun(t: number) { return this.base.sun(t); }
++  vertical(t: number, r: Vec3) { return this.base.vertical(t, r); }
++  /** Da1: hold the density at the step's start (t, r) when it is above 86 km and under the top; else hold none. */
++  hold(t: number, r: Vec3): void {
++    this.heldRho = NaN;
++    if (this.air !== 'held') return;
++    const h = this.base.height(t, r);
++    if (h >= MSIS_FROM && h < TOP) this.heldRho = this.base.density(t, r);
++  }
++  release(): void { this.heldRho = NaN; }
++}
++
++const forecastCache = new WeakMap<FlightEarth, FlightEarth>();
++const apolloForecastCache = new WeakMap<FlightEarth, FlightEarth>();
++const apolloCoastCache = new WeakMap<FlightEarth, FlightEarth>();
++const debrisCache = new WeakMap<FlightEarth, FlightEarth>();
++
++const unwrap = (e: FlightEarth): Graded => (e instanceof OptEarth ? (e as unknown as { base: Graded }).base : e as Graded);
++
++/** A forecast site's Earth (F): the field at OPT_F; marked as a forecast's for S and Sa (its field then the flight's
++ * own, `base.gravity`); the flight's own object when none of F, S, Sa is on. */
++export function forecastEarth(earth: FlightEarth): FlightEarth {
++  if (!OPT_F && !OPT_S && !OPT_SA) return earth;
++  let w = forecastCache.get(earth);
++  if (!w) forecastCache.set(earth, w = new OptEarth(unwrap(earth), OPT_F ? () => OPT_F : null, null, true));
++  return w;
++}
++
++/** S20/S30/S60: the default step of an orbit-prediction function asked by a forecast site (10 s otherwise). */
++export function defaultForecastStep(earth: FlightEarth): number {
++  return OPT_S && earth instanceof OptEarth && earth.forecast ? OPT_S : 10;
++}
++const R_SA = R_EARTH + 200e3;
++/** Sa: the step from a step's start state at r: stepS · max(1, (|r| / (R_EARTH + 200 km))^1.5), at most 600 s. */
++export function adaptiveStep(earth: FlightEarth, stepS: number, r: Vec3): number {
++  // with S30 (or S20, S60) and Sa together, stepS is already S's default: the product
++  if (!OPT_SA || !(earth instanceof OptEarth) || !earth.forecast) return stepS;
++  const d = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z);
++  return Math.min(600, stepS * Math.max(1, (d / R_SA) ** 1.5));
++}
++export const adaptiveOn = (earth: FlightEarth): boolean => OPT_SA && earth instanceof OptEarth && earth.forecast;
++
++/** An Apollo targeting site's Earth (F and Ac: the lower of the two degrees at r). */
++export function apolloForecastEarth(earth: FlightEarth): FlightEarth {
++  if (!OPT_F && !OPT_AC) return earth;
++  let w = apolloForecastCache.get(earth);
++  if (!w) {
++    const f = OPT_F || FULL;
++    apolloForecastCache.set(earth, w = new OptEarth(unwrap(earth), OPT_AC ? (r) => Math.min(f, acDegree(r)) : () => f, null));
++  }
++  return w;
++}
++
++/** Apollo's cislunar coast, the flown one (Ac alone; F does not touch a truth site). */
++export function apolloCoastEarth(earth: FlightEarth): FlightEarth {
++  if (!OPT_AC) return earth;
++  let w = apolloCoastCache.get(earth);
++  if (!w) apolloCoastCache.set(earth, w = new OptEarth(unwrap(earth), acDegree, null));
++  return w;
++}
++
++/** The debris's own flight (Dg2, Da1, Da2). */
++export function debrisEarth(earth: FlightEarth): FlightEarth {
++  if (!OPT_DG2 && !OPT_DA1 && !OPT_DA2) return earth;
++  let w = debrisCache.get(earth);
++  if (!w) debrisCache.set(earth, w = new OptEarth(unwrap(earth), OPT_DG2 ? () => 2 : null, OPT_DA1 ? 'held' : OPT_DA2 ? 'table' : null));
++  return w;
++}
++
++/** Da1, Va1: hold the density at a step's start; a no-op otherwise. */
++export function holdAir(earth: FlightEarth, t: number, r: Vec3): void {
++  if ((OPT_DA1 || OPT_VA1) && earth instanceof OptEarth) earth.hold(t, r);
++}
++export function releaseAir(earth: FlightEarth): void {
++  if ((OPT_DA1 || OPT_VA1) && earth instanceof OptEarth) earth.release();
++}
++
++const vehicleCache = new WeakMap<FlightEarth, FlightEarth>();
++/** Va1: the vehicle's own Earth, its density held over a step when `holdAir` is called; the flight's own otherwise. */
++export function vehicleEarth(earth: FlightEarth): FlightEarth {
++  if (!OPT_VA1) return earth;
++  let w = vehicleCache.get(earth);
++  if (!w) vehicleCache.set(earth, w = new OptEarth(unwrap(earth), null, 'held'));
++  return w;
++}
