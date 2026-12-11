@@ -27,7 +27,8 @@ describe('the bundled catalogue (R02)', () => {
     expect(snap.data.groups.map((g) => g.id)).toEqual(SAT_GROUPS.map((g) => g.id));
     for (const g of snap.data.groups) expect(g.sets.length, g.id).toBeGreaterThan(0);
     const newest = Math.max(...snap.data.groups.flatMap((g) => g.sets.map((s) => Date.parse(`${s.EPOCH}Z`))));
-    expect(snap.asOf).toBe(new Date(newest).toISOString());
+    // a set dated ahead of the fetch does not date the catalogue after it was fetched (P3)
+    expect(snap.asOf).toBe(new Date(Math.min(newest, Date.parse(snap.fetched))).toISOString());
     expect(Date.parse(snap.fetched)).toBeGreaterThanOrEqual(Date.parse(snap.asOf));
     expect(snap.source.url).toMatch(/^https:\/\/celestrak\.org\//);
   });
@@ -160,6 +161,32 @@ describe('the catalogue from CelesTrak\'s answers', () => {
     let read = 0;
     expect(refreshCelestrakGp(all, () => { read++; return snap.data; })).toEqual({ ...parseCelestrakGp(all), parts: [] });
     expect(read).toBe(0);
+  });
+});
+
+// Pages runs of 2026-12-11 stopped on a CelesTrak element set whose epoch was after the fetch: the "data as of"
+// is the newest reading, but never a moment after the data were fetched
+describe('the catalogue dated no later than its fetch (P3)', () => {
+  it('online: a set dated ahead of the answer dates the catalogue at the fetch', async () => {
+    const epoch = Date.parse(`${REC(1).EPOCH}Z`);
+    for (const [now, asOf] of [[epoch - 60_000, epoch - 60_000], [epoch + 60_000, epoch]]) {
+      const net = fakeFetch({ ...answersFor(), [SNAP_URL]: bundled });
+      const set = await new OnlineProvider(new OfflineProvider(BASE, net), net, 1000, new MemoryRecent(), () => now).load('satellites');
+      expect(set.from).toBe('online');
+      expect(set.asOf).toBe(new Date(asOf).toISOString());
+    }
+  });
+
+  it('snapshot: dated at its fetch where its newest set is later, and as written otherwise', async () => {
+    const newest = Date.parse(snap.asOf);
+    for (const [fetched, asOf] of [[newest - 3_600_000, newest - 3_600_000], [newest, newest], [newest + 3_600_000, newest]]) {
+      const file = { ...snap, fetched: new Date(fetched).toISOString() };
+      expect(parseSnapshot(file, 'satellites').asOf).toBe(new Date(asOf).toISOString());
+      const net = fakeFetch({ [SNAP_URL]: file });
+      const set = await new OfflineProvider(BASE, net).load('satellites');
+      expect(set.asOf).toBe(new Date(asOf).toISOString());
+      expect(set.data).toEqual(snap.data);
+    }
   });
 });
 
