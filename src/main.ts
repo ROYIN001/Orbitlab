@@ -84,6 +84,7 @@ import { JUMP_LEAD_S, fitLevel } from './ui/event-jump';
 import { cloneFrame, type VisualFrame } from './physics/frame';
 import { FlightRecorder, type RecordingSource } from './replay/recorder';
 import { InlineSession, WorkerSession, createPhysicsWorker, flightDataReady, loadFlightData, type FlightSession, type SessionWorker } from './session/session';
+import { FlightDataGate, type GateAsk } from './session/flight-data-gate';
 import { ReplayPlayer } from './replay/player';
 import { ExplosionEffect } from './replay/explosion';
 import { ExhaustTrails, SITE_HUMIDITY } from './render/trails';
@@ -350,8 +351,17 @@ class App {
   /** The one physics worker, shared by every mission; undefined until first needed. */
   private physicsWorker: SessionWorker | null | undefined;
   private sessionCount = 0;
-  /** the latest mission asked for while the flight's data loads for a flight on the main thread */
-  private inlineAsked = 0;
+  /**
+   * Every request for a mission (plan S20-WL, the page's main-thread flight, a second round): on the main thread it
+   * waits for the flight's data, the latest request only is built, and a Launch pressed meanwhile is kept for it.
+   */
+  private readonly missionGate = new FlightDataGate<MissionConfig>({
+    // a page with no physics worker to be had flies on the main thread from its first flight (asked before the data's check)
+    ready: () => { this.physicsWorkerOrNone(); return this.physicsMode !== 'inline' || flightDataReady(); },
+    load: loadFlightData,
+    build: (cfg) => this.buildMission(cfg),
+    fly: () => this.startFlying(),
+  });
   /** mission time at the previous animation frame, for the achieved-warp readout */
   private rateLastT: number | null = null;
   simView: FrameSimView | null = null;
@@ -634,7 +644,10 @@ class App {
       // next launch") is held for the next launch, not previewed over the flight
       onChange: (cfg, change) => {
         const stage = missionStage({ launched: this.panel.isRunning(), done: !!this.sim?.done });
-        if (previewsChange(stage, this.playing, change)) this.preview(cfg);
+        // A Launch waiting for the flight's data has been pressed but is not playing yet: an edit made meanwhile is held
+        // as the next launch's, as it is once a Launch flies; a mission replaced on purpose still asks, and displaces it.
+        const held = change === 'edit' && this.missionGate.launchWaiting;
+        if (previewsChange(stage, this.playing || held, change)) this.preview(cfg);
       },
       onExperience: (experience) => this.go(route('launch', experience === 'advanced' ? 'engineer' : 'explore')),
       onMonteCarlo: (opener) => this.monteCarlo.open(opener),
@@ -996,12 +1009,15 @@ class App {
     this.goLive();
     this.loadViewerMission('watch', watchMissionSettings(id));
     if (!this.panel.isValid()) return;
-    this.launch(this.panel.getConfig());
-    this.applyWarp(1);
-    this.watch.begin(id);
-    void this.loadSoundtrack(id);
-    this.watchPayloadKey = watchMissionById(id)?.payloadKey ?? null;
-    this.updateMissionName();
+    // set once the mission is built and flying (a build waiting for the flight's data resets them), never for a
+    // launch superseded while it waits
+    this.launch(this.panel.getConfig(), () => {
+      this.applyWarp(1);
+      this.watch.begin(id);
+      void this.loadSoundtrack(id);
+      this.watchPayloadKey = watchMissionById(id)?.payloadKey ?? null;
+      this.updateMissionName();
+    });
   }
 
   /** Read-only diagnostics for browser verification; heap availability depends
@@ -1962,24 +1978,18 @@ class App {
 
   /**
    * Build a paused simulation so the vehicle is shown on the pad. False when the mission waits for the flight's data
-   * (a flight on the main thread): it is built when they have loaded, and flown then if `launch` is set.
+   * (a flight on the main thread): it is built when they have loaded, if no later request has been made meanwhile.
    */
-  preview(cfg: MissionConfig, launch = false): boolean {
+  preview(cfg: MissionConfig): boolean {
     if (!this.scene) return true;
-    // a page with no physics worker to be had flies on the main thread from its first flight (asked before the data's check)
-    this.physicsWorkerOrNone();
-    // A flight on the main thread flies the flight's data, a lazy chunk (plan S20-WL, group (a)): the mission is built
-    // when it has loaded, the latest one asked for only, and a Launch pressed meanwhile is kept for it.
-    if (this.physicsMode === 'inline' && !flightDataReady()) {
-      const asked = ++this.inlineAsked;
-      void loadFlightData().then(() => {
-        if (asked !== this.inlineAsked) return;
-        this.preview(cfg);
-        if (launch) this.startFlying();
-      });
-      return false;
-    }
-    this.inlineAsked++;
+    return this.missionGate.ask(cfg);
+  }
+
+  /**
+   * The mission built, paused on the pad: the gate's `build`. A flight on the main thread flies the flight's data, a
+   * lazy chunk (plan S20-WL, group (a)), and the gate calls this only once it has loaded.
+   */
+  private buildMission(cfg: MissionConfig): void {
     this.flightNo++;
     this.audio.reset();
     // every new flight drops the broadcast; `startWatch` puts its own back after launching
@@ -2000,7 +2010,7 @@ class App {
       this.toruControls.reset();
     } catch (err) {
       console.error(err);
-      return true;
+      return;
     }
     this.session?.dispose();
     this.session = session;
@@ -2034,7 +2044,6 @@ class App {
     this.updatePlayButton();
     this.updateMissionName();
     this.setupViews();
-    return true;
   }
 
   /**
@@ -2069,12 +2078,9 @@ class App {
     worker.terminate();
     if (this.physicsWorker === worker) this.physicsWorker = null;
     this.physicsMode = 'inline';
-    const wasPlaying = this.playing;
-    // the flight on the main thread flies the flight's data, loaded first (plan S20-WL, group (a))
-    void loadFlightData().then(() => {
-      this.preview(cfg);
-      if (wasPlaying) { this.playing = true; this.panel.setRunning(true); this.updatePlayButton(); }
-    });
+    // asked through the gate like any request (it waits for the flight's data): a Launch or an edit made while it
+    // waits supersedes it; flown again when the failed session was playing
+    this.missionGate.ask(cfg, { launch: this.playing });
   }
 
   /**
@@ -2206,10 +2212,11 @@ class App {
     this.scene.prewarm();
   }
 
-  launch(cfg: MissionConfig): void {
+  /** Build `cfg` and fly it; `after` (the viewer's launch) runs once it flies, never if it is superseded first. */
+  launch(cfg: MissionConfig, after?: GateAsk['after']): void {
     if (!this.started || !this.panel.isValid()) return;
-    // a mission waiting for the flight's data is flown when it has been built (`preview`), not the one before it
-    if (this.preview(cfg, true)) this.startFlying();
+    // a mission waiting for the flight's data is built and flown when it has loaded (the gate), not the one before it
+    this.missionGate.ask(cfg, { launch: true, after });
   }
 
   private startFlying(): void {

@@ -4190,3 +4190,65 @@ The round is the owner's answer of 2026-12-11 to the re-review's ruling 2 (`docs
 5. **Not held by these cases,** and said here so that it is not taken for held: all of the wiring in `src/main.ts` (that every request goes through the gate, the fallback among them; that `startWatch` gives its identity as `after`; that an edit while a Launch waits does not displace it). That is the journey's, which a separate browser session writes and runs in `?physics=inline` with the data's chunk delayed, on the code before this round and after it, and the reading's.
 
 **Ruling.** The cases are accepted. The implementer (large tier) is seated on `wl-gate` at this commit: the module, and `src/main.ts` using it; it edits nothing under `tests/`.
+
+## The page's main-thread flight, a second round (implementer)
+
+*Written by the implementer on 2026-12-11, on `wl-gate` at `0e4248bd`. Nothing under `tests/` changed; no other file under `src/` than the two below. One command at a time with `--maxWorkers=1`; `npm test`, `tests/heavy/`, the fleet suites, the browser and `tests/validation/*` not run.*
+
+**The change.**
+
+1. `src/session/flight-data-gate.ts` (new): `FlightDataGate<C>` with `GateAsk`, `GateDeps`, `ask`, `waiting` and `launchWaiting`, as the cases' header gives them. No DOM and no import. Every `ask` takes a ticket. With `ready` true, the request is served at once: the waiting request cleared, `build`, `fly` when `launch`, then `after`. Otherwise it is kept as the waiting request and served on `load()`'s `then` only if its ticket is still the latest.
+2. `src/main.ts`: one gate, `missionGate`. `ready` asks `physicsWorkerOrNone()` and then "not on the main thread, or `flightDataReady()`"; `load` is `loadFlightData`; `build` is `buildMission` (the body of `preview` after its wait, as it was); `fly` is `startFlying`. `inlineAsked` is gone.
+   - `preview(cfg)` keeps `!this.scene` and asks the gate. `launch(cfg, after?)` keeps `!this.started || !this.panel.isValid()`, asks with `launch: true` and no longer calls `startFlying`.
+   - `physicsFallback` keeps the warning, the worker ended and the mode set to the main thread, and asks the gate with `launch: this.playing` in place of its own `loadFlightData().then` (finding 1).
+   - `startWatch` gives the warp, `watch.begin`, the soundtrack, the payload's name and the mission's name to `launch` as `after` (finding 2).
+   - The edit handler: `const held = change === 'edit' && this.missionGate.launchWaiting`, then `previewsChange(stage, this.playing || held, change)`. The brief's first wording (`this.playing || launchWaiting` for every change) would also have held a mission replaced on purpose: every loader (the work dialog's restore, Build's "Fly it", Orbit's hand-over, a lesson, a Monte Carlo run, a template, a file) sets `playing = false` and reaches the gate only through `onChange(cfg, 'replace')`. The implementer stopped on that. The orchestrating session ruled that only an `'edit'` is held while a Launch waits, and a `'replace'` asks and displaces it (G5). `previewsChange` and its file are not changed.
+
+**The other callers of `preview` and `launch`, and what they do now.**
+
+- `preview`:
+  - the start's pad (`init`, the workspace's mission) and the link's and stored mission's unusable fallbacks: each asks the gate for the pad, as before;
+  - `reset()`: asks, and displaces a waiting Launch;
+  - the edit handler: as above;
+  - `src/mcp.ts` `configure_mission` (`host.preview(cfg)`): asks for the pad, and displaces a waiting Launch. This matches today's rule, where `preview` took the latest ticket.
+- `launch`:
+  - the panel's `onLaunch`: asks with `launch: true`;
+  - `startWatch`: the same, with its `after`;
+  - `src/mcp.ts` `launch_mission` (`host.launch(cfg)`): asks with `launch: true`. `McpAppHost.launch(cfg)` still type-checks against the new optional argument.
+
+**Left as before, as briefed.** A Launch whose session cannot be built (`createSession` throws, `buildMission` returns) is still followed by `fly`, so it resumes the mission before it, as before W-L. `launch_mission` still answers `playing: true` while a launch waits for the data (`src/mcp.ts` not touched). Neither needed touching.
+
+**The fallback always waits, and why.** `physicsMode` is set to `'inline'` in two places only (`physicsWorkerOrNone` when no worker can be had, and `physicsFallback`) and never back to `'worker'`. A page that has flown on the main thread therefore never gets a worker again, and a worker fails at most once per page. `flightDataReady()` is set only by `loadFlightData`, and in `src/main.ts` that is called only as the gate's `load`. The gate calls `load` only when `ready` is false, which needs the main thread. The other modules that import the data's chunk (the lesson re-check, the ratings and readiness jobs) do not set the flag. So when a worker fails, the data have never been loaded through `loadFlightData`, `ready` is false and the fallback's request waits, as it always waited before.
+
+If the data were already loaded, the gate would serve the fallback at once, inside the failing `WorkerSession`'s `fail()`. When that failure is a `postMessage` throwing inside the `WorkerSession` constructor, this runs re-entrantly inside the outer `buildMission`'s `createSession`. The inline session would be built and then overwritten by the outer build's assignment of the disposed worker session. This cannot happen today.
+
+**The walk-through** (by reading `src/main.ts` after the change; in `?physics=inline` with the data's chunk still loading, so nothing has been built yet; the start's own pad request is the first waiting request).
+
+| sequence | what happens now, step by step |
+|---|---|
+| a Launch | `launch` → `ask(cfg, { launch: true })`: `ready` false, so the Launch is kept (superseding the start's pad request) and `ask` returns false; nothing is built and `launchWaiting` is true. The load ends: the start's `then` sees a stale ticket and returns; the Launch's `then` clears the waiting request, `buildMission(cfg)` (session, pad, `playing = false`), `startFlying` (`playing = true`, the panel running). |
+| two Launches | The second `ask` takes the later ticket and replaces the waiting request. At the load's end only the second is built and flown, once; the first's `then` returns on its stale ticket. |
+| a Launch, then an edit | The edit comes through `onChange(cfg, 'edit')`: `held` is true (an edit, a Launch waiting), so `previewsChange` is false and nothing is asked. The panel shows the edited mission. At the load's end the Launch builds and flies the configuration it was pressed with. `buildMission` stores `this.panel.missionState()` when `workspace.persists`, which is **the edited mission**, while the pressed one flies. **With a worker** the same sequence stores the pressed mission: the Launch builds at once (storing the panel's state, which is then the pressed one) and the edit made while it flies is held and not stored until the next preview or launch. **The two differ:** inline, the stored mission is the edited one at once; with a worker, it is the pressed one until the next build. Not fixed; for the owner's list. |
+| a Launch, then a reset | `reset` → `preview` → `ask(cfg)` without `launch`: the waiting request is replaced and `launchWaiting` becomes false. At the load's end the pad is built and nothing flies (G5). A mission replaced on purpose (`'replace'`) does the same through the edit handler. |
+| a viewer launch (`startWatch`) | `goLive`; `loadViewerMission` → `panel.loadMission` → `onChange(cfg, 'replace')`: not held, so `preview` asks for the pad, which waits. `launch(cfg, after)` asks with `launch: true` and supersedes it. Nothing of the viewer is set yet. At the load's end: `buildMission` (which resets the watch, the soundtrack and the payload key), `startFlying`, then `after`: warp 1, `watch.begin(id)`, the soundtrack, the payload's name, the mission's name, in the order `startWatch` had them. A viewer launch superseded while it waits is never followed (G4). Before this round, all of these were set at once and then reset by the deferred build (finding 2). |
+| `startWatch` when `launch` returns early | `startWatch` returns before `launch` when the panel is invalid, so that branch is never reached from it. `started` can be false there only in one window: `this.scene` is set and the loading screen hidden in `init`, and the start then awaits `openMissionLink()` (a mission link being decoded) before `started = true`. A viewer launch clicked in that window reaches `launch`, which returns. Before: nothing was built or flown, yet the warp, the watch, the soundtrack, the payload's name and the mission's name were set on a mission that was not launched. Now none of them is set. |
+| the worker failing while a mission plays, then a Launch of another mission before the data have loaded | (The default mode: `?physics=inline` has no worker.) `WorkerSession.fail` → `physicsFallback(cfgOld)`: warning, `worker.terminate()`, the worker dropped, `physicsMode = 'inline'`, then `ask(cfgOld, { launch: true })` (`playing` was true). `ready` is false, so it waits and the data start loading. `playing` stays true on the disposed session, whose `advance` does nothing. An edit meanwhile is held (playing); a `'replace'` loader sets `playing = false` and asks. The Launch of the other mission → `ask(cfgNew, { launch: true })` supersedes the fallback's request. At the load's end only `cfgNew` is built and flown; the failed session's older mission is never rebuilt (finding 1). |
+| the data's load failing | `loadFlightData`'s import rejects; its own handler sets `flightDataLoaded = true` and the promise resolves. The latest waiting request is served as in the rows above, on the table's data (the flight records it). From then on `ready` is true and every request is served at once (G7). |
+
+**Runs.**
+
+1. Before any edit: `npx vitest run tests/session-flight-data-gate.test.ts --maxWorkers=1`: 12 of 12 fail, each on MISSING at the lookup in `harness`.
+2. After: the same file, 12 of 12 pass.
+3. `tests/session*.test.ts`, `tests/flight-lifecycle*.test.ts`, `tests/watch*.test.ts`, `tests/mcp*.test.ts` and `tests/astro-wl-data-*.test.ts`, with the first wording of the edit handler: 17 files, 209 of 209 pass (1,200 s). None of these files is on the known-failing list (`full-r1-114.txt`). After the handler's change: `tests/flight-lifecycle*.test.ts` and `tests/session*.test.ts` once more, 3 files, 25 of 25 pass.
+4. Checks and size:
+   - `npm run typecheck` passes; `tests/repo-hygiene.test.ts` and `tests/architecture.test.ts`: 2 files, 16 of 16 pass; `node --test tests/verification/*.test.mjs`: 128 of 128.
+   - `npm run build` passes. `node scripts/bundle-budget.mjs` is red, as at the base (built in a scratch worktree at `0e4248bd`, then removed). The four groups, base → after:
+     - `precache code` 11,357.1 → 11,357.5 kB (+0.4);
+     - `other chunks` 2,410.2 → 2,410.2 (0.0);
+     - `th-*.js` 766.3 → 766.3 (0.0);
+     - `ru-*.js` 599.7 → 599.7 (0.0).
+   - `index-*.js` (within its ceiling) grows 2,115.4 → 2,115.8 kB: the gate is in the start load, where `main.ts` is.
+5. Deliberate breaks on the module, each restored from a scratch copy (`cmp` equal after each):
+   - (a) the waiting request built without checking that it is still the latest: 7 fail (G3's three, G4's superseded launch, G5, G6, G7's joined load);
+   - (b) `after` called before the build: 10 fail (all but G4's superseded launch and G5);
+   - (c) `launchWaiting` left true after a request without `launch` displaced the Launch: 1 fails (G5).
