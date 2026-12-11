@@ -4131,3 +4131,46 @@ On `wl-kick` the implementer's commit is `c0d329f0` (large tier): `src/physics/g
 **The run on `21391fda`, for the record** (the re-review's checks and the owner's answers; no code). CI's run [48818922958](https://github.com/ROYIN001/Orbitlab/actions/runs/48818922958): 430 files, 47 fail; 11,448 cases, 117 fail (34, 60 and 23): the 114 of the run before, `debris-impact-longitude`'s six-DOF case on its new figures, and three time-outs on runners a fifth to four fifths slower than the run before's (1,180 s, 1,069 s and 1,378 s against 975 s, 887 s and 752 s): `ascent`'s Soyuz crew ship (30 s) and `satellite-diagrams` (5 s), both named in the owner's answer on the limits, and a new name, `tests/rendezvous.test.ts`, "TORU › misses a contact outside the limits, and Kurs backs away to try again", 5.5 s of the default 5 s (3.7 s on the run before). The three new cases of the re-review pass. `build` red at the budget step only.
 
 The hand-off run is CI's on the head this is pushed with. Expected: the 114 cases, many on other figures (every flight with a kick), the 29 new cases and the re-set one passing; a failing case outside the list, other than a time-out of a slow runner, is looked into before anything else.
+
+## The page's main-thread flight, a second round: the gate's cases (reference author)
+
+*Written by the reference author on 2026-12-11, 17:00 to 17:15 UTC, on `wl-gate` from `claude/s20-wl` at `f4e26182`, before the module exists. Nothing under `src/` changed; no existing test, fixture, bound or timeout edited; the change map not changed; `npm test`, the heavy and fleet suites, the browser and `tests/validation/*` not run. One command at a time with `--maxWorkers=1`. The scratch implementation lived in a scratch worktree (`gate/wt`, detached at `f4e26182`), removed after; it is not committed.*
+
+**What the cases hold.** The owner's decision (`docs/DECISIONS.md`, "Decided 2026-12-11, later", the fourth row): the waiting for the flight's data moves out of `src/main.ts` into `src/session/flight-data-gate.ts` (`FlightDataGate`, no DOM), with cases of its own. The cases are `tests/session-flight-data-gate.test.ts` (new, 12 cases). Fakes only: `ready` a flag, `load` one promise resolved by hand and given to every call, `build`, `fly` and each `after` writing to one ordered log; no timers, microtasks awaited (50 turns). The module is looked up through `import.meta.glob('../src/session/flight-data-gate.ts', { eager: true })`, as `tests/astro-wl-review.test.ts` looks up `geodeticOfEci`: the file type-checks and loads without the module, and every case fails on one message until it exists.
+
+- **G1, ready (1 case):** with `ready` true, `ask` returns true and builds at once; `load` is never called; a Launch logs build, fly, after; a request without `launch` logs build, after and no fly; nothing is waiting.
+- **G2, the press is kept (1 case; the first review's finding 5 (c)):** not ready, `ask(A, { launch: true })` returns false and builds nothing (also after microtasks, before the load ends); `waiting` and `launchWaiting` true. When the load ends: build A, fly, after A, once each and in that order; then `waiting` and `launchWaiting` false.
+- **G3, the latest request wins (3 cases; the re-review's finding 1, the fallback):** two Launches waiting: only NEW is built, flown and followed, once. OLD without `launch` (the fallback of a mission not playing) then NEW a Launch: the same, and `launchWaiting` goes false then true. Three requests (Launch, pad only, Launch): only the third.
+- **G4, the viewer's identity is set after the build (2 cases; the re-review's finding 2):** `after` has not run when `ask` returns; it runs once, after W's build and fly. A Launch that supersedes W: W's `after` never runs.
+- **G5, a request that only shows the pad displaces a waiting Launch (1 case; a reset or a loaded project while the data load):** `launchWaiting` goes false while `waiting` stays true; when the load ends B is built and nothing flies or is followed.
+- **G6, a request made once the data are ready, before the waiting one is served (1 case):** the load ends (`ready` true, the promise resolved) and in the same tick `ask(B)` returns true and logs build B, after B at once; after the microtasks the log is unchanged: A is never built, flown or followed.
+- **G7, a load that fails still serves the request, and a joined load builds once (2 cases):** `load` shaped as `loadFlightData` is (an import that rejects, turned into a promise that resolves either way and sets `ready`): the waiting Launch is built, flown and followed as in G2. The same mission asked for twice as a Launch during one load (one shared promise): one build, one fly, only the second request's `after`.
+- **G8, nothing is kept across served requests (1 case):** after G2's sequence, `ask(C, { launch: true })` with the data ready returns true and logs build C, fly, after C; A is not built again; nothing waits.
+
+Every rule was told from the interface's comments: the order build, fly, after from `ask`'s ("built now, then set flying when `launch`, then `after`"); a superseded request's `after` from `GateAsk.after`'s ("never for a request that was superseded"); G6 from "if it is still the latest". No stop was needed.
+
+**The runs.**
+
+1. `npx vitest run tests/session-flight-data-gate.test.ts --maxWorkers=1` on this file as committed: 12 of 12 fail, each at the lookup in `harness` (`FlightDataGate is not exported from src/session/flight-data-gate.ts (the second round adds it): expected 'undefined' to be 'function'`). The import itself does not fail: the glob finds no file and gives `{}`, so the file loads and no case gets past the lookup.
+2. A scratch implementation of 30 lines (a ticket counted on every `ask`, the waiting request served on the load's `then` only when its ticket is the latest, a request served at once when `ready`): 12 of 12 pass.
+3. Three breaks on it, each run once:
+   - the waiting request built without checking that it is still the latest: 7 fail (G3's three, G4's superseded case, G5, G6, G7's joined load); 5 pass;
+   - `after` called before the build: 10 fail (G1, G2, G3's three, G4's first, G6, G7's two, G8); G4's superseded case and G5, which have no `after` that is called, pass;
+   - a superseded request's `after` still called: 7 fail (G3's three, G4's superseded case, G5, G6, G7's joined load).
+4. `npm run typecheck`: passes with the module absent.
+5. `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts`: 2 files, 16 cases pass (run twice: the first run's summary was cut off by the tail of its output).
+6. `node --test tests/verification/*.test.mjs`: 128 of 128 pass.
+
+**The change map** (`scripts/verification/change-map.json`, read with `scripts/verification/select-checks.mjs`; nothing changed there):
+
+- a change to `src/main.ts` selects this file through `composition-root` (`unit: ["*"]`);
+- a change to `src/session/flight-data-gate.ts` matches `always-repo-hygiene`, `app-build`, `session-worker` and `privacy-inventory`, and **does not select this file**: `session-worker` names its unit files one by one and this one is not among them. A change to the gate alone would run its 12 selected unit files without its own cases. Adding the file to `session-worker`'s list is for the orchestrating session;
+- a change to this test file selects it through `changed-tests-run-themselves`.
+
+**Not held.**
+
+- The wiring in `src/main.ts`: that `preview`, `launch`, `reset`, the edit handler (`previewsChange`) and `physicsFallback` all ask through one gate (finding 1 is the fallback asking outside it); that `startWatch` sets its watch, soundtrack and payload name in `after` (finding 2); that `ready` is false only on the main thread with the data not loaded. Only the browser journey and reading reach these.
+- The module's own shape: no DOM, no import of `src/main.ts`, no import of the flight's data. `tests/architecture.test.ts` checks the DOM tokens only for `session/core.ts`, `protocol.ts` and `mirror.ts`, so the new file is not in it; no case here reads the module's text.
+- `waiting` and `launchWaiting` after G6's served request (the interface reads as both false; not asserted), and while the request is being served (inside `build`, `fly` or `after`).
+- How many times `load` is called (G7 holds one build, not one load); a `load` that rejects (outside the contract); `ready` still false when the load ends; a `build` or `fly` that throws (the page's `preview` catches its own).
+- The re-review's notes: a press followed by an edit while the data load keeps the edit and loses the press (G5 holds this as the rule, as the latest request); the WebMCP tool `launch_mission` answering "playing" while a launch waits (`launchWaiting` could answer it; not held).
