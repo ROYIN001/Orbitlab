@@ -1,0 +1,59 @@
+/**
+ * W-L, Task 3, "Then", item 3: what the 21 flights of the six-DOF hash file (tests/heavy/sixdof-fingerprint.test.ts)
+ * do in their first 160 s, in figures, so that two commits can be compared: the hash says only that a flight moved.
+ * Evidence only: no test reads it and no bound is asserted.
+ *
+ * Run by copying this file into `tests/` of a tree as `tests/wl-sixdof-160s.test.ts` and removing it after:
+ *   WL_OUT=<file.json> npx vitest run tests/wl-sixdof-160s.test.ts --maxWorkers=1
+ * The missions are built exactly as the hash file builds them (each vehicle's `leo` row at 50 % payload, six-DOF,
+ * the flex goldens' crosswind, seed 20260919) and stepped as `missionFingerprint` steps them, to T+160 s. Recorded:
+ * the status and every event, and at the first step at or after T+10, 30, 60, 90, 120 and 160 s the flight's own
+ * altitude, its inertial speed, its radial speed, its mass and the angle of its axis from the radius. It uses only
+ * what the base commit `ef375870` and the head both have.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { vehicleById } from '../src/data/vehicles';
+import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { launchWindows } from '../src/physics/mission';
+import { Simulation } from '../src/physics/simulation';
+import type { DynamicsConfig, MissionConfig } from '../src/types';
+import { allCases, caseKey, LAUNCH_TIME, type FleetCase } from './fleet-harness';
+
+const DYNAMICS: DynamicsConfig = { model: 'sixDof', wind: 'crosswind', seed: 20260919 };
+const ROWS = allCases().filter((c) => c.orbit === 'leo' && c.percent === 50);
+const MARKS = [10, 30, 60, 90, 120, 160];
+
+function sixDofMission(c: FleetCase): MissionConfig {
+  const orbit = orbitById(c.orbit);
+  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+  return { vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: window?.time ?? LAUNCH_TIME,
+    guidance: guidanceForVehicle(vehicleById(c.vehicle), DEFAULT_GUIDANCE, 'sixDof'), guidanceResolved: true,
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass, dynamics: DYNAMICS };
+}
+
+it('the 21 six-DOF flights, their first 160 s in figures', { timeout: 3_600_000 }, () => {
+  const out: unknown[] = [];
+  for (const c of ROWS) {
+    const sim = new Simulation(sixDofMission(c), { headless: true });
+    const marks: unknown[] = [];
+    let next = 0, steps = 0, peakQ = 0, peakQt = NaN, finite = true;
+    while (!sim.done && sim.state.t < 160) {
+      sim.step(sim.suggestedDt()); steps++;
+      const s = sim.state;
+      if (!Number.isFinite(s.r.x + s.r.y + s.r.z + s.v.x + s.v.y + s.v.z)) finite = false;
+      if (s.q > peakQ) { peakQ = s.q; peakQt = s.t; }
+      while (next < MARKS.length && s.t >= MARKS[next]) {
+        const r = Math.hypot(s.r.x, s.r.y, s.r.z), v = Math.hypot(s.v.x, s.v.y, s.v.z);
+        const tilt = Math.acos(Math.max(-1, Math.min(1, (s.dir.x * s.r.x + s.dir.y * s.r.y + s.dir.z * s.r.z) / r))) * 180 / Math.PI;
+        marks.push({ mark: MARKS[next++], t: s.t, altitude: s.altitude, radius: r, speed: v, radialSpeed: (s.r.x * s.v.x + s.r.y * s.v.y + s.r.z * s.v.z) / r,
+          mass: s.mass, tiltDeg: tilt, q: s.q });
+      }
+    }
+    out.push({ key: caseKey(c), status: sim.state.status, done: sim.done, tEnd: sim.state.t, steps, finite, peakQ, peakQt,
+      events: sim.events.map((e) => [e.key, +e.t.toFixed(3)]), marks });
+    writeFileSync(process.env.WL_OUT ?? 'wl-sixdof-160s.json', JSON.stringify(out, null, 1));
+  }
+});

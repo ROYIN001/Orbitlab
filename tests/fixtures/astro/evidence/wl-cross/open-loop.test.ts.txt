@@ -1,0 +1,196 @@
+/**
+ * W-L cross-check, "open loop" (docs/development/plan/S20-WL.md §6, the cross-checks moved out of Task 1): how far the
+ * flight's own integration (RK4 on its step schedule, and its coasts' RK4 at 10 s) stands from a DOP853 integration of
+ * the same forces at a relative tolerance of 1e-13, on the four flights of the plan's measurement 4b. Evidence only:
+ * no test reads it and no bound is asserted.
+ *
+ * Run by copying this file into `tests/` of a tree as `tests/wl-cross-open-loop.test.ts` and removing it after:
+ *   WL_OUT=<file.json> npx vitest run tests/wl-cross-open-loop.test.ts --maxWorkers=1
+ *
+ * Method. Nothing under `src/` is changed: `rk4Step` (src/physics/integrator.ts) and `pointMassAcceleration`
+ * (src/physics/sim/forces.ts) are wrapped by module mocks that call the real functions and return what they return,
+ * so the flight is the flight as flown. Each `rk4Step` call is recorded with its force closure. After every step of
+ * the flight the vehicle's own calls are picked out of that step's calls as the chain that leads from the state before
+ * the step to the state after it, bit for bit (a thrusting step is one call; a free coast is `propagateCoast`'s calls
+ * of 10 s and a shorter last one; forecasts and debris start or end elsewhere). The reference then integrates the same
+ * closure over each call's own interval with DOP853 (the repository's `src/astro/propagate/dop853.ts`, whose tableau
+ * is SciPy's and which the Orbit side's tests hold against SciPy), adaptive inside the interval, never across a call's
+ * boundary, where the held thrust, attitude and mass flow change. It is open loop: the guidance is not asked again;
+ * each closure holds the thrust, the direction, the mass and the mass flow its step flew with.
+ *
+ * Three references, each started from the flight's state at the first integrated step after lift-off:
+ *   A   the closure exactly as the flight's step holds it, the air above 86 km held at the step's start included
+ *       (K2's hold): the integration alone;
+ *   B   the same closure made again without the held air (the model asked at every evaluation): the integration and
+ *       the hold together;
+ *   A2  as A with tolerances a hundred times looser: |A − A2| shows how far the reference itself can be trusted.
+ * Tolerances: relative 1e-13, absolute 1e-7 m and 1e-10 m/s (measurement 4b's); A2 1e-11, 1e-5 m, 1e-8 m/s.
+ * A step that moves the vehicle with no chain found (none is expected after lift-off) restarts the references at the
+ * flight's state and is counted.
+ */
+import { it, vi } from 'vitest';
+import { writeFileSync } from 'node:fs';
+
+type V3 = { x: number; y: number; z: number };
+type Accel = (t: number, r: V3, v: V3) => V3;
+interface Call { t: number; r0: V3; v0: V3; dt: number; accel: Accel; r1: V3; v1: V3 }
+
+const REC = vi.hoisted(() => ({ on: false, calls: [] as unknown[], twins: new WeakMap<object, () => unknown>() }));
+
+vi.mock('../src/physics/integrator', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/physics/integrator')>();
+  return { ...actual, rk4Step: (t: number, s: { r: V3; v: V3 }, dt: number, accel: Accel) => {
+    const out = actual.rk4Step(t, s, dt, accel);
+    if (REC.on) REC.calls.push({ t, r0: { ...s.r }, v0: { ...s.v }, dt, accel, r1: { ...out.r }, v1: { ...out.v } });
+    return out;
+  } };
+});
+vi.mock('../src/physics/sim/forces', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/physics/sim/forces')>();
+  return { ...actual, pointMassAcceleration: (...args: Parameters<typeof actual.pointMassAcceleration>) => {
+    const f = actual.pointMassAcceleration(...args);
+    // the same closure with no held air: the first nine arguments (the tenth is the held density)
+    if (REC.on) REC.twins.set(f, () => actual.pointMassAcceleration(...(args.slice(0, 9) as Parameters<typeof actual.pointMassAcceleration>)));
+    return f;
+  } };
+});
+
+import { allCases, caseKey, flyCase } from './fleet-harness';
+import { dop853ErrorNorm, dop853Step, stageStore, type Rhs } from '../src/astro/propagate/dop853';
+import type { Simulation } from '../src/physics/simulation';
+
+const FLIGHTS = (process.env.WL_FLIGHTS ?? 'falcon9/iss/50,soyuz21a/iss/50,ariane64/gto/50,vegac/sso/50').split(',');
+const MARK_TIMES = [60, 120, 160, 300, 500];
+const CUT = /^evt\.(meco|seco|stageCutoff|boosterBurnout|burnComplete|parkingOrbit|targetOrbit|offTargetOrbit)$/;
+
+interface Tol { rtol: number; atolR: number; atolV: number }
+const TIGHT: Tol = { rtol: 1e-13, atolR: 1e-7, atolV: 1e-10 };
+const LOOSE: Tol = { rtol: 1e-11, atolR: 1e-5, atolV: 1e-8 };
+
+class Reference {
+  readonly y = new Float64Array(6);
+  private readonly K = stageStore(6);
+  private readonly yn = new Float64Array(6);
+  private readonly scale = new Float64Array(6);
+  steps = 0; rejects = 0; evals = 0;
+  constructor(private readonly tol: Tol) {}
+  set(r: V3, v: V3): void { this.y.set([r.x, r.y, r.z, v.x, v.y, v.z]); }
+  /** y over [t0, t0 + h] under `accel`, adaptive inside the interval, landing on its end. */
+  advance(accel: Accel, t0: number, h: number): void {
+    const f: Rhs = (t, s, out) => {
+      this.evals++;
+      const a = accel(t, { x: s[0], y: s[1], z: s[2] }, { x: s[3], y: s[4], z: s[5] });
+      out[0] = s[3]; out[1] = s[4]; out[2] = s[5]; out[3] = a.x; out[4] = a.y; out[5] = a.z;
+    };
+    const { K, y, yn, scale, tol } = this;
+    let done = 0, step = h;
+    f(t0, y, K[0]);
+    for (let guard = 0; guard < 100000; guard++) {
+      const last = done + step >= h * (1 - 1e-12);
+      if (last) step = h - done;
+      dop853Step(f, t0 + done, y, step, K, yn);
+      for (let j = 0; j < 6; j++) scale[j] = (j < 3 ? tol.atolR : tol.atolV) + tol.rtol * Math.max(Math.abs(y[j]), Math.abs(yn[j]));
+      const err = dop853ErrorNorm(K, step, scale);
+      if (err < 1) {
+        y.set(yn); K[0].set(K[12]); this.steps++; done += step;
+        if (last) return;
+        step *= Math.min(10, err === 0 ? 10 : 0.9 * err ** (-1 / 8));
+      } else {
+        step *= Math.max(0.2, 0.9 * err ** (-1 / 8)); this.rejects++;
+      }
+    }
+    throw new Error(`DOP853 did not finish the interval at t = ${t0}, h = ${h}`);
+  }
+  dr(r: V3): number { return Math.hypot(this.y[0] - r.x, this.y[1] - r.y, this.y[2] - r.z); }
+  dv(v: V3): number { return Math.hypot(this.y[3] - v.x, this.y[4] - v.y, this.y[5] - v.z); }
+}
+
+const key = (r: V3, v: V3) => `${r.x},${r.y},${r.z},${v.x},${v.y},${v.z}`;
+
+/** The calls that lead from the state `from` to the state `to`, in order, or null. */
+function chain(calls: Call[], from: string, to: string): Call[] | null {
+  const starts = new Map<string, number[]>();
+  calls.forEach((c, i) => { const k = key(c.r0, c.v0); const l = starts.get(k); if (l) l.push(i); else starts.set(k, [i]); });
+  const parent = new Map<string, { via: number; prev: string }>();
+  const queue = [from]; const seen = new Set([from]);
+  while (queue.length) {
+    const at = queue.shift()!;
+    for (const i of starts.get(at) ?? []) {
+      const next = key(calls[i].r1, calls[i].v1);
+      if (seen.has(next)) continue;
+      seen.add(next); parent.set(next, { via: i, prev: at });
+      if (next === to) {
+        const path: Call[] = [];
+        for (let k = to; k !== from;) { const p = parent.get(k)!; path.unshift(calls[p.via]); k = p.prev; }
+        return path;
+      }
+      queue.push(next);
+    }
+  }
+  return null;
+}
+
+function fly(flight: string) {
+  const c = allCases().find((x) => caseKey(x) === flight)!;
+  const A = new Reference(TIGHT), B = new Reference(TIGHT), A2 = new Reference(LOOSE);
+  const marks: Record<string, unknown>[] = [];
+  let prev: { t: number; r: V3; v: V3; status: string } | null = null;
+  let started = false, startT = NaN, chainCalls = 0, coastCalls = 0, stepsWithChain = 0, noChain = 0, restarts: number[] = [];
+  let seenEvents = 0, nextMark = 0, heldTwins = 0, noTwin = 0;
+  let coastStart = NaN, longest = { from: NaN, to: NaN, dur: 0, mark: null as Record<string, unknown> | null };
+  const mark = (label: string, s: Simulation) => ({ label, t: s.state.t, status: s.state.status,
+    A: { dr: A.dr(s.state.r), dv: A.dv(s.state.v) }, B: { dr: B.dr(s.state.r), dv: B.dv(s.state.v) },
+    A2: { dr: Math.hypot(A.y[0] - A2.y[0], A.y[1] - A2.y[1], A.y[2] - A2.y[2]), dv: Math.hypot(A.y[3] - A2.y[3], A.y[4] - A2.y[4], A.y[5] - A2.y[5]) },
+    AB: { dr: Math.hypot(A.y[0] - B.y[0], A.y[1] - B.y[1], A.y[2] - B.y[2]), dv: Math.hypot(A.y[3] - B.y[3], A.y[4] - B.y[4], A.y[5] - B.y[5]) } });
+  REC.calls = []; REC.on = true;
+  const sim = flyCase(c, 'cubesats', undefined, (s) => {
+    const st = s.state;
+    const now = { t: st.t, r: { ...st.r }, v: { ...st.v }, status: st.status as string };
+    const calls = REC.calls as Call[]; REC.calls = [];
+    if (prev && now.t > prev.t) {
+      const from = key(prev.r, prev.v), to = key(now.r, now.v);
+      const path = from === to ? [] : chain(calls, from, to);
+      if (path && path.length) {
+        if (!started && prev.t >= 0) { started = true; startT = prev.t; A.set(prev.r, prev.v); B.set(prev.r, prev.v); A2.set(prev.r, prev.v); }
+        if (started) {
+          stepsWithChain++; chainCalls += path.length; if (path.length > 1) coastCalls += path.length;
+          REC.on = false; // the references' own evaluations make no closures worth keeping and no rk4 calls
+          for (const call of path) {
+            const twin = REC.twins.get(call.accel);
+            if (twin) heldTwins++; else noTwin++;
+            A.advance(call.accel, call.t, call.dt);
+            A2.advance(call.accel, call.t, call.dt);
+            B.advance(twin ? twin() as Accel : call.accel, call.t, call.dt);
+          }
+          REC.on = true;
+        }
+      } else if (started && from !== to) {
+        noChain++; restarts.push(now.t); A.set(now.r, now.v); B.set(now.r, now.v); A2.set(now.r, now.v);
+      }
+      if (started) {
+        while (nextMark < MARK_TIMES.length && now.t >= MARK_TIMES[nextMark]) marks.push(mark(`T+${MARK_TIMES[nextMark++]} s (first step at or after)`, s));
+        for (; seenEvents < s.events.length; seenEvents++) if (CUT.test(s.events[seenEvents].key)) marks.push(mark(s.events[seenEvents].key, s));
+        if (now.status === 'coast' && prev.status !== 'coast') coastStart = prev.t;
+        if (now.status !== 'coast' && prev.status === 'coast' && now.t - coastStart > longest.dur) {
+          longest = { from: coastStart, to: now.t, dur: now.t - coastStart, mark: mark('the end of the longest coast', s) };
+        }
+      } else seenEvents = s.events.length;
+    }
+    prev = now;
+  });
+  REC.on = false;
+  marks.push(mark("the flight's end", sim));
+  return { flight, status: sim.state.status, tEnd: sim.state.t, startT, stepsWithChain, chainCalls, coastCalls, noChain, restarts, heldTwins, noTwin,
+    reference: { A: { steps: A.steps, rejects: A.rejects, evals: A.evals }, B: { steps: B.steps, rejects: B.rejects, evals: B.evals }, A2: { steps: A2.steps, rejects: A2.rejects, evals: A2.evals } },
+    longestCoast: longest, marks };
+}
+
+it('the flight against DOP853 on its own forces, open loop', { timeout: 6 * 3_600_000 }, () => {
+  const out: unknown[] = [];
+  for (const flight of FLIGHTS) {
+    const t0 = performance.now();
+    const row = fly(flight);
+    out.push({ ...row, wallS: +((performance.now() - t0) / 1000).toFixed(1) });
+    writeFileSync(process.env.WL_OUT ?? 'wl-cross-open-loop.json', JSON.stringify(out, null, 1));
+  }
+});

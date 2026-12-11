@@ -3431,3 +3431,100 @@ On `wl-adjust` the implementer's commit is `81dc4bc1` (large tier): `src/data/ve
 **The run on `9f1d9500`, for the record:** CI's run [48739883479](https://github.com/ROYIN001/Orbitlab/actions/runs/48739883479), a commit of documents: 427 files, 44 fail; 11,418 cases, 117 fail (34, 58 and 25), the cases of K2's hand-off run one for one with the same first line each; `build` red at the budget step only (44.8 kB over).
 
 The hand-off run is CI's on the head this is pushed with. Expected: the 117 cases less the three that named the two rows, and `panel-verdict`'s; the fingerprint's two hashes failing on other figures; a failing case outside the list is looked into before anything else.
+
+## Task 3, "Then", item 3: the six-DOF hash file, and the two cross-checks (the orchestrating session, 2026-12-11)
+
+*Run by the orchestrating session on its own machine, 10:05 to 11:30 UTC, at `9be77e03` and at the base commit `ef375870`, one thing at a time with `--maxWorkers=1`. The instruments are scratch tests kept as evidence in `tests/fixtures/astro/evidence/wl-cross/` (each copied into `tests/` of a tree for its run and removed after), and every table below is in that folder's `results.txt`. Nothing under `src/` or `tests/` is changed by this section. The cross-checks are the two the plan moved out of Task 1 (§6): measured, reported with their method and ruled on; neither is a pre-registered bound.*
+
+### The default guidance's hand-off run
+
+CI's run [48760518062](https://github.com/ROYIN001/Orbitlab/actions/runs/48760518062) on `9be77e03`. `typecheck` green; `build` red at the budget step only (`precache code` 44.8 kB over, unchanged). All three shards finished (1,332 s, 839 s and 995 s): 427 files, 44 fail; 11,418 cases, **113 fail** (34, 58 and 21). They are the 117 of the run before less the four that named the two rows, which pass: the acceptance grid's `h2a202/iss/90` and `angaraa5/sso/25`, `a retrograde apsis trim moves the apsis it was aimed at`, and `panel-verdict`'s `never fails a row the acceptance suite flies`. Three of the fingerprint's hashes fail on other figures (`h2a202/leo/50`, `angaraa5/leo/25`, and the excluded `angaraa5/leo/50`, the three rows the probe showed moving), and `design-ratings`' wall-clock case names another rating again. No case is new. The two launchers' step stands as ruled.
+
+### The hash file, once
+
+`tests/heavy/sixdof-fingerprint.test.ts` (21 catalogue vehicles, each its `leo` row at 50 % payload, six-DOF in the flex goldens' crosswind, the first 160 s), at `9be77e03`, alone: 22 cases, 1 passes (one row for every vehicle) and **21 of 21 hashes differ from the pinned ones**, as they must: every six-DOF flight now flies the flight's field, its air and the ellipsoid's ground. 249 s for the 21 flights. The 21 hashes flown are in `results.txt` (§1); they are rows of Task 4's re-record table, taken there from the head run.
+
+A hash says that a flight moved and nothing else, so the same 21 missions were flown again by an instrument (`sixdof-160s.test.ts.txt`, the hash file's own mission builder and stepping) at the base and at the head, for their outcomes and figures.
+
+- **No flight breaks up in its first 160 s, at the base or at the head.** All 21 are in `ascent` at T+160 s at both; every state is finite.
+- **The events are the same keys in 20 of 21.** Angara-A5 gains `evt.nozzleSeparation` at T+17.5 s (group (g): the core's nozzle, throttled beside its strap-ons). On the other 20 the event that moves most moves by 0.05 to 2.7 s (Starship's max-Q, 52.3 to 49.6 s).
+- **How far, at T+160 s, head against base** (each flight's own altitude and speeds):
+
+| | median of the 21, absolute | largest |
+|---|---|---|
+| altitude | 379 m | −4,851 m (`angaraa5`, the nozzle law) |
+| inertial speed | 4.4 m/s | +35.7 m/s (`sputnik8k71ps`) |
+| radial speed | 4.7 m/s | −149 m/s (`angaraa5`) |
+| the axis from the radius | 0.37° | −4.9° (`sputnik8k71ps`) |
+| mass | 0 kg | −1,340 kg (`falconheavy`, the limiter counting the tail-off); Starship +483 kg (+9,067 kg at T+60 s, Raptor on its other exit) |
+| peak dynamic pressure | 0.05 kPa (under 0.6 kPa on 20) | +1.7 kPa (`angaraa5`, 26.5 to 28.2 kPa) |
+
+### Point mass against six-DOF
+
+`models.test.ts.txt`: `falcon9/leo/50`, `ariane64/gto/50` and `vegac/sso/50`, the point mass as the fleet suite flies it and the six-DOF as the probe flies it (calm wind), each stopped after T+161 s; at T+60, T+120 and T+160 s the state of each is the cubic Hermite interpolant of the two steps that bracket the mark (no step is shortened to land on it). No zero angle of attack is imposed. Six-DOF minus point mass:
+
+| flight | mark | base: distance, speed difference, planes apart | head: distance, speed difference, planes apart |
+|---|---|---|---|
+| `falcon9/leo/50` | T+60 s | 842 m, 41.7 m/s, 0.07° | 829 m, 41.0 m/s, 0.50° |
+| | T+120 s | 4,777 m, 84.4 m/s, 0.10° | 4,779 m, 125.6 m/s, 4.11° |
+| | T+160 s | 7,157 m, 174.3 m/s, 0.20° | **11,734 m, 350.4 m/s, 6.22°** |
+| `ariane64/gto/50` | T+60 s | 179 m, 11.8 m/s, 0.03° | 166 m, 11.1 m/s, 0.01° |
+| | T+120 s | 11,525 m, 376.7 m/s, 0.05° | 11,717 m, 376.9 m/s, 0.03° |
+| | T+160 s | 26,192 m, 338.1 m/s, 0.02° | 26,407 m, 338.8 m/s, 0.01° |
+| `vegac/sso/50` | T+60 s | 176 m, 11.0 m/s, 1.35° | 156 m, 9.3 m/s, 1.11° |
+| | T+120 s | 5,151 m, 143.7 m/s, 2.28° | 5,231 m, 143.0 m/s, 2.23° |
+| | T+160 s | 9,500 m, 84.3 m/s, 0.56° | 9,493 m, 81.3 m/s, 0.55° |
+
+Two of the three keep their difference within 2 % at T+120 and T+160 s (and are 13 to 20 m nearer at T+60 s): the models stand as far apart as they did, which is the difference of their pitch programmes and of an attitude that has to be turned. **Falcon 9's difference grows, and all of the growth is across the plane** (across-track +9,760 m and +304 m/s at T+160 s; −196 m and −10 m/s at the base): the two models leave the Cape on headings 6° apart.
+
+### What Falcon 9's row showed: the kick leaves the ground heading off the plan
+
+Diagnosed with `heading.test.ts.txt` (the plan's fields and the Earth-relative heading flown, both models).
+
+- **The plan.** `falcon9/leo/50` asks for the site's lowest inclination. At the base the plan's launch azimuth over the ground was 88.14° (the pad's 28.56° taken as geocentric); at the head it is 86.17° (the pad's geocentric latitude, 28.40°, group (b)). North of east at both.
+- **The base flew neither model on it.** Point mass 95.1° at T+20 s, 98.5° at T+90 s; six-DOF 93.6° and 95.9°: both 5 to 10° south of the plan. On the sphere with a central field a vertical rise drifts toward the equator in the rotating frame (the centrifugal term, 0.014 m/s²), and a kick of 1.5° starts the turn with only 2 m/s of horizontal speed.
+- **The head flies the six-DOF near it and the point mass across east.** Six-DOF 86.1° at T+20 s, 89.1° at T+90 s, 87.2° at T+150 s. Point mass 86.0°, 92.6°, 94.3°: it crosses east, and the closed loop, which flies to the inclination from wherever the vehicle is, takes the southern node.
+- **The cause is the kick of group (e)** ("from the plumb line into the plane", `guidance.ts`, `leaned(1 − f)`): over the kick the vertical it is measured from loses the plumb line's lean across the flight plane, ε⊥ (0.16° at the Cape), so the thrust leans across the plane toward the equator by ε⊥ while the kick itself is 1.5° (point mass) or 3.5° (Falcon 9's six-DOF). In the local-level frame the velocity then leaves the kick about atan(ε⊥ / sin kick) off the planned heading: 6.1° and 2.6°, against 6.0 to 6.4° and 2.2 to 2.9° measured. The turn follows the velocity, and nothing in the local-level frame pushes it back.
+- **A scratch experiment, not in the code** (`kick-plumb.diff.txt`: the kick kept about the plumb line, `leaned(1)` at its two sites, switched by `WL_KICK=plumb`): point mass 85.3 to 85.6° at T+70 to T+90 s and 86.5° at T+150 s; six-DOF 86.0 to 86.3° and 86.6°. Both on the plan, and the two models' planes 0.06° apart at T+160 s (6,769 m, 171.9 m/s).
+
+**Over the fleet.** The heading at T+90 s less the plan's azimuth, for the probe's 27 rows in both models, at the base, at the head and with the experiment (`results.txt`, §5; the measure is good to about 0.3°). Over the 22 rows that fly a kick (the two Sun-synchronous rows and Soyuz-2's three stored-programme rows apart):
+
+| | point mass: median, largest | six-DOF: median, largest |
+|---|---|---|
+| base | 3.6°, 16.9° (`saturnv`) | 4.7°, 25.8° (`saturnv`) |
+| head, as committed | 2.3°, 8.6° (`longmarch2d`) | 2.0°, 8.5° (`longmarch2d`) |
+| the kick about the plumb line | 0.6°, 1.6° (`sputnik8k71ps`) | 0.3°, 1.1° (`angaraa5`) |
+
+At the head seven launchers, each with a kick of 1.5°, are 5.1 to 8.6° off their planned azimuth in the point mass (Long March 2D, Saturn V, Falcon Heavy, Falcon 9, Starship, H3, Long March 5); W-L has halved what the base flew, and the experiment brings every one within 1.6°. Soyuz-2's programme rows are within 0.5° at all three. The two Sun-synchronous rows are about 7° off their plan at all three alike (`pslvxl/sso/50` +7.3°, `vegac/sso/50` −6.9°): not the kick and not W-L's; **not looked into**.
+
+**What the experiment costs, measured on the scratch tree** (`results.txt`, §3 and §6):
+
+- `tests/fleet-defaults.test.ts`: 164 cases, 161 pass, the same three of the list fail; **the acceptance grid 131 of 131**.
+- The probe against the head's flights: 24 of 27 hashes move; **the gate stays 21 and no verdict changes**; the Δv left on the accepted rows moves by −1.7 to +2.0 m/s, `angaraa5/leo/25` by +34.1; the physical perigee by a median of 4.4 m (largest −922 m, Starship), the apogee by 28.6 m (largest +5.6 km, `sputnik8k71ps`), the inclination by 0.004° at most, and the node of a free-node row by up to 15.8° as it comes back to the planned side.
+- The 21 six-DOF flights' first 160 s: no break-up, the same event keys in all 21, the altitude at T+160 s within a median of 13 m (largest −191 m, `vostok8k72k`).
+- **The two launchers' adjustment is still needed and still enough.** With the experiment and their guidance as it was, `h2a202/iss/90` (`pitchMax` 35) and `angaraa5/sso/25` (kick 3.5°) still fail; with the adjusted values all twelve and all five rows pass (`iss/90` 84.1 m/s; `sso/25` 3,060 m/s; Angara's `gto/25` gives up 83 m/s and keeps 3,372).
+
+This changes every answer of a flight that flies a kick, so it is not the orchestrating session's to choose. **Put to the owner on 2026-12-11** with two options: the kick made about the plumb line now, as a group of its own (a reference author's case, an implementer, the grid and the probe by the orchestrating session, a hand-off run), before the head run and the re-record; or group (e)'s kick kept as written and the deviation recorded for a later package. Nothing is changed in the code until the answer.
+
+### Open loop
+
+`open-loop.test.ts.txt`, at the head, the four flights of the plan's measurement 4b (`falcon9/iss/50`, `soyuz21a/iss/50`, `ariane64/gto/50`, `vegac/sso/50`; the Soyuz row is filed under the architecture exclusions and ends off its target at T+491.9 s, as it did). **Method.** `rk4Step` and `pointMassAcceleration` are wrapped by module mocks that call the real functions, so each flight is the flight as flown. After every step the vehicle's own integrator calls are picked out as the chain that leads from the state before the step to the state after it, bit for bit; every step of the four flights has one (3,121 to 7,016 steps, one call each; none without a chain). A reference then integrates the same force closure over each call's own interval with DOP853 (the repository's `src/astro/propagate/dop853.ts`, SciPy's tableau, held against SciPy by the Orbit side's tests), adaptive inside the interval and never across a step's boundary, at a relative tolerance of 1e-13 with 1e-7 m and 1e-10 m/s absolute (measurement 4b's), from the flight's state at its first integrated step after lift-off. It is open loop: each closure holds the thrust, the attitude, the mass and the mass flow its step flew with. Three references: **A**, the closure as the step holds it, the air above 86 km held at the step's start included (the integration alone); **B**, the same closure made again with the air asked at every evaluation (the integration and K2's hold together); **A2**, as A at tolerances a hundred times looser, to show how far the reference itself can be trusted.
+
+The flight minus the reference:
+
+| flight | at the last cut-off of the ascent: A | B | at the flight's end: A | B | A against A2 at the end |
+|---|---|---|---|---|---|
+| `falcon9/iss/50` | T+514 s: 1.16 mm, 3.0e-6 m/s | 19.3 mm | T+3,150 s: 26.9 mm, 2.8e-5 m/s | 0.67 m, 7.0e-4 m/s | 0.6 mm |
+| `soyuz21a/iss/50` | T+491 s: 5.81 mm, 1.5e-5 m/s | 4.77 mm | T+492 s: 5.83 mm | 4.79 mm | 0.9 mm |
+| `ariane64/gto/50` | T+790 s: 5.80 mm, 1.1e-5 m/s | 37.1 mm | T+7,085 s: 37.1 mm, 4.6e-5 m/s | 1.43 m, 1.6e-3 m/s | 6.3 mm |
+| `vegac/sso/50` | T+339 s: 0.68 mm, 2.2e-6 m/s | 8.45 mm | T+3,198 s: 21.2 mm, 2.0e-5 m/s | 0.61 m, 6.2e-4 m/s | 2.8 mm |
+
+Reading: the flight's own integration stands 0.7 to 5.8 mm from the reference at its last ascent cut-off and 21 to 37 mm after a coast of 2,600 to 6,000 s, which is the coast case's own figure (0.025 m over 6,050 s at 10 s steps). Measurement 4b found 3 µm on the old flight, whose field was central and whose coasts were conics; the field and the air now vary inside a step. With the air asked at every evaluation the flight is 8 to 37 mm off at the cut-off and 0.6 to 1.4 m at its end: that is K2's hold, as it was measured before it was chosen (no orbit by more than 1.6 m).
+
+### Ruling
+
+1. **Item 3 is done.** Every six-DOF hash moves; no flight breaks up; the figures are above. The 21 hashes are re-recorded at Task 4 from the head run.
+2. **Point mass against six-DOF:** unchanged on two flights; on the third it found that the kick of group (e) leaves the ground heading 5 to 8.6° off the plan's azimuth on seven launchers (half of what the base flew, for another cause), and that the two models can then fly opposite nodes. With the owner, as above. If the kick is kept, this is recorded as a known deviation with these figures.
+3. **Open loop:** millimetres at the cut-off and centimetres after an orbit's coast for the integration alone; up to 1.4 m at the end of a transfer coast with the held air, inside what the owner took with K2. Nothing is stopped.
+4. **The two Sun-synchronous rows fly about 7° off their plan's azimuth at the base and at the head alike.** Not W-L's and not examined here; it goes to the owner's list with the kick.
+5. **Not run:** the heavy suite beyond the one file, the fleet suite, the browser; the cross-checks at any commit between the base and the head; the six-DOF in the open-loop check (it is the point mass's, as 4b was).

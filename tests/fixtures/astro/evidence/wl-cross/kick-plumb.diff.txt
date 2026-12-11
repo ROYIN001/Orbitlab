@@ -1,0 +1,22 @@
+diff --git a/src/physics/guidance.ts b/src/physics/guidance.ts
+index 61e2f904..07301a82 100644
+--- a/src/physics/guidance.ts
++++ b/src/physics/guidance.ts
+@@ -295,7 +295,7 @@ export class AscentGuidance {
+     }
+     if (this.phase === 'kick') {
+       // measured in the kick's own frame, v̂(1 − f) and ĥ(1 − f): n̂_p and ĥ_p once the kick is complete
+-      const frame = leaned(1 - kickProgress());
++      const frame = leaned(process.env.WL_KICK === 'plumb' ? 1 : 1 - kickProgress());
+       const kickVelocity = inp.requireDownrangeKick ? turnVelocity : inp.vAir;
+       const kickSpeed = norm(kickVelocity);
+       const upwardSpeed = dot(kickVelocity, frame.v);
+@@ -549,7 +549,7 @@ export class AscentGuidance {
+         // From the plumb line into the plane: cos θ·v̂(1 − f) + sin θ·ĥ(1 − f), the pitch from the geodetic vertical.
+         const f = kickProgress();
+         const theta = p.kickAngle * DEG * f;
+-        const frame = leaned(1 - f);
++        const frame = leaned(process.env.WL_KICK === 'plumb' ? 1 : 1 - f);
+         dir = normalize(add(scale(frame.v, Math.cos(theta)), scale(frame.h, Math.sin(theta))));
+         pitchDeg = 90 - theta / DEG;
+         pitchUp = frame.v;
