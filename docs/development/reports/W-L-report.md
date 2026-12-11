@@ -4301,3 +4301,50 @@ So the journey fails on the code before each fix for the reason that fix names, 
 **Ruling.** The round's wiring now has its check, and the second round on the page's main-thread flight is closed with it.
 
 **The round's hand-off run, for the record.** CI's run [48838644595](https://github.com/ROYIN001/Orbitlab/actions/runs/48838644595) on `8b41a860`: 433 files, 44 fail; 11,504 cases, **114 fail** (34, 59 and 21), the list one for one and every first line the same; no time-out of a slow runner this time (shards 1,318 s, 769 s and 931 s). The gate's 12 cases pass. `build` red at the budget step only: `precache code` 11,357.5 kB, `other chunks` 2,410.2, `th-*.js` 766.3, `ru-*.js` 599.7, each under the ceiling the owner signed.
+
+## The speed stop: nine cases' time limits (reference author)
+
+*Written by the reference author on 2026-12-11, 17:42 to 18:10 UTC (the machine's clock), on `wl-limits` from `claude/s20-wl` at `8b41a860`. Nothing under `src/` changed; no other test, fixture, bound or assertion edited; the recorded ratings in `tests/design-ratings.test.ts`'s header not edited. `npm test`, `tests/heavy/`, the fleet suites, the browser and `tests/validation/*` not run. One command at a time with `--maxWorkers=1`, on an idle machine of four cores (load average 0.1 to 1.1 throughout, the run's own).*
+
+**What changed.** The owner's answer of 2026-12-11 (`docs/DECISIONS.md`, "Decided 2026-12-11, later", the third row, eight of the nine; `tests/rendezvous.test.ts`'s case timed out first after that answer, for the same reason), with the figures the owner confirmed the same day ("เลือก ก. ครับ"). The rule behind them: a limit at about three to five times the slowest time the case has taken on CI since the speed work (the runs on `a7881e96`, `21391fda` and `f4e26182`; CI's runners vary by a factor of 1.8 between runs), so that a slow runner does not fail it and a hang still does. Each case set its own limit or had none (vitest's default 5 s; `vite.config.ts` sets no `testTimeout`), so each change touches its case alone. Each gains a one-line comment: the time measured here, CI's range, and "W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)".
+
+| # | File and case | Limit before | Limit after | Here before | Here after | CI |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `mission.test.ts`, autotune covers all vehicles > every vehicle reaches a parking orbit | 300 s | 1,800 s | 458 s, timed out | 447 s, passes | 554, 660, 701 s |
+| 2 | `rendezvous-transfer-fallback.test.ts`, the transfer is solved on every nominal flight | 30 s | 300 s | 61 s, timed out | 58 s, passes | 73 to 100 s |
+| 3 | `falling-frames.test.ts`, keeps them through a long flight to the station | 5 s (default) | 60 s | 7.4 s, timed out | 7.3 s, passes | 9 to 12 s |
+| 4 | `design-ratings.test.ts`, computes each rating and records it against the published figure | 240 s | 240 s (unchanged: under 60 s here) | 43 s, fails on `converged` (`ariane64 payloadGTO`) | 55 s, passes | 30 to 49 s, fails on `converged` |
+| 5 | `ascent.test.ts`, Soyuz-2.1a from Baikonur with a 7.15 t crew ship | 30 s (its own) | 120 s | 20.8 s, passes | 19.3 s, passes | 17 to 40 s |
+| 6 | `explore.test.ts`, lightens an overloaded Soyuz | 5 s (default) | 30 s | 3.9 s, passes | 3.7 s, passes | 3.4 to 6.9 s |
+| 7 | `astro-wl-ltan.test.ts`, (iii) | 5 s (default) | 30 s | 3.3 s, passes | 3.3 s, passes | 2.9 to 5.5 s |
+| 8 | `satellite-diagrams.test.ts`, every template's diagrams carry its figures exactly | 5 s (default) | 30 s | 3.2 s, passes | 3.3 s, passes | 1.8 to 5.6 s |
+| 9 | `rendezvous.test.ts`, TORU > misses a contact outside the limits | 5 s (default) | 30 s | 2.7 s, passes | 2.4 s, passes | 2.2 to 5.5 s |
+
+A timed-out synchronous case runs to its end and vitest reports the time it took, so the "before" times of 1 to 3 are whole runs. Every case is under a third of its new limit here (the closest: case 1, 447 s of 1,800 s; case 4, 55 s of 240 s). The comment of case 1 gives the time at the commit (447 s); the others give the time before the edit.
+
+**The ratings case (4).** `computedRatings(v)` becomes `computedRatings(v, BUILD_RATING_OPTIONS)`, imported from `src/ui/build/ratings-budget.ts`: the budget the Build section searches with (40 flights, no wall clock; D-67 (a)) instead of the function's default 8 s of wall clock, which stops a search unconverged on a runner that is slow enough (here Ariane 64 GTO, on CI Ariane 64 LEO). The file's header gains two lines saying so (after a ` *` separator, as the header's paragraphs are). The case's limit stays `240_000`: 54.6 s here, under the 60 s at which the brief raises it. The two budget cases (lines 104 to 111) and the sized launcher keep the function's own budgets. The searches, one by one (`ms` is the call's `elapsedMs`, LEO and GTO together, as the case records it):
+
+| Rating | Computed (header's recorded) | Published | Ratio | Flights | ms | Converged | Bounded by |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Soyuz-2.1a LEO | 7 988 (7 021) | 7 430 | 1.075 | 7 | 5 723 | yes | `noInsertion` |
+| Falcon 9 LEO | 20 031 (20 031) | 22 800 | 0.879 | 9 | 4 665 | yes | `noInsertion` |
+| Long March 2D LEO | 3 121 (3 165) | 3 500 | 0.892 | 6 | 882 | yes | `noInsertion` |
+| Vega-C LEO | 4 371 (4 330) | 3 300 | 1.325 | 9 | 3 991 | yes | `noInsertion` |
+| Ariane 64 LEO | 26 274 (26 274) | 21 600 | 1.216 | 9 | 13 953 | yes | `noInsertion` |
+| Electron LEO | 311 (315) | 300 | 1.037 | 9 | 6 199 | yes | `noInsertion` |
+| Falcon 9 GTO | 6 756 (6 832) | 8 300 | 0.814 | 9 | 4 510 | yes | `burnsAfterInsertion` |
+| Ariane 64 GTO | 13 328 (13 328) | 11 500 | 1.159 | 9 | 14 662 | yes | `burnsAfterInsertion` |
+
+Every rating converges; `EXPECTED_WITHIN` holds (seven met, Vega-C the recorded miss, 1.325). Five computed figures differ from the header's recorded ones (Soyuz-2.1a LEO 7 021 → 7 988, the largest, ratio 0.945 → 1.075; Long March 2D 3 165 → 3 121; Vega-C 4 330 → 4 371; Electron 315 → 311; Falcon 9 GTO 6 832 → 6 756); three are the same. The header is not edited: these are rows of the re-record table the owner signs later.
+
+**The runs, each once.**
+
+1. Before any edit, each of the nine files alone (`npx vitest run <file> --maxWorkers=1 --reporter=verbose`): `satellite-diagrams` 2 of 2 pass; `rendezvous` 22 of 22; `astro-wl-ltan` 3 of 3; `explore` 19 of 19; `falling-frames` 3 pass, 1 fails (case 3, timed out in 5000 ms); `rendezvous-transfer-fallback` 4 fail (case 2 timed out in 30000 ms; the other three on assertions, as `ci/full-k1-114.txt` lists them); `ascent` 10 of 10; `design-ratings` 4 pass, 1 fails (case 4, `expected [ 'ariane64', 'payloadGTO', false ]`); `mission` 14 pass, 1 fails (case 1, timed out in 300000 ms).
+2. After the edits, the same nine files alone: `satellite-diagrams` 2 of 2; `rendezvous` 22 of 22; `astro-wl-ltan` 3 of 3; `explore` 19 of 19; `falling-frames` 4 of 4; `rendezvous-transfer-fallback` 1 passes, 3 fail (the same three assertions, the same messages: "where the solver gives up", "with the solver left alone, the flight docks" (`dv: 42` against `41.8`), "known defect (PF-04)"); `ascent` 10 of 10; `design-ratings` 5 of 5; `mission` 15 of 15. No other case of the nine files changed its result.
+3. `npm run typecheck`: passes (the import of `src/ui/build/ratings-budget.ts` from the test included).
+4. `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts --maxWorkers=1`: 2 files, 16 of 16 pass; `tests/repo-hygiene.test.ts` again after this section and the changes line were written: 9 of 9.
+5. `node --test tests/verification/*.test.mjs`: 128 of 128 pass.
+
+**Left, not in this step.** `tests/ascent.test.ts`'s "Electron from Mahia with 200 kg to SSO reaches orbit" (30 s; 20 s at the most on CI since the speed work; 12.7 s here) and `tests/d06-satellite-verdict.test.ts`'s "offers the rockets that can fly it" (60 s; 31 to 56 s on CI; not run here): neither has failed since the speed work and neither is in the owner's answer.
+
+**Not run.** `npm test`, `tests/heavy/`, the fleet suites, the browser, `tests/validation/*`, and `tests/d06-satellite-verdict.test.ts`.

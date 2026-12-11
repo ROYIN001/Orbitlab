@@ -104,7 +104,8 @@ describe('the station transfer on the nominal flights', () => {
     // measured: 36 of 36 solved, in 2 passes (two-orbit, two-day) or 3 (four-orbit), to 0.50 m or better
     expect(outcomes.filter((o) => o.solved).map((o) => o.flight)).toHaveLength(36);
     expect(outcomes.filter((o) => o.iterations > 5)).toEqual([]);
-  }, 30_000);
+    // 61 s on an idle machine, 73 to 100 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 300_000);
 });
 
 describe('how far the solver is from failing', () => {

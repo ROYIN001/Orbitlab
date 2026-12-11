@@ -145,5 +145,6 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
     expect(samples).toBeGreaterThan(500);
     // before: 10.7 km, Blok A on a 60 s span; with the 5 s but no floor in thinning, 4.9 km
     expect(worst).toBeLessThan(100);
-  });
+    // 7.4 s on an idle machine, 9 to 12 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 60_000);
 });

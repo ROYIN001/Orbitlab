@@ -260,7 +260,8 @@ describe('TORU', () => {
     // Kurs brings it back and docks at the second try
     fly(sim);
     expect(sim.state.note).toBe('docked');
-  });
+    // 2.7 s on an idle machine, 2.2 to 5.5 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 30_000);
 
   it('turns the spacecraft at the rate asked and holds the attitude when released', () => {
     const sim = new Simulation(mission(), { headless: true });

@@ -99,5 +99,6 @@ describe('astro-wl: one LTAN', () => {
     expect(orbitOff, firstOrbit).toBe(0);
     expect(launchOff, firstLaunch).toBe(0);
     expect(localOff, firstLocal).toBe(0);
-  });
+    // 3.3 s on an idle machine, 2.9 to 5.5 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 30_000);
 });

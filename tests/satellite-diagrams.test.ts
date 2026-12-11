@@ -30,7 +30,8 @@ describe('R3.3 subsystem diagrams: the figures, only placed', () => {
         expect(c!.gsd).toBe(f.camera.gsd.value);
       }
     }
-  });
+    // 3.2 s on an idle machine, 1.8 to 5.6 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 30_000);
 
   it('a design without a camera has no footprint to draw', () => {
     const d = designFromTemplate(SATELLITE_TEMPLATES[0].id, 'd1', 'Test');
