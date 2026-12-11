@@ -152,3 +152,8 @@ Where the text left a choice, the module's reading and whether the text settled 
 - Files of the size the pre-check measured (259,201 states): none was read here; the test's files are a few hundred lines.
 - The pull request number and the CI run, which the orchestrating session adds.
 - The default, heavy, fleet and browser suites (not selected).
+
+## Added at the gate (the orchestrating session)
+
+- A second look at the fix round found every finding addressed and nothing broken by it; the ten breaks the review had found passing every test (units glued to a number, the writer's version, USER_DEFINED order, the 255-character line, a maneuver member skipped, a COMMENT anywhere in an OPM, OBJECT_ID missing in each message, REF_FRAME_EPOCH not checked, a bracket after SOLAR_RAD_COEFF) and ruling R1 refused are each caught now.
+- The gate's held-out set, from samplers of its own: 599,850 number texts (bit patterns and orbital sizes, both shifts) written and read back, every one `Object.is`, the longest 24 characters; 2,000 epoch texts of 0 to 9 decimals over the years 1 to 9999 in both forms, with and without Z, their two parts equal to ERFA `dtf2d`'s and their written text the canonical one, every one; an OEM of 3,000 states with accelerations at nine-decimal epochs written (3,013 lines, the longest 223 characters) and read back, all 30,000 numbers and 3,000 epochs `Object.is`. odm.ts did not change across the fix round, so these stand for the head.
