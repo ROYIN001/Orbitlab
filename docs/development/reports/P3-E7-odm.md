@@ -86,7 +86,10 @@ Each made once on the module in the tree with a one-line change, the test file r
 
 - `npx vitest run tests/astro-tools-odm.test.ts`: 1 file, 15 of 15 pass.
 - `npm run -s typecheck`: clean.
-- UNITS_PLACEHOLDER
+- `select-checks.mjs` for the 38 files this branch adds against `origin/main` (the module, the test, the generator, the 34 fixture files, this report and the fragment) lists 26 unit files. Run on exactly those files: 256 of 256 pass (26 files, 344 s). The run was made with the module, the report with its placeholder and the fragment in the tree.
+- `npx vite build && node scripts/bundle-budget.mjs`, each in its own git worktree with `node_modules` linked (removed afterwards): the head (`c3d9175e`) and `origin/main` (`0b8d35d6`). `bundle budget: ok` on both, every group's raw and gzip size equal (for example `index-*.js` 2116.5 kB of the budget, `other chunks` 2363.2, `precache` 12426.6, `precache code` 11307.8, `initial load` 3909.5). The only differences are in the brotli column, by 0.1 to 0.3 kB in six rows (`index-*.js` 509.5 against 509.3, `other chunks` 634.3 against 634.2, `precache` 6112.4 against 6112.1, `precache code` 5979.5 against 5979.2, `initial load` 987.3 against 987.1), and in the manifest hash: the build stamps the commit's short SHA into the bundle.
+- `grep -rn "astro/tools/odm" src/ | grep -v "^src/astro/tools"`: prints nothing.
+- D-64 hash: `node scripts/verification/d64-hash.mjs HEAD` on `c3d9175e` (the commit of the module, before this line was added in a second commit that changes only this report, which the script does not reach) f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2; `node scripts/verification/d64-hash.mjs origin/main` on `0b8d35d6` f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2. Equal (336 files on both).
 
 ## Size
 
