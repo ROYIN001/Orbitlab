@@ -1,0 +1,28 @@
+diff --git a/src/physics/rigid/debris-runtime.ts b/src/physics/rigid/debris-runtime.ts
+index 2301ab02..dc68da0c 100644
+--- a/src/physics/rigid/debris-runtime.ts
++++ b/src/physics/rigid/debris-runtime.ts
+@@ -717,6 +717,8 @@ export class RigidDebrisRuntime {
+     };
+     const initialContact = contactNow(time);
+     if (initialContact.clearance <= 0) return finish(initialContact, time);
++    // SCRATCH (review finding F3): with WL_DEBRIS_HOLD=tick the air is held over each tick, not over the whole span
++    const wlSpanHold = process.env.WL_DEBRIS_HOLD === 'tick' && !Number.isNaN(this.runtime.heldDensity);
+     let elapsed = 0;
+     while (elapsed < dt - 1e-12 && d.alive) {
+       const at = time + elapsed, contact = contactNow(at), command = this.guidance(at, contact);
+@@ -733,6 +735,7 @@ export class RigidDebrisRuntime {
+       // A targeted stage turns round and boosts back on its engines' gimbals
+       // and keeps its cold gas for the coast that follows.
+       const engineTurn = !!rc?.target && (rc.phase === 'flip' || rc.phase === 'boostback');
++      if (wlSpanHold) { (globalThis as { __WL_TICKS?: number }).__WL_TICKS = ((globalThis as { __WL_TICKS?: number }).__WL_TICKS ?? 0) + 1; this.runtime.heldDensity = wlHeldDensity(this.options.earth, at, this.state.r); }
+       const result = this.runtime.step(at, this.state, h, command.nose, v3(0, 0, 1),
+         (offset, consumed) => {
+           if (!this.recoveryEnabled) return this.initialSnapshot;
+@@ -793,3 +796,6 @@ export function createRigidDebris(debris: Debris, split: PartitionedRigidBody, c
+ 
+ /** Same reserve rule as the legacy mission planner, in kg. This is an estimate. */
+ export const rigidLandingReserve = (stage: StageSpec): number => stage.dryMass * (Math.exp(800 / (G0 * stage.engine.ispSL)) - 1);
++
++// SCRATCH (review finding F3)
++import { heldDensity as wlHeldDensity } from '../sim/forces';
