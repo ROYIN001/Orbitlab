@@ -4277,3 +4277,27 @@ The hand-off run of this round is CI's on the head this is pushed with. Expected
 **The journey in the change map (reference author).** `scripts/verification/change-map.json`: the rule `session-worker` gains the journey `wl-flight-data-gate` at the end of its `browser` list; `@flight-journeys` and the rest of the map are as they were. No test under `tests/verification/` or `tests/browser/` pins that list or a count it moves.
 
 Runs, each once, on `731d1532` with the change: `node --test tests/verification/*.test.mjs` 128 of 128 pass; `node --test tests/browser/shard.test.mjs` 5 of 5 pass; `select-checks.mjs --files src/session/flight-data-gate.ts --json` selects 16 journeys, `wl-flight-data-gate` among them by `session-worker` (not the full set); `npx vitest run tests/repo-hygiene.test.ts --maxWorkers=1` 9 of 9 pass.
+
+### The journey through the wait for the flight's data (the orchestrating session, 2026-12-11)
+
+A separate browser session (`session_01TKnZLJSsqP7bGaF8zJdSYc`, as a reference author with a browser: it changed nothing under `src/` and no existing test) wrote `tests/browser/journeys/wl-flight-data-gate.mjs` and ran it, frozen, once on each of three commits. Its commit is `731d1532` (the journey, and its entry in `tests/browser/shard-seconds.json`: 120 s, an estimate by that table's own rule until CI has timed it); the file is the one it ran, by its sha256.
+
+**What it does.** Each step loads the page anew with the request for the flight-data chunk held back, acts while the page waits, lets the request go and reads what flies from the page itself (the WebMCP tool `read_flight_state`: the mission built, `playing`, the mission clock, the thread the physics runs on; `body[data-flight-stage]`; for the viewer, the mission's name as shown and the launch the viewer's list marks as current). No pixels and no fixed waits.
+
+| step | at `c73d6e51` (before the review's fixes) | at `f4e26182` (after the first fix round) | at `8b41a860` (this round) |
+|---|---|---|---|
+| 1. a Launch pressed while the data load | **fails:** the mission is built on the pad and stopped, the press lost | passes | passes |
+| 2. a viewer launch started while the data load | fails, as step 1 | flies, and **fails on its identity:** shown as "Falcon 9 Block 5/CubeSat rideshare dispenser" where the viewer's payload is "Bandwagon-1 (11 satellites)"; the viewer's list marks no launch as current | passes: "Falcon 9 Block 5/Bandwagon-1 (11 satellites)", the launch marked |
+| 3. a Launch, then an edit, while the data load | fails earlier: the panel is already running and takes no edit | **fails:** the edit displaced the press; the edited mission stands on the pad and nothing flies | passes: the mission pressed flies, the edit is held in the setup |
+| 4. the worker's script refused while a mission plays, then a Launch of another mission while the fallback's data load | **fails:** the failed session's mission is rebuilt and flown on the main thread, the other mission's Launch lost | fails, the same | passes: the other mission flies on the main thread |
+| the run | 4 steps fail, 137.7 s | 3 steps fail, 114.1 s | 4 of 4 pass, 58.9 s; twice more after, 62.9 s and 64.8 s, both passing |
+
+So the journey fails on the code before each fix for the reason that fix names, and passes on the head: the re-review's findings 1 and 2 and the first review's finding 5 (c) each have a step, and finding 3 (nothing reached this path) is answered. Step 3 failing at `f4e26182` was not on the list the orchestrating session gave the browser session, and it is right: the hold of an edit while a Launch waits came with the gate.
+
+**What it does not see,** by its author's list: the soundtrack and the warp of a viewer launch; which mission is stored when an edit is held (the owner's-list note of the hand-off above); two Launches, a Launch then a reset, a replacement while a Launch waits, the data's load failing, a viewer launch superseded while it waits (the gate's unit cases hold these rules; the journey does not fly them); a worker that fails after it has flown frames, or cannot be constructed at all.
+
+**Where it runs.** With the other journeys, which CI flies once the size's ceilings are in `budgets.json`; a change to `src/main.ts` selects every journey, and a change under `src/session/` selects this one by the change map's `session-worker` rule from this commit on.
+
+**Ruling.** The round's wiring now has its check, and the second round on the page's main-thread flight is closed with it.
+
+**The round's hand-off run, for the record.** CI's run [48838644595](https://github.com/ROYIN001/Orbitlab/actions/runs/48838644595) on `8b41a860`: 433 files, 44 fail; 11,504 cases, **114 fail** (34, 59 and 21), the list one for one and every first line the same; no time-out of a slow runner this time (shards 1,318 s, 769 s and 931 s). The gate's 12 cases pass. `build` red at the budget step only: `precache code` 11,357.5 kB, `other chunks` 2,410.2, `th-*.js` 766.3, `ru-*.js` 599.7, each under the ceiling the owner signed.
