@@ -150,7 +150,7 @@ Where the text left a choice, the module's reading and whether the text settled 
 - The standard's own example files (none is in the repository; none was copied).
 - Any engine but this Node's V8 (Node 22).
 - Files of the size the pre-check measured (259,201 states): none was read here; the test's files are a few hundred lines.
-- The pull request number and the CI run, which the orchestrating session adds.
+- The telling of W-L's session, which is made at the merge. (Added by the orchestrating session: the pull request is #313; CI run 48777905925 on `d14ccbd1`, attempt 1, every job green; the D-64 hash of that head is `f7502372ceca0ca04dbb355d560e808ddb38990ab734d40dbb49edb51027f9d2`, main's.)
 - The default, heavy, fleet and browser suites (not selected).
 
 ## Added at the gate (the orchestrating session)
