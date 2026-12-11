@@ -4065,3 +4065,47 @@ The group is the owner's answer of 2026-12-11 (`docs/DECISIONS.md`, "Decided 202
 **Predictions for the implementer,** made by the orchestrating session on this base's flights with the experiment: the probe (24 of the 27 fleet flights move, the three of the stored programmes do not; no status and no failure list changes; the Δv left on `angaraa5/leo/25` +34.1 m/s) and the 21 six-DOF flights' first 160 s, which are those measured before the question was put, in every value.
 
 **Ruling.** The cases are accepted. The implementer (large tier) is seated on `wl-kick` at this commit; it edits nothing under `tests/`. These 18 cases are red until its commit and are not pushed before it.
+
+## Task 3, the kick about the plumb line (implementer)
+
+*Written by the implementer on 2026-12-11, 16:10 to 17:15 UTC, on `wl-kick` from `c82282d2`. One file under `src/` changed; nothing under `tests/` edited; `src/data/vehicles.ts` not changed. One command at a time with `--maxWorkers=1`; wall times are not measurements. `npm test`, `tests/heavy/`, the fleet suites and the fleet's acceptance grid, the browser and `tests/validation/*` not run.*
+
+**The change.** In `AscentGuidance.update` (`src/physics/guidance.ts`) the kick's end test and its command both take the plumb line's own frame for the whole kick, `leaned(1)` (v̂ = n̂, ĥ = ĉ × n̂), in place of `leaned(1 − f)`: the command is cos θ·n̂ + sin θ·ĥ and its pitch is read from n̂. It is `wl-cross/kick-plumb.diff.txt`'s arithmetic with no switch; the comments at the two sites and the file's header say so, and the plan's "from the plumb line into the plane" is gone from them.
+
+**The kick's frame elsewhere.** `grep leaned(` and `kickProgress`: the two sites above and `kickProgress`'s definition; the one other `leaned(…)` is the stored programme's own fade over Θ_f (`PROGRAMME_LEAN_FADE_DEG`, answer 25 (ก)), not the kick's frame, and is unchanged.
+
+**The runs**
+
+| run | result | time |
+|---|---|---|
+| 1. `tests/astro-wl-kick.test.ts tests/astro-wl-vertical.test.ts` before the edit | 34 cases, **18 fail, 16 pass**: K1's ten rows (the seven 1.5° kicks, Angara-A5, Long March 3B/E, Vulcan), K2, K3's six, and the re-set case of the vertical file (2.95e-3); the reference author's list | 110 s |
+| 2. the same two files after | **34 of 34 pass** | 114 s |
+| 3a. the probe (`wl-time/flights.test.ts.txt`, `WL_ROUNDS=1 WL_PARTS=fleet,placement,lessons,apollo`) against `probe-pred-plumb.json` with `strict-compare.mjs` | fleet rows 27, hashes the same 27; others 14; **3,476 values compared, 0 differ** | 44 s |
+| 3b. the six-DOF instrument (`wl-cross/sixdof-160s.test.ts.txt`) against `six160-pred-plumb.json` | the two files byte for byte the same (`cmp`); 21 flights, **1,682 values, 0 differ** | 235 s |
+| 5. `explicit-guidance`, `ascent`, `astro-wl-*` (21 files), `rigid-soyuz-programme`, `historical-vehicles`, `panel-verdict`, `mission` | 27 files, 227 cases: **223 pass, 4 fail, each on `ci/full-f1.txt`**; no case fails that is not on it (below) | 20 min 7 s |
+| 6. `npm run typecheck` | clean | |
+| 6. `tests/repo-hygiene.test.ts tests/architecture.test.ts` | 2 files, 16 of 16 | |
+| 6. `node --test tests/verification/*.test.mjs` | 128 of 128 | 6.0 s |
+| 6. `npm run build`; `node scripts/bundle-budget.mjs` | build clean; the budget red as at the base: `other chunks` 2,410.2 kB (+42.2 over 2,368.0), `precache code` 11,357.1 kB (+45.1 over 11,312.0); also `th-*.js` 766.3 (+1.3), `ru-*.js` 599.7 (+0.7); every other group within its ceiling | |
+
+The probe and the instrument were copied into `tests/` for their runs and removed after; `git status` showed only the two files of this commit before it. `tests/guidance*.test.ts` of the brief's list matches no file in this tree (the guidance's files are `explicit-guidance`, `ascent` and the two `rigid-*-guidance` files, the latter not in the list and not run).
+
+**Run 5 against the known-failing list.** The four failures are the list's own cases:
+- `historical-vehicles`, Mercury-Redstone 3's point mass: **fails on another figure**, 25.738 against the list's 25.484 (bound 25). Listed here as the brief asks; the flight flies a kick, so the move is this change's.
+- `mission`, the autotune case: time-out at 300 s, as listed (on the slow list; not worked on).
+- `panel-verdict`, the range-safety corridor: the same message.
+- `rigid-soyuz-programme`, Progress MS: 141.49804612641688, the same figure (a stored programme; it does not move).
+
+No case of the list in these files now passes.
+
+**The deliberate breaks** (each on a scratch copy of the committed file in `kick/breaks/`, copied in, the two files of run 1 run, the file copied back; `cmp` equal after each):
+
+| break | result | caught by |
+|---|---|---|
+| (a) the command back on `leaned(1 − f)`, the end test on the plumb line | 18 fail, 16 pass | K1's ten rows, K2, K3's six, K5: the same 18 as before the change |
+| (b) the end test back on `leaned(1 − f)`, the command on the plumb line | **34 of 34 pass** | **no case**: the end test's frame is not held (the reference author's "the instant the kick ends" is not held by a case) |
+| (c) the fade twice as fast, `leaned(max(0, 1 − 2f))` at both sites | 19 fail, 15 pass | K1's ten rows and Vostok's, K2, K3's six, K5 |
+
+**Sizes.** `src/physics/guidance.ts` +7 −4 lines (comments and the two `leaned(1)`); `changes/claude-s20-wl.md` one line and the PROGRESS cell's clause.
+
+**Not run.** The fleet's acceptance grid (`tests/fleet-defaults.test.ts`, the orchestrating session's), `npm test`, `tests/heavy/`, the fleet suites, the browser, `tests/validation/*`, the wind files (`rigid-wind-guidance`, `rigid-guidance-attitude`).

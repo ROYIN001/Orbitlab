@@ -1,6 +1,8 @@
 /**
  * Ascent guidance: vertical rise → pitch-over kick → zero-angle-of-attack
  * gravity turn → closed-loop pitch/yaw steering into the insertion orbit.
+ * The kick is made about the plumb line, toward the planned heading in its local-level frame (W-L, Task 3,
+ * "Then", item 3, "What Falcon 9's row showed"): faded into the plane, it left the heading up to 8.6° off the plan.
  *
  * The closed-loop vertical channel is a linear-tangent law (the acceleration
  * profile is linear in time) written as two separable terms so that it stays
@@ -294,8 +296,8 @@ export class AscentGuidance {
       this.kickStart = inp.t;
     }
     if (this.phase === 'kick') {
-      // measured in the kick's own frame, v̂(1 − f) and ĥ(1 − f): n̂_p and ĥ_p once the kick is complete
-      const frame = leaned(1 - kickProgress());
+      // measured about the plumb line for the whole kick, n̂ and ĉ × n̂ (W-L, Task 3, "Then", item 3)
+      const frame = leaned(1);
       const kickVelocity = inp.requireDownrangeKick ? turnVelocity : inp.vAir;
       const kickSpeed = norm(kickVelocity);
       const upwardSpeed = dot(kickVelocity, frame.v);
@@ -546,10 +548,11 @@ export class AscentGuidance {
         break;
       }
       case 'kick': {
-        // From the plumb line into the plane: cos θ·v̂(1 − f) + sin θ·ĥ(1 − f), the pitch from the geodetic vertical.
+        // About the plumb line: cos θ·n̂ + sin θ·ĥ, ĥ = ĉ × n̂, the pitch from n̂; fading the lean across the plane
+        // over the kick left the ground heading up to 8.6° off the plan (W-L, Task 3, "Then", item 3).
         const f = kickProgress();
         const theta = p.kickAngle * DEG * f;
-        const frame = leaned(1 - f);
+        const frame = leaned(1);
         dir = normalize(add(scale(frame.v, Math.cos(theta)), scale(frame.h, Math.sin(theta))));
         pitchDeg = 90 - theta / DEG;
         pitchUp = frame.v;
