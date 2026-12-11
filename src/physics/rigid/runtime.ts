@@ -3,7 +3,7 @@ import type { DynamicsConfig } from '../../types';
 import { atmosphere } from '../atmosphere';
 import { dispersedWind, type AirDispersion } from '../dispersion';
 import { DEG, G0, OMEGA_EARTH } from '../constants';
-import type { FlightEarth } from '../flight-earth';
+import { AIR_TOP, MSIS_FROM, type FlightEarth } from '../flight-earth';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { allocateEngineGimbals, allocateRcs, createEngineStates, engineWrench, stepEngineActuators, stepRcs, type EngineActuatorSpec, type EngineActuatorState } from './actuators';
 import { aerodynamicWrench, staticAeroMoment, windVelocityECI, type WindScenario } from './aero';
@@ -175,6 +175,12 @@ export class RigidRuntime {
   snapshot?: RigidVehicleSnapshot;
   /** the flight's Earth (`RigidRuntimeOptions.earth`) */
   readonly earth: FlightEarth;
+  /**
+   * The air's density held over the step being flown (W-L, Task 3, "Then", item 2, K2's Va1 and Da1): set by the owner
+   * of the step from `heldDensity` (`sim/forces.ts`) before `step` and back to NaN after; taken in place of
+   * `earth.density` where the evaluation's own height is at or above 86 km. NaN: each evaluation asks its own.
+   */
+  heldDensity = NaN;
   constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions) {
     this.earth = options.earth;
     this.wind = dispersedWind(windScenario(config), options.air);
@@ -241,7 +247,8 @@ export class RigidRuntime {
   /** The air at `time` (plan S20-WL, group (d)): the flight's density (`earth.density`) times the Monte Carlo factor,
    * whatever its model, and the table's speed of sound at the height above WGS-84. */
   private environment(state: RigidState, time: number, snapshot: RigidVehicleSnapshot) {
-    const atm = atmosphere(this.earth.height(time, state.r)), air = this.earth.density(time, state.r);
+    const height = this.earth.height(time, state.r), atm = atmosphere(height);
+    const air = height >= MSIS_FROM && height < AIR_TOP && !Number.isNaN(this.heldDensity) ? this.heldDensity : this.earth.density(time, state.r);
     return aerodynamicWrench(snapshot.aero, { density: this.densityFactor === undefined ? air : air * this.densityFactor, speedOfSound: atm.a,
       airVelocityBody: quatInverseRotate(state.attitudeQ, this.airVelocity(state, time)),
       omegaBody: state.omegaBody, cgBody: snapshot.cg });

@@ -180,7 +180,7 @@ export class RigidLink {
   heldCoastStep(dt: number): { state: RigidState; telemetry: RigidTelemetry } | null {
     const s = this.sim.state, runtime = this.sim.rigidRuntime!, snapshot = runtime.snapshot!;
     const next = propagateCoast(this.sim.earth, { r: s.r, v: s.v }, s.t, dt, { stepS: 10,
-      drag: { area: snapshot.aero.referenceArea, mass: snapshot.mass, densityFactor: this.sim.densityFactor } });
+      drag: { area: snapshot.aero.referenceArea, mass: snapshot.mass, densityFactor: this.sim.densityFactor, holdAir: !this.sim.airEachStage } });
     if (!next) return null;
     // The inertial rotation that takes the old velocity direction to the new one.
     const from = normalize(s.v), to = normalize(next.v);

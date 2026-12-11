@@ -109,7 +109,7 @@ function orbitOf(sim: Simulation, physical: boolean): RunOrbit {
   const s = sim.state, el = elementsFromState(s.r, s.v);
   // the extremes of the next revolution in the flight's field: every coast is flown in it, in both models since plan
   // S20-WL's group (c) (M-LAUNCH-031; the parked re-baseline's 89d57ff)
-  const apsides = physical && el.e < 1 && el.periapsisAlt >= 120e3 ? physicalApsides(sim.earth, { r: s.r, v: s.v }, s.t) : null;
+  const apsides = physical && el.e < 1 && el.periapsisAlt >= 120e3 ? physicalApsides(sim.earth, { r: s.r, v: s.v }, s.t, { forecast: true }) : null;
   const periapsis = apsides?.periapsisAlt ?? el.periapsisAlt, apoapsis = apsides?.apoapsisAlt ?? (el.e < 1 ? el.apoapsisAlt : Infinity);
   return { perigeeKm: periapsis / 1000, apogeeKm: apoapsis / 1000, inclinationDeg: el.i * RAD,
     dvLeft: s.payloadSeparated ? sim.vehicle.spacecraftDeltaV() : sim.vehicle.deltaVRemaining(), t: s.t };

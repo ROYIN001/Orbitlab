@@ -259,7 +259,7 @@ export class Rendezvous {
     const b = plan.burns[this.burnIndex];
     // each impulse is solved where the finite burn is centred, half its length ahead
     const half = Math.max(0, b.t - s.t);
-    const here: PointState = coast(sim.earth, { r: s.r, v: s.v }, s.t, half, 1);
+    const here: PointState = coast(sim.earth, { r: s.r, v: s.v }, s.t, half, 1, true);
     const tc = s.t + half;
     let dv: Vec3;
     switch (b.kind) {
@@ -268,7 +268,7 @@ export class Rendezvous {
       case 'transfer': {
         const aim = fromLvlh(plan.station.at(plan.tArrive), { r: v3(AIM_POINT.x, 0, AIM_POINT.z), v: v3() });
         const guess = raiseImpulse(here, norm(aim.r));
-        const shot = interceptImpulse(sim.earth, tc, here, plan.tArrive - tc, aim.r, guess, 5);
+        const shot = interceptImpulse(sim.earth, tc, here, plan.tArrive - tc, aim.r, guess, 5, undefined, true);
         if (!shot) {
           // PF-04 (answer 22): no solution, no burn on the guess: said before any burn, the flight left in its orbit
           this.leaveInOrbit('evt.rendezvousTransferUnsolved');
@@ -307,11 +307,11 @@ export class Rendezvous {
     const leadAt = (x: number) => {
       let st: PointState = { r: here.r, v: add(here.v, posigrade(here, x)) }, t = tc;
       for (const b of later) {
-        st = coast(this.sim.earth, st, t, b.t - t, 10);
+        st = coast(this.sim.earth, st, t, b.t - t, 10, true);
         st = { r: st.r, v: add(st.v, posigrade(st, this.nominalDv(b.id))) };
         t = b.t;
       }
-      return leadAngle(coast(this.sim.earth, st, t, transfer.t - t, 10), plan.station.at(transfer.t)) - plan.leadAtTransfer;
+      return leadAngle(coast(this.sim.earth, st, t, transfer.t - t, 10, true), plan.station.at(transfer.t)) - plan.leadAtTransfer;
     };
     const x0 = this.nominalDv('corr');
     let a = x0, b = x0 + 0.5, fa = leadAt(a), fb = leadAt(b);

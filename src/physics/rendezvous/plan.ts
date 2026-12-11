@@ -128,18 +128,18 @@ export function planRendezvous(earth: FlightEarth, profileId: RendezvousProfileI
   for (const b of p.burns) {
     const tb = t0 + b.t;
     if (!(tb > t + 30)) throw new RangeError(`Profile ${profileId}: ${b.id} must come after the burn before it`);
-    s = coast(earth, s, t, tb - t);
+    s = coast(earth, s, t, tb - t, undefined, true);
     t = tb;
     nominal[b.id] = s;
     if (b.kind === 'transfer') {
       // to the aim point's height, arriving there level half a transfer later
       tArrive = tb + halfTransfer(norm(s.r), rAim);
       const guess = raiseImpulse(s, rAim);
-      const dv = apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess);
+      const dv = apsisImpulse(earth, tb, s, tArrive - tb, rAim, guess, undefined, true);
       // no solution: no plan (the caller says so), not the guess flown as if it were one
       if (!dv) throw new RendezvousPlanUnsolved(profileId);
       burns.push({ id: b.id, kind: b.kind, t: tb, dv });
-      s = coast(earth, burned(s, dv), tb, tArrive - tb);
+      s = coast(earth, burned(s, dv), tb, tArrive - tb, undefined, true);
       break;
     }
     const dv = posigrade(s, b.dv ?? 0);

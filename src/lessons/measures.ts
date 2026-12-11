@@ -62,7 +62,7 @@ export function flightElements(flight: LessonFlight, end?: EventState): OrbitalE
   const el = end ? elementsFromState(r, v) : flight.state.elements;
   if (!(el.e < 1) || el.periapsisAlt < 120e3) return el;
   try {
-    const apsides = physicalApsides(flight.earth, { r, v }, end ? end.t : flight.state.t);
+    const apsides = physicalApsides(flight.earth, { r, v }, end ? end.t : flight.state.t, { forecast: true });
     return apsides ? { ...el, ...apsides } : el;
   } catch {
     return el;

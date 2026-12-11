@@ -1,6 +1,6 @@
 /** Point-mass force model shared by powered flight, orbit and debris. */
 import { OMEGA_EARTH, R_EARTH } from '../constants';
-import type { FlightEarth } from '../flight-earth';
+import { AIR_TOP, MSIS_FROM, type FlightEarth } from '../flight-earth';
 import { Vec3, v3, sub, cross, norm, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from '../aero';
@@ -14,7 +14,10 @@ const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
  * below 86 km, NRLMSISE-00 with the flight's indices from 86 km to the 1,000 km top), each at the evaluation's own
  * flight time `t`. NRLMSISE-00 gives the density only: the speed of sound, so the Mach number and the drag
  * coefficient, is the table's at that height. The Monte Carlo `densityFactor` multiplies the density, whatever its
- * model. Every evaluation turns by its own t: nothing is held over a step.
+ * model. Every evaluation turns by its own t. The density alone may be held over a step (W-L, Task 3, "Then", item 2,
+ * K2's Va1 and Da1): `held`, the density at the step's start (`heldDensity`), is taken in place of `earth.density` by
+ * each evaluation whose own height is at or above 86 km; the speed of sound, the Mach number, the drag coefficient,
+ * the air's speed and the density factor stay each evaluation's own.
  *
  * `cd0` selects the drag law: undefined keeps the slender-body ascent curve
  * (`dragCoefficient(mach)`, 0.22–0.64), a number is the blunt-body drag
@@ -26,7 +29,7 @@ const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
  * too far downrange.
  */
 export function pointMassAcceleration(earth: FlightEarth, thrustAccel: number, dir: Vec3, mass0: number, mdot: number, t0: number, area: number,
-  cd0?: number, densityFactor?: number) {
+  cd0?: number, densityFactor?: number, held = NaN) {
   return (t: number, r: Vec3, v: Vec3): Vec3 => {
     // the air is on WGS-84 (plan S20-WL, group (b)), which lies within 21.4 km under the sphere: above 1,000 km
     // over the sphere there is no air to look up
@@ -39,7 +42,7 @@ export function pointMassAcceleration(earth: FlightEarth, thrustAccel: number, d
     }
     if (alt < 1000e3) {
       const atm = atmosphere(alt);
-      const air = earth.density(t, r);
+      const air = alt >= MSIS_FROM && !Number.isNaN(held) ? held : earth.density(t, r);
       const vAir = sub(v, cross(EARTH_RATE, r));
       const vAirMag = norm(vAir);
       if (vAirMag > 0.1 && air > 0) {
@@ -53,4 +56,15 @@ export function pointMassAcceleration(earth: FlightEarth, thrustAccel: number, d
     }
     return a;
   };
+}
+
+/**
+ * The density to hold over a step that starts at (t, r) (W-L, Task 3, "Then", item 2, K2's Va1 and Da1): NRLMSISE-00's,
+ * asked once, where the step starts at or above 86 km and under the drag's 1,000 km top; NaN where it holds nothing.
+ * The radius is checked first, as the force checks it, so that no height is asked that the flight would not ask.
+ */
+export function heldDensity(earth: FlightEarth, t: number, r: Vec3): number {
+  if (!(norm(r) - R_EARTH < 1000e3)) return NaN;
+  const h = earth.height(t, r);
+  return h >= MSIS_FROM && h < AIR_TOP ? earth.density(t, r) : NaN;
 }

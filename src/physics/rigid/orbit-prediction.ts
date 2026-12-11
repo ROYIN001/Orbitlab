@@ -13,20 +13,32 @@
 import { MU_EARTH, R_EARTH } from '../constants';
 import type { FlightEarth } from '../flight-earth';
 import { rk4Step, type PointState } from '../integrator';
-import { pointMassAcceleration } from '../sim/forces';
+import { heldDensity, pointMassAcceleration } from '../sim/forces';
 import { dot, norm, norm2, normalize, scale, v3, type Vec3 } from '../vec3';
 
 export type ApsisKind = 'apoapsis' | 'periapsis';
 export interface J2CoastOptions {
-  /** Maximum RK4 step. Default 10 s; use finer steps for convergence checks. */
+  /** Maximum RK4 step. Default 10 s (30 s with `forecast`); use finer steps for convergence checks. */
   stepS?: number;
+  /**
+   * A forecast made for a decision (W-L, Task 3, "Then", item 2, K2's S30 and Sa): the step is 30 s when no `stepS`
+   * is given (the given one otherwise), lengthened at each step's start by max(1, (|r| / (R + 200 km))^1.5), at most
+   * 600 s; an apsis is refined about its sample at the step that sample was taken with. Absent or false, as before:
+   * the flown coasts, which never ask it, keep their steps.
+   */
+  forecast?: boolean;
   /**
    * `propagateCoast` only (the apsis, gate and shooting functions fly no drag): absent or null, the field alone; given,
    * the drag of `sim/forces.ts` at `earth.density` on `mass` kg through `area` m², `cd` undefined meaning
    * `dragCoefficient(mach)` as `stepOrbit` flies it, else the tumbling body's, and the Monte Carlo `densityFactor` of
    * the flight that owns the coast, where it has one.
    */
-  drag?: { area: number; mass: number; cd?: number; densityFactor?: number } | null;
+  drag?: { area: number; mass: number; cd?: number; densityFactor?: number;
+    /**
+     * the air held over each step (K2's Va1 and Da1): its density asked once, at the step's start, and taken by each
+     * stage at or above 86 km (`heldDensity`, `sim/forces.ts`); absent or false, each stage asks its own
+     */
+    holdAir?: boolean; } | null;
 }
 export interface J2ApsisOptions extends J2CoastOptions {
   /** Finite search horizon. Default 1.5 osculating periods, capped at 2 days. */
@@ -58,11 +70,28 @@ const EQUATORIAL_RADIUS2 = R_EARTH * R_EARTH;
  */
 const aboveGround = (earth: FlightEarth, t: number, r: Vec3) => norm2(r) > EQUATORIAL_RADIUS2 || earth.height(t, r) > 0;
 
-function checkedStep(earth: FlightEarth, state: PointState, t0: number, options: J2CoastOptions): number {
+/** A forecast's step when none is given, s (K2's S30). */
+const FORECAST_STEP_S = 30;
+/** A forecast's longest step, s (K2's Sa). */
+const FORECAST_MAX_STEP_S = 600;
+/** The radius at which a forecast's step starts to lengthen, m (K2's Sa). */
+const FORECAST_RADIUS = R_EARTH + 200e3;
+
+/** How a call steps: its step `dt` (the given or default one), and whether each step is lengthened from where it starts. */
+interface Stepping { dt: number; lengthened: boolean }
+/** The step that starts at `r`: `dt`, or with the forecast rule dt · max(1, (|r| / (R + 200 km))^1.5), at most 600 s. */
+const stepFrom = (stepping: Stepping, r: Vec3) => stepping.lengthened
+  ? Math.min(FORECAST_MAX_STEP_S, stepping.dt * Math.max(1, (norm(r) / FORECAST_RADIUS) ** 1.5)) : stepping.dt;
+
+function checkedState(earth: FlightEarth, state: PointState, t0: number): void {
   if (!finiteVector(state.r) || !finiteVector(state.v) || !aboveGround(earth, t0, state.r)) throw new RangeError('Coast forecast requires a finite state above the surface');
-  const dt = options.stepS ?? 10;
+}
+
+function checkedStep(earth: FlightEarth, state: PointState, t0: number, options: J2CoastOptions): Stepping {
+  checkedState(earth, state, t0);
+  const dt = options.stepS ?? (options.forecast ? FORECAST_STEP_S : 10);
   if (!Number.isFinite(dt) || !(dt > 0) || dt > 60) throw new RangeError('Coast forecast step must be in (0, 60] seconds');
-  return dt;
+  return { dt, lengthened: options.forecast === true };
 }
 
 function checkedDuration(duration: number, dt: number): void {
@@ -76,15 +105,19 @@ function checkedDuration(duration: number, dt: number): void {
  * `options.drag` gives the body): full steps of `stepS`, then one shorter last step. A null result means the ballistic path meets the ground (the WGS-84 ellipsoid).
  */
 export function propagateCoast(earth: FlightEarth, initial: PointState, t0: number, durationS: number, options: J2CoastOptions = {}): PointState | null {
-  const dt = checkedStep(earth, initial, t0, options);
-  checkedDuration(durationS, dt);
+  const stepping = checkedStep(earth, initial, t0, options);
+  checkedDuration(durationS, stepping.dt);
   const drag = options.drag;
-  // the drag of the point mass's own closure with no thrust and a constant mass (its t0 then plays no part)
-  const field = drag ? pointMassAcceleration(earth, 0, v3(), drag.mass, 0, t0, drag.area, drag.cd, drag.densityFactor) : null;
+  // the drag of the point mass's own closure with no thrust and a constant mass (its t0 then plays no part); with the
+  // air held, a closure per step, holding the density at the step's start
+  const field = drag && !drag.holdAir ? pointMassAcceleration(earth, 0, v3(), drag.mass, 0, t0, drag.area, drag.cd, drag.densityFactor) : null;
+  const heldField = (t: number, r: Vec3) => pointMassAcceleration(earth, 0, v3(), drag!.mass, 0, t0, drag!.area, drag!.cd, drag!.densityFactor,
+    heldDensity(earth, t, r));
   let state = copy(initial);
   for (let time = 0; time < durationS;) {
-    const h = Math.min(dt, durationS - time);
-    state = field ? rk4Step(t0 + time, state, h, field) : step(earth, t0 + time, state, h);
+    const h = Math.min(stepFrom(stepping, state.r), durationS - time);
+    state = field ? rk4Step(t0 + time, state, h, field)
+      : drag?.holdAir ? rk4Step(t0 + time, state, h, heldField(t0 + time, state.r)) : step(earth, t0 + time, state, h);
     time += h;
     if (!aboveGround(earth, t0 + time, state.r)) return null;
   }
@@ -97,7 +130,12 @@ export function propagateCoast(earth: FlightEarth, initial: PointState, t0: numb
  * Returns null when no requested apsis occurs before impact/search horizon.
  */
 export function nextApsis(earth: FlightEarth, initial: PointState, t0: number, kind: ApsisKind, options: J2ApsisOptions = {}): J2Apsis | null {
-  const dt = checkedStep(earth, initial, t0, options);
+  return apsisSearch(earth, initial, t0, kind, options, checkedStep(earth, initial, t0, options));
+}
+
+/** `nextApsis` stepping as `stepping` says (the forecast's refinement of an apsis gives its sample's step, as it is). */
+function apsisSearch(earth: FlightEarth, initial: PointState, t0: number, kind: ApsisKind, options: J2ApsisOptions, stepping: Stepping): J2Apsis | null {
+  const dt = stepping.dt;
   const energy = dot(initial.v, initial.v) / 2 - MU_EARTH / norm(initial.r);
   const semimajor = energy < 0 ? -MU_EARTH / (2 * energy) : Infinity;
   const period = Number.isFinite(semimajor) ? 2 * Math.PI * Math.sqrt(semimajor ** 3 / MU_EARTH) : 28800;
@@ -113,7 +151,7 @@ export function nextApsis(earth: FlightEarth, initial: PointState, t0: number, k
   // A circular orbit with numerical radial noise must not create a fake apsis.
   let armed = sign * radial > 1e-7;
   for (let time = 0; time < duration;) {
-    const h = Math.min(dt, duration - time), after = step(earth, t0 + time, state, h);
+    const h = Math.min(stepFrom(stepping, state.r), duration - time), after = step(earth, t0 + time, state, h);
     if (!aboveGround(earth, t0 + time + h, after.r)) return null;
     const afterRadial = radialSpeed(after);
     if (armed && sign * radial > 0 && sign * afterRadial <= 0) {
@@ -151,7 +189,7 @@ export interface PhysicalApsides {
  * takes longer than the forecast budget to go round.
  */
 export function physicalApsides(earth: FlightEarth, initial: PointState, t0: number, options: J2CoastOptions = {}): PhysicalApsides | null {
-  const dt = checkedStep(earth, initial, t0, options);
+  const stepping = checkedStep(earth, initial, t0, options), dt = stepping.dt;
   const energy = dot(initial.v, initial.v) / 2 - MU_EARTH / norm(initial.r);
   if (!(energy < 0)) return null;
   const period = 2 * Math.PI * Math.sqrt((-MU_EARTH / (2 * energy)) ** 3 / MU_EARTH);
@@ -163,16 +201,21 @@ export function physicalApsides(earth: FlightEarth, initial: PointState, t0: num
   let state = copy(initial);
   // Each extreme sample keeps the state one step before it (the initial
   // state for the starting point itself) and when that was.
-  let low = { radius: norm(state.r), before: state, beforeTime: 0, time: 0 }, high = low;
+  // and the step it was taken with (the starting point's: `dt`)
+  let low = { radius: norm(state.r), before: state, beforeTime: 0, time: 0, h: dt }, high = low;
   for (let time = 0; time < period;) {
-    const h = Math.min(dt, period - time), after = step(earth, t0 + time, state, h), radius = norm(after.r);
+    const h = Math.min(stepFrom(stepping, state.r), period - time), after = step(earth, t0 + time, state, h), radius = norm(after.r);
     if (!aboveGround(earth, t0 + time + h, after.r)) return null;
-    if (radius < low.radius) low = { radius, before: state, beforeTime: time, time: time + h };
-    if (radius > high.radius) high = { radius, before: state, beforeTime: time, time: time + h };
+    if (radius < low.radius) low = { radius, before: state, beforeTime: time, time: time + h, h };
+    if (radius > high.radius) high = { radius, before: state, beforeTime: time, time: time + h, h };
     state = after; time += h;
   }
   const refined = (sample: typeof low, kind: ApsisKind) => {
-    const found = nextApsis(earth, sample.before, t0 + sample.beforeTime, kind, { stepS: dt, maxTimeS: 2 * dt, includeInitial: true });
+    // a forecast refines about the sample at the step that sample was taken with, as it is (up to 600 s)
+    const found = stepping.lengthened
+      ? (checkedState(earth, sample.before, t0 + sample.beforeTime),
+        apsisSearch(earth, sample.before, t0 + sample.beforeTime, kind, { maxTimeS: 2 * sample.h, includeInitial: true }, { dt: sample.h, lengthened: false }))
+      : nextApsis(earth, sample.before, t0 + sample.beforeTime, kind, { stepS: dt, maxTimeS: 2 * dt, includeInitial: true });
     const better = found && (kind === 'apoapsis' ? found.radiusM > sample.radius : found.radiusM < sample.radius);
     return better ? { radius: found.radiusM, time: sample.beforeTime + found.timeS } : sample;
   };

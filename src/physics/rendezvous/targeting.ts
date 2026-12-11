@@ -23,9 +23,10 @@ const STEP = 5;
  * A coast in the flight's field from `s` at the flight time `t0` for `duration` seconds, in steps of `step`
  * (`propagateCoast`, no drag, as the J2 coast it replaces flew none). No rendezvous coast reaches the ground: one that
  * does is a RangeError naming the coast, as is a duration `propagateCoast` refuses (negative, or past its cap).
+ * `forecast`: the steps lengthened by the forecast rule (`J2CoastOptions.forecast`), as the flight's planner asks.
  */
-export function coast(earth: FlightEarth, s: PointState, t0: number, duration: number, step = STEP): PointState {
-  const end = propagateCoast(earth, s, t0, duration, { stepS: step });
+export function coast(earth: FlightEarth, s: PointState, t0: number, duration: number, step = STEP, forecast = false): PointState {
+  const end = propagateCoast(earth, s, t0, duration, { stepS: step, forecast });
   if (!end) throw new RangeError(`Rendezvous coast of ${duration} s from T+${t0} s meets the ground`);
   return end;
 }
@@ -44,13 +45,15 @@ export interface InterceptResult { dv: Vec3; miss: number; iterations: number }
  * The impulse at `s`, the state at the flight time `t0`, that puts the spacecraft at `target` after `duration`
  * seconds of coast in the flight's field, starting from the guess `dv0`.
  *
+ * `forecast`: its coasts stepped by the forecast rule, as `coast`'s.
+ *
  * @returns null when Newton's method does not converge to within `tolerance` m, or when an impulse it tries sends
  *   the coast into the ground (no rendezvous transfer meets the ground: it is no solution)
  */
 export function interceptImpulse(earth: FlightEarth, t0: number, s: PointState, duration: number, target: Vec3, dv0: Vec3, tolerance = 1,
-  maxIterations = 12): InterceptResult | null {
+  maxIterations = 12, forecast = false): InterceptResult | null {
   let dv = { ...dv0 };
-  const at = (d: Vec3): Vec3 | null => propagateCoast(earth, { r: s.r, v: add(s.v, d) }, t0, duration, { stepS: STEP })?.r ?? null;
+  const at = (d: Vec3): Vec3 | null => propagateCoast(earth, { r: s.r, v: add(s.v, d) }, t0, duration, { stepS: STEP, forecast })?.r ?? null;
   for (let k = 0; k < maxIterations; k++) {
     const p = at(dv);
     if (!p) return null;
@@ -80,13 +83,16 @@ export function interceptImpulse(earth: FlightEarth, t0: number, s: PointState, 
  * transfer that arrives level, whatever the orbit it starts from. Newton's
  * method on the radial and along-track components, from the guess `dv0`.
  *
+ * `forecast`: its coasts stepped by the forecast rule, as `coast`'s.
+ *
  * @returns null when it does not converge to within a metre and a millimetre per second
  */
-export function apsisImpulse(earth: FlightEarth, t0: number, s: PointState, duration: number, radius: number, dv0: Vec3, maxIterations = 12): Vec3 | null {
+export function apsisImpulse(earth: FlightEarth, t0: number, s: PointState, duration: number, radius: number, dv0: Vec3, maxIterations = 12,
+  forecast = false): Vec3 | null {
   const rHat = normalize(s.r);
   const tHat = normalize(cross(cross(s.r, s.v), s.r));
   const shot = (a: number, b: number) => {
-    const e = coast(earth, { r: s.r, v: add(s.v, add(dv0, add(scale(rHat, a), scale(tHat, b)))) }, t0, duration);
+    const e = coast(earth, { r: s.r, v: add(s.v, add(dv0, add(scale(rHat, a), scale(tHat, b)))) }, t0, duration, STEP, forecast);
     const r = norm(e.r);
     return [r - radius, dot(e.r, e.v) / r];
   };

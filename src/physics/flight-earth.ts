@@ -52,9 +52,10 @@ export interface DataRecord {
 /** JD of the table's first day, 2019-01-01T00:00Z: zero orientation before it (20.ก). */
 const FIRST_JD = 2458484.5;
 /** The air: the table below this height above the ellipsoid, m, NRLMSISE-00 from it. */
-const MSIS_FROM = 86e3;
+export const MSIS_FROM = 86e3;
 /** No air from this height, m (today's `alt < 1000e3`). */
 const TOP = 1e6;
+export { TOP as AIR_TOP };
 
 const NAN3 = (): Vec3 => ({ x: NaN, y: NaN, z: NaN });
 const NANM: Mat3 = Object.freeze(new Array<number>(9).fill(NaN));

@@ -84,7 +84,7 @@ export class BurnSequencer {
   rigidForecastAt(burn: BurnPlan, time: number): { r: Vec3; v: Vec3 } | null {
     const context = this.rigidOrbitContext(), cached = this.rigidBurnForecast;
     if (cached?.burn === burn && cached.time === time && cached.context === context) return cached;
-    const predicted = propagateCoast(this.sim.earth, this.sim.state, this.sim.state.t, Math.max(0, time - this.sim.state.t));
+    const predicted = propagateCoast(this.sim.earth, this.sim.state, this.sim.state.t, Math.max(0, time - this.sim.state.t), { forecast: true });
     this.rigidBurnForecast = predicted ? { ...predicted, burn, time, context } : null;
     return predicted;
   }
@@ -118,7 +118,7 @@ export class BurnSequencer {
   extremesOf(el: OrbitalElements): OrbitalElements {
     const s = this.sim.state;
     const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
-    const apsides = physicalApsides(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t);
+    const apsides = physicalApsides(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, { forecast: true });
     return apsides ? { ...el, ...apsides } : el;
   }
 
@@ -147,7 +147,7 @@ export class BurnSequencer {
     const s = this.sim.state;
     const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
     this.apexAsks++;
-    const asked = nextApsis(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true });
+    const asked = nextApsis(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true, forecast: true });
     const apex = asked ? asked.radiusM - R_EARTH : el.apoapsisAlt;
     this.apexKept.set(b, { apex, conic: el.apoapsisAlt });
     return apex;
@@ -172,7 +172,7 @@ export class BurnSequencer {
     const speed = norm(state.v);
     const width = Math.max(30, Math.min(1500, 2 * burn.dvEstimate + 20));
     return shootApsisVelocity(this.sim.earth, state, t, state.v, R_EARTH + burn.physicalApoapsis!, 'apoapsis', {
-      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width,
+      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width, forecast: true,
     });
   }
 
@@ -181,7 +181,7 @@ export class BurnSequencer {
     const speed = norm(state.v);
     const width = Math.max(30, Math.min(1500, 2 * burn.dvEstimate + 20));
     return shootAltitude(this.sim.earth, state, t, state.v, burn.physicalObjective!.measure, burn.physicalObjective!.altitudeM, {
-      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width,
+      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width, forecast: true,
     });
   }
 
@@ -315,7 +315,7 @@ export class BurnSequencer {
     // First raise the actual ballistic apex with a bounded physical impulse.
     let physicalApex: ReturnType<typeof nextApsis> = null;
     if (burn.kind !== 'raiseApoapsis' && el.e < 1 && el.periapsisAlt > 120e3) {
-      physicalApex = nextApsis(this.sim.earth, s, s.t, 'apoapsis', { includeInitial: true });
+      physicalApex = nextApsis(this.sim.earth, s, s.t, 'apoapsis', { includeInitial: true, forecast: true });
       if (!physicalApex) { this.failRigidOrbitPrediction(); return; }
       const perigee = burn.targetPeriapsis ?? this.sim.plan.target.perigee, apogee = this.sim.plan.target.apogee;
       const apex = physicalApex.radiusM - R_EARTH;
@@ -414,7 +414,7 @@ export class BurnSequencer {
         : 0;
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
-      const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true });
+      const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
       if (!peri) { this.failRigidOrbitPrediction(); return; }
       // Keep explicit node/argument choices. Replace only the apsis-timed path.
       tGo = peri.timeS > el.period - 150 ? 0 : peri.timeS;
@@ -423,12 +423,12 @@ export class BurnSequencer {
       // A final correction is flown at the true extreme of the revolution —
       // the highest point to lift the lowest, the lowest to bring the highest
       // down — which on a round orbit in the field need not be the next local apsis.
-      const extremes = physicalApsides(this.sim.earth, s, s.t);
+      const extremes = physicalApsides(this.sim.earth, s, s.t, { forecast: true });
       if (!extremes) { this.failRigidOrbitPrediction(); return; }
       tGo = burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS;
     }
     if (!isFinite(tGo)) tGo = 0;
-    let at = propagateCoast(this.sim.earth, s, s.t, tGo);
+    let at = propagateCoast(this.sim.earth, s, s.t, tGo, { forecast: true });
     // Six-DOF, a cut-off just past a suborbital apex (Angara-A5 to low orbit
     // with its fairing kept to the third stage: SECO at 200.5 km, 1 km after
     // the 201.6 km apex, perigee -602 km): the next apoapsis is a revolution

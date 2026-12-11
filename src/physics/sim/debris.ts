@@ -29,7 +29,7 @@ import { engineLevelFor } from '../nozzle';
 import type { Simulation } from '../simulation';
 import type { FlightEarth } from '../flight-earth';
 import type { Debris, EventSeverity } from './types';
-import { pointMassAcceleration } from './forces';
+import { heldDensity, pointMassAcceleration } from './forces';
 
 /** An event a debris flight raises, at the mission time it happened. */
 export interface DebrisFlightEvent {
@@ -579,7 +579,9 @@ export class DebrisTracker {
       const flow = burning ? rc.mdot * level : 0;
       if (flow > 0) h = Math.min(h, Math.max(1e-3, rc.propellant / flow));
       // the flight's field at the stage's own flight time (plan S20-WL, group (c): a central field from 0 before)
-      const next = rk4Step(t, { r: d.r, v: d.v }, h, pointMassAcceleration(earth, thrust / d.mass, dir, d.mass, flow, t, d.area, d.cd));
+      // the air held over the step from its start (K2's Da1)
+      const held = sim.airEachStage ? NaN : heldDensity(earth, t, d.r);
+      const next = rk4Step(t, { r: d.r, v: d.v }, h, pointMassAcceleration(earth, thrust / d.mass, dir, d.mass, flow, t, d.area, d.cd, undefined, held));
       d.r = next.r;
       d.v = next.v;
       d.dir = dir;
@@ -712,7 +714,10 @@ export class DebrisTracker {
       const rigid = this.rigidDebris.get(d.id);
       if (rigid) {
         const from = Math.max(d.createdAt, this.sim.state.t - dt);
+        // the air held over the step from its start (K2's Da1)
+        rigid.runtime.heldDensity = this.sim.airEachStage ? NaN : heldDensity(this.sim.earth, from, rigid.state.r);
         const result = rigid.step(from, Math.max(0, this.sim.state.t - from), r => this.sim.groundElevation(r));
+        rigid.runtime.heldDensity = NaN;
         if (result.contactTime !== undefined) d.restT = result.contactTime;
         if (result.contact) {
           // the Earth's angle at the contact, part-way through the step, not at its end: its
@@ -768,7 +773,7 @@ export class DebrisTracker {
         // forever (audit item B28). Re-check the perigee each step and hand it
         // back to the drag path when it can no longer stay up; a coast that
         // meets the ground is flown by that path at once.
-        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span, { drag: { area: d.area, mass: d.mass, cd: d.cd } });
+        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span, { drag: { area: d.area, mass: d.mass, cd: d.cd, holdAir: !this.sim.airEachStage } });
         if (next) {
           d.r = next.r;
           d.v = next.v;
@@ -851,7 +856,9 @@ export class DebrisTracker {
           }
         }
         // the flight's field at the piece's own flight time (plan S20-WL, group (c): a central field from 0 before)
-        const next = rk4Step(t0 + k * h, { r: d.r, v: d.v }, h, pointMassAcceleration(this.sim.earth, thrustAccel, thrustDir, d.mass, 0, t0 + k * h, d.area, d.cd));
+        // the air held over the sub-step from its start (K2's Da1)
+        const held = this.sim.airEachStage ? NaN : heldDensity(this.sim.earth, t0 + k * h, d.r);
+        const next = rk4Step(t0 + k * h, { r: d.r, v: d.v }, h, pointMassAcceleration(this.sim.earth, thrustAccel, thrustDir, d.mass, 0, t0 + k * h, d.area, d.cd, undefined, held));
         d.r = next.r;
         d.v = next.v;
         if (vAirMag > 1 && d.recovery) d.dir = scale(vAir, -1 / vAirMag);

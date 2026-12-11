@@ -70,7 +70,7 @@ import { LaunchEscape } from './sim/abort';
 import { Rendezvous, type ToruCommand } from './sim/rendezvous';
 import type { FlightAction } from './sim/actions';
 import { Staging, type FairingSample } from './sim/staging';
-import { pointMassAcceleration } from './sim/forces';
+import { heldDensity, pointMassAcceleration } from './sim/forces';
 import { ApolloFlight } from './sim/apollo';
 import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
 import type { Debris, EventSeverity, EventState, PendingAction, SimEvent, SimState, TelemetrySample } from './sim/types';
@@ -161,6 +161,12 @@ export class Simulation {
   private readonly rigidDt: number;
   /** RK4 sub-steps of each point-mass step, under the step's held decisions (plan S20-WL, group (k); the six-DOF has its own). */
   private readonly pointMassSubsteps: number;
+  /**
+   * NRLMSISE-00 asked at every stage of every step, the vehicle's and its debris's, as before K2's Va1 and Da1 (W-L,
+   * Task 3, "Then", item 2); false: the density held over each undivided step from its start (`heldDensity`).
+   * @internal read by the debris (`sim/debris.ts`) and the six-DOF's held coast (`sim/rigid-link.ts`)
+   */
+  readonly airEachStage: boolean;
   private advanceRemainder = 0;
   /** The fairing's rule at the last two point-mass step ends, from which `Staging.fairingGap` lands the next on its crossing. */
   private fairingNow: FairingSample | null = null;
@@ -217,9 +223,13 @@ export class Simulation {
   constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: Omit<RigidRuntimeOptions, 'earth'>; equations?: boolean;
     dispersion?: FlightDispersion; data?: EarthData; pointMassSubsteps?: number;
     /** a raise burn's apex asked of the field at every step, as before K2's Q (`BurnSequencer.apexOf`); default false */
-    apexEveryStep?: boolean; } = {}) {
+    apexEveryStep?: boolean;
+    /** the air asked at every stage, the vehicle's and its debris's, in both flight models, as before K2's Va1 and Da1;
+     * default false */
+    airEachStage?: boolean; } = {}) {
     this.headless = opts.headless ?? false;
     this.burns.apexEveryStep = opts.apexEveryStep ?? false;
+    this.airEachStage = opts.airEachStage ?? false;
     this.recordEquations = opts.equations ?? true;
     // G05: a Monte Carlo run — the vehicle that flies and its air dispersed; the mission is planned on the nominal ones.
     // P08: or one run of a set named by the mission, drawn the same way (absent: the nominal flight, untouched).
@@ -1221,6 +1231,8 @@ export class Simulation {
         }
       }
       this.faultStage();
+      // the air held over the step from its start (K2's Va1)
+      runtime.heldDensity = this.airEachStage ? NaN : heldDensity(this.earth, s.t, s.r);
       const result = runtime.step(s.t, { r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody }, dt,
         dirCmd, s.status === 'ascent' ? this.rigidLink.rigidSide() : bellyCmd
           ?? quatRotate(nosePointingTarget(s.rigid.attitudeQ, dirCmd), v3(0, 0, 1)), (elapsed, consumed) => buildRigidVehicle(this.vehicle, {
@@ -1228,6 +1240,7 @@ export class Simulation {
           pressure: atm.p, coreThrottle: thr.coreLevel, boosterThrottle: thr.boosterThrottle, boosterThrottles: thr.boosterLevels,
           hotThrottle: thr.hotLevel, time: s.t + elapsed,
           propellantOffsetSeconds: elapsed, rcsConsumedKgByStage: consumed }));
+      runtime.heldDensity = NaN;
       next = result.state;
       s.rigid = result.telemetry;
       if (loadRelief && s.rigid.attitudeLoop) s.rigid.attitudeLoop.loadRelief = loadRelief;
@@ -1237,13 +1250,15 @@ export class Simulation {
       this.burns.accountDeliveredDv(result.accelerationsStart.propulsionECI, thr.burning, dt);
       this.faultOutcome();
     } else if (freeCoast && (coasted = propagateCoast(this.earth, { r: s.r, v: s.v }, s.t, dt,
-      { drag: { area, mass, densityFactor: this.densityFactor } }))) {
+      { drag: { area, mass, densityFactor: this.densityFactor, holdAir: !this.airEachStage } }))) {
       next = coasted;
     } else if (s.status === 'descent') {
       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
     } else {
       // the point mass flies the flight's field from the pad (plan S20-WL, group (c): a central field before)
-      const accel = pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor);
+      // the air held over the undivided step from its start (K2's Va1); a step flown in sub-steps asks it at each stage
+      const held = this.pointMassSubsteps === 1 && !this.airEachStage ? heldDensity(this.earth, s.t, s.r) : NaN;
+      const accel = pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor, held);
       // each step in `pointMassSubsteps` RK4 sub-steps under the decisions it holds (plan S20-WL, group (k)): the thrust, the
       // direction and the mass flow are the step's, the field and the air are each sub-step's own; one is a single `rk4Step`
       if (this.pointMassSubsteps === 1) next = rk4Step(s.t, { r: s.r, v: s.v }, dt, accel);
@@ -1482,9 +1497,12 @@ export class Simulation {
       const nav = this.rigidRuntime.navigation?.aligned ? this.rigidRuntime.navigation.estimate : undefined;
       const prograde = normalize(nav ? nav.v : s.v), attitude = nav ? nav.attitudeQ : s.rigid.attitudeQ;
       this.faultStage();
+      // the air held over the step from its start (K2's Va1)
+      this.rigidRuntime.heldDensity = this.airEachStage ? NaN : heldDensity(this.earth, s.t, s.r);
       const result = this.rigidRuntime.step(s.t, { r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody },
         dt, prograde, quatRotate(nosePointingTarget(attitude, prograde), v3(0, 0, 1)), (_elapsed, consumed) => buildRigidVehicle(this.vehicle, {
           payloadDiameter: this.satellite.size ? Math.max(this.satellite.size.width, this.satellite.size.depth) : undefined, payloadLength: this.satellite.size?.height, rcsConsumedKgByStage: consumed }));
+      this.rigidRuntime.heldDensity = NaN;
       s.r = result.state.r; s.v = result.state.v; s.t += dt; s.rigid = result.telemetry;
       s.dir = quatRotate(result.state.attitudeQ, v3(1, 0, 0)); s.mass = result.snapshot.mass;
       s.thrust = 0; s.throttle = 0; s.coreThrottle = 0; s.boosterThrottle = 0;
@@ -1504,7 +1522,9 @@ export class Simulation {
     // A separated spacecraft is a blunt body in free molecular flow, not a
     // slender launcher (audit items B15/B33).
     const cd = s.payloadSeparated ? 2.2 : undefined;
-    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, 0, s.dir, mass, 0, s.t, area, cd));
+    // the air held over the step from its start (K2's Va1)
+    const air = this.airEachStage ? NaN : heldDensity(this.earth, s.t, s.r);
+    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, 0, s.dir, mass, 0, s.t, area, cd, undefined, air));
     s.r = next.r;
     s.v = next.v;
     s.t += dt;
