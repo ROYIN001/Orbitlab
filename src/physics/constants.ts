@@ -26,3 +26,5 @@ export const GEO_ALTITUDE = 35786000;
 
 export const DEG = Math.PI / 180;
 export const RAD = 180 / Math.PI;
+/** A full turn, rad */
+export const TWO_PI = 2 * Math.PI;

@@ -101,6 +101,8 @@ export class RecordingMirror implements RecordingSource {
     for (const a of delta.actions) shell.actions.push(a);
     shell.mirrorTelemetry(delta.telemetry.samples, delta.telemetry.reset, delta.telemetry.revision);
     if (delta.plan) Object.assign(shell.plan, delta.plan);
+    // the data the worker's flight flies, from the reply to `start` (19.ข): the shell flies none of its own
+    if (delta.dataRecord) shell.dataRecord = delta.dataRecord;
     // T02: the simulation's clock and state, which a point-mass flight keeps up to one step ahead of the picture
     applyFrameToState(shell.state, shell.vehicle, shell.vehicle.stages, delta.state ?? delta.live);
     const x = delta.extras;

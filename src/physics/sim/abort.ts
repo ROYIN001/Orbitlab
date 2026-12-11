@@ -64,16 +64,6 @@ export class LaunchEscape {
   constructor(readonly sim: Simulation) {}
 
   /**
-   * C01: the flight is a return that measures its heights on the WGS-84
-   * ellipsoid (Vostok-1, `DescentCapsule.datum`), from the retro sequence to
-   * the sphere at rest: the simulation's altitude and latitude are then
-   * geodetic too.
-   */
-  get geodetic(): boolean {
-    return this.flight?.mode === 'capsule' && this.flight.capsule.datum === 'wgs84';
-  }
-
-  /**
    * The wind the escape and everything it lets go of fly in, ECI, m/s, at
    * `r` and mission time `t`: on a return that names one (C01: Vostok-1),
    * the wind measured that day over the landing area while its record lasts
@@ -131,6 +121,7 @@ export class LaunchEscape {
     this.flight = new EscapeFlight(mode, start, s.t, v3(0, 1, 0), {
       groundElevation: (r) => sim.groundElevation(r),
       wind: (r, t) => this.windAt(r, t),
+      earth: sim.earth,
     }, (what, state, t, mass) => this.release(what, state, t, mass));
     s.status = 'abort';
     s.note = 'abort';
@@ -181,6 +172,7 @@ export class LaunchEscape {
     this.flight = new EscapeFlight('capsule', { r: clone(s.r), v: clone(s.v), attitudeQ, omegaBody: v3() }, s.t, v3(0, 1, 0), {
       groundElevation: (r) => sim.groundElevation(r),
       wind: (r, t) => this.windAt(r, t),
+      earth: sim.earth,
     }, (what, state, t, mass) => this.release(what, state, t, mass), capsule);
     s.status = 'abort';
     s.note = 'capsuleReturn';

@@ -10,7 +10,7 @@ import { allocateEngineGimbals } from '../src/physics/rigid/actuators';
 import { assertSPD, quatAngularDistance, quatInverseRotate, quatRotate } from '../src/physics/rigid/math';
 import { targetAttitude } from '../src/physics/rigid/runtime';
 import { PROPELLANT_LOADS, STAGE_STEERING, thrusterMomentArm } from '../src/physics/rigid/vehicle-data';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { R_EARTH } from '../src/physics/constants';
 import { cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 import type { VehicleSpec } from '../src/types';
@@ -204,6 +204,9 @@ describe('six-DOF data for every vehicle', () => {
     expect(coreParts.find(c => c.kind === 'oxidizer')!.centerBody.x).toBeLessThan(coreParts.find(c => c.kind === 'fuel')!.centerBody.x);
   });
 
+  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion as
+  // it stood before the thrust law, kept as it is until then; from Task 3 (g) on the ratio of two chambers is no longer
+  // the ratio of their levels (src/physics/nozzle.ts), so it fails. The law's statement is the next test.
   it('flies each strap-on group at its own level', () => {
     // PSLV-XL: four ground-lit PSOM-XL, two lit in the air 25 s later.
     const vm = new VehicleModel(vehicleById('pslvxl'), 1000);
@@ -221,6 +224,31 @@ describe('six-DOF data for every vehicle', () => {
       boosterThrottles: thrust.boosterLevels, time: 40.2 });
     const unit = (prefix: string) => snapshot.engines.find(e => e.id.startsWith(prefix))!.thrustBudgetN;
     expect(unit('psoma.') / unit('psomg.')).toBeCloseTo(thrust.boosterLevels[1] / thrust.boosterLevels[0], 9);
+  });
+
+  it('flies each strap-on group at its own level, through the thrust law', () => {
+    // PSLV-XL: four ground-lit PSOM-XL, two lit in the air 25 s later.
+    const vm = new VehicleModel(vehicleById('pslvxl'), 1000);
+    const [ground, air] = vm.stages[0].boosters;
+    vm.igniteStage(vm.stages[0], 0);
+    vm.igniteBooster(ground, 0);
+    for (let t = 0; t < 40; t += 0.5) vm.consume(t, 1, 0.5);
+    vm.igniteBooster(air, 40);
+    const thrust = vm.thrust(40.2, 50000, 1, 0.01);
+    expect(thrust.boosterLevels).toHaveLength(2);
+    // The pair is still spinning up while the four are well down their regressive profile.
+    expect(thrust.boosterLevels[1]).not.toBeCloseTo(thrust.boosterLevels[0], 2);
+    expect(thrust.boosterThrottle).toBe(Math.min(1, Math.max(...thrust.boosterLevels)));
+    const snapshot = buildRigidVehicle(vm, { pressure: 50000, coreThrottle: thrust.coreThrottle, boosterThrottle: thrust.boosterThrottle,
+      boosterThrottles: thrust.boosterLevels, time: 40.2 });
+    const unit = (prefix: string) => snapshot.engines.find(e => e.id.startsWith(prefix))!.thrustBudgetN;
+    // Each chamber at its own group's level, through the thrust law of the owner's
+    // decision of 2026-10-17 (src/physics/nozzle.ts): with the flow attached,
+    // λ·F_vac − p·A_e, A_e = (F_vac − F_SL)/p₀ — no longer λ times one thrust,
+    // so the ratio of the two chambers is not the ratio of the levels.
+    const e = air.spec.engine, exitArea = (e.thrustVac - e.thrustSL) / 101325;
+    const law = (level: number) => level * e.thrustVac - 50000 * exitArea;
+    expect(unit('psoma.') / unit('psomg.')).toBeCloseTo(law(thrust.boosterLevels[1]) / law(thrust.boosterLevels[0]), 9);
   });
 });
 

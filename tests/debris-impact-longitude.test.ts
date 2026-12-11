@@ -4,7 +4,8 @@
  * `lat`/`lon` of its `evt.stageImpact`.
  *
  * The longitude is the body's inertial position at contact, taken round with
- * Greenwich's sidereal angle at the contact time (`restT`). The two contacts
+ * Greenwich's sidereal angle at the contact time (`restT`) (since W-L Task 3's
+ * review fix round, the flight's whole turn to the Earth-fixed frame there). The two contacts
  * `stepDebris` finds part-way through a step took the angle of another
  * instant:
  * - a passive point mass, in `stepDebris`'s sub-steps, took `state.theta`,
@@ -24,8 +25,9 @@ import { Simulation, type Debris } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
 import { guidanceForVehicle } from '../src/physics/defaults';
 import { defaultDynamics } from '../src/physics/rigid/config';
-import { eciToLatLon } from '../src/physics/orbital';
-import { OMEGA_EARTH, RAD } from '../src/physics/constants';
+import { eciToLatLon, toEarthFixed } from '../src/physics/orbital';
+import { RAD } from '../src/physics/constants';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { RigidDebrisRuntime } from '../src/physics/rigid/debris-runtime';
 import type { Vec3 } from '../src/physics/vec3';
 import type { DynamicsConfig } from '../src/types';
@@ -84,8 +86,13 @@ function fly(sim: Simulation, until: (contacts: Contact[]) => boolean, limit: nu
   return contacts;
 }
 
-/** The longitude at the contact, degrees: its position with the sidereal angle at its time. */
-const lonAt = (sim: Simulation, c: Contact) => eciToLatLon(c.r, sim.plan.gmst0 + OMEGA_EARTH * c.t).lon * RAD;
+/**
+ * The longitude at the contact, degrees: its position turned to the Earth-fixed frame by the flight's own turn at its
+ * time, the pole included (`toEarthFixed`, plan S20-WL group (b); the app's impact longitude takes it since W-L
+ * Task 3's review fix round, where it took the one Earth angle, `sim.earth.angle`, from group (a)), read by the base's
+ * geodesy. A mirror of the app's model, built from its parts; its bound unchanged.
+ */
+const lonAt = (sim: Simulation, c: Contact) => geodeticFromEcef(toEarthFixed(sim.earth, c.t, c.r)).lon * RAD;
 
 describe('a spent body\'s impact longitude is taken at its contact time', () => {
   afterEach(() => { vi.restoreAllMocks(); });
@@ -119,8 +126,8 @@ describe('a spent body\'s impact longitude is taken at its contact time', () => 
     // the rigid runtime's own contact: its lowest point, at its contact time
     const rigidContacts = new Map<number, { r: Vec3; t: number }>();
     const step = RigidDebrisRuntime.prototype.step;
-    vi.spyOn(RigidDebrisRuntime.prototype, 'step').mockImplementation(function (this: RigidDebrisRuntime, time, dt, ground) {
-      const result = step.call(this, time, dt, ground);
+    vi.spyOn(RigidDebrisRuntime.prototype, 'step').mockImplementation(function (this: RigidDebrisRuntime, ...args) {
+      const result = step.call(this, ...args);
       if (result.contact && result.contactTime !== undefined) rigidContacts.set(this.debris.id, { r: { ...result.contact.r }, t: result.contactTime });
       return result;
     });

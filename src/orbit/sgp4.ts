@@ -33,10 +33,10 @@
  *
  * DOM-free. src/orbit/tle.ts reads the element sets.
  */
+import { TWO_PI } from '../physics/constants';
 import type { ElementSet } from './tle';
 
 const PI = Math.PI;
-const TWO_PI = 2 * PI;
 const X2O3 = 2 / 3;
 const DEG2RAD = PI / 180;
 

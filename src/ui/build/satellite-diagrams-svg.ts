@@ -8,9 +8,9 @@
  */
 import { getLang, t } from '../../i18n';
 import type { EclipseDiagram, FootprintDiagram, LinkDiagram } from '../../design/satellite-diagrams';
+import { RAD } from '../../physics/constants';
 
 const NS = 'http://www.w3.org/2000/svg';
-const DEG = 180 / Math.PI;
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}, cls?: string): SVGElementTagNameMap[K] {
   const node = document.createElementNS(NS, tag);
@@ -25,7 +25,7 @@ const num = (v: number, digits = 0): string => {
 };
 const minutes = (s: number): string => num(s / 60, 1);
 const km = (m: number): string => num(m / 1000, m < 100_000 ? 1 : 0);
-const deg = (rad: number): string => num(rad * DEG, rad * DEG < 10 ? 1 : 0);
+const deg = (rad: number): string => num(rad * RAD, rad * RAD < 10 ? 1 : 0);
 
 function frame(kind: string, root: SVGSVGElement, caption: string): HTMLElement {
   const fig = document.createElement('figure');

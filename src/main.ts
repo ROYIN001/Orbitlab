@@ -83,7 +83,8 @@ import { Simulation, type SimEvent } from './physics/simulation';
 import { JUMP_LEAD_S, fitLevel } from './ui/event-jump';
 import { cloneFrame, type VisualFrame } from './physics/frame';
 import { FlightRecorder, type RecordingSource } from './replay/recorder';
-import { InlineSession, WorkerSession, createPhysicsWorker, type FlightSession, type SessionWorker } from './session/session';
+import { InlineSession, WorkerSession, createPhysicsWorker, flightDataReady, loadFlightData, type FlightSession, type SessionWorker } from './session/session';
+import { FlightDataGate, type GateAsk } from './session/flight-data-gate';
 import { ReplayPlayer } from './replay/player';
 import { ExplosionEffect } from './replay/explosion';
 import { ExhaustTrails, SITE_HUMIDITY } from './render/trails';
@@ -93,7 +94,7 @@ import { APOLLO_ASCENT, APOLLO_AT_MOON, APOLLO_CM, APOLLO_LM, APOLLO_OUT } from 
 import { buildEntryCm, buildServiceModule } from './render/apollo-cm';
 import { APOLLO11 } from './data/apollo11';
 import { moonBodyToEci, selenographicToEci } from './physics/lunar/orientation';
-import { sunDirectionEci, julianDate, enuFrame, sampleOrbit, stateFromElements, elementsFromState } from './physics/orbital';
+import { julianDate, enuFrame, sampleOrbit, stateFromElements, elementsFromState } from './physics/orbital';
 import { OMEGA_EARTH, R_EARTH, RAD } from './physics/constants';
 import { add, normalize, cross, dot, norm, scale, addScaled, sub, v3, type Vec3 } from './physics/vec3';
 import { missionVehicle } from './data/vehicles';
@@ -106,8 +107,11 @@ import { getNotation, initNotation, onNotationChange } from './ui/notation';
 import { FramesView } from './render/frames';
 import { EscapeView } from './render/escape';
 import { crewViewSize } from './render/cosmonaut';
-import { drawnFrame, onDrawnSphere, onEllipsoid } from './render/datum';
-import { geodeticHeight } from './physics/geodesy';
+import { drawnFrame, landReturn } from './render/datum';
+import { enuBasis, geodeticFromEcef } from './astro/base/geodesy';
+import { sunTrack } from './astro/base/ltan';
+import { jd2 } from './astro/base/time';
+import { tableEop } from './orbit/eop-table';
 import { StationView } from './render/station';
 import { apolloViewSize, buildAscentStage, buildCsm, buildDescentStage, CSM_LENGTH, LM_HEIGHT } from './render/apollo';
 import { PORTS, TARGET_OFFSET, targetOffset } from './physics/rendezvous/ports';
@@ -238,8 +242,7 @@ function vostokPartner(frame: VisualFrame): VisualFrame['debris'][number] | unde
   for (const d of frame.debris) {
     const kind = d.visual.kind;
     if (!d.alive || (kind !== 'instrumentModule' && kind !== 'imFragment')) continue;
-    // (the drawn frame's heights are over the drawn sphere: render/datum.ts)
-    if (kind === 'instrumentModule' && norm(d.r) - R_EARTH > 100e3) continue;
+    if (kind === 'instrumentModule' && geodeticFromEcef(d.r).h > 100e3) continue;
     const m = away(d);
     if (m < nearest) { nearest = m; best = d; }
   }
@@ -261,6 +264,9 @@ const PREDICTED_FADE = 0.5;
 const base = import.meta.env.BASE_URL;
 /** Shared empty point list, so clearing a line allocates nothing. */
 const EMPTY_POINTS: Vec3[] = [];
+
+/** The Sun of date from the cheap route on the app's one Earth-orientation table (src/astro/base/ltan.ts `sunTrack`), as the Orbit tools take it. */
+const sunNow = sunTrack(tableEop);
 
 /**
  * Application shell.
@@ -345,6 +351,17 @@ class App {
   /** The one physics worker, shared by every mission; undefined until first needed. */
   private physicsWorker: SessionWorker | null | undefined;
   private sessionCount = 0;
+  /**
+   * Every request for a mission (plan S20-WL, the page's main-thread flight, a second round): on the main thread it
+   * waits for the flight's data, the latest request only is built, and a Launch pressed meanwhile is kept for it.
+   */
+  private readonly missionGate = new FlightDataGate<MissionConfig>({
+    // a page with no physics worker to be had flies on the main thread from its first flight (asked before the data's check)
+    ready: () => { this.physicsWorkerOrNone(); return this.physicsMode !== 'inline' || flightDataReady(); },
+    load: loadFlightData,
+    build: (cfg) => this.buildMission(cfg),
+    fly: () => this.startFlying(),
+  });
   /** mission time at the previous animation frame, for the achieved-warp readout */
   private rateLastT: number | null = null;
   simView: FrameSimView | null = null;
@@ -526,7 +543,7 @@ class App {
   /** index of the last recorded frame fed to the trail line */
   private trailIdx = -1;
   /** elements the predicted-orbit line was last sampled for (see syncPredicted) */
-  private predictedShape = { a: NaN, e: NaN, i: NaN, raan: NaN, argp: NaN, ellipsoid: false };
+  private predictedShape = { a: NaN, e: NaN, i: NaN, raan: NaN, argp: NaN };
   private predictedOn = false;
   /** 0..1 fade of the predicted-orbit line (see syncPredicted) */
   private predictedFade = 0;
@@ -627,7 +644,10 @@ class App {
       // next launch") is held for the next launch, not previewed over the flight
       onChange: (cfg, change) => {
         const stage = missionStage({ launched: this.panel.isRunning(), done: !!this.sim?.done });
-        if (previewsChange(stage, this.playing, change)) this.preview(cfg);
+        // A Launch waiting for the flight's data has been pressed but is not playing yet: an edit made meanwhile is held
+        // as the next launch's, as it is once a Launch flies; a mission replaced on purpose still asks, and displaces it.
+        const held = change === 'edit' && this.missionGate.launchWaiting;
+        if (previewsChange(stage, this.playing || held, change)) this.preview(cfg);
       },
       onExperience: (experience) => this.go(route('launch', experience === 'advanced' ? 'engineer' : 'explore')),
       onMonteCarlo: (opener) => this.monteCarlo.open(opener),
@@ -989,12 +1009,15 @@ class App {
     this.goLive();
     this.loadViewerMission('watch', watchMissionSettings(id));
     if (!this.panel.isValid()) return;
-    this.launch(this.panel.getConfig());
-    this.applyWarp(1);
-    this.watch.begin(id);
-    void this.loadSoundtrack(id);
-    this.watchPayloadKey = watchMissionById(id)?.payloadKey ?? null;
-    this.updateMissionName();
+    // set once the mission is built and flying (a build waiting for the flight's data resets them), never for a
+    // launch superseded while it waits
+    this.launch(this.panel.getConfig(), () => {
+      this.applyWarp(1);
+      this.watch.begin(id);
+      void this.loadSoundtrack(id);
+      this.watchPayloadKey = watchMissionById(id)?.payloadKey ?? null;
+      this.updateMissionName();
+    });
   }
 
   /** Read-only diagnostics for browser verification; heap availability depends
@@ -1953,9 +1976,20 @@ class App {
     this.seek(prev !== null ? prev : this.player.startTime);
   }
 
-  /** Build a paused simulation so the vehicle is shown on the pad. */
-  preview(cfg: MissionConfig): void {
-    if (!this.scene) return;
+  /**
+   * Build a paused simulation so the vehicle is shown on the pad. False when the mission waits for the flight's data
+   * (a flight on the main thread): it is built when they have loaded, if no later request has been made meanwhile.
+   */
+  preview(cfg: MissionConfig): boolean {
+    if (!this.scene) return true;
+    return this.missionGate.ask(cfg);
+  }
+
+  /**
+   * The mission built, paused on the pad: the gate's `build`. A flight on the main thread flies the flight's data, a
+   * lazy chunk (plan S20-WL, group (a)), and the gate calls this only once it has loaded.
+   */
+  private buildMission(cfg: MissionConfig): void {
     this.flightNo++;
     this.audio.reset();
     // every new flight drops the broadcast; `startWatch` puts its own back after launching
@@ -2013,20 +2047,27 @@ class App {
   }
 
   /**
+   * The physics worker, made the first time it is asked for; null on the main thread. Where none can be had the
+   * page flies on the main thread from then on.
+   */
+  private physicsWorkerOrNone(): SessionWorker | null {
+    if (this.physicsMode !== 'worker') return null;
+    if (this.physicsWorker === undefined) this.physicsWorker = createPhysicsWorker();
+    if (!this.physicsWorker) this.physicsMode = 'inline';
+    return this.physicsWorker;
+  }
+
+  /**
    * A session for `cfg`: in the physics worker, or on the main thread when the
    * worker cannot be had. A worker that fails before it has flown anything is
    * given up for the rest of the page, and the mission is rebuilt in-process.
    */
   private createSession(cfg: MissionConfig): FlightSession {
-    if (this.physicsMode === 'worker') {
-      if (this.physicsWorker === undefined) this.physicsWorker = createPhysicsWorker();
-      const worker = this.physicsWorker;
-      if (worker) {
-        return new WorkerSession(cfg, worker, ++this.sessionCount,
-          (message) => this.physicsFallback(cfg, message, worker),
-          (message) => { console.error('physics worker:', message); this.playing = false; this.updatePlayButton(); });
-      }
-      this.physicsMode = 'inline';
+    const worker = this.physicsWorkerOrNone();
+    if (worker) {
+      return new WorkerSession(cfg, worker, ++this.sessionCount,
+        (message) => this.physicsFallback(cfg, message, worker),
+        (message) => { console.error('physics worker:', message); this.playing = false; this.updatePlayButton(); });
     }
     return new InlineSession(cfg);
   }
@@ -2037,9 +2078,9 @@ class App {
     worker.terminate();
     if (this.physicsWorker === worker) this.physicsWorker = null;
     this.physicsMode = 'inline';
-    const wasPlaying = this.playing;
-    this.preview(cfg);
-    if (wasPlaying) { this.playing = true; this.panel.setRunning(true); this.updatePlayButton(); }
+    // asked through the gate like any request (it waits for the flight's data): a Launch or an edit made while it
+    // waits supersedes it; flown again when the failed session was playing
+    this.missionGate.ask(cfg, { launch: this.playing });
   }
 
   /**
@@ -2171,9 +2212,14 @@ class App {
     this.scene.prewarm();
   }
 
-  launch(cfg: MissionConfig): void {
+  /** Build `cfg` and fly it; `after` (the viewer's launch) runs once it flies, never if it is superseded first. */
+  launch(cfg: MissionConfig, after?: GateAsk['after']): void {
     if (!this.started || !this.panel.isValid()) return;
-    this.preview(cfg);
+    // a mission waiting for the flight's data is built and flown when it has loaded (the gate), not the one before it
+    this.missionGate.ask(cfg, { launch: true, after });
+  }
+
+  private startFlying(): void {
     this.playing = true;
     this.panel.setRunning(true);
     this.updatePlayButton();
@@ -2376,8 +2422,7 @@ class App {
     }
     for (let i = this.trailIdx + 1; i <= target; i++) {
       const f = frames[i];
-      // (C01: a return on WGS-84 heights where the scene draws it, render/datum.ts)
-      if (f.status !== 'prelaunch') this.trail.add(onEllipsoid(f) ? onDrawnSphere(f.r) : f.r);
+      if (f.status !== 'prelaunch') this.trail.add(f.r);
     }
     this.trailIdx = target;
     if (live && liveFrame.status !== 'prelaunch') this.trail.add(liveFrame.r);
@@ -2432,22 +2477,16 @@ class App {
       return;
     }
     const p = this.predictedShape;
-    // C01: a return flown on WGS-84 heights is drawn on the drawn sphere (render/datum.ts), and so is its conic,
-    // or the capsule and its trail would run up to 12 km off the line through Vostok-1's entry. The mapping
-    // reads only the latitude, so the sampled shape stays good while the elements hold.
-    const ellipsoid = onEllipsoid(frame);
     const moved = !this.predictedOn
-      || ellipsoid !== p.ellipsoid
       || Math.abs(el.a - p.a) > Math.abs(p.a) * 2e-4
       || Math.abs(el.e - p.e) > 2e-4
       || Math.abs(el.i - p.i) > 2e-4
       || Math.abs(el.raan - p.raan) > 2e-4
       || Math.abs(el.argp - p.argp) > 2e-4;
     if (!moved) return;
-    p.a = el.a; p.e = el.e; p.i = el.i; p.raan = el.raan; p.argp = el.argp; p.ellipsoid = ellipsoid;
+    p.a = el.a; p.e = el.e; p.i = el.i; p.raan = el.raan; p.argp = el.argp;
     this.predictedOn = true;
-    const pts = sampleOrbit(el, 180);
-    this.predicted.setPoints(ellipsoid ? pts.map(onDrawnSphere) : pts);
+    this.predicted.setPoints(sampleOrbit(el, 180));
   }
 
   /**
@@ -2477,11 +2516,10 @@ class App {
   private watchSubject(): { altitude: number; speed: number } | undefined {
     const d = this.focusDebrisId === null ? undefined : this.shown?.debris.find((x) => x.id === this.focusDebrisId);
     if (!d || !this.sim) return undefined;
-    const r = Math.hypot(d.r.x, d.r.y, d.r.z);
     // ω × r with ω along +z, as `groundSpeed` does for the vehicle
     const vx = d.v.x + OMEGA_EARTH * d.r.y, vy = d.v.y - OMEGA_EARTH * d.r.x;
-    // C01: Vostok-1's pilot, like the sphere, flies on WGS-84 heights
-    const h = this.shown && onEllipsoid(this.shown) ? geodeticHeight(d.r) : r - R_EARTH;
+    // above WGS-84, as every flight's heights are (D-51)
+    const h = geodeticFromEcef(d.r).h;
     return { altitude: Math.max(0, h - this.sim.groundElevation(d.r)), speed: d.alive ? Math.hypot(vx, vy, d.v.z) : 0 };
   }
 
@@ -2543,7 +2581,7 @@ class App {
     if (this.player.live) this.player.syncLive(shown.t);
     this.shown = shown;
     view.setFrame(shown);
-    // C01: what the scene draws: a return flown on WGS-84 heights moved onto the drawn sphere (render/datum.ts)
+    // C01: what the scene draws: Vostok's sphere at rest stood on the drawn ground (render/datum.ts)
     const frame = drawnFrame(shown);
     // G06: the abort is there on a crewed Soyuz, and live until the escape system stands down
     this.abortBtn.hidden = !sim.escape.fitted;
@@ -2565,7 +2603,7 @@ class App {
     scene.origin = { x: focusR.x, y: focusR.y, z: focusR.z };
     // the sun (and therefore every sky/exposure/shading decision) comes from the
     // frame's own epoch, so a replayed frame relights identically
-    const sunDir = sunDirectionEci(frame.jd);
+    const sunDir = sunNow(jd2(frame.jd));
     // How dark it is *at the vehicle*, on the same curve the sky uses. Computed
     // here rather than read back off SceneManager because `scene.update` runs
     // at the end of this method, after the camera has moved — taking its sky
@@ -2588,7 +2626,9 @@ class App {
     // a nominal ascent, and re-orthogonalising it against `dir` each frame
     // keeps the basis square without carrying any state between frames — the
     // azimuth is a mission constant, so a replayed frame rolls identically.
-    const { east, north, up } = enuFrame(frame.r);
+    // (the ground's normal, the ellipsoid's: the plumb line the flight stands the stack on; D-51)
+    const stackAt = geodeticFromEcef(frame.r);
+    const { east, north, up } = enuBasis(stackAt.lat, stackAt.lon);
     const az = sim.plan.azimuthRotating;
     const heading = addScaled(scale(east, Math.sin(az)), north, Math.cos(az));
     let side = cross(heading, up);
@@ -2748,7 +2788,8 @@ class App {
     this.predicted.setHidden(nearStation || !!apolloPartner || cmClose);
     if (focus) {
       // A stage flown home: framed on its own axis, over its own ground.
-      const f = enuFrame(focus.r);
+      const focusAt = geodeticFromEcef(focus.r);
+      const f = enuBasis(focusAt.lat, focusAt.lon);
       const along = focus.rigid ? quatRotate(focus.rigid.attitudeQ, v3(0, 0, 1)) : cross(focus.dir, f.up);
       const fSide = norm(along) > 0.05 ? normalize(along) : f.east;
       const ground = sim.groundElevation(focus.r);
@@ -2759,7 +2800,7 @@ class App {
         height: crew ? crewViewSize(focus.crew) : focus.visual.length, radius: focus.visual.diameter / 2,
         earthCenter: scene.toScene(v3(0, 0, 0), this.earthC), shake: focus.burning ? 0.1 : 0,
         vDir: norm(focus.v) > 1 ? normalize(focus.v) : f.up,
-        t: frame.t, phase: 'ascent', agl: norm(focus.r) - R_EARTH - ground,
+        t: frame.t, phase: 'ascent', agl: geodeticFromEcef(focus.r).h - ground,
       }, dt, R_EARTH);
     } else {
       // G06: under a parachute the camera frames the canopy above the capsule,
@@ -2787,7 +2828,7 @@ class App {
     const framesView = (this.mode === 'explore' || this.mode === 'engineer') && (this.camMode === 'exterior' || this.camMode === 'space');
     if (framesView) this.frames.update(frame, scene.camera, this.vehiclePos, this.earthC, sim.plan.azimuthRotating, getNotation(), !focus);
     else this.frames.group.visible = false;
-    const camAlt = Math.hypot(scene.camera.position.x + scene.origin.x, scene.camera.position.y + scene.origin.y, scene.camera.position.z + scene.origin.z) - R_EARTH;
+    const camAlt = geodeticFromEcef(v3(scene.camera.position.x + scene.origin.x, scene.camera.position.y + scene.origin.y, scene.camera.position.z + scene.origin.z)).h;
     // shadows are only worth casting while we are looking at the pad
     scene.setShadowFocus(padVec, this.pad.shadowRadius, camAlt < 40e3 && padDist < 30e3);
     // C01: Eagle's shadow on the Moon, from the last kilometres of the descent
@@ -2796,7 +2837,7 @@ class App {
     // C01: Vostok-1 over the ground it comes down on (render/steppe.ts): the shadow map kept on the body the camera
     // follows, so the sphere, Gagarin and their canopies throw their shadows on the fields from the last few hundred
     // metres, and no map left from the pad, a world away and read in the scene's moved axes, darkens them
-    if (onEllipsoid(frame) && norm(focusR) - R_EARTH < 30e3) scene.setShadowFocus(this.originV, 40, true, VOSTOK_SHADOW_BIAS);
+    if (landReturn(frame) && geodeticFromEcef(focusR).h < 30e3) scene.setShadowFocus(this.originV, 40, true, VOSTOK_SHADOW_BIAS);
     // `height` is the size of the object actually being tracked — the stack
     // now, the spacecraft after payload separation. Without it the space view's
     // marker swaps in at a hard-coded 55 m, which is wrong by more than 10x for
@@ -2814,7 +2855,7 @@ class App {
     this.audio.update({
       t: frame.t, frameAt: (x) => this.player.frameAt(x), events: this.recorder.events,
       // (the sounds come from the frames as flown: the camera, about the body it is on, put back by that body's
-      // own place there, for a return drawn off its WGS-84 heights, render/datum.ts)
+      // own place there, for a body drawn off it: Vostok's sphere stood on the ground, render/datum.ts)
       listener: { x: cam.x + heardFrom.x, y: cam.y + heardFrom.y, z: cam.z + heardFrom.z },
       warp: this.activeWarp, playing: this.camMode !== 'map' && (this.player.live ? this.playing : this.player.playing),
       onboard: this.camMode === 'onboard',

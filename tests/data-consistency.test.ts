@@ -20,7 +20,9 @@ import { ORBIT_PRESETS } from '../src/data/orbits';
 import { engineMassFlow, liftoffMass, liftoffThrust, solidProfile } from '../src/physics/vehicle';
 import { circularSpeed, rotatingLaunchAzimuth } from '../src/physics/orbital';
 import { corridorReach } from '../src/physics/mission';
-import { G0, DEG, R_EARTH } from '../src/physics/constants';
+import { padPlaneLatitude } from '../src/physics/flight-earth';
+import { G0, DEG, P0, R_EARTH } from '../src/physics/constants';
+import { engineThrustAt } from '../src/physics/nozzle';
 import type { EngineSpec, StageSpec, VehicleSpec } from '../src/types';
 
 const siteIds = new Set(SITES.map((s) => s.id));
@@ -251,6 +253,10 @@ describe('liftoff', () => {
    * kind of thing that comes back, so it is asserted directly: the P120C is
    * Vega-C's first stage and Ariane 6's booster.
    */
+  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): its expected
+  // value is the old law's, sea-level thrust × the profile's head, kept as it is until then; it fails from Task 3 (g) on,
+  // the thrust law of the owner's decision of 2026-10-17 (src/physics/nozzle.ts). The next test states the same symmetry
+  // through the decided law.
   it('a solid motor contributes the same liftoff thrust as a stage and as a booster', () => {
     const vegac = VEHICLES.find((v) => v.id === 'vegac')!;
     const ariane = VEHICLES.find((v) => v.id === 'ariane64')!;
@@ -258,6 +264,17 @@ describe('liftoff', () => {
     const boosters = ariane.stages[0].boosters![0];
     const perMotorAsBooster = boosters.count * boosters.engine.count * boosters.engine.thrustSL
       * solidProfile(0, boosters.engine.peakFactor) / boosters.count;
+    expect(perMotorAsStage / perMotorAsBooster, 'same motor, same ignition factor').toBeCloseTo(1, 2);
+  });
+
+  it('a solid motor contributes the same liftoff thrust as a stage and as a booster, through the thrust law', () => {
+    const vegac = VEHICLES.find((v) => v.id === 'vegac')!;
+    const ariane = VEHICLES.find((v) => v.id === 'ariane64')!;
+    const perMotorAsStage = liftoffThrust(vegac);
+    const boosters = ariane.stages[0].boosters![0];
+    // the head of the profile flown as a level through the thrust law (src/physics/nozzle.ts; the parked re-baseline's c6191ee)
+    const perMotorAsBooster = boosters.count * boosters.engine.count
+      * engineThrustAt(boosters.engine, P0, solidProfile(0, boosters.engine.peakFactor)) / boosters.count;
     expect(perMotorAsStage / perMotorAsBooster, 'same motor, same ignition factor').toBeCloseTo(1, 2);
   });
 });
@@ -316,6 +333,17 @@ describe('geometry and references', () => {
    * site's published minimum is quoted for a pad that is not exactly at the
    * coordinates used here — Plesetsk declares 62.8 deg at 62.925 deg N — and at
    * those sites the binding limit is the latitude rather than the corridor.
+   *
+   * The sweep starts from the pad's geocentric latitude (`padPlaneLatitude`),
+   * the latitude of the orbit plane through the pad and the Earth's centre,
+   * which the planner's heading is worked from once the pads stand on WGS-84
+   * (plan S20-WL, group (b)). Until then it took the site's geodetic
+   * `latitude`, which on the sphere was the same number; on the ellipsoid the
+   * two are 0.03-0.19° apart, and the geodetic sweep read Baikonur's reach
+   * 0.19° off `corridorReach` against the 0.051° bound below (measured on the
+   * parked re-baseline, d7a6fea6, whose pads are the same WGS-84 points: every
+   * site within 0.049° from the geocentric latitude). The same quantity on
+   * WGS-84 with every bound unchanged: the owner's answer "3.ก" of 2026-10-18.
    */
   it('the declared inclination pair is inside the site azimuth corridor', () => {
     const vOrb = circularSpeed(R_EARTH + 300e3);
@@ -330,7 +358,7 @@ describe('geometry and references', () => {
       let lo = NaN; let hi = NaN;
       for (let i = 0; i <= 180; i += 0.05) {
         const hit = [false, true].some((descending) => {
-          const az = rotatingLaunchAzimuth(s.latitude * DEG, i * DEG, vOrb, descending);
+          const az = rotatingLaunchAzimuth(padPlaneLatitude(s), i * DEG, vOrb, descending);
           return az !== null && inCorridor(s, az / DEG);
         });
         if (!hit) continue;

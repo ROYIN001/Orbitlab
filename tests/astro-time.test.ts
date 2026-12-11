@@ -9,7 +9,7 @@ import {
   eopAt, jd2, julianCenturies, taiMinusUtc, taiToTt, taiToUtc, tdbMinusTt, ttToTai, ttToUtc, utcToTai, utcToTt, utcToUt1,
   type EopTable, type Jd2,
 } from '../src/astro/base/time';
-import { eopAt as eopAtToday } from '../src/orbit/earth-orientation';
+import { eopAt as eopAtToday } from './fixtures/astro/wl/legacy/earth-orientation';
 
 const J = (p: number[]): Jd2 => ({ a: p[0], b: p[1] });
 /** Two dates compared part by part, in seconds: x − y. */

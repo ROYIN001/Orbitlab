@@ -1,0 +1,31 @@
+/**
+ * Recorder of plan S20-WL, Task 1 (`astro-wl: the nozzle law`): every engine part of src/data/parts.ts at the base
+ * commit, with the fields the thrust law reads (name, propellant family, the thrust pair per engine, the minimum
+ * throttle, solid, vacuum-only), as `engineSpec(part, 1)` gives them. make_nozzle.py reads what it writes; the test
+ * holds the inputs each reference used to the catalogue it imports.
+ *
+ * Run at the base commit only, by copying it into tests/ (its imports are written from there):
+ *   cp tests/fixtures/astro/wl/record_engines.test.ts.txt tests/wl-record-engines.test.ts
+ *   npx vitest run tests/wl-record-engines.test.ts; rm tests/wl-record-engines.test.ts
+ * It writes tests/fixtures/astro/wl/engines.json.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { ENGINE_PARTS, engineSpec } from '../src/data/parts';
+
+it('records the engine parts', () => {
+  const engines = ENGINE_PARTS.map((p) => {
+    const e = engineSpec(p, 1);
+    return { id: p.id, name: e.name, family: p.family, thrustSL: e.thrustSL, thrustVac: e.thrustVac, minThrottle: e.minThrottle ?? null,
+      solid: e.solid ?? false, vacuumOnly: e.vacuumOnly ?? false };
+  });
+  const out = {
+    recorder: 'tests/fixtures/astro/wl/record_engines.test.ts.txt',
+    commit: execSync('git rev-parse HEAD').toString().trim(),
+    node: process.version, vitest: '5.0.1',
+    note: 'ENGINE_PARTS of src/data/parts.ts, each as engineSpec(part, 1): thrusts in N per engine',
+    engines,
+  };
+  writeFileSync(new URL('./fixtures/astro/wl/engines.json', import.meta.url), `${JSON.stringify(out, null, 1)}\n`);
+});

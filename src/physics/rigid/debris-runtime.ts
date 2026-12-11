@@ -4,16 +4,19 @@ import type { DynamicsConfig, StageSpec } from '../../types';
 import type { Debris } from '../simulation';
 import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
-import { DEG, G0, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../constants';
-import { engineMassFlow, engineThrust } from '../vehicle';
-import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
+import { DEG, G0, MU_EARTH, OMEGA_EARTH, P0 } from '../constants';
+import { engineMassFlow, engineThrustAt } from '../vehicle';
+import { engineLevelFor } from '../nozzle';
+import { add, clamp, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { buildDetachedStage, type RigidVehicleSnapshot } from './mass';
 import type { PartitionedRigidBody } from './partition';
 import { RigidRuntime, type RigidRuntimeOptions } from './runtime';
 import type { RigidState } from './integrator';
 import { quatRotate } from './math';
-import { eciToLatLon } from '../orbital';
+import { geodeticOfEci } from '../orbital';
+import type { FlightEarth } from '../flight-earth';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from '../sim/return-constants';
+import { heldDensity } from '../sim/forces';
 import { minimumBurnDistance, TERMINAL_PLANNED_THROTTLE_FRACTION, TERMINAL_RESTART } from './recovery-guidance';
 import { detachedAeroTable, GRID_FIN_SLOPE_PER_M2 } from './aero-tables';
 import { gridFinSurfaces, type ControlSurfaceSpec } from './surfaces';
@@ -43,8 +46,8 @@ export const RETURN_CONTROL_GAINS: ControlGains = {
 
 /** What a targeted return needs beyond the body itself. */
 export interface ReturnGuidanceOptions {
-  /** Greenwich sidereal angle at mission time zero, rad */
-  gmst0: number;
+  /** the flight's Earth: its turn (`earth.turn`, the pole included) turns the target with the ground and back */
+  earth: FlightEarth;
   /** the descent as the prediction flies it */
   model: DescentModel;
   /** entry-burn target speed, m/s */
@@ -89,11 +92,17 @@ export interface RigidDebrisStepResult {
   contactTime?: number;
 }
 export interface RigidDebrisOptions {
-  vehicleId: string; stage?: StageSpec; consumed?: Readonly<Record<string, number>>;
+  vehicleId: string;
+  /**
+   * The flight's Earth (plan S20-WL, group (b)): the body's heights and its contact with the ground are on the WGS-84
+   * ellipsoid at the flight's own time, as `earth.height` and `earth.vertical` turn them; its runtime flies the field
+   * (group (c)).
+   */
+  earth: FlightEarth; stage?: StageSpec; consumed?: Readonly<Record<string, number>>;
   /** Preserve the parent's spatial engine-out allocation; separation is no repair. */
   engineFraction?: number;
-  /** Continue the same explicit sensitivity model after separation. */
-  runtimeOptions?: RigidRuntimeOptions;
+  /** Continue the same explicit sensitivity model after separation (in this `earth`). */
+  runtimeOptions?: Omit<RigidRuntimeOptions, 'earth'>;
   /** Disclosed terminal timing sensitivity; predictor and plant use the same values. */
   terminalRestart?: { ignitionDelayS: number; thrustRiseS: number };
   /** A strap-on: its attached model has no attitude thrusters, so the returning body has none either. */
@@ -102,27 +111,33 @@ export interface RigidDebrisOptions {
   returnGuidance?: ReturnGuidanceOptions;
 }
 const EARTH_RATE = v3(0, 0, OMEGA_EARTH);
-const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /** Cylinder support approximation about the actual CG, including sideways
- * contact. Landing legs/contact elasticity are outside this disclosed model. */
+ * contact. Landing legs/contact elasticity are outside this disclosed model.
+ *
+ * The ground is the WGS-84 ellipsoid (plan S20-WL, group (b), after the parked
+ * re-baseline's `52a2521`): "down" at a contact is its normal at the flight's
+ * time `t` (`earth.vertical`), not the radius, and the clearance is the lowest
+ * point's height above it (`earth.height`) less the ground's own: a base
+ * square to the radius on a level pad has a rim 0.19° off the ground, 17 mm at
+ * a 5.2 m rim. */
 export function rigidContactMetrics(state: RigidState, snapshot: RigidVehicleSnapshot,
-  length: number, radius: number, groundElevation: (r: Vec3) => number): RigidContact {
+  length: number, radius: number, groundElevation: (r: Vec3) => number, earth: FlightEarth, t: number): RigidContact {
   const axis = quatRotate(state.attitudeQ, v3(1, 0, 0));
-  const up = normalize(state.r), tiltRad = Math.acos(clamp(dot(axis, up), -1, 1));
+  const up = earth.vertical(t, state.r), tiltRad = Math.acos(clamp(dot(axis, up), -1, 1));
   const evaluate = (x: number) => {
     const offset = quatRotate(state.attitudeQ, sub(v3(x, 0, 0), snapshot.cg));
-    const centre = add(state.r, offset), radial = normalize(centre);
-    const projection = sub(radial, scale(axis, dot(radial, axis)));
+    const centre = add(state.r, offset), vertical = earth.vertical(t, centre);
+    const projection = sub(vertical, scale(axis, dot(vertical, axis)));
     const side = norm(projection) > 1e-12 ? scale(normalize(projection), -radius) : v3();
     const contactOffset = add(offset, side), point = add(state.r, contactOffset);
-    return { clearance: norm(point) - R_EARTH - groundElevation(point), point, contactOffset };
+    return { clearance: earth.height(t, point) - groundElevation(point), point, contactOffset };
   };
   const tail = evaluate(0), nose = evaluate(length), lowest = tail.clearance <= nose.clearance ? tail : nose;
   const omegaI = quatRotate(state.attitudeQ, state.omegaBody);
   const pointVelocity = add(state.v, cross(omegaI, lowest.contactOffset));
   const surfaceVelocity = sub(pointVelocity, cross(EARTH_RATE, lowest.point));
-  const normal = normalize(lowest.point), verticalSpeed = dot(surfaceVelocity, normal);
+  const normal = earth.vertical(t, lowest.point), verticalSpeed = dot(surfaceVelocity, normal);
   return { r: lowest.point, clearance: lowest.clearance, tailClearance: tail.clearance, tiltRad,
     angularRateRadS: norm(sub(omegaI, EARTH_RATE)), verticalSpeed,
     horizontalSpeed: norm(sub(surfaceVelocity, scale(normal, verticalSpeed))), totalSpeed: norm(surfaceVelocity) };
@@ -154,7 +169,7 @@ export class RigidDebrisRuntime {
     if (![this.terminalRestart.ignitionDelayS, this.terminalRestart.thrustRiseS]
       .every(value => Number.isFinite(value) && value >= 0)) throw new RangeError('Invalid terminal restart timing');
     this.state = { r: { ...split.state.r }, v: { ...split.state.v }, attitudeQ: { ...split.state.attitudeQ }, omegaBody: { ...split.state.omegaBody } };
-    this.runtime = new RigidRuntime(config, `debris.${debris.id}`, options.runtimeOptions);
+    this.runtime = new RigidRuntime(config, `debris.${debris.id}`, { ...options.runtimeOptions, earth: options.earth });
     Object.assign(this.runtime.consumed, options.consumed ?? {});
     this.recoveryEnabled = !!debris.recovery && !!options.stage && RIGID_RECOVERABLE.has(`${options.vehicleId}:${options.stage.id}`);
     const length = debris.visual.length, radius = debris.visual.diameter / 2;
@@ -229,7 +244,7 @@ export class RigidDebrisRuntime {
     if (!this.recoveryEnabled || !rc || !this.options.stage) return { nose: d.dir, throttle: 0, engines: [] };
     if (rc.target && this.options.returnGuidance) return this.applyCommand(this.returnGuidance(time, contact));
     const air = this.runtime.airVelocity(this.state, time), speed = norm(air), downward = -dot(air, up);
-    const height = Math.max(0, norm(this.state.r) - R_EARTH);
+    const height = Math.max(0, this.options.earth.height(time, this.state.r));
     let throttle = 0, engines: number[] = [];
     if (downward > 0 && rc.phase === 'coast' && height < 70000) rc.phase = 'entry';
     if (rc.phase === 'entry') {
@@ -258,11 +273,12 @@ export class RigidDebrisRuntime {
     { nose: Vec3; throttle: number; engines: number[] } | undefined {
     const d = this.debris, rc = d.recovery!, up = normalize(this.state.r), stage = this.options.stage!;
     const air = this.runtime.airVelocity(this.state, time), downward = -dot(air, up);
-    const height = Math.max(0, norm(this.state.r) - R_EARTH);
+    const height = Math.max(0, this.options.earth.height(time, this.state.r));
     let nose = coastNose, throttle = 0, engines: number[] = [];
     if ((downward > 0 || this.terminalCoast) && height < 20000) {
       const g = MU_EARTH / norm(this.state.r) ** 2;
-      const thrust = engineThrust(stage.engine, atmosphere(height).p) * this.health(this.centre);
+      const pressure = atmosphere(height).p;
+      const thrust = engineThrustAt(stage.engine, pressure, 1) * this.health(this.centre);
       const deceleration = Math.max(0.1, thrust / this.snapshot.mass - g);
       const stopDistance = Math.max(0, (downward ** 2 - 4) / (2 * deceleration));
       if (rc.landingStarted || contact.tailClearance < 1.15 * stopDistance + 20) {
@@ -277,8 +293,10 @@ export class RigidDebrisRuntime {
         // coasting blind to a single restart.
         const set = this.landingSet === 'one' && !this.terminalCoast ? this.hoverSet(this.snapshot.mass * demandedAcceleration, height) : this.finalSet;
         this.finalSet = set;
-        const setThrust = set === this.centre ? thrust : engineThrust(stage.engine, atmosphere(height).p) * this.health(set);
-        const requestedThrottle = setThrust > 0 ? this.snapshot.mass * demandedAcceleration / setThrust : 0;
+        const lit = this.health(set);
+        const setThrust = set === this.centre ? thrust : engineThrustAt(stage.engine, pressure, 1) * lit;
+        // the level that gives the thrust asked for, through the thrust law (not linear in the level in air)
+        const requestedThrottle = setThrust > 0 ? engineLevelFor(stage.engine, pressure, this.snapshot.mass * demandedAcceleration / lit) : 0;
         const minimumThrottle = stage.engine.minThrottle ?? 1;
         // A low-mass stage cannot hover below minimum thrust. A single latched
         // terminal coast/restart replaces rapid on/off pulses. The final burn
@@ -291,7 +309,7 @@ export class RigidDebrisRuntime {
             // go down as well as up once it is lit (TERMINAL_PLANNED_THROTTLE_FRACTION).
             const planned = minimumThrottle + TERMINAL_PLANNED_THROTTLE_FRACTION * (1 - minimumThrottle);
             const brakingDistance = minimumBurnDistance({ massKg: this.snapshot.mass, propellantKg: rc.propellant,
-              downwardMs: groundDownward, minimumThrustN: setThrust * planned,
+              downwardMs: groundDownward, minimumThrustN: engineThrustAt(stage.engine, pressure, planned) * lit,
               minimumFlowKgS: engineMassFlow(stage.engine) * planned * this.health(set),
               gravityMs2: g + dot(cross(EARTH_RATE, cross(EARTH_RATE, this.state.r)), up),
               dragKgM: 0.5 * density * this.snapshot.aero.referenceArea * this.snapshot.aero.cdMach[0][1],
@@ -316,7 +334,7 @@ export class RigidDebrisRuntime {
         // With a target, the zero-effort-miss divert over the time the
         // constant deceleration takes to reach the ground.
         const lateral = target && this.options.returnGuidance
-          ? landingDivert(this.state.r, this.state.v, target, this.options.returnGuidance.gmst0, time,
+          ? landingDivert(this.state.r, this.state.v, target, this.options.returnGuidance.earth, time,
             (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), demandedAcceleration, LANDING_MAX_TILT)
           : scale(horizontal, -0.35);
         const lateralLimit = demandedAcceleration * Math.tan(target ? LANDING_MAX_TILT : 15 * DEG);
@@ -347,15 +365,16 @@ export class RigidDebrisRuntime {
     const d = this.debris, rc = d.recovery!, stage = this.options.stage!, rg = this.options.returnGuidance!, target = rc.target!;
     const up = normalize(this.state.r);
     const air = this.runtime.airVelocity(this.state, time), downward = -dot(air, up);
-    const height = Math.max(0, norm(this.state.r) - R_EARTH);
+    const height = Math.max(0, this.options.earth.height(time, this.state.r));
     const g = MU_EARTH / norm(this.state.r) ** 2;
-    const perEngine = engineThrust(stage.engine, atmosphere(height).p);
+    const pressure = atmosphere(height).p;
+    const perEngine = engineThrustAt(stage.engine, pressure, 1);
     const one = perEngine * this.health(this.centre);
     const three = perEngine * this.health(this.trio);
     if (!rc.landingStarted) {
       if (!(downward > 0 && height < 20000)) return { nose: this.aeroSteerNose(time, retro), throttle: 0, engines: [] };
       const braking = contact.tailClearance < 1.1 * brakingHeight({ alt: height, surfaceAlt: height - contact.tailClearance, vDown: downward,
-        vTouch: 2, mass: this.snapshot.mass, thrust: (y) => engineThrust(stage.engine, atmosphere(Math.max(0, y)).p) * this.health(this.centre) * RETURN_LANDING_LEVEL,
+        vTouch: 2, mass: this.snapshot.mass, thrust: (y) => engineThrustAt(stage.engine, atmosphere(Math.max(0, y)).p, RETURN_LANDING_LEVEL) * this.health(this.centre),
         flow: engineMassFlow(stage.engine) * this.health(this.centre) * RETURN_LANDING_LEVEL, cd: d.cd, area: d.area, gravity: g }) + 10;
       const divert = !braking && this.divertNeedsTime(time, contact, downward, three, g);
       if (!braking && !divert) return { nose: this.aeroSteerNose(time, retro), throttle: 0, engines: [] };
@@ -365,12 +384,13 @@ export class RigidDebrisRuntime {
     if (this.landingSet === 'three') {
       const groundDownward = -contact.verticalSpeed;
       const aV = Math.max(0, g + (groundDownward ** 2 - 4) / (2 * Math.max(1, contact.tailClearance)));
-      const lateral = landingDivert(this.state.r, this.state.v, target, rg.gmst0, time,
+      const lateral = landingDivert(this.state.r, this.state.v, target, rg.earth, time,
         (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), aV, LANDING_MAX_TILT);
       const wanted = add(scale(up, aV), lateral);
       const force = this.snapshot.mass * norm(wanted);
       if (force > 0.95 * one) {
-        return { nose: normalize(wanted), throttle: clamp(force / Math.max(1, three), stage.engine.minThrottle ?? 1, 1), engines: this.trio };
+        const level = engineLevelFor(stage.engine, pressure, force / Math.max(1e-9, this.health(this.trio)));
+        return { nose: normalize(wanted), throttle: clamp(level, stage.engine.minThrottle ?? 1, 1), engines: this.trio };
       }
       this.landingSet = 'one';
     }
@@ -388,7 +408,7 @@ export class RigidDebrisRuntime {
    */
   private aeroSteerNose(time: number, retro: Vec3): Vec3 {
     const table = this.snapshot.aero.table;
-    const up = normalize(this.state.r), height = norm(this.state.r) - R_EARTH;
+    const up = normalize(this.state.r), height = this.options.earth.height(time, this.state.r);
     const air = this.runtime.airVelocity(this.state, time), speed = norm(air);
     const atm = atmosphere(Math.max(0, height));
     const q = 0.5 * atm.rho * speed * speed;
@@ -432,7 +452,7 @@ export class RigidDebrisRuntime {
     if (lit && Math.acos(clamp(dot(d.dir, nose), -1, 1)) < SHIP_FLIP_DONE_ANGLE && rate < SHIP_FLIP_DONE_RATE) {
       const p = predictDescent({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass, propellant: rc.propellant, entry: 'pending' },
         rg.model, rc.target!.alt);
-      const ll = eciToLatLon(p.r, rg.gmst0 + OMEGA_EARTH * p.t);
+      const ll = geodeticOfEci(rg.earth, p.t, p.r);
       // A new object: recorded frames share the old one.
       rc.target = { ...rc.target!, lat: ll.lat, lon: ll.lon };
       rc.phase = 'coast';
@@ -461,7 +481,7 @@ export class RigidDebrisRuntime {
     if (!this.descentMiss || time - this.descentMiss.t >= RETURN_REPLAN_S) {
       const p = predictDescent({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass, propellant: rc.propellant, entry: 'done' },
         rg.model, rc.target!.alt);
-      this.descentMiss = { t: time, miss: distanceFromTarget(p.r, rc.target!, rg.gmst0, p.t) };
+      this.descentMiss = { t: time, miss: distanceFromTarget(p.r, rc.target!, rg.earth, p.t) };
     }
     const decel = (downward * downward - 4) / (2 * Math.max(1, contact.tailClearance));
     const aV = g + decel;
@@ -481,7 +501,7 @@ export class RigidDebrisRuntime {
     if (rc.propellant <= 0) { throttle = 0; engines = []; }
     rc.burning = throttle > 0;
     rc.thrustVac = activeEngines * stage.engine.thrustVac * throttle;
-    rc.thrustSL = activeEngines * stage.engine.thrustSL * throttle;
+    rc.thrustSL = activeEngines * engineThrustAt(stage.engine, P0, throttle);
     rc.mdot = activeEngines * engineMassFlow(stage.engine) * throttle;
     return { nose: command.nose, throttle, engines };
   }
@@ -505,17 +525,18 @@ export class RigidDebrisRuntime {
   private hoverSet(force: number, height: number): number[] {
     if (!this.isSuperHeavy) return this.centre;
     const stage = this.options.stage!;
-    const per = engineThrust(stage.engine, atmosphere(Math.max(0, height)).p), minimum = stage.engine.minThrottle ?? 1;
+    const pressure = atmosphere(Math.max(0, height)).p, minimum = stage.engine.minThrottle ?? 1;
+    const per = engineThrustAt(stage.engine, pressure, 1), perMinimum = engineThrustAt(stage.engine, pressure, minimum);
     const sets = [[0, 1, 2], [0, 1], [0]];
     // Keep the engines lit while they can fly the thrust asked for: switching
     // on every small change is a step in thrust and in torque each time.
     const current = sets.findIndex(set => set.length === this.finalSet.length);
     if (current >= 0) {
-      const set = sets[current], lo = per * this.health(set) * minimum, hi = per * this.health(set);
+      const set = sets[current], lo = perMinimum * this.health(set), hi = per * this.health(set);
       if (force >= 0.97 * lo && force <= hi) return set;
       if (force > hi && current > 0) return sets[current - 1];
     }
-    for (const set of sets) if (per * this.health(set) * minimum <= force) return set;
+    for (const set of sets) if (perMinimum * this.health(set) <= force) return set;
     return [0];
   }
   /** Healthy engines among `engines`, as a count. */
@@ -533,7 +554,7 @@ export class RigidDebrisRuntime {
     if (memo && time - memo.t < every - 1e-9) return memo;
     const carried = returnPropellant(rc, this.snapshot.mass, this.options.stage!.engine.ispVac);
     const c = boostbackCommand({ r: this.state.r, v: this.state.v, t: time, mass: this.snapshot.mass - (rc.propellant - carried),
-      propellant: carried, entry: this.entryState() }, rg.model, rc.target!, rg.gmst0);
+      propellant: carried, entry: this.entryState() }, rg.model, rc.target!, rg.earth);
     rc.guidance = { t: time, dir: c.dir, dvNeeded: c.dvNeeded, miss: c.miss, trim: memo?.trim ?? false };
     return rc.guidance;
   }
@@ -547,7 +568,7 @@ export class RigidDebrisRuntime {
     const d = this.debris, rc = d.recovery!, stage = this.options.stage!, rg = this.options.returnGuidance!;
     const up = normalize(this.state.r);
     const air = this.runtime.airVelocity(this.state, time), speed = norm(air), downward = -dot(air, up);
-    const height = norm(this.state.r) - R_EARTH;
+    const height = this.options.earth.height(time, this.state.r);
     const retro = speed > 20 ? scale(air, -1 / speed) : up;
     const minimum = stage.engine.minThrottle ?? 1;
     const angleTo = (dir: Vec3) => Math.acos(clamp(dot(d.dir, dir), -1, 1));
@@ -579,7 +600,7 @@ export class RigidDebrisRuntime {
         if (!g.trim && g.dvNeeded < BOOSTBACK_TRIM_DV) g.trim = true;
         // The last metres per second on the centre engine, throttled down so
         // one control step does not overshoot them.
-        const one = engineThrust(stage.engine, atmosphere(Math.max(0, height)).p) * this.health(this.centre) / this.snapshot.mass;
+        const one = engineThrustAt(stage.engine, atmosphere(Math.max(0, height)).p, 1) * this.health(this.centre) / this.snapshot.mass;
         const throttle = g.trim ? clamp(g.dvNeeded / Math.max(1e-6, one * 1.0), minimum, 1) : 1;
         return { nose: g.dir, throttle, engines: g.trim ? this.centre : this.trio };
       }
@@ -596,7 +617,7 @@ export class RigidDebrisRuntime {
           if (!rc.entryFlown) this.note('evt.entryBurnStart');
           rc.entryFlown = true;
           const thrust = this.health(this.trio)
-            * engineThrust(stage.engine, atmosphere(Math.max(0, height)).p);
+            * engineThrustAt(stage.engine, atmosphere(Math.max(0, height)).p, 1);
           const aT = thrust / this.snapshot.mass;
           const g = this.solution(time, RETURN_REPLAN_S);
           const tau = Math.max(3, (speed - rg.entryTargetSpeed) / Math.max(1, aT));
@@ -633,17 +654,31 @@ export class RigidDebrisRuntime {
     return clamp(index + 1 - failed, 0, 1);
   }
 
-  step(time: number, dt: number, groundElevation: (r: Vec3) => number): RigidDebrisStepResult {
+  /**
+   * Flies the body from `time` over `dt` s in ticks of at most 0.01 s. `holdAir`: the air's density above 86 km held over
+   * each tick from that tick's start (`heldDensity`, K2's Da1), a detached body's undivided step being its tick (W-L,
+   * Task 3, the review's fix round); false, each evaluation asks its own. Back to NaN once the span is flown.
+   */
+  step(time: number, dt: number, groundElevation: (r: Vec3) => number, holdAir = false): RigidDebrisStepResult {
+    try {
+      return this.flySpan(time, dt, groundElevation, holdAir);
+    } finally {
+      this.runtime.heldDensity = NaN;
+    }
+  }
+
+  private flySpan(time: number, dt: number, groundElevation: (r: Vec3) => number, holdAir: boolean): RigidDebrisStepResult {
     if (![time, dt].every(Number.isFinite) || dt < 0) throw new RangeError('Invalid detached-body timestep');
     const d = this.debris, events: RigidDebrisEvent[] = [];
     if (!d.alive) return { events };
-    const contactNow = () => rigidContactMetrics(this.state, this.snapshot, d.visual.length, d.visual.diameter / 2, groundElevation);
+    const contactNow = (at: number) => rigidContactMetrics(this.state, this.snapshot, d.visual.length, d.visual.diameter / 2, groundElevation,
+      this.options.earth, at);
     const finish = (contact: RigidContact, contactTime: number): RigidDebrisStepResult => {
       let landed = acceptsRigidLanding(contact, this.recoveryEnabled);
       const target = d.recovery?.target, rg = this.options.returnGuidance;
       let miss: number | undefined;
       if (target && rg) {
-        miss = distanceFromTarget(contact.r, target, rg.gmst0, contactTime);
+        miss = distanceFromTarget(contact.r, target, rg.earth, contactTime);
         d.recovery!.missDistance = miss;
         // Off a drone ship's deck is the open sea; a booster meant for a
         // tower's arms has no legs to land on the ground with.
@@ -693,11 +728,11 @@ export class RigidDebrisRuntime {
           horizontalSpeed: contact.horizontalSpeed, zone: zoneLabel(rc.target!), miss: Math.round(miss) } });
       return { events, contact, contactTime };
     };
-    const initialContact = contactNow();
+    const initialContact = contactNow(time);
     if (initialContact.clearance <= 0) return finish(initialContact, time);
     let elapsed = 0;
     while (elapsed < dt - 1e-12 && d.alive) {
-      const at = time + elapsed, contact = contactNow(), command = this.guidance(at, contact);
+      const at = time + elapsed, contact = contactNow(at), command = this.guidance(at, contact);
       if (this.raised.length) { events.push(...this.raised); this.raised = []; }
       let h = Math.min(0.01, dt - elapsed);
       const rc = d.recovery;
@@ -707,10 +742,12 @@ export class RigidDebrisRuntime {
         h = Math.min(h, usable / rc.mdot);
       }
       if (!(h > 0)) throw new RangeError('Detached body integration made no progress');
-      const pressure = atmosphere(norm(this.state.r) - R_EARTH).p;
+      const pressure = atmosphere(this.options.earth.height(at, this.state.r)).p;
       // A targeted stage turns round and boosts back on its engines' gimbals
       // and keeps its cold gas for the coast that follows.
       const engineTurn = !!rc?.target && (rc.phase === 'flip' || rc.phase === 'boostback');
+      // the air held over the tick from its start (K2's Da1)
+      this.runtime.heldDensity = holdAir ? heldDensity(this.options.earth, at, this.state.r) : NaN;
       const result = this.runtime.step(at, this.state, h, command.nose, v3(0, 0, 1),
         (offset, consumed) => {
           if (!this.recoveryEnabled) return this.initialSnapshot;
@@ -724,10 +761,10 @@ export class RigidDebrisRuntime {
       // Preserve numerical status from the actual integration, including any
       // out-of-envelope aero continuation and actuator saturation.
       d.rigid = result.telemetry;
-      const nextContact = contactNow();
+      const nextContact = contactNow(time + elapsed);
       const tower = rc?.target?.kind === 'tower' && !rc.catchPassed && this.options.returnGuidance ? rc.target : undefined;
       if (tower && nextContact.tailClearance - (tower.catchHeight ?? 0) <= 0) {
-        const miss = distanceFromTarget(this.state.r, tower, this.options.returnGuidance!.gmst0, time + elapsed);
+        const miss = distanceFromTarget(this.state.r, tower, this.options.returnGuidance!.earth, time + elapsed);
         if (miss > tower.radius) rc!.catchPassed = true;
         else return catchAt(nextContact, time + elapsed, miss);
       }

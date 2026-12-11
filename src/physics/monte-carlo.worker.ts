@@ -1,3 +1,5 @@
+// the flight's data, registered as this worker's default (plan S20-WL, group (a)): the worker flies it, the page does not load it
+import './flight-data';
 import { missionVehicle } from '../data/vehicles';
 import { flyMonteCarloRun } from './monte-carlo';
 import type { MonteCarloReply, MonteCarloRequest } from './monte-carlo-job';

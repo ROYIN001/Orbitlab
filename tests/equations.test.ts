@@ -5,7 +5,8 @@ import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { captureFrame, cloneFrame, interpolateFrames, type VisualFrame } from '../src/physics/frame';
 import { add, norm, sub } from '../src/physics/vec3';
-import { OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
+import { OMEGA_EARTH } from '../src/physics/constants';
+import { ecefFromGeodetic } from '../src/astro/base/geodesy';
 import { ENGINEER_EQUATIONS, EXPLORE_EQUATIONS, equations, type Equation, type EquationContext } from '../src/ui/equations-model';
 import type { MissionConfig } from '../src/types';
 import { LAUNCH_TIME } from './fleet-harness';
@@ -24,7 +25,17 @@ describe('the equation record (roadmap E02)', () => {
   for (const model of ['sixDof', 'pointMass'] as const) {
     it(`balances Newton's law, the thrust and the Δv book over a Falcon 9 ascent (${model})`, { timeout: 120_000 }, () => {
       const sim = new Simulation(mission(model), { headless: true });
-      const v0 = OMEGA_EARTH * (R_EARTH + sim.site.altitude) * Math.cos(sim.site.latitude * Math.PI / 180);
+      // The speed the stack has on the pad before it moves, the start of the
+      // Δv book: the Earth's turn times the pad's distance from the axis. The
+      // pad stands on WGS-84 (plan S20-WL, group (b)), at (N + h)·cos φ from the
+      // axis; this read ω(R⊕ + h)·cos φ, the pad on the 6 378 137 m sphere,
+      // 408.499 m/s at the Cape against the pad's own 408.813, and the six-DOF
+      // book's residual read 3.18 × 10⁻³ on the parked re-baseline (d7a6fea6;
+      // 6.0 × 10⁻⁵ with the pad's speed; the point mass 3.31 × 10⁻³ and
+      // 6.1 × 10⁻⁴). The same quantity on WGS-84, the same bounds: the owner's
+      // answer "3.ก" of 2026-10-18.
+      const pad = ecefFromGeodetic(sim.site.latitude * Math.PI / 180, 0, sim.site.altitude);
+      const v0 = OMEGA_EARTH * Math.hypot(pad.x, pad.y);
       let steps = 0, worstNewton = 0, worstThrust = 0, worstBudget = 0;
       while (sim.state.t < 150) {
         sim.step(sim.suggestedDt());
@@ -131,9 +142,25 @@ describe('the equations panel\'s numbers', () => {
     expect(gost.find((r) => r.axis === 'yaw')!.right).toBeCloseTo(-iso.find((r) => r.axis === 'yaw')!.right, 9);
   });
 
+  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion as
+  // it stood before the thrust law, kept as it is until then; from Task 3 (g) on a vacuum engine has its nozzle's exit
+  // area, so the panel no longer marks the pressure term as not applying, and this fails. The law's statement is the
+  // next test.
   it('marks what does not apply on the second stage above the air, and the vacuum engine', () => {
     const upper = frames[3].list;
     expect(byId(upper, 'pressureThrust').note).toBe('eq.note.vacuumOnly');
+    expect(byId(upper, 'rocket').values.isp).toBeGreaterThan(340);
+  });
+
+  // Since the owner's decision of 2026-10-17 a vacuum engine has its nozzle's exit area (the Merlin Vacuum's 8.5 m²), and
+  // above the air the term takes almost nothing (src/physics/nozzle.ts, Task 3 (g); the parked re-baseline's c6191ee).
+  it('marks what does not apply on the second stage above the air, and gives the vacuum engine its exit area', () => {
+    const upper = frames[3].list;
+    const pressure = byId(upper, 'pressureThrust');
+    expect(pressure.note).toBeUndefined();
+    expect(pressure.values.Ae).toBeGreaterThan(8);
+    expect(pressure.values.loss).toBeLessThan(1e-3 * pressure.values.vac);
+    expect(pressure.check!.ok).toBe(true);
     expect(byId(upper, 'rocket').values.isp).toBeGreaterThan(340);
   });
 

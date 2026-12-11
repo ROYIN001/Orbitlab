@@ -9,10 +9,16 @@ import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
 import { vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel } from './vehicle';
+import { raanForLtan } from '../astro/base/ltan';
+import { tableEop } from '../orbit/eop-table';
 import {
   circularSpeed, visViva, inertialLaunchAzimuth, rotatingLaunchAzimuth, inclinationForRotatingAzimuth,
-  sunSyncInclination, raanFromLaunch, gmst, julianDate, sunRightAscension, nodalPrecessionRate, wrap2pi, wrapPi,
+  sunSyncInclination, raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
 } from './orbital';
+// The orbit plane passes through the pad and the Earth's centre, so its geometry (the corridor's reach, the launch
+// direction, the plan's azimuth and node, the windows) reads the pad's geocentric latitude, `padPlaneLatitude`, the
+// pad standing on WGS-84 at its geodetic one (plan S20-WL, group (b), as switch W made it: 0.19° apart at 45°).
+import { flightEarth, defaultEarthData, padPlaneLatitude, type EarthData } from './flight-earth';
 
 export interface ResolvedTarget {
   perigee: number;
@@ -52,8 +58,8 @@ export interface BurnPlan {
   /** Six-DOF corrective transfer targets a forecast physical apex, not the
    * current osculating conic. Metres above R_EARTH; legacy plans omit this. */
   physicalApoapsis?: number;
-  /** Six-DOF final correction: aimed by J2 shooting at the lowest, highest or
-   * mean altitude of the next revolution (`shootJ2Altitude`), metres above
+  /** Final correction (six-DOF, and the point mass from plan S20-WL's group (c)): aimed by shooting in the
+   * flight's field at the lowest, highest or mean altitude of the next revolution (`shootAltitude`), metres above
    * R_EARTH. A shape burn flies it at the highest point, an apoapsis burn at
    * the lowest. */
   physicalObjective?: { measure: AltitudeMeasure; altitudeM: number };
@@ -187,8 +193,8 @@ export function issRaanAt(date: Date): number {
 
 /** RAAN for a given local time of ascending node (hours) at a date. */
 export function raanFromLtan(date: Date, ltanHours: number): number {
-  const alphaSun = sunRightAscension(julianDate(date));
-  return wrap2pi(alphaSun + (ltanHours - 12) * 15 * DEG);
+  const u = { a: julianDate(date), b: 0 };
+  return raanForLtan(ltanHours, u, tableEop(u));
 }
 
 /**
@@ -267,7 +273,7 @@ export function azimuthInWindow(site: SiteExtra, azRad: number): boolean {
  * plane beyond it may still be flown with a dogleg (`launchDirection`).
  */
 export function corridorReach(site: SiteExtra): { lo: number; hi: number } {
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const atMin = inclinationForRotatingAzimuth(lat, site.azimuthMin * DEG, CORRIDOR_REFERENCE_SPEED);
   const atMax = inclinationForRotatingAzimuth(lat, site.azimuthMax * DEG, CORRIDOR_REFERENCE_SPEED);
   return {
@@ -356,7 +362,7 @@ export interface LaunchDirection {
  *   window.
  */
 export function launchDirection(site: SiteExtra, inc: number, vOrbit = CORRIDOR_REFERENCE_SPEED, descending?: boolean): LaunchDirection {
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const customary = descending ?? (inc > 75 * DEG ? site.descendingForPolar : false);
   const solution = (descending: boolean) => {
     const azimuth = rotatingLaunchAzimuth(lat, inc, vOrbit, descending);
@@ -457,7 +463,11 @@ export function resolveTarget(orbit: OrbitSpec, site: SiteExtra, launchTime: Dat
   switch (orbit.raanMode) {
     case 'fixed': raan = (orbit.raan ?? 0) * DEG; break;
     case 'iss': raan = issRaanAt(launchTime); break;
-    case 'ltan': raan = raanFromLtan(launchTime, orbit.ltan ?? 10.5); break;
+    case 'ltan': {
+      const u = { a: julianDate(launchTime), b: 0 };
+      raan = raanForLtan(orbit.ltan ?? 10.5, u, tableEop(u));
+      break;
+    }
     default: raan = null;
   }
   return { perigee, apogee, a, e, inclination, argp: orbit.argPerigee * DEG, raan, raanMode: orbit.raanMode,
@@ -1018,7 +1028,11 @@ export function ascentCost(h: number, ha: number, vRot: number): number {
   return visViva(rIns, (rIns + R_EARTH + ha) / 2) + ASCENT_LOSS_ALLOWANCE - vRot;
 }
 
-export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: VehicleSpec): MissionPlan {
+/**
+ * `data`: the Earth data the plan's angle is read from (the table's UT1 and polar motion); `plan.gmst0` is the flight's
+ * `earth.angle(0)`. On the page it is `TABLE_DATA` (`defaultEarthData()` there), in a flight the flight's own.
+ */
+export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: VehicleSpec, data: EarthData = defaultEarthData()): MissionPlan {
   const judged = resolveTarget(cfg.orbit, site, cfg.launchTime);
   // C01: a flight whose guidance was set for another orbit than the one it was
   // left in (Vostok-1) is planned, aimed and cut off on that one; `judged` is
@@ -1028,13 +1042,14 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const { inc: ascentInclination } = ascentInclinationFor(target, site);
   const direction = launchDirection(site, ascentInclination, undefined, cfg.orbit.descending);
   const descending = direction.descending;
-  const lat = site.latitude * DEG;
+  const lat = padPlaneLatitude(site);
   const parkingOverride = cfg.guidance.parkingAltitude > 0 ? cfg.guidance.parkingAltitude : 0;
   const azimuthInertial = cfg.orbit.flightAzimuth !== undefined ? cfg.orbit.flightAzimuth * DEG
     : inertialLaunchAzimuth(lat, ascentInclination, descending) ?? Math.PI / 2;
   const jd0 = julianDate(cfg.launchTime);
-  const gmst0 = gmst(jd0);
-  const raanExpected = raanFromLaunch(lat, site.longitude * DEG + gmst0 + OMEGA_EARTH * T_PLANE, ascentInclination, descending);
+  const earth = flightEarth(jd0, data);
+  const gmst0 = earth.angle(0);
+  const raanExpected = raanFromLaunch(lat, site.longitude * DEG + earth.angle(T_PLANE), ascentInclination, descending);
   // A final stage that cannot even hold altitude near orbital speed (Fregat, Briz-M,
   // Curie...) is treated as an orbital-manoeuvring stage: the strong stages insert
   // into an ellipse whose apogee is the target (capped) and the kick stage finishes.
@@ -1205,8 +1220,8 @@ export interface LaunchWindow {
  * Next launch windows (up to `count`) after `from` for which the ascent plane
  * matches the target RAAN. Returns an empty list when RAAN is unconstrained.
  */
-export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4): LaunchWindow[] {
-  const lat = site.latitude * DEG;
+export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4, data: EarthData = defaultEarthData()): LaunchWindow[] {
+  const lat = padPlaneLatitude(site);
   const lon = site.longitude * DEG;
   const t0 = resolveTarget(orbit, site, from);
   if (t0.raan === null) return [];
@@ -1217,7 +1232,10 @@ export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, cou
   // Δλ is the offset between the site's inertial longitude and the node of the
   // orbit it reaches from there, so it is built from the unshifted longitude;
   // `T_PLANE` then enters exactly once, as the head start the liftoff needs.
-  const dlam = wrapPi(lon + gmst(julianDate(from)) - raanFromLaunch(lat, lon + gmst(julianDate(from)), inc, descending));
+  // The angle is the flight's (`earth.angle`, UT1 from the table), counted from `from`.
+  const earth = flightEarth(julianDate(from), data);
+  const angle0 = earth.angle(0);
+  const dlam = wrapPi(lon + angle0 - raanFromLaunch(lat, lon + angle0, inc, descending));
   let t = new Date(from.getTime());
   for (let k = 0; k < count; k++) {
     // iterate twice because the target RAAN itself drifts slowly with time
@@ -1226,7 +1244,7 @@ export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, cou
       const tgt = resolveTarget(orbit, site, cand);
       const raanT = tgt.raan ?? 0;
       const lonINeeded = raanT + dlam;
-      const g = gmst(julianDate(t)) + lon;
+      const g = earth.angle((t.getTime() - from.getTime()) / 1000) + lon;
       const dtheta = wrap2pi(lonINeeded - g);
       // liftoff is T_PLANE before the moment the site has to be under the plane
       let dt = dtheta / OMEGA_EARTH - T_PLANE;

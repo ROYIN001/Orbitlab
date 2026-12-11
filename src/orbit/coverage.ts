@@ -25,18 +25,22 @@
  * MODEL CHOICES (map risk R7). The ground is the sphere of radius `R_EARTH`,
  * as in `swathWidth` and `sideReach` (src/orbit/applications.ts): the place's
  * direction from the Earth's centre is taken from its WGS-84 position
- * (`geodeticToEcef`), and distances across the track are arcs of that sphere.
- * The Earth turns by `gmst`, the frame of every Kepler orbit in the app. The
- * Sun is `sunDirectionEci`; a place is in daylight when the Sun is above its
+ * (`ecefFromGeodetic`), and distances across the track are arcs of that sphere.
+ * The Earth turns by `siderealAngle` (GMST-82 of UT1 = UTC), the frame of every Kepler orbit in the app. The
+ * Sun is the base's Sun of date (`sunOfDate`, src/astro/base/ltan.ts, on `eop-table.ts`'s table); a place is in daylight when the Sun is above its
  * horizon (its geodetic vertical), as the overflights' `daylight` is (M02).
  *
  * DOM-free, SI units and radians inside; times are Julian dates (UTC), gaps
  * are days.
  */
 import { MU_EARTH, OMEGA_EARTH, R_EARTH } from '../physics/constants';
-import { gmst, sunDirectionEci } from '../physics/orbital';
+import { ecefFromGeodetic } from '../astro/base/geodesy';
+import { sunOfDate } from '../astro/base/ltan';
+import { jd2 } from '../astro/base/time';
 import { cross, dot, norm, scale, sub, v3, type Vec3 } from '../physics/vec3';
-import { eciToEcef, geodeticToEcef, lookAngles, type GroundStation } from './applications';
+import { eciToEcef, lookAngles, type GroundStation } from './applications';
+import { siderealAngle } from './earth-turn';
+import { tableEop } from './eop-table';
 import { groundTrack, orbitFacts, stateAt, type Orbit } from './kepler';
 import { findPassesOf } from './passes';
 
@@ -108,7 +112,9 @@ function below(o: Orbit, t: number, j2: boolean): Vec3 {
 
 /** The Sun's elevation at `place` at `jd`, rad: its direction turned with the Earth, against the place's geodetic vertical. */
 export function sunElevationAt(place: GroundStation, jd: number): number {
-  const s = eciToEcef(sunDirectionEci(jd), gmst(jd));
+  // asked once per look, hours apart: the Sun of date itself, not the cheap route, whose four nodes would cost more here
+  const utc = jd2(jd);
+  const s = eciToEcef(sunOfDate(utc, tableEop(utc)), siderealAngle(jd));
   const up = v3(Math.cos(place.lat) * Math.cos(place.lon), Math.cos(place.lat) * Math.sin(place.lon), Math.sin(place.lat));
   return Math.asin(Math.max(-1, Math.min(1, dot(s, up))));
 }
@@ -157,7 +163,7 @@ export function revisitGaps(
   const minSun = opts.minSunElevation ?? 0;
   const periodic = !!opts.periodic;
 
-  const p = unit(geodeticToEcef(target));
+  const p = unit(ecefFromGeodetic(target.lat, target.lon, target.h));
   const t0 = (jd0 - o.jd0) * DAY, span = days * DAY;
   const n = Math.max(2, Math.ceil(span / step));
   const dt = span / n;

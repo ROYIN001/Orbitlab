@@ -1,0 +1,117 @@
+/**
+ * Recorder of plan S20-WL, Task 1 (`astro-wl: the vertical` and `astro-wl: the force closure`): today's states of the
+ * vertical rise and the kick of `vegac/sso/50`, `protonm/gto/50` and `pslvxl/sso/50`, flown point mass by
+ * tests/fleet-harness.ts's `flyCase` as the fleet flies them, one a second: at each guidance call that is the first
+ * at or after a whole second of flight while the guidance is in its vertical rise or its kick (`cmd.phase`
+ * 'vertical' or 'kick'). For each such state it keeps what the cases need and nothing is recomputed here:
+ *   - t, r, v (the flight's inertial frame, m, m/s) as the guidance saw them, and the flight's jd0 and launch time;
+ *   - the guidance's inputs (`GuidanceInputs`, every number; `timeToGo` is a function and is left out) and the
+ *     guidance's own construction (its params, azimuth, inclination, insertion heights, plane), for (ii);
+ *   - the arguments of that step's `pointMassAcceleration` (sim/forces.ts) and the step's RK4 `dt`, for the force
+ *     closure, read from the calls themselves by wrapping the two modules (the wrappers call the originals and
+ *     return what they return, so the flight is today's bit for bit).
+ * Numbers that are not finite are written as the strings "Infinity", "-Infinity" or "NaN".
+ *
+ * Run at the base commit only, by copying it into tests/ (its imports are written from there):
+ *   cp tests/fixtures/astro/wl/record_vertical.test.ts.txt tests/wl-record-vertical.test.ts
+ *   npx vitest run tests/wl-record-vertical.test.ts; rm tests/wl-record-vertical.test.ts
+ * It writes tests/fixtures/astro/wl/vertical-states.json, which make_vertical.py then reads.
+ */
+import { it, vi } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { allCases, caseKey, flyCase } from './fleet-harness';
+import { AscentGuidance, type GuidanceInputs } from '../src/physics/guidance';
+import { julianDate } from '../src/physics/orbital';
+
+vi.mock('../src/physics/sim/forces', async (importOriginal) => {
+  const m = await importOriginal<typeof import('../src/physics/sim/forces')>();
+  return {
+    ...m,
+    pointMassAcceleration: (...args: Parameters<typeof m.pointMassAcceleration>) => {
+      ((globalThis as Record<string, unknown>).__wlForce as unknown[][] | undefined)?.push(args);
+      return m.pointMassAcceleration(...args);
+    },
+  };
+});
+vi.mock('../src/physics/integrator', async (importOriginal) => {
+  const m = await importOriginal<typeof import('../src/physics/integrator')>();
+  return {
+    ...m,
+    rk4Step: (...args: Parameters<typeof m.rk4Step>) => {
+      ((globalThis as Record<string, unknown>).__wlRk4 as unknown[][] | undefined)?.push(args);
+      return m.rk4Step(...args);
+    },
+  };
+});
+
+const CASES = ['vegac/sso/50', 'protonm/gto/50', 'pslvxl/sso/50'];
+const g = globalThis as Record<string, unknown>;
+const finite = (_k: string, v: unknown) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v);
+/** A copy taken now, as JSON will write it (the flight may reuse its objects later). */
+const snap = <T>(o: T): T => JSON.parse(JSON.stringify(o, finite));
+
+it('records the vertical rise and the kick of three fleet ascents', { timeout: 600_000 }, () => {
+  const flights: unknown[] = [];
+  const update = AscentGuidance.prototype.update;
+  try {
+    for (const key of CASES) {
+      const c = allCases().find((x) => caseKey(x) === key)!;
+      let guidance: Record<string, unknown> | null = null;
+      let nextSecond = 0, done = false;
+      const states: Record<string, unknown>[] = [];
+      let pending: { inputs: GuidanceInputs; phase: string } | null = null;
+      AscentGuidance.prototype.update = function (this: AscentGuidance, inp: GuidanceInputs) {
+        const cmd = update.call(this, inp);
+        const self = this as unknown as Record<string, unknown>;
+        if (!guidance) {
+          guidance = snap({ params: self.params, azimuthRotating: self.azimuthRotating, ascentInclination: self.ascentInclination,
+            insertionAltitude: self.insertionAltitude, insertionApoapsis: self.insertionApoapsis, suborbital: self.suborbital ?? null,
+            plane: self.plane ?? null });
+        }
+        if (done) return cmd;
+        if (cmd.phase !== 'vertical' && cmd.phase !== 'kick') { done = true; return cmd; }
+        if (inp.t >= nextSecond) {
+          pending = { inputs: inp, phase: cmd.phase };
+          nextSecond = Math.floor(inp.t) + 1;
+        }
+        return cmd;
+      };
+      let jd0 = NaN, launch = '';
+      g.__wlForce = []; g.__wlRk4 = [];
+      flyCase(c, 'cubesats', undefined, (sim) => {
+        jd0 = julianDate(sim.cfg.launchTime);
+        launch = sim.cfg.launchTime.toISOString();
+        const forces = g.__wlForce as unknown[][], rk4 = g.__wlRk4 as unknown[][];
+        if (pending) {
+          const p = pending as { inputs: GuidanceInputs; phase: string };
+          const { timeToGo: _ttg, ...inputs } = p.inputs;
+          void _ttg;
+          // the vehicle's own step: its closure starts at the guidance's t, and its RK4 step is the one from that t
+          const f = forces.filter((a) => a[4] === p.inputs.t);
+          const k = rk4.filter((a) => a[0] === p.inputs.t);
+          if (f.length !== 1 || k.length !== 1) throw new Error(`${key} t=${p.inputs.t}: ${f.length} closures, ${k.length} RK4 steps from it`);
+          const [thrustAccel, dir, mass0, mdot, t0, area, useJ2, cd0, densityFactor] = f[0];
+          const y = k[0][1] as { r: unknown; v: unknown };
+          states.push(snap({ t: p.inputs.t, r: y.r, v: y.v, phase: p.phase, dt: k[0][2], inputs,
+            force: { thrustAccel, dir, mass0, mdot, t0, area, useJ2, cd0: cd0 ?? null, densityFactor: densityFactor ?? null } }));
+          pending = null;
+        }
+        g.__wlForce = []; g.__wlRk4 = [];
+      });
+      flights.push({ case: key, launchTime: launch, jd0, guidance, states });
+    }
+  } finally {
+    AscentGuidance.prototype.update = update;
+    delete g.__wlForce; delete g.__wlRk4;
+  }
+  const out = {
+    recorder: 'tests/fixtures/astro/wl/record_vertical.test.ts.txt',
+    commit: execSync('git rev-parse HEAD').toString().trim(),
+    node: process.version, vitest: '5.0.1',
+    note: 'states of the flights as tests/fleet-harness.ts flies them, point mass; r and v in the flight\'s inertial frame, m and m/s; t the flight clock, s; non-finite numbers as strings',
+    flights,
+  };
+  writeFileSync(new URL('./fixtures/astro/wl/vertical-states.json', import.meta.url),
+    `${JSON.stringify(out, finite, 1)}\n`);
+});

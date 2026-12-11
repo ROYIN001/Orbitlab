@@ -147,6 +147,20 @@ export function julianCenturies(t: Jd2): number {
 
 /** Daily values at 0 h UTC from `from` (YYYY-MM-DD): UT1 - UTC in s, the pole in arcseconds. */
 export interface EopTable { from: string; dut1: number[]; xp: number[]; yp: number[] }
+
+/**
+ * A table's first day as a Julian date, `Date.parse(from)` / 86400000 + 2440587.5, formed once per table and `from`
+ * (W-L, Task 3, "Then", item 2: the flight asks it at every turn it forms): the same number.
+ */
+const TABLE_START = new WeakMap<EopTable, { from: string; start: number }>();
+function tableStart(table: EopTable): number {
+  const kept = TABLE_START.get(table);
+  if (kept !== undefined && kept.from === table.from) return kept.start;
+  const start = Date.parse(`${table.from}T00:00:00Z`) / 86400000 + 2440587.5;
+  TABLE_START.set(table, { from: table.from, start });
+  return start;
+}
+
 /** UT1 - UTC in s, the pole in rad, and where the instant lies against the table. */
 export interface Eop { dut1: number; xp: number; yp: number; quality: 'data' | 'held' | 'none' }
 
@@ -161,7 +175,7 @@ const ARCSEC = Math.PI / (180 * 3600);
 export function eopAt(table: EopTable | null, utc: Jd2): Eop {
   if (!table) return { dut1: 0, xp: 0, yp: 0, quality: 'none' };
   const jd = utc.a + utc.b;
-  const start = Date.parse(`${table.from}T00:00:00Z`) / 86400000 + 2440587.5;
+  const start = tableStart(table);
   const n = table.dut1.length;
   const x = jd - start;
   if (x <= 0) return { dut1: table.dut1[0], xp: table.xp[0] * ARCSEC, yp: table.yp[0] * ARCSEC, quality: x === 0 ? 'data' : 'held' };

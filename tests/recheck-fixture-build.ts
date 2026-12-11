@@ -46,6 +46,8 @@
  *   5.3 s sooner, and its record carries the vehicle's stored pitch
  *   programme. The scenario and every other record came out bit for bit.
  */
+// the flight's data, as the tests' setup registers it (plan S20-WL, Task 2, item 5), so the records fly what the tests read
+import '../src/physics/flight-data';
 import { BUILTIN_LESSONS } from '../src/lessons/catalog';
 import { missionStateOf } from '../src/lessons/config';
 import { missionDocument } from '../src/config/mission-file';

@@ -82,7 +82,7 @@ export interface MonteCarloRun {
   onTarget: boolean;
   /** at the end of the powered ascent, osculating (as the ascent's cut-off judges it) */
   cutoff?: RunOrbit;
-  /** at the end of the mission; in six-DOF the apsides the next revolution flies under J2 */
+  /** at the end of the mission: the apsides the next revolution flies in the flight's field */
   final?: RunOrbit;
   maxQkPa: number;
   /** the largest q·α of the ascent, kPa·° */
@@ -107,9 +107,9 @@ const RUN_TIME_LIMIT_S = 30 * 3600;
 
 function orbitOf(sim: Simulation, physical: boolean): RunOrbit {
   const s = sim.state, el = elementsFromState(s.r, s.v);
-  // the J2 revolution's extremes in six-DOF, and for an orbit stated as its extremes in either model (C01: Vostok-1)
-  const apsides = physical && el.e < 1 && el.periapsisAlt >= 120e3 && (sim.rigidRuntime || sim.cfg.orbit.extremes)
-    ? physicalApsides({ r: s.r, v: s.v }) : null;
+  // the extremes of the next revolution in the flight's field: every coast is flown in it, in both models since plan
+  // S20-WL's group (c) (M-LAUNCH-031; the parked re-baseline's 89d57ff)
+  const apsides = physical && el.e < 1 && el.periapsisAlt >= 120e3 ? physicalApsides(sim.earth, { r: s.r, v: s.v }, s.t, { forecast: true }) : null;
   const periapsis = apsides?.periapsisAlt ?? el.periapsisAlt, apoapsis = apsides?.apoapsisAlt ?? (el.e < 1 ? el.apoapsisAlt : Infinity);
   return { perigeeKm: periapsis / 1000, apogeeKm: apoapsis / 1000, inclinationDeg: el.i * RAD,
     dvLeft: s.payloadSeparated ? sim.vehicle.spacecraftDeltaV() : sim.vehicle.deltaVRemaining(), t: s.t };

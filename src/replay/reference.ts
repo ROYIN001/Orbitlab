@@ -14,7 +14,7 @@ import type { SimEvent } from '../physics/simulation';
 import type { TelemetrySample } from '../physics/sim/types';
 import type { MissionDocument } from '../config/mission-file';
 import { MISSION_FORMAT } from '../config/mission-file';
-import { gmst } from '../physics/orbital';
+import { earthAngleAt } from '../orbit/earth-turn';
 
 /** The telemetry a comparison draws and tabulates. */
 export const REFERENCE_FIELDS = ['t', 'alt', 'vInertial', 'vAir', 'q', 'gLoad', 'mass', 'pitch', 'ap', 'pe', 'inc', 'dvRemaining', 'downrange'] as const;
@@ -77,12 +77,13 @@ export function referenceFromFlight(o: {
 
 /**
  * The reference's path turned about the Earth's axis by the difference in
- * sidereal angle between the two launches, so it lies over the same ground as
+ * sidereal angle between the two launches (the angle the flights turned by,
+ * on the Earth's orientation of the table: `earthAngleAt`), so it lies over the same ground as
  * it did — beside the flight on screen when both left the same pad, whatever
  * day each flew.
  */
 export function alignTrajectory(ref: ReferenceFlight, launchJd: number): { x: number; y: number; z: number }[] {
-  const d = gmst(launchJd) - gmst(ref.launchJd);
+  const d = earthAngleAt(launchJd) - earthAngleAt(ref.launchJd);
   const c = Math.cos(d), s = Math.sin(d);
   return ref.path.x.map((x, i) => ({ x: c * x - s * ref.path.y[i], y: s * x + c * ref.path.y[i], z: ref.path.z[i] }));
 }

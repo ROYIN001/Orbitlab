@@ -48,11 +48,11 @@ describe('six-DOF return to the launch site', () => {
     // Held, it turns with the Earth: it stays in the arms, at the same lean.
     const target = booster.recovery!.target!;
     const lean = () => dot(quatRotate(booster.rigid!.attitudeQ, v3(1, 0, 0)), normalize(booster.r));
-    const held = distanceFromTarget(booster.r, target, sim.plan.gmst0, sim.state.t), leanHeld = lean();
+    const held = distanceFromTarget(booster.r, target, sim.earth, sim.state.t), leanHeld = lean();
     expect(held).toBeLessThan(landingZoneById('olm').radius);
     const t0 = sim.state.t;
     while (sim.state.t < t0 + 120) sim.step(sim.suggestedDt());
-    expect(Math.abs(distanceFromTarget(booster.r, target, sim.plan.gmst0, sim.state.t) - held)).toBeLessThan(0.01);
+    expect(Math.abs(distanceFromTarget(booster.r, target, sim.earth, sim.state.t) - held)).toBeLessThan(0.01);
     expect(lean()).toBeCloseTo(leanHeld, 9);
   });
 });

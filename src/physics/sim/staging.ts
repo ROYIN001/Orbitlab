@@ -12,6 +12,9 @@ import { TAILOFF_SPAN, engineTailoffS, type StageState, type BoosterState } from
 import type { Simulation } from '../simulation';
 import { FAIRING_ALTITUDE_FLOOR, FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT } from './constants';
 
+/** A step end as the fairing's rule reads it: the height, the free-molecular heat flux ½ρv³ and the dynamic pressure q. */
+export interface FairingSample { t: number; alt: number; heat: number; q: number }
+
 /** Most speed an ascent separation gives either body, m/s (springs, not retro-rockets). */
 const SEPARATION_SPEED = 2;
 
@@ -300,6 +303,48 @@ export class Staging {
     // Backstop for a trajectory that never satisfies the placard (a slow,
     // heavily lofted climb): drop it well above the vehicle's quoted altitude.
     return alt >= f.sepAltitude + 40e3;
+  }
+
+  /**
+   * The landing on the fairing's rule's crossings is secant (plan S20-WL, group (k), F), so a prediction's error is a
+   * fraction of its distance: a step aims `FAIRING_LAND_SHORT` of that distance short of the crossing until it is within
+   * `FAIRING_LAND_NEAR` s, and then `FAIRING_LAND_PAST` s past it (the error there, 2 % of 2e-6 s, is smaller than that).
+   */
+  static readonly FAIRING_LAND_SHORT = 0.02;
+  static readonly FAIRING_LAND_NEAR = 2e-6;
+  static readonly FAIRING_LAND_PAST = 6e-8;
+
+  /**
+   * The step length that ends the next step on the fairing's rule's next crossing, from its quantities at the last two
+   * step ends (`now`, and `before` it), or Infinity when none is ahead. The rule is `fairingReleased`'s: the height
+   * rising through its floor; and, for a fairing on the placard (none on the clock or on a stage's ignition, whose
+   * instants `VehicleModel.nextKnownChange` lands), the heat flux and q falling through their limits and the height
+   * rising through the backstop. Each is extrapolated linearly (the heat flux and q in their logarithm, which falls
+   * nearly straight with the air) from the last step; a crossing ahead ends the step on it, at most `FAIRING_LAND_PAST` s
+   * past it once the secant is close enough that its error is smaller than that.
+   */
+  fairingGap(now: FairingSample, before: FairingSample): number {
+    const f = this.sim.vehicleSpec.fairing;
+    const h = now.t - before.t;
+    if (!f || !(h > 0)) return Infinity;
+    let gap = Infinity;
+    const toward = (x: number, x0: number, limit: number, rising: boolean) => {
+      if (!(rising ? x < limit : x >= limit)) return; // the condition is met (or not a number)
+      const rate = (x - x0) / h;
+      if (!(rising ? rate > 0 : rate < 0)) return; // not moving towards it
+      const g = (limit - x) / rate;
+      if (!(g > 0 && Number.isFinite(g))) return;
+      gap = Math.min(gap, g > Staging.FAIRING_LAND_NEAR ? g * (1 - Staging.FAIRING_LAND_SHORT) : g + Staging.FAIRING_LAND_PAST);
+    };
+    toward(now.alt, before.alt, Math.min(f.sepAltitude, FAIRING_ALTITUDE_FLOOR), true);
+    const onClock = f.sepTime !== undefined
+      || (f.sepAfterIgnition !== undefined && this.sim.vehicle.stages.some((st) => st.spec.id === f.sepAfterIgnition!.stage));
+    if (!onClock) {
+      if (now.heat > 0 && before.heat > 0) toward(Math.log(now.heat), Math.log(before.heat), Math.log(FAIRING_HEAT_FLUX_LIMIT), false);
+      if (now.q > 0 && before.q > 0) toward(Math.log(now.q), Math.log(before.q), Math.log(FAIRING_Q_LIMIT), false);
+      toward(now.alt, before.alt, f.sepAltitude + 40e3, true);
+    }
+    return gap;
   }
 
   /**

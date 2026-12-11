@@ -1,3 +1,5 @@
+// the flight's data, registered as this worker's default (plan S20-WL, group (a)): the worker flies it, the page does not load it
+import './flight-data';
 import { autotune } from './autotune';
 import type { MissionConfig } from '../types';
 import type { TuneReply } from './tune-job';

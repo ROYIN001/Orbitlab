@@ -222,9 +222,10 @@ const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 l
 // level). For those engines the `thrustSL` / `ispSL` fields are NOT data: they
 // are placeholders, and the recurring 250 / 260 / 280 s values below are where
 // they came from. They carry `vacuumOnly: true` (audit item B27), which is
-// what stops the model ever using them: `engineThrust` returns the vacuum
-// figure at every pressure for such an engine, so a future abort or
-// suborbital-hop scenario cannot silently fly invented numbers, and
+// what stops the model ever using them: the thrust law (src/physics/nozzle.ts,
+// `engineThrustAt`) gives such an engine what its own nozzle gives at the
+// ambient pressure, from its exit area and chamber pressure, so a future abort
+// or suborbital-hop scenario cannot silently fly invented numbers, and
 // tests/data-consistency.test.ts checks the delivered sea-level Isp only for
 // the engines that really are ground-lit.
 //
@@ -542,7 +543,10 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://www.mhi.com/business/products-services/space-defense/rocket-engines-testing/h3-h2a-h2b-second-stage-engine-le-5b', 'https://www.rocket.jaxa.jp/rocket/engine/le5b/', 'https://en.wikipedia.org/wiki/LE-5', 'https://www.eucass.eu/doi/EUCASS2019-0626.pdf'],
       note: 'MHI gives 285 kg and JAXA’s LE-5 page 290 kg; the part’s 447 s is the original LE-5B, which 285 kg fits. The later LE-5B-2 is 298 kg (JAXA/MHI, EUCASS 2019).' } },
   // --- Starship
-  { id: 'raptor2', kind: 'engine', family: 'methalox', name: 'Raptor 2', thrustSL: 2300 * kN, thrustVac: 2500 * kN, ispSL: 327, ispVac: 347, minThrottle: 0.4,
+  // Raptor 2's sea-level thrust is the thrust law's (src/physics/nozzle.ts) at the FAA's exit area, 1.3406 m²
+  // (src/data/nozzles.ts; S20-WL, answer 11.ก): F_vac − p₀·A_e = 2,364,166 N (written to the double the law gives, so that
+  // the catalogue's sea-level thrust and the law's are the same number), not the 2,300 kN the earlier pair implied
+  { id: 'raptor2', kind: 'engine', family: 'methalox', name: 'Raptor 2', thrustSL: 2364166.0586573533, thrustVac: 2500 * kN, ispSL: 327, ispVac: 347, minThrottle: 0.4,
     source: UNCITED,
     mass: { kg: 1630, basis: 'published', what: 'one Raptor 2 sea-level engine, “Engine mass: 1630kg”; 2 875 kg with the vehicle-side commodities and hardware',
       sources: ['https://x.com/SpaceX/status/1819795288116330594', 'https://api.fxtwitter.com/SpaceX/status/1819795288116330594', 'https://en.wikipedia.org/w/index.php?title=SpaceX_Raptor&action=raw'],

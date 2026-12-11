@@ -1,0 +1,559 @@
+{
+ "recorder": "tests/fixtures/astro/wl/record_engines.test.ts.txt",
+ "commit": "ef375870ef4d57ac58abd3afefb6f9c205fff93f",
+ "node": "v22.23.5",
+ "vitest": "5.0.1",
+ "note": "ENGINE_PARTS of src/data/parts.ts, each as engineSpec(part, 1): thrusts in N per engine",
+ "engines": [
+  {
+   "id": "rd107a",
+   "name": "RD-107A",
+   "family": "kerolox",
+   "thrustSL": 838500,
+   "thrustVac": 1021300,
+   "minThrottle": 0.5,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd108a",
+   "name": "RD-108A",
+   "family": "kerolox",
+   "thrustSL": 792500,
+   "thrustVac": 990200,
+   "minThrottle": 0.5,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd0110",
+   "name": "RD-0110",
+   "family": "kerolox",
+   "thrustSL": 200000,
+   "thrustVac": 298000,
+   "minThrottle": 0.5,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "rd0124",
+   "name": "RD-0124",
+   "family": "kerolox",
+   "thrustSL": 200000,
+   "thrustVac": 294300,
+   "minThrottle": 0.5,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "s592",
+   "name": "S5.92",
+   "family": "hypergolic",
+   "thrustSL": 15000,
+   "thrustVac": 19850,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "rd276",
+   "name": "RD-276",
+   "family": "hypergolic",
+   "thrustSL": 1745000,
+   "thrustVac": 1915000,
+   "minThrottle": 0.6,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd0210",
+   "name": "RD-0210/0211",
+   "family": "hypergolic",
+   "thrustSL": 500000,
+   "thrustVac": 582000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd0213",
+   "name": "RD-0213 + RD-0214",
+   "family": "hypergolic",
+   "thrustSL": 520000,
+   "thrustVac": 613800,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "s598m",
+   "name": "S5.98M",
+   "family": "hypergolic",
+   "thrustSL": 15000,
+   "thrustVac": 19620,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "rd191",
+   "name": "RD-191",
+   "family": "kerolox",
+   "thrustSL": 1920000,
+   "thrustVac": 2090000,
+   "minThrottle": 0.3,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd0124a",
+   "name": "RD-0124A",
+   "family": "kerolox",
+   "thrustSL": 200000,
+   "thrustVac": 294300,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "merlin1d",
+   "name": "Merlin 1D",
+   "family": "kerolox",
+   "thrustSL": 845000,
+   "thrustVac": 914000,
+   "minThrottle": 0.4,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "mvac",
+   "name": "Merlin Vacuum",
+   "family": "kerolox",
+   "thrustSL": 700000,
+   "thrustVac": 981000,
+   "minThrottle": 0.4,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "rd180",
+   "name": "RD-180",
+   "family": "kerolox",
+   "thrustSL": 3827000,
+   "thrustVac": 4152000,
+   "minThrottle": 0.47,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "gem63",
+   "name": "GEM-63",
+   "family": "solid",
+   "thrustSL": 1180000,
+   "thrustVac": 1300000,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rl10c1",
+   "name": "RL10C-1",
+   "family": "hydrolox",
+   "thrustSL": 60000,
+   "thrustVac": 101800,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "be4",
+   "name": "BE-4",
+   "family": "methalox",
+   "thrustSL": 2400000,
+   "thrustVac": 2600000,
+   "minThrottle": 0.4,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "gem63xl",
+   "name": "GEM-63XL",
+   "family": "solid",
+   "thrustSL": 1340000,
+   "thrustVac": 1460000,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rl10c11",
+   "name": "RL10C-1-1",
+   "family": "hydrolox",
+   "thrustSL": 60000,
+   "thrustVac": 106000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "vulcain21",
+   "name": "Vulcain 2.1",
+   "family": "hydrolox",
+   "thrustSL": 960000,
+   "thrustVac": 1370000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "p120c",
+   "name": "P120C",
+   "family": "solid",
+   "thrustSL": 2677000,
+   "thrustVac": 2845600,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "vinci",
+   "name": "Vinci",
+   "family": "hydrolox",
+   "thrustSL": 100000,
+   "thrustVac": 180000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "yf77",
+   "name": "YF-77",
+   "family": "hydrolox",
+   "thrustSL": 510000,
+   "thrustVac": 700000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "yf100",
+   "name": "YF-100",
+   "family": "kerolox",
+   "thrustSL": 1200000,
+   "thrustVac": 1340000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "yf75d",
+   "name": "YF-75D",
+   "family": "hydrolox",
+   "thrustSL": 50000,
+   "thrustVac": 88360,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "le9",
+   "name": "LE-9",
+   "family": "hydrolox",
+   "thrustSL": 1220000,
+   "thrustVac": 1471000,
+   "minThrottle": 0.63,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "srb3",
+   "name": "SRB-3",
+   "family": "solid",
+   "thrustSL": 1650000,
+   "thrustVac": 1780000,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "le5b3",
+   "name": "LE-5B-3",
+   "family": "hydrolox",
+   "thrustSL": 80000,
+   "thrustVac": 137000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "s139",
+   "name": "S139",
+   "family": "solid",
+   "thrustSL": 3000000,
+   "thrustVac": 3400000,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "psomxl",
+   "name": "PSOM-XL",
+   "family": "solid",
+   "thrustSL": 420000,
+   "thrustVac": 460000,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "vikas",
+   "name": "Vikas",
+   "family": "hypergolic",
+   "thrustSL": 725000,
+   "thrustVac": 803000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "hps3",
+   "name": "HPS3",
+   "family": "solid",
+   "thrustSL": 150000,
+   "thrustVac": 174000,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "l25",
+   "name": "L-2-5",
+   "family": "hypergolic",
+   "thrustSL": 5000,
+   "thrustVac": 7300,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "rutherford",
+   "name": "Rutherford",
+   "family": "kerolox",
+   "thrustSL": 24000,
+   "thrustVac": 25800,
+   "minThrottle": 0.5,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rutherford-vac",
+   "name": "Rutherford Vacuum",
+   "family": "kerolox",
+   "thrustSL": 18000,
+   "thrustVac": 25800,
+   "minThrottle": 0.5,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "curie",
+   "name": "Curie",
+   "family": "hypergolic",
+   "thrustSL": 100,
+   "thrustVac": 120,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "zefiro40",
+   "name": "Zefiro 40",
+   "family": "solid",
+   "thrustSL": 1033000,
+   "thrustVac": 1122900,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "zefiro9",
+   "name": "Zefiro 9",
+   "family": "solid",
+   "thrustSL": 234000,
+   "thrustVac": 256399.99999999997,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "avum-plus",
+   "name": "AVUM+ (RD-869)",
+   "family": "hypergolic",
+   "thrustSL": 1900,
+   "thrustVac": 2420,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "yf21c",
+   "name": "YF-21C (4× YF-20C)",
+   "family": "hypergolic",
+   "thrustSL": 740400,
+   "thrustVac": 823000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "yf24c",
+   "name": "YF-24C (YF-22C + 4× YF-23C)",
+   "family": "hypergolic",
+   "thrustSL": 700000,
+   "thrustVac": 789140,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "yf25",
+   "name": "YF-25",
+   "family": "hypergolic",
+   "thrustSL": 740400,
+   "thrustVac": 820900,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "yf75",
+   "name": "YF-75",
+   "family": "hydrolox",
+   "thrustSL": 120000,
+   "thrustVac": 167170,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "le7a",
+   "name": "LE-7A",
+   "family": "hydrolox",
+   "thrustSL": 843000,
+   "thrustVac": 1098000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "srba3",
+   "name": "SRB-A3",
+   "family": "solid",
+   "thrustSL": 1736000,
+   "thrustVac": 1857900,
+   "minThrottle": null,
+   "solid": true,
+   "vacuumOnly": false
+  },
+  {
+   "id": "le5b",
+   "name": "LE-5B",
+   "family": "hydrolox",
+   "thrustSL": 90000,
+   "thrustVac": 137000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "raptor2",
+   "name": "Raptor 2",
+   "family": "methalox",
+   "thrustSL": 2300000,
+   "thrustVac": 2500000,
+   "minThrottle": 0.4,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "raptor2-rvac",
+   "name": "Raptor 2 / RVac",
+   "family": "methalox",
+   "thrustSL": 2000000,
+   "thrustVac": 2400000,
+   "minThrottle": 0.4,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd107-8d74ps",
+   "name": "RD-107 (8D74PS)",
+   "family": "kerolox",
+   "thrustSL": 813000,
+   "thrustVac": 1000000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd108-8d75ps",
+   "name": "RD-108 (8D75PS)",
+   "family": "kerolox",
+   "thrustSL": 745000,
+   "thrustVac": 941000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd107-8d74k",
+   "name": "RD-107 (8D74K)",
+   "family": "kerolox",
+   "thrustSL": 821000,
+   "thrustVac": 1000000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd108-8d75k",
+   "name": "RD-108 (8D75K)",
+   "family": "kerolox",
+   "thrustSL": 745000,
+   "thrustVac": 941000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "rd0109",
+   "name": "RD-0109",
+   "family": "kerolox",
+   "thrustSL": 40000,
+   "thrustVac": 54500,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  },
+  {
+   "id": "f1",
+   "name": "F-1",
+   "family": "kerolox",
+   "thrustSL": 6770000,
+   "thrustVac": 7770000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": false
+  },
+  {
+   "id": "j2",
+   "name": "J-2",
+   "family": "hydrolox",
+   "thrustSL": 486000,
+   "thrustVac": 1033000,
+   "minThrottle": null,
+   "solid": false,
+   "vacuumOnly": true
+  }
+ ]
+}

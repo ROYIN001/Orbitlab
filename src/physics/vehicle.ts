@@ -4,6 +4,9 @@
  */
 import type { VehicleSpec, StageSpec, BoosterGroupSpec, EngineSpec, SatelliteSpec, RecoveryMode, RecoveryPlan, TargetedRecovery } from '../types';
 import { G0, P0 } from './constants';
+import { engineThrustAt, nozzleFlow, nozzleModel } from './nozzle';
+
+export { engineThrustAt } from './nozzle';
 
 export interface BoosterState {
   spec: BoosterGroupSpec;
@@ -105,6 +108,12 @@ export const LIQUID_TAILOFF_S = 0.25;
 export const SOLID_TAILOFF_S = 1.0;
 /** A tail-off is over after this many time constants (e⁻⁵ ≈ 0.7 % of its start). */
 export const TAILOFF_SPAN = 5;
+/**
+ * How long after its ignition a core that burns with strap-ons is throttled back (`StageSpec.throttleWithBoosters`), s.
+ * The step starting there applies it: the nanosecond of slack makes the step landed on the instant (`nextKnownChange`)
+ * read it as reached whatever the rounding of the sum (plan S20-WL, group (k), V).
+ */
+export const THROTTLE_WITH_BOOSTERS_AFTER_S = 20;
 
 export function engineStartupS(e: EngineSpec): number {
   return e.startupS ?? (e.solid ? SOLID_STARTUP_S : LIQUID_STARTUP_S);
@@ -158,6 +167,25 @@ export function inTailoff(e: EngineSpec, stopTime: number, t: number): boolean {
   return t - stopTime >= 0 && t - stopTime < TAILOFF_SPAN * engineTailoffS(e) - 1e-9;
 }
 
+/**
+ * Impulse one engine still gives in a tail-off from level `level`, N·s, from
+ * `from` time constants after the shutdown to the end of the decay
+ * (`TAILOFF_SPAN`), at ambient pressure `p`. In vacuum the law is linear in the
+ * level and the integral is closed; in air it is not (the air takes p·A_e at
+ * every level), so it is summed (Simpson, 24 intervals).
+ */
+export function tailoffImpulse(e: EngineSpec, p: number, level: number, tau: number, from = 0): number {
+  if (!(level > 0) || !(from < TAILOFF_SPAN)) return 0;
+  if (!(p > 0)) return level * e.thrustVac * tau * (Math.exp(-from) - Math.exp(-TAILOFF_SPAN));
+  const n = 24, h = (TAILOFF_SPAN - from) / n;
+  let sum = 0;
+  for (let i = 0; i <= n; i++) {
+    const w = i === 0 || i === n ? 1 : i % 2 === 1 ? 4 : 2;
+    sum += w * engineThrustAt(e, p, level * Math.exp(-(from + i * h)));
+  }
+  return sum * h / 3 * tau;
+}
+
 export interface ThrustResult {
   /** total thrust, N */
   thrust: number;
@@ -202,25 +230,34 @@ export interface ThrustResult {
   hotLevel?: number;
   /** any engine currently producing thrust */
   burning: boolean;
+  /**
+   * Engines running at a steady level with the flow separated inside their
+   * nozzles (src/physics/nozzle.ts): the core, a strap-on group by its index,
+   * or the hot stage above. The start-up and the tail-off are left out — every
+   * engine passes through separated flow there, on the pad or not. Absent
+   * when there is none.
+   */
+  separated?: SeparatedEngine[];
+}
+
+/** One engine group running with the flow separated in its nozzles (`ThrustResult.separated`). */
+export interface SeparatedEngine {
+  where: 'core' | 'hot' | number;
+  engine: EngineSpec;
+  /** area ratio at the separation point, and the nozzle's own */
+  areaRatio: number;
+  expansionRatio: number;
 }
 
 /**
- * Sea-level thrust actually used by the model.
- *
- * A `vacuumOnly` engine has no sea-level operating point; its `thrustSL` field
- * is a placeholder kept only so that the type stays uniform. Using it would be
- * using fiction, so the vacuum figure is returned instead and the pressure blend
- * below becomes a no-op for those engines.
+ * Sea-level thrust of one engine at full throttle, N: the thrust law
+ * (src/physics/nozzle.ts) at p₀. For an engine with a sea-level operating
+ * point it is the catalogue's `thrustSL` exactly (attached flow, its qualified
+ * point); for a `vacuumOnly` engine, whose `thrustSL` is a placeholder never
+ * read, it is what its nozzle gives at sea level with the flow separated.
  */
 export function engineThrustSL(e: EngineSpec): number {
-  return e.vacuumOnly ? e.thrustVac : e.thrustSL;
-}
-
-/** Thrust of one engine at ambient pressure p (Pa). */
-export function engineThrust(e: EngineSpec, p: number): number {
-  const f = Math.min(1, Math.max(0, p / P0));
-  const tSL = engineThrustSL(e);
-  return e.thrustVac - (e.thrustVac - tSL) * f;
+  return engineThrustAt(e, P0, 1);
 }
 
 /**
@@ -232,26 +269,29 @@ export function engineThrust(e: EngineSpec, p: number): number {
  * F_SL/(g₀ Isp_SL) are the *same* number, and a data pair that says otherwise is
  * inconsistent. The model takes the vacuum pair as authoritative (it is the one
  * every source quotes for every engine, and the one a vacuum-only engine has at
- * all) and back-solves the sea-level Isp from it — see `engineIsp`.
+ * all) and back-solves the sea-level Isp from it — see `engineIsp`. A level λ
+ * scales it: ṁ(λ) = λ·ṁ.
  */
 export function engineMassFlow(e: EngineSpec): number {
   return e.thrustVac / (G0 * e.ispVac);
 }
 
 /**
- * Isp of one engine at ambient pressure p (Pa), s.
+ * Isp of one engine at ambient pressure p (Pa) and level λ, s.
  *
- * Derived from the thrust the engine delivers at that pressure and the (fixed)
- * mass flow, so that F = ṁ g₀ Isp(p) holds exactly at every altitude. At p = 0
- * this is `ispVac` by construction; at sea level it is thrustSL/(ṁ g₀), which
- * is the Isp the vehicle *delivers* and not necessarily the `ispSL` the data
- * file quotes. `data-consistency` asserts the two agree to 1 % for every
- * ground-lit engine, which is what stops that discrepancy coming back.
+ * Derived from the thrust the law gives and the flow at that level, so that
+ * F = λ·ṁ·g₀·Isp holds exactly at every altitude and level. In vacuum it is
+ * `ispVac` at any level; in air it falls as the engine is throttled, because
+ * the air takes p·A_e whatever the level (separation in the nozzle takes back
+ * part of that loss). At λ = 1 and p₀ it is thrustSL/(ṁ g₀), the Isp the
+ * vehicle *delivers* and not necessarily the `ispSL` the data file quotes;
+ * `data-consistency` asserts the two agree to 1 % for every ground-lit engine.
  */
-export function engineIsp(e: EngineSpec, p: number): number {
+export function engineIsp(e: EngineSpec, p: number, level = 1): number {
   const mdot = engineMassFlow(e);
-  if (mdot <= 0) return e.ispVac;
-  return engineThrust(e, p) / (G0 * mdot);
+  if (!Number.isFinite(p) || !Number.isFinite(level)) return Number.NaN;
+  if (mdot <= 0 || !(level > 0)) return e.ispVac;
+  return engineThrustAt(e, p, level) / (G0 * mdot * level);
 }
 
 /** Delivered sea-level Isp, s: what `ispSL` in the data file has to agree with. */
@@ -610,15 +650,17 @@ export class VehicleModel {
       let thr = throttleCmd;
       if (boostersBurning && st.spec.throttleWithBoosters !== undefined) {
         const tSince = t - st.ignitionTime;
-        if (tSince > 20) thr = Math.min(thr, st.spec.throttleWithBoosters);
+        if (tSince >= THROTTLE_WITH_BOOSTERS_AFTER_S - 1e-9) thr = Math.min(thr, st.spec.throttleWithBoosters);
       }
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
       thr = Math.max(minT, Math.min(1, thr));
       let profile = 1;
       if (e.solid) profile = this.solidProfileFor(st);
       const level = VehicleModel.withinTank(thr * profile * startupFactor(e, t - st.startTime, dt), this.usablePropellant(st), n * engineMassFlow(e), dt);
-      out.thrust += n * engineThrust(e, p) * level;
+      const flow = nozzleFlow(e, p, level);
+      out.thrust += n * flow.thrust;
       out.mdot += n * engineMassFlow(e) * level;
+      if (flow.separated && t - st.startTime >= engineStartupS(e)) VehicleModel.reportSeparated(out, 'core', e, flow.separationAreaRatio);
       out.thrustFullVac += n * e.thrustVac * profile;
       // `* profile` so a solid core's plume follows its own thrust curve
       out.coreThrottle = Math.min(1, level);
@@ -626,7 +668,7 @@ export class VehicleModel {
       out.burning = true;
     } else if (this.coreTailingOff(st, t)) {
       const level = this.coreTailLevel(st, t, dt);
-      out.thrust += n * engineThrust(e, p) * level;
+      out.thrust += n * engineThrustAt(e, p, level);
       out.mdot += n * engineMassFlow(e) * level;
       out.coreThrottle = Math.min(1, level);
       out.coreLevel = level;
@@ -646,10 +688,13 @@ export class VehicleModel {
         const thr = (be.solid ? 1 : Math.max(be.minThrottle ?? 1, Math.min(1, throttleCmd))) * boosterStepLevel(b.spec, b.commandClock);
         level = VehicleModel.withinTank(thr * profile * startupFactor(be, t - b.startTime, dt), this.usableBoosterPropellant(b), be.count * engineMassFlow(be), dt);
         out.thrustFullVac += nb * be.thrustVac * profile;
+        const flow = nozzleFlow(be, p, level);
+        out.thrust += nb * flow.thrust;
+        if (flow.separated && t - b.startTime >= engineStartupS(be)) VehicleModel.reportSeparated(out, group, be, flow.separationAreaRatio);
       } else if (this.boosterTailingOff(b, t)) {
         level = this.boosterTailLevel(b, t, dt);
+        out.thrust += nb * engineThrustAt(be, p, level);
       } else continue;
-      out.thrust += nb * engineThrust(be, p) * level;
       out.mdot += nb * engineMassFlow(be) * level;
       // The strongest burning group wins: several groups on one stage (H3's
       // SRB-3 pair, Angara's four URM-1s) light and burn out together, so a
@@ -664,13 +709,19 @@ export class VehicleModel {
     if (hot) {
       const he = hot.spec.engine, nh = VehicleModel.enginesRunning(hot);
       const h = this.hotStageLevel(hot, t, throttleCmd, dt);
-      out.thrust += nh * engineThrust(he, p) * h.level;
+      const flow = nozzleFlow(he, p, h.level);
+      out.thrust += nh * flow.thrust;
+      if (flow.separated && h.burning && t - hot.startTime >= engineStartupS(he)) VehicleModel.reportSeparated(out, 'hot', he, flow.separationAreaRatio);
       out.mdot += nh * engineMassFlow(he) * h.level;
       if (h.burning) out.thrustFullVac += nh * he.thrustVac;
       out.hotLevel = h.level;
       if (h.level > 0) out.burning = true;
     }
     return out;
+  }
+
+  private static reportSeparated(out: ThrustResult, where: SeparatedEngine['where'], engine: EngineSpec, areaRatio: number): void {
+    (out.separated ??= []).push({ where, engine, areaRatio, expansionRatio: nozzleModel(engine).expansionRatio });
   }
 
   /**
@@ -727,6 +778,61 @@ export class VehicleModel {
     return next;
   }
 
+  /**
+   * The next change after `t` that the flight knows in advance, s after liftoff, beyond `nextPlannedChange`'s: the ends of
+   * a start-up and of a tail-off (the active core's, a strap-on group's, the hot stage's), the end of a thrust step's ramp,
+   * the active stage's next engine event and jettison (`StageSpec.engineEvents`, `jettisons`), the strap-on throttle step
+   * (`throttleWithBoosters`) and a fairing's timed jettison (`sepTime`, `sepAfterIgnition`). The point mass ends a step on it
+   * (`Simulation.suggestedDt`; plan S20-WL, group (k), L). An instant within a nanosecond of `t` is reached, not ahead (a
+   * fairing's, which its rule reads with no slack, is ahead until `t` is at it).
+   */
+  nextKnownChange(t: number): number {
+    const st = this.active;
+    let next = Infinity;
+    // an instant within a nanosecond of `t` is reached, but for the fairing's: its rule reads `t >= instant` with no slack
+    const after = (x: number, reached = 1e-9) => { if (x - t > reached && x < next) next = x; };
+    if (st) {
+      const e = st.spec.engine;
+      const burning = st.ignited && !st.cutoff && !st.burnedOut;
+      if (burning) after(st.startTime + engineStartupS(e));
+      if (this.coreTailingOff(st, t)) after(st.cutoffTime + TAILOFF_SPAN * engineTailoffS(e));
+      for (const b of st.boosters) {
+        if (!b.attached || !b.ignited) continue;
+        const be = b.spec.engine;
+        if (b.burnedOut) {
+          if (this.boosterTailingOff(b, t)) after(b.burnoutTime + TAILOFF_SPAN * engineTailoffS(be));
+          continue;
+        }
+        after(b.startTime + engineStartupS(be));
+        // the ramp's end (its start is `nextPlannedChange`'s), on the group's command clock
+        for (const step of b.spec.thrustSteps ?? []) {
+          if (step.level > 0 && step.t + THRUST_STEP_RAMP_S > b.commandClock) after(t + (step.t + THRUST_STEP_RAMP_S - b.commandClock));
+        }
+      }
+      const hot = this.hotStage();
+      if (hot && !hot.cutoff && !hot.burnedOut) after(hot.startTime + engineStartupS(hot.spec.engine));
+      if (burning) {
+        const events = st.spec.engineEvents ?? [], drops = st.spec.jettisons ?? [];
+        const doneEvents = st.engineEventsDone ?? 0, doneDrops = st.jettisonsDone ?? 0;
+        if (doneEvents < events.length) after(st.ignitionTime + events[doneEvents].t);
+        if (doneDrops < drops.length) after(st.ignitionTime + drops[doneDrops].t);
+        if (st.spec.throttleWithBoosters !== undefined && st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) {
+          after(st.ignitionTime + THROTTLE_WITH_BOOSTERS_AFTER_S);
+        }
+      }
+    }
+    // a fairing that goes on the clock or on a stage's ignition (the placard's own crossings are the flight's, `Staging.fairingGap`)
+    const f = this.spec.fairing;
+    if (this.fairingAttached && f) {
+      if (f.sepTime !== undefined) after(f.sepTime, 0);
+      else if (f.sepAfterIgnition) {
+        const ruleStage = this.stages.find((x) => x.spec.id === f.sepAfterIgnition!.stage);
+        if (ruleStage?.ignited) after(ruleStage.ignitionTime + f.sepAfterIgnition.delay, 0);
+      }
+    }
+    return next;
+  }
+
   /** The stage's core was shut down (or ran dry) and is still tailing off at `t`. */
   coreTailingOff(st: StageState, t: number): boolean {
     return st.ignited && (st.cutoff || st.burnedOut) && st.stopLevel > 0 && st.engineFraction > 0
@@ -744,6 +850,15 @@ export class VehicleModel {
    */
   static tailoffReserve(e: EngineSpec, flow: number): number {
     return flow * engineTailoffS(e) * (1 - Math.exp(-TAILOFF_SPAN));
+  }
+
+  /**
+   * The depletion sensor: the usable propellant is at the tail-off reserve, or within `flow × 1e-6` s of it. The slack is
+   * the one the six-DOF's split at the propellant boundary uses (`Simulation.stepFlight`), so that a step landed on the
+   * boundary trips the sensor and is not missed by the rounding of the landing (plan S20-WL, group (k), U).
+   */
+  private static depleted(usable: number, e: EngineSpec, flow: number): boolean {
+    return usable <= VehicleModel.tailoffReserve(e, flow) + flow * 1e-6;
   }
 
   /**
@@ -782,16 +897,16 @@ export class VehicleModel {
     const e = st.spec.engine;
     const tau = engineTailoffS(e);
     let level: number;
-    let fraction: number;
+    let from: number;
     if (!st.cutoff && !st.burnedOut) {
       level = st.level;
-      fraction = 1 - Math.exp(-TAILOFF_SPAN);
+      from = 0;
     } else if (this.coreTailingOff(st, t)) {
       level = st.stopLevel;
-      fraction = Math.exp(-Math.max(0, t - st.cutoffTime) / tau) - Math.exp(-TAILOFF_SPAN);
+      from = Math.max(0, t - st.cutoffTime) / tau;
     } else return 0;
-    if (!(level > 0) || !(fraction > 0)) return 0;
-    return VehicleModel.enginesRunning(st) * engineThrust(e, p) * level * tau * fraction / mass;
+    if (!(level > 0) || !(from < TAILOFF_SPAN)) return 0;
+    return VehicleModel.enginesRunning(st) * tailoffImpulse(e, p, level, tau, from) / mass;
   }
 
   /** Consume propellant for dt seconds at the given conditions. Returns burnout flags. */
@@ -804,7 +919,7 @@ export class VehicleModel {
     const n = VehicleModel.enginesRunning(st);
     if (throttleCmd > 0 && st.ignited && !st.cutoff && !st.burnedOut && st.engineFraction > 0) {
       let thr = throttleCmd;
-      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime > 20) {
+      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime >= THROTTLE_WITH_BOOSTERS_AFTER_S - 1e-9) {
         thr = Math.min(thr, st.spec.throttleWithBoosters);
       }
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
@@ -826,7 +941,7 @@ export class VehicleModel {
         st.cutoffTime = t + dt;
         st.stopLevel = level;
         res.coreBurnout = true;
-      } else if (this.usablePropellant(st) <= VehicleModel.tailoffReserve(e, flow)) {
+      } else if (VehicleModel.depleted(this.usablePropellant(st), e, flow)) {
         st.propellant = Math.max(st.propellant, st.index === 0 ? this.recoveryReserve * st.spec.propellantMass : 0);
         st.burnedOut = true;
         st.cutoffTime = t + dt;
@@ -865,7 +980,7 @@ export class VehicleModel {
           b.burnoutTime = t + dt;
           b.stopLevel = level;
           res.boosterBurnout.push(b);
-        } else if (this.usableBoosterPropellant(b) <= VehicleModel.tailoffReserve(be, flow)) {
+        } else if (VehicleModel.depleted(this.usableBoosterPropellant(b), be, flow)) {
           b.propellant = Math.max(b.propellant, this.boosterRecoveryReserve * b.spec.propellantMass);
           b.burnedOut = true;
           b.burnoutTime = t + dt;
@@ -889,7 +1004,7 @@ export class VehicleModel {
         hot.level = h.level;
         hot.propellant -= flow * dt;
         hot.commandClock += h.thr * dt;
-        if (this.usablePropellant(hot) <= VehicleModel.tailoffReserve(he, flow)) {
+        if (VehicleModel.depleted(this.usablePropellant(hot), he, flow)) {
           hot.burnedOut = true;
           hot.cutoffTime = t + dt;
           const perLevel = VehicleModel.tailoffReserve(he, nh * engineMassFlow(he));
@@ -912,6 +1027,18 @@ export class VehicleModel {
     st.cutoff = false;
     st.ignitions += 1;
     st.startTime = t;
+  }
+  /**
+   * The run on the pad (`VehicleSpec.padBurnS`, the R-7's at intermediate
+   * levels): `padBurnS` seconds of full flow taken off the first stage and its
+   * lit liquid strap-ons at ignition, before the modelled burn. One rule for the
+   * flight (`Simulation`) and for the design warning's hold-down replay.
+   */
+  takePadRun(padBurnS: number): void {
+    const st0 = this.stages[0];
+    if (!(padBurnS > 0) || st0.spec.engine.solid) return;
+    st0.propellant = Math.max(0, st0.propellant - padBurnS * st0.spec.engine.count * engineMassFlow(st0.spec.engine));
+    for (const b of st0.boosters) if (b.ignited) b.propellant = Math.max(0, b.propellant - padBurnS * b.spec.engine.count * engineMassFlow(b.spec.engine));
   }
   /**
    * Light a strap-on group. Without a time the motor is taken as already at
@@ -1174,7 +1301,9 @@ export function liftoffMass(spec: VehicleSpec, payloadMass: number): number {
  * Sea-level liftoff thrust (all ground-lit engines), N.
  *
  * A solid motor's `thrustSL` is its *mean* thrust, so the thrust it actually
- * makes at t = 0 is the head of the regressive profile — `solidProfile(0)`. That
+ * makes at t = 0 is the head of the regressive profile — `solidProfile(0)`,
+ * flown as a level through the thrust law (the air takes p₀·A_e off the peak,
+ * not a share of it). That
  * applies to a solid FIRST STAGE (Vega-C's P120C, PSLV's S139) exactly as it
  * does to a strap-on; the earlier form of this function applied it only to
  * boosters, so every solid-first-stage vehicle reported a liftoff thrust 20 %
@@ -1184,10 +1313,10 @@ export function liftoffMass(spec: VehicleSpec, payloadMass: number): number {
 export function liftoffThrust(spec: VehicleSpec): number {
   const st = spec.stages[0];
   const core = st.engine;
-  let T = core.count * engineThrustSL(core) * (core.solid ? solidProfile(0, core.peakFactor) : 1);
+  let T = core.count * engineThrustAt(core, P0, core.solid ? solidProfile(0, core.peakFactor) : 1);
   for (const b of st.boosters ?? []) {
     if ((b.igniteAt ?? 0) > 0) continue;
-    T += b.count * b.engine.count * engineThrustSL(b.engine) * (b.engine.solid ? solidProfile(0, b.engine.peakFactor) : 1);
+    T += b.count * b.engine.count * engineThrustAt(b.engine, P0, b.engine.solid ? solidProfile(0, b.engine.peakFactor) : 1);
   }
   return T;
 }

@@ -1,0 +1,5169 @@
+{
+ "rounds": 1,
+ "parts": [
+  "fleet",
+  "placement",
+  "lessons",
+  "apollo"
+ ],
+ "node": "v22.23.5",
+ "fleet": {
+  "msPerRound": [
+   18880.257970000002
+  ],
+  "medianMs": 18880.257970000002,
+  "deterministic": true,
+  "rows": {
+   "soyuz21a/leo/50": {
+    "status": "orbit",
+    "t": 492.6089979359334,
+    "pe": 199993.85854679532,
+    "ap": 498447.7357819164,
+    "physPe": 199968.0210365774,
+    "physAp": 507437.0657960642,
+    "i": 51.60077801446111,
+    "raan": 183.96377467034614,
+    "propLeft": 3801.6793622021787,
+    "dvLeft": 1634.78104405536,
+    "maxQ": 38318.96389013287,
+    "maxQt": 61.50000000000058,
+    "cutoffs": [
+     [
+      "evt.meco",
+      286.4589979359407
+     ],
+     [
+      "evt.seco",
+      491.3589979359334
+     ],
+     [
+      "evt.parkingOrbit",
+      491.3589979359334
+     ],
+     [
+      "evt.offTargetOrbit",
+      492.6089979359334
+     ]
+    ],
+    "target": {
+     "key": "evt.offTargetOrbit",
+     "ap": 507,
+     "pe": 200,
+     "inc": 51.6,
+     "raan": 184,
+     "period": 92,
+     "dv": 1635,
+     "apAltM": 507436.68538097665,
+     "peAltM": 199967.9592035422,
+     "apJudgedM": 507436.68538097665,
+     "peJudgedM": 199967.9592035422,
+     "incJudgedRad": 0.9006034729430485,
+     "raanJudgedRad": 3.210773572394486
+    },
+    "special": [
+     [
+      "evt.offTargetOrbit",
+      492.6089979359334,
+      {
+       "ap": 507,
+       "pe": 200,
+       "inc": 51.6,
+       "raan": 184,
+       "period": 92,
+       "dv": 1635,
+       "apAltM": 507436.68538097665,
+       "peAltM": 199967.9592035422,
+       "apJudgedM": 507436.68538097665,
+       "peJudgedM": 199967.9592035422,
+       "incJudgedRad": 0.9006034729430485,
+       "raanJudgedRad": 3.210773572394486
+      }
+     ]
+    ],
+    "events": 18,
+    "recorded": "4b1f0b7f49f9651a",
+    "same": false,
+    "fails": [
+     "no evt.targetOrbit"
+    ],
+    "insertion": 491.3589979359334,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 117.90999793594038,
+      "impact": {
+       "lat": 47.58195417449211,
+       "lon": 68.23966506904232,
+       "t": 492.3589979359334
+      },
+      "alt": -11626.037869031541,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 117.90999793594038,
+      "impact": {
+       "lat": 47.5869236569908,
+       "lon": 68.23166804308457,
+       "t": 491.8589979359334
+      },
+      "alt": -11621.508053988218,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 117.90999793594038,
+      "impact": {
+       "lat": 47.5939933566066,
+       "lon": 68.23158721794587,
+       "t": 492.3589979359334
+      },
+      "alt": -11630.9747955231,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 117.90999793594038,
+      "impact": null,
+      "alt": -11612.751460621133,
+      "pe": -6373108.511592132
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 183.2,
+      "impact": null,
+      "alt": 15841.098839045502,
+      "pe": -6372719.0648485795
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 183.2,
+      "impact": null,
+      "alt": 15836.37988334056,
+      "pe": -6372721.809153249
+     },
+     {
+      "id": 7,
+      "name": "Blok A (core)",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 287.4789979359407,
+      "impact": null,
+      "alt": 126030.66641498636,
+      "pe": -5135408.133138471
+     }
+    ],
+    "hash": "a63e8a9340b1aedc",
+    "hashes": [
+     "a63e8a9340b1aedc"
+    ],
+    "ms": [
+     750.2198269999999
+    ]
+   },
+   "soyuz21b/leo/50": {
+    "status": "orbit",
+    "t": 3588.000953047427,
+    "pe": 487370.4104751609,
+    "ap": 505248.9344160566,
+    "physPe": 494746.10819272604,
+    "physAp": 505248.4608933348,
+    "i": 51.60199138684573,
+    "raan": 183.96090139198765,
+    "propLeft": 3319.7844380179667,
+    "dvLeft": 1569.2712377162902,
+    "maxQ": 36963.1472427795,
+    "maxQt": 64.00000000000061,
+    "cutoffs": [
+     [
+      "evt.meco",
+      286.58
+     ],
+     [
+      "evt.seco",
+      863.9310288631275
+     ],
+     [
+      "evt.parkingOrbit",
+      863.9310288631275
+     ],
+     [
+      "evt.burnComplete",
+      3586.750953047427
+     ],
+     [
+      "evt.targetOrbit",
+      3588.000953047427
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 505,
+     "pe": 495,
+     "inc": 51.6,
+     "raan": 184,
+     "period": 95,
+     "dv": 1569,
+     "apAltM": 505248.4608933348,
+     "peAltM": 494745.7432095781,
+     "apJudgedM": 505248.4608933348,
+     "peJudgedM": 494745.7432095781,
+     "incJudgedRad": 0.900624650286213,
+     "raanJudgedRad": 3.210723424226804
+    },
+    "special": [],
+    "events": 26,
+    "recorded": "7973a02dec1cf395",
+    "same": false,
+    "fails": [],
+    "insertion": 863.9310288631275,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.3221279558659,
+       "lon": 67.3660725295951,
+       "t": 464.9
+      },
+      "alt": -11522.6653314773,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.32611709787384,
+       "lon": 67.35826910069152,
+       "t": 464.4
+      },
+      "alt": -11517.013958744705,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.33250926438109,
+       "lon": 67.35893124531808,
+       "t": 464.9
+      },
+      "alt": -11526.882030012086,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.328512913888616,
+       "lon": 67.36671309867081,
+       "t": 465.4
+      },
+      "alt": -11532.52424676437,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 208.4,
+      "impact": {
+       "lat": 48.56637077212122,
+       "lon": 71.66180159488198,
+       "t": 1207.1810288631275
+      },
+      "alt": -11978.855715868995,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 208.4,
+      "impact": {
+       "lat": 48.574747261309604,
+       "lon": 71.65628909695612,
+       "t": 1207.1810288631275
+      },
+      "alt": -11982.073120875284,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "Blok A (core)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 287.59999999999997,
+      "impact": {
+       "lat": 50.342116006650066,
+       "lon": 79.27156049280524,
+       "t": 636.7310288632391
+      },
+      "alt": -12649.53078347724,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "Blok I (3rd stage)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 563.7310288632391,
+      "impact": {
+       "lat": 38.49536920881713,
+       "lon": 145.59207137629824,
+       "t": 1536.1810288631275
+      },
+      "alt": -8266.50246961601,
+      "pe": null
+     }
+    ],
+    "hash": "e3bb91d433617c86",
+    "hashes": [
+     "e3bb91d433617c86"
+    ],
+    "ms": [
+     1499.3855050000002
+    ]
+   },
+   "protonm/leo/50": {
+    "status": "failed",
+    "t": 1004.8298760942654,
+    "pe": -2092169.9161487818,
+    "ap": 180597.58207406942,
+    "physPe": null,
+    "physAp": null,
+    "i": 51.602229809316135,
+    "raan": 184.09423463931506,
+    "propLeft": 17193.89532187515,
+    "dvLeft": 2577.7727259160674,
+    "maxQ": 38543.18401887525,
+    "maxQt": 53.60000000000047,
+    "cutoffs": [
+     [
+      "evt.meco",
+      113.52796749711838
+     ]
+    ],
+    "target": null,
+    "special": [],
+    "events": 16,
+    "recorded": "46ca21856e1a5d25",
+    "same": false,
+    "fails": [
+     "status failed",
+     "no evt.targetOrbit"
+    ],
+    "insertion": -1,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "First stage (6× RD-276)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 113.52796749711838,
+      "impact": {
+       "lat": 47.268774983974865,
+       "lon": 67.14572062449756,
+       "t": 407.70733098515046
+      },
+      "alt": -11504.62691099383,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Second stage",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 331.45733098515046,
+      "impact": {
+       "lat": 50.97591783921976,
+       "lon": 83.67840175162466,
+       "t": 740.6798760942562
+      },
+      "alt": -12868.17562120501,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 342.45733098515046,
+      "impact": null,
+      "alt": -3723.2338084932417,
+      "pe": -6373723.955685156
+     },
+     {
+      "id": 4,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 342.45733098515046,
+      "impact": null,
+      "alt": -3727.096958220005,
+      "pe": -6373725.938104158
+     },
+     {
+      "id": 5,
+      "name": "Third stage",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 576.6798760942562,
+      "impact": null,
+      "alt": 34941.272224077955,
+      "pe": -4675673.400411418
+     }
+    ],
+    "hash": "6baa66d7205cc670",
+    "hashes": [
+     "6baa66d7205cc670"
+    ],
+    "ms": [
+     597.0162939999991
+    ]
+   },
+   "angaraa5/leo/50": {
+    "status": "failed",
+    "t": 188.69999999999354,
+    "pe": -6007001.236299824,
+    "ap": 14086.668302664533,
+    "physPe": null,
+    "physAp": null,
+    "i": 62.79576992879571,
+    "raan": 128.22167195527646,
+    "propLeft": 139654.127443011,
+    "dvLeft": 7935.774160325969,
+    "maxQ": 46070.7829082402,
+    "maxQt": 188.59999999999354,
+    "cutoffs": [],
+    "target": null,
+    "special": [
+     [
+      "evt.structuralFailure",
+      188.69999999999354,
+      {
+       "q": 46
+      }
+     ],
+     [
+      "evt.vehicleLost",
+      188.69999999999354,
+      {
+       "t": 189
+      }
+     ]
+    ],
+    "events": 6,
+    "recorded": "7cea61f34555f892",
+    "same": false,
+    "fails": [
+     "evt.vehicleLost",
+     "evt.structuralFailure",
+     "status failed",
+     "no evt.targetOrbit"
+    ],
+    "insertion": -1,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [],
+    "hash": "7d367dcfc87d2cfb",
+    "hashes": [
+     "7d367dcfc87d2cfb"
+    ],
+    "ms": [
+     109.41837000000032
+    ]
+   },
+   "falcon9/leo/50": {
+    "status": "orbit",
+    "t": 3229.8542218445696,
+    "pe": 500456.98767326213,
+    "ap": 509988.2015930675,
+    "physPe": 499991.190643833,
+    "physAp": 501648.3637009077,
+    "i": 28.61264093960929,
+    "raan": 356.8022987658409,
+    "propLeft": 7708.167825883037,
+    "dvLeft": 1363.1209855300535,
+    "maxQ": 22133.74588224933,
+    "maxQt": 47.70000000000039,
+    "cutoffs": [
+     [
+      "evt.meco",
+      156.81337955084652
+     ],
+     [
+      "evt.seco",
+      510.80748977713574
+     ],
+     [
+      "evt.parkingOrbit",
+      510.80748977713574
+     ],
+     [
+      "evt.burnComplete",
+      513.3874897771354
+     ],
+     [
+      "evt.burnComplete",
+      3228.6042218445696
+     ],
+     [
+      "evt.targetOrbit",
+      3229.8542218445696
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 502,
+     "pe": 500,
+     "inc": 28.61,
+     "raan": 356.8,
+     "period": 95,
+     "dv": 1363,
+     "apAltM": 501648.1065773051,
+     "peAltM": 499990.86135434825,
+     "apJudgedM": 501648.1065773051,
+     "peJudgedM": 499990.86135434825,
+     "incJudgedRad": 0.4993847920871061,
+     "raanJudgedRad": 6.227374892148424
+    },
+    "special": [],
+    "events": 19,
+    "recorded": "8504537bbd7ef7e5",
+    "same": false,
+    "fails": [],
+    "insertion": 510.80748977713574,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "First stage (9× Merlin 1D)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 159.81337955084652,
+      "impact": {
+       "lat": 27.963796780538505,
+       "lon": -74.10115485271135,
+       "t": 470.5374897771412
+      },
+      "alt": -4699.535947378725,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 215.03748977714125,
+      "impact": {
+       "lat": 27.771885298037883,
+       "lon": -72.73938157051897,
+       "t": 1280.1374897771354
+      },
+      "alt": -4614.419163117185,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 215.03748977714125,
+      "impact": {
+       "lat": 27.78100174703607,
+       "lon": -72.73781221725815,
+       "t": 1280.1374897771354
+      },
+      "alt": -4617.166183960624,
+      "pe": null
+     }
+    ],
+    "hash": "3bccc65d87a00059",
+    "hashes": [
+     "3bccc65d87a00059"
+    ],
+    "ms": [
+     493.30998999999974
+    ]
+   },
+   "falconheavy/leo/50": {
+    "status": "orbit",
+    "t": 3277.9887583733125,
+    "pe": 500416.93458596896,
+    "ap": 510160.500901524,
+    "physPe": 499447.37724626344,
+    "physAp": 501425.2876979681,
+    "i": 28.613198113149576,
+    "raan": 356.75456896425226,
+    "propLeft": 15933.438310373247,
+    "dvLeft": 1244.7787482288304,
+    "maxQ": 22762.907568298557,
+    "maxQt": 47.70000000000039,
+    "cutoffs": [
+     [
+      "evt.meco",
+      214.8805342291279
+     ],
+     [
+      "evt.seco",
+      537.6305342291151
+     ],
+     [
+      "evt.parkingOrbit",
+      537.6305342291151
+     ],
+     [
+      "evt.burnComplete",
+      540.3605342291147
+     ],
+     [
+      "evt.burnComplete",
+      3276.7387583733125
+     ],
+     [
+      "evt.targetOrbit",
+      3277.9887583733125
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 499,
+     "inc": 28.61,
+     "raan": 356.8,
+     "period": 95,
+     "dv": 1245,
+     "apAltM": 501425.0344663663,
+     "peAltM": 499447.05633673724,
+     "apJudgedM": 501425.0344663663,
+     "peJudgedM": 499447.05633673724,
+     "incJudgedRad": 0.4993945165998891,
+     "raanJudgedRad": 6.2265418499593785
+    },
+    "special": [],
+    "events": 23,
+    "recorded": "9d7255f795d6d88b",
+    "same": false,
+    "fails": [],
+    "insertion": 537.6305342291151,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Side boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 163.22785990037968,
+      "impact": {
+       "lat": 27.87360399724824,
+       "lon": -73.48074539353597,
+       "t": 482.1305342291279
+      },
+      "alt": -4655.2684679096565,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Side boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 163.22785990037968,
+      "impact": {
+       "lat": 27.886549442220204,
+       "lon": -73.47863992279102,
+       "t": 482.1305342291279
+      },
+      "alt": -4658.661888156086,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 216.98314407324494,
+      "impact": {
+       "lat": 26.732610310626672,
+       "lon": -66.06427393335915,
+       "t": 1368.6105342291148
+      },
+      "alt": -4304.935970081016,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 216.98314407324494,
+      "impact": {
+       "lat": 26.74451858763092,
+       "lon": -66.0605280798781,
+       "t": 1368.6105342291148
+      },
+      "alt": -4308.234562745318,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "Center core",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 217.8805342291279,
+      "impact": {
+       "lat": 26.5225364944565,
+       "lon": -64.95658624516165,
+       "t": 600.1105342291147
+      },
+      "alt": -4276.8545276951045,
+      "pe": null
+     }
+    ],
+    "hash": "cda9b73cef0003c1",
+    "hashes": [
+     "cda9b73cef0003c1"
+    ],
+    "ms": [
+     606.3090840000004
+    ]
+   },
+   "atlasv551/leo/50": {
+    "status": "orbit",
+    "t": 10726.611395851418,
+    "pe": 500144.2299777977,
+    "ap": 513527.34654379915,
+    "physPe": 499168.74997298885,
+    "physAp": 501055.1241626218,
+    "i": 28.61616828668022,
+    "raan": 11.51670460333811,
+    "propLeft": 7417.131915226471,
+    "dvLeft": 2170.0074499996845,
+    "maxQ": 38441.71322194936,
+    "maxQt": 41.8000000000003,
+    "cutoffs": [
+     [
+      "evt.meco",
+      247.2188370905582
+     ],
+     [
+      "evt.seco",
+      817.0788370905565
+     ],
+     [
+      "evt.parkingOrbit",
+      817.0788370905565
+     ],
+     [
+      "evt.burnComplete",
+      5154.636845055814
+     ],
+     [
+      "evt.burnComplete",
+      8048.750621565967
+     ],
+     [
+      "evt.burnComplete",
+      8107.0228709993435
+     ],
+     [
+      "evt.burnComplete",
+      10725.361395851418
+     ],
+     [
+      "evt.targetOrbit",
+      10726.611395851418
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 499,
+     "inc": 28.62,
+     "raan": 11.5,
+     "period": 95,
+     "dv": 2170,
+     "apAltM": 501054.8375222599,
+     "peAltM": 499168.4595415648,
+     "apJudgedM": 501054.8375222599,
+     "peJudgedM": 499168.4595415648,
+     "incJudgedRad": 0.4994463559073544,
+     "raanJudgedRad": 0.20100441430783755
+    },
+    "special": [],
+    "events": 34,
+    "recorded": "0d1e6478571ba55a",
+    "same": false,
+    "fails": [],
+    "insertion": 817.0788370905565,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "GEM-63 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 97.15501806351169,
+      "impact": {
+       "lat": 28.625529436260173,
+       "lon": -78.55417600057523,
+       "t": 383.96883709055817
+      },
+      "alt": -4881.342168456875,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "GEM-63 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 97.15501806351169,
+      "impact": {
+       "lat": 28.630035314418087,
+       "lon": -78.55520147184133,
+       "t": 383.71883709055817
+      },
+      "alt": -4913.1162926685065,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "GEM-63 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 97.15501806351169,
+      "impact": {
+       "lat": 28.637116521291624,
+       "lon": -78.55541675364213,
+       "t": 383.71883709055817
+      },
+      "alt": -4888.48215911258,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "GEM-63 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 97.15501806351169,
+      "impact": {
+       "lat": 28.637010114368074,
+       "lon": -78.55450168863167,
+       "t": 384.21883709055817
+      },
+      "alt": -4881.668680915609,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "GEM-63 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 97.15501806351169,
+      "impact": {
+       "lat": 28.62983452442287,
+       "lon": -78.55372653423612,
+       "t": 384.46883709055817
+      },
+      "alt": -4892.622783691622,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 157.93302439310983,
+      "impact": {
+       "lat": 28.720263955229115,
+       "lon": -74.31980278563185,
+       "t": 1223.8288370905566
+      },
+      "alt": -4912.968565093353,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 157.93302439310983,
+      "impact": {
+       "lat": 28.7325062639104,
+       "lon": -74.31991299568294,
+       "t": 1223.8288370905566
+      },
+      "alt": -4916.7989046406,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "Common Core Booster (RD-180)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 250.2188370905582,
+      "impact": {
+       "lat": 24.20678033257026,
+       "lon": -41.46259244068436,
+       "t": 1061.8288370905566
+      },
+      "alt": -3576.8424323275685,
+      "pe": null
+     }
+    ],
+    "hash": "68b467ee2dbec8ff",
+    "hashes": [
+     "68b467ee2dbec8ff"
+    ],
+    "ms": [
+     844.9916499999999
+    ]
+   },
+   "vulcan/leo/50": {
+    "status": "orbit",
+    "t": 10888.279543212762,
+    "pe": 500215.82248855755,
+    "ap": 516768.1943176091,
+    "physPe": 499504.01726100594,
+    "physAp": 500830.9875994539,
+    "i": 28.61393567390994,
+    "raan": 11.834414507620766,
+    "propLeft": 13729.246255756862,
+    "dvLeft": 2796.222623883857,
+    "maxQ": 25309.57001094077,
+    "maxQt": 46.100000000000364,
+    "cutoffs": [
+     [
+      "evt.meco",
+      310.3438688152224
+     ],
+     [
+      "evt.seco",
+      1127.9638688151963
+     ],
+     [
+      "evt.parkingOrbit",
+      1127.9638688151963
+     ],
+     [
+      "evt.burnComplete",
+      5028.348336838149
+     ],
+     [
+      "evt.burnComplete",
+      8089.263956722083
+     ],
+     [
+      "evt.burnComplete",
+      8147.547312726986
+     ],
+     [
+      "evt.burnComplete",
+      10887.029543212762
+     ],
+     [
+      "evt.targetOrbit",
+      10888.279543212762
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 500,
+     "inc": 28.61,
+     "raan": 11.8,
+     "period": 95,
+     "dv": 2796,
+     "apAltM": 500830.6304501053,
+     "peAltM": 499503.78744091094,
+     "apJudgedM": 500830.6304501053,
+     "peJudgedM": 499503.78744091094,
+     "incJudgedRad": 0.499407389463591,
+     "raanJudgedRad": 0.20654949820376592
+    },
+    "special": [],
+    "events": 33,
+    "recorded": "4d91d8ca27fb9268",
+    "same": false,
+    "fails": [],
+    "insertion": 1127.9638688151963,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "GEM-63XL solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.79280110109706,
+      "impact": {
+       "lat": 28.564465595785265,
+       "lon": -80.0735381515967,
+       "t": 285.380108712929
+      },
+      "alt": -4863.9336658502,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "GEM-63XL solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.79280110109706,
+      "impact": {
+       "lat": 28.56815291636639,
+       "lon": -80.07249197783248,
+       "t": 285.130108712929
+      },
+      "alt": -4877.685538285412,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "GEM-63XL solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.79280110109706,
+      "impact": {
+       "lat": 28.57138540245576,
+       "lon": -80.07426164357983,
+       "t": 285.380108712929
+      },
+      "alt": -4866.246969210915,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "GEM-63XL solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.79280110109706,
+      "impact": {
+       "lat": 28.56769637786589,
+       "lon": -80.07530727847542,
+       "t": 285.880108712929
+      },
+      "alt": -4893.150123104453,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 232.630108712929,
+      "impact": {
+       "lat": 28.73891116800074,
+       "lon": -74.14237091649676,
+       "t": 1154.7138688151963
+      },
+      "alt": -4921.868578927591,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 232.630108712929,
+      "impact": {
+       "lat": 28.74956701557951,
+       "lon": -74.14244174727186,
+       "t": 1154.7138688151963
+      },
+      "alt": -4925.190476312302,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "First stage (2× BE-4)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 313.3438688152224,
+      "impact": {
+       "lat": 26.493233586578786,
+       "lon": -51.4060925925252,
+       "t": 1058.5938688152223
+      },
+      "alt": -4230.783031844534,
+      "pe": null
+     }
+    ],
+    "hash": "26460467be714256",
+    "hashes": [
+     "26460467be714256"
+    ],
+    "ms": [
+     895.7793110000002
+    ]
+   },
+   "ariane64/leo/50": {
+    "status": "orbit",
+    "t": 3548.2746568624243,
+    "pe": 500077.2790067084,
+    "ap": 519072.67665802594,
+    "physPe": 499802.68480142206,
+    "physAp": 500209.30104643013,
+    "i": 5.289278258698911,
+    "raan": 42.54583815947787,
+    "propLeft": 15870.993751706661,
+    "dvLeft": 3074.448193992209,
+    "maxQ": 48389.76617112348,
+    "maxQt": 38.80000000000026,
+    "cutoffs": [
+     [
+      "evt.meco",
+      445.0995616765347
+     ],
+     [
+      "evt.seco",
+      814.5895616764922
+     ],
+     [
+      "evt.parkingOrbit",
+      814.5895616764922
+     ],
+     [
+      "evt.burnComplete",
+      818.2668912727592
+     ],
+     [
+      "evt.burnComplete",
+      3547.0246568624243
+     ],
+     [
+      "evt.targetOrbit",
+      3548.2746568624243
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 500,
+     "pe": 500,
+     "inc": 5.29,
+     "raan": 42.5,
+     "period": 95,
+     "dv": 3074,
+     "apAltM": 500209.228012952,
+     "peAltM": 499802.3454815531,
+     "apJudgedM": 500209.228012952,
+     "peJudgedM": 499802.3454815531,
+     "incJudgedRad": 0.0923153206684484,
+     "raanJudgedRad": 0.742564958903533
+    },
+    "special": [],
+    "events": 25,
+    "recorded": "0c847c54216a4e9e",
+    "same": false,
+    "fails": [],
+    "insertion": 814.5895616764922,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3972030134012,
+      "impact": {
+       "lat": 5.295729307754346,
+       "lon": -46.9494423334829,
+       "t": 496.3495616765347
+      },
+      "alt": -209.6128734005615,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3972030134012,
+      "impact": {
+       "lat": 5.30288095489655,
+       "lon": -46.95854018165807,
+       "t": 495.5995616765347
+      },
+      "alt": -182.87757300585508,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3972030134012,
+      "impact": {
+       "lat": 5.310088843498468,
+       "lon": -46.94958136203753,
+       "t": 496.3495616765347
+      },
+      "alt": -210.63220642320812,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3972030134012,
+      "impact": {
+       "lat": 5.30293694630006,
+       "lon": -46.94048647451918,
+       "t": 496.8495616765347
+      },
+      "alt": -208.06704675219953,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 200,
+      "impact": {
+       "lat": 5.30962931350027,
+       "lon": -44.95957300219847,
+       "t": 1320.516891272759
+      },
+      "alt": -189.3240100275725,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 200,
+      "impact": {
+       "lat": 5.3208389816192385,
+       "lon": -44.95964249063818,
+       "t": 1320.516891272759
+      },
+      "alt": -190.09451480396092,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "Core (Vulcain 2.1)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 448.0995616765347,
+      "impact": {
+       "lat": 4.921243006382307,
+       "lon": -22.490593508232337,
+       "t": 1011.0168912727592
+      },
+      "alt": -177.68475915677845,
+      "pe": null
+     }
+    ],
+    "hash": "17bc5386da7e4222",
+    "hashes": [
+     "17bc5386da7e4222"
+    ],
+    "ms": [
+     906.0869210000001
+    ]
+   },
+   "vegac/leo/50": {
+    "status": "orbit",
+    "t": 3131.254074742722,
+    "pe": 499973.5212265998,
+    "ap": 518882.31216883846,
+    "physPe": 499698.4657318769,
+    "physAp": 500106.1381511409,
+    "i": 5.289221305967038,
+    "raan": 42.49224128664776,
+    "propLeft": 650.8732773715562,
+    "dvLeft": 758.5966023557804,
+    "maxQ": 43836.89840731839,
+    "maxQt": 41.00000000000029,
+    "cutoffs": [
+     [
+      "evt.meco",
+      134.82146033600662
+     ],
+     [
+      "evt.seco",
+      332.2424051197845
+     ],
+     [
+      "evt.parkingOrbit",
+      332.2424051197845
+     ],
+     [
+      "evt.burnComplete",
+      346.6696457972865
+     ],
+     [
+      "evt.burnComplete",
+      3130.004074742722
+     ],
+     [
+      "evt.targetOrbit",
+      3131.254074742722
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 500,
+     "pe": 500,
+     "inc": 5.29,
+     "raan": 42.5,
+     "period": 95,
+     "dv": 759,
+     "apAltM": 500106.0383962961,
+     "peAltM": 499698.1487391358,
+     "apJudgedM": 500106.0383962961,
+     "peJudgedM": 499698.1487391358,
+     "incJudgedRad": 0.09231432665575921,
+     "raanJudgedRad": 0.741629517003875
+    },
+    "special": [],
+    "events": 24,
+    "recorded": "90be7919be291d5a",
+    "same": false,
+    "fails": [],
+    "insertion": 332.2424051197845,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "P120C (first stage)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 135.82146033600657,
+      "impact": {
+       "lat": 5.291696235521937,
+       "lon": -48.630525452734595,
+       "t": 491.4196457972865
+      },
+      "alt": -228.52779865823686,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 220,
+      "impact": {
+       "lat": 5.277202337024953,
+       "lon": -37.885234703026825,
+       "t": 1683.4196457972864
+      },
+      "alt": -185.2916419301182,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 220,
+      "impact": {
+       "lat": 5.292133350756776,
+       "lon": -37.885076975011,
+       "t": 1683.4196457972864
+      },
+      "alt": -186.30211452487856,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Zefiro 40 (second stage)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 230.83240511978934,
+      "impact": {
+       "lat": 5.230646260033876,
+       "lon": -34.09140233161416,
+       "t": 775.4196457972864
+      },
+      "alt": -199.55780728626996,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "Zefiro 9 (third stage)",
+      "outcome": "orbit",
+      "alive": true,
+      "createdAt": 339.2424051197845,
+      "impact": null,
+      "alt": 472313.0103882151,
+      "pe": 218738.60033045337
+     }
+    ],
+    "hash": "026a8dab537d6e98",
+    "hashes": [
+     "026a8dab537d6e98"
+    ],
+    "ms": [
+     540.9512279999999
+    ]
+   },
+   "longmarch2d/leo/50": {
+    "status": "orbit",
+    "t": 287.6099999999983,
+    "pe": 199529.83196972404,
+    "ap": 504432.8556169169,
+    "physPe": 199538.81744985096,
+    "physAp": 504407.0213198643,
+    "i": 41.0083147654361,
+    "raan": 177.37482836942434,
+    "propLeft": 976.0149321110642,
+    "dvLeft": 460.33222954381216,
+    "maxQ": 27602.01393263724,
+    "maxQt": 64.3000000000006,
+    "cutoffs": [
+     [
+      "evt.meco",
+      155.47073762161727
+     ],
+     [
+      "evt.seco",
+      286.3599999999983
+     ],
+     [
+      "evt.parkingOrbit",
+      286.3599999999983
+     ],
+     [
+      "evt.offTargetOrbit",
+      287.6099999999983
+     ]
+    ],
+    "target": {
+     "key": "evt.offTargetOrbit",
+     "ap": 504,
+     "pe": 200,
+     "inc": 41.01,
+     "raan": 177.4,
+     "period": 92,
+     "dv": 460,
+     "apAltM": 504406.63885555416,
+     "peAltM": 199538.81669583172,
+     "apJudgedM": 504406.63885555416,
+     "peJudgedM": 199538.81669583172,
+     "incJudgedRad": 0.7157301133510661,
+     "raanJudgedRad": 3.0957747652062997
+    },
+    "special": [
+     [
+      "evt.offTargetOrbit",
+      287.6099999999983,
+      {
+       "ap": 504,
+       "pe": 200,
+       "inc": 41.01,
+       "raan": 177.4,
+       "period": 92,
+       "dv": 460,
+       "apAltM": 504406.63885555416,
+       "peAltM": 199538.81669583172,
+       "apJudgedM": 504406.63885555416,
+       "peJudgedM": 199538.81669583172,
+       "incJudgedRad": 0.7157301133510661,
+       "raanJudgedRad": 3.0957747652062997
+      }
+     ]
+    ],
+    "events": 12,
+    "recorded": "b5245d6120455552",
+    "same": false,
+    "fails": [
+     "no evt.targetOrbit"
+    ],
+    "insertion": 286.3599999999983,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "First stage (YF-21C, 4× YF-20C)",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 156.47073762161722,
+      "impact": null,
+      "alt": 169096.9059017077,
+      "pe": -5931230.610743736
+     },
+     {
+      "id": 2,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 220,
+      "impact": null,
+      "alt": 216017.948249056,
+      "pe": -5279121.017364542
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 220,
+      "impact": null,
+      "alt": 216017.9098312743,
+      "pe": -5279129.767440913
+     }
+    ],
+    "hash": "8589b53fea7fc3c7",
+    "hashes": [
+     "8589b53fea7fc3c7"
+    ],
+    "ms": [
+     149.06761000000006
+    ]
+   },
+   "longmarch3be/leo/50": {
+    "status": "orbit",
+    "t": 3390.175487864332,
+    "pe": 500038.16082321666,
+    "ap": 511628.23639625404,
+    "physPe": 499348.0856569018,
+    "physAp": 501212.62739783153,
+    "i": 28.502229690239673,
+    "raan": 176.00543012101798,
+    "propLeft": 6628.349705318759,
+    "dvLeft": 2465.24647940288,
+    "maxQ": 26102.328291186885,
+    "maxQt": 59.20000000000055,
+    "cutoffs": [
+     [
+      "evt.meco",
+      158.05347320788673
+     ],
+     [
+      "evt.seco",
+      639.47509673458
+     ],
+     [
+      "evt.parkingOrbit",
+      639.47509673458
+     ],
+     [
+      "evt.burnComplete",
+      642.3998535469538
+     ],
+     [
+      "evt.burnComplete",
+      3388.925487864332
+     ],
+     [
+      "evt.targetOrbit",
+      3390.175487864332
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 499,
+     "inc": 28.5,
+     "raan": 176,
+     "period": 95,
+     "dv": 2465,
+     "apAltM": 501212.3304556599,
+     "peAltM": 499347.79916168656,
+     "apJudgedM": 501212.3304556599,
+     "peJudgedM": 499347.79916168656,
+     "incJudgedRad": 0.4974577522543658,
+     "raanJudgedRad": 3.0718742570005655
+    },
+    "special": [],
+    "events": 29,
+    "recorded": "7f72f2cf338e447f",
+    "same": false,
+    "fails": [],
+    "insertion": 639.47509673458,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Liquid strap-on boosters (YF-25)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 141.6476621149586,
+      "impact": {
+       "lat": 27.593563756491932,
+       "lon": 107.30581525347307,
+       "t": 506.8550967346015
+      },
+      "alt": -4574.040874607861,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Liquid strap-on boosters (YF-25)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 141.6476621149586,
+      "impact": {
+       "lat": 27.600900389339667,
+       "lon": 107.29636809110389,
+       "t": 506.3550967346015
+      },
+      "alt": -4576.4758831830695,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "Liquid strap-on boosters (YF-25)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 141.6476621149586,
+      "impact": {
+       "lat": 27.605050112547875,
+       "lon": 107.30774809096212,
+       "t": 506.8550967346015
+      },
+      "alt": -4577.339226153679,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Liquid strap-on boosters (YF-25)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 141.6476621149586,
+      "impact": {
+       "lat": 27.5977123119574,
+       "lon": 107.31719234371387,
+       "t": 507.3550967346015
+      },
+      "alt": -4574.8762015020475,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "First stage (YF-21C, 4× YF-20C)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 159.05347320788667,
+      "impact": {
+       "lat": 27.324460252134806,
+       "lon": 109.22442239222819,
+       "t": 509.6050967346015
+      },
+      "alt": -4497.180427851155,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 215,
+      "impact": {
+       "lat": 26.95766349533077,
+       "lon": 111.4415203542522,
+       "t": 1066.6498535469536
+      },
+      "alt": -4371.74400565587,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 215,
+      "impact": {
+       "lat": 26.967064944271797,
+       "lon": 111.44348388807046,
+       "t": 1066.6498535469536
+      },
+      "alt": -4374.523777257651,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "Second stage (YF-24E)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 346.1050967346015,
+      "impact": {
+       "lat": 23.54646489065169,
+       "lon": 126.08897587117025,
+       "t": 894.1498535469538
+      },
+      "alt": -3405.421211396344,
+      "pe": null
+     }
+    ],
+    "hash": "fc2891d2808017c1",
+    "hashes": [
+     "fc2891d2808017c1"
+    ],
+    "ms": [
+     803.4545660000003
+    ]
+   },
+   "h2a202/leo/50": {
+    "status": "orbit",
+    "t": 3530.5082323644638,
+    "pe": 499964.89403539244,
+    "ap": 510382.8738831468,
+    "physPe": 498985.3966063373,
+    "physAp": 501100.840173997,
+    "i": 30.452287306257837,
+    "raan": 208.05775580850568,
+    "propLeft": 4899.343838036315,
+    "dvLeft": 2094.185607518316,
+    "maxQ": 39412.77770633129,
+    "maxQt": 46.100000000000364,
+    "cutoffs": [
+     [
+      "evt.meco",
+      390.73219450494423
+     ],
+     [
+      "evt.seco",
+      768.9121945049222
+     ],
+     [
+      "evt.parkingOrbit",
+      768.9121945049222
+     ],
+     [
+      "evt.burnComplete",
+      771.8099123217436
+     ],
+     [
+      "evt.burnComplete",
+      3529.2582323644638
+     ],
+     [
+      "evt.targetOrbit",
+      3530.5082323644638
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 499,
+     "inc": 30.45,
+     "raan": 208.1,
+     "period": 95,
+     "dv": 2094,
+     "apAltM": 501100.54981591087,
+     "peAltM": 498985.1066332832,
+     "apJudgedM": 501100.54981591087,
+     "peJudgedM": 498985.1066332832,
+     "incJudgedRad": 0.531492678257474,
+     "raanJudgedRad": 3.6312928731687806
+    },
+    "special": [],
+    "events": 23,
+    "recorded": "6cc53db4bd700dd2",
+    "same": false,
+    "fails": [],
+    "insertion": 768.9121945049222,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "SRB-A3 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 107.12983614925881,
+      "impact": {
+       "lat": 30.1901192155686,
+       "lon": 133.05080389543954,
+       "t": 404.98219450494423
+      },
+      "alt": -5371.60210631974,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "SRB-A3 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 107.12983614925881,
+      "impact": {
+       "lat": 30.202415073625833,
+       "lon": 133.05240642676867,
+       "t": 405.23219450494423
+      },
+      "alt": -5407.921248974279,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 250,
+      "impact": {
+       "lat": 29.54992446170614,
+       "lon": 138.45091259261307,
+       "t": 1313.5599123217435
+      },
+      "alt": -5170.62085878104,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 250,
+      "impact": {
+       "lat": 29.56005904833547,
+       "lon": 138.45267471967387,
+       "t": 1313.5599123217435
+      },
+      "alt": -5173.832719465718,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "First stage (LE-7A)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 396.73219450494423,
+      "impact": {
+       "lat": 26.600170587225627,
+       "lon": 153.0866985942663,
+       "t": 833.5599123217436
+      },
+      "alt": -4262.113999424502,
+      "pe": null
+     }
+    ],
+    "hash": "827e402267160c81",
+    "hashes": [
+     "827e402267160c81"
+    ],
+    "ms": [
+     704.8464279999989
+    ]
+   },
+   "longmarch5/leo/50": {
+    "status": "orbit",
+    "t": 3438.185800013706,
+    "pe": 500072.6258452879,
+    "ap": 515364.0335538974,
+    "physPe": 499607.24463629257,
+    "physAp": 500596.1701201089,
+    "i": 19.66566680791992,
+    "raan": 188.03942760245693,
+    "propLeft": 16909.693891989155,
+    "dvLeft": 2871.167600627666,
+    "maxQ": 28818.324766590293,
+    "maxQt": 72.20000000000014,
+    "cutoffs": [
+     [
+      "evt.meco",
+      495.74230973670257
+     ],
+     [
+      "evt.seco",
+      682.3423097366542
+     ],
+     [
+      "evt.parkingOrbit",
+      682.3423097366542
+     ],
+     [
+      "evt.burnComplete",
+      685.9408605466065
+     ],
+     [
+      "evt.burnComplete",
+      3436.935800013706
+     ],
+     [
+      "evt.targetOrbit",
+      3438.185800013706
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 500,
+     "inc": 19.67,
+     "raan": 188,
+     "period": 95,
+     "dv": 2871,
+     "apAltM": 500595.87710722815,
+     "peAltM": 499606.95225773007,
+     "apJudgedM": 500595.87710722815,
+     "peJudgedM": 499606.95225773007,
+     "incJudgedRad": 0.34323063539836585,
+     "raanJudgedRad": 3.2819071352283804
+    },
+    "special": [],
+    "events": 25,
+    "recorded": "872f594cb4817a02",
+    "same": false,
+    "fails": [],
+    "insertion": 682.3423097366542,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Kerolox boosters (2× YF-100 each)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 178.00688323674294,
+      "impact": {
+       "lat": 19.066343880411104,
+       "lon": 118.31683435617258,
+       "t": 505.74230973670257
+      },
+      "alt": -2265.0463547101244,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Kerolox boosters (2× YF-100 each)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 178.00688323674294,
+      "impact": {
+       "lat": 19.073577400252958,
+       "lon": 118.303422465054,
+       "t": 505.24230973670257
+      },
+      "alt": -2268.0964829791337,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "Kerolox boosters (2× YF-100 each)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 178.00688323674294,
+      "impact": {
+       "lat": 19.077947039682947,
+       "lon": 118.31817679144321,
+       "t": 505.99230973670257
+      },
+      "alt": -2295.6840527113527,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Kerolox boosters (2× YF-100 each)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 178.00688323674294,
+      "impact": {
+       "lat": 19.070711649798977,
+       "lon": 118.33159028742642,
+       "t": 506.49230973670257
+      },
+      "alt": -2292.586308750324,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 273.2664641362717,
+      "impact": {
+       "lat": 18.60390894954904,
+       "lon": 122.42473074794243,
+       "t": 1148.1908605466065
+      },
+      "alt": -2171.241749094799,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 273.2664641362717,
+      "impact": {
+       "lat": 18.61327511068563,
+       "lon": 122.4260124791229,
+       "t": 1148.1908605466065
+      },
+      "alt": -2173.298786824569,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "Core (2× YF-77)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 497.74230973670257,
+      "impact": {
+       "lat": 10.02007607810949,
+       "lon": 159.83379535556654,
+       "t": 1242.1908605466065
+      },
+      "alt": -648.9292906941846,
+      "pe": null
+     }
+    ],
+    "hash": "1ad97d32d33bf2ec",
+    "hashes": [
+     "1ad97d32d33bf2ec"
+    ],
+    "ms": [
+     897.1267129999997
+    ]
+   },
+   "h3/leo/50": {
+    "status": "orbit",
+    "t": 3417.611618955149,
+    "pe": 500182.4559756145,
+    "ap": 510122.31331757084,
+    "physPe": 499116.0309577761,
+    "physAp": 501214.7348054284,
+    "i": 30.45233873187932,
+    "raan": 207.99525227817225,
+    "propLeft": 12621.723668522389,
+    "dvLeft": 3938.240130838514,
+    "maxQ": 31170.240357164697,
+    "maxQt": 52.10000000000045,
+    "cutoffs": [
+     [
+      "evt.meco",
+      318.7245422111432
+     ],
+     [
+      "evt.seco",
+      655.4145422111064
+     ],
+     [
+      "evt.parkingOrbit",
+      655.4145422111064
+     ],
+     [
+      "evt.burnComplete",
+      658.5394388052234
+     ],
+     [
+      "evt.burnComplete",
+      3416.361618955149
+     ],
+     [
+      "evt.targetOrbit",
+      3417.611618955149
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 499,
+     "inc": 30.45,
+     "raan": 208,
+     "period": 95,
+     "dv": 3938,
+     "apAltM": 501214.4530816702,
+     "peAltM": 499115.73130485043,
+     "apJudgedM": 501214.4530816702,
+     "peJudgedM": 499115.73130485043,
+     "incJudgedRad": 0.5314935758038888,
+     "raanJudgedRad": 3.6302019807703423
+    },
+    "special": [],
+    "events": 23,
+    "recorded": "19f258b3c7260121",
+    "same": false,
+    "fails": [],
+    "insertion": 655.4145422111064,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "SRB-3 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 109.49916879291789,
+      "impact": {
+       "lat": 30.257947021472713,
+       "lon": 132.15371312332175,
+       "t": 377.9745422111432
+      },
+      "alt": -5394.724572358653,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "SRB-3 solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 109.49916879291789,
+      "impact": {
+       "lat": 30.268657810808687,
+       "lon": 132.15485236956528,
+       "t": 377.9745422111432
+      },
+      "alt": -5398.041903516278,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 197.1375009155699,
+      "impact": {
+       "lat": 29.843476771618715,
+       "lon": 136.2229317055087,
+       "t": 1121.7894388052234
+      },
+      "alt": -5264.11254937388,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 197.1375009155699,
+      "impact": {
+       "lat": 29.852775410129574,
+       "lon": 136.22432288184172,
+       "t": 1121.7894388052234
+      },
+      "alt": -5267.070870149881,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "First stage (2× LE-9)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 321.7245422111432,
+      "impact": {
+       "lat": 24.7398302273172,
+       "lon": 159.56432939493254,
+       "t": 884.2894388052234
+      },
+      "alt": -3746.4403623258695,
+      "pe": null
+     }
+    ],
+    "hash": "0e52cc4420fb515e",
+    "hashes": [
+     "0e52cc4420fb515e"
+    ],
+    "ms": [
+     735.1603469999991
+    ]
+   },
+   "pslvxl/leo/50": {
+    "status": "orbit",
+    "t": 3489.968074385271,
+    "pe": 500085.88743213005,
+    "ap": 517532.64015343226,
+    "physPe": 499738.69683149643,
+    "physAp": 500362.4382395381,
+    "i": 13.7719247209969,
+    "raan": 156.6153902612713,
+    "propLeft": 760.911284203958,
+    "dvLeft": 721.5259700368101,
+    "maxQ": 64461.46066520683,
+    "maxQt": 38.30000000000018,
+    "cutoffs": [
+     [
+      "evt.meco",
+      106.3417508723576
+     ],
+     [
+      "evt.seco",
+      727.0080092343949
+     ],
+     [
+      "evt.parkingOrbit",
+      727.0080092343949
+     ],
+     [
+      "evt.burnComplete",
+      736.0041900428964
+     ],
+     [
+      "evt.burnComplete",
+      3488.718074385271
+     ],
+     [
+      "evt.targetOrbit",
+      3489.968074385271
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 500,
+     "pe": 500,
+     "inc": 13.77,
+     "raan": 156.6,
+     "period": 95,
+     "dv": 722,
+     "apAltM": 500362.1391673451,
+     "peAltM": 499738.4171747975,
+     "apJudgedM": 500362.1391673451,
+     "peJudgedM": 499738.4171747975,
+     "incJudgedRad": 0.24036543071819735,
+     "raanJudgedRad": 2.7334542193550466
+    },
+    "special": [],
+    "events": 38,
+    "recorded": "230c580197fb8478",
+    "same": false,
+    "fails": [],
+    "insertion": 727.0080092343949,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.693487482052099,
+       "lon": 80.42092756588929,
+       "t": 376.10238486097495
+      },
+      "alt": -1190.7754594385624,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.70015566285647,
+       "lon": 80.42784312072091,
+       "t": 375.85238486097495
+      },
+      "alt": -1180.9784896150231,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.70743726635908,
+       "lon": 80.42163982242317,
+       "t": 376.10238486097495
+      },
+      "alt": -1192.7807128280401,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.700769368021144,
+       "lon": 80.41471425463088,
+       "t": 376.35238486097495
+      },
+      "alt": -1202.5773101830855,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "PSOM-XL (air-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.24795899177694,
+      "impact": {
+       "lat": 13.6058485429332,
+       "lon": 82.06659004742032,
+       "t": 452.4680092344595
+      },
+      "alt": -1175.4362076083198,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "PSOM-XL (air-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.24795899177694,
+      "impact": {
+       "lat": 13.622765637439755,
+       "lon": 82.0675030506523,
+       "t": 452.4680092344595
+      },
+      "alt": -1177.9540708390996,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "PS1 (S139 solid)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 107.34175087235754,
+      "impact": {
+       "lat": 13.561251871206071,
+       "lon": 83.04382708677451,
+       "t": 445.9680092344595
+      },
+      "alt": -1216.1045416481793,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 120.07335755234875,
+      "impact": {
+       "lat": 13.534366729208857,
+       "lon": 83.37863160289191,
+       "t": 1076.2541900428964
+      },
+      "alt": -1169.8394724084064,
+      "pe": null
+     },
+     {
+      "id": 9,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 120.07335755234875,
+      "impact": {
+       "lat": 13.547693174073878,
+       "lon": 83.37944395938818,
+       "t": 1076.2541900428964
+      },
+      "alt": -1172.0535151241347,
+      "pe": null
+     },
+     {
+      "id": 10,
+      "name": "PS2 (Vikas)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 257.30238486097494,
+      "impact": {
+       "lat": 12.52896521978144,
+       "lon": 95.68716229758265,
+       "t": 732.164139406574
+      },
+      "alt": -1004.6499171126634,
+      "pe": null
+     },
+     {
+      "id": 11,
+      "name": "PS3 (HPS3 solid)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 386.7180092344595,
+      "impact": {
+       "lat": 9.715983109358179,
+       "lon": 114.92568876274824,
+       "t": 1107.2541900428964
+      },
+      "alt": -620.8825197787955,
+      "pe": null
+     }
+    ],
+    "hash": "56143483263002e9",
+    "hashes": [
+     "56143483263002e9"
+    ],
+    "ms": [
+     1272.3912389999987
+    ]
+   },
+   "electron/leo/50": {
+    "status": "orbit",
+    "t": 13585.997014160423,
+    "pe": 499945.1884628823,
+    "ap": 509171.80370386224,
+    "physPe": 498322.2250551041,
+    "physAp": 501640.2904656101,
+    "i": 39.33536583458057,
+    "raan": 89.84084996016516,
+    "propLeft": 139.95794485788682,
+    "dvLeft": 1805.1538861555455,
+    "maxQ": 39753.57841319675,
+    "maxQt": 50.60000000000043,
+    "cutoffs": [
+     [
+      "evt.meco",
+      138.29282531197782
+     ],
+     [
+      "evt.seco",
+      430.7253467727071
+     ],
+     [
+      "evt.parkingOrbit",
+      430.7253467727071
+     ],
+     [
+      "evt.burnComplete",
+      3389.2847208310113
+     ],
+     [
+      "evt.burnComplete",
+      9081.860243987017
+     ],
+     [
+      "evt.burnComplete",
+      13584.747014160423
+     ],
+     [
+      "evt.targetOrbit",
+      13585.997014160423
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 502,
+     "pe": 498,
+     "inc": 39.34,
+     "raan": 89.8,
+     "period": 95,
+     "dv": 1805,
+     "apAltM": 501640.0041689994,
+     "peAltM": 498321.93182196934,
+     "apJudgedM": 501640.0041689994,
+     "peJudgedM": 498321.93182196934,
+     "incJudgedRad": 0.6865316462899181,
+     "raanJudgedRad": 1.5680186345950984
+    },
+    "special": [],
+    "events": 24,
+    "recorded": "05d6bef5f0121eee",
+    "same": false,
+    "fails": [],
+    "insertion": 430.7253467727071,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "First stage (9× Rutherford)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 139.29282531197777,
+      "impact": {
+       "lat": -39.38950888666879,
+       "lon": -172.87803243818968,
+       "t": 553.9753467727071
+      },
+      "alt": -8601.914260441437,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 181.68534677271256,
+      "impact": {
+       "lat": -39.35540593441072,
+       "lon": -171.03893831043405,
+       "t": 1555.975346772707
+      },
+      "alt": -8560.446228323504,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 181.68534677271256,
+      "impact": {
+       "lat": -39.34426066408337,
+       "lon": -171.03914198070458,
+       "t": 1555.975346772707
+      },
+      "alt": -8556.315204336308,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Second stage (Rutherford Vacuum)",
+      "outcome": "orbit",
+      "alive": true,
+      "createdAt": 433.9753467727071,
+      "impact": null,
+      "alt": 462936.1077811327,
+      "pe": 204525.5926045999
+     }
+    ],
+    "hash": "26c34490c286b740",
+    "hashes": [
+     "26c34490c286b740"
+    ],
+    "ms": [
+     666.2529940000004
+    ]
+   },
+   "starship/leo/50": {
+    "status": "orbit",
+    "t": 3223.20380403928,
+    "pe": 500100.64019914437,
+    "ap": 512161.3259059675,
+    "physPe": 500099.40735960193,
+    "physAp": 501723.25314229913,
+    "i": 26.0480087435837,
+    "raan": 340.1372633051459,
+    "propLeft": 124361.0840380706,
+    "dvLeft": 1880.1225196741711,
+    "maxQ": 26316.245959058546,
+    "maxQt": 50.30000000000042,
+    "cutoffs": [
+     [
+      "evt.meco",
+      146.49167755483617
+     ],
+     [
+      "evt.seco",
+      487.6416775548285
+     ],
+     [
+      "evt.parkingOrbit",
+      487.6416775548285
+     ],
+     [
+      "evt.burnComplete",
+      490.2216775548282
+     ],
+     [
+      "evt.burnComplete",
+      3221.95380403928
+     ],
+     [
+      "evt.targetOrbit",
+      3223.20380403928
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 502,
+     "pe": 500,
+     "inc": 26.05,
+     "raan": 340.1,
+     "period": 95,
+     "dv": 1880,
+     "apAltM": 501722.9550125664,
+     "peAltM": 500099.40708363894,
+     "apJudgedM": 501722.9550125664,
+     "peJudgedM": 500099.40708363894,
+     "incJudgedRad": 0.454623516163807,
+     "raanJudgedRad": 5.936515153397686
+    },
+    "special": [],
+    "events": 18,
+    "recorded": "2eb2b5a1a855178c",
+    "same": false,
+    "fails": [],
+    "insertion": 487.6416775548285,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Super Heavy (33× Raptor)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 146.49167755483617,
+      "impact": {
+       "lat": 25.590655602433895,
+       "lon": -92.2668583886903,
+       "t": 429.74167755483387
+      },
+      "alt": -4007.1453226460144,
+      "pe": null
+     }
+    ],
+    "hash": "566f4ba493ae3ea7",
+    "hashes": [
+     "566f4ba493ae3ea7"
+    ],
+    "ms": [
+     341.479249
+    ]
+   },
+   "sputnik8k71ps/leo/50": {
+    "status": "orbit",
+    "t": 286.29616629170414,
+    "pe": 199039.38764066715,
+    "ap": 499480.285414977,
+    "physPe": 199051.68010064587,
+    "physAp": 507200.50482310075,
+    "i": 51.59493950707813,
+    "raan": 183.96751721353226,
+    "propLeft": 495.36708543715184,
+    "dvLeft": 187.14284406515827,
+    "maxQ": 40272.6292481831,
+    "maxQt": 53.80000000000047,
+    "cutoffs": [
+     [
+      "evt.seco",
+      285.04616629170414
+     ],
+     [
+      "evt.parkingOrbit",
+      285.04616629170414
+     ],
+     [
+      "evt.offTargetOrbit",
+      286.29616629170414
+     ]
+    ],
+    "target": {
+     "key": "evt.offTargetOrbit",
+     "ap": 507,
+     "pe": 199,
+     "inc": 51.59,
+     "raan": 184,
+     "period": 92,
+     "dv": 187,
+     "apAltM": 507200.1277248189,
+     "peAltM": 199051.61733421497,
+     "apJudgedM": 507200.1277248189,
+     "peJudgedM": 199051.61733421497,
+     "incJudgedRad": 0.9005015717658136,
+     "raanJudgedRad": 3.210838892095482
+    },
+    "special": [
+     [
+      "evt.offTargetOrbit",
+      286.29616629170414,
+      {
+       "ap": 507,
+       "pe": 199,
+       "inc": 51.59,
+       "raan": 184,
+       "period": 92,
+       "dv": 187,
+       "apAltM": 507200.1277248189,
+       "peAltM": 199051.61733421497,
+       "apJudgedM": 507200.1277248189,
+       "peJudgedM": 199051.61733421497,
+       "incJudgedRad": 0.9005015717658136,
+       "raanJudgedRad": 3.210838892095482
+      }
+     ]
+    ],
+    "events": 11,
+    "recorded": "78195a7baaf7e849",
+    "same": false,
+    "fails": [
+     "no evt.targetOrbit"
+    ],
+    "insertion": 285.04616629170414,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 117.2846630367503,
+      "impact": null,
+      "alt": 135073.43786129355,
+      "pe": -6149833.045636282
+     },
+     {
+      "id": 2,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 117.2846630367503,
+      "impact": null,
+      "alt": 134557.6327124182,
+      "pe": -6149832.287754164
+     },
+     {
+      "id": 3,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 117.2846630367503,
+      "impact": null,
+      "alt": 135068.56993268058,
+      "pe": -6149957.993006469
+     },
+     {
+      "id": 4,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 117.2846630367503,
+      "impact": null,
+      "alt": 135584.32487508561,
+      "pe": -6149959.772627309
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 147.026166291706,
+      "impact": null,
+      "alt": 174870.78984307218,
+      "pe": -6037574.148121102
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 147.026166291706,
+      "impact": null,
+      "alt": 174867.44054546766,
+      "pe": -6037706.378433449
+     }
+    ],
+    "hash": "c9c6145bb3894761",
+    "hashes": [
+     "c9c6145bb3894761"
+    ],
+    "ms": [
+     256.0614750000004
+    ]
+   },
+   "vostok8k72k/leo/50": {
+    "status": "orbit",
+    "t": 600.670102924568,
+    "pe": 200000.15120471176,
+    "ap": 497508.9688392831,
+    "physPe": 199972.496299495,
+    "physAp": 506985.75913467724,
+    "i": 51.59962831342023,
+    "raan": 184.27489315503607,
+    "propLeft": 2692.940563453803,
+    "dvLeft": 1697.7985249310896,
+    "maxQ": 37545.116595893254,
+    "maxQt": 56.700000000000514,
+    "cutoffs": [
+     [
+      "evt.meco",
+      303.0501029245958
+     ],
+     [
+      "evt.seco",
+      599.420102924568
+     ],
+     [
+      "evt.parkingOrbit",
+      599.420102924568
+     ],
+     [
+      "evt.offTargetOrbit",
+      600.670102924568
+     ]
+    ],
+    "target": {
+     "key": "evt.offTargetOrbit",
+     "ap": 507,
+     "pe": 200,
+     "inc": 51.6,
+     "raan": 184.3,
+     "period": 92,
+     "dv": 1698,
+     "apAltM": 506985.3782841265,
+     "peAltM": 199972.43463887833,
+     "apJudgedM": 506985.3782841265,
+     "peJudgedM": 199972.43463887833,
+     "incJudgedRad": 0.9005834068744716,
+     "raanJudgedRad": 3.2162036143161408
+    },
+    "special": [
+     [
+      "evt.offTargetOrbit",
+      600.670102924568,
+      {
+       "ap": 507,
+       "pe": 200,
+       "inc": 51.6,
+       "raan": 184.3,
+       "period": 92,
+       "dv": 1698,
+       "apAltM": 506985.3782841265,
+       "peAltM": 199972.43463887833,
+       "apJudgedM": 506985.3782841265,
+       "peJudgedM": 199972.43463887833,
+       "incJudgedRad": 0.9005834068744716,
+       "raanJudgedRad": 3.2162036143161408
+      }
+     ]
+    ],
+    "events": 18,
+    "recorded": "4e37c2c9a626ebd9",
+    "same": false,
+    "fails": [
+     "no evt.targetOrbit"
+    ],
+    "insertion": 599.420102924568,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 119.22883139924575,
+      "impact": {
+       "lat": 47.75065188587121,
+       "lon": 68.84179325078708,
+       "t": 547.3001029245959
+      },
+      "alt": -11687.436310569756,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 119.22883139924575,
+      "impact": {
+       "lat": 47.75440387452951,
+       "lon": 68.82718226517561,
+       "t": 546.8001029245959
+      },
+      "alt": -11692.557629023679,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 119.22883139924575,
+      "impact": {
+       "lat": 47.76374732174713,
+       "lon": 68.83289082714657,
+       "t": 547.3001029245959
+      },
+      "alt": -11692.863487373106,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 119.22883139924575,
+      "impact": {
+       "lat": 47.75999339620843,
+       "lon": 68.84750128248696,
+       "t": 547.8001029245959
+      },
+      "alt": -11687.721143092029,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 156,
+      "impact": null,
+      "alt": 1379.33541516494,
+      "pe": -6373226.671366382
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 156,
+      "impact": null,
+      "alt": 1374.9500728463754,
+      "pe": -6373228.710585448
+     },
+     {
+      "id": 7,
+      "name": "Blok A (core, RD-108)",
+      "outcome": null,
+      "alive": true,
+      "createdAt": 303.0501029245958,
+      "impact": null,
+      "alt": 113565.86105273012,
+      "pe": -3523260.0108887823
+     }
+    ],
+    "hash": "30d38d26b66b1c54",
+    "hashes": [
+     "30d38d26b66b1c54"
+    ],
+    "ms": [
+     647.0701300000001
+    ]
+   },
+   "saturnv/leo/50": {
+    "status": "orbit",
+    "t": 3487.830732019179,
+    "pe": 500229.3596807122,
+    "ap": 510921.3092842987,
+    "physPe": 499001.74279289506,
+    "physAp": 501185.3031721525,
+    "i": 28.659952843191157,
+    "raan": 356.7370122180918,
+    "propLeft": 53588.82389771286,
+    "dvLeft": 2242.0375736128294,
+    "maxQ": 29171.298766137923,
+    "maxQt": 78.09999999999981,
+    "cutoffs": [
+     [
+      "evt.meco",
+      162.3519504326935
+     ],
+     [
+      "evt.seco",
+      734.2619882495308
+     ],
+     [
+      "evt.parkingOrbit",
+      734.2619882495308
+     ],
+     [
+      "evt.burnComplete",
+      737.3000000572537
+     ],
+     [
+      "evt.burnComplete",
+      3486.580732019179
+     ],
+     [
+      "evt.targetOrbit",
+      3487.830732019179
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 501,
+     "pe": 499,
+     "inc": 28.66,
+     "raan": 356.7,
+     "period": 95,
+     "dv": 2242,
+     "apAltM": 501185.03778248373,
+     "peAltM": 499001.43989466596,
+     "apJudgedM": 501185.03778248373,
+     "peJudgedM": 499001.43989466596,
+     "incJudgedRad": 0.5002105405799958,
+     "raanJudgedRad": 6.226235426932942
+    },
+    "special": [],
+    "events": 22,
+    "recorded": "6216e2d36a22f147",
+    "same": false,
+    "fails": [],
+    "insertion": 734.2619882495308,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "S-IC (5× F-1)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 163.35195043269346,
+      "impact": {
+       "lat": 28.111191447080486,
+       "lon": -75.08983525316997,
+       "t": 468.60195043269005
+      },
+      "alt": -4724.204939911142,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "S-II (5× J-2)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 520.7119882495606,
+      "impact": {
+       "lat": 20.21195038836174,
+       "lon": -43.43725514374489,
+       "t": 1159.0500000572538
+      },
+      "alt": -2542.7067885026336,
+      "pe": null
+     }
+    ],
+    "hash": "76718127fe1c5c45",
+    "hashes": [
+     "76718127fe1c5c45"
+    ],
+    "ms": [
+     546.240219000003
+    ]
+   },
+   "protonm/gto/50": {
+    "status": "orbit",
+    "t": 39524.38047274766,
+    "pe": 250001.55447642505,
+    "ap": 35736389.96485511,
+    "physPe": 249257.9859946305,
+    "physAp": 35736579.753676124,
+    "i": 51.600127122482654,
+    "raan": 183.39268478440368,
+    "propLeft": 4478.941445608736,
+    "dvLeft": 1822.254502693781,
+    "maxQ": 38739.5015786535,
+    "maxQt": 52.00000000000045,
+    "cutoffs": [
+     [
+      "evt.meco",
+      113.70030148287482
+     ],
+     [
+      "evt.seco",
+      574.8522100800127
+     ],
+     [
+      "evt.burnComplete",
+      20976.87335885472
+     ],
+     [
+      "evt.burnComplete",
+      39523.13047274766
+     ],
+     [
+      "evt.targetOrbit",
+      39524.38047274766
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 35737,
+     "pe": 249,
+     "inc": 51.6,
+     "raan": 183.4,
+     "period": 631,
+     "dv": 1822,
+     "apAltM": 35736579.14689615,
+     "peAltM": 249257.3483650228,
+     "apJudgedM": 35736579.14689615,
+     "peJudgedM": 249257.3483650228,
+     "incJudgedRad": 0.9005921127349497,
+     "raanJudgedRad": 3.2008061735599513
+    },
+    "special": [],
+    "events": 38,
+    "recorded": "904a8a631b0b7e7d",
+    "same": false,
+    "fails": [],
+    "insertion": 574.8522100800127,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "First stage (6× RD-276)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 113.70030148287482,
+      "impact": {
+       "lat": 47.33099335562637,
+       "lon": 67.34271234686663,
+       "t": 411.629664970907
+      },
+      "alt": -11544.560544718988,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Second stage",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 331.629664970907,
+      "impact": {
+       "lat": 51.220227163427744,
+       "lon": 85.925799596528,
+       "t": 760.8671362874446
+      },
+      "alt": -12955.453515749425,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 342.629664970907,
+      "impact": {
+       "lat": 51.19482358634618,
+       "lon": 85.69054050922767,
+       "t": 1428.6171362874447
+      },
+      "alt": -12944.120683782734,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 342.629664970907,
+      "impact": {
+       "lat": 51.20618198597237,
+       "lon": 85.6873214861274,
+       "t": 1428.6171362874447
+      },
+      "alt": -12948.299832912162,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "Third stage",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 576.8522100800127,
+      "impact": {
+       "lat": 19.16312041286662,
+       "lon": 166.53093307558854,
+       "t": 2022.1171362874447
+      },
+      "alt": -2309.803084809333,
+      "pe": null
+     }
+    ],
+    "hash": "fd8e1b74665d1244",
+    "hashes": [
+     "fd8e1b74665d1244"
+    ],
+    "ms": [
+     760.737427
+    ]
+   },
+   "soyuz21b/gto/50": {
+    "status": "orbit",
+    "t": 19745.168478042386,
+    "pe": 249988.43324320763,
+    "ap": 35719093.58554644,
+    "physPe": 249137.30316786468,
+    "physAp": 35719093.431517154,
+    "i": 51.599811150505595,
+    "raan": 184.06788298785136,
+    "propLeft": 1950.1903516701313,
+    "dvLeft": 2223.9662767427126,
+    "maxQ": 37098.85154861515,
+    "maxQt": 63.000000000000604,
+    "cutoffs": [
+     [
+      "evt.meco",
+      286.58
+     ],
+     [
+      "evt.seco",
+      559.3999999999913
+     ],
+     [
+      "evt.parkingOrbit",
+      559.3999999999913
+     ],
+     [
+      "evt.burnComplete",
+      1121.6175585701242
+     ],
+     [
+      "evt.burnComplete",
+      19743.918478042386
+     ],
+     [
+      "evt.targetOrbit",
+      19745.168478042386
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 35719,
+     "pe": 249,
+     "inc": 51.6,
+     "raan": 184.1,
+     "period": 631,
+     "dv": 2224,
+     "apAltM": 35719093.431517154,
+     "peAltM": 249136.66546240356,
+     "apJudgedM": 35719093.431517154,
+     "peJudgedM": 249136.66546240356,
+     "incJudgedRad": 0.900586597983606,
+     "raanJudgedRad": 3.212590605313664
+    },
+    "special": [],
+    "events": 27,
+    "recorded": "9f4b1fceeea35057",
+    "same": false,
+    "fails": [],
+    "insertion": 559.3999999999913,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.418232133488196,
+       "lon": 67.68351984739947,
+       "t": 475.15
+      },
+      "alt": -11549.623745560646,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.42257771750217,
+       "lon": 67.67563559609577,
+       "t": 474.9
+      },
+      "alt": -11566.997096863575,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.429218740426535,
+       "lon": 67.6760278768371,
+       "t": 475.15
+      },
+      "alt": -11554.102193296887,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Blok B/V/G/D boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 118.09999999999998,
+      "impact": {
+       "lat": 47.42486640865884,
+       "lon": 67.68389196360965,
+       "t": 475.65
+      },
+      "alt": -11559.305295892991,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 208.4,
+      "impact": {
+       "lat": 48.77180753034054,
+       "lon": 72.47465856923874,
+       "t": 1223.8675585701242
+      },
+      "alt": -12055.798865451477,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 208.4,
+      "impact": {
+       "lat": 48.780933505969415,
+       "lon": 72.46878022408166,
+       "t": 1223.8675585701242
+      },
+      "alt": -12059.305772494525,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "Blok A (core)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 287.59999999999997,
+      "impact": {
+       "lat": 50.74545389484978,
+       "lon": 81.60116215977894,
+       "t": 668.1499999999913
+      },
+      "alt": -12809.359619555995,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "Blok I (3rd stage)",
+      "outcome": "orbit",
+      "alive": true,
+      "createdAt": 562.6499999999913,
+      "impact": null,
+      "alt": 209056.5534947561,
+      "pe": 199989.93989683222
+     }
+    ],
+    "hash": "ef7a188d0087fedd",
+    "hashes": [
+     "ef7a188d0087fedd"
+    ],
+    "ms": [
+     706.3475620000027
+    ]
+   },
+   "ariane64/gto/50": {
+    "status": "orbit",
+    "t": 7084.944819767385,
+    "pe": 236786.61892079934,
+    "ap": 35893909.496139586,
+    "physPe": 236658.3354009306,
+    "physAp": 35718559.88181378,
+    "i": 5.288113878847055,
+    "raan": 42.43376441220542,
+    "propLeft": 7202.872129478082,
+    "dvLeft": 2249.298860657017,
+    "maxQ": 48944.14548960459,
+    "maxQt": 38.60000000000026,
+    "cutoffs": [
+     [
+      "evt.meco",
+      445.0995616765342
+     ],
+     [
+      "evt.seco",
+      790.3195616764995
+     ],
+     [
+      "evt.parkingOrbit",
+      790.3195616764995
+     ],
+     [
+      "evt.burnComplete",
+      7083.694819767385
+     ],
+     [
+      "evt.targetOrbit",
+      7084.944819767385
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 35719,
+     "pe": 237,
+     "inc": 5.29,
+     "raan": 42.4,
+     "period": 634,
+     "dv": 2249,
+     "apAltM": 35718536.36856411,
+     "peAltM": 236658.22285165545,
+     "apJudgedM": 35718536.36856411,
+     "peJudgedM": 236658.22285165545,
+     "incJudgedRad": 0.09229499840628963,
+     "raanJudgedRad": 0.7406089030085808
+    },
+    "special": [],
+    "events": 21,
+    "recorded": "5f39c0051d6adb58",
+    "same": false,
+    "fails": [],
+    "insertion": 790.3195616764995,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3967400232385,
+      "impact": {
+       "lat": 5.296553314286753,
+       "lon": -46.744985607618496,
+       "t": 501.5995616765342
+      },
+      "alt": -200.01048253290355,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3967400232385,
+      "impact": {
+       "lat": 5.303845107991038,
+       "lon": -46.75435955579852,
+       "t": 501.0995616765342
+      },
+      "alt": -203.1946066878736,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3967400232385,
+      "impact": {
+       "lat": 5.31118750813092,
+       "lon": -46.74512251817973,
+       "t": 501.5995616765342
+      },
+      "alt": -201.0515215601772,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "P120C solid boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 137.3967400232385,
+      "impact": {
+       "lat": 5.3038954557431195,
+       "lon": -46.73574949028495,
+       "t": 502.0995616765342
+      },
+      "alt": -197.80695017054677,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 200,
+      "impact": {
+       "lat": 5.309973552740876,
+       "lon": -44.65619104433688,
+       "t": 1325.5695616764995
+      },
+      "alt": -187.0046155480668,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 200,
+      "impact": {
+       "lat": 5.321392020423652,
+       "lon": -44.65625264711022,
+       "t": 1325.5695616764995
+      },
+      "alt": -187.78910273779184,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "Core (Vulcain 2.1)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 448.0995616765342,
+      "impact": {
+       "lat": 4.740150596032094,
+       "lon": -18.09633246148306,
+       "t": 1071.5695616764995
+      },
+      "alt": -179.05440602917224,
+      "pe": null
+     }
+    ],
+    "hash": "3142d210aef49753",
+    "hashes": [
+     "3142d210aef49753"
+    ],
+    "ms": [
+     780.919883999999
+    ]
+   },
+   "vegac/sso/50": {
+    "status": "orbit",
+    "t": 3197.848605260867,
+    "pe": 590959.5484863911,
+    "ap": 610631.2519093314,
+    "physPe": 589489.5010921732,
+    "physAp": 604961.5356344702,
+    "i": 97.76822824291115,
+    "raan": 150.67719355831144,
+    "propLeft": 646.6377934637991,
+    "dvLeft": 930.5096024175976,
+    "maxQ": 44101.04361749456,
+    "maxQt": 40.90000000000029,
+    "cutoffs": [
+     [
+      "evt.meco",
+      134.82121446391307
+     ],
+     [
+      "evt.seco",
+      338.76239475305397
+     ],
+     [
+      "evt.parkingOrbit",
+      338.76239475305397
+     ],
+     [
+      "evt.burnComplete",
+      3196.598605260867
+     ],
+     [
+      "evt.targetOrbit",
+      3197.848605260867
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 605,
+     "pe": 589,
+     "inc": 97.77,
+     "raan": 150.7,
+     "period": 97,
+     "dv": 931,
+     "apAltM": 604961.1595231909,
+     "peAltM": 589489.4242168684,
+     "apJudgedM": 604961.1595231909,
+     "peJudgedM": 589489.4242168684,
+     "incJudgedRad": 1.70637748668011,
+     "raanJudgedRad": 2.6298131352573253
+    },
+    "special": [],
+    "events": 20,
+    "recorded": "c6c598e3d8ea5910",
+    "same": false,
+    "fails": [],
+    "insertion": 338.76239475305397,
+    "launch": "2026-09-15T13:50:05.097Z",
+    "targetRaan": 150.8429477670731,
+    "debris": [
+     {
+      "id": 1,
+      "name": "P120C (first stage)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 135.821214463913,
+      "impact": {
+       "lat": 9.19762911724021,
+       "lon": -53.93930499730801,
+       "t": 481.76239475305397
+      },
+      "alt": -561.9544197646901,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 220,
+      "impact": {
+       "lat": 19.069867386598073,
+       "lon": -56.115872704056066,
+       "t": 1655.262394753054
+      },
+      "alt": -2272.2722066091374,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 220,
+      "impact": {
+       "lat": 19.067256213512163,
+       "lon": -56.1300980152401,
+       "t": 1654.762394753054
+      },
+      "alt": -2265.0912095373496,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "Zefiro 40 (second stage)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 230.8323947530579,
+      "impact": {
+       "lat": 22.47396240124331,
+       "lon": -56.85170064903842,
+       "t": 739.762394753054
+      },
+      "alt": -3111.3571593621746,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "Zefiro 9 (third stage)",
+      "outcome": "orbit",
+      "alive": true,
+      "createdAt": 345.76239475305397,
+      "impact": null,
+      "alt": 585457.5312791951,
+      "pe": 202143.2956332583
+     }
+    ],
+    "hash": "c209af6a57071f14",
+    "hashes": [
+     "c209af6a57071f14"
+    ],
+    "ms": [
+     458.9032219999972
+    ]
+   },
+   "pslvxl/sso/50": {
+    "status": "orbit",
+    "t": 3470.5779445232947,
+    "pe": 600081.8061243799,
+    "ap": 606941.326756319,
+    "physPe": 597147.2015459901,
+    "physAp": 603130.8320118915,
+    "i": 97.78786329091419,
+    "raan": 150.81629519937914,
+    "propLeft": 945.8372219182977,
+    "dvLeft": 1278.430094258197,
+    "maxQ": 64830.45305684776,
+    "maxQt": 38.20000000000018,
+    "cutoffs": [
+     [
+      "evt.meco",
+      106.3413487775598
+     ],
+     [
+      "evt.seco",
+      689.4076071396141
+     ],
+     [
+      "evt.parkingOrbit",
+      689.4076071396141
+     ],
+     [
+      "evt.burnComplete",
+      697.0048786221054
+     ],
+     [
+      "evt.burnComplete",
+      3469.3279445232947
+     ],
+     [
+      "evt.targetOrbit",
+      3470.5779445232947
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 603,
+     "pe": 597,
+     "inc": 97.79,
+     "raan": 150.8,
+     "period": 97,
+     "dv": 1278,
+     "apAltM": 603130.4753473885,
+     "peAltM": 597146.9641560866,
+     "apJudgedM": 603130.4753473885,
+     "peJudgedM": 597146.9641560866,
+     "incJudgedRad": 1.7067201829165501,
+     "raanJudgedRad": 2.632240916888884
+    },
+    "special": [],
+    "events": 38,
+    "recorded": "4a10da20085b3a09",
+    "same": false,
+    "fails": [],
+    "insertion": 689.4076071396141,
+    "launch": "2026-09-15T17:08:30.077Z",
+    "targetRaan": 150.96648131760367,
+    "debris": [
+     {
+      "id": 1,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.487052808710944,
+       "lon": 80.11725102222078,
+       "t": 377.60198276617723
+      },
+      "alt": -1182.7391887772828,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.47882967320946,
+       "lon": 80.12206579907117,
+       "t": 377.35198276617723
+      },
+      "alt": -1172.7436292283237,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.48259091026687,
+       "lon": 80.1308626401361,
+       "t": 377.60198276617723
+      },
+      "alt": -1178.7101502716541,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "PSOM-XL (ground-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 69.24746989826635,
+      "impact": {
+       "lat": 13.490828899187829,
+       "lon": 80.12605164224811,
+       "t": 377.60198276617723
+      },
+      "alt": -1147.5241396147758,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "PSOM-XL (air-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.24731900792699,
+      "impact": {
+       "lat": 11.907084562866556,
+       "lon": 79.5863528034728,
+       "t": 449.46760713966177
+      },
+      "alt": -932.4588243216276,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "PSOM-XL (air-lit)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 94.24731900792699,
+      "impact": {
+       "lat": 11.9019963758569,
+       "lon": 79.60258644953352,
+       "t": 449.46760713966177
+      },
+      "alt": -927.8972116839141,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "PS1 (S139 solid)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 107.34134877755974,
+      "impact": {
+       "lat": 10.994740882903686,
+       "lon": 79.31693730402549,
+       "t": 440.71760713966177
+      },
+      "alt": -835.0165580427274,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 121.91001032986519,
+      "impact": {
+       "lat": 10.626145891441993,
+       "lon": 79.1573467047957,
+       "t": 1071.7548786221055
+      },
+      "alt": -729.5891916388646,
+      "pe": null
+     },
+     {
+      "id": 9,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 121.91001032986519,
+      "impact": {
+       "lat": 10.621500441371873,
+       "lon": 79.16969821159542,
+       "t": 1071.7548786221055
+      },
+      "alt": -728.5071532633156,
+      "pe": null
+     },
+     {
+      "id": 10,
+      "name": "PS2 (Vikas)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 257.3019827661772,
+      "impact": {
+       "lat": -0.7184499453527943,
+       "lon": 76.62373912332386,
+       "t": 707.7548786221054
+      },
+      "alt": -4.058443574234843,
+      "pe": null
+     },
+     {
+      "id": 11,
+      "name": "PS3 (HPS3 solid)",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 386.71760713966177,
+      "impact": {
+       "lat": -19.88433431730758,
+       "lon": 72.85061041507879,
+       "t": 1071.2548786221055
+      },
+      "alt": -2480.992411623709,
+      "pe": null
+     }
+    ],
+    "hash": "ddc78dc83e4a3440",
+    "hashes": [
+     "ddc78dc83e4a3440"
+    ],
+    "ms": [
+     1152.9557860000023
+    ]
+   },
+   "angaraa5/leo/25": {
+    "status": "orbit",
+    "t": 3952.585750866225,
+    "pe": 498231.28093956783,
+    "ap": 501494.35327992216,
+    "physPe": 496337.46745054424,
+    "physAp": 503351.1360774543,
+    "i": 62.991730237697475,
+    "raan": 137.43682032602578,
+    "propLeft": 16756.34674758593,
+    "dvLeft": 3482.782379279344,
+    "maxQ": 25356.346156557167,
+    "maxQt": 92.59999999999899,
+    "cutoffs": [
+     [
+      "evt.meco",
+      330.77684197570267
+     ],
+     [
+      "evt.seco",
+      761.2888972745494
+     ],
+     [
+      "evt.burnComplete",
+      1032.7101568143312
+     ],
+     [
+      "evt.parkingOrbit",
+      1032.7101568143312
+     ],
+     [
+      "evt.burnComplete",
+      1178.3243063109358
+     ],
+     [
+      "evt.burnComplete",
+      3951.335750866225
+     ],
+     [
+      "evt.targetOrbit",
+      3952.585750866225
+     ]
+    ],
+    "target": {
+     "key": "evt.targetOrbit",
+     "ap": 503,
+     "pe": 496,
+     "inc": 62.99,
+     "raan": 137.4,
+     "period": 95,
+     "dv": 3483,
+     "apAltM": 503350.80012748856,
+     "peAltM": 496337.2520941207,
+     "apJudgedM": 503350.80012748856,
+     "peJudgedM": 496337.2520941207,
+     "incJudgedRad": 1.0994130941758913,
+     "raanJudgedRad": 2.3987250281610164
+    },
+    "special": [],
+    "events": 34,
+    "recorded": "1fd2f80a8d65c52e",
+    "same": false,
+    "fails": [],
+    "insertion": 761.2888972745494,
+    "launch": "2026-09-15T12:00:00.000Z",
+    "targetRaan": null,
+    "debris": [
+     {
+      "id": 1,
+      "name": "URM-1 boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 202.85762042196004,
+      "impact": {
+       "lat": 62.652149230471764,
+       "lon": 54.53953936570964,
+       "t": 506.02684197570267
+      },
+      "alt": -16858.242565102875,
+      "pe": null
+     },
+     {
+      "id": 2,
+      "name": "URM-1 boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 202.85762042196004,
+      "impact": {
+       "lat": 62.65955853539174,
+       "lon": 54.51080302177735,
+       "t": 505.52684197570267
+      },
+      "alt": -16860.285100460052,
+      "pe": null
+     },
+     {
+      "id": 3,
+      "name": "URM-1 boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 202.85762042196004,
+      "impact": {
+       "lat": 62.66205671974616,
+       "lon": 54.538097747109084,
+       "t": 506.02684197570267
+      },
+      "alt": -16863.979505908675,
+      "pe": null
+     },
+     {
+      "id": 4,
+      "name": "URM-1 boosters",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 202.85762042196004,
+      "impact": {
+       "lat": 62.65463937269504,
+       "lon": 54.56681805554409,
+       "t": 506.52684197570267
+      },
+      "alt": -16861.90398783516,
+      "pe": null
+     },
+     {
+      "id": 5,
+      "name": "URM-1 core",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 331.77684197570267,
+      "impact": {
+       "lat": 58.58977898271167,
+       "lon": 85.36383956852183,
+       "t": 813.5388972745494
+      },
+      "alt": -15572.78548560571,
+      "pe": null
+     },
+     {
+      "id": 6,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 341.77684197570267,
+      "impact": {
+       "lat": 58.86121400091171,
+       "lon": 84.3405589777126,
+       "t": 1512.0743063109358
+      },
+      "alt": -15633.887705660425,
+      "pe": null
+     },
+     {
+      "id": 7,
+      "name": "fairing",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 341.77684197570267,
+      "impact": {
+       "lat": 58.865999158094176,
+       "lon": 84.3762560818801,
+       "t": 1512.5743063109358
+      },
+      "alt": -15641.051362219267,
+      "pe": null
+     },
+     {
+      "id": 8,
+      "name": "URM-2",
+      "outcome": "impact",
+      "alive": false,
+      "createdAt": 763.2888972745494,
+      "impact": {
+       "lat": 3.7493140113255308,
+       "lon": 134.17165856549352,
+       "t": 1958.5743063109358
+      },
+      "alt": -109.45642556808889,
+      "pe": null
+     }
+    ],
+    "hash": "628988e398bfd2c8",
+    "hashes": [
+     "628988e398bfd2c8"
+    ],
+    "ms": [
+     757.774938999999
+    ]
+   }
+  }
+ },
+ "others": {
+  "placement:f9-leo": {
+   "status": "coast",
+   "t": 549.9795646213236,
+   "pe": 199889.06361766998,
+   "ap": 510749.29004636407,
+   "physPe": 199855.0552710276,
+   "physAp": 500083.5641598413,
+   "i": 28.613831647083757,
+   "raan": 357.01569089851984,
+   "propLeft": 9693.706893461866,
+   "dvLeft": 1766.1889620863099,
+   "maxQ": 22149.989938048653,
+   "maxQt": 48.00000000000039,
+   "cutoffs": [
+    [
+     "evt.meco",
+     157.01383709817256
+    ],
+    [
+     "evt.seco",
+     506.17956462132383
+    ],
+    [
+     "evt.parkingOrbit",
+     506.17956462132383
+    ],
+    [
+     "evt.burnComplete",
+     508.72956462132356
+    ]
+   ],
+   "target": null,
+   "special": [],
+   "events": 15,
+   "samples": 136,
+   "storedSamples": 136,
+   "maxDiff": {
+    "alt": 4.300000000000011,
+    "vInertial": 16,
+    "q": 0.28000000000000114,
+    "gLoad": 2.9112999999999998,
+    "mass": 13.599999999999994,
+    "thrust": 694.7,
+    "pitch": 3.520000000000003
+   },
+   "maxDiffAt": {
+    "alt": 504,
+    "vInertial": 500,
+    "q": 52,
+    "gLoad": 508,
+    "mass": 160,
+    "thrust": 508,
+    "pitch": 340
+   },
+   "ms": [
+    440.6438940000007
+   ],
+   "medianMs": 440.6438940000007
+  },
+  "placement:f9-leo-engine-out": {
+   "status": "coast",
+   "t": 549.6812604880687,
+   "pe": 199733.4480383303,
+   "ap": 511211.7833602885,
+   "physPe": 199694.31088789552,
+   "physAp": 500589.8171036942,
+   "i": 28.613532464341485,
+   "raan": 357.00593119995074,
+   "propLeft": 9284.430899241555,
+   "dvLeft": 1707.4739086865961,
+   "maxQ": 22149.989938048653,
+   "maxQt": 48.00000000000039,
+   "cutoffs": [
+    [
+     "evt.meco",
+     165.2870908022636
+    ],
+    [
+     "evt.seco",
+     515.871260488069
+    ],
+    [
+     "evt.parkingOrbit",
+     515.871260488069
+    ],
+    [
+     "evt.burnComplete",
+     518.4312604880687
+    ]
+   ],
+   "target": null,
+   "special": [],
+   "events": 16,
+   "samples": 135,
+   "storedSamples": 135,
+   "maxDiff": {
+    "alt": 4.300000000000011,
+    "vInertial": 22,
+    "q": 0.28000000000000114,
+    "gLoad": 3.21199993374,
+    "thrust": 754.9
+   },
+   "maxDiffAt": {
+    "alt": 504,
+    "vInertial": 520,
+    "q": 52,
+    "gLoad": 520,
+    "thrust": 520
+   },
+   "ms": [
+    430.41279099999883
+   ],
+   "medianMs": 430.41279099999883
+  },
+  "placement:soyuz-iss": {
+   "status": "burn",
+   "t": 560.3608382990052,
+   "pe": 199463.74795640446,
+   "ap": 243771.79874051828,
+   "physPe": 199637.3327767579,
+   "physAp": 252795.97119517438,
+   "i": 51.639732425231635,
+   "raan": 3.7225877527780127,
+   "propLeft": 0,
+   "dvLeft": 0,
+   "maxQ": 38150.538612825854,
+   "maxQt": 63.100000000000605,
+   "cutoffs": [
+    [
+     "evt.meco",
+     286.69083829901246
+    ],
+    [
+     "evt.seco",
+     526.6108382990052
+    ],
+    [
+     "evt.parkingOrbit",
+     526.6108382990052
+    ]
+   ],
+   "target": null,
+   "special": [],
+   "events": 21,
+   "samples": 141,
+   "storedSamples": 141,
+   "maxDiff": {
+    "alt": 13.099999999999994,
+    "vInertial": 71,
+    "q": 0.14999999999999858,
+    "gLoad": 0.367,
+    "mass": 0.2610000000000001,
+    "thrust": 31.810000000000002
+   },
+   "maxDiffAt": {
+    "alt": 552,
+    "vInertial": 520,
+    "q": 88,
+    "gLoad": 528,
+    "mass": 544,
+    "thrust": 544
+   },
+   "ms": [
+    512.9692680000007
+   ],
+   "medianMs": 512.9692680000007
+  },
+  "lesson:B1": {
+   "status": "orbit",
+   "t": 3227.781791380437,
+   "pe": 500082.06069648545,
+   "ap": 510140.2032854939,
+   "physPe": 500080.8575420901,
+   "physAp": 501599.12835367676,
+   "i": 28.61271126058525,
+   "raan": 356.7999216192007,
+   "propLeft": 9100.815361306195,
+   "dvLeft": 1680.8004061084687,
+   "maxQ": 22149.989938048653,
+   "maxQt": 48.00000000000039,
+   "cutoffs": [
+    [
+     "evt.meco",
+     157.01383709817256
+    ],
+    [
+     "evt.seco",
+     506.17956462132383
+    ],
+    [
+     "evt.parkingOrbit",
+     506.17956462132383
+    ],
+    [
+     "evt.burnComplete",
+     508.72956462132356
+    ],
+    [
+     "evt.burnComplete",
+     3226.531791380437
+    ],
+    [
+     "evt.targetOrbit",
+     3227.781791380437
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 502,
+    "pe": 500,
+    "inc": 28.61,
+    "raan": 356.8,
+    "period": 95,
+    "dv": 1681,
+    "apAltM": 501598.8524778113,
+    "peAltM": 500080.54159385804,
+    "apJudgedM": 501598.8524778113,
+    "peJudgedM": 500080.54159385804,
+    "incJudgedRad": 0.49938601941966987,
+    "raanJudgedRad": 6.227333403112749
+   },
+   "special": [],
+   "events": 19,
+   "ms": [
+    533.6077780000014
+   ],
+   "medianMs": 533.6077780000014
+  },
+  "lesson:B2": {
+   "status": "orbit",
+   "t": 3326.3445722341803,
+   "pe": 403980.8995499071,
+   "ap": 427450.79861162696,
+   "physPe": 412396.7559617553,
+   "physAp": 427447.70955351833,
+   "i": 51.64137280434252,
+   "raan": 4.08821516578895,
+   "propLeft": 0,
+   "dvLeft": 0,
+   "maxQ": 38150.53861280918,
+   "maxQt": 63.100000000000605,
+   "cutoffs": [
+    [
+     "evt.meco",
+     286.6908382990098
+    ],
+    [
+     "evt.seco",
+     526.6108382990026
+    ],
+    [
+     "evt.parkingOrbit",
+     526.6108382990026
+    ],
+    [
+     "evt.burnComplete",
+     651.6498054557768
+    ],
+    [
+     "evt.burnComplete",
+     3325.0945722341803
+    ],
+    [
+     "evt.targetOrbit",
+     3326.3445722341803
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 427,
+    "pe": 412,
+    "inc": 51.64,
+    "raan": 4.1,
+    "period": 93,
+    "dv": 0,
+    "apAltM": 427447.70955351833,
+    "peAltM": 412396.38990771305,
+    "apJudgedM": 427447.70955351833,
+    "peJudgedM": 412396.38990771305,
+    "incJudgedRad": 0.9013119856856343,
+    "raanJudgedRad": 0.07135281517298302
+   },
+   "special": [],
+   "events": 28,
+   "ms": [
+    619.0201099999977
+   ],
+   "medianMs": 619.0201099999977
+  },
+  "lesson:A1": {
+   "status": "orbit",
+   "t": 550.9119916740119,
+   "pe": 252096.99297216162,
+   "ap": 35804313.031549975,
+   "physPe": 252092.9594110744,
+   "physAp": 35725763.15703948,
+   "i": 28.613734183011317,
+   "raan": 357.00990376971055,
+   "propLeft": 2618.4412887799595,
+   "dvLeft": 921.199030483319,
+   "maxQ": 22280.184618161533,
+   "maxQt": 48.900000000000404,
+   "cutoffs": [
+    [
+     "evt.meco",
+     157.85690095797463
+    ],
+    [
+     "evt.seco",
+     501.29851083904634
+    ],
+    [
+     "evt.parkingOrbit",
+     501.29851083904634
+    ],
+    [
+     "evt.burnComplete",
+     549.6619916740119
+    ],
+    [
+     "evt.targetOrbit",
+     550.9119916740119
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 35726,
+    "pe": 252,
+    "inc": 28.61,
+    "raan": 357,
+    "period": 632,
+    "dv": 921,
+    "apAltM": 35725739.33492933,
+    "peAltM": 252092.85539637972,
+    "apJudgedM": 35725739.33492933,
+    "peJudgedM": 252092.85539637972,
+    "incJudgedRad": 0.4994038727839972,
+    "raanJudgedRad": 6.230998283009565
+   },
+   "special": [],
+   "events": 15,
+   "ms": [
+    323.83530099999916
+   ],
+   "medianMs": 323.83530099999916
+  },
+  "lesson:A2 solved": {
+   "status": "orbit",
+   "t": 3197.848563450679,
+   "pe": 590958.3268416589,
+   "ap": 610631.1327203773,
+   "physPe": 589488.3505143328,
+   "physAp": 604961.4954224108,
+   "i": 97.76822814220338,
+   "raan": 150.6771935074114,
+   "propLeft": 646.6377931155506,
+   "dvLeft": 930.5096019847481,
+   "maxQ": 44101.04361749456,
+   "maxQt": 40.90000000000029,
+   "cutoffs": [
+    [
+     "evt.meco",
+     134.82121446391307
+    ],
+    [
+     "evt.seco",
+     338.76239475305397
+    ],
+    [
+     "evt.parkingOrbit",
+     338.76239475305397
+    ],
+    [
+     "evt.burnComplete",
+     3196.598563450679
+    ],
+    [
+     "evt.targetOrbit",
+     3197.848563450679
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 605,
+    "pe": 589,
+    "inc": 97.77,
+    "raan": 150.7,
+    "period": 97,
+    "dv": 931,
+    "apAltM": 604961.119310949,
+    "peAltM": 589488.2736446271,
+    "apJudgedM": 604961.119310949,
+    "peJudgedM": 589488.2736446271,
+    "incJudgedRad": 1.7063774849224278,
+    "raanJudgedRad": 2.629813134368952
+   },
+   "special": [],
+   "events": 20,
+   "ms": [
+    425.5110170000007
+   ],
+   "medianMs": 425.5110170000007
+  },
+  "lesson:A2 wrong": {
+   "status": "orbit",
+   "t": 3197.848826590902,
+   "pe": 590959.0528037287,
+   "ap": 610631.2536550034,
+   "physPe": 589489.0179246906,
+   "physAp": 604961.5280759353,
+   "i": 97.76822816381485,
+   "raan": 123.08060567277538,
+   "propLeft": 646.6377950825085,
+   "dvLeft": 930.5096044295459,
+   "maxQ": 44101.04361741025,
+   "maxQt": 40.90000000000029,
+   "cutoffs": [
+    [
+     "evt.meco",
+     134.82121446391275
+    ],
+    [
+     "evt.seco",
+     338.7623947530536
+    ],
+    [
+     "evt.parkingOrbit",
+     338.7623947530536
+    ],
+    [
+     "evt.burnComplete",
+     3196.598826590902
+    ],
+    [
+     "evt.offTargetOrbit",
+     3197.848826590902
+    ]
+   ],
+   "target": {
+    "key": "evt.offTargetOrbit",
+    "ap": 605,
+    "pe": 589,
+    "inc": 97.77,
+    "raan": 123.1,
+    "period": 97,
+    "dv": 931,
+    "apAltM": 604961.1519649718,
+    "peAltM": 589488.941050468,
+    "apJudgedM": 604961.1519649718,
+    "peJudgedM": 589488.941050468,
+    "incJudgedRad": 1.7063774852996192,
+    "raanJudgedRad": 2.148161814338741
+   },
+   "special": [
+    [
+     "evt.offTargetOrbit",
+     3197.848826590902,
+     {
+      "ap": 605,
+      "pe": 589,
+      "inc": 97.77,
+      "raan": 123.1,
+      "period": 97,
+      "dv": 931,
+      "apAltM": 604961.1519649718,
+      "peAltM": 589488.941050468,
+      "apJudgedM": 604961.1519649718,
+      "peJudgedM": 589488.941050468,
+      "incJudgedRad": 1.7063774852996192,
+      "raanJudgedRad": 2.148161814338741
+     }
+    ]
+   ],
+   "events": 20,
+   "ms": [
+    429.326387000001
+   ],
+   "medianMs": 429.326387000001
+  },
+  "lesson:P1": {
+   "status": "orbit",
+   "t": 80509.67442603089,
+   "pe": 35645412.60599779,
+   "ap": 35645562.20647961,
+   "physPe": 35642367.57351302,
+   "physAp": 35645412.622411035,
+   "i": 0.0007252036979232448,
+   "raan": 306.65757826927427,
+   "propLeft": 0,
+   "dvLeft": 0,
+   "maxQ": 38793.285341921546,
+   "maxQt": 51.50000000000044,
+   "cutoffs": [
+    [
+     "evt.meco",
+     113.75404566981487
+    ],
+    [
+     "evt.seco",
+     574.9059542669451
+    ],
+    [
+     "evt.burnComplete",
+     766.6286833628437
+    ],
+    [
+     "evt.parkingOrbit",
+     766.6286833628437
+    ],
+    [
+     "evt.burnComplete",
+     17929.308219047045
+    ],
+    [
+     "evt.burnComplete",
+     36836.67080323919
+    ],
+    [
+     "evt.burnComplete",
+     59038.39353629151
+    ],
+    [
+     "evt.burnComplete",
+     80508.42442603089
+    ],
+    [
+     "evt.targetOrbit",
+     80509.67442603089
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 35645,
+    "pe": 35642,
+    "inc": 0,
+    "raan": 306.7,
+    "period": 1429,
+    "dv": 0,
+    "apAltM": 35645412.622411035,
+    "peAltM": 35642365.28164618,
+    "apJudgedM": 35645412.622411035,
+    "peJudgedM": 35642365.28164618,
+    "incJudgedRad": 0.000012657192276398985,
+    "raanJudgedRad": 5.35218441699105
+   },
+   "special": [],
+   "events": 50,
+   "ms": [
+    1073.0882439999987
+   ],
+   "medianMs": 1073.0882439999987
+  },
+  "lesson:P2": {
+   "status": "orbit",
+   "t": 3225.4798817153387,
+   "pe": 549967.0909014894,
+   "ap": 550589.4997353656,
+   "physPe": 547671.1001634458,
+   "physAp": 552859.7921247873,
+   "i": 53.001712440043036,
+   "raan": 70.47183596992537,
+   "propLeft": 1995.6027215371976,
+   "dvLeft": 326.1397727222786,
+   "maxQ": 22095.08169491337,
+   "maxQt": 46.30000000000037,
+   "cutoffs": [
+    [
+     "evt.meco",
+     156.29797076708553
+    ],
+    [
+     "evt.seco",
+     530.0773556680504
+    ],
+    [
+     "evt.parkingOrbit",
+     530.0773556680504
+    ],
+    [
+     "evt.burnComplete",
+     3224.2298817153387
+    ],
+    [
+     "evt.targetOrbit",
+     3225.4798817153387
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 553,
+    "pe": 548,
+    "inc": 53,
+    "raan": 70.5,
+    "period": 96,
+    "dv": 326,
+    "apAltM": 552859.5336843962,
+    "peAltM": 547670.7821989525,
+    "apJudgedM": 552859.5336843962,
+    "peJudgedM": 547670.7821989525,
+    "incJudgedRad": 0.9250543912739886,
+    "raanJudgedRad": 1.2299655676005692
+   },
+   "special": [],
+   "events": 15,
+   "ms": [
+    399.3911240000016
+   ],
+   "medianMs": 399.3911240000016
+  },
+  "lesson:R1 solved": {
+   "status": "orbit",
+   "t": 3197.848605260867,
+   "pe": 590959.5484863911,
+   "ap": 610631.2519093314,
+   "physPe": 589489.5010921732,
+   "physAp": 604961.5356344702,
+   "i": 97.76822824291115,
+   "raan": 150.67719355831144,
+   "propLeft": 646.6377934637991,
+   "dvLeft": 930.5096024175976,
+   "maxQ": 44101.04361749456,
+   "maxQt": 40.90000000000029,
+   "cutoffs": [
+    [
+     "evt.meco",
+     134.82121446391307
+    ],
+    [
+     "evt.seco",
+     338.76239475305397
+    ],
+    [
+     "evt.parkingOrbit",
+     338.76239475305397
+    ],
+    [
+     "evt.burnComplete",
+     3196.598605260867
+    ],
+    [
+     "evt.targetOrbit",
+     3197.848605260867
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 605,
+    "pe": 589,
+    "inc": 97.77,
+    "raan": 150.7,
+    "period": 97,
+    "dv": 931,
+    "apAltM": 604961.1595231909,
+    "peAltM": 589489.4242168684,
+    "apJudgedM": 604961.1595231909,
+    "peJudgedM": 589489.4242168684,
+    "incJudgedRad": 1.70637748668011,
+    "raanJudgedRad": 2.6298131352573253
+   },
+   "special": [],
+   "events": 20,
+   "ms": [
+    404.3076600000022
+   ],
+   "medianMs": 404.3076600000022
+  },
+  "lesson:R1 wrong": {
+   "status": "orbit",
+   "t": 3197.8488774848342,
+   "pe": 590960.223743449,
+   "ap": 610631.3730400549,
+   "physPe": 589490.1194732981,
+   "physAp": 604961.5684648026,
+   "i": 97.7682282613366,
+   "raan": 123.08060572077459,
+   "propLeft": 646.6377954442829,
+   "dvLeft": 930.5096048792072,
+   "maxQ": 44101.04361741025,
+   "maxQt": 40.90000000000029,
+   "cutoffs": [
+    [
+     "evt.meco",
+     134.82121446391275
+    ],
+    [
+     "evt.seco",
+     338.7623947530536
+    ],
+    [
+     "evt.parkingOrbit",
+     338.7623947530536
+    ],
+    [
+     "evt.burnComplete",
+     3196.5988774848342
+    ],
+    [
+     "evt.offTargetOrbit",
+     3197.8488774848342
+    ]
+   ],
+   "target": {
+    "key": "evt.offTargetOrbit",
+    "ap": 605,
+    "pe": 589,
+    "inc": 97.77,
+    "raan": 123.1,
+    "period": 97,
+    "dv": 931,
+    "apAltM": 604961.1923540412,
+    "peAltM": 589490.0425936161,
+    "apJudgedM": 604961.1923540412,
+    "peJudgedM": 589490.0425936161,
+    "incJudgedRad": 1.7063774870016948,
+    "raanJudgedRad": 2.148161815176485
+   },
+   "special": [
+    [
+     "evt.offTargetOrbit",
+     3197.8488774848342,
+     {
+      "ap": 605,
+      "pe": 589,
+      "inc": 97.77,
+      "raan": 123.1,
+      "period": 97,
+      "dv": 931,
+      "apAltM": 604961.1923540412,
+      "peAltM": 589490.0425936161,
+      "apJudgedM": 604961.1923540412,
+      "peJudgedM": 589490.0425936161,
+      "incJudgedRad": 1.7063774870016948,
+      "raanJudgedRad": 2.148161815176485
+     }
+    ]
+   ],
+   "events": 20,
+   "ms": [
+    409.5871049999987
+   ],
+   "medianMs": 409.5871049999987
+  },
+  "lesson:R2": {
+   "status": "orbit",
+   "t": 550.9119916740119,
+   "pe": 252096.99297216162,
+   "ap": 35804313.031549975,
+   "physPe": 252092.9594110744,
+   "physAp": 35725763.15703948,
+   "i": 28.613734183011317,
+   "raan": 357.00990376971055,
+   "propLeft": 2618.4412887799595,
+   "dvLeft": 921.199030483319,
+   "maxQ": 22280.184618161533,
+   "maxQt": 48.900000000000404,
+   "cutoffs": [
+    [
+     "evt.meco",
+     157.85690095797463
+    ],
+    [
+     "evt.seco",
+     501.29851083904634
+    ],
+    [
+     "evt.parkingOrbit",
+     501.29851083904634
+    ],
+    [
+     "evt.burnComplete",
+     549.6619916740119
+    ],
+    [
+     "evt.targetOrbit",
+     550.9119916740119
+    ]
+   ],
+   "target": {
+    "key": "evt.targetOrbit",
+    "ap": 35726,
+    "pe": 252,
+    "inc": 28.61,
+    "raan": 357,
+    "period": 632,
+    "dv": 921,
+    "apAltM": 35725739.33492933,
+    "peAltM": 252092.85539637972,
+    "apJudgedM": 35725739.33492933,
+    "peJudgedM": 252092.85539637972,
+    "incJudgedRad": 0.4994038727839972,
+    "raanJudgedRad": 6.230998283009565
+   },
+   "special": [],
+   "events": 15,
+   "ms": [
+    301.52642299999934
+   ],
+   "medianMs": 301.52642299999934
+  },
+  "apollo11": {
+   "failed": "",
+   "tli": 9856.2,
+   "entry": 702185.8691159687,
+   "entryParams": {
+    "v": 11032,
+    "fpa": -6.48
+   },
+   "endState": [
+    702185.8691159687,
+    6480971.297544354,
+    338831.25239950337,
+    -363808.11110547907,
+    -1285.688930820824,
+    8346.348634669992,
+    7098.614853105709
+   ],
+   "events": [
+    [
+     "evt.ignition",
+     -2.50000000000002
+    ],
+    [
+     "evt.liftoff",
+     -1.8790524691780774e-14
+    ],
+    [
+     "evt.maxQ",
+     75.79999999999994
+    ],
+    [
+     "evt.ceco",
+     135.19999999999996
+    ],
+    [
+     "evt.meco",
+     161.47177507585323
+    ],
+    [
+     "evt.stageSep",
+     162.14177507585322
+    ],
+    [
+     "evt.ignition",
+     165.5617750758532
+    ],
+    [
+     "evt.interstageSep",
+     192.14177507585322
+    ],
+    [
+     "evt.towerJettison",
+     197.7417750758532
+    ],
+    [
+     "evt.ceco",
+     460.4617750758532
+    ],
+    [
+     "evt.stageImpact",
+     492.7117750758532
+    ],
+    [
+     "evt.mixtureShift",
+     497.88177507585317
+    ],
+    [
+     "evt.stageCutoff",
+     548.1589134337628
+    ],
+    [
+     "evt.stageSep",
+     548.9389134337628
+    ],
+    [
+     "evt.ignition",
+     552.1389134337628
+    ],
+    [
+     "evt.seco",
+     700.7789134337281
+    ],
+    [
+     "evt.parkingOrbit",
+     700.7789134337281
+    ],
+    [
+     "evt.targetOrbit",
+     700.7789134337281
+    ],
+    [
+     "evt.stageImpact",
+     1192.0289134337281
+    ],
+    [
+     "evt.ignition",
+     9856.2
+    ],
+    [
+     "evt.mixtureShift",
+     9976.7
+    ],
+    [
+     "evt.tli",
+     10204.259161560854
+    ],
+    [
+     "evt.slaPanels",
+     11723
+    ],
+    [
+     "evt.csmSeparation",
+     11824.6
+    ],
+    [
+     "evt.csmDocked",
+     12243.1
+    ],
+    [
+     "evt.payloadSep",
+     15419.1
+    ],
+    [
+     "evt.lmExtraction",
+     15419.1
+    ],
+    [
+     "evt.evasive",
+     16801.72
+    ],
+    [
+     "evt.spsCutoff",
+     16804.522138142966
+    ],
+    [
+     "evt.mcc",
+     96298.64
+    ],
+    [
+     "evt.spsCutoff",
+     96300.54531647114
+    ],
+    [
+     "evt.lunarSoi",
+     222025.8249323032
+    ],
+    [
+     "evt.loi",
+     272990.37
+    ],
+    [
+     "evt.lunarOrbit",
+     273352.2172459357
+    ],
+    [
+     "evt.circularize",
+     288696.75
+    ],
+    [
+     "evt.lunarOrbit",
+     288711.501849202
+    ],
+    [
+     "evt.undocking",
+     360720
+    ],
+    [
+     "evt.separationBurn",
+     362392.9
+    ],
+    [
+     "evt.doi",
+     365774
+    ],
+    [
+     "evt.lunarOrbit",
+     365805.0000000018
+    ],
+    [
+     "evt.pdi",
+     369139.5059949688
+    ],
+    [
+     "evt.throttleRecovery",
+     369513.5059949906
+    ],
+    [
+     "evt.highGate",
+     369646.70599499834
+    ],
+    [
+     "evt.lowGate",
+     369756.55599499645
+    ],
+    [
+     "evt.lunarLanding",
+     369895.80599496403
+    ],
+    [
+     "evt.lmEngineOff",
+     369897.35599496367
+    ],
+    [
+     "evt.lunarLiftoff",
+     447677.4262933899
+    ],
+    [
+     "evt.lmInsertion",
+     448117.7125616583
+    ],
+    [
+     "evt.csi",
+     451175
+    ],
+    [
+     "evt.cdh",
+     454669.6
+    ],
+    [
+     "evt.tpi",
+     457142.0891128322
+    ],
+    [
+     "evt.lmMcc",
+     458021.0891128322
+    ],
+    [
+     "evt.lmMcc",
+     458921.0891128322
+    ],
+    [
+     "evt.braking",
+     459519.0991128322
+    ],
+    [
+     "evt.stationkeeping",
+     460195.0991128322
+    ],
+    [
+     "evt.lmDocked",
+     461000.0991128322
+    ],
+    [
+     "evt.lmJettison",
+     468571.2
+    ],
+    [
+     "evt.asSeparation",
+     469801
+    ],
+    [
+     "evt.tei",
+     487422.3
+    ],
+    [
+     "evt.transearth",
+     487575.3915325423
+    ],
+    [
+     "evt.transearthMcc",
+     541797.4
+    ],
+    [
+     "evt.spsCutoff",
+     541798.1406901369
+    ],
+    [
+     "evt.cmSmSeparation",
+     701352.7
+    ],
+    [
+     "evt.entryInterface",
+     702185.8691159687
+    ]
+   ],
+   "ms": [
+    14395.622898000001
+   ],
+   "medianMs": 14395.622898000001
+  }
+ }
+}

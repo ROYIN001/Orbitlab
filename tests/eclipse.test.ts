@@ -28,7 +28,8 @@ import { orbitFacts, stateAt, type Orbit } from '../src/orbit/kepler';
 import { inSunlight } from '../src/orbit/passes';
 import { GEO_RADIUS } from '../src/orbit/applications';
 import { sunPosition } from '../src/physics/ephemeris-series';
-import { julianDate, planeNormal, sunDirectionEci, sunRightAscension } from '../src/physics/orbital';
+import { julianDate, planeNormal } from '../src/physics/orbital';
+import { sunDirectionEci, sunRightAscension } from './fixtures/astro/wl/legacy/orbital';
 import { DEG, R_EARTH } from '../src/physics/constants';
 import { cross, dot, v3 } from '../src/physics/vec3';
 

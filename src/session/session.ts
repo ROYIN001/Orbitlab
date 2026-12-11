@@ -58,6 +58,21 @@ export interface FlightSession {
 /** Wall-clock budget of one fast-forward chunk on the main thread, ms. */
 const INLINE_FAST_FORWARD_MS = 30;
 
+let flightDataLoad: Promise<void> | null = null;
+let flightDataLoaded = false;
+
+/**
+ * The flight's data (src/physics/flight-data.ts, plan S20-WL group (a)) for a flight on the main thread: a lazy chunk
+ * the page loads only when it flies here (the worker has it by its own static import), never in its start load. A
+ * load that fails resolves too, and the flight then flies the table's data and records it.
+ */
+export function loadFlightData(): Promise<void> {
+  flightDataLoad ??= import('../physics/flight-data').then(() => { flightDataLoaded = true; }, () => { flightDataLoaded = true; });
+  return flightDataLoad;
+}
+/** Whether `loadFlightData` has finished, so that an `InlineSession` made now flies the flight's data. */
+export const flightDataReady = (): boolean => flightDataLoaded;
+
 export class InlineSession implements FlightSession {
   readonly kind = 'inline' as const;
   readonly sim: Simulation;

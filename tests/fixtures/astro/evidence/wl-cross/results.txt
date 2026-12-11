@@ -1,0 +1,238 @@
+W-L cross-checks: results of the runs of 2026-12-11 (docs/development/reports/W-L-report.md, "Task 3, Then, item 3").
+base = ef375870; head = 9be77e03; plumb = the head with kick-plumb.diff.txt applied and WL_KICK=plumb (a scratch experiment, not in the code).
+
+== 1. The six-DOF hash file (tests/heavy/sixdof-fingerprint.test.ts) at the head, once: the 21 hashes
+  soyuz21a/leo/50          flown 26a3c3cf81999b50  pinned f8fa995d2de674a4
+  soyuz21b/leo/50          flown 0778a4d2066f1f0c  pinned 6f67c4ea034ec61e
+  protonm/leo/50           flown bd88f1dfbea03392  pinned 336045ed763a8b3e
+  angaraa5/leo/50          flown 113a7ada4ce67c9d  pinned 4d4263d76a86d994
+  falcon9/leo/50           flown 10584cf201bf8e71  pinned 4e7814725cdd4e3b
+  falconheavy/leo/50       flown 707f40201022ac23  pinned d54a7e829a77ee6a
+  atlasv551/leo/50         flown e25c68c2342362db  pinned 24fc1e3c19a18c03
+  vulcan/leo/50            flown dce4f12f291e1660  pinned 1b2c16f43de54bb5
+  ariane64/leo/50          flown 1b5373db61c916dd  pinned e521b86e4a051606
+  vegac/leo/50             flown f282d9a5e3c204ce  pinned 0722edddb57aba60
+  longmarch2d/leo/50       flown 2e22ad775feef3a0  pinned 5af7969a7628260f
+  longmarch3be/leo/50      flown 788bef4765c935cb  pinned 14358272e7fd7e78
+  h2a202/leo/50            flown e6b99a6f60d0768e  pinned e731ac41a0d095dc
+  longmarch5/leo/50        flown fd3967fcd325e392  pinned ae476b10f10daca4
+  h3/leo/50                flown 30c9e459fe199cd1  pinned 880630716ae91a1c
+  pslvxl/leo/50            flown 82b574666fc27305  pinned 91ecd642a27e2a54
+  electron/leo/50          flown 545e08e8ca40c63e  pinned 243da45d37772709
+  starship/leo/50          flown 805e5612cdcc3d36  pinned a862fc906a084284
+  sputnik8k71ps/leo/50     flown 94730edfb5b4900e  pinned 6024ac904f0a2720
+  vostok8k72k/leo/50       flown bc22d4691a861e11  pinned ffbd505b985e9895
+  saturnv/leo/50           flown 7a6d24a69956745a  pinned f21081ad198eff52
+
+== 2. The 21 flights' first 160 s (sixdof-160s.test.ts.txt): head against base
+  flight | status before -> after | events same keys | largest event-time move s | at T+160: d altitude m, d speed m/s, d radial speed m/s, d tilt deg, d mass kg | peak q before -> after kPa (t)
+  soyuz21a/leo/50 | ascent -> ascent | same | 0.150 | -559.97 -0.49 -9.79 +0.09 +0.00 | 37.48 (61.2) -> 37.52 (61.3)
+  soyuz21b/leo/50 | ascent -> ascent | same | 0.190 | -1313.76 +6.46 -19.19 +0.09 +0.00 | 34.72 (63.3) -> 34.89 (63.4)
+  protonm/leo/50 | ascent -> ascent | same | 0.110 | -354.66 +3.25 +2.58 -1.67 +0.00 | 38.42 (54.6) -> 38.43 (54.7)
+  angaraa5/leo/50 | ascent -> ascent | DIFFERENT | nan | -4850.92 +32.61 -149.00 +3.41 +4.42 | 26.53 (92.2) -> 28.19 (93.8)
+      base: ignition@-2.5 liftoff@0.01 aeroEnvelopeExceeded@0.01 maxQ@92.17
+      head: ignition@-2.5 liftoff@0 aeroEnvelopeExceeded@0 nozzleSeparation@17.5 maxQ@93.83
+  falcon9/leo/50 | ascent -> ascent | same | 0.140 | -65.65 -4.37 +4.61 -0.27 +0.00 | 22.67 (55.7) -> 22.36 (55.6)
+  falconheavy/leo/50 | ascent -> ascent | same | 0.620 | -269.91 +6.98 +6.45 -0.23 -1339.64 | 23.16 (47.6) -> 22.71 (47.0)
+  atlasv551/leo/50 | ascent -> ascent | same | 1.110 | +22.19 -0.45 +9.51 -2.29 +45.12 | 39.01 (43.2) -> 38.69 (43.0)
+  vulcan/leo/50 | ascent -> ascent | same | 0.780 | +352.29 +3.10 +0.77 +0.01 -154.40 | 25.37 (46.7) -> 25.33 (45.9)
+  ariane64/leo/50 | ascent -> ascent | same | 0.840 | +854.92 +7.47 +1.04 +0.24 +0.25 | 47.78 (39.7) -> 48.31 (38.9)
+  vegac/leo/50 | ascent -> ascent | same | 0.940 | +1175.32 +1.95 -1.02 +0.37 +0.00 | 43.12 (42.3) -> 43.64 (41.4)
+  longmarch2d/leo/50 | ascent -> ascent | same | 0.150 | +126.82 +14.93 +44.24 -1.71 +0.00 | 27.66 (64.2) -> 27.60 (64.3)
+  longmarch3be/leo/50 | ascent -> ascent | same | 0.070 | -148.87 +0.54 +1.39 -0.20 +0.00 | 25.93 (59.0) -> 25.90 (59.1)
+  h2a202/leo/50 | ascent -> ascent | same | 0.300 | +378.89 +1.82 +4.70 -0.43 +0.09 | 39.48 (46.5) -> 39.52 (46.2)
+  longmarch5/leo/50 | ascent -> ascent | same | 0.050 | -286.20 +3.21 -4.79 -0.14 +0.00 | 29.38 (72.1) -> 29.37 (72.0)
+  h3/leo/50 | ascent -> ascent | same | 0.640 | +318.79 +2.89 +4.02 -0.40 +0.00 | 31.36 (53.8) -> 31.31 (53.2)
+  pslvxl/leo/50 | ascent -> ascent | same | 1.040 | +1195.46 +13.17 -2.38 +0.11 +0.00 | 63.74 (39.1) -> 64.29 (38.3)
+  electron/leo/50 | ascent -> ascent | same | 0.150 | +128.91 -1.08 +10.04 -3.68 +0.03 | 40.00 (50.7) -> 39.95 (50.9)
+  starship/leo/50 | ascent -> ascent | same | 2.690 | +1933.65 -10.74 +4.46 -0.10 +483.03 | 26.11 (52.3) -> 26.15 (49.6)
+  sputnik8k71ps/leo/50 | ascent -> ascent | same | 0.440 | +892.55 +35.70 +77.78 -4.86 +0.00 | 42.59 (55.1) -> 42.67 (55.2)
+  vostok8k72k/leo/50 | ascent -> ascent | same | 0.120 | -827.42 +13.73 -3.22 -1.79 +0.00 | 39.74 (57.8) -> 39.78 (57.9)
+  saturnv/leo/50 | ascent -> ascent | same | 0.130 | -1070.55 +21.86 -26.93 -0.42 +0.00 | 28.20 (77.7) -> 28.19 (77.8)
+  
+  T+60 alt: median |d| 63.918, largest +726.411 (pslvxl/leo/50)
+  T+60 mass: median |d| 0.000, largest +9067.246 (starship/leo/50)
+  T+60 radial: median |d| 3.073, largest +16.958 (pslvxl/leo/50)
+  T+60 speed: median |d| 1.313, largest +14.296 (pslvxl/leo/50)
+  T+60 tilt: median |d| 0.163, largest -1.077 (starship/leo/50)
+  T+120 alt: median |d| 311.891, largest +1614.692 (starship/leo/50)
+  T+120 mass: median |d| 0.000, largest +2957.765 (starship/leo/50)
+  T+120 radial: median |d| 4.574, largest -42.356 (angaraa5/leo/50)
+  T+120 speed: median |d| 2.626, largest +11.186 (pslvxl/leo/50)
+  T+120 tilt: median |d| 0.557, largest +4.264 (angaraa5/leo/50)
+  T+160 alt: median |d| 378.886, largest -4850.921 (angaraa5/leo/50)
+  T+160 mass: median |d| 0.000, largest -1339.641 (falconheavy/leo/50)
+  T+160 radial: median |d| 4.702, largest -148.996 (angaraa5/leo/50)
+  T+160 speed: median |d| 4.375, largest +35.700 (sputnik8k71ps/leo/50)
+  T+160 tilt: median |d| 0.367, largest -4.856 (sputnik8k71ps/leo/50)
+
+== 3. The same, plumb against head
+  flight | status before -> after | events same keys | largest event-time move s | at T+160: d altitude m, d speed m/s, d radial speed m/s, d tilt deg, d mass kg | peak q before -> after kPa (t)
+  soyuz21a/leo/50 | ascent -> ascent | same | 0.000 | +0.00 +0.00 +0.00 +0.00 +0.00 | 37.52 (61.3) -> 37.52 (61.3)
+  soyuz21b/leo/50 | ascent -> ascent | same | 0.000 | +0.00 +0.00 +0.00 +0.00 +0.00 | 34.89 (63.4) -> 34.89 (63.4)
+  protonm/leo/50 | ascent -> ascent | same | 0.000 | -30.43 +1.00 -0.27 -0.04 +0.00 | 38.43 (54.7) -> 38.43 (54.7)
+  angaraa5/leo/50 | ascent -> ascent | same | 0.010 | +11.05 -0.37 +0.33 -0.03 +0.00 | 28.19 (93.8) -> 28.18 (93.8)
+  falcon9/leo/50 | ascent -> ascent | same | 0.020 | -49.54 +0.80 -1.14 -0.02 +0.00 | 22.36 (55.6) -> 22.36 (55.6)
+  falconheavy/leo/50 | ascent -> ascent | same | 0.040 | +79.89 -1.42 +0.67 +0.01 -10.05 | 22.71 (47.0) -> 22.71 (47.0)
+  atlasv551/leo/50 | ascent -> ascent | same | 0.120 | -9.37 +0.19 -0.16 -0.00 +0.00 | 38.69 (43.0) -> 38.69 (43.0)
+  vulcan/leo/50 | ascent -> ascent | same | 0.040 | -16.15 +0.60 -0.25 -0.00 +0.00 | 25.33 (45.9) -> 25.33 (45.9)
+  ariane64/leo/50 | ascent -> ascent | same | 0.000 | -0.25 +0.01 -0.00 -0.00 +0.60 | 48.31 (38.9) -> 48.31 (38.9)
+  vegac/leo/50 | ascent -> ascent | same | 0.000 | -0.25 +0.01 -0.00 -0.00 +0.00 | 43.64 (41.4) -> 43.64 (41.4)
+  longmarch2d/leo/50 | ascent -> ascent | same | 0.000 | +13.27 -0.13 +0.03 +0.03 +0.00 | 27.60 (64.3) -> 27.60 (64.3)
+  longmarch3be/leo/50 | ascent -> ascent | same | 0.000 | +7.88 +0.09 +0.08 +0.00 +0.00 | 25.90 (59.1) -> 25.90 (59.1)
+  h2a202/leo/50 | ascent -> ascent | same | 0.010 | +9.70 -0.15 +0.07 +0.00 -0.37 | 39.52 (46.2) -> 39.52 (46.2)
+  longmarch5/leo/50 | ascent -> ascent | same | 0.020 | +29.21 -0.35 +0.41 +0.00 +0.00 | 29.37 (72.0) -> 29.36 (72.0)
+  h3/leo/50 | ascent -> ascent | same | 0.050 | +8.16 -0.07 +0.12 +0.00 +0.00 | 31.31 (53.2) -> 31.31 (53.2)
+  pslvxl/leo/50 | ascent -> ascent | same | 0.000 | -0.20 +0.01 -0.01 -0.00 +0.00 | 64.29 (38.3) -> 64.29 (38.3)
+  electron/leo/50 | ascent -> ascent | same | 0.000 | -35.35 +0.75 -0.40 -0.09 -0.01 | 39.95 (50.9) -> 39.95 (50.9)
+  starship/leo/50 | ascent -> ascent | same | 0.040 | +38.28 -1.15 -0.09 -0.00 +0.49 | 26.15 (49.6) -> 26.16 (49.6)
+  sputnik8k71ps/leo/50 | ascent -> ascent | same | 0.080 | -83.41 +3.96 -0.01 -0.13 +0.00 | 42.67 (55.2) -> 42.67 (55.2)
+  vostok8k72k/leo/50 | ascent -> ascent | same | 0.160 | -191.45 +4.95 -2.93 -0.12 +0.00 | 39.78 (57.9) -> 39.78 (57.9)
+  saturnv/leo/50 | ascent -> ascent | same | 0.000 | +57.70 -0.60 +0.97 +0.01 +0.00 | 28.19 (77.8) -> 28.18 (77.8)
+  
+  T+60 alt: median |d| 0.185, largest +1.069 (starship/leo/50)
+  T+60 mass: median |d| 0.000, largest -48.488 (starship/leo/50)
+  T+60 radial: median |d| 0.001, largest +0.053 (falconheavy/leo/50)
+  T+60 speed: median |d| 0.122, largest -1.015 (vostok8k72k/leo/50)
+  T+60 tilt: median |d| 0.000, largest -0.033 (falconheavy/leo/50)
+  T+120 alt: median |d| 4.141, largest -46.009 (vostok8k72k/leo/50)
+  T+120 mass: median |d| 0.000, largest -48.488 (starship/leo/50)
+  T+120 radial: median |d| 0.185, largest -4.316 (vostok8k72k/leo/50)
+  T+120 speed: median |d| 0.184, largest -0.946 (vostok8k72k/leo/50)
+  T+120 tilt: median |d| 0.013, largest +0.265 (vostok8k72k/leo/50)
+  T+160 alt: median |d| 13.270, largest -191.446 (vostok8k72k/leo/50)
+  T+160 mass: median |d| 0.000, largest -10.052 (falconheavy/leo/50)
+  T+160 radial: median |d| 0.117, largest -2.925 (vostok8k72k/leo/50)
+  T+160 speed: median |d| 0.347, largest +4.955 (vostok8k72k/leo/50)
+  T+160 tilt: median |d| 0.005, largest -0.130 (sputnik8k71ps/leo/50)
+
+== 4. Point mass against six-DOF (models.test.ts.txt): six-DOF minus point mass at three marks
+  base  falcon9/leo/50   T+60  |dr|      842 m (radial      -55, along     +840, across      -21)  |dv|   41.7 m/s (radial    -8.9, along   +40.7, across    -0.6)  planes  0.071 deg apart
+  base  falcon9/leo/50   T+120 |dr|     4777 m (radial    -1084, along    +4646, across     +236)  |dv|   84.4 m/s (radial   +81.7, along   +21.0, across    -2.3)  planes  0.102 deg apart
+  base  falcon9/leo/50   T+160 |dr|     7157 m (radial    +5954, along    +3966, across     -196)  |dv|  174.2 m/s (radial  +173.9, along    +4.0, across   -10.0)  planes  0.203 deg apart
+  base  ariane64/gto/50  T+60  |dr|      179 m (radial      +15, along     -178, across       -6)  |dv|   11.8 m/s (radial    +1.3, along   -11.8, across    -0.3)  planes  0.032 deg apart
+  base  ariane64/gto/50  T+120 |dr|    11525 m (radial    +9009, along    -7187, across      -74)  |dv|  376.7 m/s (radial  +310.8, along  -212.9, across    -1.6)  planes  0.050 deg apart
+  base  ariane64/gto/50  T+160 |dr|    26192 m (radial   +20857, along   -15842, across     -110)  |dv|  338.1 m/s (radial  +273.0, along  -199.4, across    -0.9)  planes  0.020 deg apart
+  base  vegac/sso/50     T+60  |dr|      176 m (radial      +13, along      -24, across     -174)  |dv|   11.0 m/s (radial    +1.3, along    -1.5, across   -10.8)  planes  1.347 deg apart
+  base  vegac/sso/50     T+120 |dr|     5151 m (radial    +3444, along    -3482, across    -1597)  |dv|  143.7 m/s (radial  +100.0, along   -93.8, across   -43.0)  planes  2.277 deg apart
+  base  vegac/sso/50     T+160 |dr|     9500 m (radial    +5825, along    -7228, across    -2019)  |dv|   84.3 m/s (radial   +25.7, along   -77.8, across   -19.7)  planes  0.559 deg apart
+  head  falcon9/leo/50   T+60  |dr|      829 m (radial      -80, along     +822, across      +76)  |dv|   41.0 m/s (radial   -11.4, along   +39.1, across    +4.4)  planes  0.495 deg apart
+  head  falcon9/leo/50   T+120 |dr|     4779 m (radial    -1103, along    +4266, across    +1849)  |dv|  125.6 m/s (radial   +82.1, along    +9.7, across   +94.6)  planes  4.111 deg apart
+  head  falcon9/leo/50   T+160 |dr|    11733 m (radial    +5863, along    +2837, across    +9760)  |dv|  350.4 m/s (radial  +173.0, along   -19.0, across  +304.1)  planes  6.220 deg apart
+  head  ariane64/gto/50  T+60  |dr|      166 m (radial      +36, along     -162, across       -1)  |dv|   11.1 m/s (radial    +2.0, along   -10.9, across    -0.1)  planes  0.007 deg apart
+  head  ariane64/gto/50  T+120 |dr|    11717 m (radial    +9229, along    -7218, across      -37)  |dv|  376.9 m/s (radial  +311.4, along  -212.3, across    -1.1)  planes  0.034 deg apart
+  head  ariane64/gto/50  T+160 |dr|    26407 m (radial   +21113, along   -15861, across      -55)  |dv|  338.8 m/s (radial  +274.1, along  -199.1, across    -0.6)  planes  0.013 deg apart
+  head  vegac/sso/50     T+60  |dr|      156 m (radial      +82, along      -14, across     -132)  |dv|    9.3 m/s (radial    +2.7, along    -1.0, across    -8.9)  planes  1.108 deg apart
+  head  vegac/sso/50     T+120 |dr|     5231 m (radial    +3704, along    -3344, across    -1569)  |dv|  142.9 m/s (radial  +101.3, along   -91.5, across   -42.3)  planes  2.228 deg apart
+  head  vegac/sso/50     T+160 |dr|     9493 m (radial    +6116, along    -6978, across    -2005)  |dv|   81.3 m/s (radial   +25.7, along   -74.6, across   -19.4)  planes  0.548 deg apart
+  plumb falcon9/leo/50   T+60  |dr|      829 m (radial      -81, along     +825, across      +39)  |dv|   41.0 m/s (radial   -11.4, along   +39.3, across    +1.7)  planes  0.188 deg apart
+  plumb falcon9/leo/50   T+120 |dr|     4539 m (radial    -1123, along    +4397, across      -96)  |dv|   82.5 m/s (radial   +81.1, along   +14.9, across    -4.3)  planes  0.188 deg apart
+  plumb falcon9/leo/50   T+160 |dr|     6769 m (radial    +5793, along    +3489, across     -307)  |dv|  171.9 m/s (radial  +171.9, along    -0.0, across    -2.9)  planes  0.060 deg apart
+  plumb ariane64/gto/50  T+60  |dr|      166 m (radial      +36, along     -162, across       -2)  |dv|   11.1 m/s (radial    +2.0, along   -10.9, across    -0.1)  planes  0.012 deg apart
+  plumb ariane64/gto/50  T+120 |dr|    11717 m (radial    +9229, along    -7218, across      -23)  |dv|  376.9 m/s (radial  +311.4, along  -212.3, across    -0.6)  planes  0.019 deg apart
+  plumb ariane64/gto/50  T+160 |dr|    26407 m (radial   +21113, along   -15862, across      -29)  |dv|  338.8 m/s (radial  +274.1, along  -199.1, across    -0.3)  planes  0.007 deg apart
+  plumb vegac/sso/50     T+60  |dr|      156 m (radial      +82, along      -14, across     -132)  |dv|    9.3 m/s (radial    +2.7, along    -1.0, across    -8.9)  planes  1.108 deg apart
+  plumb vegac/sso/50     T+120 |dr|     5231 m (radial    +3704, along    -3343, across    -1571)  |dv|  143.0 m/s (radial  +101.4, along   -91.5, across   -42.4)  planes  2.233 deg apart
+  plumb vegac/sso/50     T+160 |dr|     9495 m (radial    +6117, along    -6978, across    -2010)  |dv|   81.3 m/s (radial   +25.7, along   -74.6, across   -19.4)  planes  0.550 deg apart
+
+== 5. The heading flown against the plan (heading.test.ts.txt): Earth-relative heading at T+90 s minus the plan's azimuthRotating, deg
+  row                    plan azimuth base -> head | kick pm/six | base: pm, six | head: pm, six | plumb: pm, six
+  angaraa5/leo/25           86.56 ->    83.03 |  3.1/8              |  +5.66  +4.73 |  +4.35  +2.20 |  +1.40  +1.05
+  angaraa5/leo/50           86.56 ->    83.03 |  3.1/8              |  +5.78  +4.84 |  +4.42  +2.23 |  +1.47  +1.08
+  ariane64/gto/50           89.23 ->    88.99 |    6/6              |  +0.09  +0.21 |  +0.06  +0.11 |  -0.07  -0.09
+  ariane64/leo/50           89.23 ->    89.00 |    6/6              |  +0.09  +0.21 |  +0.05  +0.10 |  -0.08  -0.10
+  atlasv551/leo/50          88.14 ->    86.17 |    6/8              |  +0.91  +1.37 |  +0.69  +0.71 |  -0.19  -0.10
+  electron/leo/50           92.27 ->    94.95 |    6/6              |  -2.91  -3.94 |  -1.47  -1.34 |  +0.00  +0.07
+  falcon9/leo/50            88.14 ->    86.17 |  1.5/3.5            | +10.36  +7.74 |  +6.38  +2.88 |  -0.62  +0.08
+  falconheavy/leo/50        88.14 ->    86.17 |  1.5/1.5            |  +7.70 +13.00 |  +6.40  +6.40 |  -0.96  -1.08
+  h2a202/leo/50             91.93 ->    94.03 |    4/4              |  +1.92  +2.99 |  +1.75  +1.80 |  +0.26  +0.20
+  h3/leo/50                 91.93 ->    94.03 |  1.5/1.5            |  +6.96 +10.61 |  +5.46  +5.20 |  +0.26  +0.16
+  longmarch2d/leo/50        92.34 ->    95.11 |  1.5/1.5            | +14.27 +22.82 |  +8.58  +8.48 |  +0.64  +0.51
+  longmarch3be/leo/50       94.18 ->    95.33 |    4/4              |  +4.38  +6.88 |  +3.14  +2.97 |  +0.81  +0.62
+  longmarch5/leo/50         88.48 ->    87.20 |  1.5/1.5            |  +9.90 +15.93 |  +5.09  +4.97 |  -0.06  -0.21
+  protonm/gto/50            62.22 ->    61.81 |    6/6              |  +1.36  +2.65 |  +0.85  +0.73 |  -0.60  -0.71
+  protonm/leo/50            62.22 ->    61.81 |    6/6              |  +1.50  +2.85 |  +0.93  +0.81 |  -0.56  -0.66
+  pslvxl/leo/50             91.26 ->    92.09 |  1.5/1.5            |  +0.55  +1.27 |  +0.58  +0.84 |  +0.13  +0.01
+  pslvxl/sso/50           -168.72 ->  -168.72 |  1.5/1.5            |  +7.32  +8.87 |  +7.29  +9.08 |  +7.37  +9.23
+  saturnv/leo/50            88.13 ->    86.17 |  1.5/1.5            | +16.88 +25.78 |  +7.38  +7.00 |  +0.57  +0.20
+  soyuz21a/leo/50           62.22 ->    61.81 |    3/6    programme |  +0.21  +0.21 |  +0.27  +0.19 |  +0.27  +0.19
+  soyuz21b/gto/50           62.22 ->    61.81 |  1.5/1.5  programme |  +0.20  +0.55 |  +0.26  +0.46 |  +0.26  +0.46
+  soyuz21b/leo/50           62.22 ->    61.81 |  1.5/1.5  programme |  +0.21  +0.47 |  +0.27  +0.40 |  +0.27  +0.40
+  sputnik8k71ps/leo/50      62.22 ->    61.81 |    3/5              |  +1.74  +3.09 |  +0.88  +1.05 |  -1.62  -0.80
+  starship/leo/50           88.23 ->    86.46 |  1.5/1.5            |  +9.03 +15.54 |  +6.00  +6.09 |  -0.80  -0.94
+  vegac/leo/50              89.23 ->    89.00 |    6/6              |  +0.09  +0.25 |  +0.05  +0.09 |  -0.10  -0.11
+  vegac/sso/50             350.00 ->   350.00 |    6/6              |  -6.77  -6.24 |  -6.91  -6.32 |  -6.88  -6.29
+  vostok8k72k/leo/50        62.22 ->    61.81 |    3/4              |  +2.76  +4.57 |  +1.46  +1.51 |  -1.54  -0.99
+  vulcan/leo/50             88.13 ->    86.17 |    3/3              |  +4.41  +7.20 |  +2.82  +2.71 |  -0.26  -0.34
+  the 22 rows that fly a kick (the two sso rows and Soyuz-2's three programme rows left out), |deviation|: median, largest
+    base point mass     3.64  16.88 (saturnv/leo/50)
+    base six-DOF        4.65  25.78 (saturnv/leo/50)
+    head point mass     2.28   8.58 (longmarch2d/leo/50)
+    head six-DOF        2.00   8.48 (longmarch2d/leo/50)
+    plumb point mass    0.57   1.62 (sputnik8k71ps/leo/50)
+    plumb six-DOF       0.28   1.08 (angaraa5/leo/50)
+
+== 6. The plumb-line kick over the fleet (scratch): the probe against the head's flights; the acceptance file; the two launchers' rows
+  probe: 27 rows, hashes the same 3; gate head 21, plumb 21; verdicts that change: []
+  dv left on the accepted rows, plumb minus head, m/s: saturnv/leo/50 -1.7, falcon9/leo/50 -1.6, falconheavy/leo/50 -1.5, starship/leo/50 -1.0, longmarch5/leo/50 -0.7, electron/leo/50 -0.4, vegac/sso/50 -0.0, pslvxl/leo/50 -0.0, soyuz21b/gto/50 +0.0, soyuz21b/leo/50 +0.0, vegac/leo/50 +0.0, ariane64/gto/50 +0.0, pslvxl/sso/50 +0.0, ariane64/leo/50 +0.1, h2a202/leo/50 +0.1, protonm/gto/50 +0.3, h3/leo/50 +0.3, longmarch3be/leo/50 +0.6, atlasv551/leo/50 +0.8, vulcan/leo/50 +2.0, angaraa5/leo/25 +34.1
+  physPe: median |d| 4.372 m, largest -921.669 m (starship/leo/50)
+  physAp: median |d| 28.6 m, largest +5585.7 m (sputnik8k71ps/leo/50)
+  i: median |d| 1.046e-05 deg, largest -0.00434668 deg (electron/leo/50)
+  raan: median |d| 0.1754 deg, largest +15.7928 deg (longmarch5/leo/50)
+  tests/fleet-defaults.test.ts with the plumb kick: 164 cases, 161 pass, 3 fail (the three of the list); the grid 131 of 131
+  h2a202 with pitchMax 35 and the plumb kick: 11 of 12 rows pass: fails h2a202/iss/90 (no evt.targetOrbit); dv left leo/25 3615, leo/50 2094.3, leo/90 325.9, iss/25 3499.5, iss/50 1953.2, iss/90 0, sso/25 4346.7, sso/50 3488.2, sso/90 2381.9, gto/25 2401.6, gto/50 1488.4, gto/90 347.2
+  h2a202 with pitchMax 36 and the plumb kick: 12 of 12 rows pass; dv left leo/25 3615, leo/50 2094.5, leo/90 300.8, iss/25 3499.4, iss/50 1955.4, iss/90 84.1, sso/25 4346.7, sso/50 3488.2, sso/90 2384.8, gto/25 2401, gto/50 1488.4, gto/90 348.8
+  angaraa5 with kickAngle 3.1 and the plumb kick: 5 of 5 rows pass; dv left leo/25 3492.4, sso/25 3060.2, gto/25 3372, gto/50 2636.9, gto/90 1687.6
+  angaraa5 with kickAngle 3.5 and the plumb kick: 4 of 5 rows pass: fails angaraa5/sso/25 (status failed; no evt.targetOrbit); dv left leo/25 3527, sso/25 5239.5, gto/25 3459, gto/50 2639, gto/90 1706.5
+
+== 7. Open loop (open-loop.test.ts.txt) at the head: the flight minus DOP853 on its own forces
+  A: the forces as the step holds them (the integration alone). B: the air asked at every evaluation (the integration and K2's hold). A-A2: A against the same at tolerances 100 times looser.
+  falcon9/iss/50: ends orbit at T+3149.8 s; reference from T+0.1 s; 3864 steps, 3864 integrator calls, 0 without a chain, 0 closures without a twin; DOP853 steps 3908 (71 rejected); longest coast 2633 s
+    T+60 s (first step at or after)      T+    60.0 ascent  A |dr| 2.934e-05 m |dv| 2.66e-06 m/s   B |dr| 2.934e-05 m |dv| 2.66e-06 m/s   A-A2 |dr| 3.3e-07 m
+    T+120 s (first step at or after)     T+   120.1 ascent  A |dr| 1.640e-04 m |dv| 2.22e-06 m/s   B |dr| 1.640e-04 m |dv| 2.22e-06 m/s   A-A2 |dr| 4.4e-06 m
+    evt.meco                             T+   156.8 ascent  A |dr| 2.472e-04 m |dv| 2.29e-06 m/s   B |dr| 2.472e-04 m |dv| 2.29e-06 m/s   A-A2 |dr| 8.2e-06 m
+    T+160 s (first step at or after)     T+   160.0 ascent  A |dr| 2.545e-04 m |dv| 2.29e-06 m/s   B |dr| 2.545e-04 m |dv| 2.29e-06 m/s   A-A2 |dr| 8.6e-06 m
+    T+300 s (first step at or after)     T+   300.0 ascent  A |dr| 5.837e-04 m |dv| 2.45e-06 m/s   B |dr| 6.740e-03 m |dv| 5.94e-05 m/s   A-A2 |dr| 2.2e-05 m
+    T+500 s (first step at or after)     T+   500.0 ascent  A |dr| 1.116e-03 m |dv| 2.92e-06 m/s   B |dr| 1.847e-02 m |dv| 5.79e-05 m/s   A-A2 |dr| 4.3e-05 m
+    evt.seco                             T+   514.2 coast   A |dr| 1.157e-03 m |dv| 2.96e-06 m/s   B |dr| 1.929e-02 m |dv| 5.78e-05 m/s   A-A2 |dr| 4.5e-05 m
+    evt.parkingOrbit                     T+   514.2 coast   A |dr| 1.157e-03 m |dv| 2.96e-06 m/s   B |dr| 1.929e-02 m |dv| 5.78e-05 m/s   A-A2 |dr| 4.5e-05 m
+    evt.burnComplete                     T+  3148.6 coast   A |dr| 2.687e-02 m |dv| 2.75e-05 m/s   B |dr| 6.674e-01 m |dv| 7.04e-04 m/s   A-A2 |dr| 5.8e-04 m
+    evt.targetOrbit                      T+  3149.8 orbit   A |dr| 2.689e-02 m |dv| 2.75e-05 m/s   B |dr| 6.679e-01 m |dv| 7.05e-04 m/s   A-A2 |dr| 5.8e-04 m
+    the flight's end                     T+  3149.8 orbit   A |dr| 2.689e-02 m |dv| 2.75e-05 m/s   B |dr| 6.679e-01 m |dv| 7.05e-04 m/s   A-A2 |dr| 5.8e-04 m
+  soyuz21a/iss/50: ends orbit at T+491.9 s; reference from T+0.1 s; 3387 steps, 3387 integrator calls, 0 without a chain, 0 closures without a twin; DOP853 steps 3451 (145 rejected); longest coast 1 s
+    T+60 s (first step at or after)      T+    60.0 ascent  A |dr| 1.386e-04 m |dv| 2.03e-05 m/s   B |dr| 1.386e-04 m |dv| 2.03e-05 m/s   A-A2 |dr| 6.6e-06 m
+    evt.boosterBurnout                   T+   117.5 ascent  A |dr| 7.613e-04 m |dv| 1.25e-05 m/s   B |dr| 7.613e-04 m |dv| 1.25e-05 m/s   A-A2 |dr| 1.1e-04 m
+    T+120 s (first step at or after)     T+   120.0 ascent  A |dr| 7.925e-04 m |dv| 1.25e-05 m/s   B |dr| 7.925e-04 m |dv| 1.25e-05 m/s   A-A2 |dr| 1.2e-04 m
+    T+160 s (first step at or after)     T+   160.0 ascent  A |dr| 1.294e-03 m |dv| 1.26e-05 m/s   B |dr| 1.285e-03 m |dv| 8.61e-06 m/s   A-A2 |dr| 2.0e-04 m
+    evt.meco                             T+   286.5 ascent  A |dr| 2.919e-03 m |dv| 1.32e-05 m/s   B |dr| 2.029e-03 m |dv| 1.50e-05 m/s   A-A2 |dr| 4.5e-04 m
+    T+300 s (first step at or after)     T+   300.1 ascent  A |dr| 3.099e-03 m |dv| 1.33e-05 m/s   B |dr| 2.189e-03 m |dv| 1.50e-05 m/s   A-A2 |dr| 4.8e-04 m
+    evt.seco                             T+   490.6 coast   A |dr| 5.807e-03 m |dv| 1.54e-05 m/s   B |dr| 4.769e-03 m |dv| 1.43e-05 m/s   A-A2 |dr| 8.9e-04 m
+    evt.parkingOrbit                     T+   490.6 coast   A |dr| 5.807e-03 m |dv| 1.54e-05 m/s   B |dr| 4.769e-03 m |dv| 1.43e-05 m/s   A-A2 |dr| 8.9e-04 m
+    evt.offTargetOrbit                   T+   491.9 orbit   A |dr| 5.826e-03 m |dv| 1.54e-05 m/s   B |dr| 4.787e-03 m |dv| 1.43e-05 m/s   A-A2 |dr| 8.9e-04 m
+    the flight's end                     T+   491.9 orbit   A |dr| 5.826e-03 m |dv| 1.54e-05 m/s   B |dr| 4.787e-03 m |dv| 1.43e-05 m/s   A-A2 |dr| 8.9e-04 m
+  ariane64/gto/50: ends orbit at T+7084.9 s; reference from T+0.2 s; 7016 steps, 7016 integrator calls, 0 without a chain, 0 closures without a twin; DOP853 steps 7083 (160 rejected); longest coast 6037 s
+    T+60 s (first step at or after)      T+    60.0 ascent  A |dr| 1.699e-04 m |dv| 6.96e-06 m/s   B |dr| 1.699e-04 m |dv| 6.96e-06 m/s   A-A2 |dr| 1.3e-05 m
+    T+120 s (first step at or after)     T+   120.1 ascent  A |dr| 5.641e-04 m |dv| 6.49e-06 m/s   B |dr| 5.641e-04 m |dv| 6.49e-06 m/s   A-A2 |dr| 4.6e-05 m
+    evt.boosterBurnout                   T+   135.4 ascent  A |dr| 6.610e-04 m |dv| 6.05e-06 m/s   B |dr| 6.232e-04 m |dv| 3.04e-05 m/s   A-A2 |dr| 5.4e-05 m
+    T+160 s (first step at or after)     T+   160.2 ascent  A |dr| 8.104e-04 m |dv| 6.10e-06 m/s   B |dr| 1.213e-03 m |dv| 5.69e-05 m/s   A-A2 |dr| 6.7e-05 m
+    T+300 s (first step at or after)     T+   300.0 ascent  A |dr| 1.691e-03 m |dv| 6.60e-06 m/s   B |dr| 9.174e-03 m |dv| 5.77e-05 m/s   A-A2 |dr| 1.5e-04 m
+    evt.meco                             T+   445.1 ascent  A |dr| 2.707e-03 m |dv| 7.47e-06 m/s   B |dr| 1.742e-02 m |dv| 5.63e-05 m/s   A-A2 |dr| 2.4e-04 m
+    T+500 s (first step at or after)     T+   500.1 ascent  A |dr| 3.129e-03 m |dv| 7.89e-06 m/s   B |dr| 2.050e-02 m |dv| 5.61e-05 m/s   A-A2 |dr| 2.7e-04 m
+    evt.seco                             T+   790.3 coast   A |dr| 5.802e-03 m |dv| 1.08e-05 m/s   B |dr| 3.710e-02 m |dv| 6.38e-05 m/s   A-A2 |dr| 5.2e-04 m
+    evt.parkingOrbit                     T+   790.3 coast   A |dr| 5.802e-03 m |dv| 1.08e-05 m/s   B |dr| 3.710e-02 m |dv| 6.38e-05 m/s   A-A2 |dr| 5.2e-04 m
+    evt.burnComplete                     T+  7083.7 coast   A |dr| 3.706e-02 m |dv| 4.56e-05 m/s   B |dr| 1.427e+00 m |dv| 1.64e-03 m/s   A-A2 |dr| 6.3e-03 m
+    evt.targetOrbit                      T+  7084.9 orbit   A |dr| 3.707e-02 m |dv| 4.56e-05 m/s   B |dr| 1.427e+00 m |dv| 1.64e-03 m/s   A-A2 |dr| 6.3e-03 m
+    the flight's end                     T+  7084.9 orbit   A |dr| 3.707e-02 m |dv| 4.56e-05 m/s   B |dr| 1.427e+00 m |dv| 1.64e-03 m/s   A-A2 |dr| 6.3e-03 m
+  vegac/sso/50: ends orbit at T+3197.8 s; reference from T+0.3 s; 3121 steps, 3121 integrator calls, 0 without a chain, 0 closures without a twin; DOP853 steps 3172 (98 rejected); longest coast 2738 s
+    T+60 s (first step at or after)      T+    60.0 ascent  A |dr| 1.010e-04 m |dv| 2.01e-06 m/s   B |dr| 1.010e-04 m |dv| 2.01e-06 m/s   A-A2 |dr| 1.3e-05 m
+    T+120 s (first step at or after)     T+   120.1 ascent  A |dr| 2.242e-04 m |dv| 2.10e-06 m/s   B |dr| 2.242e-04 m |dv| 2.10e-06 m/s   A-A2 |dr| 4.5e-05 m
+    evt.meco                             T+   134.8 ascent  A |dr| 2.553e-04 m |dv| 2.12e-06 m/s   B |dr| 2.553e-04 m |dv| 2.12e-06 m/s   A-A2 |dr| 5.3e-05 m
+    T+160 s (first step at or after)     T+   160.2 ascent  A |dr| 3.059e-04 m |dv| 1.98e-06 m/s   B |dr| 6.257e-04 m |dv| 3.56e-05 m/s   A-A2 |dr| 6.6e-05 m
+    evt.stageCutoff                      T+   228.8 ascent  A |dr| 4.437e-04 m |dv| 2.06e-06 m/s   B |dr| 3.552e-03 m |dv| 4.45e-05 m/s   A-A2 |dr| 1.0e-04 m
+    T+300 s (first step at or after)     T+   300.1 ascent  A |dr| 5.935e-04 m |dv| 2.16e-06 m/s   B |dr| 6.728e-03 m |dv| 4.46e-05 m/s   A-A2 |dr| 1.4e-04 m
+    evt.seco                             T+   338.8 coast   A |dr| 6.780e-04 m |dv| 2.23e-06 m/s   B |dr| 8.451e-03 m |dv| 4.46e-05 m/s   A-A2 |dr| 1.6e-04 m
+    evt.parkingOrbit                     T+   338.8 coast   A |dr| 6.780e-04 m |dv| 2.23e-06 m/s   B |dr| 8.451e-03 m |dv| 4.46e-05 m/s   A-A2 |dr| 1.6e-04 m
+    T+500 s (first step at or after)     T+   505.8 coast   A |dr| 1.065e-03 m |dv| 2.83e-06 m/s   B |dr| 1.626e-02 m |dv| 4.78e-05 m/s   A-A2 |dr| 2.6e-04 m
+    evt.burnComplete                     T+  3196.6 coast   A |dr| 2.122e-02 m |dv| 2.02e-05 m/s   B |dr| 6.047e-01 m |dv| 6.18e-04 m/s   A-A2 |dr| 2.8e-03 m
+    evt.targetOrbit                      T+  3197.8 orbit   A |dr| 2.123e-02 m |dv| 2.02e-05 m/s   B |dr| 6.051e-01 m |dv| 6.18e-04 m/s   A-A2 |dr| 2.8e-03 m
+    the flight's end                     T+  3197.8 orbit   A |dr| 2.123e-02 m |dv| 2.02e-05 m/s   B |dr| 6.051e-01 m |dv| 6.18e-04 m/s   A-A2 |dr| 2.8e-03 m

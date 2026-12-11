@@ -1,0 +1,474 @@
+/**
+ * EVIDENCE (W-L Task 3, "Then", item 2, the fix round): the recorder of
+ * tests/fixtures/rigid/allocation-bits.json, the case that holds the six-DOF's
+ * actuator allocation (`allocateEngineGimbals`, `allocateRcs` of
+ * src/physics/rigid/actuators.ts) bit for bit. Not a test of the suite: copy it
+ * into `tests/` of a tree at the base (as `tests/wl-allocation-record.test.ts`),
+ * run one part at a time, and remove it after use. Nothing under src/ is changed:
+ * the module's two exports are wrapped by a vitest module mock that calls the
+ * actual functions and records every argument and the whole returned value.
+ *
+ *   WL_PART=flight WL_CASE=falcon9/leo/50 WL_OUT=<dir>/falcon9.json \
+ *     npx vitest run tests/wl-allocation-record.test.ts --maxWorkers=1
+ *   (the same for vegac/sso/50 and ariane64/gto/50; a flight takes one to three minutes)
+ *   WL_PART=made WL_IN=<dir> WL_OUT=<dir>/made.json   npx vitest run ...   (made entries)
+ *   WL_PART=assemble WL_IN=<dir> WL_OUT=tests/fixtures/rigid/allocation-bits.json \
+ *     WL_EVEN=<n> WL_SAT=<n> npx vitest run ...                            (the fixture)
+ *
+ * A flight is flown as the probe flies it: flyCase(c, 'cubesats',
+ * { model: 'sixDof', wind: 'calm', seed: 20260919 }). Sample, per flight and function:
+ *  - "empty": the calls with no engine or no jet at all (a coast; a stage without
+ *    jets), an even stride sample of at most 16;
+ *  - "saturated": the other calls whose result has saturated === true, an even stride
+ *    sample over them (the stride doubles whenever more than WL_RAW_SAT are held);
+ *  - "even": the same over every other call (WL_RAW_EVEN held);
+ *  - "kind": the first call of every kind (see kindOf) not already held.
+ * The assemble part keeps every k-th of each stride sample so that at most
+ * WL_EVEN / WL_SAT / 2 (empty) are left per flight and function, and every "kind" entry.
+ *
+ * Every number is recorded as the 16 hex digits of its IEEE-754 bits (checked to
+ * come back bit for bit as it is written); a string as "s:" + the string; undefined
+ * as "u:". A thrown call is stored as { throws: { name, message } }. In the fixture
+ * the engine and jet specs are stored once, in its `engines` and `jets` tables (an
+ * entry's `specs` lists their indices), and an entry's other arguments and its result
+ * are packed, as are the specs (see the assemble part): an index into `shapes` (the
+ * structure, object keys sorted), the base64 of every number's 8 IEEE-754 bytes run
+ * together (checked to give back the recorded hex digits), and its strings and
+ * booleans in order.
+ */
+import { expect, it, vi } from 'vitest';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import type * as Actuators from '../src/physics/rigid/actuators';
+
+type Fn = 'gimbals' | 'rcs';
+interface Raw { fn: Fn; src: string; i: number; t?: number; why: string; args: unknown[]; out?: unknown; throws?: { name: string; message: string } }
+
+const dv = new DataView(new ArrayBuffer(8));
+const hex = (x: number) => { dv.setFloat64(0, x); return dv.getBigUint64(0).toString(16).padStart(16, '0'); };
+const unhex = (h: string) => { dv.setBigUint64(0, BigInt(`0x${h}`)); return dv.getFloat64(0); };
+let checked = 0;
+function enc(v: unknown): unknown {
+  if (typeof v === 'number') {
+    const h = hex(v);
+    // the encoding must give back every recorded double bit for bit (-0 and NaN among them)
+    if (hex(unhex(h)) !== h || !(Object.is(unhex(h), v) || (Number.isNaN(v) && Number.isNaN(unhex(h))))) throw new Error(`no round trip: ${h}`);
+    checked++;
+    return h;
+  }
+  if (typeof v === 'string') return `s:${v}`;
+  if (v === undefined) return 'u:';
+  if (typeof v === 'boolean' || v === null) return v;
+  if (Array.isArray(v)) return v.map(enc);
+  if (typeof v === 'object') return Object.fromEntries(Object.keys(v as object).map(k => [k, enc((v as Record<string, unknown>)[k])]));
+  throw new Error(`cannot encode ${typeof v}`);
+}
+
+// ---- the recorder, installed by the module mock -------------------------------------------------
+interface Bucket { n: number; stride: number; held: Raw[] }
+const state = {
+  on: false, src: '', t: 0, mutated: 0, rawEven: Number(process.env.WL_RAW_EVEN ?? 256), rawSat: Number(process.env.WL_RAW_SAT ?? 128),
+  calls: { gimbals: 0, rcs: 0 } as Record<Fn, number>,
+  satCalls: { gimbals: 0, rcs: 0 } as Record<Fn, number>,
+  buckets: {} as Record<string, Bucket>,
+  kinds: new Map<string, Raw>(),
+  kindCounts: new Map<string, number>(),
+};
+function bucket(name: string): Bucket { return (state.buckets[name] ??= { n: 0, stride: 1, held: [] }); }
+function offer(b: Bucket, cap: number, make: () => Raw) {
+  if (b.n++ % b.stride === 0) {
+    b.held.push(make());
+    if (b.held.length > cap) { b.held = b.held.filter((_, k) => k % 2 === 0); b.stride *= 2; }
+  }
+}
+const isZero = (v: { x: number; y: number; z: number }) => v.x === 0 && v.y === 0 && v.z === 0;
+function kindOf(fn: Fn, args: unknown[], out: { saturated?: boolean } | undefined): string {
+  const sat = out ? String(out.saturated) : 'throw';
+  if (fn === 'gimbals') {
+    const [specs, throttles, demand] = args as [Actuators.EngineActuatorSpec[], number[], { x: number; y: number; z: number }];
+    const live = specs.filter((s, k) => s.maxThrust > 0 && throttles[k] > 0).length;
+    return `g|n=${specs.length}|live=${live}|axes=${specs.map(s => s.gimbalAxesBody.length).join('')}|zero=${isZero(demand)}|sat=${sat}`;
+  }
+  const [jets, demand, , length] = args as [Actuators.RcsThrusterSpec[], { x: number; y: number; z: number }, unknown, number | undefined];
+  return `r|n=${jets.length}|auth=${jets.filter(j => j.maxThrust > 0).length}|zero=${isZero(demand)}|sat=${sat}|L1=${length === undefined || length === 1}`;
+}
+function record(fn: Fn, actual: (...a: unknown[]) => unknown, args: unknown[]): unknown {
+  if (!state.on) return actual(...args);
+  const i = state.calls[fn]++;
+  const encodedArgs = enc(args) as unknown[]; // before the call, as the call receives them
+  let out: unknown, thrown: unknown;
+  try { out = actual(...args); } catch (error) { thrown = error; }
+  const make = (why: string): Raw => {
+    if (JSON.stringify(enc(args)) !== JSON.stringify(encodedArgs)) state.mutated++;
+    return {
+    fn, src: state.src, i, t: Math.round(state.t * 100) / 100, why, args: encodedArgs,
+    ...(thrown ? { throws: { name: (thrown as Error).name, message: (thrown as Error).message } } : { out: enc(out) }),
+    };
+  };
+  const kind = kindOf(fn, args, out as { saturated?: boolean });
+  state.kindCounts.set(kind, (state.kindCounts.get(kind) ?? 0) + 1);
+  const saturated = !thrown && (out as { saturated: boolean }).saturated === true;
+  if (saturated) state.satCalls[fn]++;
+  // a call with no engine or no jet at all (a coast, a stage without jets) is sampled on its own
+  if ((args[0] as unknown[]).length === 0) offer(bucket(`${fn}:empty`), 16, () => make('empty'));
+  else if (saturated) offer(bucket(`${fn}:saturated`), state.rawSat, () => make('saturated'));
+  else offer(bucket(`${fn}:even`), state.rawEven, () => make('even'));
+  if (!state.kinds.has(kind)) state.kinds.set(kind, make('kind'));
+  if (thrown) throw thrown;
+  return out;
+}
+(globalThis as { __wlRecord?: typeof record }).__wlRecord = record;
+
+vi.mock('../src/physics/rigid/actuators', async (importOriginal) => {
+  const actual = await importOriginal<typeof Actuators>();
+  const rec = (globalThis as unknown as { __wlRecord: typeof record }).__wlRecord;
+  return {
+    ...actual,
+    allocateEngineGimbals: (...a: unknown[]) => rec('gimbals', actual.allocateEngineGimbals as (...x: unknown[]) => unknown, a),
+    allocateRcs: (...a: unknown[]) => rec('rcs', actual.allocateRcs as (...x: unknown[]) => unknown, a),
+  };
+});
+
+const part = process.env.WL_PART;
+const out = (data: unknown) => {
+  const path = process.env.WL_OUT!;
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(data)}\n`);
+};
+
+it.runIf(part === 'flight')('records one six-DOF flight', { timeout: 3_600_000 }, async () => {
+  const { allCases, caseKey, flyCase } = await import('./fleet-harness');
+  const key = process.env.WL_CASE ?? 'falcon9/leo/50';
+  const c = allCases().find(x => caseKey(x) === key)!;
+  state.src = key; state.on = true;
+  const sim = flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 }, s => { state.t = s.state.t; });
+  state.on = false;
+  const held = new Map<string, Raw>();
+  for (const b of Object.values(state.buckets)) for (const r of b.held) held.set(`${r.fn}:${r.i}`, r);
+  for (const r of state.kinds.values()) if (!held.has(`${r.fn}:${r.i}`)) held.set(`${r.fn}:${r.i}`, r);
+  out({
+    key, status: sim.state.status, t: sim.state.t, calls: state.calls, saturatedCalls: state.satCalls,
+    strides: Object.fromEntries(Object.entries(state.buckets).map(([k, b]) => [k, { offered: b.n, stride: b.stride, held: b.held.length }])),
+    kinds: Object.fromEntries(state.kindCounts), numbersChecked: checked, mutatedArgs: state.mutated,
+    entries: [...held.values()].sort((a, b) => (a.fn === b.fn ? a.i - b.i : a.fn < b.fn ? -1 : 1)),
+  });
+  expect(state.calls.gimbals + state.calls.rcs).toBeGreaterThan(0);
+});
+
+// ---- made entries: inputs flights seldom reach, each run through the base's code -------------------
+interface V { x: number; y: number; z: number }
+const v3 = (x = 0, y = 0, z = 0): V => ({ x, y, z });
+const nrm = (v: V) => Math.hypot(v.x, v.y, v.z);
+const sc = (v: V, k: number) => v3(v.x * k, v.y * k, v.z * k);
+const unit = (v: V) => sc(v, 1 / nrm(v));
+const DEG = Math.PI / 180;
+const AXES: [string, V][] = [
+  ['x', v3(1, 0, 0)], ['y', v3(0, 1, 0)], ['z', v3(0, 0, 1)], ['-y', v3(0, -1, 0)],
+  ['yz', unit(v3(0, 1, 1))], ['xyz', unit(v3(1, 1, 1))], ['skew', unit(v3(0.3, -0.8, 0.5))],
+];
+
+it.runIf(part === 'made')('makes the entries flights seldom reach', async () => {
+  const A = await vi.importActual<typeof Actuators>('../src/physics/rigid/actuators');
+  const made: Raw[] = [];
+  let n = 0;
+  const run = (fn: Fn, label: string, args: unknown[]) => {
+    const encodedArgs = enc(args) as unknown[];
+    const r: Raw = { fn, src: `made:${label}`, i: n++, why: 'made', args: encodedArgs };
+    try {
+      const result = fn === 'gimbals'
+        ? A.allocateEngineGimbals(...(args as Parameters<typeof A.allocateEngineGimbals>))
+        : A.allocateRcs(...(args as Parameters<typeof A.allocateRcs>));
+      r.out = enc(result);
+    } catch (error) { r.throws = { name: (error as Error).name, message: (error as Error).message }; }
+    made.push(r);
+    return r;
+  };
+  const sat = (fn: Fn, args: unknown[]) => {
+    const result = fn === 'gimbals'
+      ? A.allocateEngineGimbals(...(args as Parameters<typeof A.allocateEngineGimbals>))
+      : A.allocateRcs(...(args as Parameters<typeof A.allocateRcs>));
+    return result.saturated;
+  };
+
+  // ---------- gimbals ----------
+  type E = Actuators.EngineActuatorSpec;
+  const engine = (o: Partial<E> = {}): E => ({
+    id: 'reference-engine', positionBody: v3(-2, 0, 0), directionBody: v3(1, 0, 0), maxThrust: 100, minThrottle: 0,
+    gimbalAxesBody: [v3(0, 1, 0), v3(0, 0, 1)], maxGimbalRad: 0.2, maxGimbalRateRadS: 0.5, timeConstantS: 0.1, ...o,
+  });
+  /** Rough moment authority about an axis: thrust x arm x travel, summed; only to scale demands. */
+  const authority = (specs: E[], cg: V, axis: V) => specs.reduce((m, s) => {
+    const arm = v3(s.positionBody.x - cg.x, s.positionBody.y - cg.y, s.positionBody.z - cg.z);
+    const lever = Math.max(Math.hypot(arm.x, arm.y, arm.z), 1e-3);
+    return m + (s.gimbalAxesBody.length ? s.maxThrust * lever * s.maxGimbalRad : 0) * (axis.x !== 0 && Math.abs(axis.x) > 0.99 ? 0.2 : 1);
+  }, 0) || 1;
+  const G = (label: string, specs: E[], throttles: number[], demand: V, cg: V) => run('gimbals', label, [specs, throttles, demand, cg]);
+  const ones = (specs: E[]) => specs.map(s => (s.maxThrust > 0 ? 1 : 0));
+  /** Bisect the scale at which the base's answer turns saturated, then record both sides of it. */
+  const edge = (label: string, specs: E[], axis: V, cg: V, start: number) => {
+    let lo = 0, hi = start;
+    if (!sat('gimbals', [specs, ones(specs), sc(axis, hi), cg])) return;
+    if (sat('gimbals', [specs, ones(specs), sc(axis, lo), cg])) return;
+    for (let k = 0; k < 200 && hi - lo > Math.abs(hi) * 1e-16; k++) {
+      const mid = (lo + hi) / 2;
+      if (mid === lo || mid === hi) break;
+      if (sat('gimbals', [specs, ones(specs), sc(axis, mid), cg])) hi = mid; else lo = mid;
+    }
+    G(`${label}:edge-below`, specs, ones(specs), sc(axis, lo), cg);
+    G(`${label}:edge-above`, specs, ones(specs), sc(axis, hi), cg);
+  };
+  const factors = [0.3, 1, 1.001, 1.05, 10, 1e3];
+  const sweep = (label: string, specs: E[], cg: V, axes: [string, V][], fs = factors, throttles = ones(specs)) => {
+    for (const [an, axis] of axes) for (const f of fs) G(`${label}:${an}x${f}`, specs, throttles, sc(axis, f * authority(specs, cg, axis)), cg);
+  };
+
+  // one engine, two axes, about every axis; the travel's edge found by bisection
+  const one = [engine()];
+  sweep('one2ax', one, v3(), AXES.filter(([a]) => a !== '-y'), [0.3, 1.05, 10, 1e3]);
+  for (const [an, axis] of AXES.filter(([a]) => a !== 'x')) edge(`one2ax:${an}`, one, axis, v3(), 1e4);
+  // a roll demand on a single on-axis chamber, the centre of gravity on the axis and off it
+  for (const off of [0, 1e-17, 1e-9, 1e-3]) {
+    for (const [dn, d] of [['roll', v3(10, 0, 0)], ['roll+pitch', v3(10, 5, -3)], ['tiny-roll', v3(1e-6, 0, 0)]] as [string, V][]) {
+      G(`one-roll:cg-off-${off}:${dn}`, one, [1], d, v3(0, off, 0));
+    }
+    G(`one-roll:cg-offz-${off}`, one, [1], v3(10, 0, 0), v3(0.5, 0, off));
+  }
+  // one engine, one axis; one engine, none
+  const oneAxis = [engine({ id: 'one-axis', gimbalAxesBody: [v3(0, 0, 1)] })];
+  sweep('one1ax', oneAxis, v3(), AXES.filter(([a]) => ['y', 'z', 'yz', 'skew'].includes(a)), [0.3, 1.05, 1e3]);
+  edge('one1ax:z', oneAxis, v3(0, 0, 1), v3(), 1e4);
+  const fixed = [engine({ id: 'fixed', gimbalAxesBody: [] })];
+  for (const [an, axis] of AXES.slice(0, 5)) G(`one0ax:${an}`, fixed, [1], sc(axis, 30), v3());
+  G('one0ax:offset-cg', fixed, [1], v3(1, 2, 3), v3(0, 0.1, -0.2));
+  // zero demand, 1e-300, 1e300, non-finite and mismatched inputs
+  for (const [dn, d] of [['zero', v3()], ['-0', v3(-0, -0, -0)], ['1e-300', v3(0, 1e-300, 0)], ['1e-300xyz', v3(1e-300, -1e-300, 1e-300)],
+    ['1e300', v3(0, 1e300, 0)], ['1e300xyz', v3(1e300, 1e300, -1e300)], ['5e-324', v3(0, 0, 5e-324)], ['max', v3(0, Number.MAX_VALUE, 0)],
+    ['nan', v3(0, NaN, 0)], ['inf', v3(Infinity, 0, 0)]] as [string, V][]) {
+    G(`one2ax:demand-${dn}`, one, [1], d, v3());
+  }
+  G('one2ax:throttles-short', one, [], v3(0, 1, 0), v3());
+  G('one2ax:throttle-nan', one, [NaN], v3(0, 1, 0), v3());
+  G('one2ax:throttle-0.1-min-0.5', [engine({ minThrottle: 0.5 })], [0.1], v3(0, 5, 5), v3());
+  G('one2ax:throttle-0.7', one, [0.7], v3(0, 5, 5), v3());
+  G('one2ax:throttle-1.5', one, [1.5], v3(0, 5, 5), v3());
+  G('one2ax:throttle-neg', one, [-1], v3(0, 5, 5), v3());
+  G('one2ax:no-minThrottle', [(({ minThrottle: _m, ...rest }) => rest)(engine()) as E], [0.5], v3(0, 5, 5), v3());
+  G('none:zero', [], [], v3(), v3());
+  G('none:demand', [], [], v3(1, 2, 3), v3());
+
+  // two engines side by side
+  const two = [engine({ id: 'left', positionBody: v3(-2, -1, 0) }), engine({ id: 'right', positionBody: v3(-2, 1, 0) })];
+  sweep('two', two, v3(), AXES.filter(([a]) => ['x', 'y', 'z', 'xyz', 'skew'].includes(a)), [0.3, 1.05, 1e3]);
+  edge('two:yz', two, AXES[4][1], v3(), 1e5);
+  G('two:left-throttle-0', two, [0, 1], v3(5, 10, -10), v3());
+  G('two:right-maxThrust-0', [two[0], { ...two[1], maxThrust: 0 }], [1, 0], v3(5, 10, -10), v3());
+  G('two:both-throttle-0', two, [0, 0], v3(5, 10, -10), v3());
+  G('two:both-maxThrust-0', two.map(s => ({ ...s, maxThrust: 0 })), [1, 1], v3(5, 10, -10), v3());
+  G('two:zero', two, [1, 1], v3(), v3());
+  // one nozzle reaches its stop, the other does not; every nozzle at its stop
+  const unequal = [engine({ id: 'stiff', positionBody: v3(-2, -1, 0), maxGimbalRad: 0.01 }), engine({ id: 'free', positionBody: v3(-2, 1, 0) })];
+  for (const f of [2, 8, 30, 70, 1e3]) G(`unequal:y${f}`, unequal, [1, 1], v3(0, f, 0), v3());
+  for (const f of [8, 30]) G(`unequal:skew${f}`, unequal, [1, 1], sc(AXES[6][1], f), v3());
+  // two engines, one axis each (hinges at right angles), and a mixed pair
+  const crossed = [engine({ id: 'a', positionBody: v3(-2, 0, -1), gimbalAxesBody: [v3(0, 1, 0)] }), engine({ id: 'b', positionBody: v3(-2, 0, 1), gimbalAxesBody: [v3(0, 0, 1)] })];
+  sweep('crossed', crossed, v3(), AXES.filter(([a]) => ['x', 'y', 'z', 'skew'].includes(a)), [0.3, 1.05]);
+  const mixed = [engine({ id: 'gimballed', positionBody: v3(-2, 0, -0.5) }), engine({ id: 'fixed', positionBody: v3(-2, 0, 0.5), gimbalAxesBody: [] })];
+  sweep('mixed', mixed, v3(), AXES.filter(([a]) => ['x', 'y', 'skew'].includes(a)), [0.3, 1.05]);
+
+  // five engines: a centre chamber and four on a ring, the ring hinged one way
+  const five = [engine({ id: 'c', positionBody: v3(-20, 0, 0), maxThrust: 1e6, maxGimbalRad: 5 * DEG })].concat(
+    [0, 1, 2, 3].map(k => engine({
+      id: `r${k}`, positionBody: v3(-20, 2 * Math.cos(k * Math.PI / 2), 2 * Math.sin(k * Math.PI / 2)), maxThrust: 8e5,
+      gimbalAxesBody: [v3(0, -Math.sin(k * Math.PI / 2), Math.cos(k * Math.PI / 2))], maxGimbalRad: 6 * DEG,
+    })));
+  const cg5 = v3(5, 0.01, -0.02);
+  sweep('five', five, cg5, AXES.filter(([a]) => ['x', 'y', 'z', 'xyz', 'skew'].includes(a)), [0.3, 1.05, 1e3]);
+  edge('five:skew', five, AXES[6][1], cg5, 1e9);
+  G('five:ring-out', five, [1, 0, 1, 1, 1], v3(1e4, 5e5, -3e5), cg5);
+  G('five:two-out', five, [1, 0, 0, 1, 1], v3(1e4, 5e5, -3e5), cg5);
+  G('five:centre-maxThrust-0', [{ ...five[0], maxThrust: 0 }, ...five.slice(1)], [0, 1, 1, 1, 1], v3(1e4, 5e5, -3e5), cg5);
+  G('five:all-out', five, [0, 0, 0, 0, 0], v3(1e4, 5e5, -3e5), cg5);
+  G('five:zero', five, [1, 1, 1, 1, 1], v3(), cg5);
+  G('five:1e300', five, [1, 1, 1, 1, 1], v3(1e300, 0, 0), cg5);
+  G('five:1e-300', five, [1, 1, 1, 1, 1], v3(0, 1e-300, 1e-300), cg5);
+
+  // nine engines: a centre chamber and a ring of eight (as the octaweb)
+  const nine = [engine({ id: 'n0', positionBody: v3(-30, 0, 0), maxThrust: 8.5e5, maxGimbalRad: 5 * DEG })].concat(
+    Array.from({ length: 8 }, (_, k) => engine({
+      id: `n${k + 1}`, positionBody: v3(-30, 1.5 * Math.cos(k * Math.PI / 4), 1.5 * Math.sin(k * Math.PI / 4)), maxThrust: 8.5e5, maxGimbalRad: 5 * DEG,
+    })));
+  const cg9 = v3(2, 0, 0);
+  sweep('nine', nine, cg9, AXES.filter(([a]) => ['x', 'y', 'skew'].includes(a)), [0.3, 1.05, 1e3]);
+  edge('nine:yz', nine, AXES[4][1], cg9, 1e10);
+  edge('nine:x', nine, AXES[0][1], cg9, 1e9);
+  G('nine:one-out', nine, [1, 1, 1, 0, 1, 1, 1, 1, 1], v3(4e4, -5e5, 3e5), cg9);
+  G('nine:zero', nine, nine.map(() => 1), v3(), cg9);
+
+  // engine sets recorded in the flights, under demands they seldom meet
+  const flightEngines = new Map<string, E[]>();
+  const flightJets = new Map<string, Actuators.RcsThrusterSpec[]>();
+  const decode = (v: unknown): unknown => typeof v === 'string' ? (v.startsWith('s:') ? v.slice(2) : v === 'u:' ? undefined : unhex(v))
+    : Array.isArray(v) ? v.map(decode) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, decode(x)])) : v;
+  for (const file of readdirSync(process.env.WL_IN!).filter(f => f.startsWith('flight-') && f.endsWith('.json')).sort()) {
+    const rec = JSON.parse(readFileSync(join(process.env.WL_IN!, file), 'utf8')) as { key: string; entries: Raw[] };
+    for (const r of rec.entries) {
+      const specs = decode(r.args[0]) as E[] & Actuators.RcsThrusterSpec[];
+      const key = `${rec.key}#${specs.length}`; // the first set of each size in each flight
+      if (r.fn === 'gimbals' && specs.length && !flightEngines.has(key)) flightEngines.set(key, specs);
+      if (r.fn === 'rcs' && specs.length && !flightJets.has(key)) flightJets.set(key, specs);
+    }
+  }
+  for (const [key, specs] of flightEngines) {
+    const label = `flightset:${key.split('#')[0]}:n${specs.length}`;
+    const cg = v3(specs[0].positionBody.x + 15, 0.003, -0.002);
+    sweep(label, specs, cg, [AXES[1]], [0.3, 1e3]);
+    sweep(label, specs, cg, [AXES[6]], [1e3]);
+    sweep(label, specs, cg, [AXES[0]], [1]);
+    if (specs.length > 1) G(`${label}:first-out`, specs, specs.map((s, k) => (k === 0 || !(s.maxThrust > 0) ? 0 : 1)), v3(1e3, 1e5, -1e5), cg);
+    G(`${label}:zero`, specs, ones(specs), v3(), cg);
+  }
+
+  // ---------- jets ----------
+  type J = Actuators.RcsThrusterSpec;
+  const jet = (id: string, p: V, d: V, maxThrust = 10): J => ({ id, positionBody: p, directionBody: d, maxThrust, isp: 60 });
+  /** Six torque couples of opposed jets (as tests/rigid-actuators-control-aero.test.ts). */
+  const couples = (): J[] => {
+    const pairs = [
+      { axis: v3(0, 0, 1), force: v3(0, -1, 0) }, { axis: v3(0, 0, 1), force: v3(1, 0, 0) }, { axis: v3(1, 0, 0), force: v3(0, 0, 1) },
+      { axis: v3(0, 0, -1), force: v3(0, 1, 0) }, { axis: v3(0, 0, -1), force: v3(-1, 0, 0) }, { axis: v3(-1, 0, 0), force: v3(0, 0, -1) },
+    ];
+    return pairs.flatMap((p, k) => [jet(`c${k}a`, p.axis, p.force), jet(`c${k}b`, sc(p.axis, -1), sc(p.force, -1))]);
+  };
+  const ring = (n: number, r: number, x: number): J[] => Array.from({ length: n }, (_, k) => {
+    const a = (2 * Math.PI * k) / n, radial = v3(0, Math.cos(a), Math.sin(a)), tangent = v3(0, -Math.sin(a), Math.cos(a));
+    return jet(`ring${n}-${k}`, v3(x, r * radial.y, r * radial.z), k % 2 ? tangent : sc(tangent, -1));
+  });
+  const sets: [string, J[]][] = [
+    ['four-roll', [jet('r1', v3(0, 1, 0), v3(0, 0, 1)), jet('r2', v3(0, -1, 0), v3(0, 0, -1)), jet('r3', v3(0, 1, 0), v3(0, 0, -1)), jet('r4', v3(0, -1, 0), v3(0, 0, 1))]],
+    ['eight-quads', [...ring(8, 1.2, -3)]],
+    ['twelve-couples', couples()],
+    ['sixteen', [...couples(), jet('x1', v3(3, 0.5, 0), v3(0, 0, 1), 25), jet('x2', v3(3, -0.5, 0), v3(0, 0, -1), 25), jet('x3', v3(-3, 0, 0.5), v3(0, 1, 0), 25), jet('x4', v3(-3, 0, -0.5), v3(0, -1, 0), 25)]],
+    ['unpaired-five', [jet('u1', v3(1, 0.3, 0), v3(0, 0, 1), 4), jet('u2', v3(-1, 0, 0.7), v3(0, 1, 0), 7), jet('u3', v3(0.2, -0.9, 0.1), v3(1, 0, 0), 3),
+      jet('u4', v3(0, 0.5, -0.5), unit(v3(0, 1, 1)), 6), jet('u5', v3(2, 0.4, 0.4), unit(v3(-1, 0.2, 0.3)), 9)]],
+    ['one', [couples()[0]]],
+  ];
+  /** Rough largest moment about an axis: the positive parts summed; only to scale demands. */
+  const capacity = (jets: J[], cg: V, axis: V) => jets.reduce((m, j) => {
+    const r = v3(j.positionBody.x - cg.x, j.positionBody.y - cg.y, j.positionBody.z - cg.z), d = unit(j.directionBody);
+    const t = v3(r.y * d.z - r.z * d.y, r.z * d.x - r.x * d.z, r.x * d.y - r.y * d.x);
+    return m + Math.max(0, j.maxThrust * (t.x * axis.x + t.y * axis.y + t.z * axis.z));
+  }, 0) || 1;
+  const R = (label: string, jets: J[], demand: V, cg: V, L?: number) => run('rcs', label, L === undefined ? [jets, demand, cg] : [jets, demand, cg, L]);
+  const jf = [1e-12, 1e-6, 1e-3, 0.1, 0.5, 0.9, 1, 1.1, 2, 10, 1e3, 1e6, 1e12];
+  for (const [name, jets] of sets) {
+    const axes = AXES.filter(([a]) => (name === 'twelve-couples' ? ['x', 'z', 'xyz', 'skew'] : ['y', 'xyz', 'skew']).includes(a));
+    const fs = name === 'twelve-couples' ? jf : name === 'one' ? [1e-6, 0.5, 2, 1e6] : [1e-12, 0.5, 1.1, 10, 1e12];
+    for (const [an, axis] of axes) for (const f of fs) R(`${name}:${an}x${f}`, jets, sc(axis, f * capacity(jets, v3(), axis)), v3());
+    R(`${name}:zero`, jets, v3(), v3());
+  }
+  const twelve = couples();
+  for (const L of [1, 3.7, 70]) {
+    for (const [an, axis] of [AXES[1], AXES[6]]) for (const f of [0.5, 1e6]) R(`twelve:L${L}:${an}x${f}`, twelve, sc(axis, f * capacity(twelve, v3(), axis)), v3(), L);
+    R(`twelve:L${L}:zero`, twelve, v3(), v3(), L);
+  }
+  for (const [cn, cg] of [['plane', v3(0, 0, 0)], ['far', v3(50, 0.2, -0.1)], ['side', v3(0, 3, 0)]] as [string, V][]) {
+    for (const [an, axis] of [AXES[0], AXES[2], AXES[6]]) for (const f of [0.5, 2]) R(`sixteen:cg-${cn}:${an}x${f}`, sets[3][1], sc(axis, f * capacity(sets[3][1], cg, axis)), cg, 3.7);
+  }
+  // jets with no usable authority, an empty set, and inputs the function refuses
+  const dead = twelve.map(j => ({ ...j, maxThrust: 0 }));
+  R('dead:roll', dead, v3(2, 0, 0), v3());
+  R('dead:zero', dead, v3(), v3());
+  R('half-dead:skew', twelve.map((j, k) => (k % 3 ? j : { ...j, maxThrust: 0 })), sc(AXES[6][1], 5), v3());
+  R('empty:demand', [], v3(1, 2, 3), v3());
+  R('empty:zero', [], v3(), v3());
+  R('twelve:-0', twelve, v3(-0, -0, -0), v3());
+  R('twelve:5e-324', twelve, v3(5e-324, 0, 0), v3());
+  R('twelve:1e-300', twelve, v3(0, 1e-300, 0), v3());
+  R('twelve:1e300', twelve, v3(0, 0, 1e300), v3());
+  R('twelve:L0', twelve, v3(1, 0, 0), v3(), 0);
+  R('twelve:L-1', twelve, v3(1, 0, 0), v3(), -1);
+  R('twelve:Lnan', twelve, v3(1, 0, 0), v3(), NaN);
+  R('twelve:nan', twelve, v3(NaN, 0, 0), v3());
+  R('twelve:inf', twelve, v3(0, -Infinity, 0), v3());
+  R('twelve:isp0', [{ ...twelve[0], isp: 0 }, ...twelve.slice(1)], v3(1, 0, 0), v3());
+  // jet sets recorded in the flights, under demands they seldom meet
+  for (const [key, jets] of flightJets) {
+    const label = `flightset:${key.split('#')[0]}:n${jets.length}`;
+    for (const [an, axis] of [AXES[0], AXES[6]]) for (const f of [1e-12, 1e12]) R(`${label}:${an}x${f}`, jets, sc(axis, f * capacity(jets, v3(), axis)), v3(), 3.7);
+    R(`${label}:skewx1.1`, jets, sc(AXES[6][1], 1.1 * capacity(jets, v3(), AXES[6][1])), v3(), 3.7);
+    R(`${label}:zero`, jets, v3(), v3(), 3.7);
+  }
+  out({ numbersChecked: checked, entries: made });
+  expect(made.length).toBeGreaterThan(0);
+});
+
+// ---- the fixture ---------------------------------------------------------------------------------
+it.runIf(part === 'assemble')('assembles the fixture', () => {
+  const dir = process.env.WL_IN!;
+  const evenCap = Number(process.env.WL_EVEN ?? 24), satCap = Number(process.env.WL_SAT ?? 12);
+  const flights = readdirSync(dir).filter(f => f.startsWith('flight-') && f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')) as { key: string; entries: Raw[] });
+  const made = (JSON.parse(readFileSync(join(dir, 'made.json'), 'utf8')) as { entries: Raw[] }).entries;
+  const thin = (rs: Raw[], cap: number) => { let k = 1; while (Math.ceil(rs.length / k) > cap) k *= 2; return rs.filter((_, j) => j % k === 0); };
+  const picked: Raw[] = [];
+  for (const f of flights) for (const fn of ['gimbals', 'rcs'] as Fn[]) {
+    const mine = f.entries.filter(r => r.fn === fn);
+    picked.push(...[...thin(mine.filter(r => r.why === 'even'), evenCap), ...thin(mine.filter(r => r.why === 'saturated'), satCap), ...thin(mine.filter(r => r.why === 'empty'), 2), ...mine.filter(r => r.why === 'kind')]
+      .sort((a, b) => a.i - b.i));
+  }
+  const tables: Record<Fn, string[]> = { gimbals: [], rcs: [] };
+  const index: Record<Fn, Map<string, number>> = { gimbals: new Map(), rcs: new Map() };
+  // A value is packed as { s, n, o }: s indexes `shapes` (its structure, object keys sorted: "n" a
+  // number, "s" a string, "b" a boolean, "u" undefined, "z" null); n is the base64 of the 8 big-endian
+  // bytes of every number's IEEE-754 bits in that order; o is its strings and booleans in that order.
+  const b64 = (hexes: string[]) => btoa(hexes.map(h => String.fromCharCode(...(h.match(/../g) ?? []).map(b => parseInt(b, 16)))).join(''));
+  const unb64 = (text: string) => { const bytes = atob(text); const out: string[] = [];
+    for (let k = 0; k < bytes.length; k += 8) out.push([...bytes.slice(k, k + 8)].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join(''));
+    return out; };
+  let packedNumbers = 0;
+  const shapes: string[] = [];
+  const shapeIndex = new Map<string, number>();
+  const pack = (v: unknown) => {
+    const nums: string[] = [], others: unknown[] = [];
+    const shapeOf = (x: unknown): unknown => {
+      if (typeof x === 'string') {
+        if (/^[0-9a-f]{16}$/.test(x)) { nums.push(x); return 'n'; }
+        if (x === 'u:') return 'u';
+        others.push(x.slice(2)); return 's';
+      }
+      if (typeof x === 'boolean') { others.push(x); return 'b'; }
+      if (x === null) return 'z';
+      if (Array.isArray(x)) return x.map(shapeOf);
+      return Object.fromEntries(Object.keys(x as object).sort().map(k => [k, shapeOf((x as Record<string, unknown>)[k])]));
+    };
+    const key = JSON.stringify(shapeOf(v));
+    if (!shapeIndex.has(key)) { shapeIndex.set(key, shapes.length); shapes.push(key); }
+    const n = b64(nums);
+    // the packing must give back every recorded double bit for bit
+    if (unb64(n).join(',') !== nums.join(',')) throw new Error('the packing does not round-trip');
+    packedNumbers += nums.length;
+    return { s: shapeIndex.get(key)!, n, ...(others.length ? { o: others } : {}) };
+  };
+  const entries = [...picked, ...made].map(r => {
+    const specs = (r.args[0] as unknown[]).map(s => {
+      const key = JSON.stringify(s);
+      if (!index[r.fn].has(key)) { index[r.fn].set(key, tables[r.fn].length); tables[r.fn].push(JSON.stringify(pack(s))); }
+      return index[r.fn].get(key)!;
+    });
+    return { fn: r.fn, src: r.src, ...(r.t !== undefined ? { t: r.t } : {}), why: r.why, specs, args: pack(r.args.slice(1)), ...(r.throws ? { throws: r.throws } : { out: pack(r.out) }) };
+  });
+  const lines = [
+    '{"about":"W-L Task 3: allocateEngineGimbals and allocateRcs at c2212405, recorded by tests/fixtures/astro/evidence/wl-speed/allocation-record.test.ts.txt. An entry calls fn with (the specs its specs index in engines or jets, ...args). Each spec, args and out are packed: s indexes shapes (the structure, object keys sorted: n number, s string, b boolean, u undefined, z null), n is the base64 of the 8 big-endian bytes of the IEEE-754 bits of each number in that order, o its strings and booleans in that order.",',
+    `"engines":[\n${tables.gimbals.join(',\n')}\n],`,
+    `"jets":[\n${tables.rcs.join(',\n')}\n],`,
+    `"shapes":[\n${shapes.join(',\n')}\n],`,
+    `"entries":[\n${entries.map(e => JSON.stringify(e)).join(',\n')}\n]}`,
+  ];
+  mkdirSync(dirname(process.env.WL_OUT!), { recursive: true });
+  writeFileSync(process.env.WL_OUT!, `${lines.join('\n')}\n`);
+  const count = (pred: (e: typeof entries[number]) => boolean) => entries.filter(pred).length;
+  console.log(JSON.stringify({
+    entries: entries.length, packedNumbers, shapes: shapes.length, engines: tables.gimbals.length, jets: tables.rcs.length,
+    perSource: Object.fromEntries([...new Set(entries.map(e => (e.src.startsWith('made:') ? 'made' : e.src)))].flatMap(s => (['gimbals', 'rcs'] as Fn[]).map(fn =>
+      [`${s} ${fn}`, Object.fromEntries(['even', 'saturated', 'empty', 'kind', 'made'].map(w => [w, count(e => e.fn === fn && e.why === w && (s === 'made' ? e.src.startsWith('made:') : e.src === s))]))]))),
+  }, null, 1));
+});

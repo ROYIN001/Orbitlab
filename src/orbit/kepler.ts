@@ -13,14 +13,15 @@
  * and what the published repeat cycles of Earth-observation satellites are
  * computed with; tests/kepler.test.ts holds it to them.
  */
-import { DEG, J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../physics/constants';
+import { J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
 import {
-  elementsFromState, gmst, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
+  elementsFromState, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
 } from '../physics/orbital';
 import { cross, scale, sub, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
-
-const TWO_PI = 2 * Math.PI;
+import { ltanOfRaan, raanForLtan, sunTrack } from '../astro/base/ltan';
+import { siderealAngle } from './earth-turn';
+import { tableEop } from './eop-table';
 
 /** An orbit at an epoch: mean classical elements, and where on it the satellite is then. */
 export interface Orbit {
@@ -202,7 +203,7 @@ export function stateAt(o: Orbit, t: number, j2: boolean): OrbitState {
     const stable = nearParabolic ? nearParabolicState(o, o.m0 + n * t, o.raan, o.argp) : null;
     const nu = stable?.nu ?? hyperbolicTrueFromMean(o.m0 + n * t, o.e);
     const { r, v } = stable ?? stateFromElements(o.a, o.e, o.i, o.raan, o.argp, nu);
-    const theta = gmst(o.jd0 + t / 86400);
+    const theta = siderealAngle(o.jd0 + t / 86400);
     const g = groundPoint(r.x, r.y, r.z, theta);
     return { t, r, v, nu, raan: o.raan, argp: o.argp, theta, lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt };
   }
@@ -211,7 +212,7 @@ export function stateAt(o: Orbit, t: number, j2: boolean): OrbitState {
   const stable = nearParabolic ? nearParabolicState(o, o.m0 + rates.meanMotion * t, raan, argp) : null;
   const nu = stable?.nu ?? trueFromMean(o.m0 + rates.meanMotion * t, o.e);
   const { r, v } = stable ?? stateFromElements(o.a, o.e, o.i, raan, argp, nu);
-  const theta = gmst(o.jd0 + t / 86400);
+  const theta = siderealAngle(o.jd0 + t / 86400);
   const g = groundPoint(r.x, r.y, r.z, theta);
   return { t, r, v, nu, raan, argp, theta, lat: g.lat, lon: wrapPi(Math.atan2(r.y, r.x) - theta), alt: g.alt };
 }
@@ -267,31 +268,45 @@ export function orbitFacts(o: Orbit, j2: boolean): OrbitFacts {
 }
 
 /**
- * The mean Sun's right ascension at Julian date `jd`, rad: the fictitious
- * Sun that keeps mean solar time, moving along the equator at `SUN_RATE`
- * (its mean longitude, 280.460° at J2000.0 plus 0.9856474° a day — the
- * Astronomical Almanac's low-precision solar formula).
+ * The Sun's right ascension at Julian date `jd` (UTC), rad: the base's Sun of date in TEME (`sunOfDate`,
+ * src/astro/base/ltan.ts) with the Earth orientation of `tableEop`, the right ascension the local time of the node is
+ * counted from (12 h: the node pointing at the Sun). The name is the mean Sun's, from before the true Sun was made the
+ * one LTAN convention (plan S20-WL, 3.ข); the function stays, as tests still import it, until Task 4's re-record.
  */
 export function meanSunRightAscension(jd: number): number {
-  return wrap2pi((280.46 + 0.9856474 * (jd - 2451545.0)) * DEG);
+  const u = { a: jd, b: 0 };
+  return raanForLtan(12, u, tableEop(u));
 }
 
 /**
- * The mean local solar time at the ascending node, hours in [0, 24): 12 h
- * when the node points at the mean Sun. This is the LTAN a sun-synchronous
- * mission is specified by (Landsat's and Sentinel-2's 10:30 is at the
- * descending node, twelve hours from this one). The launch planner's
- * `raanFromLtan` (src/physics/mission.ts) aims at the true Sun instead; the
- * two differ by the equation of time, at most about 16 minutes.
+ * The local solar time at the ascending node, hours in [0, 24): 12 h when the node points at the true Sun of date
+ * (`ltanOfRaan`, src/astro/base/ltan.ts, with the Earth orientation of `tableEop`). This is the LTAN a sun-synchronous
+ * mission is specified by (Landsat's and Sentinel-2's 10:30 is at the descending node, twelve hours from this one), and
+ * the one the launch planner's `resolveTarget` aims at: the Orbit tools and Launch read one Sun.
  */
 export function nodeLocalTime(raan: number, jd: number): number {
-  const h = 12 + (wrapPi(raan - meanSunRightAscension(jd)) / TWO_PI) * 24;
-  return ((h % 24) + 24) % 24;
+  const u = { a: jd, b: 0 };
+  return ltanOfRaan(raan, u, tableEop(u));
 }
 
-/** The node that puts the ascending node at mean local time `hours` on Julian date `jd`, rad. */
+const sunNow = sunTrack(tableEop);
+
+/**
+ * `nodeLocalTime` for a caller that asks at every displayed frame (the playground's readout and its applications' report):
+ * the Sun from the cheap route (`sunTrack(tableEop)`, within 1e-10 rad of `sunOfDate`, so within 4e-10 h of the local time
+ * `nodeLocalTime` gives), the node counted from it as `ltanOfRaan` counts it. Frames are consecutive, and the route keeps the
+ * hour's four nodes, so a frame costs an interpolation, not the frame chain.
+ */
+export function nodeLocalTimeAtFrame(raan: number, jd: number): number {
+  const s = sunNow({ a: jd, b: 0 });
+  const h = 12 + (wrap2pi(raan - Math.atan2(s.y, s.x)) * 12) / Math.PI;
+  return h >= 24 ? h - 24 : h;
+}
+
+/** The node that puts the ascending node at local solar time `hours` (the true Sun's) on Julian date `jd`, rad. */
 export function raanForLocalTime(hours: number, jd: number): number {
-  return wrap2pi(meanSunRightAscension(jd) + ((hours - 12) / 24) * TWO_PI);
+  const u = { a: jd, b: 0 };
+  return raanForLtan(hours, u, tableEop(u));
 }
 
 /** The sun-synchronous inclination for this size and shape of orbit (with J2), rad; null where none exists. */

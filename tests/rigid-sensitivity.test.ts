@@ -10,6 +10,12 @@ import { aerodynamicWrench } from '../src/physics/rigid/aero';
 import { buildMassProperties, buildRigidVehicle, cylinderInertia, stageMassComponents, type RigidVehicleSnapshot } from '../src/physics/rigid/mass';
 import { quatAngularDistance, quatFromAxisAngle, quatIdentity, type Mat3 } from '../src/physics/rigid/math';
 import { FLIGHT_CONTROL_GAINS, RigidRuntime } from '../src/physics/rigid/runtime';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
+
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 
 type VehicleId = 'falcon9' | 'soyuz21a';
 interface Variant {
@@ -71,7 +77,7 @@ function segment(id: VehicleId, axis: Vec3, variant: Variant, model: 'quasiStead
   const booster = vehicle.stages[0].boosters[0], frozenBoosterPropellant = booster?.propellant ?? 0;
   const gain = variant.gains ?? 1;
   const runtime = new RigidRuntime({ model: 'sixDof', wind: variant.windSeed !== undefined ? 'shear' : 'calm', seed: variant.windSeed ?? 42 }, id,
-    { massFlowModel: model, controlGains: { ...FLIGHT_CONTROL_GAINS,
+    { earth: EARTH, massFlowModel: model, controlGains: { ...FLIGHT_CONTROL_GAINS,
       attitudeGain: scale(FLIGHT_CONTROL_GAINS.attitudeGain, gain), rateGain: scale(FLIGHT_CONTROL_GAINS.rateGain, gain) } });
   let state = { r: v3(R_EARTH + 40000, 0, 0), v: v3(1000, (R_EARTH + 40000) * OMEGA_EARTH, 0),
     attitudeQ: quatFromAxisAngle(axis, DEG), omegaBody: scale(axis, 0.1 * DEG) };

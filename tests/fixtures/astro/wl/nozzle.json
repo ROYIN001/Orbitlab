@@ -1,0 +1,1695 @@
+{
+ "generator": "tests/fixtures/astro/wl/make_nozzle.py",
+ "libraries": "mpmath 1.4.1 at 30 digits; Python 3.13.18",
+ "engines": "engines.json (record_engines.test.ts.txt at ef375870ef4d57ac58abd3afefb6f9c205fff93f)",
+ "p0": 101325,
+ "raptor2": {
+  "faaExitRadiusInches": 25.718,
+  "exitArea": 1.3405767712079621,
+  "seaLevel": 2364166.0586573533,
+  "closedForm": 2364166.0586573533,
+  "note": "F_vac - p0 A_e: rule 7 keeps the full-thrust sea-level point attached, so gamma, eps and p_c cannot move it"
+ },
+ "note": "per engine part: thrusts in N per engine at sea level (101,325 Pa) at level 1 and at the minimum throttle, and in vacuum at level 1; inputs: the catalogue values the geometry used",
+ "rows": [
+  {
+   "name": "RD-107A",
+   "id": "rd107a",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1021300,
+    "thrustSL": 838500
+   },
+   "minThrottle": 0.5,
+   "record": {
+    "family": "kerolox",
+    "chamberPressure": 6000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.8040957315568715,
+    "expansionRatio": 19.07459397519668,
+    "chamberPressure": 6000000.0,
+    "gamma": 1.22,
+    "exitMach": 3.808397394460458,
+    "exitPressure": 30281.275777397666,
+    "wallFactor": 1.0452505257317561
+   },
+   "seaLevel": 838500.0,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 391759.0854866555,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 1021300.0
+  },
+  {
+   "name": "RD-108A",
+   "id": "rd108a",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 990200,
+    "thrustSL": 792500
+   },
+   "minThrottle": 0.5,
+   "record": {
+    "family": "kerolox",
+    "chamberPressure": 5440000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.9511472982975573,
+    "expansionRatio": 19.30370202178773,
+    "chamberPressure": 5440000.0,
+    "gamma": 1.22,
+    "exitMach": 3.817137629385741,
+    "exitPressure": 27028.90410328055,
+    "wallFactor": 1.1690300283040131
+   },
+   "seaLevel": 792500.0,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 368594.24080416636,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 990200.0
+  },
+  {
+   "name": "RD-0110",
+   "id": "rd0110",
+   "family": "kerolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 298000
+   },
+   "minThrottle": 0.5,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 30,
+    "chamberPressure": 6800000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.7143563362070107,
+    "expansionRatio": 30.0,
+    "chamberPressure": 6800000.0,
+    "gamma": 1.22,
+    "exitMach": 4.141502218403695,
+    "exitPressure": 19026.200260476704,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 243150.78145330807,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 113999.0832022943,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 298000.0
+  },
+  {
+   "name": "RD-0124",
+   "id": "rd0124",
+   "family": "kerolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 294300
+   },
+   "minThrottle": 0.5,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 250,
+    "chamberPressure": 15690000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 2.374843135898374,
+    "expansionRatio": 250.0,
+    "chamberPressure": 15690000.0,
+    "gamma": 1.22,
+    "exitMach": 5.797725757036342,
+    "exitPressure": 2949.9652880755316,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 237944.8163977036,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 113210.92296137044,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 294300.0
+  },
+  {
+   "name": "S5.92",
+   "id": "s592",
+   "family": "hypergolic",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 19850
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 64,
+    "chamberPressure": 9610000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.0704943980586363,
+    "expansionRatio": 64.0,
+    "chamberPressure": 9610000.0,
+    "gamma": 1.24,
+    "exitMach": 4.857352964773316,
+    "exitPressure": 9306.546025462803,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 16247.691527199711,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 16247.691527199711,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 19850.0
+  },
+  {
+   "name": "RD-276",
+   "id": "rd276",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1915000,
+    "thrustSL": 1745000
+   },
+   "minThrottle": 0.6,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 26.2,
+    "chamberPressure": 16500000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.677769553417222,
+    "expansionRatio": 26.2,
+    "chamberPressure": 16506007.126009848,
+    "gamma": 1.24,
+    "exitMach": 4.1407910073986,
+    "exitPressure": 51272.841527902034,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1745000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 979000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1915000.0
+  },
+  {
+   "name": "RD-0210/0211",
+   "id": "rd0210",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 582000,
+    "thrustSL": 500000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "chamberPressure": 14700000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.8092770787071305,
+    "expansionRatio": 37.60110216507724,
+    "chamberPressure": 14700000.0,
+    "gamma": 1.24,
+    "exitMach": 4.426442883236503,
+    "exitPressure": 28430.01727105973,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 500000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 500000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 582000.0
+  },
+  {
+   "name": "RD-0213 + RD-0214",
+   "id": "rd0213",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 613800,
+    "thrustSL": 520000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "chamberPressure": 14700000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.92573402417962,
+    "expansionRatio": 40.91816405435003,
+    "chamberPressure": 14700000.0,
+    "gamma": 1.24,
+    "exitMach": 4.494044351039478,
+    "exitPressure": 25458.92096610584,
+    "wallFactor": 1.1008832214654558
+   },
+   "seaLevel": 520000.0,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 520000.0,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 613800.0
+  },
+  {
+   "name": "S5.98M",
+   "id": "s598m",
+   "family": "hypergolic",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 19620
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 74,
+    "chamberPressure": 9800000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.0786333650855094,
+    "expansionRatio": 74.0,
+    "chamberPressure": 9800000.0,
+    "gamma": 1.24,
+    "exitMach": 4.977518132962393,
+    "exitPressure": 7865.631798282285,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 16006.893776948496,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 16006.893776948496,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 19620.0
+  },
+  {
+   "name": "RD-191",
+   "id": "rd191",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 2090000,
+    "thrustSL": 1920000
+   },
+   "minThrottle": 0.3,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 37,
+    "chamberPressure": 25800000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.677769553417222,
+    "expansionRatio": 37.0,
+    "chamberPressure": 24813714.54993859,
+    "gamma": 1.22,
+    "exitMach": 4.297303295639281,
+    "exitPressure": 52942.08010423656,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1920000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 510652.1164295663,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 2090000.0
+  },
+  {
+   "name": "RD-0124A",
+   "id": "rd0124a",
+   "family": "kerolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 294300
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 250,
+    "chamberPressure": 15690000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 2.374843135898374,
+    "expansionRatio": 250.0,
+    "chamberPressure": 15690000.0,
+    "gamma": 1.22,
+    "exitMach": 5.797725757036342,
+    "exitPressure": 2949.9652880755316,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 237944.8163977036,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 237944.8163977036,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 294300.0
+  },
+  {
+   "name": "Merlin 1D",
+   "id": "merlin1d",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 914000,
+    "thrustSL": 845000
+   },
+   "minThrottle": 0.4,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 16,
+    "chamberPressure": 9700000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.6809770540340488,
+    "expansionRatio": 16.0,
+    "chamberPressure": 12049078.189195087,
+    "gamma": 1.22,
+    "exitMach": 3.679886862078958,
+    "exitPressure": 76605.8548682389,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 845000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 298896.8536155623,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 914000.0
+  },
+  {
+   "name": "Merlin Vacuum",
+   "id": "mvac",
+   "family": "kerolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 981000
+   },
+   "minThrottle": 0.4,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 165,
+    "chamberPressure": 9700000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 8.540200132875336,
+    "expansionRatio": 165.0,
+    "chamberPressure": 9700000.0,
+    "gamma": 1.22,
+    "exitMach": 5.455895437945929,
+    "exitPressure": 3078.3061580911203,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 775226.1210246466,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 286602.8259373671,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 981000.0
+  },
+  {
+   "name": "RD-180",
+   "id": "rd180",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 4152000,
+    "thrustSL": 3827000
+   },
+   "minThrottle": 0.47,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 36.87,
+    "chamberPressure": 26700000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 3.207500616827042,
+    "expansionRatio": 36.87,
+    "chamberPressure": 25698325.001069427,
+    "gamma": 1.22,
+    "exitMach": 4.294678508461227,
+    "exitPressure": 55078.96203684516,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 3827000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1648248.4828826066,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 4152000.0
+  },
+  {
+   "name": "GEM-63",
+   "id": "gem63",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1300000,
+    "thrustSL": 1180000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 14
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.1843079200592155,
+    "expansionRatio": 14.0,
+    "chamberPressure": 8552171.314742291,
+    "gamma": 1.18,
+    "exitMach": 3.443439504036104,
+    "exitPressure": 73220.24210373739,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1180000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1180000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1300000.0
+  },
+  {
+   "name": "RL10C-1",
+   "id": "rl10c1",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 101800
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 130,
+    "exitDiameter": {
+     "value": 1.4478,
+     "nozzles": 1
+    }
+   },
+   "geometry": {
+    "basis": "diameter",
+    "exitArea": 1.6462925995877702,
+    "expansionRatio": 130.0,
+    "chamberPressure": 4252189.831167883,
+    "gamma": 1.26,
+    "exitMach": 5.656681195774756,
+    "exitPressure": 1496.6021619690302,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 77049.10555646091,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 77049.10555646091,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 101800.0
+  },
+  {
+   "name": "BE-4",
+   "id": "be4",
+   "family": "methalox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 2600000,
+    "thrustSL": 2400000
+   },
+   "minThrottle": 0.4,
+   "record": {
+    "family": "methalox",
+    "chamberPressure": 14000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.9738465334320257,
+    "expansionRatio": 19.130849331232962,
+    "chamberPressure": 14000000.0,
+    "gamma": 1.22,
+    "exitMach": 3.8105530099302256,
+    "exitPressure": 70384.19700794676,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 2400000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 853378.859605595,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 2600000.0
+  },
+  {
+   "name": "GEM-63XL",
+   "id": "gem63xl",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1460000,
+    "thrustSL": 1340000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 14
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.1843079200592155,
+    "expansionRatio": 14.0,
+    "chamberPressure": 9604746.245787498,
+    "gamma": 1.18,
+    "exitMach": 3.443439504036104,
+    "exitPressure": 82231.96420881274,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1340000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1340000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1460000.0
+  },
+  {
+   "name": "RL10C-1-1",
+   "id": "rl10c11",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 106000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 155,
+    "exitDiameter": {
+     "value": 1.5748,
+     "nozzles": 1
+    }
+   },
+   "geometry": {
+    "basis": "diameter",
+    "exitArea": 1.9477835496507814,
+    "expansionRatio": 155.0,
+    "chamberPressure": 4443531.15409105,
+    "gamma": 1.26,
+    "exitMach": 5.823643107534484,
+    "exitPressure": 1244.3975827505872,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 80217.00042434686,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 80217.00042434686,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 106000.0
+  },
+  {
+   "name": "Vulcain 2.1",
+   "id": "vulcain21",
+   "family": "hydrolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1370000,
+    "thrustSL": 960000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "chamberPressure": 12080000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 4.046385393535653,
+    "expansionRatio": 66.22846188523624,
+    "chamberPressure": 12080000.0,
+    "gamma": 1.26,
+    "exitMach": 5.040085845101672,
+    "exitPressure": 10257.602629573974,
+    "wallFactor": 2.53006686227346
+   },
+   "seaLevel": 960000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 960000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1370000.0
+  },
+  {
+   "name": "P120C",
+   "id": "p120c",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 2845600,
+    "thrustSL": 2677000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 16
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.6639526276831977,
+    "expansionRatio": 16.0,
+    "chamberPressure": 15095371.884180166,
+    "gamma": 1.18,
+    "exitMach": 3.530829645881994,
+    "exitPressure": 108851.7213393506,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 2677000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 2677000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 2845600.0
+  },
+  {
+   "name": "Vinci",
+   "id": "vinci",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 180000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 174,
+    "chamberPressure": 6000000,
+    "exitDiameter": {
+     "value": 1.82,
+     "nozzles": 1
+    }
+   },
+   "geometry": {
+    "basis": "diameter",
+    "exitArea": 2.601552876437708,
+    "expansionRatio": 174.0,
+    "chamberPressure": 6325475.530230505,
+    "gamma": 1.26,
+    "exitMach": 5.93490589297475,
+    "exitPressure": 1524.630753658399,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 140003.82877009985,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 140003.82877009985,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 180000.0
+  },
+  {
+   "name": "YF-77",
+   "id": "yf77",
+   "family": "hydrolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 700000,
+    "thrustSL": 510000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 49,
+    "chamberPressure": 10100000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.8751542067604243,
+    "expansionRatio": 49.0,
+    "chamberPressure": 9949555.852330409,
+    "gamma": 1.26,
+    "exitMach": 4.775473835135478,
+    "exitPressure": 12554.533089214783,
+    "wallFactor": 2.1365234820564836
+   },
+   "seaLevel": 510000.0,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 510000.0,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 700000.0
+  },
+  {
+   "name": "YF-100",
+   "id": "yf100",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1340000,
+    "thrustSL": 1200000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 35,
+    "chamberPressure": 18000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.381692573402418,
+    "expansionRatio": 35.0,
+    "chamberPressure": 18317775.344411857,
+    "gamma": 1.22,
+    "exitMach": 4.255904150118333,
+    "exitPressure": 41988.276674987515,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1200000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1200000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1340000.0
+  },
+  {
+   "name": "YF-75D",
+   "id": "yf75d",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 88360
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 80,
+    "chamberPressure": 4099999.9999999995
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.9236836816190735,
+    "expansionRatio": 80.0,
+    "chamberPressure": 4099999.9999999995,
+    "gamma": 1.26,
+    "exitMach": 5.209249975827797,
+    "exitPressure": 2718.2659733192572,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 67507.01217597263,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 67507.01217597263,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 88360.0
+  },
+  {
+   "name": "LE-9",
+   "id": "le9",
+   "family": "hydrolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1471000,
+    "thrustSL": 1220000
+   },
+   "minThrottle": 0.63,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 37,
+    "chamberPressure": 10000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 2.4771773994571924,
+    "expansionRatio": 37.0,
+    "chamberPressure": 12070298.37885821,
+    "gamma": 1.26,
+    "exitMach": 4.533990659172833,
+    "exitPressure": 22073.563534434386,
+    "wallFactor": 1.2615966932113765
+   },
+   "seaLevel": 1220000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 742254.6731655978,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 1471000.0
+  },
+  {
+   "name": "SRB-3",
+   "id": "srb3",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1780000,
+    "thrustSL": 1650000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 12
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.2830002467308166,
+    "expansionRatio": 12.0,
+    "chamberPressure": 9363444.86386028,
+    "gamma": 1.18,
+    "exitMach": 3.3421279917945603,
+    "exitPressure": 97837.46200875263,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1650000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1650000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1780000.0
+  },
+  {
+   "name": "LE-5B-3",
+   "id": "le5b3",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 137000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 110,
+    "chamberPressure": 3610000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 2.2173754132464345,
+    "expansionRatio": 110.0,
+    "chamberPressure": 3610000.0,
+    "gamma": 1.26,
+    "exitMach": 5.500568597296346,
+    "exitPressure": 1579.2486307082067,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 102526.89649281603,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 102526.89649281603,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 137000.0
+  },
+  {
+   "name": "S139",
+   "id": "s139",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 3400000,
+    "thrustSL": 3000000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 8
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 3.9476930668640513,
+    "expansionRatio": 8.0,
+    "chamberPressure": 3996741.3469554656,
+    "gamma": 1.18,
+    "exitMach": 3.0723182445094253,
+    "exitPressure": 70954.80390338448,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 3000000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 3000000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 3400000.0
+  },
+  {
+   "name": "PSOM-XL",
+   "id": "psomxl",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 460000,
+    "thrustSL": 420000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 10
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.39476930668640514,
+    "expansionRatio": 10.0,
+    "chamberPressure": 6641295.798770858,
+    "gamma": 1.18,
+    "exitMach": 3.221512990423773,
+    "exitPressure": 87967.60015783155,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 420000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 420000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 460000.0
+  },
+  {
+   "name": "Vikas",
+   "id": "vikas",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 803000,
+    "thrustSL": 725000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "chamberPressure": 5850000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.7698001480384901,
+    "expansionRatio": 9.618635657884978,
+    "chamberPressure": 5850000.0,
+    "gamma": 1.24,
+    "exitMach": 3.366006642595975,
+    "exitPressure": 69314.5032894291,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 725000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 725000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 803000.0
+  },
+  {
+   "name": "HPS3",
+   "id": "hps3",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 174000,
+    "thrustSL": 150000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 50
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.23686158401184307,
+    "expansionRatio": 50.0,
+    "chamberPressure": 19072735.19941771,
+    "gamma": 1.18,
+    "exitMach": 4.273063356312142,
+    "exitPressure": 32582.982479843664,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 150000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 150000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 174000.0
+  },
+  {
+   "name": "L-2-5",
+   "id": "l25",
+   "family": "hypergolic",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 7300
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 60,
+    "chamberPressure": 900000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.2600790533726646,
+    "expansionRatio": 60.0,
+    "chamberPressure": 900000.0,
+    "gamma": 1.24,
+    "exitMach": 4.8043071396246,
+    "exitPressure": 947.5874601133806,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 4584.564172137504,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 4584.564172137504,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 7300.0
+  },
+  {
+   "name": "Rutherford",
+   "id": "rutherford",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 25800,
+    "thrustSL": 24000
+   },
+   "minThrottle": 0.5,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 15
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.01776461880088823,
+    "expansionRatio": 15.0,
+    "chamberPressure": 12268585.574881088,
+    "gamma": 1.22,
+    "exitMach": 3.632752431085649,
+    "exitPressure": 84930.26303980236,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 24000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 11100.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 25800.0
+  },
+  {
+   "name": "Rutherford Vacuum",
+   "id": "rutherford-vac",
+   "family": "kerolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 25800
+   },
+   "minThrottle": 0.5,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 60,
+    "chamberPressure": 12300000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.06647945067956985,
+    "expansionRatio": 60.0,
+    "chamberPressure": 12300000.0,
+    "gamma": 1.22,
+    "exitMach": 4.661656737813108,
+    "exitPressure": 14106.26777998774,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 21405.090254116763,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 10146.464468603053,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 25800.0
+  },
+  {
+   "name": "Curie",
+   "id": "curie",
+   "family": "hypergolic",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 120
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 60,
+    "chamberPressure": 1000000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.003847744899212025,
+    "expansionRatio": 60.0,
+    "chamberPressure": 1000000.0,
+    "gamma": 1.24,
+    "exitMach": 4.8043071396246,
+    "exitPressure": 1052.8749556815342,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 76.74913621085601,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 76.74913621085601,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 120.0
+  },
+  {
+   "name": "Zefiro 40",
+   "id": "zefiro40",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1122900,
+    "thrustSL": 1033000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 25
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.8872440167776955,
+    "expansionRatio": 25.0,
+    "chamberPressure": 17001103.643444978,
+    "gamma": 1.18,
+    "exitMach": 3.821491838847322,
+    "exitPressure": 69414.81410249016,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1033000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1033000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1122900.0
+  },
+  {
+   "name": "Zefiro 9",
+   "id": "zefiro9",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 256399.99999999997,
+    "thrustSL": 234000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 58
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.22107081174438659,
+    "expansionRatio": 58.0,
+    "chamberPressure": 34706021.964073166,
+    "gamma": 1.18,
+    "exitMach": 4.370345340972374,
+    "exitPressure": 49274.115028603235,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 234000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 234000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 256399.99999999997
+  },
+  {
+   "name": "AVUM+ (RD-869)",
+   "id": "avum-plus",
+   "family": "hypergolic",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 2420
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 60,
+    "chamberPressure": 2040000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.038037347451360705,
+    "expansionRatio": 60.0,
+    "chamberPressure": 2040000.0,
+    "gamma": 1.24,
+    "exitMach": 4.8043071396246,
+    "exitPressure": 2147.8649095903297,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1715.1224406797996,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 1715.1224406797996,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 2420.0
+  },
+  {
+   "name": "YF-21C (4\u00d7 YF-20C)",
+   "id": "yf21c",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 823000,
+    "thrustSL": 740400
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 12.69,
+    "chamberPressure": 7100000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.8151986183074266,
+    "expansionRatio": 12.69,
+    "chamberPressure": 7340953.255185075,
+    "gamma": 1.24,
+    "exitMach": 3.5789850734796156,
+    "exitPressure": 59796.86076698127,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 740400.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 740400.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 823000.0
+  },
+  {
+   "name": "YF-24C (YF-22C + 4\u00d7 YF-23C)",
+   "id": "yf24c",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 789140,
+    "thrustSL": 700000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "chamberPressure": 7100000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.8797433999506539,
+    "expansionRatio": 13.886138251623864,
+    "chamberPressure": 7100000.0,
+    "gamma": 1.24,
+    "exitMach": 3.6482803785919575,
+    "exitPressure": 51245.10154036865,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 700000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 700000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 789140.0
+  },
+  {
+   "name": "YF-25",
+   "id": "yf25",
+   "family": "hypergolic",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 820900,
+    "thrustSL": 740400
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hypergolic",
+    "expansionRatio": 12.69,
+    "chamberPressure": 7100000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 0.7944732297063903,
+    "expansionRatio": 12.69,
+    "chamberPressure": 7513236.264011923,
+    "gamma": 1.24,
+    "exitMach": 3.5789850734796156,
+    "exitPressure": 61200.21844182536,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 740400.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 740400.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 820900.0
+  },
+  {
+   "name": "YF-75",
+   "id": "yf75",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 167170
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 80,
+    "chamberPressure": 3760000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 1.9055568862711902,
+    "expansionRatio": 80.0,
+    "chamberPressure": 3760000.0,
+    "gamma": 1.26,
+    "exitMach": 5.209249975827797,
+    "exitPressure": 2492.848795044002,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 126680.10264245444,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 126680.10264245444,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 167170.0
+  },
+  {
+   "name": "LE-7A",
+   "id": "le7a",
+   "family": "hydrolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1098000,
+    "thrustSL": 843000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 51.9,
+    "chamberPressure": 12000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 2.516654330125833,
+    "expansionRatio": 51.9,
+    "chamberPressure": 12293096.663003312,
+    "gamma": 1.26,
+    "exitMach": 4.825505326267479,
+    "exitPressure": 14380.269680899679,
+    "wallFactor": 1.8513279800496172
+   },
+   "seaLevel": 843000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 843000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1098000.0
+  },
+  {
+   "name": "SRB-A3",
+   "id": "srba3",
+   "family": "solid",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1857900,
+    "thrustSL": 1736000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "solid",
+    "expansionRatio": 12
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.2030594621268196,
+    "expansionRatio": 12.0,
+    "chamberPressure": 10422637.58115227,
+    "gamma": 1.18,
+    "exitMach": 3.3421279917945603,
+    "exitPressure": 108904.8339797218,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 1736000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 1736000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1857900.0
+  },
+  {
+   "name": "LE-5B",
+   "id": "le5b",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 137000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 110,
+    "chamberPressure": 3580000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 2.235956771457997,
+    "expansionRatio": 110.0,
+    "chamberPressure": 3580000.0,
+    "gamma": 1.26,
+    "exitMach": 5.500568597296346,
+    "exitPressure": 1566.1246808685264,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 102443.71268736981,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 102443.71268736981,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 137000.0
+  },
+  {
+   "name": "Raptor 2",
+   "id": "raptor2",
+   "family": "methalox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 2500000
+   },
+   "minThrottle": 0.4,
+   "record": {
+    "family": "methalox",
+    "expansionRatio": 34.34,
+    "chamberPressure": 30000000,
+    "exitDiameter": {
+     "value": 1.3064744,
+     "nozzles": 1
+    }
+   },
+   "geometry": {
+    "basis": "diameter",
+    "exitArea": 1.340576771207962,
+    "expansionRatio": 34.34,
+    "chamberPressure": 34587487.22110643,
+    "gamma": 1.22,
+    "exitMach": 4.24174161263049,
+    "exitPressure": 81255.45028329245,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 2364166.0586573533,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 864166.0586573533,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 2500000.0
+  },
+  {
+   "name": "Raptor 2 / RVac",
+   "id": "raptor2-rvac",
+   "family": "methalox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 2400000,
+    "thrustSL": 2000000
+   },
+   "minThrottle": 0.4,
+   "record": {
+    "family": "methalox",
+    "chamberPressure": 30000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 3.9476930668640513,
+    "expansionRatio": 94.87997481108516,
+    "chamberPressure": 30000000.0,
+    "gamma": 1.22,
+    "exitMach": 5.015427325224718,
+    "exitPressure": 19185.191108043728,
+    "wallFactor": 1.3527319250196683
+   },
+   "seaLevel": 2000000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 751393.7496514812,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 2400000.0
+  },
+  {
+   "name": "RD-107 (8D74PS)",
+   "id": "rd107-8d74ps",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1000000,
+    "thrustSL": 813000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "chamberPressure": 5880000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.845546508758944,
+    "expansionRatio": 19.555833921902426,
+    "chamberPressure": 5880000.0,
+    "gamma": 1.22,
+    "exitMach": 3.8266390169899758,
+    "exitPressure": 28722.746213055543,
+    "wallFactor": 1.098058384073082
+   },
+   "seaLevel": 813000.0,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 813000.0,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 1000000.0
+  },
+  {
+   "name": "RD-108 (8D75PS)",
+   "id": "rd108-8d75ps",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 941000,
+    "thrustSL": 745000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "chamberPressure": 5100000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.9343696027633852,
+    "expansionRatio": 18.855996461099256,
+    "chamberPressure": 5100000.0,
+    "gamma": 1.22,
+    "exitMach": 3.7999612490511656,
+    "exitPressure": 26130.848566442208,
+    "wallFactor": 1.2132704565872203
+   },
+   "seaLevel": 745000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 745000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 941000.0
+  },
+  {
+   "name": "RD-107 (8D74K)",
+   "id": "rd107-8d74k",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 1000000,
+    "thrustSL": 821000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "chamberPressure": 5880000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.7665926474216629,
+    "expansionRatio": 18.67305502156995,
+    "chamberPressure": 5880000.0,
+    "gamma": 1.22,
+    "exitMach": 3.792826780780561,
+    "exitPressure": 30514.862012475045,
+    "wallFactor": 1.0404163717719115
+   },
+   "seaLevel": 821000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 821000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 1000000.0
+  },
+  {
+   "name": "RD-108 (8D75K)",
+   "id": "rd108-8d75k",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 941000,
+    "thrustSL": 745000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "chamberPressure": 5100000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 1.9343696027633852,
+    "expansionRatio": 18.855996461099256,
+    "chamberPressure": 5100000.0,
+    "gamma": 1.22,
+    "exitMach": 3.7999612490511656,
+    "exitPressure": 26130.848566442208,
+    "wallFactor": 1.2132704565872203
+   },
+   "seaLevel": 745000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 745000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 941000.0
+  },
+  {
+   "name": "RD-0109",
+   "id": "rd0109",
+   "family": "kerolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 54500
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 25.1,
+    "chamberPressure": 5000000
+   },
+   "geometry": {
+    "basis": "area ratio and chamber pressure",
+    "exitArea": 0.14990957236296437,
+    "expansionRatio": 25.1,
+    "chamberPressure": 5000000.0,
+    "gamma": 1.22,
+    "exitMach": 4.009868314843497,
+    "exitPressure": 17634.112137618817,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 43660.3203903302,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 43660.3203903302,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 54500.0
+  },
+  {
+   "name": "F-1",
+   "id": "f1",
+   "family": "kerolox",
+   "vacuumOnly": false,
+   "inputs": {
+    "thrustVac": 7770000,
+    "thrustSL": 6770000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "kerolox",
+    "expansionRatio": 16,
+    "chamberPressure": 7000000
+   },
+   "geometry": {
+    "basis": "pair",
+    "exitArea": 9.869232667160128,
+    "expansionRatio": 16.0,
+    "chamberPressure": 7067693.971086611,
+    "gamma": 1.22,
+    "exitMach": 3.679886862078958,
+    "exitPressure": 44935.11703556774,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 6770000.0,
+   "seaLevelSeparated": false,
+   "seaLevelMinThrottle": 6770000.0,
+   "seaLevelMinThrottleSeparated": false,
+   "vacuum": 7770000.0
+  },
+  {
+   "name": "J-2",
+   "id": "j2",
+   "family": "hydrolox",
+   "vacuumOnly": true,
+   "inputs": {
+    "thrustVac": 1033000
+   },
+   "minThrottle": 1.0,
+   "record": {
+    "family": "hydrolox",
+    "expansionRatio": 27.5,
+    "chamberPressure": 5260000,
+    "exitDiameter": {
+     "value": 1.9619589574852854,
+     "nozzles": 1
+    }
+   },
+   "geometry": {
+    "basis": "diameter",
+    "exitArea": 3.02321976,
+    "expansionRatio": 27.5,
+    "chamberPressure": 5222565.177825967,
+    "gamma": 1.26,
+    "exitMach": 4.283719948719508,
+    "exitPressure": 14165.42060096713,
+    "wallFactor": 1.0
+   },
+   "seaLevel": 836577.5573649659,
+   "seaLevelSeparated": true,
+   "seaLevelMinThrottle": 836577.5573649659,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 1033000.0
+  }
+ ]
+}

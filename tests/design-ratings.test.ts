@@ -60,6 +60,9 @@
  * Runtime: about 7 s for the eight ratings above (each call rates LEO and
  * GTO, 6–9 probe flights a rating, 0.15–1.9 s a vehicle), 10–12 s the whole
  * file on the machine it was written on.
+ *
+ * The validation searches with the Build section's budget (BUILD_RATING_OPTIONS: 40 flights, no wall clock; D-67 (a)),
+ * since W-L's flights cost about seven times what they did and the function's 8 s default stopped searches unconverged.
  */
 import { describe, expect, it } from 'vitest';
 import { vehicleById } from '../src/data/vehicles';
@@ -68,6 +71,7 @@ import { CONVENTION_LEO_ALTITUDE, computedRatings, delivers, ratingOrbits } from
 import { remix } from '../src/design/remix';
 import { sizeVehicle } from '../src/design/sizing';
 import { assemble } from '../src/design/assemble';
+import { BUILD_RATING_OPTIONS } from '../src/ui/build/ratings-budget';
 
 describe('computed ratings: the rating orbits', () => {
   it('takes a vehicle’s RATING_ORBITS entry, its origin’s for a remix, and the catalogue’s convention otherwise', () => {
@@ -134,7 +138,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
     const results: Record<string, { published: number; computed: number; ratio: number; flights: number; ms: number; converged: boolean; cause?: string }> = {};
     for (const [id, which] of rows) {
       const v = vehicleById(id);
-      const r = computedRatings(v);
+      const r = computedRatings(v, BUILD_RATING_OPTIONS);
       const c = r[which];
       results[`${id} ${which}`] = { published: v[which], computed: c.kg, ratio: +(c.kg / v[which]).toFixed(3), flights: c.flights,
         ms: Math.round(r.elapsedMs), converged: c.converged, ...(c.failCause ? { cause: c.failCause } : {}) };

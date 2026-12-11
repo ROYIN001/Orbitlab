@@ -64,7 +64,7 @@ const NANM = (): number[] => new Array<number>(9).fill(NaN);
 
 // ---- the rotation helpers, in place on a row-major array, as ERFA's ir, rx, ry, rz, rxr, tr, anp
 
-const ir = (): number[] => [1, 0, 0, 0, 1, 0, 0, 0, 1];
+export const ir = (): number[] => [1, 0, 0, 0, 1, 0, 0, 0, 1];
 function rx(phi: number, r: number[]): void {
   const s = Math.sin(phi), c = Math.cos(phi);
   const a10 = c * r[3] + s * r[6], a11 = c * r[4] + s * r[7], a12 = c * r[5] + s * r[8];
@@ -77,7 +77,7 @@ function ry(theta: number, r: number[]): void {
   const a20 = s * r[0] + c * r[6], a21 = s * r[1] + c * r[7], a22 = s * r[2] + c * r[8];
   r[0] = a00; r[1] = a01; r[2] = a02; r[6] = a20; r[7] = a21; r[8] = a22;
 }
-function rz(psi: number, r: number[]): void {
+export function rz(psi: number, r: number[]): void {
   const s = Math.sin(psi), c = Math.cos(psi);
   const a00 = c * r[0] + s * r[3], a01 = c * r[1] + s * r[4], a02 = c * r[2] + s * r[5];
   const a10 = -s * r[0] + c * r[3], a11 = -s * r[1] + c * r[4], a12 = -s * r[2] + c * r[5];

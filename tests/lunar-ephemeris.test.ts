@@ -2,7 +2,7 @@
  * The Moon and the Sun for Apollo 11 (roadmap C01, src/physics/lunar/ephemeris.ts):
  * JPL's DE441 states, interpolated, precessed to the simulation's mean equator of
  * date — checked against the table itself, the precession against its own
- * rates, and the low-precision series against the table; and the way the Moon
+ * rates, and the fallback outside the table against the table; and the way the Moon
  * faces (src/physics/lunar/orientation.ts). The whole chain, frames and forces,
  * is checked in tests/historical-vehicles.test.ts, where the flown injection
  * state, propagated, meets the Moon where the Mission Report said it would.
@@ -10,12 +10,23 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_1969, SUN_1969 } from '../src/data/ephemeris-1969';
 import { inEphemerisTable, moonState, precessionFromJ2000, sunState, TDB_MINUS_UTC_1969 } from '../src/physics/lunar/ephemeris';
-import { moonPosition } from '../src/physics/ephemeris-series';
+import { moonState as baseMoonState, sunState as baseSunState } from '../src/astro/base/sun-moon';
+import { jd2, utcToTt } from '../src/astro/base/time';
 import { eciToSelenographic, moonBodyToEci, selenographicToEci } from '../src/physics/lunar/orientation';
 import { hex, sha256 } from './eo-phy-6/harness';
 
 const utc = (jdTdb: number) => jdTdb - TDB_MINUS_UTC_1969 / 86400;
 const norm = (x: number, y: number, z: number) => Math.hypot(x, y, z);
+/**
+ * The Moon of Apollo's fallback outside the DE441 week, geocentric, GCRF (the ICRF's axes, to 23 mas), m: from plan
+ * S20-WL's group (j) on, the base's `moonState` (moon98) at the TT of the UTC date `jd`, where it was the low-precision
+ * series of src/physics/ephemeris-series.ts, which W-L deletes (§6, "Deletions": lunar/ephemeris.ts:18 onto the base's
+ * sunState and moonState). The bounds are the series' own, unchanged.
+ */
+const fallbackMoon = (jd: number): [number, number, number] => {
+  const r = baseMoonState(utcToTt(jd2(jd))).r;
+  return [r.x, r.y, r.z];
+};
 
 describe('the Moon for Apollo 11', () => {
   it('interpolates the DE441 states to the metre at the table\'s own hours, and smoothly between them', () => {
@@ -48,15 +59,44 @@ describe('the Moon for Apollo 11', () => {
     expect(ra).toBeCloseTo(-(46.1244 * 30.461) / 3600, 3);
   });
 
-  it('keeps the low-precision series (the drawing\'s, outside the table) within a few hundred kilometres', () => {
+  it('keeps the fallback (the drawing\'s, outside the table) within a few hundred kilometres', () => {
     const jd = utc(MOON_1969.jd0 + 3), s = moonState(jd);
-    const p = precessionFromJ2000(jd), q = moonPosition(jd);
+    const p = precessionFromJ2000(jd), q = fallbackMoon(jd);
     const r = { x: p[0] * q[0] + p[1] * q[1] + p[2] * q[2], y: p[3] * q[0] + p[4] * q[1] + p[5] * q[2], z: p[6] * q[0] + p[7] * q[1] + p[8] * q[2] };
     expect(norm(r.x - s.r.x, r.y - s.r.y, r.z - s.r.z)).toBeLessThan(1500e3);
     // the Sun an astronomical unit away, the Moon 356–407 thousand km
     expect(norm(sunState(jd).r.x, sunState(jd).r.y, sunState(jd).r.z) / 1.496e11).toBeCloseTo(1.016, 2);
     expect(norm(s.r.x, s.r.y, s.r.z)).toBeGreaterThan(356e6);
     expect(norm(s.r.x, s.r.y, s.r.z)).toBeLessThan(407e6);
+  });
+
+  it('calls the base outside the table: the Moon and the Sun of the TT of the UTC date, precessed, to the millimetre', () => {
+    // The interface of plan S20-WL §6 "Deletions" (lunar/ephemeris.ts:18 onto the base's sunState and moonState), as
+    // ruled at group (j)'s hand-off: outside the DE441 week, r = P · b(jd) and v = P · (b(jd + 60 s) − b(jd − 60 s)) / 120 s,
+    // P = precessionFromJ2000(jd), b(jd) the base's state's r (GCRF, m) at utcToTt(jd2(jd)). The dates lie far from 1969
+    // and either side of the Earth-orientation table's start: Vostok 1's morning (1961-04-12 06:00 UTC), J2000.0,
+    // 2026-09-15 12:00 UTC and 2049-06-01 00:00 UTC.
+    const at = (f: typeof baseMoonState, jd: number) => f(utcToTt(jd2(jd))).r;
+    const pv = (p: ArrayLike<number>, q: { x: number; y: number; z: number }) => ({
+      x: p[0] * q.x + p[1] * q.y + p[2] * q.z, y: p[3] * q.x + p[4] * q.y + p[5] * q.z, z: p[6] * q.x + p[7] * q.y + p[8] * q.z,
+    });
+    const dt = 60 / 86400;
+    for (const jd of [2437401.75, 2451545.0, 2461299.0, 2469593.5]) {
+      expect(inEphemerisTable(jd)).toBe(false);
+      const p = precessionFromJ2000(jd);
+      for (const [app, base] of [[moonState, baseMoonState], [sunState, baseSunState]] as const) {
+        const s = app(jd), r = pv(p, at(base, jd));
+        const a = at(base, jd - dt), b = at(base, jd + dt);
+        const v = pv(p, { x: (b.x - a.x) / 120, y: (b.y - a.y) / 120, z: (b.z - a.z) / 120 });
+        expect(norm(s.r.x - r.x, s.r.y - r.y, s.r.z - r.z)).toBeLessThan(1e-3);
+        expect(norm(s.v.x - v.x, s.v.y - v.y, s.v.z - v.z)).toBeLessThan(1e-6);
+      }
+      // the bound tells a late Moon from a punctual one: the base's Moon a minute on is about 60 km away
+      // (its geocentric speed, 0.96-1.08 km/s, times 60 s: 58-65 km), and the Moon from the Sun by far more
+      const m = moonState(jd), late = pv(p, at(baseMoonState, jd + dt)), sun = sunState(jd);
+      expect(norm(m.r.x - late.x, m.r.y - late.y, m.r.z - late.z)).toBeGreaterThan(50e3);
+      expect(norm(m.r.x - sun.r.x, m.r.y - sun.r.y, m.r.z - sun.r.z)).toBeGreaterThan(1e11);
+    }
   });
 });
 
@@ -116,7 +156,7 @@ describe('the DE441 table, Apollo 11\'s week, packed as integers', () => {
     }
   });
 
-  it('keeps the Moon and the Sun at their distances of July 1969, and the series within a few hundred kilometres', () => {
+  it('keeps the Moon and the Sun at their distances of July 1969, and the fallback within a few hundred kilometres', () => {
     for (let i = 0; i < MOON_1969.count; i++) {
       const k = i * 6, m = norm(MOON_1969.data[k], MOON_1969.data[k + 1], MOON_1969.data[k + 2]);
       const su = norm(SUN_1969.data[k], SUN_1969.data[k + 1], SUN_1969.data[k + 2]) * 1e3 / 1.495978707e11;
@@ -125,7 +165,7 @@ describe('the DE441 table, Apollo 11\'s week, packed as integers', () => {
       expect(su).toBeGreaterThan(1.01);
       expect(su).toBeLessThan(1.017);
       if (i % 24 === 0) {
-        const jd = utc(MOON_1969.jd0 + i / 24), st = moonState(jd), p = precessionFromJ2000(jd), q = moonPosition(jd);
+        const jd = utc(MOON_1969.jd0 + i / 24), st = moonState(jd), p = precessionFromJ2000(jd), q = fallbackMoon(jd);
         const r = { x: p[0] * q[0] + p[1] * q[1] + p[2] * q[2], y: p[3] * q[0] + p[4] * q[1] + p[5] * q[2], z: p[6] * q[0] + p[7] * q[1] + p[8] * q[2] };
         expect(norm(r.x - st.r.x, r.y - st.r.y, r.z - st.r.z)).toBeLessThan(500e3);
       }

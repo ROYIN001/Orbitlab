@@ -32,9 +32,9 @@ import { DEG, G0, OMEGA_EARTH, R_EARTH } from '../constants';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { dragCoefficient } from '../aero';
-import { gravity } from '../gravity';
-import { eciToLatLon } from '../orbital';
-import { engineMassFlow, engineThrust } from '../vehicle';
+import { geodeticOfEci, stillAirVelocity } from '../orbital';
+import { engineMassFlow, engineThrustAt } from '../vehicle';
+import { engineLevelFor } from '../nozzle';
 import { atMach, crossflowDragCoefficient, shipDescentAeroTable, type AeroTable } from '../rigid/aero-tables';
 import { targetAttitude } from '../rigid/runtime';
 import { quatRotate, type Quat } from '../rigid/math';
@@ -247,9 +247,6 @@ export class ShipDescent {
     return this.table ??= shipDescentAeroTable(this.spec.length, this.spec.diameter, this.referenceArea);
   }
 
-  /** Air-relative velocity with the Earth's rotation only (the point-mass model has no wind). */
-  private static airVelocity(r: Vec3, v: Vec3): Vec3 { return sub(v, cross(v3(0, 0, OMEGA_EARTH), r)); }
-
   private updateHeading(vAir: Vec3, up: Vec3): Vec3 {
     const horizontal = sub(vAir, scale(up, dot(vAir, up)));
     if (norm(horizontal) > 30 || !this.heading) {
@@ -287,7 +284,7 @@ export class ShipDescent {
     if (!s.rigid || !snapshot) return s.altitude - surface;
     // The engines' end of the ship, which is what meets the water upright.
     const base = add(s.r, quatRotate(s.rigid.attitudeQ, sub(snapshot.activeBase, snapshot.cg)));
-    return norm(base) - R_EARTH - surface;
+    return this.sim.earth.height(s.t, base) - surface;
   }
 
   /**
@@ -300,7 +297,7 @@ export class ShipDescent {
     const n = LANDING_MIN_ENGINES;
     const brake = brakingHeight({
       alt: 1000, surfaceAlt: 0, vDown: vDown / 2, vTouch: TOUCHDOWN_SPEED, mass,
-      thrust: (alt) => n * engineThrust(e, atmosphere(Math.max(0, alt)).p) * LANDING_PLAN_LEVEL,
+      thrust: (alt) => n * engineThrustAt(e, atmosphere(Math.max(0, alt)).p, LANDING_PLAN_LEVEL),
       flow: n * engineMassFlow(e) * LANDING_PLAN_LEVEL, cd: 1.0, area: this.referenceArea, gravity: g,
     });
     return vDown * FLIP_DROP_S + brake + FLIP_MARGIN;
@@ -310,8 +307,8 @@ export class ShipDescent {
   command(): DescentCommand {
     const sim = this.sim, s = sim.state, st = sim.vehicle.active!;
     const up = normalize(s.r);
-    const vAir = sim.rigidRuntime ? sim.rigidRuntime.airVelocity(s, s.t) : ShipDescent.airVelocity(s.r, s.v);
-    const vGround = ShipDescent.airVelocity(s.r, s.v);
+    const vAir = sim.rigidRuntime ? sim.rigidRuntime.airVelocity(s, s.t) : stillAirVelocity(s.r, s.v);
+    const vGround = stillAirVelocity(s.r, s.v);
     const heading = this.updateHeading(this.phase === 'coast' ? s.v : vAir, up);
     const g = gravityAt(norm(s.r));
     const vDown = -dot(vGround, up);
@@ -401,41 +398,47 @@ export class ShipDescent {
   private landingCommand(aThrust: Vec3, fuel: boolean, settling: boolean): DescentCommand {
     const s = this.sim.state, st = this.sim.vehicle.active!;
     const e = st.spec.engine;
-    const perEngine = engineThrust(e, atmosphere(Math.max(0, s.altitude)).p);
+    const pressure = atmosphere(Math.max(0, s.altitude)).p;
+    const perEngine = engineThrustAt(e, pressure, 1);
     const need = s.mass * norm(aThrust);
     // One more engine when those lit are nearly flat out; one fewer, down to
     // `LANDING_MIN_ENGINES`, as soon as those lit cannot throttle down to
     // what is asked — held at their least they would brake harder than the
     // plan and stop the ship above the water.
-    const least = e.minThrottle ?? 1;
+    const leastThrust = engineThrustAt(e, pressure, e.minThrottle ?? 1);
     if (need > 0.9 * this.engines * perEngine && this.engines < SEA_LEVEL_ENGINES.length) this.engines++;
-    else if (this.engines > (settling ? 1 : LANDING_MIN_ENGINES) && need < 1.1 * least * this.engines * perEngine
+    else if (this.engines > (settling ? 1 : LANDING_MIN_ENGINES) && need < 1.1 * this.engines * leastThrust
       && need < 0.9 * (this.engines - 1) * perEngine) this.engines--;
     st.litEngines = ENGINE_SETS[this.engines];
     // Never quite zero while there is propellant: the engines stay lit at
     // their least, and the constant-deceleration law asks for more again.
-    const throttle = fuel ? Math.max(1e-3, Math.min(1, need / (this.engines * perEngine))) : 0;
+    // (the level that gives it, through the thrust law)
+    const throttle = fuel ? Math.max(1e-3, Math.min(1, engineLevelFor(e, pressure, need / this.engines))) : 0;
     return { nose: normalize(aThrust), belly: null, throttle, slewRate: 15 * DEG };
   }
 
-  /** Aerodynamic acceleration of the point-mass ship flying nose along `dir`, m/s² (ECI). */
-  aeroAcceleration(r: Vec3, v: Vec3, dir: Vec3, mass: number): Vec3 {
-    const alt = norm(r) - R_EARTH;
+  /** Aerodynamic acceleration of the point-mass ship flying nose along `dir` at flight time `t`, m/s² (ECI): the
+   * flight's air (`earth.density`, group (d)) and the table's speed of sound at the height above WGS-84 (group (b)). */
+  aeroAcceleration(r: Vec3, v: Vec3, dir: Vec3, mass: number, t: number): Vec3 {
+    const alt = this.sim.earth.height(t, r);
     if (!(alt < 1000e3)) return v3();
     const atm = atmosphere(alt);
-    return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, ShipDescent.airVelocity(r, v), atm.rho, atm.a), 1 / Math.max(1, mass));
+    return scale(descentAeroForce(this.descentTable(), this.referenceArea, dir, stillAirVelocity(r, v), this.sim.earth.density(t, r), atm.a),
+      1 / Math.max(1, mass));
   }
 
   /**
-   * The point-mass model's force field for the descent: gravity, thrust along
-   * the nose, and the ship's table at the attitude it is flying, lift and all.
+   * The point-mass model's force field for the descent: the flight's field at
+   * the evaluation's own time (plan S20-WL, group (c): a central field before),
+   * thrust along the nose, and the ship's table at the attitude it is flying,
+   * lift and all.
    */
   pointMassAcceleration(thrustAccel: number, dir: Vec3, mass0: number, mdot: number, t0: number) {
     return (t: number, r: Vec3, v: Vec3): Vec3 => {
-      let a = gravity(r);
+      let a = this.sim.earth.gravity(t, r);
       const m = Math.max(1, mass0 - mdot * (t - t0));
       if (thrustAccel > 0) a = add(a, scale(dir, thrustAccel * mass0 / m));
-      return add(a, this.aeroAcceleration(r, v, dir, m));
+      return add(a, this.aeroAcceleration(r, v, dir, m, t));
     };
   }
 
@@ -446,13 +449,14 @@ export class ShipDescent {
   touchdown(): void {
     const sim = this.sim, s = sim.state, st = sim.vehicle.active;
     const up = normalize(s.r);
-    const vGround = ShipDescent.airVelocity(s.r, s.v);
+    const vGround = stillAirVelocity(s.r, s.v);
     const vertical = Math.max(0, -dot(vGround, up));
     const horizontal = norm(sub(vGround, scale(up, dot(vGround, up))));
     const tilt = Math.acos(Math.max(-1, Math.min(1, dot(s.dir, up))));
     const intact = this.phase === 'landing' && vertical <= SPLASHDOWN_LIMITS.vertical
       && horizontal <= SPLASHDOWN_LIMITS.horizontal && tilt <= SPLASHDOWN_LIMITS.tilt;
-    const ll = eciToLatLon(s.r, s.theta);
+    // geodetic latitude and longitude of the position by the flight's own turn (`geodeticOfEci`)
+    const ll = geodeticOfEci(sim.earth, s.t, s.r);
     const params = {
       speed: +vertical.toFixed(1), across: +horizontal.toFixed(1), tilt: +(tilt / DEG).toFixed(1),
       lat: +(ll.lat / DEG).toFixed(2), lon: +(ll.lon / DEG).toFixed(2),

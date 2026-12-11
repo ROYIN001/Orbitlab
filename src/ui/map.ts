@@ -3,14 +3,31 @@
  * day/night terminator, launch site and stage impact points.
  */
 import type { Simulation } from '../physics/simulation';
-import { eciToLatLon, propagateKepler, sunDirectionEci, stateFromElements, elementsFromState } from '../physics/orbital';
+import { propagateKepler, stateFromElements, elementsFromState, wrapPi } from '../physics/orbital';
+import type { Vec3 } from '../physics/vec3';
 import { OMEGA_EARTH, RAD, DEG, R_EARTH } from '../physics/constants';
+import { geodeticFromEcef } from '../astro/base/geodesy';
+import { sunTrack } from '../astro/base/ltan';
+import { jd2 } from '../astro/base/time';
+import { tableEop } from '../orbit/eop-table';
 import { t } from '../i18n';
 import { CANVAS_SANS } from './web-fonts';
 
 /** The map's legend, colour then i18n key; the telemetry panel's ground-track card writes it as text. */
 export const MAP_LEGEND: ReadonlyArray<readonly [string, string]> = [['#7ddba0', 'map.site'], ['#efa47e', 'map.groundTrack'],
   ['rgba(255,255,255,0.8)', 'map.predicted'], ['#8be5cd', 'map.target'], ['#ffd28a', 'map.subsolar'], ['#ff6b6b', 'map.impact']];
+
+/** The Sun of date from the cheap route on the app's one Earth-orientation table (src/astro/base/ltan.ts `sunTrack`), as the Orbit tools take it. */
+const sunNow = sunTrack(tableEop);
+
+/**
+ * Geodetic latitude and longitude (rad) of an inertial position, the longitude counted from the sidereal angle
+ * `theta`: where the map puts a point over the WGS-84 ground (the latitude does not depend on the turn).
+ */
+function latLonAt(r: Vec3, theta: number): { lat: number; lon: number } {
+  const g = geodeticFromEcef(r);
+  return { lat: g.lat, lon: wrapPi(g.lon - theta) };
+}
 
 export class OrbitalMap {
   private canvas: HTMLCanvasElement;
@@ -90,7 +107,7 @@ export class OrbitalMap {
     const jd = sim ? sim.julianDate() : 2461000;
     const theta = sim ? sim.state.theta : 0;
     // night shading: for each column, compute the terminator latitude
-    const sun = sunDirectionEci(jd);
+    const sun = sunNow(jd2(jd));
     const subLat = Math.asin(sun.z);
     const subLon = ((Math.atan2(sun.y, sun.x) - theta) * RAD + 540) % 360 - 180;
     g.fillStyle = 'rgba(0,0,10,0.45)';
@@ -137,7 +154,7 @@ export class OrbitalMap {
         for (let k = 0; k <= steps; k++) {
           const dt = (T * k) / steps;
           const p = propagateKepler(st.r, st.v, dt);
-          const ll = eciToLatLon(p.r, sim.plan.gmst0 + OMEGA_EARTH * dt);
+          const ll = latLonAt(p.r, sim.plan.gmst0 + OMEGA_EARTH * dt);
           this.targetPts.push({ lat: ll.lat * RAD, lon: ll.lon * RAD });
         }
       }
@@ -176,9 +193,9 @@ export class OrbitalMap {
         for (let k = 0; k <= steps; k++) {
           const dt = (T * k) / steps;
           const p = propagateKepler(sim.state.r, sim.state.v, dt);
-          const alt = Math.hypot(p.r.x, p.r.y, p.r.z) - R_EARTH;
-          if (alt < 0) break;
-          const ll = eciToLatLon(p.r, theta + OMEGA_EARTH * dt);
+          // under the ground: below the WGS-84 ellipsoid (group (b); the base's height, no turn, on the display)
+          if (geodeticFromEcef(p.r).h < 0) break;
+          const ll = latLonAt(p.r, theta + OMEGA_EARTH * dt);
           pts.push({ lat: ll.lat * RAD, lon: ll.lon * RAD });
         }
         this.polyline(g, pts, mw, mh, 'rgba(255,255,255,0.7)', [3, 4], 1.2);
@@ -195,8 +212,8 @@ export class OrbitalMap {
         // landed booster used to crawl west at 15°/hour, away from the pad it
         // had just landed on. The recorded impact point is the ground-fixed
         // answer.
-        // (`impact` is recorded in degrees, `eciToLatLon` returns radians)
-        const ll = !d.alive && d.impact ? { lat: d.impact.lat * DEG, lon: d.impact.lon * DEG } : eciToLatLon(d.r, theta);
+        // (`impact` is recorded in degrees, `latLonAt` returns radians)
+        const ll = !d.alive && d.impact ? { lat: d.impact.lat * DEG, lon: d.impact.lon * DEG } : latLonAt(d.r, theta);
         const [x, y] = this.xy(ll.lat * RAD, ll.lon * RAD, mw, mh);
         if (kind === 'pilot') {
           g.fillStyle = '#e8641e';

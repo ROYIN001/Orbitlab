@@ -14,6 +14,7 @@
  * |---|---|---|---|
  * | `invalid` | fail | any `vehicleSpecProblems` finding, by path | src/config/vehicle-spec.ts |
  * | `vacuumEngineOnPad` | fail | a ground-lit engine is `vacuumOnly` | the validator's own rule (`checkEngine`: "cannot be set on an engine that lights on the pad"), restated as a code |
+ * | `vacuumEngineInAir` | warn | an air-lit strap-on group's engine is `vacuumOnly` and its nozzle separates at sea level | the thrust law (src/physics/nozzle.ts): below the altitude whose pressure separates its flow at full thrust, the flight flies the separated thrust and reports `evt.nozzleSeparation` |
  * | `noLiftoff` | fail | the hold-down never releases: thrust ≤ weight until T+3 s | `Simulation.stepPrelaunch`, replayed (`holdDownRelease`): released when thrust > weight, else `evt.noLiftoff` after T+3 s |
  * | `lowLiftoffTW` | warn | 1 < T/W < 1.15 | the fleet's floor, tests/data-consistency.test.ts ("thrust-to-weight is between 1.15 and 2.6") |
  * | `weakUpperStage` | warn | an upper stage lights at under 1.6 m/s² | `planMission`'s `weakFinalStage` (src/physics/mission.ts) |
@@ -54,14 +55,31 @@
 import type { VehicleSpec } from '../types';
 import { vehicleSpecProblems } from '../config/vehicle-spec';
 import { isCatalogueVehicle, vehicleById } from '../data/vehicles';
-import { siteById } from '../data/sites';
-import { G0, MU_EARTH, R_EARTH } from '../physics/constants';
+import { siteById, type SiteExtra } from '../data/sites';
+import { DEG, G0 } from '../physics/constants';
+import { ecefFromGeodetic } from '../astro/base/geodesy';
+import { EGM2008_20 } from '../astro/base/egm2008-20';
+import { fieldAcceleration } from '../astro/base/gravity';
 import { atmosphere } from '../physics/atmosphere';
 import { guidanceForVehicle } from '../physics/defaults';
-import { VehicleModel, engineMassFlow, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { VehicleModel, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { separationPressure } from '../physics/nozzle';
+
+/** The standard atmosphere's altitude of pressure `p`, m (0 at or above sea-level pressure). */
+function altitudeOfPressure(p: number): number {
+  if (!(p > 0) || p >= atmosphere(0).p) return 0;
+  let lo = 0, hi = 120e3;
+  if (atmosphere(hi).p >= p) return hi;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (atmosphere(mid).p > p) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
 
 export type WarningCode =
-  | 'invalid' | 'vacuumEngineOnPad' | 'noLiftoff' | 'lowLiftoffTW' | 'weakUpperStage'
+  | 'invalid' | 'vacuumEngineOnPad' | 'vacuumEngineInAir' | 'noLiftoff' | 'lowLiftoffTW' | 'weakUpperStage'
   | 'fixedThrustOverAccel' | 'lowDv' | 'implausibleFraction' | 'upperWiderThanFairing';
 export type WarningLevel = 'fail' | 'warn';
 
@@ -83,7 +101,7 @@ export interface DesignWarning {
 /** Each code's level: the table in the module comment. */
 export const WARNING_LEVEL: Readonly<Record<WarningCode, WarningLevel>> = {
   invalid: 'fail', vacuumEngineOnPad: 'fail', noLiftoff: 'fail',
-  lowLiftoffTW: 'warn', weakUpperStage: 'warn', fixedThrustOverAccel: 'warn', lowDv: 'warn',
+  vacuumEngineInAir: 'warn', lowLiftoffTW: 'warn', weakUpperStage: 'warn', fixedThrustOverAccel: 'warn', lowDv: 'warn',
   implausibleFraction: 'warn', upperWiderThanFairing: 'warn',
 };
 
@@ -171,21 +189,28 @@ export interface HoldDownRelease {
  * stage and its liquid strap-ons lit at T−2.5 s, solids at T+0, air-lit
  * strap-ons not at all), the same 0.1 s step with thrust and propellant taken
  * together, the thrust at the pad's pressure, and the weight under the pad's
- * gravity μ/(R + h)². Released at the first step ending at or after T+0 whose
+ * gravity, the flight's field (EGM2008 to degree and order 20) at the site's
+ * pad on the WGS-84 ellipsoid, as the flight weighs it (plan S20-WL: the
+ * replay takes the site, from the parked re-baseline's 102eca5, group (b);
+ * the field in place of μ/|r|², group (c); μ/(R + h)² on the sphere before).
+ * Its size is the flight's to rounding: the flight turns the same field to
+ * its inertial frame. Released at the first step ending at or after T+0 whose
  * mean thrust exceeds the weight at its end; given up at the first step
- * ending after T+3 s. A step ends on T+0 exactly here; the flight's clock,
+ * ending after T+3 s. The run on the pad (`padBurnS`) is taken off the tanks at
+ * ignition, by the flight's own function (`VehicleModel.takePadRun`). A step ends on T+0 exactly here; the flight's clock,
  * counted up from T−10 s in 0.1 s steps, reaches it a rounding short and
  * checks a step later, which can move the verdict by one step's burn (about
  * 0.06 % of the mass of a Falcon 9). tests/design-warnings.test.ts holds the
  * two to the same verdict across the edge of liftoff.
  */
-export function holdDownRelease(spec: VehicleSpec, payloadKg: number, padAltitudeM: number): HoldDownRelease {
+export function holdDownRelease(spec: VehicleSpec, payloadKg: number, site: Pick<SiteExtra, 'latitude' | 'longitude' | 'altitude'>): HoldDownRelease {
   const vm = new VehicleModel(spec, payloadKg);
   const st0 = vm.stages[0];
   const groundLitBoosters = st0.boosters.filter((b) => (b.spec.igniteAt ?? 0) <= 0);
-  const pressure = atmosphere(padAltitudeM).p;
-  const r = R_EARTH + padAltitudeM;
-  const gravity = MU_EARTH / (r * r);
+  const pressure = atmosphere(site.altitude).p;
+  // the field at the pad, Earth-fixed, where `padPosition` (physics/flight-earth.ts) places it
+  const p = ecefFromGeodetic(site.latitude * DEG, site.longitude * DEG, site.altitude), g = fieldAcceleration(EGM2008_20, p, 20, 20);
+  const gravity = Math.hypot(g.x, g.y, g.z);
   const ignition = st0.spec.engine.solid ? 0 : LIQUID_IGNITION_T;
   let best = 0;
   for (let k = 0; ; k++) {
@@ -193,6 +218,8 @@ export function holdDownRelease(spec: VehicleSpec, payloadKg: number, padAltitud
     if (k === 0) {
       vm.igniteStage(st0, t);
       for (const b of groundLitBoosters) if (!b.spec.engine.solid) vm.igniteBooster(b, t);
+      // the run on the pad, taken off the tanks at ignition as the flight takes it (`Simulation`, the same function)
+      vm.takePadRun(spec.padBurnS ?? 0);
     }
     // T+0: the solids light (and a solid first stage, if it was not lit above)
     if (Math.abs(t) < 1e-9) {
@@ -219,6 +246,9 @@ export function holdDownRelease(spec: VehicleSpec, payloadKg: number, padAltitud
  * - `noLiftoff`: `tw`, `thrustN`, `weightN` (at full tanks, sea level, G0 —
  *   the fleet's figure) and `releaseTw`, the best the hold-down reached;
  * - `lowLiftoffTW`: `tw`, `thrustN`, `weightN`, `floor`;
+ * - `vacuumEngineInAir`: `ceilingM` (the altitude below which its flow separates at full thrust, m),
+ *   `thrustSL` and `thrustVac` (the group's, N: at sea level with the flow separated, and in vacuum),
+ *   `igniteAt` (s);
  * - `weakUpperStage`: `accel`, `floor` (m/s²);
  * - `fixedThrustOverAccel`: `accel` (at the lowest thrust, at burnout), `limit` (the flight's
  *   `maxAccel`), `strapOnPhase` (1 at the end of the first stage's strap-on phase, 0 at a
@@ -248,9 +278,24 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
   const thrustN = liftoffThrust(spec);
   const weightN = liftoffMass(spec, payloadKg) * G0;
   const tw = thrustN / weightN;
-  const release = holdDownRelease(spec, payloadKg, siteById(siteId ?? spec.sites[0]).altitude);
+  const release = holdDownRelease(spec, payloadKg, siteById(siteId ?? spec.sites[0]));
   if (!release.released) add('noLiftoff', { tw, thrustN, weightN, releaseTw: release.tw }, { stage: 0 });
   else if (tw < LIFTOFF_TW_FLOOR) add('lowLiftoffTW', { tw, thrustN, weightN, floor: LIFTOFF_TW_FLOOR }, { stage: 0 });
+
+  // --- a vacuum engine lit in the air (owner decision of 2026-10-17): allowed,
+  // and the flight flies what its nozzle gives; said here with the altitude
+  // below which its flow separates at full thrust and what it gives at sea level
+  // — only where it does separate low down: a nozzle that runs full at sea level
+  // (a sea-level bell flagged vacuum-only) has nothing to say
+  (spec.stages[0].boosters ?? []).forEach((b, g) => {
+    if (!b.engine.vacuumOnly || !((b.igniteAt ?? 0) > 0)) return;
+    const ceilingM = altitudeOfPressure(separationPressure(b.engine));
+    if (!(ceilingM > 0)) return;
+    const n = b.count * b.engine.count;
+    add('vacuumEngineInAir', {
+      ceilingM, thrustSL: n * engineThrustSL(b.engine), thrustVac: n * b.engine.thrustVac, igniteAt: b.igniteAt!,
+    }, { stage: 0, booster: g });
+  });
 
   // --- upper stages: the planner's weak-stage line, for every stage above the first
   const stages = spec.stages;

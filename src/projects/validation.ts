@@ -158,13 +158,20 @@ function validCaseSource(v: unknown): boolean {
     && ['satnum', 'epochYear', 'epochDays', 'jdEpoch', 'jdEpochFrac', 'ndot', 'nddot', 'bstar', 'inclo', 'nodeo', 'ecco', 'argpo', 'mo', 'noKozai', 'elnum', 'revnum'].every((k) => finite(e[k]));
 }
 
+/** A flight's data record (`DataRecord`, src/physics/flight-earth.ts): exactly the four keys, each a string or null. */
+const DATA_RECORD_KEYS = ['eopAsOf', 'eopLastDay', 'activityLastMeasured', 'spaceWeatherAsOf'];
+function validDataRecord(v: unknown): boolean {
+  return record(v) && Object.keys(v).length === DATA_RECORD_KEYS.length
+    && DATA_RECORD_KEYS.every((k) => Object.prototype.hasOwnProperty.call(v, k) && (v[k] === null || text(v[k])));
+}
+
 function validLessonRecord(v: unknown): boolean {
   if (!record(v) || !date(v.at) || !['pass', 'passedWithHelp', 'fail', 'open'].includes(v.verdict as string)
     || !count(v.hintsShown) || v.hintsShown > 3 || !numberMap(v.answers) || !array(v.criteria, 1_000)) return false;
   if (!v.criteria.every((c) => record(c) && id(c.id) && ['pending', 'passing', 'pass', 'fail'].includes(c.state as string)
     && nullableNumber(c.value) && optional(c.expected, nullableNumber) && optional(c.revealed, (x) => typeof x === 'boolean'))) return false;
   if (!optional(v.mission, validMission) || !optional(v.t, finite) || !optional(v.clock, finite)
-    || !optional(v.app, text) || !optional(v.revealed, (x) => array(x) && x.every(id))
+    || !optional(v.app, text) || !optional(v.data, validDataRecord) || !optional(v.revealed, (x) => array(x) && x.every(id))
     || !optional(v.actions, (x) => array(x) && readActions(x) !== null)
     || !optional(v.design, (x) => satelliteDesignProblems(x).length === 0)
     || !optional(v.designDate, (x) => text(x) && Number.isFinite(Date.parse(x)))

@@ -30,8 +30,8 @@
  *    two bodies);
  * 2. as the burn itself, against the same B-plane: from the parking orbit's
  *    state at the ignition, the cut-off `TliGuidance` predicts for its own
- *    steering — the engine's start-up, mixture shift and tail-off, the Earth
- *    with its J2 — the steering it will fly;
+ *    steering — the engine's start-up, mixture shift and tail-off, the Earth's
+ *    field (the flight's, `earth`, at the mission time) — the steering it will fly;
  * 3. the burn again, against the true perilune: the coast from that cut-off
  *    with every force (`coastToPerilune`), its height, time and latitude.
  *
@@ -45,6 +45,7 @@ import { coast, coastToPerilune, solve3, type CislunarState } from '../lunar/cis
 import { MU_MOON, R_MOON, moonState } from '../lunar/ephemeris';
 import { eciToSelenographic, moonBodyToEci } from '../lunar/orientation';
 import { TliGuidance, type TliTarget } from './tli-guidance';
+import type { FlightEarth } from '../flight-earth';
 
 /** Where the flight is to arrive: the perilune's altitude above `R_MOON` (m), its mission time (s) and selenographic latitude (deg). */
 export interface TliAim { perilune: number; time: number; lat: number }
@@ -117,8 +118,8 @@ function inPlane(jd0: number, s: CislunarState, t: number, arrival: number, rp: 
  * Moon's equator, retrograde — along T and R; and the perilune's time. Null
  * if the stack is not on a hyperbola about the Moon then.
  */
-function bPlaneMiss(jd0: number, t0: number, s: CislunarState, aim: TliAim): number[] | null {
-  const t = aim.time - B_PLANE_LEAD, x = coast(jd0, t0, s, t), m = moonState(jd0 + t / 86400);
+function bPlaneMiss(earth: FlightEarth, t0: number, s: CislunarState, aim: TliAim): number[] | null {
+  const jd0 = earth.jd0, t = aim.time - B_PLANE_LEAD, x = coast(earth, t0, s, t), m = moonState(jd0 + t / 86400);
   const q = { r: sub(x.r, m.r), v: sub(x.v, m.v) };
   const r = norm(q.r), v2 = dot(q.v, q.v), vinf2 = v2 - (2 * MU_MOON) / r, hv = cross(q.r, q.v);
   const ev = scale(sub(scale(q.r, v2 - MU_MOON / r), scale(q.v, dot(q.r, q.v))), 1 / MU_MOON), e = norm(ev);
@@ -166,14 +167,15 @@ function newton(f: (x: number[], iterate: boolean) => number[] | null, x: number
 
 /**
  * The injection whose burn has its middle between `from` and `to` (mission
- * times, s) on the parking orbit `park` gives the state of, aimed at `aim`:
+ * times, s) of the flight whose Earth is `earth` (Apollo's own launch date; plan
+ * S20-WL, group (c), in place of that date's Julian date) on the parking orbit `park` gives the state of, aimed at `aim`:
  * the conic's perigee `climb` (m) above the stack where it passes the
  * perigee's direction, the ignition `lead` s before that. Null when none is
  * found.
  */
-export function planTli(jd0: number, park: (t: number) => CislunarState, from: number, to: number, climb: number, lead: number,
+export function planTli(earth: FlightEarth, park: (t: number) => CislunarState, from: number, to: number, climb: number, lead: number,
   burn: TliBurn, aim: TliAim): TliPlan | null {
-  const arrival = aim.time, rpAt = (s: CislunarState) => norm(s.r) + climb;
+  const jd0 = earth.jd0, arrival = aim.time, rpAt = (s: CislunarState) => norm(s.r) + climb;
   // where: the burn's middle at which the in-plane ellipse meets the Moon, the miss turning from ahead to behind
   let t0 = NaN;
   for (let t = from, last = inPlane(jd0, park(t), t, arrival, rpAt(park(t))).miss; t + 60 <= to; t += 60) {
@@ -209,7 +211,7 @@ export function planTli(jd0: number, park: (t: number) => CislunarState, from: n
   const near = (f: number[]) => Math.abs(f[0]) < 2 && Math.abs(f[1]) < 2 && Math.abs(f[2]) < 0.05;
   // 1. the impulse at τ against the B-plane ...
   const m0 = normalize(sub(mHat, scale(base, dot(mHat, base))));
-  const impulse = (x0: number[]) => newton((x) => { const c = conic(x); return bPlaneMiss(jd0, c.t, c.s, aim); }, x0, steps, caps, near, ITERATIONS);
+  const impulse = (x0: number[]) => newton((x) => { const c = conic(x); return bPlaneMiss(earth, c.t, c.s, aim); }, x0, steps, caps, near, ITERATIONS);
   const guess = impulse([-MU_EARTH / inPlane(jd0, mid, tMid, arrival, rpAt(mid)).a, Math.atan2(dot(cross(m0, mid.r), base), dot(m0, mid.r)),
     -Math.asin(dot(np, mHat))]);
   if (!guess) return null;
@@ -231,7 +233,7 @@ export function planTli(jd0: number, park: (t: number) => CislunarState, from: n
   let warm: { law: NonNullable<TliGuidance['law']>; tCut: number; ig: number } | undefined;
   const burnFrom = (x: number[], fresh: boolean) => {
     const c = conic(x), ig = c.t - lead, s = park(ig), m = burn.mass(ig);
-    const g = new TliGuidance(c.target, { ignition: ig, startupS: burn.startupS, tailoffS: burn.tailoffS,
+    const g = new TliGuidance(earth, c.target, { ignition: ig, startupS: burn.startupS, tailoffS: burn.tailoffS,
       points: burn.points.map((p) => ({ from: ig + p.from, thrust: p.thrust, isp: p.isp })) });
     if (!fresh && warm) { g.law = { ...warm.law, t0: ig, p0: warm.law.p0 + warm.law.p1 * (ig - warm.law.t0) }; g.tCut = warm.tCut + ig - warm.ig; }
     if (!g.update(ig, s.r, s.v, m) || !g.law) return null;
@@ -242,13 +244,13 @@ export function planTli(jd0: number, park: (t: number) => CislunarState, from: n
   // ... first against the B-plane, as the impulse was ...
   const second = newton((x, fresh) => {
     const b = burnFrom(x, fresh);
-    return b && bPlaneMiss(jd0, b.end.t, { r: b.end.r, v: b.end.v }, aim);
+    return b && bPlaneMiss(earth, b.end.t, { r: b.end.r, v: b.end.v }, aim);
   }, first, steps, caps, near, ITERATIONS);
   if (!second) return null;
   // ... then to the true perilune: its height, time and latitude (`coastToPerilune`, every force)
   const fly = (x: number[], fresh: boolean) => {
     const b = burnFrom(x, fresh);
-    const p = b && coastToPerilune(jd0, b.end.t, { r: b.end.r, v: b.end.v }, arrival + 12 * 3600);
+    const p = b && coastToPerilune(earth, b.end.t, { r: b.end.r, v: b.end.v }, arrival + 12 * 3600);
     return b && p ? { ...b, p: { alt: p.altitude, t: p.t, lat: eciToSelenographic(p.rel.r, jd0 + p.t / 86400).lat } } : null;
   };
   const miss = (x: number[], fresh: boolean) => {

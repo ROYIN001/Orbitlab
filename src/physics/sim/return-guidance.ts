@@ -21,12 +21,15 @@
  * burn: the burn is short, starts a few kilometres up nearly straight down,
  * and its divert takes out what the ballistic point and the burn disagree on.
  */
-import { MU_EARTH, OMEGA_EARTH, P0, R_EARTH } from '../constants';
+import { MU_EARTH, OMEGA_EARTH } from '../constants';
+import type { EngineSpec } from '../../types';
+import { engineThrustAt, engineThrustSL } from '../vehicle';
+import { engineLevelFor } from '../nozzle';
 import { type Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { tumblingDragCoefficient } from '../aero';
-import { gravity, gravityJ2 } from '../gravity';
-import { enuFrame, groundPositionEci } from '../orbital';
+import { enuFrame, groundPointEci, stillAirVelocity } from '../orbital';
+import type { FlightEarth } from '../flight-earth';
 
 /** A landing site fixed to the Earth. */
 export interface ReturnTarget {
@@ -50,8 +53,12 @@ export interface DescentModel {
   /** blunt-body axial drag coefficient and its reference area, m² (the debris' own `cd`, `area`) */
   cd: number;
   area: number;
-  /** J2 in the gravity field: the rigid body flies with it, the point-mass debris without */
-  j2: boolean;
+  /**
+   * The flight's Earth: the prediction falls in its field (EGM2008 to degree and order 20, as both flight models fly
+   * it; plan S20-WL, group (c), by 18.ข: J2 for the rigid body and the central field for the point mass before), at
+   * the state's own flight time, its heights on WGS-84; its own drag stays on the table's density.
+   */
+  earth: FlightEarth;
   /** the entry burn the stage will fly, if it has one */
   entry?: EntryBurnModel;
   /** the landing burn it will fly, if it has one: the prediction then ends where the burn stops it */
@@ -59,9 +66,8 @@ export interface DescentModel {
 }
 
 export interface LandingBurnModel {
-  /** one landing engine's thrust in vacuum and at sea level, N, and its flow, kg/s */
-  thrustVac: number;
-  thrustSL: number;
+  /** the landing engine, whose thrust is the law's (src/physics/nozzle.ts), and one engine's full flow, kg/s */
+  engine: EngineSpec;
   mdot: number;
   /** how many of them there are */
   count: number;
@@ -90,9 +96,9 @@ export function landingEngineCount(thrustSL: number, count: number, mass: number
 }
 
 export interface EntryBurnModel {
-  /** thrust of the entry-burn engines in vacuum and at sea level, N */
-  thrustVac: number;
-  thrustSL: number;
+  /** the entry-burn engine and how many burn: their thrust is `count` times the law's */
+  engine: EngineSpec;
+  count: number;
   /** their propellant flow, kg/s */
   mdot: number;
   /** the burn ends at this airspeed, m/s */
@@ -153,9 +159,6 @@ export function entryStep(state: EntryState, falling: boolean, alt: number, spee
 
 const OMEGA = v3(0, 0, OMEGA_EARTH);
 
-/** Air-relative velocity with the Earth's atmosphere turning underneath. */
-const airVelocity = (r: Vec3, v: Vec3): Vec3 => sub(v, cross(OMEGA, r));
-
 /**
  * Where the stage comes down. Integrates with 1 s steps high up and 0.25 s
  * below 20 km, which is well inside the accuracy anything downstream of it
@@ -164,10 +167,11 @@ const airVelocity = (r: Vec3, v: Vec3): Vec3 => sub(v, cross(OMEGA, r));
 export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt: number, maxTime = 1500): DescentPrediction {
   let r = s.r, v = s.v, t = s.t, mass = s.mass, fuel = s.propellant;
   let entry: EntryState = model.entry ? s.entry ?? 'pending' : 'done';
-  const accel = (rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
-    let a = model.j2 ? gravityJ2(rr) : gravity(rr);
-    const alt = norm(rr) - R_EARTH;
-    const air = airVelocity(rr, vv), speed = norm(air);
+  const earth = model.earth;
+  const accel = (tt: number, rr: Vec3, vv: Vec3, m: number, thrust: number): Vec3 => {
+    let a = earth.gravity(tt, rr);
+    const alt = earth.height(tt, rr);
+    const air = stillAirVelocity(rr, vv), speed = norm(air);
     if (alt < 1000e3 && speed > 0.1) {
       const atm = atmosphere(alt);
       if (atm.rho > 0) {
@@ -182,9 +186,9 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
   const lb = model.landing;
   let landingOn = false, landingEngines = 0, landingLevel = 0;
   while (t < end) {
-    const alt = norm(r) - R_EARTH;
+    const alt = earth.height(t, r);
     let h = alt > 20e3 ? 1 : landingOn ? 0.1 : 0.25;
-    const air = airVelocity(r, v), speed = norm(air);
+    const air = stillAirVelocity(r, v), speed = norm(air);
     const falling = dot(air, r) < 0;
     // Step onto the entry burn's ceiling rather than across it: a burn that
     // starts up to a step late moves the landing point by a hundred metres,
@@ -198,8 +202,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
       const step = entryStep(entry, falling, alt, speed, fuel, e);
       entry = step.state;
       if (step.burn) {
-        const p = Math.min(1, atmosphere(Math.max(0, alt)).p / P0);
-        thrust = e.thrustVac - (e.thrustVac - e.thrustSL) * p;
+        thrust = e.count * engineThrustAt(e.engine, atmosphere(Math.max(0, alt)).p, 1);
         flow = e.mdot;
         // End the burn on its target speed, not up to a whole step past it.
         h = Math.min(h, Math.max(0.02, (speed - e.targetSpeed) / (thrust / mass)), Math.max(0.02, (fuel - e.reserve) / flow));
@@ -209,8 +212,8 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
       const vDown = -dot(air, normalize(r));
       const height = alt - surfaceAlt;
       if (!landingOn && height < 20e3) {
-        const n = lb.engines ? lb.engines(mass) : landingEngineCount(lb.thrustSL, lb.count, mass);
-        const full = (y: number) => n * (lb.thrustVac - (lb.thrustVac - lb.thrustSL) * Math.min(1, atmosphere(Math.max(0, y)).p / P0));
+        const n = lb.engines ? lb.engines(mass) : landingEngineCount(engineThrustSL(lb.engine), lb.count, mass);
+        const full = (y: number) => n * engineThrustAt(lb.engine, atmosphere(Math.max(0, y)).p, 1);
         const g = MU_EARTH / (norm(r) ** 2);
         if (lb.rule === 'vacuum') {
           const stop = Math.max(0, (vDown * vDown - lb.vTouch ** 2) / (2 * Math.max(0.1, full(alt) / mass - g)));
@@ -218,10 +221,11 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
             landingOn = true;
             landingEngines = n;
             const decel = (vDown * vDown - lb.vTouch ** 2) / (2 * Math.max(1, height));
-            landingLevel = Math.max(0, Math.min(1, (mass * (g + decel)) / Math.max(1, full(alt))));
+            // the level that gives that thrust, through the law (not linear in the level in air)
+            landingLevel = Math.max(0, Math.min(1, engineLevelFor(lb.engine, atmosphere(Math.max(0, alt)).p, (mass * (g + decel)) / n)));
           }
         } else {
-          const thrustAt = (y: number) => lb.level * full(y);
+          const thrustAt = (y: number) => n * engineThrustAt(lb.engine, atmosphere(Math.max(0, y)).p, lb.level);
           // Without drag the stop takes longest; only when even that is near
           // is the burn's real braking height worth integrating.
           const rough = (vDown * vDown) / (2 * Math.max(0.1, thrustAt(alt) / mass - g));
@@ -235,20 +239,19 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
       }
       if (landingOn) {
         if (vDown <= lb.vTouch) return { r, t, landed: true };
-        const p = Math.min(1, atmosphere(Math.max(0, alt)).p / P0);
-        thrust = landingEngines * landingLevel * (lb.thrustVac - (lb.thrustVac - lb.thrustSL) * p);
+        thrust = landingEngines * engineThrustAt(lb.engine, atmosphere(Math.max(0, alt)).p, landingLevel);
         flow = landingEngines * landingLevel * lb.mdot;
       }
     }
     // RK4 with the thrust and flow held over the step.
     const m0 = mass, m1 = Math.max(1, mass - flow * h / 2), m2 = Math.max(1, mass - flow * h);
-    const k1v = accel(r, v, m0, thrust), k1r = v;
-    const k2v = accel(addScaled(r, k1r, h / 2), addScaled(v, k1v, h / 2), m1, thrust), k2r = addScaled(v, k1v, h / 2);
-    const k3v = accel(addScaled(r, k2r, h / 2), addScaled(v, k2v, h / 2), m1, thrust), k3r = addScaled(v, k2v, h / 2);
-    const k4v = accel(addScaled(r, k3r, h), addScaled(v, k3v, h), m2, thrust), k4r = addScaled(v, k3v, h);
+    const k1v = accel(t, r, v, m0, thrust), k1r = v;
+    const k2v = accel(t + h / 2, addScaled(r, k1r, h / 2), addScaled(v, k1v, h / 2), m1, thrust), k2r = addScaled(v, k1v, h / 2);
+    const k3v = accel(t + h / 2, addScaled(r, k2r, h / 2), addScaled(v, k2v, h / 2), m1, thrust), k3r = addScaled(v, k2v, h / 2);
+    const k4v = accel(t + h, addScaled(r, k3r, h), addScaled(v, k3v, h), m2, thrust), k4r = addScaled(v, k3v, h);
     const rNext = add(r, scale(add(add(k1r, scale(k2r, 2)), add(scale(k3r, 2), k4r)), h / 6));
     const vNext = add(v, scale(add(add(k1v, scale(k2v, 2)), add(scale(k3v, 2), k4v)), h / 6));
-    const altNext = norm(rNext) - R_EARTH;
+    const altNext = earth.height(t + h, rNext);
     if (altNext <= surfaceAlt) {
       // Linear in altitude across the last step.
       const f = alt > altNext ? Math.max(0, Math.min(1, (alt - surfaceAlt) / (alt - altNext))) : 1;
@@ -266,7 +269,7 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
  * `maxTime`. What a stage that cannot turn during its coast must already be
  * pointing along when it gets there.
  */
-export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'mass'>, model: Pick<DescentModel, 'cd' | 'area' | 'j2'>,
+export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'mass'>, model: Pick<DescentModel, 'cd' | 'area' | 'earth'>,
   altitude: number, maxTime = 1500): Vec3 | undefined {
   const p = predictDescent({ ...s, propellant: 0, entry: 'done' }, { ...model }, altitude, maxTime);
   if (!p.landed) return undefined;
@@ -278,17 +281,20 @@ export function airVelocityAtDescent(s: Pick<DescentState, 'r' | 'v' | 't' | 'ma
   return sub(v, cross(OMEGA, p.r));
 }
 
-/** Where the target is, in ECI, at mission time `t`. */
-export function targetPosition(target: ReturnTarget, gmst0: number, t: number): Vec3 {
-  return groundPositionEci(target.lat, target.lon, target.alt, gmst0 + OMEGA_EARTH * t);
+/**
+ * Where the target is, in ECI, at mission time `t`: the ground point at the target's geodetic latitude and height
+ * above the WGS-84 ellipsoid, where the flight's own turn puts it (plan S20-WL, group (b)).
+ */
+export function targetPosition(target: ReturnTarget, earth: FlightEarth, t: number): Vec3 {
+  return groundPointEci(earth, t, target.lat, target.lon, target.alt);
 }
 
 /**
  * The miss of a predicted landing point, as metres east and north of the
  * target in its own horizontal plane.
  */
-export function missEastNorth(point: DescentPrediction, target: ReturnTarget, gmst0: number): { east: number; north: number } {
-  const at = targetPosition(target, gmst0, point.t);
+export function missEastNorth(point: DescentPrediction, target: ReturnTarget, earth: FlightEarth): { east: number; north: number } {
+  const at = targetPosition(target, earth, point.t);
   const { east, north } = enuFrame(at);
   const d = sub(point.r, at);
   return { east: dot(d, east), north: dot(d, north) };
@@ -314,13 +320,13 @@ const JACOBIAN_STEP = 5;
  * the vertical velocity too, and the cheapest way to shorten a flight is then
  * to thrust at the ground — locally right and globally a crash.
  */
-export function boostbackCommand(s: DescentState, model: DescentModel, target: ReturnTarget, gmst0: number): BoostbackCommand {
+export function boostbackCommand(s: DescentState, model: DescentModel, target: ReturnTarget, earth: FlightEarth): BoostbackCommand {
   const base = predictDescent(s, model, target.alt);
-  const m0 = missEastNorth(base, target, gmst0);
+  const m0 = missEastNorth(base, target, earth);
   const { east, north } = enuFrame(s.r);
   const column = (axis: Vec3) => {
     const p = predictDescent({ ...s, v: addScaled(s.v, axis, JACOBIAN_STEP) }, model, target.alt);
-    const m = missEastNorth(p, target, gmst0);
+    const m = missEastNorth(p, target, earth);
     return { e: (m.east - m0.east) / JACOBIAN_STEP, n: (m.north - m0.north) / JACOBIAN_STEP };
   };
   const ce = column(east), cn = column(north);
@@ -336,7 +342,7 @@ export function boostbackCommand(s: DescentState, model: DescentModel, target: R
     dvE = m0.east * scaleBack; dvN = m0.north * scaleBack;
   }
   const dvNeeded = Math.hypot(dvE, dvN);
-  const dir = dvNeeded > 1e-9 ? normalize(add(scale(east, dvE), scale(north, dvN))) : normalize(sub(v3(0, 0, 0), airVelocity(s.r, s.v)));
+  const dir = dvNeeded > 1e-9 ? normalize(add(scale(east, dvE), scale(north, dvN))) : normalize(sub(v3(0, 0, 0), stillAirVelocity(s.r, s.v)));
   return { dir, dvNeeded, miss: Math.hypot(m0.east, m0.north) };
 }
 
@@ -345,10 +351,17 @@ export function boostbackCommand(s: DescentState, model: DescentModel, target: R
  * velocity with the time to go `tgo`, `a = 6·ZEM/t² − 2·ZEV/t`, which in the
  * horizontal plane is `6·Δr/t² − 4·v/t`. The caller bounds its size by the tilt
  * the burn can afford.
+ *
+ * The horizontal plane is the target's own, square to its plumb line, the
+ * WGS-84 normal (`earth.vertical`; the parked re-baseline's `a744ea7`, plan
+ * S20-WL group (b)): a stage straight above the pad along it is over the pad.
+ * The radius's plane, which this took while the sites stood on the sphere, is
+ * 0.16° off it at the Cape and read 5.6 m of miss for a stage 2 km straight
+ * above LZ-1 (tests/recovery-return.test.ts).
  */
-export function divertAcceleration(r: Vec3, v: Vec3, target: ReturnTarget, gmst0: number, t: number, tgo: number): Vec3 {
-  const at = targetPosition(target, gmst0, t);
-  const up = normalize(r);
+export function divertAcceleration(r: Vec3, v: Vec3, target: ReturnTarget, earth: FlightEarth, t: number, tgo: number): Vec3 {
+  const at = targetPosition(target, earth, t);
+  const up = earth.vertical(t, at);
   const horizontal = (x: Vec3) => sub(x, scale(up, dot(x, up)));
   const dr = horizontal(sub(at, r));
   const vGround = horizontal(sub(v, cross(OMEGA, r)));
@@ -380,9 +393,9 @@ export const DIVERT_MIN_TGO = 8;
  * the vertical deceleration `aV`, and faded to nothing over the last
  * `UPRIGHT_S` seconds.
  */
-export function landingDivert(r: Vec3, v: Vec3, target: ReturnTarget, gmst0: number, t: number,
+export function landingDivert(r: Vec3, v: Vec3, target: ReturnTarget, earth: FlightEarth, t: number,
   tgo: number, aV: number, maxTilt: number): Vec3 {
-  const a = divertAcceleration(r, v, target, gmst0, t, Math.max(DIVERT_MIN_TGO, tgo - UPRIGHT_S));
+  const a = divertAcceleration(r, v, target, earth, t, Math.max(DIVERT_MIN_TGO, tgo - UPRIGHT_S));
   const fade = Math.max(0, Math.min(1, (tgo - 0.5) / (UPRIGHT_S - 0.5)));
   const cap = aV * Math.tan(maxTilt) * fade;
   const size = norm(a);
@@ -390,8 +403,8 @@ export function landingDivert(r: Vec3, v: Vec3, target: ReturnTarget, gmst0: num
 }
 
 /** Horizontal distance from the target, m. */
-export function distanceFromTarget(r: Vec3, target: ReturnTarget, gmst0: number, t: number): number {
-  const at = targetPosition(target, gmst0, t);
+export function distanceFromTarget(r: Vec3, target: ReturnTarget, earth: FlightEarth, t: number): number {
+  const at = targetPosition(target, earth, t);
   const up = normalize(at);
   const d = sub(r, at);
   return norm(sub(d, scale(up, dot(d, up))));

@@ -58,15 +58,15 @@
     },
     {
       "id": "physics-shared",
-      "why": "VERIFICATION.md: shared physics/propulsion/rendezvous need affected vehicle/mission tests plus relevant heavy and six-DOF fleet runs (#63 Soyuz, #64 burn order).",
-      "paths": ["src/physics/**", "src/data/**", "src/config/vehicle-spec.ts", "src/config/validation.ts"],
+      "why": "VERIFICATION.md: shared physics/propulsion/rendezvous need affected vehicle/mission tests plus relevant heavy and six-DOF fleet runs (#63 Soyuz, #64 burn order). S20 5.3, rules after a switch (W-L): every src/astro/base file the flight simulation imports (followed from src/physics through the base: all fourteen), and the two Orbit modules and the two flight modules every flight reads (the Earth-orientation table, the solar series, the flight's Earth and its data), select what this rule selects. ltan.ts, flight-earth.ts, flight-data.ts, solar-series.ts and eop-table.ts are named here and not under astro-propagate, whose list tests/verification/change-map.test.mjs holds exact.",
+      "paths": ["src/physics/**", "src/data/**", "src/config/vehicle-spec.ts", "src/config/validation.ts", "src/astro/base/activity.ts", "src/astro/base/air.ts", "src/astro/base/egm2008-20.ts", "src/astro/base/frames.ts", "src/astro/base/geodesy.ts", "src/astro/base/gravity.ts", "src/astro/base/kepler.ts", "src/astro/base/ltan.ts", "src/astro/base/msis-data.ts", "src/astro/base/msis.ts", "src/astro/base/nutation-2000b.ts", "src/astro/base/sun-moon-tables.ts", "src/astro/base/sun-moon.ts", "src/astro/base/time.ts", "src/physics/flight-earth.ts", "src/physics/flight-data.ts", "src/orbit/solar-series.ts", "src/orbit/eop-table.ts"],
       "checks": { "commands": ["@app-build"], "unit": ["*"], "heavy": ["*"], "sixdof-fleet": ["*"], "browser": ["@flight-journeys", "satellite", "recheck"] }
     },
     {
       "id": "session-worker",
       "why": "Flight worker boundary and live stepping.",
       "paths": ["src/session/**"],
-      "checks": { "unit": ["tests/session.test.ts", "tests/live-stepping.test.ts", "tests/flight-lifecycle.test.ts", "tests/replay.test.ts", "tests/rigid-runtime.test.ts", "tests/rigid-replay.test.ts", "tests/monte-carlo-job-failures.test.ts", "tests/worker-language-boundary.test.ts"], "browser": ["@flight-journeys", "pwa-offline", "render-idle", "fx8-context-loss"] }
+      "checks": { "unit": ["tests/session.test.ts", "tests/session-flight-data-gate.test.ts", "tests/live-stepping.test.ts", "tests/flight-lifecycle.test.ts", "tests/replay.test.ts", "tests/rigid-runtime.test.ts", "tests/rigid-replay.test.ts", "tests/monte-carlo-job-failures.test.ts", "tests/worker-language-boundary.test.ts"], "browser": ["@flight-journeys", "pwa-offline", "render-idle", "fx8-context-loss", "wl-flight-data-gate"] }
     },
     {
       "id": "replay",
@@ -92,13 +92,13 @@
     {
       "id": "astro",
       "why": "S20: the physics base (src/astro/base) and the long-term propagator built on it (src/astro/propagate), with their reference fixtures. The propagator is called by the Orbit section since W-O; its changes also select the Orbit checks (rule astro-propagate, S20 section 5.3).",
-      "paths": ["src/astro/**", "tests/fixtures/astro/**"],
+      "paths": ["src/astro/**", "tests/fixtures/astro/**", "tests/astro-wl-*.test.ts"],
       "checks": { "commands": ["@app-build"], "unit": ["tests/astro-*.test.ts", "tests/architecture.test.ts", "tests/atmosphere-standard.test.ts"] }
     },
     {
       "id": "astro-propagate",
       "why": "S20 section 5.3, rules after a switch: the long-term propagator and every base file it imports (followed through the base) are called by the Orbit section, so a change to them selects the orbit rule's unit files and its three heavy files. Keep the two lists equal to the orbit rule's (tests/verification/change-map.test.mjs holds them).",
-      "paths": ["src/astro/propagate/**", "src/astro/base/egm2008-20.ts", "src/astro/base/frames.ts", "src/astro/base/geodesy.ts", "src/astro/base/gravity.ts", "src/astro/base/nutation-2000b.ts", "src/astro/base/sun-moon-tables.ts", "src/astro/base/sun-moon.ts", "src/astro/base/time.ts"],
+      "paths": ["src/astro/propagate/**", "src/astro/base/activity.ts", "src/astro/base/air.ts", "src/astro/base/egm2008-20.ts", "src/astro/base/frames.ts", "src/astro/base/geodesy.ts", "src/astro/base/gravity.ts", "src/astro/base/msis-data.ts", "src/astro/base/msis.ts", "src/astro/base/nutation-2000b.ts", "src/astro/base/sun-moon-tables.ts", "src/astro/base/sun-moon.ts", "src/astro/base/time.ts"],
       "checks": { "commands": ["@app-build"], "unit": ["tests/d06-*.test.ts", "tests/d07-*.test.ts", "tests/kepler*.test.ts", "tests/lambert-boundary.test.ts", "tests/sgp4.test.ts", "tests/omm.test.ts", "tests/cdm.test.ts", "tests/conjunction.test.ts", "tests/screening-filter.test.ts", "tests/passes.test.ts", "tests/overflights.test.ts", "tests/visibility.test.ts", "tests/eclipse.test.ts", "tests/imaging.test.ts", "tests/power.test.ts", "tests/link.test.ts", "tests/applications.test.ts", "tests/orbit-*.test.ts", "tests/sky*.test.ts", "tests/real-sky.test.ts", "tests/maneuver*.test.ts", "tests/budget.test.ts", "tests/uncertainty.test.ts", "tests/target-plane.test.ts", "tests/encounter-plane-labels.test.ts", "tests/earth-orientation.test.ts", "tests/reference-frames.test.ts", "tests/satellite-*.test.ts", "tests/ballistic.test.ts", "tests/reentry.test.ts", "tests/propagator.test.ts", "tests/msis.test.ts", "tests/activity.test.ts", "tests/sensors.test.ts", "tests/data-provider.test.ts", "tests/frames-view.test.ts", "tests/eo-phy-6/*.test.ts", "tests/integrator-convergence.test.ts", "tests/lifetime-job.test.ts", "tests/design-lessons.test.ts", "tests/recheck*.test.ts", "tests/lunar-ephemeris.test.ts", "tests/lesson-pack-format.test.ts", "tests/lesson-pack-names.test.ts", "tests/lesson-packs-design.test.ts", "tests/lesson-packs.test.ts", "tests/case-worksheets.test.ts", "tests/case-lessons.test.ts", "tests/design-lesson-example.test.ts", "tests/design-authoring.test.ts", "tests/instructor-mode.test.ts", "tests/structure-handoff.test.ts", "tests/workspace-legacy-readers.test.ts"], "heavy": ["tests/heavy/screening-filter.test.ts", "tests/heavy/custom-satellite-sixdof.test.ts", "tests/heavy/reentry-agencies.test.ts"] }
     },
     {

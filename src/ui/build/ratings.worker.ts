@@ -1,4 +1,6 @@
 /** The ratings search of src/design/ratings.ts in a worker (src/ui/build/ratings-job.ts). */
+// the flight's data, registered as this worker's default (plan S20-WL, group (a)): the worker flies it, the page does not load it
+import '../../physics/flight-data';
 import type { VehicleSpec } from '../../types';
 import { computedRatings } from '../../design/ratings';
 import type { RatingsReply } from './ratings-job';

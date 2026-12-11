@@ -2,8 +2,8 @@
 import type { DynamicsConfig } from '../../types';
 import { atmosphere } from '../atmosphere';
 import { dispersedWind, type AirDispersion } from '../dispersion';
-import { DEG, G0, OMEGA_EARTH, R_EARTH } from '../constants';
-import { gravityJ2 } from '../gravity';
+import { DEG, G0, OMEGA_EARTH } from '../constants';
+import { AIR_TOP, MSIS_FROM, type FlightEarth } from '../flight-earth';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
 import { allocateEngineGimbals, allocateRcs, createEngineStates, engineWrench, stepEngineActuators, stepRcs, type EngineActuatorSpec, type EngineActuatorState } from './actuators';
 import { aerodynamicWrench, staticAeroMoment, windVelocityECI, type WindScenario } from './aero';
@@ -29,6 +29,12 @@ export const LINEARISE_EVERY_S = 0.5;
 /** A side-effect-free evaluation of a step's model (G04's linearisation). */
 interface LinearProbe { engineStates?: unknown; extraMomentBody?: Vec3 }
 export interface RigidRuntimeOptions {
+  /**
+   * The flight's Earth: the body flies its field (EGM2008 to degree and order 20) and reads its heights on WGS-84,
+   * each at the evaluation's own time on the runtime's clock, which is the flight's (plan S20-WL, group (c): J2,
+   * and the base's geodesy with no turn, before)
+   */
+  earth: FlightEarth;
   /** Internal RK step only; command/actuator/RCS cadence remains the outer step. */
   integrationStepS?: number;
   /** Maximum inertia-difference interval; bounded by outer dt/4, independent of RK refinement. */
@@ -45,8 +51,8 @@ export interface RigidRuntimeOptions {
   feedForward?: number;
   /** E04: false when the pitch–yaw gains were set by hand, which P05's flexible-vehicle cap then leaves alone. */
   capPitchYawGains?: boolean;
-  /** G02: inertial navigation aided by GNSS and a star tracker; the autopilot then flies on its estimate. */
-  navigation?: NavigationOptions;
+  /** G02: inertial navigation aided by GNSS and a star tracker; the autopilot then flies on its estimate (in this `earth`). */
+  navigation?: Omit<NavigationOptions, 'earth'>;
   /** G08: failures of the control system and the FDIR; absent, nothing fails. */
   faults?: ControlFaultOptions;
   /**
@@ -167,7 +173,16 @@ export class RigidRuntime {
   /** E04: an attitude test in flight — its offset added to the target — and its record. */
   attitudeTest?: AttitudeTestRecord;
   snapshot?: RigidVehicleSnapshot;
-  constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions = {}) {
+  /** the flight's Earth (`RigidRuntimeOptions.earth`) */
+  readonly earth: FlightEarth;
+  /**
+   * The air's density held over the step being flown (W-L, Task 3, "Then", item 2, K2's Va1 and Da1): set by the owner
+   * of the step from `heldDensity` (`sim/forces.ts`) before `step` and back to NaN after; taken in place of
+   * `earth.density` where the evaluation's own height is at or above 86 km. NaN: each evaluation asks its own.
+   */
+  heldDensity = NaN;
+  constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions) {
+    this.earth = options.earth;
     this.wind = dispersedWind(windScenario(config), options.air);
     this.densityFactor = options.air?.densityFactor;
     this.integrationStepS = options.integrationStepS ?? 0.01;
@@ -185,7 +200,7 @@ export class RigidRuntime {
     this.feedForward = options.feedForward ?? 1;
     if (!(this.feedForward >= 0 && this.feedForward <= 1)) throw new RangeError('Invalid feed-forward weight');
     this.capPitchYawGains = options.capPitchYawGains ?? true;
-    if (options.navigation) this.navigation = new NavigationSystem(options.navigation);
+    if (options.navigation) this.navigation = new NavigationSystem({ ...options.navigation, earth: options.earth });
     if (options.faults) this.enableFaults(options.faults);
     const flex = options.flex;
     if (flex && (flex.slosh || flex.bending || flex.notch)) {
@@ -224,13 +239,17 @@ export class RigidRuntime {
     this.command = { ...command, rates: { ...command.rates } };
   }
 
-  windAt(r: Vec3, time: number): Vec3 { return windVelocityECI(this.wind, r, norm(r) - R_EARTH, time); }
+  /** The wind profile, the air and the 140 km coast gate below read the height above WGS-84 at `time` (`earth.height`). */
+  windAt(r: Vec3, time: number): Vec3 { return windVelocityECI(this.wind, r, this.earth.height(time, r), time); }
   airVelocity(state: Pick<RigidState, 'r' | 'v'>, time: number): Vec3 {
     return sub(sub(state.v, cross(v3(0, 0, OMEGA_EARTH), state.r)), this.windAt(state.r, time));
   }
+  /** The air at `time` (plan S20-WL, group (d)): the flight's density (`earth.density`) times the Monte Carlo factor,
+   * whatever its model, and the table's speed of sound at the height above WGS-84. */
   private environment(state: RigidState, time: number, snapshot: RigidVehicleSnapshot) {
-    const atm = atmosphere(norm(state.r) - R_EARTH);
-    return aerodynamicWrench(snapshot.aero, { density: this.densityFactor === undefined ? atm.rho : atm.rho * this.densityFactor, speedOfSound: atm.a,
+    const height = this.earth.height(time, state.r), atm = atmosphere(height);
+    const air = height >= MSIS_FROM && height < AIR_TOP && !Number.isNaN(this.heldDensity) ? this.heldDensity : this.earth.density(time, state.r);
+    return aerodynamicWrench(snapshot.aero, { density: this.densityFactor === undefined ? air : air * this.densityFactor, speedOfSound: atm.a,
       airVelocityBody: quatInverseRotate(state.attitudeQ, this.airVelocity(state, time)),
       omegaBody: state.omegaBody, cgBody: snapshot.cg });
   }
@@ -470,7 +489,7 @@ export class RigidRuntime {
     // Shape the command with a braking reserve before allocating actual jets.
     // Recovery has its own guidance and is not an orbital pointing maneuver.
     // A returning stage's budget stops where its grid fins start to bite.
-    if (((this.bodyId === 'vehicle' && norm(state.r) - R_EARTH > 140e3)
+    if (((this.bodyId === 'vehicle' && this.earth.height(time, state.r) > 140e3)
       || (this.fuelAwareCoast && !(fins && aeroStart.dynamicPressure > 100))) && this.command.mode === 'auto'
       && specs.every(engine => engine.maxThrust === 0)) {
       const budget = fuelAwareCoastRates({ requestedRatesBody: demand.desiredRates, omegaBody: sensed.omegaBody,
@@ -562,7 +581,7 @@ export class RigidRuntime {
         aero.momentBody = add(aero.momentBody, finLoads.momentBody);
       }
       if (trial.flex) {
-        const gravityECI = gravityJ2(trial.r);
+        const gravityECI = this.earth.gravity(at, trial.r);
         const result = flex!.loads({ snapshot, attitudeQ: trial.attitudeQ, omegaBody: trial.omegaBody, flex: trial.flex, engine,
           enginePositions: this.specs(snapshot).map(spec => spec.positionBody), rcsJets: jets, rcsDuties: rcs.duties,
           rcsForceBody: rcs.wrench.forceBody, rcsMomentBody: rcsMoment, aeroForceBody: aero.forceBody, aeroMomentBody: aero.momentBody,
@@ -578,7 +597,7 @@ export class RigidRuntime {
       }
       const forceECI = quatRotate(trial.attitudeQ, add(add(engine.forceBody, rcs.wrench.forceBody), aero.forceBody));
       if (!probe) nonGrav = scale(forceECI, 1 / snapshot.mass);
-      const gravityECI = gravityJ2(trial.r);
+      const gravityECI = this.earth.gravity(at, trial.r);
       if (!accelerationsStart && !probe) accelerationsStart = {
         propulsionECI: scale(quatRotate(trial.attitudeQ, add(engine.forceBody, rcs.wrench.forceBody)), 1 / snapshot.mass),
         aerodynamicECI: scale(quatRotate(trial.attitudeQ, aero.forceBody), 1 / snapshot.mass), gravityECI,

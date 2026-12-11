@@ -2,8 +2,10 @@
  * Launch-to-orbit simulation.
  *
  * Frame: Earth-centered inertial (ECI). The legacy point-mass model uses a
- * slew-limited thrust direction, RK4 and analytic Kepler coasts. Supported
- * six-DOF profiles integrate translation and rigid-body rotation under J2,
+ * slew-limited thrust direction, RK4 and, above the air, the flight's one
+ * coast (`propagateCoast`). Both models fly the flight's field (EGM2008 to
+ * degree and order 20, `earth.gravity`; plan S20-WL, group (c)). Supported
+ * six-DOF profiles integrate translation and rigid-body rotation in it,
  * finite engine/RCS wrenches and estimated aerodynamics. Guidance and control
  * use a 0.01 s clock; a smaller numerical step refines integration inside that
  * same control interval, without changing the controller's update frequency.
@@ -27,7 +29,6 @@ import { missionSatellite } from '../data/satellites';
 import { G0, MU_EARTH, R_EARTH, OMEGA_EARTH, DEG, RAD } from './constants';
 import { Vec3, v3, add, addScaled, sub, scale, dot, cross, norm, normalize, slerpLimited, clone } from './vec3';
 import { atmosphere } from './atmosphere';
-import { geodetic } from './geodesy';
 import { dragCoefficient, tumblingDragCoefficient } from './aero';
 import { cloneRigidTelemetry, type RigidCommand } from './rigid/telemetry';
 import { RigidRuntime, type RigidRuntimeOptions } from './rigid/runtime';
@@ -46,15 +47,16 @@ import { AeroEnvelopeEvents } from './rigid/envelope-events';
 import { buildRigidVehicle } from './rigid/mass';
 import { rigidContactMetrics } from './rigid/debris-runtime';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate, type Quat } from './rigid/math';
-import { gravity, gravityJ2 } from './gravity';
 import { runningEngines } from './eom';
 import { validateDynamics } from './rigid/config';
 import { rk4Step } from './integrator';
-import { type OrbitalElements, elementsFromState, groundPositionEci, groundVelocityEci, eciToLatLon, propagateKepler, gmst, julianDate, planeNormal, wrapPi } from './orbital';
-import { VehicleModel, StageState, engineMassFlow } from './vehicle';
+import { propagateCoast } from './rigid/orbit-prediction';
+import { type OrbitalElements, elementsFromState, geodeticOfEci, groundPointEci, groundVelocityEci, julianDate, planeNormal, wrapPi } from './orbital';
+import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
 import { AscentGuidance, planeNormalThrough } from './guidance';
 import { ExplicitGuidance, LOAD_RELIEF_RELEASE_RATE, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
 import { MissionPlan, planMission, RAAN_TOLERANCE } from './mission';
+import { flightEarth, defaultEarthData, padPosition, type DataRecord, type EarthData, type FlightEarth } from './flight-earth';
 import { DEFAULT_GUIDANCE, guidanceForVehicle, profiledGuidance, programmeOverridden } from './defaults';
 import { chronologicalEvents } from './events';
 import { AscentMonitor } from './sim/ascent';
@@ -66,8 +68,8 @@ import { ShipDescent } from './sim/ship-descent';
 import { LaunchEscape } from './sim/abort';
 import { Rendezvous, type ToruCommand } from './sim/rendezvous';
 import type { FlightAction } from './sim/actions';
-import { Staging } from './sim/staging';
-import { pointMassAcceleration } from './sim/forces';
+import { Staging, type FairingSample } from './sim/staging';
+import { heldDensity, pointMassAcceleration } from './sim/forces';
 import { ApolloFlight } from './sim/apollo';
 import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
 import type { Debris, EventSeverity, EventState, PendingAction, SimEvent, SimState, TelemetrySample } from './sim/types';
@@ -149,11 +151,25 @@ export class Simulation {
    * candidate flights, which nothing displays, leave it off: it is over a tenth of their time.
    */
   private readonly recordEquations: boolean;
-  /** G05: a Monte Carlo run's air density over the standard atmosphere's; absent, the standard atmosphere. */
-  private readonly densityFactor?: number;
+  /**
+   * G05: a Monte Carlo run's air density over the flight's own (whatever its model); absent, the flight's air as it is.
+   * @internal read by the six-DOF's held coast (`sim/rigid-link.ts`), which flies the flight's drag (plan S20-WL, group (d))
+   */
+  readonly densityFactor?: number;
   readonly rigidRuntime?: RigidRuntime;
   private readonly rigidDt: number;
+  /** RK4 sub-steps of each point-mass step, under the step's held decisions (plan S20-WL, group (k); the six-DOF has its own). */
+  private readonly pointMassSubsteps: number;
+  /**
+   * NRLMSISE-00 asked at every stage of every step, the vehicle's and its debris's, as before K2's Va1 and Da1 (W-L,
+   * Task 3, "Then", item 2); false: the density held over each undivided step from its start (`heldDensity`).
+   * @internal read by the debris (`sim/debris.ts`) and the six-DOF's held coast (`sim/rigid-link.ts`)
+   */
+  readonly airEachStage: boolean;
   private advanceRemainder = 0;
+  /** The fairing's rule at the last two point-mass step ends, from which `Staging.fairingGap` lands the next on its crossing. */
+  private fairingNow: FairingSample | null = null;
+  private fairingBefore: FairingSample | null = null;
   private readonly aeroEnvelopeEvents = new AeroEnvelopeEvents();
   /** @internal Queued actions (ignition, separations, burns), ordered by time. */
   pending: PendingAction[] = [];
@@ -195,22 +211,41 @@ export class Simulation {
   readonly explicitGuidance?: ExplicitGuidance;
   /** G01: the load relief's last command, from which a PEG/IGM flight releases it at a bounded rate. */
   private relievedCommand: Vec3 | null = null;
+  /** The flight's Earth: its one angle, from the flight's data (an own property, so that `{ ...sim }` keeps it). */
+  readonly earth: FlightEarth;
+  /** What the flight's data were: the table's and the indices' dates (the result records it, plan S20-WL 19.ข). */
+  dataRecord: DataRecord;
   /** @internal ascent cut-off, max-Q, structural placard, insertion floor */
   readonly ascent: AscentMonitor;
   /** @internal injected failures */
   readonly failures: FailureInjector;
-  constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: RigidRuntimeOptions; equations?: boolean;
-    dispersion?: FlightDispersion; } = {}) {
+  constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: Omit<RigidRuntimeOptions, 'earth'>; equations?: boolean;
+    dispersion?: FlightDispersion; data?: EarthData; pointMassSubsteps?: number;
+    /** a raise burn's apex asked of the field at every step, as before K2's Q (`BurnSequencer.apexOf`); default false */
+    apexEveryStep?: boolean;
+    /** the air asked at every stage, the vehicle's and its debris's, in both flight models, as before K2's Va1 and Da1;
+     * default false */
+    airEachStage?: boolean; } = {}) {
     this.headless = opts.headless ?? false;
+    this.burns.apexEveryStep = opts.apexEveryStep ?? false;
+    this.airEachStage = opts.airEachStage ?? false;
     this.recordEquations = opts.equations ?? true;
     // G05: a Monte Carlo run — the vehicle that flies and its air dispersed; the mission is planned on the nominal ones.
     // P08: or one run of a set named by the mission, drawn the same way (absent: the nominal flight, untouched).
     const dispersion = opts.dispersion
       ?? (cfgIn.dynamics?.dispersion ? configuredDispersion(missionVehicle(cfgIn), cfgIn.dynamics.dispersion) : undefined);
     this.densityFactor = dispersion?.densityFactor;
+    // the flight's Earth and its data record, formed once and first: the plan, the flight and every model that
+    // evaluates the field or the air (the six-DOF runtime among them, plan S20-WL group (c)) take it
+    const data = opts.data ?? defaultEarthData();
+    this.earth = flightEarth(julianDate(cfgIn.launchTime), data);
+    this.dataRecord = this.earth.record;
     const integrationStepS = opts.rigidDt ?? opts.rigidOptions?.integrationStepS ?? 0.01;
     if (!(integrationStepS > 0 && integrationStepS <= 0.02)) throw new RangeError('Rigid timestep must be in (0, 0.02] s');
     this.rigidDt = 0.01;
+    const substeps = opts.pointMassSubsteps ?? 1;
+    if (!(Number.isInteger(substeps) && substeps >= 1)) throw new RangeError('Point-mass sub-step count must be an integer of at least 1');
+    this.pointMassSubsteps = substeps;
     // S02: a catalogue vehicle, or the custom one the mission carries inline
     const vehicleSpec = missionVehicle(cfgIn);
     if (cfgIn.dynamics) {
@@ -219,7 +254,7 @@ export class Simulation {
         // Slosh, bending and the notch filter fly on the vehicle only, never on its debris.
         const flex = resolveFlexOptions(cfgIn.dynamics.flex);
         // G03: the flown vehicle records its attitude loop for the inspector (its debris do not).
-        const options = { ...opts.rigidOptions, integrationStepS, recordLoop: opts.rigidOptions?.recordLoop ?? true,
+        const options = { ...opts.rigidOptions, earth: this.earth, integrationStepS, recordLoop: opts.rigidOptions?.recordLoop ?? true,
           ...(dispersion ? { air: { densityFactor: dispersion.densityFactor, windENU: dispersion.windENU, windSeed: dispersion.windSeed } } : {}) };
         // E04: the mission's autopilot tuning, on the vehicle only; absent, the runtime's defaults untouched.
         const control = resolveControl(cfgIn.dynamics.control);
@@ -256,7 +291,7 @@ export class Simulation {
     // D06: a custom satellite flies its own engine, size and mass, as a custom vehicle its own stages
     this.satellite = missionSatellite(cfg);
     this.payloadMass = cfg.payloadMassOverride ?? this.satellite.mass;
-    this.plan = planMission(cfg, this.site, this.vehicleSpec);
+    this.plan = planMission(cfg, this.site, this.vehicleSpec, data);
     this.vehicle = new VehicleModel(dispersion ? dispersedVehicle(this.vehicleSpec, dispersion.vehicle) : this.vehicleSpec,
       this.payloadMass, cfg.boosterRecovery, this.satellite, cfg.recoveryPlan);
     const fixedPlane = this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
@@ -269,7 +304,7 @@ export class Simulation {
     // G01: PEG or IGM, aimed at the same insertion orbit (orbital targets only: a suborbital flight keeps its own guidance).
     const explicit = cfgIn.dynamics?.explicitGuidance;
     if (explicit && !this.plan.suborbitalAim) {
-      this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1 },
+      this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1, earth: this.earth },
         insertionTarget(this.plan.insertionAltitude, this.plan.insertionApoapsis, this.plan.ascentInclination),
         { periapsis: this.plan.insertionAltitude, apoapsis: Math.max(this.plan.insertionAltitude, this.plan.insertionApoapsis) });
     }
@@ -278,29 +313,33 @@ export class Simulation {
 
     const lat = this.site.latitude * DEG;
     const lon = this.site.longitude * DEG;
-    const theta0 = this.plan.gmst0;
     // The clock starts at T−10 s, so the pad is where the Earth's rotation has
     // carried it by then: the sidereal angle used to place `r` must be the same
     // `theta` the state carries, or the very first frame shows the vehicle 3–5 km
     // away from its own launch pad. (`stepPrelaunch` re-derives both from
-    // `gmst0 + OMEGA_EARTH * t` on every step, so only the seed was wrong.)
+    // `earth.angle(t)` on every step, so only the seed was wrong.)
     const t0 = -10;
-    this.siteR0 = groundPositionEci(lat, lon, this.site.altitude, theta0 + OMEGA_EARTH * t0);
-    // Constants for `groundElevation`: the pad as an Earth-fixed unit vector,
-    // and its 50 km / 250 km fade radii pre-converted to cosines.
-    this.padEcef = v3(Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat));
+    const theta0 = this.earth.angle(t0);
+    // The pad stands on the WGS-84 ellipsoid at its geodetic latitude and its altitude above it, where the flight's
+    // own turn (the pole included) puts it (plan S20-WL, group (b)).
+    this.siteR0 = groundPointEci(this.earth, t0, lat, lon, this.site.altitude);
+    // Constants for `groundElevation`: the pad as an Earth-fixed unit vector
+    // (the WGS-84 pad's geocentric direction, as switch W made it), and its
+    // 50 km / 250 km fade radii pre-converted to cosines.
+    this.padEcef = normalize(padPosition({ latitude: this.site.latitude, longitude: this.site.longitude, altitude: 0 }));
     this.padCosNear = Math.cos(50e3 / R_EARTH);
     this.padCosFar = Math.cos(250e3 / R_EARTH);
     const r = clone(this.siteR0);
     const v = groundVelocityEci(r);
     this.state = {
-      t: t0, r, v, dir: normalize(r), status: 'prelaunch', ascentPhase: 'vertical', throttle: 0, coreThrottle: 0, boosterThrottle: 0, thrust: 0,
+      // the attitude on the pad: the plumb line (group (e)), as each prelaunch step holds it
+      t: t0, r, v, dir: this.earth.vertical(t0, r), status: 'prelaunch', ascentPhase: 'vertical', throttle: 0, coreThrottle: 0, boosterThrottle: 0, thrust: 0,
       mass: this.vehicle.totalMass(), q: 0, mach: 0, gLoad: 1, altitude: this.site.altitude, altitudeAGL: 0,
       airspeed: 0, speed: norm(v), downrange: 0, lat: this.site.latitude, lon: this.site.longitude,
       elements: elementsFromState(r, v), maxQ: { value: 0, t: 0, alt: 0 },
       losses: { dvThrust: 0, gravity: 0, drag: 0, steering: 0 }, currentBurn: null, burnStartTime: 0,
       burnDvRemaining: 0, burnPlaneNormal: null, nextBurnTime: -1, payloadSeparated: false, destroyed: false, liftoff: false,
-      theta: theta0 + OMEGA_EARTH * t0, pitchCmd: 90, predictedApoapsis: 0, vz: 0, note: 'countdown',
+      theta: theta0, pitchCmd: 90, predictedApoapsis: 0, vz: 0, note: 'countdown',
     };
     // ignition sequence for liquid first stages
     const st0 = this.vehicle.stages[0];
@@ -311,8 +350,7 @@ export class Simulation {
       // the R-7's run on the pad at intermediate levels before the main stage (`VehicleSpec.padBurnS`)
       const pad = this.vehicleSpec.padBurnS ?? 0;
       if (pad > 0 && !st0.spec.engine.solid) {
-        st0.propellant = Math.max(0, st0.propellant - pad * st0.spec.engine.count * engineMassFlow(st0.spec.engine));
-        for (const b of st0.boosters) if (b.ignited) b.propellant = Math.max(0, b.propellant - pad * b.spec.engine.count * engineMassFlow(b.spec.engine));
+        this.vehicle.takePadRun(pad);
         this.state.mass = this.vehicle.totalMass();
       }
       this.event('evt.ignition', 'major', { stage: st0.spec.name });
@@ -383,13 +421,16 @@ export class Simulation {
 
   /**
    * G02: position, velocity, altitude, elements and vertical speed as guidance knows them at a
-   * step's start — the navigation's, or the very same true values without one.
+   * step's start — the navigation's, or the very same true values without one. `alt` is the radius
+   * less `R_EARTH`, as the insertion orbit's apsides are counted; `height` the height above WGS-84,
+   * which the air lies on (plan S20-WL, group (b), switch W's split).
    */
-  private navigationView(s: SimState, alt: number, el: OrbitalElements, vz: number): { r: Vec3; v: Vec3; alt: number; el: OrbitalElements; vz: number } {
+  private navigationView(s: SimState, alt: number, height: number, el: OrbitalElements, vz: number):
+    { r: Vec3; v: Vec3; alt: number; height: number; el: OrbitalElements; vz: number } {
     const nav = this.rigidRuntime?.navigation;
-    if (!nav?.aligned) return { r: s.r, v: s.v, alt, el, vz };
+    if (!nav?.aligned) return { r: s.r, v: s.v, alt, height, el, vz };
     const { r, v } = nav.estimate;
-    return { r, v, alt: norm(r) - R_EARTH, el: elementsFromState(r, v), vz: dot(v, normalize(r)) };
+    return { r, v, alt: norm(r) - R_EARTH, height: this.earth.height(s.t, r), el: elementsFromState(r, v), vz: dot(v, normalize(r)) };
   }
   /**
    * G02: the vehicle's state as its navigation knows it — position, velocity, thrust axis, orbital
@@ -592,6 +633,32 @@ export class Simulation {
   /** Inside `step`: the events it logs are stamped with the state it ends in (`SimEvent.state`). */
   private stepping = false;
 
+  /** Engine groups already reported running with separated flow, by stage or strap-on name and engine. */
+  private separationSaid = new Set<string>();
+
+  /**
+   * An engine group running at a steady level with the flow separated inside
+   * its nozzles (`ThrustResult.separated`, src/physics/nozzle.ts): a vacuum
+   * engine lit low in the air, or an engine throttled deep near the ground.
+   * Said once per group and flight, with where in the nozzle it separates.
+   * The flight flies the separated thrust; the side loads a real nozzle then
+   * sees are not modelled (no sourced criterion for what breaks it).
+   */
+  private reportSeparation(list: readonly SeparatedEngine[]): void {
+    const active = this.vehicle.active;
+    for (const sep of list) {
+      const label = sep.where === 'hot' ? this.vehicle.hotStage()?.spec.name
+        : sep.where === 'core' ? active?.spec.name : active?.boosters[sep.where]?.spec.name;
+      const key = `${label ?? ''}|${sep.engine.name}`;
+      if (this.separationSaid.has(key)) continue;
+      this.separationSaid.add(key);
+      this.event('evt.nozzleSeparation', 'warn', {
+        stage: label ?? '', engine: sep.engine.name, at: Math.round(sep.areaRatio * 10) / 10, eps: Math.round(sep.expansionRatio),
+        alt: Math.round(this.state.altitude / 100) / 10,
+      });
+    }
+  }
+
   /**
    * The state an event leaves the flight in (`SimEvent.state`): now, with the
    * impulse a core already shut down still gives as it dies away added along
@@ -607,7 +674,7 @@ export class Simulation {
     // the vehicle's own engines drive the state only while it flies itself (not the escape's capsule, nor on the ground)
     const own = s.status !== 'abort' && s.status !== 'prelaunch' && s.status !== 'landed' && s.status !== 'failed';
     const tail = own && st && (st.cutoff || st.burnedOut)
-      ? this.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, norm(s.r) - R_EARTH)).p, s.mass) : 0;
+      ? this.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.earth.height(s.t, s.r))).p, s.mass) : 0;
     return { t: s.t, r: clone(s.r), v: tail > 0 ? addScaled(s.v, s.dir, tail) : clone(s.v) };
   }
 
@@ -629,7 +696,7 @@ export class Simulation {
   }
 
   /**
-   * Height of the ground above the mean sphere at a point, m.
+   * Height of the ground above the WGS-84 ellipsoid at a point, m (group (b)).
    *
    * The launch site's own elevation is the ground only near the pad (and at the
    * landing zone next to it). A booster that comes down 1500 km downrange of
@@ -748,6 +815,21 @@ export class Simulation {
     // the regime: a coast or an orbit would otherwise take its whole tail-off
     // in one 10-30 s step.
     if (s.status !== 'prelaunch' && dt > TRANSIENT_DT && this.vehicle.inTransient(s.t)) dt = TRANSIENT_DT;
+    // The point mass ends a step on each change known in advance (the six-DOF's 0.01 s tick lands them): plan S20-WL,
+    // group (k), L. A step then starts on the instant, where the change is acted on.
+    if (!this.rigidRuntime && s.status !== 'prelaunch') {
+      const at = this.vehicle.nextKnownChange(s.t), gap = at - s.t;
+      if (gap > 0 && gap < dt) {
+        dt = gap;
+        // the step ends on the instant, not a rounding short of it (a rule on the clock reads `t >= instant`)
+        for (let n = 0; s.t + dt < at && n < 4; n++) dt += at - (s.t + dt);
+      }
+    }
+    // and on the fairing's rule's next crossing (F), from where its quantities were at the last two step ends
+    if (!this.rigidRuntime && s.liftoff && this.fairingNow && this.fairingBefore && this.fairingNow.t === s.t && this.vehicle.fairingAttached
+      && this.fairingNow.t - this.fairingBefore.t <= 2) {
+      dt = Math.min(dt, this.staging.fairingGap(this.fairingNow, this.fairingBefore));
+    }
     if (this.pending.length > 0) {
       const gap = this.pending[0].t - s.t;
       if (gap > 1e-4 && gap < dt) dt = gap;
@@ -840,7 +922,7 @@ export class Simulation {
     else dt = this.stepFlight(dt);
 
     this.debrisTracker.stepDebris(dt);
-    s.theta = this.plan.gmst0 + OMEGA_EARTH * s.t;
+    s.theta = this.earth.angle(s.t);
     this.updateDerived();
     // Commit on arrival too, so pausing exactly on ignition/staging is current.
     this.processScheduledActions();
@@ -869,11 +951,12 @@ export class Simulation {
     if (thr.burning) this.vehicle.consume(s.t, 1, dt);
     s.thrust = thr.thrust;
     s.throttle = thr.burning ? 1 : 0;
+    if (thr.separated) this.reportSeparation(thr.separated);
     s.t = tNew;
-    const theta = this.plan.gmst0 + OMEGA_EARTH * s.t;
-    s.r = groundPositionEci(lat, lon, this.site.altitude, theta);
+    s.r = groundPointEci(this.earth, s.t, lat, lon, this.site.altitude);
     s.v = groundVelocityEci(s.r);
-    s.dir = normalize(s.r);
+    // the attitude on the pad: the plumb line, from which the vertical rise flies on (plan S20-WL, group (e))
+    s.dir = this.earth.vertical(s.t, s.r);
     s.mass = this.vehicle.totalMass();
     s.coreThrottle = thr.coreThrottle;
     s.boosterThrottle = thr.boosterThrottle;
@@ -881,12 +964,15 @@ export class Simulation {
     // Held down: the pad carries the whole weight, so the proper acceleration is
     // exactly 1 g until release (the field used to keep its initial value).
     s.gLoad = 1;
-    if (s.t >= 0) {
+    // The release takes the step that lands on the pending `liftoff` action (plan S20-WL, group (k), H): the clock reaches T+0
+    // as -1.9e-14 s, so the test has the nanosecond of slack `processScheduledActions` has for the same action.
+    if (s.t >= -1e-9) {
       // Local gravity at the pad, not standard gravity: G0 is 0.09 % high at
       // Baikonur's radius and the release test is a hold-down release, not a
-      // convention (audit item B40(8)).
-      const rmPad = norm(s.r);
-      const weight = s.mass * (MU_EARTH / (rmPad * rmPad));
+      // convention (audit item B40(8)). The flight's field at the WGS-84 pad,
+      // as the Build's hold-down replay weighs it (design/warnings.ts; plan
+      // S20-WL group (c): μ/|r|² before).
+      const weight = s.mass * norm(this.earth.gravity(s.t, s.r));
       if (thr.thrust > weight) {
         s.status = 'ascent';
         s.liftoff = true;
@@ -910,9 +996,15 @@ export class Simulation {
     const s = this.state;
     this.engineSchedule();
     const rm = norm(s.r);
-    const alt = rm - R_EARTH;
+    // Group (b): the air and the ground are on WGS-84 (`alt`, the height above the ellipsoid); the orbit is
+    // flown in radius (`radial`, as the insertion orbit's apsides are counted).
+    const radial = rm - R_EARTH;
+    const alt = this.earth.height(s.t, s.r);
+    // Group (d): the step's air is the flight's (`earth.density`: the table below 86 km, NRLMSISE-00 above), its speed
+    // of sound and pressure the table's at the height; the Monte Carlo density factor multiplies it, whatever its model.
     const standard = atmosphere(alt);
-    const atm = this.densityFactor === undefined ? standard : { ...standard, rho: standard.rho * this.densityFactor };
+    const air = this.earth.density(s.t, s.r);
+    const atm = { ...standard, rho: this.densityFactor === undefined ? air : air * this.densityFactor };
     const omega = v3(0, 0, OMEGA_EARTH);
     const vAir = this.rigidRuntime ? this.rigidRuntime.airVelocity(s, s.t) : sub(s.v, cross(omega, s.r));
     const vAirMag = norm(vAir);
@@ -926,7 +1018,7 @@ export class Simulation {
     const up = normalize(s.r);
     const vz = dot(s.v, up);
     // G02: guidance and the cut-off fly on what the navigation knows (the truth without one).
-    const known = this.navigationView(s, alt, el, vz);
+    const known = this.navigationView(s, radial, alt, el, vz);
 
     // --- steering & throttle command
     let dirCmd = s.dir;
@@ -939,12 +1031,18 @@ export class Simulation {
     const maxAccel = this.cfg.guidance.maxAccel > 0 ? this.cfg.guidance.maxAccel : this.vehicleSpec.maxAccel;
 
     if (s.status === 'ascent') {
+      // the plumb line where the guidance knows the vehicle to be (group (e), 2.ก): the vertical rise, the kick, a
+      // stored programme and the gravity turn's floors and holds are measured from it; PEG and IGM do not read it
+      const plumb = this.earth.vertical(s.t, known.r);
       const cmd = this.guidance.update({
         requireDownrangeKick: !!this.rigidRuntime,
         vGround: this.rigidRuntime ? sub(known.v, cross(v3(0, 0, OMEGA_EARTH), known.r)) : undefined,
-        t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.alt - this.site.altitude, altitude: known.alt, q,
+        t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.height - this.site.altitude, altitude: known.alt, height: known.height, plumb, q,
         thrustAccelFull: fullThrust.thrustFullVac / mass, isFirstStage: (active?.index ?? 0) === 0,
         thrustAccel: Math.min(fullThrust.thrust, maxAccel > 0 ? maxAccel * mass : Infinity) / mass,
+        // the thrust no throttle commands (engines tailing off), at the step's start: it falls through the step, so the
+        // start's value is the largest the step can hold and the limit cannot be passed by the mean
+        thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
         timeToGo: (dv: number) => this.vehicle.burnTimeFor(dv, false, this.plan.weakFinalStage),
         stageBurnTimeLeft: this.vehicle.stageBurnTimeLeft(),
         stageDvLeft: this.vehicle.stageDvLeft(),
@@ -966,8 +1064,8 @@ export class Simulation {
       const explicit = this.explicitGuidance;
       if (explicit) {
         const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
-        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir,
-          ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.alt }),
+        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb,
+          ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
           profile: () => burnProfile(this.vehicle, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel }) });
         for (const e of explicit.takeEvents()) this.event(e.key, e.key === 'evt.guidanceShort' || e.key === 'evt.guidanceDiverged' ? 'warn' : 'info', e.params);
         if (steer) {
@@ -1035,9 +1133,6 @@ export class Simulation {
     // A hot stage lit through the truss holds it too, from its ignition to the
     // separation: the R-7 holds its programmed attitude through staging.
     if (this.rigidRuntime && active && (this.vehicle.coreTailingOff(active, s.t) || this.vehicle.hotStage()) && s.status !== 'descent') dirCmd = s.dir;
-    // slew-limited attitude
-    const slew = slewRate * dt;
-    if (!this.rigidRuntime) s.dir = slerpLimited(s.dir, dirCmd, slew);
     if (this.rigidRuntime?.command.mode === 'manual') throttleCmd = this.rigidRuntime.command.throttle;
     this.rigidLink.applyManualEngineCommand(active, throttleCmd);
 
@@ -1045,37 +1140,47 @@ export class Simulation {
     // Averaged over the step: an engine spinning up or tailing off delivers the
     // same impulse whatever the step length, and `consume` takes the same mean.
     let thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
-    if (this.rigidRuntime && active && thr.burning) {
+    if (active && thr.burning) {
+      // Both models (plan S20-WL, group (k), L; the six-DOF's alone before).
       // Liquid reference profiles: split exactly at the first propellant
       // boundary using the command actually applied in this interval. The
       // boundary is where the depletion sensor shuts the engine down, with
       // its tail-off propellant still aboard.
-      const dt0 = dt;
-      const coreFlow = active.litEngines ? engineMassFlow(active.spec.engine) * VehicleModel.enginesRunning(active) * thr.coreThrottle
-        : engineMassFlow(active.spec.engine) * active.spec.engine.count * active.engineFraction * thr.coreThrottle;
-      if (coreFlow > 0 && !active.cutoff && !active.burnedOut && this.vehicle.usablePropellant(active) > 0) {
-        const left = this.vehicle.usablePropellant(active) - VehicleModel.tailoffReserve(active.spec.engine, coreFlow);
-        // A boundary already reached is the depletion sensor's to act on: never
-        // shrink the step towards it forever.
-        if (left > coreFlow * 1e-6) dt = Math.min(dt, left / coreFlow);
-      }
-      for (const [group, booster] of active.boosters.entries()) {
-        if (!booster.attached || !booster.ignited || booster.burnedOut) continue;
-        const flow = engineMassFlow(booster.spec.engine) * booster.spec.engine.count * (thr.boosterLevels[group] ?? thr.boosterThrottle);
-        if (flow > 0 && this.vehicle.usableBoosterPropellant(booster) > 0) {
-          const left = this.vehicle.usableBoosterPropellant(booster) - VehicleModel.tailoffReserve(booster.spec.engine, flow);
-          if (left > flow * 1e-6) dt = Math.min(dt, left / flow);
+      // The boundary moves with the level the step flies at (the reserve is a tail-off at that flow), and a step longer
+      // than the tanks hold flies a lower level than the shorter one the split leaves: it is split again on the level of
+      // the step it left, until it stands (a step the tanks never limited stands at once).
+      for (let pass = 0; pass < 3; pass++) {
+        const dt0 = dt;
+        const coreFlow = active.litEngines ? engineMassFlow(active.spec.engine) * VehicleModel.enginesRunning(active) * thr.coreThrottle
+          : engineMassFlow(active.spec.engine) * active.spec.engine.count * active.engineFraction * thr.coreThrottle;
+        if (coreFlow > 0 && !active.cutoff && !active.burnedOut && this.vehicle.usablePropellant(active) > 0) {
+          const left = this.vehicle.usablePropellant(active) - VehicleModel.tailoffReserve(active.spec.engine, coreFlow);
+          // A boundary already reached is the depletion sensor's to act on: never
+          // shrink the step towards it forever.
+          if (left > coreFlow * 1e-6) dt = Math.min(dt, left / coreFlow);
         }
+        for (const [group, booster] of active.boosters.entries()) {
+          if (!booster.attached || !booster.ignited || booster.burnedOut) continue;
+          const flow = engineMassFlow(booster.spec.engine) * booster.spec.engine.count * (thr.boosterLevels[group] ?? thr.boosterThrottle);
+          if (flow > 0 && this.vehicle.usableBoosterPropellant(booster) > 0) {
+            const left = this.vehicle.usableBoosterPropellant(booster) - VehicleModel.tailoffReserve(booster.spec.engine, flow);
+            if (left > flow * 1e-6) dt = Math.min(dt, left / flow);
+          }
+        }
+        const hot = this.vehicle.hotStage();
+        if (hot && thr.hotLevel !== undefined && !hot.cutoff && !hot.burnedOut) {
+          const flow = engineMassFlow(hot.spec.engine) * VehicleModel.enginesRunning(hot) * Math.min(1, thr.hotLevel);
+          const left = this.vehicle.usablePropellant(hot) - VehicleModel.tailoffReserve(hot.spec.engine, flow);
+          if (flow > 0 && left > flow * 1e-6) dt = Math.min(dt, left / flow);
+        }
+        if (!(dt < dt0)) break;
+        thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
       }
-      const hot = this.vehicle.hotStage();
-      if (hot && thr.hotLevel !== undefined && !hot.cutoff && !hot.burnedOut) {
-        const flow = engineMassFlow(hot.spec.engine) * VehicleModel.enginesRunning(hot) * Math.min(1, thr.hotLevel);
-        const left = this.vehicle.usablePropellant(hot) - VehicleModel.tailoffReserve(hot.spec.engine, flow);
-        if (flow > 0 && left > flow * 1e-6) dt = Math.min(dt, left / flow);
-      }
-      if (dt < dt0) thr = this.vehicle.thrust(s.t, atm.p, throttleCmd, dt);
     }
+    // slew-limited attitude, over the step as flown: the point mass turns by the rate times the step the split left
+    if (!this.rigidRuntime) s.dir = slerpLimited(s.dir, dirCmd, slewRate * dt);
     s.thrust = thr.thrust;
+    if (thr.separated) this.reportSeparation(thr.separated);
     s.throttle = thr.burning ? throttleCmd : 0;
     // What the engines are really doing, as opposed to what was commanded.
     // `captureFrame` used to re-derive this from the spec — a second copy of
@@ -1091,8 +1196,12 @@ export class Simulation {
     const rigidBefore = s.rigid; // E02: the body rates and attitude at the step start
     const area = this.vehicle.frontalArea();
     const thrustAccel = thr.thrust / mass;
-    const useKepler = !thr.burning && alt > 140e3 && s.status !== 'ascent';
+    // A free coast above 140 km: the flight's one coast, `propagateCoast`, in the flight's field (plan S20-WL,
+    // group (c): it was a Kepler conic; the parked re-baseline's 73bf55e flew it under J2) and its air, with the
+    // drag the step's closure would fly (group (d): the stack's frontal area, the slender-body curve, the density factor).
+    const freeCoast = !thr.burning && alt > 140e3 && s.status !== 'ascent';
     let next: { r: Vec3; v: Vec3 };
+    let coasted: { r: Vec3; v: Vec3 } | null = null;
     let rigidGLoad: number | undefined;
     let rigidAccelerations: { propulsionECI: Vec3; aerodynamicECI: Vec3; gravityECI: Vec3 } | undefined;
     const held = this.rigidRuntime && s.rigid && dt > this.rigidDt + 1e-9
@@ -1121,6 +1230,8 @@ export class Simulation {
         }
       }
       this.faultStage();
+      // the air held over the step from its start (K2's Va1)
+      runtime.heldDensity = this.airEachStage ? NaN : heldDensity(this.earth, s.t, s.r);
       const result = runtime.step(s.t, { r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody }, dt,
         dirCmd, s.status === 'ascent' ? this.rigidLink.rigidSide() : bellyCmd
           ?? quatRotate(nosePointingTarget(s.rigid.attitudeQ, dirCmd), v3(0, 0, 1)), (elapsed, consumed) => buildRigidVehicle(this.vehicle, {
@@ -1128,6 +1239,7 @@ export class Simulation {
           pressure: atm.p, coreThrottle: thr.coreLevel, boosterThrottle: thr.boosterThrottle, boosterThrottles: thr.boosterLevels,
           hotThrottle: thr.hotLevel, time: s.t + elapsed,
           propellantOffsetSeconds: elapsed, rcsConsumedKgByStage: consumed }));
+      runtime.heldDensity = NaN;
       next = result.state;
       s.rigid = result.telemetry;
       if (loadRelief && s.rigid.attitudeLoop) s.rigid.attitudeLoop.loadRelief = loadRelief;
@@ -1136,12 +1248,27 @@ export class Simulation {
       rigidAccelerations = result.accelerationsStart;
       this.burns.accountDeliveredDv(result.accelerationsStart.propulsionECI, thr.burning, dt);
       this.faultOutcome();
-    } else if (useKepler) {
-      next = propagateKepler(s.r, s.v, dt);
+    } else if (freeCoast && (coasted = propagateCoast(this.earth, { r: s.r, v: s.v }, s.t, dt,
+      { drag: { area, mass, densityFactor: this.densityFactor, holdAir: !this.airEachStage } }))) {
+      next = coasted;
     } else if (s.status === 'descent') {
       next = rk4Step(s.t, { r: s.r, v: s.v }, dt, this.shipDescent.pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t));
     } else {
-      next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(thrustAccel, s.dir, mass, thr.mdot, s.t, area, false, undefined, this.densityFactor));
+      // the point mass flies the flight's field from the pad (plan S20-WL, group (c): a central field before)
+      // the air held over the undivided step from its start (K2's Va1); a step flown in sub-steps asks it at each stage
+      const held = this.pointMassSubsteps === 1 && !this.airEachStage ? heldDensity(this.earth, s.t, s.r) : NaN;
+      const accel = pointMassAcceleration(this.earth, thrustAccel, s.dir, mass, thr.mdot, s.t, area, undefined, this.densityFactor, held);
+      // each step in `pointMassSubsteps` RK4 sub-steps under the decisions it holds (plan S20-WL, group (k)): the thrust, the
+      // direction and the mass flow are the step's, the field and the air are each sub-step's own; one is a single `rk4Step`
+      if (this.pointMassSubsteps === 1) next = rk4Step(s.t, { r: s.r, v: s.v }, dt, accel);
+      else {
+        const h = dt / this.pointMassSubsteps;
+        next = { r: s.r, v: s.v };
+        for (let i = 0; i < this.pointMassSubsteps; i++) next = rk4Step(s.t + i * h, next, h, accel);
+      }
+      // an aimed burn counts the impulse it has delivered along its direction, as six-DOF does (`BurnSequencer.rigidTransfer`;
+      // plan S20-WL, group (c), from the parked re-baseline's 73bf55e)
+      if (s.status === 'burn') this.burns.accountDeliveredDv(scale(s.dir, thrustAccel), thr.burning, dt);
     }
     // --- ascent losses (evaluated at step start)
     //
@@ -1185,7 +1312,7 @@ export class Simulation {
     // perpendicular — during ascent they are close to ANTI-parallel — so
     // hypot() over-reported by ~23 % (audit item B40(1)). Sum them as vectors.
     const aNonGrav = s.status === 'descent' && !rigidAccelerations
-      ? add(scale(s.dir, thrustAccel), this.shipDescent.aeroAcceleration(s.r, s.v, s.dir, mass))
+      ? add(scale(s.dir, thrustAccel), this.shipDescent.aeroAcceleration(s.r, s.v, s.dir, mass, s.t))
       : vAirMag > 1
         ? add(scale(s.dir, thrustAccel), scale(vAir, -dragAccel / vAirMag))
         : scale(s.dir, thrustAccel);
@@ -1197,18 +1324,19 @@ export class Simulation {
     // Read only; nothing here feeds back into the flight.
     if (dt > 0 && this.recordEquations) {
       const hotEngines = thr.hotLevel !== undefined ? this.vehicle.hotStage() : null;
-      const engines = runningEngines(active, thr.coreLevel, thr.boosterLevels, hotEngines ? { stage: hotEngines, level: thr.hotLevel! } : undefined);
+      const engines = runningEngines(active, thr.coreLevel, thr.boosterLevels, hotEngines ? { stage: hotEngines, level: thr.hotLevel! } : undefined, atm.p);
       const pointDrag = vAirMag > 0.1 && atm.rho > 0 && alt < 1000e3 ? scale(vAir, -dragAccel / vAirMag) : v3();
       s.eom = {
-        t: s.t, dt, integrator: held ? 'heldCoast' : rigidAccelerations ? 'rigid' : useKepler ? 'kepler' : 'pointMass',
+        t: s.t, dt, integrator: held ? 'heldCoast' : rigidAccelerations ? 'rigid' : coasted ? 'coast' : 'pointMass',
         mass, r: { ...s.r }, v: { ...s.v }, density: atm.rho, soundSpeed: atm.a, pressure: atm.p, airspeed: vAirMag,
         airVelocity: { ...vAir }, dynamicPressure: q, mach: atm.a > 0 ? vAirMag / atm.a : 0,
-        thrust: thr.thrust, vacuumThrust: engines.vacuumThrust, exitArea: engines.exitArea,
+        thrust: thr.thrust, vacuumThrust: engines.vacuumThrust, exitArea: engines.exitArea, ...(engines.separated ? { separated: true } : {}),
         referenceArea: rigidAccelerations ? this.rigidRuntime!.snapshot?.aero.referenceArea ?? area : area,
-        ...(rigidAccelerations || held || useKepler ? {} : { dragCoefficient: dragCoefficient(vAirMag / atm.a) }),
-        thrustAccel: rigidAccelerations ? { ...rigidAccelerations.propulsionECI } : held || useKepler ? v3() : scale(s.dir, thrustAccel),
-        aeroAccel: rigidAccelerations ? { ...rigidAccelerations.aerodynamicECI } : held || useKepler ? v3() : pointDrag,
-        gravityAccel: rigidAccelerations ? { ...rigidAccelerations.gravityECI } : held ? gravityJ2(s.r) : gravity(s.r),
+        ...(rigidAccelerations || held || coasted ? {} : { dragCoefficient: dragCoefficient(vAirMag / atm.a) }),
+        thrustAccel: rigidAccelerations ? { ...rigidAccelerations.propulsionECI } : held || coasted ? v3() : scale(s.dir, thrustAccel),
+        aeroAccel: rigidAccelerations ? { ...rigidAccelerations.aerodynamicECI } : held || coasted ? v3() : pointDrag,
+        // the field the step flew, at its start (plan S20-WL, group (c): the central field or J2 before)
+        gravityAccel: rigidAccelerations ? { ...rigidAccelerations.gravityECI } : this.earth.gravity(s.t, s.r),
         measuredAccel: scale(sub(next.v, s.v), 1 / dt),
         speedEnd: norm(next.v), losses: { ...s.losses },
         ...(rigidBefore && s.rigid && rigidAccelerations ? { omega0: { ...rigidBefore.omegaBody }, omega1: { ...s.rigid.omegaBody },
@@ -1218,7 +1346,9 @@ export class Simulation {
 
     // --- propellant & staging
     const stepStartTime = s.t;
-    if (this.rigidRuntime) { s.r = next.r; s.v = next.v; s.t += dt; }
+    // the clock is the step's end for `consume` and the staging handlers, in both models (plan S20-WL, group (k), S): a
+    // separation is timed from the burnout step's end, as the six-DOF's was
+    s.r = next.r; s.v = next.v; s.t += dt;
     if (thr.burning) {
       const res = this.vehicle.consume(stepStartTime, throttleCmd, dt);
       // the stage above lights through the truss at the end of this step (`StageSpec.hotStage`)
@@ -1232,7 +1362,6 @@ export class Simulation {
         this.staging.onCoreBurnout(active, end.r, tail > 0 ? addScaled(end.v, end.dir, tail) : end.v);
       }
     }
-    if (!this.rigidRuntime) { s.r = next.r; s.v = next.v; s.t += dt; }
     s.mass = this.vehicle.totalMass();
 
     this.ascent.reportMaxQ(q);
@@ -1243,7 +1372,21 @@ export class Simulation {
     if (this.ascent.checkStructural(q)) return dt;
     if (this.checkShellLoads()) return dt;
     if (this.checkAeroBreakup(q)) return dt;
-    this.staging.checkFairing(alt, q, atm.rho, vAirMag);
+    // The fairing's rule is judged on the step's end state, in the terms the step gives the air (plan S20-WL, group (k), F):
+    // the height `earth.height`, ρ = `earth.density` times the density factor, q = ½ρv² and the air speed from the
+    // function the step start reads (the six-DOF's with its wind; the point mass's v − ω×r).
+    if (this.vehicleSpec.fairing && s.liftoff && this.vehicle.fairingAttached) {
+      const altEnd = this.earth.height(s.t, s.r);
+      const airEnd = this.earth.density(s.t, s.r);
+      const rhoEnd = this.densityFactor === undefined ? airEnd : airEnd * this.densityFactor;
+      const airspeedEnd = norm(this.rigidRuntime ? this.rigidRuntime.airVelocity(s, s.t) : sub(s.v, cross(omega, s.r)));
+      const qEnd = 0.5 * rhoEnd * airspeedEnd * airspeedEnd;
+      if (!this.rigidRuntime) {
+        this.fairingBefore = this.fairingNow;
+        this.fairingNow = { t: s.t, alt: altEnd, heat: 0.5 * rhoEnd * airspeedEnd ** 3, q: qEnd };
+      }
+      this.staging.checkFairing(altEnd, qEnd, rhoEnd, airspeedEnd);
+    }
 
     // --- mission logic
     const el2 = elementsFromState(s.r, s.v);
@@ -1252,7 +1395,7 @@ export class Simulation {
     // shut down now still tails off for a moment, and on an upper stage that
     // is several metres per second — kilometres of apoapsis.
     const tailDv = s.status === 'ascent' || s.status === 'burn'
-      ? this.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, norm(s.r) - R_EARTH)).p, s.mass) : 0;
+      ? this.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.earth.height(s.t, s.r))).p, s.mass) : 0;
     const judged = this.navigationEnd(s.r, s.v, s.dir);
     const elJudged = judged.r === s.r ? el2 : elementsFromState(judged.r, judged.v);
     const elCut = tailDv > 0 ? elementsFromState(judged.r, addScaled(judged.v, judged.dir, tailDv)) : elJudged;
@@ -1261,7 +1404,7 @@ export class Simulation {
     else if (s.status === 'burn') this.burns.checkBurn(elCut, tailDv);
 
     // --- ground impact / reentry
-    const altNew = norm(s.r) - R_EARTH;
+    const altNew = this.earth.height(s.t, s.r);
     let groundImpact = altNew < this.groundElevation(s.r) - 1;
     if (this.rigidRuntime?.snapshot && s.rigid && altNew - this.groundElevation(s.r) < 200) {
       const snapshot = this.rigidRuntime.snapshot;
@@ -1273,7 +1416,8 @@ export class Simulation {
       if (this.vehicle.fairingAttached && this.vehicleSpec.fairing) radius = Math.max(radius, this.vehicleSpec.fairing.diameter / 2);
       if (this.vehicle.payloadAttached && this.vehicleSpec.exposedPayload) radius = Math.max(radius, this.vehicleSpec.exposedPayload.diameter / 2);
       const contact = rigidContactMetrics({ r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody },
-        { ...snapshot, cg: sub(snapshot.cg, snapshot.activeBase) }, snapshot.aero.referenceLength, radius, r => this.groundElevation(r));
+        { ...snapshot, cg: sub(snapshot.cg, snapshot.activeBase) }, snapshot.aero.referenceLength, radius, r => this.groundElevation(r),
+        this.earth, s.t);
       groundImpact = contact.clearance < -0.01;
     }
     if (s.liftoff && groundImpact && s.status === 'descent') {
@@ -1291,14 +1435,16 @@ export class Simulation {
   private settleOnSurface(): void {
     const s = this.state;
     const up = normalize(s.r);
-    const surface = R_EARTH + this.groundElevation(s.r);
+    const ground = this.groundElevation(s.r);
+    // Moved along the radius onto the ground on the WGS-84 ellipsoid (group (b), as switch W did): within 0.19°
+    // of its normal, a metre of radius is a metre of height.
     if (s.rigid && this.rigidRuntime?.snapshot) {
       // The lowest point of the body on the surface: the engines' end, upright.
       const snapshot = this.rigidRuntime.snapshot;
       const base = add(s.r, quatRotate(s.rigid.attitudeQ, sub(snapshot.activeBase, snapshot.cg)));
-      s.r = addScaled(s.r, up, surface - norm(base));
+      s.r = addScaled(s.r, up, ground - this.earth.height(s.t, base));
     } else {
-      s.r = scale(up, surface);
+      s.r = addScaled(s.r, up, ground - this.earth.height(s.t, s.r));
     }
     s.v = groundVelocityEci(s.r);
     if (s.rigid) {
@@ -1350,17 +1496,21 @@ export class Simulation {
       const nav = this.rigidRuntime.navigation?.aligned ? this.rigidRuntime.navigation.estimate : undefined;
       const prograde = normalize(nav ? nav.v : s.v), attitude = nav ? nav.attitudeQ : s.rigid.attitudeQ;
       this.faultStage();
+      // the air held over the step from its start (K2's Va1)
+      this.rigidRuntime.heldDensity = this.airEachStage ? NaN : heldDensity(this.earth, s.t, s.r);
       const result = this.rigidRuntime.step(s.t, { r: s.r, v: s.v, attitudeQ: s.rigid.attitudeQ, omegaBody: s.rigid.omegaBody },
         dt, prograde, quatRotate(nosePointingTarget(attitude, prograde), v3(0, 0, 1)), (_elapsed, consumed) => buildRigidVehicle(this.vehicle, {
           payloadDiameter: this.satellite.size ? Math.max(this.satellite.size.width, this.satellite.size.depth) : undefined, payloadLength: this.satellite.size?.height, rcsConsumedKgByStage: consumed }));
+      this.rigidRuntime.heldDensity = NaN;
       s.r = result.state.r; s.v = result.state.v; s.t += dt; s.rigid = result.telemetry;
       s.dir = quatRotate(result.state.attitudeQ, v3(1, 0, 0)); s.mass = result.snapshot.mass;
       s.thrust = 0; s.throttle = 0; s.coreThrottle = 0; s.boosterThrottle = 0;
       s.gLoad = norm(result.nonGrav) / G0;
       s.elements = elementsFromState(s.r, s.v);
       this.faultOutcome();
-      if (norm(s.r) - R_EARTH < 80e3) {
-        this.event('evt.reentry', 'fail', { alt: Math.round((norm(s.r) - R_EARTH) / 1000) });
+      const height = this.earth.height(s.t, s.r);
+      if (height < 80e3) {
+        this.event('evt.reentry', 'fail', { alt: Math.round(height / 1000) });
         s.status = 'failed'; s.note = 'reentry';
       }
       return;
@@ -1371,7 +1521,9 @@ export class Simulation {
     // A separated spacecraft is a blunt body in free molecular flow, not a
     // slender launcher (audit items B15/B33).
     const cd = s.payloadSeparated ? 2.2 : undefined;
-    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(0, s.dir, mass, 0, s.t, area, true, cd));
+    // the air held over the step from its start (K2's Va1)
+    const air = this.airEachStage ? NaN : heldDensity(this.earth, s.t, s.r);
+    const next = rk4Step(s.t, { r: s.r, v: s.v }, dt, pointMassAcceleration(this.earth, 0, s.dir, mass, 0, s.t, area, cd, undefined, air));
     s.r = next.r;
     s.v = next.v;
     s.t += dt;
@@ -1380,16 +1532,17 @@ export class Simulation {
     // Not zero: drag is still applied below 1000 km, and the g-load readout is
     // the non-gravitational acceleration, which is exactly that drag.
     {
-      const atm = atmosphere(Math.max(0, norm(s.r) - R_EARTH));
+      // the air the step flew (group (d): `earth.density`), the table's speed of sound
+      const atm = atmosphere(Math.max(0, this.earth.height(s.t, s.r)));
       const vAirO = sub(s.v, cross(v3(0, 0, OMEGA_EARTH), s.r));
       const vAirO2 = dot(vAirO, vAirO);
       const cdO = cd === undefined ? dragCoefficient(Math.sqrt(vAirO2) / atm.a) : tumblingDragCoefficient(cd, Math.sqrt(vAirO2) / atm.a);
-      s.gLoad = (0.5 * atm.rho * vAirO2 * cdO * area) / mass / G0;
+      s.gLoad = (0.5 * this.earth.density(s.t, s.r) * vAirO2 * cdO * area) / mass / G0;
     }
     s.elements = elementsFromState(s.r, s.v);
     const up = normalize(s.r);
     s.dir = norm(s.v) > 1 ? normalize(s.v) : up;
-    const alt = norm(s.r) - R_EARTH;
+    const alt = this.earth.height(s.t, s.r);
     if (alt < 80e3) {
       this.event('evt.reentry', 'fail', { alt: Math.round(alt / 1000) });
       s.status = 'failed';
@@ -1506,11 +1659,11 @@ export class Simulation {
   /** @internal */
   updateDerived(): void {
     const s = this.state;
-    const rm = norm(s.r);
-    // C01: a return from orbit on the WGS-84 datum (Vostok-1) reports the height above the ellipsoid, the one
-    // its air, its barometric commands and its ground are on, and the geodetic latitude
-    const geo = this.escape.geodetic ? geodetic(s.r.x, s.r.y, s.r.z) : null;
-    s.altitude = geo ? geo.h : rm - R_EARTH;
+    // Group (b): the height above WGS-84, which the air and the ground are on, and the geodetic latitude and longitude
+    // (the ground track's), of the position turned to the Earth-fixed frame by the flight's own turn (as `earth.height`
+    // turns it; `geodeticOfEci`)
+    const geo = geodeticOfEci(this.earth, s.t, s.r);
+    s.altitude = geo.h;
     s.altitudeAGL = s.altitude - this.groundElevation(s.r);
     const omega = v3(0, 0, OMEGA_EARTH);
     // C01: an escape or a return in flight reports the air it flies in (`LaunchEscape.windAt`): on Vostok-1's return
@@ -1522,14 +1675,14 @@ export class Simulation {
     if (this.rigidRuntime?.snapshot && !this.escape.flight) s.mass = this.rigidRuntime.snapshot.mass;
     s.airspeed = norm(vAir);
     s.speed = norm(s.v);
+    // the state's dynamic pressure in the flight's air (group (d): `earth.density`), its Mach number on the table's speed of sound
     const atm = atmosphere(Math.max(0, s.altitude));
-    s.q = 0.5 * atm.rho * s.airspeed * s.airspeed;
+    s.q = 0.5 * this.earth.density(s.t, s.r) * s.airspeed * s.airspeed;
     s.mach = s.airspeed / atm.a;
-    const ll = eciToLatLon(s.r, s.theta);
-    s.lat = (geo ? geo.lat : ll.lat) * RAD;
-    s.lon = ll.lon * RAD;
+    s.lat = geo.lat * RAD;
+    s.lon = geo.lon * RAD;
     const lat0 = this.site.latitude * DEG, lon0 = this.site.longitude * DEG;
-    const cosC = Math.sin(lat0) * Math.sin(ll.lat) + Math.cos(lat0) * Math.cos(ll.lat) * Math.cos(ll.lon - lon0);
+    const cosC = Math.sin(lat0) * Math.sin(geo.lat) + Math.cos(lat0) * Math.cos(geo.lat) * Math.cos(geo.lon - lon0);
     s.downrange = R_EARTH * Math.acos(Math.max(-1, Math.min(1, cosC)));
     s.vz = dot(s.v, normalize(s.r));
     if (s.status === 'prelaunch' || s.status === 'orbit' || s.status === 'abort' || s.status === 'rendezvous') s.elements = elementsFromState(s.r, s.v);
@@ -1595,8 +1748,8 @@ export class Simulation {
   julianDate(): number {
     return julianDate(this.cfg.launchTime) + this.state.t / 86400;
   }
-  /** Greenwich sidereal angle now. */
+  /** Greenwich sidereal angle now: the flight's one Earth angle (`earth.angle`) at the clock. */
   siderealAngle(): number {
-    return gmst(this.julianDate());
+    return this.earth.angle(this.state.t);
   }
 }

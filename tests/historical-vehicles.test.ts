@@ -11,7 +11,10 @@ import { ALL_VEHICLES, HISTORICAL_VEHICLES, VEHICLES, vehicleById } from '../src
 import { siteById } from '../src/data/sites';
 import { satelliteById } from '../src/data/satellites';
 import { DEG, G0, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { gmst, julianDate, planeNormal, raanFromLaunch } from '../src/physics/orbital';
+import { julianDate, planeNormal, raanFromLaunch } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
+import { gmst } from './fixtures/astro/wl/legacy/orbital';
 import { add, cross, dot, norm, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { moonState, R_MOON } from '../src/physics/lunar/ephemeris';
 import { eciToSelenographic, selenographicToEci } from '../src/physics/lunar/orientation';
@@ -146,7 +149,7 @@ describe('Vostok-1\'s over-burn, point-mass', () => {
   // backup time mark stopped the core 22.0 m/s fast and Blok E ran 2.4 s long, 25.43 m/s in all — 327 km of apogee where 230 km was planned. The
   // guidance aims at the planned orbit (`OrbitSpec.aim`) and Blok E burns the excess on (`backupCutoff`).
   // Both orbits are the lowest and highest heights reached (`OrbitSpec.extremes`): measured on the next
-  // revolution under J2, as the flight is cut off and judged on them.
+  // revolution in the flight's field, as the flight is cut off and judged on them.
   const toCutoff = (orbit: ReturnType<typeof watchMissionSettings>['orbit']) => {
     const s = watchMissionSettings('vostok1');
     const sim = new Simulation({
@@ -157,7 +160,7 @@ describe('Vostok-1\'s over-burn, point-mass', () => {
     // on through the engine's tail-off
     const seco = () => sim.events.find((e) => e.key === 'evt.seco');
     while (!sim.isFailed() && sim.state.t < 800 && !(seco() && sim.state.t > seco()!.t + 5)) sim.step(sim.suggestedDt());
-    const el = sim.state.elements, extremes = physicalApsides({ r: sim.state.r, v: sim.state.v })!;
+    const el = sim.state.elements, extremes = physicalApsides(sim.earth, { r: sim.state.r, v: sim.state.v }, sim.state.t)!;
     const rp = R_EARTH + el.periapsisAlt, a = R_EARTH + (el.periapsisAlt + el.apoapsisAlt) / 2;
     return { sim, seco: seco()!.t, el, extremes, vPerigee: Math.sqrt(MU_EARTH * (2 / rp - 1 / a)), left: sim.vehicle.stages[1].propellant };
   };
@@ -637,7 +640,8 @@ describe('the flown injection, propagated', () => {
     const east = v3(-Math.sin(lam), Math.cos(lam), 0), north = cross(up, east);
     const V = 35545.6 * 0.3048, g = 7.367 * DEG, h = 60.073 * DEG;
     const v = add(scale(up, V * Math.sin(g)), scale(add(scale(north, Math.cos(h)), scale(east, Math.sin(h))), V * Math.cos(g)));
-    const p = coastToPerilune(jd0, t, { r: scale(up, rm), v }, 400000)!;
+    // the cislunar coast takes the flight's Earth for Apollo 11's own launch date in place of its jd0 (plan S20-WL, group (c))
+    const p = coastToPerilune(flightEarth(jd0, FLIGHT_DATA), t, { r: scale(up, rm), v }, 400000)!;
     // Table 7-III: 896.3 n mi at 75:05:21 — each foot a second at the injection moves it a hundred miles
     // (1.6 ft/s moved it from the planned 718.9), and the state is given to a tenth of one
     const want = APOLLO11.pericynthion.tli;

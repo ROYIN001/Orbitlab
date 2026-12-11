@@ -28,9 +28,14 @@ export function freshAddress(error: unknown): string | null {
 /**
  * `load` once; after a failure, the next call asks for the chunk again at a
  * fresh address. `load` is a literal `import()`, as the bundler needs; where
- * it takes a part of the module (`.then((m) => m.default)`, so the chunk
- * exports only that), `pick` takes the same part of the module at the fresh
- * address.
+ * it takes a part of the module (`.then((m) => m.default)`), `pick` takes the
+ * same part out of what the fresh address hands over: the built chunk's own
+ * exports, which are the module's only while the chunk has no other importer.
+ * A chunk with a second, static importer is shared, and the bundler names its
+ * exports itself (src/data/solar-daily.json once the flight's data imported it:
+ * `export{t as n,s as t}`, no `default`), rewriting `load`'s import to read
+ * them (`.then(e=>e.n)`) but not `pick`; such a `pick` finds the part by what
+ * it is (`solarDailyIn`, src/orbit/solar-activity.ts), not by a name.
  */
 export function lazyChunk<T>(load: () => Promise<T>, pick: (m: unknown) => T = (m) => m as T): () => Promise<T> {
   let kept: Promise<T> | null = null;

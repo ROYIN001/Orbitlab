@@ -6,8 +6,8 @@
 import { MU_EARTH, R_EARTH, DEG, RAD } from '../constants';
 import { Vec3, sub, scale, dot, cross, norm, normalize, angleBetween, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';
-import { nextJ2Apsis, physicalApsides, propagateJ2Coast, shootJ2ApsisVelocity, shootJ2Altitude } from '../rigid/orbit-prediction';
-import { OrbitalElements, elementsFromState, timeToArgumentOfLatitude, timeToApoapsis, timeToPeriapsis, propagateKepler, planeNormal, visViva } from '../orbital';
+import { nextApsis, physicalApsides, propagateCoast, shootApsisVelocity, shootAltitude } from '../rigid/orbit-prediction';
+import { OrbitalElements, elementsFromState, timeToArgumentOfLatitude, timeToApoapsis, timeToPeriapsis, planeNormal, visViva } from '../orbital';
 import { desiredVelocity, planeNormalThrough } from '../guidance';
 import { BurnPlan, replanBurns, orbitResiduals, apsisTolerance, ORBIT_INSERTION_FLOOR, INCLINATION_TOLERANCE } from '../mission';
 import type { Simulation } from '../simulation';
@@ -19,7 +19,7 @@ const MAX_ALIGNMENT_S = 1800;
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
 
-/** A six-DOF burn sized by J2 shooting and flown as a fixed impulse along the velocity. */
+/** A burn sized by shooting in the flight's field and flown as a fixed impulse along the velocity (six-DOF, and the point mass from plan S20-WL's group (c)). */
 const physicalTarget = (b: BurnPlan): boolean => b.physicalApoapsis !== undefined || b.physicalObjective !== undefined;
 
 export class BurnSequencer {
@@ -33,7 +33,7 @@ export class BurnSequencer {
   rigidBurnForecast: { burn: BurnPlan; time: number; context: string; r: Vec3; v: Vec3 } | null = null;
   rigidTransfer: { burn: BurnPlan; context: string; direction: Vec3; requiredDv: number; deliveredDv: number } | null = null;
   /**
-   * An aimed burn (`physicalObjective`): the impulse the J2 shot asks for at
+   * An aimed burn (`physicalObjective`): the impulse the shot in the field asks for at
    * the extreme it is centred on, and the velocity direction there. It is
    * flown along that one inertial direction, as a finite burn centred on an
    * impulse point is, so the attitude holds still through it: Curie, which
@@ -45,6 +45,12 @@ export class BurnSequencer {
   rigidCoastIntervened = false;
   rigidApexCorrections = 0;
   finalCorrections = 0;
+  /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
+  apexAsks = 0;
+  /** `apexOf` asks the field at every call, as before K2's Q (`Simulation`'s option `apexEveryStep`). */
+  apexEveryStep = false;
+  /** Per burn, the apex `apexOf` last asked of the field and the conic's apoapsis then, m. */
+  private readonly apexKept = new WeakMap<BurnPlan, { apex: number; conic: number }>();
   replans = 0;
   /** smallest apsis residual any replan has seen, m (progress detector) */
   lastResidual = Infinity;
@@ -78,43 +84,73 @@ export class BurnSequencer {
   rigidForecastAt(burn: BurnPlan, time: number): { r: Vec3; v: Vec3 } | null {
     const context = this.rigidOrbitContext(), cached = this.rigidBurnForecast;
     if (cached?.burn === burn && cached.time === time && cached.context === context) return cached;
-    const predicted = propagateJ2Coast(this.sim.state, Math.max(0, time - this.sim.state.t));
+    const predicted = propagateCoast(this.sim.earth, this.sim.state, this.sim.state.t, Math.max(0, time - this.sim.state.t), { forecast: true });
     this.rigidBurnForecast = predicted ? { ...predicted, burn, time, context } : null;
     return predicted;
   }
 
   /**
-   * The orbit a mission is judged on. In six-DOF that is the lowest and
-   * highest altitude of the next revolution under J2 (`physicalApsides`): the
-   * osculating apsides of one instant swing several kilometres round the
-   * orbit, and Vulcan to a 500 km circle in wind shear read 511 × 489 km on an
-   * orbit whose physical apex its last burn had just put at 500 km. Point-mass
-   * coasts are Kepler, where the two are the same. Judged, like `el`, on the
-   * state the engine's tail-off still leaves behind: at a cut-off that is
-   * metres per second, and Falcon 9's circularisation read 500 × 452 km
-   * without it.
-   *
-   * C01: a mission whose figures are the orbit's lowest and highest heights
-   * (`OrbitSpec.extremes`, Vostok-1) is judged on them in point-mass too: the
-   * point-mass orbit is flown under J2 as well (`stepOrbit`), and Vostok cut
-   * off at 63° N reads 168 × 297 km on the conic of that instant in an orbit
-   * whose extremes are 168 × 315 km.
+   * The orbit a mission is judged on, in both models (M-LAUNCH-031, "11 ก"):
+   * the lowest and highest altitude of the next revolution in the flight's
+   * field (`physicalApsides`). The osculating apsides of one instant swing
+   * several kilometres round the orbit, and Vulcan to a 500 km circle in wind
+   * shear read 511 × 489 km on an orbit whose physical apex its last burn had
+   * just put at 500 km. Since plan S20-WL's group (c) the point mass flies its
+   * coasts in the field too (the parked re-baseline's 73bf55e, under J2, found
+   * its conic at the cut-off 10–18 km off on 8 of 13 sampled low-orbit rows,
+   * against the orbit they were really in). Judged, like `el`, on the state the
+   * engine's tail-off still leaves behind: at a cut-off that is metres per
+   * second, and Falcon 9's circularisation read 500 × 452 km without it.
+   * (C01: Vostok cut off at 63° N reads 168 × 297 km on the conic of that
+   * instant in an orbit whose extremes are 168 × 315 km.)
    */
   judgedElements(el: OrbitalElements): OrbitalElements {
-    if ((!this.sim.rigidRuntime && !this.sim.cfg.orbit.extremes) || !(el.e < 1) || el.periapsisAlt < 120e3) return el;
+    if (!(el.e < 1) || el.periapsisAlt < 120e3) return el;
     return this.extremesOf(el);
   }
 
   /**
    * `el` with its apsides replaced by the lowest and highest altitude of the
-   * next revolution under J2 from the present state, the engine's tail-off
-   * counted (`physicalApsides`); `el` itself when no revolution can be flown.
+   * next revolution in the flight's field from the present state, the
+   * engine's tail-off counted (`physicalApsides`); `el` itself when no
+   * revolution can be flown.
    */
   extremesOf(el: OrbitalElements): OrbitalElements {
     const s = this.sim.state;
-    const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, norm(s.r) - R_EARTH)).p, s.mass);
-    const apsides = physicalApsides({ r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v });
+    const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
+    const apsides = physicalApsides(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, { forecast: true });
     return apsides ? { ...el, ...apsides } : el;
+  }
+
+  /**
+   * The apoapsis a raise burn is cut off on. The burn that puts a transfer's
+   * apogee on the mission's (geostationary transfer, Molniya, Tundra) is cut
+   * off on the apex the orbit will really reach in the flight's field, as it
+   * is judged (`judgedElements`), once the conic is within 5 % of it (plan
+   * S20-WL, group (c), from the parked re-baseline's e028158): from near the
+   * perigee the conic read up to 180 km off that apex under J2 there (Ariane 64
+   * to a geostationary transfer: 35 720 km on the conic, 35 540 km flown).
+   * Every other raise: the conic of `el`.
+   *
+   * The apex is asked of the field when it can matter (W-L, Task 3, "Then", item 2, K2's Q): per burn, the apex of
+   * the last ask and the conic's apoapsis at that ask are kept, and the field is asked again only once the conic's
+   * apoapsis has moved from the kept one by at least half the distance from the kept apex to `line`, the apex the
+   * caller compares with (the goal and its tolerance); between asks the kept apex is returned, moved by the conic's
+   * change since. `apexEveryStep` asks at every call, as before.
+   */
+  apexOf(el: OrbitalElements, b: BurnPlan, line: number): number {
+    const target = this.sim.plan.target;
+    if (b.targetApoapsis !== target.apogee || !(target.apogee - target.perigee > 50e3) || !(el.e < 1)
+      || Math.abs(el.apoapsisAlt - target.apogee) > 0.05 * target.apogee) return el.apoapsisAlt;
+    const kept = this.apexEveryStep ? undefined : this.apexKept.get(b);
+    if (kept && Math.abs(el.apoapsisAlt - kept.conic) < 0.5 * Math.abs(line - kept.apex)) return kept.apex + (el.apoapsisAlt - kept.conic);
+    const s = this.sim.state;
+    const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
+    this.apexAsks++;
+    const asked = nextApsis(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true, forecast: true });
+    const apex = asked ? asked.radiusM - R_EARTH : el.apoapsisAlt;
+    this.apexKept.set(b, { apex, conic: el.apoapsisAlt });
+    return apex;
   }
 
   failRigidOrbitPrediction(): void {
@@ -131,19 +167,21 @@ export class BurnSequencer {
     else this.sim.failSuborbital();
   }
 
-  physicalApexShot(burn: BurnPlan, state: { r: Vec3; v: Vec3 }) {
+  /** `state` is the vehicle's at the flight time `t`. */
+  physicalApexShot(burn: BurnPlan, state: { r: Vec3; v: Vec3 }, t: number) {
     const speed = norm(state.v);
     const width = Math.max(30, Math.min(1500, 2 * burn.dvEstimate + 20));
-    return shootJ2ApsisVelocity(state, state.v, R_EARTH + burn.physicalApoapsis!, 'apoapsis', {
-      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width,
+    return shootApsisVelocity(this.sim.earth, state, t, state.v, R_EARTH + burn.physicalApoapsis!, 'apoapsis', {
+      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width, forecast: true,
     });
   }
 
-  physicalObjectiveShot(burn: BurnPlan, state: { r: Vec3; v: Vec3 }) {
+  /** `state` is the vehicle's at the flight time `t`. */
+  physicalObjectiveShot(burn: BurnPlan, state: { r: Vec3; v: Vec3 }, t: number) {
     const speed = norm(state.v);
     const width = Math.max(30, Math.min(1500, 2 * burn.dvEstimate + 20));
-    return shootJ2Altitude(state, state.v, burn.physicalObjective!.measure, burn.physicalObjective!.altitudeM, {
-      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width,
+    return shootAltitude(this.sim.earth, state, t, state.v, burn.physicalObjective!.measure, burn.physicalObjective!.altitudeM, {
+      minSpeedMS: Math.max(1, speed - width), maxSpeedMS: speed + width, forecast: true,
     });
   }
 
@@ -159,15 +197,15 @@ export class BurnSequencer {
    * MAX_FINAL_CORRECTIONS of them.
    */
   finalPhysicalCorrection(el: OrbitalElements): BurnPlan | null {
-    if (!this.sim.rigidRuntime || this.finalCorrections >= MAX_FINAL_CORRECTIONS) return null;
+    if (this.finalCorrections >= MAX_FINAL_CORRECTIONS) return null;
     const judged = this.judgedElements(el);
     if (judged === el) return null;
     const target = this.sim.plan.target, res = orbitResiduals(target, judged, this.sim.raanWasReachable());
     if (res.onTarget || res.misses.some((m) => m.param !== 'perigee' && m.param !== 'apogee')) return null;
     this.finalCorrections++;
     const perigeeMiss = res.misses.some((m) => m.param === 'perigee');
-    // A circular target is aimed at its middle: a J2 orbit rises and falls by
-    // kilometres whatever the speed, and only the mean of its lowest and
+    // A circular target is aimed at its middle: an orbit in the field rises and
+    // falls by kilometres whatever the speed, and only the mean of its lowest and
     // highest point can always be put on the target.
     const circular = Math.abs(target.apogee - target.perigee) < 1e3;
     const physicalObjective = circular ? { measure: 'mean' as const, altitudeM: (target.apogee + target.perigee) / 2 }
@@ -194,7 +232,7 @@ export class BurnSequencer {
    */
   private aimableShape(burn: BurnPlan, el: OrbitalElements): boolean {
     const target = this.sim.plan.target;
-    return !!this.sim.rigidRuntime && burn.kind === 'shapeAtApoapsis'
+    return burn.kind === 'shapeAtApoapsis'
       && Math.abs(target.apogee - target.perigee) < 1e3 && Math.abs(target.inclination - el.i) < 0.5 * INCLINATION_TOLERANCE
       && this.sim.plan.burns.filter((b) => !b.done).length === 1
       && this.sim.vehicle.burnTimeFor(burn.dvEstimate, true) < 0.8 * this.maxBurnDurationFor(burn, el);
@@ -207,7 +245,7 @@ export class BurnSequencer {
       s.burnDvRemaining = aim.requiredDv;
       return true;
     }
-    const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, s) : this.physicalApexShot(burn, s);
+    const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, s, s.t) : this.physicalApexShot(burn, s, s.t);
     if (!shot) { this.failRigidOrbitPrediction(); return false; }
     const dv = shot.speedMS - norm(s.v);
     burn.lowering = dv < 0;
@@ -272,16 +310,16 @@ export class BurnSequencer {
     this.rigidBurnForecast = null;
     this.rigidTransfer = null;
     this.rigidAim = null;
-    // A frozen osculating ellipse can overestimate the physical J2 apex by
+    // A frozen osculating ellipse can overestimate the physical apex by
     // kilometres. Never circularize below a perigee that has not been reached.
     // First raise the actual ballistic apex with a bounded physical impulse.
-    let physicalApex: ReturnType<typeof nextJ2Apsis> = null;
-    if (this.sim.rigidRuntime && burn.kind !== 'raiseApoapsis' && el.e < 1 && el.periapsisAlt > 120e3) {
-      physicalApex = nextJ2Apsis(s, 'apoapsis', { includeInitial: true });
+    let physicalApex: ReturnType<typeof nextApsis> = null;
+    if (burn.kind !== 'raiseApoapsis' && el.e < 1 && el.periapsisAlt > 120e3) {
+      physicalApex = nextApsis(this.sim.earth, s, s.t, 'apoapsis', { includeInitial: true, forecast: true });
       if (!physicalApex) { this.failRigidOrbitPrediction(); return; }
       const perigee = burn.targetPeriapsis ?? this.sim.plan.target.perigee, apogee = this.sim.plan.target.apogee;
       const apex = physicalApex.radiusM - R_EARTH;
-      // Too high as well: a coast flown under J2 can arrive tens of kilometres
+      // Too high as well: a coast flown in the field can arrive tens of kilometres
       // above the conic apoapsis the ascent cut off on (Electron into a 600 km
       // sun-synchronous orbit: 598 km at cut-off, 617 km when it got there;
       // Soyuz-2.1b's Fregat with 4 t from Plesetsk: 597 km and 617.6 km), and
@@ -330,10 +368,11 @@ export class BurnSequencer {
         burn = correction;
       }
     }
-    // Six-DOF: the last shaping burn to a circular target is aimed at the
-    // orbit the mission is judged on — the middle of the lowest and highest
-    // altitude of the next revolution under J2 — and flown along the
-    // velocity. A conic circularisation leaves whatever eccentricity J2 hides
+    // The last shaping burn to a circular target is aimed at the orbit the
+    // mission is judged on — the middle of the lowest and highest altitude of
+    // the next revolution in the field — and flown along the velocity (six-DOF,
+    // and the point mass from plan S20-WL's group (c)). A conic
+    // circularisation leaves whatever eccentricity the field hides
     // from the osculating ellipse at cut-off: Electron's 600 km
     // sun-synchronous orbit came out 599–624 km, with its Curie stage's
     // attitude gas too low for another burn.
@@ -374,22 +413,22 @@ export class BurnSequencer {
         ? Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI))
         : 0;
     }
-    if (this.sim.rigidRuntime && burn.kind === 'raiseApoapsis' && tGo > 0 && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
-      const peri = nextJ2Apsis(s, 'periapsis', { includeInitial: true });
+    if (burn.kind === 'raiseApoapsis' && tGo > 0 && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
+      const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
       if (!peri) { this.failRigidOrbitPrediction(); return; }
       // Keep explicit node/argument choices. Replace only the apsis-timed path.
       tGo = peri.timeS > el.period - 150 ? 0 : peri.timeS;
     }
-    if (this.sim.rigidRuntime && burn.physicalObjective) {
+    if (burn.physicalObjective) {
       // A final correction is flown at the true extreme of the revolution —
       // the highest point to lift the lowest, the lowest to bring the highest
-      // down — which on a round J2 orbit need not be the next local apsis.
-      const extremes = physicalApsides(s);
+      // down — which on a round orbit in the field need not be the next local apsis.
+      const extremes = physicalApsides(this.sim.earth, s, s.t, { forecast: true });
       if (!extremes) { this.failRigidOrbitPrediction(); return; }
       tGo = burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS;
     }
     if (!isFinite(tGo)) tGo = 0;
-    let at = this.sim.rigidRuntime ? propagateJ2Coast(s, tGo) : propagateKepler(s.r, s.v, tGo);
+    let at = propagateCoast(this.sim.earth, s, s.t, tGo, { forecast: true });
     // Six-DOF, a cut-off just past a suborbital apex (Angara-A5 to low orbit
     // with its fairing kept to the third stage: SECO at 200.5 km, 1 km after
     // the 201.6 km apex, perigee -602 km): the next apoapsis is a revolution
@@ -397,15 +436,15 @@ export class BurnSequencer {
     // and the mission used to end there with the kick stage full. The apex is
     // where it is: burn now. Only when the prediction has failed, so every
     // flight it did not fail is flown as before.
-    if (!at && this.sim.rigidRuntime && el.periapsisAlt < 0) {
+    if (!at && el.periapsisAlt < 0) {
       tGo = 0;
       at = { r: s.r, v: s.v };
     }
     if (!at) { this.failRigidOrbitPrediction(); return; }
     const vDes = desiredVelocity(at.r, at.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination);
     let dv = norm(sub(vDes, at.v));
-    if (this.sim.rigidRuntime && physicalTarget(burn)) {
-      const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, at) : this.physicalApexShot(burn, at);
+    if (physicalTarget(burn)) {
+      const shot = burn.physicalObjective ? this.physicalObjectiveShot(burn, at, s.t + tGo) : this.physicalApexShot(burn, at, s.t + tGo);
       if (!shot) { this.failRigidOrbitPrediction(); return; }
       const correction = shot.speedMS - norm(at.v);
       burn.lowering = correction < 0; dv = Math.abs(correction);
@@ -470,11 +509,11 @@ export class BurnSequencer {
     if (dv < deadband) {
       burn.done = true;
       s.currentBurn = null;
-      const next = this.sim.plan.burns.find((b) => !b.done);
-      // Six-DOF goes round again with nothing planned: `scheduleNextBurn`
-      // flies a physical correction if the orbit still misses the band.
-      if (next || this.sim.rigidRuntime) this.scheduleNextBurn(el);
-      else this.reachTargetOrbit(el);
+      // On to the next burn, or round again with nothing planned:
+      // `scheduleNextBurn` flies a physical correction if the orbit still
+      // misses the band (six-DOF, and the point mass since plan S20-WL's
+      // group (c)), and ends the mission otherwise.
+      this.scheduleNextBurn(el);
       return;
     }
     s.nextBurnTime = tStart;
@@ -482,8 +521,8 @@ export class BurnSequencer {
     if (this.sim.rigidRuntime) {
       this.rigidScheduledContext = this.rigidOrbitContext();
       this.rigidCoastIntervened = false;
-      if (!this.rigidForecastAt(burn, tStart)) { this.failRigidOrbitPrediction(); return; }
     }
+    if (!this.rigidForecastAt(burn, tStart)) { this.failRigidOrbitPrediction(); return; }
     burn.dvEstimate = dv;
     this.sim.event('evt.burnScheduled', 'info', { kind: burn.kind, dv: Math.round(dv), tgo: Math.round(tStart - s.t), dur: Math.round(tBurnThis) });
     const stRef = stage;
@@ -555,10 +594,8 @@ export class BurnSequencer {
         // Genuine plane change: keep the current line of nodes, rotate to the new inclination.
         s.burnPlaneNormal = planeNormal(burn.targetInclination, el.raan);
       } else {
-        // Small correction: the plane through the apoapsis point closest to the current one.
-        const tGo = Math.min(timeToApoapsis(el), (isFinite(el.period) ? el.period : 5400) / 2);
-        const at = this.sim.rigidRuntime ? this.rigidForecastAt(burn, Math.max(s.t, s.nextBurnTime))
-          : propagateKepler(s.r, s.v, tGo);
+        // Small correction: the plane through the burn's own ignition point, on the coast to it in the field.
+        const at = this.rigidForecastAt(burn, Math.max(s.t, s.nextBurnTime));
         if (!at) { this.failRigidOrbitPrediction(); return; }
         const curNormal = normalize(cross(at.r, at.v));
         s.burnPlaneNormal = planeNormalThrough(normalize(at.r), burn.targetInclination, curNormal);
@@ -615,7 +652,7 @@ export class BurnSequencer {
       return;
     }
     let complete = false;
-    if (this.sim.rigidRuntime && physicalTarget(b)) {
+    if (physicalTarget(b)) {
       complete = this.burnIgnited && !!this.rigidTransfer
         && this.rigidTransfer.deliveredDv + tailDv >= this.rigidTransfer.requiredDv - 0.01;
       if (!complete && this.burnIgnited && s.t - s.burnStartTime > (b.maxDuration ?? 300)) {
@@ -628,7 +665,7 @@ export class BurnSequencer {
       // Completion is judged on the apoapsis itself. The velocity-to-be-gained
       // figure is only meaningful exactly at the periapsis, so it must not be
       // allowed to end the burn.
-      else if (b.lowering ? el.apoapsisAlt <= target + tolA : el.apoapsisAlt >= target - tolA) complete = true;
+      else if (b.lowering ? this.apexOf(el, b, target + tolA) <= target + tolA : this.apexOf(el, b, target - tolA) >= target - tolA) complete = true;
       // Safety: a retrograde apoapsis trim must never dig the periapsis out of
       // the orbit — and never below the insertion floor whatever the target is.
       // The floor half is the same rule as `abandonInsertion`, stated where the
@@ -727,17 +764,14 @@ export class BurnSequencer {
       // A short physical-apex correction deliberately changes the temporary
       // conic before the original shape burn. Its real delivered impulse is
       // not a no-op and must not be rejected by the conic progress heuristic.
-      if (!(this.sim.rigidRuntime && physicalTarget(b))) this.replanRemainingBurns(el, noOpBurn);
-      // Six-DOF ends through `scheduleNextBurn` too, once the tail-off is
+      if (!physicalTarget(b)) this.replanRemainingBurns(el, noOpBurn);
+      // The mission ends through `scheduleNextBurn` too, once the tail-off is
       // over, so that an orbit whose physical apsides still miss the band gets
-      // its correction (`finalPhysicalCorrection`).
-      if (this.sim.plan.burns.some((x) => !x.done) || this.sim.rigidRuntime) {
-        s.status = 'coast';
-        s.note = 'coast';
-        this.scheduleNextBurn(el);
-      } else {
-        this.reachTargetOrbit(el);
-      }
+      // its correction (`finalPhysicalCorrection`): six-DOF, and since plan
+      // S20-WL's group (c) the point mass.
+      s.status = 'coast';
+      s.note = 'coast';
+      this.scheduleNextBurn(el);
     }
   }
 
@@ -888,16 +922,16 @@ export class BurnSequencer {
       const sign = b.lowering ? -1 : 1;
       dirCmd = this.rigidAim?.burn === b ? this.rigidAim.direction : norm(s.v) > 1 ? scale(normalize(s.v), sign) : s.dir;
       s.burnDvRemaining = Math.abs(need);
-      if (this.sim.rigidRuntime && physicalTarget(b)) {
+      if (physicalTarget(b)) {
         if (this.rigidTransfer && this.rigidTransfer.context !== this.rigidOrbitContext()) {
           this.rigidTransfer = null; this.burnIgnited = false;
         }
         s.burnDvRemaining = this.rigidTransfer
           ? Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv) : Math.max(0.05, b.dvEstimate);
       }
-    } else if (this.sim.rigidRuntime && b.physicalObjective) {
+    } else if (b.physicalObjective) {
       // A physical perigee correction: along or against the velocity, sized
-      // by J2 shooting at the aligned ignition state like an apex correction.
+      // by shooting in the field at the aligned ignition state like an apex correction.
       if (this.rigidTransfer && this.rigidTransfer.context !== this.rigidOrbitContext()) {
         this.rigidTransfer = null; this.burnIgnited = false;
       }
@@ -919,7 +953,7 @@ export class BurnSequencer {
     // even if the command swings as the remaining Δv goes to zero.
     const gate = this.sim.rigidRuntime ? RIGID_BURN_IGNITION_ALIGNMENT : BURN_IGNITION_ALIGNMENT;
     let aligned = angleBetween(s.dir, dirCmd) < gate;
-    if (this.sim.rigidRuntime?.command.mode === 'auto' && physicalTarget(b)
+    if ((this.sim.rigidRuntime?.command.mode ?? 'auto') === 'auto' && physicalTarget(b)
       && !this.rigidTransfer && aligned) {
       // Solve at the actual aligned ignition state, including any time spent
       // waiting for attitude. The solution only commands finite thrust.
@@ -969,8 +1003,7 @@ export class BurnSequencer {
       // of horizon. Propagating to the ignition point first is the whole fix:
       // attitude is an inertial quantity, so the direction computed there is
       // the one to hold now.
-      const at = this.sim.rigidRuntime ? this.rigidForecastAt(nb, s.nextBurnTime)
-        : propagateKepler(s.r, s.v, Math.max(0, s.nextBurnTime - s.t));
+      const at = this.rigidForecastAt(nb, s.nextBurnTime);
       if (!at) { this.failRigidOrbitPrediction(); return null; }
       const vAt = norm(at.v) > 1 ? normalize(at.v) : dirCmd;
       if (this.rigidAim?.burn === nb) {
@@ -986,10 +1019,10 @@ export class BurnSequencer {
     return dirCmd;
   }
 
-  /** Six-DOF transfer burns count the impulse actually delivered along the burn direction. */
+  /** An aimed burn (six-DOF, and the point mass since plan S20-WL's group (c)) counts the impulse actually delivered along its direction. */
   accountDeliveredDv(propulsionECI: Vec3, burning: boolean, dt: number): void {
     const s = this.sim.state;
-    if (this.rigidTransfer && this.sim.rigidRuntime!.command.mode === 'auto' && this.burnIgnited && burning
+    if (this.rigidTransfer && (this.sim.rigidRuntime?.command.mode ?? 'auto') === 'auto' && this.burnIgnited && burning
       && this.rigidTransfer.burn === s.currentBurn) {
       this.rigidTransfer.deliveredDv += dot(propulsionECI, this.rigidTransfer.direction) * dt;
       s.burnDvRemaining = Math.max(0, this.rigidTransfer.requiredDv - this.rigidTransfer.deliveredDv);

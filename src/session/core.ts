@@ -36,6 +36,8 @@ export class SimCore {
   /** -1: the first delta replaces the shell's own pad sample with the worker's telemetry. */
   private sentRevision = -1;
   private sentPlan = '';
+  /** the data record goes in the reply to `start`, the first delta of a session */
+  private sentData = false;
   private attitudes: AttitudeSample[] = [];
   private fastForward: { id: number; target: number } | null = null;
 
@@ -107,6 +109,7 @@ export class SimCore {
     this.sentTelemetry = 0;
     this.sentRevision = -1;
     this.sentPlan = '';
+    this.sentData = false;
     this.attitudes = [];
     try {
       this.sim = new Simulation(message.cfg);
@@ -199,9 +202,12 @@ export class SimCore {
       burnPlaneNormal: s.burnPlaneNormal, predictedApoapsis: s.predictedApoapsis,
       stages: sim.vehicle.stages.map((st) => ({ cutoff: st.cutoff, burnedOut: st.burnedOut, ignitions: st.ignitions, cutoffTime: st.cutoffTime })),
     };
+    const dataRecord = this.sentData ? undefined : sim.dataRecord;
+    this.sentData = true;
     return {
       keepTimes, truncate: common, frames, live, ...(state ? { state } : {}), events, actions, shownEvents: recorder.events.length, attitudes,
       telemetry: { reset, revision, samples }, plan, extras, decimations: recorder.decimationCount,
+      ...(dataRecord ? { dataRecord } : {}),
     };
   }
 }

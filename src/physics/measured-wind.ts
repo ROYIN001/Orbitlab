@@ -24,7 +24,7 @@
  * flies its own air.
  */
 import type { MeasuredWind, WindReport } from '../data/measured-winds';
-import { geodetic } from './geodesy';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 import { v3, type Vec3 } from './vec3';
 
 const DEG = Math.PI / 180;
@@ -109,7 +109,7 @@ export function measuredWindENU(w: MeasuredWind, height: number, utc: number): V
  * outside the span of its ascents.
  */
 export function measuredWindECI(w: MeasuredWind, r: Vec3, utc: number): Vec3 | null {
-  const { lat, h } = geodetic(r.x, r.y, r.z);
+  const { lat, h } = geodeticFromEcef(r);
   const enu = measuredWindENU(w, h, utc);
   if (!enu) return null;
   const lon = Math.atan2(r.y, r.x), sl = Math.sin(lat), cl = Math.cos(lat), so = Math.sin(lon), co = Math.cos(lon);

@@ -5,12 +5,17 @@ import { pointExitFlowMoment, RigidRuntime, targetAttitude, windScenario, type S
 import { windVelocityENU } from '../src/physics/rigid/aero';
 import { atmosphere } from '../src/physics/atmosphere';
 import { gravityJ2 } from '../src/physics/gravity';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import type { RigidState } from '../src/physics/rigid/integrator';
 import type { BudgetedEngine, RigidVehicleSnapshot } from '../src/physics/rigid/mass';
 import { matMul, matTranspose, quatAngularDistance, quatFromAxisAngle, quatFromBasis, quatIdentity, quatRotate, quatToMatrix, type Mat3 } from '../src/physics/rigid/math';
 import type { RcsThrusterGeometry } from '../src/physics/rigid/vehicle-data';
 
 const config = { model: 'sixDof', wind: 'calm', seed: 42 } as const;
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 const diagonal = (x: number, y: number, z: number): Mat3 => [x, 0, 0, 0, y, 0, 0, 0, z];
 const state = (): RigidState => ({ r: v3(1e12, 0, 0), v: v3(), attitudeQ: quatIdentity(), omegaBody: v3() });
 const engine = (change: Partial<BudgetedEngine> = {}): BudgetedEngine => ({
@@ -82,7 +87,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('subtracts Earth rotation and uses a bounded, deterministic shear profile', () => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     const r = v3(R_EARTH, 0, 0), v = cross(v3(0, 0, OMEGA_EARTH), r);
     expect(norm(runtime.airVelocity({ r, v }, 0))).toBe(0);
     const wind = windScenario({ ...config, wind: 'shear' });
@@ -93,7 +98,7 @@ describe('rigid runtime integration boundaries', () => {
 
   it('evaluates pure fuel-dependent snapshots at RK times and commits finite gas once', () => {
     const calls: { elapsed: number; consumed: number }[] = [];
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     runtime.setCommand({ mode: 'manual', rates: v3(0.01, -0.01, 0.01), throttle: 1 });
     const result = runtime.step(0, state(), 0.01, v3(1, 0, 0), v3(0, 0, 1), gasProvider(1, calls));
     expect(calls.map(call => call.elapsed)).toEqual([0, 0.005, 0.01]);
@@ -107,7 +112,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('cannot rotate an uncontrolled coasting body by assigning the guidance target', () => {
-    const runtime = new RigidRuntime(config), initial = state();
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH }), initial = state();
     const result = runtime.step(0, initial, 0.01, v3(0, 1, 0), v3(0, 0, 1), () => snapshot());
     expect(quatAngularDistance(result.state.attitudeQ, initial.attitudeQ)).toBeLessThan(1e-14);
     expect(norm(result.state.omegaBody)).toBe(0);
@@ -115,7 +120,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('uses upstream pressure/throttle thrust budgets exactly once', () => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     // Provider owns throttle application. The runtime must not multiply an
     // already throttled available budget by the manual input a second time.
     runtime.setCommand({ mode: 'manual', rates: v3(), throttle: 0.2 });
@@ -130,7 +135,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('integrates gimbal lag throughout the step instead of applying the future deflection early', () => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     runtime.setCommand({ mode: 'manual', rates: v3(0, 0.01, 0), throttle: 1 });
     const dt = 0.01, lag = 0.1;
     const result = runtime.step(0, state(), dt, v3(1, 0, 0), v3(0, 0, 1), () => snapshot({ engines: [engine()] }));
@@ -144,7 +149,7 @@ describe('rigid runtime integration boundaries', () => {
 
   it('refines the plant while holding one outer command, fuel impulse and actuator endpoint', () => {
     const outputs = [0.01, 0.005, 0.0025].map(integrationStepS => {
-      const runtime = new RigidRuntime(config, 'fixture', { integrationStepS });
+      const runtime = new RigidRuntime(config, 'fixture', { integrationStepS, earth: EARTH });
       runtime.setCommand({ mode: 'manual', rates: v3(0.01, 0.01, -0.01), throttle: 1 });
       const calls: { elapsed: number; consumed: number }[] = [];
       const gas = gasProvider(1, calls);
@@ -170,7 +175,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('reports the initial physical force acceleration, including rotated propulsion and aerodynamic drag', () => {
-    const runtime = new RigidRuntime(config), altitude = 1000, speed = 100;
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH }), altitude = 1000, speed = 100;
     runtime.setCommand({ mode: 'manual', rates: v3(), throttle: 1 });
     const initial = { ...state(), r: v3(R_EARTH + altitude, 0, 0),
       attitudeQ: quatFromAxisAngle(v3(0, 0, 1), Math.PI / 2) };
@@ -184,7 +189,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('includes nonzero net RCS force in the initial propulsion acceleration', () => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     runtime.setCommand({ mode: 'manual', rates: v3(0, 0, 0.01), throttle: 0 });
     // Both torque signs are controllable, but each jet pushes in +Y: this
     // deliberately unbalanced geometry cannot hide its translation in a pair.
@@ -198,15 +203,15 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('rejects invalid integration steps and bounds a coarse setting to the outer cadence', () => {
-    for (const integrationStepS of [0, -0.1, NaN, Infinity, 0.020001]) expect(() => new RigidRuntime(config, 'fixture', { integrationStepS })).toThrow(RangeError);
-    const runtime = new RigidRuntime(config, 'fixture', { integrationStepS: 0.02 });
+    for (const integrationStepS of [0, -0.1, NaN, Infinity, 0.020001]) expect(() => new RigidRuntime(config, 'fixture', { integrationStepS, earth: EARTH })).toThrow(RangeError);
+    const runtime = new RigidRuntime(config, 'fixture', { integrationStepS: 0.02, earth: EARTH });
     const calls: number[] = [];
     runtime.step(0, state(), 0.01, v3(1, 0, 0), v3(0, 0, 1), elapsed => { calls.push(elapsed); return snapshot(); });
     expect(calls).toEqual([0, 0.005, 0.01]);
   });
 
   it('exhausts a finite RCS reservoir and then preserves free principal-axis rotation', () => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     runtime.setCommand({ mode: 'manual', rates: v3(0.05, 0, 0), throttle: 1 });
     const provider = gasProvider(1e-6);
     const fired = runtime.step(0, state(), 0.01, v3(1, 0, 0), v3(0, 0, 1), provider);
@@ -220,7 +225,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('does not commit fuel or actuator changes if a trial snapshot fails', () => {
-    const runtime = new RigidRuntime(config), initial = state();
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH }), initial = state();
     const start = snapshot({ ...gasProvider(1)(0, {}), engines: [engine()] });
     runtime.setCommand({ mode: 'manual', rates: v3(0.01, 0.01, 0), throttle: 1 });
     expect(() => runtime.step(0, initial, 0.01, v3(1, 0, 0), v3(0, 0, 1), elapsed => {
@@ -233,7 +238,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('makes zero duration a state/fuel-preserving read and rejects invalid durations before providers', () => {
-    const runtime = new RigidRuntime(config), initial = state();
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH }), initial = state();
     runtime.setCommand({ mode: 'manual', rates: v3(0.01, 0, 0), throttle: 1 });
     const result = runtime.step(0, initial, 0, v3(1, 0, 0), v3(0, 0, 1), gasProvider(1));
     expect(result.state).toEqual(initial);
@@ -246,7 +251,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it('matches the ideal axial rocket equation with trial-step mass variation', () => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     runtime.setCommand({ mode: 'manual', rates: v3(), throttle: 1 });
     let current = state();
     const isp = 100, flow = 2, m0 = 1000, dt = 0.01, duration = 10;
@@ -261,7 +266,7 @@ describe('rigid runtime integration boundaries', () => {
   });
 
   it.each([v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)])('brakes a 60-degree maneuver with weak finite actuators instead of oscillating past the target: %j', axis => {
-    const runtime = new RigidRuntime(config);
+    const runtime = new RigidRuntime(config, undefined, { earth: EARTH });
     let current = state(), peakRate = 0, peakAngle = 0;
     const targetQ = quatFromAxisAngle(axis, 60 * DEG);
     const nose = quatRotate(targetQ, v3(1, 0, 0)), side = quatRotate(targetQ, v3(0, 0, 1));
@@ -311,7 +316,7 @@ describe('disclosed rotational mass-flow sensitivity', () => {
   });
 
   function coast(model: 'quasiSteady' | 'reducedFlux', axis: Vec3, changingInertia: boolean) {
-    const runtime = new RigidRuntime(config, 'fixture', { massFlowModel: model });
+    const runtime = new RigidRuntime(config, 'fixture', { massFlowModel: model, earth: EARTH });
     let current = { ...state(), omegaBody: scale(axis, 0.01) };
     runtime.setCommand({ mode: 'manual', rates: { ...current.omegaBody }, throttle: 0 });
     for (let tick = 0; tick < 100; tick++) {

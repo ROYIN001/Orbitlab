@@ -1,0 +1,53 @@
+/**
+ * W-L cross-check, the heading flown against the plan's (the finding of "point mass against six-DOF"): for each fleet
+ * row of WL_ROWS (comma list of keys; default falcon9/leo/50) and each model of WL_MODELS (default pointMass,sixDof),
+ * the plan's scalar fields (its launch azimuth among them) and, every 5 s to T+30 s and every 20 s to T+200 s, the
+ * heading of the Earth-relative velocity and of the vehicle's axis, measured in the frame of the radius (east, north,
+ * up). Evidence only: no test reads it and no bound is asserted.
+ *
+ * Run by copying this file into `tests/` of a tree as `tests/wl-cross-heading.test.ts` and removing it after:
+ *   WL_ROWS=<keys> WL_OUT=<file.json> npx vitest run tests/wl-cross-heading.test.ts --maxWorkers=1
+ * It uses only what the base commit `ef375870` and the head both have. The frame of the radius differs from the
+ * local-level frame by the plumb line's deflection (up to 0.19 deg): a climb of u m/s shows as u times that angle
+ * toward the pole, which is 0.2 to 0.5 deg of heading at T+70 to T+90 s and less after. With `kick-plumb.diff.txt`
+ * applied to a tree, WL_KICK=plumb flies the kick about the plumb line (the scratch experiment of the report).
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase } from './fleet-harness';
+import type { Simulation } from '../src/physics/simulation';
+
+class Stop extends Error {}
+const W = 7.2921159e-5, DEG = 180 / Math.PI;
+function heading(s: Simulation) {
+  const r = s.state.r, v = s.state.v, rn = Math.hypot(r.x, r.y, r.z), u = { x: r.x / rn, y: r.y / rn, z: r.z / rn };
+  const en = Math.hypot(u.x, u.y), e = { x: -u.y / en, y: u.x / en, z: 0 };
+  const n = { x: u.y * e.z - u.z * e.y, y: u.z * e.x - u.x * e.z, z: u.x * e.y - u.y * e.x };
+  const vr = { x: v.x + W * r.y, y: v.y - W * r.x, z: v.z };
+  const ve = vr.x * e.x + vr.y * e.y, vn = vr.x * n.x + vr.y * n.y + vr.z * n.z;
+  const d = s.state.dir, de = d.x * e.x + d.y * e.y, dn = d.x * n.x + d.y * n.y + d.z * n.z, du = d.x * u.x + d.y * u.y + d.z * u.z;
+  return { t: +s.state.t.toFixed(2), velHeading: +((Math.atan2(ve, vn) * DEG + 360) % 360).toFixed(2), horiz: +Math.hypot(ve, vn).toFixed(1),
+    axisHeading: +((Math.atan2(de, dn) * DEG + 360) % 360).toFixed(2), axisPitch: +(Math.asin(du) * DEG).toFixed(2), latGeocentric: +(Math.asin(u.z) * DEG).toFixed(4) };
+}
+it('plan azimuth', { timeout: 3_600_000 }, () => {
+  const out: Record<string, unknown> = {};
+  for (const key of (process.env.WL_ROWS ?? 'falcon9/leo/50').split(',')) {
+    const c = allCases().find((x) => caseKey(x) === key)!;
+    for (const model of (process.env.WL_MODELS ?? 'pointMass,sixDof').split(',') as ('pointMass' | 'sixDof')[]) {
+      const rows: unknown[] = []; let next = 5, plan: Record<string, unknown> = {};
+      try {
+        flyCase(c, 'cubesats', model === 'sixDof' ? { model: 'sixDof', wind: 'calm', seed: 20260919 } : undefined, (s) => {
+          if (!Object.keys(plan).length) {
+            for (const [k, v] of Object.entries(s.plan as unknown as Record<string, unknown>)) if (typeof v === 'number' || typeof v === 'boolean') plan[k] = v;
+            plan.orbitInclination = (s.cfg.orbit as unknown as Record<string, unknown>).inclination; plan.site = s.cfg.siteId;
+            plan.guidance = s.cfg.guidance;
+          }
+          if (s.state.t >= next) { rows.push(heading(s)); next += next < 30 ? 5 : 20; }
+          if (s.state.t > 201) throw new Stop();
+        });
+      } catch (e) { if (!(e instanceof Stop)) throw e; }
+      out[`${key} ${model}`] = { plan, rows };
+    }
+  }
+  writeFileSync(process.env.WL_OUT!, JSON.stringify(out, null, 1));
+});

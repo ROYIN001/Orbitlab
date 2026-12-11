@@ -49,8 +49,3 @@ export function geodetic(x: number, y: number, z: number): { lat: number; h: num
 export function geodeticHeight(r: Vec3): number {
   return geodetic(r.x, r.y, r.z).h;
 }
-
-/** Geodetic latitude, rad, of a position, m. */
-export function geodeticLatitude(r: Vec3): number {
-  return geodetic(r.x, r.y, r.z).lat;
-}

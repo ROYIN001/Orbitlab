@@ -4,12 +4,12 @@
  * Recovered boosters fly their entry and landing burns here.
  */
 import type { BoosterGroupSpec, StageSpec, EngineSpec, TargetedRecovery } from '../../types';
-import { G0, MU_EARTH, R_EARTH, OMEGA_EARTH, RAD, DEG } from '../constants';
+import { G0, MU_EARTH, OMEGA_EARTH, RAD, DEG } from '../constants';
 import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled, clone, slerpLimited } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { landingZoneById } from '../../data/landing-zones';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from './return-constants';
-import { groundPositionEci } from '../orbital';
+import { geodeticOfEci, groundPointEci } from '../orbital';
 import {
   boostbackCommand, brakingHeight, distanceFromTarget, ENTRY_BURN_CEILING, entryStep, landingDivert, landingEngineCount, localGravity,
   predictDescent, type DescentModel, type DescentState, type EntryState, type ReturnTarget,
@@ -20,12 +20,15 @@ import type { PartitionedRigidBody } from '../rigid/partition';
 import { createRigidDebris, RETURN_CONTROL_GAINS, RETURN_LANDING_LEVEL, returnPropellant, zoneLabel, type RigidDebrisRuntime } from '../rigid/debris-runtime';
 import { rk4Step } from '../integrator';
 import { quatFromAxisAngle, quatInverseRotate, quatMultiply, quatNormalize, quatRotate } from '../rigid/math';
-import { elementsFromState, eciToLatLon, propagateKepler } from '../orbital';
+import { elementsFromState } from '../orbital';
+import { propagateCoast } from '../rigid/orbit-prediction';
 import type { StageState, BoosterState } from '../vehicle';
-import { targetedRecovery } from '../vehicle';
+import { engineThrustAt, engineThrustSL, targetedRecovery } from '../vehicle';
+import { engineLevelFor } from '../nozzle';
 import type { Simulation } from '../simulation';
+import type { FlightEarth } from '../flight-earth';
 import type { Debris, EventSeverity } from './types';
-import { pointMassAcceleration } from './forces';
+import { heldDensity, pointMassAcceleration } from './forces';
 
 /** An event a debris flight raises, at the mission time it happened. */
 export interface DebrisFlightEvent {
@@ -52,6 +55,11 @@ export interface DebrisEnvironment {
   theta(t: number): number;
   /** an id for a new body */
   nextId(): number;
+  /**
+   * The flight's Earth: its field and heights at the absolute flight time, which every body flying in this
+   * environment evaluates them at (plan S20-WL, group (c); `Simulation.earth`)
+   */
+  earth: FlightEarth;
 }
 
 /**
@@ -79,6 +87,12 @@ const ENTRY_BURN_TARGET_SPEED = 1400;
  * and the propellant the stage turns round with.
  */
 const ENTRY_DV_USE = 0.75;
+
+/** Geodetic latitude and longitude (rad) of an inertial position at flight time `t`, by the flight's own turn (`geodeticOfEci`). */
+function latLonAt(earth: FlightEarth, t: number, r: Vec3): { lat: number; lon: number } {
+  const g = geodeticOfEci(earth, t, r);
+  return { lat: g.lat, lon: g.lon };
+}
 
 /** The airspeed a targeted return's entry burn ends at, m/s. */
 function entrySpeedOf(rc: NonNullable<Debris['recovery']>): number {
@@ -132,9 +146,24 @@ function setRecoveryEngines(rc: NonNullable<Debris['recovery']>, n: number): voi
   const e = rc.engine;
   if (!e) return;
   const k = Math.max(1, Math.min(e.count, n));
+  rc.engines = k;
   rc.thrustVac = k * e.thrustVac;
-  rc.thrustSL = k * e.thrustSL;
+  rc.thrustSL = k * engineThrustSL(e);
   rc.mdot = (k * e.thrustVac) / (G0 * e.ispVac);
+}
+
+/**
+ * Thrust of a returning stage's burning engines at ambient pressure `p` (Pa)
+ * and level `level`, N: the thrust law (src/physics/nozzle.ts), as the six-DOF
+ * stage and the return guidance fly it.
+ */
+function recoveryThrust(rc: NonNullable<Debris['recovery']>, p: number, level: number): number {
+  return rc.engine && rc.engines ? rc.engines * engineThrustAt(rc.engine, p, level) : level * rc.thrustVac;
+}
+
+/** The level at which a returning stage's burning engines give `thrust` at pressure `p`. */
+function recoveryLevel(rc: NonNullable<Debris['recovery']>, p: number, thrust: number): number {
+  return rc.engine && rc.engines ? engineLevelFor(rc.engine, p, thrust / rc.engines) : thrust / Math.max(1, rc.thrustVac);
 }
 
 /**
@@ -154,7 +183,7 @@ function recoveryFor(e: EngineSpec, dryMass: number, propellant: number): NonNul
 
 /** Entry-burn engines: three, or more when three cannot give the empty stage 2.5 g. */
 function entryEngineCount(e: EngineSpec, dryMass: number, landingReserve: number): number {
-  return Math.min(e.count, Math.max(3, Math.ceil((2.5 * G0 * (dryMass + landingReserve)) / e.thrustSL)));
+  return Math.min(e.count, Math.max(3, Math.ceil((2.5 * G0 * (dryMass + landingReserve)) / engineThrustSL(e))));
 }
 
 export class DebrisTracker {
@@ -170,8 +199,10 @@ export class DebrisTracker {
       groundElevation: (r) => sim.groundElevation(r),
       // the bodies that fly themselves are those a return lets go of (C01: Vostok-1's), in its air
       wind: (r, t) => sim.escape.windAt(r, t),
-      theta: (t) => sim.plan.gmst0 + OMEGA_EARTH * t,
+      theta: (t) => sim.earth.angle(t),
       nextId: () => sim.nextDebrisId(),
+      // read when flown: the tracker is made before the simulation forms its Earth
+      get earth() { return sim.earth; },
     };
   }
 
@@ -228,9 +259,9 @@ export class DebrisTracker {
       : stage as StageSpec | undefined;
     const rc = d.recovery;
     const runtime = createRigidDebris(d, body, this.sim.cfg.dynamics!, parent,
-      { stage: asStage, vehicleId: vehicleDataId(this.sim.vehicleSpec), consumed: this.sim.rigidRuntime!.consumed, engineFraction,
+      { stage: asStage, vehicleId: vehicleDataId(this.sim.vehicleSpec), earth: this.sim.earth, consumed: this.sim.rigidRuntime!.consumed, engineFraction,
         withoutRcs: booster || undefined,
-        returnGuidance: rc?.target ? { gmst0: this.sim.plan.gmst0, model: this.descentModel(d),
+        returnGuidance: rc?.target ? { earth: this.sim.earth, model: this.descentModel(d),
           entryTargetSpeed: entrySpeedOf(rc) } : undefined,
         runtimeOptions: { massFlowModel: this.sim.rigidRuntime!.massFlowModel,
           controlGains: rc?.target ? RETURN_CONTROL_GAINS : this.sim.rigidRuntime!.controlGains, fuelAwareCoast: !!rc?.target || undefined,
@@ -295,9 +326,10 @@ export class DebrisTracker {
 
   /**
    * What the returning stage's descent looks like to the prediction: its own
-   * drag and the entry burn it is going to fly. The rigid body carries J2 in
-   * its gravity, the point-mass debris does not, and the prediction has to
-   * agree with whichever one is flying.
+   * drag and the entry burn it is going to fly, in the flight's field, which
+   * both the rigid body and the point-mass debris fly (plan S20-WL, group (c):
+   * the rigid body carried J2 and the point-mass debris the central field, and
+   * the prediction took whichever one was flying).
    */
   descentModel(d: Debris): DescentModel {
     const rc = d.recovery!;
@@ -307,22 +339,22 @@ export class DebrisTracker {
       // the centre engine and its two opposite neighbours, the landing on the
       // centre engine alone, timed by its vacuum-stop rule.
       return {
-        cd: d.cd, area: d.area, j2: true,
-        entry: { thrustVac: 3 * e.thrustVac, thrustSL: 3 * e.thrustSL, mdot: (3 * e.thrustVac) / (G0 * e.ispVac),
+        cd: d.cd, area: d.area, earth: this.sim.earth,
+        entry: { engine: e, count: 3, mdot: (3 * e.thrustVac) / (G0 * e.ispVac),
           targetSpeed: entrySpeedOf(rc), reserve: rc.landingReserve },
-        landing: { thrustVac: e.thrustVac, thrustSL: e.thrustSL, mdot: e.thrustVac / (G0 * e.ispVac), count: 1,
+        landing: { engine: e, mdot: e.thrustVac / (G0 * e.ispVac), count: 1,
           level: RETURN_LANDING_LEVEL, vTouch: touchSpeed(rc.target), engines: () => 1 },
       };
     }
     const n = e ? entryEngineCount(e, d.mass - rc.propellant, rc.landingReserve) : 0;
     return {
-      cd: d.cd, area: d.area, j2: !!this.sim.rigidRuntime,
+      cd: d.cd, area: d.area, earth: this.sim.earth,
       entry: e ? {
-        thrustVac: n * e.thrustVac, thrustSL: n * e.thrustSL, mdot: (n * e.thrustVac) / (G0 * e.ispVac),
+        engine: e, count: n, mdot: (n * e.thrustVac) / (G0 * e.ispVac),
         targetSpeed: entrySpeedOf(rc), reserve: rc.landingReserve,
       } : undefined,
       landing: e ? {
-        thrustVac: e.thrustVac, thrustSL: e.thrustSL, mdot: e.thrustVac / (G0 * e.ispVac), count: e.count,
+        engine: e, mdot: e.thrustVac / (G0 * e.ispVac), count: e.count,
         level: LANDING_PLANNED_THROTTLE, vTouch: touchSpeed(rc.target),
       } : undefined,
     };
@@ -336,11 +368,11 @@ export class DebrisTracker {
    */
   planReturn(d: Debris, mode: TargetedRecovery): void {
     const rc = d.recovery!;
-    const theta = this.sim.plan.gmst0 + OMEGA_EARTH * this.sim.state.t;
     if (mode.kind === 'landingZone') {
       const zone = landingZoneById(mode.zoneId);
       const lat = zone.latitude * DEG, lon = zone.longitude * DEG;
-      const ground = this.sim.groundElevation(groundPositionEci(lat, lon, 0, theta));
+      // the zone on the WGS-84 ellipsoid where the flight's turn puts it (group (b))
+      const ground = this.sim.groundElevation(groundPointEci(this.sim.earth, this.sim.state.t, lat, lon, 0));
       rc.target = zone.kind === 'tower'
         ? { kind: 'tower', id: zone.id, lat, lon, alt: ground + (zone.catchHeight ?? 0), radius: zone.radius, catchHeight: zone.catchHeight ?? 0 }
         : { kind: 'pad', id: zone.id, lat, lon, alt: ground, radius: zone.radius };
@@ -351,8 +383,8 @@ export class DebrisTracker {
     const surface = 0;
     const p = predictDescent({ r: d.r, v: d.v, t: this.sim.state.t, mass: d.mass, propellant: rc.propellant },
       { ...this.descentModel(d) }, surface);
-    const ll = eciToLatLon(p.r, this.sim.plan.gmst0 + OMEGA_EARTH * p.t);
-    const alt = this.sim.groundElevation(groundPositionEci(ll.lat, ll.lon, 0, this.sim.plan.gmst0 + OMEGA_EARTH * p.t));
+    const ll = latLonAt(this.sim.earth, p.t, p.r);
+    const alt = this.sim.groundElevation(groundPointEci(this.sim.earth, p.t, ll.lat, ll.lon, 0));
     rc.target = { kind: 'droneShip', id: 'droneShip', lat: ll.lat, lon: ll.lon, alt, radius: DRONE_SHIP_RADIUS };
     // A rigid stage with no cold gas left cannot turn during its coast; it
     // turns on its centre engine first (rigid/debris-runtime.ts), and the
@@ -376,7 +408,8 @@ export class DebrisTracker {
     if (!e) return ENTRY_BURN_TARGET_SPEED;
     // airspeed at the top of the entry burn, from the energy now (the air
     // above 70 km takes almost nothing off)
-    const rNow = norm(d.r), rTop = R_EARTH + ENTRY_BURN_CEILING;
+    // (the ceiling's radius over the ground under the stage: WGS-84, group (b), as switch W made it)
+    const rNow = norm(d.r), rTop = rNow - this.sim.earth.height(this.sim.state.t, d.r) + ENTRY_BURN_CEILING;
     const v2 = dot(d.v, d.v) + 2 * MU_EARTH * (1 / rTop - 1 / rNow);
     const top = Math.max(0, Math.sqrt(Math.max(0, v2)) - OMEGA_EARTH * rTop * Math.cos(this.sim.site.latitude * DEG));
     const propellant = returnPropellant(rc, d.mass, e.ispVac);
@@ -403,7 +436,7 @@ export class DebrisTracker {
     const rc = d.recovery!;
     const memo = rc.guidance;
     if (memo && t - memo.t < every - 1e-9) return memo;
-    const c = boostbackCommand(this.descentState(d, t), this.descentModel(d), rc.target!, this.sim.plan.gmst0);
+    const c = boostbackCommand(this.descentState(d, t), this.descentModel(d), rc.target!, this.sim.earth);
     rc.guidance = { t, dir: c.dir, dvNeeded: c.dvNeeded, miss: c.miss, trim: memo?.trim ?? false, lateral: memo?.lateral };
     return rc.guidance;
   }
@@ -415,18 +448,18 @@ export class DebrisTracker {
    * its guidance wants it to.
    */
   private stepReturning(d: Debris, dt: number): void {
-    const rc = d.recovery!, target = rc.target!, sim = this.sim, gmst0 = sim.plan.gmst0;
+    const rc = d.recovery!, target = rc.target!, sim = this.sim, earth = sim.earth;
     const omega = v3(0, 0, OMEGA_EARTH);
     let t = sim.state.t - dt, remaining = dt;
     while (remaining > 1e-9 && d.alive) {
-      const alt = norm(d.r) - R_EARTH;
+      const alt = earth.height(t, d.r);
       const up = normalize(d.r);
       const air = sub(d.v, cross(omega, d.r));
       const speed = norm(air);
       const retro = speed > 1 ? scale(air, -1 / speed) : up;
       const vDown = -dot(air, up);
-      const pressure = Math.min(1, atmosphere(Math.max(0, alt)).p / 101325);
-      const thrustOf = (level: number) => (rc.thrustVac - (rc.thrustVac - rc.thrustSL) * pressure) * level;
+      const pressure = atmosphere(Math.max(0, alt)).p;
+      const thrustOf = (level: number) => recoveryThrust(rc, pressure, level);
       let h = Math.min(remaining, alt < 20e3 || rc.phase === 'boostback' || rc.phase === 'flip' ? 0.1 : 0.5);
       // The last hundred metres of a landing burn in fine steps: the burn
       // cycles on and off below its engines' minimum thrust, and a tenth of a
@@ -505,7 +538,7 @@ export class DebrisTracker {
           } else {
             rc.phase = 'landing';
             rc.guidance = undefined;
-            if (rc.engine) setRecoveryEngines(rc, landingEngineCount(rc.engine.thrustSL, rc.engine.count, d.mass));
+            if (rc.engine) setRecoveryEngines(rc, landingEngineCount(engineThrustSL(rc.engine), rc.engine.count, d.mass));
             dir = retro;
           }
           break;
@@ -517,7 +550,7 @@ export class DebrisTracker {
           const minimum = rc.engine?.minThrottle ?? 1;
           if (!rc.landingStarted && vDown > 0 && alt < 20e3) {
             const stop = brakingHeight({ alt, surfaceAlt: target.alt, vDown, vTouch: touchSpeed(target), mass: d.mass,
-              thrust: (y) => (rc.thrustVac - (rc.thrustVac - rc.thrustSL) * Math.min(1, atmosphere(Math.max(0, y)).p / 101325)) * LANDING_PLANNED_THROTTLE,
+              thrust: (y) => recoveryThrust(rc, atmosphere(Math.max(0, y)).p, LANDING_PLANNED_THROTTLE),
               flow: rc.mdot * LANDING_PLANNED_THROTTLE, cd: d.cd, area: d.area, gravity: gLocal });
             if (hAgl < 1.1 * stop + 10) {
               rc.landingStarted = true;
@@ -528,9 +561,10 @@ export class DebrisTracker {
             const vTouch = touchSpeed(target);
             const aV = gLocal + Math.max(0, vDown * vDown - vTouch ** 2) / (2 * hAgl);
             const tgo = (2 * hAgl) / Math.max(1, vDown + vTouch);
-            const aH = landingDivert(d.r, d.v, target, gmst0, t, tgo, aV, LANDING_MAX_TILT);
+            const aH = landingDivert(d.r, d.v, target, earth, t, tgo, aV, LANDING_MAX_TILT);
             const aCmd = add(scale(up, aV), aH);
-            const want = (d.mass * norm(aCmd)) / Math.max(1, T);
+            // the level that gives the thrust asked for, through the law
+            const want = T > 0 ? recoveryLevel(rc, pressure, d.mass * norm(aCmd)) : 0;
             dir = normalize(aCmd);
             // Below the engine's minimum the stage cannot throttle down any
             // further: it coasts until the profile asks for thrust again.
@@ -544,7 +578,10 @@ export class DebrisTracker {
       const thrust = burning ? thrustOf(level) : 0;
       const flow = burning ? rc.mdot * level : 0;
       if (flow > 0) h = Math.min(h, Math.max(1e-3, rc.propellant / flow));
-      const next = rk4Step(0, { r: d.r, v: d.v }, h, pointMassAcceleration(thrust / d.mass, dir, d.mass, flow, 0, d.area, false, d.cd));
+      // the flight's field at the stage's own flight time (plan S20-WL, group (c): a central field from 0 before)
+      // the air held over the step from its start (K2's Da1)
+      const held = sim.airEachStage ? NaN : heldDensity(earth, t, d.r);
+      const next = rk4Step(t, { r: d.r, v: d.v }, h, pointMassAcceleration(earth, thrust / d.mass, dir, d.mass, flow, t, d.area, d.cd, undefined, held));
       d.r = next.r;
       d.v = next.v;
       d.dir = dir;
@@ -552,7 +589,7 @@ export class DebrisTracker {
       rc.propellant = Math.max(0, rc.propellant - flow * h);
       t += h;
       remaining -= h;
-      const altN = norm(d.r) - R_EARTH;
+      const altN = earth.height(t, d.r);
       const ground = sim.groundElevation(d.r);
       if (target.kind === 'tower' && !rc.catchPassed && altN <= target.alt) this.catchAttempt(d, t);
       if (!d.alive) break;
@@ -569,7 +606,7 @@ export class DebrisTracker {
    */
   private catchAttempt(d: Debris, t: number): void {
     const rc = d.recovery!, target = rc.target!;
-    const miss = distanceFromTarget(d.r, target, this.sim.plan.gmst0, t);
+    const miss = distanceFromTarget(d.r, target, this.sim.earth, t);
     if (miss > target.radius) { rc.catchPassed = true; return; }
     const up = normalize(d.r);
     const ground = sub(d.v, cross(v3(0, 0, OMEGA_EARTH), d.r));
@@ -584,7 +621,7 @@ export class DebrisTracker {
     d.restT = t;
     rc.burning = false;
     rc.missDistance = miss;
-    const ll = eciToLatLon(d.r, this.sim.plan.gmst0 + OMEGA_EARTH * t);
+    const ll = latLonAt(this.sim.earth, t, d.r);
     d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
     d.outcome = caught ? 'landed' : 'impact';
     rc.landed = caught;
@@ -600,11 +637,10 @@ export class DebrisTracker {
     d.alive = false;
     d.restT = t;
     rc.burning = false;
-    const theta = this.sim.plan.gmst0 + OMEGA_EARTH * t;
-    const ll = eciToLatLon(d.r, theta);
+    const ll = latLonAt(this.sim.earth, t, d.r);
     d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
     const speed = norm(sub(d.v, cross(v3(0, 0, OMEGA_EARTH), d.r)));
-    const miss = distanceFromTarget(d.r, target, this.sim.plan.gmst0, t);
+    const miss = distanceFromTarget(d.r, target, this.sim.earth, t);
     rc.missDistance = miss;
     const at = { lat: +d.impact.lat.toFixed(2), lon: +d.impact.lon.toFixed(2) };
     // A booster without legs, meant for a tower's arms, does not land on the ground.
@@ -677,12 +713,13 @@ export class DebrisTracker {
       const rigid = this.rigidDebris.get(d.id);
       if (rigid) {
         const from = Math.max(d.createdAt, this.sim.state.t - dt);
-        const result = rigid.step(from, Math.max(0, this.sim.state.t - from), r => this.sim.groundElevation(r));
+        // the air held over each of its ticks from the tick's start (K2's Da1): a detached body's undivided step is its tick
+        const result = rigid.step(from, Math.max(0, this.sim.state.t - from), r => this.sim.groundElevation(r), !this.sim.airEachStage);
         if (result.contactTime !== undefined) d.restT = result.contactTime;
         if (result.contact) {
-          // the Earth's angle at the contact, part-way through the step, not at its end: its
+          // the Earth's turn at the contact, part-way through the step, not at its end: its
           // time is in `restT` from the line above (the runtime gives every contact its time)
-          const ll = eciToLatLon(result.contact.r, this.environment.theta(d.restT!));
+          const ll = latLonAt(this.sim.earth, d.restT!, result.contact.r);
           d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
         }
         for (const event of result.events) {
@@ -698,7 +735,7 @@ export class DebrisTracker {
         // transfer would cost more than the whole ascent. Hand it to the Kepler
         // path below, which keeps checking that the orbit lasts; its recorded
         // attitude stays where the rigid body left it.
-        if (d.alive && !d.recovery && norm(d.r) - R_EARTH > 140e3) {
+        if (d.alive && !d.recovery && this.sim.earth.height(this.sim.state.t, d.r) > 140e3) {
           const el = elementsFromState(d.r, d.v);
           if (el.e < 1 && el.periapsisAlt > 120e3) {
             d.outcome = 'orbit';
@@ -720,19 +757,28 @@ export class DebrisTracker {
         this.stepReturning(d, span);
         continue;
       }
-      const alt = norm(d.r) - R_EARTH;
+      // the piece's clock: it flies `span` to the step's end (group (b): its heights at the flight's own time)
+      const t0 = this.sim.state.t - span;
+      const alt = this.sim.earth.height(t0, d.r);
       if (d.outcome === 'orbit') {
-        // Orbital debris is Kepler-propagated — but the outcome has to stay
-        // true. An object promoted with a 121 km perigee decays, and the branch
-        // skipped every touchdown, drag and lifetime test, so it orbited through
-        // the planet forever (audit item B28). Re-check the perigee each step
-        // and hand it back to the drag path when it can no longer stay up.
-        const next = propagateKepler(d.r, d.v, span);
-        d.r = next.r;
-        d.v = next.v;
-        const elD = elementsFromState(d.r, d.v);
-        if (!(elD.e < 1) || elD.periapsisAlt < 120e3) d.outcome = undefined;
-        continue;
+        // Orbital debris coasts on the flight's one coast, `propagateCoast`,
+        // in the flight's field and air (plan S20-WL: it was a Kepler conic;
+        // the field from group (c), the piece's own drag, its area and drag
+        // coefficient as it flies in the air, from group (d)) — but the outcome has to stay true. An object
+        // promoted with a 121 km perigee decays, and the branch skipped every
+        // touchdown, drag and lifetime test, so it orbited through the planet
+        // forever (audit item B28). Re-check the perigee each step and hand it
+        // back to the drag path when it can no longer stay up; a coast that
+        // meets the ground is flown by that path at once.
+        const next = propagateCoast(this.sim.earth, { r: d.r, v: d.v }, t0, span, { drag: { area: d.area, mass: d.mass, cd: d.cd, holdAir: !this.sim.airEachStage } });
+        if (next) {
+          d.r = next.r;
+          d.v = next.v;
+          const elD = elementsFromState(d.r, d.v);
+          if (!(elD.e < 1) || elD.periapsisAlt < 120e3) d.outcome = undefined;
+          continue;
+        }
+        d.outcome = undefined;
       }
       // sub-step for accuracy when low and fast
       const sub_ = alt < 60e3 ? Math.max(1, Math.ceil(span / 0.5)) : Math.max(1, Math.ceil(span / 2));
@@ -740,7 +786,7 @@ export class DebrisTracker {
       for (let k = 0; k < sub_ && d.alive; k++) {
         let thrustAccel = 0;
         let thrustDir = d.dir;
-        const altK = norm(d.r) - R_EARTH;
+        const altK = this.sim.earth.height(t0 + k * h, d.r);
         const vAir = sub(d.v, cross(omega, d.r));
         const vAirMag = norm(vAir);
         const up = normalize(d.r);
@@ -748,7 +794,6 @@ export class DebrisTracker {
         if (d.recovery && d.recovery.propellant > 0 && vDown > 0) {
           const rc = d.recovery;
           const atm = atmosphere(Math.max(0, altK));
-          const pressure = Math.min(1, atm.p / 101325);
           let burn = false;
           // Entry burn: retrograde below 70 km until the airspeed is something
           // the structure can take (~1.4 km/s), spending everything above the
@@ -765,10 +810,10 @@ export class DebrisTracker {
               // mass that is actually left: a hoverslam is flown with as few
               // engines as will stop the stage, and three Merlins on an empty
               // booster is 6 g of deceleration nobody flies.
-              setRecoveryEngines(rc, Math.ceil((3 * G0 * d.mass) / Math.max(1, rc.engine?.thrustSL ?? rc.thrustSL)));
+              setRecoveryEngines(rc, Math.ceil((3 * G0 * d.mass) / Math.max(1, rc.engine ? engineThrustSL(rc.engine) : rc.thrustSL)));
             }
           }
-          const T = rc.thrustVac - (rc.thrustVac - rc.thrustSL) * pressure;
+          const T = recoveryThrust(rc, atm.p, 1);
           // Landing burn: a constant-deceleration descent profile (bang-bang
           // thrust stands in for engine throttling) that reaches ~2 m/s at
           // touchdown.
@@ -807,22 +852,25 @@ export class DebrisTracker {
             rc.burning = false;
           }
         }
-        const next = rk4Step(0, { r: d.r, v: d.v }, h, pointMassAcceleration(thrustAccel, thrustDir, d.mass, 0, 0, d.area, false, d.cd));
+        // the flight's field at the piece's own flight time (plan S20-WL, group (c): a central field from 0 before)
+        // the air held over the sub-step from its start (K2's Da1)
+        const held = this.sim.airEachStage ? NaN : heldDensity(this.sim.earth, t0 + k * h, d.r);
+        const next = rk4Step(t0 + k * h, { r: d.r, v: d.v }, h, pointMassAcceleration(this.sim.earth, thrustAccel, thrustDir, d.mass, 0, t0 + k * h, d.area, d.cd, undefined, held));
         d.r = next.r;
         d.v = next.v;
         if (vAirMag > 1 && d.recovery) d.dir = scale(vAir, -1 / vAirMag);
-        const altN = norm(d.r) - R_EARTH;
+        const altN = this.sim.earth.height(t0 + (k + 1) * h, d.r);
         const vImpactNow = norm(sub(d.v, cross(omega, d.r)));
         const ground = this.sim.groundElevation(d.r);
         const touchdown = altN <= ground || (altN <= ground + 3 && d.recovery !== undefined && vImpactNow < 12);
         if (touchdown) {
           d.alive = false;
-          d.restT = this.sim.state.t - span + (k + 1) * h;
+          d.restT = t0 + (k + 1) * h;
           // Contact ends the burn, latched on through the hoverslam's gaps
           // (an output: nothing reads it once the body is down).
           if (d.recovery) d.recovery.burning = false;
-          // the Earth's angle at the contact: `state.theta` is still the step's start's here
-          const ll = eciToLatLon(d.r, this.environment.theta(d.restT));
+          // the Earth's turn at the contact: `state.theta` is still the step's start's here
+          const ll = latLonAt(this.sim.earth, d.restT, d.r);
           d.impact = { lat: ll.lat * RAD, lon: ll.lon * RAD };
           const vImpact = vImpactNow;
           if (d.recovery && vImpact < 12) {

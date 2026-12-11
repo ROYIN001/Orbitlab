@@ -8,6 +8,12 @@ import { stepRcs } from '../src/physics/rigid/actuators';
 import { buildMassProperties, buildRigidVehicle, type RigidVehicleSnapshot } from '../src/physics/rigid/mass';
 import { quatAngularDistance, quatFromAxisAngle, quatIdentity, type Mat3 } from '../src/physics/rigid/math';
 import { RigidRuntime, type SnapshotProvider } from '../src/physics/rigid/runtime';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
+
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 
 type Body = 'Falcon upper stage' | 'synthetic spacecraft';
 function coastBody(body: Body): VehicleModel {
@@ -58,7 +64,7 @@ describe('finite RCS inventory uncertainty in engine-off configurations', () => 
       for (const axis of [v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)]) {
         // Negligible gravity/zero atmospheric density isolates real paired jets.
         // This is a coast component fixture, not a complete orbital mission.
-        const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 42 }, 'inventory-coast-fixture');
+        const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 42 }, 'inventory-coast-fixture', { earth: EARTH });
         let state = { r: v3(1e12, 0, 0), v: v3(), attitudeQ: quatFromAxisAngle(axis, DEG), omegaBody: scale(axis, 0.1 * DEG) };
         let last: RigidVehicleSnapshot = initial, spent = 0, settled = 0;
         for (let tick = 0; tick < 6000; tick++) {

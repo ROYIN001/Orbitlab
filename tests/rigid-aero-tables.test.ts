@@ -7,6 +7,12 @@ import { buildRigidVehicle } from '../src/physics/rigid/mass';
 import { aerodynamicWrench, staticAeroMoment, type Aero6DofSpec } from '../src/physics/rigid/aero';
 import { atMach, crossflowDragCoefficient, detachedAeroTable } from '../src/physics/rigid/aero-tables';
 import { RigidRuntime } from '../src/physics/rigid/runtime';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
+
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 
 /** Normal-force coefficient and its centre of pressure (body x) at one angle, from the full wrench. */
 function normalAt(spec: Aero6DofSpec, mach: number, angle: number, cgX = 0) {
@@ -138,7 +144,7 @@ describe('per-vehicle six-DOF aerodynamic tables', () => {
   it('limits the ascent angle to the largest one whose static moment the trim share can hold', () => {
     const vm = new VehicleModel(vehicleById('falcon9'), 1000);
     const snapshot = buildRigidVehicle(vm, { pressure: 101325, coreThrottle: 1 });
-    const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 42 });
+    const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 42 }, undefined, { earth: EARTH });
     const loose = runtime.ascentAngleLimit(snapshot, 5_000, 0.8), tight = runtime.ascentAngleLimit(snapshot, 35_000, 1.5);
     expect(tight).toBeLessThan(loose);
     expect(tight).toBeGreaterThan(0);

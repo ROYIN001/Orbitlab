@@ -1,0 +1,76 @@
+diff --git a/src/physics/rigid/actuators.ts b/src/physics/rigid/actuators.ts
+index 0e5613c4..61b6839f 100644
+--- a/src/physics/rigid/actuators.ts
++++ b/src/physics/rigid/actuators.ts
+@@ -128,6 +128,63 @@ export function engineWrench(
+   return wrench;
+ }
+ 
++/** SCRATCH (the allocation probe, never committed): WL_ALLOC=1 flies the loop of `allocate` on flat scratch arrays. */
++const FAST_ALLOC = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.WL_ALLOC === '1';
++/**
++ * SCRATCH: the projected-gradient loop of `allocate`, every floating-point operation in the same order as the loop
++ * below it, on flat arrays made once per call. Null for a shape the loop below must take (a column whose length is
++ * not the target's).
++ */
++function allocateLoopFast(
++  columns: readonly (readonly number[])[], target: readonly number[], lo: number, groups: readonly (readonly number[])[],
++): number[] | null {
++  const n = columns.length, m = target.length;
++  for (let a = 0; a < n; a++) if (columns[a].length !== m) return null;
++  const A = new Float64Array(n * m);
++  let lipschitz = 0;
++  for (let a = 0; a < n; a++) {
++    const column = columns[a], o = a * m;
++    let s = 0;
++    for (let r = 0; r < m; r++) { const value = column[r]; A[o + r] = value; s = s + value * value; }
++    lipschitz = lipschitz + s;
++  }
++  const x = new Float64Array(n);
++  if (!(lipschitz > 0)) return Array.from(x);
++  const extrapolated = new Float64Array(n), next = new Float64Array(n), residual = new Float64Array(m);
++  const step = 1 / lipschitz;
++  let acceleration = 1;
++  for (let iteration = 0; iteration < 256; iteration++) {
++    for (let r = 0; r < m; r++) residual[r] = target[r];
++    for (let a = 0; a < n; a++) {
++      const e = extrapolated[a], o = a * m;
++      for (let r = 0; r < m; r++) residual[r] -= A[o + r] * e;
++    }
++    for (let a = 0; a < n; a++) {
++      const o = a * m;
++      let sum = 0;
++      for (let r = 0; r < m; r++) sum = sum + A[o + r] * residual[r];
++      next[a] = extrapolated[a] + step * sum;
++    }
++    for (const group of groups) {
++      const length = group.length === 2 ? Math.hypot(next[group[0]], next[group[1]])
++        : group.length === 1 ? Math.hypot(next[group[0]]) : Math.hypot(...group.map(axis => next[axis]));
++      if (length > 1) for (const axis of group) next[axis] /= length;
++    }
++    let change = 0;
++    for (let a = 0; a < n; a++) {
++      const value = clamp(next[a], lo, 1);
++      next[a] = value;
++      change = Math.max(change, Math.abs(value - x[a]));
++    }
++    const nextAcceleration = (1 + Math.sqrt(1 + 4 * acceleration * acceleration)) / 2;
++    const momentum = (acceleration - 1) / nextAcceleration;
++    for (let a = 0; a < n; a++) { const value = next[a]; extrapolated[a] = value + momentum * (value - x[a]); x[a] = value; }
++    acceleration = nextAcceleration;
++    if (change < 1e-11) break;
++  }
++  return Array.from(x);
++}
++
+ /**
+  * Convex bounded least squares by accelerated projected gradient descent.
+  * Variables are normalized actuator fractions. Column norms set a conservative
+@@ -167,6 +224,7 @@ function allocate(
+       }
+     }
+   }
++  if (FAST_ALLOC) { const fast = allocateLoopFast(columns, target, lo, groups); if (fast) return fast; }
+   let extrapolated = [...x];
+   let acceleration = 1;
+   const lipschitz = columns.reduce((sum, column) => sum + column.reduce((s, value) => s + value * value, 0), 0);

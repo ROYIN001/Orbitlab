@@ -1,0 +1,65 @@
+// Evidence of W-L Task 3's review fix round (the drone ship's station). Copy to tests/wl-ship-station.test.ts of a tree,
+// run alone (npx vitest run tests/wl-ship-station.test.ts --maxWorkers=1) and remove it after. WL_OUT names the JSON it
+// writes; WL_MODEL=sixDof flies the six-DOF. It needs a scratch hook in the tree, one line after `predictDescent(...)`
+// at each of the two sites that station a ship (src/physics/sim/debris.ts, `planReturn`; src/physics/rigid/debris-runtime.ts,
+// after the flip), which ship-hook.py <tree> inserts:   (globalThis as { __WL_SHIP?: unknown }).__WL_SHIP = { r: p.r, t: p.t };
+// What it measures: falcon9/leo/50 with its first stage recovered on a drone ship. Each time a ship is stationed, the
+// station (the target's latitude, longitude) turned back by groundPointEci at the predicted time and the predicted
+// point's height, against the predicted point itself: the distance, and its horizontal part. Then the stage's outcome.
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { VEHICLES } from '../src/data/vehicles';
+import { orbitById } from '../src/data/orbits';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { groundPointEci, toEarthFixed } from '../src/physics/orbital';
+import { geodeticFromEcef } from '../src/astro/base/geodesy';
+import { Simulation } from '../src/physics/simulation';
+import { RAD } from '../src/physics/constants';
+import type { Vec3 } from '../src/physics/vec3';
+import type { DynamicsConfig, MissionConfig } from '../src/types';
+import { allCases, caseKey, LAUNCH_TIME } from './fleet-harness';
+
+it('the drone ship against the predicted point', { timeout: 3_600_000 }, () => {
+  const six = process.env.WL_MODEL === 'sixDof';
+  const dynamics: DynamicsConfig | undefined = six ? { model: 'sixDof', wind: 'calm', seed: 20260919 } : undefined;
+  const c = allCases().find((x) => caseKey(x) === 'falcon9/leo/50')!;
+  const spec = VEHICLES.find((v) => v.id === c.vehicle)!;
+  const cfg: MissionConfig = {
+    vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit: orbitById(c.orbit), launchTime: LAUNCH_TIME,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, dynamics?.model), guidanceResolved: true,
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } }, payloadMassOverride: c.mass,
+    ...(dynamics ? { dynamics } : {}),
+  };
+  const sim = new Simulation(cfg, { headless: true });
+  const G = globalThis as { __WL_SHIP?: { r: Vec3; t: number } };
+  G.__WL_SHIP = undefined;
+  const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+  const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+  const stationed: unknown[] = [];
+  let last: unknown = undefined, guard = 0;
+  const booster = () => sim.debris.find((d) => d.recovery?.target?.kind === 'droneShip');
+  while (!sim.done && sim.state.t < 1500 && guard++ < 20_000_000) {
+    sim.step(sim.suggestedDt());
+    const hook = G.__WL_SHIP;
+    if (hook && hook !== last) {
+      last = hook;
+      const d = booster();
+      const tg = d?.recovery?.target;
+      if (tg) {
+        const h = geodeticFromEcef(toEarthFixed(sim.earth, hook.t, hook.r)).h;
+        const back = groundPointEci(sim.earth, hook.t, tg.lat, tg.lon, h);
+        const off = sub(back, hook.r), up = sim.earth.vertical(hook.t, hook.r);
+        const along = dot(off, up);
+        stationed.push({ at: sim.state.t, predictedT: hook.t, lat: tg.lat * RAD, lon: tg.lon * RAD, alt: tg.alt, predictedHeight: h,
+          off: Math.sqrt(dot(off, off)), horizontal: Math.sqrt(Math.max(0, dot(off, off) - along * along)) });
+      } else stationed.push({ at: sim.state.t, predictedT: hook.t, target: null });
+    }
+    const d = booster();
+    if (d && !d.alive && sim.state.t > (d.restT ?? Infinity) + 5) break;
+  }
+  const d = booster();
+  const rc = d?.recovery as unknown as Record<string, unknown> | undefined;
+  writeFileSync(process.env.WL_OUT!, JSON.stringify({ model: six ? 'sixDof' : 'pointMass', endT: sim.state.t, status: sim.state.status, stationed,
+    booster: d ? { name: d.name, alive: d.alive, outcome: d.outcome, restT: d.restT, impact: d.impact, missDistance: rc?.missDistance, landed: rc?.landed, phase: rc?.phase } : null,
+    events: sim.events.filter((e) => /booster|stage|landing|ship|recover/i.test(e.key)).map((e) => [e.key, +e.t.toFixed(3), e.params]) }, null, 1));
+});

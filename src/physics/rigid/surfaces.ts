@@ -25,7 +25,7 @@
  * whole drag, and the control works on the difference about a half-open trim
  * position (`neutralRad`), which the body's own table does not include.
  */
-import { add, cross, scale, sub, v3, type Vec3 } from '../vec3';
+import { add, clamp, cross, scale, sub, v3, type Vec3 } from '../vec3';
 import type { Wrench } from './actuators';
 
 export interface ControlSurfaceSpec {
@@ -52,8 +52,6 @@ export interface ControlSurfaceSpec {
 
 /** Deflection of each surface, rad. */
 export type SurfaceDeflections = readonly number[];
-
-const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /** +1 in a stream from the base (flying engines first), −1 in a stream from the nose. */
 export function flowSign(airVelocityBody: Vec3): number {
