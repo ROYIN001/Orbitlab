@@ -34,16 +34,16 @@ Measured by a throwaway script over the fixture, the module bundled by rolldown 
 | an epoch's text and back | the two parts of 300 texts; the writer's EPOCH is the canonical text | 300 of 300 and 300 of 300 |
 | any date and back | within 7e-10 s, three splits of 200 dates | 600 of 600; worst 4.99e-10 s (pre-check 5.18e-10); 2 of the 600 come back with the same two parts, the rest are split at 0 h as the text says |
 | the day-of-year form | the same two parts | equal for both pairs |
-| each broken file | the code, and the line where the table pins one | 26 of 26 codes; every pinned line equal (table below) |
-| the writer refuses | 177 changes, each its code | 177 of 177 |
+| each broken file | the code, and the line where the table pins one | 41 of 41 codes; every pinned line equal (the tables below: the first 26, then the 15 added in the review round) |
+| the writer refuses | 180 changes, each its code | 180 of 180 |
 | the longest line | 254 characters, and read back | 254 |
 | forms | version 2.0, CR LF, CR, a byte-order mark, blank lines, padded keys, a TAB, a lower-case key, MEAN_ANOMALY, INTERPOLATION without its degree, a maneuver without MASS | passes |
 | number forms | `.5`, `5.`, `0x10`, the empty text, `Infinity`, `1,5`, ` 1`, `1D3` are NaN; `1e999` is infinite; NaN and the infinities have no text | passes |
 | nothing throws | an empty text, 10,000 bytes of noise, every fixture file cut at every tenth character | a result every time |
 
-The longest line over the four text files of the fixture is 204 characters (Orekit's padded lines); the 254 of the test is its own constructed line.
+The longest line over the four text files of the fixture is 204 characters, in `written.oem` (Orekit's longest, in `reference.oem`, is 203); the 254 of the test is its own constructed line.
 
-The 26 broken files, as the module answers them (the lines the table leaves free are the line where the module found the thing missing):
+The first 26 broken files, as the module answers them (the lines the table leaves free are the line where the module found the thing missing):
 
 | File | Code | Line |
 |---|---|---|
@@ -74,6 +74,26 @@ The 26 broken files, as the module answers them (the lines the table leaves free
 | `not-finite.opm` | `not-finite` | 10 |
 | `time-system-changes.oem` | `time-system-changes` | 21 |
 
+The 15 broken files added in the review round (module's answer; a line the table leaves free is where the module found the thing missing):
+
+| File | Code | Line |
+|---|---|---|
+| `bad-number-unit-glued.opm` | `bad-number` | 10 |
+| `missing-keyword-maneuver-member.opm` | `missing-keyword` | 19 |
+| `missing-keyword-maneuver-cut.opm` | `missing-keyword` | 24 (the end of the text) |
+| `missing-keyword-covariance.opm` | `missing-keyword` | 39 |
+| `keyword-out-of-place-comment.opm` | `keyword-out-of-place` | 10 |
+| `keyword-out-of-place-comment-metadata.oem` | `keyword-out-of-place` | 6 |
+| `missing-keyword-metadata.opm` | `missing-keyword` | 8 |
+| `missing-keyword-metadata.oem` | `missing-keyword` | 11 |
+| `bad-epoch-ref-frame.opm` | `bad-epoch` | 8 |
+| `bad-unit-coeff.opm` | `bad-unit` | 17 |
+| `bad-number-degree.oem` | `bad-number` | 13 |
+| `keyword-out-of-place-meta.oem` | `keyword-out-of-place` | 4 |
+| `unknown-keyword-data.oem` | `unknown-keyword` | 14 |
+| `bad-line-after-covariance.oem` | `bad-line` | 19 |
+| `missing-keyword-version.opm` | `missing-keyword` | 1 |
+
 ## The deliberate breaks
 
 Each made once on the module in the tree with a one-line change, the test file run, then restored (the saved copy compared with `diff`: no difference; the file then passes 15 of 15).
@@ -96,6 +116,23 @@ Each made once on the module in the tree with a one-line change, the test file r
 `node_modules/.bin/rolldown src/astro/tools/odm.ts --format esm --minify -d <dir>` (rolldown 1.2.8, from the repository root): 25,695 bytes of source, 14,816 bytes minified (5,916 gzip -9). The module imports only the calendar of the tools and types, so the bundle holds the module and `calendar.ts`. Nothing in `src` imports it, so the app's bundle cannot change.
 
 The module is 452 lines where the plan allows about 400, and passes it for the reason the plan states, a reader and a writer of two messages. By section: the header comment, imports and the interface's types with their doc comments, lines 1 to 57; the two number functions, 27; the faults, the line reader, the version, the number, epoch and unit reading and the keyword tables that both readers share, 90; the OPM reader, 89; the OEM reader, 97; the writer, 92. The two readers differ in their block logic (the OPM holds a COMMENT until the next keyword shows its block; the OEM has explicit markers), and what they share is shared.
+
+## Review round
+
+The reviewer (a seat that wrote none of it) found no defect in `odm.ts`. It regenerated every fixture byte for byte (35 files) and checked the 645 numbers of `reference.oem` both ways. It made 23 named breaks and 35 more of its own; 4 named and 18 of its own passed every test. All of those are rules the text settles but no case held (units glued to a number; the writer's version; USER_DEFINED order; the 255-character line; maneuver and covariance completeness; COMMENT placement in an OPM; mandatory metadata; REF_FRAME_EPOCH; a coefficient's bracket; a degree that is not an integer's text) or places where the text was open. Probes of 12,000 numbers, 50 random messages, 400 single mutations and 60,000 multi-edit fuzz cases gave no exception and no wrong value; a 259,201-state OEM was read in 1.29 s and written back identical in 2.26 s. The reference author then added fifteen broken files and the cases (commit `8e152465`: 41 broken files, 180 writer refusals, the test still 15 cases), with six rulings of the orchestrating session where the text was open. The module needed no change: `npx vitest run tests/astro-tools-odm.test.ts` passes 15 of 15 with them.
+
+## Open choices
+
+Where the text left a choice, the module's reading and whether the text settled it:
+
+- A COMMENT after the last keyword of an OPM is `'keyword-out-of-place'`: settled by the text (a COMMENT anywhere but before the first keyword of its block).
+- An empty text is `'not-an-odm'` at line 1: settled ("the first line that is not blank").
+- A bare META_START in an OPM is `'unknown-keyword'`: ruling R5.
+- A bracketed unit and a bad number on one line: `'bad-unit'` first. Open; the generator agrees.
+- A covariance section left open at the end of an OEM is `'missing-keyword'`. Open; the generator agrees.
+- A message not of the interface's shape given to a writer is `'missing-keyword'` at line 0. Open.
+- The writer reports a line over 254 characters at line 0, though the line is known: allowed by the text ("the tests do not pin it").
+- R1: a COMMENT before the first USER_DEFINED_x is read into `other`. R2: an empty comment is written `COMMENT`. R3: a version line with an empty value is `'missing-keyword'`. R4: an OEM metadata keyword before its META_START is `'keyword-out-of-place'`. R5: a keyword the message does not have is `'unknown-keyword'` wherever it stands. R6: a data line after COVARIANCE_STOP is `'bad-line'`.
 
 ## Limits
 

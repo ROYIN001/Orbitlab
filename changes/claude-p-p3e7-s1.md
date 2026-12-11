@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| P3-E7 (Phase 3 stage 3A, task 4, D-65) | Merged, waiting for publish (PR #N, CI run N on <sha>) | `odm.ts` added under `src/astro/tools/`: 2,044 numbers at two shifts written and read back bit for bit (4,088 of 4,088), 656 numbers of Orekit-written files at the correctly rounded value (at most 1 step from Orekit's own reading), 300 epoch texts back as their canonical text, 600 dates within 5.0e-10 s (bound 7e-10), the 26 broken files each with the table's code and line; no file of the app imports it, the D-64 hash equals main's | [P3-E7-odm.md](reports/P3-E7-odm.md) |
+| P3-E7 (Phase 3 stage 3A, task 4, D-65) | Merged, waiting for publish (PR #N, CI run N on <sha>) | `odm.ts` added under `src/astro/tools/`: 2,044 numbers at two shifts written and read back bit for bit (4,088 of 4,088), 656 numbers of Orekit-written files at the correctly rounded value (at most 1 step from Orekit's own reading), 300 epoch texts back as their canonical text, 600 dates within 5.0e-10 s (bound 7e-10), the 41 broken files each with the table's code and line; no file of the app imports it, the D-64 hash equals main's | [P3-E7-odm.md](reports/P3-E7-odm.md) |
