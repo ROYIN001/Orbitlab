@@ -2821,3 +2821,31 @@ Every pair has the same full hash, step count, end time (to the last digit), sta
 **Stops:** none.
 
 **Not run and not checked:** the fleet, heavy, Monte Carlo and sensitivity suites and the browser; any six-DOF flight but the five; times other than single runs on a shared machine (the orchestrating session times the result). The NaN rows past the target and the `Math.hypot(...)` of a group of three or more are reached by no caller and by no entry of the case; they follow the old code by reading. A NaN's payload may differ between a `Float64Array` and a plain array; no entry of the case returns a NaN.
+
+### The allocation, bit for bit: hand-off (the orchestrating session, 2026-12-11)
+
+On `wl-s1` the implementer's commit is `d73edb77` (large tier): `src/physics/rigid/actuators.ts` alone (+54 −13), its section above and the fragment's line. Checked by the orchestrating session:
+
+1. **The diff, read line by line against the loop it replaces.** The Lipschitz sum is formed column by column from zero and added in the columns' order; the columns are copied once into one flat array; at each iteration the residual is the target less each column's share, column by column; each gradient sum starts from zero and runs over the rows in order; a group's length is `Math.hypot` of the same arguments (by the group's size, with the forms for none and for three or more kept) and the projection comes before the box; the largest change is carried by `Math.max`, so a NaN would still carry; the momentum's factor is formed once, as written; each value's extrapolation is taken before its `x` is overwritten. `x` is the plain array made at the top of the function and is what is returned. The interior solution and every other function of the file are untouched.
+2. **The case at the commit,** in the orchestrating session's own tree: 4 of 4 (578 entries). With `rigid-actuators-control-aero` and `rigid-runtime` beside it: 50 cases pass and one fails, `rigid-runtime`'s "reports the initial physical force acceleration", which is on the list. `npm run typecheck` clean.
+3. **Whole flights, hashed at every step.** The implementer's ten files, read: the five pairs are the same in hash, step count, end time, status and events (`falcon9/leo/50`, `vegac/sso/50`, `ariane64/gto/50` to their ends; `falconheavy/leo/50` and `soyuz21b/leo/50` to T+400 s). The orchestrating session's own runs at the commit: `falcon9/leo/50`, 86,194 steps, `b83a248c…`; `vegac/sso/50`, 75,411 steps, `ba3ca327…`: the base's, and the hashes of the probe's own runs.
+4. **The time, in cycles** (one flight per run in turn, the base commit's tree first in each cycle, the load under 0.5 before each run, every run exit 0, every flight in orbit with no acceptance failure, the commit's end times the head's to the last digit):
+
+| Six-DOF flight (× that cycle's base: the median, the range) | The head before (`9c281c10`) | The commit (`d73edb77`) | Commit / head | Against |
+|---|---|---|---|---|
+| `falcon9/leo/50`, three cycles (base 64.1 to 67.0 s) | ×1.43 (×1.33 to ×1.43) | **×0.85** (×0.84 to ×0.89) | 0.62 (0.59 to 0.64) | ×1.29 |
+| `vegac/sso/50`, two cycles (base 45.2 and 48.0 s) | ×1.53 (×1.51 to ×1.55) | **×1.21 (×1.18 to ×1.24)** | 0.79 (0.78 to 0.80) | ×1.29 |
+
+5. **Read as the heavy job at its limit** (`monte-carlo-falcon9-peg`, 41.7 minutes at the base, the mark at 54): **35.6 minutes** (35.0 to 37.0 over the cycles), before K2. The six-DOF's stop of the second menu's ruling 6 is lifted with no answer moved.
+6. **B is dropped whole, and that stands:** the one part made (the jets' columns without `rcsWrench`) gained 0.2 % against the brief's 2 %, and the others are under one per cent of the profile. So no throw, message, order of refusal or returned shape can have changed, and none did in the case's ten recorded throws.
+7. **The implementer's two concerns, read.** A row past the target and a group of three axes or more are reached by no caller: the jets' columns have six rows against six targets, the gimbals' three against three, and an engine has "zero, one or two" hinge axes by its type's own words. Both are kept as the old code had them (a row past the target is NaN from its first subtraction either way; the general form of `Math.hypot` is kept). A NaN's payload enters no arithmetic.
+8. **The size:** `precache code` 42.7 kB over its ceiling at the commit against 42.2 kB at its base built the same hour, +0.5 kB.
+
+**The allocation is accepted.** The hand-off run is CI's on the head this is pushed with. Expected: the lists of the run on `c2212405`, with the new file's four cases passing; time-outs of the slow list may come or go, and with the six-DOF faster some may go for good.
+
+Carried forward:
+- **For Task 3's reviewer:** points 2 and 7 of the case's hand-off and of this one (no flight reaches the gimbals' saturated path, which rests on 102 made entries; the reference author saw parts of the functions' bodies).
+- **For the D-38 table:** point 8.
+- **For Task 4:** nothing; no value moved.
+
+**The run before this one, for the record:** CI's run [48702978093](https://github.com/ROYIN001/Orbitlab/actions/runs/48702978093) on `c2212405` (the probe's section and evidence; no source file changed). `typecheck` green; `build` red at the budget step only (42.2 kB over, as before). All three shards finished: 425 files, 46 fail; 11,393 cases, 122 fail (35, 58 and 29): the lists of the runs before it. In shard 1 `lesson-packs`' circles time-out of the slow list is back, and `design-ratings`' one case names another rating in its message (`soyuz21a`'s low-orbit payload after 8.5 s, where the two runs before named `ariane64`'s after 53 s): its search stops at a wall-clock budget, so which rating is first left unrated moves with the runner's speed. It is the same slow-list case, not a new assertion.
