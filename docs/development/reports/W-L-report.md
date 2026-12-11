@@ -3022,3 +3022,52 @@ Carried forward:
 - **For the owner, with the re-measurement:** the ×3 target as it stands after the work; Apollo 11's time (point 4) and what could be looked at there.
 - **For Task 3's reviewer:** point 3 (two breaks no case can catch, and why); point 4 (the earlier account corrected); the cases' hand-off, points 3 to 5.
 - **For the D-38 table:** point 5.
+
+## Task 3, "Then", item 2: the speed after the work, measured again (the orchestrating session, 2026-12-11)
+
+*Measured by the orchestrating session on 2026-12-11, 07:05 to 07:50 UTC, in scratch worktrees; one run at a time, the one-minute load under 0.5 before each timed run, every run exit 0 (27 runs, then 8 for the slow cases). **B** is the base commit's tree (`ef375870`), **R** the head after the allocation and before K2 (`234de8ee`), **T** the head with K2 (`59a45888`). The probe and the worker are the committed ones (`tests/fixtures/astro/evidence/wl-time/`); the six-DOF timer is `wl-speed/one-sixdof.test.ts.txt`.*
+
+### K2's hand-off run
+
+CI's run [48732155961](https://github.com/ROYIN001/Orbitlab/actions/runs/48732155961) on `59a45888`. `typecheck` green; `build` red at the budget step only (`precache code` 44.8 kB over its ceiling, +2.1 kB with K2; `ru-*.js` and `th-*.js` over by 0.7 and 1.3 kB as before). **All three shards finished:** 427 files, 44 fail; 11,418 cases, 117 fail (34, 58 and 25), in 647, 1,028 and 789 s (1,495, 933 and 1,647 s on the run before). Compared case by case with the whole run before, since a new file deals the files to the shards again:
+
+- **no case is new;**
+- **`tests/astro-wl-numerics.test.ts` passes, 21 of 21** (shard 2);
+- **six time-outs of the slow list are gone:** `ascent`'s two (the Soyuz crew ship and Electron to a Sun-synchronous orbit, 30 s), `explore`'s (5 s), `fleet-defaults`' two (300 s), `lesson-packs`' circles (5 s);
+- 32 cases of the list fail on other figures: 26 of the fleet fingerprint's 27 hashes (K2 moves 26 of 27, as predicted), `rigid-flex-golden`'s Soyuz-2.1a hash, `orbit-handoff`'s lifetime figure (−19,014.116 to −19,013.894), `integrator-convergence`'s step-schedule figure (1,551.8664 to 1,551.8708 against 1,458.82), `fleet-defaults`' direct-insertion grid (3.580684 to 3.580637 against 3), `rigid-soyuz-programme`'s 141.498046098 to 141.498046126 against 141.5, and `design-ratings`' wall-clock case, which names another rating again.
+
+No file is outside the lists. **K2 stands as ruled.**
+
+### The three measures, against ×3
+
+| Measure | Base | The head before the allocation and K2 | The head now | Against |
+|---|---|---|---|---|
+| **1. Unit probes:** the 27 fleet rows' flying time (three rounds, the median; B first and last) | 2.90, 2.63 s | 38.35, 38.51 s: ×13.9 | 19.55, 19.39 s: **×7.0 to ×7.1** | ×3 |
+| **2. A browser worker** (`f9-leo`, engine out, `soyuz-iss`, `pslvxl/sso/50`; a build of each; three runs, the median; B T B T) | 0.25, 0.24 to 0.26, 0.34 to 0.38, 0.45 to 0.51 s | ×5.0 to 5.2, ×4.9 to 5.1, ×4.3 to 4.7, ×5.4 to 5.7 (the second menu's session) | **×3.43 to 3.55, ×3.49 to 3.64, ×3.03 to 3.14, ×3.72 to 3.73** | ×3 |
+| **3. The heavy and fleet suites, projected** at the six-DOF's ratio | 41.7 minutes for the longest heavy job | ×1.46: 60.8 minutes of a limit of 60 | **×0.79: 32.9 minutes** (32.3 to 33.8); the next-longest at Vega-C's ×1.06, 29.5 minutes | under 54 minutes for each heavy job |
+
+Beside the figures (× the base, both runs of each): placement `f9-leo` ×6.7 to ×7.0, engine out ×6.6 to ×7.3, `soyuz-iss` ×4.8 to ×5.4; lessons B1 ×6.4 to ×6.5, A1 ×5.8 to ×7.6, P1 ×4.7 to ×5.1; Apollo 11 ×4.1 (×3.2 to ×3.3 before K2: the entry targeting, as in K2's hand-off). The six-DOF in cycles: `falcon9/leo/50`, three cycles, ×0.79 (×0.77 to ×0.81) where the allocation alone gave ×0.89 (×0.77 to ×1.07 in these cycles; ×0.85 in its own); `vegac/sso/50`, two cycles, ×1.04 (×1.02 to ×1.06) against ×1.23. K2 takes the fleet's time to 0.507 of the head before it, as the second menu measured on the switch (0.508).
+
+**The verdict, as the owner's answer of 2026-12-11 has it:** the ×3 target is **missed on the unit probes (×7.0) and in the browser worker (×3.0 to ×3.7)**, at these figures, with every model the owner chose kept; **the third measure is met**, and no heavy job is projected near its limit, so the head run can be dispatched at Task 4.
+
+### The slow list after the work
+
+Sixteen files were on the slow list (a case timing out before the speed work, to be cleared by it). After the allocation and K2, on CI's run above, **four cases still fail on time**. Each was timed at B and at T with its limit lifted in a scratch copy of its file (never committed):
+
+| Case | Its limit | B | T | T on CI | With the limit lifted |
+|---|---|---|---|---|---|
+| `tests/mission.test.ts`, "autotune covers all vehicles > every vehicle reaches a parking orbit with half its rated LEO payload" | 300 s (its own comment: "there to catch a hang, not to time the tuner") | 60.5 s | 442.7 s (×7.3) | 359 s (1,072 s before K2) | passes |
+| `tests/rendezvous-transfer-fallback.test.ts`, "the transfer is solved on every nominal flight" | 30 s | 6.7 s | 64.6 s (×9.7) | 100.1 s (100.5 s before K2) | passes |
+| `tests/falling-frames.test.ts`, "keeps them through a long flight to the station" | the default 5 s | 0.80 s | 7.16 s (×9.0) | 12.0 s (9.7 s before K2) | passes |
+| `tests/design-ratings.test.ts`, "computes each rating and records it against the published figure" | none reached; `computedRatings`' own default budget, 8 s of wall time per vehicle (`src/design/ratings.ts`) | 7.8 s; every search converges, the slowest in 1.99 s | Ariane 64's transfer rating stops at the 8 s budget, unconverged | the same, the rating named moving with the runner's speed | not a limit of the test: see below |
+
+- The two rendezvous cases are not faster with K2: a flight to the station is nine to ten times the base's, where the fleet is seven.
+- **The rating search in the app is not cut short.** The Build section calls it with `BUILD_RATING_OPTIONS`, bounded by forty flights and by no wall time ("a slow device waits longer, with the progress line and Stop", D-67 (a)). The 8 s is the function's default for a caller that gives no budget, which only this test is. In the app a rating that took two seconds takes about fourteen.
+- By the plan a case still timing out after the speed work is part of the speed stop, and no timeout is lengthened without the owner. **These four go to the owner** (2026-12-11), with the figures above.
+
+### Ruling
+
+1. **The speed stop's work is done:** the first round of exact changes, the allocation bit for bit, and K2. Nothing further that keeps the owner's models is known to bring the unit probes or the browser to ×3; the second menu's ruling 4 stands.
+2. **The target is recorded as missed on two measures at the figures above,** by the owner's answer, and met on the third.
+3. **Four cases cannot pass at the speed chosen** and wait for the owner's word on their limits. Until then they are on the list as the speed stop's own.
+4. Apollo 11's time and the entry targeting's stalled solve are carried to the owner as a matter apart (K2's hand-off, point 4).
