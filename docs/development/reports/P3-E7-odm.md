@@ -1,0 +1,114 @@
+# P3-E7: orbit data messages, OPM and OEM
+
+The work package is Task 4 of [S20-phase3-3A.md](../plan/S20-phase3-3A.md). The reference author's commit `7884dbbb` holds the reference side (the generator `make_odm_fixture.py`, the fixtures under `tests/fixtures/astro/tools/odm/` and the failing test `tests/astro-tools-odm.test.ts`); this report covers the implementation (Steps 3 to 6). The package did not stop: the test passed on the first full run of the module, 15 of 15, and no test, fixture or generator was edited by the implementer.
+
+## What was built
+
+- `src/astro/tools/odm.ts` (452 lines): `parseOpm`, `parseOem`, `writeOpm`, `writeOem`, `numberText` and `numberOf`, with the types of the task's interface. It imports the types `Jd2`, `State` and `V3` of `../base/time`, `../base/frames` and `../base/geodesy`, and `parseIso`, `isoOf` of `./calendar`. No file of the app imports it (`grep -rn "astro/tools/odm" src/ | grep -v "^src/astro/tools"` prints nothing).
+- It was written from the task's text alone, with its list "Settled on 2026-12-10". The standard was not consulted, neither evidence folder was opened, and the generator was not read. The fixture files that the test reads (`base.*`, `written.*`, `reference.*`, `broken/*`, `odm.json`) were read as a user of the module sees them; no code names a file or a value of them.
+
+How it works:
+
+- **Numbers.** `numberText` takes the digit string of `Math.abs(x).toExponential()` (the shortest that converts back) and the exponent, moves the point by the shift, and lays the text out by the task's step 5. `numberOf` matches the text against the standard's form, appends the shifted exponent to the digits and converts once with `Number()`. No arithmetic touches a value. The exponent is clamped to plus or minus 1e9 so that a very long exponent text cannot make the conversion text unreadable; the clamp changes no finite answer.
+- **Lines.** A generator `rowsOf` gives the non-blank lines one at a time, so that the first fault in reading order is the one reported: a TAB or a character outside printable ASCII is a fault where its line is reached, and each line is one of a COMMENT, one of the four words, `KEY = value` with an upper-case key, or anything else.
+- **The OPM.** One table gives every keyword its block and its rank. The reader goes by rank inside a block, closes the blocks when a keyword of a later one arrives or the text ends (a mandatory keyword or a part of an all-or-none group missing is `'missing-keyword'`), holds the COMMENT lines until the next keyword shows which block they belong to (a comment before a keyword of a block already begun is out of place, at the comment's line), and reads a maneuver as seven keywords one after another, the eighth opening a new one. Units are looked at only on the state and the spacecraft block's keywords.
+- **The OEM.** A small machine of phases (header, metadata, states, covariance, after the covariance). A data line is judged in the task's order: field count, epoch, numbers left to right, order, span. `'time-system-changes'` is reported at the TIME_SYSTEM line.
+- **The writer.** It builds the lines of version 3.0 in the tables' order, checks each line for printable ASCII and 254 characters, and reads the text back with its own reader before returning it, so that it refuses what the reader would. A number or a part of a date that is not finite is `'not-finite'`, a finite date outside the years 1 to 9999 is `'bad-epoch'`. Every fault is raised inside the module as a small value of a private class and turned into a result at the four public functions, which also turn anything unexpected (a message not of the interface's shape) into an error with line 0; nothing leaves as an exception.
+
+## Authorization
+
+The four packages of the 3A plan were authorized by the owner on 2026-12-10, in answer to the question "2. การอนุญาตตาม D-65" put with lettered options, verbatim "2.ก" (part of the one message "1.ก 2.ก 3.ก") ([DECISIONS.md](../../DECISIONS.md), "Decided 2026-12-10, later (the S20 track: stage 3A's orchestrating session, its merging rule, its authorization and its first task; chat)"). The merging rule of the plan's global constraint 13 (files added only, the D-64 hash equal to main's, W-L's session told at the merge) is the owner's answer to question 2 of S20-phase3 section 6, option ก. Up to 17 digits in a number's text is the owner's answer to question 14 of S20-phase3 section 6, "ข้อ 14 เอา 17 หลักครับ" ([DECISIONS.md](../../DECISIONS.md), "Decided 2026-12-10").
+
+## Measured results per row of the case table
+
+Measured by a throwaway script over the fixture, the module bundled by rolldown and run on Node; the script was not committed.
+
+| Case | Assertion | Measured |
+|---|---|---|
+| the fixture is whole | the counts; the two base messages equal their content | passes |
+| a number's text | `numberText` equals the fixture's text, shifts 3 and 0 | 4,088 of 4,088 texts equal (2,044 numbers) |
+| a number comes back | `numberOf` of the text is the number, `Object.is` | 4,088 of 4,088 through the module's own text, and 4,088 of 4,088 from the fixture's text; the zeros, the subnormals, 1.5e21 and the 44 edge values among them |
+| the writer's text | `writeOpm` and `writeOem` equal `written.*` | character for character, both |
+| the reader's content | `parseOpm(written.opm)` and `parseOem(written.oem)` equal the content | equal, every number `Object.is`, every part of every date |
+| a file from another tool | the correctly rounded value; within 2 steps of Orekit's reading | 656 of 656 numbers at the correctly rounded value (11 of the OPM, 645 of the OEM). Steps from Orekit's own reading: 498 at 0, 158 at 1, none at 2 or more (24.1 % one step off; the plan's pre-check had 17 to 18 %, and the 11 and 645 numbers are few, and the OEM's states are close to each other) |
+| an epoch's text and back | the two parts of 300 texts; the writer's EPOCH is the canonical text | 300 of 300 and 300 of 300 |
+| any date and back | within 7e-10 s, three splits of 200 dates | 600 of 600; worst 4.99e-10 s (pre-check 5.18e-10); 2 of the 600 come back with the same two parts, the rest are split at 0 h as the text says |
+| the day-of-year form | the same two parts | equal for both pairs |
+| each broken file | the code, and the line where the table pins one | 26 of 26 codes; every pinned line equal (table below) |
+| the writer refuses | 177 changes, each its code | 177 of 177 |
+| the longest line | 254 characters, and read back | 254 |
+| forms | version 2.0, CR LF, CR, a byte-order mark, blank lines, padded keys, a TAB, a lower-case key, MEAN_ANOMALY, INTERPOLATION without its degree, a maneuver without MASS | passes |
+| number forms | `.5`, `5.`, `0x10`, the empty text, `Infinity`, `1,5`, ` 1`, `1D3` are NaN; `1e999` is infinite; NaN and the infinities have no text | passes |
+| nothing throws | an empty text, 10,000 bytes of noise, every fixture file cut at every tenth character | a result every time |
+
+The longest line over the four text files of the fixture is 204 characters (Orekit's padded lines); the 254 of the test is its own constructed line.
+
+The 26 broken files, as the module answers them (the lines the table leaves free are the line where the module found the thing missing):
+
+| File | Code | Line |
+|---|---|---|
+| `not-an-odm.opm` | `not-an-odm` | 1 |
+| `unsupported-version.opm` | `unsupported-version` | 1 |
+| `missing-keyword.opm` | `missing-keyword` | 15 (the MASS line, where the state block ends) |
+| `missing-keyword-header.opm` | `missing-keyword` | 3 (OBJECT_NAME, where the header ends) |
+| `missing-keyword.oem` | `missing-keyword` | 11 (META_STOP) |
+| `missing-keyword-group.opm` | `missing-keyword` | 18 (MASS, where the Keplerian block ends) |
+| `keyword-out-of-place.opm` | `keyword-out-of-place` | 11 |
+| `keyword-out-of-place-twice.opm` | `keyword-out-of-place` | 6 |
+| `keyword-out-of-place-comment.oem` | `keyword-out-of-place` | 14 |
+| `unknown-keyword.opm` | `unknown-keyword` | 9 |
+| `bad-number.opm` | `bad-number` | 10 |
+| `bad-number.oem` | `bad-number` | 13 |
+| `bad-epoch.opm` | `bad-epoch` | 9 |
+| `bad-epoch-leap.opm` | `bad-epoch` | 9 |
+| `bad-epoch.oem` | `bad-epoch` | 14 |
+| `bad-unit.opm` | `bad-unit` | 10 |
+| `bad-unit-mass.opm` | `bad-unit` | 16 |
+| `bad-line.opm` | `bad-line` | 4 |
+| `bad-line.oem` | `bad-line` | 14 |
+| `empty-segment.oem` | `empty-segment` | 13 (the end of the text) |
+| `not-ascending.oem` | `not-ascending` | 14 |
+| `not-ascending-twice.oem` | `not-ascending` | 14 |
+| `outside-segment-span.oem` | `outside-segment-span` | 15 |
+| `outside-segment-span-start.oem` | `outside-segment-span` | 13 |
+| `not-finite.opm` | `not-finite` | 10 |
+| `time-system-changes.oem` | `time-system-changes` | 21 |
+
+## The deliberate breaks
+
+Each made once on the module in the tree with a one-line change, the test file run, then restored (the saved copy compared with `diff`: no difference; the file then passes 15 of 15).
+
+1. **Km read as metres** (the shift left out of the exponent in `numberOf`): 6 of 15 failed: `the fixture is whole`, `a number comes back` (first: number 0, -973.3458519711148 against -973345.8519711148), `the reader's content`, `a file from another tool` (first: 1935.684328945994 against 1935684.328945994), `the longest line` and `forms`. The writer's text and the number's text still pass, as they should.
+2. **Numbers written with 15 significant digits** (`toExponential(14)` in `numberText`, the same 15 digits as `toPrecision(15)`): 4 of 15 failed: `a number's text` (first: -973.345851971115 against -973.3458519711148), `a number comes back` (-973345.851971115 against -973345.8519711148), `the writer's text` and `the longest line` (236 characters, not 254). The reading cases pass, since they read the fixture's texts.
+3. **States accepted out of order** (the check of the order of states left out): 2 of 15 failed: `each broken file` (first: `not-ascending.oem` is not refused) and `the writer refuses` (first: `oem states out of order` is not refused). The two files `not-ascending*.oem` and the one refusal are the only cases that hold the rule; the counts of failed assertions inside a case are not given by the runner, which stops a case at its first.
+
+## Runs
+
+- `npx vitest run tests/astro-tools-odm.test.ts`: 1 file, 15 of 15 pass.
+- `npm run -s typecheck`: clean.
+- UNITS_PLACEHOLDER
+
+## Size
+
+`node_modules/.bin/rolldown src/astro/tools/odm.ts --format esm --minify -d <dir>` (rolldown 1.2.8, from the repository root): 25,695 bytes of source, 14,816 bytes minified (5,916 gzip -9). The module imports only the calendar of the tools and types, so the bundle holds the module and `calendar.ts`. Nothing in `src` imports it, so the app's bundle cannot change.
+
+The module is 452 lines where the plan allows about 400, and passes it for the reason the plan states, a reader and a writer of two messages. By section: the header comment, imports and the interface's types with their doc comments, lines 1 to 57; the two number functions, 27; the faults, the line reader, the version, the number, epoch and unit reading and the keyword tables that both readers share, 90; the OPM reader, 89; the OEM reader, 97; the writer, 92. The two readers differ in their block logic (the OPM holds a COMMENT until the next keyword shows its block; the OEM has explicit markers), and what they share is shared.
+
+## Limits
+
+- **17 digits.** A number's text may carry 17 significant digits, one more than the letter of the standard's 7.5.6 and 7.5.7 (16 or fewer); the tool that exports such a file says so to its user (3B). The owner chose it on 2026-12-10 (question 14).
+- **A leap second is refused.** A seconds field of 60 or more is `'bad-epoch'`: the standard and the reference tool allow one, and this base's UTC cannot hold one.
+- **Two rules of this module's own.** In a segment each state is later than the one before it, and none is before START_TIME or after STOP_TIME. The standard's text for the ephemeris lines and the reference tool require neither; the reference reader accepts files that break them.
+- **Epochs.** A date that came from a text of at most nine decimals comes back as its canonical text and the same two parts; any other date comes back as the same instant within 7e-10 s (4.99e-10 measured), split at 0 h. No count of decimals returns every fraction of a day bit for bit.
+- **XML is not read or written.** The CSV with inputs and sources of OE-3, and the files kept per profile, are 3B.
+- **A reader that multiplies by 1,000**, as Orekit does, returns the neighbouring double for about 18 % of the numbers this writer makes; a file from such a tool, read here, is the correctly rounded value of its text, one step from Orekit's own reading in 24 % of the 656 numbers measured and never more.
+- **Lines of an OPM or OEM that the module does not interpret** (the Keplerian, covariance, maneuver and user-defined values, the lines of a covariance section) are kept as text; their values are not looked into.
+- **A COMMENT after the last keyword of a message** is `'keyword-out-of-place'`, as the task says of a COMMENT anywhere but before the first keyword of its block; a file from another tool that ends with a comment is refused.
+
+## Not checked
+
+- The standard's own example files (none is in the repository; none was copied).
+- Any engine but this Node's V8 (Node 22).
+- Files of the size the pre-check measured (259,201 states): none was read here; the test's files are a few hundred lines.
+- The pull request number and the CI run, which the orchestrating session adds.
+- The default, heavy, fleet and browser suites (not selected).
