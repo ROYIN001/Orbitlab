@@ -66,7 +66,7 @@
       "id": "session-worker",
       "why": "Flight worker boundary and live stepping.",
       "paths": ["src/session/**"],
-      "checks": { "unit": ["tests/session.test.ts", "tests/live-stepping.test.ts", "tests/flight-lifecycle.test.ts", "tests/replay.test.ts", "tests/rigid-runtime.test.ts", "tests/rigid-replay.test.ts", "tests/monte-carlo-job-failures.test.ts", "tests/worker-language-boundary.test.ts"], "browser": ["@flight-journeys", "pwa-offline", "render-idle", "fx8-context-loss"] }
+      "checks": { "unit": ["tests/session.test.ts", "tests/session-flight-data-gate.test.ts", "tests/live-stepping.test.ts", "tests/flight-lifecycle.test.ts", "tests/replay.test.ts", "tests/rigid-runtime.test.ts", "tests/rigid-replay.test.ts", "tests/monte-carlo-job-failures.test.ts", "tests/worker-language-boundary.test.ts"], "browser": ["@flight-journeys", "pwa-offline", "render-idle", "fx8-context-loss"] }
     },
     {
       "id": "replay",

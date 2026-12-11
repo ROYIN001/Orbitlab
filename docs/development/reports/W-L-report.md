@@ -4164,7 +4164,7 @@ Every rule was told from the interface's comments: the order build, fly, after f
 **The change map** (`scripts/verification/change-map.json`, read with `scripts/verification/select-checks.mjs`; nothing changed there):
 
 - a change to `src/main.ts` selects this file through `composition-root` (`unit: ["*"]`);
-- a change to `src/session/flight-data-gate.ts` matches `always-repo-hygiene`, `app-build`, `session-worker` and `privacy-inventory`, and **does not select this file**: `session-worker` names its unit files one by one and this one is not among them. A change to the gate alone would run its 12 selected unit files without its own cases. Adding the file to `session-worker`'s list is for the orchestrating session;
+- a change to `src/session/flight-data-gate.ts` matches `always-repo-hygiene`, `app-build`, `session-worker` and `privacy-inventory`, and at 68724f3d **did not select this file**: `session-worker` names its unit files one by one and this one was not among them, so a change to the gate alone ran its 12 selected unit files without its own cases. The orchestrating session ruled the gap closed; the second commit below adds the file to `session-worker`'s list;
 - a change to this test file selects it through `changed-tests-run-themselves`.
 
 **Not held.**
@@ -4174,3 +4174,7 @@ Every rule was told from the interface's comments: the order build, fly, after f
 - `waiting` and `launchWaiting` after G6's served request (the interface reads as both false; not asserted), and while the request is being served (inside `build`, `fly` or `after`).
 - How many times `load` is called (G7 holds one build, not one load); a `load` that rejects (outside the contract); `ready` still false when the load ends; a `build` or `fly` that throws (the page's `preview` catches its own).
 - The re-review's notes: a press followed by an edit while the data load keeps the edit and loses the press (G5 holds this as the rule, as the latest request); the WebMCP tool `launch_mission` answering "playing" while a launch waits (`launchWaiting` could answer it; not held).
+
+**The second commit (the change map, on the orchestrating session's ruling).** `scripts/verification/change-map.json`: the rule `session-worker` gains `tests/session-flight-data-gate.test.ts` in its `unit` list, after `tests/session.test.ts`; nothing else in the map changes. No test under `tests/verification/` pins that list or a count it moves (`change-map-trials.json` names `worker-language-boundary` as an expected check only).
+
+Runs, each once: `node --test tests/verification/*.test.mjs` 128 of 128 pass; `node scripts/verification/select-checks.mjs --files src/session/flight-data-gate.ts --json` now selects 13 unit files, this one among them by `session-worker` (the same four rules, not the full set); `npx vitest run tests/repo-hygiene.test.ts` 9 of 9 pass.
