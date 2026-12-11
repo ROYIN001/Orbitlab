@@ -25,10 +25,13 @@
  * `astro-wl: the forecast rule (S30, Sa)`: `propagateCoast`, `nextApsis`, `physicalApsides` and `shootApsisVelocity` on
  *   seven states at the flight's Earth: `{ forecast: true }` against `{ stepS: 1 }` within bounds of about three times the
  *   prediction tree's figures (beside each bound); the gain in field evaluations; the default as it is.
- * `astro-wl: the air held over a step (Da1, Va1)`: `protonm/gto/50`, `electron/leo/50`, `angaraa5/leo/25`,
- *   `pslvxl/sso/50` flown to the end with and without `airEachStage`: the vehicle's end state, end time and osculating
- *   apsides, each debris piece's outcome, impact point and time, within about three times the prediction tree's
- *   `WL_OPT=K2` against `WL_OPT=G,Q,S30,Sa`; live on at least one row; a sub-stepped flight bit for bit; the six-DOF.
+ * `astro-wl: the air held over a step (Da1, Va1)`: `protonm/gto/50`, `electron/leo/50`, `soyuz21b/leo/50`,
+ *   `pslvxl/sso/50` flown to the end with and without `airEachStage`: the vehicle's end time, state and osculating
+ *   apsides, each debris piece's outcome, impact point and time, within one bound per figure for every row (the fleet's
+ *   largest figure times three, rounded up: an end apsis 6 m, the end time 0.25 s, an impact point 1 km, an impact time
+ *   1.5 s); live on at least one row; a sub-stepped flight bit for bit; the six-DOF within 1 cm. `angaraa5/leo/25` is
+ *   left out (its default guidance is to be adjusted after the speed work, docs/DECISIONS.md, "Decided 2026-12-10",
+ *   second row): the largest impact-point change measured, its URM-2's 284 m, stands in the report's tables only.
  *
  * At the base the options are ignored and `apexAsks` is undefined: the counts, the gain and the "live" assertions fail;
  * the bounds, the bit-for-bit equalities and the default's cases pass.
@@ -391,26 +394,42 @@ describe('astro-wl: the forecast rule (S30, Sa), at the functions', () => {
 
 // ---- N3: the air held over a step (Da1, Va1)
 
-/** [bound, measured] for each figure, `WL_OPT=K2` against `WL_OPT=G,Q,S30,Sa` in the prediction tree. */
-interface AirBounds {
-  key: string;
-  /** the end state: position (m), velocity (m/s), end time (s), osculating perigee and apogee (m) */
-  r: B; v: B; t: B; pe: B; ap: B;
-  /** the debris: the largest impact point apart along the ground (m), the largest impact time apart (s) */
-  impact: B; impactT: B;
-}
-const AIR_ROWS: AirBounds[] = [
+/**
+ * One bound per figure for every row: the largest figure measured over the fleet (the second menu's 27 rows under Va1
+ * and Da1, and the prediction tree's `WL_OPT=K2` against `WL_OPT=G,Q,S30,Sa` on the rows below), times three, rounded up.
+ * A bound of three times one row's own figure would break on any later change to that vehicle's flight with nothing
+ * wrong in the held air.
+ */
+const AIR = {
+  /** the osculating perigee and apogee at the end, m: the fleet's largest 1.94 m (`protonm/gto/50`'s apogee, Va1) */
+  apsis: 6,
+  /** the end time, s: the fleet's largest 0.075 s (Va1; 0.061 s under K2, `electron/leo/50`) */
+  time: 0.25,
+  /** an impact point apart along the ground, m: the fleet's largest 0.29 km (`angaraa5/leo/25`'s URM-2, Da1; 95th
+   * percentile 29 m) */
+  impact: 1000,
+  /** an impact time, s: the fleet's largest 0.5 s (a fairing of `vegac/sso/50`, K2 against the head: one 0.5 s debris
+   * sub-step below 60 km); on these rows at most 2.1e-4 s */
+  impactTime: 1.5,
+};
+/**
+ * The rows and what the prediction tree measured on each (`WL_OPT=K2` against `WL_OPT=G,Q,S30,Sa`): the end position
+ * (m), velocity (m/s) and time (s), the osculating perigee and apogee (m), the largest impact point apart (m) and
+ * impact time apart (s). The end position and velocity follow the end time (Electron's end is 0.027 s apart, so its
+ * end positions are 200 m apart along the orbit): they are bounded by the end time's bound times the end speed and the
+ * field's pull at the end, each with the apsis bound's 6 m (0.01 m/s) beside it.
+ *
+ * `angaraa5/leo/25` is left out: its default guidance is to be adjusted once after the speed work (docs/DECISIONS.md,
+ * "Decided 2026-12-10 (the S20 track: W-L after its last group; chat)", second row), so a figure of today's flight would
+ * hold a flight that will no longer exist. The largest impact-point change measured, its URM-2's 284 m (Da1; 1.72 m,
+ * 1.9e-3 m/s, 2.2e-4 s, 0.018 and 0.004 m for its end), stands in the report's tables only.
+ */
+const AIR_ROWS: { key: string; measured: string }[] = [
   // Va1's largest end-apsis change of the second menu (1.94 m)
-  { key: 'protonm/gto/50', r: [21, 7.008], v: [8e-4, 2.66e-4], t: [5e-3, 1.66e-3], pe: [0.022, 7.37e-3], ap: [5.8, 1.94],
-    impact: [195, 64.89], impactT: [4.3e-5, 1.43e-5] },
-  // its end is 0.027 s apart, so its end positions are 200 m apart along the orbit
-  { key: 'electron/leo/50', r: [600, 200.1], v: [0.66, 0.2215], t: [0.082, 0.0272], pe: [1.6, 0.519], ap: [0.71, 0.237],
-    impact: [10.4, 3.458], impactT: [1e-6, 2.28e-7] },
-  // its URM-2: Da1's largest impact-point change of the second menu (0.28 km)
-  { key: 'angaraa5/leo/25', r: [5.2, 1.717], v: [5.7e-3, 1.90e-3], t: [6.5e-4, 2.15e-4], pe: [0.054, 0.0181], ap: [0.013, 4.35e-3],
-    impact: [853, 284.2], impactT: [6.5e-4, 2.14e-4] },
-  { key: 'pslvxl/sso/50', r: [2.6, 0.8524], v: [2.2e-3, 7.27e-4], t: [8.6e-4, 2.86e-4], pe: [2.4, 0.798], ap: [0.033, 0.0110],
-    impact: [87, 29.03], impactT: [1.5e-4, 4.89e-5] },
+  { key: 'protonm/gto/50', measured: 'end 7.008 m, 2.66e-4 m/s, 1.66e-3 s; perigee 7.37e-3, apogee 1.94 m; impact 64.89 m, 1.43e-5 s' },
+  { key: 'electron/leo/50', measured: 'end 200.1 m, 0.2215 m/s, 0.0272 s; perigee 0.519, apogee 0.237 m; impact 3.458 m, 2.28e-7 s' },
+  { key: 'soyuz21b/leo/50', measured: 'end 0.669 m, 7.19e-4 m/s, 1.40e-4 s; perigee 4.34e-3, apogee 0.2175 m; impact 93.2 m (Blok I), 0 s' },
+  { key: 'pslvxl/sso/50', measured: 'end 0.852 m, 7.27e-4 m/s, 2.86e-4 s; perigee 0.798, apogee 0.0110 m; impact 29.03 m, 4.89e-5 s' },
 ];
 /** The great-circle distance between two impact points on a sphere of the equatorial radius, m. */
 function along(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -423,21 +442,23 @@ const apart: Record<string, number> = {};
 
 describe('astro-wl: the air held over a step (Da1, Va1)', () => {
   for (const row of AIR_ROWS) {
-    it(`${row.key}: with airEachStage and without, the vehicle and every debris piece within about three times the prediction tree's figures`, { timeout: 120_000 }, () => {
+    it(`${row.key}: with airEachStage and without, the vehicle and every debris piece within the fleet's bounds (measured: ${row.measured})`, { timeout: 120_000 }, () => {
       const each = fly(fleetRow(row.key), { airEachStage: true }).sim, held = fly(fleetRow(row.key), {}).sim;
-      const within = (what: string, got: number, [bound, measured]: B) =>
-        expect.soft(Math.abs(got), `${what} (measured ${measured}, bound ${bound})`).toBeLessThanOrEqual(bound);
+      const within = (what: string, got: number, bound: number) =>
+        expect.soft(Math.abs(got), `${what} (bound ${bound}; measured on this row: ${row.measured})`).toBeLessThanOrEqual(bound);
       // the vehicle
       expect(held.state.status, 'the status').toBe(each.state.status);
       expect(held.state.status, 'the row reaches orbit').toBe('orbit');
       expect.soft(held.events.map((e) => e.key), 'the event keys').toEqual(each.events.map((e) => e.key));
       apart[row.key] = dist(held.state.r, each.state.r);
-      within('the end position, m', apart[row.key], row.r);
-      within('the end velocity, m/s', dist(held.state.v, each.state.v), row.v);
-      within('the end time, s', held.state.t - each.state.t, row.t);
+      within('the end time, s', held.state.t - each.state.t, AIR.time);
+      const speed = Math.hypot(each.state.v.x, each.state.v.y, each.state.v.z);
+      const pull = MU_EARTH / (each.state.r.x ** 2 + each.state.r.y ** 2 + each.state.r.z ** 2);
+      within('the end position, m (the end time\'s bound times the end speed, and 6 m)', apart[row.key], AIR.time * speed + AIR.apsis);
+      within('the end velocity, m/s (the end time\'s bound times the field\'s pull, and 0.01 m/s)', dist(held.state.v, each.state.v), AIR.time * pull + 0.01);
       const a = elementsFromState(each.state.r, each.state.v), b = elementsFromState(held.state.r, held.state.v);
-      within('the osculating perigee, m', b.periapsisAlt - a.periapsisAlt, row.pe);
-      within('the osculating apogee, m', b.apoapsisAlt - a.apoapsisAlt, row.ap);
+      within('the osculating perigee, m', b.periapsisAlt - a.periapsisAlt, AIR.apsis);
+      within('the osculating apogee, m', b.apoapsisAlt - a.apoapsisAlt, AIR.apsis);
       // the debris
       expect(held.debris.map((d) => [d.id, d.name, d.outcome ?? null, d.alive]), 'every piece, its outcome')
         .toEqual(each.debris.map((d) => [d.id, d.name, d.outcome ?? null, d.alive]));
@@ -447,9 +468,9 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
         expect.soft(!!e.impact, `${d.name} (${d.id}): an impact point both ways or neither`).toBe(!!d.impact);
         if (!d.impact || !e.impact) return;
         impacts++;
-        within(`${d.name} (${d.id}): the impact point apart, m`, along(d.impact, e.impact), row.impact);
+        within(`${d.name} (${d.id}): the impact point apart, m`, along(d.impact, e.impact), AIR.impact);
         expect.soft(e.impact.t === undefined, `${d.name} (${d.id}): an impact time both ways or neither`).toBe(d.impact.t === undefined);
-        if (d.impact.t !== undefined && e.impact.t !== undefined) within(`${d.name} (${d.id}): the impact time apart, s`, e.impact.t - d.impact.t, row.impactT);
+        if (d.impact.t !== undefined && e.impact.t !== undefined) within(`${d.name} (${d.id}): the impact time apart, s`, e.impact.t - d.impact.t, AIR.impactTime);
       });
       expect(impacts, 'the row has debris that comes down').toBeGreaterThan(0);
     });
@@ -457,7 +478,7 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
 
   it('live: on at least one row the two flights end more than 1e-6 m apart (an option that is ignored gives 0)', { timeout: 10_000 }, () => {
     expect(Object.keys(apart).length, 'the rows above were flown').toBe(AIR_ROWS.length);
-    // measured: 7.0, 200, 1.7 and 0.85 m
+    // measured: 7.0, 200, 0.67 and 0.85 m
     expect(Math.max(...Object.values(apart))).toBeGreaterThan(1e-6);
   });
 
@@ -479,7 +500,7 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
     expect(above, 'steps flown at or above 86 km').toBeGreaterThan(100);
   });
 
-  it('the six-DOF: falcon9/leo/50 to T+250 s, the position within 4.1e-3 m both ways (measured 1.35e-3) and not equal', { timeout: 120_000 }, () => {
+  it('the six-DOF: falcon9/leo/50 to T+250 s, the position within 1 cm both ways (measured 1.35e-3 m; three times, rounded up) and not equal', { timeout: 120_000 }, () => {
     const dynamics: DynamicsConfig = { model: 'sixDof', wind: 'calm', seed: 20260919 };
     const until = (s: Simulation) => s.state.t >= 250;
     const each = fly(fleetRow('falcon9/leo/50', dynamics), { airEachStage: true }, until).sim;
@@ -488,7 +509,7 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
     expect(each.state.t).toBeGreaterThanOrEqual(250);
     expect(held.state.status).toBe(each.state.status);
     const d = dist(held.state.r, each.state.r);
-    expect.soft(d, 'the position apart, m (measured 1.35e-3)').toBeLessThanOrEqual(4.1e-3);
+    expect.soft(d, 'the position apart, m (measured 1.35e-3)').toBeLessThanOrEqual(0.01);
     expect.soft(d, 'live: the position apart, m').toBeGreaterThan(0);
   });
 });
