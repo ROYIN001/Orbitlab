@@ -15,13 +15,22 @@
  * the workers found as the app constructs them (`new Worker(new URL('<literal>', import.meta.url))`), and a static
  * graph is the static imports and re-exports that survive type erasure.
  *
+ * The modules with no inline run (the orchestrating session's ruling on R4) are named in `NO_INLINE_RUN`, each with
+ * its reason: src/physics/monte-carlo-job.ts and src/physics/tune-job.ts. When their worker cannot be had, the set or
+ * the tuning fails; nothing flies on the main thread, so an `import()` of the flight's data there would be code with
+ * no use. The case holds two things: (b) every module in that list is still found as a constructor of a flying
+ * worker, so that an entry gone stale fails the case; (a) every other module that constructs a flying worker loads
+ * the flight's data by `import()`, itself or through a module its static graph reaches. There is no structural rule
+ * for "has an inline run" (one from the static graph does not separate them: monte-carlo-job.ts reaches the
+ * simulation through ./monte-carlo), so the list is held by reading, not by a case. A new constructor of a flying
+ * worker fails (a) until it loads the data or is put in the list with a reason.
+ *
  * Today (c73d6e51) it finds six modules: src/lessons/recheck-job.ts, src/session/session.ts and
- * src/ui/build/ratings-job.ts pass (each holds the `import()` itself); src/ui/build/readiness-job.ts fails, as the
- * review found, and so do src/physics/monte-carlo-job.ts and src/physics/tune-job.ts, which the brief did not expect.
- * Those two have no inline run (a worker that cannot be had fails the set or the tuning; nothing flies on the main
- * thread), but the case holds every constructor of a flying worker as the brief words it, and is kept as it is: the
- * report (docs/development/reports/W-L-report.md, the review's fix round) leaves the ruling on them to the
- * orchestrating session. It passes once each of the three loads the data by `import()` (or the case is narrowed).
+ * src/ui/build/ratings-job.ts load the data (each holds the `import()` itself), the two of the list are found, and
+ * src/ui/build/readiness-job.ts does not load it, as the review found: (b) passes and (a) fails naming
+ * readiness-job.ts alone. It passes once readiness-job.ts loads the data before its inline review, as
+ * ratings-job.ts does. The break seen to catch a stale entry: a made-up module added to the list (the report,
+ * docs/development/reports/W-L-report.md, the review's fix round, gives the run).
  */
 import { describe, expect, it } from 'vitest';
 import { parseAst } from 'vite';
@@ -155,6 +164,16 @@ function staticGraph(entry: string): Set<string> {
 const loadsData = (file: string): boolean =>
   CODE.test(file) && parse(file).dynamic.some((spec) => spec.startsWith('.') && resolveImport(file, spec) === FLIGHT_DATA);
 
+/**
+ * The modules that construct a flying worker and fly nothing on the main thread when it cannot be had, each with its
+ * reason (the orchestrating session's ruling on R4, read from the code; no case asserts that they do not fly inline).
+ */
+const NO_INLINE_RUN: Record<string, string> = {
+  'src/physics/monte-carlo-job.ts': 'a worker that cannot be built or sent its first run makes the constructor throw (the set '
+    + 'fails; src/ui/monte-carlo.ts `start` returns the message), and a worker lost later ends the set failed (`workerLost`)',
+  'src/physics/tune-job.ts': '`runTuneJob` rejects and src/ui/panel.ts `autotune` shows `setup.tune.error`',
+};
+
 describe('astro-wl: the data\'s reach, inline (W-L Task 3, review fix R4)', () => {
   /** each module that constructs a flying worker, with that worker's entry */
   const constructors = SOURCES.flatMap((file) => parse(file).workers
@@ -163,17 +182,20 @@ describe('astro-wl: the data\'s reach, inline (W-L Task 3, review fix R4)', () =
     .filter(({ entry }) => staticGraph(entry).has(SIMULATION)));
   const modules = [...new Set(constructors.map((c) => c.module))].sort();
 
-  it('finds the modules that construct a flying worker: the three with an inline run among them', () => {
+  it('finds the modules that construct a flying worker, every module of NO_INLINE_RUN among them (no entry stale)', () => {
     expect(modules.map(rel)).toEqual(expect.arrayContaining(['src/lessons/recheck-job.ts', 'src/ui/build/ratings-job.ts', 'src/ui/build/readiness-job.ts']));
+    const stale = Object.entries(NO_INLINE_RUN).filter(([m]) => !modules.map(rel).includes(m))
+      .map(([m, why]) => `${m} (listed as: ${why}) is not found as a constructor of a flying worker: the entry is stale`);
+    expect(stale).toEqual([]);
   });
 
-  it('each of them loads the flight\'s data by `import()`, itself or through a module its static graph reaches', () => {
-    const verdicts = modules.map((m) => {
+  it('each of them not in NO_INLINE_RUN loads the flight\'s data by `import()`, itself or through a module its static graph reaches', () => {
+    const verdicts = modules.filter((m) => !(rel(m) in NO_INLINE_RUN)).map((m) => {
       const own = loadsData(m);
       const through = own ? null : [...staticGraph(m)].find(loadsData) ?? null;
       return { module: rel(m), loads: own ? 'itself' : through ? `through ${rel(through)}` : 'no' };
     });
-    console.info(`modules that construct a flying worker:\n${verdicts.map((v) => `  ${v.module}: ${v.loads}`).join('\n')}`);
+    console.info(`modules that construct a flying worker and fly inline without one:\n${verdicts.map((v) => `  ${v.module}: ${v.loads}`).join('\n')}`);
     expect(verdicts.filter((v) => v.loads === 'no').map((v) => v.module)).toEqual([]);
   });
 });

@@ -3623,18 +3623,26 @@ The first two were on the slow list before the speed work and came back; the las
 
   *On a scratch implementation* (`geodeticFromEcef(toEarthFixed(earth, t, r))`) all R3 cases pass.
 - **R3 (b) (fails today), the same file.** `falcon9/leo/50` and `vegac/sso/50` in the point mass, flown to their ends. For every piece with an impact, the case asserts that `restT` equals `impact.t`: the resting position `d.r` is the position at the impact's time, and nothing moves an impacted piece after it. The reported latitude and longitude are then turned back by `groundPointEci` at `impact.t` and at the geodetic height of `toEarthFixed(d.r)`. The horizontal distance is the component of the difference normal to `earth.vertical(t, d.r)`. Bound 0.5 m. Today **11.49 to 11.54 m** (Falcon 9's first stage and both halves) and **11.71 to 11.76 m** (Vega-C's P120C, both halves, Zefiro 40; the Zefiro 9 reaches orbit). On the scratch implementation, with `latLonAt` in `src/physics/sim/debris.ts` through `geodeticOfEci` at the contact's time, it passes.
-- **R4 (fails today), `tests/astro-wl-data-reach-inline.test.ts`**, in the form of `tests/astro-wl-data-reach.test.ts`. Every module that constructs a flying worker must hold an `import()` of `src/physics/flight-data.ts`, or reach a module that does. The modules found, and their result today:
+- **R4 (fails today), `tests/astro-wl-data-reach-inline.test.ts`**, in the form of `tests/astro-wl-data-reach.test.ts`, as the orchestrating session ruled after the first commit. The two modules with no inline run are named in `NO_INLINE_RUN`, each with its reason:
+  - `src/physics/monte-carlo-job.ts`: a worker that cannot be built or sent its first run makes the constructor throw, and `src/ui/monte-carlo.ts` `start` returns the message; a worker lost later ends the set failed (`workerLost`).
+  - `src/physics/tune-job.ts`: `runTuneJob` rejects and `src/ui/panel.ts` `autotune` shows `setup.tune.error`.
+
+  In both, nothing flies on the main thread, so an `import()` of the flight's data there would be code with no use. The case holds two things:
+  - (b) every listed module is still found as a constructor of a flying worker, so an entry gone stale fails;
+  - (a) every other module that constructs a flying worker loads the flight's data by `import()`, itself or through a module its static graph reaches.
+
+  There is no structural rule for "has an inline run": `monte-carlo-job.ts` reaches the simulation through `./monte-carlo`, so the static graph does not separate them. A new constructor of a flying worker therefore fails (a) until it loads the data or is listed with a reason. The modules found, and their result today:
 
 | module | today |
 |---|---|
-| `src/lessons/recheck-job.ts` | passes: holds the `import()` itself |
-| `src/session/session.ts` | passes: holds the `import()` itself (`loadFlightData`) |
-| `src/ui/build/ratings-job.ts` | passes: holds the `import()` itself |
-| `src/ui/build/readiness-job.ts` | **fails**, as the review found |
-| `src/physics/monte-carlo-job.ts` | **fails**: not expected by the brief |
-| `src/physics/tune-job.ts` | **fails**: not expected by the brief |
+| `src/lessons/recheck-job.ts` | loads the data: the `import()` itself |
+| `src/session/session.ts` | loads the data: the `import()` itself (`loadFlightData`) |
+| `src/ui/build/ratings-job.ts` | loads the data: the `import()` itself |
+| `src/physics/monte-carlo-job.ts` | listed, no inline run; found, so the entry is not stale |
+| `src/physics/tune-job.ts` | listed, no inline run; found, so the entry is not stale |
+| `src/ui/build/readiness-job.ts` | **does not load it**, as the review found |
 
-  Neither `monte-carlo-job.ts` nor `tune-job.ts` has an inline run: a worker that cannot be had fails the set or the tuning, and nothing flies on the main thread. The case is kept as briefed and the ruling on them is the orchestrating session's: give each an `import()` (harmless) or narrow the case to modules with an inline run.
+  (b) passes. (a) fails naming `src/ui/build/readiness-job.ts` alone. *Break:* a made-up `src/physics/made-up-job.ts` added to the list fails (b), saying the entry is stale (restored after).
 - **R5 (a guard: passes), `tests/verification/change-map-flight-base.test.mjs`**, as ruled, in the form of `change-map.test.mjs`'s `astro-propagate` case, parsed by `parseAst` so that type-only imports are left out. From `simulation.ts` and `flight-data.ts` it reaches eighteen files under `src/astro/`, `src/orbit/` and `public/data/`:
   - the fourteen `src/astro/base/` files;
   - `src/orbit/eop-table.ts` and `src/orbit/solar-series.ts`;
@@ -3647,7 +3655,7 @@ The first two were on the slow list before the speed work and came back; the las
 | run | result | time |
 |---|---|---|
 | `tests/astro-wl-review.test.ts` | 10 cases, 5 pass, 5 fail. Pass: R1's four rows and R3 (a)'s "the pole matters". Fail: R2, R3 (a)'s two round trips, R3 (b)'s two rows | 70 s (R2 65.5 s; R1 0.8 s; R3 1.2 s) |
-| `tests/astro-wl-data-reach-inline.test.ts` | 2 cases, 1 pass, 1 fail (the three modules above) | 3.6 s |
+| `tests/astro-wl-data-reach-inline.test.ts` (after the ruling) | 2 cases, 1 pass, 1 fail: (a), naming `readiness-job.ts` alone | 3.1 s |
 | `tests/verification/change-map-flight-base.test.mjs` | 1 of 1 pass | 0.6 s |
 | `npm run typecheck` | clean | |
 | `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts` | 2 files, 16 of 16 | |
@@ -3660,6 +3668,6 @@ The first two were on the slow list before the speed work and came back; the las
 - The six-DOF's impact points: R3 (b) is the point mass only. The rigid contact's `latLonAt` path is held by no flight here.
 - The other sites the review named that form a latitude and longitude the old way (the map, telemetry, the ground track): only the debris record is flown here.
 - The page's session when no worker can be had, and a Launch pressed while the data load. No unit case reaches either: R4 holds the import's presence, not its order before the first flight.
-- Whether `monte-carlo-job.ts` and `tune-job.ts` need the data (R4's extra failures, above).
+- That `monte-carlo-job.ts` and `tune-job.ts` fly nothing inline. `NO_INLINE_RUN` is held by reading the code, not by a case: R4 asserts only that its entries still construct a flying worker.
 - R1 holds the first ten steps from T+1 s only, not the kick or the stored programmes' use of the plumb line.
 - R2 holds one row to T+500 s, the fairing halves and the P120C; the orbit's 30 s steps are not reached.
