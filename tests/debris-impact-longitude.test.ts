@@ -4,7 +4,8 @@
  * `lat`/`lon` of its `evt.stageImpact`.
  *
  * The longitude is the body's inertial position at contact, taken round with
- * Greenwich's sidereal angle at the contact time (`restT`). The two contacts
+ * Greenwich's sidereal angle at the contact time (`restT`) (since W-L Task 3's
+ * review fix round, the flight's whole turn to the Earth-fixed frame there). The two contacts
  * `stepDebris` finds part-way through a step took the angle of another
  * instant:
  * - a passive point mass, in `stepDebris`'s sub-steps, took `state.theta`,
@@ -24,7 +25,7 @@ import { Simulation, type Debris } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
 import { guidanceForVehicle } from '../src/physics/defaults';
 import { defaultDynamics } from '../src/physics/rigid/config';
-import { eciToLatLon } from '../src/physics/orbital';
+import { eciToLatLon, toEarthFixed } from '../src/physics/orbital';
 import { RAD } from '../src/physics/constants';
 import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { RigidDebrisRuntime } from '../src/physics/rigid/debris-runtime';
@@ -86,14 +87,12 @@ function fly(sim: Simulation, until: (contacts: Contact[]) => boolean, limit: nu
 }
 
 /**
- * The longitude at the contact, degrees: its position turned to the Earth-fixed frame by the flight's one Earth angle
- * at its time (`sim.earth.angle`, plan S20-WL group (a), which the app's impact longitude takes), read by the base's
- * geodesy. A mirror of the app's model, its bound unchanged.
+ * The longitude at the contact, degrees: its position turned to the Earth-fixed frame by the flight's own turn at its
+ * time, the pole included (`toEarthFixed`, plan S20-WL group (b); the app's impact longitude takes it since W-L
+ * Task 3's review fix round, where it took the one Earth angle, `sim.earth.angle`, from group (a)), read by the base's
+ * geodesy. A mirror of the app's model, built from its parts; its bound unchanged.
  */
-const lonAt = (sim: Simulation, c: Contact) => {
-  const th = sim.earth.angle(c.t), cs = Math.cos(th), sn = Math.sin(th);
-  return geodeticFromEcef({ x: cs * c.r.x + sn * c.r.y, y: -sn * c.r.x + cs * c.r.y, z: c.r.z }).lon * RAD;
-};
+const lonAt = (sim: Simulation, c: Contact) => geodeticFromEcef(toEarthFixed(sim.earth, c.t, c.r)).lon * RAD;
 
 describe('a spent body\'s impact longitude is taken at its contact time', () => {
   afterEach(() => { vi.restoreAllMocks(); });

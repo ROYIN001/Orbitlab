@@ -3752,3 +3752,18 @@ On `wl-fix` the reference author's commits are `2cfd1fc3` and `4a6d4f14` (large 
    - `src/main.ts` (the page's own flight when no worker can be had; a Launch pressed while the data load): no unit case reaches it; the browser journeys after this round are its check, and the diff is read.
 
 **Ruling.** The cases are accepted. The implementer (large tier) is seated on `wl-fix` at this commit for the four fixes of the review's ruling; it edits nothing under `tests/`.
+
+### The fix round: the mirror of the impact's longitude (reference author)
+
+The plan's rule (`docs/development/plan/S20-WL.md`, §6, "Mirrors that a frozen copy cannot keep") is that a helper that copies the app's own model is pointed at the interface's function, its bound unchanged, in the check commit of the group that switches the app. This fix round switches the app's impact longitude from the one Earth angle to the flight's whole turn. So `tests/debris-impact-longitude.test.ts`'s `lonAt` is now `geodeticFromEcef(toEarthFixed(sim.earth, c.t, c.r)).lon * RAD`, built from the parts rather than `geodeticOfEci`, which does not exist at the base. Its doc comment and the file header say so. The bound `1e-6` and every other line are as they were, the two latitude lines among them: they are rows of Task 4's table (plan §6, `:108-109`, `:142-143`).
+
+The file alone was run once at the base and once on the implementer's working tree, `--maxWorkers=1`:
+
+| tree | about | six-DOF case (Soyuz to the station, Blok A) | point-mass case |
+|---|---|---|---|
+| base, `ec943fd9` (scratch worktree) | 91 s, the six-DOF case 86 s | fails at its longitude line: 6.111e-5° against 1e-6 (the base's app takes the one angle) | fails as on the known-failing list: "Blok A (core): expected 0 to be greater than 0.1" |
+| implementer's working tree | 92 s, the six-DOF case 88 s | passes its longitude line; fails at its latitude line by the pole: 51.45225151348289 against 51.45216488872898, a difference of 8.66e-5° against `toBeCloseTo(…, 9)` | the same as at the base |
+
+The six-DOF case stays red at its latitude line until Task 4's table, of which it is already a row.
+
+At this commit: `npm run typecheck` is clean on the implementer's tree, and `tests/repo-hygiene.test.ts` passes 9 of 9.
