@@ -3528,3 +3528,73 @@ Reading: the flight's own integration stands 0.7 to 5.8 mm from the reference at
 3. **Open loop:** millimetres at the cut-off and centimetres after an orbit's coast for the integration alone; up to 1.4 m at the end of a transfer coast with the held air, inside what the owner took with K2. Nothing is stopped.
 4. **The two Sun-synchronous rows fly about 7° off their plan's azimuth at the base and at the head alike.** Not W-L's and not examined here; it goes to the owner's list with the kick.
 5. **Not run:** the heavy suite beyond the one file, the fleet suite, the browser; the cross-checks at any commit between the base and the head; the six-DOF in the open-loop check (it is the point mass's, as 4b was).
+
+## Task 3, "Then", item 4: the size [D-38] (the orchestrating session, 2026-12-11)
+
+*Measured by the orchestrating session at the base commit `ef375870` and at the head (`fa6caccc`, the code of `9be77e03`), each in a scratch worktree: `npx vite build`, then `node scripts/bundle-budget.mjs` on the build's log; a second build of each with `--sourcemap`, whose maps give every chunk's bytes to its source modules; and the head built once more after `npm run snapshots` (every source answered: space weather as of 2026-12-11 06:00 UTC, the Earth-orientation table 3,273 days, the satellite catalogue). The tools and every table are evidence in `tests/fixtures/astro/evidence/wl-size/` (`tables.txt`). kB of 1,000 bytes, raw. `budgets.json` is not touched: a ceiling is raised on the owner's word only.*
+
+### The groups against their ceilings
+
+| group | base | head | change | ceiling | head against it | the head with the refreshed data |
+|---|---|---|---|---|---|---|
+| `precache code` | 11,307.8 | 11,356.8 | **+49.0** | 11,312.0 | **+44.8 over** | 11,358.3 |
+| `other chunks` | 2,363.2 | 2,410.3 | +47.1 | 2,368.0 | **+42.3 over** | 2,411.8 |
+| `precache data/` | 1,118.8 | 1,118.8 | 0 | 1,394.0 | 275.2 unused | 1,120.5 |
+| `precache` (code and data) | 12,426.6 | 12,475.6 | +49.0 | 12,706.0 | 230.4 unused | 12,478.8 |
+| `th-*.js` | 764.6 | 766.3 | +1.7 | 765.0 | **+1.3 over** | 766.3 |
+| `ru-*.js` | 598.5 | 599.7 | +1.2 | 599.0 | **+0.7 over** | 599.7 |
+| `index-*.js` | 2,116.5 | 2,115.0 | −1.5 | 2,151.5 | 36.5 unused | 2,115.0 |
+| `flight.worker-*.js` | 4.5 | 4.6 | +0.1 | 5.0 | 0.4 unused | 4.6 |
+
+Every other named group is as at the base to 0.1 kB. Reported only: the start load (the page and what it links) 3,909.5 → 3,938.2 kB (+28.7; 34 → 35 files); `precache code` compressed, +15.0 kB by gzip and +12.4 kB by brotli. The S20 rule's target (S20:170) is 40 kB added to the flight core: **W-L adds 49.0 kB in all, about 47 of them in the flight's own chunks** (3.7 of those moved out of `index`), so the target is passed and the rule sends the figures to the owner.
+
+### Chunk by chunk (+48,932 B)
+
+| what | chunks | bytes |
+|---|---|---|
+| **the forecast in the code** (answer 23.ข: the flight builds its solar indices from the bundled history and the forecast) | `flight-data-*` new: `public/data/space-weather.json` and 167 B of code | +16,539 |
+| **the flight's own code** | `mission-*` +14,876: the nozzle law and its table (`physics/nozzle.ts` 3,911, `data/nozzles.ts` 4,055, group (g)), `flight-earth.ts` 3,089, `vehicle.ts` +2,022. `simulation-*` +11,342: `orbit/solar-series.ts` 3,663 (out of `index`, below), `simulation.ts` +2,800, and eleven files by 340 to 770 B each (the coast, staging, the rendezvous, the allocation, the debris, the burns, the guidance) | +26,218 |
+| the base's own chunks, dealt again | `eop-table-*` 159,740 → 94,855, with `msis-*` (42,482) and `propagate-*` (24,586) new beside it: NRLMSISE-00 moved from `astro/propagate` to `astro/base` at the same size (30,080 → 30,313 B), the fast field +494 B, `base/air.ts` 506 B | +2,183 |
+| wording, three languages | `th-*` +1,641, `ru-*` +1,207, English inside `recheck-*` +1,237 (the notes of groups (g) and (i), and the re-check's note) | +4,085 |
+| small | `ltan-*` new 916; `orbital-*` +955; `readiness-core-*` +656 (the design warnings); `kepler-*` +295; six workers +34 to +37 each and `flight.worker-*` +140; `rolldown-runtime-*` new 158; fourteen chunks by 1 to 146 B | +4,025 |
+| gone or smaller | `index-*` −1,420 (`solar-activity.ts` −3,173, the series' code now in `simulation-*`); `ephemeris-series-*` gone −1,355; `real-sky-*` −729; `geodesy-*` gone −583 (in `eop-table-*` now); four chunks by 3 to 13 B | −4,118 |
+
+### What the plan says the start load must not hold
+
+| | where it is at the head | in the start load? |
+|---|---|---|
+| `src/physics/flight-data.ts` | `flight-data-*` | **no**: the page asks for it with `import()` at three places; the six flying workers import it outright |
+| `public/data/space-weather.json` | inside `flight-data-*` (and still a file of `precache data/`, which the Orbit side fetches) | **no** |
+| `src/data/solar-daily.json` | `solar-daily-*`, 207.0 kB, as at the base | **no** |
+| `src/orbit/solar-series.ts` | `simulation-*`, 3,663 B of code and no data | yes, as its code was at the base, inside `solar-activity.ts` in `index-*` (3,809 → 636 B there): moved, not added |
+
+**The Orbit side's lazy history chunk** (answer 23.ข's question) is where it was: `solar-daily-*` is still a chunk of its own, loaded by the Orbit side when first needed (`solar-activity.ts:60`) and now also imported by `flight-data-*`. The Earth-orientation table is in the start load by design since PA-P, one copy (`eop-table-*`). New in the start load by name are `msis-*`, `propagate-*` and `ltan-*`; the first two are bytes that were inside `eop-table-*` at the base.
+
+### The refresh (answer 19.ข)
+
+The deploy refreshes the data before it builds. Against the head built with the committed data, the head built with today's: `eop-table-*` +1,811 B (76 more days of the table, 23.8 B a day, R-21's figure), `flight-data-*` −277 B (the forecast's window), nothing else; +1.5 kB of code in all. A Pages build therefore stands 1.5 kB above a pull request's today, and gains about 0.7 kB a month.
+
+**The flights move with the refreshed data, and this is new with W-L.** The probe at the head, flown with today's data against the committed data (`tables.txt`, §8): **all 27 fleet hashes differ**; the gate stays 21 and no verdict changes; the physical apsides move by a median of 2.4 and 2.7 cm, the Δv left by 2e-7 m/s; three rows move further where a decision falls the other way (`electron/leo/50`: the target reached 395 s later, perigee +161 m; `sputnik8k71ps/leo/50`: apogee +6.0 km). The placement flights and every lesson flight move; Apollo 11 (1969) does not. The fleet flies on 2026-09-15: its indices come from the committed history, but the 81-day mean around that day reaches past the history's end (2026-09-25) into the forecast file, and the table's last days are revised by each refresh. Before W-L no flight read either file.
+
+**The Pages journey `recheck` was not run: it is held.** The runner lists it as "held, not run: the teaching tools are held back (owner, 2026-10-17)" and the orchestrating session did not lift the hold. In its place the same check was made in Node (the `check_results` call of `tests/recheck.test.ts`, its whole answer written out) with the committed data and with today's. The counts cannot show anything yet: at the head all six records differ from the fixture either way, W-L's flights having moved (a row of the re-record table). The values do: **11 of the answer's values move with the data** (`tables.txt`, §9). The fixture's class is dated 2026-10-06, after the committed history's end, so its flights read the forecast outright: one failed flight's Δv left goes from 25.65 to 23.59 m/s (8 %, its tolerance 1 %), an expected period by 1e-5, the rest by 1e-6 or less.
+
+### Ruling, and what goes to the owner
+
+1. **The table is the owner's to sign.** The orchestrating session's proposal keeps the `precache` total where it is and moves 50 kB of the data side's unused room to the code side, as #302 did: `precache code` 11,312 → 11,362 (3.7 kB over today's Pages figure, about 150 days of the table's growth), `other chunks` 2,368 → 2,415 (3.2 kB over it), `precache data/` 1,394 → 1,344 (223.5 kB still unused), `precache` 12,706 unchanged, `th-*.js` 765 → 767, `ru-*.js` 599 → 600. The named reason: W-L's flight base, by the table above. The other ways: raise the total by the same 50 kB and leave the data side its room; or raise nothing and take size out first, where the one piece above 8 kB is the forecast in the code (16.5 kB), which answer 23.ข put there.
+2. **`src/orbit/solar-series.ts` in the start load is accepted:** code that was already there under another module's name, 3.7 kB, no data. The three things the plan's list is about (the flight's data module, the history, the forecast) are out of it.
+3. **How Pages judges the re-check** (the plan's stop). Nothing on Pages asserts those counts today: the journey is held, and Pages' unit shards run with the committed data. When the teaching tools return, the journey will meet, on a refreshed build, records flown with other data than the build's: the re-check's `dataDiffers` note is made for exactly that, and the journey must then hold its counts on a build with the committed data and judge the records whose data differ apart. That is a change to a journey, a reference author's, made when the hold is lifted; it is on the owner's list from today.
+4. **For the owner, before the merge:** Pages runs its browser journeys on the refreshed build, and W-L's flights are not the same there as on a pull request's build. The journeys' one run on CI after the signature flies the committed data and cannot see it. The orchestrating session recommends one more run of the journeys, on a build made after `npm run snapshots`, in a session of its own, before the pull request merges.
+5. **Not measured:** the sizes at any commit between the base and the head (each group's report has its own); the browser's memory or load time; the journeys on a refreshed build (point 4).
+
+### The run on `fa6caccc`, and what it adds to the question of the time limits
+
+CI's run [48773191315](https://github.com/ROYIN001/Orbitlab/actions/runs/48773191315) on `fa6caccc` (the section before this one and its evidence; no code). `build` red at the budget step only, the four groups above. All three shards finished (753 s, 1,028 s and 1,347 s): 428 files, 48 fail; 11,433 cases, **117 fail** (34, 58 and 25); one file and 15 cases more than the run before are main's `tests/astro-tools-relative.test.ts` (#311), which CI's merge ref carries and which passes. The failures are the 113 of the run before and **four time-outs on shard 3, whose runner was a third slower than the one before it** (1,347 s against 995 s). No assertion is new.
+
+| case | its limit | on this run | on the three runs before |
+|---|---|---|---|
+| `tests/ascent.test.ts`, Soyuz-2.1a with a 7.15 t crew ship | 30 s | 31.2 s | 18.9, 19.2, 26.4 s |
+| `tests/explore.test.ts`, "lightens an overloaded Soyuz …" | 5 s | 6.9 s | 3.6, 3.4, 4.2 s |
+| `tests/astro-wl-ltan.test.ts`, (iii) | 5 s | 5.5 s | 2.9, 3.1, 3.9 s |
+| `tests/satellite-diagrams.test.ts`, "every template's diagrams carry its figures exactly …" | 5 s | 5.6 s | 1.8, 3.2, 2.6 s |
+
+The first two were on the slow list before the speed work and came back; the last two are new names, each a case that runs at 40 to 80 % of the default limit on an ordinary runner. With the four cases that fail on every run (the section "the speed after the work, measured again"), this is what the suite looks like at the speed the owner took: across the twelve shard runs since K2, one slow runner added four time-outs, and other cases stand as near their limits (`d06-satellite-verdict`'s "offers the rockets that can fly it", 56.4 s of 60 s on one run; `ascent`'s Electron, 20.9 s of 30 s). The question on the limits, which is with the owner, is therefore put again with this beside it: the four cases alone would leave the suite failing now and then on a slow runner.
