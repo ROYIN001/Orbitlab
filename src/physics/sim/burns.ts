@@ -45,6 +45,12 @@ export class BurnSequencer {
   rigidCoastIntervened = false;
   rigidApexCorrections = 0;
   finalCorrections = 0;
+  /** How many times `apexOf` has asked the field for a raise burn's apex in this flight. */
+  apexAsks = 0;
+  /** `apexOf` asks the field at every call, as before K2's Q (`Simulation`'s option `apexEveryStep`). */
+  apexEveryStep = false;
+  /** Per burn, the apex `apexOf` last asked of the field and the conic's apoapsis then, m. */
+  private readonly apexKept = new WeakMap<BurnPlan, { apex: number; conic: number }>();
   replans = 0;
   /** smallest apsis residual any replan has seen, m (progress detector) */
   lastResidual = Infinity;
@@ -125,15 +131,26 @@ export class BurnSequencer {
    * perigee the conic read up to 180 km off that apex under J2 there (Ariane 64
    * to a geostationary transfer: 35 720 km on the conic, 35 540 km flown).
    * Every other raise: the conic of `el`.
+   *
+   * The apex is asked of the field when it can matter (W-L, Task 3, "Then", item 2, K2's Q): per burn, the apex of
+   * the last ask and the conic's apoapsis at that ask are kept, and the field is asked again only once the conic's
+   * apoapsis has moved from the kept one by at least half the distance from the kept apex to `line`, the apex the
+   * caller compares with (the goal and its tolerance); between asks the kept apex is returned, moved by the conic's
+   * change since. `apexEveryStep` asks at every call, as before.
    */
-  apexOf(el: OrbitalElements, b: BurnPlan): number {
+  apexOf(el: OrbitalElements, b: BurnPlan, line: number): number {
     const target = this.sim.plan.target;
     if (b.targetApoapsis !== target.apogee || !(target.apogee - target.perigee > 50e3) || !(el.e < 1)
       || Math.abs(el.apoapsisAlt - target.apogee) > 0.05 * target.apogee) return el.apoapsisAlt;
+    const kept = this.apexEveryStep ? undefined : this.apexKept.get(b);
+    if (kept && Math.abs(el.apoapsisAlt - kept.conic) < 0.5 * Math.abs(line - kept.apex)) return kept.apex + (el.apoapsisAlt - kept.conic);
     const s = this.sim.state;
     const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
-    const apex = nextApsis(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true });
-    return apex ? apex.radiusM - R_EARTH : el.apoapsisAlt;
+    this.apexAsks++;
+    const asked = nextApsis(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, 'apoapsis', { includeInitial: true });
+    const apex = asked ? asked.radiusM - R_EARTH : el.apoapsisAlt;
+    this.apexKept.set(b, { apex, conic: el.apoapsisAlt });
+    return apex;
   }
 
   failRigidOrbitPrediction(): void {
@@ -648,7 +665,7 @@ export class BurnSequencer {
       // Completion is judged on the apoapsis itself. The velocity-to-be-gained
       // figure is only meaningful exactly at the periapsis, so it must not be
       // allowed to end the burn.
-      else if (b.lowering ? this.apexOf(el, b) <= target + tolA : this.apexOf(el, b) >= target - tolA) complete = true;
+      else if (b.lowering ? this.apexOf(el, b, target + tolA) <= target + tolA : this.apexOf(el, b, target - tolA) >= target - tolA) complete = true;
       // Safety: a retrograde apoapsis trim must never dig the periapsis out of
       // the orbit — and never below the insertion floor whatever the target is.
       // The floor half is the same rule as `abandonInsertion`, stated where the

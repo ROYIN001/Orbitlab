@@ -215,8 +215,11 @@ export class Simulation {
   /** @internal injected failures */
   readonly failures: FailureInjector;
   constructor(cfgIn: MissionConfig, opts: { headless?: boolean; rigidDt?: number; rigidOptions?: Omit<RigidRuntimeOptions, 'earth'>; equations?: boolean;
-    dispersion?: FlightDispersion; data?: EarthData; pointMassSubsteps?: number; } = {}) {
+    dispersion?: FlightDispersion; data?: EarthData; pointMassSubsteps?: number;
+    /** a raise burn's apex asked of the field at every step, as before K2's Q (`BurnSequencer.apexOf`); default false */
+    apexEveryStep?: boolean; } = {}) {
     this.headless = opts.headless ?? false;
+    this.burns.apexEveryStep = opts.apexEveryStep ?? false;
     this.recordEquations = opts.equations ?? true;
     // G05: a Monte Carlo run — the vehicle that flies and its air dispersed; the mission is planned on the nominal ones.
     // P08: or one run of a set named by the mission, drawn the same way (absent: the nominal flight, untouched).

@@ -14,7 +14,7 @@ import { MU_EARTH, R_EARTH } from '../constants';
 import type { FlightEarth } from '../flight-earth';
 import { rk4Step, type PointState } from '../integrator';
 import { pointMassAcceleration } from '../sim/forces';
-import { dot, norm, normalize, scale, v3, type Vec3 } from '../vec3';
+import { dot, norm, norm2, normalize, scale, v3, type Vec3 } from '../vec3';
 
 export type ApsisKind = 'apoapsis' | 'periapsis';
 export interface J2CoastOptions {
@@ -49,8 +49,14 @@ const copy = (state: PointState): PointState => ({ r: { ...state.r }, v: { ...st
 const radialSpeed = (state: PointState) => dot(state.r, state.v) / norm(state.r);
 /** One RK4 step of `dt` from the flight time `t` in the flight's field, each stage at its own time. */
 const step = (earth: FlightEarth, t: number, state: PointState, dt: number) => rk4Step(t, state, dt, (time, r) => earth.gravity(time, r));
-/** Above the ground: the height above the WGS-84 ellipsoid at the flight time `t` (`earth.height`). */
-const aboveGround = (earth: FlightEarth, t: number, r: Vec3) => earth.height(t, r) > 0;
+/** The sphere of the ellipsoid's equatorial radius, squared: no point of the WGS-84 ellipsoid lies beyond it. */
+const EQUATORIAL_RADIUS2 = R_EARTH * R_EARTH;
+/**
+ * Above the ground: the height above the WGS-84 ellipsoid at the flight time `t` (`earth.height`), asked only of a
+ * point within the sphere of the equatorial radius; a point beyond that sphere is above the ellipsoid (W-L, Task 3,
+ * "Then", item 2, K2's G: the answer the same, the geodetic conversion spared).
+ */
+const aboveGround = (earth: FlightEarth, t: number, r: Vec3) => norm2(r) > EQUATORIAL_RADIUS2 || earth.height(t, r) > 0;
 
 function checkedStep(earth: FlightEarth, state: PointState, t0: number, options: J2CoastOptions): number {
   if (!finiteVector(state.r) || !finiteVector(state.v) || !aboveGround(earth, t0, state.r)) throw new RangeError('Coast forecast requires a finite state above the surface');
