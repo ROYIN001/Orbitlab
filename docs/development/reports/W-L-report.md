@@ -3948,3 +3948,106 @@ On `wl-fix` the reference author's commit is `203769b8` (large tier): two test f
 **Ruling.** Accepted. With this the re-review is closed for the flight's physics and its checks. What stays open from it is the page's main-thread flight, which the owner has now sent to a second round (the re-review's ruling 2), and the notes on the owner's list. Held by no case, as the author lists: the splashdown's place and the station after the flip (measurements), the downrange formed from the state's place, the six-DOF's impact points, `src/main.ts`.
 
 The hand-off run is CI's on the head this is pushed with. Expected: the 114 cases of the run on `a7881e96`, the six-DOF case of `debris-impact-longitude` on its new figures; the three new cases passing.
+
+## Task 3, the kick about the plumb line: its cases (reference author)
+
+*Written by the reference author on 2026-12-11, 15:55 to 16:30 UTC, on `wl-kick` from `claude/s20-wl` at `21391fda`. Nothing under `src/` changed; no existing test, fixture, bound or timeout edited but the one case the owner's decision re-sets (K5); the change map not changed; `npm test`, the heavy and fleet suites, the browser and `tests/validation/*` not run or opened. One command at a time with `--maxWorkers=1`; wall times are not measurements. Every bound is the brief's, fixed from the orchestrating session's measurements before any run here; the figures beside them are this author's. The experiment was run in a scratch worktree (`kick/plumb-wt`, detached at `21391fda`), removed after.*
+
+**What the cases hold.** The owner's decision (`docs/DECISIONS.md`, "Decided 2026-12-11, later"): the kick is made about the plumb line. It tilts from the plumb line toward the planned heading in the local-level frame and sheds nothing across the plane. The cases are in `tests/astro-wl-kick.test.ts` (new, 29 cases) and one case of `tests/astro-wl-vertical.test.ts` (K5).
+
+- **K1, the heading flown after the kick is the plan's (19 cases, one per row, both models in each).** The row is flown by `flyCase(c)` and by `flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 })`, to the first step at or after T+90 s (T+90.09 to T+90.10 s in the point mass, T+90.00 to T+90.01 s in the six-DOF). There the Earth-relative velocity v − ω × r is taken, with ω = `OMEGA_EARTH` about +z. Its heading is measured in the local-level frame of the flight's own vertical: up = `sim.earth.vertical(t, r)`, east = normalize(ẑ × up), north = up × east. It must be within **2.5°** of `sim.plan.azimuthRotating`. The bound comes from results.txt §5, measured in the frame of the radius:
+  - with the kick about the plumb line, every row is within 1.6°;
+  - at the head, the seven 1.5° kicks are 5.0° to 8.6° off.
+- **K2, the two models leave together (1 case).** `falcon9/leo/50`, both models, each at the first step at or after T+160 s. The angle between the unit normals r × v is at most **1.0°**. Its sources (results.txt §4): 6.22° at the head, 0.06° with the kick about the plumb line, 0.20° at W-L's base.
+- **K3, the kick's command has no part across the local-level heading (6 cases: kicks of 1.5° and 6°, each at three pads).** `AscentGuidance` alone, built as `tests/astro-wl-vertical.test.ts` builds it, with `DEFAULT_GUIDANCE`, a pitch-over height of 100 m and a 10 s kick. Each pad is flown at azimuths of 45°, 90° and 135°; the pads are 5.2° N 52.8° W, 28.5° N 80.6° W and 62.9° N 40.6° E. The guidance is driven in the Earth-fixed frame at zero angle:
+  - three states of the vertical rise below the pitch-over height (each returns `vertical`);
+  - then ten instants spread evenly over the kick's 10 s, the first entering it, with `plumb` = `ellipsoidNormal` at the pad, r on the pad's vertical, and v, `vAir` and `vGround` along `plumb` at 30 to 100 m/s (`requireDownrangeKick: true`, q from sea-level air). All ten return `kick`: with no speed downrange the kick begins and does not end.
+
+  At every instant |dir · normalize(plumb × downrange)| ≤ **5e-5**, with downrange = cos az·north + sin az·east in the plumb line's own horizon. The bound is the second order of the 0.003 rad lean, since the flight lays its downrange out from the radius's horizon. So the case is not empty, the command at the kick's end must point downrange (a sign, no figure). It was written from the interfaces and from how the existing tests drive `update`; no input was lacking.
+- **K4 (i), without `plumb` the command is the base's (1 case).** At 28.5° N, azimuth 90°, the 6° kick, the commands at the 1st, 6th and 10th instants of K3's drive with no `plumb` given are compared with the values recorded at `21391fda`, by `toBe`, component by component.
+- **K4 (ii), the stored programme does not move (2 cases).** For `soyuz21a/leo/50` and `soyuz21b/leo/50`, both models, K1's heading error is compared by `toBe` with the value recorded at `21391fda`.
+- **K5, the one existing case re-set, on the owner's word** (`tests/astro-wl-vertical.test.ts`, near its line 126). Its start is kept. Its end now holds the kick about the plumb line. The plane is stated in the test's own geometry: ĉ_n = normalize(ĉ − (ĉ·n̂) n̂), the part of the flight plane's normal across the plumb line, normal to the plumb line's vertical plane through the downrange direction. The file's header is brought into line in its two sentences on the kick. The stored programme's case, its fade (answer 25 (ก)) and every other line are as they were.
+
+| | before | now |
+|---|---|---|
+| title | `the kick starts on the plumb line and ends in the plane, at the kick angle from its vertical` | `the kick starts on the plumb line and ends at the kick angle from it, in the plumb line's vertical plane through the downrange` |
+| start | `angle(start.dir, plumb) ≤ 1e-12` | the same |
+| across | `\|dot(end.dir, c)\| ≤ 1e-12` (in the flight plane, the radius's) | `\|dot(end.dir, cN)\| ≤ 1e-12`, `cN = normalize(c − (c·plumb) plumb)` |
+| angle | `\|angle(end.dir, nP) − kickAngle\| ≤ 1e-12` (from n̂_p, the plumb line's part in the plane) | `\|angle(end.dir, plumb) − kickAngle\| ≤ 1e-12` (from the plumb line) |
+| sense | `dot(end.dir, downrange) > 0` | the same |
+
+**The headings at T+90 s, less the plan's azimuth (deg, K1's frame), at `21391fda` and with the experiment** (`kick-plumb.diff.txt` applied, `WL_KICK=plumb`):
+
+| row | kick (point mass / six-DOF) | point mass: today | six-DOF: today | point mass: experiment | six-DOF: experiment | K1 today |
+|---|---|---|---|---|---|---|
+| `longmarch2d/leo/50` | 1.5 / 1.5 | **+9.02** | **+9.00** | +1.08 | +1.04 | fails |
+| `saturnv/leo/50` | 1.5 / 1.5 | **+7.71** | **+7.35** | +0.89 | +0.55 | fails |
+| `falconheavy/leo/50` | 1.5 / 1.5 | **+7.05** | **+7.15** | −0.30 | −0.33 | fails |
+| `falcon9/leo/50` | 1.5 / 3.5 | **+6.82** | **+3.19** | −0.17 | +0.40 | fails (both) |
+| `starship/leo/50` | 1.5 / 1.5 | **+6.59** | **+6.78** | −0.21 | −0.24 | fails |
+| `h3/leo/50` | 1.5 / 1.5 | **+6.12** | **+5.96** | +0.93 | +0.93 | fails |
+| `longmarch5/leo/50` | 1.5 / 1.5 | **+5.26** | **+5.21** | +0.11 | +0.03 | fails |
+| `angaraa5/leo/25` | 3.1 / 8 | **+4.51** | +2.34 | +1.56 | +1.19 | fails (point mass) |
+| `longmarch3be/leo/50` | 4 / 4 | **+3.44** | **+3.29** | +1.12 | +0.95 | fails |
+| `vulcan/leo/50` | 3 / 3 | **+3.14** | **+3.05** | +0.05 | +0.00 | fails |
+| `h2a202/leo/50` | 4 / 4 | +2.09 | +2.21 | +0.60 | +0.60 | passes |
+| `protonm/leo/50` | 6 / 6 | +1.23 | +1.12 | −0.26 | −0.36 | passes |
+| `atlasv551/leo/50` | 6 / 8 | +0.94 | +0.96 | +0.06 | +0.14 | passes |
+| `electron/leo/50` | 6 / 6 | −1.74 | −1.64 | −0.26 | −0.22 | passes |
+| `ariane64/leo/50` | 6 / 6 | +0.11 | +0.18 | −0.03 | −0.02 | passes |
+| `sputnik8k71ps/leo/50` | 3 / 5 | +1.30 | +1.36 | −1.21 | −0.50 | passes |
+| `vostok8k72k/leo/50` | 3 / 4 | +1.86 | +1.83 | −1.15 | −0.67 | passes |
+| `soyuz21a/leo/50` | programme | +0.42 | +0.35 | +0.42 | +0.35 | passes; experiment identical by `toBe` |
+| `soyuz21b/leo/50` | programme | +0.42 | +0.58 | +0.42 | +0.58 | passes; experiment identical by `toBe` |
+
+Against the brief's columns:
+
+- **The seven 1.5° kicks** fail in both models: 5.21° to 9.02°. Falcon 9's six-DOF, the one that could fall either side, stands at 3.19° and fails.
+- **The three middle rows** fail on five of six figures. Angara-A5's point mass is at 4.51°. Of the five that could fall either side, four fail (3.05° to 3.44°) and Angara-A5's six-DOF passes (2.34°).
+- **The long kicks and the programme rows** pass.
+- **With the experiment** every row is within 2.5°: the seven within 1.08°, the middle three within 1.56°, the long kicks within 1.21°, and the programme rows bit for bit.
+
+**K2:** 6.220° today (fails) and 0.0596° with the experiment.
+
+**K3:** the largest across part over the ten instants, today and with the experiment:
+
+| pad | az 45° | az 90° | az 135° | experiment, largest |
+|---|---|---|---|---|
+| 5.2° N, 1.5° kick / 6° kick | 4.27e-4 / 4.25e-4 | 6.04e-4 / 6.01e-4 | 4.27e-4 / 4.25e-4 | 2.4e-9 / 9.5e-9 |
+| 28.5° N | 1.99e-3 / 1.98e-3 | 2.81e-3 / 2.80e-3 | 1.99e-3 / 1.98e-3 | 5.2e-8 / 2.1e-7 |
+| 62.9° N | 1.93e-3 / 1.92e-3 | 2.73e-3 / 2.71e-3 | 1.93e-3 / 1.92e-3 | 4.9e-8 / 1.9e-7 |
+
+All six cases fail today, the 5.2° pad too: its lean, about 6e-4, is twelve times the bound. With the experiment all pass; at azimuth 90° the plane is the same to 2e-16.
+
+**K4 (i)** passes at the base by construction and passes with the experiment: the three commands are the same bits.
+
+**K5** fails today: the end's across part is 2.95e-3 against 1e-12. It passes with the experiment.
+
+**The runs**
+
+| run | result | time |
+|---|---|---|
+| `npx vitest run tests/astro-wl-kick.test.ts --maxWorkers=1` at the commit | 29 cases, **17 fail, 12 pass**. Fail: K1's first ten rows (the seven 1.5° kicks, Angara-A5, Long March 3B/E, Vulcan), K2, K3's six. Pass: K1's nine others (the seven long kicks, the two programmes), K4 (i), K4 (ii)'s two. Every figure the same bits as the recording run before the commit | 133 s (the recording run 166 s) |
+| The experiment, in `kick/plumb-wt`: `git apply` of `kick-plumb.diff.txt`, this file and the re-set `astro-wl-vertical.test.ts` copied in, `WL_KICK=plumb` | 2 files, **34 of 34 pass** (29 here, 5 in `astro-wl-vertical`) | 156 s |
+| `tests/astro-wl-vertical.test.ts` at the commit | 5 cases, 4 pass, 1 fails: K5's, as above (it passed at `21391fda` and pins the replaced design) | |
+| `npm run typecheck` | clean | |
+| `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts` | 2 files, 16 of 16 | |
+| `node --test tests/verification/*.test.mjs` | 128 of 128 | 7.0 s |
+
+The file's time is under four minutes. Of it, the six-DOF flights to T+90 s take 2 to 7 s a row, and Falcon 9's to T+160 s is the longest. Its figures are written to a file only when `WL_KICK_OUT` names one; no assertion reads them.
+
+**The change map.** `node scripts/verification/select-checks.mjs --files src/physics/guidance.ts` selects `tests/astro-wl-kick.test.ts`, through `physics-shared` (`src/physics/**`, every unit file), not through `astro`. A change to the test file itself selects it through `astro` and `changed-tests-run-themselves`. Nothing changed there.
+
+**What is not held by a case.**
+- **The wind scenarios.** K1 and K2 fly the six-DOF in calm air only. `requireDownrangeKick`'s ground-velocity test in a crosswind or shear is `tests/rigid-wind-guidance.test.ts`'s, and it builds its inputs without `plumb`.
+- **A stored programme's own fade.** K4 (ii) holds the programme rows' heading at T+90 s, not the fade over Θ_f; that is `astro-wl-vertical`'s programme case, unchanged.
+- **The heading after the closed loop takes over.** K1 measures at T+90 s and K2 at T+160 s. Neither looks at the node flown or at the orbit; the probe, the grid and the fleet are the orchestrating session's.
+- **The kick in the gravity turn's hand-over.** K3 holds the command inside the kick, not the moment it ends (no case drives the downrange speed past the kick angle with `plumb` given).
+- **The two Sun-synchronous rows**, about 7° off their plan at the base, the head and the experiment alike: not in K1 (results.txt §5; not W-L's).
+- **Other launchers and other payload fractions.** K1 has one row per launcher, at 50 % (Angara-A5 at 25 %).
+- **The frame.** K1's frame is the flight's own vertical. Its figures stand up to 0.44° from results.txt §5's radius frame (`longmarch2d` point mass 9.02° against 8.58°; `h2a202` six-DOF 2.21° against 1.80°), a little more than the brief's "about 0.3°". No row changes side of the bound by it.
+
+**Noted for the orchestrating session.**
+1. With the experiment, Angara-A5's point mass stands at 1.56°, beside the brief's "after" figure of 1.5° (1.40° in the radius frame). It is inside the bound of 2.5°, so the case passes as the column says.
+2. K5 changes an existing case's result, from passing to failing at `21391fda`, by design: it now pins the owner's design.
+3. While reading `src/physics/guidance.ts`'s constructor, a line range ran into the first nine lines of `update`'s body. They hold the radial ENU frame, the downrange laid out from it, the comment naming ĉ, ε⊥, n̂_p and ĥ_p, and `nHat = plumb ?? up`. The diff's context lines (the kick's two `leaned(…)` sites) were also seen when applying it. Nothing in K3 or K5 rests on them beyond what the brief states. K5's plane is the brief's ("the plumb line's own vertical plane through the downrange direction", in the test's `c` and `plumb`).

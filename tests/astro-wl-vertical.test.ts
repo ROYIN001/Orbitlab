@@ -7,9 +7,11 @@
  *        (vertical.json, ERFA gc2gd) returns `dir` within 1e-11 rad of `plumb`;
  *   (iii) guide-NOTES's own test (its step 2), with its quantities, Θ_f = 1° (answer 25 (ก)): r̂ the radius, d̂ the
  *        downrange on the rotating azimuth (today's, from the radial ENU frame), ĉ = r̂ × d̂ the plane's normal, n̂ the
- *        plumb line, n̂_p = normalize(n̂ − (n̂·ĉ) ĉ) its part in the plane. With `plumb` given, the kick's command at
- *        f = 0 is n̂ within 1e-12 rad, and at f = 1 lies in the plane (|dir·ĉ| ≤ 1e-12) at the kick angle from n̂_p
- *        within 1e-12 rad; a stored programme at θ = 90° − Θ_f has no ĉ component (within 1e-12). Without `plumb`,
+ *        plumb line, n̂_p = normalize(n̂ − (n̂·ĉ) ĉ) its part in the plane, ĉ_n = normalize(ĉ − (ĉ·n̂) n̂) the normal of
+ *        the plumb line's own vertical plane through the downrange direction. With `plumb` given, the kick is made about
+ *        the plumb line (the owner's decision of 2026-12-11): its command at f = 0 is n̂ within 1e-12 rad, and at f = 1
+ *        is at the kick angle from n̂ within 1e-12 rad with no part across that plane (|dir·ĉ_n| ≤ 1e-12), pitched
+ *        downrange; a stored programme at θ = 90° − Θ_f has no ĉ component (within 1e-12). Without `plumb`,
  *        every command equals today's bit for bit (tests/fixtures/astro/wl/legacy/guidance.ts, the base's guidance).
  * The bounds are what double precision resolves on unit vectors.
  * It fails today: the guidance takes no `plumb` and flies the radius. The deliberate breaks: `plumb` radial; the
@@ -123,12 +125,14 @@ describe('astro-wl: the vertical, (iii) the kick and the programme from the plum
     expect(Math.abs(dot(nP, c))).toBeLessThan(1e-15);
   });
 
-  it('the kick starts on the plumb line and ends in the plane, at the kick angle from its vertical', () => {
+  it('the kick starts on the plumb line and ends at the kick angle from it, in the plumb line\'s vertical plane through the downrange', () => {
     const [start, end] = kick(AscentGuidance, true);
     expect([start.phase, end.phase]).toEqual(['kick', 'kick']);
     expect(angle(start.dir, plumb)).toBeLessThanOrEqual(1e-12);
-    expect(Math.abs(dot(end.dir, c))).toBeLessThanOrEqual(1e-12);
-    expect(Math.abs(angle(end.dir, nP) - KICK.kickAngle * DEG)).toBeLessThanOrEqual(1e-12);
+    // ĉ_n: the part of ĉ across the plumb line, the normal of the plumb line's vertical plane through the downrange
+    const cN = normalize(add(c, scale(plumb, -dot(c, plumb))));
+    expect(Math.abs(dot(end.dir, cN))).toBeLessThanOrEqual(1e-12);
+    expect(Math.abs(angle(end.dir, plumb) - KICK.kickAngle * DEG)).toBeLessThanOrEqual(1e-12);
     // pitched downrange, not back
     expect(dot(end.dir, downrange)).toBeGreaterThan(0);
   });
