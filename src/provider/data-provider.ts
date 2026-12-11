@@ -74,6 +74,12 @@ export const SNAPSHOT_TIMEOUT_MS = 60_000;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isoTime = (v: unknown): v is string => typeof v === 'string' && Number.isFinite(Date.parse(v));
 
+/**
+ * "Data as of" is never later than the moment the data were fetched: a source can date a reading ahead of
+ * its own answer (P3: CelesTrak answered with an element set whose epoch was after the fetch).
+ */
+const notAfter = (asOf: string, at: number): string => (Date.parse(asOf) > at ? new Date(at).toISOString() : asOf);
+
 /** A snapshot file's JSON, checked: the right format, version and dataset, and data that pass the dataset's own check. */
 export function parseSnapshot<K extends DatasetId>(raw: unknown, id: K): Snapshot<DatasetTypes[K]> {
   if (!isObj(raw) || raw.format !== SNAPSHOT_FORMAT) throw new Error('not a snapshot');
@@ -81,7 +87,8 @@ export function parseSnapshot<K extends DatasetId>(raw: unknown, id: K): Snapsho
   if (raw.dataset !== id) throw new Error(`a snapshot of ${String(raw.dataset)}, not ${id}`);
   if (!isoTime(raw.asOf) || !isoTime(raw.fetched)) throw new Error('snapshot without its dates');
   if (!DATASETS[id].valid(raw.data)) throw new Error('snapshot data malformed');
-  return raw as unknown as Snapshot<DatasetTypes[K]>;
+  const snap = raw as unknown as Snapshot<DatasetTypes[K]>;
+  return { ...snap, asOf: notAfter(snap.asOf, Date.parse(snap.fetched)) };
 }
 
 /** A snapshot for a dataset, as `scripts/refresh-snapshots.ts` writes it. */
@@ -239,7 +246,7 @@ export class OnlineProvider implements DataProvider {
         return { data: merged.data, asOf: merged.asOf, partial: { parts: merged.parts, reason: failure.first } };
       });
       if (!def.valid(data)) throw new Error('the answer is not the dataset it should be');
-      const set: Dataset<DatasetTypes[K]> = { id, data, asOf, from: 'online', source: def.source };
+      const set: Dataset<DatasetTypes[K]> = { id, data, asOf: notAfter(asOf, this.now()), from: 'online', source: def.source };
       if (partial) set.partial = partial;
       if (Number.isFinite(oldest)) set.fetched = new Date(oldest).toISOString();
       return set;
