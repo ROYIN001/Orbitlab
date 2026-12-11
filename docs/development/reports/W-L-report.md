@@ -4384,3 +4384,28 @@ Against the measurement the owner signed on (`fa6caccc`): `precache code` +0.7 k
 **What was written.** In `budgets.json`, five figures and a clause at the end of each of the five groups' notes in `_notes.set` (the measured size, the reason by chunk, the 50 kB moved from the data side as #302 did, no new offset named, and the owner's approval with its place in `DECISIONS.md`). Ten lines of the file differ and no other byte. `tests/bundle-budget.test.ts`, `tests/budget.test.ts` and `tests/repo-hygiene.test.ts`: 33 of 33. The budget script on the merged build: every group within its ceiling, exit 0 (before the edit: four groups over).
 
 **What this opens.** CI's `build` job has failed at its budget step on this branch's runs since the flight's data entered the bundle (on `8b41a860`'s run: `build` failed, `browser-smoke` skipped), and the five browser shards need it, so the journeys have not run on CI with W-L's flights. The run on the head this is pushed with is expected to be the first with them, the `wl-flight-data-gate` journey among them; each journey's result is read there, a failed one diagnosed and not run again for a green, and `recheck` stays held. The journeys' run on a refreshed build (the answer's second half) is a separate session's, after that.
+
+## After the third review: two checks added (reference author)
+
+The independent review of the three rounds after Task 3's re-review found two behaviours that no case held. Two test files changed, nothing under `src/`; no existing assertion's value or bound changed or was removed. Both checks pass on `8e0285c3`; the orchestrating session shows each can fail by breaking the behaviour on a scratch tree.
+
+**1. After a request is served, nothing waits** (`tests/session-flight-data-gate.test.ts`). The page holds an edit made while `launchWaiting` is true, so a `launchWaiting` left true after a waiting Launch was displaced would hold every later edit. G6 now asserts `waiting` and `launchWaiting` false straight after its at-once request returns and again after `settle()`. The same two lines were added where a Launch waited before a served request: the three cases of G3 and G5 after `settle()`, and G8 after its first served Launch and straight after its ready Launch returns. G4 and G7 (ii), which also serve after a waiting Launch, were not in the brief's list and are unchanged; G2 and G7 (i) already asserted it. The header describes the cases as a group, so it is unchanged.
+
+**2. The kick ends on the angle from the plumb line** (`tests/astro-wl-kick.test.ts`, K6). `AscentGuidance` alone, the point mass's form (`requireDownrangeKick` absent), driven by a sibling of `driveKick` (unchanged): K3's rise and kick along `plumb`, one update past the kick's duration along it (`'kick'`), one with the air velocity (and `vGround`) at θ − δ from `plumb` toward its own horizon's downrange (`'kick'`), one at θ + δ (`'gravityTurn'`); δ = 1e-6 rad. Measured from the flight plane's vertical instead, the velocity at θ − δ stands ε²/2θ past θ and ends the kick an update early. The case computes ε = plumb · ĉ per row and checks the header's split (ε²/2θ ≥ 10 δ):
+
+| pad | azimuths | ε | ε²/2θ, 1.5° kick | ε²/2θ, 6° kick | tells the frames apart |
+|---|---|---|---|---|---|
+| 5.2° N | 45°, 135° / 90° | 4.27e-4 / 6.04e-4 | 3.5 δ / 7.0 δ | 0.87 δ / 1.7 δ | no (both phases still asserted) |
+| 28.5° N | 45°, 135° / 90° | 1.99e-3 / 2.81e-3 | 75 δ / 151 δ | 18.9 δ / 37.7 δ | yes |
+| 62.9° N | 45°, 135° / 90° | 1.93e-3 / 2.73e-3 | 71 δ / 142 δ | 17.8 δ / 35.6 δ | yes |
+
+The lean across the plane is largest due east (the plumb line leans in the meridian), not smallest as the brief's estimate put it; the twelve rows of the two higher pads tell the frames apart, the six of 5.2° N do not.
+
+**The runs, each once.**
+
+1. `npx vitest run tests/session-flight-data-gate.test.ts tests/astro-wl-kick.test.ts -t "G|K3|K4 \(i\)|K6" --maxWorkers=1`: 2 files, 25 pass, 22 skipped (the gate's 12, K3's 6, K4 (i) 1, K6's 6). Before it, K6 alone once while writing it (6 of 6), to read ε from its figures.
+2. `npm run typecheck`: passes.
+3. `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts --maxWorkers=1`: 2 files, 16 of 16 pass.
+4. `node --test tests/verification/*.test.mjs`: 128 of 128 pass.
+
+**Still not held.** The six-DOF's form of the end test (`requireDownrangeKick`: the downrange part of the ground velocity over its part along the vertical), which differs between the two frames only at ε²·θ/2, about 1e-7 rad; the kick's end in a flight (K6 is a unit case); the six rows at 5.2° N against the old frame; G4 and G7 (ii)'s wait after their served request.

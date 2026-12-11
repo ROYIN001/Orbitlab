@@ -22,6 +22,24 @@
  *   K4  What must not move: (i) without `plumb`, K3's command is the base's, bit for bit (three commands recorded at
  *       `21391fda`); (ii) the stored programme's rows of K1 (Soyuz-2.1a and 2.1b), their heading error the value
  *       recorded at `21391fda`, exactly.
+ *   K6  The kick ends on the angle from the plumb line (the end test, as K3 holds the command): `AscentGuidance` alone,
+ *       the point mass's form (`requireDownrangeKick` absent), K3's kicks, pads and azimuths with `plumb` given, driven
+ *       as K3 is and on past the kick's duration along `plumb` (still `'kick'`), then one update with the air velocity
+ *       (and `vGround`, the same vector) at θ − δ from `plumb` toward the downrange of `plumb`'s own horizon: still
+ *       `'kick'`; then one at θ + δ: `'gravityTurn'`. θ the kick angle, δ = 1e-6 rad.
+ *
+ * K6's δ and what it can tell. Measured from the flight plane's own vertical (the design the owner replaced), a
+ * velocity at θ − δ from the plumb line stands at about √((θ − δ)² + ε²) from that vertical, ε = plumb · ĉ the plumb
+ * line's lean across the plane, ĉ the unit normal of the plane through the radius and the launch azimuth (as
+ * tests/astro-wl-vertical.test.ts (iii) lays it out), which passes θ by ε²/2θ; so the first of the two updates ends
+ * the kick there. δ is fixed at 1e-6 rad, far above the arithmetic's resolution of the angle and, on the rows that
+ * can tell the frames apart, ten times or more below ε²/2θ. The case computes ε for each row and checks this split:
+ * ε = 1.99e-3 (azimuths 45° and 135°) and 2.81e-3 (90°) at 28.5° N, 1.93e-3 and 2.73e-3 at 62.9° N, so ε²/2θ = 71 δ to
+ * 151 δ for the 1.5° kick and 17.8 δ to 37.7 δ for the 6° kick: these twelve rows tell the frames apart. At 5.2° N,
+ * ε = 4.27e-4 and 6.04e-4, ε²/2θ = 3.5 δ to 7.0 δ (1.5°) and 0.87 δ to 1.7 δ (6°): those six rows assert both phases
+ * but cannot tell the two frames apart. Not held by K6: the six-DOF's form of the end test (`requireDownrangeKick`,
+ * the downrange part of the ground velocity over its part along the vertical), which differs between the two frames
+ * only at ε²·θ/2, about 1e-7 rad.
  *
  * Where the bounds come from (fixed before any run here, from the orchestrating session's measurements at the head
  * and on a scratch tree with the kick about the plumb line, `kick-plumb.diff.txt`; results.txt §5, measured in the
@@ -43,6 +61,7 @@ import { DEFAULT_GUIDANCE } from '../src/physics/defaults';
 import { OMEGA_EARTH } from '../src/physics/constants';
 import { ecefFromGeodetic, ellipsoidNormal } from '../src/astro/base/geodesy';
 import { add, cross, dot, normalize, scale, v3, type Vec3 } from '../src/physics/vec3';
+import { enuFrame } from '../src/physics/orbital';
 
 const DEG = Math.PI / 180;
 /** The angle between two vectors, rad, by atan2 (exact near 0). */
@@ -233,4 +252,76 @@ describe('astro-wl: the kick\'s frame, K4 (i) without plumb the command is the b
       expect.soft(d.z, `instant ${j} z`).toBe(NO_PLUMB_RECORDED[j][2]);
     });
   });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// K6: the kick's end test, measured from the plumb line
+// ---------------------------------------------------------------------------------------------------------------
+
+/** K6's margin on each side of the kick angle, rad: fixed before any run, ten times or more below ε²/2θ on the rows that tell the frames apart (17.8 δ at the least). */
+const K6_DELTA = 1e-6;
+/** The rows (pad's latitude) whose ε²/2θ is at least 10 δ for both kicks; the 5.2° N pad's rows cannot tell the frames apart. */
+const K6_TELLING_PADS = [28.5, 62.9];
+
+/**
+ * K3's drive, the point mass's form (`requireDownrangeKick` absent), carried past the kick's duration: K3's rise and
+ * ten instants along `plumb`, one more at T+18 s along it (the kick's duration passed, the angle nil), then one at
+ * θ − δ and one at θ + δ from `plumb`, tilted toward the downrange of `plumb`'s own horizon. `vAir` and `vGround`
+ * are the same vector throughout.
+ */
+function driveKickEnd(pad: { lat: number; lon: number }, azDeg: number, kickDeg: number) {
+  const lat = pad.lat * DEG, lon = pad.lon * DEG, az = azDeg * DEG;
+  const plumb = ellipsoidNormal(lat, lon);
+  const inc = Math.acos(Math.cos(lat) * Math.sin(az));
+  const g = new AscentGuidance({ ...DEFAULT_GUIDANCE, pitchProgram: undefined, pitchOverAltitude: PITCH_OVER, kickAngle: kickDeg, kickDuration: KICK_DURATION },
+    az, inc, 200e3);
+  const { east, north } = levelFrame(plumb);
+  const downrange = add(scale(north, Math.cos(az)), scale(east, Math.sin(az)));
+  /** the velocity at `tilt` rad from `plumb`, toward `downrange` */
+  const along = (tilt: number, speed: number) => scale(add(scale(plumb, Math.cos(tilt)), scale(downrange, Math.sin(tilt))), speed);
+  const at = (t: number, h: number, vel: Vec3): GuidanceInputs => {
+    const speed = Math.hypot(vel.x, vel.y, vel.z);
+    return {
+      t, r: ecefFromGeodetic(lat, lon, h + 10), v: vel, vAir: vel, vGround: vel,
+      altitudeAGL: h, altitude: h + 10, height: h + 10, q: 0.5 * 1.225 * speed * speed,
+      thrustAccelFull: 15, thrustAccel: 15, timeToGo, stageBurnTimeLeft: 150, stageDvLeft: 4000, nextStageAccel: 10,
+      kickStageAccel: -1, apoapsisAlt: h + 10, isFirstStage: true, maxAccel: 40, maxQPlacard: 50_000, plumb,
+    };
+  };
+  const rise = [[0, 20, 30], [2, 50, 30], [4, 80, 30]].map(([t, h, s]) => g.update(at(t, h, along(0, s))));
+  const kick: GuidanceCommand[] = [];
+  for (let k = 0; k < 10; k++) {
+    const t = 6 + (k * KICK_DURATION) / 9, speed = 30 + (70 * k) / 9;
+    kick.push(g.update(at(t, 120 + 6 * k * speed / 9, along(0, speed))));
+  }
+  const theta = kickDeg * DEG;
+  const past = g.update(at(18, 800, along(0, 100)));
+  const below = g.update(at(19, 900, along(theta - K6_DELTA, 100)));
+  const above = g.update(at(20, 1000, along(theta + K6_DELTA, 100)));
+  // ε: the plumb line's lean across the plane through the radius and the launch azimuth (the vertical file's (iii))
+  const { east: eR, north: nR, up } = enuFrame(ecefFromGeodetic(lat, lon, 1010));
+  const cHat = normalize(cross(up, add(scale(nR, Math.cos(az)), scale(eR, Math.sin(az)))));
+  const eps = dot(plumb, cHat);
+  return { rise, kick, past, below, above, eps, gap: (eps * eps) / (2 * theta) };
+}
+
+describe('astro-wl: the kick\'s frame, K6 the kick ends on the angle from the plumb line', () => {
+  for (const kickDeg of KICKS) {
+    for (const pad of PADS) {
+      const tells = K6_TELLING_PADS.includes(pad.lat);
+      it(`a ${kickDeg}° kick at ${pad.lat}° N, azimuths ${AZIMUTHS.join(', ')}°: still a kick at θ − 1e-6 rad, a gravity turn at θ + 1e-6 rad${tells ? '' : ' (this pad cannot tell the two frames apart)'}`, () => {
+        for (const azDeg of AZIMUTHS) {
+          const { rise, kick, past, below, above, eps, gap } = driveKickEnd(pad, azDeg, kickDeg);
+          record(`K6 ${kickDeg} ${pad.lat} ${azDeg}`, { eps, gapOverDelta: gap / K6_DELTA, phases: [past.phase, below.phase, above.phase] });
+          // the header's split of the rows is the computed one
+          expect(gap >= 10 * K6_DELTA, `az ${azDeg}°: ε ${eps.toExponential(3)}, ε²/2θ ${(gap / K6_DELTA).toFixed(2)} δ`).toBe(tells);
+          expect(rise.map((c) => c.phase), `az ${azDeg}°: the rise`).toEqual(['vertical', 'vertical', 'vertical']);
+          expect(kick[0].phase, `az ${azDeg}°: the kick begins`).toBe('kick');
+          expect(past.phase, `az ${azDeg}°: past the kick's duration, along the plumb line`).toBe('kick');
+          expect(below.phase, `az ${azDeg}°: at θ − δ from the plumb line`).toBe('kick');
+          expect(above.phase, `az ${azDeg}°: at θ + δ from the plumb line`).toBe('gravityTurn');
+        }
+      });
+    }
+  }
 });

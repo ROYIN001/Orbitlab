@@ -107,6 +107,8 @@ describe('W-L second round: the flight-data gate (src/session/flight-data-gate.t
       h.endLoad();
       await settle();
       expect(h.log).toEqual(['build NEW', 'fly', 'after NEW']);
+      expect(h.gate.waiting).toBe(false);
+      expect(h.gate.launchWaiting).toBe(false);
     });
 
     it('the fallback of a mission not playing, then a Launch: only the Launch is built and flown', async () => {
@@ -118,6 +120,8 @@ describe('W-L second round: the flight-data gate (src/session/flight-data-gate.t
       h.endLoad();
       await settle();
       expect(h.log).toEqual(['build NEW', 'fly', 'after NEW']);
+      expect(h.gate.waiting).toBe(false);
+      expect(h.gate.launchWaiting).toBe(false);
     });
 
     it('three requests: only the third is built, flown and followed', async () => {
@@ -128,6 +132,8 @@ describe('W-L second round: the flight-data gate (src/session/flight-data-gate.t
       h.endLoad();
       await settle();
       expect(h.log).toEqual(['build C', 'fly', 'after C']);
+      expect(h.gate.waiting).toBe(false);
+      expect(h.gate.launchWaiting).toBe(false);
     });
   });
 
@@ -165,6 +171,8 @@ describe('W-L second round: the flight-data gate (src/session/flight-data-gate.t
     h.endLoad();
     await settle();
     expect(h.log).toEqual(['build B']);
+    expect(h.gate.waiting).toBe(false);
+    expect(h.gate.launchWaiting).toBe(false);
   });
 
   // G6 holds that a request served at once (data ready) supersedes one still waiting for its turn.
@@ -175,8 +183,13 @@ describe('W-L second round: the flight-data gate (src/session/flight-data-gate.t
     // the same tick: the load has ended and `ready` is true, the waiting request's turn has not come
     expect(h.gate.ask('B', { after: h.after('B') })).toBe(true);
     expect(h.log).toEqual(['build B', 'after B']);
+    // the waiting Launch is displaced: nothing waits, or the page would hold every later edit
+    expect(h.gate.waiting).toBe(false);
+    expect(h.gate.launchWaiting).toBe(false);
     await settle();
     expect(h.log).toEqual(['build B', 'after B']);
+    expect(h.gate.waiting).toBe(false);
+    expect(h.gate.launchWaiting).toBe(false);
   });
 
   // G7 holds that a load that fails still ends (the page then flies the table's data) and that a joined load builds once.
@@ -208,7 +221,11 @@ describe('W-L second round: the flight-data gate (src/session/flight-data-gate.t
     h.endLoad();
     await settle();
     expect(h.log).toEqual(['build A', 'fly', 'after A']);
+    expect(h.gate.waiting).toBe(false);
+    expect(h.gate.launchWaiting).toBe(false);
     expect(h.gate.ask('C', { launch: true, after: h.after('C') })).toBe(true);
+    expect(h.gate.waiting).toBe(false);
+    expect(h.gate.launchWaiting).toBe(false);
     await settle();
     expect(h.log).toEqual(['build A', 'fly', 'after A', 'build C', 'fly', 'after C']);
     expect(h.gate.waiting).toBe(false);
