@@ -14,7 +14,7 @@ Writes beside this script, every file by this script and none by hand (LF line e
   base.opm, base.oem          two minimal messages: 17 and 15 lines
   written.opm, written.oem    this script's writer's text of the full messages `opm` and `oem` of odm.json
   reference.opm, reference.oem  the same content written by Orekit 13.1.9 (WriterBuilder, KVN: padding 25, units column 60)
-  broken/                     26 files, each base.opm or base.oem with one change
+  broken/                     41 files, each base.opm or base.oem with one change
 
 This script holds its own writer and reader of the two messages, by the rules of the task's text (Task 4 of the plan, with
 "Settled on 2026-12-10"). Its number and epoch functions are those of tests/fixtures/astro/evidence/p3a-precheck/e7/
@@ -28,7 +28,7 @@ until 1,000 are finite); then, for `epochs`, per text in turn: the day (an MJD f
 digits, and whether the last digits are zeroed; then, for `dates`, 200 days (the same span) and 200 fractions from rng.random().
 
 Before it writes, the generator asserts every count of the task's row `the fixture is whole` (2,044 numbers; 300 epoch
-texts; 200 dates; 26 broken files; 14 distinct codes among them); that each broken file gets from its own reader exactly
+texts; 200 dates; 41 broken files; 14 distinct codes among them); that each broken file gets from its own reader exactly
 the code, and the line where the task's table pins one; that base.opm has 17 lines and base.oem 15; that the writer's text
 of `opm` and `oem` reads back to the same content (every number bit for bit); that every number of `numbers` comes back
 through its text at both shifts; that its reader reads Orekit's files and the two readings are one step apart at most;
@@ -205,6 +205,10 @@ VERSIONS = ('2.0', '3.0')
 #  7. a COMMENT in the wrong place is reported at its own line before the keyword after it is judged (the mock: after);
 #  8. standalone keywords out of place (META_START inside a metadata block, a COVARIANCE_STOP among the data lines, a
 #     second COVARIANCE_START) are 'keyword-out-of-place' (the mock: 'bad-line' or 'missing-keyword');
+#  R. the rulings of the review round: a COMMENT before the first USER_DEFINED_x is read into `other`; an empty comment is
+#     written `COMMENT`; an empty version value is 'missing-keyword'; in an OEM a metadata keyword before META_START is
+#     'keyword-out-of-place'; a well-formed keyword the message lacks is 'unknown-keyword' wherever it stands (FOO among the
+#     data lines, EPOCH in an OEM header, a bare META_START in an OPM); a data line after COVARIANCE_STOP is 'bad-line'.
 #  9. a bracket after a value is read as units when it follows a blank, whatever it holds (`[ km ]` is 'bad-unit'; the
 #     mock: 'bad-number'); USER_DEFINED_ wants a character after the underscore; `COMMENT = x` is 'bad-line'.
 # ======================================================================================================================
@@ -236,6 +240,7 @@ def read_version(src, kind):
     n, raw = it
     m = KEYWORD.fullmatch(raw)
     if not m or m.group(1) != f'CCSDS_{kind}_VERS': raise OdmError(n, 'not-an-odm', raw[:40])
+    if m.group(2) == '': raise OdmError(n, 'missing-keyword', 'the version has no value')
     if m.group(2) not in VERSIONS: raise OdmError(n, 'unsupported-version', m.group(2))
     src.next()
     return m.group(2)
@@ -286,9 +291,9 @@ def read_block(src, table, blocks, foreign, standalone, stops, version=None, fir
         if c:
             pending.append((n, c.group(1) or '')); src.next(); continue
         stripped = raw.strip(' ')
-        if stripped in standalone:
+        if stripped in STANDALONE:
             if stripped in stops: stop_line = n; break
-            raise OdmError(n, 'keyword-out-of-place', stripped)
+            raise OdmError(n, 'keyword-out-of-place' if stripped in standalone else 'unknown-keyword', stripped)
         m = KEYWORD.fullmatch(raw)
         if not m or m.group(1) == 'COMMENT': raise OdmError(n, 'bad-line', raw[:40])
         key, value = m.group(1), m.group(2)
@@ -305,7 +310,7 @@ def read_block(src, table, blocks, foreign, standalone, stops, version=None, fir
             check_block(table, blocks[checked], seen, first); checked += 1
         new_man = k == MAN[0] and pos == rank[MAN[-1]]
         if new_man: seen -= set(MAN)
-        if pending and ((b == last_block and not new_man) or b == 'user'):
+        if pending and b == last_block and not new_man:
             raise OdmError(pending[0][0], 'keyword-out-of-place', 'COMMENT')
         if r <= pos and not new_man and k != 'USER_DEFINED_': raise OdmError(n, 'keyword-out-of-place', key)
         if b == 'man':
@@ -349,10 +354,9 @@ def parse_opm_raw(text):
 def parse_oem_raw(text):
     src = Src(text)
     version = read_version(src, 'OEM')
-    oem_known = HEADER_KEYS | META_KEYS | {'CCSDS_OEM_VERS', 'EPOCH', 'COV_REF_FRAME'}
+    oem_known = HEADER_KEYS | META_KEYS | {'CCSDS_OEM_VERS'}
 
     def header_foreign(key):
-        if key in META_KEYS: return 'stop'
         return 'out' if key in oem_known else 'unknown'
 
     entries, _ = read_block(src, HEADER, ['header'], header_foreign, STANDALONE, ('META_START',))
@@ -363,7 +367,9 @@ def parse_oem_raw(text):
         n, raw = it
         if raw.strip(' ') != 'META_START':
             if COMMENT.fullmatch(raw) or raw.strip(' ') in STANDALONE: raise OdmError(n, 'keyword-out-of-place', raw.strip(' ')[:40])
-            raise OdmError(n, 'missing-keyword', 'META_START')
+            km = KEYWORD.fullmatch(raw)
+            if km: raise OdmError(n, 'keyword-out-of-place' if km.group(1) in oem_known else 'unknown-keyword', km.group(1))
+            raise OdmError(n, 'bad-line', raw[:40])      # a data line where none may stand
         src.next()
         entries, seen = read_block(src, OEM_META, ['meta'], lambda key: 'out' if key in oem_known else 'unknown', STANDALONE,
                                    ('META_STOP',), None, segments[0]['metadata']['timeSystem'] if segments else None)
@@ -386,7 +392,9 @@ def parse_oem_raw(text):
             n, raw = it
             stripped = raw.strip(' ')
             if stripped in ('META_START', 'COVARIANCE_START'): break
-            if COMMENT.fullmatch(raw) or KEYWORD.fullmatch(raw) or stripped in STANDALONE: raise OdmError(n, 'keyword-out-of-place', stripped[:40])
+            if COMMENT.fullmatch(raw) or stripped in STANDALONE: raise OdmError(n, 'keyword-out-of-place', stripped[:40])
+            km = KEYWORD.fullmatch(raw)
+            if km: raise OdmError(n, 'keyword-out-of-place' if km.group(1) in oem_known else 'unknown-keyword', km.group(1))
             w = [x for x in raw.split(' ') if x]
             if len(w) not in (7, 10): raise OdmError(n, 'bad-line', f'{len(w)} fields')
             t = parse_iso(w[0], n)
@@ -418,7 +426,7 @@ def parse_oem_raw(text):
 # ======================================================================================================================
 # the writer (always version 3.0; it reads its text back before it returns it)
 # ======================================================================================================================
-def comment_lines(c): return ['COMMENT ' + x for x in (c or [])]
+def comment_lines(c): return ['COMMENT' + (' ' + x if x else '') for x in (c or [])]
 
 
 def check_finite(o):
@@ -460,7 +468,7 @@ def write_opm_raw(m):
     sc = m.get('spacecraft') or {}
     craft = comment_lines(sc.get('comments'))
     craft += [f'{k} = {num_text(sc[FIELD[k]])}' + (f' [{UNITS[k]}]' if k in UNITS else '') for k in SPACECRAFT if sc.get(FIELD[k]) is not None]
-    other = [e['key'] + (' ' if e['key'] == 'COMMENT' else ' = ') + e['value'] for e in m.get('other', [])]
+    other = [(e['key'] + (' ' + e['value'] if e['value'] else '') if e['key'] == 'COMMENT' else e['key'] + ' = ' + e['value']) for e in m.get('other', [])]
     keys = [e['key'] for e in m.get('other', [])]
     split = next((j for j in range(len(keys)) if not any(k in KEPLER + ['MEAN_ANOMALY'] for k in keys[j:])), len(keys))
     return finish(out + other[:split] + craft + other[split:], parse_opm_raw)
@@ -882,7 +890,7 @@ def build(data_zip, scratch):
         dates.append({'mjd': mjd, 'fraction': fr, 'splits': splits})
     assert len(dates) == 200 and worst <= Fraction(7, 10 ** 10), float(worst)
 
-    # ---- the broken files (26)
+    # ---- the broken files (41)
     L = base_opm_text.split('\n'); O = base_oem_text.split('\n')
     state1, state2 = O[12], O[13]
     x_line, y_line = L[9], L[10]
@@ -916,7 +924,26 @@ def build(data_zip, scratch):
         ('time-system-changes.oem', base_oem_text + 'META_START' + base_oem_text.split('META_START')[1].replace('2024-03-20T12', '2024-03-20T13').replace('TIME_SYSTEM = UTC', 'TIME_SYSTEM = TAI'),
          'time-system-changes', 21),
     ]
-    assert len(broken) == 26 and len({b[0] for b in broken}) == 26 and len({b[2] for b in broken}) == 14
+    man_lines = [f'{k} = {v}' for k, v in maneuver('2024-03-20T13:00:00', '0.001')]
+    nl = lambda ls: '\n'.join(ls) + '\n'
+    broken += [   # the review round
+        ('bad-number-unit-glued.opm', sub1(base_opm_text, x_line, x_line.replace(' [km]', '[km]')), 'bad-number', 10),
+        ('missing-keyword-maneuver-member.opm', base_opm_text + nl(man_lines[:1] + man_lines[2:]), 'missing-keyword', 19),
+        ('missing-keyword-maneuver-cut.opm', base_opm_text + nl(man_lines[:6]), 'missing-keyword', None),
+        ('missing-keyword-covariance.opm', base_opm_text + nl(['COV_REF_FRAME = RTN'] + [f'{k} = 0.0' for k in COV_ROWS[:20]]), 'missing-keyword', None),
+        ('keyword-out-of-place-comment.opm', sub1(base_opm_text, L[8] + '\n', L[8] + '\nCOMMENT late\n'), 'keyword-out-of-place', 10),
+        ('keyword-out-of-place-comment-metadata.oem', sub1(base_oem_text, O[4] + '\n', O[4] + '\nCOMMENT late\n'), 'keyword-out-of-place', 6),
+        ('missing-keyword-metadata.opm', sub1(base_opm_text, L[4] + '\n', ''), 'missing-keyword', None),
+        ('missing-keyword-metadata.oem', sub1(base_oem_text, O[5] + '\n', ''), 'missing-keyword', None),
+        ('bad-epoch-ref-frame.opm', sub1(base_opm_text, L[6] + '\n', L[6] + '\nREF_FRAME_EPOCH = soon\n'), 'bad-epoch', 8),
+        ('bad-unit-coeff.opm', sub1(base_opm_text, L[16], L[16] + ' [m**2]'), 'bad-unit', 17),
+        ('bad-number-degree.oem', sub1(base_oem_text, O[10] + '\n', O[10] + '\nINTERPOLATION = LAGRANGE\nINTERPOLATION_DEGREE = 7.0\n'), 'bad-number', 13),
+        ('keyword-out-of-place-meta.oem', sub1(base_oem_text, 'META_START\n', ''), 'keyword-out-of-place', 4),
+        ('unknown-keyword-data.oem', sub1(base_oem_text, state1 + '\n', state1 + '\nFOO = 1\n'), 'unknown-keyword', 14),
+        ('bad-line-after-covariance.oem', base_oem_text + nl(['COVARIANCE_START', '1.0E-6', 'COVARIANCE_STOP', state1]), 'bad-line', 19),
+        ('missing-keyword-version.opm', sub1(base_opm_text, 'CCSDS_OPM_VERS = 3.0', 'CCSDS_OPM_VERS ='), 'missing-keyword', 1),
+    ]
+    assert len(broken) == 41 and len({b[0] for b in broken}) == 41 and len({b[2] for b in broken}) == 14
     for name, text, code, line in broken:
         r_ = (parse_opm if name.endswith('.opm') else parse_oem)(text)
         got = ('ok', None) if r_['ok'] else (r_['error']['code'], r_['error']['line'])
@@ -979,6 +1006,8 @@ def build(data_zip, scratch):
             else: o[path[-1]] = copy.deepcopy(value)
         return m
 
+    for nm, v in nonfinite:
+        refuse.append({'name': f'oem interpolationDegree {nm}', 'kind': 'oem', 'changes': [[['segments', 0, 'metadata', 'interpolationDegree'], {'num': v}]], 'code': 'not-finite'})
     expected_refusals = Counter()
     for rf in refuse:
         content = apply(base_opm if rf['kind'] == 'opm' else base_oem, rf['changes'])
@@ -1006,7 +1035,7 @@ def build(data_zip, scratch):
         opm='a full OPM (Opm): every block, a second maneuver; written.opm is the generator\'s writer\'s text of it',
         oem='a full OEM (Oem): two segments (the second with accelerations), comments, a covariance section; written.oem is the text of it',
         referenceReading='{opm, oem}: {exact, orekit}, one number each for the state lines (and the OPM\'s spacecraft block: shift 0) of reference.opm and reference.oem in file order: the correctly rounded value of its text times 10^shift, and Orekit\'s own reading of it',
-        broken='[{file, code, line}]: 26 files of broken/; line is null where the table does not pin one',
+        broken='[{file, code, line}]: 41 files of broken/; line is null where the table does not pin one',
         writerRefuses='[{name, kind, changes, code}]: changes are [path, value] applied to baseOpm or baseOem; a value {num: "NaN"|"Infinity"|"-Infinity"} is that number; "reverse" reverses the array at the path; the writer must refuse with `code`')
     doc = dict(
         generator=f'this script\'s own writer and reader of OPM and OEM (KVN) by the task\'s text; Orekit {ok["versions"]["orekit"]} (orekit_jpype {ok["versions"]["orekit_jpype"]}), '
@@ -1019,7 +1048,7 @@ def build(data_zip, scratch):
         referenceReading=ref, broken=[{'file': n, 'code': c, 'line': l} for n, _, c, l in broken], writerRefuses=refuse)
     text = dump(doc) + '\n'
     back = json.loads(text)
-    assert [len(back[k]) for k in ('numbers', 'epochs', 'dates', 'broken')] == [2044, 300, 200, 26] and len({b['code'] for b in back['broken']}) == 14
+    assert [len(back[k]) for k in ('numbers', 'epochs', 'dates', 'broken')] == [2044, 300, 200, 41] and len({b['code'] for b in back['broken']}) == 14
 
     files = {'base.opm': base_opm_text, 'base.oem': base_oem_text, 'written.opm': written_opm, 'written.oem': written_oem,
              'reference.opm': ref_opm_text, 'reference.oem': ref_oem_text}

@@ -164,8 +164,8 @@ describe('astro tools odm', () => {
     expect(EPOCHS).toHaveLength(300);
     expect(DATES).toHaveLength(200);
     for (const d of DATES) expect(d.splits).toHaveLength(3);
-    expect(BROKEN).toHaveLength(26);
-    expect(new Set(BROKEN.map((b) => b.file)).size).toBe(26);
+    expect(BROKEN).toHaveLength(41);
+    expect(new Set(BROKEN.map((b) => b.file)).size).toBe(41);
     expect(new Set(BROKEN.map((b) => b.code)).size).toBe(14);
     for (const b of BROKEN) expect(read(`broken/${b.file}`).length, b.file).toBeGreaterThan(0);
     expectSame(good(parseOpm(BASE_OPM_TEXT), 'base.opm'), BASE_OPM, 'base.opm');
@@ -193,11 +193,24 @@ describe('astro tools odm', () => {
   it("the writer's text", () => {
     expect(good(writeOpm(F.opm), 'opm')).toBe(read('written.opm'));
     expect(good(writeOem(F.oem), 'oem')).toBe(read('written.oem'));
+    // version 3.0 whatever header.version holds
+    expect(good(writeOpm({ ...F.opm, header: { ...F.opm.header, version: '2.0' } }), 'opm 2.0')).toBe(read('written.opm'));
+    expect(good(writeOem({ ...F.oem, header: { ...F.oem.header, version: '2.0' } }), 'oem 2.0')).toBe(read('written.oem'));
+    // an empty comment is the line COMMENT, with no blank after it
+    const text = good(writeOpm({ ...BASE_OPM, header: { ...BASE_OPM.header, comments: ['', 'x'] } }), 'an empty comment');
+    expect(text.split('\n').slice(0, 3)).toEqual(['CCSDS_OPM_VERS = 3.0', 'COMMENT', 'COMMENT x']);
+    expect(good(parseOpm(text), 'an empty comment read back').header.comments).toEqual(['', 'x']);
   });
 
   it("the reader's content", () => {
     expectSame(good(parseOpm(read('written.opm')), 'written.opm'), F.opm, 'opm');
     expectSame(good(parseOem(read('written.oem')), 'written.oem'), F.oem, 'oem');
+    // the header comments of the file Orekit wrote are the fixture content's, trimmed; no covariance line has a blank at an end
+    expect(good(parseOpm(read('reference.opm')), 'reference.opm').header.comments).toEqual(F.opm.header.comments);
+    for (const s of good(parseOem(read('written.oem')), 'written.oem').segments) for (const l of s.covarianceText) expect(l, 'a covariance line').toBe(l.trim());
+    const padded = read('written.oem').replace(/^(1\.0E-6|0\.0 .*|EPOCH = .*|COV_REF_FRAME = .*)$/gm, '   $1   ');
+    expect(padded).not.toBe(read('written.oem'));
+    expectSame(good(parseOem(padded), 'padded covariance lines'), F.oem, 'padded covariance lines');
   });
 
   it('a file from another tool', () => {
@@ -280,7 +293,11 @@ describe('astro tools odm', () => {
       const e = bad(written, r.name);
       expect(e.code, `${r.name}: ${describeError(e)}`).toBe(r.code);
     }
-    expect(REFUSALS).toHaveLength(177);
+    expect(REFUSALS).toHaveLength(180);
+    // a line is at most 254 characters: COMMENT, a blank and 246 characters; 247 is one too many
+    const longComment = (n: number) => ({ ...BASE_OPM, header: { ...BASE_OPM.header, comments: ['x'.repeat(n)] } });
+    expect(bad(writeOpm(longComment(247)), 'a comment of 247 characters').code).toBe('bad-line');
+    expectSame(good(parseOpm(good(writeOpm(longComment(246)), 'a comment of 246 characters')), 'a comment of 246 characters read back'), longComment(246), 'a comment of 246');
   });
 
   it('the longest line', () => {
@@ -396,6 +413,29 @@ describe('astro tools odm', () => {
     const noMass = `${rep(BASE_OPM_TEXT, `${massLine}\n`, '')}${manText}\n`;
     same(withMass, { ...BASE_OPM, other: man }, 'a maneuver with MASS');
     expect(bad(parseOpm(noMass), 'a maneuver without MASS').code).toBe('missing-keyword');
+
+    // REF_FRAME_EPOCH, in 3.0 and in 2.0
+    const refLine = lineStarting(BASE_OPM_TEXT, 'REF_FRAME = ');
+    const withRef = (text: string) => rep(text, refLine, `${refLine}\nREF_FRAME_EPOCH = 2000-01-01T12:00:00Z`);
+    const refMeta = { ...BASE_OPM.metadata, refFrameEpoch: '2000-01-01T12:00:00Z' };
+    same(withRef(BASE_OPM_TEXT), { ...BASE_OPM, metadata: refMeta }, 'REF_FRAME_EPOCH in 3.0');
+    same(withRef(opm2), { ...withHeader(BASE_OPM, { version: '2.0' }), metadata: refMeta }, 'REF_FRAME_EPOCH in 2.0');
+
+    // USER_DEFINED_x in any order, a COMMENT before them read into other
+    const users = [{ key: 'USER_DEFINED_B', value: '1' }, { key: 'USER_DEFINED_A', value: '2' }];
+    const userText = users.map((e) => `${e.key} = ${e.value}`).join('\n');
+    same(`${BASE_OPM_TEXT}${userText}\n`, { ...BASE_OPM, other: users }, 'USER_DEFINED_B then USER_DEFINED_A');
+    same(`${BASE_OPM_TEXT}COMMENT about them\n${userText}\n`, { ...BASE_OPM, other: [{ key: 'COMMENT', value: 'about them' }, ...users] }, 'a COMMENT before USER_DEFINED_x');
+
+    // a keyword the message does not have is unknown wherever it stands
+    const epochInHeader = rep(BASE_OEM_TEXT, lineStarting(BASE_OEM_TEXT, 'ORIGINATOR = '), `${lineStarting(BASE_OEM_TEXT, 'ORIGINATOR = ')}\nEPOCH = 2024-03-20T12:00:00`);
+    expect(bad(parseOem(epochInHeader), 'EPOCH in an OEM header').code).toBe('unknown-keyword');
+    expect(bad(parseOpm(`${BASE_OPM_TEXT}META_START\n`), 'a bare META_START in an OPM').code).toBe('unknown-keyword');
+
+    // an empty segment that is not the last
+    const lines = BASE_OEM_TEXT.split('\n');
+    const emptyFirst = [...lines.slice(0, 12), ...lines.slice(3)].join('\n');
+    expect(bad(parseOem(emptyFirst), 'an empty segment before another').code).toBe('empty-segment');
   });
 
   it('number forms', () => {
