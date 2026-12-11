@@ -3598,3 +3598,68 @@ CI's run [48773191315](https://github.com/ROYIN001/Orbitlab/actions/runs/4877319
 | `tests/satellite-diagrams.test.ts`, "every template's diagrams carry its figures exactly …" | 5 s | 5.6 s | 1.8, 3.2, 2.6 s |
 
 The first two were on the slow list before the speed work and came back; the last two are new names, each a case that runs at 40 to 80 % of the default limit on an ordinary runner. With the four cases that fail on every run (the section "the speed after the work, measured again"), this is what the suite looks like at the speed the owner took: across the twelve shard runs since K2, one slow runner added four time-outs, and other cases stand as near their limits (`d06-satellite-verdict`'s "offers the rockets that can fly it", 56.4 s of 60 s on one run; `ascent`'s Electron, 20.9 s of 30 s). The question on the limits, which is with the owner, is therefore put again with this beside it: the four cases alone would leave the suite failing now and then on a slow runner.
+
+## Task 3, the review's fix round: its cases (reference author)
+
+*Written by the reference author on 2026-12-11, 13:15 to 13:35 UTC, on `wl-fix` from `claude/s20-wl` at `c73d6e51`. Nothing under `src/` changed; no existing test, fixture, bound or timeout edited; the change map not changed; `npm test`, the heavy and fleet suites, the browser and `tests/validation/*` not run or opened. One command at a time with `--maxWorkers=1`; wall times are not measurements. The breaks and the scratch switch were made in a scratch worktree, removed after. Every bound is the brief's (the orchestrating session's measurements, or an exact round trip or equality of two paths); the figures beside them are this author's, at the base.*
+
+**One stop, ruled.** R5 as first briefed walked the static imports from every file under `src/physics/`. At the base that walk reaches thirteen files no rule with `physics-shared`'s checks selects: the twelve files of `src/astro/propagate/`, through the orbital-lifetime tool (`src/physics/lifetime-job.ts`, `src/physics/lifetime.worker.ts`), and `src/csv-text.ts`, through `src/physics/monte-carlo.ts`. The guard failed where the brief said it passes, so the author stopped with nothing changed. The orchestrating session ruled: the walk starts from the flight, `src/physics/simulation.ts` and `src/physics/flight-data.ts`, and holds the files it reaches under `src/astro/`, `src/orbit/` and `public/data/`.
+
+**The cases.**
+
+- **R1 (a guard: passes), `tests/astro-wl-review.test.ts`.** A flown `Simulation` gives the guidance the plumb line, not the radius. `angaraa5/leo/25` (Plesetsk) and `protonm/leo/50` (Baikonur) by `flyCase`, to the first ten steps whose state before and after is `'ascent'` with the time before at or above 1 s (t0 = 1.1 to 2.0 s in the point mass: the step from t0 = 0.99999… falls under 1 s by the clock's rounding; 1.01 to 1.10 s in the six-DOF). The angle is taken by atan2 of the cross and dot products (acos is not exact near 0).
+
+| | the axis from `earth.vertical(t0, r0)` (rad) | bound | the axis from the radius (rad) | bound |
+|---|---|---|---|---|
+| point mass, Angara / Proton | 0 to 6e-17 / 0 to 6e-17 | 1e-9 | 2.728e-3 / 3.357e-3 | > 1e-3 |
+| six-DOF (`sixDof`, calm, seed 20260919), Angara / Proton | 2.05e-5 to 2.28e-5 / 2.73e-5 to 2.93e-5 | 2e-4 | 2.73e-3 / 3.36e-3 | > 1e-3 |
+
+  *Break:* `const plumb = normalize(known.r)` in `src/physics/simulation.ts`. All four rows fail: the point mass 2.7275e-3 (Angara) and 3.3568e-3 rad (Proton) from the plumb line and 0 to 8e-17 rad from the radius; the six-DOF 1.06e-3 to 1.18e-3 and 2.76e-3 to 2.96e-3 rad from the plumb line, and Proton's axis 4.0e-4 to 6.0e-4 rad from the radius.
+- **R2 (fails today), the same file.** A detached rigid body does not fly a whole step on one air density. `vegac/sso/50` in the six-DOF, configured as `flyCase` configures it, with and without `airEachStage`, each to the first step at or after T+500 s. Bounds from the brief: each fairing half within 5 m and 0.5 m/s, the P120C within 30 m, the vehicle within 1 m, the same step count. Today: the halves **131.78 m / 8.73 m/s and 106.00 m / 6.43 m/s**, the P120C 15.09 m, the Zefiro 40 0.10 m, the vehicle 0.5 mm; 36,182 steps both ways, to T+501.65 s. It fails on the halves alone. *On the scratch switch* (`scratchpad/fix/debris-tick.diff.txt` applied, `WL_DEBRIS_HOLD=tick`): it passes, 66.7 s.
+- **R3 (a) (fails today), the same file.** `geodeticOfEci(earth, t, r)`, which the fix adds to `src/physics/orbital.ts`. Named imports would not stop the file loading under vitest, and R1 and R2 must run, so it is looked up at run time through a namespace import (`import * as orbital`, then `orbital.geodeticOfEci`). The typecheck stays clean, and the two round-trip cases fail first with "geodeticOfEci is not exported from src/physics/orbital.ts (the review fix adds it)". The cases use `flightEarth(julianDate(LAUNCH_TIME), defaultEarthData())`, t = 0, 400, 600 and 86,400 s, six places (−45° 170°E, 5.2° −52.8°, 28.5° −80.6°, 32° 1 rad, 45° 63.3°, 62.9° 40.6°) and heights 0 and 150 km. Bounds:
+  - A point moved off the ground point by (1.2, −2.3, 0.7) km, so that it is not built by `groundPointEci`, comes back within 1e-6 m.
+  - `lat`, `lon`, `h` come back within 1e-12 rad and 1e-6 m.
+  - *The pole matters* (passes): the old way misses 32° N, 1 rad E at t = 0, h = 0 by **7.70 m** (> 5 m; the brief's 11.43 m was another longitude; 5.5 to 11.0 m over these places).
+
+  *On a scratch implementation* (`geodeticFromEcef(toEarthFixed(earth, t, r))`) all R3 cases pass.
+- **R3 (b) (fails today), the same file.** `falcon9/leo/50` and `vegac/sso/50` in the point mass, flown to their ends. For every piece with an impact, the case asserts that `restT` equals `impact.t`: the resting position `d.r` is the position at the impact's time, and nothing moves an impacted piece after it. The reported latitude and longitude are then turned back by `groundPointEci` at `impact.t` and at the geodetic height of `toEarthFixed(d.r)`. The horizontal distance is the component of the difference normal to `earth.vertical(t, d.r)`. Bound 0.5 m. Today **11.49 to 11.54 m** (Falcon 9's first stage and both halves) and **11.71 to 11.76 m** (Vega-C's P120C, both halves, Zefiro 40; the Zefiro 9 reaches orbit). On the scratch implementation, with `latLonAt` in `src/physics/sim/debris.ts` through `geodeticOfEci` at the contact's time, it passes.
+- **R4 (fails today), `tests/astro-wl-data-reach-inline.test.ts`**, in the form of `tests/astro-wl-data-reach.test.ts`. Every module that constructs a flying worker must hold an `import()` of `src/physics/flight-data.ts`, or reach a module that does. The modules found, and their result today:
+
+| module | today |
+|---|---|
+| `src/lessons/recheck-job.ts` | passes: holds the `import()` itself |
+| `src/session/session.ts` | passes: holds the `import()` itself (`loadFlightData`) |
+| `src/ui/build/ratings-job.ts` | passes: holds the `import()` itself |
+| `src/ui/build/readiness-job.ts` | **fails**, as the review found |
+| `src/physics/monte-carlo-job.ts` | **fails**: not expected by the brief |
+| `src/physics/tune-job.ts` | **fails**: not expected by the brief |
+
+  Neither `monte-carlo-job.ts` nor `tune-job.ts` has an inline run: a worker that cannot be had fails the set or the tuning, and nothing flies on the main thread. The case is kept as briefed and the ruling on them is the orchestrating session's: give each an `import()` (harmless) or narrow the case to modules with an inline run.
+- **R5 (a guard: passes), `tests/verification/change-map-flight-base.test.mjs`**, as ruled, in the form of `change-map.test.mjs`'s `astro-propagate` case, parsed by `parseAst` so that type-only imports are left out. From `simulation.ts` and `flight-data.ts` it reaches eighteen files under `src/astro/`, `src/orbit/` and `public/data/`:
+  - the fourteen `src/astro/base/` files;
+  - `src/orbit/eop-table.ts` and `src/orbit/solar-series.ts`;
+  - `public/data/earth-orientation.json` and `public/data/space-weather.json`.
+
+  Each is selected by `physics-shared` or by `toolchain-and-public` (everything), and none falls back. `src/data/solar-daily.json` is reached and is outside the case. *Break:* a scratch copy of the map without `src/astro/base/geodesy.ts` in `physics-shared`, passed as `WL_CHANGE_MAP`: fails naming `src/astro/base/geodesy.ts (rules: always-repo-hygiene, app-build, astro, astro-propagate, privacy-inventory)`. *It does not guard* the lifetime tool's imports of `src/astro/propagate` (`lifetime-job.ts`, `lifetime.worker.ts`: the `astro-propagate` rule and the Orbit checks are theirs) or `src/csv-text.ts` through `src/physics/monte-carlo.ts`.
+
+**The runs at the commit**
+
+| run | result | time |
+|---|---|---|
+| `tests/astro-wl-review.test.ts` | 10 cases, 5 pass, 5 fail. Pass: R1's four rows and R3 (a)'s "the pole matters". Fail: R2, R3 (a)'s two round trips, R3 (b)'s two rows | 70 s (R2 65.5 s; R1 0.8 s; R3 1.2 s) |
+| `tests/astro-wl-data-reach-inline.test.ts` | 2 cases, 1 pass, 1 fail (the three modules above) | 3.6 s |
+| `tests/verification/change-map-flight-base.test.mjs` | 1 of 1 pass | 0.6 s |
+| `npm run typecheck` | clean | |
+| `npx vitest run tests/repo-hygiene.test.ts tests/architecture.test.ts` | 2 files, 16 of 16 | |
+| `node --test tests/verification/*.test.mjs` | 128 of 128 (127 before, and R5) | 6.8 s |
+
+**The change map.** `tests/astro-wl-review.test.ts` (and the R4 file) are selected for a change to `src/physics/sim/debris.ts`, `src/physics/rigid/debris-runtime.ts`, `src/physics/orbital.ts` and `src/physics/simulation.ts`: each is under `physics-shared`, every unit file. A change to `src/ui/build/readiness-job.ts`, where R4's fix is, selects neither file (its rules are `design-build` and the common ones), so the implementer runs R4 by name. Nothing changed there.
+
+**What is not held by a case.**
+- The drone ship's own station in a flight. `planReturn` forms it from the old latitude and longitude and turns it back with the pole, the 9 to 11 m of the review. R3 (b)'s rows fly no recovery (`flyCase` sets `boosterRecovery: false`), and no case flies a drone-ship return and measures the ship against its intended point.
+- The six-DOF's impact points: R3 (b) is the point mass only. The rigid contact's `latLonAt` path is held by no flight here.
+- The other sites the review named that form a latitude and longitude the old way (the map, telemetry, the ground track): only the debris record is flown here.
+- The page's session when no worker can be had, and a Launch pressed while the data load. No unit case reaches either: R4 holds the import's presence, not its order before the first flight.
+- Whether `monte-carlo-job.ts` and `tune-job.ts` need the data (R4's extra failures, above).
+- R1 holds the first ten steps from T+1 s only, not the kick or the stored programmes' use of the plumb line.
+- R2 holds one row to T+500 s, the fairing halves and the P120C; the orbit's 30 s steps are not reached.
