@@ -31,6 +31,19 @@
  *   Seen to pass on the right code: a scratch worktree with the orchestrating session's switch
  *   (scratchpad/fix/debris-tick.diff.txt) applied, run with WL_DEBRIS_HOLD=tick (the report gives the run).
  *
+ * R2b (the re-review, at a7881e96: passes). The hold reaches a detached rigid body, and only when asked. R2 compares
+ *   two flights, so a `RigidDebrisRuntime.step` that holds whatever its `holdAir` says, or never holds, flies both
+ *   alike and passes it. `vegac/sso/50` in the six-DOF as R2 builds it, once as flown and once with `airEachStage`,
+ *   each to the first step at or after T+380 s (three of the vehicle's 10 s coasting steps, where a detached body's
+ *   span is a thousand ticks). A spy on `RigidRuntime.prototype.step` keeps, for every runtime that is not the
+ *   vehicle's own (`sim.rigidRuntime`), the tick's time and position (its arguments) and `heldDensity` as the tick is
+ *   entered; heights and densities are a fresh Earth's of the flight's date and data (`flightEarth`), so the spy asks
+ *   nothing of the flight. As flown: every tick starting at or above 86 km and under 1,000 km holds exactly that
+ *   Earth's `density` at its start (`toBe`), every tick below 86 km holds NaN, and there are more than 20,000 of the
+ *   first kind (68,053 measured). Under `airEachStage`: NaN at every detached tick (more than 20,000; 71,988).
+ *   Breaks seen to catch it (scratch worktree, src/physics/rigid/debris-runtime.ts; the report gives the runs): the
+ *   tick's hold whatever `holdAir` says; never holding; the hold taken once from the span's start.
+ *
  * R3 (fails today). A latitude and longitude the flight gives a point are that point's: the turn to the Earth-fixed
  *   frame is the flight's own, the pole's motion included (`toEarthFixed`, `groundPointEci`, src/physics/orbital.ts).
  *   (a) The function the fix adds, `geodeticOfEci(earth, t, r): { lat, lon, h }` (rad, rad, m above WGS-84). It does
@@ -48,11 +61,24 @@
  *   `impact.t` and at the height of `d.r` there (the geodetic height of `toEarthFixed(d.r)`), lie within 0.5 m of `d.r`
  *   horizontally (the difference's component normal to `earth.vertical` at `d.r`). Today 11.49 to 11.54 m (Falcon 9's
  *   first stage and halves) and 11.71 to 11.76 m (Vega-C's P120C, halves and Zefiro 40).
+ *   (c) (the re-review, at a7881e96: passes) Two more sites of the fix's one function. The state: `falcon9/leo/50` in
+ *   the point mass by `flyCase`, at every step after the countdown (3,919, the ascent, the coasts and the orbit),
+ *   `groundPointEci(sim.earth, s.t, s.lat·DEG, s.lon·DEG, s.altitude)` is `s.r` within 1e-6 m (a round trip of two
+ *   exact maps, the degrees costing a rounding: 5.15e-9 m measured); the longitude by the one Earth angle would miss
+ *   by more than 1 m on that date (0.007 to 5.01 m over the steps). `placeOf` (src/physics/sim/fall.ts): at R3 (a)'s
+ *   places, times and heights, `placeOf(groundPointEci(earth, t, lat, lon, h), t, env)` is `lat`, `lon` within
+ *   1e-10 degrees (2.1e-14° measured), the environment built as tests/crew-descent.test.ts builds one. Breaks seen
+ *   to catch them: the state's longitude and `placeOf` each the old way (the report gives the runs). Not held: the
+ *   splashdown's place (`sim/ship-descent.ts`) and the ship's station after the flip (`rigid/debris-runtime.ts`).
  */
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../src/physics/simulation';
 import * as orbital from '../src/physics/orbital';
 import { groundPointEci, julianDate, toEarthFixed } from '../src/physics/orbital';
+import { RigidRuntime } from '../src/physics/rigid/runtime';
+import { placeOf } from '../src/physics/sim/fall';
+import type { DebrisEnvironment } from '../src/physics/sim/debris';
+import { v3 } from '../src/physics/vec3';
 import { defaultEarthData, flightEarth, type FlightEarth } from '../src/physics/flight-earth';
 import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { DEG } from '../src/physics/constants';
@@ -159,6 +185,71 @@ describe('astro-wl review R2: a detached rigid body does not fly a whole step on
   });
 });
 
+// ---- R2b
+
+/** A tick of a detached body's rigid runtime as it is entered: `RigidRuntime.step`'s time and position, and the held air. */
+interface DetachedTick { body: string; t: number; r: Vec3; held: number }
+
+/**
+ * `vegac/sso/50` in the six-DOF to the first step at or after `until`, every tick of a rigid runtime that is not the
+ * vehicle's own (`sim.rigidRuntime`) kept as it is entered. The spy reads and copies; it asks nothing of the flight.
+ */
+function flyWatchingTicks(cfg: MissionConfig, airEachStage: boolean, until: number): { sim: Simulation; steps: number; ticks: DetachedTick[] } {
+  const sim = new Simulation(cfg, { headless: true, airEachStage });
+  const ticks: DetachedTick[] = [];
+  const step = RigidRuntime.prototype.step;
+  RigidRuntime.prototype.step = function (this: RigidRuntime, ...args: Parameters<RigidRuntime['step']>) {
+    if (this !== sim.rigidRuntime) {
+      const [time, state] = args;
+      ticks.push({ body: this.bodyId, t: time, r: { ...state.r }, held: this.heldDensity });
+    }
+    return step.apply(this, args);
+  };
+  let steps = 0;
+  try {
+    while (!sim.done && sim.state.t < until && steps < 20_000_000) { sim.step(sim.suggestedDt()); steps++; }
+  } finally {
+    RigidRuntime.prototype.step = step;
+  }
+  return { sim, steps, ticks };
+}
+
+describe('astro-wl review R2b: a detached rigid body\'s air is held over each tick, and only when asked', () => {
+  // measured: about 50 s for the two flights together at a7881e96, one worker (36,170 steps each, to T+381.65 s)
+  it('vegac/sso/50, six-DOF, to T+380 s: as flown, each tick in 86 to 1,000 km holds the air at its own start, and none below; under airEachStage, none holds', { timeout: 600_000 }, () => {
+    const cfg = sixDofRow('vegac/sso/50');
+    // the reference: a fresh Earth of the flight's date and data, so that nothing is asked of the flight's own
+    const earth = flightEarth(julianDate(cfg.launchTime), defaultEarthData());
+    const flown = flyWatchingTicks(cfg, false, 380);
+    const band: DetachedTick[] = [], below: DetachedTick[] = [];
+    for (const k of flown.ticks) {
+      const h = earth.height(k.t, k.r);
+      if (h >= 86e3 && h < 1000e3) band.push(k);
+      else if (h < 86e3) below.push(k);
+    }
+    const at = (k: DetachedTick) => `${k.body} at T+${k.t.toFixed(2)} s`;
+    // 68,053 such ticks measured of 71,988 (the P120C 20,645 of its 24,580 from T+135.86 s, its other 3,935 below
+    // 86 km; the fairing halves 16,166 each and the Zefiro 40 15,075, all of theirs; the Zefiro 9 its one), about
+    // 9,000 of them inside the vehicle's three 10 s coasting steps from T+351 s, where a span is more than one tick
+    expect(band.length, 'detached ticks starting in 86 to 1,000 km').toBeGreaterThan(20_000);
+    const wrong = band.filter((k) => !Object.is(k.held, earth.density(k.t, k.r)));
+    if (wrong.length) {
+      expect(wrong[0].held, `${at(wrong[0])}: the held density is the flight's at the tick's start (${wrong.length} of ${band.length} ticks differ)`)
+        .toBe(earth.density(wrong[0].t, wrong[0].r));
+    }
+    const heldBelow = below.filter((k) => !Number.isNaN(k.held));
+    if (heldBelow.length) {
+      expect(heldBelow[0].held, `${at(heldBelow[0])}: below 86 km nothing is held (${heldBelow.length} of ${below.length} ticks hold)`).toBeNaN();
+    }
+    const each = flyWatchingTicks(cfg, true, 380);
+    expect(each.ticks.length, 'detached ticks under airEachStage').toBeGreaterThan(20_000);
+    const heldEach = each.ticks.filter((k) => !Number.isNaN(k.held));
+    if (heldEach.length) {
+      expect(heldEach[0].held, `airEachStage, ${at(heldEach[0])}: nothing is held (${heldEach.length} of ${each.ticks.length} ticks hold)`).toBeNaN();
+    }
+  });
+});
+
 // ---- R3
 
 type GeodeticOfEci = (earth: FlightEarth, t: number, r: Vec3) => { lat: number; lon: number; h: number };
@@ -230,4 +321,44 @@ describe('astro-wl review R3 (b): the flight\'s impact points are where the piec
       }
     });
   }
+});
+
+describe('astro-wl review R3 (c): the state\'s own place, and a falling body\'s', () => {
+  it('falcon9/leo/50, point mass: the state\'s latitude, longitude and height, turned back at its time, are its position within 1e-6 m', { timeout: 120_000 }, () => {
+    const seen: { t: number; status: string; lat: number; lon: number; altitude: number; r: Vec3 }[] = [];
+    const sim = flyCase(row('falcon9/leo/50'), 'cubesats', undefined, (flown) => {
+      const s = flown.state;
+      if (s.status !== 'prelaunch') seen.push({ t: s.t, status: s.status, lat: s.lat, lon: s.lon, altitude: s.altitude, r: { ...s.r } });
+    });
+    expect(seen.length, 'steps after the countdown').toBeGreaterThanOrEqual(10);
+    for (const status of ['ascent', 'coast', 'orbit']) expect(seen.some((s) => s.status === status), `a step in ${status}`).toBe(true);
+    // the round trip: the state's place (degrees, m) back to a point by the flight's own turn
+    let worst = { off: -1, t: NaN }, oldWay = { off: -1, t: NaN };
+    for (const s of seen) {
+      const off = dist(groundPointEci(sim.earth, s.t, s.lat * DEG, s.lon * DEG, s.altitude), s.r);
+      if (off > worst.off) worst = { off, t: s.t };
+      // the old way: the longitude by the one Earth angle (`wrapPi(atan2(r.y, r.x) - s.theta)`)
+      const old = dist(groundPointEci(sim.earth, s.t, s.lat * DEG, wrapPi(Math.atan2(s.r.y, s.r.x) - sim.earth.angle(s.t)), s.altitude), s.r);
+      if (old > oldWay.off) oldWay = { off: old, t: s.t };
+    }
+    // measured: 3,919 steps to the orbit at T+3,229.85 s, at most 5.15e-9 m (the degrees' rounding); the old way
+    // 0.007 to 5.01 m (the pole's part along the east depends on the place)
+    expect(worst.off, `the state's place turned back, from its position, m (largest at T+${worst.t.toFixed(2)} s)`).toBeLessThanOrEqual(1e-6);
+    // the pole matters on that date: the longitude by the one angle misses by more than a metre
+    expect(oldWay.off, `the old way's longitude, from the position, m (largest at T+${oldWay.t.toFixed(2)} s)`).toBeGreaterThan(1);
+  });
+
+  it('placeOf: a ground point at R3 (a)\'s places and times is its own latitude and longitude within 1e-10 degrees', () => {
+    const earth = flightEarth(julianDate(LAUNCH_TIME), defaultEarthData());
+    // built as tests/crew-descent.test.ts builds one, with the flight's angle as `stepDebris`'s environment has it
+    const env: DebrisEnvironment = { groundElevation: () => 0, wind: () => v3(), theta: (t) => earth.angle(t), nextId: () => 0, earth };
+    const dDeg = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+    // measured: at most 2.1e-14° in latitude, 0 in longitude
+    for (const t of TIMES) for (const p of PLACES) for (const h of HEIGHTS) {
+      const place = placeOf(groundPointEci(earth, t, p.lat * DEG, p.lon * DEG, h), t, env);
+      const at = `t ${t} s, ${p.lat}°, ${p.lon}°, ${h} m`;
+      expect.soft(Math.abs(place.lat - p.lat), `${at}: latitude, degrees`).toBeLessThanOrEqual(1e-10);
+      expect.soft(dDeg(place.lon, p.lon), `${at}: longitude, degrees`).toBeLessThanOrEqual(1e-10);
+    }
+  });
 });

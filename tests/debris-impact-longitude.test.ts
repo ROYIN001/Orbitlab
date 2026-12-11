@@ -126,8 +126,8 @@ describe('a spent body\'s impact longitude is taken at its contact time', () => 
     // the rigid runtime's own contact: its lowest point, at its contact time
     const rigidContacts = new Map<number, { r: Vec3; t: number }>();
     const step = RigidDebrisRuntime.prototype.step;
-    vi.spyOn(RigidDebrisRuntime.prototype, 'step').mockImplementation(function (this: RigidDebrisRuntime, time, dt, ground) {
-      const result = step.call(this, time, dt, ground);
+    vi.spyOn(RigidDebrisRuntime.prototype, 'step').mockImplementation(function (this: RigidDebrisRuntime, ...args) {
+      const result = step.call(this, ...args);
       if (result.contact && result.contactTime !== undefined) rigidContacts.set(this.debris.id, { r: { ...result.contact.r }, t: result.contactTime });
       return result;
     });

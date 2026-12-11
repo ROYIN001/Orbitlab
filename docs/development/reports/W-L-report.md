@@ -3857,3 +3857,47 @@ On `wl-fix`, after the cases' hand-off (`ec943fd9`): `423a2797` (the reference a
 6. **Not held by a case:** the drone ship's station (point 7 is a measurement, not a case); the six-DOF's impact points (point 6, the same); `src/main.ts` (reading, and the journeys). Not run: the heavy and fleet suites (the head run's), the browser.
 
 The hand-off run is CI's on the head this is pushed with. Expected: the 113 cases of the run on `c73d6e51` and the one named in point 2; the three new files' cases passing; the fingerprint's hashes failing on other figures; a failing case outside that is looked into before anything else. Then the re-review.
+
+## Task 3, the re-review: three checks strengthened (reference author)
+
+*Written by the reference author on 2026-12-11, 15:30 to 15:50 UTC, on `wl-fix` at `a7881e96`. Nothing under `src/` changed; only `tests/astro-wl-review.test.ts`, `tests/debris-impact-longitude.test.ts` and this section are in the commit; no existing assertion's bound, value or timeout changed; `npm test`, the heavy and fleet suites, the browser and `tests/validation/*` not run. One command at a time with `--maxWorkers=1`; wall times are not measurements. Probes and breaks in the scratch worktree `fix/ref2-wt` (detached at `a7881e96`), restored after (`git checkout -- .`, the probes removed, `git status` clean). No expected value is read from the code under test: each is a round trip of two exact maps, or the Earth's own value at the stated instant.*
+
+**What each check holds now.**
+
+- **R2b (new, `tests/astro-wl-review.test.ts`, passes).** The hold reaches a detached rigid body, and only when asked; R2 compares two flights and cannot see a hold that is always or never made. `vegac/sso/50` in the six-DOF as R2 builds it (`sixDofRow`), once as flown and once with `airEachStage`, each to the first step at or after T+380 s: 36,170 steps each, to T+381.65 s, three of the vehicle's 10 s coasting steps from T+351 s included (where a detached body's span is a thousand 0.01 s ticks). A spy on `RigidRuntime.prototype.step` keeps, for every runtime that is not `sim.rigidRuntime`, the tick's `time` and `state.r` (its first two arguments: the tick's start) and `heldDensity` as the tick is entered, and calls the original with every argument. Heights and densities are those of a fresh Earth of the flight's date and data (`flightEarth(julianDate(cfg.launchTime), defaultEarthData())`, as R3 (a) builds one), asked after the flight, so the spy asks nothing of the flight. Asserted:
+  - as flown, every tick starting at or above 86 km and under 1,000 km holds exactly that Earth's `density` at its start (`toBe`, by `Object.is`); every tick below 86 km holds NaN; more than 20,000 of the first kind. Measured **68,053 of 71,988**: the P120C 20,645 of its 24,580 from T+135.86 s (its other 3,935 below 86 km, all NaN), the fairing halves 16,166 each and the Zefiro 40 15,075 (all in the band, 155 to 194 km), the Zefiro 9 its one tick at T+346.80 s; 8,991 of them are inside a coasting step's span (three steps × three bodies × 999);
+  - under `airEachStage`, NaN at every detached tick (more than 20,000; 71,988 measured).
+
+  The case's two flights took 52.9 s in run 1 (R2 64.8 s beside it).
+- **R3 (c) (new, the same file, two cases, pass).**
+  - *The state.* `falcon9/leo/50` in the point mass by `flyCase`, at every step after the countdown: 3,919 steps over the ascent, the two coasts and burns, and the orbit at T+3,229.85 s. `groundPointEci(sim.earth, s.t, s.lat·DEG, s.lon·DEG, s.altitude)` is `s.r` within 1e-6 m; measured at most **5.15e-9 m** (the degrees' rounding, at T+508.09 s). The longitude by the one Earth angle (`wrapPi(atan2(r.y, r.x) − earth.angle(t))`) misses on that date by more than 1 m, asserted on the largest: **0.007 to 5.01 m** over the steps (largest at T+2,534.64 s; the pole's part along the east depends on the place, so it is not over a metre at every step).
+  - *`placeOf`.* At R3 (a)'s six places, four times and two heights, `placeOf(groundPointEci(earth, t, lat, lon, h), t, env)` is `lat`, `lon` within 1e-10 degrees; measured at most **2.1e-14°** in latitude and 0 in longitude. The `DebrisEnvironment` is built as `tests/crew-descent.test.ts` builds one (no `Simulation`), with `theta` the flight's angle as `stepDebris`'s environment has it, so that the old way's break is the pole's and not a zero angle.
+- **`tests/debris-impact-longitude.test.ts`, the six-DOF case's spy.** The wrapper of `RigidDebrisRuntime.prototype.step` now passes every argument it is given (`...args`), so `holdAir` reaches the runtime and the detached bodies fly held, as the app flies them. Nothing else in the file changed.
+
+**The breaks** (each in `fix/ref2-wt`, the file copied there, the case alone by `-t`, restored after):
+
+| break | caught by |
+|---|---|
+| R2b (i): the tick's hold whatever `holdAir` says (`this.runtime.heldDensity = heldDensity(this.options.earth, at, this.state.r);`) | the `airEachStage` assertion: "airEachStage, debris.1 at T+135.86 s: nothing is held (68053 of 71988 ticks hold): expected 0.00000672535188656279 to be NaN" |
+| R2b (ii): never holding (`= NaN`) | the as-flown band assertion: "debris.1 at T+135.86 s: the held density is the flight's at the tick's start (68053 of 68053 ticks differ): expected NaN to be 0.000006725351886747526" |
+| R2b (iii): the hold taken once before the loop from the span's start, not in the loop | the as-flown band assertion: "debris.2 at T+351.66 s: … (8991 of 68053 ticks differ): expected 4.4166290296828427e-10 to be 4.4169867942599275e-10": exactly the ticks inside the coasting steps' spans |
+| R3 (c): the state's longitude the old way (`wrapPi(Math.atan2(s.r.y, s.r.x) - s.theta)` in place of `geo.lon` in `updateDerived`) | the state's round trip: 5.0135 m against 1e-6 (largest at T+2,534.64 s); the `placeOf` case passes |
+| R3 (c): `placeOf` as at `c73d6e51` (`git show c73d6e51:src/physics/sim/fall.ts`) | the `placeOf` case, at all 48 points in both latitude and longitude (96 soft failures): latitude 1.9e-5° to 1.06e-4°, longitude 1.2e-6° to 2.0e-4° |
+
+**The runs**
+
+| run | result | time |
+|---|---|---|
+| 1, `tests/astro-wl-review.test.ts` at the tree | 13 of 13 pass (the ten of before, R2b, R3 (c)'s two) | 122 s (R2 64.8 s, R2b 52.9 s, R3 (c) 0.5 s) |
+| 2, `tests/debris-impact-longitude.test.ts` before the spy's change | 2 of 2 fail as known: the point mass at `:113` (`c.to - c.t`), "Blok A (core): expected 0 to be greater than 0.1"; the six-DOF at its latitude line `:150`, "expected 51.45225151348289 to be close to 51.45216488872898, received difference is 0.00008662475391219004, but expected 5e-10" | 85 s |
+| 2, the same after it | 2 of 2 fail at the same lines: the point mass unchanged; the six-DOF "expected 51.45344813799379 to be close to 51.453361513560566, received difference is 0.00008662443322293711, but expected 5e-10" | 78 s |
+| 3, the five breaks | each caught, as in the table above | |
+| 4 | `npm run typecheck` clean; `tests/repo-hygiene.test.ts` 9 of 9 | |
+
+The six-DOF line moved more than in its last digits: Blok A's impact latitude by 1.20e-3° (about 133 m) both in the reported value and in its mirror, the pole's difference between them the same to 3e-10°. Its debris now flies held, as the app's does; the Zefiro 40 of Vega-C moved 778 m between the two holds at the review, so a move of this size for a core coming down from a coast is of that order. The case still fails at its latitude line alone, a row of Task 4's table.
+
+**What is still held by no case.**
+- The splashdown's place (`sim/ship-descent.ts`) and the drone ship's station after the flip (`rigid/debris-runtime.ts` `shipFlip`): they need flights no fleet row flies, and stay the orchestrating session's measurements (the hand-off's point 7 for the station).
+- The downrange of `updateDerived`, which fix 2 also changed: R3 (c) holds the state's latitude, longitude and height, not the distance formed from them.
+- R2b holds `vegac/sso/50` to T+381.65 s: the orbit's 30 s steps are not reached, and no other row; the hold's effect on the pieces' paths is R2's.
+- The six-DOF's impact points and `src/main.ts`, as the fix round's hand-off has them.
