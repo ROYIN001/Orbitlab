@@ -2767,3 +2767,57 @@ On `wl-s1` the reference author's commit is `b4d13f98` (large tier): the case, i
 5. **Not covered, as the reference author lists:** only three flights, calm air, one seed. The implementer shows five six-DOF flights' every-step hashes the same before and after.
 
 **The case is accepted as the check commit of the fix round.** The implementer is seated on it (large tier): `src/physics/rigid/actuators.ts` only.
+
+## Task 3, "Then", item 2, the fix round: the allocation, bit for bit (implementer)
+
+*Written by the implementer on 2026-12-11, 04:35 to 05:20 UTC, on `wl-s1` at `9c281c10` (the case's commit `b4d13f98` under it). One file of `src/` changed, `src/physics/rigid/actuators.ts` (54 lines in, 13 out); nothing under `tests/` edited; `npm test`, the heavy and fleet suites, `tests/monte-carlo.test.ts`, `tests/rigid-sensitivity.test.ts`, the browser and `tests/validation/*` not run or opened. One command at a time with `--maxWorkers=1`, except one run of the case (about 2 s) during the base's first flight; wall times are not measurements.*
+
+**The loop as it was, and as it is.** `allocate`'s projected-gradient loop made, at each of up to 256 iterations, a copy of the target, a `forEach` closure per column, a fresh `next` by `map` with a `reduce` per column, an array per group for `Math.hypot(...)`, a `forEach` for the box, an array of changes spread into `Math.max`, a fresh `extrapolated` by `map`, and a `forEach` to copy `next` into `x`. It now makes, once per call: the columns copied into one `Float64Array` (a column per stride of the longest of the target and the columns, with each column's own length kept), the residual, `next` and `extrapolated` as `Float64Array`s; `x` is still the plain array `columns.map(() => 0)` that is returned. Operation by operation, in the order as written before:
+
+- *The Lipschitz sum:* per column a sum from zero of `value * value` over its rows in order, added in column order to a sum from zero (the two `reduce`s, as loops).
+- *The residual:* the target's rows copied, rows past the target set to NaN (as `undefined - …` made them; no caller has such a row), then column by column, row by row, `residual[row] -= column[row] * extrapolated[axis]`.
+- *The gradient:* per column, `sum = sum + column[row] * residual[row]` from zero over its rows in order, then `next = extrapolated + step * sum`.
+- *The group's projection, before the box:* `Math.hypot` with the same arguments in the same order (two, one or none written out; any other length spread as before), each axis divided by the length when it is above 1.
+- *The box and the largest change:* `clamp(next, lo, 1)` stored, then `change = Math.max(change, Math.abs(value - x))` from 0 in axis order (`Math.max(0, …)` spread is the same fold, NaN included).
+- *The momentum:* `nextAcceleration` as written; `(acceleration - 1) / nextAcceleration` formed once (the double the expression formed for every axis), then `extrapolated = value + momentum * (value - x)` and `x = value`, axis by axis.
+- *The stop:* `change < 1e-11` after `acceleration` is moved on, as before.
+
+**What was taken from the probe, and what was not.** Taken: the flat column copy and the `Float64Array` scratch storage (measured on their own, below), the two-, one-argument `Math.hypot` calls, the momentum formed once, the running maximum. Not taken: the environment switch and the old loop beside it; the probe's refusal of a column whose length is not the target's (here the loop takes every shape, the stride and each column's length handling it); its rebuilt `Array.from` result (the returned `x` is the plain array made at the top, as before); its `for … of` over the groups.
+
+**A in two steps, each measured on `falcon9/leo/50` (single runs).** Base 111.7 s (a second run; the first, 104.0 s, had the case's 2 s run beside it). A first with plain arrays (`x.slice()`, a pushed residual) and the columns read in place: 76.7 s, the five flights' hashes the same as the base's (the table's pairs, `treeA-*.json`). Then the columns copied flat and the scratch in `Float64Array`: 62.2 s, the hash the same; kept as A. The final tree: 61.0 s.
+
+**B, each part on its own.** A CPU profile of the A tree (`falcon9/leo/50` to 600 s, 45,879 ticks): `allocate`'s own time 11.7 % (its loop's arithmetic); its lines before the loop (the interior solution and the Lipschitz sum) about 192 ticks, 0.4 %; `allocateEngineGimbals`' own lines about 400 ticks, 0.9 %, its vec3 calls included; `allocateRcs`' column closure 0.7 % inclusive.
+
+| Part of B | Made | Case | `falcon9/leo/50` | Kept |
+|---|---|---|---|---|
+| `allocateRcs`' columns without `rcsWrench([spec], [1], …)` (a function with its checks in their order, `0 + value` for the zero wrench's sum) | yes | 4 of 4 | 62.05 s against 62.16 s, the hash the same (0.2 %) | dropped |
+| the interior solution's arrays in `allocate` | no | | at most 0.4 % by the profile | dropped |
+| what `allocateEngineGimbals` and `engineWrench` build | no | | under 0.9 % by the profile | dropped |
+
+So no part of B is in the commit; every throw, its message, its order and every returned shape is as at the base.
+
+**The case:** 4 of 4, 578 of 578 entries (gimbals 312, jets 266), after A as first written, after the flat copy, after the RCS columns and at the final tree.
+
+**The flights, hashed at every step** (`sixdof-every-step.test.ts.txt` copied in as `tests/wl-speed-sixdof.test.ts` and removed after; the JSON in the scratch `s1/hash/`):
+
+| Flight | Base (`9c281c10`) | Tree | Steps | End time (s) | Status | Single run, base → tree |
+|---|---|---|---|---|---|---|
+| `falcon9/leo/50` | `b83a248c24f592aa…` | `b83a248c24f592aa…` | 86,194 | 3251.3597495800373 | orbit | 111.7 → 61.0 s |
+| `vegac/sso/50` | `ba3ca3275415f63f…` | `ba3ca3275415f63f…` | 75,411 | 3150.9703512945653 | orbit | 80.2 → 57.7 s |
+| `ariane64/gto/50` | `8e1ba1bccfc0e454…` | `8e1ba1bccfc0e454…` | 138,099 | 19861.18543328846 | orbit | 181.0 → 117.5 s |
+| `falconheavy/leo/50`, to 400 s | `ea4b70f37a55829d…` | `ea4b70f37a55829d…` | 41,002 | 400.0082476792347 | ascent | 74.8 → 49.6 s |
+| `soyuz21b/leo/50`, to 400 s | `fb33e04e4a620459…` | `fb33e04e4a620459…` | 41,001 | 400.00999999975767 | ascent | 53.1 → 46.5 s |
+
+Every pair has the same full hash, step count, end time (to the last digit), status and event count (23, 26, 33, 14, 18). The falcon9 and vegac hashes are the probe's.
+
+**The runs at the final tree.**
+
+- The 14 files of the brief: 200 cases, 199 pass, 1 fails: `rigid-runtime`'s "reports the initial physical force acceleration, including rotated propulsion and aerodynamic drag", in the known-failing file with the same first error line; no other case of these files is in that file, and none other fails.
+- `npm run typecheck` exit 0; `tests/architecture.test.ts` and `tests/repo-hygiene.test.ts` 16 of 16; `node --test tests/verification/*.test.mjs` 127 of 127.
+- `npm run build` exit 0; `node scripts/bundle-budget.mjs` red as at the base: `precache code` 11,354.7 kB, 42.7 kB over its ceiling (the base, built the same hour: 11,354.2 kB, 42.2 kB over); `other chunks` +40.2 kB (base +39.6), `ru-*` +0.7 and `th-*` +1.3 as at the base; the initial load 3,936.2 kB raw (base 3,935.6).
+
+**The deliberate breaks,** each made in the final file, the case run, the file restored and `cmp` equal to the final file: (1) the gradient's sum over the rows in the other order: 61 entries fail (6 gimbals, 55 jets); (2) the two-axis group's length as `Math.sqrt` of the sum of squares: 35 (gimbals); (3) the momentum's factor multiplied before it is divided (`(acceleration - 1) * (value - x) / nextAcceleration`): 94 (9 gimbals, 85 jets). The same counts as on the probe.
+
+**Stops:** none.
+
+**Not run and not checked:** the fleet, heavy, Monte Carlo and sensitivity suites and the browser; any six-DOF flight but the five; times other than single runs on a shared machine (the orchestrating session times the result). The NaN rows past the target and the `Math.hypot(...)` of a group of three or more are reached by no caller and by no entry of the case; they follow the old code by reading. A NaN's payload may differ between a `Float64Array` and a plain array; no entry of the case returns a NaN.

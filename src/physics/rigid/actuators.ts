@@ -167,26 +167,67 @@ function allocate(
       }
     }
   }
-  let extrapolated = [...x];
-  let acceleration = 1;
-  const lipschitz = columns.reduce((sum, column) => sum + column.reduce((s, value) => s + value * value, 0), 0);
+  const n = columns.length;
+  let lipschitz = 0;
+  for (let axis = 0; axis < n; axis++) {
+    const column = columns[axis];
+    let s = 0;
+    for (let row = 0; row < column.length; row++) s = s + column[row] * column[row];
+    lipschitz = lipschitz + s;
+  }
   if (!(lipschitz > 0)) return x;
   const step = 1 / lipschitz;
+  // Storage made once per call; every operation below is the one, and in the
+  // order, of the loop as first written with fresh arrays at each iteration.
+  // A row past the target (a longer column) starts as NaN, as it did there.
+  let rows = target.length;
+  for (let axis = 0; axis < n; axis++) if (columns[axis].length > rows) rows = columns[axis].length;
+  const lengths = new Int32Array(n);
+  const matrix = new Float64Array(n * rows);
+  for (let axis = 0; axis < n; axis++) {
+    const column = columns[axis], offset = axis * rows;
+    lengths[axis] = column.length;
+    for (let row = 0; row < column.length; row++) matrix[offset + row] = column[row];
+  }
+  const residual = new Float64Array(rows);
+  const extrapolated = new Float64Array(n);
+  const next = new Float64Array(n);
+  let acceleration = 1;
   for (let iteration = 0; iteration < 256; iteration++) {
-    const residual = [...target];
-    columns.forEach((column, axis) => column.forEach((value, row) => { residual[row] -= value * extrapolated[axis]; }));
-    const next = columns.map((column, axis) => extrapolated[axis] + step * column.reduce((sum, value, row) => sum + value * residual[row], 0));
-    for (const group of groups) {
-      const length = Math.hypot(...group.map(axis => next[axis]));
-      if (length > 1) for (const axis of group) next[axis] /= length;
+    for (let row = 0; row < target.length; row++) residual[row] = target[row];
+    for (let row = target.length; row < rows; row++) residual[row] = NaN;
+    for (let axis = 0; axis < n; axis++) {
+      const e = extrapolated[axis], offset = axis * rows, length = lengths[axis];
+      for (let row = 0; row < length; row++) residual[row] -= matrix[offset + row] * e;
+    }
+    for (let axis = 0; axis < n; axis++) {
+      const offset = axis * rows, length = lengths[axis];
+      let sum = 0;
+      for (let row = 0; row < length; row++) sum = sum + matrix[offset + row] * residual[row];
+      next[axis] = extrapolated[axis] + step * sum;
+    }
+    for (let g = 0; g < groups.length; g++) {
+      const group = groups[g];
+      const length = group.length === 2 ? Math.hypot(next[group[0]], next[group[1]])
+        : group.length === 1 ? Math.hypot(next[group[0]])
+          : group.length === 0 ? Math.hypot() : Math.hypot(...group.map(axis => next[axis]));
+      if (length > 1) for (let k = 0; k < group.length; k++) next[group[k]] /= length;
     }
     // The TVC disk lies inside [-1,1]^2. Project onto it before the box;
     // clipping first would incorrectly rotate an asymmetric saturated demand.
-    next.forEach((value, axis) => { next[axis] = clamp(value, lo, 1); });
-    const change = Math.max(0, ...next.map((value, axis) => Math.abs(value - x[axis])));
+    let change = 0;
+    for (let axis = 0; axis < n; axis++) {
+      const value = clamp(next[axis], lo, 1);
+      next[axis] = value;
+      change = Math.max(change, Math.abs(value - x[axis]));
+    }
     const nextAcceleration = (1 + Math.sqrt(1 + 4 * acceleration * acceleration)) / 2;
-    extrapolated = next.map((value, axis) => value + (acceleration - 1) / nextAcceleration * (value - x[axis]));
-    next.forEach((value, axis) => { x[axis] = value; });
+    const momentum = (acceleration - 1) / nextAcceleration;
+    for (let axis = 0; axis < n; axis++) {
+      const value = next[axis];
+      extrapolated[axis] = value + momentum * (value - x[axis]);
+      x[axis] = value;
+    }
     acceleration = nextAcceleration;
     if (change < 1e-11) break;
   }
