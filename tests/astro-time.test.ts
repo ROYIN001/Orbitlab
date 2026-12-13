@@ -1,7 +1,7 @@
 /**
  * Time scales of src/astro/base (PF-10) against ERFA (dat, utctai, taitt, dtdb)
  * (tests/fixtures/astro/time/, made by make_time_fixture.py there), and the Earth
- * orientation against the app's present function in src/orbit/earth-orientation.ts.
+ * orientation against the pre-W-L interpolator frozen in fixtures/astro/wl/legacy.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/astro/time/erfa-time.json';

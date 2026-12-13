@@ -2,8 +2,8 @@
  * A placement test is shown and graded with the bank as it was at the test's own revision
  * (M-LEARNING-027): editing a question never changes an earlier result.
  *
- * - A test with no revision was taken before tests recorded one: revision 1. The bank's grading has not
- *   changed since the test shipped (#22), so revision 1 is the bank as it is.
+ * - A test with no revision uses the original grading (revision 1). W-L changed two chart readings
+ *   in revision 2. The earlier keys remain in BANK_HISTORY for saved attempts.
  * - A test of a revision this build does not know (taken in a newer build) or cannot read is left as it
  *   is: not resumed, graded or shown, and left out of the result, the advice, an export's summary and
  *   WebMCP; its bytes are kept, in storage and in archives and results files.

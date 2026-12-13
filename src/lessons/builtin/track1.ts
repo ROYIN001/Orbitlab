@@ -126,7 +126,7 @@ export const TRACK1: readonly unknown[] = [
     hints: [
       { en: 'Every kilogram of payload is carried by the second stage to orbit: it costs Δv through the logarithm of the mass ratio.', ru: 'Каждый килограмм нагрузки вторая ступень несёт до орбиты: он отнимает Δv через логарифм отношения масс.', th: 'ทุกกิโลกรัมของน้ำหนักบรรทุกถูกขั้นที่ 2 พาไปถึงวงโคจร จึงทำให้เสีย Δv ผ่านลอการิทึมของอัตราส่วนมวล' },
       { en: 'The telemetry panel\'s "Δv left" chart shows what the stage keeps after the orbit is reached.', ru: 'График «Остаток Δv» на панели телеметрии показывает запас ступени после выхода на орбиту.', th: 'กราฟ «Δv คงเหลือ» ในแผงโทรมาตรแสดงค่าที่ขั้นยังเหลืออยู่หลังเข้าวงโคจร' },
-      { en: 'Change the mass in steps of 500 kg and fly again; the answer lies between 17.5 and 18.5 t.', ru: 'Меняйте массу шагами по 500 кг и повторяйте полёт; ответ лежит между 17,5 и 18,5 т.', th: 'ปรับมวลทีละ 500 กก. แล้วบินใหม่ คำตอบอยู่ระหว่าง 17.5 ถึง 18.5 ตัน' },
+      { en: 'Try 18.5, 18 and 17.5 t. After each flight, check both the payload mass and the remaining Δv.', ru: 'Попробуйте 18,5, 18 и 17,5 т. После каждого полёта проверяйте и массу полезной нагрузки, и остаток Δv.', th: 'ลองใช้มวล 18.5, 18 และ 17.5 ตัน หลังจบแต่ละเที่ยวให้ตรวจทั้งมวลบรรทุกและค่า Δv คงเหลือ' },
     ],
   },
   {

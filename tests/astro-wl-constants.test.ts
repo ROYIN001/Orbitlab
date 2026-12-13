@@ -48,8 +48,6 @@ const ALLOWLIST: readonly Allowed[] = [
   // what Task 2, item 1 made single: src/orbit/sensors.ts and src/orbit/overflights.ts (6371e3), src/physics/atmosphere.ts
   // (9.80665) and src/orbit/applications.ts (6378137) held one literal each at the base commit and hold none since item 1
   // (Task 2's review, finding 1): their entries are gone, so a literal written there again goes red as in any other file
-  // what W-L deletes
-  { value: 6378137, file: 'src/physics/geodesy.ts', count: 1, reason: 'WGS84_A of the file W-L deletes after group (b)' },
   // out of scope (plan S20-WL, Task 2, item 1)
   { value: 1.32712440018e20, file: 'src/astro/propagate/core.ts', count: 1, reason: 'the propagator\'s Sun GM, kept with a test holding it equal ("2.ก" of 2026-11-29)' },
   { value: 4.902800066e12, file: 'src/astro/propagate/core.ts', count: 1, reason: 'the propagator\'s Moon GM, kept with a test holding it equal ("2.ก" of 2026-11-29)' },

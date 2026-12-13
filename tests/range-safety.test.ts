@@ -154,15 +154,12 @@ describe('range safety · one rule', () => {
 
 describe('range safety · the reported cases', () => {
   /**
-   * Tanegashima's own minimum is a due-east launch: at exactly 30.4° both
-   * headings are 90° to the last bit, and the rounding came out a hair north of
-   * the edge. The `leo`/`gto` presets resolve to 30.45°, whose northbound
-   * heading is 88.07° — outside — and whose southbound one, 91.93°, is inside.
-   * Xichang is the same case at 94°: 85.82° northbound, 94.18° southbound.
+   * The planner now uses the geocentric latitude of the WGS-84 pad. Both
+   * presets still need the southbound heading in the site's window.
    */
   it('a site can fly its own minimum inclination, on a heading its window licenses', () => {
     const cases: [vehicle: string, site: string, heading: number][] = [
-      ['h3', 'tanegashima', 91.93], ['h2a202', 'tanegashima', 91.93], ['longmarch3be', 'xichang', 94.18],
+      ['h3', 'tanegashima', 94.03], ['h2a202', 'tanegashima', 94.03], ['longmarch3be', 'xichang', 95.33],
     ];
     for (const [vehicle, siteId, heading] of cases) {
       const site = siteById(siteId);
@@ -195,8 +192,8 @@ describe('range safety · the reported cases', () => {
   it('F01: the ISS plane from Wallops, Wenchang, Tanegashima, Jiuquan and Sriharikota', () => {
     const iss = orbitById('iss');
     const cases: [vehicle: string, site: string, heading: number][] = [
-      ['electron', 'wallops', 129.95], ['longmarch5', 'wenchang', 141.33], ['h3', 'tanegashima', 136.13],
-      ['longmarch2d', 'jiuquan', 126.28], ['pslvxl', 'sriharikota', 142.97],
+      ['electron', 'wallops', 130.13], ['longmarch5', 'wenchang', 141.35], ['h3', 'tanegashima', 136.22],
+      ['longmarch2d', 'jiuquan', 126.52], ['pslvxl', 'sriharikota', 142.97],
     ];
     for (const [vehicle, siteId, heading] of cases) {
       const site = siteById(siteId);

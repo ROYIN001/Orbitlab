@@ -207,7 +207,7 @@ describe('Vostok-1 home, point-mass', () => {
 });
 
 describe('Mercury-Redstone 3, point-mass', () => {
-  it('lobs Freedom 7 to 187 km and brings it down in the Atlantic under its parachutes, as flown', { timeout: 300_000 }, () => {
+  it('returns Freedom 7 by parachute but misses its splashdown by more than 25 km', { timeout: 300_000 }, () => {
     expectFlownMr3(flyMr3('pointMass'));
   });
 });

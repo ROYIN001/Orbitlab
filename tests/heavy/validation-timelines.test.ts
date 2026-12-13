@@ -8,18 +8,18 @@
 import { describe, expect, it } from 'vitest';
 import { flyMission } from '../validation/flight-harness';
 import { TIMELINE_REFERENCES } from '../validation/reference-data';
+import { expectTimelineMeasurements } from '../validation/timeline-measurements';
 import { formatRows, timelineRows } from '../validation/compare';
 
-/** Measured 2026-09-26 (the first three on main @ 844ffca, unchanged since); Proton-M and Angara-A5 re-measured 2026-09-28 with F14's fairing rule. */
+/** W-L head, run 49095161356. See VALIDATION §10. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   // every row agrees since 2026-10-01: the flown insertion, and the stored
   // programme fitted to the two heights (docs/VALIDATION.md §3)
   soyuzMs25: [],
-  // Progress MS-19 (2026-10-01): its cyclogram's times are inputs, its 143 km the cargo
-  // programme's fit target; the 43 and 91 km come out 3–7 km high, inside the tolerance
-  progressMs19: [],
+  // Both absent insertion measurements count as disagreements.
+  progressMs19: ['insertion/perigee', 'insertion/apogee'],
   electronNtt: ['fairing/time', 'seco/time', 'kickSep/time'],
-  ariane64Va267: ['fairing/altitude'],
+  ariane64Va267: ['boosterSep/altitude', 'fairing/altitude'],
   atlasJuno: ['fairing/time'],
   pslvC52: ['glSep/altitude', 'alSep/altitude', 'alSep/speed', 'ps1Sep/altitude', 'ps1Sep/speed', 'heatShield/time', 'heatShield/speed',
     'ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time', 'ps4Cutoff/altitude'],
@@ -40,7 +40,7 @@ describe('published launch timelines (six-DOF)', () => {
     const flown = flyMission(ref.mission, 'sixDof', { after: ref.after ?? 10 });
     expect(flown.failed).toBe(false);
     const rows = timelineRows(ref, flown);
-    for (const r of rows) expect(Number.isFinite(r.model), r.key).toBe(true);
+    expectTimelineMeasurements(id, rows, flown);
     const disagree = rows.filter((r) => !r.agrees).map((r) => r.key.slice(id.length + 1));
     expect(disagree, `\n${formatRows(rows)}`).toEqual(DISAGREEMENTS[id]);
   });

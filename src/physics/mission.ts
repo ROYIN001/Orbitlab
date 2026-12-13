@@ -191,12 +191,6 @@ export function issRaanAt(date: Date): number {
   return wrap2pi(ISS_RAAN0 + rate * dt);
 }
 
-/** RAAN for a given local time of ascending node (hours) at a date. */
-export function raanFromLtan(date: Date, ltanHours: number): number {
-  const u = { a: julianDate(date), b: 0 };
-  return raanForLtan(ltanHours, u, tableEop(u));
-}
-
 /**
  * Lowest inclination a site can fly directly, rad — the shared definition
  * `resolveInclination` and `ascentInclinationFor` both use.
@@ -877,8 +871,8 @@ export const DIRECT_APOAPSIS_CAP = 2000e3;
  * A constant whose justification is a measurement should point at the
  * measurement, not carry a snapshot of it, so that is what this does.
  *
- * The shape of the result is the part that belongs here: 200 km closes, 250 km
- * is where the profile stops closing, 300 km is well past it. Above the
+ * In the W-L Soyuz-2.1a grid all three payloads close at 200 km, the two
+ * lighter ones close at 250 km, and none closes at 300 km. Above the
  * ceiling the launcher is aimed at the transfer orbit it CAN fly accurately
  * (200 × target), reaches it with propellant to spare and ends `off target`
  * with the perigee low — which is what such a stack does in reality, and why

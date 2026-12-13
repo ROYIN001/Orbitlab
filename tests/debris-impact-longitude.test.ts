@@ -25,7 +25,7 @@ import { Simulation, type Debris } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
 import { guidanceForVehicle } from '../src/physics/defaults';
 import { defaultDynamics } from '../src/physics/rigid/config';
-import { eciToLatLon, toEarthFixed } from '../src/physics/orbital';
+import { toEarthFixed } from '../src/physics/orbital';
 import { RAD } from '../src/physics/constants';
 import { geodeticFromEcef } from '../src/astro/base/geodesy';
 import { RigidDebrisRuntime } from '../src/physics/rigid/debris-runtime';
@@ -62,7 +62,7 @@ function mission(id: WatchMissionId, dynamics: DynamicsConfig): Simulation {
 }
 
 /**
- * Fly `sim` one `suggestedDt` step at a time until `until` holds or `limit`
+ * Fly `sim` one suggested step at a time until `until` holds or `limit`
  * s, keeping each body that comes down with the step it came down in. A
  * point mass's contact position and time are its own `r` and `restT`
  * (a crash is left where it hit); a six-DOF body's are the rigid runtime's
@@ -72,10 +72,16 @@ function fly(sim: Simulation, until: (contacts: Contact[]) => boolean, limit: nu
   rigidContacts?: Map<number, { r: Vec3; t: number }>): Contact[] {
   const contacts: Contact[] = [];
   const seen = new Set<number>();
-  let guard = 0;
+  let guard = 0, offsetOrbitGrid = !rigidContacts;
   while (!sim.isFailed() && sim.state.t < limit && guard++ < 2_000_000 && !until(contacts)) {
     const from = sim.state.t, status = sim.state.status;
-    sim.step(sim.suggestedDt());
+    // Offset the point-mass sampling grid by half the first long step in orbit.
+    // On the unshifted grid the core lands in the first substep, too near the boundary.
+    const dt = sim.suggestedDt();
+    if (offsetOrbitGrid && status === 'orbit' && dt >= 10) {
+      sim.step(dt / 2);
+      offsetOrbitGrid = false;
+    } else sim.step(dt);
     for (const d of sim.debris) {
       if (d.alive || seen.has(d.id) || d.restT === undefined || !d.impact) continue;
       seen.add(d.id);
@@ -87,12 +93,12 @@ function fly(sim: Simulation, until: (contacts: Contact[]) => boolean, limit: nu
 }
 
 /**
- * The longitude at the contact, degrees: its position turned to the Earth-fixed frame by the flight's own turn at its
+ * The longitude and latitude at contact, radians: its position turned to the Earth-fixed frame by the flight's own turn at its
  * time, the pole included (`toEarthFixed`, plan S20-WL group (b); the app's impact longitude takes it since W-L
  * Task 3's review fix round, where it took the one Earth angle, `sim.earth.angle`, from group (a)), read by the base's
  * geodesy. A mirror of the app's model, built from its parts; its bound unchanged.
  */
-const lonAt = (sim: Simulation, c: Contact) => geodeticFromEcef(toEarthFixed(sim.earth, c.t, c.r)).lon * RAD;
+const atContact = (sim: Simulation, c: Contact) => geodeticFromEcef(toEarthFixed(sim.earth, c.t, c.r));
 
 describe('a spent body\'s impact longitude is taken at its contact time', () => {
   afterEach(() => { vi.restoreAllMocks(); });
@@ -111,9 +117,10 @@ describe('a spent body\'s impact longitude is taken at its contact time', () => 
       expect(c.to - c.from, c.d.name).toBeGreaterThanOrEqual(10);
       expect(c.t - c.from, c.d.name).toBeGreaterThan(1);
       expect(c.to - c.t, c.d.name).toBeGreaterThan(0.1);
-      // as the step's start's angle had it: OMEGA_EARTH × (restT − start), 0.017° and 0.072° here
-      expect(Math.abs(dLon(c.d.impact!.lon, lonAt(sim, c))), c.d.name).toBeLessThan(1e-6);
-      expect(c.d.impact!.lat).toBeCloseTo(eciToLatLon(c.r, 0).lat * RAD, 9);
+      const { lat, lon } = atContact(sim, c);
+      // The old step-start angle would be off by OMEGA_EARTH × (restT − start).
+      expect(Math.abs(dLon(c.d.impact!.lon, lon * RAD)), c.d.name).toBeLessThan(1e-6);
+      expect(c.d.impact!.lat).toBeCloseTo(lat * RAD, 9);
     }
     // the event carries the same place, to the list's two decimals
     const event = sim.events.find((e) => e.key === 'evt.stageImpact' && e.params?.name === blokA!.d.name)!;
@@ -145,9 +152,10 @@ describe('a spent body\'s impact longitude is taken at its contact time', () => 
     expect(c.to - c.from).toBeGreaterThanOrEqual(10);
     expect(c.t - c.from).toBeGreaterThan(1);
     expect(c.to - c.t).toBeGreaterThan(1);
-    // as the step's end's angle had it: OMEGA_EARTH × (end − contactTime), 0.024° here
-    expect(Math.abs(dLon(c.d.impact!.lon, lonAt(sim, c)))).toBeLessThan(1e-6);
-    expect(c.d.impact!.lat).toBeCloseTo(eciToLatLon(c.r, 0).lat * RAD, 9);
+    const { lat, lon } = atContact(sim, c);
+    // The old step-end angle would be off by OMEGA_EARTH × (end − contactTime).
+    expect(Math.abs(dLon(c.d.impact!.lon, lon * RAD))).toBeLessThan(1e-6);
+    expect(c.d.impact!.lat).toBeCloseTo(lat * RAD, 9);
     const event = sim.events.find((e) => e.key === 'evt.stageImpact' && e.params?.name === c.d.name)!;
     expect(event).toBeDefined();
     expect(event.params!.lat).toBe(+c.d.impact!.lat.toFixed(2));

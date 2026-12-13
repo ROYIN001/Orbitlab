@@ -2,7 +2,7 @@
  * Reference frames of src/astro/base (PF-11) against ERFA's IAU 2000B chain (pnm00b, gst00b, gmst82, pom00,
  * c2teqx, bp00) and the full IAU 2006/2000A c2t06a (tests/fixtures/astro/frames/erfa-frames.json, made by
  * make_frames_fixture.py there), against Skyfield's TEME frame (skyfield-teme.json, made by make_teme_fixture.py),
- * and against the app's present temeToItrf in src/orbit/earth-orientation.ts.
+ * and against the pre-W-L temeToItrf frozen in fixtures/astro/wl/legacy.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/astro/frames/erfa-frames.json';

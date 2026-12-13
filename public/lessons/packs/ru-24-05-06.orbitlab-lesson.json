@@ -136,7 +136,7 @@
             "raanMode": "iss",
             "description": "Circular orbit in the plane of the International Space Station. The launch window is set by the station's ascending node."
           },
-          "launchTime": "2026-09-15T23:58:27.984Z",
+          "launchTime": "2026-09-15T23:56:19.797Z",
           "payloadMass": 7150,
           "guidanceOverrides": {},
           "failure": {
@@ -281,7 +281,7 @@
             "raanMode": "iss",
             "description": "Circular orbit in the plane of the International Space Station. The launch window is set by the station's ascending node."
           },
-          "launchTime": "2026-09-15T23:58:27.984Z",
+          "launchTime": "2026-09-15T23:56:19.797Z",
           "payloadMass": 7150,
           "guidanceOverrides": {},
           "failure": {
@@ -410,7 +410,7 @@
             "raanMode": "free",
             "description": "Set perigee, apogee, inclination, argument of perigee and RAAN yourself."
           },
-          "launchTime": "2026-09-15T23:58:27.984Z",
+          "launchTime": "2026-09-15T23:56:19.797Z",
           "payloadMass": 7150,
           "guidanceOverrides": {},
           "failure": {

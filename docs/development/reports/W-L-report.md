@@ -4441,3 +4441,29 @@ The reference author's commit is the one before this hand-off: two test files, 1
 4. **Not run here:** the two files' fleet cases (K1, K2, K4 (ii)), unchanged and CI's.
 
 **Ruling.** Accepted. The third review is closed with nothing open against the code; its findings 3 and 4 are on the owner's list. Task 3 is complete and reviewed, which is what the plan asks before the head run.
+
+## Task 4 • 13 December 2026
+
+The [before and after table](W-L-rerecord.md) covers the evidence, proposed replacements, checks kept in place, text in three languages, catalogue and size. See also the [Phase 2 assessment](S20-gate-phase-2.md) and [the owner's choices](../../DECISIONS.md). The reference for the comparison is [8669c5ce](https://github.com/ROYIN001/Orbitlab/tree/8669c5ceb40dcfabdfd217712806e8ca26cb0569) with [main at fbdc4d4a](https://github.com/ROYIN001/Orbitlab/tree/fbdc4d4af39ef75f1b2212b75ffff8467bd8a3c9) already included. The [default checks](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548) have 110 failures in 41 files, all on the list above. The three jobs report 32/1,620, 57/1,716 and 21/8,174 failures. The [heavy and fleet reading](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356) uses the branch tip itself. The base is the [PA-P run](https://github.com/ROYIN001/Orbitlab/actions/runs/47344839300).
+
+### Rulings on cases outside the expected list
+
+The instrumented comparisons in the plan remain fixed. The following cases join the list after reading their logs. These are findings about the complete change since the baseline. The endpoints alone do not identify a unique cause in an individual term of the model.
+
+- **Vostok-1 Watch, return.** The sphere lands 15.590 km from the reference, with a −15.6 km along-track residual and a cross-track residual below 0.1 km. The flight reaches the landing. The two measured discrepancies are pinned against the original 15 and 10 km comparisons. The point-mass comparisons still apply unchanged. This Watch mission and lesson 5.4 use different initial states.
+- **Vostok-1 Watch, recording.** On the new flight path and duration the 4,848-frame recording exceeds the 101 MB frame budget by 678,540 B. There was no thinning. The owner selected sharing equal lists while keeping all frames. Equality includes every own field, optional keys and the sign of zero. Frozen lists survive locally and are shared again across worker messages. The estimator charges a list once only if stored by identity. The 4,646-frame point-mass experiment kept its replay digest across frames, event data and interpolated positions. Retained heap fell by 2,428,016 B on Node 22.23.3. The independent replay review also checked the writeable copies returned to playback and the mirror. Both original recording tests and their limits stay intact.
+- **G05 navigation.** The additional loss is explicitly identified by the seed-1 run log as trial 11 exhausting its propellant. Trial 13 remains off target. Both the loss and target counts miss the original gates. Exact indices, outcomes and reason are now checked, including the loss count and the unchanged dispersion and bias comparisons. The model was left unchanged.
+
+- **G01.** The first set's Falcon Heavy `leo/25` flight on IGM reaches orbit with the final alignment timeout followed by an off-target event. Its only fleet failure is `no evt.targetOrbit`. The corresponding PEG flight passes. The IGM case checks the measured sequence and the original acceptance function's failure.
+
+### Placement test history
+
+The candidate's complete default run caught a second-order change after recording the flights. The head's `assessment-revision` test was green with its old graph. Once the new data were present, revision 1 would have changed scores on two chart questions. The M-LEARNING-027 rule preserves the full original questions, including the two original answers and the unchanged revision-1 digest. Tests with no revision keep revision 1. New attempts use revision 2. Regression cases bracket both unchanged answer bands on both revisions and check storage, project archives and exported results. Three more questions have text-only updates in all languages to match chart readings.
+
+### Validation and previous submissions
+
+The two Progress insertions produce the low-perigee warning and a payload separation without the two insertion figures. The comparison records two gross disagreements per model and checks their precise identity. No extra absent figure is allowed. Further differences after CI's first failed assertion were read by inspecting the affected case on the same source, including Vostok's two definitions of apogee, Electron's fairing, the four step-schedule comparisons, and the 18 direct-insertion cells. None of the observed flights was used to fit a parameter.
+
+The reviewed inventory still covers 34 heavy files and 258 cases. Four names describe three historical misses and the G01 finding. Its assertion digest comes from the ordered list of names. The fleet collection has six files and 164 cases. The change to data shared between frames is included in the verification tree.
+
+The [teaching tools](../../../src/ui/held.ts) stay held. Node's check on the re-recorded class gives 3 matches, 2 borderline and 1 different on the committed snapshots and 2, 1 and 3 on the refreshed data of 13 December. No grade changes. Both `class-leo` records move. The legacy fixture has no optional data stamp. A missing stamp cannot prove that the two sources agree. No reference record is regenerated from the refresh to hide that difference. The cross-engine tolerances stay as before. A held journey supplies no Chromium evidence.

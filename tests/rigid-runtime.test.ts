@@ -4,7 +4,6 @@ import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../
 import { pointExitFlowMoment, RigidRuntime, targetAttitude, windScenario, type SnapshotProvider } from '../src/physics/rigid/runtime';
 import { windVelocityENU } from '../src/physics/rigid/aero';
 import { atmosphere } from '../src/physics/atmosphere';
-import { gravityJ2 } from '../src/physics/gravity';
 import { julianDate } from '../src/physics/orbital';
 import { flightEarth } from '../src/physics/flight-earth';
 import { FLIGHT_DATA } from '../src/physics/flight-data';
@@ -185,7 +184,7 @@ describe('rigid runtime integration boundaries', () => {
       engines: [engine()], aero: { ...body.aero, referenceArea: 2, cdMach: [[0, 0.5], [100, 0.5]] } }));
     expect(norm(sub(result.accelerationsStart.propulsionECI, v3(0, 1, 0)))).toBeLessThan(1e-12);
     expect(norm(sub(result.accelerationsStart.aerodynamicECI, v3(-0.5 * atmosphere(altitude).rho * speed ** 2 * 2 * 0.5 / 100, 0, 0)))).toBeLessThan(1e-10);
-    expect(result.accelerationsStart.gravityECI).toEqual(gravityJ2(initial.r));
+    expect(result.accelerationsStart.gravityECI).toEqual(EARTH.gravity(0, initial.r));
   });
 
   it('includes nonzero net RCS force in the initial propulsion acceleration', () => {

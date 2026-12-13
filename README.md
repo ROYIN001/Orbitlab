@@ -157,11 +157,12 @@ not directly comparable vehicle-to-vehicle, since the reference orbit differs.
 | Vostok-K (8K72K), 1961 | SU | 2 | Baikonur (Site 1) | 4,730 kg | – | – |
 | Saturn V, 1969 | US | 3 | Kennedy LC-39A | 118,000 kg | – | – |
 
-The last three are the historical vehicles of roadmap C01, flown in lessons 5.3–5.5 on the
-missions they flew: Sputnik-1 to 215 × 939 km, Vostok-1 to 181 × 327 km, and Apollo 11's
-parking orbit and translunar injection (the lesson's injection is an apogee raise to 370 000 km;
-the Moon is modelled for Apollo 11's week only, from JPL's DE441 table, in Watch's Apollo 11 flight
-and in launches of it from 13:32:00 to 13:40:45 UTC on 16 July 1969, whose missions fit in that week).
+Lessons 5.3–5.5 use the last three historical vehicles (roadmap C01). Lesson 5.3 compares
+the simulated Sputnik-1 orbit with the historical 215 × 939 km orbit. The simulation falls
+short of the historical apogee. Lessons 5.4 and 5.5 cover Vostok-1's 181 × 327 km orbit and
+Apollo 11's parking orbit and translunar injection (an apogee raise to 370 000 km in the lesson).
+The Moon is modelled for Apollo 11's week only, from JPL's DE441 table, in Watch's Apollo 11 flight
+and in launches of it from 13:32:00 to 13:40:45 UTC on 16 July 1969, whose missions fit in that week.
 
 Falcon 9, Falcon Heavy and Starship also support **first-stage recovery** (reserves
 propellant for an entry and landing burn); Soyuz-2.1a, Falcon 9 and Starship support

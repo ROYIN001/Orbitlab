@@ -40,6 +40,10 @@
  *   T+208.4 s instead of 157 s, inside the 160 s; they were 'c59c89cad663d74b'
  *   and '644b71375fa52e3d'. The other 19, F14's two included, are unchanged.
  *
+ * W-L (S20, PR #304) re-records the 21 rows on 8669c5c after Launch
+ * moved to the shared physics base. The case keys, payloads, crosswind,
+ * seed, duration and fingerprint algorithm are unchanged.
+ *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -65,27 +69,27 @@ function sixDofMission(c: FleetCase): MissionConfig {
 }
 
 const FINGERPRINTS: Readonly<Record<string, string>> = {
-  soyuz21a: 'f8fa995d2de674a4',
-  soyuz21b: '6f67c4ea034ec61e',
-  protonm: '336045ed763a8b3e',
-  angaraa5: '4d4263d76a86d994',
-  falcon9: '4e7814725cdd4e3b',
-  falconheavy: 'd54a7e829a77ee6a',
-  atlasv551: '24fc1e3c19a18c03',
-  vulcan: '1b2c16f43de54bb5',
-  ariane64: 'e521b86e4a051606',
-  vegac: '0722edddb57aba60',
-  longmarch2d: '5af7969a7628260f',
-  longmarch3be: '14358272e7fd7e78',
-  h2a202: 'e731ac41a0d095dc',
-  longmarch5: 'ae476b10f10daca4',
-  h3: '880630716ae91a1c',
-  pslvxl: '91ecd642a27e2a54',
-  electron: '243da45d37772709',
-  starship: 'a862fc906a084284',
-  sputnik8k71ps: '6024ac904f0a2720',
-  vostok8k72k: 'ffbd505b985e9895',
-  saturnv: 'f21081ad198eff52',
+  soyuz21a: 'd82c61926d57bd3e',
+  soyuz21b: 'fce6db859f67d0f4',
+  protonm: '2bbf5f398281ecec',
+  angaraa5: 'e8f4b7f71d744e3d',
+  falcon9: '9004c0003db903f6',
+  falconheavy: 'd9624564fcc7aa42',
+  atlasv551: '07721e4799f901a0',
+  vulcan: '516ca4265ae0f672',
+  ariane64: '06ea56554d98dae9',
+  vegac: '1a4a4a6c5442a319',
+  longmarch2d: '2f580ff191d98778',
+  longmarch3be: '443fe1785274d677',
+  h2a202: 'ecd12f542b739e70',
+  longmarch5: 'e86ff3876fcaa0ad',
+  h3: '1d2baf0b61ad16f3',
+  pslvxl: '6310b10f6e33291e',
+  electron: '4a6a5a7654a6511d',
+  starship: '9d4ccfd91f957bb9',
+  sputnik8k71ps: '3635ec3a5f721d5f',
+  vostok8k72k: 'bdbe7070fb81055c',
+  saturnv: '33fe244660b3e5d9',
 };
 
 describe('six-DOF fingerprints of the catalogue', () => {

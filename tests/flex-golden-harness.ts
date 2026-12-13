@@ -8,7 +8,7 @@
  * The attitude loop's record (roadmap G03, `attitudeLoop`) and its
  * linearisation (G04, `linearModel`) came later and are left out of the
  * fingerprint: they only read the loop, so with them left out the flight must
- * still hash as it did at 7834edd.
+ * still hash as recorded for the same physics and vehicle data.
  */
 import { Simulation } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
@@ -104,11 +104,15 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  * Angara-A5's were re-recorded when its fairing took Khrunichev's jettison
  * rule (`fairing.sepAfterIgnition`) and its six-DOF ascent a kick of 8°
  * (docs/VALIDATION.md F14), by 7834edd itself with only those two ported in;
- * the current code flies the same hashes. They were 'c3022008e3f8d476' /
+ * the F14 code flew the same hashes. They were 'c3022008e3f8d476' /
  * '08a8c33302e646d6'.
+ *
+ * W-L (S20, PR #304) re-records all six hashes on 8669c5c after Launch
+ * moved to the shared physics base. Both first-160-second Falcon 9 rows
+ * agree, including the one with every flexible option explicitly off.
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
-  falcon9: { first160s: '3f48e9ee37213f9e', mission: '7fb4ebc11cd17b4f' },
-  soyuz21a: { first160s: '50072d4def956341', mission: 'd099a931012c9dfe' },
-  angaraa5: { first160s: '98ef622ae14d11eb', mission: 'bf2b7d5589b88818' },
+  falcon9: { first160s: '5c3b2e23a7d00d4b', mission: 'dfc51740215cffba' },
+  soyuz21a: { first160s: '895af14454c78410', mission: 'd5af5a2c917ce308' },
+  angaraa5: { first160s: '95b9add11dc17758', mission: '6c4cdfde42b9a7eb' },
 };

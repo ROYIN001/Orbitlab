@@ -22,7 +22,7 @@ import { ru } from '../src/i18n/ru';
 import { th } from '../src/i18n/th';
 import {
   BOLTZMANN_DB, C_LIGHT, GEO_RADIUS, coverageFraction, dishGain, fovForSwath, footprintAngle, footprintCircle, freeSpaceLoss,
-  geoEcef, geodeticToEcef, groundSampleDistance, linkBudget, lookAngles, repeatGridSpacing, sideReach, signalDelay, swathWidth,
+  geoEcef, groundSampleDistance, linkBudget, lookAngles, repeatGridSpacing, sideReach, signalDelay, swathWidth,
 } from '../src/orbit/applications';
 import { STATIONS, commsReport, defaultApps, eoReport, stationOf, thaiOrbit } from '../src/orbit/applications-setup';
 import { orbitFacts, repeatOrbit, stateAt } from '../src/orbit/kepler';
@@ -218,6 +218,5 @@ describe('Thailand\'s satellites, as published (O04)', () => {
     expect(thaiSatelliteById('napa1')!.reentered).toBe('2026-11-02');
     // the three geostationary slots Thaicom's satellites use
     expect(THAI_SATELLITES.filter((s) => s.orbit.kind === 'geo').map((s) => s.orbit.kind === 'geo' && s.orbit.longitude).sort()).toEqual([119.5, 120, 78.5, 78.5]);
-    expect(geodeticToEcef({ lat: 0, lon: 0, h: 0 }).x).toBe(6_378_137);
   });
 });

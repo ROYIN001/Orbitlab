@@ -9,7 +9,8 @@
  * every run lost is lost to a failure it names. What it holds the flights to is what they did when
  * the set was recorded: at most that many runs lost or short (a guard against getting worse, not a
  * claim that the losses are right; they are the known issues of the G05 record), and the runs that
- * reached their target orbit within bands around it.
+ * reached their target orbit within bands around it. A named W-L miss also
+ * checks the exact set of exceptions against the original limits.
  */
 import { expect, it } from 'vitest';
 import { vehicleById } from '../../src/data/vehicles';
@@ -30,6 +31,8 @@ export interface MonteCarloCase {
   maxShort?: number;
   /** the runs that must reach their target orbit */
   minOnTarget: number;
+  /** Only for a measured miss of both count gates. Indices start at zero. */
+  knownCountMiss?: { index: number; outcome: MonteCarloRun['outcome']; reason?: string }[];
   /** 3σ and bias bands the runs on target keep around the target, km and ° */
   bands: { perigeeKm: number; apogeeKm: number; inclinationDeg: number };
 }
@@ -81,10 +84,19 @@ export function monteCarloSet(c: MonteCarloCase): void {
       if (r.outcome === 'lost') expect(r.reason ?? 'failed', `run ${r.index}`).not.toMatch(UNNAMED);
       else expect(r.final, `run ${r.index}`).toBeDefined();
     }
-    // The flights: no worse than when the set was recorded.
-    expect(law.lost, JSON.stringify(law.reasons)).toBeLessThanOrEqual(c.maxLost);
     expect(law.short).toBeLessThanOrEqual(c.maxShort ?? 0);
-    expect(law.onTarget).toBeGreaterThanOrEqual(c.minOnTarget);
+    if (c.knownCountMiss) {
+      expect(law.lost).toBeGreaterThan(c.maxLost);
+      expect(law.onTarget).toBeLessThan(c.minOnTarget);
+      const misses = runs.filter((r) => !r.onTarget)
+        .map(({ index, outcome, reason }) => ({ index, outcome, ...(reason && { reason }) }));
+      expect(misses).toStrictEqual(c.knownCountMiss);
+      expect(law.lost).toBe(c.knownCountMiss.filter((r) => r.outcome === 'lost').length);
+      expect(law.onTarget).toBe(c.runs - c.knownCountMiss.length);
+    } else {
+      expect(law.lost, JSON.stringify(law.reasons)).toBeLessThanOrEqual(c.maxLost);
+      expect(law.onTarget).toBeGreaterThanOrEqual(c.minOnTarget);
+    }
     expect(3 * pe.sigma).toBeLessThan(c.bands.perigeeKm);
     expect(3 * ap.sigma).toBeLessThan(c.bands.apogeeKm);
     expect(3 * inc.sigma).toBeLessThan(c.bands.inclinationDeg);

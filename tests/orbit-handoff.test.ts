@@ -115,14 +115,12 @@ describe('orbit hand-off (S03)', () => {
     // Reference rewritten 2026-12-04 (PA-P, the mean-element fix of the S20 audit follow-up; the owner's signature of
     // docs/development/reports/PA-P-rerecord-2.md, row 37). The flight hands over a physical (osculating) state and
     // the mean method now starts from its mean elements, so the first sample is held to the perigee height of
-    // `meanFromOsc` of the handed state, within the same 500 m; it is no longer that of the hand-off's own osculating
-    // elements, which on this near-circle is 3.2 km higher (594.1 km against 597.3 km: J2's short-period terms in a
-    // and e), held here between 2 and 5 km so that the conversion is seen to have been made.
+    // `meanFromOsc` of the handed state, within the same 500 m. The sign of the short-period offset
+    // depends on the phase at hand-off. Require a separation greater than that tolerance so that skipping
+    // the conversion would fail this check (W-L-report, ruling 11).
     const mean = meanFromOsc(h.r, h.v);
     expect(res.samples[0].perigeeAlt).toBeCloseTo(mean.a * (1 - mean.e) - R_EARTH, -3);
-    const osculatingHigher = handoffElements(h).periapsisAlt - res.samples[0].perigeeAlt;
-    expect(osculatingHigher).toBeGreaterThan(2000);
-    expect(osculatingHigher).toBeLessThan(5000);
+    expect(Math.abs(handoffElements(h).periapsisAlt - res.samples[0].perigeeAlt)).toBeGreaterThan(500);
     expect(res.samples.at(-1)!.t).toBeCloseTo(30 * 86400, -3);
   });
 

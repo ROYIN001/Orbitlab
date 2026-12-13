@@ -24,8 +24,9 @@ import {
 import { SURFACE_MIN_Q, allocateSurfaces, gridFinSurfaces, stepSurfaces, surfaceWrench } from '../src/physics/rigid/surfaces';
 import { add, dot, norm, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { DEG, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { enuFrame, groundVelocityEci, julianDate } from '../src/physics/orbital';
+import { enuFrame, groundVelocityEci, julianDate, toEarthFixed } from '../src/physics/orbital';
 import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
+import { ecefFromGeodetic } from '../src/astro/base/geodesy';
 import { flightEarth } from '../src/physics/flight-earth';
 import { FLIGHT_DATA } from '../src/physics/flight-data';
 import type { MissionConfig, RecoveryPlan } from '../src/types';
@@ -33,7 +34,6 @@ import type { Debris } from '../src/physics/sim/types';
 
 /** The guidance pieces' states have no date of their own: they take the fleet's lift-off, 2026-09-15 12:00 UTC (the interface). */
 const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
-const GMST0 = EARTH.angle(0);
 const CAPE: ReturnTarget = { kind: 'pad', id: 'lz1', lat: 28.48575 * DEG, lon: -80.54294 * DEG, alt: 3, radius: 43 };
 const STAGE: DescentModel = { cd: 1.2, area: Math.PI * 1.83 ** 2 * 1.5, earth: EARTH };
 
@@ -125,7 +125,8 @@ describe('return guidance', () => {
     expect(dot(divertAcceleration(east, s.v, CAPE, EARTH, 0, 10), f.east)).toBeLessThan(0);
     const drifting = add(s.v, scale(f.north, 20));
     expect(dot(divertAcceleration(s.r, drifting, CAPE, EARTH, 0, 10), f.north)).toBeLessThan(0);
-    expect(norm(sub(targetPosition(CAPE, EARTH, 0), groundPositionEci(CAPE.lat, CAPE.lon, CAPE.alt, GMST0)))).toBeLessThan(1e-6);
+    const fixed = toEarthFixed(EARTH, 0, at);
+    expect(norm(sub(fixed, ecefFromGeodetic(CAPE.lat, CAPE.lon, CAPE.alt)))).toBeLessThan(1e-6);
   });
 });
 

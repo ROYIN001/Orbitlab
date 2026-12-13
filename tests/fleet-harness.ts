@@ -375,7 +375,8 @@ fill(BEYOND_CAPABILITY,
   'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold 30 t up, insertion abandoned at 72-74 km at T+729-992 s with 1.9-2.6 km/s aboard',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
-  'URM-1/URM-2 are 735-1533 m/s short under a Briz-M and 12.3-22 t: the gravity turn cannot be held at 0.3 deg/s (the q-alpha placard leaves 4 deg of authority at 27 kPa), the trajectory flattens at 32 km and the vehicle breaks up by T+146-202 s',
+  'With Briz-M and 12.3-22 t of payload, the ascent margin is negative in all four cases (-735 to -1533 m/s). '
+  + 'At leo/50 the vehicle stays intact and abandons insertion at T+783 s. The other three flights break up.',
   'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
   'second stage empty at T+533 s, still suborbital at -848 to -365 x 220-225 km (the published 22.8 t is for a ~200 km orbit, this preset is 420-500 km, and the +399/+563 m/s of ideal margin is what the losses eat)',

@@ -1,17 +1,8 @@
 /**
- * PF-04, the first suspect: the station transfer that keeps its first guess.
- *
- * `src/physics/sim/rendezvous.ts` solves the transfer burn with
- * `interceptImpulse` (tolerance 5 m) and, when that returns null, flies the
- * first guess from `raiseImpulse` instead, with no flag, event or message.
- * These cases measure how often the nominal flights reach that branch (never,
- * on the 36 flown here), how far the solver is from giving up, and what the
- * flight does when it does give up.
- *
- * The case titled `known defect (PF-04)` pins what the app does today. W-L,
- * the batch that owns the station transfer, replaces its assertion with its
- * own failing test when it fixes the fallback. The report is
- * docs/development/reports/PF-04-silent-answers.md.
+ * PF-04. Record how often the nominal station transfers solve to 5 m,
+ * where the displacement grid first fails and what happens on a forced
+ * null. W-L reports the failed transfer and keeps the vehicle in orbit.
+ * See docs/development/reports/PF-04-silent-answers.md for the old fallback.
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { PointState } from '../src/physics/rendezvous/station';
@@ -131,33 +122,33 @@ describe('how far the solver is from failing', () => {
     }
     table['duration +'] = smallestNull(SEC, (x) => solve(s, duration + x));
     table['duration -'] = smallestNull(SEC, (x) => solve(s, duration - x));
-    // measured: only a cross-track offset in position (1 km, the smallest tried, either sign) and the duration
-    // (+300 s, -1,000 s) give up; every other direction is solved up to the largest tried
+    // A trial coast that crosses the surface now returns null as well.
     expect(table).toEqual({
-      'position radial +': null, 'position radial -': null, 'velocity radial +': null, 'velocity radial -': null,
+      'position radial +': null, 'position radial -': 300e3, 'velocity radial +': null, 'velocity radial -': null,
       'position along-track +': null, 'position along-track -': null, 'velocity along-track +': null, 'velocity along-track -': null,
       'position cross-track +': 1e3, 'position cross-track -': 1e3, 'velocity cross-track +': null, 'velocity cross-track -': null,
-      'duration +': 300, 'duration -': 1000,
+      'duration +': 300, 'duration -': 300,
     });
 
-    // the duration: 300 s longer returns null, 100 s longer is solved (measured 10 passes, 531.6 m/s against 41.8 undisplaced)
+    // the duration: 300 s longer returns null, 100 s longer is solved (measured 10 passes, 576.2 m/s against 42.0 undisplaced)
     expect(solve(s, duration + 300)).toBeNull();
     const longer = solve(s, duration + 100)!;
     expect(longer.iterations).toBeGreaterThanOrEqual(9);
     expect(longer.iterations).toBeLessThanOrEqual(11);
-    within10(norm(longer.dv), 531.6);
-    // and 1,000 s shorter returns null, 300 s shorter is solved (measured 12 passes, 1,141.4 m/s)
+    within10(norm(longer.dv), 576.2);
+    // On the shortened grid the nearest solved point is now −100 s.
     expect(solve(s, duration - 1000)).toBeNull();
-    const shorter = solve(s, duration - 300)!;
-    expect(shorter.iterations).toBeGreaterThanOrEqual(11);
-    within10(norm(shorter.dv), 1141.4);
+    expect(solve(s, duration - 300)).toBeNull();
+    const shorter = solve(s, duration - 100)!;
+    expect(shorter.iterations).toBe(8);
+    within10(norm(shorter.dv), 421.7);
 
-    // cross-track below the grid: 300 m returns null, 100 m is solved (measured 6 passes, at 139.0 m/s: the transfer turns
+    // cross-track below the grid: 300 m returns null, 100 m is solved (measured 6 passes, at 151.4 m/s: the transfer turns
     // about half an orbit, where an impulse barely moves the arrival out of the plane)
     expect(pos(N, 300)).toBeNull();
     const across = pos(N, 100)!;
     expect(across.iterations).toBe(6);
-    within10(norm(across.dv), 139.0);
+    within10(norm(across.dv), 151.4);
   }, 30_000);
 });
 
@@ -172,7 +163,7 @@ describe('a failed transfer solution, flown', () => {
       const from = sim.events.length - 1;
       // every event the step that called the solver logged
       const solveStep = sim.events.slice(eventsBeforeSolve);
-      // the first step that ends at or after the plan's arrival (measured 0.43 to 0.46 s after it)
+      // the first step that ends at or after the plan's arrival
       fly(sim, (x) => x.state.t >= plan.tArrive);
       const atArrival = norm(sub(sim.state.r, plan.station.at(sim.state.t).r));
       const late = sim.state.t - plan.tArrive;
@@ -186,45 +177,25 @@ describe('a failed transfer solution, flown', () => {
   it('with the solver left alone, the flight docks', () => {
     const f = flight(false);
     expect(f.transfer.key).toBe('evt.rendezvousBurn');
-    expect(f.transfer.params).toEqual({ burn: 'dv3', dv: 41.8 }); // measured 41.8 m/s, solved in 2 passes to 0.17 m
+    expect(f.transfer.params).toEqual({ burn: 'dv3', dv: 42 }); // measured 42.0 m/s, solved in 2 passes to 0.17 m
     expect(f.late).toBeLessThan(1);
-    // measured 2,145 m at the arrival: the aim point, where the braking burn hands over to Kurs
+    // measured 2,144 m at the arrival: the aim point, where the braking burn hands over to Kurs
     within10(f.atArrival, 2145);
     expect(f.sim.state.note).toBe('docked');
     expect(f.after.some((e) => e.key === 'evt.docked')).toBe(true);
   }, 30_000);
 
-  it('known defect (PF-04): a failed transfer solution is flown as the first guess, and nothing says so', () => {
+  it('PF-04: warns and aborts an unsolved transfer without flying the first guess', () => {
     const f = flight(true);
     expect(f.call.solved).toBe(false);
-    const guess = norm(f.call.args[3]);
-    // the transfer burn's event carries the first guess's size (measured 30.35 m/s, shown 30.3) where the solution was 41.8
-    expect(f.transfer.key).toBe('evt.rendezvousBurn');
-    expect(f.transfer.params!.burn).toBe('dv3');
-    expect(f.transfer.params!.dv).toBe(+guess.toFixed(1));
-    within10(guess, 30.35);
-    // the step that called the solver logged only that burn's event: nothing before it says the solution failed
-    expect(f.solveStep.map((e) => `${e.key} ${e.severity}`)).toEqual(['evt.rendezvousBurn info']);
+    within10(norm(f.call.args[3]), 30.35);
+    expect(f.transfer.params).toBeUndefined();
+    expect(f.solveStep.map((e) => `${e.key} ${e.severity}`)).toEqual(['evt.rendezvousTransferUnsolved warn']);
     expect(f.solveStep[0]).toBe(f.transfer);
-    // over the whole flight, launch included, the one event at warn or fail is the propellant's (measured; every other
-    // event is info, major or success)
-    expect(f.sim.events.filter((e) => e.severity === 'warn' || e.severity === 'fail').map((e) => `${e.key} ${e.severity}`))
-      .toEqual(['evt.rendezvousFuelDepleted fail']);
-    // what follows, to the end: no event names the solver, and none is a warning; the one failure is the propellant's,
-    // 6,163 s after Kurs takes over 107 km out (measured)
-    expect(f.after.map((e) => `${e.key} ${e.severity}`)).toEqual([
-      'evt.rendezvousBurnDone info', 'evt.rendezvousBurn info', 'evt.rendezvousBurnDone info', 'evt.kursApproach info', 'evt.rendezvousFuelDepleted fail',
-    ]);
-    expect(f.after.filter((e) => /solv|intercept|target|guess/i.test(e.key))).toEqual([]);
-    expect(f.after.filter((e) => e.severity === 'warn')).toEqual([]);
-    // the braking burn measured 29.9 m/s (5.2 on the solved flight); Kurs takes over 107,296 m out (2,128)
-    within10(Number(f.after[1].params!.dv), 29.9);
-    within10(Number(f.after[3].params!.range), 107296);
-    // the end: measured 107,195 m from the station at the arrival, propellant spent, no docking
-    expect(f.late).toBeLessThan(1);
-    within10(f.atArrival, 107195);
-    expect(f.sim.state.note).toBe('rendezvousFuelDepleted');
+    expect(f.sim.events.filter((e) => e.severity === 'warn' || e.severity === 'fail')).toEqual([f.transfer]);
+    expect(f.after).toEqual([]);
+    expect(f.sim.state.note).toBe('orbit');
+    expect(f.sim.state.status).toBe('orbit');
     expect(f.sim.state.rendezvous?.phase).toBe('aborted');
-    expect(f.after.some((e) => e.key === 'evt.docked')).toBe(false);
   }, 30_000);
 });

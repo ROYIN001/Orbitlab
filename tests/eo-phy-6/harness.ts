@@ -51,6 +51,11 @@
  * before). The nine Cowell cases came out of the same recording bit for bit
  * as they were.
  *
+ * RE-RECORDED by W-L (S20, PR #304) on 8669c5c, in this harness's record
+ * mode. The shared physics base changes the Apollo 11 state, event and
+ * targeting records (31,010 samples and 45 events). Only apollo11.json
+ * changes. The measures remain diagnostic.
+ *
  * Hex, not decimal: it tells +0 from −0 (as `Object.is` does) and never
  * rounds. NaN is written `NaN`, by position, because its payload is not
  * specified (§07.4 step 4(a)).

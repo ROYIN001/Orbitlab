@@ -58,13 +58,13 @@ const source = (title: string, url: string, kind?: 'bookPages' | 'pdfPages' | 's
 export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   'ipst-basic': {
     ...common(), packId: 'ipst-basic',
-    contentSha256: 'a1b3ade82ea5e59b0c1cad4160d66f2dcc0c6e62c16deb4d0a0c8ccabe1ae4d4',
+    contentSha256: '360853be81946ae3a14547fcda062629d7692da18d22a8282cce54902847c5fb',
     objectiveKey: 'lesson.review.objective.ipst-basic',
     sources: [source('ipst', IPST_CURRICULUM, 'bookPages', '65–66, 78, 86–87')],
   },
   'ipst-earth-space': {
     ...common(), packId: 'ipst-earth-space',
-    contentSha256: '794729b4403c2a7d64b3a150eb21e51ab481b203a618f86dfb4a6cd3fc8ff3ba',
+    contentSha256: 'cbb2a7f8004850416d2ae015b2bdf1ac3c09afa1bdf073f2b4cb48dd5f9fa090',
     objectiveKey: 'lesson.review.objective.ipst-earth-space',
     sources: [
       source('ipst', IPST_CURRICULUM, 'bookPages', '234–237'),
@@ -83,7 +83,7 @@ export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   },
   'rtaf-academy': {
     ...common(), packId: 'rtaf-academy',
-    contentSha256: 'af5009209decd06ca41902821a950cf64c7643f350704a300065a002726c8297',
+    contentSha256: '07a113e77bac5ea5b92bd57da457ac0a34a6ca7763f2a221584bd8d00b22a647',
     objectiveKey: 'lesson.review.objective.rtaf-academy',
     sources: [
       source('nkrafa', 'https://nkrafa.rtaf.mi.th/curriculum'),
@@ -95,7 +95,7 @@ export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   },
   'ru-24-05-06': {
     ...common(), packId: 'ru-24-05-06',
-    contentSha256: '7d4d5d1c2f284769d67f40eba5e37cd3f989d8be163d25f0667e5a0b4f5743aa',
+    contentSha256: 'e22ca38cd1d167ff5209ff01d47f192387da1c8af99d870f2e27ea9e3810661f',
     objectiveKey: 'lesson.review.objective.ru-24-05-06',
     sources: [
       source('fgos06', 'https://fgosvo.ru/uploadfiles/FGOS%20VO%203++/Spec/24.05.06_C_3_19022024.pdf', 'pdfPages', '11–12'),

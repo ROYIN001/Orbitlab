@@ -10,9 +10,9 @@
  *   each at the fixed launch time below. `class-leo` is lesson 1.1's Falcon 9
  *   to a 500 km circle with the payload left free; `class-abort` is lesson
  *   3.3's crewed Soyuz without its scripted abort, so the student presses
- *   Abort. A launch reads no space weather (the Launch section's air is a
- *   fixed standard atmosphere), so there is no ECSS level to fix for these;
- *   the design lessons of the next stage, which do read one, will fix it.
+ *   Abort. W-L flights read the bundled Earth-orientation table and solar
+ *   indices via flight-data. The fixture retains the older record shape
+ *   without optional data stamps. The design lessons use fixed ECSS levels.
  * - The results file, `results.orbitlab-results.json`: one student's, three
  *   records, each flown LIVE by tests/recheck-harness.ts with seeded random
  *   frames and warps: `class-leo`'s first pass, its period typed 0.0004 min
@@ -33,7 +33,7 @@
  *   hands them in (`designLessonKey`, the lifetime through the lifetime job's
  *   inline path): `class-power`'s first pass, its array sized to a margin
  *   2e-9 % over 10 % (borderline: within the closed forms' 1e-9 of the
- *   bound); its last, NAPA-2 as it flew, +6.8 % (a clear fail); and
+ *   bound); its last, NAPA-2 as it flew, +7.25 % (a clear fail); and
  *   `class-theos`'s, the template as it is (a clear pass).
  * - `expected.json`: `checkResults` over them in Node, as the build
  *   `CHECKER_APP` (the records say `RECORD_APP`: another build, as a
@@ -45,6 +45,11 @@
  *   15.27 g; the typed answer kept 3 % high, 18.01) and the crew is down
  *   5.3 s sooner, and its record carries the vehicle's stored pitch
  *   programme. The scenario and every other record came out bit for bit.
+ * - For W-L, keep the scenario and class-theos record. Take the flights
+ *   and class-power records from buildRecheckFixtures() with the original
+ *   seed. Write the combined progress with resultsFile() at the original
+ *   export time, verify its checksum, then run checkResults() for expected.json.
+ *   The three discrepancies on class-theos remain visible.
  */
 // the flight's data, as the tests' setup registers it (plan S20-WL, Task 2, item 5), so the records fly what the tests read
 import '../src/physics/flight-data';

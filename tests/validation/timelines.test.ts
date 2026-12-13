@@ -7,20 +7,21 @@
 import { describe, expect, it } from 'vitest';
 import { flyMission } from './flight-harness';
 import { TIMELINE_REFERENCES } from './reference-data';
+import { expectTimelineMeasurements } from './timeline-measurements';
 import { formatRows, timelineRows } from './compare';
 
-/** Measured 2026-09-26 (the first three on main @ 844ffca, unchanged since); Proton-M and Angara-A5 re-measured 2026-09-28 with F14's fairing rule. */
+/** W-L head, CI 48849168548. See VALIDATION §10. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   // Soyuz MS-25 agrees on every row since 2026-10-01: its insertion is the
   // flown 200 × 242 km (it went to 200 km circular) and its programme flies the
   // flown heights (docs/VALIDATION.md §3).
   soyuzMs25: [],
-  // Progress MS-19 (2026-10-01): its cyclogram's times are inputs, its 143 km the cargo
-  // programme's fit target; the 43 and 91 km come out 3–7 km high, inside the tolerance
-  progressMs19: [],
+  // The missing insertion measurements count as disagreements (W-L).
+  progressMs19: ['insertion/perigee', 'insertion/apogee'],
+  // Fairing at 182.323 s against 187 ±18.7 s. Both later timings still miss.
   electronNtt: ['seco/time', 'kickSep/time'],
   ariane64Va267: [],
-  atlasJuno: ['fairing/time'],
+  atlasJuno: ['maxQ/time', 'fairing/time'],
   pslvC52: ['glSep/altitude', 'alSep/altitude', 'alSep/speed', 'ps1Sep/altitude', 'ps1Sep/speed', 'heatShield/time', 'heatShield/speed',
     'ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time', 'ps4Cutoff/altitude'],
   h3F3: ['meco/altitude', 'stageSep/altitude', 'seli1/altitude', 'seco1/time', 'seco1/altitude'],
@@ -41,7 +42,7 @@ describe('published launch timelines (point mass)', () => {
     const flown = flyMission(ref.mission, 'pointMass', { after: ref.after ?? 10 });
     expect(flown.failed).toBe(false);
     const rows = timelineRows(ref, flown);
-    for (const r of rows) expect(Number.isFinite(r.model), r.key).toBe(true);
+    expectTimelineMeasurements(id, rows, flown);
     const disagree = rows.filter((r) => !r.agrees).map((r) => r.key.slice(id.length + 1));
     expect(disagree, `\n${formatRows(rows)}`).toEqual(DISAGREEMENTS[id]);
   });

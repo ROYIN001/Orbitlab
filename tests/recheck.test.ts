@@ -96,6 +96,14 @@
  * changed with it (3.32e-8 → 3.32e-3 m/s); its status stays `differs`, the
  * recorded 31.894 m/s being 4.168 % from the re-checked 33.223.
  *
+ * W-L re-recorded the three flights and two class-power records on the
+ * head build with their original inputs and grading rules. The original
+ * class-theos results stay frozen. Its re-check now differs on data per
+ * day (160.725 to 160.177), lifetime (18.051 to 19.545 years) and Δv
+ * margin (31.894 to 33.425 m/s). Its verdict stays pass. The tolerance
+ * table is unchanged. These records omit the optional data stamp, so
+ * dataDiffers is false (see astro-wl-data-record.test.ts for stamped records).
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference
@@ -254,8 +262,9 @@ describe('the re-check fixtures (T02)', () => {
     const tool = createLessonTools(host()).find((x) => x.name === 'check_results')!;
     expect(tool.annotations.readOnlyHint).toBe(true);
     const out = JSON.parse(JSON.stringify(await tool.execute({ results: [results], lessons: scenario, names: [RESULTS_NAME] }))) as ResultsCheck & { counts: Record<string, number>; lessonFileIssues: string[] };
-    // the recorded misses (header): the imager's sat.dvMargin since W-O, and since PA-P its sat.lifetime too (+7.853 %
-    // against its 0.1 %) with sat.dvMargin at +4.168 %; one record differs, as before
+    // Preserve all three discrepancies on the untouched class-theos record.
+    expect(out.records[5].criteria.filter((c) => c.status === 'differs').map((c) => c.id)).toEqual(['life', 'data', 'dv']);
+    expect(out.records.every((r) => r.dataDiffers === false)).toBe(true);
     expect(out.counts).toEqual({ match: 3, borderline: 2, differs: 1, cannotRefly: 0 });
     expect(out.lessonFileIssues).toEqual([]);
     expect(misses(out, expected)).toEqual([]);

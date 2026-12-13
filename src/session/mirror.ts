@@ -19,7 +19,7 @@ import type { Simulation } from '../physics/simulation';
 import type { RigidTelemetry } from '../physics/rigid/telemetry';
 import { AttitudeTrack } from '../replay/attitude-track';
 import {
-  applyAttitudeTracks, frameIndexAt, recordingStats, type RecorderStats, type RecordingSource,
+  applyAttitudeTracks, frameIndexAt, recordingStats, shareStageLists, type RecorderStats, type RecordingSource,
 } from '../replay/recorder';
 import { applyFrameToState } from '../replay/simview';
 import { eventPrefix } from '../physics/events';
@@ -83,7 +83,11 @@ export class RecordingMirror implements RecordingSource {
       this.frames.length = n;
     }
     if (this.frames.length > delta.truncate) this.frames.length = delta.truncate;
-    for (const f of delta.frames) this.frames.push(f);
+    for (const f of delta.frames) {
+      // structuredClone preserves sharing within one message only.
+      shareStageLists(f, this.head);
+      this.frames.push(f);
+    }
     this.decimations = delta.decimations;
     for (const sample of delta.attitudes) {
       let track = this.tracks.get(sample.key);

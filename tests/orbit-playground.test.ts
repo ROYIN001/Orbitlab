@@ -12,11 +12,12 @@ import { en } from '../src/i18n/en';
 import { ru } from '../src/i18n/ru';
 import { th } from '../src/i18n/th';
 import { DEG, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { julianDate, stateFromElements } from '../src/physics/orbital';
-import { issRaanAt, raanFromLtan } from '../src/physics/mission';
+import { julianDate, stateFromElements, wrapPi } from '../src/physics/orbital';
+import { issRaanAt, resolveTarget } from '../src/physics/mission';
+import { siteById } from '../src/data/sites';
 import { ORBIT_PRESETS } from '../src/data/orbits';
 import {
-  SUN_RATE, meanSunRightAscension, newtonsCannon, nodeLocalTime, orbitFacts, raanForLocalTime, secularRates, stateAt,
+  SUN_RATE, newtonsCannon, nodeLocalTime, orbitFacts, raanForLocalTime, secularRates, stateAt,
 } from '../src/orbit/kepler';
 import { PLAYGROUND_PRESET_IDS, SITE_INCLINATION_DEG, presetOrbit } from '../src/orbit/presets';
 import { TOUR } from '../src/orbit/tour';
@@ -62,30 +63,28 @@ describe('the playground\'s starting orbits (O01)', () => {
 });
 
 describe('the local time of the node (O01)', () => {
-  it('follows the mean Sun of the Astronomical Almanac', () => {
-    expect(meanSunRightAscension(2451545.0) / DEG).toBeCloseTo(280.46, 9);
-    // a tropical year later the mean Sun is back where it was
-    expect(meanSunRightAscension(2451545.0 + 365.2422) / DEG).toBeCloseTo(280.46, 1);
+  it('round-trips the local time of the true Sun', () => {
     for (const h of [0.25, 6, 10.5, 13.75, 22.5]) expect(nodeLocalTime(raanForLocalTime(h, JD), JD)).toBeCloseTo(h, 9);
   });
 
-  it('agrees with the launch planner to within the equation of time', () => {
-    // the planner aims at the true Sun (src/physics/mission.ts); the two differ by at most about 16.5 min
-    let worst = 0;
+  it('agrees with the launch planner throughout the year', () => {
+    const sso = ORBIT_PRESETS.find((o) => o.id === 'sso')!;
+    const site = siteById('vandenberg');
     for (let day = 0; day < 365; day += 5) {
       const date = new Date(Date.UTC(2026, 0, 1 + day, 12));
-      const lt = nodeLocalTime(raanFromLtan(date, 10.5), julianDate(date));
-      worst = Math.max(worst, Math.abs(lt - 10.5) * 60);
+      const jd = julianDate(date), node = resolveTarget(sso, site, date).raan;
+      expect(node).toBe(raanForLocalTime(10.5, jd));
+      expect(nodeLocalTime(node!, jd)).toBeCloseTo(10.5, 9);
     }
-    expect(worst).toBeGreaterThan(10); // the equation of time is really there
-    expect(worst).toBeLessThan(17);
   });
 
-  it('stays put on a sun-synchronous orbit, and drifts on any other', () => {
+  it('keeps mean solar time on a sun-synchronous orbit while true solar time varies', () => {
     const sso = presetOrbit('sso', JD);
-    for (const days of [30, 90, 180]) {
+    for (const [days, minutes] of [[30, 7.36], [90, -8.72], [180, -14.70]]) {
       const s = stateAt(sso, days * 86400, true);
-      expect(Math.abs(nodeLocalTime(s.raan, JD + days) - 10.5) * 60, `${days} d`).toBeLessThan(1);
+      const meanDriftMinutes = Math.abs(wrapPi(s.raan - sso.raan - SUN_RATE * days * 86400)) * 720 / Math.PI;
+      expect(meanDriftMinutes, `${days} d`).toBeLessThan(1);
+      expect((nodeLocalTime(s.raan, JD + days) - 10.5) * 60, `${days} d`).toBeCloseTo(minutes, 2);
     }
     const iss = presetOrbit('iss', JD);
     const later = stateAt(iss, 30 * 86400, true);

@@ -3,7 +3,7 @@
  * turning is behind or ahead of atomic time (UT1 − UTC) and where its pole
  * wanders (x_p, y_p), day by day, measured and then predicted by the IERS
  * (Rapid Service/Prediction Center, Bulletin A; `finals2000A`). The real
- * satellites' positions over the ground read it (src/orbit/earth-orientation.ts):
+ * satellites' positions over the ground read it through src/orbit/earth-turn.ts:
  * SGP4's TEME frame turns into the Earth-fixed one by the sidereal time of
  * UT1, not of UTC, and UT1 − UTC reaches 0.9 s — some 400 m of the Earth's
  * turning under a low satellite.

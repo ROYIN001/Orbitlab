@@ -3,7 +3,7 @@
  * frame: +Z toward the north pole, +X toward the vernal equinox at the
  * reference epoch, right-handed.
  */
-import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG, TWO_PI } from './constants';
+import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, TWO_PI } from './constants';
 import { Vec3, v3, sub, scale, dot, cross, norm, normalize } from './vec3';
 import { ecefFromGeodetic, geodeticFromEcef, type Geodetic } from '../astro/base/geodesy';
 import { matVec } from '../astro/base/frames';
@@ -218,31 +218,12 @@ export function sampleOrbit(el: OrbitalElements, N = 180, mu = MU_EARTH): Vec3[]
 }
 
 // ---------------------------------------------------------------------------
-// Time, Earth rotation, Sun
+// Time and Earth rotation
 // ---------------------------------------------------------------------------
 
 /** Julian date from a JS Date (UTC). */
 export function julianDate(date: Date): number {
   return date.getTime() / 86400000 + 2440587.5;
-}
-
-/** Greenwich Mean Sidereal Time, rad, from Julian date (IAU 1982 formula). */
-export function gmst(jd: number): number {
-  const T = (jd - 2451545.0) / 36525;
-  let s = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000;
-  return wrap2pi(s * DEG);
-}
-
-/**
- * ECI position of a ground point on the 6,378.137 km sphere, its latitude taken
- * as geocentric. The flight no longer reads it (plan S20-WL, group (b): the
- * ground is the WGS-84 ellipsoid, `groundPointEci`); a test still imports it,
- * and it goes with Task 4's deletions.
- */
-export function groundPositionEci(latRad: number, lonRad: number, altM: number, theta: number): Vec3 {
-  const R = R_EARTH + altM;
-  const lam = lonRad + theta;
-  return v3(R * Math.cos(latRad) * Math.cos(lam), R * Math.cos(latRad) * Math.sin(lam), R * Math.sin(latRad));
 }
 
 /** An Earth-fixed (ITRF) point or vector in the flight's TEME at flight time `t`: `turn(t)ᵀ · p`. */
@@ -286,18 +267,6 @@ export function stillAirVelocity(r: Vec3, v: Vec3): Vec3 {
   return sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
 }
 
-/**
- * Geodetic latitude, longitude (rad) and height above WGS-84 (m) from an ECI
- * position and sidereal angle (plan S20-WL, group (b), as switch W made it):
- * the latitude and height do not depend on the turn about the axis; the
- * longitude is counted from the angle `theta`.
- */
-export function eciToLatLon(r: Vec3, theta: number): { lat: number; lon: number; alt: number } {
-  const g = geodeticFromEcef(r);
-  const lon = wrapPi(Math.atan2(r.y, r.x) - theta);
-  return { lat: g.lat, lon, alt: g.h };
-}
-
 /** Local East/North/Up unit vectors at an ECI position. */
 export function enuFrame(r: Vec3): { east: Vec3; north: Vec3; up: Vec3 } {
   const up = normalize(r);
@@ -306,22 +275,6 @@ export function enuFrame(r: Vec3): { east: Vec3; north: Vec3; up: Vec3 } {
   east = normalize(east);
   const north = cross(up, east);
   return { east, north, up };
-}
-
-/** Unit vector toward the Sun in ECI (low-precision solar ephemeris). */
-export function sunDirectionEci(jd: number): Vec3 {
-  const n = jd - 2451545.0;
-  const L = wrap2pi((280.46 + 0.9856474 * n) * DEG);
-  const g = wrap2pi((357.528 + 0.9856003 * n) * DEG);
-  const lambda = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * DEG;
-  const eps = (23.439 - 0.0000004 * n) * DEG;
-  return v3(Math.cos(lambda), Math.cos(eps) * Math.sin(lambda), Math.sin(eps) * Math.sin(lambda));
-}
-
-/** Right ascension of the Sun, rad. */
-export function sunRightAscension(jd: number): number {
-  const s = sunDirectionEci(jd);
-  return wrap2pi(Math.atan2(s.y, s.x));
 }
 
 // ---------------------------------------------------------------------------

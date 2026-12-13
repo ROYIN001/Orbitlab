@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { atmosphere } from '../src/physics/atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from '../src/physics/aero';
 import {
-  elementsFromState, stateFromElements, propagateKepler, gmst, julianDate,
+  elementsFromState, stateFromElements, propagateKepler, julianDate,
   inertialLaunchAzimuth, rotatingLaunchAzimuth, sunSyncInclination, raanFromLaunch,
-  timeToApoapsis, circularSpeed, sunDirectionEci, nodalPrecessionRate,
+  timeToApoapsis, circularSpeed, nodalPrecessionRate,
 } from '../src/physics/orbital';
 import { rk4Step } from '../src/physics/integrator';
 import { gravity, gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
@@ -123,10 +123,9 @@ describe('RK4 integrator', () => {
 });
 
 describe('time & launch geometry', () => {
-  it('GMST at J2000 epoch is ~280.46 deg', () => {
+  it('converts noon UTC on 1 January 2000 to Julian date 2451545', () => {
     const jd = julianDate(new Date(Date.UTC(2000, 0, 1, 12, 0, 0)));
     expect(jd).toBeCloseTo(2451545.0, 6);
-    expect(gmst(jd) * RAD).toBeCloseTo(280.46, 1);
   });
   it('Baikonur (45.96N) to 51.6 deg needs ~63 deg inertial azimuth', () => {
     const b = inertialLaunchAzimuth(45.96 * DEG, 51.6 * DEG)!;
@@ -154,11 +153,6 @@ describe('time & launch geometry', () => {
     const el = elementsFromState(r, vel);
     expect(el.i).toBeCloseTo(inc, 6);
     expect(el.raan).toBeCloseTo(raanFromLaunch(lat, lonI, inc), 6);
-  });
-  it('sun direction is a unit vector near the ecliptic', () => {
-    const s = sunDirectionEci(julianDate(new Date(Date.UTC(2026, 5, 21))));
-    expect(norm(s)).toBeCloseTo(1, 6);
-    expect(Math.asin(s.z) * RAD).toBeCloseTo(23.4, 0); // June solstice: declination ~ +23.4
   });
 });
 
@@ -413,20 +407,9 @@ describe('delivered engine performance (B27)', () => {
     // The audit named the two that move a timeline; this is the full list at a
     // 2 % threshold, so a new inconsistency cannot slip in unnoticed. The RD-108A
     // left it on 2026-10-01 with Arianespace's published pair (0.1 %).
+    // The W-L catalogue revision also puts Raptor 2 below this threshold.
     expect([...new Set(off)].sort())
-      .toEqual(['Raptor 2 2.4 %', 'Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
-  });
-
-  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion as
-  // it stood before the thrust law, kept as it is until then (`engineThrust(e, p)` called as `engineThrustAt(e, p, 1)`);
-  // from Task 3 (g) on a vacuum-only engine flies what its nozzle gives in air, so it fails. The law's statement is the
-  // next test.
-  it('a vacuum-only engine never uses its placeholder sea-level figures', () => {
-    const e: EngineSpec = { name: 'probe', count: 1, thrustSL: 1, thrustVac: 100, ispSL: 1, ispVac: 400, vacuumOnly: true };
-    expect(engineThrustAt(e, P0, 1)).toBe(100);
-    expect(engineIsp(e, P0)).toBeCloseTo(400, 6);
-    const real: EngineSpec = { ...e, vacuumOnly: false, thrustSL: 80, ispSL: 320 };
-    expect(engineThrustAt(real, P0, 1)).toBe(80);
+      .toEqual(['Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
   });
 
   // Since the owner's decision of 2026-10-17 a vacuum-only engine flies what its nozzle gives (src/physics/nozzle.ts):

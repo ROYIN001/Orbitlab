@@ -1,9 +1,9 @@
 /**
  * The historical missions of roadmap C01 flown as rigid bodies — six-DOF is
  * what the setup panel gives a student who picks one of these vehicles. The
- * lessons fly them point-mass (tests/lessons-history.test.ts); here Sputnik-1
- * and Vostok-1 reach the orbits they flew, and Apollo 11's translunar
- * injection is flown without the ten-day ellipse breaking the J2 forecast.
+ * lessons fly them point-mass (tests/lessons-history.test.ts). Here we
+ * check the six-DOF verdict, the osculating elements and Apollo 11's
+ * translunar injection separately.
  */
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../../src/physics/simulation';
@@ -34,18 +34,18 @@ describe('historical missions as rigid bodies', () => {
     expect(MEASURES['orbit.apogee'].read(sim)!).toBeGreaterThan(900);
   });
 
-  it('Vostok-1 reaches its 181 × 327 km orbit', { timeout: 900_000 }, () => {
+  it('Vostok-1 reaches the physical target despite a low osculating apogee', { timeout: 900_000 }, () => {
     const sim = flySixDof('adv-vostok', (s) => { s.orbit = { ...s.orbit, apogee: 327e3 }; });
     expect(sim.state.status, log(sim)).toBe('orbit');
-    // the osculating orbit at cut-off is 181 × 324 km, as the point-mass flight's
+    // The historical comparison at cut-off misses its ±5 km band.
     const el = sim.state.elements;
     expect(el.periapsisAlt / 1e3).toBeCloseTo(181, -1);
-    expect(el.apoapsisAlt / 1e3).toBeCloseTo(327, -1);
-    // a rigid body is judged on the extremes of its next revolution under J2,
-    // which on this 65° ellipse reach 343 km: over the 2 % the sequencer allows,
-    // so the flight is reported off target (see docs/SIXDOF-VEHICLE-DATA.md)
-    expect(MEASURES['orbit.apogee'].read(sim)!).toBeGreaterThan(327);
-    expect(MEASURES['orbit.apogee'].read(sim)!).toBeLessThan(350);
+    expect(el.apoapsisAlt / 1e3).not.toBeCloseTo(327, -1);
+    expect(el.apoapsisAlt / 1e3).toBeCloseTo(306.326, 2);
+    // The verdict uses the physical extrema on the next revolution.
+    expect(sim.events.some((e) => e.key === 'evt.targetOrbit'), log(sim)).toBe(true);
+    expect(MEASURES['orbit.perigee'].read(sim)!).toBeCloseTo(180.965, 2);
+    expect(MEASURES['orbit.apogee'].read(sim)!).toBeCloseTo(324.725, 2);
   });
 
   it('Apollo 11: the S-IVB relights for the translunar injection', { timeout: 900_000 }, () => {

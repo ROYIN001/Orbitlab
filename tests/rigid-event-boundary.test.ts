@@ -4,8 +4,8 @@ import { captureFrame } from '../src/physics/frame';
 import { FlightRecorder } from '../src/replay/recorder';
 import { ReplayPlayer } from '../src/replay/player';
 import { quatRotate } from '../src/physics/rigid/math';
-import { groundPositionEci, groundVelocityEci } from '../src/physics/orbital';
-import { DEG, OMEGA_EARTH } from '../src/physics/constants';
+import { groundVelocityEci, toEarthFixed } from '../src/physics/orbital';
+import { padPosition } from '../src/physics/flight-earth';
 import { norm, sub } from '../src/physics/vec3';
 import { rigidMission } from './rigid-harness';
 import { LIQUID_STARTUP_S, engineMassFlow } from '../src/physics/vehicle';
@@ -34,9 +34,9 @@ describe('accepted scheduled-event recording', () => {
     expect(exact.thrust).toBe(0);
     for (const engine of sim.rigidRuntime!.snapshot!.engines) expect(engine.thrustBudgetN).toBe(0);
     const datum = sub(exact.r, quatRotate(exact.rigid!.attitudeQ, exact.rigid!.cgBody));
-    const pad = groundPositionEci(sim.site.latitude * DEG, sim.site.longitude * DEG, sim.site.altitude,
-      sim.plan.gmst0 + OMEGA_EARTH * exact.t);
-    expect(norm(sub(datum, pad))).toBeLessThan(1e-8);
+    // Turn the recorded datum back to the pad's WGS-84 coordinates at ignition.
+    const fixed = toEarthFixed(sim.earth, exact.t, datum);
+    expect(norm(sub(fixed, padPosition(sim.site)))).toBeLessThan(1e-8);
     expect(norm(sub(exact.v, groundVelocityEci(exact.r)))).toBeLessThan(1e-8);
     expect(exact.liftoff).toBe(false);
     recorder.advance(0.01);

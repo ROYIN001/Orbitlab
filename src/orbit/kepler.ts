@@ -268,17 +268,6 @@ export function orbitFacts(o: Orbit, j2: boolean): OrbitFacts {
 }
 
 /**
- * The Sun's right ascension at Julian date `jd` (UTC), rad: the base's Sun of date in TEME (`sunOfDate`,
- * src/astro/base/ltan.ts) with the Earth orientation of `tableEop`, the right ascension the local time of the node is
- * counted from (12 h: the node pointing at the Sun). The name is the mean Sun's, from before the true Sun was made the
- * one LTAN convention (plan S20-WL, 3.ข); the function stays, as tests still import it, until Task 4's re-record.
- */
-export function meanSunRightAscension(jd: number): number {
-  const u = { a: jd, b: 0 };
-  return raanForLtan(12, u, tableEop(u));
-}
-
-/**
  * The local solar time at the ascending node, hours in [0, 24): 12 h when the node points at the true Sun of date
  * (`ltanOfRaan`, src/astro/base/ltan.ts, with the Earth orientation of `tableEop`). This is the LTAN a sun-synchronous
  * mission is specified by (Landsat's and Sentinel-2's 10:30 is at the descending node, twelve hours from this one), and

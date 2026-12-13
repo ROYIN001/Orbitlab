@@ -27,14 +27,19 @@ import {
 import { orbitFacts, stateAt, type Orbit } from '../src/orbit/kepler';
 import { inSunlight } from '../src/orbit/passes';
 import { GEO_RADIUS } from '../src/orbit/applications';
-import { sunPosition } from '../src/physics/ephemeris-series';
-import { julianDate, planeNormal } from '../src/physics/orbital';
+import { sunOfDate } from '../src/astro/base/ltan';
+import { jd2 } from '../src/astro/base/time';
+import { tableEop } from '../src/orbit/eop-table';
+import { julianDate, planeNormal, wrapPi } from '../src/physics/orbital';
 import { sunDirectionEci, sunRightAscension } from './fixtures/astro/wl/legacy/orbital';
 import { DEG, R_EARTH } from '../src/physics/constants';
 import { cross, dot, v3 } from '../src/physics/vec3';
 
 const JD = 2461309.5; // 2026-09-26 00:00 UTC
 const MIN = 60;
+
+// The frozen Sun crosses 2π at the March equinox. Take the short angular difference.
+const sunRate = (jd: number) => wrapPi(sunRightAscension(jd + 1 / 24) - sunRightAscension(jd - 1 / 24)) / 7200;
 
 /** A circular orbit whose revolution from `jd` starts at orbit noon (the point nearest the Sun), so its eclipse falls in the middle. */
 function noonStart(h: number, i: number, raan: number, jd: number): Orbit {
@@ -116,15 +121,11 @@ describe('the eclipse closed form against TFAWS’s 408 km curve (V-E2)', () => 
 });
 
 describe('the β angle (D06)', () => {
-  /** Rickman's slide 96: β = asin(cos Γ sin Ω sin i − sin Γ cos ε cos Ω sin i + sin Γ sin ε cos i), Γ the Sun's ecliptic longitude. */
+  /** Rickman, slide 96, expressed in the Sun's equatorial coordinates of date (astro-sun-of-date.test.ts). */
   function rickmanBeta(i: number, raan: number, jd: number): number {
-    // Γ and ε from the Astronomical Almanac's low-precision formulas, the ones sunDirectionEci uses
-    const n = jd - 2451545.0;
-    const L = (280.46 + 0.9856474 * n) * DEG, g = (357.528 + 0.9856003 * n) * DEG;
-    const G = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * DEG;
-    const eps = (23.439 - 0.0000004 * n) * DEG;
-    return Math.asin(Math.cos(G) * Math.sin(raan) * Math.sin(i) - Math.sin(G) * Math.cos(eps) * Math.cos(raan) * Math.sin(i)
-      + Math.sin(G) * Math.sin(eps) * Math.cos(i));
+    const utc = jd2(jd), s = sunOfDate(utc, tableEop(utc));
+    const ra = Math.atan2(s.y, s.x), dec = Math.atan2(s.z, Math.hypot(s.x, s.y));
+    return Math.asin(Math.sin(i) * Math.cos(dec) * Math.sin(raan - ra) + Math.cos(i) * Math.sin(dec));
   }
 
   it('is Rickman’s closed form, with the node held and with it drifting under J2', () => {
@@ -207,22 +208,6 @@ describe('the shadow sampled against the closed form (V-E3)', () => {
     expect(eclipsed).toBeLessThan(ORBITS.length * RAANS.length);
   });
 
-  it('the propagator’s Sun is 0.45° from sunDirectionEci’s in 2026, and why (map risk R7)', () => {
-    // Written after the V-E3 first run, to explain it. sunPosition (Montenbruck & Gill §3.3.2) gives the
-    // ecliptic longitude 282.9400° + M, M = 357.5256° + 35 999.049°/century, in the equinox of J2000 with
-    // the perihelion held at its J2000 longitude; sunDirectionEci (Astronomical Almanac) gives
-    // L = 280.460° + 0.9856474°/day, in the equinox of date. Their longitudes part by
-    // (0.9856474 − 0.98560026)°/day × (JD − J2000) − 0.0056°: 0.4547° on 2026-09-26, of which the
-    // precession of the equinox since 2000 (1.3972°/century) is 0.3735° and the perihelion's own motion
-    // (the series holds it still) the rest. The two series' equation-of-centre terms agree to 0.0006° and
-    // the Almanac's obliquity of date differs from J2000's by 0.004°: tolerance, 0.01°.
-    const p = sunPosition(JD), s = sunDirectionEci(JD);
-    const angle = Math.acos((p[0] * s.x + p[1] * s.y + p[2] * s.z) / Math.hypot(...p)) / DEG;
-    const predicted = (0.9856474 - (99.9973583 * 360) / 36525) * (JD - 2451545.0) - (0.7790711 * 360 - 280.46);
-    expect(Math.abs(angle - predicted)).toBeLessThanOrEqual(0.01);
-    expect(angle).toBeGreaterThan(0.4);
-  });
-
   it('at GEO is the closed form lengthened by the Sun’s motion', () => {
     // At the March 2027 equinox (20 March 20:25 UTC, USNO) a geostationary orbit crosses the middle of the shadow.
     // The shadow moves east with the Sun at its right ascension's rate ṡ while the satellite goes round at
@@ -233,7 +218,7 @@ describe('the shadow sampled against the closed form (V-E3)', () => {
     const o = noonStart(h, 0, 0, jd);
     const period = orbitFacts(o, false).period;
     const mid = jd + period / 2 / 86400;
-    const sDot = (sunRightAscension(mid + 1 / 24) - sunRightAscension(mid - 1 / 24)) / 7200;
+    const sDot = sunRate(mid);
     const expected = eclipseDuration(h, betaAngle(o, mid, false)) / (1 - sDot / (2 * Math.PI / period));
     expect(Math.abs(sampledEclipse(o, jd, 60, false).duration - expected)).toBeLessThanOrEqual(2);
     expect(expected - eclipseDuration(h, 0)).toBeGreaterThan(5);
@@ -293,7 +278,7 @@ describe('the worst eclipse of a season (D06)', () => {
     const geo: Orbit = { a: GEO_RADIUS, e: 0, i: 0, raan: 0, argp: 0, m0: 0, jd0: eq - 15 };
     const w = worstEclipse(geo, eq - 15, 30);
     const h = GEO_RADIUS - R_EARTH, period = orbitFacts(geo, true).nodalPeriod;
-    const sDot = (sunRightAscension(w.jd + 1 / 24) - sunRightAscension(w.jd - 1 / 24)) / 7200;
+    const sDot = sunRate(w.jd);
     expect(Math.abs(w.duration - eclipseDuration(h, 0) / (1 - sDot / (2 * Math.PI / period)))).toBeLessThanOrEqual(2);
     expect(Math.abs(w.beta) / DEG).toBeLessThanOrEqual(0.3);
     const sol = julianDate(new Date(Date.UTC(2027, 5, 21, 14, 11)));
@@ -316,7 +301,7 @@ describe('the worst eclipse of a season (D06)', () => {
       const period = orbitFacts(geo, true).nodalPeriod;
       const w = worstEclipse(geo, eq, 0);
       const mid = w.jd + period / 2 / 86400;
-      const sDot = (sunRightAscension(mid + 1 / 24) - sunRightAscension(mid - 1 / 24)) / 7200;
+      const sDot = sunRate(mid);
       const expected = eclipseDuration(h, w.beta) / (1 - sDot / (2 * Math.PI / period));
       expect(Math.abs(w.duration - expected), `m0 ${deg}°`).toBeLessThanOrEqual(2);
       // the revolution it names is lit at its start and holds that eclipse

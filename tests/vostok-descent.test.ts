@@ -8,7 +8,6 @@
 import { describe, expect, it } from 'vitest';
 import { EscapeFlight, VOSTOK_CAPSULE, capsuleConfiguration, pairConfiguration, retroDeltaV, retroDirection, retroPropellantGone,
   type DescentCapsule, type EscapeEvent, type EscapeRelease } from '../src/physics/rigid/escape';
-import { geodeticHeight, WGS84_A, WGS84_F } from '../src/physics/geodesy';
 import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { julianDate } from '../src/physics/orbital';
 import { flightEarth } from '../src/physics/flight-earth';
@@ -63,16 +62,7 @@ function coast(s: RigidState, until: number): { r: Vec3; v: Vec3 } {
 }
 
 describe('the WGS-84 datum', () => {
-  // Retired in W-O: "is shared with the long-term propagator" held the old density's `geodetic` to the flight's;
-  // the new density reads the base's `geodeticFromEcef` (src/astro/base/geodesy.ts), not the flight's.
-  it('puts the ellipsoid on the equator at the sphere and 21.4 km under it at the poles', () => {
-    expect(geodeticHeight(v3(WGS84_A, 0, 0))).toBeCloseTo(0, 6);
-    expect(geodeticHeight(v3(0, 0, WGS84_A * (1 - WGS84_F)))).toBeCloseTo(0, 6);
-    // a point 300 m above the sphere at 51° N is about 13 km above the ellipsoid
-    const lat = 51 * DEG, r = scale(v3(Math.cos(lat), 0, Math.sin(lat)), R_EARTH + 300);
-    expect(geodeticHeight(r) / 1000).toBeGreaterThan(12.9);
-    expect(geodeticHeight(r) / 1000).toBeLessThan(13.3);
-  });
+  // The underlying WGS-84 conversion is held by astro-geodesy.test.ts.
   it('measures the return from it', () => {
     // A mirror of the app's height (plan S20-WL, "Deletions"): the height the
     // return reads is the WGS-84 height of the flight's Earth, at the state's own

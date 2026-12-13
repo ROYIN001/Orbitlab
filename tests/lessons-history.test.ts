@@ -27,22 +27,38 @@ const log = (sim: ReturnType<typeof fly>): string => sim.events.map((e) => `${e.
 const at = (sim: ReturnType<typeof fly>, key: string) => sim.events.find((e) => e.key === key)?.t;
 
 describe('track 5, historical missions', () => {
-  it('5.3 Sputnik-1: PS-1 reaches the 215 × 939 km orbit with its 96-minute period; Object D does not reach orbit', { timeout: 120_000 }, () => {
+  it('5.3 Sputnik-1: the comparison passes with the simulated period even though PS-1 misses the historical apogee', { timeout: 120_000 }, () => {
     const l = lesson('adv-history');
     const solved = fly(l, (s) => { s.payloadMass = 83.6; });
+    // The historical target stays in the mission and the simulator still reports the miss.
+    expect(solved.plan.target.perigee).toBe(215e3);
+    expect(solved.plan.target.apogee).toBe(939e3);
+    expect(at(solved, 'evt.offTargetOrbit'), log(solved)).toBeDefined();
+    expect(at(solved, 'evt.targetOrbit')).toBeUndefined();
+    expect(MEASURES['orbit.perigee'].read(solved)!).toBeCloseTo(213.4, 1);
+    expect(MEASURES['orbit.apogee'].read(solved)!).toBeCloseTo(856.5, 1);
     const period = MEASURES['orbit.period'].read(solved)!;
-    expect(gradeLesson(l, solved, { period }).verdict, log(solved)).toBe('pass');
-    // the record: 215 × 939 km, 96.2 min, boosters off at T+116 s, the core out at T+295 s
-    expect(MEASURES['orbit.perigee'].read(solved)!).toBeCloseTo(215, -1);
-    expect(MEASURES['orbit.apogee'].read(solved)!).toBeGreaterThan(900);
-    expect(MEASURES['orbit.apogee'].read(solved)!).toBeLessThan(980);
-    expect(period).toBeCloseTo(96.2, 0);
+    expect(period).toBeCloseTo(95.2, 1);
     expect(at(solved, 'evt.boosterSep')!).toBeCloseTo(117, -1);
+
+    // Reading the orbit panel earns credit. Copying the historical period does not.
+    expect(gradeLesson(l, solved, { period: 95.2 }).verdict, log(solved)).toBe('pass');
+    expect(gradeLesson(l, solved).verdict).not.toBe('pass');
+    const copied = gradeLesson(l, solved, { period: 96.2 });
+    expect(copied.verdict).toBe('fail');
+    expect(copied.criteria.find((c) => c.id === 'period')?.state).toBe('fail');
     expect(gradeLesson(l, solved, { period: period + 1 }).verdict).toBe('fail');
-    // Object D, 1.3 t: the core runs dry short of orbital speed
+    // A close but incorrect mass fails even if the student reads that flight correctly.
+    const wrongMass = fly(l, (s) => { s.payloadMass = 84; });
+    expect(wrongMass.state.status).toBe('orbit');
+    const wrong = gradeLesson(l, wrongMass, { period: MEASURES['orbit.period'].read(wrongMass)! });
+    expect(wrong.verdict).toBe('fail');
+    expect(wrong.criteria.filter((c) => c.state === 'fail').map((c) => c.id)).toEqual(['payload']);
     const objectD = fly(l);
     expect(objectD.state.status, log(objectD)).not.toBe('orbit');
-    expect(gradeLesson(l, objectD, { period }).verdict).toBe('fail');
+    const failed = gradeLesson(l, objectD, { period });
+    expect(failed.verdict).toBe('fail');
+    expect(failed.criteria.find((c) => c.id === 'orbit')?.state).toBe('fail');
   });
 
   it('5.4 Vostok-1: the 181 × 327 km orbit Gagarin reached passes; the planned 181 × 230 km one does not', { timeout: 120_000 }, () => {

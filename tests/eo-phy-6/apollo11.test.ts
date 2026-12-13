@@ -125,7 +125,7 @@ async function fly(): Promise<Recorded> {
   };
 }
 
-describe('EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the CO-6 base', () => {
+describe('EO-PHY-6 (b): Apollo 11 point-mass, TLI to entry, bit for bit as on the W-L base', () => {
   it('flies the same states, events and targeting', async () => {
     const got = await fly();
     if (RECORDING) {

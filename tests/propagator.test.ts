@@ -6,8 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { parseSync } from 'vite';
-import { ALL_FORCES, ECSS_LEVELS, airDensity, dragRates, elementsOf, propagate, stateAt, type EcssLevel, type ForceModel } from '../src/astro/propagate';
-import { moonPosition, sunPosition, AU, type V3 } from '../src/physics/ephemeris-series';
+import { ALL_FORCES, ECSS_LEVELS, airDensity, dragRates, elementsOf, propagate, stateAt, type EcssLevel, type ForceModel, type V3 } from '../src/astro/propagate';
 import { jd2 } from '../src/astro/base/time';
 import { J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 
@@ -21,17 +20,7 @@ function circular(alt: number, incDeg: number): { r: V3; v: V3 } {
 }
 
 describe('forces (P07)', () => {
-  it('places the Sun and the Moon', () => {
-    expect(Math.hypot(...sunPosition(2451545)) / AU).toBeCloseTo(0.9833, 3);
-    // Meeus, Astronomical Algorithms, example 47.a: 1992 April 12, 0h TD, 368 409.7 km
-    expect(Math.hypot(...moonPosition(2448724.5)) / 1000).toBeCloseTo(368410, -3);
-    for (let d = 0; d < 30; d++) {
-      const m = Math.hypot(...moonPosition(JD + d)) / 1000;
-      expect(m).toBeGreaterThan(355000);
-      expect(m).toBeLessThan(407500);
-    }
-  });
-
+  // The base ephemerides are held to their references by astro-sun-moon.test.ts.
   // Retired in W-O with the functions they tested (`gravityAcceleration`, `inShadow`, `acceleration`), which the core
   // replaces: the gravity against a potential by rows B to D of `cowell: PF-16 levels A to D`, the shadow by
   // `cowell: the shadow is the reference's`, and the drag by rows G of `cowell: PF-16 levels E and G`

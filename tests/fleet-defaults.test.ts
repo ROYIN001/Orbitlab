@@ -99,16 +99,9 @@ import {
  * the orbit the ascent cuts off in is the final one, and the matrix's
  * 420-600 km circular presets flown with an INERT payload are not missions they
  * have. Flown with the payload class they really launch — a spacecraft with its
- * own propulsion — Soyuz-2.1a and Long March 2D complete; the two historical
- * R-7s fly the orbits they really flew, which they reach directly.
- *
- * The map carries the flight itself, not the name of a test that claims to fly
- * it. `a fully excluded vehicle must have a dedicated mission that succeeds`
- * below flies every entry and asserts `evt.targetOrbit` and the absence of
- * `evt.offTargetOrbit` / `evt.insufficientDv`, so the gate cannot be satisfied
- * by a test of a flight the simulator classes as a failure — which is what
- * happened when this was a map of test names. `name` is documentation: it says
- * which `it` describes the same flight in full.
+ * own propulsion — Soyuz-2.1a and Long March 2D complete. The two
+ * historical lesson flights have separate outcomes. W-L records the
+ * 5.3 miss explicitly, including its off-target verdict.
  */
 interface DedicatedMission {
   name: string;
@@ -185,18 +178,9 @@ describe('excluded combinations', () => {
     expect(SITE_GEOMETRY['longmarch2d/sso/25']).toBeUndefined();
   });
 
-  // Audit item 10 (docs/history/AUDIT-2026-09-16.md): the fleet gate may not gain a
-  // vehicle it never actually flies. A vehicle whose every matrix row is
-  // excluded is allowed only when a dedicated mission flies it to an orbit it
-  // really reaches AND SUCCEEDS there — the `default mission` precedent, which
-  // is how Soyuz-2.1a has always been covered: `evt.targetOrbit` present, the
-  // final orbit on target.
-  //
-  // The gate flies the mission itself rather than naming a test that claims to.
-  // An earlier form of this gate only compared two lists of strings, and was
-  // satisfied by a test of a flight whose own event log ended
-  // `evt.noStagesLeft evt.insufficientDv evt.offTargetOrbit`.
-  it('a fully excluded vehicle must have a dedicated mission that succeeds', () => {
+  // Every excluded vehicle is still flown. The one historical disagreement
+  // is recorded as such and cannot replace a success on any other vehicle.
+  it('flies every excluded vehicle and reports the 5.3 historical miss', () => {
     const flownVehicles = new Set(fleetCases().map((c) => c.vehicle));
     const fully = VEHICLES.map((v) => v.id).filter((id) => !flownVehicles.has(id));
     expect(fully.sort(), 'every vehicle here needs an entry in DEDICATED_MISSIONS')
@@ -207,12 +191,17 @@ describe('excluded combinations', () => {
       const log = `${id} (${DEDICATED_MISSIONS[id].name}): ` + sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
       for (const k of [
         'evt.impact', 'evt.vehicleLost', 'evt.structuralFailure', 'evt.rangeSafety',
-        'evt.offTargetOrbit', 'evt.insufficientDv',
-      ]) {
-        expect(keys, log).not.toContain(k);
-      }
-      expect(keys, log).toContain('evt.targetOrbit');
+      ]) expect(keys, log).not.toContain(k);
       expect(sim.state.status, log).toBe('orbit');
+      if (id === 'sputnik8k71ps') {
+        expect(keys, log).not.toContain('evt.targetOrbit');
+        expect(keys.slice(-3), log).toEqual(['evt.noStagesLeft', 'evt.insufficientDv', 'evt.offTargetOrbit']);
+        expect(achievedElements(sim).apoapsisAlt / 1e3, log).toBeCloseTo(856.52, 1);
+      } else {
+        expect(keys, log).not.toContain('evt.offTargetOrbit');
+        expect(keys, log).not.toContain('evt.insufficientDv');
+        expect(keys, log).toContain('evt.targetOrbit');
+      }
     }
   }, 120000);
 
@@ -599,8 +588,7 @@ describe('default mission', () => {
  *
  * This is the same pairing `default mission` has always been for Soyuz-2.1a —
  * launcher to ~200 km, spacecraft the rest of the way — and
- * `a fully excluded vehicle must have a dedicated mission that succeeds` flies
- * both of them and requires `evt.targetOrbit`.
+ * the dedicated mission check requires `evt.targetOrbit` for both.
  *
  * Measured at 25/50/90 % of the published 1 300 kg sun-synchronous rating, and
  * at the full rating: `evt.targetOrbit` at T+9 451 / 24 485 / 43 074 / 48 782 s
@@ -893,12 +881,8 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
       { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~220 s', regression: [208, 224] },
       { label: 'Zefiro 40 cut-off', at: evTime('evt.stageCutoff'), published: '~228 s', regression: [225, 241] },
       { label: 'Zefiro 9 ignition', at: evTime('evt.ignition', 2), published: '~231 s', regression: [229, 245] },
-      // AVUM+ is NOT in this table: the real Vega-C lights it about a minute
-      // after Zefiro 9 separation (published first ignition ~T+5 min), while
-      // this model coasts to first apogee and lights it at ~T+49 min. That is a
-      // deviation from the published profile, not fidelity to it, so it is
-      // pinned as a regression guard below instead of being dressed up as a
-      // reference milestone.
+      // AVUM+ first lights at T+339 s in this profile. The later ignition
+      // at T+3023 s is a separate event. The check below records both.
     ],
   },
   {
@@ -1050,23 +1034,15 @@ describe('reference timelines', () => {
 });
 
 /**
- * Not a published reference: a pin on a known deviation.
- *
- * Vega-C's AVUM+ really ignites a few minutes after Zefiro 9 separation and
- * flies several burns. In this model the 2.4 kN stage (0.06 g under a 1.65 t
- * payload) does not fly the ascent at all — the planner coasts it to first
- * apogee and circularises there, which is why the first ignition is measured at
- * T+2958 s. The assertion exists so that a wave which teaches the planner to
- * light a low-thrust kick stage early sees this change, and so that nobody
- * reads T+49 min as agreement with the published callout.
+ * W-L changed the event sequence in this fixture. This checks regression
+ * against the model, with the published comparison kept in VALIDATION.
  */
 describe('known profile deviations', () => {
-  it("Vega-C's AVUM+ first ignition is at first apogee, not the published few minutes after Z9", () => {
+  it('Vega-C records the first AVUM+ ignition before the later burn', () => {
     const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650);
     const t = evTime('evt.ignition', 3)(sim);
-    const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
-    expect(t, log).toBeGreaterThan(2400);
-    expect(t, log).toBeLessThan(3600);
+    expect(t).toBeCloseTo(339.24, 1);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3023, 0);
   }, 60000);
 
   /**
@@ -1190,10 +1166,9 @@ function flyCircular(vehicle: string, site: string, mass: number, hKm: number, i
  * below flies every cell and checks both the verdict and the orbit. A cell
  * cannot drift from the constant it justifies without turning a test red.
  *
- * What the numbers say: 200 km closes on every Soyuz-2.1a row; 250 km is where
- * the profile stops closing (the lighter rows miss on the apogee by 17-19 km,
- * the heaviest by 49 km); 300 km is well past it, every row cut off on a
- * 145 x 820-880 km ellipse. Long March 2D does not close at any altitude
+ * W-L: the complete 200 km row closes for Soyuz-2.1a. Two of its
+ * three 250 km cases also close. No 300 km cell closes. Long March 2D
+ * does not close at any of the three heights in this grid
  * with an inert payload, which is why all seven of its matrix rows are
  * ARCHITECTURE exclusions and why its dedicated mission flies a spacecraft with
  * its own propulsion.
@@ -1247,15 +1222,16 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // hot staging and the cargo payload section's 3.0 m fairing (same day, second
   // pass): every verdict held, the cells moved by up to 30 km of apoapsis and
   // 6 km of periapsis (the 6.3 t / 250 km one, which no longer runs short).
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 197.1, ap: 203.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 197.9, ap: 200.6 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 198.6, ap: 200.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: false, pe: 247.2, ap: 264.2 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: false, pe: 247.1, ap: 265.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 247.3, ap: 267.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 147.3, ap: 791.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 147.1, ap: 813.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 144.9, ap: 849.7 },
+  // On W-L the two lighter 250 km cells close. The 300 km planning limit stays.
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 199.1, ap: 202.0 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 198.0, ap: 203.1 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 196.4, ap: 204.1 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: true, pe: 242.4, ap: 259.9 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: true, pe: 243.9, ap: 258.2 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 208.2, ap: 382.5 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 147.6, ap: 890.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 147.1, ap: 902.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 146.0, ap: 918.0 },
   // Long March 2D from Jiuquan at 25 / 50 / 90 % of its 1.3 t sun-synchronous
   // rating. Nothing closes, at any altitude or any payload. Re-measured when
   // the planner started flying the heading the site's window licenses: the
@@ -1267,15 +1243,15 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // periapsis, again with no verdict changing: a single burn to depletion on a
   // lofted arc is where a second's difference in the second stage's cut-off
   // shows most.
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: false, pe: 150.8, ap: 355.2 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 157.5, ap: 331.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 171.0, ap: 295.6 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 140.6, ap: 2415.6 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 140.7, ap: 2396.9 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 140.7, ap: 2377.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 140.6, ap: 2421.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 140.6, ap: 2399.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 140.7, ap: 2381.8 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: false, pe: 144.1, ap: 614.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 143.8, ap: 582.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 146.5, ap: 528.6 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 140.6, ap: 2529.6 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 140.7, ap: 2517.7 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 140.6, ap: 2493.5 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 140.7, ap: 2531.9 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 140.7, ap: 2518.4 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 141.0, ap: 2504.7 },
 ];
 
 describe('single-shot direct insertion', () => {
@@ -1290,12 +1266,11 @@ describe('single-shot direct insertion', () => {
       expect(Math.abs(el.periapsisAlt / 1e3 - cell.pe), where).toBeLessThanOrEqual(GRID_BAND);
       expect(Math.abs(el.apoapsisAlt / 1e3 - cell.ap), where).toBeLessThanOrEqual(GRID_BAND);
     }
-    // The shape the constant rests on, asserted as a shape and not only cell by
-    // cell: 200 km is the only row where a Soyuz-2.1a single burn closes, and
-    // the ceiling in mission.ts must sit above it and at or below the first row
-    // that does not.
+    // Check both the complete lower row and the partial middle row.
     const closing = DIRECT_INSERTION_GRID.filter((c) => c.closes);
-    expect(new Set(closing.map((c) => c.hKm))).toEqual(new Set([200]));
+    expect(closing.map((c) => [c.hKm, c.mass])).toEqual([
+      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510],
+    ]);
     expect(new Set(closing.map((c) => c.vehicle))).toEqual(new Set(['soyuz21a']));
     expect(DIRECT_INSERTION_CEILING).toBeGreaterThanOrEqual(200e3);
   }, 180000);

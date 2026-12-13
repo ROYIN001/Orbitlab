@@ -510,12 +510,19 @@ Three vehicles for the historical lessons (5.3–5.5), each flown on the mission
   three-axis RCS (`STAGE_RCS.sivb`, 650 N, Isp 280 s, 300 kg; E). Masses are from the AS-506
   flight evaluation report. There is no fairing: the escape tower's 4.2 t, dropped at T+197 s,
   is not modelled.
-- **The J2 forecast** (`physicalApsides`) does not forecast a revolution longer than its two-day
-  budget, and returns null for one. Apollo 11's translunar ellipse takes ten days, and it used to
-  throw a `RangeError` into the burn sequencer. The caller now keeps the osculating apsides,
-  which J2 barely moves that far out. Every orbit under two days is forecast as before.
+- **The physical forecast** (`physicalApsides`) uses the shared Earth field.
+  For a revolution beyond the two-day limit, such as Apollo 11's translunar
+  orbit, the caller retains the osculating apsides.
 
-Measured, calm, six-DOF (`tests/heavy/history-sixdof.test.ts`):
+The pre-W-L calm six-DOF measurements below are a historical baseline.
+On the [W-L head](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356)
+Sputnik-1 still reaches the six-DOF target and Apollo 11 still relights.
+For lesson 5.4, Vostok-1 now gives **180.991 × 306.326 km** at cut-off.
+The apogee misses the 327 ±5 km comparison. Over the next revolution the
+physical extrema are **180.965 × 324.725 km**, so the mission reports
+`evt.targetOrbit`. The separate watch mission's landing misses by 15.590 km
+against the 15 km limit (−15.6 km along track against a 10 km limit).
+See [VALIDATION §10](VALIDATION.md) for the other historical comparisons.
 
 | Flight | Result | Real flight |
 |---|---|---|

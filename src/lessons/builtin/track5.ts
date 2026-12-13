@@ -87,14 +87,14 @@ export const TRACK5: readonly unknown[] = [
     id: 'adv-history', track: 5, order: 3, mode: 'explore', domains: [2, 1], tags: ['C01', 'R-7'],
     title: { en: 'Sputnik-1', ru: 'Спутник-1', th: 'สปุตนิก-1' },
     brief: {
-      en: '4 October 1957, Site 1 at Baikonur: the R-7 lightened for the job (8K71PS), four strap-ons and a core, nothing above them. Korolev meant to fly Object D, a 1.3 t laboratory, and it is set up here; but its instruments were late, and the rocket cannot put 1.3 t on the planned 215 × 939 km orbit. Fly what was flown instead, and type in the period of the orbit you reach. Only the payload mass may change.',
-      ru: '4 октября 1957 г., площадка № 1 Байконура: Р-7, облегчённая для этой задачи (8К71ПС), — четыре боковых блока и центральный, над ними ничего. Королёв собирался запустить объект Д — научную лабораторию массой 1,3 т, она и задана; но её приборы не были готовы, а ракета не выводит 1,3 т на расчётную орбиту 215 × 939 км. Запустите то, что полетело вместо неё, и введите период полученной орбиты. Менять можно только массу полезной нагрузки.',
-      th: '4 ตุลาคม 1957 ฐานปล่อยที่ 1 ไบโคนูร์: R-7 ที่ทำให้เบาลงสำหรับภารกิจนี้ (8K71PS) มีบูสเตอร์สี่ท่อนกับท่อนแกนกลาง ไม่มีอะไรอยู่ข้างบน โคโรเลฟตั้งใจส่งวัตถุ D ห้องปฏิบัติการหนัก 1.3 ตัน ซึ่งตั้งไว้ที่นี่ แต่เครื่องมือยังไม่พร้อม และจรวดส่ง 1.3 ตันเข้าวงโคจรตามแผน 215 × 939 กม. ไม่ได้ จงส่งสิ่งที่ถูกส่งขึ้นไปแทน แล้วพิมพ์คาบของวงโคจรที่ได้ ปรับได้เฉพาะมวลสัมภาระ',
+      en: 'On 4 October 1957, Sputnik-1 reached an orbit of 215 × 939 km with a period of 96.2 minutes. This simulation starts with Object D, the 1.3 t laboratory originally planned for the flight. Change only the payload mass to that of Sputnik-1 (PS-1). Compare the orbit you reach with the historical one. The simulated apogee falls short of the target. Enter the period from the orbit panel at insertion.',
+      ru: '4 октября 1957 г. «Спутник-1» вышел на орбиту 215 × 939 км с периодом 96,2 мин. В модели изначально задан объект Д — лаборатория массой 1,3 т, которую собирались запустить первой. Измените только массу полезной нагрузки, указав массу «Спутника-1» (ПС-1). Сравните полученную орбиту с исторической. В модели апогей ниже целевого. Введите период с панели орбиты в момент выхода на орбиту.',
+      th: 'เมื่อวันที่ 4 ตุลาคม 1957 สปุตนิก-1 เข้าสู่วงโคจร 215 × 939 กม. มีคาบ 96.2 นาที แบบจำลองเริ่มด้วยวัตถุ D ซึ่งเป็นห้องปฏิบัติการหนัก 1.3 ตันที่เดิมวางแผนจะส่งขึ้นไป เปลี่ยนเฉพาะมวลบรรทุกให้เท่ากับมวลของสปุตนิก-1 (PS-1) แล้วเปรียบเทียบวงโคจรที่ได้กับข้อมูลจริง จุดไกลโลกในแบบจำลองยังต่ำกว่าเป้าหมาย ให้กรอกคาบที่แผงวงโคจรแสดงเมื่อเข้าสู่วงโคจร',
     },
     debrief: {
-      en: 'PS-1, the "simplest satellite", was built in a month: an 83.6 kg sphere with two radio transmitters. With no upper stage the R-7\'s core itself went into orbit, 7.5 t of it, and was seen from the ground more easily than the satellite. The period was 96.2 minutes; air drag at the 215 km perigee brought PS-1 down after 92 days. Object D flew in May 1958 as Sputnik-3, on an uprated rocket.',
-      ru: 'ПС-1, «простейший спутник», сделали за месяц: шар массой 83,6 кг с двумя радиопередатчиками. Верхней ступени не было, и на орбиту вышел сам центральный блок Р-7 массой 7,5 т — с Земли его было видно лучше, чем спутник. Период обращения составил 96,2 мин; сопротивление воздуха в перигее 215 км свело ПС-1 с орбиты через 92 сут. Объект Д полетел в мае 1958 г. как третий спутник, на доработанной ракете.',
-      th: 'PS-1 "ดาวเทียมที่ง่ายที่สุด" สร้างเสร็จในหนึ่งเดือน เป็นทรงกลมหนัก 83.6 กก. มีเครื่องส่งวิทยุสองเครื่อง เมื่อไม่มีขั้นบน ท่อนแกนกลางของ R-7 หนัก 7.5 ตันจึงเข้าวงโคจรไปด้วย และมองเห็นจากพื้นโลกได้ง่ายกว่าดาวเทียมเสียอีก คาบวงโคจรคือ 96.2 นาที แรงต้านอากาศที่จุดใกล้โลก 215 กม. ทำให้ PS-1 ตกกลับใน 92 วัน วัตถุ D ขึ้นบินในเดือนพฤษภาคม 1958 ในชื่อสปุตนิก-3 บนจรวดรุ่นปรับปรุง',
+      en: 'The simulated flight reaches orbit but misses the historical target. Its apogee is below 939 km, so the smaller orbit takes less than the recorded 96.2 minutes per revolution. The real PS-1 was an 83.6 kg sphere with two radio transmitters. Drag at the 215 km perigee brought it down after 92 days. Object D flew in May 1958 as Sputnik-3.',
+      ru: 'В модели спутник вышел на орбиту, но не достиг исторической цели. Апогей ниже 939 км, поэтому орбита меньше и один виток занимает меньше 96,2 мин, зафиксированных в 1957 г. Настоящий ПС-1 был шаром массой 83,6 кг с двумя радиопередатчиками. Сопротивление воздуха в перигее на высоте 215 км свело его с орбиты через 92 суток. Объект Д запустили в мае 1958 г. как «Спутник-3».',
+      th: 'ในการจำลอง ดาวเทียมเข้าสู่วงโคจรได้แต่ยังพลาดเป้าหมายตามข้อมูลจริง จุดไกลโลกต่ำกว่า 939 กม. วงโคจรจึงเล็กลงและใช้เวลาต่อรอบน้อยกว่า 96.2 นาทีที่บันทึกไว้ PS-1 ของจริงเป็นทรงกลมหนัก 83.6 กก. มีเครื่องส่งวิทยุสองเครื่อง แรงต้านอากาศที่จุดใกล้โลกสูง 215 กม. ทำให้ดาวเทียมตกกลับใน 92 วัน ส่วนวัตถุ D ขึ้นบินในเดือนพฤษภาคม 1958 ในชื่อสปุตนิก-3',
     },
     mission: missionDoc({
       vehicleId: 'sputnik8k71ps', siteId: 'baikonur', padId: 'site1', satelliteId: 'sputnik1', payloadMass: 1327,
@@ -102,12 +102,12 @@ export const TRACK5: readonly unknown[] = [
     }),
     locked: [...HISTORY_LOCKS, 'setup.orbit', 'setup.launchTime'],
     criteria: [
-      { id: 'orbit', kind: 'outcome', is: 'target' },
+      { id: 'orbit', kind: 'outcome', is: 'orbit' },
       { id: 'payload', kind: 'measure', measure: 'payload', min: 83.5, max: 83.7,
         label: { en: 'Sputnik-1 payload: 83.6 kg (±0.1 kg)', ru: 'Масса «Спутника-1»: 83,6 кг (±0,1 кг)', th: 'มวลสปุตนิก-1: 83.6 กก. (±0.1 กก.)' } },
       {
         id: 'period', kind: 'answer', measure: 'orbit.period', tol: 0.2, unit: 'min',
-        prompt: { en: 'Orbital period (min)', ru: 'Период обращения (мин)', th: 'คาบวงโคจร (นาที)' },
+        prompt: { en: 'Simulated orbital period (min)', ru: 'Период обращения в модели (мин)', th: 'คาบวงโคจรจากแบบจำลอง (นาที)' },
       },
     ],
     hints: [

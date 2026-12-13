@@ -56,6 +56,10 @@
  * `soyuz21a/leo/50`, `soyuz21b/leo/50` and `soyuz21b/gto/50` (they were
  * 'd90cb1ce6c496984', '4983ea1c31ef47bc' and 'd1f368b68b92d7bf'). The other 24
  * rows, unchanged, show that the hot staging changes no other vehicle.
+ *
+ * W-L (S20, PR #304) re-records all 27 rows from 8669c5c. Launch now
+ * flies on the shared physics base using the committed data, so the
+ * fingerprints change even where the mission verdict stays the same.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -63,33 +67,33 @@ import { allCases, caseKey, flyCase } from './fleet-harness';
 import { FingerprintSampler } from './flex-golden-harness';
 
 export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
-  'soyuz21a/leo/50': '4b1f0b7f49f9651a',
-  'soyuz21b/leo/50': '7973a02dec1cf395',
-  'protonm/leo/50': '46ca21856e1a5d25',
-  'angaraa5/leo/50': '7cea61f34555f892',
-  'falcon9/leo/50': '8504537bbd7ef7e5',
-  'falconheavy/leo/50': '9d7255f795d6d88b',
-  'atlasv551/leo/50': '0d1e6478571ba55a',
-  'vulcan/leo/50': '4d91d8ca27fb9268',
-  'ariane64/leo/50': '0c847c54216a4e9e',
-  'vegac/leo/50': '90be7919be291d5a',
-  'longmarch2d/leo/50': 'b5245d6120455552',
-  'longmarch3be/leo/50': '7f72f2cf338e447f',
-  'h2a202/leo/50': '6cc53db4bd700dd2',
-  'longmarch5/leo/50': '872f594cb4817a02',
-  'h3/leo/50': '19f258b3c7260121',
-  'pslvxl/leo/50': '230c580197fb8478',
-  'electron/leo/50': '05d6bef5f0121eee',
-  'starship/leo/50': '2eb2b5a1a855178c',
-  'sputnik8k71ps/leo/50': '78195a7baaf7e849',
-  'vostok8k72k/leo/50': '4e37c2c9a626ebd9',
-  'saturnv/leo/50': '6216e2d36a22f147',
-  'protonm/gto/50': '904a8a631b0b7e7d',
-  'soyuz21b/gto/50': '9f4b1fceeea35057',
-  'ariane64/gto/50': '5f39c0051d6adb58',
-  'vegac/sso/50': 'c6c598e3d8ea5910',
-  'pslvxl/sso/50': '4a10da20085b3a09',
-  'angaraa5/leo/25': '1fd2f80a8d65c52e',
+  'soyuz21a/leo/50': '9db59f264ef6ffa9',
+  'soyuz21b/leo/50': 'a9b2c7147777a0b6',
+  'protonm/leo/50': 'b71e5c025e580e6a',
+  'angaraa5/leo/50': '4e48122d40b2d448',
+  'falcon9/leo/50': 'd76e864d0548b6fe',
+  'falconheavy/leo/50': 'cfaf67afdd3ccdf5',
+  'atlasv551/leo/50': '8aabd9543eb4c8bc',
+  'vulcan/leo/50': 'ddb03ecfb76288b7',
+  'ariane64/leo/50': '2ab8b6a1abd14fc6',
+  'vegac/leo/50': '2e544a520fc39d39',
+  'longmarch2d/leo/50': 'fbe11ce36fb71175',
+  'longmarch3be/leo/50': '5320c14dc6169c24',
+  'h2a202/leo/50': 'b7324d056561c41c',
+  'longmarch5/leo/50': '4e8023b2faaeb32d',
+  'h3/leo/50': '73c3c978500a1779',
+  'pslvxl/leo/50': '6f819f6db41e52ac',
+  'electron/leo/50': 'a17e6f2555b83d8d',
+  'starship/leo/50': '971ff51f983ded7a',
+  'sputnik8k71ps/leo/50': '44223c728477ffe5',
+  'vostok8k72k/leo/50': '1269898a9136c72a',
+  'saturnv/leo/50': '04cf9fc9c98c2aca',
+  'protonm/gto/50': '7f2ec88ebba66366',
+  'soyuz21b/gto/50': '636fc447a0172987',
+  'ariane64/gto/50': '8e9f0cdb7d72e5c5',
+  'vegac/sso/50': '53a0dade1a6444cd',
+  'pslvxl/sso/50': '3837fe3799fe1398',
+  'angaraa5/leo/25': 'cc1d3f3364a9ecfa',
 };
 
 const CASES = allCases();

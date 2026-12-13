@@ -10,7 +10,9 @@ import { elementAge, searchSky, skyFacts, skyObjects, skyOrbit, skyPositions, sk
 import { propagateTo, temeToEcef } from '../src/orbit/sgp4';
 import { stateAt } from '../src/orbit/kepler';
 import { parseTle } from '../src/orbit/tle';
-import { gmst } from '../src/physics/orbital';
+import { gmst1982 } from '../src/astro/base/frames';
+import { jd2, utcToUt1 } from '../src/astro/base/time';
+import { tableEop } from '../src/orbit/eop-table';
 
 const iss = readElementFile(json).sets[0];
 const epoch = iss.jdEpoch + iss.jdEpochFrac;
@@ -30,9 +32,10 @@ describe('one real satellite', () => {
     const ref = propagateTo(o.sat, jd);
     expect(s.r.x).toBeCloseTo(ref.r[0], 6);
     expect(s.v.z).toBeCloseTo(ref.v[2], 9);
-    expect(s.theta).toBe(gmst(jd));
-    // the point below agrees with SGP4's own Earth-fixed turn to a few metres (the two sidereal-time formulas)
-    const ecef = temeToEcef(ref.r, ref.v, jd);
+    const utc = jd2(jd), ut1 = utcToUt1(utc, tableEop(utc).dut1);
+    expect(s.theta).toBe(gmst1982(ut1));
+    // Compare SGP4's independent Earth-fixed turn at the same UT1 instant.
+    const ecef = temeToEcef(ref.r, ref.v, ut1.a + ut1.b);
     expect(Math.abs(s.lon - Math.atan2(ecef.r[1], ecef.r[0])) * 6378137).toBeLessThan(5);
     expect(s.alt).toBeGreaterThan(370e3);
   });

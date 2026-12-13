@@ -26,23 +26,7 @@ import type { EngineSpec } from '../src/types';
 const rel = (a: number, b: number): number => Math.abs(a / b - 1);
 
 /**
- * The effective exhaust velocity G0·Isp(p), N·s/kg, worked out here from the
- * data rather than taken from the engine model the stand runs on: the thrust
- * falls linearly from the vacuum figure to the sea-level one as the pressure
- * rises to P0 (a vacuum-only engine keeps its vacuum figure, since its
- * sea-level pair is a placeholder), and the mass flow is the vacuum pair's,
- * thrustVac/(G0·ispVac), at every pressure (src/physics/vehicle.ts documents
- * that convention; this restates it independently of its code).
- */
-function exhaustVelocity(e: EngineSpec, p: number): number {
-  const seaLevel = e.vacuumOnly ? e.thrustVac : e.thrustSL;
-  const thrust = e.thrustVac - (e.thrustVac - seaLevel) * Math.min(1, p / P0);
-  return thrust / (e.thrustVac / (G0 * e.ispVac));
-}
-
-/**
- * The same under the thrust law (the owner's decision of 2026-10-17, src/physics/nozzle.ts; Task 3 (g)), for the
- * decided law's statements below: the effective exhaust velocity G0·Isp at pressure p and level λ, N·s/kg, worked out
+ * The effective exhaust velocity at a given pressure and level, worked out
  * here from the data rather than taken from the engine model the stand runs on: with the flow attached the thrust is
  * λ·F_vac − p·A_e, the exit area A_e NOZZLES' exit diameter's where it gives one (Raptor 2's, from the FAA: 11.ก) and
  * (F_vac − F_SL)/P0 from the engine's own pair elsewhere, and the flow is λ·thrustVac/(G0·ispVac). In vacuum it is
@@ -87,22 +71,6 @@ const p120c = VEHICLES.find((v) => v.id === 'vegac')!.stages[0].engine;
 const centaurRl10 = VEHICLES.find((v) => v.id === 'atlasv551')!.stages[1].engine;
 
 describe('test stand · refusals and inputs', () => {
-  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion
-  // as it stood under the old thrust law, kept as it is until then; it fails from Task 3 (g) on, the thrust law of the
-  // owner's decision of 2026-10-17 (src/physics/nozzle.ts). The decided law's statement is the next test.
-  it('refuses a vacuum-only engine at any pressure above zero, and fires it in a vacuum cell', () => {
-    expect(centaurRl10.vacuumOnly).toBe(true);
-    for (const p of [1, 1000, P0]) {
-      const r = staticFire(centaurRl10, { count: 1, propellantKg: 1000, pressurePa: p, throttle: 1, dt: 0.1 });
-      expect(r.refused).toBe('vacuumOnlyAtPressure');
-      expect(r.samples).toEqual([]);
-      expect(r.impulse).toBe(0);
-    }
-    const vac = staticFire(centaurRl10, { count: 1, propellantKg: 1000, pressurePa: 0, throttle: 1, dt: 0.1 });
-    expect(vac.refused).toBeUndefined();
-    expect(vac.impulse).toBeGreaterThan(0);
-  });
-
   // Since the owner's decision of 2026-10-17 (DECISIONS.md: "the physics as it really is") the stand fires a vacuum-only
   // engine in air with what its nozzle gives; until then it refused it, because the model flew its vacuum thrust at every
   // pressure.
@@ -139,12 +107,8 @@ describe('test stand · the engine model reproduced', () => {
   /**
    * At steady state (start-up over, tank far from empty, full throttle) the
    * stand delivers `count · thrustVac` in a vacuum cell and `count · thrustSL`
-   * at standard sea-level pressure, EXACTLY: `engineThrust` is
-   * F_vac − (F_vac − F_SL)·(p/P0), which at p = 0 is F_vac with no rounding and
-   * at p = P0 is F_SL with none either (F_vac − F_SL is exact by Sterbenz's
-   * lemma for F_SL ≥ F_vac/2, and the second subtraction then returns the
-   * representable F_SL). Isp is a quotient of two rounded numbers, so it is
-   * held to 1e-12 relative, fixed before running.
+   * at standard sea-level pressure. The catalogue checks are exact. The
+   * vacuum Isp check allows 1e-12 relative for rounding of the quotient.
    *
    * Liquid engines only: a solid has no steady state (its regressive profile
    * moves every step); solids are held to their peak and burn time below.
@@ -170,34 +134,9 @@ describe('test stand · the engine model reproduced', () => {
   });
 
   /**
-   * The delivered sea-level Isp is back-solved from `thrustSL` and the vacuum
-   * mass flow (vehicle.ts, `engineIsp`), so it need not equal the `ispSL` a
-   * data file quotes. The bound is tests/physics-core.test.ts's 8 %, the
-   * fleet's measured worst case, and the engines more than 2 % off must be
-   * exactly the three that test names — the stand has to agree with it, not
-   * find a different list. Ground-lit engines only (the first stage and its
-   * strap-ons), as there: an upper stage's sea-level pair may be a placeholder.
-   */
-  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion
-  // as it stood under the old thrust law, kept as it is until then; it fails from Task 3 (g) on, the thrust law of the
-  // owner's decision of 2026-10-17 (src/physics/nozzle.ts). The decided law's statement is the next test.
-  it('delivers each ground-lit engine’s sea-level Isp within 8 % of the quoted ispSL, with the three known exceptions', () => {
-    const off: string[] = [];
-    for (const { owner, engine: e, groundLit } of installations()) {
-      if (!groundLit || e.vacuumOnly) continue;
-      const r = staticFire(e, { count: e.count, propellantKg: 1e6, pressurePa: P0, throttle: 1, ...(e.solid ? {} : { cutoffS: 5 }), dt: 0.1 });
-      const s = r.samples[Math.floor(r.samples.length / 2)];
-      expect(rel(s.isp, exhaustVelocity(e, P0) / G0), `${owner}: the stand is the model`).toBeLessThan(1e-12);
-      const err = rel(s.isp, e.ispSL);
-      expect(err, `${owner} ${e.name}: delivers ${s.isp.toFixed(1)} s against a quoted ${e.ispSL} s`).toBeLessThan(0.08);
-      if (err > 0.02) off.push(`${e.name} ${(err * 100).toFixed(1)} %`);
-    }
-    expect([...new Set(off)].sort()).toEqual(['Raptor 2 2.4 %', 'Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
-  });
-
-  /**
-   * The same under the thrust law, each sample at its own level (a solid's profile moves it: attached there, far above
-   * where it would separate). Raptor 2 leaves the list: its catalogue sea-level thrust becomes the law's on its FAA exit,
+   * Compare the sample using its own level and the catalogue at full level.
+   * The 8 % bound and the list above 2 % match tests/physics-core.test.ts.
+   * Raptor 2 leaves the list with the revised catalogue entry at
    * 2,364,166 N (Task 3 (g), 11.ก), so it delivers ispVac·F_SL/F_vac = 328.1 s against a quoted 327 s, 0.35 %; the
    * ledger's statement, on the old 2,300 kN, kept it at 2.4 %.
    */
@@ -214,34 +153,6 @@ describe('test stand · the engine model reproduced', () => {
       if (err > 0.02) off.push(`${e.name} ${(err * 100).toFixed(1)} %`);
     }
     expect([...new Set(off)].sort()).toEqual(['Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
-  });
-
-  /**
-   * Impulse = propellant burned × G0·Isp(p), whatever the step, the pressure,
-   * the engine kind or the part of the burn (start-up, the burn, the depletion
-   * shutdown and its tail-off): thrust and flow are one level times F(p) and
-   * ṁ. The invariant of tests/engine-transients.test.ts, through the stand.
-   * 1e-9 relative, fixed before running (rounding over up to 10⁵ steps).
-   */
-  // Retired by the owner's answer "11 ก" at Task 4's re-record commit (plan S20-WL, a row of its table): the assertion
-  // as it stood under the old thrust law, kept as it is until then; it fails from Task 3 (g) on, the thrust law of the
-  // owner's decision of 2026-10-17 (src/physics/nozzle.ts). The decided law's statement is the next test.
-  it('pays for every newton-second at the delivered Isp, and empties the tank', () => {
-    const cases: [string, EngineSpec, number][] = [
-      ['Merlin 1D, vacuum', merlin, 0], ['Merlin 1D, sea level', merlin, P0],
-      // between the two, where the pressure blend is not at an end point (added in review)
-      ['Merlin 1D, 40 kPa', merlin, 40e3], ['P120C, 40 kPa', p120c, 40e3],
-      ['P120C, vacuum', p120c, 0], ['P120C, sea level', p120c, P0],
-      ['RL10 (vacuum-only), vacuum', centaurRl10, 0],
-    ];
-    for (const [name, e, p] of cases) {
-      for (const dt of [0.01, 0.1, 0.5]) {
-        const load = 20 * e.count * engineMassFlow(e) + 1234.5;
-        const r = staticFire(e, { count: e.count, propellantKg: load, pressurePa: p, throttle: 1, dt });
-        expect(rel(r.impulse / r.propellantUsed, exhaustVelocity(e, p)), `${name}, dt ${dt}`).toBeLessThan(1e-9);
-        expect(load - r.propellantUsed, `${name}, dt ${dt}: tank left`).toBeLessThan(1e-6 * load);
-      }
-    }
   });
 
   /**

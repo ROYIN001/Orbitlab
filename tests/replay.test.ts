@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { Simulation } from '../src/physics/simulation';
-import { FlightRecorder } from '../src/replay/recorder';
+import { FlightRecorder, recordingStats, shareStageLists } from '../src/replay/recorder';
 import { ReplayPlayer } from '../src/replay/player';
 import { createFrameSimView } from '../src/replay/simview';
 import { captureFrame, interpolateFrames, type VisualFrame } from '../src/physics/frame';
@@ -60,6 +60,47 @@ const MEASURED_BYTES_PER_FRAME = 11000;
 const BUDGET = 150e6;
 
 describe('flight recorder', () => {
+  it('retains and charges identical stage and booster lists once, with writable draw and seek copies', () => {
+    const sim = new Simulation({ ...cfg(), vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: 'baikonur' }, { headless: true });
+    const rec = new FlightRecorder();
+    rec.start(sim);
+    sim.state.t += 1;
+    rec.captureChangedState();
+    rec.captureChangedState(); // replacement at the same instant
+    const [a, b] = rec.frames;
+    expect(rec.frames).toHaveLength(2);
+    expect(b.stages).toBe(a.stages);
+    expect(b.boosters).toBe(a.boosters);
+    for (const list of [a.stages, a.boosters]) {
+      expect(list.length).toBeGreaterThan(0);
+      expect(Object.isFrozen(list)).toBe(true);
+      expect(list.every(Object.isFrozen)).toBe(true);
+    }
+    const separate = recordingStats([a, structuredClone(b)], 0, 0, new Map());
+    expect(separate.bytes).toBe(2 * rec.bytesPerFrame);
+    expect(separate.bytes - rec.stats().bytes).toBe(a.stages.length * 220 + a.boosters.length * 160);
+    const player = new ReplayPlayer(rec);
+    for (const copy of [rec.recordNow(), player.frameAt(a.t)!, player.frameAt((a.t + b.t) / 2)!]) {
+      copy.stages[0].attached = false;
+      copy.boosters[0].attached = false;
+    }
+    expect(a.stages[0].attached).toBe(true);
+    expect(b.boosters[0].attached).toBe(true);
+  });
+
+  it('preserves signed zero and optional fields when comparing adjacent snapshots', () => {
+    const a = structuredClone(recorded.rec.frames[0]);
+    a.stages[0].ignitionTime = 0;
+    const b = structuredClone(a);
+    b.stages[0].ignitionTime = -0;
+    shareStageLists(b, a);
+    expect(b.stages[0].ignitionTime).toBe(-0);
+    const c = structuredClone(b);
+    delete c.stages[0].ignitionTime;
+    shareStageLists(c, b);
+    expect(c.stages[0]).not.toHaveProperty('ignitionTime');
+  });
+
   it('records a bounded number of frames for a full ascent', () => {
     const { rec, sim } = recorded;
     expect(rec.frames.length).toBeGreaterThan(100);
@@ -495,11 +536,11 @@ describe('retrospectively detected events', () => {
     const { sim, rec } = flight;
     const failure = sim.events.find((e) => e.key === 'evt.engineOut')!;
     const peak = sim.events.find((e) => e.key === 'evt.maxQ')!;
-    // T+63.0 s on Soyuz-2.1a's stored pitch programme (T+63.3 s with the 4.11 m
+    // T+63.1 s on the W-L flight (previously T+63.0 s, T+63.3 s with the 4.11 m
     // fairing, T+59.2 s on the kick it flew before 2026-10-01, with the engine
-    // lost at T+60 s), so the failure follows it by 1 s and the peak is still
+    // lost at T+60 s), so the failure follows it by 0.9 s and the peak is still
     // detected after the failure
-    expect(peak.t).toBeCloseTo(63.0, 5);
+    expect(peak.t).toBeCloseTo(63.1, 5);
     expect(failure.t).toBeCloseTo(64, 5);
     expect(sim.events.indexOf(failure)).toBeLessThan(sim.events.indexOf(peak));
     expect(rec.events.indexOf(peak)).toBeLessThan(rec.events.indexOf(failure));
@@ -521,7 +562,7 @@ describe('retrospectively detected events', () => {
   it('navigates the closest occurrence and never includes the future failure', () => {
     const { sim, rec } = flight;
     const p = new ReplayPlayer(rec);
-    expect(p.nextEventTime(62.79)).toBeCloseTo(63.0, 5);
+    expect(p.nextEventTime(62.79)).toBeCloseTo(63.1, 5);
     expect(p.prevEventTime(64.01)).toBeCloseTo(64, 5);
     expect(p.lastEvent(65)?.key).toBe('evt.engineOut');
     expect(p.nextEvent(63.6)?.key).toBe('evt.engineOut');
