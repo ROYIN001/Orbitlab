@@ -60,12 +60,15 @@ const jdOf = (iso: string): number => Date.parse(iso) / 86400000 + 2440587.5;
 const inside = (p: Reentry, actual: number): boolean => p.window !== null && actual >= p.window[0] && actual <= p.window[1];
 
 describe('B from two element sets (P2.5)', () => {
-  it.each(spheres.spheres.map((s) => [s.name, s] as const))('%s: within 30 % of its known C_D A/m', (_, s) => {
-    const b = ballisticFromSets([elementsFromRecord(s.elements as OmmRecord), elementsFromRecord(s.last as OmmRecord)], measured);
-    const known = (2.2 * Math.PI * (s.diameter / 2) ** 2) / s.mass;
-    expect(b).not.toBeNull();
-    expect(Math.abs(b! / known - 1), `${b!.toExponential(3)} against ${known.toExponential(3)}`).toBeLessThan(0.3);
-  }, 60_000);
+  for (const s of spheres.spheres) {
+    const timeout = s.name === 'Starshine 3' || s.name === 'ANDE-2 Castor' ? 120_000 : 60_000;
+    it(`${s.name}: within 30 % of its known C_D A/m`, () => {
+      const b = ballisticFromSets([elementsFromRecord(s.elements as OmmRecord), elementsFromRecord(s.last as OmmRecord)], measured);
+      const known = (2.2 * Math.PI * (s.diameter / 2) ** 2) / s.mass;
+      expect(b).not.toBeNull();
+      expect(Math.abs(b! / known - 1), `${b!.toExponential(3)} against ${known.toExponential(3)}`).toBeLessThan(0.3);
+    }, timeout);
+  }
 
   it('asks for two sets a day apart, the later one lower', () => {
     const s = spheres.spheres[0];

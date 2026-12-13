@@ -117,3 +117,23 @@ The fixture takes the new 5,204-key snapshot. The test is unchanged.
 +["sky.frames.failed","Не удалось пересчитать координаты и время."]
 +["sky.frames.title","Системы отсчёта и время"]
 ```
+
+## Five test timeouts
+
+The owner approved these five changes on 14 December 2026. Each row
+reports elapsed milliseconds from [attempt 1](https://github.com/ROYIN001/Orbitlab/actions/runs/49162717968/attempts/1)
+and [attempt 2](https://github.com/ROYIN001/Orbitlab/actions/runs/49162717968/attempts/2)
+of CI at `d0013210`. Bold numbers exceeded the old timeout. All four files
+passed locally under the original limits (78 tests).
+
+| Case | CI 1 | CI 2 | Local | Limit in seconds |
+|---|---:|---:|---:|---:|
+| Rendezvous, TORU rotation | **5,111** | 3,193 | 2,480 | 5 → 30 |
+| Earth turn, local time at 10,000 instants | 3,561 | **5,011** | 2,564 | 5 → 30 |
+| Design lessons, satellite lifetime | 3,985 | **5,311** | 2,358 | 5 → 30 |
+| Starshine 3 | 52,533 | **67,387** | 40,513 | 60 → 120 |
+| ANDE-2 Castor | **64,251** | **84,988** | 42,802 | 60 → 120 |
+
+The seven sphere cases are registered separately in their original order
+so the other five retain 60 seconds. Test names, inputs, numerical
+assertions, global timeouts and workflow limits stay the same.

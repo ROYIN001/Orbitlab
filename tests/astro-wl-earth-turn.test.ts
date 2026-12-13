@@ -116,7 +116,7 @@ describe("astro-wl: the Orbit tools' Earth turn", () => {
     // a direction off by at most 1e-10 rad moves the right ascension by at most 1e-10 / cos δ rad, |δ| at most the obliquity (23.45°); × 12/π as hours
     const BOUND = (1e-10 / Math.cos((23.45 * Math.PI) / 180)) * (12 / Math.PI);
     expect(worst, `worst at ${at}`).toBeLessThanOrEqual(BOUND);
-  });
+  }, 30_000);
 
   it('a non-finite jd (or raan) gives NaN in every number, and no throw', () => {
     const R = POSITIONS[0];
