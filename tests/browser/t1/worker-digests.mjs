@@ -3,7 +3,7 @@
  * (plan S20-T1, Task A, Step 3): what shows that a change to the build left every worker's
  * answers as they were.
  *
- *   node tests/browser/t1/worker-digests.mjs <dist folder> <out.json>
+ *   node tests/browser/t1/worker-digests.mjs [--wl] <dist folder> <out.json>
  *   node tests/browser/t1/worker-digests.mjs --compare <a.json> <b.json>
  *
  * The first form serves the folder under /Orbitlab/ (tests/browser/serve.mjs) and launches Chromium
@@ -60,6 +60,8 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '../serve.mjs';
 import { launchBrowser } from '../harness.mjs';
 import { precacheManifest } from '../../../scripts/bundle-budget.mjs';
+
+import { wlCondition, acceptsWL, snapshotDigests, acceptsSnapshots } from './wl-recheck.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const REQUESTS = join(here, '../../fixtures/t1/requests.json');
@@ -354,10 +356,19 @@ async function failedLoad(browser, base, dist, name, spec, closure) {
   return { ...out, removed: { ...again, record: describeLoad(again) }, record: `route did not see it; file removed: ${describeLoad(again)}`, pass: !again.answered };
 }
 
-async function run(distArg, outArg) {
+const cases = (wl) => wl ? [...WORKERS, 'recheck-wl'] : WORKERS;
+
+async function run(distArg, outArg, wl = false) {
   const dist = resolve(distArg);
   const outPath = resolve(outArg);
   const requests = JSON.parse(readFileSync(REQUESTS, 'utf8'));
+  const snapshots = wl ? snapshotDigests(file => readFileSync(join(dist, 'data', file))) : undefined;
+  if (wl) {
+    if (!acceptsSnapshots(snapshots)) throw new Error('W-L requires the 48dcf3dd committed snapshots');
+    const original = requests.workers.recheck.messages[0];
+    const current = JSON.parse(readFileSync(join(here, '../../fixtures/recheck/results.orbitlab-results.json'), 'utf8'));
+    requests.workers['recheck-wl'] = { messages: [{ ...original, results: [current] }] };
+  }
   const assets = assetFiles(dist).map((f) => f.slice('assets/'.length));
   const files = new Set(assetFiles(dist));
   const buildInfo = existsSync(join(dist, 'build-info.json')) ? JSON.parse(readFileSync(join(dist, 'build-info.json'), 'utf8')) : null;
@@ -370,11 +381,12 @@ async function run(distArg, outArg) {
 
   const server = await serve({ root: dist });
   const browser = await launchBrowser();
-  const out = { dist, build: buildInfo && { version: buildInfo.version, commit: buildInfo.commit }, browser: browser.version(), workers: {}, checks: {} };
+  const out = { dist, wl, snapshots, build: buildInfo && { version: buildInfo.version, commit: buildInfo.commit }, browser: browser.version(), workers: {}, checks: {} };
   let ok = true;
   try {
-    for (const name of WORKERS) {
-      const spec = requests.workers[name];
+    for (const row of cases(wl)) {
+      const name = row === 'recheck-wl' ? 'recheck' : row;
+      const spec = requests.workers[row];
       const { context, page, consoleErrors } = await freshPage(browser, server.url, spec);
       let r;
       try {
@@ -383,7 +395,12 @@ async function run(distArg, outArg) {
         await context.close();
       }
       const { raw, ...rest } = r;
-      writeFileSync(join(rawDir, `${name}.bin`), Buffer.from(raw, 'base64'));
+      const bytes = Buffer.from(raw, 'base64');
+      writeFileSync(join(rawDir, `${row}.bin`), bytes);
+      if (wl && name === 'recheck') {
+        const last = readCanonical(bytes).at(-1);
+        r.condition = rest.condition = wlCondition(row, spec.messages, r.digest, last?.result?.records);
+      }
       const failures = [];
       if (r.failure) failures.push(r.failure);
       if (r.afterEnd) failures.push(`${r.afterEnd} message(s) in the ${AFTER_END_MS / 1000} s after the end`);
@@ -391,10 +408,10 @@ async function run(distArg, outArg) {
       if (r.condition && !r.condition.holds) failures.push(`condition does not hold: ${r.condition.what} (${JSON.stringify(r.condition)})`);
       if ((name === 'screening' || name === 'recheck') && !r.condition) failures.push('no result to check the condition on');
       if (consoleErrors.length) failures.push(`console errors: ${consoleErrors.join(' | ')}`);
-      out.workers[name] = { ...rest, imports: closures[name].slice(1), failures };
+      out.workers[row] = { ...rest, imports: closures[name].slice(1), failures };
       if (failures.length) ok = false;
       const counts = Object.entries(r.messages).map(([k, v]) => `${k} ${v}`).join(', ');
-      console.log(`${failures.length ? 'FAIL' : 'ok  '} ${name.padEnd(19)} ${r.digest.slice(0, 12)}  ${counts}  ${r.seconds.toFixed(1)} s${r.afterEnd ? `  ${r.afterEnd} after the end` : ''}${failures.length ? `  ${failures.join('; ')}` : ''}`);
+      console.log(`${failures.length ? 'FAIL' : 'ok  '} ${row.padEnd(19)} ${r.digest.slice(0, 12)}  ${counts}  ${r.seconds.toFixed(1)} s${r.afterEnd ? `  ${r.afterEnd} after the end` : ''}${failures.length ? `  ${failures.join('; ')}` : ''}`);
     }
 
     // cancel
@@ -500,9 +517,11 @@ function compare(aPath, bPath) {
   const a = JSON.parse(readFileSync(resolve(aPath), 'utf8'));
   const b = JSON.parse(readFileSync(resolve(bPath), 'utf8'));
   const lines = [];
-  let agree = true;
+  const rows = cases(a.wl || b.wl);
+  let agree = !!a.wl === !!b.wl;
+  if (!agree) lines.push('Different historical and W-L inputs');
   const counts = (m, name) => Object.fromEntries(Object.entries(m ?? {}).filter(([k]) => !(name === 'screening' && k === 'progress')).sort());
-  for (const name of WORKERS) {
+  for (const name of rows) {
     const wa = a.workers[name], wb = b.workers[name];
     if (!wa || !wb) { agree = false; lines.push(`${name}: missing in ${wa ? 'B' : 'A'}`); continue; }
     const sameDigest = wa.digest === wb.digest;
@@ -522,12 +541,13 @@ function compare(aPath, bPath) {
     lines.push(`${name}: DIFFER: digest ${wa.digest.slice(0, 12)} / ${wb.digest.slice(0, 12)}, messages ${JSON.stringify(wa.messages)} / ${JSON.stringify(wb.messages)}${where}`);
   }
   for (const [label, o] of [['A', a], ['B', b]]) {
-    const failed = WORKERS.filter((n) => o.workers[n]?.failures?.length);
-    const passed = o.ok === true && failed.length === 0;
+    const failed = rows.filter((n) => o.workers[n]?.failures?.length
+      || (o.wl && n.startsWith('recheck') && !acceptsWL(n, o.workers[n])));
+    const passed = o.ok === true && failed.length === 0 && (!o.wl || acceptsSnapshots(o.snapshots));
     if (!passed) agree = false;
-    lines.push(`output ${label}: ${passed ? 'passed by itself' : `DID NOT PASS by itself (ok ${o.ok}${failed.length ? `; failures in ${failed.map((n) => `${n}: ${o.workers[n].failures.join('; ')}`).join(' / ')}` : ''})`}`);
+    lines.push(`output ${label}: ${passed ? 'passed by itself' : `DID NOT PASS by itself (ok ${o.ok}${failed.length ? `; failures in ${failed.map((n) => `${n}: ${o.workers[n]?.failures?.join('; ') || 'missing or incorrect W-L pin'}`).join(' / ')}` : ''})`}`);
   }
-  for (const name of WORKERS) {
+  for (const name of rows) {
     const xa = a.workers[name]?.afterEnd, xb = b.workers[name]?.afterEnd;
     if (xa === undefined || xb === undefined || xa !== xb) {
       agree = false;
@@ -552,10 +572,11 @@ function compare(aPath, bPath) {
 
 const args = process.argv.slice(2);
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (args[0] === '--compare' && args.length === 3) process.exit(compare(args[1], args[2]) ? 0 : 1);
+  if (args[0] === '--wl' && args.length === 3) process.exit((await run(args[1], args[2], true)) ? 0 : 1);
+  else if (args[0] === '--compare' && args.length === 3) process.exit(compare(args[1], args[2]) ? 0 : 1);
   else if (args.length === 2 && !args[0].startsWith('--')) process.exit((await run(args[0], args[1])) ? 0 : 1);
   else {
-    console.error('usage: node tests/browser/t1/worker-digests.mjs <dist folder> <out.json>\n       node tests/browser/t1/worker-digests.mjs --compare <a.json> <b.json>');
+    console.error('usage: node tests/browser/t1/worker-digests.mjs [--wl] <dist folder> <out.json>\n       node tests/browser/t1/worker-digests.mjs --compare <a.json> <b.json>');
     process.exit(2);
   }
 }

@@ -154,7 +154,7 @@ describe('a design\'s figures (one number, one way)', () => {
     const v = designValuesNow(napa, { date: DATE, level: 'moderate', measures: ['sat.lifetime'] }, lifetimeNow);
     expect(v.values['sat.lifetime']).toBe(propagate(req.r0, req.v0, jd2(req.jd0), { ...req.options, eop: tableEop }).lifetime! / YEAR);
     expect(v.lifetimeCapped).toBeUndefined();
-  });
+  }, 30_000);
 
   it('say how long a satellite still up at the run\'s end lasts at least, and fly past every bound on it', () => {
     expect(lifetimeHorizon(napa)).toBe(napa.lifeYears + 25);

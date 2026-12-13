@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts';
+import { packEop } from './scripts/pack-eop.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -82,6 +83,18 @@ function solarHistoryPlugin(): Plugin {
   };
 }
 
+function earthOrientationPlugin(): Plugin {
+  const table = join(root, 'public/data/earth-orientation.json');
+  return {
+    name: 'orbitlab-earth-orientation',
+    apply: 'build',
+    enforce: 'post',
+    transform(code, id) {
+      if (resolve(id) === table) return packEop(code);
+    },
+  };
+}
+
 function pwaPlugin(): Plugin {
   let config: ResolvedConfig;
   const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
@@ -136,7 +149,7 @@ function pwaPlugin(): Plugin {
 }
 
 /**
- * The twelve Web Workers share their code (EQ-8, M-PLATFORM-033; plan S20-T1,
+ * The Web Workers share their code (EQ-8, M-PLATFORM-033; plan S20-T1,
  * route 1). Build only: each `new Worker(new URL('./x.worker.ts',
  * import.meta.url), …)` becomes an entry chunk of the main build
  * (`emitFile`), kept at `assets/x.worker-<hash>.js` and started as a module
@@ -156,6 +169,9 @@ function pwaPlugin(): Plugin {
  */
 function sharedWorkersPlugin(): Plugin {
   const re = /new URL\(\s*'(\.\/[\w.-]+\.worker\.ts)'\s*,\s*import\.meta\.url\s*\)/g;
+  // Like worker entries, the on-demand viewer needs its built address before
+  // the first import resolves. It must keep its named exports for retries.
+  const panel = "new URL('./oe2/panel.ts', import.meta.url)";
   const left = /new URL\([^)]*\.worker\.\w/;
   const query = /[?&](?:shared)?worker(?:[&=]|$)/;
   return {
@@ -167,8 +183,12 @@ function sharedWorkersPlugin(): Plugin {
       return null;
     },
     async transform(code, id) {
-      if (!/\.[cm]?[jt]sx?$/.test(id) || !code.includes('.worker.')) return null;
+      if (!/\.[cm]?[jt]sx?$/.test(id) || !(code.includes('.worker.') || code.includes(panel))) return null;
       let out = code;
+      if (code.includes(panel)) {
+        const ref = this.emitFile({ type: 'chunk', id: join(root, 'src/ui/orbit/oe2/panel.ts'), name: 'oe2-panel', preserveSignature: 'strict' });
+        out = out.replace(panel, 'import.meta.ROLLUP_FILE_URL_' + ref);
+      }
       for (const m of [...code.matchAll(re)]) {
         const resolved = await this.resolve(m[1], id);
         if (!resolved) continue;
@@ -190,7 +210,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), earthOrientationPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',

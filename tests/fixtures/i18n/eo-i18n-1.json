@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "fbdc4d4af39ef75f1b2212b75ffff8467bd8a3c9",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the merge base and on the head of PR #304 (W-L). Compared both raw and resolved dumps for en, th and ru. Each language adds 11 keys, changes 5 and removes 4 in build, eq, evt, recheck and tl. Copied the head snapshot.json from tests/probe/eo-i18n-1. The test only reads this fixture."
+    "base": "48dcf3dd94df91bc5b00f2298043b3290836105b",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the merge base and b3040335 of PR #317 (OE-2). English, Thai and Russian each add sky.frames.title, sky.frames.busy and sky.frames.failed. All 5,201 existing entries per language match in order, raw and resolved. Copied the head snapshot.json from tests/probe/eo-i18n-1. See docs/development/reports/3B-OE2.md for the diff."
   },
-  "unionKeys": 5201,
+  "unionKeys": 5204,
   "languages": {
     "en": {
-      "keys": 5201,
-      "ownKeys": 5201,
-      "raw": "3e88f0b1737e676724f1260271126a82b5c1ab824df506de80097bf9ca8869c8",
-      "resolved": "f72372087558d4bf083bce8607a4f8039a79b9a982d24067aa2d9a3999257040"
+      "keys": 5204,
+      "ownKeys": 5204,
+      "raw": "34115cfc96a974d1db728c5a3e5d2bd7f38b944b280e0c9ff1bff09deea6c25a",
+      "resolved": "0b40921e374f87b82d943c70557d31c32d7db983c91aec86c2ae4d0af08a761e"
     },
     "th": {
-      "keys": 5201,
-      "ownKeys": 5201,
-      "raw": "2dcdc477489896c3e346229d1260897bfd4ea5b21b19bf99c38662c1b73acbab",
-      "resolved": "5ad422549de84efaaf63950ff30f268583537e7676a96f40387af5cba6ef11e4"
+      "keys": 5204,
+      "ownKeys": 5204,
+      "raw": "40c70d989885ccca0098a45dd56d0bf627a3bf5777be8b16e3974ad11690e58b",
+      "resolved": "e52209865f80445eb199b94a120d7ac7e2a33b53cb14b26bd72c043dbb18e0fb"
     },
     "ru": {
-      "keys": 5201,
-      "ownKeys": 5201,
-      "raw": "eb03b5c56db0b11396d905946a0595a4c98f3951600c787404135bf4246ebac4",
-      "resolved": "85230f3d1f47b2bc7f005306f9320525cacb3896dead1b9e45651b6f7e40a41e"
+      "keys": 5204,
+      "ownKeys": 5204,
+      "raw": "b6a496f4b7e5ff70e6c5709ad44015de33c989ca057f4589fb6444bebf14ca68",
+      "resolved": "1e60e6dbd2bf54e578e49c1b273b80fd7eb4f645414504723e23cc421481ff4a"
     }
   },
   "segments": {
@@ -94,7 +94,7 @@
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
-    "sky": "b4a91a12e9b1f55b35aabafbe8170402c17d8c895a7e0ebcc5f22e9d0cf9a89f",
+    "sky": "52a10f20d390e116d662a6ed067da9b3ec03988d1070b580b765316fc391d424",
     "skytour": "d849077b11054b11e09d8dd0fa2517775fdb59d9d0b725081542564573e7f37b",
     "snd": "44d17e10b73316a397b82371c75107a08cc4e72231210bb402c0c1fae4969d21",
     "stage": "4ca9b74b53a57bec6a732a5f3264e8f60a5230d40d611f38a4585dc7cade35f4",

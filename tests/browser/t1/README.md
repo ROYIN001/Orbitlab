@@ -14,6 +14,27 @@ Nothing they write is committed; the numbers that matter are below.
 | `bundle-modules.mjs` | the modules of two builds with source maps, and what each worker and the page load at start |
 | `first-load.mjs` | the app's first load three times: time to ready, requests, bytes, console errors; with a URL, also the lifetime worker run from its source |
 
+## After W-L, with committed data (OE-2)
+
+For the comparison against `48dcf3dd`, use Chromium 153 and the same three committed
+snapshots in each build. Both runs and the comparison check their SHA-256 values.
+Use separate output paths to retain both sets of canonical bytes.
+
+```sh
+node tests/browser/t1/worker-digests.mjs --wl <base-dist> <base.json>
+node tests/browser/t1/worker-digests.mjs --wl <candidate-dist> <candidate.json>
+node tests/browser/t1/worker-digests.mjs --compare <base.json> <candidate.json>
+```
+
+This runs the same twelve workers. For recheck it requires **two** exact requests and
+reply digests pinned in `wl-recheck.mjs`, measured on the base before OE-2. The archived
+file yields six differences. The [W-L file](../../fixtures/recheck/results.orbitlab-results.json)
+yields three matches, two borderline cases and one difference. All six verdicts
+must still agree in each, with no fields missing. See the [W-L results](../../../docs/development/reports/W-L-rerecord.md).
+Mixed modes fail comparison. The unflagged historical run below still requires four
+matches and two borderline cases and fails on both post-W-L builds. Pages tests
+the refreshed data separately.
+
 ## How each is run, and what a pass looks like
 
 Builds are made as plan §3 says: a commit's `dist` in its own checkout (`npx vite build`), the

@@ -289,7 +289,7 @@ describe('TORU', () => {
     expect(sim.state.rendezvous?.phase).toBe('retreat');
     fly(sim);
     expect(sim.state.note).toBe('docked');
-  });
+  }, 30_000);
 
   it('is refused outside the approach', () => {
     const sim = new Simulation(mission(), { headless: true });

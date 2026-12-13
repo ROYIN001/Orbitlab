@@ -1089,6 +1089,27 @@ The owner answered “เอาตามที่คุณแนะนำ” to 
 - Keep the signed time and the 1,500 m S2 limit. Keep the earlier passing control, record the miss at the new time, and accept the nine Thai, English and Russian strings in the supplement.
 - Allow 30 s for the two individual unit cases that exceeded 5 s. Let the local browser test server accept a 32 KiB request header block so the app can evaluate the full AF-9 link. Keep all application limits. Authorize **one additional heavy and fleet confirmation** after review, beyond the two W-L dispatches of decision 21.ก. The original review, independent reproduction and merge conditions remain in effect.
 
+### S20 Phase 3B, OE-2 (13 December 2026)
+
+The owner asked to start 3B (“เริ่มงาน 3B ได้เลย”) after the proposal for the
+first tool, the two recheck files and one new heavy and fleet run together for
+OE-2. This applies to the Engineer view in Orbit → Sky in Thai, English and
+Russian. Later tools still need their own screen and wording review. See the
+[OE-2 report](development/reports/3B-OE2.md).
+
+| Question | Owner's answer | Application |
+|---|---|---|
+| D-38, lossless Earth orientation packing and moving 3 kB to the new worker | อนุมัติย่อตารางและแบ่ง 3 kB ตามที่เสนอ (แนะนำ) | Only in the generated JS. Keep the public data and overall limits. Other chunks go from 2,415 to 2,412 kB. |
+| Independent review of the code, results and size for each PR in 3B | ให้เอเจนต์อิสระตรวจแต่ละ PR ใน 3B (แนะนำ) | Apply the merge conditions above to each PR. |
+
+### OE-2 CI timing, 14 December 2026
+
+After two attempts of [CI 49162717968](https://github.com/ROYIN001/Orbitlab/actions/runs/49162717968),
+the owner answered “อนุมัติปรับเวลาเฉพาะ 5 ข้อ แล้วตรวจซ้ำและรวมเมื่อผ่านครบ (แนะนำ)”.
+Allow 30 seconds for the three named 5-second cases and 120 seconds for
+Starshine 3 and ANDE-2 Castor. Keep all numerical checks and require fresh
+CI and independent review. See the [five measurements](development/reports/3B-OE2.md#five-test-timeouts).
+
 ## Follow-through at GK1 (S08 §08.6)
 
 Checked at GK1 on `7263004`, the candidate from 2026-10-26 until 2026-10-29 (Pages [40385448079](https://github.com/ROYIN001/Orbitlab/actions/runs/40385448079), published 2026-10-26T19:41:58Z). On 2026-10-29 the owner made `1842a86` (main after #185) the candidate ("Decided 2026-10-29" above); none of #185's four files (`src/physics/frame.ts`, `tests/debris-replay.test.ts`, `docs/development/reports/replay-debris-arc.md`, `changes/claude-gifted-gauss-ojjpaj.md`) is among those this table checks, and the check was not redone on `1842a86`. The full table, 119 rows from 2026-10-06 to 2026-10-26, is in [GK1-followthrough.md](development/reports/GK1-followthrough.md). Only the rows whose status is not "decided" are listed here, with a check that can be re-run and the question that goes to the owner (draft S08 §08.6 item 2: do the work as decided, or change the decision with a new row). Statuses are those of draft S08 §08.1 item 4 (the plan branch at `c2af8ae`). Old rows are not edited. `:n` is a line of this file as at `5092ac9` (records PR 8, #181), the same as at `7263004` up to `:363`; `PROGRESS.md:n` is at `7263004`. S1–S12 in the last column are owner questions at the GK1 sign-off, not plan sections; all twelve are listed, with their options and the recommendation, in [kpi-GK1.md](development/reports/kpi-GK1.md), "Questions for the owner". The rows before 2026-10-06 (D-1…D-28, the 2026-10-05 sheets and the seven historical cases of draft S08 §08.6 item 3) were checked only in part; the full check is proposed for lane I in K2, no later than the GK2 record (a variance for GK1 in PROGRESS). Nothing here is decided for the owner, and no GK1 sign-off is recorded. The owner's answers of 2026-10-28 to the questions in the last column, to the re-plan, and to K2's plan sections and authorization are in "Decided 2026-10-28 (the GK1 sign-off questions …)" above; the table is as checked at GK1 and is not edited for them. (2026-11-04: three rows carry dated notes from the re-check after the merges of 2026-11-04 and the owner's answers in the K2 session's chat; the paragraph "New deviated rows in K1" below the table says which. The row for HU-6 and P3 has a second note, from the records PR after #205.) (2026-11-05: the row for M-PLAN-026 has a second note too, from the records PR after #207, on the owner's answer of 14:33:34Z on GK item 1.) (2026-11-25: five rows carry a dated note in their last cell from the re-check of the records PR of 2026-11-25, on the owner's answers of that day; the paragraph "New deviated rows in K1" below says which.)
