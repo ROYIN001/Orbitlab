@@ -4475,3 +4475,11 @@ The [owner's answers](../../DECISIONS.md) cover the measurements, replacements, 
 The local default run started while the proposal was still being developed. It passed 11,490 of 11,492 checks in that intermediate state. It caught the revision-1 scoring change and the lesson pack digest mismatch. After those fixes the two affected files passed all 19 checks in a targeted run. The signed tree still needs CI.
 
 The [numerical investigation](W-L-engine-comparison.md) isolates the effect of the engines' mathematical operations on the two largest differences. Both historical limits are exceeded. The owner directed a stop before confirmation. The confirming run, the independent headline count and release checks remain outstanding. No exception to either limit has been granted.
+
+### Correction after the stop
+
+The owner's follow-up requested correction and closure of 2B. Two reviewers checked the change from `a826d21a` through `2382d3b0`, including the [arithmetic](W-L-engine-comparison.md), unchanged signed references, scoped caches and production worker check. The original maximum differences are now zero for both time and Δv in the two measured datasets. The normal simulator uses its host functions. Only the synchronous recheck of a flight selects the portable operations. A separate copy with that selection removed failed the integration check as intended. All three scope checks pass with the selection present.
+
+The TypeScript port follows the V8 implementation used by Node 22.23.3, split into the angle reduction and kernels, inverse and logarithmic functions, and power commits. [NOTICE](../../../NOTICE.md) and the shipped permission notice identify the sources and terms. Frozen outputs from the reference runtime cover signed zeros, small and large arguments and special values. The underlying application still has the same dependencies.
+
+The Vite build stores daily F10.7 observations as four digits of tenths when every value can be recovered exactly, saving 35,018 bytes. Both representations of the solar series give identical binary64 values at 53,132 positions across both arrays. The [Phase 2 report](S20-gate-phase-2.md) gives the measured total sizes and the D-64 identifier. The scope of the comparison remains the six T02 records. The tools held by the owner remain hidden.

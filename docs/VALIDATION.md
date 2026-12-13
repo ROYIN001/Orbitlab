@@ -4740,7 +4740,14 @@ historical maxima to their published precision on the old source with Chromium 1
 W-L exceeds both limits even with that browser. Browser distributions with the same
 version number also differ. In the two affected W-L records the discrepancies in time
 and Δv vanish when an isolated diagnostic substitutes Node's result for a mathematical
-operation only on identical operands. The table above reports native results.
+operation only on identical operands. The table above reports native results before the fix.
+
+The owner's follow-up requested correction and closure of 2B. The two measured
+flight differences are now **0 s and 0 m/s** on each dataset with Node 22.23.3 and
+Debian Chromium 154.0.8037.57. The [T02 check](../tests/fixtures/astro/evidence/wl-compare/README.md)
+now enforces both raw limits and the S07 relative design limit of 5.4e-15.
+The largest relative design difference was 2.9084e-15 on refreshed data.
+The signed fixtures and every grade threshold are unchanged.
 
 - **A cross-engine bug found in review, fixed.** Re-checked in Chromium, a two-day flight to GEO
   recorded in Node was graded one 30 s step late and still said "match": Chromium's clock reached
@@ -5092,7 +5099,7 @@ simulator. Only comparison against external evidence tests agreement with observ
 On 13 December 2026 the owner signed the [table](development/reports/W-L-rerecord.md)
 and requested a stop before confirmation. The [Node and Chromium comparison](development/reports/W-L-engine-comparison.md)
 exceeded both limits in S20-WL Task 4 item 3. The per-field checks passed on all six records.
-The confirming run and independent verification of the headline counts are pending.
+After correction the original limits pass on both datasets. See [PR #304](https://github.com/ROYIN001/Orbitlab/pull/304) for the confirming run and independent count.
 
 - Lesson 1.4 retains its 17,500 kg payload minimum and 150 m/s reserve. The worked 17.5 t
   flight leaves 230.718 m/s. At 18 t it leaves 148.580 m/s and misses the reserve.
