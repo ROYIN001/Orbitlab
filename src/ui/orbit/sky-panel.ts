@@ -61,10 +61,15 @@ import { CASE_FOCUS, caseAnswersShown, caseStudyErrorShown, type CaseLessonState
 import { answerKeyHtml, worksheetsHtml } from '../../worksheets/html';
 import { downloadBlob } from '../download';
 import { loadSolarDaily, measuredActivity } from '../../orbit/solar-activity';
-import { setEarthOrientation } from '../../orbit/earth-orientation';
+import { Modal } from '../dialogs';
+import { lazyChunk } from '../../lazy-chunk';
+import { eopAt } from '../../astro/base/time';
+import { earthOrientation, setEarthOrientation } from '../../orbit/earth-orientation';
 import { CZ5B_STAGES } from '../../data/cz5b';
 import type { SpaceWeather } from '../../provider/space-weather';
 import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } from '../result-slot';
+
+const loadFrames = lazyChunk(() => import('./oe2/panel'));
 
 export interface SkyHost {
   level(): AppLevel;
@@ -218,6 +223,7 @@ export class RealSky {
       async (set) => {
         const orientation = await eop;
         if (!this.loads.isLatest(token)) return;
+        this.closeFrames();
         setEarthOrientation(orientation);
         this.status = { state: 'ready', set }; this.bySource.clear(); this.stale = true; this.lastGood = null; this.host.refresh(); settled();
       },
@@ -304,6 +310,7 @@ export class RealSky {
    * to (A14). The results found stay, marked stale once the new data differ.
    */
   reset(): void {
+    this.closeFrames();
     this.loads.next();
     this.status = { state: 'idle' };
     this.bySource.clear();
@@ -347,6 +354,7 @@ export class RealSky {
   }
 
   private select(key: string | null): void {
+    this.closeFrames();
     this.selectedKey = key;
     this.lastGood = null;
     for (const b of this.list?.querySelectorAll<HTMLButtonElement>('button[data-key]') ?? []) b.setAttribute('aria-pressed', String(b.dataset.key === key));
@@ -357,6 +365,7 @@ export class RealSky {
   private list: HTMLElement | null = null;
 
   private setSource(source: SkySourceId): void {
+    this.closeFrames();
     this.source = source;
     this.query = '';
     const first = this.objects()[0];
@@ -622,6 +631,73 @@ export class RealSky {
     this.setSource('imported');
   }
 
+  // The facts subtree is rebuilt while the Sky clock runs. Keep the dialog outside it.
+  private viewer?: { dialog: HTMLDialogElement; cancel: AbortController };
+  private skyTitle?: HTMLElement;
+  private framesButton?: HTMLButtonElement;
+
+  closeFrames(): void {
+    this.viewer?.cancel.abort();
+    this.viewer?.dialog.close();
+  }
+
+  private showFrames(o: SkyObject): void {
+    this.closeFrames();
+    const dialog = el('dialog', 'dialog oe2');
+    const modal = new Modal(dialog);
+    const cancel = new AbortController();
+    this.viewer = { dialog, cancel };
+    const title = t('sky.frames.title');
+    dialog.setAttribute('aria-label', title);
+    document.body.append(dialog);
+    modal.open();
+    const body = dialog.querySelector<HTMLElement>('.dialog-body')!;
+    const capture = () => {
+      const jd = this.jd, state = skyState(o, jd);
+      const age = elementAge(o.el, jd) * 86400;
+      const tag = this.dataTag(this.source);
+      const bundled = tag.from === 'snapshot' || this.dataset?.partial?.parts.includes(this.source);
+      const origin = tag.from === 'file' ? dataText(tag) + ' #' + tag.fetched
+        : bundled ? t('data.from.snapshot') : [this.dataset?.source.name, tag.fetched || tag.asOf].join(' ');
+      const epoch = dateOf(o.el.jdEpoch + o.el.jdEpochFrac).toISOString();
+      return {
+        jd, name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',
+        source: origin + ' · ' + t('sky.f.epoch') + ' ' + epoch,
+        age: age < 0 ? t('sky.ageBefore', { age: span(-age) }) : span(age),
+        teme: state.error ? null : { r: state.r, v: state.v },
+        eop: eopAt(earthOrientation(), { a: jd, b: 0 }),
+      };
+    };
+    const first = capture();
+    const status = el('p');
+    status.setAttribute('role', 'status');
+    body.replaceChildren(el('h2', '', title), status);
+    let timer: ReturnType<typeof setTimeout>;
+    dialog.addEventListener('close', () => {
+      cancel.abort();
+      clearTimeout(timer);
+      dialog.remove();
+      if (this.viewer?.dialog === dialog) {
+        this.viewer = undefined;
+        (this.framesButton?.isConnected ? this.framesButton : this.skyTitle)?.focus();
+      }
+    }, { once: true });
+    const load = async () => {
+      if (status.contains(document.activeElement)) dialog.querySelector('button')?.focus();
+      status.textContent = t('sky.frames.busy');
+      try {
+        const panel = await Promise.race([
+          loadFrames(),
+          new Promise<never>((_, reject) => { timer = setTimeout(reject, 30_000); }),
+        ]);
+        if (dialog.open) panel.mount(body, first, capture, cancel.signal);
+      } catch {
+        if (dialog.open) status.replaceChildren(t('sky.frames.failed') + ' ', button('watch-btn', t('sky.retry'), load));
+      } finally { clearTimeout(timer); }
+    };
+    void load();
+  }
+
   /** The right panel: the picked satellite, what its element set says, and where the data are from. */
   facts(): HTMLElement {
     const box = el('div', 'pg-sky-facts');
@@ -636,7 +712,9 @@ export class RealSky {
       if (set.partial) box.append(el('p', 'pg-note warn', t('data.partial', { parts: set.partial.parts.map((id) => t(SOURCE_KEY[id as SkySourceId])).join(', '), reason: set.partial.reason })));
     }
     const o = this.selected;
-    box.append(el('h2', 'pg-facts-title', o ? (o.el.name ?? t('sky.unnamed')) : t('sky.facts')));
+    this.skyTitle = el('h2', 'pg-facts-title', o ? (o.el.name ?? t('sky.unnamed')) : t('sky.facts'));
+    this.skyTitle.tabIndex = -1;
+    box.append(this.skyTitle);
     if (!o) { box.append(el('p', 'pg-note', t('sky.pick'))); return box; }
 
     const engineer = this.host.level() === 'engineer';
@@ -676,6 +754,11 @@ export class RealSky {
       this.live.teme = row(t('sky.f.teme'), '');
     }
     box.append(dl);
+    if (engineer) {
+      this.framesButton = button('watch-btn pg-frames', t('sky.frames.title'), () => this.showFrames(o));
+      this.framesButton.setAttribute('aria-haspopup', 'dialog');
+      box.append(this.framesButton);
+    }
     box.append(this.uncertaintyBlock(o));
     if (now.error === 0) box.append(this.approachesBlock(o));
     // M03: a low orbit's re-entry
@@ -1464,6 +1547,7 @@ export class RealSky {
 
   /** The Watch tour (src/orbit/sky-tour.ts): a group on screen and, in it, a satellite by its catalogue number. */
   showForTour(source: SkySourceId, satnum?: number): void {
+    this.closeFrames();
     this.load();
     this.source = source;
     this.query = '';

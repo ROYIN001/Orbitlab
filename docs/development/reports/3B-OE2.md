@@ -1,0 +1,64 @@
+# S20 Phase 3B • OE-2 in Orbit → Sky
+
+**Authorization, 13 December 2026** — “เริ่มงาน 3B ได้เลย”. The first
+[3B tool](../plan/S20-phase3.md#3b-the-tools-on-the-page) follows the
+three-language Sky proposal. [Owner decisions](../../DECISIONS.md#s20-phase-3b-oe-2-13-december-2026)
+also cover D-38 and independent review for each PR.
+
+## What learners see
+
+At Engineer level, open the viewer beside the selected object's TEME data.
+The viewer freezes one Sky reading, including the element epoch, age, source,
+time and Earth orientation quality. Switching frames changes the position
+and velocity table. The WGS 84 point and all four clocks stay fixed until
+the learner requests a fresh reading. Closing the dialog cancels the job.
+
+The input comes from Sky's existing SGP4 or SDP4 result at its full Julian
+date. The 3A functions supply GCRF, EME2000, TEME, ITRF and the geodetic
+coordinates, with UTC, UT1, TAI and TT. Clock digits are for comparing scales.
+The view adds no propagation or grading rule. No source data, default
+calculations, saved work, lessons, answer keys or reference fixtures change.
+
+## Size and review
+
+The owner answered “อนุมัติย่อตารางและแบ่ง 3 kB ตามที่เสนอ (แนะนำ)”.
+D-38 transfers 3 kB from other chunks to the Orbit tools worker. Its proposed
+2,702 bytes became 2,690 bytes after review. The build stores integer
+differences for three daily columns in the compiled Earth orientation module.
+Each value must round-trip exactly. Unsupported precision or format keeps the
+original module. The public JSON is unchanged.
+
+| Vite build with committed data, decimal kB | 48dcf3dd | OE-2 | Limit after |
+|---|---:|---:|---:|
+| Initial JS and CSS | 3,949.2 | 3,912.2 | No increase |
+| Initial gzip | 1,219.6 | 1,209.4 | |
+| Initial Brotli | 1,002.1 | 998.5 | |
+| Orbit tools worker | — | 2.690 | 3 |
+| Other chunks | 2,385.4 | 2,358.9 | 2,412 |
+| Precached code | 11,333.0 | 11,312.2 | 11,362 |
+| Entire precache | 12,451.8 | 12,431.0 | 12,706 |
+
+**D-25 scope.** The 460 changed lines under `src` include 139 lines of
+strings and CSS. The packing and Vite plugin take another 50 lines. Keeping
+these together lets the journey exercise the dialog, source capture and worker
+as shipped, and lets reviewers check the first-load reduction and numerical
+identity against the same base.
+
+## Checks
+
+- The unit checks exercise the existing 3A reference bounds and the exact
+  digits displayed from 3A. In the example, Orekit and IAU 2000B round the
+  ITRF Z coordinate to different last digits (−106.0935 and −106.0934 km).
+  The view displays the 3A result. No scientific threshold changes.
+- The browser journey uses English at 1,024 px, Thai at 1,280 px and Russian
+  offline at 320 px. It checks the four frames with one conversion, frozen
+  time and point, refresh with the selected frame, keyboard focus, closing
+  and horizontal fit. Worker tests cover abort, bad replies and failed loads.
+- [T-1 with W-L data](../../../tests/browser/t1/README.md#after-w-l-with-committed-data-oe-2)
+  compares both builds on three pinned snapshots. The original historical
+  condition fails on the 2B base because the archived file now gives six
+  differences. The separate W-L comparison also checks the current file.
+  It requires both complete replies and all original verdicts.
+- Evidence for the exact PR revision belongs with the PR checks, including
+  the new D-64 hash and the combined heavy and fleet run. Published builds
+  use refreshed data and are checked separately by Pages.

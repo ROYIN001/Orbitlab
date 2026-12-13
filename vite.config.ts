@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts';
+import { packEop } from './scripts/pack-eop.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -78,6 +79,18 @@ function solarHistoryPlugin(): Plugin {
       }
       const packed = `"${digits.join('')}".match(/.{4}/g).map(s => Number(s) / 10)`;
       return code.replace(field[0], `export const f107 = ${packed};`);
+    },
+  };
+}
+
+function earthOrientationPlugin(): Plugin {
+  const table = join(root, 'public/data/earth-orientation.json');
+  return {
+    name: 'orbitlab-earth-orientation',
+    apply: 'build',
+    enforce: 'post',
+    transform(code, id) {
+      if (resolve(id) === table) return packEop(code);
     },
   };
 }
@@ -190,7 +203,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), earthOrientationPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',

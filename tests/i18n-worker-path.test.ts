@@ -184,7 +184,7 @@ describe('EQ-6 step 1: the workers stay on static dictionaries', () => {
   const entries = workerEntries();
   const graphs = new Map(entries.map((e) => [e, graph(e)]));
 
-  it('finds the twelve workers, every one in the new Worker(new URL(<literal>, import.meta.url)) form', () => {
+  it('finds the thirteen workers, every one in the new Worker(new URL(<literal>, import.meta.url)) form', () => {
     const other = SOURCES.flatMap((f) => (parse(f).workers.some((u) => u === null) ? [rel(f)] : []));
     // a `?worker` URL in a static import, an `import()` or a glob pattern would build a worker this walk does not see
     const workerUrls = SOURCES.flatMap((f) => {
@@ -192,7 +192,7 @@ describe('EQ-6 step 1: the workers stay on static dictionaries', () => {
       return [...p.imports, ...p.dynamic.map((d) => d.text)].filter((s) => /\?(shared)?worker\b/.test(s)).map((s) => `${rel(f)}: ${s}`);
     });
     expect({ other, workerUrls }).toEqual({ other: [], workerUrls: [] });
-    expect(entries).toHaveLength(12);
+    expect(entries).toHaveLength(13);
   });
 
   it.each(entries.map((e) => [rel(e), e]))('%s: no dynamic import in its graph but the two JSON loads', (_name, entry) => {
