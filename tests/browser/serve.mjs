@@ -56,7 +56,10 @@ export async function serve({ root = 'dist', base = BASE_PATH, port = 0, host = 
   const dir = resolve(root);
   const overrides = new Map();
   if (!(await fileAt(join(dir, 'index.html')))) throw new Error(`no build at ${dir} (run npm run build first)`);
-  const server = createServer(async (req, res) => {
+  // Node counts the URL towards its default 16 KiB header limit. On a cold
+  // load, AF-9's 16,001-character parameter plus ordinary Chromium headers
+  // must reach index.html for the app to reject the oversized link.
+  const server = createServer({ maxHeaderSize: 32 * 1024 }, async (req, res) => {
     const send = (status, body, headers = {}) => {
       res.writeHead(status, { 'Cache-Control': 'no-cache', ...headers });
       res.end(req.method === 'HEAD' ? undefined : body);

@@ -20,6 +20,10 @@
  * the star tracker gives 1 184 m, plus 25 % 1 480 m, rounded up to 1 500 m;
  * 3 357 m as set, 360 m with a navigation-grade unit alone, 13 018 m with a
  * MEMS unit and the star tracker, 3.1 m with GNSS.
+ *
+ * W-L changed the launch window (docs/development/reports/W-L-rerecord.md).
+ * The same star-tracker answer passes at the 8669c5ce window and exceeds the
+ * unchanged peak limit at the d7f6feb0 window. Both flights are graded below.
  */
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../../src/physics/simulation';
@@ -61,13 +65,26 @@ describe('pack ru-24-05-06, the six-DOF lessons', () => {
     expect(gradeLesson(l, sim, { ...read, wc: read.wc * 1.5 }).verdict).toBe('fail');
   });
 
-  it('S2 inertial navigation without GNSS: as set the error passes 1 500 m; the star tracker, or a navigation-grade unit, keeps it inside; MEMS with the star tracker does not', { timeout: 1_800_000 }, () => {
+  it('S2 inertial navigation without GNSS exceeds 1 500 m with the star tracker in the signed pack and passes with the previous pack time', { timeout: 1_800_000 }, () => {
     const l = lesson('ru-bins-astro');
+    expect(l.mission.mission).toMatchObject({ launchTime: '2026-09-15T23:56:19.797Z', dynamics: { seed: 20260919 } });
+    expect(l.criteria.find((c) => c.id === 'error')).toMatchObject({ measure: 'nav.positionError', max: 1500 });
     const asSet = fly(l);
     expect(gradeLesson(l, asSet).verdict, why(l, asSet)).toBe('fail');
     expect(MEASURES['nav.positionError'].read(asSet)!).toBeGreaterThan(1500);
     const star = fly(l, navigation({ starTracker: true }));
-    expect(gradeLesson(l, star).verdict, why(l, star)).toBe('pass');
+    const grade = gradeLesson(l, star);
+    expect(grade, why(l, star)).toMatchObject({
+      final: true, verdict: 'fail', lockBroken: [],
+      criteria: [
+        { id: 'gnss', state: 'pass' },
+        { id: 'error', state: 'fail' },
+        { id: 'flying', state: 'pass' },
+      ],
+    });
+    const peak = grade.criteria.find((c) => c.id === 'error')!.value;
+    expect(peak).toBeGreaterThan(1500);
+    expect(peak).toBeCloseTo(1557.6395918054277, 2);
     const navGrade = fly(l, navigation({ grade: 'navigation' }));
     expect(gradeLesson(l, navGrade).verdict, why(l, navGrade)).toBe('pass');
     const mems = fly(l, navigation({ grade: 'mems', starTracker: true }));
@@ -75,6 +92,14 @@ describe('pack ru-24-05-06, the six-DOF lessons', () => {
     // GNSS back on breaks the lesson's own rule, whatever the error
     const gnss = fly(l, navigation({ gnss: true }));
     expect(gradeLesson(l, gnss).criteria.find((c) => c.id === 'gnss')!.state).toBe('fail');
+
+    // Launch time is locked. Recreate the 8669c5ce lesson document for both flight and grading.
+    const earlier = structuredClone(l);
+    earlier.mission.mission.launchTime = '2026-09-15T23:58:27.984Z';
+    const priorStar = fly(earlier, navigation({ starTracker: true }));
+    const priorGrade = gradeLesson(earlier, priorStar);
+    expect(priorGrade.verdict, why(earlier, priorStar)).toBe('pass');
+    expect(priorGrade.criteria.find((c) => c.id === 'error')!.value).toBeCloseTo(1408.1207857190814, 2);
   });
 
   it('S3 a stuck rate gyro: with the FDIR on unit 1 is isolated and the uncrewed Soyuz reaches orbit; as set the vehicle breaks up and the lesson fails', { timeout: 900_000 }, () => {

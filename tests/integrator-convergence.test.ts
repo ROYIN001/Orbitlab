@@ -178,5 +178,7 @@ describe('integrator against exact solutions', () => {
         expect(p24, `T+${until} s, k = 2 to 4 against k = 1 to 2, position`).toBeLessThan(p12);
       }
     }
-  });
+    // These 12 flights exceeded Vitest's 5 s default on CI. Confirmation took 6.417 s
+    // and the earlier run with the old assertion took 7.631 s. Allow 30 s as in astro-wl-ltan.
+  }, 30_000);
 });

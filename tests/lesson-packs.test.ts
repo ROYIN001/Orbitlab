@@ -453,5 +453,7 @@ describe('each worked solution, graded as late as a warped page may grade it', (
       const sim = fly(l, edit);
       expect(lateVerdicts(l, sim, answers(sim), lags), id).toEqual(pass(lags));
     }
-  });
+    // Grading four flights at 11 times each took 6.342 s on CI, over Vitest's 5 s default.
+    // Allow 30 s for this case as in astro-wl-ltan.
+  }, 30_000);
 });
