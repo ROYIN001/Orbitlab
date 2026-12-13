@@ -1,6 +1,6 @@
 // Optional W-L numerical comparison. Run from the repository root.
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { build, createServer } from 'vite';
@@ -41,18 +41,46 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || 
 let web;
 try {
   const page = await browser.newPage({ serviceWorkers: 'block' });
-  await page.route('**/*', r => r.request().url() === 'https://engine.test/'
-    ? r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }) : r.abort());
+  const worker = process.argv.includes('--worker');
+  const assets = worker ? readdirSync('dist/assets') : [];
+  await page.context().route('**/*', r => {
+    const url = new URL(r.request().url());
+    if (url.origin !== 'https://engine.test') return r.abort();
+    if (url.pathname === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+    const asset = url.pathname.slice(8);
+    if (!url.pathname.startsWith('/assets/') || !assets.includes(asset) || !asset.endsWith('.js')) return r.abort();
+    return r.fulfill({ contentType: 'text/javascript', path: 'dist/assets/' + asset });
+  });
   await page.goto('https://engine.test/');
   await page.addScriptTag({ content: built[0].output.find(x => x.type === 'chunk').code });
   web = JSON.parse(await page.evaluate(args => globalThis.Engine.measure(args), input));
+  if (worker) {
+    const workers = assets.filter(f => /^recheck\.worker-[\w-]+\.js$/.test(f));
+    assert.equal(workers.length, 1, 'Build the current source and snapshots before --worker');
+    const actual = await page.evaluate(({ url, input }) => new Promise((resolve, reject) => {
+      const job = new Worker(url, { type: 'module' });
+      job.onerror = e => reject(new Error(e.message));
+      job.onmessage = ({ data }) => {
+        if (data.type === 'error') reject(new Error(data.message));
+        if (data.type === 'result') {
+          job.terminate();
+          resolve(data.result);
+        }
+      };
+      job.postMessage(globalThis.Engine.prepare(input));
+    }), { url: '/assets/' + workers[0], input });
+    assert.deepEqual(actual.files, web.files);
+    assert.deepEqual(actual.records, web.records);
+    assert.equal(actual.stopped, false);
+    console.log('Production worker matches all records', actual.app);
+  }
   console.log('Node', process.version, 'Chromium', browser.version(), web.counts);
 } finally { await browser.close(); }
 
 for (const k of ['files', 'counts', 'stopped']) assert.deepEqual(web[k], node[k], k);
 assert.deepEqual(web.data, data);
 assert.equal(web.records.length, node.records.length);
-const max = {};
+const max = { designRelative: 0 };
 let fields = 0, criteria = 0;
 function compare(key, x, y) {
   if (x == null || y == null) return assert.equal(x, y, key);
@@ -81,5 +109,8 @@ for (const [i, a] of node.records.entries()) {
 }
 assert.deepEqual([criteria, fields], [20, 27]);
 console.log('Per-field checks passed', { criteria, fields, max });
-for (const [key, limit] of Object.entries({ flownTo: 1.4e-12, dvLeft: 1.4e-11 }))
+for (const [key, limit] of Object.entries({ flownTo: 1.4e-12, dvLeft: 1.4e-11 })) {
   console.log('S20-WL Task 4', key, max[key], max[key] <= limit ? 'within' : 'EXCEEDS', limit);
+  assert.ok(max[key] <= limit, key + ' exceeded S20-WL Task 4');
+}
+assert.ok(max.designRelative <= 5.4e-15, 'Design comparison exceeded S07 EO-XENG-1');

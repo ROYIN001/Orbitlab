@@ -6,14 +6,14 @@ From the repository root with the project's locked dependencies installed, run
 node tests/fixtures/astro/evidence/wl-compare/compare.mjs
 ```
 
-Use an installed Playwright Chromium or point the `CHROMIUM` environment variable to a local Chromium executable. The 13 December 2026 run used Node 22.23.3, Vite 8.3.0, Playwright 1.63.0 and Chromium 154.0.8037.57. The test reads local files. It serves no site and uses a blank document with requests intercepted. The teaching tools remain held. This covers three point-mass records and three design records, leaving the page, its worker and six-DOF outside this measurement.
+Use an installed Playwright Chromium or point the `CHROMIUM` environment variable to a local Chromium executable. The 13 December 2026 run used Node 22.23.3, Vite 8.3.0, Playwright 1.63.0 and Chromium 154.0.8037.57. The test reads local files. It serves no site and uses a blank document with requests intercepted. The teaching tools remain held. This covers three point-mass records and three design records, leaving the page and six-DOF outside this measurement. Add `--worker` after building the same revision and snapshots with `npm run build` to check the production module worker in `dist/assets` as well. Every returned worker record must equal the direct browser calculation.
 
-The Node side calls `check_results` on the results and scenario in `tests/fixtures/recheck/`. Chromium calls the underlying `checkResults` function. Both read the same data. The script verifies the student file checksum, counts, steps, statuses, verdicts and the per-field tolerances from `tests/recheck.test.ts`. After those checks pass, read both final lines separately. They report the comparison against the historical figures in S20-WL Task 4 item 3. **Both lines said `EXCEEDS` on both datasets.** A zero exit status establishes only the per-field checks and matching records.
+The Node side calls `check_results` on the results and scenario in `tests/fixtures/recheck/`. Chromium calls the underlying `checkResults` function. Both read the same data. The script verifies the student file checksum, counts, steps, statuses, verdicts and the per-field tolerances from `tests/recheck.test.ts`. It also fails if either raw difference exceeds S20-WL Task 4 item 3 (1.4e-12 s and 1.4e-11 m/s), or if a relative design difference exceeds 5.4e-15 (S07 EO-XENG-1). The previous [investigation](../../../../../docs/development/reports/W-L-engine-comparison.md) preserves the measurements made before the fix.
 
 | Inputs | Match / borderline / differs / cannot refly | Maximum time difference (s) | Maximum Δv difference (m/s) |
 |---|---|---:|---:|
-| Committed | 3 / 2 / 1 / 0 | 6.594e-11 | 3.616e-10 |
-| Refreshed | 2 / 1 / 3 / 0 | 4.638e-11 | 1.766e-10 |
+| Committed | 3 / 2 / 1 / 0 | 0 | 0 |
+| Refreshed | 2 / 1 / 3 / 0 | 0 | 0 |
 
 ## Inputs
 
