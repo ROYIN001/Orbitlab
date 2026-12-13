@@ -17,7 +17,7 @@ The input comes from Sky's existing SGP4 or SDP4 result at its full Julian
 date. The 3A functions supply GCRF, EME2000, TEME, ITRF and the geodetic
 coordinates, with UTC, UT1, TAI and TT. Clock digits are for comparing scales.
 The view adds no propagation or grading rule. No source data, default
-calculations, saved work, lessons, answer keys or reference fixtures change.
+calculations, saved work, lessons, answer keys or scientific reference fixtures change.
 
 ## Size and review
 
@@ -68,3 +68,52 @@ identity against the same base.
 - Evidence for the exact PR revision belongs with the PR checks, including
   the new D-64 hash and the combined heavy and fleet run. Published builds
   use refreshed data and are checked separately by Pages.
+
+
+## EO-I18N-1 • PR #317
+
+CI [49160079112](https://github.com/ROYIN001/Orbitlab/actions/runs/49160079112)
+caught the omitted translation snapshot. The test ran with
+`VITE_ORBITLAB_I18N_DUMP=1` on both revisions below. Removing the three
+additions from each of the six dumps gives the original 5,201 entries in
+the original order, byte for byte. Only the Sky segment digest changed.
+The fixture takes the new 5,204-key snapshot. The test is unchanged.
+
+```diff
+--- 48dcf3dd/en.raw.jsonl
++++ b3040335/en.raw.jsonl
+@@ -1794,0 +1795,3 @@
++["sky.frames.title","Reference frames and time"]
++["sky.frames.busy","Converting coordinates and time…"]
++["sky.frames.failed","Unable to convert coordinates and time."]
+--- 48dcf3dd/en.resolved.jsonl
++++ b3040335/en.resolved.jsonl
+@@ -4017,0 +4018,3 @@
++["sky.frames.busy","Converting coordinates and time…"]
++["sky.frames.failed","Unable to convert coordinates and time."]
++["sky.frames.title","Reference frames and time"]
+--- 48dcf3dd/th.raw.jsonl
++++ b3040335/th.raw.jsonl
+@@ -1794,0 +1795,3 @@
++["sky.frames.title","กรอบอ้างอิงและเวลา"]
++["sky.frames.busy","กำลังแปลงพิกัดและเวลา…"]
++["sky.frames.failed","แปลงพิกัดและเวลาไม่ได้"]
+--- 48dcf3dd/th.resolved.jsonl
++++ b3040335/th.resolved.jsonl
+@@ -4017,0 +4018,3 @@
++["sky.frames.busy","กำลังแปลงพิกัดและเวลา…"]
++["sky.frames.failed","แปลงพิกัดและเวลาไม่ได้"]
++["sky.frames.title","กรอบอ้างอิงและเวลา"]
+--- 48dcf3dd/ru.raw.jsonl
++++ b3040335/ru.raw.jsonl
+@@ -1794,0 +1795,3 @@
++["sky.frames.title","Системы отсчёта и время"]
++["sky.frames.busy","Пересчёт координат и времени…"]
++["sky.frames.failed","Не удалось пересчитать координаты и время."]
+--- 48dcf3dd/ru.resolved.jsonl
++++ b3040335/ru.resolved.jsonl
+@@ -4017,0 +4018,3 @@
++["sky.frames.busy","Пересчёт координат и времени…"]
++["sky.frames.failed","Не удалось пересчитать координаты и время."]
++["sky.frames.title","Системы отсчёта и время"]
+```
