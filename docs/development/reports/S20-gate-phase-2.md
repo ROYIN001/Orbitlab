@@ -1,13 +1,13 @@
 # S20 Phase 2 — Orbit and Launch on the shared physics base
 
-**Draft for the Phase 2 gate, 13 December 2026.** [S20 §6](../plan/S20-physics-foundation.md) calls for the changes a user can see, the evidence for each model's class, the gaps and the decisions waiting. This follows the [Phase 0 and 1 report](S20-gate-phase-0-1.md). The two switches are at different stages. This draft records the measurements for [W-L, PR #304](https://github.com/ROYIN001/Orbitlab/pull/304) while its [before-and-after table](W-L-rerecord.md) is under review.
+**Draft for the Phase 2 gate, 13 December 2026.** [S20 §6](../plan/S20-physics-foundation.md) calls for the changes a user can see, the evidence for each model's class, the gaps and the decisions waiting. This follows the [Phase 0 and 1 report](S20-gate-phase-0-1.md). The two switches are at different stages. This draft records the measurements for [W-L, PR #304](https://github.com/ROYIN001/Orbitlab/pull/304) after the owner signed its [before-and-after table](W-L-rerecord.md) and asked to stop before confirmation.
 
 ## สรุปสำหรับเจ้าของ
 
 - **2A เสร็จแล้ว** หน้า Orbit ใช้ฐานคำนวณวงโคจรใหม่และอ่านความสูงกับละติจูดจากทรงรีโลกในจุดที่ระบุไว้ใน §1 หลังตรวจงานพบและแก้ข้อผิดพลาดที่ทำให้อายุของวงโคจรเดียวกันขึ้นกับจุดที่เริ่มคำนวณ ผลคำนวณอายุห้ากรณีต่างจาก Orekit ไม่เกิน 0.25% แต่เมื่อเทียบกับวัตถุจริงทั้งเจ็ดลูก แบบจำลองยังทำนายว่าตกเร็วกว่าจริงราว 1–26%
-- **2B อยู่ระหว่างตรวจตารางก่อนและหลัง** รุ่นที่วัดใช้ฐานเวลา ตำแหน่งบนโลก สนามโน้มถ่วง และบรรยากาศร่วมกับ Orbit เมื่อหาคำตอบการนัดพบไม่ได้ ระบบจะแจ้งผู้เรียนและไม่บินตามค่าที่เดาไว้ ตารางยังต้องผ่านการตรวจอิสระ การลงนาม และรอบยืนยันตาม §4
+- **2B ลงนามแล้วและพักก่อนรอบยืนยัน** รุ่นที่วัดใช้ฐานเวลา ตำแหน่งบนโลก สนามโน้มถ่วง และบรรยากาศร่วมกับ Orbit เมื่อหาคำตอบการนัดพบไม่ได้ ระบบจะแจ้งผู้เรียนและไม่บินตามค่าที่เดาไว้ ผู้ตรวจอิสระสองคนตรวจทั้งตารางและคอมมิตที่บันทึกค่าตามตารางแล้ว (§4)
 - **ความแม่นของเที่ยวบินยังอยู่ระดับ C สำหรับการเรียนรู้** เกณฑ์เดิมของลำดับเหตุการณ์ 12 ภารกิจให้ผลตรงเกณฑ์น้อยลงสามค่าทั้งสองแบบจำลอง (§2) บท 5.3 ให้ผู้เรียนอ่านคาบ 95.21 นาทีแล้วเทียบกับ 96.2 นาทีของจริง คะแนนการอ่านค่าจากจอกับการไปถึงเป้าหมายของเที่ยวบินวัดคนละเรื่อง
-- **สิ่งที่ต้องตัดสินใจก่อนปิด 2B** ตรวจผลที่พลาดเป็นรายข้อ ค่าที่จะบันทึก การแทนที่ตัวตรวจเดิม ข้อความสามภาษาและเวลาที่ใช้ใน [ตาราง W-L](W-L-rerecord.md) ผลรีเพลย์ที่ประหยัดหน่วยความจำในแบบมวลจุดยังต้องยืนยันกับแบบหกองศาอิสระโดยใช้เพดานเดิม
+- **ข้อที่ยังไม่ผ่าน** [ความต่างของเวลาและ Δv ระหว่าง Node กับ Chromium](W-L-engine-comparison.md) เกินตัวเลขในแผน ทั้งสองโปรแกรมให้ผลตัดสินตรงกันทั้งหกบันทึก เจ้าของให้ตรวจสาเหตุและหยุดก่อนรอบยืนยัน ผลรีเพลย์ที่ประหยัดหน่วยความจำในแบบมวลจุดยังต้องยืนยันกับแบบหกองศาอิสระโดยใช้เพดานเดิม
 - **ขั้นถัดไปคือ 3B** ตัวคำนวณสี่ชุดของ 3A รวมเข้าโครงการแล้ว การต่อเข้าหน้า Orbit ระดับวิศวกรยังไม่ได้เริ่ม เสนอให้เริ่มด้วยกรอบอ้างอิงและเวลา (OE-2) หลังรวม 2B และรายงานผลปิดเฟส
 
 ## 1. What changes on the site
@@ -22,12 +22,12 @@
 
 ### 2B · Launch and the remaining Orbit callers
 
-These are changes in the [measured source at `8669c5ce`](https://github.com/ROYIN001/Orbitlab/tree/8669c5ceb40dcfabdfd217712806e8ca26cb0569) and the [proposed records and lesson texts](W-L-rerecord.md). The [implementation report](W-L-report.md) separates the changes in Task 3 (a)–(k).
+These are changes in the [measured source at `8669c5ce`](https://github.com/ROYIN001/Orbitlab/tree/8669c5ceb40dcfabdfd217712806e8ca26cb0569) and the [signed records and lesson texts](W-L-rerecord.md). The [implementation report](W-L-report.md) separates the changes in Task 3 (a)–(k).
 
 - The flight and the map use the ellipsoid. Launch uses Earth-orientation data where available, the shared gravity field, the standard lower atmosphere and the shared upper-atmosphere model. Historical flights retain the UT1 = UTC convention where the table is unavailable.
 - Launch and Orbit now use the same true Sun for the local time of the ascending node. This can change the node shown for a saved design. For example, the THEOS-2 example at 12:00 UTC on 26 September moves from 339.0569° to 336.8937°.
 - The station transfer and its planner now warn the learner and leave the transfer incomplete when their solvers fail, addressing the two fallbacks identified by [PF-04](PF-04-silent-answers.md). The separate mismatch in Orbit's Lambert planner remains for OE-4.
-- In self-study, Sputnik 5.3 keeps the off-target result visible. Lesson 1.4 uses 17.5 t as the passing example and records the miss at 18 t. Curriculum packs and the re-check UI remain hidden under `TEACHER_TOOLS = false`. In the [lesson table](W-L-rerecord.md), the proposed A1 and R2 checks grade the displayed values with their existing tolerances. P6's 67.222 s difference still exceeds 60 s.
+- In self-study, Sputnik 5.3 keeps the off-target result visible. Lesson 1.4 uses 17.5 t as the passing example and records the miss at 18 t. Curriculum packs and the re-check UI remain hidden under `TEACHER_TOOLS = false`. In the [lesson table](W-L-rerecord.md), the A1 and R2 checks grade the displayed values with their existing tolerances. P6's 67.222 s difference still exceeds 60 s.
 
 ## 2. What the evidence supports
 
@@ -65,9 +65,9 @@ The unchanged count in the first row hides one new miss and one recovered measur
 ## 3. What remains and why
 
 - **Decision timing.** At 500 s, halving the whole point-mass step gives a 1,464.05 m position difference. Halving it again gives 1,557.77 m. Changing the step also changes how often the model makes decisions. Holding that cadence fixed gives a different test in which RK4 meets the 5 cm and 2 mm limits. [R-23](../../VALIDATION.md) and the [step study](W-L-measure-steps.md) leave whole-flight convergence for a separate package under the owner's answer 27.
-- **Cross-engine agreement.** Node and Chromium agree on all six results within the existing per-field limits on each dataset. The measured differences exceed the historical maxima that Task 4 names. With the committed snapshots the largest differences are 6.594e-11 s and 3.616e-10 m/s. Both engines find two additional discrepancies on the refreshed data. No learner's pass/fail verdict changes. The [comparison](../../VALIDATION.md) measures the calculation alone. The teaching tools remain held.
+- **Cross-engine agreement.** Node and Chromium agree on all six results within the existing per-field limits on each dataset. The measured differences exceed the historical maxima that Task 4 names. With the committed snapshots the largest differences are 6.594e-11 s and 3.616e-10 m/s. Both engines find two additional discrepancies on the refreshed data. No learner's pass/fail verdict changes. The [comparison](W-L-engine-comparison.md) measures the calculation alone. The teaching tools remain held.
 - **Speed and size.** The [Task 3 measurements](W-L-report.md) cost 7.0–7.1 times the baseline in the unit probes and 3.0–3.7 times in the browser worker. The ×3 target was missed. These ratios cannot substitute for total heavy and fleet time. The [proposal build](W-L-rerecord.md) used 11,358.3 of 11,362 kB of offline code and 12,477.1 of 12,706 kB overall. A build with refreshed data still needs its own check.
-- **Assessment history.** Two numerical keys depend on charts re-recorded for W-L. The proposed second revision preserves the first keys for every saved or unversioned test. The answer bands remain 8% and 4%.
+- **Assessment history.** Two numerical keys depend on charts re-recorded for W-L. The signed second revision preserves the first keys for every saved or unversioned test. The answer bands remain 8% and 4%.
 - **Monte Carlo.** The navigation set now has one loss and 18 of 20 on target. It fails the original counts of zero losses and at least 19 on target. The two affected trials are identified in the [measurement table](W-L-rerecord.md).
 - **Replay memory.** The measured Vostok-1 six-DOF recording reached 101,678,540 bytes for 4,848 frames against a strict limit of 101,000,000 bytes. Sharing identical lists saved 2,428,016 measured heap bytes in a separate point-mass trial with 4,646 identical frames. The two measurements use different models and metrics. The six-DOF check remains necessary.
 - **Next investigations.** The physical cause of R-01 is unresolved. The [Phase 3 draft](../plan/S20-phase3.md) assigns the atmosphere choice D-10 to a comparison of the options and the terms of NRLMSIS 2.1. The vehicle data and independent checks of fitted profiles belong to [Phase 4](../plan/S20-physics-foundation.md).
@@ -76,11 +76,11 @@ The unchanged count in the first row hides one new miss and one recovered measur
 
 **Already decided.** The [decision log](../../DECISIONS.md) records the model choices, retention of the selected models despite the speed cost, the nine named time limits and the D-38 reallocation within the existing overall offline ceiling. It also records use of the displayed values for A1/R2, the comparison in 5.3, retaining every replay frame and the memory limit, and responsibility for 2B followed by 3B.
 
-**Still required for W-L under [Task 4](../plan/S20-WL.md).**
+**[Task 4](../plan/S20-WL.md) through the signed record.** The [pre-record unit run](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548) reported 110 failures in 41 files. The [measurement run](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356) completed all 40 jobs. The fleet passed 164 of 164 and the heavy suite missed 34 of 258. Summed job time was 30,915 s against 30,529 s on the [PA-P baseline](https://github.com/ROYIN001/Orbitlab/actions/runs/47344839300), a ratio of 1.013. The [W-L table](W-L-rerecord.md) lists individual results. Two reviewers checked the table against the output. The owner signed the table, including the named misses, replacement checks, revision 2 for new placement tests and Thai, English and Russian wording. Both reviewers checked the resulting local commit `d7f6feb0` against the reviewed proposal. All 117 changed files matched.
 
-1. Complete the [measurement run](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356) comparison with the [PA-P baseline](https://github.com/ROYIN001/Orbitlab/actions/runs/47344839300), including total times. The [pre-record unit run](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548) reported 110 failures in 41 files. The [W-L table](W-L-rerecord.md) is the source for individual results and remaining jobs.
-2. Two reviewers check the table against the output. The owner considers the records, the named misses, the checks to replace or retire and the Thai, English and Russian wording together with the speed results.
-3. Apply only the signed rows, check the resulting changes against them, and reconcile [PHYSICS](../../PHYSICS.md) and [VALIDATION](../../VALIDATION.md). Verify CI, the confirming heavy and fleet run, and the browser journeys on refreshed data. Record the D-64 hash for the confirming run and keep it fixed. Report how many headline figures an independent rerun reproduces.
+**Owner hold.** The owner also requested an [investigation of the engine differences](W-L-engine-comparison.md) and a stop before confirmation. Both numerical limits in item 3 still apply. The signed table supplies no exception.
+
+**Remaining after the hold.** CI on the revised branch, the confirming heavy and fleet run, and the browser journeys on refreshed data remain outstanding. Record the D-64 hash for the confirming run and keep it fixed. Report how many headline figures an independent rerun reproduces. The owner’s merge conditions still apply.
 
 ## 5. Next on the site
 

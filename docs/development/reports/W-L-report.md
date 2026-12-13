@@ -4467,3 +4467,11 @@ The two Progress insertions produce the low-perigee warning and a payload separa
 The reviewed inventory still covers 34 heavy files and 258 cases. Four names describe three historical misses and the G01 finding. Its assertion digest comes from the ordered list of names. The fleet collection has six files and 164 cases. The change to data shared between frames is included in the verification tree.
 
 The [teaching tools](../../../src/ui/held.ts) stay held. Node's check on the re-recorded class gives 3 matches, 2 borderline and 1 different on the committed snapshots and 2, 1 and 3 on the refreshed data of 13 December. No grade changes. Both `class-leo` records move. The legacy fixture has no optional data stamp. A missing stamp cannot prove that the two sources agree. No reference record is regenerated from the refresh to hide that difference. The cross-engine tolerances stay as before. A held journey supplies no Chromium evidence.
+
+### Owner decisions and stop before confirmation, 13 December 2026
+
+The [owner's answers](../../DECISIONS.md) cover the measurements, replacements, revision 2 for new placement tests and all three languages. The two reviewers checked the signed record in local commit `d7f6feb0` against the proposed tree. They independently matched its 117 changes and the full 227,306-byte table. The SHA-256 of the table at that commit is `570658eaf39b4c33306aa24687908716f836318968341b87e6bd43f895e55efc`. Subsequent status notes describe the hold.
+
+The local default run started while the proposal was still being developed. It passed 11,490 of 11,492 checks in that intermediate state. It caught the revision-1 scoring change and the lesson pack digest mismatch. After those fixes the two affected files passed all 19 checks in a targeted run. The signed tree still needs CI.
+
+The [numerical investigation](W-L-engine-comparison.md) isolates the effect of the engines' mathematical operations on the two largest differences. Both historical limits are exceeded. The owner directed a stop before confirmation. The confirming run, the independent headline count and release checks remain outstanding. No exception to either limit has been granted.

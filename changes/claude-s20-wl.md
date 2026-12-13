@@ -29,4 +29,4 @@
 
 ## PROGRESS
 
-| S20 W-L, Launch on the shared base | Review ([PR #304](https://github.com/ROYIN001/Orbitlab/pull/304)) | The [measurements](reports/W-L-rerecord.md) and [Phase 2 assessment](reports/S20-gate-phase-2.md) record the decision on timing, remaining disagreements, lesson changes and tests for both flight models. | [S20-WL.md](plan/S20-WL.md) |
+| S20 W-L, Launch on the shared base | Held before confirmation ([PR #304](https://github.com/ROYIN001/Orbitlab/pull/304)) | The owner signed the [table](reports/W-L-rerecord.md) and requested a stop before confirmation to investigate the [Node and Chromium differences](reports/W-L-engine-comparison.md). See the [Phase 2 assessment](reports/S20-gate-phase-2.md). | [S20-WL.md](plan/S20-WL.md) |

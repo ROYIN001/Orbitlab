@@ -4718,9 +4718,9 @@ The `Math.*` functions can produce different last bits in these engines.
 For these historical runs the step counts, statuses and verdicts were equal.
 The current comparison is below.
 
-| 13 December 2026, Node 22.23.3 vs Chromium 154 | Grading time reached | Δv left | Period | Same status and grade |
+| 13 December 2026, Node 22.23.3 vs Debian Chromium 154 | Grading time reached | Δv left | Period | Same status and grade |
 |---|---:|---:|---:|---|
-| W-L proposal, committed data | 6.594e-11 s | 3.616e-10 m/s | 2.586e-12 min | 6/6 |
+| W-L, committed data | 6.594e-11 s | 3.616e-10 m/s | 2.586e-12 min | 6/6 |
 | Same source, refreshed data | 4.638e-11 s | 1.766e-10 m/s | 4.263e-12 min | 6/6 |
 
 Both comparisons **miss** the maxima of 1.4e-12 s and 1.4e-11 m/s that
@@ -4734,6 +4734,13 @@ to “differs”, leaving two matches, one borderline and three different.
 Both engines see this change. All six pass/fail results remain the same.
 These old submissions carry no version stamp for their data, so the absence
 of a `dataDiffers` note cannot establish data identity.
+
+The [controlled comparison](development/reports/W-L-engine-comparison.md) reproduces the
+historical maxima to their published precision on the old source with Chromium 141.
+W-L exceeds both limits even with that browser. Browser distributions with the same
+version number also differ. In the two affected W-L records the discrepancies in time
+and Δv vanish when an isolated diagnostic substitutes Node's result for a mathematical
+operation only on identical operands. The table above reports native results.
 
 - **A cross-engine bug found in review, fixed.** Re-checked in Chromium, a two-day flight to GEO
   recorded in Node was graded one 30 s step late and still said "match": Chromium's clock reached
@@ -5078,11 +5085,14 @@ The comparison is against the simulator's previous run.
 
 ### Regression references and lessons
 
-The W-L proposal uses a single set of results from the identified build, including the
+The signed W-L table uses a single set of results from the identified build, including the
 27 point-mass and 21 six-DOF fingerprints, six flexible-body comparisons, the Apollo 11
 reference, assessment flights and lesson records. These checks detect changes in the
 simulator. Only comparison against external evidence tests agreement with observed flights.
-Owner sign-off, the confirming run and independent verification of the headline counts are pending.
+On 13 December 2026 the owner signed the [table](development/reports/W-L-rerecord.md)
+and requested a stop before confirmation. The [Node and Chromium comparison](development/reports/W-L-engine-comparison.md)
+exceeded both limits in S20-WL Task 4 item 3. The per-field checks passed on all six records.
+The confirming run and independent verification of the headline counts are pending.
 
 - Lesson 1.4 retains its 17,500 kg payload minimum and 150 m/s reserve. The worked 17.5 t
   flight leaves 230.718 m/s. At 18 t it leaves 148.580 m/s and misses the reserve.
