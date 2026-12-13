@@ -31,6 +31,7 @@
  * - Azimuth is from north through east in [0, 2π); elevation is atan2(up, horizontal distance).
  * - Each function returns a fresh object or array; an input is never changed.
  */
+import { flightMath as Math } from './flight-math';
 import { type Jd2, julianCenturies, utcToTt, utcToUt1 } from './time';
 import { type V3, enuBasis } from './geodesy';
 import { EECT00_T0, EECT00_T1, NUT00B_LS, NUT00B_PLANETARY_OFFSET } from './nutation-2000b';

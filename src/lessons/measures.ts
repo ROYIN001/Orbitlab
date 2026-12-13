@@ -12,6 +12,7 @@
  * error from the telemetry up to the end, the orbital burns from the events
  * up to it.
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, RAD } from '../physics/constants';
 import { elementsFromState, wrapPi, type OrbitalElements } from '../physics/orbital';
 import { norm, type Vec3 } from '../physics/vec3';
@@ -137,7 +138,7 @@ export const MEASURES: Readonly<Record<MeasureId, MeasureDef>> = {
     unit: 'min', over: 'final', digits: 1,
     read: (f, _at, end) => {
       const a = flightElements(f, end).a;
-      return a > 0 ? finite((2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) / 60) : null;
+      return a > 0 ? finite((2 * Math.PI * Math.sqrt(Math.pow(a, 3) / MU_EARTH)) / 60) : null;
     },
   },
   'orbit.speed': { unit: 'km/s', over: 'final', digits: 2, read: (f, _at, end) => finite(norm(orbitState(f, end).v) / 1e3) },

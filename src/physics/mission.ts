@@ -2,6 +2,7 @@
  * Mission planning: resolves the target orbit, computes launch azimuth,
  * parking-orbit altitude, the post-ascent burn sequence and launch windows.
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import type { MissionConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../types';
 import type { SiteExtra } from '../data/sites';
 import { missionSatellite } from '../data/satellites';

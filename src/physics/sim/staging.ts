@@ -3,6 +3,7 @@
  * choice between flying on and coasting to apoapsis at a core burnout,
  * fairing jettison and payload separation.
  */
+import { flightMath as Math } from '../../astro/base/flight-math';
 import { MU_EARTH, R_EARTH } from '../constants';
 import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize, addScaled, clone } from '../vec3';
 import { detachedOwnerPartitions, fairingHalfPartitions } from '../rigid/partition';

@@ -21,6 +21,7 @@
  * - `sim/failures.ts` — injected failures
  * - `sim/rigid-link.ts` — the six-DOF body behind the stages
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import type { MissionConfig, SatelliteSpec, VehicleSpec, GuidanceParams, DynamicsConfig } from '../types';
 import type { ControlFaultSpec } from '../types';
 import { siteById, type SiteExtra } from '../data/sites';
@@ -1383,7 +1384,7 @@ export class Simulation {
       const qEnd = 0.5 * rhoEnd * airspeedEnd * airspeedEnd;
       if (!this.rigidRuntime) {
         this.fairingBefore = this.fairingNow;
-        this.fairingNow = { t: s.t, alt: altEnd, heat: 0.5 * rhoEnd * airspeedEnd ** 3, q: qEnd };
+        this.fairingNow = { t: s.t, alt: altEnd, heat: 0.5 * rhoEnd * Math.pow(airspeedEnd, 3), q: qEnd };
       }
       this.staging.checkFairing(altEnd, qEnd, rhoEnd, airspeedEnd);
     }

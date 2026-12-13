@@ -10,6 +10,7 @@
  * Osculating conic elements describe one instant, not a future trajectory in the field:
  * https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/oscelt_c.html
  */
+import { flightMath as Math } from '../../astro/base/flight-math';
 import { MU_EARTH, R_EARTH } from '../constants';
 import type { FlightEarth } from '../flight-earth';
 import { rk4Step, type PointState } from '../integrator';
@@ -81,7 +82,7 @@ const FORECAST_RADIUS = R_EARTH + 200e3;
 interface Stepping { dt: number; lengthened: boolean }
 /** The step that starts at `r`: `dt`, or with the forecast rule dt · max(1, (|r| / (R + 200 km))^1.5), at most 600 s. */
 const stepFrom = (stepping: Stepping, r: Vec3) => stepping.lengthened
-  ? Math.min(FORECAST_MAX_STEP_S, stepping.dt * Math.max(1, (norm(r) / FORECAST_RADIUS) ** 1.5)) : stepping.dt;
+  ? Math.min(FORECAST_MAX_STEP_S, stepping.dt * Math.max(1, Math.pow(norm(r) / FORECAST_RADIUS, 1.5))) : stepping.dt;
 
 function checkedState(earth: FlightEarth, state: PointState, t0: number): void {
   if (!finiteVector(state.r) || !finiteVector(state.v) || !aboveGround(earth, t0, state.r)) throw new RangeError('Coast forecast requires a finite state above the surface');
@@ -138,7 +139,7 @@ function apsisSearch(earth: FlightEarth, initial: PointState, t0: number, kind: 
   const dt = stepping.dt;
   const energy = dot(initial.v, initial.v) / 2 - MU_EARTH / norm(initial.r);
   const semimajor = energy < 0 ? -MU_EARTH / (2 * energy) : Infinity;
-  const period = Number.isFinite(semimajor) ? 2 * Math.PI * Math.sqrt(semimajor ** 3 / MU_EARTH) : 28800;
+  const period = Number.isFinite(semimajor) ? 2 * Math.PI * Math.sqrt(Math.pow(semimajor, 3) / MU_EARTH) : 28800;
   const duration = options.maxTimeS ?? Math.min(MAX_DURATION, 1.5 * period);
   checkedDuration(duration, dt);
   const tolerance = options.timeToleranceS ?? 1e-5;
@@ -192,7 +193,7 @@ export function physicalApsides(earth: FlightEarth, initial: PointState, t0: num
   const stepping = checkedStep(earth, initial, t0, options), dt = stepping.dt;
   const energy = dot(initial.v, initial.v) / 2 - MU_EARTH / norm(initial.r);
   if (!(energy < 0)) return null;
-  const period = 2 * Math.PI * Math.sqrt((-MU_EARTH / (2 * energy)) ** 3 / MU_EARTH);
+  const period = 2 * Math.PI * Math.sqrt(Math.pow(-MU_EARTH / (2 * energy), 3) / MU_EARTH);
   // A revolution longer than the forecast budget (Apollo 11's translunar
   // ellipse, ten days) is not sampled: the caller keeps the osculating
   // apsides, which the field barely moves that far out.

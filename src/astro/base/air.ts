@@ -4,6 +4,7 @@
  * model's input as the lifetime model does without importing the propagator (tests/propagator.test.ts). density.ts
  * re-exports it.
  */
+import { flightMath as Math } from './flight-math';
 import { geodeticFromEcef, type Geodetic, type V3 as Vec3 } from './geodesy';
 import type { Jd2 } from './time';
 import type { MsisInput } from './msis';

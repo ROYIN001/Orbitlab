@@ -13,6 +13,7 @@
  * every number and nothing throws; `utc` keeps a = jd0, and `eop` is zero orientation for a non-finite t.
  * tests/astro-wl-earth.test.ts, astro-sun-of-date.test.ts and astro-wl-nonfinite.test.ts hold it.
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import { atmosphere } from './atmosphere';
 import { DEG } from './constants';
 import type { Vec3 } from './vec3';

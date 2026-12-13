@@ -31,6 +31,7 @@
  *    the apoapsis cut-off in `Simulation.checkAscent` this is what stops the
  *    "parking orbit at 198 × 21 500 km" runaway.
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import type { GuidanceParams } from '../types';
 import { DEG, MU_EARTH, R_EARTH } from './constants';
 import { Vec3, v3, add, scale, dot, cross, norm, normalize, slerpLimited } from './vec3';

@@ -44,6 +44,8 @@
  *
  * The re-check's verdict is the instructor's re-grade.
  */
+import { withFlightMath } from '../astro/base/flight-math';
+import { recheckMath } from '../numerics/recheck-math';
 import { Simulation } from '../physics/simulation';
 import type { DataRecord } from '../physics/flight-earth';
 import { applyAction, readActions, type FlightAction } from '../physics/sim/actions';
@@ -175,9 +177,9 @@ const MAX_REFLY_STEPS = 2_000_000;
  * back to it). Another engine's clock sums the same steps to a hair either side
  * — measured, Chromium against Node: 1.4e-12 s at T+3 238 s, 2.1e-8 s at
  * T+177 204 s on a two-day flight to GEO, where a nanosecond's window let the
- * re-fly step past the grading boundary and grade a whole 30 s step later. No
- * step is shorter than 1e-4 s (`Simulation.suggestedDt`'s smallest clamp, a
- * pending action's gap), so a 10 µs window still holds one boundary at most.
+ * re-fly step past the grading boundary and grade a whole 30 s step later.
+ * This is a matching window, not a lower bound on step lengths. A scheduled
+ * change can shorten the step below the ordinary pending-action clamp.
  */
 export const SAME_T = 1e-5;
 
@@ -393,6 +395,10 @@ export function checkCriterion(c: Criterion, recorded: CriterionGrade | null, re
 
 /** The flight of a record flown again, as far as it was graded; or why it cannot be. */
 export function reflyRecord(lesson: Lesson, record: LessonRecord): { sim: Simulation; grade: LessonGrade; steps: number; lateActions: number } | { reason: CannotReason } {
+  return withFlightMath(recheckMath, () => replay(lesson, record));
+}
+
+function replay(lesson: Lesson, record: LessonRecord): ReturnType<typeof reflyRecord> {
   if (!record.mission) return { reason: 'noMission' };
   const parsed = parseMissionDocument(record.mission, defaultMissionState());
   if (!parsed.usable || parsed.issues.some((i) => i.code !== 'newerVersion')) return { reason: 'mission' };

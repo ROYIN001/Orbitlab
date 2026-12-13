@@ -2,6 +2,7 @@
  * Runtime vehicle model: propellant bookkeeping, thrust at altitude,
  * staging state, frontal area and delta-v accounting.
  */
+import { flightMath as Math, mathCache } from '../astro/base/flight-math';
 import type { VehicleSpec, StageSpec, BoosterGroupSpec, EngineSpec, SatelliteSpec, RecoveryMode, RecoveryPlan, TargetedRecovery } from '../types';
 import { G0, P0 } from './constants';
 import { engineThrustAt, nozzleFlow, nozzleModel } from './nozzle';
@@ -319,9 +320,9 @@ export function deliveredIspSL(e: EngineSpec): number {
  * gives 1.2 → 0.82, which is why the file's original hand-picked 1.2 → 0.8 ramp
  * was very nearly right; for P = 1.52 it gives 1.52 → 0.60.
  */
-const solidTailCache = new Map<number, number>();
+const solidTailCache = mathCache(() => new Map<number, number>());
 function solidTail(peak: number): number {
-  const hit = solidTailCache.get(peak);
+  const hit = solidTailCache().get(peak);
   if (hit !== undefined) return hit;
   // ln(1/(1-c))/(P c) rises monotonically from 1/P (< 1) to infinity on (0, 1).
   let lo = 1e-9;
@@ -332,7 +333,7 @@ function solidTail(peak: number): number {
     else lo = c;
   }
   const c = (lo + hi) / 2;
-  solidTailCache.set(peak, c);
+  solidTailCache().set(peak, c);
   return c;
 }
 

@@ -3,6 +3,7 @@
  * completing each planned burn, re-planning from the orbit actually achieved,
  * and the end of the mission.
  */
+import { flightMath as Math } from '../../astro/base/flight-math';
 import { MU_EARTH, R_EARTH, DEG, RAD } from '../constants';
 import { Vec3, sub, scale, dot, cross, norm, normalize, angleBetween, addScaled } from '../vec3';
 import { atmosphere } from '../atmosphere';

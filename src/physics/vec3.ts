@@ -1,3 +1,4 @@
+import { flightMath as Math } from '../astro/base/flight-math';
 /**
  * Minimal 3-vector helpers on plain objects. Kept free of Three.js so the
  * physics can run in Node (tests, autotune workers) without a DOM.

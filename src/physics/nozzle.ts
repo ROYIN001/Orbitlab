@@ -64,6 +64,7 @@
  *
  * DOM-free, SI units.
  */
+import { flightMath as Math, mathCache } from '../astro/base/flight-math';
 import { P0 } from './constants';
 import type { EngineSpec } from '../types';
 import { NOZZLES, NOZZLE_GAMMA, type NozzleRecord } from '../data/nozzles';
@@ -71,13 +72,13 @@ import { NOZZLES, NOZZLE_GAMMA, type NozzleRecord } from '../data/nozzles';
 /** Schmucker's criterion, p_i/p_a at the wall Mach number M (capped at 5, and at 1 below M ≈ 1.06). */
 export function schmuckerRatio(mach: number): number {
   const m = Math.min(5, Math.max(1, mach));
-  return Math.min(1, (1.88 * m - 1) ** -0.64);
+  return Math.min(1, Math.pow(1.88 * m - 1, -0.64));
 }
 
 /** Area ratio of isentropic flow at Mach M. */
 export function areaRatioAt(mach: number, gamma: number): number {
   const k = (gamma + 1) / (2 * (gamma - 1));
-  return (1 / mach) * ((2 / (gamma + 1)) * (1 + ((gamma - 1) / 2) * mach * mach)) ** k;
+  return (1 / mach) * Math.pow((2 / (gamma + 1)) * (1 + ((gamma - 1) / 2) * mach * mach), k);
 }
 
 /** Supersonic Mach number at area ratio a ≥ 1. */
@@ -95,14 +96,14 @@ export function machAt(areaRatio: number, gamma: number): number {
 
 /** Static over stagnation pressure at Mach M. */
 export function pressureRatioAt(mach: number, gamma: number): number {
-  return (1 + ((gamma - 1) / 2) * mach * mach) ** (-gamma / (gamma - 1));
+  return Math.pow(1 + ((gamma - 1) / 2) * mach * mach, -gamma / (gamma - 1));
 }
 
 /** Ideal vacuum thrust coefficient of a nozzle of area ratio a: F_vac/(p_c·A_t). */
 export function vacuumThrustCoefficient(areaRatio: number, gamma: number): number {
   const pr = pressureRatioAt(machAt(areaRatio, gamma), gamma);
-  const big = Math.sqrt(gamma) * (2 / (gamma + 1)) ** ((gamma + 1) / (2 * (gamma - 1)));
-  return big * Math.sqrt((2 * gamma / (gamma - 1)) * (1 - pr ** ((gamma - 1) / gamma))) + Math.max(1, areaRatio) * pr;
+  const big = Math.sqrt(gamma) * Math.pow(2 / (gamma + 1), (gamma + 1) / (2 * (gamma - 1)));
+  return big * Math.sqrt((2 * gamma / (gamma - 1)) * (1 - Math.pow(pr, (gamma - 1) / gamma))) + Math.max(1, areaRatio) * pr;
 }
 
 /** Where a nozzle's numbers came from. */
@@ -209,15 +210,15 @@ function attachedOnly(gamma: number, basis: NozzleBasis): NozzleModel {
 }
 
 interface CacheEntry { fv: number; fsl: number; vac: boolean; name: string; model: NozzleModel }
-const cache = new WeakMap<EngineSpec, CacheEntry>();
+const cache = mathCache(() => new WeakMap<EngineSpec, CacheEntry>());
 
 /** The nozzle of one engine (cached per spec object; recomputed if its thrusts change). */
 export function nozzleModel(e: EngineSpec): NozzleModel {
-  const hit = cache.get(e);
+  const hit = cache().get(e);
   const vac = e.vacuumOnly === true;
   if (hit && hit.fv === e.thrustVac && hit.fsl === e.thrustSL && hit.vac === vac && hit.name === e.name) return hit.model;
   const model = build(e, Object.prototype.hasOwnProperty.call(NOZZLES, e.name) ? NOZZLES[e.name] : undefined);
-  cache.set(e, { fv: e.thrustVac, fsl: e.thrustSL, vac, name: e.name, model });
+  cache().set(e, { fv: e.thrustVac, fsl: e.thrustSL, vac, name: e.name, model });
   return model;
 }
 

@@ -24,6 +24,7 @@
  * DOM-free; tests/msis.test.ts holds it to the distribution's seventeen test
  * cases and to the original Fortran at random points.
  */
+import { flightMath as Math } from './flight-math';
 import { pavgm, pd, pdl, pdm, pma, ps, pt, ptl, ptm } from './msis-data';
 
 export interface MsisInput {
@@ -148,7 +149,7 @@ function dnet(dd: number, dm: number, zhm: number, xmm: number, xm: number): num
   const ylog = a * Math.log(dm / dd);
   if (ylog < -10) return dd;
   if (ylog > 10) return dm;
-  a = dd * (1.0 + Math.exp(ylog)) ** (1.0 / a);
+  a = dd * Math.pow(1.0 + Math.exp(ylog), 1.0 / a);
   return a;
 }
 
@@ -356,7 +357,7 @@ function densu(
   let expl = Math.exp(-s2 * gamma * zg2);
   if (expl > 50.0) expl = 50.0;
   if (tt <= 0) expl = 50.0;
-  const densa = dlb * (tlb / tt) ** (1.0 + alpha + gamma) * expl;
+  const densa = dlb * Math.pow(tlb / tt, 1.0 + alpha + gamma) * expl;
   densuTemp = densa;
   if (alt >= za) return densuTemp;
 
@@ -367,7 +368,7 @@ function densu(
   expl = gamm * yi;
   if (expl > 50.0) expl = 50.0;
   if (tz <= 0) expl = 50.0;
-  densuTemp = densuTemp * (t1 / tz) ** (1.0 + alpha) * Math.exp(-expl);
+  densuTemp = densuTemp * Math.pow(t1 / tz, 1.0 + alpha) * Math.exp(-expl);
   return densuTemp;
 }
 
@@ -378,11 +379,11 @@ function g0(a: number, p: Float64Array): number {
   return a - 4.0 + (p[25] - 1.0) * (a - 4.0 + (Math.exp(-Math.sqrt(p[24] * p[24]) * (a - 4.0)) - 1.0) / Math.sqrt(p[24] * p[24]));
 }
 function sumex(ex: number): number {
-  return 1.0 + ((1.0 - ex ** 19.0) / (1.0 - ex)) * ex ** 0.5;
+  return 1.0 + ((1.0 - Math.pow(ex, 19.0)) / (1.0 - ex)) * Math.pow(ex, 0.5);
 }
 function sg0(ex: number, p: Float64Array, ap: readonly number[]): number {
-  return (g0(ap[1], p) + (g0(ap[2], p) * ex + g0(ap[3], p) * ex * ex + g0(ap[4], p) * ex ** 3.0
-    + ((g0(ap[5], p) * ex ** 4.0 + g0(ap[6], p) * ex ** 12.0) * (1.0 - ex ** 8.0)) / (1.0 - ex))) / sumex(ex);
+  return (g0(ap[1], p) + (g0(ap[2], p) * ex + g0(ap[3], p) * ex * ex + g0(ap[4], p) * Math.pow(ex, 3.0)
+    + ((g0(ap[5], p) * Math.pow(ex, 4.0) + g0(ap[6], p) * Math.pow(ex, 12.0)) * (1.0 - Math.pow(ex, 8.0))) / (1.0 - ex))) / sumex(ex);
 }
 
 /**

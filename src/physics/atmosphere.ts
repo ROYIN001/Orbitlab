@@ -9,6 +9,7 @@
  *          orbital decay.
  */
 
+import { flightMath as Math } from '../astro/base/flight-math';
 import { G0 } from './constants';
 
 const R_AIR = 287.05287; // J/(kg K)

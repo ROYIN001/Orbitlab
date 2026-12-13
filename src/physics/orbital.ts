@@ -3,6 +3,7 @@
  * frame: +Z toward the north pole, +X toward the vernal equinox at the
  * reference epoch, right-handed.
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, TWO_PI } from './constants';
 import { Vec3, v3, sub, scale, dot, cross, norm, normalize } from './vec3';
 import { ecefFromGeodetic, geodeticFromEcef, type Geodetic } from '../astro/base/geodesy';

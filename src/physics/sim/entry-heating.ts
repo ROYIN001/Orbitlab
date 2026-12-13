@@ -1,3 +1,4 @@
+import { flightMath as Math } from '../../astro/base/flight-math';
 /**
  * Entry heating and burn-up of the hardware that falls back from orbit with
  * no heat shield (C01: Vostok-1's instrument module), in the way the
@@ -63,7 +64,7 @@ export function stagnationHeatFlux(rho: number, v: number, rn: number): number {
 
 /** The radiative-equilibrium temperature of a surface under `q` W/m² at emissivity `emissivity`, K. */
 export function equilibriumTemperature(q: number, emissivity: number): number {
-  return q > 0 ? (q / (emissivity * SIGMA)) ** 0.25 : 0;
+  return q > 0 ? Math.pow(q / (emissivity * SIGMA), 0.25) : 0;
 }
 
 /** A material as the survivability tools describe it. */
@@ -133,7 +134,7 @@ export class LumpedAblator {
   /** Advance by `dt` s under a stagnation-point flux of `q` W/m². */
   step(q: number, dt: number): void {
     const m = this.material, s = this.surface * this.shrink;
-    const gain = this.share * q * s, loss = m.emissivity * SIGMA * this.temperature ** 4 * s;
+    const gain = this.share * q * s, loss = m.emissivity * SIGMA * Math.pow(this.temperature, 4) * s;
     const net = gain - loss;
     this.heatIn += gain * dt;
     if (this.temperature >= m.meltK && net > 0) {
