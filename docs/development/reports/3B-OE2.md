@@ -30,16 +30,16 @@ original module. The public JSON is unchanged.
 
 | Vite build with committed data, decimal kB | 48dcf3dd | OE-2 | Limit after |
 |---|---:|---:|---:|
-| Initial JS and CSS | 3,949.2 | 3,912.2 | No increase |
+| Initial JS and CSS | 3,949.2 | 3,912.3 | No increase |
 | Initial gzip | 1,219.6 | 1,209.4 | |
-| Initial Brotli | 1,002.1 | 998.5 | |
+| Initial Brotli | 1,002.1 | 998.7 | |
 | Orbit tools worker | — | 2.690 | 3 |
-| Other chunks | 2,385.4 | 2,358.9 | 2,412 |
-| Precached code | 11,333.0 | 11,312.2 | 11,362 |
-| Entire precache | 12,451.8 | 12,431.0 | 12,706 |
+| Other chunks | 2,385.4 | 2,359.2 | 2,412 |
+| Precached code | 11,333.0 | 11,312.5 | 11,362 |
+| Entire precache | 12,451.8 | 12,431.3 | 12,706 |
 
-**D-25 scope.** The 460 changed lines under `src` include 139 lines of
-strings and CSS. The packing and Vite plugin take another 50 lines. Keeping
+**D-25 scope.** The 477 changed lines under `src` include 139 lines of
+strings and CSS. The packing, retry support and Vite plugin take another 61 lines. Keeping
 these together lets the journey exercise the dialog, source capture and worker
 as shipped, and lets reviewers check the first-load reduction and numerical
 identity against the same base.
@@ -53,7 +53,11 @@ identity against the same base.
 - The browser journey uses English at 1,024 px, Thai at 1,280 px and Russian
   offline at 320 px. It checks the four frames with one conversion, frozen
   time and point, refresh with the selected frame, keyboard focus, closing
-  and horizontal fit. Worker tests cover abort, bad replies and failed loads.
+  and horizontal fit. It holds two module requests and lets a third succeed,
+  then checks that the late responses have no effect. It also checks
+  overlapping refreshes, retrying the original reading, closing with a job
+  pending, and changing language or data source. Worker tests cover abort,
+  invalid replies and failed loads.
 - [T-1 with W-L data](../../../tests/browser/t1/README.md#after-w-l-with-committed-data-oe-2)
   compares both builds on three pinned snapshots. The original historical
   condition fails on the 2B base because the archived file now gives six

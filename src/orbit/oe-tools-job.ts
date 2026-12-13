@@ -31,14 +31,16 @@ export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<V
       done = true;
       clearTimeout(timer);
       signal.removeEventListener('abort', abort);
-      worker.onmessage = worker.onerror = worker.onmessageerror = null;
+      worker.onmessage = worker.onerror = null;
+      worker.removeEventListener('messageerror', fail);
       worker.terminate();
     }
     function abort() { stop(); reject(signal.reason); }
     function fail() { stop(); reject(new Error('Orbit worker failed')); }
     signal.addEventListener('abort', abort, { once: true });
     worker.onerror = (event) => { event.preventDefault(); fail(); };
-    worker.onmessageerror = fail;
+    // Chromium 153 accepts the event but lacks Worker.onmessageerror.
+    worker.addEventListener('messageerror', fail);
     worker.onmessage = ({ data }) => {
       try {
         if (!valid(data)) return fail();

@@ -56,13 +56,12 @@ describe('OE-2 • one Sky reading', () => {
   });
 });
 
-class FakeWorker {
+class FakeWorker extends EventTarget {
   static instance: FakeWorker;
-  constructor() { FakeWorker.instance = this; }
+  constructor() { super(); FakeWorker.instance = this; }
   postMessage = vi.fn();
   terminate = vi.fn();
   onmessage!: (event: { data: unknown }) => void;
-  onmessageerror!: () => void;
   onerror!: (event: { preventDefault(): void }) => void;
 }
 
@@ -106,7 +105,7 @@ describe('Orbit tools worker life cycle', () => {
     if (problem === 'bad-date') worker.onmessage({ data: { ...frameViews(input), clocks: Array(4).fill('2024-02-31T12:00:00.000000') } });
     if (problem === 'invalid') worker.onmessage({ data: {} });
     if (problem === 'nan') worker.onmessage({ data: frameViews({ ...input, jd: NaN }) });
-    if (problem === 'messageerror') worker.onmessageerror();
+    if (problem === 'messageerror') worker.dispatchEvent(new Event('messageerror'));
     if (problem === 'error') worker.onerror({ preventDefault() {} });
     if (problem === 'timeout') vi.advanceTimersByTime(30_000);
     await expect(promise).rejects.toThrow('Orbit worker failed');

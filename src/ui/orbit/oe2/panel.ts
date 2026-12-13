@@ -1,10 +1,12 @@
-import { t, getLang } from '../../../i18n';
 import type { ViewRequest, ViewResult } from '../../../orbit/oe-tools';
 import { FRAMES, runOrbitTool } from '../../../orbit/oe-tools-job';
-import { button, el } from '../dom';
 import { text } from './text';
 import styles from './panel.css?inline';
 
+// Use the host's live language and DOM helpers. This also keeps a retry to a
+// single module request without splitting Sky's dependencies at first load.
+type Host = Pick<typeof import('../dom'), 'button' | 'el'>
+  & Pick<typeof import('../../../i18n'), 't' | 'getLang'>;
 type Reading = Omit<ViewRequest, 'kind' | 'teme'> & {
   teme: ViewRequest['teme'] | null;
   name: string;
@@ -19,7 +21,7 @@ const fmt = (n: number, d: number) => n.toFixed(d).replace('-', '−');
 
 /** Orthographic graticule centred near the subpoint. A change of viewing
  * frame affects only the vector table, never the point fixed to Earth. */
-function globe(lat: number, lon: number) {
+function globe(lat: number, lon: number, el: Host['el']) {
   const box = el('div', 'oe-globe');
   box.setAttribute('aria-hidden', 'true');
   const centre = lon + 25 * rad, tilt = lat * .75 + 10 * rad;
@@ -60,7 +62,7 @@ function globe(lat: number, lon: number) {
   return box;
 }
 
-function readout(view: ViewResult, words: Words, frame: Frame, select: (key: Frame) => void) {
+function readout({ el, button }: Host, view: ViewResult, words: Words, frame: Frame, select: (key: Frame) => void) {
   const grid = el('div', 'oe-grid');
   const clocks = el('section', 'oe-clocks');
   clocks.append(el('h3', '', words.times), el('p', '', words.timesub));
@@ -81,7 +83,7 @@ function readout(view: ViewResult, words: Words, frame: Frame, select: (key: Fra
 
   const earth = el('section', 'oe-earth');
   const { lat, lon, h } = view.state.geodetic;
-  earth.append(el('h3', '', words.point), el('small', '', 'WGS 84'), globe(lat, lon));
+  earth.append(el('h3', '', words.point), el('small', '', 'WGS 84'), globe(lat, lon, el));
   const coords = el('dl');
   [fmt(lat / rad, 4) + '°', fmt(lon / rad, 4) + '°', fmt(h / 1000, 3) + ' km'].forEach((v, i) =>
     coords.append(el('dt', '', words.geo[i]), el('dd', '', v)));
@@ -115,7 +117,8 @@ function readout(view: ViewResult, words: Words, frame: Frame, select: (key: Fra
   return grid;
 }
 
-export function mount(root: HTMLElement, first: Reading, capture: () => Reading, closed: AbortSignal) {
+export function mount(root: HTMLElement, first: Reading, capture: () => Reading, closed: AbortSignal, host: Host) {
+  const { getLang, t, button, el } = host;
   const words = text[getLang()];
   let active: AbortController | undefined;
   let frame: Frame = 'gcrf';
@@ -137,7 +140,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       const view = await runOrbitTool({ kind: 'frames', jd, teme, eop }, signal);
       if (signal.aborted) return;
       status.textContent = [words.origin, view.clocks[0].replace('T', ' ') + ' UTC', words[eop.quality]].join(' · ');
-      result.append(readout(view, words, frame, key => { frame = key; }));
+      result.append(readout(host, view, words, frame, key => { frame = key; }));
     } catch {
       if (signal.aborted) return;
       status.textContent = t('sky.frames.failed');

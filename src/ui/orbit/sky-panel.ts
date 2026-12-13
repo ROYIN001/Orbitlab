@@ -62,14 +62,23 @@ import { answerKeyHtml, worksheetsHtml } from '../../worksheets/html';
 import { downloadBlob } from '../download';
 import { loadSolarDaily, measuredActivity } from '../../orbit/solar-activity';
 import { Modal } from '../dialogs';
-import { lazyChunk } from '../../lazy-chunk';
 import { eopAt } from '../../astro/base/time';
 import { earthOrientation, setEarthOrientation } from '../../orbit/earth-orientation';
 import { CZ5B_STAGES } from '../../data/cz5b';
 import type { SpaceWeather } from '../../provider/space-weather';
 import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } from '../result-slot';
 
-const loadFrames = lazyChunk(() => import('./oe2/panel'));
+// The browser remembers even an import that has stalled. Give each attempt
+// its own module URL until a live dialog has accepted a successful load.
+type FramePanel = typeof import('./oe2/panel');
+let loadedPanel: FramePanel | undefined;
+let attempts = 0;
+async function loadFrames(): Promise<FramePanel> {
+  if (loadedPanel) return loadedPanel;
+  const url = String(new URL('./oe2/panel.ts', import.meta.url));
+  const address = attempts++ ? url + '?retry=' + attempts : url;
+  return import(/* @vite-ignore */ address);
+}
 
 export interface SkyHost {
   level(): AppLevel;
@@ -690,7 +699,10 @@ export class RealSky {
           loadFrames(),
           new Promise<never>((_, reject) => { timer = setTimeout(reject, 30_000); }),
         ]);
-        if (dialog.open) panel.mount(body, first, capture, cancel.signal);
+        if (dialog.open && !cancel.signal.aborted) {
+          panel.mount(body, first, capture, cancel.signal, { t, getLang, el, button });
+          loadedPanel = panel;
+        }
       } catch {
         if (dialog.open) status.replaceChildren(t('sky.frames.failed') + ' ', button('watch-btn', t('sky.retry'), load));
       } finally { clearTimeout(timer); }
