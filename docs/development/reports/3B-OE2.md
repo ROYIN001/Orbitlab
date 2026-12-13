@@ -30,7 +30,7 @@ original module. The public JSON is unchanged.
 
 | Vite build with committed data, decimal kB | 48dcf3dd | OE-2 | Limit after |
 |---|---:|---:|---:|
-| Initial JS and CSS | 3,949.2 | 3,912.3 | No increase |
+| Initial load including HTML | 3,949.2 | 3,912.3 | No increase |
 | Initial gzip | 1,219.6 | 1,209.4 | |
 | Initial Brotli | 1,002.1 | 998.7 | |
 | Orbit tools worker | — | 2.690 | 3 |
@@ -58,6 +58,8 @@ identity against the same base.
   overlapping refreshes, retrying the original reading, closing with a job
   pending, and changing language or data source. Worker tests cover abort,
   invalid replies and failed loads.
+  Chromium 153 receives `messageerror` through an event listener. Attaching
+  a function to `Worker.onmessageerror` alone missed the simulated failure.
 - [T-1 with W-L data](../../../tests/browser/t1/README.md#after-w-l-with-committed-data-oe-2)
   compares both builds on three pinned snapshots. The original historical
   condition fails on the 2B base because the archived file now gives six
