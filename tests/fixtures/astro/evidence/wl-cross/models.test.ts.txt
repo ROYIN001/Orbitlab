@@ -1,0 +1,79 @@
+/**
+ * W-L cross-check, "point mass against six-DOF" (docs/development/plan/S20-WL.md §6, the cross-checks moved out of
+ * Task 1): the two flight models' states at T+60, T+120 and T+160 s of three fleet rows, so that the change in their
+ * difference between two commits is seen. Evidence only: no test reads it, and no bound is asserted.
+ *
+ * Run by copying this file into `tests/` of a tree as `tests/wl-cross-models.test.ts` and removing it after:
+ *   WL_OUT=<file.json> npx vitest run tests/wl-cross-models.test.ts --maxWorkers=1
+ * It uses only what the base commit `ef375870` and the head both have: `allCases`, `caseKey` and `flyCase` of
+ * `tests/fleet-harness.ts`. The point mass is flown as the fleet suite flies it; the six-DOF as the probe flies it
+ * (`{ model: 'sixDof', wind: 'calm', seed: 20260919 }`). No zero angle of attack is imposed. Each flight is stopped
+ * once it has passed T+161 s. The state at each mark is the cubic Hermite interpolant of the two steps that bracket
+ * it (their positions and velocities): the models step on different schedules, and no step is shortened to land
+ * on a mark, so each flight is the flight as flown.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase } from './fleet-harness';
+import type { Simulation } from '../src/physics/simulation';
+
+const ROWS = ['falcon9/leo/50', 'ariane64/gto/50', 'vegac/sso/50'];
+const MARKS = [60, 120, 160];
+type V3 = { x: number; y: number; z: number };
+type Sample = { t: number; r: V3; v: V3 };
+class Stop extends Error {}
+
+const sub = (a: V3, b: V3): V3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot = (a: V3, b: V3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a: V3, b: V3): V3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const norm = (a: V3): number => Math.hypot(a.x, a.y, a.z);
+const unit = (a: V3): V3 => { const n = norm(a); return { x: a.x / n, y: a.y / n, z: a.z / n }; };
+
+/** Cubic Hermite between two samples, position and velocity at time t. */
+function hermite(a: Sample, b: Sample, t: number): Sample {
+  const h = b.t - a.t, s = (t - a.t) / h;
+  const h00 = 2 * s ** 3 - 3 * s ** 2 + 1, h10 = s ** 3 - 2 * s ** 2 + s, h01 = -2 * s ** 3 + 3 * s ** 2, h11 = s ** 3 - s ** 2;
+  const d00 = (6 * s ** 2 - 6 * s) / h, d10 = 3 * s ** 2 - 4 * s + 1, d01 = (-6 * s ** 2 + 6 * s) / h, d11 = 3 * s ** 2 - 2 * s;
+  const ax = (k: 'x' | 'y' | 'z') => h00 * a.r[k] + h10 * h * a.v[k] + h01 * b.r[k] + h11 * h * b.v[k];
+  const vx = (k: 'x' | 'y' | 'z') => d00 * a.r[k] + d10 * a.v[k] + d01 * b.r[k] + d11 * b.v[k];
+  return { t, r: { x: ax('x'), y: ax('y'), z: ax('z') }, v: { x: vx('x'), y: vx('y'), z: vx('z') } };
+}
+
+function fly(key: string, sixDof: boolean) {
+  const c = allCases().find((x) => caseKey(x) === key)!;
+  const at: Record<number, Sample & { bracket: [number, number] }> = {};
+  let prev: Sample | null = null, steps = 0, sim: Simulation | null = null;
+  const watch = (s: Simulation) => {
+    sim = s; steps++;
+    const now: Sample = { t: s.state.t, r: { ...s.state.r }, v: { ...s.state.v } };
+    for (const m of MARKS) {
+      if (!(m in at) && prev && prev.t <= m && now.t >= m && now.t > prev.t) at[m] = { ...hermite(prev, now, m), bracket: [prev.t, now.t] };
+    }
+    prev = now;
+    if (now.t > 161) throw new Stop();
+  };
+  try { flyCase(c, 'cubesats', sixDof ? { model: 'sixDof', wind: 'calm', seed: 20260919 } : undefined, watch); } catch (e) { if (!(e instanceof Stop)) throw e; }
+  const s = sim as Simulation | null;
+  return { at, steps, status: s?.state.status ?? null, tEnd: s?.state.t ?? null,
+    events: (s?.events ?? []).filter((e) => e.t <= 161).map((e) => [e.key, +e.t.toFixed(3)]) };
+}
+
+it('point mass against six-DOF at three marks', { timeout: 3_600_000 }, () => {
+  const out: unknown[] = [];
+  for (const key of ROWS) {
+    const pm = fly(key, false), six = fly(key, true);
+    const marks = MARKS.map((m) => {
+      const p = pm.at[m], q = six.at[m];
+      if (!p || !q) return { t: m, missing: true, pointMass: p ?? null, sixDof: q ?? null };
+      const dr = sub(q.r, p.r), dv = sub(q.v, p.v);
+      // the point mass's own frame at the mark: radial, along the velocity's horizontal part, across
+      const R = unit(p.r), N = unit(cross(p.r, p.v)), T = cross(N, R);
+      return { t: m, pointMass: p, sixDof: q, dr: norm(dr), dv: norm(dv),
+        drRadial: dot(dr, R), drAlong: dot(dr, T), drAcross: dot(dr, N), dvRadial: dot(dv, R), dvAlong: dot(dv, T), dvAcross: dot(dv, N),
+        radiusPointMass: norm(p.r), radiusSixDof: norm(q.r), speedPointMass: norm(p.v), speedSixDof: norm(q.v) };
+    });
+    out.push({ key, pointMass: { steps: pm.steps, status: pm.status, tEnd: pm.tEnd, events: pm.events },
+      sixDof: { steps: six.steps, status: six.status, tEnd: six.tEnd, events: six.events }, marks });
+    writeFileSync(process.env.WL_OUT ?? 'wl-cross-models.json', JSON.stringify(out, null, 1));
+  }
+});

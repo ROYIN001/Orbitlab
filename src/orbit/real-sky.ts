@@ -6,7 +6,7 @@
  * 3-D view and the map.
  *
  * TEME is taken as the program's inertial frame, and the Greenwich mean
- * sidereal time of UT1 turns the Earth under it (src/orbit/earth-orientation.ts,
+ * sidereal time of UT1 turns the Earth under it (src/orbit/earth-turn.ts, on the table of eop-table.ts,
  * P2.5: TEME's own relation to the Earth, with the IERS's UT1 − UTC), as the
  * sidereal time turns it under the playground's own orbits; the two frames
  * differ by the equation of the equinoxes (about a second of time), which
@@ -15,7 +15,7 @@
  * DOM-free: tests/real-sky.test.ts holds it.
  */
 import { wrapPi } from '../physics/orbital';
-import { earthAngle } from './earth-orientation';
+import { earthAngleAt } from './earth-turn';
 import { v3 } from '../physics/vec3';
 import { orbitFromState, type Orbit, type OrbitState } from './kepler';
 import { groundPoint } from './ground-point';
@@ -64,7 +64,7 @@ export function skyState(o: SkyObject, jd: number): (OrbitState & { error: 0 }) 
   if (e !== 0) return { error: e as Exclude<Sgp4Error, 0> };
   const r = v3(scratchR[0] * 1e3, scratchR[1] * 1e3, scratchR[2] * 1e3);
   const v = v3(scratchV[0] * 1e3, scratchV[1] * 1e3, scratchV[2] * 1e3);
-  const theta = earthAngle(jd), g = groundPoint(r.x, r.y, r.z, theta);
+  const theta = earthAngleAt(jd), g = groundPoint(r.x, r.y, r.z, theta);
   // the angles an orbit state carries are the osculating orbit's, for the playground's readouts
   const o2 = orbitFromState(r, v, jd);
   return {
@@ -112,7 +112,7 @@ export function skyFacts(o: SkyObject): SkyFacts {
  * reused frame after frame.
  */
 export function skyPositions(objs: readonly SkyObject[], jd: number, xyz: Float32Array, latlon: Float32Array): number {
-  const theta = earthAngle(jd);
+  const theta = earthAngleAt(jd);
   let n = 0;
   for (const o of objs) {
     if (sgp4(o.sat, minutesSinceEpoch(o.sat, jd), scratchR, scratchV) !== 0) continue;

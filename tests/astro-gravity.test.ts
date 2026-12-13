@@ -10,7 +10,7 @@ import { fieldAcceleration, fieldPotential, zonalField, type GravityField } from
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import type { V3 } from '../src/astro/base/geodesy';
 import { J2_EARTH, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { J3_EARTH, J4_EARTH, gravityAcceleration } from './fixtures/astro/legacy-zonal';
 
 const F = EGM2008_20;

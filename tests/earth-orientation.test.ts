@@ -3,16 +3,17 @@
  * of UT1 and the pole's wander, against the worked example of Vallado,
  * Crawford, Hujsak and Kelso ("Revisiting Spacetrack Report #3", AIAA
  * 2006-6753, Appendix C, https://celestrak.org/publications/AIAA/2006-6753/),
- * and the IERS data behind them: the file's reading, the days in between, a
- * leap second. The example's tolerance, a metre, was fixed before the
- * comparison.
+ * and the IERS data behind them. The example's tolerance, a metre, was
+ * fixed before the comparison.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { earthAngle, eopAt, setEarthOrientation, temeToItrf } from '../src/orbit/earth-orientation';
+import { earthOrientation, setEarthOrientation } from '../src/orbit/earth-orientation';
 import { EOP_FROM, parseIersFinals, validEarthOrientation, type EarthOrientation } from '../src/provider/earth-orientation';
 import { parseSnapshot } from '../src/provider/data-provider';
-import { gmst } from '../src/physics/orbital';
 import { v3 } from '../src/physics/vec3';
+// Vallado's example (:33-45) on the base's frames (plan S20-WL §6, "Deletions"), its bounds unchanged
+import { framesAt, matVec } from '../src/astro/base/frames';
+import { eopAt, type Jd2 } from '../src/astro/base/time';
 
 const SNAPSHOT_FILE = import.meta.glob('../public/data/earth-orientation.json', { import: 'default', eager: true }) as Record<string, unknown>;
 const bundled = parseSnapshot(Object.values(SNAPSHOT_FILE)[0], 'earthOrientation');
@@ -28,42 +29,31 @@ describe('TEME to the Earth-fixed frame (P2.5)', () => {
   const teme = v3(5094.18010720, 6127.64470520, 6380.34453270);
   const itrf = v3(-1033.47938300, 7901.29527540, 6380.35659580);
   const off = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const utc: Jd2 = { a: jd, b: 0 };
+  const turn = (eop: { dut1: number; xp: number; yp: number }) => matVec(framesAt(utc, eop).temeToItrf, teme);
 
   it('gives the paper\'s Earth-fixed position for its TEME one, to within a metre', () => {
-    const got = temeToItrf(teme, jd, day);
+    const got = turn({ dut1: -0.439961, xp: -0.140682 * ARCSEC, yp: 0.333309 * ARCSEC });
     expect(off(got, itrf) * 1000).toBeLessThan(1);
   });
 
   it('is off by some 260 m there with UT1 taken for UTC and the pole left alone, as before', () => {
-    const before = temeToItrf(teme, jd, null);
+    const before = turn({ dut1: 0, xp: 0, yp: 0 });
     expect(off(before, itrf) * 1000).toBeGreaterThan(200);
     expect(off(before, itrf) * 1000).toBeLessThan(300);
   });
 
   it('reads the dataset set for the page', () => {
     setEarthOrientation(day);
-    expect(off(temeToItrf(teme, jd), itrf) * 1000).toBeLessThan(1);
-    expect(earthAngle(jd)).toBeCloseTo(gmst(jd - 0.439961 / 86400), 12);
+    expect(earthOrientation()).toBe(day);
+    expect(off(turn(eopAt(earthOrientation(), utc)), itrf) * 1000).toBeLessThan(1);
     setEarthOrientation(null);
-    expect(earthAngle(jd)).toBe(gmst(jd));
+    expect(earthOrientation()).toBeNull();
   });
 });
 
 describe('the IERS data (P2.5)', () => {
-  const e: EarthOrientation = { from: '2016-12-30', dut1: [0.40, 0.39, -0.59, -0.60], xp: [0.1, 0.2, 0.3, 0.4], yp: [0.3, 0.3, 0.3, 0.3], predictedFrom: '2017-01-02' };
-
-  it('reads between its days, holds its ends, and keeps a leap second\'s day to itself', () => {
-    const at = (iso: string) => eopAt(jdOf(iso), e);
-    expect(at('2016-12-30T12:00:00Z').xp / ARCSEC).toBeCloseTo(0.15, 12);
-    expect(at('2016-12-30T12:00:00Z').dut1).toBeCloseTo(0.395, 12);
-    // the leap second at the end of 2016-12-31: that day keeps +0.39 s to midnight
-    expect(at('2016-12-31T23:59:00Z').dut1).toBe(0.39);
-    expect(at('2017-01-01T12:00:00Z').dut1).toBeCloseTo(-0.595, 12);
-    expect(at('2010-01-01T00:00:00Z').dut1).toBe(0.40);
-    expect(at('2030-01-01T00:00:00Z').yp / ARCSEC).toBeCloseTo(0.3, 12);
-    expect(eopAt(jdOf('2017-01-01T00:00:00Z'), null)).toEqual({ dut1: 0, xp: 0, yp: 0 });
-  });
-
+  // Interpolation, leap seconds and absent tables are covered in astro-time.test.ts.
   it('reads the IERS file: measured, then predicted, to the last day with every value', () => {
     const csv = [
       'MJD;Year;Month;Day;Type;x_pole;sigma_x_pole;y_pole;sigma_y_pole;x_rate;sigma_x_rate;y_rate;sigma_y_rate;Type;UT1-UTC;sigma_UT1-UTC;LOD',

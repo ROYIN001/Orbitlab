@@ -1,7 +1,7 @@
 /**
  * Time scales of src/astro/base (PF-10) against ERFA (dat, utctai, taitt, dtdb)
  * (tests/fixtures/astro/time/, made by make_time_fixture.py there), and the Earth
- * orientation against the app's present function in src/orbit/earth-orientation.ts.
+ * orientation against the pre-W-L interpolator frozen in fixtures/astro/wl/legacy.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/astro/time/erfa-time.json';
@@ -9,7 +9,7 @@ import {
   eopAt, jd2, julianCenturies, taiMinusUtc, taiToTt, taiToUtc, tdbMinusTt, ttToTai, ttToUtc, utcToTai, utcToTt, utcToUt1,
   type EopTable, type Jd2,
 } from '../src/astro/base/time';
-import { eopAt as eopAtToday } from '../src/orbit/earth-orientation';
+import { eopAt as eopAtToday } from './fixtures/astro/wl/legacy/earth-orientation';
 
 const J = (p: number[]): Jd2 => ({ a: p[0], b: p[1] });
 /** Two dates compared part by part, in seconds: x − y. */

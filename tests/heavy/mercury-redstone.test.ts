@@ -7,7 +7,7 @@ import { describe, it } from 'vitest';
 import { expectFlownMr3, flyMr3 } from '../mr3-harness';
 
 describe('six-DOF Mercury-Redstone 3', () => {
-  it('lobs Freedom 7 to 187 km and brings it down in the Atlantic under its parachutes, as flown', { timeout: 600_000 }, () => {
+  it('returns Freedom 7 by parachute but misses its splashdown by more than 25 km', { timeout: 600_000 }, () => {
     expectFlownMr3(flyMr3('sixDof'));
   });
 });

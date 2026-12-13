@@ -44,7 +44,10 @@
  *
  * The re-check's verdict is the instructor's re-grade.
  */
+import { withFlightMath } from '../astro/base/flight-math';
+import { recheckMath } from '../numerics/recheck-math';
 import { Simulation } from '../physics/simulation';
+import type { DataRecord } from '../physics/flight-earth';
 import { applyAction, readActions, type FlightAction } from '../physics/sim/actions';
 import { parseMissionDocument } from '../config/mission-file';
 import { appBuildId } from '../build-info';
@@ -174,9 +177,9 @@ const MAX_REFLY_STEPS = 2_000_000;
  * back to it). Another engine's clock sums the same steps to a hair either side
  * — measured, Chromium against Node: 1.4e-12 s at T+3 238 s, 2.1e-8 s at
  * T+177 204 s on a two-day flight to GEO, where a nanosecond's window let the
- * re-fly step past the grading boundary and grade a whole 30 s step later. No
- * step is shorter than 1e-4 s (`Simulation.suggestedDt`'s smallest clamp, a
- * pending action's gap), so a 10 µs window still holds one boundary at most.
+ * re-fly step past the grading boundary and grade a whole 30 s step later.
+ * This is a matching window, not a lower bound on step lengths. A scheduled
+ * change can shorten the step below the ordinary pending-action clamp.
  */
 export const SAME_T = 1e-5;
 
@@ -235,6 +238,12 @@ export interface RecordCheck {
   steps: number;
   /** journal commands the re-fly gave at a boundary later than recorded (a record not flown on whole steps) */
   lateActions: number;
+  /**
+   * The record has `data` (the table's and the indices' dates the flight flew with, `LessonRecord.data`) and it is not
+   * the re-flight's: this build's data are not the ones the flight had, so a difference may come from them. False for
+   * a record without `data` (every record made before W-L).
+   */
+  dataDiffers: boolean;
 }
 
 export interface FileCheck {
@@ -386,6 +395,10 @@ export function checkCriterion(c: Criterion, recorded: CriterionGrade | null, re
 
 /** The flight of a record flown again, as far as it was graded; or why it cannot be. */
 export function reflyRecord(lesson: Lesson, record: LessonRecord): { sim: Simulation; grade: LessonGrade; steps: number; lateActions: number } | { reason: CannotReason } {
+  return withFlightMath(recheckMath, () => replay(lesson, record));
+}
+
+function replay(lesson: Lesson, record: LessonRecord): ReturnType<typeof reflyRecord> {
   if (!record.mission) return { reason: 'noMission' };
   const parsed = parseMissionDocument(record.mission, defaultMissionState());
   if (!parsed.usable || parsed.issues.some((i) => i.code !== 'newerVersion')) return { reason: 'mission' };
@@ -434,7 +447,7 @@ function unreadableRecord(job: RecheckJob): RecordCheck {
   return {
     file: job.file, student: job.student, lessonId: job.lessonId, which: job.which, at: r.at, kind: 'flight', status: 'cannotRefly', reason: 'error',
     missing: [], sameBuild: null, app: typeof r.app === 'string' ? r.app : null, recordedVerdict: r.verdict, recheckedVerdict: null,
-    lockBroken: [], criteria: [], flownTo: null, steps: 0, lateActions: 0,
+    lockBroken: [], criteria: [], flownTo: null, steps: 0, lateActions: 0, dataDiffers: false,
   };
 }
 
@@ -530,7 +543,7 @@ export function checkRecord(job: RecheckJob, catalogue: readonly CatalogLesson[]
     sameBuild: typeof r.app === 'string' ? r.app === app : null, app: typeof r.app === 'string' ? r.app : null,
     recordedVerdict: r.verdict, recheckedVerdict: null, lockBroken: [],
     criteria: r.criteria.map((g) => ({ id: g.id, kind: 'missing', recorded: g, rechecked: null, tol: null, status: 'cannotRefly' as const })),
-    flownTo: null, steps: 0, lateActions: 0,
+    flownTo: null, steps: 0, lateActions: 0, dataDiffers: false,
   };
   if (kind === 'case') return { ...out, reason: 'caseLesson' };
   if (kind === 'design') {
@@ -562,7 +575,14 @@ export function checkRecord(job: RecheckJob, catalogue: readonly CatalogLesson[]
     ...out, status: incomplete ? 'cannotRefly' : status, ...(incomplete ? { reason: 'incomplete' as const } : {}),
     recheckedVerdict: grade.verdict, lockBroken: grade.lockBroken, criteria,
     flownTo: sim.state.t, steps: flown.steps, lateActions: flown.lateActions,
+    dataDiffers: r.data !== undefined && !sameDataRecord(r.data, sim.dataRecord),
   };
+}
+
+/** Whether two data records say the same: the four fields, each the same string or both null. */
+function sameDataRecord(a: DataRecord, b: DataRecord): boolean {
+  return a.eopAsOf === b.eopAsOf && a.eopLastDay === b.eopLastDay
+    && a.activityLastMeasured === b.activityLastMeasured && a.spaceWeatherAsOf === b.spaceWeatherAsOf;
 }
 
 export interface CheckOptions {

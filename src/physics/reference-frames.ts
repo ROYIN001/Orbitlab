@@ -32,7 +32,7 @@
 import type { Vec3 } from './vec3';
 import { addScaled, cross, dot, norm, normalize, scale, sub, v3 } from './vec3';
 import { enuFrame } from './orbital';
-import { OMEGA_EARTH } from './constants';
+import { OMEGA_EARTH, TWO_PI } from './constants';
 import { quatRotate, type Quat } from './rigid/math';
 
 export type AxisConvention = 'iso' | 'gost';
@@ -86,7 +86,6 @@ export const MIN_GROUND_SPEED = 1;
 /** Within this of the vertical, yaw and roll have no value (the Euler angles' singularity). */
 export const VERTICAL_LIMIT = 0.5 * Math.PI / 180;
 
-const TWO_PI = 2 * Math.PI;
 const wrap2Pi = (a: number): number => ((a % TWO_PI) + TWO_PI) % TWO_PI;
 const wrapPi = (a: number): number => { const w = wrap2Pi(a + Math.PI) - Math.PI; return w === -Math.PI ? Math.PI : w; };
 const clamp1 = (x: number): number => Math.max(-1, Math.min(1, x));

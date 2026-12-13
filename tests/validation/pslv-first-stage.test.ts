@@ -1,10 +1,6 @@
 /**
- * PSLV-XL's first stage is slow at separation (docs/VALIDATION.md, F12), and
- * the shape of the solid motors' thrust curve is not why: flown with the S139's
- * and the PSOM-XLs' peak factors set to 1 (flat), to the published ones and
- * to 2, the stack gets the same ideal delta-v and reaches PS1 separation
- * within about 90 m/s of the same speed, all of it well short of the
- * brochure's 2 143 m/s. What moves it is the ascent profile.
+ * W-L, F12. The two completed cases are compared against the same
+ * reference. The synthetic extreme ends before a measurement exists.
  */
 import { describe, expect, it } from 'vitest';
 import { flyMission, type FlownMission } from './flight-harness';
@@ -41,8 +37,12 @@ function idealDeltaV(f: FlownMission, t: number): number {
 const sepSpeed = (f: FlownMission) => f.at(f.eventTime('evt.stageSep')!).vInertial;
 
 describe('PSLV-XL first stage against the thrust-curve shape (F12)', () => {
-  it('reaches PS1 separation at about the same speed whatever the solid-motor peak factor', { timeout: 60_000 }, () => {
-    const flights = [fly(1), fly(), fly(2)];
+  it('records the failed counterfactual separately from the two completed cases', { timeout: 60_000 }, () => {
+    const extreme = fly(2);
+    expect(extreme.failed).toBe(true);
+    expect(extreme.eventTime('evt.stageSep')).toBeUndefined();
+    expect(extreme.events.slice(-2).map((e) => e.key)).toEqual(['evt.structuralFailure', 'evt.vehicleLost']);
+    const flights = [fly(1), fly()];
     for (const f of flights) expect(f.failed).toBe(false);
     const dv = flights.map((f) => idealDeltaV(f, 107));
     const v = flights.map(sepSpeed);

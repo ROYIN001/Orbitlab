@@ -151,7 +151,8 @@ describe('the pre-flight light and its fixes', () => {
     expect(passes(mass!)).toBe(true);
     expect(passes(mass! + payloadStep(soyuz))).toBe(false);
     expect(mass!).toBeLessThanOrEqual(soyuz.payloadLEO);
-  });
+    // 3.9 s on an idle machine, 3.4 to 6.9 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 30_000);
 
   it('bisects to the last passing step, and gives up when not even one step passes', () => {
     const calls: number[] = [];

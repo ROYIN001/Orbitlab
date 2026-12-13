@@ -305,7 +305,7 @@ export const isFlightLesson = (l: CatalogLesson): l is Lesson => l.kind === unde
  * What the grader reads: a live simulation, the main thread's mirror of one in
  * the physics worker, or a headless flight in a test all have these.
  */
-export type LessonFlight = Pick<Simulation, 'cfg' | 'plan' | 'state' | 'events' | 'telemetry' | 'debris' | 'site'>;
+export type LessonFlight = Pick<Simulation, 'cfg' | 'plan' | 'state' | 'events' | 'telemetry' | 'debris' | 'site' | 'earth' | 'dataRecord'>;
 
 export type CriterionState = 'pending' | 'passing' | 'pass' | 'fail';
 

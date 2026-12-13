@@ -1,0 +1,312 @@
+W-L, the D-38 table: sizes of the runs of 2026-12-11 (docs/development/reports/W-L-report.md, "Task 3, Then, item 4").
+base = ef375870; head = fa6caccc (the code of 9be77e03); refreshed = the head built after `npm run snapshots` of 2026-12-11
+(space weather as of 2026-12-11T06:00Z, the Earth-orientation table 3,273 days, the satellite catalogue). kB of 1000 bytes, raw.
+
+== 1. `node scripts/bundle-budget.mjs` on the base build: the gate's table
+  group                           size kB  budget kB  overrun kB
+  ------------------------------  -------  ---------  ----------  --
+  index-*.js                       2116.5     2151.5       -35.0  ok
+  index-*.css                       182.0      182.5        -0.5  ok
+  flight.worker-*.js                  4.5        5.0        -0.5  ok
+  tune.worker-*.js                    0.3        1.0        -0.7  ok
+  monte-carlo.worker-*.js             0.3        1.0        -0.7  ok
+  ratings.worker-*.js                 0.3        1.0        -0.7  ok
+  readiness.worker-*.js               0.3        1.0        -0.7  ok
+  reentry.worker-*.js                 0.2        1.0        -0.8  ok
+  lifetime.worker-*.js                0.3        1.0        -0.7  ok
+  screening.worker-*.js               0.3        1.0        -0.7  ok
+  attitude-tune.worker-*.js           0.3        1.0        -0.7  ok
+  recheck.worker-*.js                 0.3        1.0        -0.7  ok
+  lifetime-altitude.worker-*.js       0.3        1.0        -0.7  ok
+  requirement-trades.worker-*.js      0.3        1.0        -0.7  ok
+  other chunks                     2363.2     2368.0        -4.8  ok
+  precache                        12426.6    12706.0      -279.4  ok
+  precache code                   11307.8    11312.0        -4.2  ok
+  precache data/                   1118.8     1394.0      -275.2  ok
+  author-view-*.js                   26.4       26.5        -0.1  ok
+  check-view-*.js                    11.5       12.0        -0.5  ok
+  workspace-content-*.js             33.9       35.0        -1.1  ok
+  workspace-content-*.css             4.8        5.0        -0.2  ok
+  structure-*.js                    292.9      293.0        -0.1  ok
+  structure-*.css                    27.0       27.0        -0.0  ok
+  structure-en-*.js                  66.5       67.0        -0.5  ok
+  structure-ru-*.js                 106.2      107.0        -0.8  ok
+  ru-*.js                           598.5      599.0        -0.5  ok
+  th-*.js                           764.6      765.0        -0.4  ok
+  (101 files precached, manifest 0887703c1a11be; 11307.8 kB code + 1118.8 kB under data/, data baseline 1126.9 kB)
+
+== 1. `node scripts/bundle-budget.mjs` on the head build: the gate's table
+  group                           size kB  budget kB  overrun kB
+  ------------------------------  -------  ---------  ----------  ------------------
+  index-*.js                       2115.0     2151.5       -36.5  ok
+  index-*.css                       182.0      182.5        -0.5  ok
+  flight.worker-*.js                  4.6        5.0        -0.4  ok
+  tune.worker-*.js                    0.3        1.0        -0.7  ok
+  monte-carlo.worker-*.js             0.3        1.0        -0.7  ok
+  ratings.worker-*.js                 0.3        1.0        -0.7  ok
+  readiness.worker-*.js               0.4        1.0        -0.6  ok
+  reentry.worker-*.js                 0.2        1.0        -0.8  ok
+  lifetime.worker-*.js                0.4        1.0        -0.6  ok
+  screening.worker-*.js               0.3        1.0        -0.7  ok
+  attitude-tune.worker-*.js           0.3        1.0        -0.7  ok
+  recheck.worker-*.js                 0.4        1.0        -0.6  ok
+  lifetime-altitude.worker-*.js       0.3        1.0        -0.7  ok
+  requirement-trades.worker-*.js      0.3        1.0        -0.7  ok
+  other chunks                     2410.3     2368.0       +42.3  FAIL
+  precache                        12475.6    12706.0      -230.4  ok
+  precache code                   11356.8    11312.0       +44.8  FAIL: code ceiling
+  precache data/                   1118.8     1394.0      -275.2  ok
+  author-view-*.js                   26.4       26.5        -0.1  ok
+  check-view-*.js                    11.5       12.0        -0.5  ok
+  workspace-content-*.js             33.9       35.0        -1.1  ok
+  workspace-content-*.css             4.8        5.0        -0.2  ok
+  structure-*.js                    292.9      293.0        -0.1  ok
+  structure-*.css                    27.0       27.0        -0.0  ok
+  structure-en-*.js                  66.5       67.0        -0.5  ok
+  structure-ru-*.js                 106.2      107.0        -0.8  ok
+  ru-*.js                           599.7      599.0        +0.7  FAIL
+  th-*.js                           766.3      765.0        +1.3  FAIL
+  (104 files precached, manifest 143ab444a92735; 11356.8 kB code + 1118.8 kB under data/, data baseline 1126.9 kB)
+  bundle budget: precache code is 11356.8 kB, over its code ceiling of 11312.0 kB by 44.8 kB: code may not raise it without a named offset (D-38, budgets.json _notes)
+
+== 1. `node scripts/bundle-budget.mjs` on the refreshed build: the gate's table
+  group                           size kB  budget kB  overrun kB
+  ------------------------------  -------  ---------  ----------  ------------------
+  index-*.js                       2115.0     2151.5       -36.5  ok
+  index-*.css                       182.0      182.5        -0.5  ok
+  flight.worker-*.js                  4.6        5.0        -0.4  ok
+  tune.worker-*.js                    0.3        1.0        -0.7  ok
+  monte-carlo.worker-*.js             0.3        1.0        -0.7  ok
+  ratings.worker-*.js                 0.3        1.0        -0.7  ok
+  readiness.worker-*.js               0.4        1.0        -0.6  ok
+  reentry.worker-*.js                 0.2        1.0        -0.8  ok
+  lifetime.worker-*.js                0.4        1.0        -0.6  ok
+  screening.worker-*.js               0.3        1.0        -0.7  ok
+  attitude-tune.worker-*.js           0.3        1.0        -0.7  ok
+  recheck.worker-*.js                 0.4        1.0        -0.6  ok
+  lifetime-altitude.worker-*.js       0.3        1.0        -0.7  ok
+  requirement-trades.worker-*.js      0.3        1.0        -0.7  ok
+  other chunks                     2411.8     2368.0       +43.8  FAIL
+  precache                        12478.8    12706.0      -227.2  ok
+  precache code                   11358.3    11312.0       +46.3  FAIL: code ceiling
+  precache data/                   1120.5     1394.0      -273.5  ok
+  author-view-*.js                   26.4       26.5        -0.1  ok
+  check-view-*.js                    11.5       12.0        -0.5  ok
+  workspace-content-*.js             33.9       35.0        -1.1  ok
+  workspace-content-*.css             4.8        5.0        -0.2  ok
+  structure-*.js                    292.9      293.0        -0.1  ok
+  structure-*.css                    27.0       27.0        -0.0  ok
+  structure-en-*.js                  66.5       67.0        -0.5  ok
+  structure-ru-*.js                 106.2      107.0        -0.8  ok
+  ru-*.js                           599.7      599.0        +0.7  FAIL
+  th-*.js                           766.3      765.0        +1.3  FAIL
+  (104 files precached, manifest 0dd6f1c7897aac; 11358.3 kB code + 1120.5 kB under data/, data baseline 1126.9 kB)
+  bundle budget: precache code is 11358.3 kB, over its code ceiling of 11312.0 kB by 46.3 kB: code may not raise it without a named offset (D-38, budgets.json _notes)
+
+== 2. reported only (no ceilings), base
+  precache code    files   98  raw  11307.8  gzip   6342.5  brotli   5979.2
+  precache data/   files    3  raw   1118.8  gzip    177.5  brotli    132.9
+  precache         files  101  raw  12426.6  gzip   6520.0  brotli   6112.1
+  other chunks     files   43  raw   2363.2  gzip    762.6  brotli    634.3
+  index-*.js       files    1  raw   2116.5  gzip    630.6  brotli    509.3
+  initial load     files   34  raw   3909.5  gzip   1202.1  brotli    987.0
+
+== 2. reported only (no ceilings), head
+  precache code    files  101  raw  11356.8  gzip   6357.5  brotli   5991.6
+  precache data/   files    3  raw   1118.8  gzip    177.5  brotli    132.9
+  precache         files  104  raw  12475.6  gzip   6535.0  brotli   6124.5
+  other chunks     files   46  raw   2410.3  gzip    777.1  brotli    646.2
+  index-*.js       files    1  raw   2115.0  gzip    630.2  brotli    509.2
+  initial load     files   35  raw   3938.2  gzip   1212.7  brotli    996.3
+
+== 2. reported only (no ceilings), refreshed
+  precache code    files  101  raw  11358.3  gzip   6358.1  brotli   5991.6
+  precache data/   files    3  raw   1120.5  gzip    177.5  brotli    133.2
+  precache         files  104  raw  12478.8  gzip   6535.6  brotli   6124.8
+  other chunks     files   46  raw   2411.8  gzip    777.7  brotli    646.3
+  index-*.js       files    1  raw   2115.0  gzip    630.2  brotli    509.0
+  initial load     files   35  raw   3940.1  gzip   1213.3  brotli    996.3
+
+== 3. chunk by chunk, base against head (chunks.py)
+  file                                                     base B     head B  change B
+  assets/eop-table-*.js                                    159740      94855    -64885
+  assets/msis-*.js                                                     42482    +42482  NEW
+  assets/propagate-*.js                                                24586    +24586  NEW
+  assets/flight-data-*.js                                              16539    +16539  NEW
+  assets/mission-*.js                                      111126     126002    +14876
+  assets/simulation-*.js                                   427758     439100    +11342
+  assets/th-*.js                                           764631     766272     +1641
+  assets/index-*.js                                       2116452    2115032     -1420
+  assets/ephemeris-series-*.js                               1355                -1355  GONE
+  assets/recheck-*.js                                      709139     710376     +1237
+  assets/ru-*.js                                           598461     599668     +1207
+  assets/orbital-*.js                                        4624       5579      +955
+  assets/ltan-*.js                                                       916      +916  NEW
+  assets/real-sky-*.js                                       2328       1599      -729
+  assets/readiness-core-*.js                                 6019       6675      +656
+  assets/geodesy-*.js                                         583                 -583  GONE
+  assets/kepler-*.js                                         5764       6059      +295
+  assets/rolldown-runtime-*.js                                           158      +158  NEW
+  assets/solar-daily-*.js                                  206839     206985      +146
+  assets/flight.worker-*.js                                  4505       4645      +140
+  assets/validation-*.js                                     7728       7863      +135
+  assets/vec3-*.js                                            980       1055       +75
+  assets/lifetime-altitude-*.js                             10807      10876       +69
+  assets/check-view-*.js                                    11476      11541       +65
+  assets/disposal-*.js                                      16506      16565       +59
+  assets/lifetime.worker-*.js                                 323        360       +37
+  assets/reentry-*.js                                        1336       1373       +37
+  assets/reentry-job-*.js                                    2376       2413       +37
+  assets/sgp4-*.js                                          15729      15765       +36
+  assets/readiness.worker-*.js                                327        362       +35
+  assets/monte-carlo.worker-*.js                              303        337       +34
+  assets/ratings.worker-*.js                                  278        312       +34
+  assets/recheck.worker-*.js                                  323        357       +34
+  assets/tune.worker-*.js                                     263        297       +34
+  assets/profile-menu-*.js                                  49067      49087       +20
+  assets/archive-*.js                                       13557      13572       +15
+  assets/monte-carlo-*.js                                    7910       7897       -13
+  assets/screening-job-*.js                                 14766      14756       -10
+  assets/recorder-*.js                                      13171      13166        -5
+  assets/ratings-budget-*.js                                 3175       3172        -3
+  assets/assessment-view-*.js                               17155      17156        +1
+  assets/coverage-*.js                                      18963      18964        +1
+  assets/vehicle-spec-*.js                                  15079      15080        +1
+  files 67 -> 70 ; sum of changes 48932 B; unchanged files 29
+
+== 4. chunk by chunk, head against refreshed (chunks.py)
+  file                                                     base B     head B  change B
+  assets/eop-table-*.js                                     94855      96666     +1811
+  assets/flight-data-*.js                                   16539      16262      -277
+  files 70 -> 70 ; sum of changes 1534 B; unchanged files 68
+
+== 5. the start load (index.html and what it links), base against head: files that change, and every file over 50 kB
+  assets/index-*.js                          2116452   2115032    -1420
+  assets/recheck-*.js                         709139    710376    +1237
+  assets/simulation-*.js                      427758    439100   +11342
+  assets/index-*.css                          181961    181961       +0
+  assets/mission-*.js                         111126    126002   +14876
+  assets/eop-table-*.js                       159740     94855   -64885
+  assets/msis-*.js                                       42482   +42482  new in the start load
+  assets/propagate-*.js                                  24586   +24586  new in the start load
+  assets/coverage-*.js                         18963     18964       +1
+  index.html                                   18383     18447      +64
+  assets/disposal-*.js                         16506     16565      +59
+  assets/sgp4-*.js                             15729     15765      +36
+  assets/vehicle-spec-*.js                     15079     15080       +1
+  assets/screening-job-*.js                    14766     14756      -10
+  assets/recorder-*.js                         13171     13166       -5
+  assets/lifetime-altitude-*.js                10807     10876      +69
+  assets/monte-carlo-*.js                       7910      7897      -13
+  assets/readiness-core-*.js                    6019      6675     +656
+  assets/kepler-*.js                            5764      6059     +295
+  assets/orbital-*.js                           4624      5579     +955
+  assets/ratings-budget-*.js                    3175      3172       -3
+  assets/reentry-job-*.js                       2376      2413      +37
+  assets/real-sky-*.js                          2328      1599     -729
+  assets/reentry-*.js                           1336      1373      +37
+  assets/ephemeris-series-*.js                  1355              -1355  gone
+  assets/vec3-*.js                               980      1055      +75
+  assets/ltan-*.js                                         916     +916  new in the start load
+  assets/geodesy-*.js                            583               -583  gone
+  files 34 -> 35; total 3909522 -> 3938243 B (+28721)
+
+== 6. by source module, from the source-map builds (attribute.mjs, modules.py)
+  == source modules by change of their bytes over every chunk (head - base), |change| >= 300 B
+    +75035  src/astro/base/sun-moon.ts                                 base    5219 in assets/eop-table-*.js | head   80254 in assets/eop-table-*.js
+    -74980  src/orbit/eop-table.ts                                     base   75316 in assets/eop-table-*.js | head     336 in assets/eop-table-*.js
+    +18383  (unmapped)                                                 base  485425 in assets/archive-*.js,assets/assessment-view-*.js,assets/attitude-tune-job-*.js,assets/attitude-tune.worker-*.js,assets/author-view-*.js,assets/autotune-*.js,assets/bank-*.js,assets/check-view-*.js,assets/coverage-*.j
+    -15378  src/astro/propagate/msis-data.ts                           base   15378 in assets/eop-table-*.js | head       0 in -
+    +15374  src/astro/base/msis-data.ts                                base       0 in - | head   15374 in assets/msis-*.js
+    +14939  src/astro/base/msis.ts                                     base       0 in - | head   14939 in assets/msis-*.js
+    -14702  src/astro/propagate/msis.ts                                base   14702 in assets/eop-table-*.js | head       0 in -
+     +4055  src/data/nozzles.ts                                        base       0 in - | head    4055 in assets/mission-*.js
+     +3911  src/physics/nozzle.ts                                      base       0 in - | head    3911 in assets/mission-*.js
+     +3663  src/orbit/solar-series.ts                                  base       0 in - | head    3663 in assets/simulation-*.js
+     -3173  src/orbit/solar-activity.ts                                base    3809 in assets/index-*.js | head     636 in assets/index-*.js
+     +3089  src/physics/flight-earth.ts                                base       0 in - | head    3089 in assets/mission-*.js
+     +2800  src/physics/simulation.ts                                  base   36252 in assets/simulation-*.js | head   39052 in assets/simulation-*.js
+     +2022  src/physics/vehicle.ts                                     base   16953 in assets/mission-*.js | head   18975 in assets/mission-*.js
+     +1641  src/i18n/th.ts                                             base  722607 in assets/th-*.js | head  724248 in assets/th-*.js
+     +1369  src/astro/base/kepler.ts                                   base       0 in - | head    1369 in assets/orbital-*.js
+     -1356  src/physics/ephemeris-series.ts                            base    1356 in assets/ephemeris-series-*.js | head       0 in -
+     +1207  src/i18n/ru.ts                                             base  565414 in assets/ru-*.js | head  566621 in assets/ru-*.js
+      +852  src/astro/base/ltan.ts                                     base       0 in - | head     852 in assets/ltan-*.js
+      +842  src/i18n/en.ts                                             base  355103 in assets/recheck-*.js | head  355945 in assets/recheck-*.js
+      +771  src/physics/rigid/orbit-prediction.ts                      base    3943 in assets/simulation-*.js | head    4714 in assets/simulation-*.js
+      +738  src/physics/sim/staging.ts                                 base    8472 in assets/simulation-*.js | head    9210 in assets/simulation-*.js
+      -633  src/orbit/earth-orientation.ts                             base     715 in assets/real-sky-*.js | head      82 in assets/index-*.js
+      +567  src/physics/sim/rendezvous.ts                              base   14047 in assets/simulation-*.js | head   14614 in assets/simulation-*.js
+      +564  src/design/warnings.ts                                     base    3717 in assets/readiness-core-*.js | head    4281 in assets/readiness-core-*.js
+      -545  src/astro/propagate/activity.ts                            base     545 in assets/eop-table-*.js | head       0 in -
+      +542  src/astro/base/activity.ts                                 base       0 in - | head     542 in assets/msis-*.js
+      +531  src/physics/rigid/actuators.ts                             base    5686 in assets/simulation-*.js | head    6217 in assets/simulation-*.js
+      -520  src/physics/geodesy.ts                                     base     520 in assets/simulation-*.js | head       0 in -
+      +512  src/physics/sim/debris.ts                                  base   14693 in assets/simulation-*.js | head   15205 in assets/simulation-*.js
+      +506  src/astro/base/air.ts                                      base       0 in - | head     506 in assets/msis-*.js
+      +494  src/astro/base/gravity.ts                                  base    1550 in assets/eop-table-*.js | head    2044 in assets/msis-*.js
+      +484  src/astro/base/geodesy.ts                                  base     584 in assets/geodesy-*.js | head    1068 in assets/eop-table-*.js
+      -474  src/physics/orbital.ts                                     base    4408 in assets/orbital-*.js | head    3934 in assets/orbital-*.js
+      +409  src/physics/sim/apollo.ts                                  base   40624 in assets/simulation-*.js | head   41033 in assets/simulation-*.js
+      +388  src/physics/sim/burns.ts                                   base   19336 in assets/simulation-*.js | head   19724 in assets/simulation-*.js
+      -359  src/astro/propagate/density.ts                             base     951 in assets/eop-table-*.js | head     592 in assets/propagate-*.js
+      +344  src/physics/guidance.ts                                    base    6130 in assets/simulation-*.js | head    6474 in assets/simulation-*.js
+      +339  src/physics/rigid/debris-runtime.ts                        base   17310 in assets/simulation-*.js | head   17649 in assets/simulation-*.js
+  sum of all module changes 49080 B; new modules 13 ; gone 6
+  
+  == where the modules the plan names live
+    src/physics/flight-data.ts             base: not in any chunk
+    src/physics/flight-data.ts             head: flight-data.ts 167 B in assets/flight-data-*.js
+    src/data/solar-daily.json              base: not in any chunk
+    src/data/solar-daily.json              head: not in any chunk
+    public/data/space-weather.json         base: not in any chunk
+    public/data/space-weather.json         head: not in any chunk
+    src/orbit/solar-series.ts              base: not in any chunk
+    src/orbit/solar-series.ts              head: solar-series.ts 3663 B in assets/simulation-*.js
+    src/orbit/eop-table.ts                 base: eop-table.ts 75316 B in assets/eop-table-*.js
+    src/orbit/eop-table.ts                 head: eop-table.ts 336 B in assets/eop-table-*.js
+    public/data/earth-orientation.json     base: not in any chunk
+    public/data/earth-orientation.json     head: not in any chunk
+    src/orbit/solar-activity.ts            base: solar-activity.ts 3809 B in assets/index-*.js
+    src/orbit/solar-activity.ts            head: solar-activity.ts 636 B in assets/index-*.js
+    src/physics/flight-earth.ts            base: not in any chunk
+    src/physics/flight-earth.ts            head: flight-earth.ts 3089 B in assets/mission-*.js
+    src/astro/base/msis                    base: not in any chunk
+    src/astro/base/msis                    head: msis-data.ts 15374 B in assets/msis-*.js; msis.ts 14939 B in assets/msis-*.js
+    src/astro/base/gravity                 base: gravity.ts 1550 B in assets/eop-table-*.js
+    src/astro/base/gravity                 head: gravity.ts 2044 B in assets/msis-*.js
+
+== 7. where the data files are, by a string only each holds (grep over dist/assets/*.js)
+  base: src/data/solar-daily.json            'Kp_ap_Ap_SN_F107_since_1932' in solar-daily-*.js (206839 B)
+  base: public/data/space-weather.json       'Space Weather Prediction Center' in index-*.js (2116452 B)
+  base: public/data/earth-orientation.json   'finals2000A' in eop-table-*.js (159740 B), index-*.js (2116452 B)
+  head: src/data/solar-daily.json            'Kp_ap_Ap_SN_F107_since_1932' in solar-daily-*.js (206985 B)
+  head: public/data/space-weather.json       'Space Weather Prediction Center' in flight-data-*.js (16539 B), index-*.js (2115032 B)
+  head: public/data/earth-orientation.json   'finals2000A' in eop-table-*.js (94855 B), index-*.js (2115032 B)
+  (the index chunk names the two sources in its own text; the data are in the other chunk of each line)
+  head: flight-data-*.js is imported with `import"./flight-data-*.js"` by the flight, monte-carlo, ratings, readiness, recheck and tune workers, and with `import(`./flight-data-*.js`)` at three places of index-*.js; it imports solar-daily-*.js.
+
+== 8. the flights with the refreshed data: the probe (wl-time/flights.test.ts.txt) at the head, refreshed against committed
+  fleet rows 27; hashes the same 0; gate 21 -> 21; verdicts that change []
+  physPe: median |d| 0.02425 m; the three largest: electron/leo/50 +160.923, sputnik8k71ps/leo/50 +21.9597, falcon9/leo/50 +3.81682
+  physAp: median |d| 0.02714 m; the three largest: sputnik8k71ps/leo/50 +5989.83, electron/leo/50 -166.985, protonm/gto/50 +4.55451
+  dvLeft: median |d| 2.082e-07 m/s; the three largest: electron/leo/50 -2.789, sputnik8k71ps/leo/50 -1.68373, vulcan/leo/50 -0.205314
+  t: median |d| 2.505e-05 s; the three largest: electron/leo/50 +394.914, vulcan/leo/50 +0.250712, pslvxl/leo/50 +0.0242019
+  i: median |d| 2.476e-09 deg; the three largest: electron/leo/50 -0.0164344, sputnik8k71ps/leo/50 +1.05886e-05, atlasv551/leo/50 +3.17919e-06
+  raan: median |d| 1.205e-07 deg; the three largest: electron/leo/50 -0.0332376, sputnik8k71ps/leo/50 +4.20211e-05, vulcan/leo/50 +3.73071e-05
+  the other flights: placement:f9-leo: moves, placement:f9-leo-engine-out: moves, placement:soyuz-iss: moves, lesson:B1: moves, lesson:B2: moves, lesson:A1: moves, lesson:A2 solved: moves, lesson:A2 wrong: moves, lesson:P1: moves, lesson:P2: moves, lesson:R1 solved: moves, lesson:R1 wrong: moves, lesson:R2: moves; apollo11: the same in every value but its times
+
+== 9. the re-check in Node (tests/recheck.test.ts's check_results call) at the head, refreshed against committed data
+  counts, committed {'match': 0, 'borderline': 0, 'differs': 6, 'cannotRefly': 0}; refreshed {'match': 0, 'borderline': 0, 'differs': 6, 'cannotRefly': 0} (the fixtures are not re-recorded yet: every record differs from W-L's flights either way)
+  values that differ: 11
+    class-leo (passed, 2026-10-06T07:10:00.000Z): flownTo: 3242.7464455461786 -> 3242.7651953885206
+    class-leo (passed, 2026-10-06T07:10:00.000Z): steps: 3995 -> 3994
+    class-leo (last, 2026-10-06T07:20:00.000Z): criterion c2 (dvLeft) rechecked.value: 25.647668158535843 -> 23.586400329948393
+    class-leo (last, 2026-10-06T07:20:00.000Z): criterion c3 (orbit.period) rechecked.expected: 88.84235945240457 -> 88.84152476702376
+    class-leo (last, 2026-10-06T07:20:00.000Z): flownTo: 555.0099856184037 -> 555.0099856181722
+    class-leo (last, 2026-10-06T07:20:00.000Z): steps: 3710 -> 3707
+    class-abort (passed/last, 2026-10-06T07:30:00.000Z): criterion c2 (abort.maxG) rechecked.expected: 17.427964687914454 -> 17.427964686841218
+    class-theos (passed/last, 2026-10-06T08:00:00.000Z): criterion life (sat.lifetime) rechecked.value: 19.544867143544217 -> 19.544852818380974
+    class-theos (passed/last, 2026-10-06T08:00:00.000Z): criterion life (sat.lifetime) tol: 0.019544867143544215 -> 0.019544852818380976
+    class-theos (passed/last, 2026-10-06T08:00:00.000Z): criterion dv (sat.dvMargin) rechecked.value: 33.424711898499424 -> 33.42471180574253
+    class-theos (passed/last, 2026-10-06T08:00:00.000Z): criterion dv (sat.dvMargin) tol: 0.0033424711898499427 -> 0.0033424711805742535

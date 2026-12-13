@@ -1,3 +1,4 @@
+import { flightMath as Math } from '../../astro/base/flight-math';
 import { type Vec3, cross, dot, norm, scale } from '../vec3';
 
 /** Hamilton, scalar first. Active rotation from Body (+X nose) to ECI. */

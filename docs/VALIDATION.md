@@ -21,6 +21,9 @@ Later, Falcon Heavy took the same published first-stage masses and Falcon 9's ma
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
 fairing jettison rule (§4, F14). None of these was fitted.
 
+[§10](#10-re-running) records the W-L comparisons, including the rows whose agreement changed.
+The dated tables in §§2–4 describe the runs on which the earlier findings were based.
+
 Status on 2026-10-01:
 
 | vehicle | reference | state |
@@ -56,7 +59,7 @@ Status on 2026-10-01:
 | Satellite subsystems (D06) | SMAD's tables and worked examples as the TU Delft reader gives them; Rickman (TFAWS 2023); Starin & Eterno and Hull (NTRS, chapters of the New SMAD); MarCO (JPL DESCANSO 18), Palo et al. 2014, ITU-R P.525-5; ESA, NASA and eoPortal for Sentinel-2, Landsat 8 and THEOS-2; NASA TM-113111; IADC-02-01 Rev. 4 | All met but one, recorded (TM-113111's arcjet row, 0.11 kg under); five slips in Starin & Eterno, four in Palo and three in Valispace recorded; the propagator's Sun 0.45° from the orbit tools' (a finding); four bugs found in review fixed (§9), 2026-10-01 |
 | The satellite model, and a designed satellite in Orbit and Launch (D06) | The cores themselves; the catalogue satellites' own flights; the design's orbit | Every figure the cores' own; copies of catalogue satellites fly their recordings exactly, point mass and six-DOF; NAPA-2 and THEOS-2 designs reach their orbits within 3.0 km and 0.001°, the node 2.6° off by the true and the mean Sun (a finding); the communications, weather and science templates short of Δv (findings) (§9), 2026-10-01 |
 | Requirements to an orbit and a satellite (D07) | D06 and O04; USGS's and ESA's repeat cycles; TU Delft's data-volume example | All met; D07's closed-form eclipse 0.12 % from D06's sampled one, its array and battery sized with the payload off in the shadow; a repeat cycle off a sun-synchronous plane found not to be whole days (fixed) (§9), 2026-10-01 |
-| The instructor's re-check (T01, T02) | The same flights and designs in Node and in Chromium; a live flight against the headless one | Live equals headless bit for bit; Node and Chromium within 1.4e-12 s and 1.4e-11 m/s on flights and 5.4e-15 relative on designs, against tolerances fixed before; a two-day flight graded a step late across engines, found and fixed (§9), 2026-10-01 |
+| The instructor's re-check (T01, T02) | Node and Chromium on the same recorded inputs | W-L agrees on the six results for each dataset within the per-field tolerances, but exceeds the 2026-09-30 maxima for time and Δv. The classroom page is held. See §9 and §10. |
 | Lesson packs (T03) | The owner's review, not yet done; the worked solutions flown and graded | 17 lessons in five packs, drafts; two tolerances set after a flight, said so (§9), 2026-10-01 |
 
 ## 1. Method
@@ -605,10 +608,10 @@ Soyuz-2.1a already uses). The point-mass programme is unchanged.
 
 Six-DOF rows in tolerance, all five flights: **48 → 53 of 66** at the time of this change. The
 disagreements left are listed in `tests/heavy/validation-falcon9.test.ts`. The point-mass rows
-were unchanged by it (49 of 66 then). By the lists the two tests hold today, which fail when a
-set changes in either direction, the counts are **55 of 66** (six-DOF, 11 disagreements) and
+were unchanged by it (49 of 66 then). By the lists held on 2026-11-29, which fail when a
+set changes in either direction, the counts were **55 of 66** (six-DOF, 11 disagreements) and
 **50 of 66** (point mass, 16 disagreements in `tests/validation/falcon9-webcast.test.ts`);
-counted on 2026-11-29.
+see [§10](#10-re-running) for the later W-L comparison.
 
 **What else the change moved** (`npm test` green; the two long suites re-run separately):
 
@@ -1350,7 +1353,9 @@ SpaceX does not publish that schedule, and Arabsat-6A is the only Block 5 Falcon
 here, so it is not fitted. The disagreement list is unchanged, and max Q moved 3 s earlier
 (T+48 s against 69 s): a q-limited plateau puts the peak where the plateau starts.
 
-**F12. PSLV-XL's first stage flies too steep.** At first-stage separation the model is at
+**F12. PSLV-XL's first stage flies too steep.** The following comparison is historical.
+The W-L run in [§10](#10-re-running) lost the factor-2 vehicle before separation.
+In the original run, at first-stage separation the model was at
 1 512 m/s inertial against 2 143 m/s (−29 %), and 14 km higher. The stage and strap-on masses
 agree with ISRO's brochure (139 t, 6 × 12.2 t), and so do the burn times. The second stage makes
 up the speed (4 066 m/s against 4 033 at its separation). The real flight then climbs to 451 km
@@ -2614,8 +2619,14 @@ on its content.**
 - The duplicated constants (M7: J2 and the rotation rate in `src/physics/constants.ts` against the
   field's and the base's; a third ellipsoid in `src/orbit/applications.ts`), which S20-WL leaves
   for later.
-- The point-mass step schedule's first-order error (1.27 km at 500 s, PF-15), not found as work in
-  S20-WL: to be put to the owner and to W-L's session.
+- The point-mass step schedule (PF-15). The original halving changed position by 1.27 km at
+  500 s. [W-L Task 3 (k)](development/plan/S20-WL.md) corrected the timing of known changes,
+  depletion and delayed separation, hold-down release, the fairing decision, rounding at the
+  tail-off reserve and the strap-on throttle step. It also exposed a separate RK4 sub-step
+  count. [§10](#10-re-running) records the remaining non-monotone result at 500 s.
+  The follow-up after W-L must decide how often guidance is sampled, how to handle max-Q
+  hysteresis and solid propellant, and how to locate switches, cut-off and burn completion
+  ([step study](development/reports/W-L-measure-steps.md)).
 - The re-entry default (the audit's §3): make the fitted coefficient the default where the data
   allow, give the eccentric Cowell path a bound, and have the tool say whether the coefficient
   comes from the object's own tracking.
@@ -3762,6 +3773,12 @@ rating, and on a Falcon 9 that cannot lift off. **Met.**
 `tests/design-static-fire.test.ts`, `tests/design-test-stand.test.ts`) fires an engine with the
 engine model every flight runs.
 
+**W-L update.** The stand now evaluates the nozzle at each sample's own level and ambient
+pressure ([PHYSICS §4](PHYSICS.md#4-propulsion-and-mass)). The revised Raptor 2 catalogue
+entry gives 328.1 s at sea level against a quoted 327 s. Only Vulcain 2.1 (5.0 %) and
+Rutherford (2.6 %) remain above 2 %. The 8 % limit stays in force. The following measurements
+describe the original stand, including its constant-Isp assumption during transients.
+
 - **Steady state:** for every liquid installation in the fleet (more than 60 firings), thrust is
   count × thrustVac at zero pressure and count × thrustSL at 101 325 Pa exactly, and Isp in
   vacuum is ispVac within 1e-12. **Met.**
@@ -3851,22 +3868,28 @@ verdict, and always flies the insertion probe for a vehicle of one's own.
 air, the guidance programme the design carries (a remix keeps its origin's), 6 to 9 probe flights a
 rating. The rating orbits are the
 vehicle's (or its origin's) published reference orbit, else 200 km at the site's lowest
-inclination for LEO, and the fleet's `gto` preset. `tests/design-ratings.test.ts`, bound ±25 %
-against the published figure, fixed first:
+inclination for LEO, and the fleet's `gto` preset. The ±25 % bound against the published
+figure in `tests/design-ratings.test.ts` was fixed before the first run.
 
-| vehicle and rating | computed / published, kg | ratio | result |
-| --- | --- | --- | --- |
-| Soyuz-2.1a LEO (240 km × 51.6°, Baikonur) | 7 021 / 7 430 | 0.945 | met |
-| Falcon 9 LEO | 20 031 / 22 800 | 0.879 | met |
-| Long March 2D LEO (200 km × 41°, Jiuquan) | 3 165 / 3 500 | 0.904 | met |
-| Vega-C LEO | 4 330 / 3 300 | 1.312 | **missed** |
-| Ariane 64 LEO | 26 274 / 21 600 | 1.216 | met |
-| Electron LEO | 315 / 300 | 1.050 | met |
-| Falcon 9 GTO | 6 832 / 8 300 | 0.823 | met |
-| Ariane 64 GTO | 13 328 / 11 500 | 1.159 | met |
+With W-L (`8669c5ce`, [CI run 48849168548](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548)),
+all eight searches converged using the Build budget of up to 40 flights per call, with no
+wall-clock limit on the search. Five ratings changed from the earlier model and shorter
+search budget. The same seven met the bound. Both ratios use the same published figure.
 
-- **Vega-C's miss is not explained.** To its published reference orbit, 700 km × 98.2° from
-  Kourou, it rates 2 906 kg against 2 300 kg (1.26), limited by the burns after the insertion, so
+| Vehicle and rating | Published (kg) | Before W-L (kg) | Before W-L ratio | W-L (kg) | W-L ratio | Result in both |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Soyuz-2.1a LEO (200 × 240 km × 51.6°, Baikonur) | 7 430 | 7 021 | 0.945 | 7 988 | 1.075 | met |
+| Falcon 9 LEO | 22 800 | 20 031 | 0.879 | 20 031 | 0.879 | met |
+| Long March 2D LEO (200 km × 41°, Jiuquan) | 3 500 | 3 165 | 0.904 | 3 121 | 0.892 | met |
+| Vega-C LEO | 3 300 | 4 330 | 1.312 | 4 371 | 1.325 | **missed** |
+| Ariane 64 LEO | 21 600 | 26 274 | 1.216 | 26 274 | 1.216 | met |
+| Electron LEO | 300 | 315 | 1.050 | 311 | 1.037 | met |
+| Falcon 9 GTO | 8 300 | 6 832 | 0.823 | 6 756 | 0.814 | met |
+| Ariane 64 GTO | 11 500 | 13 328 | 1.159 | 13 328 | 1.159 | met |
+
+- **Vega-C's miss remains unexplained.** A separate measurement before W-L for its published
+  reference orbit (700 km × 98.2° from Kourou) gave 2 906 kg against 2 300 kg (1.26).
+  The burns after insertion limited the rating in that check, so
   the 200 km convention does not explain the LEO miss on its own. The suspects are AVUM+'s burns
   counted as instantaneous (2.42 kN under a 4 t payload burns for minutes) and the solid stages.
 - **The method was changed after its first result.** The first method judged a payload delivered by
@@ -3877,12 +3900,12 @@ against the published figure, fixed first:
   changed. Both results are in the test's comment.
 - **A bug found in review:** a typed rating capped a computed one when the verdict filed the rating
   orbit under another class (an orbit at 95° or more is SSO to it): Vega-C to 700 km × 98.2° came
-  out 2 297 kg, its own typed 2 300 kg. Fixed; the eight figures above did not move.
+  out 2 297 kg, its own typed 2 300 kg. That fix left the eight pre-W-L ratings unchanged.
 - GTO ratings count the burns after the insertion as instantaneous, so a low-thrust kick stage is
   rated generously, and the search assumes that a vehicle that delivers a payload delivers any
   lighter one.
-- **Finding in the browser, not a test:** Falcon 9 with its second stage stretched to 110 % and
-  130 % rates 18 130 and 8 870 kg to LEO, against 20 031 kg unchanged; heavier payloads end short
+- **Earlier browser observation before W-L.** Falcon 9 with its second stage stretched to 110 % and
+  130 % rated 18 130 and 8 870 kg to LEO, against 20 031 kg unchanged. Heavier payloads ended short
   of orbit (`noInsertion`). A remix flies its origin's guidance programme, set for the original
   rocket; that this is the cause is a guess, not shown.
 
@@ -4691,8 +4714,40 @@ clear pass with an Abort journaled at T+60 s.
 | after grading at the end (2026-10-01, as its report gives it) | within about 1e-11 | within about 1e-11 | 3.6e-13 min | every value within about 1e-11 |
 | run again for this section, at 120a4f0 (2026-10-01; 6 records, 4 match and 2 borderline) | 1.36e-12 s | 1.36e-11 m/s | 3.55e-13 min | event times, the crew's peak load and every design measure 0 |
 
-`Math.*` does not agree bit for bit between the two engines, but the differences are about ten
-orders of magnitude inside the table; the step counts, statuses and verdicts were equal every time.
+The `Math.*` functions can produce different last bits in these engines.
+For these historical runs the step counts, statuses and verdicts were equal.
+The current comparison is below.
+
+| 13 December 2026, Node 22.23.3 vs Debian Chromium 154 | Grading time reached | Δv left | Period | Same status and grade |
+|---|---:|---:|---:|---|
+| W-L, committed data | 6.594e-11 s | 3.616e-10 m/s | 2.586e-12 min | 6/6 |
+| Same source, refreshed data | 4.638e-11 s | 1.766e-10 m/s | 4.263e-12 min | 6/6 |
+
+Both comparisons **miss** the maxima of 1.4e-12 s and 1.4e-11 m/s that
+[Task 4](development/plan/S20-WL.md) takes from the first row. Both remain
+within the original tolerances in the per-field test (0.01 s and 0.01 m/s
+respectively). Neither comparison changes a limit. The calculation was
+run directly in the two engines, with the held classroom page left disabled.
+On the committed snapshots there are three matches, two borderline and
+one different record. With fresh data the two `class-leo` records move
+to “differs”, leaving two matches, one borderline and three different.
+Both engines see this change. All six pass/fail results remain the same.
+These old submissions carry no version stamp for their data, so the absence
+of a `dataDiffers` note cannot establish data identity.
+
+The [controlled comparison](development/reports/W-L-engine-comparison.md) reproduces the
+historical maxima to their published precision on the old source with Chromium 141.
+W-L exceeds both limits even with that browser. Browser distributions with the same
+version number also differ. In the two affected W-L records the discrepancies in time
+and Δv vanish when an isolated diagnostic substitutes Node's result for a mathematical
+operation only on identical operands. The table above reports native results before the fix.
+
+The owner's follow-up requested correction and closure of 2B. The two measured
+flight differences are now **0 s and 0 m/s** on each dataset with Node 22.23.3 and
+Debian Chromium 154.0.8037.57. The [T02 check](../tests/fixtures/astro/evidence/wl-compare/README.md)
+now enforces both raw limits and the S07 relative design limit of 5.4e-15.
+The largest relative design difference was 2.9084e-15 on refreshed data.
+The signed fixtures and every grade threshold are unchanged.
 
 - **A cross-engine bug found in review, fixed.** Re-checked in Chromium, a two-day flight to GEO
   recorded in Node was graded one 30 s step late and still said "match": Chromium's clock reached
@@ -4747,6 +4802,10 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
 
 ### Grading the orbit at the flight's end (T01, T03)
 
+> These are the original T01 and T03 measurements. W-L keeps the time of the
+> measurement and changes which orbit the two transfer exercises ask about.
+> See the current [grading evidence](#regression-references-and-lessons) below.
+
 A live page grades a flight at the first frame that shows its end, and under time warp that frame
 can come minutes late, when a transfer orbit's osculating elements have moved. Since 2026-10-01
 every event carries the state its step left the flight in, with the impulse a shut-down engine's
@@ -4777,6 +4836,9 @@ read the end event's (`src/lessons/measures.ts`, `tests/lesson-grading-end.test.
   events gained a state; it now also checks the state at that instant.
 
 ### The lesson packs (T03)
+
+> The numerical examples here describe T03 before W-L. For the current A1,
+> R2, P1 and P6 results, see [the W-L measurements](#regression-references-and-lessons).
 
 Five packs ship as lesson files under `public/lessons/packs/`, written from their sources
 (`src/lessons/pack-sources/`) by `scripts/lesson-packs.ts`: IPST basic science (M.5–M.6), IPST
@@ -4829,7 +4891,8 @@ and `tests/heavy/lesson-packs-sixdof.test.ts`:
   [report](development/reports/argon4-fu-imu.md)'s question 1, option (ก), which the owner chose
   in chat on 2026-10-17, verbatim "IMU1 ก"; [DECISIONS](DECISIONS.md), "Decided 2026-10-17
   (Argon4 follow-up questions, chat)"). With the 1 500 m bound the heavy file passes, 3 of 3
-  (313.3 s). Lesson 15.3 flies
+  (313.3 s) on that earlier run. The later W-L decision 12.ก retains the 1 500 m limit.
+  Lesson 15.3 flies
   uncrewed, against the research, because a crewed failed flight ends in the escape system's
   landing, which the grader does not end.
 
@@ -4910,6 +4973,168 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### W-L comparison of the flight models
+
+The [point-mass checks](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548)
+and the [heavy checks](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356)
+used [`8669c5ce`](https://github.com/ROYIN001/Orbitlab/tree/8669c5ceb40dcfabdfd217712806e8ca26cb0569).
+The published references in `tests/validation/reference-data.ts` and the tolerances of §1
+stayed fixed. W-L held these comparisons out of model development. Earlier fitting of the
+vehicles is described in §§1–4. A change in either direction breaks the check of the named
+disagreements, even when the total stays the same.
+
+| Comparison | Previous rows in tolerance | W-L rows in tolerance | Test under `tests/` |
+| --- | ---: | ---: | --- |
+| Five Falcon 9 webcasts, point mass | 50/66 | 50/66 | `validation/falcon9-webcast.test.ts` |
+| Five Falcon 9 webcasts, six-DOF | 55/66 | 53/66 | `heavy/validation-falcon9.test.ts` |
+| Twelve published timelines, point mass | 76/108 | 73/108 | `validation/timelines.test.ts` |
+| Twelve published timelines, six-DOF | 72/108 | 69/108 | `heavy/validation-timelines.test.ts` |
+
+The 108 rows comprise 74 times, 23 altitudes, seven inertial speeds and four insertion
+apsides. A missing measurement counts as a gross disagreement. The published references include
+planned milestones and events commanded at the published time. These fractions describe the
+comparisons available, including those inputs. The checks use unrounded values.
+
+| Model and measurement | Published value and tolerance | W-L result | Change in agreement |
+| --- | ---: | ---: | --- |
+| Point mass, CRS-16 max Q | 54.0 ± 5.4 s | 48.4 s | Early, now outside |
+| Point mass, SSO-A speed at 100 s | 778 ± 83 m/s | 861 m/s | Now inside |
+| Six-DOF, SSO-A max Q | 58.0 ± 5.8 s | 51.7 s | Early, now outside |
+| Six-DOF, GPS III SV01 speed at 60 s | 359 ± 41 m/s | 317 m/s | Low, now outside |
+| Point mass, Atlas V Juno max Q | 46.4 ± 4.6 s | 41.5 s | Early, now outside |
+| Point mass, Atlas V Juno fairing | 204.9 ± 20.5 s | 157.1 s | Still early |
+| Six-DOF, Ariane 64 VA267 booster separation height | 87.0 ± 14.1 km | 101.8 km | High, now outside |
+| Six-DOF, Ariane 64 VA267 fairing height | 127.0 ± 20.1 km | 160.0 km | Still high |
+| Point mass, Progress MS-19 insertion | 193 × 240 km | Both missing | Two new disagreements |
+| Six-DOF, Progress MS-19 insertion | 193 × 240 km | Both missing | Two new disagreements |
+
+The max-Q callout is compared with the simulated peak of dynamic pressure. The throttle
+programme and the new thrust law affect the speed through the lower atmosphere. Atlas V uses
+a heating criterion for the fairing (§4). The comparison alone cannot isolate each change's
+share of the error. The follow-up on throttle profiles (M-PHYSICS-080, [decision 9](DECISIONS.md))
+remains separate from this measurement. No profile was fitted to these results.
+
+For Progress MS-19 the comparison reads the announced parking or target orbit. Both original
+checks stopped at the missing perigee. A readout of the same cases found exactly two missing
+measurements in each model (`tests/validation/timeline-measurements.ts`). The point-mass flight reported a low perigee of 131 km at
+T+532.21 s and payload separation at T+533.46 s. The six-DOF flight reported 120 km at
+T+532.08 s and separation at T+533.33 s. Neither event supplies the announced pair. Both
+models agree with the other twelve rows.
+
+**PSLV-XL C52, F12.** The point-mass comparison in `validation/pslv-first-stage.test.ts`
+keeps the 2,143.3 m/s reference at first-stage separation. The catalogue factors for the
+S139 and PSOM-XL are the rounded ratios of published peak to mean thrust
+(4,846.9/3,400 and 703.5/460 kN, respectively, in `src/data/parts.ts`).
+
+| S139 and PSOM-XL factors | Separation time | Inertial speed at separation |
+| --- | ---: | ---: |
+| 1 and 1, flat | 107.38 s | 1,575 m/s |
+| 1.43 and 1.53, catalogue | 107.34 s | 1,520 m/s |
+| 2 and 2, synthetic extreme | No separation | No speed to compare |
+
+Both completed cases fall short of the published speed. They remain subject to the same
+checks on ideal Δv at 107 s and on the separation-speed difference. With both factors set
+to 2 the model reports structural failure and vehicle loss at T+29.4 s. The historical
+three-speed comparison in §4 therefore applies only to the earlier model.
+
+**Historical flights.** Keep the orbit at a given instant separate from the extremes of
+the radius over the next revolution. Both are measured from the equatorial radius.
+
+| Case | Observation on the W-L build | Comparison |
+| --- | --- | --- |
+| Vostok-1, six-DOF lesson 5.4 | 180.991 × 306.326 km osculating, 180.965 × 324.725 km over a revolution | The osculating apogee misses 327 ± 5 km. The flight reports `evt.targetOrbit` using the physical apsides. |
+| Vostok-1, six-DOF return | 15.590 km from the reference, −15.6 km along track and about zero across track | The distance exceeds 15 km and the along-track magnitude exceeds 10 km. The cross-track component is inside 10 km. |
+| Mercury-Redstone 3, point mass | 513.038 km downrange, 32.919 km from the reference landing | Both the 25.738 km range error and the landing miss exceed 25 km. |
+| Mercury-Redstone 3, six-DOF | 28.367 km from the reference landing | The landing miss exceeds 25 km. The downrange error is within 25 km. |
+
+The Vostok-1 six-DOF recording also exceeded its separate memory limit on this build
+(101,678,540 bytes against 101,000,000, with 4,848 frames and no thinning).
+
+### Step schedule and integration
+
+[PHYSICS §2](PHYSICS.md#2-equations-of-motion) describes the two measurements. On the
+Falcon 9 flight to the ISS plane, *k* divides the whole suggested step in
+`tests/integrator-convergence.test.ts`. Each difference is a vector norm at the same elapsed time.
+The position and velocity limits apply to *k* = 1 against 2.
+
+| Elapsed time (s) | Position 1 to 2 (m) | Position 2 to 4 (m) | Velocity difference 1 to 2 (m/s) | Limits (m, m/s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 60 | 23.27 | 10.59 | 1.018 | 30, 2 |
+| 150 | 374.54 | 271.10 | 3.483 | 800, 10 |
+| 300 | 1,158.32 | 807.93 | 5.185 | 2,500, 12 |
+| 500 | 1,464.05 | 1,557.77 | 7.345 | 3,000, 16 |
+
+The differences meet the absolute limits at all four times. **At 500 s the second halving
+increased the position difference by 93.73 m.** This misses the original monotonicity check.
+The separate fixed-cadence comparison in `tests/astro-wl-steps.test.ts` passed the 5 cm
+and 2 mm limits against 64 RK4 sub-steps on all three flights at 120, 300 and 500 s.
+The convergence of the decision schedule remains open under R-23.
+
+### Explicit flight cases (G01)
+
+On the [first group of 14 cases](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356/job/151020520115),
+13 still meet the original fleet test. The Falcon Heavy `leo/25` IGM case enters orbit
+but reports `evt.burnAlignmentTimeout` followed by `evt.offTargetOrbit`.
+The original acceptance check returns the single failure `no evt.targetOrbit`.
+The test now requires this exact failure and event sequence. The paired PEG
+case still meets the original test. No guidance settings or limits changed.
+
+### Dispersed flights (G05)
+
+The [W-L navigation set](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356/job/151020520308)
+used the same seed and twenty six-DOF trials. Nineteen reached orbit and eighteen
+reached the target. Trial 11 (zero-based) ended with `evt.outOfPropellant`.
+Trial 13 reached orbit off target as in the earlier record. This misses the
+previous requirements of no losses and at least 19 on target. The test checks
+both original limits as named misses and pins the exact trial indices and outcomes.
+On the 18 that reached the target the 3σ spreads still meet the original limits.
+The comparison is against the simulator's previous run.
+
+### Regression references and lessons
+
+The signed W-L table uses a single set of results from the identified build, including the
+27 point-mass and 21 six-DOF fingerprints, six flexible-body comparisons, the Apollo 11
+reference, assessment flights and lesson records. These checks detect changes in the
+simulator. Only comparison against external evidence tests agreement with observed flights.
+On 13 December 2026 the owner signed the [table](development/reports/W-L-rerecord.md)
+and requested a stop before confirmation. The [Node and Chromium comparison](development/reports/W-L-engine-comparison.md)
+exceeded both limits in S20-WL Task 4 item 3. The per-field checks passed on all six records.
+After correction the original limits pass on both datasets. See [PR #304](https://github.com/ROYIN001/Orbitlab/pull/304) for the confirming run and independent count.
+
+- Lesson 1.4 retains its 17,500 kg payload minimum and 150 m/s reserve. The worked 17.5 t
+  flight leaves 230.718 m/s. At 18 t it leaves 148.580 m/s and misses the reserve.
+- Lesson 5.3 compares the simulated 95.2094 min with the historical 96.2 min.
+  The point-mass flight at 83.6 kg reaches 213.397 × 856.520 km and reports
+  `evt.offTargetOrbit` against 215 × 939 km. A correct reading can earn lesson credit
+  even though the simulated flight misses the historical target.
+- For A1 (12.1) and R2 (14.2), the task gives the two heights printed in the
+  insertion event. For 252 × 35,740 km, Kepler's ellipse gives a = 24,374.137 km,
+  e = 0.727985 and T = 631.181 min. The instantaneous osculating ellipse gives
+  a = 24,405.245 km. The exercises use the displayed pair with their original
+  tolerances. The planned 250 × 35,786 km differs by 22 km in a, within the A1
+  tolerance and outside the R2 tolerance.
+- P1 (13.1) gives 1,428.859 min at the achieved height. The textbook 1,436.07 min
+  misses the existing ±5 min band. P6's eclipse comparison differs by 67.222 s,
+  outside the 60 s reference band. Both discrepancies remain recorded.
+- New placement tests use bank revision 2. Earlier attempts, including those
+  without an explicit revision, retain the previous chart keys of 22.36 kPa and
+  157.1 s. The W-L chart reads 22.15 kPa and 157 s. Tolerances stay at 8% and
+  4% respectively. The old scoring fingerprint and the original audit sample
+  remain checks on revision 1.
+- Lesson 15.2 (S2) retains the 1,500 m peak position error limit through third-stage cut-off.
+  The [S2 supplement](development/reports/W-L-rerecord.md#s2) records a 1,408.12 m pass at the
+  previous pack time and a 1,557.64 m miss at the signed time for the same answer.
+  The alternate worked example still passes at 363.75 m. The October results above refer to an earlier model.
+- The 1,650 kg Vega-C reference flight lights AVUM+ at T+339.24 s, with the next ignition
+  at about T+3,023 s. The later burn was previously described as the first.
+- For Electron's 150 kg “No Time Toulouse” mission the point-mass fairing event at
+  T+182.32 s is inside 187 ± 18.7 s. The six-DOF event remains outside. Neither result
+  changes the list. The separate fleet check uses a 200 kg payload.
+- The re-check retains two borderline records and the original THEOS-2-class submission.
+  Its lifetime, data per day and Δv margin differ on re-check. Its grade is still a pass.
+
+### Commands
+
 ```sh
 npx vitest run tests/kepler.test.ts tests/orbit-playground.test.ts tests/maneuvers.test.ts tests/maneuver-setup.test.ts tests/budget.test.ts tests/applications.test.ts   # the Orbit section, ~3 s
 npx vitest run tests/sgp4.test.ts tests/omm.test.ts tests/real-sky.test.ts tests/satellite-catalogue.test.ts tests/passes.test.ts tests/uncertainty.test.ts   # real satellites, ~3 s
@@ -4923,7 +5148,8 @@ npx vitest run tests/ballistic.test.ts                                          
 npx vitest run --config vitest.heavy.config.ts tests/heavy/reentry-agencies.test.ts   # P2.5: re-entries the agencies' way, 100 objects
 npx vitest run tests/d01-vehicles-identity.test.ts tests/d01-fleet-fingerprint.test.ts tests/parts.test.ts tests/parts-engine-masses.test.ts tests/design-*.test.ts   # the Build section (D01–D05)
 npx vitest run --config vitest.heavy.config.ts tests/heavy/sixdof-fingerprint.test.ts   # D01: 21 six-DOF flights of 160 s, ~4 min
-npx vitest run tests/validation                                                   # point mass, ~10 s
+npx vitest run tests/integrator-convergence.test.ts tests/astro-wl-steps.test.ts   # decision cadence and RK4 sub-steps
+npx vitest run tests/validation                                                   # point mass
 npx vitest run --config vitest.heavy.config.ts tests/heavy/validation-falcon9.test.ts   # six-DOF, ~6 min
 npx vitest run --config vitest.heavy.config.ts tests/heavy/validation-timelines.test.ts # six-DOF, ~13 min
 npx vitest run --config vitest.heavy.config.ts tests/heavy/screening-filter.test.ts     # the time filter's whole sweep, ~4 min
@@ -4940,6 +5166,6 @@ npm run build && CHROMIUM=/path/to/chromium node tests/browser/run.mjs satellite
 The Phase 4 times were measured on 2026-10-01 on the shared four-core build machine, under a load
 of about nine; the journeys' under a load of about seventeen.
 
-When a test fails, its message prints the whole comparison table for that flight. If the change
-behind it is intended, update the disagreement list in the test and the tables and findings here
-in the same commit.
+When the disagreement list changes, its assertion prints the comparison table for that flight.
+An earlier failure, such as a missing event, can stop the test before the table prints.
+Record any intended list change and its findings here in the same commit.

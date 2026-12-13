@@ -21,7 +21,21 @@
  * Every result, met or missed, is recorded here and in the validation notes;
  * a miss is kept as a recorded miss, not tuned.
  *
- * RESULTS (recorded after the run; kg computed / published, ratio):
+ * W-L RESULTS (8669c5ce, kg computed / published, ratio). All eight
+ * searches converged with the Build budget. Five values changed and
+ * the same seven rows meet the original ±25 % bound.
+ *   Soyuz-2.1a LEO     7 988 /  7 430   1.075   met
+ *   Falcon 9 LEO      20 031 / 22 800   0.879   met
+ *   Long March 2D LEO  3 121 /  3 500   0.892   met
+ *   Vega-C LEO         4 371 /  3 300   1.325   MISSED
+ *   Ariane 64 LEO     26 274 / 21 600   1.216   met
+ *   Electron LEO         311 /    300   1.037   met
+ *   Falcon 9 GTO       6 756 /  8 300   0.814   met
+ *   Ariane 64 GTO     13 328 / 11 500   1.159   met
+ * The six LEO rows still report noInsertion just above the rating,
+ * and the two GTO rows still report burnsAfterInsertion.
+ *
+ * BEFORE W-L (kg computed / published, ratio).
  *   Soyuz-2.1a LEO   7 021 /  7 430   0.945   met
  *   Falcon 9 LEO    20 031 / 22 800   0.879   met
  *   Long March 2D   3 165 /  3 500   0.904   met
@@ -57,9 +71,12 @@
  * left at the probe's stop must cover the planned burns); the ±25 % bound
  * was not.
  *
- * Runtime: about 7 s for the eight ratings above (each call rates LEO and
+ * Before W-L the eight ratings took about 7 s (each call rates LEO and
  * GTO, 6–9 probe flights a rating, 0.15–1.9 s a vehicle), 10–12 s the whole
  * file on the machine it was written on.
+ *
+ * The validation searches with the Build section's budget (BUILD_RATING_OPTIONS: 40 flights, no wall clock; D-67 (a)),
+ * since W-L's flights cost about seven times what they did and the function's 8 s default stopped searches unconverged.
  */
 import { describe, expect, it } from 'vitest';
 import { vehicleById } from '../src/data/vehicles';
@@ -68,6 +85,7 @@ import { CONVENTION_LEO_ALTITUDE, computedRatings, delivers, ratingOrbits } from
 import { remix } from '../src/design/remix';
 import { sizeVehicle } from '../src/design/sizing';
 import { assemble } from '../src/design/assemble';
+import { BUILD_RATING_OPTIONS } from '../src/ui/build/ratings-budget';
 
 describe('computed ratings: the rating orbits', () => {
   it('takes a vehicle’s RATING_ORBITS entry, its origin’s for a remix, and the catalogue’s convention otherwise', () => {
@@ -134,7 +152,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
     const results: Record<string, { published: number; computed: number; ratio: number; flights: number; ms: number; converged: boolean; cause?: string }> = {};
     for (const [id, which] of rows) {
       const v = vehicleById(id);
-      const r = computedRatings(v);
+      const r = computedRatings(v, BUILD_RATING_OPTIONS);
       const c = r[which];
       results[`${id} ${which}`] = { published: v[which], computed: c.kg, ratio: +(c.kg / v[which]).toFixed(3), flights: c.flights,
         ms: Math.round(r.elapsedMs), converged: c.converged, ...(c.failCause ? { cause: c.failCause } : {}) };
@@ -148,7 +166,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
 
 /** Which rows meet the ±25 % bound (all were expected to; the recorded misses are marked). */
 const EXPECTED_WITHIN: Record<string, boolean> = {
-  // Vega-C: 4 330 kg against 3 300 kg, 31 % over — a recorded miss (see the file comment)
+  // Vega-C remains a recorded miss at 4 371 kg against 3 300 kg (see the file comment).
   'soyuz21a payloadLEO': true, 'falcon9 payloadLEO': true, 'longmarch2d payloadLEO': true, 'vegac payloadLEO': false,
   'ariane64 payloadLEO': true, 'electron payloadLEO': true, 'falcon9 payloadGTO': true, 'ariane64 payloadGTO': true,
 };

@@ -17,8 +17,9 @@
 import { framesAt, type Mat3 } from '../base/frames';
 import { geodeticFromEcef, type V3 as Vec3 } from '../base/geodesy';
 import { eopAt, type Jd2 } from '../base/time';
-import { msisDensity, type MsisInput } from './msis';
-import type { Indices } from './activity';
+import { msisDensity, type MsisInput } from '../base/msis';
+import type { Indices } from '../base/activity';
+import { msisInputEarthFixed } from '../base/air';
 import type { EopAt } from './core';
 import type { V3 } from './front';
 
@@ -30,34 +31,10 @@ export function heightKm(r: V3): number {
   return geodeticFromEcef({ x: r[0], y: r[1], z: r[2] }).h / 1000;
 }
 
-const DEG = 180 / Math.PI;
-const DAY_MS = 86400000;
+export { msisInputEarthFixed };
 
 /** Zero Earth orientation: UT1 = UTC and no polar motion. */
 export const zeroEop: EopAt = (utc) => eopAt(null, utc);
-
-/**
- * NRLMSISE-00's input at an Earth-fixed position `p` (m) at the instant `utc`, with the day's indices: the
- * geodetic place, the day of the year and the UT of `utc`, and the local solar time UT + longitude / 15 as the
- * model's authors ask for it.
- */
-export function msisInputEarthFixed(p: Vec3, utc: Jd2, i: Indices, out: MsisInput): MsisInput {
-  const g = geodeticFromEcef(p);
-  const t = ((utc.a - 2440587.5) + utc.b) * DAY_MS;
-  const day = Math.floor(t / DAY_MS);
-  const sec = (t - day * DAY_MS) / 1000;
-  const lon = Math.atan2(p.y, p.x) * DEG;
-  out.doy = day - Math.floor(Date.UTC(new Date(t).getUTCFullYear(), 0, 1) / DAY_MS) + 1;
-  out.sec = sec;
-  out.alt = g.h / 1000;
-  out.lat = g.lat * DEG;
-  out.lon = lon;
-  out.lst = (((sec / 3600 + lon / 15) % 24) + 24) % 24;
-  out.f107a = i.f107a;
-  out.f107 = i.f107;
-  out.ap = i.ap;
-  return out;
-}
 
 /** TEME → ITRF at an instant; the last instant and orientation asked are kept. */
 let lastUtc: Jd2 = { a: NaN, b: NaN }, lastEop = { dut1: NaN, xp: NaN, yp: NaN }, lastM: Mat3 | null = null;

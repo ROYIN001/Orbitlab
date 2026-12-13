@@ -12,11 +12,16 @@ import {
 import { ModuleEntry, VOSTOK_IM, pieceMasses, pieceNoseRadius, pieceSurface } from '../src/physics/sim/module-entry';
 import type { DebrisEnvironment, DebrisFlight, DebrisFlightEvent } from '../src/physics/sim/debris';
 import type { Debris } from '../src/physics/sim/types';
-import { geodeticHeight } from '../src/physics/geodesy';
+import { geodeticHeight } from './fixtures/astro/wl/legacy/geodesy';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { R_EARTH } from '../src/physics/constants';
 import { norm, v3 } from '../src/physics/vec3';
 import { quatFromAxisAngle } from '../src/physics/rigid/math';
 
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 const DEG = Math.PI / 180;
 
 describe('stagnation heat flux', () => {
@@ -99,7 +104,7 @@ describe('the instrument module\'s pieces', () => {
 /** The world as the tracker gives it, calm and flat. */
 function environment(): DebrisEnvironment {
   let ids = 100;
-  return { groundElevation: () => 0, wind: () => v3(), theta: () => 0, nextId: () => ids++ };
+  return { groundElevation: () => 0, wind: () => v3(), theta: () => 0, nextId: () => ids++, earth: EARTH };
 }
 
 /** Fly a body and everything it lets go to `until`, as `DebrisTracker.stepFlown` does, in 1 s steps. */

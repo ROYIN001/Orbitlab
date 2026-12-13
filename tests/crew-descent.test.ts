@@ -11,14 +11,19 @@ import { FallingBody } from '../src/physics/sim/fall';
 import { canopy } from '../src/physics/rigid/escape';
 import type { DebrisEnvironment, DebrisFlight, DebrisFlightEvent } from '../src/physics/sim/debris';
 import type { Debris } from '../src/physics/sim/types';
-import { geodeticHeight } from '../src/physics/geodesy';
+import { geodeticHeight } from './fixtures/astro/wl/legacy/geodesy';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { atmosphere } from '../src/physics/atmosphere';
 import { G0, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { cross, norm, sub, v3, type Vec3 } from '../src/physics/vec3';
 
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 function environment(): DebrisEnvironment {
   let ids = 100;
-  return { groundElevation: () => 0, wind: () => v3(), theta: () => 0, nextId: () => ids++ };
+  return { groundElevation: () => 0, wind: () => v3(), theta: () => 0, nextId: () => ids++, earth: EARTH };
 }
 
 /** Over the pole (where the ellipsoid's height is the radius less its polar radius, and the ground does not turn under him). */

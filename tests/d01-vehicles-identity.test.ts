@@ -56,6 +56,10 @@
  * fairing at Arianespace's T+208.4 s. Only `soyuz21a` and `soyuz21b` changed;
  * 32 724 characters before it met main's F14, 32 830 with it.
  *
+ * W-L (S20, PR #304) changes three fields across Angara-A5, H-IIA and
+ * Starship. Its fixture and key-order hash use 8669c5c, with all other
+ * fields identical to the fifth recording.
+ *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
  *   reaches no catalogue flight; it only shows in the bytes of a mission file
@@ -76,7 +80,8 @@ import { VEHICLES } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, with Soyuz-2's hot staging
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, W-L (32 843 characters).
+ * Its predecessor was 08ff4979… with Soyuz-2's hot staging
  * and payload sections and F14 (Proton-M's published loads, Proton-M's and
  * Angara-A5's fairing rule, Angara-A5's kick); 32 830 characters. Without F14
  * it was fcc33cb8…, 32 724 characters; main with F14 alone 2793a05e…, 31 119;
@@ -86,7 +91,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = '08ff49794f9601fbb3548bd97b1aa63274cbd3b50796dead2d67550b911b3130';
+const PRE_D01_UNSORTED_SHA256 = '79c7b6a170a87f026ade90c69d912d50f3d08166035508f0e7b89f41c6b51d97';
 
 const sortKeys = (v: unknown): unknown => (Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object'
@@ -124,6 +129,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([32830, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32843, PRE_D01_UNSORTED_SHA256]);
   });
 });

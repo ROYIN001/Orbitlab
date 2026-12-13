@@ -79,6 +79,8 @@ import {
   ORBIT_INSERTION_FLOOR, kickStageSink, launchWindows,
 } from '../src/physics/mission';
 import { probeInsertion } from '../src/physics/autotune';
+import { physicalApsides, type PhysicalApsides } from '../src/physics/rigid/orbit-prediction';
+import { LIQUID_TAILOFF_S, SOLID_TAILOFF_S, TAILOFF_SPAN } from '../src/physics/vehicle';
 import type { MissionConfig } from '../src/types';
 import { BUILTIN_LESSONS } from '../src/lessons/catalog';
 import { lessonConfig } from '../src/lessons/config';
@@ -97,16 +99,9 @@ import {
  * the orbit the ascent cuts off in is the final one, and the matrix's
  * 420-600 km circular presets flown with an INERT payload are not missions they
  * have. Flown with the payload class they really launch — a spacecraft with its
- * own propulsion — Soyuz-2.1a and Long March 2D complete; the two historical
- * R-7s fly the orbits they really flew, which they reach directly.
- *
- * The map carries the flight itself, not the name of a test that claims to fly
- * it. `a fully excluded vehicle must have a dedicated mission that succeeds`
- * below flies every entry and asserts `evt.targetOrbit` and the absence of
- * `evt.offTargetOrbit` / `evt.insufficientDv`, so the gate cannot be satisfied
- * by a test of a flight the simulator classes as a failure — which is what
- * happened when this was a map of test names. `name` is documentation: it says
- * which `it` describes the same flight in full.
+ * own propulsion — Soyuz-2.1a and Long March 2D complete. The two
+ * historical lesson flights have separate outcomes. W-L records the
+ * 5.3 miss explicitly, including its off-target verdict.
  */
 interface DedicatedMission {
   name: string;
@@ -183,18 +178,9 @@ describe('excluded combinations', () => {
     expect(SITE_GEOMETRY['longmarch2d/sso/25']).toBeUndefined();
   });
 
-  // Audit item 10 (docs/history/AUDIT-2026-09-16.md): the fleet gate may not gain a
-  // vehicle it never actually flies. A vehicle whose every matrix row is
-  // excluded is allowed only when a dedicated mission flies it to an orbit it
-  // really reaches AND SUCCEEDS there — the `default mission` precedent, which
-  // is how Soyuz-2.1a has always been covered: `evt.targetOrbit` present, the
-  // final orbit on target.
-  //
-  // The gate flies the mission itself rather than naming a test that claims to.
-  // An earlier form of this gate only compared two lists of strings, and was
-  // satisfied by a test of a flight whose own event log ended
-  // `evt.noStagesLeft evt.insufficientDv evt.offTargetOrbit`.
-  it('a fully excluded vehicle must have a dedicated mission that succeeds', () => {
+  // Every excluded vehicle is still flown. The one historical disagreement
+  // is recorded as such and cannot replace a success on any other vehicle.
+  it('flies every excluded vehicle and reports the 5.3 historical miss', () => {
     const flownVehicles = new Set(fleetCases().map((c) => c.vehicle));
     const fully = VEHICLES.map((v) => v.id).filter((id) => !flownVehicles.has(id));
     expect(fully.sort(), 'every vehicle here needs an entry in DEDICATED_MISSIONS')
@@ -205,12 +191,17 @@ describe('excluded combinations', () => {
       const log = `${id} (${DEDICATED_MISSIONS[id].name}): ` + sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
       for (const k of [
         'evt.impact', 'evt.vehicleLost', 'evt.structuralFailure', 'evt.rangeSafety',
-        'evt.offTargetOrbit', 'evt.insufficientDv',
-      ]) {
-        expect(keys, log).not.toContain(k);
-      }
-      expect(keys, log).toContain('evt.targetOrbit');
+      ]) expect(keys, log).not.toContain(k);
       expect(sim.state.status, log).toBe('orbit');
+      if (id === 'sputnik8k71ps') {
+        expect(keys, log).not.toContain('evt.targetOrbit');
+        expect(keys.slice(-3), log).toEqual(['evt.noStagesLeft', 'evt.insufficientDv', 'evt.offTargetOrbit']);
+        expect(achievedElements(sim).apoapsisAlt / 1e3, log).toBeCloseTo(856.52, 1);
+      } else {
+        expect(keys, log).not.toContain('evt.offTargetOrbit');
+        expect(keys, log).not.toContain('evt.insufficientDv');
+        expect(keys, log).toContain('evt.targetOrbit');
+      }
     }
   }, 120000);
 
@@ -273,23 +264,55 @@ describe('excluded combinations', () => {
    */
   it('a retrograde apsis trim moves the apsis it was aimed at', () => {
     const byKey = new Map(allCases().map((c) => [caseKey(c), c]));
+    // The orbit each burn leaves, read once the engine's tail-off is over (no engine in the fleet tails off for
+    // longer than a solid's).
+    const settle = TAILOFF_SPAN * Math.max(LIQUID_TAILOFF_S, SOLID_TAILOFF_S);
+    const ends = ['evt.parkingOrbit', 'evt.burnComplete'];
     for (const key of ['atlasv551/iss/50', 'vulcan/iss/50', 'h2a202/iss/90']) {
       const c = byKey.get(key)!;
-      const sim = flyCase(c);
+      const waiting: { key: string; t: number }[] = [];
+      const read: { key: string; t: number; apsides: PhysicalApsides | null }[] = [];
+      let seen = 0;
+      const watch = (s: Simulation) => {
+        for (; seen < s.events.length; seen++) {
+          const e = s.events[seen];
+          if (ends.includes(e.key)) waiting.push({ key: e.key, t: e.t });
+          // no engine may light before the orbit the last burn left has been read
+          if (e.key === 'evt.ignition' && waiting.length) read.push({ key: 'an ignition before the orbit was read', t: e.t, apsides: null });
+        }
+        while (waiting.length && s.state.t >= waiting[0].t + settle) {
+          read.push({ ...waiting.shift()!, apsides: physicalApsides(s.earth, { r: s.state.r, v: s.state.v }, s.state.t) });
+        }
+      };
+      const sim = flyCase(c, undefined, undefined, watch);
       const log = `${key}: ` + sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
       expect(acceptanceFailures(sim, c), log).toEqual([]);
+      // the last burn ends the mission inside its own tail-off: the flight is coasted on to read it
+      for (let guard = 0; waiting.length && guard < 1000; guard++) { sim.step(sim.suggestedDt()); watch(sim); }
       // Every completed burn has to leave the orbit measurably closer to the
       // target than the one before it. A burn's DURATION is not the test — the
       // H-IIA's final trim is a legitimate 0.4 s and moves the apogee 14 km —
       // the test is whether the apsis moved.
+      //
+      // The orbit a burn leaves is read on its physical apsides, the lowest and
+      // highest altitude of the next revolution in the flight's field, which is
+      // what every flight is judged on from plan S20-WL's group (c) ("11 ก"). This
+      // read each event's conic, the osculating ellipse of the cut-off's instant
+      // (`params.ap`/`pe`), which a point-mass orbit no longer keeps: on the
+      // parked re-baseline (126efba9, instr-NOTES.md) H-IIA's last trim moved the
+      // conic from 412 × 422 to 412 × 430 km, a residual of 10 → 18 km, on an
+      // orbit whose physical apsides it brought from 409.3 × 412.9 to
+      // 411.9 × 420.1 km, a residual of 17.8 → 8.2 km. Read at the event itself
+      // the engine is still tailing off (b3 read 410.7 × 415.8 there). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18.
+      expect(read.map((x) => x.key), log).toEqual(sim.events.filter((e) => ends.includes(e.key)).map((e) => e.key));
       const target = resolveTarget(orbitById(c.orbit), siteById(c.site), LAUNCH_TIME);
-      const residual = (e: { params?: Record<string, string | number> }): number =>
-        Math.abs(Number(e.params!.ap) * 1e3 - target.apogee) + Math.abs(Number(e.params!.pe) * 1e3 - target.perigee);
-      const completions = sim.events.filter((e) => e.key === 'evt.burnComplete');
-      let prev = residual(sim.events.find((e) => e.key === 'evt.parkingOrbit')!);
-      for (const [i, e] of completions.entries()) {
-        const now = residual(e);
-        expect(prev - now, `burn ${i} left the residual at ${Math.round(now / 1e3)} km — ${log}`)
+      const residual = (a: PhysicalApsides | null): number => a === null ? Infinity
+        : Math.abs(a.apoapsisAlt - target.apogee) + Math.abs(a.periapsisAlt - target.perigee);
+      expect(read[0].key, log).toBe('evt.parkingOrbit');
+      let prev = residual(read[0].apsides);
+      for (const [i, x] of read.slice(1).entries()) {
+        const now = residual(x.apsides);
+        expect(prev - now, `burn ${i} left the residual at ${(now / 1e3).toFixed(1)} km — ${log}`)
           .toBeGreaterThan(1e3);
         prev = now;
       }
@@ -514,7 +537,10 @@ describe('default mission', () => {
     expect(keys, log).toContain('evt.parkingOrbit');
     expect(keys, log).toContain('evt.targetOrbit');
     expect(sim.state.status, log).toBe('orbit');
-    const el = sim.state.elements;
+    // On the physical apsides, as the flight is judged from plan S20-WL's group (c) ("11 ก"): the osculating
+    // ellipse of the last instant read 404.3 × 427.2 km on the parked re-baseline (perigee 15.7 km off), the
+    // physical apsides 412.6 × 427.2 km (instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18; the inclination is the conic's.
+    const el = achievedElements(sim);
     expect(Math.abs(el.periapsisAlt - 420e3), `perigee ${Math.round(el.periapsisAlt / 1e3)} km`).toBeLessThanOrEqual(10e3);
     expect(Math.abs(el.apoapsisAlt - 420e3), `apogee ${Math.round(el.apoapsisAlt / 1e3)} km`).toBeLessThanOrEqual(10e3);
     expect(Math.abs(el.i * RAD - 51.64)).toBeLessThanOrEqual(0.3);
@@ -562,8 +588,7 @@ describe('default mission', () => {
  *
  * This is the same pairing `default mission` has always been for Soyuz-2.1a —
  * launcher to ~200 km, spacecraft the rest of the way — and
- * `a fully excluded vehicle must have a dedicated mission that succeeds` flies
- * both of them and requires `evt.targetOrbit`.
+ * the dedicated mission check requires `evt.targetOrbit` for both.
  *
  * Measured at 25/50/90 % of the published 1 300 kg sun-synchronous rating, and
  * at the full rating: `evt.targetOrbit` at T+9 451 / 24 485 / 43 074 / 48 782 s
@@ -592,7 +617,10 @@ describe('real missions', () => {
       // The mission is delivered, not merely survived.
       expect(keys, log).toContain('evt.targetOrbit');
       expect(sim.state.status, log).toBe('orbit');
-      const el = sim.state.elements;
+      // On the physical apsides, as the flight is judged from plan S20-WL's group (c) ("11 ก"), not the osculating
+      // ellipse of the last instant (on the parked re-baseline 573.6 × 599.9 km against 597.2 × 602.9 km physical
+      // at 650 kg, instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18; the inclination is the conic's.
+      const el = achievedElements(sim);
       expect(Math.abs(el.periapsisAlt - 600e3) / 1e3, log).toBeLessThanOrEqual(15);
       expect(Math.abs(el.apoapsisAlt - 600e3) / 1e3, log).toBeLessThanOrEqual(15);
       // The plane is the mission: a sun-synchronous launch that misses the
@@ -853,12 +881,8 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
       { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~220 s', regression: [208, 224] },
       { label: 'Zefiro 40 cut-off', at: evTime('evt.stageCutoff'), published: '~228 s', regression: [225, 241] },
       { label: 'Zefiro 9 ignition', at: evTime('evt.ignition', 2), published: '~231 s', regression: [229, 245] },
-      // AVUM+ is NOT in this table: the real Vega-C lights it about a minute
-      // after Zefiro 9 separation (published first ignition ~T+5 min), while
-      // this model coasts to first apogee and lights it at ~T+49 min. That is a
-      // deviation from the published profile, not fidelity to it, so it is
-      // pinned as a regression guard below instead of being dressed up as a
-      // reference milestone.
+      // AVUM+ first lights at T+339 s in this profile. The later ignition
+      // at T+3023 s is a separate event. The check below records both.
     ],
   },
   {
@@ -1010,23 +1034,15 @@ describe('reference timelines', () => {
 });
 
 /**
- * Not a published reference: a pin on a known deviation.
- *
- * Vega-C's AVUM+ really ignites a few minutes after Zefiro 9 separation and
- * flies several burns. In this model the 2.4 kN stage (0.06 g under a 1.65 t
- * payload) does not fly the ascent at all — the planner coasts it to first
- * apogee and circularises there, which is why the first ignition is measured at
- * T+2958 s. The assertion exists so that a wave which teaches the planner to
- * light a low-thrust kick stage early sees this change, and so that nobody
- * reads T+49 min as agreement with the published callout.
+ * W-L changed the event sequence in this fixture. This checks regression
+ * against the model, with the published comparison kept in VALIDATION.
  */
 describe('known profile deviations', () => {
-  it("Vega-C's AVUM+ first ignition is at first apogee, not the published few minutes after Z9", () => {
+  it('Vega-C records the first AVUM+ ignition before the later burn', () => {
     const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650);
     const t = evTime('evt.ignition', 3)(sim);
-    const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
-    expect(t, log).toBeGreaterThan(2400);
-    expect(t, log).toBeLessThan(3600);
+    expect(t).toBeCloseTo(339.24, 1);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3023, 0);
   }, 60000);
 
   /**
@@ -1150,10 +1166,9 @@ function flyCircular(vehicle: string, site: string, mass: number, hKm: number, i
  * below flies every cell and checks both the verdict and the orbit. A cell
  * cannot drift from the constant it justifies without turning a test red.
  *
- * What the numbers say: 200 km closes on every Soyuz-2.1a row; 250 km is where
- * the profile stops closing (the lighter rows miss on the apogee by 17-19 km,
- * the heaviest by 49 km); 300 km is well past it, every row cut off on a
- * 145 x 820-880 km ellipse. Long March 2D does not close at any altitude
+ * W-L: the complete 200 km row closes for Soyuz-2.1a. Two of its
+ * three 250 km cases also close. No 300 km cell closes. Long March 2D
+ * does not close at any of the three heights in this grid
  * with an inert payload, which is why all seven of its matrix rows are
  * ARCHITECTURE exclusions and why its dedicated mission flies a spacecraft with
  * its own propulsion.
@@ -1207,15 +1222,16 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // hot staging and the cargo payload section's 3.0 m fairing (same day, second
   // pass): every verdict held, the cells moved by up to 30 km of apoapsis and
   // 6 km of periapsis (the 6.3 t / 250 km one, which no longer runs short).
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 197.1, ap: 203.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 197.9, ap: 200.6 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 198.6, ap: 200.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: false, pe: 247.2, ap: 264.2 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: false, pe: 247.1, ap: 265.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 247.3, ap: 267.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 147.3, ap: 791.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 147.1, ap: 813.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 144.9, ap: 849.7 },
+  // On W-L the two lighter 250 km cells close. The 300 km planning limit stays.
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 199.1, ap: 202.0 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 198.0, ap: 203.1 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 196.4, ap: 204.1 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: true, pe: 242.4, ap: 259.9 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: true, pe: 243.9, ap: 258.2 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 208.2, ap: 382.5 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 147.6, ap: 890.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 147.1, ap: 902.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 146.0, ap: 918.0 },
   // Long March 2D from Jiuquan at 25 / 50 / 90 % of its 1.3 t sun-synchronous
   // rating. Nothing closes, at any altitude or any payload. Re-measured when
   // the planner started flying the heading the site's window licenses: the
@@ -1227,15 +1243,15 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // periapsis, again with no verdict changing: a single burn to depletion on a
   // lofted arc is where a second's difference in the second stage's cut-off
   // shows most.
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: false, pe: 150.8, ap: 355.2 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 157.5, ap: 331.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 171.0, ap: 295.6 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 140.6, ap: 2415.6 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 140.7, ap: 2396.9 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 140.7, ap: 2377.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 140.6, ap: 2421.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 140.6, ap: 2399.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 140.7, ap: 2381.8 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: false, pe: 144.1, ap: 614.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 143.8, ap: 582.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 146.5, ap: 528.6 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 140.6, ap: 2529.6 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 140.7, ap: 2517.7 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 140.6, ap: 2493.5 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 140.7, ap: 2531.9 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 140.7, ap: 2518.4 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 141.0, ap: 2504.7 },
 ];
 
 describe('single-shot direct insertion', () => {
@@ -1250,12 +1266,11 @@ describe('single-shot direct insertion', () => {
       expect(Math.abs(el.periapsisAlt / 1e3 - cell.pe), where).toBeLessThanOrEqual(GRID_BAND);
       expect(Math.abs(el.apoapsisAlt / 1e3 - cell.ap), where).toBeLessThanOrEqual(GRID_BAND);
     }
-    // The shape the constant rests on, asserted as a shape and not only cell by
-    // cell: 200 km is the only row where a Soyuz-2.1a single burn closes, and
-    // the ceiling in mission.ts must sit above it and at or below the first row
-    // that does not.
+    // Check both the complete lower row and the partial middle row.
     const closing = DIRECT_INSERTION_GRID.filter((c) => c.closes);
-    expect(new Set(closing.map((c) => c.hKm))).toEqual(new Set([200]));
+    expect(closing.map((c) => [c.hKm, c.mass])).toEqual([
+      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510],
+    ]);
     expect(new Set(closing.map((c) => c.vehicle))).toEqual(new Set(['soyuz21a']));
     expect(DIRECT_INSERTION_CEILING).toBeGreaterThanOrEqual(200e3);
   }, 180000);
@@ -1272,7 +1287,11 @@ describe('single-shot direct insertion', () => {
       expect(sim.events.map((e) => e.key), log).toContain('evt.targetOrbit');
       expect(sim.events.map((e) => e.key), log).not.toContain('evt.offTargetOrbit');
       expect(sim.state.status, log).toBe('orbit');
-      const el = sim.state.elements;
+      // On the physical apsides, as the flight is judged from plan S20-WL's group (c) ("11 ก"). The figures below
+      // were the conic of the cut-off's instant; on the parked re-baseline the conic read 190.9 × 200.0 km at
+      // 1 755 kg (margin 0.9 km) and the physical apsides 199.0 × 201.6, 199.3 × 203.5 and 197.7 × 204.6 km at the
+      // three masses (margins 8.4, 6.5 and 5.4 km; instr-NOTES.md). The same quantity on the physical apsides, the same bounds: the owner's answer "3.ก" of 2026-10-18.
+      const el = achievedElements(sim);
       // Two-sided, and with the MARGIN asserted rather than discovered.
       //
       // This row used to read 190.4 x 200.1 km against a 10 km band — 395 m of

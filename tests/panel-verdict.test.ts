@@ -213,13 +213,17 @@ describe('mission verdict · range-safety corridor', () => {
    * "Ready to simulate · 7 150 kg of 100 000 kg rated to LEO".
    */
   it('fails a target above the site corridor, for the planner and the verdict alike', () => {
-    for (const [vehicle, siteId, orbit] of [['starship', 'starbase', 'iss'], ['longmarch3be', 'xichang', 'sso']] as const) {
+    // The verdict shows the inclination limits after converting site latitude
+    // from geodetic to geocentric (S20 W-L), rounded to one decimal place.
+    for (const [vehicle, siteId, orbit, upper] of [
+      ['starship', 'starbase', 'iss', '31.7'],
+      ['longmarch3be', 'xichang', 'sso', '30.8'],
+    ] as const) {
       const { plan, verdict } = verdictFor(vehicle, siteId, orbit, 'cubesats');
-      const s = siteById(siteId);
       expect(plan.inclinationReachable, `${vehicle}/${siteId}/${orbit}`).toBe(false);
       expect(verdict.level, `${vehicle}/${siteId}/${orbit}: ${verdict.text}`).toBe('fail');
       expect(verdict.text).toContain('range-safety corridor');
-      expect(verdict.text).toContain(s.maxInclination.toFixed(1));
+      expect(verdict.text).toContain(`–${upper}°`);
     }
   });
 

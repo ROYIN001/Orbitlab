@@ -17,13 +17,14 @@
  * `SimEvent.state`), and a flight graded late grades as one graded at its end.
  */
 import { assessMissionResult } from '../ui/result-content';
+import { MU_EARTH, R_EARTH } from '../physics/constants';
 import { guidanceForVehicle } from '../physics/defaults';
 import { defaultDynamics } from '../physics/rigid/config';
 import { missionVehicle, payloadVehicle } from '../data/vehicles';
 import { missionSatellite } from '../data/satellites';
 import { LESSON_HOOKS } from './hooks';
 import { MEASURES, missionTarget } from './measures';
-import type { CatalogLesson, Criterion, CriterionGrade, CriterionState, DesignLockKey, Lesson, LessonFlight, LessonGrade, LockKey, MeasureBound } from './types';
+import type { CatalogLesson, Criterion, CriterionGrade, CriterionState, DesignLockKey, Lesson, LessonFlight, LessonGrade, LockKey, MeasureBound, MeasureId } from './types';
 import type { EventState, SimEvent } from '../physics/simulation';
 
 /** Answers the student has typed, by criterion id. */
@@ -114,6 +115,7 @@ export function shownFlight(flight: LessonFlight, clock: number): LessonFlight {
   const done = (flight as { readonly done?: unknown }).done;
   const view = {
     cfg: flight.cfg, plan: flight.plan, state: flight.state, telemetry: flight.telemetry, debris: flight.debris, site: flight.site,
+    earth: flight.earth, dataRecord: flight.dataRecord,
     events: events.filter((e) => e.t <= clock + 1e-9),
   };
   return typeof done === 'boolean' ? { ...view, done } as LessonFlight : view;
@@ -160,7 +162,26 @@ export function answerMatches(answer: number, expected: number, tol?: number, to
   return Math.abs(answer - expected) <= band + 1e-9;
 }
 
-function gradeCriterion(c: Criterion, flight: LessonFlight, final: boolean, answers: LessonAnswers, end: number | undefined, endState: EventState | undefined): CriterionGrade {
+/**
+ * A1 and R2 explicitly ask for a Kepler ellipse made from the two heights
+ * printed in the insertion event. They are the extrema of the next revolution
+ * under the full field. The instantaneous osculating ellipse can differ by
+ * tens of kilometres, so it cannot serve as the key for those exercises.
+ */
+function transferAnswers(id: string, event: SimEvent | null): Partial<Record<MeasureId, number>> | undefined {
+  if ((id !== 'ipst-a-kepler3' && id !== 'rtaf-elements') || event?.key !== 'evt.targetOrbit') return;
+  const { pe, ap } = event.params ?? {};
+  if (typeof pe !== 'number' || typeof ap !== 'number' || !Number.isFinite(pe + ap) || pe < 0 || ap < pe) return;
+  const rp = R_EARTH / 1e3 + pe, ra = R_EARTH / 1e3 + ap, a = (rp + ra) / 2, mu = MU_EARTH / 1e9;
+  return {
+    'orbit.semiMajorAxis': a,
+    'orbit.eccentricity': (ra - rp) / (ra + rp),
+    'orbit.period': 2 * Math.PI * Math.sqrt(a ** 3 / mu) / 60,
+    'orbit.speed': Math.sqrt(mu * (2 / rp - 1 / a)),
+  };
+}
+
+function gradeCriterion(c: Criterion, flight: LessonFlight, final: boolean, answers: LessonAnswers, end: number | undefined, endState: EventState | undefined, transfer?: Partial<Record<MeasureId, number>>): CriterionGrade {
   const state = (s: CriterionState, value: number | null = null, expected?: number | null): CriterionGrade =>
     expected === undefined ? { id: c.id, state: s, value } : { id: c.id, state: s, value, expected };
   switch (c.kind) {
@@ -191,7 +212,7 @@ function gradeCriterion(c: Criterion, flight: LessonFlight, final: boolean, answ
     }
     case 'answer': {
       if (!final) return state('pending');
-      const expected = MEASURES[c.measure].read(flight, end, endState);
+      const expected = transfer?.[c.measure] ?? MEASURES[c.measure].read(flight, end, endState);
       const typed = answers[c.id];
       if (typed === undefined || !Number.isFinite(typed)) return state('pending', null, expected);
       if (expected === null) return state('fail', typed, expected);
@@ -274,7 +295,8 @@ export function gradeLesson(lesson: Lesson, flight: LessonFlight, answers: Lesso
   // T03 review: what goes on changing after the end (the orbit above all) is read at the end, not at the head
   const endEvent = gradingEndEvent(lesson, flight);
   const end = gradingEnd(lesson, flight) ?? undefined;
-  const criteria = lesson.criteria.map((c) => gradeCriterion(c, flight, final, answers, end, endEvent?.state));
+  const transfer = transferAnswers(lesson.id, endEvent);
+  const criteria = lesson.criteria.map((c) => gradeCriterion(c, flight, final, answers, end, endEvent?.state, transfer));
   const lockBroken = brokenLocks(lesson, flight);
   return { lessonId: lesson.id, final, verdict: verdictOf(criteria, lockBroken, final), criteria, lockBroken, t: flight.state.t };
 }

@@ -6,8 +6,13 @@ import type { RigidState } from '../src/physics/rigid/integrator';
 import type { RigidVehicleSnapshot } from '../src/physics/rigid/mass';
 import { quatAngularDistance, quatFromAxisAngle, quatIdentity } from '../src/physics/rigid/math';
 import { RigidRuntime } from '../src/physics/rigid/runtime';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 
 const config = { model: 'sixDof', wind: 'calm', seed: 42 } as const;
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 const decay = 0.7, initialSpin = 0.01, controlStepS = 0.01, integrationStepS = 0.0025;
 const initial = (): RigidState => ({ r: v3(1e12, 0, 0), v: v3(), attitudeQ: quatIdentity(), omegaBody: v3(initialSpin, 0, 0) });
 
@@ -32,7 +37,7 @@ function snapshot(time: number): RigidVehicleSnapshot {
 }
 
 function oneStep(derivativeStepS?: number) {
-  const runtime = new RigidRuntime(config, 'fixture', { massFlowModel: 'reducedFlux', integrationStepS, derivativeStepS });
+  const runtime = new RigidRuntime(config, 'fixture', { massFlowModel: 'reducedFlux', integrationStepS, derivativeStepS, earth: EARTH });
   runtime.setCommand({ mode: 'manual', rates: v3(initialSpin, 0, 0), throttle: 1 });
   return runtime.step(0, initial(), controlStepS, v3(1, 0, 0), v3(0, 0, 1), elapsed => {
     expect(elapsed).toBeGreaterThanOrEqual(0);
@@ -45,11 +50,11 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('reduced-flow inertia derivative interval acceptance', () => {
   it('preserves the default exactly, caps its interval within the control step, and rejects invalid intervals', () => {
-    expect(new RigidRuntime(config).derivativeStepS).toBe(0.001);
+    expect(new RigidRuntime(config, undefined, { earth: EARTH }).derivativeStepS).toBe(0.001);
     expect(oneStep()).toEqual(oneStep(0.001));
     expect(oneStep(1)).toEqual(oneStep(controlStepS / 4));
     for (const derivativeStepS of [0, -0.001, NaN, Infinity]) {
-      expect(() => new RigidRuntime(config, 'fixture', { derivativeStepS })).toThrow('Invalid inertia derivative step');
+      expect(() => new RigidRuntime(config, 'fixture', { derivativeStepS, earth: EARTH })).toThrow('Invalid inertia derivative step');
     }
   });
 
@@ -77,7 +82,7 @@ describe('reduced-flow inertia derivative interval acceptance', () => {
           return loads;
         });
       });
-      const runtime = new RigidRuntime(config, 'fixture', { massFlowModel: 'reducedFlux', integrationStepS, derivativeStepS });
+      const runtime = new RigidRuntime(config, 'fixture', { massFlowModel: 'reducedFlux', integrationStepS, derivativeStepS, earth: EARTH });
       runtime.setCommand({ mode: 'manual', rates: v3(initialSpin, 0, 0), throttle: 1 });
       let state = initial();
       for (let tick = 0; tick < duration / controlStepS; tick++) {

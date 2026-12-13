@@ -1,0 +1,48 @@
+// Evidence of W-L Task 3's review (the detached rigid body's held air). Copy to tests/wl-debris-hold.test.ts of a tree,
+// run alone (npx vitest run tests/wl-debris-hold.test.ts --maxWorkers=1) and remove it after. WL_OUT names the JSON it writes.
+// Scratch (review finding F3): one six-DOF fleet flight to its end; every detached piece's outcome. WL_CASE, WL_AIR=each
+// flies with `airEachStage` (no hold anywhere); WL_DEBRIS_HOLD=tick (scratch switch) holds the debris's air per tick.
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { VEHICLES } from '../src/data/vehicles';
+import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { launchWindows } from '../src/physics/mission';
+import { Simulation } from '../src/physics/simulation';
+import type { MissionConfig } from '../src/types';
+import { allCases, caseKey, LAUNCH_TIME } from './fleet-harness';
+
+it('debris of one six-DOF flight', { timeout: 6 * 3_600_000 }, () => {
+  const key = process.env.WL_CASE ?? 'ariane64/gto/50';
+  const c = allCases().find((x) => caseKey(x) === key)!;
+  const spec = VEHICLES.find((v) => v.id === c.vehicle)!;
+  const orbit = orbitById(c.orbit);
+  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+  const cfg: MissionConfig = { vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: window?.time ?? LAUNCH_TIME,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'sixDof'), guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false,
+    payloadMassOverride: c.mass, dynamics: { model: 'sixDof', wind: 'calm', seed: 20260919 } };
+  const sim = new Simulation(cfg, { headless: true, ...(process.env.WL_AIR === 'each' ? { airEachStage: true } : {}) } as ConstructorParameters<typeof Simulation>[1]);
+  const maxTime = c.orbit === 'gto' ? 30 * 3600 : 10 * 3600;
+  let guard = 0, longSpans = 0, longest = 0;
+  const band: Record<string, { spans: number; longest: number }> = {};
+  const until = Number(process.env.WL_UNTIL ?? Infinity);
+  while (!sim.done && sim.state.t < maxTime && sim.state.t < until && guard++ < 20_000_000) {
+    const t0 = sim.state.t;
+    sim.step(sim.suggestedDt());
+    const dt = sim.state.t - t0;
+    if (dt > 0.5) {
+      for (const d of sim.debris) {
+        if (!d.alive) continue;
+        const h = sim.earth.height(sim.state.t, d.r);
+        if (h >= 86e3 && h < 1000e3) { longSpans++; longest = Math.max(longest, dt); const b = (band[d.name] ??= { spans: 0, longest: 0 }); b.spans++; b.longest = Math.max(b.longest, dt); }
+      }
+    }
+  }
+  const flat = (o: unknown): unknown => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'object' && v !== null && !Array.isArray(v) && Object.keys(v).length > 40 ? undefined : v)));
+  writeFileSync(process.env.WL_OUT!, JSON.stringify({ key, air: process.env.WL_AIR ?? 'held', debrisHold: process.env.WL_DEBRIS_HOLD ?? 'span', status: sim.state.status, t: sim.state.t,
+    ticksHeldPerTick: (globalThis as { __WL_TICKS?: number }).__WL_TICKS ?? 0, longSpans, longest, band,
+    debris: sim.debris.map((d) => flat({ id: d.id, name: d.name, alive: d.alive, outcome: (d as unknown as Record<string, unknown>).outcome, restT: (d as unknown as Record<string, unknown>).restT,
+      impact: (d as unknown as Record<string, unknown>).impact, r: d.r, v: d.v, mass: (d as unknown as Record<string, unknown>).mass })),
+    events: sim.events.filter((e) => /debris|stageImpact|Impact|splash|burnUp|breakup/i.test(e.key)).map((e) => [e.key, +e.t.toFixed(3)]) }, null, 1));
+});

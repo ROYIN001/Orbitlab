@@ -43,9 +43,12 @@
  * DOM-free, SI units and radians inside.
  */
 import { R_EARTH } from '../physics/constants';
-import { planeNormal, sunDirectionEci } from '../physics/orbital';
+import { sunOfDate } from '../astro/base/ltan';
+import { jd2 } from '../astro/base/time';
+import { planeNormal } from '../physics/orbital';
 import { dot } from '../physics/vec3';
 import { orbitFacts, stateAt, type Orbit } from './kepler';
+import { tableEop } from './eop-table';
 import { inSunlight } from './passes';
 import type { EclipseCore, SampledEclipse, WorstEclipse } from './satellite-cores';
 
@@ -59,13 +62,15 @@ const DAY = 86400;
  * The β angle at Julian date `jd`, rad, in [−π/2, π/2]: the Sun's elevation
  * above the orbit plane, positive when the Sun is on the side the orbit's
  * angular momentum points to (north of a prograde orbit; Rickman, TFAWS
- * 2023, slides 96–97). asin(ŝ · n̂), ŝ = `sunDirectionEci(jd)` and n̂ =
+ * 2023, slides 96–97). asin(ŝ · n̂), ŝ = the base's Sun of date at `jd` (`sunOfDate`, src/astro/base/ltan.ts, on `eop-table.ts`'s
+ * table; asked once per β) and n̂ =
  * `planeNormal(i, Ω)` with the node Ω drifted to `jd` — by J2's secular rate
  * when `j2`, which is what makes β cycle over weeks in low orbit (D06).
  */
 export function betaAngle(o: Orbit, jd: number, j2: boolean): number {
   const raan = stateAt(o, (jd - o.jd0) * DAY, j2).raan;
-  const s = dot(sunDirectionEci(jd), planeNormal(o.i, raan));
+  const utc = jd2(jd);
+  const s = dot(sunOfDate(utc, tableEop(utc)), planeNormal(o.i, raan));
   return Math.asin(Math.max(-1, Math.min(1, s)));
 }
 

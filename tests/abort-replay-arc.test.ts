@@ -27,7 +27,7 @@ import { captureFrame, cloneAbort, cloneFrame, interpolateFrames, type DebrisFra
 import type { AbortState } from '../src/physics/sim/types';
 import { FlightRecorder } from '../src/replay/recorder';
 import { ReplayPlayer } from '../src/replay/player';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { rk4Step } from '../src/physics/integrator';
 import { OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { add, addScaled, cross, dist, lerp, norm, normalize, scale, sub, v3, type Vec3 } from '../src/physics/vec3';

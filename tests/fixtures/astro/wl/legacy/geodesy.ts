@@ -1,4 +1,10 @@
 /**
+ * Frozen copy (plan S20-WL §6, "Deletions"): src/physics/geodesy.ts as it is at the base commit ef375870, which
+ * W-L deletes after its group (b). The tests that use it only as a comparison or a helper import it from here, so
+ * that their assertions stay as they are and still pass once the app's file is gone (precedent:
+ * tests/fixtures/astro/legacy-zonal.ts). Copied unchanged but for the import path; nothing in src/ imports it.
+ * The original's own header follows.
+ *
  * The WGS-84 ellipsoid: geodetic latitude and height of a position.
  *
  * The flight's own bookkeeping measures heights from a 6,378.137 km sphere
@@ -16,7 +22,7 @@
  * Heights and latitudes do not depend on the Earth's turn about its axis, so
  * an inertial position gives the same values as the Earth-fixed one.
  */
-import type { Vec3 } from './vec3';
+import type { Vec3 } from '../../../../../src/physics/vec3';
 
 /** WGS-84 (NIMA TR8350.2): equatorial radius, m; flattening. */
 export const WGS84_A = 6_378_137;

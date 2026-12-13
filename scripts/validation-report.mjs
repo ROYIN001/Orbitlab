@@ -115,7 +115,7 @@ function renderMarkdown(report, artifacts) {
     '## Known discrepancies and investigation', '',
     `Findings recorded ${report.discrepancyBaseline.date} at commit \`${report.discrepancyBaseline.commit}\`; inspect current observations before concluding they persist.`, '',
     ...report.discrepancies.flatMap(row => [`### ${row.id}`, '', row.description, '', ...(row.proposal ? [`Proposed investigation: ${row.proposal}`, ''] : []), `Sources: ${row.sources.map(source => `\`${source}\``).join(', ')}.`, '']),
-    'Full sizing probes, the +500 m/s target-delivery result, fairing events, template budgets and both raw/corrected node errors are retained in validation-report.json under observations; they are not added to the eight published-reference comparisons.', '',
+    'The observations in validation-report.json include sizing probes, the +500 m/s delivery trial, fairing events, template budgets and direct node errors. The eight published-reference comparisons are scored separately.', '',
     '## Limits', '', ...report.limitations.map(text => `- ${text}`), '',
     '## Reproduction', '', '```sh', 'source /workspace/orbitlab-env/activate.sh # cloud instance; elsewhere use Node 22 and npm ci',
     'node --experimental-strip-types scripts/validation-report.mjs',
@@ -141,8 +141,8 @@ function observationMarkdown({ rocket, satellite }) {
   if (satellite?.budgets) lines.push('Template budgets use the recorded insertion/lifetime/disposal assumptions at JD 2461314.5 and moderate activity; a negative margin is a shortfall.', '',
     '| Template | Available Δv m/s | Required Δv m/s | Margin m/s |', '|---|---:|---:|---:|',
     ...satellite.budgets.map(row => `| ${row.template} | ${fixed(row.outputs.dv.available.value)} | ${fixed(row.outputs.dv.required.value)} | ${fixed(row.outputs.dv.margin.value)} |`), '');
-  if (satellite?.flights) lines.push('The existing launch regression bounds node error after correcting the equation of time. Raw design-node preservation is a separate observation.', '',
-    '| Template | Raw node error ° | Corrected residual ° | Perigee error km | Apogee error km |', '|---|---:|---:|---:|---:|',
-    ...satellite.flights.map(row => `| ${row.template} | ${fixed(row.outputs.errors.uncorrectedNodeDegrees, 3)} | ${fixed(row.outputs.errors.correctedNodeResidualDegrees, 3)} | ${fixed(row.outputs.errors.perigeeKm, 3)} | ${fixed(row.outputs.errors.apogeeKm, 3)} |`), '');
+  if (satellite?.flights) lines.push('Build and Launch use true solar time. The signed node error compares the last recorded orbit after payload separation with the design at launch. The D06 regression uses a 0.3° limit.', '',
+    '| Template | Separation s | Node error ° | Perigee error km | Apogee error km |', '|---|---:|---:|---:|---:|',
+    ...satellite.flights.map(row => `| ${row.template} | ${fixed(row.outputs.separationTime)} | ${fixed(row.outputs.errors.uncorrectedNodeDegrees, 3)} | ${fixed(row.outputs.errors.perigeeKm, 3)} | ${fixed(row.outputs.errors.apogeeKm, 3)} |`), '');
   return lines;
 }

@@ -17,6 +17,7 @@
  * holds them to their closed forms, to exact special cases, and to the
  * published orbits of Thailand's own Earth-observation satellites.
  */
+import { ecefFromGeodetic } from '../astro/base/geodesy';
 import { MU_EARTH, R_EARTH, SIDEREAL_DAY } from '../physics/constants';
 import { dot, norm, sub, v3, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
@@ -26,10 +27,6 @@ export const C_LIGHT = 299_792_458;
 /** Boltzmann's constant in decibels, 10·log₁₀(1.380 649 × 10⁻²³) dBW/(K·Hz): −228.6. */
 export const BOLTZMANN_DB = 10 * Math.log10(1.380649e-23);
 
-/** WGS-84: the equatorial radius, m, and the flattening. */
-export const WGS84 = { a: 6_378_137, f: 1 / 298.257223563 } as const;
-const E2 = WGS84.f * (2 - WGS84.f);
-
 /** The geostationary radius: a circle turning once a sidereal day, m (42 164 km). */
 export const GEO_RADIUS = Math.cbrt(MU_EARTH * (SIDEREAL_DAY / (2 * Math.PI)) ** 2);
 
@@ -38,13 +35,6 @@ export interface GroundStation {
   lat: number;
   lon: number;
   h: number;
-}
-
-/** A point on the WGS-84 ellipsoid, in the Earth-fixed frame, m. */
-export function geodeticToEcef(s: GroundStation): Vec3 {
-  const sl = Math.sin(s.lat), cl = Math.cos(s.lat);
-  const n = WGS84.a / Math.sqrt(1 - E2 * sl * sl);
-  return v3((n + s.h) * cl * Math.cos(s.lon), (n + s.h) * cl * Math.sin(s.lon), (n * (1 - E2) + s.h) * sl);
 }
 
 /** A geostationary satellite over longitude `lon` (rad), in the Earth-fixed frame, m. */
@@ -71,7 +61,7 @@ export interface LookAngles {
  * ellipsoid's normal (the geodetic vertical a spirit level finds).
  */
 export function lookAngles(station: GroundStation, sat: Vec3): LookAngles {
-  const p = geodeticToEcef(station);
+  const p = ecefFromGeodetic(station.lat, station.lon, station.h);
   const rho = sub(sat, p), range = norm(rho);
   const sl = Math.sin(station.lat), cl = Math.cos(station.lat), so = Math.sin(station.lon), co = Math.cos(station.lon);
   const east = v3(-so, co, 0), north = v3(-sl * co, -sl * so, cl), up = v3(cl * co, cl * so, sl);

@@ -42,7 +42,7 @@ export interface SatelliteDesign {
     inclination: number;
     /** the inclination is the sun-synchronous one for the size and shape */
     sso: boolean;
-    /** the ascending node's mean local time, h (with `sso`) */
+    /** the ascending node's local solar time, h (with `sso`) */
     ltan?: number;
     /** a fixed right ascension of the ascending node, deg */
     raan?: number;

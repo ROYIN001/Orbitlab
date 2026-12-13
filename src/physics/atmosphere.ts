@@ -9,9 +9,11 @@
  *          orbital decay.
  */
 
+import { flightMath as Math } from '../astro/base/flight-math';
+import { G0 } from './constants';
+
 const R_AIR = 287.05287; // J/(kg K)
 const GAMMA = 1.4;
-const G0 = 9.80665;
 const R_EARTH_USSA = 6356766; // m, used for geopotential altitude
 
 interface Layer {

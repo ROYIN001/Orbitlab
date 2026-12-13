@@ -295,6 +295,8 @@ class CheckView {
     notes.append(el('li', undefined, r.sameBuild === null ? t('lesson.check.build.unknown')
       : r.sameBuild ? t(design ? 'lesson.design.check.build.same' : 'lesson.check.build.same')
         : t(design ? 'lesson.design.check.build.other' : 'lesson.check.build.other', { build: r.app ?? '' })));
+    // the flight's data (the Earth-orientation table, the solar indices) were not the re-flight's (W-L, 19.ข)
+    if (r.dataDiffers) notes.append(el('li', undefined, t('recheck.dataDiffers')));
     if (r.lateActions) notes.append(el('li', undefined, t('lesson.check.lateActions', { n: r.lateActions })));
     if (r.lockBroken.length) notes.append(el('li', undefined, t('lesson.check.lockBroken', { n: r.lockBroken.length })));
     if (r.flownTo !== null) notes.append(el('li', undefined, t('lesson.check.flownTo', { t: valueText(r.flownTo, '', 0.01), steps: tCount('lesson.check.n.steps', r.steps) })));

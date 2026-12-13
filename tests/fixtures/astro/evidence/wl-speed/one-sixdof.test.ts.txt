@@ -1,0 +1,13 @@
+/** SCRATCH: one six-DOF fleet flight (WL_CASE) flown exactly as the probe's `sixdof` part flies it
+ * (`flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 })`, performance.now() around it). */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase, acceptanceFailures } from './fleet-harness';
+it('one six-DOF flight', { timeout: 3 * 3_600_000 }, () => {
+  const key = process.env.WL_CASE ?? 'falcon9/leo/50';
+  const c = allCases().find((x) => caseKey(x) === key)!;
+  const t0 = performance.now();
+  const sim = flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 });
+  const ms = performance.now() - t0;
+  writeFileSync(process.env.WL_OUT ?? 'wl-one6.json', `${JSON.stringify({ key, ms, status: sim.state.status, t: sim.state.t, fails: acceptanceFailures(sim, c) })}\n`);
+});

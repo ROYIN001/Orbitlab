@@ -129,9 +129,9 @@
  * tests/screening-filter.test.ts.
  */
 import type { SkyObject } from './real-sky';
+import { TWO_PI } from '../physics/constants';
 import { minutesSinceEpoch, type Satrec } from './sgp4';
 
-const TWO_PI = 2 * Math.PI;
 /** The bounds hold this far beyond each end of the window, minutes: two of the longest near-Earth revolutions (SGP4 hands 225 min and over to SDP4). */
 const SPAN_MARGIN = 450;
 /** The factor on Δu and ε, for rounding and the second-order terms. */

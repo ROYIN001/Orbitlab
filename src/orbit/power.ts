@@ -31,7 +31,8 @@
  * DOM-free, SI units inside: W, W/m², m², s, J (1 Wh = 3600 J), rad.
  */
 import { DEG } from '../physics/constants';
-import { AU, sunPosition } from '../physics/ephemeris-series';
+import { AU, sunState } from '../astro/base/sun-moon';
+import { jd2, utcToTt } from '../astro/base/time';
 import type {
   ArrayArea, ArrayAreaInput, ArrayMount, ArrayPowerInput, BatteryInput, FlownDepthOfDischarge, PowerCore, PowerRegulation,
 } from './satellite-cores';
@@ -60,16 +61,16 @@ export const SOLAR_FLUX_1AU = 1361;
 
 /**
  * The solar flux at the Earth on Julian date `jd`, W/m²: `SOLAR_FLUX_1AU`
- * × (1 AU / r)², r the Sun's distance from `sunPosition` (Montenbruck &
- * Gill's series, 0.1 % in distance; the inverse square is TU Delft's
+ * × (1 AU / r)², r the Sun's distance from the base's `sunState` (src/astro/base/sun-moon.ts, at the date taken as TT; the
+ * inverse square is TU Delft's
  * Eq. [80], p. 124, in W/m²; its [79] is the same for W/kg). The Earth's
  * eccentric orbit swings it
  * by ±3.4 % over a year: about 1408 W/m² at perihelion in early January,
  * 1317 W/m² at aphelion in early July.
  */
 export function solarFlux(jd: number): number {
-  const s = sunPosition(jd);
-  const r = Math.hypot(s[0], s[1], s[2]);
+  const s = sunState(utcToTt(jd2(jd))).r;
+  const r = Math.hypot(s.x, s.y, s.z);
   return SOLAR_FLUX_1AU * (AU / r) ** 2;
 }
 

@@ -1,0 +1,60 @@
+{
+ "generator": "tests/fixtures/astro/wl/make_coast.py",
+ "libraries": "scipy 1.18.1 (solve_ivp DOP853), pyerfa 2.0.1.5 (gmst82), numpy 2.5.5, mpmath 1.4.1 (imported by pf13_gravity_precheck.py, not used here); Python 3.13.18",
+ "field": "EGM2008 to degree and order 20 (tests/fixtures/astro/gravity/EGM2008-to-20.gfc, GM 398600441500000.0, radius 6378136.3), pf13_gravity_precheck.py accel_cunningham, turned by gmst82(jd0, t / 86400): zero Earth orientation",
+ "start": "coast-start.json (record_coast.test.ts.txt at ef375870ef4d57ac58abd3afefb6f9c205fff93f)",
+ "jd0": 2461299,
+ "t0": 792.3099999999612,
+ "r0": [
+  -6067918.79689887,
+  2651222.534453982,
+  551509.227285829
+ ],
+ "v0": [
+  -3555.071475351138,
+  -7350.345767181599,
+  -303.5067254332414
+ ],
+ "tolerances": {
+  "rtol": 1e-13,
+  "atolR": 1e-07,
+  "atolV": 1e-10
+ },
+ "coast": {
+  "duration": 6050.0,
+  "r": [
+   -4140299.8835801575,
+   5118025.08021383,
+   609096.5410878535
+  ],
+  "v": [
+   -6303.820308159378,
+   -5256.465635422193,
+   4.28938682171063
+  ],
+  "uncertainty": {
+   "r": 0.0001358742873916009,
+   "v": 1.320172203082865e-07,
+   "how": "largest change of the end state over the three tolerance pairs"
+  }
+ },
+ "apsides": {
+  "period": 6451.3669976466,
+  "mu": 398600441800000.0,
+  "lowest": {
+   "radius": 6604239.035800906,
+   "time": 6163.881279209369
+  },
+  "highest": {
+   "radius": 8353618.477345873,
+   "time": 2943.5779683492783
+  },
+  "uncertainty": {
+   "lowR": 9.10833477973938e-07,
+   "highR": 2.0672567188739777e-05,
+   "lowT": 3.617151378421113e-08,
+   "highT": 1.8434093362884596e-08
+  },
+  "note": "times after t0, s; radii m, from a fresh integration to each root; the uncertainty over the three tolerance pairs, dense output and fresh integration"
+ }
+}

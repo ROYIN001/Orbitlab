@@ -17,6 +17,9 @@ import { vehicleSpecProblems } from '../src/config/vehicle-spec';
 import { VehicleModel } from '../src/physics/vehicle';
 import { buildDetachedStage, buildRigidVehicle, stageMassComponents } from '../src/physics/rigid/mass';
 import { RigidRuntime } from '../src/physics/rigid/runtime';
+import { julianDate } from '../src/physics/orbital';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
 import { createRigidDebris, rigidLandingReserve } from '../src/physics/rigid/debris-runtime';
 import { quatIdentity } from '../src/physics/rigid/math';
 import type { RigidState } from '../src/physics/rigid/integrator';
@@ -29,6 +32,9 @@ import { OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { add, cross, scale, v3 } from '../src/physics/vec3';
 import type { BoosterGroupSpec, StageSpec, VehicleSpec } from '../src/types';
 import { copyOf, mission, scratchVehicles } from './custom-vehicle-harness';
+
+/** Built directly, it flies at the fleet's lift-off, 2026-09-15 12:00 UTC (plan S20-WL, the interface), its clock from there. */
+const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 
 const SCRATCH = scratchVehicles();
 const [NEW_IDS, FALCON_FIVE, SOYUZ_MULTI] = SCRATCH;
@@ -281,7 +287,7 @@ describe('six-DOF for custom vehicles (D03): in flight', () => {
 
 describe('six-DOF for custom vehicles (D03): what stays with a catalogue origin', () => {
   it('flies the R-7 trim allowance only for an R-7 or a vehicle made from one', () => {
-    const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 20260919 });
+    const runtime = new RigidRuntime({ model: 'sixDof', wind: 'calm', seed: 20260919 }, undefined, { earth: EARTH });
     const lifting = (spec: VehicleSpec) => {
       const vm = new VehicleModel(spec, 1000);
       vm.igniteStage(vm.stages[0], 0);
@@ -314,7 +320,7 @@ describe('six-DOF for custom vehicles (D03): what stays with a catalogue origin'
           landingReserve: rigidLandingReserve(stage), phase: 'landing', landingStarted: true } };
       // The simulation passes the vehicle's data id (src/physics/sim/debris.ts).
       return createRigidDebris(debris, split, { model: 'sixDof', wind: 'calm', seed: 20260919 }, snapshot,
-        { vehicleId: vehicleDataId(spec), stage }).recoveryEnabled;
+        { vehicleId: vehicleDataId(spec), stage, earth: EARTH }).recoveryEnabled;
     };
     const copy = copyOf('falcon9');
     const { derivedFrom: _, ...plain } = copyOf('falcon9');

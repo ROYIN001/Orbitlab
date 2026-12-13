@@ -51,12 +51,12 @@
           "recorded": {
             "id": "c2",
             "state": "pass",
-            "value": 1725.199846621405
+            "value": 1698.0405001321612
           },
           "rechecked": {
             "id": "c2",
             "state": "pass",
-            "value": 1725.199846621405
+            "value": 1698.0405001321612
           },
           "tol": 0.01,
           "status": "match"
@@ -68,23 +68,24 @@
           "recorded": {
             "id": "c3",
             "state": "pass",
-            "value": 95.11414955970703,
-            "expected": 94.61454955970703
+            "value": 95.21355226018724,
+            "expected": 94.71395226018724
           },
           "rechecked": {
             "id": "c3",
             "state": "pass",
-            "value": 95.11414955970703,
-            "expected": 94.61454955970703
+            "value": 95.21355226018724,
+            "expected": 94.71395226018724
           },
           "tol": 0.001,
           "status": "borderline",
-          "bound": 95.11454955970703
+          "bound": 95.21395226018724
         }
       ],
-      "flownTo": 3237.8201278267784,
-      "steps": 3939,
-      "lateActions": 0
+      "flownTo": 3239.4801341546704,
+      "steps": 3984,
+      "lateActions": 0,
+      "dataDiffers": false
     },
     {
       "file": 0,
@@ -126,12 +127,12 @@
           "recorded": {
             "id": "c2",
             "state": "fail",
-            "value": 16.57833414386685
+            "value": 19.637983338187095
           },
           "rechecked": {
             "id": "c2",
             "state": "fail",
-            "value": 16.57833414386685
+            "value": 19.637983338187095
           },
           "tol": 0.01,
           "status": "match"
@@ -143,22 +144,23 @@
           "recorded": {
             "id": "c3",
             "state": "pass",
-            "value": 89.6778165129015,
-            "expected": 89.6778165129015
+            "value": 88.79338164966842,
+            "expected": 88.79338164966842
           },
           "rechecked": {
             "id": "c3",
             "state": "pass",
-            "value": 89.6778165129015,
-            "expected": 89.6778165129015
+            "value": 88.79338164966842,
+            "expected": 88.79338164966842
           },
           "tol": 0.001,
           "status": "match"
         }
       ],
-      "flownTo": 553.8599999999882,
-      "steps": 3723,
-      "lateActions": 0
+      "flownTo": 555.0099904636777,
+      "steps": 3700,
+      "lateActions": 0,
+      "dataDiffers": false
     },
     {
       "file": 0,
@@ -185,12 +187,12 @@
           "recorded": {
             "id": "c1",
             "state": "pass",
-            "value": 1027.1399999994633
+            "value": 1025.2899999994233
           },
           "rechecked": {
             "id": "c1",
             "state": "pass",
-            "value": 1027.1399999994633
+            "value": 1025.2899999994233
           },
           "tol": 0.01,
           "status": "match"
@@ -202,22 +204,23 @@
           "recorded": {
             "id": "c2",
             "state": "pass",
-            "value": 18.008237250911666,
-            "expected": 17.483725486322005
+            "value": 17.95080362855189,
+            "expected": 17.427964687914454
           },
           "rechecked": {
             "id": "c2",
             "state": "pass",
-            "value": 18.008237250911666,
-            "expected": 17.483725486322005
+            "value": 17.95080362855189,
+            "expected": 17.427964687914454
           },
           "tol": 0.0001,
           "status": "match"
         }
       ],
-      "flownTo": 1028.1399999994633,
-      "steps": 53734,
-      "lateActions": 0
+      "flownTo": 1026.2899999994233,
+      "steps": 53624,
+      "lateActions": 0,
+      "dataDiffers": false
     },
     {
       "file": 0,
@@ -261,14 +264,14 @@
           "recorded": {
             "id": "battery",
             "state": "pass",
-            "value": 13.01070731749505
+            "value": 12.937056008542394
           },
           "rechecked": {
             "id": "battery",
             "state": "pass",
-            "value": 13.01070731749505
+            "value": 12.937056008542394
           },
-          "tol": 1.3010707317495051e-8,
+          "tol": 1.2937056008542395e-8,
           "status": "match"
         },
         {
@@ -278,14 +281,14 @@
           "recorded": {
             "id": "eclipse",
             "state": "pass",
-            "value": 35.42890975723664,
-            "expected": 35.12890975723664
+            "value": 35.23005122306446,
+            "expected": 34.93005122306446
           },
           "rechecked": {
             "id": "eclipse",
             "state": "pass",
-            "value": 35.42890975723664,
-            "expected": 35.12890975723664
+            "value": 35.23005122306446,
+            "expected": 34.93005122306446
           },
           "tol": 0.0002,
           "status": "match"
@@ -294,6 +297,7 @@
       "flownTo": null,
       "steps": 0,
       "lateActions": 0,
+      "dataDiffers": false,
       "designDate": "2026-10-05",
       "level": "moderate"
     },
@@ -321,14 +325,14 @@
           "recorded": {
             "id": "margin",
             "state": "fail",
-            "value": 6.831164394302602
+            "value": 7.250282067452418
           },
           "rechecked": {
             "id": "margin",
             "state": "fail",
-            "value": 6.831164394302602
+            "value": 7.250282067452418
           },
-          "tol": 6.831164394302603e-9,
+          "tol": 7.250282067452418e-9,
           "status": "match"
         },
         {
@@ -338,14 +342,14 @@
           "recorded": {
             "id": "battery",
             "state": "pass",
-            "value": 13.01070731749505
+            "value": 12.937056008542394
           },
           "rechecked": {
             "id": "battery",
             "state": "pass",
-            "value": 13.01070731749505
+            "value": 12.937056008542394
           },
-          "tol": 1.3010707317495051e-8,
+          "tol": 1.2937056008542395e-8,
           "status": "match"
         },
         {
@@ -355,14 +359,14 @@
           "recorded": {
             "id": "eclipse",
             "state": "pass",
-            "value": 35.42890975723664,
-            "expected": 35.12890975723664
+            "value": 35.23005122306446,
+            "expected": 34.93005122306446
           },
           "rechecked": {
             "id": "eclipse",
             "state": "pass",
-            "value": 35.42890975723664,
-            "expected": 35.12890975723664
+            "value": 35.23005122306446,
+            "expected": 34.93005122306446
           },
           "tol": 0.0002,
           "status": "match"
@@ -371,6 +375,7 @@
       "flownTo": null,
       "steps": 0,
       "lateActions": 0,
+      "dataDiffers": false,
       "designDate": "2026-10-05",
       "level": "moderate"
     },
@@ -404,9 +409,9 @@
           "rechecked": {
             "id": "life",
             "state": "pass",
-            "value": 19.46815807087761
+            "value": 19.544867143544217
           },
-          "tol": 0.019468158070877612,
+          "tol": 0.019544867143544215,
           "status": "differs"
         },
         {
@@ -438,10 +443,10 @@
           "rechecked": {
             "id": "data",
             "state": "pass",
-            "value": 160.72505322396756
+            "value": 160.1773545652628
           },
           "tol": 0.00016072505322396757,
-          "status": "match"
+          "status": "differs"
         },
         {
           "id": "gsd",
@@ -472,9 +477,9 @@
           "rechecked": {
             "id": "dv",
             "state": "pass",
-            "value": 33.22323373469561
+            "value": 33.424711898499424
           },
-          "tol": 0.003322323373469561,
+          "tol": 0.0033424711898499427,
           "status": "differs"
         },
         {
@@ -500,6 +505,7 @@
       "flownTo": null,
       "steps": 0,
       "lateActions": 0,
+      "dataDiffers": false,
       "designDate": "2026-10-05",
       "level": "moderate"
     }

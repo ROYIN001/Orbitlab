@@ -1,0 +1,52 @@
+/**
+ * Recorder of plan S20-WL, Task 1 (`astro-wl: the coast integration` and `astro-wl: the gates' measure`): the start of
+ * `ariane64/gto/50`'s coast, flown point mass by tests/fleet-harness.ts's `flyCase` as the fleet flies it. The coast
+ * starts at the first step end with zero thrust after the Vinci's first burn (the end of its tail-off; status
+ * `coast`): t0, r and v there (the flight's inertial frame, m, m/s), with the flight's jd0 and launch time. For
+ * information it also keeps the coast's end, the last step end with zero thrust before the relight. Nothing in the
+ * flight is changed.
+ *
+ * Run at the base commit only, by copying it into tests/ (its imports are written from there):
+ *   cp tests/fixtures/astro/wl/record_coast.test.ts.txt tests/wl-record-coast.test.ts
+ *   npx vitest run tests/wl-record-coast.test.ts; rm tests/wl-record-coast.test.ts
+ * It writes tests/fixtures/astro/wl/coast-start.json, which make_coast.py then reads.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { allCases, caseKey, flyCase } from './fleet-harness';
+import { julianDate } from '../src/physics/orbital';
+
+it('records the start of ariane64/gto/50\'s coast', { timeout: 600_000 }, () => {
+  const c = allCases().find((x) => caseKey(x) === 'ariane64/gto/50')!;
+  let vinciLit = false;
+  let start: { t: number; r: unknown; v: unknown; status: string } | null = null;
+  let end: { t: number; r: unknown; v: unknown } | null = null;
+  let relight: number | null = null;
+  let jd0 = NaN, launch = '';
+  flyCase(c, 'cubesats', undefined, (sim) => {
+    const s = sim.state;
+    jd0 = julianDate(sim.cfg.launchTime);
+    launch = sim.cfg.launchTime.toISOString();
+    const active = sim.vehicle.active;
+    const vinci = active?.spec.engine.name === 'Vinci';
+    if (vinci && s.thrust > 0 && !start) vinciLit = true;
+    if (vinciLit && !start && s.thrust === 0 && s.status === 'coast') {
+      start = JSON.parse(JSON.stringify({ t: s.t, r: s.r, v: s.v, status: s.status }));
+    } else if (start && relight === null) {
+      if (s.thrust === 0) end = JSON.parse(JSON.stringify({ t: s.t, r: s.r, v: s.v }));
+      else relight = s.t;
+    }
+  });
+  if (!start || !end) throw new Error('no coast found');
+  const out = {
+    recorder: 'tests/fixtures/astro/wl/record_coast.test.ts.txt',
+    commit: execSync('git rev-parse HEAD').toString().trim(),
+    node: process.version, vitest: '5.0.1',
+    case: 'ariane64/gto/50', launchTime: launch, jd0,
+    note: 'the first step end with zero thrust after the Vinci\'s first burn, status coast; r and v in the flight\'s inertial frame (TEME of date), m and m/s; t the flight clock, s',
+    start,
+    endOfCoast: { ...(end as object), relightStepEnd: relight },
+  };
+  writeFileSync(new URL('./fixtures/astro/wl/coast-start.json', import.meta.url), `${JSON.stringify(out, null, 1)}\n`);
+});

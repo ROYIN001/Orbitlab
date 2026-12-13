@@ -84,8 +84,8 @@ const RETRO_EVENT_WINDOW_S = 30;
 import { quatRotate } from '../physics/rigid/math';
 import type { RigidTelemetry } from '../physics/rigid/telemetry';
 import type { AbortState } from '../physics/sim/types';
-import { norm, type Vec3 } from '../physics/vec3';
-import { R_EARTH } from '../physics/constants';
+import type { Vec3 } from '../physics/vec3';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 
 /** Altitude below which a coast is still an atmospheric one, m. */
 const ATMOSPHERIC_CEILING = 140e3;
@@ -156,18 +156,20 @@ const MAX_COAST_GAP = 600;
 const FALLING_INTERVAL = 5;
 /**
  * The air a falling body is drawn through, m: within `FALLING_HALF` of
- * `FALLING_MID` from the Earth's centre, 10 to 100 km up. Above 100 km drag has
+ * `FALLING_MID` above the WGS-84 ellipsoid, 10 to 100 km up, where the
+ * flight's air and ground are (plan S20-WL, group (b); the base's height with
+ * no turn: the recorder holds frames, not the flight's Earth). Above 100 km drag has
  * yet to bend its path. Below 10 km it is close to its terminal speed, and the
  * cubic draws it within 10 m 30 s apart. A fairing or a module's shell spends
  * most of its fall there: counted, it cost six-DOF Vostok-1 77 frames more, past
  * the 101 MB its recording is sized for (tests/heavy/vostok1-recording.test.ts).
  */
-const FALLING_MID = R_EARTH + 55e3;
+const FALLING_MID = 55e3;
 const FALLING_HALF = 45e3;
 
 /** A spent body alive between 10 and 100 km up, falling through the air (`FALLING_INTERVAL`). */
 const falling = (debris: readonly { alive: boolean; r: Vec3 }[]): boolean =>
-  debris.some((d) => d.alive && Math.abs(norm(d.r) - FALLING_MID) < FALLING_HALF);
+  debris.some((d) => d.alive && Math.abs(geodeticFromEcef(d.r).h - FALLING_MID) < FALLING_HALF);
 
 /** What the cadence reads: a frame and the simulation's state carry the same fields. */
 type Cadence = Pick<VisualFrame, 'status' | 't' | 'altitude' | 'nextBurnTime' | 'rendezvous' | 'thrust' | 'abort'>;
@@ -257,9 +259,41 @@ function eomBytes(frame: VisualFrame): number {
   return frame.eom ? (frame.eom.q0 ? 1600 : 1250) : 0;
 }
 
-function frameBytes(frame: VisualFrame): number {
-  return FRAME_BYTES.base + eomBytes(frame) + frame.stages.length * FRAME_BYTES.stage
-    + frame.boosters.length * FRAME_BYTES.booster + frame.debris.length * FRAME_BYTES.debris
+/** These two lists contain flat value records. Long stretches of a recording
+ * have exactly the same ones. Share the entire list only on an exact match,
+ * including optional fields and signed zero. Freeze it before sharing. Draws
+ * and seeks still make their own writable copies in cloneFrame/interpolateFrames. */
+function shareList<T extends object>(previous: T[], next: T[]): T[] {
+  if (previous !== next) {
+    if (previous.length !== next.length) return next;
+    for (let i = 0; i < next.length; i++) {
+      const a = previous[i], b = next[i];
+      const keys = Object.keys(a) as (keyof T)[];
+      if (keys.length !== Object.keys(b).length) return next;
+      for (const key of keys) if (!Object.hasOwn(b, key) || !Object.is(a[key], b[key])) return next;
+    }
+  }
+  if (!Object.isFrozen(previous)) {
+    for (const entry of previous) Object.freeze(entry);
+    Object.freeze(previous);
+  }
+  return previous;
+}
+
+/** Run on each stored frame, including after a worker message boundary. */
+export function shareStageLists(frame: VisualFrame, previous: VisualFrame | null | undefined): void {
+  if (!previous) return;
+  frame.stages = shareList(previous.stages, frame.stages);
+  frame.boosters = shareList(previous.boosters, frame.boosters);
+}
+
+// Charge a shared list once per run by identity. A standalone frame still
+// carries its full shape, as do equal values stored in distinct allocations.
+function frameBytes(frame: VisualFrame, previous?: VisualFrame): number {
+  return FRAME_BYTES.base + eomBytes(frame)
+    + (frame.stages === previous?.stages ? 0 : frame.stages.length * FRAME_BYTES.stage)
+    + (frame.boosters === previous?.boosters ? 0 : frame.boosters.length * FRAME_BYTES.booster)
+    + frame.debris.length * FRAME_BYTES.debris
     + rigidBytes(frame.rigid) + frame.debris.reduce((sum, body) => sum + rigidBytes(body.rigid), 0);
 }
 
@@ -277,8 +311,8 @@ const DEFAULT_MAX_FRAMES = 12000;
  * rotation history is independent of this ordinary visual-frame ceiling.
  * C01: Vostok-1 to Gagarin on the ground, the longest six-DOF recording and
  * the heaviest shape (the spent stages, then the return's sphere, module
- * pieces, hatch, seat and pilot: 23–28 kB a frame), stays under it untouched
- * (`RETURNING_VACUUM_INTERVAL`, `vostokInterval`): 4,804 frames, 100.7 MB
+ * pieces, hatch, seat and pilot: 23–28 kB a frame), in the original C01 run
+ * before sharing stage lists (`vostokInterval`): 4,804 frames, 100.7 MB
  * estimated (4,726 and 98.8 MB before Blok A and the fairings were kept every
  * 5 s through the air, `FALLING_INTERVAL`), 7.6 MB of rotation tracks besides,
  * no thinning, where its first cadence ran past the ceiling ten times and
@@ -369,7 +403,7 @@ export function applyAttitudeTracks(tracks: ReadonlyMap<string, AttitudeTrack>, 
 export function recordingStats(frames: readonly VisualFrame[], events: number, decimations: number,
   tracks: ReadonlyMap<string, AttitudeTrack>): RecorderStats {
   let bytes = 0;
-  for (const fr of frames) bytes += frameBytes(fr);
+  for (let i = 0; i < frames.length; i++) bytes += frameBytes(frames[i], frames[i - 1]);
   const rotationWindows = [...tracks].map(([bodyId, track]) => ({ bodyId, ...track.window() }));
   const rotationBytes = rotationWindows.reduce((sum, track) => sum + track.bytes, 0);
   const shape = frames.length > 0 ? frames[frames.length - 1] : undefined;
@@ -652,10 +686,12 @@ export class FlightRecorder implements RecordingSource {
       // it replaces the head rather than being dropped. (An out-of-order frame
       // from further back is dropped: the recording only moves forwards.)
       if (f.t < head.t - 1e-9) return head;
+      shareStageLists(f, this.stored[this.stored.length - 2]);
       this.stored[this.stored.length - 1] = f;
       if (important || this.keep.has(head)) this.keep.add(f);
       return f;
     }
+    shareStageLists(f, head);
     this.stored.push(f);
     if (important) this.keep.add(f);
     if (this.stored.length > this.maxFrames) this.decimate();

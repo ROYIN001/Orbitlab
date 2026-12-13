@@ -68,7 +68,7 @@ describe('a computed flight gone wrong stops at a sound state', () => {
   it('is lost on the Moon\'s ground when its correction aims it 20 km below the surface', { timeout: 120_000 }, () => {
     const sim = fly(launch(), APOLLO11.mcc2.t + 3600);
     const aim = { perilune: -20e3, time: APOLLO11.mcc2.arrival, lat: APOLLO11.mcc2.lat };
-    const dv = targetMidcourse(sim.plan.jd0, sim.state.t, { r: sim.state.r, v: sim.state.v }, aim)!;
+    const dv = targetMidcourse(sim.earth, sim.state.t, { r: sim.state.r, v: sim.state.v }, aim)!;
     expect(dv).not.toBeNull();
     sim.state.v = add(sim.state.v, dv);
     fly(sim, APOLLO11.loi1.t + 3600);

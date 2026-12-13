@@ -5,7 +5,7 @@ import { quickstartMission } from '../src/ui/quickstart';
 import { defaultDynamics } from '../src/physics/rigid/config';
 import { rigidMomentum } from '../src/physics/rigid/staging';
 import { quatFromAxisAngle, quatRotate } from '../src/physics/rigid/math';
-import { gravityJ2 } from '../src/physics/gravity';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { R_EARTH, OMEGA_EARTH } from '../src/physics/constants';
 import { add, cross, dot, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 import type { StageState, BoosterState } from '../src/physics/vehicle';

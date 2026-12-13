@@ -130,10 +130,14 @@ describe('each lesson, flown as solved and flown wrong', () => {
     expect(gradeLesson(l, sim, { burn: wrongBurn, period }).verdict).toBe('fail');
   });
 
-  it('1.4 payload and Δv: 18 t passes; the 19.5 t the panel starts with, and a timid 17 t, fail', () => {
+  it('1.4 payload and Δv: 17.5 t passes, 18 t misses the reserve and 17 t misses the payload minimum', () => {
     const l = lesson('orbit-payload');
-    const solved = fly(l, (s) => { s.payloadMass = 18000; });
+    const solved = fly(l, (s) => { s.payloadMass = 17500; });
     expect(verdict(l, solved).verdict, verdict(l, solved).detail).toBe('pass');
+    const heavy = gradeLesson(l, fly(l, (s) => { s.payloadMass = 18000; }));
+    expect(heavy.verdict).toBe('fail');
+    expect(heavy.criteria.filter((c) => c.state === 'fail').map((c) => c.id)).toEqual(['reserve']);
+    expect(heavy.criteria.find((c) => c.id === 'reserve')!.value).toBeLessThan(150);
     expect(gradeLesson(l, fly(l)).verdict).toBe('fail');
     const timid = gradeLesson(l, fly(l, (s) => { s.payloadMass = 17000; }));
     expect(timid.verdict).toBe('fail');
@@ -142,8 +146,10 @@ describe('each lesson, flown as solved and flown wrong', () => {
 
   it('1.4 grades the same long after the insertion, when the payload has separated and the Δv shown is its own', () => {
     const l = lesson('orbit-payload');
-    const sim = fly(l, (s) => { s.payloadMass = 18000; });
+    const sim = fly(l, (s) => { s.payloadMass = 17500; });
     const atEnd = gradeLesson(l, sim);
+    expect(atEnd.verdict).toBe('pass');
+    expect(atEnd.criteria.find((c) => c.id === 'reserve')!.value).toBeGreaterThanOrEqual(150);
     const until = sim.state.t + 3600;
     while (sim.state.t < until) sim.step(sim.suggestedDt());
     expect(sim.events.some((e) => e.key === 'evt.payloadSep'), log(sim)).toBe(true);

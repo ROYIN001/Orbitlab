@@ -24,12 +24,11 @@
  * DOM-free; tests/sensors.test.ts holds it to the swath geometry and to the
  * revisit periods the missions publish.
  */
+import { R_EARTH_MEAN } from '../physics/constants';
 import { SENSORS, type SensorSpec } from '../data/sensors';
 import type { Overflight } from './overflights';
 
 const DEG = Math.PI / 180;
-/** The mean Earth radius, m (src/orbit/overflights.ts measures the ground with it). */
-const R_MEAN = 6371e3;
 
 export type SensorKind = 'optical' | 'sar';
 
@@ -78,14 +77,14 @@ export const sensorFor = (norad: number): Sensor | null => BY_NORAD.get(norad) ?
  * sphere: the Earth-centre angle is asin((R + h)/R · sin η) − η.
  */
 export function groundReach(offNadir: number, altitude: number): number {
-  const s = ((R_MEAN + altitude) / R_MEAN) * Math.sin(offNadir);
-  return s >= 1 ? NaN : (Math.asin(s) - offNadir) * R_MEAN;
+  const s = ((R_EARTH_MEAN + altitude) / R_EARTH_MEAN) * Math.sin(offNadir);
+  return s >= 1 ? NaN : (Math.asin(s) - offNadir) * R_EARTH_MEAN;
 }
 
 /** The ground distance from the point below a satellite at `altitude` (m) to where its beam meets the ground at `incidence` (rad), m. */
 export function groundAtIncidence(incidence: number, altitude: number): number {
-  const offNadir = Math.asin((R_MEAN / (R_MEAN + altitude)) * Math.sin(incidence));
-  return (incidence - offNadir) * R_MEAN;
+  const offNadir = Math.asin((R_EARTH_MEAN / (R_EARTH_MEAN + altitude)) * Math.sin(incidence));
+  return (incidence - offNadir) * R_EARTH_MEAN;
 }
 
 /**

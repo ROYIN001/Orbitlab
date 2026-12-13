@@ -26,12 +26,21 @@
  * left out.
  */
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../vec3';
-import { gravityJ2 } from '../gravity';
-import { MU_EARTH, R_EARTH } from '../constants';
+import type { FlightEarth } from '../flight-earth';
+import { MU_EARTH } from '../constants';
+// the star tracker's height gate on WGS-84 (plan S20-WL, group (b)), with no turn until group (c) gives the
+// navigation its `earth`
 import { quatFromAxisAngle, quatMultiply, quatNormalize, quatRotate, quatSlerp, quatToMatrix, type Quat } from '../rigid/math';
 import { BIAS_CORRELATION_S, DEG_PER_HOUR, DEG_PER_ROOT_HOUR, MICRO_G, MS_PER_ROOT_HOUR, NormalStream, type AidingSpec, type ImuSpec } from './sensors';
 
-export interface NavigationOptions { imu: ImuSpec; aiding: AidingSpec; seed: number }
+export interface NavigationOptions {
+  imu: ImuSpec; aiding: AidingSpec; seed: number;
+  /**
+   * The flight's Earth: the filter's model of free fall is its field, at the absolute flight time (plan S20-WL,
+   * group (c), by 18.ข: J2 before), and its heights the WGS-84 heights it turns to
+   */
+  earth: FlightEarth;
+}
 /**
  * G08: failures of the sensors the navigation takes (src/physics/rigid/faults.ts): the error the
  * failed IMU adds to the increments between two updates (a rotation, rad, and a velocity, m/s, in
@@ -90,15 +99,16 @@ function rsw(r: Vec3, v: Vec3): [Vec3, Vec3, Vec3] {
   return [rh, s, w];
 }
 
-/** Free fall under J2 gravity from r, v over dt (RK4, steps of at most 0.5 s). */
-function freeFall(r: Vec3, v: Vec3, dt: number): { r: Vec3; v: Vec3 } {
+/** Free fall in the flight's field from r, v at the flight time t over dt (RK4, steps of at most 0.5 s, each stage at its own time). */
+function freeFall(earth: FlightEarth, t: number, r: Vec3, v: Vec3, dt: number): { r: Vec3; v: Vec3 } {
   const n = Math.max(1, Math.ceil(dt / 0.5)), h = dt / n;
   let rr = r, vv = v;
   for (let i = 0; i < n; i++) {
-    const a1 = gravityJ2(rr), r2 = add(rr, scale(vv, h / 2)), v2 = add(vv, scale(a1, h / 2));
-    const a2 = gravityJ2(r2), r3 = add(rr, scale(v2, h / 2)), v3_ = add(vv, scale(a2, h / 2));
-    const a3 = gravityJ2(r3), r4 = add(rr, scale(v3_, h)), v4 = add(vv, scale(a3, h));
-    const a4 = gravityJ2(r4);
+    const ti = t + i * h;
+    const a1 = earth.gravity(ti, rr), r2 = add(rr, scale(vv, h / 2)), v2 = add(vv, scale(a1, h / 2));
+    const a2 = earth.gravity(ti + h / 2, r2), r3 = add(rr, scale(v2, h / 2)), v3_ = add(vv, scale(a2, h / 2));
+    const a3 = earth.gravity(ti + h / 2, r3), r4 = add(rr, scale(v3_, h)), v4 = add(vv, scale(a3, h));
+    const a4 = earth.gravity(ti + h, r4);
     rr = add(rr, scale(add(add(vv, scale(add(v2, v3_), 2)), v4), h / 6));
     vv = add(vv, scale(add(add(a1, scale(add(a2, a3), 2)), a4), h / 6));
   }
@@ -150,7 +160,10 @@ export class NavigationSystem {
   /** G08: the sensors' failures, when the flight carries any. */
   faults?: NavigationFaultHooks;
 
+  private readonly earth: FlightEarth;
+
   constructor(options: NavigationOptions) {
+    this.earth = options.earth;
     this.imu = { ...options.imu };
     this.aiding = { ...options.aiding, gnssOutages: options.aiding.gnssOutages.map((o) => [o[0], o[1]] as const) };
     this.noise = new NormalStream(options.seed);
@@ -246,7 +259,7 @@ export class NavigationSystem {
     // less free fall from the last state), with scale factor, bias and noise; the in-run biases wander
     // (exactly for any step: decay e^(−dt/τ), and noise that keeps their spread at the instability).
     const dThetaTrue = rotationVector(quatMultiply(conj(last.q), q));
-    const dvSfEci = sub(v, freeFall(last.r, last.v, dt).v);
+    const dvSfEci = sub(v, freeFall(this.earth, last.t, last.r, last.v, dt).v);
     const dvTrue = quatRotate(conj(quatSlerp(last.q, q, 0.5)), dvSfEci);
     const mul = (a: Vec3, b: Vec3) => v3(a.x * b.x, a.y * b.y, a.z * b.z);
     let dTheta = add(add(add(dThetaTrue, mul(this.gyroScale, dThetaTrue)), scale(this.gyroBias, dt)), this.gauss(s.gArw * Math.sqrt(dt)));
@@ -265,7 +278,7 @@ export class NavigationSystem {
     this.bgRun = scale(this.bgRun, decay); this.baRun = scale(this.baRun, decay);
     const qMid = quatMultiply(this.q, expQ(scale(dThetaHat, 0.5)));
     const q1 = quatNormalize(quatMultiply(this.q, expQ(dThetaHat)));
-    const dvEci = quatRotate(qMid, dVHat), fall = freeFall(this.r, this.v, dt);
+    const dvEci = quatRotate(qMid, dVHat), fall = freeFall(this.earth, last.t, this.r, this.v, dt);
     const v1 = add(fall.v, dvEci), r1 = add(fall.r, scale(dvEci, dt / 2));
     // The covariance, in steps of at most a second: Φ = I + F h, plus Q h. Both parts of a bias enter alike.
     const fb = axes(scale(dVHat, 1 / dt)), wb = axes(scale(dThetaHat, 1 / dt));
@@ -349,7 +362,7 @@ export class NavigationSystem {
         axes(dv).forEach((z, k) => update(V + k, z, a.gnssVelocityMs ** 2));
       }
     }
-    const high = norm(r) - R_EARTH >= a.starTrackerMinAltitudeKm * 1000, slow = norm(omegaBody) <= a.starTrackerMaxRateDegS * Math.PI / 180;
+    const high = this.earth.height(t, r) >= a.starTrackerMinAltitudeKm * 1000, slow = norm(omegaBody) <= a.starTrackerMaxRateDegS * Math.PI / 180;
     this.status.star = !a.starTracker ? 'off' : lost?.starTracker ? 'failed' : high && slow ? 'fix' : 'unavailable';
     if (a.starTracker && !lost?.starTracker && high && slow && t + 1e-9 >= this.nextStar) {
       this.nextStar = t + 1 / a.starTrackerRateHz;

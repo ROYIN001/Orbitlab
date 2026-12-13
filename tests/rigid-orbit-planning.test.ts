@@ -76,7 +76,7 @@ describe('J2-consistent six-DOF burn planning', () => {
     expect(sim.vehicle.active!.propellant).toBeLessThan(fuel);
     expect(boundary(sim).stalledReplans).toBe(0);
     expect(sim.state.currentBurn?.kind).toBe('shapeAtApoapsis');
-    const apex = prediction.nextJ2Apsis(sim.state, 'apoapsis')!;
+    const apex = prediction.nextApsis(sim.earth, sim.state, sim.state.t, 'apoapsis')!;
     expect(apex.radiusM - 6378137).toBeGreaterThan(499000);
     expect(apex.radiusM - 6378137).toBeLessThan(502000);
   });
@@ -88,7 +88,7 @@ describe('J2-consistent six-DOF burn planning', () => {
     const sim = cutoffFixture();
     sim.state.v = scale(sim.state.v, speedFactor);
     sim.state.elements = elementsFromState(sim.state.r, sim.state.v);
-    const apex = prediction.nextJ2Apsis(sim.state, 'apoapsis', { includeInitial: true })!.radiusM - R_EARTH;
+    const apex = prediction.nextApsis(sim.earth, sim.state, sim.state.t, 'apoapsis', { includeInitial: true })!.radiusM - R_EARTH;
     expect(apex).toBeGreaterThan(apexKm[0] * 1e3);
     expect(apex).toBeLessThan(apexKm[1] * 1e3);
     return sim;
@@ -155,7 +155,7 @@ describe('J2-consistent six-DOF burn planning', () => {
   it('retains physical state and an honest off-target result if a needed forecast has no solution', () => {
     const sim = cutoffFixture();
     const before = structuredClone({ r: sim.state.r, v: sim.state.v, rigid: sim.state.rigid, mass: sim.state.mass });
-    vi.spyOn(prediction, 'nextJ2Apsis').mockReturnValue(null);
+    vi.spyOn(prediction, 'nextApsis').mockReturnValue(null);
     boundary(sim).scheduleNextBurn(sim.state.elements);
     expect({ r: sim.state.r, v: sim.state.v, rigid: sim.state.rigid, mass: sim.state.mass }).toEqual(before);
     expect(sim.state.status).toBe('orbit'); expect(sim.state.note).toBe('orbitOffTarget');

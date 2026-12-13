@@ -23,8 +23,9 @@
  * Outside the span of the ascents the record does not apply, and the caller
  * flies its own air.
  */
+import { flightMath as Math, mathCache } from '../astro/base/flight-math';
 import type { MeasuredWind, WindReport } from '../data/measured-winds';
-import { geodetic } from './geodesy';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 import { v3, type Vec3 } from './vec3';
 
 const DEG = Math.PI / 180;
@@ -47,10 +48,10 @@ interface Compiled {
   top: number;
 }
 
-const COMPILED = new WeakMap<MeasuredWind, Compiled>();
+const COMPILED = mathCache(() => new WeakMap<MeasuredWind, Compiled>());
 
 function compile(w: MeasuredWind): Compiled {
-  let c = COMPILED.get(w);
+  let c = COMPILED().get(w);
   if (!c) {
     c = {
       surfaceTimes: w.surface.map((s) => Date.parse(s.time)), surface: w.surface.map(windComponents),
@@ -58,7 +59,7 @@ function compile(w: MeasuredWind): Compiled {
       upper: w.upper.map((s) => s.levels.map((l) => ({ height: l.height, ...windComponents(l) }))),
       top: Math.max(...w.upper.map((s) => s.levels[s.levels.length - 1].height)),
     };
-    COMPILED.set(w, c);
+    COMPILED().set(w, c);
   }
   return c;
 }
@@ -109,7 +110,7 @@ export function measuredWindENU(w: MeasuredWind, height: number, utc: number): V
  * outside the span of its ascents.
  */
 export function measuredWindECI(w: MeasuredWind, r: Vec3, utc: number): Vec3 | null {
-  const { lat, h } = geodetic(r.x, r.y, r.z);
+  const { lat, h } = geodeticFromEcef(r);
   const enu = measuredWindENU(w, h, utc);
   if (!enu) return null;
   const lon = Math.atan2(r.y, r.x), sl = Math.sin(lat), cl = Math.cos(lat), so = Math.sin(lon), co = Math.cos(lon);

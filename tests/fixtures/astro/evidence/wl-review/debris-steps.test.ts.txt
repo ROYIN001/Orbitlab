@@ -1,0 +1,29 @@
+// Evidence of W-L Task 3's review (the detached rigid body's held air). Copy to tests/wl-debris-steps.test.ts of a tree,
+// run alone (npx vitest run tests/wl-debris-steps.test.ts --maxWorkers=1) and remove it after. WL_OUT names the JSON it writes.
+// Scratch (review finding F3): one six-DOF fleet flight; the simulation's step sizes over time and each alive piece's height,
+// to see whether a long step is ever taken while a rigid piece is between 86 and 1,000 km.
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { allCases, caseKey, flyCase } from './fleet-harness';
+class Stop extends Error {}
+it('steps and debris heights', { timeout: 6 * 3_600_000 }, () => {
+  const key = process.env.WL_CASE ?? 'ariane64/gto/50';
+  const until = Number(process.env.WL_UNTIL ?? 1e9);
+  const c = allCases().find((x) => caseKey(x) === key)!;
+  const rows: unknown[] = []; let last = NaN, bucket = -1, maxDt = 0, n = 0, longInBand = 0, longestInBand = 0;
+  const longRows: unknown[] = [];
+  try {
+    flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 }, (s) => {
+      const dt = s.state.t - last; last = s.state.t;
+      if (!(dt > 0)) return;
+      const alive = s.debris.filter((d) => d.alive).map((d) => ({ name: d.name, id: d.id, h: s.earth.height(s.state.t, d.r) }));
+      const inBand = alive.filter((d) => d.h >= 86e3 && d.h < 1000e3);
+      if (dt > 0.05 && inBand.length) { longInBand++; longestInBand = Math.max(longestInBand, dt); if (longRows.length < 60) longRows.push({ t: +s.state.t.toFixed(2), dt: +dt.toFixed(3), status: s.state.status, pieces: inBand.map((d) => `${d.id}:${(d.h / 1e3).toFixed(1)}`) }); }
+      const b = Math.floor(s.state.t / 50);
+      if (b !== bucket) { if (bucket >= 0) rows.push({ t: bucket * 50, steps: n, maxDt: +maxDt.toFixed(3), status: s.state.status, alt: +(s.state.altitude / 1e3).toFixed(1), alive: alive.map((d) => `${d.id}:${(d.h / 1e3).toFixed(0)}`).join(' ') }); bucket = b; n = 0; maxDt = 0; }
+      n++; maxDt = Math.max(maxDt, dt);
+      if (s.state.t > until) throw new Stop();
+    });
+  } catch (e) { if (!(e instanceof Stop)) throw e; }
+  writeFileSync(process.env.WL_OUT!, JSON.stringify({ key, longInBand, longestInBand, longRows, rows }, null, 1));
+});

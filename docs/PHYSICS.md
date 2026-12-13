@@ -6,30 +6,53 @@ mission instead, see [docs/USER-GUIDE.md](USER-GUIDE.md).
 
 ## 1. Reference frame and state
 
-The vehicle is a point mass with position **r** and velocity **v** in an Earth-centered
-inertial (ECI) frame: +Z along the rotation axis (north), +X toward the vernal equinox at
-the reference epoch. The Earth is a sphere of radius R⊕ = 6 378 137 m rotating at
-ω⊕ = 7.2921159 × 10⁻⁵ rad/s. The Greenwich sidereal angle θ(t) = GMST(t₀) + ω⊕(t − t₀) ties
-ECI to geographic longitude; GMST uses the IAU 1982 polynomial and the Sun direction a
-low-precision solar ephemeris.
+The flight carries position **r** and velocity **v** in TEME of date. Its Earth-fixed frame is
+ITRF. At flight time *t* in SI seconds from launch, `src/physics/flight-earth.ts` forms UTC as
+the two parts (launch Julian date, *t*/86400). The turn to ITRF uses GMST-82 on UT1 followed by
+polar motion. The flight uses UT1 = UTC and zero pole offsets before 2019-01-01. Beyond the
+Earth-orientation table it holds the last values.
 
-A launch site at latitude φ, longitude λ, altitude h sits at
-**r**ₛ = (R⊕ + h)[cos φ cos(λ+θ), cos φ sin(λ+θ), sin φ] with velocity **v**ₛ = ω⊕ ẑ × **r**ₛ.
-That initial velocity (up to 465 m/s at the equator) is the Earth-rotation credit.
+The site's catalogue latitude and longitude are geodetic and its height is above the WGS-84
+ellipsoid. The inverse turn takes its Earth-fixed position into TEME. The initial velocity
+ω⊕ ẑ × **r**ₛ gives the Earth-rotation credit (up to 465 m/s at the equator). The planner uses
+the geocentric latitude of that position for the launch plane. A radius less the equatorial
+radius R⊕ = 6 378 137 m, as used in orbit elements, can differ from height above the ellipsoid.
 
 ## 2. Equations of motion
 
+The point-mass ascent integrates
+
 ```
-d²r/dt² = −μ r/|r|³ (+ J2 term in orbit) + (T/m) û_T − ½ ρ |v_air| C_D(M) A v_air / m
+d²r/dt² = g(t,r) + (T/m) û_T − ½ ρ |v_air| C_D(M) A v_air / m
 ```
 
-- μ = 3.986004418 × 10¹⁴ m³/s².
+- Both flight models evaluate the EGM2008 field through degree and order 20 in ITRF and turn
+  the resulting acceleration back to TEME. Flown coasts use this field too.
 - **v**_air = **v** − ω⊕ ẑ × **r** is the velocity relative to the co-rotating atmosphere.
-- The J2 acceleration (Earth oblateness, J2 = 1.08262668 × 10⁻³) is applied in the orbital
-  phase; it drives nodal precession (sun-synchronous orbits, Molniya's critical inclination).
-- Integration: classical fourth-order Runge–Kutta with steps chosen by flight regime and no error control (0.1 s in the
-  atmosphere, up to 30 s in orbit). Exo-atmospheric unpowered coasts use the analytic
-  Kepler solution. Mass varies linearly inside a step.
+  The density uses the standard atmosphere below 86 km and NRLMSISE-00 from 86 km up to
+  1 000 km, with zero drag above that. The speed of sound still comes from the atmosphere table.
+- The powered point-mass flight uses classical fourth-order Runge–Kutta (RK4). Guidance,
+  throttle and switching decisions are sampled at the flight step. Within the step the
+  direction, thrust and mass flow are held, and mass varies linearly.
+
+### Decision cadence and integration accuracy
+
+Two checks vary different clocks. In [the step-halving test](../tests/integrator-convergence.test.ts)
+each call takes the suggested step divided by 1, 2 or 4, stopping at the same elapsed time.
+A shorter step lets the controls respond more often. The measured position
+and velocity differences include the timing of those decisions. On the W-L Falcon 9 flight to the
+ISS plane, the position differences at 500 s grow from 1,464.05 m to 1,557.77 m on the second
+halving. This is a failure of monotone convergence of the flight schedule. [VALIDATION §10](VALIDATION.md#10-re-running)
+gives the four checkpoints.
+
+[The sub-step test](../tests/astro-wl-steps.test.ts) keeps the flight's usual decision schedule
+and divides just the point-mass RK4 step. `pointMassSubsteps` defaults to 1. It leaves the
+separate descent, coast, orbit and six-DOF integrators alone. At 120, 300 and 500 s the test
+compares 1 and 8 sub-steps to 64 on Falcon 9, Ariane 64 and Vega-C, with position limits of
+5 cm and 2 mm respectively. The 64-sub-step trajectory is a numerical reference. These limits
+describe integration under held decisions and say nothing about the error against a real flight.
+The default step may reuse the NRLMSISE-00 density at its start. The subdivided case samples
+density at each RK4 stage, so the first comparison also includes that approximation.
 
 ## 2a. Six-DOF flight
 
@@ -59,12 +82,14 @@ it. Two rules keep that affordable and honest over a mission that lasts a day:
   attitude thrusters could stop before the next burn. A burn waits for its attitude as long as
   those thrusters need, not a fixed four minutes.
 
-A six-DOF coast is flown under J2, and there the osculating ellipse of one instant is not the
-orbit: its apsides swing several kilometres round a revolution (a 500 km circle reads anywhere
-from 501 to 515 km of apoapsis). So a six-DOF orbit is **judged on its physical apsides** — the
-lowest and highest altitude of the next revolution under J2 — when the mission decides it is
-on target, in the event that says so, on the result panel and in the acceptance tests. The
-planner aims at the same orbit. A coast that arrives below the target raises its physical apex
+In both models the osculating ellipse can change appreciably over a single revolution.
+For a bound trajectory with osculating perigee at least 120 km, the flight judges the
+**physical apsides** when the forecast is available. It finds the minimum and maximum
+radius over the next revolution in the flight's gravity field and subtracts R⊕. This
+forecast omits drag. A path outside the forecast limits keeps its osculating values.
+[VALIDATION §10](VALIDATION.md#10-re-running) gives both pairs for Vostok-1.
+
+The planner aims at the same orbit. A coast that arrives below the target raises its apex
 before circularising there. One that arrives above the band the orbit is judged on is
 circularised first, when that is the last burn and one aimed impulse can fly it, with its lowest
 altitude shot to the target perigee, and its apex is brought down at the perigee at the end: the
@@ -72,12 +97,10 @@ stage turns retrograde once instead of there and back, which a Fregat's attitude
 last for (VALIDATION.md §3). Otherwise, and for an apex above the planner's band but inside the
 judged one, the apex comes down first. The last circularisation to a circular target, when no plane change
 is left, is shot so that the middle of that revolution's lowest and highest altitude is the
-target (a J2 orbit through the burn point rises and falls by kilometres whatever its speed —
-Electron's 600 km sun-synchronous orbit ran 599–624 km after a conic circularisation, 595–602 km
-after an aimed one). A mission about to end with its physical apsides outside the band flies up
-to two such corrections. An aimed burn is flown along the
-velocity direction at the point it is centred on, held still through the burn. Point-mass
-coasts are Kepler, where the two are the same.
+target. In the earlier J2 comparison, Electron's 600 km sun-synchronous orbit ran 599–624 km
+after a conic circularisation and 595–602 km after an aimed one. A mission about to end with
+its physical apsides outside the band flies up to two such corrections. An aimed burn is flown
+along the velocity direction at the point it is centred on, held still through the burn.
 
 The point-mass model below remains selectable in the setup, and the fleet acceptance matrix
 (§6b) of the regular test suite flies it; the same matrix flown in six-DOF is recorded in
@@ -847,7 +870,11 @@ held it at 4 °/s (under the stack's own 5 °/s) and, below 100 Pa, at the vacuu
 1 °/s. The standard flight releases it all at once at 500 Pa: on Falcon 9 the attitude error
 jumps by about 15° (24° before its six-DOF pitch programme was fitted to flight data; §2d, G03). A release at 1 °/s everywhere was tried and cost 93 m/s.
 
-**What it does** (calm air, LEO insertion 200 × 500 km; tests/explicit-guidance.test.ts and
+**September 2026 measurements (G01).** The following results predate W-L.
+The Falcon Heavy IGM flight now misses its target in the first group.
+See [the W-L comparison](VALIDATION.md#explicit-flight-cases-g01).
+
+**Recorded results** (calm air, LEO insertion 200 × 500 km; tests/explicit-guidance.test.ts and
 tests/heavy/explicit-fleet-*.test.ts):
 
 - In a vacuum ascent from 120 km at 2.5 km/s, a single stage lands in 199.6 × 200.7 km (PEG) and
@@ -968,7 +995,10 @@ like; a run the physics throws on is a lost run, not a lost set. A six-DOF run t
 minute of one core here to a LEO target (Falcon 9 64 s, 41 of them to the cut-off; Soyuz-2.1b
 84 s), longer when the target is reached by a Hohmann transfer (Electron to 500 km, 2–3 min).
 
-**What it finds** (tests/heavy/monte-carlo-*.test.ts, seed 1: each vehicle's reference mission to
+**September and October 2026 measurements (G05).** The later
+[W-L navigation set](VALIDATION.md#dispersed-flights-g05) has an additional loss.
+
+**Recorded results** (tests/heavy/monte-carlo-*.test.ts, seed 1: each vehicle's reference mission to
 a 500 × 500 km orbit, six-DOF in crosswind, the minimal set; the whole record in
 docs/history/PARALLEL-GNC-2026-09.md, G05). The runs that reached their target orbit, ± 3σ (bias):
 
@@ -1165,6 +1195,18 @@ healthy ascent peaks at 22–40 kPa against 35–70 kPa placards and never touch
 
 ## 4. Propulsion and mass
 
+**W-L.** Flight and the test stand use [the shared nozzle model](../src/physics/nozzle.ts).
+At level λ with attached flow, thrust is λ·F_vac − p·A_e. Mass flow is λ·F_vac/(g₀ Isp_vac).
+The pressure term depends on exit area and ambient pressure, so delivered specific impulse
+can change through a throttle or start-up transient. The model also accounts for separated
+flow. Vacuum-only engines still have no rated sea-level operating point. For Raptor 2 the
+catalogue now uses the FAA exit diameter, giving 2,364,166 N at full thrust at sea level.
+[VALIDATION §8](VALIDATION.md#the-test-stand-the-wind-tunnel-and-the-readiness-review-d04)
+records the comparison with the quoted specific impulses.
+
+**Earlier pressure model (2026-10-17).** The following three paragraphs describe the model
+before W-L and the sensitivity study that motivated its replacement.
+
 For each engine, thrust varies linearly with ambient pressure between sea-level and vacuum
 values, F(p) = F_vac − (F_vac − F_SL) p/p₀, and mass flow is ṁ = F_vac/(g₀ Isp_vac) at full
 throttle. Mass flow is a property of the pump and the injector, not of the ambient pressure —
@@ -1185,8 +1227,8 @@ P120C at its liftoff peak −2 %. Flown the full-flowing way, a point-mass ascen
 metres a second less (Falcon 9 3 m/s, Falcon Heavy 8.5 m/s) or more (the solid-boosted Ariane 6, PSLV,
 Vulcan, H-IIA and H3, 4.5–23 m/s), and Angara-A5 with 25 % of its LEO payload would break up at
 T+202 s until its guidance was set again. Deep-throttle flow may separate in the nozzle, which raises the real thrust above the
-full-flowing figure, so the truth lies between the two. Changing it moves every fingerprint and
-needs the owner (found in the review of 2026-10-17).
+full-flowing figure, so the truth lies between the two. The review of 2026-10-17 identified this change
+as affecting every flight fingerprint.
 
 An engine flagged `vacuumOnly` — every upper- and kick-stage engine that only ever ignites above
 ~100 km — has no sea-level operating point at all (an RL10 nozzle would not flow full at sea
@@ -1614,36 +1656,20 @@ screen's knife edge showed.
 
   | target | Soyuz-2.1a + 1.755 t | + 3.51 t | + 6.318 t | Long March 2D + 325 kg |
   | --- | --- | --- | --- | --- |
-  | 200 km | 198.1 × 202.4 ✓ | 197.1 × 200.1 ✓ | 198.0 × 201.0 ✓ | 150.8 × 355.2 |
-  | 250 km | 247.3 × 266.8 | 247.1 × 268.7 | 241.3 × 298.9 | 140.6 × 2 415.6 |
-  | 300 km | 146.7 × 821.6 | 146.0 × 831.7 | 144.0 × 879.6 | 140.6 × 2 421.1 |
+  | 200 km | 199.1 × 202.0 ✓ | 198.0 × 203.1 ✓ | 196.4 × 204.1 ✓ | 144.1 × 614.3 |
+  | 250 km | 242.4 × 259.9 ✓ | 243.9 × 258.2 ✓ | 208.2 × 382.5 | 140.6 × 2529.6 |
+  | 300 km | 147.6 × 890.8 | 147.1 × 902.8 | 146.0 × 918.0 | 140.7 × 2531.9 |
 
-  This grid is **asserted**, not quoted: it is a data table in the `single-shot direct
-  insertion` section of `tests/fleet-defaults.test.ts`, and `the grid behind
-  DIRECT_INSERTION_CEILING` flies all eighteen cells (three payloads × three altitudes for each
-  stack) and checks the closes/does-not-close verdict and both apsides to ±3 km. The copy above
-  is the only other one and is a documentation convenience, kept in step with the asserted values
-  rather than re-derived by hand — the Soyuz cells' perigees moved by under 1.5 km (the heaviest
-  300 km cell's by 3.9 km, from 110.7 to 114.6; its apoapsis moved further, 9.2 km, from 745.3 to
-  754.5) once the fairing started leaving on Soyuz's published T+157 s callout (§4) instead of
-  the heating placard. The engine transients (P02) moved them again — the heaviest 300 km cell
-  to 103.8 × 729.8 km, its third stage now dry before the tail-off that would have given the
-  impulse back — and Long March 2D's cells moved by up to 6 km of apoapsis when Jiuquan's 41°
-  flights started leaving on the heading the site's window licenses. The 4.11 × 11.43 m fairing
-  with its own adapter (owner's figures, 2026-09-25; it was 3.7 × 10.1 m) moved the Soyuz cells
-  that reach orbit by up to 4.3 km of apoapsis and the heaviest 300 km cell, which carries the
-  wider fairing's drag longest, to 88.7 × 700.9 km. No verdict changed, and both copies read the
-  current figures. Re-measured on 2026-10-01, when Soyuz-2.1a took its published engines and
-  loads, its commanded cut-offs and the R-7's stored pitch programme (VALIDATION.md §3): again no
-  verdict changed; the 250 km cells moved by up to 79 km of apoapsis, and the heaviest 300 km cell
-  no longer runs dry, reaching 144.0 × 879.6 km like the lighter two.
+  A check mark means that the physical apsides meet the target. In W-L the two lighter
+  Soyuz-2.1a cases at 250 km now pass. The heaviest still misses, and neither vehicle
+  closes at 300 km in this grid. The planning ceiling sets where the planner can try
+  direct insertion. It does not guarantee success.
 
-  That change is the second half of a fix the last wave only half made.
-  `src/physics/mission.ts` used to carry its own copy in the `DIRECT_INSERTION_CEILING` doc
-  comment and the two disagreed by 31 000 km of apoapsis on the 300 km row; de-duplicating them
-  moved the failure mode rather than removing it, because the surviving copy was still prose
-  that nothing measured — and it was already 3–6 km stale in its Long March 2D column on the day
-  it shipped. Those three cells are corrected above.
+  The full [before and after table](development/reports/W-L-rerecord.md) records all
+  eighteen cells, including the other two Long March 2D payloads. The test
+  `the grid behind DIRECT_INSERTION_CEILING` in `tests/fleet-defaults.test.ts`
+  checks each verdict and both apsides to ±3 km. The dates and reasons for earlier
+  changes are recorded with the fixture.
 
   So `DIRECT_INSERTION_CEILING` stays at 300 km. Above it the launcher is aimed at the transfer
   orbit it can fly accurately (200 km × target), reaches it with propellant to spare and ends
@@ -3364,15 +3390,14 @@ The first two differ by about 21.4 km × sin²(latitude).
     - Electron's second stage burns ~25 % short, and there is no stage mass to correct it with.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
       published.
-    - PSLV-XL's first stage is 29 % slow at separation. It flies too steep and then turns hard;
-      the solid-motor curve shape was measured and is not the cause.
+    - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
+      thrust curves miss the planned speed ([VALIDATION §10](VALIDATION.md#10-re-running)).
     - H3's first stage flies far flatter than JAXA's plan.
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).
-  - Exo-atmospheric coasts are pure Kepler (no J2, no drag) while the orbital phase is RK4 + J2.
-  - Three engines' quoted sea-level Isp is more than 2 % away from what their thrust and mass flow
-    deliver (Vulcain 2.1, Rutherford and Raptor 2, the list `tests/physics-core.test.ts` pins); the
+  - Two engines' quoted sea-level Isp differs by more than 2 % from what their thrust and mass
+    flow deliver (Vulcain 2.1 and Rutherford, checked by `tests/physics-core.test.ts`). The
     model flies the delivered value (§4).
 
 ## 11. Sound heard at the camera (roadmap V01)
@@ -3478,8 +3503,12 @@ the sun 35° up, the sky 6 rows over the horizon came out (198, 198, 215) and th
 under it (16, 34, 61), a dark band; now (190, 190, 209) and, with the haze's light below,
 (138, 169, 205)); none on the night side, and the terminator's twilight from the model. The globe's
 Fresnel rim, the gradient sky's stand-in for this, is off under the scattering sky. The sky pass no
-longer marches a ray that ends more than 10 km inside the Earth's sphere: the opaque globe covers it
-and carries that haze itself.
+longer marches a ray that ends more than 25 km inside the Earth's sphere: the opaque globe covers it
+and carries that haze itself. The margin is the drawn WGS-84 ellipsoid's (D-51): its pole lies
+21.4 km under the sphere and its facets a little deeper (22.2 km), so a ray past the polar limb is
+still marched. The sky and the haze are spherical shells; each takes the camera at its height above
+WGS-84 on its own radius (`skyEci`, `uAerialCam`), and each ends its ray at the ground's or the cloud
+deck's height above WGS-84 (RG and RG + 9 km).
 
 The globe's ground is lit by the sun through the air and by the sky (`daylight`), relative to noon:
 (max(cos i, 0)·T☉(μ☉) + E_sky(μ☉)) / (T☉(1) + E_sky(1)), with T☉ the transmittance table (faded
@@ -3711,7 +3740,10 @@ Blok E's at T+676 s: on astronautix's engines the strap-ons burnt out 5 s late a
 shut down by command), and the unburnt propellant is carried as dry mass, as the S-IC's is (§13.8): 330 kg a
 strap-on and 500 kg in the core, estimates sized to the flown times, the liftoff mass unchanged.
 
-Flown from Gagarin's Start at their own second, model − flight, s, and the orbit reached:
+These are the pre-W-L **Watch** runs from Gagarin's Start at the historical
+launch times, with model minus flight in seconds. Lesson 5.3 is a separate
+point-mass exercise. In W-L its 83.6 kg solution reaches 213.397 × 856.520 km
+in 95.21 minutes and misses the 215 × 939 km historical target (96.2 minutes).
 
 | Flight | Strap-ons | Shroud | Core cut-off | Last cut-off | Separation | Orbit, model (flown) |
 |---|---|---|---|---|---|---|
@@ -4012,14 +4044,17 @@ Point-mass, pitch 2.51° (six-DOF in brackets):
   waits on the ground for Gagarin; before it, Blok E's burn above 140 km every second
   (`RETURNING_VACUUM_INTERVAL`) and the orbit every 30 s, every 10 s in the last two minutes before
   the pressurising command and every second in its last ten, and every 5 s while Blok A or a fairing
-  is still coming down between 10 and 100 km (`FALLING_INTERVAL`). Recorded as the app records it
-  (tests/vostok-replay.test.ts; tests/heavy/vostok1-recording.test.ts), point-mass is 4,638 frames,
-  34.3 MB by the recorder's estimate, and six-DOF (the app's default; its seed 20260919 and the tests'
-  seed 1 fly the same) 4,804 frames of its 6,000, 100.7 MB of frames and 7.6 MB of rotation tracks;
-  neither is thinned. Six-DOF was 4,726 frames and 98.8 MB before the falling bodies' 5 s, and
-  point-mass is unchanged. The first cadence, 0.2 s below 140 km and Blok E at 0.1 s, made 7,993 frames
-  (63.3 MB) in point-mass, and in six-DOF ran past the ceiling ten times, 140 MB at its peak, thinning
-  the orbit to 13 frames 55 minutes apart.
+  is still coming down between 10 and 100 km (`FALLING_INTERVAL`).
+  On the W-L head the six-DOF recording had 4,848 frames out of 6,000 with no
+  thinning. The estimated frame peak of 101,678,540 bytes exceeded the 101 MB
+  limit. The recorder and worker mirror now reuse a previous frozen list only
+  when every field of every stage or booster matches. The estimate charges a
+  shared allocation once. The limit, cadence and independent rotation tracks
+  stay unchanged. On the 4,646-frame point-mass recording the estimated frame
+  size went from 34.36 to 32.78 MB and retained heap fell by 2.43 MB. See
+  [the replay evidence](development/reports/W-L-rerecord.md). The six-DOF
+  check is `tests/heavy/vostok1-recording.test.ts`.
+
   (The point-mass flight steps whole steps (`sim.suggestedDt()`, `src/replay/recorder.ts:862-889`):
   no step is cut at the end of a recorder's packet, and a packet's length decides only when a step
   is flown. The six-DOF takes the same steps at any packet.)
@@ -4056,10 +4091,11 @@ parachutes after the sphere is down: 524 s in the model, which the canopies set 
 minutes of the flown times (10:48 to 10:53–10:55) would take 1–2 km off. Gagarin also steered his
 canopy, which is not flown. The sphere's 2.4 km along the track is 0.05° of the reconstructed pitch.
 
-tests/vostok1-harness.ts holds the flight to these, the sphere within 15 km of its place, and within
-10 km of it both along the track and across it, in both models (`vostok1Residual` reports the two
-parts); tests/historical-vehicles.test.ts recomputes the plane from the pad and checks that the ascent
-keeps it.
+`tests/vostok1-harness.ts` compares the landing against 15 km overall
+and 10 km in each component. The point mass meets all three limits. The W-L
+six-DOF result misses by 15.590 km overall and −15.6 km along track. The
+cross-track error is below 0.1 km. The test records the two misses explicitly.
+`tests/historical-vehicles.test.ts` also checks the plane of the ascent.
 tests/vostok-descent.test.ts covers the burn,
 the spin, the separation and the sphere's drag; tests/entry-heating.test.ts and
 tests/crew-descent.test.ts cover the bodies; tests/measured-wind.test.ts the wind.
@@ -4088,7 +4124,7 @@ The flown heading, 105.2° Earth-fixed at the separation, is an inclination of 3
 recovery point. The report's splashdown point is itself 7 km short of its 487.3 km range (a
 great circle from LC-5 of 480.4 km, bearing 105.17°), so the two cannot both be met; the target's
 inclination is **30.3°**, between them: the separation heading 104.8° (0.4° off the flown), the
-splashdown 11–16 km from the recovery point, 490–496 km down range. `OrbitSpec.descending` makes the plan fly the southbound of the two
+pre-W-L splashdown 11–16 km from the recovery point, 490–496 km down range. `OrbitSpec.descending` makes the plan fly the southbound of the two
 launch solutions, as MR-3 did out of the Cape; without it the plane is flown north-east. The drag
 coefficients, the parachutes' reefing and the capsule's inertia are estimates.
 
@@ -4115,9 +4151,12 @@ The model's Redstone burns out 5.5 s early on the same arc, and everything after
 separation, so it follows. Max-Q comes 10 s early and 3 kPa higher: the gravity turn is steeper low
 down than the tilt programme. The parachute times are set by heights, so they depend on the fall, not
 the clock; the capsule comes down 16 s early because its drag after the main opens is estimated.
-Tested: point-mass in tests/historical-vehicles.test.ts, six-DOF in tests/heavy/mercury-redstone.test.ts
-(tests/mr3-harness.ts), each to the timeline above within 15–30 s, 11 ± 1.5 g, 487 ± 25 km and 25 km
-of the real splashdown.
+The point-mass and six-DOF cases (`tests/historical-vehicles.test.ts` and
+`tests/heavy/mercury-redstone.test.ts`) still meet the timing and 11 ±1.5 g
+checks in `tests/mr3-harness.ts`. W-L gives 513.038 km downrange in the point mass,
+25.738 km from the 487.3 km reference. The six-DOF range is inside the 25 km
+band. Both splashdown positions miss the separate 25 km limit, by distances
+from the actual site of 32.919 and 28.367 km respectively.
 
 **13.8 Apollo 11 on the Saturn V, launch to parking orbit (part 6a).** The vehicle `saturnv506` in
 `HISTORICAL_VEHICLES`, the spacecraft `apollo` in src/data/satellites.ts. 16 July 1969, range zero

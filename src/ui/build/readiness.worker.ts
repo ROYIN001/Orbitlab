@@ -1,4 +1,6 @@
 /** The flight readiness review of src/design/readiness.ts in a worker (src/ui/build/readiness-job.ts). */
+// the flight's data, registered as this worker's default (plan S20-WL, group (a)): the worker flies it, the page does not load it
+import '../../physics/flight-data';
 import { vehicleById } from '../../data/vehicles';
 import { assessReadiness } from '../../design/readiness-core';
 import type { ReadinessReply, ReadinessRequest } from './readiness-job';

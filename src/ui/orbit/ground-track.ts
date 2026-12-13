@@ -11,9 +11,15 @@
  */
 import { t } from '../../i18n';
 import { DEG, RAD, R_EARTH } from '../../physics/constants';
-import { gmst, sunDirectionEci } from '../../physics/orbital';
+import { sunTrack } from '../../astro/base/ltan';
+import { jd2 } from '../../astro/base/time';
+import { siderealAngle } from '../../orbit/earth-turn';
+import { tableEop } from '../../orbit/eop-table';
 import type { OrbitState } from '../../orbit/kepler';
 import { footprintCircle } from '../../orbit/applications';
+
+/** The Sun's direction for the terminator, by the cheap route: the map is redrawn every frame at nearby instants. */
+const sunNow = sunTrack(tableEop);
 
 /** O04: what an application adds to the map. */
 export interface TrackOverlay {
@@ -153,9 +159,9 @@ export class GroundTrackView {
 
     // the night side, bounded by the terminator (as src/ui/map.ts draws it)
     const now = stateOf ? stateOf(time) : null;
-    const sun = sunDirectionEci(jd);
+    const sun = sunNow(jd2(jd));
     const subLat = Math.asin(sun.z);
-    const subLon = wrapLon(Math.atan2(sun.y, sun.x) - (now ? now.theta : gmst(jd)));
+    const subLon = wrapLon(Math.atan2(sun.y, sun.x) - (now ? now.theta : siderealAngle(jd)));
     const tanDec = Math.abs(Math.tan(subLat)) < 1e-6 ? (subLat < 0 ? -1e-6 : 1e-6) : Math.tan(subLat);
     g.fillStyle = COLORS.night;
     g.beginPath();

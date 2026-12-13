@@ -84,8 +84,8 @@ export const KNOWN_SCIENTIFIC_DISCREPANCIES: ScientificValidationReport['discrep
     proposal: 'Before changing physics, introduce an explicit carried-fairing burn phase in the sizing/budget calculation. Evaluate a conservative retained-fairing bound, then a stage mass split at a flown release event; keep the runtime release rule and reference tolerances unchanged. Fly all three original requests to the requested target, report infeasibility, and evaluate engine-count discontinuities. A blanket +500 m/s and resizing without fairing do not establish an isolated fairing loss or successful target delivery.',
   },
   {
-    id: 'SCI-02', description: 'Stage 1 recorded Build using mean-Sun local time while Launch used true solar right ascension. Existing launch regressions check node error after an equation-of-time correction. Raw and corrected errors remain distinct in satellite observations.',
-    sources: ['src/orbit/kepler.ts', 'src/physics/mission.ts', 'tests/d06-satellite-launch.test.ts', 'scripts/audit-stage1/satellite.test.ts'],
+    id: 'SCI-02', description: 'Stage 1 recorded different solar-time conventions in Build and Launch. Their node comparison then required an equation-of-time correction. Both now use true solar time, and D06 compares the flown node directly with the design.',
+    sources: ['src/orbit/kepler.ts', 'src/physics/mission.ts', 'tests/d06-satellite-launch.test.ts', 'scripts/validation-satellite.test.ts'],
   },
   {
     id: 'SCI-03', description: 'Vega-C reference-rating disagreement is recorded separately from expected-discrepancy regression success. Its fine SSO predicate bracket is diagnostic and must not replace the production rating search.',
@@ -93,7 +93,7 @@ export const KNOWN_SCIENTIFIC_DISCREPANCIES: ScientificValidationReport['discrep
   },
   {
     id: 'CONTENT-01', description: 'Communications, weather and science templates have previously recorded negative delta-v margins and existing warnings. Current measured budgets are observations, not independent reference acceptance tests.',
-    sources: ['tests/d06-satellite-templates.test.ts', 'src/design/satellite-model.ts', 'scripts/audit-stage1/satellite.test.ts'],
+    sources: ['tests/d06-satellite-templates.test.ts', 'src/design/satellite-model.ts', 'scripts/validation-satellite.test.ts'],
   },
 ];
 
@@ -144,7 +144,7 @@ export function buildScientificReport(input: {
   });
   return {
     schemaVersion: 1, generatedAt: input.generatedAt,
-    scope: 'Eight published payload-rating comparisons, six selected scientific regression files, and Stage 1 sizing/satellite observations.',
+    scope: 'Eight published payload-rating comparisons, six selected scientific regression files, and current sizing and satellite observations.',
     reviewStatus: 'automated-unreviewed', discrepancyBaseline: { ...SCIENTIFIC_BASELINE }, provenance: input.provenance,
     regression: input.regression, collection: input.collection, references,
     referenceSummary: {
@@ -156,7 +156,7 @@ export function buildScientificReport(input: {
     discrepancies: KNOWN_SCIENTIFIC_DISCREPANCIES.map(row => ({ ...row, sources: [...row.sources] })),
     limitations: [
       'Regression success means the selected assertions completed; some assert known discrepancies. It does not imply that all scientific reference requirements are met.',
-      'Collector success means observations were recorded. Sizing insertion, full target delivery, template feasibility and raw versus corrected node errors must be interpreted separately.',
+      'Collector success means observations were recorded. Interpret insertion, full target delivery, template feasibility and flown node error separately.',
       'This bounded report does not run all heavy timeline, Falcon 9, six-degree-of-freedom, browser or physical-device validation suites.',
       'No teacher, native-speaker, participant or independent scientific review is claimed.',
       ...(input.provenance.workingTreeDirty ? ['The measured workspace contains uncommitted changes. The commit alone does not reproduce it; retain the source snapshot matching sourceDigest.'] : []),

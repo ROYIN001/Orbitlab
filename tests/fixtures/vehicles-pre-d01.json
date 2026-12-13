@@ -805,7 +805,7 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 4,
+   "kickAngle": 3.1,
    "loftAltitude": 150000,
    "maxTurnRate": 0.3,
    "pitchMax": 25
@@ -1716,7 +1716,7 @@
    "kickAngle": 4,
    "loftAltitude": 0,
    "maxTurnRate": 0.3,
-   "pitchMax": 35
+   "pitchMax": 36
   },
   "height": 53,
   "id": "h2a202",
@@ -2274,7 +2274,7 @@
      "ispVac": 347,
      "minThrottle": 0.4,
      "name": "Raptor 2",
-     "thrustSL": 2300000,
+     "thrustSL": 2364166.0586573533,
      "thrustVac": 2500000
     },
     "gridFins": true,

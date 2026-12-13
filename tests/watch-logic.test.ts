@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { autoWarp, crewAloft, flightEnding, groundSpeed, heightNearFlight, missionOrbit, parkingMilestone, reachedOrbit, vostokLandings, watchBeat, watchSummary, WATCH_BEATS, type WatchBeat } from '../src/ui/watch-logic';
 import { OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
-import { WGS84_A } from '../src/physics/geodesy';
+import { WGS84_A } from './fixtures/astro/wl/legacy/geodesy';
 import type { DebrisFrame, VisualFrame } from '../src/physics/frame';
 import type { SimEvent } from '../src/physics/simulation';
 import { en } from '../src/i18n/en';

@@ -1,3 +1,4 @@
+import { flightMath as Math } from '../astro/base/flight-math';
 /**
  * Minimal 3-vector helpers on plain objects. Kept free of Three.js so the
  * physics can run in Node (tests, autotune workers) without a DOM.
@@ -38,6 +39,8 @@ export const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => ({
   y: a.y + (b.y - a.y) * t,
   z: a.z + (b.z - a.z) * t,
 });
+/** x held to [lo, hi]: lo for x below it, hi above it (NaN stays NaN). */
+export const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 /** Angle between two vectors, radians */
 export const angleBetween = (a: Vec3, b: Vec3): number => {
   const d = dot(a, b) / (norm(a) * norm(b));

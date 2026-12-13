@@ -3,8 +3,13 @@
  * frame: +Z toward the north pole, +X toward the vernal equinox at the
  * reference epoch, right-handed.
  */
-import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, DEG } from './constants';
-import { Vec3, v3, add, sub, scale, dot, cross, norm, normalize } from './vec3';
+import { flightMath as Math } from '../astro/base/flight-math';
+import { MU_EARTH, R_EARTH, OMEGA_EARTH, J2_EARTH, TWO_PI } from './constants';
+import { Vec3, v3, sub, scale, dot, cross, norm, normalize } from './vec3';
+import { ecefFromGeodetic, geodeticFromEcef, type Geodetic } from '../astro/base/geodesy';
+import { matVec } from '../astro/base/frames';
+import { keplerUniversal } from '../astro/base/kepler';
+import type { FlightEarth } from './flight-earth';
 
 export interface OrbitalElements {
   /** semi-major axis, m (negative for hyperbolic) */
@@ -33,7 +38,6 @@ export interface OrbitalElements {
   u: number;
 }
 
-const TWO_PI = 2 * Math.PI;
 export const wrap2pi = (x: number): number => ((x % TWO_PI) + TWO_PI) % TWO_PI;
 export const wrapPi = (x: number): number => {
   const w = wrap2pi(x);
@@ -186,22 +190,16 @@ export function timeToPeriapsis(el: OrbitalElements, mu = MU_EARTH): number {
   return timeToArgumentOfLatitude(el, el.argp, mu);
 }
 
-/** Propagate a Keplerian state by dt seconds (two-body, analytic). */
+/**
+ * Propagate a Keplerian state by dt seconds (two-body, analytic). A parabolic or hyperbolic state (and anything the
+ * elements cannot place on an ellipse) goes through the base's universal-variable solver, `keplerUniversal` (plan
+ * S20-WL, group (c); PF-15: it was a chain of 10 s steps); the elliptic branch is as it was.
+ */
 export function propagateKepler(r: Vec3, v: Vec3, dt: number, mu = MU_EARTH): { r: Vec3; v: Vec3 } {
   const el = elementsFromState(r, v, mu);
   if (!(el.e < 1) || el.a <= 0) {
-    // hyperbolic/parabolic: fall back to a short numeric step chain (rare in this app)
-    let rr = r, vv = v;
-    const steps = Math.max(1, Math.ceil(Math.abs(dt) / 10));
-    const h = dt / steps;
-    for (let k = 0; k < steps; k++) {
-      const a1 = scale(rr, -mu / Math.pow(norm(rr), 3));
-      const rMid = add(rr, scale(vv, h / 2));
-      const a2 = scale(rMid, -mu / Math.pow(norm(rMid), 3));
-      rr = add(add(rr, scale(vv, h)), scale(a1, h * h / 2));
-      vv = add(vv, scale(add(a1, a2), h / 2));
-    }
-    return { r: rr, v: vv };
+    const s = keplerUniversal({ r, v }, dt, mu);
+    return { r: v3(s.r.x, s.r.y, s.r.z), v: v3(s.v.x, s.v.y, s.v.z) };
   }
   const n = Math.sqrt(mu / (el.a * el.a * el.a));
   const M = meanFromTrue(el.nu, el.e) + n * dt;
@@ -221,7 +219,7 @@ export function sampleOrbit(el: OrbitalElements, N = 180, mu = MU_EARTH): Vec3[]
 }
 
 // ---------------------------------------------------------------------------
-// Time, Earth rotation, Sun
+// Time and Earth rotation
 // ---------------------------------------------------------------------------
 
 /** Julian date from a JS Date (UTC). */
@@ -229,18 +227,35 @@ export function julianDate(date: Date): number {
   return date.getTime() / 86400000 + 2440587.5;
 }
 
-/** Greenwich Mean Sidereal Time, rad, from Julian date (IAU 1982 formula). */
-export function gmst(jd: number): number {
-  const T = (jd - 2451545.0) / 36525;
-  let s = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000;
-  return wrap2pi(s * DEG);
+/** An Earth-fixed (ITRF) point or vector in the flight's TEME at flight time `t`: `turn(t)ᵀ · p`. */
+export function fromEarthFixed(earth: FlightEarth, t: number, p: Vec3): Vec3 {
+  const m = earth.turn(t);
+  return v3(m[0] * p.x + m[3] * p.y + m[6] * p.z, m[1] * p.x + m[4] * p.y + m[7] * p.z, m[2] * p.x + m[5] * p.y + m[8] * p.z);
 }
 
-/** ECI position of a ground point (geodetic-ish spherical model). */
-export function groundPositionEci(latRad: number, lonRad: number, altM: number, theta: number): Vec3 {
-  const R = R_EARTH + altM;
-  const lam = lonRad + theta;
-  return v3(R * Math.cos(latRad) * Math.cos(lam), R * Math.cos(latRad) * Math.sin(lam), R * Math.sin(latRad));
+/** A TEME position in the Earth-fixed frame (ITRF) at flight time `t`: `turn(t) · r`, as `earth.height` turns it. */
+export function toEarthFixed(earth: FlightEarth, t: number, r: Vec3): Vec3 {
+  return matVec(earth.turn(t), r);
+}
+
+/**
+ * Geodetic latitude, longitude (rad) and height above WGS-84 (m) of a TEME position at flight time `t`: the position
+ * turned to the Earth-fixed frame by the flight's own turn, the pole included (`toEarthFixed`), as `groundPointEci`
+ * turns it back. The one way from a point of the flight to its latitude and longitude (W-L, Task 3, the review's fix
+ * round): an inertial position given to `geodeticFromEcef` with its longitude counted from `earth.angle` leaves out the
+ * pole's motion, up to about 15 m.
+ */
+export function geodeticOfEci(earth: FlightEarth, t: number, r: Vec3): Geodetic {
+  return geodeticFromEcef(toEarthFixed(earth, t, r));
+}
+
+/**
+ * ECI (TEME) position at flight time `t` of a ground point at geodetic latitude
+ * `latRad`, longitude `lonRad` and height `h` above the WGS-84 ellipsoid (plan
+ * S20-WL, group (b)): where the flight's own turn, the pole included, puts it.
+ */
+export function groundPointEci(earth: FlightEarth, t: number, latRad: number, lonRad: number, h: number): Vec3 {
+  return fromEarthFixed(earth, t, ecefFromGeodetic(latRad, lonRad, h));
 }
 
 /** Inertial velocity of a point fixed to the rotating Earth. */
@@ -248,12 +263,9 @@ export function groundVelocityEci(rEci: Vec3): Vec3 {
   return cross(v3(0, 0, OMEGA_EARTH), rEci);
 }
 
-/** Geographic latitude/longitude (rad) from an ECI position and sidereal angle. */
-export function eciToLatLon(r: Vec3, theta: number): { lat: number; lon: number; alt: number } {
-  const rm = norm(r);
-  const lat = Math.asin(r.z / rm);
-  const lon = wrapPi(Math.atan2(r.y, r.x) - theta);
-  return { lat, lon, alt: rm - R_EARTH };
+/** The velocity of a body at `r`, `v` (ECI) through still air: the atmosphere turns with the Earth, and no wind. */
+export function stillAirVelocity(r: Vec3, v: Vec3): Vec3 {
+  return sub(v, cross(v3(0, 0, OMEGA_EARTH), r));
 }
 
 /** Local East/North/Up unit vectors at an ECI position. */
@@ -264,22 +276,6 @@ export function enuFrame(r: Vec3): { east: Vec3; north: Vec3; up: Vec3 } {
   east = normalize(east);
   const north = cross(up, east);
   return { east, north, up };
-}
-
-/** Unit vector toward the Sun in ECI (low-precision solar ephemeris). */
-export function sunDirectionEci(jd: number): Vec3 {
-  const n = jd - 2451545.0;
-  const L = wrap2pi((280.46 + 0.9856474 * n) * DEG);
-  const g = wrap2pi((357.528 + 0.9856003 * n) * DEG);
-  const lambda = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * DEG;
-  const eps = (23.439 - 0.0000004 * n) * DEG;
-  return v3(Math.cos(lambda), Math.cos(eps) * Math.sin(lambda), Math.sin(eps) * Math.sin(lambda));
-}
-
-/** Right ascension of the Sun, rad. */
-export function sunRightAscension(jd: number): number {
-  const s = sunDirectionEci(jd);
-  return wrap2pi(Math.atan2(s.y, s.x));
 }
 
 // ---------------------------------------------------------------------------

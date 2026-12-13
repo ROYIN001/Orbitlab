@@ -52,6 +52,36 @@ function htmlCommentsPlugin(): Plugin {
   };
 }
 
+/**
+ * The daily solar history is one chunk shared by the page and its workers.
+ * Store each F10.7 observation as four digits of tenths, saving ~35 kB (D-38).
+ * Keep Vite's normal JSON module if the layout or precision ever changes.
+ * Its named and default exports must still share the same ordinary array.
+ */
+function solarHistoryPlugin(): Plugin {
+  const history = join(root, 'src/data/solar-daily.json');
+  return {
+    name: 'orbitlab-solar-history',
+    apply: 'build',
+    enforce: 'post', // after Vite's JSON transform
+    transform(code, id) {
+      if (resolve(id) !== history) return;
+      const field = /^export const f107 = (\[[\d.,\s]+\]);$/m.exec(code);
+      if (!field) return;
+      const values: number[] = JSON.parse(field[1]);
+      if (!values.length) return;
+      const digits: string[] = [];
+      for (const value of values) {
+        const n = Math.round(value * 10);
+        if (n < 0 || n > 9999 || !Object.is(n / 10, value)) return;
+        digits.push(String(n).padStart(4, '0'));
+      }
+      const packed = `"${digits.join('')}".match(/.{4}/g).map(s => Number(s) / 10)`;
+      return code.replace(field[0], `export const f107 = ${packed};`);
+    },
+  };
+}
+
 function pwaPlugin(): Plugin {
   let config: ResolvedConfig;
   const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
@@ -160,7 +190,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',
@@ -175,7 +205,9 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     // EQ-6 step 3: the app loads Russian and Thai on demand; the tests have all three dictionaries from the start
-    setupFiles: ['src/i18n/all.ts'],
+    // S20-WL: the flight's data (src/physics/flight-data.ts registers it as every flight's default), listed here as
+    // each config lists its own (tests/astro-wl-data-reach.test.ts reads the lists)
+    setupFiles: ['src/i18n/all.ts', 'src/physics/flight-data.ts'],
     // tests/probe is gitignored scratch space; tests/heavy and
     // tests/sixdof-fleet run separately (`npm run test:heavy`,
     // `npm run test:sixdof-fleet`) because each case is a complete six-DOF flight.

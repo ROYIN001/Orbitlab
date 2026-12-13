@@ -9,8 +9,10 @@ import type { SiteExtra } from '../data/sites';
 import type { VehicleSpec } from '../types';
 import type { VisualFrame } from '../physics/frame';
 import type { Vec3 } from '../physics/vec3';
-import { enuFrame } from '../physics/orbital';
-import { DEG, R_EARTH } from '../physics/constants';
+import { DEG } from '../physics/constants';
+import { ecefFromGeodetic, enuBasis, geodeticFromEcef } from '../astro/base/geodesy';
+import { matT, matVec, polarMotion } from '../astro/base/frames';
+import { tableEop } from '../orbit/eop-table';
 import type { SceneManager } from './scene';
 import { buildPad, type PadBuild, type TowerReturn } from './pads';
 import { GroundSmoke, PadGlow } from './smoke';
@@ -76,10 +78,14 @@ export class LaunchPadView {
   private zAxis = new THREE.Vector3();
   /** site position in ECI, recomputed in place every frame (no allocation) */
   private siteVec: Vec3 = { x: 0, y: 0, z: 0 };
-  private cosLat: number;
-  private sinLat: number;
-  private lonRad: number;
-  private siteRadius: number;
+  /** the pad, Earth-fixed (ITRF), on the WGS-84 ellipsoid (group (b)) */
+  private padFixed: Vec3;
+  /** the pad's geodetic latitude, rad: its ground's normal is the ellipsoid's there (D-51) */
+  private latRad: number;
+  /** the pad as the flight's turn holds it before the angle, `polarMotionᵀ · padFixed`, for the pole last read (xp, yp) */
+  private padPole: Vec3;
+  private poleKey = [NaN, NaN];
+  private siteAltitude: number;
   /** radius used for the shadow frustum, m */
   readonly shadowRadius: number;
 
@@ -89,10 +95,12 @@ export class LaunchPadView {
    * @param opts.dynamics the flight's physics: its wind, if any, carries the cloud
    */
   constructor(site: SiteExtra, vehicle: VehicleSpec, opts: { padId?: string; azimuth?: number; dynamics?: DynamicsConfig } = {}) {
-    this.cosLat = Math.cos(site.latitude * DEG);
-    this.sinLat = Math.sin(site.latitude * DEG);
-    this.lonRad = site.longitude * DEG;
-    this.siteRadius = R_EARTH + site.altitude;
+    // the pad where the flight stands it: at its geodetic latitude and its altitude above WGS-84 (plan S20-WL,
+    // group (b)), turned as the flight turns it, the pole included (`siteEci`)
+    this.padFixed = ecefFromGeodetic(site.latitude * DEG, site.longitude * DEG, site.altitude);
+    this.padPole = { ...this.padFixed };
+    this.latRad = site.latitude * DEG;
+    this.siteAltitude = site.altitude;
     const mat = (color: number, metal = 0.1, rough = 0.7): THREE.MeshStandardMaterial => {
       const key = `${color}|${metal}|${rough}`;
       let m = this.matCache.get(key);
@@ -197,12 +205,26 @@ export class LaunchPadView {
    */
   private siteEci(frame: VisualFrame): Vec3 {
     const out = this.siteVec;
-    // groundPositionEci(lat, lon, alt, theta), inlined so the hot path does
-    // not allocate a Vec3 per rendered frame
-    const lam = this.lonRad + frame.theta;
-    out.x = this.siteRadius * this.cosLat * Math.cos(lam);
-    out.y = this.siteRadius * this.cosLat * Math.sin(lam);
-    out.z = this.siteRadius * this.sinLat;
+    const p = this.padFixed;
+    let q = p;
+    if (Number.isFinite(frame.jd)) {
+      // the flight's turn is the pole's matrix times the Earth's angle (src/physics/flight-earth.ts): the angle is the
+      // frame's, the pole the table's at the frame's instant, as `earth.turn` forms it; the pad is that turn's inverse
+      // of its Earth-fixed place (the pole's part, 11.8 m at the fleet's lift-off, is held while the pole is the same)
+      const e = tableEop({ a: frame.jd, b: 0 });
+      if (e.xp !== this.poleKey[0] || e.yp !== this.poleKey[1]) {
+        this.poleKey[0] = e.xp; this.poleKey[1] = e.yp;
+        this.padPole = matVec(matT(polarMotion(e.xp, e.yp)), p);
+      }
+      q = this.padPole;
+    }
+    // a frame with no finite date has no pole to read: the pad is where the Earth's angle alone puts it (the pole
+    // unknown, up to 15 m), and nothing here reads the vehicle's place
+    // turned by the frame's Earth angle, inlined so the hot path does not allocate a Vec3 per rendered frame
+    const c = Math.cos(frame.theta), s = Math.sin(frame.theta);
+    out.x = c * q.x - s * q.y;
+    out.y = s * q.x + c * q.y;
+    out.z = q.z;
     return out;
   }
 
@@ -217,7 +239,7 @@ export class LaunchPadView {
       if (target?.kind !== 'tower') continue;
       const anchor = d.anchor ?? 0;
       const bx = d.r.x + d.dir.x * anchor, by = d.r.y + d.dir.y * anchor, bz = d.r.z + d.dir.z * anchor;
-      return { baseHeight: Math.hypot(bx, by, bz) - this.siteRadius, catchHeight: target.catchHeight ?? 0 };
+      return { baseHeight: geodeticFromEcef({ x: bx, y: by, z: bz }).h - this.siteAltitude, catchHeight: target.catchHeight ?? 0 };
     }
     return undefined;
   }
@@ -248,7 +270,9 @@ export class LaunchPadView {
     const r = this.siteEci(frame);
     scene.toScene(r, this.tmp);
     this.group.position.copy(this.tmp);
-    const { east, north, up } = enuFrame(r);
+    // laid on the ellipsoid's normal (D-51), so the terrain's rim kilometres out lies on the ground; the stack stands
+    // on the same plumb line, as the flight stands it (group (e)), 0.19° from the radius at 45°
+    const { east, north, up } = enuBasis(this.latRad, Math.atan2(r.y, r.x));
     this.basis.makeBasis(
       this.xAxis.set(east.x, east.y, east.z),
       this.yAxis.set(up.x, up.y, up.z),

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/astro/geodesy/erfa-geodesy.json';
 import { ecefFromGeodetic, ellipsoidNormal, enuBasis, geodeticFromEcef, normalGravity, type V3 } from '../src/astro/base/geodesy';
-import { geodetic } from '../src/physics/geodesy';
+import { geodetic } from './fixtures/astro/wl/legacy/geodesy';
 
 const P = fixture.points;
 const dist = (a: V3, b: V3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);

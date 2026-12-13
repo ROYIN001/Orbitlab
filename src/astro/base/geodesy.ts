@@ -1,3 +1,4 @@
+import { flightMath as Math } from './flight-math';
 /**
  * WGS-84 geodesy of the astro base (PF-12): geodetic <-> Earth-centred
  * coordinates, the local frame and normal gravity. Radians, metres, seconds.

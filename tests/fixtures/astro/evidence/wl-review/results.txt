@@ -1,0 +1,81 @@
+W-L Task 3's independent review: what the detached rigid body's held air costs (the orchestrating session, 2026-12-11).
+Tree: c73d6e51 (the flights of 9be77e03: documents only between them). Six-DOF as the fleet harness flies it (calm, seed 20260919).
+Three ways: `each` = WL_AIR=each (the simulation's airEachStage: no hold anywhere); `span` = as committed (one density for the
+piece's whole simulation step); `tick` = debris-tick.diff.txt applied and WL_DEBRIS_HOLD=tick (one density a 0.01 s tick).
+
+== debris-steps.test.ts.txt, vegac/sso/50: simulation steps longer than 0.05 s taken with a rigid piece between 86 and 1,000 km
+steps: 125 longest 10.0 s; first {'t': 361.65, 'dt': 10, 'status': 'coast', 'pieces': ['2:181.8', '3:182.5', '4:191.8', '5:201.6']} ; last listed {'t': 951.65, 'dt': 10, 'status': 'coast', 'pieces': ['5:262.1']}
+ariane64/gto/50: steps: 0 longest 0 s
+
+== debris-hold.test.ts.txt to the flight's end, read by debris-read.py (each, span, tick)
+vegac/sso/50: status orbit / orbit / orbit; end t 3150.9702 / 3150.9702 / 3150.9702 s
+piece-steps longer than 0.5 s with the piece between 86 and 1,000 km (as committed): 285, longest 10.0 s; by piece: fairing 28, Zefiro 40 (second stage) 16, Zefiro 9 (third stage) 241
+as committed (one density a step)
+  1 P120C (first stage): impact 18.6 m, +0.000 s (at T+610.0 s)
+  2 fairing: impact 105.1 m, -0.050 s (at T+1284.0 s)
+  3 fairing: impact 77.4 m, -0.030 s (at T+1285.0 s)
+  4 Zefiro 40 (second stage): impact 778.1 m, -0.430 s (at T+755.7 s)
+  5 Zefiro 9 (third stage): no impact (orbit / orbit); last state |dr| 0.73 m, |dv| 0.0008 m/s
+held over each tick (scratch switch)
+  1 P120C (first stage): impact 18.6 m, +0.000 s (at T+610.0 s)
+  2 fairing: impact 0.2 m, +0.000 s (at T+1284.0 s)
+  3 fairing: impact 0.2 m, +0.000 s (at T+1285.0 s)
+  4 Zefiro 40 (second stage): impact 2.2 m, +0.000 s (at T+755.7 s)
+  5 Zefiro 9 (third stage): no impact (orbit / orbit); last state |dr| 0.73 m, |dv| 0.0008 m/s
+ariane64/gto/50: status orbit / orbit / orbit; end t 19861.1725 / 19861.1710 / 19861.1710 s
+piece-steps longer than 0.5 s with the piece between 86 and 1,000 km (as committed): 0, longest 0.0 s; by piece: 
+as committed (one density a step)
+  1 P120C solid boosters: impact 2.6 m, +0.000 s (at T+612.5 s)
+  2 P120C solid boosters: impact 0.5 m, +0.000 s (at T+609.0 s)
+  3 P120C solid boosters: impact 8.3 m, +0.010 s (at T+654.3 s)
+  4 P120C solid boosters: impact 3.5 m, +0.000 s (at T+682.2 s)
+  5 fairing: impact 0.0 m, +0.000 s (at T+1097.5 s)
+  6 fairing: impact 0.0 m, +0.000 s (at T+1098.3 s)
+  7 Core (Vulcain 2.1): impact 6.3 m, -0.010 s (at T+1550.3 s)
+held over each tick (scratch switch)
+  1 P120C solid boosters: impact 2.6 m, +0.000 s (at T+612.5 s)
+  2 P120C solid boosters: impact 0.5 m, +0.000 s (at T+609.0 s)
+  3 P120C solid boosters: impact 8.3 m, +0.010 s (at T+654.3 s)
+  4 P120C solid boosters: impact 3.5 m, +0.000 s (at T+682.2 s)
+  5 fairing: impact 0.0 m, +0.000 s (at T+1097.5 s)
+  6 fairing: impact 0.0 m, +0.000 s (at T+1098.3 s)
+  7 Core (Vulcain 2.1): impact 6.3 m, -0.010 s (at T+1550.3 s)
+
+== debris-hold.test.ts.txt with WL_UNTIL=500 (the first step at or after T+500 s, T+501.65 s), vegac/sso/50: |dr| m, |dv| m/s against `each`
+end t 501.65444363817403 501.65444363817403 501.65444363817403
+  1 P120C (first stage): span 15.092 m, 0.0468 m/s; tick 15.092 m, 0.0468 m/s
+  2 fairing: span 131.776 m, 8.7337 m/s; tick 0.214 m, 0.0144 m/s
+  3 fairing: span 105.999 m, 6.4307 m/s; tick 0.197 m, 0.0142 m/s
+  4 Zefiro 40 (second stage): span 0.104 m, 0.0158 m/s; tick 0.002 m, 0.0000 m/s
+  5 Zefiro 9 (third stage): span 0.001 m, 0.0000 m/s; tick 0.001 m, 0.0000 m/s
+
+== The fix round's cases (tests/astro-wl-review.test.ts, tests/astro-wl-data-reach-inline.test.ts, tests/verification/change-map-flight-base.test.mjs),
+   run by the orchestrating session at 2cfd1fc3 and, for R4, at 4a6d4f14, and its own breaks in a scratch tree (each restored)
+at 2cfd1fc3: 12 cases in the two vitest files, 6 pass (R1's four rows, R3 (a)'s "the pole matters", R4's first), 6 fail (R2; R3 (a)'s two round trips; R3 (b)'s two rows; R4's second naming three modules)
+  R2 66.1 s: fairing halves 131.776 m, 8.7337 m/s and 105.999 m, 6.4307 m/s
+  R3 (b): falcon9/leo/50 11.487, 11.537, 11.537 m; vegac/sso/50 11.713, 11.749, 11.749, 11.756 m
+at 4a6d4f14: R4 2 cases, 1 pass, 1 fail naming src/ui/build/readiness-job.ts alone
+R5: 1 of 1; with the reference author's map without src/astro/base/geodesy.ts in physics-shared (WL_CHANGE_MAP): fails naming that file
+break, R1 (simulation.ts: the radius in place of earth.vertical): 4 of 4 rows fail; point mass 2.7275e-3 (Angara) and 3.3568e-3 rad (Proton) from the plumb line; six-DOF 1.06e-3 to 1.18e-3 and 2.76e-3 to 2.96e-3 rad
+right code, R2 (debris-tick.diff.txt, WL_DEBRIS_HOLD=tick): passes, 62.6 s
+right code, R3 (a) (geodeticOfEci = geodeticFromEcef(toEarthFixed(earth, t, r)) appended to orbital.ts, no site changed): (a) 3 of 3 pass; (b) still fails on the same figures
+wrong code, R3 (a) (geodeticOfEci the old way: no pole): both round trips fail at all 48 points: 7.69 to 11.97 m; latitude 3.3e-7 to 1.8e-6 rad, longitude 2.1e-8 to 3.5e-6 rad, height 6 to 31 mm
+
+== The fix round's commit (10edd018), checked by the orchestrating session in a tree of its own
+cases: the two new vitest files 12 of 12 (R2 60.5 s); tests/verification 128 of 128; typecheck clean; repo-hygiene and architecture 16 of 16
+tests/debris-impact-longitude.test.ts: 2 of 2 fail: the point mass "Blok A (core): expected 0 to be greater than 0.1" (on the list);
+  the six-DOF at its latitude line: expected 51.45225151348289 to be close to 51.45216488872898 (8.66e-5 deg): a row of Task 4's table
+the W-L probe (WL_ROUNDS=1, fleet, placement, lessons, Apollo) against the head's flights: 3,476 values, 334 differ:
+  54 hash values (27 rows, two each) and 280 = the latitude and longitude of 140 impact points, each point moved 8.11 to 11.82 m; nothing else
+tests/fleet-defaults.test.ts whole: 164 cases, 161 pass, 3 fail (the same three, the same first lines); the acceptance grid 131 of 131
+debris-hold.test.ts.txt, vegac/sso/50 at the commit:
+  against the scratch-switch flight (tick): every piece's r, v and rest time the same to the last digit; reported points moved 11.78, 11.80, 11.80, 11.80 m
+  against the flight with no hold at the commit (WL_AIR=each): P120C 18.6 m, fairing halves 0.2 m and 0.2 m, Zefiro 40 2.2 m; no time moved
+ship-station.test.ts.txt (falcon9/leo/50, first stage on a drone ship; the hook by ship-hook.py), the station against the predicted point:
+  before (ec943fd9): point mass 11.382 m (stationed at T+145.51 s for T+447.39 s); six-DOF 11.425 m (T+146.21 s for T+499.19 s) and 11.435 m (after the flip, T+175.66 s for T+513.96 s)
+  at the commit: 0.000 m, 0.000 m and 0.000 m
+  the stage lands on the deck every time; its distance from the ship's centre 1.503 -> 1.447 m (point mass), 2.262 -> 2.260 m (six-DOF)
+one six-DOF flight in cycles (wl-speed/one-sixdof.test.ts.txt; B = ef375870, H = c73d6e51, T = 10edd018), seconds and x that cycle's base:
+  falcon9/leo/50: c1 B 81.8, H 63.7 (0.778), T 64.1 (0.783); c2 B 71.4, H 52.9 (0.741), T 55.9 (0.783); c3 B 80.5, H 58.0 (0.721), T 70.9 (0.881); T over H 1.006, 1.058, 1.222
+  vegac/sso/50:   c1 B 65.1, H 58.3 (0.895), T 56.8 (0.873); c2 B 61.7, H 63.6 (1.031), T 61.4 (0.996); T over H 0.976, 0.966
+  every run in orbit, no acceptance failure; H and T end at the same time (3251.3596 s; 3150.9702 s)

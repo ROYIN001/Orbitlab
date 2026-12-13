@@ -1,0 +1,38 @@
+{
+ "recorder": "tests/fixtures/astro/wl/record_coast.test.ts.txt",
+ "commit": "ef375870ef4d57ac58abd3afefb6f9c205fff93f",
+ "node": "v22.23.5",
+ "vitest": "5.0.1",
+ "case": "ariane64/gto/50",
+ "launchTime": "2026-09-15T12:00:00.000Z",
+ "jd0": 2461299,
+ "note": "the first step end with zero thrust after the Vinci's first burn, status coast; r and v in the flight's inertial frame (TEME of date), m and m/s; t the flight clock, s",
+ "start": {
+  "t": 792.3099999999612,
+  "r": {
+   "x": -6067918.79689887,
+   "y": 2651222.534453982,
+   "z": 551509.227285829
+  },
+  "v": {
+   "x": -3555.071475351138,
+   "y": -7350.345767181599,
+   "z": -303.5067254332414
+  },
+  "status": "coast"
+ },
+ "endOfCoast": {
+  "t": 6842.434931361851,
+  "r": {
+   "x": -4034890.924654681,
+   "y": 5204735.066680081,
+   "z": 608956.7318672785
+  },
+  "v": {
+   "x": -6397.833492332911,
+   "y": -5137.0802606967845,
+   "z": 23.22116996792876
+  },
+  "relightStepEnd": 6842.684931361851
+ }
+}

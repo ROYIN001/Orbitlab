@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import type { DebrisFrame } from '../physics/frame';
 import { interstageHeight } from '../physics/frame';
-import { enuFrame } from '../physics/orbital';
+import { enuBasis, geodeticFromEcef } from '../astro/base/geodesy';
 import type { Vec3 } from '../physics/vec3';
 import type { SceneManager } from './scene';
 import { sunlitAt } from './sky';
@@ -51,7 +51,9 @@ export interface DebrisAnatomy { model: AnatomyModel; fit: AnatomyFit; blokIDiam
  * (its bells and asymmetric parts would otherwise jump round its axis).
  */
 function stackAttitude(r: { x: number; y: number; z: number }, dir: THREE.Vector3, azimuth: number, out: THREE.Quaternion): THREE.Quaternion {
-  const { east, north, up } = enuFrame(r);
+  // laid on the ground's normal, the ellipsoid's (D-51), as the pad's frame is
+  const at = geodeticFromEcef(r);
+  const { east, north, up } = enuBasis(at.lat, at.lon);
   const v = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x, p.y, p.z);
   const heading = v(east).multiplyScalar(Math.sin(azimuth)).addScaledVector(v(north), Math.cos(azimuth));
   let side = new THREE.Vector3().crossVectors(heading, v(up));

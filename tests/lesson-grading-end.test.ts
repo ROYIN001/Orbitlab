@@ -3,23 +3,21 @@
  * grading, however late it is graded (T03 review, 2026-10-01; roadmap E03,
  * T02). A live page grades at the first frame that shows the end, and under
  * time warp that frame comes minutes later, where the osculating orbit has
- * moved on under J₂: measured at this base, a transfer orbit's semi-major
- * axis is +8 km 135 s after insertion and +16 km 300 s after, and the planned
- * 250 × 35 786 km answer to 12.1 passed graded 145–710 s late. The orbit
- * measures now read the state the end event left the flight in
- * (`SimEvent.state`, src/lessons/measures.ts), so:
+ * moved on under J₂. Ordinary orbit measures use the state recorded at
+ * the event. Lessons 12.1 and 14.2 ask for Kepler elements calculated from
+ * the two heights printed in that event. Both sources are frozen.
  *
  * - every event carries the state its step ended in, and the end event's
  *   orbit is the one after the tail-off (to 1 km of a transfer orbit's a, a
  *   bound set after measuring 0.55 km, said where it is used);
  * - headless, a flight coasted on for up to half an hour after its end grades
  *   exactly as it did at its end, on a circle (1.1, 500 km) and on two
- *   ellipses (5.3, Sputnik's 215 × 939 km; 12.1, a 251 × 35 717 km transfer
+ *   ellipses (5.3, the simulated 213 × 857 km orbit, and 12.1, a 252 × 35 740 km transfer
  *   orbit), and its head has meanwhile moved — a hook that reads the orbit
  *   (stableOrbit, on 5.4's 181 km perigee) too;
  * - live, at a warp that shows the end ten minutes late — on the main thread
  *   and through the physics worker's mirror — the frozen grade is the same,
- *   and the planned transfer orbit fails there as at the end.
+ *   and a misread transfer orbit fails there as at the end.
  *
  * Tolerance for the grades: none. The same grade means the same numbers, bit
  * for bit: the live flight is the headless one (E1, docs/PHYSICS.md §2n) and
@@ -74,6 +72,10 @@ const measureOf = (l: Lesson, id: string): MeasureId => {
 /** The answers worked exactly from the flight's end, as a student who read the event log well would type them. */
 function endAnswers(l: Lesson, sim: Simulation): LessonAnswers {
   const end = gradingEndEvent(l, sim);
+  if (l.id === 'ipst-a-kepler3') {
+    expect(end?.params).toMatchObject({ pe: 252, ap: 35740 });
+    return ellipse(252, 35740);
+  }
   const out: Record<string, number> = {};
   for (const c of l.criteria) if (c.kind === 'answer') out[c.id] = MEASURES[c.measure].read(sim, end?.t, end?.state)!;
   return out;
@@ -82,17 +84,19 @@ function endAnswers(l: Lesson, sim: Simulation): LessonAnswers {
 /** A grade's decisions and numbers, without the time it was taken at. */
 const decided = (g: LessonGrade) => ({ final: g.final, verdict: g.verdict, criteria: g.criteria, lockBroken: g.lockBroken });
 
-/** The planned 250 × 35 786 km transfer orbit's a, e and T, as a student who ignored the event log would type them. */
-const MU = 398600.4418, R = 6378.137;
-const planned = (() => {
-  const rp = R + 250, ra = R + 35786, a = (rp + ra) / 2;
-  return { a, e: (ra - rp) / (ra + rp), period: 2 * Math.PI * Math.sqrt(a ** 3 / MU) / 60 };
-})();
+/** Independent student calculation from two heights in km. */
+function ellipse(pe: number, ap: number) {
+  const a = 6378.137 + (pe + ap) / 2;
+  return { a, e: (ap - pe) / (2 * a), period: 2 * Math.PI * Math.sqrt(a ** 3 / 398600.4418) / 60 };
+}
+// The planned ellipse is within A1's ±25 km (22 km off), the misread one is 47 km off.
+const planned = ellipse(250, 35786);
+const misread = ellipse(300, 35786);
 
 const CASES = [
   // [lesson, what it is]
   ['orbit-first', 'a 500 km circle (1.1)'],
-  ['adv-history', 'Sputnik\'s 215 × 939 km ellipse (5.3)'],
+  ['adv-history', 'the simulated Sputnik ellipse (5.3)'],
   ['ipst-a-kepler3', 'a transfer orbit (12.1)'],
 ] as const;
 
@@ -153,20 +157,31 @@ describe('a flight graded after its end, headless', () => {
     expect(decided(gradeLesson(l, sim, answers))).toEqual(decided(atEnd));
   });
 
-  it('12.1: the transfer orbit\'s head moves by more than the 10 km the research allows a, and the planned orbit still fails', { timeout: 120_000 }, () => {
+  it('12.1: the answer key stays on the event heights as the live orbit drifts', { timeout: 120_000 }, () => {
     const l = lesson('ipst-a-kepler3');
     const sim = fly(l);
     const answers = endAnswers(l, sim);
     const end = gradingEndEvent(l, sim)!;
     const aEnd = MEASURES['orbit.semiMajorAxis'].read(sim, end.t, end.state)!;
     const t0 = sim.state.t;
+    const atEnd = gradeLesson(l, sim, answers);
+    expect(atEnd.verdict).toBe('pass');
+    const key = atEnd.criteria.find((c) => c.id === 'a')!.expected;
+    // R + (pe + ap)/2 and (rp + ra)/2 differ by one rounding step in binary.
+    expect(key).toBeCloseTo(answers.a, 9);
+    expect(gradeLesson(l, sim, planned).verdict).toBe('pass');
+    expect(gradeLesson(l, sim, misread).verdict).toBe('fail');
+    // Other lessons still read the instantaneous ellipse, even with the same criteria.
+    const other = gradeLesson({ ...l, id: 'custom-ellipse' }, sim, answers);
+    expect(other.criteria.find((c) => c.id === 'a')!.expected).toBe(aEnd);
+    expect(other.verdict).toBe('fail');
     let maxDrift = 0;
     for (let lag = 5; lag <= 900; lag += 5) {
       while (sim.state.t < t0 + lag) sim.step(Math.min(sim.suggestedDt(), t0 + lag - sim.state.t + 1e-9));
       maxDrift = Math.max(maxDrift, Math.abs(MEASURES['orbit.semiMajorAxis'].read(sim)! - aEnd));
-      const g = gradeLesson(l, sim, { ...answers, ...planned });
+      const g = gradeLesson(l, sim, misread);
       expect(g.verdict, `+${lag} s`).toBe('fail');
-      expect(g.criteria.find((c) => c.id === 'a')!.expected, `+${lag} s`).toBe(aEnd);
+      expect(g.criteria.find((c) => c.id === 'a')!.expected, `+${lag} s`).toBe(key);
     }
     expect(maxDrift).toBeGreaterThan(10);
   });
@@ -233,8 +248,7 @@ describe('a flight graded live, ten minutes after its end under warp', () => {
         expect(decided(live.grade)).toEqual(decided(atEnd));
         expect(live.grade.verdict).toBe('pass');
         if (id === 'ipst-a-kepler3') {
-          // passed 145–710 s late before this fix
-          expect(gradeLive(l, end, 300, { ...answers, ...planned }, worker).grade.verdict).toBe('fail');
+          expect(gradeLive(l, end, 300, misread, worker).grade.verdict).toBe('fail');
         }
       });
     }

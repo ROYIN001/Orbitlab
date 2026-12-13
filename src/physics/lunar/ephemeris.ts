@@ -11,11 +11,12 @@
  * For Apollo 11's week, 1969-07-16 13:00 to 07-24 18:00 TDB, the positions
  * and velocities are JPL's DE441 (`src/data/ephemeris-1969.ts`), interpolated
  * by cubic Hermite between the hourly states: metres. Outside it, the
- * low-precision series of `ephemeris-series.ts` (the lifetime propagator's) — a few hundred kilometres
- * for the Moon — which only the drawing uses.
+ * astro base's Moon and Sun (`moonState` and `sunState`, src/astro/base/sun-moon.ts, GCRF, at the TT of the UTC date;
+ * plan S20-WL, group (j)) — a few hundred kilometres for the Moon — which only the drawing uses.
  */
 import { MOON_1969, SUN_1969 } from '../../data/ephemeris-1969';
-import { moonPosition as moonSeries, sunPosition as sunSeries } from '../ephemeris-series';
+import { moonState as baseMoonState, sunState as baseSunState } from '../../astro/base/sun-moon';
+import { jd2, utcToTt } from '../../astro/base/time';
 import { v3, type Vec3 } from '../vec3';
 
 /** The Moon's gravitational parameter, m³/s² (DE441). */
@@ -49,6 +50,10 @@ export function precessionFromJ2000(jd: number): number[] {
   ];
 }
 
+/** The base's Moon and Sun, geocentric, GCRF (the ICRF's axes, to 23 mas), m, at UTC Julian date `jd`: the fallback outside the table. */
+const baseMoon = (jd: number): [number, number, number] => { const r = baseMoonState(utcToTt(jd2(jd))).r; return [r.x, r.y, r.z]; };
+const baseSun = (jd: number): [number, number, number] => { const r = baseSunState(utcToTt(jd2(jd))).r; return [r.x, r.y, r.z]; };
+
 const apply = (m: number[], x: number, y: number, z: number): Vec3 =>
   v3(m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z);
 
@@ -73,27 +78,27 @@ function interpolate(table: Table, jdTdb: number): { r: [number, number, number]
   return { r, v };
 }
 
-function state(table: Table, series: (jd: number) => [number, number, number], jdUtc: number): BodyState {
+function state(table: Table, fallback: (jd: number) => [number, number, number], jdUtc: number): BodyState {
   const jdTdb = jdUtc + TDB_MINUS_UTC_1969 / 86400;
   const p = precessionFromJ2000(jdUtc);
   const hit = interpolate(table, jdTdb);
   if (hit) {
     return { r: apply(p, hit.r[0] * 1e3, hit.r[1] * 1e3, hit.r[2] * 1e3), v: apply(p, hit.v[0] * 1e3, hit.v[1] * 1e3, hit.v[2] * 1e3) };
   }
-  // the series, J2000's ecliptic turned to its equator, precessed; the velocity by a central difference
+  // the base's position, precessed; the velocity by a central difference
   const d = 60 / 86400;
-  const a = series(jdUtc - d), b = series(jdUtc + d), c = series(jdUtc);
+  const a = fallback(jdUtc - d), b = fallback(jdUtc + d), c = fallback(jdUtc);
   return { r: apply(p, c[0], c[1], c[2]), v: apply(p, (b[0] - a[0]) / 120, (b[1] - a[1]) / 120, (b[2] - a[2]) / 120) };
 }
 
 /** The Moon's geocentric position (m) and velocity (m/s) at UTC Julian date `jd`, mean equator of date. */
 export function moonState(jd: number): BodyState {
-  return state(MOON_1969, moonSeries, jd);
+  return state(MOON_1969, baseMoon, jd);
 }
 
 /** The Sun's geocentric position (m) and velocity (m/s) at UTC Julian date `jd`, mean equator of date. */
 export function sunState(jd: number): BodyState {
-  return state(SUN_1969, sunSeries, jd);
+  return state(SUN_1969, baseSun, jd);
 }
 
 /** Whether `jd` (UTC) is inside the DE441 table, where the Moon is known to metres. */

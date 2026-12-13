@@ -1,0 +1,76 @@
+/**
+ * The checker of the orchestrating session's held-out set for W-L Task 2's gate (heldout_flight_earth.py beside it).
+ * Not a test of the suite: copy it into tests/ of a checkout, with the held-out JSON at the path HELDOUT names, and run
+ * it with vitest. Every bound is the bound of the case table that covers the same quantity (plan S20-WL, Task 1):
+ *   the turn            1e-14 per element against ERFA (`astro-wl: the Earth-fixed turn`)
+ *   gravity's frame     the turn's 1e-14, carried: 3e-14 of |g| against the ERFA turn (the field the same function)
+ *   height              1e-6 m against ERFA's gd2gc place (the pads case's bound)
+ *   the air             bit for bit with airDensity at tableEop, the table below 86 km, 0 from 1,000 km
+ *   the Sun of date     0.0022 deg against DE421's geometric Sun in TEME (`astro: the Sun of date`), here by ERFA's
+ *                       IAU 2006/2000A route to ITRS and the reference turn back
+ *   pads                1e-6 m against ERFA's gd2gc
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { flightEarth, padPosition, TABLE_DATA } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
+import { fieldAcceleration } from '../src/astro/base/gravity';
+import { atmosphere } from '../src/physics/atmosphere';
+import { airDensity } from '../src/astro/propagate/density';
+import { tableEop } from '../src/orbit/eop-table';
+
+const HELDOUT = process.env.WL_HELDOUT ?? '';
+const H = JSON.parse(readFileSync(HELDOUT, 'utf8'));
+const worst: Record<string, number> = {};
+const note = (k: string, v: number) => { worst[k] = Math.max(worst[k] ?? 0, v); };
+const mv = (m: number[], v: number[]) => [0, 1, 2].map((i) => m[3 * i] * v[0] + m[3 * i + 1] * v[1] + m[3 * i + 2] * v[2]);
+const mtv = (m: number[], v: number[]) => [0, 1, 2].map((i) => m[i] * v[0] + m[3 + i] * v[1] + m[6 + i] * v[2]);
+
+describe('W-L Task 2 gate: held-out set', () => {
+  for (const [name, data] of [['FLIGHT_DATA', FLIGHT_DATA], ['TABLE_DATA', TABLE_DATA]] as const) {
+    it(`the turn, gravity's frame, height and the air (${name})`, () => {
+      for (const T of H.turns) {
+        const e = flightEarth(T.jd0, data);
+        const m = e.turn(T.t);
+        for (let k = 0; k < 9; k++) note('turn', Math.abs(m[k] - T.turn[k]));
+      }
+      for (const S of H.states) {
+        const T = H.turns[S.i];
+        const e = flightEarth(T.jd0, data);
+        const r = { x: S.r[0], y: S.r[1], z: S.r[2] };
+        note('height', Math.abs(e.height(T.t, r) - S.h));
+        const g = e.gravity(T.t, r);
+        const ref = mtv(T.turn, (({ x, y, z }) => [x, y, z])(fieldAcceleration(EGM2008_20, (([x, y, z]) => ({ x, y, z }))(mv(T.turn, S.r)), 20, 20)));
+        note('gravity (rel)', Math.hypot(g.x - ref[0], g.y - ref[1], g.z - ref[2]) / Math.hypot(...ref));
+        const h = e.height(T.t, r);
+        const rho = e.density(T.t, r);
+        const utc = e.utc(T.t);
+        const want = h < 86e3 ? atmosphere(h).rho : h >= 1e6 ? 0 : airDensity([r.x, r.y, r.z], utc, e.indices(T.t), tableEop);
+        if (!Object.is(rho, want)) note('air mismatches', 1);
+      }
+    });
+  }
+  it('the Sun of date', () => {
+    for (const U of H.suns) {
+      const s = flightEarth(U.jd0, FLIGHT_DATA).sun(U.t);
+      const c = Math.min(1, s.x * U.sun[0] + s.y * U.sun[1] + s.z * U.sun[2]);
+      note('sun (deg)', Math.acos(c) * 180 / Math.PI);
+    }
+  });
+  it('pads', () => {
+    for (const P of H.pads) {
+      const p = padPosition(P);
+      note('pads (m)', Math.hypot(p.x - P.p[0], p.y - P.p[1], p.z - P.p[2]));
+    }
+  });
+  it('every quantity inside its bound', () => {
+    console.log(JSON.stringify(worst));
+    expect(worst.turn).toBeLessThanOrEqual(1e-14);
+    expect(worst['gravity (rel)']).toBeLessThanOrEqual(3e-14);
+    expect(worst.height).toBeLessThanOrEqual(1e-6);
+    expect(worst['air mismatches'] ?? 0).toBe(0);
+    expect(worst['sun (deg)']).toBeLessThanOrEqual(0.0022);
+    expect(worst['pads (m)']).toBeLessThanOrEqual(1e-6);
+  });
+});

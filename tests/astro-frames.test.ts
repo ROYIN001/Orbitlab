@@ -2,7 +2,7 @@
  * Reference frames of src/astro/base (PF-11) against ERFA's IAU 2000B chain (pnm00b, gst00b, gmst82, pom00,
  * c2teqx, bp00) and the full IAU 2006/2000A c2t06a (tests/fixtures/astro/frames/erfa-frames.json, made by
  * make_frames_fixture.py there), against Skyfield's TEME frame (skyfield-teme.json, made by make_teme_fixture.py),
- * and against the app's present temeToItrf in src/orbit/earth-orientation.ts.
+ * and against the pre-W-L temeToItrf frozen in fixtures/astro/wl/legacy.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/astro/frames/erfa-frames.json';
@@ -15,7 +15,7 @@ import {
 import { EECT00_T0, EECT00_T1, NUT00B_LS, NUT00B_PLANETARY_OFFSET } from '../src/astro/base/nutation-2000b';
 import { jd2, type Jd2 } from '../src/astro/base/time';
 import { ecefFromGeodetic, enuBasis, type V3 } from '../src/astro/base/geodesy';
-import { temeToItrf as temeToItrfToday } from '../src/orbit/earth-orientation';
+import { temeToItrf as temeToItrfToday } from './fixtures/astro/wl/legacy/earth-orientation';
 import { v3 } from '../src/physics/vec3';
 
 const J = (p: number[]): Jd2 => ({ a: p[0], b: p[1] });

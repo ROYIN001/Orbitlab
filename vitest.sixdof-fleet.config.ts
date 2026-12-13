@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     include: ['tests/sixdof-fleet/**/*.test.ts'],
     environment: 'node',
+    // S20-WL: the flight's data, registered as every flight's default (src/physics/flight-data.ts)
+    setupFiles: ['src/physics/flight-data.ts'],
     testTimeout: 3_600_000,
   },
 });

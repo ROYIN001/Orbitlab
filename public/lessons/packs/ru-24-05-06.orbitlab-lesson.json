@@ -136,7 +136,7 @@
             "raanMode": "iss",
             "description": "Circular orbit in the plane of the International Space Station. The launch window is set by the station's ascending node."
           },
-          "launchTime": "2026-09-15T23:58:27.984Z",
+          "launchTime": "2026-09-15T23:56:19.797Z",
           "payloadMass": 7150,
           "guidanceOverrides": {},
           "failure": {
@@ -254,14 +254,14 @@
         "th": "การนำร่องเฉื่อยที่แก้ไขด้วยตัวจับดาว โดยไม่มี GNSS"
       },
       "brief": {
-        "en": "Soyuz-2.1a flown six-DOF. The GNSS receiver is out for the whole ascent: the navigation rests on a tactical-grade strapdown inertial unit (fibre-optic gyros), and its star tracker is switched off. Keep the navigation's position error within 1 500 m up to the third stage's cut-off, when the spacecraft reaches its parking orbit. GNSS stays off; switch the star-tracker correction on, or choose the inertial unit's grade.",
-        "ru": "«Союз-2.1а» в шестистепенной модели. Приёмник ГНСС не работает на всём участке выведения: навигация опирается на бесплатформенную инерциальную навигационную систему (БИНС) тактического класса с волоконно-оптическими гироскопами, а звёздный датчик выключен. Удержите ошибку навигации по положению в пределах 1 500 м до выключения двигателя третьей ступени, когда корабль выходит на опорную орбиту. ГНСС остаётся выключенной; включите астрокоррекцию по звёздному датчику или выберите класс БИНС.",
-        "th": "Soyuz-2.1a บินแบบหกองศาอิสระ เครื่องรับ GNSS ใช้ไม่ได้ตลอดการไต่ระดับ ระบบนำร่องจึงอาศัยหน่วยวัดเฉื่อยแบบติดตรึงเกรดยุทธวิธี (ไจโรใยแก้วนำแสง) และตัวจับดาวถูกปิดอยู่ จงรักษาความคลาดเคลื่อนตำแหน่งของระบบนำร่องให้อยู่ภายใน 1 500 ม. จนถึงการดับเครื่องของขั้นที่ 3 เมื่อยานเข้าสู่วงโคจรพัก ให้ GNSS ปิดอยู่เหมือนเดิม แล้วเปิดการแก้ไขด้วยตัวจับดาว หรือเลือกเกรดของหน่วยวัดเฉื่อย"
+        "en": "In this six-degree-of-freedom Soyuz-2.1a simulation, leave GNSS off throughout ascent. Compare the results for different star tracker settings and inertial unit grades. Find an option that keeps the position error within 1 500 m from lift-off through third-stage cut-off.",
+        "ru": "В этой модели полёта «Союза-2.1а» с шестью степенями свободы оставьте ГНСС выключенной на всём участке выведения. Сравните результаты с астрокоррекцией и без неё для разных классов БИНС. Найдите вариант, при котором ошибка определения положения ни разу не превысит 1 500 м от старта до выключения двигателя третьей ступени.",
+        "th": "ในแบบจำลองการบินของ Soyuz-2.1a แบบหกองศาอิสระ ให้ปิด GNSS ไว้ตลอดการไต่ระดับ เปรียบเทียบผลเมื่อเปลี่ยนการตั้งค่าตัวจับดาวและเกรดของหน่วยวัดเฉื่อย หาวิธีที่ทำให้ความคลาดเคลื่อนของตำแหน่งไม่เกิน 1 500 เมตรตลอดช่วงตั้งแต่เริ่มบินจนถึงขั้นที่สามดับเครื่อง"
       },
       "debrief": {
-        "en": "Without external fixes an inertial unit's error grows faster than linearly: an accelerometer bias b gives ½bt², and gyro drift tilts the navigation frame, so the thrust acceleration is projected along the wrong axes. A star tracker, which sees stars from 150 km up, measures the attitude and bounds that tilt: in this flight the error at the third stage's cut-off is about 3.4 km without it and about 1.2 km with it. A navigation-grade unit without the star tracker gives about 0.4 km; with GNSS fixes the Kalman filter holds the error to a few metres.",
-        "ru": "Без внешних коррекций ошибка БИНС растёт быстрее линейной: смещение нуля акселерометра b даёт ½bt², а дрейф гироскопов наклоняет навигационный базис, и ускорение от тяги проецируется не на те оси. Звёздный датчик, который видит звёзды начиная с высоты 150 км, измеряет ориентацию и ограничивает этот наклон: в этом полёте ошибка к выключению третьей ступени без него около 3,4 км, а с ним — около 1,2 км. БИНС навигационного класса без звёздного датчика даёт около 0,4 км; с коррекцией по ГНСС фильтр Калмана удерживает ошибку в пределах нескольких метров.",
-        "th": "หากไม่มีการแก้ไขจากภายนอก ความคลาดเคลื่อนของระบบนำร่องเฉื่อยจะโตเร็วกว่าเชิงเส้น ไบแอสของมาตรความเร่ง b ทำให้เกิด ½bt² และการลอยของไจโรทำให้กรอบนำร่องเอียง ความเร่งจากแรงขับจึงถูกฉายลงบนแกนที่ผิด ตัวจับดาวซึ่งเห็นดาวได้ตั้งแต่ความสูง 150 กม. ขึ้นไป วัดท่าทางของยานและจำกัดการเอียงนั้นไว้ ในเที่ยวบินนี้ความคลาดเคลื่อนเมื่อขั้นที่ 3 ดับเครื่องประมาณ 3.4 กม. ถ้าไม่มีตัวจับดาว และประมาณ 1.2 กม. ถ้ามี หน่วยวัดเฉื่อยเกรดนำร่องที่ไม่มีตัวจับดาวให้ประมาณ 0.4 กม. ส่วนเมื่อมีการแก้ไขจาก GNSS ตัวกรองคาลมานรักษาความคลาดเคลื่อนไว้ไม่กี่เมตร"
+        "en": "The lesson uses the largest position error from lift-off through third-stage cut-off. In this example the star tracker alone reduces the error, but the peak still reaches about 1 558 m, roughly 58 m over the 1 500 m limit. The example with a navigation-grade unit passes with GNSS off.",
+        "ru": "В задании учитывается наибольшая ошибка определения положения от старта до выключения двигателя третьей ступени. В этом примере одна лишь астрокоррекция уменьшает ошибку, но её максимум всё ещё составляет около 1 558 м. Это примерно на 58 м выше предела в 1 500 м. Вариант с БИНС навигационного класса при выключенной ГНСС укладывается в предел.",
+        "th": "บทเรียนใช้ค่าความคลาดเคลื่อนสูงสุดตั้งแต่เริ่มบินจนถึงขั้นที่สามดับเครื่อง ในเที่ยวบินตัวอย่าง การเปิดตัวจับดาวเพียงอย่างเดียวช่วยลดความคลาดเคลื่อน แต่ค่าสูงสุดยังอยู่ที่ประมาณ 1 558 เมตร เกินเกณฑ์ 1 500 เมตรอยู่ประมาณ 58 เมตร ตัวอย่างที่ใช้หน่วยวัดเฉื่อยเกรดนำร่องผ่านเกณฑ์โดยปิด GNSS ไว้"
       },
       "mission": {
         "format": "orbitlab.mission",
@@ -281,7 +281,7 @@
             "raanMode": "iss",
             "description": "Circular orbit in the plane of the International Space Station. The launch window is set by the station's ascending node."
           },
-          "launchTime": "2026-09-15T23:58:27.984Z",
+          "launchTime": "2026-09-15T23:56:19.797Z",
           "payloadMass": 7150,
           "guidanceOverrides": {},
           "failure": {
@@ -350,9 +350,9 @@
           "th": "ตัวจับดาวแก้ไขท่าทาง ไม่ได้แก้ไขตำแหน่ง มันช่วยโดยไม่ให้กรอบที่ใช้อ่านค่ามาตรความเร่งเอียง"
         },
         {
-          "en": "A navigation-grade unit (ring-laser gyros) is another answer — and a dearer one.",
-          "ru": "БИНС навигационного класса (лазерные гироскопы) — тоже решение, но более дорогое.",
-          "th": "หน่วยวัดเฉื่อยเกรดนำร่อง (ไจโรเลเซอร์วงแหวน) ก็เป็นอีกคำตอบหนึ่ง แต่ราคาแพงกว่า"
+          "en": "Read the peak of each curve and compare it with the 1 500 m limit.",
+          "ru": "Найдите максимум на каждом графике и сравните его с пределом в 1 500 м.",
+          "th": "ลองอ่านค่าสูงสุดจากกราฟของแต่ละตัวเลือก แล้วเปรียบเทียบกับเกณฑ์ 1 500 เมตร"
         }
       ],
       "endEvent": "evt.seco",
@@ -410,7 +410,7 @@
             "raanMode": "free",
             "description": "Set perigee, apogee, inclination, argument of perigee and RAAN yourself."
           },
-          "launchTime": "2026-09-15T23:58:27.984Z",
+          "launchTime": "2026-09-15T23:56:19.797Z",
           "payloadMass": 7150,
           "guidanceOverrides": {},
           "failure": {

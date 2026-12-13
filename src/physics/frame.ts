@@ -32,10 +32,12 @@ import type { AscentPhase } from './guidance';
 import type { VehicleSpec } from '../types';
 import type { Vec3 } from './vec3';
 import type { ReturnTarget } from './sim/return-guidance';
-import { clone, norm, v3 } from './vec3';
-import { propagateKepler } from './orbital';
+import { clone, lerp, v3 } from './vec3';
+import { flightEarth, TABLE_DATA } from './flight-earth';
+import { propagateCoast } from './rigid/orbit-prediction';
 import { atmosphere } from './atmosphere';
-import { OMEGA_EARTH, R_EARTH } from './constants';
+import { OMEGA_EARTH } from './constants';
+import { geodeticFromEcef } from '../astro/base/geodesy';
 import { cloneRigidTelemetry, interpolateRigidTelemetry, sameRigidConfiguration, type RigidTelemetry } from './rigid/telemetry';
 import { quatFromAxisAngle, quatRotate } from './rigid/math';
 import { cloneEom, type EomRecord } from './eom';
@@ -395,9 +397,10 @@ function debrisAnchor(sim: Simulation, d: Debris, layout: StackLayout): number {
 }
 
 /** Ambient pressure at a debris item's own altitude (a landing booster at 2 km
- *  must not draw the vacuum-expanded plume of a second stage at 200 km). */
-function debrisPressure(r: Vec3): number {
-  const alt = Math.sqrt(r.x * r.x + r.y * r.y + r.z * r.z) - R_EARTH;
+ *  must not draw the vacuum-expanded plume of a second stage at 200 km): its height above WGS-84 at the flight's
+ *  time (group (b)). */
+function debrisPressure(sim: Simulation, r: Vec3): number {
+  const alt = sim.earth.height(sim.state.t, r);
   return alt > 1000e3 ? 0 : atmosphere(Math.max(0, alt)).p;
 }
 
@@ -470,7 +473,7 @@ export function captureFrame(sim: Simulation): VisualFrame {
   const debris: DebrisFrame[] = sim.debris.map((d) => ({
     rigid: cloneRigidTelemetry(d.rigid),
     id: d.id,
-    pressure: debrisPressure(d.r),
+    pressure: debrisPressure(sim, d.r),
     name: d.name,
     r: clone(d.r),
     v: clone(d.v),
@@ -593,12 +596,6 @@ function slerp(a: Vec3, b: Vec3, u: number): Vec3 {
   const k1 = Math.sin(u * theta) / s;
   return { x: a.x * k0 + b.x * k1, y: a.y * k0 + b.y * k1, z: a.z * k0 + b.z * k1 };
 }
-
-const lerpVec = (a: Vec3, b: Vec3, u: number): Vec3 => ({
-  x: a.x + (b.x - a.x) * u,
-  y: a.y + (b.y - a.y) * u,
-  z: a.z + (b.z - a.z) * u,
-});
 
 /**
  * A point on the turning ground between `a` and `b`, `u` of the way: turned
@@ -775,7 +772,7 @@ function blendAbort(a: AbortState | undefined, b: AbortState | undefined, u: num
   // C01: the retro-rockets (Mercury's, Vostok's TDU-1) blend like the other motors; they were once dropped here,
   // which put the TDU-1's plume out between stored frames ten seconds apart
   const retro = a.motors.retro !== undefined || b.motors.retro !== undefined ? { retro: mix(a.motors.retro ?? 0, b.motors.retro ?? 0, u) } : {};
-  const tether = a.tether && b.tether ? { tether: { sphere: lerpVec(a.tether.sphere, b.tether.sphere, u), module: lerpVec(a.tether.module, b.tether.module, u) } } : {};
+  const tether = a.tether && b.tether ? { tether: { sphere: lerp(a.tether.sphere, b.tether.sphere, u), module: lerp(a.tether.module, b.tether.module, u) } } : {};
   return { ...near, drogue: mix(a.drogue, b.drogue, u), main: mix(a.main, b.main, u),
     ...(a.pilot !== undefined && b.pilot !== undefined ? { pilot: mix(a.pilot, b.pilot, u) } : {}),
     ...(a.heatFlux !== undefined && b.heatFlux !== undefined ? { heatFlux: mix(a.heatFlux, b.heatFlux, u) } : {}),
@@ -795,13 +792,15 @@ function blendDebrisExtras(d: DebrisFrame, o: DebrisFrame, u: number): Pick<Debr
 }
 
 /**
- * Distance from the Earth's centre, 140 km up, above which the simulation flies
- * a coast with no air: the vehicle's on a Kepler arc (`useKepler`,
- * simulation.ts), and a spent stage counts as in orbit from it (sim/debris.ts).
- * Below it drag slows a falling body, and the two-body arc is not the path it
- * flew. A distance, not a height, so the test is one comparison.
+ * Height above WGS-84, 140 km, above which the simulation flies a coast with
+ * no air: the vehicle's on the flight's coast (`propagateCoast`, simulation.ts), and a
+ * spent stage counts as in orbit from it (sim/debris.ts). Below it drag slows
+ * a falling body, and the two-body arc is not the path it flew. A height of
+ * the point, as the flight's own switches read it (group (b)); the page's
+ * frames carry no Earth, so the base's height with no turn (about 2 cm through
+ * the pole), until a later group gives the replay its `earth`.
  */
-const AIRLESS_RADIUS = R_EARTH + 140e3;
+const AIRLESS_HEIGHT = 140e3;
 
 /**
  * Interpolate between two recorded frames for a seek to mission time `time`.
@@ -870,10 +869,12 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
   // comes down, is at rest a step after its landing event, and the cubic through the landing's velocity is 8 m off.
   const coasting = (f: VisualFrame) => ({ coast: true, orbit: true, descent: f.descentPhase === 'coast',
     abort: f.abort?.phase !== 'landed' } satisfies Partial<Record<SimStatus, boolean>> as Partial<Record<SimStatus, boolean>>)[f.status];
-  // A coast. A point mass with its engine off at the earlier frame: Kepler from that frame, which is how a coast
-  // above the air is flown (`useKepler`); one in orbit is flown with J2, which Kepler misses at the next frame by
-  // metres (left as it was). A six-DOF coast is flown with J2 too, and a docked spacecraft (rigid telemetry from the
-  // rendezvous) rides the station's port on the station's J2 orbit: the cubic through both ends, as in a rendezvous,
+  // A coast. A point mass with its engine off at the earlier frame: the flight's one coast from that frame,
+  // `propagateCoast` in the field, which is how a coast above the air is flown (plan S20-WL, group (c): a Kepler arc
+  // before, as the coast was), in an Earth of the app's one table (`TABLE_DATA`) built at the frame's own date: the
+  // page holds no flight data, and the field turns with the table alone (display only, between recorded frames); a
+  // span whose coast meets the ground takes the line. A six-DOF coast is flown in the field too, and a docked
+  // spacecraft (rigid telemetry from the rendezvous) rides the station's port on the station's orbit: the cubic through both ends, as in a rendezvous,
   // whatever the engine read at the earlier frame (a cut-off's tail), since the cubic meets both ends' states. On
   // the straight line they sagged a kilometre under their orbit half way through a 30 s frame.
   // C01: Apollo between the Earth and the Moon is not on a Kepler arc about the Earth: the cubic through both ends,
@@ -895,10 +896,13 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
   // thinned hard leaves such a span: the recorder thins a coast to a frame every ten minutes at most
   // (`MAX_COAST_GAP`), and further only once the rest of the flight is at a frame a minute; a six-DOF spacecraft
   // docked for 12,000 s once kept a span of 7,981 s.
+  const earth = vehicleCoasts && !a.rigid && a.thrust <= 0 ? flightEarth(a.jd, TABLE_DATA) : null;
+  const coasted = (ar: Vec3, av: Vec3): { r: Vec3; v: Vec3 } | null =>
+    earth && earth.height(0, ar) > 0 ? propagateCoast(earth, { r: ar, v: av }, 0, dt) : null;
   const path = (ar: Vec3, av: Vec3, br: Vec3, bv: Vec3, coasts = true): { r: Vec3; v: Vec3 } =>
-    coasts && vehicleCoasts && !a.rigid && a.thrust <= 0 ? propagateKepler(ar, av, dt)
-      : coasts && ((vehicleCoasts && a.rigid && 4 * span < a.elements.period) || (a.status === 'rendezvous' && b.status === 'rendezvous') || (a.apollo && b.apollo)) ? hermite(ar, av, br, bv, u, span)
-      : { r: lerpVec(ar, br, u), v: lerpVec(av, bv, u) };
+    (coasts && coasted(ar, av))
+      || (coasts && ((vehicleCoasts && a.rigid && 4 * span < a.elements.period) || (a.status === 'rendezvous' && b.status === 'rendezvous') || (a.apollo && b.apollo))
+        ? hermite(ar, av, br, bv, u, span) : { r: lerp(ar, br, u), v: lerp(av, bv, u) });
   const { r, v } = path(a.r, a.v, b.r, b.v);
   const ea = a.elements, eb = b.elements;
   const debris: DebrisFrame[] = a.debris.map((d) => {
@@ -931,7 +935,7 @@ export function interpolateFrames(a: VisualFrame, b: VisualFrame, time: number):
     }
     // out of the air at both ends
     const rigid = ownFaults(interpolateRigidTelemetry(d.rigid, other!.rigid, w)),
-      out = norm(d.r) > AIRLESS_RADIUS && norm(other!.r) > AIRLESS_RADIUS;
+      out = geodeticFromEcef(d.r).h > AIRLESS_HEIGHT && geodeticFromEcef(other!.r).h > AIRLESS_HEIGHT;
     return {
       ...d,
       rigid,

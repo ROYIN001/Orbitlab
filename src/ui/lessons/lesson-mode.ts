@@ -788,7 +788,7 @@ export class LessonMode implements LessonToolsHost {
     recordGrade(this.progressData, {
       lessonId: a.lesson.id,
       ...flightRecord({ at: new Date(), grade: a.grade, answers: a.answers, hintsShown: p.hintsShown, cfg: a.sim.cfg,
-        clock: at.clock, actions: a.sim.actions.slice(0, at.actions), app: appBuildId() }),
+        clock: at.clock, actions: a.sim.actions.slice(0, at.actions), app: appBuildId(), data: a.sim.dataRecord }),
     });
     this.save();
   }

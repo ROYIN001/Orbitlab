@@ -25,7 +25,7 @@ import type { EarthTextures } from '../../render/scene';
 import { OrbitView } from '../../render/orbit-view';
 import { route, type AppLevel, type AppRoute } from '../app-mode';
 import { SECTION_PLANS, BUILT_ITEMS } from '../section-plan';
-import { hitsEarth, nodeLocalTime, orbitFacts, orbitFromState, stateAt, type Orbit, type OrbitState } from '../../orbit/kepler';
+import { hitsEarth, nodeLocalTimeAtFrame, orbitFacts, orbitFromState, stateAt, type Orbit, type OrbitState } from '../../orbit/kepler';
 import { footprintAngle } from '../../orbit/applications';
 import { PLAYGROUND_PRESET_IDS, presetOrbit } from '../../orbit/presets';
 import { TOUR, type TourView } from '../../orbit/tour';
@@ -825,7 +825,7 @@ export class OrbitPlayground {
     const s = this.stateNow(this.time);
     const { orbit: flown, index } = this.flownAt(this.time);
     const thai = a.thaiId ? thaiSatelliteById(a.thaiId) ?? null : null;
-    const ltan = nodeLocalTime(s.raan, this.orbit.jd0 + this.time / 86400);
+    const ltan = nodeLocalTimeAtFrame(s.raan, this.orbit.jd0 + this.time / 86400);
     return appsResults(this.appsHost, a, {
       comms: a.kind === 'comms' ? commsReport(a, s) : null,
       // M-ORBIT-002: the Thai satellite's repeat describes its own orbit only, not one a planned burn has left
@@ -1422,7 +1422,7 @@ export class OrbitPlayground {
     if (L.nu) L.nu.textContent = `${num(s.nu * RAD, 1)}°`;
     if (L.latlon) L.latlon.textContent = `${num(Math.abs(s.lat * RAD), 2)}° ${s.lat >= 0 ? 'N' : 'S'} · ${num(Math.abs(s.lon * RAD), 2)}° ${s.lon >= 0 ? 'E' : 'W'}`;
     const jd = this.orbit.jd0 + this.time / 86400;
-    if (L.ltan) L.ltan.textContent = hhmm(nodeLocalTime(s.raan, jd));
+    if (L.ltan) L.ltan.textContent = hhmm(nodeLocalTimeAtFrame(s.raan, jd));
     this.clock.textContent = `T+ ${clockText(this.time)}`;
     const date = new Date((jd - 2440587.5) * 86400e3);
     this.date.textContent = Number.isFinite(date.getTime())

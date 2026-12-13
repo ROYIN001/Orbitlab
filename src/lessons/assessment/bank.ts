@@ -9,7 +9,7 @@ import type { FlightData } from './flights';
 import FLIGHTS from './flights.json';
 import { BASICS } from './bank/basics';
 import { ORBITS } from './bank/orbits';
-import { ROCKETS } from './bank/rockets';
+import { READ_MAXQ, READ_MECO, ROCKETS } from './bank/rockets';
 import { GUIDANCE } from './bank/guidance';
 import { CONTROL } from './bank/control';
 import { FAILURES } from './bank/failures';
@@ -32,14 +32,20 @@ export const BUILTIN_QUESTIONS: readonly Question[] = [...BASICS, ...ORBITS, ...
  * lessons a question points to stay current, as the advice follows the live lessons; tests/
  * assessment-revision.test.ts pins exactly these fields per revision.
  */
-export const BANK_REVISION = 1;
+export const BANK_REVISION = 2;
 
 /**
  * Each grading change, oldest first: the last revision the old grading belongs to, and every item it
  * changed as that revision had it, whole and in the bank's own format (null: not in the bank then).
- * Empty: the grading has not changed since revision 1, the bank the placement test shipped with (#22).
+ * W-L changed the two numeric keys read from the recorded Falcon 9 flight. Keep the original answers
+ * for earlier attempts, sharing the current wording and figures as agreed in M-LEARNING-027.
  */
-export const BANK_HISTORY: ReadonlyArray<{ upTo: number; items: Readonly<Record<string, unknown>> }> = [];
+export const BANK_HISTORY: ReadonlyArray<{ upTo: number; items: Readonly<Record<string, unknown>> }> = [
+  { upTo: 1, items: {
+    [READ_MAXQ.id]: { ...READ_MAXQ, answer: '22.36' },
+    [READ_MECO.id]: { ...READ_MECO, answer: '157.1' },
+  } },
+];
 
 /** The built-in questions and a teacher's, without duplicates. */
 export function questionBank(custom: readonly Question[] = []): Question[] {

@@ -7,7 +7,7 @@ import {
 import { missionDocument, type MissionState } from '../src/config/mission-file';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE } from '../src/physics/defaults';
-import { gmst } from '../src/physics/orbital';
+import { gmst } from './fixtures/astro/wl/legacy/orbital';
 import { referenceSeries, REFERENCE_DASH } from '../src/ui/telemetry-charts';
 import type { TelemetrySample } from '../src/physics/sim/types';
 import type { SimEvent } from '../src/physics/simulation';

@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { MEASURED_WINDS, SARATOV_1961_04_12 as SARATOV } from '../src/data/measured-winds';
 import { measuredWindECI, measuredWindENU, windComponents } from '../src/physics/measured-wind';
-import { geodetic, WGS84_A, WGS84_F } from '../src/physics/geodesy';
+import { geodetic, WGS84_A, WGS84_F } from './fixtures/astro/wl/legacy/geodesy';
 import { dot, norm, v3, type Vec3 } from '../src/physics/vec3';
 import { watchMissionById, WATCH_MISSIONS } from '../src/ui/watch-missions';
 

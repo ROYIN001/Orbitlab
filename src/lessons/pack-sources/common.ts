@@ -13,7 +13,7 @@ import { launchWindows } from '../../physics/mission';
 import { orbitById } from '../../data/orbits';
 import { siteById } from '../../data/sites';
 import { designDateJd, designFromTemplate, withValue } from '../../design/satellite-model';
-import { gmst } from '../../physics/orbital';
+import { siderealAngle } from '../../orbit/earth-turn';
 import type { SatelliteDesign } from '../../design/satellite-spec';
 import { DESIGN_LOCK_KEYS } from '../design-lesson';
 import type { DesignLockKey, LessonPack, LockKey } from '../types';
@@ -77,12 +77,12 @@ export function designFrom(template: string, id: string, name: string, changes: 
  * design's orbit starts with the satellite on its node (ω = 0, M₀ = 0,
  * src/design/satellite-handoff.ts `designOrbit`) at 0 h UT of the date, so
  * its right ascension there is the node's, and the longitude below it is that
- * less the Greenwich sidereal time (`gmst`).
+ * less the Greenwich sidereal time (`siderealAngle`: GMST-82 of UT1 = UTC, the angle a design's orbit turns the Earth by).
  */
 export function geoRaan(lonDeg: number, date: string): number {
   const jd = designDateJd(date);
   if (jd === null) throw new RangeError(`not a design date: ${date}`);
-  const raan = (((lonDeg + (gmst(jd) * 180) / Math.PI) % 360) + 360) % 360;
+  const raan = (((lonDeg + (siderealAngle(jd) * 180) / Math.PI) % 360) + 360) % 360;
   return Math.round(raan * 1000) / 1000;
 }
 

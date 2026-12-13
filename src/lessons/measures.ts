@@ -12,6 +12,7 @@
  * error from the telemetry up to the end, the orbital burns from the events
  * up to it.
  */
+import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, RAD } from '../physics/constants';
 import { elementsFromState, wrapPi, type OrbitalElements } from '../physics/orbital';
 import { norm, type Vec3 } from '../physics/vec3';
@@ -50,17 +51,19 @@ const finite = (v: number): number | null => (Number.isFinite(v) ? v : null);
 
 /**
  * The orbit the flight is in: at its grading end when `end` is given (the
- * state its end event left it in), else at its head. A six-DOF flight coasts
- * under J2, so its apsides are the lowest and highest altitude of the next
- * revolution rather than the osculating ellipse of one instant (as the fleet
- * acceptance reads them).
+ * state its end event left it in), else at its head. Every flight coasts in
+ * the flight's field — six-DOF, and since plan S20-WL's group (c) the point
+ * mass (the parked re-baseline's 89d57ff) — so its apsides are the lowest and
+ * highest altitude of the next revolution in that field, from the state's own
+ * flight time, rather than the osculating ellipse of one instant (as the
+ * mission's verdict and the fleet acceptance read them, M-LAUNCH-031).
  */
 export function flightElements(flight: LessonFlight, end?: EventState): OrbitalElements {
   const { r, v } = orbitState(flight, end);
   const el = end ? elementsFromState(r, v) : flight.state.elements;
-  if (flight.cfg.dynamics?.model !== 'sixDof' || !(el.e < 1) || el.periapsisAlt < 120e3) return el;
+  if (!(el.e < 1) || el.periapsisAlt < 120e3) return el;
   try {
-    const apsides = physicalApsides({ r, v });
+    const apsides = physicalApsides(flight.earth, { r, v }, end ? end.t : flight.state.t, { forecast: true });
     return apsides ? { ...el, ...apsides } : el;
   } catch {
     return el;
@@ -135,7 +138,7 @@ export const MEASURES: Readonly<Record<MeasureId, MeasureDef>> = {
     unit: 'min', over: 'final', digits: 1,
     read: (f, _at, end) => {
       const a = flightElements(f, end).a;
-      return a > 0 ? finite((2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) / 60) : null;
+      return a > 0 ? finite((2 * Math.PI * Math.sqrt(Math.pow(a, 3) / MU_EARTH)) / 60) : null;
     },
   },
   'orbit.speed': { unit: 'km/s', over: 'final', digits: 2, read: (f, _at, end) => finite(norm(orbitState(f, end).v) / 1e3) },

@@ -19,7 +19,7 @@ import { skyObjects, type SkyObject } from '../src/orbit/real-sky';
 import { elementsFromRecord } from '../src/orbit/omm';
 import { stationOf } from '../src/orbit/applications-setup';
 import { minutesSinceEpoch, sgp4 } from '../src/orbit/sgp4';
-import { temeToItrf } from '../src/orbit/earth-orientation';
+import { temeToItrf } from './fixtures/astro/wl/legacy/earth-orientation';
 import { v3 } from '../src/physics/vec3';
 import { parseSnapshot } from '../src/provider/data-provider';
 

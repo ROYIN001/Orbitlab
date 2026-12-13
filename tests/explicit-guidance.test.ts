@@ -4,8 +4,8 @@ import { vehicleById } from '../src/data/vehicles';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { gravityJ2 } from '../src/physics/gravity';
-import { elementsFromState } from '../src/physics/orbital';
+import { gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
+import { elementsFromState, julianDate } from '../src/physics/orbital';
 import { planeNormalThrough } from '../src/physics/guidance';
 import { VehicleModel } from '../src/physics/vehicle';
 import { add, cross, norm, normalize, scale, v3 } from '../src/physics/vec3';
@@ -19,6 +19,11 @@ import { localizeEventParams } from '../src/ui/names';
 import { setLang, t } from '../src/i18n';
 import type { ExplicitGuidanceConfig, MissionConfig } from '../src/types';
 import { LAUNCH_TIME } from './fleet-harness';
+import { flightEarth } from '../src/physics/flight-earth';
+import { FLIGHT_DATA } from '../src/physics/flight-data';
+
+/** The guidance built directly predicts in the flight's Earth at the fleet's lift-off (plan S20-WL, the interface). */
+const EARTH = flightEarth(julianDate(LAUNCH_TIME), FLIGHT_DATA);
 
 const PROFILE: BurnSegment[] = [
   { kind: 'thrust', a0: 12, ve: 3000, tb: 60 },
@@ -81,7 +86,7 @@ describe('PEG and IGM in a vacuum ascent (roadmap G01)', () => {
     let r = v3(R_EARTH + start.altitude, 0, 0), v = add(v3(0, start.speed * Math.cos(0.45), start.speed * Math.sin(0.45)), v3(start.climb, 0, 0)), m = 1, t = 0;
     const { a0, ve } = start, mdot = a0 / ve, inc = 0.5, dt = 0.02;
     const goal = insertionTarget(target.pe, target.ap, inc);
-    const guidance = new ExplicitGuidance({ law, cycleS: 1 }, goal, { periapsis: target.pe, apoapsis: target.ap });
+    const guidance = new ExplicitGuidance({ law, cycleS: 1, earth: EARTH }, goal, { periapsis: target.pe, apoapsis: target.ap });
     const energy = goal.speed ** 2 / 2 - MU_EARTH / goal.radius;
     while (t < 2000) {
       const profile = (): BurnSegment[] => [{ kind: 'thrust', a0: a0 / m, ve, tb: (m - start.dry) / mdot }];
@@ -118,7 +123,7 @@ describe('PEG and IGM in a vacuum ascent (roadmap G01)', () => {
 
   it('hands back when the stages left cannot reach the target, and says so', () => {
     const goal = insertionTarget(200e3, 35_786e3, 0.5);
-    const guidance = new ExplicitGuidance({ law: 'peg', cycleS: 1 }, goal, { periapsis: 200e3, apoapsis: 35_786e3 });
+    const guidance = new ExplicitGuidance({ law: 'peg', cycleS: 1, earth: EARTH }, goal, { periapsis: 200e3, apoapsis: 35_786e3 });
     const r = v3(R_EARTH + 150e3, 0, 0), v = v3(0, 3500, 0);
     const dir = guidance.update({ t: 0, r, v, ready: true, profile: () => [{ kind: 'thrust', a0: 10, ve: 3000, tb: 200 }], iy: v3(0, 0, 1), standardDir: normalize(v) });
     expect(dir).toBeUndefined();

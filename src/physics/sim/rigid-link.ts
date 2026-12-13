@@ -5,18 +5,18 @@
  */
 import { OMEGA_EARTH, DEG } from '../constants';
 import { Vec3, v3, add, scale, cross, normalize, norm, sub, dot } from '../vec3';
-import { gravityJ2 } from '../gravity';
+import type { FlightEarth } from '../flight-earth';
 import { atmosphere } from '../atmosphere';
 import { targetAttitude } from '../rigid/runtime';
 import { buildRigidVehicle, type RigidVehicleSnapshot } from '../rigid/mass';
 import { partitionRigidSnapshot, type ComponentPartition, type PartitionedRigidBody, type PartitionImpulse } from '../rigid/partition';
 import { quatAngularDistance, quatFromAxisAngle, quatIdentity, quatInverseRotate, quatMultiply, quatNormalize, quatRotate } from '../rigid/math';
 import { nosePointingTarget } from '../rigid/guidance-attitude';
-import { propagateJ2Coast } from '../rigid/orbit-prediction';
+import { propagateCoast } from '../rigid/orbit-prediction';
 import type { RigidState } from '../rigid/integrator';
 import type { RigidTelemetry } from '../rigid/telemetry';
 import { BURN_PREORIENT_TIME } from './constants';
-import { groundPositionEci, groundVelocityEci } from '../orbital';
+import { groundPointEci, groundVelocityEci } from '../orbital';
 import type { StageState } from '../vehicle';
 import type { Simulation } from '../simulation';
 
@@ -26,7 +26,8 @@ import type { Simulation } from '../simulation';
  * disturbs the body, and turning with the velocity vector at the orbital rate
  * is torque-free rotation about a transverse principal axis, which costs no
  * gas. Such a stretch is propagated in the coast's own long steps — the centre
- * of mass by the same J2 gravity as the plant, the attitude carried round by
+ * of mass on the flight's one coast (`propagateCoast`), in the same field as
+ * the plant (plan S20-WL, group (c); drag joins it in (d)), the attitude carried round by
  * the rotation the velocity direction makes, so the steady lag a proportional
  * autopilot keeps behind a turning target (0.22° on a Falcon 9 upper stage) is
  * kept too — instead of 0.01 s control ticks; a day in geostationary transfer
@@ -41,11 +42,11 @@ const HELD_ALTITUDE_M = 140e3;
 /** Control ticks resume this long before a burn's pre-orientation begins, s. */
 const HELD_BURN_MARGIN_S = 30;
 
-/** Inertial rate at which the velocity direction turns under gravity alone. */
-function progradeRate(r: Vec3, v: Vec3): Vec3 {
+/** Inertial rate at which the velocity direction turns under gravity alone: the flight's field at the flight time `t`. */
+function progradeRate(earth: FlightEarth, t: number, r: Vec3, v: Vec3): Vec3 {
   const speed = norm(v);
   if (!(speed > 1)) return v3();
-  const vHat = scale(v, 1 / speed), a = gravityJ2(r);
+  const vHat = scale(v, 1 / speed), a = earth.gravity(t, r);
   const turn = scale(sub(a, scale(vHat, dot(a, vHat))), 1 / speed);
   return cross(vHat, turn);
 }
@@ -58,7 +59,9 @@ export class RigidLink {
 
   /** Fixed launch-plane roll reference; independent from camera/render frames. */
   rigidSide(): Vec3 {
-    const up = normalize(groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.plan.gmst0));
+    // the pad on WGS-84 at T+0 (group (b)); its "up" the plumb line there (group (e)), on which the stack stands
+    const pad = groundPointEci(this.sim.earth, 0, this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude);
+    const up = this.sim.earth.vertical(0, pad);
     const east = normalize(cross(v3(0, 0, 1), up));
     const north = normalize(cross(up, east));
     const heading = add(scale(east, Math.sin(this.sim.plan.azimuthRotating)), scale(north, Math.cos(this.sim.plan.azimuthRotating)));
@@ -71,8 +74,10 @@ export class RigidLink {
     const snapshot = buildRigidVehicle(this.sim.vehicle, { pressure: atmosphere(s.altitude).p,
       payloadDiameter: this.sim.satellite.size ? Math.max(this.sim.satellite.size.width, this.sim.satellite.size.depth) : undefined, payloadLength: this.sim.satellite.size?.height,
       coreThrottle: s.coreThrottle, boosterThrottle: s.boosterThrottle, time: s.t, rcsConsumedKgByStage: runtime.consumed });
-    const pad = groundPositionEci(this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude, this.sim.plan.gmst0 + OMEGA_EARTH * s.t);
-    const attitudeQ = targetAttitude(normalize(pad), this.rigidSide());
+    const pad = groundPointEci(this.sim.earth, s.t, this.sim.site.latitude * DEG, this.sim.site.longitude * DEG, this.sim.site.altitude);
+    // The pad is level (plan S20-WL, group (b), after the parked re-baseline's 52a2521): the stack stands on the
+    // plumb line, the WGS-84 normal (`earth.vertical`, 0.19° from the radius at 45°), its base flat on the ground.
+    const attitudeQ = targetAttitude(this.sim.earth.vertical(s.t, pad), this.rigidSide());
     s.r = add(pad, quatRotate(attitudeQ, snapshot.cg));
     s.v = groundVelocityEci(s.r);
     const rigid = { r: s.r, v: s.v, attitudeQ, omegaBody: quatInverseRotate(attitudeQ, v3(0, 0, OMEGA_EARTH)) };
@@ -162,22 +167,27 @@ export class RigidLink {
     if (!(window > 0.02)) return 0;
     const target = descent ? sim.shipDescent.coastAttitude(s.r, s.v) : nosePointingTarget(s.rigid.attitudeQ, s.v);
     if (quatAngularDistance(s.rigid.attitudeQ, target) > HELD_ATTITUDE_TOLERANCE_RAD) return 0;
-    const rate = quatInverseRotate(s.rigid.attitudeQ, progradeRate(s.r, s.v));
+    const rate = quatInverseRotate(s.rigid.attitudeQ, progradeRate(sim.earth, s.t, s.r, s.v));
     if (norm(sub(s.rigid.omegaBody, rate)) > HELD_RATE_TOLERANCE_RAD_S) return 0;
     return window;
   }
 
-  /** One held-coast step; null when the ballistic path would meet the ground. */
+  /**
+   * One held-coast step; null when the ballistic path would meet the ground. The coast flies the flight's field and its
+   * air (plan S20-WL, group (d)): the stack's reference area and mass, the slender-body drag curve (`cd` undefined, as
+   * `stepOrbit`), the flight's Monte Carlo density factor.
+   */
   heldCoastStep(dt: number): { state: RigidState; telemetry: RigidTelemetry } | null {
-    const s = this.sim.state, runtime = this.sim.rigidRuntime!;
-    const next = propagateJ2Coast({ r: s.r, v: s.v }, dt, { stepS: 10 });
+    const s = this.sim.state, runtime = this.sim.rigidRuntime!, snapshot = runtime.snapshot!;
+    const next = propagateCoast(this.sim.earth, { r: s.r, v: s.v }, s.t, dt, { stepS: 10,
+      drag: { area: snapshot.aero.referenceArea, mass: snapshot.mass, densityFactor: this.sim.densityFactor, holdAir: !this.sim.airEachStage } });
     if (!next) return null;
     // The inertial rotation that takes the old velocity direction to the new one.
     const from = normalize(s.v), to = normalize(next.v);
     const axis = cross(from, to), turn = Math.atan2(norm(axis), dot(from, to));
     const rotation = norm(axis) > 1e-15 ? quatFromAxisAngle(normalize(axis), turn) : quatIdentity();
     const attitudeQ = quatNormalize(quatMultiply(rotation, s.rigid!.attitudeQ));
-    const state: RigidState = { r: next.r, v: next.v, attitudeQ, omegaBody: quatInverseRotate(attitudeQ, progradeRate(next.r, next.v)) };
-    return { state, telemetry: runtime.telemetry(state, s.t + dt, runtime.snapshot!, false, 0) };
+    const state: RigidState = { r: next.r, v: next.v, attitudeQ, omegaBody: quatInverseRotate(attitudeQ, progradeRate(this.sim.earth, s.t + dt, next.r, next.v)) };
+    return { state, telemetry: runtime.telemetry(state, s.t + dt, snapshot, false, 0) };
   }
 }

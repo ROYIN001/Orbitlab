@@ -9,12 +9,15 @@
  * Treat every figure as approximate (±10 %). The hardware figures and their
  * sources live in the parts catalogue, src/data/parts.ts (roadmap D01).
  *
- * FAIRING JETTISON. Eight vehicles carry a `fairing.sepTime`, the operator's own
- * published callout, because their operators publish one and fly it: Soyuz-2.1a
+ * FAIRING JETTISON. Ten vehicles carry a `fairing.sepTime`, a published
+ * callout, because one is published and was flown: of VEHICLES, Soyuz-2.1a
  * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 200 s, Vega-C 220 s, Long
- * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 250 s, Vostok-K 156 s. Proton-M and Angara-A5 carry a
- * `fairing.sepAfterIgnition`: Khrunichev drops it ten seconds into third-stage
- * flight. The rest stay on the physical
+ * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 250 s, Vostok-K 156 s; of
+ * HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
+ * (`vostokk`) 156 s. Proton-M and Angara-A5 carry a
+ * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
+ * stage (`p3`) ignites, Angara-A5 nine seconds after its URM-2 (`urm2`)
+ * ignites. The rest stay on the physical
  * free-molecular-heating placard, and the altitude floor applies to both, so a
  * trajectory still deep in the atmosphere at its published time does not shed
  * the fairing there. See `FairingSpec.sepTime` in src/types.ts for why a
@@ -349,7 +352,17 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
     // Low liftoff T/W with the core throttled to 30 %; lofts so that the URM-2 takes over climbing.
-    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
+    // Kick 3.1° (4° until S20 W-L, group (b); 3.5° until W-L's Task 3, "Then"). Group (b) took the parked
+    // D-51 re-baseline's 3.5° (ba4572d) as it was: on WGS-84 with J2 the stack weighed 0.31 % more at
+    // Plesetsk than on the old sphere (9.821 against 9.791 m/s², Somigliana's normal gravity), and the 4°
+    // turn, which sat half a degree under the kick that broke every row up (4.5°), broke leo/25 up at
+    // T+202 s. Then the nozzle law (group (g)) gave the core, held at 30 % beside its strap-ons, less
+    // thrust low in the air, and sso/25 left the strap-ons 12 km lower and 6° flatter and was abandoned
+    // in the air; at 3.1° it flies again, the URM-2 cutting off on an apogee of 221 km (the coast to it
+    // needs 197) with 3,059 m/s left at the target, and the other rows move by 24 m/s or less. The owner's
+    // decision of 2026-12-10 (the launcher's own default guidance adjusted once, as far as needed):
+    // W-L's second and last adjustment, frozen at this value. The six-DOF flies its own 8° kick below.
+    guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
     // As Atlas V: the rigid body cannot hold the angle of attack the point mass
     // pitches over at, and handed the Briz-M a slower, higher arc — 257 m/s short
     // of the point mass at SECO to the sun-synchronous orbit, which stopped
@@ -468,32 +481,27 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['cape', 'vandenberg'], maxQ: 45e3, maxAccel: 49,
     maxQThrottle: { qStart: 25e3, qEnd: 25e3, throttle: 0.7 },
-    // Centaur V has a thrust-to-weight near 0.3, so the booster has to hand over
-    // climbing — but with the audited 481.7 t first stage (B21, in
-    // src/data/parts.ts) the booster now burns 309 s instead of 276 s, and a
-    // 150 km loft on top of that is more than the Centaur can hold:
-    // vulcan/iss/50 flattened and broke up at T+1233 s. Measured over kick 1.5-6 deg x rate 0.3/0.45 x loft 0-250 km x
-    // pitch ceiling 25/35 deg (96 guidance points x 9 fleet rows), 80 km is the
-    // loft that takes every row the vehicle has the delta-v for: leo and iss at
-    // 25 % and 50 %, all three GTO rows, insertion T+999-1182 s. The two 90 %
-    // rows stay lost at every point in that grid, which is why they are still
-    // KNOWN_GUIDANCE_FAILURES rather than a tuning gap.
-    //
-    // `parkingAltitude: 250e3` is the other half, and it is a statement about
-    // the stage rather than a fitted constant. The library default asks every
-    // vehicle for a 200 km parking orbit; Centaur V is a high-energy hydrogen
-    // stage that arrives fast and shallow, and aimed at 200 km it cut off on the
-    // apoapsis with the perigee still at 137-150 km — 50-60 km under the orbit
-    // it had been asked for, on every one of the 96 guidance points swept. Aimed
-    // at 250 km, which is where ULA's own low-orbit insertions sit, it closes
-    // the transfer it was given: measured 238-250 x 497 km. The 9-row matrix is
-    // unchanged by it (leo/iss 25-50 % and all three GTO rows accepted) and the
-    // ascent auto-tuner, which grades a candidate against the orbit the PLAN
-    // asked for, stops reporting every point in its grid as an insertion miss.
     // Centaur V lights at 0.27-0.3 g under a near-rated payload and cannot hold
     // altitude at any attitude, so the core has to hand it a high, climbing
-    // arc: 40° of pitch authority and a 150 km loft. At 30° / 80 km the 90 %
-    // LEO and ISS rows fell back into the air with 3.4-3.6 km/s aboard.
+    // arc: 40° of pitch authority, a 150 km loft and a 3° kick (it was 30° /
+    // 80 km / 1.5°). Before this program and the guidance-law fixes in
+    // docs/PHYSICS.md ("Guidance defects"), the 90 % LEO and ISS rows broke up
+    // with 2.7-2.9 km/s aboard. Now all nine Vulcan rows of the fleet matrix
+    // (leo, iss and gto at 25/50/90 %; sso is outside the Cape's range-safety
+    // window) reach their orbits, and KNOWN_GUIDANCE_FAILURES in
+    // tests/fleet-harness.ts is empty.
+    //
+    // `parkingAltitude: 250e3` plans the insertion at 250 km x the target's
+    // apogee instead of the library's 200 km, because ULA's own low-orbit
+    // insertions sit near 250 km. The ascent does not fly that orbit yet.
+    // Measured at 50553703, on this branch's earlier base (2026-10), before
+    // S20 W-L's flight changes, which move these figures (point mass,
+    // tests/fleet-harness.ts `flyCase`): the
+    // leo and iss rows at 25 % and 50 % cut off at about 136 x 1 010-1 300 km,
+    // leo/90 at 134 x 538 km, iss/90 at 242 x 412 km and the gto rows at
+    // 316-392 x 1 990 km; one or two later burns then reach the target orbit
+    // (LEO and ISS by T+1.1-2.3 h). Bounding the parking orbit in a test is
+    // open work: M-PHYSICS-043 (R4.2).
     guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 40, loftAltitude: 150e3, parkingAltitude: 250e3 },
     notes: 'Methalox first stage with up to six solids; Centaur V is a long-coast hydrogen upper stage.',
   },
@@ -643,7 +651,13 @@ export const VEHICLES: VehicleSpec[] = [
     // cases (the three sun-synchronous rows are ruled out by Tanegashima's
     // azimuth corridor). No loft: the core burn is long enough to place the
     // apogee by itself.
-    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
+    // Pitch ceiling 36° (35° until S20 W-L, Task 3, "Then"): with the kick turned from the plumb line and
+    // ended in its own frame (group (e)) iss/90 reached its cut-off on an apogee 111 km higher with 49 m/s
+    // less, and its stage ran dry bringing it down (29.9 m/s to spare before). With 36° it cuts off on
+    // 579 km with 213 m/s and keeps 86 m/s at the target; the other rows move by 3 m/s or less, leo/90 by
+    // -25 (301 left). The owner's decision of 2026-12-10 (the launcher's own default guidance adjusted
+    // once, as far as needed); frozen at this value. The six-DOF flies it too (no override).
+    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 36, loftAltitude: 0 },
     notes: 'Retired 28 June 2025 after 50 flights. Hydrogen LE-7A core with two SRB-A solids and a restartable LE-5B upper stage; the direct ancestor of H3.',
   },
   {

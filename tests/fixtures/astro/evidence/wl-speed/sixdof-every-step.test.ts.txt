@@ -1,0 +1,40 @@
+/**
+ * Scratch (speed work, never committed): `falcon9/leo/50` in the six-DOF model, flown as the probe flies it
+ * (`flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 })`), its state hashed at EVERY step:
+ * the probe's FingerprintSampler with the sample taken at each step instead of each second (t, r, v and the rigid
+ * state, as flex-golden-harness's missionFingerprint samples them, its attitude loop and linear model left out), then
+ * the telemetry and the event log as the sampler's digest adds them. WL_UNTIL (s) stops the flight early (default:
+ * the whole flight). Writes { until, t, steps, hash, status } to WL_OUT.
+ */
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { allCases, caseKey, flyCase } from './fleet-harness';
+import type { Simulation } from '../src/physics/simulation';
+
+const UNTIL = Number(process.env.WL_UNTIL ?? Infinity);
+const withoutLoop = (key: string, value: unknown) => (key === 'attitudeLoop' || key === 'linearModel' ? undefined : value);
+
+it('six-DOF falcon9/leo/50 hashed at every step', { timeout: 6 * 3_600_000 }, () => {
+  const c = allCases().find((x) => caseKey(x) === (process.env.WL_CASE ?? 'falcon9/leo/50'))!;
+  const h = createHash('sha256');
+  let steps = 0;
+  let last: Simulation | null = null;
+  const STOP = new Error('stop');
+  const t0 = performance.now();
+  try {
+    flyCase(c, 'cubesats', { model: 'sixDof', wind: 'calm', seed: 20260919 }, (sim) => {
+      last = sim;
+      steps++;
+      const s = sim.state;
+      h.update(new Uint8Array(new Float64Array([s.t, s.r.x, s.r.y, s.r.z, s.v.x, s.v.y, s.v.z]).buffer));
+      h.update(JSON.stringify([s.t, s.r, s.v, s.rigid], withoutLoop));
+      if (s.t >= UNTIL) throw STOP;
+    });
+  } catch (e) { if (e !== STOP) throw e; }
+  const sim = last!;
+  h.update(JSON.stringify(sim.telemetry, withoutLoop));
+  h.update(JSON.stringify(sim.events.map((e) => [e.key, e.t])));
+  const out = { until: UNTIL, t: sim.state.t, steps, status: sim.state.status, events: sim.events.length, hash: h.digest('hex'), ms: performance.now() - t0 };
+  writeFileSync(process.env.WL_OUT ?? 'wl-speed-sixdof.json', `${JSON.stringify(out)}\n`);
+});

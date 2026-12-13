@@ -1,0 +1,295 @@
+{
+ "generator": "tests/fixtures/astro/wl/make_pads.py",
+ "libraries": "pyerfa 2.0.1.5 (gd2gc, ellipsoid 1 = WGS84); Python 3.13.18",
+ "note": "the catalogue of src/data/sites.ts: latitude and longitude in degrees (geodetic), altitude in m above the ellipsoid; itrf in m; pad null for the site's own point",
+ "rows": [
+  {
+   "site": "baikonur",
+   "pad": null,
+   "latitude": 45.965,
+   "longitude": 63.305,
+   "altitude": 90.0,
+   "itrf": [
+    1995160.4258514175,
+    3967797.513934135,
+    4562608.970177006
+   ]
+  },
+  {
+   "site": "baikonur",
+   "pad": "site31",
+   "latitude": 45.996,
+   "longitude": 63.564,
+   "altitude": 90.0,
+   "itrf": [
+    1976100.9329417262,
+    3974557.1402674555,
+    4565003.417219898
+   ]
+  },
+  {
+   "site": "baikonur",
+   "pad": "site1",
+   "latitude": 45.92,
+   "longitude": 63.342,
+   "altitude": 90.0,
+   "itrf": [
+    1994210.4526774099,
+    3972297.534789031,
+    4559130.798471717
+   ]
+  },
+  {
+   "site": "plesetsk",
+   "pad": null,
+   "latitude": 62.925,
+   "longitude": 40.578,
+   "altitude": 100.0,
+   "itrf": [
+    2210837.2132195146,
+    1893444.6283275147,
+    5656267.121761567
+   ]
+  },
+  {
+   "site": "vostochny",
+   "pad": null,
+   "latitude": 51.884,
+   "longitude": 128.334,
+   "altitude": 250.0,
+   "itrf": [
+    -2447037.1334070056,
+    3094708.9963706178,
+    4995043.473919849
+   ]
+  },
+  {
+   "site": "cape",
+   "pad": null,
+   "latitude": 28.562,
+   "longitude": -80.577,
+   "altitude": 3.0,
+   "itrf": [
+    917860.3438788649,
+    -5530565.82663786,
+    3031355.1279914374
+   ]
+  },
+  {
+   "site": "cape",
+   "pad": "slc40",
+   "latitude": 28.562,
+   "longitude": -80.577,
+   "altitude": 3.0,
+   "itrf": [
+    917860.3438788649,
+    -5530565.82663786,
+    3031355.1279914374
+   ]
+  },
+  {
+   "site": "cape",
+   "pad": "lc5",
+   "latitude": 28.43944,
+   "longitude": -80.57333,
+   "altitude": 3.0,
+   "itrf": [
+    919276.1538023854,
+    -5536900.910601901,
+    3019418.209231974
+   ]
+  },
+  {
+   "site": "ksc39a",
+   "pad": null,
+   "latitude": 28.60833,
+   "longitude": -80.60444,
+   "altitude": 3.0,
+   "itrf": [
+    914810.4818980274,
+    -5528580.955229476,
+    3035863.9501234507
+   ]
+  },
+  {
+   "site": "vandenberg",
+   "pad": null,
+   "latitude": 34.742,
+   "longitude": -120.573,
+   "altitude": 100.0,
+   "itrf": [
+    -2668747.2081258143,
+    -4517462.314346465,
+    3614441.1962810904
+   ]
+  },
+  {
+   "site": "wallops",
+   "pad": null,
+   "latitude": 37.84,
+   "longitude": -75.47,
+   "altitude": 3.0,
+   "itrf": [
+    1265309.3432075747,
+    -4882041.479438419,
+    3891436.124830436
+   ]
+  },
+  {
+   "site": "starbase",
+   "pad": null,
+   "latitude": 25.997,
+   "longitude": -97.155,
+   "altitude": 5.0,
+   "itrf": [
+    -714500.5619090748,
+    -5691801.81452119,
+    2778765.407466071
+   ]
+  },
+  {
+   "site": "kourou",
+   "pad": null,
+   "latitude": 5.239,
+   "longitude": -52.768,
+   "altitude": 10.0,
+   "itrf": [
+    3843044.7925354135,
+    -5057157.100614092,
+    578508.7862669716
+   ]
+  },
+  {
+   "site": "wenchang",
+   "pad": null,
+   "latitude": 19.614,
+   "longitude": 110.951,
+   "altitude": 10.0,
+   "itrf": [
+    -2149108.4628623845,
+    5612962.028459867,
+    2127497.27906883
+   ]
+  },
+  {
+   "site": "tanegashima",
+   "pad": null,
+   "latitude": 30.4,
+   "longitude": 130.97,
+   "altitude": 10.0,
+   "itrf": [
+    -3610058.6658599987,
+    4157291.727837373,
+    3208702.6746303635
+   ]
+  },
+  {
+   "site": "sriharikota",
+   "pad": null,
+   "latitude": 13.72,
+   "longitude": 80.23,
+   "altitude": 10.0,
+   "itrf": [
+    1051645.442582023,
+    6107441.951872707,
+    1502907.5600702327
+   ]
+  },
+  {
+   "site": "jiuquan",
+   "pad": null,
+   "latitude": 40.958,
+   "longitude": 100.291,
+   "altitude": 1000.0,
+   "itrf": [
+    -861868.6750992554,
+    4746795.274844506,
+    4159557.433109581
+   ]
+  },
+  {
+   "site": "taiyuan",
+   "pad": null,
+   "latitude": 38.849,
+   "longitude": 111.608,
+   "altitude": 1500.0,
+   "itrf": [
+    -1832075.7065727008,
+    4625408.044663016,
+    3980216.650708279
+   ]
+  },
+  {
+   "site": "xichang",
+   "pad": null,
+   "latitude": 28.246,
+   "longitude": 102.027,
+   "altitude": 1825.0,
+   "itrf": [
+    -1171986.9841804595,
+    5501017.185891172,
+    3001412.4059737814
+   ]
+  },
+  {
+   "site": "mahia",
+   "pad": null,
+   "latitude": -39.26,
+   "longitude": 177.865,
+   "altitude": 40.0,
+   "itrf": [
+    -4941709.545214859,
+    184227.1085308672,
+    -4014733.105872363
+   ]
+  },
+  {
+   "site": "yasny",
+   "pad": null,
+   "latitude": 51.0939,
+   "longitude": 59.8422,
+   "altitude": 300.0,
+   "itrf": [
+    2016614.27742171,
+    3470767.7381531745,
+    4940345.485851112
+   ]
+  },
+  {
+   "site": "kapustinyar",
+   "pad": null,
+   "latitude": 48.5667,
+   "longitude": 46.2952,
+   "altitude": 20.0,
+   "itrf": [
+    2921786.5865184,
+    3056962.246093055,
+    4758824.096568273
+   ]
+  },
+  {
+   "site": "svobodny",
+   "pad": null,
+   "latitude": 51.8167,
+   "longitude": 128.3,
+   "altitude": 200.0,
+   "itrf": [
+    -2448830.909128787,
+    3100757.744819189,
+    4990378.459171063
+   ]
+  },
+  {
+   "site": "palmachim",
+   "pad": null,
+   "latitude": 31.8844,
+   "longitude": 34.6803,
+   "altitude": 10.0,
+   "itrf": [
+    4457779.043390411,
+    3084445.4904261394,
+    3349559.2528091343
+   ]
+  }
+ ]
+}

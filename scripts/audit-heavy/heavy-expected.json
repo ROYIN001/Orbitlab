@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "sourceInventorySha256": "74a4a8b1a2ea2f086b1118eac1294ee3a303309e5afc7b9b987cd5148c9c987c",
-  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. No test bodies, tolerances or assertions changed.",
+  "sourceInventorySha256": "a972f52c9110d246df5acbc9abb4d18079ec9e69ac0c290ad0477f00b6d4f668",
+  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged.",
   "files": [
     "tests/heavy/custom-satellite-sixdof.test.ts",
     "tests/heavy/delivered-falcon-wind.test.ts",
@@ -101,7 +101,7 @@
     },
     {
       "file": "tests/heavy/explicit-fleet-1.test.ts",
-      "name": "PEG and IGM (roadmap G01): R-7 family, Proton, Angara, Falcon, Atlas, Vulcan > falconheavy/leo/25 reaches its target on IGM"
+      "name": "PEG and IGM (roadmap G01): R-7 family, Proton, Angara, Falcon, Atlas, Vulcan > falconheavy/leo/25 misses its target on IGM after the alignment timeout"
     },
     {
       "file": "tests/heavy/explicit-fleet-1.test.ts",
@@ -317,7 +317,7 @@
     },
     {
       "file": "tests/heavy/history-sixdof.test.ts",
-      "name": "historical missions as rigid bodies > Vostok-1 reaches its 181 × 327 km orbit"
+      "name": "historical missions as rigid bodies > Vostok-1 reaches the physical target despite a low osculating apogee"
     },
     {
       "file": "tests/heavy/lesson-packs-sixdof.test.ts",
@@ -325,7 +325,7 @@
     },
     {
       "file": "tests/heavy/lesson-packs-sixdof.test.ts",
-      "name": "pack ru-24-05-06, the six-DOF lessons > S2 inertial navigation without GNSS: as set the error passes 1 500 m; the star tracker, or a navigation-grade unit, keeps it inside; MEMS with the star tracker does not"
+      "name": "pack ru-24-05-06, the six-DOF lessons > S2 inertial navigation without GNSS exceeds 1 500 m with the star tracker in the signed pack and passes with the previous pack time"
     },
     {
       "file": "tests/heavy/lesson-packs-sixdof.test.ts",
@@ -361,7 +361,7 @@
     },
     {
       "file": "tests/heavy/mercury-redstone.test.ts",
-      "name": "six-DOF Mercury-Redstone 3 > lobs Freedom 7 to 187 km and brings it down in the Atlantic under its parachutes, as flown"
+      "name": "six-DOF Mercury-Redstone 3 > returns Freedom 7 by parachute but misses its splashdown by more than 25 km"
     },
     {
       "file": "tests/heavy/monte-carlo-falcon9-igm.test.ts",
@@ -1069,7 +1069,7 @@
     },
     {
       "file": "tests/heavy/vostok1-return.test.ts",
-      "name": "six-DOF Vostok-1 > flies Gagarin once round the Earth and brings him and the sphere down by the Volga, as flown"
+      "name": "six-DOF Vostok-1 > returns Gagarin and the sphere with a measured along-track landing miss"
     }
   ]
 }

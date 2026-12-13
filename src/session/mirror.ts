@@ -19,7 +19,7 @@ import type { Simulation } from '../physics/simulation';
 import type { RigidTelemetry } from '../physics/rigid/telemetry';
 import { AttitudeTrack } from '../replay/attitude-track';
 import {
-  applyAttitudeTracks, frameIndexAt, recordingStats, type RecorderStats, type RecordingSource,
+  applyAttitudeTracks, frameIndexAt, recordingStats, shareStageLists, type RecorderStats, type RecordingSource,
 } from '../replay/recorder';
 import { applyFrameToState } from '../replay/simview';
 import { eventPrefix } from '../physics/events';
@@ -83,7 +83,11 @@ export class RecordingMirror implements RecordingSource {
       this.frames.length = n;
     }
     if (this.frames.length > delta.truncate) this.frames.length = delta.truncate;
-    for (const f of delta.frames) this.frames.push(f);
+    for (const f of delta.frames) {
+      // structuredClone preserves sharing within one message only.
+      shareStageLists(f, this.head);
+      this.frames.push(f);
+    }
     this.decimations = delta.decimations;
     for (const sample of delta.attitudes) {
       let track = this.tracks.get(sample.key);
@@ -101,6 +105,8 @@ export class RecordingMirror implements RecordingSource {
     for (const a of delta.actions) shell.actions.push(a);
     shell.mirrorTelemetry(delta.telemetry.samples, delta.telemetry.reset, delta.telemetry.revision);
     if (delta.plan) Object.assign(shell.plan, delta.plan);
+    // the data the worker's flight flies, from the reply to `start` (19.ข): the shell flies none of its own
+    if (delta.dataRecord) shell.dataRecord = delta.dataRecord;
     // T02: the simulation's clock and state, which a point-mass flight keeps up to one step ahead of the picture
     applyFrameToState(shell.state, shell.vehicle, shell.vehicle.stages, delta.state ?? delta.live);
     const x = delta.extras;

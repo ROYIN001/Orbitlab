@@ -1,5 +1,11 @@
-import { MU_EARTH, R_EARTH, J2_EARTH } from './constants';
-import { Vec3, v3, norm } from './vec3';
+/**
+ * Frozen copy (plan S20-WL §6, "Deletions"): src/physics/gravity.ts as it is at the base commit ef375870, which
+ * W-L deletes after its group (c). The tests that use it only as a comparison or a helper import it from here, so
+ * that their assertions stay as they are and still pass once the app's file is gone (precedent:
+ * tests/fixtures/astro/legacy-zonal.ts). Copied unchanged but for the import paths; nothing in src/ imports it.
+ */
+import { MU_EARTH, R_EARTH, J2_EARTH } from '../../../../../src/physics/constants';
+import { Vec3, v3, norm } from '../../../../../src/physics/vec3';
 
 /** Point-mass gravitational acceleration. */
 export function gravity(r: Vec3, mu = MU_EARTH): Vec3 {

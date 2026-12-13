@@ -1,6 +1,6 @@
 /**
  * A spent body between two recorded frames. One coasting out of the air goes
- * the vehicle's way (its Kepler arc while the vehicle coasts), not along the
+ * the vehicle's way (its coast on the field while the vehicle coasts), not along the
  * straight line between its two samples: that line sags v²Δt²/8R under the
  * arc, 115 m half way through a 10 s orbit frame, and a replayed Soyuz-2.1a's
  * Blok I was drawn below the spacecraft, seeming to fall away at 45 m/s. Where
@@ -13,6 +13,8 @@ import { Simulation } from '../src/physics/simulation';
 import { FlightRecorder } from '../src/replay/recorder';
 import { captureFrame, cloneFrame, interpolateFrames, type DebrisFrame, type VisualFrame } from '../src/physics/frame';
 import { propagateKepler } from '../src/physics/orbital';
+import { propagateCoast } from '../src/physics/rigid/orbit-prediction';
+import { flightEarth, TABLE_DATA } from '../src/physics/flight-earth';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
 import { add, dist, dot, lerp, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 import { vehicleById } from '../src/data/vehicles';
@@ -38,6 +40,12 @@ function body(id: number, s: { r: Vec3; v: Vec3 }, extra: Partial<DebrisFrame> =
 
 type State = { r: Vec3; v: Vec3 };
 const kepler = (s: State, dt: number): State => propagateKepler(s.r, s.v, dt);
+/**
+ * The replay's coast (plan S20-WL, the site table's `frame.ts:899` and the interface): `propagateCoast` from the
+ * earlier frame `f`'s state `s`, the field alone, without drag, on an earth of `TABLE_DATA` built from that frame's
+ * own `jd`, `dt` s on (display only, between recorded frames).
+ */
+const coast = (f: VisualFrame, s: State, dt: number): State => propagateCoast(flightEarth(f.jd, TABLE_DATA), { r: s.r, v: s.v }, 0, dt)!;
 
 let pad: VisualFrame | null = null;
 /**
@@ -68,7 +76,7 @@ describe('a spent body between two recorded frames', () => {
     // Blok I, at the instants the replay was measured at (1.4, 21, 58 and 115 m off before), keeps its place beside the spacecraft
     for (const t of [0.03, 0.5, 1.5, 5, 9.5]) {
       const f = interpolateFrames(a, b, T0 + t);
-      const ship = propagateKepler(SHIP.r, SHIP.v, t), blok = propagateKepler(BLOK.r, BLOK.v, t);
+      const ship = coast(a, a, t), blok = coast(a, a.debris[0], t);
       const drawn = sub(f.debris[0].r, f.r), flown = sub(blok.r, ship.r);
       expect(dist(drawn, flown)).toBeLessThan(1);
       expect(dist(f.debris[0].v, blok.v)).toBeLessThan(1e-3);
@@ -95,7 +103,7 @@ describe('a spent body between two recorded frames', () => {
     expect(dist(lerp(a.debris[0].r, b.debris[0].r, 0.5), propagateKepler(low.r, low.v, 5).r)).toBeGreaterThan(100);
     expect(mid.debris[1].r).toEqual(lerp(a.debris[1].r, b.debris[1].r, 0.5));
     // while the vehicle itself is on its arc
-    expect(dist(mid.r, propagateKepler(SHIP.r, SHIP.v, 5).r)).toBeLessThan(1e-6);
+    expect(dist(mid.r, coast(a, a, 5).r)).toBeLessThan(1e-6);
   });
 
   it('is a pure function of the two frames', () => {
@@ -125,7 +133,7 @@ describe('a spent body between two recorded frames', () => {
       expect(b.t - a.t).toBeGreaterThan(5);
       const f = interpolateFrames(a, b, sep + t);
       const at = a.debris.find((d) => d.id === blok!.id)!, drawn = f.debris.find((d) => d.id === blok!.id)!;
-      const ship = propagateKepler(a.r, a.v, sep + t - a.t), flown = propagateKepler(at.r, at.v, sep + t - a.t);
+      const ship = coast(a, a, sep + t - a.t), flown = coast(a, at, sep + t - a.t);
       // before: 1.38, 21.9, 58.7 and 115.4 m below its place
       expect(dist(sub(drawn.r, f.r), sub(flown.r, ship.r))).toBeLessThan(1);
     }
@@ -209,7 +217,7 @@ describe('a spent body falling through the air between two recorded frames', () 
     // what is left is how far along the path it has come (in the drag pulse 1.1 km, under two seconds of its flight)
     expect(dist(mid.r, was.r)).toBeLessThan(place);
     // the vehicle keeps its own arc
-    expect(dist(interpolateFrames(a, b, T0 + span / 2).r, propagateKepler(SHIP.r, SHIP.v, span / 2).r)).toBeLessThan(1e-6);
+    expect(dist(interpolateFrames(a, b, T0 + span / 2).r, coast(a, a, span / 2).r)).toBeLessThan(1e-6);
   });
 
   it('follows a booster through its drag pulse without running past either sample, and meets both', () => {
@@ -269,7 +277,7 @@ describe('a spent body falling through the air between two recorded frames', () 
     let n = 0, drawn = 0, line = 0;
     for (let i = 0; i + 1 < steps.length; i++) {
       if (steps[i + 1].t - steps[i].t > 60) continue;
-      for (const p of refly(steps[i], steps[i + 1])) {
+      for (const p of refly(sim.earth, steps[i], steps[i + 1])) {
         const k = frames.findIndex((f) => f.t > p.t) - 1, a = frames[k], b = frames[k + 1];
         const da = a?.debris.find((d) => d.id === id), db = b?.debris.find((d) => d.id === id);
         if (!da?.alive || !db?.alive || p.t <= a.t || Math.min(norm(da.r), norm(db.r)) - R_EARTH > 140e3) continue;
@@ -523,7 +531,7 @@ describe('a body in the air between two frames far apart', () => {
     expect(dist(mid.r, was.r)).toBeLessThan(30e3);
     expect(dist(lerp(a.debris[0].r, b.debris[0].r, 0.5), was.r)).toBeGreaterThan(900e3);
     // and the vehicle keeps its own arc
-    expect(dist(interpolateFrames(a, b, T0 + 450).r, propagateKepler(SHIP.r, SHIP.v, 450).r)).toBeLessThan(1e-3);
+    expect(dist(interpolateFrames(a, b, T0 + 450).r, coast(a, a, 450).r)).toBeLessThan(1e-3);
     // Just under the bound, still the cubic, which is closer: over 3,900 s, three quarters of the circle, it is
     // 5,601 km from its place half way, the line 11,058 km.
     const [c, d] = pair([{ id: 1, s: low }], 3900);

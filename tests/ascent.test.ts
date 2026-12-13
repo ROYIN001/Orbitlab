@@ -104,7 +104,8 @@ describe('ascent to parking orbit', () => {
     const tuned = autotune(cfg);
     expect(tuned.best, JSON.stringify(tuned.results)).not.toBeNull();
     expect(tuned.best!.success).toBe(true);
-  }, 30000);
+    // 21 s on an idle machine, 17 to 40 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
+  }, 120_000);
 
   it('Electron from Mahia with 200 kg to SSO reaches orbit', () => {
     const cfg = mk({ vehicleId: 'electron', satelliteId: 'cubesats', siteId: 'mahia', orbit: orbitById('sso'), payloadMassOverride: 200 });

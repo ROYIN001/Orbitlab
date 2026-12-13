@@ -1,4 +1,10 @@
 /**
+ * Frozen copy (plan S20-WL §6, "Deletions"): src/physics/ephemeris-series.ts as it is at the base commit ef375870,
+ * which W-L deletes after its groups (h) and (j). The tests that use it only as a comparison or a helper import it
+ * from here, so that their assertions stay as they are and still pass once the app's file is gone (precedent:
+ * tests/fixtures/astro/legacy-zonal.ts). Copied unchanged (it imports nothing); nothing in src/ imports it. The
+ * original's own header follows.
+ *
  * Where the Sun and the Moon are, roughly: for the lifetime propagator's
  * third-body pull and sunlight pressure (roadmap P07, re-exported by
  * `propagator/ephemeris.ts`), and for the Moon's drawing outside the week

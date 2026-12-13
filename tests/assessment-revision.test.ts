@@ -4,9 +4,9 @@
  * - What decides a score is pinned per revision (PINNED, a hash of `grading`): a change to it fails here
  *   until the revision goes up and the changed questions are kept in the bank's history. The hash is
  *   the same for the bank the test shipped with (#22, b74679e) and after every change since (#23, #41,
- *   #63, #135): every test stored so far is revision 1.
+ *   #63, #135) until W-L changed the two numeric readings from the Falcon 9 charts.
  * - A test is read with or without a revision; one from a newer build is left out and left as it is.
- * - Every test ever stored reads as revision 1 and keeps the score it had: the audit's results file,
+ * - Tests stored before W-L still use revision 1 and keep the scores they had. The audit’s results file,
  *   exported on 2026-09-29, still scores as its frozen summary says.
  * - Storage, the project archive and the results file keep a test's revision as it was.
  */
@@ -53,6 +53,7 @@ const sha256 = async (text: string): Promise<string> =>
 /** Each revision's `grading` hash; never change an earlier one. */
 const PINNED: Readonly<Record<number, string>> = {
   1: '989000665e7d458dd431ac0e814a40445f3036802199e63d3f9080e6b1014d52',
+  2: 'ac8a8a29caf3d5c8ab0895b486426e766701f62c7fb1dc3ad3363d9a6efd0773',
 };
 
 const finishedTest = (over: Partial<AssessmentAttempt> = {}): AssessmentAttempt => ({
@@ -69,6 +70,28 @@ describe('the bank revision', () => {
       // were in BANK_HISTORY, and pin the new revision's hash; never change an earlier one.
       expect(await sha256(now), `revision ${r} grades as:\n${now}`).toBe(PINNED[r]);
     }
+  });
+
+  it('scores chart readings against the recorded flight at the time of the test', () => {
+    const score = (revision: number | undefined, maxQ: number, meco: number) => {
+      const attempt = finishedTest({
+        ...(revision === undefined ? {} : { revision }),
+        questions: [{ id: 'r-read-maxq' }, { id: 'r-read-meco' }],
+        answers: [{ id: 'r-read-maxq', value: maxQ }, { id: 'r-read-meco', value: meco }],
+      });
+      return latestResult(withTests(attempt), allLessons())!.result;
+    };
+    // These pairs fall between the old and new edges of the unchanged 8 % and 4 % bands.
+    for (const revision of [undefined, 1]) {
+      const original = score(revision, 24, 163.35);
+      expect(original.questions.map((q) => q.expected)).toEqual([22.36, 157.1]);
+      expect(original.percent).toBe(100);
+      expect(score(revision, 20.5, 150.8).percent).toBe(0);
+    }
+    const current = score(2, 20.5, 150.8);
+    expect(current.questions.map((q) => q.expected)).toEqual([22.15, 157]);
+    expect(current.percent).toBe(100);
+    expect(score(2, 24, 163.35).percent).toBe(0);
   });
 
   it('is today\'s bank at the current revision', () => {
@@ -112,7 +135,7 @@ describe('a test\'s revision', () => {
   });
 });
 
-describe('every test stored so far reads as revision 1 and keeps its score', () => {
+describe('tests stored before W-L still read as revision 1 and keep their scores', () => {
   it('the audit\'s results file (2026-09-29) scores as its frozen summary says', async () => {
     const file = JSON.parse(AUDIT) as ResultsFile & { summary: { kind: string; percent: number; areas: unknown[] } };
     expect(await verifyResults(file)).toBe(true);
@@ -136,7 +159,7 @@ describe('every test stored so far reads as revision 1 and keeps its score', () 
 });
 
 describe('a test\'s revision is kept as it was', () => {
-  const tests = [finishedTest(), finishedTest({ revision: 1 }), finishedTest({ revision: BANK_REVISION + 1 })];
+  const tests = [finishedTest(), finishedTest({ revision: 1 }), finishedTest({ revision: 2 }), finishedTest({ revision: BANK_REVISION + 1 })];
 
   it('in storage: read and saved again, byte for byte, with no recovery copy', () => {
     const raw = JSON.stringify(withTests(...tests));
@@ -165,6 +188,6 @@ describe('a test\'s revision is kept as it was', () => {
     const file = await resultsFile(withTests(...tests), new Date('2026-10-04T00:00:00.000Z'));
     const read = JSON.parse(JSON.stringify(file)) as ResultsFile;
     expect(await verifyResults(read)).toBe(true);
-    expect(read.progress.assessments.map((a) => a.revision)).toEqual([undefined, 1, BANK_REVISION + 1]);
+    expect(read.progress.assessments.map((a) => a.revision)).toEqual([undefined, 1, 2, BANK_REVISION + 1]);
   });
 });

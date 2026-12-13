@@ -74,8 +74,8 @@ export function aidingFor(nav: NavigationConfig): AidingSpec {
   };
 }
 
-/** What the vehicle's runtime flies, or undefined for no navigation (the truth, as before). */
-export function resolveNavigation(nav: NavigationConfig | undefined, dynamicsSeed: number): NavigationOptions | undefined {
+/** What the vehicle's runtime flies, or undefined for no navigation (the truth, as before); the runtime gives it its `earth`. */
+export function resolveNavigation(nav: NavigationConfig | undefined, dynamicsSeed: number): Omit<NavigationOptions, 'earth'> | undefined {
   if (!nav) return undefined;
   return { imu: imuFor(nav), aiding: aidingFor(nav), seed: nav.seed ?? ((dynamicsSeed ^ 0x6e617631) >>> 0) };
 }

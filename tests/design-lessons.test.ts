@@ -189,7 +189,7 @@ const PAIRS: ReadonlyArray<{ m: DesignMeasureId; bound: Partial<Record<'min' | '
   { m: 'sat.mass', bound: { max: 11 }, pass: napa, fail: at(napa, 'bus.dryMass', 12), why: 'a 12 kg bus is heavier than 11 kg' },
   { m: 'sat.eclipseMax', bound: { max: 30 }, pass: at(napa, 'orbit.ltan', 6), fail: napa,
     why: 'a dawn–dusk plane rides the terminator; NAPA-2\'s 22:30 node crosses the shadow for some 35 min' },
-  { m: 'sat.powerMargin', bound: { min: 10 }, pass: at(napa, 'power.arrayArea', 0.08), fail: napa, why: 'NAPA-2 has +6.8 %; 0.08 m² of cells gives some +26 %' },
+  { m: 'sat.powerMargin', bound: { min: 10 }, pass: at(napa, 'power.arrayArea', 0.08), fail: napa, why: '0.08 m² of cells brings NAPA-2 above 10 %' },
   { m: 'sat.batteryDod', bound: { max: 20 }, pass: napa, fail: at(napa, 'power.batteryWh', 20), why: 'half the battery is drained twice as deep: 13 % → 26 %' },
   { m: 'sat.dvMargin', bound: { min: 0 }, pass: theos, fail: at(theos, 'propulsion.propellant', 1), why: 'THEOS-2\'s tanks hold its budget; 1 kg of hydrazine does not' },
   { m: 'sat.linkMargin', bound: { min: 3 }, pass: napa, fail: at(napa, 'comms.txPowerW', 0.1), why: 'a tenth of the power is 10 dB less: 8.4 → −1.6 dB' },
@@ -199,7 +199,7 @@ const PAIRS: ReadonlyArray<{ m: DesignMeasureId; bound: Partial<Record<'min' | '
   // changed after the first two runs, premise and bound (a construction, not a validation): a 5 cm lens's 235 km
   // swath waits 10 days at Bangkok by day, and a 1 cm lens's 1 241 km one sees it daily but for a 6-day hole a week
   { m: 'sat.revisitMax', bound: { max: 7 }, pass: at(napa, 'payload.focalLength', 0.01), fail: napa, req: BANGKOK,
-    why: 'a 1 cm lens\'s 1 241 km swath sees Bangkok by day at least once a week; NAPA-2\'s 20 km swath not once in 30 days' },
+    why: 'the 1 241 km swath sees Bangkok by day each week while NAPA-2\'s 20 km swath leaves a gap of nearly 29 days' },
   { m: 'sat.lifetime', bound: { min: 5 }, pass: napa, fail: at(at(napa, 'orbit.perigee', 400e3), 'orbit.apogee', 420e3), why: 'NAPA-2 lasts some 7.3 years from 520 × 540 km; from 400 × 420 km about one' },
   { m: 'sat.wheelMargin', bound: { min: 1 }, pass: napa, fail: at(napa, 'adcs.wheelH', 1e-5), why: 'a wheel of 10 µN·m·s holds less than the torques build up' },
   { m: 'sat.disposal25y', bound: { min: 1 }, pass: napa, fail: at(at(napa, 'orbit.perigee', 800e3), 'orbit.apogee', 800e3), why: 'down in some 7 years from 530 km; still up after 28 from 800 km' },
@@ -250,10 +250,13 @@ describe('grading a design (gradeDesign)', () => {
 describe('a figure shown beside its bound (the strip)', () => {
   it('is shown to as many decimals as keep it on the side of the bound it was graded on', () => {
     const min10 = { id: 'c1', kind: 'design' as const, measure: 'sat.powerMargin' as const, min: 10 };
-    // NAPA-2 with 0.07 m² of cells: 9.957 %, a fail, never shown as "10 %"
-    const margin = designValuesNow(at(napa, 'power.arrayArea', 0.07), { date: DATE, level: 'moderate', measures: [] }, lifetimeNow).values['sat.powerMargin']!;
     const l = lesson([min10]);
-    expect(gradeDesign(l, keyFor(l, at(napa, 'power.arrayArea', 0.07))).verdict).toBe('fail');
+    // The W-L eclipse puts 0.07 m² over the threshold. Exercise the display just below 10 % too.
+    expect(gradeDesign(l, keyFor(l, at(napa, 'power.arrayArea', 0.07))).verdict).toBe('pass');
+    const required = designFigures(napa, JD, { level: 'moderate' }).power.areaNeeded.value;
+    const near = at(napa, 'power.arrayArea', required * 1.0996);
+    const margin = designValuesNow(near, { date: DATE, level: 'moderate', measures: [] }, lifetimeNow).values['sat.powerMargin']!;
+    expect(gradeDesign(l, keyFor(l, near)).verdict).toBe('fail');
     expect(boundDigits(min10, margin)).toBe(2);
     expect(designValueText('sat.powerMargin', margin, { digits: boundDigits(min10, margin) })).toBe('9.96\u00a0%');
     // far from the bound, the measure's own decimals
@@ -267,8 +270,9 @@ describe('a figure shown beside its bound (the strip)', () => {
 describe('a figure that does not apply, in words (the strip)', () => {
   it('says why: no camera, the place not seen in the window, not a low orbit', () => {
     const l = lesson([{ id: 'c1', kind: 'design', measure: 'sat.revisitMax', max: 7 }, { id: 'c2', kind: 'design', measure: 'sat.gsd', max: 5 }], { requirements: BANGKOK });
-    // NAPA-2's 20 km swath does not see Bangkok by day once in the 30 days (PAIRS above)
-    const unseen = keyFor(l, napa);
+    // NAPA-2 now sees Bangkok. A tenfold narrower swath still misses it for the full window.
+    expect(keyFor(l, napa).values['sat.revisitMax']).toBeCloseTo(28.844, 3);
+    const unseen = keyFor(l, at(napa, 'payload.focalLength', 5.8));
     expect(unseen.values['sat.revisitMax']).toBeNull();
     expect(notApplicableText('sat.revisitMax', unseen)).toBe('not seen once in 30 days');
     const blind = keyFor(l, withCamera(napa, false));

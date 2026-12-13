@@ -383,9 +383,12 @@ first stage's drone-ship reserve sized for its return, found on Demo-2 — done;
 kept out of the fleet matrix and held to their own flights, and Vostok 1 flown on from its orbit to
 Gagarin on the ground — the TDU-1's retro-fire at its flown time, the instrument module broken up on its
 own, the sphere and Gagarin each down on their own parachutes in the wind measured that morning, the
-sphere within a kilometre of its place in six-DOF, the app's model, and within about 4 km in point-mass as the app steps it ([PHYSICS.md §13.6](PHYSICS.md)) — done; (5) Mercury-Redstone 3 from LC-5,
-the Mercury capsule flown home on its own after a suborbital cut-off (retros, drogue, main,
-splashdown), within 11–16 km of Freedom 7's splashdown in both models, flown from LC-5 itself — done; (6) Apollo 11 on
+sphere 15.590 km from its reported landing in W-L six-DOF, outside the 15 km limit.
+The point-mass return remains within the limit ([PHYSICS.md §13.6](PHYSICS.md)).
+The separate point-mass Sputnik-1 lesson records a miss against the historical target.
+(5) Mercury-Redstone 3 from LC-5 returns under its parachutes. Its splashdown misses the
+25 km limit in both models (32.919 km in the point mass and 28.367 km in six-DOF).
+(6) Apollo 11 on
 Saturn V, the whole mission to the Moon and back, in seven steps: (6a) the Saturn V to the parking
 orbit, with planned engine shutdowns, the mixture shift and the jettisons, LC-39A as in 1969 — done;
 (6b) the S-IVB's restart for the Moon onto the flown conic and the transposition, docking and the
