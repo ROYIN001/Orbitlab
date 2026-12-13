@@ -5121,7 +5121,10 @@ After correction the original limits pass on both datasets. See [PR #304](https:
   157.1 s. The W-L chart reads 22.15 kPa and 157 s. Tolerances stay at 8% and
   4% respectively. The old scoring fingerprint and the original audit sample
   remain checks on revision 1.
-- Lesson 15.2 (S2) retains the 1,500 m navigation limit through third-stage cut-off.
+- Lesson 15.2 (S2) retains the 1,500 m peak position error limit through third-stage cut-off.
+  The [S2 supplement](development/reports/W-L-rerecord.md#s2) records a 1,408.12 m pass at the
+  previous pack time and a 1,557.64 m miss at the signed time for the same answer.
+  The alternate worked example still passes at 363.75 m. The October results above refer to an earlier model.
 - The 1,650 kg Vega-C reference flight lights AVUM+ at T+339.24 s, with the next ignition
   at about T+3,023 s. The later burn was previously described as the first.
 - For Electron's 150 kg “No Time Toulouse” mission the point-mass fairing event at
