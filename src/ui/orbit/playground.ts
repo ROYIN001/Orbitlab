@@ -227,7 +227,7 @@ export class OrbitPlayground {
 
   /** Show the playground at a level, and run its clock. */
   show(level: AppLevel): void {
-    if (level !== 'engineer') this.sky.closeFrames();
+    if (level !== 'engineer') this.sky.closeTool();
     const entering = !this.visible || level !== this.level;
     if (level === 'watch' && (entering || this.level !== 'watch')) this.applyTourStep();
     if (level !== 'engineer' && this.view === 'porkchop') this.view = '3d';
@@ -247,14 +247,14 @@ export class OrbitPlayground {
 
   /** Off screen: the clock stops, nothing is drawn. */
   hide(): void {
-    this.sky.closeFrames();
+    this.sky.closeTool();
     this.visible = false;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
 
   applyLanguage(): void {
-    this.sky.closeFrames();
+    this.sky.closeTool();
     this.render();
   }
 
@@ -286,7 +286,7 @@ export class OrbitPlayground {
   }
 
   private leaveSky(): void {
-    this.sky.closeFrames();
+    this.sky.closeTool();
     this.mode = 'orbit';
     this.warp = this.orbitWarp;
     this.orbitView?.setPoints(null);

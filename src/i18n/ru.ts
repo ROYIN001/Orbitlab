@@ -1595,6 +1595,7 @@ export const ru: Record<string, string> = /* @__PURE__ */ (() => ({
   'sky.f.bstar': 'Баллистический коэффициент B*',
   'sky.f.elnum': 'Номер набора элементов',
   'sky.f.revnum': 'Виток на эпоху',
+  'sky.numerical.title': 'Сравнение прогнозов орбиты',
   'sky.frames.title': 'Системы отсчёта и время',
   'sky.frames.busy': 'Пересчёт координат и времени…',
   'sky.frames.failed': 'Не удалось пересчитать координаты и время.',

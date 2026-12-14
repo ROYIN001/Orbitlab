@@ -1596,6 +1596,7 @@ export const th: Record<string, string> = /* @__PURE__ */ (() => ({
   'sky.f.bstar': 'ค่าแรงต้าน B*',
   'sky.f.elnum': 'หมายเลขชุดค่า',
   'sky.f.revnum': 'รอบที่ ณ เวลาอ้างอิง',
+  'sky.numerical.title': 'เปรียบเทียบการคำนวณวงโคจร',
   'sky.frames.title': 'กรอบอ้างอิงและเวลา',
   'sky.frames.busy': 'กำลังแปลงพิกัดและเวลา…',
   'sky.frames.failed': 'แปลงพิกัดและเวลาไม่ได้',

@@ -1619,6 +1619,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'sky.f.bstar': 'Drag term B*',
   'sky.f.elnum': 'Element set number',
   'sky.f.revnum': 'Revolution at epoch',
+  'sky.numerical.title': 'Compare orbit predictions',
   'sky.frames.title': 'Reference frames and time',
   'sky.frames.busy': 'Converting coordinates and time…',
   'sky.frames.failed': 'Unable to convert coordinates and time.',

@@ -70,13 +70,14 @@ import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } f
 
 // The browser remembers even an import that has stalled. Give each attempt
 // its own module URL until a live dialog has accepted a successful load.
-type FramePanel = typeof import('./oe2/panel');
-let loadedPanel: FramePanel | undefined;
-let attempts = 0;
-async function loadFrames(): Promise<FramePanel> {
-  if (loadedPanel) return loadedPanel;
-  const url = String(new URL('./oe2/panel.ts', import.meta.url));
-  const address = attempts++ ? url + '?retry=' + attempts : url;
+type Tool = 'oe1' | 'oe2';
+type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel');
+const loaded: Partial<Record<Tool, ToolPanel>> = {};
+const attempts = { oe1: 0, oe2: 0 };
+async function loadPanel(tool: Tool): Promise<ToolPanel> {
+  if (loaded[tool]) return loaded[tool];
+  const url = String(tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
+  const address = attempts[tool]++ ? url + '?retry=' + attempts[tool] : url;
   return import(/* @vite-ignore */ address);
 }
 
@@ -232,7 +233,7 @@ export class RealSky {
       async (set) => {
         const orientation = await eop;
         if (!this.loads.isLatest(token)) return;
-        this.closeFrames();
+        this.closeTool();
         setEarthOrientation(orientation);
         this.status = { state: 'ready', set }; this.bySource.clear(); this.stale = true; this.lastGood = null; this.host.refresh(); settled();
       },
@@ -319,7 +320,7 @@ export class RealSky {
    * to (A14). The results found stay, marked stale once the new data differ.
    */
   reset(): void {
-    this.closeFrames();
+    this.closeTool();
     this.loads.next();
     this.status = { state: 'idle' };
     this.bySource.clear();
@@ -363,7 +364,7 @@ export class RealSky {
   }
 
   private select(key: string | null): void {
-    this.closeFrames();
+    this.closeTool();
     this.selectedKey = key;
     this.lastGood = null;
     for (const b of this.list?.querySelectorAll<HTMLButtonElement>('button[data-key]') ?? []) b.setAttribute('aria-pressed', String(b.dataset.key === key));
@@ -374,7 +375,7 @@ export class RealSky {
   private list: HTMLElement | null = null;
 
   private setSource(source: SkySourceId): void {
-    this.closeFrames();
+    this.closeTool();
     this.source = source;
     this.query = '';
     const first = this.objects()[0];
@@ -643,20 +644,19 @@ export class RealSky {
   // The facts subtree is rebuilt while the Sky clock runs. Keep the dialog outside it.
   private viewer?: { dialog: HTMLDialogElement; cancel: AbortController };
   private skyTitle?: HTMLElement;
-  private framesButton?: HTMLButtonElement;
+  private toolButtons: Partial<Record<Tool, HTMLButtonElement>> = {};
 
-  closeFrames(): void {
+  closeTool(): void {
     this.viewer?.cancel.abort();
     this.viewer?.dialog.close();
   }
 
-  private showFrames(o: SkyObject): void {
-    this.closeFrames();
-    const dialog = el('dialog', 'dialog oe2');
+  private showTool(o: SkyObject, tool: Tool, title: string): void {
+    this.closeTool();
+    const dialog = el('dialog', 'dialog ' + tool);
     const modal = new Modal(dialog);
     const cancel = new AbortController();
     this.viewer = { dialog, cancel };
-    const title = t('sky.frames.title');
     dialog.setAttribute('aria-label', title);
     document.body.append(dialog);
     modal.open();
@@ -670,7 +670,7 @@ export class RealSky {
         : bundled ? t('data.from.snapshot') : [this.dataset?.source.name, tag.fetched || tag.asOf].join(' ');
       const epoch = dateOf(o.el.jdEpoch + o.el.jdEpochFrac).toISOString();
       return {
-        jd, name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',
+        jd, elements: o.el, table: earthOrientation(), name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',
         source: origin + ' · ' + t('sky.f.epoch') + ' ' + epoch,
         age: age < 0 ? t('sky.ageBefore', { age: span(-age) }) : span(age),
         teme: state.error ? null : { r: state.r, v: state.v },
@@ -688,23 +688,23 @@ export class RealSky {
       dialog.remove();
       if (this.viewer?.dialog === dialog) {
         this.viewer = undefined;
-        (this.framesButton?.isConnected ? this.framesButton : this.skyTitle)?.focus();
+        (this.toolButtons[tool]?.isConnected ? this.toolButtons[tool] : this.skyTitle)?.focus();
       }
     }, { once: true });
     const load = async () => {
       if (status.contains(document.activeElement)) dialog.querySelector('button')?.focus();
-      status.textContent = t('sky.frames.busy');
+      status.textContent = t(tool === 'oe1' ? 'data.loading' : 'sky.frames.busy');
       try {
         const panel = await Promise.race([
-          loadFrames(),
+          loadPanel(tool),
           new Promise<never>((_, reject) => { timer = setTimeout(reject, 30_000); }),
         ]);
         if (dialog.open && !cancel.signal.aborted) {
           panel.mount(body, first, capture, cancel.signal, { t, getLang, el, button });
-          loadedPanel = panel;
+          loaded[tool] = panel;
         }
       } catch {
-        if (dialog.open) status.replaceChildren(t('sky.frames.failed') + ' ', button('watch-btn', t('sky.retry'), load));
+        if (dialog.open) status.replaceChildren((tool === 'oe1' ? t('data.failed', { reason: title }) : t('sky.frames.failed')) + ' ', button('watch-btn', t('sky.retry'), load));
       } finally { clearTimeout(timer); }
     };
     void load();
@@ -767,9 +767,13 @@ export class RealSky {
     }
     box.append(dl);
     if (engineer) {
-      this.framesButton = button('watch-btn pg-frames', t('sky.frames.title'), () => this.showFrames(o));
-      this.framesButton.setAttribute('aria-haspopup', 'dialog');
-      box.append(this.framesButton);
+      for (const tool of ['oe2', 'oe1'] as const) {
+        const label = t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
+        const open = button('watch-btn ' + (tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
+        open.setAttribute('aria-haspopup', 'dialog');
+        this.toolButtons[tool] = open;
+        box.append(open);
+      }
     }
     box.append(this.uncertaintyBlock(o));
     if (now.error === 0) box.append(this.approachesBlock(o));
@@ -1559,7 +1563,7 @@ export class RealSky {
 
   /** The Watch tour (src/orbit/sky-tour.ts): a group on screen and, in it, a satellite by its catalogue number. */
   showForTour(source: SkySourceId, satnum?: number): void {
-    this.closeFrames();
+    this.closeTool();
     this.load();
     this.source = source;
     this.query = '';

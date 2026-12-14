@@ -35,3 +35,9 @@ test('unsupported precision, missing days and a new module format leave the orig
     assert.equal(packEop(codeOf({ ...table, [key]: table[key].slice(1) })), undefined);
   }
 });
+
+test('unsafe second differences keep the ordinary JSON even when both daily deltas fit', () => {
+  const dut1 = [...table.dut1];
+  dut1.splice(0, 3, 0, 500000000000, 0);
+  assert.equal(packEop(codeOf({ ...table, dut1 })), undefined);
+});
