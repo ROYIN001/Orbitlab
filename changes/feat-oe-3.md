@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 3B, OE-3 | In review | Orbit files in Thai, English and Russian. Includes per-segment KVN import in memory, OEM and OPM from OE-1 and CSV with inputs and sources. | [OE-3 checks](reports/3B-OE3.md) |
+| S20 3B, OE-3 | Merged, waiting for publish (PR #319, CI run 49254584099 on 9b02fb09, see report for retry) | Orbit files in Thai, English and Russian. Includes per-segment KVN import in memory, OEM and OPM from OE-1 and CSV with inputs and sources. | [OE-3 checks](reports/3B-OE3.md) |

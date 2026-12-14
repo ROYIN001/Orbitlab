@@ -71,13 +71,13 @@ both exports refer to the same table and compares every number using
 
 | Decimal kB, committed snapshots | Base | OE-3 | Ceiling |
 |---|---:|---:|---:|
-| Initial including HTML | 3,907.1 | 3,894.0 | |
+| Initial including HTML | 3,907.1 | 3,894.1 | |
 | Initial gzip | 1,206.6 | 1,206.6 | |
-| Initial Brotli | 997.3 | 997.1 | |
+| Initial Brotli | 997.3 | 997.0 | |
 | Orbit tools worker | 4.431 | 3.401 | 5 |
-| Other chunks | 2,371.0 | 2,397.6 | 2,410 |
-| Precached code | 11,326.9 | 11,354.1 | 11,362 |
-| Entire precache | 12,445.7 | 12,472.9 | 12,706 |
+| Other chunks | 2,371.0 | 2,398.0 | 2,410 |
+| Precached code | 11,326.9 | 11,354.7 | 11,362 |
+| Entire precache | 12,445.7 | 12,473.5 | 12,706 |
 
 ## Reproducing the checks
 
@@ -90,3 +90,69 @@ The file journey compares all 361 samples in a downloaded OEM to its
 reimported CSV, checks OPM selection, rejects a bad file, clears the
 download and tests private data consent. The Russian run opens the panel
 offline under service worker control at 320 px.
+
+## PR #319
+
+### Independent review
+
+Both independent reviewers accepted D-25. On `0c0035b6` one reviewer
+reproduced an incorrect date on a bundled ISS group in a partially online
+catalogue. The online date only describes groups obtained online.
+`9b02fb09` retains the bundled date separately and includes the fallback
+groups and date in freshness checks. Both reviewers passed that revision
+subject to automated verification. The second review reproduced export
+from an older snapshot, screening across both sources and invalidation on
+a change of snapshot.
+
+The scientific checks included all 6,054 states across the three models
+for THEOS-2 and THAICOM 8 over seven days and six OPM exports. The build
+review checked 153 checksums, 17 dependencies in the service worker cache,
+compiled worker imports and all 9,591 Earth orientation samples. The worker
+entry was 3,401 bytes. The budgets above are from the stamped build.
+
+### Local evidence on 9b02fb09
+
+- The 23 targeted test files passed all 241 cases. One overflight case
+  ran for 5,195 ms alongside a browser run and exceeded 5 s. A separate
+  run of all 23 files passed with the same timeout. The verification and
+  browser shard tests passed 142 cases.
+- Every raw and resolved dictionary dump matched the base byte for byte,
+  with 5,205 entries per language. The first implementation put the new
+  button title in the shared dictionary and exceeded the Russian chunk
+  budget by 28 bytes. The shipped label lives in Sky.
+- All three browser journeys passed together in 166.4 s. The file journey
+  includes a two-object local catalogue, both group and screening CSVs,
+  and a fresh consent choice for each report. A previous run caught a
+  duplicate selector for the OE-1 time refresh button. The new button
+  uses its own class and the existing journey is unchanged.
+- The [T-1 comparison with W-L data](../../../tests/browser/t1/README.md#after-w-l-with-committed-data-oe-2)
+  matched all 12 workers, including the two recheck inputs
+  `cc2b9830f247` and `4d626af5eff2`. Cancellation, precaching and failed
+  loads matched. Monte Carlo took 112.1 s on the base and 107.2 s on
+  OE-3 with the unchanged 120 s limit.
+- Three cold loads per build reached ready without console errors. The
+  base took 7.01–7.91 s with 55 requests and OE-3 took 6.78–6.83 s with
+  57 requests on this machine. These runs do not establish device performance.
+
+### D-64
+
+The source hash changed from
+`3d2854898f2394669e60bd40e8d63f539b837782869b109e4a808d0c74290071`
+to `9365853ffe01e98fb7149fd29a677659977ff5ee60defddd130a6969bbb232b7`.
+The exchange code and ODM dependencies now run in the shared worker.
+[Combined Heavy and Fleet run](https://github.com/ROYIN001/Orbitlab/actions/runs/49254711891)
+targets `9b02fb09`. Reuse requires an identical source hash.
+
+### CI timing
+
+[First CI run](https://github.com/ROYIN001/Orbitlab/actions/runs/49254584099)
+on `9b02fb09` recorded two timeouts in
+[`d06-satellite-verdict.test.ts`](../../../tests/d06-satellite-verdict.test.ts).
+The two Launch checks took 5,389 and 64,955 ms against limits of 5,000 and
+60,000 ms. The same file passed all three cases on a local run with one
+Vitest worker. Those two cases took 3,487 and 46,454 ms. The tests and
+timeouts are unchanged. The final head requires a full CI run.
+The first run included all 11,540 unit cases and 28 browser journeys.
+All 28 journeys passed. Only the two timeouts above failed.
+The fragment names the run before the documentation update, as specified
+in [the fragment instructions](../../../changes/README.md).
