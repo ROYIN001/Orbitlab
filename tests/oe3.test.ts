@@ -6,6 +6,7 @@ import { isoOf } from '../src/astro/tools/calendar';
 import { readElementFile } from '../src/orbit/omm';
 import { skyObjects } from '../src/orbit/real-sky';
 import { overflights } from '../src/orbit/overflights';
+import { screenPair } from '../src/orbit/screening';
 import { findPasses } from '../src/orbit/passes';
 import { labels } from '../src/ui/orbit/oe3/text';
 import iss from './fixtures/gp/iss.json?raw';
@@ -91,6 +92,30 @@ describe('OE-3 exchange', () => {
     expect(g.body).not.toContain(digest);
     expect(await exchange({ action: 'near', catalogue: { ...catalogue, upload: file('abc') }, includeFile: false,
       result: { start, days: 1, within: 5000, radius: 10, list: [] } })).toMatchObject({ error: { code: 'private' } });
+  });
+  it('dates the fallback group separately from the online groups in a mixed catalogue', async () => {
+    const mixed = { ...catalogue, from: 'online', partial: ['stations'], snapshotAsOf: catalogue.asOf,
+      asOf: '2026-11-05T00:00:00Z', fetched: '2026-11-05T01:00:00Z' };
+    const kvn = await prepared({ ...orbit, catalogue: mixed });
+    expect(kvn.body).toContain('CelesTrak snapshot as of ' + catalogue.asOf);
+    const csv = await prepared({ ...orbit, catalogue: mixed, format: 'csv' });
+    expect(csv.body).not.toContain('2026-11-05');
+    const [a] = skyObjects([el], 'stations');
+    const [b] = skyObjects([{ ...el, satnum: 88888, nodeo: el.nodeo + .0001 }], 'thai');
+    const list = screenPair(a, b, start, start + 1, 5000, 10);
+    const near = await prepared({ action: 'near', catalogue: mixed, includeFile: false,
+      result: { start, days: 1, within: 5000, radius: 10, list } });
+    expect(near.source).toContain('CelesTrak online');
+    expect(near.source).toContain('snapshot ' + catalogue.asOf + ' (stations)');
+    expect(near.body).toContain([mixed.asOf, mixed.fetched, 'stations', catalogue.asOf].join(','));
+  });
+  it('rejects oversized free text before repeating it across CSV rows', async () => {
+    const huge = 'x'.repeat(4097);
+    const csv = { ...orbit, format: 'csv' } as const;
+    expect(await exchange({ ...csv, catalogue: { ...catalogue, el: { ...el, name: huge } } }))
+      .toMatchObject({ error: { code: 'bad-line' } });
+    expect(await exchange({ ...csv, result: { ...orbit.result, id: huge } }))
+      .toMatchObject({ error: { code: 'bad-line' } });
   });
   it('allows CSV for objects without a designator without making up an ID', async () => {
     const p = { ...orbit, result: { ...orbit.result, id: '' } };

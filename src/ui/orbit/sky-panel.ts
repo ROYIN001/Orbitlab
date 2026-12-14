@@ -339,7 +339,10 @@ export class RealSky {
   private dataTag(source: SkySourceId): DataTag {
     if (source === 'imported') return { from: 'file', asOf: this.imported?.file ?? '', fetched: String(this.importCount) };
     const set = this.dataset;
-    return set ? { from: set.from, asOf: set.asOf, fetched: set.fetched ?? '' } : { from: 'none', asOf: '', fetched: '' };
+    if (!set) return { from: 'none', asOf: '', fetched: '' };
+    const { partial } = set;
+    return { from: set.from, asOf: set.asOf, fetched: set.fetched ?? '',
+      ...(partial && { snapshot: partial.snapshotAsOf, groups: partial.parts }) };
   }
 
   /** Back to this moment. */
@@ -672,7 +675,7 @@ export class RealSky {
     const partial = set?.partial?.parts ?? [];
     const catalogue: Catalogue = {
       el: o.el, group: o.source, provider: set?.source.name ?? '', asOf: set?.asOf ?? '', fetched: set?.fetched ?? '',
-      from: partial.includes(o.source) ? 'snapshot' : set?.from ?? 'none', partial, orientation: this.orientationDate,
+      from: set?.from ?? 'none', partial, snapshotAsOf: set?.partial?.snapshotAsOf, orientation: this.orientationDate,
       upload: this.imported?.upload,
     };
     const results: Results = {};
@@ -1831,7 +1834,7 @@ export class RealSky {
 // ─── results and what they were found from (audit 2026-09-27 A4, A14, A15) ────
 
 /** The data a result rests on: the catalogue as loaded (its source, its newest reading, when it was fetched), or a file read. */
-type DataTag = { from: string; asOf: string; fetched: string };
+type DataTag = { from: string; asOf: string; fetched: string; snapshot?: string; groups?: string[] };
 type PassInputs = { object: string; epoch: number; lat: number; lon: number; minEl: number; data: DataTag };
 type OverInputs = { source: SkySourceId; stationId: string; lat: number; lon: number; minEl: number; days: number; data: DataTag };
 type ScreenInputs = { object: string; name: string; epoch: number; within: number; days: number; radius: number; data: DataTag; file: string };

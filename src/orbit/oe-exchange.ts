@@ -25,7 +25,7 @@ export type Results = {
 };
 export type Catalogue = {
   el: ElementSet; group: string; provider: string; from: string; asOf: string; fetched: string;
-  partial: string[]; upload?: File; orientation: string;
+  partial: string[]; snapshotAsOf?: string; upload?: File; orientation: string;
 };
 type Request =
   | { action: 'read'; file: File; segment: number }
@@ -119,13 +119,25 @@ export async function exchange(p: Request): Promise<Reply> {
   const mixed = p.action === 'near' && !!c.upload;
   const local = c.group === 'imported';
   if ((local || mixed) && (!p.includeFile || !c.upload)) return failure('private');
+  // Sky accepts large element files. Bound repeated free text before building
+  // rows so an oversized OMM name cannot expand into gigabytes of CSV.
+  const large = (s?: string | null) => (s?.length ?? 0) > 4096;
+  if (large(el.name) || (p.action === 'orbit' && large(p.result.id))
+      || (p.action === 'near' && p.result.list.some(x => large(x.other.el.name)))
+      || (p.action === 'over' && p.result.list.some(x => large(x.object.el.name)))) return failure('bad-line');
   const sha = (local || mixed) && c.upload ? (await digest(c.upload)).sha : '';
   const onlyFile = local && p.action !== 'near';
-  const origin = onlyFile ? 'file' : c.provider + ' ' + c.from;
-  const date = onlyFile ? '' : c.asOf;
-  const source = [origin, date, sha && 'SHA-256 ' + sha].filter(Boolean).join(' · ');
-  const base = { source: origin, dataset_as_of: date, fetched: onlyFile ? '' : c.fetched,
-    snapshot_groups: onlyFile ? '' : c.partial.join(' '), file_sha256: sha, group: c.group };
+  // A partial online catalogue is dated by its successful queries only.
+  // Single-group results use that group's date. Screening can span both.
+  const fallback = p.action !== 'near' && c.partial.includes(c.group);
+  const both = p.action === 'near' && c.partial.length > 0;
+  const snapshot = c.snapshotAsOf ?? '';
+  const origin = onlyFile ? 'file' : c.provider + ' ' + (fallback ? 'snapshot' : c.from);
+  const date = onlyFile ? '' : fallback ? snapshot : c.asOf;
+  const source = [origin, date, both && 'snapshot ' + snapshot + ' (' + c.partial.join(', ') + ')',
+    sha && 'SHA-256 ' + sha].filter(Boolean).join(' · ');
+  const base = { source: origin, dataset_as_of: date, fetched: onlyFile || fallback ? '' : c.fetched,
+    snapshot_groups: both ? c.partial.join(' ') : '', snapshot_as_of: both ? snapshot : '', file_sha256: sha, group: c.group };
   if (p.action === 'orbit') {
     const { input, history, id, deep } = p.result, { format, model, index } = p;
     const rows = history.rows;
@@ -174,7 +186,7 @@ export async function exchange(p: Request): Promise<Reply> {
   const keys = Object.keys(events[0]);
   const cols = p.action === 'near' ? ['other', 'closest_utc', 'miss_distance_m', 'relative_speed_m_s']
     : ['object', 'peak_utc', 'peak_elevation_deg', 'peak_range_m'];
-  const details = 'station' in r ? r.station + ' · ≥ ' + deg(r.minEl).toFixed(2) + '°' : '≤ ' + r.within / 1000 + ' km';
+  const details = 'station' in r ? r.station + ' · ' + deg(r.lat).toFixed(4) + '°, ' + deg(r.lon).toFixed(4) + '° · ≥ ' + deg(r.minEl).toFixed(2) + '°' : '≤ ' + r.within / 1000 + ' km';
   return { first, last, total: events.length, source, details: details + ' · UTC',
     sample: [cols, ...events.slice(0, 20).map(row => cols.map(k => String(row[k])))],
     body: csv(meta, keys, events.map(row => keys.map(k => cell(row[k])))), filename: 'Orbitlab-' + p.action + '.csv' };

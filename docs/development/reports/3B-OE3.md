@@ -20,6 +20,9 @@ Sky also exports station passes, group overflights and close approaches as
 CSV. Only completed, current results with rows are offered. The file uses
 the original search window and all rows, including rows outside display
 limits and overflight display filters. Station passes use refraction.
+If the online catalogue uses bundled groups, exports from those groups use
+the bundled date. Screening across both sources records both dates and
+the names of the bundled groups. Station coordinates appear in the preview.
 Overflights use geometric elevations. Approach distances describe the
 calculated trajectories. They cannot establish actual collision risk.
 
@@ -44,6 +47,8 @@ the dialog or reloading releases it. Sky's existing element-file import has
 its own lifetime. Results using it require an explicit choice before file
 preparation, including when screening a public satellite against a catalogue
 that includes local data. The source filename stays out of the export.
+The exporter rejects names and designators over 4,096 characters before
+repeating those fields across rows.
 The app sends no file to a server and saves no file in a profile. A downloaded
 copy remains on the user's device. Check the right to share its contents.
 
