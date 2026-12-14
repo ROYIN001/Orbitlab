@@ -144,3 +144,20 @@ D-64 changes from `a5e12ba2e69b90238375e1943e6ab2a9fec6b1f08b5a7addd70e36118df8e
 to `3d2854898f2394669e60bd40e8d63f539b837782869b109e4a808d0c74290071`.
 The worker now reaches the new propagation adapter. The prior heavy and fleet
 results do not cover this implementation.
+
+## PR #318
+
+Two independent reviewers passed `9cc3f2f9` and accepted the D-25 scope. Their
+checks included the seven-day histories of THEOS-2 and THAICOM 8, the packed
+Earth orientation data (9,591 numbers), T-1 response bytes, browser journeys and
+the worker size. OE-2 screenshot capture timed out under concurrent browser
+load and passed in isolation with screenshots enabled. Three fresh first loads
+per build passed with no console errors.
+
+[Initial CI](https://github.com/ROYIN001/Orbitlab/actions/runs/49223345811)
+passed the build, typecheck and all five browser shards. One unit case in
+`tests/explicit-guidance.test.ts`, “PEG puts a stage into its orbit and plane
+from far off it”, reached 5,618 ms against a 5,000 ms timeout. Repeating the
+file locally yielded 2,453 ms for this case. The test and timeout are unchanged.
+The fragment records that first run. See [PR #318](https://github.com/ROYIN001/Orbitlab/pull/318)
+for the subsequent CI result on the final revision.

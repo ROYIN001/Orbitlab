@@ -1119,6 +1119,14 @@ and a trial build, the owner replied “อนุมัติทั้ง 2 ข�
 2. D-38 transfers 2 kB from other chunks (2,412 to 2,410 kB) to the shared
    Orbit tools worker (3 to 5 kB). Both total ceilings stay fixed.
 
+The owner then said “ดำเนินการต่อได้เลย” after the proposal to open the PR,
+obtain independent review and run Heavy and Fleet together once for OE-1.
+For [PR #318](https://github.com/ROYIN001/Orbitlab/pull/318) the owner confirmed
+“ให้รวมเมื่อผ่านครบ และติดตาม Pages จนจบ”. The successor may merge after CI,
+Heavy, Fleet and independent review pass, then follow the Pages release
+through completion. The [combined run](https://github.com/ROYIN001/Orbitlab/actions/runs/49224102481)
+uses `9cc3f2f9`. D-64 governs reuse of that evidence.
+
 See the [comparison and checks](development/reports/3B-OE1.md).
 
 ## Follow-through at GK1 (S08 §08.6)
