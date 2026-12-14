@@ -3,6 +3,7 @@ dialog.dialog.oe1 {
   padding:22px; background:#0b111a; color:#eaf1f7;
   --edge:#293949; --a:#87e8cb; --b:#ffbd79; --mute:#a9bccd;
 }
+dialog.dialog.oe1::backdrop { backdrop-filter:none; background:#060b13; }
 .oe1 .dialog-close { margin-right:0; }
 .oe1 .dialog-body { font-size:15px; line-height:1.5; }
 .oe1 .dialog-body h2 { margin-right:44px; }

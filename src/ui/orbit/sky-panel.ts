@@ -646,6 +646,11 @@ export class RealSky {
   private skyTitle?: HTMLElement;
   private toolButtons: Partial<Record<Tool, HTMLButtonElement>> = {};
 
+  get comparing(): boolean {
+    const dialog = this.viewer?.dialog;
+    return !!dialog?.open && dialog.classList.contains('oe1');
+  }
+
   closeTool(): void {
     this.viewer?.cancel.abort();
     this.viewer?.dialog.close();
@@ -688,6 +693,7 @@ export class RealSky {
       dialog.remove();
       if (this.viewer?.dialog === dialog) {
         this.viewer = undefined;
+        this.stale = true;
         (this.toolButtons[tool]?.isConnected ? this.toolButtons[tool] : this.skyTitle)?.focus();
       }
     }, { once: true });

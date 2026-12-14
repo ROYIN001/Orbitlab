@@ -591,6 +591,9 @@ export class OrbitPlayground {
   /** R02: a frame of the real satellites. */
   private skyFrame(dt: number): void {
     if (this.playing) this.sky.advance(dt * this.warp);
+    // Refresh still needs the live clock. Skip the covered scene and its live
+    // readouts while comparing, including the 2-D ground track.
+    if (this.sky.comparing) { this.liveTick = 0; return; }
     if (this.view === '3d' && this.orbitView) this.sky.draw3d(this.orbitView, dt);
     else if (this.view === 'track') this.sky.drawTrack(this.track, dt);
     this.liveTick -= dt;

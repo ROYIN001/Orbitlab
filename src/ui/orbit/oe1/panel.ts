@@ -95,15 +95,18 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       redraw();
     };
   });
+  const chart = output.querySelector<HTMLElement>('.chart')!;
   const observer = new ResizeObserver(redraw);
-  observer.observe(output.querySelector('.chart')!);
   closed.addEventListener('abort', () => { observer.disconnect(); active?.abort(); }, { once: true });
 
   function clear(message: string) {
+    observer.disconnect();
     active?.abort();
     active = undefined;
     result = undefined;
     output.hidden = true;
+    chart.replaceChildren();
+    chart.onpointerdown = point.oninput = null;
     progress.hidden = true;
     controls.disabled = go.disabled = !reading.teme;
     go.textContent = w.run;
@@ -144,7 +147,9 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       output.querySelector('.provenance')!.textContent = shared[quality] + ' · DOP853 · ' + steps + ' ' + w.steps
         + (input.radiation || input.drag ? ' · ' + w.assume + ' A/m = ' + ratio.input.value + ' m²/kg' : '');
       output.hidden = false;
-      redraw();
+      // A new observation gives us the first layout as well as future
+      // resizes. Avoid forcing layout and drawing the full graph twice.
+      observer.observe(chart);
       if (scroll && matchMedia('(max-width:780px)').matches) output.scrollIntoView({ block: 'start' });
     } catch {
       if (!signal.aborted && !closed.aborted) clear(w.failed);
