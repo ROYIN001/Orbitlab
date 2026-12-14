@@ -1,4 +1,5 @@
 import type { ViewRequest, ViewResult } from './oe-tools';
+import type { History, PropagationRequest } from './oe-propagation';
 
 export const FRAMES = ['gcrf', 'eme2000', 'teme', 'itrf'] as const;
 
@@ -20,11 +21,14 @@ function valid({ state, clocks, offsets }: ViewResult): boolean {
 
 /** One worker per request. A failed import, invalid reply or silent worker must
  * release the job just as cancellation does. Never run on the caller's thread. */
-export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<ViewResult> {
+export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<ViewResult>;
+export function runOrbitTool(input: PropagationRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<History>;
+export function runOrbitTool(input: ViewRequest | PropagationRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
-    const timer = setTimeout(fail, 30_000);
+    const timer = setTimeout(fail, progress ? 60_000 : 30_000);
     let done = false;
     function stop() {
       if (done) return;
@@ -42,12 +46,34 @@ export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<V
     // Chromium 153 accepts the event but lacks Worker.onmessageerror.
     worker.addEventListener('messageerror', fail);
     worker.onmessage = ({ data }) => {
+      if (done) return;
       try {
-        if (!valid(data)) return fail();
+        if (input.kind === 'numerical' && 'progress' in data) {
+          if (!Number.isFinite(data.progress) || data.progress < 0 || data.progress > 1) return fail();
+          progress?.(data.progress);
+          return;
+        }
+        if (input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
         stop();
         resolve(data);
       } catch { fail(); }
     };
     try { worker.postMessage(input); } catch { fail(); }
   });
+}
+
+function validHistory({ rows, steps, interval, quality }: History, hours: number) {
+  if (!['data', 'held', 'none'].includes(quality) || !Number.isInteger(steps) || steps < 1
+      || ![60, 120, 300, 600].includes(interval) || !Array.isArray(rows)
+      || rows.length !== 1 + hours * 3600 / interval) return false;
+  const finite = (values: number[], n: number) =>
+    Array.isArray(values) && values.length === n && [...values].every(Number.isFinite);
+  for (const [i, row] of rows.entries()) {
+    if (row.t !== i * interval || typeof row.utc !== 'string'
+        || new Date(row.utc + 'Z').toISOString() !== row.utc + 'Z'
+        || !finite(row.delta, 2) || row.delta.some(d => d < 0)
+        || !Array.isArray(row.states) || row.states.length !== 3
+        || ![...row.states].every(v => finite(v, 6))) return false;
+  }
+  return true;
 }

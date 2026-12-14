@@ -1,6 +1,6 @@
 /**
  * OE-2 shares the Earth orientation table with existing consumers.
- * In Vite's generated JS only, store integer differences within each column. Use
+ * In Vite's generated JS only, store second differences of the scaled integers. Use
  * the ordinary module if the layout or precision changes. The raw JSON
  * snapshot stays intact and both exports still reference the same object.
  */
@@ -16,20 +16,22 @@ export function packEop(code) {
     const column = data[k];
     if (!Array.isArray(column) || column.length !== data.dut1.length) return;
     const ints = [];
-    let previous = 0;
+    let previous = 0, lastDelta = 0;
     for (const v of column) {
       if (!Number.isFinite(v) || Object.is(v, -0)) return;
       const n = Math.round(v * scale);
       if (!Number.isSafeInteger(n) || !Object.is(n / scale, v)) return;
-      if (!Number.isSafeInteger(n - previous)) return;
-      ints.push(n - previous);
+      const delta = n - previous;
+      if (!Number.isSafeInteger(delta) || !Number.isSafeInteger(delta - lastDelta)) return;
+      ints.push(delta - lastDelta);
+      lastDelta = delta;
       previous = n;
     }
     data[k] = ints;
   }
   const packed = JSON.stringify(JSON.stringify(data));
   const decode = Object.entries(units).map(([k, scale]) =>
-    `{ let sum = 0; data.${k} = data.${k}.map(n => (sum += n) / ${scale}); }`).join('\n');
+    `{ let sum = 0, delta = 0; data.${k} = data.${k}.map(n => (sum += (delta += n)) / ${scale}); }`).join('\n');
   const replacement = `export const data = JSON.parse(${packed});\n${decode}`;
   if (replacement.length < match[0].length) return code.replace(match[0], () => replacement);
 }
