@@ -1110,6 +1110,17 @@ Allow 30 seconds for the three named 5-second cases and 120 seconds for
 Starshine 3 and ANDE-2 Castor. Keep all numerical checks and require fresh
 CI and independent review. See the [five measurements](development/reports/3B-OE2.md#five-test-timeouts).
 
+### S20 Phase 3B, OE-1 (14 December 2026)
+
+The owner asked “เริ่มงานถัดไป OE‑1”. After the three-language prototype
+and a trial build, the owner replied “อนุมัติทั้ง 2 ข้อตามที่เสนอครับ ดำเนินการพัฒนา OE‑1 ต่อได้เลย”.
+
+1. Use the reviewed numerical comparison and wording in Orbit → Engineer → Sky.
+2. D-38 transfers 2 kB from other chunks (2,412 to 2,410 kB) to the shared
+   Orbit tools worker (3 to 5 kB). Both total ceilings stay fixed.
+
+See the [comparison and checks](development/reports/3B-OE1.md).
+
 ## Follow-through at GK1 (S08 §08.6)
 
 Checked at GK1 on `7263004`, the candidate from 2026-10-26 until 2026-10-29 (Pages [40385448079](https://github.com/ROYIN001/Orbitlab/actions/runs/40385448079), published 2026-10-26T19:41:58Z). On 2026-10-29 the owner made `1842a86` (main after #185) the candidate ("Decided 2026-10-29" above); none of #185's four files (`src/physics/frame.ts`, `tests/debris-replay.test.ts`, `docs/development/reports/replay-debris-arc.md`, `changes/claude-gifted-gauss-ojjpaj.md`) is among those this table checks, and the check was not redone on `1842a86`. The full table, 119 rows from 2026-10-06 to 2026-10-26, is in [GK1-followthrough.md](development/reports/GK1-followthrough.md). Only the rows whose status is not "decided" are listed here, with a check that can be re-run and the question that goes to the owner (draft S08 §08.6 item 2: do the work as decided, or change the decision with a new row). Statuses are those of draft S08 §08.1 item 4 (the plan branch at `c2af8ae`). Old rows are not edited. `:n` is a line of this file as at `5092ac9` (records PR 8, #181), the same as at `7263004` up to `:363`; `PROGRESS.md:n` is at `7263004`. S1–S12 in the last column are owner questions at the GK1 sign-off, not plan sections; all twelve are listed, with their options and the recommendation, in [kpi-GK1.md](development/reports/kpi-GK1.md), "Questions for the owner". The rows before 2026-10-06 (D-1…D-28, the 2026-10-05 sheets and the seven historical cases of draft S08 §08.6 item 3) were checked only in part; the full check is proposed for lane I in K2, no later than the GK2 record (a variance for GK1 in PROGRESS). Nothing here is decided for the owner, and no GK1 sign-off is recorded. The owner's answers of 2026-10-28 to the questions in the last column, to the re-plan, and to K2's plan sections and authorization are in "Decided 2026-10-28 (the GK1 sign-off questions …)" above; the table is as checked at GK1 and is not edited for them. (2026-11-04: three rows carry dated notes from the re-check after the merges of 2026-11-04 and the owner's answers in the K2 session's chat; the paragraph "New deviated rows in K1" below the table says which. The row for HU-6 and P3 has a second note, from the records PR after #205.) (2026-11-05: the row for M-PLAN-026 has a second note too, from the records PR after #207, on the owner's answer of 14:33:34Z on GK item 1.) (2026-11-25: five rows carry a dated note in their last cell from the re-check of the records PR of 2026-11-25, on the owner's answers of that day; the paragraph "New deviated rows in K1" below says which.)
