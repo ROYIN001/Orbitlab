@@ -41,3 +41,15 @@ test('unsafe second differences keep the ordinary JSON even when both daily delt
   dut1.splice(0, 3, 0, 500000000000, 0);
   assert.equal(packEop(codeOf({ ...table, dut1 })), undefined);
 });
+
+test('printable packing preserves sign and multicharacter deltas and declines unsafe zigzag values', async () => {
+  const ints = Array.from({ length: 4200 }, (_, i) => (i % 2 ? 1 : -1) * Math.floor(i * i / 47) || 0);
+  const t = { from: table.from, dut1: ints.map(x => x / 10000), xp: ints.map(x => x / 100000), yp: ints.map(x => -x / 100000 || 0) };
+  const packed = packEop(codeOf(t));
+  assert.ok(packed);
+  const mod = await import('data:text/javascript;base64,' + Buffer.from(packed).toString('base64'));
+  assert.deepEqual(mod.data, t);
+  const big = [...table.dut1];
+  big[big.length - 1] = 500000000000;
+  assert.equal(packEop(codeOf({ ...table, dut1: big })), undefined);
+});

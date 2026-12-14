@@ -171,7 +171,7 @@ function sharedWorkersPlugin(): Plugin {
   const re = /new URL\(\s*'(\.\/[\w.-]+\.worker\.ts)'\s*,\s*import\.meta\.url\s*\)/g;
   // Like worker entries, the on-demand viewer needs its built address before
   // the first import resolves. It must keep its named exports for retries.
-  const panels = ['oe1', 'oe2'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
+  const panels = ['oe1', 'oe2', 'oe3'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
   const left = /new URL\([^)]*\.worker\.\w/;
   const query = /[?&](?:shared)?worker(?:[&=]|$)/;
   return {
@@ -181,6 +181,11 @@ function sharedWorkersPlugin(): Plugin {
     resolveId(source, importer) {
       if (query.test(source)) this.error(`orbitlab-shared-workers: ${importer ? relative(root, importer) : source} imports '${source}', a worker the build would bundle on its own; start it as new Worker(new URL('./name.worker.ts', import.meta.url), { type: 'module' })`);
       return null;
+    },
+    buildStart() {
+      // Keep ODM in its own chunk. A static edge from the module worker
+      // keeps the entire dependency graph visible to the dictionary audit.
+      this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-exchange.ts'), name: 'oe-exchange', preserveSignature: 'strict' });
     },
     async transform(code, id) {
       if (!/\.[cm]?[jt]sx?$/.test(id) || !(code.includes('.worker.') || panels.some(p => code.includes(p.url)))) return null;

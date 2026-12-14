@@ -20,6 +20,7 @@
  * page's part, driven by the playground (src/ui/orbit/playground.ts), which
  * lends it its views, its time bar and its two side panels.
  */
+import { filesTitle } from './oe3/title';
 import { t, getLang } from '../../i18n';
 import { TEACHER_TOOLS } from '../held';
 import { RAD } from '../../physics/constants';
@@ -61,6 +62,7 @@ import { CASE_FOCUS, caseAnswersShown, caseStudyErrorShown, type CaseLessonState
 import { answerKeyHtml, worksheetsHtml } from '../../worksheets/html';
 import { downloadBlob } from '../download';
 import { loadSolarDaily, measuredActivity } from '../../orbit/solar-activity';
+import type { Results, Trajectory, Catalogue } from '../../orbit/oe-exchange';
 import { Modal } from '../dialogs';
 import { eopAt } from '../../astro/base/time';
 import { earthOrientation, setEarthOrientation } from '../../orbit/earth-orientation';
@@ -70,13 +72,13 @@ import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } f
 
 // The browser remembers even an import that has stalled. Give each attempt
 // its own module URL until a live dialog has accepted a successful load.
-type Tool = 'oe1' | 'oe2';
-type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel');
+type Tool = 'oe1' | 'oe2' | 'oe3';
+type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel') | typeof import('./oe3/panel');
 const loaded: Partial<Record<Tool, ToolPanel>> = {};
-const attempts = { oe1: 0, oe2: 0 };
+const attempts = { oe1: 0, oe2: 0, oe3: 0 };
 async function loadPanel(tool: Tool): Promise<ToolPanel> {
   if (loaded[tool]) return loaded[tool];
-  const url = String(tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
+  const url = String(tool === 'oe3' ? new URL('./oe3/panel.ts', import.meta.url) : tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
   const address = attempts[tool]++ ? url + '?retry=' + attempts[tool] : url;
   return import(/* @vite-ignore */ address);
 }
@@ -136,7 +138,9 @@ export class RealSky {
   private query = '';
   private selectedKey: string | null = 'stations:25544';
   private readonly bySource = new Map<SkySourceId, SkyObject[]>();
-  private imported: { file: string; result: ElementFile } | null = null;
+  private trajectory?: Trajectory;
+  private orientationDate = '';
+  private imported: { file: string; result: ElementFile; upload: File } | null = null;
   /** The latest attempt's diagnostics are separate from the last accepted element sets. */
   private importReportResult: ElementFile | null = null;
   /** how many files have been accepted: a file read again is new data, even under the same name (A14) */
@@ -227,14 +231,16 @@ export class RealSky {
     // A14: a request of an earlier data mode may answer after this one: only the latest is taken
     const token = this.loads.next();
     // P2.5: the Earth's orientation, for placing the satellites over the ground; without it UT1 is taken for UTC
-    const eop = this.host.provider().load('earthOrientation').then((set) => set.data, () => null);
+    const eop = this.host.provider().load('earthOrientation').catch(() => null);
     loadStandardMagnitudes().then((m) => { this.magnitudes = m; }, () => { this.magnitudes = null; });
     this.host.provider().load('satellites').then(
       async (set) => {
         const orientation = await eop;
         if (!this.loads.isLatest(token)) return;
         this.closeTool();
-        setEarthOrientation(orientation);
+        setEarthOrientation(orientation?.data ?? null);
+        this.orientationDate = orientation?.asOf ?? '';
+        this.trajectory = undefined;
         this.status = { state: 'ready', set }; this.bySource.clear(); this.stale = true; this.lastGood = null; this.host.refresh(); settled();
       },
       (error: unknown) => {
@@ -321,6 +327,7 @@ export class RealSky {
    */
   reset(): void {
     this.closeTool();
+    this.trajectory = undefined;
     this.loads.next();
     this.status = { state: 'idle' };
     this.bySource.clear();
@@ -365,6 +372,7 @@ export class RealSky {
 
   private select(key: string | null): void {
     this.closeTool();
+    this.trajectory = undefined;
     this.selectedKey = key;
     this.lastGood = null;
     for (const b of this.list?.querySelectorAll<HTMLButtonElement>('button[data-key]') ?? []) b.setAttribute('aria-pressed', String(b.dataset.key === key));
@@ -376,6 +384,7 @@ export class RealSky {
 
   private setSource(source: SkySourceId): void {
     this.closeTool();
+    this.trajectory = undefined;
     this.source = source;
     this.query = '';
     const first = this.objects()[0];
@@ -634,7 +643,7 @@ export class RealSky {
       this.host.refresh();
       return;
     }
-    this.imported = { file: file.name, result };
+    this.imported = { file: file.name, result, upload: file };
     this.importCount++;
     this.importNote = t('sky.import.read', { n: num(result.sets.length), file: file.name, format: (result.format ?? '').toUpperCase() });
     this.bySource.delete('imported');
@@ -648,12 +657,42 @@ export class RealSky {
 
   get comparing(): boolean {
     const dialog = this.viewer?.dialog;
-    return !!dialog?.open && dialog.classList.contains('oe1');
+    return !!dialog?.open && !dialog.classList.contains('oe2');
   }
 
   closeTool(): void {
     this.viewer?.cancel.abort();
     this.viewer?.dialog.close();
+  }
+
+  /** Freeze only fresh results on opening. A moving Sky clock must not
+   * relabel an earlier search with today's time, station or catalogue. */
+  private fileInputs(o: SkyObject) {
+    const set = this.dataset;
+    const partial = set?.partial?.parts ?? [];
+    const catalogue: Catalogue = {
+      el: o.el, group: o.source, provider: set?.source.name ?? '', asOf: set?.asOf ?? '', fetched: set?.fetched ?? '',
+      from: partial.includes(o.source) ? 'snapshot' : set?.from ?? 'none', partial, orientation: this.orientationDate,
+      upload: this.imported?.upload,
+    };
+    const results: Results = {};
+    if (this.trajectory?.input.el === o.el) {
+      results.orbit = { ...this.trajectory, id: cospar(o.el.intldesg), deep: skyFacts(o).deepSpace };
+    }
+    const { passes, over, screening } = this.results;
+    const station = { ...this.place.station, station: this.place.stationId };
+    if (passes.result?.list.length && passes.status(this.passInputs(o)) === 'fresh' &&
+        this.jd >= passes.startedAt! && this.jd < passes.result.until) {
+      results.passes = { ...station, start: passes.startedAt!, minEl: this.minEl, list: passes.result.list };
+    }
+    if (over.result?.length && over.status(this.overInputs()) === 'fresh') {
+      results.over = { ...station, start: over.startedAt!, minEl: over.inputs!.minEl, days: over.inputs!.days, list: over.result };
+    }
+    if (screening.result?.length && screening.status(this.screeningInputs(o)) === 'fresh') {
+      const { days, within, radius } = screening.inputs!;
+      results.near = { start: screening.startedAt!, days, within, radius, list: screening.result };
+    }
+    return { catalogue, results };
   }
 
   private showTool(o: SkyObject, tool: Tool, title: string): void {
@@ -675,6 +714,9 @@ export class RealSky {
         : bundled ? t('data.from.snapshot') : [this.dataset?.source.name, tag.fetched || tag.asOf].join(' ');
       const epoch = dateOf(o.el.jdEpoch + o.el.jdEpochFrac).toISOString();
       return {
+        files: tool === 'oe3' ? this.fileInputs(o) : undefined,
+        remember: (value?: Trajectory) => { if (!cancel.signal.aborted) this.trajectory = value; },
+        openFiles: () => this.showTool(o, 'oe3', filesTitle[getLang()]),
         jd, elements: o.el, table: earthOrientation(), name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',
         source: origin + ' · ' + t('sky.f.epoch') + ' ' + epoch,
         age: age < 0 ? t('sky.ageBefore', { age: span(-age) }) : span(age),
@@ -699,7 +741,7 @@ export class RealSky {
     }, { once: true });
     const load = async () => {
       if (status.contains(document.activeElement)) dialog.querySelector('button')?.focus();
-      status.textContent = t(tool === 'oe1' ? 'data.loading' : 'sky.frames.busy');
+      status.textContent = t(tool !== 'oe2' ? 'data.loading' : 'sky.frames.busy');
       try {
         const panel = await Promise.race([
           loadPanel(tool),
@@ -710,7 +752,7 @@ export class RealSky {
           loaded[tool] = panel;
         }
       } catch {
-        if (dialog.open) status.replaceChildren((tool === 'oe1' ? t('data.failed', { reason: title }) : t('sky.frames.failed')) + ' ', button('watch-btn', t('sky.retry'), load));
+        if (dialog.open) status.replaceChildren((tool !== 'oe2' ? t('data.failed', { reason: title }) : t('sky.frames.failed')) + ' ', button('watch-btn', t('sky.retry'), load));
       } finally { clearTimeout(timer); }
     };
     void load();
@@ -773,9 +815,9 @@ export class RealSky {
     }
     box.append(dl);
     if (engineer) {
-      for (const tool of ['oe2', 'oe1'] as const) {
-        const label = t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
-        const open = button('watch-btn ' + (tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
+      for (const tool of ['oe2', 'oe1', 'oe3'] as const) {
+        const label = tool === 'oe3' ? filesTitle[getLang()] : t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
+        const open = button('watch-btn ' + (tool === 'oe3' ? 'pg-files' : tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
         open.setAttribute('aria-haspopup', 'dialog');
         this.toolButtons[tool] = open;
         box.append(open);
@@ -1571,6 +1613,7 @@ export class RealSky {
   showForTour(source: SkySourceId, satnum?: number): void {
     this.closeTool();
     this.load();
+    this.trajectory = undefined;
     this.source = source;
     this.query = '';
     this.stale = true;
@@ -1646,7 +1689,7 @@ export class RealSky {
     if (kept && slot.status(inputs) === 'fresh' && this.jd >= slot.startedAt! && this.jd < kept.until) return kept.list;
     const gen = slot.start(inputs, this.jd);
     // P2.5: as seen, the air's refraction included
-    const list = findPasses(o, this.place.station, this.jd, this.jd + 3, this.minEl, { refraction: true }).slice(0, PASS_LIMIT);
+    const list = findPasses(o, this.place.station, this.jd, this.jd + 3, this.minEl, { refraction: true });
     // the list is good until its first pass is over (or, with none, for a day)
     const first = list[0];
     const until = first ? (first.set?.jd ?? this.jd + 3) : this.jd + 1;
@@ -1686,7 +1729,7 @@ export class RealSky {
 
   private passesTable(o: SkyObject): HTMLElement {
     const box = el('div', 'pg-pass-results');
-    const list = this.passList(o);
+    const list = this.passList(o).slice(0, PASS_LIMIT);
     const engineer = this.host.level() === 'engineer';
     const deg = (x: number) => `${num(x * 180 / Math.PI, 0)}°`;
     if (!list.length) { box.append(el('p', 'pg-note', t('pass.none', { el: deg(this.minEl) }))); return box; }

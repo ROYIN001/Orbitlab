@@ -1,3 +1,4 @@
+import type { ExchangeRequest, Reply } from './oe-exchange';
 import type { ViewRequest, ViewResult } from './oe-tools';
 import type { History, PropagationRequest } from './oe-propagation';
 
@@ -23,8 +24,9 @@ function valid({ state, clocks, offsets }: ViewResult): boolean {
  * release the job just as cancellation does. Never run on the caller's thread. */
 export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<ViewResult>;
 export function runOrbitTool(input: PropagationRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<History>;
-export function runOrbitTool(input: ViewRequest | PropagationRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History> {
+export function runOrbitTool(input: ExchangeRequest, signal: AbortSignal): Promise<Reply>;
+export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
@@ -53,7 +55,7 @@ export function runOrbitTool(input: ViewRequest | PropagationRequest, signal: Ab
           progress?.(data.progress);
           return;
         }
-        if (input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
+        if (input.kind === 'exchange' ? !validFile(data) : input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
         stop();
         resolve(data);
       } catch { fail(); }
@@ -76,4 +78,14 @@ function validHistory({ rows, steps, interval, quality }: History, hours: number
         || ![...row.states].every(v => finite(v, 6))) return false;
   }
   return true;
+}
+
+function validFile(data: Reply) {
+  if ('error' in data) return typeof data.error.code === 'string' && Number.isInteger(data.error.line);
+  return [data.body, data.source, data.details, data.first, data.last].every(x => typeof x === 'string')
+    && data.body.length > 0 && /^Orbitlab-[a-zA-Z0-9-]+\.(oem|opm|csv)$/.test(data.filename)
+    && Number.isSafeInteger(data.total) && data.total > 0
+    && (data.segments === undefined || (Number.isSafeInteger(data.segments) && data.segments > 0))
+    && (!data.sample || (Array.isArray(data.sample) && data.sample.length <= 21 &&
+      data.sample.every(row => Array.isArray(row) && row.every(x => typeof x === 'string'))));
 }

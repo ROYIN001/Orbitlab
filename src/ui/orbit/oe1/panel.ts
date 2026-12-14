@@ -1,3 +1,4 @@
+import { filesTitle } from '../oe3/title';
 import { runOrbitTool } from '../../../orbit/oe-tools-job';
 import type { History, PropagationRequest } from '../../../orbit/oe-propagation';
 import { text as sky } from '../oe2/text';
@@ -8,6 +9,8 @@ import styles from './panel.css?inline';
 type Host = Pick<typeof import('../dom'), 'button' | 'el'>
   & Pick<typeof import('../../../i18n'), 't' | 'getLang'>;
 type Reading = {
+  remember: (value?: import('../../../orbit/oe-exchange').Trajectory) => void;
+  openFiles: () => void;
   elements: PropagationRequest['el'];
   jd: number;
   table: PropagationRequest['table'];
@@ -104,6 +107,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     active?.abort();
     active = undefined;
     result = undefined;
+    reading.remember();
     output.hidden = true;
     chart.replaceChildren();
     chart.onpointerdown = point.oninput = null;
@@ -139,6 +143,8 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       active = undefined;
       clear('');
       result = history;
+      const { table: _table, ...settings } = input;
+      reading.remember({ input: settings, history });
       const { interval, steps, rows, quality } = result;
       point.max = String(rows.length - 1);
       point.value = point.max;
@@ -163,6 +169,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   };
   controls.onchange = () => clear(w.changed);
   const refresh = button('watch-btn', shared.refresh, () => { reading = capture(); void run(false); });
+  output.append(button('pg-files', filesTitle[getLang()], first.openFiles));
   layout.append(form, output);
   root.replaceChildren(el('style', '', styles), title, source, refresh, layout);
   void run(false);
