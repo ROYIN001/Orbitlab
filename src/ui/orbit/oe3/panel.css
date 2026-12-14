@@ -1,0 +1,80 @@
+dialog.dialog.oe3 {
+  width:calc(100% - 20px); max-width:1180px; max-height:94dvh;
+  padding:22px; background:#0b111a; color:#eaf1f7;
+  --a:#89e9cd; --m:#adbed1; --l:#2a3d50; --b:#101c29;
+}
+dialog.dialog.oe3::backdrop { backdrop-filter:none; background:#060b13; }
+.oe3 .dialog-close { margin-right:0; }
+.oe3 .dialog-body { font-size:15px; line-height:1.55; }
+.oe3 button, .oe3 input, .oe3 select {cursor:pointer;font:inherit;color:inherit;min-width:0}
+.oe3 select, .oe3 button {background:#172737;border:1px solid #364d62;border-radius:9px;padding:10px 12px}
+.oe3 button:hover, .oe3 select:hover, .oe3 [data-el=drop]:hover {border-color:var(--a)}
+.oe3 :focus-visible, .oe3 [data-el=drop]:focus-within {outline:2px solid #ffbd79;outline-offset:3px}
+.oe3 .tabs button {border:1px solid transparent;background:transparent;padding:7px 10px;color:var(--m);font-weight:600}
+.oe3 button[aria-pressed=true] {color:var(--a);background:#193938;border-color:#416962}
+.oe3 p, .oe3 .hint, .oe3 .bar, .oe3 small, .oe3 label, .oe3 [data-el=controls]>div>span, .oe3 .source {color:var(--m);font-size:14px}
+.oe3 p, .oe3 h2, .oe3 h3, .oe3 pre {margin:0}
+.oe3 .intro {padding:0 40px 18px 0}
+.oe3 .intro small {font:bold 12px monospace;letter-spacing:1.6px;color:var(--a)}
+.oe3 h2 {font-size:clamp(25px,3vw,34px);line-height:1.4;margin:5px 0}
+.oe3 .intro p {font-size:16px}
+.oe3 .grid {display:grid;grid-template-columns: minmax(312px,34%) minmax(0,1fr);align-items:start;gap:18px}
+.oe3 .box {padding:23px;border:1px solid var(--l);border-radius:16px;background:var(--b);min-width:0;overflow-wrap:anywhere}
+.oe3 .tabs {background:#09131e;padding:4px;gap:3px;border-radius:12px}
+.oe3 .tabs button {flex:1}
+.oe3 label, .oe3 select, .oe3 input {display:block;width:100%}
+.oe3 select {color:white;margin-top:6px;min-height:45px}
+.oe3 label, .oe3 .source {margin:20px 0}
+.oe3 .source {border-top:1px solid var(--l);padding-top:16px;margin-bottom:0;font-size:13px}
+.oe3 .source b, .oe3 [data-el=time] {color:var(--a);display:block}
+.oe3 [data-el=formats] {margin:6px 0 10px}
+.oe3 [data-el=formats] button {font:600 14px monospace;padding:10px}
+.oe3 [data-el=time] {font:16px monospace;margin:7px 0}
+.oe3 input {accent-color:var(--a)}
+.oe3 [data-el=drop] {position:relative;text-align:center;padding:35px 9px;border:1px dashed #59848a;border-radius:12px;background:#0c1924}
+.oe3 [data-el=drop] input {opacity:0;position:absolute;inset:0;height:100%}
+.oe3 [data-el=drop] strong {display:block;color:var(--a);font-size:16px}
+.oe3 [data-el=drop] small {font-size:12px}
+.oe3 [data-el=picked], .oe3 .hint {margin:13px 0;font-size:13px}
+.oe3 [data-el=icon] {border:1px solid #437a74;background:#153637;padding:11px 8px;border-radius:10px;font:700 14px monospace;color:var(--a)}
+.oe3 h3 {font:600 16px/1.45 monospace}
+.oe3 [data-el=fileinfo] {font-size:13px;margin-top:3px}
+.oe3 [data-el=meta] {display:flex;flex-wrap:wrap;gap:8px 26px;padding:15px 0;margin:17px 0 14px;border-block:1px solid var(--l)}
+.oe3 [data-el=meta] span {font-size:13px;color:var(--m)}
+.oe3 [data-el=meta] b {display:block;color:#f1f7fb;font:15px/1.6 monospace}
+.oe3 [data-el=meta] span:first-child b {color:var(--a)}
+.oe3 .bar {justify-content:space-between}
+.oe3 [data-el=preview] {max-height:286px;padding:13px 15px;background:#08121c;border:1px solid var(--l);border-radius:10px;font:13px/1.75 monospace;color:#d4e4ee;overflow:auto;margin-top:8px;tab-size:2}
+.oe3 [data-el=preview] i {color:#7edac5;font-style:normal}
+.oe3 [data-el=preview] em {color:#8eabc0;font-style:normal}
+.oe3 [data-el=notice] {color:#ffcd94}
+.oe3 [data-el=save] {display:flex;align-items:center;justify-content:center;gap:9px;background:var(--a);color:#08241e;font-weight:700;min-height:46px;padding-inline:22px;border:none}
+.oe3 [data-el=save]:hover {background:#adffe4}
+.oe3 .bottom {justify-content:flex-end}
+.oe3 [data-el=status] {padding:45px 8px;color:var(--a);text-align:center;white-space:pre-line}
+.oe3 [data-el=status].bad {color:#ffba94}
+.oe3 [data-el=icon] {flex:none}
+.oe3 [data-el=preview] table {border-collapse:collapse;line-height:1.55;font-size:12px}
+.oe3 th, .oe3 td {text-align:left;padding:6px 12px;border-bottom:1px solid #213344}
+.oe3 th {position:sticky;top:0;background:#102633;color:var(--a)}
+.oe3 td:first-child, .oe3 th:first-child {padding-left:0}
+.oe3 [data-el=preview]:has(table) {padding-block:0}
+.oe3 .filebar, .oe3 .bar, .oe3 .bottom, .oe3 .tabs, .oe3 [data-el=private] {display:flex;align-items:center;gap:10px}
+.oe3 .bottom {justify-content:flex-end}
+.oe3 .bar {justify-content:space-between}
+.oe3 [data-el=include] {width:auto;flex:none}
+.oe3 [data-el=preview] {white-space:pre;overflow-wrap:normal}
+.oe3 [hidden] {display:none!important}
+@media(max-width:800px){
+  dialog.dialog.oe3 {padding:13px}
+  .oe3 .grid {grid-template-columns:minmax(0,1fr)}
+  .oe3 .box {padding:13px}
+  .oe3 .intro p {font-size:14px}
+  .oe3 .tabs button {padding-inline:3px}
+  .oe3 [data-el=save] {width:100%}
+  .oe3 [data-el=preview] {font-size:12px}
+  .oe3 .source {margin:14px 0 0}
+  .oe3 label {margin:14px 0}
+  .oe3 h3 {font-size:14px}
+  .oe3 .filebar>div {min-width:0}
+}

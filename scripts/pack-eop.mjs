@@ -12,9 +12,10 @@ export function packEop(code) {
   if (!Array.isArray(data?.dut1) || !data.dut1.length) return;
   if (Object.keys(data).some(k => !(Object.hasOwn(units, k) ||
     (['from', 'predictedFrom'].includes(k) && typeof data[k] === 'string')))) return;
+  const count = data.dut1.length;
   for (const [k, scale] of Object.entries(units)) {
     const column = data[k];
-    if (!Array.isArray(column) || column.length !== data.dut1.length) return;
+    if (!Array.isArray(column) || column.length !== count) return;
     const ints = [];
     let previous = 0, lastDelta = 0;
     for (const v of column) {
@@ -27,11 +28,34 @@ export function packEop(code) {
       lastDelta = delta;
       previous = n;
     }
-    data[k] = ints;
+    // Zigzag encodes either sign without a minus character. Each printable
+    // character holds five value bits and a continuation flag. Arithmetic
+    // avoids JavaScript's 32-bit bitwise truncation on the initial samples.
+    let text = '';
+    for (const n of ints) {
+      let z = n >= 0 ? 2 * n : -2 * n - 1;
+      if (!Number.isSafeInteger(z)) return;
+      while (z >= 32) {
+        text += String.fromCharCode(95 + z % 32);
+        z = Math.floor(z / 32);
+      }
+      text += String.fromCharCode(63 + z);
+    }
+    data[k] = text;
   }
   const packed = JSON.stringify(JSON.stringify(data));
-  const decode = Object.entries(units).map(([k, scale]) =>
-    `{ let sum = 0, delta = 0; data.${k} = data.${k}.map(n => (sum += (delta += n)) / ${scale}); }`).join('\n');
+  const decode = `for (const [k, scale] of Object.entries(${JSON.stringify(units)})) {
+    let a = [], sum = 0, delta = 0, z = 0, m = 1;
+    for (const c of data[k]) {
+      const x = c.charCodeAt(0) - 63;
+      z += (x % 32) * m;
+      if (x >= 32) { m *= 32; continue; }
+      delta += z % 2 ? -(z + 1) / 2 : z / 2;
+      sum += delta;
+      a.push(sum / scale); m = 1; z = 0;
+    }
+    data[k] = a;
+  }`;
   const replacement = `export const data = JSON.parse(${packed});\n${decode}`;
   if (replacement.length < match[0].length) return code.replace(match[0], () => replacement);
 }

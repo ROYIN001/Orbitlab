@@ -1,0 +1,36 @@
+<div class="intro"><small>ORBIT &nbsp; / &nbsp; ENGINEER &nbsp; • &nbsp; OE-3</small><h2></h2><p data-i="desc"></p></div>
+<div class="grid">
+<section class="box left">
+<div class="tabs"><button data-el="send" data-i="send"></button><button data-el="read" data-i="read"></button></div>
+<div data-el="controls">
+<label><span data-i="set"></span><select data-el="kind"></select></label>
+<div data-el="orbit">
+<label><span data-i="model"></span><select data-el="model"><option>Cowell · DOP853</option><option>Kepler</option><option>SGP4</option></select></label>
+<span data-i="format"></span>
+<div class="tabs" data-el="formats"><button>OEM</button><button>OPM</button><button>CSV</button></div>
+<p class="hint" data-el="hint"></p>
+<label data-el="pick" hidden><span data-i="at"></span><output data-el="time"></output><input type="range" min="0"  data-el="index"></label>
+</div>
+<p class="hint" data-el="event"></p>
+<label data-el="private" hidden><input type="checkbox" data-el="include"><span data-i="consent"></span></label>
+</div>
+<div data-el="importer" hidden>
+<label data-el="drop"><strong data-i="choose"></strong><small>OEM / OPM · KVN 2.0 / 3.0 · ≤ 2 MiB</small><input type="file" data-el="file" accept=".opm,.oem,.txt,.kvn"></label>
+<p data-el="picked"></p>
+<label data-el="group" hidden><span data-i="segment"></span><select data-el="segment"></select></label>
+<p class="hint" data-i="local"></p><button data-el="clear" data-i="clear" hidden></button>
+</div>
+<div class="source" data-el="source"></div>
+</section>
+<section class="box right">
+<div data-el="status" role="status"></div>
+<div data-el="result" hidden>
+<div class="filebar"><b data-el="icon"></b><div><h3 data-el="filename"></h3><p data-el="fileinfo"></p></div></div>
+<div data-el="meta"></div>
+<div class="bar"><span data-i="sample"></span><small data-el="size"></small></div>
+<div data-el="preview" tabindex="0" dir="ltr"></div>
+<p class="hint" data-el="notice"></p>
+<div class="bottom"><button data-el="save"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="19" height="19" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 12v5h16v-5"/></svg><span></span></button></div>
+</div>
+</section>
+</div>

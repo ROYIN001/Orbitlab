@@ -210,7 +210,7 @@ describe('CelesTrak asked at most once in two hours (R02)', () => {
     }) as unknown as Fetcher;
     const set = await new OnlineProvider(new OfflineProvider(BASE, net), net, 1000, new MemoryRecent()).load('satellites');
     expect(set.from).toBe('online');
-    expect(set.partial).toEqual({ parts: ['stations'], reason: 'Failed to fetch' });
+    expect(set.partial).toEqual({ parts: ['stations'], reason: 'Failed to fetch', snapshotAsOf: snap.asOf });
     expect(set.data.groups[0]).toEqual(snap.data.groups[0]);
     expect(set.data.groups.find((g) => g.id === 'thai')!.sets.map((r) => r.NORAD_CAT_ID)).toEqual([58016]);
     expect(DATASETS.satellites.valid(set.data)).toBe(true);

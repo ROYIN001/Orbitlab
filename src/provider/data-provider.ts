@@ -44,7 +44,7 @@ export interface Dataset<T> {
   /** online mode fell back to the snapshot: why */
   fallback?: string;
   /** online, but some parts are the snapshot's because their answers failed (P2.5): which, and why */
-  partial?: { parts: string[]; reason: string };
+  partial?: { parts: string[]; reason: string; snapshotAsOf: string };
   /** online data kept from an earlier fetch (a dataset with `minIntervalMs`): when they were fetched, ISO 8601 UTC */
   fetched?: string;
 }
@@ -236,7 +236,7 @@ export class OnlineProvider implements DataProvider {
         if (answers.every((a) => a === null)) throw new Error(failure.first);
         const snap = await this.offline.load(id, s);
         const merged = online.merge(answers, snap.data);
-        return { data: merged.data, asOf: merged.asOf, partial: { parts: merged.parts, reason: failure.first } };
+        return { data: merged.data, asOf: merged.asOf, partial: { parts: merged.parts, reason: failure.first, snapshotAsOf: snap.asOf } };
       });
       if (!def.valid(data)) throw new Error('the answer is not the dataset it should be');
       const set: Dataset<DatasetTypes[K]> = { id, data, asOf, from: 'online', source: def.source };
