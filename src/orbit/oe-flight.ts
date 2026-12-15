@@ -124,7 +124,7 @@ function fly(p: TransferRequest, model: ForceSettings, env: ReturnType<typeof en
   const miss = dist(last.r, b), positionDelta = dist(last.r, check.state.r), speedError = dist(last.v, check.state.v);
   if (!(miss <= 1 && positionDelta <= 1 && speedError <= 1e-3 && (!powered || powered.velocityMiss <= 1e-3))) return fail;
   const height = inspectTrack(track, p);
-  if (height === null) return fail;
+  if (height === null || !Number.isFinite(height)) return fail;
   if (height < 120000) return { status: 'low', rawMiss: rawMiss ?? undefined };
   const cost = powered
     ? { v1: track[0].v, v2: last.v, departure: norm(powered.a), arrival: norm(powered.b) }
@@ -139,7 +139,7 @@ function fly(p: TransferRequest, model: ForceSettings, env: ReturnType<typeof en
   const sensitivity = [-0.1, 0.1].map(offset => {
     try {
       const s = simulate(fit.v, true, 1, offset);
-      return typeof s === 'string' || !(minimumHeight(s.track, p.seconds) >= 120000) ? null : dist(s.state.r, b);
+      return typeof s === 'string' || !(minimumHeight(s.track) >= 120000) ? null : dist(s.state.r, b);
     } catch { return null; }
   });
   return { status: 'corrected', ...cost, rawMiss, seedIssue, miss, positionDelta, speedError, sensitivity,

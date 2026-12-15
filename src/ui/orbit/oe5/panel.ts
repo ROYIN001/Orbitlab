@@ -66,6 +66,9 @@ export function mount(root: HTMLElement, lang: Lang, closed: AbortSignal, title:
   let last: TransferRequest | undefined, lastResult: Transfer | undefined;
 
   function edit(open: boolean) {
+    // Move focus before collapsing the mobile controls. On wide screens
+    // the edit toggle is hidden and the controls stay in place.
+    if (!open && el('.controls').contains(document.activeElement)) el('.edit').focus();
     el('.edit').setAttribute('aria-expanded', String(open));
     form.classList.toggle('editing', open);
   }
@@ -85,7 +88,11 @@ export function mount(root: HTMLElement, lang: Lang, closed: AbortSignal, title:
     const time = inputs[4].valueAsNumber;
     inputs[4].title = inputs[4].validity.valid ? clock(time) : '';
   }
+  function leaveNotice() {
+    if (notice.contains(document.activeElement)) (el('.submit').offsetWidth ? el('.submit') : el('.edit')).focus();
+  }
   function clear() {
+    if (!closed.aborted) leaveNotice();
     active?.abort();
     active = undefined;
     timeline.cancel();
@@ -188,10 +195,11 @@ export function mount(root: HTMLElement, lang: Lang, closed: AbortSignal, title:
     notice.innerHTML = '<b>' + word('busy') + '</b><progress max="1" aria-label="' + word('busy') + '"></progress>'
       + '<button>' + word('cancel') + '</button>';
     const progress = el<HTMLProgressElement>('.notice progress');
-    el('.notice button').onclick = () => { clear(); edit(true); notice.textContent = word('edited'); };
+    el('.notice button').onclick = () => { edit(true); clear(); notice.textContent = word('edited'); el('.submit').focus(); };
     try {
       const r = await job(p, signal, fraction => { if (!signal.aborted) progress.value = fraction; });
       if (signal.aborted) return;
+      leaveNotice();
       active = undefined;
       last = p;
       lastResult = r;
@@ -213,8 +221,8 @@ export function mount(root: HTMLElement, lang: Lang, closed: AbortSignal, title:
   function showSettings(open: boolean) {
     settings.hidden = !open;
     el('.columns').hidden = el('.models').hidden = el('.technical').hidden = open;
-    root.closest('dialog')?.scrollTo(0, 0);
-    if (!open) el('.adjust').focus({ preventScroll: true });
+    if (open) root.closest('dialog')?.scrollTo(0, 0);
+    else el('.adjust').focus();
   }
   const populate = setup(settings, word, value => {
     model = value;
@@ -227,7 +235,7 @@ export function mount(root: HTMLElement, lang: Lang, closed: AbortSignal, title:
     timeline.cancel();
     populate(model);
     showSettings(true);
-    el('.settings input').focus({ preventScroll: true });
+    el('.settings input').focus();
   };
   function closeSettings() {
     showSettings(false);

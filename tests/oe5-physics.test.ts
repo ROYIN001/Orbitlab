@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lambert } from '../src/astro/tools/lambert';
 import { correctTransfer } from '../src/astro/tools/correct';
 import { parseIso } from '../src/astro/tools/calendar';
+import { keplerUniversal } from '../src/astro/base/kepler';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { moonState, sunState } from '../src/astro/base/sun-moon';
 import { propagateCowell, type CowellOptions } from '../src/astro/propagate/core';
@@ -12,7 +13,7 @@ import { circles, endpoints, transfer, type TransferRequest } from '../src/orbit
 import { experiment, type ForceSettings } from '../src/orbit/oe-flight';
 import { refinePosition } from '../src/orbit/oe-ephemeris';
 import { runOrbitTool } from '../src/orbit/oe-tools-job';
-import { inspectTrack, sampleTrack } from '../src/orbit/oe-track';
+import { inspectTrack, minimumHeight, sampleTrack, segmentTimes } from '../src/orbit/oe-track';
 import { expenditure, VESSEL_BOUNDS, validVessel } from '../src/orbit/oe-vessel';
 import sky from './fixtures/astro/sun-moon/de421-sun-moon.json';
 
@@ -102,6 +103,18 @@ describe('OE-5 independent analytic cases', () => {
     expect(fast).toMatchObject({ status:'fast', line:[] });
     expect(fast.flight).toBeUndefined();
   });
+  it('finds periapsis on nearly closed long arcs even when endpoint radii round to the same value', () => {
+    for (const [angle,seconds] of [[1e-6,4998],[1e-7,3332],[360-1e-6,4998]]) {
+      const p: TransferRequest = { ...low, to:400, angle, seconds, way:'long' };
+      const arc = ok(p).arcs[0];
+      // On an equal-radius ellipse, halfway in time is the opposite apsis.
+      const mid = keplerUniversal({ r:endpoints(p).a, v:arc.v1 }, seconds/2, mu);
+      expect(norm(mid.r)).toBeLessThan(R-500000);
+      expect(arc.height).toBeCloseTo(norm(mid.r)-R,3);
+      expect(arc.status).toBe('earth');
+      expect(arc.line).toHaveLength(0);
+    }
+  });
   it('rejects singular, non-finite, stalled and out-of-radius changes', () => {
     const v = [0,0,0], r = [1,2,3];
     for (const fn of [() => r, () => null, () => [Infinity,0,0], (x:number[]) => x.map((y,i) => y+r[i])])
@@ -181,6 +194,43 @@ describe('OE-5 mass, engine and force integration', () => {
     }
     expect(power.secondsA).toBeGreaterThan(22);
     expect(power.secondsB).toBeGreaterThan(29);
+  });
+  it('resolves rapid mass loss and rejects an initially reversed projected sweep', () => {
+    const vessel = { ...ship, mass:10, propellant:9, isp:580 };
+    const m = { ...j2, finite:true, vessel };
+    const f = fitted({ ...one, tilt:89 },m);
+    const mid = sampleTrack(f.track,one.seconds,f.powered!.secondsA/2);
+    // Independent SciPy DOP853 replay with analytic J2 and constant propellant flow.
+    expect(norm(mid.r)-R).toBeCloseTo(1200986.435,2);
+    expect(norm(mid.v)).toBeCloseTo(5659.869,2);
+    const reverse = ok({ ...one, tilt:105 },{ ...m, vessel:{ ...vessel, isp:700 } });
+    expect(reverse.arcs.map(a => a.flight?.status)).toEqual(['unresolved','unresolved']);
+  }, 20000);
+  it('limits interpolation intervals in time and fractional mass, including a nearly empty tank', () => {
+    const duration = 172800;
+    for (const [span, fraction] of [[12,.9],[107521,.5],[470.123,15000/15001],[.001,.01]]) {
+      const rate = fraction / span;
+      const times = segmentTimes(duration,span,rate);
+      expect(times).toContain(span/2);
+      expect(times.at(-1)).toBe(span);
+      expect(times.every((t,i) => {
+        const start = times[i-1] ?? 0;
+        return t > start && t-start <= 12.000001 && rate * (t-start) <= .005 * (1-rate*start);
+      })).toBe(true);
+    }
+    expect(segmentTimes(duration,0)).toEqual([]);
+    expect(() => segmentTimes(duration,1,1)).toThrow('Invalid segment');
+  });
+  it('catches a clearance breach between knots, including a tangential departure', () => {
+    // r(t) = R + 120001 + 18(t³ − t²) along X. Both ends are above 120 km.
+    const r = { x:R+120001, y:0, z:0 };
+    const samples = [{ r, v:{x:0,y:0,z:0}, t:0 },{ r, v:{x:18,y:0,z:0}, t:1 }];
+    expect(minimumHeight(samples)).toBeCloseTo(120001-8/3,5);
+    const vessel = { ...ship, mass:10, propellant:9, isp:700 };
+    const p = { ...low, from:120.002, to:12000, angle:145, tilt:88, seconds:4416 };
+    const f = ok(p,{ ...j2, finite:true, vessel }).arcs[0].flight;
+    expect(f?.status).toBe('low'); // independent minimum 119997.045 m
+    expect(f).not.toHaveProperty('track');
   });
   it('approaches the impulsive coast as the burns shorten', () => {
     const impulse = fitted(low,j2);
@@ -262,10 +312,10 @@ class TestWorker extends EventTarget {
 
 describe('OE-5 worker boundary', () => {
   afterEach(() => vi.unstubAllGlobals());
-  function launch() {
+  function launch(model = j2) {
     vi.stubGlobal('Worker',TestWorker);
     const ctrl = new AbortController(), progress = vi.fn();
-    const promise = runOrbitTool({ ...low,model:j2 },ctrl.signal,progress);
+    const promise = runOrbitTool({ ...low,model },ctrl.signal,progress);
     return { ctrl,progress,promise,worker:TestWorker.instance };
   }
   it('rejects malformed data, missing physics and incomplete samples', async () => {
@@ -284,6 +334,27 @@ describe('OE-5 worker boundary', () => {
     const { worker,promise } = launch();
     worker.onmessage({ data:t });
     await expect(promise).resolves.toBe(t);
+  });
+  it('rechecks the burn timing, clearance, direction and endpoint velocities in the reply', async () => {
+    const model = { ...j2, finite:true }, good = ok(low,model);
+    for (const fault of ['durationA','durationB','height','centre','direction','start','end','grid','none']) {
+      const data = structuredClone(good);
+      const f = data.arcs[0].flight;
+      if (f?.status !== 'corrected') throw Error(f?.status);
+      if (fault === 'durationA') f.powered!.secondsA = 0;
+      if (fault === 'durationB') f.powered!.secondsB += 1;
+      if (fault === 'height') f.height += 10;
+      if (fault === 'centre') f.track[100].r = { x:0,y:0,z:0 };
+      if (fault === 'direction') f.track[10].v.y *= -1;
+      if (fault === 'start') f.v1.x += 400;
+      if (fault === 'end') f.v2.y += 400;
+      if (fault === 'grid') f.track[1].t *= .9;
+      const { worker,promise } = launch(model);
+      worker.onmessage({data});
+      if (fault === 'none') await expect(promise).resolves.toBe(data);
+      else await expect(promise,fault).rejects.toThrow('Orbit worker failed');
+      expect(worker.terminate).toHaveBeenCalledOnce();
+    }
   });
   it('discards late progress and results after cancel', async () => {
     const { worker,promise,ctrl,progress } = launch(), send = worker.onmessage;

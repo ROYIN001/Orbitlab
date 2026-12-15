@@ -1,5 +1,6 @@
-import { endpoints, type Impulses, type TransferRequest, type Transfer } from './oe-lambert';
-import { trackSteps } from './oe-track';
+import { circles, endpoints, type Impulses, type TransferRequest, type Transfer } from './oe-lambert';
+import { inspectTrack, segmentTimes } from './oe-track';
+import type { Flight, ForceSettings } from './oe-flight';
 import { expenditure } from './oe-vessel';
 import { dist, norm, type Vec3 } from '../physics/vec3';
 import type { ExchangeRequest, Reply } from './oe-exchange';
@@ -122,7 +123,7 @@ function validTransfer(value: Transfer, p: TransferRequest) {
     if (f.status === 'reserve' || f.status === 'shortfall') return (f.status !== 'reserve' || !p.model.finite)
       && [f.departure, f.arrival].every(measure) && expenditure(p.model.vessel, f.departure, f.arrival).short;
     if (f.status !== 'corrected') return ['limit','low','fuel','incomplete','unresolved','overlap'].includes(f.status);
-    const t = f.track, powered = f.powered;
+    const powered = f.powered;
     if (!!powered !== p.model.finite) return false;
     if (!Array.isArray(f.sensitivity) || f.sensitivity.length !== 2
       || ![...f.sensitivity].every(x => x === null || measure(x))) return false;
@@ -131,15 +132,39 @@ function validTransfer(value: Transfer, p: TransferRequest) {
       || !measure(powered.velocityMiss) || powered.velocityMiss > 1e-3)) return false;
     if (f.rawMiss === null ? !f.seedIssue || !['low','fuel','overlap'].includes(f.seedIssue)
       : f.seedIssue !== undefined || !measure(f.rawMiss)) return false;
-    if (!cost(f) || expenditure(p.model.vessel, f.departure, f.arrival).short || !measure(f.height) || f.height < 120000
+    if (!cost(f) || !measure(f.height) || f.height < 120000
       || !Number.isInteger(f.iterations) || f.iterations < 0 || f.iterations > (p.model.finite ? 32 : 8)
       || !measure(f.miss) || f.miss > 1 || !measure(f.positionDelta) || f.positionDelta > 1
-      || !measure(f.speedError) || f.speedError > 1e-3 || !Array.isArray(t)
-      || t.length < 1 + trackSteps(p.seconds) || t.length > (powered ? 3 : 1) + trackSteps(p.seconds)
-      || ![...t].every((s,i) => vector(s.r) && vector(s.v) && (i === 0 ? s.t === 0
-        : s.t > t[i-1].t && s.t - t[i-1].t <= 12.000001))) return false;
-    const end = t[t.length - 1];
-    return end.t === p.seconds && dist(t[0].r, a) === 0 && dist(t[0].v, f.v1) === 0 && dist(end.v, f.v2) === 0
-      && dist(end.r, b) <= 1 && Math.abs(dist(end.r, b) - f.miss) <= 1e-6;
+      || !measure(f.speedError) || f.speedError > 1e-3 || !Array.isArray(f.track)
+      || !(p.seconds >= 1 && p.seconds <= 172800)) return false;
+    return validTrack(p, p.model, f, a, b) && f.track.every(s => vector(s.r) && vector(s.v));
   });
+}
+
+/** Reconstruct the sampling grid and check what will actually be plotted.
+ * A reported residual alone cannot vouch for a track or for its burn times. */
+function validTrack(p: TransferRequest, m: ForceSettings, f: Extract<Flight,{status:'corrected'}>, a: Vec3, b: Vec3) {
+  const { track, powered } = f, { seconds } = p;
+  const use = expenditure(m.vessel, f.departure, f.arrival);
+  if (use.short || track[0]?.t !== 0 || dist(track[0].r, a) !== 0 || dist(track[0].v, f.v1) !== 0) return false;
+  const target = circles(p, a, b);
+  const cutoff = powered ? use.secondsA : 0, ignition = powered ? seconds - use.secondsB : seconds;
+  if (powered) {
+    const miss = dist(f.v2, target.end);
+    if (powered.secondsA !== cutoff || powered.secondsB !== seconds - ignition || cutoff >= ignition
+      || dist(f.v1,target.start) !== 0 || miss > 1e-3 || Math.abs(miss-powered.velocityMiss) > 1e-9) return false;
+  } else if (f.departure !== dist(f.v1,target.start) || f.arrival !== dist(f.v2,target.end)) return false;
+  let i = 0;
+  function segment(start: number, end: number, rate = 0) {
+    const span = end - start;
+    for (const t of segmentTimes(seconds, span, rate)) {
+      if (track[++i]?.t !== (t === span ? end : start+t) || track[i].t <= track[i-1].t) return false;
+    }
+    return true;
+  }
+  if (!segment(0,cutoff,use.flow/m.vessel.mass) || !segment(cutoff,ignition)
+    || !segment(ignition,seconds,use.flow/use.coastMass) || i !== track.length-1) return false;
+  const end = track[i], height = inspectTrack(track,p);
+  return height !== null && height >= 120000 && Math.abs(height-f.height) <= 1e-5
+    && dist(end.v, f.v2) === 0 && dist(end.r, b) <= 1 && Math.abs(dist(end.r, b) - f.miss) <= 1e-6;
 }

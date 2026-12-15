@@ -8,7 +8,7 @@ import { dist, norm, scale, sub, type Vec3 } from '../physics/vec3';
 import { EOP_TABLE } from './eop-table';
 import { refinePosition } from './oe-ephemeris';
 import { circles, endpoints, type Arc, type TransferRequest } from './oe-lambert';
-import { trackSteps, type Sample } from './oe-track';
+import { segmentTimes, type Sample } from './oe-track';
 import { expenditure } from './oe-vessel';
 import type { ForceSettings } from './oe-flight';
 
@@ -25,7 +25,6 @@ export function coastModel(p: TransferRequest, m: ForceSettings, epoch: Jd2, for
   const { a, b } = endpoints(p);
   const { start, end } = circles(p, a, b);
   const craft = m.vessel, tai = utcToTai(epoch);
-  const steps = trackSteps(p.seconds);
   const seed = (arc: Arc) => m.finite ? [...xyz(sub(arc.v1, start)), ...xyz(sub(end, arc.v2))] : xyz(arc.v1);
   // 1000 seconds scales the velocity residual to the position tolerance.
   const residual = ({r,v}: Sample) => [
@@ -50,11 +49,10 @@ export function coastModel(p: TransferRequest, m: ForceSettings, epoch: Jd2, for
     const segment = (until: number, kg: number, burn?: Vec3) => {
       const t0 = state.t, dt = until - t0;
       if (!dt) return true;
-      const n = exact ? Math.ceil(steps * (dt / p.seconds)) : 1;
-      const times = Array.from({ length: n }, (_, j) => j === n - 1 ? dt : dt * (j + 1) / n);
       const thrust: CowellOptions['thrust'] = burn && {
         force: scale(burn, craft.thrust / (scaleTime * norm(burn))), flow: use.flow / scaleTime,
       };
+      const times = exact ? segmentTimes(p.seconds, dt, thrust ? thrust.flow / kg : 0) : [dt];
       const run = propagateCowell(state.r, state.v, t0 === 0 ? epoch : utcAfter(tai, t0), {
         forces, times, thrust, refinePosition: m.sun || m.moon || m.radiation ? refinePosition : undefined,
         eop: t => eopAt(EOP_TABLE, t),

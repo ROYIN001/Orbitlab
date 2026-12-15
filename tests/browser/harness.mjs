@@ -265,14 +265,16 @@ export function createJourney({ name, browser, base, server = null, distDir = nu
     /**
      * Open the app in a new context: `hash` the route (`#/launch/watch`),
      * `viewport` a preset name (VIEWPORTS) or a size, `lang` en/ru/th, `touch` a touch
-     * screen, `guide` true to leave the first-visit tour on.
+     * screen, `guide` true to leave the first-visit tour on. `fixedTime`
+     * keeps Date stable across reloads while timers and animation frames run.
      */
-    async open({ hash = '', viewport = 'desktop', lang = 'en', touch = false, guide = false, contextOptions = {} } = {}) {
+    async open({ hash = '', viewport = 'desktop', lang = 'en', touch = false, guide = false, fixedTime, contextOptions = {} } = {}) {
       const { zoom, ...size } = viewportSize(viewport);
       const context = await browser.newContext({
         viewport: size, deviceScaleFactor: RENDER_SCALE * zoom, locale: LOCALES[lang] ?? lang, hasTouch: touch, isMobile: touch && size.width < 600,
         ...contextOptions,
       });
+      if (fixedTime !== undefined) await context.clock.setFixedTime(fixedTime);
       await context.addInitScript(initScript, { lang, guide });
       const page = await context.newPage();
       const errors = [];

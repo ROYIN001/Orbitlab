@@ -27,16 +27,29 @@ export default async function lambert(t) {
       const blocked = async () => {
         await find('.notice.warn').waitFor();
         t.check(!await svg.count() && !await find('.verified').count(), 'invalid result was presented as verified');
+        t.check(!await find('.live').textContent(), 'stale success announced alongside a warning');
       };
+      const focused = async q => t.check(await find(q).evaluate(b => {
+        const r = b.getBoundingClientRect(), d = b.closest('dialog').getBoundingClientRect();
+        return document.activeElement === b && r.height > 0 && r.top >= Math.max(0,d.top) && r.bottom <= Math.min(innerHeight,d.bottom);
+      }), 'missing or offscreen keyboard focus on ' + q);
       const pressed = async b => (await b.getAttribute('aria-pressed')) === 'true';
       await chart();
       await fits();
       t.check(await cards.count() === 2 && await pressed(models.nth(1)), 'expected two corrected solutions');
       t.check(await find('.legend button').count() === 2, 'missing branch comparison');
-      await find('.sensitivity summary').click();
+      await app.shot(lang);
+      t.check((await find('.live').textContent()).includes(await find('.verified').textContent()), 'missing accessible result');
+      await cards.last().focus();
+      await page.keyboard.press('Tab');
+      await focused('.sensitivity summary');
+      await page.keyboard.press('Tab');
+      await focused('.technical summary');
+      await page.keyboard.press('Shift+Tab');
+      await focused('.sensitivity summary');
+      await page.keyboard.press('Enter');
       t.check(await find('.sensitivity .metric').count() === 2, 'sensitivity comparison missing');
       await find('.sensitivity summary').click();
-      await app.shot(lang);
       const first = await path();
       await cards.last().click();
       t.check(first !== await path(), 'branch switch left the same arc');
@@ -85,6 +98,7 @@ export default async function lambert(t) {
       await cards.first().waitFor();
       await find('.reset').click();
       await chart();
+      if (width === 320) await page.setViewportSize({ width, height: 550 });
       await edit();
       await find('.adjust').click();
       await fits();
@@ -93,13 +107,22 @@ export default async function lambert(t) {
       t.check(!await find('[name=propellant]').evaluate(x => x.checkValidity()), 'unphysical mass accepted');
       await page.keyboard.press('Escape');
       await chart();
-      t.check(await find('.adjust').evaluate(b => b === document.activeElement), 'settings focus lost');
+      await focused('.adjust');
       await find('.adjust').click();
       await find('[name=propellant]').fill('0');
       await find('.apply').click();
       await blocked();
+      await focused(width === 320 ? '.edit' : '.adjust');
       await fits();
       await edit();
+      // Start and cancel in a single event loop turn, before even a fast worker can reply.
+      await modal.evaluate(d => {
+        d.querySelector('.submit').click();
+        const cancel = d.querySelector('.notice button');
+        cancel.focus();
+        cancel.click();
+      });
+      await focused('.submit');
       await find('input[name=turns]').fill('1.5');
       t.check(!await cards.count() && !await svg.count(), 'editing did not clear the result');
       await page.keyboard.press('Escape');

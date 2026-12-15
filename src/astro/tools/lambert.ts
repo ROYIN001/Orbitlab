@@ -295,6 +295,9 @@ export function arcMinimumRadius(r1: V3, v1: V3, r2: V3, v2: V3, mu: number, rev
   const periapsis = dot(h, h) / mu / (1 + len(ev));
   if (revolutions >= 1) return periapsis;
   const out1 = w > 0, out2 = dot(r2, v2) >= 0;
-  const passes = (!out1 && out2) || (out1 && out2 && R2 < R1) || (!out1 && !out2 && R2 > R1);
+  // With the same radial sign, the arc stays in one monotone half of
+  // the conic or goes past both apsides. Only the latter sweeps > π.
+  // Comparing radii loses this distinction on a nearly closed orbit.
+  const passes = (!out1 && out2) || (out1 === out2 && dot(cross(r1, r2), h) < 0);
   return passes ? periapsis : Math.min(R1, R2);
 }

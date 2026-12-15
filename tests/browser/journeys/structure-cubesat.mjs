@@ -24,7 +24,10 @@ const fits = (page) => page.evaluate(() => {
 });
 
 export default async function cubeSat(t) {
-  const app = await t.open({ hash: '#/structure/explore/cubesat', viewport: { width: 1440, height: 900 }, lang: 'th', contextOptions: { reducedMotion: 'reduce' } });
+  // Reload constructs the featured mission from the current UTC minute.
+  // Give it the same input each time so we can compare even milliseconds.
+  const app = await t.open({ hash: '#/structure/explore/cubesat', viewport: { width: 1440, height: 900 },
+    lang: 'th', fixedTime: new Date('2026-12-15T16:32:57Z'), contextOptions: { reducedMotion: 'reduce' } });
   const { page } = app, k = byKey(page);
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
@@ -189,7 +192,8 @@ export default async function cubeSat(t) {
   t.check(await page.evaluate(() => {
     const p = window.orbitlab.playground;
     return p.handoff?.label.startsWith('EduSat-3U') && !!p.heldHandoff();
-  }) && await mission() === before, 'a later Orbit hand-off survives an edit to CubeSat');
+  }), 'a later Orbit hand-off survives an edit to CubeSat');
+  t.check(await mission() === before, 'Launch still holds its own mission after editing CubeSat again');
   await k('go:orbit').click();
   await page.locator('#orbit-playground .pg-handoff dd').first().waitFor();
   await page.goBack();

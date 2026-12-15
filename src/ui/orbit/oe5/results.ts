@@ -33,7 +33,7 @@ export function output(root: HTMLElement, word: Word, num: Num) {
     const value = (n:number | null) => n === null ? word('unverified') : distance(n);
     const data = errors.map((m,i) => row((i ? '+' : '−') + num(.1) + ' m/s', m === null
       ? word('unverified') : num(m) + ' m')).join('');
-    return '<details class="sensitivity"><summary><span>' + word('sensitive') + '</span><b>'
+    return '<details class="sensitivity"><summary tabindex="0"><span>' + word('sensitive') + '</span><b>'
       + value(errors[1]) + '</b>' + lambertIcon('next') + '</summary><p>' + word('sensitivity') + '</p>' + data + '</details>';
   };
   const timing = (p: TransferRequest, result: Extract<Transfer, { minimum: number }>) =>
@@ -68,6 +68,8 @@ export function output(root: HTMLElement, word: Word, num: Num) {
     box('.timing').innerHTML = '';
     box('.inspection').innerHTML = '<section>' + title('time') + times + '</section>';
     box('.metrics').innerHTML = a.status === 'earth' ? metric('low', km(a.height)) : '';
+    // The warning has its own live region, including for non-plottable branches.
+    box('.live').textContent = reason ? '' : word('clear') + ' · ' + word('total') + ' ' + dv(total(a));
     if (a.status !== 'clear') return false;
     const model = p.model;
     let summary = '';
@@ -131,7 +133,6 @@ export function output(root: HTMLElement, word: Word, num: Num) {
     box('.inspection').innerHTML = '<section>' + diagnostics + '</section><section>' + title('time') + times
       + title('vectors') + '<div>GCRF · XYZ · m/s</div><div class="vector">A　' + vector(v.v1)
       + '<br>B　' + vector(v.v2) + '</div></section>' + (body ? '<section>' + body + '</section>' : '');
-    box('.live').textContent = (reason ? word(reason) : word('clear')) + ' · ' + word('total') + ' ' + dv(total(a));
     return true;
   }
   return { cards, show, timing };
