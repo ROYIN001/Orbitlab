@@ -35,5 +35,5 @@ export function compareRelative(p: RelativeRequest): RelativeResult {
     if (!six(exact) || !six(cw) || !six(ya)) return { status: 'failed' };
     rows.push({ t, exact, cw, ya });
   }
-  return { status: 'ok', period, rows };
+  return { status: 'ok', perigee: p.perigee, e, anomaly: p.anomaly, period, rows };
 }

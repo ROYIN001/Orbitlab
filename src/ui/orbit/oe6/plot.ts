@@ -67,30 +67,48 @@ export function projection(el: HTMLElement, rows: Sample[], model: Model, plane:
     <circle cx="${x(0)}" cy="${y(0)}" r="2.4" fill="#dbeaf3"/>`;
   const start = rows[0].exact;
   const x0 = x(start[a]), y0 = y(start[b]);
-  const next = rows.find(r => Math.hypot(x(r.exact[a])-x0,y(r.exact[b])-y0) >= 16);
-  if (next) {
-    const angle = Math.atan2(y(next.exact[b])-y0,x(next.exact[a])-x0) * 180/Math.PI;
-    grid += `<path fill="#d2fff5" transform="translate(${x0} ${y0}) rotate(${angle})" d="M5 -5L16 0 5 5Z"/>
+  // The initial tangent can differ greatly from a chord through a later
+  // point. Keep the arrow within the first segment before a turn or reversal.
+  const dx = start[3+a], dy = -start[3+b];
+  if (dx || dy) {
+    const angle = Math.atan2(dy,dx), c = Math.cos(angle), s = Math.sin(angle);
+    let length = 0;
+    for (const { exact } of rows) {
+      const u = x(exact[a])-x0, v = y(exact[b])-y0, along = u*c + v*s;
+      if (along < length || Math.abs(u*s - v*c) > 2) break;
+      length = Math.min(16,along);
+      if (length === 16) break;
+    }
+    if (length >= 7) grid += `<path class="heading" fill="#d2fff5" transform="translate(${x0} ${y0}) rotate(${angle*180/Math.PI}) scale(${length/16})" d="M5 -5L16 0 5 5Z"/>
       <circle cx="${x0}" cy="${y0}" r="3" stroke="#f0fffc" fill="#15232e"/>`;
   }
   el.setAttribute('aria-label', word('paths') + ' · ' + word(axes[a]) + ' / ' + word(axes[b]) + ' · ' + word('origin') + ' (0, 0)');
   return curves(el, rows, model, grid, v => [x(v[a]),y(v[b])]);
 }
 
-export function history(el: HTMLElement, rows: Sample[], model: Model, axis: number, fmt: Format, seek: (i: number) => void) {
-  const w = el.clientWidth, h = el.clientHeight;
+// All three plots and the time labels must share one horizontal scale.
+export function timeScale(rows: Sample[], model: Model, timeline: HTMLElement) {
+  const wide = (v: Rel6) => Math.max(Math.abs(v[0]),Math.abs(v[1]),Math.abs(v[2])) >= 1e7;
+  const left = rows.some(r => wide(r.exact) || wide(r[model])) ? 76 : 54, right = 22;
+  timeline.style.margin = '0 ' + right + 'px 0 ' + left + 'px';
+  return { left, right };
+}
+
+export function history(el: HTMLElement, rows: Sample[], model: Model, axis: number,
+  fmt: Format, seek: (i: number) => void, { left, right }: ReturnType<typeof timeScale>) {
+  const { width: w, height: h } = el.getBoundingClientRect();
   const [low,high] = extent(rows.flatMap(r => [r.exact[axis],r[model][axis]]));
   const top = Math.max(.01,Math.abs(low),high);
   const scale = 10**Math.floor(Math.log10(top));
   const bound = Math.ceil(top/scale*2)*scale/2;
   const unit = bound >= 10000 ? 1000 : 1;
-  const left = bound >= 1e8 ? 69 : 54, width = w-left-12;
+  const width = w-left-right;
   const x = (i: number) => left + i*width/(rows.length-1);
   const y = (v: number) => h/2 - v/bound*(h/2-9);
   let grid = '';
   for (const k of [1,0,-1]) {
     const v = k*bound;
-    grid += line(left,y(v),w-12,y(v),!k) + tick(left-7,y(v)+3,fmt(v/unit,4),'end');
+    grid += line(left,y(v),w-right,y(v),!k) + tick(left-7,y(v)+3,fmt(v/unit,4),'end');
   }
   for (let i=0; i<=4; i++) {
     const u = left+width*i/4;

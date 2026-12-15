@@ -77,7 +77,7 @@ dialog.dialog.oe6::backdrop {background:#040911ed;backdrop-filter:none}
 .oe6 .plots svg {position:absolute;inset:0;fill:#9eb2c7;font:11px var(--mono,monospace)}
 .oe6 polyline {stroke:var(--ice);stroke-width:2.6;stroke-linejoin:round;fill:none}
 .oe6 .approx {stroke:var(--amber);stroke-width:1.7;stroke-dasharray:6 5}
-.oe6 .timeaxis {display:flex;justify-content:space-between;margin:0 12px 0 52px;font:11px var(--mono,monospace);color:var(--mute)}
+.oe6 .timeaxis {display:grid;grid-template-columns:0 0 0;justify-content:space-between;justify-items:center;white-space:nowrap;font:11px var(--mono,monospace);color:var(--mute)}
 .oe6 .timebar {gap:18px;margin:12px 0}
 .oe6 .play {width:42px;height:42px;border-radius:50%;flex:none}
 .oe6 .scrub {flex:1;min-width:0}

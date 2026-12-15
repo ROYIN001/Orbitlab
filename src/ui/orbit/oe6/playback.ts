@@ -1,5 +1,5 @@
 import type { History, RelativeRequest } from '../../../orbit/oe-relative-data';
-import { axes, distance, history, projection, type Format, type Model } from './plot';
+import { axes, distance, history, projection, timeScale, type Format, type Model } from './plot';
 import type { Word } from './text';
 
 function clock(t: number) {
@@ -81,8 +81,9 @@ export function playback(root: HTMLElement, word: Word, fmt: Format) {
     function seek(i: number) { pause(); read(i); }
     function draw() {
       if (!track.clientWidth) return;
+      const scale = timeScale(rows,model,timeline);
       cursors = [projection(track,rows,model,plane,fmt,word),
-        ...plots.map((graph,j) => history(graph,rows,model,j,fmt,seek))];
+        ...plots.map((graph,j) => history(graph,rows,model,j,fmt,seek,scale))];
       read(current);
     }
     function change() {

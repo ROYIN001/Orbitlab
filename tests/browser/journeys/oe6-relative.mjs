@@ -119,17 +119,19 @@ export default async function relative(t) {
       await chart.waitFor();
       check(await range.getAttribute('max') === '720', 'stale result after cancellation');
       if (lang === 'ru') {
+        const custom = async values => {
+          await edit();
+          await find('form').evaluate((form,fields) => {
+            for (const [k,v] of Object.entries(fields)) form.elements.namedItem(k).valueAsNumber = v;
+            form.dispatchEvent(new Event('input'));
+            form.requestSubmit();
+          }, values);
+          await chart.waitFor();
+        };
         // The largest fixture puts R and S in a different range from W.
         // Tapping the midpoint label must select the same sample on every plot.
-        await edit();
-        await find('form').evaluate(form => {
-          const values = { perigee: 35786, e: .7, anomaly: 0, turns: 5, R: 10000, S: -10000, W: 10000,
-            vR: -10, vS: 10, vW: -10 };
-          for (const [k,v] of Object.entries(values)) form.elements.namedItem(k).valueAsNumber = v;
-          form.dispatchEvent(new Event('input'));
-          form.requestSubmit();
-        });
-        await chart.waitFor();
+        await custom({ perigee: 35786, e: .7, anomaly: 0, turns: 5, R: 10000, S: -10000, W: 10000,
+          vR: -10, vS: 10, vW: -10 });
         const times = await modal.evaluate(d => {
           const middle = d.querySelector('.timeaxis span:nth-child(2)').getBoundingClientRect();
           return Array.from(d.querySelectorAll('.history'), g => {
@@ -138,6 +140,17 @@ export default async function relative(t) {
           });
         });
         check(times.length === 3 && times.every(i => i === 1800), 'misaligned 2.5 T ticks ' + times);
+        // On this small display S reverses before travelling 16 pixels.
+        // The initial direction must still follow +S and -W.
+        await custom({ perigee: 730, e: .02, anomaly: 71, turns: 1, R: 0, S: 0, W: 0,
+          vR: -.01, vS: .01234, vW: -.005 });
+        await find('.planes button').nth(1).click();
+        const arrow = await find('.heading').evaluate(p => {
+          const { a, b } = p.transform.baseVal.consolidate().matrix;
+          return { angle: Math.atan2(b,a), length: 16*Math.hypot(a,b) };
+        });
+        check(Math.abs(arrow.angle - Math.atan2(.005,.01234)) < 1e-5 && arrow.length <= 11,
+          'arrow followed a chord across the reversal');
         await fits();
       }
       await find('.reset').click();

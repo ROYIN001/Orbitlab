@@ -76,6 +76,72 @@ cases (3–6 and 8–11, zero-based). The four circular cases passed. The
 original module was restored and compared byte for byte. The existing
 E-2 tests also passed all 15 cases.
 
+### Sequence and independent check
+
+The E-2 generator, test bounds, matrix code and Kepler comparison were
+already on main in [#311](https://github.com/ROYIN001/Orbitlab/pull/311).
+For the additional OE-6 reference the generator wrote its fixture at
+19:42 UTC on 15 December. The 19:44 test failed to import the missing job.
+The first passing run ended at 19:45. I committed this additional reference
+and the wrapper together in `08a93d39`. That differs from S20 §7.1, which
+calls for a separate reference commit before implementation. The fixture
+and registered limits have stayed fixed. The review regressions in
+`1857ca0c` precede their fixes.
+
+The independent physics reviewer reproduced the fixture hash and used an
+88-digit calculation based on the eccentricity vector and complex-step
+differentiation. The check covered the 84 epochs, 410 further epochs on
+50 other accepted orbits, two rejected low orbits and the full grids of
+three examples. The largest sampled differences for **Out of plane** are
+7.705585 m at sample 1,246 for YA and 7,692.644 m at sample 1,241 for CW.
+The same sample must be selected even when the displayed projection omits
+one of the three coordinates.
+
+The limits in the brief apply to the **registered fixture**. Results at
+other points in the input range can differ more. With perigee 35,786 km,
+e = 0.35, true anomaly 15.6°, start [10000, −10000, 10000] m and rates
+[10, 10, 10] m/s, the YA numerical difference at 5 T was 3.15 µm and
+2.61 × 10⁻¹⁰ m/s or less, above the fixture row's 0.1 µm and 10⁻¹⁰ m/s.
+At e = 0.7 and 13.75° the errors reached 0.4143 mm and 3.92 × 10⁻⁸ m/s
+or less. The sub-millimetre reporting floor applies throughout.
+
+### Findings on the first revision
+
+The interface reviewer blocked `2c45cae0`. These cases informed the fixes.
+
+- Simulating the missing Chromium 94 AbortSignal methods prevented
+  all calculations. Use the aborted flag and supply an AbortError
+  when a browser lacks the reason. Test cancellation before and
+  after worker creation.
+- At 320 px on the extreme five-orbit case, selecting 2.5 T on the
+  shared axis returned sample 1,629 on R and S and 1,782 on W. Align
+  the time origin and the three label centres. All must select 1,800.
+- On a path with an early reversal the first 16-pixel chord pointed
+  at 172.43°. Draw the initial tangent from the projected rates.
+  Stop at the first turn and omit an unresolved marker.
+- Restore keyboard focus inside the modal before removing its retry
+  button. Keep retries for the two dialogs separate.
+
+The physics review also led to two regressions bracketing the perigee
+limit by 0.1 m and checks on worker replies for a different starting
+anomaly or unusably large numbers. The 120 km cutoff and original
+fixture bounds are unchanged.
+
+The corrected browser journey passed all three languages in Chromium 153.
+It includes a cold offline opening on the 320 px Russian screen, a simulated
+missing API, keyboard retry, both projected-time regressions, the 3D maxima,
+cancel, reset and restoration of the planner. On the first attempt the local
+machine was also running T-1 and other tests. It exceeded 360 seconds during
+the third language. Running the corrected journey alone took 204.5 seconds
+with the same limit. The two worker-language tests that exceeded their
+5-second limits under load passed in isolation, in 3.40 s and 0.11 s.
+
+In Chromium 153, Firefox 155 and WebKit 26.6 the compiled worker produced
+43,212 rows each (12 inputs × 3,601 samples), passed the same 84 reference
+epochs in each browser and refused all four invalid or low-orbit requests.
+This checks the numerical worker in these engines. It is not a hardware
+test on the minimum supported devices.
+
 ## Integration and size
 
 [The owner's decisions](../../DECISIONS.md#s20-phase-3b-oe-6-15-december-2026)

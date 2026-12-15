@@ -27,6 +27,8 @@ function openExperiment(key: keyof typeof attempts, titles: typeof lambertTitle,
     d.remove();
   }, { once: true });
   async function load() {
+    // The retry button disappears while the replacement chunk loads.
+    if (body.contains(document.activeElement)) d.querySelector<HTMLButtonElement>('.dialog-close')?.focus();
     body.textContent = t('data.loading');
     const attempt = attempts[key];
     const address = attempt ? url + '?retry=' + attempt : url;

@@ -448,9 +448,9 @@ still 67.4 m.
   S points forward in the plane perpendicular to R, and W points along
   the angular momentum. The reference craft stays at the origin.
 - Press Play, drag the time slider or select a point on a time plot.
-  The arrow at the start shows the initial direction of the projected
-  path when it can be resolved. Open **Position and velocity at the
-  cursor** for both sets of components.
+  The start arrow follows the projected initial velocity when it is
+  nonzero and the first segment is long enough to show direction.
+  Open **Position and velocity at the cursor** for both sets of components.
 - Choose **Sampled maximum** to jump to the largest recorded 3D
   difference. The tool evaluates 720 intervals per reference period.
   A peak between samples can be larger.

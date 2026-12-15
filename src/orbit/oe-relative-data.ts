@@ -17,7 +17,9 @@ export interface Sample {
   cw: Rel6;
   ya: Rel6;
 }
-export type History = { status: 'ok'; period: number; rows: Sample[] };
+export type History = Pick<RelativeRequest, 'perigee' | 'e' | 'anomaly'> & {
+  status: 'ok'; period: number; rows: Sample[];
+};
 export type RelativeResult = History | { status: 'low' | 'invalid' | 'failed' };
 
 export const STEPS = 720;
@@ -34,7 +36,11 @@ export function reference({ perigee, e }: RelativeRequest) {
 
 export function six(v: unknown): v is Rel6 {
   if (!Array.isArray(v) || v.length !== 6) return false;
-  for (const x of v) if (!Number.isFinite(x)) return false;
+  // Require finite values that can be rounded to the table's millimetres
+  // and micrometres per second. This also keeps downstream norms finite.
+  for (let i=0; i<6; i++) {
+    if (!Number.isFinite(v[i]) || !Number.isSafeInteger(Math.round(v[i] * (i < 3 ? 1e3 : 1e6)))) return false;
+  }
   return true;
 }
 
@@ -52,7 +58,8 @@ const same = (v: Rel6, w: Rel6) => v.every((x,j) => x === w[j]);
 export function validRelative(value: unknown, p: RelativeRequest): value is RelativeResult {
   const r = value as RelativeResult;
   if (r?.status !== 'ok') return r?.status === 'low' || r?.status === 'invalid' || r?.status === 'failed';
-  if (!validInput(p) || r.period !== reference(p).period ||
+  if (!validInput(p) || r.perigee !== p.perigee || r.e !== p.e || r.anomaly !== p.anomaly ||
+      r.period !== reference(p).period ||
       !Array.isArray(r.rows) || r.rows.length !== STEPS * p.turns + 1) return false;
   for (const [i, row] of r.rows.entries()) {
     if (row?.t !== i / STEPS * r.period || !six(row.exact) || !six(row.cw) || !six(row.ya)) return false;

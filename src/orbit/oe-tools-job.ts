@@ -36,7 +36,9 @@ export function runOrbitTool(input: RelativeRequest, signal: AbortSignal): Promi
 export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
   progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult> {
   return new Promise((resolve, reject) => {
-    signal.throwIfAborted();
+    // Chromium 94 supports abort events but lacks throwIfAborted and reason.
+    const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
+    if (signal.aborted) throw reason();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
     const timer = setTimeout(fail, progress ? 60_000 : 30_000);
     let done = false;
@@ -49,7 +51,7 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
       worker.removeEventListener('messageerror', fail);
       worker.terminate();
     }
-    function abort() { stop(); reject(signal.reason); }
+    function abort() { stop(); reject(reason()); }
     function fail() { stop(); reject(new Error('Orbit worker failed')); }
     signal.addEventListener('abort', abort, { once: true });
     worker.onerror = (event) => { event.preventDefault(); fail(); };
