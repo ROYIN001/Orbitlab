@@ -95,6 +95,8 @@ export function sideView(boxes: readonly SideBox[], selected: string | null, pic
   root.setAttribute('aria-label', tx('fallback.title'));
   for (const b of boxes) {
     const r = svg('rect', { x: b.x0, y: -b.y1, width: Math.max(1e-3, b.x1 - b.x0), height: Math.max(1e-3, b.y1 - b.y0), class: `st-side-box${b.unit === selected ? ' sel' : ''}`, tabindex: 0, role: 'button' });
+    // Keep keyboard focus on the same assembly when the side view redraws.
+    r.dataset.k = `side-part:${b.unit}`;
     r.setAttribute('aria-label', b.label);
     r.setAttribute('aria-pressed', String(b.unit === selected));
     const t = svg('title');

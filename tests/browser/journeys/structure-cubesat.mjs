@@ -13,11 +13,14 @@ async function ready(page, mode, model = 'cubesat') {
 const byKey = (page) => (key) => page.locator(`.structure-screen [data-k="${key}"]`);
 const fits = (page) => page.evaluate(() => {
   const section = document.querySelector('.structure-screen');
-  const across = [...section.querySelectorAll('.st-model, .st-tab')].every((e) => {
-    const r = e.getBoundingClientRect();
-    return r.left >= 0 && r.right <= innerWidth + 1;
-  });
-  return across && section.scrollWidth <= section.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+  const fitsRow = (selector) => {
+    const boxes = [...section.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+    return boxes.every((r, i) => r.left >= 0 && r.right <= innerWidth + 1 && boxes.slice(i + 1).every((s) =>
+      s.left >= r.right - 1 || r.left >= s.right - 1 || s.top >= r.bottom - 1 || r.top >= s.bottom - 1));
+  };
+  const across = fitsRow('.st-model, .st-tab') && fitsRow('.st-name, .st-design, .st-scale:not([hidden])');
+  const inside = [...section.querySelectorAll('.st-layout, .st-stage-head, .st-bar, .st-strip')].every((e) => e.scrollWidth <= e.clientWidth + 1);
+  return across && inside && section.scrollWidth <= section.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
 });
 
 export default async function cubeSat(t) {
@@ -221,5 +224,16 @@ export default async function cubeSat(t) {
       && await tap('payload:camera').isChecked(), `${lang} keeps the selected camera, localised mass and narrow layout`);
   }
   await mobile.shot('phone-ru');
+  for (const [width, height] of [[568, 320], [621, 320], [667, 375], [800, 600], [1024, 700]]) {
+    await phone.setViewportSize({ width, height });
+    await phone.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await ready(phone, 'experiment');
+    if (width === 568) {
+      await tap('battery:large').tap();
+      await phone.locator('.st-verdict.st-ok').waitFor();
+    }
+    t.check(await fits(phone) && await phone.locator('.st-name').count() === 2,
+      `models, activities, labels and power chart fit ${width}×${height} in Russian`);
+  }
   mobile.checkErrors();
 }

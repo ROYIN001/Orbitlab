@@ -17,6 +17,9 @@ export interface LabelOptions {
   gap?: number;
   /** names kept this far inside the view's edges, px */
   margin?: number;
+  /** First and last usable line, clear of the design badge and the scale. */
+  top?: number;
+  bottom?: number;
   /** how far a name stands off its thing's outline, px */
   reach?: number;
   /** a name's widest width, px (it is kept inside the view by this) */
@@ -31,33 +34,38 @@ export interface LabelOptions {
  * rocket's stages stand one over another) turn about, left and right, so
  * the names do not pile up on one side. On each side the names keep their
  * things' order from top to bottom and stand at least `gap` apart; a column
- * that would run off the bottom is moved up as a whole.
+ * that would run off the bottom uses the space above it first, then the
+ * other side. The selected names have priority if both columns fill up.
  */
 export function layoutLabels(anchors: readonly Anchor[], width: number, height: number, options: LabelOptions = {}): PlacedLabel[] {
   const gap = options.gap ?? 22, margin = options.margin ?? 10, reach = options.reach ?? 18, labelWidth = options.width ?? 150;
-  const max = options.max ?? anchors.length;
+  const top = options.top ?? margin + 8, bottom = options.bottom ?? height - margin;
+  const rows = Math.max(0, 1 + Math.floor((bottom - top) / gap));
+  const max = Math.min(options.max ?? anchors.length, rows * 2);
   const inside = anchors.filter((a) => a.x >= 0 && a.x <= width && a.y >= 0 && a.y <= height);
   const kept = [...inside.filter((a) => a.strong), ...inside.filter((a) => !a.strong)].slice(0, max);
   const middle = width / 2, band = Math.max(12, width * 0.05);
   // top to bottom, so the turn-about of the middle ones follows their height
   const ordered = [...kept].sort((a, b) => a.y - b.y);
+  const space = { left: rows, right: rows };
   let turn = 0;
   const sided = ordered.map((a) => {
-    const side: 'left' | 'right' = a.x < middle - band ? 'left' : a.x > middle + band ? 'right' : (turn++ % 2 === 0 ? 'right' : 'left');
+    let side: 'left' | 'right' = a.x < middle - band ? 'left' : a.x > middle + band ? 'right' : (turn++ % 2 === 0 ? 'right' : 'left');
+    // A tall stack on one side of a short screen can use the other column.
+    if (!space[side]) side = side === 'left' ? 'right' : 'left';
+    space[side]--;
     return { a, side };
   });
   const out: PlacedLabel[] = [];
   for (const side of ['left', 'right'] as const) {
     const column = sided.filter((s) => s.side === side).map((s) => s.a);
-    let last = -Infinity;
-    const lines = column.map((a) => { last = Math.max(a.y, last + gap); return last; });
-    // run off the bottom: the whole column moves up, as far as the top allows
-    const over = lines.length ? lines[lines.length - 1] - (height - margin) : 0;
-    const shift = over > 0 ? Math.min(over, Math.max(0, lines[0] - margin - 8)) : 0;
+    let last = top - gap;
+    // Leave room for each later name before pinning this one near its anchor.
     column.forEach((a, k) => {
       const want = side === 'right' ? a.x + a.r + reach : a.x - a.r - reach;
-      const lx = side === 'right' ? Math.min(width - margin - labelWidth, Math.max(margin, want)) : Math.max(margin + labelWidth, Math.min(width - margin, want));
-      out.push({ ...a, side, lx, ly: Math.min(height - margin, Math.max(margin + 8, lines[k] - shift)) });
+      const lx = side === 'right' ? Math.min(width - margin - labelWidth, Math.max(middle + 4, want)) : Math.max(margin + labelWidth, Math.min(middle - 4, want));
+      last = Math.min(bottom - (column.length - 1 - k) * gap, Math.max(a.y, last + gap));
+      out.push({ ...a, side, lx, ly: last });
     });
   }
   return out;

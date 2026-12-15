@@ -47,6 +47,19 @@ describe('names beside a model\'s things', () => {
     expect(wide.find((p) => p.id === 'far-right')!.lx).toBe(W - 10 - 150);
   });
 
+  it('keeps names apart between a design badge and the scale even when all anchors line up on one side', () => {
+    const stack = [1, 2, 3, 4, 5].map((n) => a(String(n), 100, 8, 8, n === 5));
+    const limits = { width: 108, gap: 34, top: 54, bottom: 88 };
+    const placed = layoutLabels(stack, 320, 136, limits);
+    expect(placed.map((p) => p.id)).toEqual(['5', '1', '2', '3']);
+    for (const side of ['left', 'right'] as const) {
+      const column = placed.filter((p) => p.side === side);
+      expect(column.map((p) => p.ly)).toEqual([54, 88]);
+      expect(column.every((p) => side === 'left' ? p.lx < 160 : p.lx > 160)).toBe(true);
+    }
+    expect(layoutLabels(stack, 320, 100, { ...limits, bottom: 52 })).toEqual([]);
+  });
+
   it('leaves out what is not in the view, and when there are too many keeps the ones the view is about', () => {
     const many = [a('off', -5, 300), a('below', 500, H + 1), a('a', 300, 100), a('b', 300, 200), a('sel', 300, 300, 20, true), a('c', 300, 400)];
     const kept = layoutLabels(many, W, H, { max: 2 });

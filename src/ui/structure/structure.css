@@ -78,8 +78,8 @@
 .st-tab-mark { font-size: 11px; font-weight: 500; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
 .st-ok-mark { color: var(--ok); border-color: #3d6b50; }
 
-.st-canvas-box { grid-row: 2; grid-column: 1; min-height: 0; }
 .st-canvas-box {
+  grid-area: 2 / 1; min-height: 0;
   position: relative; overflow: hidden;
   border: 1px solid var(--line); border-radius: var(--radius); background: #0a1018;
 }
@@ -146,7 +146,7 @@
 .st-dot.is-place { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .st-dot.is-place.is-on { fill: var(--accent); }
 .st-dot.is-joint, .st-dot.is-joint.is-on { fill: rgba(139, 229, 205, 0.18); stroke: var(--accent); stroke-width: 2; }
-.st-badge-box { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; max-width: calc(100% - 20px); }
+.st-badge-box { position: absolute; inset: 10px 10px auto; display: flex; }
 .st-design { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--st-glass); border: 1px solid var(--line2); color: var(--muted); }
 .st-design.is-mine { color: var(--st-changed); border-color: #7a5a2a; }
 .st-scale {
@@ -187,7 +187,7 @@
 .st-turned { white-space: nowrap; }
 
 .st-strip {
-  display: grid; gap: 8px; align-items: stretch; min-width: 0;
+  display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere;
   grid-template-columns: minmax(200px, 1.05fr) minmax(250px, 1.15fr) minmax(240px, 1.2fr);
   grid-template-areas: 'verdict tiles chart' 'note note chart';
 }
@@ -197,7 +197,7 @@
 .st-short { background: #2a1712; color: #ffc7a8; border: 1px solid #7a4a3a; }
 .st-tiles { grid-area: tiles; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .st-tile { display: flex; flex-direction: column; gap: 1px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
-.st-tile strong { font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.st-tile strong { font-size: 14px; font-variant-numeric: tabular-nums; }
 .st-tile-label, .st-tile-delta { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 .st-tile-delta.st-worse { color: #ffc7a8; }
 .st-tile-delta.st-better { color: #a6f0c2; }
@@ -369,10 +369,10 @@
 
 /* ── a narrow screen: the picture first and kept in sight, the panels under it ── */
 
-@media (max-width: 860px) and (orientation: portrait), (max-width: 620px) {
+@media (max-width: 860px) and (min-height: 521px), (max-width: 620px) {
   /* the picture takes half of what the section has (`--st-h`, the section's own height: the app's header is not the section's) */
   .structure-screen {
-    overflow-x: hidden; overflow-y: auto; --st-canvas-h: clamp(200px, calc(var(--st-h, 86dvh) * 0.5), 640px);
+    overflow-x: hidden; overflow-y: auto; --st-canvas-h: clamp(112px, calc(var(--st-h, 86dvh) * 0.5), 640px);
     /* a control the keyboard or a screen reader moves to is brought clear of the picture that stays */
     scroll-padding-top: calc(var(--st-canvas-h) + 12px);
   }
@@ -380,7 +380,7 @@
   /* the stage's parts lie in the page's own flow, so the picture can stay while the rest scrolls */
   .st-stage { display: contents; }
   /* the models in one row, the activities in the next, each as wide as its share: none lies off the screen's edge */
-  .st-stage-head { padding: 6px 8px; gap: 6px; flex-wrap: wrap; }
+  .st-stage-head { padding: 6px 8px; gap: 6px; }
   .st-models { flex: none; }
   .st-tabs { flex: 1 1 100%; }
   .st-tab { flex: 1 1 0; flex-wrap: wrap; justify-content: center; padding: 6px 4px; min-height: 40px; gap: 3px; min-width: 0; }
@@ -428,20 +428,24 @@
   .st-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .st-slider input { width: 96px; }
 }
-/* a phone on its side: two columns still, the bar kept short */
-@media (max-height: 520px) and (orientation: landscape) and (min-width: 621px) {
-  .st-layout { grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); }
+/* Let the controls scroll clear of the picture on short phones. */
+@media (max-height: 520px) and (max-width: 620px) {
+  .st-hand-box, .structure-screen[data-mode='experiment'] .st-verdict, .st-side-tabs { position: static; }
+}
+/* On a short landscape screen let the model and activity buttons use the full row. */
+@media (max-height: 520px) and (min-width: 621px) {
+  .st-layout { grid-template-columns: minmax(0, 1.25fr) minmax(288px, 1fr); grid-template-rows: auto minmax(min(140px, 54%), 1fr) auto; }
   .st-hint { display: none; }
-  /* the picture keeps a height worth looking at; what the bar holds beyond that scrolls inside the bar */
-  .st-stage { grid-template-rows: auto minmax(150px, 1fr) auto; }
-  .st-stage-head { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .st-bar { max-height: none; min-height: 0; overflow-y: auto; }
+  .st-stage { display: contents; }
+  .st-stage-head { grid-column: 1 / -1; gap: 4px; }
+  .st-model, .st-tab { padding: 4px; gap: 4px; }
+  .st-side { grid-column: 2; grid-row: 2 / 4; }
+  .st-bar { max-height: none; min-height: 0; }
   .st-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .st-tools > * { flex: none; }
-  .st-strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'verdict tiles' 'chart chart' 'note note'; }
 }
 /* a middling width: the results under the picture in two rows */
-@media (min-width: 861px) and (max-width: 1240px) {
+@media (min-width: 621px) and (max-width: 1240px) {
   .st-strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: 'verdict tiles' 'chart chart' 'note note'; }
   .st-strip-chart .st-chart { max-height: 120px; }
 }
