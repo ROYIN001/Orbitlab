@@ -135,12 +135,18 @@ machine was also running T-1 and other tests. It exceeded 360 seconds during
 the third language. Running the corrected journey alone took 204.5 seconds
 with the same limit. The two worker-language tests that exceeded their
 5-second limits under load passed in isolation, in 3.40 s and 0.11 s.
+The existing Lambert journey reached its 240 s limit during the third
+language on this software GPU. At `BROWSER_SCALE=0.125` it passed all
+three in 177.6 s. The scale changes the pixel density of the rendered
+canvas. The CSS viewports, assertions and time limit stayed the same.
 
 In Chromium 153, Firefox 155 and WebKit 26.6 the compiled worker produced
 43,212 rows each (12 inputs × 3,601 samples), passed the same 84 reference
 epochs in each browser and refused all four invalid or low-orbit requests.
-This checks the numerical worker in these engines. It is not a hardware
-test on the minimum supported devices.
+A separate check mounted the compiled panel directly in each engine.
+All 64 checks per browser passed, covering Thai at 1,366 px, English
+at 1,024 px and Russian at 320 px. These are software browser checks.
+Minimum-version phones and tablets were not available.
 
 ## Integration and size
 
@@ -166,19 +172,65 @@ Local production builds with committed data in decimal kB follow.
 The initial page still references 41 files. The panel and the new
 engine stay outside that set.
 
-| Group | Base 0fedd1bf | Trial | Ceiling |
-|---|---:|---:|---:|
-| Initial including HTML | 3,894.3 | 3,894.9 | |
-| Initial gzip | 1,207.1 | 1,207.4 | |
-| Initial Brotli | 997.7 | 998.2 | |
-| Orbit tools worker entry | 3.568 | 3.660 | 5 |
-| Other chunks | 2,398.6 | 2,404.8 | 2,410 |
-| Precached code | 11,333.8 | 11,340.5 | 11,362 |
-| Entire precache | 12,452.6 | 12,459.2 | 12,706 |
+| Group | Base 0fedd1bf | Trial | Corrected 7382776e | Ceiling |
+|---|---:|---:|---:|---:|
+| Initial including HTML | 3,894.3 | 3,894.9 | 3,895.0 | |
+| Initial gzip | 1,207.1 | 1,207.4 | 1,207.5 | |
+| Initial Brotli | 997.7 | 998.2 | 998.1 | |
+| Orbit tools worker entry | 3.568 | 3.660 | 3.660 | 5 |
+| Other chunks | 2,398.6 | 2,404.8 | 2,405.4 | 2,410 |
+| Precached code | 11,333.8 | 11,340.5 | 11,341.2 | 11,362 |
+| Entire precache | 12,452.6 | 12,459.2 | 12,459.9 | 12,706 |
 
 The unconnected calculation in `08a93d39` kept the base D-64 hash
-`4fcf1bb3`. The shared worker import changes it, so the release requires
-fresh Heavy and Fleet evidence.
+`4fcf1bb3`. The first integrated head changed it to `0ae58c77`. Validation
+of the additional fields in the corrected job changes it to `f287053f`,
+so the release requires fresh Heavy and Fleet evidence.
+
+### Checks before release
+
+The local build on `7382776e` passed type checking and the budget.
+The focused run passed 231 cases in 18 files, plus both worker-language
+cases in isolation. All 152 verification and browser sharding checks
+passed. The trial and corrected builds passed the checks of 162 file
+checksums and 128 precache revisions.
+
+The [T-1 harness](../../../tests/browser/t1/README.md) with the committed
+snapshots and Chromium 153 hit its 120 s limit on Monte Carlo on the base.
+On the trial it also timed out on flight and tune under concurrent load.
+The two complete harness commands therefore returned failure. To check
+the outputs, separate diagnostics let the timed-out workers finish with
+the same requests, `runInPage` function and canonical encoding. No project
+timeout or comparison rule changed.
+
+- Monte Carlo returned both replies in 441.2 s on the base and 407.4 s
+  on the trial. Their canonical output was identical.
+- The separate candidate checks received all 61 flight messages in
+  139.3 s and the tune result after 30 progress messages in 58.3 s.
+  Both matched the original complete outputs byte for byte.
+- Across all twelve earlier workers the completed canonical byte sequences
+  agreed, including both W-L recheck inputs. Cancellation, precaching
+  and failed imports passed in both original runs. The static imports
+  of the twelve workers in the corrected build were also checked against
+  the trial. The recheck build stamp and corresponding chunk name differ.
+  The new worker entry belongs to the separate OE checks.
+
+[First CI run](https://github.com/ROYIN001/Orbitlab/actions/runs/49635381152)
+on `2c45cae0` failed during setup of browser shard 2. Ubuntu's lists
+loaded. The Microsoft package source returned HTTP 403 to
+`apt-get update` before Chromium installation. The same source succeeded
+on other runners in this run. Twenty-three of 29 smoke journeys ran.
+
+All 11,625 unit cases ran, with one timed out. The existing Electron
+ascent in `tests/ascent.test.ts` took 32.364 s against its 30 s limit.
+That case took 12.979 s in the previous PR's
+[CI](https://github.com/ROYIN001/Orbitlab/actions/runs/49594118131)
+and 18.205 s during the previous
+[Pages build](https://github.com/ROYIN001/Orbitlab/actions/runs/49607717757).
+Locally the isolated case passed in 29.888 s on `7382776e`. None of
+the 145 modules reached by bundling the test and its two setup entries
+changed. The test and its limit are unchanged. Require a complete fresh
+CI run on the revised head. Keep reports from different runs separate.
 
 ## Reproduction
 
