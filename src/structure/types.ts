@@ -33,10 +33,10 @@ export type PartCategory = 'load' | 'mount' | 'wall' | 'mechanism' | 'equipment'
 
 export const PART_CATEGORIES: readonly PartCategory[] = ['wall', 'load', 'mount', 'mechanism', 'equipment', 'propulsion'];
 
-/** The section's two models in this pilot. */
-export type StructureModelId = 'soyuz-st31' | 'edusat';
+/** The models offered by the Structure section. */
+export type StructureModelId = 'soyuz-st31' | 'edusat' | 'cubesat';
 
-export const STRUCTURE_MODELS: readonly StructureModelId[] = ['soyuz-st31', 'edusat'];
+export const STRUCTURE_MODELS: readonly StructureModelId[] = ['soyuz-st31', 'edusat', 'cubesat'];
 
 /** Orbitlab's three levels, as the depth a model is read at (src/ui/app-mode.ts's `AppLevel`, without importing the UI). */
 export type Depth = 'watch' | 'explore' | 'engineer';

@@ -5,6 +5,7 @@
  * copy that never changes the reference, and figures that always belong to
  * the design they were computed for.
  */
+import { CUBE_ASSEMBLY } from '../src/structure/cubesat';
 import { describe, expect, it } from 'vitest';
 import { STRUCTURE_STORE_KEY, freshProgress, readProgress, writeProgress } from '../src/structure/progress';
 import { SOYUZ_ASSEMBLY } from '../src/structure/soyuz';
@@ -13,7 +14,7 @@ import { REFERENCE_DESIGN, designKey, eduFigures } from '../src/structure/edusat
 import { POWER_ENV } from '../src/structure-host/power-env';
 import { WORKSPACE_KEYS, isWorkspaceKey } from '../src/workspace/registry';
 
-const specs = { 'soyuz-st31': SOYUZ_ASSEMBLY, edusat: EDUSAT_ASSEMBLY };
+const specs = { cubesat: CUBE_ASSEMBLY, 'soyuz-st31': SOYUZ_ASSEMBLY, edusat: EDUSAT_ASSEMBLY };
 
 describe('the Structure section\'s stored progress', () => {
   it('is a key of the profile, so it goes with the profile and nowhere else', () => {
@@ -32,6 +33,33 @@ describe('the Structure section\'s stored progress', () => {
     const back = readProgress(writeProgress(p), specs);
     expect(back.writable).toBe(true);
     expect(back.progress).toEqual(p);
+  });
+
+  it('round-trips an older v1 record with the new assembly and design, preserving EduSat', () => {
+    const edu = { battery: 'battery-2cell', payload: 'camera-night' };
+    const previous = {
+      version: 1, model: 'edusat', mode: { edusat: 'experiment' }, experiment: edu, showing: 'mine',
+      assembly: { edusat: { placed: { frame: { slot: 'frame', orientation: 0 }, stack: { slot: 'stack', orientation: 0 } } } },
+    };
+    const p = readProgress(JSON.stringify(previous), specs).progress;
+    expect(p.cube).toEqual({ experiment: null, showing: 'reference' });
+    expect(p.assembly.cubesat.placed).toEqual({});
+    p.model = 'cubesat';
+    p.mode.cubesat = 'experiment';
+    p.cube = { showing: 'mine', experiment: { battery: 'large', payload: 'camera' } };
+    p.assembly.cubesat = { placed: { frame: { slot: 'frame', orientation: 0 } }, history: [] };
+    p.completed.cubesat = '2026-12-15T00:00:00.000Z';
+    const copy = readProgress(writeProgress(p), specs).progress;
+    expect(copy).toEqual(p);
+    expect(copy.experiment).toEqual(edu);
+    expect(copy.assembly.edusat.placed).toEqual(previous.assembly.edusat.placed);
+    expect(copy.showing).toBe('mine');
+    for (const experiment of [edu, null, { battery: 'small', payload: 'unknown' }]) {
+      const bad = JSON.stringify({ ...previous, cube: { showing: 'mine', experiment } });
+      const read = readProgress(bad, specs).progress;
+      expect(read.cube).toEqual({ experiment: null, showing: 'reference' });
+      expect(read.experiment).toEqual(edu);
+    }
   });
 
   it('reads nothing, a damaged record or a newer one as fresh; writes over a damaged one (the profile sets it aside), never a newer one', () => {
@@ -94,7 +122,7 @@ describe('what a record carries from before', () => {
     const raw = JSON.stringify({ version: 1, assembly: { edusat: { placed: { stack: { slot: 'stack', orientation: 0 }, frame: { slot: 'frame', orientation: 0 } } } }, completed: { edusat: 'yesterday', 'soyuz-st31': '2026-11-09T10:00:00.000Z' } });
     const { progress } = readProgress(raw, specs);
     expect(Object.keys(progress.assembly.edusat.placed).sort()).toEqual(['frame', 'stack']);
-    expect(progress.completed).toEqual({ edusat: null, 'soyuz-st31': '2026-11-09T10:00:00.000Z' });
+    expect(progress.completed).toEqual({ edusat: null, cubesat: null, 'soyuz-st31': '2026-11-09T10:00:00.000Z' });
   });
 });
 

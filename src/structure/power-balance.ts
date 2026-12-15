@@ -205,12 +205,23 @@ export function simulatePower(s: PowerScenario, input: PowerInput): PowerResult 
   if (input.loads.some((l) => !(l.watts >= 0))) throw new RangeError('a load must be 0 W or more');
   if (!(Number.isInteger(s.orbits) && s.orbits >= 1)) throw new RangeError('orbits must be a whole number from 1');
   if (!(s.period > 0 && Number.isFinite(s.period)) || !(s.eclipse >= 0 && s.eclipse < s.period)) throw new RangeError('the period must be more than 0 s and the shadow from 0 s to less than the period');
-  const { segments, period, eclipse, daylight } = powerSegments(s, input);
-  const chargeEff = s.Xe / (s.Xd * s.batteryEff);
-  const dischargeEff = s.batteryEff;
-  const capacity = input.batteryWh * HOUR; // J
-  const floor = capacity * (1 - s.dod);
-  let e = capacity * s.startCharge;
+  const array = arrayPower(s, input.cellArea);
+  return balancePower(powerSegments(s, input), {
+    array, bus: array * s.Xd, batteryWh: input.batteryWh, dod: s.dod, startCharge: s.startCharge,
+    chargeEff: s.Xe / (s.Xd * s.batteryEff), dischargeEff: s.batteryEff,
+  });
+}
+
+/** Integrate prepared bus segments in seconds. CubeSat specifies effective watts directly. */
+export function balancePower(
+  { segments, period, eclipse, daylight }: ReturnType<typeof powerSegments>,
+  { array, bus, batteryWh, dod, startCharge, chargeEff, dischargeEff }: {
+    array: number; bus: number; batteryWh: number; dod: number; startCharge: number; chargeEff: number; dischargeEff: number;
+  },
+): PowerResult {
+  const capacity = batteryWh * HOUR; // J
+  const floor = capacity * (1 - dod);
+  let e = capacity * startCharge;
   let min = e;
   let shed = 0;
   const curve: ChargePoint[] = [{ t: 0, charge: e / HOUR }];
@@ -256,10 +267,9 @@ export function simulatePower(s: PowerScenario, input: PowerInput): PowerResult 
     orbit.filter((g) => !only || only(g)).reduce((sum, g) => sum + (pick(g) * (g.t1 - g.t0)) / HOUR, 0);
   const sunlitDemandWh = energy((g) => g.demand, (g) => g.sunlit);
   const eclipseDemandWh = energy((g) => g.demand, (g) => !g.sunlit);
-  const array = arrayPower(s, input.cellArea);
   return {
     period, eclipse, daylight,
-    arrayPower: array, busPower: array * s.Xd,
+    arrayPower: array, busPower: bus,
     capacityWh: capacity / HOUR, floorWh: floor / HOUR, chargeEff, dischargeEff,
     segments, curve, minChargeWh: min / HOUR, finalChargeWh: e / HOUR, shortfalls, shedWh: shed / HOUR,
     perOrbit: { supplyWh: energy((g) => g.supply), demandWh: sunlitDemandWh + eclipseDemandWh, sunlitDemandWh, eclipseDemandWh },

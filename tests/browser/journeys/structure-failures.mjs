@@ -173,6 +173,16 @@ export default async function structureFailures(t) {
     await k(page, 'asm-next').click();
     await k(page, 'asm-next').click();
     t.check((await page.locator('.structure-screen .st-asm .st-progress').textContent()).includes('2/13') && await page.locator('.structure-screen .st-side-box').count() === 2, 'assembling works without the 3-D, the side view showing what is in place');
+    await k(page, 'model:cubesat').click();
+    const boxes = page.locator('.structure-screen .st-side-box');
+    await boxes.nth(8).waitFor();
+    await boxes.nth(5).press('Enter');
+    t.check(await boxes.count() === 9 && await boxes.nth(5).getAttribute('aria-pressed') === 'true',
+      'the CubeSat side view selects a battery with the keyboard');
+    await k(page, 'mode:assemble').click();
+    await k(page, 'asm-next').click();
+    t.check((await page.locator('.structure-screen .st-asm .st-progress').textContent()).includes('1/9')
+      && await boxes.count() === 1, 'a separate CubeSat assembly is usable without WebGL');
     app.checkErrors();
     await app.context.close();
   }

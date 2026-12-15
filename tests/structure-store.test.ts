@@ -6,10 +6,49 @@
  * optional helper, and what is kept in the learner's profile.
  */
 import { describe, expect, it } from 'vitest';
+import { CUBE_REFERENCE, cubeFigures, cubePreview } from '../src/structure/cubesat';
 import { REFERENCE_DESIGN } from '../src/structure/edusat-design';
 import { relationStatus } from '../src/structure/model';
 import { STRUCTURE_STORE_VERSION } from '../src/structure/progress';
 import { fakeApp, openStore } from './structure-harness';
+
+describe('two independent satellite activities', () => {
+  it('keeps the selection through depth changes, and separates the two assemblies, copies and receipts', async () => {
+    const { store, app } = await openStore({ model: 'cubesat', mode: 'assemble', level: 'watch' });
+    store.fit('frame');
+    store.fit('mounting-panel');
+    store.open('engineer', 'cubesat', 'experiment');
+    store.makeExperiment(CUBE_REFERENCE);
+    const mine = { battery: 'large', payload: 'camera' } as const;
+    store.setExperiment(mine);
+    store.select('battery');
+    for (const level of ['watch', 'explore', 'engineer'] as const) {
+      store.open(level);
+      expect(store.shown()?.id).toBe('battery');
+      expect(store.pictureDesign()).toEqual(mine);
+    }
+    const sent = cubePreview('3U', cubeFigures(mine));
+    store.sent = { key: 'cube', where: 'orbit', sent, receipt: null, check: null };
+    store.noteSend('no', () => 'cube');
+    store.open('explore', 'edusat', 'experiment');
+    expect([store.sent, store.sendNote, store.pictureDesign()]).toEqual([null, null, null]);
+    store.makeExperiment(REFERENCE_DESIGN);
+    store.setExperiment({ ...REFERENCE_DESIGN, payload: 'camera-night' });
+    store.setExperiment(mine); // a late callback belonging to the other model
+    expect(store.pictureDesign()?.payload).toBe('camera-night');
+    expect(store.check().placed).toBe(0);
+    store.open('explore', 'cubesat');
+    expect(store.sent?.sent).toEqual(sent);
+    expect(store.pictureDesign()).toEqual(mine);
+    store.open('explore', 'cubesat', 'assemble');
+    expect(store.pictureDesign()).toBeNull();
+    expect(store.check().placed).toBe(2);
+    const next = await openStore({ model: 'cubesat', mode: 'experiment' }, fakeApp(app.stored.text));
+    expect(next.store.pictureDesign()).toEqual(mine);
+    expect(next.store.sent).toBeNull();
+    expect(next.store.progress.experiment?.payload).toBe('camera-night');
+  });
+});
 
 describe('where the section is', () => {
   it('opens at the address\'s depth, model and activity, and does not take an activity the model lacks', async () => {

@@ -88,7 +88,7 @@
     },
     { "id": "structure", "why": "The Structure & Assembly section (owner, 2026-11-09): its pure core, model files, viewer and screen.",
       "paths": ["src/structure/**", "src/structure-host/**", "src/ui/structure/**", "src/ui/structure-loader.ts", "src/render/structure-*.ts", "src/render/edusat-model.ts", "scripts/structure-meshes.mjs", "public/structure/**"],
-      "checks": { "commands": ["@app-build"], "unit": ["tests/structure-*.test.ts", "tests/architecture.test.ts", "tests/privacy-inventory.test.ts"], "browser": ["structure-assembly", "structure-failures", "structure-entries"] } },
+      "checks": { "commands": ["@app-build"], "unit": ["tests/structure-*.test.ts", "tests/architecture.test.ts", "tests/privacy-inventory.test.ts"], "browser": ["structure-assembly", "structure-cubesat", "structure-failures", "structure-entries"] } },
     {
       "id": "astro",
       "why": "S20: the physics base (src/astro/base) and the long-term propagator built on it (src/astro/propagate), with their reference fixtures. The propagator is called by the Orbit section since W-O; its changes also select the Orbit checks (rule astro-propagate, S20 section 5.3).",
@@ -230,7 +230,7 @@
     {
       "id": "verification-workflows",
       "why": "VERIFICATION.md verification/workflows/inventory row (actionlint is run separately).",
-      "paths": ["scripts/verification/**", "scripts/html-comments.mjs", "scripts/pack-eop.mjs", "tests/browser/t1/**", "tests/verification/**", ".github/**", ".gitattributes", ".gitignore"],
+      "paths": ["scripts/verification/**", "scripts/html-comments.mjs", "scripts/pack-eop.mjs", "scripts/pack-structure.mjs", "tests/browser/t1/**", "tests/verification/**", ".github/**", ".gitattributes", ".gitignore"],
       "checks": { "commands": ["node-verification"], "unit": ["tests/repo-hygiene.test.ts"] }
     },
     {

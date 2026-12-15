@@ -383,8 +383,8 @@
   .st-stage-head { padding: 6px 8px; gap: 6px; flex-wrap: wrap; }
   .st-models { flex: none; }
   .st-tabs { flex: 1 1 100%; }
-  .st-tab { flex: 1 1 0; justify-content: center; padding: 6px 6px; min-height: 40px; gap: 5px; min-width: 0; }
-  .st-tab .st-btn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-tab { flex: 1 1 0; flex-wrap: wrap; justify-content: center; padding: 6px 4px; min-height: 40px; gap: 3px; min-width: 0; }
+  .st-tab-mark { white-space: normal; text-align: center; }
   .st-model { min-height: 34px; padding: 4px 8px; }
   .st-canvas-box { position: sticky; top: 0; z-index: 3; height: var(--st-canvas-h); flex: none; border-radius: 0; border-left: 0; border-right: 0; }
   .st-hint { display: none; }

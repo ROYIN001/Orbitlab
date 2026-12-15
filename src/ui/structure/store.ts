@@ -15,6 +15,7 @@ import {
   checkAssembly, dependents, install, missingFor, nextUnits, occupant, remove, restart, undo,
   type AssemblyCheck, type AssemblyRefusal, type AssemblySpec, type AssemblyState,
 } from '../../structure/assembly';
+import { isCubeDesign, type CubeSatDesign } from '../../structure/cubesat';
 import type { EduDesign } from '../../structure/edusat-design';
 import type { HandoffPreview, HandoffReceipt, HandoffTarget, ReceiptCheck } from '../../structure/handoff';
 import { atDepth, nodeOfUnit, posed, ruleFor, unitOf, unitsUnder, type ModelNode, type OrderRule, type Pose } from '../../structure/model';
@@ -103,7 +104,9 @@ export class StructureStore {
   readonly expanded = new Set<string>();
   message: Note | null = null;
   sendNote: Note | null = null;
-  sent: SentRecord | null = null;
+  private readonly receipts = each<SentRecord | null>(() => null);
+  get sent(): SentRecord | null { return this.receipts[this.model]; }
+  set sent(value: SentRecord | null) { this.receipts[this.model] = value; }
   /** a part being dragged on the picture (the visit's): how far it is from where it lay, m */
   drag: { unit: string; move: readonly [number, number, number] } | null = null;
   /** asked of the screen once and then cleared: move the view (to the selection, home, the cutaway's side, an assembly laid out) */
@@ -163,7 +166,7 @@ export class StructureStore {
   places(): { id: string; reference: string }[] { return this.spec.slots.filter((s) => !this.isOperation(s.reference)); }
   /** What can be done next is only steps that fit no part: every part is in. */
   get stepsOnly(): boolean { const next = this.next(); return next.length > 0 && next.every((u) => this.isOperation(u)); }
-  /** The reference's own order (what a guide and the other model's "next" lead to). */
+  /** The reference order reached from a guide or another model. */
   useReference(): void { if (this.progress.siteOn) { this.progress.siteOn = false; this.save(); } }
   /** The loose parts wait as outlines where they belong: the learner's switch, and always under the site's order (its parts wait in their halls). */
   get outlined(): boolean { return this.view.outline || !!this.site; }
@@ -214,7 +217,7 @@ export class StructureStore {
     if (depthChanged) this.fitViewsToDepth();
     let changed = false;
     // (what was last said of one model's assembly is not said under the other's)
-    if (model && model !== this.progress.model) { this.progress.model = model; changed = true; this.message = null; }
+    if (model && model !== this.progress.model) { this.progress.model = model; changed = true; this.message = this.sendNote = null; this.drag = null; }
     const m = this.progress.model;
     if (mode && this.adapters[m].activities.includes(mode) && mode !== this.progress.mode[m]) this.enter(mode);
     else if (changed) this.save();
@@ -273,7 +276,7 @@ export class StructureStore {
     if (!adapter.activities.includes(mode)) return;
     const was = this.mode;
     this.progress.mode[this.model] = mode;
-    if (mode === 'experiment' && !this.progress.experiment) this.progress.showing = 'reference';
+    if (mode === 'experiment' && !this.hasExperiment) this.work.showing = 'reference';
     this.message = null;
     if (was !== mode) {
       // each activity starts from its own clear picture: nothing left selected, held, followed or flown from the last
@@ -758,33 +761,35 @@ export class StructureStore {
 
   // ─── the design being changed ─────────────────────────────────────────────
 
-  /** The learner's design is on the picture (only ever in the experiment; every other activity shows the reference). */
-  get showingMine(): boolean { return this.mode === 'experiment' && this.progress.showing === 'mine' && !!this.progress.experiment; }
+  private get work() { return this.model === 'cubesat' ? this.progress.cube : this.progress; }
+  get hasExperiment(): boolean { return !!this.adapter.experiment && !!this.work.experiment; }
+  get showingMine(): boolean { return this.mode === 'experiment' && this.work.showing === 'mine' && this.hasExperiment; }
 
-  /** The design the picture shows now, or null for the reference. */
-  pictureDesign(): EduDesign | null { return this.showingMine ? this.progress.experiment : null; }
+  /** Exploration and assembly always use the reference, leaving each copy intact. */
+  pictureDesign(): EduDesign | CubeSatDesign | null { return this.showingMine ? this.work.experiment : null; }
 
-  /** Make "my experiment" if there is none (a copy of `reference`), and show it. */
-  makeExperiment(reference: EduDesign): void {
-    if (!this.progress.experiment) this.progress.experiment = { ...reference };
-    this.progress.showing = 'mine';
+  makeExperiment(reference: EduDesign | CubeSatDesign): void {
     this.focusNext ??= 'show:mine';
-    this.sendNote = null;
-    this.save();
-    this.emit();
+    if (this.hasExperiment) this.showDesign('mine');
+    else this.setExperiment(reference);
   }
 
-  setExperiment(design: EduDesign): void {
-    this.progress.experiment = { ...design };
-    this.progress.showing = 'mine';
-    this.sendNote = null;
-    this.save();
-    this.emit();
+  setExperiment(design: EduDesign | CubeSatDesign): void {
+    const before = this.work.experiment;
+    if (isCubeDesign(design)) {
+      if (this.model !== 'cubesat') return;
+      this.progress.cube.experiment = { ...design };
+    } else {
+      if (this.model !== 'edusat') return;
+      this.progress.experiment = { ...design };
+    }
+    if (before && (before.battery !== design.battery || before.payload !== design.payload)) this.env.handoff.forgetOrbit(this.model);
+    this.showDesign('mine');
   }
 
   showDesign(which: 'mine' | 'reference'): void {
-    if (which === 'mine' && !this.progress.experiment) return;
-    this.progress.showing = which;
+    if (which === 'mine' && !this.hasExperiment) return;
+    this.work.showing = which;
     this.sendNote = null;
     this.save();
     this.emit();

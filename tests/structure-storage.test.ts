@@ -9,6 +9,7 @@
  * `save`): a write kept, a read-only profile's refusal and a browser's
  * refusal each told apart.
  */
+import { CUBE_ASSEMBLY } from '../src/structure/cubesat';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkspaceError, WorkspaceRepository, type WorkspaceLocks } from '../src/workspace/repository';
 import { bindWorkspaceStorage, workspaceStorage } from '../src/workspace/storage';
@@ -20,7 +21,7 @@ import { STRUCTURE_PROFILE_KEY, structureEnv, type StructureLoaderHost } from '.
 import { loadedAdapters } from './structure-harness';
 
 const QUARANTINE = 'orbitlab.import.quarantine.v1';
-const specs = { 'soyuz-st31': SOYUZ_ASSEMBLY, edusat: EDUSAT_ASSEMBLY };
+const specs = { cubesat: CUBE_ASSEMBLY, 'soyuz-st31': SOYUZ_ASSEMBLY, edusat: EDUSAT_ASSEMBLY };
 /** The storage the app hands the section (its other doors are not gone through here). */
 const storage = () => structureEnv({} as StructureLoaderHost).storage;
 
@@ -81,6 +82,27 @@ describe('the Structure section\'s record in the profile', () => {
     bindWorkspaceStorage(binding, (fn) => second.registerFlush(fn), (write) => ({ ...binding.token(write), durable: true }));
     expect(storage().write(writeProgress(freshProgress()))).toBe('readonly');
     first.close(); second.close();
+  });
+
+  it('cannot overwrite existing work after a failed first read, even when saves and flushes are possible', async () => {
+    const disk = memory();
+    const before = writeProgress({ ...freshProgress(), experiment: { battery: 'battery-2cell', payload: 'camera-night' } });
+    disk.setItem(STRUCTURE_PROFILE_KEY, before);
+    const getItem = vi.fn(disk.getItem).mockImplementationOnce(() => { throw Error('temporary profile error'); });
+    const setItem = vi.fn(disk.setItem);
+    const flushes: (() => void | Promise<void>)[] = [];
+    bindWorkspaceStorage({ ...disk, getItem, setItem }, (fn) => { flushes.push(fn); return () => {}; }, () => ({ durable: true }) as never);
+    const env = structureEnv({} as StructureLoaderHost);
+    const store = new StructureStore(env, await loadedAdapters(env));
+    store.open('engineer', 'cubesat', 'experiment');
+    store.setExperiment({ battery: 'large', payload: 'camera' });
+    await Promise.all(flushes.map((save) => save()));
+    expect(store.storeNote).toBe('failed');
+    expect(store.pictureDesign()).toEqual({ battery: 'large', payload: 'camera' });
+    expect(setItem).not.toHaveBeenCalled();
+    const nextVisit = storage();
+    expect(nextVisit.read()).toBe(before);
+    expect(nextVisit.write(before)).toBe('ok');
   });
 
   it('tells a profile that takes no writes from a browser that refuses one, and reads nothing where nothing can be read', () => {

@@ -905,6 +905,15 @@ class App {
         const held = this.playground.heldHandoff();
         return held && { ...held, replaced: 0 };
       },
+      heldOrbit: (h) => {
+        const held = h === this.handoff && this.playground.heldHandoff();
+        return held ? { ...held, replaced: 0 } : null;
+      },
+      forgetOrbit: (h) => {
+        if (h !== this.handoff) return;
+        this.handoff = null;
+        this.playground.withdrawDesign(h);
+      },
       toLaunch: (doc, level) => {
         this.goLive(); this.playing = false;
         const parsed = this.panel.share.apply(doc, 'build');

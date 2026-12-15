@@ -6,6 +6,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts';
 import { packEop } from './scripts/pack-eop.mjs';
+import { packStructure } from './scripts/pack-structure.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -91,6 +92,26 @@ function earthOrientationPlugin(): Plugin {
     enforce: 'post',
     transform(code, id) {
       if (resolve(id) === table) return packEop(code);
+    },
+  };
+}
+
+function structureCopyPlugin(): Plugin {
+  const thai = join(root, 'src/ui/structure/text.ts');
+  const files = new Map([
+    [thai, 'th'],
+    [join(root, 'src/ui/structure/structure-en.ts'), 'copy'],
+    [join(root, 'src/ui/structure/structure-ru.ts'), 'copy'],
+  ]);
+  return {
+    name: 'orbitlab-structure-copy',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      const name = files.get(resolve(id));
+      if (!name) return;
+      if (name === 'copy') this.addWatchFile(thai);
+      return packStructure(code, name, name === 'th' ? code : readFileSync(thai, 'utf8'));
     },
   };
 }
@@ -216,7 +237,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), earthOrientationPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), earthOrientationPlugin(), structureCopyPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',

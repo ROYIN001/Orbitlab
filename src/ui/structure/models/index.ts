@@ -8,6 +8,7 @@
 import type { StructureMode } from '../../../structure/progress';
 import { STRUCTURE_MODELS, type StructureModelId } from '../../../structure/types';
 import type { StructureEnv } from '../env';
+import { cubeAdapter } from './cubesat';
 import { edusatAdapter } from './edusat';
 import { soyuzAdapter } from './soyuz';
 import type { ModelAdapter } from './types';
@@ -15,6 +16,7 @@ import type { ModelAdapter } from './types';
 const MAKERS: Readonly<Record<StructureModelId, (env: StructureEnv) => ModelAdapter>> = {
   'soyuz-st31': soyuzAdapter,
   edusat: edusatAdapter,
+  cubesat: cubeAdapter,
 };
 
 export function makeAdapters(env: StructureEnv): Record<StructureModelId, ModelAdapter> {
