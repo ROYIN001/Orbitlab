@@ -562,6 +562,12 @@ end at a gate; PROGRESS's register holds each package's state.
   two modes check up to 48 hours and require at least 120 km of radial height.
   Each burn has fixed inertial direction and constant mass flow. The endpoints
   use circular reference velocities. The experiment leaves the planner unchanged.
+- [Relative motion](development/reports/3B-OE6.md) compares the rotating-frame
+  CW and YA solutions with two Kepler orbits over ¼–5 reference periods.
+  The maximum is sampled at 720 intervals per orbit. Both linear models
+  assume small separations. CW assumes a circular orbit. The experiment
+  omits perturbations and thrust and rejects a second orbit whose perigee
+  falls below 120 km.
 - The maneuver planner's burns are impulsive: no finite-burn or gravity losses. A burn longer
   than a tenth of an orbit is flagged as such. Edelbaum's spiral assumes near-circular orbits
   and a constant acceleration, and its propellant is budgeted as one burn of its Δv. A

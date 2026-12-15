@@ -6,6 +6,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts';
 import { packEop, packSigned, unpackSigned } from './scripts/pack-eop.mjs';
+import { packMagnitudes } from './scripts/pack-magnitudes.mjs';
 import { packStructure } from './scripts/pack-structure.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
@@ -92,14 +93,16 @@ function solarHistoryPlugin(): Plugin {
   };
 }
 
-function earthOrientationPlugin(): Plugin {
+function orbitTablesPlugin(): Plugin {
   const table = join(root, 'public/data/earth-orientation.json');
+  const magnitudes = join(root, 'src/data/standard-magnitudes.json');
   return {
-    name: 'orbitlab-earth-orientation',
+    name: 'orbitlab-orbit-tables',
     apply: 'build',
     enforce: 'post',
     transform(code, id) {
       if (resolve(id) === table) return packEop(code);
+      if (resolve(id) === magnitudes) return packMagnitudes(code);
     },
   };
 }
@@ -200,7 +203,7 @@ function sharedWorkersPlugin(): Plugin {
   const re = /new URL\(\s*'(\.\/[\w.-]+\.worker\.ts)'\s*,\s*import\.meta\.url\s*\)/g;
   // Like worker entries, the on-demand viewer needs its built address before
   // the first import resolves. It must keep its named exports for retries.
-  const panels = ['oe1', 'oe2', 'oe3', 'oe5'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
+  const panels = ['oe1', 'oe2', 'oe3', 'oe5', 'oe6'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
   const left = /new URL\([^)]*\.worker\.\w/;
   const query = /[?&](?:shared)?worker(?:[&=]|$)/;
   return {
@@ -246,7 +249,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), earthOrientationPlugin(), structureCopyPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), orbitTablesPlugin(), structureCopyPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',
@@ -256,10 +259,14 @@ export default defineConfig({
       // the service worker is an entry of its own, at the root so its scope is the whole app
       input: { index: join(root, 'index.html'), sw: join(root, 'src/pwa/sw.ts') },
       output: {
-        // The new worker shares the activity reader with the page. Keep it
-        // beside the density model, avoiding an extra request at startup.
-        // The daily observations themselves remain a separate lazy chunk.
-        codeSplitting: { groups: [{ name: 'msis', test: /\/src\/(orbit\/solar-series|astro\/base\/msis)\.ts$/ }] },
+        codeSplitting: { groups: [
+          // Leave the shared frame and time dependencies in their original
+          // groups. Only the worker should load the relative motion engine.
+          { name: 'oe-relative', includeDependenciesRecursively: false, test: /\/src\/(orbit\/oe-relative|astro\/tools\/relative)\.ts$/ },
+          // Keep the worker's activity reader beside the density model,
+          // avoiding an extra request at startup. Daily data stay lazy.
+          { name: 'msis', test: /\/src\/(orbit\/solar-series|astro\/base\/msis)\.ts$/ },
+        ] },
         entryFileNames: (chunk) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
       },
     },

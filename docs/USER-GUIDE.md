@@ -436,6 +436,32 @@ position at arrival. A small miss measures how closely the calculation reaches B
 under its assumptions. See [what is modelled](development/reports/3B-OE5.md)
 for the 48-hour and 120 km limits and the fixed direction of each burn.
 
+In **Orbit → Engineer → Maneuvers → Relative motion**, choose **Ellipse**.
+The second craft starts 10 m above the reference craft with no velocity
+relative to the rotating frame. At a quarter of the reference period (T),
+**YA · elliptic** and the two-body solution agree to less than 1 mm.
+Choose **CW · assume circular**. The position difference grows to 15.478 m.
+Only the linear prediction changed. The separation of the two craft is
+still 67.4 m.
+
+- Use S–R, S–W or R–W to change the projection. R points radially out,
+  S points forward in the plane perpendicular to R, and W points along
+  the angular momentum. The reference craft stays at the origin.
+- Press Play, drag the time slider or select a point on a time plot.
+  The start arrow follows the projected initial velocity when it is
+  nonzero and the first segment is long enough to show direction.
+  Open **Position and velocity at the cursor** for both sets of components.
+- Choose **Sampled maximum** to jump to the largest recorded 3D
+  difference. The tool evaluates 720 intervals per reference period.
+  A peak between samples can be larger.
+- Use **Edit inputs** on a small screen. Enter a perigee altitude in
+  kilometres, eccentricity, initial true anomaly in degrees and the
+  number of orbits in quarter turns. Enter positions in metres and rates
+  in m/s as seen in the rotating frame. Press **Calculate paths**.
+
+This comparison uses point-mass gravity. The linear approximation is
+intended for nearby craft. See [the assumptions and checks](development/reports/3B-OE6.md).
+
 **Spacecraft**, under the maneuver's numbers, says whose tanks the plan is paid from:
 
 - **None** shows the Δv alone.

@@ -1,3 +1,4 @@
+import { validRelative, type RelativeRequest, type RelativeResult } from './oe-relative-data';
 import { circles, endpoints, type Impulses, type TransferRequest, type Transfer } from './oe-lambert';
 import { inspectTrack, segmentTimes } from './oe-track';
 import type { Flight, ForceSettings } from './oe-flight';
@@ -31,10 +32,13 @@ export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<V
 export function runOrbitTool(input: PropagationRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<History>;
 export function runOrbitTool(input: ExchangeRequest, signal: AbortSignal): Promise<Reply>;
 export function runOrbitTool(input: TransferRequest, signal: AbortSignal, progress?: (fraction: number) => void): Promise<Transfer>;
-export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer> {
+export function runOrbitTool(input: RelativeRequest, signal: AbortSignal): Promise<RelativeResult>;
+export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult> {
   return new Promise((resolve, reject) => {
-    signal.throwIfAborted();
+    // Chromium 94 supports abort events but lacks throwIfAborted and reason.
+    const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
+    if (signal.aborted) throw reason();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
     const timer = setTimeout(fail, progress ? 60_000 : 30_000);
     let done = false;
@@ -47,7 +51,7 @@ export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeR
       worker.removeEventListener('messageerror', fail);
       worker.terminate();
     }
-    function abort() { stop(); reject(signal.reason); }
+    function abort() { stop(); reject(reason()); }
     function fail() { stop(); reject(new Error('Orbit worker failed')); }
     signal.addEventListener('abort', abort, { once: true });
     worker.onerror = (event) => { event.preventDefault(); fail(); };
@@ -61,7 +65,11 @@ export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeR
           progress?.(data.progress);
           return;
         }
-        if (input.kind === 'lambert' ? !validTransfer(data, input) : input.kind === 'exchange' ? !validFile(data) : input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
+        const accepted = input.kind === 'relative' ? validRelative(data, input)
+          : input.kind === 'lambert' ? validTransfer(data, input)
+          : input.kind === 'exchange' ? validFile(data)
+          : input.kind === 'frames' ? valid(data) : validHistory(data, input.hours);
+        if (!accepted) return fail();
         stop();
         resolve(data);
       } catch { fail(); }

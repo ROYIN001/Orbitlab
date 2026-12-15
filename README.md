@@ -291,6 +291,11 @@ Try the same trip with two-body gravity, perturbations or finite engine burns.
 The [worked example and checks](docs/development/reports/3B-OE5.md) show how a small
 arrival residual can coexist with a large sensitivity to the starting velocity.
 
+**Relative motion** shows the second craft from the reference craft's point
+of view. Play the paths, switch planes and read radial, along-track and
+cross-track motion over time. Try [the ellipse example](docs/development/reports/3B-OE6.md)
+to see how the choice of linear model affects the predicted position.
+
 The maneuver planner (O02, `src/orbit/maneuvers.ts`) plans Hohmann and bi-elliptic transfers,
 plane changes, GTO→GEO, phasing, deorbit burns, Edelbaum's low-thrust spiral and the user's own
 prograde/normal/radial burns, draws each plan and flies it. At the Engineer level it adds a
