@@ -65,6 +65,9 @@ export default async function relative(t) {
       await range.press('Home');
       check(await text('time') === '00:00:00' && await text('.difference') === '< 1 mm', 'wrong zero epoch or reporting floor');
       await find('.readout summary').click();
+      // The browser queues the details toggle. The panel fills all rows
+      // in that handler, while locator.count() returns immediately.
+      await find('.readout tbody tr').nth(5).waitFor({ state: 'visible' });
       check(await find('tbody tr').count() === 6 && await find('tbody tr').nth(2).locator('td').first().textContent() === '55',
         'missing cross-track position or rates');
       await fits();
