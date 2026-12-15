@@ -50,6 +50,19 @@ describe('OE-6 panel', () => {
     expect(worker.terminate).toHaveBeenCalledOnce();
     expect(worker.onmessage).toBeNull();
   });
+  it('runs and cancels on browsers without throwIfAborted or reason', async () => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    Object.defineProperties(signal, { throwIfAborted: { value: undefined }, reason: { value: undefined } });
+    vi.stubGlobal('Worker', WorkerStub);
+    const pending = runOrbitTool(request, signal);
+    const worker = WorkerStub.active;
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(worker.terminate).toHaveBeenCalledOnce();
+    await expect(runOrbitTool(request, signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(WorkerStub.active).toBe(worker);
+  });
   it('ignores a queued answer after dismissal', async () => {
     const { ctrl, worker, promise } = start();
     const queued = worker.onmessage;

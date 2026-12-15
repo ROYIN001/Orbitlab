@@ -88,6 +88,19 @@ describe('OE-6 two-body and linear relative motion', () => {
     expect(compareRelative({ ...p, initial: [0,0,0,0,-10,0] })).toEqual({ status: 'low' });
     expect(compareRelative({ ...p, initial: [0,0,0,0,10,0] }).status).toBe('ok');
   });
+  it('includes frame rotation in the 120 km perigee check at apogee', () => {
+    const p = { ...start, perigee: 200, anomaly: 180, e: .7, turns: .25 };
+    // Vis-viva at the second craft's apogee, 10 km inward from the target.
+    // The following S rates place perigee at 119999.9 and 120000.1 m.
+    const fly = (rate: number) => compareRelative({ ...p, initial: [-10000,0,0,0,rate,0] });
+    expect(fly(-8.37537662897318)).toEqual({ status: 'low' });
+    expect(fly(-8.375353274649386).status).toBe('ok');
+  });
+  it('refuses another starting anomaly even at the same period', () => {
+    const p = { ...start, e: .1, turns: .25 };
+    const other = result({ ...p, anomaly: 180 });
+    expect(validRelative(other, p)).toBe(false);
+  });
   it('rejects gaps, changed time grids, wrong start states and non-finite worker data', () => {
     const p = { ...start, turns: .25 };
     const r = result(p);
@@ -96,7 +109,8 @@ describe('OE-6 two-body and linear relative motion', () => {
       expect(validRelative(bad, p)).toBe(false);
     }
     for (const [i, patch] of [[85, {t: 0}], [0, {exact: [0,0,0,0,0,0]}], [4, {ya: [0,0,0,0,0,0]}],
-      [20, {exact:[0,0,0,NaN,0,0]}], [180, {cw: new Array(6)}], [17, {ya: []}]] as const) {
+      [20, {exact:[0,0,0,NaN,0,0]}],
+      [2, {exact:[Number.MAX_VALUE,Number.MAX_VALUE,Number.MAX_VALUE,0,0,0]}], [180, {cw: new Array(6)}], [17, {ya: []}]] as const) {
       const copy = r.rows.slice();
       copy[i] = { ...copy[i], ...patch } as typeof copy[number];
       expect(validRelative({ ...r, rows: copy }, p)).toBe(false);

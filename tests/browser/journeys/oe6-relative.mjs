@@ -8,6 +8,7 @@ export default async function relative(t) {
   ]) {
     const { page, context, checkErrors } = await t.open({
       hash: '#/orbit/engineer', lang, viewport: { width, height: width === 320 ? 640 : 850 }, touch: width === 320,
+      contextOptions: lang === 'en' ? { serviceWorkers: 'block' } : {},
     });
     try {
       const open = page.getByRole('button', { name: title, exact: true });
@@ -17,6 +18,18 @@ export default async function relative(t) {
       if (lang === 'ru') {
         await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 60_000 });
         await context.setOffline(true);
+      }
+      const requests = [];
+      if (lang === 'en') {
+        await page.route('**/assets/oe6-panel-*.js*', route => {
+          requests.push(route.request().url());
+          return requests.length === 1 ? route.abort() : route.continue();
+        });
+        // The minimum Chromium version lacks both AbortSignal members.
+        await page.evaluate(() => {
+          delete AbortSignal.prototype.throwIfAborted;
+          delete AbortSignal.prototype.reason;
+        });
       }
       await open.click();
       const modal = page.getByRole('dialog', { name: title });
@@ -32,6 +45,14 @@ export default async function relative(t) {
       };
       const path = () => chart.locator('polyline').first().getAttribute('points');
       const edit = async () => { if (!await find('form').isVisible()) await find('.edit').click(); };
+      if (lang === 'en') {
+        const retry = find('.dialog-body button');
+        await retry.waitFor();
+        await retry.press('Enter');
+        await chart.waitFor();
+        check(requests.length === 2 && requests[0] !== requests[1], 'retry used a failed address');
+        check(await find('.dialog-close').evaluate(b => b === document.activeElement), 'retry lost keyboard focus');
+      }
       await chart.waitFor({ timeout: 40_000 });
       await fits();
       check(await find('.plots polyline').count() === 8, 'expected a projection and three histories with two paths each');
@@ -72,6 +93,13 @@ export default async function relative(t) {
       check(await range.inputValue() === '0', 'manual input did not pause playback');
       await change('tilted');
       check(await range.getAttribute('max') === '1440', 'wrong span');
+      // A projected maximum in S–W would select 1266 or 1242 instead.
+      await find('.planes button').nth(1).click();
+      await find('.peak').click();
+      check(await range.inputValue() === '1246', 'wrong 3D maximum for YA');
+      await models.last().click();
+      await find('.peak').click();
+      check(await range.inputValue() === '1241', 'wrong 3D maximum for CW');
       await find('.marks button').last().click();
       check(await range.inputValue() === '1440', 'last mark');
       await edit();
@@ -90,6 +118,28 @@ export default async function relative(t) {
       await find('.submit').click();
       await chart.waitFor();
       check(await range.getAttribute('max') === '720', 'stale result after cancellation');
+      if (lang === 'ru') {
+        // The largest fixture puts R and S in a different range from W.
+        // Tapping the midpoint label must select the same sample on every plot.
+        await edit();
+        await find('form').evaluate(form => {
+          const values = { perigee: 35786, e: .7, anomaly: 0, turns: 5, R: 10000, S: -10000, W: 10000,
+            vR: -10, vS: 10, vW: -10 };
+          for (const [k,v] of Object.entries(values)) form.elements.namedItem(k).valueAsNumber = v;
+          form.dispatchEvent(new Event('input'));
+          form.requestSubmit();
+        });
+        await chart.waitFor();
+        const times = await modal.evaluate(d => {
+          const middle = d.querySelector('.timeaxis span:nth-child(2)').getBoundingClientRect();
+          return Array.from(d.querySelectorAll('.history'), g => {
+            g.dispatchEvent(new PointerEvent('pointerdown', { clientX: middle.left + middle.width/2 }));
+            return d.querySelector('[type=range]').valueAsNumber;
+          });
+        });
+        check(times.length === 3 && times.every(i => i === 1800), 'misaligned 2.5 T ticks ' + times);
+        await fits();
+      }
       await find('.reset').click();
       await chart.waitFor();
       check(await path() === original, 'reset failed');
