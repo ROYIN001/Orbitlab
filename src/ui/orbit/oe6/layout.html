@@ -1,0 +1,64 @@
+<header>
+  <div class="identity">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M24 7v34M7 24h34" opacity=".45"/>
+      <ellipse cx="24" cy="24" rx="24" ry="12" transform="rotate(-36 24 24)"/>
+      <circle cx="24" cy="24" r="4" fill="currentColor"/><circle cx="40" cy="7" r="3.6" fill="#101a24" stroke="#ffc180" stroke-width="2.5"/>
+    </svg>
+    <div><small>ORBIT　/　ENGINEER　 ·　 OE-6</small><h2></h2></div>
+  </div>
+  <div class="examples">
+    <label><span data-k="example"></span><select name="preset"></select></label>
+    <button class="reset" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v6h6M4 9a8.6 8.6 0 1 1 0 7"/></svg></button>
+    <button class="edit" aria-expanded="false" aria-controls="oe6-setup" data-k="edit"></button>
+  </div>
+</header>
+<div class="work">
+  <form id="oe6-setup">
+    <h3 data-k="orbit"></h3>
+    <div class="reference"></div>
+    <h3 data-k="initial"></h3>
+    <div class="initial">
+      <span></span><span><span data-k="position"></span> · m</span><span><span data-k="rate"></span> · m/s</span>
+    </div>
+    <button class="submit"><span data-k="run"></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+  </form>
+  <div class="bench">
+    <div class="notice" role="status"></div>
+    <div class="contents" hidden>
+      <div class="legend">
+        <span class="solid" data-k="exact"></span>
+        <span class="dashed" data-k="model"></span>
+        <div class="models"><button data-k="elliptic"></button><button data-k="hypothetical"></button></div>
+        <b data-k="circle"></b>
+        <small class="period"></small>
+      </div>
+      <p class="caution" data-k="caution" hidden></p>
+      <div class="plots">
+        <section>
+          <div class="bar"><h3 data-k="paths"></h3><div class="planes"><button>S–R</button><button>S–W</button><button>R–W</button></div></div>
+          <div class="track"></div>
+        </section>
+        <section class="graphs"><h3 data-k="axes"></h3></section>
+      </div>
+      <div class="timebar">
+        <button class="play"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3l15 9-15 9z"/></svg></button>
+        <div class="scrub"><input type="range" min="0" step="1"><div class="marks"></div></div>
+        <div class="time"><small data-k="elapsed"></small><time></time></div>
+      </div>
+      <div class="stats">
+        <div><span data-k="separation"></span><strong class="range"></strong></div>
+        <div><span data-k="error"></span><strong class="difference"></strong></div>
+        <button class="peak"><span data-k="peak"></span><strong></strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6h12v12"/></svg></button>
+      </div>
+      <details class="readout"><summary data-k="readout" tabindex="0"></summary>
+        <table><thead><tr><th>RSW</th><th data-k="exact"></th><th>CW</th></tr></thead><tbody></tbody></table>
+      </details>
+      <span class="live" role="status"></span>
+    </div>
+  </div>
+</div>
+<details class="about">
+  <summary data-k="about" tabindex="0"></summary>
+  <p data-k="guide"></p><p data-k="basis"></p><p data-k="physics"></p><p data-k="sampling"></p>
+</details>

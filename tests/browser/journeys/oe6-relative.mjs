@@ -1,0 +1,103 @@
+export const timeoutMs = 360_000;
+
+export default async function relative(t) {
+  for (const [lang, width, title] of [
+    ['th', 1366, 'การเคลื่อนที่สัมพัทธ์'],
+    ['en', 1024, 'Relative motion'],
+    ['ru', 320, 'Относительное движение'],
+  ]) {
+    const { page, context, checkErrors } = await t.open({
+      hash: '#/orbit/engineer', lang, viewport: { width, height: width === 320 ? 640 : 850 }, touch: width === 320,
+    });
+    try {
+      const open = page.getByRole('button', { name: title, exact: true });
+      await open.waitFor({ timeout: 60_000 });
+      const planner = page.locator('.pg-maneuvers .pg-preset select').first();
+      const before = await planner.inputValue();
+      if (lang === 'ru') {
+        await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 60_000 });
+        await context.setOffline(true);
+      }
+      await open.click();
+      const modal = page.getByRole('dialog', { name: title });
+      const find = q => modal.locator(q);
+      const chart = find('.track svg'), range = find('[type=range]'), models = find('.models button');
+      const check = (v, message) => t.check(v, lang + ' · ' + message);
+      const fits = async () => check(await modal.evaluate(d => d.scrollWidth <= d.clientWidth + 1), 'horizontal overflow');
+      const pressed = async b => await b.getAttribute('aria-pressed') === 'true';
+      const text = q => find(q).textContent();
+      const change = async preset => {
+        await find('[name=preset]').selectOption(preset);
+        await chart.waitFor({ timeout: 40_000 });
+      };
+      const path = () => chart.locator('polyline').first().getAttribute('points');
+      const edit = async () => { if (!await find('form').isVisible()) await find('.edit').click(); };
+      await chart.waitFor({ timeout: 40_000 });
+      await fits();
+      check(await find('.plots polyline').count() === 8, 'expected a projection and three histories with two paths each');
+      check(await range.inputValue() === '180' && await text('time') === '00:23:08', 'wrong quarter orbit');
+      check((await text('.range')).replace(',','.') === '205.617 m', 'wrong initial example');
+      check(await text('.live') && !await find('.models').isVisible(), 'missing result or spurious model choice');
+      const original = await path(), difference = await text('.difference');
+      await find('.planes button').last().click();
+      check(await path() !== original && await text('.difference') === difference, 'projection changed 3-D error or left the old path');
+      await range.press('Home');
+      check(await text('time') === '00:00:00' && await text('.difference') === '< 1 mm', 'wrong zero epoch or reporting floor');
+      await find('.readout summary').click();
+      check(await find('tbody tr').count() === 6 && await find('tbody tr').nth(2).locator('td').first().textContent() === '55',
+        'missing cross-track position or rates');
+      await fits();
+      await find('.readout summary').click();
+
+      await change('ellipse');
+      check(await pressed(models.first()) && await text('.difference') === '< 1 mm', 'ellipse did not start with YA');
+      const separation = await text('.range');
+      await models.last().click();
+      check(await pressed(models.last()) && await find('.caution').isVisible(), 'missing warning about circular motion');
+      check((await text('.difference')).replace(',','.') === '15.478 m' && await text('.range') === separation,
+        'incorrect CW comparison or different physical reference');
+      await fits();
+      await find('.peak').click();
+      check(await text('.difference') === await text('.peak strong'), 'maximum did not select its own sample');
+      await models.first().click();
+      check(!await find('.caution').isVisible(), 'stale warning for YA');
+      await range.press('End');
+      check(await text('time') === '01:48:24', 'wrong elliptical period');
+      await find('.play').click();
+      await page.waitForFunction(() => {
+        const i = document.querySelector('.oe6 [type=range]').valueAsNumber;
+        return i > 0 && i < 720;
+      });
+      await range.press('Home');
+      check(await range.inputValue() === '0', 'manual input did not pause playback');
+      await change('tilted');
+      check(await range.getAttribute('max') === '1440', 'wrong span');
+      await find('.marks button').last().click();
+      check(await range.inputValue() === '1440', 'last mark');
+      await edit();
+      await find('[name=turns]').fill('0.2');
+      check(!await chart.count() && !await text('.live'), 'editing did not clear the result and live text');
+      await find('.submit').click();
+      check(!await chart.count() && await find('[name=turns]').evaluate(n => !n.validity.valid), 'accepted invalid turn count');
+
+      // Submit and cancel synchronously, before any worker reply can arrive.
+      await find('[name=turns]').fill('1');
+      await modal.evaluate(d => {
+        d.querySelector('.submit').click();
+        d.querySelector('.notice button').click();
+      });
+      check(await find('.submit').evaluate(b => b === document.activeElement) && !await chart.count(), 'lost focus on cancellation');
+      await find('.submit').click();
+      await chart.waitFor();
+      check(await range.getAttribute('max') === '720', 'stale result after cancellation');
+      await find('.reset').click();
+      await chart.waitFor();
+      check(await path() === original, 'reset failed');
+      await page.keyboard.press('Escape');
+      await modal.waitFor({ state: 'detached' });
+      check(await open.evaluate(b => b === document.activeElement), 'focus lost on close');
+      check(await planner.inputValue() === before, 'planner choice changed');
+      checkErrors();
+    } finally { await context.close(); }
+  }
+}

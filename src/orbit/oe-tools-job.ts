@@ -1,3 +1,4 @@
+import { validRelative, type RelativeRequest, type RelativeResult } from './oe-relative-data';
 import { circles, endpoints, type Impulses, type TransferRequest, type Transfer } from './oe-lambert';
 import { inspectTrack, segmentTimes } from './oe-track';
 import type { Flight, ForceSettings } from './oe-flight';
@@ -31,8 +32,9 @@ export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<V
 export function runOrbitTool(input: PropagationRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<History>;
 export function runOrbitTool(input: ExchangeRequest, signal: AbortSignal): Promise<Reply>;
 export function runOrbitTool(input: TransferRequest, signal: AbortSignal, progress?: (fraction: number) => void): Promise<Transfer>;
-export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer> {
+export function runOrbitTool(input: RelativeRequest, signal: AbortSignal): Promise<RelativeResult>;
+export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
@@ -61,7 +63,11 @@ export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeR
           progress?.(data.progress);
           return;
         }
-        if (input.kind === 'lambert' ? !validTransfer(data, input) : input.kind === 'exchange' ? !validFile(data) : input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
+        const accepted = input.kind === 'relative' ? validRelative(data, input)
+          : input.kind === 'lambert' ? validTransfer(data, input)
+          : input.kind === 'exchange' ? validFile(data)
+          : input.kind === 'frames' ? valid(data) : validHistory(data, input.hours);
+        if (!accepted) return fail();
         stop();
         resolve(data);
       } catch { fail(); }

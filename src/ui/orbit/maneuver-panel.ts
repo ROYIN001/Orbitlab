@@ -5,7 +5,8 @@
  * this only draws them and hands the user's changes back.
  */
 import { getLang, t } from '../../i18n';
-import { openLambert } from './lambert-dialog';
+import { openLambert, openRelative } from './maneuver-dialog';
+import { relativeTitle } from './oe6/title';
 import { lambertTitle } from './oe5/title';
 import { MU_EARTH, R_EARTH, RAD } from '../../physics/constants';
 import { norm } from '../../physics/vec3';
@@ -97,9 +98,13 @@ export function maneuverControls(host: ManeuverPanelHost): HTMLElement {
   pick.append(sel);
   box.append(pick);
   if (engineer) {
-    const open = button('watch-btn pg-lambert', lambertTitle[getLang()], openLambert);
-    open.setAttribute('aria-haspopup', 'dialog');
-    box.append(open);
+    for (const [id, title, action] of [
+      ['pg-lambert', lambertTitle, openLambert], ['pg-relative', relativeTitle, openRelative],
+    ] as const) {
+      const open = button('watch-btn ' + id, title[getLang()], action);
+      open.setAttribute('aria-haspopup', 'dialog');
+      box.append(open);
+    }
   }
   if (!s) return box;
   box.append(el('p', 'pg-tool-lead', t(ABOUT_KEY[s.kind])));
