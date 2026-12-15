@@ -416,6 +416,26 @@ plans a transfer to a satellite in your orbit's plane, at a height and a phase y
 is the cheapest, the red one the transfer planned. Click a point to plan it instead. The tour
 at Watch has a step for Hohmann's transfer.
 
+**Lambert transfers** opens a separate experiment in Orbit → Engineer → Maneuvers.
+Start with **One turn, two solutions**. Both paths go from A to the position
+specified for B in 3 h 35 min. Pick a card or a label under the plot to compare
+the total change in velocity (Δv) with the lowest point on the path. Play the
+trip or scrub the time bar. On a small screen, use **Edit inputs** to change the trip.
+
+- **Two bodies** uses a spherical Earth and instantaneous changes in velocity.
+- **Perturbations** first flies those commands with the selected forces, then
+  adjusts the starting velocity. Compare the misses before and after the adjustment.
+  Expand the sensitivity result to see the effect of a 0.1 m/s error in either
+  direction along the initial reference velocity with the same commands.
+- **Finite burns** includes both engine runs in the flight time. Try the right
+  branch and use the burn markers to inspect each run. **Forces & vehicle**
+  sets the date, forces, mass, propellant and engine for this experiment.
+
+The experiment leaves the playground orbit and tanks unchanged. B is a prescribed
+position at arrival. A small miss measures how closely the calculation reaches B
+under its assumptions. See [what is modelled](development/reports/3B-OE5.md)
+for the 48-hour and 120 km limits and the fixed direction of each burn.
+
 **Spacecraft**, under the maneuver's numbers, says whose tanks the plan is paid from:
 
 - **None** shows the Δv alone.

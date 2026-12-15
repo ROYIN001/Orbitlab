@@ -28,34 +28,46 @@ export function packEop(code) {
       lastDelta = delta;
       previous = n;
     }
-    // Zigzag encodes either sign without a minus character. Each printable
-    // character holds five value bits and a continuation flag. Arithmetic
-    // avoids JavaScript's 32-bit bitwise truncation on the initial samples.
-    let text = '';
-    for (const n of ints) {
-      let z = n >= 0 ? 2 * n : -2 * n - 1;
-      if (!Number.isSafeInteger(z)) return;
-      while (z >= 32) {
-        text += String.fromCharCode(95 + z % 32);
-        z = Math.floor(z / 32);
-      }
-      text += String.fromCharCode(63 + z);
-    }
-    data[k] = text;
+    const encoded = packSigned(ints);
+    if (!encoded) return;
+    data[k] = encoded;
   }
   const packed = JSON.stringify(JSON.stringify(data));
   const decode = `for (const [k, scale] of Object.entries(${JSON.stringify(units)})) {
-    let a = [], sum = 0, delta = 0, z = 0, m = 1;
-    for (const c of data[k]) {
-      const x = c.charCodeAt(0) - 63;
-      z += (x % 32) * m;
-      if (x >= 32) { m *= 32; continue; }
-      delta += z % 2 ? -(z + 1) / 2 : z / 2;
-      sum += delta;
-      a.push(sum / scale); m = 1; z = 0;
-    }
-    data[k] = a;
+    data[k] = (${unpackSigned})(data[k], scale, true);
   }`;
   const replacement = `export const data = JSON.parse(${packed});\n${decode}`;
   if (replacement.length < match[0].length) return code.replace(match[0], () => replacement);
 }
+
+/** Zigzag keeps small differences of either sign in one printable character.
+ * Codes 117–126 carry a decimal digit and continue. Codes 36–116 (omitting
+ * the backslash) give the final 0–79. Use arithmetic even above 32 bits. */
+export function packSigned(ints) {
+  let text = '';
+  for (const n of ints) {
+    let z = n >= 0 ? 2 * n : -2 * n - 1;
+    if (!Number.isSafeInteger(z)) return;
+    while (z >= 80) {
+      text += String.fromCharCode(117 + z % 10);
+      z = Math.floor(z / 10);
+    }
+    text += String.fromCharCode(36 + z + (z >= 56 ? 1 : 0));
+  }
+  return text;
+}
+
+// The generated code integrates once for solar observations, twice for EOP.
+export const unpackSigned = `(text, scale, second) => {
+  let a = [], sum = 0, delta = 0, z = 0, m = 1;
+  for (const c of text) {
+    const x = c.charCodeAt(0);
+    if (x >= 117) { z += (x - 117) * m; m *= 10; continue; }
+    z += (x - 36 - (x > 92 ? 1 : 0)) * m;
+    const d = z % 2 ? -(z + 1) / 2 : z / 2;
+    delta = second ? delta + d : d;
+    sum += delta;
+    a.push(sum / scale); m = 1; z = 0;
+  }
+  return a;
+}`;

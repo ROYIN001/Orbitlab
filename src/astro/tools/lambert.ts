@@ -8,6 +8,7 @@
  * - `'short'` sweeps the angle between r1 and r2 going round +(r1 x r2); `'long'` sweeps 360 degrees less that angle,
  *   going round -(r1 x r2). Any pair whose cross product is not exactly zero is solved, in the plane it gives.
  * - For one or more revolutions there are two answers above the least time: `'left'` has the smaller x.
+ *   For exactly opposite rays the caller may explicitly specify the normal of the positive half turn.
  * - The statuses are decided in the order 'invalid', 'no-unique-plane', 'below-minimum-time', 'ok'. A non-finite
  *   input gives 'invalid' and NaN in every number. Nothing throws. The solver knows no planet: `arcMinimumRadius`
  *   gives the caller the least radius on the arc flown.
@@ -52,10 +53,18 @@ interface Geometry {
  * and sigma^2 = 1 - rho^2 as 2 r1 r2 (1 - cos theta) / c^2, each product formed so that no two nearly equal numbers are
  * subtracted (|r1 x r2|^2 / (r1 r2 -+ r1.r2) on the side where cos theta would cancel); 1 - lambda^2 is c/s itself.
  */
-function geometry(r1: V3, r2: V3, mu: number, way: 'short' | 'long'): Geometry | null {
+function geometry(r1: V3, r2: V3, mu: number, way: 'short' | 'long', normal?: V3): Geometry | null {
   const h = cross(r1, r2);
-  if (h.x === 0 && h.y === 0 && h.z === 0) return null;
   const R1 = len(r1), R2 = len(r2), X = len(h), d = dot(r1, r2), R = R1 * R2;
+  // lambda = 0 for antipodes. Supply an orientation only, leaving X exactly zero
+  // in the triangle geometry. Same-ray and unspecified planes remain ambiguous.
+  let axis = h, length = X;
+  if (X === 0) {
+    if (!normal || !(d < 0)) return null;
+    length = len(normal);
+    if (!(length > 0) || !Number.isFinite(length) || !(Math.abs(dot(normal, r1)) <= 16 * EPS * length * R1)) return null;
+    axis = normal;
+  }
   const c = Math.hypot(r2.x - r1.x, r2.y - r1.y, r2.z - r1.z);
   const s = (R1 + R2 + c) / 2;
   const plus = d >= 0 ? R + d : (X / (R - d)) * X; // r1 r2 (1 + cos theta)
@@ -64,7 +73,7 @@ function geometry(r1: V3, r2: V3, mu: number, way: 'short' | 'long'): Geometry |
   const dR = ((r1.x - r2.x) * (r1.x + r2.x) + (r1.y - r2.y) * (r1.y + r2.y) + (r1.z - r2.z) * (r1.z + r2.z)) / (R1 + R2);
   const sign = way === 'short' ? 1 : -1;
   const u =(a: V3, k: number): V3 => ({ x: a.x / k, y: a.y / k, z: a.z / k });
-  const ih = u(h, X), ir1 = u(r1, R1), ir2 = u(r2, R2);
+  const ih = u(axis, length), ir1 = u(r1, R1), ir2 = u(r2, R2);
   const t1 = cross(ih, ir1), t2 = cross(ih, ir2);
   return {
     lam: (sign * Math.sqrt(plus / 2)) / s, omL2: c / s, R1, R2,
@@ -211,12 +220,13 @@ function badProblem(r1: V3, r2: V3, dt: number, mu: number, way: string): boolea
 /**
  * The orbit from r1 to r2 in dt seconds about a centre of parameter mu, the given way round, with `revolutions`
  * complete revolutions (default 0) on the given branch (default 'left'; no effect at zero revolutions).
+ * At opposite endpoints only, normal orients 'short', its negative orients 'long'.
  */
 export function lambert(r1: V3, r2: V3, dt: number, mu: number, way: 'short' | 'long',
-  revolutions = 0, branch: 'left' | 'right' = 'left'): LambertAnswer {
+  revolutions = 0, branch: 'left' | 'right' = 'left', normal?: V3): LambertAnswer {
   if (badProblem(r1, r2, dt, mu, way) || nonFinite(revolutions) || !isCount(revolutions)) return empty('invalid');
   if (branch !== 'left' && branch !== 'right') return empty('invalid');
-  const g = geometry(r1, r2, mu, way);
+  const g = geometry(r1, r2, mu, way, normal);
   if (!g) return empty('no-unique-plane');
   const Ts = dt * g.tScale;
   let x: number, minimumTime = 0;
@@ -226,7 +236,7 @@ export function lambert(r1: V3, r2: V3, dt: number, mu: number, way: 'short' | '
     minimumTime = tm;
     if (dt < tm) return empty('below-minimum-time', tm);
     const M = revolutions, Tf = (x: number) => timeOf(g.lam, g.omL2, x, M);
-    if (Tf(xm) >= Ts) x = xm; // dt within the last bits of the least time
+    if (dt === tm || Tf(xm) >= Ts) x = xm; // dt within the last bits of the least time
     else {
       const f = (x: number): [number, number, number] => {
         const T = Tf(x);
@@ -244,9 +254,9 @@ export function lambert(r1: V3, r2: V3, dt: number, mu: number, way: 'short' | '
 }
 
 /** The largest count of complete revolutions that has an answer for this dt. */
-export function lambertMaxRevolutions(r1: V3, r2: V3, dt: number, mu: number, way: 'short' | 'long'): number {
+export function lambertMaxRevolutions(r1: V3, r2: V3, dt: number, mu: number, way: 'short' | 'long', normal?: V3): number {
   if (badProblem(r1, r2, dt, mu, way)) return NaN;
-  const g = geometry(r1, r2, mu, way);
+  const g = geometry(r1, r2, mu, way, normal);
   if (!g) return NaN;
   // the least time of N revolutions exceeds N pi in Izzo's units and rises with N: a search between 0 and that bound.
   // lo is always a count found to answer (0 always does). Above 2^53 not every integer is a double: the search ends
@@ -285,6 +295,9 @@ export function arcMinimumRadius(r1: V3, v1: V3, r2: V3, v2: V3, mu: number, rev
   const periapsis = dot(h, h) / mu / (1 + len(ev));
   if (revolutions >= 1) return periapsis;
   const out1 = w > 0, out2 = dot(r2, v2) >= 0;
-  const passes = (!out1 && out2) || (out1 && out2 && R2 < R1) || (!out1 && !out2 && R2 > R1);
+  // With the same radial sign, the arc stays in one monotone half of
+  // the conic or goes past both apsides. Only the latter sweeps > π.
+  // Comparing radii loses this distinction on a nearly closed orbit.
+  const passes = (!out1 && out2) || (out1 === out2 && dot(cross(r1, r2), h) < 0);
   return passes ? periapsis : Math.min(R1, R2);
 }

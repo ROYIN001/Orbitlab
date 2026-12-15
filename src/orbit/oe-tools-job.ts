@@ -1,3 +1,8 @@
+import { circles, endpoints, type Impulses, type TransferRequest, type Transfer } from './oe-lambert';
+import { inspectTrack, segmentTimes } from './oe-track';
+import type { Flight, ForceSettings } from './oe-flight';
+import { expenditure } from './oe-vessel';
+import { dist, norm, type Vec3 } from '../physics/vec3';
 import type { ExchangeRequest, Reply } from './oe-exchange';
 import type { ViewRequest, ViewResult } from './oe-tools';
 import type { History, PropagationRequest } from './oe-propagation';
@@ -25,8 +30,9 @@ function valid({ state, clocks, offsets }: ViewResult): boolean {
 export function runOrbitTool(input: ViewRequest, signal: AbortSignal): Promise<ViewResult>;
 export function runOrbitTool(input: PropagationRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<History>;
 export function runOrbitTool(input: ExchangeRequest, signal: AbortSignal): Promise<Reply>;
-export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply> {
+export function runOrbitTool(input: TransferRequest, signal: AbortSignal, progress?: (fraction: number) => void): Promise<Transfer>;
+export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
@@ -50,12 +56,12 @@ export function runOrbitTool(input: ViewRequest | PropagationRequest | ExchangeR
     worker.onmessage = ({ data }) => {
       if (done) return;
       try {
-        if (input.kind === 'numerical' && 'progress' in data) {
+        if ((input.kind === 'numerical' || input.kind === 'lambert') && 'progress' in data) {
           if (!Number.isFinite(data.progress) || data.progress < 0 || data.progress > 1) return fail();
           progress?.(data.progress);
           return;
         }
-        if (input.kind === 'exchange' ? !validFile(data) : input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
+        if (input.kind === 'lambert' ? !validTransfer(data, input) : input.kind === 'exchange' ? !validFile(data) : input.kind === 'frames' ? !valid(data) : !validHistory(data, input.hours)) return fail();
         stop();
         resolve(data);
       } catch { fail(); }
@@ -88,4 +94,77 @@ function validFile(data: Reply) {
     && (data.segments === undefined || (Number.isSafeInteger(data.segments) && data.segments > 0))
     && (!data.sample || (Array.isArray(data.sample) && data.sample.length <= 21 &&
       data.sample.every(row => Array.isArray(row) && row.every(x => typeof x === 'string'))));
+}
+
+function validTransfer(value: Transfer, p: TransferRequest) {
+  if (!('minimum' in value)) return ['no-unique-plane', 'invalid', 'failed'].includes(value.status);
+  const measure = (v: number) => Number.isFinite(v) && v >= 0;
+  if (!measure(value.minimum) || !Number.isSafeInteger(value.maximum) || value.maximum < 0) return false;
+  if (value.status === 'below-minimum-time') return p.seconds < value.minimum && p.turns > value.maximum;
+  if (value.status !== 'ok' || !['pro','retro','polar'].includes(value.direction) || p.seconds < value.minimum
+      || p.turns > value.maximum || !Array.isArray(value.arcs) || ![1,2].includes(value.arcs.length)
+      || (!p.turns && value.arcs.length !== 1)) return false;
+  const s = value.sources;
+  if (!!s !== !!p.model || (s && (typeof s.held !== 'boolean' || typeof s.predicted !== 'boolean' || typeof s.mixed !== 'boolean'
+    || ![s.ap, s.f107, s.f107a].every(measure)))) return false;
+  const vector = (w: Vec3) => [w.x, w.y, w.z].every(Number.isFinite);
+  const cost = (a: Impulses) => measure(a.departure) && measure(a.arrival) && vector(a.v1) && vector(a.v2);
+  const { a, b } = endpoints(p);
+  return [...value.arcs].every(arc => {
+    const f = arc.flight;
+    if (!cost(arc) || !Number.isFinite(arc.height) || !Array.isArray(arc.line)
+        || (arc.status === 'earth') !== (arc.height < 0)) return false;
+    if (arc.status !== 'clear') return !f && !arc.line.length && ['earth','unverified','fast'].includes(arc.status);
+    if (!measure(arc.miss) || arc.miss > 1 || !measure(arc.speedError) || arc.speedError > 1e-3
+        || arc.line.length !== 361 || ![...arc.line].every(pt =>
+          Array.isArray(pt) && pt.length === 2 && [...pt].every(Number.isFinite))) return false;
+    if (!p.model) return !f;
+    if (!f || (f.rawMiss != null && !measure(f.rawMiss))) return false;
+    if (f.status === 'reserve' || f.status === 'shortfall') return (f.status !== 'reserve' || !p.model.finite)
+      && [f.departure, f.arrival].every(measure) && expenditure(p.model.vessel, f.departure, f.arrival).short;
+    if (f.status !== 'corrected') return ['limit','low','fuel','incomplete','unresolved','overlap'].includes(f.status);
+    const powered = f.powered;
+    if (!!powered !== p.model.finite) return false;
+    if (!Array.isArray(f.sensitivity) || f.sensitivity.length !== 2
+      || ![...f.sensitivity].every(x => x === null || measure(x))) return false;
+    if (powered && (!vector(powered.a) || !vector(powered.b) || norm(powered.a) !== f.departure || norm(powered.b) !== f.arrival
+      || !measure(powered.secondsA) || !measure(powered.secondsB) || powered.secondsA + powered.secondsB >= p.seconds
+      || !measure(powered.velocityMiss) || powered.velocityMiss > 1e-3)) return false;
+    if (f.rawMiss === null ? !f.seedIssue || !['low','fuel','overlap'].includes(f.seedIssue)
+      : f.seedIssue !== undefined || !measure(f.rawMiss)) return false;
+    if (!cost(f) || !measure(f.height) || f.height < 120000
+      || !Number.isInteger(f.iterations) || f.iterations < 0 || f.iterations > (p.model.finite ? 32 : 8)
+      || !measure(f.miss) || f.miss > 1 || !measure(f.positionDelta) || f.positionDelta > 1
+      || !measure(f.speedError) || f.speedError > 1e-3 || !Array.isArray(f.track)
+      || !(p.seconds >= 1 && p.seconds <= 172800)) return false;
+    return validTrack(p, p.model, f, a, b) && f.track.every(s => vector(s.r) && vector(s.v));
+  });
+}
+
+/** Reconstruct the sampling grid and check what will actually be plotted.
+ * A reported residual alone cannot vouch for a track or for its burn times. */
+function validTrack(p: TransferRequest, m: ForceSettings, f: Extract<Flight,{status:'corrected'}>, a: Vec3, b: Vec3) {
+  const { track, powered } = f, { seconds } = p;
+  const use = expenditure(m.vessel, f.departure, f.arrival);
+  if (use.short || track[0]?.t !== 0 || dist(track[0].r, a) !== 0 || dist(track[0].v, f.v1) !== 0) return false;
+  const target = circles(p, a, b);
+  const cutoff = powered ? use.secondsA : 0, ignition = powered ? seconds - use.secondsB : seconds;
+  if (powered) {
+    const miss = dist(f.v2, target.end);
+    if (powered.secondsA !== cutoff || powered.secondsB !== seconds - ignition || cutoff >= ignition
+      || dist(f.v1,target.start) !== 0 || miss > 1e-3 || Math.abs(miss-powered.velocityMiss) > 1e-9) return false;
+  } else if (f.departure !== dist(f.v1,target.start) || f.arrival !== dist(f.v2,target.end)) return false;
+  let i = 0;
+  function segment(start: number, end: number, rate = 0) {
+    const span = end - start;
+    for (const t of segmentTimes(seconds, span, rate)) {
+      if (track[++i]?.t !== (t === span ? end : start+t) || track[i].t <= track[i-1].t) return false;
+    }
+    return true;
+  }
+  if (!segment(0,cutoff,use.flow/m.vessel.mass) || !segment(cutoff,ignition)
+    || !segment(ignition,seconds,use.flow/use.coastMass) || i !== track.length-1) return false;
+  const end = track[i], height = inspectTrack(track,p);
+  return height !== null && height >= 120000 && Math.abs(height-f.height) <= 1e-5
+    && dist(end.v, f.v2) === 0 && dist(end.r, b) <= 1 && Math.abs(dist(end.r, b) - f.miss) <= 1e-6;
 }

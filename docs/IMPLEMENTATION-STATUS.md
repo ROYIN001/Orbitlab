@@ -557,6 +557,11 @@ end at a gate; PROGRESS's register holds each package's state.
   for a repeat orbit come out 0.02° to 0.08° below the published ones
   ([VALIDATION.md](VALIDATION.md) §5). For how an orbit decays, the lifetime analysis (P07) is
   the tool. Its 3-D view needs WebGL; without it the ground track and Newton's cannon still work.
+- Engineer's separate [Lambert transfers experiment](development/reports/3B-OE5.md)
+  compares two-body solutions, corrected impulses and two finite burns. The last
+  two modes check up to 48 hours and require at least 120 km of radial height.
+  Each burn has fixed inertial direction and constant mass flow. The endpoints
+  use circular reference velocities. The experiment leaves the planner unchanged.
 - The maneuver planner's burns are impulsive: no finite-burn or gravity losses. A burn longer
   than a tenth of an orbit is flagged as such. Edelbaum's spiral assumes near-circular orbits
   and a constant acceleration, and its propellant is budgeted as one burn of its Δv. A
