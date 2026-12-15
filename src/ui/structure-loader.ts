@@ -54,14 +54,17 @@ export interface StructureLoaderHost extends StructureAppHost {
 
 /** The section's environment, from the app's own modules. */
 export function structureEnv(host: StructureLoaderHost): StructureEnv {
+  // A read that threw cannot establish that this profile has no previous work.
+  let unreadable = false;
   return {
     power: POWER_ENV,
     handoff: structureHandoff(host),
     storage: {
       read: () => {
-        try { return workspaceStorage().getItem(STRUCTURE_PROFILE_KEY); } catch { return null; }
+        try { return workspaceStorage().getItem(STRUCTURE_PROFILE_KEY); } catch { unreadable = true; return null; }
       },
       write: (text) => {
+        if (unreadable) return 'failed';
         try { workspaceStorage().setItem(STRUCTURE_PROFILE_KEY, text); return 'ok'; } catch (error) {
           // the profile refusing this tab's writes (the unavailable storage's own words, src/workspace/storage.ts, when no
           // learner is chosen), or the browser refusing the write

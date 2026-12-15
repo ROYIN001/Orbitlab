@@ -21,8 +21,10 @@ import type { MissionDocument, MissionState } from '../config/mission-file';
 import { vehicleById } from '../data/vehicles';
 import { designLaunch, designMissionDocument, designMissionIssues } from '../design/satellite-launch';
 import { designDateJd, designHandoff } from '../design/satellite-model';
-import type { OrbitHandoff } from '../orbit/handoff';
-import type { HandoffEnv, HandoffReceipt, SendResult } from '../structure/handoff';
+import { handoffFromState, parseHandoff, type OrbitHandoff } from '../orbit/handoff';
+import { apsidesToAE, stateAt } from '../orbit/kepler';
+import { DEG } from '../physics/constants';
+import type { HandoffEnv, HandoffPreview, HandoffReceipt, SendResult } from '../structure/handoff';
 import type { AppLevel } from '../ui/app-mode';
 import { handoffPreview, satelliteDesign } from './satellite';
 
@@ -33,6 +35,9 @@ export interface LaunchKept { shown: MissionDocument; stored: string | null }
 export interface StructureAppHost {
   /** hand a satellite to the Orbit section and open it at `level`: what Orbit now holds, read back from it, or null when it holds none */
   toOrbit(h: OrbitHandoff, level: AppLevel): HandoffReceipt | null;
+  /** Only the very same hand-off may be read back or withdrawn after an edit. */
+  heldOrbit(h: OrbitHandoff): HandoffReceipt | null;
+  forgetOrbit(h: OrbitHandoff): void;
   /** hand a mission to the Launch section and open it at `level`: the mission Launch now holds, read back after its checks, or null */
   toLaunch(doc: MissionDocument, level: AppLevel): HandoffReceipt | null;
   /** what the Launch section has now, kept before a send replaces it: its panel's mission and the stored copy's exact text (null with none) */
@@ -52,9 +57,31 @@ export const STRUCTURE_FLIGHT = { vehicleId: 'soyuz21b', siteId: 'vostochny' } a
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 export function structureHandoff(host: StructureAppHost, now: () => Date = () => new Date()): HandoffEnv {
+  let orbit: { model: 'edusat' | 'cubesat'; handoff: OrbitHandoff } | null = null;
+  const place = (model: 'edusat' | 'cubesat', handoff: OrbitHandoff | null, sent: HandoffPreview, level: AppLevel): SendResult => {
+    if (!handoff) return { ok: false, reason: 'design' };
+    orbit = { model, handoff };
+    return { ok: true, sent, receipt: host.toOrbit(handoff, level) };
+  };
   let kept: { before: LaunchKept; after: MissionDocument } | null = null;
   const canRestoreLaunch = (): boolean => !!kept && same(host.launchMission().shown, kept.after);
   return {
+    sendCube(sent, level) {
+      const jd = designDateJd(now().toISOString().slice(0, 10));
+      if (jd === null) return { ok: false, reason: 'design' };
+      const { a, e } = apsidesToAE(sent.perigee, sent.apogee);
+      const { r, v } = stateAt({ a, e, i: sent.inclination * DEG, raan: 0, argp: 0, m0: 0, jd0: jd }, 0, true);
+      const h = parseHandoff(handoffFromState({ r, v, jd, label: sent.name, elements: 'mean', spacecraft: {
+        mass: sent.massKg, area: sent.dragArea, cd: sent.cd, cr: sent.cr, kind: 'cubesats', propulsion: null,
+      } }));
+      return place('cubesat', h, sent, level);
+    },
+    heldOrbit: (model) => orbit?.model === model ? host.heldOrbit(orbit.handoff) : null,
+    forgetOrbit(model) {
+      if (orbit?.model !== model) return;
+      host.forgetOrbit(orbit.handoff);
+      orbit = null;
+    },
     preview: (record) => handoffPreview(satelliteDesign(record)),
     send(where, record, level): SendResult {
       const sat = satelliteDesign(record);
@@ -63,7 +90,7 @@ export function structureHandoff(host: StructureAppHost, now: () => Date = () =>
         const jd = designDateJd(now().toISOString().slice(0, 10));
         const h = jd === null ? null : designHandoff(sat, jd, record.name);
         // handed over once Orbit has it: no read-back is then said as such, not as a refusal
-        return h ? { ok: true, sent, receipt: host.toOrbit(h, level) } : { ok: false, reason: 'design' };
+        return place('edusat', h, sent, level);
       }
       // the checks the Build section runs before it hands a design to Launch: a design or mission with issues is not handed over.
       // The design's own first: the launch checks work a design out, and throw on one that is not sound.

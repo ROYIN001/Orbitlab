@@ -43,7 +43,7 @@ export const APP_LEVELS: readonly AppLevel[] = ['watch', 'explore', 'engineer'];
  * further activities, `#/structure/explore/edusat/assemble`: a page's name
  * may have two parts); any other rest of a hash is not a route.
  */
-export type AppPage = 'requirements' | 'soyuz-st31' | 'soyuz-st31/assemble' | 'edusat' | 'edusat/assemble' | 'edusat/experiment';
+export type AppPage = 'requirements' | 'soyuz-st31' | 'soyuz-st31/assemble' | 'edusat' | 'edusat/assemble' | 'edusat/experiment' | 'cubesat' | 'cubesat/assemble' | 'cubesat/experiment';
 export const APP_PAGES: Readonly<Record<AppPage, { section: AppSection; mode: AppLevel | null }>> = {
   requirements: { section: 'build', mode: 'engineer' },
   // the Structure section's models and their activities, at any level (null): the level is the depth the model is read at.
@@ -53,6 +53,9 @@ export const APP_PAGES: Readonly<Record<AppPage, { section: AppSection; mode: Ap
   edusat: { section: 'structure', mode: null },
   'edusat/assemble': { section: 'structure', mode: null },
   'edusat/experiment': { section: 'structure', mode: null },
+  cubesat: { section: 'structure', mode: null },
+  'cubesat/assemble': { section: 'structure', mode: null },
+  'cubesat/experiment': { section: 'structure', mode: null },
 };
 
 /** Where the app is: the landing page, or one level of one section (and a page inside it). */

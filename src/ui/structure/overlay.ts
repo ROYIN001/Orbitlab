@@ -131,9 +131,16 @@ export class StageOverlay {
     }
     // a finger needs more of a name than a pointer does: taller, and further apart
     const gap = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 34 : 26;
-    const rows = Math.max(3, Math.floor((height - 30) / gap));
+    const chip = this.badge.firstElementChild as HTMLElement | null;
+    if (chip?.dataset.design === 'mine') {
+      const title = width < 380 && height < 200 ? tx('exp.mine') : chip.title;
+      if (chip.textContent !== title) chip.textContent = title;
+    }
+    const showScale = height >= 108;
+    const top = chip ? (width < 380 && height >= 200 ? 74 : 54) : 18;
     const placed = layoutLabels(anchors, width, height, {
-      max: places.length ? anchors.length : Math.min(16, 2 * rows),
+      top, bottom: height - (showScale ? 48 : 18),
+      max: places.length ? anchors.length : 16,
       width: places.length ? (narrow ? 30 : Math.min(nameWidth + 30, 250)) : nameWidth,
       reach: narrow ? 10 : 18, gap,
     });
@@ -174,6 +181,7 @@ export class StageOverlay {
       }
       const text = b.querySelector('.st-btn-text');
       if (text && text.textContent !== p.text) text.textContent = p.text;
+      if (!isPlace && b.title !== p.text) b.title = p.text;
       b.classList.toggle('is-left', p.side === 'left');
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
@@ -189,7 +197,7 @@ export class StageOverlay {
     this.leaders.replaceChildren(...lines);
 
     // the scale
-    const bar = this.view.ready() ? scaleBar(this.view.metresPerPixel()) : null;
+    const bar = showScale && this.view.ready() ? scaleBar(this.view.metresPerPixel()) : null;
     if (bar) {
       const { value, unit } = lengthUnit(bar.metres);
       this.scale.hidden = false;
@@ -228,6 +236,7 @@ export class StageOverlay {
     if (badge) {
       const chip = el('span', `st-design${badge.mine ? ' is-mine' : ''}`, badge.text);
       chip.dataset.design = badge.mine ? 'mine' : 'reference';
+      chip.title = badge.text;
       this.badge.append(chip);
     }
     // the colour view's legend: each entry a button that picks its kind out of the picture

@@ -39,7 +39,7 @@ export function stageHead(store: StructureStore, head: HTMLElement): void {
       const check = store.check();
       if (check.complete) a.append(el('span', 'st-tab-mark st-ok-mark', tx('mode.done')));
       else if (check.placed) a.append(el('span', 'st-tab-mark', `${check.placed}/${check.total}`));
-    } else if (mode === 'experiment' && store.progress.experiment) a.append(el('span', 'st-tab-mark', tx('mode.have')));
+    } else if (mode === 'experiment' && store.hasExperiment) a.append(el('span', 'st-tab-mark', tx('mode.have')));
     tabs.append(a);
   }
   head.replaceChildren(models, tabs);

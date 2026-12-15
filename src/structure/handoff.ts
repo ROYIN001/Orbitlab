@@ -12,7 +12,7 @@
  *
  * DOM-free.
  */
-import type { Depth } from './types';
+import type { Depth, StructureModelId } from './types';
 
 /** The satellite as the section hands it to the app: plain figures, SI. */
 export interface SatelliteRecord {
@@ -101,6 +101,11 @@ export type SendResult =
 
 /** The app's side of the hand-off (src/structure-host/handoff.ts). */
 export interface HandoffEnv {
+  /** Direct insertion for the fixed 3U classroom scenario. */
+  sendCube(sent: HandoffPreview, level: Depth): SendResult;
+  /** Only the design currently held by Orbit can have a live receipt. */
+  heldOrbit(model: StructureModelId): HandoffReceipt | null;
+  forgetOrbit(model: StructureModelId): void;
   /** what the app would send for this record, by its own satellite model */
   preview(record: SatelliteRecord): HandoffPreview;
   /** hand the satellite to Orbit or Launch and open that section at `level` */

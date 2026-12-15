@@ -56,6 +56,7 @@ export function fakeApp(stored: string | null = null): FakeApp {
     env: {
       power: POWER_ENV,
       handoff: {
+        sendCube: (sent) => ({ ok: true, sent, receipt: null }), heldOrbit: () => null, forgetOrbit: () => {},
         preview: previewOf,
         send(where, record, level) {
           if (app.send.refuse) return app.send.refuse;

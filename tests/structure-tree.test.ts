@@ -72,7 +72,7 @@ describe('a model\'s tree', () => {
   });
 });
 
-describe('the two models as trees', () => {
+describe('the models as trees', () => {
   it('the rocket: its eleven assemblies, the page\'s groups under them, every part under a group', () => {
     const tree = soyuzTree(soyuz);
     expect(tree.roots).toEqual([...SOYUZ_UNITS]);
@@ -200,11 +200,13 @@ describe('the section\'s models and the app\'s addresses', () => {
       for (const a of adapters[m].activities) expect(STRUCTURE_MODES).toContain(a);
       for (const key of [`model.${m}`, `model.${m}.short`, `model.${m}.sub`, `asm.about.${m}`]) expect(hasText(key), key).toBe(true);
     }
-    // the rocket is not for changing; the satellite is
+    // Only the two satellites offer an experiment.
     expect(adapters['soyuz-st31'].experiment).toBeUndefined();
     expect(adapters['soyuz-st31'].activities).not.toContain('experiment');
     expect(adapters.edusat.activities).toContain('experiment');
     expect(adapters.edusat.experiment).toBeDefined();
+    expect(adapters.cubesat.activities).toContain('experiment');
+    expect(adapters.cubesat.experiment).toBeDefined();
   });
 
   it('has exactly the pages the app\'s router knows for the section', () => {

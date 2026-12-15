@@ -22,6 +22,8 @@ import { launchReceipt, structureHandoff, type LaunchKept, type StructureAppHost
 import { satelliteDesignProblems } from '../src/config/satellite-design';
 import { designDateJd, designHandoff } from '../src/design/satellite-model';
 import { designLaunch, designMissionDocument, designMissionIssues, designSite } from '../src/design/satellite-launch';
+import type { OrbitHandoff } from '../src/orbit/handoff';
+import { CUBE_REFERENCE, cubeFigures, cubePreview } from '../src/structure/cubesat';
 import { handoffOrbit, heldFromHandoff } from '../src/orbit/playground-model';
 import { craftFromHandoff, defaultCraft } from '../src/orbit/budget';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
@@ -105,11 +107,18 @@ function fakeApp(start: MissionState = ON_THE_PANEL()) {
   let panel = start;
   let stored: string | null = missionFileText(missionDocument(start));
   const log: string[] = [];
+  let orbit: OrbitHandoff | null = null;
+  const read = (h: OrbitHandoff) => {
+    const craft = craftFromHandoff(h);
+    return { ...heldFromHandoff(h, handoffOrbit(h), craft, craft), replaced: 0 };
+  };
   const host: StructureAppHost = {
+    heldOrbit: (h) => h === orbit ? read(h) : null,
+    forgetOrbit: (h) => { if (h === orbit) orbit = null; },
     toOrbit: (h, level) => {
       log.push(`orbit:${level}`);
-      const craft = craftFromHandoff(h);
-      return { ...heldFromHandoff(h, handoffOrbit(h), craft, craft), replaced: 0 };
+      orbit = h;
+      return read(h);
     },
     toLaunch: (doc, level) => {
       const parsed = parseMissionDocument(JSON.parse(missionFileText(doc)), panel);
@@ -162,6 +171,25 @@ describe('the hand-off through the app\'s doors', () => {
     // nothing of Launch was touched, so nothing is offered to put back
     expect(env.canRestoreLaunch()).toBe(false);
     expect(app.panel().vehicleId).toBe('falcon9');
+  });
+
+  it('reads back only the currently placed design and only withdraws that exact transfer', () => {
+    const app = fakeApp();
+    const env = structureHandoff(app.host, now);
+    expect(env.send('orbit', recordOf(DESIGNS[0]), 'engineer').ok).toBe(true);
+    expect(env.heldOrbit('edusat')).not.toBeNull();
+    const p = cubePreview('3U', cubeFigures(CUBE_REFERENCE));
+    expect(env.sendCube(p, 'explore').ok).toBe(true);
+    env.forgetOrbit('edusat');
+    expect(env.heldOrbit('edusat')).toBeNull();
+    expect(env.heldOrbit('cubesat')?.mass).toBeCloseTo(1.69, 12);
+    // Identical values sent by a separate session still belong to that other session.
+    const other = structureHandoff(app.host, now);
+    expect(other.sendCube(p, 'explore').ok).toBe(true);
+    expect(env.heldOrbit('cubesat')).toBeNull();
+    env.forgetOrbit('cubesat');
+    expect(other.heldOrbit('cubesat')?.mass).toBeCloseTo(1.69, 12);
+    expect(app.log).toEqual(['orbit:engineer', 'orbit:explore', 'orbit:explore']);
   });
 
   it('sends to Launch, and offers to put back exactly what Launch had', () => {

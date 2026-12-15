@@ -48,10 +48,10 @@ export function assemblyPanel(store: StructureStore): HTMLElement {
     else done.append(el('strong', '', tx('asm.complete')), el('p', 'st-small', tx('asm.checked', { n: check.total, joints: made })), el('p', 'st-small', tx('asm.notStrength')));
     const actions = el('div', 'st-actions');
     // what comes next: into the inside of what was just built, and on to the next activity
-    actions.append(button(tx('asm.lookInside'), 'asm-done', () => { store.view.cutaway = adapter.offers.cutaway; store.view.open = adapter.opens.open; store.go({ mode: 'explore' }); }, { cls: 'st-primary' }));
-    if (adapter.activities.includes('experiment')) actions.append(button(tx(store.progress.experiment ? 'exp.goto' : 'exp.create'), 'create', () => store.go({ mode: 'experiment' })));
+    actions.append(button(tx('asm.lookInside'), 'asm-done', () => { store.view.cutaway = adapter.offers.cutaway; store.view.open = adapter.offers.cutaway ? adapter.opens.open : 1; store.go({ mode: 'explore' }); }, { cls: 'st-primary' }));
+    if (adapter.activities.includes('experiment')) actions.append(button(tx(store.hasExperiment ? 'exp.goto' : 'exp.create'), 'create', () => store.go({ mode: 'experiment' })));
     for (const other of Object.keys(store.adapters) as (keyof typeof store.adapters)[]) {
-      // (to the other model's reference order: that is the one not yet done)
+      // Offer each unfinished model in its reference order.
       if (!site && other !== store.model && !store.progress.completed[other]) actions.append(button(tx('asm.nextModel', { name: tx(`model.${other}.short`) }), `next:${other}`, () => { store.useReference(); store.go({ model: other, mode: 'assemble' }); }));
     }
     // the reference's order done, the site's is the next thing to try (and the other way round)

@@ -59,7 +59,7 @@ describe('the Structure section\'s text', () => {
   });
 
   it('keeps the models\' names as they are, and says each translation is a draft', () => {
-    for (const k of ['model.soyuz-st31', 'model.soyuz-st31.short', 'model.edusat', 'model.edusat.short']) { expect(en[k], k).toBe(th[k]); expect(ru[k], k).toBe(th[k]); }
+    for (const k of ['model.soyuz-st31', 'model.soyuz-st31.short', 'model.edusat', 'model.edusat.short', 'model.cubesat', 'model.cubesat.short']) { expect(en[k], k).toBe(th[k]); expect(ru[k], k).toBe(th[k]); }
     expect(en['draft']).toMatch(/draft/i);
     expect(ru['draft']).toMatch(/Чернов/);
   });

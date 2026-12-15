@@ -1,5 +1,5 @@
 /**
- * What the Structure section says of each thing of its two models
+ * What the Structure section says of each thing of its models
  * (`ModelAdapter.describe`, `systems`, `guides`, `search`, `flight`;
  * src/ui/structure/models): every thing at every depth has words, in the
  * section's own text and nowhere a bare text key; what the depths show
@@ -36,7 +36,7 @@ function strings(doc: InfoDoc): string[] {
   return out;
 }
 /** A text key shown bare: what `tx` gives back for a key the section has no words for. */
-const BARE_KEY = /^(?:asm|bom|cat|cert|depth|edu|exp|flight|flow|go|guide|info|list|load|medium|mode|model|phase|rel|res|side|soyuz|spec|src|store|sys|unit|view)\.[\w.-]+$/;
+const BARE_KEY = /^(?:asm|bom|cat|cert|cube|depth|edu|exp|flight|flow|go|guide|info|list|load|medium|mode|model|phase|rel|res|side|soyuz|spec|src|store|sys|unit|view)\.[\w.-]+$/;
 const kinds = (doc: InfoDoc): string[] => doc.blocks.map((b) => b.kind);
 /** Every block of a document, those folded away among them. */
 const everyBlock = (blocks: readonly InfoBlock[]): InfoBlock[] => blocks.flatMap((b) => (b.kind === 'fold' ? [b, ...everyBlock(b.blocks)] : [b]));

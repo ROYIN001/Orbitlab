@@ -6,7 +6,7 @@
  * figure, and is marked as one); and the side view a model falls back to
  * when there is no 3-D (each assembly's box, pickable).
  */
-import type { PowerResult } from '../../structure/power-balance';
+import { chargeAt, type PowerResult } from '../../structure/power-balance';
 import { svg } from './dom';
 import { tx, num } from './text';
 
@@ -15,7 +15,7 @@ import { tx, num } from './text';
  * `compact` is the one under the picture: drawn small, so with fewer ticks
  * and the units at the ends of the axes, at a size that still reads.
  */
-export function chargeChart(r: PowerResult, orbits: number, compact = false): SVGSVGElement {
+export function chargeChart(r: PowerResult, orbits: number, compact = false, cursor?: HTMLInputElement): SVGSVGElement {
   const [W, H, L, R, T, B] = compact ? [380, 138, 40, 10, 18, 24] : [640, 220, 46, 10, 12, 32];
   const end = r.segments.length ? r.segments[r.segments.length - 1].t1 : r.period * orbits;
   const x = (t: number) => L + ((W - L - R) * t) / end;
@@ -35,8 +35,12 @@ export function chargeChart(r: PowerResult, orbits: number, compact = false): SV
   root.append(svg('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, class: 'st-chart-axis' }), svg('line', { x1: L, y1: T, x2: L, y2: H - B, class: 'st-chart-axis' }));
   const minutes = end / 60;
   const step = compact || minutes > 200 ? 60 : 30;
-  for (let m = 0; m <= minutes + 1e-6; m += step) {
-    const t = svg('text', { x: x(m * 60), y: H - B + 14, class: 'st-chart-tick', 'text-anchor': 'middle' });
+  // Mark the boundaries of short, whole-minute exercises including the very end.
+  const phases = [0, ...r.segments.map((s) => s.t1 / 60)];
+  const ticks = phases.length > 1 && phases.length <= 5 && phases.every(Number.isInteger)
+    ? phases : Array.from({ length: Math.floor((minutes + 1e-6) / step) + 1 }, (_, i) => i * step);
+  for (const m of ticks) {
+    const t = svg('text', { x: x(m * 60), y: H - B + 14, class: 'st-chart-tick', 'text-anchor': m === minutes ? 'end' : 'middle' });
     t.textContent = String(m);
     root.append(t, svg('line', { x1: x(m * 60), y1: H - B, x2: x(m * 60), y2: H - B + 4, class: 'st-chart-axis' }));
   }
@@ -63,6 +67,20 @@ export function chargeChart(r: PowerResult, orbits: number, compact = false): SV
   root.append(svg('line', { x1: L, y1: y(r.floorWh), x2: W - R, y2: y(r.floorWh), class: 'st-chart-floor' }));
   const points = r.curve.map((p) => `${x(p.t).toFixed(1)},${y(p.charge).toFixed(1)}`).join(' ');
   root.append(svg('polyline', { points, class: 'st-chart-line' }));
+  if (cursor) {
+    const trace = svg('line', { y1: T, y2: H - B, stroke: 'currentColor', 'stroke-dasharray': '4 3' });
+    const dot = svg('circle', { r: 5, fill: 'currentColor' });
+    root.append(trace, dot);
+    const move = () => {
+      const t = Number(cursor.value) * 60, px = String(x(t));
+      trace.setAttribute('x1', px);
+      trace.setAttribute('x2', px);
+      dot.setAttribute('cx', px);
+      dot.setAttribute('cy', String(y(chargeAt(r, t))));
+    };
+    cursor.addEventListener('input', move);
+    move();
+  }
   return root;
 }
 
@@ -77,6 +95,8 @@ export function sideView(boxes: readonly SideBox[], selected: string | null, pic
   root.setAttribute('aria-label', tx('fallback.title'));
   for (const b of boxes) {
     const r = svg('rect', { x: b.x0, y: -b.y1, width: Math.max(1e-3, b.x1 - b.x0), height: Math.max(1e-3, b.y1 - b.y0), class: `st-side-box${b.unit === selected ? ' sel' : ''}`, tabindex: 0, role: 'button' });
+    // Keep keyboard focus on the same assembly when the side view redraws.
+    r.dataset.k = `side-part:${b.unit}`;
     r.setAttribute('aria-label', b.label);
     r.setAttribute('aria-pressed', String(b.unit === selected));
     const t = svg('title');

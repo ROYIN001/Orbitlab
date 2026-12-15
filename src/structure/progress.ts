@@ -2,9 +2,8 @@
  * What the Structure section keeps for a learner, in their profile
  * (`orbitlab.structure.v1`, src/workspace/registry.ts): the model and activity
  * last open, each model's assembly so far and when it was first completed,
- * and "my experiment" — a copy of the reference design, never the reference
- * itself. It touches nothing else of the profile: missions, designs and
- * lessons stay as they are.
+ * and the learner's two independent copies of the reference designs.
+ * Missions, saved designs and lessons stay as they are.
  *
  * Read defensively: a missing, damaged or newer record reads as a fresh one
  * (and the section does not write over a newer one: `writable`), a stored
@@ -12,6 +11,7 @@
  * option is dropped. DOM-free.
  */
 import { restoreAssembly, type AssemblySpec, type AssemblyState, type Placement } from './assembly';
+import { isCubeDesign, type CubeSatDesign } from './cubesat';
 import { isEduDesign, type EduDesign } from './edusat-design';
 import { STRUCTURE_MODELS, type StructureModelId } from './types';
 
@@ -39,20 +39,23 @@ export interface StructureProgress {
   experiment: EduDesign | null;
   /** which design the experiment shows: the learner's copy or the reference (the other activities always show the reference) */
   showing: 'mine' | 'reference';
+  /** Stored separately so existing v1 records keep their EduSat copy and selection. */
+  cube: { experiment: CubeSatDesign | null; showing: 'mine' | 'reference' };
   /** the step-by-step helper is open (the learner's choice; it opens nothing by itself) */
   guide: boolean;
 }
 
 export const freshProgress = (): StructureProgress => ({
   model: 'soyuz-st31',
-  mode: { 'soyuz-st31': 'explore', edusat: 'explore' },
-  assembly: { 'soyuz-st31': { placed: {}, history: [] }, edusat: { placed: {}, history: [] } },
-  completed: { 'soyuz-st31': null, edusat: null },
+  mode: { 'soyuz-st31': 'explore', edusat: 'explore', cubesat: 'explore' },
+  assembly: { 'soyuz-st31': { placed: {}, history: [] }, edusat: { placed: {}, history: [] }, cubesat: { placed: {}, history: [] } },
+  completed: { 'soyuz-st31': null, edusat: null, cubesat: null },
   site: { placed: {}, history: [] },
   siteOn: false,
   siteCompleted: null,
   experiment: null,
   showing: 'reference',
+  cube: { experiment: null, showing: 'reference' },
   guide: false,
 });
 
@@ -115,6 +118,10 @@ export function readProgress(raw: string | null, specs: Record<StructureModelId,
   }
   if (isEduDesign(data.experiment)) p.experiment = { battery: data.experiment.battery, payload: data.experiment.payload };
   p.showing = data.showing === 'mine' && p.experiment ? 'mine' : 'reference';
+  if (own(data.cube) && isCubeDesign(data.cube.experiment)) {
+    const { battery, payload } = data.cube.experiment;
+    p.cube = { experiment: { battery, payload }, showing: data.cube.showing === 'mine' ? 'mine' : 'reference' };
+  }
   p.guide = data.guide === true;
   if (p.mode['soyuz-st31'] === 'experiment') p.mode['soyuz-st31'] = 'explore';
   return { progress: p, writable: true, note: null };
@@ -134,6 +141,7 @@ export function writeProgress(p: StructureProgress): string {
     siteCompleted: p.siteCompleted,
     experiment: p.experiment,
     showing: p.showing,
+    cube: p.cube,
     guide: p.guide,
   });
 }

@@ -10,15 +10,16 @@
  */
 import {
   BATTERIES, BATTERY_OPTIONS, CDS, CELLS_PER_PANEL, EDU_UNITS, PAYLOADS, PAYLOAD_OPTIONS, SOLAR_CELL,
-  type BatteryOption, type EduPart, type PayloadOption,
+  type BatteryOption, type PayloadOption,
 } from '../../../structure/edusat';
 import { REFERENCE_DESIGN, bayFit, changesFrom, designKey, eduFigures, satelliteRecord, type EduDesign, type EduFigures } from '../../../structure/edusat-design';
-import { RECEIPT_TOLERANCE, checkReceipt, type HandoffTarget, type SatelliteRecord } from '../../../structure/handoff';
+import type { HandoffTarget, SatelliteRecord } from '../../../structure/handoff';
 import { chargeChart, energyFlow } from '../charts';
 import { button, el, facts } from '../dom';
 import type { StructureEnv } from '../env';
 import type { StructureStore } from '../store';
 import { num, tx } from '../text';
+import { appendReceipt, designPanel, equipmentPanel, group, optionCard, recordSend } from './experiment';
 import type { ExperimentUi, InfoCheck, InfoSource } from './types';
 
 interface Context {
@@ -27,7 +28,6 @@ interface Context {
   sources(ids: readonly string[]): InfoSource[];
 }
 
-const mm = (m: number): string => num(m * 1000, 0);
 const signed = (v: number, digits: number): string => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v), digits)}`;
 
 export function edusatExperiment(env: StructureEnv, ctx: Context): ExperimentUi {
@@ -38,7 +38,7 @@ export function edusatExperiment(env: StructureEnv, ctx: Context): ExperimentUi 
     if (!f) { f = eduFigures(d, env.power); cache.set(key, f); }
     return f;
   };
-  const designOf = (store: StructureStore): EduDesign => store.pictureDesign() ?? REFERENCE_DESIGN;
+  const designOf = (store: StructureStore): EduDesign => store.showingMine ? store.progress.experiment! : REFERENCE_DESIGN;
   const mine = (store: StructureStore): boolean => store.showingMine;
   const recordOf = (store: StructureStore): SatelliteRecord => {
     const d = designOf(store);
@@ -49,60 +49,23 @@ export function edusatExperiment(env: StructureEnv, ctx: Context): ExperimentUi 
 
   // ─── the options ──────────────────────────────────────────────────────────
 
-  function optionCard<T extends string>(store: StructureStore, group: string, option: T, part: EduPart, current: T, reference: T, line: string, set: (v: T) => void): HTMLElement {
-    const label = el('label', `st-option${option === current ? ' is-on' : ''}`);
-    const input = el('input');
-    input.type = 'radio';
-    input.name = `st-${group}`;
-    input.value = option;
-    input.checked = option === current;
-    input.disabled = !mine(store);
-    input.dataset.k = `${group}:${option}`;
-    input.addEventListener('change', () => set(option));
-    const text = el('span', 'st-option-text');
-    const head = el('strong', '', tx(`edu.option.${option}`));
-    if (option === reference) head.append(' ', el('span', 'st-tag', tx('exp.reference')));
-    const fit = bayFit(part);
-    text.append(head, el('span', 'st-option-why', tx(`edu.for.${option}`)), el('span', 'st-small', line));
-    if (fit) text.append(el('span', 'st-small', tx('exp.fit', { h: mm(fit.height), limit: mm(fit.limit) })));
-    label.append(input, text);
-    return label;
-  }
-
   function optionsPanel(store: StructureStore): HTMLElement {
-    const panel = el('section', 'st-panel st-exp');
-    const have = !!store.progress.experiment;
+    const panel = designPanel(store, tx('exp.intro'), () => store.makeExperiment(REFERENCE_DESIGN));
     const showingMine = mine(store);
     const design = designOf(store);
-    panel.append(el('h2', '', tx('exp.title')));
-    if (!have) {
-      panel.append(el('p', '', tx('exp.intro')), button(tx('exp.create'), 'create', () => store.makeExperiment(REFERENCE_DESIGN), { cls: 'st-primary' }));
-    } else {
-      const which = el('div', 'st-seg');
-      which.setAttribute('role', 'group');
-      which.setAttribute('aria-label', tx('exp.showing'));
-      which.append(
-        button(tx('exp.reference'), 'show:reference', () => store.showDesign('reference'), { pressed: !showingMine }),
-        button(tx('exp.mine'), 'show:mine', () => store.showDesign('mine'), { pressed: showingMine }),
-      );
-      panel.append(which);
-      if (!showingMine) panel.append(el('p', 'st-small', tx('exp.referenceFixed')));
-    }
     const set = (next: EduDesign): void => store.setExperiment(next);
-    const group = (title: string, why: string, cards: HTMLElement[]): HTMLElement => {
-      const fs = el('fieldset', 'st-options');
-      fs.append(el('legend', '', title), ...cards, el('p', 'st-small', why));
-      return fs;
-    };
     panel.append(group(tx('exp.power'), tx('edu.why.battery'), BATTERY_OPTIONS.map((b: BatteryOption) => optionCard(
-      store, 'battery', b, BATTERIES[b], design.battery, REFERENCE_DESIGN.battery,
-      `${num(BATTERIES[b].batteryWh!, 2)} ${tx('unit.Wh')} · ${num(BATTERIES[b].massKg, 2)} ${tx('unit.kg')}`, (v) => set({ ...design, battery: v }),
+      store, 'battery', b, design.battery, REFERENCE_DESIGN.battery, {
+        labelText: tx(`edu.option.${b}`), description: tx(`edu.for.${b}`), fit: bayFit(BATTERIES[b]),
+        line: `${num(BATTERIES[b].batteryWh!, 2)} ${tx('unit.Wh')} · ${num(BATTERIES[b].massKg, 2)} ${tx('unit.kg')}`,
+      }, (battery) => set({ ...design, battery }),
     ))));
     panel.append(group(tx('exp.payload'), tx('edu.why.payload'), PAYLOAD_OPTIONS.map((p: PayloadOption) => {
       const l = PAYLOADS[p].loads[0];
-      return optionCard(store, 'payload', p, PAYLOADS[p], design.payload, REFERENCE_DESIGN.payload,
-        `${num(l.watts, 1)} ${tx('unit.W')} × ${l.minutes} ${tx('unit.min')} (${tx(`edu.window.${l.window}`)}) · ${num(PAYLOADS[p].massKg, 2)} ${tx('unit.kg')}`,
-        (v) => set({ ...design, payload: v }));
+      return optionCard(store, 'payload', p, design.payload, REFERENCE_DESIGN.payload, {
+        labelText: tx(`edu.option.${p}`), description: tx(`edu.for.${p}`), fit: bayFit(PAYLOADS[p]),
+        line: `${num(l.watts, 1)} ${tx('unit.W')} × ${l.minutes} ${tx('unit.min')} (${tx(`edu.window.${l.window}`)}) · ${num(PAYLOADS[p].massKg, 2)} ${tx('unit.kg')}`,
+      }, (payload) => set({ ...design, payload }));
     })));
     const f = figuresOf(design);
     panel.append(el('p', 'st-small st-fixed', tx('exp.panels', {
@@ -115,41 +78,13 @@ export function edusatExperiment(env: StructureEnv, ctx: Context): ExperimentUi 
   // ─── the equipment list, and the designs side by side ─────────────────────
 
   function bomPanel(store: StructureStore): HTMLElement {
-    const panel = el('section', 'st-panel st-bom');
     const design = designOf(store), f = figuresOf(design);
-    const changed = new Set(mine(store) ? changesFrom(design).map((c) => c.unit as string) : []);
-    panel.append(el('h2', '', tx('bom.title')));
-    const table = el('table', 'st-table');
-    const head = el('tr');
-    for (const k of ['bom.part', 'bom.mass', 'bom.power']) head.append(el('th', '', tx(k)));
-    table.append(head);
-    const selected = store.shown()?.id ?? null;
-    for (const unit of EDU_UNITS) {
+    return equipmentPanel(store, EDU_UNITS.map((unit) => {
       const part = f.parts.find((p) => p.unit === unit)!;
-      const tr = el('tr', `${changed.has(unit) ? 'is-changed' : ''}${selected === unit ? ' is-selected' : ''}`);
-      const th = el('th');
-      th.scope = 'row';
-      th.append(button(tx(`edu.unit.${unit}`), `bom:${unit}`, () => store.select(unit, true), { cls: 'st-link' }));
-      // what is fitted, under the unit's name (a unit with options), marked when it is not the reference's
       const option = unit === 'battery' ? design.battery : unit === 'payload' ? design.payload : null;
-      if (option) {
-        const fitted = el('span', 'st-small st-fitted', `${tx('bom.fitted')}: ${tx(`edu.option.${option}`)}`);
-        if (changed.has(unit)) fitted.append(' ', el('span', 'st-tag st-tag-changed', tx('bom.changed')));
-        th.append(fitted);
-      }
       const watts = part.loads.map((l) => `${num(l.watts, 2)}${l.minutes ? ` × ${l.minutes} ${tx('unit.min')}` : ''}`).join(' + ');
-      tr.append(th, el('td', 'st-num', num(part.massKg, 2)), el('td', 'st-num', watts || '—'));
-      table.append(tr);
-    }
-    const total = el('tr', 'st-total');
-    const totalTh = el('th', '', tx('bom.total'));
-    totalTh.scope = 'row';
-    const sum = el('td', 'st-num', num(f.massKg, 2));
-    sum.dataset.fig = 'bomMass';
-    total.append(totalTh, sum, el('td', 'st-num', ''));
-    table.append(total);
-    panel.append(table, el('p', 'st-small', tx('bom.note', { kg: tx('unit.kg'), w: tx('unit.W') })));
-    return panel;
+      return { unit, name: tx(`edu.unit.${unit}`), option: option ? tx(`edu.option.${option}`) : '', massKg: part.massKg, watts };
+    }), f.massKg);
   }
 
   function comparePanel(store: StructureStore): HTMLElement {
@@ -274,15 +209,7 @@ export function edusatExperiment(env: StructureEnv, ctx: Context): ExperimentUi 
   function send(store: StructureStore, where: HandoffTarget): void {
     const key = designKey(designOf(store));
     const r = env.handoff.send(where, recordOf(store), store.level);
-    // a refusal leaves the record of what was last handed on as it was, and stays here to say why
-    if (!r.ok) {
-      const reason = r.reason === 'checks' ? () => tx('go.refused.checks', { n: r.issues }) : () => tx(`go.refused.${r.reason}`);
-      store.noteSend('no', () => tx('go.refused', { reason: reason() }));
-      store.emit('panels');
-      return;
-    }
-    store.sendNote = null;
-    store.sent = { where, key, sent: r.sent, receipt: r.receipt, check: r.receipt && checkReceipt(r.sent, r.receipt) };
+    recordSend(store, key, where, r);
   }
 
   function restoreLaunch(store: StructureStore): void {
@@ -319,33 +246,7 @@ export function edusatExperiment(env: StructureEnv, ctx: Context): ExperimentUi 
     if (store.sendNote) panel.append(el('p', `st-msg st-msg-${store.sendNote.kind}`, store.sendNote.text()));
     // Launch's earlier mission, which a send replaced: one press puts it back, while Launch still holds what was sent
     if (env.handoff.canRestoreLaunch()) panel.append(button(tx('go.undoLaunch'), 'go:undoLaunch', () => restoreLaunch(store)));
-    const s = store.sent;
-    if (s) {
-      const p = el('p', 'st-small st-sent', tx('go.sent', { name: s.sent.name, mass: num(s.sent.massKg, 3), where: tx(`go.where.${s.where}`) }));
-      p.dataset.sent = s.key;
-      panel.append(p);
-      if (!s.receipt) panel.append(el('p', 'st-small', tx('go.noReadBack', { where: tx(`go.where.${s.where}`) })));
-      if (s.receipt && s.check) {
-        // what the destination holds, read back from it
-        const r = s.receipt, km = (m: number): string => num(m / 1000, 1);
-        const inc = r.inclination === 'sso' ? tx('go.held.sso') : r.inclination === 'site' ? '?' : `${num(r.inclination, 2)}°`;
-        const held = el('p', 'st-small', tx('go.held', { mass: num(r.mass, 3), pe: km(r.perigeeAlt), ap: km(r.apogeeAlt), inc }));
-        held.dataset.held = s.where;
-        panel.append(held);
-        const off = [!s.check.mass && tx('go.off.mass'), !s.check.orbit && tx('go.off.orbit'), !s.check.whole && tx('go.off.replaced', { n: r.replaced })].filter(Boolean).join(', ');
-        const T = RECEIPT_TOLERANCE;
-        // Launch holds a sun-synchronous target, not an inclination in degrees: its check is that both are sun-synchronous
-        const tol = { g: num(T.kg * 1000, 1), km: num(T.m / 1000, 0), deg: num(T.deg, 2) };
-        const verdict = el('p', `st-msg ${s.check.ok ? 'st-msg-ok' : 'st-msg-no'}`, s.check.ok
-          ? tx(typeof r.inclination === 'number' ? 'go.received' : 'go.received.sso', tol)
-          : tx('go.receivedOff', { what: off }));
-        verdict.dataset.check = s.check.ok ? 'ok' : 'off';
-        panel.append(verdict);
-        // Orbit's planner may keep a spacecraft the learner chose there: its analyses then use that one's mass
-        if (r.analysisMass !== undefined && Math.abs(r.analysisMass - r.mass) >= T.kg) panel.append(el('p', 'st-small', tx('go.otherCraft', { mass: num(r.analysisMass, 0) })));
-      }
-      if (s.key !== designKey(designOf(store))) panel.append(el('p', 'st-msg st-msg-no', tx('go.changed')));
-    }
+    appendReceipt(panel, store, designKey(designOf(store)));
     const more = el('details', 'st-fold');
     more.open = store.foldOpen('go', false);
     more.addEventListener('toggle', () => store.setFold('go', more.open));

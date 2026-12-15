@@ -354,6 +354,14 @@ export class OrbitPlayground {
     this.render();
   }
 
+  /** Withdraw a directly placed design only while it is still the one on file. Keep any work on its trajectory. */
+  withdrawDesign(handoff: OrbitHandoff): void {
+    if (handoff !== this.handoff || !this.fromDesign()) return;
+    if (this.presetId === HANDOFF) this.presetId = CUSTOM;
+    if (this.tourIndex === -1) this.tourIndex = 0;
+    this.setHandoff(null);
+  }
+
   /**
    * What the playground holds of the hand-off it was given (`heldFromHandoff`),
    * for a sender to check what arrived; null with none, or once another orbit
@@ -1179,7 +1187,9 @@ export class OrbitPlayground {
     const dl = el('dl', 'pg-dl');
     // O03: as it is now — lighter by whatever the plans flown from it burned
     const kg = t('u.kg'), craft = this.launchCraft;
-    const rows: [string, string][] = [[t('handoff.mass'), `${num(craft?.mass ?? h.spacecraft.mass)} ${kg}`]];
+    const mass = craft?.mass ?? h.spacecraft.mass;
+    // Rounding a small, directly placed satellite to whole kilograms hides the design change.
+    const rows: [string, string][] = [[t('handoff.mass'), `${num(mass, this.fromDesign() && mass < 10 ? 2 : 0)} ${kg}`]];
     if (craft) rows.push([t('handoff.propellant'), `${num(craft.propellant)} ${kg}`]);
     for (const [k, v] of rows) dl.append(el('dt', undefined, k), el('dd', undefined, v));
     box.append(dl);

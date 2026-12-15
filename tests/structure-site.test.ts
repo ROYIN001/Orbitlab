@@ -6,6 +6,7 @@
  * upright once erected), and how the store holds the two orders side by
  * side — each with its own state, kept in the learner's profile.
  */
+import { CUBE_ASSEMBLY } from '../src/structure/cubesat';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ASSEMBLY, checkAssembly, install, nextUnits, remove, specProblems, type AssemblyState } from '../src/structure/assembly';
 import { posed, REST } from '../src/structure/model';
@@ -302,7 +303,7 @@ describe('the two orders in the store', () => {
   });
 
   it('reads a record from before the site\'s order as none begun, and drops from a stored one what its rules do not allow', () => {
-    const specs = { 'soyuz-st31': SOYUZ_ASSEMBLY, edusat: SOYUZ_ASSEMBLY };
+    const specs = { cubesat: CUBE_ASSEMBLY, 'soyuz-st31': SOYUZ_ASSEMBLY, edusat: SOYUZ_ASSEMBLY };
     const old = JSON.stringify({ version: 1, model: 'soyuz-st31', mode: {}, assembly: {}, completed: {} });
     expect(readProgress(old, specs, spec).progress).toMatchObject({ site: { placed: {} }, siteOn: false, siteCompleted: null });
     const edited = JSON.stringify({ version: 1, site: { placed: { stage3: { slot: 'stage3', orientation: 0 }, core: { slot: 'core', orientation: 0 }, 'site-erect': { slot: 'site-erect', orientation: 0 } } }, siteOn: true, siteCompleted: 'not a date' });

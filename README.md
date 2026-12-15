@@ -87,13 +87,14 @@ any academy, and no service or academy name or emblem is used without written pe
   reference, by one press a part at a first look or by dragging and choosing a place deeper —
   upright by what stands on what, or in the order of the launch site (lying, the package and the
   upper composite built apart, then final integration, roll-out and erection, from the ST31
-  launch kit). An
-  educational 3U CubeSat-like satellite, EduSat-3U: explore and assemble it, then change its
-  battery and camera and see mass and a sunlit/eclipse energy balance change; send it to Orbit
-  or (a hypothetical ride) to Launch. Sources and notes on how far the information goes are in a
-  fold at the foot of each card. The section's code is fetched when it first opens;
-  `npm run structure` makes its model files from the Anatomy page, loaded on demand. Ways in: the
-  top bar, a chapter on the landing page, and links from Build and Launch for the Soyuz-2.1b.
+  launch kit). Choose either of two educational satellites. In the nine-part
+  [CubeSat 3U](https://royin001.github.io/Orbitlab/#/structure/explore/cubesat) exercise, swap a
+  beacon for a camera, compare 8 Wh and 24 Wh batteries over two light and shadow cycles and send
+  the resulting mass to Orbit. EduSat-3U keeps its thirteen assemblies, camera choices, three-orbit
+  power model and its own routes to Orbit and a hypothetical Launch. Each exercise keeps its own
+  copy. Sources and limitations appear at the foot of each card. The section loads when first opened.
+  `npm run structure` prepares ST31's on-demand model files from the Anatomy page. Open Structure
+  from the top bar, the landing page or the Soyuz-2.1b links in Build and Launch.
 - **A satellite builder** (Build, Phase 4): design a satellite from NAPA-2, a THEOS-2-class
   imager or a class of the catalogue, with its eclipse, power, Δv budget, attitude control, downlink
   and camera worked out as you type and held to published worked examples; test it on the satellite
@@ -243,6 +244,7 @@ node tests/browser/serve.mjs                  # just serve dist/ at http://127.0
 | `profile-session-safety` | ✓ | Real Web Locks in two windows (the second read-only, yet able to export and to create another learner), visit-only JSON recovery with no stored writes, newer stored bytes kept exactly, the profile window opened offline |
 | `privacy-offline` | | The privacy statement is not precached; About's link opens it (not the app) from the network, then offline from its kept copy at the Thai, English and Russian section, with the held legal sentences hidden |
 | `classroom-preparation` | ✓ | Offline lesson launch, missing-cache detection, exact-version repair and preservation of waiting updates |
+| `structure-cubesat` | ✓ | Pick and assemble nine parts, compare battery and payload choices with the reference, check the Orbit and Lifetime inputs, and keep the two satellite designs separate. Includes touch at 320 px in all three languages. |
 | `webgl-startup` | ✓ | Rejected GPU preference recovers with the same rendering settings; unavailable WebGL shows Thai recovery guidance and keyboard reload; unrelated startup errors remain distinct |
 | `satellite` | ✓ | In the satellite designer, NAPA-2's cells put on wings and its array changed, the figures following, saved and reloaded; sent to Orbit, whose lifetime dialog takes the design's own mass and drag area; Fly it gives the Launch section's verdict before the click ("Not flyable as set" on Soyuz-2.1a) and offers the rockets that can fly it; Electron, picked among them, flies the design to payload separation, and the Launch panel's verdict is the one shown |
 | `requirements` | | The requirements page from the bench: Bangkok at 0.5 m and 5 days, a run stopped and run again in the workers, a row the bench cannot take saying why, a row that meets every requirement opened on the bench and set beside it; then a Thai phone, the orbits as cards |
