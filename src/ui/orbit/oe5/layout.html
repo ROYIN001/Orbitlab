@@ -1,0 +1,85 @@
+<div class="intro">
+  <div class="identity">
+    <svg viewBox="0 0 46 46" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="23" cy="23" r="13"/><ellipse cx="23" cy="23" rx="23" ry="7" transform="rotate(-38 23 23)"/>
+      <circle cx="39" cy="9" r="3.3" fill="currentColor" stroke="#0a121e"/>
+    </svg>
+    <div><small>ORBIT　/　ENGINEER　 ·　 OE-5</small><h2></h2></div>
+  </div>
+  <div class="models">
+    <button data-k="model"></button><button data-k="forces"></button><button data-k="windows"></button>
+  </div>
+</div>
+<div class="columns">
+  <form class="setup">
+    <div class="spread">
+      <h3 data-k="parameters"></h3>
+      <button type="button" class="reset text-button"><i data-icon="reset"></i><span data-k="reset"></span></button>
+    </div>
+    <div class="presets">
+      <label><span data-k="example"></span><select name="preset"></select></label>
+      <button type="button" class="edit" aria-expanded="false" aria-controls="oe5-controls" data-k="edit"></button>
+    </div>
+    <div class="controls" id="oe5-controls">
+      <div class="fields"></div>
+      <label class="choose-plane" hidden><input type="checkbox" name="plane"><span data-k="usePlane"></span></label>
+      <fieldset><legend data-k="way"></legend>
+        <div class="ways"><button type="button"></button><button type="button"></button></div>
+      </fieldset>
+      <button class="submit primary"><i data-icon="path"></i><span data-k="run"></span></button>
+      <button type="button" class="adjust"><i data-icon="settings"></i><span data-k="settings"></span><i data-icon="next"></i></button>
+    </div>
+  </form>
+  <section class="visual">
+    <div class="spread top"><span data-k="view"></span><span class="direction"></span></div>
+    <div class="notice" role="status"></div>
+    <div class="contents" hidden>
+      <div class="plot"></div>
+      <div class="legend"></div><div class="phase" hidden></div>
+      <div class="timeline">
+        <div class="readings">
+          <div><span data-k="elapsed"></span><b class="elapsed"></b></div>
+          <div><span data-k="height"></span><b class="altitude"></b></div>
+          <div><span data-k="speed"></span><b class="speed"></b></div>
+        </div>
+        <div class="player">
+          <button class="play"></button>
+          <div class="rail"><div class="phases" hidden></div>
+            <input type="range" min="0" max="10000" value="5500" step="1">
+            <div class="spread marks"><button>A</button><button>B</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="results" hidden>
+    <div class="spread outcome"><h3></h3><small></small></div>
+    <div class="cards"></div>
+    <div class="metrics"></div>
+    <div class="timing"></div>
+  </section>
+</div>
+<details class="technical">
+  <summary><i data-icon="info"></i><span data-k="info"></span><i data-icon="next"></i></summary>
+  <div class="inspection"></div>
+  <p data-k="hint"></p><p data-k="note"></p><p data-k="branches"></p><p data-k="timeHint"></p><p data-k="limits"></p>
+</details>
+<form class="settings" hidden>
+  <div class="spread"><h3 data-k="settings"></h3><button type="button" class="cancel text-button" data-k="cancel"></button></div>
+  <div class="configure">
+    <section>
+      <h3 data-k="forces"></h3>
+      <label><span data-k="utc"></span><input type="datetime-local" name="utc" required min="2019-01-01T00:00:00" max="2040-12-31T23:59:59" step="1"></label>
+      <label><span data-k="gravity"></span><select name="degree"><option value="20">EGM2008 · 20 × 20</option><option value="2">EGM2008 · J₂</option></select></label>
+      <div class="switches"></div>
+      <label><span data-k="activity"></span><select name="activity"></select></label>
+      <p data-k="solver"></p>
+    </section>
+    <section>
+      <h3 data-k="vehicle"></h3>
+      <div class="craft"></div><div class="finite switches"></div><p data-k="craftNote"></p><p data-k="powerNote"></p>
+    </section>
+  </div>
+  <button class="apply primary" data-k="apply"></button>
+</form>
+<div class="live" role="status"></div>

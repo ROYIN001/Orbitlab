@@ -286,7 +286,12 @@ as its ground track, and as Newton's cannon:
 - **Engineer** sets the classical elements, shows J2's drift of the node and the perigee, and
   designs a repeating ground track.
 
-Its maneuver planner (O02, `src/orbit/maneuvers.ts`) plans Hohmann and bi-elliptic transfers,
+At Engineer level, **Lambert transfers** compares paths from A to B in a given time.
+Try the same trip with two-body gravity, perturbations or finite engine burns.
+The [worked example and checks](docs/development/reports/3B-OE5.md) show how a small
+arrival residual can coexist with a large sensitivity to the starting velocity.
+
+The maneuver planner (O02, `src/orbit/maneuvers.ts`) plans Hohmann and bi-elliptic transfers,
 plane changes, GTO→GEO, phasing, deorbit burns, Edelbaum's low-thrust spiral and the user's own
 prograde/normal/radial burns, draws each plan and flies it. At the Engineer level it adds a
 Lambert rendezvous chosen on a porkchop plot. With a spacecraft (the one a flight handed on, or

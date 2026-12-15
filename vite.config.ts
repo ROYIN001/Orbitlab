@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts';
-import { packEop } from './scripts/pack-eop.mjs';
+import { packEop, packSigned, unpackSigned } from './scripts/pack-eop.mjs';
 import { packStructure } from './scripts/pack-structure.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
@@ -56,7 +56,7 @@ function htmlCommentsPlugin(): Plugin {
 
 /**
  * The daily solar history is one chunk shared by the page and its workers.
- * Store each F10.7 observation as four digits of tenths, saving ~35 kB (D-38).
+ * Store first differences of F10.7 tenths and integer Ap in generated JS only.
  * Keep Vite's normal JSON module if the layout or precision ever changes.
  * Its named and default exports must still share the same ordinary array.
  */
@@ -68,18 +68,26 @@ function solarHistoryPlugin(): Plugin {
     enforce: 'post', // after Vite's JSON transform
     transform(code, id) {
       if (resolve(id) !== history) return;
-      const field = /^export const f107 = (\[[\d.,\s]+\]);$/m.exec(code);
-      if (!field) return;
-      const values: number[] = JSON.parse(field[1]);
-      if (!values.length) return;
-      const digits: string[] = [];
-      for (const value of values) {
-        const n = Math.round(value * 10);
-        if (n < 0 || n > 9999 || !Object.is(n / 10, value)) return;
-        digits.push(String(n).padStart(4, '0'));
+      let output = code;
+      for (const match of code.matchAll(/^export const (f107|ap) = (\[[\d.,\s]+\]);$/gm)) {
+        const [, name, column] = match;
+        const values: number[] = JSON.parse(column);
+        const scale = name === 'f107' ? 10 : 1;
+        const deltas: number[] = [];
+        let previous = 0;
+        for (const value of values) {
+          const n = Math.round(value * scale);
+          if (n < 0 || n > 9999 || !Object.is(n / scale, value)) return;
+          deltas.push(n - previous);
+          previous = n;
+        }
+        const packed = packSigned(deltas);
+        if (!packed) return;
+        const replacement = `export const ${name} = decodeDaily(${JSON.stringify(packed)}, ${scale}, false);`;
+        output = output.replace(match[0], () => replacement);
       }
-      const packed = `"${digits.join('')}".match(/.{4}/g).map(s => Number(s) / 10)`;
-      return code.replace(field[0], `export const f107 = ${packed};`);
+      const module = `const decodeDaily = ${unpackSigned};\n${output}`;
+      if (module.length < code.length) return module;
     },
   };
 }
@@ -192,7 +200,7 @@ function sharedWorkersPlugin(): Plugin {
   const re = /new URL\(\s*'(\.\/[\w.-]+\.worker\.ts)'\s*,\s*import\.meta\.url\s*\)/g;
   // Like worker entries, the on-demand viewer needs its built address before
   // the first import resolves. It must keep its named exports for retries.
-  const panels = ['oe1', 'oe2', 'oe3'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
+  const panels = ['oe1', 'oe2', 'oe3', 'oe5'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
   const left = /new URL\([^)]*\.worker\.\w/;
   const query = /[?&](?:shared)?worker(?:[&=]|$)/;
   return {
@@ -204,6 +212,7 @@ function sharedWorkersPlugin(): Plugin {
       return null;
     },
     buildStart() {
+      this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-flight.ts'), name: 'oe-flight', preserveSignature: 'strict' });
       // Keep ODM in its own chunk. A static edge from the module worker
       // keeps the entire dependency graph visible to the dictionary audit.
       this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-exchange.ts'), name: 'oe-exchange', preserveSignature: 'strict' });
@@ -246,7 +255,13 @@ export default defineConfig({
     rolldownOptions: {
       // the service worker is an entry of its own, at the root so its scope is the whole app
       input: { index: join(root, 'index.html'), sw: join(root, 'src/pwa/sw.ts') },
-      output: { entryFileNames: (chunk) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js') },
+      output: {
+        // The new worker shares the activity reader with the page. Keep it
+        // beside the density model, avoiding an extra request at startup.
+        // The daily observations themselves remain a separate lazy chunk.
+        codeSplitting: { groups: [{ name: 'msis', test: /\/src\/(orbit\/solar-series|astro\/base\/msis)\.ts$/ }] },
+        entryFileNames: (chunk) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
+      },
     },
   },
   test: {

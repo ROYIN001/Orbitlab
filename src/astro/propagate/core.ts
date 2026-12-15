@@ -23,7 +23,7 @@ import { EGM2008_20 } from '../base/egm2008-20';
 import { EARTH_ROTATION_RATE, framesAt, matT, matVec, type State } from '../base/frames';
 import { type V3 as Vec3, geodeticFromEcef } from '../base/geodesy';
 import { fieldAcceleration, type GravityField } from '../base/gravity';
-import type { Jd2 } from '../base/time';
+import { type Jd2, utcToTt } from '../base/time';
 import { type Activity, indicesAt } from './activity';
 import { msisInputEarthFixed, TOP_OF_ATMOSPHERE } from './density';
 import { dop853Dense, dop853ErrorNorm, dop853Step, stageStore } from './dop853';
@@ -67,6 +67,12 @@ export type EopAt = (utc: Jd2) => { dut1: number; xp: number; yp: number };
 
 export interface CowellOptions {
   forces: Forces; body: Body; constants?: Partial<Constants>; eop: EopAt;
+  /** Optional constant thrust for this entire segment. GCRF, N and kg/s.
+   * body.mass is mass at ignition. Split the run at each start and cutoff. */
+  thrust?: { force: Vec3; flow: number };
+  /** Optional refinement of geometric GCRF positions (m) after the base
+   * evaluation, including interpolation. Also used for shadow contacts. */
+  refinePosition?: (tt: Jd2, body: 'sun' | 'moon', r: Vec3) => Vec3;
   /**
    * SI seconds after the epoch, ascending, 0 allowed, the last the span's end. A state is returned for each, from
    * the dense output; no step is cut to land on one, except the last step, which is cut to end at the span's end.
@@ -165,6 +171,7 @@ function forceModel(o: CowellOptions, k: Constants, env: EnvironmentAt | null, e
     a[0] += kd * dx + ks * s.x; a[1] += kd * dy + ks * s.y; a[2] += kd * dz + ks * s.z;
   };
   const accel = (t: number, r: Vec3, v: Vec3, a: number[]): void => {
+    const mass = o.thrust ? b.mass - t * o.thrust.flow : b.mass;
     const e: Environment | null = env ? env(t) : null;
     if (field.degree === 0) {
       const rn = Math.hypot(r.x, r.y, r.z), c = -gm / (rn * rn * rn);
@@ -182,7 +189,7 @@ function forceModel(o: CowellOptions, k: Constants, env: EnvironmentAt | null, e
         const dx = r.x - s.x, dy = r.y - s.y, dz = r.z - s.z;
         const d2 = dx * dx + dy * dy + dz * dz;
         const p = ratio * k.radiationPressure * k.referenceDistance * k.referenceDistance / d2;
-        const c = p / Math.sqrt(d2) * b.cr * b.srpArea / b.mass;
+        const c = p / Math.sqrt(d2) * b.cr * b.srpArea / mass;
         a[0] += c * dx; a[1] += c * dy; a[2] += c * dz;
       }
     }
@@ -198,9 +205,13 @@ function forceModel(o: CowellOptions, k: Constants, env: EnvironmentAt | null, e
       if (rho > 0) {
         const va = matVec(e!.MT, vec(-w * ri.y, w * ri.x, 0));
         const rx = v.x - va.x, ry = v.y - va.y, rz = v.z - va.z;
-        const c = -0.5 * rho * b.cd * b.dragArea / b.mass * Math.hypot(rx, ry, rz);
+        const c = -0.5 * rho * b.cd * b.dragArea / mass * Math.hypot(rx, ry, rz);
         a[0] += c * rx; a[1] += c * ry; a[2] += c * rz;
       }
+    }
+    if (o.thrust) {
+      const { x, y, z } = o.thrust.force;
+      a[0] += x / mass; a[1] += y / mass; a[2] += z / mass;
     }
   };
   const acc = [0, 0, 0];
@@ -231,16 +242,26 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
     if (!(times[i] >= 0) || (i > 0 && times[i] < times[i - 1])) throw new Error('propagateCowell: times must be ascending, from 0');
   }
   const span = times[times.length - 1];
+  if (o.thrust) {
+    const { force, flow } = o.thrust;
+    if (![o.body.mass, force.x, force.y, force.z, flow, span].every(Number.isFinite)
+      || flow < 0 || !(o.body.mass - span * flow > 0)) throw new RangeError('Invalid powered segment');
+  }
   const f = o.forces;
   const needSun = f.sun || f.radiation;
   const needEnv = f.field.degree > 0 || needSun || f.moon || f.drag !== null;
   const make = o.environment === 'exact' ? exactEnvironment : interpolatedEnvironment;
-  const env = needEnv ? make(epoch, o.eop, { sun: needSun, moon: f.moon }) : null;
+  const refine = o.refinePosition;
+  const adjusted = (at: EnvironmentAt): EnvironmentAt => !refine ? at : t => {
+    const e = at(t), tt = utcToTt(e.utc);
+    return { ...e, sun: e.sun && refine(tt, 'sun', e.sun), moon: e.moon && refine(tt, 'moon', e.moon) };
+  };
+  const env = needEnv ? adjusted(make(epoch, o.eop, { sun: needSun, moon: f.moon })) : null;
   const { rhs, count } = forceModel(o, k, env, epoch);
   const recordShadow = o.recordShadow ?? true;
 
   // the lighting at the epoch, from the run's own environment where it has the Sun
-  const envSun = env && needSun ? env : exactEnvironment(epoch, o.eop, { sun: true, moon: false });
+  const envSun = env && needSun ? env : adjusted(exactEnvironment(epoch, o.eop, { sun: true, moon: false }));
   const sunlit = (t: number, r: Vec3) => {
     const e = envSun(t);
     return shadowAngles(matVec(e.M, r), matVec(e.M, e.sun!), k.sunRadius);

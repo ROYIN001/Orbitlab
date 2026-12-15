@@ -41,3 +41,24 @@ test('future observations outside four digits of tenths keep their original valu
     assert.deepEqual(result.module.f107, f107);
   }
 });
+
+test('first differences preserve the full range of four-digit tenths in both directions', async () => {
+  const values = Array.from({length: 10000}, (_,i) => i/10);
+  const f107 = [...values.flatMap(v => [0,v]), ...values.reverse().flatMap(v => [999.9,v])];
+  const input = { name: 'test-history', load: id => resolve(id) === file ? JSON.stringify({ f107 }) : null };
+  const result = await bundle([input, plugin]);
+  assert.deepEqual(result.module.f107, f107);
+  assert.equal(result.module.f107,result.module.default.f107);
+});
+
+test('the daily Ap column stays exact, with normal JSON for an unscaled fractional value', async () => {
+  const f107 = Array.from({length:300},(_,i)=>100+i%6);
+  for (const ap of [f107.map((_,i)=>[0,400,35][i%3]), [0, 0.5, 9]]) {
+    const input = { name:'test-history',load:id=>resolve(id)===file ? JSON.stringify({ f107,ap }) : null };
+    const plain = await bundle([input]), result = await bundle([input,plugin]);
+    if (ap.length === 3) assert.equal(result.module,plain.module);
+    else assert.ok(result.bytes < plain.bytes);
+    assert.deepEqual(result.module.ap, ap);
+    assert.equal(result.module.ap,result.module.default.ap);
+  }
+});

@@ -4,7 +4,9 @@
  * planning itself is src/orbit/maneuvers.ts and src/orbit/maneuver-setup.ts;
  * this only draws them and hands the user's changes back.
  */
-import { t } from '../../i18n';
+import { getLang, t } from '../../i18n';
+import { openLambert } from './lambert-dialog';
+import { lambertTitle } from './oe5/title';
 import { MU_EARTH, R_EARTH, RAD } from '../../physics/constants';
 import { norm } from '../../physics/vec3';
 import type { AppLevel } from '../app-mode';
@@ -94,6 +96,11 @@ export function maneuverControls(host: ManeuverPanelHost): HTMLElement {
   sel.addEventListener('change', () => host.choose(sel.value ? sel.value as PlannerKind : null));
   pick.append(sel);
   box.append(pick);
+  if (engineer) {
+    const open = button('watch-btn pg-lambert', lambertTitle[getLang()], openLambert);
+    open.setAttribute('aria-haspopup', 'dialog');
+    box.append(open);
+  }
   if (!s) return box;
   box.append(el('p', 'pg-tool-lead', t(ABOUT_KEY[s.kind])));
 
