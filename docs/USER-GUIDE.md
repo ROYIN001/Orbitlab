@@ -972,10 +972,11 @@ your assembly and your design. On a wide screen the section fits one screen with
 largest part; on a phone the picture stays in sight while the panels scroll under it. The section
 is in Thai first; its English and Russian are drafts and say so on screen.
 
-- **Two models.** *Soyuz-2.1b / Fregat (ST31)* is the owner's Anatomy model (2,069 parts, its
-  text in Thai), fetched when you open it (about 1 MB: its description and its outside; the inside
-  and the engines, 0.8 MB more, when something asks for them). *EduSat-3U* is a satellite made up for learning — a concept, not a
-  real satellite, and nothing to do with the OneWeb satellites ST31 carried.
+- **Three models.** *Soyuz-2.1b / Fregat (ST31)* is the owner's Anatomy model (2,069 parts, its
+  text in Thai). Opening it fetches about 1 MB for the description and outside. The inside and
+  engines add 0.8 MB when needed. For satellite design, start with the nine assemblies of
+  *CubeSat 3U* (`#/structure/explore/cubesat`) or the thirteen of *EduSat-3U*. Both are classroom
+  models. The real ST31 mission carried OneWeb satellites.
 - **Looking round.** Drag to turn, wheel or two fingers to zoom, Shift-drag to pan. With the view
   focused its keys are shown on the picture: the arrow keys turn, Shift and the arrow keys pan,
   + and − zoom, 0 gives the whole view, Space takes the model apart and puts it together. A press
@@ -1020,6 +1021,18 @@ is in Thai first; its English and Russian are drafts and say so on screen.
   parts wait as outlines where they belong, to be pressed or picked from the list; there is no
   dragging in this order. Each order keeps what you did in it, and the sources are folded at the
   foot of the panel.
+- **Try the CubeSat 3U experiment.** Open `#/structure/explore/cubesat/experiment` or choose
+  **Modify** at any time. Make a copy. Switch from the beacon to the camera. The load rises
+  from 5 W to 16 W and the 8 Wh battery runs out 27 minutes into the first shadow. The slider
+  reads the charge at any minute. Choose 24 Wh to finish both cycles with 5.06 Wh at a cost of
+  0.30 kg more. Compare with the reference or reset your copy. A falling end charge means
+  that passing these two cycles alone cannot establish continuous operation.
+- **Send CubeSat 3U to Orbit.** Check the mass, drag area and orbit shown before sending.
+  This opens a hypothetical circular orbit at 500 km and 51.6° with no propulsion.
+  **Lifetime** uses the mass and the assumed 0.035 m² drag area. The two 60-minute light and
+  35-minute shadow cycles are a separate exercise. Sending changes the open orbit and leaves
+  the Launch mission intact. Use Back to see what arrived. After a design change, send it again
+  to check the new values.
 - **Modify — my experiment** (EduSat-3U). Make a copy of the reference and change the battery
   (one or two 18650 cells) or the camera (a day camera, or a night-lights camera that works only
   in the Earth's shadow). The changed part is painted on the picture, and the result stays under
@@ -1030,7 +1043,7 @@ is in Thai first; its English and Russian are drafts and say so on screen.
   rails, stored energy), which is not a certification. The balance turns the satellite about its
   long axis square to the Sun throughout; it does not work out what pointing the camera at the
   ground costs the panels, and says so.
-- **Send to Orbit / Launch.** The section shows what is sent (name, mass with the chosen battery
+- **Send EduSat-3U to Orbit / Launch.** The section shows what is sent (name, mass with the chosen battery
   and camera, size, drag, orbit) and what is not (the battery and the energy results, which the
   destinations do not read yet). Launch flies it on Soyuz-2.1b/Fregat from Vostochny, a
   hypothetical scenario. Sending replaces the mission or orbit open there, as Build's own buttons
@@ -1044,8 +1057,9 @@ is in Thai first; its English and Russian are drafts and say so on screen.
   the Thai showing and says so.
 - What it keeps (in your profile, `orbitlab.structure.v1`): the model and activity last open, each
   model's assembly, the rocket's assembly in the launch site's order and which of the two orders
-  is on screen, "my experiment" and whether the helper is open. If that record cannot be
-  read, the section says it started afresh (the profile keeps the old copy aside); if it was saved
+  is on screen, the two independent satellite copies and whether the helper is open. Installed
+  parts survive reloading the page. Undo only applies to steps taken since the page opened.
+  If that record cannot be read, the section says it started afresh (the profile keeps the old copy aside); if it was saved
   by a newer Orbitlab, the section leaves it alone and says your work here is not being saved. In
   a second tab on the same learner (read-only) it says the same.
 

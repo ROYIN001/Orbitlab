@@ -142,6 +142,11 @@ self-study lessons and the placement test are.
   2026-11-13), in the order of the launch site at Vostochny — lying, the package and the upper
   composite built apart, two steps that fit no part (final integration; roll-out and erection) —
   from the ST31 launch kit and the Starsem user's manual, each order with its own kept state.
+  [CubeSat 3U](development/reports/structure-cubesat.md) adds an introductory nine-part
+  exercise at `#/structure/explore/cubesat`, with a copy and assembly of its own in the existing
+  profile. It uses a fixed two-cycle classroom power balance, and hands the chosen mass,
+  coefficients and a mean orbit directly to Orbit. The optional fixed-panel inspection motion
+  does not change generation. Its English and Russian are drafts.
   EduSat-3U, a concept satellite for learning in the CubeSat Design Specification's frame and
   bounds (Rev. 14.1; AZUR 3G30 cells): assembled, then "my experiment" with two batteries and two
   cameras, mass from the parts list and a sunlit/eclipse balance built on `src/orbit/power.ts`'s
