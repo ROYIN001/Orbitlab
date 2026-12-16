@@ -8,6 +8,7 @@ import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts'
 import { packEop, packSigned, unpackSigned } from './scripts/pack-eop.mjs';
 import { packMagnitudes } from './scripts/pack-magnitudes.mjs';
 import { packStructure } from './scripts/pack-structure.mjs';
+import { packBank } from './scripts/pack-bank.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -123,6 +124,17 @@ function structureCopyPlugin(): Plugin {
       if (!name) return;
       if (name === 'copy') this.addWatchFile(thai);
       return packStructure(code, name, name === 'th' ? code : readFileSync(thai, 'utf8'));
+    },
+  };
+}
+
+function assessmentCopyPlugin(): Plugin {
+  const files = new Set(['basics', 'control', 'failures', 'guidance', 'orbits', 'rockets']
+    .map(name => join(root, 'src/lessons/assessment/bank', name + '.ts')));
+  return {
+    name: 'orbitlab-assessment-copy', apply: 'build', enforce: 'pre',
+    transform(code, id) {
+      if (files.has(resolve(id))) return packBank(code);
     },
   };
 }
@@ -249,7 +261,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), orbitTablesPlugin(), structureCopyPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), orbitTablesPlugin(), structureCopyPlugin(), assessmentCopyPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',

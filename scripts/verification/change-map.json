@@ -230,7 +230,7 @@
     {
       "id": "verification-workflows",
       "why": "VERIFICATION.md verification/workflows/inventory row (actionlint is run separately).",
-      "paths": ["scripts/verification/**", "scripts/html-comments.mjs", "scripts/pack-eop.mjs", "scripts/pack-magnitudes.mjs", "scripts/pack-structure.mjs", "tests/browser/t1/**", "tests/verification/**", ".github/**", ".gitattributes", ".gitignore"],
+      "paths": ["scripts/verification/**", "scripts/html-comments.mjs", "scripts/pack-eop.mjs", "scripts/pack-magnitudes.mjs", "scripts/pack-structure.mjs", "scripts/pack-bank.mjs", "tests/browser/t1/**", "tests/verification/**", ".github/**", ".gitattributes", ".gitignore"],
       "checks": { "commands": ["node-verification"], "unit": ["tests/repo-hygiene.test.ts"] }
     },
     {
