@@ -8,6 +8,7 @@ import { injectPrecacheManifest, precacheManifest } from './src/pwa/manifest.ts'
 import { packEop, packSigned, unpackSigned } from './scripts/pack-eop.mjs';
 import { packMagnitudes } from './scripts/pack-magnitudes.mjs';
 import { packStructure } from './scripts/pack-structure.mjs';
+import { packBank } from './scripts/pack-bank.mjs';
 import { builtPage } from './scripts/html-comments.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -127,6 +128,17 @@ function structureCopyPlugin(): Plugin {
   };
 }
 
+function assessmentCopyPlugin(): Plugin {
+  const files = new Set(['basics', 'control', 'failures', 'guidance', 'orbits', 'rockets']
+    .map(name => join(root, 'src/lessons/assessment/bank', name + '.ts')));
+  return {
+    name: 'orbitlab-assessment-copy', apply: 'build', enforce: 'pre',
+    transform(code, id) {
+      if (files.has(resolve(id))) return packBank(code);
+    },
+  };
+}
+
 function pwaPlugin(): Plugin {
   let config: ResolvedConfig;
   const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
@@ -203,7 +215,7 @@ function sharedWorkersPlugin(): Plugin {
   const re = /new URL\(\s*'(\.\/[\w.-]+\.worker\.ts)'\s*,\s*import\.meta\.url\s*\)/g;
   // Like worker entries, the on-demand viewer needs its built address before
   // the first import resolves. It must keep its named exports for retries.
-  const panels = ['oe1', 'oe2', 'oe3', 'oe5', 'oe6'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
+  const panels = ['oe1', 'oe2', 'oe3', 'oe4', 'oe5', 'oe6'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
   const left = /new URL\([^)]*\.worker\.\w/;
   const query = /[?&](?:shared)?worker(?:[&=]|$)/;
   return {
@@ -249,7 +261,7 @@ function sharedWorkersPlugin(): Plugin {
 // sub-path (https://<user>.github.io/Orbitlab/).
 export default defineConfig({
   base: './',
-  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), orbitTablesPlugin(), structureCopyPlugin(), pwaPlugin()],
+  plugins: [sharedWorkersPlugin(), htmlCommentsPlugin(), solarHistoryPlugin(), orbitTablesPlugin(), structureCopyPlugin(), assessmentCopyPlugin(), pwaPlugin()],
   define: { __ORBITLAB_BUILD__: JSON.stringify(buildStamp) },
   build: {
     target: 'es2022',
@@ -260,6 +272,8 @@ export default defineConfig({
       input: { index: join(root, 'index.html'), sw: join(root, 'src/pwa/sw.ts') },
       output: {
         codeSplitting: { groups: [
+          // Keep the correction loops and the grid traversal worker-only.
+          { name: 'oe-finite', includeDependenciesRecursively: false, test: /\/src\/orbit\/oe-(finite|rendezvous)\.ts$/ },
           // Leave the shared frame and time dependencies in their original
           // groups. Only the worker should load the relative motion engine.
           { name: 'oe-relative', includeDependenciesRecursively: false, test: /\/src\/(orbit\/oe-relative|astro\/tools\/relative)\.ts$/ },

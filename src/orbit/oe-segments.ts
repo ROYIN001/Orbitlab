@@ -1,7 +1,8 @@
 /** Force-model runs for OE-5. Fixed GCRF endpoints and SI seconds.
  * In finite mode engines start at A and stop at B. Both burns fit within
  * the specified flight time. Direction is fixed in GCRF during each burn. */
-import { propagateCowell, type CowellOptions, type Forces } from '../astro/propagate/core';
+import type { CowellOptions, Forces } from '../astro/propagate/core';
+import { flySegment } from '../astro/tools/burn';
 import { utcAfter } from '../astro/propagate/environment';
 import { eopAt, utcToTai, type Jd2 } from '../astro/base/time';
 import { dist, norm, scale, sub, type Vec3 } from '../physics/vec3';
@@ -53,18 +54,16 @@ export function coastModel(p: TransferRequest, m: ForceSettings, epoch: Jd2, for
         force: scale(burn, craft.thrust / (scaleTime * norm(burn))), flow: use.flow / scaleTime,
       };
       const times = exact ? segmentTimes(p.seconds, dt, thrust ? thrust.flow / kg : 0) : [dt];
-      const run = propagateCowell(state.r, state.v, t0 === 0 ? epoch : utcAfter(tai, t0), {
+      const run = flySegment(state, t0 === 0 ? epoch : utcAfter(tai, t0), {
         forces, times, thrust, refinePosition: m.sun || m.moon || m.radiation ? refinePosition : undefined,
         eop: t => eopAt(EOP_TABLE, t),
         body: { mass: kg, cd: craft.cd, cr: craft.cr, dragArea: craft.area, srpArea: craft.area },
         tolerance: exact ? 1e-13 : 1e-12, environment: exact ? 'exact' : 'interpolated',
         stop: 'reentry', recordShadow: false,
       });
-      if (run.lifetime !== null) return false;
-      if (run.states.length !== times.length) throw Error('Incomplete transfer');
+      if (!run) return false;
       for (let i = 0; i < times.length; i++) {
         const { r, v } = run.states[i];
-        if (!Number.isFinite(norm(r) + norm(v))) throw Error('Non-finite state');
         state = { r, v, t: i === times.length - 1 ? until : t0 + times[i] };
         if (exact) track.push(state);
       }

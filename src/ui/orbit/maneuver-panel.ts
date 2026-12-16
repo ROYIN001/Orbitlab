@@ -6,6 +6,7 @@
  */
 import { getLang, t } from '../../i18n';
 import { openLambert, openRelative } from './maneuver-dialog';
+import { finiteTitle, plannerWords, slot } from './oe4/title';
 import { relativeTitle } from './oe6/title';
 import { lambertTitle } from './oe5/title';
 import { MU_EARTH, R_EARTH, RAD } from '../../physics/constants';
@@ -26,6 +27,10 @@ export type CraftSource = 'none' | 'launch' | 'own';
 
 export interface ManeuverPanelHost {
   level(): AppLevel;
+  openFinite(): void;
+  receipt(): string;
+  startPlane(): { i: number; raan: number };
+  searchStatus(): HTMLElement;
   settings(): ManeuverSettings | null;
   /** a kind chosen (its defaults), or none to clear the plan */
   choose(kind: PlannerKind | null): void;
@@ -72,7 +77,8 @@ const NODE_POINTS: readonly BurnPoint[] = ['now', 'perigee', 'apogee', 'ascendin
 
 export const kindName = (k: PlannerKind): string => t(KIND_KEY[k]);
 export const burnPointName = (p: BurnPoint): string => t(POINT_KEY[p]);
-export const planErrorText = (e: PlanError): string => t(ERROR_KEY[e.error]);
+export const planErrorText = (e: PlanError): string =>
+  e.unverified ? plannerWords.empty[slot[getLang()]] : t(ERROR_KEY[e.error]);
 
 const alt = { show: (v: number) => v / 1000, read: (n: number) => n * 1000 };
 const minutes = { show: (v: number) => v / 60, read: (n: number) => n * 60 };
@@ -100,10 +106,16 @@ export function maneuverControls(host: ManeuverPanelHost): HTMLElement {
   if (engineer) {
     for (const [id, title, action] of [
       ['pg-lambert', lambertTitle, openLambert], ['pg-relative', relativeTitle, openRelative],
+      ['pg-finite', finiteTitle, host.openFinite],
     ] as const) {
       const open = button('watch-btn ' + id, title[getLang()], action);
       open.setAttribute('aria-haspopup', 'dialog');
       box.append(open);
+    }
+    if (host.receipt()) {
+      const note = el('p','pg-note pg-receipt',host.receipt());
+      note.setAttribute('role','status');
+      box.append(note);
     }
   }
   if (!s) return box;
@@ -147,7 +159,21 @@ export function maneuverControls(host: ManeuverPanelHost): HTMLElement {
     case 'manual': box.append(fields, manualNodes(host, s, engineer)); break;
     case 'rendezvous': {
       altitude(t('mv.target'), s.targetAlt, 'targetAlt');
-      field(t('mv.targetPhase'), '°', linearScale(L.phase.min, L.phase.max), deg, 1, L.phase, s.targetPhase, (v) => set({ targetPhase: v }));
+      const w = (key: keyof typeof plannerWords) => plannerWords[key][slot[getLang()]];
+      const option = el('label','pg-toggle pg-plane-toggle'), other = el('input');
+      other.type = 'checkbox';
+      other.checked = !!s.targetPlane;
+      other.onchange = () => set({ targetPlane: other.checked ? host.startPlane() : undefined });
+      option.append(other,' '+w('plane'));
+      fields.append(option);
+      if (s.targetPlane) {
+        const change = (patch: Partial<{i: number; raan: number}>) =>
+          set({ targetPlane: { ...(host.settings()?.targetPlane ?? host.startPlane()), ...patch } });
+        field(w('incl')+' (i)', '°', linearScale(0, Math.PI), deg, 2, { min:0, max:Math.PI }, s.targetPlane.i, i => change({ i }));
+        field(w('node'), '°', linearScale(0, 2*Math.PI), deg, 2, { min:0, max:2*Math.PI }, s.targetPlane.raan, raan => change({ raan }));
+        fields.append(el('p','pg-tool-lead',w('planeNote')));
+      }
+      field(s.targetPlane ? w('angle') : t('mv.targetPhase'), '°', linearScale(L.phase.min, L.phase.max), deg, 1, L.phase, s.targetPhase, (v) => set({ targetPhase: v }));
       const tmin = t('u.min');
       field(t('mv.dep'), tmin, linearScale(0, 86400), minutes, 1, { min: 0, max: 30 * 86400 }, s.dep, (v) => set({ dep: v }));
       field(t('mv.tof'), tmin, linearScale(60, 86400), minutes, 1, { min: 60, max: 30 * 86400 }, s.tof, (v) => set({ tof: v }));
@@ -157,6 +183,7 @@ export function maneuverControls(host: ManeuverPanelHost): HTMLElement {
   if (s.kind !== 'manual') box.append(fields);
   if (s.kind === 'rendezvous') {
     box.append(button('watch-btn pg-porkchop-btn', t('mv.pickPorkchop'), () => host.showPorkchop()), el('p', 'pg-tool-lead', t('pc.hint')));
+    box.append(host.searchStatus());
   }
   box.append(craftControls(host));
   return box;

@@ -70,6 +70,9 @@ export interface CowellOptions {
   /** Optional constant thrust for this entire segment. GCRF, N and kg/s.
    * body.mass is mass at ignition. Split the run at each start and cutoff. */
   thrust?: { force: Vec3; flow: number };
+  /** Gravity-only coast into the past. Times are positive elapsed seconds
+   * before epoch. Velocities retain their physical, forward-time sign. */
+  backwardGravity?: boolean;
   /** Optional refinement of geometric GCRF positions (m) after the base
    * evaluation, including interpolation. Also used for shadow contacts. */
   refinePosition?: (tt: Jd2, body: 'sun' | 'moon', r: Vec3) => Vec3;
@@ -248,16 +251,24 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
       || flow < 0 || !(o.body.mass - span * flow > 0)) throw new RangeError('Invalid powered segment');
   }
   const f = o.forces;
+  if (o.backwardGravity && (o.thrust || f.sun || f.moon || f.radiation || f.drag))
+    throw new RangeError('Gravity-only backward coast required');
   const needSun = f.sun || f.radiation;
   const needEnv = f.field.degree > 0 || needSun || f.moon || f.drag !== null;
-  const make = o.environment === 'exact' ? exactEnvironment : interpolatedEnvironment;
+  const make = o.environment === 'exact' || o.backwardGravity ? exactEnvironment : interpolatedEnvironment;
   const refine = o.refinePosition;
   const adjusted = (at: EnvironmentAt): EnvironmentAt => !refine ? at : t => {
     const e = at(t), tt = utcToTt(e.utc);
     return { ...e, sun: e.sun && refine(tt, 'sun', e.sun), moon: e.moon && refine(tt, 'moon', e.moon) };
   };
   const env = needEnv ? adjusted(make(epoch, o.eop, { sun: needSun, moon: f.moon })) : null;
-  const { rhs, count } = forceModel(o, k, env, epoch);
+  const { rhs: forward, count } = forceModel(o, k, env, epoch);
+  // dY(epoch − s)/ds = −f(−s,Y). Evaluate the field at the earlier
+  // orientation too, including the Earth-orientation table.
+  const rhs: typeof forward = !o.backwardGravity ? forward : (s, y, out) => {
+    forward(-s, y, out);
+    for (let i = 0; i < 6; i++) out[i] = -out[i];
+  };
   const recordShadow = o.recordShadow ?? true;
 
   // the lighting at the epoch, from the run's own environment where it has the Sun
@@ -392,7 +403,7 @@ export function propagateCowellWithCost(r0: Vec3, v0: Vec3, epoch: Jd2, o: Cowel
   return result();
 }
 
-/** Carry a GCRF state forward from `epoch` (UTC) under `o.forces`; see `CowellOptions` and `CowellResult`. */
+/** Carry a GCRF state from `epoch` (UTC) under `o.forces`; see `CowellOptions` and `CowellResult`. */
 export function propagateCowell(r0: Vec3, v0: Vec3, epoch: Jd2, o: CowellOptions): CowellResult {
   const r = propagateCowellWithCost(r0, v0, epoch, o);
   return {

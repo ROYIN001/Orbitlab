@@ -1177,6 +1177,37 @@ three-language screenshots and size comparison, the owner replied as follows.
 See the [brief](development/plan/S20-3B-OE6.md) and
 [worked example and checks](development/reports/3B-OE6.md).
 
+### S20 Phase 3B and the J2 comparison, OE-4 (16 December 2026)
+
+The owner asked “ปิดงาน OE-4 ต่อให้เรียบร้อย” and answered the
+[Phase 3 §6](development/plan/S20-phase3.md) questions on the shared
+solver and on J2. The release procedure here applies to OE-4.
+
+1. “ใช้ฐานร่วมกับ OE‑5 ให้ R5.2 นำไปใช้ต่อ แล้วทำ finite burn และเป้านอกระนาบให้ครบ”
+   authorizes the shared numerical base now, for reuse in R5.2.
+2. “ใช้วิถีที่แก้แล้วเมื่อเปิด J2 และคงผลเดิมเมื่อปิด J2 โดยตรวจตารางก่อน–หลัง”
+   puts the corrected solution in both the planner and grid with J2 on.
+3. “เปิด PR ให้เอเจนต์อิสระ 2 คนตรวจ รัน CI และ Heavy + Fleet รวมกัน 1 รอบ รวมเมื่อผ่านครบ และตาม Pages จนเว็บจริงพร้อม”
+   authorizes one PR with two independent reviews, CI and one combined
+   Heavy and Fleet run. Merge after all gates pass and check the release
+   on the public site.
+
+After seeing the desktop and phone layouts in the three languages, the
+before-and-after table and the build experiment, the owner replied on
+16 December 2026.
+
+1. “อนุมัติร่างและผลก่อน–หลัง J2” approves the layout, copy and the
+   J2-on table for both the selected trip and the cheapest timing.
+2. “อนุมัติให้แยกตรวจทั้งสองกรณีและระบุแหล่งที่มาตามจริง” separates the
+   480 km Curtis example and the independently integrated GTO to GEO
+   comsat transfer. Keep the 1% Δv and 10% Robbins limits.
+3. “อนุมัติการย่อตอน build โดยคงเพดานและข้อมูลเดิม” approves reversible
+   packing of the Thai strings of the built-in question bank during
+   the build. Retain all 157 questions and answers and all D-38 ceilings.
+
+See the [brief](development/plan/S20-3B-OE4.md) and
+[physics, before and after, and tests](development/reports/3B-OE4.md).
+
 ## Decided 2026-12-16 (the six-DOF kick's exit, after W-L's trial 11; chat)
 
 Put to the owner as one form of four questions, with the figures of the [package report](development/reports/kick-handover.md) (the reproduction of trial 11 and of the 0° kick, six candidate rules flown on a scratch tree, the kick's length on 165 nominal six-DOF fleet flights and on 60 dispersed Falcon 9 ascents, and the navigation set's 20 runs under the first candidate). The session that asked is a new one (`session_01TKnZLMFV5SzERcDgo7Nj6S`, branch `claude/sharp-albattani-ihcv07`).

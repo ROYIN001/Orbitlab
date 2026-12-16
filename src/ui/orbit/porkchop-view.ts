@@ -6,10 +6,12 @@
  * is marked; a click plans the transfer at that point. Empty points are
  * transfers that would pass through the atmosphere, or none at all.
  */
-import { t } from '../../i18n';
+import { getLang, t } from '../../i18n';
+import { plannerWords, slot } from './oe4/title';
 import { num } from './dom';
 
 export interface PorkchopData {
+  verified?: boolean;
   /** s after the plan's start, and s of flight */
   deps: readonly number[];
   tofs: readonly number[];
@@ -44,6 +46,7 @@ export class PorkchopView {
   }
 
   set(data: PorkchopData | null): void {
+    if (data?.grid !== this.data?.grid) this.hover = null;
     this.data = data;
   }
 
@@ -133,7 +136,7 @@ export class PorkchopView {
       g.fillStyle = '#e7edf4';
       g.fillText(Number.isFinite(dv)
         ? t('pc.cell', { dep: num(d.deps[i] / 60), tof: num(d.tofs[j] / 60), dv: num(dv / 1000, 3), u: kms })
-        : t('pc.empty'), L.x0, 18, L.w);
+        : d.verified ? plannerWords.empty[slot[getLang()]] : t('pc.empty'), L.x0, 18, L.w);
     } else if (g.measureText(t('pc.title')).width <= L.w) {
       g.fillStyle = '#b8c5d3';
       g.fillText(t('pc.title'), L.x0, 18);

@@ -23,7 +23,7 @@ export function validVessel(v: Vessel) {
 
 /** Two instantaneous impulses with a constant specific impulse. Engine-on
  * seconds are an order-of-magnitude check of the impulsive assumption. */
-export function expenditure(c: Vessel, departure: number, arrival: number) {
+export function expenditure(c: Craft, departure: number, arrival: number) {
   const ve = G0 * c.isp;
   const usedA = -c.mass * Math.expm1(-departure / ve);
   const coastMass = c.mass * Math.exp(-departure / ve);
