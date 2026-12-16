@@ -24,12 +24,13 @@ function plot(root: HTMLElement, p: FiniteRequest, f: FiniteFlight, w: Word, fmt
   if (!Number.isFinite(hi-lo)) throw Error('Invalid comparison');
   const x = (t: number) => 64+t*342, y = (v: number) => 192-(v-lo)/(hi-lo)*170;
   const unit = seconds >= 1800 ? 3600 : seconds >= 120 ? 60 : 1;
+  const timeDigits = seconds < 1 ? Math.min(9,2-Math.floor(Math.log10(seconds))) : 2;
   let chart = '';
   for (let i=0; i<=4; i++) {
     const t = i/4, X = x(t), Y = 192-t*170;
     chart += `<path d="M64 ${Y}H406M${X} 22V192" stroke="#283e50"/>
       <text x="58" y="${Y+4}" text-anchor="end">${fmt(lo+(hi-lo)*t, hi-lo < 1 ? 4 : 1)}</text>
-      <text x="${X}" y="212" text-anchor="middle">${fmt(t*seconds/unit,2)}</text>`;
+      <text x="${X}" y="212" text-anchor="middle">${fmt(t*seconds/unit,timeDigits)}</text>`;
   }
   chart += `<text x="64" y="12">km</text><text x="440" y="212" text-anchor="end">${unit===3600?'h':unit===60?'min':'s'}</text>`;
   for (const b of f.burns) chart += `<rect x="${x((b.ignition-first)/seconds)}" y="22"
@@ -52,7 +53,8 @@ function plot(root: HTMLElement, p: FiniteRequest, f: FiniteFlight, w: Word, fmt
     dot.setAttribute('cy',String(y(alt)));
     const active = f.burns.findIndex(b => b.ignition <= first+t && first+t < b.cutoff);
     const status = active < 0 || k === n ? w('off') : w('on')+' '+(active+1);
-    const clock = [Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(z => String(z).padStart(2,'0')).join(':');
+    const clock = seconds < 60 ? fmt(t,Math.max(3,timeDigits))+' s'
+      : [Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(z => String(z).padStart(2,'0')).join(':');
     root.querySelector('#oe4-alt')!.textContent = fmt(alt,3)+' km';
     root.querySelector('#oe4-state')!.textContent = status;
     root.querySelector('#oe4-clock')!.textContent = 'T + '+clock;

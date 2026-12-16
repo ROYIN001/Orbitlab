@@ -442,6 +442,8 @@ single burn. Flying the original command leaves the perigee around 31,026 km.
 - **Adopt orbit and debit propellant** continues at cutoff with the
   remaining fuel in O03. Applying an example replaces the current orbit
   and custom spacecraft. Close without applying to keep the original plan.
+  You can inspect an escape trajectory, but the planner needs a bound
+  orbit to continue. Lifetime uses the physical cutoff state.
 
 The [calculation and its limits](development/reports/3B-OE4.md) include
 the definition of gravity loss and why it differs from a change in total Δv.

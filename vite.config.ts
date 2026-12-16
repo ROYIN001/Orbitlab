@@ -227,9 +227,6 @@ function sharedWorkersPlugin(): Plugin {
       return null;
     },
     buildStart() {
-      // The planner retries a failed dynamic import by URL. Retain the
-      // runner's named export when other panels also import it statically.
-      this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-tools-job.ts'), name: 'oe-tools-job', preserveSignature: 'strict' });
       this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-flight.ts'), name: 'oe-flight', preserveSignature: 'strict' });
       // Keep ODM in its own chunk. A static edge from the module worker
       // keeps the entire dependency graph visible to the dictionary audit.

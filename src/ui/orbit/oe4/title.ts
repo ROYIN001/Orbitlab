@@ -30,6 +30,7 @@ export const plannerWords = {
 
 export interface FiniteContext {
   epoch: number;
+  planStart: number;
   selected: boolean;
   plan: Plan | null;
   planName: string;

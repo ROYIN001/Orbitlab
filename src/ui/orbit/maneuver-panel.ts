@@ -78,7 +78,7 @@ const NODE_POINTS: readonly BurnPoint[] = ['now', 'perigee', 'apogee', 'ascendin
 export const kindName = (k: PlannerKind): string => t(KIND_KEY[k]);
 export const burnPointName = (p: BurnPoint): string => t(POINT_KEY[p]);
 export const planErrorText = (e: PlanError): string =>
-  e.unverified ? plannerWords.unresolved[slot[getLang()]] : t(ERROR_KEY[e.error]);
+  e.unverified ? plannerWords.empty[slot[getLang()]] : t(ERROR_KEY[e.error]);
 
 const alt = { show: (v: number) => v / 1000, read: (n: number) => n * 1000 };
 const minutes = { show: (v: number) => v / 60, read: (n: number) => n * 60 };

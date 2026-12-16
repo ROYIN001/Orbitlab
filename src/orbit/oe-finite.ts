@@ -12,7 +12,7 @@ import { cross, dist, dot, norm, normalize, scale, sub, type Vec3 } from '../phy
 import { budgetFor, craftProblem, type Craft } from './budget';
 import { EOP_TABLE, tableEop } from './eop-table';
 import { orbitFromState, stateAt, type Orbit } from './kepler';
-import { circularizeAtApogee, ENTRY_ALTITUDE, isPlan, toVnb, type Plan, type PlanBurn } from './maneuvers';
+import { circularizeAtApogee, entersDuringCoast, ENTRY_ALTITUDE, isPlan, toVnb, type Plan, type PlanBurn } from './maneuvers';
 import { expenditure } from './oe-vessel';
 import { minimumHeight, segmentTimes, type Sample } from './oe-track';
 
@@ -22,6 +22,8 @@ export interface FiniteRequest {
   craft: Craft;
   j2: boolean;
   target?: Orbit;
+  /** Planner start in seconds from epoch. A centred ignition can precede this. */
+  planStart?: number;
 }
 
 export type FiniteBurn = PlanBurn & { ignition: number; cutoff: number; loss: number };
@@ -48,7 +50,7 @@ const xyz = (v: Vec3) => [v.x, v.y, v.z];
 const part = (x: number[], k: number) => ({ x: x[k], y: x[k+1], z: x[k+2] });
 const maxSpan = 7 * 86400;
 
-function solve({ plan, craft, target, j2 }: FiniteRequest, progress: (fraction: number) => void): FiniteResult {
+function solve({ plan, craft, target, j2, planStart = 0 }: FiniteRequest, progress: (fraction: number) => void): FiniteResult {
   const start = plan.segments[0].orbit;
   // Keep the original impulse timing visible for comparison. Finite
   // apogee burns have one centre per passage even in a drifting plane.
@@ -59,7 +61,7 @@ function solve({ plan, craft, target, j2 }: FiniteRequest, progress: (fraction: 
   const last = burns.length - 1;
   const mode = plan.kind === 'rendezvous' ? 'meet'
     : plan.kind === 'circularizeApogee' && last > 0 ? 'circle' : 'replay';
-  if (craftProblem(craft) || last < 0 || last >= 8 || plan.spiral || (mode === 'meet' && (last !== 1 || !target))
+  if (craftProblem(craft) || !Number.isFinite(planStart) || last < 0 || last >= 8 || plan.spiral || (mode === 'meet' && (last !== 1 || !target))
       || burns.some((b, i) => !(norm(b.dv) > 0) || !Number.isFinite(b.t + norm(b.dv)) || (i && b.t < burns[i-1].t)))
     return { status: 'invalid' };
   const tai = utcToTai(jd2(start.jd0));
@@ -83,6 +85,7 @@ function solve({ plan, craft, target, j2 }: FiniteRequest, progress: (fraction: 
     if (!(kg > 0) || (short && (exact || mode === 'replay'))) return 'fuel' as const;
     if (commands.some((a, i) => i && commands[i-1].cutoff > a.ignition)) return 'overlap' as const;
     if (!(span > 0 && span <= maxSpan) || commands.some(a => !(a.cutoff > a.ignition))) return 'limit' as const;
+    if (first > planStart && entersDuringCoast(start,planStart,first,j2)) return 'low' as const;
     const initial = stateAt(start, first, j2);
     let s: State = { r: initial.r, v: initial.v }, t = first;
     const track: Sample[] = [{ ...s, t: 0 }], actual: FiniteBurn[] = [];

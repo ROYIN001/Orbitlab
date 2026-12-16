@@ -28,7 +28,7 @@ export function searchRendezvous(p: RendezvousRequest, progress: (fraction: numb
   if (p.search !== 'point') {
     const { deps, tofs } = porkchopAxes(chaser, target);
     grid = deps.map((delay, i) => {
-      const row = porkchop(chaser, target, [start+delay], tofs, j2)[0];
+      const row = porkchop(chaser, target, [start+delay], tofs, j2, start)[0];
       progress((i+1)/(deps.length+1));
       return row;
     });
@@ -37,7 +37,7 @@ export function searchRendezvous(p: RendezvousRequest, progress: (fraction: numb
       if (best) { dep = deps[best.i]; tof = tofs[best.j]; }
     }
   }
-  const plan = rendezvous(chaser, target, start+dep, tof, j2);
+  const plan = rendezvous(chaser, target, start+dep, tof, j2, start);
   progress(1);
   return { plan, dep, tof, grid };
 }

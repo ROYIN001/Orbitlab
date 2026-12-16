@@ -229,7 +229,7 @@ changed one expression per run, without editing the fixture or source.
 | Reverse the sign of loss | 6 of 14 numerical witnesses |
 | Multiply off-grid costs by 1 + Number.EPSILON | 1 of 2 byte-identity checks |
 
-The unmodified four test files passed all 31 numerical and identity tests.
+The four test files at the first review passed 32 numerical and identity tests.
 Three further tests exercise incomplete replies, late results after Stop
 and timeout. A production worker probe ran the three corrected searches
 and ten finite cases on Chromium
@@ -327,3 +327,38 @@ arrival and the unrounded fuel in the next plan.
 D-64 at 404fd764 is
 `0717f3bb3053506c54fa349222716f0755d18754554114e555a69fc8e8d55fcb`.
 The previous release's Heavy and Fleet evidence cannot cover this change.
+
+## Independent review of PR #324
+
+The physics and interface reviewers both requested changes on
+`78093f33` and accepted the D-25 size rationale. The physics reviewer
+regenerated the full Orekit and SciPy fixture byte for byte and passed
+35 tests. The interface reviewer reproduced the bank digest and the
+three-language journey. The following independent probes found issues
+that these successes alone did not catch.
+
+1. A waiting chaser could pass through perigee at the Earth's surface
+   and still start an apparently safe transfer. Check the preceding
+   coast from the actual planning time. The 5552.992 s example now
+   fails for a start at zero and passes from 30 s before departure.
+   The same guard covers a late first ignition in the finite calculation.
+2. The receiver trusted the scalar residual of a claimed circularization.
+   It now reconstructs the target tangent, direction, radius, plane and
+   equality of the two outer command magnitudes. The test substitutes
+   a replay and also changes a consistent orbit and final sample together.
+3. Keep the plot of a 4000 m/s prograde escape available. Block adoption
+   both in the panel and in its callback. The planner requires a period
+   for subsequent work. An unverified impulsive solution now reports
+   that directly, without suggesting a change in thrust.
+4. A 10 kg spacecraft with 8 kg propellant can return with 9.322593 kg
+   and 7.322593 kg. Allow the exact carried mass when it is below the
+   minimum for a new craft. The next 100 m/s burn ran successfully.
+5. A numerical cutoff is osculating. Save the Cartesian state for
+   Lifetime's existing conversion. In the J2 out-of-plane example, the
+   semimajor axis sent to Lifetime is 7,183,953.051 m. Taking the
+   osculating elements as mean would give 7,178,137.000 m. Check the
+   state and mass in the handoff while leaving impulsive adoption alone.
+6. With the shared runner request aborted once, the old retry fetched
+   a wrapper around a failed import. The planner and OE-4 panel now
+   share one lazy loader for the runner itself. The first retry fetched
+   its body at a fresh URL and both the timing search and dialog recovered.

@@ -3,7 +3,8 @@ import { SATELLITES } from '../../../data/satellites';
 import { craftProblem, CRAFT_LIMITS, defaultCraft, type Craft } from '../../../orbit/budget';
 import { isPlan, circularizeAtApogee, hohmann } from '../../../orbit/maneuvers';
 import { presetOrbit } from '../../../orbit/presets';
-import { runOrbitTool } from '../../../orbit/oe-tools-job';
+import { isBound } from '../../../orbit/kepler';
+import { loadPlannerJobs } from './runner';
 import type { FiniteRequest } from '../../../orbit/oe-finite';
 import { slot, type FiniteContext, type Language } from './title';
 import { labels, type Key, type Word } from './text';
@@ -84,6 +85,9 @@ export function mount(root: HTMLElement, lang: Language, closed: AbortSignal, ti
     el('#oe4-desc').textContent = current ? context.planName : w(geo?'geoDesc':pick.value==='best'?'bestDesc':'leoDesc');
     el('#oe4-source').textContent = current ? w(context.locked?'handoff':'custom') : '';
     for (const [key,input] of inputs) {
+      // The 10 kg minimum applies to a new craft. Fuel already spent
+      // can leave an existing craft below it on the next maneuver.
+      input.min = String(current && key === 'mass' ? Math.min(CRAFT_LIMITS.mass.min,c.mass) : CRAFT_LIMITS[key].min);
       input.value = String(c[key]);
       input.readOnly = current && context.locked;
       input.disabled = unavailable();
@@ -100,7 +104,11 @@ export function mount(root: HTMLElement, lang: Language, closed: AbortSignal, ti
     if (unavailable()) return invalidate('noPlan');
     const craft = { ...context.craft };
     for (const [key,input] of inputs) {
-      if (!input.validity.valid) return invalidate('invalid');
+      // Imported engines can lie outside the editable template bounds.
+      // Keep their source values, irrespective of form validation.
+      if (current && context.locked) continue;
+      if (!input.validity.valid || (key === 'mass' && input.valueAsNumber < CRAFT_LIMITS.mass.min &&
+          !(current && input.valueAsNumber === context.craft.mass))) return invalidate('invalid');
       craft[key] = input.valueAsNumber;
     }
     if (craftProblem(craft) || (!(current && context.locked) && craft.mass-craft.propellant < 1)) return invalidate('invalid');
@@ -112,6 +120,8 @@ export function mount(root: HTMLElement, lang: Language, closed: AbortSignal, ti
     };
     run.textContent = w('cancel');
     try {
+      const { runOrbitTool } = await loadPlannerJobs();
+      if (stale()) return;
       let plan = context.plan, target = current ? context.target : undefined;
       if (!current) {
         const chaser = { a:R_EARTH+400000, e:0, i:51.6*DEG, raan:0, argp:0, m0:0, jd0:context.epoch };
@@ -130,15 +140,17 @@ export function mount(root: HTMLElement, lang: Language, closed: AbortSignal, ti
         }
       }
       if (!plan) return invalidate('noPlan');
-      const request: FiniteRequest = { kind:'finite', plan, target, craft, j2:enabled };
+      const request: FiniteRequest = { kind:'finite', plan, target, craft, j2:enabled, planStart:current ? context.planStart : 0 };
       const f = await runOrbitTool(request,job.signal,x => progress(name==='best' ? .6+.4*x : x));
       if (stale()) return;
       if (f.status !== 'ok') return invalidate(f.status);
       displayFlight(root,request,f,w,fmt);
-      el('#oe4-confirm').textContent = w('confirm')+(current?'':' '+w('manualCraft'));
+      const bound = isBound(f.final);
+      el('#oe4-confirm').textContent = bound ? w('confirm')+(current?'':' '+w('manualCraft')) : w('open');
       run.textContent = w('run')+' →';
       notice.hidden = true;
-      result.hidden = footer.hidden = apply.disabled = false;
+      result.hidden = footer.hidden = false;
+      apply.disabled = !bound;
       pending = null;
       apply.onclick = () => {
         if (closed.aborted || apply.disabled || pending) return;

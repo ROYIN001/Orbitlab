@@ -2,6 +2,7 @@ import { plannerWords } from './title';
 
 export const labels = {
   ...plannerWords,
+  open: ["วิถีปลายทางเป็นวงโคจรเปิด ดูผลได้ แต่ต้องใช้วงโคจรปิดเพื่อวางแผนต่อ", "The final path is open. Continuing in the planner requires a bound orbit.", "Конечная траектория разомкнута. Для продолжения в планировщике нужна замкнутая орбита."],
   current: ["แผนที่เลือก", "Selected plan", "Выбранный план"],
   pick: ["เลือกแผน", "Plan", "План"],
   geo3: ["GTO → GEO · 3 ครั้ง", "GTO → GEO · 3 burns", "ГПО → ГСО · 3 включения"],

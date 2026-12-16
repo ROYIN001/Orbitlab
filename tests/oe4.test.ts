@@ -6,14 +6,15 @@ import { DEG, R_EARTH } from '../src/physics/constants';
 import { dist, norm } from '../src/physics/vec3';
 import { budgetFor, craftAfter, defaultCraft } from '../src/orbit/budget';
 import { tableEop } from '../src/orbit/eop-table';
-import { orbitFacts, stateAt, type Orbit } from '../src/orbit/kepler';
+import { isBound, orbitFacts, orbitFromState, secularRates, stateAt, type Orbit } from '../src/orbit/kepler';
 import { defaultSettings, makePlan, porkchopAxes, porkchopMinimum, rendezvousTarget } from '../src/orbit/maneuver-setup';
-import { circularizeAtApogee, isPlan, manual, rendezvous, stateOnPlan, type Plan, type PlanError } from '../src/orbit/maneuvers';
+import { circularizeAtApogee, isPlan, manual, porkchop, rendezvous, stateOnPlan, type Plan, type PlanError } from '../src/orbit/maneuvers';
 import { finiteTransfer, type FiniteRequest } from '../src/orbit/oe-finite';
 import { validFinite, validRendezvous } from '../src/orbit/oe-plan-check';
 import { searchRendezvous, type RendezvousRequest } from '../src/orbit/oe-rendezvous';
 import { sampleTrack } from '../src/orbit/oe-track';
 import { runOrbitTool } from '../src/orbit/oe-tools-job';
+import { plannerJobsIn } from '../src/ui/orbit/oe4/runner';
 import { presetOrbit } from '../src/orbit/presets';
 
 const jd = 2461309.5;
@@ -120,9 +121,51 @@ describe('OE-4 timing grid and in-plane and out-of-plane targets', () => {
       previous = result.grid;
     }
   });
+
+  it('checks the coast from plan start, including a perigee between safe endpoints', () => {
+    const chaser = { ...leo, e: 400000/leo.a, m0: Math.PI };
+    const aim = { ...leo, a: R_EARTH+800000, m0: Math.PI-6*DEG };
+    const T = 2*Math.PI/secularRates(chaser,true).meanMotion;
+    expect(rendezvous(chaser,aim,T,2800,true)).toEqual({error:'hitsEarth'});
+    expect(porkchop(chaser,aim,[T],[2800],true)[0][0]).toBeNaN();
+    const input = { ...request, chaser, target:aim, start:T-30, dep:30, search:'point' as const };
+    const late = searchRendezvous(input, () => {});
+    expect(ok(late.plan).arrival).toBe(T+2800);
+    expect(validRendezvous(late,input)).toBe(true);
+    expect(validRendezvous({ ...late, dep:T },{ ...input, start:0, dep:T })).toBe(false);
+    const push = ok(manual(chaser,T,[{point:'now',vnb:{prograde:10,normal:0,radial:0}}],true));
+    const arc = { kind:'finite' as const, plan:push, craft:fast, j2:true };
+    expect(finiteTransfer(arc).status).toBe('low');
+    expect(fly({ ...arc, planStart:T-30 }).mode).toBe('replay');
+  });
 });
 
 describe('OE-4 centred engine burns', () => {
+  it('can preview an escape but cannot treat the cutoff as a bound orbit', () => {
+    const f = fly({ kind:'finite', plan:single(4000), j2:false,
+      craft: { mass:200, propellant:150, thrust:5000, isp:450 } });
+    expect(isBound(f.final)).toBe(false);
+    expect(f.mode).toBe('replay');
+  });
+
+  it('recomputes the circle constraints from the received state, even for a self-consistent orbit and track', () => {
+    const plan = ok(circularizeAtApogee(presetOrbit('gto',jd),0,3,false));
+    const p: FiniteRequest = {kind:'finite',plan,craft:comsat,j2:false};
+    const f = fly(p);
+    for (const change of ['radial','normal','reverse','height'] as const) {
+      const wrong = structuredClone(f);
+      const { r,v } = wrong.end;
+      if (change==='radial') v.x += 100;
+      if (change==='normal') v.z += 100;
+      if (change==='reverse') { v.x *= -1; v.y *= -1; v.z *= -1; }
+      if (change==='height') r.x -= 100;
+      wrong.final = orbitFromState(r,v,f.final.jd0);
+      wrong.track[wrong.track.length-1] = { ...wrong.end,t:f.track.at(-1)!.t };
+      expect(validFinite(wrong,p),change).toBe(false);
+    }
+    const replay = fly({ ...p, plan:{...plan,kind:'manual'} });
+    expect(validFinite({ ...replay, mode:'circle' },p)).toBe(false);
+  });
   for (const j2 of [false, true]) {
     it(`hits a moving target in a different plane at actual cutoff · J2=${j2}`, () => {
       const plan = ok(rendezvous(leo, target, 600, 2800, j2));
@@ -219,6 +262,12 @@ class WorkerStub extends EventTarget {
 }
 
 describe('OE-4 worker lifetime', () => {
+  it('accepts named and generated namespaces on a fresh module retry', async () => {
+    const jobs = await import('../src/orbit/oe-tools-job');
+    expect(plannerJobsIn(jobs)).toBe(jobs);
+    expect(plannerJobsIn({ r:jobs, s:jobs.FRAMES })).toBe(jobs);
+    expect(() => plannerJobsIn({ unrelated:() => {} })).toThrow();
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();

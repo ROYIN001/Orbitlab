@@ -576,6 +576,8 @@ end at a gate; PROGRESS's register holds each package's state.
   from ignition through cutoff and at least 100 km radial height. It
   targets rendezvous at cutoff and circularization over multiple apogees.
   Other discrete maneuvers replay their commands and show the orbit reached.
+  A cutoff on an open orbit can be inspected but cannot be adopted.
+  Lifetime converts a retained physical cutoff to mean elements at entry.
   The local correction can fail. The timing grid uses impulses. It does
   not search finite-burn costs. Edelbaum's separate spiral assumes
   near-circular orbits and constant acceleration.

@@ -1,11 +1,11 @@
 /** Reject incomplete worker messages before enabling a burn or adoption.
  * Only check invariants and endpoint states here. Shooting stays off-page. */
-import { R_EARTH } from '../physics/constants';
-import { add, dist, norm, type Vec3 } from '../physics/vec3';
+import { MU_EARTH, R_EARTH } from '../physics/constants';
+import { add, cross, dist, dot, norm, normalize, scale, type Vec3 } from '../physics/vec3';
 import { budgetFor, exhaustSpeed } from './budget';
 import { stateAt, type Orbit } from './kepler';
 import { porkchopAxes, porkchopMinimum } from './maneuver-setup';
-import { ENTRY_ALTITUDE, isPlan, porkchop, usesVerifiedGrid } from './maneuvers';
+import { entersDuringCoast, ENTRY_ALTITUDE, isPlan, porkchop, usesVerifiedGrid } from './maneuvers';
 import type { FiniteRequest, FiniteResult } from './oe-finite';
 import type { RendezvousRequest, RendezvousResult } from './oe-rendezvous';
 import { segmentTimes } from './oe-track';
@@ -33,6 +33,7 @@ export function validRendezvous(r: RendezvousResult, p: RendezvousRequest) {
   if (delay !== dep || flight !== tof) return false;
   if (!isPlan(plan)) return minimum === undefined && ['lambert','hitsEarth','badTarget'].includes(plan.error);
   const first = p.start+dep, last = first+tof;
+  if (usesVerifiedGrid(p.chaser,p.target,p.j2) && entersDuringCoast(p.chaser,p.start,first,p.j2)) return false;
   // The original coplanar grid prices Lambert's arrival velocity. The
   // plan takes it from its osculating orbit, differing by roundoff. Check
   // the exact original grid price if an edited plane returns to coplanar.
@@ -100,12 +101,22 @@ export function validFinite(f: FiniteResult, p: FiniteRequest) {
     prev = row.t;
   }
   const ignition = stateAt(start, first, p.j2);
+  if (first > (p.planStart ?? 0) && entersDuringCoast(start,p.planStart ?? 0,first,p.j2)) return false;
   if (!(dist(ignition.r,path[0].r) < .001 && dist(ignition.v,path[0].v) < .000001)) return false;
   const end = path[path.length-1], carried = stateAt(f.final, 0, p.j2);
   if (f.mode === 'meet') {
     if (!p.target) return false;
     const aim = stateAt(p.target, last+(start.jd0-p.target.jd0)*86400,p.j2);
     if (!(dist(aim.r,end.r) < 1 && dist(aim.v,end.v) < .001)) return false;
+  } else if (f.mode === 'circle') {
+    // Reconstruct the required tangent from the requested plane and
+    // received position. Do not rely on the solver's reported residual.
+    const goal = stateAt(p.plan.final,0,p.j2);
+    const normal = normalize(cross(goal.r,goal.v)), radius = norm(goal.r);
+    const tangent = scale(normalize(cross(normal,end.r)), Math.sqrt(MU_EARTH/radius));
+    const outer = norm(f.burns[0].dv)-norm(f.burns[f.burns.length-1].dv);
+    if (!(Math.hypot(norm(end.r)-radius,dot(normal,end.r)) < 1 &&
+        dot(normal,cross(end.r,end.v)) > 0 && Math.hypot(dist(end.v,tangent),outer) < .001)) return false;
   }
   return dist(f.end.r, end.r) === 0 && dist(f.end.v, end.v) === 0 &&
     dist(carried.r,end.r) < 1 && dist(carried.v,end.v) < .001;

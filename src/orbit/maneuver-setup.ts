@@ -109,7 +109,7 @@ export function makePlan(s: ManeuverSettings, start: Orbit, t0: number, j2: bool
     case 'deorbit': return deorbit(start, t0, s.perigeeAlt, j2);
     case 'spiral': return spiral(start, t0, s.targetAlt, s.targetI, s.accel, j2);
     case 'manual': return manual(start, t0, s.nodes, j2);
-    case 'rendezvous': return rendezvous(start, rendezvousTarget(s, start), t0 + s.dep, s.tof, j2);
+    case 'rendezvous': return rendezvous(start, rendezvousTarget(s, start), t0 + s.dep, s.tof, j2, t0);
   }
 }
 

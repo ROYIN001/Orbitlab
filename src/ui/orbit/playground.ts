@@ -25,7 +25,7 @@ import type { EarthTextures } from '../../render/scene';
 import { OrbitView } from '../../render/orbit-view';
 import { route, type AppLevel, type AppRoute } from '../app-mode';
 import { SECTION_PLANS, BUILT_ITEMS } from '../section-plan';
-import { hitsEarth, nodeLocalTimeAtFrame, orbitFacts, orbitFromState, stateAt, type Orbit, type OrbitState } from '../../orbit/kepler';
+import { hitsEarth, isBound, nodeLocalTimeAtFrame, orbitFacts, orbitFromState, stateAt, type Orbit, type OrbitState } from '../../orbit/kepler';
 import { footprintAngle } from '../../orbit/applications';
 import { PLAYGROUND_PRESET_IDS, presetOrbit } from '../../orbit/presets';
 import { TOUR, type TourView } from '../../orbit/tour';
@@ -35,7 +35,7 @@ import {
   logScale, orbitPath, playgroundLifetimeCraft, repeatCount, repeatGroundTrack, eoRepeatRevs, thaiInSky, tourSetup, withApsis, type HeldHandoff, type SliderScale,
 } from '../../orbit/playground-model';
 import { isPlan, porkchop, stateOnPlan, usesVerifiedGrid, type Plan, type PlanError } from '../../orbit/maneuvers';
-import { lazyChunk } from '../../lazy-chunk';
+import { loadPlannerJobs } from './oe4/runner';
 import {
   defaultSettings, makePlan, porkchopAxes, porkchopMinimum, rendezvousTarget, type ManeuverSettings, type PlannerKind,
 } from '../../orbit/maneuver-setup';
@@ -95,7 +95,6 @@ const CUSTOM = 'custom', HANDOFF = 'handoff';
 const angle = { min: 0, max: 2 * Math.PI };
 const incl = { min: 0, max: Math.PI };
 const plannerWord = (key: keyof typeof plannerWords) => plannerWords[key][slot[getLang()]];
-const loadPlannerJobs = lazyChunk(() => import('../../orbit/oe-tools-job'));
 
 export class OrbitPlayground {
   private level: AppLevel = 'explore';
@@ -415,10 +414,11 @@ export class OrbitPlayground {
   // ─── the model ────────────────────────────────────────────────────────────
 
   /** M-ORBIT-002: `thaiId` names the Thai satellite only when `next` is the orbit made from it. */
-  private setOrbit(next: Orbit, presetId: string = CUSTOM, thaiId: string | null = null): void {
+  private setOrbit(next: Orbit, presetId: string = CUSTOM, thaiId: string | null = null, cutoff?: { r: Vec3; v: Vec3 }): void {
     this.orbit = next;
-    // every way in through here (an edit, a preset, the repeat tool, a Thai satellite, an adopted plan) makes the elements the mean ones
-    this.entryState = entryStateAfter('edit', null);
+    // Lifetime converts a physical Cowell cutoff to mean elements once.
+    // Presets, edits and adopted impulsive plans already supply mean elements.
+    this.entryState = cutoff ? { r:cutoff.r, v:cutoff.v, jd:next.jd0 } : entryStateAfter('edit', null);
     this.apps = appsOnOrbit(this.apps, thaiId);
     this.presetId = presetId;
     this.replan();
@@ -840,11 +840,11 @@ export class OrbitPlayground {
     const orbit = this.orbit, plan = this.activePlan, source = this.craftSource;
     const craft = this.craft ?? this.ownCraft, j2 = this.j2;
     const dialog = openFinite({
-      epoch: orbit.jd0, selected: !!this.maneuver, plan, target:this.target ?? undefined,
+      epoch: orbit.jd0, planStart:this.planStart, selected: !!this.maneuver, plan, target:this.target ?? undefined,
       planName: this.maneuver ? kindName(this.maneuver.kind) : '',
       craft, locked:source === 'launch', j2,
       apply: (flight, engine, model, current) => {
-        if (!dialog.open || this.finiteDialog !== dialog || this.orbit !== orbit ||
+        if (!isBound(flight.final) || !dialog.open || this.finiteDialog !== dialog || this.orbit !== orbit ||
             !this.visible || this.mode !== 'orbit' || this.level !== 'engineer') return false;
         if (current && (!plan || plan !== this.activePlan || this.craftSource !== source ||
             (this.craft ?? this.ownCraft) !== craft || this.j2 !== j2 || model !== j2)) return false;
@@ -861,7 +861,7 @@ export class OrbitPlayground {
         this.skyLabel = null;
         if (this.view === 'porkchop' || this.view === 'cannon') this.view = '3d';
         this.jd0 = flight.final.jd0;
-        this.setOrbit(flight.final);
+        this.setOrbit(flight.final,CUSTOM,null,flight.end);
         this.receipt = after;
         this.orbitView?.setOrbit(this.orbit,true);
         this.render();

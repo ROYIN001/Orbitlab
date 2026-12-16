@@ -592,15 +592,26 @@ export function usesVerifiedGrid(a: Orbit, b: Orbit, j2: boolean) {
   return j2 || a.i !== b.i || wrap2pi(a.raan-b.raan) !== 0;
 }
 
+/** On an elliptic coast the lowest point is at one end or at perigee.
+ * The node and argument of perigee drift without changing the radius. */
+export function entersDuringCoast(o: Orbit, from: number, until: number, j2: boolean): boolean {
+  const floor = R_EARTH + ENTRY_ALTITUDE;
+  if (o.a*(1-o.e) >= floor) return false;
+  const n = secularRates(o,j2).meanMotion;
+  return !(n > 0) || wrap2pi(-o.m0-n*from) <= n*(until-from) ||
+    [from,until].some(t => !(norm(stateAt(o,t,j2).r) >= floor));
+}
+
 /**
  * A two-burn rendezvous found by Lambert: leave the chaser's orbit at `dep`,
  * arrive on the target's at `dep + tof`, matching its velocity. Both orbits'
  * times are s after the chaser's epoch; the target's own epoch may differ.
  */
-export function rendezvous(chaser: Orbit, target: Orbit, dep: number, tof: number, j2: boolean): Plan | PlanError {
+export function rendezvous(chaser: Orbit, target: Orbit, dep: number, tof: number, j2: boolean, start = 0): Plan | PlanError {
   const verify = usesVerifiedGrid(chaser, target, j2);
-  if (verify && (!(target.i >= 0 && target.i <= Math.PI) || !Number.isFinite(target.raan+dep+tof)
+  if (verify && (!(target.i >= 0 && target.i <= Math.PI && start <= dep) || !Number.isFinite(target.raan+dep+tof+start)
       || closedOrbit(chaser) || closedOrbit(target))) return { error: 'badTarget' };
+  if (verify && entersDuringCoast(chaser,start,dep,j2)) return { error: 'hitsEarth' };
   const tgtOffset = (chaser.jd0 - target.jd0) * 86400;
   const c = stateAt(chaser, dep, j2), tg = stateAt(target, dep + tof + tgtOffset, j2);
   const failed: PlanError = verify ? { error: 'lambert', unverified: true } : { error: 'lambert' };
@@ -631,10 +642,10 @@ export function rendezvous(chaser: Orbit, target: Orbit, dep: number, tof: numbe
 }
 
 /** The porkchop grid: total Δv (m/s, NaN where there is no transfer) for every departure × time of flight. */
-export function porkchop(chaser: Orbit, target: Orbit, departures: readonly number[], tofs: readonly number[], j2: boolean): number[][] {
+export function porkchop(chaser: Orbit, target: Orbit, departures: readonly number[], tofs: readonly number[], j2: boolean, start = 0): number[][] {
   if (usesVerifiedGrid(chaser, target, j2)) {
     return departures.map(dep => tofs.map(tof => {
-      const p = rendezvous(chaser, target, dep, tof, j2);
+      const p = rendezvous(chaser, target, dep, tof, j2, start);
       return isPlan(p) ? p.totalDv : NaN;
     }));
   }
