@@ -191,6 +191,57 @@ Not flown under any candidate: the heavy and fleet suites. From what was flown: 
 - **M is preferred to P** on these figures: one rule for every vehicle, the stored programmes included, and no dependence on the guidance's phase. Between 0.2 and 0.5 the Mach number does not matter on Falcon 9; 0.3 is the middle.
 - **It is a change that moves flights**: every six-DOF flight in a wind, a little, and the dispersed sets a great deal. It would be a package of its own under HANDOVER-S20 §7: cases before the code, an independent review, the goldens re-recorded on a signed table, a heavy and fleet run.
 
+## 6. The package: below Mach 0.3 the limit is the trim torque's alone
+
+Authorized by the owner on 2026-12-16 ("เริ่มแพ็กเกจ Mach 0.3"; [DECISIONS](../../DECISIONS.md), "After the kick's exit …") and run under [HANDOVER-S20](../HANDOVER-S20.md) §4 and §7 on this branch.
+
+### 6.1 The pre-check, and what it changed in the rule
+
+Before anyone was dispatched the torque-only limit was looked at on all 21 vehicles of the catalogue at lift-off: the static aerodynamic moment is not monotone in the angle on any of them. It peaks between 43° (Vostok's 8K72K) and 82° (Atlas V 551, PSLV-XL, Long March 3B/E) and falls toward 90°. A bisection on [0°, 90°], which is what §5's scratch switch did, is therefore ill-posed. The rule was written as the first crossing going up: from 0° in steps of 1°, the first step whose moment the trim share cannot hold, then 30 bisections inside that step; none, no limit. The flights of §5 were flown again with it: Falcon 9's are the same to every figure printed, Soyuz-2.1b's four draws have the same outcomes.
+
+### 6.2 What was built
+
+- `src/physics/sim/constants.ts`: `RIGID_CEILING_FREE_MACH = 0.3` and `ascentCeilingBinds(mach)`, which is `mach >= RIGID_CEILING_FREE_MACH`.
+- `src/physics/rigid/runtime.ts`: `ascentAngleLimit(snapshot, dynamicPressure, mach, ceiling = true)`. With `ceiling` true it is the function as it was. With `ceiling` false it is the first crossing above (with a table), or `asin(margin / perSinAngle)` and no limit when the margin covers it (without one).
+- `src/physics/simulation.ts`: the ascent's load relief forms the Mach number once and passes `ascentCeilingBinds(mach)`.
+- `docs/PHYSICS.md` §2 says what the limit is and where the 15° binds.
+
+The cases, `tests/relief-ceiling.test.ts`, 16: `ceiling` true is the base's function at five points, bit for bit (RC1); `ceiling` false at q = 0, where the torque binds below 15°, between 15° and 90°, at the trap where the moment at 90° is within the margin and the peak is not, at a narrow peak that a coarser grid steps over, where the torque holds every angle, and with no table (RC2); the simulation passes the flag by the Mach number on every call of a flight, and the flag's edge at 0.3 (RC3); trial 11 and draw 21 end their kick on its end test, and trial 11's PEG engages (RC4); the nominal flight in calm air is the base's at T+60 s, bit for bit (RC5). `tests/kick-backstop.test.ts` loses KB5 (a): trial 11 no longer reaches the hand-over; the 0° kick's flight still holds it.
+
+### 6.3 The seats and the review
+
+| Seat | What it did |
+|---|---|
+| Reference author | The cases before any code (`07a2ade`): on the unchanged code 8 of the 35 cases of the two files failed by assertion. It patched a correct rule and three wrong ones onto the class in a scratch run: each wrong one failed where it should |
+| Implementer | The three source files and `docs/PHYSICS.md` (`30d2832`): 14 of 14, a targeted run of 15 unit files 197 of 197, typecheck clean, the bundle budget ok (`precache code` 11,297.8 kB under 11,362.0). Its two breaks: `>` for `>=` in `ascentCeilingBinds` passed every case (a gap); the ceiling lifted at every Mach number failed RC3 alone |
+| Reviewer | Requirements met: `ceiling` true textually the code before, the rule exactly, one call site, on the ascent only. Critical: none. Important, one: below Mach 0.3 the commanded angle is now bounded by the torque alone and nothing but Falcon 9 and four Soyuz-2.1b draws had been measured against the 300 kPa·° break-up rule. Minor, eight, among them: its own break, 10° steps for 1°, passed every case; the constant's comment overstated the Mach sweep; the check that a dispersed PEG flight goes on to engage had been dropped with KB5 (a) |
+| Fix round | The measurement of §6.4 (the orchestrating session). The implementer: the comment and a paragraph's wrapping (`36c03a4`). The author, without opening the implementation: the casts written before the code dropped, the edge of `ascentCeilingBinds`, the narrow peak, trial 11 flown on to its engagement, an unused parameter removed (`9c65f42`) |
+
+Against the fix round's head, in an isolated copy: `>` for `>=` fails the edge case alone, and 10° steps fail the narrow-peak case alone.
+
+### 6.4 The headroom below Mach 0.3 (the review's Important finding)
+
+Flown on the package's code (`30d2832`), each flight to Mach 0.3, reading the total angle of attack and q·α at every step above 500 Pa. The break-up rule is 300 kPa·° (`BREAKUP_Q_ALPHA_KPA_DEG`).
+
+| Flights | Count | Largest angle of attack below Mach 0.3 | Largest q·α below Mach 0.3, kPa·° | Failures before Mach 0.3 |
+|---|---|---|---|---|
+| The fleet's reference cases in the crosswind and in the shear | 34 | 20.3° (falconheavy/leo/25, shear, T+4.1 s, at 0.5 kPa) | 42.1 (protonm/leo/25, shear, T+16.6 s) | none |
+| Falcon 9, the 40 draws of seed 1, standard law | 40 | 35.9° (falcon9 draw 25, T+5.6 s, at 0.5 kPa) | 50.6 (falcon9 draw 21, T+20.9 s) | none |
+| Soyuz-2.1b, the 30 draws of seed 1 | 30 | 42.0° (soyuz21b draw 20, T+5.4 s, at 0.5 kPa) | 39.2 (soyuz21b draw 20, T+20.9 s) | none |
+
+The largest angles all come at 0.5 kPa, in the first step the relief is evaluated, and fall as the speed builds; the largest q·α comes at the other end, at Mach 0.3, where the angle is a few degrees. Nothing below Mach 0.3 comes within a factor of five of the break-up rule. Soyuz-2.1b's draw 20, which still breaks up (307 kPa·°), does so after Mach 0.3 and did so before the package.
+
+### 6.5 The dispersed sets with the rule (scratch tree, the rule as written in §6.1)
+
+| Set | main (run 49830334513) | With the rule |
+|---|---|---|
+| Falcon 9, standard, 40 | 36 in orbit, 33 on target, 4 lost | 40, 40, 0 |
+| Falcon 9, PEG, 40 | 36, 33, 4 lost | 40, 40, 0; inclination 3σ 0.0017° |
+| Falcon 9, PEG with navigation, 20 | 20, 19, 0 lost; inclination 3σ 0.0280° | 20, 20, 0; inclination 3σ 0.0018° |
+| Soyuz-2.1b, standard, 30 | 26, 26, 4 lost | 29, 29, 1 lost (draw 20, `evt.aeroBreakup`) |
+
+Falcon 9's IGM set of 40 was not flown.
+
 ## Not checked
 
 - The candidates of §5 on any vehicle but Falcon 9 and the four Soyuz-2.1b draws; the PEG and IGM sets of 40; Soyuz-2.1b's whole set of 30; the heavy and fleet suites.
