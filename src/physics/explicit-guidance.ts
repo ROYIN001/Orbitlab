@@ -34,8 +34,11 @@
  *
  * The target is the insertion orbit's perigee: its radius, the perigee speed of
  * the insertion ellipse, a flight-path angle of zero, in the plane of the
- * mission's inclination through the vehicle's position. The cut-off itself is
- * still the ascent's (src/physics/sim/ascent.ts).
+ * mission's inclination through the vehicle's position when the law takes over,
+ * held in inertial space from then on (the plane through the present position is
+ * ill-defined where the latitude equals the inclination, which a
+ * minimum-inclination ascent passes). The cut-off itself is still the ascent's
+ * (src/physics/sim/ascent.ts).
  */
 import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
@@ -425,6 +428,8 @@ export class ExplicitGuidance {
   private filtered?: { dir: Vec3; t: number };
   private lastEventT = -Infinity;
   private readonly events: ExplicitEvent[] = [];
+  /** The target plane's normal, taken at the takeover and held while the law stays engaged; a private copy. */
+  private held?: Vec3;
   record?: ExplicitGuidanceRecord;
 
   constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {
@@ -432,6 +437,8 @@ export class ExplicitGuidance {
   }
 
   get engaged(): boolean { return this.status === 'engaged' || this.status === 'terminal'; }
+  /** The held target-plane normal (a copy the caller cannot use to change it), undefined before a takeover and after a release. */
+  get plane(): Vec3 | undefined { return this.held ? { ...this.held } : undefined; }
   takeEvents(): ExplicitEvent[] { return this.events.splice(0); }
 
   /**
@@ -451,7 +458,9 @@ export class ExplicitGuidance {
       const profile = input.profile();
       if (profile) {
         this.stages = new Set(profile.filter((s) => s.kind !== 'coast').map((s, i) => s.stage ?? i)).size;
-        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: input.iy };
+        // Engaged, the law solves in the plane it took over with; otherwise (standby, short, diverged) in the one it is given.
+        const wasEngaged = this.engaged;
+        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: wasEngaged && this.held ? this.held : input.iy };
         const first = this.status === 'standby';
         // The last solution's law, blended into the new one over the cycle: a fresh solution never
         // steps the command (at a cycle's rate, steps of a few hundredths of a degree kept the
@@ -470,10 +479,14 @@ export class ExplicitGuidance {
           this.lastEventT = input.t;
         }
         this.status = next;
+        // A takeover holds this update's plane (a copy: the caller may reuse its object); a solution that is not ok releases it.
+        if (this.solution.ok) { if (!wasEngaged || !this.held) this.held = { x: input.iy.x, y: input.iy.y, z: input.iy.z }; }
+        else this.held = undefined;
       }
       this.nextCycle = input.t + this.options.cycleS;
     }
     const s = this.solution;
+    const plane = this.held ?? input.iy;
     let dir = this.engaged && s ? s.steer(input.t) : undefined;
     if (dir && this.blend) {
       const w = (input.t - this.blend.t0) / this.options.cycleS;
@@ -497,7 +510,7 @@ export class ExplicitGuidance {
       ...(el && el.e < 1 ? { predictedApoapsis: el.apoapsisAlt, predictedPeriapsis: el.periapsisAlt } : {}),
       targetApoapsis: this.insertion.apoapsis, targetPeriapsis: this.insertion.periapsis,
       ...(s?.miss !== undefined ? { miss: s.miss } : {}),
-      ...(dir ? { pitchDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) * 180 / Math.PI, yawDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, input.iy)))) * 180 / Math.PI } : {}),
+      ...(dir ? { pitchDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) * 180 / Math.PI, yawDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, plane)))) * 180 / Math.PI } : {}),
       standardPitchDeg: standardPitch, stages: this.stages,
     };
     return dir;
