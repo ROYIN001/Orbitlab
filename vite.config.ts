@@ -260,6 +260,8 @@ export default defineConfig({
       input: { index: join(root, 'index.html'), sw: join(root, 'src/pwa/sw.ts') },
       output: {
         codeSplitting: { groups: [
+          // Keep the correction loops and the grid traversal worker-only.
+          { name: 'oe-finite', includeDependenciesRecursively: false, test: /\/src\/orbit\/oe-(finite|rendezvous)\.ts$/ },
           // Leave the shared frame and time dependencies in their original
           // groups. Only the worker should load the relative motion engine.
           { name: 'oe-relative', includeDependenciesRecursively: false, test: /\/src\/(orbit\/oe-relative|astro\/tools\/relative)\.ts$/ },

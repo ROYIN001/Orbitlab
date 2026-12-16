@@ -1,5 +1,20 @@
 # OE-4 · Finite burns and rendezvous
 
+The owner authorized OE-4 on 16 December 2026 in chat.
+
+- “ปิดงาน OE-4 ต่อให้เรียบร้อย”
+- “ใช้ฐานร่วมกับ OE‑5 ให้ R5.2 นำไปใช้ต่อ แล้วทำ finite burn และเป้านอกระนาบให้ครบ”
+- “ใช้วิถีที่แก้แล้วเมื่อเปิด J2 และคงผลเดิมเมื่อปิด J2 โดยตรวจตารางก่อน–หลัง”
+- “เปิด PR ให้เอเจนต์อิสระ 2 คนตรวจ รัน CI และ Heavy + Fleet รวมกัน 1 รอบ รวมเมื่อผ่านครบ และตาม Pages จนเว็บจริงพร้อม”
+
+**D-25.** This exceeds the usual 400 changed source lines. A new
+propagator result, its transfer checks, worker boundary, controls and
+O03 adoption have to agree on the same commands and the same cutoff.
+Shipping an intermediate state would expose an unchecked result or a
+different budget, and a second change to the worker would move D-64
+again. The reference, computation and interface are separate commits
+for review within one PR. Both reviewers should check this reason.
+
 ## Before implementation · 16 December 2026
 
 [Brief and frozen bounds](../plan/S20-3B-OE4.md).
@@ -54,3 +69,162 @@ No re-record beyond PF-04's explicit known-defect assertion. The base
 run passed both digest tests. It failed the new PF-04 assertion with
 59500.57161749341 m at 0°. The burn acceptance suite could not load
 the new engine entry points on the base, as expected.
+
+## What the two models compute
+
+The playground still uses its own secular J2 rates, with μ =
+398600441800000 m³/s². A Lambert solution seeds the departure
+velocity. Recompute the orbit and its rates for every trial. Correct
+three components with the same central-difference sensitivities,
+pivoted solve and damped Newton steps as OE-5. Reject an open transfer,
+a change of sense, a sweep of a full revolution or more, a passage
+below 100 km, an incomplete correction or a failed state round trip.
+Matching velocity alone was the source of the PF-04 error. A verified
+grid cell now uses the cost of the same two burns flown by the plan.
+
+New targets are circular. Inclination and ascending node refer to the
+target's epoch. Phase is the difference of the arguments of latitude
+in the two planes. A different target epoch in the numerical API is
+accounted for before propagating it. A blank cell means that this
+method did not verify a usable trajectory. It cannot rule out other
+branches, more revolutions or a different force model.
+
+The optional finite calculation takes the playground state at ignition
+and uses the shared Cowell integrator between there and cutoff. Use
+EGM2008's μ = 398600441500000 m³/s² with the central term or with
+degree 2, order 0. Supply the common Earth-orientation table. There is
+no drag, third body or radiation pressure. These are numerical model
+checks, not real-world guidance accuracy.
+
+For exhaust speed c, thrust F and commanded increment d, start with m,
+use m(1 − exp(−|d|/c)) kg and divide by F/c for engine time. The
+direction d/|d| is fixed in GCRF per burn. Recompute every mass, duration
+and end time when varying the two outer commands. Centre each arc at its
+scheduled time and split the integration at every switch. With J2, an
+osculating apogee may recur a few seconds after the previous burn. Only
+the optional finite schedule waits through perigee to use successive
+passes. The original impulse schedule stays unchanged. First ignition
+can precede the orbit epoch. The limit from ignition to cutoff is seven
+days, less than 50,401 output intervals at a uniform 12 s before extra
+subdivision for engine timing and mass. Reject overlapping commands,
+empty burns, inadequate propellant and paths below 100 km. Check the
+minimum between samples on the same Hermite cubics as playback.
+
+- For rendezvous fit the target's position and velocity at **cutoff**.
+- For a split circularization fit the radius and plane of the impulsive
+  result, radial and normal speed zero and circular speed. Longitude is
+  free. The first and last increments keep equal magnitudes. Verify
+  direction in the plane separately.
+- For other discrete burns, including a single apogee burn, fly the
+  commands unchanged. The plot and orbit readout show what was achieved.
+  The continuous Edelbaum spiral has its own existing model.
+
+A separate integration evaluates the field with fresh orientation at
+every stage. Acceptance requires the original bounds, a usable final
+orbit and enough propellant for the **fitted** increments in O03. Loss
+is the signed velocity component of the generalized impulse comparison
+in the brief. The positions of the two gravity-only midpoint states
+can differ. This measure can be negative. The total cost change also
+reflects targeting. The two quantities need not agree.
+
+The shared base for R5.2 is `src/astro/tools/burn.ts` (segment and
+equivalent impulse), `correct.ts` (local transfer sensitivities and
+Newton iteration) and the existing Cowell thrust and mass model.
+OE-5 keeps its fixed endpoints and original engine timing. OE-4 uses
+centred arcs and a moving target. No general orbit-determination or
+covariance model is implied by these transfer derivatives.
+
+## Before and after measured on the frozen inputs
+
+| i | Miss before → after | Cost before → after, m/s | Best before → after, m/s | Verified cells after |
+| --- | ---: | ---: | ---: | ---: |
+| 0° | 59500.572 m → 3.485 mm | 1298.525 → 1274.950 | 237.667 → 229.465 | 1354 |
+| 51.6° | 15329.325 m → 7.455 mm | 1275.285 → 1271.529 | 264.302 → 270.188 | 1585 |
+| 98° | 28365.762 m → 3.836 mm | 1258.623 → 1269.444 | 231.125 → 229.891 | 1633 |
+
+The three minimum cells match the prediction. The largest velocity
+difference including the 1 µs time offset was 0.00776 mm/s. At the same
+400 → 800 km and −6°, change the plane from 51.6° to 52.6° and the
+node from 0° to 2°. The secular solution costs 1365.670 m/s at 600 s
+and 2800 s. The grid's cheapest departure and duration are 65249.512 s
+and 2309.740 s. At that cell the weather craft needs 426.789 m/s as
+impulses and 444.329 m/s with finite burns. The latter uses 241.150 kg
+of its 756 kg. All 8015 selected cells across the five grids cost exactly
+the displayed amount when replanned. The largest miss was 5.115 cm.
+
+For completeness, here are the **default** rendezvous searches for
+all Orbit presets at the same epoch with J2 enabled. Each column pair
+compares its own cheapest cell at the exact arrival time. Rounding
+below 0.001 mm is shown explicitly. These are additional checks,
+independent of the three PF-04 departures above.
+
+| Preset | Filled cells | Best column,row | Δv, m/s | Arrival miss |
+| --- | ---: | --- | ---: | ---: |
+| leo | 2086 → 1508 | 4,25 → 4,24 | 213.400 → 201.942 | 48.304 km → <0.001 mm |
+| iss | 2016 → 1587 | 4,24 → 4,23 | 199.743 → 193.769 | 16.593 km → <0.001 mm |
+| starlink | 2121 → 1690 | 5,17 → 5,17 | 205.938 → 206.564 | 9.075 km → 2.101 mm |
+| sso | 2156 → 1783 | 5,18 → 5,18 | 188.060 → 180.972 | 25.227 km → 4.595 mm |
+| polar | 2284 → 1991 | 5,21 → 5,21 | 151.600 → 152.380 | 29.152 km → 0.561 mm |
+| gps | 3055 → 2633 | 0,37 → 0,37 | 321.592 → 321.583 | 6.190 km → 0.065 mm |
+| glonass | 3051 → 2638 | 0,37 → 0,37 | 331.514 → 331.653 | 8.891 km → 0.051 mm |
+| gto | 2827 → 2296 | 55,19 → 55,19 | 2572.960 → 2576.300 | 61.974 km → 10.936 mm |
+| geo | 3058 → 2541 | 0,38 → 0,38 | 230.991 → 230.808 | 19.217 km → 0.018 mm |
+| molniya | 2824 → 2344 | 63,18 → 63,18 | 2506.715 → 2519.586 | 19.193 km → 0.006 mm |
+| tundra | 3008 → 2694 | 63,15 → 63,15 | 438.445 → 438.443 | 2.318 km → 0.002 mm |
+
+All 23,705 surviving cells have matching plan costs and close within
+4.32 cm and 0.00635 mm/s. The J2-on non-rendezvous plans, including
+splits of 1–6 apogee burns, give identical bytes on all 143 checks.
+
+## Independent measurements
+
+The references, generator, red tests and bounds are in `5ec119c8`.
+No application arithmetic had been written for this package at that
+point. The same session did the pre-registration and implementation
+in that order. The two independent reviews are separate from both.
+
+| Witness | Largest error measured |
+| --- | ---: |
+| 10 Orekit endpoints including two 1300 s coasts | 0.0000142 m, 0.0000000179 m/s |
+| Orekit mass | 3.42 × 10⁻¹³ kg |
+| Orekit equivalent-impulse loss | 2.22 × 10⁻¹² m/s |
+| Robbins short-burn approximation, 6 / 60 / 120 s | 0.00032% / 0.0403% / 0.1614% |
+| Curtis companion, 128 fixed-direction pieces | 0.911 m, 0.00261 m/s in the velocity vector, < 10⁻⁹ m/s in integrated Δv |
+| SciPy comsat, one burn | 0.00000225 m, 1.41 × 10⁻¹⁰ m/s |
+| SciPy comsat, 2 / 3 burns | < 0.00000143 m/s per command, < 0.00000002 m/s total cost |
+
+The [companion example identified as 6.15, part one](https://github.com/jorgepiloto/astrodynamics/blob/4a7e988b83b89cb4f4fab43f2531fc8bc9127d6b/integrate_thrust.m)
+has 2000 kg, 10 kN, Isp 300 s and 261.1127 s firing from 480 km.
+Its Δv follows directly from prescribed duration and flow. The cutoff
+velocity comparison tests dynamics in addition. The example uses μ =
+398600 km³/s² and g₀ = 9.807 m/s². The test approximates steering with
+128 midpoint-pointed commands, uses that exhaust speed and retains
+the app's EGM2008 field. It does not claim that this is a published
+GTO example.
+
+The independent comsat integrations give 1860.770282 and 1844.938963 m/s.
+One uncorrected 1833.344097 m/s burn reaches a 31026 × 35891 km
+orbit at 1.1303°. The distinction is observable even when perfectly
+following the planned command. For three apogees the model gives
+11.441 m/s of gravity loss and an 11.595 m/s increase in total Δv.
+Remaining fuel is 35.777 kg, as against 47.072 kg for impulses.
+
+## Negative controls and local execution
+
+Use `npx vitest run tests/oe4*.test.ts tests/lambert-j2.test.ts` for the
+numerical checks. A temporary pre-transform in a separate Vite config
+changed one expression per run, without editing the fixture or source.
+
+| Injected error | Failed checks |
+| --- | ---: |
+| Ignore J2 correction | 5 of 16, PF-04 and all four independent geometries |
+| Thrust acceleration multiplied by 1.01 | 10 of 14 numerical witnesses |
+| Reverse the sign of loss | 6 of 14 numerical witnesses |
+| Multiply off-grid costs by 1 + Number.EPSILON | 1 of 2 byte-identity checks |
+
+The unmodified four test files passed all 31 numerical and identity tests.
+Three further tests exercise incomplete replies, late results after Stop
+and timeout. A production worker
+probe ran the three corrected searches and ten finite cases on Chromium
+153, Firefox 155 and WebKit 26.6. Each sent increasing progress through
+1. The 39 costs agreed with their comparison values within 0.1 mm/s.

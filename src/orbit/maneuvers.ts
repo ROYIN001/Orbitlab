@@ -16,9 +16,10 @@
  *
  * DOM-free, SI units and radians, the simulator's ECI frame.
  */
+import { correctTransfer } from '../astro/tools/correct';
 import { MU_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
 import { meanFromTrue, stateFromElements, wrap2pi } from '../physics/orbital';
-import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from '../physics/vec3';
+import { add, cross, dist, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from '../physics/vec3';
 import { orbitFromState, secularRates, stateAt, type Orbit, type OrbitState } from './kepler';
 import { siderealAngle } from './earth-turn';
 import { groundPoint } from './ground-point';
@@ -146,6 +147,7 @@ export interface Plan {
 /** A plan that could not be made, and why (an i18n key's last part). */
 export interface PlanError {
   error: 'notClosed' | 'hitsEarth' | 'badTarget' | 'notCircular' | 'noNode' | 'lambert';
+  unverified?: true;
 }
 
 export const isPlan = (p: Plan | PlanError): p is Plan => 'burns' in p;
@@ -270,14 +272,17 @@ export function planeChange(start: Orbit, t: number, targetI: number, j2: boolea
  * add up to the single burn, and the orbits between show the perigee rising
  * as real GEO satellites raise theirs, several burns apart.
  */
-export function circularizeAtApogee(start: Orbit, t: number, parts: number, j2: boolean): Plan | PlanError {
+export function circularizeAtApogee(start: Orbit, t: number, parts: number, j2: boolean, separatePasses = false): Plan | PlanError {
   const bad = closedOrbit(start);
   if (bad) return bad;
   const n = Math.max(1, Math.min(8, Math.round(parts)));
   const b = new Builder(start, j2);
   let piece: Vec3 | null = null;
   for (let k = 0; k < n; k++) {
-    const at = b.next('apogee', k === 0 ? t : b.t0 + 1);
+    // In a split finite burn a drifted osculating apogee a few seconds
+    // after a command is still the same pass. Wait through perigee.
+    const gap = separatePasses && k ? Math.PI / secularRates(b.orbit, j2).meanMotion : 1;
+    const at = b.next('apogee', k === 0 ? t : b.t0 + gap);
     b.burn(at, 'apogee', (s) => {
       if (!piece) {
         const rhat = normalize(s.r), z = v3(0, 0, 1);
@@ -566,26 +571,72 @@ export function lambert(r1: Vec3, r2: Vec3, dt: number, longWay = false): { v1: 
  */
 export const longWayFor = (r1: Vec3, r2: Vec3, h: Vec3): boolean => dot(cross(r1, r2), h) < 0;
 
+/** The J2 model here must be the one in stateOnPlan. Vary all three
+ * components of departure velocity. Each trial has its own drift rates.
+ * The secular model only applies to ellipses. */
+function correctDeparture(c: OrbitState, goal: Vec3, tof: number, guess: Vec3) {
+  const seed = [guess.x, guess.y, guess.z];
+  const miss = ([x, y, z]: number[]) => {
+    const orbit = orbitFromState(c.r, { x, y, z }, 0);
+    if (closedOrbit(orbit)) return null;
+    const d = sub(stateAt(orbit, tof, true).r, goal);
+    return [d.x, d.y, d.z];
+  };
+  const initial = miss(seed);
+  const fit = initial && correctTransfer(seed, initial, miss, .25 * norm(guess), .01);
+  return fit && v3(fit.v[0], fit.v[1], fit.v[2]);
+}
+
+function verifyTransfer(a: Orbit, b: Orbit, j2: boolean) {
+  return j2 || a.i !== b.i || a.raan !== b.raan;
+}
+
 /**
  * A two-burn rendezvous found by Lambert: leave the chaser's orbit at `dep`,
  * arrive on the target's at `dep + tof`, matching its velocity. Both orbits'
  * times are s after the chaser's epoch; the target's own epoch may differ.
  */
 export function rendezvous(chaser: Orbit, target: Orbit, dep: number, tof: number, j2: boolean): Plan | PlanError {
+  const verify = verifyTransfer(chaser, target, j2);
+  if (verify && (!(target.i >= 0 && target.i <= Math.PI) || !Number.isFinite(target.raan+dep+tof)
+      || closedOrbit(chaser) || closedOrbit(target))) return { error: 'badTarget' };
   const tgtOffset = (chaser.jd0 - target.jd0) * 86400;
   const c = stateAt(chaser, dep, j2), tg = stateAt(target, dep + tof + tgtOffset, j2);
+  const failed: PlanError = verify ? { error: 'lambert', unverified: true } : { error: 'lambert' };
   const sol = lambert(c.r, tg.r, tof, longWayFor(c.r, tg.r, cross(c.r, c.v)));
-  if (!sol) return { error: 'lambert' };
+  if (!sol) return failed;
+  const v = j2 ? correctDeparture(c, tg.r, tof, sol.v1) : sol.v1;
+  if (!v) return failed;
   const b = new Builder(chaser, j2);
-  b.burn(dep, 'time', () => sub(sol.v1, c.v));
+  b.burn(dep, 'time', () => sub(v, c.v));
   // a transfer that passes a perigee inside the atmosphere on the way is no transfer
-  if (dipsOnTheWay(b.orbit, tof)) return { error: 'hitsEarth' };
+  if (verify) {
+    if (closedOrbit(b.orbit) || !(dot(cross(c.r, v), cross(c.r, c.v)) > 0)) return failed;
+    const sweep = secularRates(b.orbit, j2).meanMotion * tof;
+    if (!(sweep > 0 && sweep < TWO_PI)) return failed;
+    const floor = R_EARTH + ENTRY_ALTITUDE;
+    if (Math.min(norm(c.r), norm(tg.r)) < floor ||
+        (b.orbit.a * (1 - b.orbit.e) < floor && wrap2pi(-b.orbit.m0) <= sweep)) return { error: 'hitsEarth' };
+    const start = stateAt(b.orbit, 0, j2);
+    if (!(dist(start.r, c.r) < .1 && dist(start.v, v) < .0001)) return failed;
+  } else if (dipsOnTheWay(b.orbit, tof)) return { error: 'hitsEarth' };
   b.burn(dep + tof, 'time', (s) => sub(tg.v, s.v));
-  return b.plan('rendezvous');
+  const plan = b.plan('rendezvous');
+  if (verify) {
+    const end = stateOnPlan(plan, plan.arrival, j2);
+    if (!(dist(end.r, tg.r) < .1 && dist(end.v, tg.v) < .0001)) return failed;
+  }
+  return plan;
 }
 
 /** The porkchop grid: total Δv (m/s, NaN where there is no transfer) for every departure × time of flight. */
 export function porkchop(chaser: Orbit, target: Orbit, departures: readonly number[], tofs: readonly number[], j2: boolean): number[][] {
+  if (verifyTransfer(chaser, target, j2)) {
+    return departures.map(dep => tofs.map(tof => {
+      const p = rendezvous(chaser, target, dep, tof, j2);
+      return isPlan(p) ? p.totalDv : NaN;
+    }));
+  }
   const tgtOffset = (chaser.jd0 - target.jd0) * 86400;
   return departures.map((dep) => {
     const c = stateAt(chaser, dep, j2), h = cross(c.r, c.v);
