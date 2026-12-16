@@ -815,9 +815,11 @@ point-mass and six-DOF flights take it.
 
 **The target** is the insertion orbit's perigee: the radius r_T = R + h_ins, the perigee speed
 of the insertion ellipse v_T = √(μ(2/r_T − 2/(r_T + r_a))), a flight-path angle of zero, in the
-plane of the mission's inclination through the vehicle's position when the law takes over, held
-in inertial space from then on (the plane through the present position is ill-defined where the
-latitude equals the inclination, which a minimum-inclination ascent passes). The cut-off is
+plane of the mission's inclination through the vehicle's present position, until the two such
+planes through it come within 4° of each other (near where the latitude equals the inclination,
+which a minimum-inclination ascent passes); from that guidance cycle the plane is held in inertial
+space, because the plane through the present position is ill-defined there and its heading swings.
+A flight that never comes that near is steered exactly as before. The cut-off is
 still the ascent's own (src/physics/sim/ascent.ts), on the orbit reached, so an elliptical insertion may be cut when its apoapsis arrives and its periapsis is
 safe, before the law's own t_go runs out; the burns that follow set the rest.
 
