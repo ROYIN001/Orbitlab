@@ -42,20 +42,19 @@
  *        does not bind (q 5,000 Pa, height 10 km: the budget 2,100 / 5,000 rad, 24°), the same stuck kick at t = 3, 6
  *        and 12 s, recorded from the base the same way, the three `dir` different from one another (the kick's
  *        progress shows).
- *   KB5  The two flights (six-DOF, flown step by step as `flyRun` of src/physics/monte-carlo.ts builds the
- *        simulation), each guidance update's inputs and phase recorded: (a) trial 11 of the navigation set
- *        (tests/heavy/monte-carlo-matrix.ts's mission, `drawDispersion(spec, DEFAULT_DISPERSIONS, 1, 11)`, PEG,
- *        crosswind, tactical navigation); (b) the reference mission with `kickAngle` 0, calm, standard law. Each: still
- *        `'kick'` at the first update at or after T+60 s; the first update after the kick began that is not `'kick'`
- *        is `'closedLoop'`, between T+90 and T+120 s, with the hand-over due and the downrange angle below the kick
- *        angle (the end test did not end it); every earlier update of the kick has the hand-over not due. (a) also
- *        holds `evt.guidanceEngaged` by T+150 s. A flight still in its kick at T+200 s is stopped and fails.
+ *   KB5  The flight (six-DOF, flown step by step as `flyRun` of src/physics/monte-carlo.ts builds the simulation),
+ *        each guidance update's inputs and phase recorded: (b) the reference mission with `kickAngle` 0, calm,
+ *        standard law: still `'kick'` at the first update at or after T+60 s; the first update after the kick began
+ *        that is not `'kick'` is `'closedLoop'`, between T+90 and T+120 s, with the hand-over due and the downrange
+ *        angle below the kick angle (the end test did not end it); every earlier update of the kick has the hand-over
+ *        not due. A flight still in its kick at T+200 s is stopped and fails. (Case (a), trial 11 of the navigation
+ *        set, is gone: with the load relief's ceiling lifted below Mach 0.3 its kick ends on its own end test and no
+ *        longer reaches the hand-over; that flight is now held by tests/relief-ceiling.test.ts, RC4 (a).)
  *
  * Where the bounds come from: every expected phase is the rule's own definition above, at the edges its inequalities
- * name. KB5's windows (T+60 s, T+90 to T+120 s, T+150 s) bracket the orchestrating session's figures with the rule on a
- * scratch tree: trial 11's kick ends T+105.21 s at 34.17 km, the angle there −1.17°, `evt.guidanceEngaged` T+135.2 s;
- * the 0° kick ends T+102.99 s at 34.02 km. On the base both kicks never end (trial 11 `evt.outOfPropellant` T+561.3 s,
- * the 0° kick T+558.4 s). KB4 (iii)'s numbers are recorded from the base by running it; nothing else is.
+ * name. KB5's windows (T+60 s, T+90 to T+120 s) bracket the orchestrating session's figures with the rule on a
+ * scratch tree: the 0° kick ends T+102.99 s at 34.02 km. On the base the kick never ends (T+558.4 s). KB4 (iii)'s
+ * numbers are recorded from the base by running it; nothing else is.
  */
 import { describe, expect, it } from 'vitest';
 import { DEG, R_EARTH } from '../src/physics/constants';
@@ -64,8 +63,7 @@ import { AscentGuidance, type AscentPhase, type GuidanceInputs } from '../src/ph
 import { add, cross, dot, normalize, scale, v3, type Vec3 } from '../src/physics/vec3';
 import { enuFrame } from '../src/physics/orbital';
 import { Simulation } from '../src/physics/simulation';
-import { vehicleById } from '../src/data/vehicles';
-import { DEFAULT_DISPERSIONS, drawDispersion, type FlightDispersion } from '../src/physics/dispersion';
+import type { FlightDispersion } from '../src/physics/dispersion';
 import { runMission } from '../src/physics/monte-carlo';
 import type { GuidanceParams, MissionConfig } from '../src/types';
 import { fleetCaseConfig, referenceCase } from './heavy/flex-matrix';
@@ -301,19 +299,7 @@ function judgeKick(name: string, flight: ReturnType<typeof flyKick>, window: [nu
 /** The Falcon 9 reference mission, as tests/heavy/monte-carlo-matrix.ts builds it. */
 const reference = (): MissionConfig => fleetCaseConfig(referenceCase('falcon9')!);
 
-describe('kick hand-over, KB5: the two flights', () => {
-  it('(a) trial 11 of the navigation set leaves its kick on the hand-over, and PEG engages', { timeout: 60_000 }, () => {
-    const base = reference();
-    const cfg = runMission({ ...base, dynamics: { model: 'sixDof', wind: 'crosswind', seed: 20260919, explicitGuidance: { law: 'peg' }, navigation: { grade: 'tactical' } } }, 'peg');
-    const flight = flyKick(cfg, 150, drawDispersion(vehicleById('falcon9'), DEFAULT_DISPERSIONS, 1, 11).dispersion);
-    expect(flight.params.kickAngle, 'the six-DOF kick angle').toBe(3.5);
-    expect(flight.params.gravityTurnEnd).toBe(65e3);
-    expect(flight.params.closedLoopStart, 'no fixed hand-over').toBeUndefined();
-    judgeKick('trial 11', flight, [90, 120]);
-    expect(flight.sim.state.t, 'flown on to T+150 s').toBeGreaterThanOrEqual(150);
-    expect(flight.sim.events.map((e) => e.key), 'by T+150 s').toContain('evt.guidanceEngaged');
-  });
-
+describe('kick hand-over, KB5: the flight', () => {
   it('(b) the 0° kick, calm, leaves its kick on the hand-over', { timeout: 60_000 }, () => {
     const base = reference();
     const cfg = runMission({ ...base, guidance: { ...base.guidance, kickAngle: 0 }, dynamics: { model: 'sixDof', wind: 'calm', seed: 20260919 } }, 'standard');
