@@ -330,7 +330,8 @@ gimbals can hold, and from Mach 0.3 up never more than the 15° the aerodynamic 
 to; below Mach 0.3 that 15° does not bind, because a wind there makes a large angle at a small
 dynamic pressure that the torque can hold, and holding the nose within 15° of the air velocity
 would turn the vehicle into the wind (owner's decision of 2026-12-16, `docs/DECISIONS.md`; the
-measurements are in `docs/development/reports/kick-recovery-cause.md`, §5). Manual rates (the 6-DOF panel) enter at step 3 with the rate limit.
+measurements are in `docs/development/reports/kick-recovery-cause.md`, §5). Manual rates
+(the 6-DOF panel) enter at step 3 with the rate limit.
 
 Every control step of the flown vehicle records what the loop decided (`attitudeLoop` in the
 six-DOF telemetry, src/physics/rigid/loop.ts): target, error, rate command, the rates the

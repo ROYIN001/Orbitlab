@@ -96,8 +96,8 @@ export const RIGID_ASCENT_COMMAND_RATE = 1 * Math.PI / 180;
  * (a confidence ceiling, not a load limit) does not bind. At low speed a wind
  * makes a large angle of attack at a small dynamic pressure, which the torque
  * can hold; holding the nose within 15 deg of the air velocity there turns the
- * vehicle into the wind. A modelling constant: 0.2 to 0.5 gave the same flights
- * on Falcon 9. The owner's decision of 2026-12-16 (docs/DECISIONS.md); the
+ * vehicle into the wind. A modelling constant: 0.2 to 0.5 gave the same outcomes
+ * on six dispersed Falcon 9 draws, their apsides within 0.1 km. The owner's decision of 2026-12-16 (docs/DECISIONS.md); the
  * measurements are in docs/development/reports/kick-recovery-cause.md, section 5.
  */
 export const RIGID_CEILING_FREE_MACH = 0.3;
