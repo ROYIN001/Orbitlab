@@ -18,8 +18,9 @@
  * block; B is the largest of the four. A case's figure is the worst B over its instants; an instant of 0 is not
  * measured this way. A matrix is 36 numbers, row-major, rows and columns x, y, z, vx, vy, vz. Metres, seconds, m/s.
  *
- * Rows T1 to T13 are the task's acceptance set. The cases marked "from the text" pin a sentence of the task's
- * "Behaviour the signatures do not settle" that no row names.
+ * Rows T1 to T13 are the task's acceptance set, with T10's additions of the review round. Row T14, the runs seen
+ * through a spy on the propagator, is in tests/astro-tools-transition-runs.test.ts. The cases marked "from the text"
+ * pin a sentence of the task's "Behaviour the signatures do not settle" that no row names.
  */
 import { describe, expect, it, vi } from 'vitest';
 import exactFixture from './fixtures/astro/tools/transition/exact-transition.json';
@@ -331,6 +332,35 @@ describe('what it refuses, and what it does when a run fails', () => {
     expect(phaseDisplacement({ x: 0, y: 0, z: 0 }, v0, 600, 1e-3)).toEqual(none);
     expect(phaseDisplacement(r0, { x: 0, y: 0, z: 0 }, 600, 1e-3)).toEqual(none);
     expect(phaseDisplacement(r0, v0, 600, 1e-3)).toEqual(ok);
+  });
+
+  it('T10: magnitudes no orbit has, where the formula gives 0 or NaN, give { dr: NaN, dv: NaN }', () => {
+    const none = { dr: NaN, dv: NaN };
+    // a radius of 1e-110 m with the speed of a circle there: finite inputs and an ellipse, but a cubed underflows
+    const tiny = { x: 1e-110, y: 0, z: 0 }, quick = { x: 0, y: 6e61, z: 0 };
+    expect(Number.isFinite(1 / (2 / 1e-110 - 6e61 * 6e61 / 3.986004415e14))).toBe(true);
+    expect(phaseDisplacement(tiny, quick, 600, 1e-3)).toEqual(none);
+    expect(phaseDisplacement(tiny, quick, 600)).toEqual(none);
+    // a span so large that the denominators overflow, at an ordinary state: both displacements would come out 0
+    expect(phaseDisplacement(r0, v0, 1e308, 1e-3)).toEqual(none);
+    expect(phaseDisplacement(r0, v0, Number.MAX_VALUE)).toEqual(none);
+    // with a span of 0 the same tiny state has caps that are finite and above 0, and is not refused
+    const caps = phaseDisplacement(tiny, quick, 0);
+    expect(within(caps.dr, 1e-114, 1e-12) && within(caps.dv, 6e57, 1e-12)).toBe(true);
+  });
+
+  it('T10: a span of -0 gives the caps, and instants [-0] the identity', () => {
+    const caps = phaseDisplacement(r0, v0, 0);
+    expect(Number.isFinite(caps.dr) && caps.dr > 0 && Number.isFinite(caps.dv) && caps.dv > 0).toBe(true);
+    expect(phaseDisplacement(r0, v0, -0)).toEqual(caps);
+    expect(phaseDisplacement(r0, v0, -0, 3e-4)).toEqual(caps);
+    const t = transitionMatrices(r0, v0, c.epoch, optionsOf(c, [-0]));
+    expect(t).not.toBeNull();
+    const r = t as Transition;
+    expect(r.matrices.length).toBe(1);
+    r.matrices[0].forEach((x, k) => expect(Object.is(x, k % 7 === 0 ? 1 : 0), `entry ${k}: ${x}`).toBe(true));
+    expect(r.states.length).toBe(1);
+    expect(within(r.dr, caps.dr, 1e-12) && within(r.dv, caps.dv, 1e-12)).toBe(true);
   });
 
   it('T10: nothing is kept between calls: a good call after all of these equals the first', () => {
