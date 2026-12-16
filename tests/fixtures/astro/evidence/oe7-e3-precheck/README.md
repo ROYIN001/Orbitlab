@@ -11,7 +11,7 @@ The reference tool is not used here: this session's network does not reach its d
 | `exact.mjs` | The rule of the task (the phase rule as a pair, θ from `THETA`, default 1e-3) on PF-16's six orbits in the two-body field (level A), for arcs of 60 s, 600 s, 5,400 s, 21,600 s and the whole span; and seven wrong variants of it. Writes the matrices as JSON |
 | `exact.py` | The exact linearization of two-body motion in mpmath at 60 digits (an exact Kepler step in the eccentric-anomaly form; central differences of 1e-22 m and 1e-25 m/s), and the measure of the task (form B) of each matrix of `exact.mjs` against it |
 | `free.mjs` | Measures that need no reference, on levels A to D: the symplectic residual, the pair at θ = 1e-3 against the pair at 3e-4, one displacement against the pair, and the time of the 24 displaced runs |
-| `raw/exact-1e-3.txt`, `raw/exact-3e-3.txt`, `raw/exact-1e-2.txt` | `exact.py`'s output at the three θ |
+| `raw/exact-3e-4.txt`, `raw/exact-1e-3.txt`, `raw/exact-3e-3.txt`, `raw/exact-1e-2.txt` | `exact.py`'s output at the four θ |
 | `raw/free.txt` | `free.mjs`'s output |
 
 ## To run it again
@@ -29,7 +29,7 @@ Node v22.23.5; Python 3.13.18 with `mpmath` 1.4.1 from `tests/fixtures/astro/tra
 ## What it found
 
 - The pair at θ = 1e-3 is within 2.0e-9 of the exact matrix on all 30 arcs (worst: `station`, one day); on the arcs of 6 h and less within 9.0e-10 (worst: `molniya`, 60 s, where the displacement is the cap). The reference tool gave 2.1e-9 on the same orbit and level.
-- At θ = 3e-3 and 1e-2 the worst is 9.0e-10 (the same 60 s arc, whose displacement is the cap at every θ); over the whole spans alone 5.8e-10 and 4.7e-10. Nothing is known above 1e-3 with other forces on.
+- At θ = 3e-4 the worst is 3.0e-9 (`station`, one day), which is the task's row T12. At θ = 3e-3 and 1e-2 the worst is 9.0e-10 (the same 60 s arc, whose displacement is the cap at every θ); over the whole spans alone 5.8e-10 and 4.7e-10. Nothing is known above 1e-3 with other forces on.
 - One displacement alone at θ = 1e-3 is 4.2e-8 to 1.7e-7 from the exact matrix over the whole spans, and 1.4e-5 to 1.7e-5 on the two low orbits only at θ = 1e-2. **This does not agree with the reference pre-check's table,** which gives 1.9e-5 as the worst of one displacement at θ = 1e-3 on levels A to C. The two agree on the pair and on the displacement itself (23 m on `station`). Which column is mislabelled, or what else differs, was not found here; the task uses the pair, and no bound rests on that column.
 - The wrong variants, against the exact matrix at θ = 1e-3: the task's table of deliberate breaks is read from `raw/exact-1e-3.txt` (columns `single`, `half`, `weights21`, `forward`, `dvAsDr`, `firstTime`, `noCap`).
 - The symplectic residual of a correct matrix is between 7e-10 and 4.4e-6 by the size of the entries it multiplies, and that of one displacement alone between 1e-7 and 5.4e-4: it tells a rough matrix from a good one and holds no bound.
