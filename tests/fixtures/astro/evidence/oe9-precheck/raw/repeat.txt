@@ -1,0 +1,14 @@
+Landsat 8 and 9: 233 revolutions in 16 days
+  today's solver: a 7077.7216 km, i 98.1863 deg
+  measured on a Cowell run, zonals to J20, i from the zonals model: a 7077.7972 km, i 98.2102 deg; difference in a 75.6 m
+  the track's miss at the equator after one cycle: at today's a (i from the zonals model) -10.25 km; at the measured a 0.00 km; the measured a in the 20 x 20 field -2.83 km
+  node rate at the measured a, deg/day: Cowell 0.985684, the Sun's 0.985647
+Sentinel-2: 143 revolutions in 10 days
+  today's solver: a 7164.2577 km, i 98.5446 deg
+  measured on a Cowell run, zonals to J20, i from the zonals model: a 7164.3303 km, i 98.5685 deg; difference in a 72.6 m
+  the track's miss at the equator after one cycle: at today's a (i from the zonals model) -6.08 km; at the measured a 0.00 km; the measured a in the 20 x 20 field -1.67 km
+  node rate at the measured a, deg/day: Cowell 0.985681, the Sun's 0.985647
+233 in 16, both solved on the Cowell run, zonals to J20: a 7077.7966 km (75.0 m above today's), i 98.2099 deg (0.0236 above today's; the zonals model at this a 98.2102), nodal period 5933.0472 s (5933.0472 wanted)
+233 in 16, both solved on the Cowell run, 20 x 20: a 7077.8145 km (92.9 m above today's), i 98.2082 deg (0.0219 above today's; the zonals model at this a 98.2103), nodal period 5933.0472 s (5933.0472 wanted)
+143 in 10, both solved on the Cowell run, zonals to J20: a 7164.3298 km (72.1 m above today's), i 98.5682 deg (0.0236 above today's; the zonals model at this a 98.5685), nodal period 6041.9580 s (6041.9580 wanted)
+143 in 10, both solved on the Cowell run, 20 x 20: a 7164.3470 km (89.3 m above today's), i 98.5667 deg (0.0221 above today's; the zonals model at this a 98.5686), nodal period 6041.9580 s (6041.9580 wanted)

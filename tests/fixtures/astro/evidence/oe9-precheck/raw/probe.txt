@@ -1,0 +1,14 @@
+constants: field GM 398600441500000 R 6378136.3 J2 0.0010826261738522227 | app J2 1.08262668e-3, R 6378137, GM 3.986004418e14
+Landsat 8, 705 km above 6378.137: a 7083.137 km (alt 705.00)  app 98.2084  e=0: first 98.2084  second 98.2149  zonals 98.2319  | e=0.001, argp 90: first 98.2084  second 98.2149  zonals 98.2320
+Landsat 8, 233 revs in 16 days (app solver): a 7077.722 km (alt 699.58)  app 98.1863  e=0: first 98.1863  second 98.1928  zonals 98.2099  | e=0.001, argp 90: first 98.1863  second 98.1928  zonals 98.2099
+Sentinel-2, 786 km above 6378.137: a 7164.137 km (alt 786.00)  app 98.5441  e=0: first 98.5441  second 98.5507  zonals 98.5676  | e=0.001, argp 90: first 98.5441  second 98.5507  zonals 98.5677
+Sentinel-2, 143 revs in 10 days (app solver): a 7164.258 km (alt 786.12)  app 98.5446  e=0: first 98.5446  second 98.5512  zonals 98.5681  | e=0.001, argp 90: first 98.5446  second 98.5512  zonals 98.5682
+di/da at 705 km, deg per km: 0.00408
+sun-synchronous 705 km, J2 to J20 zonals: Cowell node rate 0.981868 deg/day (fit; ends 0.981865) | first 0.2833 %  second 0.2037 %  zonals -0.0033 %
+sun-synchronous 705 km, 20 x 20: Cowell node rate 0.982084 deg/day (fit; ends 0.982076) | first 0.2612 %  second 0.1816 %  zonals -0.0253 %
+sun-synchronous 786 km, J2 to J20 zonals: Cowell node rate 0.989369 deg/day (fit; ends 0.989367) | first 0.2711 %  second 0.1942 %  zonals -0.0031 %
+sun-synchronous 786 km, 20 x 20: Cowell node rate 0.989566 deg/day (fit; ends 0.989565) | first 0.2511 %  second 0.1742 %  zonals -0.0230 %
+station-like 420 km, J2 to J20 zonals: Cowell node rate -4.951212 deg/day (fit; ends -4.951210) | first -0.0041 %  second 0.0753 %  zonals 0.0004 %
+station-like 420 km, 20 x 20: Cowell node rate -4.951294 deg/day (fit; ends -4.951201) | first -0.0058 %  second 0.0736 %  zonals -0.0013 %
+1,336 km, 66 deg, J2 to J20 zonals: Cowell node rate -2.077333 deg/day (fit; ends -2.077329) | first 0.1114 %  second 0.0953 %  zonals -0.0010 %
+1,336 km, 66 deg, 20 x 20: Cowell node rate -2.077273 deg/day (fit; ends -2.077245) | first 0.1143 %  second 0.0982 %  zonals 0.0019 %
