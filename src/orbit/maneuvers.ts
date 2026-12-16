@@ -587,8 +587,9 @@ function correctDeparture(c: OrbitState, goal: Vec3, tof: number, guess: Vec3) {
   return fit && v3(fit.v[0], fit.v[1], fit.v[2]);
 }
 
-function verifyTransfer(a: Orbit, b: Orbit, j2: boolean) {
-  return j2 || a.i !== b.i || a.raan !== b.raan;
+/** Only coplanar two-body searches keep the original Lambert grid. */
+export function usesVerifiedGrid(a: Orbit, b: Orbit, j2: boolean) {
+  return j2 || a.i !== b.i || wrap2pi(a.raan-b.raan) !== 0;
 }
 
 /**
@@ -597,7 +598,7 @@ function verifyTransfer(a: Orbit, b: Orbit, j2: boolean) {
  * times are s after the chaser's epoch; the target's own epoch may differ.
  */
 export function rendezvous(chaser: Orbit, target: Orbit, dep: number, tof: number, j2: boolean): Plan | PlanError {
-  const verify = verifyTransfer(chaser, target, j2);
+  const verify = usesVerifiedGrid(chaser, target, j2);
   if (verify && (!(target.i >= 0 && target.i <= Math.PI) || !Number.isFinite(target.raan+dep+tof)
       || closedOrbit(chaser) || closedOrbit(target))) return { error: 'badTarget' };
   const tgtOffset = (chaser.jd0 - target.jd0) * 86400;
@@ -631,7 +632,7 @@ export function rendezvous(chaser: Orbit, target: Orbit, dep: number, tof: numbe
 
 /** The porkchop grid: total Δv (m/s, NaN where there is no transfer) for every departure × time of flight. */
 export function porkchop(chaser: Orbit, target: Orbit, departures: readonly number[], tofs: readonly number[], j2: boolean): number[][] {
-  if (verifyTransfer(chaser, target, j2)) {
+  if (usesVerifiedGrid(chaser, target, j2)) {
     return departures.map(dep => tofs.map(tof => {
       const p = rendezvous(chaser, target, dep, tof, j2);
       return isPlan(p) ? p.totalDv : NaN;

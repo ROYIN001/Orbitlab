@@ -109,6 +109,17 @@ describe('OE-4 timing grid and in-plane and out-of-plane targets', () => {
     r.grid![0][1] = Infinity;
     expect(validRendezvous(r, { ...request, search: 'grid' })).toBe(false);
   });
+
+  it('can return to the original J2-off plane, including 360 degrees, without changing its grid', () => {
+    let previous: number[][] | undefined;
+    for (const node of [0,360]) {
+      const input = { ...request, target: circle(800e3,51.6,-6,node), j2: false };
+      const result = searchRendezvous(input, () => {});
+      expect(validRendezvous(result,input)).toBe(true);
+      if (previous) expect(result.grid).toEqual(previous);
+      previous = result.grid;
+    }
+  });
 });
 
 describe('OE-4 centred engine burns', () => {

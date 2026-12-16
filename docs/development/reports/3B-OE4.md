@@ -224,7 +224,31 @@ changed one expression per run, without editing the fixture or source.
 
 The unmodified four test files passed all 31 numerical and identity tests.
 Three further tests exercise incomplete replies, late results after Stop
-and timeout. A production worker
-probe ran the three corrected searches and ten finite cases on Chromium
+and timeout. A production worker probe ran the three corrected searches
+and ten finite cases on Chromium
 153, Firefox 155 and WebKit 26.6. Each sent increasing progress through
 1. The 39 costs agreed with their comparison values within 0.1 mm/s.
+
+An additional check varied inclination from 0° through 180°, including a
+polar target, and node from 0° through 360°. Going back to the original
+plane with J2 off exposed a 6.53 × 10⁻⁹ m/s difference between the
+original grid's Lambert arrival and the original plan's osculating
+arrival. The receiver had compared those two values exactly. It now
+checks the selected price against the original grid calculation in this
+case and keeps the exact plan price check on the verified grids. All
+32 combinations passed. A regression test compares every cell at nodes
+0° and 360° when returning to the chaser's plane.
+
+### Independent replay of complete commands
+
+At `f5ebdfbb`, export the commanded GCRF vectors and centre times at JD
+2460390.0. Reconstruct ignition from elements, repeat the mass and timing
+calculation independently, then fly each complete sequence using the
+Orekit setup from the reference generator. Check the three PF-04 cases
+and the 52.6° target at 2° node with 800 kg, 500 kg propellant, 350 s
+and 5000 N. Include the latter target at the cheapest grid time with
+the weather satellite. Add 1, 2, 3 and 6 apogee burns with the comsat.
+Run all nine with J2 off and on. Across the 18 cases, the largest
+differences at cutoff were 0.907 mm, 0.000283 mm/s and 2.73 × 10⁻¹¹ kg.
+The largest independent target residuals were 0.0198 m and 0.00268 mm/s.
+An independent repeat reproduced the command file and replay log.

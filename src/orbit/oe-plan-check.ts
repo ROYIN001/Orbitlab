@@ -5,7 +5,7 @@ import { add, dist, norm, type Vec3 } from '../physics/vec3';
 import { budgetFor, exhaustSpeed } from './budget';
 import { stateAt, type Orbit } from './kepler';
 import { porkchopAxes, porkchopMinimum } from './maneuver-setup';
-import { ENTRY_ALTITUDE, isPlan } from './maneuvers';
+import { ENTRY_ALTITUDE, isPlan, porkchop, usesVerifiedGrid } from './maneuvers';
 import type { FiniteRequest, FiniteResult } from './oe-finite';
 import type { RendezvousRequest, RendezvousResult } from './oe-rendezvous';
 import { segmentTimes } from './oe-track';
@@ -33,6 +33,13 @@ export function validRendezvous(r: RendezvousResult, p: RendezvousRequest) {
   if (delay !== dep || flight !== tof) return false;
   if (!isPlan(plan)) return minimum === undefined && ['lambert','hitsEarth','badTarget'].includes(plan.error);
   const first = p.start+dep, last = first+tof;
+  // The original coplanar grid prices Lambert's arrival velocity. The
+  // plan takes it from its osculating orbit, differing by roundoff. Check
+  // the exact original grid price if an edited plane returns to coplanar.
+  if (minimum !== undefined && !usesVerifiedGrid(p.chaser,p.target,p.j2)) {
+    if (porkchop(p.chaser,p.target,[first],[tof],false)[0][0] !== minimum) return false;
+    minimum = undefined;
+  }
   if (plan.kind !== 'rendezvous' || plan.spiral || plan.burns.length !== 2 || plan.arrival !== last ||
       plan.segments.length !== 3 || plan.segments[0].t0 !== 0 || !same(plan.segments[0].orbit,p.chaser) ||
       !same(plan.final,plan.segments[2].orbit) || !plan.segments.every(s => orbit(s.orbit)) ||
