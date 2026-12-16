@@ -34,14 +34,31 @@
  *
  * The target is the insertion orbit's perigee: its radius, the perigee speed of
  * the insertion ellipse, a flight-path angle of zero, in the plane of the
- * mission's inclination through the vehicle's position. The cut-off itself is
- * still the ascent's (src/physics/sim/ascent.ts).
+ * mission's inclination through the vehicle's position. Where the two planes of
+ * that inclination through the position come within PLANE_HOLD_ANGLE of each other
+ * (near where the latitude equals the inclination, which a minimum-inclination
+ * ascent passes) the plane through the position is ill-defined, and from the
+ * first guidance cycle there, with the law engaged, the plane is held in inertial
+ * space; a flight that never has a guidance cycle, with the law engaged, that
+ * near is steered exactly as the plane through its position says. The cut-off itself is still the ascent's
+ * (src/physics/sim/ascent.ts).
  */
 import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from './vec3';
 import { elementsFromState } from './orbital';
 import { engineMassFlow, type VehicleModel } from './vehicle';
+
+/**
+ * The angle between the two planes of inclination `inclination` through the position `r`, rad: 2·acos(|cos i| / cos φ),
+ * φ the geocentric latitude. 0 where the latitude reaches the inclination (180° − i for a retrograde one) (and over the poles, where no plane of it passes).
+ */
+export function planesApart(r: Vec3, inclination: number): number {
+  const cosLat = Math.hypot(r.x, r.y) / norm(r), ratio = Math.abs(Math.cos(inclination)) / cosLat;
+  return 2 * Math.acos(Number.isFinite(ratio) ? Math.min(1, ratio) : 1);
+}
+/** The two planes this close hold the target plane (4°): where the plane through the position stops being well-defined. */
+export const PLANE_HOLD_ANGLE = 4 * Math.PI / 180;
 
 export type ExplicitLaw = 'peg' | 'igm';
 /** A stretch of the burn ahead: constant thrust (the acceleration growing as the mass falls), constant acceleration (throttled at the ceiling), or a coast. */
@@ -425,6 +442,8 @@ export class ExplicitGuidance {
   private filtered?: { dir: Vec3; t: number };
   private lastEventT = -Infinity;
   private readonly events: ExplicitEvent[] = [];
+  /** The target plane's normal, taken at the first engaged cycle with the two planes close and held while the law stays engaged; a private copy. */
+  private held?: Vec3;
   record?: ExplicitGuidanceRecord;
 
   constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {
@@ -432,6 +451,8 @@ export class ExplicitGuidance {
   }
 
   get engaged(): boolean { return this.status === 'engaged' || this.status === 'terminal'; }
+  /** The held target-plane normal (a copy the caller cannot use to change it), undefined while none is held. */
+  get plane(): Vec3 | undefined { return this.held ? { ...this.held } : undefined; }
   takeEvents(): ExplicitEvent[] { return this.events.splice(0); }
 
   /**
@@ -451,7 +472,8 @@ export class ExplicitGuidance {
       const profile = input.profile();
       if (profile) {
         this.stages = new Set(profile.filter((s) => s.kind !== 'coast').map((s, i) => s.stage ?? i)).size;
-        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: input.iy };
+        // A held plane is the one the law solves in; otherwise the one it is given (the cycle that starts the hold solves with it too).
+        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: this.held ?? input.iy };
         const first = this.status === 'standby';
         // The last solution's law, blended into the new one over the cycle: a fresh solution never
         // steps the command (at a cycle's rate, steps of a few hundredths of a degree kept the
@@ -470,10 +492,15 @@ export class ExplicitGuidance {
           this.lastEventT = input.t;
         }
         this.status = next;
+        // The first cycle that leaves the law engaged with the two planes close holds this update's plane (a copy: the
+        // caller may reuse its object); a solution that is not ok releases it. Once held it stays, whatever the planes do.
+        if (!this.solution.ok) this.held = undefined;
+        else if (!this.held && planesApart(input.r, this.target.inclination) < PLANE_HOLD_ANGLE) this.held = { x: input.iy.x, y: input.iy.y, z: input.iy.z };
       }
       this.nextCycle = input.t + this.options.cycleS;
     }
     const s = this.solution;
+    const plane = this.held ?? input.iy;
     let dir = this.engaged && s ? s.steer(input.t) : undefined;
     if (dir && this.blend) {
       const w = (input.t - this.blend.t0) / this.options.cycleS;
@@ -497,7 +524,7 @@ export class ExplicitGuidance {
       ...(el && el.e < 1 ? { predictedApoapsis: el.apoapsisAlt, predictedPeriapsis: el.periapsisAlt } : {}),
       targetApoapsis: this.insertion.apoapsis, targetPeriapsis: this.insertion.periapsis,
       ...(s?.miss !== undefined ? { miss: s.miss } : {}),
-      ...(dir ? { pitchDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) * 180 / Math.PI, yawDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, input.iy)))) * 180 / Math.PI } : {}),
+      ...(dir ? { pitchDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) * 180 / Math.PI, yawDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, plane)))) * 180 / Math.PI } : {}),
       standardPitchDeg: standardPitch, stages: this.stages,
     };
     return dir;
