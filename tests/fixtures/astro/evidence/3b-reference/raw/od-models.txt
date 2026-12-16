@@ -1,0 +1,36 @@
+as constructed, with nothing added: modifiers on Range 0 , RangeRate 0 , AngularAzEl 0
+parameter drivers of a Range and how many are selected for estimation: ['site-offset-clock', 'site-drift-clock', 'site-acceleration-clock', 'site-offset-East', 'site-offset-North', 'site-offset-Zenith', 'prime-meridian-offset', 'prime-meridian-drift', 'polar-offset-X', 'polar-drift-X', 'polar-offset-Y', 'polar-drift-Y'] 0
+values of those drivers: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+passes above 5 degrees in 24 h: 4; their lengths in s and highest elevations in degrees: [(380, 15.1), (410, 18.6), (360, 13.8), (410, 18.8)]
+the highest pass, every 30 s. Columns: s from the epoch | elevation deg | geometric range km | reference one-way less geometric, m | reference two-way less one-way, m | one-way less the flight-time form written here, m | geometric range rate m/s | reference one-way rate less geometric, m/s | two-way rate less one-way, m/s | one-way rate less the flight-time form, m/s | reference azimuth, elevation less geometric, arc seconds
+ 71430 |   5.0 |  1792.56 |  +37.324 | -2.55e+00 | +7.0e-10 |  -5814.80 | -0.0501 | -1.63e-03 | -3.6e-12 | -2.63 -1.59
+ 71460 |   7.2 |  1622.45 |  +32.171 | -2.35e+00 | +7.0e-10 |  -5509.40 | -0.0631 | -1.24e-03 | -1.5e-11 | -2.95 -1.56
+ 71490 |   9.5 |  1463.14 |  +26.986 | -2.15e+00 | +4.7e-10 |  -5088.57 | -0.0795 | -6.40e-04 | -1.5e-11 | -3.33 -1.52
+ 71520 |  11.9 |  1318.73 |  +21.774 | -1.94e+00 | -2.3e-09 |  -4507.89 | -0.0997 | +2.74e-04 | -4.5e-12 | -3.77 -1.44
+ 71550 |  14.4 |  1194.79 |  +16.541 | -1.73e+00 | -3.0e-09 |  -3714.88 | -0.1233 | +1.60e-03 | -1.5e-11 | -4.25 -1.29
+ 71580 |  16.6 |  1098.41 |  +11.293 | -1.52e+00 | -2.8e-09 |  -2666.03 | -0.1477 | +3.36e-03 | -2.8e-11 | -4.73 -1.02
+ 71610 |  18.3 |  1037.39 |   +6.035 | -1.31e+00 | -9.3e-10 |  -1364.96 | -0.1674 | +5.40e-03 | -2.0e-11 | -5.11 -0.60
+ 71640 |  18.8 |  1018.14 |   +0.773 | -1.10e+00 | -2.0e-09 |    +95.36 | -0.1755 | +7.28e-03 | +2.1e-11 | -5.28 -0.08
+ 71670 |  18.1 |  1042.98 |   -4.486 | -8.81e-01 | -4.4e-09 |  +1542.89 | -0.1686 | +8.53e-03 | -6.8e-13 | -5.19 +0.44
+ 71700 |  16.4 |  1108.90 |   -9.739 | -6.64e-01 | -7.0e-10 |  +2812.43 | -0.1502 | +8.95e-03 | +1.4e-12 | -4.89 +0.86
+ 71730 |  14.1 |  1209.12 |  -14.978 | -4.45e-01 | -7.0e-09 |  +3824.27 | -0.1270 | +8.71e-03 | +1.5e-11 | -4.48 +1.14
+ 71760 |  11.7 |  1335.82 |  -20.199 | -2.26e-01 | -3.0e-09 |  +4584.01 | -0.1043 | +8.10e-03 | +1.2e-11 | -4.06 +1.31
+ 71790 |   9.2 |  1482.10 |  -25.396 | -5.79e-03 | -3.3e-09 |  +5138.24 | -0.0847 | +7.36e-03 | +4.5e-12 | -3.67 +1.40
+ 71820 |   6.9 |  1642.58 |  -30.563 | +2.15e-01 | +1.4e-09 |  +5539.01 | -0.0686 | +6.63e-03 | +4.5e-12 | -3.32 +1.46
+the largest over every pass of the day (every 10 s): one-way range less geometric 37.32 m; two-way less one-way 2.6e+00 m; one-way less the flight-time form 1.0e-08 m; one-way rate less geometric 0.1755 m/s; two-way rate less one-way 9.1e-03 m/s; one-way rate less the flight-time form 4.2e-11 m/s; azimuth (on the sky) 5.28, elevation 1.60 arc seconds
+with the reference's RangeTroposphericDelayModifier and RangeRateTroposphericDelayModifier (ModifiedSaastamoinenModel, its standard atmosphere), the highest pass:
+   elevation   7.2 deg: range +18.061 m, range rate -0.29513 m/s
+   elevation  11.9 deg: range +11.417 m, range rate -0.14092 m/s
+   elevation  16.6 deg: range +8.322 m, range rate -0.05773 m/s
+   elevation  18.8 deg: range +7.414 m, range rate +0.00725 m/s
+   elevation  16.4 deg: range +8.441 m, range rate +0.07362 m/s
+   elevation  11.7 deg: range +11.685 m, range rate +0.16708 m/s
+   elevation   6.9 deg: range +18.585 m, range rate +0.34756 m/s
+with the reference's AngularRadioRefractionModifier (ITURP834AtmosphericRefraction at a height of 10 m), the highest pass:
+   elevation   7.2 deg: elevation +477.4 arc seconds
+   elevation  11.9 deg: elevation +266.3 arc seconds
+   elevation  16.6 deg: elevation +170.6 arc seconds
+   elevation  18.8 deg: elevation +143.4 arc seconds
+   elevation  16.4 deg: elevation +174.2 arc seconds
+   elevation  11.7 deg: elevation +274.6 arc seconds
+   elevation   6.9 deg: elevation +494.3 arc seconds
