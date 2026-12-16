@@ -1,0 +1,6 @@
+snapshot as of 2026-09-26T16:10:54.609Z fetched 2026-09-26T21:44:27.000Z source CelesTrak
+LANDSAT 8    epoch 2026-09-26T12:27:08  i 98.2207 deg  e 0.0001306  n 14.57104817 rev/day  Brouwer a 7077.759 km
+SENTINEL-2A  epoch 2026-09-26T14:43:05  i 98.5668 deg  e 0.0001101  n 14.30818977 rev/day  Brouwer a 7164.267 km
+SENTINEL-2B  epoch 2026-09-26T14:32:47  i 98.5713 deg  e 0.0001190  n 14.30817770 rev/day  Brouwer a 7164.271 km
+LANDSAT 9    epoch 2026-09-26T11:37:46  i 98.2188 deg  e 0.0001487  n 14.57103275 rev/day  Brouwer a 7077.763 km
+SENTINEL-2C  epoch 2026-09-26T05:18:58  i 98.5715 deg  e 0.0001273  n 14.30815696 rev/day  Brouwer a 7164.278 km
