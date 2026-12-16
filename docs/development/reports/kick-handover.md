@@ -196,6 +196,8 @@ One test file's expectations changed: `tests/heavy/monte-carlo-falcon9-navigatio
 
 The "before" figures of the last four rows are those of the 18 runs on target on main, which are the same 18 flights after (none of them takes the exit).
 
+The owner signed this table on 2026-12-16 ([DECISIONS](../../DECISIONS.md), "The kick's exit: the table of moved pins, signed").
+
 A flight that moved with no pin moving: run 11 of the standard, PEG and IGM sets, whose kick now ends at T+104.25 s where it ended at T+115.44 s. On the scratch tree its inclination went from 28.6138°, 28.6148°, 28.6136° to 28.6139°, 28.6150°, 28.6136°, and its Δv left rose by 132 to 171 m/s. The three sets hold their gates and bands as written.
 
 ## 10. Not checked
