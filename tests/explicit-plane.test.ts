@@ -1,18 +1,21 @@
 /**
- * The target plane PEG and IGM steer to is held from the takeover.
+ * The target plane PEG and IGM steer to is held from where it is ill-defined.
  *
- * Today `Simulation` hands the law, at every update, the plane of the ascent
- * inclination through the vehicle's present position. That plane is ill-defined
- * where the latitude equals the inclination (a minimum-inclination ascent passes
- * that point while the law steers), so the out-of-plane command swings. The rule
- * under test: once the law takes over (status `engaged` or `terminal`) everything
- * it does with the plane uses the plane of the update that took over, until a
- * cycle's solution is not ok (`short` or `diverged`), which releases it.
+ * `Simulation` hands the law, at every update, the plane of the ascent inclination
+ * through the vehicle's present position. Through a position there are two such
+ * planes, and the angle between them, `A(r, i) = 2 acos(min(1, |cos i| / cos lat))`,
+ * goes to zero where the latitude reaches the inclination: there the plane
+ * flips and its heading depends on the square root of a small difference, so
+ * the out-of-plane command swings. The rule under test: the law takes the plane
+ * of the first guidance cycle, with the law engaged, at which the two planes are
+ * closer than 4 degrees, and holds it while the law stays engaged (also after the
+ * planes part again); a solution that is not ok releases it. A flight that
+ * never has such a cycle is steered as it always was.
  *
- * L1 to L6 build `ExplicitGuidance` directly in a vacuum ascent (the style of
- * tests/explicit-guidance.test.ts); F1 to F4 fly whole point-mass ascents.
- * The read-only property `plane` is read through a cast, so that this file
- * compiles whether or not the property exists yet.
+ * A1 to A3 pin the angle; L1 to L9 build `ExplicitGuidance` directly in a vacuum
+ * ascent (the style of tests/explicit-guidance.test.ts); F1 to F5 fly whole
+ * point-mass ascents. The new exports and the property `plane` are read through
+ * casts, so that this file compiles whether or not they exist yet.
  */
 import { describe, expect, it } from 'vitest';
 import { flightMath as Math } from '../src/astro/base/flight-math';
@@ -23,9 +26,10 @@ import { elementsFromState, julianDate } from '../src/physics/orbital';
 import { planeNormalThrough } from '../src/physics/guidance';
 import { add, cross, dot, norm, normalize, scale, v3, type Vec3 } from '../src/physics/vec3';
 import { ExplicitGuidance, insertionTarget, type BurnSegment, type ExplicitLaw } from '../src/physics/explicit-guidance';
-import { LAUNCH_TIME } from './fleet-harness';
+import { LAUNCH_TIME, caseKey, fleetCases, type FleetCase } from './fleet-harness';
 import { flightEarth } from '../src/physics/flight-earth';
 import { FLIGHT_DATA } from '../src/physics/flight-data';
+import * as explicit from '../src/physics/explicit-guidance';
 import { fleetCaseConfig, referenceCase } from './heavy/flex-matrix';
 
 const EARTH = flightEarth(julianDate(LAUNCH_TIME), FLIGHT_DATA);
@@ -34,6 +38,17 @@ const LAWS: readonly ExplicitLaw[] = ['peg', 'igm'];
 /** The held plane, read through a cast: the property is the interface of the change and may not exist yet. */
 const planeOf = (g: ExplicitGuidance): Vec3 | undefined => (g as unknown as { plane?: Vec3 }).plane;
 const yawOf = (g: ExplicitGuidance): number => g.record!.yawDeg!;
+/** The angle between the two planes of inclination `inc` through `r`, from the formula (not from the export), rad. */
+function apartOf(r: Vec3, inc: number): number {
+  const cosLat = Math.sqrt(r.x * r.x + r.y * r.y) / norm(r);
+  return 2 * Math.acos(Math.min(1, Math.abs(Math.cos(inc)) / cosLat));
+}
+const ANGLE = 4 * DEG;
+const exported = <T,>(name: string): T => {
+  const value = (explicit as unknown as Record<string, unknown>)[name];
+  expect(value, `${name} is exported`).toBeDefined();
+  return value as T;
+};
 const asinDeg = (x: number): number => Math.asin(Math.max(-1, Math.min(1, x))) * 180 / Math.PI;
 
 /** A small seeded generator (mulberry32): the cases never use Math.random. */
@@ -61,6 +76,8 @@ interface Sample {
   k: number; t: number; r: Vec3; v: Vec3;
   /** the plane of the first update: the ascent inclination through the starting position */
   iy0: Vec3;
+  /** the angle between the two planes of the ascent inclination through `r`, rad (the formula's) */
+  apart: number;
   profile: () => BurnSegment[];
   /** a profile far too short to reach the target */
   shortProfile: () => BurnSegment[];
@@ -73,14 +90,37 @@ const TARGET = { pe: 200e3, ap: 200e3 };
 const INC = 0.5;
 const DT = 0.02;
 
+/** Where a trajectory starts: position and velocity. */
+type Start = () => { r: Vec3; v: Vec3 };
+/**
+ * The helper `fly`'s own start: on the equator, climbing, heading 26 degrees north of east. The planes through its
+ * positions stay far apart (the cases that depend on it assert at least 8 degrees at every update).
+ */
+const EQUATOR: Start = () => ({
+  r: v3(R_EARTH + START.altitude, 0, 0),
+  v: add(v3(0, START.speed * Math.cos(0.45), START.speed * Math.sin(0.45)), v3(START.climb, 0, 0)),
+});
+/**
+ * A start at a latitude `below` under the inclination, flying in the plane of the inclination there (towards the
+ * latitude of the inclination, which it reaches within a few hundred kilometres). The two planes through it are
+ * `apartOf` apart: 0.03 degrees below the inclination, about 3.3 degrees (inside the 4 degrees); 0.5 degrees, about 11.
+ */
+const startBelow = (below: number): Start => () => {
+  const lat = INC - below, rr = R_EARTH + START.altitude;
+  const rHat = v3(Math.cos(lat), 0, Math.sin(lat)), east = v3(0, 1, 0), north = v3(-Math.sin(lat), 0, Math.cos(lat));
+  const alpha = Math.acos(Math.min(1, Math.cos(INC) / Math.cos(lat)));
+  return { r: scale(rHat, rr), v: add(scale(rHat, START.climb), scale(add(scale(east, Math.cos(alpha)), scale(north, Math.sin(alpha))), START.speed)) };
+};
+const INSIDE = startBelow(0.03 * DEG);
+
 /**
  * A single stage on a climbing trajectory (the helper `fly` of tests/explicit-guidance.test.ts), steered by what
  * `update` returns (the standard hold of the last direction when it returns nothing), until the target's energy is
  * reached or `until` says stop. `update` is called at every step, as `Simulation` calls the law.
  */
-function ascent(law: ExplicitLaw, update: (s: Sample, g: ExplicitGuidance) => Vec3 | undefined, until: (s: Sample) => boolean = () => false): Ascent {
-  let r = v3(R_EARTH + START.altitude, 0, 0);
-  let v = add(v3(0, START.speed * Math.cos(0.45), START.speed * Math.sin(0.45)), v3(START.climb, 0, 0)), m = 1, t = 0;
+function ascent(law: ExplicitLaw, update: (s: Sample, g: ExplicitGuidance) => Vec3 | undefined, until: (s: Sample) => boolean = () => false, from: Start = EQUATOR): Ascent {
+  let { r, v } = from();
+  let m = 1, t = 0;
   const { a0, ve } = START, mdot = a0 / ve;
   const goal = insertionTarget(TARGET.pe, TARGET.ap, INC);
   const make = () => new ExplicitGuidance({ law, cycleS: 1, earth: EARTH }, goal, { periapsis: TARGET.pe, apoapsis: TARGET.ap });
@@ -92,7 +132,7 @@ function ascent(law: ExplicitLaw, update: (s: Sample, g: ExplicitGuidance) => Ve
     const mass = m;
     const profile = (): BurnSegment[] => [{ kind: 'thrust', a0: a0 / mass, ve, tb: (mass - START.dry) / mdot }];
     const shortProfile = (): BurnSegment[] => [{ kind: 'thrust', a0: a0 / mass, ve, tb: 5 }];
-    const sample: Sample = { k, t, r, v, iy0, profile, shortProfile, make };
+    const sample: Sample = { k, t, r, v, iy0, apart: apartOf(r, INC), profile, shortProfile, make };
     const returned = update(sample, guidance);
     if (returned) last = returned;
     const dir = returned ?? last ?? normalize(v);
@@ -111,19 +151,68 @@ function ascent(law: ExplicitLaw, update: (s: Sample, g: ExplicitGuidance) => Ve
 const call = (g: ExplicitGuidance, s: Sample, iy: Vec3, profile: () => BurnSegment[] = s.profile, ready = true) =>
   g.update({ t: s.t, r: s.r, v: s.v, ready, profile, iy, standardDir: normalize(s.v) });
 
-describe('explicit guidance holds its target plane from the takeover', () => {
+describe('the angle between the two planes', () => {
+  const planesApart = () => exported<(r: Vec3, inclination: number) => number>('planesApart');
+  const at = (latDeg: number, lonDeg = 0): Vec3 => {
+    const lat = latDeg * DEG, lon = lonDeg * DEG;
+    return v3(R_EARTH * Math.cos(lat) * Math.cos(lon), R_EARTH * Math.cos(lat) * Math.sin(lon), R_EARTH * Math.sin(lat));
+  };
+
+  it('A1: matches the formula\'s hand values', () => {
+    const f = planesApart();
+    expect(Math.abs(f(at(0), 30 * DEG) - 60 * DEG), 'on the equator, 30 deg').toBeLessThan(1e-12);
+    const retro = 2 * Math.acos(Math.abs(Math.cos(97.8 * DEG)) / Math.cos(30 * DEG));
+    expect(Math.abs(f(at(30), 97.8 * DEG) - retro), 'retrograde, north').toBeLessThan(1e-12);
+    expect(Math.abs(f(at(-30), 97.8 * DEG) - retro), 'retrograde, south').toBeLessThan(1e-12);
+    expect(Math.abs(f(at(30, 70), 90 * DEG) - Math.PI), 'inclination 90 deg').toBeLessThan(1e-12);
+    // Where the latitude reaches the inclination the two planes are one. The ratio there is 1 to within rounding,
+    // and the arc cosine turns a rounding of 1e-16 into 1e-8, so these are held to 1e-6.
+    expect(f(at(30), 30 * DEG), 'latitude equal to the inclination').toBeLessThan(1e-6);
+    expect(f(at(45), 30 * DEG), 'latitude above the inclination').toBe(0);
+    expect(f(at(-45), 30 * DEG), 'southern latitude above the inclination').toBe(0);
+    // On the polar axis the formula's ratio is infinite, so it gives 0 (no plane of 30 deg reaches the pole).
+    expect(f(v3(0, 0, R_EARTH), 30 * DEG), 'polar axis').toBe(0);
+  });
+
+  it('A2: is the angle between the two planes themselves', () => {
+    const f = planesApart();
+    const rand = seeded(424242);
+    let n = 0;
+    while (n < 200) {
+      const lat = (rand() * 160 - 80) * DEG, lon = rand() * 2 * Math.PI, inc = (1 + rand() * 178) * DEG;
+      if (Math.abs(Math.cos(inc)) >= Math.cos(lat)) continue;
+      const r = scale(v3(Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)), R_EARTH + 200e3 * rand());
+      const rHat = normalize(r), east = normalize(cross(v3(0, 0, 1), rHat));
+      const na = planeNormalThrough(rHat, inc, v3(0, 0, 1));
+      const m = add(na, scale(east, -2 * dot(na, east)));
+      const nb = planeNormalThrough(rHat, inc, m);
+      expect(norm(add(na, scale(nb, -1))), `case ${n}: the other candidate differs`).toBeGreaterThan(1e-6);
+      const between = Math.atan2(norm(cross(na, nb)), dot(na, nb));
+      expect(Math.abs(f(r, inc) - between), `case ${n}: lat ${(lat / DEG).toFixed(2)}, inc ${(inc / DEG).toFixed(2)}`).toBeLessThan(1e-9);
+      n++;
+    }
+  });
+
+  it('A3: the angle of the rule is 4 degrees', () => {
+    expect(exported<number>('PLANE_HOLD_ANGLE')).toBe(4 * Math.PI / 180);
+  });
+});
+
+describe('explicit guidance holds its target plane from where it is ill-defined', () => {
   for (const law of LAWS) {
     const name = law.toUpperCase();
 
-    it(`L1 ${name}: held, a normal that changes from cycle to cycle changes nothing the law returns`, () => {
+    it(`L1 ${name}: held inside the angle, a normal that changes from cycle to cycle changes nothing the law returns`, () => {
+      // The start is 0.03 deg under the inclination: planesApart about 3.3 deg at the first update (asserted below 4 deg).
       const rand = seeded(20261216);
       // One plane per second (a guidance cycle), up to 1 deg either way; the other candidate plane at three of them.
-      const angles = Array.from({ length: 400 }, () => (rand() * 2 - 1) * DEG);
+      const angles = Array.from({ length: 800 }, () => (rand() * 2 - 1) * DEG);
       const OTHER = new Set([7, 23, 41]);
       let b: ExplicitGuidance | undefined;
       let compared = 0, takeover = -1, lastT = 0;
       const run = ascent(law, (s, a) => {
         b ??= s.make();
+        if (s.k === 0) expect(s.apart, 'planesApart at the takeover').toBeLessThan(ANGLE);
         const c = Math.floor(s.t + 1e-6);
         const rHat = normalize(s.r);
         let ib = s.iy0;
@@ -137,18 +226,19 @@ describe('explicit guidance holds its target plane from the takeover', () => {
         expect(dirB, `t = ${s.t.toFixed(2)} s`).toEqual(dirA);
         compared++; lastT = s.t;
         return dirA;
-      });
+      }, undefined, INSIDE);
       expect(run.guidance.record!.status).toBe('terminal');
       expect(compared).toBeGreaterThan(0);
       expect(lastT - takeover, 'at least 60 guidance cycles of 1 s after the takeover').toBeGreaterThanOrEqual(60);
     }, 120000);
 
-    it(`L2 ${name}: the property is undefined until the takeover, then the takeover's normal through to terminal`, () => {
+    it(`L2 ${name}: the property is undefined until the takeover inside the angle, then the takeover's normal through to terminal`, () => {
       const rand = seeded(7);
       const fresh = (s: Sample) => ({ ...s.iy0 });
       let seenTerminal = false, takenCopy: Vec3 | undefined;
       ascent(law, (s, g) => {
         if (s.k === 0) {
+          expect(s.apart, 'planesApart at the takeover').toBeLessThan(ANGLE);
           expect(planeOf(g), 'a new instance holds nothing').toBeUndefined();
           call(g, s, s.iy0, s.profile, false);
           expect(g.record!.status).toBe('standby');
@@ -166,24 +256,30 @@ describe('explicit guidance holds its target plane from the takeover', () => {
         if (g.record!.status === 'terminal') seenTerminal = true;
         expect(planeOf(g), `t = ${s.t.toFixed(2)} s`).toEqual(s.iy0);
         return dir;
-      });
+      }, undefined, INSIDE);
       expect(seenTerminal).toBe(true);
     }, 120000);
 
-    it(`L3 ${name}: nothing is held when the takeover fails`, () => {
-      const goal = insertionTarget(200e3, 35_786e3, 0.5);
+    it(`L3 ${name}: nothing is held when the takeover, inside the angle, fails`, () => {
+      const goal = insertionTarget(200e3, 35_786e3, INC);
       const g = new ExplicitGuidance({ law, cycleS: 1, earth: EARTH }, goal, { periapsis: 200e3, apoapsis: 35_786e3 });
-      const r = v3(R_EARTH + 150e3, 0, 0), v = v3(0, 3500, 0);
-      const dir = g.update({ t: 0, r, v, ready: true, profile: () => [{ kind: 'thrust', a0: 10, ve: 3000, tb: 200 }], iy: v3(0, 0, 1), standardDir: normalize(v) });
+      // 0.03 deg under the inclination, flying east: planesApart about 3.3 deg.
+      const lat = INC - 0.03 * DEG;
+      const r = scale(v3(Math.cos(lat), 0, Math.sin(lat)), R_EARTH + 150e3), v = v3(0, 3500, 0);
+      expect(apartOf(r, INC)).toBeLessThan(ANGLE);
+      const iy = planeNormalThrough(normalize(r), INC, normalize(cross(r, v)));
+      const dir = g.update({ t: 0, r, v, ready: true, profile: () => [{ kind: 'thrust', a0: 10, ve: 3000, tb: 200 }], iy, standardDir: normalize(v) });
       expect(g.record!.status).toBe('short');
       expect(dir).toBeUndefined();
       expect(planeOf(g)).toBeUndefined();
     });
 
-    it(`L4 ${name}: released when the solution is short, and the next takeover holds its own normal`, () => {
+    it(`L4 ${name}: released when the solution is short, and the next takeover holds its own normal (all inside the angle)`, () => {
       const rand = seeded(99);
       let phase: 'engaged' | 'released' | 'waiting' | 'retaken' = 'engaged', iy2: Vec3 | undefined, after = 0, checked = 0, retakenAt = -1;
       ascent(law, (s, g) => {
+        // from the start to 3 s past the second takeover (about 25 s) the planes stay under 4 deg apart
+        expect(s.apart, `planesApart at t = ${s.t.toFixed(2)} s`).toBeLessThan(ANGLE);
         if (s.k === 0) return call(g, s, s.iy0);
         const rHat = normalize(s.r);
         if (phase === 'engaged') {
@@ -215,16 +311,18 @@ describe('explicit guidance holds its target plane from the takeover', () => {
         expect(Math.abs(yawOf(g) - asinDeg(dot(dir!, iy2!))), `t = ${s.t.toFixed(2)} s`).toBeLessThan(1e-9);
         checked++; after = s.t - retakenAt;
         return dir;
-      }, (s) => phase === 'retaken' && s.t - retakenAt > 3);
+      }, (s) => phase === 'retaken' && s.t - retakenAt > 3, INSIDE);
       expect(phase).toBe('retaken');
       expect(checked).toBeGreaterThan(100);
       expect(after).toBeGreaterThan(3);
     }, 120000);
 
-    it(`L5 ${name}: the readout is the held plane's, not the present one's`, () => {
+    it(`L5 ${name}: the readout is the held plane's while one is held, the update's own normal's when none is`, () => {
+      // Held: from the takeover inside the angle (the first 30 s stay inside it, asserted).
       const rand = seeded(5);
       let checked = 0;
       ascent(law, (s, g) => {
+        expect(s.apart, `planesApart at t = ${s.t.toFixed(2)} s`).toBeLessThan(ANGLE);
         if (s.k === 0) return call(g, s, s.iy0);
         const iy1 = rotate(s.iy0, normalize(s.r), (rand() < 0.5 ? -1 : 1) * (1 + rand()) * DEG);
         expect(angleDeg(iy1, s.iy0)).toBeGreaterThan(0.5);
@@ -233,40 +331,122 @@ describe('explicit guidance holds its target plane from the takeover', () => {
         expect(Math.abs(yawOf(g) - asinDeg(dot(dir, iy1)))).toBeGreaterThan(0.1);
         checked++;
         return dir;
-      }, (s) => s.k > 1500);
+      }, (s) => s.k > 1500, INSIDE);
       expect(checked).toBeGreaterThan(1000);
+
+      // Not held: a trajectory that stays outside the angle (8 deg or more, asserted), a different normal at every update.
+      const rand2 = seeded(55);
+      let outside = 0;
+      ascent(law, (s, g) => {
+        expect(s.apart, `planesApart at t = ${s.t.toFixed(2)} s`).toBeGreaterThanOrEqual(8 * DEG);
+        const iy = rotate(s.iy0, normalize(s.r), (rand2() * 2 - 1) * 3 * DEG);
+        const dir = call(g, s, iy);
+        if (dir) {
+          expect(Math.abs(yawOf(g) - asinDeg(dot(dir, iy))), `t = ${s.t.toFixed(2)} s`).toBeLessThan(1e-9);
+          outside++;
+        }
+        return dir;
+      });
+      expect(outside).toBeGreaterThan(1000);
     }, 120000);
 
     it(`L6 ${name}: with the same normal at every update the directions are the ones recorded before the change`, () => {
-      const wanted = L6_DIRECTIONS[law];
-      const { dirs } = sameNormalRun(law);
-      expect(dirs).toEqual(wanted);
+      // The trajectory is far outside the angle: planesApart is above 8 deg at its start, at its smallest and at its end.
+      const { dirs, stats } = directionsRun(law, (s) => s.iy0);
+      expect(stats.first, 'planesApart at the start').toBeGreaterThan(8 * DEG);
+      expect(stats.smallest, 'planesApart at its smallest').toBeGreaterThan(8 * DEG);
+      expect(stats.last, 'planesApart at the end').toBeGreaterThan(8 * DEG);
+      expect(dirs).toEqual(L6_DIRECTIONS[law]);
+    }, 120000);
+
+    it(`L7 ${name}: nothing is held outside the angle, and nothing moves`, () => {
+      // The plane through the present position at every update, as Simulation gives it; planesApart is 8 deg or more throughout.
+      const { dirs, stats } = directionsRun(law, (s) => planeNormalThrough(normalize(s.r), INC, normalize(cross(s.r, s.v))));
+      expect(stats.smallest, 'planesApart at its smallest').toBeGreaterThanOrEqual(8 * DEG);
+      expect(stats.held, 'updates at which a plane was held').toBe(0);
+      expect(stats.terminal, 'the run goes through to terminal').toBe(true);
+      expect(dirs).toEqual(L7_DIRECTIONS[law]);
+    }, 120000);
+
+    it(`L8 ${name}: held from the first guidance cycle inside the angle, not before`, () => {
+      // Taken over 0.5 deg under the inclination (planesApart about 11 deg), the plane through the position at every
+      // update; the planes come inside 4 deg a few hundred kilometres on.
+      const rand = seeded(808);
+      let b: ExplicitGuidance | undefined;
+      let nextCycle = -Infinity, entered = -1, enteredAt = 0, held: Vec3 | undefined, enteredApart = 0;
+      ascent(law, (s, a) => {
+        b ??= s.make();
+        const rHat = normalize(s.r);
+        const iy = planeNormalThrough(rHat, INC, normalize(cross(s.r, s.v)));
+        if (s.k === 0) expect(s.apart, 'planesApart at the takeover').toBeGreaterThan(ANGLE);
+        // the law's own clock: a cycle at the first update, then at the first update 1 s or more after the last one
+        const cycle = s.t + 1e-9 >= nextCycle;
+        if (cycle) nextCycle = s.t + 1;
+        let ib = iy;
+        if (entered >= 0) ib = rand() < 0.2 ? planeNormalThrough(rHat, INC, scale(normalize(cross(s.r, s.v)), -1)) : rotate(iy, rHat, (rand() * 2 - 1) * 1.5 * DEG);
+        const dirA = call(a, s, iy), dirB = call(b, s, ib);
+        if (entered < 0 && cycle && s.apart < ANGLE && a.engaged) { entered = s.k; enteredAt = s.t; held = iy; enteredApart = s.apart; }
+        if (entered < 0) {
+          expect(planeOf(a), `nothing held at t = ${s.t.toFixed(2)} s`).toBeUndefined();
+        } else expect(planeOf(a), `held at t = ${s.t.toFixed(2)} s`).toEqual(held);
+        expect(dirB, `t = ${s.t.toFixed(2)} s`).toEqual(dirA);
+        return dirA;
+      }, undefined, startBelow(0.5 * DEG));
+      expect(entered, 'the planes come inside the angle while the law is engaged').toBeGreaterThan(0);
+      expect(enteredApart).toBeLessThan(ANGLE);
+      expect(enteredAt).toBeGreaterThan(5);
+    }, 120000);
+
+    it(`L9 ${name}: not released when the planes part again`, () => {
+      // Held from the takeover (planesApart about 3.3 deg), the vehicle passes the latitude of the inclination and
+      // goes on: planesApart is 4 deg or more again before the run ends, with the law still engaged.
+      let held: Vec3 | undefined, left = false, apartAtEnd = 0;
+      ascent(law, (s, g) => {
+        const iy = planeNormalThrough(normalize(s.r), INC, normalize(cross(s.r, s.v)));
+        const dir = call(g, s, iy);
+        if (s.k === 0) {
+          expect(s.apart, 'planesApart at the takeover').toBeLessThan(ANGLE);
+          expect(g.engaged).toBe(true);
+          held = iy;
+        }
+        expect(planeOf(g), `t = ${s.t.toFixed(2)} s, planesApart ${(s.apart / DEG).toFixed(2)} deg`).toEqual(held);
+        if (s.apart > ANGLE && g.engaged) left = true;
+        apartAtEnd = s.apart;
+        return dir;
+      }, undefined, INSIDE);
+      expect(left, `planesApart goes back above 4 deg (it ends at ${(apartAtEnd / DEG).toFixed(2)} deg)`).toBe(true);
     }, 120000);
   }
 });
 
 /**
- * L6's run: every update is given the plane computed at the first. Returns the direction at the first update, at
- * steps 1000, 2000, 3000 and 4000 (20 to 80 s) and at the last update whose status is `engaged` (the one before
- * `terminal`).
+ * A run on the equator start with the plane `iyFor` gives at every update. Returns the direction at the first
+ * update, at steps 1000, 2000, 3000 and 4000 (20 to 80 s) and at the last update whose status is `engaged` (the one
+ * before `terminal`), with planesApart at the start, at its smallest and at the end, how many updates held a plane,
+ * and whether the run reached `terminal`.
  */
-function sameNormalRun(law: ExplicitLaw): { dirs: Vec3[] } {
+function directionsRun(law: ExplicitLaw, iyFor: (s: Sample) => Vec3) {
   const marks = new Set([0, 1000, 2000, 3000, 4000]);
   const dirs: Vec3[] = [];
-  let lastEngaged: Vec3 | undefined;
+  let lastEngaged: Vec3 | undefined, held = 0, first = NaN, smallest = Infinity, last = NaN, terminal = false;
   ascent(law, (s, g) => {
-    const dir = call(g, s, s.iy0);
+    const dir = call(g, s, iyFor(s));
     if (dir && marks.has(s.k)) dirs.push(dir);
     if (dir && g.record!.status === 'engaged') lastEngaged = dir;
+    if (g.record!.status === 'terminal') terminal = true;
+    if (planeOf(g)) held++;
+    if (s.k === 0) first = s.apart;
+    smallest = Math.min(smallest, s.apart); last = s.apart;
     return dir;
   });
   dirs.push(lastEngaged!);
-  return { dirs };
+  return { dirs, stats: { first, smallest, last, held, terminal } };
 }
 
 /**
  * Recorded on the code of commit f72179e, before the plane was held (17 significant digits): the directions of
- * `sameNormalRun`, in the order first update, steps 1000, 2000, 3000, 4000, last update before `terminal`.
+ * `directionsRun`, in the order first update, steps 1000, 2000, 3000, 4000, last update before `terminal`; with
+ * the same normal at every update (the one of the first update).
  */
 const L6_DIRECTIONS: Record<ExplicitLaw, Vec3[]> = {
   peg: [
@@ -287,24 +467,47 @@ const L6_DIRECTIONS: Record<ExplicitLaw, Vec3[]> = {
   ],
 };
 
+/**
+ * Recorded on the code of commit f72179e (17 significant digits): the directions of `directionsRun` when each
+ * update is given the plane through the present position, in the same order as L6's.
+ */
+const L7_DIRECTIONS: Record<ExplicitLaw, Vec3[]> = {
+  peg: [
+    { x: 0.47279445425682443, y: 0.70730140331876612, z: 0.52553794238598550 },
+    { x: 0.46367714067884824, y: 0.72005667775390680, z: 0.51625758109096487 },
+    { x: 0.43842967594455179, y: 0.74003716374142814, z: 0.51002393623505371 },
+    { x: 0.41107947706727482, y: 0.75922902315524277, z: 0.50456412271665929 },
+    { x: 0.38154059996194883, y: 0.77753274070147482, z: 0.49986959071134646 },
+    { x: -0.15681838439257667, y: 0.86656874243746684, z: 0.47377907187511936 },
+  ],
+  igm: [
+    { x: 0.53090143891504693, y: 0.68204551865112262, z: 0.50294887677163935 },
+    { x: 0.50321997971272858, y: 0.70362340399636147, z: 0.50168093183466145 },
+    { x: 0.47002850202351942, y: 0.72733166840161689, z: 0.50006184760052108 },
+    { x: 0.43396154438690587, y: 0.75037831347510098, z: 0.49860782651257574 },
+    { x: 0.39505996128669940, y: 0.77243513719198020, z: 0.49726410067423726 },
+    { x: -0.094241102398119600, y: 0.87352628232724350, z: 0.47756721904076743 },
+  ],
+};
+
 // ------------------------------------------------------------------ in flight
-interface Reading { t: number; lat: number; status: string; tGo?: number; yawDeg?: number }
+interface Reading { t: number; lat: number; apart: number; status: string; tGo?: number; yawDeg?: number }
 interface Flight { sim: Simulation; readings: Reading[]; tEnd: number }
 
 const flights = new Map<string, Flight>();
 /** A point-mass ascent of a vehicle's reference case in calm air, on a law (or the standard law), to the end of the ascent. */
-function flyOf(vehicle: string, law?: ExplicitLaw): Flight {
-  const key = `${vehicle}/${law ?? 'standard'}`;
+function flyOf(vehicle: string, law?: ExplicitLaw, fleetCase: FleetCase = referenceCase(vehicle)!): Flight {
+  const key = `${caseKey(fleetCase)}/${law ?? 'standard'}`;
   let flight = flights.get(key);
   if (flight) return flight;
-  const base = fleetCaseConfig(referenceCase(vehicle)!);
+  const base = fleetCaseConfig(fleetCase);
   const sim = new Simulation({ ...base, dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919, ...(law ? { explicitGuidance: { law } } : {}) } }, { headless: true });
   const readings: Reading[] = [];
   while (!sim.done && (sim.state.status === 'prelaunch' || sim.state.status === 'ascent')) {
     sim.step(sim.suggestedDt());
     const rec = sim.explicitGuidance?.record;
     const r = sim.state.r;
-    readings.push({ t: sim.state.t, lat: Math.asin(r.z / norm(r)) * RAD, status: rec?.status ?? 'none', tGo: rec?.tGo, yawDeg: rec?.yawDeg });
+    readings.push({ t: sim.state.t, lat: Math.asin(r.z / norm(r)) * RAD, apart: apartOf(r, sim.plan.ascentInclination), status: rec?.status ?? 'none', tGo: rec?.tGo, yawDeg: rec?.yawDeg });
   }
   flight = { sim, readings, tEnd: sim.state.t };
   flights.set(key, flight);
@@ -363,3 +566,28 @@ describe('the held plane in flight: Falcon Heavy and Falcon 9 to low orbit, poin
     }, 120000);
   }
 });
+
+describe('a flight that never comes near is the flight it was', () => {
+  const ISS = fleetCases().find((c) => caseKey(c) === 'falcon9/iss/50')!;
+  for (const law of LAWS) {
+    it(`F5 falcon9/iss/50 ${law.toUpperCase()}: to the station's orbit, the state at the end of the ascent is the recorded one`, () => {
+      // The largest latitude is about 38 deg against 51.64 deg: planesApart stays above 30 deg while the law is engaged.
+      const f = flyOf('falcon9', law, ISS);
+      const engaged = f.readings.filter((x) => x.status === 'engaged' || x.status === 'terminal');
+      expect(engaged.length).toBeGreaterThan(100);
+      const nearest = engaged.reduce((a, b) => (b.apart < a.apart ? b : a));
+      expect(nearest.apart, `smallest planesApart ${(nearest.apart / DEG).toFixed(1)} deg at T+${nearest.t.toFixed(0)} s`).toBeGreaterThan(30 * DEG);
+      const { r, v, t } = f.sim.state;
+      expect({ r, v, t }).toEqual(F5_END[law]);
+    }, 120000);
+  }
+});
+
+/**
+ * Recorded on the code of commit f72179e (17 significant digits): the position, velocity and time at the end of the
+ * ascent of falcon9/iss/50, point mass, calm air, on each law.
+ */
+const F5_END: Record<ExplicitLaw, { r: Vec3; v: Vec3; t: number }> = {
+  peg: { r: v3(3935656.0454958291, 3363694.0892329970, 4058200.0674656602), v: v3(-6276.0827541964900, 2765.5964368655796, 3792.8088247713195), t: 512.75539500363163 },
+  igm: { r: v3(3936940.0816656449, 3363450.2552486281, 4056968.8998205904), v: v3(-6273.9325571957697, 2767.2285259970013, 3796.0083933512365), t: 512.69312367820601 },
+};
