@@ -197,7 +197,7 @@ Authorized by the owner on 2026-12-16 ("เริ่มแพ็กเกจ Mac
 
 ### 6.1 The pre-check, and what it changed in the rule
 
-Before anyone was dispatched the torque-only limit was looked at on all 21 vehicles of the catalogue at lift-off: the static aerodynamic moment is not monotone in the angle on any of them. It peaks between 43° (Vostok's 8K72K) and 82° (Atlas V 551, PSLV-XL, Long March 3B/E) and falls toward 90°. A bisection on [0°, 90°], which is what §5's scratch switch did, is therefore ill-posed. The rule was written as the first crossing going up: from 0° in steps of 1°, the first step whose moment the trim share cannot hold, then 30 bisections inside that step; none, no limit. The flights of §5 were flown again with it: Falcon 9's are the same to every figure printed, Soyuz-2.1b's four draws have the same outcomes.
+Before anyone was dispatched the torque-only limit was looked at on all 21 vehicles of the catalogue at lift-off: the static aerodynamic moment is not monotone in the angle on any of them. On twenty it peaks between 43° (Vostok's 8K72K) and 82° (Atlas V 551, PSLV-XL, Long March 3B/E) and falls toward 90°; on the Sputnik launcher its largest value is at 90° but it dips on the way. A bisection on [0°, 90°], which is what §5's scratch switch did, is therefore ill-posed. The rule was written as the first crossing going up: from 0° in steps of 1°, the first step whose moment the trim share cannot hold, then 30 bisections inside that step; none, no limit. The flights of §5 were flown again with it: Falcon 9's are the same to every figure printed, Soyuz-2.1b's four draws have the same outcomes.
 
 ### 6.2 What was built
 
