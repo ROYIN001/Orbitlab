@@ -1,19 +1,7 @@
-/**
- * PF-04, the second suspect: the Lambert plan solved for two bodies and
- * flown with J2.
- *
- * `rendezvous()` in `src/orbit/maneuvers.ts` places the two ends with
- * `stateAt(…, j2)` and joins them with the two-body `lambert`; the arrival
- * burn then sets the target's velocity wherever the chaser is. The Orbit
- * playground plans and flies with one J2 flag. These cases fly the transfer
- * of tests/maneuvers.test.ts (400 km to 800 km, about 165°) with that one
- * flag, as the playground does, at three inclinations.
- *
- * The case titled `known defect (PF-04)` pins what the app does today. OE-4,
- * the batch that owns the Lambert plan, replaces its assertion with its own
- * failing test when it fixes the plan. The report is
- * docs/development/reports/PF-04-silent-answers.md.
- */
+/** PF-04. Fly the three geometries of the original defect report
+ * (docs/development/reports/PF-04-silent-answers.md) using exactly the
+ * same model in the planner and during playback. OE-4 retires the pin
+ * for the miss, preserving its inputs and both arrival tolerances. */
 import { describe, expect, it } from 'vitest';
 import { DEG, R_EARTH } from '../src/physics/constants';
 import { norm, sub } from '../src/physics/vec3';
@@ -46,13 +34,11 @@ describe('the Lambert rendezvous, planned and flown with one J2 flag', () => {
     }
   });
 
-  it('known defect (PF-04): with J2 on, the plan arrives tens of kilometres from the target', () => {
-    // measured 59,500.6 m, 15,329.3 m and 28,365.8 m; the velocities agree to 7.8e-6 m/s or better
-    const measured = [59_500, 15_330, 28_370];
-    INCLINATIONS.forEach((i, k) => {
+  it('PF-04: with J2 on, the plan arrives on the target', () => {
+    for (const i of INCLINATIONS) {
       const a = arrival(i, true);
-      expect(Math.abs(a.miss / measured[k] - 1), `i = ${i}°: ${a.miss} m`).toBeLessThanOrEqual(0.1);
+      expect(a.miss, `i = ${i}°`).toBeLessThan(0.1);
       expect(a.dv, `i = ${i}°`).toBeLessThan(1e-4);
-    });
+    }
   });
 });
