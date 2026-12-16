@@ -104,11 +104,11 @@ export class OrbitPlayground {
   private orbit: Orbit = presetOrbit(PG_DEFAULT_PRESET, this.jd0);
   private presetId: string = PG_DEFAULT_PRESET;
   /**
-   * PA-P, Task 3: the state the orbit came in as when that state is a physical (osculating) one: a flight's end state
-   * or a real satellite's SGP4 point, m and m/s, at the Julian date it came in. Null for every other way in (preset,
-   * typed fields, the repeat tool, a design, a Thai satellite, the tour), for an edit of the elements and for an
-   * adopted manoeuvre plan: then the orbit's elements are the mean ones. Read only by `openLifetime`; nothing the
-   * playground draws or prints reads it.
+   * PA-P, Task 3. Lifetime needs the physical state at entry for a flight,
+   * a satellite's SGP4 point or an adopted finite burn (m, m/s and Julian
+   * date). Presets, edits, the repeat tool, designs, Thai satellites, the
+   * tour and adopted impulsive plans supply mean elements and clear it.
+   * Only openLifetime reads this field.
    */
   private entryState: { r: Vec3; v: Vec3; jd: number } | null = null;
   private j2 = false;

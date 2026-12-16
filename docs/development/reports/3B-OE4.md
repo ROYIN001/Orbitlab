@@ -421,3 +421,40 @@ unit assertions in 447 files and 29 / 29 browser smoke journeys.
 The 20 additional runs are separate from that union. The final
 release needs its own CI evidence, independent re-review and the
 owner-authorized combined Heavy and Fleet run on the reviewed code.
+
+## Release-gate timing correction
+
+Both independent reviewers passed `09a59c6b`, including the corrected
+handoff, orbit checks, recovery and D-25 rationale. Its
+[combined Heavy and Fleet run](https://github.com/ROYIN001/Orbitlab/actions/runs/49803420903)
+uses the hash recorded above. The subsequent release-gate correction
+changes only the organization of one test file, this record and the
+earlier field comment about which states Lifetime converts.
+
+[CI attempt 1](https://github.com/ROYIN001/Orbitlab/actions/runs/49802575970/attempts/1)
+and [the full fresh attempt](https://github.com/ROYIN001/Orbitlab/actions/runs/49802575970/attempts/2)
+each collected 11,668 unit cases and passed all 29 smoke journeys.
+The first attempt recorded one failure. The seven-template D06 setup
+verdict took 5,094 ms against its 5,000 ms limit. GitHub also marked
+the third unit job cancelled at the 30-minute boundary, after its report
+contained all 8,219 passing cases. In the second attempt the same setup
+verdict took 6,339 ms and its fleet comparison took 66,227 ms against
+60,000 ms. No answer differed. Neither attempt counts as a pass.
+
+In the earlier green CI those cases took 3,524 and 35,753 ms. In the
+slow shard 264 of 266 other matched cases taking over 500 ms on the
+earlier run slowed down too. All three D06 cases passed in isolation
+with one worker. The setup and fleet comparisons took 3,482 and 38,862 ms.
+The setup comparison also passed with a diagnostic configured to throw
+on entry to the three changed functions in its transitive module graph.
+The same timing problem is recorded in [OE-3](3B-OE3.md#ci-timing)
+and [OE-5](3B-OE5.md).
+
+`tests/d06-satellite-verdict.test.ts` now times each template separately
+for both loops. It retains the full catalogue, order, design inputs,
+round trips, fleet and each original expectation. The original 5 s
+and 60 s limits still apply to the individual cases. All 17 passed
+locally, with the largest of the seven setup checks at 1.80 s and the
+largest of the seven fleet comparisons at 17.77 s. The inventory and
+both NAPA-2 checks are separate. No runtime, reference answer, workflow,
+browser journey or numerical bound changed in this correction.
