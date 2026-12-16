@@ -9,7 +9,7 @@ const out = path.resolve(process.env.OE9_OUT);
 if (out === repo || out.startsWith(repo + path.sep)) throw new Error('OE9_OUT must be outside the repository');
 const from = (p) => JSON.stringify(path.join(repo, p));
 fs.writeFileSync(path.join(out, 'entry.ts'), `
-export { propagateCowell, secularRates } from ${from('src/astro/propagate/core')};
+export { propagateCowell, secularRates, temeToGcrfState, gcrfToTemeState } from ${from('src/astro/propagate/core')};
 export { j2SecondRates } from ${from('src/astro/propagate/j2-second')};
 export { zonalRates } from ${from('src/astro/propagate/zonal-rates')};
 export { meanFromOsc, oscFromMean, J2_FIELD } from ${from('src/astro/propagate/short-period')};

@@ -30,14 +30,18 @@ for (const [name, a] of cases) {
 const eop = B.referenceEop, epoch = { a: 2460676.5, b: 0 };
 const body = { mass: 1000, srpArea: 1, cr: 1.5, dragArea: 1, cd: 2.2 };
 function cowellRate(a, e, i, field) {
+  // The elements are of the true equator of the run's middle day (TEME of that instant, held fixed): the field turns
+  // about the pole of date, which stands 0.14 deg from GCRF's in 2025, and elements taken in GCRF would carry that tilt.
   const m0 = el(a, e, i); const s0 = B.oscFromMean(m0);
   const vec = (v) => ({ x: v[0], y: v[1], z: v[2] });
+  const mid = { a: epoch.a, b: epoch.b + 15 };
+  const g0 = B.temeToGcrfState({ r: vec(s0.r), v: vec(s0.v) }, mid, eop);
   const n = 30 * 24, times = Array.from({ length: n + 1 }, (_, k) => k * 3600);
   const t0 = Date.now();
-  const res = B.propagateCowell(vec(s0.r), vec(s0.v), epoch, { forces: { field, sun: false, moon: false, radiation: false, drag: null }, body, eop, times });
+  const res = B.propagateCowell(g0.r, g0.v, epoch, { forces: { field, sun: false, moon: false, radiation: false, drag: null }, body, eop, times });
   let prev = null, acc = 0; const xs = [], ys = [];
   for (let k = 0; k < res.states.length; k++) {
-    const s = res.states[k]; const m = B.meanFromOsc([s.r.x, s.r.y, s.r.z], [s.v.x, s.v.y, s.v.z]);
+    const s = B.gcrfToTemeState(res.states[k], mid, eop); const m = B.meanFromOsc([s.r.x, s.r.y, s.r.z], [s.v.x, s.v.y, s.v.z]);
     if (prev !== null) { let d = m.raan - prev; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; acc += d; }
     prev = m.raan; xs.push(times[k]); ys.push(acc);
   }
