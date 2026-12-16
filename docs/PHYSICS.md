@@ -1425,7 +1425,9 @@ Measured across the fleet, ascent losses are 1 700–2 000 m/s: gravity 1 000–
 
 1. **Vertical rise** until the pitch-over altitude.
 2. **Pitch-over kick**: the attitude tilts by the kick angle toward the launch azimuth over a
-   few seconds.
+   few seconds. In the six-DOF form the kick ends once its duration has passed and the ground velocity
+   stands the kick angle downrange of the vertical, and at the latest at the update where the gravity
+   turn hands over to the closed loop (owner's decision of 2026-12-16).
 3. **Gravity turn**: thrust follows the air-relative velocity (zero angle of attack) so that
    aerodynamic loads stay small. Because the natural turn rate scales with cos γ / v, a
    low thrust-to-weight vehicle would turn over too early; a pitch-program limit caps the

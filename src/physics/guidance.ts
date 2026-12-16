@@ -296,6 +296,12 @@ export class AscentGuidance {
       this.phase = 'kick';
       this.kickStart = inp.t;
     }
+    // The gravity turn's hand-over to the closed loop, read by the kick's backstop below and by the hand-over
+    // itself: q below ~4 kPa high enough and late enough, or the altitude ceiling; or the fixed time.
+    const fixedHandover = p.closedLoopStart !== undefined;
+    const height = inp.height ?? inp.altitude;
+    const handoverDue = fixedHandover ? inp.t >= p.closedLoopStart!
+      : (inp.q < 4000 && height > 25e3 && inp.t > 30) || height >= p.gravityTurnEnd;
     if (this.phase === 'kick') {
       // measured about the plumb line for the whole kick, n̂ and ĉ × n̂ (W-L, Task 3, "Then", item 3)
       const frame = leaned(1);
@@ -308,15 +314,18 @@ export class AscentGuidance {
       if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= p.kickAngle * DEG) {
         this.phase = 'gravityTurn';
         this.kickEnd = inp.t;
+      } else if (inp.requireDownrangeKick && handoverDue) {
+        // Six-DOF form: a kick whose end test is never met (a dispersed flight whose ground velocity does not turn
+        // the kick angle downrange, or a 0° kick drifting back-range) ends where the gravity turn would hand over
+        // (owner's decision of 2026-12-16, docs/DECISIONS.md); the hand-over below then passes in this update.
+        this.phase = 'gravityTurn';
+        this.kickEnd = inp.t;
       }
     }
     // Hand over to closed-loop steering once the angle-of-attack budget is wide
     // enough for the command to be followed (q below ~4 kPa), or at the
     // altitude ceiling as a fallback.
-    const fixedHandover = p.closedLoopStart !== undefined;
-    const height = inp.height ?? inp.altitude;
-    if (this.phase === 'gravityTurn' && (fixedHandover ? inp.t >= p.closedLoopStart!
-      : (inp.q < 4000 && height > 25e3 && inp.t > 30) || height >= p.gravityTurnEnd)) {
+    if (this.phase === 'gravityTurn' && handoverDue) {
       this.phase = 'closedLoop';
     }
 

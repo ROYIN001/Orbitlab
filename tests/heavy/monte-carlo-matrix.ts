@@ -10,7 +10,9 @@
  * the set was recorded: at most that many runs lost or short (a guard against getting worse, not a
  * claim that the losses are right; they are the known issues of the G05 record), and the runs that
  * reached their target orbit within bands around it. A named W-L miss also
- * checks the exact set of exceptions against the original limits.
+ * checks the exact set of exceptions against the original limits. A named miss of a 3σ band
+ * (`knownBandMiss`) holds the named runs on target, the set's 3σ over all its runs on target not
+ * inside the band, and its 3σ and bias without the named runs inside it.
  */
 import { expect, it } from 'vitest';
 import { vehicleById } from '../../src/data/vehicles';
@@ -20,6 +22,8 @@ import {
 } from '../../src/physics/monte-carlo';
 import type { MissionConfig, NavigationConfig } from '../../src/types';
 import { fleetCaseConfig, referenceCase } from './flex-matrix';
+
+export type BandQuantity = 'perigeeKm' | 'apogeeKm' | 'inclinationDeg';
 
 export interface MonteCarloCase {
   vehicle: string;
@@ -33,6 +37,8 @@ export interface MonteCarloCase {
   minOnTarget: number;
   /** Only for a measured miss of both count gates. Indices start at zero. */
   knownCountMiss?: { index: number; outcome: MonteCarloRun['outcome']; reason?: string }[];
+  /** Only for a measured miss of a 3σ band by named runs that are on target. Indices start at zero. */
+  knownBandMiss?: { index: number; quantity: BandQuantity }[];
   /** 3σ and bias bands the runs on target keep around the target, km and ° */
   bands: { perigeeKm: number; apogeeKm: number; inclinationDeg: number };
 }
@@ -97,9 +103,27 @@ export function monteCarloSet(c: MonteCarloCase): void {
       expect(law.lost, JSON.stringify(law.reasons)).toBeLessThanOrEqual(c.maxLost);
       expect(law.onTarget).toBeGreaterThanOrEqual(c.minOnTarget);
     }
-    expect(3 * pe.sigma).toBeLessThan(c.bands.perigeeKm);
-    expect(3 * ap.sigma).toBeLessThan(c.bands.apogeeKm);
-    expect(3 * inc.sigma).toBeLessThan(c.bands.inclinationDeg);
+    // The 3σ bands: over every run on target, or, for a quantity with named runs (`knownBandMiss`), the named runs on
+    // target, the set over all of them still outside its band (when it comes back inside, the entry has to go), and
+    // the set without the named runs inside it, 3σ and bias.
+    const onTargetRuns = runs.filter((r) => r.onTarget && r.final);
+    for (const q of ['perigeeKm', 'apogeeKm', 'inclinationDeg'] as const) {
+      const band = c.bands[q], all = q === 'perigeeKm' ? pe : q === 'apogeeKm' ? ap : inc;
+      const named = (c.knownBandMiss ?? []).filter((m) => m.quantity === q).map((m) => m.index);
+      if (named.length === 0) {
+        expect(3 * all.sigma, q).toBeLessThan(band);
+        continue;
+      }
+      for (const index of named) {
+        const r = runs[index];
+        expect(r?.index, `${q}: named run ${index}`).toBe(index);
+        expect(r.onTarget && !!r.final, `${q}: named run ${index} is on target`).toBe(true);
+      }
+      expect(3 * all.sigma, `${q}: 3σ over all runs on target (the named miss)`).not.toBeLessThan(band);
+      const rest = statsOf(onTargetRuns.filter((r) => !named.includes(r.index)).map((r) => r.final![q]), t[q]);
+      expect(3 * rest.sigma, `${q}: 3σ without runs ${named.join(', ')}`).toBeLessThan(band);
+      expect(Math.abs(rest.bias!), `${q}: bias without runs ${named.join(', ')}`).toBeLessThan(band);
+    }
     expect(Math.abs(pe.bias!)).toBeLessThan(c.bands.perigeeKm);
     expect(Math.abs(ap.bias!)).toBeLessThan(c.bands.apogeeKm);
     expect(Math.abs(inc.bias!)).toBeLessThan(c.bands.inclinationDeg);
