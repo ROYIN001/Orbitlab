@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 3B, OE-7: the owner's answers and a draft brief (Markdown only) | In PR; not merged | DECISIONS gains "Decided 2026-12-16, night". The draft brief records what is settled, proposes the tool and its engines, and lists five things owed before dispatch; the first is the reference environment, whose data archive this session's network could not fetch. No file under `src` or `tests` changes. | [S20-3B-OE7.md](plan/S20-3B-OE7.md) |
+| S20 3B, OE-7: the owner's answers and a draft brief (Markdown only) | Merged, waiting for publish (PR #328; Markdown only, so no CI run of the default suite is expected; repository hygiene 9 of 9 on `285dccc6`) | DECISIONS gains "Decided 2026-12-16, night". The draft brief records what is settled, proposes the tool and its engines, and lists five things owed before dispatch; the first is the reference environment, whose data archive this session's network could not fetch. No file under `src` or `tests` changes. | [S20-3B-OE7.md](plan/S20-3B-OE7.md) |
