@@ -44,6 +44,22 @@
  * moved to the shared physics base. The case keys, payloads, crosswind,
  * seed, duration and fingerprint algorithm are unchanged.
  *
+ * The relief ceiling (2026-12-16, PR #326; docs/development/reports/kick-
+ * recovery-cause.md §6.7, the table the owner signed) re-records 16 rows on
+ * 9e5c04f: below Mach 0.3 the load relief's limit is the trim torque's
+ * alone, and these flights, which met the aerodynamic table's 15° ceiling
+ * for up to a second just above 500 Pa in the crosswind (3 to 4 s on Saturn
+ * V), no longer turn their nose into the wind there. They were soyuz21a
+ * 'd82c61926d57bd3e', protonm '2bbf5f398281ecec', falcon9
+ * '9004c0003db903f6', falconheavy 'd9624564fcc7aa42', atlasv551
+ * '07721e4799f901a0', vulcan '516ca4265ae0f672', ariane64
+ * '06ea56554d98dae9', vegac '1a4a4a6c5442a319', h2a202 'ecd12f542b739e70',
+ * h3 '1d2baf0b61ad16f3', pslvxl '6310b10f6e33291e', electron
+ * '4a6a5a7654a6511d', starship '9d4ccfd91f957bb9', sputnik8k71ps
+ * '3635ec3a5f721d5f', vostok8k72k 'bdbe7070fb81055c', saturnv
+ * '33fe244660b3e5d9'. The other five (soyuz21b, angaraa5, longmarch2d,
+ * longmarch3be, longmarch5) never reached the ceiling and are unchanged.
+ *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -69,27 +85,27 @@ function sixDofMission(c: FleetCase): MissionConfig {
 }
 
 const FINGERPRINTS: Readonly<Record<string, string>> = {
-  soyuz21a: 'd82c61926d57bd3e',
+  soyuz21a: '2a0db5905416474f',
   soyuz21b: 'fce6db859f67d0f4',
-  protonm: '2bbf5f398281ecec',
+  protonm: '9f3ac746ab622482',
   angaraa5: 'e8f4b7f71d744e3d',
-  falcon9: '9004c0003db903f6',
-  falconheavy: 'd9624564fcc7aa42',
-  atlasv551: '07721e4799f901a0',
-  vulcan: '516ca4265ae0f672',
-  ariane64: '06ea56554d98dae9',
-  vegac: '1a4a4a6c5442a319',
+  falcon9: 'ebc5e557468c1fc9',
+  falconheavy: '400f0849034e0d32',
+  atlasv551: 'c53fdcaa270117d8',
+  vulcan: '4e9b47dd13f78d6c',
+  ariane64: '58d2f76de9c32909',
+  vegac: '79874cff8f75faef',
   longmarch2d: '2f580ff191d98778',
   longmarch3be: '443fe1785274d677',
-  h2a202: 'ecd12f542b739e70',
+  h2a202: 'afd6df56a14317b5',
   longmarch5: 'e86ff3876fcaa0ad',
-  h3: '1d2baf0b61ad16f3',
-  pslvxl: '6310b10f6e33291e',
-  electron: '4a6a5a7654a6511d',
-  starship: '9d4ccfd91f957bb9',
-  sputnik8k71ps: '3635ec3a5f721d5f',
-  vostok8k72k: 'bdbe7070fb81055c',
-  saturnv: '33fe244660b3e5d9',
+  h3: '1f9e4fc962e450ec',
+  pslvxl: '9d76ae10c4411db3',
+  electron: '7ed05446755a150b',
+  starship: '546836a7b9fc6814',
+  sputnik8k71ps: 'aadc7b02052f0f83',
+  vostok8k72k: '6ddbe09c129fe381',
+  saturnv: 'b8bc7a60cf795d8f',
 };
 
 describe('six-DOF fingerprints of the catalogue', () => {

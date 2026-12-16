@@ -109,10 +109,17 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  *
  * W-L (S20, PR #304) re-records all six hashes on 8669c5c after Launch
  * moved to the shared physics base. Both first-160-second Falcon 9 rows
- * agree, including the one with every flexible option explicitly off.
+ * agree, including the one with every flexible option explicitly off. *
+ * The relief ceiling (2026-12-16, PR #326; docs/development/reports/kick-
+ * recovery-cause.md §6.7, the table the owner signed) re-records Falcon 9's
+ * and Soyuz-2.1a's four hashes on 9e5c04f: below Mach 0.3 the load relief's
+ * limit is the trim torque's alone, and in this crosswind both met the 15°
+ * ceiling just above 500 Pa. They were '5c3b2e23a7d00d4b' /
+ * 'dfc51740215cffba' and '895af14454c78410' / 'd5af5a2c917ce308'. Angara-A5
+ * never reached the ceiling: unchanged.
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
-  falcon9: { first160s: '5c3b2e23a7d00d4b', mission: 'dfc51740215cffba' },
-  soyuz21a: { first160s: '895af14454c78410', mission: 'd5af5a2c917ce308' },
+  falcon9: { first160s: 'e08ff09503426e21', mission: 'd29edde0fd30e32d' },
+  soyuz21a: { first160s: '81e3e57a4b5fe1fb', mission: 'ff5e18a5b5c77360' },
   angaraa5: { first160s: '95b9add11dc17758', mission: '6c4cdfde42b9a7eb' },
 };

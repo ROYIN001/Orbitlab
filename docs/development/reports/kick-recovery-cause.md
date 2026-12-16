@@ -251,9 +251,9 @@ Falcon 9's IGM set of 40 was not flown.
 - **The size.** `precache code` 11,297.8 kB under its ceiling of 11,362.0 kB; no ceiling touched.
 - **CI on `9e5c04f`** ([49901886533](https://github.com/ROYIN001/Orbitlab/actions/runs/49901886533)): red in the four cases named beforehand as red by design (three goldens of `tests/rigid-flex-golden.test.ts`, one case of `tests/monte-carlo.test.ts`) and in one more, `tests/ascent.test.ts`, "Electron from Mahia with 200 kg to SSO reaches orbit". That one is a time limit, not an assertion: a point-mass search of 96 flights, which the package's code cannot reach, took 30.7 s against its 30 s on a unit shard that ran in 1,764 s where the other two shards ran in 912 s and 914 s and the shards of the run before took 912 s to 1,031 s; the same case took 11.3 s, 16.2 s and 16.2 s on those runs. It is watched on the next run.
 
-### 6.7 The pins that move, for the owner's signature
+### 6.7 The pins that move, signed by the owner
 
-Nothing below is re-recorded yet.
+The owner signed this table on 2026-12-16 ([DECISIONS](../../DECISIONS.md), "The relief ceiling: the table of moved pins, signed"), and the values below are recorded as proposed. After the re-record the fingerprint and golden files and the affected unit files were run here on the package's code: all pass.
 
 **(a) Recorded fingerprints of flights in the crosswind.** A fingerprint is a hash of the whole state every second; the last column says how far the flight itself moves by T+160 s (scratch tree, the rule on and off).
 
