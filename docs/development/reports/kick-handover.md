@@ -80,7 +80,7 @@ Draws 3, 27 and 39 end their kick by themselves after 3.0 to 3.8 times `kickDura
 - **E**: A5, and the gravity turn that follows holds the launch azimuth.
 - **B**: the kick ends on the velocity's total angle from the vertical (the point mass's test).
 
-Each cell: when the kick ends, then the orbit reached (the target is 500 × 500 km at 28.612°).
+Each cell: when the kick ends, then the orbit reached (the target is 500 × 500 km at 28.612°). The apsides in this table are the osculating elements at the mission's end; the set's own figures further down are the apsides of the next revolution in the flight's field, as `flyRun` reads them (run 11: 499.20 × 501.06 km).
 
 | Rule | Trial 11 with navigation, PEG | Draw 11 without navigation: standard, PEG, IGM | 0° kick, calm: standard, PEG | Nominal fleet kick ends moved |
 |---|---|---|---|---|
@@ -122,4 +122,39 @@ An exit while the ground velocity still points back-range and across the plane h
 ## 4. The owner's choice
 
 Put to the owner on 2026-12-16 with the figures above; the answers are in [DECISIONS](../../DECISIONS.md), "Decided 2026-12-16": rule C; the 0.01° band kept and run 11 recorded as a named miss of it; one heavy and fleet run; this session orchestrates the package and merges when the conditions hold.
+
+## 5. What was built
+
+**The rule** (`src/physics/guidance.ts`, `AscentGuidance.update`). The gravity turn's hand-over test is now one constant, `handoverDue`, formed before the kick: with no fixed hand-over `(q < 4000 && height > 25e3 && t > 30) || height >= gravityTurnEnd`, `height = inp.height ?? inp.altitude`; with one, `t >= closedLoopStart`. The gravity turn reads it where it read the same expression before. The kick has a second exit after its unchanged end test: in the six-DOF's form (`requireDownrangeKick`), when `handoverDue` is true, the kick ends and the hand-over passes in the same update, so the command's phase is `'closedLoop'`. The point mass's form has no such exit. `docs/PHYSICS.md` §5, item 2 says how the six-DOF kick ends.
+
+**The cases** (`tests/kick-backstop.test.ts`, 22):
+
+| Case | What it holds |
+|---|---|
+| KB1 | On the guidance alone, a six-DOF kick whose end test is never met (the velocity 4.6° back-range): still a kick in thick air at t = 12, 40, 100 s; the closed loop at q 3,999 Pa, 25,001 m, t 31 s; each of the three parts at its edge still a kick; the closed loop at `gravityTurnEnd` and a kick 1 m below; the height read is `height ?? altitude` in both parts; the exit does not wait for the kick's duration; a kick entered where the hand-over is already due ends in that update |
+| KB2 | A fixed hand-over: thin air does not end the kick, `closedLoopStart` does, at 140 s and at 5 s inside the kick's duration |
+| KB3 | The 0° kick: with a back-range part it stays a kick in thick air and ends at the hand-over; with none it ends on its duration as before |
+| KB4 | What must not move: the end test met first; the point mass's form (no exit at thin air or at the ceiling); the stuck kick's commands, six of them recorded on the base `1b24507`, bit for bit (three at 30 kPa, where the q·α limit holds the command, three at 5 kPa, where it does not and the kick's progress shows) |
+| KB5 | Two six-DOF flights, every guidance update recorded: trial 11 of the navigation set and the 0° kick in calm air. Each is still in its kick at T+60 s, leaves it for the closed loop between T+90 and T+120 s at the first update at which the hand-over is due, with the downrange angle below the kick angle; trial 11 then has `evt.guidanceEngaged` by T+150 s |
+
+**The navigation set's pin** (`tests/heavy/monte-carlo-falcon9-navigation.test.ts`, `tests/heavy/monte-carlo-matrix.ts`). Run 11's `knownCountMiss` entry is gone and the set is held to its original count gates again (none lost, none short, at least 19 on target). `knownBandMiss: [{ index: 11, quantity: 'inclinationDeg' }]` is new: the named run must be on target; the 3σ over all on-target runs must not be inside the band (so the entry has to go when the miss does); the 3σ and the bias without the named run must be inside it. Every other gate is as it was.
+
+## 6. The seats and the review
+
+| Seat | What it did |
+|---|---|
+| Reference author | The cases and the pin, before any code, from the task's text (`3b7221f`). On the unchanged code 7 of 18 cases failed (the rows that expect the closed loop, and both flights, still in their kick at T+200 s) and 11 passed |
+| Implementer | `src/physics/guidance.ts` and `docs/PHYSICS.md` (`bd8386b`): 18 of 18; a targeted run of 17 unit files, 185 of 185; typecheck clean; the bundle budget ok. Its deliberate break, the exit in the point mass's form too, failed KB4 (ii) alone |
+| Reviewer | Requirements met: the rule exactly, six-DOF only, the hand-over test once, no arithmetic reordered. One Important finding, in the cases: an implementation that takes the exit only after the kick's duration passed all 18 (its own break showed it). Four Minor: KB4 (iii) held the q·α limit's output and not the kick's command; the `height ?? altitude` row covered the thin-air part only; the records said five candidates where six are listed; the report did not say how its figures stand beside the task's |
+| Fix round | The author, without opening the implementation, added four cases (`2e2f750`): the exit inside the kick's duration at the ceiling and at a fixed hand-over, a kick entered where the hand-over is already due, the second `height ?? altitude` row, and three commands at 5 kPa recorded on a worktree of the base. The records were corrected (`d1e6bcb`) |
+| Re-reviewer | All five findings addressed; no breakage in the fix |
+
+## 7. The orchestrating session's gate
+
+- **The first reviewer's break against the new rows.** With the exit made to wait for the kick's duration, in an isolated copy at `2e2f750`: 3 of 22 cases fail (the three rows added for it). Undone.
+- **The must-not-move commands are the base's.** The test file run on a worktree of `1b24507`, the four KB4 cases alone: 4 of 4.
+- **The navigation set flown again on the real code** (`bd8386b`), all 20 runs: every run's outcome, on-target flag, final orbit, cut-off orbit and peak loads equal the scratch tree's of §3, number for number. Run 11: 499.20 × 501.06 km in the flight's field, 28.6558°, on target.
+- **The nominal fleet on the real code**: the 165 flights of §2 flown again to their kick's end. No kick end moved, in time or in state.
+- **The size.** `precache code` 11,341.2 kB before and after, under its ceiling of 11,362.0 kB; no ceiling touched.
+- **The files.** `src/physics/guidance.ts`, `docs/PHYSICS.md`, `tests/kick-backstop.test.ts`, the two files of the pin, this report, DECISIONS and the change fragment: all inside the task's list.
 
