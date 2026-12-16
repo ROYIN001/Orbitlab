@@ -63,7 +63,6 @@ import { AscentGuidance, type AscentPhase, type GuidanceInputs } from '../src/ph
 import { add, cross, dot, normalize, scale, v3, type Vec3 } from '../src/physics/vec3';
 import { enuFrame } from '../src/physics/orbital';
 import { Simulation } from '../src/physics/simulation';
-import type { FlightDispersion } from '../src/physics/dispersion';
 import { runMission } from '../src/physics/monte-carlo';
 import type { GuidanceParams, MissionConfig } from '../src/types';
 import { fleetCaseConfig, referenceCase } from './heavy/flex-matrix';
@@ -258,8 +257,8 @@ const STOP_S = 200;
  * Fly six-DOF as `flyRun` builds the simulation, recording every guidance update, to T+`until` s once the kick has
  * ended, or to T+200 s while it has not.
  */
-function flyKick(cfg: MissionConfig, until: number, dispersion?: FlightDispersion) {
-  const sim = new Simulation(cfg, { headless: true, equations: false, rigidOptions: { recordLoop: false }, ...(dispersion ? { dispersion } : {}) });
+function flyKick(cfg: MissionConfig, until: number) {
+  const sim = new Simulation(cfg, { headless: true, equations: false, rigidOptions: { recordLoop: false } });
   const params = sim.cfg.guidance, az = sim.plan.azimuthRotating;
   const updates: Update[] = [];
   const update = sim.guidance.update.bind(sim.guidance);
