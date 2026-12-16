@@ -242,6 +242,81 @@ The largest angles all come at 0.5 kPa, in the first step the relief is evaluate
 
 Falcon 9's IGM set of 40 was not flown.
 
+### 6.6 The orchestrating session's gate
+
+- **The two breaks that had passed, against the fix round's head**, in an isolated copy: `>` for `>=` in `ascentCeilingBinds` fails the edge case alone; 10° steps for 1° fail the narrow-peak case alone. Undone.
+- **The 40 Falcon 9 draws, standard law, flown again on the package's code** (`9c65f42`): every run's outcome, on-target flag, final orbit, kick end and peak loads equal the scratch tree's of §5.3, number for number; 40 of 40 on target.
+- **The headroom below Mach 0.3**: §6.4.
+- **The pinned heavy files flown here on the package's code** (`9e5c04f`): the five Monte Carlo sets, the crosswind fingerprints and the flex goldens; their results are the "with the rule" column of §6.7.
+- **The size.** `precache code` 11,297.8 kB under its ceiling of 11,362.0 kB; no ceiling touched.
+- **CI on `9e5c04f`** ([49901886533](https://github.com/ROYIN001/Orbitlab/actions/runs/49901886533)): red in the four cases named beforehand as red by design (three goldens of `tests/rigid-flex-golden.test.ts`, one case of `tests/monte-carlo.test.ts`) and in one more, `tests/ascent.test.ts`, "Electron from Mahia with 200 kg to SSO reaches orbit". That one is a time limit, not an assertion: a point-mass search of 96 flights, which the package's code cannot reach, took 30.7 s against its 30 s on a unit shard that ran in 1,764 s where the other two shards ran in 912 s and 914 s and the shards of the run before took 912 s to 1,031 s; the same case took 11.3 s, 16.2 s and 16.2 s on those runs. It is watched on the next run.
+
+### 6.7 The pins that move, for the owner's signature
+
+Nothing below is re-recorded yet.
+
+**(a) Recorded fingerprints of flights in the crosswind.** A fingerprint is a hash of the whole state every second; the last column says how far the flight itself moves by T+160 s (scratch tree, the rule on and off).
+
+`tests/heavy/sixdof-fingerprint.test.ts`, 16 of 21 rows:
+
+| Vehicle (`leo`, 50 %, crosswind) | Recorded | With the rule | Moved by T+160 s |
+|---|---|---|---|
+| falconheavy | `d9624564fcc7aa42` | `400f0849034e0d32` | 3,006.8 m, 39.979 m/s |
+| saturnv | `33fe244660b3e5d9` | `b8bc7a60cf795d8f` | 2,317.1 m, 33.359 m/s |
+| starship | `9d4ccfd91f957bb9` | `546836a7b9fc6814` | 1,143.1 m, 15.362 m/s |
+| sputnik8k71ps | `3635ec3a5f721d5f` | `aadc7b02052f0f83` | 1,089.6 m, 8.456 m/s |
+| vegac | `1a4a4a6c5442a319` | `79874cff8f75faef` | 518.4 m, 4.484 m/s |
+| vostok8k72k | `bdbe7070fb81055c` | `6ddbe09c129fe381` | 419.2 m, 3.767 m/s |
+| h2a202 | `ecd12f542b739e70` | `afd6df56a14317b5` | 416.7 m, 3.872 m/s |
+| h3 | `1d2baf0b61ad16f3` | `1f9e4fc962e450ec` | 407.8 m, 3.652 m/s |
+| pslvxl | `6310b10f6e33291e` | `9d76ae10c4411db3` | 402.3 m, 3.893 m/s |
+| electron | `4a6a5a7654a6511d` | `7ed05446755a150b` | 395.6 m, 3.660 m/s |
+| protonm | `2bbf5f398281ecec` | `9f3ac746ab622482` | 354.1 m, 2.821 m/s |
+| vulcan | `516ca4265ae0f672` | `4e9b47dd13f78d6c` | 235.7 m, 1.996 m/s |
+| ariane64 | `06ea56554d98dae9` | `58d2f76de9c32909` | 214.2 m, 2.161 m/s |
+| atlasv551 | `07721e4799f901a0` | `c53fdcaa270117d8` | 188.5 m, 1.843 m/s |
+| falcon9 | `9004c0003db903f6` | `ebc5e557468c1fc9` | 18.0 m, 0.193 m/s |
+| soyuz21a | `d82c61926d57bd3e` | `2a0db5905416474f` | 0.6 m, 0.004 m/s |
+
+Unchanged, the same to the last bit: longmarch2d, soyuz21b, angaraa5, longmarch3be, longmarch5.
+
+`tests/flex-golden-harness.ts` (`tests/rigid-flex-golden.test.ts` and `tests/heavy/flex-golden.test.ts`), 2 of 3 flights, each in both columns:
+
+| Flight | First 160 s: recorded | With the rule | Whole mission: recorded | With the rule |
+|---|---|---|---|---|
+| falcon9 | `5c3b2e23a7d00d4b` | `e08ff09503426e21` | `dfc51740215cffba` | `d29edde0fd30e32d` |
+| soyuz21a | `895af14454c78410` | `81e3e57a4b5fe1fb` | `d5af5a2c917ce308` | `ff5e18a5b5c77360` |
+
+angaraa5 is unchanged in both.
+
+**(b) The Monte Carlo sets' gates** (`tests/heavy/monte-carlo-*.test.ts`; what a set holds its flights to is what they did when it was recorded). The bands stay as they are.
+
+| Set | Recorded gates | The set on main (run 49830334513) | With the rule (flown here, `9e5c04f`) | Proposed gates |
+|---|---|---|---|---|
+| Falcon 9, PEG with navigation, 20 | `maxLost: 0`, `minOnTarget: 19`, `knownBandMiss` run 11 (inclination) | 20 in orbit, 19 on target, 0 lost; inclination 3σ 0.0280° | 20, 20, 0; inclination 28.6153° ± 0.0018° | `maxLost: 0`, `minOnTarget: 20`, no `knownBandMiss` |
+| Falcon 9, standard, 40 | `maxLost: 4`, `minOnTarget: 33` | 36, 33, 4 lost | 40, 40, 0; 28.6135° ± 0.0006° | `maxLost: 0`, `minOnTarget: 40` |
+| Falcon 9, PEG, 40 | `maxLost: 4`, `minOnTarget: 33` | 36, 33, 4 lost | 40, 40, 0; 28.6154° ± 0.0017° | `maxLost: 0`, `minOnTarget: 40` |
+| Falcon 9, IGM, 40 | `maxLost: 4`, `minOnTarget: 33` | 36, 33, 4 lost | 40, 40, 0; 28.6134° ± 0.0005° | `maxLost: 0`, `minOnTarget: 40` |
+| Soyuz-2.1b, standard, 30 | `maxLost: 6`, `minOnTarget: 24` | 26, 26, 4 lost | 29, 29, 1 lost (draw 20, `evt.aeroBreakup`); perigee 3σ 7.07 km, apogee 3σ 7.13 km, inclination 3σ 0.0170° | `maxLost: 1`, `minOnTarget: 29` |
+
+The navigation set's test fails today on the package's code, as it was written to: its named miss is gone.
+
+**(c) One assertion about physics**, `tests/monte-carlo.test.ts`, "flies the dispersed vehicle, its chambers 3 % up, through the dispersed air": a Falcon 9 with 3 % more thrust, air 20 % denser and 10 m/s more wind along the azimuth (18 m/s in all), compared with the nominal flight at T+40 s, `q` ratio above 1.1.
+
+| | Nominal | Dispersed, main | Dispersed, with the rule |
+|---|---|---|---|
+| Height at T+40 s, m | 4,265 | 3,267 | 4,555 |
+| Speed at T+40 s, m/s (inertial) | 511 | 184 | 512 |
+| Guidance at T+40 s | gravity turn | still in its kick | gravity turn |
+| `q` ratio at T+40 s | | 1.64 | 0.887 |
+| `q` ratio at T+20 s | | 1.68 | 1.201 |
+
+On main the dispersed flight is one of those the relief tips over: at T+40 s it is low, slow and still in its kick, and its dynamic pressure is high for that reason. With the rule it flies as the nominal one does, a little higher, where the air is thinner, and the ratio at T+40 s is below 1. Proposed: the case reads the ratio at T+20 s, where the two flights are within 100 m of each other in height and the ratio is the density's 1.2; the bound, above 1.1, stays.
+
+**(d) Already in the package's test commits:** KB5 (a) of `tests/kick-backstop.test.ts` is removed (trial 11 no longer reaches the hand-over); trial 11 is held by RC4 (a) of `tests/relief-ceiling.test.ts`.
+
+**Not known until the heavy and fleet run:** whether any other heavy or fleet file's expectation moves (the 42 fleet flights in wind, the flexible fleet, the delivered-orbit flights in wind, the explicit-guidance fleet, the lessons). A further moved pin goes back to the owner.
+
 ## Not checked
 
 - The candidates of §5 on any vehicle but Falcon 9 and the four Soyuz-2.1b draws; the PEG and IGM sets of 40; Soyuz-2.1b's whole set of 30; the heavy and fleet suites.
