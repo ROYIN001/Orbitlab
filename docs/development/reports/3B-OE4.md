@@ -362,3 +362,62 @@ that these successes alone did not catch.
    a wrapper around a failed import. The planner and OE-4 panel now
    share one lazy loader for the runner itself. The first retry fetched
    its body at a fresh URL and both the timing search and dialog recovered.
+
+### Results after the corrections
+
+The first Lifetime change passed the physical state as a fourth argument
+to `setOrbit`. The existing Thai satellite guard caught a second call
+using the position reserved for the satellite identity. The physical
+source now replaces the preset in the second argument. The Thai ID
+remains exclusive to the one Thai satellite call. No guard was changed.
+
+On `93f5a7bd`, 270 tests in 22 focused files and the three-language
+journey passed. The panel checks passed in all nine language and engine
+combinations. A separate Chromium probe confirmed 7,183,953.051 m in
+the actual Lifetime request and a disabled adoption button on an escape.
+A live failure injection rejected the mislabeled worker replay, continued
+the 9.323 kg craft with its exact carried mass and loaded the failed
+runner body on the first retry. The T-1 check on the initial application
+build matched all twelve original workers. An additional diagnostic
+compared 660 messages for 18 requests to the existing five Orbit tools
+in each browser. All canonical bytes agreed within each engine.
+
+The reviewed build passed all size checks with the original ceilings.
+Precache code was 11,297.5 kB, other chunks 2,357.7 kB and the shared
+worker entry 3.8 kB. The initial page referenced 48 files and 3,908.4 kB
+(+13.4 kB vs base). All 172 file checksums and 138 precache revisions
+verified. In a local service worker upgrade from the checked Pages
+artifact of `1b24507`, the old cache was replaced, the test storage key
+survived and a cold offline reload ran the three-apogee plan and the
+out-of-plane J2 search and debited the fuel. D-64 changed on the new
+coast checks to
+`942f40c5c5ee683e470f46cf959927ad25cb49675f69283f6351ab17b0f02524`.
+
+The reviewed build repeated the full T-1 run with the same mode,
+Chrome 153, the original inputs and the original 120 s limit. Both
+builds passed alone, both re-check streams and every other worker digest
+matched, and cancellation, failure to import and precache checks passed.
+All 213 files reached at startup by the original workers in this build
+were in the manifest.
+
+### HANDOVER-K2 rule 2
+
+The [first CI](https://github.com/ROYIN001/Orbitlab/actions/runs/49797668133)
+tested `78093f33` with four extra runs of the new journey on each
+browser job before its usual smoke shard. All 20 passed on the first
+attempt. The journey is unchanged since then. Commit `965fb232`
+restores the runner to the exact bytes on main.
+
+| Browser shard | Passed | Seconds per OE-4 run |
+| --- | ---: | --- |
+| [1](https://github.com/ROYIN001/Orbitlab/actions/runs/49797668133/job/153423653589) | 4 / 4 | 44.321, 41.345, 40.396, 41.288 |
+| [2](https://github.com/ROYIN001/Orbitlab/actions/runs/49797668133/job/153423653765) | 4 / 4 | 45.358, 45.002, 44.251, 44.191 |
+| [3](https://github.com/ROYIN001/Orbitlab/actions/runs/49797668133/job/153423653632) | 4 / 4 | 54.040, 50.692, 51.662, 51.913 |
+| [4](https://github.com/ROYIN001/Orbitlab/actions/runs/49797668133/job/153423653648) | 4 / 4 | 32.823, 32.496, 32.169, 32.338 |
+| [5](https://github.com/ROYIN001/Orbitlab/actions/runs/49797668133/job/153423653737) | 4 / 4 | 58.490, 57.957, 58.070, 56.531 |
+
+That run's source tree matched the PR head, with 11,661 / 11,661
+unit assertions in 447 files and 29 / 29 browser smoke journeys.
+The 20 additional runs are separate from that union. The final
+release needs its own CI evidence, independent re-review and the
+owner-authorized combined Heavy and Fleet run on the reviewed code.
