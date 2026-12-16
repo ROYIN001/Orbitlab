@@ -1179,7 +1179,7 @@ See the [brief](development/plan/S20-3B-OE6.md) and
 
 ## Decided 2026-12-16 (the six-DOF kick's exit, after W-L's trial 11; chat)
 
-Put to the owner as one form of four questions, with the figures of the [package report](development/reports/kick-handover.md) (the reproduction of trial 11 and of the 0° kick, five candidate rules flown on a scratch tree, the kick's length on 165 nominal six-DOF fleet flights and on 60 dispersed Falcon 9 ascents, and the navigation set's 20 runs under the first candidate). The session that asked is a new one (`session_01TKnZLMFV5SzERcDgo7Nj6S`, branch `claude/sharp-albattani-ihcv07`).
+Put to the owner as one form of four questions, with the figures of the [package report](development/reports/kick-handover.md) (the reproduction of trial 11 and of the 0° kick, six candidate rules flown on a scratch tree, the kick's length on 165 nominal six-DOF fleet flights and on 60 dispersed Falcon 9 ascents, and the navigation set's 20 runs under the first candidate). The session that asked is a new one (`session_01TKnZLMFV5SzERcDgo7Nj6S`, branch `claude/sharp-albattani-ihcv07`).
 
 | Question | Owner's answer | Application |
 |---|---|---|

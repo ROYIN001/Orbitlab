@@ -1,6 +1,6 @@
 # The six-DOF kick's exit: the kick ends, at the latest, where the gravity turn hands over
 
-A six-DOF flight whose ground velocity never turned the kick angle downrange stayed in its pitch-over kick until its propellant was gone. The kick now also ends, at the latest, at the first guidance update at which the gravity turn's own hand-over to the closed loop is due. The rule is the owner's choice of 2026-12-16 among five candidates measured here ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-16"). The work was run as one package under the rules of [HANDOVER-S20](../HANDOVER-S20.md) §4 and §7: the cases by a separate author before the code, an implementer, an independent reviewer, the orchestrating session's own gate.
+A six-DOF flight whose ground velocity never turned the kick angle downrange stayed in its pitch-over kick until its propellant was gone. The kick now also ends, at the latest, at the first guidance update at which the gravity turn's own hand-over to the closed loop is due. The rule is the owner's choice of 2026-12-16 among six candidates measured here ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-16"). The work was run as one package under the rules of [HANDOVER-S20](../HANDOVER-S20.md) §4 and §7: the cases by a separate author before the code, an implementer, an independent reviewer, the orchestrating session's own gate.
 
 Every figure below was measured on this session's machine (Node 22, four cores) on main at `1b24507` unless a line says otherwise. The flights of the candidates were flown on a scratch tree: main with the switch of the appendix in `src/physics/guidance.ts`.
 
@@ -23,6 +23,8 @@ The six-DOF end test of the kick (`AscentGuidance.update`, the `'kick'` phase, `
 | 561 | 1,548.36 | 2.94 | 0.96 |
 
 The angle peaks at 3.26° and the kick needs 3.5°.
+
+The task that opened this work was written from a flight on the commits of pull request #304 before it merged (2026-12-13): the same loss, with an apogee of about 12,885 km and the phase read from T+16 s, its first sample. The figures here are those of main at `1b24507`, where the kick begins at T+9.0 s.
 
 **The 0° kick.** The same mission with no dispersion, `kickAngle` 0, six-DOF, calm air: `'kick'` from T+8.9 s, `evt.outOfPropellant` at T+558.4 s, under the standard law and under PEG. On an eastward azimuth the ground velocity of a vertical rise drifts back-range, so the angle is negative and the test `angle ≥ 0` is never met. In the 8 m/s crosswind of the reference scenario the wind carries the vehicle downrange, the same kick ends when its 8 s are up (T+16.9 s) and the flight reaches its target.
 
