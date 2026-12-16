@@ -22,8 +22,14 @@
  *        Still `'kick'` in thick air (q 30,000 Pa, height 10 km) at t = 12, 40, 100 s; `'closedLoop'` at q 3,999,
  *        height 25,001 m, t 31 s; each part of that test at its edge still `'kick'`; `'closedLoop'` at height =
  *        `gravityTurnEnd` (q 30,000, t 20), `'kick'` 1 m below; the two `'closedLoop'` rows again with `altitude`
- *        carrying the height; `height` 10 km with `altitude` 30 km (q 3,999, t 31) still `'kick'`.
+ *        carrying the height; `height` 10 km with `altitude` 30 km (q 3,999, t 31) still `'kick'`, and `height` 60 km
+ *        with `altitude` 65 km (q 30,000, t 20) still `'kick'`. The exit does not wait for the kick's duration ("whatever
+ *        that test says" includes its duration part): `'closedLoop'` at `gravityTurnEnd` (q 30,000) at t 6; a kick
+ *        entered at an update where the hand-over is already due (a fresh guidance's first update, above the pitch-over
+ *        height, at the thin-air row) begins and ends there, `'closedLoop'`, and in the point mass's form (the air
+ *        velocity along the vertical) that update is `'kick'`.
  *   KB2  A fixed hand-over (`closedLoopStart` 140 s): the thin-air row still `'kick'`; t 139.99 `'kick'`; t 140
+ *        `'closedLoop'`. Inside the kick's duration (`closedLoopStart` 5 s, thick air): t 4.99 `'kick'`; t 5
  *        `'closedLoop'`.
  *   KB3  The 0° kick: with a back-range part (100, −0.5, 0) still `'kick'` at t 12 and 100 in thick air and
  *        `'closedLoop'` at the thin-air row; with none (100, 0, 0) or a downrange part (100, 0.5, 0) `'gravityTurn'`
@@ -32,7 +38,10 @@
  *        `'kick'` at t 11.99; (ii) the point mass's form (`requireDownrangeKick` absent, the air velocity along the
  *        vertical): still `'kick'` at the thin-air row and at `gravityTurnEnd`; (iii) KB1's stuck kick in thick air,
  *        one guidance driven through t = 0, 6, 12 and 100 s, the commands at 6 (the kick half made), 12 and 100 s:
- *        `dir`, `pitchDeg` and `throttle` as the base `1b24507` returns them, bit for bit.
+ *        `dir`, `pitchDeg` and `throttle` as the base `1b24507` returns them, bit for bit; and, where the q·α placard
+ *        does not bind (q 5,000 Pa, height 10 km: the budget 2,100 / 5,000 rad, 24°), the same stuck kick at t = 3, 6
+ *        and 12 s, recorded from the base the same way, the three `dir` different from one another (the kick's
+ *        progress shows).
  *   KB5  The two flights (six-DOF, flown step by step as `flyRun` of src/physics/monte-carlo.ts builds the
  *        simulation), each guidance update's inputs and phase recorded: (a) trial 11 of the navigation set
  *        (tests/heavy/monte-carlo-matrix.ts's mission, `drawDispersion(spec, DEFAULT_DISPERSIONS, 1, 11)`, PEG,
@@ -118,6 +127,14 @@ describe('kick hand-over, KB1: the hand-over ends a six-DOF kick whose end test 
     expect.soft(phaseAt({ q: 3999, height: undefined, altitude: 25001, t: 31 }), 'thin air, altitude only').toBe('closedLoop');
     expect.soft(phaseAt({ q: 30000, height: undefined, altitude: GT_END, t: 20 }), 'gravityTurnEnd, altitude only').toBe('closedLoop');
     expect.soft(phaseAt({ q: 3999, height: 10e3, altitude: 30e3, t: 31 }), 'height 10 km, altitude 30 km').toBe('kick');
+    expect.soft(phaseAt({ q: 30000, height: 60e3, altitude: GT_END, t: 20 }), 'height 60 km, altitude 65 km').toBe('kick');
+  });
+  it('the exit does not wait for the kick\'s duration: the closed loop at gravityTurnEnd (q 30,000) at t 6', () => {
+    expect.soft(phaseAt(at(30000, GT_END, 6))).toBe('closedLoop');
+  });
+  it('a kick entered where the hand-over is already due begins and ends in that update; the point mass\'s stays a kick', () => {
+    expect.soft(guidance().update(input({ ...vel(BACK), ...THIN })).phase, 'six-DOF').toBe('closedLoop');
+    expect.soft(guidance().update(input({ ...vel(v3(100, 0, 0), true), ...THIN })).phase, 'point mass').toBe('kick');
   });
 });
 
@@ -127,6 +144,11 @@ describe('kick hand-over, KB2: a fixed hand-over (closedLoopStart 140 s)', () =>
     expect.soft(phaseAt(THIN, vel(BACK), fixed), 'thin air').toBe('kick');
     expect.soft(phaseAt(THICK(139.99), vel(BACK), fixed), 't 139.99').toBe('kick');
     expect.soft(phaseAt(THICK(140), vel(BACK), fixed), 't 140').toBe('closedLoop');
+  });
+  it('inside the kick\'s duration (closedLoopStart 5 s): t 4.99 a kick; t 5 the closed loop', () => {
+    const fixed = { closedLoopStart: 5 };
+    expect.soft(phaseAt(THICK(4.99), vel(BACK), fixed), 't 4.99').toBe('kick');
+    expect.soft(phaseAt(THICK(5), vel(BACK), fixed), 't 5').toBe('closedLoop');
   });
 });
 
@@ -157,6 +179,17 @@ const STUCK_RECORDED: { dir: [number, number, number]; pitchDeg: number; throttl
   { dir: [0.9999516860794929, -0.009829827403344637, 2.0038901049135084e-18], pitchDeg: 89.43678330601512, throttle: 1 },
 ];
 
+/**
+ * KB4 (iii), where the placard does not bind: the same stuck kick at q 5,000 Pa, height 10 km (the budget 2,100 / 5,000
+ * rad, 24°, wider than the kick and the back-range air velocity together), t = 3, 6 and 12 s, as `1b24507` returns it
+ * (recorded there by running this case).
+ */
+const STUCK_FREE_RECORDED: { dir: [number, number, number]; pitchDeg: number; throttle: number }[] = [
+  { dir: [0.9998476951563914, 0.017452406437283515, 1.0686516840418957e-18], pitchDeg: 89.0000000000001, throttle: 1 },
+  { dir: [0.9993908270190959, 0.034899496702500976, 2.136977846428571e-18], pitchDeg: 88.00000000000006, throttle: 1 },
+  { dir: [0.9975640502598243, 0.06975647374412532, 4.2713521145274716e-18], pitchDeg: 85.99999999999996, throttle: 1 },
+];
+
 describe('kick hand-over, KB4: what must not move', () => {
   it('(i) the end test met first: a kick at t 11.99, the gravity turn at t 12', () => {
     const g = guidance(), ahead = vel(v3(100, 8, 0));
@@ -180,6 +213,23 @@ describe('kick hand-over, KB4: what must not move', () => {
       expect.soft(c.dir.z, `instant ${j} dir.z`).toBe(STUCK_RECORDED[j].dir[2]);
       expect.soft(c.pitchDeg, `instant ${j} pitchDeg`).toBe(STUCK_RECORDED[j].pitchDeg);
       expect.soft(c.throttle, `instant ${j} throttle`).toBe(STUCK_RECORDED[j].throttle);
+    });
+  });
+  it('(iii) the stuck kick\'s command where the placard does not bind (q 5,000 Pa) is the base\'s, bit for bit', () => {
+    const g = guidance();
+    g.update(input(vel(BACK)));
+    const got = [3, 6, 12].map((t) => g.update(input({ ...vel(BACK), ...at(5000, 10e3, t) })));
+    // the kick's progress shows: no two of the three commands alike
+    for (const [a, b] of [[0, 1], [1, 2], [0, 2]]) {
+      expect([got[a].dir.x, got[a].dir.y, got[a].dir.z], `instants ${a} and ${b} differ`).not.toEqual([got[b].dir.x, got[b].dir.y, got[b].dir.z]);
+    }
+    got.forEach((c, j) => {
+      expect(c.phase, `instant ${j}`).toBe('kick');
+      expect.soft(c.dir.x, `instant ${j} dir.x`).toBe(STUCK_FREE_RECORDED[j].dir[0]);
+      expect.soft(c.dir.y, `instant ${j} dir.y`).toBe(STUCK_FREE_RECORDED[j].dir[1]);
+      expect.soft(c.dir.z, `instant ${j} dir.z`).toBe(STUCK_FREE_RECORDED[j].dir[2]);
+      expect.soft(c.pitchDeg, `instant ${j} pitchDeg`).toBe(STUCK_FREE_RECORDED[j].pitchDeg);
+      expect.soft(c.throttle, `instant ${j} throttle`).toBe(STUCK_FREE_RECORDED[j].throttle);
     });
   });
 });
