@@ -51,7 +51,9 @@ secular J2 drift, a repeat-ground-track design tool at the Engineer level and a 
 seven-step tour at Watch. Its maneuver planner (O02) makes Hohmann and bi-elliptic transfers,
 plane changes, GTO→GEO in one or several apogee burns, phasing, deorbit burns, Edelbaum's
 low-thrust spiral and the user's own burns. At the Engineer level it adds a Lambert rendezvous
-chosen on a porkchop plot. Every plan is drawn and flown. With a spacecraft (the one a flight
+chosen on a porkchop plot, an optional target plane and an opt-in comparison
+with finite burns. With J2 on, the rendezvous and plot correct for the drift
+used by the playground. With a spacecraft (the one a flight
 handed on, or one described by hand) each plan is budgeted against its tanks (O03): the
 propellant and the engine time of each burn, and how far short a plan is when they run dry. The
 lifetime analysis can be run on any orbit in the playground. **What satellites do** (O04) has three
@@ -568,10 +570,17 @@ end at a gate; PROGRESS's register holds each package's state.
   assume small separations. CW assumes a circular orbit. The experiment
   omits perturbations and thrust and rejects a second orbit whose perigee
   falls below 120 km.
-- The maneuver planner's burns are impulsive: no finite-burn or gravity losses. A burn longer
-  than a tenth of an orbit is flagged as such. Edelbaum's spiral assumes near-circular orbits
-  and a constant acceleration, and its propellant is budgeted as one burn of its Δv. A
-  rendezvous target is always in the chaser's plane.
+- The maneuver planner defaults to impulses and flags burns longer than a
+  tenth of an orbit. [Finite burns](development/reports/3B-OE4.md) models
+  centred, constant-thrust arcs with gravity alone, at most seven days
+  from ignition through cutoff and at least 100 km radial height. It
+  targets rendezvous at cutoff and circularization over multiple apogees.
+  Other discrete maneuvers replay their commands and show the orbit reached.
+  A cutoff on an open orbit can be inspected but cannot be adopted.
+  Lifetime converts a retained physical cutoff to mean elements at entry.
+  The local correction can fail. The timing grid uses impulses. It does
+  not search finite-burn costs. Edelbaum's separate spiral assumes
+  near-circular orbits and constant acceleration.
 - The applications' Thai satellites fly their catalogue orbit (as of 2026-09-26), not where they
   are today; **Real satellites** (R02) shows where they are from its catalogue's element sets,
   as fresh as the deploy's last refresh (R02 above; on Pages 45659701069, those of 2026-09-26).

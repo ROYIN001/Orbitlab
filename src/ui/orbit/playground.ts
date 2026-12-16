@@ -25,7 +25,7 @@ import type { EarthTextures } from '../../render/scene';
 import { OrbitView } from '../../render/orbit-view';
 import { route, type AppLevel, type AppRoute } from '../app-mode';
 import { SECTION_PLANS, BUILT_ITEMS } from '../section-plan';
-import { hitsEarth, nodeLocalTimeAtFrame, orbitFacts, orbitFromState, stateAt, type Orbit, type OrbitState } from '../../orbit/kepler';
+import { hitsEarth, isBound, nodeLocalTimeAtFrame, orbitFacts, orbitFromState, stateAt, type Orbit, type OrbitState } from '../../orbit/kepler';
 import { footprintAngle } from '../../orbit/applications';
 import { PLAYGROUND_PRESET_IDS, presetOrbit } from '../../orbit/presets';
 import { TOUR, type TourView } from '../../orbit/tour';
@@ -34,12 +34,15 @@ import {
   PG_DEFAULT_PRESET, PG_DEFAULT_WARP, PG_LIMITS, PG_WARPS, REPEAT_LIMITS, appsOnOrbit, flownAt, handoffEntry, entryStateAfter, handoffOrbit, heldFromHandoff, lifetimeHandoffWithPlan, linearScale,
   logScale, orbitPath, playgroundLifetimeCraft, repeatCount, repeatGroundTrack, eoRepeatRevs, thaiInSky, tourSetup, withApsis, type HeldHandoff, type SliderScale,
 } from '../../orbit/playground-model';
-import { isPlan, porkchop, stateOnPlan, type Plan, type PlanError } from '../../orbit/maneuvers';
+import { isPlan, porkchop, stateOnPlan, usesVerifiedGrid, type Plan, type PlanError } from '../../orbit/maneuvers';
+import { loadPlannerJobs } from './oe4/runner';
 import {
   defaultSettings, makePlan, porkchopAxes, porkchopMinimum, rendezvousTarget, type ManeuverSettings, type PlannerKind,
 } from '../../orbit/maneuver-setup';
 import type { OrbitGhost, OrbitMarker } from '../../render/orbit-view';
-import { maneuverControls, planTable, type CraftSource, type ManeuverPanelHost } from './maneuver-panel';
+import { kindName, maneuverControls, planTable, type CraftSource, type ManeuverPanelHost } from './maneuver-panel';
+import { openFinite } from './maneuver-dialog';
+import { plannerWords, slot } from './oe4/title';
 import {
   adoptBlock, budgetFor, craftAfter, craftFromHandoff, craftProblem, defaultCraft, reachedState, type Budget, type Craft,
 } from '../../orbit/budget';
@@ -91,6 +94,7 @@ const CUSTOM = 'custom', HANDOFF = 'handoff';
 
 const angle = { min: 0, max: 2 * Math.PI };
 const incl = { min: 0, max: Math.PI };
+const plannerWord = (key: keyof typeof plannerWords) => plannerWords[key][slot[getLang()]];
 
 export class OrbitPlayground {
   private level: AppLevel = 'explore';
@@ -100,11 +104,11 @@ export class OrbitPlayground {
   private orbit: Orbit = presetOrbit(PG_DEFAULT_PRESET, this.jd0);
   private presetId: string = PG_DEFAULT_PRESET;
   /**
-   * PA-P, Task 3: the state the orbit came in as when that state is a physical (osculating) one: a flight's end state
-   * or a real satellite's SGP4 point, m and m/s, at the Julian date it came in. Null for every other way in (preset,
-   * typed fields, the repeat tool, a design, a Thai satellite, the tour), for an edit of the elements and for an
-   * adopted manoeuvre plan: then the orbit's elements are the mean ones. Read only by `openLifetime`; nothing the
-   * playground draws or prints reads it.
+   * PA-P, Task 3. Lifetime needs the physical state at entry for a flight,
+   * a satellite's SGP4 point or an adopted finite burn (m, m/s and Julian
+   * date). Presets, edits, the repeat tool, designs, Thai satellites, the
+   * tour and adopted impulsive plans supply mean elements and clear it.
+   * Only openLifetime reads this field.
    */
   private entryState: { r: Vec3; v: Vec3; jd: number } | null = null;
   private j2 = false;
@@ -134,6 +138,12 @@ export class OrbitPlayground {
   private porkchopData: PorkchopData | null = null;
   private porkchopKey = '';
   private readonly porkchopView: PorkchopView;
+  private gridJob: AbortController | null = null;
+  private gridState: 'busy' | 'stopped' | 'failed' | null = null;
+  private searchBest = false;
+  private readonly searchNote = el('div','pg-search');
+  private finiteDialog: HTMLDialogElement | null = null;
+  private receipt: Craft | null = null;
   /** O03: whose tanks the plans are budgeted against: none, the flight's spacecraft's, or one set by hand */
   private craftSource: CraftSource = 'none';
   private ownCraft: Craft = defaultCraft();
@@ -227,6 +237,7 @@ export class OrbitPlayground {
 
   /** Show the playground at a level, and run its clock. */
   show(level: AppLevel): void {
+    if (level !== 'engineer') this.finiteDialog?.close();
     if (level !== 'engineer') this.sky.closeTool();
     const entering = !this.visible || level !== this.level;
     if (level === 'watch' && (entering || this.level !== 'watch')) this.applyTourStep();
@@ -247,6 +258,8 @@ export class OrbitPlayground {
 
   /** Off screen: the clock stops, nothing is drawn. */
   hide(): void {
+    this.finiteDialog?.close();
+    this.stopSearch();
     this.sky.closeTool();
     this.visible = false;
     if (this.raf) cancelAnimationFrame(this.raf);
@@ -254,6 +267,8 @@ export class OrbitPlayground {
   }
 
   applyLanguage(): void {
+    this.finiteDialog?.close();
+    this.showSearchStatus();
     this.sky.closeTool();
     this.render();
   }
@@ -269,6 +284,7 @@ export class OrbitPlayground {
   private setMode(mode: PgMode): void {
     if (mode === this.mode) return;
     if (mode === 'orbit') { this.leaveSky(); this.render(); this.resize(); return; }
+    this.stopSearch();
     this.mode = 'sky';
     this.orbitWarp = this.warp;
     // real time, from now the first time
@@ -398,12 +414,13 @@ export class OrbitPlayground {
   // ─── the model ────────────────────────────────────────────────────────────
 
   /** M-ORBIT-002: `thaiId` names the Thai satellite only when `next` is the orbit made from it. */
-  private setOrbit(next: Orbit, presetId: string = CUSTOM, thaiId: string | null = null): void {
+  private setOrbit(next: Orbit, source: string | { cutoff: Pick<OrbitState,'r'|'v'> } = CUSTOM, thaiId: string | null = null): void {
     this.orbit = next;
-    // every way in through here (an edit, a preset, the repeat tool, a Thai satellite, an adopted plan) makes the elements the mean ones
-    this.entryState = entryStateAfter('edit', null);
+    // Lifetime converts a physical Cowell cutoff to mean elements once.
+    // Presets, edits and adopted impulsive plans already supply mean elements.
+    this.entryState = typeof source === 'string' ? entryStateAfter('edit', null) : { ...source.cutoff, jd:next.jd0 };
     this.apps = appsOnOrbit(this.apps, thaiId);
-    this.presetId = presetId;
+    this.presetId = typeof source === 'string' ? source : CUSTOM;
     this.replan();
     this.syncFields();
     this.renderFacts();
@@ -452,6 +469,7 @@ export class OrbitPlayground {
   /** Into the real satellites, now, for a tour step or a case lesson: the playground's own drawing put aside. */
   private enterSkyNow(): void {
     if (this.mode !== 'sky') {
+      this.stopSearch();
       this.mode = 'sky';
       this.orbitWarp = this.warp;
       this.orbitView?.setGhosts([]);
@@ -665,19 +683,94 @@ export class OrbitPlayground {
   }
 
   /** Plan again from the settings, the start orbit and the plan's start time. */
-  private replan(): void {
-    if (!this.maneuver) {
+  private replan(best = false): void {
+    this.gridJob?.abort();
+    this.gridJob = null;
+    this.gridState = null;
+    this.receipt = null;
+    const m = this.maneuver;
+    this.target = m?.kind === 'rendezvous' ? rendezvousTarget(m,this.orbit) : null;
+    if (m && this.target && usesVerifiedGrid(this.orbit,this.target,this.j2)) {
       this.plan = null;
-      this.target = null;
+      this.searchBest = best;
+      this.gridState = 'busy';
+      const key = this.gridKey();
+      if (key !== this.porkchopKey) this.porkchopData = null;
+      void this.planRendezvous(m,this.target,key);
     } else {
-      this.plan = makePlan(this.maneuver, this.orbit, this.planStart, this.j2);
-      this.target = this.maneuver.kind === 'rendezvous' ? rendezvousTarget(this.maneuver, this.orbit) : null;
+      this.plan = m ? makePlan(m,this.orbit,this.planStart,this.j2) : null;
+      if (this.view !== 'porkchop') this.porkchopData = null;
     }
+    this.syncPlan();
+  }
+
+  private syncPlan(): void {
     this.shownSegment = this.flownAt(this.time).index;
     this.syncGhosts();
-    // the plot is some thousands of Lambert solutions: worked out again only while it is on screen
     if (this.view === 'porkchop') this.refreshPorkchop();
-    else this.porkchopData = null;
+    this.showSearchStatus();
+  }
+
+  private gridKey() {
+    return JSON.stringify([this.orbit,this.target,this.planStart,this.j2]);
+  }
+
+  private stopSearch(): void {
+    if (!this.gridJob) return;
+    this.gridJob.abort();
+    this.gridJob = null;
+    this.gridState = 'stopped';
+    this.showSearchStatus();
+  }
+
+  private showSearchStatus(): void {
+    const box = this.searchNote;
+    box.replaceChildren();
+    if (this.target && usesVerifiedGrid(this.orbit,this.target,this.j2)) {
+      box.append(el('p','pg-tool-lead',plannerWord(this.j2 ? 'j2note' : 'gridNote')));
+      if (this.gridState) {
+        const status = el('p','pg-note',plannerWord(this.gridState));
+        status.setAttribute('role','status');
+        box.append(status,this.gridJob
+          ? button('watch-btn pg-stop-search',plannerWord('cancel'),() => this.stopSearch())
+          : button('watch-btn pg-retry-search',plannerWord('retry'),() => {
+            this.replan(this.searchBest);
+            this.renderFacts();
+          }));
+      }
+    }
+    if (this.view === 'porkchop') this.renderViewHint();
+  }
+
+  private async planRendezvous(m: ManeuverSettings, target: Orbit, key: string) {
+    const job = this.gridJob = new AbortController();
+    const best = this.searchBest;
+    try {
+      const { runOrbitTool } = await loadPlannerJobs();
+      if (this.gridJob !== job) return;
+      const r = await runOrbitTool({
+        kind:'rendezvous', chaser:this.orbit, target, j2:this.j2, start:this.planStart,
+        dep:m.dep, tof:m.tof, search:best ? 'best' : this.porkchopData ? 'point' : 'grid',
+      },job.signal,x => {
+        const label = this.searchNote.querySelector('[role=status]');
+        if (job === this.gridJob && label) label.textContent = plannerWord('busy')+' '+Math.round(x*100)+'%';
+      });
+      if (this.gridJob !== job) return;
+      if (r.grid) {
+        this.porkchopKey = key;
+        this.porkchopData = { ...porkchopAxes(this.orbit,target), grid:r.grid, chosen:null };
+      }
+      this.plan = r.plan;
+      this.gridState = null;
+      if (best) this.maneuver = { ...m, dep:r.dep, tof:r.tof };
+    } catch {
+      if (this.gridJob !== job) return;
+      this.gridState = 'failed';
+    }
+    this.gridJob = null;
+    this.syncPlan();
+    if (best && this.plan) this.renderControls();
+    this.renderFacts();
   }
 
   /** The plan's other orbits and its burns, in the 3-D view. */
@@ -714,14 +807,20 @@ export class OrbitPlayground {
       this.porkchopView.set(null);
       return;
     }
-    const key = JSON.stringify([this.orbit, this.target, this.planStart, this.j2]);
+    const key = this.gridKey();
     if (key !== this.porkchopKey || !this.porkchopData) {
+      if (usesVerifiedGrid(this.orbit,this.target,this.j2)) {
+        this.porkchopView.set(null);
+        return;
+      }
       const { deps, tofs } = porkchopAxes(this.orbit, this.target);
       const grid = porkchop(this.orbit, this.target, deps.map((d) => this.planStart + d), tofs, this.j2);
       this.porkchopData = { deps, tofs, grid, chosen: null };
       this.porkchopKey = key;
     }
-    this.porkchopData = { ...this.porkchopData, chosen: { dep: m.dep, tof: m.tof } };
+    const verified = usesVerifiedGrid(this.orbit,this.target,this.j2);
+    this.porkchopData = { ...this.porkchopData, verified,
+      chosen: verified && !this.activePlan ? null : { dep: m.dep, tof: m.tof } };
     this.porkchopView.set(this.porkchopData);
   }
 
@@ -734,8 +833,55 @@ export class OrbitPlayground {
     this.renderFacts();
   }
 
+  /** Loading the experiment has no effect on the plan or tanks. Commit
+   * only the validated cutoff the user chose from this snapshot. */
+  private inspectBurns(): void {
+    if (this.finiteDialog?.open) return;
+    const orbit = this.orbit, plan = this.activePlan, source = this.craftSource;
+    const craft = this.craft ?? this.ownCraft, j2 = this.j2;
+    const dialog = openFinite({
+      epoch: orbit.jd0, planStart:this.planStart, selected: !!this.maneuver, plan, target:this.target ?? undefined,
+      planName: this.maneuver ? kindName(this.maneuver.kind) : '',
+      craft, locked:source === 'launch', j2,
+      apply: (flight, engine, model, current) => {
+        if (!isBound(flight.final) || !dialog.open || this.finiteDialog !== dialog || this.orbit !== orbit ||
+            !this.visible || this.mode !== 'orbit' || this.level !== 'engineer') return false;
+        if (current && (!plan || plan !== this.activePlan || this.craftSource !== source ||
+            (this.craft ?? this.ownCraft) !== craft || this.j2 !== j2 || model !== j2)) return false;
+        const fromFlight = current && source === 'launch';
+        const budget = budgetFor(flight,fromFlight ? craft : engine);
+        if (!budget.enough) return false;
+        const after = craftAfter(budget);
+        if (fromFlight) this.launchCraft = after;
+        else { this.craftSource = 'own'; this.ownCraft = after; }
+        this.maneuver = null;
+        this.time = this.planStart = 0;
+        this.playing = false;
+        this.j2 = model;
+        this.skyLabel = null;
+        if (this.view === 'porkchop' || this.view === 'cannon') this.view = '3d';
+        this.jd0 = flight.final.jd0;
+        this.setOrbit(flight.final,{ cutoff:flight.end });
+        this.receipt = after;
+        this.orbitView?.setOrbit(this.orbit,true);
+        this.render();
+        return true;
+      },
+    });
+    this.finiteDialog = dialog;
+    dialog.addEventListener('close', () => {
+      if (this.finiteDialog !== dialog) return;
+      this.finiteDialog = null;
+      if (this.visible && this.orbit !== orbit) this.controls.querySelector<HTMLButtonElement>('.pg-finite')?.focus();
+    }, { once:true });
+  }
+
   private readonly maneuverHost: ManeuverPanelHost = {
     level: () => this.level,
+    openFinite: () => this.inspectBurns(),
+    receipt: () => this.receipt ? `${plannerWord('mass')} ${num(this.receipt.mass,3)} kg · ${plannerWord('reserve')} ${num(this.receipt.propellant,3)} kg` : '',
+    startPlane: () => ({ i:this.orbit.i, raan:this.orbit.raan }),
+    searchStatus: () => this.searchNote,
     settings: () => this.maneuver,
     choose: (kind: PlannerKind | null) => {
       this.maneuver = kind ? defaultSettings(kind, this.orbit) : null;
@@ -746,14 +892,14 @@ export class OrbitPlayground {
         this.maneuver.accel = Math.min(L.max, Math.max(L.min, craft.thrust / craft.mass));
       }
       this.planStart = this.time;
-      if (kind === 'rendezvous') {
+      if (kind === 'rendezvous' && !this.j2) {
         // start from the cheapest transfer on the plot
         this.replan();
         this.refreshPorkchop();
         const best = this.porkchopData ? porkchopMinimum(this.porkchopData.grid) : null;
         if (best && this.porkchopData && this.maneuver) this.maneuver = { ...this.maneuver, dep: this.porkchopData.deps[best.i], tof: this.porkchopData.tofs[best.j] };
       }
-      this.replan();
+      this.replan(kind === 'rendezvous' && this.j2);
       // stand back far enough to see the whole plan
       this.orbitView?.frameOrbit();
       this.renderControls();
@@ -767,7 +913,8 @@ export class OrbitPlayground {
       this.renderFacts();
       // a burn added, taken away or moved to another kind of point changes which fields there are
       const nodes = patch.nodes;
-      if (nodes && (nodes.length !== before.nodes.length || nodes.some((n, k) => n.point !== before.nodes[k]?.point))) this.renderControls();
+      if (!!before.targetPlane !== !!this.maneuver.targetPlane ||
+          (nodes && (nodes.length !== before.nodes.length || nodes.some((n, k) => n.point !== before.nodes[k]?.point)))) this.renderControls();
     },
     replanNow: () => {
       this.planStart = this.time;
@@ -948,15 +1095,20 @@ export class OrbitPlayground {
       this.canvases[v].setAttribute('aria-label', t(VIEW_LABEL[v]));
       this.canvases[v].setAttribute('role', 'img');
     }
-    const noPorkchop = this.view === 'porkchop' && !this.porkchopData;
-    // over the porkchop plot the hint says only why it is empty; what it shows is said beside the rendezvous's settings
-    this.hint.textContent = this.view === '3d' ? (this.orbitViewFailed ? t('pg.webgl') : t('pg.hint.3d')) : noPorkchop ? t('pc.none') : '';
-    this.hint.classList.toggle('warn', (this.view === '3d' && this.orbitViewFailed) || noPorkchop);
-    this.hint.hidden = this.view !== '3d' && !noPorkchop;
+    this.renderViewHint();
     this.renderControls();
     this.renderFacts();
     this.renderTour();
     this.renderTimebar();
+  }
+
+  private renderViewHint(): void {
+    const noPorkchop = this.view === 'porkchop' && !this.porkchopData;
+    // over the porkchop plot the hint says only why it is empty; what it shows is said beside the rendezvous's settings
+    this.hint.textContent = this.view === '3d' ? (this.orbitViewFailed ? t('pg.webgl') : t('pg.hint.3d'))
+      : noPorkchop ? (this.gridState ? plannerWord(this.gridState) : t('pc.none')) : '';
+    this.hint.classList.toggle('warn', (this.view === '3d' && this.orbitViewFailed) || noPorkchop);
+    this.hint.hidden = this.view !== '3d' && !noPorkchop;
   }
 
   private renderTabs(): void {

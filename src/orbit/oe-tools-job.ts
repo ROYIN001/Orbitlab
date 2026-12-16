@@ -1,4 +1,7 @@
 import { validRelative, type RelativeRequest, type RelativeResult } from './oe-relative-data';
+import type { FiniteRequest, FiniteResult } from './oe-finite';
+import type { RendezvousRequest, RendezvousResult } from './oe-rendezvous';
+import { validFinite, validRendezvous } from './oe-plan-check';
 import { circles, endpoints, type Impulses, type TransferRequest, type Transfer } from './oe-lambert';
 import { inspectTrack, segmentTimes } from './oe-track';
 import type { Flight, ForceSettings } from './oe-flight';
@@ -33,8 +36,10 @@ export function runOrbitTool(input: PropagationRequest, signal: AbortSignal, pro
 export function runOrbitTool(input: ExchangeRequest, signal: AbortSignal): Promise<Reply>;
 export function runOrbitTool(input: TransferRequest, signal: AbortSignal, progress?: (fraction: number) => void): Promise<Transfer>;
 export function runOrbitTool(input: RelativeRequest, signal: AbortSignal): Promise<RelativeResult>;
-export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult> {
+export function runOrbitTool(input: RendezvousRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<RendezvousResult>;
+export function runOrbitTool(input: FiniteRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<FiniteResult>;
+export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult> {
   return new Promise((resolve, reject) => {
     // Chromium 94 supports abort events but lacks throwIfAborted and reason.
     const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
@@ -60,12 +65,14 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     worker.onmessage = ({ data }) => {
       if (done) return;
       try {
-        if ((input.kind === 'numerical' || input.kind === 'lambert') && 'progress' in data) {
+        if (['numerical','lambert','finite','rendezvous'].includes(input.kind) && 'progress' in data) {
           if (!Number.isFinite(data.progress) || data.progress < 0 || data.progress > 1) return fail();
           progress?.(data.progress);
           return;
         }
         const accepted = input.kind === 'relative' ? validRelative(data, input)
+          : input.kind === 'rendezvous' ? validRendezvous(data, input)
+          : input.kind === 'finite' ? validFinite(data, input)
           : input.kind === 'lambert' ? validTransfer(data, input)
           : input.kind === 'exchange' ? validFile(data)
           : input.kind === 'frames' ? valid(data) : validHistory(data, input.hours);

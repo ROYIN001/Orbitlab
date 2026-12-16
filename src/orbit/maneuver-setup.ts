@@ -58,13 +58,10 @@ export interface ManeuverSettings {
   accel: number;
   /** your own burns */
   nodes: ManualNode[];
-  /**
-   * rendezvous: the target — a satellite on a circle in the chaser's own
-   * plane, at `targetAlt`, `targetPhase` ahead of the chaser at the start
-   * (rad). In its plane, as a real rendezvous is: a spacecraft is launched
-   * into its target's plane, and what is left is height and phase.
-   */
+  /** Difference in argument of latitude at the start (rad). */
   targetPhase: number;
+  /** Circular target's plane at epoch. By default share the chaser's plane. */
+  targetPlane?: { i: number; raan: number };
   /** rendezvous: leave after `dep` s and arrive `tof` s later */
   dep: number;
   tof: number;
@@ -94,10 +91,11 @@ export function defaultSettings(kind: PlannerKind, o: Orbit): ManeuverSettings {
   };
 }
 
-/** The rendezvous target: on a circle at `targetAlt` in the chaser's plane, `targetPhase` ahead of it at the chaser's epoch. */
-export function rendezvousTarget(s: Pick<ManeuverSettings, 'targetAlt' | 'targetPhase'>, chaser: Orbit): Orbit {
+/** Phase in each plane is measured from that plane's own ascending node. */
+export function rendezvousTarget(s: Pick<ManeuverSettings, 'targetAlt' | 'targetPhase' | 'targetPlane'>, chaser: Orbit): Orbit {
   const c = stateAt(chaser, 0, false);
-  return { a: R_EARTH + s.targetAlt, e: 0, i: chaser.i, raan: chaser.raan, argp: 0, m0: c.argp + c.nu + s.targetPhase, jd0: chaser.jd0 };
+  const { i, raan } = s.targetPlane ?? chaser;
+  return { a: R_EARTH + s.targetAlt, e: 0, i, raan, argp: 0, m0: c.argp + c.nu + s.targetPhase, jd0: chaser.jd0 };
 }
 
 /** The plan the settings make on `start`, from `t0` s after its epoch. */
@@ -111,7 +109,7 @@ export function makePlan(s: ManeuverSettings, start: Orbit, t0: number, j2: bool
     case 'deorbit': return deorbit(start, t0, s.perigeeAlt, j2);
     case 'spiral': return spiral(start, t0, s.targetAlt, s.targetI, s.accel, j2);
     case 'manual': return manual(start, t0, s.nodes, j2);
-    case 'rendezvous': return rendezvous(start, rendezvousTarget(s, start), t0 + s.dep, s.tof, j2);
+    case 'rendezvous': return rendezvous(start, rendezvousTarget(s, start), t0 + s.dep, s.tof, j2, t0);
   }
 }
 

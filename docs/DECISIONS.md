@@ -1177,6 +1177,37 @@ three-language screenshots and size comparison, the owner replied as follows.
 See the [brief](development/plan/S20-3B-OE6.md) and
 [worked example and checks](development/reports/3B-OE6.md).
 
+### S20 Phase 3B and the J2 comparison, OE-4 (16 December 2026)
+
+The owner asked “ปิดงาน OE-4 ต่อให้เรียบร้อย” and answered the
+[Phase 3 §6](development/plan/S20-phase3.md) questions on the shared
+solver and on J2. The release procedure here applies to OE-4.
+
+1. “ใช้ฐานร่วมกับ OE‑5 ให้ R5.2 นำไปใช้ต่อ แล้วทำ finite burn และเป้านอกระนาบให้ครบ”
+   authorizes the shared numerical base now, for reuse in R5.2.
+2. “ใช้วิถีที่แก้แล้วเมื่อเปิด J2 และคงผลเดิมเมื่อปิด J2 โดยตรวจตารางก่อน–หลัง”
+   puts the corrected solution in both the planner and grid with J2 on.
+3. “เปิด PR ให้เอเจนต์อิสระ 2 คนตรวจ รัน CI และ Heavy + Fleet รวมกัน 1 รอบ รวมเมื่อผ่านครบ และตาม Pages จนเว็บจริงพร้อม”
+   authorizes one PR with two independent reviews, CI and one combined
+   Heavy and Fleet run. Merge after all gates pass and check the release
+   on the public site.
+
+After seeing the desktop and phone layouts in the three languages, the
+before-and-after table and the build experiment, the owner replied on
+16 December 2026.
+
+1. “อนุมัติร่างและผลก่อน–หลัง J2” approves the layout, copy and the
+   J2-on table for both the selected trip and the cheapest timing.
+2. “อนุมัติให้แยกตรวจทั้งสองกรณีและระบุแหล่งที่มาตามจริง” separates the
+   480 km Curtis example and the independently integrated GTO to GEO
+   comsat transfer. Keep the 1% Δv and 10% Robbins limits.
+3. “อนุมัติการย่อตอน build โดยคงเพดานและข้อมูลเดิม” approves reversible
+   packing of the Thai strings of the built-in question bank during
+   the build. Retain all 157 questions and answers and all D-38 ceilings.
+
+See the [brief](development/plan/S20-3B-OE4.md) and
+[physics, before and after, and tests](development/reports/3B-OE4.md).
+
 ## Follow-through at GK1 (S08 §08.6)
 
 Checked at GK1 on `7263004`, the candidate from 2026-10-26 until 2026-10-29 (Pages [40385448079](https://github.com/ROYIN001/Orbitlab/actions/runs/40385448079), published 2026-10-26T19:41:58Z). On 2026-10-29 the owner made `1842a86` (main after #185) the candidate ("Decided 2026-10-29" above); none of #185's four files (`src/physics/frame.ts`, `tests/debris-replay.test.ts`, `docs/development/reports/replay-debris-arc.md`, `changes/claude-gifted-gauss-ojjpaj.md`) is among those this table checks, and the check was not redone on `1842a86`. The full table, 119 rows from 2026-10-06 to 2026-10-26, is in [GK1-followthrough.md](development/reports/GK1-followthrough.md). Only the rows whose status is not "decided" are listed here, with a check that can be re-run and the question that goes to the owner (draft S08 §08.6 item 2: do the work as decided, or change the decision with a new row). Statuses are those of draft S08 §08.1 item 4 (the plan branch at `c2af8ae`). Old rows are not edited. `:n` is a line of this file as at `5092ac9` (records PR 8, #181), the same as at `7263004` up to `:363`; `PROGRESS.md:n` is at `7263004`. S1–S12 in the last column are owner questions at the GK1 sign-off, not plan sections; all twelve are listed, with their options and the recommendation, in [kpi-GK1.md](development/reports/kpi-GK1.md), "Questions for the owner". The rows before 2026-10-06 (D-1…D-28, the 2026-10-05 sheets and the seven historical cases of draft S08 §08.6 item 3) were checked only in part; the full check is proposed for lane I in K2, no later than the GK2 record (a variance for GK1 in PROGRESS). Nothing here is decided for the owner, and no GK1 sign-off is recorded. The owner's answers of 2026-10-28 to the questions in the last column, to the re-plan, and to K2's plan sections and authorization are in "Decided 2026-10-28 (the GK1 sign-off questions …)" above; the table is as checked at GK1 and is not edited for them. (2026-11-04: three rows carry dated notes from the re-check after the merges of 2026-11-04 and the owner's answers in the K2 session's chat; the paragraph "New deviated rows in K1" below the table says which. The row for HU-6 and P3 has a second note, from the records PR after #205.) (2026-11-05: the row for M-PLAN-026 has a second note too, from the records PR after #207, on the owner's answer of 14:33:34Z on GK item 1.) (2026-11-25: five rows carry a dated note in their last cell from the re-check of the records PR of 2026-11-25, on the owner's answers of that day; the paragraph "New deviated rows in K1" below says which.)

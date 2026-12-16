@@ -91,9 +91,14 @@ const PINNED: Record<string, Record<keyof typeof ROCKETS, `${Feasibility['level'
 };
 
 describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => {
-  it('is the setup panel\'s verdict on the mission the Launch section reads back, for every template on Soyuz-2.1a, Electron and Falcon 9', () => {
+  it('pins exactly the templates offered by the designer', () => {
     expect(Object.keys(PINNED).sort()).toEqual(SATELLITE_TEMPLATES.map((x) => x.id).sort());
-    for (const tpl of SATELLITE_TEMPLATES) {
+  });
+
+  // Keep the full set of checks and the original timeouts. Each template
+  // gets its own test so unrelated insertion probes do not share one timer.
+  for (const tpl of SATELLITE_TEMPLATES) {
+    it(`matches the setup panel after reading back ${tpl.id} on Soyuz-2.1a, Electron and Falcon 9`, () => {
       const design = designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`);
       for (const [rocket, flight] of Object.entries(ROCKETS)) {
         const where = `${tpl.id} on ${rocket} from ${designSite(design, flight)}`;
@@ -103,8 +108,8 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
         expect(`${v.level} ${v.cause}`, where).toBe(PINNED[tpl.id][rocket as keyof typeof ROCKETS]);
         expect(v.text.length, where).toBeGreaterThan(0);
       }
-    }
-  });
+    });
+  }
 
   it('says NAPA-2 on the default Soyuz-2.1a is not flyable as set: no restartable upper stage, so the 200 × 540 km insertion is final', () => {
     const design = designFromTemplate('napa2', 's-napa2', 'My NAPA-2');
@@ -119,8 +124,8 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
     expect(v.text).toContain('520 × 540 km');
   });
 
-  it('offers the rockets that can fly it: those offered whose verdict is not a failure, in the order offered', () => {
-    for (const tpl of SATELLITE_TEMPLATES) {
+  for (const tpl of SATELLITE_TEMPLATES) {
+    it(`offers the rockets that can fly ${tpl.id} in the original order`, () => {
       const design = designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`);
       // as the designer offers them: the Launch section's own from its site, then the fleet
       const flights: DesignFlight[] = [ROCKETS.soyuz21a, ...VEHICLES.filter((v) => v.id !== DEFAULT.vehicleId).map((vehicle) => ({ vehicle, from: FROM }))];
@@ -132,8 +137,10 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
       for (const rocket of Object.keys(ROCKETS) as (keyof typeof ROCKETS)[]) {
         expect(can.some((r) => r.flight.vehicle.id === rocket), `${tpl.id}: ${rocket}`).toBe(!PINNED[tpl.id][rocket].startsWith('fail'));
       }
-    }
-    // NAPA-2: not the default Soyuz-2.1a, but Electron and Falcon 9 among others
+    }, 60_000);
+  }
+
+  it('offers Electron and Falcon 9 for NAPA-2 among the three reference rockets', () => {
     const napa = designRockets(designFromTemplate('napa2', 's', 'n'), [ROCKETS.soyuz21a, ROCKETS.electron, ROCKETS.falcon9]);
     expect(napa.map((r) => r.flight.vehicle.id)).toEqual(['electron', 'falcon9']);
   }, 60_000);
