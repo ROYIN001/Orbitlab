@@ -325,7 +325,12 @@ control clock) is a cascade, per body axis:
 
 Upstream, the ascent's **load relief** turns the guidance direction towards the relative wind
 when the angle to it would load the structure past its limit (above 500 Pa of dynamic
-pressure). Manual rates (the 6-DOF panel) enter at step 3 with the rate limit.
+pressure). The limit is the largest angle of attack whose static moment the trim share of the
+gimbals can hold, and from Mach 0.3 up never more than the 15° the aerodynamic table is trusted
+to; below Mach 0.3 that 15° does not bind, because a wind there makes a large angle at a small
+dynamic pressure that the torque can hold, and holding the nose within 15° of the air velocity
+would turn the vehicle into the wind (owner's decision of 2026-12-16, `docs/DECISIONS.md`; the
+measurements are in `docs/development/reports/kick-recovery-cause.md`, §5). Manual rates (the 6-DOF panel) enter at step 3 with the rate limit.
 
 Every control step of the flown vehicle records what the loop decided (`attitudeLoop` in the
 six-DOF telemetry, src/physics/rigid/loop.ts): target, error, rate command, the rates the
@@ -1184,7 +1189,8 @@ on Falcon 9, once the flow is supersonic. The table covers every angle from nose
 engines first, which is what a tumbling stage or a stage flown back for landing needs: broadside,
 a spent stage now meets the crossflow on its whole side (about ten times the old estimate) and a
 returning Falcon stage carries the lift of its grid fins at its top. The ascent command cone uses
-the same table to find the largest angle of attack whose moment the engines can trim.
+the same table to find the largest angle of attack whose moment the engines can trim (capped at
+the table's 15° from Mach 0.3 up; see the load relief in §2).
 
 Dynamic pressure q = ½ ρ v_air² is tracked for the max-Q event, and the **structural placard** is
 armed continuously from liftoff until payload separation: exceeding 1.15 × the vehicle's quoted

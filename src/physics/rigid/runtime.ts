@@ -325,8 +325,16 @@ export class RigidRuntime {
    * torque radius for aerodynamic trim, leaving 35% before axis coupling.
    * Falcon retains its separately tested 35% trim/65% reserve program.
    * These are guidance margins, not changes to hardware authority. The rate
-   * controller below separately uses 35% of the remaining actual torque. */
-  ascentAngleLimit(snapshot: RigidVehicleSnapshot, dynamicPressure: number, mach = 0): number {
+   * controller below separately uses 35% of the remaining actual torque.
+   *
+   * With `ceiling` false the limit is the trim torque's alone: the 15 degrees the
+   * table is trusted to is a confidence ceiling, not a load limit, and at low
+   * speed a wind makes a large angle at a small dynamic pressure that the torque
+   * can hold, so capping it there turns the vehicle into the wind. The moment is
+   * not monotone in the angle (it peaks between 43 and 82 degrees and falls
+   * towards 90), so the limit is the first crossing going up in 1 degree steps,
+   * refined by bisection, not a bisection over the whole range. */
+  ascentAngleLimit(snapshot: RigidVehicleSnapshot, dynamicPressure: number, mach = 0, ceiling = true): number {
     if (!Number.isFinite(dynamicPressure) || dynamicPressure < 0) throw new RangeError('Invalid dynamic pressure');
     const authority = this.authority(snapshot);
     const trimShare = R7_TRIM_SHARE_VEHICLES.has(snapshot.geometry.vehicleId) ? 0.65 : 0.35;
@@ -336,9 +344,22 @@ export class RigidRuntime {
       // with sin²α and moves the centre of pressure — so find the largest angle
       // whose static moment the trim share can hold.
       const moment = (angle: number) => staticAeroMoment(snapshot.aero, mach, dynamicPressure, angle, snapshot.cg);
-      const ceiling = snapshot.aero.validAngleRad;
-      if (!(dynamicPressure > 0) || moment(ceiling) <= margin) return dynamicPressure > 0 ? ceiling : Math.PI;
-      let lo = 0, hi = ceiling;
+      if (!ceiling) {
+        if (!(dynamicPressure > 0)) return Math.PI;
+        for (let k = 1; k <= 90; k++) {
+          if (!(moment(k * Math.PI / 180) > margin)) continue;
+          let low = (k - 1) * Math.PI / 180, high = k * Math.PI / 180;
+          for (let i = 0; i < 30; i++) {
+            const mid = (low + high) / 2;
+            if (moment(mid) <= margin) low = mid; else high = mid;
+          }
+          return low;
+        }
+        return Math.PI;
+      }
+      const validAngle = snapshot.aero.validAngleRad;
+      if (!(dynamicPressure > 0) || moment(validAngle) <= margin) return dynamicPressure > 0 ? validAngle : Math.PI;
+      let lo = 0, hi = validAngle;
       for (let i = 0; i < 30; i++) {
         const mid = (lo + hi) / 2;
         if (moment(mid) <= margin) lo = mid; else hi = mid;
@@ -347,6 +368,7 @@ export class RigidRuntime {
     }
     const coefficient = snapshot.aero.normalSlopePerRad + Math.max(...snapshot.aero.cdMach.map(([, cd]) => cd), 0);
     const perSinAngle = dynamicPressure * snapshot.aero.referenceArea * coefficient * norm(sub(snapshot.aero.cpBody, snapshot.cg));
+    if (!ceiling) return perSinAngle > 0 && margin < perSinAngle ? Math.asin(margin / perSinAngle) : Math.PI;
     return perSinAngle > 0 ? Math.min(snapshot.aero.validAngleRad, Math.asin(Math.min(1, margin / perSinAngle))) : Math.PI;
   }
 
