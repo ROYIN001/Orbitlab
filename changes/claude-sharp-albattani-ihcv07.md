@@ -1,0 +1,7 @@
+## CHANGELOG
+
+- Launch (six-DOF guidance): a six-DOF flight whose ground velocity never turns the kick angle downrange (a dispersed run in an adverse wind; a 0° kick in calm air) no longer stays in its pitch-over kick until its propellant is gone. The kick now also ends, at the latest, where the gravity turn itself hands over to the closed loop. A flight whose kick ends on its own test flies as before, and so does the point mass.
+
+## PROGRESS
+
+| The six-DOF kick's exit (after W-L: trial 11 of the Falcon 9 navigation set, and the 0° kick) | Merged, waiting for publish (PR #325, CI run 49820735166 on `103eec4`) | `AscentGuidance`: in the six-DOF the kick ends on its end test or, at the latest, at the first update at which the gravity turn's hand-over to the closed loop is due; the rule is the owner's choice of 2026-12-16 among six candidates flown on a scratch tree. Cases written before the code by a separate author (22: the guidance alone at every edge of the test, what must not move recorded on the base, two six-DOF flights); an independent review, one fix round, a re-review; the gate flew the 20-run navigation set and 165 nominal fleet ascents on the result (no nominal kick end moved). The navigation set is back to its count gates (20 of 20 in orbit, 19 on target) with run 11 a named miss of the 0.01° inclination band, by the owner's ruling. Heavy and fleet run 49830334513 on `103eec4`: green. Size: `precache code` 11,341.2 kB before and after | [kick-handover.md](reports/kick-handover.md) |

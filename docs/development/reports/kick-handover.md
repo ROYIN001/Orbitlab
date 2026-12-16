@@ -157,4 +157,96 @@ Put to the owner on 2026-12-16 with the figures above; the answers are in [DECIS
 - **The nominal fleet on the real code**: the 165 flights of §2 flown again to their kick's end. No kick end moved, in time or in state.
 - **The size.** `precache code` 11,341.2 kB before and after, under its ceiling of 11,362.0 kB; no ceiling touched.
 - **The files.** `src/physics/guidance.ts`, `docs/PHYSICS.md`, `tests/kick-backstop.test.ts`, the two files of the pin, this report, DECISIONS and the change fragment: all inside the task's list.
+- **The four Falcon 9 Monte Carlo sets flown here first**, on `20af56e` (the head before main was merged in), with a detector on every guidance update: all four pass, and in each set exactly one flight takes the new exit, run 11 (T+104.25 s at 34.05 km without navigation, T+105.21 s at 34.17 km with it). `tests/heavy/lessons-sixdof.test.ts` and `tests/heavy/sixdof-fingerprint.test.ts` flown the same way on `103eec4`: no flight takes it.
 
+## 8. The runs
+
+Main moved while the package was in review (#324, OE-4, which changes files the D-64 hash covers). Main was merged into the branch (`103eec4`; one conflict, in DECISIONS, both sections kept) and both runs below are on that head.
+
+| Run | Head | Result |
+|---|---|---|
+| CI [49820735166](https://github.com/ROYIN001/Orbitlab/actions/runs/49820735166) | `103eec4` | green: plan, typecheck, build and budget, three unit shards, five browser shards, verify |
+| Heavy and fleet [49830334513](https://github.com/ROYIN001/Orbitlab/actions/runs/49830334513), the one run the owner authorized | `103eec4` | green on its first attempt: 34 heavy files, 6 fleet files, plan, coverage |
+
+The four Falcon 9 sets as that run printed them (on-target runs; 3σ after ±):
+
+| Set | In orbit | On target | Lost | Perigee, km | Apogee, km | Inclination, ° |
+|---|---|---|---|---|---|---|
+| PEG with navigation, 20 runs | 20 | 19 | 0 | 499.73 ± 1.15 | 501.40 ± 0.68 | 28.6173 ± 0.0280 |
+| standard, 40 runs | 36 | 33 | 4 (`evt.structuralFailure`) | 499.77 ± 1.04 | 501.33 ± 0.74 | 28.6135 ± 0.0005 |
+| PEG, 40 runs | 36 | 33 | 4 | 499.77 ± 0.97 | 501.46 ± 0.88 | 28.6152 ± 0.0015 |
+| IGM, 40 runs | 36 | 33 | 4 | 499.74 ± 1.13 | 501.32 ± 0.72 | 28.6135 ± 0.0004 |
+
+The navigation set's line is, figure for figure, the one measured on the scratch tree in §3.
+
+## 9. The pins that moved
+
+One test file's expectations changed: `tests/heavy/monte-carlo-falcon9-navigation.test.ts` (with the support for a named band miss in `tests/heavy/monte-carlo-matrix.ts`). No fingerprint, golden or expectation of any other file was edited, and every other file of the default, heavy and fleet suites passes as it stood.
+
+| Pin of the navigation set | Before (main, as W-L recorded it) | After (run 49830334513) |
+|---|---|---|
+| `knownCountMiss` | run 11 lost, `evt.outOfPropellant`; run 13 in orbit off target | removed |
+| Lost, gate `maxLost: 0` | 1, the gate missed by name | 0, the gate held |
+| On target, gate `minOnTarget: 19` | 18, the gate missed by name | 19, the gate held |
+| Not on target | runs 11 and 13 | run 13 (200.0 × 500.5 km, 29.719°) |
+| Inclination 3σ, band 0.01° | 0.0017° over 18 runs | 0.0280° over 19 runs: `knownBandMiss`, run 11 (28.6558°); 0.0017° without it |
+| Inclination bias, band 0.01° | +0.0032° | +0.0053° |
+| Perigee 3σ, band 2 km | 1.11 km | 1.15 km |
+| Apogee 3σ, band 2.5 km | 0.65 km | 0.68 km |
+
+The "before" figures of the last four rows are those of the 18 runs on target on main, which are the same 18 flights after (none of them takes the exit).
+
+A flight that moved with no pin moving: run 11 of the standard, PEG and IGM sets, whose kick now ends at T+104.25 s where it ended at T+115.44 s. On the scratch tree its inclination went from 28.6138°, 28.6148°, 28.6136° to 28.6139°, 28.6150°, 28.6136°, and its Δv left rose by 132 to 171 m/s. The three sets hold their gates and bands as written.
+
+## 10. Not checked
+
+- Which part of W-L's group (e) slows the angle's recovery in trial 11 (at group (d) the kick ended near T+90 s). The backstop ends the kick; it does not make the kick end sooner. Run 11's inclination, 0.041° above the other runs, is what that leaves, and it is the named miss of §9.
+- The four `evt.structuralFailure` losses of the standard, PEG and IGM sets (draws 21, 23, 25, 34): the vehicle tips over inside the kick, before the hand-over is due. This rule does not reach them.
+- The point mass's kick has no such exit. No point-mass flight was found whose kick does not end, and none was searched for beyond the default suite.
+- Which flights of the heavy and fleet suites take the new exit, beyond the six files of §7's last item: the detector run of the rest was cut short on this machine. Every such flight passes its test as written in run 49830334513.
+- A fixed hand-over with a kick (an operator's own pitch-over on Soyuz-2.1a in six-DOF) is held on the guidance alone (KB2), not by a flight.
+- The local runs used Node 22.23.5; CI's 22.23.3 is the evidence.
+
+## Appendix: the scratch switch the candidates were flown with
+
+Not committed. Applied to `src/physics/guidance.ts` at `1b24507`; a scratch test set `globalThis.__KICK_RULE__ = { kind, n }` before flying.
+
+```diff
+diff --git a/src/physics/guidance.ts b/src/physics/guidance.ts
+index 19414fa..2aa904b 100644
+--- a/src/physics/guidance.ts
++++ b/src/physics/guidance.ts
+@@ -305,7 +305,22 @@ export class AscentGuidance {
+       const angFromVertical = inp.requireDownrangeKick
+         ? kickSpeed > 1 && upwardSpeed > 0 ? Math.atan2(dot(kickVelocity, frame.h), upwardSpeed) : 0
+         : kickSpeed > 1 ? Math.acos(Math.max(-1, Math.min(1, upwardSpeed / kickSpeed))) : 0;
+-      if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= p.kickAngle * DEG) {
++      // SCRATCH candidates (not committed)
++      const rule = (globalThis as unknown as { __KICK_RULE__?: { kind: string; n: number } }).__KICK_RULE__;
++      let forced = false;
++      if (rule && inp.requireDownrangeKick) {
++        const el = inp.t - this.kickStart, hh = inp.height ?? inp.altitude;
++        const total = kickSpeed > 1 ? Math.acos(Math.max(-1, Math.min(1, upwardSpeed / kickSpeed))) : 0;
++        const thin = (inp.q < 4000 && hh > 25e3 && inp.t > 30) || hh >= p.gravityTurnEnd;
++        if (rule.kind === 'A') forced = el >= rule.n * p.kickDuration;
++        if (rule.kind === 'B') forced = el >= rule.n * p.kickDuration && total >= p.kickAngle * DEG;
++        if (rule.kind === 'C') forced = thin;
++        if (rule.kind === 'D') forced = (el >= rule.n * p.kickDuration && upwardSpeed > 0 && dot(kickVelocity, frame.h) >= 0) || thin;
++        if (rule.kind === 'E') forced = el >= rule.n * p.kickDuration;
++        if (forced && !(inp.t - this.kickStart >= p.kickDuration && angFromVertical >= p.kickAngle * DEG)) (this as unknown as { kickForced?: string }).kickForced = rule.kind;
++        if (rule.kind === 'Z') forced = (p.kickAngle === 0 && el >= p.kickDuration) || thin;
++      }
++      if (forced || (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= p.kickAngle * DEG)) {
+         this.phase = 'gravityTurn';
+         this.kickEnd = inp.t;
+       }
+@@ -572,7 +587,7 @@ export class AscentGuidance {
+         // by 0.8° calm and up to 2.1° in the reference winds (0.1° held). A closed loop that will fly into the target
+         // plane (`this.plane`) steers it out itself; the point mass has neither wind
+         // nor an attitude loop (six-DOF only, `requireDownrangeKick`).
+-        if (fixedHandover && !this.plane && inp.requireDownrangeKick) {
++        if ((fixedHandover && !this.plane && inp.requireDownrangeKick) || (this as unknown as { kickForced?: string }).kickForced === 'E') {
+           const climb = Math.max(-1, Math.min(1, dot(vDir, nP)));
+           vDir = normalize(add(scale(nP, climb), scale(hP, Math.sqrt(1 - climb * climb))));
+         }
+```
