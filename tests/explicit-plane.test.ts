@@ -247,6 +247,10 @@ describe('explicit guidance holds its target plane from where it is ill-defined'
           const dir = call(g, s, takenCopy);
           expect(g.engaged).toBe(true);
           expect(planeOf(g)).toEqual(s.iy0);
+          // The property returns a copy: changing what it returned must not move what is held.
+          const got = planeOf(g)!;
+          got.x += 0.5; got.y -= 0.25; got.z += 0.125;
+          expect(planeOf(g), 'the property is a copy').toEqual(s.iy0);
           // The caller's object is theirs: changing it afterwards must not move the held plane.
           takenCopy.x += 0.5; takenCopy.y -= 0.25; takenCopy.z += 0.125;
           return dir;
@@ -317,6 +321,77 @@ describe('explicit guidance holds its target plane from where it is ill-defined'
       expect(after).toBeGreaterThan(3);
     }, 120000);
 
+    it(`L4b ${name}: released when the solution diverges, and the next takeover holds its own normal`, () => {
+      // One cycle at about 20 s is given a burn profile whose acceleration is infinite: the solve is not finite, so its
+      // status is `diverged` on both laws (the law's own check of a non-finite solve). What did not work, on both laws:
+      // a velocity or position that is not a number, infinite, or changed a lot gives `short` (the time to gain that
+      // velocity is not finite or not reached), and a profile with a NaN or zero exhaust speed or a NaN burn time
+      // also gives `short`; for PEG no moderate change of state or profile (velocity or radius scaled, velocity
+      // turned or shifted, acceleration or exhaust speed scaled) gave `diverged`, only `short` or a still-converging
+      // `terminal` or `engaged`. Inside the angle throughout (asserted).
+      // IGM: the sound profile that follows is taken over again on a normal 1.5 deg from the first.
+      // PEG: after this input it never recovers (its carried gravity displacement stays non-finite and every later
+      // cycle is `diverged` again), so for PEG only the release is asserted, over the 3 s that follow, and the
+      // retake is not: no input that gives `diverged` and leaves PEG able to take over again was found.
+      const rand = seeded(1234);
+      let phase: 'engaged' | 'released' | 'retaken' = 'engaged', iy2: Vec3 | undefined, retakenAt = -1, checked = 0, statusSeen = '', releasedAt = 0, releasedFor = 0;
+      ascent(law, (s, g) => {
+        expect(s.apart, `planesApart at t = ${s.t.toFixed(2)} s`).toBeLessThan(ANGLE);
+        if (s.k === 0) return call(g, s, s.iy0);
+        const rHat = normalize(s.r);
+        if (phase === 'engaged') {
+          if (s.t < 20) return call(g, s, s.iy0);
+          const dir = call(g, s, s.iy0, () => [{ kind: 'thrust', a0: Infinity, ve: 3400, tb: 300 }]);
+          if (g.record!.status === 'engaged') return dir;
+          statusSeen = g.record!.status;
+          expect(statusSeen).toBe('diverged');
+          expect(dir).toBeUndefined();
+          expect(planeOf(g), 'released').toBeUndefined();
+          phase = 'released'; releasedAt = s.t;
+          return dir;
+        }
+        if (phase === 'released') {
+          iy2 ??= rotate(s.iy0, rHat, (rand() < 0.5 ? -1 : 1) * 1.5 * DEG);
+          const dir = call(g, s, iy2);
+          if (!g.engaged) { expect(dir).toBeUndefined(); expect(planeOf(g), 'still released').toBeUndefined(); releasedFor = s.t - releasedAt; return dir; }
+          expect(angleDeg(iy2, s.iy0)).toBeGreaterThan(0.5);
+          expect(planeOf(g), 'holds the takeover\'s own normal').toEqual(iy2);
+          phase = 'retaken'; retakenAt = s.t;
+          return dir;
+        }
+        const third = rotate(iy2!, rHat, 1.2 * DEG);
+        const dir = call(g, s, third);
+        expect(planeOf(g)).toEqual(iy2);
+        checked++;
+        return dir;
+      }, (s) => (phase === 'retaken' && s.t - retakenAt > 3) || (law === 'peg' && phase === 'released' && s.t - releasedAt > 3), INSIDE);
+      expect(statusSeen).toBe('diverged');
+      if (law === 'peg') { expect(releasedFor, 'released for 3 s').toBeGreaterThanOrEqual(2.9); return; }
+      expect(phase).toBe('retaken');
+      expect(checked).toBeGreaterThan(100);
+    }, 120000);
+
+    it(`L4c ${name}: a takeover straight to terminal, inside the angle, holds its plane`, () => {
+      // Six m/s short of the target's speed, in the plane, on the target's radius: the time to go is a fraction of a
+      // second, under the law's terminal threshold (8 s for PEG, 3 s for IGM). 0.03 deg under the inclination.
+      const goal = insertionTarget(200e3, 200e3, INC);
+      const g = new ExplicitGuidance({ law, cycleS: 1, earth: EARTH }, goal, { periapsis: 200e3, apoapsis: 200e3 });
+      const lat = INC - 0.03 * DEG;
+      const rHat = v3(Math.cos(lat), 0, Math.sin(lat));
+      const r = scale(rHat, goal.radius);
+      const iy = planeNormalThrough(rHat, INC, normalize(cross(r, v3(0, 1, 0))));
+      const v = scale(normalize(cross(iy, rHat)), goal.speed - 6);
+      expect(apartOf(r, INC), 'planesApart at the takeover').toBeLessThan(ANGLE);
+      const dir = g.update({ t: 0, r, v, ready: true, profile: () => [{ kind: 'thrust', a0: 10, ve: 3000, tb: 100 }], iy, standardDir: normalize(v) });
+      expect(g.record!.status).toBe('terminal');
+      expect(dir).toBeDefined();
+      expect(planeOf(g)).toEqual(iy);
+      // and a later update with another normal keeps it
+      const other = rotate(iy, rHat, 1 * DEG);
+      g.update({ t: 0.5, r, v, ready: true, profile: () => [{ kind: 'thrust', a0: 10, ve: 3000, tb: 100 }], iy: other, standardDir: normalize(v) });
+      expect(planeOf(g)).toEqual(iy);
+    });
+
     it(`L5 ${name}: the readout is the held plane's while one is held, the update's own normal's when none is`, () => {
       // Held: from the takeover inside the angle (the first 30 s stay inside it, asserted).
       const rand = seeded(5);
@@ -373,7 +448,7 @@ describe('explicit guidance holds its target plane from where it is ill-defined'
       // update; the planes come inside 4 deg a few hundred kilometres on.
       const rand = seeded(808);
       let b: ExplicitGuidance | undefined;
-      let nextCycle = -Infinity, entered = -1, enteredAt = 0, held: Vec3 | undefined, enteredApart = 0;
+      let nextCycle = -Infinity, entered = -1, enteredAt = 0, held: Vec3 | undefined, enteredApart = 0, betweenInside = 0;
       ascent(law, (s, a) => {
         b ??= s.make();
         const rHat = normalize(s.r);
@@ -388,12 +463,15 @@ describe('explicit guidance holds its target plane from where it is ill-defined'
         if (entered < 0 && cycle && s.apart < ANGLE && a.engaged) { entered = s.k; enteredAt = s.t; held = iy; enteredApart = s.apart; }
         if (entered < 0) {
           expect(planeOf(a), `nothing held at t = ${s.t.toFixed(2)} s`).toBeUndefined();
+          // an update between two cycles that is already inside the angle: still nothing held
+          if (!cycle && s.apart < ANGLE) betweenInside++;
         } else expect(planeOf(a), `held at t = ${s.t.toFixed(2)} s`).toEqual(held);
         expect(dirB, `t = ${s.t.toFixed(2)} s`).toEqual(dirA);
         return dirA;
       }, undefined, startBelow(0.5 * DEG));
       expect(entered, 'the planes come inside the angle while the law is engaged').toBeGreaterThan(0);
       expect(enteredApart).toBeLessThan(ANGLE);
+      expect(betweenInside, 'updates between cycles inside the angle before the entering cycle').toBeGreaterThanOrEqual(1);
       expect(enteredAt).toBeGreaterThan(5);
     }, 120000);
 
