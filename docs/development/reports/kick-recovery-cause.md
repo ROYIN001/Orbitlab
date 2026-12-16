@@ -1,6 +1,6 @@
 # Why the six-DOF kick's angle recovers more slowly since W-L's group (e)
 
-Asked by the owner on 2026-12-16 after the kick's exit merged (#325; [kick-handover.md](kick-handover.md), §10, first item). Nothing in the app is changed by this record. Every flight here is trial 11 of the Falcon 9 navigation Monte Carlo set unless a line says otherwise (seed 1, draw 11, PEG, tactical-grade navigation, six-DOF, crosswind), flown as `tests/heavy/monte-carlo-matrix.ts` builds it, on this session's machine (Node 22.23.5). The switches were scratch edits of a worktree, not committed.
+Asked by the owner on 2026-12-16 after the kick's exit merged (#325; [kick-handover.md](kick-handover.md), §10, first item), and then, the same day, to study the load relief further (§5). Nothing in the app is changed by this record. Every flight here is trial 11 of the Falcon 9 navigation Monte Carlo set unless a line says otherwise (seed 1, draw 11, PEG, tactical-grade navigation, six-DOF, crosswind), flown as `tests/heavy/monte-carlo-matrix.ts` builds it, on this session's machine (Node 22.23.5). The switches were scratch edits of a worktree, not committed.
 
 ## The answer
 
@@ -9,6 +9,8 @@ Asked by the owner on 2026-12-16 after the kick's exit merged (#325; [kick-hando
 **The lean is small; the flight amplifies it.** In the six-DOF, above a dynamic pressure of 500 Pa the attitude command is held within the angle of attack that 35 % of the gimbal authority can trim (`RigidRuntime.ascentAngleLimit`, `limitAscentCommand`; `src/physics/simulation.ts`, the load relief before `runtime.step`). In trial 11's wind (12.1 m/s along the azimuth, 7.3 m/s from the north) the air-relative velocity is 22° off the vertical at T+8 s, and the limit turns the nose 5.7° into the relative wind before the kick has begun. The thrust then pushes the vehicle upwind, the lean of the air velocity follows, and the limit follows the air velocity: the ground velocity is 8.6° back-range and 7.6° across when the kick's 8 s are up, in a tail wind. The 0.16° of the rise is carried through that loop to about 3° of the velocity's direction at T+46 s, in each of the two axes.
 
 Trial 11 sat at the edge of this before (e). So (e) did not add a mechanism of its own: it moved a flight that already took 85 s over its kick across the line.
+
+**The limit that turns the nose is not a load limit.** In those seconds it is exactly 15°, the angle the aerodynamic coefficients are trusted to, at a dynamic pressure where the gimbals could hold any angle. Lifting that ceiling below Mach 0.3 (a candidate, flown on a scratch tree, not implemented) ends trial 11's kick in 8.9 s and takes the 40 dispersed Falcon 9 draws from 33 on target and 4 lost to 40 on target and none lost (§5).
 
 ## 1. Which part of (e)
 
@@ -69,16 +71,130 @@ The mission's own 8 m/s along the azimuth plus the draw's (5 m/s per axis, 1σ);
 
 So the long kicks, the stuck one, the four losses and the three off-plane runs all follow the wind at the moment the relief first acts. The sorting by the wind along the azimuth is broad, not exact: the part across the plane adds to it (draw 17, 13.0 m/s along and 0.5 across, 14.2 s; draw 11, 12.1 m/s along and 7.3 across, 106.4 s).
 
-## 5. What this means for a correction
+## 5. The load relief at low speed, studied (the owner's "ศึกษา load relief ต่อ", 2026-12-16)
 
-Nothing is proposed for implementation here; a change to any of these moves flights and is the owner's.
+Nothing is implemented. The candidates were flown with scratch switches in a worktree of main at `f72179e`.
 
-- **The rise on the plumb line is not a defect.** The stack stands on the plumb line and rises along it; that is the owner's decision 2.ก of W-L. Putting the rise back on the radius would bring trial 11's kick back to about T+96 s and would be the wrong physics for every six-DOF flight.
-- **The named miss of the navigation set stands** while the amplifier is as it is: run 11 is a draw at the edge, where a quarter of the lean, 0.04°, is enough to take its kick from its own end test to the hand-over (§2).
-- **The thing to study, if anything is, is the load relief at low speed in a wind above about 11 m/s.** It starts at 500 Pa, near T+8 s at about 39 m/s on Falcon 9, and turns the nose into the relative wind before the vehicle has the speed to make that angle small. It would touch the four losses and the three off-plane runs as well as run 11. No candidate was designed or flown here.
+### 5.1 What the limit is in those seconds
+
+`ascentAngleLimit` answers with the largest angle of attack whose static aerodynamic moment 35 % of the gimbal authority can hold, but never more than `validAngleRad`, 15°: the angle the vehicle's aerodynamic coefficients are trusted to (`aeroEstimate`, `src/physics/rigid/mass.ts`). The relief's limit through trial 11:
+
+| T+, s | q, kPa | Airspeed, m/s | The limit, ° | The command asks, ° from the air velocity |
+|---|---|---|---|---|
+| 6.0 | 0.50 | 28.6 | not evaluated (below 500 Pa) | |
+| 7.1 | 0.64 | 32.5 | 15.00 | 22.05 |
+| 12.1 | 1.99 | 57.9 | 15.00 | 23.74 |
+| 17.1 | 4.05 | 84.0 | 15.00 | 23.23 |
+| 23.1 | 7.47 | 117.4 | 15.00 | 15.98 |
+| 24.1 | 8.14 | 123.2 | 15.00 | 14.67 |
+| 45.2 | 22.06 | 248.2 | 10.37 | 5.41 |
+| 60.2 | 21.82 | 311.6 | 10.36 | 5.47 |
+| 80.2 | 18.70 | 515.5 | 15.00 | 6.38 |
+
+From T+7 s to T+24 s the limit is exactly 15.00°: the confidence ceiling, not the torque. The torque sets the limit only near the greatest dynamic pressure (10.2° to 13.5° between T+40 s and T+75 s). So in the first seconds the nose is turned into the wind to keep the flight inside the angle its coefficients were built for, at 0.6 to 8 kPa, where the gimbals could hold any angle. The table those coefficients come from is defined for every angle, nose first to base first (`tabulatedLoads`); the 15° is where its small-angle confidence ends, and a flight beyond it is already marked (`evt.aeroEnvelopeExceeded`, which every flight in a wind logs on the pad).
+
+The nominal flights meet the same ceiling, briefly. Of the 165 nominal six-DOF fleet flights, none of the 131 in calm air reaches it in its first 45 s, and 28 of the 34 in the 8 m/s crosswind and in the shear do, for up to 1.1 s just above 500 Pa (3.3 to 3.8 s on Saturn V), asking 15.1° to 20.3°:
+
+| Vehicle | Crosswind: the ceiling binds | Asks up to, ° | Shear: the ceiling binds | Asks up to, ° |
+|---|---|---|---|---|
+| ariane64 | T+2.5 to T+3.3 | 19.4 | T+2.5 to T+3.4 | 19.6 |
+| atlasv551 | T+2.9 to T+3.8 | 19.8 | T+2.9 to T+3.8 | 19.9 |
+| electron | T+4.0 to T+5.0 | 19.5 | T+4.0 to T+5.0 | 19.7 |
+| falcon9 | T+6.4 to T+6.6 | 16.1 | T+6.4 to T+6.7 | 16.4 |
+| falconheavy | T+4.2 to T+5.2 | 20.1 | T+4.2 to T+5.3 | 20.3 |
+| h2a202 | T+3.5 to T+4.5 | 19.9 | T+3.5 to T+4.5 | 20.1 |
+| h3 | T+4.6 to T+5.5 | 19.2 | T+4.6 to T+5.5 | 19.4 |
+| longmarch3be | never | | T+7.5 to T+7.7 | 15.8 |
+| protonm | T+5.1 to T+5.9 | 18.7 | T+5.1 to T+6.0 | 19.2 |
+| pslvxl | T+2.3 to T+3.0 | 19.4 | T+2.3 to T+3.1 | 19.5 |
+| saturnv | T+12.4 to T+15.7 | 15.9 | T+12.3 to T+16.0 | 16.4 |
+| soyuz21b | never | | T+6.9 to T+7.0 | 15.1 |
+| starship | T+5.4 to T+6.1 | 18.4 | T+5.4 to T+6.2 | 18.7 |
+| vegac | T+2.8 to T+3.7 | 19.8 | T+2.8 to T+3.8 | 20.0 |
+| vulcan | T+4.6 to T+5.5 | 19.5 | T+4.6 to T+5.6 | 19.7 |
+
+Angara-A5 and Long March 5 never reach it.
+
+### 5.2 The candidates
+
+- **M, by Mach number**: below Mach m on the ascent the limit is the torque's alone and the confidence ceiling does not bind. Flown at m = 0.1, 0.2, 0.3 and 0.5.
+- **P, by phase**: the ceiling does not bind in the vertical rise and the kick.
+- **A, everywhere**: the ceiling never binds. Every nominal flight's relief is on the ceiling again from about T+100 s until it leaves the air (the hand-over to the closed loop asks 16° to 34°), so A moves every flight there. Flown on trial 11 only.
+- Not flown: raising the 500 Pa at which the relief starts. The same figure ends the relief on the way out of the air, so it would move every flight too.
+
+### 5.3 What each does
+
+**Trial 11** (PEG, navigation):
+
+| Rule | The kick | Final orbit in the flight's field, km | Inclination, ° | Δv left, m/s | Peak q·α, kPa·° |
+|---|---|---|---|---|---|
+| main | T+9.0 to T+105.2 s, by the hand-over | 499.20 × 501.06 | 28.6558 | 2,147 | 123.7 |
+| M at 0.3 | T+9.0 to T+17.9 s, by its end test | 499.49 × 501.52 | 28.6162 | 3,112 | 105.2 |
+| P | the same as M at 0.3, to every figure printed | | | | |
+| A | T+9.0 to T+17.9 s | 500.03 × 501.99 | 28.6160 | 2,978 | 109.3 |
+
+**The 40 draws of seed 1, standard law, M at 0.3.** The ceiling is lifted on 21 of them; the other 19 fly as on main.
+
+| | main (run 49830334513) | M at 0.3 |
+|---|---|---|
+| In orbit | 36 | 40 |
+| On target | 33 | 40 |
+| Lost | 4, `evt.structuralFailure` (21, 23, 25, 34) | 0 |
+| In orbit off target | 3 (13, 35, 36) | 0 |
+| The kick lasts | 8.0 to 104.3 s (draw 11, by the hand-over), and never ends in four | 8.0 to 12.4 s |
+| Perigee of the on-target runs, km (3σ) | 499.77 ± 1.04 | 499.71 ± 0.86 |
+| Apogee, km | 501.33 ± 0.74 | 501.37 ± 0.81 |
+| Inclination, ° | 28.6135 ± 0.0005 | 28.6135 ± 0.0006 |
+| Largest q·α of the set, kPa·° | 261 | 120 |
+
+**The navigation set, 20 draws, PEG, M at 0.3**: 20 of 20 in orbit and 20 on target (run 13, off target since the set was first recorded, reaches its target at 28.6161°). Inclination 28.6153°, 3σ 0.0018°, inside its 0.01° band: the named miss of run 11 is gone. Perigee 3σ 1.02 km, apogee 3σ 0.60 km.
+
+**The Mach number itself**, on the six hardest draws (11, 13, 21, 23, 25, 34), standard law:
+
+| m | Result |
+|---|---|
+| 0.1 | too low: kicks of 10.6 to 110.6 s; draw 23 in orbit off target with no Δv left, draw 34 lost (`evt.outOfPropellant`), draw 13 at 28.663° |
+| 0.2 | six of six on target, kicks 8.0 to 11.2 s |
+| 0.3 | six of six on target, kicks 8.0 to 11.2 s; within 0.1 km of 0.2 |
+| 0.5 | the same as 0.3, to the figures printed |
+| P | the same as 0.3, to the figures printed |
+
+On Falcon 9 the lifted ceiling acts between T+5.5 s and T+15.6 s at the latest, which is why 0.3 and 0.5 give one answer; 0.2 ends it about a second early on draws 23 and 34 and moves their apsides by 0.1 km.
+
+**Soyuz-2.1b's set** (a stored programme, so P does not reach it): its four recorded losses, flown alone.
+
+| Draw | main | M at 0.3 |
+|---|---|---|
+| 1 | lost, `evt.aeroBreakup`, q·α 304 kPa·° | on target, 493.8 × 506.2 km |
+| 16 | lost, `evt.insertionAbandoned` | on target, 493.6 × 506.3 km |
+| 20 | lost, `evt.aeroBreakup`, q·α 307 kPa·° | lost, `evt.aeroBreakup`, q·α 307 kPa·° |
+| 23 | lost, `evt.aeroBreakup`, q·α 308 kPa·° | on target, 497.3 × 502.8 km |
+
+On Soyuz the torque does set a limit inside the lifted window (5.5° at the least), so its relief is narrowed, not removed.
+
+### 5.4 What M at 0.3 would move in the pinned tests
+
+The whole default unit suite run once on this machine with M at 0.3 switched on: 446 of 449 files and 11,699 of 11,704 cases pass. The five that fail are pins of flights in a wind:
+
+| File | Case | Why it moves |
+|---|---|---|
+| `tests/rigid-flex-golden.test.ts` | "falcon9 flies its first 160 s exactly as recorded", "soyuz21a flies its first 160 s exactly as recorded", "Falcon 9 flies the same with every option given and off" | goldens recorded in the crosswind; to be re-recorded |
+| `tests/monte-carlo.test.ts` | "flies the dispersed vehicle, its chambers 3 % up, through the dispersed air" | a pinned dispersed flight |
+| `tests/kick-backstop.test.ts` | KB5 (a), trial 11 leaving its kick on the hand-over | trial 11's kick would end on its own test at T+17.9 s; the hand-over's exit would be held by the 0° kick's flight alone, or by another flight |
+
+Not flown under any candidate: the heavy and fleet suites. From what was flown: the 131 calm fleet flights would not move; 28 of the 34 fleet flights in wind would, in their first seconds; the four Falcon 9 sets' count gates (`maxLost: 4`, `minOnTarget: 33`; the navigation set's 19) would hold with room, and the navigation set's `knownBandMiss` entry would have to go, since its test fails once the miss is gone.
+
+### 5.5 Reading
+
+- **The rise on the plumb line is not a defect.** The stack stands on the plumb line and rises along it; that is the owner's decision 2.ก of W-L. Putting the rise back on the radius would bring trial 11's kick back to about T+96 s and be the wrong physics for every six-DOF flight.
+- **The confidence ceiling is doing a load relief's work where there is no load to relieve.** At low speed a wind makes a large angle of attack at a small dynamic pressure. Holding the nose within 15° of the air velocity there turns the vehicle into the wind, and in a wind above about 11 m/s that feeds itself. M removes that and leaves the relief as it is from Mach m up, where the torque limit and the ceiling stand as today.
+- **M is preferred to P** on these figures: one rule for every vehicle, the stored programmes included, and no dependence on the guidance's phase. Between 0.2 and 0.5 the Mach number does not matter on Falcon 9; 0.3 is the middle.
+- **It is a change that moves flights**: every six-DOF flight in a wind, a little, and the dispersed sets a great deal. It would be a package of its own under HANDOVER-S20 §7: cases before the code, an independent review, the goldens re-recorded on a signed table, a heavy and fleet run.
 
 ## Not checked
 
+- The candidates of §5 on any vehicle but Falcon 9 and the four Soyuz-2.1b draws; the PEG and IGM sets of 40; Soyuz-2.1b's whole set of 30; the heavy and fleet suites.
+- Whether flying beyond 15° at low speed is within what the table's coefficients can be trusted for. The forces there are small beside the thrust (0.6 to 8 kPa), and the largest q·α of the 40 draws falls from 261 to 120 kPa·°, but no reference was consulted for the coefficients at 20° to 36°.
 - Whether the flights with the relief off stay within their structural and control limits to orbit. They were followed to T+130 s at most.
 - Why the 0.16° is carried to about 3° (the size of the loop's gain); only that it is, by the sweep of §2.
 - Any vehicle but Falcon 9, and any site but Cape Canaveral. The plumb line's lean across the plane depends on the latitude and the azimuth.
