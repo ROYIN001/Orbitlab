@@ -259,3 +259,71 @@ Run all nine with J2 off and on. Across the 18 cases, the largest
 differences at cutoff were 0.907 mm, 0.000283 mm/s and 2.73 × 10⁻¹¹ kg.
 The largest independent target residuals were 0.0198 m and 0.00268 mm/s.
 An independent repeat reproduced the command file and replay log.
+
+## Interface and release checks
+
+Open **Orbit → Engineer → Maneuvers → Finite burns**. With no plan
+selected, the three-apogee example opens. The single-apogee option
+shows why reaching the planned Δv need not yield the planned orbit.
+**Out-of-plane rendezvous** starts on a 400 km circle at 51.6°, changes
+to a target at 800 km and 52.6° with 2° node and −6° phase, and searches
+for the cheapest impulsive timing before correcting both engine runs.
+The plot compares the full burn sequence with the impulses. The
+readout uses radial height over a sphere of radius 6,378,137 m.
+The slider starts at sample 333 of 500 intervals since ignition.
+The residual checks the actual cutoff, independent of slider position.
+
+In the planner, **Set target plane** exposes the target's inclination
+and node. The same worker serves the timing grid and the selected
+transfer. A change drops the pending job and clears its plan. Stop and
+failure have different messages, both with a way to try again. Only
+**Adopt orbit and debit propellant** in the dialog applies the result.
+Applying a sample replaces the custom craft. The selected plan retains
+the original engine and remaining propellant of a craft from Launch or
+Build. Closing the preview without adoption leaves the plan alone.
+
+### Size with the checked-in snapshots
+
+Node 22.23.3, decimal kB. No budget or source assessment data changed.
+The build swaps U+0E01–U+0E4E with U+0031–U+007E in shorter generated
+third-argument string literals in six bank files. The same operation
+restores the original strings before the question constructors run.
+The application build reduced the bank from 414,745 to 313,741 bytes.
+The 157 parsed questions including answers serialize to 433,469 bytes
+in both builds, SHA-256
+`61fe03d686b0ff72823cb6861bdb04351f9dfb0c2f46809b6d4985b62258b20f`.
+The other exports including revision history compared equal as well.
+
+| Group | Base | 404fd764 | D-38 ceiling |
+| --- | ---: | ---: | ---: |
+| Shared Orbit worker entry | 3.7 | 3.8 | 5 |
+| Other chunks | 2405.4 | 2354.8 | 2410 |
+| Precache code | 11341.2 | 11294.9 | 11362 |
+| Cold page, report only | 3895.0 | 3907.3 | — |
+
+The cold page adds 12.3 kB and references 47 files in place of 41.
+The planner itself changed. The finite engine, dialog and job runner
+are loaded on demand. The worker, code and data remain precached.
+
+### Local tests
+
+The production build, type check and size check passed. The focused run
+passed 226 tests in 19 files, the worker graph 17 in one file and Node
+verification and sharding 154. The panel ran in Thai, English and Russian
+on Chromium 153, Firefox 155 and WebKit 26.6. Checks covered 320 px,
+a single replay, a split injection, a target in another plane under J2,
+cancellation, exhausted fuel and explicit adoption. These are software
+browsers. Minimum-version hardware was unavailable.
+
+The first whole-page run exposed a test epoch mismatch. At JD 2461391.02
+the remaining fuel was 514.850135 kg, against 514.850359 kg on the
+reference date, because Earth's orientation in GCRF changes. The test
+now sets the browser clock to 2026-09-26T00:00:00Z (JD 2461309.5).
+No tolerance changed. The full three-language journey passed in 42.3 s
+locally at BROWSER_SCALE=0.125. It checks a cold offline opening on the
+Russian phone, chunk retry, keyboard focus, a stopped grid, the SSO
+arrival and the unrounded fuel in the next plan.
+
+D-64 at 404fd764 is
+`0717f3bb3053506c54fa349222716f0755d18754554114e555a69fc8e8d55fcb`.
+The previous release's Heavy and Fleet evidence cannot cover this change.
