@@ -38,9 +38,9 @@
  * that inclination through the position come within PLANE_HOLD_ANGLE of each other
  * (near where the latitude equals the inclination, which a minimum-inclination
  * ascent passes) the plane through the position is ill-defined, and from the
- * first guidance cycle there the plane is held in inertial space; a flight that
- * never comes that near is steered exactly as the plane through its position
- * says. The cut-off itself is still the ascent's
+ * first guidance cycle there, with the law engaged, the plane is held in inertial
+ * space; a flight that never has a guidance cycle, with the law engaged, that
+ * near is steered exactly as the plane through its position says. The cut-off itself is still the ascent's
  * (src/physics/sim/ascent.ts).
  */
 import { MU_EARTH, R_EARTH } from './constants';
@@ -51,7 +51,7 @@ import { engineMassFlow, type VehicleModel } from './vehicle';
 
 /**
  * The angle between the two planes of inclination `inclination` through the position `r`, rad: 2·acos(|cos i| / cos φ),
- * φ the geocentric latitude. 0 where the latitude reaches the inclination (and over the poles, where no plane of it passes).
+ * φ the geocentric latitude. 0 where the latitude reaches the inclination (180° − i for a retrograde one) (and over the poles, where no plane of it passes).
  */
 export function planesApart(r: Vec3, inclination: number): number {
   const cosLat = Math.hypot(r.x, r.y) / norm(r), ratio = Math.abs(Math.cos(inclination)) / cosLat;

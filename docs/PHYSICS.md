@@ -817,11 +817,14 @@ point-mass and six-DOF flights take it.
 of the insertion ellipse v_T = √(μ(2/r_T − 2/(r_T + r_a))), a flight-path angle of zero, in the
 plane of the mission's inclination through the vehicle's present position, until the two such
 planes through it come within 4° of each other (near where the latitude equals the inclination,
-which a minimum-inclination ascent passes); from that guidance cycle the plane is held in inertial
-space, because the plane through the present position is ill-defined there and its heading swings.
-A flight that never comes that near is steered exactly as before. The cut-off is
-still the ascent's own (src/physics/sim/ascent.ts), on the orbit reached, so an elliptical insertion may be cut when its apoapsis arrives and its periapsis is
-safe, before the law's own t_go runs out; the burns that follow set the rest.
+which a minimum-inclination ascent passes). From the first guidance cycle with the law engaged at
+such a position the plane is held in inertial space, because the plane through the present position
+is ill-defined there and its heading swings; a solution that is not ok (the stages left short of
+the target, or a diverged solve) releases it, and the next hold takes its own. A flight that never
+has a guidance cycle, with the law engaged, that near is steered exactly as before. The cut-off is
+still the ascent's own (src/physics/sim/ascent.ts), on the orbit reached, so an elliptical
+insertion may be cut when its apoapsis arrives and its periapsis is safe, before the law's own t_go
+runs out; the burns that follow set the rest.
 
 **The stages left** (`burnProfile`): walking the stages the ascent flies (the weak final stage
 left out, as the standard law leaves it), each at vacuum thrust from its mass at ignition —
