@@ -28,6 +28,17 @@ try {
   const executable = process.env.CHROMIUM || chromium.executablePath();
   report.browserRuntime = { configuredExecutableSha256: sha256(readFileSync(executable)), playwright: report.runtime.playwright };
   const expected = selectShard(plan.suites.browser.names, gate.shard);
+  // Temporary HANDOVER-K2 rule 2 evidence. The ordinary shard runs
+  // immediately afterwards. Restore the original runner before merge.
+  if (plan.mode === 'ci') {
+    for (let trial = 1; trial <= 4; trial++) {
+      const check = await runJourneys({ names: ['oe4-burns'] });
+      if (!check.ok || check.results.length !== 1 || check.results[0].name !== 'oe4-burns') {
+        throw new Error('OE-4 repetition failed in ' + id + ' trial ' + trial);
+      }
+      console.log('OE4_BURNS_PASS', id, trial, check.results[0].seconds);
+    }
+  }
   const { results, ok } = await runJourneys({ smoke: plan.suites.browser.smoke, shard: gate.shard });
   report.journeys = results;
   if (results.some(result => typeof result.browserVersion !== 'string' || !result.browserVersion)) throw new Error('Missing actual launched browser version');
