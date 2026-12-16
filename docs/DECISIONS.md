@@ -1192,6 +1192,19 @@ solver and on J2. The release procedure here applies to OE-4.
    Heavy and Fleet run. Merge after all gates pass and check the release
    on the public site.
 
+After seeing the desktop and phone layouts in the three languages, the
+before-and-after table and the build experiment, the owner replied on
+16 December 2026.
+
+1. “อนุมัติร่างและผลก่อน–หลัง J2” approves the layout, copy and the
+   J2-on table for both the selected trip and the cheapest timing.
+2. “อนุมัติให้แยกตรวจทั้งสองกรณีและระบุแหล่งที่มาตามจริง” separates the
+   480 km Curtis example and the independently integrated GTO to GEO
+   comsat transfer. Keep the 1% Δv and 10% Robbins limits.
+3. “อนุมัติการย่อตอน build โดยคงเพดานและข้อมูลเดิม” approves reversible
+   packing of the Thai strings of the built-in question bank during
+   the build. Retain all 157 questions and answers and all D-38 ceilings.
+
 See the [brief](development/plan/S20-3B-OE4.md) and
 [physics, before and after, and tests](development/reports/3B-OE4.md).
 

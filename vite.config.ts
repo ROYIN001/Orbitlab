@@ -215,7 +215,7 @@ function sharedWorkersPlugin(): Plugin {
   const re = /new URL\(\s*'(\.\/[\w.-]+\.worker\.ts)'\s*,\s*import\.meta\.url\s*\)/g;
   // Like worker entries, the on-demand viewer needs its built address before
   // the first import resolves. It must keep its named exports for retries.
-  const panels = ['oe1', 'oe2', 'oe3', 'oe5', 'oe6'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
+  const panels = ['oe1', 'oe2', 'oe3', 'oe4', 'oe5', 'oe6'].map(tool => ({ tool, url: `new URL('./${tool}/panel.ts', import.meta.url)` }));
   const left = /new URL\([^)]*\.worker\.\w/;
   const query = /[?&](?:shared)?worker(?:[&=]|$)/;
   return {
@@ -227,6 +227,9 @@ function sharedWorkersPlugin(): Plugin {
       return null;
     },
     buildStart() {
+      // The planner retries a failed dynamic import by URL. Retain the
+      // runner's named export when other panels also import it statically.
+      this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-tools-job.ts'), name: 'oe-tools-job', preserveSignature: 'strict' });
       this.emitFile({ type: 'chunk', id: join(root, 'src/orbit/oe-flight.ts'), name: 'oe-flight', preserveSignature: 'strict' });
       // Keep ODM in its own chunk. A static edge from the module worker
       // keeps the entire dependency graph visible to the dictionary audit.

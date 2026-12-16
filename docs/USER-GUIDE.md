@@ -411,10 +411,40 @@ and the satellite flies the plan, burn by burn.
 
 **Plan from now** starts the plan at the time on the clock, and **Carry on from the new orbit**
 makes the orbit at the end the playground's. At the Engineer level, **Rendezvous (Lambert)**
-plans a transfer to a satellite in your orbit's plane, at a height and a phase you choose. The
-**Porkchop** tab plots the total Δv of every departure time and time of flight: the white ring
-is the cheapest, the red one the transfer planned. Click a point to plan it instead. The tour
-at Watch has a step for Hohmann's transfer.
+starts with a circular target in your orbit's plane. Choose its height and
+phase. Turn on **Set target plane** to change its inclination and ascending
+node. The phase offset Δu now compares the angles from each orbit's own
+ascending node at the starting epoch.
+
+The **Porkchop** tab plots the total impulsive Δv for different departures
+and times of flight. The white ring marks the cheapest cell, the red one
+the current choice. Click a coloured cell to plan that trip. With J2 on,
+both the plot and the plan use the drift model the playground flies.
+A blank cell in a corrected search can indicate a path below 100 km or
+a transfer the solver could not verify. Stop and recalculate as needed.
+
+**Finite burns** in Orbit → Engineer → Maneuvers uses the selected plan or
+opens an example. Try **GTO → GEO · 3 burns** with J2 off. At 490 N the
+spacecraft needs 1,844.94 m/s and has 35.78 kg of propellant left. Try a
+single burn. Flying the original command leaves the perigee around 31,026 km.
+
+- Set the mass including propellant, the propellant load, specific impulse
+  and thrust. A craft brought from Launch or Build keeps its own engine
+  and fuel. Change J2 for the selected plan in the playground.
+- **Calculate trajectory** starts the simulation. The shaded intervals
+  show when the engine fires. Drag the slider to read the altitude.
+  **Burn details** gives times in seconds from the starting epoch. A burn
+  centred on zero begins before it. Split apogee burns use separate passes.
+- A rendezvous adjusts both commands to meet the moving target at cutoff.
+  Multiple apogee burns adjust the outer commands to reach the circle in
+  the target plane at any longitude. Other discrete maneuvers show the
+  result of flying the original commands. Edelbaum's spiral is separate.
+- **Adopt orbit and debit propellant** continues at cutoff with the
+  remaining fuel in O03. Applying an example replaces the current orbit
+  and custom spacecraft. Close without applying to keep the original plan.
+
+The [calculation and its limits](development/reports/3B-OE4.md) include
+the definition of gravity loss and why it differs from a change in total Δv.
 
 **Lambert transfers** opens a separate experiment in Orbit → Engineer → Maneuvers.
 Start with **One turn, two solutions**. Both paths go from A to the position

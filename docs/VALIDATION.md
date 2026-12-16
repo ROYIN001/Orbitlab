@@ -1525,7 +1525,7 @@ closed forms and to the published figures of real orbits, in `tests/kepler.test.
 The planner (`src/orbit/maneuvers.ts`) builds every plan the way it would be flown. The orbit
 is carried to the burn, the burn is added to the velocity there, and the new orbit is read off
 the state. The closed forms sit beside the plans. The tests hold each plan to its closed form,
-and both to worked examples. Burns are impulsive: no finite-burn or gravity losses.
+and both to worked examples. The default uses instantaneous burns.
 `tests/maneuvers.test.ts` and `tests/maneuver-setup.test.ts` hold them.
 
 | case | reference | model | tolerance |
@@ -1554,10 +1554,28 @@ and both to worked examples. Burns are impulsive: no finite-burn or gravity loss
 - `elementsFromState` leaves ω at 0 for an equatorial ellipse and measures ν from the perigee,
   so the elements do not give the state back. The playground's `orbitFromState` puts the
   perigee's longitude into ω instead, which the GTO→GEO plan needs after its plane change.
-- A rendezvous is planned against a target in the chaser's own plane, at a chosen height and
-  phase. A target in another plane (an ISS-like orbit from a Starlink-like one) costs over
-  12 km/s whatever the timing, which teaches nothing about rendezvous: a real one starts with
-  the launch into the target's plane.
+- A rendezvous defaults to the chaser's plane. Engineer can change the
+  target's inclination and node. With J2 on, OE-4 uses the playground's
+  secular rates for the search, correction and replay. The three
+  [PF-04](development/reports/PF-04-silent-answers.md) misses changed
+  from 15–60 km to less than 8 mm including a 1 µs time offset.
+
+**Finite burns (OE-4).** The optional calculation uses the shared Cowell
+engine, with mass flow and an inertially fixed thrust vector per arc.
+Compare the [registered inputs, scope and measurements](development/reports/3B-OE4.md)
+and [independent reference generator](../tests/fixtures/astro/tools/finite/make_oe4.py).
+
+| Case | Reference | Acceptance |
+| --- | --- | --- |
+| PF-04 and a target in a different plane | Independent rotating triad and actual planner replay | 0.1 m and 0.1 mm/s |
+| Short transverse burns of 6, 60 and 120 s | Robbins approximation reproduced by Singleton | 10% of signed loss |
+| Coasts and burns including J2 | Orekit 13.1.9 | 0.02 m, 0.02 mm/s and 10⁻⁷ kg |
+| Curtis companion, example 6.15 part one from 480 km | Independent integration with velocity steering | 1% Δv and 0.01% cutoff speed |
+| Comsat from GTO to GEO in two or three burns | SciPy integration and shooting with free final longitude | 1% Δv, 0.1 m/s per command and replay within 1 m and 1 mm/s |
+
+The comsat problem is a separate benchmark. The tests use no published
+GTO figure attributed to Curtis. These bounds measure agreement between
+calculations under stated models. They do not predict flight accuracy.
 
 ### Continue in orbit (O03)
 

@@ -7,6 +7,13 @@ The owner authorized OE-4 on 16 December 2026 in chat.
 - “ใช้วิถีที่แก้แล้วเมื่อเปิด J2 และคงผลเดิมเมื่อปิด J2 โดยตรวจตารางก่อน–หลัง”
 - “เปิด PR ให้เอเจนต์อิสระ 2 คนตรวจ รัน CI และ Heavy + Fleet รวมกัน 1 รอบ รวมเมื่อผ่านครบ และตาม Pages จนเว็บจริงพร้อม”
 
+After review, on the same day, the owner answered “อนุมัติร่างและผลก่อน–หลัง J2”,
+“อนุมัติให้แยกตรวจทั้งสองกรณีและระบุแหล่งที่มาตามจริง” and
+“อนุมัติการย่อตอน build โดยคงเพดานและข้อมูลเดิม”. This covers the screen
+and copy, [the J2 table](#before-and-after-measured-on-the-frozen-inputs),
+the two distinct checks for Curtis and GTO to GEO, and lossless packing
+of the Thai question text. See [the decision](../../DECISIONS.md#s20-phase-3b-and-the-j2-comparison-oe-4-16-december-2026).
+
 **D-25.** This exceeds the usual 400 changed source lines. A new
 propagator result, its transfer checks, worker boundary, controls and
 O03 adoption have to agree on the same commands and the same cutoff.

@@ -299,7 +299,11 @@ to see how the choice of linear model affects the predicted position.
 The maneuver planner (O02, `src/orbit/maneuvers.ts`) plans Hohmann and bi-elliptic transfers,
 plane changes, GTO→GEO, phasing, deorbit burns, Edelbaum's low-thrust spiral and the user's own
 prograde/normal/radial burns, draws each plan and flies it. At the Engineer level it adds a
-Lambert rendezvous chosen on a porkchop plot. With a spacecraft (the one a flight handed on, or
+Lambert rendezvous chosen on a porkchop plot. Choose the target's inclination and
+ascending node or keep the original plane. With J2 on, the planner and plot
+correct for the same secular drift. **Finite burns** compares the achieved
+orbit and gravity loss with the impulses. Try [three apogee burns to GEO](docs/development/reports/3B-OE4.md).
+With a spacecraft (the one a flight handed on, or
 one described by hand) every plan is budgeted against its own propellant by the rocket equation
 (O03, `src/orbit/budget.ts`). **What satellites do** (O04, `src/orbit/applications.ts`) points a
 dish at a geostationary satellite from a city or typed-in coordinates, and shows the footprint,

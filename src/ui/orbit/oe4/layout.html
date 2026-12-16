@@ -1,0 +1,26 @@
+<header><div class="brand">
+<svg viewBox="0 0 48 48" fill="none" stroke="#78e6cc" stroke-width="1.7" aria-hidden="true">
+<ellipse transform="rotate(-37 24 24)" cx="24" cy="24" rx="24" ry="12"/><circle fill="#78e6cc" cx="24" cy="24" r="5"/>
+<path d="M25 9Q35 4 41 9" stroke="#ffbf7a" stroke-linecap="round" stroke-width="4"/><circle cx="41" cy="9" r="3" fill="#0d1722" stroke="#ffbf7a"/></svg>
+<div><small>ORBIT &nbsp;/&nbsp; ENGINEER &nbsp;·&nbsp; OE-4</small><h2></h2></div></div>
+<div class="choice"><select autocomplete="off" id="oe4-example"></select><label class="pill"><input autocomplete="off" id="oe4-j2" type="checkbox">J2</label></div></header>
+<div class="body">
+<aside><h3 data-k="vessel"></h3><p id="oe4-desc"></p><div class="fields"></div>
+<p id="oe4-source"></p>
+<button type="button" id="oe4-run"></button><hr><h4 data-k="mode"></h4><p id="oe4-mode"></p><p class="value" id="oe4-model"></p><p id="oe4-orientation"></p></aside>
+<div role="status" id="oe4-notice"></div>
+<div class="right" hidden>
+<div class="row"><div class="legend"><span><b></b><span data-k="finite"></span></span><span><b class="dashed"></b><span data-k="ideal"></span></span><span><b class="band"></b><span data-k="on"></span></span></div><div class="badge" role="status"></div></div>
+<div class="panels">
+<div class="card plot"><div class="section-head"><h3 data-k="mission"></h3><span class="value mint" id="oe4-alt"></span></div>
+<svg id="oe4-figure" viewBox="0 0 440 223" role="img"></svg>
+<input type="range" autocomplete="off" min="0" max="500" value="333" id="oe4-slider">
+<div class="metric"><label class="reading" for="oe4-slider"><span id="oe4-state"></span></label><span class="value" id="oe4-clock"></span></div></div>
+<div class="card">
+<table><thead><tr><th data-k="compare"></th><th class="gold" data-k="ideal"></th><th class="mint" data-k="finite"></th></tr></thead><tbody id="oe4-metrics"></tbody></table>
+</div></div>
+<div class="bar"></div>
+<details id="oe4-events"><summary data-k="burns"></summary><div class="table-box"><table id="oe4-sequence"></table></div><p data-k="timeNote"></p></details>
+</div></div>
+<footer hidden><span id="oe4-confirm"></span><button type="button" id="oe4-apply" data-k="adopt"></button></footer>
+<details class="read"><summary data-k="read"></summary><p data-k="note"></p><p data-k="forces"></p><p data-k="loss"></p><p data-k="missNote"></p></details>
