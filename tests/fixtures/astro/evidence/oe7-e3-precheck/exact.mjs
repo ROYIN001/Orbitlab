@@ -1,6 +1,6 @@
 // E-3 by the phase rule on level A (two-body) at short and long arcs, written out for exact.py to hold against the
 // exact linearization of the two-body motion. Also the deliberate breaks a reviewer will try, each against the pair.
-// [THETA=1e-3] node exact.mjs > $OUT/exact.json     (after p3-precheck's node/build.mjs; P3_OUT set)
+// [THETA=1e-3] [GRID=quarters] node exact.mjs > $OUT/exact.json     (the whole span is asked every 6 h, or with GRID=quarters at a quarter, a half and the end; after p3-precheck's node/build.mjs; P3_OUT set)
 import path from 'node:path';
 const B = await import(path.resolve(process.env.P3_OUT, 'base.mjs'));
 const { propagateCowellWithCost, ORBITS, REFERENCE_CONSTANTS, referenceEop, levelForces, bodyOf, statesOf } = B;
@@ -22,7 +22,7 @@ for (const o of ORBITS) for (const level of (process.env.LEVELS ?? 'A').split(',
   let y0; try { y0 = statesOf(o, level)[0]; } catch { continue; } if (!y0) continue;
   const span = o.spanDays * 86400;
   for (const T of [60, 600, 5400, 21600, span]) {
-    const times = T === span ? [span / 4, span / 2, span] : [T];
+    const times = T !== span ? [T] : process.env.GRID === 'quarters' ? [span / 4, span / 2, span] : Array.from({ length: span / 21600 }, (_, i) => (i + 1) * 21600);
     const th = +(process.env.THETA ?? 1e-3), { dr, dv } = sizes(y0, T, th);
     const M1 = diff(o, level, y0, times, dr, dv), M2 = diff(o, level, y0, times, dr / 2, dv / 2);
     const first = sizes(y0, times[0], th), F1 = diff(o, level, y0, times, first.dr, first.dv), F2 = diff(o, level, y0, times, first.dr / 2, first.dv / 2);

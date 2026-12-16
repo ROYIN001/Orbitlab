@@ -31,4 +31,5 @@ print('orbit            level   T, s   dr, m   dv, m/s  capped | scaled error ag
 for c in json.load(open(sys.argv[1])):
     gm = mpf(c['gm']); X = [exact(c['y0'], mpf(t), gm) for t in c['times']]
     e = {k: max(scaled(c[k][i], X[i]) for i in range(len(X))) for k in KEYS}
+    if len(X) > 1: print('    pair, single by instant: ' + '  '.join(f"{c['times'][i] / 3600:.0f} h {scaled(c['pair'][i], X[i]):.1e} {scaled(c['single'][i], X[i]):.1e}" for i in range(len(X))))
     print(f"{c['orbit']:16s} {c['level']} {c['T']:8.0f} {c['dr']:8.2f} {c['dv']:8.4f} {str(c['capped']):14s} | " + '  '.join(f'{k} {e[k]:.1e}' for k in KEYS))
