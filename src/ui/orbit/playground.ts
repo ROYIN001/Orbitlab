@@ -414,13 +414,13 @@ export class OrbitPlayground {
   // ─── the model ────────────────────────────────────────────────────────────
 
   /** M-ORBIT-002: `thaiId` names the Thai satellite only when `next` is the orbit made from it. */
-  private setOrbit(next: Orbit, presetId: string = CUSTOM, thaiId: string | null = null, cutoff?: { r: Vec3; v: Vec3 }): void {
+  private setOrbit(next: Orbit, source: string | { cutoff: Pick<OrbitState,'r'|'v'> } = CUSTOM, thaiId: string | null = null): void {
     this.orbit = next;
     // Lifetime converts a physical Cowell cutoff to mean elements once.
     // Presets, edits and adopted impulsive plans already supply mean elements.
-    this.entryState = cutoff ? { r:cutoff.r, v:cutoff.v, jd:next.jd0 } : entryStateAfter('edit', null);
+    this.entryState = typeof source === 'string' ? entryStateAfter('edit', null) : { ...source.cutoff, jd:next.jd0 };
     this.apps = appsOnOrbit(this.apps, thaiId);
-    this.presetId = presetId;
+    this.presetId = typeof source === 'string' ? source : CUSTOM;
     this.replan();
     this.syncFields();
     this.renderFacts();
@@ -861,7 +861,7 @@ export class OrbitPlayground {
         this.skyLabel = null;
         if (this.view === 'porkchop' || this.view === 'cannon') this.view = '3d';
         this.jd0 = flight.final.jd0;
-        this.setOrbit(flight.final,CUSTOM,null,flight.end);
+        this.setOrbit(flight.final,{ cutoff:flight.end });
         this.receipt = after;
         this.orbitView?.setOrbit(this.orbit,true);
         this.render();
