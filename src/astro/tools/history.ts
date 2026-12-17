@@ -90,6 +90,10 @@ function moment(rows: readonly number[][], over: number): number[] {
  * (r = 0, r x v exactly 0, or magnitudes at which r x v is not finite). And after the arithmetic: any number of the
  * result not finite, which finite inputs can reach by overflow. With one carried state the covariance and its sigmas
  * are NaN by their meaning and are not what that last rule looks at.
+ *
+ * Only what is not finite is refused. States near either end of the range of a double are outside what this is for
+ * and get finite figures that mean nothing: squares that underflow give sigmas of 0, and a radius near 1e308 gives
+ * axes of zeros.
  */
 export function scatterOf(carried: readonly State[], newest: State): Scatter {
   const count = carried.length;
@@ -109,7 +113,8 @@ export function scatterOf(carried: readonly State[], newest: State): Scatter {
   const longest = differences.reduce((most, d) => Math.max(most, Math.hypot(d[0], d[1], d[2])), 0);
   const size = longest / Math.hypot(x0[0], x0[1], x0[2]);
 
-  // A difference or a mean that is not finite leaves `aboutZero` not finite, so neither is asked by itself.
+  // A difference or a mean that is not finite leaves `aboutZero` not finite, so neither is asked by itself. The same
+  // holds for a carried number that is not finite: the check before the arithmetic says the text's rule in its words.
   if (![...aboutZero, ...(count > 1 ? covariance : []), size].every(Number.isFinite)) return scatterNaN(count);
   return { count, differences, mean, covariance, sigmas: roots(covariance), aboutZero, zeroSigmas: roots(aboutZero), size };
 }

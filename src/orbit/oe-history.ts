@@ -15,8 +15,11 @@
  *   is below every number), and of those the last in `sets`.
  * - Every other set is used or is left out for the first of these reasons that applies. 'object': its `satnum` is
  *   not the newest's (a `satnum` of NaN is no object's). 'epoch': it has no epoch, or another set counts in its place
- *   (the newest too). 'window': it is more than `windowDays` older than the newest, or more than 36,525 days whatever
- *   the window. 'sgp4': the propagator returns an error for it at the newest epoch, or a state that is not finite.
+ *   (the newest too). 'window': it is more than `windowDays` older than the newest, or its days to the newest are
+ *   more than 36,525 either way or are not a number, whatever the window. 'sgp4': the propagator returns an error
+ *   for it at the newest epoch, or a state that is not finite.
+ * - Which set counts at an epoch is settled before the window and before SGP4, so a sound set is lost to a copy of
+ *   its epoch with a larger `elnum` that SGP4 then refuses.
  * - The fields the method does not read (`name`, `classification`, `intldesg`, `epochYear`, `epochDays`, `revnum`,
  *   and `elnum` outside a tie) do not matter, whatever they hold. Nor do `ndot` and `nddot`: the propagator is given
  *   them and does not use them.
@@ -117,14 +120,20 @@ export function historyOf(sets: readonly ElementSet[], options: HistoryOptions =
   const used: number[] = [], ages: number[] = [], carried: State[] = [];
   dated.slice(0, -1).forEach((k, i) => {
     const age = days(sets[k], sets[newest]);
-    let s: State | null = null;
-    if (days(sets[k], sets[dated[i + 1]]) === 0) why[k] = 'epoch';
-    else if (age > oldest) why[k] = 'window';
-    else if (!(s = at(k))) why[k] = 'sgp4';
+    // The newest is asked directly as well as the next set: with an epoch split very unevenly between its two parts
+    // a set can have the newest's epoch and not its neighbour's.
+    if (age === 0 || days(sets[k], sets[dated[i + 1]]) === 0) why[k] = 'epoch';
+    // Sets in order have ages that are numbers and not negative. Epoch parts of absurd size can give any age, and
+    // none outside the span reaches the propagator.
+    else if (age > oldest || !(Math.abs(age) <= OLDEST)) why[k] = 'window';
     else {
-      used.push(k);
-      ages.push(age);
-      carried.push(s);
+      const carriedState = at(k);
+      if (!carriedState) why[k] = 'sgp4';
+      else {
+        used.push(k);
+        ages.push(age);
+        carried.push(carriedState);
+      }
     }
   });
   const left = why.flatMap((w, index) => (w ? [{ index, why: w }] : []));
