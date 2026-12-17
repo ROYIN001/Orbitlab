@@ -63,9 +63,9 @@ describe('OE-7 panel', () => {
   });
 
   it('prints a distance with three or four figures, in metres under a kilometre', () => {
-    expect([0, .172, 3.74, 66.3, 91, 99.96, 100, 107, 999.4, 999.96, 1000, 1547, 7295, 123456, 999999, 1e6, 1234567, 12345678].map(distance)).toEqual([
+    expect([0, .172, 3.74, 66.3, 91, 99.96, 100, 107, 999.4, 999.96, 1000, 1547, 7295, 123456, 999999, 1e6, 1234567, 9999600, 12345678].map(distance)).toEqual([
       '0.00 m', '0.172 m', '3.74 m', '66.3 m', '91.0 m', '100 m', '100.0 m', '107.0 m', '999.4 m', '1000 m', '1.000 km', '1.547 km', '7.295 km',
-      '123.5 km', '1000 km', '1000 km', '1235 km', '12346 km',
+      '123.5 km', '1000 km', '1000 km', '1235 km', '10000 km', '12346 km',
     ]);
   });
 
@@ -80,6 +80,8 @@ describe('OE-7 panel', () => {
 
   it('draws the red region from the first row whose cloud is too long, the first row included, and inward from one revolution', () => {
     const row = (t: number, size: number) => ({ t, utc: '', linear: [1, 1, 1], rates: [0, 0, 0], curved: [1, 1, 1], inward: -2.5, size });
+    // Royin's answer of 17 Dec 2026 (docs/DECISIONS.md): the warning is red over 10 % of the orbit's radius.
+    expect(LONG).toBe(0.1);
     expect(longFrom([row(0, LONG * 1.5), row(300, LONG * 2)])).toBe(0);
     expect(longFrom([row(0, LONG), row(300, LONG * 1.01)])).toBe(1);
     expect(longFrom([row(0, 0), row(300, LONG)])).toBe(-1);
