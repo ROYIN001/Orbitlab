@@ -1,0 +1,22 @@
+linear 60 conditions 1.11 to 7.36e+07
+circle cost 84.4533 condition 7.878 last size 6.1e-28
+circle cost 97.8753 condition 8.715 last size 2.2e-32
+circle cost 89.0224 condition 2.973 last size 2.2e-27
+circle cost 91.5008 condition 10.02 last size 1.3e-29
+circle cost 96.05 condition 9.847 last size 9.7e-29
+circle cost 108.078 condition 7.761 last size 2.8e-32
+bard cost 0.00788883 condition 31.25 last size 5.1e-28
+bard cost 0.0096776 condition 31.61 last size 2.7e-28
+bard cost 0.014113 condition 42.9 last size 2.3e-31
+P1 station fixes 6 h m 219 cost 202.986 condition 111.3 truth off 1.43 last size 4.5e-18
+P1z the same, no noise m 219 cost 7.62902e-20 condition 111.3 truth off 1.82e-11 last size 3.5e-28
+P2 transfer fixes 24 h m 219 cost 195.814 condition 2596 truth off 2.25 last size 6.0e-17
+P4 molniya fixes 24 h m 219 cost 234.613 condition 336.9 truth off 1.22 last size 2.8e-19
+R1 station range, a day m 54 cost 47.5692 condition 2130 truth off 1.51 last size 2.6e-18
+R2 station rate, a day m 54 cost 53.1525 condition 2505 truth off 0.828 last size 1.8e-14
+R3 station range rate angles, one pass m 88 cost 77.859 condition 11.02 truth off 1.83 last size 6.2e-18
+A1 station angles, a day m 108 cost 98.4521 condition 1460 truth off 0.814 last size 1.8e-16
+A2 station angles, one pass m 44 cost 31.1518 condition 38.18 truth off 0.386 last size 6.2e-14
+R4 station range, two passes m 40 cost 18.0027 condition 764.7 truth off 1.22 last size 4.3e-14
+N1 navigation range, a day m 45 cost 41.4754 condition 144 truth off 1.66 last size 8.6e-17
+N2 navigation all four, a day m 180 cost 198.111 condition 141.5 truth off 0.824 last size 2.7e-18
