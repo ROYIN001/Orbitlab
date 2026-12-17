@@ -47,7 +47,8 @@
  *   not a finite number above 0, `steps` given and not a whole number of 1 or more (an option that is undefined is not
  *   given). Refused at the start, 'model': no answer there. Refused at the start, 'few': fewer residuals than
  *   parameters, looked for after 'model'. A refusal has `x` a copy of `start`, `covariance` and `sigmas` NaN,
- *   `residuals` empty, `cost`, `condition` and `size` NaN and `steps` 0.
+ *   `residuals` empty, `cost`, `condition` and `size` NaN, `steps` 0, and `evaluations` and `partials` 0 for 'input'
+ *   and 1 otherwise.
  * - Every other end holds the last point: its x, residuals and cost (or the answer of the last small step, in
  *   'converged'), its covariance, sigmas and condition, and the last size formed.
  * - The weights are the model's. There is no sigma here, the covariance is not scaled by the cost, no observation is
@@ -80,7 +81,7 @@ export interface Fit {
   why: FitEnd;
   /** The parameters at the end. */
   x: number[];
-  /** Row-major, x.length squared: the inverse of (partials^T partials) at the last point. */
+  /** Row-major, x.length squared: the inverse of (partials^T partials) at the last point (the header says which that is at each end). */
   covariance: number[];
   /** The roots of the covariance's diagonal. */
   sigmas: number[];
@@ -89,7 +90,7 @@ export interface Fit {
   cost: number;
   /** The largest singular value of the partials with columns of unit length over the smallest, at the same point as the covariance. */
   condition: number;
-  /** The size of the last step examined. */
+  /** The size of the last step examined: the last one formed, which after a success at the last step is the old point's. */
   size: number;
   /** Steps begun, calls of the model, and calls that asked for partials. */
   steps: number;
@@ -106,13 +107,18 @@ const TENS = [1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1, 1e1, 1e2,
 const LEAST = -9, MOST = 12, FIRST = -3;
 /** A singular value at or under the count of residuals times this, times the largest, is rounding. */
 const ROUNDING = 2 ** -52;
-/** The most times the rotations go over every pair of columns. */
+/**
+ * The most times the rotations go over every pair of columns. A triangle that needed more would be left with columns
+ * not at right angles, and the covariance would be quietly wrong: the review's hardest matrices (n to 200, equal and
+ * nearly parallel columns, conditions to 1e14) took 26 sweeps at the most.
+ */
 const SWEEPS = 60;
 
 /** A usable answer of the model. `squares` is the sum of the squares of each column of the partials, where asked. */
 interface Answer {
   residuals: number[];
   cost: number;
+  /** The model's own array, not a copy: it is read once more, in `pointOf`, before the model is called again. */
   partials: readonly number[] | null;
   squares: number[];
 }
@@ -247,12 +253,15 @@ function rotated(w: number[], n: number): number[] {
         const t = (zeta < 0 ? -1 : 1) / (Math.abs(zeta) + Math.sqrt(1 + zeta * zeta));
         if (t === 0) continue;
         const c = 1 / Math.sqrt(1 + t * t), s = c * t;
-        for (const matrix of [w, v]) {
-          for (let i = 0; i < n; i++) {
-            const a = matrix[i * n + p], b = matrix[i * n + q];
-            matrix[i * n + p] = c * a - s * b;
-            matrix[i * n + q] = s * a + c * b;
-          }
+        for (let i = 0; i < n; i++) {
+          const a = w[i * n + p], b = w[i * n + q];
+          w[i * n + p] = c * a - s * b;
+          w[i * n + q] = s * a + c * b;
+        }
+        for (let i = 0; i < n; i++) {
+          const a = v[i * n + p], b = v[i * n + q];
+          v[i * n + p] = c * a - s * b;
+          v[i * n + q] = s * a + c * b;
         }
         turned = true;
       }
@@ -315,6 +324,7 @@ function stepOf(point: Point, damping: number): number[] {
   const { lengths, zero, values, vectors, projections } = point, n = lengths.length;
   const step = new Array<number>(n).fill(0);
   for (let i = 0; i < n; i++) {
+    // a zero column's parameter does not move, whatever rounding the vectors hold in its row
     if (zero[i]) continue;
     let sum = 0;
     for (let j = 0; j < n; j++) {
