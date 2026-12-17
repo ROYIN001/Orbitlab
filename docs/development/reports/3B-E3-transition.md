@@ -67,7 +67,7 @@ The orchestrating session's own set, kept from the seats: `tests/fixtures/astro/
 - `npm run -s typecheck`: clean.
 - The unit files `scripts/verification/select-checks.mjs` lists for these paths: 64 files, 592 of 592, 473 s.
 - `npx vite build && node scripts/bundle-budget.mjs`: `bundle budget: ok`. Against a build of main's source on the same machine, the raw and the gzip size of every group are equal; the brotli column differs by 0.1 to 0.2 kB in five rows (the app chunk, `structure`, and three sums), and the precache manifest's hash differs, because a build embeds its commit's short SHA.
-- `node scripts/verification/d64-hash.mjs`: `e9b66f1b4668230990a39fd1e01d20d4c6509a7457aaa9d2a9acd7a51a85f927` on this branch and on main `50c1b416`.
+- `node scripts/verification/d64-hash.mjs`: `e9b66f1b4668230990a39fd1e01d20d4c6509a7457aaa9d2a9acd7a51a85f927` on this branch and on main `302dfb08` (as on `50c1b416`, where the runs above were made).
 - The time of the 25 runs in Node on this machine, whole span asked every 6 h: `station` 1.13 s at level D and 0.07 s at level A; `transfer` 0.62 s and 0.06 s.
 - No heavy, fleet or browser run was made here; the pull request's CI runs the browser journeys its plan selects.
 
