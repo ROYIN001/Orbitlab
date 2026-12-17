@@ -1,0 +1,33 @@
+   P1 station fixes 6 h converged steps 3 partials 3
+   P1z the same, no noise converged steps 4 partials 4
+   P2 transfer fixes 24 h converged steps 4 partials 4
+   P4 molniya fixes 24 h converged steps 4 partials 4
+   R1 station range, a day converged steps 10 partials 9
+   R2 station rate, a day converged steps 5 partials 5
+   R3 station range rate angles, one pass converged steps 4 partials 4
+   A1 station angles, a day converged steps 9 partials 8
+   A2 station angles, one pass converged steps 4 partials 4
+   R4 station range, two passes converged steps 4 partials 4
+   N1 navigation range, a day converged steps 4 partials 4
+   N2 navigation all four, a day converged steps 4 partials 4
+failures 0
+bard condition: 0.0564 of its bound (6)
+bard cost: 4.2e-07 of its bound (6)
+bard covariance: 0.0603 of its bound (6)
+bard sigma: 0.0603 of its bound (6)
+bard steps: 6 (6)
+bard x: 0.0211 of its bound (6)
+circle condition: 1.25e-09 of its bound (1)
+circle cost: 0.0479 of its bound (4)
+circle covariance: 2.13e-09 of its bound (1)
+circle sigma: 2.13e-09 of its bound (1)
+circle steps: 4 (4)
+circle x: 0.114 of its bound (3)
+linear condition: 0.098 of its bound (5 n 2 m 4 condition 3.2e+04)
+linear cost: 0.000403 of its bound (47 n 2 m 4 condition 2.4e+07)
+linear covariance: 0.098 of its bound (5 n 2 m 4 condition 3.2e+04)
+linear sigma: 0.098 of its bound (5 n 2 m 4 condition 3.2e+04)
+linear steps: 2 (0 n 2 m 2 condition 6.6e+03)
+linear x: 0.00454 of its bound (37 n 2 m 60 condition 2.9e+07)
+orbit covariance: 0.0101 of its bound (R2 station rate, a day)
+orbit x: 0.676 of its bound (R2 station rate, a day)
