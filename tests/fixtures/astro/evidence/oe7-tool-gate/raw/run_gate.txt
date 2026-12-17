@@ -1,0 +1,34 @@
+   00005, e 0.19, 24 h, degree 2: 145 rows, worst 5.67e-14, used -, period 7984.790 s, 0.7 s for both
+      first 85.0000 / 640.000 / 120.000 m; last 210.036 / 1114.51 / 128.681 m, curved 210.036 / 1114.51 / 128.681, inward 0.07602, size 0.0001333
+   28057, sun-synchronous, 6 h, every force: 73 rows, worst 1.38e-13, used -, period 6023.135 s, 2.3 s for both
+      first 12.0000 / 45.0000 / 20.0000 m; last 12.0274 / 47.5140 / 19.9230 m, curved 12.0274 / 47.5140 / 19.9230, inward 0.0001176, size 0.000006642
+   28129, navigation, 24 h, degree 4, Sun and Moon: 145 rows, worst 1.46e-14, used -, period 43080.288 s, 0.5 s for both
+      first 300.000 / 1200.00 / 450.000 m; last 300.040 / 1199.68 / 450.149 m, curved 300.040 / 1199.68 / 450.149, inward 0.02031, size 0.00004507
+   24208, stationary, 72 h, central: 145 rows, worst 7.83e-14, used -, period 85736.398 s, 0.1 s for both
+      first 900.000 / 2500.00 / 700.000 m; last 900.005 / 2766.63 / 700.035 m, curved 900.005 / 2766.63 / 700.035, inward 0.05267, size 0.00006574
+   09880, Molniya 1-36, 24 h, degree 2, Moon: 145 rows, worst 5.47e-15, used -, period 43020.723 s, 0.6 s for both
+      first 150.000 / 420.000 / 60.0000 m; last 226.129 / 1109.60 / 60.0489 m, curved 226.129 / 1109.60 / 60.0489, inward 0.04614, size 0.00002486
+   06251, low with drag, 6 h, degree 2: 73 rows, worst 3.97e-12, used -, period 5542.709 s, 1.5 s for both
+      first 400.000 / 300.000 / 90.0000 m; last 323.998 / 558.871 / 89.2742 m, curved 323.998 / 558.871 / 89.2742, inward 0.00006257, size 0.00008247
+   station, an older set, 24 h, degree 20, drag: 145 rows, worst 0.00e+0, the same doubles, used -, period 5577.977 s, 5.9 s for both
+      first 55.0000 / 5000.00 / 230.000 m; last 54.9225 / 5002.87 / 221.180 m, curved 54.9841 / 5002.87 / 221.180, inward 1.839, size 0.0007354
+   23599, transfer e 0.71, 24 h, central: 145 rows, worst 1.20e-14, used -, period 19295.502 s, 0.2 s for both
+      first 200.000 / 900.000 / 300.000 m; last 1059.62 / 2028.27 / 453.762 m, curved 1059.62 / 2028.27 / 453.762, inward 0.1480, size 0.0001809
+   28129, navigation, 168 h, degree 2: 169 rows, worst 6.50e-16, used -, period 43082.893 s, 0.8 s for both
+      first 107.000 / 308.000 / 169.000 m; last 115.512 / 10450.8 / 168.791 m, curved 115.549 / 10450.8 / 168.791, inward 2.063, size 0.0003929
+   sun-synchronous history, 14 days, 24 h, degree 2: 145 rows, worst 0.00e+0, the same doubles, used 14, period 6026.592 s, 0.7 s for both
+      first 91.2122 / 1089.85 / 69.0143 m; last 393.381 / 6475.14 / 57.3453 m, curved 393.402 / 6475.14 / 57.3454, inward 2.857, size 0.0009061
+   navigation history, every set, 72 h, degree 4, Sun and Moon: 145 rows, worst 0.00e+0, the same doubles, used 14, period 43078.700 s, 0.8 s for both
+      first 91.2218 / 1096.04 / 64.2624 m; last 738.918 / 62983.9 / 96.7590 m, curved 746.997 / 62983.9 / 96.7653, inward 76.81, size 0.002370
+   station history in another order, 30 days, 6 h, degree 20, drag: 73 rows, worst 0.00e+0, the same doubles, used 14, period 5586.908 s, 1.8 s for both
+      first 91.2407 / 1089.83 / 68.3201 m; last 348.609 / 2162.67 / 52.0804 m, curved 348.609 / 2162.67 / 52.0804, inward 0.3373, size 0.0003178
+   sun-synchronous, the newest and two earlier: 0 rows, worst 0.00e+0, the same doubles, used 2, period 0.000 s, 0.0 s for both
+failures 0
+A entries, long: 0.0111 of its bound (114 long)
+A entries, ordinary: 0.00368 of its bound (76 ordinary)
+A entries, thin: 0.00355 of its bound (103 thin)
+A position block: 0.0222 of its bound (23 ordinary)
+B closed form, ordinary: 0.000125 of its bound (case 28, 7 revolutions)
+B closed form, thin: 0.0297 of its bound (case 105, 13 revolutions)
+D rows, history: 0.00 of its bound (sun-synchronous history, 14 days, 24 h, degree 2)
+D rows, typed: 0.000397 of its bound (06251, low with drag, 6 h, degree 2)
