@@ -1,12 +1,14 @@
 // Loaded only when the tool is opened. The force settings reuse OE-1's labels.
 export const text = {
   th: {
-    lead: "ดูว่าความไม่แน่นอนของตำแหน่งดาวเทียมดวงนี้โตขึ้นอย่างไรตามเวลา เมื่อเริ่มจากค่าที่กำหนดและโคจรภายใต้แรงที่เลือก",
+    lead: "ดูว่าความไม่แน่นอนของตำแหน่งวัตถุนี้โตขึ้นอย่างไรตามเวลา เมื่อเริ่มจากค่าที่กำหนดและโคจรภายใต้แรงที่เลือก",
     first: "ความไม่แน่นอนตอนเริ่ม",
     source: "ที่มาของค่า",
     typed: "พิมพ์ค่าเอง",
     history: "ประวัติ TLE ของวัตถุนี้",
     sets: "ชุด",
+    set: "ชุด",
+    sets2: "ชุด",
     message: "ข้อความเตือนการเข้าใกล้ (CDM)",
     fit: "ผลการกำหนดวงโคจร (OE-8)",
     soon: "ยังไม่เปิดใช้",
@@ -15,7 +17,7 @@ export const text = {
     days: "วัน",
     every: "ทุกชุดที่มี",
     historyNote: "นำชุดค่าเก่าแต่ละชุดของวัตถุนี้ไปยังเวลาของชุดใหม่สุดด้วย SGP4 แล้ววัดว่ากระจายห่างกันเท่าไร การคำนวณเริ่มที่เวลาของชุดใหม่สุด",
-    few: "ใช้ได้เพียง {n} ชุด ต้องมีชุดเก่าที่ใช้ได้อย่างน้อย 3 ชุด",
+    few: "ใช้ได้เพียง {n} ต้องมีชุดเก่าที่ใช้ได้อย่างน้อย 3 ชุด",
     historyTitle: "สิ่งที่ประวัติให้มา",
     used: "ชุดเก่าที่ใช้ และช่วงเวลาย้อนหลัง",
     left: "ชุดที่ไม่ใช้",
@@ -25,7 +27,7 @@ export const text = {
     other: "เป็นของวัตถุอื่น",
     spread: "ความกระจายตอนเริ่ม (1σ)",
     offset: "ชุดเก่าเฉลี่ยอยู่ห่างชุดใหม่สุด",
-    historyLimits: "ประวัติบอกได้เพียงว่าชุดค่าเก่ากระจายรอบชุดใหม่สุดเท่าไร ไม่เห็นความคลาดเคลื่อนที่ทุกชุดมีร่วมกัน ไม่รู้ว่าวัตถุปรับวงโคจรระหว่างทางหรือไม่ และชุดที่เก่ากว่าย่อมอยู่ไกลกว่า",
+    historyLimits: "ประวัติบอกได้เพียงว่าชุดค่าเก่ากระจายรอบชุดใหม่สุดเท่าไร ไม่เห็นความคลาดเคลื่อนที่ทุกชุดมีร่วมกัน ไม่รู้ว่าวัตถุปรับวงโคจรระหว่างทางหรือไม่ และชุดที่เก่ากว่ามักอยู่ไกลกว่า",
     axes: ["แนวรัศมี", "แนวโคจร", "แนวขวาง"],
     growth: "อัตราโตตามแนวโคจร (m ต่อวัน)",
     typedNote: "ค่าตั้งต้นคือค่าประมาณที่แอปใช้สำหรับชุดค่าวงโคจรที่เพิ่งออกใหม่ของวงโคจรชนิดนี้ ส่วนของความเร็วคำนวณให้สอดคล้องกับการโคจรของวัตถุเอง",
@@ -42,17 +44,19 @@ export const text = {
     long: "กลุ่มยาวเกินหนึ่งในสิบของรัศมีวงโคจร ค่าหลังจุดนี้อยู่นอกช่วงที่ตรวจสอบไว้",
     note: "เส้นทึบรวมผลของวงโคจรโค้ง เส้นประคือคำตอบแบบเส้นตรงของแนวรัศมี ผลนี้บอกเพียงว่าค่าตอนเริ่มโตอย่างไรภายใต้แรงที่เลือก ยังไม่รวมความไม่แน่นอนของแรงต้านบรรยากาศและของแบบจำลองเอง",
     from: "ค่าตอนเริ่มมาจาก",
-    runs: "โคจรซ้ำ 25 รอบการคำนวณเพื่อหาเมทริกซ์ส่งผ่านสถานะ",
+    runs: "คำนวณเส้นทางซ้ำ 25 ครั้งเพื่อหาเมทริกซ์ส่งผ่านสถานะ",
     scrub: "เวลาที่ผ่านไป (วินาที)",
     bad: "ใส่ตัวเลขที่มากกว่าศูนย์ให้ครบทุกช่อง"
   },
   en: {
-    lead: "See how the position uncertainty of this satellite grows with time, starting from the values given and flying under the forces chosen.",
+    lead: "See how the position uncertainty of this object grows with time, starting from the values given and flying under the forces chosen.",
     first: "Starting uncertainty",
     source: "Where the values come from",
     typed: "Typed values",
     history: "This object's own TLE history",
     sets: "sets",
+    set: "set",
+    sets2: "sets",
     message: "Conjunction data message (CDM)",
     fit: "Orbit determination result (OE-8)",
     soon: "Not available yet",
@@ -61,7 +65,7 @@ export const text = {
     days: "days",
     every: "Every set there is",
     historyNote: "Each earlier element set of this object is carried to the newest set's time with SGP4, and their spread is measured. The calculation starts at the newest set's time.",
-    few: "Only {n} sets could be used. At least 3 usable earlier sets are needed.",
+    few: "Only {n} could be used. At least 3 usable earlier sets are needed.",
     historyTitle: "What the history gave",
     used: "Earlier sets used, and how far back",
     left: "Sets not used",
@@ -71,7 +75,7 @@ export const text = {
     other: "of another object",
     spread: "Starting spread (1σ)",
     offset: "The earlier sets sit, on average, this far from the newest",
-    historyLimits: "A history shows only how the earlier sets spread around the newest one. It cannot see an error all the sets share, it does not know whether the object manoeuvred in between, and an older set is always further off.",
+    historyLimits: "A history shows only how the earlier sets spread around the newest one. It cannot see an error all the sets share, it does not know whether the object manoeuvred in between, and an older set is usually further off.",
     axes: ["Radial", "Along-track", "Cross-track"],
     growth: "Along-track growth (m per day)",
     typedNote: "The defaults are the app's estimate for a newly issued element set on this kind of orbit. The velocity part is worked out to agree with the object's own motion.",
@@ -87,18 +91,20 @@ export const text = {
     size: "Length of the cloud against the orbit's radius",
     long: "The cloud is longer than a tenth of the orbit's radius. Values past this point are outside the range that was checked.",
     note: "Solid lines include the orbit's curve. The dashed line is the straight-line answer for the radial direction. This shows only how the starting values grow under the forces chosen. It leaves out the uncertainty of atmospheric drag and of the model itself.",
-    from: "Starting values from",
+    from: "Starting values:",
     runs: "25 flights of the arc for the state transition matrix",
     scrub: "Elapsed time in seconds",
     bad: "Enter a number above zero in every field."
   },
   ru: {
-    lead: "Посмотрите, как растёт со временем неопределённость положения этого спутника при заданных начальных значениях и выбранных силах.",
+    lead: "Посмотрите, как растёт со временем неопределённость положения этого объекта при заданных начальных значениях и выбранных силах.",
     first: "Начальная неопределённость",
     source: "Источник значений",
-    typed: "Ввести вручную",
+    typed: "Ввод вручную",
     history: "История TLE этого объекта",
     sets: "наборов",
+    set: "набор",
+    sets2: "набора",
     message: "Сообщение о сближении (CDM)",
     fit: "Результат определения орбиты (OE-8)",
     soon: "Пока недоступно",
@@ -107,7 +113,7 @@ export const text = {
     days: "сут.",
     every: "Все имеющиеся наборы",
     historyNote: "Каждый более ранний набор элементов этого объекта переносится на момент самого нового набора с помощью SGP4, и измеряется их разброс. Расчёт начинается с момента самого нового набора.",
-    few: "Удалось использовать только {n} наборов. Нужно не менее 3 пригодных ранних наборов.",
+    few: "Удалось использовать только {n}. Нужно не менее 3 пригодных ранних наборов.",
     historyTitle: "Что дала история",
     used: "Использовано ранних наборов и за какой срок",
     left: "Не использованы",
@@ -117,7 +123,7 @@ export const text = {
     other: "другого объекта",
     spread: "Начальный разброс (1σ)",
     offset: "Ранние наборы в среднем отстоят от нового на",
-    historyLimits: "История показывает только, как ранние наборы разбросаны вокруг самого нового. Она не видит ошибку, общую для всех наборов, не знает, маневрировал ли объект между ними, а более старый набор всегда отстоит дальше.",
+    historyLimits: "История показывает только, как ранние наборы разбросаны вокруг самого нового. Она не видит ошибку, общую для всех наборов, не знает, маневрировал ли объект между ними, а более старый набор обычно отстоит дальше.",
     axes: ["По радиусу", "Вдоль орбиты", "Поперёк орбиты"],
     growth: "Рост вдоль орбиты (m в сутки)",
     typedNote: "По умолчанию подставлена оценка приложения для только что выпущенного набора элементов на орбите этого класса. Скоростная часть рассчитана так, чтобы соответствовать собственному движению объекта.",
@@ -139,3 +145,13 @@ export const text = {
     bad: "Введите число больше нуля в каждое поле."
   }
 } as const;
+
+/**
+ * A count of sets with the noun in the form the number asks for: "1 set", "2 sets"; in Russian "1 набор",
+ * "2 набора", "5 наборов", "21 набор".
+ */
+export function setsOf(n: number, words: { set: string; sets2: string; sets: string }): string {
+  const ten = n % 10, hundred = n % 100;
+  const noun = ten === 1 && hundred !== 11 ? words.set : ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? words.sets2 : words.sets;
+  return n + ' ' + noun;
+}

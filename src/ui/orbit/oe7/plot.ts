@@ -14,6 +14,19 @@ export const COLORS = ['#87e8cb', '#ffbd79', '#9fb7ff'];
 export const LONG = 0.1;
 
 type Words = { young: string };
+
+/** The first row whose cloud is longer than LONG, or −1. The red region starts there, at the first row too. */
+export const longFrom = (rows: Carried['rows']): number => rows.findIndex(r => r.size > LONG);
+/** `inward` is shown from one revolution on; before that the words say it is too early. */
+export const inwardOf = (row: Carried['rows'][number], period: number, young: string): string =>
+  row.t >= period ? distance(Math.abs(row.inward)) : young;
+/** The decades of the logarithmic scale; with every figure 0 (typed figures that underflow), one decade from 0.1 m. */
+export function decades(rows: Carried['rows']): { low: number; high: number } {
+  const all = rows.flatMap(r => [...r.curved, r.linear[0]]).filter(x => x > 0 && Number.isFinite(x));
+  if (!all.length) return { low: -1, high: 0 };
+  const low = Math.floor(Math.log10(Math.max(0.1, Math.min(...all))));
+  return { low, high: Math.max(low + 1, Math.ceil(Math.log10(Math.max(...all)))) };
+}
 type Estimate = { radial: number; along: number; cross: number };
 
 /** One logarithmic scale for the three directions. The cards, the table and the cursor always read the same sample. */
@@ -23,8 +36,7 @@ export function plot(root: HTMLElement, { rows, period }: Carried, estimate: (se
   const width = chart.clientWidth, height = chart.clientHeight;
   const left = 55, right = width - 24, bottom = height - 25, top = 13;
   if (right <= left) return;
-  const all = rows.flatMap(r => [...r.curved, r.linear[0]]).filter(x => x > 0);
-  const low = Math.floor(Math.log10(Math.max(0.1, Math.min(...all)))), high = Math.max(low + 1, Math.ceil(Math.log10(Math.max(...all))));
+  const { low, high } = decades(rows);
   const x = (i: number) => left + (right - left) * i / (rows.length - 1);
   const y = (m: number) => bottom - (bottom - top) * (Math.log10(Math.max(m, 10 ** low)) - low) / (high - low);
   const seconds = rows[rows.length - 1].t;
@@ -39,8 +51,8 @@ export function plot(root: HTMLElement, { rows, period }: Carried, estimate: (se
     if (width < 360 && i % 2) continue;
     svg += `<text x="${x((rows.length - 1) * i / 4)}" y="${bottom + 20}" text-anchor="middle">${seconds / 3600 * i / 4} h</text>`;
   }
-  const edge = rows.findIndex(r => r.size > LONG);
-  if (edge > 0) svg += `<rect x="${x(edge)}" y="${top}" width="${right - x(edge)}" height="${bottom - top}" fill="#ff8f8f" opacity=".09"/>`;
+  const edge = longFrom(rows);
+  if (edge >= 0) svg += `<rect x="${x(edge)}" y="${top}" width="${right - x(edge)}" height="${bottom - top}" fill="#ff8f8f" opacity=".09"/>`;
   const line = (value: (i: number) => number) => rows.map((_, i) => (i ? 'L' : 'M') + x(i).toFixed(2) + ' ' + y(value(i)).toFixed(2)).join('');
   COLORS.forEach((color, k) => {
     svg += `<path d="${line(i => rows[i].curved[k])}" stroke="${color}" fill="none" stroke-width="2.2" stroke-linejoin="round"/>`;
@@ -63,7 +75,7 @@ export function plot(root: HTMLElement, { rows, period }: Carried, estimate: (se
       const cells = line.querySelectorAll('td');
       [r.curved[k], r.linear[k], table[k]].forEach((m, c) => { cells[c].textContent = distance(m); });
     });
-    root.querySelector('.inward')!.textContent = r.t >= period ? distance(Math.abs(r.inward)) : w.young;
+    root.querySelector('.inward')!.textContent = inwardOf(r, period, w.young);
     root.querySelector('.size')!.textContent = (r.size * 100).toPrecision(2) + ' %';
     root.querySelector<HTMLElement>('.long')!.hidden = !(r.size > LONG);
   }

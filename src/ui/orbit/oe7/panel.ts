@@ -3,7 +3,8 @@ import type { Carried, UncertaintyRequest } from '../../../orbit/oe-uncertainty'
 import { HOURS } from '../../../orbit/oe-uncertainty-data';
 import { text as numerical } from '../oe1/text';
 import { text as sky } from '../oe2/text';
-import { text } from './text';
+import { setsOf, text } from './text';
+import { RATIOS, WINDOWS, enough, requestOf } from './request';
 import { uncertaintyTitle } from './title';
 import { COLORS, distance, plot } from './plot';
 import styles from './panel.css?inline';
@@ -45,15 +46,12 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   let reading = first;
   controls.append(el('h3', '', w.first));
   const origin = select(w.source, [
-    w.typed, `${w.history} · ${first.sets.length} ${w.sets} · ${w.soon}`, `${w.message} · ${w.soon}`, `${w.fit} · ${w.soon}`,
+    w.typed, `${w.history} · ${setsOf(first.sets.length, w)} · ${w.soon}`, `${w.message} · ${w.soon}`, `${w.fit} · ${w.soon}`,
   ], 0, 'origin');
-  // A history needs the newest set and three earlier ones at least: two sets have one difference and no scatter.
-  const enough = (r: Reading) => r.sets.length >= 4;
-  origin.input.options[1].text = enough(first) ? `${w.history} · ${first.sets.length} ${w.sets}` : `${w.history} · ${w.none}`;
-  [1, 2, 3].forEach(i => { origin.input.options[i].disabled = i > 1 || !enough(first); });
+  origin.input.options[1].text = enough(first.sets) ? `${w.history} · ${setsOf(first.sets.length, w)}` : `${w.history} · ${w.none}`;
+  [1, 2, 3].forEach(i => { origin.input.options[i].disabled = i > 1 || !enough(first.sets); });
   controls.append(origin.label);
-  const windows = [7, 14, 30, null];
-  const window = select(w.window, windows.map(d => d === null ? w.every : d + ' ' + w.days), 3, 'window');
+  const window = select(w.window, WINDOWS.map(d => d === null ? w.every : d + ' ' + w.days), 3, 'window');
   const fromHistory = el('div', 'from-history');
   fromHistory.append(window.label, el('p', 'hint', w.historyNote));
   const fromTyped = el('div', 'from-typed');
@@ -103,7 +101,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   }
   const sun = toggle('sun'), moon = toggle('moon'), radiation = toggle('light'), drag = toggle('drag');
   const assumptions = el('details');
-  const ratio = select(n.ratio, ['0.005', '0.010', '0.020', '0.050'], 1, 'ratio');
+  const ratio = select(n.ratio, [...RATIOS], 1, 'ratio');
   assumptions.append(el('summary', '', n.body), ratio.label);
   controls.append(assumptions);
 
@@ -162,22 +160,17 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
 
   async function run(scroll: boolean) {
     clear(n.busy);
-    const { jd, elements, table, name, age, teme } = reading;
+    const { elements, name, age, teme } = reading;
     source.textContent = [name, '#' + elements.satnum, reading.source, t('sky.f.age') + ' ' + age].join(' · ');
     if (!teme || closed.aborted) return;
-    const typed = [...sigma, growth].map(x => x.input.valueAsNumber);
-    const history = historical();
-    if (!history && !typed.every(x => Number.isFinite(x) && x > 0)) return clear(w.bad);
+    const input = requestOf(reading, {
+      span: span.input.selectedIndex, gravity: gravity.input.selectedIndex, ratio: ratio.input.selectedIndex, window: window.input.selectedIndex,
+      sun: sun.checked, moon: moon.checked, radiation: radiation.checked, drag: drag.checked,
+      history: historical(), typed: [...sigma, growth].map(x => x.input.valueAsNumber),
+    });
+    if (!input) return clear(w.bad);
     active = new AbortController();
     const { signal } = active;
-    const input: UncertaintyRequest = {
-      kind: 'uncertainty', jd, el: elements, table, hours: parseFloat(span.input.value),
-      degree: [0, 2, 4, 20][gravity.input.selectedIndex],
-      sun: sun.checked, moon: moon.checked, radiation: radiation.checked, drag: drag.checked,
-      ratio: Number(ratio.input.value),
-      // The figures go as typed: the worker completes them to a covariance at the state it flies from.
-      first: history ? { sets: reading.sets, windowDays: windows[window.input.selectedIndex] } : { sigmas: typed.slice(0, 3), growth: typed[3] },
-    };
     go.textContent = n.stop;
     go.classList.add('stop');
     controls.disabled = true;
@@ -189,7 +182,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       active = undefined;
       clear('');
       const used = carried.history;
-      if (used && !carried.rows.length) return clear(w.few.replace('{n}', String(used.used)));
+      if (used && !carried.rows.length) return clear(w.few.replace('{n}', setsOf(used.used, w)));
       result = carried;
       // The app's estimate beside the result is the one for a set as old as the arc is long, whichever source started it.
       started = epochOf(reading);
@@ -199,7 +192,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
         const three = (values: number[]) => values.map((m, i) => w.axes[i] + ' ' + distance(Math.abs(m))).join(' · ');
         const reasons = ([['window', w.outside], ['epoch', w.repeated], ['sgp4', w.refused], ['object', w.other]] as const)
           .filter(([why]) => used.left[why]).map(([why, label]) => used.left[why] + ' ' + label);
-        block.querySelector('.used')!.textContent = `${used.used} ${w.sets} · ${used.days.toFixed(1)} ${w.days}`;
+        block.querySelector('.used')!.textContent = `${setsOf(used.used, w)} · ${used.days.toFixed(1)} ${w.days}`;
         block.querySelector('.left')!.textContent = reasons.length ? reasons.join(' · ') : '0';
         block.querySelector('.spread0')!.textContent = three(used.sigmas);
         block.querySelector('.offset')!.textContent = three(used.mean);
@@ -228,7 +221,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   controls.onchange = () => clear(n.changed);
   const refresh = button('watch-btn', shared.refresh, () => { reading = capture(); defaults(); void run(false); });
   // With several sets on hand the history is what the owner asked this tool to start from.
-  if (enough(first)) { origin.input.selectedIndex = 1; show(); }
+  if (enough(first.sets)) { origin.input.selectedIndex = 1; show(); }
   layout.append(form, output);
   root.replaceChildren(el('style', '', styles), title, el('p', 'lead', w.lead), source, refresh, layout);
   void run(false);

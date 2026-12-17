@@ -10,8 +10,9 @@ import { runOrbitTool } from '../src/orbit/oe-tools-job';
 import { carryUncertainty, type Carried, type UncertaintyRequest } from '../src/orbit/oe-uncertainty';
 import { HOURS, intervalOf } from '../src/orbit/oe-uncertainty-data';
 import { parseTle, type ElementSet } from '../src/orbit/tle';
-import { distance } from '../src/ui/orbit/oe7/plot';
-import { text } from '../src/ui/orbit/oe7/text';
+import { LONG, decades, distance, inwardOf, longFrom } from '../src/ui/orbit/oe7/plot';
+import { enough, requestOf, type Choices } from '../src/ui/orbit/oe7/request';
+import { setsOf, text } from '../src/ui/orbit/oe7/text';
 import { uncertaintyTitle } from '../src/ui/orbit/oe7/title';
 
 const LANGUAGES = ['en', 'ru', 'th'];
@@ -62,10 +63,50 @@ describe('OE-7 panel', () => {
   });
 
   it('prints a distance with three or four figures, in metres under a kilometre', () => {
-    expect([0, .172, 3.74, 66.3, 91, 99.96, 107, 999.4, 999.96, 1000, 1547, 7295, 123456, 999999, 1e6, 1234567].map(distance)).toEqual([
-      '0.00 m', '0.172 m', '3.74 m', '66.3 m', '91.0 m', '100 m', '107.0 m', '999.4 m', '1000 m', '1.000 km', '1.547 km', '7.295 km',
-      '123.5 km', '1000 km', '1000 km', '1235 km',
+    expect([0, .172, 3.74, 66.3, 91, 99.96, 100, 107, 999.4, 999.96, 1000, 1547, 7295, 123456, 999999, 1e6, 1234567, 12345678].map(distance)).toEqual([
+      '0.00 m', '0.172 m', '3.74 m', '66.3 m', '91.0 m', '100 m', '100.0 m', '107.0 m', '999.4 m', '1000 m', '1.000 km', '1.547 km', '7.295 km',
+      '123.5 km', '1000 km', '1000 km', '1235 km', '12346 km',
     ]);
+  });
+
+  it('counts sets with the noun in the form the number asks for', () => {
+    expect([1, 2, 15].map(n => setsOf(n, text.en))).toEqual(['1 set', '2 sets', '15 sets']);
+    expect([1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 112].map(n => setsOf(n, text.ru))).toEqual([
+      '1 набор', '2 набора', '4 набора', '5 наборов', '11 наборов', '12 наборов', '14 наборов', '21 набор', '22 набора', '25 наборов',
+      '101 набор', '112 наборов']);
+    expect([1, 3].map(n => setsOf(n, text.th))).toEqual(['1 ชุด', '3 ชุด']);
+    expect(text.en.few.replace('{n}', setsOf(2, text.en))).toBe('Only 2 sets could be used. At least 3 usable earlier sets are needed.');
+  });
+
+  it('draws the red region from the first row whose cloud is too long, the first row included, and inward from one revolution', () => {
+    const row = (t: number, size: number) => ({ t, utc: '', linear: [1, 1, 1], rates: [0, 0, 0], curved: [1, 1, 1], inward: -2.5, size });
+    expect(longFrom([row(0, LONG * 1.5), row(300, LONG * 2)])).toBe(0);
+    expect(longFrom([row(0, LONG), row(300, LONG * 1.01)])).toBe(1);
+    expect(longFrom([row(0, 0), row(300, LONG)])).toBe(-1);
+    expect([inwardOf(row(5399, 0), 5400, 'young'), inwardOf(row(5400, 0), 5400, 'young')]).toEqual(['young', '2.50 m']);
+    // Typed figures so small that every carried number is 0 still give a scale.
+    expect(decades([{ ...row(0, 0), linear: [0, 0, 0], curved: [0, 0, 0] }])).toEqual({ low: -1, high: 0 });
+    expect(decades([{ ...row(0, 0), linear: [107, 0, 0], curved: [107, 1540, 171] }])).toEqual({ low: 2, high: 4 });
+  });
+
+  it('asks the job with the figures as typed and the choices of the form', () => {
+    const reading = { jd: typed.jd, elements: NEWEST, table: null, sets: STATION };
+    const choices: Choices = { span: 1, gravity: 3, ratio: 1, window: 3, sun: true, moon: false, radiation: true, drag: false, history: false, typed: [107, 308, 169, 1500] };
+    expect(requestOf(reading, choices)).toEqual({
+      kind: 'uncertainty', jd: typed.jd, el: NEWEST, table: null, hours: 24, degree: 20, sun: true, moon: false, radiation: true, drag: false,
+      ratio: .01, first: { sigmas: [107, 308, 169], growth: 1500 },
+    });
+    expect([0, 1, 2, 3].map(gravity => requestOf(reading, { ...choices, gravity })!.degree)).toEqual([0, 2, 4, 20]);
+    expect([0, 1, 2, 3].map(span => requestOf(reading, { ...choices, span })!.hours)).toEqual([6, 24, 72, 168]);
+    expect([0, 1, 2, 3].map(ratio => requestOf(reading, { ...choices, ratio })!.ratio)).toEqual([.005, .01, .02, .05]);
+    expect([0, 1, 2, 3].map(window => requestOf(reading, { ...choices, history: true, window })!.first))
+      .toEqual([7, 14, 30, null].map(windowDays => ({ sets: STATION, windowDays })));
+    for (const bad of [[0, 308, 169, 1500], [107, 308, 169, 0], [107, NaN, 169, 1500], [107, 308, 169, -1], [107, 308, Infinity, 1500]]) {
+      expect(requestOf(reading, { ...choices, typed: bad }), String(bad)).toBeNull();
+      // Typed figures are not read when the history is chosen.
+      expect(requestOf(reading, { ...choices, typed: bad, history: true })).not.toBeNull();
+    }
+    expect([STATION.slice(0, 3), STATION.slice(0, 4)].map(enough)).toEqual([false, true]);
   });
 
   it('shares the spans and their intervals between the page and the worker', () => {
@@ -176,6 +217,10 @@ describe('OE-7 reply check (W7)', () => {
       ['short, quality of a flight', history(2), copy(short[2], r => { r.quality = 'data'; })],
       ['short, two numbers in sigmas', history(1), copy(short[1], r => { r.history!.sigmas.pop(); })],
       ['short, a sigma that is no number', history(1), copy(short[1], r => { (r.history!.sigmas as unknown[])[0] = null; })],
+      ['short, history.days infinite', history(2), copy(short[2], r => { r.history!.days = Infinity; })],
+      ['short, one row', history(2), copy(short[2], r => { r.rows = [fromHistory.rows[0]]; })],
+      ['a count of left.object not whole', history(), copy(fromHistory, r => { r.history!.left.object = .5; })],
+      ['left.object missing', history(), copy(fromHistory, r => { delete (r.history!.left as Partial<Record<string, number>>).object; })],
       ['null', typed, null],
       ['another kind\'s reply', typed, { status: 'ok', rows: [] }],
     ];
