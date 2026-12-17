@@ -1,0 +1,13 @@
+failures 0
+O1 azimuth on the sky: 1.37e-15 (bound 1e-14; Hobart low 250 km el 59.07)
+O1 delay over itself: 2.55e-15 (bound 1e-14; Mauna Kea low 250 km el 89.54)
+O1 elevation: 1.78e-15 (bound 1e-14; Hobart low 250 km el 89.62)
+O1 range over itself: 3.00e-15 (bound 1e-14; Mauna Kea low 250 km el 89.54)
+O1 range rate, m/s: 1.46e-11 (bound 1e-10; Hobart GTO near perigee el 25.72)
+O3 partials, angles near the zenith: 2.75e-12 (bound 3.740389802867471e-11; Hobart sun-synchronous el 89.99)
+O3 partials, azel: 4.14e-15 (bound 1e-12; Mauna Kea low 250 km el 74.88)
+O3 partials, range: 2.29e-15 (bound 1e-12; Kourou GTO near perigee el 71.89)
+O3 partials, range2: 2.29e-15 (bound 1e-12; Kourou GTO near perigee el 71.89)
+O3 partials, rate: 2.32e-15 (bound 1e-12; Mauna Kea low 250 km el 89.54)
+O3 partials, rate2: 2.55e-15 (bound 1e-12; Mauna Kea low 250 km el 89.54)
+O7 azimuth in [0, 2pi): 0.00e+0 (bound 0; Svalbard low 250 km el 2.03)

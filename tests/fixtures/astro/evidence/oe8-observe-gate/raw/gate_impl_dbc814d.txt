@@ -1,0 +1,13 @@
+failures 0
+O1 azimuth on the sky: 8.88e-16 (bound 1e-14; Hobart sun-synchronous el 1.38)
+O1 delay over itself: 4.44e-16 (bound 1e-14; Svalbard sun-synchronous el 0.45)
+O1 elevation: 2.22e-16 (bound 1e-14; Svalbard HEO e 0.85 el 69.93)
+O1 range over itself: 3.33e-16 (bound 1e-14; Mauna Kea MEO el 1.00)
+O1 range rate, m/s: 1.82e-12 (bound 1e-10; Svalbard GTO near perigee el 1.76)
+O3 partials, angles near the zenith: 3.45e-13 (bound 3.740389802867471e-11; Hobart sun-synchronous el 89.99)
+O3 partials, azel: 8.38e-16 (bound 1e-13; Mauna Kea lunar distance el 32.37)
+O3 partials, range: 3.97e-16 (bound 1e-13; Svalbard HEO e 0.85 el 69.93)
+O3 partials, range2: 3.66e-16 (bound 1e-13; Svalbard GTO near perigee el 89.74)
+O3 partials, rate: 7.75e-16 (bound 1e-13; Hobart HEO e 0.85 el 0.62)
+O3 partials, rate2: 5.37e-16 (bound 1e-13; Svalbard GTO near perigee el 1.70)
+O7 azimuth in [0, 2pi): 0.00e+0 (bound 0; Svalbard low 250 km el 2.03)
