@@ -1,0 +1,7 @@
+## CHANGELOG
+
+- Base (S20 3B, OE-7 Task 1, E-3): `src/astro/tools/transition.ts`, the state transition matrix of an arc the numerical propagator flies, by central differences at two displacements, extrapolated, with the displacement sized by a written rule. Held to the exact linearization of two-body motion within 2.0e-9 and to the reference tool's own matrix within 2.1e-9 on the gravity-only levels, 8.1e-8 with the Sun and the Moon on the eccentric orbits and 1.5e-7 with drag; 40 cases in two test files. Nothing calls it, so no figure of the app moves, and the D-64 hash and every bundle group's size equal main's.
+
+## PROGRESS
+
+| S20 3B, OE-7 Task 1: E-3, the transition matrix of a flown arc (a new module nothing calls, its fixtures and tests) | Merged, waiting for publish (PR #331, the CI run on its head, which the pull request names; D-64 hash `e9b66f1b…` equal to main's) | Reference author, implementer and reviewer were separate seats; the reviewer's 54 breaks found 20 the first 27 cases missed and one defect (a span of −0), and the round added row T14 and two lines of the module. The gate's own eight orbits are inside every bound against the exact matrix and against the reference tool, and no number moved across the fix. E-5 (the covariance), the history of element sets and the panel are next and are still drafts. | [3B-E3-transition.md](reports/3B-E3-transition.md), [S20-3B-OE7.md](plan/S20-3B-OE7.md) §6 |
