@@ -570,6 +570,12 @@ end at a gate; PROGRESS's register holds each package's state.
   assume small separations. CW assumes a circular orbit. The experiment
   omits perturbations and thrust and rejects a second orbit whose perigee
   falls below 120 km.
+- [Position uncertainty](development/reports/3B-OE7-tool.md) carries a first
+  covariance along an object's orbit by the flight's transition matrices. It
+  starts from typed figures or from the object's own TLE history; a conjunction
+  message and an orbit determination result are not sources yet. A history
+  cannot show an error all its sets share or a manoeuvre between them. Figures
+  past a cloud a tenth of the orbit's radius long are outside the checked range.
 - The maneuver planner defaults to impulses and flags burns longer than a
   tenth of an orbit. [Finite burns](development/reports/3B-OE4.md) models
   centred, constant-thrust arcs with gravity alone, at most seven days
