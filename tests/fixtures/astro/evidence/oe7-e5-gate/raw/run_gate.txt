@@ -1,0 +1,21 @@
+<DIR>/mod5.mjs  chunk │ size: 19.43 kB
+
+√ rolldown v1.2.8 Finished in 106.75 ms
+  samples h-e01 0.03: radial -1.72e-3, linear radial over samples 0.1608, cross 1.22e-3, inward -3.94e-3, along -1.47e-3
+  samples h-e01 0.08: radial 2.12e-4, linear radial over samples 0.0611, cross 6.65e-3, inward -2.97e-3, along 1.59e-3
+  samples h-e06 0.03: radial -9.08e-4, linear radial over samples 0.9981, cross -2.50e-3, inward -1.08e-2, along -4.23e-5
+  samples h-e06 0.08: radial -4.42e-3, linear radial over samples 0.9889, cross -7.29e-4, inward -9.68e-3, along 1.76e-3
+  samples h-low 0.03: radial 3.06e-3, linear radial over samples 0.2350, cross -2.47e-3, inward 4.16e-3, along 2.38e-3
+  samples h-low 0.08: radial 5.87e-3, linear radial over samples 0.0905, cross 4.98e-4, inward 5.54e-3, along 5.13e-3
+U1 sigma (5e-12): worst 1.15e-13 at gate-5 A 216000 full
+U1 block (2e-14): worst 8.79e-15 at gate-5 A 151200 full
+U4 sigma (1e-12): worst 6.66e-16 at gate-1 C 43200 frame x2500 gm 398600441500000
+U4 size (1e-12): worst 6.66e-16 at gate-1 G 21600 typed x1 gm 398600441500000
+U4 inward over inwardScale (1e-12): worst 5.50e-16 at gate-1 G 21600 frame x2500 gm 42828000000000
+U12 sigma over the largest of its half (1e-6): worst 7.53e-15 at gate-1 A 86400 rank one
+U8 radial (3 %; 7 % above e 0.5): worst 5.87e-3 at h-low 0.08
+U8 cross-track (3 %; 7 %): worst 6.65e-3 at h-e01 0.08
+U8 inward (6 %): worst 1.08e-2 at h-e06 0.03
+U8 size (1e-9): worst 4.44e-16 at h-low 0.08
+U9 along-track, linear (3 %): worst 5.13e-3 at h-low 0.08
+results: 543 carried, 1629 curve, 75 deficient, 6 samples; failures of kind: 0
