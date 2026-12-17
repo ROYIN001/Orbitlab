@@ -519,6 +519,42 @@ describe('historyOf, from the text', () => {
     for (let k = 0; k < 14; k++) expect(apart(carried(sets[k], wgs84), carried(sets[k], {})), `set ${k}`).toBeGreaterThan(10);
   });
 
+  it('from the text: where sets of more than one object share the latest epoch, the object is that of the last of them, and the tie rule then chooses among its sets', () => {
+    const sets = station();
+    const b = historyOf(sets);
+    const all = range(0, 15);
+    // another object's set at the newest epoch, with a larger set number, which does not choose the object
+    const other = { ...sets[14], satnum: sets[14].satnum + 1, elnum: sets[14].elnum + 5 };
+    // placed last: the object is the other's, and every set of the file is another object's
+    const last = historyOf([...sets, other]);
+    expect(last.newest).toBe(15);
+    expect(last.state).not.toBeNull();
+    expect(last.used).toEqual([]);
+    expect(last.left).toEqual(all.map((index) => ({ index, why: 'object' })));
+    expectNoScatter(last.scatter, 'the other object last');
+    // placed first: the object is the file's, and the result is as without the other
+    const first = withOne(sets, other, 0);
+    expectAsWithout(historyOf(first.sets), b, first.moved, 0, 'object', 'the other object first');
+
+    // two sets of the object chosen at that epoch: the last of the three names the object, the set number its newest
+    const higher = { ...sets[14], elnum: sets[14].elnum + 1, mo: sets[14].mo + 1e-3 };
+    const r = historyOf([...sets.slice(0, 14), higher, other, sets[14]]);
+    expect(r.newest).toBe(14);
+    expect(r.left).toEqual([{ index: 15, why: 'object' }, { index: 16, why: 'epoch' }]);
+    expect(r.used).toEqual(range(0, 14));
+    expect(unlike(r.ages, b.ages)).toBe(0);
+    expect(unlike(numbersOf(r.state as State), numbersOf(historyOf([higher]).state as State))).toBe(0);
+    expect(unlike(numbersOf(r.state as State), numbersOf(b.state as State))).toBeGreaterThan(0);
+    // and of the other object: its two sets last, the one with the smaller set number the very last
+    const otherHigher = { ...other, elnum: other.elnum + 1, mo: other.mo + 1e-3 };
+    const q = historyOf([...sets, otherHigher, other]);
+    expect(q.newest).toBe(15);
+    expect(q.used).toEqual([]);
+    expect(q.left).toEqual([...all.map((index) => ({ index, why: 'object' as LeftOut })), { index: 16, why: 'epoch' as LeftOut }]);
+    expect(unlike(numbersOf(q.state as State), numbersOf(historyOf([otherHigher]).state as State))).toBe(0);
+    expectNoScatter(q.scatter, 'two sets of the other object last');
+  });
+
   it('from the text: the sets left are in the order of the array, each with the first reason that applies', () => {
     const sets = station();
     const extras: [number, ElementSet, LeftOut][] = [
