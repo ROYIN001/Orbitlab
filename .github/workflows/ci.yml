@@ -69,10 +69,13 @@ jobs:
           if-no-files-found: warn
 
   # Preserve all three default-suite shards; collection + union detects omissions and skips.
+  # The limit was 30 minutes. On 2026-12-17 the third shard took 29.5, 29.8 and 30.1 minutes on three runs in a
+  # row, and the third was cut 5 seconds after its 8,279 tests had passed (run 50020851655). 45 leaves room for a
+  # slow runner; a shard that hangs is still cut.
   test:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
