@@ -1,0 +1,9 @@
+low, e 0.001: period 93.0 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 3.80e-6; the radial and along-track covariance off by 1.04e-5 of the two sigmas
+low, e 0.02: period 97.5 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 7.01e-6; the radial and along-track covariance off by 1.92e-5 of the two sigmas
+low, e 0.1: period 110.8 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 6.89e-6; the radial and along-track covariance off by 4.17e-5 of the two sigmas
+navigation, e 0.005: period 718.0 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 4.32e-8; the radial and along-track covariance off by 3.88e-7 of the two sigmas
+stationary, e 0.0003: period 1436.1 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 1.55e-8; the radial and along-track covariance off by 1.41e-7 of the two sigmas
+transfer, e 0.73: period 638.0 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 1.06e-5; the radial and along-track covariance off by 3.22e-4 of the two sigmas
+Molniya, e 0.69: period 717.7 min; the three sigmas at whole revolutions (1, 2, about a day, about three days) off the closed form by at most 2.75e-6; the radial and along-track covariance off by 2.33e-4 of the two sigmas
+the position block at the start: off the typed figures by at most 1.25e-14
+worst of all: 1.06e-5

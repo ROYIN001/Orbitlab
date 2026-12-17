@@ -1,0 +1,16 @@
+low, e 0.001: doubles against 50 digits, every entry over the two sigmas 5.15e-09; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 8.49e-31, the doubles' covariance carried in 50 digits 4.44e-04
+low, e 0.02: doubles against 50 digits, every entry over the two sigmas 1.49e-08; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 1.52e-30, the doubles' covariance carried in 50 digits 4.67e-04
+low, e 0.1: doubles against 50 digits, every entry over the two sigmas 7.19e-09; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 1.98e-30, the doubles' covariance carried in 50 digits 6.75e-04
+navigation, e 0.005: doubles against 50 digits, every entry over the two sigmas 9.79e-09; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 8.28e-32, the doubles' covariance carried in 50 digits 3.28e-05
+stationary, e 0.0003: doubles against 50 digits, every entry over the two sigmas 1.21e-11; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 8.86e-31, the doubles' covariance carried in 50 digits 2.81e-05
+transfer, e 0.73: doubles against 50 digits, every entry over the two sigmas 7.36e-09; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 5.94e-28, the doubles' covariance carried in 50 digits 4.75e-02
+Molniya, e 0.69: doubles against 50 digits, every entry over the two sigmas 3.72e-08; position block off the typed 1.11e-16; closed form at whole revolutions: 50 digits 7.34e-29, the doubles' covariance carried in 50 digits 1.05e-02
+worst: entries 3.72e-08; position block 1.11e-16; closed form 5.94e-28 in 50 digits, 4.75e-02 with the doubles
+typed (107, 308, 169, 1500): entries 2.63e-15; closed form with the doubles' covariance 1.87e-13; with the matrix in doubles as well 2.52e-13
+typed (107, 308, 169, 0): entries 2.63e-15; closed form with the doubles' covariance 3.35e-11; with the matrix in doubles as well 3.23e-11
+typed (30, 2000, 50, 300): entries 3.10e-14; closed form with the doubles' covariance 5.48e-11; with the matrix in doubles as well 4.66e-11
+typed (100, 10000, 100, 1): entries 7.44e-14; closed form with the doubles' covariance 1.35e-08; with the matrix in doubles as well 1.33e-08
+typed (500, 200, 50, 100): entries 3.21e-15; closed form with the doubles' covariance 1.98e-10; with the matrix in doubles as well 2.40e-10
+typed (154, 308, 10, 5): entries 2.40e-14; closed form with the doubles' covariance 5.20e-11; with the matrix in doubles as well 3.70e-11
+typed (0.001, 100000.0, 0.001, 10000.0): entries 3.72e-08; closed form with the doubles' covariance 3.14e-10; with the matrix in doubles as well 3.27e-10
+typed (10000.0, 1, 10000.0, 0): entries 3.09e-15; closed form with the doubles' covariance 4.75e-02; with the matrix in doubles as well 2.48e-02

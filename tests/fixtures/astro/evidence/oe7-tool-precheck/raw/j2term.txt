@@ -1,0 +1,63 @@
+station | 100/10000/100 m, 1 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 2.85e-3
+station | 100/10000/100 m, 1 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 10052.4 m, off 0.52 %, worst over the day 0.56 %
+station | 100/10000/100 m, 1 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 9995.9 m, off -0.04 %, worst over the day 0.09 %
+station | 100/10000/100 m, 1 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 10013.8 m, off 0.14 %, worst over the day 0.16 %
+station | 100/10000/100 m, 1 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 9956.7 m, off -0.43 %, worst over the day 0.45 %
+station | 100/10000/100 m, 1 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 10003.1 m, off 0.03 %, worst over the day 0.17 %
+station | 100/10000/100 m, 1 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 9946.1 m, off -0.54 %, worst over the day 0.55 %
+station | 107/308/169 m, 1 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 3.39e-3
+station | 107/308/169 m, 1 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 304.5 m, off -1.14 %, worst over the day 10.08 %
+station | 107/308/169 m, 1 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 307.9 m, off -0.03 %, worst over the day 0.07 %
+station | 107/308/169 m, 1 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 311.3 m, off 1.06 %, worst over the day 1.08 %
+station | 107/308/169 m, 1 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 316.8 m, off 2.85 %, worst over the day 10.92 %
+station | 107/308/169 m, 1 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 311.2 m, off 1.04 %, worst over the day 1.04 %
+station | 107/308/169 m, 1 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 316.7 m, off 2.84 %, worst over the day 10.92 %
+station | 107/308/169 m, 1500 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 3.39e-3
+station | 107/308/169 m, 1500 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 1526.3 m, off -0.33 %, worst over the day 4.42 %
+station | 107/308/169 m, 1500 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 1527.0 m, off -0.28 %, worst over the day 3.30 %
+station | 107/308/169 m, 1500 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 1531.5 m, off 0.02 %, worst over the day 3.28 %
+station | 107/308/169 m, 1500 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 1532.7 m, off 0.09 %, worst over the day 2.31 %
+station | 107/308/169 m, 1500 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 1531.5 m, off 0.01 %, worst over the day 3.28 %
+station | 107/308/169 m, 1500 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 1532.6 m, off 0.09 %, worst over the day 2.32 %
+sun-synchronous | 100/10000/100 m, 1 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 2.58e-3
+sun-synchronous | 100/10000/100 m, 1 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 10022.9 m, off 0.23 %, worst over the day 0.46 %
+sun-synchronous | 100/10000/100 m, 1 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 9984.0 m, off -0.16 %, worst over the day 0.16 %
+sun-synchronous | 100/10000/100 m, 1 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 9985.9 m, off -0.14 %, worst over the day 0.19 %
+sun-synchronous | 100/10000/100 m, 1 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 9944.7 m, off -0.55 %, worst over the day 0.56 %
+sun-synchronous | 100/10000/100 m, 1 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 9986.2 m, off -0.14 %, worst over the day 0.20 %
+sun-synchronous | 100/10000/100 m, 1 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 9944.9 m, off -0.55 %, worst over the day 0.55 %
+sun-synchronous | 107/308/169 m, 1 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 3.06e-3
+sun-synchronous | 107/308/169 m, 1 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 287.7 m, off -6.61 %, worst over the day 8.69 %
+sun-synchronous | 107/308/169 m, 1 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 307.7 m, off -0.11 %, worst over the day 0.11 %
+sun-synchronous | 107/308/169 m, 1 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 307.6 m, off -0.14 %, worst over the day 0.20 %
+sun-synchronous | 107/308/169 m, 1 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 329.0 m, off 6.81 %, worst over the day 8.34 %
+sun-synchronous | 107/308/169 m, 1 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 307.3 m, off -0.23 %, worst over the day 0.24 %
+sun-synchronous | 107/308/169 m, 1 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 328.6 m, off 6.70 %, worst over the day 8.19 %
+sun-synchronous | 107/308/169 m, 1500 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 3.06e-3
+sun-synchronous | 107/308/169 m, 1500 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 1509.8 m, off -1.41 %, worst over the day 4.49 %
+sun-synchronous | 107/308/169 m, 1500 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 1513.7 m, off -1.15 %, worst over the day 3.55 %
+sun-synchronous | 107/308/169 m, 1500 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 1512.8 m, off -1.21 %, worst over the day 3.55 %
+sun-synchronous | 107/308/169 m, 1500 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 1517.3 m, off -0.92 %, worst over the day 2.79 %
+sun-synchronous | 107/308/169 m, 1500 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 1512.8 m, off -1.21 %, worst over the day 3.55 %
+sun-synchronous | 107/308/169 m, 1500 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 1517.3 m, off -0.92 %, worst over the day 2.79 %
+navigation | 100/10000/100 m, 1 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 1.87e-4
+navigation | 100/10000/100 m, 1 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 10001.6 m, off 0.02 %, worst over the day 0.51 %
+navigation | 100/10000/100 m, 1 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 10001.6 m, off 0.02 %, worst over the day 0.49 %
+navigation | 100/10000/100 m, 1 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 10001.7 m, off 0.02 %, worst over the day 0.49 %
+navigation | 100/10000/100 m, 1 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 10001.7 m, off 0.02 %, worst over the day 0.47 %
+navigation | 100/10000/100 m, 1 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 10001.3 m, off 0.01 %, worst over the day 0.49 %
+navigation | 100/10000/100 m, 1 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 10001.3 m, off 0.01 %, worst over the day 0.47 %
+navigation | 107/308/169 m, 1 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 2.23e-4
+navigation | 107/308/169 m, 1 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 308.0 m, off 0.01 %, worst over the day 0.37 %
+navigation | 107/308/169 m, 1 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 308.0 m, off 0.01 %, worst over the day 0.36 %
+navigation | 107/308/169 m, 1 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 308.0 m, off 0.01 %, worst over the day 0.36 %
+navigation | 107/308/169 m, 1 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 308.1 m, off 0.02 %, worst over the day 0.42 %
+navigation | 107/308/169 m, 1 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 308.0 m, off 0.01 %, worst over the day 0.36 %
+navigation | 107/308/169 m, 1 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 308.0 m, off 0.01 %, worst over the day 0.42 %
+navigation | 107/308/169 m, 1500 m a day | at the start, with J2 against without, each entry over its two sigmas: position block 0.00e+0, elsewhere 2.23e-4
+navigation | 107/308/169 m, 1500 m a day | flown with degree 0 | J2 in the columns yes: along-track after a day 1525.1 m, off -0.40 %, worst over the day 22.84 %
+navigation | 107/308/169 m, 1500 m a day | flown with degree 0 | J2 in the columns no (the rule): along-track after a day 1525.1 m, off -0.40 %, worst over the day 22.83 %
+navigation | 107/308/169 m, 1500 m a day | flown with degree 2 | J2 in the columns yes (the rule): along-track after a day 1524.8 m, off -0.42 %, worst over the day 22.82 %
+navigation | 107/308/169 m, 1500 m a day | flown with degree 2 | J2 in the columns no: along-track after a day 1524.8 m, off -0.42 %, worst over the day 22.81 %
+navigation | 107/308/169 m, 1500 m a day | flown with degree 20 | J2 in the columns yes (the rule): along-track after a day 1524.8 m, off -0.42 %, worst over the day 22.82 %
+navigation | 107/308/169 m, 1500 m a day | flown with degree 20 | J2 in the columns no: along-track after a day 1524.8 m, off -0.42 %, worst over the day 22.81 %
