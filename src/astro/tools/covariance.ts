@@ -18,20 +18,33 @@
  *   One that is taken has 36 finite numbers, is symmetric entry for entry (0 and -0 are equal) and has no diagonal
  *   entry below zero (-0 is not below zero). Neither function tests it for being positive semi-definite: that is the
  *   caller's to do or to say.
- * - `carryCovariance` forms Psi = J(to) Phi J(from)^T first and then Psi P0 Psi^T, in that order on purpose. The
- *   radial sigma of a carried covariance is what is left when terms a thousand times larger cancel, and forming
- *   Phi P0 Phi^T in the inertial frame first and turning the result loses up to a thousand times more of it.
+ * - `carryCovariance` forms Psi = J(to) Phi J(from)^T first and then Psi P0 Psi^T, in that order on purpose. A small
+ *   sigma beside a large one (the cross-track or the radial beside the along-track) is what is left when much larger
+ *   terms cancel, and forming Phi P0 Phi^T in the inertial frame first and turning the result loses a hundred to
+ *   several thousand times more of it (8.8e-10 of a sigma against 1.4e-13 on a transfer orbit).
  * - `curveOf` gives the second-order figures of a cloud that is long along the track: the radial and cross-track
  *   sigmas with the curvature term added, and how far the mean sits toward the centre. It is two-body curvature
- *   whatever field the arc was flown in, and `gm` is the caller's. Held to samples flown in two-body motion while
- *   `size` is no more than about 0.1: there the radial and the cross-track sigma are within 3 % of the samples' (7 %
+ *   whatever field the arc was flown in, and `gm` is the caller's. Held to samples flown in two-body motion at a
+ *   `size` of 0.02, 0.05 and 0.1: there the radial and the cross-track sigma are within 3 % of the samples' (7 %
  *   near the apogee of a very eccentric orbit, a Molniya) and `inward` is within 6 %. Past 0.1 the figures drift and
  *   nothing holds them: at 0.2 the radial sigma was within 5 % on most orbits and 8 to 13 % off on the Molniya.
- * - What `curveOf` does not give. The along-track sigma it returns is there for completeness and is the linear one to
- *   a part in a thousand; the samples' along-track sigma falls below it as the cloud grows (on near-circular orbits
- *   0.99 of it at a `size` of 0.1, 0.98 at 0.2, 0.95 at 0.3). The mean's offset along the track is not given at all:
- *   it depends on the first covariance's own second-order terms, and was up to 6.5 % of the along-track sigma on
- *   the Molniya at a `size` of 0.1 and under 1 % on near-circular orbits.
+ * - What `curveOf` may be given. Its figures are for a covariance that flight has drawn out along the track from a
+ *   first covariance that was small, with its position and velocity block as `carryCovariance` returns it: the terms
+ *   c_i carry the relation flight makes between how far a sample leads and its velocity. Three things follow.
+ *   (1) A covariance without that block (typed position sigmas alone, a message's position block with zeros beside
+ *   it) gives `inward` with the other sign, -T^2 / 2R on a circle, and loses the cross-track term. (2) The sigmas
+ *   hold from a quarter of a revolution on (within 1.4 % on near-circular orbits, 3.6 % at an eccentricity of 0.2),
+ *   but `inward` only once the cloud is about a revolution old: it was 1.9 to 2.8 times the samples' at a quarter of
+ *   a revolution, 11 to 30 % over at 0.6, and within 3.3 % from 1.3 on. (3) A first covariance that is long already
+ *   (an along-track sigma of 0.05 of the radius with small rates) is outside both functions: such a cloud does not
+ *   drift at first order, its growth is second order, and after three revolutions the samples' along-track sigma
+ *   was 2.2 times `carryCovariance`'s and their radial sigma 14 times `curveOf`'s.
+ * - What `curveOf` does not give. The along-track sigma it returns is there for completeness and is the linear one
+ *   to a part in a thousand in the sample cases (4 in a thousand on the Molniya with a larger rate covariance);
+ *   the samples' along-track sigma falls below it as the cloud grows (on near-circular orbits 0.99 of it at a
+ *   `size` of 0.1, 0.98 at 0.2, 0.95 at 0.3). The mean's offset along the track is not given at all: it depends on
+ *   the first covariance's own second-order terms, and was up to 6.5 % of the along-track sigma on the Molniya at
+ *   a `size` of 0.1 and under 1 % on near-circular orbits.
  * - Each function has a NaN result, every number of it NaN, for an input it refuses (see each function) and for a
  *   result that is not finite. Nothing throws, nothing is kept between calls, an input is never changed, and each
  *   call returns fresh arrays.
@@ -117,14 +130,17 @@ function turned(phi: readonly number[], a: readonly number[], b: readonly number
  *
  * Refused, with the NaN result (36 and 6 NaN): `p0` or `phi` of a length other than 36; a non-finite number in `p0`,
  * `phi`, `to`, or `from` when it is given; `p0` not symmetric, or with a diagonal entry below zero; `to`, or `from`
- * when given, without axes (r = 0, or r x v exactly 0; a v parallel to r only to rounding has axes). And after the
- * arithmetic: any of the 36 numbers not finite, which finite inputs can reach by overflow.
+ * when given, without axes (r = 0, r x v exactly 0, or magnitudes at which r x v underflows to 0 or is not finite; a v
+ * parallel to r only to rounding has axes). And after the arithmetic: any of the 36 numbers not finite, which finite
+ * inputs can reach by overflow.
  *
  * A first covariance with no spread in some direction can have a carried variance of 0, which doubles may leave as a
  * small number of either sign. A diagonal entry that comes out negative and no larger in magnitude than 1e-12 of the
  * largest diagonal entry of its own half (the three of position, or the three of velocity) is returned as 0. One more
  * negative than that is returned as computed, and its sigma is NaN while the other five and the covariance stand
- * (`sigmas` are `Math.sqrt` of the diagonal as returned).
+ * (`sigmas` are `Math.sqrt` of the diagonal as returned). Where all three entries of a half are themselves rounding
+ * (a first covariance of rank one whose every sample passes through one point at the instant), the rule has nothing
+ * to measure against and a sigma can be NaN.
  */
 export function carryCovariance(p0: readonly number[], phi: readonly number[], to: State, from?: State): Carried {
   if (!taken(p0) || phi.length !== 36 || !phi.every(Number.isFinite)) return carriedNaN();
@@ -174,11 +190,13 @@ export function carryCovariance(p0: readonly number[], phi: readonly number[], t
  *   c_i = (row 3 + i of C, its position part, times u) / V for i = r, s, w,
  *   q_r = C[3][3] s + c_r^2 + 2 g c_r s + g^2 s^2 / 2, q_s = C[4][4] s + c_s^2, q_w = C[5][5] s + c_w^2,
  *   sigmas = sqrt(C[i][i] + q_i), inward = -(c_r + g s / 2), size = sqrt(var) / R.
- * On a circle with the cloud along the track, of sigma T: inward = T^2 / 2R, and the radial variance is larger by
- * T^4 / 2R^2. A covariance of zeros gives zeros (`inward` may be -0).
+ * On a circle with a carried cloud along the track, of sigma T: inward = T^2 / 2R, and the radial variance is larger
+ * by T^4 / 2R^2. With along-track position variance alone and no velocity block, the same formulas give
+ * inward = -T^2 / 2R: see the head of the file for which covariances the figures are for. A covariance of zeros gives
+ * zeros for a state of any orbit's magnitude (`inward` may be -0).
  *
- * See the head of the file for what is not given (the along-track sigma is the linear one, and there is no along-track
- * offset of the mean) and for the `size`, about 0.1, up to which samples hold the figures.
+ * See the head of the file also for what is not given (the along-track sigma is the linear one, and there is no
+ * along-track offset of the mean) and for the `size`, 0.1, up to which samples hold the figures.
  *
  * Refused, with the NaN result (3 NaN, NaN, NaN): a `covariance` of a length other than 36, with a non-finite number,
  * not symmetric, or with a diagonal entry below zero; a non-finite number in `at`; `at` without axes; `gm` not finite
