@@ -10,6 +10,8 @@ import { dist, norm, type Vec3 } from '../physics/vec3';
 import type { ExchangeRequest, Reply } from './oe-exchange';
 import type { ViewRequest, ViewResult } from './oe-tools';
 import type { History, PropagationRequest } from './oe-propagation';
+import { intervalOf } from './oe-uncertainty-data';
+import type { Carried, UncertaintyRequest } from './oe-uncertainty';
 
 export const FRAMES = ['gcrf', 'eme2000', 'teme', 'itrf'] as const;
 
@@ -38,14 +40,16 @@ export function runOrbitTool(input: TransferRequest, signal: AbortSignal, progre
 export function runOrbitTool(input: RelativeRequest, signal: AbortSignal): Promise<RelativeResult>;
 export function runOrbitTool(input: RendezvousRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<RendezvousResult>;
 export function runOrbitTool(input: FiniteRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<FiniteResult>;
-export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult> {
+export function runOrbitTool(input: UncertaintyRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<Carried>;
+export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult | Carried> {
   return new Promise((resolve, reject) => {
     // Chromium 94 supports abort events but lacks throwIfAborted and reason.
     const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
     if (signal.aborted) throw reason();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
-    const timer = setTimeout(fail, progress ? 60_000 : 30_000);
+    // OE-7 flies the arc 25 times: a week with every force on is 19 s on a desktop.
+    const timer = setTimeout(fail, input.kind === 'uncertainty' ? 180_000 : progress ? 60_000 : 30_000);
     let done = false;
     function stop() {
       if (done) return;
@@ -65,12 +69,13 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     worker.onmessage = ({ data }) => {
       if (done) return;
       try {
-        if (['numerical','lambert','finite','rendezvous'].includes(input.kind) && 'progress' in data) {
+        if (['numerical','lambert','finite','rendezvous','uncertainty'].includes(input.kind) && 'progress' in data) {
           if (!Number.isFinite(data.progress) || data.progress < 0 || data.progress > 1) return fail();
           progress?.(data.progress);
           return;
         }
-        const accepted = input.kind === 'relative' ? validRelative(data, input)
+        const accepted = input.kind === 'uncertainty' ? validCarried(data, input.hours)
+          : input.kind === 'relative' ? validRelative(data, input)
           : input.kind === 'rendezvous' ? validRendezvous(data, input)
           : input.kind === 'finite' ? validFinite(data, input)
           : input.kind === 'lambert' ? validTransfer(data, input)
@@ -83,6 +88,16 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     };
     try { worker.postMessage(input); } catch { fail(); }
   });
+}
+
+function validCarried({ rows, interval, quality, period }: Carried, hours: number) {
+  if (!['data', 'held', 'none'].includes(quality) || interval !== intervalOf(hours) || !(period > 0) || !Number.isFinite(period)
+      || !Array.isArray(rows) || rows.length !== 1 + hours * 3600 / interval) return false;
+  const measures = (values: number[]) => Array.isArray(values) && values.length === 3 && [...values].every(x => Number.isFinite(x) && x >= 0);
+  return rows.every((row, i) => row.t === i * interval && typeof row.utc === 'string'
+    && new Date(row.utc + 'Z').toISOString() === row.utc + 'Z'
+    && measures(row.linear) && measures(row.rates) && measures(row.curved)
+    && Number.isFinite(row.inward) && Number.isFinite(row.size) && row.size >= 0);
 }
 
 function validHistory({ rows, steps, interval, quality }: History, hours: number) {

@@ -21,6 +21,7 @@
  * lends it its views, its time bar and its two side panels.
  */
 import { filesTitle } from './oe3/title';
+import { uncertaintyTitle } from './oe7/title';
 import { t, getLang } from '../../i18n';
 import { TEACHER_TOOLS } from '../held';
 import { RAD } from '../../physics/constants';
@@ -72,13 +73,13 @@ import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } f
 
 // The browser remembers even an import that has stalled. Give each attempt
 // its own module URL until a live dialog has accepted a successful load.
-type Tool = 'oe1' | 'oe2' | 'oe3';
-type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel') | typeof import('./oe3/panel');
+type Tool = 'oe1' | 'oe2' | 'oe3' | 'oe7';
+type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel') | typeof import('./oe3/panel') | typeof import('./oe7/panel');
 const loaded: Partial<Record<Tool, ToolPanel>> = {};
-const attempts = { oe1: 0, oe2: 0, oe3: 0 };
+const attempts = { oe1: 0, oe2: 0, oe3: 0, oe7: 0 };
 async function loadPanel(tool: Tool): Promise<ToolPanel> {
   if (loaded[tool]) return loaded[tool];
-  const url = String(tool === 'oe3' ? new URL('./oe3/panel.ts', import.meta.url) : tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
+  const url = String(tool === 'oe7' ? new URL('./oe7/panel.ts', import.meta.url) : tool === 'oe3' ? new URL('./oe3/panel.ts', import.meta.url) : tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
   const address = attempts[tool]++ ? url + '?retry=' + attempts[tool] : url;
   return import(/* @vite-ignore */ address);
 }
@@ -718,6 +719,7 @@ export class RealSky {
       const epoch = dateOf(o.el.jdEpoch + o.el.jdEpochFrac).toISOString();
       return {
         files: tool === 'oe3' ? this.fileInputs(o) : undefined,
+        estimate: (at: number) => uncertaintyAt(o, at).sigma, sets: this.setsOf(o),
         remember: (value?: Trajectory) => { if (!cancel.signal.aborted) this.trajectory = value; },
         openFiles: () => this.showTool(o, 'oe3', filesTitle[getLang()]),
         jd, elements: o.el, table: earthOrientation(), name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',
@@ -818,9 +820,9 @@ export class RealSky {
     }
     box.append(dl);
     if (engineer) {
-      for (const tool of ['oe2', 'oe1', 'oe3'] as const) {
-        const label = tool === 'oe3' ? filesTitle[getLang()] : t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
-        const open = button('watch-btn ' + (tool === 'oe3' ? 'pg-files' : tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
+      for (const tool of ['oe2', 'oe1', 'oe7', 'oe3'] as const) {
+        const label = tool === 'oe7' ? uncertaintyTitle[getLang()] : tool === 'oe3' ? filesTitle[getLang()] : t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
+        const open = button('watch-btn ' + (tool === 'oe7' ? 'pg-uncertainty' : tool === 'oe3' ? 'pg-files' : tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
         open.setAttribute('aria-haspopup', 'dialog');
         this.toolButtons[tool] = open;
         box.append(open);

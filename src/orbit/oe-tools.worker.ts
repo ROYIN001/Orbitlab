@@ -6,8 +6,9 @@ import { experiment } from './oe-flight';
 import { exchange, type ExchangeRequest } from './oe-exchange';
 import { frameViews, type ViewRequest } from './oe-tools';
 import { simulate, type PropagationRequest } from './oe-propagation';
+import { carryUncertainty, type UncertaintyRequest } from './oe-uncertainty';
 
-type Request = RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest;
+type Request = RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest;
 const progress = (progress: number) => self.postMessage({ progress });
 self.onmessage = ({ data }: MessageEvent<Request>) => {
   if (data.kind === 'rendezvous') {
@@ -22,6 +23,8 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
     void exchange(data.request)
       .then(reply => self.postMessage(reply))
       .catch(() => self.postMessage({ error: { code: 'failed', line: 0 } }));
+  } else if (data.kind === 'uncertainty') {
+    self.postMessage(carryUncertainty(data, progress));
   } else if (data.kind === 'numerical') {
     self.postMessage(simulate(data, progress));
   } else if (data.kind === 'frames') {
