@@ -1,0 +1,9 @@
+linear, unit 1e-06: x 1.5e-11 sigma, sigma 1.1e-15, condition 6.7e-16, points 2 against 2
+linear, unit 1e+06: x 4.1e-11 sigma, sigma 8.7e-15, condition 4.4e-15, points 2 against 2
+linear, unit 3: x 4.6e-11 sigma, sigma 4.2e-15, condition 3.7e-15, points 2 against 2
+Bard, unit 1e-06: x 2.1e-16 sigma, sigma 1.7e-15, points 6 against 6, evaluations 10 against 10
+Bard, unit 1e+06: x 2.1e-16 sigma, sigma 1.6e-15, points 6 against 6, evaluations 10 against 10
+Bard, unit 3: x 2.9e-16 sigma, sigma 2.2e-15, points 6 against 6, evaluations 10 against 10
+every sigma doubled: x 0.0e+00, sigma ratio less 2: 0.0e+00, cost ratio less 1/4: 0.0e+00
+plain linear: points 2 evaluations 4 partials 2 asked [True, False, True, False] converged
+stopped at once: stopped 1 1 True True

@@ -1,0 +1,6 @@
+1e0: sigma by the normal equations 3.7e-16; condition without unit columns, off by 1.0e+04
+1e2: sigma by the normal equations 4.0e-13; condition without unit columns, off by 3.4e+03
+1e4: sigma by the normal equations 1.7e-09; condition without unit columns, off by 1.3e+04
+1e6: sigma by the normal equations 9.1e-06; condition without unit columns, off by 2.4e+03
+1e7: sigma by the normal equations 1.2e-02; condition without unit columns, off by 1.5e+03
+1e8: sigma by the normal equations 1.7e-01; condition without unit columns, off by 2.7e+03

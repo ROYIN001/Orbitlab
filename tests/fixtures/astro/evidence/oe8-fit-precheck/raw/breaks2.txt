@@ -1,0 +1,42 @@
+Circle range, sigma 1 mm, noise 1 sigma | no small steps: stalled, steps 24, partials 6, size 1.09e-05, cost 63.8625511027
+   from the engine's answer 9.6e-06 sigma (the engine: floor, steps 5)
+Circle range, sigma 1 mm, noise 1 sigma | damped test: floor, steps 5, partials 5, size 1.12e-05, cost 63.8625547063
+   from the engine's answer 0.0e+00 sigma (the engine: floor, steps 5)
+Circle range, sigma 1 micrometre, noise 1 sigma | no small steps: stalled, steps 21, partials 5, size 1.13e-02, cost 63.8758744791
+   from the engine's answer 0.0e+00 sigma (the engine: stalled, steps 21)
+Circle range, sigma 1 micrometre, noise 1 sigma | damped test: converged, steps 14, partials 5, size 1.13e-02, cost 63.8758744791
+   from the engine's answer 0.0e+00 sigma (the engine: stalled, steps 21)
+Circle range, noise 1 sigma, start 1 km and 1e-4 rad off | no small steps: converged, steps 3, partials 3, size 4.50e-08, cost 63.8625714102
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 3)
+Circle range, noise 1 sigma, start 1 km and 1e-4 rad off | damped test: converged, steps 3, partials 3, size 4.50e-08, cost 63.8625714102
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 3)
+Bard | no small steps: converged, steps 6, partials 6, size 4.71e-08, cost 0.00821487730658
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 6)
+Bard | damped test: converged, steps 6, partials 6, size 4.71e-08, cost 0.00821487730658
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 6)
+Kowalik and Osborne | no small steps: converged, steps 21, partials 18, size 9.17e-07, cost 0.000307505604053
+   from the engine's answer 2.9e-09 sigma (the engine: converged, steps 21)
+Kowalik and Osborne | damped test: converged, steps 21, partials 18, size 9.25e-07, cost 0.000307505604056
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 21)
+Osborne 1 | no small steps: converged, steps 75, partials 41, size 3.10e-08, cost 5.46489469748e-05
+   from the engine's answer 5.9e-10 sigma (the engine: converged, steps 54)
+Osborne 1 | damped test: converged, steps 54, partials 30, size 1.12e-08, cost 5.46489469748e-05
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 54)
+Rosenbrock | no small steps: converged, steps 44, partials 24, size 3.89e-08, cost 2.08308582785e-28
+   from the engine's answer 7.2e-16 sigma (the engine: converged, steps 44)
+Rosenbrock | damped test: converged, steps 44, partials 24, size 9.04e-10, cost 0
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 44)
+Brown, badly scaled | no small steps: converged, steps 17, partials 10, size 1.29e-09, cost 0
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 17)
+Brown, badly scaled | damped test: converged, steps 17, partials 10, size 6.22e-15, cost 0
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 17)
+Helical valley | no small steps: converged, steps 11, partials 9, size 1.88e-08, cost 5.32552429365e-33
+   from the engine's answer 1.8e-19 sigma (the engine: converged, steps 11)
+Helical valley | damped test: converged, steps 11, partials 9, size 1.88e-08, cost 5.59597510008e-33
+   from the engine's answer 0.0e+00 sigma (the engine: converged, steps 11)
+least cost without column 4: 98908259.215
+zero column: stalled, steps 23, partials 5, size inf, cost 98908259.215
+   parameter 4: 0.0 covariance all NaN True condition inf
+equal columns: stalled, steps 21, partials 4, size inf, cost 98908259.215
+   the two parameters: -1101999627.8928287 -1101999627.8928254 covariance all NaN True condition inf
+least cost with the two as one: 98908259.215
