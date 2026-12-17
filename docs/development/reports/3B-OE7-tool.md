@@ -79,7 +79,12 @@ The orchestrating session's own set: `tests/fixtures/astro/evidence/oe7-tool-gat
 
 ## Runs
 
-Filled in by the hand-off below.
+- `npx tsc --noEmit` (`npm run -s typecheck`): clean.
+- The selector names every unit file for these paths (`vite.config.ts` and `budgets.json` select the whole suite); the pull request's CI runs them. Here: the 25 files nearest the change (OE-1 to OE-7, the four engines of OE-7, Sky, the architecture, the repository's hygiene, the budgets, the language boundary of the workers), 404 of 404; `node --test tests/verification/*.test.mjs tests/browser/shard.test.mjs`, 154 of 154.
+- `npx vite build && node scripts/bundle-budget.mjs`: ok. The tools worker's entry 13.5 kB (ceiling 14.0 kB, from 5.0); the precache 12,416.6 to 12,456.5 kB (+39.9 kB); other chunks 2,387.9 kB.
+- Journeys on that build: `oe7-uncertainty` at double resolution, 201 s, its six pictures to the owner; `oe6-relative`, `oe1-propagation`, `oe3-files` and `fx3-thai-in-sky`, 4 of 4.
+- `node scripts/verification/d64-hash.mjs`: `9077c9c65af966f9a85bc33d26f367ef994ef6eda5993387648f54a6d1a39323` on main `47a96c0`, `2c6c627650b07a2359014c0d820c4979e4df44681a21871e510857a8fcb1039e` on this branch (375 files to 382: the worker imports the job). One Heavy and Fleet run on the pull request's head, on the owner's word, before the merge.
+- The gate: `MODULE_REPO=<work tree> node run_gate.mjs`, no failure, on this branch's tree.
 
 ## What this does not settle
 
