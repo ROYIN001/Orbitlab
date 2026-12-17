@@ -48,7 +48,7 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
     if (signal.aborted) throw reason();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
-    // OE-7 flies the arc 25 times: a week with every force on is 19 s on a desktop.
+    // OE-7 flies the arc 25 times (a week with every force on took 19 s on a desktop): its limit is 180 s.
     const timer = setTimeout(fail, input.kind === 'uncertainty' ? 180_000 : progress ? 60_000 : 30_000);
     let done = false;
     function stop() {
@@ -90,19 +90,30 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
   });
 }
 
+/**
+ * OE-7's reply (docs/development/plan/S20-3B-OE7.md, section 9, "The reply's check"). Two kinds are taken: a history
+ * too short to start from, which has no rows and says how many sets it had, and a full reply. A history's figures
+ * may be NaN only in the short kind.
+ */
 function validCarried({ rows, interval, quality, period, history }: Carried, hours: number) {
-  if (history && !(Number.isInteger(history.used) && history.used >= 0 && Array.isArray(history.sigmas) && history.sigmas.length === 3
-      && Array.isArray(history.mean) && history.mean.length === 3
-      && Object.values(history.left).every(n => Number.isInteger(n) && n >= 0))) return false;
-  // A history too short to use comes back with no rows and says how many sets it had.
-  if (history && Array.isArray(rows) && !rows.length) return interval === intervalOf(hours);
-  if (!['data', 'held', 'none'].includes(quality) || interval !== intervalOf(hours) || !(period > 0) || !Number.isFinite(period)
-      || !Array.isArray(rows) || rows.length !== 1 + hours * 3600 / interval) return false;
-  const measures = (values: number[]) => Array.isArray(values) && values.length === 3 && [...values].every(x => Number.isFinite(x) && x >= 0);
-  return rows.every((row, i) => row.t === i * interval && typeof row.utc === 'string'
+  const number = (x: unknown) => typeof x === 'number';
+  const count = (x: unknown) => Number.isInteger(x) && (x as number) >= 0;
+  const three = (values: number[], each: (x: number) => boolean) => Array.isArray(values) && values.length === 3 && [...values].every(each);
+  if (history !== null && !(typeof history === 'object' && count(history.used) && Number.isFinite(history.days) && history.days >= 0
+      && three(history.sigmas, number) && three(history.mean, number) && number(history.size)
+      && typeof history.left === 'object' && history.left !== null
+      && (['object', 'epoch', 'window', 'sgp4'] as const).every(why => count(history.left[why])))) return false;
+  if (!Array.isArray(rows) || interval !== intervalOf(hours)) return false;
+  if (history && !rows.length && period === 0 && quality === 'none') return true;
+  if (!['data', 'held', 'none'].includes(quality) || !Number.isFinite(period) || !(period > 0)
+      || rows.length !== 1 + hours * 3600 / interval) return false;
+  if (history && !(three(history.sigmas, Number.isFinite) && three(history.mean, Number.isFinite) && Number.isFinite(history.size)
+      && history.used >= 3)) return false;
+  const measure = (x: number) => Number.isFinite(x) && x >= 0;
+  return [...rows].every((row, i) => row.t === i * interval && typeof row.utc === 'string'
     && new Date(row.utc + 'Z').toISOString() === row.utc + 'Z'
-    && measures(row.linear) && measures(row.rates) && measures(row.curved)
-    && Number.isFinite(row.inward) && Number.isFinite(row.size) && row.size >= 0);
+    && three(row.linear, measure) && three(row.rates, measure) && three(row.curved, measure)
+    && Number.isFinite(row.inward) && measure(row.size));
 }
 
 function validHistory({ rows, steps, interval, quality }: History, hours: number) {

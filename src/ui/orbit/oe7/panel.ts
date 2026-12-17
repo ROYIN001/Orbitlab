@@ -1,6 +1,6 @@
 import { runOrbitTool } from '../../../orbit/oe-tools-job';
 import type { Carried, UncertaintyRequest } from '../../../orbit/oe-uncertainty';
-import { HOURS, typedFirst } from '../../../orbit/oe-uncertainty-data';
+import { HOURS } from '../../../orbit/oe-uncertainty-data';
 import { text as numerical } from '../oe1/text';
 import { text as sky } from '../oe2/text';
 import { text } from './text';
@@ -175,7 +175,8 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       degree: [0, 2, 4, 20][gravity.input.selectedIndex],
       sun: sun.checked, moon: moon.checked, radiation: radiation.checked, drag: drag.checked,
       ratio: Number(ratio.input.value),
-      first: history ? { sets: reading.sets, windowDays: windows[window.input.selectedIndex] } : typedFirst(typed[0], typed[1], typed[2], typed[3], teme),
+      // The figures go as typed: the worker completes them to a covariance at the state it flies from.
+      first: history ? { sets: reading.sets, windowDays: windows[window.input.selectedIndex] } : { sigmas: typed.slice(0, 3), growth: typed[3] },
     };
     go.textContent = n.stop;
     go.classList.add('stop');
