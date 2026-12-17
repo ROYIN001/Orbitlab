@@ -1,0 +1,26 @@
+== azel sites 1
+29 observations at 29 instants draws 1: ends converged 1; 10.9 s a fit; |dr| mean 4.12e-6 m; sigma r mean 9.25e+1 m; condition 8.38e+2; worst error over its sigma 5.68e-8; worst |dr| 4.12e-6 m, |dv| 4.19e-9 m/s 
+== azel sites 2
+54 observations at 54 instants draws 1: ends converged 1; 10.9 s a fit; |dr| mean 3.05e-6 m; sigma r mean 7.89e+1 m; condition 9.68e+2; worst error over its sigma 5.21e-8; worst |dr| 3.05e-6 m, |dv| 3.47e-9 m/s 
+== range sites 1
+29 observations at 29 instants draws 1: ends converged 1; 11.1 s a fit; |dr| mean 4.93e-6 m; sigma r mean 1.11e+1 m; condition 6.62e+2; worst error over its sigma 9.10e-7; worst |dr| 4.93e-6 m, |dv| 1.14e-8 m/s 
+== range sites 2
+54 observations at 54 instants draws 1: ends converged 1; 11.0 s a fit; |dr| mean 2.88e-6 m; sigma r mean 7.51e+0 m; condition 4.24e+2; worst error over its sigma 5.70e-7; worst |dr| 2.88e-6 m, |dv| 3.23e-9 m/s 
+== rate sites 1
+29 observations at 29 instants draws 1: ends converged 1; 11.1 s a fit; |dr| mean 1.84e-6 m; sigma r mean 1.90e+0 m; condition 9.33e+2; worst error over its sigma 1.46e-6; worst |dr| 1.84e-6 m, |dv| 2.70e-9 m/s 
+== rate sites 2
+54 observations at 54 instants draws 1: ends converged 1; 11.2 s a fit; |dr| mean 1.22e-6 m; sigma r mean 1.44e+0 m; condition 9.26e+2; worst error over its sigma 1.38e-6; worst |dr| 1.22e-6 m, |dv| 2.07e-9 m/s 
+== range,rate sites 1
+58 observations at 29 instants draws 1: ends converged 1; 11.0 s a fit; |dr| mean 1.65e-6 m; sigma r mean 1.81e+0 m; condition 8.95e+2; worst error over its sigma 1.47e-6; worst |dr| 1.65e-6 m, |dv| 2.83e-9 m/s 
+== range,rate sites 2
+108 observations at 54 instants draws 1: ends converged 1; 11.1 s a fit; |dr| mean 9.57e-7 m; sigma r mean 1.39e+0 m; condition 9.00e+2; worst error over its sigma 1.41e-6; worst |dr| 9.57e-7 m, |dv| 1.88e-9 m/s 
+== range2,rate2 sites 1
+58 observations at 29 instants draws 1: ends converged 1; 10.8 s a fit; |dr| mean 1.78e-6 m; sigma r mean 1.81e+0 m; condition 8.95e+2; worst error over its sigma 1.59e-6; worst |dr| 1.78e-6 m, |dv| 3.03e-9 m/s 
+== range2,rate2 sites 2
+108 observations at 54 instants draws 1: ends converged 1; 11.0 s a fit; |dr| mean 9.17e-7 m; sigma r mean 1.39e+0 m; condition 9.00e+2; worst error over its sigma 1.44e-6; worst |dr| 9.17e-7 m, |dv| 1.86e-9 m/s 
+== azel,range,rate sites 1
+87 observations at 29 instants draws 1: ends converged 1; 10.9 s a fit; |dr| mean 1.78e-6 m; sigma r mean 1.81e+0 m; condition 8.95e+2; worst error over its sigma 1.57e-6; worst |dr| 1.78e-6 m, |dv| 3.14e-9 m/s 
+== azel,range,rate sites 2
+162 observations at 54 instants draws 1: ends converged 1; 10.9 s a fit; |dr| mean 1.06e-6 m; sigma r mean 1.39e+0 m; condition 9.00e+2; worst error over its sigma 1.24e-6; worst |dr| 1.06e-6 m, |dv| 1.82e-9 m/s 
+== pos sites 1
+145 observations at 145 instants draws 1: ends converged 1; 9.6 s a fit; |dr| mean 1.15e-7 m; sigma r mean 2.34e+0 m; condition 6.39e+2; worst error over its sigma 7.38e-8; worst |dr| 1.15e-7 m, |dv| 1.27e-10 m/s 

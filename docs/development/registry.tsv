@@ -455,3 +455,4 @@ M-ORBIT-070	AF-7	open	outside waves	AF		A failed load of the solar-daily chunk l
 M-PHYSICS-086	AF-8	open	outside waves	AF		A Monte Carlo set whose workers all fail to load ends as done with every run lost and no error: no cap on workers that die in a row without answering
 M-ORBIT-071	AF-8	open	outside waves	AF		A loaded conjunction data message with a non-positive HBR comment, a covariance that is not positive definite or equal velocities gives a NaN collision probability
 M-PLATFORM-086	AF-9	open	outside waves	AF		A mission link (?m=) is inflated with no limit on its length or on the decompressed size
+M-PLATFORM-087	IDEA	deferred	-	-		Open the vehicle a cross-app link names (?vehicle=, sent by the museum's links for the three pilot cases; Orbitlab does not read it today): the owner's "ตอนนี้ยัง" of 2026-12-17, an idea to weigh later (DECISIONS, "Decided 2026-12-17")

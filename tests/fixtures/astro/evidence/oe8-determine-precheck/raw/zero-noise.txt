@@ -1,0 +1,28 @@
+== azel sites 1
+29 observations at 29 instants why converged steps 4 evals 7 partials 4 flights 103 9.3 s error r 5.29e-6 m, v 1.18e-8 m/s; sigma r 1.13e+2 v 1.54e-1; condition 9.47e+2; rms 0.000 
+== azel sites 2
+54 observations at 54 instants why converged steps 4 evals 7 partials 4 flights 103 9.2 s error r 4.07e-6 m, v 1.06e-8 m/s; sigma r 6.12e+1 v 1.21e-1; condition 1.02e+3; rms 0.000 
+== range sites 1
+29 observations at 29 instants why converged steps 5 evals 9 partials 5 flights 129 11.9 s error r 2.75e-5 m, v 2.57e-8 m/s; sigma r 3.19e+1 v 2.93e-2; condition 1.53e+3; rms 0.000 
+== range sites 2
+54 observations at 54 instants why converged steps 4 evals 8 partials 4 flights 104 10.1 s error r 1.10e-6 m, v 1.09e-9 m/s; sigma r 7.04e+0 v 9.36e-3; condition 4.65e+2; rms 0.000 
+== rate sites 1
+29 observations at 29 instants why converged steps 4 evals 8 partials 4 flights 104 10.0 s error r 6.32e-6 m, v 5.88e-9 m/s; sigma r 2.12e+0 v 2.86e-3; condition 1.14e+3; rms 0.000 
+== rate sites 2
+54 observations at 54 instants why converged steps 4 evals 8 partials 4 flights 104 9.6 s error r 1.71e-6 m, v 3.22e-9 m/s; sigma r 1.21e+0 v 1.99e-3; condition 9.80e+2; rms 0.000 
+== range,rate sites 1
+58 observations at 29 instants why converged steps 4 evals 8 partials 4 flights 104 10.0 s error r 6.79e-6 m, v 6.11e-9 m/s; sigma r 2.07e+0 v 2.75e-3; condition 1.11e+3; rms 0.000 
+== range,rate sites 2
+108 observations at 54 instants why converged steps 4 evals 8 partials 4 flights 104 9.9 s error r 1.95e-6 m, v 3.32e-9 m/s; sigma r 1.17e+0 v 1.93e-3; condition 9.53e+2; rms 0.000 
+== range2,rate2 sites 1
+58 observations at 29 instants why converged steps 4 evals 8 partials 4 flights 104 9.9 s error r 6.19e-6 m, v 5.58e-9 m/s; sigma r 2.07e+0 v 2.75e-3; condition 1.11e+3; rms 0.000 
+== range2,rate2 sites 2
+108 observations at 54 instants why converged steps 4 evals 8 partials 4 flights 104 9.8 s error r 1.18e-6 m, v 2.23e-9 m/s; sigma r 1.17e+0 v 1.93e-3; condition 9.53e+2; rms 0.000 
+== azel,range,rate sites 1
+87 observations at 29 instants why converged steps 4 evals 8 partials 4 flights 104 9.6 s error r 6.96e-6 m, v 6.49e-9 m/s; sigma r 2.07e+0 v 2.75e-3; condition 1.11e+3; rms 0.000 
+== azel,range,rate sites 2
+162 observations at 54 instants why converged steps 4 evals 8 partials 4 flights 104 9.2 s error r 1.36e-6 m, v 2.41e-9 m/s; sigma r 1.17e+0 v 1.92e-3; condition 9.53e+2; rms 0.000 
+== pos sites 1
+145 observations at 145 instants why converged steps 4 evals 7 partials 4 flights 103 10.2 s error r 1.15e-7 m, v 1.27e-10 m/s; sigma r 2.34e+0 v 2.43e-3; condition 6.39e+2; rms 0.000 
+== pos sites 2
+145 observations at 145 instants why converged steps 4 evals 7 partials 4 flights 103 9.9 s error r 1.15e-7 m, v 1.27e-10 m/s; sigma r 2.34e+0 v 2.43e-3; condition 6.39e+2; rms 0.000 

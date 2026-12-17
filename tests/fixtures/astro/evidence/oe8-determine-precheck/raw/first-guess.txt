@@ -1,0 +1,24 @@
+== guess off by 10000,10 (m, m/s), a day, azel
+draws 10: mahalanobis/6 mean 1.229 max 3.22; rms mean 0.983 [0.871, 1.110]; |dr|/|sigma r| mean 0.95; ends converged 10; 2.8 s a fit; |dr| mean 8.76e+1 m; sigma r mean 9.25e+1 m; condition 8.38e+2
+== guess off by 10000,10 (m, m/s), a day, range,rate
+draws 10: mahalanobis/6 mean 1.385 max 3.01; rms mean 0.974 [0.855, 1.109]; |dr|/|sigma r| mean 0.93; ends converged 10; 1.2 s a fit; |dr| mean 1.68e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== guess off by 10000,10 (m, m/s), a day, azel,range,rate
+draws 10: mahalanobis/6 mean 1.289 max 2.44; rms mean 0.995 [0.936, 1.077]; |dr|/|sigma r| mean 1.15; ends converged 10; 1.2 s a fit; |dr| mean 2.09e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== guess off by 10000,10 (m, m/s), a day, pos
+draws 10: mahalanobis/6 mean 1.154 max 1.99; rms mean 1.002 [0.939, 1.044]; |dr|/|sigma r| mean 1.33; ends converged 10; 0.8 s a fit; |dr| mean 3.09e+0 m; sigma r mean 2.33e+0 m; condition 6.37e+2
+== guess off by 30000,30 (m, m/s), a day, azel
+draws 10: mahalanobis/6 mean 1.229 max 3.22; rms mean 0.983 [0.871, 1.110]; |dr|/|sigma r| mean 0.95; ends converged 10; 1.5 s a fit; |dr| mean 8.76e+1 m; sigma r mean 9.25e+1 m; condition 8.38e+2
+== guess off by 30000,30 (m, m/s), a day, range,rate
+draws 10: mahalanobis/6 mean 1.385 max 3.01; rms mean 0.974 [0.855, 1.109]; |dr|/|sigma r| mean 0.93; ends converged 10; 1.8 s a fit; |dr| mean 1.68e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== guess off by 30000,30 (m, m/s), a day, azel,range,rate
+draws 10: mahalanobis/6 mean 1.289 max 2.44; rms mean 0.995 [0.936, 1.077]; |dr|/|sigma r| mean 1.15; ends converged 10; 1.6 s a fit; |dr| mean 2.09e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== guess off by 30000,30 (m, m/s), a day, pos
+draws 10: mahalanobis/6 mean 1.154 max 1.99; rms mean 1.002 [0.939, 1.044]; |dr|/|sigma r| mean 1.33; ends converged 9, stalled 1; 1.0 s a fit; |dr| mean 3.09e+0 m; sigma r mean 2.33e+0 m; condition 6.37e+2
+== guess off by 100000,100 (m, m/s), a day, azel
+draws 10: mahalanobis/6 mean 17074834.867 max 17111665.70; rms mean 189.550 [189.467, 189.636]; |dr|/|sigma r| mean 949.81; ends steps 10; 2.4 s a fit; |dr| mean 9.04e+4 m; sigma r mean 9.52e+1 m; condition 8.62e+2
+== guess off by 100000,100 (m, m/s), a day, range,rate
+draws 10: mahalanobis/6 mean 1.385 max 3.01; rms mean 0.974 [0.855, 1.109]; |dr|/|sigma r| mean 0.93; ends converged 10; 2.1 s a fit; |dr| mean 1.68e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== guess off by 100000,100 (m, m/s), a day, azel,range,rate
+draws 10: mahalanobis/6 mean 1.289 max 2.44; rms mean 0.995 [0.936, 1.077]; |dr|/|sigma r| mean 1.15; ends converged 10; 2.2 s a fit; |dr| mean 2.09e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== guess off by 100000,100 (m, m/s), a day, pos
+draws 10: mahalanobis/6 mean 1.154 max 1.99; rms mean 1.002 [0.939, 1.044]; |dr|/|sigma r| mean 1.33; ends converged 10; 2.3 s a fit; |dr| mean 3.09e+0 m; sigma r mean 2.33e+0 m; condition 6.37e+2

@@ -1,0 +1,9 @@
+== one pass, fitted at its first observation, range,rate
+14 observations at 7 instants
+draws 20: mahalanobis/6 mean 1.001 max 3.07; rms mean 0.771 [0.328, 1.116]; |dr|/|sigma r| mean 0.00; ends steps 18, floor 1, stalled 1; 0.1 s a fit; |dr| mean 1.61e+3 m; sigma r mean 9.10e+5 m; condition 2.20e+6
+== one pass, fitted at its first observation, azel
+7 observations at 7 instants
+draws 20: mahalanobis/6 mean 0.997 max 2.04; rms mean 0.744 [0.423, 1.112]; |dr|/|sigma r| mean 0.93; ends converged 20; 0.0 s a fit; |dr| mean 1.59e+3 m; sigma r mean 1.70e+3 m; condition 5.23e+1
+== one pass, fitted at its first observation, azel,range,rate
+21 observations at 7 instants
+draws 20: mahalanobis/6 mean 0.938 max 1.48; rms mean 0.877 [0.650, 1.160]; |dr|/|sigma r| mean 0.83; ends converged 20; 0.0 s a fit; |dr| mean 7.21e+1 m; sigma r mean 8.64e+1 m; condition 1.56e+2
