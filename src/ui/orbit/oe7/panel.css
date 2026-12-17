@@ -94,3 +94,13 @@ dialog.dialog.oe7::backdrop { backdrop-filter:none; background:#060b13; }
 .oe7 thead th { white-space:normal; vertical-align:bottom; line-height:1.3; padding-left:8px; }
 
 .oe7 tbody th { white-space:nowrap; }
+
+.oe7 .history { margin-top:14px; padding-top:12px; border-top:1px solid var(--edge); }
+.oe7 .history h3 { margin:0 0 6px; font-size:15px; }
+.oe7 [hidden] { display:none !important; }
+/* On a narrow screen a long value takes the row and squeezes its label to a word a line: the value goes under the label. */
+@media(max-width:780px) {
+  .oe7 .history dl { display:block; }
+  .oe7 .history dt { margin-top:8px; }
+  .oe7 .history dd { text-align:left; margin-top:2px; overflow-wrap:anywhere; }
+}

@@ -10,6 +10,7 @@ import { transitionMatrices } from '../astro/tools/transition';
 import { carryCovariance, curveOf } from '../astro/tools/covariance';
 import { sgp4, satrecFrom, minutesSinceEpoch } from './sgp4';
 import type { ElementSet } from './tle';
+import { historyOf, type LeftOut } from './oe-history';
 import { GM, HOURS, intervalOf } from './oe-uncertainty-data';
 
 export interface UncertaintyRequest {
@@ -25,16 +26,55 @@ export interface UncertaintyRequest {
   radiation: boolean;
   /** Assumed area per unit mass in m²/kg, shared by drag and radiation. */
   ratio: number;
-  /** The first covariance at `jd`: 36 numbers, row-major, position r, s, w in m then velocity in m/s. */
-  first: number[];
+  /**
+   * The first covariance. Typed: 36 numbers at `jd`, row-major, position r, s, w in m then velocity in m/s.
+   * A history: the object's element sets, whose scatter about the newest set is the first covariance at that
+   * set's epoch, where the arc then starts (`jd` and `el` are not read); `windowDays` null takes every set.
+   */
+  first: number[] | { sets: ElementSet[]; windowDays: number | null };
+}
+
+/** What a history gave: shown beside the result so that a reader can judge it. */
+export interface HistoryUsed {
+  used: number;
+  left: Record<LeftOut, number>;
+  /** The age of the oldest set used, days. */
+  days: number;
+  /** One standard deviation of the scatter about its mean, m: radial, along-track, cross-track. */
+  sigmas: number[];
+  /** How far the mean of the earlier sets sits from the newest set, m, in the same order. */
+  mean: number[];
+  size: number;
 }
 
 export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: number) => void) {
   if (!(HOURS as readonly number[]).includes(p.hours) || ![0, 2, 4, 20].includes(p.degree)
       || ![.005, .01, .02, .05].includes(p.ratio) || !Number.isFinite(p.jd)
-      || !Array.isArray(p.first) || p.first.length !== 36 || !p.first.every(Number.isFinite)) throw Error('Invalid settings');
-  const sat = satrecFrom(p.el);
-  const epoch = jd2(p.jd);
+      || (Array.isArray(p.first) && (p.first.length !== 36 || !p.first.every(Number.isFinite)))) throw Error('Invalid settings');
+  const si = ([x, y, z]: number[]) => ({ x: x * 1000, y: y * 1000, z: z * 1000 });
+  let epoch: Jd2, teme: { r: ReturnType<typeof si>; v: ReturnType<typeof si> }, first: number[], history: HistoryUsed | null = null;
+  if (Array.isArray(p.first)) {
+    const sat = satrecFrom(p.el);
+    const r: number[] = [], v: number[] = [];
+    if (sgp4(sat, minutesSinceEpoch(sat, p.jd), r, v)) throw Error('SGP4');
+    epoch = jd2(p.jd);
+    teme = { r: si(r), v: si(v) };
+    first = p.first;
+  } else {
+    const { sets, windowDays } = p.first;
+    const h = historyOf(sets, windowDays === null ? {} : { windowDays });
+    const left = { object: 0, epoch: 0, window: 0, sgp4: 0 };
+    for (const { why } of h.left) left[why]++;
+    history = {
+      used: h.used.length, left, days: h.ages[0] ?? 0, sigmas: h.scatter.sigmas.slice(0, 3), mean: h.scatter.mean.slice(0, 3), size: h.scatter.size,
+    };
+    // Two sets have one difference and no scatter about its mean: the tool asks for three earlier sets at least.
+    if (!h.state || h.used.length < 3 || !h.scatter.covariance.every(Number.isFinite)) return { rows: [], interval: intervalOf(p.hours), quality: 'none', period: 0, history } as const;
+    const newest = sets[h.newest];
+    epoch = { a: newest.jdEpoch, b: newest.jdEpochFrac };
+    teme = h.state;
+    first = h.scatter.covariance;
+  }
   const tai = utcToTai(epoch);
   let held = false;
   function orientation(utc: Jd2) {
@@ -42,10 +82,7 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
     if (eop.quality === 'held') held = true;
     return eop;
   }
-  const r: number[] = [], v: number[] = [];
-  if (sgp4(sat, minutesSinceEpoch(sat, p.jd), r, v)) throw Error('SGP4');
-  const si = ([x, y, z]: number[]) => ({ x: x * 1000, y: y * 1000, z: z * 1000 });
-  const start = temeToGcrfState({ r: si(r), v: si(v) }, epoch, orientation);
+  const start = temeToGcrfState(teme, epoch, orientation);
   const interval = intervalOf(p.hours);
   const times = Array.from({ length: 1 + p.hours * 3600 / interval }, (_, i) => interval * i);
   const run = transitionMatrices(start.r, start.v, epoch, {
@@ -62,7 +99,7 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
   const R = Math.hypot(start.r.x, start.r.y, start.r.z), V = Math.hypot(start.v.x, start.v.y, start.v.z);
   const period = 2 * Math.PI * Math.sqrt((1 / (2 / R - V * V / gm)) ** 3 / gm);
   const rows = run.states.map((state, i) => {
-    const carried = carryCovariance(p.first, run.matrices[i], state, start);
+    const carried = carryCovariance(first, run.matrices[i], state, start);
     const curve = curveOf(carried.covariance, state, gm);
     const figures = [...carried.sigmas, ...curve.sigmas, curve.inward, curve.size];
     if (!figures.every(Number.isFinite)) throw Error('Invalid covariance');
@@ -72,7 +109,7 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
     };
   });
   const quality = !p.table ? 'none' : held ? 'held' : 'data';
-  return { rows, interval, quality, period } as const;
+  return { rows, interval, quality, period, history } as const;
 }
 
 export type Carried = ReturnType<typeof carryUncertainty>;

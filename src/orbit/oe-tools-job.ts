@@ -90,7 +90,12 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
   });
 }
 
-function validCarried({ rows, interval, quality, period }: Carried, hours: number) {
+function validCarried({ rows, interval, quality, period, history }: Carried, hours: number) {
+  if (history && !(Number.isInteger(history.used) && history.used >= 0 && Array.isArray(history.sigmas) && history.sigmas.length === 3
+      && Array.isArray(history.mean) && history.mean.length === 3
+      && Object.values(history.left).every(n => Number.isInteger(n) && n >= 0))) return false;
+  // A history too short to use comes back with no rows and says how many sets it had.
+  if (history && Array.isArray(rows) && !rows.length) return interval === intervalOf(hours);
   if (!['data', 'held', 'none'].includes(quality) || interval !== intervalOf(hours) || !(period > 0) || !Number.isFinite(period)
       || !Array.isArray(rows) || rows.length !== 1 + hours * 3600 / interval) return false;
   const measures = (values: number[]) => Array.isArray(values) && values.length === 3 && [...values].every(x => Number.isFinite(x) && x >= 0);
