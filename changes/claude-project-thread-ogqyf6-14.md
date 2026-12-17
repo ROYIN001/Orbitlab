@@ -1,0 +1,7 @@
+## CHANGELOG
+
+- Docs (S20 3B, OE-8 Task 3, plan only): the brief `docs/development/plan/S20-3B-OE8.md` has its seventh issue, §8: an orbit fitted to observations (`src/astro/tools/determine.ts`, engine E-8), joining the flight's transition matrices, the observation models and the weighted fit already on main, with an acceptance set of six rows fixed before any code. The pre-check that set the bounds is in `tests/fixtures/astro/evidence/oe8-determine-precheck/`. No code of the app changes. Also recorded: the owner's answer that opening the vehicle a museum link names (`?vehicle=`) waits, kept as an idea (`docs/development/registry.tsv`, M-PLATFORM-087, deferred).
+
+## PROGRESS
+
+| S20 3B, OE-8 Task 3: an orbit fitted to observations, plan and pre-check (the brief's §8; no code yet) | Merged, waiting for publish (PR #340) | A coding of the text on main's engines recovers the orbit to 3e-5 m from a day of every kind of observation with no noise, and with noise its error matches its formal covariance to 5 % over 200 draws a data set. One pass of range and range rate is not an orbit; one pass of angles is, at 1.6 km, when fitted at the pass. Refraction left in observed elevations moves an angles fit 1 to 2 km, so the engine takes geometric values and the tool settles how a user's become geometric. The reference tool's estimator comes next from the reference session. | [S20-3B-OE8.md](plan/S20-3B-OE8.md) §8 |

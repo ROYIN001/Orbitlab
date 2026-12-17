@@ -1,0 +1,48 @@
+import { determine, siteAt, after, truthStates, computed, type Obs, type Level } from './det';
+const epoch = { a: 2461392.5, b: 0 };               // 2026-12-19 00:00 UTC (a whole day of data after it)
+const level = (process.env.LEVEL ?? 'D') as Level;
+// the station's orbit: about 400 km circular, 51.6 deg
+const a = 6778137, inc = 51.6 * Math.PI / 180, raan = 0.7, u0 = 0.3, gm = 3.986004415e14, vc = Math.sqrt(gm / a);
+const truth = [a * Math.cos(u0) * Math.cos(raan) - a * Math.sin(u0) * Math.cos(inc) * Math.sin(raan), a * Math.cos(u0) * Math.sin(raan) + a * Math.sin(u0) * Math.cos(inc) * Math.cos(raan), a * Math.sin(u0) * Math.sin(inc),
+  -vc * Math.sin(u0) * Math.cos(raan) - vc * Math.cos(u0) * Math.cos(inc) * Math.sin(raan), -vc * Math.sin(u0) * Math.sin(raan) + vc * Math.cos(u0) * Math.cos(inc) * Math.cos(raan), vc * Math.cos(u0) * Math.sin(inc)];
+const span = Number(process.env.HOURS ?? 24) * 3600, dt = 60;
+const grid = Array.from({ length: span / dt + 1 }, (_, i) => i * dt);
+const t1 = performance.now();
+const states = truthStates(truth, epoch, grid, level);
+console.log(`truth flight ${((performance.now() - t1) / 1000).toFixed(2)} s, ${states.length} states`);
+const SITES: [string, number, number, number][] = [['Bangkok', 13.7, 100.5, 10], ['Quito', -0.2, -78.5, 2850]];
+const kinds = (process.env.KINDS ?? 'azel').split(',');
+let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-300)) * Math.cos(2 * Math.PI * rnd());
+const noise = Number(process.env.NOISE ?? 0);
+const SIG: Record<string, number[]> = { azel: [1e-4, 1e-4], range: [10], rate: [0.01], range2: [10], rate2: [0.01], pos: [10, 10, 10] };
+const obs: Obs[] = [];
+const nsites = Number(process.env.SITES ?? 1);
+grid.forEach((t, i) => {
+  if (kinds.includes('pos') && t % 600 === 0) obs.push({ t, kind: 'position', twoWay: false, site: null, value: [states[i].r.x, states[i].r.y, states[i].r.z].map((v) => v + noise * 10 * gauss()), sigma: SIG.pos });
+  for (const [, la, lo, h] of SITES.slice(0, nsites)) {
+    const site = siteAt(after(epoch, t), la, lo, h);
+    const el = computed({ t, kind: 'azimuth-elevation', twoWay: false, site, value: [], sigma: [] }, states[i]).value[1];
+    if (!(el > 5 * Math.PI / 180)) continue;
+    for (const k of kinds) {
+      if (k === 'pos') continue;
+      const kind = k === 'azel' ? 'azimuth-elevation' : k.startsWith('range') ? 'range' : 'range-rate';
+      const two = k.endsWith('2');
+      const v = computed({ t, kind, twoWay: two, site, value: [], sigma: [] }, states[i]).value;
+      obs.push({ t, kind, twoWay: two, site, value: v.map((x, j) => x + noise * SIG[k][j] * gauss()), sigma: SIG[k] });
+    }
+  }
+});
+console.log(`${obs.length} observations at ${new Set(obs.map((o) => o.t)).size} instants`);
+const off = (process.env.OFF ?? '1000,1').split(',').map(Number);
+const guess = truth.map((x, i) => x + (i < 3 ? off[0] : off[1]) * [0.6, -0.48, 0.64, 0.36, 0.8, -0.48][i]);
+const run = determine(obs, epoch, guess, level);
+const f = run.fit;
+const err = f.x.map((x, i) => x - truth[i]);
+console.log(`why ${f.why} steps ${f.steps} evals ${f.evaluations} partials ${f.partials} flights ${run.flights} ${run.seconds.toFixed(1)} s`);
+console.log(`error r ${Math.hypot(err[0], err[1], err[2]).toExponential(2)} m, v ${Math.hypot(err[3], err[4], err[5]).toExponential(2)} m/s; sigma r ${Math.hypot(...f.sigmas.slice(0, 3)).toExponential(2)} v ${Math.hypot(...f.sigmas.slice(3)).toExponential(2)}; condition ${f.condition.toExponential(2)}; rms ${Math.sqrt(f.cost / f.residuals.length).toFixed(3)}`);
+// Mahalanobis: err^T P^-1 err / 6 via solving with the covariance (Cholesky)
+const P = f.covariance, n = 6, L = new Array(36).fill(0);
+for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = P[6 * i + j]; for (let k = 0; k < j; k++) s -= L[6 * i + k] * L[6 * j + k]; L[6 * i + j] = i === j ? Math.sqrt(s) : s / L[6 * j + j]; }
+const y = new Array(6).fill(0); for (let i = 0; i < n; i++) { let s = err[i]; for (let k = 0; k < i; k++) s -= L[6 * i + k] * y[k]; y[i] = s / L[6 * i + i]; }
+console.log(`mahalanobis/6 ${(y.reduce((s, v) => s + v * v, 0) / 6).toFixed(3)}`);

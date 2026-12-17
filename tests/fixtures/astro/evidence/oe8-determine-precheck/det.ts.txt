@@ -1,0 +1,85 @@
+// Scratch prototype of OE-8 Task 3 (the fit of a state to observations), for the pre-check. Not for the repository.
+import { framesAt, itrfToGcrfState, EARTH_ROTATION_RATE, type State } from '../src/astro/base/frames';
+import { ecefFromGeodetic, enuBasis, type V3 } from '../src/astro/base/geodesy';
+import type { Jd2 } from '../src/astro/base/time';
+import { EGM2008_20 } from '../src/astro/base/egm2008-20';
+import { transitionMatrices } from '../src/astro/tools/transition';
+import { observe, type ObservationKind, type ObservingSite } from '../src/astro/tools/observe';
+import { fit, type Fit } from '../src/astro/tools/fit';
+import { propagateCowell, type CowellOptions } from '../src/astro/propagate/core';
+import { ECSS_LEVELS } from '../src/astro/base/activity';
+export { fit, observe, propagateCowell, transitionMatrices };
+
+export const EOP = { dut1: 0.07, xp: 1e-6, yp: 1.5e-6 };
+export const FIELD = { gm: EGM2008_20.gm, radius: EGM2008_20.radius, j2: -Math.sqrt(5) * EGM2008_20.c[3] };
+export type Level = 'D' | 'two-body' | 'J2';
+export function options(level: Level, times: number[]): CowellOptions {
+  const forces = level === 'D'
+    ? { field: { degree: 20, order: 20 }, sun: true, moon: true, radiation: true, drag: { model: 'msis', activity: ECSS_LEVELS.moderate } }
+    : { field: { degree: level === 'J2' ? 2 : 0, order: 0 }, sun: false, moon: false, radiation: false, drag: null };
+  return { times, forces: forces as never, body: { mass: 1, dragArea: 0.01, srpArea: 0.01, cd: 2.2, cr: 1.3 },
+    tolerance: 1e-11, recordShadow: false, eop: () => ({ ...EOP, quality: 'data' }) as never } as CowellOptions;
+}
+export const after = (epoch: Jd2, t: number): Jd2 => ({ a: epoch.a, b: epoch.b + t / 86400 });
+export function siteAt(utc: Jd2, latDeg: number, lonDeg: number, h: number): ObservingSite {
+  const f = framesAt(utc, EOP);
+  const la = latDeg * Math.PI / 180, lo = lonDeg * Math.PI / 180;
+  const st = itrfToGcrfState(f, { r: ecefFromGeodetic(la, lo, h), v: { x: 0, y: 0, z: 0 } });
+  const m = f.gcrfToItrf;
+  const T = (x: V3): V3 => ({ x: m[0] * x.x + m[3] * x.y + m[6] * x.z, y: m[1] * x.x + m[4] * x.y + m[7] * x.z, z: m[2] * x.x + m[5] * x.y + m[8] * x.z });
+  const p = f.gcrfToPef, w = EARTH_ROTATION_RATE, R = st.r;
+  const al = R.x * p[6] + R.y * p[7] + R.z * p[8];
+  const a = { x: -w * w * (R.x - al * p[6]), y: -w * w * (R.y - al * p[7]), z: -w * w * (R.z - al * p[8]) };
+  const e = enuBasis(la, lo);
+  return { r: R, v: st.v, a, east: T(e.east), north: T(e.north), up: T(e.up) };
+}
+export interface Obs { t: number; kind: 'position' | ObservationKind; twoWay: boolean; site: ObservingSite | null; value: number[]; sigma: number[] }
+const six = (s: State) => [s.r.x, s.r.y, s.r.z, s.v.x, s.v.y, s.v.z];
+const st = (x: number[]): State => ({ r: { x: x[0], y: x[1], z: x[2] }, v: { x: x[3], y: x[4], z: x[5] } });
+export function computed(o: Obs, s: State): { value: number[]; partials: number[] } {
+  if (o.kind === 'position') return { value: [s.r.x, s.r.y, s.r.z], partials: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0] };
+  const r = observe(o.kind, o.twoWay, s, o.site!, FIELD);
+  return { value: r.value, partials: r.partials };
+}
+export interface Run { fit: Fit; seconds: number; flights: number }
+export function determine(obs: Obs[], epoch: Jd2, guess: number[], level: Level, steps = 30): Run {
+  const times = [...new Set(obs.map((o) => o.t))].sort((a, b) => a - b);
+  const index = new Map(times.map((t, i) => [t, i]));
+  let flights = 0;
+  const t0 = performance.now();
+  const f = fit((x, wantPartials) => {
+    const s0 = st(x);
+    let states: State[], mats: number[][] | null = null;
+    if (wantPartials) {
+      const tr = transitionMatrices(s0.r, s0.v, epoch, options(level, times));
+      flights += 25;
+      if (!tr || tr.states.length !== times.length) return null;
+      states = tr.states; mats = tr.matrices;
+    } else {
+      const run = propagateCowell(s0.r, s0.v, epoch, options(level, times));
+      flights += 1;
+      if (run.states.length !== times.length) return null;
+      states = run.states;
+    }
+    const residuals: number[] = [], partials: number[] = [];
+    for (const o of obs) {
+      const i = index.get(o.t)!;
+      const c = computed(o, states[i]);
+      c.value.forEach((v, k) => {
+        let d = o.value[k] - v;
+        if (o.kind === 'azimuth-elevation' && k === 0) d = Math.atan2(Math.sin(d), Math.cos(d));
+        residuals.push(d / o.sigma[k]);
+        if (mats) {
+          const H = c.partials.slice(6 * k, 6 * k + 6), P = mats[i];
+          for (let j = 0; j < 6; j++) { let q = 0; for (let m = 0; m < 6; m++) q += H[m] * P[6 * m + j]; partials.push(q / o.sigma[k]); }
+        }
+      });
+    }
+    return mats ? { residuals, partials } : { residuals };
+  }, guess, { steps });
+  return { fit: f, seconds: (performance.now() - t0) / 1000, flights };
+}
+export function truthStates(x: number[], epoch: Jd2, times: number[], level: Level): State[] {
+  return propagateCowell(st(x).r, st(x).v, epoch, options(level, times)).states;
+}
+export { six };

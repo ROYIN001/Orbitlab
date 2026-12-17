@@ -1,0 +1,27 @@
+== refraction and troposphere in the data, left out of the model, from 5 deg, azel
+29 observations at 29 instants
+draws 1: mahalanobis/6 mean 205.011 max 205.01; rms mean 11.447 [11.447, 11.447]; |dr|/|sigma r| mean 18.27; ends floor 1; 0.9 s a fit; |dr| mean 1.69e+3 m; sigma r mean 9.25e+1 m; condition 8.37e+2
+== refraction and troposphere in the data, left out of the model, from 5 deg, range
+29 observations at 29 instants
+draws 1: mahalanobis/6 mean 3.828 max 3.83; rms mean 1.260 [1.260, 1.260]; |dr|/|sigma r| mean 1.89; ends converged 1; 0.8 s a fit; |dr| mean 2.09e+1 m; sigma r mean 1.11e+1 m; condition 6.55e+2
+== refraction and troposphere in the data, left out of the model, from 5 deg, azel,range,rate
+87 observations at 29 instants
+draws 1: mahalanobis/6 mean 0.265 max 0.26; rms mean 8.752 [8.752, 8.752]; |dr|/|sigma r| mean 0.83; ends converged 1; 0.8 s a fit; |dr| mean 1.50e+0 m; sigma r mean 1.81e+0 m; condition 8.94e+2
+== refraction and troposphere in the data, left out of the model, from 10 deg, azel
+17 observations at 17 instants
+draws 1: mahalanobis/6 mean 189.766 max 189.77; rms mean 6.227 [6.227, 6.227]; |dr|/|sigma r| mean 11.50; ends converged 1; 0.6 s a fit; |dr| mean 1.43e+3 m; sigma r mean 1.24e+2 m; condition 1.11e+3
+== refraction and troposphere in the data, left out of the model, from 10 deg, range
+17 observations at 17 instants
+draws 1: mahalanobis/6 mean 1.334 max 1.33; rms mean 0.730 [0.730, 0.730]; |dr|/|sigma r| mean 1.53; ends converged 1; 0.5 s a fit; |dr| mean 2.54e+1 m; sigma r mean 1.66e+1 m; condition 6.43e+2
+== refraction and troposphere in the data, left out of the model, from 10 deg, azel,range,rate
+51 observations at 17 instants
+draws 1: mahalanobis/6 mean 0.334 max 0.33; rms mean 6.019 [6.019, 6.019]; |dr|/|sigma r| mean 0.97; ends converged 1; 0.5 s a fit; |dr| mean 2.65e+0 m; sigma r mean 2.72e+0 m; condition 1.50e+3
+== refraction and troposphere in the data, left out of the model, from 15 deg, azel
+5 observations at 5 instants
+draws 1: mahalanobis/6 mean 71.716 max 71.72; rms mean 0.700 [0.700, 0.700]; |dr|/|sigma r| mean 3.25; ends converged 1; 0.5 s a fit; |dr| mean 1.12e+3 m; sigma r mean 3.44e+2 m; condition 2.43e+3
+== refraction and troposphere in the data, left out of the model, from 15 deg, range
+5 observations at 5 instants
+draws 1: mahalanobis/6 mean NaN max NaN; rms mean NaN [NaN, NaN]; |dr|/|sigma r| mean NaN; ends few 1; 0.1 s a fit; |dr| mean 1.00e+3 m; sigma r mean NaN m; condition NaN
+== refraction and troposphere in the data, left out of the model, from 15 deg, azel,range,rate
+15 observations at 5 instants
+draws 1: mahalanobis/6 mean 3.394 max 3.39; rms mean 4.556 [4.556, 4.556]; |dr|/|sigma r| mean 3.35; ends converged 1; 0.5 s a fit; |dr| mean 8.49e+1 m; sigma r mean 2.53e+1 m; condition 1.06e+4

@@ -1,0 +1,20 @@
+== J2 azel sites 1
+draws 200: mahalanobis/6 mean 1.010 max 3.22; rms mean 0.931 [0.690, 1.140]; |dr|/|sigma r| mean 0.87; ends converged 200; 0.7 s a fit
+== J2 azel sites 2
+draws 200: mahalanobis/6 mean 1.025 max 3.34; rms mean 0.969 [0.795, 1.135]; |dr|/|sigma r| mean 0.85; ends converged 200; 0.8 s a fit
+== J2 range,rate sites 1
+draws 200: mahalanobis/6 mean 0.969 max 3.02; rms mean 0.933 [0.689, 1.133]; |dr|/|sigma r| mean 0.95; ends converged 185, floor 15; 0.7 s a fit
+== J2 range,rate sites 2
+draws 200: mahalanobis/6 mean 1.037 max 3.52; rms mean 0.968 [0.791, 1.118]; |dr|/|sigma r| mean 0.90; ends converged 200; 0.8 s a fit
+== J2 azel,range,rate sites 1
+draws 200: mahalanobis/6 mean 0.980 max 3.55; rms mean 0.971 [0.809, 1.123]; |dr|/|sigma r| mean 0.93; ends converged 189, floor 11; 0.6 s a fit
+== J2 azel,range,rate sites 2
+draws 200: mahalanobis/6 mean 0.978 max 3.69; rms mean 0.988 [0.840, 1.120]; |dr|/|sigma r| mean 0.87; ends converged 197, floor 3; 0.8 s a fit
+== J2 range2,rate2 sites 1
+draws 200: mahalanobis/6 mean 0.969 max 3.02; rms mean 0.933 [0.689, 1.133]; |dr|/|sigma r| mean 0.95; ends converged 189, floor 11; 0.6 s a fit
+== J2 range2,rate2 sites 2
+draws 200: mahalanobis/6 mean 1.037 max 3.52; rms mean 0.968 [0.791, 1.118]; |dr|/|sigma r| mean 0.90; ends converged 199, floor 1; 0.8 s a fit
+== J2 pos sites 1
+draws 200: mahalanobis/6 mean 1.048 max 3.24; rms mean 0.999 [0.894, 1.102]; |dr|/|sigma r| mean 0.94; ends converged 197, floor 3; 0.8 s a fit
+== D azel,range,rate sites 2
+draws 20: mahalanobis/6 mean 1.094 max 2.29; rms mean 0.991 [0.911, 1.063]; |dr|/|sigma r| mean 0.93; ends converged 20; 11.7 s a fit
