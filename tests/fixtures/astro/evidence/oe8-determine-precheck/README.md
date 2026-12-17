@@ -14,6 +14,7 @@ This session's coding of the brief's §8 ([S20-3B-OE8.md](../../../../../docs/de
 Outputs in `raw/`:
 
 - `zero-noise-from-first.txt` (D1 as written, from `e4`): the full model, no noise, every data set from one site and two: 'converged' in 4 or 5 steps, 10 to 11 s a fit; the state to 4.9e-6 m and 1.1e-8 m/s at worst (range from one site), each component's error under 1.6e-6 of its formal sigma.
+- `zero-noise-J2.txt` (D1 with J2, from `e4`, for the unit file's share): 'converged' every data set, 0.6 to 0.7 s a fit; 1.5e-6 m and 2.1e-9 m/s at worst, 8.1e-7 of the formal sigma.
 - `zero-noise.txt` (the first coding of D1, kept for the record; fitted at 00:00 with the truth flown from there, so a restart of the flight is in it): level D, every data set, 4 or 5 steps, 9 to 12 s; the state to 2.8e-5 m and 2.6e-8 m/s at worst.
 - `statistics.txt` (D2): level J2, 200 draws a data set: e^T P^-1 e / 6 from 0.969 to 1.048 in the mean; the RMS 0.931 to 0.999 (against sqrt(1 − 6/m), 0.947 to 0.993); level D, all three kinds from two sites, 20 draws: 1.094 and 0.991, 11.7 s a fit.
 - `one-pass.txt` (D5): fitted at the pass's first observation. Range and range rate: 'steps' 18 of 20, formal position sigma 9.1e5 m. Angles: converged, 1.00, 1.6 km off against a sigma of 1.7 km. All three: 0.94, 72 m. The same pass fitted at 00:00 UTC, hours before it (a run of `e2` with `PASS1`, not kept): angles 21 in the mean, the covariance not to be trusted.

@@ -1,0 +1,26 @@
+== azel sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 6.30e-7 m; sigma r mean 9.25e+1 m; condition 8.38e+2; worst error over its sigma 1.22e-8; worst |dr| 6.30e-7 m, |dv| 7.63e-10 m/s
+== azel sites 2
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.7 s a fit; |dr| mean 4.81e-7 m; sigma r mean 7.90e+1 m; condition 9.68e+2; worst error over its sigma 8.15e-9; worst |dr| 4.81e-7 m, |dv| 5.68e-10 m/s
+== range sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.7 s a fit; |dr| mean 8.66e-7 m; sigma r mean 1.11e+1 m; condition 6.55e+2; worst error over its sigma 1.68e-7; worst |dr| 8.66e-7 m, |dv| 2.14e-9 m/s
+== range sites 2
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 4.16e-7 m; sigma r mean 7.51e+0 m; condition 4.23e+2; worst error over its sigma 7.55e-8; worst |dr| 4.16e-7 m, |dv| 4.83e-10 m/s
+== rate sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 1.79e-7 m; sigma r mean 1.90e+0 m; condition 9.32e+2; worst error over its sigma 1.41e-7; worst |dr| 1.79e-7 m, |dv| 2.64e-10 m/s
+== rate sites 2
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.7 s a fit; |dr| mean 1.40e-7 m; sigma r mean 1.44e+0 m; condition 9.24e+2; worst error over its sigma 2.46e-7; worst |dr| 1.40e-7 m, |dv| 2.83e-10 m/s
+== range,rate sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.7 s a fit; |dr| mean 2.59e-7 m; sigma r mean 1.81e+0 m; condition 8.94e+2; worst error over its sigma 3.78e-7; worst |dr| 2.59e-7 m, |dv| 6.33e-10 m/s
+== range,rate sites 2
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 8.60e-8 m; sigma r mean 1.39e+0 m; condition 8.98e+2; worst error over its sigma 1.66e-7; worst |dr| 8.60e-8 m, |dv| 1.87e-10 m/s
+== range2,rate2 sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 3.54e-7 m; sigma r mean 1.81e+0 m; condition 8.94e+2; worst error over its sigma 5.58e-7; worst |dr| 3.54e-7 m, |dv| 8.39e-10 m/s
+== range2,rate2 sites 2
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.7 s a fit; |dr| mean 1.85e-7 m; sigma r mean 1.39e+0 m; condition 8.98e+2; worst error over its sigma 3.19e-7; worst |dr| 1.85e-7 m, |dv| 3.64e-10 m/s
+== azel,range,rate sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 2.53e-7 m; sigma r mean 1.81e+0 m; condition 8.94e+2; worst error over its sigma 2.16e-7; worst |dr| 2.53e-7 m, |dv| 4.22e-10 m/s
+== azel,range,rate sites 2
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.6 s a fit; |dr| mean 7.06e-8 m; sigma r mean 1.39e+0 m; condition 8.98e+2; worst error over its sigma 1.17e-7; worst |dr| 7.06e-8 m, |dv| 1.23e-10 m/s
+== pos sites 1
+draws 1: mahalanobis/6 mean 0.000 max 0.00; rms mean 0.000 [0.000, 0.000]; |dr|/|sigma r| mean 0.00; ends converged 1; 0.7 s a fit; |dr| mean 1.53e-6 m; sigma r mean 2.33e+0 m; condition 6.37e+2; worst error over its sigma 8.08e-7; worst |dr| 1.53e-6 m, |dv| 1.78e-9 m/s
