@@ -5097,6 +5097,13 @@ The original acceptance check returns the single failure `no evt.targetOrbit`.
 The test now requires this exact failure and event sequence. The paired PEG
 case still meets the original test. No guidance settings or limits changed.
 
+Since 2026-12-17 all 14 meet the original fleet test again. With the load relief's limit the
+trim torque's alone below Mach 0.3 (`docs/development/reports/kick-recovery-cause.md`, §6.9)
+the Falcon Heavy `leo/25` IGM case reaches its target
+([heavy run 49916659794](https://github.com/ROYIN001/Orbitlab/actions/runs/49916659794): guidance
+engaged at T+163 s, 3,102 m/s left), and the named miss was taken out of the test on the owner's
+signature.
+
 ### Dispersed flights (G05)
 
 The [W-L navigation set](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356/job/151020520308)
@@ -5108,7 +5115,24 @@ both original limits as named misses and pins the exact trial indices and outcom
 On the 18 that reached the target the 3σ spreads still meet the original limits.
 The comparison is against the simulator's previous run.
 
+Two later changes moved these sets (2026-12-16; `docs/development/reports/kick-handover.md`
+and `kick-recovery-cause.md`). The six-DOF kick now ends, at the latest, where the gravity turn
+hands over, and below Mach 0.3 the load relief's limit is the trim torque's alone, no longer
+the 15° the aerodynamic table is trusted to. With both, on the same seed: the navigation set
+is 20 of 20 on target; Falcon 9's standard, PEG and IGM sets are 40 of 40 on target with none
+lost (they were 33 with 4 lost to `evt.structuralFailure`); Soyuz-2.1b's set is 29 of 30 with
+one lost (26 and 4). Their gates are recorded at those counts on a table the owner signed. The
+losses that went were the relief turning the nose into a wind above about 11 m/s at low speed,
+a property of the model's guidance and not of the vehicles.
+
 ### Regression references and lessons
+
+The six-DOF fingerprints recorded in the 8 m/s crosswind were re-recorded on 2026-12-16 for the
+load relief's limit below Mach 0.3 (`kick-recovery-cause.md`, §6.7, the table the owner signed):
+16 of the 21 catalogue rows of `tests/heavy/sixdof-fingerprint.test.ts` and Falcon 9's and
+Soyuz-2.1a's flex goldens (`tests/flex-golden-harness.ts`), each with its earlier value beside it.
+Those flights move by 0.6 m to 3.0 km at T+160 s; the five rows that never met the 15° ceiling,
+and every flight in calm air, are the same to the last bit.
 
 The signed W-L table uses a single set of results from the identified build, including the
 27 point-mass and 21 six-DOF fingerprints, six flexible-body comparisons, the Apollo 11

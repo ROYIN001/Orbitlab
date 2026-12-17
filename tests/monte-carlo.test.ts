@@ -123,8 +123,12 @@ describe('the dispersions (roadmap G05)', () => {
     // decision of 2026-10-17, src/physics/nozzle.ts)
     const merlin = vehicleById('falcon9').stages[0].engine;
     expect(b.state.thrust / a.state.thrust).toBeCloseTo(1 + 0.03 * merlin.thrustVac / merlin.thrustSL, 3);
-    while (a.state.t < 40) { a.step(a.suggestedDt()); b.step(b.suggestedDt()); }
-    // The same air data 40 s up, 20 % denser: q follows the density (the faster vehicle is higher, and faster, by a little).
+    while (a.state.t < 20) { a.step(a.suggestedDt()); b.step(b.suggestedDt()); }
+    // The same air data 20 s up, 20 % denser: q follows the density (the faster vehicle is higher, and faster, by a
+    // little). Read at T+20 s, where the two flights are within 100 m in height: by T+40 s the dispersed one is 290 m
+    // higher, in thinner air, and the ratio is 0.89. It was read at T+40 s while the load relief's 15° ceiling tipped
+    // this flight over in its 18 m/s wind (low, slow, and 1.64 for that reason); the owner's signature of 2026-12-16,
+    // docs/development/reports/kick-recovery-cause.md §6.7 (c).
     expect(b.state.q / a.state.q).toBeGreaterThan(1.1);
   }, 60_000);
 

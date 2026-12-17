@@ -14,10 +14,12 @@ export function explicitFleet(vehicles: readonly string[], laws: readonly Explic
   for (const vehicle of vehicles) for (const law of laws) {
     const c = referenceCase(vehicle);
     if (!c) continue;
-    const knownMiss = caseKey(c) === 'falconheavy/leo/25' && law === 'igm';
-    const title = knownMiss ? 'falconheavy/leo/25 misses its target on IGM after the alignment timeout'
-      : `${caseKey(c)} reaches its target on ${law.toUpperCase()}`;
-    it(title, () => {
+    // W-L (head 49095161356) recorded falconheavy/leo/25 on IGM as a named miss: in orbit, no `evt.targetOrbit`, its
+    // last events a burn alignment timeout and `evt.offTargetOrbit`. With the load relief's limit the trim torque's
+    // alone below Mach 0.3 the flight reaches its target (heavy run 49916659794: guidance engaged at T+163 s,
+    // 3,102 m/s left), and the case is held to the acceptance check like every other (the owner's signature of
+    // 2026-12-17, docs/development/reports/kick-recovery-cause.md §6.9).
+    it(`${caseKey(c)} reaches its target on ${law.toUpperCase()}`, () => {
       const base = fleetCaseConfig(c);
       const sim = new Simulation({ ...base, dynamics: { model: 'sixDof', wind: 'crosswind', seed: 20260919, explicitGuidance: { law } } }, { headless: true });
       const limit = c.orbit === 'gto' ? 30 * 3600 : 10 * 3600;
@@ -28,16 +30,7 @@ export function explicitFleet(vehicles: readonly string[], laws: readonly Explic
       console.log(`explicit ${law} ${caseKey(c)}: ${sim.state.status} ${guidance.join(' ')} Δv left ${sim.vehicle.deltaVRemaining().toFixed(0)} m/s`);
       const tail = sim.events.slice(-6).map((e) => e.key);
       const failures = acceptanceFailures(sim, c);
-      if (knownMiss) {
-        // W-L head 49095161356. Keep the same acceptance check and record
-        // the specific missing event, state and sequence for this case only.
-        expect(failures).toEqual(['no evt.targetOrbit']);
-        expect(sim.state.status).toBe('orbit');
-        expect(tail).toEqual(['evt.burnComplete', 'evt.burnScheduled', 'evt.ignition',
-          'evt.burnStart', 'evt.burnAlignmentTimeout', 'evt.offTargetOrbit']);
-      } else {
-        expect(failures, JSON.stringify(tail)).toEqual([]);
-      }
+      expect(failures, JSON.stringify(tail)).toEqual([]);
     }, 3_600_000);
   }
 }

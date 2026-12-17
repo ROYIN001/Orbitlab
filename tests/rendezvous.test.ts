@@ -243,7 +243,9 @@ describe('TORU', () => {
     expect(rv.contact!.speed).toBeCloseTo(0.15, 1);
     fly(sim);
     expect(sim.state.note).toBe('docked');
-  });
+    // 3.8 s on a usual CI runner against vitest's 5 s; 5.6 s on a slow one (CI run 49916651988). The owner allowed
+    // 30 s (2026-12-17, docs/DECISIONS.md).
+  }, 30_000);
 
   it('misses a contact outside the limits, and Kurs backs away to try again', () => {
     const sim = new Simulation(mission(), { headless: true });

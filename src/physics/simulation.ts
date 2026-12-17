@@ -72,7 +72,7 @@ import type { FlightAction } from './sim/actions';
 import { Staging, type FairingSample } from './sim/staging';
 import { heldDensity, pointMassAcceleration } from './sim/forces';
 import { ApolloFlight } from './sim/apollo';
-import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
+import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, ascentCeilingBinds, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
 import type { Debris, EventSeverity, EventState, PendingAction, SimEvent, SimState, TelemetrySample } from './sim/types';
 
 export type { SimStatus, DescentPhase, EventSeverity, EventState, SimEvent, TelemetrySample, DebrisVisual, Debris, Losses, SimState } from './sim/types';
@@ -1221,7 +1221,8 @@ export class Simulation {
           hotThrottle: thr.hotLevel, time: s.t, rcsConsumedKgByStage: runtime.consumed,
           payloadDiameter: this.satellite.size ? Math.max(this.satellite.size.width, this.satellite.size.depth) : undefined,
           payloadLength: this.satellite.size?.height });
-        const requested = dirCmd, limitRad = runtime.ascentAngleLimit(snapshot, q, vAirMag / atm.a);
+        // Below Mach 0.3 the limit is the trim torque's alone (RIGID_CEILING_FREE_MACH).
+        const requested = dirCmd, mach = vAirMag / atm.a, limitRad = runtime.ascentAngleLimit(snapshot, q, mach, ascentCeilingBinds(mach));
         dirCmd = limitAscentCommand(dirCmd, vAir, limitRad);
         if (this.explicitGuidance) this.relievedCommand = dirCmd;
         // G03: what the load relief did, for the attitude-loop inspector.
