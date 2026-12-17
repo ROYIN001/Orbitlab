@@ -22,8 +22,10 @@
  * each of the four 3 x 3 blocks the largest |C - reference| over the largest |reference| in the block, the
  * largest of the four.
  *
- * Rows U1 to U12 are the task's acceptance set. The cases marked "from the text" pin a sentence of the task's
- * "Behaviour the signatures do not settle" that no row names.
+ * Rows U1 to U13 are the task's acceptance set; U13, of the review round, is nine hand-made cases that are exact
+ * in doubles on any order of the products and hold the two rules for a number that rounding left below zero. The
+ * cases marked "from the text" pin a sentence of the task's "Behaviour the signatures do not settle" that no row
+ * names.
  */
 import { describe, expect, it } from 'vitest';
 import orekitFixture from './fixtures/astro/tools/covariance/orekit-covariance.json';
@@ -768,5 +770,101 @@ describe('U11: inputs are not changed and every call returns fresh arrays', () =
   it('from the text: the covariance carryCovariance returns is one curveOf takes', () => {
     const r = carryCovariance(goodP0(), GOOD.phi, stateOf(GOOD.to), stateOf(GOOD_ARC.from));
     expect(curvedNumbers(curveOf(r.covariance, stateOf(GOOD.to), GM))).toBe(true);
+  });
+});
+
+describe('U13: the rules for a number that rounding left below zero, on hand-made cases that are exact in doubles', () => {
+  // `to` has the frame's own axes, and `from` is undefined, so the carried covariance is phi p0 phi^T itself.
+  const TO: State = { r: { x: 7e6, y: 0, z: 0 }, v: { x: 0, y: 7500, z: 0 } };
+  const identity = (): number[] => Array.from({ length: 36 }, (_, k) => (k % 7 === 0 ? 1 : 0));
+  /** phi: the identity with one more entry of 1; p0: zeros but for the entries named. */
+  const carry = (one: number | null, entries: [number, number][]): Carried => {
+    const phi = identity();
+    if (one !== null) phi[one] = 1;
+    const p0 = new Array<number>(36).fill(0);
+    for (const [k, x] of entries) p0[k] = x;
+    return carryCovariance(p0, phi, TO);
+  };
+  /** The off-diagonal entry x on both sides: the carried variance in question is 2 x. */
+  const pair = (x: number): [number, number][] => [[3, x], [18, x]];
+
+  it('the axes of `to` are the frame\'s', () => {
+    const b = rswBasis(TO);
+    expect([b.r.x, b.r.y, b.r.z, b.s.x, b.s.y, b.s.z, b.w.x, b.w.y, b.w.z].map((x) => x + 0)).toEqual([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  });
+
+  it('(a) a position variance of -1e-12 beside one of 1 is returned as 0: the rule, at its boundary', () => {
+    expect(2 * -5e-13).toBe(-1e-12);
+    const r = carry(3, [...pair(-5e-13), [7, 1]]);
+    expectShape(r);
+    expect(r.covariance[0] === 0, `covariance[0] is ${r.covariance[0]}`).toBe(true);
+    expect(r.sigmas[0] === 0, `sigmas[0] is ${r.sigmas[0]}`).toBe(true);
+  });
+
+  it('(b) a position variance of -2^-40 beside one of 1 is returned as 0', () => {
+    const r = carry(3, [...pair(-(2 ** -41)), [7, 1]]);
+    expectShape(r);
+    expect(r.covariance[0] === 0, `covariance[0] is ${r.covariance[0]}`).toBe(true);
+    expect(r.sigmas[0] === 0, `sigmas[0] is ${r.sigmas[0]}`).toBe(true);
+  });
+
+  it('(c) a position variance of -2^-39 beside one of 1 is returned as computed, and its sigma is NaN', () => {
+    const r = carry(3, [...pair(-(2 ** -40)), [7, 1]]);
+    expectShape(r);
+    expect(r.covariance[0]).toBe(-(2 ** -39));
+    expect(r.sigmas[0]).toBeNaN();
+    expect(r.sigmas[1]).toBe(1);
+    for (const i of [2, 3, 4, 5]) expect(r.sigmas[i] === 0, `sigmas[${i}] is ${r.sigmas[i]}`).toBe(true);
+  });
+
+  it('(d) a large entry in the velocity half does not excuse a negative position variance', () => {
+    const r = carry(3, [...pair(-(2 ** -31)), [7, 1], [28, 1e6]]);
+    expectShape(r);
+    expect(r.covariance[0]).toBe(-(2 ** -30));
+    expect(r.sigmas[0]).toBeNaN();
+  });
+
+  it('(e) a large entry in the position half does not excuse a negative velocity variance', () => {
+    const r = carry(18, [...pair(-(2 ** -31)), [7, 1e6], [28, 1]]);
+    expectShape(r);
+    expect(r.covariance[21]).toBe(-(2 ** -30));
+    expect(r.sigmas[3]).toBeNaN();
+  });
+
+  it('(f) a velocity variance of -1e-12 beside one of 1 is returned as 0', () => {
+    const r = carry(18, [...pair(-5e-13), [28, 1]]);
+    expectShape(r);
+    expect(r.covariance[21] === 0, `covariance[21] is ${r.covariance[21]}`).toBe(true);
+    expect(r.sigmas[3] === 0, `sigmas[3] is ${r.sigmas[3]}`).toBe(true);
+  });
+
+  it('(g) a small positive entry stands', () => {
+    const r = carry(null, [[0, 1e-13], [7, 1]]);
+    expectShape(r);
+    expect(r.covariance[0]).toBe(1e-13);
+  });
+
+  // curveOf: the velocity is 0.6 along the radius and 0.8 along the track, so the variance along it is 0.96 y.
+  const AT: State = { r: { x: 7e6, y: 0, z: 0 }, v: { x: 4500, y: 6000, z: 0 } };
+  const curve = (y: number): Curved => {
+    const c = new Array<number>(36).fill(0);
+    c[1] = y;
+    c[6] = y;
+    c[14] = 1;
+    return curveOf(c, AT, GM);
+  };
+
+  it('(h) a variance along the velocity of -0.96e-12 beside a sum of 1 is taken as 0 under its root', () => {
+    const r = curve(-1e-12);
+    expect(r.sigmas.length).toBe(3);
+    expect(r.size === 0, `size is ${r.size}`).toBe(true);
+    expect(r.sigmas[1] === 0, `sigmas[1] is ${r.sigmas[1]}`).toBe(true);
+    expect(r.sigmas[2]).toBe(1);
+    expect(r.sigmas[0]).toBeLessThan(1e-18);
+  });
+
+  it('(i) a variance along the velocity of -1.056e-12 beside a sum of 1 gives the NaN result', () => {
+    expect(curvedNumbers(curve(-1e-12)), 'the good call before').toBe(true);
+    expectCurvedNaN(curve(-1.1e-12), 'y = -1.1e-12');
   });
 });
