@@ -1,7 +1,7 @@
 ## CHANGELOG
 
 - Docs (S20 3B, OE-7 Task 4, plan only): the brief `docs/development/plan/S20-3B-OE7.md` has its fourth task, §9: the tool in the app on two sources, typed figures and the object's own history of element sets, as the owner chose from the prototype on 2026-12-17 (`docs/DECISIONS.md`, "Decided 2026-12-17"). The section fixes one more engine (`src/astro/tools/typed.ts`: the first covariance that three typed sigmas and a growth stand for), the job in the shared tools worker, the panel, and an acceptance set of 16 rows, before any code. The pre-check that set the bounds is in `tests/fixtures/astro/evidence/oe7-tool-precheck/`. No code of the app changes.
-- CI: the unit job's limit of time is 45 minutes, from 30. The suite's third shard took 29.5, 29.8 and 30.1 minutes on three runs in a row on 2026-12-17, and the third was cut five seconds after its 8,279 tests had passed. No test is changed, left out or re-timed. The owner's word for it is asked on a card of this thread and is recorded in `docs/DECISIONS.md` before the merge.
+- CI: the unit job's limit of time is 45 minutes, from 30. The suite's third shard took 29.5, 29.8 and 30.1 minutes on three runs in a row on 2026-12-17, and the third was cut five seconds after its 8,279 tests had passed. No test is changed, left out or re-timed. On the owner's word ("ขยายเป็น 45 นาที", 2026-12-17 11:58:25Z; `docs/DECISIONS.md`, "Decided 2026-12-17").
 
 ## PROGRESS
 
