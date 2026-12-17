@@ -1,0 +1,8 @@
+deficient, radial only           :    0 of 1224 diagonal entries negative; the most negative over m_i 0.0e+00
+deficient, along-track only      :    0 of 1224 diagonal entries negative; the most negative over m_i 0.0e+00
+deficient, in the plane, rank 1  :    0 of 1224 diagonal entries negative; the most negative over m_i 0.0e+00
+deficient, in the plane, rank 2  :    0 of 1224 diagonal entries negative; the most negative over m_i 0.0e+00
+deficient, cross-track only      :    0 of 1224 diagonal entries negative; the most negative over m_i 0.0e+00
+deficient, position only         :    0 of 1224 diagonal entries negative; the most negative over m_i 0.0e+00
+full rank, typed                 : 0 negative; the smallest entry over m_i 1.0e+00
+full rank, full                  : 0 negative; the smallest entry over m_i 1.5e-01
