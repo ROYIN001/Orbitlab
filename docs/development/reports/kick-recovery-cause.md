@@ -322,7 +322,7 @@ On main the dispersed flight is one of those the relief tips over: at T+40 s it 
 | Run | Head | Result |
 |---|---|---|
 | CI [49916651988](https://github.com/ROYIN001/Orbitlab/actions/runs/49916651988) | `08f6733` | typecheck, build and budget, five browser shards and two of the three unit shards green; the four cases that were red by design are green. One case red in the third unit shard: `tests/rendezvous.test.ts`, the TORU hand-docking case, out of time (5.6 s against vitest's 5 s; 3.8 s on the run before the package's code) on a shard that ran in 1,297 s. The ascent's load relief cannot reach a docking flown by hand. The case of `tests/ascent.test.ts` that ran out of time on the run before passed |
-| Heavy and fleet [49916659794](https://github.com/ROYIN001/Orbitlab/actions/runs/49916659794) | `08f6733` | the six fleet files green (the 123 cases in calm air, the 42 reference flights in the crosswind and the shear, the dedicated missions); 33 of the 34 heavy files green; one case red, §6.9 |
+| Heavy and fleet [49916659794](https://github.com/ROYIN001/Orbitlab/actions/runs/49916659794) | `08f6733` | the six fleet files green (the 131 cases in calm air, the 42 reference flights in the crosswind and the shear, the dedicated missions); 33 of the 34 heavy files green; one case red, §6.9 |
 
 The five Monte Carlo sets as that run printed them are the "with the rule" column of §6.7 (b), figure for figure.
 
@@ -335,6 +335,18 @@ Measured here, the rule adds 70 ms to 330 ms to a six-DOF ascent, once, in its f
 The owner signed it on 2026-12-17 ([DECISIONS](../../DECISIONS.md), "The relief ceiling: one more moved pin …"): the named miss is taken out and the case is held to the acceptance check like the file's other 13. Flown here after the change: the PEG and IGM cases of Falcon Heavy both pass. The same answer authorized one more run of the heavy suite, and a second answer extended two time limits (`tests/rendezvous.test.ts`, the TORU case, to 30 s; `tests/ascent.test.ts`, the Electron case, to 60 s).
 
 Main was merged in before that run (#328 to #331: records, plans, a pre-check and one tool of the Orbit side); the D-64 hash did not change with it.
+
+### 6.10 The confirming runs
+
+| Run | Head | Result |
+|---|---|---|
+| Heavy 49973998309 | `7c36c5c` | stopped at its `plan` job, before any heavy file ran: "Reviewed heavy assertion inventory differs from the verification plan". The re-record of §6.9 had renamed the Falcon Heavy case and left the reviewed inventory of case names, `scripts/audit-heavy/heavy-expected.json`, on its W-L title. The orchestrating session's omission; corrected in `1accfe0` (the one name and the inventory's checksum; 258 cases, no file added or removed), and `node scripts/verification/create-plan.mjs heavy` run here before the push |
+| Heavy [49974280237](https://github.com/ROYIN001/Orbitlab/actions/runs/49974280237) | `1accfe0` | green on its first attempt: 34 heavy files, plan, coverage. Dispatched once more under the owner's authorization of one heavy run, no file of the stopped run having started |
+| CI [49974284814](https://github.com/ROYIN001/Orbitlab/actions/runs/49974284814) | `1accfe0` | green: plan, typecheck, build and budget, three unit shards, five browser shards, verify |
+
+The fleet files were not flown again: run 49916659794 has them green on `08f6733`, and nothing they reach has changed since (the changes after it are the named miss taken out of `tests/heavy/explicit-matrix.ts`, two unit time limits, the inventory of heavy case names, and records).
+
+What the next change of a heavy case's title should do, learned here: run `node scripts/verification/create-plan.mjs heavy` before the push; the change map's `node-verification` step does not reach it.
 
 ## Not checked
 
