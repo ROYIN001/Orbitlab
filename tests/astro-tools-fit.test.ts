@@ -185,8 +185,9 @@ const sumOfSquares = (r: readonly number[]): number => r.reduce((s, v) => s + v 
 function run(model: FitModel, start: number[], options?: FitOptions): Run {
   const calls: Call[] = [];
   const recording: FitModel = (x, partials) => {
+    const handed = x.slice();
     const answer = model(x, partials);
-    calls.push({ x: x.slice(), partials, answer, residuals: answer ? answer.residuals.slice() : null, given: answer && answer.partials ? answer.partials.slice() : null });
+    calls.push({ x: handed, partials, answer, residuals: answer ? answer.residuals.slice() : null, given: answer && answer.partials ? answer.partials.slice() : null });
     return answer;
   };
   const before = start.slice();
@@ -469,6 +470,29 @@ describe('fit where the partials have no inverse', () => {
     expect(Math.abs(r.result.x[0] - 2.2)).toBeLessThan(1e-9);
     expect([r.result.condition, r.result.size]).toEqual([Infinity, Infinity]);
     expect(['stalled', 'steps']).toContain(r.result.why);
+    // the term whose singular value is 0 is left out at a damping of 0 and the step is formed from the one that is left:
+    // the first trial is asked, without partials, at the least-squares answer of (1, 2) x = (3, 4), which is 11 / 5
+    expect(r.calls[1].partials).toBe(false);
+    expect(Math.abs(r.calls[1].x[0] - 2.2)).toBeLessThanOrEqual(1e-12);
+    // every size here is Infinity, so every step is of the third kind: one trial a step, and one more call at a success.
+    // A trial that was not a number would have been left out of the count.
+    expect(r.result.evaluations).toBe(r.result.steps + r.result.partials);
+    expect(r.result.partials).toBeGreaterThanOrEqual(2);
+  });
+
+  it('from the text: the step of a zero column is 0 whatever the vectors hold: a column whose squares underflow beside two equal columns', () => {
+    // the third column's squares are 0 in doubles, so it is a zero column, though its numbers are not 0 and the columns
+    // of unit length still hold them; the first two columns are equal, so a singular value is 0 as well
+    const A = [-3, -3, 1e-163, 3, 3, -1e-163, -3, -3, 0], b = [1, -1, 3];
+    expect(1e-163 * 1e-163 + 1e-163 * 1e-163).toBe(0);
+    const r = run(linearModel(A, b, 3), zeros(3));
+    expect(r.calls.length).toBeGreaterThan(1);
+    r.calls.forEach((c, i) => expect(Object.is(c.x[2], 0), `the third parameter at call ${i + 1} is ${c.x[2]}`).toBe(true));
+    expect(Object.is(r.result.x[2], 0)).toBe(true);
+    expect(allNaN([...r.result.covariance, ...r.result.sigmas])).toBe(true);
+    expect([r.result.condition, r.result.size]).toEqual([Infinity, Infinity]);
+    expect(finite(r.result.x)).toBe(true);
+    expect(['stalled', 'steps']).toContain(r.result.why);
   });
 });
 
@@ -513,6 +537,36 @@ describe('fit: the quantities at a point, from the text', () => {
     expect(Math.abs(w.result.condition / 2 - 1)).toBeLessThanOrEqual(1e-13);
     // the size is the largest of |-0.075| / 0.125 and 6250 / 1250
     expect(Math.abs(w.result.size / 5 - 1)).toBeLessThanOrEqual(1e-11);
+  });
+
+  it('from the text: a singular value at or under m x 2^-52 of the largest is 0, and one above it is not: both sides at m of 2, 8 and 32', () => {
+    // A = [[1, 1], [0, e]] and rows of zeros to m rows. For these e the length of the second column is 1 in doubles, so the
+    // columns of unit length are A itself, and its smallest singular value over its largest is e / 2: in 60 digits (the
+    // roots of the eigenvalues of [[1, 1], [1, 1 + e^2]], e the double below) the ratios set here are 1.5, 0.66666666666666663
+    // and 0.80000000000000004 times m x 2^-52.
+    const padded = (e: number, m: number): FitModel => (x, partials) => {
+      const out: FitPoint = { residuals: [2 - x[0] - x[1], e - e * x[1], ...zeros(m - 2)] };
+      if (partials) out.partials = [1, 1, 0, e, ...zeros(2 * (m - 2))];
+      return out;
+    };
+    for (const m of [2, 8, 32]) {
+      const unit = m * 2 ** -52;
+      // a ratio of 1.5 times the threshold: sound
+      const above = run(padded(2 * 1.5 * unit, m), [0, 0]).result;
+      expect(Math.sqrt(1 + (3 * unit) ** 2), `m ${m}`).toBe(1);
+      expect(finite([...above.covariance, ...above.sigmas]), `m ${m}, 1.5 times the threshold: the covariance is finite`).toBe(true);
+      expect(Number.isFinite(above.condition) && Number.isFinite(above.size), `m ${m}, 1.5 times the threshold: ${above.condition}, ${above.size}`).toBe(true);
+      // the threshold over 1.5: 0
+      const under = run(padded(2 * unit / 1.5, m), [0, 0]).result;
+      expect(allNaN([...under.covariance, ...under.sigmas]), `m ${m}, the threshold over 1.5: no covariance`).toBe(true);
+      expect([under.condition, under.size], `m ${m}, the threshold over 1.5`).toEqual([Infinity, Infinity]);
+      expect(finite(under.x), `m ${m}, the threshold over 1.5: x`).toBe(true);
+    }
+    // 0.8 of the threshold at m of 8: the smallest singular value itself, 1.13 x 8 x 2^-52, is above 8 x 2^-52, and it is
+    // 0 all the same, because the threshold is a part of the largest, the root of 2
+    const against = run(padded(2 * 0.8 * 8 * 2 ** -52, 8), [0, 0]).result;
+    expect(allNaN([...against.covariance, ...against.sigmas])).toBe(true);
+    expect([against.condition, against.size]).toEqual([Infinity, Infinity]);
   });
 
   it('from the text: a singular value far above the rounding is not 0: partials of a condition of 2^37 have their covariance', () => {
@@ -673,6 +727,21 @@ describe('fit: what it refuses, and a model that does not answer', () => {
     expect(five.result.x[0]).toBeGreaterThan(START);
     expect(five.result.cost).toBeLessThan(1e306);
     expect(five.calls.every((call) => finite(call.x))).toBe(true);
+  });
+
+  it('from the text: a last small step that is not finite is not put to the model either', () => {
+    // the same model with a tolerance above its size of 1e153: the first step is of the first kind, its point is past the
+    // largest double, and the search ends 'converged' at the start with the one call that made it
+    const START = 1.79e308;
+    const c = START * 1e-153 + 1e153;
+    const model: FitModel = (x, partials) => (partials ? { residuals: [c - 1e-153 * x[0]], partials: [1e-153] } : { residuals: [c - 1e-153 * x[0]] });
+    const w = watched(model, [START], { tolerance: 1e200 });
+    expect(w.sizes.length).toBe(1);
+    expect(Math.abs(w.sizes[0] / 1e153 - 1)).toBeLessThanOrEqual(1e-9);
+    expect([w.result.why, w.result.steps, w.result.evaluations, w.result.partials]).toEqual(['converged', 1, 1, 1]);
+    expect(w.result.x).toEqual([START]);
+    expect(unlike(w.result.residuals, w.calls[0].residuals as number[])).toBe(0);
+    expect(w.calls.every((call) => finite(call.x))).toBe(true);
   });
 
   it('from the text: partials are read only where they were asked', () => {
@@ -855,6 +924,28 @@ describe('fit: units, weights and hygiene', () => {
     const options = Object.freeze({ tolerance: 1e-4, steps: 20 });
     expect(unlike(everyNumber(fit(bardModel(), [1, 1, 1], options)), everyNumber(fit(bardModel(), [1, 1, 1], { tolerance: 1e-4, steps: 20 })))).toBe(0);
   });
+
+  it('from the text: the model is handed an array of its own: one that writes into it changes neither start nor the search', () => {
+    // `run` holds `start` unchanged at every call of this file, and here as well
+    const writing = (model: FitModel, value: number): FitModel => (x, partials) => {
+      const out = model(x, partials);
+      x.fill(value);
+      return out;
+    };
+    const cases: [string, () => FitModel, number[], FitOptions | undefined][] = [
+      ['the row problem', () => modelOf(ROW), zeros(6), undefined], ['Bard', bardModel, [1, 1, 1], undefined],
+      ['Kowalik and Osborne', () => closedModel(kowalik, KOWALIK_Y), [0.25, 0.39, 0.415, 0.39], { steps: 120 }],
+      ['the row problem, its fourth column zero', () => linearModel(FIXTURE.changed[0].A, ROW.b, 6), zeros(6), undefined]];
+    for (const [name, model, start, options] of cases) {
+      const plain = run(model(), start.slice(), options).result;
+      for (const value of [NaN, 0, 1e300]) {
+        const written = run(writing(model(), value), start.slice(), options).result;
+        expect(written.why, `${name}, ${value} written`).toBe(plain.why);
+        expect(unlike(everyNumber(written), everyNumber(plain)), `${name}, ${value} written`).toBe(0);
+      }
+    }
+    expect(run(bardModel(), [1, 1, 1]).result.why).toBe('converged');
+  });
 });
 
 describe('fit: the search, step by step, from the text', () => {
@@ -942,6 +1033,25 @@ describe('fit: the search, step by step, from the text', () => {
     // a size of 0 is under any tolerance
     const zero = run(scripted([[0, 3], [0, 3]]), [7]).result;
     expect([zero.why, zero.steps, zero.size]).toEqual(['converged', 1, 0]);
+  });
+
+  it('from the text: the last small step\'s cost is held against the point\'s cost, not the start\'s', () => {
+    // start: size 100, cost 1e4. The first trial succeeds (a cost of 9 and a little) and is the second point, size 2^-21.
+    // The last small step answers with a cost of 25: above the point's 9, under the start's 1e4. It is not taken.
+    const tiny = 2 ** -21;
+    const r = run(scripted([[100, 0], [tiny, 3], [tiny, 3], [0, 5]]), [0]);
+    expect([r.result.why, r.result.steps, r.result.evaluations, r.result.partials]).toEqual(['converged', 2, 4, 2]);
+    expect(r.calls.map((c) => c.partials)).toEqual([true, false, true, false]);
+    expect(unlike(r.result.x, [100])).toBe(0);
+    expect(unlike(r.result.residuals, [tiny, 3])).toBe(0);
+    expect(r.result.cost).toBe(tiny * tiny + 9);
+    expect(r.result.size).toBe(tiny);
+    // the model was asked for that last step, at the point plus the step
+    expect(unlike(r.calls[3].x, [100 + tiny])).toBe(0);
+    // and with a cost between the two the other way (under the point's), it is taken
+    const taken = run(scripted([[100, 0], [tiny, 3], [tiny, 3], [0, 2]]), [0]).result;
+    expect([taken.why, taken.steps, taken.cost]).toEqual(['converged', 2, 4]);
+    expect(unlike(taken.x, [100 + tiny])).toBe(0);
   });
 
   it('from the text: a step at or under 1e-3 sigma is taken on its own word, whatever its cost, and the search ends \'floor\' when two such steps in a row do not shrink', () => {
