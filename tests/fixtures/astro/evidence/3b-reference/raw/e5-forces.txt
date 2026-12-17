@@ -1,0 +1,7 @@
+station, 24 h, 1000 samples a case flown by the reference's numerical propagator at a position tolerance of 1e-4 m; sampling error of a sigma 0.022
+level A | 100, 0.1 | linear sigma R T N 467.7 39300.8 98.8 | Monte Carlo over linear 1.025 1.000 1.006 | mean offset R -116.6, T 148.2 m | 5 s
+level A | 1000, 1 | linear sigma R T N 4677.1 393007.7 988.0 | Monte Carlo over linear 3.461 0.998 1.006 | mean offset R -11366.4, T 1459.1 m | 4 s
+level B | 100, 0.1 | linear sigma R T N 484.6 39266.6 97.7 | Monte Carlo over linear 1.021 1.000 1.006 | mean offset R -116.9, T 147.0 m | 21 s
+level B | 1000, 1 | linear sigma R T N 4846.4 392666.3 976.7 | Monte Carlo over linear 3.340 0.998 1.007 | mean offset R -11348.4, T 1446.3 m | 18 s
+level D | 100, 0.1 | linear sigma R T N 487.5 39264.7 97.7 | Monte Carlo over linear 1.021 1.000 1.006 | mean offset R -116.9, T 147.1 m | 46 s
+level D | 1000, 1 | linear sigma R T N 4874.7 392647.1 976.7 | Monte Carlo over linear 3.321 0.998 1.007 | mean offset R -11347.6, T 1446.9 m | 46 s

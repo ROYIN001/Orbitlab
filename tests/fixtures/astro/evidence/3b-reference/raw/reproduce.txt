@@ -1,0 +1,36 @@
+The earlier figures made again, 2026-12-16, main f72179e. Archive: 21,179,824 bytes,
+SHA-256 37ffc05d7693ec45b4ebb19c8fe54c547501e871abac9a64a6ee3dcd49ab3ad6, comment 2d6edc9118983d95c51303df05db16ada90b7ee2.
+
+make_trajectories.py on a copy of tests/fixtures/astro (27 s): lines that differ from the committed file, per fixture
+  orekit-geostationary.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+  orekit-gps.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+  orekit-molniya.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+  orekit-station.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+  orekit-sun-synchronous.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+  orekit-ties.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+  orekit-transfer.json: 3 lines (data.archive.bytes, data.archive.sha256, data.contentSha256)
+16,17c16,17
+<    "bytes": 21179824,
+<    "sha256": "37ffc05d7693ec45b4ebb19c8fe54c547501e871abac9a64a6ee3dcd49ab3ad6"
+---
+>    "bytes": 21179832,
+>    "sha256": "70c5b18fd33ac5f7131fd9442863910efb28056ab0b00c7633847e4a474a108c"
+19c19
+<   "contentSha256": "cef4a23d2fd19772525fb1157ff7a1b2bf0b0c3e5db18fcab9e15857cc2ee781",
+---
+>   "contentSha256": "4c509a3ce19443585dd1db800a9ba535b2b4423eefa132ae14b73c717322e5e2",
+
+p3-precheck's scripts against p3-precheck/raw/ (diff):
+  cov.txt: identical
+  od.txt: identical
+  burn.txt: identical
+  params.txt: identical
+  params-0.5.txt: identical
+  drag_check-reference.txt: identical
+  gradient-check.txt: identical
+  drag_check.txt: identical
+  ccsds.txt: 1 line differs (CREATION_DATE)
+  stm.txt: identical with the last column (seconds a row) removed; 10 rows differ in that column
+  cd.txt: identical with the two columns of milliseconds removed
+  var.txt: identical with the column of milliseconds removed
+  not run again: the Lambert scripts (lambert/), which need a second environment

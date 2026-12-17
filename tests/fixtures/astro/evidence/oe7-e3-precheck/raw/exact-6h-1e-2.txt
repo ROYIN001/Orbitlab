@@ -1,0 +1,37 @@
+orbit            level   T, s   dr, m   dv, m/s  capped | scaled error against the exact matrix, worst of the instants: pair, single, half, weights21, firstTime, noCap, forward, dvAsDr
+station          A       60   677.14   0.7676 [True, True]   | pair 2.6e-11  single 1.2e-08  half 3.0e-09  weights21 6.1e-09  firstTime 2.6e-11  noCap 2.3e-06  forward 3.4e-05  dvAsDr 2.6e-11
+station          A      600   677.14   0.7676 [True, True]   | pair 1.0e-11  single 1.3e-08  half 3.1e-09  weights21 6.3e-09  firstTime 1.0e-11  noCap 2.3e-10  forward 4.4e-05  dvAsDr 5.5e-07
+station          A     5400   677.14   0.7676 [True, True]   | pair 2.3e-11  single 8.9e-07  half 2.2e-07  weights21 4.5e-07  firstTime 2.3e-11  noCap 2.3e-10  forward 4.4e-04  dvAsDr 6.9e-02
+station          A    21600   677.14   0.7676 [True, True]   | pair 2.9e-11  single 8.3e-06  half 2.1e-06  weights21 4.2e-06  firstTime 2.9e-11  noCap 4.3e-11  forward 1.2e-03  dvAsDr 9.0e-01
+    pair, single by instant: 6 h 1.1e-10 9.7e-07  12 h 1.9e-10 4.0e-06  18 h 2.1e-10 8.8e-06  24 h 2.4e-10 1.4e-05
+station          A    86400   230.68   0.2612 [False, False] | pair 2.4e-10  single 1.4e-05  half 3.5e-06  weights21 7.1e-06  firstTime 1.1e-09  noCap 2.4e-10  forward 1.9e-03  dvAsDr 1.3e+00
+sun-synchronous  A       60   707.11   0.7512 [True, True]   | pair 2.4e-11  single 1.9e-08  half 4.6e-09  weights21 9.3e-09  firstTime 2.4e-11  noCap 4.7e-06  forward 4.8e-05  dvAsDr 2.4e-11
+sun-synchronous  A      600   707.11   0.7512 [True, True]   | pair 1.0e-11  single 2.5e-08  half 6.3e-09  weights21 1.3e-08  firstTime 1.0e-11  noCap 1.7e-09  forward 5.0e-05  dvAsDr 5.4e-07
+sun-synchronous  A     5400   707.11   0.7512 [True, True]   | pair 9.2e-12  single 1.1e-06  half 2.7e-07  weights21 5.5e-07  firstTime 9.2e-12  noCap 2.7e-10  forward 3.8e-04  dvAsDr 9.9e-02
+sun-synchronous  A    21600   707.11   0.7512 [True, True]   | pair 2.6e-11  single 9.6e-06  half 2.4e-06  weights21 4.8e-06  firstTime 2.6e-11  noCap 8.3e-11  forward 1.1e-03  dvAsDr 1.0e+00
+    pair, single by instant: 6 h 7.8e-11 1.3e-06  12 h 9.2e-11 4.0e-06  18 h 9.7e-11 9.9e-06  24 h 8.9e-11 1.7e-05
+sun-synchronous  A    86400   257.05   0.2728 [False, False] | pair 9.7e-11  single 1.7e-05  half 4.3e-06  weights21 8.7e-06  firstTime 1.7e-09  noCap 9.7e-11  forward 1.7e-03  dvAsDr 1.3e+00
+gps              A       60  2629.42   0.3913 [True, True]   | pair 1.1e-10  single 1.4e-08  half 3.4e-09  weights21 6.8e-09  firstTime 1.1e-10  noCap 7.9e-03  forward 3.6e-05  dvAsDr 7.6e-11
+gps              A      600  2629.42   0.3913 [True, True]   | pair 3.3e-11  single 1.4e-08  half 3.5e-09  weights21 7.0e-09  firstTime 3.3e-11  noCap 8.2e-07  forward 3.7e-05  dvAsDr 8.4e-09
+gps              A     5400  2629.42   0.3913 [True, True]   | pair 1.3e-11  single 1.1e-08  half 2.9e-09  weights21 5.7e-09  firstTime 1.3e-11  noCap 9.6e-11  forward 4.4e-05  dvAsDr 4.6e-03
+gps              A    21600  2629.42   0.3913 [True, True]   | pair 1.3e-11  single 3.0e-07  half 7.6e-08  weights21 1.5e-07  firstTime 1.3e-11  noCap 2.2e-10  forward 1.9e-04  dvAsDr 8.7e-01
+    pair, single by instant: 6 h 2.3e-11 2.3e-07  12 h 1.9e-11 4.3e-07  18 h 2.3e-11 1.1e-06  24 h 2.2e-11 1.3e-06  30 h 2.0e-11 2.3e-06  36 h 1.3e-11 2.7e-06  42 h 1.8e-11 3.7e-06  48 h 1.5e-11 4.6e-06  54 h 1.6e-11 5.5e-06  60 h 1.5e-11 6.9e-06  66 h 1.4e-11 7.6e-06  72 h 2.0e-11 9.6e-06
+gps              A   259200  2295.13   0.3382 [False, False] | pair 2.3e-11  single 9.6e-06  half 2.4e-06  weights21 4.8e-06  firstTime 2.7e-11  noCap 2.3e-11  forward 1.3e-03  dvAsDr 1.5e+00
+geostationary    A       60  4217.61   0.3074 [True, True]   | pair 4.1e-10  single 1.6e-08  half 3.8e-09  weights21 8.0e-09  firstTime 4.1e-10  noCap 2.2e-01  forward 4.0e-05  dvAsDr 1.8e-10
+geostationary    A      600  4217.61   0.3074 [True, True]   | pair 3.2e-11  single 1.6e-08  half 4.1e-09  weights21 8.1e-09  firstTime 3.2e-11  noCap 1.8e-05  forward 3.9e-05  dvAsDr 3.4e-09
+geostationary    A     5400  4217.61   0.3074 [True, True]   | pair 1.1e-11  single 2.1e-08  half 5.3e-09  weights21 1.1e-08  firstTime 1.1e-11  noCap 2.8e-09  forward 5.5e-05  dvAsDr 1.0e-03
+geostationary    A    21600  4217.61   0.3074 [True, True]   | pair 1.6e-11  single 4.8e-08  half 1.2e-08  weights21 2.4e-08  firstTime 1.6e-11  noCap 2.0e-10  forward 6.0e-05  dvAsDr 8.9e-01
+    pair, single by instant: 6 h 1.6e-11 4.8e-08  12 h 1.6e-11 3.5e-07  18 h 1.6e-11 8.6e-07  24 h 1.2e-11 7.3e-07  30 h 1.1e-11 6.9e-07  36 h 1.0e-11 1.7e-06  42 h 9.3e-12 2.8e-06  48 h 8.9e-12 2.2e-06  54 h 1.3e-11 2.4e-06  60 h 7.9e-12 4.3e-06  66 h 1.2e-11 5.7e-06  72 h 1.6e-11 4.9e-06
+geostationary    A   259200  4217.61   0.3074 [True, True]   | pair 1.6e-11  single 5.7e-06  half 1.4e-06  weights21 2.9e-06  firstTime 1.6e-11  noCap 4.7e-11  forward 9.1e-04  dvAsDr 1.3e+00
+transfer         A       60   662.81   1.0195 [True, True]   | pair 2.5e-11  single 1.8e-08  half 4.4e-09  weights21 8.8e-09  firstTime 2.5e-11  noCap 3.8e-05  forward 4.7e-05  dvAsDr 2.5e-11
+transfer         A      600   662.81   1.0195 [True, True]   | pair 2.2e-11  single 2.6e-08  half 6.5e-09  weights21 1.3e-08  firstTime 2.2e-11  noCap 9.0e-09  forward 5.7e-05  dvAsDr 2.1e-07
+transfer         A     5400   662.81   1.0195 [True, True]   | pair 1.2e-11  single 1.4e-07  half 3.5e-08  weights21 7.0e-08  firstTime 1.2e-11  noCap 2.7e-11  forward 1.2e-04  dvAsDr 8.5e-04
+transfer         A    21600   662.81   1.0195 [True, True]   | pair 1.7e-11  single 2.3e-06  half 5.8e-07  weights21 1.2e-06  firstTime 1.7e-11  noCap 2.8e-11  forward 4.1e-04  dvAsDr 7.5e-01
+    pair, single by instant: 6 h 2.7e-11 1.1e-07  12 h 3.5e-11 4.1e-06  18 h 4.0e-11 1.8e-06  24 h 4.8e-11 2.2e-06  30 h 2.6e-10 3.1e-05  36 h 7.7e-11 2.4e-06  42 h 7.6e-07 1.6e-03  48 h 8.9e-11 3.9e-06
+transfer         A   172800   209.66   0.1866 [False, False] | pair 7.6e-07  single 1.6e-03  half 4.1e-04  weights21 8.2e-04  firstTime 4.0e-04  noCap 7.6e-07  forward 1.4e-02  dvAsDr 2.2e+00
+molniya          A       60  4567.29   0.1563 [True, True]   | pair 9.0e-10  single 1.7e-08  half 4.4e-09  weights21 8.8e-09  firstTime 9.0e-10  noCap 1.2e-01  forward 4.5e-05  dvAsDr 1.3e-10
+molniya          A      600  4567.29   0.1563 [True, True]   | pair 1.1e-10  single 1.8e-08  half 4.4e-09  weights21 8.8e-09  firstTime 1.1e-10  noCap 6.9e-06  forward 4.5e-05  dvAsDr 1.7e-09
+molniya          A     5400  4567.29   0.1563 [True, True]   | pair 3.5e-11  single 2.1e-08  half 5.4e-09  weights21 1.1e-08  firstTime 3.5e-11  noCap 2.0e-09  forward 5.0e-05  dvAsDr 1.5e-03
+molniya          A    21600  4567.29   0.1563 [True, True]   | pair 1.9e-11  single 5.8e-06  half 1.5e-06  weights21 2.9e-06  firstTime 1.9e-11  noCap 1.3e-06  forward 7.6e-04  dvAsDr 9.8e-01
+    pair, single by instant: 6 h 1.9e-11 5.8e-06  12 h 8.6e-11 4.5e-08  18 h 5.2e-10 4.4e-05  24 h 1.3e-10 1.6e-07  30 h 6.0e-09 1.1e-04  36 h 3.7e-10 3.4e-07  42 h 2.0e-08 2.8e-04  48 h 4.7e-10 6.0e-07
+molniya          A   172800  4567.29   0.1563 [True, True]   | pair 2.0e-08  single 2.8e-04  half 7.0e-05  weights21 1.4e-04  firstTime 2.0e-08  noCap 6.4e-07  forward 5.0e-03  dvAsDr 2.0e+00

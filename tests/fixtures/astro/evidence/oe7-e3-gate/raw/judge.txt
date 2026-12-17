@@ -1,0 +1,127 @@
+against the exact linearization, level A
+  gate-1   low       to  108000 s theta 0.001: 1.2e-09 at 24.00 h   dr 24.88 m dv 0.0235 m/s  117 ms
+  gate-1   low       to  108000 s theta 0.0003: 9.4e-09 at 30.00 h   dr 7.46 m dv 0.0071 m/s  90 ms
+  gate-1   low       to      45 s theta 0.001: 7.2e-11 at 0.01 h   dr 762.44 m dv 0.7248 m/s  2 ms
+  gate-1   low       to     900 s theta 0.001: 1.2e-11 at 0.25 h   dr 762.44 m dv 0.7248 m/s  2 ms
+  gate-1   low       to    3000 s theta 0.001: 1.1e-11 at 0.83 h   dr 762.44 m dv 0.7248 m/s  3 ms
+  gate-1   low       to   12000 s theta 0.001: 4.3e-11 at 3.33 h   dr 223.88 m dv 0.2118 m/s  10 ms
+  gate-2   low       to   43200 s theta 0.001: 2.5e-10 at 12.00 h   dr 55.01 m dv 0.0560 m/s  34 ms
+  gate-2   low       to   43200 s theta 0.0003: 6.2e-10 at 6.00 h   dr 16.50 m dv 0.0168 m/s  35 ms
+  gate-2   low       to      45 s theta 0.001: 4.7e-11 at 0.01 h   dr 725.32 m dv 0.7447 m/s  1 ms
+  gate-2   low       to     900 s theta 0.001: 1.8e-11 at 0.25 h   dr 725.32 m dv 0.7447 m/s  2 ms
+  gate-2   low       to    3000 s theta 0.001: 1.2e-11 at 0.83 h   dr 725.32 m dv 0.7447 m/s  3 ms
+  gate-2   low       to   12000 s theta 0.001: 4.1e-11 at 3.33 h   dr 198.03 m dv 0.2015 m/s  10 ms
+  gate-3   low       to   86400 s theta 0.001: 7.6e-10 at 24.00 h   dr 25.87 m dv 0.0273 m/s  70 ms
+  gate-3   low       to   86400 s theta 0.0003: 3.6e-09 at 24.00 h   dr 7.76 m dv 0.0082 m/s  74 ms
+  gate-3   low       to      45 s theta 0.001: 1.7e-11 at 0.01 h   dr 708.76 m dv 0.7507 m/s  1 ms
+  gate-3   low       to     900 s theta 0.001: 1.0e-11 at 0.25 h   dr 708.76 m dv 0.7507 m/s  1 ms
+  gate-3   low       to    3000 s theta 0.001: 1.3e-11 at 0.83 h   dr 708.76 m dv 0.7507 m/s  4 ms
+  gate-3   low       to   12000 s theta 0.001: 8.9e-11 at 3.33 h   dr 186.26 m dv 0.1969 m/s  14 ms
+  gate-4   medium    to  216000 s theta 0.001: 3.3e-10 at 60.00 h   dr 404.45 m dv 0.0476 m/s  24 ms
+  gate-4   medium    to  216000 s theta 0.0003: 7.4e-10 at 30.00 h   dr 121.33 m dv 0.0143 m/s  28 ms
+  gate-4   medium    to      45 s theta 0.001: 1.2e-10 at 0.01 h   dr 3085.64 m dv 0.3555 m/s  1 ms
+  gate-4   medium    to     900 s theta 0.001: 4.3e-11 at 0.25 h   dr 3085.64 m dv 0.3555 m/s  1 ms
+  gate-4   medium    to    3000 s theta 0.001: 1.5e-11 at 0.83 h   dr 3085.64 m dv 0.3555 m/s  1 ms
+  gate-4   medium    to   12000 s theta 0.001: 1.7e-11 at 3.33 h   dr 3085.64 m dv 0.3555 m/s  2 ms
+  gate-5   high      to  259200 s theta 0.001: 1.6e-10 at 72.00 h   dr 641.14 m dv 0.0511 m/s  19 ms
+  gate-5   high      to  259200 s theta 0.0003: 7.5e-10 at 66.00 h   dr 192.34 m dv 0.0153 m/s  17 ms
+  gate-5   high      to      45 s theta 0.001: 1.8e-10 at 0.01 h   dr 3975.17 m dv 0.3164 m/s  1 ms
+  gate-5   high      to     900 s theta 0.001: 2.7e-11 at 0.25 h   dr 3975.17 m dv 0.3164 m/s  1 ms
+  gate-5   high      to    3000 s theta 0.001: 3.9e-11 at 0.83 h   dr 3975.17 m dv 0.3164 m/s  3 ms
+  gate-5   high      to   12000 s theta 0.001: 1.2e-11 at 3.33 h   dr 3975.17 m dv 0.3164 m/s  3 ms
+  gate-6   eccentric to  108000 s theta 0.001: 2.3e-10 at 30.00 h   dr 896.86 m dv 0.1281 m/s  26 ms
+  gate-6   eccentric to  108000 s theta 0.0003: 1.4e-09 at 30.00 h   dr 269.06 m dv 0.0384 m/s  28 ms
+  gate-6   eccentric to      45 s theta 0.001: 2.5e-10 at 0.01 h   dr 3491.20 m dv 0.2289 m/s  1 ms
+  gate-6   eccentric to     900 s theta 0.001: 5.8e-11 at 0.25 h   dr 3491.20 m dv 0.2289 m/s  1 ms
+  gate-6   eccentric to    3000 s theta 0.001: 1.7e-11 at 0.83 h   dr 3491.20 m dv 0.2289 m/s  2 ms
+  gate-6   eccentric to   12000 s theta 0.001: 1.4e-11 at 3.33 h   dr 3491.20 m dv 0.2289 m/s  2 ms
+  gate-7   eccentric to  194400 s theta 0.001: 2.0e-09 at 54.00 h   dr 140.60 m dv 0.0333 m/s  57 ms
+  gate-7   eccentric to  194400 s theta 0.0003: 5.5e-09 at 54.00 h   dr 42.18 m dv 0.0100 m/s  57 ms
+  gate-7   eccentric to      45 s theta 0.001: 9.9e-11 at 0.01 h   dr 1943.46 m dv 0.4450 m/s  1 ms
+  gate-7   eccentric to     900 s theta 0.001: 1.1e-11 at 0.25 h   dr 1943.46 m dv 0.4450 m/s  1 ms
+  gate-7   eccentric to    3000 s theta 0.001: 7.1e-12 at 0.83 h   dr 1943.46 m dv 0.4450 m/s  2 ms
+  gate-7   eccentric to   12000 s theta 0.001: 5.0e-11 at 3.33 h   dr 1943.46 m dv 0.4450 m/s  6 ms
+  gate-8   eccentric to  237600 s theta 0.001: 3.0e-09 at 66.00 h   dr 250.57 m dv 0.0423 m/s  87 ms
+  gate-8   eccentric to  237600 s theta 0.0003: 6.2e-09 at 66.00 h   dr 75.17 m dv 0.0127 m/s  73 ms
+  gate-8   eccentric to      45 s theta 0.001: 2.4e-10 at 0.01 h   dr 2805.90 m dv 0.2997 m/s  1 ms
+  gate-8   eccentric to     900 s theta 0.001: 2.9e-11 at 0.25 h   dr 2805.90 m dv 0.2997 m/s  1 ms
+  gate-8   eccentric to    3000 s theta 0.001: 1.5e-11 at 0.83 h   dr 2805.90 m dv 0.2997 m/s  2 ms
+  gate-8   eccentric to   12000 s theta 0.001: 3.7e-11 at 3.33 h   dr 2805.90 m dv 0.2997 m/s  6 ms
+theta 1e-3 against 3e-4
+  gate-1           A to  108000 s: 9.1e-09
+  gate-1           C to  108000 s: 6.4e-09
+  gate-1           D to  108000 s: 7.6e-09
+  gate-1           G to  108000 s: 4.3e-09
+  gate-2           A to   43200 s: 6.8e-10
+  gate-2           C to   43200 s: 2.4e-09
+  gate-2           D to   43200 s: 1.5e-09
+  gate-2           G to   43200 s: 1.4e-09
+  gate-3           A to   86400 s: 2.8e-09
+  gate-3           C to   86400 s: 5.3e-09
+  gate-3           D to   86400 s: 3.2e-09
+  gate-4           A to  216000 s: 9.5e-10
+  gate-4           C to  216000 s: 1.8e-09
+  gate-4           D to  216000 s: 1.3e-09
+  gate-5           A to  259200 s: 6.8e-10
+  gate-5           C to  259200 s: 6.2e-10
+  gate-5           D to  259200 s: 6.9e-10
+  gate-6           A to  108000 s: 1.4e-09
+  gate-6           C to  108000 s: 1.5e-09
+  gate-6           D to  108000 s: 3.1e-09
+  gate-7           A to  194400 s: 7.1e-09
+  gate-7           C to  194400 s: 6.5e-09
+  gate-7           D to  194400 s: 6.2e-09
+  gate-8           A to  237600 s: 6.3e-09
+  gate-8           C to  237600 s: 7.7e-09
+  gate-8           D to  237600 s: 5.6e-09
+  station          A to   86400 s: 3.2e-09
+  station          B to   86400 s: 1.0e-08
+  station          C to   86400 s: 6.6e-09
+  station          D to   86400 s: 6.1e-09
+  sun-synchronous  A to   86400 s: 3.4e-09
+  sun-synchronous  B to   86400 s: 5.5e-09
+  sun-synchronous  C to   86400 s: 6.1e-09
+  sun-synchronous  D to   86400 s: 4.5e-09
+  gps              A to  259200 s: 9.7e-10
+  gps              B to  259200 s: 2.2e-09
+  gps              C to  259200 s: 1.4e-09
+  gps              D to  259200 s: 2.3e-09
+  geostationary    A to  259200 s: 5.4e-10
+  geostationary    B to  259200 s: 6.6e-10
+  geostationary    C to  259200 s: 5.8e-10
+  geostationary    D to  259200 s: 6.0e-10
+  transfer         A to  172800 s: 1.5e-09
+  transfer         B to  172800 s: 3.5e-09
+  transfer         C to  172800 s: 3.2e-09
+  transfer         D to  172800 s: 2.9e-09
+  molniya          A to  172800 s: 2.6e-09
+  molniya          B to  172800 s: 1.8e-09
+  molniya          C to  172800 s: 2.0e-09
+  molniya          D to  172800 s: 1.9e-09
+against the reference tool
+  gate-1   low       A: 1.2e-09 at 24 h
+  gate-1   low       C: 2.5e-09 at 30 h
+  gate-1   low       D: 2.2e-09 at 30 h
+  gate-1   low       G: 2.4e-09 at 30 h
+  gate-2   low       A: 2.5e-10 at 12 h
+  gate-2   low       C: 1.9e-10 at 12 h
+  gate-2   low       D: 6.0e-10 at 12 h
+  gate-2   low       G: 5.0e-10 at 12 h
+  gate-3   low       A: 7.6e-10 at 24 h
+  gate-3   low       C: 1.8e-09 at 18 h
+  gate-3   low       D: 1.8e-09 at 24 h
+  gate-4   medium    A: 3.3e-10 at 60 h
+  gate-4   medium    C: 3.2e-10 at 18 h
+  gate-4   medium    D: 1.8e-08 at 54 h
+  gate-5   high      A: 1.6e-10 at 72 h
+  gate-5   high      C: 1.9e-10 at 42 h
+  gate-5   high      D: 2.5e-08 at 66 h
+  gate-6   eccentric A: 2.3e-10 at 30 h
+  gate-6   eccentric C: 2.8e-10 at 30 h
+  gate-6   eccentric D: 8.4e-09 at 30 h
+  gate-7   eccentric A: 2.0e-09 at 54 h
+  gate-7   eccentric C: 1.5e-09 at 54 h
+  gate-7   eccentric D: 1.9e-08 at 36 h
+  gate-8   eccentric A: 3.0e-09 at 66 h
+  gate-8   eccentric C: 2.3e-09 at 66 h
+  gate-8   eccentric D: 1.3e-08 at 60 h
