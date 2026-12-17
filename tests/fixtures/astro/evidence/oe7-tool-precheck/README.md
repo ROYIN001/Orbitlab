@@ -63,3 +63,18 @@ python exact.py                                          # about a minute
   entries 4e-8 of their sigmas off at the start; 10 km radial and cross-track by 1 m along the track comes back
   2 to 5 % off in its along-track sigma after whole revolutions. A covariance is the squares of its columns.
 - `models-*.txt` gives seconds for each run on this session's machine: under a second to 6 s for a day.
+
+## `reader/`: the fresh reader's second coding
+
+A reader with no history of this work coded §9 from the text and main's code alone, before any seat was given
+(the brief's paragraph "Read by a fresh reader"). The files are as it left them and are a record, not a tool:
+their paths are those of its own work tree.
+
+- `typed.mjs`: `typedFirst` from the text. `job.mjs`: the job's order of calls. `closed_engine.mjs`: the closed
+  form at whole revolutions.
+- `make_ref.py`: its own 50-digit reference and the fixture as §9 describes it (211 kB; the output is not kept).
+- `rows_y.mjs`, `rows_y2.mjs`: rows Y1 to Y7 on its coding. `rows_w.mjs`, `rows_w2.mjs`: rows W5 and W6 and what
+  it could run of the others. `claims.mjs`: the sentences of §9 that give a measured figure. `week.mjs`: the time
+  of a week with every force on.
+- `entry.txt`: the list of main's modules it bundled with rolldown into the `engines.mjs` its scripts import
+  (the bundle, 233 kB, is not kept).
