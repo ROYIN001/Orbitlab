@@ -1,0 +1,7 @@
+arcs and instants: 181
+2 earlier sets (rank 1): 217200 sigmas, 0 NaN, 0 negative diagonal entries
+3 earlier sets (rank 2): 217200 sigmas, 0 NaN, 0 negative diagonal entries
+4 earlier sets (rank 3): 217200 sigmas, 0 NaN, 0 negative diagonal entries
+5 earlier sets (rank 4): 217200 sigmas, 0 NaN, 0 negative diagonal entries
+6 earlier sets (rank 5): 217200 sigmas, 0 NaN, 0 negative diagonal entries
+14 earlier sets (rank 6): 217200 sigmas, 0 NaN, 0 negative diagonal entries

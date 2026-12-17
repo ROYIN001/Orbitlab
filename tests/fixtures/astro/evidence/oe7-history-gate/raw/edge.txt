@@ -1,0 +1,14 @@
+molniya | newest +1e308/-1e308, other ordinary | {"newest":2,"state":true,"used":[],"ages":[],"left":[{"index":0,"why":"epoch"},{"index":1,"why":"epoch"}]} 8 ms
+molniya | both absurd, opposite | {"newest":2,"state":false,"used":[],"ages":[],"left":[]} 1 ms
+molniya | parts +1e308 and -1e308 against -1e308 and +1e308 | {"newest":2,"state":true,"used":[],"ages":[],"left":[{"index":0,"why":"epoch"},{"index":1,"why":"epoch"}]} 0 ms
+molniya | newest ordinary, other -1e308, +1e308 | {"newest":2,"state":true,"used":[1],"ages":[1],"left":[{"index":0,"why":"epoch"}]} 1 ms
+molniya | other 1e308 + 1e308 | {"newest":0,"state":false,"used":[],"ages":[],"left":[]} 1 ms
+iss | newest +1e308/-1e308, other ordinary | {"newest":2,"state":true,"used":[],"ages":[],"left":[{"index":0,"why":"epoch"},{"index":1,"why":"epoch"}]} 1 ms
+iss | both absurd, opposite | {"newest":2,"state":true,"used":[],"ages":[],"left":[{"index":0,"why":"window"},{"index":1,"why":"window"}]} 0 ms
+iss | parts +1e308 and -1e308 against -1e308 and +1e308 | {"newest":2,"state":true,"used":[],"ages":[],"left":[{"index":0,"why":"epoch"},{"index":1,"why":"epoch"}]} 1 ms
+iss | newest ordinary, other -1e308, +1e308 | {"newest":2,"state":true,"used":[1],"ages":[1],"left":[{"index":0,"why":"epoch"}]} 0 ms
+iss | other 1e308 + 1e308 | {"newest":0,"state":true,"used":[],"ages":[],"left":[{"index":1,"why":"window"},{"index":2,"why":"window"}]} 0 ms
+--- the reviewer's case: a negative age through epoch parts of 1e308 (far in days) ---
+1000000 {"newest":3,"used":[],"left":[{"index":0,"why":"window"},{"index":1,"why":"epoch"},{"index":2,"why":"epoch"}]} 0 ms
+100000000 {"newest":3,"used":[],"left":[{"index":0,"why":"window"},{"index":1,"why":"epoch"},{"index":2,"why":"epoch"}]} 0 ms
+1000000000000 {"newest":3,"used":[],"left":[{"index":0,"why":"window"},{"index":1,"why":"epoch"},{"index":2,"why":"epoch"}]} 0 ms

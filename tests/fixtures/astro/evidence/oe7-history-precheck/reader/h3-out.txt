@@ -1,0 +1,15 @@
+(b): largest sigma about the mean over the largest magnitude in differences[0] of its half; bound 1e-15. inf: a NaN sigma (negative variance)
+  base                     position 2.0e-16   velocity 2.0e-16   (d) size 1.6e-16
+  pairwise                 position 2.0e-16   velocity 2.0e-16   (d) size 1.6e-16
+  reversed                 position 2.0e-16   velocity 2.0e-16   (d) size 1.6e-16
+  fsum                     position 2.0e-16   velocity 2.0e-16   (d) size 1.6e-16
+  direct_axes              position 2.0e-16   velocity 2.0e-16   (d) size 3.9e-16
+  welford                  position 0.0e+00   velocity 0.0e+00   (d) size 1.6e-16
+  pair_differences         position 0.0e+00   velocity 0.0e+00   (d) size 1.6e-16
+  both_triangles_scaled    position 2.0e-16   velocity 2.0e-16   (d) size 1.6e-16
+  mean_in_frame            position 0.0e+00   velocity 1.9e-16   (d) size 1.6e-16
+  mean_of_states           position 1.9e-11   velocity inf   (d) size 1.6e-16
+  frame_first              position 0.0e+00   velocity 1.9e-16   (d) size 1.6e-16
+  turn_then_subtract       position 2.0e-16   velocity 2.0e-16   (d) size 8.1e-16
+  raw_moment               position inf   velocity inf   (d) size 1.6e-16
+  raw_from_zero            position inf   velocity inf   (d) size 1.6e-16

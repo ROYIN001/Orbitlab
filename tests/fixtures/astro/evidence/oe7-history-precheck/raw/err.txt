@@ -1,0 +1,8 @@
+as read      error 0, init error 0, r -5270.0,3585.3,-2386.6
+ecco 1.2     error 1, init error 1, r 0.0,0.0,0.0
+ecco -0.1    error 1, init error 1, r 0.0,0.0,0.0
+noKozai 0    error 2, init error 2, r 0.0,0.0,0.0
+noKozai NaN  error 0, init error 0, r NaN,NaN,NaN
+bstar 1      error 1, init error 1, r 0.0,0.0,0.0
+inclo NaN    error 0, init error 0, r NaN,NaN,NaN
+mo Infinity  error 0, init error 0, r NaN,NaN,NaN

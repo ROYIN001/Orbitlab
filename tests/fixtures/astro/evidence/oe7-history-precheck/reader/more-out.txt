@@ -1,0 +1,18 @@
+synchronous irez 1 method d moved back 0 days: 11 ms -> USED
+synchronous irez 1 method d moved back 1000 days: 8 ms -> USED
+synchronous irez 1 method d moved back 100000 days: 46 ms -> sgp4
+synchronous irez 1 method d moved back 1000000 days: 385 ms -> sgp4
+synchronous irez 1 method d moved back 10000000 days: 2349 ms -> sgp4
+12 h, e 0.7 irez 2 method d moved back 0 days: 1 ms -> USED
+12 h, e 0.7 irez 2 method d moved back 1000 days: 5 ms -> USED
+12 h, e 0.7 irez 2 method d moved back 100000 days: 90 ms -> sgp4
+12 h, e 0.7 irez 2 method d moved back 1000000 days: 1193 ms -> sgp4
+12 h, e 0.7 irez 2 method d moved back 10000000 days: 10016 ms -> sgp4
+every state times 1e+200 : NaN result true count 5 sigma NaN
+every state times 1e+150 : NaN result true count 5 sigma NaN
+every state times 1e+100 : NaN result false count 5 sigma 1.3151142415287995e+103
+every state times 1e-150 : NaN result false count 5 sigma 1.3151142415287875e-147
+every state times 1e-200 : NaN result true count 5 sigma NaN
+r = 0: true v = 0: true v = 2r: true
+none carried, newest r = 0: count 0 | one carried, good: [null,null,null,null,null,null] size 0.00015462801231107257
+(c) differences[2]: 0,0,0,0,0,0

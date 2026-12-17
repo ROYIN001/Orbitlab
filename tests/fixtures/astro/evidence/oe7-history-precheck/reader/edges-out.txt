@@ -1,0 +1,102 @@
+base: newest 14 state yes used [0,1,2,3,4,5,6,7,8,9,10,11,12,13] left [] count 14 sigmas 91.241 1089.8 68.320 1.0333 0.093404 0.068033
+elnums 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 satnum 25544
+(a) order 5,0,2,12,3,14,13,10,1,6,7,11,8,4,9 | used maps to 0,1,2,3,4,5,6,7,8,9,10,11,12,13 | scatter same bits: true | newest maps to 14
+(b) copy placed first: newest 15 state yes used [1,2,3,4,5,6,7,8,9,10,11,12,13,14] left [{"index":0,"why":"object"}] count 14 | scatter same: true
+(b) copy placed after the original: newest 15 state yes used [0,1,2,3,5,6,7,8,9,10,11,12,13,14] left [{"index":4,"why":"object"}] count 14 | scatter same: true
+(b) copy placed last: newest 14 state yes used [0,1,2,3,4,5,6,7,8,9,10,11,12,13] left [{"index":15,"why":"object"}] count 14 | scatter same: true
+(b') a copy of the newest with another satnum placed last: newest 15 state yes used [] left [{"index":0,"why":"object"},{"index":1,"why":"object"},{"index":2,"why":"object"},{"index":3,"why":"object"},{"index":4,"why":"object"},{"index":5,"why":"object"},{"index":6,"why":"object"},{"index":7,"why":"object"},{"index":8,"why":"object"},{"index":9,"why":"object"},{"index":10,"why":"object"},{"index":11,"why":"object"},{"index":12,"why":"object"},{"index":13,"why":"object"},{"index":14,"why":"object"}] count 0
+(c) newest 15 state yes used [1,2,3,4,0,6,7,8,9,10,11,12,13,14] left [{"index":5,"why":"epoch"}] count 14 | along-track sigma 2223.659812270516 against 1089.8278125724974
+(c') the same without the larger elnum: newest 15 state yes used [1,2,3,4,5,6,7,8,9,10,11,12,13,14] left [{"index":0,"why":"epoch"}] count 14
+(d) newest 15 state yes used [1,2,3,4,5,6,7,8,9,10,11,12,13,14] left [{"index":0,"why":"epoch"}] count 14 | scatter same: true
+(e) ecco 1.2, a day earlier newest 14 state yes used [0,1,2,3,4,5,6,7,8,9,10,11,12,13] left [{"index":15,"why":"sgp4"}] count 14 | scatter same: true | sgp4 gave error 1 r 0,0,0 v 0,0,0
+(f) inclo NaN, a day earlier newest 14 state yes used [0,1,2,3,4,5,6,7,8,9,10,11,12,13] left [{"index":15,"why":"sgp4"}] count 14 | scatter same: true | sgp4 gave error 0 r NaN,NaN,NaN v NaN,NaN,NaN
+(g) newest 15 state yes used [1,2,3,4,5,6,7,8,9,10,11,12,13,14] left [{"index":0,"why":"epoch"}] count 14 | scatter same: true
+(g') a NaN epoch AND another satnum: [{"index":0,"why":"object"}]
+H11 []: newest -1 state null used [] left [] count 0
+H11 one set: newest 0 state yes used [] left [] count 0
+H11 windowDays NaN: newest -1 state null used [] left [] count 0 
+H11 windowDays 0: newest -1 state null used [] left [] count 0 
+H11 windowDays -1: newest -1 state null used [] left [] count 0 
+H11 windowDays Infinity: newest 14 state yes used [0,1,2,3,4,5,6,7,8,9,10,11,12,13] left [] count 14 same as H8: true
+H11 windowDays -0: newest -1 state null used [] left [] count 0 
+H11 windowDays -Infinity: newest -1 state null used [] left [] count 0 
+H11 newest with ecco 1.2: newest 14 state null used [] left [] count 0 | sgp4 error 1 r 0,0,0
+   satrecFrom(...).error after init: 1 | sgp4 at 0: 1
+all epochs NaN: newest -1 state null used [] left [] count 0
+one set with a NaN epoch: newest -1 state null used [] left [] count 0
+
+walk, earlier (station): field: what NaN / +inf / -inf give (why left, or USED, or the refusal)
+  satnum       object | object | object
+  epochYear    USED | USED | USED
+  epochDays    USED | USED | USED
+  jdEpoch      epoch | epoch | epoch
+  jdEpochFrac  epoch | epoch | epoch
+  ndot         USED | USED | USED
+  nddot        USED | USED | USED
+  bstar        sgp4 | sgp4 | sgp4
+  inclo        sgp4 | sgp4 | sgp4
+  nodeo        sgp4 | sgp4 | sgp4
+  ecco         sgp4 | sgp4 | sgp4
+  argpo        sgp4 | sgp4 | sgp4
+  mo           sgp4 | sgp4 | sgp4
+  noKozai      sgp4 | sgp4 | sgp4
+  elnum        USED | USED | USED
+  revnum       USED | USED | USED
+
+walk, newest (station): field: what NaN / +inf / -inf give (why left, or USED, or the refusal)
+  satnum       newest, state ok, used 0, left 14 object | newest, state ok, used 0, left 14 object | newest, state ok, used 0, left 14 object
+  epochYear    newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0 
+  epochDays    newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0 
+  jdEpoch      newest becomes 13, the set left as epoch; used 13 | newest becomes 13, the set left as epoch; used 13 | newest becomes 13, the set left as epoch; used 13
+  jdEpochFrac  newest becomes 13, the set left as epoch; used 13 | newest becomes 13, the set left as epoch; used 13 | newest becomes 13, the set left as epoch; used 13
+  ndot         newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0 
+  nddot        newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0 
+  bstar        refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  inclo        refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  nodeo        refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  ecco         refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  argpo        refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  mo           refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  noKozai      refusal with newest 14 | refusal with newest 14 | refusal with newest 14
+  elnum        newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0 
+  revnum       newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0  | newest, state ok, used 14, left 0 
+
+walk, earlier (navigation): field: what NaN / +inf / -inf give (why left, or USED, or the refusal)
+  satnum       object | object | object
+  epochYear    USED | USED | USED
+  epochDays    USED | USED | USED
+  jdEpoch      epoch | epoch | epoch
+  jdEpochFrac  epoch | epoch | epoch
+  ndot         USED | USED | USED
+  nddot        USED | USED | USED
+  bstar        sgp4 | sgp4 | sgp4
+  inclo        sgp4 | sgp4 | sgp4
+  nodeo        sgp4 | sgp4 | sgp4
+  ecco         sgp4 | sgp4 | sgp4
+  argpo        sgp4 | sgp4 | sgp4
+  mo           sgp4 | sgp4 | sgp4
+  noKozai      sgp4 | sgp4 | sgp4
+  elnum        USED | USED | USED
+  revnum       USED | USED | USED
+
+other altered elements on an earlier station set (index 6): sgp4 error and whether the state is finite
+  ecco 1.2 -> error 1 finite true |r| km 0.000 -> sgp4 size 0.000462
+  ecco 1 -> error 0 finite false |r| km NaN -> sgp4 size 0.000462
+  ecco 0.999999 -> error 4 finite true |r| km 0.000 -> sgp4 size 0.000462
+  ecco -0.5 -> error 1 finite true |r| km 0.000 -> sgp4 size 0.000462
+  noKozai 0 -> error 2 finite true |r| km 0.000 -> sgp4 size 0.000462
+  noKozai -0.06 -> error 0 finite false |r| km NaN -> sgp4 size 0.000462
+  noKozai 1e-9 -> error 1 finite true |r| km 0.000 -> sgp4 size 0.000462
+  noKozai 50 -> error 6 finite true |r| km 158.2 -> sgp4 size 0.000462
+  bstar 1000 -> error 1 finite true |r| km 0.000 -> sgp4 size 0.000462
+  inclo 1000000000 -> error 0 finite true |r| km 6799 -> USED size 0.528
+  mo 1e+300 -> error 0 finite true |r| km 6793 -> USED size 1.97
+
+an earlier navigation set with its epoch moved back by N days (finite): time of the call
+  1000 days: 0 ms -> USED size 1.62
+  100000 days: 1 ms -> sgp4 size 0.000121
+  1000000 days: 1 ms -> sgp4 size 0.000121
+  3000000 days: 0 ms -> sgp4 size 0.000121
+  station 1000000 days: 0 ms -> sgp4 error 1 count 13 sigma[1] 1071.1674142796276
+  station 1000000000 days: 1 ms -> sgp4 error 1 count 13 sigma[1] 1071.1674142796276
+  station 1e+300 days: 1 ms -> sgp4 error 1 count 13 sigma[1] 1071.1674142796276

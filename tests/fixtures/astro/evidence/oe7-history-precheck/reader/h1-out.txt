@@ -1,0 +1,155 @@
+order                               sigma      block  zeroSigma  zeroBlock       mean       size       diff
+bound                             1.0e-11    1.0e-11    1.0e-12    1.0e-13    5.0e-11    1.0e-13    1.0e-13
+base r1                           6.5e-13    6.5e-15    1.8e-14    8.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+base r100                         4.6e-13    2.8e-13    9.8e-14    7.9e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+base r100x2                       1.2e-10    4.1e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+pairwise r1                       6.5e-13    6.5e-15    1.8e-14    7.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+pairwise r100                     4.6e-13    2.8e-13    9.8e-14    6.5e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+pairwise r100x2                   1.2e-10    4.1e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+reversed r1                       6.5e-13    6.5e-15    1.8e-14    7.9e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+reversed r100                     4.6e-13    2.8e-13    9.8e-14    7.4e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+reversed r100x2                   1.2e-10    4.1e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+fsum r1                           6.5e-13    6.5e-15    1.8e-14    7.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+fsum r100                         4.6e-13    2.8e-13    9.8e-14    5.7e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+fsum r100x2                       1.2e-10    4.1e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+direct_axes r1                    3.6e-13    6.5e-15    1.8e-14    9.3e-16    6.3e-13    4.8e-16    3.9e-16  sigma at gps n=2 seed=39
+direct_axes r100                  5.7e-13    3.0e-13    9.8e-14    8.4e-16    1.3e-12    4.2e-16    3.8e-16  sigma at gps n=3 seed=16
+direct_axes r100x2                1.2e-10    2.2e-12    8.9e-14    5.8e-16    1.7e-10    4.5e-16    3.3e-16  sigma at molniya n=2 seed=1
+welford r1                        6.5e-13    1.0e-14    1.8e-14    8.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+welford r100                      4.6e-13    2.4e-13    9.8e-14    7.9e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+welford r100x2                    1.2e-10    4.3e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+pair_differences r1               6.5e-13    6.5e-15    1.8e-14    8.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+pair_differences r100             4.6e-13    2.8e-13    9.8e-14    7.9e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+pair_differences r100x2           1.2e-10    4.1e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+both_triangles_scaled r1          6.5e-13    6.5e-15    1.8e-14    8.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at gps n=2 seed=39
+both_triangles_scaled r100        4.6e-13    2.8e-13    9.8e-14    7.9e-16    1.3e-12    3.2e-16    4.0e-16  sigma at gps n=3 seed=6
+both_triangles_scaled r100x2      1.2e-10    4.1e-13    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at molniya n=2 seed=1
+mean_in_frame r1                  3.5e-13    8.6e-16    1.8e-14    8.1e-16    5.1e-13    3.3e-16    4.0e-16  sigma at transfer n=2 seed=16
+mean_in_frame r100                1.5e-13    1.2e-14    9.8e-14    7.9e-16    1.8e-12    3.2e-16    4.0e-16  sigma at molniya n=3 seed=37
+mean_in_frame r100x2              1.4e-13    3.6e-15    8.9e-14    6.6e-16    3.9e-10    2.9e-16    3.6e-16  sigma at gps n=2 seed=32
+mean_of_states r1                 8.9e-13    1.1e-15    1.8e-14    8.1e-16    5.3e-09    3.3e-16    4.0e-16  sigma at transfer n=2 seed=16
+mean_of_states r100               2.7e-14    8.5e-16    9.8e-14    7.9e-16    1.8e-07    3.2e-16    4.0e-16  sigma at geostationary n=3 seed=5
+mean_of_states r100x2             1.3e-13    5.5e-16    8.9e-14    6.6e-16    3.6e-07    2.9e-16    3.6e-16  sigma at sun-synchronous n=2 seed=17
+frame_first r1                    1.8e-09    7.4e-16    5.5e-12    7.9e-16    5.1e-13    3.3e-16    4.0e-16  sigma at transfer n=2 seed=16
+frame_first r100                  1.1e-12    1.1e-14    2.2e-10    6.9e-16    1.8e-12    3.2e-16    4.0e-16  sigma at station n=3 seed=6
+frame_first r100x2                2.7e-11    3.6e-15    6.9e-11    5.9e-16    3.9e-10    2.9e-16    3.6e-16  sigma at sun-synchronous n=2 seed=17
+turn_then_subtract r1             2.1e-08    1.5e-10    4.6e-10    1.3e-10    1.7e-08    3.1e-11    3.4e-10  sigma at gps n=2 seed=13
+turn_then_subtract r100           4.7e-08    6.0e-09    2.6e-09    1.5e-10    8.6e-08    9.8e-11    2.6e-10  sigma at molniya n=3 seed=14
+turn_then_subtract r100x2         1.2e-06    9.6e-08    7.0e-09    1.8e-10    8.1e-07    1.6e-10    1.7e-10  sigma at molniya n=2 seed=6
+raw_moment r1                     2.2e-11    1.0e-12    1.8e-14    8.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at sun-synchronous n=2 seed=12
+raw_moment r100                   8.1e-10    7.3e-10    9.8e-14    7.9e-16    1.3e-12    3.2e-16    4.0e-16  sigma at molniya n=3 seed=1
+raw_moment r100x2                 2.3e-07    9.5e-09    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at sun-synchronous n=2 seed=17
+raw_from_zero r1                  2.2e-11    1.0e-12    1.8e-14    8.1e-16    6.3e-13    3.3e-16    4.0e-16  sigma at sun-synchronous n=2 seed=12
+raw_from_zero r100                5.5e-10    8.8e-10    9.8e-14    7.9e-16    1.3e-12    3.2e-16    4.0e-16  sigma at geostationary n=3 seed=35
+raw_from_zero r100x2              2.3e-07    9.5e-09    8.9e-14    6.6e-16    1.7e-10    2.9e-16    3.6e-16  sigma at sun-synchronous n=2 seed=17
+
+the 54 (ratio 1 and 100 together), worst per order, and bounds met
+base                              6.5e-13    2.8e-13    9.8e-14    8.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+pairwise                          6.5e-13    2.8e-13    9.8e-14    7.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+reversed                          6.5e-13    2.8e-13    9.8e-14    7.9e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+fsum                              6.5e-13    2.8e-13    9.8e-14    7.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+direct_axes                       5.7e-13    3.0e-13    9.8e-14    9.3e-16    1.3e-12    4.8e-16    3.9e-16  fails: none
+welford                           6.5e-13    2.4e-13    9.8e-14    8.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+pair_differences                  6.5e-13    2.8e-13    9.8e-14    8.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+both_triangles_scaled             6.5e-13    2.8e-13    9.8e-14    8.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: none
+mean_in_frame                     3.5e-13    1.2e-14    9.8e-14    8.1e-16    1.8e-12    3.3e-16    4.0e-16  fails: none
+mean_of_states                    8.9e-13    1.1e-15    9.8e-14    8.1e-16    1.8e-07    3.3e-16    4.0e-16  fails: mean
+frame_first                       1.8e-09    1.1e-14    2.2e-10    7.9e-16    1.8e-12    3.3e-16    4.0e-16  fails: sigma,zeroSigma
+turn_then_subtract                4.7e-08    6.0e-09    2.6e-09    1.5e-10    8.6e-08    9.8e-11    3.4e-10  fails: sigma,block,zeroSigma,zeroBlock,mean,size,diff
+raw_moment                        8.1e-10    7.3e-10    9.8e-14    8.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: sigma,block
+raw_from_zero                     5.5e-10    8.8e-10    9.8e-14    8.1e-16    1.3e-12    3.3e-16    4.0e-16  fails: sigma,block
+
+sigma about the mean, per ratio:count
+base                   100x2:2=1.2e-10 1:14=1.4e-15 1:2=6.5e-13 1:3=9.0e-15 1:5=3.5e-15 1:60=5.7e-16 100:14=8.0e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=2.9e-14
+pairwise               100x2:2=1.2e-10 1:14=1.4e-15 1:2=6.5e-13 1:3=9.0e-15 1:5=3.5e-15 1:60=5.3e-16 100:14=8.0e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=2.9e-14
+reversed               100x2:2=1.2e-10 1:14=1.5e-15 1:2=6.5e-13 1:3=9.0e-15 1:5=3.6e-15 1:60=5.4e-16 100:14=8.0e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=3.0e-14
+fsum                   100x2:2=1.2e-10 1:14=1.4e-15 1:2=6.5e-13 1:3=9.0e-15 1:5=3.5e-15 1:60=5.4e-16 100:14=8.0e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=2.9e-14
+direct_axes            100x2:2=1.2e-10 1:14=1.4e-15 1:2=3.6e-13 1:3=9.0e-15 1:5=3.5e-15 1:60=5.4e-16 100:14=8.0e-14 100:3=5.7e-13 100:5=1.8e-13 100:60=2.9e-14
+welford                100x2:2=1.2e-10 1:14=1.4e-15 1:2=6.5e-13 1:3=9.6e-15 1:5=3.5e-15 1:60=5.4e-16 100:14=8.4e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=2.9e-14
+pair_differences       100x2:2=1.2e-10 1:14=1.3e-15 1:2=6.5e-13 1:3=9.0e-15 1:5=3.5e-15 1:60=1.8e-15 100:14=8.0e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=2.9e-14
+both_triangles_scaled  100x2:2=1.2e-10 1:14=1.4e-15 1:2=6.5e-13 1:3=9.0e-15 1:5=3.5e-15 1:60=6.9e-16 100:14=8.0e-14 100:3=4.6e-13 100:5=2.4e-13 100:60=3.0e-14
+mean_in_frame          100x2:2=1.4e-13 1:14=1.3e-15 1:2=3.5e-13 1:3=6.3e-15 1:5=4.4e-15 1:60=9.3e-16 100:14=6.7e-15 100:3=1.5e-13 100:5=1.4e-14 100:60=1.5e-15
+mean_of_states         100x2:2=1.3e-13 1:14=1.3e-15 1:2=8.9e-13 1:3=6.4e-15 1:5=3.0e-15 1:60=8.5e-16 100:14=1.6e-15 100:3=2.7e-14 100:5=5.4e-15 100:60=8.6e-16
+frame_first            100x2:2=2.7e-11 1:14=4.3e-14 1:2=1.8e-09 1:3=1.2e-12 1:5=3.7e-13 1:60=3.3e-14 100:14=5.8e-14 100:3=1.1e-12 100:5=8.0e-14 100:60=2.8e-14
+turn_then_subtract     100x2:2=1.2e-06 1:14=4.3e-11 1:2=2.1e-08 1:3=1.2e-10 1:5=7.0e-11 1:60=1.7e-11 100:14=3.5e-09 100:3=4.7e-08 100:5=9.6e-09 100:60=1.8e-09
+raw_moment             100x2:2=2.3e-07 1:14=5.9e-15 1:2=2.2e-11 1:3=2.4e-13 1:5=6.6e-15 1:60=6.8e-15 100:14=2.5e-11 100:3=8.1e-10 100:5=1.3e-10 100:60=9.2e-11
+raw_from_zero          100x2:2=2.3e-07 1:14=4.4e-15 1:2=2.2e-11 1:3=3.7e-13 1:5=8.8e-15 1:60=6.2e-15 100:14=3.3e-11 100:3=5.5e-10 100:5=2.0e-10 100:60=7.7e-11
+
+seeds with a sigma under 1e-3 of the largest of its half, in the 54:
+  (2, 2, ['station n=2 r=1 sigmas[0] 1.9e-04', 'gps n=5 r=100 zeroSigmas[0] 7.6e-04'])
+  (6, 1, ['transfer n=60 r=100 zeroSigmas[0] 9.4e-04'])
+  (7, 1, ['gps n=2 r=1 sigmas[0] 5.2e-04'])
+  (8, 1, ['station n=60 r=100 zeroSigmas[3] 3.3e-04'])
+  (9, 1, ['station n=2 r=1 sigmas[3] 9.4e-04'])
+  (10, 1, ['transfer n=2 r=1 sigmas[3] 1.3e-04'])
+  (12, 3, ['sun-synchronous n=2 r=1 sigmas[3] 7.0e-04', 'gps n=3 r=100 zeroSigmas[0] 8.0e-04', 'gps n=5 r=100 zeroSigmas[3] 8.7e-04'])
+  (13, 1, ['gps n=2 r=1 sigmas[0] 7.1e-04'])
+  (14, 1, ['station n=14 r=100 zeroSigmas[3] 7.9e-04'])
+  (15, 1, ['geostationary n=3 r=100 zeroSigmas[3] 3.6e-04'])
+  (16, 1, ['transfer n=2 r=1 sigmas[0] 7.2e-05'])
+  (17, 1, ['transfer n=3 r=100 zeroSigmas[3] 7.1e-04'])
+  (27, 1, ['molniya n=14 r=100 zeroSigmas[3] 8.7e-04'])
+  (32, 1, ['molniya n=60 r=100 zeroSigmas[3] 6.8e-04'])
+  (33, 1, ['station n=5 r=100 zeroSigmas[0] 3.9e-04'])
+  (39, 1, ['transfer n=2 r=1 sigmas[0] 9.5e-04'])
+  (40, 3, ['station n=2 r=1 sigmas[0] 6.2e-04', 'gps n=2 r=1 sigmas[0] 4.9e-04', 'transfer n=3 r=100 zeroSigmas[0] 8.3e-04'])
+self-check (base order, the 54) per seed against a quarter of the bound:
+1 1.1e-13 2.8e-13 2.4e-14 6.4e-16 3.4e-13 3.0e-16 3.7e-16 ok
+2 1.2e-13 7.2e-14 2.3e-14 5.9e-16 3.4e-13 2.2e-16 3.3e-16 ok
+3 1.0e-13 7.6e-14 2.4e-14 4.9e-16 1.7e-13 3.1e-16 3.3e-16 ok
+4 1.7e-13 2.9e-14 1.2e-14 5.3e-16 3.5e-13 2.9e-16 3.5e-16 ok
+5 1.9e-13 6.6e-14 8.6e-15 7.0e-16 6.1e-13 3.0e-16 3.6e-16 ok
+6 4.6e-13 3.7e-14 1.8e-14 5.6e-16 3.8e-13 3.1e-16 3.1e-16 ok
+7 4.5e-14 3.3e-14 7.5e-15 7.0e-16 4.3e-13 2.8e-16 3.0e-16 ok
+8 1.3e-13 2.2e-13 3.3e-14 5.1e-16 3.2e-13 2.2e-16 3.2e-16 ok
+9 1.6e-13 1.3e-13 7.6e-15 6.9e-16 3.2e-13 3.0e-16 3.1e-16 ok
+10 1.6e-13 1.1e-13 1.0e-14 6.2e-16 3.5e-13 1.9e-16 3.0e-16 ok
+11 5.3e-14 3.2e-14 2.3e-14 7.6e-16 2.5e-13 2.2e-16 3.4e-16 ok
+12 5.4e-14 7.2e-14 6.3e-14 5.5e-16 2.6e-13 2.6e-16 4.0e-16 ok
+13 2.4e-13 2.8e-14 2.2e-14 7.9e-16 3.4e-13 3.2e-16 3.1e-16 ok
+14 8.4e-14 2.8e-14 1.1e-14 6.5e-16 1.0e-12 2.3e-16 3.4e-16 ok
+15 2.2e-13 5.9e-14 6.0e-14 6.9e-16 3.6e-13 2.8e-16 3.2e-16 ok
+16 3.5e-13 5.3e-14 1.4e-14 6.0e-16 6.7e-13 3.0e-16 3.1e-16 ok
+17 1.4e-13 9.0e-14 1.4e-14 8.1e-16 3.2e-13 3.1e-16 3.3e-16 ok
+18 7.6e-14 4.0e-14 6.2e-15 6.1e-16 2.4e-13 2.4e-16 3.7e-16 ok
+19 1.1e-13 4.2e-14 8.8e-14 5.7e-16 3.4e-13 2.8e-16 3.4e-16 ok
+20 1.0e-13 4.3e-14 1.8e-14 6.2e-16 3.2e-13 2.8e-16 3.2e-16 ok
+21 1.9e-13 5.4e-14 4.3e-14 5.3e-16 2.4e-13 2.6e-16 3.1e-16 ok
+22 1.0e-13 1.3e-13 1.8e-14 6.3e-16 4.2e-13 2.0e-16 3.1e-16 ok
+23 5.2e-14 4.6e-14 2.7e-14 7.2e-16 2.4e-13 2.5e-16 3.2e-16 ok
+24 9.4e-14 1.4e-14 1.1e-14 5.8e-16 1.6e-13 2.5e-16 3.9e-16 ok
+25 4.6e-14 2.2e-14 2.7e-14 6.9e-16 1.2e-13 2.3e-16 3.4e-16 ok
+26 2.7e-13 4.2e-14 1.1e-14 6.3e-16 3.8e-13 2.6e-16 3.9e-16 ok
+27 1.2e-13 2.3e-14 5.5e-15 6.5e-16 1.5e-13 2.8e-16 3.4e-16 ok
+28 1.1e-13 3.1e-14 1.2e-14 6.0e-16 3.1e-13 2.5e-16 3.6e-16 ok
+29 1.6e-13 6.5e-14 6.4e-15 5.6e-16 5.0e-13 3.1e-16 3.5e-16 ok
+30 4.3e-13 2.9e-14 1.1e-14 7.0e-16 1.1e-12 2.3e-16 3.7e-16 ok
+31 8.9e-14 2.4e-14 1.8e-14 7.9e-16 2.2e-13 2.5e-16 4.0e-16 ok
+32 1.4e-13 1.6e-14 2.9e-14 4.6e-16 2.7e-13 2.9e-16 3.3e-16 ok
+33 1.6e-13 1.2e-14 1.9e-14 5.4e-16 5.3e-13 2.5e-16 3.6e-16 ok
+34 3.0e-13 5.3e-14 9.8e-14 5.3e-16 1.3e-12 3.1e-16 3.3e-16 ok
+35 1.2e-13 1.7e-13 1.6e-14 5.8e-16 4.4e-13 2.2e-16 3.4e-16 ok
+36 6.1e-14 2.6e-14 5.3e-15 5.6e-16 2.1e-13 2.9e-16 2.9e-16 ok
+37 1.6e-13 1.9e-14 7.3e-15 5.3e-16 2.4e-13 2.4e-16 3.5e-16 ok
+38 2.4e-13 6.0e-14 1.3e-14 6.5e-16 4.8e-13 2.6e-16 3.3e-16 ok
+39 6.5e-13 2.2e-13 2.5e-14 7.3e-16 2.5e-13 2.9e-16 3.3e-16 ok
+40 3.3e-13 1.8e-14 1.9e-14 7.9e-16 6.3e-13 3.3e-16 3.4e-16 ok
+seeds failing the quarter self-check: 0 of 40
+
+per seed, the 54: seeds (of 40) on which the order is OUTSIDE at least one bound, and its least/median/most worst sigma
+base                     outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+pairwise                 outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+reversed                 outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+fsum                     outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+direct_axes              outside on  0; sigma 3.5e-14 1.2e-13 5.7e-13; mean 1.2e-13 3.2e-13 1.3e-12
+welford                  outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+pair_differences         outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+both_triangles_scaled    outside on  0; sigma 4.5e-14 1.4e-13 6.5e-13; mean 1.2e-13 3.4e-13 1.3e-12
+mean_in_frame            outside on  0; sigma 2.2e-15 1.3e-14 3.5e-13; mean 1.3e-13 4.0e-13 1.8e-12
+mean_of_states           outside on 40; sigma 1.3e-15 1.3e-14 8.9e-13; mean 6.2e-09 1.5e-08 1.8e-07
+frame_first              outside on 33; sigma 3.7e-14 6.5e-13 1.8e-09; mean 1.3e-13 4.0e-13 1.8e-12
+turn_then_subtract       outside on 40; sigma 2.6e-09 7.4e-09 4.7e-08; mean 4.7e-09 1.2e-08 8.6e-08
+raw_moment               outside on 40; sigma 1.2e-11 6.3e-11 8.1e-10; mean 1.2e-13 3.4e-13 1.3e-12
+raw_from_zero            outside on 40; sigma 1.5e-11 7.7e-11 5.5e-10; mean 1.2e-13 3.4e-13 1.3e-12
+seeds with any sigma under 1e-3 of its half: 17 of 40
+{'n=2 r=1 sigmas': 10, 'n=5 r=100 zeroSigmas': 3, 'n=60 r=100 zeroSigmas': 3, 'n=3 r=100 zeroSigmas': 4, 'n=14 r=100 zeroSigmas': 2}

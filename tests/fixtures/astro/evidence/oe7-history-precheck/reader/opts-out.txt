@@ -1,0 +1,12 @@
+station {"gravity":"wgs84"} newest state moves 31.0 m; sigma measure 0.084
+station {"gravity":"wgs72old"} newest state moves 0.00202 m; sigma measure 0.000012
+station {"opsmode":"a"} newest state moves 0.00 m; sigma measure 0.0
+sun-synchronous {"gravity":"wgs84"} newest state moves 39.1 m; sigma measure 0.32
+sun-synchronous {"gravity":"wgs72old"} newest state moves 0.00213 m; sigma measure 0.0000015
+sun-synchronous {"opsmode":"a"} newest state moves 0.00 m; sigma measure 0.0
+navigation {"gravity":"wgs84"} newest state moves 32.9 m; sigma measure 0.0035
+navigation {"gravity":"wgs72old"} newest state moves 0.00790 m; sigma measure 1.4e-7
+navigation {"opsmode":"a"} newest state moves 0.00 m; sigma measure 0.0
+epoch fraction 0.2873789700000202 and one step on 0.2873789700000203 differ: 5.551115123125783e-17
+  used 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 ages equal: true left [] sigma[1] 1114.2212658949436
+  used 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 ages equal: true left [] sigma[1] 1114.2212658949436
