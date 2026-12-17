@@ -1,0 +1,16 @@
+order                         sigma      block  zeroSigma  zeroBlock       mean       size       diff
+H1 bound                    1.0e-11    1.0e-11    1.0e-12    1.0e-13    5.0e-11    1.0e-13    1.0e-13
+base                        1.4e-15    2.6e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+pairwise                    1.4e-15    5.6e-16    5.2e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+reversed                    1.4e-15    5.6e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+fsum                        1.4e-15    5.6e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+direct_axes                 1.4e-15    3.0e-16    7.3e-16    3.1e-16    1.0e-15    2.2e-16    2.3e-16  fails: none
+welford                     1.4e-15    5.6e-16    7.3e-16    4.7e-16    1.4e-15    2.2e-16    2.9e-16  fails: none
+pair_differences            1.4e-15    7.7e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+both_triangles_scaled       1.2e-15    3.8e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+mean_in_frame               1.0e-15    3.6e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+mean_of_states              6.4e-16    3.6e-16    7.3e-16    4.7e-16    3.7e-11    2.2e-16    2.9e-16  fails: none
+frame_first                 5.4e-15    3.8e-16    8.0e-15    3.1e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+turn_then_subtract          4.5e-12    1.7e-12    9.8e-12    1.8e-12    2.0e-11    2.1e-13    1.0e-11  fails: zeroSigma,zeroBlock,size,diff
+raw_moment                  1.4e-15    5.7e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
+raw_from_zero               1.6e-15    5.7e-16    7.3e-16    4.7e-16    1.0e-15    2.2e-16    2.9e-16  fails: none
