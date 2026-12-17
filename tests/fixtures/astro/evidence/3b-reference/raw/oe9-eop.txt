@@ -1,0 +1,2 @@
+the reference's Earth orientation history ends 2028-01-01T00:00:00.000Z
+UT1 - UTC, s, and the pole, arc seconds, at the epoch and 30 days on: 0.0463221 0.14412399982734567 0.30508599963452016 | 0.0479094 0.10550399987361075 0.30818299963081003

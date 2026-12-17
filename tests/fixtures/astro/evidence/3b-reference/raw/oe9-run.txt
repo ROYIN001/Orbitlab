@@ -1,0 +1,147 @@
+field GM 398600441500000.0 | the Sun's rate the app uses 0.9856473320990838 deg/day
+
+705 km, 98.2 deg, zonals to J20 (30 days, 436 upward crossings, 90 s)
+  the first state in the reference's held true equator against the app's own: 8.82e-01 m, 1.15e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 5.858 m (at the end 5.858); the app with the reference's Earth orientation 0.095 m (at the end 0.091)
+  node rate, deg/day: reference, crossings, straight line 0.981867; first to last crossing 0.981867; straight line through the osculating node 0.981867
+     the app's Cowell run by the pre-check's method 0.981868 (+0.0000 % from the reference); with the reference's Earth orientation 0.981868 (+0.0000 %)
+     the three closed models against the reference: first +0.2833 %, second +0.2038 %, zonals -0.0032 %
+     the same crossings' rate in GCRF 0.981945 (+0.0079 %); osculating node every 600 s in the true equator of each instant 0.981905 against held 0.981867 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 5939.7551; first to last 5939.7551; the app's run by the pre-check's method 5939.7543 (-0.0009 s); with the reference's Earth orientation 5939.7543
+  the first state's mean axis and inclination: the app started from 7083.1370 km, 98.2000 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 7082.9883 km (-148.7 m), 98.2001 deg; Eckstein-Hechler (J2 to J6): 7083.0828 km (-54.2 m), 98.2000 deg; DSST (zonals to J20): 7083.0982 km (-38.8 m), 98.2000 deg
+
+705 km, 98.2 deg, 20 x 20 (30 days, 436 upward crossings, 107 s)
+  the first state in the reference's held true equator against the app's own: 8.82e-01 m, 1.15e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 4.358 m (at the end 4.307); the app with the reference's Earth orientation 0.061 m (at the end 0.053)
+  node rate, deg/day: reference, crossings, straight line 0.982084; first to last crossing 0.982047; straight line through the osculating node 0.982084
+     the app's Cowell run by the pre-check's method 0.982084 (-0.0000 % from the reference); with the reference's Earth orientation 0.982084 (-0.0000 %)
+     the three closed models against the reference: first +0.2611 %, second +0.1816 %, zonals -0.0253 %
+     the same crossings' rate in GCRF 0.982162 (+0.0079 %); osculating node every 600 s in the true equator of each instant 0.982122 against held 0.982084 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 5939.7324; first to last 5939.7321; the app's run by the pre-check's method 5939.7316 (-0.0009 s); with the reference's Earth orientation 5939.7316
+  the first state's mean axis and inclination: the app started from 7083.1370 km, 98.2000 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 7082.9883 km (-148.7 m), 98.2001 deg; Eckstein-Hechler (J2 to J6): 7083.0828 km (-54.2 m), 98.2000 deg; DSST (zonals to J20): 7083.0982 km (-38.8 m), 98.2000 deg
+
+786 km, 98.6 deg, zonals to J20 (30 days, 429 upward crossings, 83 s)
+  the first state in the reference's held true equator against the app's own: 8.87e-01 m, 1.14e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 6.030 m (at the end 6.030); the app with the reference's Earth orientation 0.093 m (at the end 0.086)
+  node rate, deg/day: reference, crossings, straight line 0.989368; first to last crossing 0.989368; straight line through the osculating node 0.989368
+     the app's Cowell run by the pre-check's method 0.989369 (+0.0000 % from the reference); with the reference's Earth orientation 0.989369 (+0.0000 %)
+     the three closed models against the reference: first +0.2711 %, second +0.1942 %, zonals -0.0031 %
+     the same crossings' rate in GCRF 0.989452 (+0.0084 %); osculating node every 600 s in the true equator of each instant 0.989406 against held 0.989368 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 6041.7102; first to last 6041.7102; the app's run by the pre-check's method 6041.7095 (-0.0007 s); with the reference's Earth orientation 6041.7095
+  the first state's mean axis and inclination: the app started from 7164.1370 km, 98.6000 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 7163.9936 km (-143.4 m), 98.6001 deg; Eckstein-Hechler (J2 to J6): 7164.0846 km (-52.4 m), 98.6000 deg; DSST (zonals to J20): 7164.0997 km (-37.3 m), 98.6000 deg
+
+786 km, 98.6 deg, 20 x 20 (30 days, 429 upward crossings, 103 s)
+  the first state in the reference's held true equator against the app's own: 8.87e-01 m, 1.14e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 4.612 m (at the end 4.612); the app with the reference's Earth orientation 0.067 m (at the end 0.054)
+  node rate, deg/day: reference, crossings, straight line 0.989566; first to last crossing 0.989544; straight line through the osculating node 0.989565
+     the app's Cowell run by the pre-check's method 0.989566 (-0.0000 % from the reference); with the reference's Earth orientation 0.989566 (-0.0000 %)
+     the three closed models against the reference: first +0.2511 %, second +0.1742 %, zonals -0.0230 %
+     the same crossings' rate in GCRF 0.989649 (+0.0084 %); osculating node every 600 s in the true equator of each instant 0.989604 against held 0.989565 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 6041.6882; first to last 6041.6880; the app's run by the pre-check's method 6041.6875 (-0.0007 s); with the reference's Earth orientation 6041.6875
+  the first state's mean axis and inclination: the app started from 7164.1370 km, 98.6000 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 7163.9936 km (-143.4 m), 98.6001 deg; Eckstein-Hechler (J2 to J6): 7164.0846 km (-52.4 m), 98.6000 deg; DSST (zonals to J20): 7164.0997 km (-37.3 m), 98.6000 deg
+
+420 km, 51.6 deg, zonals to J20 (30 days, 465 upward crossings, 82 s)
+  the first state in the reference's held true equator against the app's own: 1.02e+00 m, 1.17e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 32.675 m (at the end 32.655); the app with the reference's Earth orientation 0.180 m (at the end 0.180)
+  node rate, deg/day: reference, crossings, straight line -4.951212; first to last crossing -4.951212; straight line through the osculating node -4.951210
+     the app's Cowell run by the pre-check's method -4.951212 (-0.0000 % from the reference); with the reference's Earth orientation -4.951212 (-0.0000 %)
+     the three closed models against the reference: first -0.0041 %, second +0.0753 %, zonals +0.0004 %
+     the same crossings' rate in GCRF -4.959021 (+0.1577 %); osculating node every 600 s in the true equator of each instant -4.951178 against held -4.951210 (-0.0006 %)
+  nodal period, s: reference, straight line through the crossings 5573.8905; first to last 5573.8905; the app's run by the pre-check's method 5573.8908 (+0.0003 s); with the reference's Earth orientation 5573.8908
+  the first state's mean axis and inclination: the app started from 6798.1370 km, 51.6000 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 6798.0876 km (-49.4 m), 51.5999 deg; Eckstein-Hechler (J2 to J6): 6798.1343 km (-2.7 m), 51.6000 deg; DSST (zonals to J20): 6798.1376 km (+0.6 m), 51.6000 deg
+
+420 km, 51.6 deg, 20 x 20 (30 days, 465 upward crossings, 100 s)
+  the first state in the reference's held true equator against the app's own: 1.02e+00 m, 1.17e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 34.516 m (at the end 34.499); the app with the reference's Earth orientation 0.281 m (at the end 0.281)
+  node rate, deg/day: reference, crossings, straight line -4.951295; first to last crossing -4.951140; straight line through the osculating node -4.951293
+     the app's Cowell run by the pre-check's method -4.951294 (-0.0000 % from the reference); with the reference's Earth orientation -4.951294 (-0.0000 %)
+     the three closed models against the reference: first -0.0058 %, second +0.0736 %, zonals -0.0013 %
+     the same crossings' rate in GCRF -4.959104 (+0.1577 %); osculating node every 600 s in the true equator of each instant -4.951261 against held -4.951293 (-0.0006 %)
+  nodal period, s: reference, straight line through the crossings 5573.7291; first to last 5573.7289; the app's run by the pre-check's method 5573.7293 (+0.0002 s); with the reference's Earth orientation 5573.7293
+  the first state's mean axis and inclination: the app started from 6798.1370 km, 51.6000 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 6798.0876 km (-49.4 m), 51.5999 deg; Eckstein-Hechler (J2 to J6): 6798.1343 km (-2.7 m), 51.6000 deg; DSST (zonals to J20): 6798.1376 km (+0.6 m), 51.6000 deg
+
+1,336 km, 66.04 deg, zonals to J20 (30 days, 384 upward crossings, 81 s)
+  the first state in the reference's held true equator against the app's own: 1.18e+00 m, 1.10e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 18.639 m (at the end 18.639); the app with the reference's Earth orientation 0.116 m (at the end 0.116)
+  node rate, deg/day: reference, crossings, straight line -2.077333; first to last crossing -2.077332; straight line through the osculating node -2.077333
+     the app's Cowell run by the pre-check's method -2.077333 (-0.0000 % from the reference); with the reference's Earth orientation -2.077333 (-0.0000 %)
+     the three closed models against the reference: first +0.1114 %, second +0.0953 %, zonals -0.0010 %
+     the same crossings' rate in GCRF -2.078498 (+0.0561 %); osculating node every 600 s in the true equator of each instant -2.077304 against held -2.077333 (-0.0014 %)
+  nodal period, s: reference, straight line through the crossings 6745.3411; first to last 6745.3411; the app's run by the pre-check's method 6745.3412 (+0.0001 s); with the reference's Earth orientation 6745.3412
+  the first state's mean axis and inclination: the app started from 7714.1370 km, 66.0400 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 7714.0656 km (-71.4 m), 66.0399 deg; Eckstein-Hechler (J2 to J6): 7714.1120 km (-25.0 m), 66.0400 deg; DSST (zonals to J20): 7714.1217 km (-15.3 m), 66.0400 deg
+
+1,336 km, 66.04 deg, 20 x 20 (30 days, 384 upward crossings, 109 s)
+  the first state in the reference's held true equator against the app's own: 1.18e+00 m, 1.10e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 19.084 m (at the end 19.084); the app with the reference's Earth orientation 0.117 m (at the end 0.117)
+  node rate, deg/day: reference, crossings, straight line -2.077272; first to last crossing -2.077273; straight line through the osculating node -2.077272
+     the app's Cowell run by the pre-check's method -2.077273 (+0.0000 % from the reference); with the reference's Earth orientation -2.077273 (+0.0000 %)
+     the three closed models against the reference: first +0.1143 %, second +0.0982 %, zonals +0.0019 %
+     the same crossings' rate in GCRF -2.078437 (+0.0561 %); osculating node every 600 s in the true equator of each instant -2.077243 against held -2.077272 (-0.0014 %)
+  nodal period, s: reference, straight line through the crossings 6745.2071; first to last 6745.2069; the app's run by the pre-check's method 6745.2073 (+0.0002 s); with the reference's Earth orientation 6745.2073
+  the first state's mean axis and inclination: the app started from 7714.1370 km, 66.0400 deg; the reference's own theories give Brouwer-Lyddane (J2 to J5): 7714.0656 km (-71.4 m), 66.0399 deg; Eckstein-Hechler (J2 to J6): 7714.1120 km (-25.0 m), 66.0400 deg; DSST (zonals to J20): 7714.1217 km (-15.3 m), 66.0400 deg
+
+233 in 16 days, today's axis, the zonals model's inclination, zonals to J20 (16 days, 234 upward crossings, 42 s)
+  the first state in the reference's held true equator against the app's own: 9.06e-01 m, 1.17e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 3.129 m (at the end 3.129); the app with the reference's Earth orientation 0.046 m (at the end 0.040)
+  node rate, deg/day: reference, crossings, straight line 0.985680; first to last crossing 0.985680; straight line through the osculating node 0.985679
+     the app's Cowell run by the pre-check's method 0.985680 (+0.0000 % from the reference); with the reference's Earth orientation 0.985680 (+0.0000 %)
+     the three closed models against the reference: first +0.2833 %, second +0.2037 %, zonals -0.0037 %
+     the same crossings' rate in GCRF 0.985718 (+0.0038 %); osculating node every 600 s in the true equator of each instant 0.985717 against held 0.985679 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 5932.9535; first to last 5932.9535; the app's run by the pre-check's method 5932.9530 (-0.0005 s); with the reference's Earth orientation 5932.9530
+  the cycle: nodal period wanted 5933.0472 s, the reference's less that -0.0937 s; node rate less the Sun's (the app's 0.985647) +0.000032 deg/day
+     the track's miss at the equator after 233 revolutions: by the pre-check's measure with the reference's rates -10.18 km; by the Earth-fixed longitude of crossing 234 against crossing 1 +10.25 km; the app's run by the pre-check's measure -10.24 km
+
+233 in 16 days, solved on a Cowell run, zonals to J20 (16 days, 234 upward crossings, 46 s)
+  the first state in the reference's held true equator against the app's own: 9.06e-01 m, 1.17e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 3.131 m (at the end 3.131); the app with the reference's Earth orientation 0.047 m (at the end 0.042)
+  node rate, deg/day: reference, crossings, straight line 0.985643; first to last crossing 0.985643; straight line through the osculating node 0.985642
+     the app's Cowell run by the pre-check's method 0.985643 (+0.0000 % from the reference); with the reference's Earth orientation 0.985643 (+0.0000 %)
+     the three closed models against the reference: first +0.2833 %, second +0.2037 %, zonals -0.0037 %
+     the same crossings' rate in GCRF 0.985681 (+0.0038 %); osculating node every 600 s in the true equator of each instant 0.985681 against held 0.985642 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 5933.0476; first to last 5933.0476; the app's run by the pre-check's method 5933.0471 (-0.0005 s); with the reference's Earth orientation 5933.0471
+  the cycle: nodal period wanted 5933.0472 s, the reference's less that +0.0004 s; node rate less the Sun's (the app's 0.985647) -0.000004 deg/day
+     the track's miss at the equator after 233 revolutions: by the pre-check's measure with the reference's rates +0.06 km; by the Earth-fixed longitude of crossing 234 against crossing 1 +0.01 km; the app's run by the pre-check's measure +0.00 km
+
+233 in 16 days, solved on a Cowell run, 20 x 20 (16 days, 234 upward crossings, 56 s)
+  the first state in the reference's held true equator against the app's own: 9.06e-01 m, 1.17e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 2.420 m (at the end 2.420); the app with the reference's Earth orientation 0.035 m (at the end 0.027)
+  node rate, deg/day: reference, crossings, straight line 0.985649; first to last crossing 0.985651; straight line through the osculating node 0.985647
+     the app's Cowell run by the pre-check's method 0.985644 (-0.0005 % from the reference); with the reference's Earth orientation 0.985644 (-0.0005 %)
+     the three closed models against the reference: first +0.2612 %, second +0.1816 %, zonals -0.0258 %
+     the same crossings' rate in GCRF 0.985687 (+0.0038 %); osculating node every 600 s in the true equator of each instant 0.985685 against held 0.985647 (+0.0039 %)
+  nodal period, s: reference, straight line through the crossings 5933.0477; first to last 5933.0477; the app's run by the pre-check's method 5933.0471 (-0.0005 s); with the reference's Earth orientation 5933.0471
+  the cycle: nodal period wanted 5933.0472 s, the reference's less that +0.0005 s; node rate less the Sun's (the app's 0.985647) +0.000002 deg/day
+     the track's miss at the equator after 233 revolutions: by the pre-check's measure with the reference's rates +0.05 km; by the Earth-fixed longitude of crossing 234 against crossing 1 +0.02 km; the app's run by the pre-check's measure +0.00 km
+
+143 in 10 days, today's axis, the zonals model's inclination, zonals to J20 (10 days, 144 upward crossings, 29 s)
+  the first state in the reference's held true equator against the app's own: 8.97e-01 m, 1.15e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 1.995 m (at the end 1.995); the app with the reference's Earth orientation 0.025 m (at the end 0.024)
+  node rate, deg/day: reference, crossings, straight line 0.985680; first to last crossing 0.985679; straight line through the osculating node 0.985677
+     the app's Cowell run by the pre-check's method 0.985680 (-0.0000 % from the reference); with the reference's Earth orientation 0.985680 (-0.0000 %)
+     the three closed models against the reference: first +0.2710 %, second +0.1940 %, zonals -0.0034 %
+     the same crossings' rate in GCRF 0.985701 (+0.0021 %); osculating node every 600 s in the true equator of each instant 0.985714 against held 0.985677 (+0.0038 %)
+  nodal period, s: reference, straight line through the crossings 6041.8673; first to last 6041.8673; the app's run by the pre-check's method 6041.8670 (-0.0003 s); with the reference's Earth orientation 6041.8670
+  the cycle: nodal period wanted 6041.9580 s, the reference's less that -0.0908 s; node rate less the Sun's (the app's 0.985647) +0.000033 deg/day
+     the track's miss at the equator after 143 revolutions: by the pre-check's measure with the reference's rates -6.06 km; by the Earth-fixed longitude of crossing 144 against crossing 1 +6.10 km; the app's run by the pre-check's measure -6.07 km
+
+143 in 10 days, solved on a Cowell run, zonals to J20 (10 days, 144 upward crossings, 27 s)
+  the first state in the reference's held true equator against the app's own: 8.97e-01 m, 1.15e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 1.995 m (at the end 1.995); the app with the reference's Earth orientation 0.025 m (at the end 0.025)
+  node rate, deg/day: reference, crossings, straight line 0.985646; first to last crossing 0.985645; straight line through the osculating node 0.985642
+     the app's Cowell run by the pre-check's method 0.985646 (-0.0000 % from the reference); with the reference's Earth orientation 0.985646 (-0.0000 %)
+     the three closed models against the reference: first +0.2710 %, second +0.1940 %, zonals -0.0034 %
+     the same crossings' rate in GCRF 0.985667 (+0.0021 %); osculating node every 600 s in the true equator of each instant 0.985680 against held 0.985643 (+0.0038 %)
+  nodal period, s: reference, straight line through the crossings 6041.9583; first to last 6041.9583; the app's run by the pre-check's method 6041.9581 (-0.0003 s); with the reference's Earth orientation 6041.9581
+  the cycle: nodal period wanted 6041.9580 s, the reference's less that +0.0003 s; node rate less the Sun's (the app's 0.985647) -0.000002 deg/day
+     the track's miss at the equator after 143 revolutions: by the pre-check's measure with the reference's rates +0.02 km; by the Earth-fixed longitude of crossing 144 against crossing 1 +0.02 km; the app's run by the pre-check's measure +0.00 km
+
+143 in 10 days, solved on a Cowell run, 20 x 20 (10 days, 144 upward crossings, 36 s)
+  the first state in the reference's held true equator against the app's own: 8.97e-01 m, 1.15e-03 m/s
+  the two tools state by state, largest distance over the run: the app as the pre-check flew it 1.548 m (at the end 1.548); the app with the reference's Earth orientation 0.023 m (at the end 0.022)
+  node rate, deg/day: reference, crossings, straight line 0.985659; first to last crossing 0.985664; straight line through the osculating node 0.985653
+     the app's Cowell run by the pre-check's method 0.985649 (-0.0010 % from the reference); with the reference's Earth orientation 0.985649 (-0.0010 %)
+     the three closed models against the reference: first +0.2514 %, second +0.1744 %, zonals -0.0230 %
+     the same crossings' rate in GCRF 0.985680 (+0.0021 %); osculating node every 600 s in the true equator of each instant 0.985690 against held 0.985653 (+0.0038 %)
+  nodal period, s: reference, straight line through the crossings 6041.9582; first to last 6041.9583; the app's run by the pre-check's method 6041.9580 (-0.0003 s); with the reference's Earth orientation 6041.9580
+  the cycle: nodal period wanted 6041.9580 s, the reference's less that +0.0002 s; node rate less the Sun's (the app's 0.985647) +0.000012 deg/day
+     the track's miss at the equator after 143 revolutions: by the pre-check's measure with the reference's rates +0.00 km; by the Earth-fixed longitude of crossing 144 against crossing 1 +0.04 km; the app's run by the pre-check's measure -0.00 km

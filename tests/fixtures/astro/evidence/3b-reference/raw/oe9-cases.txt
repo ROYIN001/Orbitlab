@@ -1,0 +1,14 @@
+705 km, 98.2 deg, zonals to J20: the app's Cowell run, node rate 0.981868 deg/day, nodal period 5939.7543 s; with the reference's Earth orientation 0.981868, 5939.7543
+705 km, 98.2 deg, 20 x 20: the app's Cowell run, node rate 0.982084 deg/day, nodal period 5939.7316 s; with the reference's Earth orientation 0.982084, 5939.7316
+786 km, 98.6 deg, zonals to J20: the app's Cowell run, node rate 0.989369 deg/day, nodal period 6041.7095 s; with the reference's Earth orientation 0.989369, 6041.7095
+786 km, 98.6 deg, 20 x 20: the app's Cowell run, node rate 0.989566 deg/day, nodal period 6041.6875 s; with the reference's Earth orientation 0.989566, 6041.6875
+420 km, 51.6 deg, zonals to J20: the app's Cowell run, node rate -4.951212 deg/day, nodal period 5573.8908 s; with the reference's Earth orientation -4.951212, 5573.8908
+420 km, 51.6 deg, 20 x 20: the app's Cowell run, node rate -4.951294 deg/day, nodal period 5573.7293 s; with the reference's Earth orientation -4.951294, 5573.7293
+1,336 km, 66.04 deg, zonals to J20: the app's Cowell run, node rate -2.077333 deg/day, nodal period 6745.3412 s; with the reference's Earth orientation -2.077333, 6745.3412
+1,336 km, 66.04 deg, 20 x 20: the app's Cowell run, node rate -2.077273 deg/day, nodal period 6745.2073 s; with the reference's Earth orientation -2.077273, 6745.2073
+233 in 16 days, today's axis, the zonals model's inclination, zonals to J20: the app's Cowell run, node rate 0.985680 deg/day, nodal period 5932.9530 s (5933.0472 wanted); with the reference's Earth orientation 0.985680, 5932.9530
+233 in 16 days, solved on a Cowell run, zonals to J20: the app's Cowell run, node rate 0.985643 deg/day, nodal period 5933.0471 s (5933.0472 wanted); with the reference's Earth orientation 0.985643, 5933.0471
+233 in 16 days, solved on a Cowell run, 20 x 20: the app's Cowell run, node rate 0.985644 deg/day, nodal period 5933.0471 s (5933.0472 wanted); with the reference's Earth orientation 0.985644, 5933.0471
+143 in 10 days, today's axis, the zonals model's inclination, zonals to J20: the app's Cowell run, node rate 0.985680 deg/day, nodal period 6041.8670 s (6041.9580 wanted); with the reference's Earth orientation 0.985680, 6041.8670
+143 in 10 days, solved on a Cowell run, zonals to J20: the app's Cowell run, node rate 0.985646 deg/day, nodal period 6041.9581 s (6041.9580 wanted); with the reference's Earth orientation 0.985646, 6041.9581
+143 in 10 days, solved on a Cowell run, 20 x 20: the app's Cowell run, node rate 0.985649 deg/day, nodal period 6041.9580 s (6041.9580 wanted); with the reference's Earth orientation 0.985649, 6041.9580

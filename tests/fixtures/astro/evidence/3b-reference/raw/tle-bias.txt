@@ -1,0 +1,2 @@
+no common error: sigmas returned 91.211 1089.570 67.522 1.033 0.093 0.068; mean of the differences -88.481 -557.148 -121.764 0.469 0.130 -0.002
+every set 500 m ahead along the track and 50 m high: sigmas returned 91.219 1089.569 67.522 1.033 0.093 0.068; mean of the differences -88.522 -557.142 -121.764 0.469 0.130 -0.002

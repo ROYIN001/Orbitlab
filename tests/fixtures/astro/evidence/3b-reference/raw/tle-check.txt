@@ -1,0 +1,54 @@
+station: 14 earlier sets over two weeks
+  the two SGP4s on the same text: states at the newest epoch differ by at most 1.77e-06 m, 1.99e-09 m/s
+  sigma put in (the population):          80.000 900.000 60.000 0.900 0.080 0.070
+  sigma of the 14 draws (what must return): 91.205 1089.571 67.522 1.033 0.093 0.068
+  the method, sgp4 package:               91.241 1089.828 68.320 1.033 0.093 0.068
+  the method, reference tool:             91.241 1089.828 68.320 1.033 0.093 0.068
+  the method against the draws, largest difference of a sigma over that sigma: sgp4 package 1.2e-02, reference tool 1.2e-02
+  the two SGP4s against each other, the same measure: 1.7e-10; largest difference of a correlation 2.5e-10
+  a set's difference from its own draw (the text's rounding and the axes), worst over the sets: 17.02 m, 0.01918 m/s
+  correlations returned (reference tool): T with vR -0.887, R with vT -0.971, R with T 0.107; of the draws -0.887 -0.971 0.107
+  about zero in place of about the mean (reference tool), sigmas: 124.693 1186.583 134.911 1.098 0.158 0.066; the mean itself -88.420 -552.352 -117.757 0.464 0.130 0.005; the newest set's own draw 90.795 321.485 116.125 -0.242 -0.138 -0.023
+  the covariance about the mean, reference tool, m and m/s, rows R T N vR vT vN:
+     8.324862e+03  1.067951e+04  1.410934e+03  4.549681e+00 -8.272221e+00 -5.822650e-01
+     1.067951e+04  1.187725e+06  2.901742e+04 -9.985345e+02 -1.973377e+01  3.254546e+00
+     1.410934e+03  2.901742e+04  4.667635e+03 -7.928707e+00 -1.775931e+00  1.639349e+00
+     4.549681e+00 -9.985345e+02 -7.928707e+00  1.067765e+00  5.615721e-03 -1.252413e-02
+    -8.272221e+00 -1.973377e+01 -1.775931e+00  5.615721e-03  8.724288e-03 -3.680905e-04
+    -5.822650e-01  3.254546e+00  1.639349e+00 -1.252413e-02 -3.680905e-04  4.628430e-03
+sun-synchronous: 14 earlier sets over two weeks
+  the two SGP4s on the same text: states at the newest epoch differ by at most 1.89e-05 m, 1.90e-08 m/s
+  sigma put in (the population):          80.000 900.000 60.000 0.900 0.080 0.070
+  sigma of the 14 draws (what must return): 91.205 1089.571 67.522 1.033 0.093 0.068
+  the method, sgp4 package:               91.212 1089.851 69.014 1.033 0.093 0.069
+  the method, reference tool:             91.212 1089.851 69.014 1.033 0.093 0.069
+  the method against the draws, largest difference of a sigma over that sigma: sgp4 package 2.2e-02, reference tool 2.2e-02
+  the two SGP4s against each other, the same measure: 3.6e-09; largest difference of a correlation 7.5e-09
+  a set's difference from its own draw (the text's rounding and the axes), worst over the sets: 15.31 m, 0.01027 m/s
+  correlations returned (reference tool): T with vR -0.887, R with vT -0.971, R with T 0.106; of the draws -0.887 -0.971 0.107
+  about zero in place of about the mean (reference tool), sigmas: 124.718 1188.394 134.622 1.100 0.158 0.066; the mean itself -88.483 -556.188 -117.048 0.468 0.130 0.002; the newest set's own draw 90.795 321.485 116.125 -0.242 -0.138 -0.023
+  the covariance about the mean, reference tool, m and m/s, rows R T N vR vT vN:
+     8.319659e+03  1.057534e+04  1.408552e+03  4.653571e+00 -8.266938e+00 -5.967803e-01
+     1.057534e+04  1.187776e+06  3.063539e+04 -9.982848e+02 -1.966625e+01  7.751544e-01
+     1.408552e+03  3.063539e+04  4.762968e+03 -9.698636e+00 -1.868164e+00  1.767234e+00
+     4.653571e+00 -9.982848e+02 -9.698636e+00  1.067141e+00  5.551505e-03 -1.058950e-02
+    -8.266938e+00 -1.966625e+01 -1.868164e+00  5.551505e-03  8.719073e-03 -2.949940e-04
+    -5.967803e-01  7.751544e-01  1.767234e+00 -1.058950e-02 -2.949940e-04  4.714008e-03
+navigation: 14 earlier sets over two weeks
+  the two SGP4s on the same text: states at the newest epoch differ by at most 1.00e-06 m, 1.46e-10 m/s
+  sigma put in (the population):          80.000 900.000 60.000 0.900 0.080 0.070
+  sigma of the 14 draws (what must return): 91.205 1089.571 67.522 1.033 0.093 0.068
+  the method, sgp4 package:               91.222 1096.038 64.262 1.034 0.093 0.068
+  the method, reference tool:             91.222 1096.038 64.262 1.034 0.093 0.068
+  the method against the draws, largest difference of a sigma over that sigma: sgp4 package 4.8e-02, reference tool 4.8e-02
+  the two SGP4s against each other, the same measure: 5.5e-10; largest difference of a correlation 2.8e-10
+  a set's difference from its own draw (the text's rounding and the axes), worst over the sets: 81.58 m, 0.01171 m/s
+  correlations returned (reference tool): T with vR -0.885, R with vT -0.970, R with T 0.115; of the draws -0.887 -0.971 0.107
+  about zero in place of about the mean (reference tool), sigmas: 124.799 1215.412 130.819 1.104 0.158 0.066; the mean itself -88.588 -601.445 -115.234 0.475 0.130 -0.005; the newest set's own draw 90.795 321.485 116.125 -0.242 -0.138 -0.023
+  the covariance about the mean, reference tool, m and m/s, rows R T N vR vT vN:
+     8.321414e+03  1.146474e+04  8.686084e+02  4.393109e+00 -8.266325e+00 -3.906147e-01
+     1.146474e+04  1.201299e+06  2.132552e+04 -1.003119e+03 -2.045514e+01  4.352505e+00
+     8.686084e+02  2.132552e+04  4.129655e+03 -2.892694e+00 -1.113114e+00  1.771355e+00
+     4.393109e+00 -1.003119e+03 -2.892694e+00  1.068505e+00  5.828058e-03 -1.328893e-02
+    -8.266325e+00 -2.045514e+01 -1.113114e+00  5.828058e-03  8.718682e-03 -5.562309e-04
+    -3.906147e-01  4.352505e+00  1.771355e+00 -1.328893e-02 -5.562309e-04  4.632295e-03
