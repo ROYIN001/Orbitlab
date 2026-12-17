@@ -610,6 +610,23 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   carry its own accuracy, so the page estimates it from published studies, from the kind of orbit
   and the set's age. **How far off it may be** draws the band widening with that age and names the
   studies. At the Engineer level each pass gives its timing uncertainty.
+- **Position uncertainty**, at the Engineer level, carries that uncertainty along the satellite's
+  orbit instead of estimating it from the set's age. Choose where the starting values come from:
+  **Typed values** (radial, along-track and cross-track sigmas in metres, and how fast the
+  along-track one grows in a day; the defaults are the app's estimate for a fresh set), or
+  **This object's own TLE history** when Sky holds four sets or more of it (read a file with
+  several of its sets), with the sets of the last 7, 14 or 30 days or every set. The history's
+  earlier sets are carried to the newest set's time with SGP4 and their spread becomes the
+  starting uncertainty; the panel says how many were used and why the others were not, and at
+  least 3 usable earlier sets are needed. Then choose the span (6 hours to 7 days), the gravity
+  field, the Sun, the Moon, drag and radiation, and press **Calculate uncertainty**. The plot draws
+  the three sigmas (1σ) with the orbit's curve counted in, the straight-line radial answer dashed,
+  and the table beside it gives the app's estimate at the same age. The region turns red where the
+  cloud is longer than a tenth of the orbit's radius: past it the figures are outside what was
+  checked. A history shows only how the earlier sets spread around the newest; it cannot see an
+  error they all share or a manoeuvre between them. A conjunction message and an orbit
+  determination result are listed as sources and are not available yet. A week with every force
+  takes some seconds. See [the checks](development/reports/3B-OE7-tool.md).
 - **Close approaches** screens every object loaded — the catalogue's groups and a file you read —
   against the satellite picked, for 24 hours, 3 or 7 days from the moment on screen: each pass
   nearer than the limit you choose, when, how near, and an estimated probability of collision

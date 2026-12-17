@@ -1,0 +1,8 @@
+## CHANGELOG
+
+- Orbit (S20 3B, OE-7) adds **Position uncertainty** to an object's card in Sky at the Engineer level. It starts from three typed position sigmas and an along-track growth per day, or from the object's own history of element sets when Sky holds four sets or more of it, carries that uncertainty along the object's orbit for 6 hours to 7 days under the forces chosen, and draws the radial, along-track and cross-track sigmas with the orbit's curve counted in, beside the straight-line figures and the app's estimate by orbit class. Thai, English and Russian. A new engine, `src/astro/tools/typed.ts`, completes typed figures to a first covariance that keeps the orbit's period on any bound orbit; the job runs in the shared tools worker with a limit of 180 s. The screen is the prototype the owner chose ("ใช้ตามต้นแบบ", 2026-12-17); the texts that differ from it were approved by the owner with the final pictures ("อนุมัติตามนี้").
+- Budgets: the tools worker's entry ceiling from 5 to 14 kB (measured 13.5 kB); the precache grows by 39.9 kB (12,416.6 to 12,456.5 kB). The ceilings are lifted ("Decided 2026-12-16, night").
+
+## PROGRESS
+
+| S20 3B, OE-7 Task 4: the tool in the app on typed figures and on the object's history | Merged, waiting for publish (PR #336) | One engine, the job in the tools worker, the panel in Sky; 64 reference cases, 13 of the panel's, a journey in three languages, and a gate of 120 covariances, 56 flights and 13 requests made before the code, all passing. The review found no defect in the engine or the job and two in the plot, fixed. The D-64 hash moves (the worker's imports); one Heavy and Fleet run on the owner's word before the merge. | [OE-7 tool checks](reports/3B-OE7-tool.md) |

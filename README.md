@@ -332,6 +332,9 @@ group — the Earth-imaging ones, say — pass over a place, how high, at what o
 whether in daylight; sun-synchronous imagers come over at their published local times (M02).
 **When it will come down** predicts a low object's re-entry with the agencies' ±20 % window; its
 case study, the four Long March 5B core stages, came down inside their windows (M03).
+At the Engineer level, **Position uncertainty** carries an object's position uncertainty along its
+orbit for up to a week, from sigmas you type or from the object's own history of element sets, and
+draws how the radial, along-track and cross-track sigmas grow ([the checks](docs/development/reports/3B-OE7-tool.md)).
 Phase 2.5 made this finer: the density is the full NRLMSISE-00 with the day's indices, the Earth
 is turned by UT1 and the pole (IERS), passes carry refraction and brightness, a conjunction data
 message can be read (held to NASA CARA's test cases) and a whole catalogue screened off the page's
