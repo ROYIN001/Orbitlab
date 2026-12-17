@@ -315,7 +315,26 @@ On main the dispersed flight is one of those the relief tips over: at T+40 s it 
 
 **(d) Already in the package's test commits:** KB5 (a) of `tests/kick-backstop.test.ts` is removed (trial 11 no longer reaches the hand-over); trial 11 is held by RC4 (a) of `tests/relief-ceiling.test.ts`.
 
-**Not known until the heavy and fleet run:** whether any other heavy or fleet file's expectation moves (the 42 fleet flights in wind, the flexible fleet, the delivered-orbit flights in wind, the explicit-guidance fleet, the lessons). A further moved pin goes back to the owner.
+**Not known when this table was signed:** whether any other heavy or fleet file's expectation moves. The heavy and fleet run found one, in the explicit-guidance fleet: §6.9.
+
+### 6.8 The runs on the re-recorded head
+
+| Run | Head | Result |
+|---|---|---|
+| CI [49916651988](https://github.com/ROYIN001/Orbitlab/actions/runs/49916651988) | `08f6733` | typecheck, build and budget, five browser shards and two of the three unit shards green; the four cases that were red by design are green. One case red in the third unit shard: `tests/rendezvous.test.ts`, the TORU hand-docking case, out of time (5.6 s against vitest's 5 s; 3.8 s on the run before the package's code) on a shard that ran in 1,297 s. The ascent's load relief cannot reach a docking flown by hand. The case of `tests/ascent.test.ts` that ran out of time on the run before passed |
+| Heavy and fleet [49916659794](https://github.com/ROYIN001/Orbitlab/actions/runs/49916659794) | `08f6733` | the six fleet files green (the 123 cases in calm air, the 42 reference flights in the crosswind and the shear, the dedicated missions); 33 of the 34 heavy files green; one case red, §6.9 |
+
+The five Monte Carlo sets as that run printed them are the "with the rule" column of §6.7 (b), figure for figure.
+
+Measured here, the rule adds 70 ms to 330 ms to a six-DOF ascent, once, in its first 20 s of flight (Falcon 9 70 ms, Soyuz-2.1b 270 to 310 ms, Saturn V 100 to 330 ms): the scan of up to 90 angles a step while the relief is evaluated below Mach 0.3. It does not account for a unit shard running 30 % or 90 % longer.
+
+### 6.9 One more pin, found by the heavy run and signed
+
+`tests/heavy/explicit-fleet-1.test.ts`, "falconheavy/leo/25 misses its target on IGM after the alignment timeout". W-L had recorded that flight as a named miss (`tests/heavy/explicit-matrix.ts`, `knownMiss`): in orbit, no `evt.targetOrbit`, its last events a burn alignment timeout and `evt.offTargetOrbit`. With the rule the acceptance check reports nothing: in orbit on its target, guidance engaged at T+163 s, 3,102 m/s left. The pin of the miss therefore failed, as it was written to.
+
+The owner signed it on 2026-12-17 ([DECISIONS](../../DECISIONS.md), "The relief ceiling: one more moved pin …"): the named miss is taken out and the case is held to the acceptance check like the file's other 13. Flown here after the change: the PEG and IGM cases of Falcon Heavy both pass. The same answer authorized one more run of the heavy suite, and a second answer extended two time limits (`tests/rendezvous.test.ts`, the TORU case, to 30 s; `tests/ascent.test.ts`, the Electron case, to 60 s).
+
+Main was merged in before that run (#328 to #331: records, plans, a pre-check and one tool of the Orbit side); the D-64 hash did not change with it.
 
 ## Not checked
 

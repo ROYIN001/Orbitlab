@@ -5097,6 +5097,13 @@ The original acceptance check returns the single failure `no evt.targetOrbit`.
 The test now requires this exact failure and event sequence. The paired PEG
 case still meets the original test. No guidance settings or limits changed.
 
+Since 2026-12-17 all 14 meet the original fleet test again. With the load relief's limit the
+trim torque's alone below Mach 0.3 (`docs/development/reports/kick-recovery-cause.md`, §6.9)
+the Falcon Heavy `leo/25` IGM case reaches its target
+([heavy run 49916659794](https://github.com/ROYIN001/Orbitlab/actions/runs/49916659794): guidance
+engaged at T+163 s, 3,102 m/s left), and the named miss was taken out of the test on the owner's
+signature.
+
 ### Dispersed flights (G05)
 
 The [W-L navigation set](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356/job/151020520308)
