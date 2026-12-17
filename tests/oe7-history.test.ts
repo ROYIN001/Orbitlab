@@ -19,6 +19,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import orekitFixture from './fixtures/astro/tools/history/orekit-history.json';
+import verText from './fixtures/sgp4/SGP4-VER.TLE?raw';
 import { historyOf, type History, type HistoryOptions, type LeftOut } from '../src/orbit/oe-history';
 import { scatterOf, type Scatter } from '../src/astro/tools/history';
 import { parseTle, type ElementSet } from '../src/orbit/tle';
@@ -619,5 +620,191 @@ describe('historyOf, from the text', () => {
       expect(r.ages.length, `placed at ${at}`).toBe(15);
       expect(Math.abs(r.ages[10] - b.ages[9]), `placed at ${at}`).toBeLessThanOrEqual(1e-10);
     }
+  });
+});
+
+describe('historyOf, from the text: which set counts, and what is judged first', () => {
+  /** The days from set a to set b, from the two parts of both epochs. */
+  const daysFrom = (a: ElementSet, b: ElementSet): number => (b.jdEpoch - a.jdEpoch) + (b.jdEpochFrac - a.jdEpochFrac);
+  /** The station sets with a newest that SGP4 refuses. */
+  const broken = (): ElementSet[] => { const sets = station(); return [...sets.slice(0, 14), { ...sets[14], ecco: 1.2 }]; };
+
+  it('from the text: an earlier set that decays on the way (an error of SGP4 other than 1, with a finite state) is left as \'sgp4\'', () => {
+    const sets = station();
+    const b = historyOf(sets);
+    // ten days older and with a drag term that brings it down before the newest epoch
+    const decayed = { ...sets[9], jdEpoch: sets[9].jdEpoch - 10, bstar: 0.05 };
+    const r = [0, 0, 0], v = [0, 0, 0];
+    const error = sgp4(satrecFrom(decayed), daysFrom(decayed, sets[14]) * 1440, r, v);
+    expect(error).not.toBe(0);
+    expect(error).not.toBe(1);
+    expect([...r, ...v].every((x) => Number.isFinite(x))).toBe(true);
+    for (const at of [0, 7, 15]) {
+      const w = withOne(sets, decayed, at);
+      expectAsWithout(historyOf(w.sets), b, w.moved, at, 'sgp4', `placed at ${at}`);
+    }
+  });
+
+  it('from the text: the set number decides the newest itself: of two sets at the latest epoch the larger number counts, though it is first', () => {
+    const sets = station();
+    const b = historyOf(sets);
+    const higher = { ...sets[14], elnum: sets[14].elnum + 1, mo: sets[14].mo + 1e-3 };
+    const r = historyOf([higher, ...sets]);
+    expect(r.newest).toBe(0);
+    expect(r.left).toEqual([{ index: 15, why: 'epoch' }]);
+    expect(r.used).toEqual(range(1, 15));
+    expect(unlike(r.ages, b.ages)).toBe(0);
+    expect(unlike(numbersOf(r.state as State), numbersOf(historyOf([higher]).state as State))).toBe(0);
+    expect(unlike(numbersOf(r.state as State), numbersOf(b.state as State))).toBeGreaterThan(0);
+    expect(r.scatter.count).toBe(14);
+  });
+
+  it('from the text: a set that loses a tie is left as \'epoch\', though it is outside the window too, or SGP4 would refuse it', () => {
+    const sets = station();
+    const week = STATION.week.indices;
+    // outside a window of 7 days: a copy of the third set, which loses by its place and by its number
+    for (const [name, copy, at] of [['the same number, first', { ...sets[2], mo: sets[2].mo + 1e-3 }, 0],
+      ['a smaller number, last', { ...sets[2], mo: sets[2].mo + 1e-3, elnum: sets[2].elnum - 1 }, 15]] as [string, ElementSet, number][]) {
+      const w = withOne(sets, copy, at);
+      const r = historyOf(w.sets, { windowDays: 7 });
+      expect(r.used, name).toEqual(week.map(w.moved));
+      const expected = [{ index: at, why: 'epoch' }, ...range(0, 14).filter((k) => !week.includes(k)).map((k) => ({ index: w.moved(k), why: 'window' }))];
+      expect(r.left, name).toEqual(expected.sort((p, q) => p.index - q.index));
+    }
+    // refused by SGP4 if it were carried: a copy of the tenth set with an eccentricity of 1.2
+    const b = historyOf(sets);
+    for (const [name, copy, at] of [['the same number, first', { ...sets[9], ecco: 1.2 }, 0],
+      ['a number that is not finite, last', { ...sets[9], ecco: 1.2, elnum: NaN }, 15]] as [string, ElementSet, number][]) {
+      const w = withOne(sets, copy, at);
+      expectAsWithout(historyOf(w.sets), b, w.moved, at, 'epoch', `refused by SGP4, ${name}`);
+    }
+  });
+
+  it('from the text: which set counts is settled before SGP4: a sound set is lost to a copy of its epoch that SGP4 refuses, and a newest whose twin is refused is a refusal', () => {
+    const sets = station();
+    const b = historyOf(sets);
+    const winner = { ...sets[9], elnum: sets[9].elnum + 1, ecco: 1.2 };
+    for (const at of [0, 15]) {
+      const w = withOne(sets, winner, at);
+      const r = historyOf(w.sets);
+      expect(r.newest, `placed at ${at}`).toBe(w.moved(14));
+      expect(r.left, `placed at ${at}`).toEqual([{ index: w.moved(9), why: 'epoch' as LeftOut }, { index: at, why: 'sgp4' as LeftOut }].sort((p, q) => p.index - q.index));
+      expect(r.used, `placed at ${at}`).toEqual(range(0, 14).filter((k) => k !== 9).map(w.moved));
+      expect(unlike(r.ages, b.ages.filter((_, k) => k !== 9)), `placed at ${at}`).toBe(0);
+      expect(r.scatter.count, `placed at ${at}`).toBe(13);
+      expect(unlike(numbersOf(r.state as State), numbersOf(b.state as State)), `placed at ${at}`).toBe(0);
+    }
+    const twin = { ...sets[14], elnum: sets[14].elnum + 1, ecco: 1.2 };
+    for (const at of [0, 15]) expectRefusal(historyOf(withOne(sets, twin, at).sets), at, `the newest's twin placed at ${at}`);
+  });
+
+  it('from the text: the window is judged before the sets, and in a refusal nothing is listed', () => {
+    const sets = station();
+    // a newest that SGP4 refuses: its index with a good window, -1 with a bad one
+    for (const windowDays of [NaN, 0, -0, -1, -Infinity]) expectRefusal(historyOf(broken(), { windowDays }), -1, `a window of ${windowDays}, a newest refused`);
+    for (const windowDays of [7, Infinity]) expectRefusal(historyOf(broken(), { windowDays }), 14, `a window of ${windowDays}, a newest refused`);
+    // with another object's set and a set without an epoch in the array: still nothing left
+    const other = { ...sets[3], satnum: sets[3].satnum + 1 };
+    const noEpoch = { ...sets[5], jdEpochFrac: NaN };
+    expectRefusal(historyOf([other, noEpoch, ...broken()]), 16, 'a newest refused, among other sets');
+    expectRefusal(historyOf([other, noEpoch, ...broken()], { windowDays: 7 }), 16, 'a newest refused, among other sets, a window of 7');
+    expectRefusal(historyOf([other, noEpoch, ...sets], { windowDays: 0 }), -1, 'a window of 0, among other sets');
+    expectRefusal(historyOf([other, noEpoch, ...sets], { windowDays: NaN }), -1, 'a window of NaN, among other sets');
+  });
+
+  it('from the text: no set with an epoch: a refusal with newest -1, whatever the array holds', () => {
+    const sets = station();
+    const without = sets.map((s, k) => ({ ...s, ...(k % 3 === 0 ? { jdEpoch: NaN } : k % 3 === 1 ? { jdEpochFrac: Infinity } : { jdEpoch: -Infinity, jdEpochFrac: NaN }) }));
+    expectRefusal(historyOf(without), -1, 'fifteen sets without an epoch');
+    expectRefusal(historyOf([without[4]]), -1, 'one set without an epoch');
+    expectRefusal(historyOf([{ ...without[3], satnum: sets[3].satnum + 1 }, ...without]), -1, 'another object\'s set without an epoch first');
+    expectRefusal(historyOf(without, { windowDays: 7 }), -1, 'a window of 7');
+    // and one set with an epoch among them is the newest, alone: the others have no epoch
+    const r = historyOf([...without, sets[6]]);
+    expect(r.newest).toBe(15);
+    expect(r.state).not.toBeNull();
+    expect(r.used).toEqual([]);
+    expect(r.left).toEqual(range(0, 15).map((index) => ({ index, why: 'epoch' })));
+    expectNoScatter(r.scatter, 'one set with an epoch');
+  });
+
+  it('from the text: a newest whose catalogue number is NaN is its own object, alone; of two such at the latest epoch the last is the newest', () => {
+    const sets = station();
+    const nameless = { ...sets[14], satnum: NaN, jdEpoch: sets[14].jdEpoch + 1 };
+    for (const at of [0, 15]) {
+      const w = withOne(sets, nameless, at);
+      const r = historyOf(w.sets);
+      expect(r.newest, `placed at ${at}`).toBe(at);
+      expect(r.state, `placed at ${at}`).not.toBeNull();
+      expect(r.used, `placed at ${at}`).toEqual([]);
+      expect(r.left, `placed at ${at}`).toEqual(range(0, 15).map((k) => ({ index: w.moved(k), why: 'object' })));
+      expectNoScatter(r.scatter, `placed at ${at}`);
+    }
+    // two at one epoch: each is another object to the other, so no set number chooses between them
+    const second = { ...nameless, elnum: nameless.elnum + 5, mo: nameless.mo + 1e-3 };
+    for (const [name, pair] of [['the larger set number first', [second, nameless]], ['the larger set number last', [nameless, second]]] as [string, ElementSet[]][]) {
+      const r = historyOf([...sets, ...pair]);
+      expect(r.newest, name).toBe(16);
+      expect(r.used, name).toEqual([]);
+      expect(r.left, name).toEqual(range(0, 16).map((index) => ({ index, why: 'object' })));
+      expect(unlike(numbersOf(r.state as State), numbersOf(historyOf([pair[1]]).state as State)), name).toBe(0);
+      expectNoScatter(r.scatter, name);
+    }
+  });
+
+  it('from the text: a set whose days to the newest are exactly 0 is left as \'epoch\', though another epoch lies between them in the order', () => {
+    const sets = station();
+    const base = { ...sets[14], jdEpoch: sets[14].jdEpoch + 1 };
+    // p is the same epoch as q and as r by the two-part difference, and q is one step of a double before r
+    const p = { ...base, jdEpoch: base.jdEpoch - 1, jdEpochFrac: 1.5, elnum: 100 };
+    const q = { ...base, jdEpochFrac: 0.5 - 2 ** -54, elnum: 1, mo: base.mo + 1e-3 };
+    const r = { ...base, jdEpochFrac: 0.5, elnum: 2 };
+    expect(q.jdEpochFrac).toBeLessThan(0.5);
+    expect(daysFrom(q, p)).toBe(0);
+    expect(daysFrom(r, p)).toBe(0);
+    expect(daysFrom(q, r)).toBeGreaterThan(0);
+    const h = historyOf([q, r, p]);
+    expect(h.newest).toBe(2);
+    expect(h.left).toEqual([{ index: 0, why: 'epoch' }, { index: 1, why: 'epoch' }]);
+    expect(h.used).toEqual([]);
+    expect(h.ages).toEqual([]);
+    expect(unlike(numbersOf(h.state as State), numbersOf(historyOf([p]).state as State))).toBe(0);
+    expectNoScatter(h.scatter, 'q, r, p');
+  });
+
+  it('from the text: days to the newest beyond 36,525 either way are \'window\' without the propagator: a resonant set 1e8 days after the newest', () => {
+    const lines = verText.split(/\r?\n/);
+    const at = lines.findIndex((l) => l.includes('MOLNIYA 2-14'));
+    expect(at).toBeGreaterThanOrEqual(0);
+    const read = parseTle(lines[at + 1], lines[at + 2].slice(0, 69));
+    expect(read.problems).toEqual([]);
+    const m = read.elements as ElementSet;
+    const far = 1e8;
+    // the third has the epoch of every other set by the two-part difference, so the scan for the latest ends on the last
+    const sets = [
+      { ...m, jdEpoch: m.jdEpoch + far, elnum: 0 },
+      { ...m, jdEpoch: m.jdEpoch + far + 1, elnum: 1 },
+      { ...m, jdEpoch: 1e308, jdEpochFrac: -1e308, elnum: 2 },
+      { ...m, elnum: 9 },
+    ];
+    expect(daysFrom(sets[0], sets[3])).toBe(-far);
+    expect(daysFrom(sets[2], sets[3])).toBe(0);
+    const start = performance.now();
+    const h = historyOf(sets);
+    const took = performance.now() - start;
+    expect(h.newest).toBe(3);
+    expect(h.state).not.toBeNull();
+    expect(h.used).toEqual([]);
+    expect(h.left.map((l) => l.index)).toEqual([0, 1, 2]);
+    expect(h.left[0].why).toBe('window');
+    // the second is as far from the newest; the text does not say whether the third stands between them in the order
+    expect(['window', 'epoch']).toContain(h.left[1].why);
+    expect(h.left[2].why).toBe('epoch');
+    expectNoScatter(h.scatter, 'four sets');
+    expect(took, 'milliseconds').toBeLessThan(2000);
+    // and a set 1e8 days before the newest, as any window has it
+    const old = historyOf([{ ...m, jdEpoch: m.jdEpoch - far, elnum: 0 }, sets[3]]);
+    expect(old.newest).toBe(1);
+    expect(old.left).toEqual([{ index: 0, why: 'window' }]);
   });
 });

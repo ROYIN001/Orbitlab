@@ -24,7 +24,7 @@ import { describe, expect, it } from 'vitest';
 import exactFixture from './fixtures/astro/tools/history/exact-history.json';
 import orekitFixture from './fixtures/astro/tools/history/orekit-history.json';
 import { scatterOf, type Scatter } from '../src/astro/tools/history';
-import type { State } from '../src/astro/base/frames';
+import { rswBasis, type State } from '../src/astro/base/frames';
 
 interface Figures { mean: number[]; covariance: (number | null)[]; sigmas: (number | null)[]; aboutZero: number[]; zeroSigmas: number[]; size: number }
 interface ExactCase extends Figures { orbit: string; count: number; ratio: number; newest: number[]; carried: number[][]; differences?: number[][] }
@@ -376,6 +376,41 @@ describe('scatterOf at its edges', () => {
       expectNaNResult(scatterOf(one(), withComponent(newest(), k, x)), 1, `one carried state, the newest's component ${k} = ${x}`);
       expectNaNResult(scatterOf([], withComponent(newest(), k, x)), 0, `no carried state, the newest's component ${k} = ${x}`);
     }
+    // and the refusal after the arithmetic: one finite state 1e200 m away, whose products overflow
+    for (let k = 0; k < 3; k++) expectNaNResult(scatterOf([withComponent(one()[0], k, 1e200)], newest()), 1, `one carried state, component ${k} = 1e200`);
+  });
+
+  it('from the text: a covariance that overflows where the differences do not, and a size that overflows alone, give the NaN result', () => {
+    // axes that are the frame's: r along x, v along y
+    const centre = stateOf([7e6, 0, 0, 0, 7.5e3, 0]);
+    // two states 1.3e154 m either side along the track: the squares are finite, their sum over n - 1 is not
+    const far = 1.3e154;
+    expect(Number.isFinite(far * far)).toBe(true);
+    expect(Number.isFinite(far * far + far * far)).toBe(false);
+    expect(everyNumber(scatterOf([stateOf([7e6, 0.25, 0, 0, 7.5e3, 0]), stateOf([7e6, -0.25, 0, 0, 7.5e3, 0])], centre)).every((x) => Number.isFinite(x))).toBe(true);
+    expectNaNResult(scatterOf([stateOf([7e6, far, 0, 0, 7.5e3, 0]), stateOf([7e6, -far, 0, 0, 7.5e3, 0])], centre), 2, 'two states 1.3e154 m either side');
+    // a newest state 1e-160 m from the centre, with its axes, and differences of 1e152 m: every sum is finite, the size is not
+    const low = stateOf([1e-160, 0, 0, 0, 7.5e3, 0]);
+    const b = rswBasis(low);
+    expect([b.r.x, b.r.y, b.r.z, b.s.x, b.s.y, b.s.z, b.w.x, b.w.y, b.w.z]).toEqual([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    const wide = [[1e152, 0, 0, 1, 7.5e3, 0], [0, 1e152, 0, 0, 7.5e3 + 2, 0], [0, 0, -1e152, 0, 7.5e3, 3]];
+    expect(Number.isFinite(3 * 1e152 * 1e152)).toBe(true);
+    expect(Number.isFinite(1e152 / 1e-160)).toBe(false);
+    expectNaNResult(scatterOf(wide.map(stateOf), low), 3, 'a size that overflows alone');
+    // the same differences about a newest state with a radius: a result
+    const high = stateOf([1, 0, 0, 0, 7.5e3, 0]);
+    expect(everyNumber(scatterOf(wide.map(stateOf), high)).every((x) => Number.isFinite(x))).toBe(true);
+  });
+
+  it('from the text: size where every difference is under a metre: 0.5 m over 7e6 m', () => {
+    // axes that are the frame's, and differences that are exact in doubles
+    const centre = stateOf([7e6, 0, 0, 0, 7.5e3, 0]);
+    const near = [[7e6 + 0.5, 0, 0, 0, 7.5e3, 0], [7e6, 0.25, 0, 0.5, 7.5e3, 0], [7e6 + 0.125, 0, -0.375, 0, 7.5e3 - 0.25, 0.125]];
+    const r = scatterOf(near.map(stateOf), centre);
+    expectShape(r, 3, 'under a metre');
+    expect(r.differences).toEqual([[0.5, 0, 0, 0, 0, 0], [0, 0.25, 0, 0.5, 0, 0], [0.125, 0, -0.375, 0, -0.25, 0.125]]);
+    expect(relative(r.size, 0.5 / 7e6)).toBeLessThanOrEqual(H1.size);
+    expect(r.mean.map((x, i) => Math.abs(x - [0.625, 0.25, -0.375, 0.5, -0.25, 0.125][i] / 3)).every((x) => x <= 1e-15)).toBe(true);
   });
 
   it('from the text: finite states whose sums overflow, about a newest state that has its axes, give the NaN result', () => {
