@@ -1,0 +1,32 @@
+<DIR>/mod6.mjs  chunk │ size: 59.96 kB
+
+√ rolldown v1.2.8 Finished in 56.01 ms
+A ratio 1 sigmas (1e-11)                     3.38e-14   gate-7 ratio 1 count 2 seed 1
+A ratio 1 zeroSigmas (1e-12)                 1.02e-14   gate-5 ratio 1 count 4 seed 0
+A ratio 1 mean over its sigma (5e-11)        1.31e-13   gate-5 ratio 1 count 2 seed 1
+A ratio 1 covariance block (1e-11)           7.37e-15   gate-8 ratio 1 count 2 seed 1
+A ratio 1 aboutZero block (1e-13)            1.39e-15   gate-8 ratio 1 count 2 seed 1
+A ratio 1 size (1e-13)                       4.44e-16   gate-4 ratio 1 count 7 seed 0
+A differences (1e-13)                        5.23e-16   gate-8 ratio 30 count 3 seed 0
+A ratio 30, 100 sigmas (1e-11)               7.07e-13   gate-8 ratio 100 count 3 seed 1
+A ratio 30, 100 zeroSigmas (1e-12)           8.76e-14   gate-4 ratio 30 count 100 seed 1
+A ratio 30, 100 mean over its sigma (5e-11)  2.35e-12   gate-5 ratio 100 count 3 seed 1
+A ratio 30, 100 covariance block (1e-11)     1.39e-13   gate-2 ratio 30 count 3 seed 0
+A ratio 30, 100 aboutZero block (1e-13)      9.04e-16   gate-8 ratio 100 count 100 seed 0
+A ratio 30, 100 size (1e-13)                 5.55e-16   gate-6 ratio 100 count 20 seed 0
+B state, m (1e-4)                            3.35e-10   COSMOS 1024 DEB B all
+B state, m/s (1e-7)                          9.09e-13   MOLNIYA 2-14 B all
+B ages, d (1e-10)                            2.31e-14   DELTA 1 DEB B all
+B all sigmas (5e-8)                          9.62e-9   MOLNIYA 2-14 B all
+B all zeroSigmas (5e-8)                      1.82e-8   MOLNIYA 2-14 B all
+B all mean over its sigma (1e-7)             4.87e-8   MOLNIYA 2-14 B all
+B all covariance block (1e-7)                2.60e-9   DELTA 1 DEB B all
+B all aboutZero block (1e-7)                 1.18e-8   DELTA 1 DEB B all
+B all size (1e-7)                            2.63e-9   COSMOS 1024 DEB B all
+B window sigmas (5e-8)                       1.18e-8   MOLNIYA 2-14 B window
+B window zeroSigmas (5e-8)                   8.61e-9   DELTA 1 DEB B window
+B window mean over its sigma (1e-7)          3.93e-8   MOLNIYA 2-14 B window
+B window covariance block (1e-7)             3.35e-9   DELTA 1 DEB B window
+B window aboutZero block (1e-7)              1.72e-8   DELTA 1 DEB B window
+B window size (1e-7)                         7.42e-9   DELTA 1 DEB B window
+scatter cases 256, histories 4; sigmas not held because chance made them under 1e-3 of their half: 17; failures: 0

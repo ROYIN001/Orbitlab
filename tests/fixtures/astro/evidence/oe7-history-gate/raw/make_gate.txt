@@ -1,0 +1,8 @@
+scatter cases: 256
+DELTA 1 DEB: 9 earlier sets over 10.0 d, method 'n'; sigmas about the mean over the draws' own: 0.999 0.999 0.979 1.000 0.999 1.012; in the window of 4.0 d: 2 sets
+MOLNIYA 2-14: 6 earlier sets over 20.0 d, method 'd'; sigmas about the mean over the draws' own: 1.181 0.995 0.993 1.000 0.983 0.989; in the window of 9.0 d: 3 sets
+ITALSAT 2: 20 earlier sets over 30.0 d, method 'd'; sigmas about the mean over the draws' own: 0.997 0.990 0.999 0.999 1.000 1.003; in the window of 12.0 d: 6 sets
+SL-12 DEB: not made (AssertionError: 6)
+COSMOS 1024 DEB: 12 earlier sets over 14.0 d, method 'd'; sigmas about the mean over the draws' own: 1.004 1.005 0.944 1.000 1.000 1.004; in the window of 6.0 d: 7 sets
+AMC-4: not made (RuntimeError: no convergence)
+written: e6-gate.json, 2186195 bytes
