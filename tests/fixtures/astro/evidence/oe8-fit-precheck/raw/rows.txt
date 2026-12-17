@@ -1,0 +1,30 @@
+Meyer, 30 steps: points, steps 30, evaluations 46, partials 16, size 2.46e+02, cost 60868.78869, condition 2.118e+03, x 0.0532745 4447.14 282.073
+   cost at the start 1693607809.4361453
+Bard from 10: stalled, steps 25, evaluations 34, partials 9, size inf, cost 17.42869333, condition inf, x 0.840667 -4.12173e+92 4.12172e+92
+Bard, tolerance 0.01: converged, steps 4, evaluations 8, partials 4, size 5.05e-04, cost 0.008214877352, condition 3.785e+01, x 0.0824118 1.13308 2.34365
+   from the default answer: 4.0e-06 sigma
+Bard, tolerance 0.0001: converged, steps 5, evaluations 9, partials 5, size 3.97e-06, cost 0.008214877307, condition 3.775e+01, x 0.0824106 1.13304 2.34369
+   from the default answer: 4.7e-08 sigma
+Bard, tolerance 1e-06: converged, steps 6, evaluations 10, partials 6, size 4.71e-08, cost 0.008214877307, condition 3.775e+01, x 0.0824106 1.13304 2.3437
+   from the default answer: 0.0e+00 sigma
+Bard, tolerance 1e-09: converged, steps 7, evaluations 11, partials 7, size 5.94e-10, cost 0.008214877307, condition 3.775e+01, x 0.0824106 1.13304 2.3437
+   from the default answer: 0.0e+00 sigma
+Bard, tolerance 1e-12: converged, steps 9, evaluations 13, partials 9, size 9.45e-14, cost 0.008214877307, condition 3.775e+01, x 0.0824106 1.13304 2.3437
+   from the default answer: 6.0e-10 sigma
+Bard, 1 step: points, steps 1, evaluations 3, partials 2, size 1.93e+00, cost 1.264699326, condition 4.790e+01, x 0.0826475 1.18349 1.66615
+Bard, 3 steps: points, steps 3, evaluations 7, partials 4, size 1.24e-02, cost 0.008243864595, condition 3.785e+01, x 0.0824331 1.13517 2.33792
+Powell singular: converged, steps 13, evaluations 21, partials 13, size 2.84e-07, cost 3.574918139e-14, condition 4.781e+03, x 0.000290644 -2.90644e-05 4.6503e-05 4.6503e-05
+Powell singular, 1e-12: converged, steps 23, evaluations 31, partials 23, size 2.71e-13, cost 3.251369107e-26, condition 4.896e+06, x 2.83832e-07 -2.83832e-08 4.54131e-08 4.54131e-08
+Rosenbrock, 120 steps: converged, steps 44, evaluations 67, partials 24, size 9.04e-10, cost 0, condition 4.002e+01, x 1 1
+Osborne 1, 120 steps: converged, steps 54, evaluations 81, partials 30, size 1.12e-08, cost 5.464894697e-05, condition 8.534e+02, x 0.37541 1.93585 -1.46469 0.0128675 0.0221227
+Kowalik and Osborne, 120 steps: converged, steps 21, evaluations 26, partials 18, size 9.25e-07, cost 0.0003075056041, condition 3.263e+01, x 0.192806 0.191293 0.123058 0.136067
+Helical valley, 120 steps: converged, steps 11, evaluations 19, partials 9, size 1.88e-08, cost 5.5959751e-33, condition 2.005e+01, x 1 -4.70021e-18 1.54767e-24
+Brown, badly scaled, 120 steps: converged, steps 17, evaluations 26, partials 10, size 6.22e-15, cost 0, condition 1.000e+00, x 1e+06 2e-06
+nothing at the second call: converged, steps 9, evaluations 17, partials 8, size 2.48e-07, cost 8.949981577, condition 1.023e+03, x -1.92381e+06 -296458 496579 1.08458e+06 591624 -649897
+   asked [True, False, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False] from the plain answer 2.5e-07 sigma
+nothing at the third call (partials at an accepted point): model, steps 1, evaluations 3, partials 2, size 9.95e+03, cost 4.306625981e+11, condition 1.023e+03, x 0 0 0 0 0 0
+   asked [True, False, True]
+5 rows for 6: few, steps 0, evaluations 1, partials 1, size nan, cost nan, condition nan, x nan nan nan nan nan nan
+6 rows for 6: converged, steps 2, evaluations 4, partials 2, size 6.79e-11, cost 4.499862532e-21, condition 4.956e+03, x -1.92715e+06 -1.63101e+06 1.25695e+06 1.08417e+06 715699 -682287
+a zero column: stalled, steps 23, evaluations 28, partials 5, size inf, cost 98908259.21, condition inf, x -3.60933e+06 4.0163e+09 -2.204e+09 0 -7.2807e+07 4.71149e+07
+two equal columns: stalled, steps 21, evaluations 25, partials 4, size inf, cost 98908259.21, condition inf, x -3.60933e+06 4.0163e+09 -1.102e+09 -1.102e+09 -7.2807e+07 4.71149e+07

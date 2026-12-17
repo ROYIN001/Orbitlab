@@ -1,0 +1,126 @@
+## P1 station fixes 6 h: m = 219
+   50 digits: cost 217.627, condition 1.113e+02, position sigma 3.278 m, truth off 1.43 sigma, Gauss-Newton sizes 1.4e+00 1.3e-06 1.3e-11 5.0e-18
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 2.0e-09 | x 1.3e-09 sigma, sigmas 1.1e-15, covariance 2.9e-15, condition 3.8e-16 | sizes 8e+02 4e+00 5e-06 2e-09
+   exact       far : converged  points  4 evaluations  8 partials  4 last size 7.8e-07 | x 2.0e-09 sigma, sigmas 1.2e-13, covariance 2.5e-13, condition 5.0e-14 | sizes 5e+03 4e+02 5e-02 8e-07
+   exact       wild: converged  points  9 evaluations 16 partials  8 last size 7.3e-10 | x 2.5e-09 sigma, sigmas 3.7e-15, covariance 7.5e-15, condition 3.9e-16 | sizes 1e+05 1e+05 1e+05(λ1e-03) 6e+04(λ1e-04) 9e+03(λ1e-05) 2e+02(λ1e-06) 5e-01(λ1e-07) 1e-04(λ1e-08) 7e-10
+   differences near: converged  points  4 evaluations  7 partials  4 last size 3.7e-08 | x 1.1e-08 sigma, sigmas 1.2e-09, covariance 4.0e-09, condition 1.0e-09 | sizes 7e+02 1e+01 4e-05 4e-08
+   differences far : converged  points  4 evaluations  8 partials  4 last size 3.2e-07 | x 3.1e-07 sigma, sigmas 4.6e-09, covariance 9.2e-09, condition 7.4e-10 | sizes 7e+03 3e+02 2e-02 3e-07
+   differences wild: converged  points  6 evaluations 11 partials  6 last size 1.1e-07 | x 2.6e-08 sigma, sigmas 4.5e-09, covariance 9.0e-09, condition 2.8e-09 | sizes 7e+04 3e+04 6e+02 1e-01 1e-06 1e-07
+   16 s
+## P1z the same, no noise: m = 219
+   50 digits: cost 7.62902e-20, condition 1.113e+02, position sigma 3.278 m, truth off 1.82e-11 sigma, Gauss-Newton sizes 1.8e-11 3.5e-28
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 2.5e-09 | x 1.9e-09 sigma, sigmas 1.0e-15, covariance 5.8e-15, condition 7.9e-16 | sizes 7e+02 3e+00 3e-06 3e-09
+   exact       far : converged  points  4 evaluations  8 partials  4 last size 2.0e-09 | x 1.4e-09 sigma, sigmas 1.0e-15, covariance 2.1e-15, condition 3.6e-16 | sizes 4e+03 1e+02 7e-03 2e-09
+   exact       wild: converged  points 15 evaluations 25 partials 11 last size 2.2e-09 | x 2.8e-09 sigma, sigmas 1.3e-15, covariance 4.5e-15, condition 5.3e-16 | sizes 2e+05 2e+05 2e+05(λ1e-03) 1e+05(λ1e-04) 1e+05(λ1e-03) 9e+04(λ1e-04) 9e+04(λ1e-03) 6e+04(λ1e-04) 6e+04(λ1e-03) 4e+04(λ1e-04) 7e+03(λ1e-05) 2e+02(λ1e-06) 4e-01(λ1e-07) 8e-05(λ1e-08)
+   differences near: converged  points  4 evaluations  7 partials  4 last size 9.8e-10 | x 1.3e-09 sigma, sigmas 4.2e-09, covariance 8.4e-09, condition 1.7e-09 | sizes 6e+02 2e+00 2e-06 1e-09
+   differences far : converged  points  5 evaluations  9 partials  5 last size 1.2e-09 | x 1.6e-09 sigma, sigmas 4.8e-09, covariance 9.6e-09, condition 5.8e-10 | sizes 8e+03 2e+03 2e+00 1e-04 1e-09
+   differences wild: converged  points  5 evaluations 10 partials  5 last size 1.8e-09 | x 1.3e-09 sigma, sigmas 1.9e-09, covariance 8.4e-09, condition 4.3e-11 | sizes 4e+04 6e+03 4e+01 3e-03 2e-09
+   20 s
+## P2 transfer fixes 24 h: m = 219
+   50 digits: cost 265.6, condition 2.596e+03, position sigma 5.413 m, truth off 2.48 sigma, Gauss-Newton sizes 2.5e+00 1.9e-06 7.5e-11 3.7e-17
+   exact       near: converged  points  4 evaluations  8 partials  4 last size 2.4e-07 | x 1.0e-08 sigma, sigmas 4.7e-13, covariance 9.4e-13, condition 3.3e-13 | sizes 6e+02 7e+01 4e-03 2e-07
+   exact       far : converged  points 11 evaluations 21 partials 10 last size 2.3e-09 | x 3.2e-09 sigma, sigmas 6.1e-14, covariance 1.2e-13, condition 5.6e-14 | sizes 8e+03 3e+03 3e+03(λ1e-03) 3e+03(λ1e-04) 3e+03(λ1e-05) 3e+03(λ1e-06) 1e+03(λ1e-07) 1e+02(λ1e-08) 1e+00(λ1e-09) 2e-03 2e-09
+   exact       wild: converged  points 10 evaluations 19 partials  9 last size 4.6e-09 | x 2.0e-09 sigma, sigmas 1.1e-13, covariance 2.2e-13, condition 1.1e-13 | sizes 1e+06 1e+06(λ1e-03) 6e+05(λ1e-04) 1e+05(λ1e-05) 9e+04(λ1e-06) 2e+03(λ1e-07) 4e+02(λ1e-08) 4e+00(λ1e-09) 4e-03 5e-09
+   differences near: converged  points  4 evaluations  7 partials  4 last size 5.9e-07 | x 4.0e-05 sigma, sigmas 3.8e-06, covariance 7.6e-06, condition 3.7e-06 | sizes 5e+02 3e+01 7e-04 6e-07
+   differences far : converged  points  5 evaluations 10 partials  5 last size 5.3e-07 | x 3.9e-05 sigma, sigmas 3.8e-06, covariance 7.6e-06, condition 3.7e-06 | sizes 5e+03 8e+03 3e+01 2e-01 5e-07
+   differences wild: converged  points 11 evaluations 20 partials 10 last size 9.2e-07 | x 4.0e-05 sigma, sigmas 3.8e-06, covariance 7.6e-06, condition 3.7e-06 | sizes 2e+06 2e+06(λ1e-03) 9e+05(λ1e-04) 3e+05(λ1e-05) 2e+05(λ1e-06) 6e+04(λ1e-07) 1e+04(λ1e-08) 9e+02(λ1e-09) 1e+01 2e-04 9e-07
+   30 s
+## P3 stationary fixes 24 h, 1 mm: m = 219
+   50 digits: cost 223.512, condition 3.699e+01, position sigma 0.0003734 m, truth off 1.22 sigma, Gauss-Newton sizes 1.2e+00 9.1e-12 3.4e-22
+   exact       near: floor      points  5 evaluations  8 partials  5 last size 3.5e-05 | x 6.4e-05 sigma, sigmas 2.4e-15, covariance 5.1e-15, condition 2.4e-15 | sizes 7e+07 6e+05 1e+00 2e-05 3e-05
+   exact       far : stalled    points 20 evaluations 24 partials  4 last size 6.9e-03 | x 6.9e-03 sigma, sigmas 4.9e-14, covariance 9.9e-14, condition 1.6e-14 | sizes 6e+08 5e+07 7e+03 7e-03 7e-03(λ1e-03) 7e-03(λ1e-02) 7e-03(λ1e-01) 7e-03(λ1e+00) 7e-03(λ1e+01) 7e-03(λ1e+02) 7e-03(λ1e+03) 7e-03(λ1e+04) 7e-03(λ1e+05) 7e-03(λ1e+06)
+   exact       wild: floor      points  8 evaluations 12 partials  8 last size 1.6e-04 | x 6.5e-05 sigma, sigmas 1.3e-15, covariance 2.5e-15, condition 6.9e-16 | sizes 8e+09 2e+08 3e+06 2e+01 1e-04 1e-04 7e-05 2e-04
+   differences near: floor      points  5 evaluations  8 partials  5 last size 1.6e-04 | x 6.5e-05 sigma, sigmas 7.6e-10, covariance 1.1e-07, condition 5.2e-09 | sizes 5e+07 2e+05 2e-01 7e-05 2e-04
+   differences far : stalled    points 26 evaluations 33 partials  7 last size 1.5e-03 | x 1.4e-03 sigma, sigmas 3.4e-10, covariance 1.3e-07, condition 4.7e-09 | sizes 5e+08 3e+07 3e+03 1e-03 1e-03(λ1e-03) 1e-03(λ1e-02) 1e-03(λ1e-01) 1e-03(λ1e+00) 1e-03(λ1e+01) 1e-03(λ1e+02) 1e-03(λ1e+01) 1e-03(λ1e+02) 1e-03(λ1e+01) 1e-03(λ1e+02)
+   differences wild: floor      points  9 evaluations 14 partials  9 last size 2.8e-05 | x 2.5e-05 sigma, sigmas 1.1e-09, covariance 2.1e-07, condition 4.3e-09 | sizes 2e+10 7e+09 2e+08 9e+06 2e+02 4e-05 3e-05 2e-05 3e-05
+   16 s
+## P4 molniya fixes 24 h: m = 219
+   50 digits: cost 237.927, condition 3.369e+02, position sigma 4.071 m, truth off 1.36 sigma, Gauss-Newton sizes 1.4e+00 3.6e-07 8.1e-14
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 9.0e-09 | x 6.1e-09 sigma, sigmas 3.4e-15, covariance 6.7e-15, condition 1.3e-15 | sizes 2e+03 5e+01 3e-04 9e-09
+   exact       far : converged  points  4 evaluations  8 partials  4 last size 2.6e-09 | x 3.1e-09 sigma, sigmas 2.5e-15, covariance 4.9e-15, condition 1.3e-15 | sizes 2e+04 8e+01 1e-02 3e-09
+   exact       wild: converged  points  5 evaluations 10 partials  5 last size 3.7e-09 | x 5.6e-09 sigma, sigmas 1.6e-15, covariance 3.2e-15, condition 5.4e-16 | sizes 2e+05 3e+03 9e+01 1e-03 4e-09
+   differences near: converged  points  4 evaluations  7 partials  4 last size 5.5e-08 | x 6.3e-07 sigma, sigmas 3.0e-08, covariance 6.0e-08, condition 3.4e-08 | sizes 2e+03 1e+00 2e-06 5e-08
+   differences far : converged  points  5 evaluations  9 partials  5 last size 6.4e-08 | x 6.5e-07 sigma, sigmas 3.0e-08, covariance 6.0e-08, condition 3.4e-08 | sizes 1e+04 3e+03 7e-01 1e-05 6e-08
+   differences wild: converged  points 15 evaluations 26 partials 12 last size 3.7e-08 | x 6.5e-07 sigma, sigmas 2.9e-08, covariance 5.9e-08, condition 3.3e-08 | sizes 1e+06 2e+05 1e+06 1e+06(λ1e-03) 1e+06(λ1e-04) 1e+06(λ1e-03) 1e+06(λ1e-04) 1e+06(λ1e-03) 9e+05(λ1e-04) 7e+05(λ1e-05) 2e+05(λ1e-06) 3e+03(λ1e-07) 5e+00(λ1e-08) 9e-04(λ1e-09)
+   22 s
+## R1 station range, a day: m = 54
+   50 digits: cost 42.8853, condition 2.130e+03, position sigma 31.83 m, truth off 0.538 sigma, Gauss-Newton sizes 5.4e-01 4.7e-06 1.2e-09 6.6e-15
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 7.5e-09 | x 5.2e-09 sigma, sigmas 1.1e-13, covariance 2.6e-13, condition 9.0e-14 | sizes 5e+01 3e-01 1e-04 8e-09
+   exact       far : converged  points 18 evaluations 31 partials 13 last size 5.7e-07 | x 5.6e-07 sigma, sigmas 2.7e-12, covariance 1.0e-11, condition 4.4e-12 | sizes 8e+04 8e+04(λ1e-03) 8e+04(λ1e-04) 2e+04(λ1e-05) 2e+04(λ1e-06) 2e+04(λ1e-05) 2e+04(λ1e-04) 2e+04(λ1e-05) 2e+04(λ1e-04) 1e+04(λ1e-05) 1e+04(λ1e-04) 8e+03(λ1e-05) 2e+03(λ1e-06) 7e+02(λ1e-07)
+   exact       wild: points     points 30 evaluations 44 partials 14 last size 7.0e+05 | x 8.7e+04 sigma, sigmas 6.2e+00, covariance 5.1e+01, condition 4.8e+00 | sizes 6e+05 6e+05(λ1e-03) 6e+05(λ1e-02) 6e+05(λ1e-01) 6e+05(λ1e+00) 9e+05(λ1e-01) 9e+05(λ1e+00) 9e+05(λ1e-01) 9e+05(λ1e+00) 1e+06(λ1e-01) 1e+06(λ1e+00) 9e+05(λ1e-01) 9e+05(λ1e+00) 9e+05(λ1e-01)
+   differences near: floor      points  9 evaluations 14 partials  9 last size 2.2e-06 | x 2.2e-05 sigma, sigmas 2.5e-06, covariance 5.1e-06, condition 1.8e-06 | sizes 2e+03 2e+03 2e+01 5e+01 6e-03 3e-05 1e-06 1e-06 2e-06
+   differences far : points     points 30 evaluations 48 partials 18 last size 3.8e+02 | x 3.3e+02 sigma, sigmas 7.4e-03, covariance 1.8e-02, condition 3.4e-03 | sizes 5e+03 2e+03 3e+03 3e+03(λ1e-03) 3e+03(λ1e-04) 2e+03(λ1e-05) 2e+03(λ1e-06) 2e+03(λ1e-05) 1e+03(λ1e-06) 1e+03(λ1e-05) 1e+03(λ1e-06) 1e+03(λ1e-05) 1e+03(λ1e-06) 1e+03(λ1e-05)
+   differences wild: points     points 30 evaluations 44 partials 14 last size 9.1e+05 | x 8.7e+04 sigma, sigmas 5.6e+00, covariance 4.2e+01, condition 4.0e+00 | sizes 9e+05 9e+05(λ1e-03) 9e+05(λ1e-02) 9e+05(λ1e-01) 9e+05(λ1e+00) 1e+06(λ1e-01) 1e+06(λ1e+00) 1e+06(λ1e-01) 1e+06(λ1e+00) 9e+05(λ1e-01) 9e+05(λ1e+00) 9e+05(λ1e-01) 9e+05(λ1e+00) 9e+05(λ1e-01)
+   32 s
+## R2 station rate, a day: m = 54
+   50 digits: cost 29.7125, condition 2.505e+03, position sigma 44.95 m, truth off 0.585 sigma, Gauss-Newton sizes 5.8e-01 2.3e-06 2.4e-09 1.1e-14
+   exact       near: converged  points  7 evaluations 14 partials  7 last size 1.7e-07 | x 2.5e-09 sigma, sigmas 2.4e-12, covariance 7.1e-12, condition 1.1e-12 | sizes 2e+03 1e+03 2e+02 2e+02 2e-01 3e-02 2e-07
+   exact       far : converged  points 10 evaluations 18 partials  9 last size 6.2e-09 | x 4.1e-09 sigma, sigmas 4.8e-14, covariance 1.0e-13, condition 4.0e-14 | sizes 1e+04 1e+04(λ1e-03) 8e+02(λ1e-04) 7e+02(λ1e-05) 3e+02(λ1e-06) 1e+02(λ1e-07) 9e+00(λ1e-08) 9e-02(λ1e-09) 9e-05 6e-09
+   exact       wild: points     points 30 evaluations 45 partials 15 last size 1.9e+05 | x 6.6e+04 sigma, sigmas 9.6e+01, covariance 9.4e+03, condition 2.6e+00 | sizes 2e+05 2e+05(λ1e-03) 2e+05(λ1e-04) 2e+05(λ1e-03) 2e+05(λ1e-02) 2e+05(λ1e-01) 2e+05(λ1e-02) 9e+04(λ1e-03) 9e+04(λ1e-02) 1e+05(λ1e-03) 1e+05(λ1e-02) 2e+05(λ1e-03) 2e+05(λ1e-02) 2e+05(λ1e-03)
+   differences near: converged  points  5 evaluations  8 partials  5 last size 6.0e-07 | x 5.5e-05 sigma, sigmas 6.8e-06, covariance 1.4e-05, condition 4.9e-06 | sizes 2e+02 2e+00 3e-05 1e-06 6e-07
+   differences far : converged  points 11 evaluations 19 partials 10 last size 9.7e-07 | x 5.4e-05 sigma, sigmas 6.7e-06, covariance 1.3e-05, condition 4.8e-06 | sizes 4e+04 4e+04(λ1e-03) 1e+03(λ1e-04) 9e+02(λ1e-05) 3e+02(λ1e-06) 4e+01(λ1e-07) 1e+00(λ1e-08) 9e-03(λ1e-09) 1e-05 1e-06 1e-06
+   differences wild: points     points 30 evaluations 44 partials 14 last size 2.3e+04 | x 2.2e+05 sigma, sigmas 3.6e+06, covariance 1.3e+13, condition 1.2e+04 | sizes 3e+05 3e+05(λ1e-03) 1e+05(λ1e-04) 2e+05(λ1e-05) 2e+05(λ1e-04) 1e+05(λ1e-05) 1e+05(λ1e-04) 1e+05(λ1e-03) 9e+04(λ1e-04) 9e+04(λ1e-03) 9e+04(λ1e-02) 9e+04(λ1e-01) 9e+04(λ1e+00) 1e+05(λ1e-01)
+   30 s
+## R3 station range rate angles, one pass: m = 88
+   50 digits: cost 85.371, condition 1.102e+01, position sigma 15.05 m, truth off 2.13 sigma, Gauss-Newton sizes 2.1e+00 1.2e-04 4.0e-09 3.1e-13 3.5e-17
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 6.7e-09 | x 4.9e-11 sigma, sigmas 3.1e-13, covariance 6.2e-13, condition 9.7e-14 | sizes 1e+02 7e-01 6e-05 7e-09
+   exact       far : converged  points  4 evaluations  7 partials  4 last size 4.4e-08 | x 4.3e-11 sigma, sigmas 3.0e-12, covariance 5.9e-12, condition 5.9e-13 | sizes 2e+03 7e+00 5e-04 4e-08
+   exact       wild: converged  points  6 evaluations 11 partials  6 last size 2.3e-09 | x 6.9e-11 sigma, sigmas 1.5e-13, covariance 3.1e-13, condition 3.3e-14 | sizes 1e+04 2e+03 1e+02 2e-01 2e-05 2e-09
+   differences near: converged  points  4 evaluations  7 partials  4 last size 7.0e-09 | x 3.1e-09 sigma, sigmas 2.5e-09, covariance 5.0e-09, condition 3.3e-10 | sizes 1e+02 3e-01 3e-05 7e-09
+   differences far : converged  points  5 evaluations  9 partials  5 last size 3.4e-09 | x 5.1e-09 sigma, sigmas 2.9e-09, covariance 5.9e-09, condition 9.1e-10 | sizes 2e+03 2e+01 1e-02 1e-06 3e-09
+   differences wild: converged  points  7 evaluations 13 partials  7 last size 1.4e-08 | x 7.8e-09 sigma, sigmas 2.1e-09, covariance 4.2e-09, condition 2.6e-10 | sizes 1e+04 8e+03 2e+03 2e+02 1e+00 1e-04 1e-08
+   8 s
+## A1 station angles, a day: m = 108
+   50 digits: cost 96.4421, condition 1.460e+03, position sigma 57.12 m, truth off 3.06 sigma, Gauss-Newton sizes 3.1e+00 1.6e-04 7.4e-07 1.0e-11 9.1e-16
+   exact       near: converged  points  9 evaluations 16 partials  8 last size 7.1e-09 | x 3.2e-09 sigma, sigmas 1.5e-13, covariance 3.0e-13, condition 4.2e-14 | sizes 7e+03 7e+03(λ1e-03) 4e+02(λ1e-04) 2e+02(λ1e-05) 5e+01(λ1e-06) 4e+00(λ1e-07) 9e-02(λ1e-08) 3e-04(λ1e-09) 7e-09
+   exact       far : points     points 30 evaluations 46 partials 16 last size 5.9e+03 | x 6.8e+03 sigma, sigmas 3.6e-01, covariance 8.5e-01, condition 7.5e-02 | sizes 7e+04 7e+04(λ1e-03) 3e+04(λ1e-04) 3e+04(λ1e-03) 2e+04(λ1e-04) 2e+04(λ1e-05) 2e+04(λ1e-04) 1e+04(λ1e-05) 1e+04(λ1e-04) 9e+03(λ1e-05) 9e+03(λ1e-04) 1e+04(λ1e-05) 1e+04(λ1e-04) 1e+04(λ1e-05)
+   exact       wild: points     points 30 evaluations 46 partials 16 last size 3.6e+04 | x 3.1e+04 sigma, sigmas 2.6e+00, covariance 1.2e+01, condition 2.1e-01 | sizes 9e+04 9e+04(λ1e-03) 9e+04(λ1e-04) 6e+04(λ1e-05) 6e+04(λ1e-04) 6e+04(λ1e-03) 6e+04(λ1e-02) 6e+04(λ1e-01) 4e+04(λ1e-02) 4e+04(λ1e-03) 4e+04(λ1e-02) 4e+04(λ1e-01) 2e+04(λ1e-02) 2e+04(λ1e-01)
+   differences near: converged  points  9 evaluations 16 partials  8 last size 6.6e-08 | x 6.0e-05 sigma, sigmas 2.6e-04, covariance 6.0e-04, condition 1.7e-04 | sizes 1e+04 1e+04(λ1e-03) 3e+02(λ1e-04) 2e+02(λ1e-05) 5e+01(λ1e-06) 3e+00(λ1e-07) 9e-02(λ1e-08) 3e-04(λ1e-09) 7e-08
+   differences far : converged  points 10 evaluations 18 partials  9 last size 6.4e-07 | x 6.0e-05 sigma, sigmas 2.6e-04, covariance 6.1e-04, condition 1.7e-04 | sizes 6e+03 6e+03(λ1e-03) 8e+02(λ1e-04) 5e+02(λ1e-05) 1e+02(λ1e-06) 2e+02(λ1e-07) 4e+00(λ1e-08) 6e-02(λ1e-09) 3e-06 6e-07
+   differences wild: points     points 30 evaluations 46 partials 16 last size 5.3e+04 | x 9.4e+04 sigma, sigmas 1.0e+01, covariance 1.3e+02, condition 1.4e-01 | sizes 6e+04 6e+04(λ1e-03) 7e+04(λ1e-04) 7e+04(λ1e-03) 7e+04(λ1e-02) 6e+04(λ1e-03) 6e+04(λ1e-02) 6e+04(λ1e-03) 6e+04(λ1e-02) 6e+04(λ1e-03) 6e+04(λ1e-02) 5e+04(λ1e-03) 5e+04(λ1e-02) 5e+04(λ1e-03)
+   41 s
+## A2 station angles, one pass: m = 44
+   50 digits: cost 35.2595, condition 3.817e+01, position sigma 429.7 m, truth off 1.49 sigma, Gauss-Newton sizes 1.5e+00 4.2e-04 9.2e-09 5.5e-13 2.7e-17
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 7.0e-11 | x 6.4e-11 sigma, sigmas 2.3e-14, covariance 4.6e-14, condition 9.7e-15 | sizes 6e+00 3e-02 2e-06 7e-11
+   exact       far : converged  points  4 evaluations  8 partials  4 last size 6.1e-07 | x 4.2e-11 sigma, sigmas 2.1e-10, covariance 4.2e-10, condition 1.5e-10 | sizes 1e+02 1e+01 2e-02 6e-07
+   exact       wild: converged  points  7 evaluations 13 partials  7 last size 2.0e-10 | x 2.8e-11 sigma, sigmas 9.2e-14, covariance 1.8e-13, condition 2.8e-14 | sizes 1e+03 2e+03 3e+02 2e+01 8e-02 4e-06 2e-10
+   differences near: converged  points  4 evaluations  7 partials  4 last size 1.0e-08 | x 2.6e-09 sigma, sigmas 3.8e-09, covariance 7.5e-09, condition 3.6e-09 | sizes 1e+01 3e-02 4e-06 1e-08
+   differences far : converged  points  5 evaluations  9 partials  5 last size 5.8e-09 | x 1.8e-08 sigma, sigmas 1.2e-08, covariance 2.5e-08, condition 1.2e-08 | sizes 2e+02 1e+01 4e-02 3e-06 6e-09
+   differences wild: converged  points  8 evaluations 14 partials  7 last size 4.2e-08 | x 6.6e-09 sigma, sigmas 3.9e-09, covariance 7.7e-09, condition 2.2e-09 | sizes 6e+03 2e+03 2e+03(λ1e-03) 8e+02(λ1e-04) 8e+01(λ1e-05) 1e+00(λ1e-06) 9e-04(λ1e-07) 4e-08
+   7 s
+## R4 station range, two passes: m = 40
+   50 digits: cost 34.2505, condition 7.647e+02, position sigma 53.43 m, truth off 0.558 sigma, Gauss-Newton sizes 5.6e-01 3.0e-05 7.2e-10 3.8e-15
+   exact       near: converged  points  4 evaluations  8 partials  4 last size 3.8e-07 | x 3.8e-07 sigma, sigmas 4.7e-11, covariance 9.4e-11, condition 1.0e-11 | sizes 9e+01 9e+00 7e-03 4e-07
+   exact       far : converged  points  6 evaluations 12 partials  6 last size 5.0e-08 | x 5.0e-08 sigma, sigmas 6.3e-12, covariance 1.3e-11, condition 1.3e-12 | sizes 8e+02 7e+02 4e+01 4e+00 1e-03 5e-08
+   exact       wild: converged  points 12 evaluations 21 partials 10 last size 9.7e-10 | x 5.1e-10 sigma, sigmas 5.5e-14, covariance 1.1e-13, condition 2.7e-14 | sizes 5e+04 5e+04(λ1e-03) 2e+04(λ1e-04) 5e+03(λ1e-05) 7e+03(λ1e-06) 7e+03(λ1e-05) 4e+03(λ1e-06) 4e+02(λ1e-07) 2e+01(λ1e-08) 2e-02(λ1e-09) 4e-06 1e-09
+   differences near: converged  points  3 evaluations  6 partials  3 last size 1.8e-07 | x 1.7e-07 sigma, sigmas 2.4e-08, covariance 5.0e-08, condition 2.6e-08 | sizes 9e+01 6e-02 2e-07
+   differences far : converged  points  5 evaluations  9 partials  5 last size 2.1e-08 | x 1.8e-08 sigma, sigmas 1.8e-08, covariance 3.6e-08, condition 1.7e-08 | sizes 4e+02 5e+01 2e-01 1e-04 2e-08
+   differences wild: converged  points  9 evaluations 17 partials  9 last size 2.0e-08 | x 7.5e-09 sigma, sigmas 1.5e-08, covariance 3.1e-08, condition 1.6e-08 | sizes 3e+03 2e+03 3e+03 7e+02 4e+02 1e+01 3e-01 6e-06 2e-08
+   12 s
+## R5 station range, one pass (not an orbit): m = 22
+   50 digits: cost 38.0648, condition 1.663e+07, position sigma 1.883e+07 m, truth off 0.000767 sigma, Gauss-Newton sizes 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00 1.0e+00
+   exact       near: points     points 30 evaluations 47 partials 17 last size 1.0e+00 | x 1.1e-03 sigma, sigmas 2.3e-02, covariance 4.6e-02, condition 1.2e-02 | sizes 1e+00 1e+00(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05)
+   exact       far : points     points 30 evaluations 47 partials 17 last size 1.0e+00 | x 2.6e-03 sigma, sigmas 4.2e-02, covariance 8.6e-02, condition 2.8e-03 | sizes 3e-01 3e-01(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05)
+   exact       wild: points     points 30 evaluations 47 partials 17 last size 1.0e+00 | x 7.7e-03 sigma, sigmas 1.5e-01, covariance 3.3e-01, condition 2.2e-02 | sizes 5e-01 5e-01(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05)
+   differences near: points     points 30 evaluations 47 partials 17 last size 1.0e+00 | x 1.2e-03 sigma, sigmas 2.4e-02, covariance 4.9e-02, condition 1.1e-02 | sizes 1e+00 1e+00(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05)
+   differences far : points     points 30 evaluations 47 partials 17 last size 1.0e+00 | x 1.1e-03 sigma, sigmas 2.3e-02, covariance 4.6e-02, condition 7.4e-03 | sizes 6e-01 6e-01(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05)
+   differences wild: points     points 30 evaluations 47 partials 17 last size 1.1e+00 | x 7.3e-03 sigma, sigmas 1.8e-01, covariance 3.2e-01, condition 9.4e-02 | sizes 3e+01 3e+01(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05) 1e+00(λ1e-06) 1e+00(λ1e-05)
+   239 s
+## N1 navigation range, a day: m = 45
+   50 digits: cost 33.3676, condition 1.440e+02, position sigma 74.34 m, truth off 0.491 sigma, Gauss-Newton sizes 4.9e-01 7.1e-07 3.3e-12 3.1e-18
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 1.3e-09 | x 1.3e-09 sigma, sigmas 1.5e-14, covariance 3.3e-14, condition 1.3e-14 | sizes 1e+02 6e-01 3e-06 1e-09
+   exact       far : converged  points  5 evaluations  9 partials  5 last size 4.5e-09 | x 3.2e-09 sigma, sigmas 1.4e-14, covariance 2.9e-14, condition 3.8e-15 | sizes 3e+03 5e+02 7e-01 3e-05 5e-09
+   exact       wild: converged  points  7 evaluations 13 partials  7 last size 2.7e-09 | x 1.7e-09 sigma, sigmas 2.2e-14, covariance 5.3e-14, condition 1.5e-14 | sizes 3e+04 4e+04 3e+03 4e+02 5e-01 8e-06 3e-09
+   differences near: floor      points  5 evaluations  7 partials  5 last size 2.8e-05 | x 1.3e-05 sigma, sigmas 7.1e-07, covariance 1.4e-06, condition 3.2e-07 | sizes 2e+02 7e-01 3e-05 1e-05 3e-05
+   differences far : floor      points  6 evaluations  9 partials  6 last size 1.1e-05 | x 1.6e-05 sigma, sigmas 3.6e-06, covariance 7.2e-06, condition 1.5e-06 | sizes 2e+03 5e+01 1e-01 7e-06 6e-06 1e-05
+   differences wild: converged  points  9 evaluations 14 partials  9 last size 9.3e-07 | x 2.5e-05 sigma, sigmas 3.8e-06, covariance 7.7e-06, condition 2.7e-06 | sizes 2e+04 8e+03 9e+01 8e-01 2e-05 2e-05 1e-05 8e-06 9e-07
+   14 s
+## N2 navigation all four, a day: m = 180
+   50 digits: cost 148.186, condition 1.415e+02, position sigma 73.11 m, truth off 1.09 sigma, Gauss-Newton sizes 1.1e+00 1.5e-06 1.6e-11 1.9e-17
+   exact       near: converged  points  4 evaluations  7 partials  4 last size 3.5e-09 | x 2.1e-09 sigma, sigmas 5.5e-15, covariance 2.5e-14, condition 5.1e-17 | sizes 3e+02 1e+00 4e-06 3e-09
+   exact       far : converged  points  5 evaluations  9 partials  5 last size 1.4e-09 | x 5.7e-10 sigma, sigmas 1.4e-14, covariance 2.9e-14, condition 7.6e-15 | sizes 4e+03 1e+03 4e+00 7e-04 1e-09
+   exact       wild: converged  points  6 evaluations 11 partials  6 last size 1.1e-09 | x 4.4e-10 sigma, sigmas 4.5e-15, covariance 8.8e-15, condition 3.8e-15 | sizes 1e+04 6e+03 7e+02 2e+00 8e-05 1e-09
+   differences near: converged  points  4 evaluations  7 partials  4 last size 8.1e-07 | x 1.8e-05 sigma, sigmas 1.0e-06, covariance 2.0e-06, condition 9.0e-07 | sizes 5e+02 1e+01 3e-04 8e-07
+   differences far : converged  points  6 evaluations 10 partials  6 last size 8.9e-07 | x 1.8e-05 sigma, sigmas 1.8e-06, covariance 3.6e-06, condition 1.3e-06 | sizes 2e+03 1e+02 1e-01 4e-05 2e-06 9e-07
+   differences wild: floor      points  9 evaluations 15 partials  9 last size 2.7e-05 | x 6.4e-06 sigma, sigmas 1.3e-06, covariance 2.6e-06, condition 6.6e-07 | sizes 9e+04 4e+04 4e+04 4e+03 9e+02 2e+00 2e-04 1e-05 3e-05
+   17 s

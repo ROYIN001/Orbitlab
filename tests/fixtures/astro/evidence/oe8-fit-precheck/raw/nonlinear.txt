@@ -1,0 +1,83 @@
+## Rosenbrock
+   engine: converged, points 44, evaluations 67, partials 24, last size 9.0e-10, cost 0, condition 4.002e+01
+   x 1 1
+   sizes 2e+00 2e+00(λ1e-03) 2e+00(λ1e-02) 2e+00(λ1e-03) 2e+00(λ1e-02) 2e+00(λ1e-03) 2e+00(λ1e-02) 2e+00(λ1e-01) 2e+00(λ1e-02) 2e+00(λ1e-01) 2e+00(λ1e-02) 2e+00(λ1e-01) 2e+00(λ1e-02) 2e+00(λ1e-01) 1e+00(λ1e-02) 1e+00(λ1e-01) 1e+00(λ1e-02) 1e+00(λ1e-01) 1e+00(λ1e-02) 1e+00(λ1e-01) 1e+00(λ1e+00) 1e+00(λ1e-01) 1e+00(λ1e+00) 1e+00(λ1e-01) 1e+00(λ1e+00) 9e-01(λ1e-01) 7e-01(λ1e-02) 7e-01(λ1e-01) 6e-01(λ1e-02) 6e-01(λ1e-01) 6e-01(λ1e-02) 6e-01(λ1e-01) 5e-01(λ1e-02) 4e-01(λ1e-03) 4e-01(λ1e-02) 3e-01(λ1e-03) 3e-01(λ1e-02) 2e-01(λ1e-03) 2e-01(λ1e-02) 2e-01(λ1e-03)
+   50 digits from there: cost 0, condition 4.002e+01, sizes 0e+00 (1)
+   x 0.0e+00 sigma, sigmas 2.2e-16, covariance 4.4e-16, condition 1.3e-16, x/sigma largest 1.0e+00
+## Powell singular
+   engine: converged, points 13, evaluations 21, partials 13, last size 2.8e-07, cost 3.574918139e-14, condition 4.781e+03
+   x 0.00029064360119 -2.9064360119e-05 4.65029761904e-05 4.65029761904e-05
+   sizes 8e+00 9e-01 3e-01 7e-02 2e-02 5e-03 1e-03 3e-04 7e-05 2e-05 5e-06 1e-06 3e-07
+   50 digits from there: cost 6.261909123e-60, condition 2.629e+15, sizes 7e-08 2e-08 4e-09 1e-09 3e-10 7e-11 (39)
+   x 5.2e-19 sigma, sigmas 1.0e+00, covariance 1.0e+00, condition 1.0e+00, x/sigma largest 1.9e-30
+## Bard
+   engine: converged, points 6, evaluations 10, partials 6, last size 4.7e-08, cost 0.008214877307, condition 3.775e+01
+   x 0.0824105599618 1.13303609911 2.34369517183
+   sizes 2e+00 5e-02 1e-02 5e-04 4e-06 5e-08
+   50 digits from there: cost 0.008214877307, condition 3.775e+01, sizes 6e-10 7e-12 9e-14 1e-15 2e-17 2e-19 (16)
+   x 6.0e-10 sigma, sigmas 5.1e-07, covariance 1.0e-06, condition 4.8e-07, x/sigma largest 2.1e-01
+## Bard, 10 x the start
+   engine: stalled, points 25, evaluations 34, partials 9, last size inf, cost 17.42869333, condition inf
+   x 0.840666666667 -4.12173259265e+92 4.12172142604e+92
+   sizes 2e+01 2e-01 2e-01 3e-01 3e-01 3e-01 3e-01 inf inf inf(λ1e-03) inf(λ1e-02) inf(λ1e-01) inf(λ1e+00) inf(λ1e+01) inf(λ1e+02) inf(λ1e+03) inf(λ1e+04) inf(λ1e+05) inf(λ1e+06) inf(λ1e+07) inf(λ1e+08) inf(λ1e+09) inf(λ1e+10) inf(λ1e+11) inf(λ1e+12)
+   50 digits: the normal matrix is singular at the answer
+## Kowalik and Osborne
+   engine: converged, points 21, evaluations 26, partials 18, last size 9.2e-07, cost 0.0003075056041, condition 3.263e+01
+   x 0.192806468716 0.191292791816 0.123058477088 0.136067175282
+   sizes 1e-02 1e-02(λ1e-03) 1e-02(λ1e-02) 3e-03(λ1e-03) 8e-03(λ1e-04) 8e-03(λ1e-03) 2e-03(λ1e-04) 4e-04(λ1e-05) 3e-04 2e-04 1e-04 6e-05 4e-05 2e-05 2e-05 9e-06 6e-06 4e-06 2e-06 1e-06 9e-07
+   50 digits from there: cost 0.0003075056038, condition 3.263e+01, sizes 6e-07 4e-07 2e-07 1e-07 9e-08 6e-08 (111)
+   x 3.6e-07 sigma, sigmas 6.7e-05, covariance 1.3e-04, condition 2.7e-05, x/sigma largest 1.1e-01
+## Helical valley
+   engine: converged, points 11, evaluations 19, partials 9, last size 1.9e-08, cost 5.5959751e-33, condition 2.005e+01
+   x 1 -4.70021436205e-18 1.54767302212e-24
+   sizes 5e+00 3e+00 3e+00(λ1e-03) 3e+00(λ1e-02) 2e+00(λ1e-03) 1e+00(λ1e-04) 1e+00(λ1e-05) 6e-01(λ1e-06) 7e-02(λ1e-07) 4e-04(λ1e-08) 2e-08
+   50 digits from there: cost 1.220142822e-68, condition 2.005e+01, sizes 7e-18 1e-34 (2)
+   x 7.4e-18 sigma, sigmas 1.9e-09, covariance 1.6e-08, condition 1.6e-17, x/sigma largest 1.0e+01
+## Osborne 1
+   engine: converged, points 54, evaluations 81, partials 30, last size 1.1e-08, cost 5.464894697e-05, condition 8.534e+02
+   x 0.375410051705 1.93584686111 -1.46468708475 0.0128675345376 0.0221226998753
+   sizes 5e-02 7e-03 7e-03(λ1e-03) 7e-03(λ1e-04) 7e-03(λ1e-03) 6e-03(λ1e-04) 6e-03(λ1e-03) 6e-03(λ1e-04) 6e-03(λ1e-03) 6e-03(λ1e-04) 6e-03(λ1e-03) 5e-03(λ1e-04) 5e-03(λ1e-03) 5e-03(λ1e-04) 5e-03(λ1e-03) 5e-03(λ1e-04) 5e-03(λ1e-03) 5e-03(λ1e-04) 5e-03(λ1e-03) 4e-03(λ1e-04) 4e-03(λ1e-03) 4e-03(λ1e-04) 4e-03(λ1e-03) 4e-03(λ1e-04) 4e-03(λ1e-03) 4e-03(λ1e-04) 4e-03(λ1e-03) 4e-03(λ1e-04) 4e-03(λ1e-03) 4e-03(λ1e-04) 4e-03(λ1e-03) 4e-03(λ1e-04) 3e-03(λ1e-05) 3e-03(λ1e-04) 2e-03(λ1e-05) 2e-03(λ1e-04) 2e-03(λ1e-05) 2e-03(λ1e-04) 2e-03(λ1e-05) 2e-03(λ1e-04)
+   50 digits from there: cost 5.464894697e-05, condition 8.534e+02, sizes 3e-10 9e-12 3e-13 8e-15 2e-16 7e-18 (17)
+   x 3.3e-10 sigma, sigmas 3.4e-06, covariance 6.8e-06, condition 3.4e-06, x/sigma largest 2.5e-01
+## Meyer
+   engine: points, points 200, evaluations 301, partials 101, last size 1.5e+02, cost 22550.12292, condition 2.387e+03
+   x 0.0240192021202 5028.29477328 304.415407898
+   sizes 3e+02 3e+02(λ1e-03) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-06) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 3e+02(λ1e-05) 3e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05) 2e+02(λ1e-04) 2e+02(λ1e-05)
+   50 digits from there: cost 87.94585517, condition 2.920e+03, sizes 1e+02 1e+02 1e+02 1e+02 1e+02 1e+02 (301)
+   x 3.1e+02 sigma, sigmas 2.5e+00, covariance 1.1e+01, condition 1.8e-01, x/sigma largest 1.1e+03
+## Brown, badly scaled
+   engine: converged, points 17, evaluations 26, partials 10, last size 6.2e-15, cost 0, condition 1.000e+00
+   x 1000000 2e-06
+   sizes 8e+05 8e+05(λ1e-03) 8e+05(λ1e-02) 8e+05(λ1e-01) 8e+05(λ1e+00) 8e+05(λ1e+01) 8e+05(λ1e+02) 8e+05(λ1e+03) 1e+06(λ1e+02) 1e+06(λ1e+01) 9e+05(λ1e+00) 5e+05(λ1e-01) 7e+04(λ1e-02) 3e+03(λ1e-03) 1e+00(λ1e-04) 1e-04(λ1e-05) 6e-15
+   50 digits from there: cost 0, condition 1.000e+00, sizes 9e-17 0e+00 (2)
+   x 9.1e-17 sigma, sigmas 2.6e-16, covariance 5.6e-16, condition 4.6e-16, x/sigma largest 1.0e+06
+## Circle range, noise 1 sigma, start 1 km and 1e-4 rad off
+   engine: converged, points 3, evaluations 6, partials 3, last size 4.5e-08, cost 63.86257141, condition 6.498e+00
+   x 6999999.89523 0.299999545365 23.7567890277
+   sizes 1e+03 2e-01 4e-08
+   50 digits from there: cost 63.86257141, condition 6.498e+00, sizes 4e-08 4e-15 4e-22 5e-29 5e-36 (5)
+   x 4.5e-08 sigma, sigmas 1.2e-14, covariance 2.4e-14, condition 9.5e-16, x/sigma largest 7.3e+06
+## Circle range, no noise, the same start
+   engine: converged, points 3, evaluations 6, partials 3, last size 2.3e-08, cost 3.556183126e-19, condition 6.498e+00
+   x 7000000 0.3 25.0000000009
+   sizes 1e+03 2e-01 2e-08
+   50 digits from there: cost 8.210065883e-19, condition 6.498e+00, sizes 4e-10 2e-26 1e-44 (3)
+   x 4.2e-10 sigma, sigmas 5.2e-15, covariance 1.0e-14, condition 1.1e-15, x/sigma largest 7.3e+06
+## Circle range, noise 1 sigma, start 50 km and 0.01 rad off
+   engine: converged, points 4, evaluations 8, partials 4, last size 8.6e-09, cost 63.86257141, condition 6.498e+00
+   x 6999999.89523 0.299999545364 23.7567891385
+   sizes 5e+04 3e+02 1e-01 9e-09
+   50 digits from there: cost 63.86257141, condition 6.498e+00, sizes 1e-10 1e-17 1e-24 1e-24 1e-24 1e-24 (6)
+   x 1.4e-10 sigma, sigmas 3.7e-15, covariance 7.3e-15, condition 4.1e-16, x/sigma largest 7.3e+06
+## Circle range, sigma 1 mm, noise 1 sigma
+   engine: floor, points 5, evaluations 7, partials 5, last size 1.1e-05, cost 63.86255471, condition 6.498e+00
+   x 6999999.99999 0.299999999955 24.9998756808
+   sizes 1e+07 2e+03 2e-04 1e-05 1e-05
+   50 digits from there: cost 63.86257315, condition 6.498e+00, sizes 9e-06 4e-17 5e-28 5e-39 (4)
+   x 8.8e-06 sigma, sigmas 1.6e-15, covariance 3.4e-15, condition 1.7e-15, x/sigma largest 7.3e+10
+## Circle range, sigma 1 micrometre, noise 1 sigma
+   engine: stalled, points 21, evaluations 26, partials 5, last size 1.1e-02, cost 63.87587448, condition 6.498e+00
+   x 7000000 0.3 24.9999998758
+   sizes 1e+10 2e+06 2e-01 2e-02 1e-02 1e-02(λ1e-03) 1e-02(λ1e-02) 1e-02(λ1e-01) 1e-02(λ1e+00) 1e-02(λ1e+01) 1e-02(λ1e+02) 1e-02(λ1e+03) 1e-02(λ1e+04) 1e-02(λ1e+05) 1e-02(λ1e+06) 1e-02(λ1e+07) 1e-02(λ1e+08) 1e-02(λ1e+09) 1e-02(λ1e+10) 1e-02(λ1e+11) 1e-02(λ1e+12)
+   50 digits from there: cost 63.88735802, condition 6.498e+00, sizes 7e-03 6e-17 6e-31 (3)
+   x 6.6e-03 sigma, sigmas 1.8e-15, covariance 3.7e-15, condition 1.1e-15, x/sigma largest 7.3e+13

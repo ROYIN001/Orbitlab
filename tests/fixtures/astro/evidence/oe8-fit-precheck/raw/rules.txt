@@ -1,0 +1,325 @@
+# closed-form problems: points, partials, evaluations, end, cost
+## Rosenbrock
+   A  : converged  points  43 partials  23 evaluations  66 cost 0 size 0.0e+00
+   A2 : converged  points  44 partials  24 evaluations  67 cost 0 size 9.0e-10
+   N  : converged  points  36 partials  23 evaluations  58 cost 0 size 2.4e-07
+   N-6: converged  points  35 partials  23 evaluations  57 cost 0 size 2.3e-09
+   B  : converged  points  17 partials  13 evaluations  30 cost 0 size 0.0e+00
+## Powell singular
+   A  : converged  points  13 partials  13 evaluations  21 cost 3.5749181e-14 size 2.8e-07
+   A2 : converged  points  13 partials  13 evaluations  21 cost 3.5749181e-14 size 2.8e-07
+   N  : converged  points  13 partials  13 evaluations  21 cost 3.5749181e-14 size 2.8e-07
+   N-6: converged  points  13 partials  13 evaluations  21 cost 3.5749181e-14 size 2.8e-07
+   B  : converged  points  13 partials  13 evaluations  21 cost 3.5749181e-14 size 2.8e-07
+## Bard
+   A  : converged  points   6 partials   6 evaluations  10 cost 0.0082148773 size 4.7e-08
+   A2 : converged  points   6 partials   6 evaluations  10 cost 0.0082148773 size 4.7e-08
+   N  : converged  points   6 partials   6 evaluations  10 cost 0.0082148773 size 4.7e-08
+   N-6: converged  points   6 partials   6 evaluations  10 cost 0.0082148773 size 4.7e-08
+   B  : converged  points   6 partials   6 evaluations  10 cost 0.0082148773 size 4.7e-08
+## Bard, 10 x the start
+   A  : stalled    points  25 partials   9 evaluations  34 cost 17.428693 size inf
+   A2 : stalled    points  25 partials   9 evaluations  34 cost 17.428693 size inf
+   N  : stalled    points  18 partials   9 evaluations  27 cost 17.428693 size inf
+   N-6: stalled    points  19 partials   9 evaluations  28 cost 17.428693 size inf
+   B  : stalled    points  40 partials  21 evaluations  61 cost 17.428693 size inf
+## Kowalik and Osborne
+   A  : rounding   points   9 partials   6 evaluations  13 cost 0.00030755387 size 2.8e-04
+   A2 : rounding   points   9 partials   6 evaluations  13 cost 0.00030754436 size 2.5e-04
+   N  : rounding   points   9 partials   6 evaluations  13 cost 0.00030751123 size 9.5e-05
+   N-6: rounding   points  11 partials   6 evaluations  15 cost 0.00030756902 size 3.2e-04
+   B  : rounding   points  12 partials   9 evaluations  19 cost 0.00030762711 size 4.4e-04
+## Helical valley
+   A  : converged  points  11 partials   9 evaluations  19 cost 1.5424419e-32 size 2.4e-08
+   A2 : converged  points  11 partials   9 evaluations  19 cost 5.5959751e-33 size 1.9e-08
+   N  : converged  points  11 partials   9 evaluations  19 cost 4.7616058e-44 size 2.2e-10
+   N-6: converged  points  14 partials   9 evaluations  22 cost 5.71742e-33 size 8.0e-08
+   B  : converged  points  10 partials   9 evaluations  19 cost 6.4705276e-28 size 1.6e-07
+## Osborne 1
+   A  : converged  points 227 partials 116 evaluations 340 cost 5.4648947e-05 size 1.1e-08
+   A2 : converged  points  54 partials  30 evaluations  81 cost 5.4648947e-05 size 1.1e-08
+   N  : converged  points  17 partials  16 evaluations  31 cost 5.4648947e-05 size 9.4e-07
+   N-6: converged  points  12 partials   8 evaluations  18 cost 5.4648947e-05 size 9.4e-07
+   B  : converged  points  16 partials  14 evaluations  27 cost 5.4648947e-05 size 1.1e-08
+## Meyer
+   A  : iterations points 300 partials 151 evaluations 451 cost 66693.911 size 2.6e+02
+   A2 : iterations points 300 partials 151 evaluations 451 cost 13683.346 size 1.2e+02
+   N  : converged  points 143 partials 142 evaluations 284 cost 87.945855 size 5.0e-09
+   N-6: converged  points  59 partials  51 evaluations 109 cost 87.945855 size 2.4e-08
+   B  : converged  points 119 partials 114 evaluations 232 cost 87.945855 size 1.2e-08
+## Brown, badly scaled
+   A  : converged  points  16 partials   9 evaluations  25 cost 0 size 6.4e-07
+   A2 : converged  points  17 partials  10 evaluations  26 cost 0 size 6.2e-15
+   N  : converged  points  21 partials  15 evaluations  35 cost 0 size 0.0e+00
+   N-6: converged  points  26 partials  17 evaluations  42 cost 0 size 1.3e-15
+   B  : converged  points  15 partials  11 evaluations  26 cost 0 size 6.0e-13
+## Circle range, noise 1 sigma, start 1 km and 1e-4 rad off
+   A  : converged  points   3 partials   3 evaluations   6 cost 63.862571 size 4.5e-08
+   A2 : converged  points   3 partials   3 evaluations   6 cost 63.862571 size 4.5e-08
+   N  : converged  points   3 partials   3 evaluations   6 cost 63.862571 size 4.5e-08
+   N-6: converged  points   3 partials   3 evaluations   6 cost 63.862571 size 4.5e-08
+   B  : converged  points   3 partials   3 evaluations   6 cost 63.862571 size 4.5e-08
+## Circle range, no noise, the same start
+   A  : converged  points   3 partials   3 evaluations   6 cost 3.5561831e-19 size 2.3e-08
+   A2 : converged  points   3 partials   3 evaluations   6 cost 3.5561831e-19 size 2.3e-08
+   N  : converged  points   3 partials   3 evaluations   6 cost 3.5561831e-19 size 2.3e-08
+   N-6: converged  points   3 partials   3 evaluations   6 cost 3.5561831e-19 size 2.3e-08
+   B  : converged  points   3 partials   3 evaluations   6 cost 3.5561831e-19 size 2.3e-08
+## Circle range, noise 1 sigma, start 50 km and 0.01 rad off
+   A  : converged  points   4 partials   4 evaluations   8 cost 63.862571 size 8.6e-09
+   A2 : converged  points   4 partials   4 evaluations   8 cost 63.862571 size 8.6e-09
+   N  : converged  points   4 partials   4 evaluations   8 cost 63.862571 size 8.6e-09
+   N-6: converged  points   4 partials   4 evaluations   8 cost 63.862571 size 8.6e-09
+   B  : converged  points   4 partials   4 evaluations   8 cost 63.862571 size 8.6e-09
+## Circle range, sigma 1 mm, noise 1 sigma
+   A  : rounding   points   5 partials   5 evaluations   7 cost 63.862555 size 1.1e-05
+   A2 : rounding   points   5 partials   5 evaluations   7 cost 63.862555 size 1.1e-05
+   N  : rounding   points   5 partials   5 evaluations   7 cost 63.862555 size 1.1e-05
+   N-6: rounding   points   5 partials   5 evaluations   7 cost 63.862555 size 1.1e-05
+   B  : rounding   points   5 partials   5 evaluations   7 cost 63.862555 size 1.1e-05
+## P1 station fixes 6 h: m = 219
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 4 4 5 4 4 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 4 4 5 4 4 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 4 4 5 4 4 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 4 4 5 4 4 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 4 4 5 4 4 5; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 5 5 6 5 11 5; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 5 5 6 5 11 5; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 5 5 6 5 11 5; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 5 5 6 5 9 5; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 5 5 6 5 12 5; ends conv conv conv conv conv conv
+## P1z the same, no noise: m = 219
+   near A  : 6 of 6 at the answer; partials 4 3 4 4 4 3; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 3 4 4 4 3; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 3 4 4 4 3; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 3 4 4 4 3; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 3 4 4 4 3; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 5 5 5 8 5 5; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 5 5 5 8 5 5; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 5 5 5 11 5 5; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 5 5 5 10 5 5; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 5 5 5 7 5 5; ends conv conv conv conv conv conv
+/home/claude/p3/e8fit/fit3.py:38: RuntimeWarning: overflow encountered in matmul
+  cost = float(got[0] @ got[0]) if got is not None else float('inf')
+## P2 transfer fixes 24 h: m = 219
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 4 5 5 5 6 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 4 5 5 5 6 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 4 5 5 5 6 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 4 5 5 5 6 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 4 5 5 5 6 5; ends conv conv conv conv conv conv
+   wild A  : 5 of 6 at the answer; partials 7 10 31 10 6 7; ends conv conv iter conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 9 16 19 10 6 11; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 18 25 19 16 6 17; ends conv conv conv conv conv conv
+   wild N-6: 5 of 6 at the answer; partials 23 22 9 22 6 51; ends conv conv conv conv conv iter
+   wild B  : 6 of 6 at the answer; partials 8 38 14 21 6 23; ends conv conv conv conv conv conv
+## P3 stationary fixes 24 h, 1 mm: m = 219
+   near A  : 6 of 6 at the answer; partials 6 5 5 5 5 5; ends roun roun roun roun roun roun
+   near A2 : 6 of 6 at the answer; partials 6 5 5 5 5 5; ends roun roun roun roun roun roun
+   near N  : 6 of 6 at the answer; partials 6 5 5 5 5 5; ends roun roun roun roun roun roun
+   near N-6: 6 of 6 at the answer; partials 6 5 5 5 5 5; ends roun roun roun roun roun roun
+   near B  : 6 of 6 at the answer; partials 6 5 5 5 5 5; ends roun roun roun roun roun roun
+   far  A  : 6 of 6 at the answer; partials 6 8 6 6 6 5; ends roun roun stal roun roun roun
+   far  A2 : 6 of 6 at the answer; partials 6 12 6 6 6 5; ends roun stal stal roun roun roun
+   far  N  : 6 of 6 at the answer; partials 6 9 9 6 6 5; ends roun roun stal roun roun roun
+   far  N-6: 6 of 6 at the answer; partials 6 6 4 6 6 5; ends roun roun stal roun roun roun
+   far  B  : 6 of 6 at the answer; partials 6 7 8 6 6 5; ends roun stal stal roun roun roun
+   wild A  : 6 of 6 at the answer; partials 8 7 7 7 6 7; ends roun roun roun roun roun roun
+   wild A2 : 6 of 6 at the answer; partials 8 7 7 7 6 7; ends roun roun roun roun roun roun
+   wild N  : 6 of 6 at the answer; partials 8 7 7 7 6 7; ends roun roun roun roun roun roun
+   wild N-6: 6 of 6 at the answer; partials 7 7 7 7 6 7; ends roun roun roun roun roun roun
+   wild B  : 6 of 6 at the answer; partials 5 7 7 7 6 7; ends stal roun roun roun roun roun
+## P4 molniya fixes 24 h: m = 219
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 5 5 5 5 5 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 5 5 5 5 5 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 5 5 5 5 5 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 5 5 5 5 5 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 5 5 5 5 5 5; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 5 7 10 7 10 7; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 5 8 9 7 9 8; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 5 11 13 7 13 11; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 5 12 10 7 10 11; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 5 11 8 7 8 7; ends conv conv conv conv conv conv
+## R1 station range, a day: m = 54
+   near A  : 6 of 6 at the answer; partials 4 6 6 7 5 6; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 8 8 7 5 9; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 13 12 7 5 13; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 16 30 7 5 14; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 6 7 7 5 7; ends conv conv conv conv conv conv
+   far  A  : 5 of 6 at the answer; partials 8 31 8 9 6 9; ends conv iter conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 9 15 10 13 9 13; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 13 17 14 15 14 15; ends conv conv conv conv conv conv
+   far  N-6: 4 of 6 at the answer; partials 54 10 53 53 16 53; ends iter conv conv conv conv iter
+   far  B  : 6 of 6 at the answer; partials 33 9 37 38 7 25; ends conv conv conv conv conv conv
+   wild A  : 2 of 6 at the answer; partials 31 10 31 31 14 31; ends iter conv iter iter conv iter
+   wild A2 : 6 of 6 at the answer; partials 15 23 12 34 17 29; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 20 25 21 33 31 32; ends conv conv conv conv conv conv
+   wild N-6: 5 of 6 at the answer; partials 51 24 25 33 54 33; ends conv conv conv conv iter conv
+   wild B  : 2 of 6 at the answer; partials 44 43 42 52 51 23; ends iter iter conv iter iter conv
+## R2 station rate, a day: m = 54
+   near A  : 5 of 6 at the answer; partials 7 5 6 4 31 6; ends conv conv conv conv iter conv
+   near A2 : 6 of 6 at the answer; partials 7 5 6 4 10 6; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 7 5 6 4 16 6; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 7 5 6 4 10 6; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 7 5 6 4 9 6; ends conv conv conv conv conv conv
+   far  A  : 4 of 6 at the answer; partials 7 31 6 31 7 7; ends conv iter conv iter conv conv
+   far  A2 : 5 of 6 at the answer; partials 9 31 9 11 9 9; ends conv iter conv conv conv conv
+   far  N  : 5 of 6 at the answer; partials 15 39 13 23 15 14; ends conv iter conv conv conv conv
+   far  N-6: 4 of 6 at the answer; partials 18 38 21 51 23 32; ends conv iter conv iter conv conv
+   far  B  : 4 of 6 at the answer; partials 24 43 7 5 18 34; ends conv iter conv stal conv conv
+   wild A  : 1 of 6 at the answer; partials 12 30 31 31 31 31; ends conv iter iter iter iter iter
+   wild A2 : 2 of 6 at the answer; partials 28 30 11 31 31 30; ends conv iter conv iter iter iter
+   wild N  : 2 of 6 at the answer; partials 34 56 27 45 43 50; ends conv iter conv iter iter iter
+   wild N-6: 0 of 6 at the answer; partials 47 44 38 46 36 39; ends iter iter iter iter iter iter
+   wild B  : 2 of 6 at the answer; partials 28 42 28 47 40 49; ends conv iter conv iter iter iter
+## R3 station range rate angles, one pass: m = 88
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 6 6 6 7 7 6; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 6 6 6 7 7 6; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 6 6 6 7 7 6; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 6 6 6 7 7 6; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 6 6 6 7 7 6; ends conv conv conv conv conv conv
+/home/claude/p3/e8fit/orbit.py:50: RuntimeWarning: overflow encountered in scalar multiply
+  Rn = K.sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2])
+/home/claude/p3/e8fit/orbit.py:73: RuntimeWarning: overflow encountered in scalar multiply
+  rho = K.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+## A1 station angles, a day: m = 108
+   near A  : 5 of 6 at the answer; partials 8 31 7 7 5 6; ends conv iter conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 8 8 7 8 5 11; ends conv conv conv conv conv conv
+   near N  : 3 of 6 at the answer; partials 12 33 7 4 5 37; ends conv stal conv stal conv stal
+   near N-6: 6 of 6 at the answer; partials 15 14 7 13 5 10; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 12 23 7 8 5 7; ends conv conv conv conv conv conv
+   far  A  : 5 of 6 at the answer; partials 15 9 8 31 10 8; ends conv conv conv iter conv conv
+   far  A2 : 6 of 6 at the answer; partials 13 11 8 25 10 9; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 22 14 8 22 14 15; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 16 17 8 16 13 16; ends conv conv conv conv conv conv
+   far  B  : 4 of 6 at the answer; partials 35 33 8 13 21 14; ends stal stal conv conv conv conv
+   wild A  : 0 of 6 at the answer; partials 31 31 31 31 31 31; ends iter iter iter iter iter iter
+   wild A2 : 1 of 6 at the answer; partials 31 29 31 31 31 19; ends iter iter iter iter iter conv
+   wild N  : 0 of 6 at the answer; partials 45 39 46 39 50 53; ends iter iter iter iter iter iter
+   wild N-6: 0 of 6 at the answer; partials 29 41 48 36 45 42; ends iter iter iter stal iter iter
+   wild B  : 0 of 6 at the answer; partials 18 7 49 49 47 55; ends stal stal iter iter iter iter
+## A2 station angles, one pass: m = 44
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 5 4 4 5 5 5; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 6 7 8 7 8 6; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 6 7 8 7 9 6; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 6 7 8 7 14 6; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 6 7 8 7 15 6; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 6 7 8 7 8 6; ends conv conv conv conv conv conv
+## R4 station range, two passes: m = 40
+   near A  : 6 of 6 at the answer; partials 4 4 4 3 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 3 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 3 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 3 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 3 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 6 5 5 4 5 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 6 5 5 4 5 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 6 5 5 4 5 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 6 5 5 4 5 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 6 5 5 4 5 5; ends conv conv conv conv conv conv
+   wild A  : 5 of 6 at the answer; partials 6 7 31 7 7 6; ends conv conv iter conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 6 7 10 8 7 6; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 6 7 15 12 7 6; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 6 7 16 10 7 6; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 6 7 12 7 7 6; ends conv conv conv conv conv conv
+## R5 station range, one pass (not an orbit): m = 22
+   near A  : 0 of 6 at the answer; partials 31 31 31 31 31 31; ends iter iter iter iter iter iter
+   near A2 : 0 of 6 at the answer; partials 32 32 32 32 32 32; ends iter iter iter iter iter iter
+   near N  : 0 of 6 at the answer; partials 60 59 60 59 60 59; ends iter iter iter iter iter iter
+   near N-6: 0 of 6 at the answer; partials 55 55 55 54 54 55; ends iter iter iter iter iter iter
+   near B  : 0 of 6 at the answer; partials 42 45 44 43 44 44; ends iter iter iter iter iter iter
+   far  A  : 0 of 6 at the answer; partials 31 31 31 31 31 31; ends iter iter iter iter iter iter
+   far  A2 : 0 of 6 at the answer; partials 32 32 32 32 32 32; ends iter iter iter iter iter iter
+   far  N  : 0 of 6 at the answer; partials 60 59 59 59 59 60; ends iter iter iter iter iter iter
+   far  N-6: 0 of 6 at the answer; partials 60 59 57 60 59 55; ends iter iter iter iter iter iter
+   far  B  : 0 of 6 at the answer; partials 48 35 47 46 46 47; ends iter iter iter iter iter iter
+   wild A  : 0 of 6 at the answer; partials 31 31 31 31 31 31; ends iter iter iter iter iter iter
+   wild A2 : 0 of 6 at the answer; partials 32 32 32 32 32 32; ends iter iter iter iter iter iter
+   wild N  : 0 of 6 at the answer; partials 60 60 60 59 60 59; ends iter iter iter iter iter iter
+   wild N-6: 0 of 6 at the answer; partials 53 53 53 59 58 54; ends iter iter iter iter iter iter
+   wild B  : 0 of 6 at the answer; partials 36 45 33 39 44 26; ends iter iter iter iter iter iter
+## N1 navigation range, a day: m = 45
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 5 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 5 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 5 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 5 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 5 4 4 4 4 5; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 8 8 5 7 6 6; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 8 8 5 7 6 6; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 8 8 5 7 6 6; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 8 8 5 7 6 6; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 8 8 5 7 6 6; ends conv conv conv conv conv conv
+## N2 navigation all four, a day: m = 180
+   near A  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near A2 : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near N-6: 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   near B  : 6 of 6 at the answer; partials 4 4 4 4 4 4; ends conv conv conv conv conv conv
+   far  A  : 6 of 6 at the answer; partials 4 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  A2 : 6 of 6 at the answer; partials 4 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  N  : 6 of 6 at the answer; partials 4 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  N-6: 6 of 6 at the answer; partials 4 4 4 4 4 5; ends conv conv conv conv conv conv
+   far  B  : 6 of 6 at the answer; partials 4 4 4 4 4 5; ends conv conv conv conv conv conv
+   wild A  : 6 of 6 at the answer; partials 8 6 7 6 6 8; ends conv conv conv conv conv conv
+   wild A2 : 6 of 6 at the answer; partials 9 6 8 6 6 8; ends conv conv conv conv conv conv
+   wild N  : 6 of 6 at the answer; partials 13 6 11 6 6 8; ends conv conv conv conv conv conv
+   wild N-6: 6 of 6 at the answer; partials 12 6 14 6 6 8; ends conv conv conv conv conv conv
+   wild B  : 6 of 6 at the answer; partials 10 6 7 6 6 8; ends conv conv conv conv conv conv
+# totals over the orbit problems: at the answer, partials, evaluations
+   near A  :  76 of 84,   587,  1342
+   near A2 :  78 of 84,   562,  1230
+   near N  :  75 of 84,   797,  1564
+   near N-6:  78 of 84,   750,  1493
+   near B  :  78 of 84,   641,  1325
+   far  A  :  74 of 84,   711,  1713
+   far  A2 :  77 of 84,   703,  1649
+   far  N  :  77 of 84,   946,  1904
+   far  N-6:  74 of 84,  1138,  2351
+   far  B  :  74 of 84,   958,  2120
+   wild A  :  61 of 84,  1140,  2956
+   wild A2 :  69 of 84,  1092,  2720
+   wild N  :  68 of 84,  1552,  3247
+   wild N-6:  64 of 84,  1571,  3457
+   wild B  :  64 of 84,  1410,  3205

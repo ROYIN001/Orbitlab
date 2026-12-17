@@ -1,0 +1,32 @@
+sigma 0.001 start [7001000.0, 0.3001, 0.0] None: floor, steps 5, partials 5, size 1.12e-05 1e+07 2e+03 2e-04 1e-05 1e-05
+sigma 0.001 start [7001000.0, 0.3001, 0.0] damped test: floor, steps 5, partials 5, size 1.12e-05 1e+07 2e+03 2e-04 1e-05 1e-05
+sigma 0.001 start [7050000.0, 0.31, 0.0] None: floor, steps 5, partials 5, size 1.78e-05 5e+08 3e+06 1e+03 2e-05 2e-05
+sigma 0.001 start [7050000.0, 0.31, 0.0] damped test: floor, steps 5, partials 5, size 1.78e-05 5e+08 3e+06 1e+03 2e-05 2e-05
+sigma 0.001 start [7000100.0, 0.30001, 20.0] None: floor, steps 4, partials 4, size 3.46e-06 1e+06 2e+01 3e-06 3e-06
+sigma 0.001 start [7000100.0, 0.30001, 20.0] damped test: floor, steps 4, partials 4, size 3.46e-06 1e+06 2e+01 3e-06 3e-06
+sigma 0.001 start [7200000.0, 0.33, 0.0] None: floor, steps 6, partials 6, size 1.82e-05 2e+09 6e+07 3e+05 2e-01 1e-05 2e-05
+sigma 0.001 start [7200000.0, 0.33, 0.0] damped test: floor, steps 6, partials 6, size 1.82e-05 2e+09 6e+07 3e+05 2e-01 1e-05 2e-05
+sigma 0.0001 start [7001000.0, 0.3001, 0.0] None: floor, steps 5, partials 5, size 7.36e-05 1e+08 2e+04 2e-03 5e-05 7e-05
+sigma 0.0001 start [7001000.0, 0.3001, 0.0] damped test: floor, steps 5, partials 5, size 7.36e-05 1e+08 2e+04 2e-03 5e-05 7e-05
+sigma 0.0001 start [7050000.0, 0.31, 0.0] None: floor, steps 5, partials 5, size 7.99e-05 5e+09 3e+07 1e+04 4e-05 8e-05
+sigma 0.0001 start [7050000.0, 0.31, 0.0] damped test: floor, steps 5, partials 5, size 7.99e-05 5e+09 3e+07 1e+04 4e-05 8e-05
+sigma 0.0001 start [7000100.0, 0.30001, 20.0] None: floor, steps 5, partials 5, size 1.10e-04 1e+07 2e+02 2e-04 7e-05 1e-04
+sigma 0.0001 start [7000100.0, 0.30001, 20.0] damped test: floor, steps 5, partials 5, size 1.10e-04 1e+07 2e+02 2e-04 7e-05 1e-04
+sigma 0.0001 start [7200000.0, 0.33, 0.0] None: floor, steps 9, partials 9, size 7.36e-05 6e+08 3e+06 2e+00 1e-04 1e-04 9e-05 5e-05 7e-05
+sigma 0.0001 start [7200000.0, 0.33, 0.0] damped test: floor, steps 9, partials 9, size 7.36e-05 6e+08 3e+06 2e+00 1e-04 1e-04 9e-05 5e-05 7e-05
+sigma 1e-05 start [7001000.0, 0.3001, 0.0] None: stalled, steps 31, partials 9, size 1.11e-02 1e-02(λ1e+05) 1e-02(λ1e+06) 1e-02(λ1e+07) 1e-02(λ1e+08) 1e-02(λ1e+09) 1e-02(λ1e+10) 1e-02(λ1e+11) 1e-02(λ1e+12)
+sigma 1e-05 start [7001000.0, 0.3001, 0.0] damped test: converged, steps 22, partials 9, size 1.11e-02 1e-02(λ1e+00) 1e-02(λ1e+01) 1e-02(λ1e+00) 1e-02(λ1e+01) 1e-02(λ1e+00) 1e-02(λ1e+01) 1e-02(λ1e+02) 1e-02(λ1e+03)
+sigma 1e-05 start [7050000.0, 0.31, 0.0] None: floor, steps 7, partials 7, size 7.01e-04 5e+10 3e+08 1e+05 8e-04 3e-04 3e-04 7e-04
+sigma 1e-05 start [7050000.0, 0.31, 0.0] damped test: floor, steps 7, partials 7, size 7.01e-04 5e+10 3e+08 1e+05 8e-04 3e-04 3e-04 7e-04
+sigma 1e-05 start [7000100.0, 0.30001, 20.0] None: floor, steps 5, partials 5, size 4.76e-04 1e+08 2e+03 6e-04 3e-04 5e-04
+sigma 1e-05 start [7000100.0, 0.30001, 20.0] damped test: floor, steps 5, partials 5, size 4.76e-04 1e+08 2e+03 6e-04 3e-04 5e-04
+sigma 1e-05 start [7200000.0, 0.33, 0.0] None: floor, steps 7, partials 7, size 4.24e-04 2e+11 6e+09 3e+07 2e+01 9e-04 4e-04 4e-04
+sigma 1e-05 start [7200000.0, 0.33, 0.0] damped test: floor, steps 7, partials 7, size 4.24e-04 2e+11 6e+09 3e+07 2e+01 9e-04 4e-04 4e-04
+sigma 1e-06 start [7001000.0, 0.3001, 0.0] None: stalled, steps 21, partials 5, size 1.13e-02 1e-02(λ1e+05) 1e-02(λ1e+06) 1e-02(λ1e+07) 1e-02(λ1e+08) 1e-02(λ1e+09) 1e-02(λ1e+10) 1e-02(λ1e+11) 1e-02(λ1e+12)
+sigma 1e-06 start [7001000.0, 0.3001, 0.0] damped test: converged, steps 14, partials 5, size 1.13e-02 1e-02(λ1e-02) 1e-02(λ1e-01) 1e-02(λ1e+00) 1e-02(λ1e+01) 1e-02(λ1e+02) 1e-02(λ1e+03) 1e-02(λ1e+04) 1e-02(λ1e+05)
+sigma 1e-06 start [7050000.0, 0.31, 0.0] None: stalled, steps 26, partials 8, size 8.54e-03 9e-03(λ1e+05) 9e-03(λ1e+06) 9e-03(λ1e+07) 9e-03(λ1e+08) 9e-03(λ1e+09) 9e-03(λ1e+10) 9e-03(λ1e+11) 9e-03(λ1e+12)
+sigma 1e-06 start [7050000.0, 0.31, 0.0] damped test: converged, steps 18, partials 8, size 8.54e-03 1e-02(λ1e-01) 1e-02(λ1e+00) 9e-03(λ1e-01) 9e-03(λ1e+00) 9e-03(λ1e+01) 9e-03(λ1e+02) 9e-03(λ1e+03) 9e-03(λ1e+04)
+sigma 1e-06 start [7000100.0, 0.30001, 20.0] None: stalled, steps 22, partials 5, size 2.16e-03 2e-03(λ1e+05) 2e-03(λ1e+06) 2e-03(λ1e+07) 2e-03(λ1e+08) 2e-03(λ1e+09) 2e-03(λ1e+10) 2e-03(λ1e+11) 2e-03(λ1e+12)
+sigma 1e-06 start [7000100.0, 0.30001, 20.0] damped test: converged, steps 13, partials 5, size 2.16e-03 6e-03(λ1e-02) 6e-03(λ1e-01) 2e-03(λ1e-02) 2e-03(λ1e-01) 2e-03(λ1e+00) 2e-03(λ1e+01) 2e-03(λ1e+02) 2e-03(λ1e+03)
+sigma 1e-06 start [7200000.0, 0.33, 0.0] None: stalled, steps 24, partials 7, size 2.16e-03 2e-03(λ1e+05) 2e-03(λ1e+06) 2e-03(λ1e+07) 2e-03(λ1e+08) 2e-03(λ1e+09) 2e-03(λ1e+10) 2e-03(λ1e+11) 2e-03(λ1e+12)
+sigma 1e-06 start [7200000.0, 0.33, 0.0] damped test: converged, steps 15, partials 7, size 2.16e-03 6e-03(λ1e-02) 6e-03(λ1e-01) 2e-03(λ1e-02) 2e-03(λ1e-01) 2e-03(λ1e+00) 2e-03(λ1e+01) 2e-03(λ1e+02) 2e-03(λ1e+03)
