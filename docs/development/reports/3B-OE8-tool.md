@@ -25,7 +25,7 @@ Session `session_01TKnZLMKDoHwdVNSfVUjtcW`, branch `claude/project-thread-ogqyf6
 - `tests/oe8.test.ts`, `oe8-review`, `oe8-panel`, `bundle-budget`, `repo-hygiene`: 117/117. The implementer's full unit run (all 460 files) is before the fix round, which changed `verdict.ts`, `panel.ts`, a test file and documents only.
 - `npx vite build`, `npm run budget`: ok. Growth: the shared tools worker 13.5 → 30.3 kB (the job, E-8, E-7 and E-6 now in it; ceiling 14 → 31); other chunks 2387.9 → 2421.2 kB (+33.2: the panel 31.0 kB, the job's check, the shared words, the refraction split out of coverage; ceiling 2410 → 2425); precache code 11337.7 → 11388.2 kB (+50.4; ceiling 11362 → 11392, taken from precache data/'s unused room, 1344 → 1314, the total 12706 unchanged). Two ceilings are 3 kB above the measured size because a Pages build with refreshed data measures about 1.5 kB more and would otherwise fail after the merge; the owner lifted the ceilings for the repository (DECISIONS, "Decided 2026-12-16, night").
 - Journeys `oe8-determine` (92 s, pictures at scale 2) and `oe7-uncertainty`: pass.
-- D-64: `f3527b78…` on main, `3fa876fd…` here (the worker's imports moved). One Heavy and one Fleet run are owed on the owner's word.
+- D-64: `f3527b78…` on main, `3fa876fd…` here (the worker's imports moved). The one Heavy and Fleet run the owner allowed ("อนุญาต หนึ่งรอบ", DECISIONS, "Decided 2026-12-18"): `heavy.yml` run [50319244346](https://github.com/ROYIN001/Orbitlab/actions/runs/50319244346), `suite` `both`, on head `3c93a79`, all 44 jobs green (2026-12-18, 14:48Z to 15:58Z).
 
 ## Times in a browser (Chromium, this machine)
 
