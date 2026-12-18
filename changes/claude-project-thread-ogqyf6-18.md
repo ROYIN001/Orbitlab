@@ -1,6 +1,7 @@
 ## CHANGELOG
 
 - Docs (S20 3B, OE-9 step 1, plan only): the brief `docs/development/plan/S20-3B-OE9.md` has its third issue, §8: the sun-synchronous and repeat-track solver as an engine that nothing calls yet (`src/astro/tools/sunsync.ts`): the node's rate with J2 to the second order and the zonals to J20, the sun-synchronous inclination in closed form, and the repeat orbit finished on two short Cowell runs by the crossings of the equator, with an acceptance set of nine rows fixed before any code. The pre-check is in `tests/fixtures/astro/evidence/oe9-solver-precheck/`. No code of the app changes.
+- Tests: the first case of `tests/navigation.test.ts` gets a 30 s limit of time: it takes 3.6 s on a CI shard and took 5.08 s on a loaded one, which failed the Pages run after #343 (run 50338049257); no bound changes.
 
 ## PROGRESS
 
