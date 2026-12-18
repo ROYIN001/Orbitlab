@@ -4,7 +4,7 @@ import { text as numerical } from '../oe1/text';
 import { text as sky } from '../oe2/text';
 import { text } from './text';
 import { determineTitle } from './title';
-import { misfit, onePass, verdictOf } from './verdict';
+import { misfit, onePass, verdictOf, shownTone } from './verdict';
 import { KIND_COLORS, distance, scatter, speedOf } from './plot';
 import type { Reason } from '../../../orbit/oe-determine-data';
 import styles from './panel.css?inline';
@@ -211,7 +211,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       // The rules are verdict.ts's: one pass or a misfit makes a usable answer's tone weak.
       const verdict = verdictOf(d), pass = onePass(d), wrong = misfit(d);
       const box = output.querySelector<HTMLElement>('.verdict')!;
-      box.className = 'verdict ' + (verdict.tone || (pass || wrong ? 'weak' : ''));
+      box.className = 'verdict ' + shownTone(d);
       box.textContent = w[verdict.key];
       output.querySelector<HTMLElement>('.one-pass')!.hidden = !pass;
       output.querySelector<HTMLElement>('.misfit')!.hidden = !wrong;

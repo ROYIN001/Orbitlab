@@ -34,3 +34,9 @@ export const onePass = (d: Done): boolean => d.sites === 1 && d.span < PASS_SPAN
 
 /** The residuals are much larger than the sigmas given, on an answer that is not refused. */
 export const misfit = (d: Done): boolean => verdictOf(d).tone !== 'bad' && d.rms > MISFIT_RMS;
+
+/** The tone the panel shows: the verdict's, with '' made 'weak' when the data are one pass or the residuals a misfit. */
+export function shownTone(d: Done): Tone {
+  const tone = verdictOf(d).tone;
+  return tone || (onePass(d) || misfit(d) ? 'weak' : '');
+}
