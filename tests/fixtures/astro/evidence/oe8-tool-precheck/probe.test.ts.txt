@@ -1,0 +1,93 @@
+import { it } from 'vitest';
+import { readFileSync, appendFileSync, writeFileSync } from 'node:fs';
+import { parseTle, type ElementSet } from '../src/orbit/tle';
+import { refraction } from '../src/orbit/visibility';
+import { determineOrbit, exampleObservations } from '../src/orbit/oe-determine';
+
+const OUT = '/home/claude/scratch-oe8-proto/precheck.txt';
+const log = (s: string) => appendFileSync(OUT, s + '\n');
+const read = (a: string, b: string, n?: string) => (parseTle(a, b, n) as { elements: ElementSet }).elements;
+const ver = readFileSync('tests/fixtures/sgp4/SGP4-VER.TLE', 'utf8').split(/\r?\n/);
+const fromVer = (name: string) => { const i = ver.findIndex(l => l.includes(name)); return read(ver[i + 1], ver[i + 2].slice(0, 69), name); };
+const hist = JSON.parse(readFileSync('tests/fixtures/astro/tools/history/orekit-history.json', 'utf8')).histories;
+const newest = (name: string) => { const [a, b] = hist.find((h: { name: string }) => h.name === name).lines.at(-1); return read(a, b, name); };
+const [n, l1, l2] = readFileSync('tests/fixtures/gp/iss.tle', 'utf8').trim().split('\n');
+const ISS = read(l1, l2, n);
+const FULL = { degree: 20, sun: true, moon: true, drag: true, radiation: true, ratio: 0.01 };
+const J2 = { degree: 2, sun: false, moon: false, drag: false, radiation: false, ratio: 0.01 };
+const DEG = Math.PI / 180;
+const epoch = (el: ElementSet) => el.jdEpoch + el.jdEpochFrac + 0.1;
+const brief = (d: ReturnType<typeof determineOrbit>) => d.status !== 'done' ? JSON.stringify(d)
+  : `why ${d.why} steps ${d.steps} flights ${d.flights} size ${d.size.toExponential(2)} rms ${d.rms.toFixed(3)} count ${d.count} span ${(d.span / 3600).toFixed(2)} h `
+  + `sigmas ${d.sigmas.map(x => x.toPrecision(3)).join(',')} fromSet ${d.fromSet.map(x => x.toFixed(1)).join(',')}`;
+const timed = <T>(f: () => T): [T, number] => { const t = performance.now(); const r = f(); return [r, (performance.now() - t) / 1000]; };
+
+it('P1 refraction inversion', () => {
+  appendFileSync(OUT, '\n--- second run ---\n');
+  let worst = 0, at = 0, worstIter = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (let a = -1; a <= 90; a += 0.01) {
+    const app = a * DEG;
+    let e = app;
+    for (let j = 0; j < 10; j++) {
+      e = app - refraction(e);
+      const miss = Math.abs(e + refraction(e) - app);
+      worstIter[j] = Math.max(worstIter[j], miss);
+    }
+    const miss = Math.abs(e + refraction(e) - app);
+    if (miss > worst) { worst = miss; at = a; }
+  }
+  log(`P1 apparent -1..90 by 0.01 deg, 10 fixed-point iterates: worst |e+R(e)-app| ${worst.toExponential(2)} rad at ${at.toFixed(2)} deg; by iterate ${worstIter.map(x => x.toExponential(1)).join(' ')}`);
+  for (const a of [0, 3, 5, 10, 15, 20, 45, 89]) log(`  R at true ${a} deg: ${(refraction(a * DEG) / DEG * 3600).toFixed(1)}″`);
+}, 60_000);
+
+it.skip('P2 apparent elevations removed', () => {
+  for (const apparent of [false, true]) {
+    const ex = exampleObservations({ kind: 'observations', el: ISS, jd: epoch(ISS), table: null, ...J2, site: { name: 'Bangkok', lat: 13.736, lon: 100.523, height: 10 }, kinds: ['azel'], hours: 24, apparent, seed: 7 });
+    const d = determineOrbit({ kind: 'determine', el: ISS, jd: epoch(ISS), table: null, ...J2, source: { kind: 'table', text: ex.text, apparent } });
+    log(`P2 angles 24 h Bangkok J2, written ${apparent ? 'apparent, removed' : 'geometric'}: ${brief(d)} r ${d.status === 'done' ? d.r.map(x => x.toFixed(3)).join(',') : ''}`);
+    if (apparent) {
+      const wrong = determineOrbit({ kind: 'determine', el: ISS, jd: epoch(ISS), table: null, ...J2, source: { kind: 'table', text: ex.text, apparent: false } });
+      log(`P2 the same apparent table read as geometric: ${brief(wrong)} r ${wrong.status === 'done' ? wrong.r.map(x => x.toFixed(3)).join(',') : ''}`);
+    }
+  }
+}, 600_000);
+
+it('P3 the element set as the source, five orbits', () => {
+  for (const [name, el] of [['station', ISS], ['sun-synchronous', newest('sun-synchronous')], ['navigation', newest('navigation')],
+    ['MOLNIYA 2-14', fromVer('MOLNIYA 2-14')], ['ITALSAT 2', fromVer('ITALSAT 2')]] as const) {
+    for (const hours of [6, 24, 72]) { if (name !== 'station' && name !== 'MOLNIYA 2-14' && hours !== 24) continue;
+      const [d, s] = timed(() => determineOrbit({ kind: 'determine', el, jd: epoch(el), table: null, ...FULL, source: { kind: 'set', hours, every: 10, sigma: 1000 } }));
+      log(`P3 ${name} ${hours} h every 10 min sigma 1 km, full: ${s.toFixed(1)} s ${brief(d)}`);
+    }
+  }
+}, 3_000_000);
+
+it.skip('P4 the longest spans the panel allows', () => {
+  const [d, s] = timed(() => determineOrbit({ kind: 'determine', el: ISS, jd: epoch(ISS), table: null, ...FULL, source: { kind: 'set', hours: 72, every: 5, sigma: 100 } }));
+  log(`P4 station 72 h every 5 min full: ${s.toFixed(1)} s ${brief(d)}`);
+  const ex = exampleObservations({ kind: 'observations', el: ISS, jd: epoch(ISS), table: null, ...FULL, site: { name: 'Quito', lat: -0.2, lon: -78.5, height: 2850 }, kinds: ['azel', 'range', 'rate'], hours: 24, apparent: false, seed: 3 });
+  const [e, t] = timed(() => determineOrbit({ kind: 'determine', el: ISS, jd: epoch(ISS), table: null, ...FULL, source: { kind: 'table', text: ex.text, apparent: false } }));
+  log(`P4 example Quito 24 h three kinds full: ${t.toFixed(1)} s ${brief(e)}`);
+}, 1_800_000);
+
+it.skip('P5 one pass', () => {
+  for (const kinds of [['azel'], ['range'], ['rate'], ['range', 'rate'], ['azel', 'range']]) {
+    const ex = exampleObservations({ kind: 'observations', el: ISS, jd: epoch(ISS), table: null, ...J2, site: { name: 'Bangkok', lat: 13.736, lon: 100.523, height: 10 }, kinds, hours: 24, apparent: false, seed: 11 });
+    const lines = ex.text.split('\n').filter(l => /^\d/.test(l));
+    const t0 = Date.parse(lines[0].split(' ')[0]);
+    const pass = lines.filter(l => Date.parse(l.split(' ')[0]) - t0 < 20 * 60_000);
+    const text = ex.text.split('\n').filter(l => !/^\d/.test(l)).join('\n') + '\n' + pass.join('\n');
+    const [d, s] = timed(() => determineOrbit({ kind: 'determine', el: ISS, jd: epoch(ISS), table: null, ...J2, source: { kind: 'table', text, apparent: false } }));
+    log(`P5 one pass ${kinds.join('+')} (${pass.length} lines): ${s.toFixed(1)} s ${brief(d)}`);
+  }
+}, 600_000);
+
+it('P6 example noise', () => {
+  const r: number[] = [];
+  for (let seed = 1; seed <= 10; seed++) {
+    const ex = exampleObservations({ kind: 'observations', el: ISS, jd: epoch(ISS), table: null, ...J2, site: { name: 'Bangkok', lat: 13.736, lon: 100.523, height: 10 }, kinds: ['azel', 'range'], hours: 24, apparent: false, seed });
+    const d = determineOrbit({ kind: 'determine', el: ISS, jd: epoch(ISS), table: null, ...J2, source: { kind: 'table', text: ex.text, apparent: false } });
+    if (d.status === 'done') r.push(d.rms);
+  }
+  log('P6 example angles+range Bangkok J2, ten seeds: rms ' + r.map(x => x.toFixed(3)).join(' '));
+}, 600_000);
