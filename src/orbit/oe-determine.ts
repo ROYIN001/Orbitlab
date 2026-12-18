@@ -1,260 +1,346 @@
 /**
- * OE-8 (prototype): one object's orbit fitted to observations, in the shared Orbit tools worker. The fit is E-8's
- * `determine` (src/astro/tools/determine.ts) at the first observation's instant; the first guess is the object's
- * element set by the app's SGP4 at that instant. The observations are positions sampled from the element set, or a
- * table the user pastes (or an example the job writes from the object's own flight).
+ * OE-8: one object's orbit fitted to observations, in the shared Orbit tools worker (docs/development/plan/S20-3B-OE8.md,
+ * section 9, "The job"). The fit is E-8's `determine` (src/astro/tools/determine.ts) at the earliest observation's
+ * instant; the first guess is the object's element set by the app's SGP4 at that instant. The observations are
+ * positions from the element set, or a table the person pastes or types (or an example this job writes from the
+ * object's own flight). The job adds no arithmetic of its own beyond units, sorting and step 8, which is written out
+ * so that a test can repeat it bit for bit.
  */
 import { ECSS_LEVELS } from '../astro/base/activity';
 import { EGM2008_20 } from '../astro/base/egm2008-20';
-import type { State } from '../astro/base/frames';
+import { EARTH_ROTATION_RATE, framesAt, itrfToGcrfState, matT, matVec, type State } from '../astro/base/frames';
+import { ecefFromGeodetic, enuBasis } from '../astro/base/geodesy';
 import { type EopTable, type Jd2, eopAt, jd2, utcToTai } from '../astro/base/time';
 import { type CowellOptions, propagateCowell, temeToGcrfState } from '../astro/propagate/core';
 import { utcAfter } from '../astro/propagate/environment';
 import { isoOf, parseIso } from '../astro/tools/calendar';
 import { determine, type GroundSite, type Observation } from '../astro/tools/determine';
-import { observe, type ObservationKind } from '../astro/tools/observe';
+import { observe, type ObservingSite } from '../astro/tools/observe';
+import { EXAMPLE_KINDS, type Reason } from './oe-determine-data';
 import { refraction } from './visibility';
 import { minutesSinceEpoch, satrecFrom, sgp4 } from './sgp4';
 import type { ElementSet } from './tle';
 
-const DEG = Math.PI / 180;
-const RATIOS = [0.005, 0.01, 0.02, 0.05];
-
-export interface Forces { degree: number; sun: boolean; moon: boolean; drag: boolean; radiation: boolean; ratio: number }
-
-export interface DetermineRequest extends Forces {
-  kind: 'determine';
-  el: ElementSet;
-  /** The Sky reading's instant, a Julian date (UTC): where sampled positions start. */
-  jd: number;
-  table: EopTable | null;
-  source: { kind: 'set'; hours: number; every: number; sigma: number }
-    | { kind: 'table'; text: string; apparent: boolean };
+export interface ToolForces {
+  /** Gravity: 0 (central), 2, 4 (zonals to that degree) or 20 (20 × 20). */
+  degree: number;
+  sun: boolean; moon: boolean; drag: boolean; radiation: boolean;
+  /** Assumed area per unit mass, m²/kg: 0.005, 0.01, 0.02 or 0.05. */
+  ratio: number;
 }
 
-export interface ExampleRequest extends Forces {
+export interface DetermineRequest extends ToolForces {
+  kind: 'determine';
+  /** The object's element set, the instant of the Sky reading (a Julian date, UTC) and the page's Earth-orientation table or null. */
+  el: ElementSet; jd: number; table: EopTable | null;
+  /** Positions from the element set from `jd` (hours 6, 24 or 72; every 5, 10 or 30 minutes; sigma in m, finite and above 0), or a table. */
+  source: { kind: 'set'; hours: number; every: number; sigma: number } | { kind: 'table'; text: string; apparent: boolean };
+}
+
+export interface ExampleRequest extends ToolForces {
   kind: 'observations';
   el: ElementSet; jd: number; table: EopTable | null;
-  /** The site's name, latitude and longitude (degrees) and height (m). */
+  /** The site: a name (a letter, then letters, digits, '_' or '-'), latitude and longitude in degrees, height in m. */
   site: { name: string; lat: number; lon: number; height: number };
-  /** 'azel', 'range', 'rate', 'range2', 'rate2'. */
+  /** Some of 'azel', 'range', 'rate', each once, at least one. */
   kinds: string[];
+  /** 24. */
   hours: number;
-  /** Elevations written as seen through the air (the refraction added). */
+  /** The elevations written as seen through the air. */
   apparent: boolean;
+  /** A whole number from 0 to 2³² − 1. */
   seed: number;
 }
 
-export interface Residual { t: number; utc: string; kind: string; site: string; values: number[] }
+export interface Residual {
+  /** Seconds after the first observation; that instant as an ISO date and time, UTC, to the second, no zone letter. */
+  t: number; utc: string;
+  /** 'pos', 'azel', 'range', 'range2', 'rate' or 'rate2'; the site's name, '' for a position. */
+  kind: string; site: string;
+  /** The residuals of the observation's numbers over their sigmas. */
+  values: number[];
+}
 
-export type Determination = {
-  status: 'parse'; line: number; reason: string;
-} | {
-  status: 'done';
-  /** The instant fitted at: the first observation's, ISO UTC. */
-  epoch: string;
-  why: string; steps: number; flights: number; size: number; condition: number;
-  /** The fitted state, GCRF, m and m/s. */
-  r: number[]; v: number[];
-  /** Formal sigmas in the radial, along-track and cross-track axes: m, then m/s. */
-  sigmas: number[];
-  /** How far the fit moved from the element set's state at the same instant: radial, along-track, cross-track, m. */
-  fromSet: number[];
-  count: number; kinds: Record<string, number>; sites: number;
-  /** The root mean square of the residuals over their sigmas, and the residuals over their sigmas. */
-  rms: number; residuals: Residual[];
-  /** The span of the data, s. */
-  span: number;
-};
+export type Determination =
+  | { status: 'parse'; line: number; reason: string }
+  | {
+      status: 'done';
+      /** The first observation's instant, ISO UTC to the second, no zone letter. */
+      epoch: string;
+      /** E-6's `why`, `steps`, `size` and `condition`; §8's `flights`. */
+      why: string; steps: number; flights: number; size: number; condition: number;
+      /** The fitted state, GCRF, m and m/s. */
+      r: number[]; v: number[];
+      /** Formal sigmas, radial, along-track, cross-track: m, then m/s. */
+      sigmas: number[];
+      /** The fitted position less the element set's at the same instant, in the same axes, m. */
+      fromSet: number[];
+      /** The observations, their count by `Residual.kind`, and the number of distinct sites they name. */
+      count: number; kinds: Record<string, number>; sites: number;
+      /** The root mean square of every residual over its sigma, and each observation's residuals. */
+      rms: number; residuals: Residual[];
+      /** The last observation's `t`, s. */
+      span: number;
+    };
 
-const typed = (x: number) => Number.isFinite(x) && x > 0;
+type Refusal = { status: 'parse'; line: number; reason: Reason };
+type Row = { utc: Jd2; obs: Omit<Observation, 't'> };
 
-function flightOf(p: Forces, table: EopTable | null, hours: number): Omit<CowellOptions, 'times' | 'onState' | 'onProgress'> {
-  if (![0, 2, 4, 20].includes(p.degree) || !RATIOS.includes(p.ratio)) throw Error('Invalid settings');
+const DEG = Math.PI / 180;
+const DEGREES = [0, 2, 4, 20];
+const RATIOS = [0.005, 0.01, 0.02, 0.05];
+/** §7's field of the models' shift over the time of flight. */
+const FIELD = { gm: EGM2008_20.gm, j2: -Math.sqrt(5) * EGM2008_20.c[3], radius: EGM2008_20.radius };
+
+const invalid = () => new Error('Invalid settings');
+const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+
+/** Step 1's checks shared by both kinds of request: the forces and the instant. */
+function checkForces(p: ToolForces & { jd: number }) {
+  if (!DEGREES.includes(p.degree) || !RATIOS.includes(p.ratio) || !finite(p.jd)) throw invalid();
+}
+
+/** Step 7's flight, with its tolerance. */
+function flightOf(p: ToolForces, table: EopTable | null, tolerance: number): Omit<CowellOptions, 'times' | 'onState' | 'onProgress'> {
   return {
     forces: {
       field: { degree: p.degree, order: p.degree === 20 ? 20 : 0 }, sun: p.sun, moon: p.moon, radiation: p.radiation,
       drag: p.drag ? { model: 'msis', activity: ECSS_LEVELS.moderate } : null,
     },
     body: { mass: 1, dragArea: p.ratio, srpArea: p.ratio, cd: 2.2, cr: 1.3 },
-    tolerance: hours <= 24 ? 1e-11 : 1e-9, recordShadow: false, eop: (utc: Jd2) => eopAt(table, utc),
+    tolerance, recordShadow: false, eop: (utc: Jd2) => eopAt(table, utc),
   };
 }
 
-const FIELD = { gm: EGM2008_20.gm, j2: -Math.sqrt(5) * EGM2008_20.c[3], radius: EGM2008_20.radius };
-
-/** The element set's state at a UTC instant, GCRF, m and m/s; null where SGP4 fails. */
-function setState(el: ElementSet, utc: Jd2, table: EopTable | null): State | null {
+/** Step 2: the element set's state at a UTC instant, GCRF, m and m/s; null where SGP4 fails. */
+function setState(el: ElementSet, u: Jd2, table: EopTable | null): State | null {
   const sat = satrecFrom(el), r: number[] = [], v: number[] = [];
-  if (sgp4(sat, minutesSinceEpoch(sat, utc.a + utc.b), r, v)) return null;
-  const teme = { r: { x: r[0] * 1e3, y: r[1] * 1e3, z: r[2] * 1e3 }, v: { x: v[0] * 1e3, y: v[1] * 1e3, z: v[2] * 1e3 } };
-  return temeToGcrfState(teme, utc, (u) => eopAt(table, u));
+  if (sgp4(sat, minutesSinceEpoch(sat, u.a + u.b), r, v)) return null;
+  const teme = { r: { x: r[0] * 1000, y: r[1] * 1000, z: r[2] * 1000 }, v: { x: v[0] * 1000, y: v[1] * 1000, z: v[2] * 1000 } };
+  return temeToGcrfState(teme, u, (utc) => eopAt(table, utc));
 }
 
-/** Seconds from a to b, both UTC, as SI seconds (by TAI). */
-function seconds(a: Jd2, b: Jd2): number {
-  const ta = utcToTai(a), tb = utcToTai(b);
+/** `jd` rounded to the whole second, so that the epoch shown (and each time an example writes) is its instant. */
+const wholeSecond = (jd: number): Jd2 => parseIso(isoOf(jd2(jd), 0));
+
+/** The SI seconds from a to b (UTC both), by TAI. */
+function seconds(ta: Jd2, tb: Jd2): number {
   return ((tb.a - ta.a) + (tb.b - ta.b)) * 86400;
 }
 
-/** The radial, along-track and cross-track axes of a state, as three rows. */
-function axes(s: State): number[][] {
-  const r = [s.r.x, s.r.y, s.r.z], v = [s.v.x, s.v.y, s.v.z];
-  const unit = (a: number[]) => { const n = Math.hypot(...a); return a.map((x) => x / n); };
-  const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const R = unit(r), N = unit(cross(r, v)), T = cross(N, R);
-  return [R, T, N];
+const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** Step 8's axes of a state: r̂, ŝ = ŵ × r̂ (not normalized again) and ŵ, each a row. */
+function axes(r: number[], v: number[]): number[][] {
+  const c = cross(r, v);
+  const nr = Math.hypot(r[0], r[1], r[2]), nc = Math.hypot(c[0], c[1], c[2]);
+  const rh = [r[0] / nr, r[1] / nr, r[2] / nr], wh = [c[0] / nc, c[1] / nc, c[2] / nc];
+  return [rh, cross(wh, rh), wh];
 }
 
-/** A pasted table: sites and observations. Angles in degrees, ranges in km, rates in km/s, positions in km (GCRF). */
-export function parseTable(text: string, apparent: boolean): { status: 'parse'; line: number; reason: string } | {
-  status: 'ok'; sites: GroundSite[]; names: string[]; rows: { utc: Jd2; obs: Omit<Observation, 't'> }[];
-} {
-  const names: string[] = [], sites: GroundSite[] = [], rows: { utc: Jd2; obs: Omit<Observation, 't'> }[] = [];
+/** A word of a table is a number when `Number(word)` is finite. */
+const isNumber = (word: string) => Number.isFinite(Number(word));
+
+/** An observation's kind: the engine's kind, two-way or not, the count of its values and their unit. */
+const KINDS: Record<string, { kind: Observation['kind']; twoWay: boolean; count: number; unit: number }> = {
+  azel: { kind: 'azimuth-elevation', twoWay: false, count: 2, unit: DEG },
+  range: { kind: 'range', twoWay: false, count: 1, unit: 1000 },
+  range2: { kind: 'range', twoWay: true, count: 1, unit: 1000 },
+  rate: { kind: 'range-rate', twoWay: false, count: 1, unit: 1000 },
+  rate2: { kind: 'range-rate', twoWay: true, count: 1, unit: 1000 },
+  pos: { kind: 'position', twoWay: false, count: 3, unit: 1000 },
+};
+
+/** "The table": sites and observations. Angles in degrees, ranges in km, rates in km/s, positions in km (GCRF). */
+export function parseTable(text: string, apparent: boolean): { status: 'parse'; line: number; reason: string }
+  | { status: 'ok'; sites: GroundSite[]; names: string[]; rows: { utc: Jd2; obs: Omit<Observation, 't'> }[] } {
+  const names: string[] = [], sites: GroundSite[] = [], rows: Row[] = [];
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
-    const words = lines[i].replace(/#.*/, '').trim().split(/[\s,;]+/).filter(Boolean);
+    const hash = lines[i].indexOf('#');
+    const words = (hash < 0 ? lines[i] : lines[i].slice(0, hash)).split(/[ \t,;]+/).filter((w) => w.length > 0);
     if (!words.length) continue;
-    const bad = (reason: string) => ({ status: 'parse' as const, line: i + 1, reason });
+    const bad = (reason: Reason): Refusal => ({ status: 'parse', line: i + 1, reason });
     if (words[0].toLowerCase() === 'site') {
-      const [, name, ...rest] = words, n = rest.map(Number);
-      if (!name || n.length !== 3 || !n.every(Number.isFinite) || Math.abs(n[0]) > 90) return bad('site');
-      if (names.includes(name)) return bad('site-twice');
-      names.push(name); sites.push({ lat: n[0] * DEG, lon: n[1] * DEG, height: n[2] });
+      if (words.length !== 5 || !words.slice(2).every(isNumber)) return bad('site');
+      const [lat, lon, height] = words.slice(2).map(Number);
+      if (!(Math.abs(lat) <= 90)) return bad('site');
+      if (names.includes(words[1])) return bad('site-twice');
+      names.push(words[1]);
+      sites.push({ lat: lat * DEG, lon: lon * DEG, height });
       continue;
     }
-    const utc = parseIso(words[0].replace(/Z$/, ''));
-    if (!Number.isFinite(utc.a + utc.b)) return bad('time');
-    const [, siteName, kindWord, ...rest] = words, n = rest.map(Number);
-    if (!n.every(Number.isFinite)) return bad('number');
-    const kind = (kindWord ?? '').toLowerCase();
-    const site = names.indexOf(siteName);
-    const of = (k: Observation['kind'], twoWay: boolean, count: number, scale: number) => {
-      if (n.length !== 2 * count || !n.slice(count).every(typed)) return bad('values');
-      if (k !== 'position' && site < 0) return bad('unknown-site');
-      let value = n.slice(0, count).map((x) => x * scale);
-      if (k === 'azimuth-elevation' && apparent) {
-        // apparent to geometric: the app's refraction is of the true elevation, so solve e + R(e) = apparent
-        let e = value[1];
-        for (let j = 0; j < 8; j++) e = value[1] - refraction(e);
-        value = [value[0], e];
-      }
-      rows.push({ utc, obs: { kind: k, twoWay, site: k === 'position' ? -1 : site, value, sigma: n.slice(count).map((x) => x * scale) } });
-      return null;
-    };
-    const fail = kind === 'azel' ? of('azimuth-elevation', false, 2, DEG)
-      : kind === 'range' ? of('range', false, 1, 1e3) : kind === 'range2' ? of('range', true, 1, 1e3)
-      : kind === 'rate' ? of('range-rate', false, 1, 1e3) : kind === 'rate2' ? of('range-rate', true, 1, 1e3)
-      : kind === 'pos' ? of('position', false, 3, 1e3) : bad('kind');
-    if (fail) return fail;
+    // TIME SITE KIND VALUES… SIGMAS…, checked in the order time, number, kind, values, unknown-site.
+    const utc = parseIso(words[0]);
+    if (!Number.isFinite(utc.a) || !Number.isFinite(utc.b)) return bad('time');
+    const numbers = words.slice(3);
+    if (!numbers.every(isNumber)) return bad('number');
+    const word = words.length > 2 ? words[2].toLowerCase() : '';
+    if (!Object.prototype.hasOwnProperty.call(KINDS, word)) return bad('kind');
+    const of = KINDS[word];
+    const n = numbers.map(Number);
+    if (n.length !== 2 * of.count || !n.slice(of.count).every((s) => s > 0)) return bad('values');
+    const site = of.kind === 'position' ? -1 : names.indexOf(words[1]);
+    if (of.kind !== 'position' && site < 0) return bad('unknown-site');
+    const value = n.slice(0, of.count).map((x) => x * of.unit), sigma = n.slice(of.count).map((x) => x * of.unit);
+    if (apparent && of.kind === 'azimuth-elevation') {
+      // The app's refraction is of the geometric elevation: e + refraction(e) = e_a, solved by ten iterates.
+      const ea = value[1];
+      let e = ea;
+      for (let k = 0; k < 10; k++) e = ea - refraction(e);
+      value[1] = e;
+    }
+    rows.push({ utc, obs: { kind: of.kind, twoWay: of.twoWay, site, value, sigma } });
   }
   if (!rows.length) return { status: 'parse', line: 0, reason: 'empty' };
   return { status: 'ok', sites, names, rows };
 }
 
-const KIND_WORD: Record<string, string> = { position: 'pos', 'azimuth-elevation': 'azel', range: 'range', 'range-rate': 'rate' };
+const KIND_WORD: Record<Observation['kind'], string> = { position: 'pos', 'azimuth-elevation': 'azel', range: 'range', 'range-rate': 'rate' };
 
 export function determineOrbit(p: DetermineRequest): Determination {
-  // 1. The observations, with their UTC instants.
-  let sites: GroundSite[] = [], names: string[] = [], rows: { utc: Jd2; obs: Omit<Observation, 't'> }[] = [];
+  // 1. The settings.
+  checkForces(p);
   const s = p.source;
+  if (s === null || typeof s !== 'object') throw invalid();
   if (s.kind === 'set') {
-    if (!(s.hours > 0 && s.hours <= 72 && s.every >= 1 && typed(s.sigma))) throw Error('Invalid settings');
-    const start = jd2(p.jd);
-    for (let t = 0; t <= s.hours * 3600 + 1e-9; t += s.every * 60) {
-      const utc = { a: start.a, b: start.b + t / 86400 };
+    if (![6, 24, 72].includes(s.hours) || ![5, 10, 30].includes(s.every) || !finite(s.sigma) || !(s.sigma > 0)) throw invalid();
+  } else if (s.kind === 'table') {
+    if (typeof s.text !== 'string' || typeof s.apparent !== 'boolean') throw invalid();
+  } else throw invalid();
+
+  // 3 and 4. The observations, with their UTC instants.
+  let sites: GroundSite[] = [], names: string[] = [];
+  let rows: Row[] = [];
+  if (s.kind === 'set') {
+    const start = utcToTai(wholeSecond(p.jd));
+    for (let k = 0; k * s.every * 60 <= s.hours * 3600; k++) {
+      const utc = utcAfter(start, k * s.every * 60);
       const st = setState(p.el, utc, p.table);
       if (!st) break;
       rows.push({ utc, obs: { kind: 'position', twoWay: false, site: -1, value: [st.r.x, st.r.y, st.r.z], sigma: [s.sigma, s.sigma, s.sigma] } });
     }
     if (!rows.length) return { status: 'parse', line: 0, reason: 'sgp4' };
   } else {
-    const t = parseTable(s.text, s.apparent);
-    if (t.status === 'parse') return t;
-    ({ sites, names, rows } = t);
+    const table = parseTable(s.text, s.apparent);
+    if (table.status === 'parse') return table;
+    ({ sites, names, rows } = table);
   }
-  rows.sort((a, b) => (a.utc.a - b.utc.a) + (a.utc.b - b.utc.b));
-  const epoch = rows[0].utc;
-  const observations: Observation[] = rows.map((r) => ({ ...r.obs, t: seconds(epoch, r.utc) }));
-  const span = Math.max(...observations.map((o) => o.t));
 
-  // 2. The first guess: the element set at the first observation, and the flight.
+  // 5. The instant fitted at: the earliest observation's, by a stable sort; t in SI seconds from it.
+  const tai = rows.map((r) => utcToTai(r.utc));
+  const order = rows.map((_, i) => i).sort((i, j) => (tai[i].a - tai[j].a) + (tai[i].b - tai[j].b));
+  const epoch = rows[order[0]].utc, epochTai = tai[order[0]];
+  const observations: Observation[] = order.map((i) => ({ ...rows[i].obs, t: seconds(epochTai, tai[i]) }));
+  let span = -Infinity;
+  for (const o of observations) span = Math.max(span, o.t);
+
+  // 6. The first guess.
   const guess = setState(p.el, epoch, p.table);
   if (!guess) return { status: 'parse', line: 0, reason: 'sgp4' };
-  const flight = flightOf(p, p.table, span / 3600);
+
+  // 7. The fit.
+  const flight = flightOf(p, p.table, span <= 24 * 3600 ? 1e-11 : 1e-9);
   const d = determine(epoch, guess, sites, observations, { flight, field: FIELD });
 
-  // 3. What is shown.
-  const M = axes(d.state.r.x === d.state.r.x ? d.state : guess);
-  const rot = (P: number[], o: number) => M.map((row) => {
-    let sum = 0;
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) sum += row[i] * row[j] * P[(o + i) * 6 + o + j];
-    return Math.sqrt(sum);
-  });
-  const sigmas = [...rot(d.covariance, 0), ...rot(d.covariance, 3)];
-  const dr = [d.state.r.x - guess.r.x, d.state.r.y - guess.r.y, d.state.r.z - guess.r.z];
-  const fromSet = M.map((row) => row[0] * dr[0] + row[1] * dr[1] + row[2] * dr[2]);
-  const tai = utcToTai(epoch);
+  // 8. What is shown.
+  const R = [d.state.r.x, d.state.r.y, d.state.r.z], V = [d.state.v.x, d.state.v.y, d.state.v.z];
+  const fitted = [...R, ...V].every(Number.isFinite);
+  const m = fitted ? axes(R, V) : axes([guess.r.x, guess.r.y, guess.r.z], [guess.v.x, guess.v.y, guess.v.z]);
+  const P = d.covariance, sigmas: number[] = [];
+  for (const o of [0, 3]) {
+    for (let i = 0; i < 3; i++) {
+      let sum = 0;
+      for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) sum += m[i][j] * m[i][k] * P[(o + j) * 6 + o + k];
+      sigmas.push(Math.sqrt(sum));
+    }
+  }
+  const dr = [R[0] - guess.r.x, R[1] - guess.r.y, R[2] - guess.r.z];
+  const fromSet = [0, 1, 2].map((i) => m[i][0] * dr[0] + m[i][1] * dr[1] + m[i][2] * dr[2]);
   const kinds: Record<string, number> = {};
   const residuals = observations.map((o, i): Residual => {
-    const word = KIND_WORD[o.kind] + (o.twoWay ? '2' : '');
-    kinds[word] = (kinds[word] ?? 0) + 1;
-    return { t: o.t, utc: isoOf(utcAfter(tai, o.t), 0), kind: word, site: o.site < 0 ? '' : names[o.site], values: d.residuals[i].map((x, k) => x / o.sigma[k]) };
+    const kind = KIND_WORD[o.kind] + (o.twoWay ? '2' : '');
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
+    return {
+      t: o.t, utc: isoOf(utcAfter(epochTai, o.t), 0), kind, site: o.site >= 0 ? names[o.site] : '',
+      values: d.residuals[i].map((x, k) => x / o.sigma[k]),
+    };
   });
-  const all = residuals.flatMap((r) => r.values);
-  const rms = Math.sqrt(all.reduce((a, x) => a + x * x, 0) / all.length);
+  let squares = 0, numbers = 0;
+  for (const r of residuals) for (const x of r.values) { squares += x * x; numbers++; }
   return {
-    status: 'done', epoch: isoOf(epoch, 0), why: d.fit.why, steps: d.fit.steps, flights: d.flights, size: d.fit.size, condition: d.fit.condition,
-    r: [d.state.r.x, d.state.r.y, d.state.r.z], v: [d.state.v.x, d.state.v.y, d.state.v.z], sigmas, fromSet,
-    count: observations.length, kinds, sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms, residuals, span,
+    status: 'done', epoch: isoOf(epoch, 0), why: d.fit.why, steps: d.fit.steps, flights: d.flights, size: d.fit.size,
+    condition: d.fit.condition, r: R, v: V, sigmas, fromSet, count: observations.length, kinds,
+    sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms: Math.sqrt(squares / numbers), residuals, span,
   };
 }
 
+/** §8's site at a UTC instant, formed again as src/astro/tools/determine.ts forms it (that module keeps it private). */
+function siteAt(utc: Jd2, g: GroundSite, eop: CowellOptions['eop']): ObservingSite {
+  const f = framesAt(utc, eop(utc));
+  const { r: R, v: V } = itrfToGcrfState(f, { r: ecefFromGeodetic(g.lat, g.lon, g.height), v: { x: 0, y: 0, z: 0 } });
+  const p = { x: f.gcrfToPef[6], y: f.gcrfToPef[7], z: f.gcrfToPef[8] }, w2 = EARTH_ROTATION_RATE * EARTH_ROTATION_RATE;
+  const Rp = R.x * p.x + R.y * p.y + R.z * p.z;
+  const A = { x: -w2 * (R.x - Rp * p.x), y: -w2 * (R.y - Rp * p.y), z: -w2 * (R.z - Rp * p.z) };
+  const toGcrf = matT(f.gcrfToItrf), e = enuBasis(g.lat, g.lon);
+  return { r: R, v: V, a: A, east: matVec(toGcrf, e.east), north: matVec(toGcrf, e.north), up: matVec(toGcrf, e.up) };
+}
+
+const SITE_NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
 /** An example table: the object flown from its element set with the chosen forces, seen from one site, with noise. */
 export function exampleObservations(p: ExampleRequest): { text: string } {
-  const start = jd2(p.jd), first = setState(p.el, start, p.table);
-  if (!first) throw Error('SGP4');
-  const flight = flightOf(p, p.table, p.hours);
-  const times = Array.from({ length: Math.floor(p.hours * 60) + 1 }, (_, i) => i * 60);
+  checkForces(p);
+  const g = p.site;
+  if (g === null || typeof g !== 'object' || typeof g.name !== 'string' || !SITE_NAME.test(g.name)
+      || !finite(g.lat) || !finite(g.lon) || !finite(g.height) || !(Math.abs(g.lat) <= 90)) throw invalid();
+  const kinds = p.kinds;
+  if (!Array.isArray(kinds) || !kinds.length || new Set(kinds).size !== kinds.length
+      || !kinds.every((k) => (EXAMPLE_KINDS as readonly unknown[]).includes(k))) throw invalid();
+  if (p.hours !== 24 || !Number.isInteger(p.seed) || p.seed < 0 || p.seed > 2 ** 32 - 1 || typeof p.apparent !== 'boolean') throw invalid();
+
+  const start = wholeSecond(p.jd);
+  const first = setState(p.el, start, p.table);
+  if (!first) throw new Error('SGP4');
+  const flight = flightOf(p, p.table, 1e-11);
+  const times = Array.from({ length: 1 + p.hours * 60 }, (_, i) => i * 60);
   const states = propagateCowell(first.r, first.v, start, { ...flight, times }).states;
-  const site: GroundSite = { lat: p.site.lat * DEG, lon: p.site.lon * DEG, height: p.site.height };
-  let seed = p.seed >>> 0;
-  const uniform = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) + 0.5) / 4294967296;
-  const gauss = () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
-  const lines = [`# ${p.el.name ?? 'object'}: example observations made by the app's own models, with noise`, `site ${p.site.name} ${p.site.lat} ${p.site.lon} ${p.site.height}`];
+  const site: GroundSite = { lat: g.lat * DEG, lon: g.lon * DEG, height: g.height };
+
+  let state = p.seed;
+  const uniform = () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return (state + 0.5) / 4294967296;
+  };
+  const normal = () => {
+    const u1 = uniform(), u2 = uniform();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  };
+  const lines = [
+    `# ${p.el.name ? p.el.name : 'object'}: example observations made by the app's own models, with noise`,
+    `site ${g.name} ${g.lat} ${g.lon} ${g.height}`,
+  ];
   const tai = utcToTai(start);
-  const sigma: Record<string, number[]> = { azel: [0.006, 0.006], range: [0.01], rate: [0.00001], range2: [0.01], rate2: [0.00001] };
+  const wanted = EXAMPLE_KINDS.filter((k) => kinds.includes(k));
   states.forEach((st, i) => {
     const utc = utcAfter(tai, times[i]);
-    const at = siteOf(utc, site, flight.eop);
-    const el = observe('azimuth-elevation', false, st, at, FIELD).value[1];
-    if (!(el > 10 * DEG)) return;
+    const at = siteAt(utc, site, flight.eop);
+    const angles = observe('azimuth-elevation', false, st, at, FIELD).value;
+    if (!(angles[1] > 10 * DEG)) return;
     const when = isoOf(utc, 0) + 'Z';
-    for (const k of p.kinds) {
-      const kind: ObservationKind = k === 'azel' ? 'azimuth-elevation' : k.startsWith('range') ? 'range' : 'range-rate';
-      const value = observe(kind, k.endsWith('2'), st, at, FIELD).value;
+    for (const k of wanted) {
       if (k === 'azel') {
-        const az = (value[0] / DEG + gauss() * 0.006 + 360) % 360, e = value[1] / DEG + gauss() * 0.006;
-        const shown = p.apparent ? e + refraction(e * DEG) / DEG : e;
-        lines.push(`${when} ${p.site.name} azel ${az.toFixed(5)} ${shown.toFixed(5)} 0.006 0.006`);
+        const az = angles[0] / DEG + normal() * 0.006, e = angles[1] / DEG + normal() * 0.006;
+        const written = p.apparent ? e + refraction(e * DEG) / DEG : e;
+        lines.push(`${when} ${g.name} azel ${(((az % 360) + 360) % 360).toFixed(5)} ${written.toFixed(5)} 0.006 0.006`);
+      } else if (k === 'range') {
+        const value = observe('range', false, st, at, FIELD).value[0] / 1000 + normal() * 0.01;
+        lines.push(`${when} ${g.name} range ${value.toFixed(4)} 0.01`);
       } else {
-        const scale = k.startsWith('range') ? 1e3 : 1e3, sd = sigma[k][0];
-        lines.push(`${when} ${p.site.name} ${k} ${(value[0] / scale + gauss() * sd).toFixed(k.startsWith('range') ? 4 : 7)} ${sd}`);
+        const value = observe('range-rate', false, st, at, FIELD).value[0] / 1000 + normal() * 1e-5;
+        lines.push(`${when} ${g.name} rate ${value.toFixed(7)} 0.00001`);
       }
     }
   });
   return { text: lines.join('\n') + '\n' };
-}
-
-// The site as E-8 forms it (§8 of the brief), for the example's elevations and values.
-import { EARTH_ROTATION_RATE, framesAt, itrfToGcrfState, matT, matVec } from '../astro/base/frames';
-import { ecefFromGeodetic, enuBasis } from '../astro/base/geodesy';
-function siteOf(utc: Jd2, g: GroundSite, eop: CowellOptions['eop']) {
-  const f = framesAt(utc, eop(utc));
-  const { r: R, v: V } = itrfToGcrfState(f, { r: ecefFromGeodetic(g.lat, g.lon, g.height), v: { x: 0, y: 0, z: 0 } });
-  const p = { x: f.gcrfToPef[6], y: f.gcrfToPef[7], z: f.gcrfToPef[8] }, w = EARTH_ROTATION_RATE;
-  const Rp = R.x * p.x + R.y * p.y + R.z * p.z;
-  const A = { x: -w * w * (R.x - Rp * p.x), y: -w * w * (R.y - Rp * p.y), z: -w * w * (R.z - Rp * p.z) };
-  const e = enuBasis(g.lat, g.lon), T = matT(f.gcrfToItrf);
-  return { r: R, v: V, a: A, east: matVec(T, e.east), north: matVec(T, e.north), up: matVec(T, e.up) };
 }

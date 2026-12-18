@@ -1,9 +1,12 @@
 import { runOrbitTool } from '../../../orbit/oe-tools-job';
-import type { DetermineRequest, Determination, ExampleRequest } from '../../../orbit/oe-determine';
+import type { DetermineRequest, ExampleRequest } from '../../../orbit/oe-determine';
 import { text as numerical } from '../oe1/text';
 import { text as sky } from '../oe2/text';
 import { text } from './text';
 import { determineTitle } from './title';
+import { misfit, onePass, verdictOf } from './verdict';
+import { KIND_COLORS, distance, scatter, speedOf } from './plot';
+import type { Reason } from '../../../orbit/oe-determine-data';
 import styles from './panel.css?inline';
 
 type Host = Pick<typeof import('../dom'), 'button' | 'el'>
@@ -17,7 +20,6 @@ type Reading = {
   age: string;
   teme: import('../../../astro/base/frames').State | null;
 };
-type Done = Extract<Determination, { status: 'done' }>;
 
 const DEGREES = [0, 2, 4, 20] as const;
 const RATIOS = ['0.005', '0.010', '0.020', '0.050'] as const;
@@ -29,41 +31,6 @@ const SITES = [
   { name: 'ChiangMai', lat: 18.79, lon: 98.98, height: 310 },
   { name: 'Quito', lat: -0.2, lon: -78.5, height: 2850 },
 ] as const;
-const KIND_COLORS: Record<string, string> = { azel: '#87e8cb', range: '#ffbd79', range2: '#ffbd79', rate: '#9fb7ff', rate2: '#9fb7ff', pos: '#e7a6ff' };
-
-/** The words for a fit's end: usable, usable with tiny last steps, not settled, or not an orbit. */
-export function verdictOf(d: Done): { key: 'ok' | 'small' | 'unsettled' | 'notOrbit' | 'model' | 'few' | 'input'; tone: '' | 'weak' | 'bad' } {
-  if (d.why === 'model' || d.why === 'few' || d.why === 'input') return { key: d.why, tone: 'bad' };
-  if (!(Math.max(...d.sigmas.slice(0, 3)) <= 1e5)) return { key: 'notOrbit', tone: 'bad' };
-  if (d.why === 'converged' || d.why === 'floor') return { key: 'ok', tone: '' };
-  if ((d.why === 'stalled' || d.why === 'steps') && d.size <= 0.1) return { key: 'small', tone: '' };
-  return { key: 'unsettled', tone: 'weak' };
-}
-
-export function distance(m: number) {
-  if (!Number.isFinite(m)) return '–';
-  if (m >= 1e6) return (m / 1000).toFixed(0) + ' km';
-  if (m >= 1000) return (m / 1000).toPrecision(4) + ' km';
-  return m.toPrecision(m >= 100 ? 4 : 3) + ' m';
-}
-const speedOf = (v: number) => !Number.isFinite(v) ? '–' : v >= 1 ? v.toPrecision(3) + ' m/s' : (v * 1000).toPrecision(3) + ' mm/s';
-
-/** The residuals over their sigmas against hours from the first observation, with the ±3 band. */
-function scatter(root: HTMLElement, d: Done) {
-  const width = Math.max(300, Math.round(root.clientWidth) || 640), height = 220, left = 40, right = width - 12, top = 10, bottom = height - 28;
-  const hours = Math.max(d.span / 3600, 1e-3), limit = 5;
-  const x = (t: number) => left + (right - left) * t / 3600 / hours;
-  const y = (v: number) => top + (bottom - top) * (limit - Math.max(-limit, Math.min(limit, v))) / (2 * limit);
-  const ticks = [-3, 0, 3].map(v => `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#47596b' : '#6b7f93'}" stroke-dasharray="${v ? '4 4' : ''}"/>`
-    + `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text>`).join('');
-  const steps = 4, xs = Array.from({ length: steps + 1 }, (_, i) => hours * i / steps)
-    .map(h => `<text x="${x(h * 3600)}" y="${height - 8}" text-anchor="${h === 0 ? 'start' : h === hours ? 'end' : 'middle'}">${hours < 1 ? (h * 60).toFixed(0) + ' min' : (h < 10 ? h.toFixed(1) : h.toFixed(0)) + ' h'}</text>`).join('');
-  const dots = d.residuals.flatMap(r => r.values.map(v =>
-    `<circle cx="${x(r.t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${Math.abs(v) > limit ? 3.5 : 2.2}" fill="${KIND_COLORS[r.kind] ?? '#ccc'}"${Math.abs(v) > 3 ? ' stroke="#ff8f8f"' : ''}/>`)).join('');
-  const band = `<rect x="${left}" y="${y(3)}" width="${right - left}" height="${y(-3) - y(3)}" fill="#1d3142" opacity="0.55"/>`;
-  root.innerHTML = `<svg viewBox="0 0 ${width} ${height}" font-size="11" fill="#9fb0c2" role="img">${band}${ticks}${xs}${dots}</svg>`;
-}
-
 export function mount(root: HTMLElement, first: Reading, capture: () => Reading, closed: AbortSignal, host: Host) {
   const { t, getLang, button, el } = host;
   const w = text[getLang()], n = numerical[getLang()], shared = sky[getLang()];
@@ -99,7 +66,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   const every = select(w.every, EVERY.map(m => m + ' ' + w.minutes), 1, 'every');
   const sigmaBox = el('label', '', w.sigma);
   const sigma = el('input', 'sigma');
-  sigma.type = 'number'; sigma.min = '0'; sigma.step = 'any'; sigma.inputMode = 'decimal'; sigma.value = '100';
+  sigma.type = 'number'; sigma.min = '0'; sigma.step = 'any'; sigma.inputMode = 'decimal'; sigma.value = '1000';
   sigmaBox.append(sigma);
   const grid = el('div', 'grid');
   grid.append(span.label, every.label);
@@ -114,7 +81,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   const example = el('details', 'example');
   const site = select(w.exampleSite, SITES.map(s => `${s.name} (${s.lat}°, ${s.lon}°)`), 0, 'site');
   const kinds = el('div', 'kinds');
-  const angle = check(w.angles, 'k-azel', true), range = check(w.range, 'k-range', false), rate = check(w.rate, 'k-rate', false);
+  const angle = check(w.angles, 'k-azel', true), range = check(w.range, 'k-range', true), rate = check(w.rate, 'k-rate', false);
   kinds.append(angle.label, range.label, rate.label);
   const write = button('watch-btn', w.example, () => void makeExample());
   example.append(el('summary', '', w.example), site.label, el('p', 'hint', w.exampleKinds), kinds, write, el('p', 'hint', w.exampleNote));
@@ -148,6 +115,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     <div class="spread"><h3>${w.result}</h3><strong class="elapsed"></strong></div>
     <p class="verdict" role="status"></p>
     <p class="long one-pass" hidden>${w.onePass}</p>
+    <p class="long misfit" hidden>${w.misfit}</p>
     <div class="info"></div>
     <h3>${w.sigmaTitle}</h3>
     <div class="cards">${w.axes.map((axis, i) => `<div style="--c:${['#87e8cb', '#ffbd79', '#9fb7ff'][i]}"><span>${axis}</span><b></b></div>`).join('')}</div>
@@ -167,7 +135,16 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     <div class="provenance"></div>
   </section>`;
   let active: AbortController | undefined;
-  closed.addEventListener('abort', () => { active?.abort(); }, { once: true });
+  // The plot is drawn to its box's width, and again when that width changes.
+  const chart = output.querySelector<HTMLElement>('.chart')!;
+  let result: Parameters<typeof scatter>[1] | undefined, drawn = -1;
+  const redraw = () => {
+    if (!result || chart.clientWidth === drawn) return;
+    drawn = chart.clientWidth;
+    scatter(chart, result);
+  };
+  const observer = new ResizeObserver(redraw);
+  closed.addEventListener('abort', () => { observer.disconnect(); active?.abort(); }, { once: true });
 
   const forces = () => ({
     el: reading.elements, jd: reading.jd, table: reading.table, degree: DEGREES[gravity.input.selectedIndex],
@@ -175,8 +152,12 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   });
 
   function clear(message: string) {
+    observer.disconnect();
     active?.abort();
     active = undefined;
+    result = undefined;
+    drawn = -1;
+    chart.replaceChildren();
     output.hidden = true;
     progress.hidden = true;
     controls.disabled = go.disabled = !reading.teme;
@@ -208,8 +189,8 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     if (!teme || closed.aborted) return;
     const chosen: DetermineRequest['source'] = tabular() ? { kind: 'table', text: area.value, apparent: apparent.input.checked }
       : { kind: 'set', hours: SPANS[span.input.selectedIndex], every: EVERY[every.input.selectedIndex], sigma: sigma.valueAsNumber };
-    if (chosen.kind === 'set' && !(chosen.sigma > 0)) return clear(w.reasons.values);
-    if (chosen.kind === 'table' && !chosen.text.trim()) return clear(w.empty);
+    if (chosen.kind === 'set' && !(Number.isFinite(chosen.sigma) && chosen.sigma > 0)) return clear(w.reasons.values);
+    if (chosen.kind === 'table' && !chosen.text.trim()) return clear(w.reasons.empty);
     const input: DetermineRequest = { kind: 'determine', ...forces(), source: chosen };
     active = new AbortController();
     const { signal } = active;
@@ -223,15 +204,17 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       if (signal.aborted || closed.aborted) return;
       active = undefined;
       if (d.status === 'parse') {
-        return clear(d.reason === 'empty' ? w.empty : d.reason === 'sgp4' ? w.sgp4 : w.parse.replace('{line}', String(d.line)) + ': ' + (w.reasons[d.reason] ?? d.reason));
+        const reason = w.reasons[d.reason as Reason];
+        return clear(d.line ? w.parse.replace('{line}', String(d.line)) + ': ' + reason : reason);
       }
       clear('');
-      const verdict = verdictOf(d);
+      // The rules are verdict.ts's: one pass or a misfit makes a usable answer's tone weak.
+      const verdict = verdictOf(d), pass = onePass(d), wrong = misfit(d);
       const box = output.querySelector<HTMLElement>('.verdict')!;
-      const onePass = d.sites === 1 && d.span < 1800;
-      box.className = 'verdict ' + (onePass && !verdict.tone ? 'weak' : verdict.tone);
+      box.className = 'verdict ' + (verdict.tone || (pass || wrong ? 'weak' : ''));
       box.textContent = w[verdict.key];
-      output.querySelector<HTMLElement>('.one-pass')!.hidden = !onePass;
+      output.querySelector<HTMLElement>('.one-pass')!.hidden = !pass;
+      output.querySelector<HTMLElement>('.misfit')!.hidden = !wrong;
       output.querySelector('.elapsed')!.textContent = ((performance.now() - began) / 1000).toFixed(1) + ' s';
       output.querySelector('.info')!.textContent = name + ' · ' + d.epoch.replace('T', ' ').slice(0, 19) + ' UTC · ' + w.at;
       output.querySelectorAll('.cards b').forEach((b, i) => { b.textContent = distance(d.sigmas[i]); });
@@ -256,7 +239,9 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       output.querySelector('.provenance')!.textContent = (tabular() ? w.fromTable : w.fromSet) + ' · DOP853 · ' + gravity.input.value
         + (input.radiation || input.drag ? ' · ' + n.assume + ' A/m = ' + ratio.input.value + ' m²/kg' : '');
       output.hidden = false;
-      scatter(output.querySelector<HTMLElement>('.chart')!, d);
+      result = d;
+      redraw();
+      observer.observe(chart);
       if (scroll && matchMedia('(max-width:780px)').matches) output.scrollIntoView({ block: 'start' });
     } catch {
       if (!signal.aborted && !closed.aborted) clear(n.failed);

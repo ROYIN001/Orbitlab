@@ -1,4 +1,7 @@
-// Loaded only when the tool is opened. The force settings reuse OE-1's labels. Prototype wording, for the owner.
+// Loaded only when the tool is opened. The force settings reuse OE-1's labels. The wording is the prototype's, as the
+// owner approved it (docs/DECISIONS.md, "Decided 2026-12-18"), with the misfit text of plan S20-3B-OE8 §9.
+import type { Reason } from '../../../orbit/oe-determine-data';
+
 export const text = {
   th: {
     lead: 'หาวงโคจรของวัตถุนี้ที่อธิบายข้อมูลสังเกตได้ดีที่สุด (วิธีกำลังสองน้อยที่สุดแบบถ่วงน้ำหนัก) พร้อมบอกว่าคำตอบแน่นอนแค่ไหน ค่าเริ่มต้นของการคำนวณมาจากชุดค่าวงโคจรของวัตถุนี้',
@@ -17,12 +20,13 @@ export const text = {
     unsettled: 'การปรับค่ายังไม่ลงตัว คำตอบนี้ยังไม่ควรใช้', notOrbit: 'ข้อมูลไม่พอจะกำหนดวงโคจร (ความไม่แน่นอนเกิน 100 km)',
     model: 'คำนวณการโคจรไม่สำเร็จ', few: 'ข้อมูลน้อยเกินไป ต้องมีค่าการวัดอย่างน้อย 6 ค่า', input: 'ข้อมูลบางส่วนใช้ไม่ได้',
     onePass: 'ข้อมูลมาจากการผ่านครั้งเดียว คำตอบแม่นเฉพาะช่วงใกล้การผ่านนั้น',
+    misfit: 'ค่าคงเหลือใหญ่กว่าความคลาดเคลื่อนที่ให้มามาก (RMS เกิน 2) ข้อมูลกับแบบจำลองไม่เข้ากัน ความไม่แน่นอนที่แสดงจึงน้อยกว่าความจริง',
     axes: ['แนวรัศมี', 'แนวโคจร', 'แนวขวาง'], sigmaTitle: 'ความไม่แน่นอนของตำแหน่ง (1σ)', velocity: 'ความเร็ว (1σ)',
     state: 'สถานะ GCRF', position: 'ตำแหน่ง (km)', speed: 'ความเร็ว (km/s)',
     residuals: 'ค่าคงเหลือ หารด้วยความคลาดเคลื่อนที่ให้มา', rms: 'RMS ของค่าคงเหลือ / σ', rmsNote: 'ใกล้ 1 แปลว่าข้อมูลกับแบบจำลองเข้ากันได้ดีตามความคลาดเคลื่อนที่ให้มา',
     moved: 'ห่างจากชุดค่าวงโคจรที่เวลาเดียวกัน', counts: 'ข้อมูลที่ใช้', steps: 'รอบการปรับ', runs: 'การคำนวณวงโคจร',
-    parse: 'อ่านตารางไม่ได้ที่บรรทัด {line}', empty: 'ยังไม่มีข้อมูลสังเกตในตาราง', sgp4: 'SGP4 คำนวณชุดค่าวงโคจรนี้ไม่ได้',
-    reasons: { site: 'บรรทัด site ต้องมีชื่อ ละติจูด ลองจิจูด และความสูง', 'site-twice': 'ชื่อสถานีซ้ำ', time: 'เวลาไม่ถูกต้อง', number: 'มีค่าที่ไม่ใช่ตัวเลข', values: 'จำนวนค่าไม่ครบหรือความคลาดเคลื่อนไม่เกิน 0', 'unknown-site': 'ยังไม่ได้บอกสถานีนี้ในบรรทัด site', kind: 'ไม่รู้จักชนิดการวัด' } as Record<string, string>,
+    parse: 'อ่านตารางไม่ได้ที่บรรทัด {line}',
+    reasons: { site: 'บรรทัด site ต้องมีชื่อ ละติจูด ลองจิจูด และความสูง', 'site-twice': 'ชื่อสถานีซ้ำ', time: 'เวลาไม่ถูกต้อง', number: 'มีค่าที่ไม่ใช่ตัวเลข', values: 'จำนวนค่าไม่ครบหรือความคลาดเคลื่อนไม่เกิน 0', 'unknown-site': 'ยังไม่ได้บอกสถานีนี้ในบรรทัด site', kind: 'ไม่รู้จักชนิดการวัด' , empty: 'ยังไม่มีข้อมูลสังเกตในตาราง', sgp4: 'SGP4 คำนวณชุดค่าวงโคจรนี้ไม่ได้' } satisfies Record<Reason, string>,
     note: 'คำตอบคิดจากแบบจำลองแรงที่เลือก ความไม่แน่นอนเป็นค่าตามสูตร (formal) จากความคลาดเคลื่อนที่ให้มา ไม่รวมความผิดพลาดของแบบจำลองแรงหรือของสถานี',
   },
   en: {
@@ -42,12 +46,13 @@ export const text = {
     unsettled: 'The fit did not settle: do not use this answer', notOrbit: 'The data do not fix an orbit (uncertainty over 100 km)',
     model: 'The flight could not be computed', few: 'Too few data: at least 6 measured values are needed', input: 'Some of the data cannot be used',
     onePass: 'The data come from one pass: the answer holds near that pass only',
+    misfit: 'The residuals are much larger than the given 1σ (RMS over 2): data and model disagree, so the uncertainty shown is too small.',
     axes: ['Radial', 'Along-track', 'Cross-track'], sigmaTitle: 'Position uncertainty (1σ)', velocity: 'Velocity (1σ)',
     state: 'State, GCRF', position: 'Position (km)', speed: 'Velocity (km/s)',
     residuals: 'Residuals over the given 1σ', rms: 'RMS of residuals / σ', rmsNote: 'Near 1 means data and model agree to the given uncertainties.',
     moved: 'Offset from the element set at the same instant', counts: 'Data used', steps: 'Steps', runs: 'Flights',
-    parse: 'The table cannot be read at line {line}', empty: 'The table has no observations yet', sgp4: 'SGP4 cannot use this element set',
-    reasons: { site: 'A site line needs a name, latitude, longitude and height', 'site-twice': 'Site named twice', time: 'Invalid time', number: 'Not a number', values: 'Missing values, or a 1σ not above 0', 'unknown-site': 'Site not given in a site line', kind: 'Unknown kind' } as Record<string, string>,
+    parse: 'The table cannot be read at line {line}',
+    reasons: { site: 'A site line needs a name, latitude, longitude and height', 'site-twice': 'Site named twice', time: 'Invalid time', number: 'Not a number', values: 'Missing values, or a 1σ not above 0', 'unknown-site': 'Site not given in a site line', kind: 'Unknown kind' , empty: 'The table has no observations yet', sgp4: 'SGP4 cannot use this element set' } satisfies Record<Reason, string>,
     note: 'The answer depends on the chosen force model. The uncertainty is formal, from the given 1σ; errors of the force model or of the sites are not in it.',
   },
   ru: {
@@ -67,12 +72,13 @@ export const text = {
     unsettled: 'Подгонка не сошлась: ответ использовать нельзя', notOrbit: 'Данных недостаточно для орбиты (неопределённость более 100 км)',
     model: 'Полёт не удалось рассчитать', few: 'Слишком мало данных: нужно не менее 6 измеренных значений', input: 'Часть данных непригодна',
     onePass: 'Данные одного прохода: ответ точен только вблизи него',
+    misfit: 'Невязки намного больше заданной 1σ (СКЗ более 2): данные и модель расходятся, поэтому показанная неопределённость занижена.',
     axes: ['Радиальная', 'Вдоль орбиты', 'Поперечная'], sigmaTitle: 'Неопределённость положения (1σ)', velocity: 'Скорость (1σ)',
     state: 'Состояние, GCRF', position: 'Положение (км)', speed: 'Скорость (км/с)',
     residuals: 'Невязки, делённые на заданную 1σ', rms: 'СКЗ невязок / σ', rmsNote: 'Около 1 — данные и модель согласуются с заданной точностью.',
     moved: 'Отличие от набора элементов на тот же момент', counts: 'Использовано', steps: 'Шагов', runs: 'Полётов',
-    parse: 'Таблица не читается в строке {line}', empty: 'В таблице пока нет наблюдений', sgp4: 'SGP4 не может использовать этот набор',
-    reasons: { site: 'Строка site: имя, широта, долгота, высота', 'site-twice': 'Станция названа дважды', time: 'Неверное время', number: 'Не число', values: 'Не хватает значений или 1σ не больше 0', 'unknown-site': 'Станция не задана строкой site', kind: 'Неизвестный вид' } as Record<string, string>,
+    parse: 'Таблица не читается в строке {line}',
+    reasons: { site: 'Строка site: имя, широта, долгота, высота', 'site-twice': 'Станция названа дважды', time: 'Неверное время', number: 'Не число', values: 'Не хватает значений или 1σ не больше 0', 'unknown-site': 'Станция не задана строкой site', kind: 'Неизвестный вид' , empty: 'В таблице пока нет наблюдений', sgp4: 'SGP4 не может использовать этот набор' } satisfies Record<Reason, string>,
     note: 'Ответ зависит от выбранной модели сил. Неопределённость формальная, по заданным 1σ; ошибки модели сил и станций в неё не входят.',
   },
 };

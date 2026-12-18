@@ -13,6 +13,8 @@ import type { History, PropagationRequest } from './oe-propagation';
 import { intervalOf } from './oe-uncertainty-data';
 import type { Carried, UncertaintyRequest } from './oe-uncertainty';
 import type { DetermineRequest, Determination, ExampleRequest } from './oe-determine';
+import { FIT_ENDS, REASONS, REFUSED_ENDS, RESIDUAL_KINDS } from './oe-determine-data';
+import { isoOf, parseIso } from '../astro/tools/calendar';
 
 export const FRAMES = ['gcrf', 'eme2000', 'teme', 'itrf'] as const;
 
@@ -51,8 +53,10 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
     if (signal.aborted) throw reason();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
-    // OE-7 flies the arc 25 times (a week with every force on took 19 s on a desktop): its limit is 180 s.
-    const timer = setTimeout(fail, input.kind === 'uncertainty' || input.kind === 'determine' || input.kind === 'observations' ? 180_000 : progress ? 60_000 : 30_000);
+    // OE-7 flies the arc 25 times (a week with every force on took 19 s on a desktop): its limit is 180 s. So is
+    // OE-8's: 72 h of positions every 5 minutes with every force on took 85 s in Node (plan S20-3B-OE8 §9, P4).
+    const long = input.kind === 'uncertainty' || input.kind === 'determine' || input.kind === 'observations';
+    const timer = setTimeout(fail, long ? 180_000 : progress ? 60_000 : 30_000);
     let done = false;
     function stop() {
       if (done) return;
@@ -77,9 +81,8 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
           progress?.(data.progress);
           return;
         }
-        // Prototype: the reply's full check is Task 4's (plan §9).
-        const accepted = input.kind === 'determine' ? data && (data.status === 'parse' || data.status === 'done')
-          : input.kind === 'observations' ? typeof data?.text === 'string'
+        const accepted = input.kind === 'determine' ? validDetermination(data)
+          : input.kind === 'observations' ? validExample(data)
           : input.kind === 'uncertainty' ? validCarried(data, input.hours)
           : input.kind === 'relative' ? validRelative(data, input)
           : input.kind === 'rendezvous' ? validRendezvous(data, input)
@@ -120,6 +123,54 @@ function validCarried({ rows, interval, quality, period, history }: Carried, hou
     && new Date(row.utc + 'Z').toISOString() === row.utc + 'Z'
     && three(row.linear, measure) && three(row.rates, measure) && three(row.curved, measure)
     && Number.isFinite(row.inward) && measure(row.size));
+}
+
+/** An ISO date and time, UTC, to the second and without a zone letter, that parses back to itself. */
+function isoBack(s: unknown): boolean {
+  if (typeof s !== 'string') return false;
+  const u = parseIso(s);
+  // isoOf of an instant that is not a date is the string 'NaN', which would otherwise parse back to itself.
+  return Number.isFinite(u.a) && Number.isFinite(u.b) && isoOf(u, 0) === s;
+}
+
+/** OE-8's example (plan S20-3B-OE8 §9, "The reply's check"): a text that is not empty. */
+function validExample(data: unknown): boolean {
+  return typeof data === 'object' && data !== null && typeof (data as { text?: unknown }).text === 'string'
+    && (data as { text: string }).text.length > 0;
+}
+
+/** OE-8's determination (plan S20-3B-OE8 §9, "The reply's check"): a refusal, or a fit whose parts are of their shape. */
+function validDetermination(data: Determination): boolean {
+  if (typeof data !== 'object' || data === null) return false;
+  const whole = (x: unknown) => Number.isInteger(x) && (x as number) >= 0;
+  const among = (list: readonly string[], x: unknown) => typeof x === 'string' && list.includes(x);
+  if (data.status === 'parse') return whole(data.line) && among(REASONS, data.reason);
+  if (data.status !== 'done') return false;
+  const d = data;
+  const numbers = (x: unknown, n: number) => Array.isArray(x) && x.length === n && x.every(v => typeof v === 'number');
+  if (!isoBack(d.epoch) || !among(FIT_ENDS, d.why) || !whole(d.steps) || !whole(d.flights)
+      || typeof d.size !== 'number' || typeof d.condition !== 'number'
+      || !numbers(d.r, 3) || !numbers(d.v, 3) || !numbers(d.sigmas, 6) || !numbers(d.fromSet, 3)
+      || !whole(d.sites) || typeof d.rms !== 'number' || !Number.isFinite(d.span) || !(d.span >= 0)) return false;
+  const { kinds, residuals } = d;
+  if (typeof kinds !== 'object' || kinds === null || Array.isArray(kinds) || !Array.isArray(residuals)) return false;
+  let sum = 0;
+  for (const [key, n] of Object.entries(kinds)) {
+    if (!among(RESIDUAL_KINDS, key) || !whole(n)) return false;
+    sum += n;
+  }
+  if (!Number.isInteger(d.count) || d.count < 1 || d.count !== residuals.length || d.count !== sum) return false;
+  const refused = among(REFUSED_ENDS, d.why);
+  if (!refused && ![...d.r, ...d.v, ...d.fromSet].every(Number.isFinite)) return false;
+  let before = 0;
+  for (const x of residuals) {
+    if (typeof x !== 'object' || x === null || !Number.isFinite(x.t) || !(x.t >= before) || !isoBack(x.utc)
+        || !among(RESIDUAL_KINDS, x.kind) || typeof x.site !== 'string'
+        || !numbers(x.values, x.kind === 'pos' ? 3 : x.kind === 'azel' ? 2 : 1)
+        || (!refused && !x.values.every(Number.isFinite))) return false;
+    before = x.t;
+  }
+  return true;
 }
 
 function validHistory({ rows, steps, interval, quality }: History, hours: number) {
