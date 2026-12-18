@@ -12,6 +12,7 @@ import type { ViewRequest, ViewResult } from './oe-tools';
 import type { History, PropagationRequest } from './oe-propagation';
 import { intervalOf } from './oe-uncertainty-data';
 import type { Carried, UncertaintyRequest } from './oe-uncertainty';
+import type { DetermineRequest, Determination, ExampleRequest } from './oe-determine';
 
 export const FRAMES = ['gcrf', 'eme2000', 'teme', 'itrf'] as const;
 
@@ -41,15 +42,17 @@ export function runOrbitTool(input: RelativeRequest, signal: AbortSignal): Promi
 export function runOrbitTool(input: RendezvousRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<RendezvousResult>;
 export function runOrbitTool(input: FiniteRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<FiniteResult>;
 export function runOrbitTool(input: UncertaintyRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<Carried>;
-export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult | Carried> {
+export function runOrbitTool(input: DetermineRequest, signal: AbortSignal): Promise<Determination>;
+export function runOrbitTool(input: ExampleRequest, signal: AbortSignal): Promise<{ text: string }>;
+export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest | DetermineRequest | ExampleRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult | Carried | Determination | { text: string }> {
   return new Promise((resolve, reject) => {
     // Chromium 94 supports abort events but lacks throwIfAborted and reason.
     const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
     if (signal.aborted) throw reason();
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
     // OE-7 flies the arc 25 times (a week with every force on took 19 s on a desktop): its limit is 180 s.
-    const timer = setTimeout(fail, input.kind === 'uncertainty' ? 180_000 : progress ? 60_000 : 30_000);
+    const timer = setTimeout(fail, input.kind === 'uncertainty' || input.kind === 'determine' || input.kind === 'observations' ? 180_000 : progress ? 60_000 : 30_000);
     let done = false;
     function stop() {
       if (done) return;
@@ -74,7 +77,10 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
           progress?.(data.progress);
           return;
         }
-        const accepted = input.kind === 'uncertainty' ? validCarried(data, input.hours)
+        // Prototype: the reply's full check is Task 4's (plan §9).
+        const accepted = input.kind === 'determine' ? data && (data.status === 'parse' || data.status === 'done')
+          : input.kind === 'observations' ? typeof data?.text === 'string'
+          : input.kind === 'uncertainty' ? validCarried(data, input.hours)
           : input.kind === 'relative' ? validRelative(data, input)
           : input.kind === 'rendezvous' ? validRendezvous(data, input)
           : input.kind === 'finite' ? validFinite(data, input)
