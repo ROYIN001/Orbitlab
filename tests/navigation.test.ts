@@ -60,7 +60,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     expect(size(last!.attitudeError)).toBeLessThan(1e-9);
     // The pad's velocity error (1σ 1 cm/s) carries on; the INS adds under a millimetre per second in two minutes of thrust.
     expect(size(last!.velocityError) - size(first!.velocityError)).toBeLessThan(1e-3);
-  });
+  }, 30_000); // flies 120 s at 0.01 s steps: 3.6 s on a CI shard, 5.08 s on a loaded one (Pages run 50338049257)
 
   it('coasts through long steps (a held coast) as through short ones', () => {
     const run = (step: number) => {

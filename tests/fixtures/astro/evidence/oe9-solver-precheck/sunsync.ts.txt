@@ -1,0 +1,114 @@
+// Stand-in of src/astro/tools/sunsync.ts coded from the plan text (pre-check only; never committed as code).
+import { EGM2008_20 } from '../../Orbitlab/src/astro/base/egm2008-20';
+import { EARTH_ROTATION_RATE } from '../../Orbitlab/src/astro/base/frames';
+import type { Jd2 } from '../../Orbitlab/src/astro/base/time';
+import { gcrfToTemeState, propagateCowell, secularRates, temeToGcrfState, type EopAt } from '../../Orbitlab/src/astro/propagate/core';
+import { j2SecondRates } from '../../Orbitlab/src/astro/propagate/j2-second';
+import { oscFromMean } from '../../Orbitlab/src/astro/propagate/short-period';
+import { zonalRates } from '../../Orbitlab/src/astro/propagate/zonal-rates';
+
+const TAU = 2 * Math.PI, DAY = 86400;
+const GM = EGM2008_20.gm, RF = EGM2008_20.radius, J2 = -Math.sqrt(5) * EGM2008_20.c[3];
+export const SUN_RATE = TAU / (365.2422 * DAY);
+export const PRECESSION_RATE = (5028.796195 / 3600) * (Math.PI / 180) / (36525 * DAY);
+const W = EARTH_ROTATION_RATE;
+const LOW = 6378137 + 150e3, HIGH = 6378137 + 5000e3;
+export type RateModel = 'first' | 'second' | 'zonals';
+export interface MeanOrbit { a: number; e: number; i: number; argp: number }
+const el = (o: MeanOrbit) => ({ a: o.a, e: o.e, i: o.i, raan: 0, argp: o.argp, M: 0 });
+
+export function nodeRate(o: MeanOrbit, model: RateModel = 'zonals'): number {
+  const first = secularRates(o.a, o.e, o.i).node;
+  if (model === 'first') return first;
+  const second = first + j2SecondRates(el(o)).node;
+  if (model === 'second') return second;
+  return second + zonalRates(el(o)).sNode / Math.sin(o.i);
+}
+export function latitudeRate(o: MeanOrbit): number {
+  const n = Math.sqrt(GM / o.a ** 3), p = o.a * (1 - o.e * o.e), k = 0.75 * J2 * (RF / p) ** 2 * n, s2 = Math.sin(o.i) ** 2;
+  return n + k * (Math.sqrt(1 - o.e * o.e) * (2 - 3 * s2) + (4 - 5 * s2));
+}
+export function frozenEccentricity(a: number, i: number): { e: number; argp: number } | null {
+  if (!(Number.isFinite(a) && Number.isFinite(i))) return null;
+  const g = (ey: number) => { const o = { a, e: ey, i, argp: Math.PI / 2 }; const z = zonalRates(el(o)); return -(secularRates(a, ey, i).perigee + j2SecondRates(el(o)).turn - (Math.cos(i) * z.sNode) / Math.sin(i)) * ey + j2SecondRates(el(o)).fx + z.fx; };
+  let e0 = 0, e1 = 1e-3, g0 = g(e0), g1 = g(e1);
+  for (let k = 0; k < 30; k++) {
+    if (Math.abs(e1 - e0) <= 1e-12) break;
+    const e2 = e1 - (g1 * (e1 - e0)) / (g1 - g0); e0 = e1; g0 = g1; e1 = e2; g1 = g(e1);
+    if (k === 29 && Math.abs(e1 - e0) > 1e-12) return null;
+  }
+  if (!Number.isFinite(e1) || Math.abs(e1) >= 0.01) return null;
+  return e1 >= 0 ? { e: e1, argp: Math.PI / 2 } : { e: -e1, argp: (3 * Math.PI) / 2 };
+}
+export function sunSyncInclination(a: number, e = 0, argp = Math.PI / 2): { i: number; model: 'zonals' } | null {
+  if (![a, e, argp].every(Number.isFinite) || e < 0 || e >= 0.05 || a * (1 - e) <= LOW) return null;
+  const f = (i: number) => nodeRate({ a, e, i, argp }) + PRECESSION_RATE - SUN_RATE;
+  let lo = Math.PI / 2, hi = (179 * Math.PI) / 180;
+  if (!(f(hi) > 0)) return null;
+  for (let k = 0; k < 100; k++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+  return { i: (lo + hi) / 2, model: 'zonals' };
+}
+export type RepeatTarget = { sso: true } | { sso: false; i: number };
+export interface RepeatOptions { shape?: 'frozen' | 'circular'; epoch?: Jd2; eop?: EopAt }
+export interface RepeatAnswer { a: number; e: number; i: number; argp: number; nodalPeriod: number; nodeRate: number; miss: number; span: number; runs: number; model: 'zonals-cowell' }
+const herm = (p0: number, d0: number, p1: number, d1: number, h: number, s: number) => { const t = s / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * p0 + (t3 - 2 * t2 + t) * h * d0 + (-2 * t3 + 3 * t2) * p1 + (t3 - t2) * h * d1; };
+const slope = (xs: number[], ys: number[]) => { const N = xs.length; let mx = 0, my = 0; for (let k = 0; k < N; k++) { mx += xs[k]; my += ys[k]; } mx /= N; my /= N; let sxy = 0, sxx = 0; for (let k = 0; k < N; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; } return sxy / sxx; };
+const BODY = { mass: 1000, srpArea: 1, cr: 1.5, dragArea: 1, cd: 2.2 };
+const STEP = 60;
+function read(o: MeanOrbit, span: number, epoch: Jd2, eop: EopAt): { period: number; node: number } | null {
+  const s = oscFromMean(el(o)), g = temeToGcrfState({ r: { x: s.r[0], y: s.r[1], z: s.r[2] }, v: { x: s.v[0], y: s.v[1], z: s.v[2] } }, epoch, eop);
+  const n = Math.ceil(span / STEP), times = Array.from({ length: n + 1 }, (_, k) => k * STEP);
+  const res = propagateCowell(g.r, g.v, epoch, { forces: { field: { degree: 20, order: 0 }, sun: false, moon: false, radiation: false, drag: null }, body: BODY, eop, times });
+  const st = res.states.map((x) => gcrfToTemeState(x, epoch, eop));
+  const T: number[] = [], A: number[] = [];
+  for (let k = 1; k < st.length; k++) {
+    const p = st[k - 1], q = st[k];
+    if (p.r.z < 0 && q.r.z >= 0) {
+      let lo = 0, hi = STEP;
+      for (let it = 0; it < 60; it++) { const m = (lo + hi) / 2; if (herm(p.r.z, p.v.z, q.r.z, q.v.z, STEP, m) < 0) lo = m; else hi = m; }
+      const t = (lo + hi) / 2;
+      T.push(times[k - 1] + t); A.push(Math.atan2(herm(p.r.y, p.v.y, q.r.y, q.v.y, STEP, t), herm(p.r.x, p.v.x, q.r.x, q.v.x, STEP, t)));
+    }
+  }
+  if (T.length < 3) return null;
+  for (let k = 1; k < A.length; k++) { while (A[k] - A[k - 1] > Math.PI) A[k] -= TAU; while (A[k] - A[k - 1] < -Math.PI) A[k] += TAU; }
+  return { period: slope(T.map((_, k) => k), T), node: slope(T, A) };
+}
+export function repeatOrbit(revs: number, days: number, target: RepeatTarget, options: RepeatOptions = {}): RepeatAnswer | null {
+  const shape = options.shape ?? 'frozen', epoch = options.epoch ?? { a: 2460676.5, b: 0 }, eop = options.eop ?? (() => ({ dut1: 0, xp: 0, yp: 0 }));
+  if (!Number.isInteger(revs) || !Number.isInteger(days) || revs < 1 || days < 1) return null;
+  if (shape !== 'frozen' && shape !== 'circular') return null;
+  if (!target.sso && !(Number.isFinite(target.i) && target.i >= Math.PI / 180 && target.i <= (179 * Math.PI) / 180)) return null;
+  // closed stage
+  let a = Math.cbrt(GM * ((DAY * days) / revs / TAU) ** 2), i = target.sso ? NaN : target.i, e = 0, argp = 0;
+  for (let k = 0; k < 50; k++) {
+    if (target.sso) { const s = sunSyncInclination(a, e, argp); if (!s) return null; i = s.i; }
+    if (shape === 'frozen') { const f = frozenEccentricity(a, i); if (!f) return null; e = f.e; argp = f.argp; }
+    const f1 = (x: number) => (revs * TAU / latitudeRate({ a: x, e, i, argp })) * (W - nodeRate({ a: x, e, i, argp })) - days * TAU;
+    const step = f1(a) / ((f1(a + 1) - f1(a - 1)) / 2);
+    a -= step;
+    if (!Number.isFinite(a)) return null;
+    if (Math.abs(step) < 1e-4) break;
+    if (k === 49) return null;
+  }
+  if (!(a > LOW && a < HIGH)) return null;
+  // finish
+  const span = shape === 'frozen' ? DAY : DAY * days;
+  const closed = (x: number, y: number) => { const o = { a: x, e, i: y, argp }; return [(revs * TAU / latitudeRate(o)) * (W - nodeRate(o)) - days * TAU, nodeRate(o) + PRECESSION_RATE - SUN_RATE]; };
+  let runs = 0, last: { period: number; node: number } | null = null;
+  for (;;) {
+    if (runs === 6) return null;
+    last = read({ a, e, i, argp }, span, epoch, eop); runs++;
+    if (!last) return null;
+    const r1 = revs * last.period * (W - last.node) - days * TAU, r2 = last.node + PRECESSION_RATE - SUN_RATE;
+    const c0 = closed(a, i), ca = closed(a + 1, i), ci = closed(a, i + 1e-6);
+    const j11 = ca[0] - c0[0], j12 = (ci[0] - c0[0]) / 1e-6, j21 = ca[1] - c0[1], j22 = (ci[1] - c0[1]) / 1e-6;
+    let da: number, di: number;
+    if (target.sso) { const det = j11 * j22 - j12 * j21; da = -(j22 * r1 - j12 * r2) / det; di = -(-j21 * r1 + j11 * r2) / det; } else { da = -r1 / j11; di = 0; }
+    a += da; i += di;
+    if (Math.abs(da) < 0.01 && Math.abs(di) < 1e-9) break;
+  }
+  if (!(a > LOW && a < HIGH)) return null;
+  const miss = RF * (revs * last.period * (W - last.node) - days * TAU);
+  return { a, e, i, argp, nodalPeriod: last.period, nodeRate: last.node + PRECESSION_RATE, miss, span, runs, model: 'zonals-cowell' };
+}
