@@ -1,0 +1,51 @@
+# S3, S4, S5, S8: repeat answers, judged over the cycle (Earth-fixed longitude of crossing N+1 less crossing 1; node of date)
+frozen, 233 in 16, sun-synchronous: a 7077.7967 km, e 1.175e-3, argp 90, i 98.20960 deg; runs 2, span 1 d, 193 ms; own miss 0.0002 km, P less D/N -5.1e-5 s, e less frozenEccentricity at the answer 1.2e-8 | judge: miss 0.012 km, node of date 3.05 ppm of the Sun's
+frozen, 143 in 10, sun-synchronous: a 7164.3298 km, e 1.148e-3, argp 90, i 98.56786 deg; runs 2, span 1 d, 80 ms; own miss 0.0001 km, P less D/N -5.2e-5 s, e less frozenEccentricity at the answer 1.1e-8 | judge: miss 0.009 km, node of date 3.94 ppm of the Sun's
+frozen, 43 in 3, sun-synchronous: a 7153.1951 km, e 1.151e-3, argp 90, i 98.52113 deg; runs 2, span 1 d, 100 ms; own miss 0.0000 km, P less D/N -5.2e-5 s, e less frozenEccentricity at the answer 1.1e-8 | judge: miss 0.002 km, node of date 2.40 ppm of the Sun's
+frozen, 16 in 1, sun-synchronous: a 6646.3604 km, e 1.332e-3, argp 90, i 96.58516 deg; runs 2, span 1 d, 91 ms; own miss 0.0000 km, P less D/N -4.4e-5 s, e less frozenEccentricity at the answer 2.2e-8 | judge: miss 0.001 km, node of date 0.29 ppm of the Sun's
+frozen, 13 in 1, sun-synchronous: a 7635.3084 km, e 1.019e-3, argp 90, i 100.72356 deg; runs 2, span 1 d, 80 ms; own miss 0.0000 km, P less D/N -5.8e-5 s, e less frozenEccentricity at the answer 6.7e-9 | judge: miss 0.001 km, node of date 2.45 ppm of the Sun's
+frozen, 15 in 1, 51.6 deg: a 6875.6019 km, e 9.322e-4, argp 90, i 51.60000 deg; runs 2, span 1 d, 84 ms; own miss 0.0000 km, P less D/N -9.0e+1 s, e less frozenEccentricity at the answer 4.4e-10 | judge: miss -0.002 km
+frozen, 29 in 2, 66 deg: a 7051.6820 km, e 1.100e-4, argp 270, i 66.00000 deg; runs 2, span 1 d, 93 ms; own miss 0.0000 km, P less D/N -6.3e+1 s, e less frozenEccentricity at the answer 1.4e-9 | judge: miss -0.002 km
+frozen, 15 in 1, 30 deg: a 6860.5588 km, e 5.386e-4, argp 90, i 30.00000 deg; runs 2, span 1 d, 85 ms; own miss 0.0000 km, P less D/N -1.2e+2 s, e less frozenEccentricity at the answer 2.7e-9 | judge: miss -0.005 km
+frozen, 14 in 1, 60 deg: a 7215.6899 km, e 1.765e-3, argp 90, i 60.00000 deg; runs 2, span 1 d, 72 ms; own miss 0.0000 km, P less D/N -7.1e+1 s, e less frozenEccentricity at the answer 1.2e-8 | judge: miss -0.002 km
+frozen, 1387 in 91, 92 deg: a 6855.9844 km, e 1.398e-3, argp 90, i 92.00000 deg; runs 2, span 1 d, 78 ms; own miss 0.0027 km, P less D/N -1.1e+1 s, e less frozenEccentricity at the answer 3.6e-8 | judge: miss 0.158 km
+circular, 233 in 16, sun-synchronous: a 7077.7301 km, e 0.000e+0, argp 0, i 98.20952 deg; runs 2, span 16 d, 1575 ms; own miss 0.0000 km, P less D/N -5.3e-5 s | judge: miss 0.011 km, node of date 0.08 ppm of the Sun's
+circular, 143 in 10, sun-synchronous: a 7164.2669 km, e 0.000e+0, argp 0, i 98.56776 deg; runs 2, span 10 d, 1018 ms; own miss 0.0000 km, P less D/N -5.4e-5 s | judge: miss 0.003 km, node of date -0.83 ppm of the Sun's
+circular, 43 in 3, sun-synchronous: a 7153.1330 km, e 0.000e+0, argp 0, i 98.52105 deg; runs 2, span 3 d, 288 ms; own miss 0.0000 km, P less D/N -5.4e-5 s | judge: miss 0.001 km, node of date 0.42 ppm of the Sun's
+circular, 16 in 1, sun-synchronous: a 6646.2810 km, e 0.000e+0, argp 0, i 96.58505 deg; runs 2, span 1 d, 84 ms; own miss 0.0000 km, P less D/N -4.8e-5 s | judge: miss 0.000 km, node of date 0.27 ppm of the Sun's
+circular, 13 in 1, sun-synchronous: a 7635.2595 km, e 0.000e+0, argp 0, i 100.72352 deg; runs 2, span 1 d, 79 ms; own miss 0.0000 km, P less D/N -5.9e-5 s | judge: miss 0.001 km, node of date 2.43 ppm of the Sun's
+circular, 15 in 1, 51.6 deg: a 6875.6098 km, e 0.000e+0, argp 0, i 51.60000 deg; runs 2, span 1 d, 131 ms; own miss 0.0000 km, P less D/N -9.0e+1 s | judge: miss -0.002 km
+circular, 29 in 2, 66 deg: a 7051.6816 km, e 0.000e+0, argp 0, i 66.00000 deg; runs 2, span 2 d, 158 ms; own miss 0.0000 km, P less D/N -6.3e+1 s | judge: miss -0.002 km
+circular, 15 in 1, 30 deg: a 6860.5902 km, e 0.000e+0, argp 0, i 30.00000 deg; runs 2, span 1 d, 90 ms; own miss 0.0000 km, P less D/N -1.2e+2 s | judge: miss -0.005 km
+circular, 14 in 1, 60 deg: a 7215.6781 km, e 0.000e+0, argp 0, i 60.00000 deg; runs 2, span 1 d, 85 ms; own miss 0.0000 km, P less D/N -7.1e+1 s | judge: miss -0.002 km
+# today's repeatOrbit, judged the same way, flown at its own inclination
+today 233 in 16, circular: a 7077.7216 km, i 98.1863; miss -4.15 km, node of date -0.281 %
+today 233 in 16, e 0.001, perigee at 90 deg: a 7077.7216 km, i 98.1863; miss 4.86 km, node of date -0.278 %
+today 143 in 10, circular: a 7164.2577 km, i 98.5446; miss -2.41 km, node of date -0.268 %
+today 143 in 10, e 0.001, perigee at 90 deg: a 7164.2577 km, i 98.5446; miss 2.86 km, node of date -0.266 %
+# S2: the closed sun-synchronous inclination at the frozen eccentricity, node of date over 30 days
+300 km: closed 96.6963 deg (node 56.5 ppm), today 96.6720 deg (node -0.356 %)
+500 km: closed 97.4254 deg (node 48.5 ppm), today 97.4018 deg (node -0.312 %)
+705 km: closed 98.2317 deg (node 42.2 ppm), today 98.2084 deg (node -0.278 %)
+800 km: closed 98.6264 deg (node 39.7 ppm), today 98.6031 deg (node -0.264 %)
+1000 km: closed 99.5026 deg (node 35.1 ppm), today 99.4793 deg (node -0.239 %)
+1500 km: closed 101.9805 deg (node 26.6 ppm), today 101.9570 deg (node -0.191 %)
+3000 km: closed 112.4350 deg (node 14.0 ppm), today 112.4142 deg (node -0.087 %)
+5000 km: closed 138.5431 deg (node 20.0 ppm), today 138.5973 deg (node 0.086 %)
+# S8: nulls
+sunSyncInclination at 6,000 km height: null
+sunSyncInclination at 100 km: null
+sunSyncInclination e 0.05: null
+sunSyncInclination a NaN: null
+repeatOrbit 14 in 1 at 63.43 deg, frozen (no frozen orbit near the critical inclination): null
+repeatOrbit 17 in 1 sso (the perigee test of sunSyncInclination): null
+repeatOrbit 17 in 1 at 50 deg, frozen (below 150 km): null
+repeatOrbit 17 in 1 at 50 deg, circular (below 150 km): null
+repeatOrbit 6 in 1 at 50 deg (above 5,000 km): null
+repeatOrbit 6 in 1 sso (no sun-synchronous inclination at that size): null
+repeatOrbit 15.5 in 1: null
+repeatOrbit 15 in 0: null
+repeatOrbit i 0.5 deg: null
+repeatOrbit shape other: null
+# circular 14 in 1 at 63.43 deg: "answer"
+# frozen eccentricity at 705 km, 98.2 deg: {"e":0.0011738582770358915,"argp":1.5707963267948966}
