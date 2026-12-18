@@ -41,6 +41,7 @@
  *   is changed.
  */
 import { EGM2008_20 } from '../base/egm2008-20';
+import { WGS84_A } from '../base/geodesy';
 import { EARTH_ROTATION_RATE, type State } from '../base/frames';
 import type { Jd2 } from '../base/time';
 import {
@@ -62,11 +63,11 @@ export const SUN_RATE = TAU / (365.2422 * DAY);
 /** The general precession in longitude, 5028.796195″ per Julian century (IAU 2006), rad/s. */
 export const PRECESSION_RATE = (5028.796195 / 3600) * DEG / (36525 * DAY);
 
-/** The limits of size of an answer's axis, today's: 150 km and 5,000 km above 6,378,137 m. */
-const A_MIN = 6378137 + 150e3;
-const A_MAX = 6378137 + 5000e3;
+/** The limits of size of an answer's axis, today's: 150 km and 5,000 km above 6,378,137 m (`WGS84_A`). */
+const A_MIN = WGS84_A + 150e3;
+const A_MAX = WGS84_A + 5000e3;
 /** `sunSyncInclination`'s perigee test: a (1 − e) above this, m. */
-const PERIGEE_MIN = 6528137;
+const PERIGEE_MIN = WGS84_A + 150e3;
 
 export type RateModel = 'first' | 'second' | 'zonals';
 /** Mean elements as `oscFromMean` takes them, on the true equator: m, rad. */
