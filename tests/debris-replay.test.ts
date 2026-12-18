@@ -292,7 +292,7 @@ describe('a spent body falling through the air between two recorded frames', () 
     // kept every step, the line 10.9 km and the cubic 620 m)
     expect(line).toBeGreaterThan(2000);
     expect(drawn).toBeLessThan(600);
-  });
+  }, 30_000); // flies an H-IIA until its first stage is down: 2.4 to 3.2 s on CI, 5.02 s on a loaded shard (run 50219276898)
 });
 
 /** A body flown from `s` (`fall`, 10 ms steps) to the step it reaches the ground on, as the simulation finds it. */
