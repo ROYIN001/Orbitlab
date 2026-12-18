@@ -1,0 +1,89 @@
+// The orchestrating session's gate for E-8 (temporary; its copy is kept as evidence).
+import { it } from 'vitest';
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { determine } from '../src/astro/tools/determine';
+import type { State } from '../src/astro/base/frames';
+import { utcToTai } from '../src/astro/base/time';
+import { propagateCowell } from '../src/astro/propagate/core';
+import { utcAfter } from '../src/astro/propagate/environment';
+import { observe, type ObservationKind } from '../src/astro/tools/observe';
+import { FIELD, FULL, J2, MOVE, SIGMA, START, distances, errorOf, gaussian, mahalanobis, noisy, siteAt, six, type Flight, type GroundSite, type Observation } from './fixtures/astro/tools/determine/cases';
+
+const OUT = process.env.GATE_OUT ?? '/tmp/e8gate.txt';
+const deg = Math.PI / 180;
+const SITES: GroundSite[] = [{ lat: 64.8 * deg, lon: -147.7 * deg, height: 150 }, { lat: -33.9 * deg, lon: 18.5 * deg, height: 20 }];
+function kepler(a: number, e: number, i: number, node: number, w: number, nu: number): State {
+  const p = a * (1 - e * e), r = p / (1 + e * Math.cos(nu)), h = Math.sqrt(FIELD.gm / p);
+  const px = r * Math.cos(nu), py = r * Math.sin(nu), vx = -h * Math.sin(nu), vy = h * (e + Math.cos(nu));
+  const cO = Math.cos(node), sO = Math.sin(node), ci = Math.cos(i), si = Math.sin(i), cw = Math.cos(w), sw = Math.sin(w);
+  const R = [cO * cw - sO * sw * ci, -cO * sw - sO * cw * ci, sO * cw + cO * sw * ci, -sO * sw + cO * cw * ci, sw * si, cw * si];
+  return { r: { x: R[0] * px + R[1] * py, y: R[2] * px + R[3] * py, z: R[4] * px + R[5] * py }, v: { x: R[0] * vx + R[1] * vy, y: R[2] * vx + R[3] * vy, z: R[4] * vx + R[5] * vy } };
+}
+const ORBITS: [string, State, number][] = [
+  ['station', kepler(6778137, 0, 51.6 * deg, 0.7, 0, 0.3), 60],
+  ['sun-synchronous 700 km', kepler(7078137, 0.001, 98.19 * deg, 1.2, 0.4, 0.5), 60],
+  ['Molniya', kepler(26554000, 0.72, 63.4 * deg, 2.0, 270 * deg, 2.5), 300],
+];
+const A: [ObservationKind, boolean] = ['azimuth-elevation', false], R1: [ObservationKind, boolean] = ['range', false], V1: [ObservationKind, boolean] = ['range-rate', false];
+const R2: [ObservationKind, boolean] = ['range', true], V2: [ObservationKind, boolean] = ['range-rate', true];
+const SETS: [string, [ObservationKind, boolean][], boolean][] = [
+  ['angles', [A], false], ['range and range rate', [R1, V1], false], ['all three', [A, R1, V1], false], ['two-way', [R2, V2], false], ['positions', [], true],
+];
+const SPAN = 2 * 86400;
+function make(x0: State, dt: number, kinds: [ObservationKind, boolean][], positions: boolean, flight: Flight) {
+  const grid = Array.from({ length: SPAN / dt + 1 }, (_, k) => k * dt);
+  const first = propagateCowell(x0.r, x0.v, START, { ...flight, times: grid }).states;
+  const el = (s: State, t: number, g: GroundSite) => { const S = siteAt(START, t, g, flight.eop); return observe('azimuth-elevation', false, s, S, FIELD).value[1]; };
+  const at: { t: number; site: number }[] = [];
+  grid.forEach((t, k) => {
+    if (positions) { if (t % 600 === 0 && t < SPAN) at.push({ t, site: -1 }); return; }
+    SITES.forEach((g, i) => { if (el(first[k], t, g) > 5 * deg) at.push({ t, site: i }); });
+  });
+  const t0 = at[0].t, epoch = utcAfter(utcToTai(START), t0), truth = first[t0 / dt];
+  const times = [...new Set(at.map((a) => a.t - t0))];
+  const states = propagateCowell(truth.r, truth.v, epoch, { ...flight, times }).states;
+  const obs: Observation[] = [];
+  for (const a of at) {
+    const t = a.t - t0, s = states[times.indexOf(t)];
+    if (a.site < 0) { obs.push({ t, kind: 'position', twoWay: false, site: -1, value: [s.r.x, s.r.y, s.r.z], sigma: [10, 10, 10] }); continue; }
+    const S = siteAt(epoch, t, SITES[a.site], flight.eop);
+    for (const [kind, twoWay] of kinds) { const value = observe(kind, twoWay, s, S, FIELD).value; obs.push({ t, kind, twoWay, site: a.site, value, sigma: value.map(() => SIGMA[kind]) }); }
+  }
+  const k = 30;
+  const guess: State = { r: { x: truth.r.x + k * MOVE[0], y: truth.r.y + k * MOVE[1], z: truth.r.z + k * MOVE[2] }, v: { x: truth.v.x + k * MOVE[3], y: truth.v.y + k * MOVE[4], z: truth.v.z + k * MOVE[5] } };
+  return { epoch, truth, obs, guess, instants: times.length };
+}
+const log = (s: string) => appendFileSync(OUT, s + '\n');
+it('gate', () => {
+  writeFileSync(OUT, `E-8 gate: two days from ${SITES.length} sites (Fairbanks, Cape Town), guess 30 km and 30 m/s off\n`);
+  const fails: string[] = [];
+  const cases: [string, State, number, string, [ObservationKind, boolean][], boolean, Flight, number][] = [];
+  for (const [on, x0, dt] of ORBITS) for (const [sn, kinds, pos] of SETS) cases.push([on, x0, dt, sn, kinds, pos, J2, 20]);
+  cases.push(['sun-synchronous 700 km', ORBITS[1][1], 60, 'all three', [A, R1, V1], false, FULL, 0]);
+  for (const [on, x0, dt, sn, kinds, pos, flight, draws] of cases) {
+    const lvl = flight === J2 ? 'J2' : 'full';
+    const m = make(x0, dt, kinds, pos, flight);
+    const t1 = performance.now();
+    const d = determine(m.epoch, m.guess, SITES, m.obs, { flight, field: FIELD });
+    const sec = (performance.now() - t1) / 1000;
+    const e = errorOf(d.fit.x, m.truth), [dr, dv] = distances(e), ratio = Math.max(...e.map((x, i) => Math.abs(x) / d.fit.sigmas[i]));
+    const ok = (d.fit.why === 'converged' || d.fit.why === 'floor') && dr <= 1e-4 && dv <= 1e-7 && ratio <= 1e-5;
+    if (!ok) fails.push(`${on} ${sn} ${lvl}`);
+    let line = `${on} | ${sn} | ${lvl} | ${m.obs.length} obs at ${m.instants} instants | ${d.fit.why} ${d.fit.steps} steps ${d.flights} runs ${sec.toFixed(1)} s | |dr| ${dr.toExponential(2)} m |dv| ${dv.toExponential(2)} m/s err/sigma ${ratio.toExponential(2)} | ${ok ? 'pass' : 'FAIL'}`;
+    if (draws) {
+      const M: number[] = [], ends: Record<string, number> = {};
+      for (let k = 0; k < draws; k++) {
+        const g = gaussian(8000 + k);
+        const n = determine(m.epoch, m.guess, SITES, noisy(m.obs, g), { flight, field: FIELD });
+        ends[n.fit.why] = (ends[n.fit.why] ?? 0) + 1;
+        M.push(mahalanobis(errorOf(n.fit.x, m.truth), n.fit.covariance) / 6);
+      }
+      const mean = M.reduce((a, b) => a + b, 0) / M.length;
+      const nok = mean >= 0.65 && mean <= 1.35 && M.every(Number.isFinite);
+      if (!nok) fails.push(`${on} ${sn} noise`);
+      line += ` | ${draws} draws: e^T P^-1 e / 6 mean ${mean.toFixed(3)} ${JSON.stringify(ends)} ${nok ? 'pass' : 'FAIL'}`;
+    }
+    log(line);
+  }
+  log(`failures: ${fails.length}${fails.length ? ' ' + fails.join('; ') : ''}`);
+}, 3_600_000);

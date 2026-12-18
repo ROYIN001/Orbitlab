@@ -1,8 +1,10 @@
 {
   "schema": 2,
-  "sourceInventorySha256": "302256ed9749a3e3c834c20a5c00e53486442c4777fcb71ebdd8480397c18914",
-  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged. The relief ceiling (2026-12-17, PR #326) renames one case back: with the load relief's limit the trim torque's alone below Mach 0.3, falconheavy/leo/25 on IGM reaches its target, and its title is again \"reaches its target on IGM\" (the owner's signature, docs/development/reports/kick-recovery-cause.md §6.9); 258 cases, no file added or removed.",
+  "sourceInventorySha256": "1b727277de65c8f701d40ea7c0bb8b1d11b91fac91d83e7e9806806acdcd31dc",
+  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged. The relief ceiling (2026-12-17, PR #326) renames one case back: with the load relief's limit the trim torque's alone below Mach 0.3, falconheavy/leo/25 on IGM reaches its target, and its title is again \"reaches its target on IGM\" (the owner's signature, docs/development/reports/kick-recovery-cause.md §6.9); 258 cases, no file added or removed. OE-8 Task 3 (2026-12-18, E-8, docs/development/reports/3B-E8-determine.md) adds two files and 35 cases: tests/heavy/astro-tools-determine-statistics.test.ts (22) and tests/heavy/astro-tools-determine-orekit.test.ts (13); 36 files, 293 cases.",
   "files": [
+    "tests/heavy/astro-tools-determine-orekit.test.ts",
+    "tests/heavy/astro-tools-determine-statistics.test.ts",
     "tests/heavy/custom-satellite-sixdof.test.ts",
     "tests/heavy/delivered-falcon-wind.test.ts",
     "tests/heavy/delivered-reduced-flux.test.ts",
@@ -39,6 +41,146 @@
     "tests/heavy/vostok1-return.test.ts"
   ],
   "assertions": [
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D3: (b) with no noise, the state against the reference's truth within 1 m and 1e-3 m/s > D3: all three"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D3: (b) with no noise, the state against the reference's truth within 1 m and 1e-3 m/s > D3: angles"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D3: (b) with no noise, the state against the reference's truth within 1 m and 1e-3 m/s > D3: positions"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D3: (b) with no noise, the state against the reference's truth within 1 m and 1e-3 m/s > D3: range"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D3: (b) with no noise, the state against the reference's truth within 1 m and 1e-3 m/s > D3: range rate"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D3: (b) with no noise, the state against the reference's truth within 1 m and 1e-3 m/s > D3: two-way"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D4: (b), each draw and data set: the state within 0.1 of the reference estimator's formal sigmas of its state, the formal sigmas within 1e-2 of its > D4: all three, the 20 draws and no noise"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D4: (b), each draw and data set: the state within 0.1 of the reference estimator's formal sigmas of its state, the formal sigmas within 1e-2 of its > D4: angles, the 20 draws and no noise"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D4: (b), each draw and data set: the state within 0.1 of the reference estimator's formal sigmas of its state, the formal sigmas within 1e-2 of its > D4: positions, the 20 draws and no noise"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D4: (b), each draw and data set: the state within 0.1 of the reference estimator's formal sigmas of its state, the formal sigmas within 1e-2 of its > D4: range rate, the 20 draws and no noise"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D4: (b), each draw and data set: the state within 0.1 of the reference estimator's formal sigmas of its state, the formal sigmas within 1e-2 of its > D4: range, the 20 draws and no noise"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "D4: (b), each draw and data set: the state within 0.1 of the reference estimator's formal sigmas of its state, the formal sigmas within 1e-2 of its > D4: two-way, the 20 draws and no noise"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-orekit.test.ts",
+      "name": "the fixture > orekit-determine.json: six data sets, 20 draws, 126 estimates"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: all three from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: all three from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: angles from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: angles from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: positions"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: range and range rate from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: range and range rate from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: range from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: range from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: range rate from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: range rate from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: two-way range and range rate from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D1 at the full model: (a) with no noise, the state against the truth within 1e-4 m and 1e-7 m/s, 1e-5 of each formal sigma > the full model: two-way range and range rate from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: all three from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: all three from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: angles from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: angles from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: positions"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: range and range rate from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: range and range rate from two sites"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: two-way range and range rate from one site"
+    },
+    {
+      "file": "tests/heavy/astro-tools-determine-statistics.test.ts",
+      "name": "D2: (a), J2, 200 draws of noise: the mean of e^T P^-1 e / 6 in 0.85 to 1.15, the mean RMS of the residuals over sigma within 0.1 of sqrt(1 - 6 / m) > J2, 200 draws: two-way range and range rate from two sites"
+    },
     {
       "file": "tests/heavy/custom-satellite-sixdof.test.ts",
       "name": "custom satellites (D06): identical six-DOF flights > flies a copy of comsat exactly as comsat, six-DOF"

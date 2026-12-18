@@ -1,0 +1,18 @@
+E-8 gate: two days from 2 sites (Fairbanks, Cape Town), guess 30 km and 30 m/s off
+station | angles | J2 | 82 obs at 82 instants | converged 9 steps 209 runs 2.1 s | |dr| 5.91e-8 m |dv| 1.63e-10 m/s err/sigma 6.98e-9 | pass | 20 draws: e^T P^-1 e / 6 mean 0.994 {"converged":20} pass
+station | range and range rate | J2 | 164 obs at 82 instants | converged 10 steps 234 runs 2.2 s | |dr| 1.14e-6 m |dv| 8.92e-10 m/s err/sigma 1.29e-6 | pass | 20 draws: e^T P^-1 e / 6 mean 0.905 {"converged":15,"floor":5} pass
+station | all three | J2 | 246 obs at 82 instants | converged 11 steps 259 runs 2.4 s | |dr| 2.58e-7 m |dv| 3.97e-10 m/s err/sigma 4.80e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 1.101 {"converged":16,"floor":4} pass
+station | two-way | J2 | 164 obs at 82 instants | floor 11 steps 258 runs 2.3 s | |dr| 5.13e-7 m |dv| 5.98e-10 m/s err/sigma 8.06e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 0.905 {"floor":8,"converged":12} pass
+station | positions | J2 | 288 obs at 288 instants | converged 11 steps 260 runs 4.0 s | |dr| 3.19e-7 m |dv| 3.91e-10 m/s err/sigma 2.57e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 1.112 {"floor":7,"converged":13} pass
+sun-synchronous 700 km | angles | J2 | 272 obs at 272 instants | converged 12 steps 261 runs 3.4 s | |dr| 3.60e-6 m |dv| 3.66e-9 m/s err/sigma 1.93e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 0.884 {"converged":20} pass
+sun-synchronous 700 km | range and range rate | J2 | 544 obs at 272 instants | converged 13 steps 311 runs 4.0 s | |dr| 6.00e-7 m |dv| 7.94e-10 m/s err/sigma 1.51e-6 | pass | 20 draws: e^T P^-1 e / 6 mean 1.029 {"floor":12,"stalled":7,"converged":1} pass
+sun-synchronous 700 km | all three | J2 | 816 obs at 272 instants | floor 12 steps 285 runs 3.7 s | |dr| 2.13e-6 m |dv| 2.31e-9 m/s err/sigma 5.15e-6 | pass | 20 draws: e^T P^-1 e / 6 mean 1.197 {"stalled":10,"steps":3,"floor":5,"converged":2} pass
+sun-synchronous 700 km | two-way | J2 | 544 obs at 272 instants | floor 14 steps 335 runs 4.5 s | |dr| 9.54e-7 m |dv| 1.07e-9 m/s err/sigma 2.33e-6 | pass | 20 draws: e^T P^-1 e / 6 mean 1.029 {"steps":4,"floor":7,"converged":6,"stalled":3} pass
+sun-synchronous 700 km | positions | J2 | 288 obs at 288 instants | converged 11 steps 259 runs 3.8 s | |dr| 8.10e-7 m |dv| 8.15e-10 m/s err/sigma 5.91e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 0.903 {"converged":15,"floor":5} pass
+Molniya | angles | J2 | 485 obs at 485 instants | converged 9 steps 209 runs 1.5 s | |dr| 2.53e-6 m |dv| 2.84e-10 m/s err/sigma 2.00e-8 | pass | 20 draws: e^T P^-1 e / 6 mean 0.900 {"converged":20} pass
+Molniya | range and range rate | J2 | 970 obs at 485 instants | converged 10 steps 234 runs 1.8 s | |dr| 7.37e-7 m |dv| 1.71e-10 m/s err/sigma 2.15e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 0.986 {"converged":20} pass
+Molniya | all three | J2 | 1455 obs at 485 instants | converged 10 steps 234 runs 2.0 s | |dr| 2.89e-6 m |dv| 2.76e-10 m/s err/sigma 5.77e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 1.022 {"converged":20} pass
+Molniya | two-way | J2 | 970 obs at 485 instants | converged 10 steps 234 runs 1.8 s | |dr| 2.45e-6 m |dv| 3.86e-10 m/s err/sigma 5.71e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 0.986 {"converged":20} pass
+Molniya | positions | J2 | 288 obs at 288 instants | converged 6 steps 155 runs 1.2 s | |dr| 3.86e-7 m |dv| 4.43e-11 m/s err/sigma 3.31e-7 | pass | 20 draws: e^T P^-1 e / 6 mean 1.056 {"converged":16,"floor":4} pass
+sun-synchronous 700 km | all three | full | 816 obs at 272 instants | converged 11 steps 261 runs 66.1 s | |dr| 1.07e-6 m |dv| 1.19e-9 m/s err/sigma 2.64e-6 | pass
+failures: 0
