@@ -1,0 +1,339 @@
+{
+ "what": "Orekit 13.1.9 atmospheric refraction (EarthStandardAtmosphereRefraction, ITURP834AtmosphericRefraction) for OE-8 Task 4; arcmin; elevations in deg",
+ "grid": [
+  {
+   "elevation": -3,
+   "standardDefault": 0.0,
+   "standard101000Pa283.15K": 0.0,
+   "itu834at0m": 101.15358824270133,
+   "itu834at2850m": 92.16536983462932,
+   "appAsDescribed": 44.5396833451712
+  },
+  {
+   "elevation": -2.5,
+   "standardDefault": 0.0,
+   "standard101000Pa283.15K": 0.0,
+   "itu834at0m": 98.69435591652103,
+   "itu834at2850m": 70.33864688079608,
+   "appAsDescribed": 44.5396833451712
+  },
+  {
+   "elevation": -2,
+   "standardDefault": 0.0,
+   "standard101000Pa283.15K": 0.0,
+   "itu834at0m": 75.49828870545603,
+   "itu834at2850m": 55.05294182207429,
+   "appAsDescribed": 44.5396833451712
+  },
+  {
+   "elevation": -1,
+   "standardDefault": 38.7948372528615,
+   "standard101000Pa283.15K": 38.774285511424345,
+   "itu834at0m": 49.01440206514015,
+   "itu834at2850m": 35.970310932673335,
+   "appAsDescribed": 38.79483725286149
+  },
+  {
+   "elevation": 0,
+   "standardDefault": 28.98192738444997,
+   "standard101000Pa283.15K": 28.966574076635506,
+   "itu834at0m": 34.72222222222223,
+   "itu834at2850m": 25.15142652131783,
+   "appAsDescribed": 28.98192738444997
+  },
+  {
+   "elevation": 0.5,
+   "standardDefault": 25.003908888207302,
+   "standard101000Pa283.15K": 24.990662953779506,
+   "itu834at0m": 29.882598740199445,
+   "itu834at2850m": 21.45499198689126,
+   "appAsDescribed": 25.0039088882073
+  },
+  {
+   "elevation": 1,
+   "standardDefault": 21.743886794915646,
+   "standard101000Pa283.15K": 21.732367872015285,
+   "itu834at0m": 26.015357732848294,
+   "itu834at2850m": 18.504897685873264,
+   "appAsDescribed": 21.743886794915642
+  },
+  {
+   "elevation": 2,
+   "standardDefault": 16.925715108474357,
+   "standard101000Pa283.15K": 16.916748633933405,
+   "itu834at0m": 20.276298358971587,
+   "itu834at2850m": 14.155800655405788,
+   "appAsDescribed": 16.925715108474357
+  },
+  {
+   "elevation": 3,
+   "standardDefault": 13.661112785559915,
+   "standard101000Pa283.15K": 13.653875748943868,
+   "itu834at0m": 16.276174122510763,
+   "itu834at2850m": 11.164802615877527,
+   "appAsDescribed": 13.661112785559913
+  },
+  {
+   "elevation": 5,
+   "standardDefault": 9.674126604114392,
+   "standard101000Pa283.15K": 9.66900169155703,
+   "itu834at0m": 11.185161019713846,
+   "itu834at2850m": 7.441415618444317,
+   "appAsDescribed": 9.674126604114392
+  },
+  {
+   "elevation": 7,
+   "standardDefault": 7.397648483951866,
+   "standard101000Pa283.15K": 7.393729546029943,
+   "itu834at0m": 8.17442033141825,
+   "itu834at2850m": 5.305397920921636,
+   "appAsDescribed": 7.3976484839518655
+  },
+  {
+   "elevation": 10,
+   "standardDefault": 5.407680803135325,
+   "standard101000Pa283.15K": 5.404816059640817,
+   "itu834at0m": 5.523844595838704,
+   "itu834at2850m": 3.483599688034939,
+   "appAsDescribed": 5.4076808031353245
+  },
+  {
+   "elevation": 15,
+   "standardDefault": 3.674966581740564,
+   "standard101000Pa283.15K": 3.673019751483594,
+   "itu834at0m": 3.2928586128833097,
+   "itu834at2850m": 2.0088863237196217,
+   "appAsDescribed": 3.6749665817405637
+  },
+  {
+   "elevation": 20,
+   "standardDefault": 2.7412042842521176,
+   "standard101000Pa283.15K": 2.7397521188181155,
+   "itu834at0m": 2.1864295605276585,
+   "itu834at2850m": 1.3045129838114773,
+   "appAsDescribed": 2.7412042842521176
+  },
+  {
+   "elevation": 30,
+   "standardDefault": 1.7459850147796911,
+   "standard101000Pa283.15K": 1.7450600712790132,
+   "itu834at0m": 1.1657729074376315,
+   "itu834at2850m": 0.676457342131136,
+   "appAsDescribed": 1.7459850147796911
+  },
+  {
+   "elevation": 45,
+   "standardDefault": 1.0127076588735142,
+   "standard101000Pa283.15K": 1.0121711723863835,
+   "itu834at0m": 0.5913179738489627,
+   "itu834at2850m": 0.3354282070138568,
+   "appAsDescribed": 1.012707658873514
+  },
+  {
+   "elevation": 60,
+   "standardDefault": 0.5851482769569932,
+   "standard101000Pa283.15K": 0.584838291996571,
+   "itu834at0m": 0.35667154117772953,
+   "itu834at2850m": 0.1997319415089554,
+   "appAsDescribed": 0.5851482769569929
+  },
+  {
+   "elevation": 89.8,
+   "standardDefault": 0.0016284923263738382,
+   "standard101000Pa283.15K": 0.0016276296251590897,
+   "itu834at0m": 0.17116302949584133,
+   "itu834at2850m": 0.09451218911308427,
+   "appAsDescribed": 0.0016284923263738382
+  },
+  {
+   "elevation": 89.9,
+   "standardDefault": 0.0,
+   "standard101000Pa283.15K": 0.0,
+   "itu834at0m": 0.17081066516501922,
+   "itu834at2850m": 0.09431451491987308,
+   "appAsDescribed": -0.0001497114455328403
+  }
+ ],
+ "limits": {
+  "standard": {
+   "defaultPressurePa": 101000.0,
+   "defaultTemperatureK": 283.0,
+   "zeroAtOrBelowDeg": -2.0,
+   "zeroAtOrAboveDeg": 89.89
+  },
+  "itu834": {
+   "at0m": {
+    "thetaMinDeg": -0.0,
+    "theta0Deg": -0.76103500761035,
+    "heldBelowDeg": -2.6,
+    "heldValueArcmin": 101.15358824270133
+   },
+   "at2850m": {
+    "thetaMinDeg": -1.5072623526595035,
+    "theta0Deg": -2.7548303229210864,
+    "heldBelowDeg": -3.2,
+    "heldValueArcmin": 102.30056917719713
+   }
+  }
+ },
+ "pass": {
+  "orbit": "PF-16 station, level D, from 2024-03-20T12:00 UTC",
+  "site": "13.736 N 100.523 E 10 m (WGS 84)",
+  "step": 30,
+  "modifiers": "AngularRadioRefractionModifier(ITURP834AtmosphericRefraction(10 m)) and AngularRadioRefractionModifier(EarthStandardAtmosphereRefraction())",
+  "instants": [
+   {
+    "seconds": 17850.0,
+    "elevationDeg": 1.2907949721614496,
+    "radioAddsArcmin": 24.08384088634015,
+    "standardAddsArcmin": 20.135304800452985,
+    "appAsDescribedArcmin": 20.135304800452992,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 17880.0,
+    "elevationDeg": 3.025831385170529,
+    "radioAddsArcmin": 16.16857847432328,
+    "standardAddsArcmin": 13.591467311214334,
+    "appAsDescribedArcmin": 13.591467311214323,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 17910.0,
+    "elevationDeg": 4.858842957675856,
+    "radioAddsArcmin": 11.442490230716164,
+    "standardAddsArcmin": 9.883727778072005,
+    "appAsDescribedArcmin": 9.88372777807201,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 17940.0,
+    "elevationDeg": 6.784636012298716,
+    "radioAddsArcmin": 8.421965925580572,
+    "standardAddsArcmin": 7.593412078570659,
+    "appAsDescribedArcmin": 7.593412078570669,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 17970.0,
+    "elevationDeg": 8.776008605879902,
+    "radioAddsArcmin": 6.410130692593575,
+    "standardAddsArcmin": 6.0836930070975805,
+    "appAsDescribedArcmin": 6.083693007097543,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18000.0,
+    "elevationDeg": 10.76505661774389,
+    "radioAddsArcmin": 5.046601234587878,
+    "standardAddsArcmin": 5.05232226842171,
+    "appAsDescribedArcmin": 5.052322268421726,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18030.0,
+    "elevationDeg": 12.619904012787622,
+    "radioAddsArcmin": 4.133990947927351,
+    "standardAddsArcmin": 4.348504259135671,
+    "appAsDescribedArcmin": 4.348504259135647,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18060.0,
+    "elevationDeg": 14.132364310466496,
+    "radioAddsArcmin": 3.5620660033032694,
+    "standardAddsArcmin": 3.8969739808813677,
+    "appAsDescribedArcmin": 3.8969739808814072,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18090.0,
+    "elevationDeg": 15.049892591678628,
+    "radioAddsArcmin": 3.2713398614259233,
+    "standardAddsArcmin": 3.6629010025612336,
+    "appAsDescribedArcmin": 3.6629010025612945,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18120.0,
+    "elevationDeg": 15.17446258526895,
+    "radioAddsArcmin": 3.2346420766726385,
+    "standardAddsArcmin": 3.6330880491604978,
+    "appAsDescribedArcmin": 3.633088049160453,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18150.0,
+    "elevationDeg": 14.476489180649867,
+    "radioAddsArcmin": 3.448626720168278,
+    "standardAddsArcmin": 3.8060642327345837,
+    "appAsDescribedArcmin": 3.8060642327346548,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18180.0,
+    "elevationDeg": 13.114164215338759,
+    "radioAddsArcmin": 3.9327338794238873,
+    "standardAddsArcmin": 4.190772350175412,
+    "appAsDescribedArcmin": 4.1907723501754,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18210.0,
+    "elevationDeg": 11.336637022388684,
+    "radioAddsArcmin": 4.735374919653291,
+    "standardAddsArcmin": 4.814046336243311,
+    "appAsDescribedArcmin": 4.814046336243312,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18240.0,
+    "elevationDeg": 9.371077683186058,
+    "radioAddsArcmin": 5.948948342549117,
+    "standardAddsArcmin": 5.736481701278604,
+    "appAsDescribedArcmin": 5.736481701278626,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18270.0,
+    "elevationDeg": 7.371472958007859,
+    "radioAddsArcmin": 7.739578098906753,
+    "standardAddsArcmin": 7.081202088020025,
+    "appAsDescribedArcmin": 7.081202088020062,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18300.0,
+    "elevationDeg": 5.4220103093077485,
+    "radioAddsArcmin": 10.407791082949421,
+    "standardAddsArcmin": 9.09353173518597,
+    "appAsDescribedArcmin": 9.093531735185952,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18330.0,
+    "elevationDeg": 3.5595597022873444,
+    "radioAddsArcmin": 14.523297067528171,
+    "standardAddsArcmin": 12.281484623130446,
+    "appAsDescribedArcmin": 12.281484623130451,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18360.0,
+    "elevationDeg": 1.7943057326253198,
+    "radioAddsArcmin": 21.260973954818013,
+    "standardAddsArcmin": 17.76485669192373,
+    "appAsDescribedArcmin": 17.76485669192373,
+    "azimuthChanged": false
+   },
+   {
+    "seconds": 18390.0,
+    "elevationDeg": 0.1232913891290468,
+    "radioAddsArcmin": 33.3857344211866,
+    "standardAddsArcmin": 27.930601066885004,
+    "appAsDescribedArcmin": 27.930601066885,
+    "azimuthChanged": false
+   }
+  ]
+ }
+}
