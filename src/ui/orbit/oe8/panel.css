@@ -123,3 +123,8 @@ dialog.dialog.oe8::backdrop { backdrop-filter:none; background:#060b13; }
 .oe8 textarea { white-space:pre; overflow:auto; }
 .oe8 .layout article h3 { margin:20px 0 8px; }
 .oe8 .layout article .spread h3 { margin:0; }
+/* At 320 px the state table's three columns and its row names fit only with narrower padding and the names wrapped. */
+@media(max-width:420px) {
+  .oe8 table.state td, .oe8 table.state th { padding:3px 3px; }
+  .oe8 table.state tbody th { white-space:normal; }
+}
