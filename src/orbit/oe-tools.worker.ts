@@ -7,8 +7,9 @@ import { exchange, type ExchangeRequest } from './oe-exchange';
 import { frameViews, type ViewRequest } from './oe-tools';
 import { simulate, type PropagationRequest } from './oe-propagation';
 import { carryUncertainty, type UncertaintyRequest } from './oe-uncertainty';
+import { determineOrbit, exampleObservations, type DetermineRequest, type ExampleRequest } from './oe-determine';
 
-type Request = RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest;
+type Request = RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest | DetermineRequest | ExampleRequest;
 const progress = (progress: number) => self.postMessage({ progress });
 self.onmessage = ({ data }: MessageEvent<Request>) => {
   if (data.kind === 'rendezvous') {
@@ -23,6 +24,10 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
     void exchange(data.request)
       .then(reply => self.postMessage(reply))
       .catch(() => self.postMessage({ error: { code: 'failed', line: 0 } }));
+  } else if (data.kind === 'determine') {
+    self.postMessage(determineOrbit(data));
+  } else if (data.kind === 'observations') {
+    self.postMessage(exampleObservations(data));
   } else if (data.kind === 'uncertainty') {
     self.postMessage(carryUncertainty(data, progress));
   } else if (data.kind === 'numerical') {

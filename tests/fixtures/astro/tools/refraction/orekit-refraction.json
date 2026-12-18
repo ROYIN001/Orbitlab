@@ -1,0 +1,1040 @@
+{
+ "what": "Orekit 13.1.9 EarthStandardAtmosphereRefraction().getRefraction(trueElevation) at its defaults; elevation and refraction in radians, the elevation also in degrees",
+ "model": {
+  "class": "org.orekit.models.earth.EarthStandardAtmosphereRefraction",
+  "pressurePa": 101000.0,
+  "temperatureK": 283.0
+ },
+ "rows": [
+  {
+   "degrees": -1.0,
+   "elevation": -0.017453292519943295,
+   "refraction": 0.011284960713963083
+  },
+  {
+   "degrees": 0.0,
+   "elevation": 0.0,
+   "refraction": 0.008430500940542674
+  },
+  {
+   "degrees": 0.1,
+   "elevation": 0.0017453292519943296,
+   "refraction": 0.008181425124200442
+  },
+  {
+   "degrees": 0.2,
+   "elevation": 0.003490658503988659,
+   "refraction": 0.007941210183917953
+  },
+  {
+   "degrees": 0.3,
+   "elevation": 0.005235987755982988,
+   "refraction": 0.007709858029206708
+  },
+  {
+   "degrees": 0.4,
+   "elevation": 0.006981317007977318,
+   "refraction": 0.007487285169085513
+  },
+  {
+   "degrees": 0.5,
+   "elevation": 0.008726646259971648,
+   "refraction": 0.007273342266131536
+  },
+  {
+   "degrees": 0.6,
+   "elevation": 0.010471975511965976,
+   "refraction": 0.007067830248944317
+  },
+  {
+   "degrees": 0.7,
+   "elevation": 0.012217304763960306,
+   "refraction": 0.006870513486246619
+  },
+  {
+   "degrees": 0.8,
+   "elevation": 0.013962634015954637,
+   "refraction": 0.00668113047701878
+  },
+  {
+   "degrees": 0.9,
+   "elevation": 0.015707963267948967,
+   "refraction": 0.006499402458221998
+  },
+  {
+   "degrees": 1.0,
+   "elevation": 0.017453292519943295,
+   "refraction": 0.0063250402792032505
+  },
+  {
+   "degrees": 1.1,
+   "elevation": 0.019198621771937627,
+   "refraction": 0.006157749842407151
+  },
+  {
+   "degrees": 1.2,
+   "elevation": 0.020943951023931952,
+   "refraction": 0.005997236364947906
+  },
+  {
+   "degrees": 1.3,
+   "elevation": 0.022689280275926284,
+   "refraction": 0.005843207675511937
+  },
+  {
+   "degrees": 1.4,
+   "elevation": 0.024434609527920613,
+   "refraction": 0.005695376726050954
+  },
+  {
+   "degrees": 1.5,
+   "elevation": 0.026179938779914945,
+   "refraction": 0.005553463467561041
+  },
+  {
+   "degrees": 1.6,
+   "elevation": 0.027925268031909273,
+   "refraction": 0.0054171962135321685
+  },
+  {
+   "degrees": 1.7,
+   "elevation": 0.029670597283903602,
+   "refraction": 0.005286312592923366
+  },
+  {
+   "degrees": 1.8,
+   "elevation": 0.031415926535897934,
+   "refraction": 0.005160560176281635
+  },
+  {
+   "degrees": 1.9,
+   "elevation": 0.03316125578789226,
+   "refraction": 0.005039696843402761
+  },
+  {
+   "degrees": 2.0,
+   "elevation": 0.03490658503988659,
+   "refraction": 0.004923490948290445
+  },
+  {
+   "degrees": 2.1,
+   "elevation": 0.03665191429188092,
+   "refraction": 0.004811721326711439
+  },
+  {
+   "degrees": 2.2,
+   "elevation": 0.038397243543875255,
+   "refraction": 0.0047041771830214785
+  },
+  {
+   "degrees": 2.3,
+   "elevation": 0.04014257279586958,
+   "refraction": 0.004600657885848648
+  },
+  {
+   "degrees": 2.4,
+   "elevation": 0.041887902047863905,
+   "refraction": 0.004500972696409868
+  },
+  {
+   "degrees": 2.5,
+   "elevation": 0.04363323129985824,
+   "refraction": 0.004404940448483995
+  },
+  {
+   "degrees": 2.6,
+   "elevation": 0.04537856055185257,
+   "refraction": 0.004312389195187829
+  },
+  {
+   "degrees": 2.7,
+   "elevation": 0.0471238898038469,
+   "refraction": 0.004223155834544917
+  },
+  {
+   "degrees": 2.8,
+   "elevation": 0.048869219055841226,
+   "refraction": 0.004137085723273624
+  },
+  {
+   "degrees": 2.9,
+   "elevation": 0.05061454830783556,
+   "refraction": 0.004054032286143706
+  },
+  {
+   "degrees": 3.0,
+   "elevation": 0.05235987755982989,
+   "refraction": 0.003973856626571909
+  },
+  {
+   "degrees": 3.1,
+   "elevation": 0.054105206811824215,
+   "refraction": 0.0038964271427740713
+  },
+  {
+   "degrees": 3.2,
+   "elevation": 0.05585053606381855,
+   "refraction": 0.00382161915270411
+  },
+  {
+   "degrees": 3.3,
+   "elevation": 0.05759586531581287,
+   "refraction": 0.003749314530140041
+  },
+  {
+   "degrees": 3.4,
+   "elevation": 0.059341194567807204,
+   "refraction": 0.0036794013535833845
+  },
+  {
+   "degrees": 3.5,
+   "elevation": 0.061086523819801536,
+   "refraction": 0.003611773569087973
+  },
+  {
+   "degrees": 3.6,
+   "elevation": 0.06283185307179587,
+   "refraction": 0.00354633066770021
+  },
+  {
+   "degrees": 3.7,
+   "elevation": 0.0645771823237902,
+   "refraction": 0.0034829773778531246
+  },
+  {
+   "degrees": 3.8,
+   "elevation": 0.06632251157578452,
+   "refraction": 0.0034216233727930694
+  },
+  {
+   "degrees": 3.9,
+   "elevation": 0.06806784082777885,
+   "refraction": 0.0033621829929157956
+  },
+  {
+   "degrees": 4.0,
+   "elevation": 0.06981317007977318,
+   "refraction": 0.003304574982736009
+  },
+  {
+   "degrees": 4.1,
+   "elevation": 0.0715584993317675,
+   "refraction": 0.0032487222421014126
+  },
+  {
+   "degrees": 4.2,
+   "elevation": 0.07330382858376185,
+   "refraction": 0.003194551591180873
+  },
+  {
+   "degrees": 4.3,
+   "elevation": 0.07504915783575616,
+   "refraction": 0.003141993548700045
+  },
+  {
+   "degrees": 4.4,
+   "elevation": 0.07679448708775051,
+   "refraction": 0.0030909821228614896
+  },
+  {
+   "degrees": 4.5,
+   "elevation": 0.07853981633974483,
+   "refraction": 0.003041454614365572
+  },
+  {
+   "degrees": 4.6,
+   "elevation": 0.08028514559173916,
+   "refraction": 0.0029933514309399382
+  },
+  {
+   "degrees": 4.7,
+   "elevation": 0.08203047484373349,
+   "refraction": 0.0029466159127862547
+  },
+  {
+   "degrees": 4.8,
+   "elevation": 0.08377580409572781,
+   "refraction": 0.0029011941683609547
+  },
+  {
+   "degrees": 4.9,
+   "elevation": 0.08552113334772216,
+   "refraction": 0.002857034919920151
+  },
+  {
+   "degrees": 5.0,
+   "elevation": 0.08726646259971647,
+   "refraction": 0.0028140893582762356
+  },
+  {
+   "degrees": 5.1,
+   "elevation": 0.0890117918517108,
+   "refraction": 0.0027723110062337912
+  },
+  {
+   "degrees": 5.2,
+   "elevation": 0.09075712110370514,
+   "refraction": 0.0027316555901944067
+  },
+  {
+   "degrees": 5.3,
+   "elevation": 0.09250245035569947,
+   "refraction": 0.002692080919443135
+  },
+  {
+   "degrees": 5.4,
+   "elevation": 0.0942477796076938,
+   "refraction": 0.0026535467726529717
+  },
+  {
+   "degrees": 5.5,
+   "elevation": 0.09599310885968812,
+   "refraction": 0.0026160147911676195
+  },
+  {
+   "degrees": 5.6,
+   "elevation": 0.09773843811168245,
+   "refraction": 0.0025794483786463758
+  },
+  {
+   "degrees": 5.7,
+   "elevation": 0.09948376736367678,
+   "refraction": 0.002543812606678212
+  },
+  {
+   "degrees": 5.8,
+   "elevation": 0.10122909661567112,
+   "refraction": 0.002509074125994625
+  },
+  {
+   "degrees": 5.9,
+   "elevation": 0.10297442586766545,
+   "refraction": 0.0024752010829326276
+  },
+  {
+   "degrees": 6.0,
+   "elevation": 0.10471975511965978,
+   "refraction": 0.0024421630408201396
+  },
+  {
+   "degrees": 6.1,
+   "elevation": 0.1064650843716541,
+   "refraction": 0.0024099309059760388
+  },
+  {
+   "degrees": 6.2,
+   "elevation": 0.10821041362364843,
+   "refraction": 0.0023784768580361283
+  },
+  {
+   "degrees": 6.3,
+   "elevation": 0.10995574287564276,
+   "refraction": 0.0023477742843343564
+  },
+  {
+   "degrees": 6.4,
+   "elevation": 0.1117010721276371,
+   "refraction": 0.0023177977180856716
+  },
+  {
+   "degrees": 6.5,
+   "elevation": 0.11344640137963143,
+   "refraction": 0.0022885227801330557
+  },
+  {
+   "degrees": 6.6,
+   "elevation": 0.11519173063162574,
+   "refraction": 0.0022599261240364363
+  },
+  {
+   "degrees": 6.7,
+   "elevation": 0.11693705988362008,
+   "refraction": 0.0022319853842954905
+  },
+  {
+   "degrees": 6.8,
+   "elevation": 0.11868238913561441,
+   "refraction": 0.002204679127511769
+  },
+  {
+   "degrees": 6.9,
+   "elevation": 0.12042771838760874,
+   "refraction": 0.002177986806308152
+  },
+  {
+   "degrees": 7.0,
+   "elevation": 0.12217304763960307,
+   "refraction": 0.0021518887158354493
+  },
+  {
+   "degrees": 7.1,
+   "elevation": 0.12391837689159739,
+   "refraction": 0.0021263659527070043
+  },
+  {
+   "degrees": 7.2,
+   "elevation": 0.12566370614359174,
+   "refraction": 0.0021014003762124998
+  },
+  {
+   "degrees": 7.3,
+   "elevation": 0.12740903539558607,
+   "refraction": 0.002076974571671809
+  },
+  {
+   "degrees": 7.4,
+   "elevation": 0.1291543646475804,
+   "refraction": 0.0020530718157987836
+  },
+  {
+   "degrees": 7.5,
+   "elevation": 0.1308996938995747,
+   "refraction": 0.002029676043953286
+  },
+  {
+   "degrees": 7.6,
+   "elevation": 0.13264502315156904,
+   "refraction": 0.002006771819167674
+  },
+  {
+   "degrees": 7.7,
+   "elevation": 0.13439035240356337,
+   "refraction": 0.001984344302841254
+  },
+  {
+   "degrees": 7.8,
+   "elevation": 0.1361356816555577,
+   "refraction": 0.0019623792270031357
+  },
+  {
+   "degrees": 7.9,
+   "elevation": 0.13788101090755203,
+   "refraction": 0.0019408628680502736
+  },
+  {
+   "degrees": 8.0,
+   "elevation": 0.13962634015954636,
+   "refraction": 0.0019197820218734825
+  },
+  {
+   "degrees": 8.1,
+   "elevation": 0.1413716694115407,
+   "refraction": 0.0018991239802897868
+  },
+  {
+   "degrees": 8.2,
+   "elevation": 0.143116998663535,
+   "refraction": 0.0018788765087046483
+  },
+  {
+   "degrees": 8.3,
+   "elevation": 0.14486232791552936,
+   "refraction": 0.001859027824932489
+  },
+  {
+   "degrees": 8.4,
+   "elevation": 0.1466076571675237,
+   "refraction": 0.0018395665791084363
+  },
+  {
+   "degrees": 8.5,
+   "elevation": 0.14835298641951802,
+   "refraction": 0.001820481834628454
+  },
+  {
+   "degrees": 8.6,
+   "elevation": 0.15009831567151233,
+   "refraction": 0.001801763050058955
+  },
+  {
+   "degrees": 8.7,
+   "elevation": 0.15184364492350666,
+   "refraction": 0.001783400061960687
+  },
+  {
+   "degrees": 8.8,
+   "elevation": 0.15358897417550102,
+   "refraction": 0.0017653830685750993
+  },
+  {
+   "degrees": 8.9,
+   "elevation": 0.15533430342749532,
+   "refraction": 0.001747702614324614
+  },
+  {
+   "degrees": 9.0,
+   "elevation": 0.15707963267948966,
+   "refraction": 0.0017303495750812295
+  },
+  {
+   "degrees": 9.1,
+   "elevation": 0.158824961931484,
+   "refraction": 0.001713315144160663
+  },
+  {
+   "degrees": 9.2,
+   "elevation": 0.16057029118347832,
+   "refraction": 0.0016965908190018694
+  },
+  {
+   "degrees": 9.3,
+   "elevation": 0.16231562043547265,
+   "refraction": 0.0016801683884942015
+  },
+  {
+   "degrees": 9.4,
+   "elevation": 0.16406094968746698,
+   "refraction": 0.0016640399209167747
+  },
+  {
+   "degrees": 9.5,
+   "elevation": 0.16580627893946132,
+   "refraction": 0.0016481977524567116
+  },
+  {
+   "degrees": 9.6,
+   "elevation": 0.16755160819145562,
+   "refraction": 0.00163263447627497
+  },
+  {
+   "degrees": 9.7,
+   "elevation": 0.16929693744344995,
+   "refraction": 0.0016173429320902825
+  },
+  {
+   "degrees": 9.8,
+   "elevation": 0.1710422666954443,
+   "refraction": 0.0016023161962535205
+  },
+  {
+   "degrees": 9.9,
+   "elevation": 0.17278759594743864,
+   "refraction": 0.0015875475722864085
+  },
+  {
+   "degrees": 10.0,
+   "elevation": 0.17453292519943295,
+   "refraction": 0.0015730305818600454
+  },
+  {
+   "degrees": 10.1,
+   "elevation": 0.17627825445142728,
+   "refraction": 0.001558758956190136
+  },
+  {
+   "degrees": 10.2,
+   "elevation": 0.1780235837034216,
+   "refraction": 0.00154472662782716
+  },
+  {
+   "degrees": 10.3,
+   "elevation": 0.17976891295541594,
+   "refraction": 0.0015309277228209794
+  },
+  {
+   "degrees": 10.4,
+   "elevation": 0.18151424220741028,
+   "refraction": 0.001517356553240547
+  },
+  {
+   "degrees": 10.5,
+   "elevation": 0.1832595714594046,
+   "refraction": 0.0015040076100305043
+  },
+  {
+   "degrees": 10.6,
+   "elevation": 0.18500490071139894,
+   "refraction": 0.0014908755561874733
+  },
+  {
+   "degrees": 10.7,
+   "elevation": 0.18675022996339324,
+   "refraction": 0.0014779552202398313
+  },
+  {
+   "degrees": 10.8,
+   "elevation": 0.1884955592153876,
+   "refraction": 0.0014652415900156671
+  },
+  {
+   "degrees": 10.9,
+   "elevation": 0.19024088846738194,
+   "refraction": 0.0014527298066844684
+  },
+  {
+   "degrees": 11.0,
+   "elevation": 0.19198621771937624,
+   "refraction": 0.0014404151590589058
+  },
+  {
+   "degrees": 11.1,
+   "elevation": 0.19373154697137057,
+   "refraction": 0.0014282930781438178
+  },
+  {
+   "degrees": 11.2,
+   "elevation": 0.1954768762233649,
+   "refraction": 0.0014163591319202252
+  },
+  {
+   "degrees": 11.3,
+   "elevation": 0.19722220547535926,
+   "refraction": 0.001404609020352866
+  },
+  {
+   "degrees": 11.4,
+   "elevation": 0.19896753472735357,
+   "refraction": 0.0013930385706103611
+  },
+  {
+   "degrees": 11.5,
+   "elevation": 0.2007128639793479,
+   "refraction": 0.001381643732487723
+  },
+  {
+   "degrees": 11.6,
+   "elevation": 0.20245819323134223,
+   "refraction": 0.0013704205740214664
+  },
+  {
+   "degrees": 11.7,
+   "elevation": 0.20420352248333654,
+   "refraction": 0.001359365277288103
+  },
+  {
+   "degrees": 11.8,
+   "elevation": 0.2059488517353309,
+   "refraction": 0.0013484741343772954
+  },
+  {
+   "degrees": 11.9,
+   "elevation": 0.20769418098732523,
+   "refraction": 0.0013377435435314084
+  },
+  {
+   "degrees": 12.0,
+   "elevation": 0.20943951023931956,
+   "refraction": 0.001327170005443627
+  },
+  {
+   "degrees": 12.1,
+   "elevation": 0.21118483949131386,
+   "refraction": 0.0013167501197072296
+  },
+  {
+   "degrees": 12.2,
+   "elevation": 0.2129301687433082,
+   "refraction": 0.0013064805814089798
+  },
+  {
+   "degrees": 12.3,
+   "elevation": 0.21467549799530256,
+   "refraction": 0.0012963581778599807
+  },
+  {
+   "degrees": 12.4,
+   "elevation": 0.21642082724729686,
+   "refraction": 0.0012863797854576595
+  },
+  {
+   "degrees": 12.5,
+   "elevation": 0.2181661564992912,
+   "refraction": 0.0012765423666728976
+  },
+  {
+   "degrees": 12.6,
+   "elevation": 0.21991148575128552,
+   "refraction": 0.0012668429671566068
+  },
+  {
+   "degrees": 12.7,
+   "elevation": 0.22165681500327983,
+   "refraction": 0.0012572787129603573
+  },
+  {
+   "degrees": 12.8,
+   "elevation": 0.2234021442552742,
+   "refraction": 0.0012478468078659214
+  },
+  {
+   "degrees": 12.9,
+   "elevation": 0.22514747350726852,
+   "refraction": 0.0012385445308188742
+  },
+  {
+   "degrees": 13.0,
+   "elevation": 0.22689280275926285,
+   "refraction": 0.0012293692334616076
+  },
+  {
+   "degrees": 13.1,
+   "elevation": 0.22863813201125716,
+   "refraction": 0.0012203183377613796
+  },
+  {
+   "degrees": 13.2,
+   "elevation": 0.2303834612632515,
+   "refraction": 0.0012113893337292016
+  },
+  {
+   "degrees": 13.3,
+   "elevation": 0.23212879051524585,
+   "refraction": 0.0012025797772256051
+  },
+  {
+   "degrees": 13.4,
+   "elevation": 0.23387411976724015,
+   "refraction": 0.0011938872878494962
+  },
+  {
+   "degrees": 13.5,
+   "elevation": 0.23561944901923448,
+   "refraction": 0.0011853095469065115
+  },
+  {
+   "degrees": 13.6,
+   "elevation": 0.23736477827122882,
+   "refraction": 0.0011768442954534475
+  },
+  {
+   "degrees": 13.7,
+   "elevation": 0.23911010752322315,
+   "refraction": 0.0011684893324155163
+  },
+  {
+   "degrees": 13.8,
+   "elevation": 0.24085543677521748,
+   "refraction": 0.001160242512773315
+  },
+  {
+   "degrees": 13.9,
+   "elevation": 0.2426007660272118,
+   "refraction": 0.0011521017458165687
+  },
+  {
+   "degrees": 14.0,
+   "elevation": 0.24434609527920614,
+   "refraction": 0.0011440649934618251
+  },
+  {
+   "degrees": 14.1,
+   "elevation": 0.24609142453120045,
+   "refraction": 0.0011361302686314313
+  },
+  {
+   "degrees": 14.2,
+   "elevation": 0.24783675378319478,
+   "refraction": 0.001128295633691227
+  },
+  {
+   "degrees": 14.3,
+   "elevation": 0.24958208303518914,
+   "refraction": 0.0011205591989445333
+  },
+  {
+   "degrees": 14.4,
+   "elevation": 0.25132741228718347,
+   "refraction": 0.001112919121180103
+  },
+  {
+   "degrees": 14.5,
+   "elevation": 0.2530727415391778,
+   "refraction": 0.0011053736022718275
+  },
+  {
+   "degrees": 14.6,
+   "elevation": 0.25481807079117214,
+   "refraction": 0.001097920887828088
+  },
+  {
+   "degrees": 14.7,
+   "elevation": 0.2565634000431664,
+   "refraction": 0.001090559265888729
+  },
+  {
+   "degrees": 14.8,
+   "elevation": 0.2583087292951608,
+   "refraction": 0.0010832870656677365
+  },
+  {
+   "degrees": 14.9,
+   "elevation": 0.26005405854715513,
+   "refraction": 0.0010761026563397863
+  },
+  {
+   "degrees": 15.0,
+   "elevation": 0.2617993877991494,
+   "refraction": 0.0010690044458689027
+  },
+  {
+   "degrees": 15.1,
+   "elevation": 0.26354471705114374,
+   "refraction": 0.0010619908798775559
+  },
+  {
+   "degrees": 15.2,
+   "elevation": 0.26529004630313807,
+   "refraction": 0.0010550604405546017
+  },
+  {
+   "degrees": 15.3,
+   "elevation": 0.26703537555513246,
+   "refraction": 0.0010482116456005282
+  },
+  {
+   "degrees": 15.4,
+   "elevation": 0.26878070480712674,
+   "refraction": 0.0010414430472085543
+  },
+  {
+   "degrees": 15.5,
+   "elevation": 0.27052603405912107,
+   "refraction": 0.0010347532310801774
+  },
+  {
+   "degrees": 15.6,
+   "elevation": 0.2722713633111154,
+   "refraction": 0.0010281408154738387
+  },
+  {
+   "degrees": 15.7,
+   "elevation": 0.27401669256310973,
+   "refraction": 0.0010216044502854302
+  },
+  {
+   "degrees": 15.8,
+   "elevation": 0.27576202181510406,
+   "refraction": 0.0010151428161594108
+  },
+  {
+   "degrees": 15.9,
+   "elevation": 0.2775073510670984,
+   "refraction": 0.0010087546236293788
+  },
+  {
+   "degrees": 16.0,
+   "elevation": 0.2792526803190927,
+   "refraction": 0.0010024386122869636
+  },
+  {
+   "degrees": 16.1,
+   "elevation": 0.28099800957108706,
+   "refraction": 0.0009961935499779818
+  },
+  {
+   "degrees": 16.2,
+   "elevation": 0.2827433388230814,
+   "refraction": 0.0009900182320248172
+  },
+  {
+   "degrees": 16.3,
+   "elevation": 0.2844886680750757,
+   "refraction": 0.000983911480474053
+  },
+  {
+   "degrees": 16.4,
+   "elevation": 0.28623399732707,
+   "refraction": 0.0009778721433684105
+  },
+  {
+   "degrees": 16.5,
+   "elevation": 0.2879793265790644,
+   "refraction": 0.0009718990940420941
+  },
+  {
+   "degrees": 16.6,
+   "elevation": 0.2897246558310587,
+   "refraction": 0.0009659912304386749
+  },
+  {
+   "degrees": 16.7,
+   "elevation": 0.291469985083053,
+   "refraction": 0.0009601474744506949
+  },
+  {
+   "degrees": 16.8,
+   "elevation": 0.2932153143350474,
+   "refraction": 0.0009543667712801813
+  },
+  {
+   "degrees": 16.9,
+   "elevation": 0.29496064358704166,
+   "refraction": 0.0009486480888193309
+  },
+  {
+   "degrees": 17.0,
+   "elevation": 0.29670597283903605,
+   "refraction": 0.0009429904170506121
+  },
+  {
+   "degrees": 17.1,
+   "elevation": 0.2984513020910304,
+   "refraction": 0.0009373927674656055
+  },
+  {
+   "degrees": 17.2,
+   "elevation": 0.30019663134302466,
+   "refraction": 0.0009318541725018947
+  },
+  {
+   "degrees": 17.3,
+   "elevation": 0.30194196059501904,
+   "refraction": 0.0009263736849973702
+  },
+  {
+   "degrees": 17.4,
+   "elevation": 0.3036872898470133,
+   "refraction": 0.0009209503776613307
+  },
+  {
+   "degrees": 17.5,
+   "elevation": 0.30543261909900765,
+   "refraction": 0.0009155833425617794
+  },
+  {
+   "degrees": 17.6,
+   "elevation": 0.30717794835100204,
+   "refraction": 0.0009102716906283508
+  },
+  {
+   "degrees": 17.7,
+   "elevation": 0.3089232776029963,
+   "refraction": 0.0009050145511703202
+  },
+  {
+   "degrees": 17.8,
+   "elevation": 0.31066860685499065,
+   "refraction": 0.0008998110714091662
+  },
+  {
+   "degrees": 17.9,
+   "elevation": 0.312413936106985,
+   "refraction": 0.0008946604160251858
+  },
+  {
+   "degrees": 18.0,
+   "elevation": 0.3141592653589793,
+   "refraction": 0.0008895617667176719
+  },
+  {
+   "degrees": 18.1,
+   "elevation": 0.3159045946109737,
+   "refraction": 0.0008845143217781897
+  },
+  {
+   "degrees": 18.2,
+   "elevation": 0.317649923862968,
+   "refraction": 0.0008795172956765003
+  },
+  {
+   "degrees": 18.3,
+   "elevation": 0.3193952531149623,
+   "refraction": 0.0008745699186587044
+  },
+  {
+   "degrees": 18.4,
+   "elevation": 0.32114058236695664,
+   "refraction": 0.0008696714363571877
+  },
+  {
+   "degrees": 18.5,
+   "elevation": 0.32288591161895097,
+   "refraction": 0.0008648211094119707
+  },
+  {
+   "degrees": 18.6,
+   "elevation": 0.3246312408709453,
+   "refraction": 0.0008600182131030795
+  },
+  {
+   "degrees": 18.7,
+   "elevation": 0.32637657012293964,
+   "refraction": 0.0008552620369935679
+  },
+  {
+   "degrees": 18.8,
+   "elevation": 0.32812189937493397,
+   "refraction": 0.0008505518845828349
+  },
+  {
+   "degrees": 18.9,
+   "elevation": 0.32986722862692824,
+   "refraction": 0.0008458870729698988
+  },
+  {
+   "degrees": 19.0,
+   "elevation": 0.33161255787892263,
+   "refraction": 0.0008412669325262951
+  },
+  {
+   "degrees": 19.1,
+   "elevation": 0.33335788713091696,
+   "refraction": 0.000836690806578284
+  },
+  {
+   "degrees": 19.2,
+   "elevation": 0.33510321638291124,
+   "refraction": 0.0008321580510980627
+  },
+  {
+   "degrees": 19.3,
+   "elevation": 0.3368485456349056,
+   "refraction": 0.0008276680344036846
+  },
+  {
+   "degrees": 19.4,
+   "elevation": 0.3385938748868999,
+   "refraction": 0.0008232201368674109
+  },
+  {
+   "degrees": 19.5,
+   "elevation": 0.34033920413889424,
+   "refraction": 0.0008188137506322125
+  },
+  {
+   "degrees": 19.6,
+   "elevation": 0.3420845333908886,
+   "refraction": 0.0008144482793361656
+  },
+  {
+   "degrees": 19.7,
+   "elevation": 0.3438298626428829,
+   "refraction": 0.0008101231378444885
+  },
+  {
+   "degrees": 19.8,
+   "elevation": 0.3455751918948773,
+   "refraction": 0.00080583775198897
+  },
+  {
+   "degrees": 19.9,
+   "elevation": 0.34732052114687156,
+   "refraction": 0.0008015915583145615
+  },
+  {
+   "degrees": 20.0,
+   "elevation": 0.3490658503988659,
+   "refraction": 0.0007973840038329
+  },
+  {
+   "degrees": 30.0,
+   "elevation": 0.5235987755982988,
+   "refraction": 0.0005078864533064577
+  },
+  {
+   "degrees": 45.0,
+   "elevation": 0.7853981633974483,
+   "refraction": 0.00029458471679177315
+  },
+  {
+   "degrees": 60.0,
+   "elevation": 1.0471975511965976,
+   "refraction": 0.0001702127340878533
+  },
+  {
+   "degrees": 89.8,
+   "elevation": 1.567305668290908,
+   "refraction": 4.737092156447594e-07
+  }
+ ]
+}

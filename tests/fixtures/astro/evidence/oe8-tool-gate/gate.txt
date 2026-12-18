@@ -1,0 +1,28 @@
+G1 sun-synchronous: mean (e/sigma)^2 over three axes and 12 draws 1.491, worst |e/sigma| 2.09, rms 0.980 to 0.980
+G1 navigation: mean (e/sigma)^2 over three axes and 12 draws 1.524, worst |e/sigma| 1.77, rms 0.978 to 0.978
+G1 MOLNIYA 2-14: mean (e/sigma)^2 over three axes and 12 draws 0.665, worst |e/sigma| 1.29, rms 0.996 to 0.996
+G1 ITALSAT 2 seed 1 (0.0 s): {"status":"parse","line":0,"reason":"empty"}
+G1 ITALSAT 2: mean (e/sigma)^2 over three axes and 12 draws NaN, worst |e/sigma| NaN, rms Infinity to -Infinity
+G2 positions every 10 min, 6 h, 10 m: ok converged steps 4 rms 0.943 count 37 sites 0 span 6.0 h sigmas 1.08,3.68,2.27 m; error/sigma 0.08,0.70,0.44; |e| 2.77 m
+G2 Cape Town only, angles written apparent, read apparent, 24 h: ok converged steps 4 rms 0.983 count 27 sites 1 span 14.0 h sigmas 42.0,47.9,51.1 m; error/sigma -0.92,-0.82,0.04; |e| 54.94 m
+G2 the same read as geometric: ok converged steps 4 rms 3.472 count 27 sites 1 span 14.0 h sigmas 42.0,47.9,51.0 m; error/sigma 23.00,-2.23,-2.71; |e| 982.34 m
+G2 full model, two sites, angles and range, 24 h (11.3 s): ok converged steps 4 rms 0.969 count 204 sites 2 span 21.9 h sigmas 1.28,2.99,2.04 m; error/sigma -1.77,0.98,1.38; |e| 4.67 m
+--- G1 again, twelve draws (the first run drew one) ---
+G1 sun-synchronous seed 1 (0.6 s): ok converged steps 4 rms 0.980 count 204 sites 2 span 21.9 h sigmas 1.28,3.00,2.04 m; error/sigma -2.09,0.16,-0.28; |e| 2.77 m
+G1 sun-synchronous: mean (e/sigma)^2 over three axes and 12 draws 0.797, worst |e/sigma| 2.09, rms 0.954 to 1.071
+G1 navigation seed 1 (0.2 s): ok converged steps 4 rms 0.978 count 168 sites 2 span 24.0 h sigmas 4.61,22.4,24.0 m; error/sigma 0.68,0.99,1.77; |e| 47.99 m
+G1 navigation: mean (e/sigma)^2 over three axes and 12 draws 1.629, worst |e/sigma| 3.32, rms 0.952 to 1.073
+G1 MOLNIYA 2-14 seed 1 (0.4 s): ok converged steps 4 rms 0.996 count 454 sites 2 span 24.0 h sigmas 1.75,15.3,17.4 m; error/sigma -0.50,-0.29,-1.29; |e| 22.87 m
+G1 MOLNIYA 2-14: mean (e/sigma)^2 over three axes and 12 draws 1.213, worst |e/sigma| 3.04, rms 0.978 to 1.032
+G1 ITALSAT 2 seed 1 (0.0 s): {"status":"parse","line":0,"reason":"empty"}
+G1 ITALSAT 2: mean (e/sigma)^2 over three axes and 12 draws NaN, worst |e/sigma| NaN, rms Infinity to -Infinity
+--- G3 ---
+G3 navigation first draw: ok converged steps 4 rms 0.980 count 168 sites 2 span 24.0 h sigmas 4.61,22.4,24.0 m; error/sigma 1.31,0.75,0.85; |e| 27.19 m
+G3 navigation: 48 draws, mean (e/sigma)^2 1.094 (by axis 1.03, 1.28, 0.98), worst 3.19, rms 0.919 to 1.116
+G3 ITALSAT 2 sub-satellite longitude 151.49 deg
+G3 ITALSAT 2 first draw: ok converged steps 4 rms 1.000 count 388 sites 2 span 24.0 h sigmas 1.23,14.6,11.8 m; error/sigma 0.43,-1.35,-1.80; |e| 29.04 m
+G3 ITALSAT 2: 12 draws, mean (e/sigma)^2 1.487 (by axis 1.48, 2.01, 0.98), worst 2.81, rms 0.941 to 1.015
+--- G3 ---
+G3 ITALSAT 2 sub-satellite longitude 151.49 deg
+G3 ITALSAT 2 first draw: ok converged steps 4 rms 1.000 count 388 sites 2 span 24.0 h sigmas 1.23,14.6,11.8 m; error/sigma 0.43,-1.35,-1.80; |e| 29.04 m
+G3 ITALSAT 2: 48 draws, mean (e/sigma)^2 1.095 (by axis 1.17, 0.96, 1.15), worst 2.81, rms 0.941 to 1.067
