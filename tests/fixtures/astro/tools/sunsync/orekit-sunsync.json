@@ -1,0 +1,199 @@
+{
+ "what": "Orekit 13.1.9 figures for OE-9 step 1 (S20-3B-OE9 section 8), rows S1 and S6; m, s, rad, rad/s; see make_orekit_fixture.py",
+ "reference": {
+  "tool": "Orekit 13.1.9",
+  "field": "EGM2008 to degree 20, order 0 (PF-16 excerpt), Holmes-Featherstone in ITRF IERS 2010",
+  "gm": 398600441500000.0,
+  "propagator": "NumericalPropagator, Dormand-Prince 8(5,3), position tolerance 1e-9 m, Cartesian, mass 1000 kg",
+  "eop": "none loaded: UT1 - UTC, pole and nutation corrections zero",
+  "equatorOfDate": "FramesFactory.getTEME() of each instant",
+  "crossings": "NodeDetector, threshold 1e-10 s, max check 60 s, ascending only",
+  "epoch": "2025-01-01T00:00:00 UTC",
+  "sunRate": 1.991063797294792e-07
+ },
+ "s1": {
+  "equator": "the true equator of 2025-01-16T00:00 UTC (the run's middle instant), held: the reference's TEME of that instant, frozen; the first state set on it",
+  "days": 30,
+  "orbits": [
+   {
+    "name": "705 km, 98.2 deg",
+    "mean": {
+     "a": 7083137,
+     "e": 0.001,
+     "i": 1.7139133254584316,
+     "argp": 1.5707963267948966
+    },
+    "firstState": [
+     2.166681867753049e-09,
+     -1010306.8914968575,
+     7006425.107801622,
+     -7501.271871954993,
+     -3.277734963865724e-13,
+     2.273091942738617e-12
+    ],
+    "crossings": 436,
+    "nodeRate": 1.983428073557187e-07,
+    "nodeRateOfDate": 1.9835048200185791e-07,
+    "nodalPeriod": 5939.755130240165
+   },
+   {
+    "name": "786 km, 98.6 deg",
+    "mean": {
+     "a": 7164137,
+     "e": 0.001,
+     "i": 1.7208946424664089,
+     "argp": 1.5707963267948966
+    },
+    "firstState": [
+     2.1914707334258854e-09,
+     -1071310.8732090546,
+     7079151.012497039,
+     -7458.956790581349,
+     -3.4170108973526403e-13,
+     2.2579380792849503e-12
+    ],
+    "crossings": 429,
+    "nodeRate": 1.9985806127186338e-07,
+    "nodeRateOfDate": 1.998657649032794e-07,
+    "nodalPeriod": 6041.710207213337
+   },
+   {
+    "name": "420 km, 51.6 deg",
+    "mean": {
+     "a": 6798137,
+     "e": 0.001,
+     "i": 0.9005898940290741,
+     "argp": 1.5707963267948966
+    },
+    "firstState": [
+     4.157416039424511e-10,
+     4219183.281087039,
+     5319476.464230685,
+     -7663.548825246054,
+     2.916060600416189e-13,
+     3.676520951748698e-13
+    ],
+    "crossings": 465,
+    "nodeRate": -1.0001729525369896e-06,
+    "nodeRateOfDate": -1.0001664614236338e-06,
+    "nodalPeriod": 5573.890527198878
+   },
+   {
+    "name": "1,336 km, 66.04 deg",
+    "mean": {
+     "a": 7714137,
+     "e": 0.001,
+     "i": 1.1526154380170552,
+     "argp": 1.5707963267948966
+    },
+    "firstState": [
+     2.359654132567033e-09,
+     3131412.528591567,
+     7042588.336686929,
+     -7191.2325605967335,
+     8.945144989487553e-13,
+     2.0117749800685973e-12
+    ],
+    "crossings": 384,
+    "nodeRate": -4.1963307585232583e-07,
+    "nodeRateOfDate": -4.196273022198881e-07,
+    "nodalPeriod": 6745.341060457479
+   }
+  ]
+ },
+ "s6": {
+  "conditions": "nodal period from the crossings of the true equator of date over days + 0.1 days equal to 86400 days / revs; node of date at 2 pi in 365.2422 days; first state oscFromMean of the mean elements with frozenEccentricity(a, i), the reference's TEME of the epoch",
+  "cycles": [
+   {
+    "revs": 233,
+    "days": 16,
+    "answer": {
+     "a": 7077796.704846968,
+     "i": 1.7140804779801684,
+     "e": 0.0011745618063394125,
+     "argp": 1.5707963267948966,
+     "firstState": [
+      2.1648196240929e-09,
+      -1010541.2269050932,
+      6999753.938669515,
+      -7505.399020601175,
+      -3.2833458864741755e-13,
+      2.2742875489849175e-12
+     ],
+     "nodalPeriod": 5933.04721030212,
+     "nodeRateOfDate": 1.9910637972935104e-07,
+     "residuals": [
+      1.6907506505958736e-09,
+      -1.2816667283141632e-19
+     ],
+     "crossings": 234,
+     "span": 1391040.0000000002,
+     "steps": [
+      [
+       0.10480566295149216,
+       -5.635069264284169e-06
+      ],
+      [
+       4.130488467472654e-05,
+       -4.946526068745034e-12
+      ]
+     ]
+    },
+    "oneDay": {
+     "a": 7077796.723166648,
+     "i": 1.7140807588078402,
+     "e": 0.001174561299179994,
+     "nodalPeriod": 5933.047210296309,
+     "nodeRateOfDate": 1.991063797298711e-07,
+     "crossings": 14,
+     "span": 86400.0
+    }
+   },
+   {
+    "revs": 143,
+    "days": 10,
+    "answer": {
+     "a": 7164329.808458224,
+     "i": 1.7203331052037145,
+     "e": 0.0011478979699687483,
+     "argp": 1.5707963267948966,
+     "firstState": [
+      2.191334651313339e-09,
+      -1067204.1453017017,
+      7078896.152319497,
+      -7459.956120865464,
+      -3.4047796824492356e-13,
+      2.258432175295924e-12
+     ],
+     "nodalPeriod": 6041.958041954708,
+     "nodeRateOfDate": 1.9910637973011848e-07,
+     "residuals": [
+      -3.333298081997782e-09,
+      6.392716471605815e-19
+     ],
+     "crossings": 144,
+     "span": 872640.0,
+     "steps": [
+      [
+       0.00847212920340805,
+       -6.522566152172112e-06
+      ],
+      [
+       -1.3904762687804904e-05,
+       5.591813606331407e-12
+      ]
+     ]
+    },
+    "oneDay": {
+     "a": 7164329.826593012,
+     "i": 1.7203335062814578,
+     "e": 0.0011478972888609965,
+     "nodalPeriod": 6041.958041959244,
+     "nodeRateOfDate": 1.9910637972958972e-07,
+     "crossings": 14,
+     "span": 86400.0
+    }
+   }
+  ]
+ }
+}
