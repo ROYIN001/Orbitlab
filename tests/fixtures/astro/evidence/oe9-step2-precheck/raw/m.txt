@@ -1,0 +1,30 @@
+# sso inclination: old (physics/orbital, first order) vs new (closed, zonals), circular, argp 90
+300 km: old 96.6720 new 96.6962 diff 0.0242
+400 km: old 97.0300 new 97.0538 diff 0.0238
+500 km: old 97.4018 new 97.4253 diff 0.0235
+520 km: old 97.4778 new 97.5013 diff 0.0235
+530 km: old 97.5161 new 97.5395 diff 0.0235
+600 km: old 97.7877 new 97.8110 diff 0.0234
+621 km: old 97.8705 new 97.8938 diff 0.0233
+700 km: old 98.1880 new 98.2112 diff 0.0232
+705 km: old 98.2084 new 98.2316 diff 0.0232
+800 km: old 98.6031 new 98.6263 diff 0.0232
+1000 km: old 99.4793 new 99.5025 diff 0.0232
+1500 km: old 101.9570 new 101.9805 diff 0.0235
+# presets with sso
+sso 600x600 km: old 97.7877 new 97.8110
+# napa2 520x540: 
+old 97.5161 new 97.5396
+# repeat: old repeatGroundTrack vs new repeatOrbit (frozen, circular)
+233/16: old a-R 699.5846 km i 98.1863 | frozen 699.6597 km i 98.2096 e 1.17e-3 183 ms | circular 699.5931 km i 98.2095 1116 ms
+143/10: old a-R 786.1207 km i 98.5446 | frozen 786.1928 km i 98.5679 e 1.15e-3 92 ms | circular 786.1299 km i 98.5678 651 ms
+175/12: old a-R 692.8280 km i 98.1588 | frozen 692.9033 km i 98.1821 e 1.18e-3 73 ms | circular 692.8372 km i 98.1820 798 ms
+15/1: old a-R 497.4663 km i 51.6000 | frozen 497.4649 km i 51.6000 e 9.32e-4 68 ms | circular 497.4728 km i 51.6000 74 ms
+14/1: old a-R 888.3200 km i 98.9824 | frozen 888.3887 km i 99.0056 e 1.12e-3 64 ms | circular 888.3303 km i 99.0056 66 ms
+# trades: cycles counted and timed with the old solver
+maxDays 1: 9 cycles, old 2 ms
+maxDays 3: 37 cycles, old 6 ms
+maxDays 5: 94 cycles, old 2 ms
+maxDays 10: 298 cycles, old 4 ms
+maxDays 16: 742 cycles, old 13 ms
+maxDays 30: 2578 cycles, old 44 ms

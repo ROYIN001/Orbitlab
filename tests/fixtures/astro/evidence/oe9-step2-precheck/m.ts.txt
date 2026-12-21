@@ -1,0 +1,27 @@
+import * as N from '../../../../../src/astro/tools/sunsync';
+import { sunSyncInclination as oldSso } from '../../../../../src/physics/orbital';
+import { repeatGroundTrack } from '../../../../../src/orbit/playground-model';
+import { repeatCycles } from '../../../../../src/design/requirement-trades';
+import { ORBIT_PRESETS } from '../../../../../src/data/orbits';
+const D = 180 / Math.PI, R = 6378137;
+const out: string[] = []; const p = (s: string) => out.push(s);
+p('# sso inclination: old (physics/orbital, first order) vs new (closed, zonals), circular, argp 90');
+for (const h of [300, 400, 500, 520, 530, 600, 621, 700, 705, 800, 1000, 1500]) {
+  const a = R + h * 1e3, o = oldSso(a, 0), n = N.sunSyncInclination(a, 0, Math.PI / 2);
+  p(`${h} km: old ${(o * D).toFixed(4)} new ${n ? (n.i * D).toFixed(4) : 'null'} diff ${n ? ((n.i - o) * D).toFixed(4) : '-'}`);
+}
+p('# presets with sso');
+for (const s of ORBIT_PRESETS as any[]) if (s.inclination === 'sso') {
+  const a = R + (s.perigee + s.apogee) / 2, e = (s.apogee - s.perigee) / (2 * a), o = oldSso(a, e), n = N.sunSyncInclination(a, e, Math.PI / 2);
+  p(`${s.id} ${s.perigee / 1e3}x${s.apogee / 1e3} km: old ${(o * D).toFixed(4)} new ${n ? (n.i * D).toFixed(4) : 'null'}`);
+}
+p('# napa2 520x540: '); { const a = R + 530e3, e = 10e3 / (2 * a); p(`old ${(oldSso(a, e) * D).toFixed(4)} new ${(N.sunSyncInclination(a, e, Math.PI / 2)!.i * D).toFixed(4)}`); }
+p('# repeat: old repeatGroundTrack vs new repeatOrbit (frozen, circular)');
+for (const [r, d, sso, i] of [[233, 16, true, 0], [143, 10, true, 0], [175, 12, true, 0], [15, 1, false, 51.6 / D], [14, 1, true, 0]] as [number, number, boolean, number][]) {
+  const o = repeatGroundTrack(r, d, sso, i)!;
+  const t0 = performance.now(), f = N.repeatOrbit(r, d, sso ? { sso: true } : { sso: false, i }, { shape: 'frozen' }), t1 = performance.now(), c = N.repeatOrbit(r, d, sso ? { sso: true } : { sso: false, i }, { shape: 'circular' }), t2 = performance.now();
+  p(`${r}/${d}: old a-R ${((o.a - R) / 1e3).toFixed(4)} km i ${(o.i * D).toFixed(4)} | frozen ${((f!.a - R) / 1e3).toFixed(4)} km i ${(f!.i * D).toFixed(4)} e ${f!.e.toExponential(2)} ${(t1 - t0).toFixed(0)} ms | circular ${((c!.a - R) / 1e3).toFixed(4)} km i ${(c!.i * D).toFixed(4)} ${(t2 - t1).toFixed(0)} ms`);
+}
+p('# trades: cycles counted and timed with the old solver');
+for (const md of [1, 3, 5, 10, 16, 30]) { const t0 = performance.now(), cs = repeatCycles(md, true, 0); p(`maxDays ${md}: ${cs.length} cycles, old ${(performance.now() - t0).toFixed(0)} ms`); }
+console.log(out.join('\n'));

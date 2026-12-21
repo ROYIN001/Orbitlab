@@ -1,0 +1,16 @@
+233/16 frozen: closed less finished a -72.19 m, i 3.60e-5 deg; closed 13.61 ms
+233/16 circular: closed less finished a -5.64 m, i 3.11e-5 deg; closed 3.38 ms
+143/10 frozen: closed less finished a -69.14 m, i 3.42e-5 deg; closed 2.89 ms
+143/10 circular: closed less finished a -6.32 m, i 4.91e-5 deg; closed 2.16 ms
+175/12 frozen: closed less finished a -72.44 m, i 3.61e-5 deg; closed 2.31 ms
+175/12 circular: closed less finished a -6.30 m, i 4.38e-5 deg; closed 2.26 ms
+43/3 frozen: closed less finished a -69.52 m, i 3.44e-5 deg; closed 2.46 ms
+43/3 circular: closed less finished a -7.47 m, i 2.58e-5 deg; closed 2.25 ms
+15/1 frozen: closed less finished a -2.38 m, i 0.00e+0 deg; closed 0.14 ms
+15/1 circular: closed less finished a -10.23 m, i 0.00e+0 deg; closed 0.09 ms
+29/2 frozen: closed less finished a -4.98 m, i 0.00e+0 deg; closed 0.20 ms
+29/2 circular: closed less finished a -4.52 m, i 0.00e+0 deg; closed 0.06 ms
+14/1 frozen: closed less finished a -65.70 m, i 3.26e-5 deg; closed 2.34 ms
+14/1 circular: closed less finished a -7.27 m, i 7.16e-6 deg; closed 2.18 ms
+16/1 frozen: closed less finished a -90.17 m, i 5.47e-5 deg; closed 2.30 ms
+16/1 circular: closed less finished a -10.76 m, i 2.68e-5 deg; closed 2.16 ms

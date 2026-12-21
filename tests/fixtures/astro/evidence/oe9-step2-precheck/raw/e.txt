@@ -1,0 +1,7 @@
+ISS 420 km 51.6: node old -4.95101 deg/d new -4.95122 (0.004 %); perigee old 3.70290 new 3.70807 (0.140 %)
+SSO 600: node old 0.98846 deg/d new 0.98548 (-0.301 %); perigee old -3.30121 new -3.30018 (-0.031 %)
+LEO 300 28.5: node old -7.45535 deg/d new -7.49296 (0.505 %); perigee old 12.13802 new 12.17848 (0.333 %)
+GTO 250x35786 27: node old -0.36790 deg/d new -0.36875 (0.230 %); perigee old 0.61306 new 0.61376 (0.115 %)
+Molniya 63.4: node old -0.13064 deg/d new -0.13082 (0.134 %); perigee old 0.00036 new 0.00036 (-0.259 %)
+MEO GPS 55: node old -0.03879 deg/d new -0.03879 (-0.000 %); perigee old 0.02181 new 0.02181 (0.007 %)
+polar 800 90: node old -0.00000 deg/d new -0.00000 (-0.319 %); perigee old -3.29452 new -3.29328 (-0.037 %)
