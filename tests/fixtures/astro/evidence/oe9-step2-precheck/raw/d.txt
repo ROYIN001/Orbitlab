@@ -1,0 +1,8 @@
+233/16 frozen: drawn miss per cycle, today's rates 4.82 km, engine's closed rates 9.87 km, finished P and node 0.0002 km; P closed-finished 0.0906 s, node closed/finished-1 -40.0 ppm
+233/16 circular: drawn miss per cycle, today's rates -4.24 km, engine's closed rates 0.78 km, finished P and node 0.0000 km; P closed-finished 0.0071 s, node closed/finished-1 -6.5 ppm
+143/10 frozen: drawn miss per cycle, today's rates 2.82 km, engine's closed rates 5.83 km, finished P and node 0.0001 km; P closed-finished 0.0873 s, node closed/finished-1 -37.7 ppm
+143/10 circular: drawn miss per cycle, today's rates -2.46 km, engine's closed rates 0.54 km, finished P and node 0.0000 km; P closed-finished 0.0080 s, node closed/finished-1 -8.8 ppm
+15/1 frozen: drawn miss per cycle, today's rates -0.02 km, engine's closed rates 0.02 km, finished P and node 0.0000 km; P closed-finished 0.0029 s, node closed/finished-1 -0.2 ppm
+15/1 circular: drawn miss per cycle, today's rates 0.05 km, engine's closed rates 0.09 km, finished P and node 0.0000 km; P closed-finished 0.0126 s, node closed/finished-1 -4.7 ppm
+16/1 frozen: drawn miss per cycle, today's rates 0.41 km, engine's closed rates 0.82 km, finished P and node 0.0000 km; P closed-finished 0.1097 s, node closed/finished-1 -55.6 ppm
+16/1 circular: drawn miss per cycle, today's rates -0.31 km, engine's closed rates 0.10 km, finished P and node 0.0000 km; P closed-finished 0.0131 s, node closed/finished-1 -9.7 ppm

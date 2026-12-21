@@ -1,0 +1,13 @@
+import * as N from '../../../../../src/astro/tools/sunsync';
+import { secularRates } from '../../../../../src/orbit/kepler';
+import { j2SecondRates } from '../../../../../src/astro/propagate/j2-second';
+import { secularRates as coreRates } from '../../../../../src/astro/propagate/core';
+const R = 6378137, D = 180 / Math.PI, out: string[] = [];
+const cases: [string, number, number, number, number][] = [['ISS 420 km 51.6', R + 420e3, 0.0005, 51.6, 90], ['SSO 600', R + 600e3, 0, 97.81, 90], ['LEO 300 28.5', R + 300e3, 0, 28.5, 0], ['GTO 250x35786 27', R + (250e3 + 35786e3) / 2, (35786e3 - 250e3) / (2 * R + 250e3 + 35786e3), 27, 178], ['Molniya 63.4', 26554e3, 0.72, 63.4, 270], ['MEO GPS 55', 26560e3, 0.01, 55, 0], ['polar 800 90', R + 800e3, 0, 90, 0]];
+for (const [lab, a, e, ideg, wdeg] of cases) {
+  const i = ideg / D, argp = wdeg / D, old = secularRates({ a, e, i }, true);
+  const nNew = N.nodeRate({ a, e, i, argp }, 'zonals'), sec = j2SecondRates({ a, e, i, raan: 0, argp, M: 0 } as any), c = coreRates(a, e, i);
+  const perNew = c.perigee + sec.turn;
+  out.push(`${lab}: node old ${(old.raanDot * D * 86400).toFixed(5)} deg/d new ${(nNew * D * 86400).toFixed(5)} (${((nNew / old.raanDot - 1) * 100).toFixed(3)} %); perigee old ${(old.argpDot * D * 86400).toFixed(5)} new ${(perNew * D * 86400).toFixed(5)} (${old.argpDot ? ((perNew / old.argpDot - 1) * 100).toFixed(3) : '-'} %)`);
+}
+console.log(out.join('\n'));

@@ -1,0 +1,21 @@
+import * as N from '../../../../../src/astro/tools/sunsync';
+import { EGM2008_20 } from '../../../../../src/astro/base/egm2008-20';
+import { EARTH_ROTATION_RATE } from '../../../../../src/astro/base/frames';
+const GM = (EGM2008_20 as any).gm ?? (EGM2008_20 as any).GM, R = 6378137;
+// stage 2 of §8, coded again from the text (frozen shape, sso)
+function closed(revs: number, days: number, sso: boolean, iSet: number, shape: 'frozen' | 'circular') {
+  let a = Math.cbrt(GM * (86400 * days / revs / (2 * Math.PI)) ** 2), e = 0, argp = 0, i = iSet;
+  for (let k = 0; k < 50; k++) {
+    if (sso) { const s = N.sunSyncInclination(a, e, argp); if (!s) return null; i = s.i; }
+    if (shape === 'frozen') { const f = N.frozenEccentricity(a, i); if (!f) return null; e = f.e; argp = f.argp; }
+    const F = (x: number) => revs * 2 * Math.PI / N.latitudeRate({ a: x, e, i, argp }) * (EARTH_ROTATION_RATE - N.nodeRate({ a: x, e, i, argp })) - 2 * Math.PI * days;
+    const step = F(a) / ((F(a + 1) - F(a - 1)) / 2); a -= step; if (Math.abs(step) < 1e-4) break;
+  }
+  return { a, i, e };
+}
+const D = 180 / Math.PI, out: string[] = [];
+for (const [r, d, sso, iset] of [[233, 16, true, 0], [143, 10, true, 0], [175, 12, true, 0], [43, 3, true, 0], [15, 1, false, 51.6 / D], [29, 2, false, 66 / D], [14, 1, true, 0], [16, 1, true, 0]] as [number, number, boolean, number][]) for (const shape of ['frozen', 'circular'] as const) {
+  const t0 = performance.now(), c = closed(r, d, sso, iset, shape)!, t1 = performance.now(), f = N.repeatOrbit(r, d, sso ? { sso: true } : { sso: false, i: iset }, { shape })!;
+  out.push(`${r}/${d} ${shape}: closed less finished a ${(c.a - f.a).toFixed(2)} m, i ${((c.i - f.i) * D).toExponential(2)} deg; closed ${(t1 - t0).toFixed(2)} ms`);
+}
+console.log(out.join('\n'));
