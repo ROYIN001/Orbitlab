@@ -3,9 +3,10 @@ import { atmosphere } from '../src/physics/atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from '../src/physics/aero';
 import {
   elementsFromState, stateFromElements, propagateKepler, julianDate,
-  inertialLaunchAzimuth, rotatingLaunchAzimuth, sunSyncInclination, raanFromLaunch,
+  inertialLaunchAzimuth, rotatingLaunchAzimuth, raanFromLaunch,
   timeToApoapsis, circularSpeed, nodalPrecessionRate,
 } from '../src/physics/orbital';
+import { sunSyncByDrift } from '../src/astro/tools/drift';
 import { rk4Step } from '../src/physics/integrator';
 import { gravity, gravityJ2 } from './fixtures/astro/wl/legacy/gravity';
 import { MU_EARTH, R_EARTH, DEG, RAD, P0, G0 } from '../src/physics/constants';
@@ -135,7 +136,7 @@ describe('time & launch geometry', () => {
     expect(inertialLaunchAzimuth(45.96 * DEG, 30 * DEG)).toBeNull();
   });
   it('sun-synchronous inclination for 600 km is ~97.8 deg', () => {
-    expect(sunSyncInclination(R_EARTH + 600e3) * RAD).toBeCloseTo(97.8, 0);
+    expect(sunSyncByDrift(R_EARTH + 600e3)! * RAD).toBeCloseTo(97.8, 0);
   });
   it('RAAN from an equatorial site equals the launch longitude', () => {
     expect(raanFromLaunch(0, 1.0, 45 * DEG)).toBeCloseTo(1.0, 8);

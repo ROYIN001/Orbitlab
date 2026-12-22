@@ -1,25 +1,29 @@
 /**
  * The orbit playground's physics (roadmap O01, docs/ROADMAP-PART2-3.md): an
  * orbit given by its classical elements, carried forward by Kepler's equation
- * and, when asked, by the secular drift the Earth's oblateness (J2) gives the
- * node, the perigee and the mean motion; what the orbit is (period, speeds,
+ * and, when asked, by the secular drift the Earth's bulge (J2 and the zonal
+ * terms above it) gives the node, the perigee and the mean motion; what the orbit is (period, speeds,
  * energy, the ground track's shift); Kepler's three laws as numbers that can
  * be checked; and Newton's cannon.
  *
  * DOM-free, SI units and radians, the simulator's ECI frame
  * (src/physics/orbital.ts, whose conversions it uses). The mean elements here
- * are first-order Brouwer/Kozai means — the same secular rates the launch
- * planner uses for sun-synchronous orbits — which is what a playground needs
- * and what the published repeat cycles of Earth-observation satellites are
- * computed with; tests/kepler.test.ts holds it to them.
+ * are Brouwer's, and their secular rates are those of src/astro/tools/drift.ts:
+ * J2 to the second order and the other even zonals to degree 20 (OE-9 step 2).
+ * The drawing, the sun-synchronous inclination and the repeat orbit all read
+ * them, and the launch planner takes its sun-synchronous inclination from the
+ * same function; tests/kepler.test.ts holds the published repeat cycles of
+ * Earth-observation satellites to them.
  */
-import { J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
+import { MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
 import {
-  elementsFromState, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
+  elementsFromState, meanFromTrue, perifocalToEci, stateFromElements, trueFromMean, wrap2pi, wrapPi,
 } from '../physics/orbital';
-import { cross, scale, sub, type Vec3 } from '../physics/vec3';
+import { cross, type Vec3 } from '../physics/vec3';
 import { groundPoint } from './ground-point';
 import { ltanOfRaan, raanForLtan, sunTrack } from '../astro/base/ltan';
+import { PRECESSION_RATE, SUN_RATE } from '../astro/base/sun-rate';
+import { driftRates, sunSyncByDrift } from '../astro/tools/drift';
 import { siderealAngle } from './earth-turn';
 import { tableEop } from './eop-table';
 
@@ -48,9 +52,10 @@ export function apsidesToAE(perigeeAlt: number, apogeeAlt: number): { a: number;
  * The orbit a state vector is on (osculating elements taken as the mean ones),
  * at Julian date `jd`. An equatorial ellipse has no node for its perigee to
  * be measured from: `elementsFromState` then leaves ω at 0 and measures ν
- * from the perigee, so here the perigee's longitude goes into ω (Ω = 0), and
- * the elements give back the state they came from — the orbit after a
- * GTO→GEO plane change is one (O02).
+ * from the perigee, so here Ω is 0 and ω is the body's longitude less that ν.
+ * The two always add up to where the body is, however poorly a small e fixes
+ * the perigee, and the elements give back the state they came from — the orbit
+ * after a GTO→GEO plane change is one (O02).
  */
 export function orbitFromState(r: Vec3, v: Vec3, jd: number): Orbit {
   const el = elementsFromState(r, v);
@@ -58,10 +63,10 @@ export function orbitFromState(r: Vec3, v: Vec3, jd: number): Orbit {
   const h = cross(r, v);
   const hm = Math.hypot(h.x, h.y, h.z);
   if (Math.hypot(h.x, h.y) <= 1e-10 * hm && el.e > 1e-10) {
-    // the eccentricity vector's longitude, measured the way the orbit turns (clockwise for a retrograde one)
-    const ev = sub(scale(cross(v, h), 1 / MU_EARTH), scale(r, 1 / Math.hypot(r.x, r.y, r.z)));
+    // the body's longitude, measured the way the orbit turns (clockwise for a retrograde one)
+    const longitude = Math.atan2(r.y, r.x);
     raan = 0;
-    argp = wrap2pi(h.z >= 0 ? Math.atan2(ev.y, ev.x) : -Math.atan2(ev.y, ev.x));
+    argp = wrap2pi((h.z >= 0 ? longitude : -longitude) - el.nu);
   }
   if (el.e !== 1 && Math.abs(el.e - 1) < 1e-4) {
     const hyperbolic = el.e > 1, delta = Math.abs(el.e - 1);
@@ -106,7 +111,7 @@ export const apogeeRadius = (o: Pick<Orbit, 'a' | 'e'>): number => o.a * (1 + o.
 /** The orbit passes below the surface (the equatorial radius): it hits the Earth. */
 export const hitsEarth = (o: Pick<Orbit, 'a' | 'e'>): boolean => perigeeRadius(o) < R_EARTH;
 
-// ─── J2's secular drift ─────────────────────────────────────────────────────
+// ─── the bulge's secular drift ──────────────────────────────────────────────
 
 export interface SecularRates {
   /** rad/s: the node's regression, the perigee's rotation, and the mean anomaly's rate */
@@ -116,20 +121,16 @@ export interface SecularRates {
 }
 
 /**
- * Secular rates, first order in J2 (Vallado, *Fundamentals of Astrodynamics
- * and Applications*, §9.6): Ω̇ = −3/2 n J2 (R/p)² cos i,
- * ω̇ = 3/4 n J2 (R/p)² (5 cos² i − 1), Ṁ = n [1 + 3/4 J2 (R/p)² √(1−e²) (3 cos² i − 1)].
- * With `j2` off, the two-body rates: Kepler's orbit, which never turns.
+ * Secular rates, against the equinox of date the node is counted from:
+ * `driftRates` (src/astro/tools/drift.ts: J2 to the second order, the even
+ * zonals to degree 20), with the precession of the equinox added to the node.
+ * With `j2` off, the two-body rates: Kepler's orbit, which never turns. An
+ * orbit that does not close (e ≥ 1) has no drift either way.
  */
 export function secularRates(o: Pick<Orbit, 'a' | 'e' | 'i'>, j2: boolean): SecularRates {
-  const n = Math.sqrt(MU_EARTH / (o.a * o.a * o.a));
-  if (!j2) return { raanDot: 0, argpDot: 0, meanMotion: n };
-  const p = o.a * (1 - o.e * o.e), k = J2_EARTH * (R_EARTH / p) ** 2, c = Math.cos(o.i);
-  return {
-    raanDot: -1.5 * n * k * c,
-    argpDot: 0.75 * n * k * (5 * c * c - 1),
-    meanMotion: n * (1 + 0.75 * k * Math.sqrt(1 - o.e * o.e) * (3 * c * c - 1)),
-  };
+  if (!j2 || o.e >= 1) return { raanDot: 0, argpDot: 0, meanMotion: Math.sqrt(MU_EARTH / (o.a * o.a * o.a)) };
+  const d = driftRates(o.a, o.e, o.i);
+  return { raanDot: d.node + PRECESSION_RATE, argpDot: d.perigee, meanMotion: d.anomaly };
 }
 
 export interface OrbitState {
@@ -246,7 +247,7 @@ export interface OrbitFacts {
 }
 
 /** The mean Sun's motion along the equator, rad/s (one turn per tropical year). */
-export const SUN_RATE = TWO_PI / (365.2422 * 86400);
+export { SUN_RATE };
 
 export function orbitFacts(o: Orbit, j2: boolean): OrbitFacts {
   const n = Math.sqrt(MU_EARTH / (o.a * o.a * o.a));
@@ -300,31 +301,62 @@ export function raanForLocalTime(hours: number, jd: number): number {
 
 /** The sun-synchronous inclination for this size and shape of orbit (with J2), rad; null where none exists. */
 export function sunSynchronousInclination(o: Pick<Orbit, 'a' | 'e'>): number | null {
-  const i = sunSyncInclination(o.a, o.e);
-  // sunSyncInclination clamps cos i to [−1, 1]: at the clamp no inclination turns the node fast enough
-  return Math.abs(Math.cos(i)) >= 1 - 1e-12 ? null : i;
+  return sunSyncByDrift(o.a, o.e);
 }
+
+/** `repeatOrbit`: its differences (m, rad), its ends (m, rad) and its most steps. */
+const REPEAT_DIFF = { a: 10, i: 1e-5 }, REPEAT_END = { a: 1e-4, i: 1e-11 }, REPEAT_STEPS = 40;
 
 /**
  * The circular orbit whose ground track repeats after `revs` revolutions in
  * `days` days, sun-synchronous when `sso` (else at inclination `i`): the
- * semi-major axis, found by bisection on the repeat condition
- * revs · T_N · (ω⊕ − Ω̇) = days · 2π. This is how the altitude of an
- * Earth-observation satellite is chosen.
+ * semi-major axis at which revs · T_N · (ω⊕ − Ω̇) = days · 2π and, for `sso`,
+ * the inclination at which Ω̇ is the Sun's rate, by Newton's method on the
+ * rates the track is drawn with (`secularRates`), so the answer closes on the
+ * screen. This is how the altitude of an Earth-observation satellite is
+ * chosen. No such orbit between 100 and 6 000 km: NaN in both.
  */
 export function repeatOrbit(revs: number, days: number, sso: boolean, i = 0): { a: number; i: number } {
-  const condition = (a: number): { f: number; i: number } => {
-    const inc = sso ? sunSyncInclination(a) : i;
-    const f = orbitFacts({ a, e: 0, i: inc, raan: 0, argp: 0, m0: 0, jd0: 0 }, true);
-    return { f: revs * f.nodalPeriod * (OMEGA_EARTH - f.raanDot) - days * TWO_PI, i: inc };
+  const none = { a: NaN, i: NaN };
+  // the two conditions: the track's miss after `days` days, rad, and the node's rate against the Sun's, rad/s
+  const miss = (x: number, y: number): { track: number; sun: number } => {
+    const r = secularRates({ a: x, e: 0, i: y }, true);
+    return {
+      track: (revs * TWO_PI / (r.meanMotion + r.argpDot)) * (OMEGA_EARTH - r.raanDot) - days * TWO_PI,
+      sun: r.raanDot - SUN_RATE,
+    };
   };
-  let lo = R_EARTH + 150e3, hi = R_EARTH + 5000e3;
-  for (let k = 0; k < 100; k++) {
-    const mid = (lo + hi) / 2;
-    if (condition(mid).f > 0) hi = mid; else lo = mid;
+  const axisOf = (meanMotion: number): number => Math.cbrt(MU_EARTH / (meanMotion * meanMotion));
+
+  // The start: Kepler's axis for the period alone lies up to 100 km below the root of a retrograde orbit, so the
+  // drift at that axis corrects the nodal period and the mean motion that gives it, twice.
+  let a = axisOf((revs * OMEGA_EARTH) / days), inc = i;
+  for (let k = 0; k < 2; k++) {
+    if (sso) inc = sunSyncByDrift(a) ?? 0.75 * Math.PI;
+    const r = secularRates({ a, e: 0, i: inc }, true);
+    const ratio = (r.meanMotion + r.argpDot) / Math.sqrt(MU_EARTH / (a * a * a));
+    a = axisOf((revs * (OMEGA_EARTH - r.raanDot)) / days / ratio);
   }
-  const a = (lo + hi) / 2;
-  return { a, i: condition(a).i };
+
+  for (let k = 0; k < REPEAT_STEPS; k++) {
+    if (!(a >= R_EARTH && a <= R_EARTH + 7000e3)) return none;
+    const f = miss(a, inc), fa = miss(a + REPEAT_DIFF.a, inc);
+    const trackA = (fa.track - f.track) / REPEAT_DIFF.a;
+    let da: number, di = 0;
+    if (sso) {
+      const fi = miss(a, inc + REPEAT_DIFF.i);
+      const sunA = (fa.sun - f.sun) / REPEAT_DIFF.a;
+      const trackI = (fi.track - f.track) / REPEAT_DIFF.i, sunI = (fi.sun - f.sun) / REPEAT_DIFF.i;
+      const det = trackA * sunI - trackI * sunA;
+      da = (f.sun * trackI - f.track * sunI) / det;
+      di = (f.track * sunA - f.sun * trackA) / det;
+    } else da = -f.track / trackA;
+    a += da; inc += di;
+    if (Math.abs(da) < REPEAT_END.a && Math.abs(di) < REPEAT_END.i) {
+      return a >= R_EARTH + 100e3 && a <= R_EARTH + 6000e3 ? { a, i: inc } : none;
+    }
+  }
+  return none;
 }
 
 // ─── the ground track ───────────────────────────────────────────────────────

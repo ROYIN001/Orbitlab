@@ -11,10 +11,11 @@ import { vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel } from './vehicle';
 import { raanForLtan } from '../astro/base/ltan';
+import { sunSyncByDrift } from '../astro/tools/drift';
 import { tableEop } from '../orbit/eop-table';
 import {
   circularSpeed, visViva, inertialLaunchAzimuth, rotatingLaunchAzimuth, inclinationForRotatingAzimuth,
-  sunSyncInclination, raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
+  raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
 } from './orbital';
 // The orbit plane passes through the pad and the Earth's centre, so its geometry (the corridor's reach, the launch
 // direction, the plan's azimuth and node, the windows) reads the pad's geocentric latitude, `padPlaneLatitude`, the
@@ -441,7 +442,8 @@ export function launchDescendingFor(site: SiteExtra, inc: number): boolean {
 
 export function resolveInclination(orbit: OrbitSpec, site: SiteExtra): number {
   const a = R_EARTH + (orbit.perigee + orbit.apogee) / 2;
-  if (orbit.inclination === 'sso') return sunSyncInclination(a, Math.abs(orbit.apogee - orbit.perigee) / (2 * a));
+  // 180° where no inclination turns the node as fast as the Sun: the nearest there is
+  if (orbit.inclination === 'sso') return sunSyncByDrift(a, Math.abs(orbit.apogee - orbit.perigee) / (2 * a)) ?? Math.PI;
   if (orbit.inclination === 'site') return minInclinationFor(site);
   return orbit.inclination * DEG;
 }

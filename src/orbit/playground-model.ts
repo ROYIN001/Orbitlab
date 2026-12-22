@@ -300,7 +300,7 @@ export function tourSetup(step: TourStep, jd0: number): TourSetup {
   };
 }
 
-/** The altitudes `repeatOrbit` searches between, m. */
+/** The altitudes the repeat tool answers between, m. */
 export const REPEAT_SEARCH = { min: 150e3, max: 5000e3 } as const;
 
 /** The repeat tool's fields: N revolutions in D days, whole numbers. */
@@ -328,7 +328,7 @@ export function repeatGroundTrack(revs: number, days: number, sso: boolean, i: n
   if (!Number.isInteger(revs) || !Number.isInteger(days) || revs < 1 || days < 1) return null;
   const res = repeatOrbit(revs, days, sso, i);
   const alt = res.a - R_EARTH;
-  // the bisection pins to an end of its bracket when the root is outside it
+  // `repeatOrbit` answers from 100 to 6 000 km, and NaN where it finds none: the tool's own limits stand here
   if (alt < REPEAT_SEARCH.min + 1e3 || alt > REPEAT_SEARCH.max - 1e3) return null;
   if (!Number.isFinite(res.i) || (sso && Math.abs(Math.cos(res.i)) >= 1 - 1e-9)) return null;
   return { a: res.a, e: 0, i: res.i, raan: 0, argp: 0, m0: 0, jd0: 0, found: true };
