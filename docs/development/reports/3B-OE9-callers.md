@@ -27,9 +27,16 @@ The owner answered on 2026-12-21 that every caller switches now and that the dra
 ## The seats
 
 - **The fresh reader** (before any code): ten findings, settled in #347.
+- **The reference author** (another thread of the project, from §9's text alone, never opening the module): R1's rates at 40 digits without the closed formulas (the field's own potential by quadrature, Brouwer's function by derivatives), which Orekit 13.1.9's Brouwer-Lyddane propagator cut to J2 and J4 confirms to 7.4e-16 n; R10's record on main's code; the four secular rows of `oe4-reference` solved again; and the failing tests, checked on a stand-in of its own (110 of 110) and with 40 deliberate breaks, of which 33 are caught and 7 change no answer. It sent back R7's step (1 mm to 1 µm: the zonals' slope, not a jump) and named R5's epoch.
 - **The implementer** (an agent, from §9): R1 4.4e-16 n against its own coding, R3 5.1e-14°, R4 1.9 m and 16.6 m, R5 7.4 m, R9 1.1e-7 m, no cycle lost in R12, 0.17 µs a call. It found that a retrograde equatorial circle came back mirrored, as on main; fixed.
 - **The reviewer** (an agent): six findings. (1) The higher terms stopped where the parabola's parameter meets the ground; for a transfer of high e with its perigee underground they then grew one to two orders above J2's own rates, and the J2-on rendezvous grids lost 252 of 23,705 cells. They now stop where the perigee does; no orbit with its perigee above ground changes by a bit. (2) The range over which the inclination moves by 0.023° to 0.024° is 400 to 2,000 km; the documents now give the rest. (3) Three figures of VALIDATION brought up to date. (4) The defect of nearly circular inclined orbits is recorded as open. (5) A height that is not a number gives no inclination, not 180°. (6) Two lines of the documents that no longer named the code.
 - **The rest of finding 1, looked into here:** 33 cells of the polar preset were still lost, among them transfers of 500 to 900 m/s that fly. With the precession the preset's node leaves 0 by 1e-8 rad, where an arccosine holds it to 1.5e-8, up to 0.1 m of the body's place, and a transfer corrected to 0.01 m cannot close. After the fix of the node 23 cells of 23,705 are lost in all presets and 70 gained.
+
+## The acceptance set
+
+`tests/astro-tools-drift.test.ts`, `tests/oe9.test.ts` and `tests/oe4-reference.test.ts`, 110 cases, pass on the built code as they came, with no bound changed.
+
+**Recorded again**, each in the table the owner approved: two fleet fingerprints (`vegac/sso/50`, `pslvxl/sso/50`), the polar node (now the precession), one figure of a lesson pack and the two packs' files, the hashes of the 99 J2-off plans and 11 searches, four J2 transfer minima, the three design records of the recheck (every verdict the same), and the text snapshot (four keys: `pg.j2`, `pg.j2.note`, `pg.rep.lead`, `sky.toPlayground.note`).
 
 ## The gate
 
