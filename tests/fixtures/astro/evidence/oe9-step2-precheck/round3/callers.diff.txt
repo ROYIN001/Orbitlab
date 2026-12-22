@@ -1,5 +1,5 @@
 diff --git a/src/orbit/kepler.ts b/src/orbit/kepler.ts
-index 9bd69496..935d8a26 100644
+index 9bd69496..599d2e79 100644
 --- a/src/orbit/kepler.ts
 +++ b/src/orbit/kepler.ts
 @@ -13,13 +13,15 @@
@@ -62,7 +62,7 @@ index 9bd69496..935d8a26 100644
  }
  
  /**
-@@ -313,18 +312,26 @@ export function sunSynchronousInclination(o: Pick<Orbit, 'a' | 'e'>): number | n
+@@ -313,18 +312,34 @@ export function sunSynchronousInclination(o: Pick<Orbit, 'a' | 'e'>): number | n
   * Earth-observation satellite is chosen.
   */
  export function repeatOrbit(revs: number, days: number, sso: boolean, i = 0): { a: number; i: number } {
@@ -71,7 +71,15 @@ index 9bd69496..935d8a26 100644
 -    const f = orbitFacts({ a, e: 0, i: inc, raan: 0, argp: 0, m0: 0, jd0: 0 }, true);
 -    return { f: revs * f.nodalPeriod * (OMEGA_EARTH - f.raanDot) - days * TWO_PI, i: inc };
 +  const none = { a: R_EARTH, i: NaN };
-+  let a = Math.cbrt(MU_EARTH * ((days * 86400) / revs / TWO_PI) ** 2), inc = sso ? 98 * Math.PI / 180 : i;
++  const kepler = (T: number) => Math.cbrt(MU_EARTH * (T / TWO_PI) ** 2);
++  let a = kepler((days * 86400) / revs), inc = i;
++  // once by the drift there: the nodal period and the node's turn put the axis within a few km of the answer
++  for (let k = 0; k < 2; k++) {
++    if (!(a > R_EARTH)) a = R_EARTH + 100e3;
++    if (sso) inc = sunSyncByDrift(a, 0) ?? Math.PI * 0.75;
++    const c = driftRates(a, 0, inc), n0 = Math.sqrt(MU_EARTH / a ** 3);
++    a = kepler((days * TWO_PI / (OMEGA_EARTH - c.node - PRECESSION_RATE) / revs) * (c.anomaly + c.perigee) / n0);
++  }
 +  const f = (x: number, y: number) => {
 +    const c = driftRates(x, 0, y), node = c.node + PRECESSION_RATE;
 +    return { r: revs * TWO_PI / (c.anomaly + c.perigee) * (OMEGA_EARTH - node) - days * TWO_PI, s: node - SUN_OF_DATE };
@@ -81,7 +89,7 @@ index 9bd69496..935d8a26 100644
 -    const mid = (lo + hi) / 2;
 -    if (condition(mid).f > 0) hi = mid; else lo = mid;
 +  for (let k = 0; k < 40; k++) {
-+    if (!(a > R_EARTH + 100e3 && a < R_EARTH + 6000e3 && inc > 0 && inc < Math.PI)) return none;
++    if (!(a > R_EARTH && a < R_EARTH + 7000e3 && inc >= 0 && inc <= Math.PI)) return none;
 +    const o = f(a, inc), da = f(a + 10, inc);
 +    const ra = (da.r - o.r) / 10, sa = (da.s - o.s) / 10;
 +    let sa1: number, si = 0;
@@ -91,7 +99,7 @@ index 9bd69496..935d8a26 100644
 +      si = Math.max(-0.3, Math.min(0.3, si));
 +    } else sa1 = -o.r / ra;
 +    a += sa1; inc += si;
-+    if (Math.abs(sa1) < 1e-4 && Math.abs(si) < 1e-11) return { a, i: inc };
++    if (Math.abs(sa1) < 1e-4 && Math.abs(si) < 1e-11) return a > R_EARTH + 100e3 && a < R_EARTH + 6000e3 ? { a, i: inc } : none;
    }
 -  const a = (lo + hi) / 2;
 -  return { a, i: condition(a).i };

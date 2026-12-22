@@ -1,6 +1,6 @@
 ## CHANGELOG
 
-- Docs (S20 3B, OE-9): the brief `docs/development/plan/S20-3B-OE9.md` in its fifth issue. §9 is step 2 written to be dispatched: one closed module of averaged rates (J2 to the second order, the even zonals to J20) for the sun-synchronous inclination, the repeat orbit and Orbit's drawn motion, with its acceptance set, the figures that move and the 16 test cases to re-record; it replaces the fourth issue's design and says what was wrong there. §10 has the first pre-check of NRLMSIS 2.1. Evidence in `tests/fixtures/astro/evidence/oe9-step2-precheck/round3/` and `oe9-msis21-precheck/`. No code of the app changes.
+- Docs (S20 3B, OE-9): the brief `docs/development/plan/S20-3B-OE9.md` in its fifth issue. §9 is step 2 written to be dispatched: one closed module of averaged rates (J2 to the second order, the even zonals to J20) for the sun-synchronous inclination, the repeat orbit and Orbit's drawn motion, with its acceptance set, a fresh reader's ten findings settled, the figures that move and the 16 test cases to re-record; it replaces the fourth issue's design and says what was wrong there. §10 has the first pre-check of NRLMSIS 2.1. Evidence in `tests/fixtures/astro/evidence/oe9-step2-precheck/round3/` and `oe9-msis21-precheck/`. No code of the app changes.
 
 ## PROGRESS
 

@@ -9,6 +9,6 @@ circular less drift, worst / n 5.962119768157179e-10
 14/1 i60: alt old 837.5076 new 837.5327 finished 837.5411 km; i 60.0000 -> 60.0000; drawn closes to 0.3 m
 10/1 isso: alt old 2719.8662 new 2719.8711 finished 2719.8730 km; i 110.0538 -> 110.0760 (closed form differs -1.3e-14); drawn closes to 0.2 m
 15/1 i5: alt old 476.2196 new 475.3950 finished 475.4016 km; i 5.0000 -> 5.0000; drawn closes to 0.1 m
-maxDays 5: 94 cycles (old 94) in 11 ms; old 8 ms
-maxDays 16: 742 cycles (old 742) in 50 ms; old 12 ms
-maxDays 30: 2578 cycles (old 2578) in 168 ms; old 41 ms
+maxDays 5: 94 cycles (old 94) in 11 ms; old 9 ms
+maxDays 16: 742 cycles (old 742) in 52 ms; old 13 ms
+maxDays 30: 2578 cycles (old 2578) in 172 ms; old 50 ms

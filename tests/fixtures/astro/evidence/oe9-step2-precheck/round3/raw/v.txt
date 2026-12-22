@@ -17,7 +17,25 @@ R8 null { node: -Infinity, perigee: Infinity, anomaly: NaN } {
   node: -8.009043563982468e-7,
   perigee: 3.4086751723866683e-7,
   anomaly: 0.0010779151847332919
-} { node: NaN, perigee: NaN, anomaly: NaN } { node: NaN, perigee: NaN, anomaly: NaN } sso 6/1 null 17/1 null 17/1 at 50 null 15/1 i0 null i180 null { raanDot: 0, argpDot: 0, meanMotion: NaN } { raanDot: 0, argpDot: 0, meanMotion: NaN }
+} { node: NaN, perigee: NaN, anomaly: NaN } { node: NaN, perigee: NaN, anomaly: NaN } sso 6/1 null 17/1 null 17/1 at 50 null 15/1 i0 {
+  a: 6853304.392983477,
+  e: 0,
+  i: 0,
+  raan: 0,
+  argp: 0,
+  m0: 0,
+  jd0: 0,
+  found: true
+} i180 {
+  a: 7043677.790518586,
+  e: 0,
+  i: 3.141592653589793,
+  raan: 0,
+  argp: 0,
+  m0: 0,
+  jd0: 0,
+  found: true
+} { raanDot: 0, argpDot: 0, meanMotion: NaN } { raanDot: 0, argpDot: 0, meanMotion: NaN }
 R9
 i 0 e 1e-11 new 1.40e-4 main 1.40e-4 m
 i 0 e 1e-10 new 1.40e-3 main 1.49e+1 m

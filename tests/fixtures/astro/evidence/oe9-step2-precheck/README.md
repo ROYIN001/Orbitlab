@@ -25,6 +25,8 @@ The design §9 now has, tried as a local prototype of the callers' switch. `drif
 | `r.ts.txt` | the slopes of one orbit started at different points and shapes: what the first-order conversion does to the axis | `raw/r.txt` |
 | `q.ts.txt` | an osculating state carried 1, 5 and 20 days by today's and the new rates, against Cowell | `raw/q.txt` |
 | `o.ts.txt` | the playground's presets: rates, period, and the default plans with J2 off | `raw/o.txt` |
+| `x.ts.txt` | every coprime cycle up to 60 days, today's answers against the new solver's: what is lost or gained and the largest change of the axis | `raw/x.txt` |
+| `y.ts.txt` | the 99 default plans with J2 off, field by field, main against the prototype | `raw/y.txt` |
 | `figs.mjs.txt`, `jd.py.txt` | every figure of Build's templates, the lesson packs and the recheck fixture that differs between main and the prototype | `raw/figs.txt` |
 
 The scripts import the two worktrees by relative paths of this session's machine; to run one, point its imports at a checkout of main and at one with `drift.ts.txt` and the diff applied.
