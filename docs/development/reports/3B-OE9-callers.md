@@ -6,7 +6,7 @@ The work package is step 2 of [S20-3B-OE9.md](../plan/S20-3B-OE9.md) §9: every 
 
 - **สิ่งที่ได้:** เครื่องมือวงโคจร sun-synchronous วงโคจรซ้ำรอย ภาพที่วาดใน Orbit ดาวเทียมใน Build และเป้าหมาย sun-synchronous ของ Launch ใช้สูตรเดียวกันทั้งหมด
 - **ความแม่น:** รอยทางของวงโคจรแบบ Landsat คลาดจากจุดเดิม 0.20 km ต่อรอบ 16 วัน จากเดิม 4.15 km รอบ 26 และ 30 วันคลาดราว 0.7 km จากเดิมเกือบ 8 km ที่ความเอียงอื่นซึ่งลองเพิ่มคลาดไม่เกิน 0.5 km จากเดิมมากสุด 16 km มีรอบหนึ่งที่แย่ลงเล็กน้อย คือ 15 รอบใน 1 วันที่ 51.6° จาก 0.05 เป็น 0.12 km
-- **ค่าที่ขยับ:** อยู่ในตารางก่อนและหลังที่ส่งให้คุณอนุมัติ ความเอียง sun-synchronous เพิ่มราว 0.02° เที่ยวบิน sun-synchronous 21 ลำจบด้วยผลเดิมทุกลำ
+- **ค่าที่ขยับ:** อยู่ในตารางก่อนและหลังที่คุณอนุมัติเมื่อ 22 ธันวาคม ความเอียง sun-synchronous เพิ่มราว 0.02° เที่ยวบิน sun-synchronous 21 ลำจบด้วยผลเดิมทุกลำ
 - **สิ่งที่ผู้ตรวจพบ:** สูตรฉบับแรกทำให้เส้นทางนัดพบที่มีจุดใกล้โลกอยู่ใต้ดินเพี้ยน จึงแก้ขีดจำกัดของพจน์สูง และพบว่าการอ่านมุมโหนดใกล้ศูนย์หยาบเกินไปจนวงโคจรผ่านขั้วโลกหาเส้นทางนัดพบไม่ได้ 33 ช่อง แก้แล้วเหลือหายทั้งหมด 23 จาก 23,705 ช่อง และได้เพิ่ม 70 ช่อง
 - **สิ่งที่ยังเปิดอยู่:** วงโคจรที่เกือบกลมมาก (e ราว 1e-9) และไม่อยู่ในระนาบศูนย์สูตร ยังถูกวางผิดที่ได้หลายเมตรถึงราว 100 เมตร เหมือนก่อนหน้านี้
 
@@ -14,7 +14,7 @@ The English text below says everything this summary says.
 
 ## Authorization
 
-The owner answered on 2026-12-21 that every caller switches now and that the drawn motion moves too ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-21"). The plan merged as #346 and #347. The before-and-after table, the wording and one heavy and fleet run are the owner's to approve.
+The owner answered on 2026-12-21 that every caller switches now and that the drawn motion moves too ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-21"). The plan merged as #346 and #347. On 2026-12-22 the owner approved the before-and-after table, the wording and one heavy and fleet run ("Decided 2026-12-22").
 
 ## What was built
 

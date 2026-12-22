@@ -7,6 +7,9 @@ import { budgetFor } from '../src/orbit/budget';
 
 // Generated on 1b24507f with this loop. Include −0 and every bit of every
 // returned number. JS's ordinary JSON would lose −0 and conflate NaN/null.
+// OE-9 step 2 (2026-12-22) records both hashes again: the sun-synchronous preset
+// has a new inclination, so its nine plans and its search move, and the
+// geostationary rendezvous moves in its last bits (05ff4fc1…, ab7bb866… before).
 const load = (name: string) => import(name);
 const { createHash } = await load('node:crypto');
 function sha(value: unknown): string {
@@ -37,8 +40,8 @@ it('keeps all 99 default plans, their O03 budgets and 11 complete J2-off searche
   }
   expect(plans).toHaveLength(99);
   expect(grids).toHaveLength(11);
-  expect(sha(plans)).toBe('05ff4fc1eb011311d6cd64561650c6a68a084a045684cfe5498fd63d7684b626');
-  expect(sha(grids)).toBe('ab7bb8661cb554436b07bc894aae6e66d07635bf42071086b91cee08f53e13c9');
+  expect(sha(plans)).toBe('c7d6a982303603bf17e18acd6456716d94fb386b0f828f5f8735b547c42c5982');
+  expect(sha(grids)).toBe('8c65772f07e8eb43ae1e7b670df0824646bca3beff76616a5c55f54c38328771');
 });
 
 it('preserves both directions and the 72 original answers of the 120 Lambert cases', () => {

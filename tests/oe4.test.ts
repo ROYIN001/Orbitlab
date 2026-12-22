@@ -44,9 +44,10 @@ function fly(p: FiniteRequest) {
 }
 
 describe('OE-4 timing grid and in-plane and out-of-plane targets', () => {
+  // with J2 on, the costs of OE-9 step 2's drift rates (229.464783, 270.188281, 229.890541 and 426.788808 before)
   for (const [i, offset, j2, bestI, bestJ, bestCost] of [
-    [0, 0, true, 60, 22, 229.464783], [51.6, 0, true, 61, 19, 270.188281],
-    [98, 0, true, 61, 18, 229.890541], [51.6, 1, true, 61, 15, 426.788808],
+    [0, 0, true, 60, 22, 229.191072], [51.6, 0, true, 61, 19, 270.163870],
+    [98, 0, true, 61, 18, 229.867347], [51.6, 1, true, 61, 15, 426.787277],
     [51.6, 1, false, 61, 15, 384.018515],
   ] as const) {
     it(`replays every selectable cell · i=${i}°, Δi=${offset}°, J2=${j2}`, () => {

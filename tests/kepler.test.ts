@@ -26,6 +26,7 @@ import {
 } from '../src/orbit/kepler';
 import { elementsFromState, stateFromElements } from '../src/physics/orbital';
 import { DEG, MU_EARTH, R_EARTH, SIDEREAL_DAY } from '../src/physics/constants';
+import { PRECESSION_RATE } from '../src/astro/base/sun-rate';
 
 const JD = 2461309.5; // 2026-09-26 00:00 UTC
 const orbit = (o: Partial<Orbit>): Orbit => ({ a: R_EARTH + 500e3, e: 0, i: 51.6 * DEG, raan: 0, argp: 0, m0: 0, jd0: JD, ...o });
@@ -194,7 +195,8 @@ describe('orbits with published figures (O01)', () => {
     const i = sunSynchronousInclination({ a, e: 0 })!;
     expect(i / DEG).toBeCloseTo(97.8, 1);
     expect(secularRates({ a, e: 0, i }, true).raanDot / SUN_RATE).toBeCloseTo(1, 6);
-    expect(secularRates({ a, e: 0, i: Math.PI / 2 }, true).raanDot).toBeCloseTo(0, 15);
+    // the equator of date turns under it by the precession, 7.7e-12 rad/s, and the gravity field adds nothing
+    expect(secularRates({ a, e: 0, i: Math.PI / 2 }, true).raanDot / PRECESSION_RATE).toBeCloseTo(1, 9);
     // far out, J2 is too weak for any inclination to keep pace
     expect(sunSynchronousInclination({ a: R_EARTH + 7000e3, e: 0 })).toBeNull();
   });
