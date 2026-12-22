@@ -5151,6 +5151,10 @@ Soyuz-2.1a's flex goldens (`tests/flex-golden-harness.ts`), each with its earlie
 Those flights move by 0.6 m to 3.0 km at T+160 s; the five rows that never met the 15° ceiling,
 and every flight in calm air, are the same to the last bit.
 
+OE-9 step 2 (2026-12-22, `3B-OE9-callers.md`, the table the owner approved) re-recorded two of the 27
+point-mass fingerprints, `vegac/sso/50` and `pslvxl/sso/50`: the sun-synchronous target is 0.023°
+higher. The other 25 are the same to the last bit.
+
 The signed W-L table uses a single set of results from the identified build, including the
 27 point-mass and 21 six-DOF fingerprints, six flexible-body comparisons, the Apollo 11
 reference, assessment flights and lesson records. These checks detect changes in the

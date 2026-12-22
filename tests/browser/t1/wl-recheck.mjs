@@ -3,16 +3,18 @@ import { createHash } from 'node:crypto';
 // Measured before OE-2, on 48dcf3dd, committed snapshots and Chromium 153.
 // See W-L-rerecord.md, lines 558–569. The canonical reply digest covers
 // every record, criterion, numerical field and verdict (as always excluding app).
+// The two replies were hashed again for OE-9 step 2 (2026-12-22): the design records' sun-synchronous
+// inclination moved, and with it their figures (3B-OE9-callers.md); cc2b9830… and 4d626af5… before.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: 'cc2b9830f247d35ab92d5830d8751e730e33f486d4116765bcc67383661b82de',
+    output: '89d54f56dd1132268a1ce3a9d25f0501d43faa01000e0ceebec4b21939a33dda',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
   },
   'recheck-wl': {
     input: '312702e60a716d156e7dc525840979a82f094c7d2aecff2b3a4529ac8ad4a8f6',
-    output: '4d626af5eff275468407f761a6d3410b26504fe033b982f3aa4e5b2a154525b8',
-    states: ['borderline', 'match', 'match', 'borderline', 'match', 'differs'],
+    output: 'b2ad76d17854baf17e498e7ef26f7058d77d8b028d4f2d5c25fbccdcc6698b51',
+    states: ['borderline', 'match', 'match', 'differs', 'differs', 'differs'],
   },
 };
 

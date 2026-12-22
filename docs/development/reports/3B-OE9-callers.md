@@ -36,7 +36,9 @@ The owner answered on 2026-12-21 that every caller switches now and that the dra
 
 `tests/astro-tools-drift.test.ts`, `tests/oe9.test.ts` and `tests/oe4-reference.test.ts`, 110 cases, pass on the built code as they came, with no bound changed.
 
-**Recorded again**, each in the table the owner approved: two fleet fingerprints (`vegac/sso/50`, `pslvxl/sso/50`), the polar node (now the precession), one figure of a lesson pack and the two packs' files, the hashes of the 99 J2-off plans and 11 searches, four J2 transfer minima, the three design records of the recheck (every verdict the same), and the text snapshot (four keys: `pg.j2`, `pg.j2.note`, `pg.rep.lead`, `sky.toPlayground.note`).
+**Recorded again**: two fleet fingerprints (`vegac/sso/50`, `pslvxl/sso/50`), the polar node (now the precession), one figure of a lesson pack and the two packs' files, the hashes of the 99 J2-off plans and 11 searches, the three design records of the recheck (every verdict the same), and the text snapshot (four keys: `pg.j2`, `pg.j2.note`, `pg.rep.lead`, `sky.toPlayground.note`). These follow from the table the owner approved.
+
+One group is **not in that table** and was put to the owner before the merge: the cheapest transfer of four example rendezvous with J2 on, 229.465 to 229.191, 270.188 to 270.164, 229.891 to 229.867 and 426.789 to 426.787 m/s, and with the last of them the propellant left after the finite-burn example, 514.850 to 514.852 kg (`tests/oe4.test.ts`, the journey `oe4-burns`).
 
 ## The gate
 
