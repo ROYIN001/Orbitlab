@@ -44,3 +44,10 @@ One group is **not in that table** and was put to the owner before the merge: th
 
 [`tests/fixtures/astro/evidence/oe9-step2-gate/`](../../../tests/fixtures/astro/evidence/oe9-step2-gate/): 16 cycles in no row, three epochs. Sun-synchronous cycles up to 16 days miss by 0.17 km at most; cycles at a given inclination by 0.50 km at most (47 in 3 at 140°, main 5.5 km). That is more than the 0.25 km R6 asks of the cycles it names, and the documents say so. The 21 vehicles' sun-synchronous flights end as on main.
 
+## The hand-off runs
+
+- Typecheck, build and the node verification pass. The Russian text goes from 599.99 to 600.35 kB and the Thai from 766.62 to 767.02; their ceilings go up by 1 kB each.
+- **Found here, not named among the pins of §9:** the change map did not send `drift.ts` and `sun-rate.ts` to the flight's checks, though the flight now reads them; the propellant of the journey `oe4-burns`; the two recheck replies hashed by `tests/browser/t1/wl-recheck.mjs`; and the review record's hashes of the two lesson packs (`src/lessons/review.ts`; its human reviews are all still pending). All four are mended or recorded again.
+- The twelve web workers' replies hashed in Chromium on this build and on main's: the altitude search, the requirement trades and the recheck differ, all three through the sun-synchronous inclination; the other nine are equal.
+- D-64: `3fa876fd…` on main, `036d47f8…` here.
+- Flown here before the heavy run, all passing: the two sun-synchronous missions of the six-DOF fleet's `dedicated.test.ts` (4 cases) and the Falcon 9 webcasts in six-DOF, one of them sun-synchronous (6 cases).
