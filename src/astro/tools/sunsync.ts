@@ -3,7 +3,8 @@
  * docs/development/plan/S20-3B-OE9.md, section 8): the node's averaged rate of an orbit given by its mean elements,
  * the inclination at which that rate keeps the Sun's, and the orbit whose ground track repeats after N revolutions
  * in D days, sun-synchronous or at a given inclination. Metres, seconds, radians; the epoch a two-part UTC date.
- * Nothing in the app calls it yet (step 2 moves the callers of today's solver); nothing here knows about a page.
+ * Nothing in the app calls it: the callers took the closed rates of drift.ts in step 2 (section 9), whose tests are
+ * held to this engine. Nothing here knows about a page.
  *
  * - The model. The zonal field to J20 (EGM2008, the propagator's field without its tesserals), J2 to the second
  *   order. The closed rates are the propagator's own: J2's first-order `secularRates`, the second-order
@@ -17,7 +18,7 @@
  * - The constants. GM, the radius and J2 are the field's (`EGM2008_20`: GM 3.986004415e14 m^3/s^2, R 6,378,136.3 m,
  *   J2 = -sqrt(5) C(2,0) normalized), in every rate and in the first guess, never those of src/physics/constants.ts
  *   (section 6, item 4). The Earth turns at `EARTH_ROTATION_RATE` (src/astro/base/frames.ts). The Sun's rate is the
- *   app's, 2 pi in 365.2422 days, against the equinox of date (src/physics/orbital.ts); `PRECESSION_RATE` is the
+ *   app's, 2 pi in 365.2422 days, against the equinox of date (src/astro/base/sun-rate.ts); `PRECESSION_RATE` is the
  *   general precession in longitude of IAU 2006, 5028.796195 arc seconds a Julian century. A node read against an
  *   equinox held still keeps the Sun's rate of date when its rate plus `PRECESSION_RATE` equals `SUN_RATE`
  *   (section 6, item 5; near 98 deg the node of date and the held node part by 38.9 to 39.0 millionths of the Sun's
@@ -43,6 +44,7 @@
 import { EGM2008_20 } from '../base/egm2008-20';
 import { WGS84_A } from '../base/geodesy';
 import { EARTH_ROTATION_RATE, type State } from '../base/frames';
+import { PRECESSION_RATE, SUN_RATE } from '../base/sun-rate';
 import type { Jd2 } from '../base/time';
 import {
   type EopAt, gcrfToTemeState, propagateCowell, secularRates, temeToGcrfState,
@@ -58,10 +60,7 @@ const TAU = 2 * Math.PI;
 const DEG = Math.PI / 180;
 const DAY = 86400;
 
-/** 2π in 365.2422 days, rad/s: the mean Sun's rate against the equinox of date (the app's, src/physics/orbital.ts). */
-export const SUN_RATE = TAU / (365.2422 * DAY);
-/** The general precession in longitude, 5028.796195″ per Julian century (IAU 2006), rad/s. */
-export const PRECESSION_RATE = (5028.796195 / 3600) * DEG / (36525 * DAY);
+export { PRECESSION_RATE, SUN_RATE };
 
 /** The limits of size of an answer's axis, today's: 150 km and 5,000 km above 6,378,137 m (`WGS84_A`). */
 const A_MIN = WGS84_A + 150e3;
