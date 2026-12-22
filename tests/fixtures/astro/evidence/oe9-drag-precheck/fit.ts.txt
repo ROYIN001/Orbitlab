@@ -1,0 +1,22 @@
+import { dragRates, type Activity, type ForceModel } from '/home/claude/wt-oe9-step2-code/src/astro/propagate';
+import { indicesOver } from '/home/claude/wt-oe9-step2-code/src/astro/propagate/activity';
+import { jd2 } from '/home/claude/wt-oe9-step2-code/src/astro/base/time';
+import { tableEop } from '/home/claude/wt-oe9-step2-code/src/orbit/eop-table';
+import { MU_EARTH } from '/home/claude/wt-oe9-step2-code/src/physics/constants';
+import { satrecFrom } from '/home/claude/wt-oe9-step2-code/src/orbit/sgp4';
+import type { ElementSet } from '/home/claude/wt-oe9-step2-code/src/orbit/tle';
+export interface P { jd:number; a:number; e:number; i:number; raan:number; argp:number }
+export const point=(el:ElementSet):P=>{const s=satrecFrom(el);const n=s.no_unkozai/60;return{jd:el.jdEpoch+el.jdEpochFrac,a:Math.cbrt(MU_EARTH/(n*n)),e:s.ecco,i:s.inclo,raan:s.nodeo,argp:s.argpo}};
+const STEP=Number(process.env.STEP??1);const J2=1.0826e-3,R=6378137,T=2*Math.PI; const wrap=(x:number)=>x-T*Math.round(x/T);
+const rates=(p:P)=>{const n=Math.sqrt(MU_EARTH/p.a**3),k=1.5*J2*n*(R/(p.a*(1-p.e*p.e)))**2,c=Math.cos(p.i);return{o:-k*c*86400,w:k*(2-2.5*Math.sin(p.i)**2)*86400}};
+const F=(activity:Activity):ForceModel=>({j2:true,j3j4:false,drag:true,sun:false,moon:false,srp:false,activity});
+/** metres the size falls between two sets for B = 1 m2/kg, along the orbit the sets themselves give */
+export function fall(p:P,q:P,activity:Activity,step=STEP):number{const dt=q.jd-p.jd,n=Math.max(1,Math.ceil(dt/step)),r1=rates(p),r2=rates(q),f=F(activity);
+ const ro=(r1.o+r2.o)/2,rw=(r1.w+r2.w)/2,co=wrap(q.raan-p.raan-ro*dt),cw=wrap(q.argp-p.argp-rw*dt);let s=0;
+ for(let k=0;k<n;k++){const u=(k+0.5)/n,d=u*dt;const el={a:p.a+(q.a-p.a)*u,e:p.e+(q.e-p.e)*u,i:p.i+(q.i-p.i)*u,raan:p.raan+ro*d+co*u,argp:p.argp+rw*d+cw*u,M:0} as never;
+  s-=dragRates(el,jd2(p.jd+d),f,{mass:1,area:1,cd:1,cr:1},dt/n>1?indicesOver(activity,p.jd+k*dt/n,p.jd+(k+1)*dt/n):undefined,tableEop).da*dt/n*86400;} return s;}
+/** a_k = a0 - B M_k, Huber on the residuals' own scale */
+export function fit(ps:P[],activity:Activity){const M=[0];for(let k=1;k<ps.length;k++)M.push(M[k-1]+fall(ps[k-1],ps[k],activity));
+ let w=ps.map(()=>1),b=0,a0=0,sc=0;for(let it=0;it<30;it++){let S=0,X=0,Y=0,XX=0,XY=0;ps.forEach((p,k)=>{const y=ps[0].a-p.a;S+=w[k];X+=w[k]*M[k];Y+=w[k]*y;XX+=w[k]*M[k]*M[k];XY+=w[k]*M[k]*y});b=(S*XY-X*Y)/(S*XX-X*X);a0=(Y-b*X)/S;
+  const r=ps.map((p,k)=>ps[0].a-p.a-a0-b*M[k]);const ab=r.map(Math.abs).sort((x,y)=>x-y);sc=1.4826*ab[ab.length>>1]||1e-9;w=r.map(x=>Math.min(1,1.5*sc/Math.abs(x||1e-12)));}
+ return{b,sc,M,first:(ps[0].a-ps[ps.length-1].a)/M[M.length-1]};}

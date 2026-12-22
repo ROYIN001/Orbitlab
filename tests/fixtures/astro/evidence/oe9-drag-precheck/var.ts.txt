@@ -1,0 +1,6 @@
+import H from '/home/claude/wt-oe9-step2-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-step2-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-step2-code/src/orbit/tle';
+import { point, fall } from './fit'; import { readFileSync, writeFileSync } from 'node:fs';
+const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8')); const act=measuredActivity(H as never,null).series; const out:any[]=[];
+const t0=performance.now(); let n=0;
+for(const o of D.objects)for(const [lead,L] of Object.entries<any>(o.leads)){const ps=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).map(point).sort((a:any,b:any)=>a.jd-b.jd);const M=[0];for(let k=1;k<ps.length;k++){M.push(M[k-1]+fall(ps[k-1],ps[k],act));n++;}out.push({n:o.norad,lead,jd:ps.map((p:any)=>p.jd),a:ps.map((p:any)=>p.a),e:ps.map((p:any)=>p.e),M});}
+console.log(n,'intervals',((performance.now()-t0)/n).toFixed(2),'ms each'); writeFileSync('series.json',JSON.stringify(out));
