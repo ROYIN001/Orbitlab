@@ -1,0 +1,146 @@
+sizes match true
+{
+  tn: {
+    e: 8.434475340379777e-12,
+    group: 'drawn: storm',
+    z: 109.591,
+    lat: 0
+  },
+  tex: {
+    e: 4.440892098500626e-16,
+    group: 'drawn: storm',
+    z: 118.226,
+    lat: 52.071
+  },
+  rho: {
+    e: 5.7502336225923045e-11,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  n2: {
+    e: 5.7473581449585254e-11,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  o2: {
+    e: 5.7771565309394646e-11,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  o: {
+    e: 2.0267765243886515e-10,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  he: {
+    e: 5.1376791709856207e-11,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  h: {
+    e: 3.178723950725271e-11,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  ar: {
+    e: 5.7885363169418724e-11,
+    group: 'join: geopotential 85.0 km at 90.0 deg, +1e-07 km',
+    z: 85.92145858791997,
+    lat: 90
+  },
+  n: {
+    e: 2.8880120517271735e-11,
+    group: 'profile: equator, F10.7 150, quiet, daily',
+    z: 95,
+    lat: 0
+  },
+  oa: {
+    e: 1.637801005927031e-12,
+    group: 'profile: north pole, F10.7 65, storm, history',
+    z: 860,
+    lat: 90
+  },
+  no: {
+    e: 2.3835045048770098e-11,
+    group: 'profile: equator, F10.7 150, quiet, daily',
+    z: 95,
+    lat: 0
+  }
+}
+{
+  'profile: equator, F10.7 150, quiet, daily': 3.252842439849246e-11,
+  'profile: north pole, F10.7 65, storm, history': 9.591438754341652e-12,
+  'profile: south pole, F10.7 250, storm, daily': 9.478640095039736e-12,
+  'profile: 45 N 75 W, fractional day, quiet, history': 4.675371201301459e-12,
+  'join: geopotential 50.0 km at 0.0 deg, -0.001 km': 1.1102230246251565e-16,
+  'join: geopotential 50.0 km at 0.0 deg, -1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 50.0 km at 0.0 deg, +0 km': 0,
+  'join: geopotential 50.0 km at 0.0 deg, +1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 50.0 km at 0.0 deg, +0.001 km': 2.220446049250313e-16,
+  'join: geopotential 50.0 km at 45.0 deg, -0.001 km': 0,
+  'join: geopotential 50.0 km at 45.0 deg, -1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 50.0 km at 45.0 deg, +0 km': 0,
+  'join: geopotential 50.0 km at 45.0 deg, +1e-07 km': 0,
+  'join: geopotential 50.0 km at 45.0 deg, +0.001 km': 1.1102230246251565e-16,
+  'join: geopotential 50.0 km at 90.0 deg, -0.001 km': 0,
+  'join: geopotential 50.0 km at 90.0 deg, -1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 50.0 km at 90.0 deg, +0 km': 0,
+  'join: geopotential 50.0 km at 90.0 deg, +1e-07 km': 1.1102230246251565e-16,
+  'join: geopotential 50.0 km at 90.0 deg, +0.001 km': 2.220446049250313e-16,
+  'join: geopotential 70.0 km at 0.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 70.0 km at 0.0 deg, -1e-07 km': 0,
+  'join: geopotential 70.0 km at 0.0 deg, +0 km': 2.220446049250313e-16,
+  'join: geopotential 70.0 km at 0.0 deg, +1e-07 km': 0,
+  'join: geopotential 70.0 km at 0.0 deg, +0.001 km': 0,
+  'join: geopotential 70.0 km at 45.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 70.0 km at 45.0 deg, -1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 70.0 km at 45.0 deg, +0 km': 0,
+  'join: geopotential 70.0 km at 45.0 deg, +1e-07 km': 0,
+  'join: geopotential 70.0 km at 45.0 deg, +0.001 km': 0,
+  'join: geopotential 70.0 km at 90.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 70.0 km at 90.0 deg, -1e-07 km': 0,
+  'join: geopotential 70.0 km at 90.0 deg, +0 km': 1.1102230246251565e-16,
+  'join: geopotential 70.0 km at 90.0 deg, +1e-07 km': 0,
+  'join: geopotential 70.0 km at 90.0 deg, +0.001 km': 2.220446049250313e-16,
+  'join: geopotential 85.0 km at 0.0 deg, -0.001 km': 0,
+  'join: geopotential 85.0 km at 0.0 deg, -1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 85.0 km at 0.0 deg, +0 km': 4.440892098500626e-16,
+  'join: geopotential 85.0 km at 0.0 deg, +1e-07 km': 0,
+  'join: geopotential 85.0 km at 0.0 deg, +0.001 km': 2.220446049250313e-16,
+  'join: geopotential 85.0 km at 45.0 deg, -0.001 km': 0,
+  'join: geopotential 85.0 km at 45.0 deg, -1e-07 km': 0,
+  'join: geopotential 85.0 km at 45.0 deg, +0 km': 0,
+  'join: geopotential 85.0 km at 45.0 deg, +1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 85.0 km at 45.0 deg, +0.001 km': 0,
+  'join: geopotential 85.0 km at 90.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 85.0 km at 90.0 deg, -1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 85.0 km at 90.0 deg, +0 km': 0,
+  'join: geopotential 85.0 km at 90.0 deg, +1e-07 km': 2.0267765243886515e-10,
+  'join: geopotential 85.0 km at 90.0 deg, +0.001 km': 1.1102230246251565e-16,
+  'join: geopotential 122.5 km at 0.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 122.5 km at 0.0 deg, -1e-07 km': 0,
+  'join: geopotential 122.5 km at 0.0 deg, +0 km': 0,
+  'join: geopotential 122.5 km at 0.0 deg, +1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 122.5 km at 0.0 deg, +0.001 km': 3.552713678800501e-15,
+  'join: geopotential 122.5 km at 45.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 122.5 km at 45.0 deg, -1e-07 km': 1.1102230246251565e-16,
+  'join: geopotential 122.5 km at 45.0 deg, +0 km': 1.4210854715202004e-14,
+  'join: geopotential 122.5 km at 45.0 deg, +1e-07 km': 2.220446049250313e-16,
+  'join: geopotential 122.5 km at 45.0 deg, +0.001 km': 2.220446049250313e-16,
+  'join: geopotential 122.5 km at 90.0 deg, -0.001 km': 2.220446049250313e-16,
+  'join: geopotential 122.5 km at 90.0 deg, -1e-07 km': 1.1102230246251565e-16,
+  'join: geopotential 122.5 km at 90.0 deg, +0 km': 0,
+  'join: geopotential 122.5 km at 90.0 deg, +1e-07 km': 1.4210854715202004e-14,
+  'join: geopotential 122.5 km at 90.0 deg, +0.001 km': 3.3306690738754696e-16,
+  'drawn: storm': 3.95206090075817e-11,
+  'drawn: quiet': 7.141065516691469e-12
+}
+us new place, all 46.065639899999994
+us new place, no NO 31.150180349999992
+us height only 1.882981984999999 0.0000010192783140628747

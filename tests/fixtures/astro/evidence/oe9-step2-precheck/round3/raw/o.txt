@@ -1,0 +1,11 @@
+leo            a km 6878.137 6878.137 e 0.0000 i 28.5000 28.5000 | node deg/d -6.72378 -6.75562 | perigee deg/d 10.9470 10.9929 | nodal period min 94.34106 94.34012 | J2-off plans that differ none
+iss            a km 6798.137 6798.137 e 0.0000 i 51.6400 51.6400 | node deg/d -4.94664 -4.94680 | perigee deg/d 3.6894 3.6879 | nodal period min 92.89859 92.89866 | J2-off plans that differ none
+starlink       a km 6928.137 6928.137 e 0.0000 i 53.0000 53.0000 | node deg/d -4.48919 -4.48886 | perigee deg/d 3.0244 3.0235 | nodal period min 95.59084 95.59092 | J2-off plans that differ none
+sso            a km 6978.137 6978.137 e 0.0000 i 97.7877 97.8110 | node deg/d 0.98565 0.98565 | perigee deg/d -3.3031 -3.2954 | nodal period min 96.80889 96.80867 | J2-off plans that differ hohmann,biElliptic,planeChange,circularizeApogee,phasing,deorbit,spiral,manual
+polar          a km 7178.137 7178.137 e 0.0000 i 90.0000 90.0000 | node deg/d -0.00000 0.00004 | perigee deg/d -3.2945 -3.2856 | nodal period min 101.00306 101.00286 | J2-off plans that differ none
+gps            a km 26558.137 26558.137 e 0.0000 i 55.0000 55.0000 | node deg/d -0.03879 -0.03876 | perigee deg/d 0.0218 0.0218 | nodal period min 717.86584 717.86585 | J2-off plans that differ none
+glonass        a km 25508.137 25508.137 e 0.0000 i 64.8000 64.8000 | node deg/d -0.03316 -0.03312 | perigee deg/d -0.0036 -0.0036 | nodal period min 675.75608 675.75608 | J2-off plans that differ none
+gto            a km 24396.137 24396.137 e 0.7283 i 28.5000 28.5000 | node deg/d -0.36287 -0.36366 | perigee deg/d 0.5908 0.5919 | nodal period min 631.43703 631.43610 | J2-off plans that differ none
+geo            a km 42164.137 42164.137 e 0.0000 i 0.0000 0.0000 | node deg/d -0.01341 -0.01338 | perigee deg/d 0.0268 0.0268 | nodal period min 1435.90644 1435.90641 | J2-off plans that differ none
+molniya        a km 26553.137 26553.137 e 0.7372 i 63.4000 63.4000 | node deg/d -0.14540 -0.14528 | perigee deg/d 0.0004 0.0003 | nodal period min 717.72741 717.72752 | J2-off plans that differ none
+tundra         a km 42163.137 42163.137 e 0.2700 i 63.4000 63.4000 | node deg/d -0.00699 -0.00695 | perigee deg/d 0.0000 0.0000 | nodal period min 1436.02726 1436.02726 | J2-off plans that differ none

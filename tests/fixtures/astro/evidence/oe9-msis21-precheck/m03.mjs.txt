@@ -1,0 +1,14 @@
+import { readFileSync, writeFileSync } from 'node:fs'; import { load, msis } from './msis.mjs';
+const root='/home/claude/wt-oe9-msis-proto'; const { createServer } = await import(root+'/node_modules/vite/dist/node/index.js');
+load(readFileSync('/mnt/project-files/orbitlab/msis21-reference/nrl/files/msis21.parm')); const what=process.argv[2];
+const s=await createServer({root,logLevel:'error',appType:'custom',server:{middlewareMode:true,hmr:false,ws:false}});
+try { const L=p=>s.ssrLoadModule(p); const R=await L('/src/orbit/reentry.ts'),O=await L('/src/orbit/omm.ts'),A=await L('/src/orbit/solar-activity.ts'),C=await L('/src/data/cz5b.ts');
+  const act=A.measuredActivity(JSON.parse(readFileSync(root+'/src/data/solar-daily.json')),null).series; const jd=i=>Date.parse(i)/864e5+2440587.5;
+  if (what==='stages') { const st=JSON.parse(readFileSync(root+'/tests/fixtures/reentry/stages.json')).stages; const list=[...C.CZ5B_STAGES.map(x=>({...x,cz:1})),...st]; const T={}; const out=[];
+    for (const c of list) { const el=O.elementsFromRecord(c.elements), a=jd(c.reentry), r=[]; for (const [k,f] of [['00',undefined],['21',msis]]) { globalThis.MSIS21=f; const p=R.predictReentry(el,{mass:c.mass,area:R.tumblingCylinderArea(c.length,c.diameter),cd:2.2},act); const e=p.jd?100*((p.jd-p.from)/(a-p.from)-1):null, i=!!(p.window&&a>=p.window[0]&&a<=p.window[1]); r.push(e,i); const g=(c.cz?'CZ-5B':c.elements.ECCENTRICITY>=.1?'transfer':'near-circular'); (T[g]??={n:0,'00':0,'21':0,e00:[],e21:[]}); T[g][k]+=i; if(e!==null) T[g]['e'+k].push(e); if(k==='00') T[g].n++; }
+      out.push([c.name,...r]); console.log(c.name.padEnd(34),'00',r[0]?.toFixed(1),r[1],'| 2.1',r[2]?.toFixed(1),r[3]); }
+    const med=x=>x.sort((p,q)=>p-q)[x.length>>1]; for (const g in T) console.log(g,'n',T[g].n,'inside 00',T[g]['00'],'2.1',T[g]['21'],'median error 00',med(T[g].e00)?.toFixed(1),'2.1',med(T[g].e21)?.toFixed(1),'median |error|',med(T[g].e00.map(Math.abs))?.toFixed(1),med(T[g].e21.map(Math.abs))?.toFixed(1)); }
+  else { const G=await L('/tests/fixtures/reentry/agencies.ts'); const T={}; const t=Date.now(); let n=0;
+    for (const o of G.AGENCY_OBJECTS) { for (const l of G.LEADS) for (const [k,f] of [['00',undefined],['21',msis]]) { globalThis.MSIS21=f; const p=G.predictAgencyWay(o,l); const q=(T[l+'/'+k]??={inside:0,noB:0,e:[],out:[]}); q.inside+=p.inside; q.noB+=p.b===null; if(p.error!==null) q.e.push(100*p.error); if(!p.inside) q.out.push(o.norad+':'+(p.error===null?'-':(100*p.error).toFixed(1))); } n++; if(n%5===0) { writeFileSync('agencies.json',JSON.stringify(T)); console.log(n,((Date.now()-t)/1e3).toFixed(0)+' s',Object.entries(T).map(([a,b])=>a+' '+b.inside).join(', ')); } } 
+    for (const k in T) console.log(k,'inside',T[k].inside,'noB',T[k].noB,'median',G.quantile(T[k].e,.5).toFixed(1),'median |e|',G.quantile(T[k].e.map(Math.abs),.5).toFixed(1),'outside',T[k].out.join(' ')); }
+} finally { await s.close(); }

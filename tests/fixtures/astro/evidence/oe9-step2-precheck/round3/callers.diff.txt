@@ -1,0 +1,139 @@
+diff --git a/src/orbit/kepler.ts b/src/orbit/kepler.ts
+index 9bd69496..599d2e79 100644
+--- a/src/orbit/kepler.ts
++++ b/src/orbit/kepler.ts
+@@ -13,13 +13,15 @@
+  * and what the published repeat cycles of Earth-observation satellites are
+  * computed with; tests/kepler.test.ts holds it to them.
+  */
+-import { J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
++import { MU_EARTH, OMEGA_EARTH, R_EARTH, TWO_PI } from '../physics/constants';
+ import {
+-  elementsFromState, meanFromTrue, perifocalToEci, stateFromElements, sunSyncInclination, trueFromMean, wrap2pi, wrapPi,
++  elementsFromState, meanFromTrue, perifocalToEci, stateFromElements, trueFromMean, wrap2pi, wrapPi,
+ } from '../physics/orbital';
+-import { cross, scale, sub, type Vec3 } from '../physics/vec3';
++import { cross, type Vec3 } from '../physics/vec3';
+ import { groundPoint } from './ground-point';
+ import { ltanOfRaan, raanForLtan, sunTrack } from '../astro/base/ltan';
++import { driftRates, sunSyncByDrift } from '../astro/tools/drift';
++import { PRECESSION_RATE, SUN_RATE as SUN_OF_DATE } from '../astro/tools/sunsync';
+ import { siderealAngle } from './earth-turn';
+ import { tableEop } from './eop-table';
+ 
+@@ -59,9 +61,11 @@ export function orbitFromState(r: Vec3, v: Vec3, jd: number): Orbit {
+   const hm = Math.hypot(h.x, h.y, h.z);
+   if (Math.hypot(h.x, h.y) <= 1e-10 * hm && el.e > 1e-10) {
+     // the eccentricity vector's longitude, measured the way the orbit turns (clockwise for a retrograde one)
+-    const ev = sub(scale(cross(v, h), 1 / MU_EARTH), scale(r, 1 / Math.hypot(r.x, r.y, r.z)));
+     raan = 0;
+-    argp = wrap2pi(h.z >= 0 ? Math.atan2(ev.y, ev.x) : -Math.atan2(ev.y, ev.x));
++    // the longitude of r less the true anomaly, so the two always put the body where it is: on a nearly circular
++    // orbit the eccentricity vector's own direction is rounding noise
++    const lon = Math.atan2(r.y, r.x);
++    argp = wrap2pi((h.z >= 0 ? lon : -lon) - el.nu);
+   }
+   if (el.e !== 1 && Math.abs(el.e - 1) < 1e-4) {
+     const hyperbolic = el.e > 1, delta = Math.abs(el.e - 1);
+@@ -124,12 +128,9 @@ export interface SecularRates {
+ export function secularRates(o: Pick<Orbit, 'a' | 'e' | 'i'>, j2: boolean): SecularRates {
+   const n = Math.sqrt(MU_EARTH / (o.a * o.a * o.a));
+   if (!j2) return { raanDot: 0, argpDot: 0, meanMotion: n };
+-  const p = o.a * (1 - o.e * o.e), k = J2_EARTH * (R_EARTH / p) ** 2, c = Math.cos(o.i);
+-  return {
+-    raanDot: -1.5 * n * k * c,
+-    argpDot: 0.75 * n * k * (5 * c * c - 1),
+-    meanMotion: n * (1 + 0.75 * k * Math.sqrt(1 - o.e * o.e) * (3 * c * c - 1)),
+-  };
++  if (!(o.e < 1)) return { raanDot: 0, argpDot: 0, meanMotion: n };
++  const d = driftRates(o.a, o.e, o.i);
++  return { raanDot: d.node + PRECESSION_RATE, argpDot: d.perigee, meanMotion: d.anomaly };
+ }
+ 
+ export interface OrbitState {
+@@ -300,9 +301,7 @@ export function raanForLocalTime(hours: number, jd: number): number {
+ 
+ /** The sun-synchronous inclination for this size and shape of orbit (with J2), rad; null where none exists. */
+ export function sunSynchronousInclination(o: Pick<Orbit, 'a' | 'e'>): number | null {
+-  const i = sunSyncInclination(o.a, o.e);
+-  // sunSyncInclination clamps cos i to [−1, 1]: at the clamp no inclination turns the node fast enough
+-  return Math.abs(Math.cos(i)) >= 1 - 1e-12 ? null : i;
++  return sunSyncByDrift(o.a, o.e);
+ }
+ 
+ /**
+@@ -313,18 +312,34 @@ export function sunSynchronousInclination(o: Pick<Orbit, 'a' | 'e'>): number | n
+  * Earth-observation satellite is chosen.
+  */
+ export function repeatOrbit(revs: number, days: number, sso: boolean, i = 0): { a: number; i: number } {
+-  const condition = (a: number): { f: number; i: number } => {
+-    const inc = sso ? sunSyncInclination(a) : i;
+-    const f = orbitFacts({ a, e: 0, i: inc, raan: 0, argp: 0, m0: 0, jd0: 0 }, true);
+-    return { f: revs * f.nodalPeriod * (OMEGA_EARTH - f.raanDot) - days * TWO_PI, i: inc };
++  const none = { a: R_EARTH, i: NaN };
++  const kepler = (T: number) => Math.cbrt(MU_EARTH * (T / TWO_PI) ** 2);
++  let a = kepler((days * 86400) / revs), inc = i;
++  // once by the drift there: the nodal period and the node's turn put the axis within a few km of the answer
++  for (let k = 0; k < 2; k++) {
++    if (!(a > R_EARTH)) a = R_EARTH + 100e3;
++    if (sso) inc = sunSyncByDrift(a, 0) ?? Math.PI * 0.75;
++    const c = driftRates(a, 0, inc), n0 = Math.sqrt(MU_EARTH / a ** 3);
++    a = kepler((days * TWO_PI / (OMEGA_EARTH - c.node - PRECESSION_RATE) / revs) * (c.anomaly + c.perigee) / n0);
++  }
++  const f = (x: number, y: number) => {
++    const c = driftRates(x, 0, y), node = c.node + PRECESSION_RATE;
++    return { r: revs * TWO_PI / (c.anomaly + c.perigee) * (OMEGA_EARTH - node) - days * TWO_PI, s: node - SUN_OF_DATE };
+   };
+-  let lo = R_EARTH + 150e3, hi = R_EARTH + 5000e3;
+-  for (let k = 0; k < 100; k++) {
+-    const mid = (lo + hi) / 2;
+-    if (condition(mid).f > 0) hi = mid; else lo = mid;
++  for (let k = 0; k < 40; k++) {
++    if (!(a > R_EARTH && a < R_EARTH + 7000e3 && inc >= 0 && inc <= Math.PI)) return none;
++    const o = f(a, inc), da = f(a + 10, inc);
++    const ra = (da.r - o.r) / 10, sa = (da.s - o.s) / 10;
++    let sa1: number, si = 0;
++    if (sso) {
++      const di = f(a, inc + 1e-5), ri = (di.r - o.r) / 1e-5, s1 = (di.s - o.s) / 1e-5, det = ra * s1 - ri * sa;
++      sa1 = (-o.r * s1 + o.s * ri) / det; si = (-o.s * ra + o.r * sa) / det;
++      si = Math.max(-0.3, Math.min(0.3, si));
++    } else sa1 = -o.r / ra;
++    a += sa1; inc += si;
++    if (Math.abs(sa1) < 1e-4 && Math.abs(si) < 1e-11) return a > R_EARTH + 100e3 && a < R_EARTH + 6000e3 ? { a, i: inc } : none;
+   }
+-  const a = (lo + hi) / 2;
+-  return { a, i: condition(a).i };
++  return none;
+ }
+ 
+ // ─── the ground track ───────────────────────────────────────────────────────
+diff --git a/src/physics/mission.ts b/src/physics/mission.ts
+index 3fcb4775..08f60767 100644
+--- a/src/physics/mission.ts
++++ b/src/physics/mission.ts
+@@ -2,6 +2,7 @@
+  * Mission planning: resolves the target orbit, computes launch azimuth,
+  * parking-orbit altitude, the post-ascent burn sequence and launch windows.
+  */
++import { sunSyncByDrift } from '../astro/tools/drift';
+ import { flightMath as Math } from '../astro/base/flight-math';
+ import type { MissionConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../types';
+ import type { SiteExtra } from '../data/sites';
+@@ -14,7 +15,7 @@ import { raanForLtan } from '../astro/base/ltan';
+ import { tableEop } from '../orbit/eop-table';
+ import {
+   circularSpeed, visViva, inertialLaunchAzimuth, rotatingLaunchAzimuth, inclinationForRotatingAzimuth,
+-  sunSyncInclination, raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
++  raanFromLaunch, julianDate, nodalPrecessionRate, wrap2pi, wrapPi,
+ } from './orbital';
+ // The orbit plane passes through the pad and the Earth's centre, so its geometry (the corridor's reach, the launch
+ // direction, the plan's azimuth and node, the windows) reads the pad's geocentric latitude, `padPlaneLatitude`, the
+@@ -441,7 +442,7 @@ export function launchDescendingFor(site: SiteExtra, inc: number): boolean {
+ 
+ export function resolveInclination(orbit: OrbitSpec, site: SiteExtra): number {
+   const a = R_EARTH + (orbit.perigee + orbit.apogee) / 2;
+-  if (orbit.inclination === 'sso') return sunSyncInclination(a, Math.abs(orbit.apogee - orbit.perigee) / (2 * a));
++  if (orbit.inclination === 'sso') return sunSyncByDrift(a, Math.abs(orbit.apogee - orbit.perigee) / (2 * a)) ?? Math.PI;
+   if (orbit.inclination === 'site') return minInclinationFor(site);
+   return orbit.inclination * DEG;
+ }

@@ -1,0 +1,13 @@
+sso both 10218 lost 0  of them inside by 2 km 0 gained 0  largest change m 13 838/51
+0 both 9867 lost 4 209/13@151.4 434/27@152.2 643/40@151.9 852/53@151.8 of them inside by 2 km 0 gained 0  largest change m 1277 659/41
+5 both 9868 lost 5 209/13@151.6 611/38@151.0 643/40@152.2 820/51@151.2 of them inside by 2 km 0 gained 0  largest change m 1172 434/27
+28.5 both 9899 lost 2 467/29@151.2 628/39@151.4 of them inside by 2 km 0 gained 0  largest change m 472 789/49
+51.6 both 9970 lost 0  of them inside by 2 km 0 gained 0  largest change m 11 79/6
+63.4349 both 10028 lost 0  of them inside by 2 km 0 gained 0  largest change m 45 957/59
+90 both 10199 lost 0  of them inside by 2 km 0 gained 0  largest change m 14 213/13
+98 both 10261 lost 0  of them inside by 2 km 0 gained 0  largest change m 47 148/9
+120 both 10443 lost 1 748/45@151.0 of them inside by 2 km 0 gained 0  largest change m 34 947/59
+150 both 10650 lost 0  of them inside by 2 km 0 gained 1 101/6@151.3 largest change m 502 993/59
+170 both 10728 lost 0  of them inside by 2 km 0 gained 5 186/11@151.8 575/34@151.1 761/45@151.3 947/56@151.4 largest change m 1161 913/54
+180 both 10738 lost 0  of them inside by 2 km 0 gained 6 220/13@151.2 423/25@151.9 626/37@152.2 643/38@151.7 largest change m 1534 203/12
+ms old 1036 new 558

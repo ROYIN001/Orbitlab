@@ -1,0 +1,14 @@
+circular less drift, worst / n 5.962119768157179e-10
+233/16 isso: alt old 699.5846 new 699.5947 finished 699.5931 km; i 98.1863 -> 98.2096 (closed form differs 1.3e-14); drawn closes to 3.9 m
+143/10 isso: alt old 786.1207 new 786.1305 finished 786.1299 km; i 98.5446 -> 98.5678 (closed form differs 0.0e+0); drawn closes to 2.4 m
+385/26 isso: alt old 621.0706 new 621.0810 km; i 97.8708 -> 97.8942 (closed form differs -1.3e-14); drawn closes to 6.3 m
+431/30 isso: alt old 763.8937 new 763.9036 km; i 98.4515 -> 98.4747 (closed form differs 0.0e+0); drawn closes to 7.3 m
+16/1 isso: alt old 268.1307 new 268.1429 finished 268.1440 km; i 96.5607 -> 96.5851 (closed form differs 1.3e-14); drawn closes to 0.2 m
+15/1 i51.6: alt old 497.4663 new 497.4590 finished 497.4728 km; i 51.6000 -> 51.6000; drawn closes to 0.2 m
+15/1 i30: alt old 482.7792 new 482.4366 finished 482.4532 km; i 30.0000 -> 30.0000; drawn closes to 0.2 m
+14/1 i60: alt old 837.5076 new 837.5327 finished 837.5411 km; i 60.0000 -> 60.0000; drawn closes to 0.3 m
+10/1 isso: alt old 2719.8662 new 2719.8711 finished 2719.8730 km; i 110.0538 -> 110.0760 (closed form differs -1.3e-14); drawn closes to 0.2 m
+15/1 i5: alt old 476.2196 new 475.3950 finished 475.4016 km; i 5.0000 -> 5.0000; drawn closes to 0.1 m
+maxDays 5: 94 cycles (old 94) in 11 ms; old 9 ms
+maxDays 16: 742 cycles (old 742) in 52 ms; old 13 ms
+maxDays 30: 2578 cycles (old 2578) in 172 ms; old 50 ms

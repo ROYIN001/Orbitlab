@@ -1,0 +1,11 @@
+import { judge } from '../scratch-oe9-gate/judge';
+import { repeatOrbit, sunSynchronousInclination, stateAt, secularRates, orbitFacts } from '../wt-oe9-step2-proto/src/orbit/kepler';
+import { repeatOrbit as old } from '../Orbitlab/src/orbit/kepler';
+import { sunSyncInclination } from '../wt-oe9-step2-proto/src/astro/tools/sunsync';
+const D=180/Math.PI;
+for (const [r,d,i] of [[233,16,0],[143,10,0],[385,26,0],[431,30,0],[175,12,0],[43,3,0],[16,1,0],[13,1,0],[15,1,51.6],[15,1,30],[15,1,5],[29,2,66],[14,1,60],[9,1,45]] as any) {
+  const x=repeatOrbit(r,d,!i,i/D),o=old(r,d,!i,i/D); const j=judge({a:x.a,e:0,i:x.i,argp:0},r,d) as any,k=judge({a:o.a,e:0,i:o.i,argp:0},r,d) as any;
+  const orb={a:x.a,e:0,i:x.i,raan:1,argp:0,m0:0,jd0:2460676.5}, P=orbitFacts(orb,true).nodalPeriod; const dl=(stateAt(orb,r*P,true).lon-stateAt(orb,0,true).lon)*6378137;
+  console.log(`${r}/${d} ${i||'sso'}: altitude ${((o.a-6378137)/1e3).toFixed(3)} -> ${((x.a-6378137)/1e3).toFixed(3)} km, i ${(o.i*D).toFixed(4)} -> ${(x.i*D).toFixed(4)}; flown miss km a cycle ${k.missKm.toFixed(3)} -> ${j.missKm.toFixed(3)}; node of date/Sun -1: ${i?'':((k.nodeOfDate??k.ratio??NaN))} ${JSON.stringify(Object.fromEntries(Object.entries(j).filter(([q])=>q!=='missKm'))).slice(0,120)}; drawn miss m ${dl.toFixed(1)}`); }
+console.log('sun-synchronous inclination, drift less engine (deg):'); for (const h of [200,300,600,800,1000,1500,3000,5000]) { const a=6378137+h*1e3; console.log(h, ((sunSynchronousInclination({a,e:0})!-sunSyncInclination(a,0)!.i)*D).toExponential(2), (sunSynchronousInclination({a,e:0})!*D).toFixed(5)); }
+for (const h of [100,150,5900,5980,6100]) console.log(h, sunSynchronousInclination({a:6378137+h*1e3,e:0}));

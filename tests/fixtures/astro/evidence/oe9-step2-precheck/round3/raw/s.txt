@@ -1,0 +1,12 @@
+one day, zonals to 20; rates at the mean axis recovered from the flight. node: deg/day; u: km/day along the track
+500 km   i 5       node flown -7.69507 today -7.62183 drift -7.69444 | u error today -21.09 drift -2.04
+500 km   i 28.5    node flown -6.75574 today -6.72372 drift -6.75560 | u error today -7.59 drift -1.03
+420 km   i 51.64   node flown -4.94684 today -4.94665 drift -4.94684 | u error today 0.02 drift -0.50
+500 km   i 63.4    node flown -3.42251 today -3.42582 drift -3.42251 | u error today -0.22 drift -0.65
+1000 km  i 90      node flown -0.00000 today -0.00000 drift -0.00000 | u error today -1.96 drift -0.84
+600 km   i 97.811  node flown 0.98564 today 0.98861 drift 0.98563 | u error today -2.08 drift -0.99
+800 km   i 120     node flown 3.29242 today 3.29454 drift 3.29243 | u error today -0.01 drift -0.47
+300 km   i 97      node flown 1.03020 today 1.03390 drift 1.03019 | u error today -2.60 drift -1.22
+e 0.05   i 60      node flown -2.70911 today -2.71121 drift -2.70954 | u error today 0.10 drift -0.29
+GTO      i 28.5    node flown -0.36372 today -0.36285 drift -0.36368 | u error today -0.27 drift 0.25
+Molniya  i 63.4    node flown -0.14506 today -0.14540 drift -0.14532 | u error today -0.02 drift -0.07

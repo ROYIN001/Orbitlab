@@ -1,0 +1,58 @@
+// PROTOTYPE (OE-9 step 2, pre-check round 3): secular drift rates for the drawn motion, closed. Not for merge.
+import { EGM2008_20 } from '../base/egm2008-20';
+import { PRECESSION_RATE, SUN_RATE } from './sunsync';
+
+const GM = EGM2008_20.gm, RF = EGM2008_20.radius, N = EGM2008_20.degree;
+/** C(n,0) = -Jn unnormalized, and Pn(0), at index n */
+const C0 = Array.from({ length: N + 1 }, (_, n) => Math.sqrt(2 * n + 1) * EGM2008_20.c[(n * (n + 1)) / 2]);
+const J2 = -C0[2];
+const P0 = [1, 0]; for (let n = 2; n <= N; n++) P0[n] = -(n - 1) / n * P0[n - 2];
+const choose = (n: number, k: number) => { let c = 1; for (let j = 1; j <= k; j++) c = c * (n - k + j) / j; return c; };
+/** S_n(e) = sum over k of C(n-1,2k) C(2k,k) (e/2)^2k: the mean of (1 + e cos nu)^(n-1) */
+const S = Array.from({ length: N + 1 }, (_, n) => Array.from({ length: n < 2 ? 0 : Math.floor((n - 1) / 2) + 1 }, (_, k) => choose(n - 1, 2 * k) * choose(2 * k, k) / 4 ** k));
+
+export interface DriftRates { node: number; perigee: number; anomaly: number }
+
+/** node, perigee and mean-anomaly rates averaged over the anomaly and the perigee's turn: J2 of the first and
+ * second order (Brouwer's F2*), the even zonals 4 to 20 of the first. */
+export function driftRates(a: number, e: number, i: number): DriftRates {
+  const n = Math.sqrt(GM / a ** 3), e2 = e * e, eta2 = 1 - e2, eta = Math.sqrt(eta2), t = Math.cos(i), t2 = t * t;
+  const y = RF / (a * eta2), x = Math.min(y, 1), k1 = 0.75 * J2 * y * y;
+  // J2, first order
+  let node = -2 * k1 * t, perigee = k1 * (5 * t2 - 1), anomaly = k1 * eta * (3 * t2 - 1);
+  // J2, second order: Brouwer (1959) eqs. (40), (41) and -dF2*/dL
+  const g = (J2 * x * x / 2) ** 2;
+  node += g * t * (3.375 * eta2 + 4.5 * eta - 1.875 - (1.875 * eta2 + 13.5 * eta + 13.125) * t2);
+  perigee += g * (75 / 32 * eta2 + 2.25 * eta - 105 / 32 - (189 / 16 * eta2 + 18 * eta - 135 / 16) * t2
+    + (135 / 32 * eta2 + 33.75 * eta + 1155 / 32) * t2 * t2);
+  anomaly += g * eta * (75 / 32 * eta2 * (1 - 3.6 * t2 + t2 * t2) + 1.5 * eta * (1 - 6 * t2 + 9 * t2 * t2)
+    - 45 / 32 * (1 - 2 * t2 - 7 * t2 * t2));
+  // the even zonals beyond J2: R = (GM/a) C(n,0) (RF/a)^n Pn(0) Pn(cos i) eta^-(2n-1) S_n(e) in Lagrange's equations
+  let p1 = 1, p = t, d1 = 0, d = 1, xn = x; // P(n-1), P(n), their derivatives in cos i, x^n
+  for (let m = 2; m <= N; m++) {
+    const q = ((2 * m - 1) * t * p - (m - 1) * p1) / m, dq = d1 + (2 * m - 1) * p;
+    p1 = p; p = q; d1 = d; d = dq; xn *= x;
+    if (m === 2 || m % 2) continue;
+    let s = 0, ds = 0; // S_n and S_n'(e)/e
+    for (let k = S[m].length - 1; k >= 0; k--) { s = s * e2 + S[m][k]; if (k) ds = ds * e2 + 2 * k * S[m][k]; }
+    const c = C0[m] * P0[m] * xn;               // (RF/a)^n eta^-2n = x^n
+    const nd = -c * d * s, turn = c * p * ((2 * m - 1) * s + eta2 * ds); // the node; eta/(e) dR/de
+    node += nd; perigee += turn - t * nd;
+    anomaly += eta * c * p * 2 * (m + 1) * s - eta * turn;
+  }
+  return { node: n * node, perigee: n * perigee, anomaly: n * (1 + anomaly) };
+}
+
+/** The inclination at which the drawn node keeps the Sun's rate; null where none does. */
+export function sunSyncByDrift(a: number, e = 0): number | null {
+  if (!(a > 0 && e >= 0 && e < 1)) return null;
+  const f = (i: number) => driftRates(a, e, i).node + PRECESSION_RATE - SUN_RATE;
+  let lo = Math.PI / 2, hi = Math.PI, flo = f(lo), fhi = f(hi);
+  if (!(flo < 0 && fhi > 0)) return null;
+  for (let k = 0; k < 60 && hi - lo > 1e-13; k++) { // Illinois
+    const x = (lo * fhi - hi * flo) / (fhi - flo), y = f(x);
+    if (Math.abs(y) < 1e-21) return x;
+    if (y > 0) { hi = x; fhi = y; flo /= 2; } else { lo = x; flo = y; fhi /= 2; }
+  }
+  return (lo + hi) / 2;
+}

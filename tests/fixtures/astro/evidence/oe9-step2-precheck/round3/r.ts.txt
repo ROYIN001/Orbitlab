@@ -1,0 +1,12 @@
+import { driftRates } from '../wt-oe9-step2-proto/src/astro/tools/drift';
+import { gcrfToTemeState, propagateCowell, temeToGcrfState } from '../wt-oe9-step2-proto/src/astro/propagate/core';
+import { oscFromMean, meanFromOsc } from '../wt-oe9-step2-proto/src/astro/propagate/short-period';
+const D=Math.PI/180, eop=()=>({dut1:0,xp:0,yp:0}), ep={a:2460676.5,b:0};
+for (const deg of [2,20]) for (const [a,e,wd,M] of [[6978137,0,0,.3],[6978137,.0005,90,.3],[6978137,.001,90,.3],[6978137,.001,0,.3],[6978137,.001,180,.3],[6978137,.001,270,.3],[6978137,.001,90,1.5],[6978137,.001,90,3],[6978137,.003,90,.3],[6978137,.01,90,.3],[6978137,.01,90,1.5]] as any) { const i=97.811*D,w=wd*D; const s=oscFromMean({a,e,i,raan:1,argp:w,M}); const g=temeToGcrfState({r:{x:s.r[0],y:s.r[1],z:s.r[2]},v:{x:s.v[0],y:s.v[1],z:s.v[2]}},ep,eop);
+  const times=Array.from({length:289},(_,k)=>k*300);
+  const run=propagateCowell(g.r,g.v,ep,{forces:{field:{degree:deg,order:0},sun:false,moon:false,radiation:false,drag:null},body:{mass:1000,srpArea:1,cr:1.5,dragArea:1,cd:2.2},eop,times} as any);
+  const A=run.states.map((x:any)=>{const h=gcrfToTemeState(x,ep,eop);const m=meanFromOsc([h.r.x,h.r.y,h.r.z] as any,[h.v.x,h.v.y,h.v.z] as any);return m;});
+  const as=A.map((m:any)=>m.a); const mean=as.reduce((x:number,y:number)=>x+y,0)/as.length; const u=A.map((m:any)=>m.argp+m.M); for(let k=1;k<u.length;k++){while(u[k]<u[k-1])u[k]+=2*Math.PI; }
+  // slope
+  const n=u.length,mx=times.reduce((x,y)=>x+y)/n,my=u.reduce((x:number,y:number)=>x+y)/n; let sxy=0,sxx=0; for(let k=0;k<n;k++){sxy+=(times[k]-mx)*(u[k]-my);sxx+=(times[k]-mx)**2;} const rate=sxy/sxx; const d=driftRates(a,e,i), dm=driftRates(mean,e,i);
+  console.log(deg,'e',e,'w',wd,'M',M,'mean a recovered - given m',(mean-a).toFixed(1),'spread',(Math.max(...as)-Math.min(...as)).toFixed(1),'| u rate err km/d at given a',((rate-d.perigee-d.anomaly)*a*86400/1e3).toFixed(2),'at recovered a',((rate-dm.perigee-dm.anomaly)*a*86400/1e3).toFixed(2)); }

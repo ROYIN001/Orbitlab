@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs'; import { load, msis } from './msis.mjs';
+const root='/home/claude/wt-oe9-msis-proto'; const { createServer } = await import(root+'/node_modules/vite/dist/node/index.js');
+load(readFileSync('/mnt/project-files/orbitlab/msis21-reference/nrl/files/msis21.parm'));
+const s=await createServer({root,logLevel:'error',appType:'custom',server:{middlewareMode:true,hmr:false,ws:false}});
+try { const L=p=>s.ssrLoadModule(p); const P=await L('/src/astro/propagate/index.ts'),O=await L('/src/orbit/omm.ts'),M=await L('/src/orbit/mean-state.ts'),A=await L('/src/orbit/solar-activity.ts'),T=await L('/src/astro/base/time.ts');
+  const H=JSON.parse(readFileSync(root+'/src/data/solar-daily.json')), F=JSON.parse(readFileSync(root+'/tests/fixtures/space-weather/spheres.json')); const act=A.measuredActivity(H,null).series; const jd=i=>Date.parse(i)/864e5+2440587.5; let sum=[0,0];
+  for (const c of F.spheres) { const st=M.meanStart(O.elementsFromRecord(c.elements)), actual=jd(`${c.decay}T12:00:00Z`)-st.jd; const r=[];
+    for (const f of [undefined,msis]) { globalThis.MSIS21=f; const t=performance.now(); const life=P.propagate(st.r,st.v,T.jd2(st.jd),{method:'mean',state:'mean',duration:3*365*86400,forces:{...P.ALL_FORCES,activity:act},spacecraft:{mass:c.mass,area:Math.PI*(c.diameter/2)**2,cd:2.2,cr:1.3}}).lifetime/86400; r.push([life,100*(life/actual-1),performance.now()-t]); }
+    sum[0]+=r[0][1]/7; sum[1]+=r[1][1]/7; console.log(c.name.padEnd(16),'in orbit',actual.toFixed(1),'| NRLMSISE-00',r[0][0].toFixed(1),r[0][1].toFixed(1)+'%',r[0][2].toFixed(0)+' ms','| NRLMSIS 2.1',r[1][0].toFixed(1),r[1][1].toFixed(1)+'%',r[1][2].toFixed(0)+' ms'); }
+  console.log('mean',sum.map(x=>x.toFixed(1))); 
+  for (const [n,i] of Object.entries(P.ECSS_LEVELS)) for (const h of [120,200,400,700]) { const e={doy:80,sec:43200,alt:h,lat:0,lon:0,lst:12,f107a:i.f107a,f107:i.f107,ap:i.ap}; const B=await L('/src/astro/base/msis.ts'); globalThis.MSIS21=undefined; const a=B.msisDensity(e); globalThis.MSIS21=msis; console.log(n,h,'2.1/00 density',(B.msisDensity(e)/a).toFixed(3)); }
+} finally { await s.close(); }

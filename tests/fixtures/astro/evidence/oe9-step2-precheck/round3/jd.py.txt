@@ -1,0 +1,9 @@
+import json,sys
+a,b=json.load(open(sys.argv[1])),json.load(open(sys.argv[2]))
+def w(x,y,p):
+    if isinstance(x,dict) and isinstance(y,dict):
+        for k in list(x)+[k for k in y if k not in x]: w(x.get(k),y.get(k),p+'.'+k)
+    elif isinstance(x,list) and isinstance(y,list) and len(x)==len(y):
+        for i,(u,v) in enumerate(zip(x,y)): w(u,v,p+'[%d]'%i)
+    elif x!=y: print(p,str(x)[:300],'=>',str(y)[:300])
+w(a,b,'')

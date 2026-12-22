@@ -1,0 +1,11 @@
+leo 500, 28.5      km after 1, 5, 20 d: today 6.05 / 30.82 / 98.15       drift 2.82 / 14.23 / 33.34
+iss 420, 51.64     km after 1, 5, 20 d: today 1.01 / 4.44 / 18.27        drift 0.57 / 2.41 / 9.55
+sso 600            km after 1, 5, 20 d: today 6.82 / 42.77 / 165.51      drift 5.68 / 37.09 / 142.82
+600, 97.8 e .02    km after 1, 5, 20 d: today 1.02 / 2.29 / 20.90        drift 0.45 / 7.28 / 6.24
+5 deg 600          km after 1, 5, 20 d: today 11.50 / 57.11 / 228.92     drift 1.85 / 8.86 / 35.81
+63.4 800 e .01     km after 1, 5, 20 d: today 2.13 / 10.30 / 40.53       drift 2.32 / 11.32 / 44.77
+e .05 60           km after 1, 5, 20 d: today 0.46 / 0.77 / 9.29         drift 0.74 / 0.94 / 14.88
+gto 28.5           km after 1, 5, 20 d: today 0.53 / 3.10 / 13.81        drift 0.24 / 1.39 / 7.11
+molniya            km after 1, 5, 20 d: today 0.05 / 0.29 / 1.23         drift 0.07 / 0.41 / 1.92
+gps                km after 1, 5, 20 d: today 0.01 / 0.03 / 0.11         drift 0.00 / 0.02 / 0.07
+geo                km after 1, 5, 20 d: today 0.00 / 0.02 / 0.06         drift 0.00 / 0.00 / 0.01
