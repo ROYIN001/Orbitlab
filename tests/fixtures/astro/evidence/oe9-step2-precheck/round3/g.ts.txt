@@ -1,0 +1,15 @@
+import { circularRates, driftRates } from '../wt-oe9-step2-proto/src/astro/tools/drift';
+import { sunSyncInclination, repeatOrbit as fin } from '../wt-oe9-step2-proto/src/astro/tools/sunsync';
+import { repeatOrbit, groundTrack, stateAt, secularRates } from '../wt-oe9-step2-proto/src/orbit/kepler';
+import { repeatCycles } from '../wt-oe9-step2-proto/src/design/requirement-trades';
+import { repeatCycles as oldCycles } from '../Orbitlab/src/design/requirement-trades';
+import { repeatOrbit as old } from '../Orbitlab/src/orbit/kepler';
+const D = 180 / Math.PI;
+let w = 0; for (const a of [6.6e6, 7.1e6, 9e6]) for (const i of [0, .3, 1, 1.7, 2.6, Math.PI]) { const c = circularRates(a, i), d = driftRates(a, 0, i); w = Math.max(w, Math.abs(c.node - d.node) / 1e-3, Math.abs(c.latitude - d.anomaly - d.perigee) / 1e-3); } console.log('circular less drift, worst / n', w);
+for (const [r, d, i] of [[233, 16, 0], [143, 10, 0], [385, 26, 0], [431, 30, 0], [16, 1, 0], [15, 1, 51.6], [15, 1, 30], [14, 1, 60], [10, 1, 0], [15, 1, 5]]) {
+  const x = repeatOrbit(r, d, !i, i / D), o = old(r, d, !i, i / D), f = d <= 16 ? fin(r, d, i ? { sso: false, i: i / D } : { sso: true }, { shape: 'circular' }) : null, ss = i ? null : sunSyncInclination(x.a, 0);
+  const orb = { a: x.a, e: 0, i: x.i, raan: 1, argp: 0, m0: 0, jd0: 2460676.5 }; const k = secularRates(orb, true), T = r * 2 * Math.PI / (k.meanMotion + k.argpDot);
+  const l0 = stateAt(orb, 0, true).lon, l1 = stateAt(orb, T, true).lon;
+  console.log(`${r}/${d} i${i || 'sso'}: alt old ${((o.a - 6378137) / 1e3).toFixed(4)} new ${((x.a - 6378137) / 1e3).toFixed(4)}${f ? ` finished ${((f.a - 6378137) / 1e3).toFixed(4)}` : ''} km; i ${(o.i * D).toFixed(4)} -> ${(x.i * D).toFixed(4)}${ss ? ` (closed form differs ${((ss.i - x.i) * D).toExponential(1)})` : ''}; drawn closes to ${((l1 - l0) * 6378137).toFixed(1)} m`);
+}
+for (const md of [5, 16, 30]) { const t = performance.now(), n = repeatCycles(md, true, 0), t1 = performance.now(), m = oldCycles(md, true, 0); console.log(`maxDays ${md}: ${n.length} cycles (old ${m.length}) in ${(t1 - t).toFixed(0)} ms; old ${(performance.now() - t1).toFixed(0)} ms`); }

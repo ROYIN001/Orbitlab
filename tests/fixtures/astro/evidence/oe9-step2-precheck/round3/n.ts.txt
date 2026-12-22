@@ -1,0 +1,7 @@
+import { driftRates as q, circularRates } from './driftq';
+import { driftRates as c } from '../wt-oe9-step2-proto/src/astro/tools/drift';
+const D=Math.PI/180; let w:any={};
+for (const a of [6.7e6,7.1e6,8e6,1.2e7,2.66e7,4.2e7]) for (const e of [0.002,.02,.05,.3,.7]) for (const i of [.1,5,30,51.6,63.4349,90,98,150,179.9]) { if (a*(1-e)<6378137) continue; const x=q(a,e,i*D),y=c(a,e,i*D),n=Math.sqrt(3.986004415e14/a**3); for (const k of ['node','perigee','anomaly'] as const){const d=Math.abs(x[k]-y[k])/n; if(!(d<=(w[k]?.d??-1))) w[k]={d,a,e,i};} }
+console.log('closed against quadrature, worst / n', w);
+let wl=0; for (const a of [6.7e6,7.1e6,1.2e7]) for (const i of [0,5,51.6,98,180]) { const x=circularRates(a,i*D),y=c(a,0,i*D),n=Math.sqrt(3.986004415e14/a**3); wl=Math.max(wl,Math.abs(x.node-y.node)/n,Math.abs(x.latitude-y.anomaly-y.perigee)/n);} console.log('circular', wl);
+let s=0; const t=performance.now(); for(let k=0;k<1e6;k++) s+=c(7e6+k,.01,1).node; console.log('us a call',(performance.now()-t)/1e3, s);

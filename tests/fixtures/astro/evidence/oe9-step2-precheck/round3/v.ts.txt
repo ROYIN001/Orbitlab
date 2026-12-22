@@ -1,0 +1,14 @@
+import { driftRates as d } from '../wt-oe9-step2-proto/src/astro/tools/drift';
+import { repeatOrbit, stateAt, orbitFromState, secularRates, sunSynchronousInclination } from '../wt-oe9-step2-proto/src/orbit/kepler';
+import { orbitFromState as oldFrom, stateAt as oldAt } from '../Orbitlab/src/orbit/kepler';
+import { repeatGroundTrack } from '../wt-oe9-step2-proto/src/orbit/playground-model';
+import { repeatOrbit as fin } from '../wt-oe9-step2-proto/src/astro/tools/sunsync';
+const D=Math.PI/180, GM=3.986004415e14, RF=6378136.3;
+console.log('R4 closed less finished (circular)');
+for (const [r,dd,i] of [[233,16,0],[143,10,0],[175,12,0],[43,3,0],[16,1,0],[13,1,0],[10,1,0],[15,1,51.6],[15,1,30],[15,1,5],[29,2,66],[14,1,60]] as any) { const x=repeatOrbit(r,dd,!i,i*D), f=fin(r,dd,i?{sso:false,i:i*D}:{sso:true},{shape:'circular'})!; console.log(`${r}/${dd} ${i||'sso'} da ${(x.a-f.a).toFixed(2)} m di ${((x.i-f.i)/D).toExponential(2)} deg`); }
+console.log('R7'); const n=(a:number)=>Math.sqrt(GM/a**3), K=['node','perigee','anomaly'] as const; let w=0;
+const cmp=(p:any,q:any)=>{const u=d(p[0],p[1],p[2]),v=d(q[0],q[1],q[2]);return Math.max(...K.map(k=>Math.abs(u[k]-v[k])/n(p[0])));};
+for (const e of [0,.01,.3,.7]) for (const i of [0,.5,1.1,1.7,Math.PI]) { const a1=RF/(1-e),a2=RF/(1-e*e); w=Math.max(w,cmp([a1-1e-3,e,i],[a1+1e-3,e,i]),cmp([a2-1e-3,e,i],[a2+1e-3,e,i])); }
+let w2=0; for (const a of [6.7e6,8e6,4.2e7]) { for (const i of [0,.5,1.7,Math.PI]) w2=Math.max(w2,cmp([a,0,i],[a,1e-9,i])); w2=Math.max(w2,cmp([a,.01,0],[a,.01,1e-9]),cmp([a,.01,Math.PI],[a,.01,Math.PI-1e-9])); } console.log('radius',w,'e,i',w2);
+console.log('R8', sunSynchronousInclination({a:6378137+6100e3,e:0}), d(7e6,1,1), d(7e6,-.1,1), d(7e6,NaN,1), d(-7e6,.1,1), 'sso 6/1',repeatGroundTrack(6,1,true,0),'17/1',repeatGroundTrack(17,1,true,0),'17/1 at 50',repeatGroundTrack(17,1,false,50*D), '15/1 i0', repeatGroundTrack(15,1,false,0), 'i180', repeatGroundTrack(15,1,false,Math.PI), secularRates({a:-7e6,e:1.2,i:1},true), secularRates({a:-7e6,e:1.2,i:1},false));
+console.log('R9'); for (const i of [0,Math.PI]) for (const e of [1e-11,1e-10,3e-10,1e-9,1e-8,1e-6,1e-3]) { let m=[0,0]; for (let k=0;k<40;k++) { const o={a:7e6,e,i,raan:0,argp:k*.157,m0:k*.31,jd0:2461309.5}; const s=stateAt(o,0,true); [orbitFromState,oldFrom].forEach((F,q)=>{const z=(q?oldAt:stateAt)(F(s.r,s.v,2461309.5),0,true).r; m[q]=Math.max(m[q],Math.hypot(z.x-s.r.x,z.y-s.r.y,z.z-s.r.z));}); } console.log('i',i?180:0,'e',e,'new',m[0].toExponential(2),'main',m[1].toExponential(2),'m'); }

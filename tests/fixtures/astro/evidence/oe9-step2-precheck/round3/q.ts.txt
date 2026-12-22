@@ -1,0 +1,12 @@
+import { driftRates } from '../wt-oe9-step2-proto/src/astro/tools/drift';
+import { secularRates as old } from '../Orbitlab/src/orbit/kepler';
+import { gcrfToTemeState, propagateCowell, temeToGcrfState } from '../wt-oe9-step2-proto/src/astro/propagate/core';
+import { oscFromMean } from '../wt-oe9-step2-proto/src/astro/propagate/short-period';
+const D=Math.PI/180, eop=()=>({dut1:0,xp:0,yp:0}), ep={a:2460676.5,b:0}, days=[1,5,20];
+const rows:any=[['leo 500, 28.5',6878137,0.0005,28.5,0],['iss 420, 51.64',6798137,.0005,51.64,0],['sso 600',6978137,.001,97.811,90],['600, 97.8 e .02',7120e3,.02,97.8,30],['5 deg 600',6978137,.001,5,0],['63.4 800 e .01',7178137,.01,63.4,90],['e .05 60',7600e3,.05,60,45],['gto 28.5',24396137,.7283,28.5,180],['molniya',26553137,.7372,63.4,270],['gps',26558137,.01,55,40],['geo',42164137,.0003,.1,0]];
+const el=(a:number,e:number,i:number,w:number,rt:any,t:number)=>({a,e,i,raan:1+rt[0]*t,argp:w+rt[1]*t,M:.3+rt[2]*t});
+for (const [nm,a,e,i0,w0] of rows) { const i=i0*D,w=w0*D; const s=oscFromMean({a,e,i,raan:1,argp:w,M:.3}); const g=temeToGcrfState({r:{x:s.r[0],y:s.r[1],z:s.r[2]},v:{x:s.v[0],y:s.v[1],z:s.v[2]}},ep,eop);
+  const run=propagateCowell(g.r,g.v,ep,{forces:{field:{degree:20,order:0},sun:false,moon:false,radiation:false,drag:null},body:{mass:1000,srpArea:1,cr:1.5,dragArea:1,cd:2.2},eop,times:[0,...days.map(d=>d*86400)]} as any);
+  const n=driftRates(a,e,i), o=old({a,e,i},true); const N=[n.node,n.perigee,n.anomaly],O=[o.raanDot,o.argpDot,o.meanMotion];
+  const err=(rt:any,k:number)=>{const t=days[k]*86400, m=oscFromMean(el(a,e,i,w,rt,t)), h=gcrfToTemeState(run.states[k+1],ep,eop).r; return Math.hypot(m.r[0]-h.x,m.r[1]-h.y,m.r[2]-h.z)/1e3;};
+  console.log(nm.padEnd(18), 'km after 1, 5, 20 d: today', days.map((_,k)=>err(O,k).toFixed(2)).join(' / ').padEnd(26), 'drift', days.map((_,k)=>err(N,k).toFixed(2)).join(' / ')); }

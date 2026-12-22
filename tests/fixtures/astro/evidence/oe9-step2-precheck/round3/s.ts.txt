@@ -1,0 +1,15 @@
+import { driftRates } from '../wt-oe9-step2-proto/src/astro/tools/drift';
+import { secularRates as old } from '../Orbitlab/src/orbit/kepler';
+import { gcrfToTemeState, propagateCowell, temeToGcrfState } from '../wt-oe9-step2-proto/src/astro/propagate/core';
+import { oscFromMean, meanFromOsc } from '../wt-oe9-step2-proto/src/astro/propagate/short-period';
+const D=Math.PI/180, eop=()=>({dut1:0,xp:0,yp:0}), ep={a:2460676.5,b:0};
+const slope=(t:number[],y:number[])=>{for(let k=1;k<y.length;k++){while(y[k]-y[k-1]>Math.PI)y[k]-=2*Math.PI;while(y[k]-y[k-1]<-Math.PI)y[k]+=2*Math.PI;}const n=t.length,mx=t.reduce((x,z)=>x+z)/n,my=y.reduce((x,z)=>x+z)/n;let a=0,b=0;for(let k=0;k<n;k++){a+=(t[k]-mx)*(y[k]-my);b+=(t[k]-mx)**2;}return a/b;};
+console.log('one day, zonals to 20; rates at the mean axis recovered from the flight. node: deg/day; u: km/day along the track');
+for (const [nm,a,e,i0] of [['500 km',6878137,1e-3,5],['500 km',6878137,1e-3,28.5],['420 km',6798137,1e-3,51.64],['500 km',6878137,1e-3,63.4],['1000 km',7378137,1e-3,90],['600 km',6978137,1e-3,97.811],['800 km',7178137,1e-3,120],['300 km',6678137,1e-3,97],['e 0.05',7600e3,.05,60],['GTO',24396137,.7283,28.5],['Molniya',26553137,.7372,63.4]] as any) { const i=i0*D; const s=oscFromMean({a,e,i,raan:1,argp:1,M:.3}); const g=temeToGcrfState({r:{x:s.r[0],y:s.r[1],z:s.r[2]},v:{x:s.v[0],y:s.v[1],z:s.v[2]}},ep,eop);
+  const span=e>.5?5*86400:86400, times=Array.from({length:span/120+1},(_,k)=>k*120);
+  const run=propagateCowell(g.r,g.v,ep,{forces:{field:{degree:20,order:0},sun:false,moon:false,radiation:false,drag:null},body:{mass:1000,srpArea:1,cr:1.5,dragArea:1,cd:2.2},eop,times} as any);
+  const A=run.states.map((x:any)=>{const h=gcrfToTemeState(x,ep,eop);return meanFromOsc([h.r.x,h.r.y,h.r.z] as any,[h.v.x,h.v.y,h.v.z] as any) as any;});
+  const am=A.reduce((x:number,y:any)=>x+y.a,0)/A.length, em=A.reduce((x:number,y:any)=>x+y.e,0)/A.length, im=A.reduce((x:number,y:any)=>x+y.i,0)/A.length;
+  const node=slope(times,A.map((m:any)=>m.raan)), u=slope(times,A.map((m:any)=>(m.argp+m.M)%(2*Math.PI)));
+  const n=driftRates(am,em,im), o=old({a:am,e:em,i:im},true); const f=(x:number)=>(x/D*86400).toFixed(5), k=(x:number)=>(x*am*86400/1e3).toFixed(2);
+  console.log(nm.padEnd(8),'i',String(i0).padEnd(7),'node flown',f(node),'today',f(o.raanDot),'drift',f(n.node),'| u error today',k(o.argpDot+o.meanMotion-u),'drift',k(n.perigee+n.anomaly-u)); }

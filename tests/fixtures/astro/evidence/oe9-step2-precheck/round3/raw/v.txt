@@ -1,0 +1,35 @@
+R4 closed less finished (circular)
+233/16 sso da 1.61 m di 6.07e-5 deg
+143/10 sso da 0.51 m di 7.78e-5 deg
+175/12 sso da 0.99 m di 7.34e-5 deg
+43/3 sso da -0.58 m di 5.46e-5 deg
+16/1 sso da -1.08 m di 6.03e-5 deg
+13/1 sso da -1.00 m di 2.80e-5 deg
+10/1 sso da -1.92 m di 7.95e-6 deg
+15/1 51.6 da -13.85 m di 0.00e+0 deg
+15/1 30 da -16.55 m di 0.00e+0 deg
+15/1 5 da -6.61 m di 0.00e+0 deg
+29/2 66 da -6.57 m di 0.00e+0 deg
+14/1 60 da -8.46 m di 0.00e+0 deg
+R7
+radius 4.7212398318142e-10 e,i 0
+R8 null { node: -Infinity, perigee: Infinity, anomaly: NaN } {
+  node: -8.009043563982468e-7,
+  perigee: 3.4086751723866683e-7,
+  anomaly: 0.0010779151847332919
+} { node: NaN, perigee: NaN, anomaly: NaN } { node: NaN, perigee: NaN, anomaly: NaN } sso 6/1 null 17/1 null 17/1 at 50 null 15/1 i0 null i180 null { raanDot: 0, argpDot: 0, meanMotion: NaN } { raanDot: 0, argpDot: 0, meanMotion: NaN }
+R9
+i 0 e 1e-11 new 1.40e-4 main 1.40e-4 m
+i 0 e 1e-10 new 1.40e-3 main 1.49e+1 m
+i 0 e 3e-10 new 1.34e-8 main 5.50e+0 m
+i 0 e 1e-9 new 1.35e-8 main 1.37e+0 m
+i 0 e 1e-8 new 2.42e-8 main 1.65e-1 m
+i 0 e 0.000001 new 1.31e-8 main 1.48e-3 m
+i 0 e 0.001 new 2.49e-8 main 1.49e-6 m
+i 180 e 1e-11 new 1.40e-4 main 1.40e-4 m
+i 180 e 1e-10 new 1.40e-3 main 1.49e+1 m
+i 180 e 3e-10 new 1.34e-8 main 5.50e+0 m
+i 180 e 1e-9 new 1.35e-8 main 1.37e+0 m
+i 180 e 1e-8 new 2.42e-8 main 1.65e-1 m
+i 180 e 0.000001 new 1.31e-8 main 1.48e-3 m
+i 180 e 0.001 new 2.49e-8 main 1.49e-6 m

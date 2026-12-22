@@ -1,0 +1,28 @@
+233/16 sso: altitude 699.585 -> 699.595 km, i 98.1863 -> 98.2096; flown miss km a cycle -4.153 -> -0.195; node of date/Sun -1: 1.9854724625437874e-7 {"nodeOfDate":1.9910770035326352e-7,"nodeMean":1.9910833870685322e-7,"period":5933.04915777568,"crossings":234}; drawn miss m 3.9
+143/10 sso: altitude 786.121 -> 786.130 km, i 98.5446 -> 98.5678; flown miss km a cycle -2.409 -> -0.029; node of date/Sun -1: 1.9857233461849632e-7 {"nodeOfDate":1.9910796188484736e-7,"nodeMean":1.9910860025620096e-7,"period":6041.958617378616,"crossings":144}; drawn miss m 2.5
+385/26 sso: altitude 621.071 -> 621.081 km, i 97.8708 -> 97.8942; flown miss km a cycle -7.338 -> -0.659; node of date/Sun -1: 1.9852226911150382e-7 {"nodeOfDate":1.9910733814168862e-7,"nodeMean":1.9910797671750232e-7,"period":5834.809157121847,"crossings":386}; drawn miss m 6.4
+431/30 sso: altitude 763.894 -> 763.904 km, i 98.4515 -> 98.4747; flown miss km a cycle -7.928 -> -0.717; node of date/Sun -1: 1.9856534657102852e-7 {"nodeOfDate":1.991071407539173e-7,"nodeMean":1.9910777930890223e-7,"period":6013.924973457765,"crossings":432}; drawn miss m 7.4
+175/12 sso: altitude 692.828 -> 692.838 km, i 98.1588 -> 98.1821; flown miss km a cycle -3.062 -> -0.084; node of date/Sun -1: 1.985454584044368e-7 {"nodeOfDate":1.9910794742942662e-7,"nodeMean":1.9910858545723438e-7,"period":5924.572605464861,"crossings":176}; drawn miss m 3.0
+43/3 sso: altitude 774.986 -> 774.995 km, i 98.4979 -> 98.5211; flown miss km a cycle -0.699 -> 0.019; node of date/Sun -1: 1.9856908582916156e-7 {"nodeOfDate":1.9910778756227107e-7,"nodeMean":1.9910842852975127e-7,"period":6027.906163119112,"crossings":44}; drawn miss m 0.7
+16/1 sso: altitude 268.131 -> 268.143 km, i 96.5607 -> 96.5851; flown miss km a cycle -0.305 -> 0.011; node of date/Sun -1: 1.983752191035818e-7 {"nodeOfDate":1.9910836416384588e-7,"nodeMean":1.9910900476033518e-7,"period":5399.9986241284005,"crossings":17}; drawn miss m 0.2
+13/1 sso: altitude 1257.113 -> 1257.121 km, i 100.7002 -> 100.7235; flown miss km a cycle -0.190 -> 0.009; node of date/Sun -1: 1.9867870386955247e-7 {"nodeOfDate":1.9910746816822174e-7,"nodeMean":1.991081087243398e-7,"period":6646.152447465371,"crossings":14}; drawn miss m 0.2
+15/1 51.6: altitude 497.466 -> 497.459 km, i 51.6000 -> 51.6000; flown miss km a cycle 0.053 -> 0.115; node of date/Sun -1:  {"nodeOfDate":-9.613153397797864e-7,"nodeMean":-9.613146993688569e-7,"period":5669.515287890339,"crossings":16}; drawn miss m 0.2
+15/1 30: altitude 482.779 -> 482.437 km, i 30.0000 -> 30.0000; flown miss km a cycle -2.750 -> 0.134; node of date/Sun -1:  {"nodeOfDate":-0.0000013565539485389693,"nodeMean":-0.0000013565533080490533,"period":5639.344612872112,"crossings":16}; drawn miss m 0.2
+15/1 5: altitude 476.220 -> 475.395 km, i 5.0000 -> 5.0000; flown miss km a cycle -6.888 -> 0.025; node of date/Sun -1:  {"nodeOfDate":-0.0000015743410649441222,"nodeMean":-0.0000015743404243969724,"period":5622.87337279041,"crossings":16}; drawn miss m 0.2
+29/2 66: altitude 673.493 -> 673.538 km, i 66.0000 -> 66.0000; flown miss km a cycle 0.856 -> 0.108; node of date/Sun -1:  {"nodeOfDate":-5.75411303049227e-7,"nodeMean":-5.754106622161376e-7,"period":5895.819930345526,"crossings":30}; drawn miss m 0.5
+14/1 60: altitude 837.508 -> 837.533 km, i 60.0000 -> 60.0000; flown miss km a cycle 0.272 -> 0.068; node of date/Sun -1:  {"nodeOfDate":-6.530527175468868e-7,"nodeMean":-6.530520770116269e-7,"period":6099.9389159228185,"crossings":15}; drawn miss m 0.3
+9/1 45: altitude 3342.485 -> 3342.465 km, i 45.0000 -> 45.0000; flown miss km a cycle NaN -> NaN; node of date/Sun -1:  {"nodeOfDate":-3.259164679365574e-7,"nodeMean":-3.259158272649135e-7,"period":9531.181576108273,"crossings":9}; drawn miss m 0.2
+sun-synchronous inclination, drift less engine (deg):
+200 7.63e-13 96.35210
+300 8.01e-13 96.69619
+600 9.41e-13 97.81102
+800 -5.34e-13 98.62631
+1000 -5.60e-13 99.50255
+1500 -7.12e-13 101.98046
+3000 6.11e-13 112.43497
+5000 -9.16e-13 138.54313
+100 1.6758875233429282
+150 1.6787458175331764
+5900 2.9266990965270687
+5980 3.1046893233679302
+6100 null

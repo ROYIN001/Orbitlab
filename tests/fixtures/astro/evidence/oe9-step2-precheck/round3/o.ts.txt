@@ -1,0 +1,9 @@
+import * as PO from '../Orbitlab/src/orbit/presets'; import * as PN from '../wt-oe9-step2-proto/src/orbit/presets';
+import * as MO from '../Orbitlab/src/orbit/maneuver-setup'; import * as MN from '../wt-oe9-step2-proto/src/orbit/maneuver-setup';
+import { orbitFacts as fO } from '../Orbitlab/src/orbit/kepler'; import { orbitFacts as fN } from '../wt-oe9-step2-proto/src/orbit/kepler';
+const D=180/Math.PI, jd=2461309.5;
+for (const id of PO.PLAYGROUND_PRESET_IDS) {
+  const a=PO.presetOrbit(id,jd), b=PN.presetOrbit(id,jd), x=fO(a,true), y=fN(b,true);
+  const diff:string[]=[]; for (const k of MO.ENGINEER_KINDS) { const p=(M:any,s:any)=>JSON.stringify(M.makePlan(M.defaultSettings(k,s),s,0,false)); if (p(MO,a)!==p(MN,b)) diff.push(k); }
+  console.log(id.padEnd(14),'a km',(a.a/1e3).toFixed(3),(b.a/1e3).toFixed(3),'e',a.e.toFixed(4),'i',(a.i*D).toFixed(4),(b.i*D).toFixed(4),'| node deg/d',(x.raanDot*D*86400).toFixed(5),(y.raanDot*D*86400).toFixed(5),'| perigee deg/d',(x.argpDot*D*86400).toFixed(4),(y.argpDot*D*86400).toFixed(4),'| nodal period min',(x.nodalPeriod/60).toFixed(5),(y.nodalPeriod/60).toFixed(5),'| J2-off plans that differ',diff.join()||'none');
+}
