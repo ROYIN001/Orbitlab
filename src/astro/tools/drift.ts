@@ -21,7 +21,7 @@
  * - What it leaves out: the odd zonals, which average to nothing over the perigee's turn, and with them the frozen
  *   orbit and every long-period term; the tesserals; the Sun, the Moon and drag; and the second order of the
  *   conversion between mean and osculating elements, which is what is left of the miss of a repeating track flown in
- *   the zonal field (section 9: up to 0.2 km a cycle to 16 days, 0.7 km on 30). The engine that finishes its answer on
+ *   the zonal field (section 9: sun-synchronous up to 0.2 km a cycle to 16 days and 0.7 km on 30, elsewhere up to 0.5 km). The engine that finishes its answer on
  *   Cowell runs is sunsync.ts; it is the reference these rates are held to.
  * - The cosine is the flight's (`flightMath`), as in the other modules that Launch reads: a lesson's recheck replays a
  *   flight with its own elementary functions, and the target's inclination is part of the flight. No other elementary

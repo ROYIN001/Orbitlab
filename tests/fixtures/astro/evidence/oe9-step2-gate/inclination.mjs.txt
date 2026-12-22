@@ -1,0 +1,5 @@
+import * as N from './new.mjs'; import * as O from './old.mjs';
+const o=[];for(const h of [150,200,300,400,600,800,1000,1500,2000,2500,3200,4000,4400,5000,5500,5960]){const a=N.C.R_EARTH+h*1e3,b=O.MI.resolveInclination({perigee:h*1e3,apogee:h*1e3,inclination:'sso'},{}),c=N.MI.resolveInclination({perigee:h*1e3,apogee:h*1e3,inclination:'sso'},{});o.push(h+': '+((c-b)/N.C.DEG).toFixed(4))}
+console.log(o.join('  '));
+const top=X=>{let lo=5000,hi=7000;const ok=h=>{const i=X.MI.resolveInclination({perigee:h*1e3,apogee:h*1e3,inclination:'sso'},{});return i<Math.PI-1e-12};for(let k=0;k<40;k++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}return lo};console.log('highest',top(O),top(N));
+console.log(N.MI.resolveInclination({perigee:NaN,apogee:6e5,inclination:'sso'},{}),N.MI.resolveInclination({perigee:7e6,apogee:7e6,inclination:'sso'},{}));

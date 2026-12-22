@@ -1,0 +1,37 @@
+# 3B, OE-9 step 2: one model answers and draws
+
+The work package is step 2 of [S20-3B-OE9.md](../plan/S20-3B-OE9.md) §9: every caller of the sun-synchronous and repeat-track answers, and the motion Orbit draws, on one closed model (J2 to the second order, the other even zonals to J20).
+
+## สรุปสำหรับเจ้าของ
+
+- **สิ่งที่ได้:** เครื่องมือวงโคจร sun-synchronous วงโคจรซ้ำรอย ภาพที่วาดใน Orbit ดาวเทียมใน Build และเป้าหมาย sun-synchronous ของ Launch ใช้สูตรเดียวกันทั้งหมด
+- **ความแม่น:** รอยทางของวงโคจรแบบ Landsat คลาดจากจุดเดิม 0.20 km ต่อรอบ 16 วัน จากเดิม 4.15 km รอบ 26 และ 30 วันคลาดราว 0.7 km จากเดิมเกือบ 8 km ที่ความเอียงอื่นซึ่งลองเพิ่มคลาดไม่เกิน 0.5 km จากเดิมมากสุด 16 km มีรอบหนึ่งที่แย่ลงเล็กน้อย คือ 15 รอบใน 1 วันที่ 51.6° จาก 0.05 เป็น 0.12 km
+- **ค่าที่ขยับ:** อยู่ในตารางก่อนและหลังที่ส่งให้คุณอนุมัติ ความเอียง sun-synchronous เพิ่มราว 0.02° เที่ยวบิน sun-synchronous 21 ลำจบด้วยผลเดิมทุกลำ
+- **สิ่งที่ผู้ตรวจพบ:** สูตรฉบับแรกทำให้เส้นทางนัดพบที่มีจุดใกล้โลกอยู่ใต้ดินเพี้ยน จึงแก้ขีดจำกัดของพจน์สูง และพบว่าการอ่านมุมโหนดใกล้ศูนย์หยาบเกินไปจนวงโคจรผ่านขั้วโลกหาเส้นทางนัดพบไม่ได้ 33 ช่อง แก้แล้วเหลือหายทั้งหมด 23 จาก 23,705 ช่อง และได้เพิ่ม 70 ช่อง
+- **สิ่งที่ยังเปิดอยู่:** วงโคจรที่เกือบกลมมาก (e ราว 1e-9) และไม่อยู่ในระนาบศูนย์สูตร ยังถูกวางผิดที่ได้หลายเมตรถึงราว 100 เมตร เหมือนก่อนหน้านี้
+
+The English text below says everything this summary says.
+
+## Authorization
+
+The owner answered on 2026-12-21 that every caller switches now and that the drawn motion moves too ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-21"). The plan merged as #346 and #347. The before-and-after table, the wording and one heavy and fleet run are the owner's to approve.
+
+## What was built
+
+- `src/astro/tools/drift.ts`: `driftRates` and `sunSyncByDrift`; `src/astro/base/sun-rate.ts`: the Sun's and the equinox's rates, shared with `sunsync.ts`.
+- `src/orbit/kepler.ts`: `secularRates`, `sunSynchronousInclination` and `repeatOrbit` on it; `orbitFromState` puts the body where it is on an equatorial orbit, and reads a node near the x axis by its arctangent.
+- `src/physics/mission.ts`: the `'sso'` target. `sunSyncInclination` of `src/physics/orbital.ts` is gone; the worksheets and the lesson that teach the first-order formula keep it.
+- The text of the switch, the repeat tool, the hand-off from the sky and the rendezvous grid, in three languages.
+- `src/astro/tools/sunsync.ts`, the engine of step 1 with its Cowell finish, stays as the reference the tests hold the closed answer to. The app does not call it.
+
+## The seats
+
+- **The fresh reader** (before any code): ten findings, settled in #347.
+- **The implementer** (an agent, from §9): R1 4.4e-16 n against its own coding, R3 5.1e-14°, R4 1.9 m and 16.6 m, R5 7.4 m, R9 1.1e-7 m, no cycle lost in R12, 0.17 µs a call. It found that a retrograde equatorial circle came back mirrored, as on main; fixed.
+- **The reviewer** (an agent): six findings. (1) The higher terms stopped where the parabola's parameter meets the ground; for a transfer of high e with its perigee underground they then grew one to two orders above J2's own rates, and the J2-on rendezvous grids lost 252 of 23,705 cells. They now stop where the perigee does; no orbit with its perigee above ground changes by a bit. (2) The range over which the inclination moves by 0.023° to 0.024° is 400 to 2,000 km; the documents now give the rest. (3) Three figures of VALIDATION brought up to date. (4) The defect of nearly circular inclined orbits is recorded as open. (5) A height that is not a number gives no inclination, not 180°. (6) Two lines of the documents that no longer named the code.
+- **The rest of finding 1, looked into here:** 33 cells of the polar preset were still lost, among them transfers of 500 to 900 m/s that fly. With the precession the preset's node leaves 0 by 1e-8 rad, where an arccosine holds it to 1.5e-8, up to 0.1 m of the body's place, and a transfer corrected to 0.01 m cannot close. After the fix of the node 23 cells of 23,705 are lost in all presets and 70 gained.
+
+## The gate
+
+[`tests/fixtures/astro/evidence/oe9-step2-gate/`](../../../tests/fixtures/astro/evidence/oe9-step2-gate/): 16 cycles in no row, three epochs. Sun-synchronous cycles up to 16 days miss by 0.17 km at most; cycles at a given inclination by 0.50 km at most (47 in 3 at 140°, main 5.5 km). That is more than the 0.25 km R6 asks of the cycles it names, and the documents say so. The 21 vehicles' sun-synchronous flights end as on main.
+

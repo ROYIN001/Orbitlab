@@ -1510,8 +1510,9 @@ closed forms and to the published figures of real orbits, in `tests/kepler.test.
   98.2096°. Sentinel-2's is 0.05° below its published figure and THEOS-2's 0.02° below. To the
   first order in J2, which the playground used until OE-9 step 2, the three were 0.02° to 0.08°
   below. The track drawn for a repeating orbit closes within 0.25 m a day. The same orbit flown in
-  the zonal field misses by at most 0.20 km a cycle on the cycles of up to 16 days that were flown,
-  and by 0.66 and 0.72 km on 26 and 30 days. That remainder comes from the conversion between mean
+  the zonal field misses by at most 0.20 km a cycle on the sun-synchronous cycles of up to 16 days that were flown,
+  by 0.66 and 0.72 km on 26 and 30 days, and by at most 0.50 km on cycles of 1 to 9 days at inclinations
+  from 5° to 165° (the largest at 140°; until OE-9 step 2 up to 16 km there). That remainder comes from the conversion between mean
   and osculating elements, which is of the first order. In the full field a repeating track misses
   by kilometres unless the satellite is steered.
 - The local time of the ascending node is taken against the mean Sun (the Astronomical
