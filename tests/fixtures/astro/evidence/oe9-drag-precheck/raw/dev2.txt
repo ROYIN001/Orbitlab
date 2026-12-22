@@ -1,0 +1,28 @@
+refused [(24838, '5y', 'raised', -0.025794771175113095, 1.1544854266208473), (24838, '3y', 'noise', -5.624369855550499e-05, None)]
+ch max [(0.082, 11155, '5y'), (0.114, 3019, '1y'), (0.118, 23878, '5y'), (0.12, 5327, '5y'), (0.121, 5142, '5y'), (0.224, 11821, '5y')] sigma max 0.0208
+B 0.7 d against 1 d: med|.| 0.0025 max 0.0187
+rms to landing B 0.1128
+5y moved sets: {'ok': 227, 'raised': 15, 'changed': 6} err med 0.0034 max 0.0320
+   burn -10000 {'changed': 21, 'noise': 9, 'ok': 1} worst passed 0.13
+   burn -5000 {'changed': 21, 'noise': 7, 'ok': 3} worst passed 0.17
+   burn -2000 {'changed': 22, 'ok': 9} worst passed 0.27
+   burn 2000 {'raised': 15, 'changed': 5, 'ok': 5, 'noise': 6} worst passed 0.20
+   burn 5000 {'raised': 22, 'noise': 4, 'changed': 1, 'ok': 4} worst passed 0.31
+3y moved sets: {'ok': 310, 'changed': 1, 'raised': 1} err med 0.0030 max 0.0329
+   burn -10000 {'changed': 34, 'noise': 2, 'ok': 3} worst passed 0.20
+   burn -5000 {'changed': 30, 'ok': 9} worst passed 0.23
+   burn -2000 {'changed': 24, 'ok': 15} worst passed 0.24
+   burn 2000 {'raised': 12, 'changed': 12, 'ok': 13, 'noise': 2} worst passed 0.27
+   burn 5000 {'raised': 23, 'ok': 8, 'noise': 5, 'changed': 3} worst passed 0.25
+1y moved sets: {'ok': 320} err med 0.0022 max 0.0117
+   burn -10000 {'ok': 17, 'changed': 23} worst passed 0.28
+   burn -5000 {'ok': 38, 'changed': 2} worst passed 0.24
+   burn -2000 {'ok': 40} worst passed 0.15
+   burn 2000 {'ok': 40} worst passed 0.17
+   burn 5000 {'ok': 32, 'changed': 8} worst passed 0.28
+180d moved sets: {'ok': 320} err med 0.0015 max 0.0120
+   burn -10000 {'ok': 29, 'changed': 11} worst passed 0.25
+   burn -5000 {'ok': 40} worst passed 0.17
+   burn -2000 {'ok': 40} worst passed 0.08
+   burn 2000 {'ok': 40} worst passed 0.08
+   burn 5000 {'ok': 40} worst passed 0.20

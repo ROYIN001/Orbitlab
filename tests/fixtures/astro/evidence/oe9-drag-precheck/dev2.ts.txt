@@ -1,0 +1,9 @@
+import H from '/home/claude/wt-oe9-drag-plan/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-plan/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-plan/src/orbit/tle';
+import { point, dragOf } from './v2'; import { readFileSync, writeFileSync } from 'node:fs';
+const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));const act=measuredActivity(H as never,null).series;let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;const out:any[]=[];const t0=performance.now();
+for(const o of D.objects)for(const [lead,L] of Object.entries<any>(o.leads)){const ps=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).map(point);const r=dragOf(ps,act);const bad:any[]=[];
+ const M=r.M;if(M)for(let t=0;t<8;t++){const q=[...ps].sort((a:any,b:any)=>a.jd-b.jd).map((p:any)=>({...p}));const f=q.filter((p:any)=>q[q.length-1].jd-p.jd<=365);const pick=new Set<number>();while(pick.size<Math.floor(f.length/8))pick.add(Math.floor(rnd()*f.length));for(const k of pick)f[k].a+=rnd()<.5?1000:-1000;const z=dragOf(f,act,M);bad.push([z.ok?'ok':z.reason,Math.log(z.b/r.b)]);}
+ // burns at mid-window: a changes by d from there on (M left as it is)
+ const burn:any={};if(M)for(const d of [-10000,-5000,-2000,2000,5000]){const q=[...ps].sort((a:any,b:any)=>a.jd-b.jd).filter((p:any,_:any,v:any[])=>v[v.length-1].jd-p.jd<=365).map((p:any,k:number,v:any[])=>({...p,a:p.a+(k>=v.length/2?d:0)}));const z=dragOf(q,act,M);burn[d]=[z.ok?'ok':z.reason,Math.log(z.b/r.b)];}
+ delete r.M;out.push({...r,n:o.norad,lead,bad,burn});}
+console.log(((performance.now()-t0)/1e3).toFixed(1),'s');writeFileSync('dev2.json',JSON.stringify(out));

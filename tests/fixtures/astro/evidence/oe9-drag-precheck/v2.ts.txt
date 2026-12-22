@@ -1,0 +1,16 @@
+import { satrecFrom } from '/home/claude/wt-oe9-drag-plan/src/orbit/sgp4';
+import { fall, point, type P } from './fit';
+export { point };
+const med=(v:number[])=>{const s=[...v].sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2;};
+export function dragOf(all:P[],act:any,Mgiven?:number[]):any{
+ const s0=[...all].sort((p,q)=>p.jd-q.jd);const last=s0[s0.length-1];const ps=s0.filter(p=>last.jd-p.jd<=365);const n=ps.length;
+ if(n<2||last.jd-ps[0].jd<1)return{ok:false,reason:'few'};if(last.e>=0.1)return{ok:false,reason:'eccentric'};
+ const M=Mgiven??[0];if(!Mgiven)for(let k=1;k<n;k++)M.push(M[k-1]+fall(ps[k-1],ps[k],act));
+ const a=ps.map(p=>p.a),m3=a.map((x,k)=>k&&k<n-1?med([a[k-1],x,a[k+1]]):x);let up=0,down=0,big=0;for(let k=1;k<n;k++){const d=m3[k]-m3[k-1];if(d>0){up+=d;big=Math.max(big,d);}else down-=d;}
+ const raised=up>down/2&&big>100;
+ const y=a.map(x=>a[0]-x);let w=ps.map(()=>1),b=0,c=0,s=0;const res=()=>y.map((v,k)=>v-c-b*M[k]);
+ if(n===2)b=y[1]/M[1];else for(let it=0;it<30;it++){let S=0,X=0,Y=0,XX=0,XY=0;for(let k=0;k<n;k++){S+=w[k];X+=w[k]*M[k];Y+=w[k]*y[k];XX+=w[k]*M[k]*M[k];XY+=w[k]*M[k]*y[k];}b=(S*XY-X*Y)/(S*XX-X*X);c=(Y-b*X)/S;const r=res().map(Math.abs);s=1.4826*med(r);w=r.map(x=>x>1.5*s?1.5*s/x:1);}
+ const mm=M.reduce((x,v)=>x+v,0)/n,sd=Math.sqrt(M.reduce((x,v)=>x+(v-mm)**2,0)/n);const sigma=Math.max(s,30)/(b*Math.sqrt(n)*sd);
+ const pr=[];for(let k=1;k<n;k++)pr.push([(m3[k-1]-m3[k])/(M[k]-M[k-1]),M[k]-M[k-1]]);pr.sort((p,q)=>p[0]-q[0]);let cum=0;const tot=M[n-1];let pm=pr[0][0];for(const [r,g] of pr){cum+=g;if(cum>=tot/2){pm=r;break;}}
+ const ch=Math.abs(Math.log(b/pm));const base={b,sigma,pm,ch,n,fall:a[0]-a[n-1],s,M};
+ if(raised)return{ok:false,reason:'raised',...base};if(!(b>0)||!(sigma<=0.1))return{ok:false,reason:'noise',...base};if(!(ch<=0.25))return{ok:false,reason:'changed',...base};if(b<1e-4||b>1)return{ok:false,reason:'range',...base};return{ok:true,...base};}
