@@ -380,7 +380,7 @@ The three levels:
   Explore on the orbit on screen.
 - **Explore**: choose an orbit from the list, or set its perigee and apogee altitudes, its
   inclination i, its node Ω and its argument of perigee ω with the sliders or the number boxes.
-  Dragging the perigee above the apogee takes the apogee along. **Earth's bulge (J2)** lets the
+  Dragging the perigee above the apogee takes the apogee along. **Earth's bulge (J2 and higher)** lets the
   equatorial bulge turn the orbit's plane and perigee. **Kepler's second law** shades twelve
   slices the satellite sweeps in equal times. The panel on the right gives the orbit's period,
   speeds and altitudes, and Kepler's three laws with this orbit's own numbers.
