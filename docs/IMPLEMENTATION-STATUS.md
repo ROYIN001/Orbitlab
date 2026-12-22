@@ -462,7 +462,7 @@ Phase 1, the Orbit core, continues on the same branch:
 
 | Item | |
 |---|---|
-| O01 orbit playground | done: Kepler and first-order J2, held to the geostationary, GPS, Landsat WRS-2 and Sentinel-2 orbits ([VALIDATION.md](VALIDATION.md) §5) |
+| O01 orbit playground | done: Kepler with J2 to the second order and the even zonals to degree 20, held to the geostationary, GPS, Landsat WRS-2 and Sentinel-2 orbits ([VALIDATION.md](VALIDATION.md) §5) |
 | O02 maneuver planner | done: every transfer held to Vallado's and Curtis's worked examples and to its closed form ([VALIDATION.md](VALIDATION.md) §5) |
 | O03 continue in orbit | done: a flight's orbit and spacecraft carry on in the playground; plans are budgeted against its own propellant by the rocket equation, and the lifetime analysis is open to any orbit there |
 | O04 applications | done: pointing a dish, coverage, delay and the link budget from GEO; a camera's swath, detail and reach from SSO; Thailand's satellites from public sources, each cited ([VALIDATION.md](VALIDATION.md) §5) |
@@ -554,9 +554,10 @@ end at a gate; PROGRESS's register holds each package's state.
 
 ## Known limitations
 
-- The orbit playground (O01) carries an orbit by Kepler's equation and J2's secular drift to
-  first order, nothing more: no drag, no Sun or Moon, no higher harmonics, and its inclinations
-  for a repeat orbit come out 0.02° to 0.08° below the published ones
+- The orbit playground (O01) carries an orbit by Kepler's equation and the averaged drift of the
+  Earth's bulge (J2 to the second order, the other even zonals to degree 20), nothing more: no
+  drag, no Sun or Moon, no odd zonals and no tesserals. A repeating track it draws closes, but one
+  flown in the full field misses by kilometres unless the satellite is steered
   ([VALIDATION.md](VALIDATION.md) §5). For how an orbit decays, the lifetime analysis (P07) is
   the tool. Its 3-D view needs WebGL; without it the ground track and Newton's cannon still work.
 - Engineer's separate [Lambert transfers experiment](development/reports/3B-OE5.md)

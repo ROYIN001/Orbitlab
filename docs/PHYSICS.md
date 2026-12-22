@@ -2501,8 +2501,13 @@ the time when this RAAN equals the target RAAN (and therefore open 200 s earlier
 each day) or a sun-synchronous local time of the ascending node
 (RAAN = α_sun + 15°/h × (LTAN − 12 h)).
 
-Sun-synchronous inclination for a given altitude follows from matching the J2 nodal rate to
-360°/year.
+The sun-synchronous inclination for a given size and shape of orbit is the one between 90° and
+180° at which the node's averaged rate equals the mean Sun's, 360° in 365.2422 days, against the
+equinox of date (`sunSyncByDrift`, src/astro/tools/drift.ts). The rate is J2's to the second order
+(Brouwer 1959) and the other even zonals' to degree 20, with EGM2008's constants, and the general
+precession is added to it. Launch and the Orbit section take the inclination from this one
+function. It is 97.811° at 600 km. Until OE-9 step 2 the rate was J2's to the first order, which
+gave 0.023° to 0.024° less at 400 to 1 000 km.
 
 ## 8. Failures and debris
 

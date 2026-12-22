@@ -539,8 +539,8 @@ long-term analysis on whatever orbit the playground is showing. With a flight's 
 uses that spacecraft, as it is now; without one it starts from an estimate you can change in the
 dialog. At Watch, the flight's orbit is the first card, before the tour.
 
-The model is Kepler's orbit plus the secular drift of J2, nothing more: no drag and no Sun or
-Moon. [VALIDATION.md](VALIDATION.md) §5 holds it to real orbits.
+The model is Kepler's orbit plus the averaged drift the Earth's bulge gives it (J2 to the second
+order and the other even zonal terms to degree 20), nothing more: no drag and no Sun or Moon. [VALIDATION.md](VALIDATION.md) §5 holds it to real orbits.
 
 ### Real satellites (Explore and Engineer)
 
@@ -649,8 +649,8 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   encounter plane, beside the probability the message states. The file is read in the page and
   sent nowhere.
 - **Put this orbit in the playground** takes the satellite's orbit as it is at that moment into
-  Your orbit, to plan maneuvers from. From there Kepler and J2 carry it, not SGP4, so over days
-  the two part company.
+  Your orbit, to plan maneuvers from. From there Kepler and the Earth's bulge carry it, not SGP4, so
+  over days the two part company.
 - **Read a file of element sets** opens a file you have: TLE or 3LE, or OMM as JSON, CSV, XML or
   KVN, from CelesTrak or from your own Space-Track account. It is read in the page and sent
   nowhere. Whatever cannot be read is listed, line by line or set by set, with the reason.
