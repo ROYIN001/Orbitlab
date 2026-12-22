@@ -2507,7 +2507,8 @@ equinox of date (`sunSyncByDrift`, src/astro/tools/drift.ts). The rate is J2's t
 (Brouwer 1959) and the other even zonals' to degree 20, with EGM2008's constants, and the general
 precession is added to it. Launch and the Orbit section take the inclination from this one
 function. It is 97.811° at 600 km. Until OE-9 step 2 the rate was J2's to the first order, which
-gave 0.023° to 0.024° less at 400 to 1 000 km.
+gave 0.023° to 0.024° less from 400 to 2 000 km, 0.025° less at 200 km, and more above some 4 200 km (0.05° at
+5 000 km). The highest orbit with an answer is 5 982 km, where it was 5 974 km.
 
 ## 8. Failures and debris
 

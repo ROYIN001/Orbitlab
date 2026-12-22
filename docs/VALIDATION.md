@@ -1516,7 +1516,7 @@ closed forms and to the published figures of real orbits, in `tests/kepler.test.
   by kilometres unless the satellite is steered.
 - The local time of the ascending node is taken against the mean Sun (the Astronomical
   Almanac's 280.460° + 0.9856474°/day), which is how a mission's LTAN is specified. The launch
-  planner's `raanFromLtan` (src/physics/mission.ts) aims at the true Sun instead. Over a year
+  planner's `raanForLtan` (src/astro/base/ltan.ts) aims at the true Sun instead. Over a year
   the two differ by the equation of time, never more than 17 minutes
   (`tests/orbit-playground.test.ts`). The built-in flights were left as they are.
 - The Watch tour's plain-language claims are each checked against the orbit the step shows, in
@@ -1561,7 +1561,9 @@ and both to worked examples. The default uses instantaneous burns.
   so the elements do not give the state back. The playground's `orbitFromState` puts the
   body's longitude less that ν into ω instead, which the GTO→GEO plan needs after its plane
   change. Until OE-9 step 2 it read the perigee's longitude by itself, and the body came out up to 128 m
-  from its place on a nearly circular orbit of geostationary size.
+  from its place on a nearly circular orbit of geostationary size. **Still open:** on an orbit that is not
+  equatorial, with an eccentricity just above 1e-10, the perigee and the anomaly are two arccosines, and the
+  body can come out some 100 m from its place.
 - A rendezvous defaults to the chaser's plane. Engineer can change the
   target's inclination and node. With J2 on, OE-4 uses the playground's
   secular rates for the search, correction and replay. The three
@@ -4500,6 +4502,8 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   | NAPA-2 on Electron from Mahia | T+3 321 s | 519.4 × 537.0 km, 97.516° | 520 × 540 km, 97.516° |
   | THEOS-2 class on Vega-C from Kourou | T+3 189 s | 620.6 × 623.1 km, 97.870° | 621 km, 97.871° |
 
+  (Both designs' inclinations are 0.023° to 0.024° higher since OE-9 step 2: 97.540° and 97.894°.)
+
   Each flight ends at the separation, and the orbit is the last frame's, measured again for this
   section at 120a4f0 (the integration's report had given the perigees as 519.9 and 620.9 km); the
   inclinations are 0.00045° and 0.00021° below the designs' (97.51559° against 97.51604°, 97.87032°
@@ -4605,7 +4609,8 @@ it now asks for half of that (a premise, changed after the run).
 **The inverses** (`tests/d07-inverses.test.ts`): the GSD, aperture, link margin, EIRP and power,
 the rate at the margin, the array and the battery go through D06 and O04 and back within 1e-9.
 TU Delft p. 200's data volume is exact: 8 Mbit/s for 120 minutes is 57.6 Gbit (7.2 GB), which
-needs 96 Mbit/s over a 10-minute pass. THEOS-2's 385/26 orbit comes out 621.071 km at 97.871°,
+needs 96 Mbit/s over a 10-minute pass. THEOS-2's 385/26 orbit comes out 621.081 km at 97.894°
+(621.071 km at 97.871° until OE-9 step 2),
 against eoPortal's 621 km (±1 km) and the catalogue's 97.91° (±0.1°), the bounds O04's test holds
 them to (§5), and the example camera's 13 µm pitch wants f = 16.148 m against its 16.1 m (±0.08 m:
 0.05 m for the one printed decimal, 0.026 m for the 1 km). Its worst β, 20.28° on 2027-06-03, gives
@@ -4626,7 +4631,7 @@ template's transmitter now.
 sun-synchronous with the descending node at 10:15, a ten-year life, ECSS moderate, 100 Gbit a day,
 a 30° tilt, from 2026-09-30):
 
-- the orbit and camera: 621.071 km and 97.871°, f = 16.148 m, an aperture of 0.833 m (at the
+- the orbit and camera: 621.081 km and 97.894° (621.071 km and 97.871° until OE-9 step 2), f = 16.148 m, an aperture of 0.833 m (at the
   550 nm wavelength, an estimate), a 10.30 km swath;
 - revisit: the longest gap 5.00 days, 7 looks in the cycle; contact 19.1 minutes a day;
 - the lifetime searches: the lowest altitude that lasts 10 years lies in 576.3–585.7 km, and 35 years
@@ -4636,6 +4641,9 @@ a 30° tilt, from 2026-09-30):
   the design's orbit, a 3 dB link carrying the day's data (1e-9), power and battery as the bench
   sizes them; the bench's own P07 run brings it down after 19.44 years, so it lasts its life and
   meets the 25-year rule with its engine; its Δv margin is +34.1 m/s (182.1 of 216.2 m/s);
+- run again with OE-9 step 2 (2026-12-22), where the air model of the lifetime had also changed since
+  the figures above: 20.93 years, 566.8–576.3 km for 10 years and 662.0–670.7 km for 35,
+  a Δv margin of +35.5 m/s;
 - the row beside the bench: every figure both give equal to 1e-9 but four, each with its reason:
   the eclipse (2 070.6 s closed form against 2 073.2 s sampled), the array (2.481 against
   2.950 m²) and the battery (533 against 853 Wh), because the bench sizes them with every load on

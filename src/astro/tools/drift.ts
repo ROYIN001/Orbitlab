@@ -15,8 +15,9 @@
  *   (GM/a) C(n,0) (R/a)^n Pn(0) Pn(t) eta^-(2n-1) Sn(e), with Sn the sum over k from 0 to (n - 1)/2 of
  *   binomial(n - 1, 2k) binomial(2k, k) (e/2)^2k; Lagrange's equations on it give the three rates.
  * - Nothing is divided by e or by sin i: circular, elliptic, equatorial and retrograde orbits are ordinary points.
- * - Where the parabola's parameter a eta^2 lies inside the Earth the series means nothing. There R/(a eta^2) stops at
- *   1 in the second order and in the zonals, so that the rates stay finite and do not jump where the orbit crosses in.
+ * - Where the perigee a (1 - e) lies inside the Earth the series means nothing. There R/(a eta^2) stops at 1/(1 + e),
+ *   its value for a perigee at the surface, in the second order and in the zonals, so that the rates stay of the size
+ *   of J2's own and do not jump where the orbit crosses in: a rendezvous tries such arcs on its way to one that flies.
  * - What it leaves out: the odd zonals, which average to nothing over the perigee's turn, and with them the frozen
  *   orbit and every long-period term; the tesserals; the Sun, the Moon and drag; and the second order of the
  *   conversion between mean and osculating elements, which is what is left of the miss of a repeating track flown in
@@ -68,7 +69,7 @@ export function driftRates(a: number, e: number, i: number): DriftRates {
   if (!(a > 0 && a < Infinity && e >= 0 && e < 1 && i >= 0 && i <= PI)) return { node: NaN, perigee: NaN, anomaly: NaN };
   const t = Math.cos(i), t2 = t * t, t4 = t2 * t2;
   const e2 = e * e, eta2 = 1 - e2, eta = Math.sqrt(eta2);
-  const y = RF / (a * eta2), x = y < 1 ? y : 1, x2 = x * x;
+  const y = RF / (a * eta2), most = 1 / (1 + e), x = y < most ? y : most, x2 = x * x; // most is y of a perigee at the surface
 
   // J2, first order
   const k = 0.75 * J2 * y * y;

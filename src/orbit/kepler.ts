@@ -73,6 +73,11 @@ export function orbitFromState(r: Vec3, v: Vec3, jd: number): Orbit {
       raan = 0; argp = 0;
       el.nu = wrap2pi(-longitude);
     }
+  } else {
+    // Near the x axis the arccosine of `elementsFromState` holds the node to 1.5e-8 rad only, up to 0.1 m of a low
+    // orbit: more than a rendezvous may miss by. Below 1e-12 rad, 0.04 mm of the largest orbit here, its 0 is kept.
+    const across = Math.abs(h.x) / Math.hypot(h.x, h.y);
+    if (across > 1e-12 && across < 1e-4) raan = wrap2pi(Math.atan2(h.x, -h.y));
   }
   if (el.e !== 1 && Math.abs(el.e - 1) < 1e-4) {
     const hyperbolic = el.e > 1, delta = Math.abs(el.e - 1);

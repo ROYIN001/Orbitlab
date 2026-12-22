@@ -442,8 +442,11 @@ export function launchDescendingFor(site: SiteExtra, inc: number): boolean {
 
 export function resolveInclination(orbit: OrbitSpec, site: SiteExtra): number {
   const a = R_EARTH + (orbit.perigee + orbit.apogee) / 2;
-  // 180° where no inclination turns the node as fast as the Sun: the nearest there is
-  if (orbit.inclination === 'sso') return sunSyncByDrift(a, Math.abs(orbit.apogee - orbit.perigee) / (2 * a)) ?? Math.PI;
+  if (orbit.inclination === 'sso') {
+    const e = Math.abs(orbit.apogee - orbit.perigee) / (2 * a);
+    // 180° where no inclination turns the node as fast as the Sun: the nearest there is. No height is no answer.
+    return sunSyncByDrift(a, e) ?? (Number.isFinite(e) ? Math.PI : NaN);
+  }
   if (orbit.inclination === 'site') return minInclinationFor(site);
   return orbit.inclination * DEG;
 }

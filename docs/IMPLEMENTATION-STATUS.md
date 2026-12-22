@@ -47,7 +47,7 @@ the section (Launch, Orbit, Build, Structure) and the level (Watch, Explore, Eng
 at `#/<section>/<level>`; the old `#/watch`, `#/explore` and `#/engineer` open Launch and are
 rewritten. **Orbit** opens on its playground (O01): an orbit by its elements, in 3-D about the
 turning Earth, as its ground track, and Newton's cannon, with Kepler's three laws in numbers, the
-secular J2 drift, a repeat-ground-track design tool at the Engineer level and a narrated
+secular drift (J2 and the higher zonals), a repeat-ground-track design tool at the Engineer level and a narrated
 seven-step tour at Watch. Its maneuver planner (O02) makes Hohmann and bi-elliptic transfers,
 plane changes, GTO→GEO in one or several apogee burns, phasing, deorbit burns, Edelbaum's
 low-thrust spiral and the user's own burns. At the Engineer level it adds a Lambert rendezvous
