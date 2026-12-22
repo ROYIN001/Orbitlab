@@ -62,11 +62,17 @@ export function orbitFromState(r: Vec3, v: Vec3, jd: number): Orbit {
   let { raan, argp } = el;
   const h = cross(r, v);
   const hm = Math.hypot(h.x, h.y, h.z);
-  if (Math.hypot(h.x, h.y) <= 1e-10 * hm && el.e > 1e-10) {
+  if (Math.hypot(h.x, h.y) <= 1e-10 * hm) {
     // the body's longitude, measured the way the orbit turns (clockwise for a retrograde one)
     const longitude = Math.atan2(r.y, r.x);
-    raan = 0;
-    argp = wrap2pi((h.z >= 0 ? longitude : -longitude) - el.nu);
+    if (el.e > 1e-10) {
+      raan = 0;
+      argp = wrap2pi((h.z >= 0 ? longitude : -longitude) - el.nu);
+    } else if (h.z < 0) {
+      // `elementsFromState` measures a circle's ν eastward whichever way the body goes
+      raan = 0; argp = 0;
+      el.nu = wrap2pi(-longitude);
+    }
   }
   if (el.e !== 1 && Math.abs(el.e - 1) < 1e-4) {
     const hyperbolic = el.e > 1, delta = Math.abs(el.e - 1);
