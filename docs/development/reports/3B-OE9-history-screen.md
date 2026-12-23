@@ -13,7 +13,7 @@ The English text below says everything this summary says.
 
 ## Authorization
 
-The owner answered "ตามแนะนำ เอาให้งานออกมามีคุณภาพและประสิทธิภาพสูงสุดครับ" on 2026-12-22 to the advice that an object's own drag go into the lifetime tool first ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-22"). The screen and its words, with the choice to leave the re-entry panel's figures alone, are before the owner on a card since 2026-12-23. The answer is recorded here before the merge.
+The owner answered "ตามแนะนำ เอาให้งานออกมามีคุณภาพและประสิทธิภาพสูงสุดครับ" on 2026-12-22 to the advice that an object's own drag go into the lifetime tool first ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-22"). The screen and its words, with the choice to leave the re-entry panel's figures alone, went to the owner on a card on 2026-12-23. The answer, 16:51Z that day, is "ใช้ และคงวิธีเดิมไว้": the screen is used as it is, and the re-entry panel keeps its method ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-23").
 
 ## What was built
 
