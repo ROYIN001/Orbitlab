@@ -11,6 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
+import { TWO_BURN_INSERTION } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -36,6 +37,8 @@ const FINE_CYCLE_S = 1;
 const DIRECT_CEILING = 2000e3;
 /** The farthest an apsis of a direct insertion may end from the orbit it was aimed at, m. */
 const DIRECT_TOLERANCE = 60e3;
+/** The same for the six-DOF flight of a pitch-over the point mass has found: its nose follows late, and the burns after pay for it. */
+const DIRECT_TOLERANCE_RIGID = 150e3;
 /** Candidates flown to the mission's end, the most mass first. */
 const FINALISTS = 4;
 /** The load relief holds the dynamic pressure at the placard, a little over it: such a flight keeps to it. */
@@ -117,15 +120,16 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   const owed = target && orbit ? owedTo(el, target) : 0;
   const base = { perigee: el.periapsisAlt, apogee: el.apoapsisAlt, maxQ: sim.state.maxQ.value, mass: mass * Math.exp(-owed / (G0 * isp)) };
   const off = target !== undefined && cfg.guidance.design?.direct
-    && Math.max(Math.abs(el.periapsisAlt - sim.plan.insertionAltitude), Math.abs(el.apoapsisAlt - sim.plan.insertionApoapsis)) > DIRECT_TOLERANCE;
+    && Math.max(Math.abs(el.periapsisAlt - sim.plan.insertionAltitude), Math.abs(el.apoapsisAlt - sim.plan.insertionApoapsis)) > (cfg.dynamics?.model === 'sixDof' ? DIRECT_TOLERANCE_RIGID : DIRECT_TOLERANCE);
   const reason = sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit'
     : off ? 'offTarget' : base.maxQ > sim.vehicleSpec.maxQ * Q_MARGIN ? 'maxQ' : 'ok';
   return { ...base, reason };
 }
 
 /**
- * Design `cfg`'s ascent. The insertion is the target's own perigee when some pitch-over reaches it and the mission then
- * ends on its target, else the plan's own low one; among those, the most mass left wins. Where no finalist ends on the
+ * Design `cfg`'s ascent. The insertion is the target's own perigee, or the plan's low one for the vehicles in
+ * `TWO_BURN_INSERTION`, when some pitch-over reaches it and the mission then ends on its target, else the other of the
+ * two; among those, the most mass left wins. Where no finalist ends on the
  * target, the best is kept with `onTarget` false: a caller compares it with the vehicle's own guidance. `cfg.guidance` is not read: a
  * design starts from the vehicle's own.
  */
@@ -210,15 +214,15 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     }
     return ranked[0] ?? null;
   };
+  // First the way its operator goes, then the other where that one does not end on the target. An ellipse takes one burn on any of them.
+  const straight = target.perigee <= DIRECT_CEILING, circle = target.apogee - target.perigee <= DIRECT_TOLERANCE;
+  const ways = straight && circle && vehicleDataId(vehicle) in TWO_BURN_INSERTION ? [false, true] : straight ? [true, false] : [false];
   let best: DesignCandidate | null = null;
-  if (target.perigee <= DIRECT_CEILING) {
-    for (const c of coasts) search(true, c);
-    best = choose(true);
-  }
-  if (!best || (reachable && !best.onTarget)) {
-    search(false);
-    const low = choose(false);
-    if (!best || low?.onTarget) best = low;
+  for (const direct of ways) {
+    if (best && (!reachable || best.onTarget)) break;
+    for (const c of direct ? coasts : [undefined]) search(direct, c);
+    const found = choose(direct);
+    if (!best || found?.onTarget) best = found;
   }
   // The six-DOF vehicle turns with its own inertia, so a pitch-over the point mass likes may need a little more or less.
   if (best && flown.model === 'sixDof') {

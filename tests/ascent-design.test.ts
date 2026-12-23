@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MissionConfig, OrbitSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { vehicleGuidanceFigureValid } from '../src/config/validation';
+import { TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
@@ -170,6 +171,17 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const hop = designAscent(mission('falcon9', 'cape', { perigee: -100e3, apogee: 200e3, inclination: 28.6, suborbital: true }, 5000));
     expect(hop).toMatchObject({ config: null, reason: 'suborbital' });
   });
+
+  it('gives two burns to the vehicles whose operators do, and one to the others', () => {
+    expect(Object.keys(TWO_BURN_INSERTION).every((id) => vehicleById(id) !== undefined)).toBe(true);
+    // a light satellite the vehicle could take straight to 500 km as well
+    const circle = { perigee: 500e3, apogee: 500e3, inclination: 51.6 } as const;
+    const falcon = designAscent(mission('falcon9', 'cape', circle, 4000));
+    expect(falcon.best).toMatchObject({ direct: false, onTarget: true });
+    expect(falcon.candidates.every((c) => !c.direct)).toBe(true);
+    expect(falcon.best!.perigee).toBeLessThan(260e3);
+    expect(Math.abs(falcon.best!.apogee - 500e3)).toBeLessThan(20e3);
+  }, 120_000);
 
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {
     const cfg = mission('h2a202', 'tanegashima', sso, 3500);
