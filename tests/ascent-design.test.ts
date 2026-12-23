@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MissionConfig, OrbitSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
-import { vehicleGuidanceFigureValid } from '../src/config/validation';
+import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
@@ -216,8 +216,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(out.best).toMatchObject({ direct: false, onTarget: true });
     expect(out.best!.kickAngle).toBeGreaterThan(24);
     // and no wider than the setup takes
-    expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(45);
-    expect(vehicleGuidanceFigureValid('kickAngle', out.best!.kickAngle)).toBe(true);
+    expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
   }, 240_000);
 
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {

@@ -42,8 +42,10 @@ import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physic
 import {
   planMission, launchWindows, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
-import { probeInsertion, type InsertionProbe } from '../physics/autotune';
-import { runTuneJob } from '../physics/tune-job';
+import { flyToTarget, probeInsertion, type InsertionProbe } from '../physics/autotune';
+import { clearGuidance, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
+import { runDesignJob, runTuneJob } from '../physics/tune-job';
+import { workspaceStorage } from '../workspace/storage';
 import { DEG, G0, RAD } from '../physics/constants';
 import { t, getLang } from '../i18n';
 import { localized, satelliteName, siteName, stageName, vehicleManufacturer, vehicleNotes, zoneName } from './names';
@@ -193,6 +195,14 @@ export function payloadStep(spec: VehicleSpec): number {
 /** Explore's title over the verdict, by its level. */
 const VERDICT_LIGHT: Record<Feasibility['level'], string> = { ok: 'setup.light.ok', warn: 'setup.light.warn', fail: 'setup.light.fail' };
 
+/** A phone, upright or on its side, and no tablet: the search there runs only when asked. */
+const phone = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches;
+/** The Engineer's switch: whether Launch searches for the ascent first. On unless turned off. */
+const DESIGN_FIRST_KEY = 'orbitlab-design-first';
+function designsFirst(): boolean {
+  try { return workspaceStorage().getItem(DESIGN_FIRST_KEY) !== 'off'; } catch { return true; }
+}
+
 export class SetupPanel {
   readonly root: HTMLElement;
   private cb: SetupCallbacks;
@@ -203,6 +213,17 @@ export class SetupPanel {
   private tuneMessage = '';
   /** the "Share & save" row (roadmap U01) */
   readonly share = new MissionShare(this);
+  /** the ascent being searched for (S20-LV): the flights flown so far, and whether it launches once found */
+  private designing: { flights: number; launch: boolean } | null = null;
+  /** what the last search or the check before launch came to, in words */
+  private designMessage = '';
+  /** the standard ascent was flown before launch and missed: the launch waits for a word */
+  private standardMisses = false;
+  /** ascents found this session by what they were found for; null where none was */
+  private readonly designs = new Map<string, DesignSettings | null>();
+  /** the mission that flies as it is: opened from a link or a file, or launched past the search */
+  private flownAsIs = '';
+  private designEl: HTMLElement | null = null;
   /** the mission the current auto-tune result was measured for */
   private tunedFor = '';
   /** the vehicle forced a different site than the one that was selected */
@@ -492,6 +513,8 @@ export class SetupPanel {
   applyExternalEdit(opts?: { siteReassigned?: boolean }): Feasibility {
     this.cancelTune();
     this.fixMessage = '';
+    this.designMessage = '';
+    this.standardMisses = false;
     this.fieldDrafts.clear();
     this.inputIssues.clear();
     this.siteReassigned = !!opts?.siteReassigned;
@@ -505,8 +528,9 @@ export class SetupPanel {
   /**
    * Replace the whole mission with a prepared one (a quick start, a launch
    * picked in the viewer) and preview it. Settings only: nothing launches.
+   * `asIs`: a flight that was flown, on the guidance it is shown with.
    */
-  loadMission(mission: ConfigInput & { orbitId: string }): void {
+  loadMission(mission: ConfigInput & { orbitId: string }, asIs = false): void {
     this.cancelTune();
     Object.assign(this.state, mission);
     // a mission without a plan must not inherit the last one's
@@ -520,6 +544,7 @@ export class SetupPanel {
     this.state.satelliteSpec = mission.satelliteSpec ? structuredClone(mission.satelliteSpec) : undefined;
     this.state.dynamics = defaultDynamics(missionVehicle(this.state));
     this.tuneMessage = '';
+    this.flownAsIs = asIs ? this.missionSignature() : '';
     this.applyExternalEdit();
     this.cb.onChange?.(this.getConfig(), 'replace');
   }
@@ -538,7 +563,7 @@ export class SetupPanel {
    * `loadMission`, which gives a prepared mission the vehicle's defaults.
    * The caller has validated it (`parseMissionDocument`).
    */
-  restoreMission(mission: MissionState): void {
+  restoreMission(mission: MissionState, asSaved = true): void {
     this.cancelTune();
     Object.assign(this.state, copyMission(mission));
     if (!mission.recoveryPlan) this.state.recoveryPlan = undefined;
@@ -550,6 +575,8 @@ export class SetupPanel {
     if (!mission.padId) this.state.padId = undefined;
     if (!mission.rendezvous) this.state.rendezvous = undefined;
     this.tuneMessage = '';
+    // a mission somebody saved flies as they saved it; the user's own, brought back, is searched for as any other
+    this.flownAsIs = asSaved ? this.missionSignature() : '';
     this.applyExternalEdit();
     this.cb.onChange?.(this.getConfig(), 'replace');
   }
@@ -705,7 +732,7 @@ export class SetupPanel {
       button.append(this.el('strong', undefined, t(m.titleKey)), this.el('span', undefined, `${spec.name} · ${historicalDate(m.launchTime!)}`));
       button.addEventListener('click', () => {
         if (this.running) return;
-        this.loadMission(watchMissionSettings(m.id));
+        this.loadMission(watchMissionSettings(m.id), true);
       });
       section.append(button);
     }
@@ -724,12 +751,15 @@ export class SetupPanel {
   private changed(): void {
     this.cancelTune();
     this.fixMessage = '';
+    this.designMessage = '';
+    this.standardMisses = false;
     // An auto-tune result belongs to the mission it was measured on.
     const sig = this.missionSignature();
     if (sig !== this.tunedFor) {
       this.tunedFor = sig;
       if (Object.keys(this.state.guidanceOverrides).length > 0) {
-        this.state.guidanceOverrides = {};
+        clearGuidance(this.state);
+        this.tunedFor = this.missionSignature();
         this.tuneMessage = t('setup.autotuneCleared');
         const msg = this.root.querySelector('#tune-msg');
         if (msg) msg.textContent = this.tuneMessage;
@@ -1044,9 +1074,12 @@ export class SetupPanel {
     launch.appendChild(this.el('span', 'launch-label', t(this.running ? 'setup.relaunch' : 'setup.launchMission')));
     launch.appendChild(this.el('span', 'key-hint', 'SPACE'));
     launch.disabled = this.tuning;
-    launch.addEventListener('click', () => { if (this.isValid()) this.cb.onLaunch(this.getConfig()); });
+    launch.addEventListener('click', () => this.pressLaunch());
     this.launchBtn = launch;
-    area.appendChild(launch);
+    const design = this.el('div', 'design-box');
+    design.setAttribute('aria-live', 'polite');
+    this.designEl = design;
+    area.append(design, launch);
     const reset = this.el('button', 'ghost-button', t('setup.reset'));
     reset.type = 'button';
     reset.addEventListener('click', () => { this.step = 1; this.backToSetup(); });
@@ -1179,6 +1212,7 @@ export class SetupPanel {
     box.replaceChildren();
     const s = this.state;
     const message = (text: string, cls = 'field-note'): void => { if (text) box.append(this.el('p', cls, text)); };
+    if (this.designing) return;
     if (this.tuning) {
       message(this.tuneMessage, 'progress tune-progress');
       const cancel = this.el('button', 'btn', t('setup.tune.cancel'));
@@ -1235,7 +1269,7 @@ export class SetupPanel {
       });
     }
     // Only a flown shortfall: the auto-tuner buys Δv margin, which no static note measures.
-    if (v.cause === 'noInsertion') fix(t('setup.fix.tune'), () => void this.autotune());
+    if (v.cause === 'noInsertion' && !this.canDesign()) fix(t('setup.fix.tune'), () => void this.autotune());
     message(this.fixMessage);
     if (!this.fixMessage) message(this.tuneMessage, 'progress tune-progress');
   }
@@ -1424,6 +1458,19 @@ export class SetupPanel {
     });
     tools.appendChild(tuneBtn);
     tools.appendChild(this.el('p', 'field-note', t('setup.autotuneScope')));
+    if (g.design) tools.appendChild(this.el('p', 'field-note', t('setup.design.note')));
+    if (!learning && !phone() && DESIGNED_VEHICLES.includes(this.state.vehicleId)) {
+      const lab = this.el('label', 'checkbox'), box = this.el('input');
+      box.type = 'checkbox';
+      box.checked = designsFirst();
+      box.dataset.action = 'design-first';
+      box.addEventListener('change', () => {
+        try { workspaceStorage().setItem(DESIGN_FIRST_KEY, box.checked ? 'on' : 'off'); } catch { /* the preference is optional */ }
+        this.updateVerdict();
+      });
+      lab.append(box, this.el('span', undefined, t('setup.design.first')));
+      tools.appendChild(lab);
+    }
     const tuneMsg = this.el('div', 'progress', this.tuneMessage);
     tuneMsg.id = 'tune-msg';
     tools.appendChild(tuneMsg);
@@ -1449,11 +1496,14 @@ export class SetupPanel {
     };
     line(t('setup.dynamics.title'), t(s.dynamics?.model === 'sixDof' ? 'setup.dynamics.sixDof' : 'setup.dynamics.pointMass'), 'model');
     for (const row of autoGuidanceRows(this.guidance, s.guidanceOverrides)) {
-      line(t(`setup.${row.key}`), `${row.adjusted ? '✎ ' : ''}${num(row.value, decimals(row.value))}`, row.adjusted ? 'adjusted' : undefined);
+      const byHand = row.adjusted && s.guidanceOverrides.design === undefined;
+      line(t(`setup.${row.key}`), `${byHand ? '✎ ' : ''}${num(row.value, decimals(row.value))}`, byHand ? 'adjusted' : undefined);
     }
     gd.append(box);
-    if (Object.keys(s.guidanceOverrides).length > 0) gd.append(this.el('p', 'field-note warn', t('setup.auto.adjusted')));
-    const engineer = engineerSettings(s.dynamics);
+    const designed = s.guidanceOverrides.design !== undefined;
+    if (designed) gd.append(this.el('p', 'field-note', t('setup.design.note')));
+    else if (Object.keys(s.guidanceOverrides).length > 0) gd.append(this.el('p', 'field-note warn', t('setup.auto.adjusted')));
+    const engineer = engineerSettings(s.dynamics).filter((key) => !designed || key !== 'explicitGuidance');
     if (engineer.length > 0) {
       gd.append(this.el('p', 'field-note warn', t('setup.auto.engineer', { list: engineer.map((key) => t(ENGINEER_SETTING_TITLE[key])).join(' · ') })));
     }
@@ -1466,7 +1516,7 @@ export class SetupPanel {
         if (this.running) return;
         this.cancelTune();
         this.clearFieldDrafts(...Object.values(GUIDANCE_FIELDS).map((f) => `setup.${f.key}`));
-        s.guidanceOverrides = {};
+        clearGuidance(s);
         if (s.dynamics) s.dynamics = withoutEngineerSettings(s.dynamics);
         this.tuneMessage = '';
         this.tunedFor = this.missionSignature();
@@ -2410,6 +2460,131 @@ export class SetupPanel {
     const title = note.querySelector('.status-title');
     if (title) title.textContent = t(VERDICT_LIGHT[v.level]);
     this.updateFixes(v);
+    this.updateDesign(v);
+  }
+
+  // ─── the ascent designed for the mission (S20-LV) ─────────────────────────
+
+  /** Whether the mission may be given a designed ascent and has none. A lesson sets its own flight. */
+  private canDesign(): boolean {
+    return designable(this.state) && !document.body.dataset.lesson;
+  }
+
+  /** Whether Launch searches first: on a computer or a tablet. A phone searches when asked (Royin, 2026-12-23). */
+  private searchesFirst(): boolean {
+    return this.canDesign() && !phone() && designsFirst() && this.flownAsIs !== this.missionSignature();
+  }
+
+  /** What a design depends on: not the faults, dispersion or navigation errors, for it is the nominal flight's. */
+  private designKey(): string {
+    const { failure: _, dynamics, guidanceOverrides: __, ...rest } = this.state;
+    return JSON.stringify([rest, dynamics?.model, dynamics?.wind, dynamics?.flex, dynamics?.control]);
+  }
+
+  /** The Launch button, and Space: the search first where there is one to make. */
+  pressLaunch(): void {
+    if (!this.isValid() || this.designing) return;
+    if (!this.running && this.searchesFirst()) { void this.design(true); return; }
+    if (!this.running && this.canDesign() && !this.standardMisses && this.flownAsIs !== this.missionSignature() && this.missesOnStandard()) {
+      this.standardMisses = true;
+      this.updateVerdict();
+      return;
+    }
+    this.cb.onLaunch(this.getConfig());
+  }
+
+  /** Whether a press of Launch goes to the panel first (main.ts's Space and play button). */
+  holdsLaunch(): boolean {
+    return !this.running && this.isValid() && this.canDesign() && this.flownAsIs !== this.missionSignature();
+  }
+
+  /** The standard ascent flown to the mission's end in the point mass, a second or so: whether it ends off its target. */
+  private missesOnStandard(): boolean {
+    const cfg = this.getConfig();
+    const nominal: MissionConfig = { ...cfg, failure: { ...cfg.failure, mode: 'none' }, dynamics: { model: 'pointMass', wind: 'calm', seed: cfg.dynamics?.seed ?? 0 } };
+    try {
+      const end = flyToTarget(nominal, this.guidance);
+      return !end.onTarget && !(end.misses.length > 0 && end.misses.every((m) => m.param === 'raan'));
+    } catch { return false; }
+  }
+
+  /** Search for the mission's ascent in the worker; launch with it, or with the standard one where none is found. */
+  private async design(launch: boolean): Promise<void> {
+    if (this.tuning || !this.isValid() || !this.canDesign()) return;
+    const key = this.designKey(), signature = this.missionSignature();
+    const settle = (found: DesignSettings | null | undefined): void => {
+      if (found) {
+        this.state.guidanceOverrides = structuredClone(found.guidance);
+        this.state.dynamics = { ...(this.state.dynamics ?? defaultDynamics(missionVehicle(this.state))), explicitGuidance: { ...found.explicitGuidance } };
+        this.tunedFor = this.missionSignature();
+      } else this.flownAsIs = signature;
+      this.designMessage = t(found ? 'setup.design.found' : found === null ? 'setup.design.none' : 'setup.design.error');
+      this.standardMisses = false;
+      this.render();
+      if (launch) this.cb.onLaunch(this.getConfig());
+      else this.cb.onChange?.(this.getConfig(), 'edit');
+    };
+    const known = this.designs.get(key);
+    if (known !== undefined) { settle(known); return; }
+    const controller = new AbortController();
+    this.tuneController = controller;
+    this.tuning = true;
+    this.designing = { flights: 0, launch };
+    this.designMessage = '';
+    this.render();
+    let found: DesignSettings | null | undefined;
+    try {
+      found = await runDesignJob(this.getConfig(), controller.signal, (flights) => {
+        if (this.tuneController !== controller || !this.designing) return;
+        this.designing.flights = flights;
+        const line = this.designEl?.querySelector('.design-progress');
+        if (line) line.textContent = t('setup.design.searching', { n: flights });
+      });
+      this.designs.set(key, found);
+    } catch { /* cancelled, or the search failed: `found` stays undefined */ }
+    if (this.tuneController !== controller) return;
+    this.tuneController = null;
+    this.tuning = false;
+    this.designing = null;
+    if (this.running || !this.isValid() || this.missionSignature() !== signature) { this.render(); return; }
+    settle(found);
+  }
+
+  /** The search's own lines above Launch: how far it is, what it came to, or the button that starts it. */
+  private updateDesign(v: Feasibility): void {
+    const box = this.designEl;
+    if (!box) return;
+    box.replaceChildren();
+    if (this.running && !this.designing) return;
+    const button = (label: string, cls: string, press: () => void): HTMLButtonElement => {
+      const b = this.el('button', cls, label);
+      b.type = 'button';
+      b.addEventListener('click', press);
+      return b;
+    };
+    if (this.designing) {
+      const { flights, launch } = this.designing, actions = this.el('div', 'design-actions');
+      const bar = this.el('div', 'design-bar');
+      bar.append(this.el('span'));
+      if (launch) actions.append(button(t('setup.design.skip'), 'btn', () => {
+        this.flownAsIs = this.missionSignature();
+        this.cancelTune();
+        this.render();
+        this.cb.onLaunch(this.getConfig());
+      }));
+      actions.append(button(t('setup.design.cancel'), 'btn', () => { this.cancelTune(); this.render(); }));
+      box.append(this.el('p', 'design-progress', t('setup.design.searching', { n: flights })), bar, this.el('p', 'field-note', t('setup.design.wait')), actions);
+      return;
+    }
+    if (this.designMessage) box.append(this.el('p', 'field-note', this.designMessage));
+    if (!this.canDesign() || this.tuning) return;
+    const misses = this.standardMisses || v.cause === 'noInsertion';
+    if (this.searchesFirst()) {
+      if (misses) box.append(this.el('p', 'field-note', t('setup.design.will')));
+      return;
+    }
+    if (misses) box.append(this.el('p', 'field-note warn', t(this.standardMisses ? 'setup.design.pressAgain' : 'setup.design.misses')));
+    box.append(button(t('setup.design.find'), 'btn design-find', () => void this.design(false)));
   }
 
   private cancelTune(): void {
@@ -2417,6 +2592,12 @@ export class SetupPanel {
     this.tuneController.abort();
     this.tuneController = null;
     this.tuning = false;
+    if (this.designing) {
+      this.designing = null;
+      this.designEl?.replaceChildren();
+      if (this.launchBtn) this.launchBtn.disabled = !this.isValid();
+      return;
+    }
     this.tuneMessage = t('setup.tune.cancelled');
     // Draft edits cancel before blur. Refresh only these nodes so focus and
     // the unfinished input are retained, while the cancelled worker's last

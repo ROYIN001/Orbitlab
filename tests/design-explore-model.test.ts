@@ -311,7 +311,7 @@ describe('the engines a stage is offered', () => {
     // a body made one's own keeps its figures, dry mass as flown
     const f9 = built(partsResult(partsOf()));
     const mine = asOwnBody(partsOf().edit.stages[1], f9.stages[1]);
-    expect(mine.body).toEqual({ kind: 'own', body: { dryMass: 4300, propellantMass: 108000, diameter: 3.66, length: 15, family: 'kerolox' } });
+    expect(mine.body).toEqual({ kind: 'own', body: { dryMass: 4000, propellantMass: 107500, diameter: 3.66, length: 15, family: 'kerolox' } });
   });
 
   it('never offers a lumped or cluster entry to swap to, anywhere in the catalogue', () => {

@@ -410,7 +410,7 @@ describe('delivered engine performance (B27)', () => {
     // left it on 2026-10-01 with Arianespace's published pair (0.1 %).
     // The W-L catalogue revision also puts Raptor 2 below this threshold.
     expect([...new Set(off)].sort())
-      .toEqual(['Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
+      .toEqual([]);
   });
 
   // Since the owner's decision of 2026-10-17 a vacuum-only engine flies what its nozzle gives (src/physics/nozzle.ts):

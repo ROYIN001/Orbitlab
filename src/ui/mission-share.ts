@@ -12,7 +12,8 @@ import { downloadBlob } from './download';
 
 export interface MissionShareHost {
   missionState(): MissionState;
-  restoreMission(state: MissionState): void;
+  /** `asSaved`: it flies the guidance it was saved with, and Launch searches for no other */
+  restoreMission(state: MissionState, asSaved?: boolean): void;
   isRunning(): boolean;
 }
 
@@ -69,7 +70,7 @@ export class MissionShare {
   /** Load a document (from a link, a file or the page's copy) and say what could not be used. */
   apply(raw: unknown, source: MissionSource): ParsedMission {
     const parsed = parseMissionDocument(raw, this.host.missionState());
-    if (parsed.usable) this.host.restoreMission(parsed.state);
+    if (parsed.usable) this.host.restoreMission(parsed.state, source === 'link' || source === 'file');
     this.setNotice(missionNotice(parsed, source));
     return parsed;
   }

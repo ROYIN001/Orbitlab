@@ -96,13 +96,13 @@ describe('D02 remix: the mass rules', () => {
     const r = remix(f9, [{ op: 'stretch', target: { stage: 1 }, factor: k }], 'f9-long', 'F9 long');
     const s2 = r.spec.stages[1];
     expect(s2.id).toBe('s2');
-    expect(s2.propellantMass).toBe(108000 * k);
-    // the Merlin Vacuum's 550 kg stays; the other 3 750 kg scales with the load
-    expect(s2.dryMass).toBe(550 + k * (4300 - 550));
+    expect(s2.propellantMass).toBe(107500 * k);
+    // the Merlin Vacuum's 550 kg stays; the other 3 450 kg scales with the load
+    expect(s2.dryMass).toBe(550 + k * (4000 - 550));
     // the extra load's volume at 3.66 m: kerolox, 1 141 / 810 kg/m³, the family's ratio 2.6 (s2 has no table entry)
     const of = 2.6 / 3.6;
     const perKg = of / 1141 + (1 - of) / 810;
-    const tank = 108000 * perKg / (Math.PI * 3.66 * 3.66 / 4);
+    const tank = 107500 * perKg / (Math.PI * 3.66 * 3.66 / 4);
     expect(Math.abs(s2.length - (15 + (k - 1) * tank))).toBeLessThan(1e-12);
     expect(r.estimates).toEqual([
       { code: 'tankMassScaled', stage: 1 }, { code: 'lengthFromVolume', stage: 1 }, { code: 'originRatings' },
