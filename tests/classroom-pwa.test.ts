@@ -147,6 +147,29 @@ describe('classroom offline readiness', () => {
     expect(repaired.resources?.dates['data/space-weather.json']).toBe('2026-09-24');
   });
 
+  // CelesTrak can answer with an element set dated ahead of its answer: the page dates the catalogue at its fetch, and so does this list
+  it('dates a bundled dataset no later than its fetch', async () => {
+    const path = 'data/space-weather.json';
+    for (const [file, date] of [
+      [{ asOf: '2026-12-11T11:01:08.240Z', fetched: '2026-12-11T08:42:51.016Z' }, '2026-12-11T08:42:51.016Z'],
+      [{ asOf: '2026-12-11T06:00:00.000Z', fetched: '2026-12-11T08:42:51.016Z' }, '2026-12-11T06:00:00.000Z'],
+      [{ asOf: '2026-12-11T06:00:00.000Z' }, '2026-12-11T06:00:00.000Z'],
+      [{ asOf: '2026-12-11T06:00:00.000Z', fetched: 'not a date' }, '2026-12-11T06:00:00.000Z'],
+      [{ fetched: '2026-12-11T08:42:51.016Z' }, null],
+    ] as const) {
+      const f = fixture();
+      const body = JSON.stringify({ ...file, data: {} });
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+      const revision = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16);
+      const dated = precacheManifest(manifest.entries.map((entry) => (entry.url === path ? { url: path, revision } : entry)));
+      f.server.set(BASE + path, body);
+      await precache(f.scope, dated);
+      const checked = await offlineResources(f.scope, dated, SCRIPT);
+      expect(checked.complete).toBe(true);
+      expect(checked.dates[path], body).toBe(date);
+    }
+  });
+
   it('reports unavailable downloads, denied storage and quota failures without false readiness', async () => {
     const f = fixture();
     await precache(f.scope, manifest);

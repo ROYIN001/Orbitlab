@@ -118,6 +118,16 @@ async function contentRevision(body: ArrayBuffer): Promise<string> {
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16);
 }
 
+/**
+ * A snapshot file's "data as of", no later than its fetch: `parseSnapshot`'s rule (src/provider/data-provider.ts),
+ * written again here because the classic worker script cannot load a chunk it shares with the page.
+ */
+function snapshotDate(file: { asOf?: unknown; fetched?: unknown }): string | null {
+  const { asOf, fetched } = file;
+  if (typeof asOf !== 'string') return null;
+  return typeof fetched === 'string' && Date.parse(asOf) > Date.parse(fetched) ? fetched : asOf;
+}
+
 /** Inspect the controlling worker's cache, including every resource and its completion marker. */
 export async function offlineResources(scope: SwScope, manifest: PrecacheManifest, pageScript: string): Promise<OfflineResources> {
   const base = new URL(scope.registration.scope);
@@ -141,7 +151,7 @@ export async function offlineResources(scope: SwScope, manifest: PrecacheManifes
     if (entry.url.startsWith('data/') || entry.url.startsWith('lessons/packs/')) {
       try {
         const data = JSON.parse(new TextDecoder().decode(body));
-        if (entry.url.startsWith('data/')) resources.dates[entry.url] = typeof data.asOf === 'string' ? data.asOf : null;
+        if (entry.url.startsWith('data/')) resources.dates[entry.url] = snapshotDate(data);
         if (data.pack && typeof data.pack.id === 'string' && typeof data.pack.title?.en === 'string' && Array.isArray(data.pack.contents)) {
           resources.packs[data.pack.id] = { title: data.pack.title, count: data.pack.contents.length };
         }
