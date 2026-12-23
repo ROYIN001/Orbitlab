@@ -1,6 +1,7 @@
 /**
  * The launch vehicles whose operators give two burns as the way into a low circular orbit: up to an ellipse that only
- * touches the target's height, a coast, and a burn there (plan S20-LV, §2 step 6). The others go straight in: MHI draws
+ * touches the target's height, a coast, and a burn there (plan S20-LV, §2 step 5). `planMission` picks the low orbit: for a
+ * vehicle whose last stage must do more of the climb (Electron, Vega-C) it is a circle near 200 km, not the ellipse. The others go straight in: MHI draws
  * H-IIA's low-orbit capability for "1 burn mode", and the H3 and PSLV flights of S20-LV §3 had one cut-off, at the target.
  */
 export const TWO_BURN_INSERTION: Readonly<Record<string, string>> = {

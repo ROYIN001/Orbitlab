@@ -18,10 +18,11 @@ export interface EngineSpec {
   /** Solid motor: cannot be shut down or throttled */
   solid?: boolean;
   /**
-   * Solid motors: published peak thrust / mean thrust. The mean thrust is what
+   * Solid motors: the thrust at ignition / mean thrust. The mean thrust is what
    * `thrustVac` carries (so that propellant / mass flow reproduces the published
    * burn time), and this is the head of the regressive profile the simulation
-   * flies on top of it — P120C 4 323/2 846 = 1.52, SRB-A 1.22, Zefiro 40 1.16.
+   * flies on top of it: the published peak where nothing says when it comes, the
+   * published lift-off thrust or curve where there is one (src/data/parts.ts, SOLID MOTORS).
    * Default 1.2, the value every solid used before the field existed.
    */
   peakFactor?: number;

@@ -241,6 +241,8 @@ const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 l
 // peak at ignition put the vehicle 1.2 km too high at T+25 s against the
 // profiles ISRO publishes for C54 and C61, so its peak comes later and the head
 // is an ESTIMATE: the 1.2 the fleet used to fall back on, not a fit (1.1 to 1.3 fly nearly as close).
+// It is the one place where flights, not a source, set the published peak aside: an exception
+// to docs/FLIGHT-PROFILE-METHOD.md, named there, until a curve of either motor is found.
 //
 //   motor      published peak        mean (this file)   head        source
 //   P120C      4 323 kN             2 845.6 kN          1.289       3 500 kN at lift-off at sea level (ESA, CNES)
@@ -372,7 +374,7 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://web.archive.org/web/20220130111530/https://rocket.com/sites/default/files/documents/Capabilities/PDFs/RL10_data_sheet.pdf', 'https://en.wikipedia.org/wiki/RL10'],
       note: 'Aerojet Rocketdyne data sheet (October 2021); thrust and Isp match the part.' } },
   // --- Ariane 6
-  { id: 'vulcain21', kind: 'engine', family: 'hydrolox', name: 'Vulcain 2.1', thrustSL: 1000 * kN, thrustVac: 1371 * kN, ispSL: 314.6, ispVac: 432,
+  { id: 'vulcain21', kind: 'engine', family: 'hydrolox', name: 'Vulcain 2.1', thrustSL: 1000 * kN, thrustVac: 1371 * kN, ispSL: 315.1, ispVac: 432,
     source: 'https://www.eoportal.org/other-space-activities/ariane6 (1 371 kN, 432 s, from ArianeGroup); sea level derived from the launch kits’ 15 000 kN at lift-off',
     mass: { kg: 1650, basis: 'published', what: 'one Vulcain 2.1, as CNES states it on its Ariane 6 page',
       sources: ['https://cnes.fr/projets/ariane-6/modeles', 'https://web.archive.org/web/20240726002959/https://www.ariane.group/wp-content/uploads/2020/06/VULCAIN2.1_2020_04_PS_EN_Web.pdf', 'https://en.wikipedia.org/w/index.php?title=Vulcain_(rocket_engine)&action=raw', 'https://www.esa.int/esapub/bulletin/bullet102/Coulon102.pdf', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_5_Vulcain_engine', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/All_engines_for_Ariane_6_complete_qualification_tests'],
@@ -418,7 +420,7 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     variantOf: 'srba3', source: `${W}H3_(rocket) (published peak 2 300 kN, for peakFactor); mean thrust and Isp ${UNCITED}`,
     mass: { kg: 9000, basis: 'published', what: 'INERT mass of one SRB-3 booster with its nose cone and attach hardware, gross minus propellant from JAXA’s H3-F9 launch plan ((152.4 − 134.4 t)/2); a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.jaxa.jp/press/2026/06/files/jaxa20260615-1_01.pdf', 'https://www.rocket.jaxa.jp/rocket/h3/srb3.html', 'https://en.wikipedia.org/wiki/SRB-A'],
-      note: 'JAXA’s plan gives the pair, with the propellant labelled a maximum. JAXA’s SRB-3 page gives planning values (75.5 / 66.8 t) that make 8.7 t, the strap-on body’s dry mass.' } },
+      note: 'JAXA’s plan gives the pair, with the propellant labelled a maximum. JAXA’s SRB-3 page gives planning values (75.5 / 66.8 t) that make 8.7 t; the strap-on body carries the launch plan’s 9.0 t.' } },
   { id: 'le5b3', kind: 'engine', family: 'hydrolox', name: 'LE-5B-3', thrustSL: 80 * kN, thrustVac: 137 * kN, ispSL: 280, ispVac: 448, vacuumOnly: true,
     variantOf: 'le5b', source: UNCITED,
     mass: { kg: 303, basis: 'published', what: 'dry, one LE-5B-3',
@@ -456,16 +458,12 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://www.lpsc.gov.in/propulsionsystems.html', 'http://www.astronautix.com/p/pslv-4.html', 'https://web.archive.org/web/20150924115759/http://www.spaceflight101.com/pslv-launch-vehicle-information.html'],
       note: 'Not published: LPSC gives thrust, burn time and propellant load, and astronautix and Spaceflight101 only the stage’s 920 kg inert mass.' } },
   // --- Electron
-  // Rutherford: 24 kN sea level / 25.8 kN vacuum, Isp 311 / 343 s. Both numbers
-  // are quoted: the infobox gives 24 kN at sea level and 25.8 kN in vacuum for
-  // the same engine, and 25.8 kN is what the vacuum variant below has always
-  // carried. An earlier draft rounded the vacuum figure down to 25 kN; it is
-  // quoted here as published. The file before that wave carried 24.9 / 27.5 kN,
-  // which burned the 9.7 t first stage in 132 s against a published MECO near
-  // T+152 s; at the published pair the nine-engine mean mass flow is 68.4 kg/s
-  // and the stage burns 142 s. This is a correction to an existing vehicle
-  // (Electron) made by the fleet-data wave — see the Electron entry in the
-  // reference-timeline table.
+  // Rutherford: the guide gives 5 600 lbf (24.9 kN) and 311 s at sea level, and no
+  // vacuum figure for the first stage's version; 27.5 kN follows from the vacuum
+  // version's 343 s, an estimate. The nine burn the 9.7 t first stage in 134 s,
+  // against a cut-off at T+144 s (No Time Toulouse press kit) and T+155 s with the
+  // separation (the guide's example): the published figures disagree unless the
+  // stage throttles, and no throttle is published. The gap stands; nothing is tuned to it.
   { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 311, ispVac: 343, minThrottle: 0.5,
     source: 'Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf and 311 s at sea level); vacuum thrust derived with the vacuum version’s 343 s (estimate)',
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
@@ -531,13 +529,13 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     mass: { kg: 1780, basis: 'published', what: 'dry, one LE-7A with the long nozzle (3 670 mm)',
       sources: ['https://www.mhi.com/business/products-services/space-defense/rocket-engines-testing/h2a-h2b-first-stage-engine-le-7a', 'https://www.rocket.jaxa.jp/rocket/engine/le7/', 'https://www.rocket.jaxa.jp/rocket/engine/le9/', 'https://en.wikipedia.org/wiki/LE-7'],
       note: 'MHI (1 780 kg, 3 670 mm) matches JAXA’s long-nozzle column (about 1.8 t) and the part’s 1 098 kN.' } },
-  // SRB-A3: 66.8 t of grain in ~100 s is a 668 kg/s mean flow, i.e. ~1 858 kN mean
+  // SRB-A3: 64.9 t of grain in 98 s is a 662 kg/s mean flow, i.e. 1 842 kN mean
   // vacuum thrust; the 2 260-2 520 kN figures are the peak of the regressive grain.
   { id: 'srba3', kind: 'engine', family: 'solid', name: 'SRB-A3', thrustSL: 1721 * kN, thrustVac: 1841.8 * kN, ispSL: 265, ispVac: 283.6, solid: true, peakFactor: 1.368, historical: true,
     source: 'mean thrust: 64.9 t over 98 s at 283.6 s (JAXA); peakFactor from the thrust curve of MHI’s H-IIA User’s Manual, Fig. 2.3-7',
     mass: { kg: 10600, basis: 'published', what: 'INERT mass of one SRB-A3, gross minus propellant from JAXA’s table (75.5 − 64.9 t = 76.6 − 66.0 t = 10.6 t); a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.rocket.jaxa.jp/rocket/engine/srba/', 'https://www.rocket.jaxa.jp/rocket/h3/srb3.html'],
-      note: 'JAXA; both motor variants give 10.6 t. The H-IIA strap-on body carries 8 700 / 66 800 kg, which are the SRB-3 planning values, not the SRB-A3’s: a finding recorded here, not a change to the flown data.' } },
+      note: 'JAXA; both motor variants give 10.6 t, and the H-IIA strap-on body carries it.' } },
   { id: 'le5b', kind: 'engine', family: 'hydrolox', name: 'LE-5B', thrustSL: 90 * kN, thrustVac: 137 * kN, ispSL: 293.7, ispVac: 446.6, vacuumOnly: true, historical: true,
     source: `${W}H-IIA`,
     mass: { kg: 285, basis: 'published', what: 'dry, one LE-5B',

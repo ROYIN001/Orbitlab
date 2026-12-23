@@ -25,6 +25,10 @@ import { Simulation } from './simulation';
 export const DESIGN_HANDOVER_Q = 500;
 /** Pitch-overs tried first, deg from the vertical. */
 export const DESIGN_KICKS = [1.5, 2.5, 4, 6.5, 9, 11, 14, 18, 24] as const;
+/** Tried only where none of those can be kept: a small rocket near its rated payload. Wider ones gain others nothing and last into the thick of the air. */
+const DESIGN_WIDE_KICKS = [32, 42] as const;
+/** The widest a mission may ask for, deg: the setup's own limit. */
+const DESIGN_MAX_KICK = 45;
 /** Coasts tried before a weak last stage that follows a solid one, s. */
 export const DESIGN_COASTS = [3, 60, 110] as const;
 /** The fastest the nose turns, deg/s: a wider pitch-over takes longer, and the gravity turn after it is not held back. */
@@ -41,7 +45,7 @@ const DIRECT_TOLERANCE = 60e3;
 const DIRECT_TOLERANCE_RIGID = 150e3;
 /** Candidates flown to the mission's end, the most mass first. */
 const FINALISTS = 4;
-/** The load relief holds the dynamic pressure at the placard, a little over it: such a flight keeps to it. */
+/** A flight keeps to a load it passes by no more than this: the load relief holds the dynamic pressure at the placard, a little over it. */
 const Q_MARGIN = 1.02;
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
@@ -98,7 +102,13 @@ export function owedTo(from: Apsides, to: Apsides): number {
   return least;
 }
 
-function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: number): Omit<DesignCandidate, keyof DesignChoice> {
+/** Whether an ascent ended close to the insertion it was aimed at, each apsis within the tolerance. */
+export function nearInsertion(ended: Apsides, aimed: Apsides, rigid: boolean): boolean {
+  return Math.max(Math.abs(ended.periapsisAlt - aimed.periapsisAlt), Math.abs(ended.apoapsisAlt - aimed.apoapsisAlt)) <= (rigid ? DIRECT_TOLERANCE_RIGID : DIRECT_TOLERANCE);
+}
+
+/** One ascent, flown; `near` when it ended close to the insertion it was aimed at. Its dynamic pressure is judged by the caller. */
+function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: number): { result: Omit<DesignCandidate, keyof DesignChoice>; near: boolean } {
   const sim = new Simulation(cfg, { headless: true, equations: false });
   const budget = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 200000;
   const inserted = () => sim.events.some((e) => e.key === 'evt.parkingOrbit');
@@ -119,11 +129,10 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   const isp = sim.vehicle.active?.spec.engine.ispVac ?? 330;
   const owed = target && orbit ? owedTo(el, target) : 0;
   const base = { perigee: el.periapsisAlt, apogee: el.apoapsisAlt, maxQ: sim.state.maxQ.value, mass: mass * Math.exp(-owed / (G0 * isp)) };
-  const off = target !== undefined && cfg.guidance.design?.direct
-    && Math.max(Math.abs(el.periapsisAlt - sim.plan.insertionAltitude), Math.abs(el.apoapsisAlt - sim.plan.insertionApoapsis)) > (cfg.dynamics?.model === 'sixDof' ? DIRECT_TOLERANCE_RIGID : DIRECT_TOLERANCE);
-  const reason = sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit'
-    : off ? 'offTarget' : base.maxQ > sim.vehicleSpec.maxQ * Q_MARGIN ? 'maxQ' : 'ok';
-  return { ...base, reason };
+  const near = target === undefined
+    || nearInsertion(el, { periapsisAlt: sim.plan.insertionAltitude, apoapsisAlt: sim.plan.insertionApoapsis }, cfg.dynamics?.model === 'sixDof');
+  const reason = sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit' : cfg.guidance.design?.direct && !near ? 'offTarget' : 'ok';
+  return { result: { ...base, reason }, near };
 }
 
 /**
@@ -160,37 +169,45 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     ...base, guidance: guidanceFor(c.kickAngle, c.direct, c.coastS), guidanceResolved: true,
     dynamics: { ...dynamics, explicitGuidance: { law: 'peg', cycleS: c.cycleS ?? DESIGN_CYCLE_S } } });
   const candidates: DesignCandidate[] = [];
-  let leastQ = Infinity;
-  const fly = (tried: DesignChoice, base = nominal, dynamics = nominal.dynamics!): DesignCandidate => {
-    const c: DesignCandidate = { ...tried, ...flyCandidate(steered(base, dynamics, tried), reachable, maxTime) };
-    // Most placards are estimates. One that even the gentlest way to this orbit passes cannot be the vehicle's own: that way's is taken.
-    if (c.reason === 'ok' || c.reason === 'maxQ') {
-      leastQ = Math.min(leastQ, c.maxQ);
-      if (c.maxQ <= leastQ * Q_MARGIN) c.reason = 'ok';
-    }
+  // Most placards are estimates. One that even the gentlest way to this insertion passes cannot be the vehicle's own: that way's is taken.
+  const gentlest = { direct: Infinity, low: Infinity };
+  const judge = (c: DesignCandidate): void => {
+    if (c.reason !== 'ok' && c.reason !== 'maxQ') return;
+    c.reason = c.maxQ <= Math.max(vehicle.maxQ, gentlest[c.direct ? 'direct' : 'low']) * Q_MARGIN ? 'ok' : 'maxQ';
+  };
+  const fly = (tried: DesignChoice, base = nominal, dynamics = nominal.dynamics!): { c: DesignCandidate; near: boolean } => {
+    const { result, near } = flyCandidate(steered(base, dynamics, tried), reachable, maxTime);
+    const c: DesignCandidate = { ...tried, ...result };
+    judge(c);
     candidates.push(c);
     onProgress?.(candidates.length);
-    return c;
+    return { c, near };
   };
   const search = (direct: boolean, coastS?: number): void => {
     const seen = new Map<number, DesignCandidate>();
-    let best: DesignCandidate | null = null;
+    const best = (): DesignCandidate | undefined => [...seen.values()].filter((c) => c.reason === 'ok').sort((a, b) => b.mass - a.mass)[0];
     const at = (kick: number): DesignCandidate => {
-      const kickAngle = Math.round(kick * 100) / 100, known = seen.get(kickAngle);
+      const kickAngle = Math.min(DESIGN_MAX_KICK, Math.round(kick * 100) / 100), known = seen.get(kickAngle);
       if (known) return known;
-      const c = fly({ kickAngle, direct, ...(coastS !== undefined ? { coastS } : {}) });
+      const { c, near } = fly({ kickAngle, direct, ...(coastS !== undefined ? { coastS } : {}) });
       seen.set(kickAngle, c);
-      if (c.reason === 'ok' && (!best || c.mass > best.mass)) best = c;
+      const kind = direct ? 'direct' : 'low';
+      // a gentler flight sets the measure anew for those before it too; one that missed its insertion sets none
+      if (near && (c.reason === 'ok' || c.reason === 'maxQ') && c.maxQ < gentlest[kind]) {
+        gentlest[kind] = c.maxQ;
+        for (const other of candidates) if (other.direct === direct) judge(other);
+      }
       return c;
     };
     let missed = 0;
     for (const k of DESIGN_KICKS) {
       if (at(k).reason === 'ok') missed = 0;
-      else if (best && ++missed >= 2) break;
+      else if (best() && ++missed >= 2) break;
     }
+    if (!best()) DESIGN_WIDE_KICKS.forEach(at);
     // narrowed twice around the best so far
     for (const [low, high] of [[0.8, 1.25], [0.9, 1.1]]) {
-      const around = (best as DesignCandidate | null)?.kickAngle;
+      const around = best()?.kickAngle;
       if (around === undefined) break;
       at(around * low);
       at(around * high);
@@ -209,7 +226,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     };
     for (const c of ranked) if (ends(c)) return c;
     for (const { kickAngle, coastS } of ranked) {
-      const c = fly({ kickAngle, direct, ...(coastS !== undefined ? { coastS } : {}), cycleS: FINE_CYCLE_S });
+      const { c } = fly({ kickAngle, direct, ...(coastS !== undefined ? { coastS } : {}), cycleS: FINE_CYCLE_S });
       if (c.reason === 'ok' && ends(c)) return c;
     }
     return ranked[0] ?? null;
@@ -229,7 +246,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const { kickAngle, direct, coastS, cycleS } = best;
     best = null;
     for (const f of [1, 1.25, 0.8]) {
-      const c = fly({ kickAngle: Math.round(kickAngle * f * 100) / 100, direct, ...(coastS !== undefined ? { coastS } : {}), ...(cycleS !== undefined ? { cycleS } : {}) },
+      const { c } = fly({ kickAngle: Math.round(kickAngle * f * 100) / 100, direct, ...(coastS !== undefined ? { coastS } : {}), ...(cycleS !== undefined ? { cycleS } : {}) },
         { ...cfg, failure: nominal.failure }, flown);
       if (c.reason === 'ok') { best = c; break; }
     }

@@ -7,7 +7,7 @@ import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
 import { ALL_VEHICLES, coastingVehicle, vehicleById } from '../src/data/vehicles';
-import { designAscent, designedPitchOver, owedTo } from '../src/physics/ascent-design';
+import { designAscent, designedPitchOver, nearInsertion, owedTo } from '../src/physics/ascent-design';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { OMEGA_EARTH } from '../src/physics/constants';
 import { planMission } from '../src/physics/mission';
@@ -52,6 +52,15 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(owedTo(at(200, 500), at(500, 500))).toBeCloseTo(85.34, 2);
     expect(owedTo(at(200, 200), at(200, 500))).toBeCloseTo(86.29, 2);
     expect(owedTo(at(200, 500), at(200, 500))).toBeCloseTo(0, 9);
+  });
+
+  it('holds an insertion to 60 km at each apsis, 150 km in six-DOF', () => {
+    const aimed = { periapsisAlt: 200e3, apoapsisAlt: 500e3 };
+    for (const [dp, da] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const [rigid, limit] of [[false, 60e3], [true, 150e3]] as const) {
+      const off = (by: number) => ({ periapsisAlt: aimed.periapsisAlt + dp * by, apoapsisAlt: aimed.apoapsisAlt + da * by });
+      expect(nearInsertion(off(limit - 1), aimed, rigid)).toBe(true);
+      expect(nearInsertion(off(limit + 1), aimed, rigid)).toBe(false);
+    }
   });
 
   it('knows the published azimuths, inside their inclinations only', () => {
@@ -137,6 +146,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const out = designAscent(mission('h2a202', 'tanegashima', { perigee: 250e3, apogee: 35786e3, inclination: 28.5 }, 4000));
     expect(out.config!.guidance.design).toEqual({ handoverQ: 500, direct: true, azimuthDeg: 96 });
     expect(out.best!.onTarget).toBeUndefined();
+    // a transfer is not flown to its end, and the low way is not tried after it
+    expect(out.candidates.every((c) => c.direct)).toBe(true);
     const own = guidanceForVehicle(vehicleById('h2a202'));
     expect(out.config!.guidance).toMatchObject(designedPitchOver(own, out.best!.kickAngle));
     expect(designedPitchOver(own, 24)).toEqual({ kickAngle: 24, kickDuration: 24, maxTurnRate: 1 });
@@ -183,6 +194,32 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(Math.abs(falcon.best!.apogee - 500e3)).toBeLessThan(20e3);
   }, 120_000);
 
+  it('measures the load by the gentlest flight of each way that meets its insertion, whatever the order', () => {
+    // H-IIA passes its placard on every way here. A low flight that ends at 137 × 644 km is gentler still, and sets nothing.
+    for (const [height, payload] of [[300e3, 9700], [250e3, 10000]]) {
+      const out = designAscent(mission('h2a202', 'tanegashima', { perigee: height, apogee: height, inclination: 30.4 }, payload));
+      expect(out.best, `${height}`).toMatchObject({ reason: 'ok', onTarget: true });
+      for (const direct of [true, false]) {
+        const orbited = out.candidates.filter((c) => c.direct === direct && (c.reason === 'ok' || c.reason === 'maxQ'));
+        const kept = orbited.filter((c) => c.reason === 'ok').map((c) => c.maxQ), over = orbited.filter((c) => c.reason === 'maxQ').map((c) => c.maxQ);
+        if (kept.length && over.length) expect(Math.max(...kept)).toBeLessThan(Math.min(...over));
+        // none kept is past the measure of a gentler one that met its insertion: 2 % at most
+        const met = orbited.filter((c) => c.cycleS === undefined && (direct || Math.abs(c.perigee - 200e3) < 60e3 && c.apogee < height + 60e3)).map((c) => c.maxQ);
+        if (kept.length) expect(Math.max(...kept)).toBeLessThanOrEqual(Math.max(vehicleById('h2a202').maxQ, Math.min(...met)) * 1.02);
+      }
+    }
+  }, 240_000);
+
+  it('flies Electron\'s rated payload, which takes a wide pitch-over', () => {
+    // Rocket Lab's guide (8.0, p. 35) gives about 198 kg to 500 km sun-synchronous
+    const out = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 198));
+    expect(out.best).toMatchObject({ direct: false, onTarget: true });
+    expect(out.best!.kickAngle).toBeGreaterThan(24);
+    // and no wider than the setup takes
+    expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(45);
+    expect(vehicleGuidanceFigureValid('kickAngle', out.best!.kickAngle)).toBe(true);
+  }, 240_000);
+
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {
     const cfg = mission('h2a202', 'tanegashima', sso, 3500);
     const steps: number[] = [];
@@ -203,6 +240,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     for (const c of orbited) expect(c.reason === 'ok').toBe(c.maxQ <= gentlest * 1.02);
     expect(orbited.some((c) => c.reason === 'maxQ')).toBe(true);
     expect(out.best!.onTarget).toBe(true);
+    // one burn for the vehicles outside the table, and no other way once it ends on the target
+    expect(out.candidates.every((c) => c.direct)).toBe(true);
     let handover: { t: number; q: number } | undefined, turned = 0;
     const flown = toInsertion(out.config!, ({ state }) => {
       if (!handover && state.ascentPhase === 'closedLoop') handover = { t: state.t, q: state.q };
