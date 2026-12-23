@@ -1318,6 +1318,7 @@ In the same thread and session as the entry above, after the plan of the second 
 | Question | Owner's answer | Application |
 |---|---|---|
 | "อนุมัติค่า Δv สี่ค่าที่ตารางเดิมตกไปไหม", with two options: "อนุมัติ" (recommended), "ยังไม่อนุมัติ". The four are the cheapest J2-on rendezvous from 400 to 800 km: 229.465 to 229.191, 270.188 to 270.164, 229.891 to 229.867 and 426.789 to 426.787 m/s, the last with the propellant left of the finite-burn example, 514.850 to 514.852 kg | "อนุมัติ" (card, 11:57:11Z) | #348 merged at 11:57:29Z as main `5d7bd454`, after CI and the one heavy and fleet run (43 of 43 jobs) passed. |
+| "เดินหน้าย้ายไป NRLMSIS 2.1 หรือคงแบบจำลองเดิมไว้", put again with the figures of all the test objects. The owner asked "ใช้แบบผสมได้มั้ย" (11:57:29Z); answered with the mean of the two models' lives on the same objects, and put with three options: "คงรุ่นเดิมไว้" (recommended), "ผสมสองรุ่น", "ย้ายไปรุ่น 2.1" | "คงรุ่นเดิมแต่บันทึกเป็นเงื่อนไขไว้สำหรับเปิดทางแก้ไขในอนาคต" (12:00:29Z, in words on the card) | NRLMSISE-00 stays in the whole app, Launch included. This replaces "ย้ายไป NRLMSIS 2.1" (2026-12-21) and "ย้ายทั้งสองที่" (2026-12-22). The conditions on which the question is opened again, and what a new model has to show, are in [S20-3B-OE9](development/plan/S20-3B-OE9.md) §10; they are the session's wording of the owner's answer. Nothing is sent to NRL. |
 
 ## Follow-through at GK1 (S08 §08.6)
 

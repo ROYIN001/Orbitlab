@@ -1,6 +1,6 @@
 ## CHANGELOG
 
-- Docs (S20 3B, OE-9): §11 of the brief `docs/development/plan/S20-3B-OE9.md`: an object's drag fitted to its own year of element sets, and its life given as a window. The method, the refusals and the acceptance set are fixed before the held-out 40 objects are opened. Evidence in `tests/fixtures/astro/evidence/oe9-drag-precheck/`. `docs/DECISIONS.md` has the owner's answer of 2026-12-23 on #348. No code of the app changes.
+- Docs (S20 3B, OE-9): §11 of the brief `docs/development/plan/S20-3B-OE9.md`: an object's drag fitted to its own year of element sets, and its life given as a window. The method, the refusals and the acceptance set are fixed before the held-out 40 objects are opened. Evidence in `tests/fixtures/astro/evidence/oe9-drag-precheck/`. `docs/DECISIONS.md` has the owner's answers of 2026-12-23: #348's four values, and NRLMSISE-00 stays, with the conditions for opening the question of NRLMSIS 2.1 again in §10 of the brief. No code of the app changes.
 
 ## PROGRESS
 
