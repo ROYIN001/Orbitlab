@@ -1044,7 +1044,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const descending = direction.descending;
   const lat = padPlaneLatitude(site);
   const parkingOverride = cfg.guidance.parkingAltitude > 0 ? cfg.guidance.parkingAltitude : 0;
-  const azimuthInertial = cfg.orbit.flightAzimuth !== undefined ? cfg.orbit.flightAzimuth * DEG
+  const flightAzimuth = cfg.orbit.flightAzimuth ?? cfg.guidance.design?.azimuthDeg;
+  const azimuthInertial = flightAzimuth !== undefined ? flightAzimuth * DEG
     : inertialLaunchAzimuth(lat, ascentInclination, descending) ?? Math.PI / 2;
   const jd0 = julianDate(cfg.launchTime);
   const earth = flightEarth(jd0, data);
@@ -1163,7 +1164,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   // A dogleg leaves on the corridor edge; the closed loop turns into the plane.
   // A flight azimuth the mission names (C01: the Saturn V's, 72.058°) is flown as it
   // was, over the ground as the site's speed turns it; the closed loop yaws into the plane.
-  const flown = cfg.orbit.flightAzimuth !== undefined ? azimuthInertial : null;
+  const flown = flightAzimuth !== undefined ? azimuthInertial : null;
   const vEq = OMEGA_EARTH * R_EARTH * Math.cos(lat);
   const azimuthRotating = flown !== null ? Math.atan2(vOrb * Math.sin(flown) - vEq, vOrb * Math.cos(flown))
     : direction.doglegDeg > 0 ? direction.azimuthRotating

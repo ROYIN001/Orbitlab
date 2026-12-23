@@ -1,0 +1,2214 @@
+[
+ {
+  "name": "Falcon 9 SAOCOM 1A",
+  "vehicleId": "falcon9",
+  "variant": "Falcon 9 Block 5",
+  "date": "2018-10-08",
+  "site": "vandenberg",
+  "pad": "SLC-4E",
+  "payloadMassKg": 3050,
+  "primaryMassKg": 3050,
+  "payloadNote": "SAOCOM 1A about 3,050 kg (Wikipedia, secondary)",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 620,
+   "inclinationDeg": 97.89,
+   "note": "Spaceflight Now: about 620 km, about 97 deg from tracking; Wikipedia series value 97.89"
+  },
+  "upperStageBurns": null,
+  "boosterRecovery": "return to launch site (LZ-4)",
+  "launchAzimuthDeg": null,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "flown",
+  "sources": [
+   {
+    "url": "https://github.com/shahar603/Telemetry-Data/tree/b245d3b81aa36b7941ec10f3f4b508999d106a6d/SAOCOM%201A/JSON",
+    "page": "stage1 raw.json (to MECO), stage2 raw.json (from 488.9 s), events.json; webcast telemetry read at 30 fps by the Telemetry-Data project (altitude km, speed m/s relative to the rotating Earth as SpaceX shows it; docs/VALIDATION.md lines 75-77)"
+   },
+   {
+    "url": "https://spaceflightnow.com/2018/10/08/spacex-aces-first-rocket-landing-in-california-after-launching-argentine-satellite/",
+    "page": "orbit, landing"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/SAOCOM",
+    "page": "mass"
+   }
+  ],
+  "notes": [
+   "the webcast follows the booster from staging to about 488 s; the trace has a gap there",
+   "30-s trace points left out where the overlay stood still for 10 s (frozen feed): T+720 s"
+  ],
+  "events": [
+   {
+    "t": 30.0,
+    "label": "trace T+30 s",
+    "event": "trace",
+    "alt": 2000.0,
+    "v": 146.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 58.0,
+    "label": "max Q",
+    "event": "maxQ",
+    "alt": 8700.0,
+    "v": 347.777,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 60.0,
+    "label": "trace T+60 s",
+    "event": "trace",
+    "alt": 9400.0,
+    "v": 361.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 90.0,
+    "label": "trace T+90 s",
+    "event": "trace",
+    "alt": 23600.0,
+    "v": 651.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 120.0,
+    "label": "trace T+120 s",
+    "event": "trace",
+    "alt": 47500.0,
+    "v": 1140.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 142.0,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 73900.0,
+    "v": 1637.222,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 150.0,
+    "label": "trace T+150 s",
+    "event": "trace",
+    "alt": 84800.0,
+    "v": 1573.611,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 510.0,
+    "label": "trace T+510 s",
+    "event": "trace",
+    "alt": 555000,
+    "v": 4748.055,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 540.0,
+    "label": "trace T+540 s",
+    "event": "trace",
+    "alt": 587000,
+    "v": 5392.777,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 570.0,
+    "label": "trace T+570 s",
+    "event": "trace",
+    "alt": 612000,
+    "v": 6231.111,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 600.0,
+    "label": "trace T+600 s",
+    "event": "trace",
+    "alt": 624000,
+    "v": 7235.833,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 630.0,
+    "label": "trace T+630 s",
+    "event": "trace",
+    "alt": 625000,
+    "v": 7634.166,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 660.0,
+    "label": "trace T+660 s",
+    "event": "trace",
+    "alt": 625000,
+    "v": 7634.722,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 690.0,
+    "label": "trace T+690 s",
+    "event": "trace",
+    "alt": 624000,
+    "v": 7635.277,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 750.0,
+    "label": "trace T+750 s",
+    "event": "trace",
+    "alt": 623000,
+    "v": 7636.111,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "Falcon 9 Iridium NEXT 7",
+  "vehicleId": "falcon9",
+  "variant": "Falcon 9 Block 5",
+  "date": "2018-07-25",
+  "site": "vandenberg",
+  "pad": "SLC-4E",
+  "payloadMassKg": 9600,
+  "primaryMassKg": null,
+  "payloadNote": "ten Iridium NEXT satellites, 9,600 kg listed by Next Spaceflight (secondary)",
+  "targetOrbit": {
+   "kind": "LEO polar",
+   "altitudeKm": null,
+   "inclinationDeg": null,
+   "note": "Iridium orbital plane 5; no deployment orbit in the sources read"
+  },
+  "upperStageBurns": null,
+  "boosterRecovery": "droneship (Just Read The Instructions)",
+  "launchAzimuthDeg": null,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "flown",
+  "sources": [
+   {
+    "url": "https://github.com/shahar603/Telemetry-Data/tree/b245d3b81aa36b7941ec10f3f4b508999d106a6d/Iridium%20NEXT%207/JSON",
+    "page": "stage2 raw.json, events.json; webcast telemetry read at 30 fps by the Telemetry-Data project (altitude km, speed m/s relative to the rotating Earth as SpaceX shows it; docs/VALIDATION.md lines 75-77)"
+   },
+   {
+    "url": "https://www.nextspaceflight.com/launches/details/64",
+    "page": "payload mass"
+   },
+   {
+    "url": "https://www.space.com/41273-spacex-launch-iridium-satellites-harsh-weather.html",
+    "page": "landing"
+   }
+  ],
+  "events": [
+   {
+    "t": 30.0,
+    "label": "trace T+30 s",
+    "event": "trace",
+    "alt": 2000.0,
+    "v": 136.388,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 60.0,
+    "label": "trace T+60 s",
+    "event": "trace",
+    "alt": 8800.0,
+    "v": 310.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 71.0,
+    "label": "max Q",
+    "event": "maxQ",
+    "alt": 12400.0,
+    "v": 406.944,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 90.0,
+    "label": "trace T+90 s",
+    "event": "trace",
+    "alt": 20900.0,
+    "v": 637.222,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 120.0,
+    "label": "trace T+120 s",
+    "event": "trace",
+    "alt": 40700.0,
+    "v": 1195.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 146.0,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 64000.0,
+    "v": 1914.444,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 150.0,
+    "label": "trace T+150 s",
+    "event": "trace",
+    "alt": 68000.0,
+    "v": 1901.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 157.0,
+    "label": "second-stage ignition (SES-1)",
+    "event": "ignition",
+    "alt": 74700.0,
+    "v": 1873.333,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 180.0,
+    "label": "trace T+180 s",
+    "event": "trace",
+    "alt": 94400.0,
+    "v": 1960.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 210.0,
+    "label": "trace T+210 s",
+    "event": "trace",
+    "alt": 116000,
+    "v": 2121.388,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 240.0,
+    "label": "trace T+240 s",
+    "event": "trace",
+    "alt": 134000,
+    "v": 2335.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 270.0,
+    "label": "trace T+270 s",
+    "event": "trace",
+    "alt": 148000,
+    "v": 2590.833,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 300.0,
+    "label": "trace T+300 s",
+    "event": "trace",
+    "alt": 160000,
+    "v": 2891.944,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 330.0,
+    "label": "trace T+330 s",
+    "event": "trace",
+    "alt": 168000,
+    "v": 3245.277,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 360.0,
+    "label": "trace T+360 s",
+    "event": "trace",
+    "alt": 174000,
+    "v": 3660.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 390.0,
+    "label": "trace T+390 s",
+    "event": "trace",
+    "alt": 179000,
+    "v": 4150.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 420.0,
+    "label": "trace T+420 s",
+    "event": "trace",
+    "alt": 182000,
+    "v": 4745.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 480.0,
+    "label": "trace T+480 s",
+    "event": "trace",
+    "alt": 183000,
+    "v": 6435.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 510.0,
+    "label": "trace T+510 s",
+    "event": "trace",
+    "alt": 183000,
+    "v": 7705.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "Falcon 9 Es'hail 2",
+  "vehicleId": "falcon9",
+  "variant": "Falcon 9 Block 5",
+  "date": "2018-11-15",
+  "site": "ksc39a",
+  "pad": "LC-39A",
+  "payloadMassKg": 5300,
+  "primaryMassKg": 5300,
+  "payloadNote": "Es'hail 2 5,300 kg (Wikipedia, Next Spaceflight; NASASpaceflight says about 3,000 kg: sources differ)",
+  "targetOrbit": {
+   "kind": "GTO",
+   "perigeeKm": null,
+   "apogeeKm": 37000,
+   "inclinationDeg": null,
+   "note": "Spaceflight Now: apogee more than 37,000 km"
+  },
+  "upperStageBurns": "two",
+  "boosterRecovery": "droneship (Of Course I Still Love You)",
+  "launchAzimuthDeg": null,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "flown",
+  "notes": [
+   "the stage-2 feed has a gap from about 482 s to 1553 s (the coast and the booster landing), then shows the second burn"
+  ],
+  "sources": [
+   {
+    "url": "https://github.com/shahar603/Telemetry-Data/tree/b245d3b81aa36b7941ec10f3f4b508999d106a6d/Eshail%202/JSON",
+    "page": "stage2 raw.json, events.json; webcast telemetry read at 30 fps by the Telemetry-Data project (altitude km, speed m/s relative to the rotating Earth as SpaceX shows it; docs/VALIDATION.md lines 75-77)"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Es%27hail_2",
+    "page": "mass"
+   },
+   {
+    "url": "https://www.nasaspaceflight.com/2018/11/spacex-falcon-9-launch-eshail-2-39a/",
+    "page": "mass (differs), orbit"
+   }
+  ],
+  "events": [
+   {
+    "t": 30.0,
+    "label": "trace T+30 s",
+    "event": "trace",
+    "alt": 2900.0,
+    "v": 186.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 59.0,
+    "label": "max Q",
+    "event": "maxQ",
+    "alt": 10600.0,
+    "v": 410.277,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 60.0,
+    "label": "trace T+60 s",
+    "event": "trace",
+    "alt": 11000.0,
+    "v": 419.444,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 90.0,
+    "label": "trace T+90 s",
+    "event": "trace",
+    "alt": 23500.0,
+    "v": 793.888,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 120.0,
+    "label": "trace T+120 s",
+    "event": "trace",
+    "alt": 40500.0,
+    "v": 1415.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 150.0,
+    "label": "trace T+150 s",
+    "event": "trace",
+    "alt": 64400.0,
+    "v": 2320.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 152.0,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 66200.0,
+    "v": 2336.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 1
+   },
+   {
+    "t": 162.0,
+    "label": "second-stage ignition (SES-1)",
+    "event": "ignition",
+    "alt": 74900.0,
+    "v": 2310.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 180.0,
+    "label": "trace T+180 s",
+    "event": "trace",
+    "alt": 88800.0,
+    "v": 2402.222,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 210.0,
+    "label": "trace T+210 s",
+    "event": "trace",
+    "alt": 109000,
+    "v": 2590.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 240.0,
+    "label": "trace T+240 s",
+    "event": "trace",
+    "alt": 124000,
+    "v": 2827.5,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 270.0,
+    "label": "trace T+270 s",
+    "event": "trace",
+    "alt": 137000,
+    "v": 3105.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 330.0,
+    "label": "trace T+330 s",
+    "event": "trace",
+    "alt": 154000,
+    "v": 3801.666,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 360.0,
+    "label": "trace T+360 s",
+    "event": "trace",
+    "alt": 159000,
+    "v": 4239.722,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 390.0,
+    "label": "trace T+390 s",
+    "event": "trace",
+    "alt": 162000,
+    "v": 4760.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 420.0,
+    "label": "trace T+420 s",
+    "event": "trace",
+    "alt": 164000,
+    "v": 5392.222,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 450.0,
+    "label": "trace T+450 s",
+    "event": "trace",
+    "alt": 165000,
+    "v": 6176.388,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 480.0,
+    "label": "trace T+480 s",
+    "event": "trace",
+    "alt": 164000,
+    "v": 7200.277,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1560.0,
+    "label": "trace T+1560 s",
+    "event": "trace",
+    "alt": 182000,
+    "v": 7388.611,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1590.0,
+    "label": "trace T+1590 s",
+    "event": "trace",
+    "alt": 183000,
+    "v": 7437.5,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1620.0,
+    "label": "trace T+1620 s",
+    "event": "trace",
+    "alt": 184000,
+    "v": 8720.0,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1650.0,
+    "label": "trace T+1650 s",
+    "event": "trace",
+    "alt": 189000,
+    "v": 9848.888,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1680.0,
+    "label": "trace T+1680 s",
+    "event": "trace",
+    "alt": 199000,
+    "v": 9838.888,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1710.0,
+    "label": "trace T+1710 s",
+    "event": "trace",
+    "alt": 216000,
+    "v": 9823.611,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1740.0,
+    "label": "trace T+1740 s",
+    "event": "trace",
+    "alt": 239000,
+    "v": 9802.222,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1770.0,
+    "label": "trace T+1770 s",
+    "event": "trace",
+    "alt": 267000,
+    "v": 9775.833,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1800.0,
+    "label": "trace T+1800 s",
+    "event": "trace",
+    "alt": 302000,
+    "v": 9744.444,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1830.0,
+    "label": "trace T+1830 s",
+    "event": "trace",
+    "alt": 342000,
+    "v": 9707.777,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1860.0,
+    "label": "trace T+1860 s",
+    "event": "trace",
+    "alt": 388000,
+    "v": 9666.388,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1890.0,
+    "label": "trace T+1890 s",
+    "event": "trace",
+    "alt": 439000,
+    "v": 9620.555,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   },
+   {
+    "t": 1920.0,
+    "label": "trace T+1920 s",
+    "event": "trace",
+    "alt": 495000,
+    "v": 9570.833,
+    "vFrame": "earth-relative (webcast)",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "H-IIA F31 Himawari-9",
+  "vehicleId": "h2a202",
+  "variant": "H2A202 (4S fairing)",
+  "date": "2016-11-02",
+  "site": "tanegashima",
+  "pad": "Yoshinobu LP-1",
+  "payloadMassKg": 3500,
+  "primaryMassKg": 3500,
+  "payloadNote": "Himawari-9 about 3500 kg at launch",
+  "targetOrbit": {
+   "kind": "GTO",
+   "perigeeKm": 250,
+   "apogeeKm": 35976,
+   "inclinationDeg": 22.4
+  },
+  "upperStageBurns": "second stage two burns",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 96,
+  "dogleg": "not stated",
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.jaxa.jp/press/2016/09/20160902_h2af31.pdf",
+    "page": "PDF 8 (flight plan text, azimuth), 11 (table 2), satellite page"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0,
+    "v": 400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 98,
+    "label": "SRB-A burnout (2 % of peak chamber pressure)",
+    "event": "boosterBurnout",
+    "alt": 45000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 108,
+    "label": "SRB-A separation (thrust strut cut)",
+    "event": "boosterSep",
+    "alt": 53000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 245,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 142000,
+    "v": 2600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 396,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 218000,
+    "v": 5300.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 404,
+    "label": "first/second stage separation",
+    "event": "stageSep",
+    "alt": 222000,
+    "v": 5300.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 410,
+    "label": "second stage first ignition (SEIG1)",
+    "event": "ignition",
+    "alt": 225000,
+    "v": 5300.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 732,
+    "label": "SECO1",
+    "event": "cutoff",
+    "alt": 271000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1430,
+    "label": "second stage second ignition (SEIG2)",
+    "event": "ignition",
+    "alt": 264000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1627,
+    "label": "SECO2",
+    "event": "cutoff",
+    "alt": 250000,
+    "v": 10200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1677,
+    "label": "Himawari-9 separation",
+    "event": "payloadSep",
+    "alt": 263000,
+    "v": 10200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "H-IIA F37 GCOM-C SLATS",
+  "vehicleId": "h2a202",
+  "variant": "H2A202 (4S fairing, enhanced)",
+  "date": "2017-12-23",
+  "site": "tanegashima",
+  "pad": "Yoshinobu LP-1",
+  "payloadMassKg": 2400,
+  "primaryMassKg": 2000,
+  "payloadNote": "GCOM-C about 2 t + SLATS about 400 kg at launch",
+  "targetOrbit": {
+   "kind": "SSO",
+   "perigeeKm": 788,
+   "apogeeKm": 806,
+   "inclinationDeg": 98.6,
+   "note": "GCOM-C; SLATS to 450 x 643 km, 98.3 deg after the third burn"
+  },
+  "upperStageBurns": "second stage three burns",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 110,
+  "dogleg": "not stated",
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.jaxa.jp/press/2017/10/20171027_h2af37_j.pdf",
+    "page": "PDF 10 (flight plan text, azimuth), 13 (table 2), satellite pages"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0,
+    "v": 400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 91,
+    "label": "SRB-A burnout (10 % of peak chamber pressure)",
+    "event": "boosterBurnout",
+    "alt": 41000,
+    "v": 1400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 108,
+    "label": "SRB-A separation (thrust strut cut)",
+    "event": "boosterSep",
+    "alt": 56000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 245,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 167000,
+    "v": 1900.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 398,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 364000,
+    "v": 3600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 406,
+    "label": "first/second stage separation",
+    "event": "stageSep",
+    "alt": 379000,
+    "v": 3600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 415,
+    "label": "second stage first ignition (SELI1)",
+    "event": "ignition",
+    "alt": 396000,
+    "v": 3600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 906,
+    "label": "SECO1",
+    "event": "cutoff",
+    "alt": 793000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 981,
+    "label": "GCOM-C separation",
+    "event": "payloadSep",
+    "alt": 793000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 3466,
+    "label": "second stage second ignition (SELI2)",
+    "event": "ignition",
+    "alt": 799000,
+    "v": 7400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 3474,
+    "label": "SECO2",
+    "event": "cutoff",
+    "alt": 798000,
+    "v": 7400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 6345,
+    "label": "second stage third ignition (SEIG3i)",
+    "event": "ignition",
+    "alt": 474000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 6413,
+    "label": "SECO3",
+    "event": "cutoff",
+    "alt": 478000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 6484,
+    "label": "SLATS separation",
+    "event": "payloadSep",
+    "alt": 481000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "H-IIA F34 QZS-2",
+  "vehicleId": "h2a202",
+  "variant": "H2A202 (4S fairing)",
+  "date": "2017-06-01",
+  "site": "tanegashima",
+  "pad": "Yoshinobu LP-1",
+  "payloadMassKg": 4000,
+  "primaryMassKg": 4000,
+  "payloadNote": "QZS-2 about 4 t at launch",
+  "targetOrbit": {
+   "kind": "quasi-zenith transfer",
+   "perigeeKm": 250,
+   "apogeeKm": 36140,
+   "inclinationDeg": 31.9
+  },
+  "upperStageBurns": "second stage two burns",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 93,
+  "dogleg": "not stated",
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.jaxa.jp/press/2017/04/20170410_h2af34.pdf",
+    "page": "PDF 8 (flight plan text, azimuth), 11 (table 2), satellite page"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0,
+    "v": 400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 98,
+    "label": "SRB-A burnout (2 % of peak chamber pressure)",
+    "event": "boosterBurnout",
+    "alt": 46000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 108,
+    "label": "SRB-A separation (thrust strut cut)",
+    "event": "boosterSep",
+    "alt": 54000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 250,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 151000,
+    "v": 2600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 398,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 234000,
+    "v": 5200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 406,
+    "label": "first/second stage separation",
+    "event": "stageSep",
+    "alt": 239000,
+    "v": 5200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 412,
+    "label": "second stage first ignition (SEIG1)",
+    "event": "ignition",
+    "alt": 242000,
+    "v": 5200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 754,
+    "label": "SECO1",
+    "event": "cutoff",
+    "alt": 292000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1474,
+    "label": "second stage second ignition (SEIG2)",
+    "event": "ignition",
+    "alt": 256000,
+    "v": 7700.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1654,
+    "label": "SECO2",
+    "event": "cutoff",
+    "alt": 254000,
+    "v": 10200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1704,
+    "label": "QZS-2 separation",
+    "event": "payloadSep",
+    "alt": 274000,
+    "v": 10200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "H3 F9 QZS-7",
+  "vehicleId": "h3",
+  "variant": "H3-22S (two LE-9, two SRB-3, short fairing)",
+  "date": "2026-08-11",
+  "site": "tanegashima",
+  "pad": "Yoshinobu LP-2",
+  "payloadMassKg": 4900,
+  "primaryMassKg": 4900,
+  "payloadNote": "QZS-7 total mass 4,900 kg (Next Spaceflight, secondary; no JAXA figure found)",
+  "targetOrbit": {
+   "kind": "GTO (quasi-geostationary transfer)",
+   "perigeeKm": 370,
+   "apogeeKm": 35586,
+   "inclinationDeg": 22.9
+  },
+  "upperStageBurns": "second stage two burns",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 90,
+  "dogleg": "not stated",
+  "outcome": "success; JAXA confirmed separation about 29 min 4 s after liftoff (planned 29 min 10 s)",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.jaxa.jp/press/2026/07/files/jaxa20260708-1_01.pdf",
+    "page": "PDF 3 (vehicle H3-22S), 7 (flight plan text), 10 (table 2)"
+   },
+   {
+    "url": "https://global.jaxa.jp/press/2026/08/20260811-1_e.html",
+    "page": "flown separation time"
+   },
+   {
+    "url": "https://www.nextspaceflight.com/launches/details/7080",
+    "page": "payload mass"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0,
+    "v": 400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 116,
+    "label": "SRB-3 separation",
+    "event": "boosterSep",
+    "alt": 43000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 224,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 123000,
+    "v": 3200.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 299,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 205000,
+    "v": 5400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 307,
+    "label": "first/second stage separation",
+    "event": "stageSep",
+    "alt": 215000,
+    "v": 5400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 320,
+    "label": "second stage first ignition (SELI1)",
+    "event": "ignition",
+    "alt": 230000,
+    "v": 5400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 773,
+    "label": "SECO1",
+    "event": "cutoff",
+    "alt": 452000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1468,
+    "label": "second stage second ignition (SELI2)",
+    "event": "ignition",
+    "alt": 400000,
+    "v": 7600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1730,
+    "label": "SECO2",
+    "event": "cutoff",
+    "alt": 391000,
+    "v": 10100.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1750,
+    "label": "QZS-7 separation",
+    "event": "payloadSep",
+    "alt": 403000,
+    "v": 10100.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "H3 TF2 VEP-4",
+  "vehicleId": "h3",
+  "variant": "H3-22S (two LE-9, two SRB-3, short fairing)",
+  "date": "2024-02-17",
+  "site": "tanegashima",
+  "pad": "Yoshinobu LP-2",
+  "payloadMassKg": 2675,
+  "primaryMassKg": 2600,
+  "payloadNote": "VEP-4 about 2.6 t (ALOS-3 mass simulator, kept on the stage) + CE-SAT-IE about 70 kg + TIRSAT about 5 kg",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 675,
+   "inclinationDeg": 98.1,
+   "note": "CE-SAT-IE separation orbit"
+  },
+  "upperStageBurns": "second stage one burn to orbit, one deorbit burn",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 90.8,
+  "dogleg": "not stated (pitch plane to 90.8 deg, then the flight plan)",
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.jaxa.jp/press/2023/12/files/20231228-1_01.pdf",
+    "page": "PDF 7 (flight plan text, azimuth), 10 (table 2), payload pages"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0,
+    "v": 400.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 116,
+    "label": "SRB-3 separation",
+    "event": "boosterSep",
+    "alt": 43000,
+    "v": 1500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 214,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 121000,
+    "v": 2100.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 298,
+    "label": "MECO",
+    "event": "cutoff",
+    "alt": 258000,
+    "v": 3600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 305,
+    "label": "first/second stage separation",
+    "event": "stageSep",
+    "alt": 275000,
+    "v": 3600.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 317,
+    "label": "second stage first ignition (SELI1)",
+    "event": "ignition",
+    "alt": 302000,
+    "v": 3500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 996,
+    "label": "SECO1",
+    "event": "cutoff",
+    "alt": 675000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1017,
+    "label": "CE-SAT-IE separation",
+    "event": "payloadSep",
+    "alt": 675000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 1517,
+    "label": "TIRSAT separation",
+    "event": "payloadSep",
+    "alt": 682000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 6433,
+    "label": "deorbit burn ignition (SELI2)",
+    "event": "ignition",
+    "alt": 679000,
+    "v": 7500.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 6459,
+    "label": "deorbit burn cutoff (SECO2)",
+    "event": "cutoff",
+    "alt": 678000,
+    "v": 7100.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   },
+   {
+    "t": 6499,
+    "label": "VEP-4 separation (held by stopper bolts)",
+    "event": "payloadSep",
+    "alt": 676000,
+    "v": 7100.0,
+    "vFrame": "inertial",
+    "note": "speed given to 0.1 km/s"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "PSLV-C54 EOS-06",
+  "vehicleId": "pslvxl",
+  "variant": "PSLV-XL (6 PSOM-XL, 56th PSLV, 24th XL)",
+  "date": "2022-11-26",
+  "site": "sriharikota",
+  "pad": "First Launch Pad",
+  "payloadMassKg": 1171.16,
+  "primaryMassKg": 1117.0,
+  "payloadNote": "EOS-06 1117.0 kg + INS-2B 18.28 + Anand 16.51 + Thybolt (2) 1.45 + Astrocast (4) 17.92, separating masses as listed",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 737.936,
+   "inclinationDeg": 98.341,
+   "semiMajorAxisKm": 7116.073,
+   "note": "Orbit-1 (EOS-06), osculating, altitude w.r.t. equatorial radius 6378.137 km; Orbit-2 511.202 km, 97.450 deg for the passengers"
+  },
+  "upperStageBurns": "PS4 one burn; then two Orbit Change Thruster burns (OCT) to Orbit-2",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 140,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC54/PSLVC54_EOS6_Brochure.pdf",
+    "page": "2 (specifications), 4 (typical flight profile), 5 (satellites)"
+   }
+  ],
+  "events": [
+   {
+    "t": 0.0,
+    "label": "PS1 Ignition",
+    "event": "liftoff",
+    "alt": 24.0,
+    "v": 451.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 0.42,
+    "label": "PSOM XL 1,2 (GL) Ignition",
+    "event": "boosterIgnition",
+    "alt": 24.0,
+    "v": 451.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 0.62,
+    "label": "PSOM XL 3,4 (GL) Ignition",
+    "event": "boosterIgnition",
+    "alt": 24.0,
+    "v": 451.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 25.0,
+    "label": "PSOM XL 5, 6 (AL) Ignition",
+    "event": "boosterIgnition",
+    "alt": 2737.0,
+    "v": 568.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 69.9,
+    "label": "PSOM XL 1,2 (GL) Separation",
+    "event": "boosterSep",
+    "alt": 27058.0,
+    "v": 1312.4,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 70.1,
+    "label": "PSOM XL 3,4 (GL) Separation",
+    "event": "boosterSep",
+    "alt": 27220.0,
+    "v": 1316.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 92.0,
+    "label": "PSOM XL 5,6 (AL) Separation",
+    "event": "boosterSep",
+    "alt": 48661.0,
+    "v": 1893.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 108.44,
+    "label": "PS1 Separation",
+    "event": "stageSep",
+    "alt": 68786.0,
+    "v": 2145.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 108.64,
+    "label": "PS2 Ignition",
+    "event": "ignition",
+    "alt": 69030.0,
+    "v": 2145.0,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 148.64,
+    "label": "Heat Shield Separation",
+    "event": "fairingSep",
+    "alt": 116621.0,
+    "v": 2375.4,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 153.64,
+    "label": "CLG Initiation",
+    "event": "guidanceStart",
+    "alt": 122471.0,
+    "v": 2402.0,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 260.72,
+    "label": "PS2 Separation",
+    "event": "stageSep",
+    "alt": 252739.0,
+    "v": 4057.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 261.92,
+    "label": "PS3 Ignition",
+    "event": "ignition",
+    "alt": 254387.0,
+    "v": 4054.2,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 488.22,
+    "label": "PS3 Separation",
+    "event": "stageSep",
+    "alt": 537508.0,
+    "v": 5838.5,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 498.62,
+    "label": "PS4 Ignition",
+    "event": "ignition",
+    "alt": 548111.0,
+    "v": 5823.3,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 985.68,
+    "label": "PS4 Cutoff",
+    "event": "cutoff",
+    "alt": 741943.0,
+    "v": 7479.4,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 1032.68,
+    "label": "EOS-06 separation",
+    "event": "payloadSep",
+    "alt": 742793.0,
+    "v": 7483.8,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 2483.52,
+    "label": "Orbit Change-1 Start",
+    "event": "ignition",
+    "alt": 755865.0,
+    "v": 7477.8,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 3942.44,
+    "label": "Orbit Change-1 Stop",
+    "event": "cutoff",
+    "alt": 708481.0,
+    "v": 7459.0,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 5493.02,
+    "label": "Orbit Change-2 Start",
+    "event": "ignition",
+    "alt": 563300.0,
+    "v": 7622.6,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 6771.36,
+    "label": "Orbit Change-2 Stop",
+    "event": "cutoff",
+    "alt": 514936.0,
+    "v": 7605.6,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 6861.36,
+    "label": "Thybolt Separation",
+    "event": "payloadSep",
+    "alt": 516394.0,
+    "v": 7604.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 7521.36,
+    "label": "INS-2B Separation",
+    "event": "payloadSep",
+    "alt": 528849.0,
+    "v": 7599.7,
+    "vFrame": "inertial"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "PSLV-C61 EOS-09",
+  "vehicleId": "pslvxl",
+  "variant": "PSLV-XL (6PSOM-XL+S139+PL40+HPS3+L2.5 (Ti))",
+  "date": "2025-05-18",
+  "site": "sriharikota",
+  "pad": "First Launch Pad",
+  "payloadMassKg": 1696.24,
+  "primaryMassKg": 1696.24,
+  "payloadNote": "EOS-09",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 529.107,
+   "inclinationDeg": 97.515,
+   "note": "Orbit-1; Orbit-2 350 km for the spent PS4"
+  },
+  "upperStageBurns": "PS4 one burn; then two OCT burns lowering the spent stage",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": 140,
+  "dogleg": null,
+  "outcome": "failure (third stage, per ISRO mission page): the profile is the planned one",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.isro.gov.in/media_isro/pdf/PSLVC61/PSLV_C61_EOS_09_Brochure.pdf",
+    "page": "3 (specifications), 5 (typical flight profile)"
+   },
+   {
+    "url": "https://www.isro.gov.in/Mission_PSLV_C61_EOS_09.html",
+    "page": "outcome"
+   }
+  ],
+  "events": [
+   {
+    "t": 0.0,
+    "label": "PS1 Ignition",
+    "event": "liftoff",
+    "alt": 24.0,
+    "v": 451.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 0.42,
+    "label": "PSOM XL 1,2 (GL) Ignition",
+    "event": "boosterIgnition",
+    "alt": 24.0,
+    "v": 451.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 0.62,
+    "label": "PSOM XL 3,4 (GL) Ignition",
+    "event": "boosterIgnition",
+    "alt": 24.0,
+    "v": 451.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 25.0,
+    "label": "PSOM XL 5, 6 (AL) Ignition",
+    "event": "boosterIgnition",
+    "alt": 2734.0,
+    "v": 568.8,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 69.9,
+    "label": "PSOM XL 1,2 (GL) Separation",
+    "event": "boosterSep",
+    "alt": 26356.0,
+    "v": 1281.3,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 70.1,
+    "label": "PSOM XL 3,4 (GL) Separation",
+    "event": "boosterSep",
+    "alt": 26511.0,
+    "v": 1285.6,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 92.0,
+    "label": "PSOM XL 5,6 (AL) Separation",
+    "event": "boosterSep",
+    "alt": 46710.0,
+    "v": 1823.3,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 111.64,
+    "label": "PS1 Separation",
+    "event": "stageSep",
+    "alt": 69480.0,
+    "v": 2141.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 111.84,
+    "label": "PS2 Ignition",
+    "event": "ignition",
+    "alt": 69712.0,
+    "v": 2141.0,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 152.78,
+    "label": "PLF Separation",
+    "event": "fairingSep",
+    "alt": 115535.0,
+    "v": 2376.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 157.78,
+    "label": "CLG Initiation",
+    "event": "guidanceStart",
+    "alt": 120938.0,
+    "v": 2402.7,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 264.34,
+    "label": "PS2 Separation",
+    "event": "stageSep",
+    "alt": 231670.0,
+    "v": 4034.2,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 265.54,
+    "label": "PS3 Ignition",
+    "event": "ignition",
+    "alt": 232962.0,
+    "v": 4031.3,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 493.0,
+    "label": "PS3 Separation",
+    "event": "stageSep",
+    "alt": 443841.0,
+    "v": 5830.7,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 503.4,
+    "label": "PS4 Ignition",
+    "event": "ignition",
+    "alt": 450790.0,
+    "v": 5820.5,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 1012.24,
+    "label": "PS4 Cutoff",
+    "event": "cutoff",
+    "alt": 533914.0,
+    "v": 7591.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 1059.24,
+    "label": "EOS-09 Separation",
+    "event": "payloadSep",
+    "alt": 534863.0,
+    "v": 7595.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 2231.52,
+    "label": "Orbit Change-1 Ignition",
+    "event": "ignition",
+    "alt": 550079.0,
+    "v": 7588.1,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 2756.78,
+    "label": "Orbit Change-1 Cut-off",
+    "event": "cutoff",
+    "alt": 536391.0,
+    "v": 7547.9,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 4952.52,
+    "label": "Orbit Change-2 Start",
+    "event": "ignition",
+    "alt": 377087.0,
+    "v": 7733.7,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 5462.04,
+    "label": "Orbit Change-2 Cut-off",
+    "event": "cutoff",
+    "alt": 361950.0,
+    "v": 7696.5,
+    "vFrame": "inertial"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "PSLV-C40 Cartosat-2 Series",
+  "vehicleId": "pslvxl",
+  "variant": "PSLV-XL (6 x 12.2 t strap-ons, lift-off 320 t)",
+  "date": "2018-01-12",
+  "site": "sriharikota",
+  "pad": "First Launch Pad",
+  "payloadMassKg": 1323,
+  "primaryMassKg": 710,
+  "payloadNote": "31 satellites, about 1323 kg in all; Cartosat-2 Series 710 kg",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 505,
+   "inclinationDeg": 97.47,
+   "note": "then PS4 restarts lower to about 359 km for Microsat"
+  },
+  "upperStageBurns": "PS4 four burns (one to 505 km, three restarts after)",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": null,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://www.isro.gov.in/media_isro/pdf/Publications/Brochures/PSLVC40Cartosat2SeriesMission.pdf",
+    "page": "2 (typical flight profile, mission, at a glance)"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "First Stage Ignition",
+    "event": "liftoff",
+    "alt": 23.8,
+    "v": 451.89,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 25.0,
+    "label": "Strap-on 5,6 (Airlit) Ignition",
+    "event": "boosterIgnition",
+    "alt": 2869.0,
+    "v": 581.76,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 69.9,
+    "label": "Strap-on 1, 2 (Groundlit) Separation",
+    "event": "boosterSep",
+    "alt": 27313.0,
+    "v": 1340.61,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 70.1,
+    "label": "Strap-on 3, 4 (Groundlit) Separation",
+    "event": "boosterSep",
+    "alt": 27473.0,
+    "v": 1345.34,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 92.0,
+    "label": "Strap-on 5, 6 (Airlit) Separation",
+    "event": "boosterSep",
+    "alt": 48223.0,
+    "v": 1907.66,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 108.62,
+    "label": "First Stage Separation",
+    "event": "stageSep",
+    "alt": 67599.0,
+    "v": 2165.63,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 108.82,
+    "label": "Second Stage Ignition",
+    "event": "ignition",
+    "alt": 67831.0,
+    "v": 2164.78,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 151.72,
+    "label": "Payload Fairing Separation",
+    "event": "fairingSep",
+    "alt": 115633.0,
+    "v": 2423.45,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 261.34,
+    "label": "Second Stage Separation",
+    "event": "stageSep",
+    "alt": 229224.0,
+    "v": 4063.6,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 262.54,
+    "label": "Third Stage Ignition",
+    "event": "ignition",
+    "alt": 230492.0,
+    "v": 4060.74,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 491.72,
+    "label": "Third Stage Separation",
+    "event": "stageSep",
+    "alt": 434362.0,
+    "v": 5880.39,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 501.72,
+    "label": "Fourth Stage Ignition",
+    "event": "ignition",
+    "alt": 440605.0,
+    "v": 5871.32,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 996.8,
+    "label": "Fourth Stage Cut-off (Injection)",
+    "event": "cutoff",
+    "alt": 509365.0,
+    "v": 7605.49,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 1038.8,
+    "label": "Cartosat-2 Series Satellite Separation",
+    "event": "payloadSep",
+    "alt": 510213.0,
+    "v": 7609.48,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 1436.8,
+    "label": "QP-2.2 Separation (last QP satellite)",
+    "event": "payloadSep",
+    "alt": 519049.0,
+    "v": 7605.2,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 3493.52,
+    "label": "Fourth Stage Engine Restart 1",
+    "event": "ignition",
+    "alt": 505328.0,
+    "v": 7608.63,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 3498.24,
+    "label": "Fourth Stage Shut Off - 1",
+    "event": "cutoff",
+    "alt": 505335.0,
+    "v": 7578.23,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 6294.02,
+    "label": "Fourth Stage Engine Restart 2",
+    "event": "ignition",
+    "alt": 359352.0,
+    "v": 7731.73,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 6298.74,
+    "label": "Fourth Stage Shut Off - 2",
+    "event": "cutoff",
+    "alt": 359367.0,
+    "v": 7698.04,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 6335.74,
+    "label": "Microsat Separation",
+    "event": "payloadSep",
+    "alt": 359584.0,
+    "v": 7691.32,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 7208.02,
+    "label": "Fourth Stage Engine Restart 3",
+    "event": "ignition",
+    "alt": 374783.0,
+    "v": 7688.08,
+    "vFrame": "inertial"
+   },
+   {
+    "t": 7221.62,
+    "label": "Fourth Stage Shut Off - 3",
+    "event": "cutoff",
+    "alt": 374978.0,
+    "v": 7681.12,
+    "vFrame": "inertial"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "Vega-C VV26 Biomass",
+  "vehicleId": "vegac",
+  "variant": "Vega-C (P120C, Zefiro-40, Zefiro-9, AVUM+)",
+  "date": "2025-04-29",
+  "site": "kourou",
+  "pad": "SLV (ELV)",
+  "payloadMassKg": 1240,
+  "primaryMassKg": 1131,
+  "payloadNote": "total payload 1240 kg; Biomass 1131 kg at launch",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 666,
+   "inclinationDeg": 98
+  },
+  "upperStageBurns": "AVUM+ two burns to orbit, a third to deorbit",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": null,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://newsroom.arianespace.com/vega-c-flight-vv26/?lang=eng",
+    "page": "LAUNCH KIT VV26 (EN), PDF 1-3 (mission, satellite), 5 (flight sequence)"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0
+   },
+   {
+    "t": 145,
+    "label": "1st stage (P120C) separation",
+    "event": "stageSep",
+    "alt": 63000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 271,
+    "label": "2nd stage (Zefiro-40) separation",
+    "event": "stageSep",
+    "alt": 174000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 283,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 185000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 430,
+    "label": "3rd stage (Zefiro-9) separation",
+    "event": "stageSep",
+    "alt": 276000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 480,
+    "label": "1st ignition of AVUM+ (H0 +8 min)",
+    "event": "ignition",
+    "alt": 285000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed); time to the minute"
+   },
+   {
+    "t": 3180,
+    "label": "2nd ignition of AVUM+ (H0 +53 min)",
+    "event": "ignition",
+    "note": "time to the minute; band 650+ km"
+   },
+   {
+    "t": 3420,
+    "label": "separation of Biomass (H0 +57 min)",
+    "event": "payloadSep",
+    "note": "time to the minute; band 650+ km"
+   },
+   {
+    "t": 6360,
+    "label": "3rd ignition of AVUM+ (H0 +1 h 46 min)",
+    "event": "ignition",
+    "note": "time to the minute"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "Vega-C VV28 KOMPSAT-7",
+  "vehicleId": "vegac",
+  "variant": "Vega-C (P120C, Zefiro-40, Zefiro-9, AVUM+)",
+  "date": "2025-12-01",
+  "site": "kourou",
+  "pad": "SLV (ELV)",
+  "payloadMassKg": 1900,
+  "primaryMassKg": 1810,
+  "payloadNote": "total payload approximately 1.9 tons; KOMPSAT-7 about 1810 kg at launch",
+  "targetOrbit": {
+   "kind": "SSO",
+   "altitudeKm": 576,
+   "inclinationDeg": null,
+   "note": "no inclination given"
+  },
+  "upperStageBurns": "AVUM+ two burns to orbit, a third to deorbit",
+  "boosterRecovery": "none (expendable)",
+  "launchAzimuthDeg": null,
+  "dogleg": null,
+  "outcome": "success",
+  "kind": "planned",
+  "sources": [
+   {
+    "url": "https://newsroom.arianespace.com/vega-c-flight-vv28/?lang=eng",
+    "page": "LAUNCH KIT VV28 (EN), PDF 1-3 (mission, satellite), 5 (flight sequence); date is the kit's local date"
+   }
+  ],
+  "events": [
+   {
+    "t": 0,
+    "label": "liftoff",
+    "event": "liftoff",
+    "alt": 0
+   },
+   {
+    "t": 149,
+    "label": "1st stage (P120C) separation",
+    "event": "stageSep",
+    "alt": 63000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 275,
+    "label": "2nd stage (Zefiro-40) separation",
+    "event": "stageSep",
+    "alt": 143000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 286,
+    "label": "fairing separation",
+    "event": "fairingSep",
+    "alt": 151000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 440,
+    "label": "3rd stage (Zefiro-9) separation",
+    "event": "stageSep",
+    "alt": 231000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 447,
+    "label": "1st ignition of AVUM+ (H0 +7 min 27 s)",
+    "event": "ignition",
+    "alt": 233000,
+    "note": "altitude read from the band it sits on in the kit flight-sequence graphic (km, rounded as printed)"
+   },
+   {
+    "t": 2423,
+    "label": "2nd ignition of AVUM+ (H0 +40 min 23 s)",
+    "event": "ignition",
+    "note": "band 570+ km"
+   },
+   {
+    "t": 2640,
+    "label": "separation of KOMPSAT-7 (H0 +44 min)",
+    "event": "payloadSep",
+    "note": "time to the minute; band 570+ km"
+   },
+   {
+    "t": 6660,
+    "label": "3rd ignition of AVUM+ (H0 +1 h 51 min)",
+    "event": "ignition",
+    "note": "time to the minute"
+   }
+  ],
+  "notes": []
+ }
+]

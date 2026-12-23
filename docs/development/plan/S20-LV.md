@@ -38,9 +38,16 @@ The order of phases is the usual one, for example [arXiv 1910.03268](https://arx
 5. **Insertion** at the target orbit's own perigee, for a transfer orbit as for a circular one up to 2,000 km. A transfer whose perigee is not given takes 185 km. When no kick reaches a circular target directly, today's perigee of 200 km with the apogee at the target. A flight to a station keeps its published insertion orbit.
 6. **Cut-off** on such an insertion: when the orbit's semi-major axis reaches the target's. This is rule B. Today's rules in `src/physics/sim/ascent.ts` read an apoapsis past the target as a stall or a runaway and stop the engine early. The depletion and range-safety rules still hold. A candidate whose apsides end more than 60 km from a circular target is rejected: PEG may turn its thrust by at most 0.8 rad from its mean direction, so from a flat climb it meets the speed and misses the height.
 7. **Search:** kicks of 1.5, 2.5, 4, 6.5, 9, 11, 14, 18 and 24°, ending after two failures in a row, then 0.8 and 1.25 times the best, then 0.9 and 1.1 times the best. For a weak last stage after a solid one (PSLV) also the coast before it: 3, 60 or 110 s. A candidate is rejected when it does not reach orbit or passes the vehicle's max q or, in six-DOF, any bound of [FLIGHT-PROFILE-METHOD](../../FLIGHT-PROFILE-METHOD.md) (angle in dense air, q·α, turn rate, the aerodynamic table). The best leaves the most mass after the burns still owed to the target.
+   In LV-3a's code, after its review:
+   - The search flies the point mass and the nominal flight, without the mission's faults, dispersions or navigation errors. A six-DOF mission's choice must then reach orbit in six-DOF, at its kick or at 1.25 or 0.8 times it.
+   - The four best are flown to the mission's end, and the first that ends on its target is taken. When none does, they are flown again with PEG's cycle at 1 s, then the low insertion is tried. A transfer is not flown to its end.
+   - An elliptical target below 2,000 km is held to its own two apsides, and burns are owed to it, as for a circle.
+   - A stage so weak that the plan treats it as a kick stage (Vega-C's AVUM) has no coast searched.
+   - A burn with the energy but a perigee under 140 km is not cut off by rule B.
+   - Not yet checked on a six-DOF candidate: the bounds on dense-air angle, q·α, turn rate and the aerodynamic table, except the break-up the flight itself reports. LV-3b owes them.
 8. **No candidate left:** the vehicle's own defaults fly, and the page says the profile is the generic one.
 
-The search is `autotune` with a new mode, not a new module. It takes about 12 point-mass ascents for each kind of insertion and each coast, 0.5 to 2 s each on this machine with PEG's cycle at 4 s: too slow to run unasked on every change of a slider, see §8.
+The search is a module of its own, `src/physics/ascent-design.ts`, because it changes what the flight does and not only its three figures. It takes about 12 point-mass ascents for each kind of insertion and each coast, 0.5 to 2 s each on this machine with PEG's cycle at 4 s: too slow to run unasked on every change of a slider, see §8.
 
 ## 3. What the pre-check gives
 
@@ -99,6 +106,8 @@ These rows are the first version of the method (kicks up to 28°, direct inserti
 | Vega-C VV28 | 22, 19 | none published |
 | **mean** | **15.8, 9.5** | **14.8, 8.5** |
 
+LV-3a's module, flown on the same 13 with the same data (`tests/fixtures/astro/evidence/lv-designer/module-run.txt`), gives 9.8 % in height and 9.1 % in speed against 15.8 and 15.2 for today's guidance. PSLV C40 went from 6 to 9 %: its pitch-over now keeps to 1 °/s, and the best one moved from 12.6 to 14°.
+
 This second run is tuned on the flights it is measured on, so it proves nothing; the closed flights will. What both runs say:
 
 - **The solids' taper matters as much as the steering.** On PSLV each alone leaves about 18 to 26 %, both together 5 to 7 %. The gain holds for factors from 1.1 to 1.3, so it does not hang on one value.
@@ -108,7 +117,7 @@ This second run is tuned on the flights it is measured on, so it proves nothing;
 - **Falcon 9's speeds** get worse because the shallower climb shows the thrust that is too high.
 - H3's published propellant (224.5 t), thrust and specific impulse last 319 s, and its plan cuts off at 299 s. Open.
 
-The scripts, the patch and the output are in the project's folder, `orbitlab/lv-designer/`. They go into the repository as evidence with the first code PR.
+The scripts, the patch, the flights and the outputs are in `tests/fixtures/astro/evidence/lv-designer/`.
 
 ## 4. The work, in order
 
@@ -118,7 +127,7 @@ The order of the vehicles is Falcon 9, Soyuz-2.1b, Angara-A5, Electron, as propo
 |---|---|---|
 | LV-1 | The source ledger as a report, each number with its source or marked as an estimate. A draft for the first four exists | no |
 | LV-2 | The sourced corrections: the audit's for Falcon 9 and Electron; Blok I's propellant (23,000 to 25,400 kg), Fregat-M's dry mass, the ST fairing; Angara's core, URM-2 and fairing; H3's masses and throttling; the start of the solids' taper, for which a published curve is looked for first | yes, after the owner's table |
-| LV-3a | Rules A and B, the heading table and the search, off by default | no |
+| LV-3a | Rules A and B, the heading table and the search, off by default: built, `src/physics/ascent-design.ts`, called by nothing yet | no |
 | LV-3b | The search used for the missions of §5, with its text on the page | yes, after the owner's table |
 | LV-4 | Angara-A5 without its upper stage | new configuration |
 

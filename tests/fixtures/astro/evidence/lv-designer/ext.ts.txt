@@ -1,0 +1,19 @@
+import { Simulation } from '/home/claude/wt-oe9-screen/src/physics/simulation';
+import { DEFAULT_FAILURE, guidanceForVehicle } from '/home/claude/wt-oe9-screen/src/physics/defaults';
+import { orbitById } from '/home/claude/wt-oe9-screen/src/data/orbits';
+import { vehicleById } from '/home/claude/wt-oe9-screen/src/data/vehicles';
+import { siteById } from '/home/claude/wt-oe9-screen/src/data/sites';
+import { defaultDynamics } from '/home/claude/wt-oe9-screen/src/physics/rigid/config';
+import { TIMELINE_REFERENCES, FALCON9_REFERENCES } from '/home/claude/wt-oe9-screen/tests/validation/reference-data';
+import { writeFileSync } from 'node:fs';
+const out:any[]=[];
+for(const R of [...FALCON9_REFERENCES,...TIMELINE_REFERENCES] as any[]){const m=R.mission;const sim:any=new Simulation({vehicleId:m.vehicleId,satelliteId:m.satelliteId,siteId:m.siteId,orbit:{...orbitById(m.orbitId),...m.orbit},launchTime:m.launchTime,payloadMassOverride:m.payloadMass,
+ guidance:guidanceForVehicle(vehicleById(m.vehicleId),undefined,'pointMass'),guidanceResolved:true,failure:{...DEFAULT_FAILURE},boosterRecovery:!!m.recoveryPlan,recoveryPlan:m.recoveryPlan,dynamics:{...defaultDynamics(m.vehicleId),model:'pointMass'}},{headless:true});
+ const seg:any[]=[];const app:any[]=[];let g=0;while(!sim.done&&!sim.isFailed()&&sim.state.t<1500&&g++<1e6){const t=sim.state.t,V=sim.vehicle;const m0=V.totalMass();const th=sim.state.throttle;const a=V.thrust(t,0,th),b=V.thrust(t,101325,th);const f0=sim.events.length;
+  if(sim.state.liftoff||t>=0)app.push([t,sim.state.altitude,sim.state.airspeed,sim.state.speed,sim.state.q,sim.state.vz]);
+  sim.step(sim.suggestedDt());if(t>=0)seg.push([t,sim.state.t-t,a.thrust??a.total??a.F,b.thrust??b.total??b.F,m0-V.totalMass(),V.frontalArea()]);
+  if(sim.events.some((e:any)=>e.key==='evt.seco'||e.key==='evt.parkingOrbit'))break;}
+ const s=siteById(m.siteId) as any;const vs=sim.vehicleSpec;
+ out.push({id:R.id,mission:m,lat:s.lat??s.latitude,inc:sim.plan.ascentInclination,ins:[sim.plan.insertionAltitude,sim.plan.insertionApoapsis],target:[sim.plan.target.perigee,sim.plan.target.apogee],fairing:vs.fairing,maxQ:vs.maxQ,seg,app,events:sim.events.map((e:any)=>[e.key,e.t]),ref:R,m0:sim.vehicle.totalMass(),rec:!!m.recoveryPlan,stages:vs.stages.map((x:any)=>({dry:x.dryMass,prop:x.propellantMass,re:!!x.restartable,F:x.engine.thrustVac,isp:x.engine.ispVac,n:x.engine.count??1}))});
+ console.log(R.id,seg.length,seg[0],s.lat,sim.plan.ascentInclination*57.3,sim.plan.insertionAltitude,sim.plan.insertionApoapsis,sim.events.filter((e:any)=>/Sep|meco|seco|ignition/.test(e.key)).map((e:any)=>e.key.slice(4)+'@'+e.t.toFixed(0)).join(' '));}
+writeFileSync('/home/claude/scratch-lv/ext.json',JSON.stringify(out));

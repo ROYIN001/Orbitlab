@@ -1,0 +1,37 @@
+// The search as the brief describes it, flown by a patched copy of the app (scratch-lv/repo): kick grid, PEG from q < 500 Pa, energy cut-off on a direct insertion.
+import { Simulation } from '/home/claude/scratch-lv/repo/src/physics/simulation';
+import { DEFAULT_FAILURE, guidanceForVehicle } from '/home/claude/scratch-lv/repo/src/physics/defaults';
+import { orbitById } from '/home/claude/scratch-lv/repo/src/data/orbits';
+import { vehicleById } from '/home/claude/scratch-lv/repo/src/data/vehicles';
+import { defaultDynamics } from '/home/claude/scratch-lv/repo/src/physics/rigid/config';
+import { readFileSync } from 'node:fs';
+const DEV=JSON.parse(readFileSync('/mnt/project-files/orbitlab/lv-designer/flights/development.json','utf8'));const LIST=(DEV.flights??DEV).map((x:any)=>{const o=x.targetOrbit;const irid=/Iridium/.test(x.name);const pe=(irid?625:o.altitudeKm??o.perigeeKm??185)*1e3,ap=(irid?625:o.altitudeKm??o.apogeeKm)*1e3;const inc=irid?86.66:o.inclinationDeg??(/VV28/.test(x.name)?97.7:/Es'hail/.test(x.name)?27:undefined);
+ const rec=/launch site/.test(x.boosterRecovery)?{core:{kind:'landingZone',zoneId:'lz1'}}:/droneship/.test(x.boosterRecovery)?{core:{kind:'droneShip'}}:undefined;
+ const tk=(x.payloadSepTime??0);return{id:x.name,az:x.launchAzimuthDeg??(/C40/.test(x.name)?140:undefined),kind:x.kind,mission:{vehicleId:x.vehicleId,siteId:x.site,satelliteId:'earthObs',orbitId:'custom',orbit:{perigee:pe,apogee:ap,inclination:inc,raanMode:'free'},payloadMass:x.payloadMassKg,launchTime:new Date('2026-09-22T18:00:00Z'),recoveryPlan:rec},
+ milestones:x.events.filter((e:any)=>e.alt&&e.t>5&&e.event!=='payloadSep'&&e.event!=='other').map((e:any)=>({t:e.t,alt:e.alt,v:e.v,vFrame:/inertial/i.test(e.vFrame??'')?'inertial':undefined}))}});
+if(process.argv[2]==='list'){for(const x of LIST)console.log(JSON.stringify(x).slice(0,420));process.exit(0)}
+const RE=6378137,MU=3.986004418e14;const interp=(tr:any,t:number,k:number)=>{let i=1;while(i<tr.length-1&&tr[i][0]<t)i++;const a=tr[i-1],b=tr[i];return a[k]+(b[k]-a[k])*(t-a[0])/(b[0]-a[0]||1)};
+const AZ:any=Object.fromEntries(LIST.filter((x:any)=>x.az!==undefined).map((x:any)=>[x.id,x.az]));const only=process.argv.slice(2);let flights=0;
+for(const R of LIST as any[]){if(!only.some(x=>R.id.includes(x)))continue;const m=R.mission,v=vehicleById(m.vehicleId);const orb:any={...orbitById(m.orbitId),...m.orbit};
+ const pts:any[]=[];if(R.trace)for(const q of[...R.trace,R.atMeco])pts.push([q.t,q.alt,q.v,2]);else for(const q of R.milestones)if(q.alt)pts.push([q.t,q.alt,q.v,q.vFrame||false?3:2]);if(!pts.length)continue;
+ (globalThis as any).NOBIAS=true;const DATA=process.env.DATA==='1';const s0:any=v.stages[0],s1:any=v.stages[1];
+ if(DATA&&m.vehicleId==='pslvxl'){s0.engine.peakFactor=1.2;for(const b of s0.boosters)b.engine.peakFactor=1.2}
+ if(DATA&&m.vehicleId==='h3'){s0.dryMass=15500;s0.propellantMass=224500;s1.dryMass=3400;s1.propellantMass=24600;s0.boosters[0].dryMass=9000;s0.boosters[0].propellantMass=67200;(v as any).fairing.mass=1800;if(!/TF2/.test(R.id))(globalThis as any).LATE=[279,0.66]}
+ if(DATA&&process.env.PF)for(const st of v.stages as any[])for(const e of [st.engine,...(st.boosters??[]).map((b:any)=>b.engine)])if(e?.solid&&(e.peakFactor??1.2)>+process.env.PF)e.peakFactor=+process.env.PF;
+ const last:any=v.stages[v.stages.length-1],delay0=last.ignitionDelay;
+ const fly=(o:{kick?:number,direct?:boolean,coast?:number})=>{flights++;last.ignitionDelay=o.coast??delay0;const g:any={...guidanceForVehicle(v,undefined,'pointMass')};const d=o.kick!==undefined;if(d){g.pitchProgram=undefined;g.kickAngle=o.kick;g.maxTurnRate=1;g.closedLoopStart=-500;if(o.direct)g.parkingAltitude=orb.perigee}
+  const sim:any=new Simulation({vehicleId:m.vehicleId,satelliteId:m.satelliteId,siteId:m.siteId,orbit:{...orb,...(d&&AZ[R.id]?{flightAzimuth:AZ[R.id]}:{})},launchTime:m.launchTime,payloadMassOverride:m.payloadMass,guidance:g,guidanceResolved:true,failure:{...DEFAULT_FAILURE},boosterRecovery:!!m.recoveryPlan,recoveryPlan:m.recoveryPlan,dynamics:{...defaultDynamics(m.vehicleId),model:'pointMass',...(d?{explicitGuidance:{law:'peg',cycleS:4}}:{})}},{headless:true});
+  const tr:any[]=[];let n=0,q=0;while(!sim.done&&!sim.isFailed()&&sim.state.t<2000&&n++<1e6){const s=sim.state;if(s.t>=0){tr.push([s.t,s.altitude,s.airspeed,s.speed]);if(s.t>10)q=Math.max(q,s.q)}if(d&&s.t>70&&s.altitude<8e3)break;sim.step(sim.suggestedDt());if(sim.events.some((e:any)=>e.key==='evt.seco'||e.key==='evt.parkingOrbit'))break}
+  const s=sim.state,A=(k:any)=>[k.x??k[0],k.y??k[1],k.z??k[2]],r=A(s.r),w=A(s.v),rr=Math.hypot(...r),v2=w[0]**2+w[1]**2+w[2]**2,rv=r[0]*w[0]+r[1]*w[1]+r[2]*w[2],a=1/(2/rr-v2/MU),e=Math.sqrt(Math.max(0,1-(rr*rr*v2-rv*rv)/MU/a));
+  const pe=(a*(1-e)-RE)/1e3,ap=(a*(1+e)-RE)/1e3;const seco=sim.events.find((e:any)=>e.key==='evt.seco')?.t;const st=sim.vehicle.active?.spec;const ve=(st?.engine?.ispVac??330)*9.80665;
+  // speed still owed to the target from here (Hohmann from the orbit reached), charged as mass
+  const circ=orb.apogee<2e6&&orb.perigee>300e3;const T=(orb.perigee+orb.apogee)/2;const vv=(x:number,a:number)=>Math.sqrt(MU*(2/x-1/a));const rP=RE+pe*1e3,rA=RE+ap*1e3,rT=RE+T;
+  const owed=(first:number,other:number)=>{const a1=(rP+rA)/2,a2=(other+rT)/2;return Math.abs(vv(other,a2)-vv(other,a1))+Math.abs(vv(rT,rT)-vv(rT,a2))+0*first};const tgt=!circ||pe<100?0:Math.min(owed(rA,rP),owed(rP,rA));const off=circ&&o.direct&&(Math.abs(pe-T/1e3)>60||Math.abs(ap-T/1e3)>60);const mass=sim.vehicle.totalMass()*Math.exp(-tgt/ve);
+  return{ok:!sim.isFailed()&&seco!==undefined&&pe>100&&!off,pe,ap,seco,mass,q:q/1e3,tr,kick:o.kick,direct:o.direct}};
+ const app=fly({});const qLim=v.maxQ/1e3;const show=(n:string,f:any)=>{const p=pts.filter(x=>x[0]<=f.tr.at(-1)[0]+1);const E=(k:number)=>{const u=p.filter(x=>k===1||x[2]);return u.length?(u.reduce((a,x)=>a+Math.abs(interp(f.tr,x[0],k===1?1:x[3])/x[k]-1),0)/u.length*100).toFixed(0)+'%':'-'};
+  console.log(R.id.slice(0,22).padEnd(23),n.padEnd(20),'h',E(1).padStart(4),'v',E(2).padStart(4),`pts ${p.length}/${pts.length}`,'seco',f.seco?.toFixed(0),'orbit',f.pe.toFixed(0)+'x'+f.ap.toFixed(0),'q',f.q.toFixed(0)+'/'+qLim,'m',(f.mass/1e3).toFixed(2),f.ok?'':'FAIL',p.map(x=>(x[1]/1e3).toFixed(0)+'→'+(interp(f.tr,x[0],1)/1e3).toFixed(0)).join(' '))};
+ show('app',app);const cs=m.vehicleId==='pslvxl'?[3,60,110]:[undefined];const canD=!/crs|soyuz|progress/.test(R.id);const modes:any[]=[[false,undefined],...(canD?cs.map(c=>[true,c]):[])];let top:any=null;
+ for(const[direct,coast]of modes){let best:any=null;let bad=0;const seen=new Map<number,any>();const at=(k:number)=>{k=+k.toFixed(2);if(!seen.has(k)){const f=fly({kick:k,direct,coast});seen.set(k,f);if(f.ok&&f.q<=qLim*1.02&&(!best||f.mass>best.mass))best=f}return seen.get(k)};
+  for(const k of [1.5,2.5,4,6.5,9,11,14,18,24]){const f=at(k);if(f.ok)bad=0;else if(best&&++bad>=2)break}if(best){const b=best.kick;at(b*.8);at(b*1.25);const c=best.kick;at(c*.9);at(c*1.1)}
+  if(best){best.nm=(direct?'direct':'low')+(coast?' c'+coast:'')+' k'+best.kick;show(best.nm,best);if(!top||(top.direct===false&&direct)||best.mass>top.mass)top=best}else console.log(R.id,direct?'direct':'low','no kick reaches orbit',[...seen.values()].map(f=>f.kick+':'+f.pe.toFixed(0)+'x'+f.ap.toFixed(0)).join(' '))}
+ if(top)show('PICK '+top.nm,top)}

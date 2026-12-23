@@ -297,10 +297,12 @@ export class AscentGuidance {
       this.kickStart = inp.t;
     }
     // The gravity turn's hand-over to the closed loop, read by the kick's backstop below and by the hand-over
-    // itself: q below ~4 kPa high enough and late enough, or the altitude ceiling; or the fixed time.
-    const fixedHandover = p.closedLoopStart !== undefined;
+    // itself: q below ~4 kPa high enough and late enough, or the altitude ceiling; or the fixed time; or a designed
+    // ascent's own q (`AscentDesign`), at which the turn is not blended into the closed loop early either.
+    const fixedHandover = p.closedLoopStart !== undefined || p.design !== undefined;
     const height = inp.height ?? inp.altitude;
-    const handoverDue = fixedHandover ? inp.t >= p.closedLoopStart!
+    const handoverDue = p.design ? inp.q < p.design.handoverQ && inp.t > 60 && height > 25e3
+      : fixedHandover ? inp.t >= p.closedLoopStart!
       : (inp.q < 4000 && height > 25e3 && inp.t > 30) || height >= p.gravityTurnEnd;
     if (this.phase === 'kick') {
       // measured about the plumb line for the whole kick, n̂ and ĉ × n̂ (W-L, Task 3, "Then", item 3)
