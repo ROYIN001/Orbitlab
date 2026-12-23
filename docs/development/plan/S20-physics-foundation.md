@@ -224,7 +224,7 @@ Acceptance for M-ORBIT-019 to -023 is S14's, unchanged. Each new tool gets its b
 | LV-3 | Flight profiles by `docs/FLIGHT-PROFILE-METHOD.md`: fitted on some flights, checked once on held-out flights, both flight models. Class B needs held-out rows within 5 %; where no second source exists the row is labelled and stays C |
 | LV-4 | Angara-A5 without its upper stage as a reference configuration (M-PHYSICS-048) |
 
-Phase 4 starts after W-L, so nothing is tuned twice.
+Phase 4 starts after W-L, so nothing is tuned twice. The brief is [S20-LV](S20-LV.md), which widens LV-3 to flights that were never flown (the owner's answer of 2026-12-23).
 
 ### 5.6 Phase 5 — the remaining add-ons
 
