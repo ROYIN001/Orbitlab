@@ -1,28 +1,28 @@
-180d burn -10 {'ok': 27, 'changed': 12} worst passed 0.181
+180d burn -10 {'changed': 17, 'ok': 22} worst passed 0.134
 180d burn -2 {'ok': 39} worst passed 0.053
 180d burn -5 {'ok': 39} worst passed 0.117
-180d burn 10 {'ok': 25, 'changed': 14} worst passed 0.268
+180d burn 10 {'ok': 22, 'changed': 12, 'raised': 5} worst passed 0.174
 180d burn 2 {'ok': 39} worst passed 0.055
 180d burn 5 {'ok': 39} worst passed 0.137
 180d moved sets {'ok': 117} worst passed 0.010
 1y burn -10 {'changed': 23, 'ok': 16} worst passed 0.194
 1y burn -2 {'ok': 39} worst passed 0.125
-1y burn -5 {'changed': 4, 'ok': 35} worst passed 0.175
-1y burn 10 {'noise': 3, 'changed': 23, 'ok': 13} worst passed 0.253
+1y burn -5 {'changed': 3, 'ok': 36} worst passed 0.175
+1y burn 10 {'raised': 21, 'ok': 10, 'changed': 8} worst passed 0.212
 1y burn 2 {'ok': 39} worst passed 0.143
-1y burn 5 {'changed': 7, 'ok': 32} worst passed 0.233
+1y burn 5 {'raised': 2, 'ok': 31, 'changed': 6} worst passed 0.231
 1y moved sets {'ok': 117} worst passed 0.010
 3y burn -10 {'changed': 34, 'ok': 3, 'noise': 2} worst passed 0.203
-3y burn -2 {'ok': 17, 'changed': 22} worst passed 0.298
+3y burn -2 {'ok': 16, 'changed': 23} worst passed 0.234
 3y burn -5 {'ok': 9, 'changed': 30} worst passed 0.191
-3y burn 10 {'noise': 3, 'raised': 29, 'ok': 2, 'changed': 5} worst passed 0.181
-3y burn 2 {'ok': 14, 'changed': 11, 'raised': 9, 'noise': 5} worst passed 0.273
-3y burn 5 {'ok': 9, 'changed': 2, 'raised': 22, 'noise': 6} worst passed 0.333
-3y moved sets {'ok': 117} worst passed 0.031
+3y burn 10 {'raised': 36, 'ok': 2, 'changed': 1} worst passed 0.181
+3y burn 2 {'ok': 12, 'raised': 22, 'changed': 5} worst passed 0.180
+3y burn 5 {'changed': 4, 'raised': 29, 'ok': 6} worst passed 0.176
+3y moved sets {'ok': 116, 'raised': 1} worst passed 0.031
 5y burn -10 {'changed': 22, 'noise': 8, 'ok': 1} worst passed 0.058
 5y burn -2 {'changed': 22, 'ok': 9} worst passed 0.254
-5y burn -5 {'changed': 20, 'noise': 7, 'ok': 4} worst passed 0.334
-5y burn 10 {'raised': 27, 'changed': 2, 'ok': 1, 'noise': 1} worst passed 0.091
-5y burn 2 {'raised': 15, 'noise': 6, 'ok': 7, 'changed': 3} worst passed 0.249
-5y burn 5 {'raised': 22, 'ok': 3, 'noise': 4, 'changed': 2} worst passed 0.157
-5y moved sets {'ok': 86, 'raised': 7} worst passed 0.037
+5y burn -5 {'changed': 21, 'noise': 7, 'ok': 3} worst passed 0.132
+5y burn 10 {'raised': 30, 'ok': 1} worst passed 0.091
+5y burn 2 {'raised': 21, 'ok': 5, 'changed': 5} worst passed 0.181
+5y burn 5 {'raised': 27, 'ok': 3, 'changed': 1} worst passed 0.157
+5y moved sets {'ok': 82, 'raised': 11} worst passed 0.037

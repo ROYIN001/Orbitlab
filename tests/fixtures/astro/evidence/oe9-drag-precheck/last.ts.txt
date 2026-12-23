@@ -1,0 +1,9 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory, sumOfHistory } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history';import { readFileSync, writeFileSync } from 'node:fs';
+// the last sets of the development histories, as they are and as they stood 3 to 15 sets earlier: how far off the line, and what `latest` says
+const act=measuredActivity(H as never,null).series;const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));const part=+process.argv[2];let c=0;const out:any[]=[];
+const med=(x:number[])=>{const s=[...x].sort((p,q)=>p-q),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2;};
+for(const o of D.objects)for(const [lead,L] of Object.entries<any>(o.leads)){if(c++%4!==part)continue;const all=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).sort((p:any,q:any)=>p.jdEpoch+p.jdEpochFrac-q.jdEpoch-q.jdEpochFrac);
+ for(const drop of [0,3,6,9,12,15]){const els=drop?all.slice(0,-drop):all;if(els.length<8)continue;const d:any=dragOfHistory(els,act);if(!d.ok){out.push([o.norad,lead,drop,d.reason]);continue;}
+  const {points,m}=sumOfHistory(els,act);const r=points.map((p,k)=>points[0].a-p.a-d.b*m[k]);out.push([o.norad,lead,drop,'ok',Math.round(r[r.length-1]-med(r)),Math.round(d.b*m[m.length-1])]);}}
+writeFileSync(`last${part}.json`,JSON.stringify(out));process.exit();

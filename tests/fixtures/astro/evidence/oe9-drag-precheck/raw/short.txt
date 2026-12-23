@@ -1,0 +1,15 @@
+B of the last days of a history against its whole year's, |ln|, development half (spans.ts)
+  10 days   85 histories rms 0.139 90 % 0.217 max 0.316
+  20 days  111 histories rms 0.119 90 % 0.210 max 0.351
+  40 days  129 histories rms 0.109 90 % 0.181 max 0.332
+  60 days  139 histories rms 0.100 90 % 0.173 max 0.265
+  90 days  146 histories rms 0.090 90 % 0.153 max 0.254
+ 130 days  150 histories rms 0.070 90 % 0.114 max 0.191
+ 180 days  150 histories rms 0.052 90 % 0.085 max 0.141
+ 250 days  150 histories rms 0.032 90 % 0.053 max 0.109
+
+The true day inside the window (Sun with fading), the drag's share as for a year and by the days (short.ts)
+180d 15 days: refused 0 | year window holds 31/39 | new 36/39 | late/early 2.19
+180d 60 days: refused 0 | year window holds 33/39 | new 37/39 | late/early 2.08
+1y 15 days: refused 0 | year window holds 30/39 | new 37/39 | late/early 2.31
+1y 60 days: refused 0 | year window holds 32/39 | new 36/39 | late/early 2.18

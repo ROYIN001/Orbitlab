@@ -38,7 +38,7 @@ export { B_RANGE };
 export const craftOfB = (b: number): Omit<Spacecraft, 'cr'> => ({ mass: 1, area: b, cd: 1 });
 
 /** The mean-element forces a re-entry is carried by (as src/orbit/reentry.ts). */
-const forces = (activity: Activity): ForceModel => ({ j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity });
+export const forces = (activity: Activity): ForceModel => ({ j2: true, j3j4: false, drag: true, sun: false, moon: false, srp: false, activity });
 
 /**
  * B from one element set's decay rate, m²/kg; null when the set carries no

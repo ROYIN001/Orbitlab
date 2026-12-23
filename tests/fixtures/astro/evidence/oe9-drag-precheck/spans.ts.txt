@@ -1,0 +1,12 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory, sumOfHistory } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history';
+import { readFileSync, writeFileSync } from 'node:fs';
+const act=measuredActivity(H as never,null).series; const part=+process.argv[2];
+const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));
+const med=(x:number[])=>{const s=[...x].sort((p,q)=>p-q),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2;};
+const line=(x:number[],y:number[],w:number[])=>{const W=w.reduce((s,v)=>s+v,0),mx=x.reduce((s,v,k)=>s+w[k]*v,0)/W,my=y.reduce((s,v,k)=>s+w[k]*v,0)/W;const b=x.reduce((s,v,k)=>s+w[k]*(v-mx)*(y[k]-my),0)/x.reduce((s,v,k)=>s+w[k]*(v-mx)**2,0);return{b,c:my-b*mx};};
+export const back=(els:any[])=>{const {points,m}=sumOfHistory(els,act);const lost=points.map(p=>points[0].a-p.a);let {b,c}=line(m,lost,m.map(()=>1));for(let i=0;i<30;i++){const r=m.map((v,k)=>Math.abs(lost[k]-c-b*v));const s=1.4826*med(r);({b,c}=line(m,lost,r.map(v=>v<=1.5*s?1:1.5*s/v)));}
+ const off=lost.map((v,k)=>v-c-b*m[k]);const n=off.length,q=Math.min(3,n>>1);const F=b*m[n-1];const N=F+med(off.slice(-q))-med(off.slice(0,q));return{b,F,N,raw:lost[n-1],g:1-N/F,gr:1-lost[n-1]/F};};
+const out:any[]=[];let c=0;for(const o of D.objects)for(const [lead,L] of Object.entries<any>(o.leads)){if(c++%4!==part)continue;const els=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).sort((p:any,q:any)=>p.jdEpoch+p.jdEpochFrac-q.jdEpoch-q.jdEpochFrac);const t=(e:any)=>e.jdEpoch+e.jdEpochFrac;const T=t(els[els.length-1]);const d:any=dragOfHistory(els,act);const row:any={n:o.norad,lead,ok:d.ok,reason:d.reason,span:T-t(els[0]),sigma:d.sigma,...back(els)};
+ row.short={};for(const span of [10,20,40,60,90,130,180,250]){const e=els.filter((x:any)=>T-t(x)<=span+1);const r:any=dragOfHistory(e,act);row.short[span]=r.ok&&d.ok?[T-t(e[0]),Math.log(r.b/d.b),r.sigma]:null;}out.push(row);}
+writeFileSync(`a${part}.json`,JSON.stringify(out));process.exit();

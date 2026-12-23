@@ -1,0 +1,25 @@
+5y 31 min -0.75 p5 -0.49 med 0.01 top 0.09 0.12 0.19 0.37 0.76 1.20 [[24838,"raised","18/28"]] fewest 18/28 23/37 28/29
+3y 39 min -0.30 p5 -0.21 med 0.00 top 0.08 0.11 0.12 0.25 0.26 0.88 [[24838,"raised","17/37"]] fewest 17/37 26/27 33/33
+1y 40 min -0.10 p5 -0.08 med 0.00 top 0.08 0.08 0.08 0.09 0.10 0.11 [] fewest 37/37 37/37 37/37
+180d 40 min -0.06 p5 -0.06 med 0.00 top 0.03 0.03 0.04 0.04 0.05 0.10 [] fewest 37/37 37/37 37/37
+heard 116 -0.21049756186418483 [
+  0.10029089769728945,
+  0.11039116445408284,
+  0.11524885558833585,
+  0.2554411963429243
+]
+5y 28 Thor Able II Stage 3 q -0.36 B 0.0403 fall 1.13 sigma 0.014 life/real fit 1.00 rate 1.43
+5y 604 Tiros 7 q -0.16 B 0.0141 fall 14.53 sigma 0.005 life/real fit 0.85 rate 1.71
+5y 1843 Kosmos-100 q -0.75 B 0.0060 fall 0.88 sigma 0.021 life/real fit 2.81 rate null
+5y 3019 Tsiklon-2A No. 03L Stage 2 q -0.49 B 0.0108 fall 1.72 sigma 0.010 life/real fit 1.08 rate 3.22
+5y 3283 Vostok-2M (N10) Stage 3 q -0.48 B 0.0098 fall 1.73 sigma 0.010 life/real fit 1.08 rate 1.93
+5y 4802 Diamant B No. 2 Stage 3 q 0.76 B 0.0210 fall 1.31 sigma 0.013 life/real fit 1.03 rate 0.69
+5y 7752 Aryabhata q 1.20 B 0.0094 fall 1.01 sigma 0.017 life/real fit 1.03 rate 0.50
+5y 11821 Kosmos-1184 q 0.19 B 0.0138 fall 1.31 sigma 0.017 life/real fit 1.11 rate 0.97
+5y 22658 Delta 220 q 0.37 B 0.0190 fall 2.42 sigma 0.008 life/real fit 1.02 rate 0.79
+3y 28 Thor Able II Stage 3 q -0.30 B 0.0435 fall 3.62 sigma 0.004 life/real fit 0.93 rate 1.23
+3y 3283 Vostok-2M (N10) Stage 3 q 0.25 B 0.0109 fall 3.21 sigma 0.012 life/real fit 1.04 rate 0.84
+3y 4802 Diamant B No. 2 Stage 3 q 0.26 B 0.0257 fall 8.34 sigma 0.003 life/real fit 0.92 rate 0.72
+3y 5142 Meteor q 0.88 B 0.0110 fall 1.86 sigma 0.013 life/real fit 1.36 rate 0.65
+3y 7752 Aryabhata q -0.21 B 0.0102 fall 11.20 sigma 0.006 life/real fit 0.96 rate 1.32
+3y 13972 Kosmos-1450 q -0.22 B 0.0079 fall 2.27 sigma 0.008 life/real fit 1.12 rate 1.29

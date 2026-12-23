@@ -24,19 +24,19 @@
    every 10.00 scatter 60: changed 1, ok 2, noise 1 (err 0.268) | +5: raised 4 | -5: noise 4 | bad: ok 3, noise 1
    every 1.00 scatter 30: ok 4 (err 0.067) | +5: raised 4 | -5: noise 4 | bad: ok 4
    every 1.00 scatter 60: noise 3, ok 1 (err 0.019) | +5: raised 4 | -5: noise 4 | bad: ok 1, noise 2, raised 1
-   every 0.33 scatter 30: ok 4 (err 0.033) | +5: raised 4 | -5: noise 4 | bad: ok 4
+   every 0.33 scatter 30: ok 4 (err 0.033) | +5: raised 4 | -5: noise 4 | bad: raised 1, ok 3
    every 0.33 scatter 60: ok 2, noise 2 (err 0.054) | +5: raised 4 | -5: noise 4 | bad: noise 3, ok 1
 450 km B 0.02 fall 10.1
-   every 10.00 scatter 30: ok 4 (err 0.028) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 10.00 scatter 60: ok 4 (err 0.031) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 1.00 scatter 30: ok 4 (err 0.027) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 1.00 scatter 60: ok 4 (err 0.028) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 0.33 scatter 30: ok 4 (err 0.026) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 0.33 scatter 60: ok 4 (err 0.028) | +5: noise 4 | -5: changed 4 | bad: ok 4
+   every 10.00 scatter 30: ok 4 (err 0.028) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 10.00 scatter 60: ok 4 (err 0.031) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 1.00 scatter 30: ok 4 (err 0.027) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 1.00 scatter 60: ok 4 (err 0.028) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 0.33 scatter 30: ok 4 (err 0.026) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 0.33 scatter 60: ok 4 (err 0.028) | +5: raised 4 | -5: changed 4 | bad: ok 4
 400 km B 0.01 fall 14.6
-   every 10.00 scatter 30: ok 4 (err 0.026) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 10.00 scatter 60: ok 4 (err 0.029) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 1.00 scatter 30: ok 4 (err 0.024) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 1.00 scatter 60: ok 4 (err 0.025) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 0.33 scatter 30: ok 4 (err 0.024) | +5: noise 4 | -5: changed 4 | bad: ok 4
-   every 0.33 scatter 60: ok 4 (err 0.025) | +5: noise 4 | -5: changed 4 | bad: ok 4
+   every 10.00 scatter 30: ok 4 (err 0.026) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 10.00 scatter 60: ok 4 (err 0.029) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 1.00 scatter 30: ok 4 (err 0.024) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 1.00 scatter 60: ok 4 (err 0.025) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 0.33 scatter 30: ok 4 (err 0.024) | +5: raised 4 | -5: changed 4 | bad: ok 4
+   every 0.33 scatter 60: ok 4 (err 0.025) | +5: raised 4 | -5: changed 4 | bad: ok 4

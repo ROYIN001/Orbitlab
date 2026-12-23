@@ -1,0 +1,11 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory as now } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history'; import { dragOfHistory as old } from './old-engine';
+import { readFileSync, writeFileSync } from 'node:fs';
+const act=measuredActivity(H as never,null).series; const part=+process.argv[2];const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));
+const out:any[]=[];let c=0;for(const o of D.objects)for(const [lead,L] of Object.entries<any>(o.leads)){if(o.norad===24838||c++%4!==part)continue;const els=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).sort((p:any,q:any)=>p.jdEpoch+p.jdEpochFrac-q.jdEpoch-q.jdEpochFrac);const t=els.map((e:any)=>e.jdEpoch+e.jdEpochFrac),T=t[t.length-1];const b0:any=now(els,act);if(!b0.ok){out.push({k:'plain',r:[b0.reason,b0.reason]});continue;}
+ // x7e6 as in chk.ts: a size change of f metres
+ const mv=(f:(d:number)=>number)=>els.map((e:any,k:number)=>({...e,noKozai:e.noKozai*(1-1.5*f(T-t[k])/7e6)}));
+ const say=(k:string,sets:any[])=>{const r=[old(sets,act),now(sets,act)].map((d:any)=>d.ok?Math.log(d.b/b0.b):d.reason);out.push({k:lead+' '+k,r});};
+ if(b0.fall>5e3)for(const share of [.3,.5,.8])for(const len of [30,90]){for(const end of [60,180])say(`boosts ${share} of the fall over ${len} days`,mv(d=>share*b0.fall*Math.min(1,Math.max(0,(end+len-d)/len))));}
+ for(const x of [5e3,-5e3])say('first set off by 5 km',els.map((e:any,k:number)=>k?e:{...e,noKozai:e.noKozai*(1-1.5*x/7e6)}));
+}writeFileSync(`boost${part}.json`,JSON.stringify(out));process.exit();
