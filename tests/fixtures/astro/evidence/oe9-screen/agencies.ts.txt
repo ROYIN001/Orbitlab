@@ -1,0 +1,16 @@
+import { AGENCY_OBJECTS, LEADS, readSet, epochOf, jdOf } from '/home/claude/wt-oe9-screen/tests/fixtures/reentry/agencies';
+import HISTORY from '/home/claude/wt-oe9-screen/src/data/solar-daily.json';
+import { measuredActivity } from '/home/claude/wt-oe9-screen/src/orbit/solar-activity';
+import { dragOfHistory } from '/home/claude/wt-oe9-screen/src/orbit/drag-history';
+import { ballisticFromSets, craftOfB } from '/home/claude/wt-oe9-screen/src/orbit/ballistic';
+import { predictReentry } from '/home/claude/wt-oe9-screen/src/orbit/reentry';
+const DONE = new Set(process.argv[3].split(',').map(Number));
+const act = measuredActivity(HISTORY as never, null).series, P = +process.argv[2];
+AGENCY_OBJECTS.forEach((o: any, i: number) => { if (i % 4 !== P || DONE.has(o.norad)) return;
+  for (const lead of LEADS) {
+    const pair = o.sets[lead].map(readSet), last = pair.reduce((p: any, q: any) => epochOf(q) > epochOf(p) ? q : p);
+    if (last.ecco >= 0.1) continue;
+    const a = ballisticFromSets(pair, act), d = dragOfHistory(pair, act), left = jdOf(o.reentry) - epochOf(last);
+    const e = (b: number | null) => { if (b === null) return null; const p = predictReentry(last, craftOfB(b), act); return p.jd === null ? 99 : (p.jd - epochOf(last)) / left - 1; };
+    console.log(JSON.stringify({ n: o.norad, lead, a, b: d.ok ? d.b : null, why: d.ok ? '' : d.reason, ea: e(a), eb: e(d.ok ? d.b : null) }));
+  } });

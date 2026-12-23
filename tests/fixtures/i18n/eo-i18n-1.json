@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "a51ed3bb081ffebe289115abf28fed4d2e20d712",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and OE-9 step 2 (PR #348). Four keys differ between the six dumps: pg.j2, pg.j2.note, pg.rep.lead and sky.toPlayground.note; all 5,205 keys in order. See docs/development/reports/3B-OE9-callers.md."
+    "base": "1c5603f8d0f140af6f1f62e32d1b2bb4f24a877f",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and OE-9's lifetime half, step B. Three keys differ between the six dumps: reentry.historyDoubt (new), build.sat.life.lead and build.req.note.life; all others in order. See docs/development/reports/3B-OE9-history-screen.md."
   },
-  "unionKeys": 5205,
+  "unionKeys": 5206,
   "languages": {
     "en": {
-      "keys": 5205,
-      "ownKeys": 5205,
-      "raw": "4391e134d14d9b41488cc2d797e91553d0952a12f0a33fc39246aed36fd5a62c",
-      "resolved": "efd43ae7b4561eaf508ce884e71b65899674eddcb8aa8635d366afa95f299fc4"
+      "keys": 5206,
+      "ownKeys": 5206,
+      "raw": "e16aac8fed20ffc62d8e734af5dba850b60f93891c558e40ba655a9eff70e2a1",
+      "resolved": "317ddc5f9d58ad2eb514189c7ccdd27c6fdce7029f8d2b8ed321fe3f36754e53"
     },
     "th": {
-      "keys": 5205,
-      "ownKeys": 5205,
-      "raw": "f3a604393eb5a65fc2761ee2283339dc6f6db48832acf4fca96042e18b6991d1",
-      "resolved": "891440a9b9830ed69e270c6fb51a4f55022027f53596136571ef1c5e9829ef28"
+      "keys": 5206,
+      "ownKeys": 5206,
+      "raw": "964f35fdded49f8cc49e13dcf4b00b4bee84d9d2bf18d2be88dbe38f40eee272",
+      "resolved": "fe3911d8e44a31988294e09824ee6e0d6657f576a676d927cfa405a26c5dae8e"
     },
     "ru": {
-      "keys": 5205,
-      "ownKeys": 5205,
-      "raw": "980d93fcef08c04634c712d636359f9dbdd13ff1d4b2c8930e6d1ef6c7d13848",
-      "resolved": "de6127411ea9bf2424b8cb8009d8b84a8af526f38896af5bfcef46cddcdbd1d4"
+      "keys": 5206,
+      "ownKeys": 5206,
+      "raw": "2dba1ccab6e5615e72f5eb1f81f50ea6fb20f4c9d096bd41af886a3e00273b42",
+      "resolved": "632dceac81a720926825df5a292646d01e8afa1a6a5e3a7355fc15861c792af7"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "6ce21b88ab8968bdac5638a2d0ecd9ecd30df14e8544cc088fe2d7e20e58c5cb",
+    "build": "5d08787a55cf4405770e62681c43a0aea79ef048214af7e9e0da075a2abb488e",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",
@@ -82,7 +82,7 @@
     "projects": "783b4acde381fbfd70d1642a1c2900921ace947ad686a2a57451ba7a3fd3efd9",
     "pwa": "021694104624c0aafbfd9755cae9ac22a021c5c10a2ca82ee8af32b47be81de6",
     "recheck": "e761f765dfe1850522dc4903be7bef3f1c3f0c83af3f68e77c0cad0c11038655",
-    "reentry": "a00b1aad665c6416da47326b952c95af8e4c3f62047078870af13ae3896e0d72",
+    "reentry": "300c979be284150ab028d8f659989227987dba15f35e55acf6a057c2e8b9df8c",
     "report": "d7d6bd88a62b8082bf720f0abd6b99282f2e099cf5ec21400a28ceb65452bf93",
     "result": "d5f75652647fe0ab7b14abba8efca9f104dd359fad39beecb9aad9be5409886b",
     "rv": "9f7e4b65bb60d4ef0174729a526cd5f3ae4bfe10fa0c30609bec0999c17e6d61",

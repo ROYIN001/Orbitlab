@@ -35,7 +35,7 @@ import type { ElementSet } from './tle';
 import { R_EARTH } from '../physics/constants';
 
 /** How far back from the latest set the history is read, days: it does no worse than less, and covers a year's seasons. */
-const HISTORY_DAYS = 365;
+export const HISTORY_DAYS = 365;
 /**
  * The longest step of the integral, days. Steps of a whole day would meet the
  * density's terms in universal time at one hour only, which moves M by up to 2.5 %.
@@ -117,6 +117,12 @@ function kept(sets: readonly ElementSet[]): { el: ElementSet; point: HistoryPoin
   all.sort((p, q) => p.point.t - q.point.t || p.el.elnum - q.el.elnum || q.point.a - p.point.a);
   const latest = all[all.length - 1];
   return all.filter((x, k) => all[k + 1]?.point.t !== x.point.t && x.point.t >= latest.point.t - HISTORY_DAYS);
+}
+
+/** The set a life starts from: the latest, and of one epoch's sets the one the fit keeps. */
+export function latestOf(sets: readonly ElementSet[]): ElementSet {
+  const taken = kept(sets);
+  return taken[taken.length - 1].el;
 }
 
 /** An angle in ±π. */
