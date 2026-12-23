@@ -118,7 +118,7 @@ This second run is tuned on the flights it is measured on, so it proves nothing;
 - **Falcon 9's speeds** get worse because the shallower climb shows the thrust that is too high.
 - H3's published propellant (224.5 t), thrust and specific impulse last 319 s, and its plan cuts off at 299 s. Open. The 206 t that would last to 299 s were tried: F9 stays at 17 % and TF2 goes from 15 to 29.
 
-**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, by the measure of §6, after an independent review of the code: 9.86 % in height and 8.42 % in speed, against 18.1 and 15.6 for today's guidance on the same data and 21.9 and 14.5 for the app of today. Height is nearer than the baseline on 11 of 13; SAOCOM 1A is 3.5 points farther and Es'hail 2 1.5. This is the version put to the closed flights.
+**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, by the measure of §6, after an independent review of the code: 9.86 % in height and 8.42 % in speed, against 18.1 and 15.6 for today's guidance on the same data and 21.9 and 14.5 for the app of today. Height is nearer than the baseline on 11 of 13; SAOCOM 1A is 3.5 points farther and Es'hail 2 1.5. As a rigid body the same flights first gave 10.5 % in height: the vehicle lags its command and climbs above the path the point mass was designed on, by 7 km at Falcon 9's staging. With the pitch-over set so that it flies that path (§5) they give 9.84 % and 8.36 %. This is the version put to the closed flights.
 
 The scripts, the patch, the flights and the outputs are in `tests/fixtures/astro/evidence/lv-designer/`.
 

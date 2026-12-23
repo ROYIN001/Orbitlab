@@ -4,13 +4,14 @@
  * A viewer with no background in spaceflight must never be handed a mission
  * that fails for a reason nobody explained to them, so every entry here is a
  * vehicle, site, payload and orbit that flies to orbit with the default
- * guidance — `tests/watch-missions-flights-*.test.ts` fly each one to prove it — and
+ * guidance, or with the ascent designed for it that it carries — `tests/watch-missions-flights-*.test.ts` fly each one to prove it — and
  * none of them uses a site whose range-safety corridor the chosen orbit leaves.
  * The exceptions are the three launch aborts (G06), each a failure that really
  * happened, explained as it happens, and each flown to its crew at rest.
  *
  * Like the quick-start missions these only build settings; they never launch.
  */
+import type { DesignSettings } from '../config/designed-ascent';
 import type { ConfigInput } from '../config/validation';
 import { assertConfigInput } from '../config/validation';
 import { getLang } from '../i18n';
@@ -18,6 +19,7 @@ import { orbitById } from '../data/orbits';
 import { siteById } from '../data/sites';
 import { DEFAULT_FAILURE } from '../physics/defaults';
 import { launchWindows } from '../physics/mission';
+import { defaultDynamics } from '../physics/rigid/config';
 import type { FailureConfig, MissionConfig, OrbitSpec, RecoveryPlan } from '../types';
 import type { FlownRecord } from './flown';
 
@@ -35,6 +37,8 @@ export interface WatchMission {
   payloadMass: number;
   /** changes to the orbit preset for this launch */
   orbit?: Partial<OrbitSpec>;
+  /** the ascent designed for this launch (src/physics/ascent-design.ts), where the vehicle's own ends on no orbit to stop at */
+  design?: DesignSettings;
   /** i18n key of the card title ("Soyuz to the space station") */
   titleKey: string;
   /** i18n key of the one-line card blurb */
@@ -124,6 +128,8 @@ export const WATCH_MISSIONS: readonly WatchMission[] = [
     orbit: { perigee: 465e3, apogee: 465e3, inclination: 51.9, raanMode: 'free' },
     titleKey: 'watch.mission.ariane6AmazonLeo', blurbKey: 'watch.mission.ariane6AmazonLeoBlurb', payloadKey: 'watch.payload.amazonLeo' },
   { id: 'electronSso', vehicleId: 'electron', siteId: 'mahia', satelliteId: 'cubesats', orbitId: 'sso', payloadMass: 150, orbit: MORNING_SSO,
+    // as the app's search finds it for this launch in six-DOF (2026-12-23)
+    design: { guidance: { kickAngle: 28.94, kickDuration: 28.94, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.electronSso', blurbKey: 'watch.mission.electronSsoBlurb' },
   // G06: three crews saved by the escape system, flown on the Soyuz-2.1a
   // (MS-10 flew a Soyuz-FG, T-10-1 a Soyuz-U, 18a the original Soyuz).
@@ -415,7 +421,8 @@ export function watchMissionSettings(id: WatchMissionId, from: Date = new Date()
   const settings: WatchMissionSettings = {
     vehicleId: m.vehicleId, siteId: m.siteId, satelliteId: m.satelliteId, payloadMass: m.payloadMass,
     orbitId: m.orbitId, orbit, launchTime: m.launchTime ? new Date(m.launchTime) : daylightLaunchTime(orbit, m.siteId, from),
-    guidanceOverrides: {}, failure: { ...(m.failure ?? DEFAULT_FAILURE) },
+    guidanceOverrides: { ...m.design?.guidance }, failure: { ...(m.failure ?? DEFAULT_FAILURE) },
+    ...(m.design ? { dynamics: { ...defaultDynamics(m.vehicleId), explicitGuidance: { ...m.design.explicitGuidance } } } : {}),
     boosterRecovery: !!m.recoveryPlan, recoveryPlan: m.recoveryPlan,
     ...(m.padId ? { padId: m.padId } : {}),
     ...(m.rendezvous ? { rendezvous: { ...m.rendezvous } } : {}),

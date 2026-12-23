@@ -97,11 +97,11 @@ function flyFailures(ids: readonly WatchMissionId[]): void {
   if (failing.length === 0) return;
   it.each(failing)('%s meets its failure and fires the escape system the way its crew did', { timeout: 300_000 }, (id) => {
     const s = watchMissionSettings(id, FROM[0]);
-    const dynamics = defaultDynamics(s.vehicleId);
+    const dynamics = s.dynamics ?? defaultDynamics(s.vehicleId);
     const sim = new Simulation({
       vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, padId: s.padId,
       launchTime: s.launchTime, payloadMassOverride: s.payloadMass,
-      guidance: guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), ...s.guidanceOverrides }, guidanceResolved: true,
       failure: s.failure, boosterRecovery: s.boosterRecovery, recoveryPlan: s.recoveryPlan, dynamics,
     }, { headless: true });
     // up to the abort; the crews' flights home are in tests/launch-abort.test.ts and tests/heavy/soyuz-aborts.test.ts
@@ -119,11 +119,11 @@ function flyToTarget(ids: readonly WatchMissionId[]): void {
   if (flying.length === 0) return;
   it.each(flying)('%s reaches its target as the app flies it, and lands what it flies home', { timeout: 900_000 }, (id) => {
     const s = watchMissionSettings(id, FROM[0]);
-    const dynamics = defaultDynamics(s.vehicleId);
+    const dynamics = s.dynamics ?? defaultDynamics(s.vehicleId);
     const sim = new Simulation({
       vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, padId: s.padId,
       launchTime: s.launchTime, payloadMassOverride: s.payloadMass,
-      guidance: guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), ...s.guidanceOverrides }, guidanceResolved: true,
       failure: s.failure, boosterRecovery: s.boosterRecovery, recoveryPlan: s.recoveryPlan, dynamics,
     }, { headless: true });
     const suborbital = !!s.orbit.suborbital;
