@@ -13,6 +13,8 @@ import type { History, PropagationRequest } from './oe-propagation';
 import { intervalOf } from './oe-uncertainty-data';
 import type { Carried, UncertaintyRequest } from './oe-uncertainty';
 import type { DetermineRequest, Determination, ExampleRequest } from './oe-determine';
+import type { HistoryLife, HistoryLifeRequest } from './oe-history-life';
+import { HISTORY_REFUSALS } from './oe-history-life-data';
 import { FIT_ENDS, REASONS, REFUSED_ENDS, RESIDUAL_KINDS } from './oe-determine-data';
 import { isoOf, parseIso } from '../astro/tools/calendar';
 
@@ -46,8 +48,9 @@ export function runOrbitTool(input: FiniteRequest, signal: AbortSignal, progress
 export function runOrbitTool(input: UncertaintyRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<Carried>;
 export function runOrbitTool(input: DetermineRequest, signal: AbortSignal): Promise<Determination>;
 export function runOrbitTool(input: ExampleRequest, signal: AbortSignal): Promise<{ text: string }>;
-export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest | DetermineRequest | ExampleRequest, signal: AbortSignal,
-  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult | Carried | Determination | { text: string }> {
+export function runOrbitTool(input: HistoryLifeRequest, signal: AbortSignal, progress: (fraction: number) => void): Promise<HistoryLife>;
+export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest | DetermineRequest | ExampleRequest | HistoryLifeRequest, signal: AbortSignal,
+  progress?: (fraction: number) => void): Promise<ViewResult | History | Reply | Transfer | RelativeResult | RendezvousResult | FiniteResult | Carried | Determination | { text: string } | HistoryLife> {
   return new Promise((resolve, reject) => {
     // Chromium 94 supports abort events but lacks throwIfAborted and reason.
     const reason = () => signal.reason === undefined ? new DOMException('Aborted', 'AbortError') : signal.reason;
@@ -55,7 +58,7 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     const worker = new Worker(new URL('./oe-tools.worker.ts', import.meta.url), { type: 'module' });
     // OE-7 flies the arc 25 times (a week with every force on took 19 s on a desktop): its limit is 180 s. So is
     // OE-8's: 72 h of positions every 5 minutes with every force on took 85 s in Node (plan S20-3B-OE8 §9, P4).
-    const long = input.kind === 'uncertainty' || input.kind === 'determine' || input.kind === 'observations';
+    const long = input.kind === 'history-life' || input.kind === 'uncertainty' || input.kind === 'determine' || input.kind === 'observations';
     const timer = setTimeout(fail, long ? 180_000 : progress ? 60_000 : 30_000);
     let done = false;
     function stop() {
@@ -76,12 +79,13 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
     worker.onmessage = ({ data }) => {
       if (done) return;
       try {
-        if (['numerical','lambert','finite','rendezvous','uncertainty'].includes(input.kind) && 'progress' in data) {
+        if (['numerical','lambert','finite','rendezvous','uncertainty','history-life'].includes(input.kind) && 'progress' in data) {
           if (!Number.isFinite(data.progress) || data.progress < 0 || data.progress > 1) return fail();
           progress?.(data.progress);
           return;
         }
-        const accepted = input.kind === 'determine' ? validDetermination(data)
+        const accepted = input.kind === 'history-life' ? validHistoryLife(data, input)
+          : input.kind === 'determine' ? validDetermination(data)
           : input.kind === 'observations' ? validExample(data)
           : input.kind === 'uncertainty' ? validCarried(data, input.hours)
           : input.kind === 'relative' ? validRelative(data, input)
@@ -123,6 +127,24 @@ function validCarried({ rows, interval, quality, period, history }: Carried, hou
     && new Date(row.utc + 'Z').toISOString() === row.utc + 'Z'
     && three(row.linear, measure) && three(row.rates, measure) && three(row.curved, measure)
     && Number.isFinite(row.inward) && measure(row.size));
+}
+
+/** OE-9's lifetime from a history (plan S20-3B-OE9 §12, "The reply's check"): a refusal with the sets it was made on, or a fit with its life and its fall. */
+function validHistoryLife({ drag, from, life, points, curve }: HistoryLife, { sets, horizonDays }: HistoryLifeRequest): boolean {
+  const finite = Number.isFinite, count = (x: unknown) => Number.isInteger(x) && (x as number) >= 1;
+  if (!drag || !finite(from) || !Array.isArray(points) || !Array.isArray(curve)
+      || !count(points.length) || points.length > sets.length || points[points.length - 1].t !== from
+      || !points.every((p, k) => finite(p.t) && finite(p.h) && (drag.ok ? finite(p.fit) : p.fit === null) && (k === 0 || p.t > points[k - 1].t))) return false;
+  if (drag.ok === false) return HISTORY_REFUSALS.includes(drag.reason) && life === null && !curve.length;
+  if (drag.ok !== true || !finite(drag.b) || !(drag.b > 0) || !finite(drag.sigma) || !(drag.sigma >= 0) || drag.used !== points.length
+      || drag.from !== points[0].t || drag.to !== from || !(drag.from < drag.to) || !finite(drag.fall) || !life) return false;
+  const { early, expected, late } = life;
+  const day = (x: number | null) => x === null || (finite(x) && x > 0 && x <= horizonDays);
+  // an end past the horizon is null, and then so is every later one
+  if (![early, expected, late].every(day) || (early === null && expected !== null) || (expected === null && late !== null)
+      || (expected !== null && !(early! <= expected)) || (late !== null && !(expected! <= late))) return false;
+  // one sample is an orbit whose perigee is in the atmosphere already
+  return curve.length >= 1 && curve.every((p, k) => finite(p.t) && finite(p.h) && p.t >= (k === 0 ? from : curve[k - 1].t));
 }
 
 /** An ISO date and time, UTC, to the second and without a zone letter, that parses back to itself. */

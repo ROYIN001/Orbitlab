@@ -60,6 +60,8 @@ Drawn on 2026-12-22 with the other half and kept closed by the reference author,
 - **It errs early in the last year,** by 6 % in the median (−0.061 and −0.057, development −0.038 and −0.011). It is inside the bound, and of the sign of the model's known bias below 300 km (§11, "What this does not settle"). No number was changed for it.
 - **The real day outside the window, 21 of 306,** 13 of them past its late end and 8 before its early end. Thor Burner 1 (1)'s second stage is four of them, Vostok-2M N03's third three.
 
+The reference author then ran its own coding of §11, written without sight of the engine, on the same half: the same figures object for object, the same seven outside 20 %, none refused.
+
 The half is spent: a later change of the engine cannot be judged on it again. It is in the repository as `held-out.json.gz`, and `DRAG_HALF=held-out npx vitest run --config vitest.heavy.config.ts tests/heavy/drag-history.test.ts` runs it.
 
 ## The hand-off runs

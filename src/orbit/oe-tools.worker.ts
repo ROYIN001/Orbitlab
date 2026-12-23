@@ -8,8 +8,9 @@ import { frameViews, type ViewRequest } from './oe-tools';
 import { simulate, type PropagationRequest } from './oe-propagation';
 import { carryUncertainty, type UncertaintyRequest } from './oe-uncertainty';
 import { determineOrbit, exampleObservations, type DetermineRequest, type ExampleRequest } from './oe-determine';
+import { lifeFromHistory, type HistoryLifeRequest } from './oe-history-life';
 
-type Request = RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest | DetermineRequest | ExampleRequest;
+type Request = RelativeRequest | ViewRequest | PropagationRequest | ExchangeRequest | TransferRequest | RendezvousRequest | FiniteRequest | UncertaintyRequest | DetermineRequest | ExampleRequest | HistoryLifeRequest;
 const progress = (progress: number) => self.postMessage({ progress });
 self.onmessage = ({ data }: MessageEvent<Request>) => {
   if (data.kind === 'rendezvous') {
@@ -30,6 +31,8 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
     self.postMessage(exampleObservations(data));
   } else if (data.kind === 'uncertainty') {
     self.postMessage(carryUncertainty(data, progress));
+  } else if (data.kind === 'history-life') {
+    self.postMessage(lifeFromHistory(data, progress));
   } else if (data.kind === 'numerical') {
     self.postMessage(simulate(data, progress));
   } else if (data.kind === 'frames') {

@@ -23,6 +23,7 @@
 import { filesTitle } from './oe3/title';
 import { uncertaintyTitle } from './oe7/title';
 import { determineTitle } from './oe8/title';
+import { historyLifeTitle } from './oe9/title';
 import { t, getLang } from '../../i18n';
 import { TEACHER_TOOLS } from '../held';
 import { RAD } from '../../physics/constants';
@@ -74,13 +75,13 @@ import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } f
 
 // The browser remembers even an import that has stalled. Give each attempt
 // its own module URL until a live dialog has accepted a successful load.
-type Tool = 'oe1' | 'oe2' | 'oe3' | 'oe7' | 'oe8';
-type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel') | typeof import('./oe3/panel') | typeof import('./oe7/panel') | typeof import('./oe8/panel');
+type Tool = 'oe1' | 'oe2' | 'oe3' | 'oe7' | 'oe8' | 'oe9';
+type ToolPanel = typeof import('./oe1/panel') | typeof import('./oe2/panel') | typeof import('./oe3/panel') | typeof import('./oe7/panel') | typeof import('./oe8/panel') | typeof import('./oe9/panel');
 const loaded: Partial<Record<Tool, ToolPanel>> = {};
-const attempts = { oe1: 0, oe2: 0, oe3: 0, oe7: 0, oe8: 0 };
+const attempts = { oe1: 0, oe2: 0, oe3: 0, oe7: 0, oe8: 0, oe9: 0 };
 async function loadPanel(tool: Tool): Promise<ToolPanel> {
   if (loaded[tool]) return loaded[tool];
-  const url = String(tool === 'oe8' ? new URL('./oe8/panel.ts', import.meta.url) : tool === 'oe7' ? new URL('./oe7/panel.ts', import.meta.url) : tool === 'oe3' ? new URL('./oe3/panel.ts', import.meta.url) : tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
+  const url = String(tool === 'oe9' ? new URL('./oe9/panel.ts', import.meta.url) : tool === 'oe8' ? new URL('./oe8/panel.ts', import.meta.url) : tool === 'oe7' ? new URL('./oe7/panel.ts', import.meta.url) : tool === 'oe3' ? new URL('./oe3/panel.ts', import.meta.url) : tool === 'oe1' ? new URL('./oe1/panel.ts', import.meta.url) : new URL('./oe2/panel.ts', import.meta.url));
   const address = attempts[tool]++ ? url + '?retry=' + attempts[tool] : url;
   return import(/* @vite-ignore */ address);
 }
@@ -195,7 +196,7 @@ export class RealSky {
     over: new ResultSlot<OverInputs, Overflight[]>((i) => [
       placeText(i.stationId, i.lat, i.lon), t(SOURCE_KEY[i.source]), `≥ ${num(i.minEl * 180 / Math.PI)}°`, daysText(i.days), dataText(i.data),
     ]),
-    reentry: new ResultSlot<ReentryInputs, { reentry: Reentry | null; b: number | null; sun: SunSource }>((i) => [
+    reentry: new ResultSlot<ReentryInputs, { reentry: Reentry | null; b: number | null; doubtful?: true; sun: SunSource }>((i) => [
       i.name, t(DRAG_KEY[i.from], { n: num(i.sets) }),
       ...(i.from === 'size' ? [`${num(i.mass)} ${t('u.kg')}`, t('result.area', { v: num(i.area, 2) }), `C_D ${num(i.cd, 2)}`] : []),
       epochText(i.epoch), dataText(i.data),
@@ -720,7 +721,7 @@ export class RealSky {
       const epoch = dateOf(o.el.jdEpoch + o.el.jdEpochFrac).toISOString();
       return {
         files: tool === 'oe3' ? this.fileInputs(o) : undefined,
-        estimate: (at: number) => uncertaintyAt(o, at).sigma, sets: this.setsOf(o),
+        estimate: (at: number) => uncertaintyAt(o, at).sigma, sets: this.setsOf(o), suns: () => this.suns(),
         remember: (value?: Trajectory) => { if (!cancel.signal.aborted) this.trajectory = value; },
         openFiles: () => this.showTool(o, 'oe3', filesTitle[getLang()]),
         jd, elements: o.el, table: earthOrientation(), name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',
@@ -821,9 +822,9 @@ export class RealSky {
     }
     box.append(dl);
     if (engineer) {
-      for (const tool of ['oe2', 'oe1', 'oe7', 'oe8', 'oe3'] as const) {
-        const label = tool === 'oe8' ? determineTitle[getLang()] : tool === 'oe7' ? uncertaintyTitle[getLang()] : tool === 'oe3' ? filesTitle[getLang()] : t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
-        const open = button('watch-btn ' + (tool === 'oe8' ? 'pg-determine' : tool === 'oe7' ? 'pg-uncertainty' : tool === 'oe3' ? 'pg-files' : tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
+      for (const tool of ['oe2', 'oe1', 'oe7', 'oe8', 'oe9', 'oe3'] as const) {
+        const label = tool === 'oe9' ? historyLifeTitle[getLang()] : tool === 'oe8' ? determineTitle[getLang()] : tool === 'oe7' ? uncertaintyTitle[getLang()] : tool === 'oe3' ? filesTitle[getLang()] : t(tool === 'oe1' ? 'sky.numerical.title' : 'sky.frames.title');
+        const open = button('watch-btn ' + (tool === 'oe9' ? 'pg-history-life' : tool === 'oe8' ? 'pg-determine' : tool === 'oe7' ? 'pg-uncertainty' : tool === 'oe3' ? 'pg-files' : tool === 'oe1' ? 'pg-numerical' : 'pg-frames'), label, () => this.showTool(o, tool, label));
         open.setAttribute('aria-haspopup', 'dialog');
         this.toolButtons[tool] = open;
         box.append(open);
@@ -1082,6 +1083,16 @@ export class RealSky {
     };
   }
 
+  /** The Sun ahead as expected and on its high and low side (OE-9), with its words. */
+  private async suns() {
+    let set: Dataset<SpaceWeather> | null = null;
+    try { set = await this.host.provider().load('spaceWeather'); } catch { set = null; }
+    const daily = await loadSolarDaily();
+    const [expected, high, low] = (['expected', 'high', 'low'] as const).map((side) => measuredActivity(daily, set?.data ?? null, side));
+    const note = expected.forecastTo ? t('reentry.sun', { measured: expected.measuredTo, forecast: expected.forecastTo }) : t('reentry.sunHistory', { measured: expected.measuredTo });
+    return { sun: { expected: expected.series, high: high.series, low: low.series }, note };
+  }
+
   /** The object's element sets: a history read from a file has several of one satellite, which the drag can be fitted to (P2.5). */
   private setsOf(o: SkyObject): ElementSet[] {
     if (o.source !== 'imported' || !this.imported) return [o.el];
@@ -1136,7 +1147,7 @@ export class RealSky {
           if (!slot.report(gen, f)) return;
           if (this.reentryStatus?.isConnected) this.reentryStatus.textContent = `${t('reentry.running')} ${Math.round(f * 100)} %`;
         });
-      if (!slot.accept(gen, { reentry: answer.reentry, b: answer.b, sun: source })) return;
+      if (!slot.accept(gen, { ...answer, sun: source })) return;
     } catch {
       if (!slot.current(gen)) return;
       slot.clear();
@@ -1262,6 +1273,7 @@ export class RealSky {
           });
         }
         if (mine.result.b !== null) result.append(el('p', 'pg-note', t(mine.inputs!.from === 'size' ? 'reentry.bGiven' : 'reentry.bFitted', { b: bText(mine.result.b) })));
+        if (mine.result.doubtful) result.append(el('p', 'pg-warn', t('reentry.historyDoubt')));
         result.append(...sunNotes(mine.result.sun));
       }
       const shown = el('div', 'pg-reentry-result');

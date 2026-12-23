@@ -12,6 +12,7 @@ import { propagate, type Activity, type Spacecraft } from '../astro/propagate';
 import { jd2 } from '../astro/base/time';
 import { tableEop } from './eop-table';
 import { ballisticFromDecayRate, ballisticFromSets, craftOfB } from './ballistic';
+import { dragOfHistory, HISTORY_DAYS } from './drag-history';
 import { reentryOf, reentryRun, type Reentry } from './reentry';
 import type { ElementSet } from './tle';
 
@@ -29,7 +30,11 @@ export interface ReentryRequest {
 }
 
 /** The ballistic coefficient used, m²/kg, and the prediction; a null prediction when the fit found no B. */
-export interface ReentryAnswer { b: number | null; reentry: Reentry | null }
+export interface ReentryAnswer {
+  b: number | null; reentry: Reentry | null;
+  /** the element sets show an engine at work, or a latest set the others do not lead to (src/orbit/drag-history.ts) */
+  doubtful?: true;
+}
 
 export type ReentryReply =
   | { type: 'progress'; fraction: number }
@@ -38,17 +43,39 @@ export type ReentryReply =
 
 const epochOf = (el: ElementSet): number => el.jdEpoch + el.jdEpochFrac;
 
+/**
+ * Whether the history tells of more than drag. B itself stays fitted to the first and the last set by carrying the orbit
+ * between them: in the last month before a re-entry, which is what this prediction is for, that does better than the sum
+ * along the sets (S20-3B-OE9.md, §12). That fit spans every set there is, so with it every year of them is looked at,
+ * each up to the first set of the one after; for a drag had another way it is the last year that tells.
+ */
+function doubtful(sets: readonly ElementSet[], activity: Activity, whole: boolean): boolean {
+  let left = [...sets].sort((p, q) => epochOf(p) - epochOf(q));
+  while (left.length > 1) {
+    const d = dragOfHistory(left, activity);
+    if (!d.ok && (d.reason === 'raised' || d.reason === 'changed' || d.reason === 'latest')) return true;
+    if (!whole) return false;
+    const from = epochOf(left[left.length - 1]) - HISTORY_DAYS;
+    const before = left.slice(0, 1 + left.findIndex((s) => epochOf(s) >= from));
+    // a year of one set only: go on from the one before it
+    left = before.length < left.length ? before : left.slice(0, -1);
+  }
+  return false;
+}
+
 /** The work itself, wherever it runs. */
 export function predictFromRequest(req: ReentryRequest, onProgress: (fraction: number) => boolean | void): ReentryAnswer {
   const latest = req.sets.reduce((p, q) => (epochOf(q) > epochOf(p) ? q : p));
   let craft = req.craft, b: number | null = (req.craft.cd * req.craft.area) / req.craft.mass;
+  const doubt = doubtful(req.sets, req.activity, req.from === 'history') ? { doubtful: true as const } : {};
   if (req.from !== 'size') {
     b = req.from === 'history' ? ballisticFromSets(req.sets, req.activity) : ballisticFromDecayRate(latest, req.activity);
-    if (b === null) return { b: null, reentry: null };
+    if (b === null) return { b: null, reentry: null, ...doubt };
     craft = craftOfB(b);
   }
   const run = reentryRun(latest, craft, req.activity, req.horizonDays);
-  return { b, reentry: reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, eop: tableEop, onProgress })) };
+  const reentry = reentryOf(run, propagate(run.r0, run.v0, jd2(run.jd0), { ...run.options, eop: tableEop, onProgress }));
+  return { b, reentry, ...doubt };
 }
 
 /** Predict in a worker; resolves with the answer. */
