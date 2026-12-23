@@ -1123,6 +1123,12 @@ export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed
 }
 const OPEN_TOP = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
 
+/** `v` with its last stage lit `coastS` after the separation, in place of the stage's own delay (`AscentDesign.coastS`); `v` itself without one. */
+export function coastingVehicle(v: VehicleSpec, coastS: number | undefined): VehicleSpec {
+  if (coastS === undefined) return v;
+  return { ...v, stages: v.stages.map((s, i) => (i === v.stages.length - 1 ? { ...s, ignitionDelay: coastS } : s)) };
+}
+
 /**
  * The vehicle as it flies `sat`: its `crewedProfile` for a crewed spacecraft
  * (the crewed payload section, cyclogram and programme), its

@@ -172,6 +172,21 @@ export class AscentMonitor {
     const hIns = this.sim.plan.insertionAltitude;
     const haIns = this.sim.plan.insertionApoapsis;
     const tol = 3e3;
+    // A designed ascent straight to the target (`AscentDesign.direct`): the explicit guidance brings the height, the
+    // speed and the level flight together at one instant, and on the way there the apoapsis may stand past the target
+    // for minutes, which the rules below would read as a stall or a runaway. The orbit's energy says when it is there.
+    // With the energy but its perigee still in the air (an engine lost on the way) it burns on, under those rules.
+    if (this.sim.cfg.guidance.design?.direct && this.sim.explicitGuidance) {
+      const energy = el.e < 1 && el.a >= R_EARTH + (hIns + haIns) / 2;
+      if (energy && el.periapsisAlt >= ORBIT_INSERTION_FLOOR) {
+        this.commandCutoff(el);
+        return;
+      }
+      if (!energy) {
+        this.rangeSafety(vz);
+        return;
+      }
+    }
     if (this.singleShotCutoff(el, alt)) {
       this.commandCutoff(el);
       return;

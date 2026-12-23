@@ -1,0 +1,83 @@
+diff -ru /home/claude/wt-oe9-screen/src/physics/explicit-guidance.ts repo/src/physics/explicit-guidance.ts
+--- /home/claude/wt-oe9-screen/src/physics/explicit-guidance.ts	2026-12-23 12:05:30.140509177 +0000
++++ repo/src/physics/explicit-guidance.ts	2026-12-23 17:50:19.564362963 +0000
+@@ -213,6 +213,7 @@
+   let rate = scale(sub(rGo, scale(lambda, I.S)), 1 / denominator);
+   rate = sub(rate, scale(lambda, dot(rate, lambda)));
+   const reach = Math.max(tLambda, tGo - tLambda), size = norm(rate) * reach;
++  (globalThis as any).SAT = size > MAX_TURN;
+   return size > MAX_TURN ? scale(rate, MAX_TURN / size) : rate;
+ }
+ 
+@@ -265,6 +266,8 @@
+   constructor(private readonly earth: FlightEarth) {}
+   private vGo?: Vec3;
+   private rGrav = v3();
++  /** What the linear integrals leave of the thrust's displacement (the Shuttle's r_bias): the last prediction's position miss, carried. */
++  private rBias = v3();
+   /** The desired cut-off position's direction, from the last prediction. */
+   private rdHat?: Vec3;
+   private last?: { t: number; v: Vec3 };
+@@ -294,7 +297,7 @@
+       // where the last prediction put it; at first, the central angle at the present speed ahead.
+       const here = inPlane(r, iy);
+       const rd = scale(this.rdHat ?? rotateAxis(here, iy, dot(v, normalize(cross(iy, here))) * tGo / norm(r)), target.radius);
+-      let rGo = sub(rd, add(add(r, scale(v, tGo)), this.rGrav));
++      let rGo = add(sub(rd, add(add(r, scale(v, tGo)), this.rGrav)), (globalThis as any).NOBIAS ? v3() : this.rBias);
+       const iz = normalize(cross(rd, iy));
+       const along = dot(lambda, iz);
+       if (Math.abs(along) > 1e-3) {
+@@ -306,6 +309,8 @@
+       const p = predictCutoff(this.earth, t, r, v, tGo, profile, (s) => steer(t + s));
+       this.rGrav = sub(sub(sub(p.r, r), scale(v, tGo)), p.rThrust);
+       const rdHat = inPlane(p.r, iy), vd = desiredVelocity(target, rdHat, iy), miss = sub(vd, p.v);
++      const rMiss = sub(scale(rdHat, target.radius), p.r);
++      if (!(globalThis as any).SAT) this.rBias = add(this.rBias, rMiss);
+       this.rdHat = rdHat;
+       this.vGo = add(vGo, miss);
+       const missSize = norm(miss);
+@@ -316,7 +321,7 @@
+         break;
+       }
+       result = { ok: true, tGo, vGo: L, rPredicted: p.r, vPredicted: p.v, miss: missSize, iterations: k + 1, terminal: tGo < PEG_TERMINAL_S, steer };
+-      if (missSize < Math.max(0.2, 1e-3 * L)) break;
++      if (missSize < Math.max(0.2, 1e-3 * L) && ((globalThis as any).NOBIAS || norm(rMiss) < 500)) break;
+     }
+     // A solution still far from its own prediction after its iterations has not converged.
+     if (result?.ok && (result.miss ?? 0) > Math.max(50, 0.1 * result.vGo)) result = { ...result, ok: false, reason: 'diverged' };
+diff -ru /home/claude/wt-oe9-screen/src/physics/guidance.ts repo/src/physics/guidance.ts
+--- /home/claude/wt-oe9-screen/src/physics/guidance.ts	2026-12-23 12:05:30.140509177 +0000
++++ repo/src/physics/guidance.ts	2026-12-23 17:42:05.271118110 +0000
+@@ -300,7 +300,7 @@
+     // itself: q below ~4 kPa high enough and late enough, or the altitude ceiling; or the fixed time.
+     const fixedHandover = p.closedLoopStart !== undefined;
+     const height = inp.height ?? inp.altitude;
+-    const handoverDue = fixedHandover ? inp.t >= p.closedLoopStart!
++    const handoverDue = fixedHandover ? (p.closedLoopStart! < 0 ? inp.q < -p.closedLoopStart! && inp.t > 60 && height > 25e3 : inp.t >= p.closedLoopStart!)
+       : (inp.q < 4000 && height > 25e3 && inp.t > 30) || height >= p.gravityTurnEnd;
+     if (this.phase === 'kick') {
+       // measured about the plumb line for the whole kick, n̂ and ĉ × n̂ (W-L, Task 3, "Then", item 3)
+@@ -631,6 +631,7 @@
+     let throttle = 1;
+     if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;
+     throttle = Math.min(throttle, loadReliefThrottle(inp.q, inp.maxQPlacard));
++    if (inp.isFirstStage && (globalThis as any).LATE && inp.t > (globalThis as any).LATE[0]) throttle = Math.min(throttle, (globalThis as any).LATE[1]);
+     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
+     // it is the commanded thrust alone, as it was.
+     const tail = inp.thrustAccelTail ?? 0;
+diff -ru /home/claude/wt-oe9-screen/src/physics/sim/ascent.ts repo/src/physics/sim/ascent.ts
+--- /home/claude/wt-oe9-screen/src/physics/sim/ascent.ts	2026-12-23 12:05:30.145867094 +0000
++++ repo/src/physics/sim/ascent.ts	2026-12-23 17:27:11.446950467 +0000
+@@ -172,6 +172,12 @@
+     const hIns = this.sim.plan.insertionAltitude;
+     const haIns = this.sim.plan.insertionApoapsis;
+     const tol = 3e3;
++    if (this.sim.explicitGuidance && hIns > 260e3) {
++      const aT = 6378137 + (hIns + haIns) / 2;
++      if (el.e < 1 && el.a >= aT) this.commandCutoff(el);
++      else this.rangeSafety(vz);
++      return;
++    }
+     if (this.singleShotCutoff(el, alt)) {
+       this.commandCutoff(el);
+       return;

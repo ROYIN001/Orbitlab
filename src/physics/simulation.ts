@@ -25,7 +25,7 @@ import { flightMath as Math } from '../astro/base/flight-math';
 import type { MissionConfig, SatelliteSpec, VehicleSpec, GuidanceParams, DynamicsConfig } from '../types';
 import type { ControlFaultSpec } from '../types';
 import { siteById, type SiteExtra } from '../data/sites';
-import { payloadVehicle, missionVehicle, openTopVehicle } from '../data/vehicles';
+import { coastingVehicle, payloadVehicle, missionVehicle, openTopVehicle } from '../data/vehicles';
 import { missionSatellite } from '../data/satellites';
 import { G0, MU_EARTH, R_EARTH, OMEGA_EARTH, DEG, RAD } from './constants';
 import { Vec3, v3, add, addScaled, sub, scale, dot, cross, norm, normalize, slerpLimited, clone } from './vec3';
@@ -276,7 +276,7 @@ export class Simulation {
     const site = siteById(cfgIn.siteId);
     const pad = cfgIn.padId ? site.pads?.find((p) => p.id === cfgIn.padId) : undefined;
     this.site = pad ? { ...site, latitude: pad.latitude, longitude: pad.longitude } : site;
-    this.vehicleSpec = openTopVehicle(vehicleSpec, missionSatellite(cfgIn));
+    this.vehicleSpec = coastingVehicle(openTopVehicle(vehicleSpec, missionSatellite(cfgIn)), cfgIn.guidance.design?.coastS);
     // Per-vehicle guidance defaults fill in every parameter the caller left at
     // the library default, so the UI (and any caller that does not merge them
     // itself) flies each launcher with its own pitch program.

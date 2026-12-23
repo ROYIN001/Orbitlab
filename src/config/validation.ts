@@ -42,15 +42,28 @@ export interface ValidationIssue { field: string; code: ValidationCode; limit?: 
 const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   closedLoopStart: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 2e4,
   pitchProgram: pitchProgramValid,
+  design: ascentDesignValid,
 };
 
-/** Whether a vehicle's own guidance figure in a mission file (`closedLoopStart`, `pitchProgram`) is well formed; false for any other key. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a coast of 0 to 600 s, an azimuth of 0 to 360 deg. */
+function ascentDesignValid(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const d = value as Record<string, unknown>;
+  const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'coastS' || k === 'azimuthDeg')
+    && within(d.handoverQ, 1, 4000)
+    && (d.direct === undefined || typeof d.direct === 'boolean')
+    && (d.coastS === undefined || within(d.coastS, 0, 600))
+    && (d.azimuthDeg === undefined || within(d.azimuthDeg, 0, 360));
+}
+
+/** Whether a vehicle's own guidance figure in a mission file (`closedLoopStart`, `pitchProgram`, `design`) is well formed; false for any other key. */
 export function vehicleGuidanceFigureValid(key: string, value: unknown): boolean {
   return VEHICLE_GUIDANCE_FIGURES[key]?.(value) ?? false;
 }
 
 // `closedLoopStart` (C01) and `pitchProgram` are a vehicle's own figures, not settings: they are not offered here
-export const GUIDANCE_FIELDS: Record<string, { key: Exclude<keyof GuidanceParams, 'closedLoopStart' | 'pitchProgram'>; scale: number; range: [number, number] }> = {
+export const GUIDANCE_FIELDS: Record<string, { key: Exclude<keyof GuidanceParams, 'closedLoopStart' | 'pitchProgram' | 'design'>; scale: number; range: [number, number] }> = {
   pitchOverAltitudeM: { key: 'pitchOverAltitude', scale: 1, range: [20, 5000] },
   kickAngleDeg: { key: 'kickAngle', scale: 1, range: [0, 45] },
   kickDurationS: { key: 'kickDuration', scale: 1, range: [1, 60] },

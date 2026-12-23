@@ -561,6 +561,22 @@ export interface SatelliteSpec {
   crossSection?: 'box';
 }
 
+/**
+ * What an ascent designed for its mission (`designAscent`, src/physics/ascent-design.ts) flies differently from a
+ * vehicle's own guidance (plan S20-LV, LV-3a). Its presence in a saved mission is the mark that the profile was designed:
+ * neither flown nor fitted. Absent: every rule as before.
+ */
+export interface AscentDesign {
+  /** the dynamic pressure, Pa, under which the gravity turn hands over to the closed loop, after T+60 s and above 25 km */
+  handoverQ: number;
+  /** the flight goes straight to the target's own perigee, and the explicit guidance's burn is cut off on the orbit's energy */
+  direct?: boolean;
+  /** the coast before the last stage lights, s, in place of the vehicle's own ignition delay */
+  coastS?: number;
+  /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
+  azimuthDeg?: number;
+}
+
 export interface GuidanceParams {
   /** Altitude above the pad at which pitch-over begins, m */
   pitchOverAltitude: number;
@@ -594,6 +610,8 @@ export interface GuidanceParams {
    * src/physics/defaults.ts).
    */
   pitchProgram?: readonly (readonly [number, number])[];
+  /** Set by `designAscent`, not a setting of its own. */
+  design?: AscentDesign;
   /** Target altitude for the initial (parking) orbit, m */
   parkingAltitude: number;
   /** Closed-loop planning horizon cap, s (limits lofting for weak upper stages) */
