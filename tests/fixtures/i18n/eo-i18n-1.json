@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "5e3d84b530afa669d0311ecf3c8cc608e3d58a48",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and OE-1. Removing sky.numerical.title leaves each of the six dumps unchanged, all 5,204 entries in order. See docs/development/reports/3B-OE1.md."
+    "base": "a51ed3bb081ffebe289115abf28fed4d2e20d712",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and OE-9 step 2 (PR #348). Four keys differ between the six dumps: pg.j2, pg.j2.note, pg.rep.lead and sky.toPlayground.note; all 5,205 keys in order. See docs/development/reports/3B-OE9-callers.md."
   },
   "unionKeys": 5205,
   "languages": {
     "en": {
       "keys": 5205,
       "ownKeys": 5205,
-      "raw": "3e80089d3df804fdbed13db8af53a5f3d5a0651e258d67da029e540abd8a85bf",
-      "resolved": "167b4bdb5866417b3cd3a3e8c0a76acceef431aba44fb655cbaae4c9afd24952"
+      "raw": "4391e134d14d9b41488cc2d797e91553d0952a12f0a33fc39246aed36fd5a62c",
+      "resolved": "efd43ae7b4561eaf508ce884e71b65899674eddcb8aa8635d366afa95f299fc4"
     },
     "th": {
       "keys": 5205,
       "ownKeys": 5205,
-      "raw": "c63647d59f6fe5cdbb42d78042130de3b2ce9786db7771c06a02993965383d52",
-      "resolved": "f04febfab8e38004e1ef1bb3ae123dc6945661b027fd8d40a786bdbb7215324a"
+      "raw": "f3a604393eb5a65fc2761ee2283339dc6f6db48832acf4fca96042e18b6991d1",
+      "resolved": "891440a9b9830ed69e270c6fb51a4f55022027f53596136571ef1c5e9829ef28"
     },
     "ru": {
       "keys": 5205,
       "ownKeys": 5205,
-      "raw": "a84305e6a17b9c70a44578f32a3e9d18be761b17186e2c2f24088e265948a0eb",
-      "resolved": "79e5f374a5a2f831510410a4f7668d85a5b1b6038bd3372a4666c932babf156b"
+      "raw": "980d93fcef08c04634c712d636359f9dbdd13ff1d4b2c8930e6d1ef6c7d13848",
+      "resolved": "de6127411ea9bf2424b8cb8009d8b84a8af526f38896af5bfcef46cddcdbd1d4"
     }
   },
   "segments": {
@@ -76,7 +76,7 @@
     "over": "69f04b3d9a0080980d14e3de8e652fa8e2cbc109eb92801bfdb4a1c058da4c64",
     "pass": "c24d66cebee819fe3462be4011ab316acf999cfccbe44a978ced8eb099643bf3",
     "pc": "b3e1c5bff8e3068e3b0a67414e57fa87505082b32eac6ed9093c988d8f24f7e7",
-    "pg": "8e28485c219c03959efe2f44a68bd3d40959a423a0de55a2fe6c5f877aef2655",
+    "pg": "2a3f04eacb280bea3d790b1f186c76c12e35eec1d971ad2d974040fdcf558cc4",
     "phase": "c062478bd28b9c407fbfe33376480de0ccc48d0e696629903b0ea222d3e59056",
     "plan": "1a60e0ef462ca6e903e8120ebbef980242bb342dade8db8085c0484d1186ff0e",
     "projects": "783b4acde381fbfd70d1642a1c2900921ace947ad686a2a57451ba7a3fd3efd9",
@@ -94,7 +94,7 @@
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
-    "sky": "34a6eb6fa09a16391a7f2ddf7ef83516d4330433b3b97d2ad8994de661d1144b",
+    "sky": "4a401ea2d33c515fbccd2c82bceef7d66b6936bffb12a2360e2e9e04720bffa8",
     "skytour": "d849077b11054b11e09d8dd0fa2517775fdb59d9d0b725081542564573e7f37b",
     "snd": "44d17e10b73316a397b82371c75107a08cc4e72231210bb402c0c1fae4969d21",
     "stage": "4ca9b74b53a57bec6a732a5f3264e8f60a5230d40d611f38a4585dc7cade35f4",

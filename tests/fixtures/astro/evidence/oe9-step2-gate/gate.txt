@@ -1,0 +1,46 @@
+59/4 sso 2025: miss km main -1.001 new 0.018; drawn m 0.99; node less flown deg/day -8.2e-6; node/Sun-1 8.3e-6
+59/4 sso 2027: miss km main -1.004 new 0.014; drawn m 0.99; node less flown deg/day -1.0e-6; node/Sun-1 1.0e-6
+59/4 sso 2030: miss km main -1.005 new 0.013; drawn m 0.99; node less flown deg/day 8.5e-7; node/Sun-1 -0.9e-6
+227/16 sso 2025: miss km main -3.898 new -0.151; drawn m 3.92; node less flown deg/day -6.2e-6; node/Sun-1 6.3e-6
+227/16 sso 2027: miss km main -3.913 new -0.166; drawn m 3.92; node less flown deg/day 1.5e-6; node/Sun-1 -1.5e-6
+127/9 70 2025: miss km main 3.948 new 0.322; drawn m 2.19; node less flown deg/day 6.8e-6
+127/9 70 2027: miss km main 3.941 new 0.315; drawn m 2.19; node less flown deg/day 2.0e-5
+127/9 70 2030: miss km main 3.942 new 0.316; drawn m 2.19; node less flown deg/day 1.9e-5
+29/2 63.4349 2025: miss km main 0.754 new 0.126; drawn m 0.48; node less flown deg/day 2.2e-5
+29/2 63.4349 2027: miss km main 0.753 new 0.126; drawn m 0.48; node less flown deg/day 2.6e-5
+29/2 63.4349 2030: miss km main 0.754 new 0.127; drawn m 0.48; node less flown deg/day 2.1e-5
+29/2 sso 2025: miss km main -0.475 new 0.015; drawn m 0.50; node less flown deg/day -6.7e-6; node/Sun-1 6.8e-6
+29/2 sso 2027: miss km main -0.476 new 0.014; drawn m 0.49; node less flown deg/day -1.5e-6; node/Sun-1 1.5e-6
+29/2 sso 2030: miss km main -0.477 new 0.013; drawn m 0.49; node less flown deg/day 3.3e-7; node/Sun-1 -0.3e-6
+46/3 sso 2025: miss km main -0.822 new 0.018; drawn m 0.73; node less flown deg/day -9.0e-6; node/Sun-1 9.2e-6
+46/3 sso 2027: miss km main -0.824 new 0.015; drawn m 0.73; node less flown deg/day -2.2e-6; node/Sun-1 2.2e-6
+46/3 sso 2030: miss km main -0.825 new 0.015; drawn m 0.73; node less flown deg/day -4.8e-7; node/Sun-1 0.5e-6
+31/2 97 2025: miss km main -0.555 new 0.016; drawn m 0.49; node less flown deg/day -8.8e-6
+31/2 97 2027: miss km main -0.556 new 0.014; drawn m 0.49; node less flown deg/day -2.8e-6
+31/2 97 2030: miss km main -0.557 new 0.014; drawn m 0.49; node less flown deg/day -1.2e-6
+16/1 40 2025: miss km main -1.624 new 0.173; drawn m 0.25; node less flown deg/day 1.6e-4
+16/1 40 2027: miss km main -1.623 new 0.173; drawn m 0.25; node less flown deg/day 1.6e-4
+16/1 40 2030: miss km main -1.622 new 0.175; drawn m 0.25; node less flown deg/day 1.4e-4
+201/14 sso 2025: miss km main -3.476 new -0.116; drawn m 3.45; node less flown deg/day -6.8e-6; node/Sun-1 6.9e-6
+201/14 sso 2027: miss km main -3.489 new -0.129; drawn m 3.45; node less flown deg/day 1.1e-6; node/Sun-1 -1.1e-6
+44/3 45 2025: miss km main -1.548 new 0.369; drawn m 0.73; node less flown deg/day 6.3e-5
+44/3 45 2027: miss km main -1.551 new 0.366; drawn m 0.73; node less flown deg/day 7.5e-5
+44/3 45 2030: miss km main -1.548 new 0.369; drawn m 0.73; node less flown deg/day 6.6e-5
+14/1 98.7 2025: miss km main -0.212 new 0.008; drawn m 0.25; node less flown deg/day -5.5e-6
+14/1 98.7 2027: miss km main -0.213 new 0.008; drawn m 0.25; node less flown deg/day 3.0e-7
+14/1 98.7 2030: miss km main -0.213 new 0.007; drawn m 0.25; node less flown deg/day 2.1e-6
+15/1 20 2025: miss km main -4.292 new 0.104; drawn m 0.25; node less flown deg/day 3.9e-4
+15/1 20 2027: miss km main -4.291 new 0.106; drawn m 0.25; node less flown deg/day 3.7e-4
+15/1 20 2030: miss km main -4.287 new 0.109; drawn m 0.25; node less flown deg/day 3.4e-4
+13/1 110 2025: miss km main -0.261 new 0.030; drawn m 0.24; node less flown deg/day -1.1e-5
+13/1 110 2027: miss km main -0.261 new 0.029; drawn m 0.24; node less flown deg/day -4.8e-6
+13/1 110 2030: miss km main -0.262 new 0.028; drawn m 0.24; node less flown deg/day -3.0e-7
+47/3 140 2025: miss km main 5.518 new 0.499; drawn m 0.74; node less flown deg/day -1.2e-4
+47/3 140 2027: miss km main 5.515 new 0.495; drawn m 0.74; node less flown deg/day -1.1e-4
+47/3 140 2030: miss km main 5.510 new 0.491; drawn m 0.74; node less flown deg/day -9.9e-5
+43/3 165 2025: miss km main 16.073 new 0.424; drawn m 0.75; node less flown deg/day -3.4e-4
+43/3 165 2027: miss km main 16.069 new 0.420; drawn m 0.75; node less flown deg/day -3.4e-4
+43/3 165 2030: miss km main 16.054 new 0.405; drawn m 0.75; node less flown deg/day -3.0e-4
+44/3 55 2025: miss km main 0.527 new 0.285; drawn m 0.74; node less flown deg/day 2.9e-5
+44/3 55 2027: miss km main 0.525 new 0.282; drawn m 0.73; node less flown deg/day 4.0e-5
+44/3 55 2030: miss km main 0.527 new 0.285; drawn m 0.73; node less flown deg/day 3.4e-5

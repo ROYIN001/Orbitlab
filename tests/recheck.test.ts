@@ -104,6 +104,14 @@
  * table is unchanged. These records omit the optional data stamp, so
  * dataDiffers is false (see astro-wl-data-record.test.ts for stamped records).
  *
+ * OE-9 step 2 (S20 3B, 2026-12-22; the owner's approval in docs/DECISIONS.md
+ * of that day) re-recorded the three design records' re-checked figures. The
+ * sun-synchronous inclination is 0.023° higher, which moves the eclipse, so
+ * both class-power records (a power margin of 10.000000 % to 10.000420 %)
+ * now differ where they matched or were borderline; class-theos differs on
+ * the same three criteria (lifetime 19.545 to 19.396 years). Every verdict
+ * stays. The results file and the tolerance table are unchanged.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference
@@ -230,15 +238,16 @@ describe('the re-check fixtures (T02)', () => {
       ['class-leo', 'passed', 'flight', 'borderline', 'pass', 'pass', 0, false],
       ['class-leo', 'last', 'flight', 'match', 'fail', 'fail', 0, false],
       ['class-abort', 'passed+last', 'flight', 'match', 'pass', 'pass', 0, false],
-      ['class-power', 'passed', 'design', 'borderline', 'pass', 'pass', 0, false],
-      ['class-power', 'last', 'design', 'match', 'fail', 'fail', 0, false],
+      ['class-power', 'passed', 'design', 'differs', 'pass', 'pass', 0, false],
+      ['class-power', 'last', 'design', 'differs', 'fail', 'fail', 0, false],
       ['class-theos', 'passed+last', 'design', 'differs', 'pass', 'pass', 0, false],
     ]);
     // the borderline is the typed period, 0.0004 min inside its band's edge; the abort was journaled
     expect(expected.records[0].criteria.find((c) => c.id === 'c3')).toMatchObject({ status: 'borderline' });
     expect(results.progress.lessons['class-abort'].last!.actions).toHaveLength(1);
-    // the design's: the power margin 2e-9 % over its 10 % bound; each design record worked out at its own date and level
-    expect(expected.records[3].criteria.find((c) => c.id === 'margin')).toMatchObject({ status: 'borderline', bound: 10 });
+    // the design's: the power margin, recorded 2e-9 % over its 10 % bound, re-checks 4e-4 % over it; each design record
+    // worked out at its own date and level
+    expect(expected.records[3].criteria.find((c) => c.id === 'margin')).toMatchObject({ status: 'differs', recorded: { state: 'pass' }, rechecked: { state: 'pass' } });
     for (const r of expected.records.slice(3)) expect([r.designDate, r.level, r.flownTo]).toEqual([DESIGN_DATE, 'moderate', null]);
     // the lifetime was flown, and came down within the 25 years: the imager's record has every measure of its lesson
     expect(Object.keys(results.progress.lessons['class-theos'].last!.figures!)).toEqual(expect.arrayContaining(['sat.lifetime', 'sat.disposal25y', 'sat.dataPerDay']));
@@ -265,7 +274,7 @@ describe('the re-check fixtures (T02)', () => {
     // Preserve all three discrepancies on the untouched class-theos record.
     expect(out.records[5].criteria.filter((c) => c.status === 'differs').map((c) => c.id)).toEqual(['life', 'data', 'dv']);
     expect(out.records.every((r) => r.dataDiffers === false)).toBe(true);
-    expect(out.counts).toEqual({ match: 3, borderline: 2, differs: 1, cannotRefly: 0 });
+    expect(out.counts).toEqual({ match: 2, borderline: 1, differs: 3, cannotRefly: 0 });
     expect(out.lessonFileIssues).toEqual([]);
     expect(misses(out, expected)).toEqual([]);
     // Node against the Node that wrote the fixture: nothing may move at all
@@ -285,6 +294,6 @@ describe('the re-check fixtures (T02)', () => {
     // a lesson file the page opened earlier stands in for the one not given
     const withCustom = { ...host(), catalogue: () => allLessons([...scenarioLessons(), ...designLessons()]) };
     const again = await createLessonTools(withCustom).find((x) => x.name === 'check_results')!.execute({ results: [results] }) as ResultsCheck;
-    expect(again.records.map((r) => r.status)).toEqual(['borderline', 'match', 'match', 'borderline', 'match', 'differs']);
+    expect(again.records.map((r) => r.status)).toEqual(['borderline', 'match', 'match', 'differs', 'differs', 'differs']);
   }, 120_000);
 });

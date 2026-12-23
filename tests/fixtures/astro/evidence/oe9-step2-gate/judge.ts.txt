@@ -1,0 +1,39 @@
+// The test's own judge, coded from the plan text: fly the answer's orbit, read crossings of the equator of date and Earth-fixed longitudes.
+import { framesAt, matVec } from '/home/claude/wt-oe9-step2-code/src/astro/base/frames';
+import { propagateCowell, temeToGcrfState, type EopAt } from '/home/claude/wt-oe9-step2-code/src/astro/propagate/core';
+import { oscFromMean } from '/home/claude/wt-oe9-step2-code/src/astro/propagate/short-period';
+import type { Jd2 } from '/home/claude/wt-oe9-step2-code/src/astro/base/time';
+import { PRECESSION_RATE } from '/home/claude/wt-oe9-step2-code/src/astro/tools/sunsync';
+export { repeatOrbit, sunSyncInclination, nodeRate, frozenEccentricity, latitudeRate, SUN_RATE, PRECESSION_RATE } from '/home/claude/wt-oe9-step2-code/src/astro/tools/sunsync';
+const TAU = 2 * Math.PI, DAY = 86400, STEP = 30;
+const herm = (p0: number, d0: number, p1: number, d1: number, h: number, s: number) => { const t = s / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * p0 + (t3 - 2 * t2 + t) * h * d0 + (-2 * t3 + 3 * t2) * p1 + (t3 - t2) * h * d1; };
+const slope = (xs: number[], ys: number[]) => { const N = xs.length; let mx = 0, my = 0; for (let k = 0; k < N; k++) { mx += xs[k]; my += ys[k]; } mx /= N; my /= N; let sxy = 0, sxx = 0; for (let k = 0; k < N; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; } return sxy / sxx; };
+export function judge(o: { a: number; e: number; i: number; argp: number }, revs: number, days: number, epoch: Jd2 = { a: 2460676.5, b: 0 }, eop: EopAt = () => ({ dut1: 0, xp: 0, yp: 0 }), field = { degree: 20, order: 0 }) {
+  const s = oscFromMean({ a: o.a, e: o.e, i: o.i, raan: 0, argp: o.argp, M: 0 });
+  const g = temeToGcrfState({ r: { x: s.r[0], y: s.r[1], z: s.r[2] }, v: { x: s.v[0], y: s.v[1], z: s.v[2] } }, epoch, eop);
+  const span = days * DAY + 0.35 * DAY, n = Math.ceil(span / STEP), times = Array.from({ length: n + 1 }, (_, k) => k * STEP);
+  const res = propagateCowell(g.r, g.v, epoch, { forces: { field, sun: false, moon: false, radiation: false, drag: null }, body: { mass: 1000, srpArea: 1, cr: 1.5, dragArea: 1, cd: 2.2 }, eop, times });
+  const utc = (t: number): Jd2 => ({ a: epoch.a, b: epoch.b + t / DAY });
+  const fr = times.map((t) => framesAt(utc(t), eop(utc(t))));
+  const teme = res.states.map((x, k) => ({ r: matVec(fr[k].gcrfToTeme, x.r), v: matVec(fr[k].gcrfToTeme, x.v) }));
+  const f0 = fr[0], held = res.states.map((x) => ({ r: matVec(f0.gcrfToTeme, x.r), v: matVec(f0.gcrfToTeme, x.v) }));
+  const AH: number[] = [];
+  const T: number[] = [], A: number[] = [], L: number[] = [];
+  for (let k = 1; k < teme.length; k++) {
+    const p = teme[k - 1], q = teme[k];
+    if (p.r.z < 0 && q.r.z >= 0) {
+      let lo = 0, hi = STEP; for (let it = 0; it < 60; it++) { const m = (lo + hi) / 2; if (herm(p.r.z, p.v.z, q.r.z, q.v.z, STEP, m) < 0) lo = m; else hi = m; }
+      const t = (lo + hi) / 2, tc = times[k - 1] + t;
+      { const P2 = held[k - 1], Q2 = held[k]; AH.push(Math.atan2(herm(P2.r.y, P2.v.y, Q2.r.y, Q2.v.y, STEP, t), herm(P2.r.x, P2.v.x, Q2.r.x, Q2.v.x, STEP, t))); }
+      T.push(tc); A.push(Math.atan2(herm(p.r.y, p.v.y, q.r.y, q.v.y, STEP, t), herm(p.r.x, p.v.x, q.r.x, q.v.x, STEP, t)));
+      const P = res.states[k - 1], Q = res.states[k];
+      const r = { x: herm(P.r.x, P.v.x, Q.r.x, Q.v.x, STEP, t), y: herm(P.r.y, P.v.y, Q.r.y, Q.v.y, STEP, t), z: herm(P.r.z, P.v.z, Q.r.z, Q.v.z, STEP, t) };
+      const f = framesAt(utc(tc), eop(utc(tc))), x = matVec(f.gcrfToItrf, r);
+      L.push(Math.atan2(x.y, x.x));
+    }
+  }
+  for (let k = 1; k < A.length; k++) { while (A[k] - A[k - 1] > Math.PI) A[k] -= TAU; while (A[k] - A[k - 1] < -Math.PI) A[k] += TAU; }
+  for (let k = 1; k < AH.length; k++) { while (AH[k] - AH[k - 1] > Math.PI) AH[k] -= TAU; while (AH[k] - AH[k - 1] < -Math.PI) AH[k] += TAU; }
+  let dl = L[revs] - L[0]; while (dl > Math.PI) dl -= TAU; while (dl < -Math.PI) dl += TAU;
+  return { missKm: dl * 6378.137, nodeOfDate: slope(T, A), nodeMean: slope(T, AH) + PRECESSION_RATE, period: slope(T.map((_, k) => k), T), crossings: T.length };
+}

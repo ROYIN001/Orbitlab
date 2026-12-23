@@ -231,7 +231,7 @@
       ],
       "at": "2026-10-06T07:40:00.000Z",
       "kind": "design",
-      "status": "borderline",
+      "status": "differs",
       "missing": [],
       "sameBuild": false,
       "app": "0.1.0+fixture",
@@ -251,11 +251,10 @@
           "rechecked": {
             "id": "margin",
             "state": "pass",
-            "value": 10.000000002000009
+            "value": 10.000419640626523
           },
-          "tol": 1.000000000200001e-8,
-          "status": "borderline",
-          "bound": 10
+          "tol": 1.0000419640626524e-8,
+          "status": "differs"
         },
         {
           "id": "battery",
@@ -269,10 +268,10 @@
           "rechecked": {
             "id": "battery",
             "state": "pass",
-            "value": 12.937056008542394
+            "value": 12.936953734882453
           },
           "tol": 1.2937056008542395e-8,
-          "status": "match"
+          "status": "differs"
         },
         {
           "id": "eclipse",
@@ -288,10 +287,10 @@
             "id": "eclipse",
             "state": "pass",
             "value": 35.23005122306446,
-            "expected": 34.93005122306446
+            "expected": 34.92977508418262
           },
           "tol": 0.0002,
-          "status": "match"
+          "status": "differs"
         }
       ],
       "flownTo": null,
@@ -310,7 +309,7 @@
       ],
       "at": "2026-10-06T07:50:00.000Z",
       "kind": "design",
-      "status": "match",
+      "status": "differs",
       "missing": [],
       "sameBuild": false,
       "app": "0.1.0+fixture",
@@ -330,10 +329,10 @@
           "rechecked": {
             "id": "margin",
             "state": "fail",
-            "value": 7.250282067452418
+            "value": 7.250691216189331
           },
-          "tol": 7.250282067452418e-9,
-          "status": "match"
+          "tol": 7.2506912161893315e-9,
+          "status": "differs"
         },
         {
           "id": "battery",
@@ -347,10 +346,10 @@
           "rechecked": {
             "id": "battery",
             "state": "pass",
-            "value": 12.937056008542394
+            "value": 12.936953734882453
           },
           "tol": 1.2937056008542395e-8,
-          "status": "match"
+          "status": "differs"
         },
         {
           "id": "eclipse",
@@ -366,10 +365,10 @@
             "id": "eclipse",
             "state": "pass",
             "value": 35.23005122306446,
-            "expected": 34.93005122306446
+            "expected": 34.92977508418262
           },
           "tol": 0.0002,
-          "status": "match"
+          "status": "differs"
         }
       ],
       "flownTo": null,
@@ -409,9 +408,9 @@
           "rechecked": {
             "id": "life",
             "state": "pass",
-            "value": 19.544867143544217
+            "value": 19.395735478157416
           },
-          "tol": 0.019544867143544215,
+          "tol": 0.019395735478157417,
           "status": "differs"
         },
         {
@@ -443,7 +442,7 @@
           "rechecked": {
             "id": "data",
             "state": "pass",
-            "value": 160.1773545652628
+            "value": 160.19950604438782
           },
           "tol": 0.00016072505322396757,
           "status": "differs"
@@ -477,9 +476,9 @@
           "rechecked": {
             "id": "dv",
             "state": "pass",
-            "value": 33.424711898499424
+            "value": 33.42235133640378
           },
-          "tol": 0.0033424711898499427,
+          "tol": 0.003342235133640378,
           "status": "differs"
         },
         {

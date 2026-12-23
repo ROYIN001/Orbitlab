@@ -61,13 +61,13 @@ export default async function burns(t) {
         await q('apply').click();
         await modal.waitFor({state:'detached'});
         const receipt = await page.locator('.pg-receipt').textContent();
-        check(receipt.includes('514.850') && receipt.includes('1,558.850'), 'wrong O03 debit');
+        check(receipt.includes('514.852') && receipt.includes('1,558.852'), 'wrong O03 debit');
         await planner.selectOption('manual');
         await open.click();
         await ready();
         check(await q('example').inputValue()==='current' && await q('j2').isChecked(), 'did not use planner state');
         const left = await modal.locator('[name=propellant]').evaluate(n=>n.valueAsNumber);
-        check(Math.abs(left-514.85036)<.0001, 'next plan used rounded or original propellant');
+        check(Math.abs(left-514.85248)<.0001, 'next plan used rounded or original propellant');
       } else {
         const prop = modal.locator('[name=propellant]');
         await prop.fill('0');

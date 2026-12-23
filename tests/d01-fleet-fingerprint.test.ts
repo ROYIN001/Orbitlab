@@ -60,6 +60,13 @@
  * W-L (S20, PR #304) re-records all 27 rows from 8669c5c. Launch now
  * flies on the shared physics base using the committed data, so the
  * fingerprints change even where the mission verdict stays the same.
+ *
+ * OE-9 step 2 (S20 3B, 2026-12-22; the owner's approval in docs/DECISIONS.md
+ * of that day): the sun-synchronous target inclination comes from the
+ * second-order drift rates and is 0.023° higher, so `vegac/sso/50` and
+ * `pslvxl/sso/50` fly to another plane (they were '53a0dade1a6444cd' and
+ * '3837fe3799fe1398'). The other 25 rows, unchanged, show that nothing else
+ * in the flight moved.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -91,8 +98,8 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'protonm/gto/50': '7f2ec88ebba66366',
   'soyuz21b/gto/50': '636fc447a0172987',
   'ariane64/gto/50': '8e9f0cdb7d72e5c5',
-  'vegac/sso/50': '53a0dade1a6444cd',
-  'pslvxl/sso/50': '3837fe3799fe1398',
+  'vegac/sso/50': '5ff7906d0f8a969e',
+  'pslvxl/sso/50': '7a84d309b447eea3',
   'angaraa5/leo/25': 'cc1d3f3364a9ecfa',
 };
 

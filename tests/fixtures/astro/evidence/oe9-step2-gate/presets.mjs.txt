@@ -1,0 +1,4 @@
+import * as N from './new.mjs'; import * as O from './old.mjs';
+const D=180/Math.PI*86400;const row=(id,o,p)=>{const f=X=>{const s=X.K.secularRates(o,true),q=X.K.orbitFacts(o,true);return [s.raanDot*D,s.argpDot*D,q.nodalPeriod]};const a=f(O),b=f(N);const d=[1,7].map(k=>{const x=O.K.stateAt(o,k*86400,true).r,y=N.K.stateAt(o,k*86400,true).r;return (Math.hypot(x.x-y.x,x.y-y.y,x.z-y.z)/1e3).toFixed(1)});console.log(id.padEnd(9),a.map((x,i)=>x.toFixed(4)+' > '+b[i].toFixed(4)).join(' | '),'| moved km 1d,7d',d.join(', '))};
+for(const id of N.PR.PLAYGROUND_PRESET_IDS){row(id,O.PR.presetOrbit(id,2461000.5))}
+console.log((N.PR.presetOrbit('sso',2461000.5).i-O.PR.presetOrbit('sso',2461000.5).i)*57.29578);

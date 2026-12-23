@@ -283,7 +283,7 @@ as its ground track, and as Newton's cannon:
 - **Watch** is a seven-step narrated tour.
 - **Explore** sets the orbit by its perigee, apogee, i, Ω and ω, with Kepler's three laws in the
   orbit's own numbers.
-- **Engineer** sets the classical elements, shows J2's drift of the node and the perigee, and
+- **Engineer** sets the classical elements, shows the drift of the node and the perigee, and
   designs a repeating ground track.
 
 At Engineer level, **Lambert transfers** compares paths from A to B in a given time.
@@ -309,8 +309,9 @@ one described by hand) every plan is budgeted against its own propellant by the 
 dish at a geostationary satellite from a city or typed-in coordinates, and shows the footprint,
 the delay and the link budget. For Earth observation it gives a camera's swath, detail and reach.
 It also lists Thailand's satellites (THEOS, THEOS-2, the Royal Thai Air Force's NAPA-1 and NAPA-2,
-and Thaicom), each from public sources with its catalogue orbit. The model is Kepler plus first-order J2, held to
-the Landsat and Sentinel-2 orbits; the planner is held to Vallado's and Curtis's worked
+and Thaicom), each from public sources with its catalogue orbit. The model is Kepler plus the
+averaged drift of the Earth's bulge (J2 to the second order, the even zonal terms to degree 20),
+held to the Landsat and Sentinel-2 orbits; the planner is held to Vallado's and Curtis's worked
 examples ([docs/VALIDATION.md](docs/VALIDATION.md) §5). **Continue in Orbit** (under the telemetry panel,
 and on the viewer's end card) puts the orbit a flight reached into the playground, with the
 spacecraft in it and the orbit-lifetime analysis (roadmap S03, `src/orbit/handoff.ts`). **Real
@@ -613,7 +614,7 @@ src/ui/         setup panel, HUD, phase narration, telemetry charts, orbital map
                 onboard overlay, timeline/event bar, dialogs, app modes, landing
                 page and launch viewer; src/ui/orbit/ the orbit playground
 src/i18n/       English, Russian and Thai dictionaries
-src/orbit/      the Orbit section's physics: Kepler and J2 (O01), the playground's presets,
+src/orbit/      the Orbit section's physics: Kepler and the bulge (O01), the playground's presets,
                 rules and tour, maneuvers, Lambert and Edelbaum (O02), the propellant budget
                 (O03), what satellites do (O04), the hand-off (S03); SGP4/SDP4 and the
                 two-line element format for real satellites (R01); a satellite's eclipse,

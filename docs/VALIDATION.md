@@ -32,7 +32,7 @@ Status on 2026-10-01:
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with two fitted scalars; held-out checks judged in both flight models (§3), 2026-10-01 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
 | Atlas V 551, PSLV-XL, H3, H-IIA 202, Vega-C, Proton-M, Falcon Heavy, Angara-A5 | ULA, ISRO, JAXA, Arianespace, ILS (primary); Spaceflight Now, RussianSpaceWeb (secondary) | Compared in both flight models (§4) |
-| Orbit playground (O01) | Published orbits: geostationary, GPS, Landsat WRS-2, Sentinel-2; closed forms | Kepler and first-order J2 held to them (§5), 2026-09-26 |
+| Orbit playground (O01) | Published orbits: geostationary, GPS, Landsat WRS-2, Sentinel-2; closed forms | Kepler with J2 to the second order and the even zonals to degree 20 held to them (§5), 2026-12-22 |
 | Maneuver planner (O02) | Vallado's and Curtis's worked examples; closed forms | Transfers and Lambert held to them (§5), 2026-09-26 |
 | Continue in orbit (O03) | A recorded Soyuz flight's hand-off; the rocket equation | The playground's orbit is the flight's; the budget is Tsiolkovsky's (§5), 2026-09-26 |
 | Applications (O04) | Closed forms; THEOS and THEOS-2 as published (eoPortal); the satellite catalogue (CelesTrak) | Pointing, coverage, delay, link budget, swath held to them (§5), 2026-09-26 |
@@ -1477,24 +1477,25 @@ to one flight would turn the comparison into calibration.
 
 The Orbit section's playground (roadmap O01, [ROADMAP-PART2-3.md](ROADMAP-PART2-3.md)) carries
 an orbit by Kepler's equation and, when asked, by the secular drift the Earth's oblateness gives
-the node, the perigee and the mean motion, to first order in J2 (Vallado, *Fundamentals of
-Astrodynamics and Applications*, §9.6). That is the whole model: no drag, no Sun or Moon, no
-higher harmonics. The long-term propagator of P07 is the tool for those. The model is held to
+the node, the perigee and the mean motion: J2 to the second order (Brouwer 1959) and the other
+even zonals to degree 20, averaged (`src/astro/tools/drift.ts`, OE-9 step 2; until then J2 to the
+first order). That is the whole model: no drag, no Sun or Moon, no odd zonals and no tesserals.
+The long-term propagator of P07 is the tool for those. The model is held to
 closed forms and to the published figures of real orbits, in `tests/kepler.test.ts` and
 `tests/orbit-playground.test.ts`. The tolerances were fixed before the comparison.
 
 | quantity | reference | model | tolerance |
 | --- | --- | --- | --- |
 | geostationary radius, one turn per sidereal day | 42 164.2 km (closed form) | 42 164.2 km | 0.1 km |
-| drift of that radius under J2 | — | 0.0268°/day east | — |
-| mean semi-major axis that stands still under J2 | 42 166 km, a geostationary element set's | 42 166.3 km | 0.1 km |
+| drift of that radius with the bulge | — | 0.0269°/day east | — |
+| mean semi-major axis that stands still with the bulge | 42 166 km, a geostationary element set's | 42 166.3 km | 0.1 km |
 | GPS period at 26 560 km | 11 h 58 min, half a sidereal day | 717.9 min | 20 s of half a sidereal day |
-| Landsat WRS-2, 233 revolutions in 16 days: mean semi-major axis | 7 077.44 and 7 077.95 km, measured either side of Landsat 5's 1995 orbit correction (NASA, *Landsat Program Chronology*) | 7 077.72 km | ±0.5 km of that range |
-| Landsat WRS-2: inclination | 98.2096° (USGS calibration parameter file LT05CPF_19900101_19900331) | 98.1863° | 0.05° |
+| Landsat WRS-2, 233 revolutions in 16 days: mean semi-major axis | 7 077.44 and 7 077.95 km, measured either side of Landsat 5's 1995 orbit correction (NASA, *Landsat Program Chronology*) | 7 077.73 km | ±0.5 km of that range |
+| Landsat WRS-2: inclination | 98.2096° (USGS calibration parameter file LT05CPF_19900101_19900331) | 98.2096° | 0.05° |
 | Landsat WRS-2: nodal period | 5 933.0472 s (the same file) | 5 933.047 s | 0.1 s |
 | Sentinel-2, 143 revolutions in 10 days: mean altitude | 786 km (ESA, SentiWiki "S2 Mission") | 786.1 km | 3 km |
-| Sentinel-2: inclination | 98.62° (the same page) | 98.54° | 0.1° |
-| sun-synchronous inclination at 600 km | 97.8° | 97.79° | 0.05° |
+| Sentinel-2: inclination | 98.62° (the same page) | 98.57° | 0.1° |
+| sun-synchronous inclination at 600 km | 97.8° | 97.81° | 0.05° |
 | Molniya, 600 × 39 750 km at 63.4°: perigee drift | 0 at the critical inclination | < 0.01°/day | 0.01°/day |
 | first and second cosmic velocities at the surface | 7.905 and 11.18 km/s | 7.905, 11.18 km/s | 1 m/s, 10 m/s |
 | a slow cannon shot (100 m/s from 1 km) | range v√(2h/g), time √(2h/g) | both | 1 % |
@@ -1505,12 +1506,18 @@ closed forms and to the published figures of real orbits, in `tests/kepler.test.
 - Landsat's "705 km" is a nominal altitude. It is not a height above the equatorial radius:
   the measured mean semi-major axis puts the orbit 699.6 km above it. The repeat condition
   gives the measured axis, not 705 km, and the test holds it to the measured one.
-- The first-order J2 inclinations are 0.02° to 0.08° below the published ones. Second-order
-  terms and the mean-element definition an operator uses are both of that size. This is the
-  model's limit for the playground, and it is stated as such.
+- With J2 to the second order and the zonals, Landsat's inclination comes out as the published
+  98.2096°. Sentinel-2's is 0.05° below its published figure and THEOS-2's 0.02° below. To the
+  first order in J2, which the playground used until OE-9 step 2, the three were 0.02° to 0.08°
+  below. The track drawn for a repeating orbit closes within 0.25 m a day. The same orbit flown in
+  the zonal field misses by at most 0.20 km a cycle on the sun-synchronous cycles of up to 16 days that were flown,
+  by 0.66 and 0.72 km on 26 and 30 days, and by at most 0.50 km on cycles of 1 to 9 days at inclinations
+  from 5° to 165° (the largest at 140°; until OE-9 step 2 up to 16 km there). That remainder comes from the conversion between mean
+  and osculating elements, which is of the first order. In the full field a repeating track misses
+  by kilometres unless the satellite is steered.
 - The local time of the ascending node is taken against the mean Sun (the Astronomical
   Almanac's 280.460° + 0.9856474°/day), which is how a mission's LTAN is specified. The launch
-  planner's `raanFromLtan` (src/physics/mission.ts) aims at the true Sun instead. Over a year
+  planner's `raanForLtan` (src/astro/base/ltan.ts) aims at the true Sun instead. Over a year
   the two differ by the equation of time, never more than 17 minutes
   (`tests/orbit-playground.test.ts`). The built-in flights were left as they are.
 - The Watch tour's plain-language claims are each checked against the orbit the step shows, in
@@ -1553,7 +1560,11 @@ and both to worked examples. The default uses instantaneous burns.
   meet hyperbolas in flight.
 - `elementsFromState` leaves ω at 0 for an equatorial ellipse and measures ν from the perigee,
   so the elements do not give the state back. The playground's `orbitFromState` puts the
-  perigee's longitude into ω instead, which the GTO→GEO plan needs after its plane change.
+  body's longitude less that ν into ω instead, which the GTO→GEO plan needs after its plane
+  change. Until OE-9 step 2 it read the perigee's longitude by itself, and the body came out up to 128 m
+  from its place on a nearly circular orbit of geostationary size. **Still open:** on an orbit that is not
+  equatorial, with an eccentricity just above 1e-10, the perigee and the anomaly are two arccosines, and the
+  body can come out some 100 m from its place.
 - A rendezvous defaults to the chaser's plane. Engineer can change the
   target's inclination and node. With J2 on, OE-4 uses the playground's
   secular rates for the search, correction and replay. The three
@@ -1608,14 +1619,14 @@ SMAD*. A dish's look angles are worked on the WGS-84 ellipsoid, "up" along its n
 | Boltzmann's constant | −228.6 dBW/(K·Hz) | same | 0.1 dB |
 | a 1.2 m dish at 12 GHz, 65 % | 41.7 dBi | same | 0.1 dB |
 | a camera's swath | 2h·tan(fov/2) for a narrow view; wider on a curved Earth; none past the horizon | same; inverts | 10⁻³ relative |
-| THEOS: 26-day repeat, 14 5/26 revolutions a day (eoPortal) | 822 km, 98.7° | 369/26 revolutions: 822.4 km, 98.70° | 1 km, 0.05° |
-| THEOS-2: 26-day repeat (eoPortal) | 621 km (eoPortal); 97.91° (CelesTrak) | 385/26 revolutions: 621.1 km, 97.87° | 1 km, 0.1° |
+| THEOS: 26-day repeat, 14 5/26 revolutions a day (eoPortal) | 822 km, 98.7° | 369/26 revolutions: 822.4 km, 98.72° | 1 km, 0.05° |
+| THEOS-2: 26-day repeat (eoPortal) | 621 km (eoPortal); 97.91° (CelesTrak) | 385/26 revolutions: 621.1 km, 97.89° | 1 km, 0.1° |
 
 **Findings.**
 
 - Both Thai Earth-observation satellites' published heights follow from their published 26-day
-  repeat cycles, by J2 alone. THEOS's 369 revolutions are also published; THEOS-2's 385 are the
-  one whole number that puts a 26-day repeat near 621 km.
+  repeat cycles, by the drift of the Earth's bulge alone. THEOS's 369 revolutions are also
+  published; THEOS-2's 385 are the one whole number that puts a 26-day repeat near 621 km.
 - THEOS-2's 10.3 km swath covers 0.4 % of the 2 630 km between the day's tracks over Bangkok,
   and a tenth of its 104 km repeat grid. Tilting 45° reaches 658 km to each side. That is why
   it tilts, and why the playground shows the track spacing and the reach rather than a "days to
@@ -2588,8 +2599,8 @@ place and velocity of each sample.**
   sets and clears the kept state is checked by reading and by a guard on the source text only.
   With a plan active and not adopted the orbit is handed over as the plan's Kepler state, not
   converted (an error of up to the short-period amplitude, some kilometres in the semi-major
-  axis). The playground's constants (its GM, radius and J2) differ from the field's by 7.5·10⁻¹⁰,
-  1.1·10⁻⁷ and about 5·10⁻⁷.
+  axis). The playground's drift takes the field's own constants since OE-9 step 2. The GM and the
+  radius it uses elsewhere differ from the field's by 7.5·10⁻¹⁰ and 1.1·10⁻⁷.
 - *Measured by.* The reference author and the implementer of Task 3 (not run in a browser).
 - *Held today.* The function, yes; the page's wiring, no.
 - *To improve.* A journey under `tests/browser/journeys/`: a flight handed to the playground,
@@ -4492,6 +4503,8 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   | NAPA-2 on Electron from Mahia | T+3 321 s | 519.4 × 537.0 km, 97.516° | 520 × 540 km, 97.516° |
   | THEOS-2 class on Vega-C from Kourou | T+3 189 s | 620.6 × 623.1 km, 97.870° | 621 km, 97.871° |
 
+  (Both designs' inclinations are 0.023° to 0.024° higher since OE-9 step 2: 97.540° and 97.894°.)
+
   Each flight ends at the separation, and the orbit is the last frame's, measured again for this
   section at 120a4f0 (the integration's report had given the perigees as 519.9 and 620.9 km); the
   inclinations are 0.00045° and 0.00021° below the designs' (97.51559° against 97.51604°, 97.87032°
@@ -4597,7 +4610,8 @@ it now asks for half of that (a premise, changed after the run).
 **The inverses** (`tests/d07-inverses.test.ts`): the GSD, aperture, link margin, EIRP and power,
 the rate at the margin, the array and the battery go through D06 and O04 and back within 1e-9.
 TU Delft p. 200's data volume is exact: 8 Mbit/s for 120 minutes is 57.6 Gbit (7.2 GB), which
-needs 96 Mbit/s over a 10-minute pass. THEOS-2's 385/26 orbit comes out 621.071 km at 97.871°,
+needs 96 Mbit/s over a 10-minute pass. THEOS-2's 385/26 orbit comes out 621.081 km at 97.894°
+(621.071 km at 97.871° until OE-9 step 2),
 against eoPortal's 621 km (±1 km) and the catalogue's 97.91° (±0.1°), the bounds O04's test holds
 them to (§5), and the example camera's 13 µm pitch wants f = 16.148 m against its 16.1 m (±0.08 m:
 0.05 m for the one printed decimal, 0.026 m for the 1 km). Its worst β, 20.28° on 2027-06-03, gives
@@ -4618,7 +4632,7 @@ template's transmitter now.
 sun-synchronous with the descending node at 10:15, a ten-year life, ECSS moderate, 100 Gbit a day,
 a 30° tilt, from 2026-09-30):
 
-- the orbit and camera: 621.071 km and 97.871°, f = 16.148 m, an aperture of 0.833 m (at the
+- the orbit and camera: 621.081 km and 97.894° (621.071 km and 97.871° until OE-9 step 2), f = 16.148 m, an aperture of 0.833 m (at the
   550 nm wavelength, an estimate), a 10.30 km swath;
 - revisit: the longest gap 5.00 days, 7 looks in the cycle; contact 19.1 minutes a day;
 - the lifetime searches: the lowest altitude that lasts 10 years lies in 576.3–585.7 km, and 35 years
@@ -4628,6 +4642,9 @@ a 30° tilt, from 2026-09-30):
   the design's orbit, a 3 dB link carrying the day's data (1e-9), power and battery as the bench
   sizes them; the bench's own P07 run brings it down after 19.44 years, so it lasts its life and
   meets the 25-year rule with its engine; its Δv margin is +34.1 m/s (182.1 of 216.2 m/s);
+- run again with OE-9 step 2 (2026-12-22), where the air model of the lifetime had also changed since
+  the figures above: 20.93 years, 566.8–576.3 km for 10 years and 662.0–670.7 km for 35,
+  a Δv margin of +35.5 m/s;
 - the row beside the bench: every figure both give equal to 1e-9 but four, each with its reason:
   the eclipse (2 070.6 s closed form against 2 073.2 s sampled), the array (2.481 against
   2.950 m²) and the battery (533 against 853 Wh), because the bench sizes them with every load on
@@ -5133,6 +5150,10 @@ load relief's limit below Mach 0.3 (`kick-recovery-cause.md`, §6.7, the table t
 Soyuz-2.1a's flex goldens (`tests/flex-golden-harness.ts`), each with its earlier value beside it.
 Those flights move by 0.6 m to 3.0 km at T+160 s; the five rows that never met the 15° ceiling,
 and every flight in calm air, are the same to the last bit.
+
+OE-9 step 2 (2026-12-22, `3B-OE9-callers.md`, the table the owner approved) re-recorded two of the 27
+point-mass fingerprints, `vegac/sso/50` and `pslvxl/sso/50`: the sun-synchronous target is 0.023°
+higher. The other 25 are the same to the last bit.
 
 The signed W-L table uses a single set of results from the identified build, including the
 27 point-mass and 21 six-DOF fingerprints, six flexible-body comparisons, the Apollo 11

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import reference from './fixtures/astro/tools/finite/oe4.json';
+// The secular rows are of section 9's rates of S20-3B-OE9 (OE-9 step 2), made by make_oe4_secular.py beside the file.
+import drift from './fixtures/astro/tools/drift/oe4-secular.json';
 import { G0, DEG, R_EARTH } from '../src/physics/constants';
 import { addScaled, dist, norm, normalize, scale } from '../src/physics/vec3';
 import { jd2, eopAt, utcToTai, type Jd2 } from '../src/astro/base/time';
@@ -96,7 +98,7 @@ describe('OE-4 numerical witnesses', () => {
     });
   }
 
-  for (const row of reference.secular) {
+  for (const row of drift.secular) {
     it(`independent secular solution · i=${row.inc}, offset=${row.di}°, node=${row.node}°`, () => {
       const start = { a: R_EARTH+400000, e: 0, i: row.inc*DEG, raan: 0, argp: 0, m0: 0, jd0: 2461309.5 };
       const target = { ...start, a: R_EARTH+800000, i: (row.inc+row.di)*DEG, raan: row.node*DEG, m0: -6*DEG };

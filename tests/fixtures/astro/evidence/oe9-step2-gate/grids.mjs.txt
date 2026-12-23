@@ -1,0 +1,14 @@
+import * as N from './new.mjs'; import * as O from './old.mjs'; import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const {MS,PR,M,K}=N;const vars=[null];
+const sha=v=>{const w=new DataView(new ArrayBuffer(8));return createHash('sha256').update(JSON.stringify(v,(_,x)=>{if(typeof x!=='number')return x;w.setFloat64(0,x);return '#'+w.getBigUint64(0).toString(16)})).digest('hex').slice(0,10)};
+const kinds=O.MS.ENGINEER_KINDS; const plans=X=>{const out={};for(const id of PR.PLAYGROUND_PRESET_IDS){const s0=X.PR.presetOrbit(id,2461309.5);for(const k of kinds){let s=X.MS.defaultSettings(k,s0);if(k==='rendezvous'){const t=X.MS.rendezvousTarget(s,s0),{deps,tofs}=X.MS.porkchopAxes(s0,t),b=X.MS.porkchopMinimum(X.M.porkchop(s0,t,deps,tofs,false));if(b)s={...s,dep:deps[b.i],tof:tofs[b.j]}}out[id+'/'+k]=sha(X.MS.makePlan(s,s0,0,false))}}return out};
+const base=plans(O);
+const G={};for(const id of PR.PLAYGROUND_PRESET_IDS){const o=O.PR.presetOrbit(id,2461000.5),g=MS.rendezvousTarget(MS.defaultSettings('rendezvous',o),o),ax=MS.porkchopAxes(o,g);G[id]=[o,g,ax,O.M.porkchop(o,g,ax.deps,ax.tofs,true)]}
+// round trip on random and near-node orbits
+let q=11;const rnd=()=>{q=(q*16807)%2147483647;return q/2147483647};const near=()=>[0,1e-9,1e-8,-1e-8,1e-6,Math.PI,Math.PI+1e-8,rnd()*6.28][Math.floor(rnd()*8)];
+const S=[];for(let k=0;k<40000;k++){const a=6.7e6+rnd()*3.5e7,e=[0,1e-9,1e-6,1e-3,.05,.6][k%6];S.push(N.K.stateAt({a,e,i:[1e-6,.5,Math.PI/2,1.7,3.1][k%5],raan:near(),argp:near(),m0:near(),jd0:0},0,false))}
+for(const v of vars){globalThis.VAR=v;const p=plans(N);const moved=Object.keys(p).filter(k=>p[k]!==base[k]);let l=0,gn=0,mm=0,by=[];
+ for(const id in G){const [o,g,ax,b]=G[id];const a=N.M.porkchop(o,g,ax.deps,ax.tofs,true);let L=0,H=0;b.forEach((r,i)=>r.forEach((x,j)=>{const B=isFinite(x),A=isFinite(a[i][j]);if(B)mm++;if(B&&!A)L++;if(!B&&A)H++}));l+=L;gn+=H;if(L||H)by.push(id+' -'+L+' +'+H)}
+ let w=0,wv=0;for(const s of S){const x=N.K.stateAt(N.K.orbitFromState(s.r,s.v,0),0,false);w=Math.max(w,Math.hypot(x.r.x-s.r.x,x.r.y-s.r.y,x.r.z-s.r.z))}
+ console.log(JSON.stringify(v),'main cells',mm,'lost',l,'gained',gn,'| J2-off plans moved',moved.length,moved.filter(k=>!k.startsWith('sso')).join(' ').slice(0,300),'| round trip worst m',w.toExponential(2),'\n   ',by.join(', '))}

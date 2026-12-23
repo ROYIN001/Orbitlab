@@ -1,0 +1,5 @@
+const root=process.argv[2]; const { createServer } = await import(root+'/node_modules/vite/dist/node/index.js');
+const s=await createServer({root,logLevel:'error',appType:'custom',server:{middlewareMode:true,hmr:false,ws:false}});
+try { const H=await s.ssrLoadModule('/tests/fleet-harness.ts'),O=await s.ssrLoadModule('/src/physics/orbital.ts'); const cs=H.allCases().filter(c=>/\/sso\/50$/.test(H.caseKey(c)));
+ for(const c of cs){const sim=H.flyCase(c);const e=O.elementsFromState(sim.state.r,sim.state.v);console.log([H.caseKey(c),sim.events.at(-1).key,((e.a*(1-e.e)-6378137)/1e3).toFixed(1)+'x'+((e.a*(1+e.e)-6378137)/1e3).toFixed(1),(e.i*57.29577951).toFixed(3),'t'+sim.state.t.toFixed(0),'m'+sim.state.m?.toFixed?.(1)].join(' ')); }
+} finally { await s.close(); }

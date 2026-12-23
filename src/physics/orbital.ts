@@ -323,18 +323,6 @@ export function inclinationForRotatingAzimuth(latRad: number, azRad: number, vOr
   return Math.acos(Math.max(-1, Math.min(1, Math.sin(beta) * Math.cos(latRad))));
 }
 
-/**
- * Sun-synchronous inclination (rad) for a circular orbit of semi-major axis a.
- * From the J2 nodal precession rate matched to 360°/year.
- */
-export function sunSyncInclination(a: number, e = 0): number {
-  const rate = (2 * Math.PI) / (365.2422 * 86400); // rad/s
-  const n = Math.sqrt(MU_EARTH / (a * a * a));
-  const p = a * (1 - e * e);
-  const cosi = -(rate * 2 * p * p) / (3 * n * J2_EARTH * R_EARTH * R_EARTH);
-  return Math.acos(Math.max(-1, Math.min(1, cosi)));
-}
-
 /** Secular J2 nodal precession rate, rad/s. */
 export function nodalPrecessionRate(a: number, e: number, i: number): number {
   const n = Math.sqrt(MU_EARTH / (a * a * a));
