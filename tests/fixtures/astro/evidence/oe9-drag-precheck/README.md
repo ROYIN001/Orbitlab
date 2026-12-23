@@ -16,5 +16,6 @@ The element sets are not here. They come from J. McDowell's archive through the 
 | `sun.ts.txt`, `sunstat.py` | the days predicted with the Sun as it could be forecast on that day, and the windows tried | `raw/sun.jsonl`, `raw/sunstat.txt` |
 | `v2.ts.txt`, `dev2.ts.txt`, `dev2.py` | the fit and the refusals as the brief has them after the fresh reader, steps of 0.7 day: histories with moved sets and with burns | `raw/dev2.txt` |
 | `cmp21.py` | `dev.ts.txt` run again with NRLMSIS 2.1 (a trial translation that is not in the repository) beside NRLMSISE-00 | `raw/dev21.jsonl`, `raw/cmp21.txt` |
+| `chk.ts.txt` | the built engine after the reviewer's finding (2026-12-23), the refusals by parts: burns and moved sets in the development histories; made histories with scatter, a set every 10 days, daily and three a day, with burns and wrong sets. It replaces what `raw/dev2.txt` says of the refusals | `raw/burn.txt`, `raw/dense.txt` |
 
 In `raw/dev.jsonl`: `B.h365` is Huber's over 365 days, `B.e365` the ratio of the ends, `B.decay` one set's; `T.full` the B that lands on the day with the Sun, the Moon and J3 and J4, `T.drag` with J2 and drag alone; `P` is predicted / true − 1.
