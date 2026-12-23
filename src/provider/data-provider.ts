@@ -25,7 +25,7 @@ export interface Snapshot<T> {
   format: typeof SNAPSHOT_FORMAT;
   version: number;
   dataset: DatasetId;
-  /** ISO 8601 UTC: the newest reading in it — the "data as of" */
+  /** ISO 8601 UTC: the newest reading in it — the "data as of"; as written, it can be later than `fetched` (`parseSnapshot` bounds it) */
   asOf: string;
   /** ISO 8601 UTC: when it was fetched from the source */
   fetched: string;
@@ -36,7 +36,7 @@ export interface Snapshot<T> {
 export interface Dataset<T> {
   id: DatasetId;
   data: T;
-  /** ISO 8601 UTC: the newest reading — shown as "data as of" */
+  /** ISO 8601 UTC: the newest reading, or the fetch where that is dated ahead of it — shown as "data as of" */
   asOf: string;
   /** where these data came from this time */
   from: 'snapshot' | 'online';
@@ -193,7 +193,8 @@ export class OnlineProvider implements DataProvider {
     if (!def.online) return this.offline.load(id, signal);
     const online = def.online;
     const interval = def.minIntervalMs ?? 0;
-    let oldest = Infinity;
+    // when the answers used were fetched: the oldest kept from before, and the newest of all
+    let oldest = Infinity, latest = -Infinity;
     try {
       const { data, asOf, partial } = await withTimeout(this.timeoutMs, signal, async (s): Promise<{ data: DatasetTypes[K]; asOf: string; partial?: Dataset<DatasetTypes[K]>['partial'] }> => {
         // one question at a time to each host (P2.5: CelesTrak, asked for nine lists at once, answered some
@@ -225,6 +226,7 @@ export class OnlineProvider implements DataProvider {
             if (kept && this.now() - kept.at < interval) {
               if (kept.status !== undefined) throw new Refusal(`${host} answered ${kept.status}; not asked again before ${new Date(kept.at + interval).toISOString()}`);
               oldest = Math.min(oldest, kept.at);
+              latest = Math.max(latest, kept.at);
               return kept.body;
             }
           }
@@ -236,7 +238,9 @@ export class OnlineProvider implements DataProvider {
             throw res.status === 403 || res.status === 429 ? new Refusal(message) : new Error(message);
           }
           const body = await res.json();
-          if (interval) await this.recent.put(url, { at: this.now(), body });
+          const at = this.now();
+          latest = Math.max(latest, at);
+          if (interval) await this.recent.put(url, { at, body });
           return body;
         })));
         if (failure.first === null || !online.merge) return online.parse(answers);
@@ -246,7 +250,7 @@ export class OnlineProvider implements DataProvider {
         return { data: merged.data, asOf: merged.asOf, partial: { parts: merged.parts, reason: failure.first, snapshotAsOf: snap.asOf } };
       });
       if (!def.valid(data)) throw new Error('the answer is not the dataset it should be');
-      const set: Dataset<DatasetTypes[K]> = { id, data, asOf: notAfter(asOf, this.now()), from: 'online', source: def.source };
+      const set: Dataset<DatasetTypes[K]> = { id, data, asOf: notAfter(asOf, latest), from: 'online', source: def.source };
       if (partial) set.partial = partial;
       if (Number.isFinite(oldest)) set.fetched = new Date(oldest).toISOString();
       return set;

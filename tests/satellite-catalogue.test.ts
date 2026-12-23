@@ -177,6 +177,44 @@ describe('the catalogue dated no later than its fetch (P3)', () => {
     }
   });
 
+  it('online, kept from an earlier fetch: dated at that fetch, however often it is loaded again', async () => {
+    const epoch = Date.parse(`${REC(1).EPOCH}Z`);
+    const fetched = epoch - 3_600_000;
+    let now = fetched;
+    const net = fakeFetch({ ...answersFor(), [SNAP_URL]: bundled });
+    const provider = new OnlineProvider(new OfflineProvider(BASE, net), net, 1000, new MemoryRecent(), () => now);
+    const first = await provider.load('satellites');
+    // half an hour on, before the epoch, then past it: the same answers, so the same date
+    for (now of [fetched + 1_800_000, epoch + 1_800_000]) {
+      const again = await provider.load('satellites');
+      expect(again.fetched).toBe(new Date(fetched).toISOString());
+      expect(again.asOf).toBe(new Date(fetched).toISOString());
+      expect(again.asOf).toBe(first.asOf);
+    }
+    expect(net.asked).toHaveLength(SATELLITE_URLS.length);
+  });
+
+  it('online, part kept and part fetched now: dated by its newest set, no later than the newest fetch', async () => {
+    const epoch = Date.parse(`${REC(1).EPOCH}Z`);
+    // the first list fails once, so the next load has eight answers kept from then and one of its own
+    for (const [at, asOf] of [[epoch - 60_000, epoch - 60_000], [epoch + 60_000, epoch]]) {
+      let now = epoch - 3_600_000, down = true;
+      const answers = fakeFetch({ ...answersFor(), [SNAP_URL]: bundled });
+      const net = (async (url: string, init: Parameters<Fetcher>[1]) => {
+        if (down && url === SATELLITE_URLS[0]) throw new TypeError('Failed to fetch');
+        return answers(url, init);
+      }) as Fetcher;
+      const provider = new OnlineProvider(new OfflineProvider(BASE, net), net, 1000, new MemoryRecent(), () => now);
+      expect((await provider.load('satellites')).partial?.parts).toEqual(['stations']);
+      down = false;
+      now = at;
+      const set = await provider.load('satellites');
+      expect(set.partial).toBeUndefined();
+      expect(set.fetched).toBe(new Date(epoch - 3_600_000).toISOString());
+      expect(set.asOf).toBe(new Date(asOf).toISOString());
+    }
+  });
+
   it('snapshot: dated at its fetch where its newest set is later, and as written otherwise', async () => {
     const newest = Date.parse(snap.asOf);
     for (const [fetched, asOf] of [[newest - 3_600_000, newest - 3_600_000], [newest, newest], [newest + 3_600_000, newest]]) {
