@@ -1,0 +1,20 @@
+import H from '/home/claude/wt-oe9-step2-code/src/data/solar-daily.json';
+import { CYCLE_MINIMA } from '/home/claude/wt-oe9-step2-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-step2-code/src/orbit/tle'; import { craftOfB } from '/home/claude/wt-oe9-step2-code/src/orbit/ballistic';
+import { propagate } from '/home/claude/wt-oe9-step2-code/src/astro/propagate'; import { jd2 } from '/home/claude/wt-oe9-step2-code/src/astro/base/time'; import { tableEop } from '/home/claude/wt-oe9-step2-code/src/orbit/eop-table'; import { meanStart } from '/home/claude/wt-oe9-step2-code/src/orbit/mean-state';
+import { readFileSync, appendFileSync } from 'node:fs';
+const h=H as any; const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));
+const [part,of]=process.argv.slice(2).map(Number); const rows=new Map<string,any>(); for(const f of ['dev-0.jsonl','dev-1.jsonl'])for(const l of readFileSync(f,'utf8').trim().split('\n')){const r=JSON.parse(l);rows.set(r.n+r.lead,r);}
+const jd=(s:string)=>Date.parse(s)/864e5+2440587.5, from=jd(h.from), mins=CYCLE_MINIMA.map(m=>jd(m+'-15')-from); // days from the history's first
+const N=h.f107.length; const pre=(v:number[])=>{const p=[0];for(const x of v)p.push(p[p.length-1]+x);return p;}; const pf=pre(h.f107),pa=pre(h.ap);
+const mean=(p:number[],a:number,b:number)=>{a=Math.max(0,Math.round(a));b=Math.min(N,Math.round(b));return b>a?(p[b]-p[a])/(b-a):NaN;};
+/** the Sun as it could be forecast on day `t0`: the mean of the cycles whose months had passed by then, at the same months from the minimum, the present cycle's departure from it fading over `tau` days */
+function forecast(t0:number,side:number,tau:number){const day=Math.floor(t0-from);const known=mins.filter(m=>m+365<day);const cur=known[known.length-1];
+ const at=(d:number)=>{let ph=d-cur,L=4018;ph=((ph%L)+L)%L;const f:number[]=[],a:number[]=[];for(const m of known){const c=m+ph;if(c+45<day&&c-45>=0&&m!==(d-cur<L?cur:-1)){f.push(mean(pf,c-45,c+45));a.push(mean(pa,c-45,c+45));}}
+  const mf=f.reduce((x,y)=>x+y,0)/f.length;return{f:mf,sd:Math.sqrt(f.reduce((s,x)=>s+(x-mf)**2,0)/Math.max(1,f.length-1)),ap:a.reduce((x,y)=>x+y,0)/a.length};};
+ const now=at(day-90),dep=mean(pf,day-180,day)-now.f;const obs:number[]=h.f107.slice(0,day),ap:number[]=h.ap.slice(0,day);const end=day+11000;let q=at(day);
+ for(let k=day;k<end;k++){if((k-day)%15===0)q=at(k);const w=tau?Math.exp(-(k-day)/tau):0;obs.push(Math.max(65,q.f+dep*w+side*q.sd*(tau?Math.sqrt(1-w*w):1)));ap.push(q.ap);}
+ const p=pre(obs),n=obs.length;const s:any={from,f107:[],f107a:[],ap};for(let k=0;k<n;k++){s.f107.push(obs[Math.max(0,k-1)]);const lo=Math.max(0,k-40),hi=Math.min(n-1,k+40);s.f107a.push((p[hi+1]-p[lo])/(hi-lo+1));}return s;}
+const life=(el:any,b:number,days:number,act:any)=>{const s=meanStart(el);const r=propagate(s.r,s.v,jd2(s.jd),{method:'mean',state:'mean',duration:days*86400,samples:50,spacecraft:craftOfB(b),forces:{j2:true,j3j4:false,drag:true,sun:false,moon:false,srp:false,activity:act},eop:tableEop});return r.lifetime===null?null:r.lifetime/86400;};
+let c=0;for(const o of D.objects)for(const [lead,L] of Object.entries<any>(o.leads)){if(c++%of!==part)continue;const r=rows.get(o.norad+lead);const b=r?.B.h365;if(!(b>0))continue;const els=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).sort((a:any,b:any)=>a.jdEpoch+a.jdEpochFrac-b.jdEpoch-b.jdEpochFrac);const el=els[els.length-1],t0=el.jdEpoch+el.jdEpochFrac;const G:any={};
+ for(const [name,tau] of [['mean',0],['fade',700]] as const)for(const [sn,side] of [['exp',0],['high',1],['low',-1]] as const){const l=life(el,b,Math.min(10000,r.left*6),forecast(t0,side,tau));G[name+sn]=l===null?null:l/r.left;}
+ appendFileSync(`sun-${part}.jsonl`,JSON.stringify({n:o.norad,lead,t0,left:r.left,meas:r.P.h365===null?null:r.P.h365+1,G})+'\n');}

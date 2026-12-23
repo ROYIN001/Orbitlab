@@ -628,7 +628,8 @@ end at a gate; PROGRESS's register holds each package's state.
   1985–2004 came down inside at 30 and 10 days, 79 % at 5 days (the 80 % fixed before, missed by
   one); the two-set fit gives no B for an eccentric orbit whose mean perigee is already under
   120 km. The model's early bias on the spheres is NRLMSISE-00's own; NRLMSIS 2.1, the one better
-  model whose licence allows a port, waits on the owner's decision on its conditions. A transfer
+  model whose licence allows a port, was tried on the same objects and set aside by the owner on
+  2026-12-23, with the conditions for looking again (S20-3B-OE9 §10). A transfer
   orbit is carried by Cowell with the Sun and the Moon, which takes seconds; of eight such stages,
   H3 F4 stays up past 400 days and the Long March 7A Y13 comes down nine times too late, both
   after their orbits changed in a way drag and the Sun and the Moon cannot account for.

@@ -3360,7 +3360,9 @@ dry masses, are among the latter.
   on the code (CNES). NRLMSIS 2.1's licence, in NRL's download, allows a translation for research,
   academic and non-profit use, on conditions: the port published as open source and marked as
   changed, sent to NRL (Code 7630), shipped with the licence file, never sold. Whether to accept them
-  is the owner's decision, **pending**: on 2026-09-27 the owner asked to come back to it later.
+  was the owner's decision: on 2026-12-23, after a trial on the objects of this section and more, the
+  owner kept NRLMSISE-00 and had the conditions for opening the question again written down
+  ([S20-3B-OE9](development/plan/S20-3B-OE9.md) §10, with the figures).
   NRLMSISE-00 stays the model (ECSS-E-ST-10-04C Rev.1 says it "shall" be used), and a B fitted to
   the tracking takes its bias in.
 - **The mass column was corrected (P2.5 fix-up).** Until 2026-09-27 the fixture read GCAT's `Mass`,
