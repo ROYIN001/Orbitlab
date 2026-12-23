@@ -241,12 +241,29 @@ async function orbit(t) {
   await page.locator('.pg-canvas-3d').first().waitFor({ state: 'visible', timeout: 60_000 });
   if (!t.check(await t.until(() => page.evaluate(() => (window.__fx8.renderer('orbit')?.info.render.frame ?? 0) > 3), { timeoutMs: 60_000 }),
     'orbit: the 3-D view does not draw')) return;
+  // The orbit's clock runs at 300 times real time, so the Earth and the
+  // satellite move on by about 35 minutes between the two pictures, and how
+  // much of the picture that changes depends on the hour of the day (75th
+  // percentile 1 to 13 of 255 with the view drawn as it should be). Both are
+  // taken paused at one instant of the orbit; the clock runs in between.
+  const play = page.locator('.pg-play');
+  let instant = null;
+  const still = async () => {
+    await play.click();
+    instant = await page.evaluate((at) => {
+      const pg = window.orbitlab.playground;
+      if (at !== null) pg.time = at;
+      return pg.time;
+    }, instant);
+    await page.waitForTimeout(1500);
+    t.check(await page.evaluate((at) => window.orbitlab.playground.time === at, instant), 'orbit: the clock runs on while the picture is taken');
+  };
   await loseAndRestore(t, app, 'orbit', async () => {
     const a = await page.evaluate(() => window.orbitlab.playground.time);
     await page.waitForTimeout(LOST_MS);
     const b = await page.evaluate(() => window.orbitlab.playground.time);
     t.check(b > a, `orbit: the orbit's clock stopped while the context was lost (${a} → ${b} s)`);
-  });
+  }, { still, go: () => play.click() });
   app.checkErrors();
   await app.context.close();
 }
