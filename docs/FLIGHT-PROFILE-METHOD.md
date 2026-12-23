@@ -11,6 +11,10 @@ are settled. A trajectory fitted on wrong propulsion data hides the data error i
   adjusted to make an event come out on time. Soyuz-2.1a used to carry 87 000 kg in its core,
   held to the published clock. That hid an RD-108A vacuum thrust 7 % low. With the published
   engine, the published load burns in the published time.
+  One named exception: the thrust at ignition of PSLV's S139 and PSOM-XL motors. Their published
+  peaks carry no time in the burn; taken at ignition they put C54 and C61 1.2 km too high at
+  T+25 s, so the fleet's default ratio, 1.2, stands in until a thrust curve is found
+  (2026-12-23, [S20-LV](development/plan/S20-LV.md)).
 - **Every number has one role.** It is one of:
   - an *input* (published, used as given);
   - *derived* (computed from inputs by stated arithmetic);
@@ -215,6 +219,12 @@ source strings missing where a manufacturer's user's guide gives the figure, cut
 as depletion where the vehicle commands them, and one rocket held in two inconsistent data sets
 (Vostok-K). Its reports, and the critic's verdict on each proposal, are in
 [history/audit-2026-10-01-flight-profile.md](history/audit-2026-10-01-flight-profile.md).
+
+**A designed profile is a fourth label, not a fourth tier** (2026-12-23, [PHYSICS.md](PHYSICS.md)
+§5.3). For eight vehicles the app searches for the ascent of a mission nobody has flown. It is fitted
+to no flight, so it is called "designed", never "flown" or "fitted", and it does not raise the
+vehicle's tier. How near such ascents come to real ones is measured on flights kept closed until the
+method was frozen ([S20-LV](development/plan/S20-LV.md) §6).
 
 Once three or more vehicles have been through the method, a fleet rule cross-validated by
 leaving one vehicle out can give an error bar to the vehicles with no profile of their own.

@@ -118,7 +118,7 @@ This second run is tuned on the flights it is measured on, so it proves nothing;
 - **Falcon 9's speeds** get worse because the shallower climb shows the thrust that is too high.
 - H3's published propellant (224.5 t), thrust and specific impulse last 319 s, and its plan cuts off at 299 s. Open. The 206 t that would last to 299 s were tried: F9 stays at 17 % and TF2 goes from 15 to 29.
 
-**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, by the measure of §6, after an independent review of the code: 9.92 % in height and 8.34 % in speed, against 18.1 and 15.6 for today's guidance on the same data and 21.9 and 14.5 for the app of today. Height is nearer than the baseline on 11 of 13; SAOCOM 1A is 3.5 points farther and Es'hail 2 1.5. This is the version put to the closed flights.
+**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, by the measure of §6, after an independent review of the code: 9.86 % in height and 8.42 % in speed, against 18.1 and 15.6 for today's guidance on the same data and 21.9 and 14.5 for the app of today. Height is nearer than the baseline on 11 of 13; SAOCOM 1A is 3.5 points farther and Es'hail 2 1.5. This is the version put to the closed flights.
 
 The scripts, the patch, the flights and the outputs are in `tests/fixtures/astro/evidence/lv-designer/`.
 
@@ -149,7 +149,7 @@ Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD for
 | Computed ratings and the pre-flight check | the same guidance the flight would fly, or the verdict and the flight differ |
 | Failure cases and dispersions | the nominal design; PEG steers from the state it finds |
 | Booster return | the reserve as today; landings of every changed flight are checked again |
-| Six-DOF | the kick is searched in the point mass, then confirmed by one six-DOF ascent, because the six-DOF needs its own kick on some vehicles (Falcon 9: 3.5°) |
+| Six-DOF | the kick is searched in the point mass, then set so that the six-DOF flies the path found (the same height at the end of the gravity turn), because the six-DOF needs its own kick on some vehicles (Falcon 9: 3.5°), and confirmed by one six-DOF ascent |
 
 FLIGHT-PROFILE-METHOD's tiers keep the generic kick for a vehicle without a source. LV-3b's PR amends that text: a designed profile is labelled "designed", never "flown" or "fitted".
 
@@ -180,7 +180,6 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 
 ## 8. Not settled
 
-- **When the search runs:** on a button, or by itself in the worker with the old profile shown until it ends. A screen question for the owner, with a prototype.
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **PEG's turn limit.** SAOCOM 1A really went straight to 620 km; here no kick does.
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.

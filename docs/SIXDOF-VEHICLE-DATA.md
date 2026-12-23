@@ -38,16 +38,16 @@ All numbers in the following table are **L**, copied from `src/data/vehicles.ts`
 | Vehicle/body id | Count | Dry kg each | Propellant kg each | Body length m | Diameter m |
 |---|---:|---:|---:|---:|---:|
 | Falcon `s1` | 1 | 22,200 | 410,900 | 42 | 3.66 |
-| Falcon `s2` | 1 | 4,300 | 108,000 | 15 | 3.66 |
+| Falcon `s2` | 1 | 4,000 | 107,500 | 15 | 3.66 |
 | Falcon fairing | 1 | 1,900 | 0 | 13.1 | 5.2 |
 | Soyuz `blokA` | 1 | 6,545 | 87,000 | 27.8 | 2.95 |
 | Soyuz `blokBVGD` | 4 | 3,784 | 39,600 | 19.6 | 2.68 |
 | Soyuz `blokI` | 1 | 2,410 | 22,900 | 6.7 | 2.66 |
 | Soyuz fairing | 1 | 1,000 | 0 | 10.1 | 3.7 |
 
-For a 1,000 kg inert payload, these sum to Falcon 548,300 kg and Soyuz 294,391 kg before any propellant consumption (D).
+For a 1,000 kg inert payload, these sum to Falcon 547,500 kg and Soyuz 294,391 kg before any propellant consumption (D).
 
-Update 2026-09-25: Falcon `s1` now carries its published masses, 287,400 kg LOX + 123,500 kg RP-1 and a 22,200 kg empty stage (*Espace & Exploration* no. 39, via Wikipedia's "Falcon 9 Block 5"), in place of 25,600 / 395,700 kg (536,500 kg with a 1 t payload). This is an announced vehicle change, made after the model was compared with five flights' webcast telemetry; see [VALIDATION.md](VALIDATION.md). A spacecraft propulsion stage is already part of payload mass in `VehicleModel`; do not add that payload a second time.
+Update 2026-09-25: Falcon `s1` now carries its published masses, 287,400 kg LOX + 123,500 kg RP-1 and a 22,200 kg empty stage (*Espace & Exploration* no. 39, via Wikipedia's "Falcon 9 Block 5"), in place of 25,600 / 395,700 kg (536,500 kg with a 1 t payload). This is an announced vehicle change, made after the model was compared with five flights' webcast telemetry; see [VALIDATION.md](VALIDATION.md). Update 2026-12-23: Falcon `s2` carries the same source's 4,000 / 107,500 kg in place of 4,300 / 108,000 kg. A spacecraft propulsion stage is already part of payload mass in `VehicleModel`; do not add that payload a second time.
 
 Published comparison, **P**, not replacement instructions:
 
@@ -358,7 +358,7 @@ Soyuz-2.1a included:
 - **Each strap-on group at its own level, solids above their mean.** The six-DOF body and the
   propellant-boundary step split took one booster level for the whole stage (the strongest group)
   and clamped every level to 1. PSLV-XL's air-lit pair lights 25 s after its ground-lit four and
-  outlives them, and a solid motor's regressive profile runs above its mean thrust (P120C 1.52 ×)
+  outlives them, and a solid motor's regressive profile runs above its mean thrust (P120C 1.52 × then, 1.29 × since 2026-12-23)
   early in the burn: the four were split on the pair's level, which the depletion sensor never
   reached (the flight stalled in 1e-9 s steps at T+67 s), and every solid delivered less impulse
   than it burned. The thrust model now reports each group's level, unclamped, and the chambers

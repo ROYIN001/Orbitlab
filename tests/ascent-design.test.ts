@@ -256,4 +256,26 @@ describe('S20-LV: an ascent designed for its mission', () => {
     // the caller's own mission is not touched
     expect(cfg.guidance.design).toBeUndefined();
   }, 120_000);
+
+  it('gives a six-DOF flight the pitch-over that takes it along the path the point mass found', () => {
+    const orbit = { ...sso, perigee: 625e3, apogee: 625e3, inclination: 86.66 };
+    const cfg = mission('falcon9', 'vandenberg', orbit, 9600, { dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
+    const { best, config, candidates } = designAscent(cfg);
+    const found = candidates.find((c) => c.onTarget)!;
+    expect(best!.reason).toBe('ok');
+    expect(best!.direct).toBe(found.direct);
+    // the rigid vehicle lags its command, so the same figure would take it higher
+    expect(best!.kickAngle).toBeGreaterThan(found.kickAngle * 1.05);
+    const heightAt = (flown: MissionConfig, t: number): number => {
+      const sim = new Simulation(flown, { headless: true, equations: false });
+      while (sim.state.t < t && !sim.done) sim.step(sim.suggestedDt());
+      return sim.state.altitude;
+    };
+    const point: MissionConfig = { ...config!, guidance: { ...config!.guidance, kickAngle: found.kickAngle }, dynamics: { ...config!.dynamics!, model: 'pointMass' } };
+    const same: MissionConfig = { ...config!, guidance: { ...config!.guidance, kickAngle: found.kickAngle } };
+    // the end of the first stage's burn
+    const path = heightAt(point, 144);
+    expect(Math.abs(heightAt(config!, 144) / path - 1)).toBeLessThan(0.05);
+    expect(heightAt(same, 144) / path - 1).toBeGreaterThan(0.08);
+  }, 300_000);
 });

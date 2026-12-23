@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "1c5603f8d0f140af6f1f62e32d1b2bb4f24a877f",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and OE-9's lifetime half, step B. Three keys differ between the six dumps: reentry.historyDoubt (new), build.sat.life.lead and build.req.note.life; all others in order. See docs/development/reports/3B-OE9-history-screen.md."
+    "base": "f14c8b8a0abe0a5b7dd81c58560f890009f12b40",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and S20-LV's LV-3b. Thirteen keys differ between the six dumps, all new: setup.design.*; all others in order. See docs/development/plan/S20-LV.md."
   },
-  "unionKeys": 5206,
+  "unionKeys": 5219,
   "languages": {
     "en": {
-      "keys": 5206,
-      "ownKeys": 5206,
-      "raw": "e16aac8fed20ffc62d8e734af5dba850b60f93891c558e40ba655a9eff70e2a1",
-      "resolved": "317ddc5f9d58ad2eb514189c7ccdd27c6fdce7029f8d2b8ed321fe3f36754e53"
+      "keys": 5219,
+      "ownKeys": 5219,
+      "raw": "062d9e772a4a89f8704b1d03e9e6ae21fd1b7c2659a174639f0d3fe3de261511",
+      "resolved": "e1e822c9485d68fe2dafce0c2290db165a1da35f6e5ed0081131f37004192ba0"
     },
     "th": {
-      "keys": 5206,
-      "ownKeys": 5206,
-      "raw": "964f35fdded49f8cc49e13dcf4b00b4bee84d9d2bf18d2be88dbe38f40eee272",
-      "resolved": "fe3911d8e44a31988294e09824ee6e0d6657f576a676d927cfa405a26c5dae8e"
+      "keys": 5219,
+      "ownKeys": 5219,
+      "raw": "5119792af2049bd78a0c3879daf2337695fe5d50ea86b7305083d8eadbfd0ea2",
+      "resolved": "a461f1d761e34236c26c6dcf8209b812f4bbce9dc814e7ad1034d2e2a8d19fd1"
     },
     "ru": {
-      "keys": 5206,
-      "ownKeys": 5206,
-      "raw": "2dba1ccab6e5615e72f5eb1f81f50ea6fb20f4c9d096bd41af886a3e00273b42",
-      "resolved": "632dceac81a720926825df5a292646d01e8afa1a6a5e3a7355fc15861c792af7"
+      "keys": 5219,
+      "ownKeys": 5219,
+      "raw": "80332d8a16ff6f63516a96b7f41ef25a8017681100bf594ccadf0d13dd497eeb",
+      "resolved": "f9760c7e0bccc9f4f7ce1ed842bc71dd646a5acf5f042ff3e06e725f844f6a9e"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "2f8a25d0c5da9c6d9f9e178b1efd83f1e5274804fe771682f0891a4226a3ba94",
+    "setup": "adaef865b5692916367618e0c044fa30ba875e8afa4e5c50a3bb8ff4136e9ec0",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

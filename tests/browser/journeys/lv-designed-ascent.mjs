@@ -4,7 +4,7 @@
  */
 import { press } from '../harness.mjs';
 
-export const timeoutMs = 300_000;
+export const timeoutMs = 600_000;
 
 const falcon = { vehicleId: 'falcon9', satelliteId: 'cubesats', siteId: 'vandenberg', orbitId: 'sso', payloadMassKg: 4000, physicsModel: 'pointMass' };
 
@@ -49,7 +49,15 @@ export default async function designedAscent(t) {
     await app.mcp('configure_mission', { ...falcon, payloadMassKg: 7000 });
     const find = boxOf(page).getByRole('button', { name: 'Find this mission’s ascent' });
     t.check(await t.until(async () => (await find.count()) === 1, { timeoutMs: 10_000 }), 'the phone does not offer the search');
-    await app.shot('phone-offer');
+    // a load the standard ascent does not bring to its orbit: Launch says so once, then does as it is told
+    await app.mcp('configure_mission', { ...falcon, siteId: 'cape', orbitId: 'leo', payloadMassKg: 20_500 });
+    await launchOf(page).scrollIntoViewIfNeeded();
+    if (!await press(t, app, launchOf(page), 'touch', 'Launch')) return;
+    t.check(await t.until(() => boxOf(page).locator('.warn').isVisible(), { timeoutMs: 30_000 }), 'the phone does not say that the standard ascent misses');
+    await app.shot('phone-warning');
+    t.check((await app.mcp('read_flight_state')).headTimeS <= 0, 'the flight started on the first press');
+    if (!await press(t, app, launchOf(page), 'touch', 'Launch again')) return;
+    t.check(await flying(app), 'the second press did not launch');
     app.checkErrors();
   }
 }

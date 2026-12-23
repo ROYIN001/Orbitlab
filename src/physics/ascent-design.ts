@@ -47,6 +47,8 @@ const DIRECT_TOLERANCE_RIGID = 150e3;
 const FINALISTS = 4;
 /** A flight keeps to a load it passes by no more than this: the load relief holds the dynamic pressure at the placard, a little over it. */
 const Q_MARGIN = 1.02;
+/** How near, as a share of the height, the six-DOF flight must be to the designed path where the gravity turn ends. */
+const PATH_TOLERANCE = 0.02;
 /** An upper stage that cannot hold its height at this acceleration, m/s², gains from coasting up first. */
 const WEAK_STAGE = 4.8;
 
@@ -107,10 +109,26 @@ export function nearInsertion(ended: Apsides, aimed: Apsides, rigid: boolean): b
   return Math.max(Math.abs(ended.periapsisAlt - aimed.periapsisAlt), Math.abs(ended.apoapsisAlt - aimed.apoapsisAlt)) <= (rigid ? DIRECT_TOLERANCE_RIGID : DIRECT_TOLERANCE);
 }
 
+/** Steps of a flight of `maxTime` seconds at most. */
+const stepBudget = (cfg: MissionConfig, maxTime: number): number => cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 200000;
+
+/** The height at `time`, or, without one, the time and the height at which the gravity turn ends; null when the flight does not come that far. */
+function onPath(cfg: MissionConfig, time?: number): { t: number; altitude: number } | null {
+  const sim = new Simulation(cfg, { headless: true, equations: false });
+  const ends = (): boolean => time !== undefined ? sim.state.t >= time : sim.state.t > 60 && sim.state.altitude > 25e3 && sim.state.q < DESIGN_HANDOVER_Q;
+  for (let n = stepBudget(cfg, time ?? 600); n > 0 && !sim.done && sim.state.status !== 'failed'; n--) {
+    const { t, altitude } = sim.state;
+    if (ends()) return { t, altitude };
+    if (time === undefined) sim.step(sim.suggestedDt());
+    else sim.step(Math.min(sim.suggestedDt(), Math.max(1e-6, time - t)));
+  }
+  return null;
+}
+
 /** One ascent, flown; `near` when it ended close to the insertion it was aimed at. Its dynamic pressure is judged by the caller. */
 function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: number): { result: Omit<DesignCandidate, keyof DesignChoice>; near: boolean } {
   const sim = new Simulation(cfg, { headless: true, equations: false });
-  const budget = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 200000;
+  const budget = stepBudget(cfg, maxTime);
   const inserted = () => sim.events.some((e) => e.key === 'evt.parkingOrbit');
   // the stack's mass, the satellite still on it: some leave it at the cut-off
   let mass = sim.vehicle.totalMass();
@@ -241,13 +259,25 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const found = choose(direct);
     if (!best || found?.onTarget) best = found;
   }
-  // The six-DOF vehicle turns with its own inertia, so a pitch-over the point mass likes may need a little more or less.
+  // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
+  // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.
   if (best && flown.model === 'sixDof') {
     const { kickAngle, direct, coastS, cycleS } = best;
+    const rigid: MissionConfig = { ...cfg, failure: nominal.failure };
+    const aim = onPath(steered(nominal, nominal.dynamics!, best));
+    const heightWith = (f: number): number | undefined => aim ? onPath(steered(rigid, flown, { ...best!, kickAngle: kickAngle * f }), aim.t)?.altitude : undefined;
+    const factors = [1, 1.25, 0.8], first = heightWith(1);
+    if (aim && first !== undefined && Math.abs(first - aim.altitude) > PATH_TOLERANCE * aim.altitude) {
+      // too high asks for a wider pitch-over
+      const other = first > aim.altitude ? 1.25 : 0.8, second = heightWith(other);
+      if (second !== undefined && (second - first) * (other - 1) < 0) {
+        factors.unshift(Math.min(1.5, Math.max(0.65, 1 + (other - 1) * (aim.altitude - first) / (second - first))));
+      }
+    }
     best = null;
-    for (const f of [1, 1.25, 0.8]) {
-      const { c } = fly({ kickAngle: Math.round(kickAngle * f * 100) / 100, direct, ...(coastS !== undefined ? { coastS } : {}), ...(cycleS !== undefined ? { cycleS } : {}) },
-        { ...cfg, failure: nominal.failure }, flown);
+    for (const f of factors) {
+      const { c } = fly({ kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100), direct, ...(coastS !== undefined ? { coastS } : {}), ...(cycleS !== undefined ? { cycleS } : {}) },
+        rigid, flown);
       if (c.reason === 'ok') { best = c; break; }
     }
   }

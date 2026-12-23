@@ -408,7 +408,8 @@ describe('delivered engine performance (B27)', () => {
     // The audit named the two that move a timeline; this is the full list at a
     // 2 % threshold, so a new inconsistency cannot slip in unnoticed. The RD-108A
     // left it on 2026-10-01 with Arianespace's published pair (0.1 %).
-    // The W-L catalogue revision also puts Raptor 2 below this threshold.
+    // The W-L catalogue revision also puts Raptor 2 below this threshold, and the
+    // sourced pairs of 2026-12-23 Rutherford and Vulcain 2.1 (S20-LV, LV-2): the list is empty.
     expect([...new Set(off)].sort())
       .toEqual([]);
   });

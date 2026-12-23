@@ -1244,8 +1244,11 @@ model return the vacuum figures at every pressure for those engines, so a future
 suborbital-hop scenario cannot silently fly invented numbers.
 
 **Solid motors** quote a *mean* thrust in the data — grain mass divided by the published burn
-time — and fly a regressive ramp on top of it, from a per-motor `peakFactor` (published
-peak/mean: P120C 1.52, SRB-A3 1.22, Zefiro 40 1.16, fleet default 1.2). The ramp is normalised
+time — and fly a regressive ramp on top of it, from a per-motor `peakFactor`: the
+published lift-off thrust or thrust curve over the mean where there is one (P120C 1.289, SRB-A3
+1.368), else the published peak (Zefiro 40 1.16, SRB-3 1.29), else the fleet default, 1.2. PSLV's
+S139 and PSOM-XL take the default although their peaks are published, for no source says when in
+the burn they come, and at ignition they put the vehicle 1.2 km too high at T+25 s. The ramp is normalised
 so that it does not change the burn time. That is not the same as being symmetric about 1: the
 profile is a function of the fraction *burned*, and
 
@@ -1611,6 +1614,37 @@ The engine start-up transients (§4) were enough to push the one kick that used 
 screen (9°, flown almost level through the air) into a structural failure, which is how the
 screen's knife edge showed.
 
+### 5.3 An ascent designed for its mission
+
+For Falcon 9, Falcon Heavy, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron
+(`DESIGNED_VEHICLES`, `src/config/designed-ascent.ts`) a flight nobody has flown gets its own
+ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
+[S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
+a button does. A search flies 10 to 40 ascents headlessly in the point mass:
+
+- **Pitch-over**: 1.5 to 24° at no more than 1 °/s, then narrowed twice around the best; 32 and 42°
+  only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
+- **Gravity turn** along the airflow until the dynamic pressure falls below 500 Pa, then the explicit
+  guidance (PEG, §5.1) with a 4 s cycle, on the launch azimuth the operator publishes where there is
+  one (`src/data/launch-azimuths.ts`).
+- **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
+  (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
+  ends more than 60 km off is dropped. PSLV-XL's fourth stage tries coasts of 3, 60 and 110 s.
+- **Load**: a flight may pass the vehicle's max-q placard by 2 %. Most placards are estimates, so
+  where even the gentlest ascent passes one, that ascent's load is the limit instead.
+- **Choice**: the most mass left once the burns still owed to the target are paid. The best four are
+  flown to the mission's end, and the first that ends on its target is kept; if none does with a 4 s
+  cycle they are flown again with 1 s.
+- **Six-DOF**: a rigid vehicle lags its command, so the same pitch-over takes it along another path
+  (Falcon 9 stages 7 km higher). It gets the pitch-over, 0.65 to 1.5 of the one found, that puts it at
+  the same height where the gravity turn ends; where the two are within 2 % the figure stays. That
+  ascent is flown to its insertion; if it fails, 1, 1.25 and 0.8 of the figure are tried.
+
+The result is stored in the mission as ordinary guidance figures with `guidance.design` beside them,
+so a saved mission flies again without a search. Crewed flights, flights to a station, suborbital
+flights, custom vehicles, vehicles with a stored programme and missions with guidance set by hand are
+not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
+
 ## 6. Mission sequencing
 
 - **Insertion orbit**: circular at the target perigee if it is at or below 300 km, otherwise a
@@ -1878,7 +1912,8 @@ them with an earlier revision:
   the published burn time, and the regressive ramp on top of it is normalised so that it does
   not change that burn time whatever the peak is (see §4). The P120C's published 4 323/2 846 =
   1.52 now shows up as a 1.52 → 0.60 ramp, which moved Ariane 6 and Vega-C separation onto their
-  published times.
+  published times. Since 2026-12-23 the ramp starts at the published lift-off thrust, 1.289 of the
+  mean.
 
 **Falcon 9, Starlink-class 15.6 t to the ISS plane from Cape Canaveral**
 

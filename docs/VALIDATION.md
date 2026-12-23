@@ -364,7 +364,8 @@ first stage's tank capacities and empty mass:
 
 Falcon Heavy's cores took the same figures later (§4, F11). The second stage keeps its own. Its published
 4 000 kg empty and 107 500 kg of propellant are within 7 % and 0.5 % of the model's
-4 300 / 108 000 kg. It was not part of F1, so it was left alone.
+4 300 / 108 000 kg. It was not part of F1, so it was left alone. (Since 2026-12-23 it carries the
+published 4 000 / 107 500 kg.)
 
 The values were flown in memory first and then applied. A throttle bucket at 28 kPa and 70 % was
 tried at the same time and made the comparison worse (42 of 66 rows in point mass), so it was not
@@ -736,7 +737,9 @@ stage "approximately 2,000 kg of propellant" and "a burn time of approximately f
 and its own example profile runs the stage from L+162 s to L+535 s, 373 s. At the published
 25.8 kN and 343 s, 2 000 kg lasts 261 s at full thrust. The figures agree with each other only if
 the stage throttles to about 70 % on average, which the model does not do. The
-first stage is 4 % early, as PHYSICS.md §6a already records.
+first stage is 4 % early, as PHYSICS.md §6a already records. Update 2026-12-23: the stage carries
+the guide's 2 000 kg and the first stage its 24.9 kN, so both burns are shorter still. The guide's
+own profile needs a throttle it does not publish, and the finding stays open.
 
 **F8 (closed 2026-10-01). Soyuz inserted into a 197 × 200 km orbit; the flight went to
 200 × 242 km.** The model aimed the third stage at a circular 200 km parking orbit and let the
@@ -1371,7 +1374,8 @@ cause:
   about 600 m/s short, and within 84 m/s of each other
   (`tests/validation/pslv-first-stage.test.ts`). The shipped peak also agrees with the published
   one: 3 400 kN × 1.43 = 4 862 kN against the S139's 4 847 kN maximum (Wikipedia, "S139
-  Booster"). No published thrust-time curve was found for either motor.
+  Booster"). No published thrust-time curve was found for either motor. (Since 2026-12-23 both fly
+  1.2, an estimate: at ignition the peak put C54 and C61 1.2 km too high at T+25 s.)
 - *The loss is in the trajectory.* The real flight gains 1 691 m/s by PS1 separation, so its
   losses are about 1 200 m/s; the model's are about 1 800 m/s. It climbs almost vertically
   (pitch 86–87° up to T+60 s) and is at 35 km by T+70 s, where the real vehicle was at 27 km.
@@ -3598,7 +3602,8 @@ sources as links, what the figure includes and a note (`EnginePart.mass`;
 mass: equal for Vega-C's P120C, Z40 and Z9 and PSLV's PS1 and PS3; GEM 63 5 100 against 5 035 kg;
 GEM 63XL 5 177 against 5 352 kg; Ariane 6's P120C strap-ons 13 000 against 11 200 kg; H-IIA's
 SRB-A 8 700 against 10 600 kg (the body carries SRB-3's planning value); H3's SRB-3 8 700 against
-9 000 kg; PSOM-XL 2 010 kg against none published. The flown data were not changed. The
+9 000 kg; PSOM-XL 2 010 kg against none published. The flown data were not changed then; since
+2026-12-23 H-IIA's strap-on carries 10 600 kg and H3's 9 000 kg. The
 8D74K/8D75K index labels may be wrong, and the engine named RD-869 is really the RD-843.
 
 ### The budget core (D02–D05)
@@ -5061,7 +5066,8 @@ models agree with the other twelve rows.
 **PSLV-XL C52, F12.** The point-mass comparison in `validation/pslv-first-stage.test.ts`
 keeps the 2,143.3 m/s reference at first-stage separation. The catalogue factors for the
 S139 and PSOM-XL are the rounded ratios of published peak to mean thrust
-(4,846.9/3,400 and 703.5/460 kN, respectively, in `src/data/parts.ts`).
+(4,846.9/3,400 and 703.5/460 kN, respectively) until 2026-12-23; `src/data/parts.ts` now
+carries 1.2 for both, an estimate. The table keeps the ratios of that day.
 
 | S139 and PSOM-XL factors | Separation time | Inertial speed at separation |
 | --- | ---: | ---: |

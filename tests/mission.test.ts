@@ -128,7 +128,8 @@ describe('launch windows', () => {
 describe('failures', () => {
   it('Falcon 9 survives a single Merlin engine-out at T+60 s and still reaches orbit', () => {
     const time = launchWindows(orbitById('iss'), siteById('cape'), new Date('2026-09-15T12:00:00Z'), 1)[0].time;
-    const cfg = mk({ launchTime: time, failure: { mode: 'engineOut', time: 60, stage: 0 } });
+    // 15 t is the most that gets there without one Merlin, on the second stage's published masses and ignition time; the batch of 15.6 t falls short
+    const cfg = mk({ launchTime: time, payloadMassOverride: 15000, failure: { mode: 'engineOut', time: 60, stage: 0 } });
     const sim = fly(cfg, 4 * 3600);
     const keys = sim.events.map((e) => e.key);
     expect(keys).toContain('evt.engineOut');
