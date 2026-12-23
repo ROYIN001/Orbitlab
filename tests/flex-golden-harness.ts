@@ -9,6 +9,10 @@
  * linearisation (G04, `linearModel`) came later and are left out of the
  * fingerprint: they only read the loop, so with them left out the flight must
  * still hash as recorded for the same physics and vehicle data.
+ *
+ * Falcon 9's were re-recorded for its sourced data (S20-LV, LV-2; the owner's
+ * approval of 2026-12-23 in docs/DECISIONS.md; first160s e08ff09503426e21
+ * before). The other two vehicles hash as they did.
  */
 import { Simulation } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
@@ -119,7 +123,7 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  * never reached the ceiling: unchanged.
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
-  falcon9: { first160s: 'e08ff09503426e21', mission: 'd29edde0fd30e32d' },
+  falcon9: { first160s: '3ab401681da39b07', mission: 'd29edde0fd30e32d' },
   soyuz21a: { first160s: '81e3e57a4b5fe1fb', mission: 'ff5e18a5b5c77360' },
   angaraa5: { first160s: '95b9add11dc17758', mission: '6c4cdfde42b9a7eb' },
 };

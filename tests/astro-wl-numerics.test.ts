@@ -500,7 +500,7 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
     expect(above, 'steps flown at or above 86 km').toBeGreaterThan(100);
   });
 
-  it('the six-DOF: falcon9/leo/50 to T+250 s, the position within 1 cm both ways (measured 1.35e-3 m; three times, rounded up) and not equal', { timeout: 120_000 }, () => {
+  it('the six-DOF: falcon9/leo/50 to T+250 s, the position within 6 cm both ways (measured 1.94e-2 m; three times, rounded up) and not equal', { timeout: 120_000 }, () => {
     const dynamics: DynamicsConfig = { model: 'sixDof', wind: 'calm', seed: 20260919 };
     const until = (s: Simulation) => s.state.t >= 250;
     const each = fly(fleetRow('falcon9/leo/50', dynamics), { airEachStage: true }, until).sim;
@@ -509,7 +509,9 @@ describe('astro-wl: the air held over a step (Da1, Va1)', () => {
     expect(each.state.t).toBeGreaterThanOrEqual(250);
     expect(held.state.status).toBe(each.state.status);
     const d = dist(held.state.r, each.state.r);
-    expect.soft(d, 'the position apart, m (measured 1.35e-3)').toBeLessThanOrEqual(0.01);
+    // 1.35e-3 m until S20-LV's vehicle data: the second stage now lights 8 s after the separation, not 4, in the air
+    // held over the step (above 86 km), and its first seconds under the attitude loop leave 2.6e-4 m/s between the two flights
+    expect.soft(d, 'the position apart, m (measured 1.94e-2)').toBeLessThanOrEqual(0.06);
     expect.soft(d, 'live: the position apart, m').toBeGreaterThan(0);
   });
 });

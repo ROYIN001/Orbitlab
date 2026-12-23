@@ -11,10 +11,12 @@
  */
 import { Simulation } from '../../src/physics/simulation';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../../src/physics/defaults';
+import { designAscent } from '../../src/physics/ascent-design';
+import { designable } from '../../src/config/designed-ascent';
 import { orbitById } from '../../src/data/orbits';
 import { vehicleById } from '../../src/data/vehicles';
 import { defaultDynamics } from '../../src/physics/rigid/config';
-import type { OrbitSpec, RecoveryPlan } from '../../src/types';
+import type { MissionConfig, OrbitSpec, RecoveryPlan } from '../../src/types';
 import type { SimEvent, TelemetrySample } from '../../src/physics/sim/types';
 
 /** The mission as the simulator is asked to fly it. */
@@ -47,21 +49,34 @@ export interface FlownMission {
   last: TelemetrySample;
 }
 
-/**
- * Flies `m` until the first upper-stage cut-off (the end of the powered ascent
- * a webcast shows) plus `after` seconds, or until `until` seconds of flight.
- */
-export function flyMission(m: SimMission, model: ModelKind, opts: { until?: number; after?: number } = {}): FlownMission {
-  const until = opts.until ?? 1200;
-  const after = opts.after ?? 2;
-  const dynamics = { ...defaultDynamics(m.vehicleId), model };
-  const sim = new Simulation({
+/** `m` as a mission of the app: the vehicle's own guidance, or, with `designed`, the ascent the app searches for before launch (S20-LV). */
+export function missionConfig(m: SimMission, model: ModelKind, designed = false): MissionConfig {
+  const cfg: MissionConfig = {
     vehicleId: m.vehicleId, satelliteId: m.satelliteId, siteId: m.siteId,
     orbit: { ...orbitById(m.orbitId), ...m.orbit },
     launchTime: m.launchTime, payloadMassOverride: m.payloadMass,
     guidance: guidanceForVehicle(vehicleById(m.vehicleId), undefined, model), guidanceResolved: true,
-    failure: { ...DEFAULT_FAILURE }, boosterRecovery: !!m.recoveryPlan, recoveryPlan: m.recoveryPlan, dynamics,
-  }, { headless: true });
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery: !!m.recoveryPlan, recoveryPlan: m.recoveryPlan,
+    dynamics: { ...defaultDynamics(m.vehicleId), model },
+  };
+  if (!designed) return cfg;
+  const found = designAscent(cfg);
+  if (!found.config) throw new Error(`no ascent was found for ${m.vehicleId}: ${found.reason}`);
+  return found.config;
+}
+
+/** Whether the app searches for this mission's ascent (src/config/designed-ascent.ts). */
+export const missionDesignable = (m: SimMission): boolean =>
+  designable({ vehicleId: m.vehicleId, satelliteId: m.satelliteId, orbit: { ...orbitById(m.orbitId), ...m.orbit }, guidanceOverrides: {} } as Parameters<typeof designable>[0]);
+
+/**
+ * Flies `m` until the first upper-stage cut-off (the end of the powered ascent
+ * a webcast shows) plus `after` seconds, or until `until` seconds of flight.
+ */
+export function flyMission(m: SimMission, model: ModelKind, opts: { until?: number; after?: number; designed?: boolean } = {}): FlownMission {
+  const until = opts.until ?? 1200;
+  const after = opts.after ?? 2;
+  const sim = new Simulation(missionConfig(m, model, opts.designed), { headless: true });
   let secoAt: number | undefined;
   let guard = 0;
   while (!sim.done && !sim.isFailed() && sim.state.t < until && guard++ < 1_000_000) {

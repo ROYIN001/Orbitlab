@@ -94,7 +94,7 @@ describe('the cards of the 21 vehicles', () => {
     const adapter = partCard(vehicleById('saturnv'), 'interstage:1');
     expect(adapter).toMatchObject({ kind: 'interstage', lowerDiameter: 10.1, upperDiameter: 6.6, carries: 'sivb' });
     const fairing = partCard(vehicleById('ariane64'), 'fairing');
-    expect(fairing).toMatchObject({ kind: 'fairing', mass: 2900, length: 20, sepTime: 200 });
+    expect(fairing).toMatchObject({ kind: 'fairing', mass: 2600, length: 20, sepTime: 191 });
     expect(partCard(vehicleById('starship'), 'fairing')).toBeNull();
     expect(partCard(vehicleById('falcon9'), 'booster:0:0')).toBeNull();
   });

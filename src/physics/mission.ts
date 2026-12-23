@@ -1114,7 +1114,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const crewed = satellite.crewed === true;
   const haCandidate = insertionApoapsisFor(target, insertionAltitude);
   let insertionApoapsis = insertionAltitude;
-  if (!target.suborbital && !crewed && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
+  if (!target.suborbital && !crewed && !cfg.guidance.design?.parking && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
     insertionApoapsis = haCandidate;
   }
   // A suborbital target is cut off on its way up, at the height the ascent

@@ -126,6 +126,8 @@ export const WATCH_MISSIONS: readonly WatchMission[] = [
   // to 465 km at 51.9°. The Starlink stack stands in for their dispenser.
   { id: 'ariane6AmazonLeo', vehicleId: 'ariane64', siteId: 'kourou', satelliteId: 'starlink', orbitId: 'custom', payloadMass: 20000,
     orbit: { perigee: 465e3, apogee: 465e3, inclination: 51.9, raanMode: 'free' },
+    // as the app's search finds it for this launch in six-DOF (2026-12-23)
+    design: { guidance: { kickAngle: 13.76, kickDuration: 13.76, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.ariane6AmazonLeo', blurbKey: 'watch.mission.ariane6AmazonLeoBlurb', payloadKey: 'watch.payload.amazonLeo' },
   { id: 'electronSso', vehicleId: 'electron', siteId: 'mahia', satelliteId: 'cubesats', orbitId: 'sso', payloadMass: 150, orbit: MORNING_SSO,
     // as the app's search finds it for this launch in six-DOF (2026-12-23)

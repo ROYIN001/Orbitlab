@@ -1,7 +1,7 @@
 {
  "generator": "tests/fixtures/astro/wl/make_nozzle.py",
  "libraries": "mpmath 1.4.1 at 30 digits; Python 3.13.18",
- "engines": "engines.json (record_engines.test.ts.txt at ef375870ef4d57ac58abd3afefb6f9c205fff93f)",
+ "engines": "engines.json (record_engines.test.ts.txt at 6a1e6f70450c6ff0b211948a155055f745304382)",
  "p0": 101325,
  "raptor2": {
   "faaExitRadiusInches": 25.718,
@@ -598,8 +598,8 @@
    "family": "hydrolox",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 1370000,
-    "thrustSL": 960000
+    "thrustVac": 1371000,
+    "thrustSL": 1000000
    },
    "minThrottle": 1.0,
    "record": {
@@ -608,19 +608,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 4.046385393535653,
-    "expansionRatio": 66.22846188523624,
+    "exitArea": 3.6614853195164074,
+    "expansionRatio": 59.69339236625709,
     "chamberPressure": 12080000.0,
     "gamma": 1.26,
-    "exitMach": 5.040085845101672,
-    "exitPressure": 10257.602629573974,
-    "wallFactor": 2.53006686227346
+    "exitMach": 4.94814872398746,
+    "exitPressure": 11756.278948838035,
+    "wallFactor": 2.224090156461836
    },
-   "seaLevel": 960000.0,
+   "seaLevel": 1000000.0,
    "seaLevelSeparated": false,
-   "seaLevelMinThrottle": 960000.0,
+   "seaLevelMinThrottle": 1000000.0,
    "seaLevelMinThrottleSeparated": false,
-   "vacuum": 1370000.0
+   "vacuum": 1371000.0
   },
   {
    "name": "P120C",
@@ -1025,8 +1025,8 @@
    "family": "kerolox",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 25800,
-    "thrustSL": 24000
+    "thrustVac": 27470,
+    "thrustSL": 24910
    },
    "minThrottle": 0.5,
    "record": {
@@ -1035,19 +1035,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 0.01776461880088823,
+    "exitArea": 0.025265235627929927,
     "expansionRatio": 15.0,
-    "chamberPressure": 12268585.574881088,
+    "chamberPressure": 9184721.450090393,
     "gamma": 1.22,
     "exitMach": 3.632752431085649,
-    "exitPressure": 84930.26303980236,
+    "exitPressure": 63581.967451945064,
     "wallFactor": 1.0
    },
-   "seaLevel": 24000.0,
+   "seaLevel": 24910.0,
    "seaLevelSeparated": false,
-   "seaLevelMinThrottle": 11100.0,
-   "seaLevelMinThrottleSeparated": false,
-   "vacuum": 25800.0
+   "seaLevelMinThrottle": 11220.395562986598,
+   "seaLevelMinThrottleSeparated": true,
+   "vacuum": 27470.0
   },
   {
    "name": "Rutherford Vacuum",
@@ -1358,8 +1358,8 @@
    "family": "solid",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 1857900,
-    "thrustSL": 1736000
+    "thrustVac": 1841800,
+    "thrustSL": 1721000
    },
    "minThrottle": 1.0,
    "record": {
@@ -1368,19 +1368,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 1.2030594621268196,
+    "exitArea": 1.1922033061929436,
     "expansionRatio": 12.0,
-    "chamberPressure": 10422637.58115227,
+    "chamberPressure": 10426403.831821203,
     "gamma": 1.18,
     "exitMach": 3.3421279917945603,
-    "exitPressure": 108904.8339797218,
+    "exitPressure": 108944.18706099634,
     "wallFactor": 1.0
    },
-   "seaLevel": 1736000.0,
+   "seaLevel": 1721000.0,
    "seaLevelSeparated": false,
-   "seaLevelMinThrottle": 1736000.0,
+   "seaLevelMinThrottle": 1721000.0,
    "seaLevelMinThrottleSeparated": false,
-   "vacuum": 1857900.0
+   "vacuum": 1841800.0
   },
   {
    "name": "LE-5B",

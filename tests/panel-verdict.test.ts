@@ -29,6 +29,7 @@ import { planMission, resolveTarget, launchWindows } from '../src/physics/missio
 import { probeInsertion } from '../src/physics/autotune';
 import { guidanceForVehicle, DEFAULT_FAILURE } from '../src/physics/defaults';
 import { RAD } from '../src/physics/constants';
+import { tFor } from '../src/i18n';
 import { allCases, caseKey, fleetCases, BEYOND_CAPABILITY, ARCHITECTURE, LAUNCH_TIME } from './fleet-harness';
 import type { MissionConfig, OrbitSpec, VehicleSpec } from '../src/types';
 
@@ -200,6 +201,21 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
     }),
   };
 }
+
+describe('mission verdict · an ascent designed for the mission (S20-LV, LV-3b)', () => {
+  // The standard guidance falls short, but the app can search for an ascent of
+  // the mission's own: a warning that names the way out, not a refusal.
+  const short = { reachesOrbit: false } as unknown as VerdictInput['insertion'];
+  it('warns instead of failing when the ascent can be designed', () => {
+    expect(missionVerdict({ ...base, insertion: short, designable: true })).toMatchObject({ level: 'warn', text: tFor('en', 'setup.verdict.standardShort', { vehicle: 'Testbed-1' }) });
+    expect(missionVerdict({ ...base, insertion: short })).toMatchObject({ level: 'fail', text: tFor('en', 'setup.verdict.noInsertion', { vehicle: 'Testbed-1' }) });
+  });
+  it('leaves the other failures as they are: a designed ascent does not mend a mass over the rating', () => {
+    const over = { ...base, payloadMass: 40000 };
+    expect(missionVerdict({ ...over, designable: true })).toEqual(missionVerdict(over));
+    expect(missionVerdict(over).level).toBe('fail');
+  });
+});
 
 describe('mission verdict · range-safety corridor', () => {
   /**

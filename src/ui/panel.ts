@@ -198,7 +198,7 @@ const VERDICT_LIGHT: Record<Feasibility['level'], string> = { ok: 'setup.light.o
 /** A phone, upright or on its side, and no tablet: the search there runs only when asked. */
 const phone = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches;
 /** The Engineer's switch: whether Launch searches for the ascent first. On unless turned off. */
-const DESIGN_FIRST_KEY = 'orbitlab-design-first';
+const DESIGN_FIRST_KEY = 'orbitlab.designFirst';
 function designsFirst(): boolean {
   try { return workspaceStorage().getItem(DESIGN_FIRST_KEY) !== 'off'; } catch { return true; }
 }
@@ -2445,6 +2445,7 @@ export class SetupPanel {
       // the static budget said the mission was marginal enough to be worth
       // flying (see `refreshInsertionProbe`).
       insertion: this.probeCache,
+      designable: this.canDesign(),
       failureMode: s.failure.mode,
       siteReassigned: this.siteReassigned,
     });

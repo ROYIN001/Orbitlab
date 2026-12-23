@@ -572,6 +572,10 @@ export interface AscentDesign {
   handoverQ: number;
   /** the flight goes straight to the target's own perigee, and the explicit guidance's burn is cut off on the orbit's energy */
   direct?: boolean;
+  /** on the way to a high transfer, the ascent ends on a circular parking orbit, not on an ellipse part of the way up */
+  parking?: boolean;
+  /** the last stage's throttle on the way up, a share of its full thrust: a light payload's one long burn to the target */
+  throttle?: number;
   /** the coast before the last stage lights, s, in place of the vehicle's own ignition delay */
   coastS?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */

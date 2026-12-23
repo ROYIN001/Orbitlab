@@ -45,14 +45,16 @@ const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   design: ascentDesignValid,
 };
 
-/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a coast of 0 to 600 s, an azimuth of 0 to 360 deg. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, an azimuth of 0 to 360 deg. */
 function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'coastS' || k === 'azimuthDeg')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'azimuthDeg')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
+    && (d.parking === undefined || typeof d.parking === 'boolean')
+    && (d.throttle === undefined || within(d.throttle, 0.1, 1))
     && (d.coastS === undefined || within(d.coastS, 0, 600))
     && (d.azimuthDeg === undefined || within(d.azimuthDeg, 0, 360));
 }

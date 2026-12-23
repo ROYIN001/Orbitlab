@@ -136,6 +136,7 @@ describe('test stand · the engine model reproduced', () => {
   /**
    * Compare the sample using its own level and the catalogue at full level.
    * The 8 % bound and the list above 2 % match tests/physics-core.test.ts.
+   * Rutherford (2.6 %) and Vulcain 2.1 (5.0 %) left it with their sourced pairs of 2026-12-23 (S20-LV, LV-2): it is empty.
    * Raptor 2 leaves the list with the revised catalogue entry at
    * 2,364,166 N (Task 3 (g), 11.ก), so it delivers ispVac·F_SL/F_vac = 328.1 s against a quoted 327 s, 0.35 %; the
    * ledger's statement, on the old 2,300 kN, kept it at 2.4 %.
@@ -152,7 +153,7 @@ describe('test stand · the engine model reproduced', () => {
       expect(err, `${owner} ${e.name}: delivers ${delivered.toFixed(1)} s against a quoted ${e.ispSL} s`).toBeLessThan(0.08);
       if (err > 0.02) off.push(`${e.name} ${(err * 100).toFixed(1)} %`);
     }
-    expect([...new Set(off)].sort()).toEqual(['Rutherford 2.6 %', 'Vulcain 2.1 5.0 %']);
+    expect([...new Set(off)].sort()).toEqual([]);
   });
 
   /**
@@ -321,20 +322,28 @@ describe('test stand · published burn times and solid-motor peaks', () => {
    *   the head of the profile. The stand's peak is lower than the head by the
    *   grain burned during the 0.3 s start-up (an estimate of 0.1–0.3 %), on
    *   top of the rounding.
+   *
+   * Four motors start somewhere else than their published peak (S20-LV, LV-2; the
+   * reasons stand in src/data/parts.ts under SOLID MOTORS): SRB-A3 at the peak of
+   * MHI's own curve, P120C at its thrust at lift-off, and PSLV's two at an estimate.
+   * Both bounds hold for that head, which is never above the published peak but for
+   * SRB-A3, whose curve gives more than the encyclopaedia's figure.
    */
   const PUBLISHED_PEAK_KN: Record<string, number> = {
     'P120C': 4323, 'Zefiro 40': 1304, 'Zefiro 9': 317, 'SRB-A3': 2260, 'SRB-3': 2300,
     'GEM-63': 1649.6, 'GEM-63XL': 2061, 'S139': 4846.9, 'PSOM-XL': 703.5, 'HPS3': 250,
   };
+  const HEAD_KN: Record<string, number> = { 'P120C': 3668, 'SRB-A3': 2520, 'S139': 4080, 'PSOM-XL': 552 };
 
   it('peaks at each solid motor’s published peak thrust', () => {
     const solids = installations().filter((i) => i.engine.solid);
     // every solid in the fleet has a published peak, and every published peak a motor
     expect([...new Set(solids.map((s) => s.engine.name))].sort()).toEqual(Object.keys(PUBLISHED_PEAK_KN).sort());
     for (const { owner, engine: e, propellant } of solids) {
-      const published = PUBLISHED_PEAK_KN[e.name] * 1000;
+      const published = (HEAD_KN[e.name] ?? PUBLISHED_PEAK_KN[e.name]) * 1000;
       const head = e.thrustVac * e.peakFactor!;
       expect(rel(head, published), `${owner} ${e.name}: data`).toBeLessThan(0.005);
+      if (e.name !== 'SRB-A3') expect(head, `${owner} ${e.name}: above its published peak`).toBeLessThanOrEqual(PUBLISHED_PEAK_KN[e.name] * 1005);
       const r = staticFire(e, { count: 1, propellantKg: propellant, pressurePa: 0, throttle: 1, dt: 0.01 });
       expect(r.peakThrust, `${owner} ${e.name}: stand above the head of its profile`).toBeLessThanOrEqual(head);
       expect(rel(r.peakThrust, published), `${owner} ${e.name}: stand ${(r.peakThrust / 1000).toFixed(1)} kN against ${published / 1000} kN`).toBeLessThan(0.01);

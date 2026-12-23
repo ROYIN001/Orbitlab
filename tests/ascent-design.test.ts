@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MissionConfig, OrbitSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
-import { TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { ONE_BURN_FIRST, ONE_BURN_RESERVE, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
@@ -82,8 +82,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
   it('is a figure a mission file may carry only when well formed', () => {
     const valid = (v: unknown) => vehicleGuidanceFigureValid('design', v);
     expect(valid({ handoverQ: 500 })).toBe(true);
-    expect(valid({ handoverQ: 500, direct: true, coastS: 60, azimuthDeg: 140 })).toBe(true);
-    for (const bad of [undefined, null, [], 'x', {}, { handoverQ: 0 }, { handoverQ: NaN }, { handoverQ: 500, direct: 1 }, { handoverQ: 500, coastS: -1 },
+    expect(valid({ handoverQ: 500, direct: true, parking: true, throttle: 0.85, coastS: 60, azimuthDeg: 140 })).toBe(true);
+    for (const bad of [undefined, null, [], 'x', {}, { handoverQ: 0 }, { handoverQ: NaN }, { handoverQ: 500, direct: 1 }, { handoverQ: 500, parking: 1 }, { handoverQ: 500, throttle: 1.1 }, { handoverQ: 500, throttle: 0 }, { handoverQ: 500, coastS: -1 },
       { handoverQ: 500, coastS: 601 }, { handoverQ: 500, azimuthDeg: 361 }, { handoverQ: 500, extra: 1 }]) expect(valid(bad), JSON.stringify(bad)).toBe(false);
   });
 
@@ -144,11 +144,17 @@ describe('S20-LV: an ascent designed for its mission', () => {
   it('reads the published azimuth by the target\'s inclination, and turns no faster than 1 deg/s', () => {
     // a transfer at 28.5 deg: the site cannot launch under 30.4 deg, and the azimuth published for such a transfer is 96
     const out = designAscent(mission('h2a202', 'tanegashima', { perigee: 250e3, apogee: 35786e3, inclination: 28.5 }, 4000));
-    expect(out.config!.guidance.design).toEqual({ handoverQ: 500, direct: true, azimuthDeg: 96 });
+    const own = guidanceForVehicle(vehicleById('h2a202'));
+    expect(out.config!.guidance.design).toEqual({ handoverQ: 500, direct: true, parking: true, azimuthDeg: 96 });
     expect(out.best!.onTarget).toBeUndefined();
+    // it parks low and near circular first, as H-IIA does, where the vehicle's own guidance aims part of the way up
+    const plan = (guidance: MissionConfig['guidance']) => planMission({ ...out.config!, guidance }, siteById('tanegashima'), vehicleById('h2a202'));
+    expect(plan(out.config!.guidance).insertionApoapsis).toBe(plan(out.config!.guidance).insertionAltitude);
+    expect(plan(own).insertionApoapsis).toBeGreaterThan(1500e3);
+    expect(plan(out.config!.guidance).burns.length).toBeGreaterThan(0);
+    expect(out.best!.apogee - out.best!.perigee).toBeLessThan(60e3);
     // a transfer is not flown to its end, and the low way is not tried after it
     expect(out.candidates.every((c) => c.direct)).toBe(true);
-    const own = guidanceForVehicle(vehicleById('h2a202'));
     expect(out.config!.guidance).toMatchObject(designedPitchOver(own, out.best!.kickAngle));
     expect(designedPitchOver(own, 24)).toEqual({ kickAngle: 24, kickDuration: 24, maxTurnRate: 1 });
     expect(designedPitchOver(own, 2).kickDuration).toBe(own.kickDuration);
@@ -183,16 +189,37 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(hop).toMatchObject({ config: null, reason: 'suborbital' });
   });
 
-  it('gives two burns to the vehicles whose operators do, and one to the others', () => {
-    expect(Object.keys(TWO_BURN_INSERTION).every((id) => vehicleById(id) !== undefined)).toBe(true);
-    // a light satellite the vehicle could take straight to 500 km as well
+  it('gives a light payload one long throttled burn where its operator flies one, and two burns to one that leaves no reserve', () => {
+    expect([...Object.keys(TWO_BURN_INSERTION), ...Object.keys(ONE_BURN_FIRST)].every((id) => vehicleById(id) !== undefined)).toBe(true);
     const circle = { perigee: 500e3, apogee: 500e3, inclination: 51.6 } as const;
-    const falcon = designAscent(mission('falcon9', 'cape', circle, 4000));
-    expect(falcon.best).toMatchObject({ direct: false, onTarget: true });
-    expect(falcon.candidates.every((c) => !c.direct)).toBe(true);
-    expect(falcon.best!.perigee).toBeLessThan(260e3);
-    expect(Math.abs(falcon.best!.apogee - 500e3)).toBeLessThan(20e3);
+    const light = designAscent(mission('falcon9', 'cape', circle, 4000));
+    expect(light.best).toMatchObject({ direct: true, onTarget: true });
+    expect(light.best!.reserve).toBeGreaterThan(ONE_BURN_RESERVE);
+    expect(light.config!.guidance.design!.throttle).toBe(light.best!.throttle);
+    // every throttle was tried, and the one kept left the most
+    expect(new Set(light.candidates.map((c) => c.throttle))).toEqual(new Set([1, 0.92, 0.85, 0.78, 0.7]));
+    expect(light.best!.mass).toBe(Math.max(...light.candidates.filter((c) => c.reason === 'ok').map((c) => c.mass)));
+    const heavy = designAscent(mission('falcon9', 'cape', circle, 17000));
+    expect(heavy.best).toMatchObject({ direct: false, onTarget: true });
+    expect(heavy.best!.throttle).toBeUndefined();
+    expect(heavy.candidates.every((c) => !c.direct || c.reason !== 'ok' || c.reserve < ONE_BURN_RESERVE)).toBe(true);
+    expect(heavy.best!.perigee).toBeLessThan(260e3);
+    expect(Math.abs(heavy.best!.apogee - 500e3)).toBeLessThan(20e3);
   }, 120_000);
+
+  it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {
+    const base = mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 51.6 }, 4000);
+    const own = guidanceForVehicle(vehicleById('falcon9'));
+    const thrusts = (throttle: number): { first: number; last: number } => {
+      const sim = new Simulation({ ...base, guidance: { ...own, ...designedPitchOver(own, 2), parkingAltitude: 500e3, design: { handoverQ: 500, direct: true, throttle } },
+        dynamics: { model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: { law: 'peg', cycleS: 4 } } }, { headless: true, equations: false });
+      const at = (t: number): number => { while (sim.state.t < t) sim.step(sim.suggestedDt()); return sim.state.thrust; };
+      return { first: at(100), last: at(250) };
+    };
+    const full = thrusts(1), held = thrusts(0.8);
+    expect(held.first).toBe(full.first);
+    expect(held.last / full.last).toBeCloseTo(0.8, 3);
+  }, 60_000);
 
   it('measures the load by the gentlest flight of each way that meets its insertion, whatever the order', () => {
     // H-IIA passes its placard on every way here. A low flight that ends at 137 × 644 km is gentler still, and sets nothing.
@@ -259,7 +286,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
 
   it('gives a six-DOF flight the pitch-over that takes it along the path the point mass found', () => {
     const orbit = { ...sso, perigee: 625e3, apogee: 625e3, inclination: 86.66 };
-    const cfg = mission('falcon9', 'vandenberg', orbit, 9600, { dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
+    const cfg = mission('falcon9', 'vandenberg', orbit, 9600, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } }, dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
     const { best, config, candidates } = designAscent(cfg);
     const found = candidates.find((c) => c.onTarget)!;
     expect(best!.reason).toBe('ok');

@@ -63,6 +63,8 @@
  * +3.39° when the 8 s are up); on the base trial 11's angle is −8.62° then and its kick ends T+105.21 s by the
  * hand-over, and draw 21 is lost (`evt.structuralFailure`, T+57.4 s). RC1's and RC5's numbers are recorded from the
  * base; nothing else is.
+ * RC1's and RC4's Falcon 9 numbers were read again on its sourced data (S20-LV, LV-2; the owner's approval of 2026-12-23 20:07Z in docs/DECISIONS.md): 0.07 % on
+ * the ceiling's angles, 26 m and 0.7 m/s on the flight; the rule itself is not touched.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { DEG } from '../src/physics/constants';
@@ -114,11 +116,11 @@ function standalone() {
 
 /** RC1: the base `f72179e`'s answers, recorded there by running this case. */
 const RC1_RECORDED: [q: number, mach: number, rad: number][] = [
-  [1000, 0.1, 0.001967700888354452],
+  [1000, 0.1, 0.001966284783653721],
   [4, 0.2, 0.2617993877991494],
-  [5000, 0.8, 0.0003947920941991912],
-  [22000, 0.9, 0.00008688709348191441],
-  [35000, 1.5, 0.00004792641537519155],
+  [5000, 0.8, 0.0003945109701082919],
+  [22000, 0.9, 0.00008682223744706691],
+  [35000, 1.5, 0.000047883015472173275],
 ];
 
 describe('relief ceiling, RC1: ceiling true is today\'s function', () => {
@@ -336,10 +338,10 @@ describe('relief ceiling, RC4: the two flights', () => {
 /** RC5: the base `f72179e`'s state at the first step at or after T+60 s, recorded there by running this case. */
 const RC5_RECORDED = {
   t: 60.00999999999646,
-  r: { x: -406931.6563405784, y: 5599650.813101868, z: 3035963.3753797794 },
-  v: { x: -522.5906576536622, y: 224.10414113394398, z: 149.2822036397822 },
-  attitudeQ: { w: 0.5534285479373552, x: 0.1806655563153414, y: -0.1703621009364063, z: 0.795017958069975 },
-  mass: 399027.93045949185,
+  r: { x: -406935.28419275966, y: 5599676.491530133, z: 3035977.7508288748 },
+  v: { x: -522.7256952028042, y: 224.74506956428564, z: 149.65264647471886 },
+  attitudeQ: { w: 0.5534260456430244, x: 0.1806772305445753, y: -0.17037022781349373, z: 0.7950153054133269 },
+  mass: 398329.238012352,
 };
 
 describe('relief ceiling, RC5: what must not move', () => {

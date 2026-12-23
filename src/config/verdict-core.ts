@@ -166,6 +166,8 @@ export interface VerdictInput {
    * nothing, and a marginal one costs the 7-95 ms the probe measures at.
    */
   insertion?: InsertionProbe | null;
+  /** The mission may still get an ascent designed for it (S20-LV): a standard one that falls short is then no limit of the vehicle. */
+  designable?: boolean;
 }
 
 /**
@@ -262,6 +264,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // right up to the payload at which the upper stage cannot, and a 19.6 kN
   // Briz-M under 29 t stops being able to somewhere between 5.75 t and 7.15 t.
   if (i.insertion && !i.insertion.reachesOrbit) {
+    if (i.designable) return say('warn', 'noInsertion', message('setup.verdict.standardShort', { vehicle: i.spec.name }));
     return say('fail', 'noInsertion', message('setup.verdict.noInsertion', { vehicle: i.spec.name }));
   }
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';

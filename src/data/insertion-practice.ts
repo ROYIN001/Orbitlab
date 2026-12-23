@@ -11,3 +11,30 @@ export const TWO_BURN_INSERTION: Readonly<Record<string, string>> = {
   vegac: 'Avio, Vega C User’s Manual, issue 1, §2.3.1: two AVUM+ boosts for a typical SSO or LEO mission, with a coast between them',
   electron: 'Rocket Lab, Electron Payload User Guide 7.0, p. 15: a low elliptical orbit, then the kick stage circularizes',
 };
+
+/**
+ * The launch vehicles whose last stage, with thrust and propellant to spare for a light payload, takes it to a low
+ * circular orbit in one long burn, throttled, on a steep climb: no second start to depend on, and a shorter mission. Only while a
+ * reserve is left (`ONE_BURN_RESERVE`); a heavier payload takes the two burns above. Webcast and press-kit times, burn by
+ * burn: one of 461 to 470 s for SAOCOM 1A and 1B (3.1 t, 620 km) and PACE (1.7 t, 677 km), of 378 s for PAZ (514 km), of 398 s
+ * for Formosat-5 (0.5 t, 720 km); two for the RADARSAT Constellation (4.3 t, 600 km) and Iridium NEXT (9.6 t, 625 km), but also for
+ * COSMO-SkyMed CSG-2 (2.2 t, 620 km), which no rule of payload and height explains.
+ */
+export const ONE_BURN_FIRST: Readonly<Record<string, string>> = {
+  falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible',
+  falconheavy: 'the upper stage is Falcon 9’s',
+};
+/** What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. */
+export const ONE_BURN_RESERVE = 0.01;
+
+/**
+ * The launch vehicles whose first upper-stage burn, on a flight to a high transfer, ends on a near-circular parking orbit; the
+ * second burn, at a node, does the rest. Not in it: PSLV, whose fourth stage goes straight into the transfer, and Ariane 64, for which no
+ * height or speed at a first cut-off was found.
+ */
+export const TRANSFER_PARKING: Readonly<Record<string, string>> = {
+  falcon9: 'webcast telemetry of Es’hail 2: level near 165 km at the local circular speed after the first cut-off (S20-LV §3)',
+  falconheavy: 'the upper stage is Falcon 9’s',
+  h2a202: 'JAXA, launch plans of H-IIA F31 and F34: 7.7 km/s at 271 and 292 km at the first cut-off',
+  h3: 'JAXA, launch plan of H3 F9: 7.5 km/s at 452 km at the first cut-off',
+};

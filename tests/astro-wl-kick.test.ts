@@ -52,6 +52,8 @@
  * six-DOF, a 3.5° kick, 3.19°) and on the three of 3° to 4° (2.34° to 4.51°: all but Angara-A5's six-DOF); K2 6.22°;
  * K3 4.2e-4 to 2.8e-3, at every pad. With the kick about the plumb line every case passes: K1 at most 1.56°
  * (Angara-A5's point mass), K2 0.060°, K3 at most 2.1e-7.
+ * Soyuz-2.1b's pair in K4 was read again on its sourced data (S20-LV, LV-2, docs/DECISIONS.md of 2026-12-23):
+ * 0.41918669899166616 and 0.5799540132958327 before.
  */
 import { describe, expect, it } from 'vitest';
 import { allCases, caseKey, flyCase } from './fleet-harness';
@@ -93,7 +95,7 @@ const PROGRAMME = ['soyuz21a/leo/50', 'soyuz21b/leo/50'];
  */
 const PROGRAMME_RECORDED: Record<string, { pointMass: number; sixDof: number }> = {
   'soyuz21a/leo/50': { pointMass: 0.42320192842089455, sixDof: 0.35475020677404245 },
-  'soyuz21b/leo/50': { pointMass: 0.41918669899166616, sixDof: 0.5799540132958327 },
+  'soyuz21b/leo/50': { pointMass: 0.419847830381741, sixDof: 0.5303900293080233 },
 };
 
 type Model = 'pointMass' | 'sixDof';

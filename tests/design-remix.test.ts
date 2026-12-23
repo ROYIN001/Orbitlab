@@ -130,8 +130,9 @@ describe('D02 remix: the mass rules', () => {
     // below the stretched stage's burnout raised by the extra propellant and
     // dry mass, the stretched stage's burnout mass by the extra dry mass, and
     // Δv = ve ln(m0/mf) again. The dry mass is worked here from the published
-    // engine mass, not read off the remix.
-    const cases: [string, number, number][] = [['falcon9', 1, 1.25], ['saturnv', 1, 0.8], ['electron', 0, 1.1], ['angaraa5', 1, 1.5], ['h3', 1, 1.3]];
+    // engine mass, not read off the remix. (H3's second stage is near its best size
+    // with JAXA's masses, S20-LV: 1.1 longer still adds 9 m/s, 1.3 takes 1 m/s away.)
+    const cases: [string, number, number][] = [['falcon9', 1, 1.25], ['saturnv', 1, 0.8], ['electron', 0, 1.1], ['angaraa5', 1, 1.5], ['h3', 1, 1.1]];
     for (const [id, stage, k] of cases) {
       const v = vehicleById(id);
       const payload = v.payloadLEO / 2;

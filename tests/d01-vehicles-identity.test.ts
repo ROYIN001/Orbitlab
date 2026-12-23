@@ -60,6 +60,12 @@
  * Starship. Its fixture and key-order hash use 8669c5c, with all other
  * fields identical to the fifth recording.
  *
+ * S20-LV, LV-2 (2026-12-23, approved by Royin at 20:07Z; docs/development/plan/S20-LV.md
+ * §3 and the sources in src/data/parts.ts): the published masses, thrusts,
+ * peak factors, delays and fairings of Falcon 9's and Falcon Heavy's second
+ * stage, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL, Electron and Soyuz-2.1b.
+ * No other vehicle changed; the unsorted string is 32 892 characters.
+ *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
  *   reaches no catalogue flight; it only shows in the bytes of a mission file
@@ -80,7 +86,8 @@ import { VEHICLES } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, W-L (32 843 characters).
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, S20-LV (32 892 characters).
+ * W-L's was 79c7b6a1… (32 843 characters).
  * Its predecessor was 08ff4979… with Soyuz-2's hot staging
  * and payload sections and F14 (Proton-M's published loads, Proton-M's and
  * Angara-A5's fairing rule, Angara-A5's kick); 32 830 characters. Without F14
@@ -91,7 +98,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = '79c7b6a170a87f026ade90c69d912d50f3d08166035508f0e7b89f41c6b51d97';
+const PRE_D01_UNSORTED_SHA256 = '2a6802cbfb9b6b17fda54988c3d59023e5d694383c5e8346b11e37832143c515';
 
 const sortKeys = (v: unknown): unknown => (Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object'
@@ -129,6 +136,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([32843, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32892, PRE_D01_UNSORTED_SHA256]);
   });
 });

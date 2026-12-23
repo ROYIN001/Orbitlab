@@ -45,8 +45,8 @@ const STARTS_TABS_WRITES: Step[] = [
     return w.binding('A').getItem('orbitlab.import.quarantine.v1');
   }],
   ['a preference removed', (w) => w.binding('A').removeItem('orbitlab.sound')],
-  // the keys main had at 23ede7f: a key registered since (orbitlab.structure.v1, the Structure pilot) is the one intended
-  // difference, which the reference refuses as unknown; it is checked on its own (tests/structure-progress.test.ts)
+  // the keys main had at 23ede7f: a key registered since (orbitlab.structure.v1, the Structure pilot; orbitlab.designFirst, S20-LV) is an intended
+  // difference, which the reference refuses as unknown; they are checked on their own (tests/structure-progress.test.ts)
   ['every workspace key read', (w) => REF_WORKSPACE_KEYS.map((k) => w.binding('A').getItem(k))],
   ['a key outside the workspace is refused', (w) => w.binding('A').setItem('orbitlab.dataset.cache', 'x')],
   ['a second tab on the same learner is read-only', (w) => w.open('B')],
@@ -131,7 +131,8 @@ const VISIT_ONLY: Step[] = [
  * and catalogue content the copies are given, which EO-STO-1 takes live.
  */
 const TEMPLATE_MISSION = '{"format":"orbitlab.mission","version":2,"mission":{"vehicleId":"falcon9","satelliteId":"cubesats","siteId":"cape","orbitId":"leo","orbit":{"id":"leo","name":"Low Earth orbit (500 km)","perigee":500000,"apogee":500000,"inclination":"site","argPerigee":0,"raanMode":"free","description":"Generic circular LEO at the minimum inclination of the launch site."},"launchTime":"2026-09-25T06:00:00.000Z","payloadMass":1200,"guidanceOverrides":{},"failure":{"mode":"none","time":60,"stage":0},"boosterRecovery":false,"dynamics":{"model":"sixDof","wind":"calm","seed":20260919}}}';
-const FLOWN_MISSION = '{"format":"orbitlab.mission","version":2,"mission":{"vehicleId":"parts-t1","satelliteId":"cubesats","siteId":"cape","vehicleSpec":{"id":"parts-t1","name":"Parts","country":"US","manufacturer":"","height":72.39399999999999,"payloadLEO":0,"payloadGTO":0,"fairing":{"mass":1900,"diameter":5.2,"length":13.1,"sepAltitude":115000},"stages":[{"id":"s1","name":"First stage (9× Merlin 1D)","dryMass":22200,"propellantMass":410900,"engine":{"name":"Merlin 1D","count":9,"thrustSL":845000,"thrustVac":914000,"ispSL":282,"ispVac":311,"minThrottle":0.4},"diameter":3.66,"length":42},{"id":"s2","name":"Second stage (Merlin Vacuum)","dryMass":4300,"propellantMass":108000,"engine":{"name":"Merlin Vacuum","count":1,"thrustSL":700000,"thrustVac":981000,"ispSL":250,"ispVac":348,"minThrottle":0.4,"vacuumOnly":true},"diameter":3.66,"length":15}],"sites":["cape"],"maxQ":40000,"maxAccel":50},"orbitId":"leo","orbit":{"id":"leo","name":"Low Earth orbit (500 km)","perigee":500000,"apogee":500000,"inclination":"site","argPerigee":0,"raanMode":"free","description":"Generic circular LEO at the minimum inclination of the launch site."},"launchTime":"2026-09-25T06:00:00.000Z","payloadMass":5000,"guidanceOverrides":{},"failure":{"mode":"none","time":60,"stage":0},"boosterRecovery":false,"dynamics":{"model":"pointMass","wind":"calm","seed":20260919}},"design":{"kind":"vehicle","name":"Parts","specId":"parts-t1","recordId":"d-parts","revision":"2026-10-04T12:30:00.000Z","edited":false}}';
+// its second stage at S20-LV's published masses (4 300 and 108 000 kg before 2026-12-23)
+const FLOWN_MISSION = '{"format":"orbitlab.mission","version":2,"mission":{"vehicleId":"parts-t1","satelliteId":"cubesats","siteId":"cape","vehicleSpec":{"id":"parts-t1","name":"Parts","country":"US","manufacturer":"","height":72.39399999999999,"payloadLEO":0,"payloadGTO":0,"fairing":{"mass":1900,"diameter":5.2,"length":13.1,"sepAltitude":115000},"stages":[{"id":"s1","name":"First stage (9× Merlin 1D)","dryMass":22200,"propellantMass":410900,"engine":{"name":"Merlin 1D","count":9,"thrustSL":845000,"thrustVac":914000,"ispSL":282,"ispVac":311,"minThrottle":0.4},"diameter":3.66,"length":42},{"id":"s2","name":"Second stage (Merlin Vacuum)","dryMass":4000,"propellantMass":107500,"engine":{"name":"Merlin Vacuum","count":1,"thrustSL":700000,"thrustVac":981000,"ispSL":250,"ispVac":348,"minThrottle":0.4,"vacuumOnly":true},"diameter":3.66,"length":15}],"sites":["cape"],"maxQ":40000,"maxAccel":50},"orbitId":"leo","orbit":{"id":"leo","name":"Low Earth orbit (500 km)","perigee":500000,"apogee":500000,"inclination":"site","argPerigee":0,"raanMode":"free","description":"Generic circular LEO at the minimum inclination of the launch site."},"launchTime":"2026-09-25T06:00:00.000Z","payloadMass":5000,"guidanceOverrides":{},"failure":{"mode":"none","time":60,"stage":0},"boosterRecovery":false,"dynamics":{"model":"pointMass","wind":"calm","seed":20260919}},"design":{"kind":"vehicle","name":"Parts","specId":"parts-t1","recordId":"d-parts","revision":"2026-10-04T12:30:00.000Z","edited":false}}';
 const design = flownDesign(), template = () => quickstartMission(FIRST_LAUNCH, FROM);
 const mission = (w: World, tab: string) => w.binding(tab).getItem('orbitlab.mission');
 /** §10.3.1: the page's mission over the learner's storage, in the owning tab and in a read-only one. */
@@ -160,9 +161,9 @@ const MISSION_PATHS: Step[] = [
 
 const at = (trace: Entry[], step: string): Entry => trace.find((e) => e.step === step)!;
 describe('EO-STO-1: every step stores what main (23ede7f) stores', () => {
-  it('knows the keys main knew, and one more: the Structure section\'s, the one intended difference', () => {
+  it('knows the keys main knew, and two more: the Structure section\'s and the ascent search\'s switch, the intended differences', () => {
     const ref: readonly string[] = REF_WORKSPACE_KEYS, live: readonly string[] = WORKSPACE_KEYS;
-    expect(live.filter((k) => !ref.includes(k))).toEqual(['orbitlab.structure.v1']);
+    expect(live.filter((k) => !ref.includes(k))).toEqual(['orbitlab.structure.v1', 'orbitlab.designFirst']);
     expect(ref.filter((k) => !live.includes(k))).toEqual([]);
   });
 
