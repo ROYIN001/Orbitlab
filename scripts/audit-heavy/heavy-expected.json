@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "sourceInventorySha256": "1b727277de65c8f701d40ea7c0bb8b1d11b91fac91d83e7e9806806acdcd31dc",
-  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged. The relief ceiling (2026-12-17, PR #326) renames one case back: with the load relief's limit the trim torque's alone below Mach 0.3, falconheavy/leo/25 on IGM reaches its target, and its title is again \"reaches its target on IGM\" (the owner's signature, docs/development/reports/kick-recovery-cause.md §6.9); 258 cases, no file added or removed. OE-8 Task 3 (2026-12-18, E-8, docs/development/reports/3B-E8-determine.md) adds two files and 35 cases: tests/heavy/astro-tools-determine-statistics.test.ts (22) and tests/heavy/astro-tools-determine-orekit.test.ts (13); 36 files, 293 cases.",
+  "sourceInventorySha256": "ca4fd1717d636eed7054b27ea97237755204ac8af5418477125c26e7121018d2",
+  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged. The relief ceiling (2026-12-17, PR #326) renames one case back: with the load relief's limit the trim torque's alone below Mach 0.3, falconheavy/leo/25 on IGM reaches its target, and its title is again \"reaches its target on IGM\" (the owner's signature, docs/development/reports/kick-recovery-cause.md §6.9); 258 cases, no file added or removed. OE-8 Task 3 (2026-12-18, E-8, docs/development/reports/3B-E8-determine.md) adds two files and 35 cases: tests/heavy/astro-tools-determine-statistics.test.ts (22) and tests/heavy/astro-tools-determine-orekit.test.ts (13); 36 files, 293 cases. OE-9's lifetime half, step A (2026-12-23, docs/development/reports/3B-OE9-drag-history.md) adds tests/heavy/drag-history.test.ts (19); 37 files, 312 cases.",
   "files": [
     "tests/heavy/astro-tools-determine-orekit.test.ts",
     "tests/heavy/astro-tools-determine-statistics.test.ts",
@@ -9,6 +9,7 @@
     "tests/heavy/delivered-falcon-wind.test.ts",
     "tests/heavy/delivered-reduced-flux.test.ts",
     "tests/heavy/delivered-soyuz-wind.test.ts",
+    "tests/heavy/drag-history.test.ts",
     "tests/heavy/explicit-fleet-1.test.ts",
     "tests/heavy/explicit-fleet-2.test.ts",
     "tests/heavy/falcon-heavy-returns.test.ts",
@@ -216,6 +217,82 @@
     {
       "file": "tests/heavy/delivered-soyuz-wind.test.ts",
       "name": "six-DOF delivered orbit: Soyuz-2.1a in wind > Soyuz-2.1a / quasi-steady / shear"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > reads every object of the half, each with the 3-year, 1-year and 180-day leads"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H5 at 5y: the Sun as measured, inside 20 % of the time left for 80 %"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H5 at 3y: the Sun as measured, inside 20 % of the time left for 80 %"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H5 at 1y: the Sun as measured, inside 20 % of the time left for 85 %"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H5 at 180d: the Sun as measured, inside 20 % of the time left for 85 %"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H6 at 5y: at least five more than with one set's decay rate"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H6 at 3y: at least five more than with one set's decay rate"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H6 at 1y: at least five more than with one set's decay rate"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H7 at 5y: the median of ln(predicted / true) within ±0.10, a refused object at either end"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H7 at 3y: the median of ln(predicted / true) within ±0.10, a refused object at either end"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H7 at 1y: the median of ln(predicted / true) within ±0.10, a refused object at either end"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H7 at 180d: the median of ln(predicted / true) within ±0.10, a refused object at either end"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H8, mean cycle: the true day inside the window for 85 % of all and 75 % at each time"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H8, with fading: the true day inside the window for 85 % of all and 75 % at each time"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H9: the refused, by name and reason; at most two exempted, each refused"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "drag from the history, the development half (S20-3B-OE9 section 11, H5 to H10) > H10: a fit under 1 s, a life under 10 s"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "H11: real satellites that held their orbit by an engine, a year of sets each (S20-3B-OE9 section 11) > reads the twelve years of the rule: ISS 2000 to 2003, Mir 1995 and 1998, five imagers, Iridium 8"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "H11: real satellites that held their orbit by an engine, a year of sets each (S20-3B-OE9 section 11) > each year refused, its sets thinned to one a 10-day mark"
+    },
+    {
+      "file": "tests/heavy/drag-history.test.ts",
+      "name": "H11: real satellites that held their orbit by an engine, a year of sets each (S20-3B-OE9 section 11) > each year refused, its sets as they are"
     },
     {
       "file": "tests/heavy/explicit-fleet-1.test.ts",

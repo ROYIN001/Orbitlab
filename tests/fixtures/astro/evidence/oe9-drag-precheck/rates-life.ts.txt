@@ -1,0 +1,9 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history'; import { ballisticFromDecayRate } from '/home/claude/wt-oe9-drag-code/src/orbit/ballistic'; import { predictReentry } from '/home/claude/wt-oe9-drag-code/src/orbit/reentry'; import { craftOfB } from '/home/claude/wt-oe9-drag-code/src/orbit/ballistic'; import { readFileSync } from 'node:fs';
+const act=measuredActivity(H as never,null).series;const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));
+const med=(x:number[])=>{const s=[...x].sort((a,b)=>a-b);return s[s.length>>1];};
+for(const lead of ['5y','3y','1y'])for(const o of D.objects){const L=o.leads[lead];if(!L)continue;const els=L.sets.map((x:any)=>parseTle(x.line1,x.line2).elements).filter(Boolean);const d:any=dragOfHistory(els,act);if(!d.ok)continue;
+ const r=els.map((e:any)=>ballisticFromDecayRate(e,act)).filter((x:any)=>x!==null) as number[];const q=Math.log(med(r)/d.b);if(Math.abs(q)<.15)continue;
+ const last=els.reduce((p:any,q:any)=>q.jdEpoch+q.jdEpochFrac>p.jdEpoch+p.jdEpochFrac?q:p),real=Date.parse(o.reentry)/864e5+2440587.5-(last.jdEpoch+last.jdEpochFrac);
+ const life=(b:number)=>{const p=predictReentry(last,craftOfB(b),act,real*4);return p.jd===null?null:((p.jd-p.from)/real).toFixed(2);};
+ console.log(lead,o.norad,o.name,'q',q.toFixed(2),'B',d.b.toFixed(4),'fall',(d.fall/1e3).toFixed(2),'sigma',d.sigma.toFixed(3),'life/real fit',life(d.b),'rate',life(med(r)));}

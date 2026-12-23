@@ -1,0 +1,11 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory, sumOfHistory } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history'; import { ballisticFromDecayRate } from '/home/claude/wt-oe9-drag-code/src/orbit/ballistic'; import { readFileSync } from 'node:fs';
+const act=measuredActivity(H as never,null).series;const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));
+const med=(x:number[])=>{const s=[...x].sort((a,b)=>a-b);return s[s.length>>1];};
+for(const lead of ['5y','3y','1y','180d']){const out:any[]=[];for(const o of D.objects){const L=o.leads[lead];if(!L)continue;const els=L.sets.map((x:any)=>parseTle(x.line1,x.line2).elements).filter(Boolean);const d:any=dragOfHistory(els,act);
+ const r=els.map((e:any)=>ballisticFromDecayRate(e,act)).filter((x:any)=>x!==null) as number[];
+ // each set's rate counted by its share of the fall: the sum of rates over the sum of B=1 rates
+ const M=sumOfHistory(els,act).m;const imp=med(r)*M[M.length-1];if(d.ok&&imp>=5e3)(globalThis as any).Q=[...((globalThis as any).Q??[]),Math.log(med(r)/d.b)];out.push([o.norad,d.ok?Math.log(med(r)/d.b):d.reason+(d.b??''),r.length+'/'+els.length]);}
+ const ok=out.filter(x=>typeof x[1]==='number').map(x=>x[1]).sort((a,b)=>a-b);console.log(lead,ok.length,'min',ok[0].toFixed(2),'p5',ok[ok.length>>4].toFixed(2),'med',med(ok).toFixed(2),'top',ok.slice(-6).map(x=>x.toFixed(2)).join(' '),JSON.stringify(out.filter(x=>typeof x[1]!=='number')),'fewest',out.map(x=>x[2]).sort((a,b)=>parseInt(a)-parseInt(b)).slice(0,3).join(' '));}
+
+const Q=(globalThis as any).Q.sort((a:number,b:number)=>a-b);console.log('heard',Q.length,Q[0],Q.slice(-4));

@@ -1,0 +1,11 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory, lifeOfHistory } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history'; import { forecastSides } from '/home/claude/wt-oe9-drag-code/tests/fixtures/orbit/drag-history/forecast';
+import { readFileSync, writeFileSync } from 'node:fs';
+const act=measuredActivity(H as never,null).series;const part=+process.argv[2],leads=process.argv[3].split(','),spans=process.argv[4].split(',').map(Number);
+const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));const out:any[]=[];let c=0;
+for(const o of D.objects)for(const lead of leads){const L=o.leads[lead];if(!L||o.norad===24838||c++%4!==part)continue;const els=L.sets.map((x:any)=>parseTle(x.line1??x[0],x.line2??x[1]).elements).filter(Boolean).sort((p:any,q:any)=>p.jdEpoch+p.jdEpochFrac-q.jdEpoch-q.jdEpochFrac);const t=(e:any)=>e.jdEpoch+e.jdEpochFrac,T=t(els[els.length-1]);
+ const truth=Date.parse(o.reentry.replace(/T(\d\d):(\d\d)Z/,'T$1:$2:00Z'))/864e5+2440587.5-T;
+ for(const span of spans){const d:any=dragOfHistory(els.filter((x:any)=>T-t(x)<=span+1),act);if(!d.ok){out.push({lead,span,why:d.reason});continue;}
+  const h=Math.min(10000,truth*3),sides=forecastSides(H as never,T,'fading',Math.ceil(1.5*h)+60);const [y,w]=[{b:d.b},d].map((q:any)=>lifeOfHistory(els[els.length-1],q,sides,h)!);
+  const inn=(l:any)=>l.early!==null&&l.early<=truth&&(l.late===null||l.late>=truth);out.push({lead,span,truth,old:inn(y),now:inn(w),l:w,y});}}
+writeFileSync(`short-${leads[0]}-${part}.json`,JSON.stringify(out));process.exit();

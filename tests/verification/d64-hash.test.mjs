@@ -24,10 +24,12 @@ const OLD_WORKERS = [
 /**
  * What the parse cannot follow in the files the suites reach at HEAD, each looked at. `lazy-chunk.ts` imports again
  * the address of a chunk whose first import failed: the module is the one its caller's literal `import()` names.
+ * `drag-history.test.ts` loads Node's own fs, zlib, crypto, os and process that way, which tsconfig has no types for.
  * A new entry is a file D-64 may miss: find what it loads before adding it here.
  */
 const KNOWN_NOT_FOLLOWED = [
   'src/lazy-chunk.ts: import(/* @vite-ignore */ again) (not a literal)',
+  'tests/heavy/drag-history.test.ts: import(/* @vite-ignore */ id) (not a literal)',
 ];
 
 const git = (args, { env, input } = {}) => execFileSync('git', args, { cwd: ROOT, env: { ...process.env, ...env }, input, encoding: 'utf8' }).trim();

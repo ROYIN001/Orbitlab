@@ -15,9 +15,9 @@
  *
  * Callers named by the plan and reached here: `predictReentry` (near-circular, by the mean method; eccentric, by
  * Cowell), `predictFromRequest`, `ballisticFromSets` and `ballisticFromDecayRate`, `lifetimeAt`, `lifetimeNow`,
- * `dragMakeupPerYear`, `runLifetimeJob` on its inline path (Node has no `Worker`, so the job runs `propagate` itself;
- * a mean run and a Cowell run), and the worksheet's `cz5bWorked` through its exported `cz5bNumbers` (the function
- * itself is not exported). Not reached in a unit test: the worker entry points (`lifetime.worker.ts`,
+ * `dragOfHistory` and `lifeOfHistory` (OE-9), `dragMakeupPerYear`, `runLifetimeJob` on its inline path (Node has no
+ * `Worker`, so the job runs `propagate` itself; a mean run and a Cowell run), and the worksheet's `cz5bWorked` through
+ * its exported `cz5bNumbers` (the function itself is not exported). Not reached in a unit test: the worker entry points (`lifetime.worker.ts`,
  * `reentry.worker.ts`, `lifetime-altitude.worker.ts`), which need a `Worker` global and a message loop; each calls the
  * same job function this file reaches inline.
  */
@@ -36,6 +36,7 @@ import { elementsFromRecord } from '../src/orbit/omm';
 import { ECCENTRIC, predictReentry } from '../src/orbit/reentry';
 import { predictFromRequest } from '../src/orbit/reentry-job';
 import { ballisticFromDecayRate, ballisticFromSets } from '../src/orbit/ballistic';
+import { dragOfHistory, lifeOfHistory } from '../src/orbit/drag-history';
 import { lifetimeAt } from '../src/orbit/lifetime-altitude';
 import { lifetimeNow } from '../src/orbit/lifetime-now';
 import { dragMakeupPerYear } from '../src/orbit/disposal';
@@ -89,6 +90,12 @@ describe('the re-entry prediction and its fit', () => {
     expect(s, 'the fixture holds a near-circular stage with a decay rate').toBeDefined();
     const { calls } = asked(() => ballisticFromDecayRate(elementsFromRecord(s.elements as OmmRecord), MODERATE));
     expect(calls).toBeGreaterThan(0);
+  });
+
+  it('dragOfHistory (two sets) and lifeOfHistory ask for the table', () => {
+    const later = { ...SPHERE_SET, jdEpoch: SPHERE_SET.jdEpoch + 2, noKozai: SPHERE_SET.noKozai * 1.0005 };
+    expect(asked(() => dragOfHistory([SPHERE_SET, later], MODERATE)).calls).toBeGreaterThan(0);
+    expect(asked(() => lifeOfHistory(SPHERE_SET, { b: 0.01 }, { expected: MODERATE, high: MODERATE, low: MODERATE }, 3)).calls).toBeGreaterThan(0);
   });
 });
 

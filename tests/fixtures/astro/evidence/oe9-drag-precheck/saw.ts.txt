@@ -1,0 +1,10 @@
+import H from '/home/claude/wt-oe9-drag-code/src/data/solar-daily.json'; import { measuredActivity } from '/home/claude/wt-oe9-drag-code/src/orbit/solar-activity'; import { parseTle } from '/home/claude/wt-oe9-drag-code/src/orbit/tle';
+import { dragOfHistory, sumOfHistory } from '/home/claude/wt-oe9-drag-code/src/orbit/drag-history'; import { readFileSync } from 'node:fs';
+// real development histories (1 y lead), with an engine made on top: every `days` the orbit goes up by `share` of what it fell
+const act=measuredActivity(H as never,null).series;const D=JSON.parse(readFileSync('/mnt/project-files/orbitlab/drag-history/development.json','utf8'));
+const DENS:any=[];const T:any={},W:any={},one=+(process.argv[2]??0);let c=0;
+for(const o of D.objects)for(const lead of ['3y','1y']){const L=o.leads[lead];if(!L||c++%3!==one)continue;const els=L.sets.map((x:any)=>parseTle(x.line1,x.line2).elements).filter(Boolean).sort((p:any,q:any)=>p.jdEpoch+p.jdEpochFrac-q.jdEpoch-q.jdEpochFrac);
+ const d0:any=dragOfHistory(els,act);if(!d0.ok)continue;const {points,m}=sumOfHistory(els,act),t0=points[0].t;
+ for(const days of [14,35,70,120])for(const share of [.3,.6,1]){let last=0,up=0;const lift=new Map<number,number>();points.forEach((p,k)=>{const n=Math.floor((p.t-t0)/days);if(n>last){const j=points.findIndex(q=>q.t>=t0+(n-1)*days);up+=share*d0.b*(m[k]-m[j]);last=n;}lift.set(p.t,up);});
+  const mv=els.map((e:any)=>({...e,noKozai:e.noKozai*(1-1.5*(lift.get(e.jdEpoch+e.jdEpochFrac)??0)/7e6)}));const r:any=dragOfHistory(mv,act);const k=`share ${share} every ${days}`;(T[k]??=[]).push(r.ok?(Math.abs(Math.log(r.b/d0.b))<.25?'ok-near':'ok-WRONG'):r.reason);if(r.ok)W[k]=Math.max(W[k]??0,Math.abs(Math.log(r.b/d0.b)));}}
+for(const k in T)console.log(k,JSON.stringify(T[k].reduce((a:any,v:string)=>(a[v]=(a[v]??0)+1,a),{})),(W[k]??0).toFixed(2));

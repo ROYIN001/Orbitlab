@@ -1,0 +1,12 @@
+180d boosts 0.3 of the fall over 30 days         old: answered 8/78, worst 0.30 | new: answered 8/78, worst 0.30
+180d boosts 0.3 of the fall over 90 days         old: answered 3/78, worst 0.30 | new: answered 1/78, worst 0.25
+180d first set off by 5 km                       old: answered 78/78, worst 0.01 | new: answered 78/78, worst 0.01
+1y boosts 0.3 of the fall over 30 days           old: answered 1/78, worst 0.23 | new: answered 1/78, worst 0.23
+1y boosts 0.3 of the fall over 90 days           old: answered 0/78, worst 0.00 | new: answered 0/78, worst 0.00
+1y first set off by 5 km                         old: answered 78/78, worst 0.01 | new: answered 78/78, worst 0.01
+3y boosts 0.3 of the fall over 30 days           old: answered 2/50, worst 0.36 | new: answered 2/50, worst 0.36
+3y boosts 0.3 of the fall over 90 days           old: answered 2/50, worst 0.35 | new: answered 2/50, worst 0.35
+3y first set off by 5 km                         old: answered 64/78, worst 0.02 | new: answered 78/78, worst 0.02
+5y boosts 0.3 of the fall over 30 days           old: answered 0/22, worst 0.00 | new: answered 0/22, worst 0.00
+5y boosts 0.3 of the fall over 90 days           old: answered 2/22, worst 0.42 | new: answered 2/22, worst 0.42
+5y first set off by 5 km                         old: answered 42/62, worst 0.02 | new: answered 58/62, worst 0.02
