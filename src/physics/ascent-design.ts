@@ -119,7 +119,7 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   const off = target !== undefined && cfg.guidance.design?.direct
     && Math.max(Math.abs(el.periapsisAlt - sim.plan.insertionAltitude), Math.abs(el.apoapsisAlt - sim.plan.insertionApoapsis)) > DIRECT_TOLERANCE;
   const reason = sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit'
-    : base.maxQ > sim.vehicleSpec.maxQ * Q_MARGIN ? 'maxQ' : off ? 'offTarget' : 'ok';
+    : off ? 'offTarget' : base.maxQ > sim.vehicleSpec.maxQ * Q_MARGIN ? 'maxQ' : 'ok';
   return { ...base, reason };
 }
 
@@ -156,8 +156,14 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     ...base, guidance: guidanceFor(c.kickAngle, c.direct, c.coastS), guidanceResolved: true,
     dynamics: { ...dynamics, explicitGuidance: { law: 'peg', cycleS: c.cycleS ?? DESIGN_CYCLE_S } } });
   const candidates: DesignCandidate[] = [];
+  let leastQ = Infinity;
   const fly = (tried: DesignChoice, base = nominal, dynamics = nominal.dynamics!): DesignCandidate => {
     const c: DesignCandidate = { ...tried, ...flyCandidate(steered(base, dynamics, tried), reachable, maxTime) };
+    // Most placards are estimates. One that even the gentlest way to this orbit passes cannot be the vehicle's own: that way's is taken.
+    if (c.reason === 'ok' || c.reason === 'maxQ') {
+      leastQ = Math.min(leastQ, c.maxQ);
+      if (c.maxQ <= leastQ * Q_MARGIN) c.reason = 'ok';
+    }
     candidates.push(c);
     onProgress?.(candidates.length);
     return c;

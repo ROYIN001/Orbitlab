@@ -64,21 +64,17 @@ describe('engine specs', () => {
   });
 
   /**
-   * Every solid motor states its own published peak/mean thrust ratio.
+   * Every solid motor states the head of its own thrust ramp over its mean.
    *
    * `solidProfile` flies a regressive ramp whose head is `peakFactor`, and
-   * `liftoffThrust` counts a solid at the head of that ramp — so the factor is
-   * not decoration, it is the thrust the vehicle leaves the pad with. Until the
-   * fleet-data wave only three of the ten solids in the file carried one and the
-   * other seven fell back on a 1.2 default that is nobody's published figure:
-   * PSLV-XL's S139 is 4 846.9 / 3 400 = 1.43 and its PSOM-XL 703.5 / 460 = 1.53,
-   * so that vehicle left the pad with a fifth less thrust than its own sources
-   * give it. The range below is the physics of a regressive grain — a factor at
-   * or under 1 would mean a progressive one, and nothing in the fleet is past
-   * 1.55 — and the requirement that EVERY solid declares one is what stops a
-   * new motor inheriting a default silently.
+   * `liftoffThrust` counts a solid at the head of that ramp, so the factor is
+   * the thrust the vehicle leaves the pad with. Where each comes from, and the
+   * two that are estimates (PSLV's S139 and PSOM-XL), is in the table above
+   * `ENGINE_PARTS`. A factor at or under 1 would mean a progressive grain, and
+   * every solid must declare one so that a new motor cannot inherit a default
+   * silently.
    */
-  it('every solid motor declares its published peak/mean thrust ratio', () => {
+  it('every solid motor declares the head of its thrust ramp over its mean', () => {
     const missing: string[] = [];
     for (const { owner, engine: e } of engines()) {
       if (!e.solid) continue;
@@ -86,7 +82,7 @@ describe('engine specs', () => {
       expect(e.peakFactor, `${owner} ${e.name}`).toBeGreaterThan(1);
       expect(e.peakFactor, `${owner} ${e.name}`).toBeLessThanOrEqual(1.6);
     }
-    expect(missing, `no published peak/mean ratio for: ${missing.join(', ')}`).toEqual([]);
+    expect(missing, `no peakFactor for: ${missing.join(', ')}`).toEqual([]);
   });
 });
 
@@ -222,29 +218,23 @@ describe('liftoff', () => {
    * A launcher whose FIRST STAGE is a large solid now lifts off at its real
    * acceleration — the gap this test used to record is closed.
    *
-   * Two things were wrong. `solidProfile` applied a fixed 1.2 → 0.8 ramp to
-   * every motor in the fleet, which is close enough for SRB-A3
-   * (2 260 / 1 858 = 1.22) and Zefiro 40 (1 304 / 1 123 = 1.16) but not for the
-   * P120C, whose published peak/mean is 4 323 / 2 846 = 1.52; and
-   * `liftoffThrust` applied the ignition factor to solid BOOSTERS only, so the
-   * same P120C counted at 1.2 × mean as an Ariane 6 strap-on and at 1.0 × mean
-   * as Vega-C's first stage. Both are fixed (`peakFactor` in `EngineSpec`, and
-   * `liftoffThrust` treating a solid first stage like a solid booster), and
-   * Vega-C's liftoff T/W moves from 1.32 to 2.00 against the ~2.06 its published
-   * 4 323 kN peak implies over the same stack.
-   *
-   * The remaining 3 % is the sea-level/vacuum blend, not the profile.
+   * Two things were wrong. `solidProfile` applied a fixed 1.2 to 0.8 ramp to
+   * every motor in the fleet, and `liftoffThrust` applied the ignition factor to
+   * solid BOOSTERS only, so the same P120C counted at 1.2 of its mean as an
+   * Ariane 6 strap-on and at 1.0 as Vega-C's first stage. Then the head of the
+   * ramp was the motor's published PEAK, 4 323 kN; ESA and CNES give 3 500 kN at
+   * lift-off, and that is what it flies now (S20-LV, LV-2).
    */
   it('a solid-first-stage launcher lifts off at its published thrust-to-weight', () => {
     const vegac = VEHICLES.find((v) => v.id === 'vegac')!;
     const m0 = liftoffMass(vegac, 0.5 * vegac.payloadLEO);
     const tw = liftoffThrust(vegac) / (m0 * G0);
-    const published = 4323e3 / (m0 * G0);
-    expect(published, 'the published peak thrust over the same stack').toBeGreaterThan(2.0);
+    const published = 3500e3 / (m0 * G0);
+    expect(published, 'the published lift-off thrust over the same stack').toBeGreaterThan(1.6);
     expect(tw, `Vega-C liftoff T/W ${tw.toFixed(3)} vs published ${published.toFixed(3)}`)
-      .toBeGreaterThan(published * 0.9);
+      .toBeGreaterThan(published * 0.99);
     expect(tw, `Vega-C liftoff T/W ${tw.toFixed(3)} vs published ${published.toFixed(3)}`)
-      .toBeLessThanOrEqual(published);
+      .toBeLessThanOrEqual(published * 1.01);
   });
 
   /**
