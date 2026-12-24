@@ -67,6 +67,20 @@ describe('mission document (U01)', () => {
     expect(fixed.state.rendezvous).toBeUndefined();
   });
 
+  it('opens a mission saved with the settings the ascent plan retired, and lets them go', () => {
+    // `loftAltitude` and `maxTimeToGo` steered the ascent until December 2026 (docs/PHYSICS.md §5.1); Ariane 64 held its nose above 10°
+    const saved = viaJson({ ...fallback(), vehicleId: 'ariane64', satelliteId: 'cubesats', siteId: 'kourou',
+      guidanceOverrides: { kickAngle: 6, maxTurnRate: 0.3, loftAltitude: 150e3, maxTimeToGo: 1500, pitchMin: 10 }, dynamics: defaultDynamics('ariane64') });
+    const back = parseMissionDocument(saved, fallback());
+    expect(back.issues).toEqual([]);
+    expect(back.state.vehicleId).toBe('ariane64');
+    expect(back.state.guidanceOverrides).toEqual({ kickAngle: 6, maxTurnRate: 0.3, pitchMin: 10 });
+    expect(validateConfigInput(back.state)).toEqual([]);
+    // a flight's own record still carries them as numbers, and nothing else passes for one
+    expect(validateConfigInput({ ...back.state, guidanceOverrides: { loftAltitude: 150e3 } })).toEqual([]);
+    expect(validateConfigInput({ ...back.state, guidanceOverrides: { loftAltitude: 'high' as never } }).map((i) => i.field)).toEqual(['setup.guidance']);
+  });
+
   it('names its format and version', () => {
     const doc = missionDocument(fallback());
     expect(doc.format).toBe(MISSION_FORMAT);

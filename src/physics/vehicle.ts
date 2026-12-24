@@ -1172,14 +1172,13 @@ export class VehicleModel {
    * Estimated burn time (s) needed to deliver `dv` m/s of ideal delta-v from the
    * current state, walking through the remaining stages (includes staging gaps).
    */
-  burnTimeFor(dv: number, includeSpacecraft = false, excludeWeakFinal = false): number {
+  burnTimeFor(dv: number, includeSpacecraft = false): number {
     const act = this.active;
     if (!act) return 0;
     let mass = this.totalMass();
     let dvRem = Math.max(0, dv);
     let t = 0;
-    const stagesAbove = this.stages.filter((s) => s.attached && s.index >= act.index && (includeSpacecraft || !s.spec.isSpacecraft)
-      && !(excludeWeakFinal && s.index === this.lastLauncherIndex && s.index !== act.index));
+    const stagesAbove = this.stages.filter((s) => s.attached && s.index >= act.index && (includeSpacecraft || !s.spec.isSpacecraft));
     for (const st of stagesAbove) {
       const e = st.spec.engine;
       let prop = this.usablePropellant(st);
@@ -1236,29 +1235,12 @@ export class VehicleModel {
     return Math.max(tCore, tBoost);
   }
 
-  /** Ideal delta-v left in the active stage (with attached boosters), m/s. */
-  stageDvLeft(): number {
-    const st = this.active;
-    if (!st) return 0;
-    const m0 = this.totalMass();
-    let prop = this.usablePropellant(st);
-    let isp = st.spec.engine.ispVac;
-    for (const b of st.boosters) {
-      if (!b.attached || b.burnedOut) continue;
-      prop += this.usableBoosterPropellant(b) * b.spec.count;
-      isp = (isp + b.spec.engine.ispVac) / 2;
-    }
-    if (prop <= 0 || m0 <= prop) return 0;
-    return G0 * isp * Math.log(m0 / (m0 - prop));
-  }
-
   /** Thrust acceleration of the next launcher stage at its ignition, m/s^2 (-1 if none). */
-  nextStageAccel(excludeWeakFinal = false): number {
+  nextStageAccel(): number {
     const st = this.active;
     if (!st) return -1;
     const next = this.stages[st.index + 1];
     if (!next || next.spec.isSpacecraft) return -1;
-    if (excludeWeakFinal && next.index === this.lastLauncherIndex) return -1;
     let mass = 0;
     for (const s of this.stages) if (s.attached && s.index > st.index && !s.spec.isSpacecraft) mass += s.spec.dryMass + s.propellant;
     for (const s of this.stages) if (s.attached && s.spec.isSpacecraft) mass += s.spec.dryMass + s.propellant;

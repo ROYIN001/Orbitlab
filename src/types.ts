@@ -305,8 +305,8 @@ export interface VehicleSpec {
    */
   targetPlane?: boolean;
   /**
-   * Six-DOF: how fast its vacuum ascent's guidance command may swing, deg/s.
-   * Absent: `RIGID_ASCENT_COMMAND_RATE`, 1°/s, the ceiling sized for a stage
+   * How fast its ascent's closed loop may swing the nose, deg/s.
+   * Absent: `ASCENT_COMMAND_RATE`, 1°/s, the ceiling sized for a stage
    * that coasts on after its cut-off (C01: Vostok-K's Blok E, which cannot be
    * relit and lets its spacecraft go ten seconds after it, is let follow its
    * last pitch-down at the point-mass model's 3°/s; src/data/vehicles.ts).
@@ -629,11 +629,11 @@ export interface GuidanceParams {
   design?: AscentDesign;
   /** Target altitude for the initial (parking) orbit, m */
   parkingAltitude: number;
-  /** Closed-loop planning horizon cap, s (limits lofting for weak upper stages) */
+  /** The planning horizon of the closed loop before the ascent plan, s. Files and callers may still give it; nothing flies it. */
   maxTimeToGo: number;
   /** Maximum pitch-down rate of the flight path during the gravity turn, deg/s (pitch program limit) */
   maxTurnRate: number;
-  /** Loft: extra apex altitude (m) the booster stage aims for when the next stage is too weak to hold altitude */
+  /** The extra apex, m, that closed loop gave a stage whose successor was weak. Files and callers may still give it; nothing flies it: the plan sees the weak stage itself. */
   loftAltitude: number;
   /** Closed-loop pitch limits, deg */
   pitchMax: number;

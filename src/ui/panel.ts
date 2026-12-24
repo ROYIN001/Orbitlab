@@ -37,7 +37,7 @@ import { SATELLITES, missionSatellite, satelliteById } from '../data/satellites'
 import { fairingFitText } from './fairing-fit';
 import { SITES, siteById, type SiteExtra } from '../data/sites';
 import { ORBIT_PRESETS, orbitById } from '../data/orbits';
-import { DEFAULT_FAILURE, guidanceForVehicle } from '../physics/defaults';
+import { DEFAULT_FAILURE, guidanceForVehicle, withOverrides } from '../physics/defaults';
 import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physics/vehicle';
 import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
@@ -280,7 +280,7 @@ export class SetupPanel {
    */
   get guidance(): GuidanceParams {
     const spec = payloadVehicle(missionVehicle(this.state), missionSatellite(this.state));
-    return { ...guidanceForVehicle(spec, undefined, this.state.dynamics?.model), ...this.state.guidanceOverrides };
+    return withOverrides(guidanceForVehicle(spec, undefined, this.state.dynamics?.model), this.state.guidanceOverrides);
   }
 
   getConfig(): MissionConfig {
@@ -1435,10 +1435,7 @@ export class SetupPanel {
     r2.appendChild(this.number('setup.pitchOverAltitude', g.pitchOverAltitude, (v) => set('pitchOverAltitude', v), 50, 20, 5000));
     r2.appendChild(this.number('setup.kickDuration', g.kickDuration, (v) => set('kickDuration', v), 1, 1, 60));
     parameters.appendChild(r2);
-    const r3 = this.el('div', 'row');
-    r3.appendChild(this.number('setup.loftAltitude', g.loftAltitude / 1000, (v) => set('loftAltitude', v * 1000), 10, 0, 400));
-    r3.appendChild(this.number('setup.gravityTurnEnd', g.gravityTurnEnd / 1000, (v) => set('gravityTurnEnd', v * 1000), 5, 30, 150));
-    parameters.appendChild(r3);
+    parameters.appendChild(this.number('setup.gravityTurnEnd', g.gravityTurnEnd / 1000, (v) => set('gravityTurnEnd', v * 1000), 5, 30, 150));
     const r4 = this.el('div', 'row');
     r4.appendChild(this.number('setup.pitchMax', g.pitchMax, (v) => set('pitchMax', v), 1, 0, 80));
     r4.appendChild(this.number('setup.pitchMin', g.pitchMin, (v) => set('pitchMin', v), 1, -60, 0));
@@ -2416,8 +2413,8 @@ export class SetupPanel {
     }
     const g = this.guidance;
     const sig = `${this.missionSignature()}|${s.boosterRecovery}|${g.kickAngle}|${g.maxTurnRate}|${g.pitchMax}`
-      + `|${g.pitchMin}|${g.loftAltitude}|${g.parkingAltitude}|${g.maxAccel}|${g.slewRate}|${g.pitchOverAltitude}`
-      + `|${g.kickDuration}|${g.gravityTurnEnd}|${g.maxTimeToGo}`;
+      + `|${g.pitchMin}|${g.parkingAltitude}|${g.maxAccel}|${g.slewRate}|${g.pitchOverAltitude}`
+      + `|${g.kickDuration}|${g.gravityTurnEnd}`;
     if (sig === this.probedFor && this.probeCache) return;
     this.probedFor = sig;
     // Flown as a point mass whatever the chosen model: a rigid flight is
@@ -2681,7 +2678,7 @@ export class SetupPanel {
       if (best?.missionOnTarget) {
         this.state.guidanceOverrides = { ...best.guidance };
         this.tunedFor = this.missionSignature();
-        this.tuneMessage = t('setup.tune.verified', { kick: best.kickAngle, rate: best.maxTurnRate, loft: best.loftAltitude / 1000 });
+        this.tuneMessage = t('setup.tune.verified', { kick: best.kickAngle, rate: best.maxTurnRate });
         this.cb.onChange?.(this.getConfig(), 'edit');
       } else this.tuneMessage = t('setup.tune.noTarget');
     } catch (error) {

@@ -373,59 +373,35 @@ for (const v of VEHICLES) {
 // fall under a different heading. A fourth, `ariane64/leo/90`, was simply
 // stale: re-measured it inserts at 497 × 498 km and is accepted.
 export const BEYOND_CAPABILITY: Record<string, string> = {};
+// Re-measured on 2026-12-24, on the ascent plan (docs/PHYSICS.md §5.1). Nine rows that ran dry on the law before it reach
+// their orbit on it and left the table: Falcon 9's three at 90 %, Falcon Heavy to a transfer orbit at 90 %, PSLV-XL to
+// 500 km and the ISS plane at 90 % and to a transfer orbit at 50 %, Starship to a transfer orbit at 90 % and Saturn V to
+// the ISS plane at 90 %.
 fill(BEYOND_CAPABILITY,
-  'Blok I is 543-587 m/s short of the mission under a Fregat and 7.80 t: the ascent sags and breaks up at T+936 s with 1.0 km/s left in the Fregat, which cannot fly an ascent',
+  'the stages under the Fregat are 437-482 m/s short with 7.4 t: the ascent sags and is given up at 87 km at T+984 s with 0.9 km/s left in the Fregat, which cannot fly an ascent',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
 fill(BEYOND_CAPABILITY,
-  'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold 30 t up, insertion abandoned at 72-74 km at T+729-992 s with 1.9-2.6 km/s aboard',
+  'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
   'With Briz-M and 12.3-22 t of payload, the ascent margin is negative in all four cases (-735 to -1533 m/s). '
-  + 'At leo/50 the vehicle stays intact and abandons insertion at T+783 s. The other three flights break up.',
+  + 'At leo/50 the vehicle stays intact and gives up its insertion at T+733 s. The other three flights break up.',
   'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
-  'second stage empty at T+533 s, still suborbital at -848 to -365 x 220-225 km (the published 22.8 t is for a ~200 km orbit, this preset is 420-500 km, and the +399/+563 m/s of ideal margin is what the losses eat)',
-  'falcon9/leo/90', 'falcon9/iss/90');
-fill(BEYOND_CAPABILITY,
-  'second stage empty after raising the apogee to 21 404 km of the 35 786 km target',
-  'falcon9/gto/90');
-fill(BEYOND_CAPABILITY,
-  'second stage empty at T+585 s, still suborbital at -1 437 to -1 096 x 164-380 km (-176/-341 m/s of margin)',
+  'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (-3 m/s of margin) and 176 x 304 km of 420 (-167 m/s)',
   'falconheavy/leo/90', 'falconheavy/iss/90');
 fill(BEYOND_CAPABILITY,
-  'second stage empty at a 15 484 km apogee of the 35 786 km target (-485 m/s)',
-  'falconheavy/gto/90');
-fill(BEYOND_CAPABILITY,
-  'PS1-PS4 run dry at T+908 s, suborbital at -695 x 273 km: +523 m/s of ideal margin and none of it left, which is what a four-stage solid/liquid stack with this much drag spends',
-  'pslvxl/leo/90');
-// Filed as a guidance failure until the lofted hand-off (PSLV-XL's 80 km
-// `loftAltitude`) and the apoapsis-ceiling fixes in `AscentGuidance`: it used to
-// break up at T+569 s with 968 m/s left. Handed over climbing, the PS4 now
-// spends every kilogram and still ends suborbital — the same capability limit
-// as the 500 km row above, one ISS plane further away.
-fill(BEYOND_CAPABILITY,
-  'PS1-PS4 run dry at T+908 s, suborbital at -1 293 x 204 km: +315 m/s of ideal margin and none of it left, the same limit as the 500 km row at the same payload',
-  'pslvxl/iss/90');
-fill(BEYOND_CAPABILITY,
-  'PS4 is a 7.3 kN stage: it runs dry at a 26 287 km apogee (50 %, +346 m/s) and a 9 650 km one (90 %, -414 m/s)',
-  'pslvxl/gto/50', 'pslvxl/gto/90');
-fill(BEYOND_CAPABILITY,
-  'ship empty at a 31 635 km apogee of the 35 786 km target',
-  'starship/gto/90');
+  'PS4 is a 7.3 kN stage: it runs dry at a 19 649 km apogee of the 35 786 km target (-414 m/s)',
+  'pslvxl/gto/90');
 // Long March 2D is rated 3 500 kg to a ~200 km LEO and 1 300 kg to a
 // sun-synchronous one; at 90 % of those the second stage runs dry short of the
 // orbit. Its lower fractions are an ARCHITECTURE limit, not a capability one.
 fill(BEYOND_CAPABILITY,
-  'second stage empty at T+289 s at 148 x 314 km (LEO) and 14 x 276 km (ISS plane)',
+  'second stage down to its last 30-70 m/s at T+291 s at 198 x 501 km (LEO) and 198 x 421 km (ISS plane)',
   'longmarch2d/leo/90', 'longmarch2d/iss/90');
-// Saturn V (C01) carries 106 t at 90 %, against a 118 t rating quoted for a
-// 185 km orbit: the S-IVB, which parks at 242 km and must circularise at 420 km
-// for the station's plane, runs dry on the way.
-fill(BEYOND_CAPABILITY,
-  'S-IVB empty at T+3203 s circularising at 242 x 521 km for the 420 km target with 106 t on top (the 118 t rating is to 185 km)',
-  'saturnv/iss/90');
 // Electron, H3, Long March 5, Long March 3B/E, Vega-C, Atlas V 551,
-// Vulcan, Ariane 64 and H-IIA 202 have no capability exclusion at all.
+// Vulcan, Ariane 64, H-IIA 202, Falcon 9, Starship and Saturn V have no
+// capability exclusion at all.
 
 // ---------------------------------------------------------------------------
 // 3. Architectural limits: propellant left, orbit reachable, nothing in the
@@ -458,19 +434,19 @@ export const ARCHITECTURE: Record<string, string> = {};
 // C01: the two historical R-7s are the same case as Soyuz-2.1a, and more so:
 // the 8K71PS has no upper stage at all and the 8K72K's Blok E fires once.
 fill(ARCHITECTURE,
-  'inserts at 199 x 420-501 km with 0.16-0.29 km/s left in the core: one stage, no restart and an inert payload (Sputnik-1 flew to 215 x 939 km, which it reaches; tests/lessons-history.test.ts)',
+  'inserts at 200 x 421-504 km with 0.47-0.61 km/s left in the core: one stage, no restart and an inert payload (Sputnik-1 flew to 215 x 939 km, which it reaches; tests/lessons-history.test.ts)',
   'sputnik8k71ps/leo/25', 'sputnik8k71ps/leo/50', 'sputnik8k71ps/leo/90',
   'sputnik8k71ps/iss/25', 'sputnik8k71ps/iss/50', 'sputnik8k71ps/iss/90');
 fill(ARCHITECTURE,
-  'inserts at 200 x 417-498 km with 0.6-2.8 km/s left in Blok E: no restart and an inert payload (Vostok-1 flew to 181 x 327 km, which it reaches; tests/lessons-history.test.ts)',
+  'inserts at 200 x 417-497 km with 0.9-3.1 km/s left in Blok E: no restart and an inert payload (Vostok-1 flew to 181 x 327 km, which it reaches; tests/lessons-history.test.ts)',
   'vostok8k72k/leo/25', 'vostok8k72k/leo/50', 'vostok8k72k/leo/90',
   'vostok8k72k/iss/25', 'vostok8k72k/iss/50', 'vostok8k72k/iss/90');
 fill(ARCHITECTURE,
-  'inserts at 200 x 417-499 km with 0.3-2.6 km/s left in the Blok I: no restart, no kick stage and an inert payload, so nothing can raise the perigee (direct insertion closes at 200 km, not at 420-500 km)',
+  'inserts at 200 x 418-499 km with 0.3-2.8 km/s left in the Blok I: no restart, no kick stage and an inert payload, so nothing can raise the perigee (direct insertion closes at 200 km, not at 420-500 km)',
   'soyuz21a/leo/25', 'soyuz21a/leo/50', 'soyuz21a/leo/90',
   'soyuz21a/iss/25', 'soyuz21a/iss/50', 'soyuz21a/iss/90');
 fill(ARCHITECTURE,
-  'inserts at 197-199 x 417-603 km with 0.4-1.0 km/s left in the second stage: two hypergolic stages, no restart, and an inert payload',
+  'inserts at 196-199 x 419-602 km with 0.5-1.1 km/s left in the second stage: two hypergolic stages, no restart, and an inert payload',
   'longmarch2d/leo/25', 'longmarch2d/leo/50',
   'longmarch2d/iss/25', 'longmarch2d/iss/50',
   'longmarch2d/sso/25', 'longmarch2d/sso/50', 'longmarch2d/sso/90');
@@ -480,7 +456,7 @@ fill(ARCHITECTURE,
 // orbit still missed. These are the remaining scope of the guidance work, not
 // capability statements.
 //
-// FOUR entries, and the history of the number matters as much as the number.
+// None since the ascent plan. The history of the number matters as much as the number.
 //
 // Two waves have now reported this table wrongly, in opposite directions, and
 // both mistakes were arithmetic on the table rather than measurements of a
@@ -524,7 +500,8 @@ fill(ARCHITECTURE,
 // on the way back down with kilometres per second still in the tanks.
 //
 // The fix was in the guidance, then in three vehicles' own programs (see
-// docs/PHYSICS.md, "Guidance defects"):
+// docs/PHYSICS.md, "Guidance defects"), and the ascent plan of December 2026
+// (§5.1) replaced the law those fixes were made in:
 //
 //   1. The thrust-limited pitch cap charged the weak stage the effective
 //      gravity of its present speed for the whole burn; it now uses the mean
@@ -539,19 +516,20 @@ fill(ARCHITECTURE,
 //      10° while its P120Cs burn, and PSLV-XL hands its PS4 over climbing.
 //
 // All four Vulcan and Ariane rows now reach their orbits; PSLV-XL runs dry
-// instead of breaking up, which is its capability limit and is filed above.
+// instead of breaking up (on the ascent plan it reaches its orbit too).
 export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 
 // ---------------------------------------------------------------------------
-// 5. Rows only an ascent of their own flies (plan S20-LV, 2026-12-23).
+// The nine rows flown on an ascent of their own as well (plan S20-LV, 2026-12-23).
 //
 // LV-2 gave Ariane 64, Electron and the H-IIA the masses and thrusts their
-// makers publish, and the one pitch program each vehicle carries was fitted to
-// the figures of before: on these nine rows it no longer ends in the orbit. The vehicle has
-// the delta-v: the ascent the app searches for before such a launch
-// (src/physics/ascent-design.ts) reaches every one of them. Each entry is what
-// that search found for the row, and `the rows of the designed ascents` flies
-// it both ways, so an entry the vehicle's own guidance flies again must leave.
+// makers publish, and the one pitch program each vehicle carried, fitted to
+// the figures of before, missed the orbit on these rows. They were excluded and
+// flown on the ascent the app searches for before such a launch
+// (src/physics/ascent-design.ts). On the ascent plan and the kicks chosen with it
+// (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
+// so they are accepted rows; `the rows of the designed ascents` keeps flying
+// what that search found for them.
 // ---------------------------------------------------------------------------
 const designed = (kickAngle: number, kickDuration = kickAngle, more: Partial<DesignSettings['guidance']> = {}): DesignSettings => ({
   guidance: { kickAngle, kickDuration, maxTurnRate: 1, design: { handoverQ: 500 }, ...more }, explicitGuidance: { law: 'peg', cycleS: 4 },
@@ -568,12 +546,8 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'h2a202/iss/90': designed(9.66, 9.66, { parkingAltitude: 420e3, design: { handoverQ: 500, direct: true } }),
 };
 
-const NEEDS_DESIGN: Record<string, string> = {};
-fill(NEEDS_DESIGN, "the vehicle's own pitch program misses the orbit; the ascent searched for the mission reaches it (`DESIGNED_ASCENTS`)",
-  ...Object.keys(DESIGNED_ASCENTS));
-
 export const EXCLUDED: Record<string, string> = {
-  ...SITE_GEOMETRY, ...BEYOND_CAPABILITY, ...ARCHITECTURE, ...KNOWN_GUIDANCE_FAILURES, ...NEEDS_DESIGN,
+  ...SITE_GEOMETRY, ...BEYOND_CAPABILITY, ...ARCHITECTURE, ...KNOWN_GUIDANCE_FAILURES,
 };
 
 export function fleetCases(): ReturnType<typeof allCases> {

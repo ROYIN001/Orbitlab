@@ -17,7 +17,7 @@ import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
 import { DEG, G0, MU_EARTH, R_EARTH, SIDEREAL_DAY } from './constants';
 import { flyToTarget } from './autotune';
-import { guidanceForVehicle } from './defaults';
+import { DEFAULT_GUIDANCE, guidanceForVehicle } from './defaults';
 import type { OrbitalElements } from './orbital';
 import { Simulation } from './simulation';
 
@@ -113,10 +113,10 @@ export interface DesignOutcome {
   candidates: DesignCandidate[];
 }
 
-/** A pitch-over by `kickAngle` within `DESIGN_TURN_RATE`: a wide one takes longer than the vehicle's own. */
-export function designedPitchOver(own: GuidanceParams, kickAngle: number, vehicleId?: string): Pick<GuidanceParams, 'kickAngle' | 'kickDuration' | 'maxTurnRate'> {
+/** A pitch-over by `kickAngle` within `DESIGN_TURN_RATE`: a wide one takes longer than `base`'s. */
+export function designedPitchOver(base: GuidanceParams, kickAngle: number, vehicleId?: string): Pick<GuidanceParams, 'kickAngle' | 'kickDuration' | 'maxTurnRate'> {
   const rate = VEHICLE_TURN_RATE[vehicleId ?? ''] ?? DESIGN_TURN_RATE;
-  return { kickAngle, kickDuration: Math.max(own.kickDuration, kickAngle / rate), maxTurnRate: rate };
+  return { kickAngle, kickDuration: Math.max(base.kickDuration, kickAngle / rate), maxTurnRate: rate };
 }
 
 type Apsides = Pick<OrbitalElements, 'periapsisAlt' | 'apoapsisAlt'>;
@@ -222,7 +222,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
       ...(boostThrottle ? { boostThrottle } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : {}),
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
-    return { ...own, ...designedPitchOver(own, kickAngle, id), ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
+    // the vehicle's own duration is its own kick's
+    return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id), ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
   };
   const steered = (base: MissionConfig, dynamics: DynamicsConfig, c: DesignChoice): MissionConfig => ({
     ...base, guidance: guidanceFor(c), guidanceResolved: true,

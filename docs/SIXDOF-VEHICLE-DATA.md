@@ -428,7 +428,8 @@ Soyuz-2.1a included:
 Per-vehicle six-DOF guidance: where the point-mass programme pitches over at an angle of attack a
 rigid airframe cannot hold near max-Q, the vehicle carries its own six-DOF overrides
 (`guidanceDefaultsSixDof` in `src/data/vehicles.ts`): Soyuz-2.1a's early, longer kick (the
-programme it was accepted with) and Atlas V's 8° kick in place of 6°.
+programme it was accepted with), the historical R-7s' likewise, and Falcon 9's 3.5° kick, fitted to
+webcast telemetry (VALIDATION.md, F5).
 
 ## The flexible vehicle (roadmap P05, 2026-09-23)
 

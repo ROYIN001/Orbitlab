@@ -1,21 +1,20 @@
 /**
- * Auto-tuning of the pitch-over kick angle by running the ascent headlessly
- * for a grid of candidates and keeping the one that reaches the parking orbit
- * with the largest remaining delta-v while respecting the max-Q limit.
+ * Auto-tuning of the pitch-over kick angle and the turn's rate limit by running
+ * the ascent headlessly for a grid of candidates and keeping the one that
+ * reaches the parking orbit with the largest remaining delta-v while respecting
+ * the max-Q limit.
  */
 import type { GuidanceParams, MissionConfig } from '../types';
 import { Simulation } from './simulation';
 import { orbitResiduals, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
-import { VehicleModel } from './vehicle';
 import { wrapPi } from './orbital';
 import { DEG } from './constants';
-import { missionVehicle } from '../data/vehicles';
-import { missionSatellite } from '../data/satellites';
+import { kickDurationFor } from './defaults';
 
 export interface TuneResult {
   /**
-   * The three swept parameters *as they were flown*. When the caller's
+   * The two swept parameters *as they were flown*. When the caller's
    * configuration is not `guidanceResolved`, the vehicle's own
    * `guidanceDefaults` may replace a candidate that still sits at the library
    * default, so these are the resolved values and not necessarily the ones the
@@ -24,7 +23,6 @@ export interface TuneResult {
    */
   kickAngle: number;
   maxTurnRate: number;
-  loftAltitude: number;
   /** every guidance parameter the measured flight used */
   guidance: GuidanceParams;
   success: boolean;
@@ -53,7 +51,7 @@ export interface AutotuneOutcome {
   results: TuneResult[];
 }
 
-export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = cfg.guidance.maxTurnRate, loftAltitude = cfg.guidance.loftAltitude, maxTime = 2400): TuneResult {
+export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = cfg.guidance.maxTurnRate, maxTime = 2400): TuneResult {
   // Build the configuration exactly the way the caller's own flight will be
   // built — in particular, keep `guidanceResolved` as the caller has it — so
   // that the tuner measures the trajectory that this candidate will actually
@@ -63,9 +61,10 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
   // cannot tell "the operator chose 2.5" from "nobody touched 2.5".
   // `TuneResult` reports the resolved values, so writing them back into the
   // caller's guidance reproduces the measured flight.
+  const kickDuration = kickDurationFor(cfg.guidance, kickAngle);
   const c: MissionConfig = {
     ...cfg,
-    guidance: { ...cfg.guidance, kickAngle, maxTurnRate, loftAltitude },
+    guidance: { ...cfg.guidance, kickAngle, kickDuration, maxTurnRate },
     failure: { ...cfg.failure },
   };
   const sim = new Simulation(c, { headless: true, equations: false });
@@ -130,7 +129,7 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
   else if (reached && minAltCL < 80e3) reason = 'dip';
   else if (reached && !insertionOk) reason = 'insertion';
   return {
-    kickAngle: flown.kickAngle, maxTurnRate: flown.maxTurnRate, loftAltitude: flown.loftAltitude, guidance: flown,
+    kickAngle: flown.kickAngle, maxTurnRate: flown.maxTurnRate, guidance: flown,
     success: reached && reason === 'ok', dvRemaining: dv, maxQ: s.maxQ.value,
     minAltitudeClosedLoop: minAltCL, tInsertion: parking ? parking.t : -1, reason,
     residual: planned.onTarget ? res.misses : [],
@@ -175,34 +174,22 @@ export function flyToTarget(
   };
 }
 
-export const DEFAULT_KICKS = [1.5, 2.5, 4, 6, 9, 12];
+export const DEFAULT_KICKS = [1.5, 2.5, 4, 6, 9, 12, 18, 26];
 export const DEFAULT_RATES = [0.3, 0.45, 0.6, 0.8];
-
-export const DEFAULT_LOFTS = [0, 80e3, 150e3, 250e3];
-
-/** Whether the vehicle hands off to an upper stage too weak to hold altitude (needs a loft search). */
-export function needsLoftSearch(cfg: MissionConfig): boolean {
-  const spec = missionVehicle(cfg);
-  const sat = missionSatellite(cfg);
-  const vm = new VehicleModel(spec, cfg.payloadMassOverride ?? sat.mass, cfg.boosterRecovery, sat, cfg.recoveryPlan);
-  const a = vm.nextStageAccel(false);
-  return a > 0 && a < 4.8;
-}
 
 export interface TuneProgress { phase: 'ascent' | 'mission'; completed: number; total: number }
 
-export function autotune(cfg: MissionConfig, candidates?: number[], rates?: number[], lofts?: number[], onProgress?: (progress: TuneProgress) => void): AutotuneOutcome {
+export function autotune(cfg: MissionConfig, candidates?: number[], rates?: number[], onProgress?: (progress: TuneProgress) => void): AutotuneOutcome {
   const results: TuneResult[] = [];
   const rigid = cfg.dynamics?.model === 'sixDof';
   // A small local search is explicit for the expensive coupled model. Every
   // candidate and final verification still flies the selected physics model.
-  candidates ??= rigid ? [...new Set([0.8, 1, 1.2].map(f => Math.max(0.1, Math.min(20, cfg.guidance.kickAngle * f))))] : DEFAULT_KICKS;
+  candidates ??= rigid ? [...new Set([0.8, 1, 1.2].map(f => Math.max(0.1, Math.min(45, cfg.guidance.kickAngle * f))))] : DEFAULT_KICKS;
   rates ??= rigid ? [cfg.guidance.maxTurnRate] : DEFAULT_RATES;
-  const loftList = lofts ?? (rigid ? [cfg.guidance.loftAltitude] : needsLoftSearch(cfg) ? DEFAULT_LOFTS : [0]);
-  const total = loftList.length * rates.length * candidates.length;
+  const total = rates.length * candidates.length;
   onProgress?.({ phase: 'ascent', completed: 0, total });
-  for (const loft of loftList) for (const rate of rates) for (const k of candidates) {
-    results.push(runAscent(cfg, k, rate, loft));
+  for (const rate of rates) for (const k of candidates) {
+    results.push(runAscent(cfg, k, rate));
     onProgress?.({ phase: 'ascent', completed: results.length, total });
   }
   const ok = results.filter((r) => r.success);
@@ -228,11 +215,9 @@ export function autotune(cfg: MissionConfig, candidates?: number[], rates?: numb
     // Nothing passed the ascent screen. The screen stands in for "worth flying
     // to the end", and when every candidate fails it only for inserting away
     // from the plan it has nothing left to say: a weak upper stage that arcs
-    // over its target and makes the orbit with the later burns — Vulcan's
-    // Centaur V under a heavy payload inserts at 137 x 1 200 km against a
-    // 250 x 500 km plan on every candidate — is exactly that case. Fly the best
-    // of them to the end, as the second pass above does for survivors, and let
-    // the mission decide.
+    // over its target and makes the orbit with the later burns is exactly that
+    // case. Fly the best of them to the end, as the second pass above does for
+    // survivors, and let the mission decide.
     const offPlan = results.filter((r) => r.reason === 'insertion')
       .sort((a, b) => b.dvRemaining - a.dvRemaining).slice(0, rigid ? 2 : 5);
     for (const [index, r] of offPlan.entries()) {
@@ -318,12 +303,10 @@ export interface InsertionProbe {
  * (`kickStageSink`), and for a stack that carries a kick stage those two
  * numbers decide the mission — but the first is built on a fleet-wide loss
  * allowance with a ±500 m/s spread and the second is CUBIC in it. Measured
- * across the fleet, that arithmetic calls Proton-M/Briz-M with the 7.15 t crew
- * ship beyond capability (correct: its losses run 240 m/s above the allowance)
- * and Angara-A5/Briz-M to a 600 km sun-synchronous orbit beyond capability too
- * (wrong: it inserts at 200 km and delivers 598 × 598 km, because its losses
- * run well below it). A verdict cannot ship a rule that is wrong about a
- * mission the project's own acceptance suite flies.
+ * across the fleet, that arithmetic calls Angara-A5/Briz-M to a 600 km
+ * sun-synchronous orbit beyond capability, and it inserts at 200 km and delivers
+ * 598 × 598 km, because its losses run well below the allowance. A verdict cannot
+ * ship a rule that is wrong about a mission the project's own acceptance suite flies.
  *
  * So the probe flies it. The flight is headless, deterministic, capped at
  * `INSERTION_PROBE_HORIZON`, stops the moment the answer is yes, and costs

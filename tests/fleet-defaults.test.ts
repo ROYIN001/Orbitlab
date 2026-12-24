@@ -43,8 +43,7 @@
  *      MOVED here out of `KNOWN_GUIDANCE_FAILURES` by the previous wave, which
  *      is what let that wave report "six defects closed" when it had closed
  *      four (review follow-up). All four went back below, and have since been
- *      fixed in the guidance: the Vulcan and Ariane 64 rows fly, and
- *      `pslvxl/iss/90` now runs its tanks dry and is filed here honestly.
+ *      fixed in the guidance: all of them fly.
  *
  *      Several genuine entries end in a break-up rather than an empty tank, and
  *      that is the classification working, not failing: an underpowered stack
@@ -65,10 +64,10 @@
  *      the table's own comment records the last four (five, once Kourou's
  *      sun-synchronous plane joined the matrix) and what closed them.
  *
- *   5. `DESIGNED_ASCENTS` — the vehicle's own pitch program misses the orbit on
- *      the vehicle data of plan S20-LV, and the ascent the app searches for
- *      before the launch reaches it. `the rows of the designed ascents` flies
- *      both, so the list cannot rot either way.
+ * `DESIGNED_ASCENTS` is not an exclusion: nine rows the vehicles' own guidance
+ * missed on the vehicle data of plan S20-LV, until the ascent plan of December
+ * 2026. They are accepted rows again, and are flown on the ascent the app
+ * searches for before the launch as well.
  *
  * See `docs/PHYSICS.md`, "Fleet acceptance and reference payloads", for the
  * numbers behind the classification.
@@ -104,9 +103,8 @@ import {
  * the orbit the ascent cuts off in is the final one, and the matrix's
  * 420-600 km circular presets flown with an INERT payload are not missions they
  * have. Flown with the payload class they really launch — a spacecraft with its
- * own propulsion — Soyuz-2.1a and Long March 2D complete. The two
- * historical lesson flights have separate outcomes. W-L records the
- * 5.3 miss explicitly, including its off-target verdict.
+ * own propulsion — Soyuz-2.1a and Long March 2D complete, and so do the two
+ * historical lesson flights.
  */
 interface DedicatedMission {
   name: string;
@@ -157,11 +155,10 @@ describe('fleet acceptance with default guidance', () => {
 
 describe('the rows of the designed ascents', () => {
   const byKey = new Map(allCases().map((c) => [caseKey(c), c]));
-  it.each(Object.entries(DESIGNED_ASCENTS))('%s: its own ascent reaches the orbit, the vehicle\'s pitch program still does not', (key, design) => {
+  it.each(Object.entries(DESIGNED_ASCENTS))('%s: the ascent designed for it reaches the orbit', (key, design) => {
     const c = byKey.get(key)!;
     const sim = flyCase(c, undefined, undefined, undefined, design);
     expect(acceptanceFailures(sim, c), sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ')).toEqual([]);
-    expect(acceptanceFailures(flyCase(c), c), `${key} flies on the vehicle's own guidance again: take it out of DESIGNED_ASCENTS`).not.toEqual([]);
   }, 60000);
 });
 
@@ -181,9 +178,8 @@ describe('excluded combinations', () => {
     // stops 11° short, beyond the 5° a dogleg turns here) — and (b) at least one
     // of its three `sso` rows survives the
     // capability and architecture tables. Electron keeps all three (its rows
-    // are graded against its own 200 kg sun-synchronous rating; the 90 % one
-    // on its designed ascent) and Angara-A5
-    // keeps one; Vega-C, H-IIA and H3 keep all three and Ariane 64 one. Long
+    // are graded against its own 200 kg sun-synchronous rating) and Angara-A5
+    // keeps one; Vega-C, H-IIA, H3 and Ariane 64 keep all three. Long
     // March 2D passes the range-safety half from Jiuquan and is absent only
     // because of (b): all three of its `sso` rows are excluded above,
     // architecturally — it has no restart, not too little delta-v.
@@ -194,9 +190,8 @@ describe('excluded combinations', () => {
     expect(SITE_GEOMETRY['longmarch2d/sso/25']).toBeUndefined();
   });
 
-  // Every excluded vehicle is still flown. The one historical disagreement
-  // is recorded as such and cannot replace a success on any other vehicle.
-  it('flies every excluded vehicle and reports the 5.3 historical miss', () => {
+  // Every excluded vehicle is still flown, and reaches the orbit of its own mission.
+  it('flies every excluded vehicle on the mission it has', () => {
     const flownVehicles = new Set(fleetCases().map((c) => c.vehicle));
     const fully = VEHICLES.map((v) => v.id).filter((id) => !flownVehicles.has(id));
     expect(fully.sort(), 'every vehicle here needs an entry in DEDICATED_MISSIONS')
@@ -209,15 +204,9 @@ describe('excluded combinations', () => {
         'evt.impact', 'evt.vehicleLost', 'evt.structuralFailure', 'evt.rangeSafety',
       ]) expect(keys, log).not.toContain(k);
       expect(sim.state.status, log).toBe('orbit');
-      if (id === 'sputnik8k71ps') {
-        expect(keys, log).not.toContain('evt.targetOrbit');
-        expect(keys.slice(-3), log).toEqual(['evt.noStagesLeft', 'evt.insufficientDv', 'evt.offTargetOrbit']);
-        expect(achievedElements(sim).apoapsisAlt / 1e3, log).toBeCloseTo(856.52, 1);
-      } else {
-        expect(keys, log).not.toContain('evt.offTargetOrbit');
-        expect(keys, log).not.toContain('evt.insufficientDv');
-        expect(keys, log).toContain('evt.targetOrbit');
-      }
+      expect(keys, log).not.toContain('evt.offTargetOrbit');
+      expect(keys, log).not.toContain('evt.insufficientDv');
+      expect(keys, log).toContain('evt.targetOrbit');
     }
   }, 120000);
 
@@ -439,23 +428,13 @@ function flySoyuzDefaultMission(): Simulation {
  * SECO at T+570 s and a coast to apoapsis, and then broke up at T+1238 s on the
  * max-Q placard at 46 kPa, 668 s later, with 3.6 km/s still in the Briz-M.
  *
- * MEASURED, and this is the whole reason the case is filed as a capability
- * limit rather than a guidance defect. The three Proton stages have to carry a
- * 22.17 t Briz-M as well as the payload, and at 7.15 t they cut off at
- * 210 × −1 733 km with 7 094 m/s, 690 m/s short of the 7 784 m/s a 200 km
- * circular orbit needs. The Briz-M has 3.6 km/s of ideal Δv and 19.6 kN of
- * thrust — 0.64 m/s² under 29.3 t — so closing 690 m/s takes it ~1 080 s, and
- * `kickStageSink` puts the drop over such a burn at ~250 km against the 60 km
- * the ascent can give it. `MissionPlan.ascentMargin` is −243 m/s, i.e. 393 m/s
- * below the margin the planner asks for, so the case satisfies the
- * `BEYOND_CAPABILITY` rule as written.
- *
- * A 48-point sweep of the tuning grid (kick 1.5-8°, turn rate 0.25-0.5 °/s,
- * pitch limit 20-35°, loft 0-150 km — 300 flights) is on the record: 24 of the
- * 300 reach the target, all of them at kick angles of 6-8° with turn rates the
- * fleet does not use, and none at or near the shipped programme. With the
- * DEFAULT guidance this combination does not fly, which is what this test
- * pins — together with the thing that had to change regardless: it now ends
+ * The three Proton stages carry a 22.17 t Briz-M as well as the payload and
+ * leave it hundreds of m/s short of orbit, and 19.6 kN takes minutes to close
+ * that while the stack falls (`kickStageSink`). On the law before the ascent plan
+ * (docs/PHYSICS.md §5.1) the third stage handed it over level, and 7.15 t was
+ * beyond the stack. The plan flies the Briz-M's own burn, so the third stage hands
+ * it a climbing arc: 7.15 t reaches the station's orbit, and so does 9 t. The
+ * limit is measured from both sides, and past it the flight must still end
  * honestly instead of being destroyed.
  */
 describe('Proton-M / Briz-M with the crew ship', () => {
@@ -466,44 +445,36 @@ describe('Proton-M / Briz-M with the crew ship', () => {
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: mass,
   });
 
-  /** The flight, and the state the ascent handed the Briz-M. */
-  function fly(mass: number): { sim: Simulation; seco: { t: number; alt: number; vh: number } } {
+  /** The flight, and the state the third stage left the Briz-M in. */
+  function fly(mass: number): { sim: Simulation; handed: { alt: number; vh: number; vz: number } } {
     const sim = new Simulation(protonCrew(mass), { headless: true });
-    const seco = { t: -1, alt: 0, vh: 0 };
-    let guard = 0;
+    let handed: { alt: number; vh: number; vz: number } | undefined, guard = 0;
     while (!sim.done && sim.state.t < 6 * 3600 && guard++ < 400000) {
       sim.step(sim.suggestedDt());
-      if (seco.t < 0 && sim.events.some((e) => e.key === 'evt.seco')) {
-        seco.t = sim.state.t;
-        seco.alt = sim.state.altitude;
-        seco.vh = Math.sqrt(Math.max(0, sim.state.speed ** 2 - sim.state.vz ** 2));
+      if (!handed && sim.events.filter((e) => e.key === 'evt.stageSep').length === 3) {
+        handed = { alt: sim.state.altitude, vz: sim.state.vz, vh: Math.sqrt(Math.max(0, sim.state.speed ** 2 - sim.state.vz ** 2)) };
       }
     }
-    return { sim, seco };
+    return { sim, handed: handed! };
   }
 
-  it('is beyond the stack at 7.15 t, and ends saying so instead of breaking up', () => {
-    const { sim, seco } = fly(7150);
+  it('is beyond the stack at 10 t, and ends saying so instead of breaking up', () => {
+    const { sim, handed } = fly(10000);
     const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
     const keys = sim.events.map((e) => e.key);
 
     // The measured reason it is excluded, read off the plan rather than quoted.
     expect(sim.plan.ascentMargin, log).toBeLessThan(ASCENT_MARGIN_REQUIRED);
     expect(sim.plan.weakFinalStage).toBe(true);
-    // ...and the term the delta-v budget alone cannot see: the Briz-M sinks
-    // further closing the shortfall than the ascent can give it.
     expect(sim.plan.ascentMakeUp, log).toBeGreaterThan(300);
-    // ...and the term the delta-v budget alone cannot see, measured off the
-    // flight rather than off the plan. The plan's own `ascentMakeUp` is built
-    // on the fleet-wide loss allowance and under-states this stack by ~300 m/s
-    // (Proton spends 1 991 m/s against an allowance of 1 750), which is exactly
-    // why the pre-flight verdict flies the insertion instead of computing it.
-    const rSeco = R_EARTH + seco.alt;
-    const shortfall = Math.sqrt(MU_EARTH / rSeco) - seco.vh;
-    const sink = kickStageSink(shortfall, Math.sqrt(MU_EARTH / rSeco), sim.plan.kickStageAccel, MU_EARTH / (rSeco * rSeco));
+    // ...and the term the delta-v budget alone cannot see, measured off the flight: the Briz-M sinks further closing
+    // the shortfall than the arc it was handed can give it, down to the insertion floor.
+    const r = R_EARTH + handed.alt, g = MU_EARTH / (r * r), shortfall = Math.sqrt(MU_EARTH / r) - handed.vh;
+    const sink = kickStageSink(shortfall, Math.sqrt(MU_EARTH / r), sim.plan.kickStageAccel, g);
+    expect(handed.vz, log).toBeGreaterThan(0);
     expect(shortfall, log).toBeGreaterThan(600);
     expect(sink, `sink ${Math.round(sink / 1e3)} km for ${Math.round(shortfall)} m/s at ${sim.plan.kickStageAccel.toFixed(2)} m/s² — ${log}`)
-      .toBeGreaterThan(sim.plan.insertionAltitude - ORBIT_INSERTION_FLOOR);
+      .toBeGreaterThan(handed.alt + handed.vz ** 2 / (2 * g) - ORBIT_INSERTION_FLOOR);
 
     // The outcome is honest: no break-up, no impact, and the flight says what
     // happened rather than stopping at a reported insertion.
@@ -522,24 +493,23 @@ describe('Proton-M / Briz-M with the crew ship', () => {
 
     // And the headless probe the pre-flight verdict uses agrees with the
     // flight, which is what makes the verdict red instead of amber.
-    expect(probeInsertion(protonCrew(7150)).reachesOrbit, log).toBe(false);
+    expect(probeInsertion(protonCrew(10000)).reachesOrbit, log).toBe(false);
   }, 60000);
 
   /**
-   * The payload either side of it, so the exclusion is a measured boundary and
-   * not a blanket statement about the vehicle. 5.75 t is the fleet matrix's own
+   * The payloads either side of the old limit. 5.75 t is the fleet matrix's own
    * `protonm/iss/25` row with a live spacecraft instead of the dispenser.
    */
-  it('still flies 5.75 t to the same orbit, and no longer through a 94 km perigee', () => {
-    const { sim } = fly(5750);
+  it.each([5750, 7150])('flies %i kg to the orbit, and not through a 94 km perigee', (mass) => {
+    const { sim } = fly(mass);
     const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
     expect(sim.events.map((e) => e.key), log).toContain('evt.targetOrbit');
     const el = achievedElements(sim);
     expect(el.periapsisAlt / 1e3, log).toBeGreaterThan(410);
     expect(el.apoapsisAlt / 1e3, log).toBeLessThan(430);
-    // The lofted hand-off to the Briz-M is what moved this: the insertion used
+    // The climbing hand-off to the Briz-M is what moved this: the insertion used
     // to bottom out at 93.9 km and be announced as a parking orbit there.
-    expect(probeInsertion(protonCrew(5750)).reachesOrbit, log).toBe(true);
+    expect(probeInsertion(protonCrew(mass)).reachesOrbit, log).toBe(true);
     const park = sim.events.find((e) => e.key === 'evt.parkingOrbit');
     if (park) expect(Number(park.params!.pe) * 1e3, log).toBeGreaterThanOrEqual(ORBIT_INSERTION_FLOOR - 5e3);
   }, 60000);

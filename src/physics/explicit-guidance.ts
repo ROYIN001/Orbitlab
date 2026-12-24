@@ -39,7 +39,7 @@
  */
 import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
-import { add, cross, dot, norm, normalize, rotateAxis, scale, sub, v3, type Vec3 } from './vec3';
+import { add, cross, dot, norm, normalize, rotateAxis, scale, slerpLimited, sub, v3, type Vec3 } from './vec3';
 import { elementsFromState } from './orbital';
 import { engineMassFlow, type VehicleModel } from './vehicle';
 
@@ -59,12 +59,8 @@ const EVENT_QUIET_S = 20;
 /** Out of the atmosphere: the dynamic pressure, Pa, and the altitude, m, under and over which the laws may take over from the first stage. */
 export const ENGAGE_Q_PA = 100;
 export const ENGAGE_ALTITUDE_M = 70e3;
-/** A PEG/IGM flight releases the ascent load relief (between 500 and 100 Pa) at this rate, rad/s — under the stack's own 5 °/s. */
-export const LOAD_RELIEF_RELEASE_RATE = 4 * Math.PI / 180;
-/** The largest steering the position constraint may add to the velocity's direction, rad. */
-const MAX_TURN = 0.8;
-/** The same on a designed ascent straight to a high target: one long burn climbs steeply first and turns over late. */
-export const DIRECT_MAX_TURN = 1.2;
+/** The largest steering the position constraint may add to the velocity's direction, rad: a long burn on weak stages climbs steeply first and turns over late. */
+const MAX_TURN = 1.2;
 
 // ------------------------------------------------------------------ the stages left
 /**
@@ -78,6 +74,8 @@ export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boo
   if (!act) return null;
   if (act.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) return null;
   let mass = vehicle.totalMass();
+  // strap-ons burnt out and not yet let go
+  for (const b of act.boosters) if (b.attached) mass -= (b.spec.dryMass + b.propellant) * b.spec.count;
   let fairing = vehicle.fairingAttached && vehicle.spec.fairing ? vehicle.spec.fairing.mass + vehicle.escapeTowerMass : 0;
   if (fairing > 0 && act.index > 0) { mass -= fairing; fairing = 0; }
   const out: BurnSegment[] = [];
@@ -90,7 +88,9 @@ export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boo
     else if (!st.ignited) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.ignitionDelay ?? 1 });
     const e = st.spec.engine, level = e.count * st.engineFraction * (st.index === vehicle.lastLauncherIndex && st.index > 0 ? opts.lastThrottle ?? 1 : 1);
     const flow = level * engineMassFlow(e), thrust = level * e.thrustVac;
-    const prop = vehicle.usablePropellant(st);
+    // a stage cut off by its clock (`cutoffAt`, which runs at the throttle) leaves the rest of its load in it
+    const commanded = st.spec.cutoffAt === undefined ? Infinity : Math.max(0, st.spec.cutoffAt - (st.ignited ? st.commandClock : 0)) * e.count * st.engineFraction * engineMassFlow(e);
+    const prop = Math.min(vehicle.usablePropellant(st), commanded);
     if (flow > 0 && prop > 0 && mass > prop) {
       const ve = thrust / flow, a0 = thrust / mass, tb = prop / flow;
       const cap = opts.maxAccel > 0 ? opts.maxAccel : Infinity;
@@ -106,7 +106,6 @@ export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boo
       }
     }
     mass -= prop + st.spec.dryMass + (st.propellant - prop);
-    for (const b of st.boosters) if (b.attached) mass -= (b.spec.dryMass + b.propellant) * b.spec.count;
     if (fairing > 0) { mass -= fairing; fairing = 0; }
   }
   return out;
@@ -192,7 +191,11 @@ const desiredVelocity = (target: InsertionTarget, rHat: Vec3, iy: Vec3): Vec3 =>
 const inPlane = (v: Vec3, iy: Vec3): Vec3 => normalize(sub(v, scale(iy, dot(v, iy))));
 
 // ------------------------------------------------------------------ one solution
-export interface LawInput { t: number; r: Vec3; v: Vec3; profile: readonly BurnSegment[]; target: InsertionTarget; iy: Vec3 }
+export interface LawInput {
+  t: number; r: Vec3; v: Vec3; profile: readonly BurnSegment[]; target: InsertionTarget; iy: Vec3;
+  /** where the nose is and the fastest it is swung, rad/s, which PEG's prediction flies; absent, the nose is on the law */
+  nose?: Vec3; swingRate?: number;
+}
 export interface LawSolution {
   ok: boolean;
   reason?: 'short' | 'diverged';
@@ -214,15 +217,21 @@ function tangentLaw(t0: number, lambda: Vec3, lambdaDot: Vec3, tLambda: number):
   return (t: number) => normalize(add(lambda, scale(lambdaDot, t - t0 - tLambda)));
 }
 
-/** λ̇ from the position still to gain across λ, bounded so the law never turns more than `maxTurn` away from λ. */
-function turnRate(rGo: Vec3, lambda: Vec3, I: ThrustIntegrals, tLambda: number, tGo: number, maxTurn = MAX_TURN): Vec3 {
+/** The nose on its way from `nose` to a law, swung no faster than `rate` rad/s; asked for at rising times. */
+function followed(steer: (t: number) => Vec3, nose: Vec3, rate: number): (t: number) => Vec3 {
+  let dir = nose, last = 0;
+  return (t) => { dir = slerpLimited(dir, steer(t), rate * Math.max(0, t - last)); last = t; return dir; };
+}
+
+/** λ̇ from the position still to gain across λ, bounded so the law never turns more than `MAX_TURN` away from λ. */
+function turnRate(rGo: Vec3, lambda: Vec3, I: ThrustIntegrals, tLambda: number, tGo: number): Vec3 {
   // Negative: thrust spent early moves the cut-off point further than thrust spent late.
   const denominator = I.Q - I.S * tLambda;
   if (!(Math.abs(denominator) > 1e-6)) return v3();
   let rate = scale(sub(rGo, scale(lambda, I.S)), 1 / denominator);
   rate = sub(rate, scale(lambda, dot(rate, lambda)));
   const reach = Math.max(tLambda, tGo - tLambda), size = norm(rate) * reach;
-  return size > maxTurn ? scale(rate, maxTurn / size) : rate;
+  return size > MAX_TURN ? scale(rate, MAX_TURN / size) : rate;
 }
 
 /**
@@ -265,73 +274,137 @@ export function predictCutoff(earth: FlightEarth, t0: number, r: Vec3, v: Vec3, 
   return { r: rr, v: vv, rThrust: rt };
 }
 
+/** Metres of cut-off position counted as one m/s in PEG's correction. */
+const POSITION_SCALE = 100;
+/** Seconds of t_go under which PEG gives up the height and the plane's distance: its turn rate stays, and it corrects the velocity alone (the Shuttle's released its position constraint 40 s before cut-off). */
+export const PEG_POSITION_RELEASE_S = 40;
+/** Seconds of t_go past that at which it takes them up again. */
+const PEG_POSITION_TAKE_UP_S = 5;
+/** The least step PEG's first sensitivities are measured on, m/s (and `POSITION_SCALE` m each). */
+const PEG_PROBE = 5;
+
 /**
- * Powered Explicit Guidance: a predictor–corrector on the velocity to be gained.
- * `vGo` and the gravity displacement carry from one cycle to the next.
+ * Powered Explicit Guidance: a predictor–corrector on the velocity to be gained and the position to be gained by turning.
+ *
+ * The five numbers it corrects are the velocity to be gained and the two displacements (up and across) the turn is asked
+ * for, κ = λ̇·(Q − S·t_λ); the five misses are the cut-off velocity, height and distance from the plane the prediction
+ * ends with. The first solution measures how each number moves each miss, and every prediction after it corrects that
+ * (Broyden's method). Correcting each number by its own miss alone, as the first version did, leaves out that a higher
+ * path is a slower one: with ten minutes to go, on a weak last stage, the corrections grew instead of dying out, and an
+ * Ariane 64 flew its core with the nose swinging 7° every 25 s.
  */
 export class Peg {
-  /** @param earth the flight's Earth, whose field the predictor flies (18.ข); @param maxTurn the bound on the law's turn, rad */
-  constructor(private readonly earth: FlightEarth, private readonly maxTurn = MAX_TURN) {}
-  private vGo?: Vec3;
-  private rGrav = v3();
-  /** The desired cut-off position's direction, from the last prediction. */
-  private rdHat?: Vec3;
+  /** @param earth the flight's Earth, whose field the predictor flies (18.ข) */
+  constructor(private readonly earth: FlightEarth) {}
+  /** v_go and κ/`POSITION_SCALE`, m/s; what is still to be gained when `last` was the time. */
+  private x?: number[];
+  /** How far each unknown (the row) moves each miss (the column), as measured. */
+  private moves?: number[][];
+  /** λ̇ as it was when the position was released. */
+  private released?: Vec3;
   private last?: { t: number; v: Vec3 };
   private solution?: LawSolution;
 
   solve(input: LawInput, iterations: number): LawSolution {
-    const { r, v, t, profile, target, iy } = input;
+    const { r, v, t, target, iy } = input;
     if (this.solution?.terminal && this.last) return this.solution;
-    if (!this.vGo) {
-      this.vGo = sub(desiredVelocity(target, inPlane(r, iy), iy), v);
-      this.rdHat = undefined;
-      this.rGrav = scale(this.earth.gravity(t, r), 0.5 * (norm(this.vGo) / Math.max(1, profile.find((s) => s.kind !== 'coast')?.a0 ?? 10)) ** 2);
+    if (!this.x) {
+      const vGo = sub(desiredVelocity(target, inPlane(r, iy), iy), v);
+      this.x = [vGo.x, vGo.y, vGo.z, 0, 0];
+      this.moves = undefined;
     } else if (this.last) {
       // What the engines gave since the last cycle: the velocity change less the gravity's.
       const dt = t - this.last.t;
       const gained = sub(sub(v, this.last.v), scale(add(this.earth.gravity(t, r), this.earth.gravity(this.last.t, sub(r, scale(v, dt)))), dt / 2));
-      this.vGo = sub(this.vGo, gained);
+      this.x = [this.x[0] - gained.x, this.x[1] - gained.y, this.x[2] - gained.z, this.x[3], this.x[4]];
     }
     this.last = { t, v };
-    let result: LawSolution | undefined;
-    for (let k = 0; k < iterations; k++) {
-      const vGo = this.vGo!, L = norm(vGo);
-      const time = timeToGain(profile, L);
-      if (time.short) { result = { ok: false, reason: 'short', tGo: time.t, vGo: L, iterations: k + 1, terminal: false, steer: () => normalize(vGo) }; break; }
-      const tGo = time.t, I = thrustIntegrals(profile, tGo), lambda = normalize(vGo), tLambda = I.J / I.L;
-      // The position still to gain by thrust; free along the downrange axis. The cut-off point is
-      // where the last prediction put it; at first, the central angle at the present speed ahead.
-      const here = inPlane(r, iy);
-      const rd = scale(this.rdHat ?? rotateAxis(here, iy, dot(v, normalize(cross(iy, here))) * tGo / norm(r)), target.radius);
-      let rGo = sub(rd, add(add(r, scale(v, tGo)), this.rGrav));
-      const iz = normalize(cross(rd, iy));
-      const along = dot(lambda, iz);
-      if (Math.abs(along) > 1e-3) {
-        const rGoXY = sub(rGo, scale(iz, dot(iz, rGo)));
-        rGo = add(rGoXY, scale(iz, (I.S - dot(lambda, rGoXY)) / along));
+    const flown = (x: readonly number[]): Trial => this.trial(input, x);
+    let now = flown(this.x), used = 1;
+    if (!this.moves && now.misses) this.moves = [0, 1, 2, 3, 4].map((k) => {
+      // the turn is probed inward: outward of its bound nothing moves
+      const d = k > 2 && now.x![k] > 0 ? -PEG_PROBE : PEG_PROBE, probe = flown(now.x!.map((c, i) => i === k ? c + d : c));
+      return probe.misses ? probe.misses.map((m, i) => (m - now.misses![i]) / d) : [0, 1, 2, 3, 4].map((i) => +(i === k));
+    });
+    const hold = this.released !== undefined, most = 0.3 * now.solution.vGo;
+    while (now.misses && used < iterations) {
+      const x0 = now.x!, miss0 = now.misses, far = Math.hypot(miss0[3], miss0[4]);
+      let step = corrected(this.moves!, miss0, 5);
+      // Released, the velocity alone is corrected. A turn past its bound is cut to it, and the velocity corrected for the turn that is flown.
+      const asked = Math.hypot(x0[3] + step[3], x0[4] + step[4]), within = Math.min(1, now.most! / asked);
+      const cut = hold || within < 1, turn = hold ? [0, 0] : [3, 4].map((i) => (x0[i] + step[i]) * within - x0[i]);
+      if (cut) step = [...corrected(this.moves!, miss0.map((m, j) => m + turn[0] * this.moves![3][j] + turn[1] * this.moves![4][j]), 3), ...turn];
+      if (now.solution.miss! < Math.max(0.2, 1e-3 * now.solution.vGo) && (far < 0.2 || cut && Math.hypot(...turn) < 1e-3 * now.most!)) break;
+      const size = Math.hypot(...step);
+      if (size > most) step = step.map((c) => c * most / size);
+      const next = flown(x0.map((c, i) => c + step[i]));
+      used++;
+      // Broyden: the sensitivities take up what this step did
+      if (next.misses && !hold) {
+        const dx = next.x!.map((c, i) => c - x0[i]), long = dx.reduce((sum, c) => sum + c * c, 0), J = this.moves!;
+        const off = next.misses.map((m, j) => m - miss0[j] - dx.reduce((sum, c, i) => sum + c * J[i][j], 0));
+        if (long > 1e-6) this.moves = J.map((row, i) => row.map((c, j) => c + dx[i] * off[j] / long));
       }
-      const lambdaDot = turnRate(rGo, lambda, I, tLambda, tGo, this.maxTurn);
-      const steer = tangentLaw(t, lambda, lambdaDot, tLambda);
-      const p = predictCutoff(this.earth, t, r, v, tGo, profile, (s) => steer(t + s));
-      this.rGrav = sub(sub(sub(p.r, r), scale(v, tGo)), p.rThrust);
-      const rdHat = inPlane(p.r, iy), vd = desiredVelocity(target, rdHat, iy), miss = sub(vd, p.v);
-      this.rdHat = rdHat;
-      this.vGo = add(vGo, miss);
-      const missSize = norm(miss);
-      if (![missSize, tGo, this.vGo.x, this.vGo.y, this.vGo.z].every(Number.isFinite)) {
-        this.vGo = undefined;
-        this.rdHat = undefined;
-        result = { ok: false, reason: 'diverged', tGo, vGo: L, iterations: k + 1, terminal: false, steer };
-        break;
-      }
-      result = { ok: true, tGo, vGo: L, rPredicted: p.r, vPredicted: p.v, miss: missSize, iterations: k + 1, terminal: tGo < PEG_TERMINAL_S, steer };
-      if (missSize < Math.max(0.2, 1e-3 * L)) break;
+      now = next;
     }
+    this.x = now.x ?? this.x;
+    let result: LawSolution = { ...now.solution, iterations: used };
     // A solution still far from its own prediction after its iterations has not converged.
-    if (result?.ok && (result.miss ?? 0) > Math.max(50, 0.1 * result.vGo)) result = { ...result, ok: false, reason: 'diverged' };
+    if (result.ok && (result.miss ?? 0) > Math.max(50, 0.1 * result.vGo)) result = { ...result, ok: false, reason: 'diverged' };
+    if (result.reason === 'diverged') { this.moves = undefined; if (!Number.isFinite(result.miss ?? NaN)) this.x = undefined; }
+    if (result.ok && result.tGo < PEG_POSITION_RELEASE_S) this.released ??= now.lambdaDot;
+    // more to go again (an engine lost, a nose that could not follow): the height and the plane are taken up again
+    else if (this.released && result.tGo > PEG_POSITION_RELEASE_S + PEG_POSITION_TAKE_UP_S) this.released = this.moves = undefined;
     this.solution = result;
-    return result!;
+    return result;
   }
+
+  /** The flight the unknowns `x` stand for, and what it misses by. */
+  private trial({ r, v, t, profile, target, iy, nose, swingRate }: LawInput, x: readonly number[]): Trial {
+    const vGo = v3(x[0], x[1], x[2]), L = norm(vGo), lambda = normalize(vGo), time = timeToGain(profile, L);
+    if (time.short) return { solution: { ok: false, reason: 'short', tGo: time.t, vGo: L, iterations: 1, terminal: false, steer: () => lambda } };
+    const tGo = time.t, I = thrustIntegrals(profile, tGo), tLambda = I.J / I.L;
+    // across λ, upward in the plane, and out of it
+    const upward = normalize(cross(lambda, iy)), across = cross(upward, lambda);
+    // Negative: thrust spent early moves the cut-off point further than thrust spent late.
+    const D = I.Q - I.S * tLambda;
+    const side = dot(upward, r) >= 0 ? 1 : -1;
+    let lambdaDot = this.released ? sub(this.released, scale(lambda, dot(this.released, lambda)))
+      : Math.abs(D) > 1e-6 ? scale(add(scale(upward, side * x[3]), scale(across, side * x[4])), POSITION_SCALE / D) : v3();
+    const reach = Math.max(tLambda, tGo - tLambda), turn = norm(lambdaDot) * reach;
+    if (turn > MAX_TURN) lambdaDot = scale(lambdaDot, MAX_TURN / turn);
+    const steer = tangentLaw(t, lambda, lambdaDot, tLambda);
+    const law = (s: number): Vec3 => steer(t + s);
+    const p = predictCutoff(this.earth, t, r, v, tGo, profile, nose && swingRate ? followed(law, nose, swingRate) : law);
+    const rdHat = inPlane(p.r, iy), miss = sub(p.v, desiredVelocity(target, rdHat, iy)), missSize = norm(miss);
+    const solution: LawSolution = { ok: true, tGo, vGo: L, rPredicted: p.r, vPredicted: p.v, miss: missSize, iterations: 1, terminal: tGo < PEG_TERMINAL_S, steer };
+    if (![missSize, tGo, p.r.x, p.r.y, p.r.z].every(Number.isFinite)) return { solution: { ...solution, ok: false, reason: 'diverged', terminal: false } };
+    const asked = (along: Vec3): number => side * dot(lambdaDot, along) * D / POSITION_SCALE;
+    return { solution, lambdaDot, x: [x[0], x[1], x[2], asked(upward), asked(across)], most: MAX_TURN * Math.abs(D) / (POSITION_SCALE * reach), misses: [miss.x, miss.y, miss.z, (dot(p.r, rdHat) - target.radius) / POSITION_SCALE, dot(p.r, iy) / POSITION_SCALE] };
+  }
+}
+/** `x` is what was flown, its turn cut to the bound, which is `most` in κ's units. */
+interface Trial { solution: LawSolution; lambdaDot?: Vec3; misses?: number[]; x?: number[]; most?: number }
+
+/** The step of the first `n` unknowns that takes the first `n` misses to nothing. */
+function corrected(moves: readonly (readonly number[])[], misses: readonly number[], n: number): number[] {
+  const M = inverted(moves.slice(0, n).map((row) => row.slice(0, n)));
+  return M.map((row) => -row.reduce((sum, c, j) => sum + c * misses[j], 0));
+}
+
+/** The inverse of the 5 × 5 matrix whose columns are `J`, by elimination; the identity when it has none. */
+function inverted(J: readonly (readonly number[])[]): number[][] {
+  const n = J.length, A = Array.from({ length: n }, (_, i) => [...J.map((col) => col[i]), ...J.map((_c, j) => +(i === j))]);
+  for (let k = 0; k < n; k++) {
+    let p = k;
+    for (let i = k + 1; i < n; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+    if (!(Math.abs(A[p][k]) > 1e-9)) return J.map((_c, i) => J.map((_d, j) => +(i === j)));
+    [A[k], A[p]] = [A[p], A[k]];
+    const d = A[k][k];
+    A[k] = A[k].map((c) => c / d);
+    for (let i = 0; i < n; i++) if (i !== k) { const f = A[i][k]; A[i] = A[i].map((c, j) => c - f * A[k][j]); }
+  }
+  return A.map((row) => row.slice(n));
 }
 
 /**
@@ -413,8 +486,6 @@ export interface ExplicitGuidanceOptions {
   law: ExplicitLaw; cycleS: number;
   /** the flight's Earth: PEG's predictor flies its field at the flight's own time (plan S20-WL, group (c), 18.ข) */
   earth: FlightEarth;
-  /** the bound on PEG's turn, rad, when not its own */
-  maxTurn?: number;
 }
 export interface ExplicitEvent { key: string; params: Record<string, string | number> }
 
@@ -439,7 +510,7 @@ export class ExplicitGuidance {
   record?: ExplicitGuidanceRecord;
 
   constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {
-    this.peg = new Peg(options.earth, options.maxTurn);
+    this.peg = new Peg(options.earth);
   }
 
   get engaged(): boolean { return this.status === 'engaged' || this.status === 'terminal'; }
@@ -449,7 +520,7 @@ export class ExplicitGuidance {
    * The explicit direction this step, or undefined for the standard law's. `ready` says whether
    * it may take over (the first stage out of the atmosphere, or a later stage lit).
    */
-  update(input: { t: number; r: Vec3; v: Vec3; ready: boolean; profile: () => BurnSegment[] | null; iy: Vec3; standardDir: Vec3; plumb?: Vec3 }): Vec3 | undefined {
+  update(input: { t: number; r: Vec3; v: Vec3; ready: boolean; profile: () => BurnSegment[] | null; iy: Vec3; standardDir: Vec3; plumb?: Vec3; nose?: Vec3; swingRate?: number }): Vec3 | undefined {
     // The readouts' vertical (the pitches recorded below): the plumb line when given (plan S20-WL, group (e), 2.ก: "the
     // pitch readout on the same vertical"), else the radius. PEG and IGM themselves fly the radius and never read it.
     const up = input.plumb ?? normalize(input.r), standardPitch = Math.asin(Math.max(-1, Math.min(1, dot(input.standardDir, up)))) * 180 / Math.PI;
@@ -462,7 +533,7 @@ export class ExplicitGuidance {
       const profile = input.profile();
       if (profile) {
         this.stages = new Set(profile.filter((s) => s.kind !== 'coast').map((s, i) => s.stage ?? i)).size;
-        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: input.iy };
+        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: input.iy, nose: input.nose, swingRate: input.swingRate };
         const first = this.status === 'standby';
         // The last solution's law, blended into the new one over the cycle: a fresh solution never
         // steps the command (at a cycle's rate, steps of a few hundredths of a degree kept the

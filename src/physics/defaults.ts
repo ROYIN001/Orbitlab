@@ -85,3 +85,14 @@ export function guidanceForVehicle(spec: VehicleSpec, base: GuidanceParams = DEF
   const rigid = model === 'sixDof' ? spec.guidanceDefaultsSixDof ?? {} : {};
   return { ...base, ...(spec.guidanceDefaults ?? {}), ...rigid };
 }
+
+/** How long a kick of another angle takes on `own`: its own duration, or a second a degree, whichever is longer. A duration that is its own wide kick's goes with that kick. */
+export function kickDurationFor(own: Pick<GuidanceParams, 'kickAngle' | 'kickDuration'>, kickAngle: number): number {
+  return Math.max(own.kickDuration === own.kickAngle ? DEFAULT_GUIDANCE.kickDuration : own.kickDuration, kickAngle);
+}
+
+/** An operator's own values on a vehicle's guidance: a kick set without its duration takes the one it needs. */
+export function withOverrides(own: GuidanceParams, overrides: Partial<GuidanceParams>): GuidanceParams {
+  const { kickAngle, kickDuration } = overrides;
+  return { ...own, ...(kickAngle !== undefined && kickDuration === undefined && { kickDuration: kickDurationFor(own, kickAngle) }), ...overrides };
+}

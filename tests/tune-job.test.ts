@@ -41,7 +41,7 @@ function outcome(): AutotuneOutcome {
   const guidance = { ...DEFAULT_GUIDANCE, kickAngle: 6, maxTurnRate: 0.6 };
   const best = {
     kickAngle: guidance.kickAngle, maxTurnRate: guidance.maxTurnRate,
-    loftAltitude: guidance.loftAltitude, guidance,
+    guidance,
     success: true, dvRemaining: 2200, maxQ: 29000,
     minAltitudeClosedLoop: 130e3, tInsertion: 480, reason: 'ok',
     residual: [], missionOnTarget: true, missionMisses: [],

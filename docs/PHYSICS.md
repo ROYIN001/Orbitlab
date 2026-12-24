@@ -360,12 +360,11 @@ What it shows on Falcon 9 to LEO in the crosswind scenario:
 - From T+89 s guidance pitches the command away from the airflow (0.7° to 11° in four seconds)
   faster than the stack follows: the pitch error grows to 4.6° with the pitch rate held by its
   stopping distance, and the air's pitching moment reaches 2.4 MN·m at T+96 s.
-- At T+133.5 s the dynamic pressure falls through 500 Pa and the load relief, which had been
-  holding the command nearer the air than guidance asked, switches off in one step: the
-  attitude error jumps by about 15° and the stack swings back at its 5°/s rate limit until
-  T+137.2 s. (Measured with Falcon 9's published first-stage masses and its fitted six-DOF
-  pitch programme, VALIDATION.md F5. Before the pitch programme it was T+130.5 s; before the
-  masses, T+127.3 s with 39° asked and 15° allowed and an error jumping from 0.4° to 24°.)
+- At T+133.5 s the dynamic pressure falls through 500 Pa and the load relief, which had been holding the command nearer
+  the air than guidance asked, switched off in one step: the attitude error jumped by about 15° and the stack swung back
+  at its 5°/s rate limit until T+137.2 s. (T+130.5 s before its fitted pitch programme, VALIDATION.md F5; before the
+  published first-stage masses, T+127.3 s and 24°.) Since the ascent plan (§5.1) the command is let go at 1 °/s, and the
+  gravity turn arrives there within 1° of what guidance asks.
 - After staging the upper stage's roll authority is so small (an ε limit of 0.02°/s²) that its
   roll rate is held by the stopping distance.
 
@@ -827,7 +826,7 @@ reached, so an elliptical insertion may be cut when its apoapsis arrives and its
 safe, before the law's own t_go runs out; the burns that follow set the rest.
 
 **The stages left** (`burnProfile`): walking the stages the ascent flies (the weak final stage
-left out, as the standard law leaves it), each at vacuum thrust from its mass at ignition —
+left out, where the plan of §5.1 counts it), each at vacuum thrust from its mass at ignition —
 a(t) = a₀/(1 − t/τ), τ = v_e/a₀ — capped at the vehicle's acceleration ceiling (a constant
 acceleration while throttled), with the staging gaps as coasts. Its thrust integrals, from
 t = 0 to T, stage by stage:
@@ -843,19 +842,26 @@ the profile takes to give L = |v_go|; if all of it cannot, the law hands back.
 i_F(t) = unit(λ + λ̇·(t − t_λ)) with t_λ = J/L, which leaves the velocity gained along λ and
 moves the cut-off point by λS + λ̇(Q − S·t_λ); the turn rate
 λ̇ = (r_go − λS)/(Q − S·t_λ), with r_go the position still to gain across λ, is what the
-terminal altitude and plane need (bounded so it never turns the thrust more than 0.8 rad off λ;
+terminal altitude and plane need (bounded so it never turns the thrust more than 1.2 rad off λ, 0.8 until
+December 2026: a long burn on a weak last stage climbs steeply first and turns over late;
 Q − S·t_λ is negative — thrust spent early moves the cut-off further than thrust spent late).
 
 - **PEG** (the Space Shuttle's Powered Explicit Guidance, in the predictor–corrector form of
-  its Unified Powered Flight Guidance; Jaggers, AIAA 77-1051, 1977) carries the velocity to be
-  gained v_go from cycle to cycle, less what the engines gave meanwhile. Each cycle: t_go and the
-  integrals from |v_go|; λ = unit(v_go); r_go = r_d − (r + v·t_go + r_grav) with its downrange
-  component left free (set so λ·r_go = S); λ̇; then the flight to cut-off is **integrated** — J2
-  gravity and the thrust on the law, RK4 in steps of at most 2 s broken at the staging edges —
-  giving the predicted r_p, v_p and the gravity displacement r_grav for the next cycle; the
-  desired state is re-aimed at r_p (r_d = r_T·unit(r_p in the plane), v_d from r_d), and the
-  miss corrects v_go: v_go += v_d − v_p. On engaging it iterates up to twelve times, then three
-  per cycle; with under 8 s to go it flies its last solution.
+  its Unified Powered Flight Guidance; Jaggers, AIAA 77-1051, 1977) carries two things from cycle to
+  cycle: the velocity to be gained v_go, less what the engines gave meanwhile, and the displacement κ, up
+  and across λ, that the turn is asked for. λ = unit(v_go), t_go and the integrals follow from |v_go|, and
+  λ̇ = κ/(Q − S·t_λ). The flight to cut-off is then **integrated** — J2 gravity and the thrust on the law,
+  RK4 in steps of at most 2 s broken at the staging edges — and the predicted cut-off is held against the
+  desired one, re-aimed at the point the prediction reaches (r_d = r_T·unit(r_p in the plane), v_d from
+  r_d). The prediction flies the nose from where it is, swung to the law at the 1°/s the command may turn. That gives five misses: the velocity, the height and the distance from the plane. The five numbers are corrected together. The first
+  solution measures how each moves each miss, and every prediction after it corrects those sensitivities (Broyden's method). On engaging it iterates up to
+  twelve times, then three per cycle. With under 40 s to go (`PEG_POSITION_RELEASE_S`) the turn rate stays as it is and only the
+  velocity is corrected, as the Shuttle released its position constraint; with under 8 s it flies its last
+  solution.
+
+  Until December 2026 each number was corrected by its own miss alone (v_go += v_d − v_p). That leaves out that a
+  higher path is a slower one. With ten minutes to go on a weak last stage the corrections grew instead of dying
+  out, and an Ariane 64 flew its core with the nose swinging 7° every 25 s.
 - **IGM** (the Saturn V's Iterative Guidance Mode; Chandler & Smith, J. Spacecraft 4, 1967)
   solves in closed form in the terminal frame at the predicted cut-off point: the central angle
   to go from the mean horizontal speed and radius, gravity as the mean of its value now and at
@@ -870,11 +876,12 @@ where a lag would be flown uncorrected): steps of a few hundredths of a degree a
 kept the attitude thrusters of a Falcon 9 upper stage firing through the whole burn, and a Falcon
 Heavy's spent half its gas on the ripple the blend left and could not point its last trim burn.
 
-**The load relief, released** (the owner's choice for G01): in six-DOF flights with PEG or IGM,
-once the dynamic pressure falls under 500 Pa the command is released from where the load relief
-held it at 4 °/s (under the stack's own 5 °/s) and, below 100 Pa, at the vacuum ascent's
-1 °/s. The standard flight releases it all at once at 500 Pa: on Falcon 9 the attitude error
-jumps by about 15° (24° before its six-DOF pitch programme was fitted to flight data; §2d, G03). A release at 1 °/s everywhere was tried and cost 93 m/s.
+**The load relief, released**: as a rigid body the stack may not pass 15° of angle of attack above 500 Pa, and under
+it the command starts from where the load relief held it and swings at most 1 °/s, whichever law steers (§5.1). Until
+the ascent plan the standard flight released it all at once, and Falcon 9's attitude error jumped by about 15° (24°
+before its six-DOF pitch programme was fitted to flight data; §2d, G03); a flight with PEG or IGM released it at 4 °/s
+(the owner's choice for G01), because 1 °/s from so far off cost 93 m/s. The plan leaves little to release: under 1°
+on Falcon 9.
 
 **September 2026 measurements (G01).** The following results predate W-L.
 The Falcon Heavy IGM flight now misses its target in the first group.
@@ -1428,8 +1435,9 @@ the budget was simply missing. A test now asserts the budget closes to within 1 
 delivered thrust Δv; the residual is quadrature error (left-rectangle sums against an RK4
 trajectory) plus the short unpowered gaps inside the ascent window.
 
-Measured across the fleet, ascent losses are 1 700–2 000 m/s: gravity 1 000–1 200, steering
-450–700, drag 100–200.
+Measured across the fleet (the nineteen 50 %-payload LEO flights that reach orbit, point mass, at insertion),
+ascent losses are 1 340–2 200 m/s with a median of 1 590: gravity 770–1 100, steering 450–1 070, drag 10–160.
+Before the ascent plan (§5.1) the median was 2 050.
 
 ## 5. Ascent guidance
 
@@ -1445,100 +1453,78 @@ Measured across the fleet, ascent losses are 1 700–2 000 m/s: gravity 1 000–
    velocity vector costs angle of attack, which is charged against the q·α budget below.
 4. **Closed-loop steering**, blended in as the dynamic pressure falls below ~12 kPa and fully
    in charge below ~4 kPa. The horizontal direction is steered toward the plane of the target
-   inclination through the current position (yaw feedback nulls the out-of-plane velocity).
-   The vertical channel is the linear-tangent law: with time-to-go T (the burn time of the
-   remaining stages for the missing horizontal speed, from the rocket equation), a vertical
-   acceleration profile a_z(t) = A + B t reaches the insertion altitude h_T with vertical
-   speed v_zT at T,
+   inclination through the current position (yaw feedback nulls the out-of-plane velocity, on the
+   speed the burn ahead gives over the time to go). The pitch is the ascent plan's (§5.1).
 
-   ```
-   B = 12 (h + ½ T (v_z + v_zT) − h_T) / T³,   A = (v_zT − v_z)/T − ½ B T
-   ```
+### 5.1 The ascent plan
 
-   and the pitch angle satisfies a_T sin θ = A + g_eff, where g_eff = μ/r² − v_h²/r is
-   gravity reduced by the centrifugal term. The command is re-planned every step.
+`src/physics/ascent-plan.ts`. The closed loop flies a plan of the **whole burn still ahead**: every
+stage left, with its own thrust, mass flow, strap-on burn-outs, throttle, acceleration limit and staging
+gaps (`burnAhead`). Through all of them the nose turns at one rate in inertial space. Its pitch above
+the horizon of the moment the plan was made is
 
-### 5.1 Why the textbook law needs guard rails
+```
+ψ(τ) = ψ₀ + (ψ₁ − ψ₀)·τ/T
+```
 
-The unconstrained two-point solution is unstable in exactly the cases a launch simulator
-runs into all the time, and each of the following limits fixes one observed failure.
+near enough the linear tangent law PEG flies (§2j), and the horizon turns away under it as the stack goes
+downrange. The two ends ψ₀ and ψ₁ are the ones that bring the stack to the insertion orbit's perigee
+height and climb rate when its horizontal speed reaches the insertion speed. `planAscent` finds them by
+flying the line ahead (`flyPlan`: the plane, a round Earth, steps of 6 s at most) and correcting them
+(damped Gauss–Newton on the height missed over 5 km and the climb rate missed over 20 m/s). The plan is
+made anew every second of flight, from the one before it, and taken up over that second. It starts from where
+the nose is and swings it to the line at the 1°/s the command may turn, so a stack that has to come round knows what
+the way there costs.
 
-- **Bounded altitude correction.** A is written as two terms, the terminal vertical-speed
-  nulling (v_zT − v_z)/T and the altitude correction −½ B T. The second term goes to
-  ±∞ when the altitude error cannot be flown out in the time available; unbounded, it makes
-  the vehicle climb at the pitch limit for minutes, then demand an impossible dive. It is
-  clamped to ±max(1.5 m/s², 0.6 a_T).
+A line belongs to no stage, so a staging does not move the nose. That is the point of it. The law it
+replaced in December 2026 planned a vertical acceleration for the stage that was burning, as if it would
+last to the orbit. A first stage near its cut-off pulls about four times what the next one starts with,
+so the same climb asked for a nose near level before the stages part and at the pitch limit after them.
+Over the fleet matrix (180 flights, each vehicle's own guidance, point mass) the nose fell by more than
+7° around a separation, and rose again, on 162 flights, by 20° at the median and 40° at most; with the
+plan on none, by 0.2° at the median and 5° at most.
+
+What stands around it:
+
+- **Several answers.** The same height and climb rate can be met by a level arc, by one that passes over
+  the height and falls back to it, and on a stack that ends on a kick stage by two more. From the wrong
+  side of them the corrections only stray. The first plan is therefore corrected from nine lines that run
+  from limit to limit, and the one that arrives on the least propellant is kept; a plan that has gone
+  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most.
+- **Near the cut-off** no turn can mend a height. A correction is held to the plan before it (3° at the
+  weight of one unit of miss), so the nose keeps its line instead of chasing the last hundred metres.
+- **Pitch limits** (`pitchMin`, `pitchMax`) are inside the plan: it is flown within them from the start, so
+  it counts on no pitch it will not be given.
 - **q·α placard.** Whatever the guidance asks for, the commanded direction is limited to an
   angle of attack of q·α ≤ 2100 Pa·rad from the air-relative velocity (≈3° at 40 kPa, 12° at
   10 kPa, unrestricted below ~150 Pa). Guidance therefore has almost no authority in dense
   air: the shape of the first-stage trajectory is set by the kick angle and the pitch program,
   as it is on a real vehicle, and cannot be rescued with a large angle of attack.
-- **Thrust-limited pitch cap.** Pointing the thrust θ off the velocity vector costs
-  (1 − cos θ) of the horizontal acceleration. When the stage cannot hold altitude at any
-  attitude (g_eff > a_T — every hydrogen upper stage with a heavy payload) that steering loss
-  buys nothing, because what ends the deficit is horizontal speed, not vertical thrust. The
-  law therefore caps θ at the value that leaves the vehicle highest at the moment the
-  horizontal speed reaches the insertion speed,
-  `h_end(θ) = h + v_z t_go + ½ (a_T sin θ − g_eff) t_go²` with `t_go = (v_ins − v_h)/(a_T cos θ)`,
-  evaluated over eleven candidate pitches. For a stage with margin the optimum is the pitch
-  limit itself and the cap never binds. Removing this cap costs a heavy Falcon 9 about
-  400 m/s of steering loss, which is the difference between reaching orbit and not. g_eff in
-  that expression is the mean over the burn, not its present value: the centrifugal term grows
-  as the horizontal speed climbs to orbital speed, and a frozen g_eff overstated the sink of a
-  stage lighting at 4–5 km/s by about a factor of two (see "Guidance defects", §6b).
-- **Apoapsis ceiling.** Once the osculating apoapsis is at or above the insertion apoapsis
-  there is nothing to gain from climbing, so the pitch ceiling is squeezed from pitchMax down
-  to pitchMin over an "excess apoapsis" band. This is what stops the runaway that used to
-  leave Falcon 9 in a 198 × 21 500 km "parking orbit". It engages **as soon as the vehicle is
-  out of the atmosphere** (above ~110 km), not only within a band of the insertion altitude: a
-  stage climbing from a 200 km staging altitude to a higher circular target spends minutes
-  between the two, and with the old altitude gate nothing limited the apoapsis over that whole
-  stretch — aimed straight at 500 × 500 km, Soyuz-2.1a ran its apoapsis out to 2 474 km while
-  the periapsis chased it. It does not apply while the vehicle is descending more than 500 m/s
-  short of the insertion speed (a lofted weak stage past its apex, whose apoapsis is behind it),
-  nor while the stage is flying a lofted hand-off, which climbs past the insertion apoapsis on
-  purpose.
+- **Command rate.** Once the closed loop has a share in the command, the nose is swung no faster than
+  1°/s, whichever of the laws steers: the plan, or PEG or IGM taking over from it (§2j).
 - **Load relief.** Whatever the steering law asks for, the throttle is backed off once the
   dynamic pressure passes 95 % of the vehicle's structural placard (§3). This is the protection
   every real launcher has, and it only acts on a trajectory already heading for the placard.
-- **Staging ceiling.** While a launcher stage is still to come, the current stage aims no
-  higher than 200 km: its job is to leave the atmosphere and build speed, not to reach the
-  final altitude.
-- **Lofted hand-off.** When the next stage cannot hold altitude at hand-off speed
-  (a_next < 0.8 g_eff at the predicted cut-off state, i.e. Centaur- and Vinci-class stages)
-  the booster has to hand over *climbing*, so that the ballistic arc keeps the stack high
-  while the weak stage builds horizontal speed. The `loft` parameter is that apex, converted
-  into the vertical speed the booster must still have at its own cut-off,
-  v_zT = √(2 g_eff Δh).
+- **Weak stages.** A Centaur, a Vinci or a kick stage that cannot hold its height has to be handed a
+  climbing arc. The plan flies that stage's own burn, so the arc is part of the line. The parameters the old law
+  needed for it, `loftAltitude` and `maxTimeToGo`, are still read from mission files and change nothing.
 
-  **The hand-over to a kick stage counts, and used not to.** `nextStageAccel` excludes a weak
-  final stage — the ascent is planned over the stages that actually fly it — and that
-  exclusion reached this test as well, so the last *strong* stage of a stack that carries a
-  Briz-M or a Fregat believed it was the final stage, aimed at a level cut-off at the
-  insertion altitude, and handed 0.065–0.09 g a trajectory with nowhere to go but down. It is
-  the weakest hand-over in the fleet and it was the only one that could not be lofted. The
-  amount of apex it asks for is not the vehicle's whole figure but only what the kick stage
-  cannot avoid losing — `kickStageSink` below, minus the band the ascent already gives it
-  between the insertion altitude and the insertion floor, capped at the vehicle's figure.
-  Flying the whole figure at every kick-stage hand-over was tried and measured: Proton-M needs
-  all of it (the cap binds), and it costs Angara-A5 to a 600 km sun-synchronous orbit 626 s of
-  insertion clock for a hand-over that only needs about a third of it.
+**How far a kick stage sinks** is what the mission plan says of such a stack before it flies (`kickStageSink`,
+`MissionPlan.insertionSink`). While the stack is short of the
+local circular speed by Δv the centrifugal term no longer balances gravity, so it falls at
+g_eff = g[1 − (1 − Δv/v_c)²] ≈ 2gΔv/v_c. A kick stage closing the shortfall at a constant
+acceleration a takes T = Δv/a, and the drop over the burn is
 
-  **How far a kick stage sinks.** While the stack is short of the local circular speed by Δv
-  the centrifugal term no longer balances gravity, so it falls at
-  g_eff = g[1 − (1 − Δv/v_c)²] ≈ 2gΔv/v_c. A kick stage closing the shortfall at a constant
-  acceleration a takes T = Δv/a, and the drop over the burn is
+```
+∫₀ᵀ (T − t) g_eff(t) dt = 2 g Δv³ / (3 v_c a²)
+```
 
-  ```
-  ∫₀ᵀ (T − t) g_eff(t) dt = 2 g Δv³ / (3 v_c a²)
-  ```
-
-  cubic in the shortfall and inverse square in the thrust: a stack twice as short sinks eight
-  times as far. The closed form is open loop — it assumes the stage thrusts horizontally
-  throughout — and a flown insertion pitches up as it sinks (the velocity-to-be-gained command
-  reaches 68° by the end of a Briz-M insertion), which cancels about half of it. The measured
-  correction is 236 km open loop against 104 km flown, and `SINK_FLOWN_FRACTION` is that
-  measurement.
+cubic in the shortfall and inverse square in the thrust: a stack twice as short sinks eight
+times as far. The closed form is open loop — it assumes the stage thrusts horizontally
+throughout — and a flown insertion pitches up as it sinks (the velocity-to-be-gained command
+reaches 68° by the end of a Briz-M insertion), which cancels about half of it. The measured
+correction is 236 km open loop against 104 km flown, and `SINK_FLOWN_FRACTION` is that
+measurement.
 
 ### 5.2 Per-vehicle defaults
 
@@ -1561,58 +1547,69 @@ know. Two consequences worth knowing about:
   through unresolved used to make the tuner measure, say, a 2.5° kick that the flown mission
   then replaced with the vehicle's own 1.5°.
 
-| vehicle | kick ° | pitch rate °/s | pitch max ° | loft km |
+| vehicle | kick ° | taking s | pitch rate °/s | pitch max ° |
 | --- | --- | --- | --- | --- |
-| Soyuz-2.1a | stored programme (3.0 if edited) | — (0.30) | 35 | 0 |
-| Soyuz-2.1b / Fregat | stored programme (1.5 if edited) | — (0.30) | 35 | 0 |
-| Proton-M | 6.0 | 0.30 | 25 | 150 |
-| Angara-A5 | 4.0 | 0.30 | 25 | 150 |
-| Falcon 9 | 1.5 | 0.30 | 35 | 0 |
-| Falcon Heavy | 1.5 | 0.30 | 25 | 150 |
-| Atlas V 551 | 6.0 | 0.30 | 25 | 150 |
-| Vulcan Centaur | 3.0 | 0.30 | 40 | 150 |
-| Ariane 64 | 6.0 | 0.30 | 35 | 150 |
-| Long March 5 | 1.5 | 0.45 | 35 | 0 |
-| H3-22 | 1.5 | 0.30 | 35 | 0 |
-| PSLV-XL | 1.5 | 0.30 | 25 | 80 |
-| Electron | 6.0 | 0.45 | 35 | 0 |
-| Starship | 1.5 | 0.30 | 35 | 0 |
+| Soyuz-2.1a | stored programme (3.0 if edited) | — (8) | — (0.30) | 35 |
+| Soyuz-2.1b / Fregat-M | stored programme (1.5 if edited) | — (8) | — (0.30) | 35 |
+| Proton-M / Briz-M | 18.0 | 18 | 0.60 | 25 |
+| Angara-A5 / Briz-M | 3.1 | 8 | 0.30 | 25 |
+| Falcon 9 Block 5 | 3.0 | 8 | 0.60 | 35 |
+| Falcon Heavy | 4.5 | 8 | 0.60 | 15 |
+| Atlas V 551 | 24.0 | 24 | 0.60 | 25 |
+| Vulcan Centaur VC4 | 4.0 | 8 | 0.60 | 40 |
+| Ariane 64 | 18.0 | 18 | 0.80 | 35 |
+| Vega-C | 18.0 | 18 | 0.60 | 35 |
+| Long March 2D | 5.0 | 8 | 0.60 | 35 |
+| Long March 3B/E | 10.0 | 10 | 0.60 | 25 |
+| H-IIA 202 | 20.0 | 20 | 0.60 | 45 |
+| Long March 5 | 3.0 | 8 | 0.60 | 35 |
+| H3-22 | 10.0 | 10 | 0.60 | 35 |
+| PSLV-XL | 24.0 | 24 | 0.60 | 35 |
+| Electron | 28.0 | 28 | 0.60 | 35 |
+| Starship (Super Heavy) | 4.0 | 8 | 0.60 | 35 |
+| Sputnik (R-7 8K71PS) | 8.0 | 8 | 0.80 | 35 |
+| Vostok-K (8K72K) | 8.0 | 8 | 0.60 | 35 |
+| Saturn V | 2.0 | 8 | 0.50 | 35 |
 
-The six-DOF kicks the default flight uses are not in this table; among them are Soyuz-2.1a 6°, Falcon 9 3.5°, Atlas V 8° and Angara-A5 8° (`src/data/vehicles.ts`, `guidanceDefaultsSixDof`).
+The six-DOF flies the same numbers, but for the R-7s without a stored programme, or with an edited one, which pitch over at
+50 m for 12 s (Soyuz-2.1a 6°, Sputnik 5°, Vostok-K 8K72K 4°, at 0.50 °/s).
+
+A kick wider than 8° takes a second a degree. The kicks were chosen with the ascent plan (§5.1), over kicks of
+2 to 32° and pitch rates of 0.3 to 1 °/s: for each vehicle the one with which the gravity turn arrives in
+thin air at the pitch the plan has there, so that the closed loop takes the nose over without moving it, and,
+among those, the one that leaves the most propellant at its payloads. The law before the plan was given kicks of
+1.5 to 6°, and those left most of the fleet climbing too steeply: the nose had 10 to 20° to come down as soon
+as the closed loop could push it. As a rigid body the stack may not pass 15° of angle of attack above 500 Pa: a kick
+that leaves the closed loop asking for more than that sinks away from its plan, which is what bounds Vulcan's.
+
+**A booster that comes back bounds the kick too.** A wide kick lets the first stage go lower and further downrange than it
+can fly back from. With 4.5° a Falcon 9 first stage came down 0.7 to 11 km short of LZ-1; with 9° Falcon Heavy's side
+boosters came down 4 km short; with 6° Super Heavy ran dry in six-DOF. The three fly the widest kick that brings their
+boosters home in both flight models over the payloads tried (Falcon 9 1.3 to 15 t back to the pad and 5 to 15.6 t to the
+drone ship, Falcon Heavy 4 to 30 t, Starship 15.6 t). For Falcon 9 that is 40 kg of propellant at the cut-off less than
+4.5° leaves. Falcon Heavy's pitch limit is 15° for its core: above it a light payload's core parts so fast and high that
+the drone ship stands more than 1,200 km out, against the 967 km of the real flight. Until December 2026 Falcon 9 had a pair of
+its own in six-DOF, 3.5° at 0.30 °/s, fitted to webcasts with the law before the plan (VALIDATION.md F5); with it the
+returning flights swung the nose 8 to 17° in the coast after the stages part, where 3° at 0.60 °/s swings it 3° at most.
 
 The pattern is physical rather than arbitrary: launchers that leave the pad with a high
-thrust-to-weight or a solid first stage (Atlas V, Ariane 64, Electron, Proton-M) turn over
-early and want a large kick; the ones that climb slowly (Falcon 9, Starship, H3) need a
-shallow kick or they never build the altitude. The two Soyuz-2 fly the R-7's stored pitch
+thrust-to-weight or a solid first stage (Atlas V, Ariane 64, Vega-C, H-IIA, PSLV-XL, Electron, Proton-M) turn over
+early and want a wide kick; the ones that climb slowly (Falcon 9, Starship, Long March 5, Saturn V) need a
+narrow one or they never build the altitude. The two Soyuz-2 fly the R-7's stored pitch
 programme instead (VALIDATION.md §3); the kicks in the table are what an operator who edits the
-pitch-over flies, and the paragraph that follows is why 2.1a's is 3°. Soyuz-2.1a is the exception in the R-7 family:
-it has no upper stage that can make up a slow start (the Blok I fires once), so the 1.5° kick
-that suits Soyuz-2.1b costs it about 450 m/s of gravity and steering loss and leaves the
-7.15 t crew mission 30 km of perigee short. 3° / 0.30 °/s recovers that at 34 kPa of max Q,
-inside the 40 kPa placard, and keeps booster separation, core cut-off and SECO on their
-published times (120 / 294 / 535 s against 118 / 287 / 528 s). A loft is set exactly for the vehicles whose
-upper stage lights below 0.4 g (Centaur III and V, Vinci, URM-2 with a Briz-M above it, and —
-since the kick-stage hand-over started counting, §5.1 — Proton-M, whose Briz-M lights at
-0.065–0.09 g, the weakest hand-over in the fleet). Without it Proton-M's third stage cut off
-level at the insertion altitude and the Briz-M sank out of the orbit it was meant to close:
-with 5.75 t aboard the insertion bottomed out at 94 km and was announced as a parking orbit
-there, and with 7.15 t the stack was destroyed at 46 kPa. With it the same 5.75 t insertion
-bottoms out at 139 km.
+pitch-over flies. Angara-A5 keeps 3.1° at 0.30 °/s: its core burns at 30 % beside its strap-ons, and it is the one
+vehicle that needs the slow turn.
 The library baseline itself was lowered from 6° / 0.7 °/s to 2.5° / 0.4 °/s: the old default
 flew several vehicles into the ground.
 
 `tests/fleet-defaults.test.ts` is the acceptance test for these defaults.
 
 The **auto-tuner** remains available as an optional refinement: it flies the ascent headlessly
-over a grid of kick angles, pitch-program rates and lofts and keeps the combination with the
+over a grid of eight kick angles and four pitch-program rates and keeps the combination with the
 largest remaining Δv that respects max-Q. No mission requires it. A candidate whose parking
 orbit lands far from the plan is screened out, and the best survivors are then flown to the
-end; when the screen rejects *every* candidate for that reason — Vulcan's Centaur V under a
-heavy payload arcs over its target and inserts at about 137 × 1 200 km against a 250 × 500 km
-plan whatever the kick — the best of them are flown to the end anyway and the mission decides.
-The engine start-up transients (§4) were enough to push the one kick that used to pass the
-screen (9°, flown almost level through the air) into a structural failure, which is how the
-screen's knife edge showed.
+end; when the screen rejects *every* candidate for that reason, the best of them are flown to the end anyway and the
+mission decides.
 
 ### 5.3 An ascent designed for its mission
 
@@ -1632,9 +1629,10 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
 
 - **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
-- **Gravity turn** along the airflow until the dynamic pressure falls below 500 Pa, then the explicit
-  guidance (PEG, §5.1) with a 4 s cycle, on the launch azimuth the operator publishes where there is
-  one (`src/data/launch-azimuths.ts`).
+- **Gravity turn** along the airflow; the ascent plan (§5.1) blended in as the dynamic pressure falls from 12 to 4 kPa,
+  as on the vehicle's own guidance; and the explicit guidance (PEG, §2j) from 500 Pa on, with a 4 s cycle. Falcon 9
+  alone flies its gravity turn, and the nose-up above, all the way to 500 Pa: its angle is fitted to its flights. The
+  launch azimuth is the one the operator publishes, where there is one (`src/data/launch-azimuths.ts`).
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
   ends more than 60 km off is dropped. PSLV-XL's fourth stage tries coasts of 3, 60 and 110 s.
@@ -2118,9 +2116,11 @@ flown on the published jettison time instead (§4), which is what the operator d
 the site's range-safety **corridor contains** 51.64°), `sso` and `gto` (where a GTO figure is
 published), at 25 %, 50 % and 90 % of the reference payload. For the 21 vehicles of the catalogue
 that is **222 combinations**, of which 42 are not flyable from the site at all (range safety,
-below), leaving **180**; of those **131 are acceptance cases, each of which must pass**, and 49
-are excluded by one of the three tables below (24, 25 and none). These totals were counted from
-the harness itself on 2026-11-29 (`allCases()` and its exclusion tables); no test pins them.
+below), leaving **180**; of those **140 are acceptance cases, each of which must pass**, and 40
+are excluded by one of the three tables below (15, 25 and none). These totals were counted from
+the harness itself on 2026-12-24 (`allCases()` and its exclusion tables); no test pins them. Before
+the ascent plan (§5.1) 122 passed on the vehicles' own guidance: nine more had run their tanks dry
+on the way, and nine needed the ascent the app designs (§5.3).
 Every excluded combination is re-flown by a separate test, so an entry cannot quietly
 stop being true. The matrix and the tables live in `tests/fleet-harness.ts`, so that the
 acceptance test and the pre-flight verdict's own test can read the same lists.
@@ -2133,8 +2133,8 @@ licensed any of them. The gate is now `inclinationCorridor`, the same function `
 and the setup panel's verdict use.
 
 The number that measures the guidance is the last of those three tables, not the total, and it
-is **four**. The history of that number is worth keeping straight, because two waves in a row
-have now reported it wrongly, and both mistakes were arithmetic on the table rather than
+is **none**. The history of that number is worth keeping straight, because two waves in a row
+once reported it wrongly, and both mistakes were arithmetic on the table rather than
 measurements of a flight:
 
 - The wave before last reported "six down to three". None of the three it listed
@@ -2153,7 +2153,7 @@ test** (`every BEYOND_CAPABILITY entry satisfies the rule it is filed under`), w
 key and fails unless the flight ends out of propellant or the plan's own `ascentMargin` is below
 `ASCENT_MARGIN_REQUIRED`. Four rows failed it — the two relabelled Vulcan rows plus
 `ariane64/iss/90` and `pslvxl/iss/90` — and all four are back in `KNOWN_GUIDANCE_FAILURES`,
-which is why the number is four and not zero. The other two tables remain statements about
+where they stood until their guidance was mended (below). The other two tables remain statements about
 vehicles and payloads rather than about steering.
 
 The acceptance gate itself is **independent of the simulation** (`tests/fleet-harness.ts`). It
@@ -2174,8 +2174,8 @@ limit — no guidance defects are left, see "Guidance defects" below — `n/a` =
 | Soyuz-2.1b / Fregat-M | + + - | + + - | n/a | + + + |
 | Proton-M / Briz-M | + - - | + - - | n/a | + + + |
 | Angara-A5 / Briz-M | + - - | — | + - - | + + + |
-| Falcon 9 Block 5 | + + - | + + - | n/a | + + - |
-| Falcon Heavy | + + - | + + - | n/a | + + - |
+| Falcon 9 Block 5 | + + + | + + + | n/a | + + + |
+| Falcon Heavy | + + - | + + - | n/a | + + + |
 | Atlas V 551 | + + + | + + + | n/a | + + + |
 | Vulcan Centaur VC4 | + + + | + + + | n/a | + + + |
 | Ariane 64 | + + + | + + + | + + + | + + + |
@@ -2185,9 +2185,12 @@ limit — no guidance defects are left, see "Guidance defects" below — `n/a` =
 | H-IIA 202 (historical) | + + + | + + + | + + + | + + + |
 | Long March 5 | + + + | + + + | n/a | + + + |
 | H3-22 | + + + | + + + | + + + | + + + |
-| PSLV-XL | + + - | + + - | n/a | + - - |
+| PSLV-XL | + + + | + + + | n/a | + + - |
 | Electron | + + + | + + + | + + + | — |
-| Starship (Super Heavy) | + + + | + + + | n/a | + + - |
+| Starship (Super Heavy) | + + + | + + + | n/a | + + + |
+| Saturn V (historical) | + + + | + + + | — | — |
+| Sputnik (8K71PS) | - - - | - - - | — | — |
+| Vostok-K (8K72K) | - - - | - - - | — | — |
 
 The largest payload the model delivers to each preset, found by bisection, against the
 published figure. Bisection assumes the passing region is contiguous in payload mass, which is
@@ -2233,17 +2236,19 @@ configuration, and the column that matters is whether it agrees with the outcome
 
 | mission | outcome | final orbit | insertion | verdict |
 | --- | --- | --- | --- | --- |
-| Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | insertion abandoned T+1 458 s | — | — | **fail** ✓ |
-| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+37 597 s | 250 × 35 732 km | T+575 s | warn ✓ |
-| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | target orbit T+8 394 s | 498 × 498 km | T+1 051 s | warn ✓ |
-| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+57 235 s | 251 × 35 720 km | T+754 s | warn ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+3 626 s | 597 × 597 km | T+827 s | ok ✓ |
-| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+3 624 s | 597 × 597 km | T+825 s | ok ✓ |
-| Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | break-up T+962 s (no insertion reported) | — | — | **fail** ✓ |
-| Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+25 797 s | 252 × 35 723 km | T+674 s | warn ✓ |
-| Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+7 210 s | 245 × 35 716 km | T+834 s | ok ✓ |
-| Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 052 s | 498 × 498 km | T+319 s | ok ✓ |
-| PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 451 s | 497 × 497 km | T+703 s | ok ✓ |
+| Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
+| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 715 km | T+980 s | warn ✓ |
+| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | target orbit T+3 926 s | 498 × 501 km | T+761 s | warn ✓ |
+| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+53 955 s | 250 × 35 717 km | T+759 s | warn ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 530 s | 573 × 600 km | T+769 s | ok ✓ |
+| Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 407 s | 574 × 600 km | T+777 s | ok ✓ |
+| Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+7 360 s | 415 × 422 km | T+1 460 s | warn ✓ |
+| Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+788 s | 256 × 35 848 km | T+638 s | warn ✓ |
+| Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+19 867 s | 249 × 35 719 km | T+826 s | ok ✓ |
+| Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 014 s | 500 × 519 km | T+314 s | ok ✓ |
+| PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
+
+(Flown again on 2026-12-24, on the ascent plan; the orbits are the osculating ones of the mission's last instant.)
 
 Two rows that belong to the sweep are not in the table because the launch would not be
 licensed rather than not flown: Soyuz-2.1b to a sun-synchronous orbit **from Baikonur** and
@@ -2254,30 +2259,18 @@ which is why Soyuz-2.1b's sun-synchronous mission is flown here from the two sit
 licence it. Vega-C's sun-synchronous mission from Kourou is licensed with a 1.2° dogleg and is
 flown in the fleet matrix (its `sso` rows) rather than here.
 
-Two rows are failures and both are capability limits with the shortfall measured on the plan:
+Two of the rows were failures until the ascent plan (§5.1), and capability limits as the document then had it:
 
 - **Proton-M/Briz-M with the 7.15 t crew ship** is the case this section was written for. Its
-  three stages carry a 22.17 t Briz-M as well as the payload and cut off at 210 × −1 733 km
-  with 7 094 m/s — 690 m/s short of the 7 784 m/s a 200 km circular orbit needs — and a
-  19.6 kN Briz-M under 29.3 t (0.64 m/s²) takes ~1 080 s to close that, over which
-  `kickStageSink` puts the drop at ~250 km against the 60 km the ascent can give it.
-  `ascentMargin` is −243 m/s. A 300-point sweep of the tuning grid (kick 1.5–8°, turn rate
-  0.25–0.5 °/s, pitch limit 20–35°, loft 0–150 km) finds 24 combinations that reach the
-  target, all at kick angles of 6–8° with turn rates the fleet does not use and none at or
-  near the shipped programme: with the DEFAULT guidance this combination does not fly. The
-  boundary is measured either side — 5.75 t delivers 412 × 412 km, 7.15 t does not — and it
-  is sharp because the sink is cubic in the shortfall. Since the fairing stays on to T+339 s,
-  as ILS publishes (§4), the third stage no longer reaches a cut-off at all: the Briz-M lights
-  during the ascent, burns short of orbit and the stack falls back. The insertion floor
-  (`abandonInsertion`) used to apply only after SECO and let that end in a break-up at
-  T+1 448 s; it now covers the ascent once the first stage has gone, and the flight ends
-  abandoned at T+1 458 s (measured 2026-09-28 with Proton-M's published stage propellant loads;
-  the two Proton rows of the table above were re-measured the same day, the verdicts were not).
-- **Soyuz-2.1b/Fregat with the same crew ship** is the same shape one step down: the Blok I
-  under a Fregat and 7.15 t is 470 m/s short (`ascentMargin` −470), the ascent sags and the
-  stack breaks up at T+962 s — *before* any insertion is announced, which is the honest end
-  of an underpowered ascent and is what `soyuz21b/leo/90` and `soyuz21b/iss/90` already do at
-  7.8 t. The 7.15 t crew ship is a Soyuz-2.1a mission, not a 2.1b one.
+  three stages carry a 22.17 t Briz-M as well as the payload and leave it several hundred m/s short of
+  the 7 784 m/s a 200 km circular orbit needs, and a 19.6 kN Briz-M under 29.3 t (0.64 m/s²) takes the
+  better part of twenty minutes to close that. The law before the plan handed the Briz-M over level, and the stack fell
+  through the insertion floor: broken up at 46 kPa in the first version, abandoned at T+1 458 s in the
+  last. The plan flies the Briz-M's burn as well and hands it a climbing arc, and 7.15 t reaches the
+  station's orbit with 3.2 km/s left at its insertion. The limit is measured from both sides: 9 t still gets there and 10 t does not.
+- **Soyuz-2.1b/Fregat with the same crew ship** is the same shape one step down. The Blok I under a Fregat
+  and 7.15 t is 363 m/s short on the plan's budget, and the ascent used to sag and break up at T+962 s. It
+  now ends on the Fregat's own burn at T+1 460 s; at 7.4 t (`soyuz21b/leo/90`, `soyuz21b/iss/90`) it still sags.
 
 ### Why a combination is excluded
 
@@ -2294,7 +2287,7 @@ every margin in this section has to be re-measured with it.*
 | table | rule | entries |
 | --- | --- | --- |
 | range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 42 |
-| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 24 |
+| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 15 |
 | `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 25 |
 | `KNOWN_GUIDANCE_FAILURES` | **defects**: Δv available, a stage able to spend it, orbit still lost or missed | 0 |
 
@@ -2334,28 +2327,28 @@ headings point over populated land or another country, and Sriharikota's window 
 of the plane — further than a dogleg turns in this model. The table is generated from the site
 data through `azimuthAllowedFor`, and a test asserts that the exclusions are exactly the sites
 the function rules out, so the matrix cannot be shrunk by quietly dropping a case. Angara-A5,
-Ariane 64, Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases (Ariane 64 at 25 and 50 %;
-its 90 % row is a guidance failure below).
+Ariane 64, Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases.
 
 **Beyond capability.** Two systematic gaps explain most of it:
 
 1. **Published LEO figures are quoted for a ~200 km reference orbit**, while the `leo` preset
    is 500 km and `sso` 600 km. The extra orbital energy costs 150–300 m/s, i.e. 4–8 % of the
    injected mass, so 90 % of the quoted figure is out of reach for the launchers whose margin
-   is thin (Falcon 9, Falcon Heavy, Atlas V, Ariane 64, PSLV-XL, Starship to GTO).
+   is thin: on the ascent plan that leaves Falcon Heavy alone, whose upper stage runs dry at 477 × 500 km.
 2. **Proton-M, Angara-A5 and Soyuz-2.1b always carry their kick stage in this model.** The
    published 23 t / 24.5 t / 8.2 t LEO figures are for the configuration without it; a Briz-M
-   is 22 t of stage sitting on top, and the measured shortfalls are 548–1206 m/s (Proton-M),
-   735–1533 m/s (Angara-A5) and 512–557 m/s (Soyuz-2.1b). Those flights do not end gracefully out
-   of propellant: the ascent flattens, sinks back into dense air and breaks up on the max-Q
-   placard, which is what an underpowered stack flying a closed-loop ascent does. The
-   classification is the delta-v, not the event that ends the flight.
+   is 22 t of stage sitting on top, and the measured shortfalls are 502–1160 m/s (Proton-M),
+   735–1533 m/s (Angara-A5) and 437–482 m/s (Soyuz-2.1b). Those flights do not end gracefully out
+   of propellant: the ascent flattens and sinks back, and is given up at the insertion floor or
+   breaks up on the max-Q placard, which is what an underpowered stack flying a closed-loop ascent does.
+   The classification is the delta-v, not the event that ends the flight.
 
 The earlier revision of this document called these "guidance failures". That was wrong, and the
 measurement that settles it is a sweep: each of them was re-flown over kick angle 1.5–6°, turn
 rate 0.25–0.4 °/s, loft 0 or 150 km and pitch limit 25 or 35° — 48 combinations each — and not
-one of them reaches orbit at any setting, while their ascent-stage margin is negative. What is
-missing is propellant, not steering.
+one of them reached orbit at any setting, while their ascent-stage margin is negative. What was
+missing was propellant, not steering, by that sweep; the ascent plan reaches further than it (the crew ships
+above), and these rows still do not fly on it.
 
 **Architecture.** Soyuz-2.1a's Blok I fires once and the CubeSat dispenser has no propulsion,
 so the orbit at cut-off is final. `planMission` now asks that question before it picks the
@@ -2381,8 +2374,9 @@ paper and kilometres per second still in the tanks.
 | Ariane 64 → sun-synchronous, 90 % | tanks dry at 107 × 7 443 km | 597.0 × 597.3 km, SECO T+1 017 s |
 | PSLV-XL → ISS plane, 90 % | break-up T+569 s, 968 m/s left | tanks dry T+908 s at −1 293 × 204 km: a capability limit |
 
-Traced flight by flight, four things were wrong, three in the guidance law and one in three
-vehicles' programs:
+Traced flight by flight, four things were wrong, three in the guidance law of the time and one in three
+vehicles' programs. That law gave way to the ascent plan in December 2026 (§5.1), which has no pitch cap, no
+apoapsis ceiling and no loft to get wrong; the figures below are the ones of 2026-09:
 
 1. **The thrust-limited pitch cap charged the wrong sink.** It picks the pitch that leaves the
    stage highest when the horizontal speed reaches the insertion speed, and evaluated the fall
@@ -3901,7 +3895,7 @@ climbing at 3 m/s, and the over-burn added 6 m/s more: the perigee fell 6.6° be
 the apogee 87 s early at 59° S 107° W, and the pressurising command found the ship 8 km lower than in
 point-mass, 95 km of landing apart. Its closed-loop law pitches Blok E down at up to 3.8°/s in the last
 ten seconds, which the six-DOF's ceiling on the vacuum command's swing (1°/s,
-`RIGID_ASCENT_COMMAND_RATE`, sized for a stage that coasts on turning after its cut-off) would not let it
+`ASCENT_COMMAND_RATE`, sized for a stage that coasts on turning after its cut-off) would not let it
 follow. Blok E cannot be relit and lets the spacecraft go ten seconds after its cut-off, so Vostok-K
 carries its own ceiling, the 3°/s the point-mass attitude slews at (`VehicleSpec.ascentCommandRate`;
 how fast its steering nozzles could turn it is not published). Both models now insert at the perigee

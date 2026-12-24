@@ -37,7 +37,6 @@ describe('computed guidance', () => {
     // Soyuz-2.1a's own six-DOF programme (src/data/vehicles.ts)
     expect(value).toMatchObject({ pitchOverAltitude: 50, kickAngle: 6, kickDuration: 12, maxTurnRate: 0.5 });
     expect(value.gravityTurnEnd).toBe(flown.gravityTurnEnd / 1000);
-    expect(value.loftAltitude).toBe(flown.loftAltitude / 1000);
     for (const key of ['pitchOverAltitude', 'kickAngle', 'kickDuration', 'maxTurnRate'] as const) expect(value[key]).toBe(flown[key]);
     expect(rows.every((r) => !r.adjusted)).toBe(true);
   });
@@ -53,9 +52,9 @@ describe('computed guidance', () => {
 
   it('marks the values the Engineer level or the auto-tuner changed, and flies them', () => {
     const spec = vehicleById('falcon9');
-    const overrides = { kickAngle: 2.5, loftAltitude: 80e3 };
+    const overrides = { kickAngle: 2.5, gravityTurnEnd: 80e3 };
     const rows = autoGuidanceRows({ ...guidanceForVehicle(spec), ...overrides }, overrides);
-    expect(rows.filter((r) => r.adjusted).map((r) => [r.key, r.value])).toEqual([['kickAngle', 2.5], ['loftAltitude', 80]]);
+    expect(rows.filter((r) => r.adjusted).map((r) => [r.key, r.value])).toEqual([['kickAngle', 2.5], ['gravityTurnEnd', 80]]);
   });
 
   it('lists a changed limit or parking orbit too, so every value flown instead of a computed one is shown', () => {

@@ -453,7 +453,7 @@ The mission builder:
 2. For ISS-plane or sun-synchronous missions, click **Next window** to move the launch
    time to the next opportunity when the ascent plane matches the target RAAN.
 3. Optionally open **Guidance parameters** and press **Auto-tune pitch program**; it flies
-   the ascent headlessly for a grid of kick angles, pitch-program rates and lofts and keeps
+   the ascent headlessly for a grid of kick angles and pitch-program rates and keeps
    the one with the largest Δv margin.
 4. Press **Launch**. Use the time-warp control (or `,` / `.` keys) during long coasts, and
    **Skip to next event** to jump to the next planned burn.

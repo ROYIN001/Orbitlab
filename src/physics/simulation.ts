@@ -55,10 +55,11 @@ import { propagateCoast } from './rigid/orbit-prediction';
 import { type OrbitalElements, elementsFromState, geodeticOfEci, groundPointEci, groundVelocityEci, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
 import { AscentGuidance, planeNormalThrough } from './guidance';
-import { DIRECT_MAX_TURN, ExplicitGuidance, LOAD_RELIEF_RELEASE_RATE, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
+import { burnAhead } from './ascent-plan';
+import { ExplicitGuidance, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
 import { MissionPlan, planMission, RAAN_TOLERANCE } from './mission';
 import { flightEarth, defaultEarthData, padPosition, type DataRecord, type EarthData, type FlightEarth } from './flight-earth';
-import { DEFAULT_GUIDANCE, guidanceForVehicle, profiledGuidance, programmeOverridden } from './defaults';
+import { DEFAULT_GUIDANCE, guidanceForVehicle, kickDurationFor, profiledGuidance, programmeOverridden } from './defaults';
 import { chronologicalEvents } from './events';
 import { AscentMonitor } from './sim/ascent';
 import { BurnSequencer } from './sim/burns';
@@ -72,7 +73,7 @@ import type { FlightAction } from './sim/actions';
 import { Staging, type FairingSample } from './sim/staging';
 import { heldDensity, pointMassAcceleration } from './sim/forces';
 import { ApolloFlight } from './sim/apollo';
-import { RIGID_ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, ascentCeilingBinds, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
+import { ASCENT_COMMAND_RATE, RIGID_STEERING_FREEZE_S, ascentCeilingBinds, TELEMETRY_CAP, TRANSIENT_DT } from './sim/constants';
 import type { Debris, EventSeverity, EventState, PendingAction, SimEvent, SimState, TelemetrySample } from './sim/types';
 
 export type { SimStatus, DescentPhase, EventSeverity, EventState, SimEvent, TelemetrySample, DebrisVisual, Debris, Losses, SimState } from './sim/types';
@@ -101,6 +102,7 @@ export function applyVehicleGuidanceDefaults(g: GuidanceParams, spec: VehicleSpe
     const v = vd[k];
     if (v !== undefined && out[k] === DEFAULT_GUIDANCE[k]) out[k] = v;
   }
+  if (g.kickAngle !== DEFAULT_GUIDANCE.kickAngle && g.kickDuration === DEFAULT_GUIDANCE.kickDuration) out.kickDuration = kickDurationFor(vd, g.kickAngle);
   return out as unknown as GuidanceParams;
 }
 
@@ -206,12 +208,10 @@ export class Simulation {
   readonly apollo = new ApolloFlight(this);
   /** The six-DOF steering held through a burn's last seconds (RIGID_STEERING_FREEZE_S). */
   private frozenCommand: Vec3 | null = null;
-  /** The six-DOF vacuum-ascent command, rate-limited (RIGID_ASCENT_COMMAND_RATE). */
-  private limitedCommand: Vec3 | null = null;
+  /** The ascent's last command as flown (after a rigid body's load relief), from which the closed loop swings it, and its time, s. */
+  private steered?: { dir: Vec3; t: number };
   /** G01: PEG or IGM for the stages out of the atmosphere, when the mission flies one. */
   readonly explicitGuidance?: ExplicitGuidance;
-  /** G01: the load relief's last command, from which a PEG/IGM flight releases it at a bounded rate. */
-  private relievedCommand: Vec3 | null = null;
   /** The flight's Earth: its one angle, from the flight's data (an own property, so that `{ ...sim }` keeps it). */
   readonly earth: FlightEarth;
   /** What the flight's data were: the table's and the indices' dates (the result records it, plan S20-WL 19.ข). */
@@ -305,7 +305,7 @@ export class Simulation {
     // G01: PEG or IGM, aimed at the same insertion orbit (orbital targets only: a suborbital flight keeps its own guidance).
     const explicit = cfgIn.dynamics?.explicitGuidance;
     if (explicit && !this.plan.suborbitalAim) {
-      this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1, earth: this.earth, ...(cfgIn.guidance.design?.throttle !== undefined ? { maxTurn: DIRECT_MAX_TURN } : {}) },
+      this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1, earth: this.earth },
         insertionTarget(this.plan.insertionAltitude, this.plan.insertionApoapsis, this.plan.ascentInclination, (cfgIn.guidance.design?.cutoffAnomalyDeg ?? 0) * DEG),
         { periapsis: this.plan.insertionAltitude, apoapsis: Math.max(this.plan.insertionAltitude, this.plan.insertionApoapsis) });
     }
@@ -1026,6 +1026,8 @@ export class Simulation {
     let throttleCmd = 0;
     /** where a returning ship's belly is to face (`ShipDescent`) */
     let bellyCmd: Vec3 | null = null;
+    /** what the ascent's law asked for, before its command's rate was held */
+    let asked: Vec3 | undefined;
     let slewRate = this.cfg.guidance.slewRate * DEG;
     const active = this.vehicle.active;
     const fullThrust = this.vehicle.thrust(s.t, atm.p, 1);
@@ -1035,30 +1037,22 @@ export class Simulation {
       // the plumb line where the guidance knows the vehicle to be (group (e), 2.ก): the vertical rise, the kick, a
       // stored programme and the gravity turn's floors and holds are measured from it; PEG and IGM do not read it
       const plumb = this.earth.vertical(s.t, known.r);
+      // a designed ascent's one long burn (`AscentDesign.throttle`)
+      const held = this.cfg.guidance.design?.throttle;
+      const swingRate = this.vehicleSpec.ascentCommandRate !== undefined ? this.vehicleSpec.ascentCommandRate * DEG : ASCENT_COMMAND_RATE;
       const cmd = this.guidance.update({
         requireDownrangeKick: !!this.rigidRuntime,
         vGround: this.rigidRuntime ? sub(known.v, cross(v3(0, 0, OMEGA_EARTH), known.r)) : undefined,
         t: s.t, r: known.r, v: known.v, vAir, altitudeAGL: known.height - this.site.altitude, altitude: known.alt, height: known.height, plumb, q,
         thrustAccelFull: fullThrust.thrustFullVac / mass, isFirstStage: (active?.index ?? 0) === 0,
-        thrustAccel: Math.min(fullThrust.thrust, maxAccel > 0 ? maxAccel * mass : Infinity) / mass,
         // the thrust no throttle commands (engines tailing off), at the step's start: it falls through the step, so the
         // start's value is the largest the step can hold and the limit cannot be passed by the mean
         thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
-        timeToGo: (dv: number) => this.vehicle.burnTimeFor(dv, false, this.plan.weakFinalStage),
-        stageBurnTimeLeft: this.vehicle.stageBurnTimeLeft(),
-        stageDvLeft: this.vehicle.stageDvLeft(),
-        nextStageAccel: this.vehicle.nextStageAccel(this.plan.weakFinalStage),
-        // The same figure without the weak-final exclusion. It differs from the
-        // line above only at the hand-over TO the kick stage, which is the one
-        // place the lofted hand-off has to see it (see `GuidanceInputs`).
-        kickStageAccel: this.vehicle.nextStageAccel(false),
-        apoapsisAlt: known.el.e < 1 ? known.el.apoapsisAlt : Infinity,
         maxQThrottle: this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
+        burnAhead: () => burnAhead(this.vehicle, s.t, maxAccel, held), steered: this.steered?.dir, swingRate,
       });
       dirCmd = cmd.dir;
       throttleCmd = cmd.throttle;
-      // a designed ascent's one long burn (`AscentDesign.throttle`)
-      const held = this.cfg.guidance.design?.throttle;
       if (held !== undefined && active && active.index > 0 && active.index === this.vehicle.lastLauncherIndex) throttleCmd = Math.min(throttleCmd, held);
       s.ascentPhase = cmd.phase;
       s.pitchCmd = cmd.pitchDeg;
@@ -1068,9 +1062,9 @@ export class Simulation {
       const explicit = this.explicitGuidance;
       if (explicit) {
         const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
-        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb,
+        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
-          profile: () => burnProfile(this.vehicle, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, lastThrottle: this.cfg.guidance.design?.throttle }) });
+          profile: () => burnProfile(this.vehicle, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, lastThrottle: held }) });
         for (const e of explicit.takeEvents()) this.event(e.key, e.key === 'evt.guidanceShort' || e.key === 'evt.guidanceDiverged' ? 'warn' : 'info', e.params);
         if (steer) {
           dirCmd = steer;
@@ -1078,6 +1072,14 @@ export class Simulation {
           if (explicit.record?.predictedApoapsis !== undefined) s.predictedApoapsis = explicit.record.predictedApoapsis;
         }
       }
+      asked = dirCmd;
+      // Whichever law steers takes the nose over where it was last commanded, where the load relief held it if that did,
+      // and swings it no faster than ASCENT_COMMAND_RATE (or the vehicle's own).
+      if (cmd.planned && this.steered) {
+        dirCmd = slerpLimited(this.steered.dir, dirCmd, swingRate * (s.t - this.steered.t));
+        s.pitchCmd = Math.asin(Math.max(-1, Math.min(1, dot(dirCmd, this.explicitGuidance?.engaged ? plumb : up)))) / DEG;
+      }
+      this.steered = { dir: dirCmd, t: s.t };
       // C01: past a cut-off command that did not pass, the stage holds the
       // attitude it had until the backup stops it (`AscentMonitor.overrun`).
       if (this.ascent.overrun) dirCmd = this.ascent.overrun.dir;
@@ -1115,18 +1117,6 @@ export class Simulation {
       const toGo = s.status === 'burn' && this.burns.burnIgnited && accel > 0 ? s.burnDvRemaining / accel : Infinity;
       if (toGo < RIGID_STEERING_FREEZE_S) dirCmd = this.frozenCommand ??= dirCmd;
       else this.frozenCommand = null;
-      // Above the atmosphere the ascent command swings no faster than
-      // RIGID_ASCENT_COMMAND_RATE (C01: or the vehicle's own `ascentCommandRate`,
-      // Vostok-K's Blok E): the stage follows it, and cuts off turning at the
-      // rate it was following.
-      // G01: a PEG/IGM flight releases the load relief (which holds the command above 500 Pa) from
-      // where it held it, at LOAD_RELIEF_RELEASE_RATE down to 100 Pa and at the vacuum rate below.
-      if (s.status === 'ascent' && (this.explicitGuidance ? q <= 500 : q < 100)) {
-        const vacuum = this.vehicleSpec.ascentCommandRate !== undefined ? this.vehicleSpec.ascentCommandRate * DEG : RIGID_ASCENT_COMMAND_RATE;
-        const rate = this.explicitGuidance && q >= 100 ? LOAD_RELIEF_RELEASE_RATE : vacuum;
-        dirCmd = this.limitedCommand = this.limitedCommand
-          ? slerpLimited(this.limitedCommand, dirCmd, rate * dt) : this.relievedCommand ?? dirCmd;
-      } else this.limitedCommand = null;
     }
     // An engine that has just been shut down is still tailing off. Its gimbals
     // keep their authority for that second while it fades, and following a
@@ -1225,9 +1215,9 @@ export class Simulation {
           payloadDiameter: this.satellite.size ? Math.max(this.satellite.size.width, this.satellite.size.depth) : undefined,
           payloadLength: this.satellite.size?.height });
         // Below Mach 0.3 the limit is the trim torque's alone (RIGID_CEILING_FREE_MACH).
-        const requested = dirCmd, mach = vAirMag / atm.a, limitRad = runtime.ascentAngleLimit(snapshot, q, mach, ascentCeilingBinds(mach));
+        const requested = asked && this.steered?.dir === dirCmd ? asked : dirCmd, mach = vAirMag / atm.a, limitRad = runtime.ascentAngleLimit(snapshot, q, mach, ascentCeilingBinds(mach));
         dirCmd = limitAscentCommand(dirCmd, vAir, limitRad);
-        if (this.explicitGuidance) this.relievedCommand = dirCmd;
+        if (this.steered) this.steered.dir = dirCmd;
         // G03: what the load relief did, for the attitude-loop inspector.
         if (runtime.recordLoop) {
           const angle = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(normalize(a), normalize(b)))));

@@ -540,11 +540,11 @@ describe('configure_mission', () => {
       .toThrowError(/guidance\.kickAngleDeg must be between 0 and 45/);
     expect(() => tool(tools, 'configure_mission').execute({ guidance: { notAField: 1 } }))
       .toThrowError(/Unknown guidance field "notAField"/);
-    const out = tool(tools, 'configure_mission').execute({ guidance: { kickAngleDeg: 4, loftAltitudeKm: 80 } }) as any;
+    const out = tool(tools, 'configure_mission').execute({ guidance: { kickAngleDeg: 4, gravityTurnEndKm: 80 } }) as any;
     expect(host.panel.state.guidanceOverrides.kickAngle).toBe(4);
-    expect(host.panel.state.guidanceOverrides.loftAltitude).toBe(80000);
+    expect(host.panel.state.guidanceOverrides.gravityTurnEnd).toBe(80000);
     expect(out.config.guidance.kickAngleDeg).toBe(4);
-    expect(out.config.guidance.loftAltitudeKm).toBe(80);
+    expect(out.config.guidance.gravityTurnEndKm).toBe(80);
   });
 
   it('rejects a non-ISO launch time', () => {
@@ -607,7 +607,7 @@ describe('configure_mission', () => {
   });
 
   it('a guidance override applied together with a mission change survives a later, unrelated panel edit (regression, review major #3)', () => {
-    tool(tools, 'configure_mission').execute({ vehicleId: 'atlasv551', siteId: 'cape', orbitId: 'gto', guidance: { kickAngleDeg: 3.5, loftAltitudeKm: 120 } });
+    tool(tools, 'configure_mission').execute({ vehicleId: 'atlasv551', siteId: 'cape', orbitId: 'gto', guidance: { kickAngleDeg: 3.5, gravityTurnEndKm: 70 } });
     expect(host.panel.state.guidanceOverrides.kickAngle).toBe(3.5);
     // Simulate the operator then touching an unrelated control through the
     // panel's own path, which always ends in `changed()`. Before the fix this
@@ -615,7 +615,7 @@ describe('configure_mission', () => {
     host.panel.state.boosterRecovery = false;
     host.panel.changed();
     expect(host.panel.state.guidanceOverrides.kickAngle).toBe(3.5);
-    expect(host.panel.state.guidanceOverrides.loftAltitude).toBe(120000);
+    expect(host.panel.state.guidanceOverrides.gravityTurnEnd).toBe(70000);
   });
 
   it('reports the site-reassigned warning through the returned feasibility (not just the notice text)', () => {

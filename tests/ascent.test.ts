@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { Simulation } from '../src/physics/simulation';
 import { autotune, runAscent } from '../src/physics/autotune';
-import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
+import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle, withOverrides } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
-import { VEHICLES } from '../src/data/vehicles';
+import { VEHICLES, vehicleById } from '../src/data/vehicles';
 import { liftoffMass, liftoffThrust, idealDeltaV } from '../src/physics/vehicle';
-import type { MissionConfig } from '../src/types';
+import type { GuidanceParams, MissionConfig } from '../src/types';
 import { G0 } from '../src/physics/constants';
 import { launchWindows } from '../src/physics/mission';
 import { siteById } from '../src/data/sites';
@@ -72,13 +72,30 @@ describe('guidance resolution', () => {
     expect(sim.cfg.guidance.kickAngle).toBe(7.5);
   });
 
+  it('gives a kick set by hand the time it takes: the vehicle\'s own, or a second a degree', () => {
+    const own = (id: string) => guidanceForVehicle(vehicleById(id));
+    const flown = (id: string, overrides: Partial<GuidanceParams>) => withOverrides(own(id), overrides);
+    // Electron's 28 deg takes 28 s; that time is its wide kick's, and a narrow one takes the 8 s of any
+    expect(own('electron')).toMatchObject({ kickAngle: 28, kickDuration: 28 });
+    expect(flown('electron', { kickAngle: 5 })).toMatchObject({ kickAngle: 5, kickDuration: 8 });
+    expect(flown('electron', { kickAngle: 14 }).kickDuration).toBe(14);
+    expect(flown('electron', { maxTurnRate: 0.5 })).toEqual({ ...own('electron'), maxTurnRate: 0.5 });
+    // Falcon 9's 3 deg takes 8 s
+    expect(flown('falcon9', { kickAngle: 6 }).kickDuration).toBe(8);
+    expect(flown('falcon9', { kickAngle: 6, kickDuration: 5 }).kickDuration).toBe(5);
+    // and an unresolved configuration with that kick flies the same
+    const cfg = mk({ vehicleId: 'electron', siteId: vehicleById('electron').sites[0], payloadMassOverride: 150 });
+    const sim = new Simulation({ ...cfg, guidance: { ...cfg.guidance, kickAngle: 5 } }, { headless: true });
+    expect(sim.cfg.guidance).toEqual(flown('electron', { kickAngle: 5 }));
+  });
+
   it('a tuning result reports the guidance it flew, and re-flying it reproduces the trajectory', () => {
     // 2.5 deg is exactly DEFAULT_GUIDANCE.kickAngle, so for a vehicle whose own
-    // default is 1.5 deg the merge replaces it. The tuner must report 1.5 (what
+    // default is 3 deg the merge replaces it. The tuner must report 3 (what
     // it measured), not 2.5 (what it was asked for) — otherwise writing the
     // result back into the panel changes the trajectory that was measured.
     const cfg = mk({ payloadMassOverride: 5000 });
-    const r = runAscent(cfg, 2.5, 0.3, 0);
+    const r = runAscent(cfg, 2.5, 0.3);
     expect(r.kickAngle).toBe(guidanceForVehicle(VEHICLES.find((v) => v.id === 'falcon9')!).kickAngle);
     const replay = new Simulation({ ...cfg, guidance: r.guidance, guidanceResolved: true }, { headless: true });
     let guard = 0;
@@ -129,7 +146,7 @@ describe('full missions', () => {
     const cfg = mk({});
     cfg.launchTime = launchWindows(cfg.orbit, siteById(cfg.siteId), cfg.launchTime, 1)[0].time;
     const tuned = autotune(cfg);
-    const sim = flyToEnd({ ...cfg, guidance: { ...cfg.guidance, kickAngle: tuned.best!.kickAngle, maxTurnRate: tuned.best!.maxTurnRate, loftAltitude: tuned.best!.loftAltitude } }, 4 * 3600);
+    const sim = flyToEnd({ ...cfg, guidance: { ...cfg.guidance, kickAngle: tuned.best!.kickAngle, maxTurnRate: tuned.best!.maxTurnRate, kickDuration: tuned.best!.guidance.kickDuration } }, 4 * 3600);
     const keys = sim.events.map((e) => e.key);
     expect(keys, keys.join(',')).toContain('evt.targetOrbit');
     expect(keys).toContain('evt.payloadSep');
@@ -144,7 +161,7 @@ describe('full missions', () => {
     const cfg = mk({ vehicleId: 'protonm', satelliteId: 'comsat', siteId: 'baikonur', orbit: orbitById('geo'), payloadMassOverride: 2500 });
     const tuned = autotune(cfg);
     expect(tuned.best).not.toBeNull();
-    const sim = flyToEnd({ ...cfg, guidance: { ...cfg.guidance, kickAngle: tuned.best!.kickAngle, maxTurnRate: tuned.best!.maxTurnRate, loftAltitude: tuned.best!.loftAltitude } }, 4 * 86400);
+    const sim = flyToEnd({ ...cfg, guidance: { ...cfg.guidance, kickAngle: tuned.best!.kickAngle, maxTurnRate: tuned.best!.maxTurnRate, kickDuration: tuned.best!.guidance.kickDuration } }, 4 * 86400);
     const keys = sim.events.map((e) => e.key);
     expect(keys, sim.events.map((e) => `${Math.round(e.t)}:${e.key}:${JSON.stringify(e.params)}`).join('\n')).toContain('evt.targetOrbit');
     const el = sim.state.elements;

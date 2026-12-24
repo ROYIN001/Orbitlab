@@ -36,7 +36,7 @@ import type { MissionResultModel, ResultCause, ResultOutcome } from './result-co
  * programme anyone chose.
  */
 export const AUTO_GUIDANCE_FIELDS = [
-  'pitchOverAltitude', 'kickAngle', 'kickDuration', 'maxTurnRate', 'gravityTurnEnd', 'loftAltitude',
+  'pitchOverAltitude', 'kickAngle', 'kickDuration', 'maxTurnRate', 'gravityTurnEnd',
 ] as const satisfies readonly (keyof GuidanceParams)[];
 export type AutoGuidanceField = (typeof AUTO_GUIDANCE_FIELDS)[number];
 
@@ -49,7 +49,7 @@ export const LIMIT_FIELDS = ['pitchMax', 'pitchMin', 'slewRate', 'maxAccel', 'pa
 export type GuidanceField = AutoGuidanceField | (typeof LIMIT_FIELDS)[number];
 
 /** Display scale of each shown value: the panel's own fields take kilometres for these. */
-const SCALE: Partial<Record<GuidanceField, number>> = { gravityTurnEnd: 1e-3, loftAltitude: 1e-3, parkingAltitude: 1e-3 };
+const SCALE: Partial<Record<GuidanceField, number>> = { gravityTurnEnd: 1e-3, parkingAltitude: 1e-3 };
 
 /** One row of the computed-guidance card: the value flown, in the unit its field label names. */
 export interface AutoGuidanceRow {

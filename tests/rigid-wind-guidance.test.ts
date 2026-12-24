@@ -7,9 +7,8 @@ import { v3 } from '../src/physics/vec3';
 // Equator at +X: local up=+X, east=+Y, north=+Z. The kick is east.
 const input = (changes: Partial<GuidanceInputs> = {}): GuidanceInputs => ({
   t: 0, r: v3(R_EARTH + 1000, 0, 0), v: v3(100, 0, 0), vAir: v3(100, 0, 0),
-  altitude: 1000, altitudeAGL: 1000, q: 0, thrustAccelFull: 15, thrustAccel: 15,
-  timeToGo: () => 300, stageBurnTimeLeft: 250, stageDvLeft: 4000, nextStageAccel: 10,
-  kickStageAccel: 10, apoapsisAlt: 1500, isFirstStage: true, maxAccel: 40,
+  altitude: 1000, altitudeAGL: 1000, q: 0, thrustAccelFull: 15,
+  burnAhead: () => [{ a0: 15, ve: 3400, tb: 250, held: false }], isFirstStage: true, maxAccel: 40,
   maxQPlacard: 50000, requireDownrangeKick: true, ...changes,
 });
 const guidance = () => new AscentGuidance({ ...DEFAULT_GUIDANCE, pitchOverAltitude: 50, kickAngle: 4, kickDuration: 12 }, 90 * DEG, 0, 200000);

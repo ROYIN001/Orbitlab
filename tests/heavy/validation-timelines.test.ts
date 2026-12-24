@@ -8,7 +8,6 @@
 import { describe, expect, it } from 'vitest';
 import { flyMission } from '../validation/flight-harness';
 import { TIMELINE_REFERENCES } from '../validation/reference-data';
-import { expectTimelineMeasurements } from '../validation/timeline-measurements';
 import { formatRows, timelineRows } from '../validation/compare';
 
 /** W-L head, run 49095161356; Electron, Ariane 64 and PSLV-XL re-measured on S20-LV's vehicle data. See VALIDATION §10. */
@@ -16,8 +15,7 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   // every row agrees since 2026-10-01: the flown insertion, and the stored
   // programme fitted to the two heights (docs/VALIDATION.md §3)
   soyuzMs25: [],
-  // Both absent insertion measurements count as disagreements.
-  progressMs19: ['insertion/perigee', 'insertion/apogee'],
+  progressMs19: [],
   electronNtt: ['seco/time', 'kickSep/time'],
   ariane64Va267: [],
   atlasJuno: ['fairing/time'],
@@ -40,7 +38,7 @@ describe('published launch timelines (six-DOF)', () => {
     const flown = flyMission(ref.mission, 'sixDof', { after: ref.after ?? 10 });
     expect(flown.failed).toBe(false);
     const rows = timelineRows(ref, flown);
-    expectTimelineMeasurements(id, rows, flown);
+    expect(rows.filter((r) => !Number.isFinite(r.model))).toEqual([]);
     const disagree = rows.filter((r) => !r.agrees).map((r) => r.key.slice(id.length + 1));
     expect(disagree, `\n${formatRows(rows)}`).toEqual(DISAGREEMENTS[id]);
   });

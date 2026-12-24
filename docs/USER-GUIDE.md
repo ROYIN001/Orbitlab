@@ -115,7 +115,7 @@ three tips. **Next tip** changes the guidance text; the setup's **Next** moves b
 Payload and Orbit without replacing the mission.
 
 The **guidance** is the vehicle's own pitch programme — the pitch-over altitude, the kick and
-its duration, the pitch-program rate, the gravity-turn ceiling, the loft — the one
+its duration, the pitch-program rate and the gravity-turn ceiling — the one
 `tests/fleet-defaults.test.ts` and the six-DOF fleet fly to every reference orbit each vehicle
 can reach (LEO, the ISS plane, SSO, GTO, at 25, 50 and 90 % of the rated payload) with no
 tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. The card
@@ -1233,7 +1233,7 @@ file is newer and falls back to a satellite it knows. WebMCP's `configure_missio
 a satellite; given the loaded one's id, it keeps it.
 
 Under **Guidance parameters** you can hand-tune the ascent (kick angle, pitch-program rate,
-loft, pitch limits — see PHYSICS.md §5 for what each one does) or press **Auto-tune pitch
+pitch limits — see PHYSICS.md §5 for what each one does) or press **Auto-tune pitch
 program**, which flies the ascent headlessly over a grid of values and keeps the one with
 the largest remaining Δv. **Failure scenario** arms an engine-out, a thrust loss, a
 premature separation, a stuck fairing, a range-safety destruct, or a random one of those, at
@@ -1262,10 +1262,10 @@ the ascent *losses*, which only a flight measures. When the plan already says th
 marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
 the rating or above — the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
-whatever the budget says. That is what separates Proton-M / Briz-M carrying a 5.75 t
-spacecraft to the space station (which flies, with the Briz-M making up the difference) from
-the same rocket carrying the 7.15 t crew ship (which does not, because a 19.6 kN Briz-M
-cannot close a 690 m/s gap before the trajectory falls back into the atmosphere) — two
+whatever the budget says. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
+ship to the space station (which flies, with the Briz-M making up the difference) from
+the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
+cannot close the gap before the trajectory falls back into the atmosphere) — two
 missions the Δv budget alone reads as the same amber note.
 
 Press **Launch**. The mission starts on the pad, T‑10 s.
@@ -1785,9 +1785,8 @@ prediction of the cut-off, IGM solves in closed form with averaged gravity. If t
 cannot reach the target, the standard guidance takes over again (and the event log says so).
 **Guidance cycle** sets how often the law re-solves (1 s by default).
 
-In six-DOF flights with PEG or IGM the ascent load relief is also released at 4 °/s once the
-dynamic pressure falls below 500 Pa, where the standard flight releases it all at once and swings
-the stack by about 15° on Falcon 9.
+In six-DOF flights the load relief, which holds the nose within 15° of the air above 500 Pa, lets the
+command go at no more than 1 °/s, whichever guidance steers.
 
 The attitude-loop inspector's **Guidance** tab (§9) charts the time and velocity to go, the pitch
 the law steers against the standard law's (and its yaw out of the target plane), and the orbit it
@@ -1928,22 +1927,22 @@ which one.
 | 1.1 | Your first orbit | nothing | the 500 km orbit is reached, and its period (±1 min) and speed (±0.05 km/s) are worked out |
 | 1.2 | Into the station's plane | the launch time | the ISS plane is reached directly: i within 0.1°, Ω within 0.5° |
 | 1.3 | A Hohmann transfer | nothing | the 2 000 km circle is reached, and the apogee burn's Δv (±5 %) and the period are worked out with vis-viva |
-| 1.4 | Payload and Δv | the payload mass | at least 17.5 t to 500 km with 150 m/s of Δv left |
+| 1.4 | Payload and Δv | the payload mass | at least 22 t to 500 km with 150 m/s of Δv left |
 | 1.5 | Range safety and the launch site | the launch site | a site whose corridor licenses a polar launch, and the orbit |
 | 2.1 | Aerodynamic loads (Soyuz-2.1a) | the guidance (the acceleration limit) | peak q at most 25 kPa, the orbit reached, and the peak read (±1 kPa) |
-| 2.2 | PEG and IGM (Engineer) | the upper-stage guidance | 18.8 t to 500 km with an engine lost at T+80 s: the target orbit, explicit guidance engaged, 20 m/s left |
+| 2.2 | PEG and IGM (Engineer) | the upper-stage guidance | 22 t to 500 km with an engine lost at T+80 s: the target orbit, explicit guidance engaged, 100 m/s left |
 | 2.3 | Inertial navigation without GNSS (Engineer, six-DOF) | the IMU grade | the position error within 500 m up to MECO, GNSS still off |
 | 2.4 | Monte Carlo 3σ (Engineer, six-DOF) | a Monte Carlo set, and the run you fly | a run of the set seeded 1 flown on its own to orbit, its perigee and its miss from the target read (±1 km) |
-| 3.1 | One engine out | the payload mass | the orbit with an engine lost at T+80 s, carrying at least 17.5 t |
+| 3.1 | One engine out | the payload mass | the orbit with an engine lost at T+80 s, carrying at least 22 t |
 | 3.2 | A stuck gyro and the FDIR (Engineer, six-DOF) | the FDIR switch | the orbit, with IMU 1 voted out |
 | 3.3 | The crew's escape | nothing | the crew lands, and the peak load on them is read (±10 %) |
 | 4.1 | Reading the control loop (Engineer, six-DOF) | nothing | the pitch crossover and phase margin at max-Q read from the loop inspector (±10 %) |
 | 4.2 | Gains with margins (Engineer, six-DOF) | the pitch–yaw gains | at max-Q, a phase margin of 30° and a gain margin of 6 dB |
 | 4.3 | A step test in flight (Engineer, six-DOF) | the pitch–yaw gains, and the test you fly | a 2° pitch step flown before MECO overshoots by 6 % at most, and its overshoot is read (±5 points) |
 | 4.4 | Bending and the notch filter (Engineer, six-DOF) | the flexible-vehicle settings | through max-Q with the bending on and no breakup |
-| 5.1 | Bringing the booster home | the payload mass | at least 9 t to 500 km with the first stage on Landing Zone 1 |
+| 5.1 | Bringing the booster home | the payload mass | at least 13 t to 500 km with the first stage on Landing Zone 1 |
 | 5.2 | Rendezvous and docking | the rendezvous profile | docked within 4 h of launch, and the time read (±0.1 h) |
-| 5.3 | Sputnik-1 (1957) | the payload mass | PS-1 in orbit at 83.6 ± 0.1 kg, and the simulated period read at insertion (±0.2 min). Compare with the historical 215 × 939 km and 96.2 min. The simulation misses the target apogee. |
+| 5.3 | Sputnik-1 (1957) | the payload mass | PS-1 on the target orbit at 83.6 ± 0.1 kg, and the simulated period read at insertion (±0.2 min). Compare with the historical 215 × 939 km and 96.2 min. The simulation reaches it. |
 | 5.4 | Vostok-1 (1961) | the target orbit | the 181 × 327 km orbit Gagarin reached, and its period read (±0.2 min) |
 | 5.5 | Apollo 11: the way to the Moon (1969) | the target orbit | the S-IVB relit for the translunar injection (apogee past 300 000 km), and its Δv read (±3 %) |
 | 6.1 | THEOS-2 over Bangkok (Orbit section) | — worked from the data | the turn a sun-synchronous plane needs (±0.0005 °/day) and J₂'s (±0.01 °/day), the mean height (±2 km), the reach tilted 45° (±10 km), the local time over Bangkok (±0.02 h), and why a camera satellite flies such an orbit |

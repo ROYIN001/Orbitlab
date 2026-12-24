@@ -701,7 +701,7 @@ describe('Vostok-1 as the flight reports it, point-mass', () => {
       failure: s.failure, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 },
     });
     // every candidate that flew the over-burn into 168 × 314 km passes the insertion screen
-    const overBurnt = out.results.filter((r) => r.loftAltitude === 0 && r.reason !== 'suborbital:evt.outOfPropellant');
+    const overBurnt = out.results.filter((r) => r.reason !== 'suborbital:evt.outOfPropellant');
     expect(overBurnt.length).toBeGreaterThan(10);
     for (const r of overBurnt) expect(r.reason, `${r.kickAngle} ${r.maxTurnRate}`).toBe('ok');
     expect(out.best?.missionOnTarget, JSON.stringify(out.best?.missionMisses)).toBe(true);
