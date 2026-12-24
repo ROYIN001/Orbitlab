@@ -181,7 +181,7 @@ export class RigidRuntime {
    * `earth.density` where the evaluation's own height is at or above 86 km. NaN: each evaluation asks its own.
    */
   heldDensity = NaN;
-  /** The share of the attitude gas one coast turn leaves untouched: more while the turn has time (`BurnSequencer.coastTurn`). */
+  /** The share of the attitude gas one coast turn leaves untouched: more while the turn has time (`BurnSequencer.planTurn`). */
   coastReserve = HURRIED_RESERVE;
   constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions) {
     this.earth = options.earth;
