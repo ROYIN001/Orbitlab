@@ -795,6 +795,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.design.pressAgain': 'The rocket’s standard ascent misses this orbit. Find this mission’s own, or press Launch again to fly the standard one.',
   'setup.design.will': 'The rocket’s standard ascent misses this orbit. Launch first looks for one that reaches it.',
   'setup.design.note': 'This ascent was designed for the mission: the app flew many and kept the one that leaves the most propellant. Checked on 22 real flights of H-IIA, H3 and PSLV, such ascents were off by 9% in height and 4% in speed on average.',
+  'setup.design.note.falcon9': 'This ascent was designed for the mission, on the path Falcon 9\'s flights of 2025 and 2026 share. Checked on 21 real Starlink flights, such ascents were off by 9% in height and 4% in speed on average. With a light payload or a high orbit the difference may be larger.',
   'setup.design.first': 'Find the ascent before each launch',
   // pre-flight feasibility verdict
   'setup.verdict.readyMargin': 'Ready to simulate · {mass} kg of {cap} kg rated to {class}',

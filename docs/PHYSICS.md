@@ -1616,12 +1616,11 @@ screen's knife edge showed.
 
 ### 5.3 An ascent designed for its mission
 
-For Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_VEHICLES`,
+For Falcon 9, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_VEHICLES`,
 `src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
-a button does. The search can design Falcon 9 and Falcon Heavy too, but Launch does not ask it to: their
-ascents have not come near enough to published ones yet. A search flies up to 40 ascents headlessly in
-the point mass:
+a button does. The search can design Falcon Heavy too, but Launch does not ask it to: no published
+flight checks it. A search flies up to 40 ascents headlessly in the point mass:
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
@@ -1669,10 +1668,11 @@ not designed. Where nothing is found the vehicle's own guidance flies and the se
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
 set beforehand was 10 % for each, so the height **fails** it over all four vehicles. The ten Falcon 9
-flights are the cause (22.8 %, 20.4 % on its own guidance), and it keeps its own guidance for now. A
+flights are the cause (22.8 %, 20.4 % on its own guidance). A
 third set, 23 Falcon 9 flights of 2025 and 2026, gave 14.6 and 6.1 % (20.5 and 9.2 % on its own
-guidance), over the bound again; the mending made from it (9.1 and 5.9 % on the same flights) has met
-no unseen flight yet (S20-LV §13). The
+guidance), over the bound again. Mended from it (9.1 and 5.9 % on the same flights), the search met a
+fourth set, 21 Starlink flights, at 8.8 and 4.1 % (16.9 and 11.6 % on its own guidance), inside every
+bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
 the method; Electron was compared with none, and is designed because its own guidance falls short of

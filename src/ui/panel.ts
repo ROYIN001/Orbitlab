@@ -1459,7 +1459,7 @@ export class SetupPanel {
     });
     tools.appendChild(tuneBtn);
     tools.appendChild(this.el('p', 'field-note', t('setup.autotuneScope')));
-    if (g.design) tools.appendChild(this.el('p', 'field-note', t('setup.design.note')));
+    if (g.design) tools.appendChild(this.el('p', 'field-note', t(this.designNote())));
     if (!learning && !phone() && DESIGNED_VEHICLES.includes(this.state.vehicleId)) {
       const lab = this.el('label', 'checkbox'), box = this.el('input');
       box.type = 'checkbox';
@@ -1502,7 +1502,7 @@ export class SetupPanel {
     }
     gd.append(box);
     const designed = s.guidanceOverrides.design !== undefined;
-    if (designed) gd.append(this.el('p', 'field-note', t('setup.design.note')));
+    if (designed) gd.append(this.el('p', 'field-note', t(this.designNote())));
     else if (Object.keys(s.guidanceOverrides).length > 0) gd.append(this.el('p', 'field-note warn', t('setup.auto.adjusted')));
     const engineer = engineerSettings(s.dynamics).filter((key) => !designed || key !== 'explicitGuidance');
     if (engineer.length > 0) {
@@ -2466,6 +2466,11 @@ export class SetupPanel {
   }
 
   // ─── the ascent designed for the mission (S20-LV) ─────────────────────────
+
+  /** What a designed ascent was checked on: Falcon 9's flights are not the others'. */
+  private designNote(): string {
+    return this.state.vehicleId === 'falcon9' ? 'setup.design.note.falcon9' : 'setup.design.note';
+  }
 
   /** Whether the mission may be given a designed ascent and has none. A lesson sets its own flight. */
   private canDesign(): boolean {

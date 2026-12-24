@@ -15,7 +15,8 @@
 - **การตัดสิน:** เที่ยวบินอีก 11 เที่ยวปิดไว้ เปิดดูได้ครั้งเดียว และเกณฑ์เขียนไว้ในส่วนที่ 6 ก่อนเห็นผล
 - **ผลสอบสองครั้ง (24 ธ.ค.):** ครั้งแรก 11 เที่ยวบิน ความสูงคลาด 18.6 % คุณเลือกให้แก้ก่อนรวม ครั้งที่สอง 32 เที่ยวบิน คลาด 12.9 % ในความสูงและ 8.4 % ในความเร็ว (แอปเดิม 31.6 และ 12.0 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % ทั้งสองครั้ง หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 10.2 % แต่ตัวเลขนี้ไม่ใช่ผลสอบ (ส่วนที่ 9 ถึง 11)
 - **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
-- **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 (ส่วนที่ 13)
+- **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
+- **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ จะเปิดใช้หรือไม่เป็นคำตัดสินของคุณ (ส่วนที่ 14)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -464,3 +465,23 @@ Over the fleet's twelve Falcon 9 cases (four orbits at 25, 50 and 90 % load) the
 - The overlay's clock is taken as it stands. The reading 3 s late is told beside it.
 - The set is opened once, with the method frozen and its commit named.
 - Whether Falcon 9 is then turned on, on that much evidence, is the owner's to say.
+
+## 14. The fourth exam (24 December 2026)
+
+The reference seat drew 21 Starlink flights from eight pairs of group and site; the index holds none of group 12. The method was frozen at `c554f43b` (the same tree as `d10f267b` on main), all 63 traces were flown and hashed, and the set was opened once.
+
+| | One vote per flight (21) | One vote per pair (8) |
+|---|---|---|
+| The search, point mass: height, speed | 8.8 %, 4.1 % | 8.6 %, 4.1 % |
+| The search, six-DOF | 9.3 %, 4.4 % | 9.1 %, 4.4 % |
+| Falcon 9's own guidance | 16.9 %, 11.6 % | 17.0 %, 11.6 % |
+
+- **L1 and L2 hold**, in the point mass and in six-DOF, in both readings.
+- L3 holds: nearer on 20 of 21. L4 holds: none farther.
+- L5 holds as it is written, and says nothing here: the own guidance brings none of the 21 to orbit, so none could be lost. The search brings 17. It misses on four:
+  - Starlink 17-12, with an estimated 17.5 t to a sun-synchronous orbit, is more than the model's rocket carries there with its booster on a drone ship. No design is found, so the own guidance flies.
+  - Starlink 11-12, 11-15 and 11-23 go to 53° from Vandenberg. The app's corridor there ends at 61.6° (`src/data/sites.ts`), so the second burn has to turn the plane as well, runs dry, and leaves them at 180 × 288 km. The ascent itself is 5.9 to 7.4 % off in height.
+- A second scorer, written from the terms alone, found the same figures.
+- Beside it: with the overlay's clock read 3 s late the search is 5.0 and 3.9 % off. The first motion shows 2.5 to 3.2 s after zero on these 21 flights too.
+
+**What it is worth.** Every bound holds, on heavy payloads to low circles, with masses that are estimates. For light payloads, transfer orbits and flights back to the launch site the evidence is the third set, which shaped the method: 9.1 and 5.9 %. The profiles stay class C. Falcon Heavy has no published flight to check it on and keeps its own guidance.

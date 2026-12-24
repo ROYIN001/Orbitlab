@@ -11,10 +11,10 @@ import { SIDEREAL_DAY } from '../physics/constants';
 
 /**
  * The launch vehicles whose missions get an ascent of their own: those whose designs came nearer to published flights than the
- * vehicle's own guidance (S20-LV §11), and Electron, whose own guidance falls short of orbit near its rated load. Falcon 9
- * and Falcon Heavy, which the search can design as well, wait for a third exam (the owner, 2026-12-24).
+ * vehicle's own guidance (S20-LV §11; Falcon 9 §14), and Electron, whose own guidance falls short of orbit near its rated load.
+ * Falcon Heavy, which the search can design as well, has no published flight to check it on.
  */
-export const DESIGNED_VEHICLES: readonly string[] = ['ariane64', 'vegac', 'h2a202', 'h3', 'pslvxl', 'electron'];
+export const DESIGNED_VEHICLES: readonly string[] = ['ariane64', 'vegac', 'h2a202', 'h3', 'pslvxl', 'electron', 'falcon9'];
 
 /** What a design adds to a mission. */
 export interface DesignSettings {
