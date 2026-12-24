@@ -11,7 +11,7 @@ import { missionVerdict, SetupPanel } from '../src/ui/panel';
 import { assessMission, sunSyncCeiling } from '../src/config/verdict-core';
 import { reviewLaunchTime } from '../src/design/review-model';
 import { designTargetOrbit } from '../src/design/satellite-launch';
-import { designFigures, designFromTemplate, satelliteChecks, ssoInclinationDeg, withValue } from '../src/design/satellite-model';
+import { designFigures, designFromTemplate, satelliteChecks, ssoInclinationDeg, withSso, withValue } from '../src/design/satellite-model';
 import { ORBIT_PRESETS, orbitById } from '../src/data/orbits';
 import { SITES, siteById, type SiteExtra } from '../src/data/sites';
 import { satelliteById } from '../src/data/satellites';
@@ -107,12 +107,22 @@ describe('the first window after a time, as the Build page asks for it', () => {
         // a minute and more before the window it is that window, from half a minute before it the next day's
         expect(Math.min(Math.abs(t.getTime() - day), s === -60 ? Math.abs(t.getTime() - w) : Infinity), `${site.id} ${s} s`).toBeLessThan(1e3);
       }
+      // no window that has gone: each quarter of a second of the four minutes after one
+      for (let ms = 150e3; ms < 210e3; ms += 250) {
+        const t = reviewLaunchTime(orbit, site.id, new Date(w + ms)).getTime();
+        expect(Math.abs(t - day), `${site.id} ${ms} ms`).toBeLessThan(1e3);
+      }
       for (const h of [1, 5, 12, 20]) {
         const at = new Date(w + h * 3600e3);
         expect(firstWindow(orbit, site, at)!.time.getTime(), `${site.id} ${h} h`).toBe(launchWindows(orbit, site, at, 1)[0].time.getTime());
       }
     }
   }, 30_000);
+
+  it('is not the window three and a half minutes gone', () => {
+    const at = reviewLaunchTime(orbitById('sso'), 'vandenberg', new Date('2026-12-27T06:55:00Z'));
+    expect(Math.abs(at.getTime() - Date.parse('2026-12-28T06:52:04.752Z'))).toBeLessThan(1e3);
+  });
 });
 
 describe('a Sun-synchronous target too high for one to exist', () => {
@@ -179,7 +189,9 @@ describe('a Sun-synchronous design too high for one to exist', () => {
     const d = design(8000e3, 100);
     expect(d.orbit).toMatchObject({ sso: true, perigee: 8000e3, inclination: 100 });
     expect(satelliteChecks(d, designFigures(d, 2461300.5)).some((c) => c.key === 'build.sat.warn.noSso')).toBe(true);
-    expect(designTargetOrbit(d)).toMatchObject({ orbitId: 'custom', orbit: { inclination: 100, perigee: 8000e3 } });
+    // with no plane to hit, as with the switch off: 0° has no node, and the local time would not last
+    expect(designTargetOrbit(d)).toEqual(designTargetOrbit(withSso(d, false)));
+    expect(designTargetOrbit(d)).toMatchObject({ orbitId: 'custom', orbit: { inclination: 100, perigee: 8000e3, raanMode: 'free' } });
   });
 
   it('and one that can be Sun-synchronous stays so', () => {

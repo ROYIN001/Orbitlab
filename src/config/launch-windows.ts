@@ -16,10 +16,10 @@ import type { OrbitSpec } from '../types';
 
 /** How far before a window a search is clear of every other, ms: over the minutes a Sun-synchronous one moves in a day. */
 const CLEAR = 600e3;
-/** Two times this close are one window, ms: found again from elsewhere, a window comes back within 0.6 s. */
+/** Two times this close are one window, ms: found again from elsewhere, a window comes back within 0.8 s. */
 const SAME_WINDOW = 5e3;
-/** A launch time up to this long before a window is in it, ms: the field and the rows are written to the minute. */
-const IN_WINDOW = 65e3;
+/** A launch time up to a minute before a window is in it, ms: the field and the rows are written to the minute. */
+const IN_WINDOW = 60e3;
 
 /** `launchWindows`' first window after `from`, on its plane: its own answer, to the millisecond, where that is right. */
 export function firstWindow(orbit: OrbitSpec, site: SiteExtra, from: Date, nodeShiftDeg?: number): LaunchWindow | null {
@@ -27,7 +27,9 @@ export function firstWindow(orbit: OrbitSpec, site: SiteExtra, from: Date, nodeS
   const found = search(from.getTime());
   if (!found) return null;
   const again = search(found.time.getTime() - CLEAR);
-  return Math.abs(again.time.getTime() - found.time.getTime()) < SAME_WINDOW ? found : again;
+  if (Math.abs(again.time.getTime() - found.time.getTime()) < SAME_WINDOW) return found;
+  // the right window of the wrong answer's day can be the one just gone: then the next
+  return again.time.getTime() < from.getTime() ? search(again.time.getTime() + CLEAR) : again;
 }
 
 /** The next `count` windows from `from` on, the one it is at included. None when any time will do. */
@@ -46,4 +48,4 @@ export function windowsFrom(orbit: OrbitSpec, site: SiteExtra, from: Date, count
 
 /** The next `count` windows after the launch time, without the one it is in. */
 export const windowsAfter = (orbit: OrbitSpec, site: SiteExtra, launchTime: Date, count: number, nodeShiftDeg?: number): LaunchWindow[] =>
-  windowsFrom(orbit, site, new Date(launchTime.getTime() + IN_WINDOW), count, nodeShiftDeg);
+  windowsFrom(orbit, site, new Date(launchTime.getTime() + IN_WINDOW + SAME_WINDOW), count, nodeShiftDeg);

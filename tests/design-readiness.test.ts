@@ -83,7 +83,8 @@ describe('readiness review · the catalogue gets the setup panel’s verdict', (
    * the Cape). Not reached, and not reachable from the catalogue with this
    * composition: `beyondCapability` (no single-shot catalogue stack is short
    * of the orbit its plan aims at — the plan closes at 200 km instead, which
-   * is `noRestart`) and `siteChanged` (an input the panel sets, false here).
+   * is `noRestart`), `siteChanged` (an input the panel sets, false here) and
+   * `noSunSync` (the one Sun-synchronous preset is at 600 km).
    */
   it('gives verdictFor’s verdict, probe and all, on a set of rows that takes every branch the catalogue reaches', () => {
     const byKey = new Map(allCases().map((c) => [caseKey(c), c]));

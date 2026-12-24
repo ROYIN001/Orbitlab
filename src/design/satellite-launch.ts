@@ -39,8 +39,8 @@
  * same sun-synchronous flag and local time, or the same inclination and node
  * — otherwise the custom target the mission file already takes, with the
  * design's apsides, its inclination (or `'sso'`, which Launch works out for
- * the size as the design does; the design's own where the orbit is too high
- * to be sun-synchronous, as its checks say), its node's local time or right ascension
+ * the size as the design does; the design's own, and no local time, where the
+ * orbit is too high to be sun-synchronous, as its checks say), its node's local time or right ascension
  * where it fixes one, and the perigee on the node (ω = 0, as the design's
  * figures take it). A preset whose inclination is the launch site's
  * (`'site'`) or whose perigee is not on the node (Molniya, Tundra) is never
@@ -138,10 +138,12 @@ export function designTargetOrbit(design: Pick<SatelliteDesign, 'orbit'>): { orb
     if (p.id === 'custom' || p.inclination === 'site' || p.argPerigee !== 0 || p.suborbital) continue;
     if (sameOrbit(presetDesignOrbit(p.id), o)) return { orbitId: p.id, orbit: { ...p } };
   }
-  const byLtan = o.sso && o.ltan !== undefined;
+  // too high to be Sun-synchronous: as with the switch off, at the inclination typed and with no local time to keep
+  const sso = o.sso && ssoInclinationDeg(o.perigee, o.apogee) !== null;
+  const byLtan = sso && o.ltan !== undefined;
   const orbit: OrbitSpec = {
     ...orbitById('custom'),
-    perigee: o.perigee, apogee: o.apogee, inclination: o.sso && ssoInclinationDeg(o.perigee, o.apogee) !== null ? 'sso' : o.inclination, argPerigee: 0,
+    perigee: o.perigee, apogee: o.apogee, inclination: sso ? 'sso' : o.inclination, argPerigee: 0,
     raanMode: byLtan ? 'ltan' : o.raan !== undefined ? 'fixed' : 'free',
   };
   if (byLtan) orbit.ltan = o.ltan;
