@@ -36,6 +36,8 @@ export interface ResolvedTarget {
   raanMode: OrbitSpec['raanMode'];
   /** a trajectory back to the surface, not an orbit (`OrbitSpec.suborbital`) */
   suborbital?: boolean;
+  /** reached from a designed ascent's parking orbit (`AscentDesign.parking`): the first burn out of it is made at a node */
+  fromParking?: boolean;
 }
 
 import type { AltitudeMeasure } from './rigid/orbit-prediction';
@@ -923,7 +925,7 @@ export function planBurns(target: ResolvedTarget, ascentInc: number, hIns: numbe
     const dv = Math.abs(visViva(rIns, aT) - visViva(rIns, aIns));
     burns.push({
       id: 'raise', kind: 'raiseApoapsis',
-      atU: needPlane ? 'node' : circularTarget ? 'asap' : target.argp,
+      atU: needPlane || target.fromParking ? 'node' : circularTarget ? 'asap' : target.argp,
       targetApoapsis: target.apogee, dvEstimate: dv, done: false,
     });
     vAtApo = visViva(rA, aT);
@@ -1038,7 +1040,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   // left in (Vostok-1) is planned, aimed and cut off on that one; `judged` is
   // what it is held to (`ascentMargin` and the plan's `target`).
   const aim = cfg.orbit.aim ? resolveTarget({ ...cfg.orbit, ...cfg.orbit.aim }, site, cfg.launchTime) : undefined;
-  const target = aim ?? judged;
+  const target: ResolvedTarget = { ...(aim ?? judged), ...(cfg.guidance.design?.parking ? { fromParking: true } : {}) };
   const { inc: ascentInclination } = ascentInclinationFor(target, site);
   const direction = launchDirection(site, ascentInclination, undefined, cfg.orbit.descending);
   const descending = direction.descending;
@@ -1088,7 +1090,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const ascentReaches = (h: number, ha: number): boolean =>
     dvStrong - ascentCostHere(h, ha) >= ASCENT_MARGIN_REQUIRED;
 
-  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : Math.max(parkingOverride, insertionAltitudeFor(target));
+  const parkingDesign = cfg.guidance.design?.parking === true && parkingOverride > 0;
+  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : parkingDesign ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target));
   // The ascent flies straight into the transfer ellipse whose apogee is the
   // target (capped): that is what most launchers do, it saves a restart, and —
   // more importantly for the guidance — it gives the closed loop and the
@@ -1117,6 +1120,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   if (!target.suborbital && !crewed && !cfg.guidance.design?.parking && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
     insertionApoapsis = haCandidate;
   }
+  // a designed ascent's parking orbit rises from its cut-off to the target's perigee, where the next burn is made
+  if (parkingDesign) insertionApoapsis = Math.max(insertionAltitude, Math.min(target.perigee, DIRECT_APOAPSIS_CAP));
   // A suborbital target is cut off on its way up, at the height the ascent
   // flies to, climbing at the rate of the target ellipse there.
   const suborbitalAim: SuborbitalAim | undefined = target.suborbital ? { a: target.a, p: target.a * (1 - target.e * target.e) } : undefined;

@@ -11,7 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { ONE_BURN_FIRST, ONE_BURN_RESERVE, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
+import { ONE_BURN_FIRST, ONE_BURN_RESERVE, PARKING_PERIGEE, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -192,7 +192,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const guidanceFor = ({ kickAngle, direct, coastS, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
-    return { ...own, ...designedPitchOver(own, kickAngle), ...(direct ? { parkingAltitude: target.perigee } : {}), design };
+    return { ...own, ...designedPitchOver(own, kickAngle), ...(direct ? { parkingAltitude: parking ? Math.min(target.perigee, PARKING_PERIGEE[vehicleDataId(vehicle)] ?? target.perigee) : target.perigee } : {}), design };
   };
   const steered = (base: MissionConfig, dynamics: DynamicsConfig, c: DesignChoice): MissionConfig => ({
     ...base, guidance: guidanceFor(c), guidanceResolved: true,

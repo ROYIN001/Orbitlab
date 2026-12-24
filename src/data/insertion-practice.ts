@@ -38,3 +38,9 @@ export const TRANSFER_PARKING: Readonly<Record<string, string>> = {
   h2a202: 'JAXA, launch plans of H-IIA F31 and F34: 7.7 km/s at 271 and 292 km at the first cut-off',
   h3: 'JAXA, launch plan of H3 F9: 7.5 km/s at 452 km at the first cut-off',
 };
+/**
+ * The height at which that first burn ends, m, where it is not the target's own perigee: the orbit then rises to the
+ * target's perigee, where the second burn is made. Webcast telemetry of Es’hail 2 and Telstar 19 VANTAGE: level at 164 to 165 km at the cut-off of
+ * both, and at 183 and 251 km a third of an orbit later, for perigees of about 185 and 244 km.
+ */
+export const PARKING_PERIGEE: Readonly<Record<string, number>> = { falcon9: 165e3, falconheavy: 165e3 };
