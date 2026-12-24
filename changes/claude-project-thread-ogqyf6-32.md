@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| S20 Phase 4, LV-3b: the burns after the ascent | In review | MTG-S1, O3b mPower 11-13, EchoStar 25 and Sirius SXM-11 reach their orbits, plane included, in the point mass and in six-DOF. The 122 fleet cases are unchanged in the point mass. | [S20-LV.md](plan/S20-LV.md) §15 |
+| S20 Phase 4, LV-3b: the burns after the ascent | In review | All seven flights of the third set to high orbits reach them, plane included, in the point mass (5 before) and in six-DOF (2 before). The 122 fleet cases are unchanged in the point mass. | [S20-LV.md](plan/S20-LV.md) §15 |

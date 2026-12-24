@@ -502,7 +502,8 @@ The reference seat drew 21 Starlink flights from eight pairs of group and site; 
 | O3b mPower 11-13 | 171 × 6,650 km, 28.6° | 301 × 6,653 km, 16.9° | 300 × 6,662 km, 16.9° |
 | EchoStar 25 | 208 × 21,979 km, 28.6° | 265 × 21,979 km, 26.9° | 264 × 22,015 km, 26.9° |
 | Sirius SXM-11 | 181 × 19,599 km, 28.6° | 200 × 19,599 km, 27.0° | 200 × 19,628 km, 27.0° |
+| Dror-1 | 175 × 201 km, 28.6° | 202 × 61,879 km, 24.4° | 202 × 61,959 km, 24.2° |
 
-All four missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,098 km at 21.2° and 301 × 6,651 km at 16.9°), and the five other flights of the third set to high orbits fly as before. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
+All five missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,098 km at 21.2° and 301 × 6,651 km at 16.9°), and the five others of the third set's seven flights to high orbits fly as before. The two GPS flights reached theirs in six-DOF before too. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
 
-The 122 cases of the fleet matrix end exactly as before in the point mass, on the vehicles' own guidance. These are the third set's flights, which are open: they show the faults mended, and prove nothing new about the ascents. The gas the stage starts with (30 kg) is an estimate.
+The 122 cases of the fleet matrix end exactly as before in the point mass, on the vehicles' own guidance. In six-DOF 51 of them were flown on both trees, one payload for each vehicle and orbit: 43 end exactly as before, and 8 (Falcon 9, Falcon Heavy, Ariane 64, Electron and Starship) within 0.1 km of the orbit they had, each with more attitude gas left (Falcon 9 to 500 km: 11.9 kg, 7.0 before). These are the third set's flights, which are open: they show the faults mended, and prove nothing new about the ascents. The gas the stage starts with (30 kg) is an estimate.
