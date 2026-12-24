@@ -237,7 +237,10 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     const stretched = (id: string) => remix(vehicleById(id), [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-r', 'R').spec.guidanceDefaults!;
     const { kickDuration: _own, ...electron } = vehicleById('electron').guidanceDefaults!;
     expect(stretched('electron')).toEqual({ ...electron, kickAngle: REMIX_KICK, maxTurnRate: REMIX_TURN_RATE });
-    expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, maxTurnRate: REMIX_TURN_RATE });
+    // a narrow kick falls with the climb the stack has left off the pad, a fifth more propellant taking half of a Falcon 9's
+    expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, kickAngle: expect.closeTo(1.52, 1), maxTurnRate: REMIX_TURN_RATE });
+    // and not at all on a stack made lighter
+    expect(remix(vehicleById('falcon9'), [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'custom-l', 'L').spec.guidanceDefaults!.kickAngle).toBe(3);
     for (const v of VEHICLES) {
       const g = stretched(v.id);
       expect(g.kickAngle, v.id).toBeLessThanOrEqual(REMIX_KICK);

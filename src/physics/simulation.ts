@@ -28,7 +28,7 @@ import { siteById, type SiteExtra } from '../data/sites';
 import { designedVehicle, payloadVehicle, missionVehicle, openTopVehicle } from '../data/vehicles';
 import { missionSatellite } from '../data/satellites';
 import { G0, MU_EARTH, R_EARTH, OMEGA_EARTH, DEG, RAD } from './constants';
-import { Vec3, v3, add, addScaled, sub, scale, dot, cross, norm, normalize, slerpLimited, clone } from './vec3';
+import { Vec3, v3, add, addScaled, sub, scale, dot, cross, norm, normalize, slerpLimited, turnLimited, clone } from './vec3';
 import { atmosphere } from './atmosphere';
 import { dragCoefficient, tumblingDragCoefficient } from './aero';
 import { cloneRigidTelemetry, type RigidCommand } from './rigid/telemetry';
@@ -1076,7 +1076,8 @@ export class Simulation {
       // Whichever law steers takes the nose over where it was last commanded, where the load relief held it if that did,
       // and swings it no faster than ASCENT_COMMAND_RATE (or the vehicle's own).
       if (cmd.planned && this.steered) {
-        dirCmd = slerpLimited(this.steered.dir, dirCmd, ASCENT_COMMAND_RATE * (s.t - this.steered.t));
+        const most = ASCENT_COMMAND_RATE * (s.t - this.steered.t);
+        dirCmd = this.cfg.guidance.design?.azimuthDeg !== undefined ? turnLimited(this.steered.dir, dirCmd, most, up) : slerpLimited(this.steered.dir, dirCmd, most);
         s.pitchCmd = Math.asin(Math.max(-1, Math.min(1, dot(dirCmd, this.explicitGuidance?.engaged ? plumb : up)))) / DEG;
       }
       this.steered = { dir: dirCmd, t: s.t };
