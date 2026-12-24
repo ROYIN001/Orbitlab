@@ -1,5 +1,15 @@
 /** OE-7 started from the orbit and the drag that OE-8 found, then from a conjunction message open in Sky (plan S20-3B-followup, row P1). */
+import { readFileSync } from 'node:fs';
+
 export const timeoutMs = 420_000;
+
+/**
+ * The station's set from a file, on the day of its epoch. The catalogue's own is refreshed before the site is published,
+ * and on some days a day of the station's motion does not tell its drag (0.0031 ± 0.0024 on 2026-12-24).
+ */
+const station = readFileSync(new URL('../../fixtures/gp/iss.tle', import.meta.url));
+const [year, day] = [0, 0].map((_, i) => Number(station.toString().split(/\r?\n/)[1].slice(...[[18, 20], [20, 32]][i])));
+const READING = new Date(Date.UTC(2000 + year, 0, 1) + (day - 1 + 0.1) * 86400e3);
 
 /** A message about the station and another object: states 100 m apart, the whole covariance of each. */
 const NAMES = ['R', 'T', 'N', 'RDOT', 'TDOT', 'NDOT'].flatMap((row, i, all) => all.slice(0, i + 1).map(column => `C${row}_${column}`));
@@ -20,10 +30,13 @@ export default async function sources(t) {
     ['en', 1024, 'Orbit from observations', 'Position uncertainty', { rates: 'no velocity uncertainty' }],
     ['ru', 320, 'Орбита по наблюдениям', 'Неопределённость положения', { rates: 'нет неопределённости скорости' }],
   ]) {
-    const { page, context, checkErrors, shot } = await t.open({ hash: '#/orbit/engineer', lang, viewport: { width, height: width === 320 ? 640 : 850 }, touch: width === 320 });
+    const { page, context, checkErrors, shot } = await t.open({ hash: '#/orbit/engineer', lang, viewport: { width, height: width === 320 ? 640 : 850 }, touch: width === 320, fixedTime: READING });
     try {
       const check = (v, m) => t.check(v, lang + ' · ' + m);
       await page.locator('.pg-mode').last().click();
+      await page.locator('.pg-sky-import input[type=file]').setInputFiles({ name: 'station.tle', mimeType: 'text/plain', buffer: station });
+      // the packaged catalogue's station is on the page already, under the same name
+      await page.waitForFunction(() => document.querySelector('.pg-sky .pg-preset select')?.value === 'imported', null, { timeout: 30_000 });
       const open = async title => {
         const button = page.getByRole('button', { name: title, exact: true });
         await button.waitFor({ timeout: 60_000 });
