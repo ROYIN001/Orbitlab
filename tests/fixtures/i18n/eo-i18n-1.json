@@ -2,7 +2,7 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "d30f6ec60c776aea4210388784759cb3eca01383",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the launch windows and Sun-synchronous targets' pull request (#360). Two keys differ between the six dumps: one new (setup.verdict.noSunSync) and one reworded in Russian (data.from.snapshot); all others in order. See docs/development/reports/3B-OE-live-test.md."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the launch windows and Sun-synchronous targets' pull request (#361). Two keys differ between the six dumps: one new (setup.verdict.noSunSync) and one reworded in Russian (data.from.snapshot); all others in order. See docs/development/reports/3B-OE-live-test.md."
   },
   "unionKeys": 5224,
   "languages": {
