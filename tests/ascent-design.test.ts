@@ -8,10 +8,11 @@ import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
 import { ALL_VEHICLES, designedVehicle, vehicleById } from '../src/data/vehicles';
 import { designAscent, designedPitchOver, nearInsertion, owedTo } from '../src/physics/ascent-design';
+import { flyToTarget } from '../src/physics/autotune';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { insertionTarget } from '../src/physics/explicit-guidance';
-import { planMission } from '../src/physics/mission';
+import { launchWindows, planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import { cross, dot, norm, sub, v3 } from '../src/physics/vec3';
 
@@ -321,6 +322,21 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(flown.state.elements.periapsisAlt).toBeCloseTo(out.best!.perigee, 6);
     // the caller's own mission is not touched
     expect(cfg.guidance.design).toBeUndefined();
+  }, 120_000);
+
+  it('ends in the plane asked for when launched at the time its late turn asks for', () => {
+    const orbit = orbitById('sso'), site = siteById('tanegashima'), from = new Date('2026-09-22T18:00:00Z');
+    const at = (nodeShiftDeg?: number) => launchWindows(orbit, site, from, 1, undefined, nodeShiftDeg)[0].time;
+    const out = designAscent({ ...mission('h2a202', 'tanegashima', orbit, 1500), launchTime: at() });
+    expect(out.best).toMatchObject({ direct: true, published: true, onTarget: true });
+    const shift = out.config!.guidance.design!.nodeShiftDeg!;
+    expect(shift).toBeGreaterThan(1.5);
+    expect(shift).toBeLessThan(5);
+    const flown = flyToTarget({ ...out.config!, launchTime: at(shift) }, out.config!.guidance);
+    expect(flown).toMatchObject({ onTarget: true, onOrbit: true });
+    expect(Math.abs(flown.nodeShiftDeg)).toBeLessThan(0.5);
+    // at the time of the direct heading the orbit is right and the plane is not
+    expect(flyToTarget({ ...out.config!, launchTime: at() }, out.config!.guidance)).toMatchObject({ onTarget: false });
   }, 120_000);
 
   it('leaves the atmosphere on the vehicle\'s published path, whatever the payload', () => {

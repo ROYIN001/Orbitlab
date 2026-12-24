@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { clearGuidance, DESIGNED_VEHICLES, designable, designSettings } from '../src/config/designed-ascent';
+import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, designSettings } from '../src/config/designed-ascent';
 import { validateConfigInput, type ConfigInput } from '../src/config/validation';
 import { TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { orbitById } from '../src/data/orbits';
-import { vehicleById } from '../src/data/vehicles';
+import { siteById } from '../src/data/sites';
+import { missionVehicle, vehicleById } from '../src/data/vehicles';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
+import { launchWindows, planMission } from '../src/physics/mission';
 import { runDesignJob, type DesignReply, type DesignRequest, type DesignWorker } from '../src/physics/tune-job';
 import type { MissionConfig } from '../src/types';
 
@@ -35,6 +37,25 @@ describe('S20-LV: which missions fly an ascent designed for them', () => {
     })) expect(designable(mission(more)), why).toBe(false);
     expect(designable(mission({ vehicleId: 'falcon9', siteId: 'cape' }))).toBe(true);
     for (const [vehicleId, siteId] of [['h2a202', 'tanegashima'], ['falcon9', 'cape']]) expect(designable(mission({ vehicleId, siteId, orbit: { ...orbitById('gto') } }))).toBe(true);
+  });
+
+  it('opens its launch windows as much earlier as its late turn takes the plane east', () => {
+    const orbit = orbitById('sso'), site = siteById('tanegashima'), from = new Date('2026-09-22T18:00:00Z');
+    const cfg = designed(true), shift = 2.6;
+    const late: MissionConfig = { ...cfg, guidance: { ...cfg.guidance, design: { ...cfg.guidance.design!, nodeShiftDeg: shift } } };
+    const [plain] = launchWindows(orbit, site, from, 1), [early] = launchWindows(orbit, site, from, 1, undefined, shift);
+    // 2.6 of 360 degrees of a sidereal day; the sun-synchronous plane moves by under a second's worth meanwhile
+    expect((plain.time.getTime() - early.time.getTime()) / 1000).toBeCloseTo(shift / 360 * 86164.0905, -1);
+    expect(Math.abs(designedLaunchTime(plain.time, designSettings(late)).getTime() - early.time.getTime())).toBeLessThan(5e3);
+    expect(designedLaunchTime(plain.time, designSettings(cfg))).toEqual(plain.time);
+    // each flight, at its own time, is expected in the plane asked for
+    const error = (c: MissionConfig, launchTime: Date): number => {
+      const plan = planMission({ ...c, launchTime }, site, missionVehicle(c));
+      return Math.abs(plan.raanExpected - plan.target.raan!) * 180 / Math.PI;
+    };
+    expect(error(cfg, plain.time)).toBeLessThan(0.1);
+    expect(error(late, early.time)).toBeLessThan(0.1);
+    expect(error(late, plain.time)).toBeCloseTo(shift, 1);
   });
 
   it('keeps a design as figures a mission may carry, and takes back what it brought', () => {

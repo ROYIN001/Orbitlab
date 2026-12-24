@@ -557,15 +557,15 @@ const designed = (kickAngle: number, kickDuration = kickAngle, more: Partial<Des
   guidance: { kickAngle, kickDuration, maxTurnRate: 1, design: { handoverQ: 500 }, ...more }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
-  'ariane64/leo/90': designed(6.5, 8),
-  'ariane64/iss/50': designed(33),
-  'ariane64/iss/90': designed(11),
-  'ariane64/sso/50': designed(30),
+  'ariane64/leo/90': designed(14.22),
+  'ariane64/iss/50': designed(16.61),
+  'ariane64/iss/90': designed(13.79),
+  'ariane64/sso/50': designed(16.65),
   'ariane64/sso/90': designed(14),
   'electron/leo/90': designed(33),
   'electron/iss/90': designed(33),
   'electron/sso/90': designed(33),
-  'h2a202/iss/90': designed(14, 14, { parkingAltitude: 420e3, design: { handoverQ: 500, direct: true } }),
+  'h2a202/iss/90': designed(9.66, 9.66, { parkingAltitude: 420e3, design: { handoverQ: 500, direct: true } }),
 };
 
 const NEEDS_DESIGN: Record<string, string> = {};
