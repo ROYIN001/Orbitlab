@@ -33,8 +33,10 @@ const SITES = [
 ] as const;
 /** How long a table is fitted before the panel says what to look at, ms: a day's forty rows take about ten seconds. */
 const SLOW = 30_000;
-/** Each object's table as it was left, while the page is open: closing the window does not lose what was typed. */
-const kept = new Map<number, string>();
+/** A table, with the switch that says how its elevations were measured. */
+type Table = { text: string; apparent: boolean };
+/** Each object's table as it was left, the tables that examples took the place of and the last example, while the page is open: closing the window loses none. */
+const kept = new Map<string | number, Table & { before: Table[]; written: string }>();
 export function mount(root: HTMLElement, first: Reading, capture: () => Reading, closed: AbortSignal, host: Host) {
   const { t, getLang, button, el } = host;
   const w = text[getLang()], n = numerical[getLang()], shared = sky[getLang()];
@@ -81,14 +83,30 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   area.wrap = 'off';
   area.setAttribute('aria-label', w.fromTable);
   area.placeholder = 'site Bangkok 13.736 100.523 10\n2026-12-18T01:02:00Z Bangkok azel 123.4 25.6 0.006 0.006';
-  const put = (value: string) => { area.value = value; kept.set(first.elements.satnum, value); };
-  area.value = kept.get(first.elements.satnum) ?? '';
-  area.addEventListener('input', () => { kept.set(first.elements.satnum, area.value); });
-  // An example takes the place of what was typed, and this button brings that back.
-  let before = '', written = '';
-  const undo = button('watch-btn undo', w.undo, () => { const now = area.value; put(before); before = now; clear(n.changed); });
-  undo.hidden = true;
-  const apparent = check(w.apparent, 'apparent', false);
+  // an object without a catalogue number yet goes by its designator or its name
+  const { satnum, intldesg, name: called } = first.elements, id = satnum || intldesg || called || '';
+  const left = kept.get(id) ?? { text: '', apparent: false, before: [], written: '' };
+  kept.set(id, left);
+  const apparent = check(w.apparent, 'apparent', left.apparent);
+  area.value = left.text;
+  area.addEventListener('input', () => { left.text = area.value; });
+  apparent.input.addEventListener('input', () => { left.apparent = apparent.input.checked; });
+  const put = (table: Table) => { area.value = left.text = table.text; apparent.input.checked = left.apparent = table.apparent; };
+  /** The table shown is never one of those to go back to, or a press of the button would change nothing. */
+  const drop = (table: Table) => { left.before = left.before.filter(b => b.text !== table.text || b.apparent !== table.apparent); };
+  // An example takes the place of what was typed; this button goes back through the tables, and the one it takes away comes round last.
+  const undo = button('watch-btn undo', w.undo, () => {
+    const now = { text: left.text, apparent: left.apparent };
+    drop(now);
+    const back = left.before.pop();
+    if (back) {
+      put(back);
+      if (now.text.trim()) left.before.unshift(now);
+    }
+    undo.hidden = !left.before.length;
+    clear(n.changed);
+  });
+  undo.hidden = !left.before.length;
   const example = el('details', 'example');
   const site = select(w.exampleSite, SITES.map(s => `${s.name} (${s.lat}°, ${s.lon}°)`), 0, 'site');
   const kinds = el('div', 'kinds');
@@ -176,7 +194,9 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     controls.disabled = go.disabled = !reading.teme;
     go.textContent = w.run;
     go.classList.remove('stop');
-    status.textContent = reading.teme ? message : shared.unavailable;
+    // the same words again would be read out again at every key pressed
+    const words = reading.teme ? message : shared.unavailable;
+    if (status.textContent !== words) status.textContent = words;
   }
 
   async function makeExample() {
@@ -185,17 +205,21 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     if (!chosen.length) return clear(w.reasons.kind);
     const request: ExampleRequest = { kind: 'observations', ...forces(), site: { ...SITES[site.input.selectedIndex] }, kinds: chosen, hours: 24, apparent: apparent.input.checked, seed: 1 };
     active = new AbortController();
+    const { signal } = active;
     progress.hidden = false;
     try {
-      const reply = await runOrbitTool(request, active.signal);
-      if (closed.aborted) return;
+      const reply = await runOrbitTool(request, signal);
+      if (signal.aborted || closed.aborted) return;
       active = undefined;
       // an observation begins with its time
       if (!/^\d/m.test(reply.text)) return clear(w.unseen);
-      if (area.value.trim() && area.value !== written) { before = area.value; undo.hidden = false; }
-      put(written = reply.text);
+      drop(left);
+      if (left.text.trim() && left.text !== left.written) left.before.push({ text: left.text, apparent: left.apparent });
+      put({ text: left.written = reply.text, apparent: request.apparent });
+      drop(left);
+      undo.hidden = !left.before.length;
       clear(n.changed);
-    } catch { if (!closed.aborted) clear(n.failed); }
+    } catch { if (!signal.aborted && !closed.aborted) clear(w.failed + ' ' + w.again); }
   }
 
   async function run(scroll: boolean) {
@@ -216,7 +240,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     progress.hidden = false;
     const began = performance.now();
     // Dates far from the element set's send the fit wandering for minutes: the words come while it runs, with Stop beside them.
-    const slow = tabular() ? setTimeout(() => { status.textContent = w.slow; }, SLOW) : undefined;
+    const slow = tabular() ? setTimeout(() => { status.textContent = w.slow + ' ' + w.dates; }, SLOW) : undefined;
     try {
       const d = await runOrbitTool(input, signal);
       if (signal.aborted || closed.aborted) return;
@@ -264,7 +288,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       observer.observe(chart);
       if (scroll && matchMedia('(max-width:780px)').matches) output.scrollIntoView({ block: 'start' });
     } catch {
-      if (!signal.aborted && !closed.aborted) clear(tabular() ? w.slow : n.failed);
+      if (!signal.aborted && !closed.aborted) clear(tabular() ? w.failed + ' ' + (performance.now() - began < SLOW ? w.again : w.dates) : n.failed);
     } finally { clearTimeout(slow); }
   }
 

@@ -100,7 +100,7 @@ export const text = {
     bad: "Enter a number above zero in every field.",
     down: "With the drag set (A/m = {ratio} m²/kg) this object comes down about {h} hours after the start, before the span ends.",
     shorter: "Choose a span of at most {h} h.",
-    ownDrag: "The first choice is the one nearest to the drag this object's element set shows."
+    ownDrag: "The default is the choice nearest to the drag this object's element set shows."
   },
   ru: {
     lead: "Посмотрите, как растёт со временем неопределённость положения этого объекта при заданных начальных значениях и выбранных силах.",

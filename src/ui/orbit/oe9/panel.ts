@@ -16,7 +16,7 @@ type Reading = {
   suns: () => Promise<{ sun: SunSides; note: string }>;
 };
 /** What was pasted for each object, while the page is open: closing the window does not lose it. */
-const kept = new Map<number, string>();
+const kept = new Map<string | number, string>();
 const YEARS = [1, 5, 10, 25] as const;
 const jdOf = (ms: number) => ms / 86400e3 + 2440587.5;
 
@@ -92,8 +92,10 @@ export function mount(root: HTMLElement, reading: Reading, _capture: () => Readi
     if (groups.has(Number(before))) object.input.value = before;
     object.label.hidden = several.hidden = groups.size < 2;
   }
-  area.addEventListener('input', () => { kept.set(reading.elements.satnum, area.value); read(); });
-  area.value = kept.get(reading.elements.satnum) ?? '';
+  // an object without a catalogue number yet goes by its designator or its name
+  const { satnum, intldesg, name: called } = reading.elements, id = satnum || intldesg || called || '';
+  area.addEventListener('input', () => { kept.set(id, area.value); read(); });
+  area.value = kept.get(id) ?? '';
   if (area.value) read();
 
   const go = el('button', 'go', w.run);
@@ -142,7 +144,8 @@ export function mount(root: HTMLElement, reading: Reading, _capture: () => Readi
     controls.disabled = false;
     go.textContent = w.run;
     go.classList.remove('stop');
-    status.textContent = message;
+    // the same words again would be read out again at every key pressed
+    if (status.textContent !== message) status.textContent = message;
   }
 
   function render(d: HistoryLife, days: number, sets: ElementSet[], sunNote: string) {

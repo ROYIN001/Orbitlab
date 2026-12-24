@@ -149,6 +149,7 @@ export class LifetimeDialog extends Modal {
     // a run draws the form again as it starts and ends, control for control: the keyboard stays where it was
     const controls = () => [...b.querySelectorAll<HTMLElement>('input, select, button')];
     const focused = controls().indexOf(document.activeElement as HTMLElement);
+    const typing = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'number' ? document.activeElement.value : null;
     b.replaceChildren();
     b.append(el('span', 'eyebrow', t('life.eyebrow')), el('h2', undefined, t('life.title')), el('p', 'lead', t('life.intro')));
     if (this.start) b.append(el('p', 'life-start', this.start.label));
@@ -241,7 +242,10 @@ export class LifetimeDialog extends Modal {
       b.append(from, result);
     }
     this.markFreshness();
-    controls()[focused]?.focus({ preventScroll: true });
+    const box = controls()[focused];
+    // a number half typed, or emptied to be typed anew, is put back as it was, or the next digit would join the old number
+    if (typing !== null && box instanceof HTMLInputElement && box.value !== typing) { box.value = typing; box.dispatchEvent(new Event('input')); }
+    box?.focus({ preventScroll: true });
   }
 
   /**
@@ -335,7 +339,6 @@ export class LifetimeDialog extends Modal {
     const days = res.samples.map((s) => s.t / 86400);
     const alt = el('canvas', 'chart life-chart');
     const plane = el('canvas', 'chart life-chart');
-    for (const [chart, title] of [[alt, 'life.chart.alt'], [plane, 'life.chart.shape']] as const) { chart.setAttribute('role', 'img'); chart.setAttribute('aria-label', t(title)); }
     out.push(alt, plane);
     requestAnimationFrame(() => {
       drawChart(alt, [

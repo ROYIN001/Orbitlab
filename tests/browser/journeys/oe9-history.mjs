@@ -156,6 +156,7 @@ export default async function history(t) {
       // Stop ends a run in flight, and so does closing the dialog.
       const before = jobs.length;
       await object.selectOption('7752');
+      check(await result.isHidden() && await status.textContent() === words.changed, 'another object left the old result');
       await go.click();
       check(await started(before + 1), 'no job for the second object');
       check(await go.evaluate(b => b.classList.contains('stop')) && await find('fieldset').first().evaluate(f => f.disabled), 'a run in flight did not offer Stop');

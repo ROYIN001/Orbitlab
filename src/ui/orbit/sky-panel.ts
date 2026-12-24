@@ -226,6 +226,8 @@ export class RealSky {
 
   /** waiting for the catalogue to be in, or to have failed (`ready`) */
   private waiting: Array<() => void> = [];
+  /** the catalogue being asked for: a change of the data mode takes this page off the load, which stops when nobody else waits for it */
+  private asking: AbortController | null = null;
 
   /** Load the catalogue (once; again after the data mode changes). */
   load(): void {
@@ -237,7 +239,8 @@ export class RealSky {
     // P2.5: the Earth's orientation, for placing the satellites over the ground; without it UT1 is taken for UTC
     const eop = this.host.provider().load('earthOrientation').catch(() => null);
     loadStandardMagnitudes().then((m) => { this.magnitudes = m; }, () => { this.magnitudes = null; });
-    this.host.provider().load('satellites').then(
+    this.asking = new AbortController();
+    this.host.provider().load('satellites', this.asking.signal).then(
       async (set) => {
         const orientation = await eop;
         if (!this.loads.isLatest(token)) return;
@@ -333,6 +336,7 @@ export class RealSky {
     this.closeTool();
     this.trajectory = undefined;
     this.loads.next();
+    this.asking?.abort();
     this.status = { state: 'idle' };
     this.bySource.clear();
     this.lastGood = null;

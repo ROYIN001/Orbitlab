@@ -103,7 +103,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   }
   const sun = toggle('sun'), moon = toggle('moon'), radiation = toggle('light'), drag = toggle('drag');
   const assumptions = el('details');
-  // the set the arc starts from tells the object's own drag, in the air the job flies through
+  // the object's newest set tells its own drag, in the air the job flies through
   const newest = first.sets.reduce((p, q) => (epochOf(q) > epochOf(p) ? q : p), first.elements);
   const own = ballisticFromDecayRate(newest, ECSS_LEVELS.moderate);
   const ratio = select(n.ratio, [...RATIOS], ratioNear(own), 'ratio');
@@ -161,7 +161,9 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     controls.disabled = go.disabled = !reading.teme;
     go.textContent = w.run;
     go.classList.remove('stop');
-    status.textContent = reading.teme ? message : shared.unavailable;
+    // the same words again would be read out again at every key pressed
+    const words = reading.teme ? message : shared.unavailable;
+    if (status.textContent !== words) status.textContent = words;
   }
 
   async function run(scroll: boolean) {

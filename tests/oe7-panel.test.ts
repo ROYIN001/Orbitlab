@@ -157,7 +157,7 @@ describe('OE-7 on an object that comes down within the span', () => {
     expect(day).toMatchObject({ rows: [], interval: 600, quality: 'none', period: 0, history: null });
     expect(day.down! / 3600).toBeGreaterThan(12);
     expect(day.down! / 3600).toBeLessThan(20);
-    // more air resistance, or a longer span, does not change what is said
+    // a longer span does not change when it falls; less air resistance puts it off
     expect(carryUncertainty(falling(168), () => {}).down).toBeCloseTo(day.down!, -2);
     const slower = carryUncertainty(falling(168, .02), () => {}).down!;
     expect(slower).toBeGreaterThan(day.down! * 2);

@@ -294,15 +294,32 @@ describe('CelesTrak asked at most once in two hours (R02)', () => {
     expect(set.partial!.parts).toEqual(SAT_GROUPS.slice(1).map((g) => g.id));
   });
 
+  it('loses only its own group to a list that is not there, asked for or kept from before', async () => {
+    const net = fakeFetch({ ...answersFor(), [SATELLITE_URLS[0]]: 404, [SNAP_URL]: bundled });
+    const provider = new OnlineProvider(new OfflineProvider(BASE, net), net, 1000, new MemoryRecent());
+    for (const why of [/^celestrak\.org answered 404$/, /^celestrak\.org answered 404; not asked again before /]) {
+      const set = await provider.load('satellites');
+      expect(set.partial!.parts).toEqual([SAT_GROUPS[0].id]);
+      expect(set.partial!.reason).toMatch(why);
+    }
+    expect(net.asked.filter((u) => u.startsWith('https://celestrak.org/'))).toEqual(SATELLITE_URLS);
+    // kept alone, it does not stop the others from being asked for
+    const recent = new MemoryRecent(), again = fakeFetch({ ...answersFor(), [SNAP_URL]: bundled });
+    await recent.put(SATELLITE_URLS[0], { at: Date.now() - 60_000, status: 404 });
+    const set = await new OnlineProvider(new OfflineProvider(BASE, again), again, 1000, recent).load('satellites');
+    expect([set.from, set.partial!.parts]).toEqual(['online', [SAT_GROUPS[0].id]]);
+    expect(again.asked.filter((u) => u.startsWith('https://celestrak.org/'))).toEqual(SATELLITE_URLS.slice(1));
+  });
+
   // live test of 2026-12-23: CelesTrak took a second or more for each list, asked one after another, and one limit of
   // 8 s for all eight sent online mode back to the bundled data every first time
   describe('a slow CelesTrak', () => {
     /** Answers each list after `ms` (Infinity: never) and the bundled files at once; `asked` holds the lists asked for. */
-    function slow(ms: (k: number) => number) {
+    function slow(ms: (k: number) => number, recent = new MemoryRecent()) {
       const answers = answersFor(), asked: string[] = [];
       let inFlight = 0, most = 0;
       const net = ((url: string, { signal }: { signal: AbortSignal }) => {
-        if (url === SNAP_URL) return Promise.resolve({ ok: true, status: 200, json: async () => structuredClone(bundled) });
+        if (url === SNAP_URL) return signal.aborted ? Promise.reject(signal.reason) : Promise.resolve({ ok: true, status: 200, json: async () => structuredClone(bundled) });
         const k = SATELLITE_URLS.indexOf(url);
         asked.push(url);
         most = Math.max(most, ++inFlight);
@@ -311,7 +328,7 @@ describe('CelesTrak asked at most once in two hours (R02)', () => {
           signal.addEventListener('abort', () => { clearTimeout(timer); inFlight--; reject(signal.reason); }, { once: true });
         });
       }) as unknown as Fetcher;
-      return { asked, most: () => most, provider: new OnlineProvider(new OfflineProvider(BASE, net), net, ONLINE_TIMEOUT_MS, new MemoryRecent()) };
+      return { asked, most: () => most, provider: new OnlineProvider(new OfflineProvider(BASE, net), net, ONLINE_TIMEOUT_MS, recent) };
     }
     beforeEach(() => { vi.useFakeTimers(); });
     afterEach(() => { vi.useRealTimers(); });
@@ -349,6 +366,18 @@ describe('CelesTrak asked at most once in two hours (R02)', () => {
       await vi.advanceTimersByTimeAsync(ONLINE_TIMEOUT_MS);
       const set = await load;
       expect(set).toMatchObject({ from: 'snapshot', fallback: 'no answer within 8 s' });
+      expect(asked).toEqual(SATELLITE_URLS.slice(0, 1));
+    });
+
+    it('uses the lists kept from less than two hours ago though the first one never comes', async () => {
+      const recent = new MemoryRecent(), answers = answersFor();
+      for (const url of SATELLITE_URLS.slice(1)) await recent.put(url, { at: Date.now() - 60_000, body: structuredClone(answers[url]) });
+      const { asked, provider } = slow(() => Infinity, recent);
+      const load = provider.load('satellites');
+      await vi.advanceTimersByTimeAsync(ONLINE_TIMEOUT_MS);
+      const set = await load;
+      expect(set.from).toBe('online');
+      expect(set.partial).toMatchObject({ parts: [SAT_GROUPS[0].id], reason: 'no answer within 8 s' });
       expect(asked).toEqual(SATELLITE_URLS.slice(0, 1));
     });
 

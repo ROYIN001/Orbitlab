@@ -20,5 +20,7 @@ export const REFUSED_ENDS = ['model', 'few', 'input'] as const;
 /** The kinds an example can write, in the order it writes them. */
 export const EXAMPLE_KINDS = ['azel', 'range', 'rate'] as const;
 
+/** The largest formal position sigma, m, at or under which an answer is an orbit at all. */
+export const ORBIT_SIGMA = 1e5;
 /** A root mean square of the residuals over their sigmas above this is a misfit: the data and the model do not agree to the 1σ given. */
 export const MISFIT_RMS = 2;

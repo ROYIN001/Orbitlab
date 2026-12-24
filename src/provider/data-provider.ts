@@ -106,6 +106,9 @@ export function makeSnapshot<K extends DatasetId>(id: K, data: DatasetTypes[K], 
 /** A question's time ran out. */
 class NoAnswer extends Error {}
 
+/** What is told to a caller that stops: its signal's reason, which the oldest browsers supported (Chrome 94) do not carry. */
+const stopped = (signal: AbortSignal): unknown => signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
+
 /** Run `work` with a signal that aborts after `ms`, or when `outer` does. */
 async function withTimeout<T>(ms: number, outer: AbortSignal | undefined, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
   const ctl = new AbortController();
@@ -191,6 +194,8 @@ export class CacheStorageRecent implements RecentAnswers {
 
 /** A source's refusal to answer (P2.5): the rest of its questions are not asked. */
 class Refusal extends Error {}
+/** An answer that is an HTTP status: 403 and 429 refuse whoever asks, any other is of that one question. */
+const answered = (status: number, message: string): Error => (status === 403 || status === 429 ? new Refusal(message) : new Error(message));
 
 /** The sources themselves, with the snapshot behind them. */
 export class OnlineProvider implements DataProvider {
@@ -209,7 +214,7 @@ export class OnlineProvider implements DataProvider {
    * for the satellites when online is chosen, and each source must be asked once. It stops when its last caller does.
    */
   load<K extends DatasetId>(id: K, signal?: AbortSignal): Promise<Dataset<DatasetTypes[K]>> {
-    if (signal?.aborted) return Promise.reject(signal.reason);
+    if (signal?.aborted) return Promise.reject(stopped(signal));
     let run = this.running.get(id);
     if (!run) {
       const stop = new AbortController();
@@ -222,7 +227,7 @@ export class OnlineProvider implements DataProvider {
     shared.callers++;
     return new Promise((resolve, reject) => {
       const leave = () => {
-        reject(signal!.reason);
+        reject(stopped(signal!));
         if (--shared.callers) return;
         // nobody waits any more: a caller to come starts afresh
         if (this.running.get(id) === shared) this.running.delete(id);
@@ -252,9 +257,7 @@ export class OnlineProvider implements DataProvider {
         const refused = new Map<string, unknown>();
         const inTurn = <T>(url: string, ask: () => Promise<T>): Promise<T> => {
           const host = new URL(url).hostname;
-          // stopped or out of time meanwhile, or refused: the rest are not asked
-          const go = (): Promise<T> => (s.aborted ? Promise.reject(s.reason) : refused.has(host) ? Promise.reject(refused.get(host))
-            : ask().catch((e: unknown) => { if (e instanceof Refusal || e instanceof NoAnswer) refused.set(host, e); throw e; }));
+          const go = (): Promise<T> => ask().catch((e: unknown) => { if (e instanceof Refusal || e instanceof NoAnswer) refused.set(host, e); throw e; });
           const turn = (queue.get(host) ?? Promise.resolve()).then(go, go);
           queue.set(host, turn.catch(() => undefined));
           return turn;
@@ -263,7 +266,8 @@ export class OnlineProvider implements DataProvider {
         const failure: { first: string | null } = { first: null };
         const ask = (url: string, fn: () => Promise<unknown>): Promise<unknown> => (!online.merge ? inTurn(url, fn) : inTurn(url, fn).catch((e: unknown) => {
           if (signal.aborted) throw e;
-          failure.first ??= e instanceof Error ? e.message : String(e);
+          // the time of them all ran out: said so, whatever words the browser gives a request that was stopped
+          failure.first ??= s.aborted ? `no answer within ${this.totalMs / 1000} s` : e instanceof Error ? e.message : String(e);
           return null;
         }));
         const answers = await Promise.all(online.urls.map((url) => ask(url, async () => {
@@ -272,19 +276,21 @@ export class OnlineProvider implements DataProvider {
             // asked too recently: the answer, or the refusal, of then
             const kept = await this.recent.get(url);
             if (kept && this.now() - kept.at < interval) {
-              if (kept.status !== undefined) throw new Refusal(`${host} answered ${kept.status}; not asked again before ${new Date(kept.at + interval).toISOString()}`);
+              if (kept.status !== undefined) throw answered(kept.status, `${host} answered ${kept.status}; not asked again before ${new Date(kept.at + interval).toISOString()}`);
               oldest = Math.min(oldest, kept.at);
               latest = Math.max(latest, kept.at);
               return kept.body;
             }
           }
+          // stopped or out of time meanwhile, or the host refused another question: what is not kept is not asked
+          if (s.aborted) throw stopped(s);
+          if (refused.has(host)) throw refused.get(host);
           // past the browser's HTTP cache: online means the source's current answer
           const body = await withTimeout(this.timeoutMs, s, async (q) => {
             const res = await this.fetcher(url, { signal: q, cache: 'no-cache' });
             if (!res.ok) {
               if (interval) await this.recent.put(url, { at: this.now(), status: res.status });
-              const message = `${host} answered ${res.status}`;
-              throw res.status === 403 || res.status === 429 ? new Refusal(message) : new Error(message);
+              throw answered(res.status, `${host} answered ${res.status}`);
             }
             return res.json();
           });

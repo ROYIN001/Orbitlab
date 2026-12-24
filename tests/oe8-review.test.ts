@@ -6,6 +6,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import issText from './fixtures/gp/iss.tle?raw';
+import verText from './fixtures/sgp4/SGP4-VER.TLE?raw';
 import { determineOrbit, exampleObservations, parseTable, type Determination, type DetermineRequest, type ExampleRequest, type Residual, type ToolForces } from '../src/orbit/oe-determine';
 import { runOrbitTool } from '../src/orbit/oe-tools-job';
 import { refraction } from '../src/orbit/visibility';
@@ -296,6 +297,9 @@ describe('the reply\'s check on replies of tables', () => {
     }
     const v = structuredClone(reply); v.v.pop();
     expect(await through(request(text), v)).toBe(false);
+    // the odd row is the number of one of the rows, or left out
+    for (const odd of [0, reply.count - 1]) expect(await through(request(text), { ...structuredClone(reply), odd }), `${odd}`).toBe(true);
+    for (const odd of [reply.count, -1, 0.5, NaN, '0']) expect(await through(request(text), { ...structuredClone(reply), odd }), `${odd}`).toBe(false);
     expect(await through(request(text), { ...structuredClone(reply), condition: '1' })).toBe(false);
     // A residual's kind is one of the six even when its values have the length of a range's.
     const kind = structuredClone(reply); (kind.residuals.find((x) => x.kind === 'range') as Residual).kind = 'radar';
@@ -326,6 +330,8 @@ describe("the panel's tone (verdict.ts shownTone)", () => {
     expect(shownTone(base({ rms: 2.5 }))).toBe('weak');
     expect(shownTone(base({ why: 'stalled', size: 0.05, rms: 2.5 }))).toBe('weak');
     expect(shownTone(base({ why: 'stalled', size: 0.5 }))).toBe('weak');
+    // steps that ran out just short of the best fit: the answer's title is the misfit's
+    expect([titleOf(base({ why: 'steps', size: 0.05, rms: 9 })), titleOf(base({ why: 'steps', size: 0.5, rms: 9 })), titleOf(base({ why: 'steps', size: 0.05 }))]).toEqual(['mismatch', 'unsettled', 'small']);
     expect(shownTone(base({ why: 'few', rms: 9, sites: 1, span: 0 }))).toBe('bad');
     expect(shownTone(base({ sigmas: [2e5, 1, 1, 1, 1, 1], rms: 9 }))).toBe('bad');
   });
@@ -379,6 +385,34 @@ describe('OE-8 on a table with something wrong in it', () => {
     expect([right >= 3, misled >= 3]).toEqual([true, true]);
   }, LONG);
 
+  it('names no row, or the wrong one, where the search ended away from the least squares', () => {
+    // five good ranges and one direction typed ten seconds late, seven numbers in all: thirty steps are not enough for it
+    const lines = ['site Bangkok 13.736 100.523 10', ...[['26T14:53:46', 1435.9379], ['26T14:55:46', 700.9272], ['26T14:59:46', 1318.5862], ['27T04:12:46', 1475.4255], ['27T04:15:46', 556.9889]]
+      .map(([t, km]) => `2026-09-${t}Z Bangkok range ${km} 0.01`), '2026-09-26T14:58:56Z Bangkok azel 163.15888 22.61685 0.006 0.006'];
+    const d = done(fit(lines)), names = named(d);
+    expect(misfit(d)).toBe(true);
+    if (names) expect(names[2]).toBe('azel');
+    // a good table flown round a point mass: no row is wrong
+    const p = done(determineOrbit({ kind: 'determine', el: STATION, jd: JD, table: null, ...J2, degree: 0, source: { kind: 'table', text: good().join('\n'), apparent: false } }));
+    expect([misfit(p), named(p)]).toEqual([true, null]);
+    // the last rate ten minutes late: the good direction before it would stand out, but the step not taken holds two fifths
+    const s = done(fit(['site Bangkok 13.736 100.523 10', '2026-09-26T14:54:46Z Bangkok rate -6.2586845 0.00001', '2026-09-26T14:59:46Z Bangkok rate 6.5773183 0.00001',
+      '2026-09-27T04:12:46Z Bangkok azel 231.70063 10.50878 0.006 0.006', '2026-09-27T04:25:46Z Bangkok rate -1.1676560 0.00001',
+      '2026-09-27T04:17:46Z Bangkok azel 13.58541 23.24085 0.006 0.006', '2026-09-27T04:18:46Z Bangkok azel 21.96715 13.50179 0.006 0.006']));
+    expect([s.why, misfit(s), named(s)]).toEqual(['steps', true, null]);
+  }, LONG);
+
+  it('names no row when the rest do not agree without it: a clock is wrong, not a row', () => {
+    const at = verText.split(/\r?\n/), i = at.findIndex((l) => l.startsWith('1 08195U'));
+    const el = parseTle(at[i].slice(0, 69), at[i + 1].slice(0, 69)).elements as ElementSet;
+    const text = ['site Bangkok 13.736 100.523 10', 'site Quito -0.2 -78.5 2850', '2006-06-25T20:00:23Z Bangkok azel 256.42670 36.37913 0.006 0.006',
+      '2006-06-25T22:24:23Z Bangkok rate 1.6803001 0.00001', '2006-06-26T00:10:23Z Bangkok rate 0.6016604 0.00001', '2006-06-26T03:41:23Z Bangkok azel 341.99201 30.80038 0.006 0.006',
+      '2006-06-26T04:27:23Z Bangkok rate -1.9203430 0.00001', '2006-06-26T05:59:23Z Bangkok rate -3.4221299 0.00001', '2006-06-25T12:35:18Z Quito rate 0.3973524 0.00001',
+      '2006-06-25T16:43:18Z Quito azel 340.96518 21.33464 0.006 0.006', '2006-06-25T18:09:18Z Quito azel 323.78493 38.74714 0.006 0.006', '2006-06-26T10:11:18Z Quito azel 334.13018 22.43775 0.006 0.006'].join('\n');
+    const d = done(determineOrbit({ kind: 'determine', el, jd: el.jdEpoch + el.jdEpochFrac, table: null, ...J2, source: { kind: 'table', text, apparent: false } }));
+    expect([d.why, misfit(d), named(d)]).toEqual(['converged', true, null]);
+  }, LONG);
+
   it('names no row when the 1σ given are too small for all of them alike', () => {
     const d = done(fit(good().map(l => l.replace(/0\.006 0\.006$/, '0.0001 0.0001').replace(/ 0\.01$/, ' 0.0001'))));
     expect(titleOf(d)).toBe('mismatch');
@@ -389,22 +423,37 @@ describe('OE-8 on a table with something wrong in it', () => {
     const lines = good(), six = [lines[1], ...lines.slice(2, 4), ...lines.slice(-2)];
     expect(six.slice(1).map(l => l.split(' ')[2])).toEqual(['azel', 'range', 'azel', 'range']);
     expect(exact(done(fit(six)))).toBe(true);
+    // with one of them wrong, a fit that does not pass through them is a misfit, and no row can be told
+    const d = done(fit(six.map((l, i) => (i === 4 ? l.replace(/range (\S+)/, (_, km) => `range ${Number(km) + 3000}`) : l))));
+    expect([misfit(d), exact(d), d.odd]).toEqual([true, false, undefined]);
   }, LONG);
 
   it('tells a year of the Buddhist era by its line, before any other thing about the line', () => {
     const { lines } = wrong(4, w => { w[0] = w[0].replace(/^\d{4}/, y => String(Number(y) + 543)); });
     expect(parseTable(lines.join('\n'), false)).toEqual({ status: 'parse', line: 5, reason: 'year' });
     expect(fit(lines)).toEqual({ status: 'parse', line: 5, reason: 'year' });
-    expect(parseTable('2569-12-23T10:00:00Z X range x', false)).toEqual({ status: 'parse', line: 1, reason: 'year' });
+    // 29 February of a Buddhist year is not a date of that year of the common era
+    for (const t of ['2569-12-23', '2567-02-29']) expect(parseTable(t + 'T10:00:00Z X range x', false), t).toEqual({ status: 'parse', line: 1, reason: 'year' });
   });
 
-  it('names the one row whose date is more than 14 days from every other, before or after them, and fits nothing', () => {
-    const moved = (at: number, days: number) => wrong(at, w => { w[0] = new Date(Date.parse(w[0]) + days * 86400e3).toISOString().slice(0, 19) + 'Z'; }).lines;
-    for (const [at, days] of [[2, 31], [5, -30], [7, 365], [7, -365]]) expect(fit(moved(at, days)), `${at} ${days}`).toEqual({ status: 'parse', line: at + 1, reason: 'alone' });
-    expect(parseTable(moved(2, 13).join('\n'), false).status).toBe('ok');
-    // two rows cannot tell which is wrong, and two groups of rows may be two campaigns
-    expect(parseTable([good()[1], good()[2], moved(3, 31)[3]].join('\n'), false).status).toBe('ok');
-    const two = good().map((l, i) => (i < 6 ? l : l.replace(/^\S+/, s => new Date(Date.parse(s) + 31 * 86400e3).toISOString().slice(0, 19) + 'Z')));
-    expect(parseTable(two.join('\n'), false).status).toBe('ok');
+  it('names the first row of the one instant that stands far from every other, before or after them, and fits nothing', () => {
+    const later = (l: string, days: number) => l.replace(/^\S+/, t => new Date(Date.parse(t) + days * 86400e3).toISOString().slice(0, 19) + 'Z');
+    const alone = (lines: string[], line: number, why: string) => expect(fit(lines), why).toEqual({ status: 'parse', line, reason: 'alone' });
+    for (const [at, days] of [[2, 31], [5, -30], [7, 365], [7, -365]]) alone(good().map((l, i) => (i === at ? later(l, days) : l)), at + 1, `${at} ${days}`);
+    // both rows of one instant with the month wrong
+    expect(good()[4].split(' ')[0]).toBe(good()[5].split(' ')[0]);
+    alone(good().map((l, i) => (i === 4 || i === 5 ? later(l, 31) : l)), 5, 'two rows');
   });
+
+  it('fits a geostationary orbit seen every fifteen days, and refuses one of its rows with the year wrong', () => {
+    const day = 2 * Math.PI / 1436.07, el: ElementSet = { ...STATION, noKozai: day, ecco: 3e-4, inclo: 1e-3, bstar: 0, ndot: 0, nddot: 0 };
+    const sat = satrecFrom(el), rows = [0, 15, 30].map((d) => {
+      const r: number[] = [], jd = JD + d;
+      expect(sgp4(sat, minutesSinceEpoch(sat, jd), r, [])).toBe(0);
+      return `${isoOf(jd2(jd), 0)}Z - pos ${r.map((x) => x.toFixed(3)).join(' ')} 50 50 50`;
+    });
+    const ask = (lines: string[]) => determineOrbit({ kind: 'determine', el, jd: JD, table: null, ...J2, source: { kind: 'table', text: lines.join('\n'), apparent: false } });
+    expect(ask(rows).status).toBe('done');
+    expect(ask([rows[0], rows[1].replace('2026', '2027'), rows[2]])).toEqual({ status: 'parse', line: 2, reason: 'alone' });
+  }, LONG);
 });
