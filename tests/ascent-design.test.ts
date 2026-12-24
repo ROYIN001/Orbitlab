@@ -196,7 +196,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const own = guidanceForVehicle(vehicleById('h2a202'));
     expect(out.config!.guidance.design).toEqual({ handoverQ: 500, direct: true, parking: true, azimuthDeg: 96 });
     expect(out.best!.published).toBe(true);
-    expect(out.best!.onTarget).toBeUndefined();
+    // a transfer is flown to its end once, for the best only
+    expect(out.best!.onTarget).toBe(true);
     // it parks low and near circular first, cut off 30 km above the target's perigee, as H-IIA does, where the vehicle's own guidance aims part of the way up
     const plan = (guidance: MissionConfig['guidance']) => planMission({ ...out.config!, guidance }, siteById('tanegashima'), vehicleById('h2a202'));
     expect(plan(out.config!.guidance)).toMatchObject({ insertionAltitude: 280e3, insertionApoapsis: 250e3 });
@@ -257,6 +258,21 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(heavy.candidates.every((c) => !c.direct || c.reason !== 'ok' || c.reserve < ONE_BURN_RESERVE)).toBe(true);
     expect(heavy.best!.perigee).toBeLessThan(260e3);
     expect(Math.abs(heavy.best!.apogee - 500e3)).toBeLessThan(20e3);
+  }, 120_000);
+
+  it('sends a payload heavier than any that took one burn up in two, whatever it would leave, unless the target is the low orbit itself', () => {
+    const at = (altitude: number) => designAscent(mission('falcon9', 'ksc39a', { perigee: altitude, apogee: altitude, inclination: 51.6 }, 12000));
+    const high = at(450e3);
+    expect(high.best).toMatchObject({ direct: false, onTarget: true });
+    expect(high.candidates.every((c) => !c.direct)).toBe(true);
+    expect(at(200e3).best).toMatchObject({ direct: true, onTarget: true });
+  }, 120_000);
+
+  it('gives way to the vehicle\'s own guidance on a transfer only that one ends on', () => {
+    // TESS: 362 kg to 199 x 269,529 km
+    const out = designAscent(mission('falcon9', 'cape', { perigee: 199e3, apogee: 269529e3, inclination: 28.5 }, 362));
+    expect(out).toMatchObject({ config: null, best: null, reason: 'ownReaches' });
+    expect(out.candidates.length).toBeGreaterThan(0);
   }, 120_000);
 
   it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {

@@ -11,7 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { BOOST_PATH, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, parkingCutoff, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_RESERVE, parkingCutoff, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -21,6 +21,8 @@ import { guidanceForVehicle } from './defaults';
 import type { OrbitalElements } from './orbital';
 import { Simulation } from './simulation';
 
+/** How long a mission to a transfer orbit may take to end, s: a weak last stage raises its apogee over several revolutions. */
+const TRANSFER_TIME = 30 * 3600;
 /** The dynamic pressure at which a designed gravity turn ends, Pa: thin enough for the nose to leave the airflow. */
 export const DESIGN_HANDOVER_Q = 500;
 /** Pitch-overs tried first, deg from the vertical. */
@@ -92,7 +94,7 @@ export interface DesignCandidate {
   reserve: number;
   /** 'ok', or why it cannot be kept */
   reason: 'ok' | 'failed' | 'noOrbit' | 'maxQ' | 'offTarget';
-  /** set on a finalist, unless the target is a transfer: whether the mission it starts ends on its target */
+  /** set on a finalist: whether the mission it starts ends on its target */
   onTarget?: boolean;
   /** set with `onTarget` where a published azimuth moves it: how far the mission's node ends from the one its launch time was to give, deg */
   nodeShiftDeg?: number;
@@ -101,8 +103,8 @@ type DesignChoice = Pick<DesignCandidate, 'kickAngle' | 'direct' | 'coastS' | 'c
 const choiceOf = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, published, cycleS }: DesignChoice): DesignChoice => ({ kickAngle, direct,
   ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}),
   ...(throttle !== undefined ? { throttle } : {}), ...(published ? { published } : {}), ...(cycleS !== undefined ? { cycleS } : {}) });
-/** Why a mission has no design: it comes back down, or it flies a profile its documents give. */
-export type NotDesigned = 'suborbital' | 'published' | 'noCandidate';
+/** Why a mission has no design: it comes back down, it flies a profile its documents give, nothing was found, or what was found misses a target the vehicle's own guidance reaches. */
+export type NotDesigned = 'suborbital' | 'published' | 'noCandidate' | 'ownReaches';
 export interface DesignOutcome {
   /** the mission to fly, `guidance.design` set; null with `reason` when none was found */
   config: MissionConfig | null;
@@ -191,7 +193,7 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
  * Design `cfg`'s ascent. The insertion is the target's own perigee, or the plan's low one for the vehicles in
  * `TWO_BURN_INSERTION`, when some pitch-over reaches it and the mission then ends on its target, else the other of the
  * two; among those, the most mass left wins. Where no finalist ends on the
- * target, the best is kept with `onTarget` false: a caller compares it with the vehicle's own guidance. `cfg.guidance` is not read: a
+ * target, the best is kept with `onTarget` false, unless the vehicle's own guidance does (`ownReaches`). `cfg.guidance` is not read: a
  * design starts from the vehicle's own.
  */
 export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => void, maxTime = 2400): DesignOutcome {
@@ -327,7 +329,9 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   };
   // First the way its operator goes, then the other where that one does not end on the target. An ellipse takes one burn on any of them.
   const straight = target.perigee <= DIRECT_CEILING, circle = target.apogee - target.perigee <= DIRECT_TOLERANCE;
-  const twice = straight && circle && id in TWO_BURN_INSERTION, once = twice && id in ONE_BURN_FIRST;
+  const twice = straight && circle && id in TWO_BURN_INSERTION;
+  // A target no higher than the low insertion itself takes one burn whatever the payload.
+  const once = twice && id in ONE_BURN_FIRST && (probe.payloadMass <= ONE_BURN_HEAVIEST || target.perigee <= probe.plan.insertionAltitude + 1e3);
   const ways = !straight ? [false] : twice && !once ? [false, true] : [true, false];
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
@@ -353,6 +357,12 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   while (left.length && !(best && (!reachable || best.onTarget) && enough(best))) {
     const found = bestOf(left.shift()!);
     if (!best || found?.onTarget) best = found;
+  }
+  // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
+  if (best) {
+    const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, TRANSFER_TIME).onOrbit;
+    if (!reachable) { const mission = steered(nominal, nominal.dynamics!, best); best.onTarget = ends(mission.guidance, mission); }
+    if (!best.onTarget && ends(own)) return { config: null, best: null, reason: 'ownReaches', candidates };
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.

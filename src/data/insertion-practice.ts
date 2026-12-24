@@ -26,6 +26,12 @@ export const ONE_BURN_FIRST: Readonly<Record<string, string>> = {
 };
 /** What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. */
 export const ONE_BURN_RESERVE = 0.01;
+/**
+ * The heaviest payload taken so, kg: Iridium NEXT 6 with GRACE-FO (about 6.46 t) went to 490 km in one burn, by its webcast telemetry; the 9.6 t of ten
+ * Iridium NEXT took two to 625 km with the first stage flown back and with it expended alike (NEXT 7 and NEXT 5).
+ * To an orbit no higher than the low insertion of the two burns, one burn is all there is (Crew Dragon, 12.1 t to about 200 km).
+ */
+export const ONE_BURN_HEAVIEST = 6500;
 
 /**
  * The launch vehicles whose first upper-stage burn, on a flight to a high transfer, ends on a near-circular parking orbit; the
