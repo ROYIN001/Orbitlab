@@ -123,7 +123,7 @@ describe('physics worker session', () => {
     expect(b.sim.events).toEqual(a.sim.events);
     expect(b.sim.vehicle.deltaVRemaining()).toBe(a.sim.vehicle.deltaVRemaining());
     expect(b.sim.julianDate()).toBe(a.sim.julianDate());
-  });
+  }, 30_000); // 1.4 to 3.3 s on CI
 
   it('keeps the mirror in step when the recorder thins its oldest frames', () => {
     // the same 300-frame ceiling on both sides
@@ -138,7 +138,7 @@ describe('physics worker session', () => {
     }
     expect(inline.recorder.stats().decimations).toBeGreaterThan(0);
     expect(snapshot(remote)).toEqual(snapshot(inline));
-  });
+  }, 30_000); // 1.3 to 3.5 s on CI
 
   it('replays a six-DOF flight with the same rotation history, commands included', () => {
     const inline = new InlineSession(rigidMission('leo'));

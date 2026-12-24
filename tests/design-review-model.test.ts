@@ -192,7 +192,7 @@ describe('the checklist', () => {
     expect(orbit.text?.values.t).toEqual({ value: flown.insertion!.tInsertion, unit: 'count' });
     expect(flown.insertion!.tInsertion).toBeGreaterThan(0);
     expect(flown.insertion!.bestPerigee).toBeGreaterThanOrEqual(ORBIT_INSERTION_FLOOR);
-  });
+  }, 30_000); // 1.1 to 3.1 s on CI
 
   it('has a sentence for every way the probe can end, and one for any other', () => {
     for (const key of [...Object.values(PROBE_END_KEYS), PROBE_END_OTHER]) expectKey(key);

@@ -169,7 +169,7 @@ describe('a design\'s figures (one number, one way)', () => {
     // the bound decides the run: a lesson that asks for 40 years flies 41
     const l = lesson([{ id: 'c1', kind: 'design', measure: 'sat.lifetime', min: 40 }]);
     expect(designLessonOptions(l).lifetimeBound).toBe(40);
-  });
+  }, 30_000); // 1.6 to 4.8 s on CI
 
   it('refuse a design the checker refuses, and fail every criterion on it', () => {
     const bad = at(napa, 'power.cellEff', 29.5);

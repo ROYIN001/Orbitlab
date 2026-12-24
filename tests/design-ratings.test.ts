@@ -127,7 +127,7 @@ describe('computed ratings: the search', () => {
     // what it hands back as a rating was flown and delivered
     const ref = ratingOrbits(vehicleById('electron')).LEO;
     expect(delivers(vehicleById('electron'), ref, counted.payloadLEO.kg).ok).toBe(true);
-  });
+  }, 30_000); // 1.3 to 3.5 s on CI
 
   it('rates a sized vehicle of one’s own, and the assembly takes the ratings', () => {
     const sized = sizeVehicle({ payloadKg: 1000, orbit: orbitById('leo'), siteId: 'kourou', extraDvMps: 500,

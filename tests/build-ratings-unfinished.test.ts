@@ -40,7 +40,7 @@ describe('an unconverged ratings search is not a rating (M-BUILD-006)', () => {
     expect(text).toMatch(/at least/);
     expect(text).toMatch(/transfer orbit: not found/);
     expect(text).not.toMatch(/unknown/);
-  });
+  }, 30_000); // 1.3 to 3.2 s on CI
 
   it('a rating that did converge beside one that did not is said as found, not "at least"', () => {
     const text = unfinishedRatingsText({ stoppedBy: 'flightBudget', flights: 12, leo: { kg: 300, converged: true }, gto: { kg: 0, converged: false } });

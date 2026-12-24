@@ -91,7 +91,7 @@ describe('the cases\' numbers (P2.5)', () => {
     expect([kpToAp(CZ5B_SPACE_WEATHER.quietKp), kpToAp(CZ5B_SPACE_WEATHER.stormKp)]).toEqual([4, 132]);
     expect(Math.abs(left(CZ5B_SPACE_WEATHER.quietKp) - w.quiet)).toBeLessThan(1e-6);
     expect(Math.abs(left(CZ5B_SPACE_WEATHER.stormKp) - w.storm)).toBeLessThan(1e-6);
-  });
+  }, 30_000); // 1.1 to 3.6 s on CI
 
   it('THEOS-2: J₂ turns its plane at the sun-synchronous rate, within 1 %', () => {
     const n = theos2Numbers(theos2);
