@@ -584,6 +584,8 @@ export interface AscentDesign {
   cutoffAnomalyDeg?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
   azimuthDeg?: number;
+  /** how far east of the plane under the site the flight's node comes out, deg: a flight that leaves on `azimuthDeg` turns into its plane later, so its launch windows open that much earlier */
+  nodeShiftDeg?: number;
 }
 
 export interface GuidanceParams {

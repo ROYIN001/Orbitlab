@@ -43,7 +43,7 @@ import {
   planMission, launchWindows, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
 import { flyToTarget, probeInsertion, type InsertionProbe } from '../physics/autotune';
-import { clearGuidance, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
+import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
 import { runDesignJob, runTuneJob } from '../physics/tune-job';
 import { workspaceStorage } from '../workspace/storage';
 import { DEG, G0, RAD } from '../physics/constants';
@@ -1160,7 +1160,7 @@ export class SetupPanel {
   private nextWindow(): Date | null {
     const s = this.state;
     if (s.orbit.raanMode === 'free') return null;
-    return launchWindows(s.orbit, siteById(s.siteId), new Date(s.launchTime.getTime() - 60e3), 1)[0]?.time ?? null;
+    return launchWindows(s.orbit, siteById(s.siteId), new Date(s.launchTime.getTime() - 60e3), 1, undefined, s.guidanceOverrides.design?.nodeShiftDeg)[0]?.time ?? null;
   }
 
   /**
@@ -2331,7 +2331,7 @@ export class SetupPanel {
       return;
     }
     box.appendChild(this.el('div', 'k', t('setup.windowInfo')));
-    const wins = launchWindows(s.orbit, site, new Date(s.launchTime.getTime() - 60e3), 3);
+    const wins = launchWindows(s.orbit, site, new Date(s.launchTime.getTime() - 60e3), 3, undefined, s.guidanceOverrides.design?.nodeShiftDeg);
     for (const w of wins) {
       const row = this.el('button', 'window-row', `▸ ${fmtUTC(w.time)} · RAAN ${(w.raanTarget * RAD).toFixed(1)}°`);
       row.type = 'button';
@@ -2514,12 +2514,17 @@ export class SetupPanel {
     if (this.tuning || !this.isValid() || !this.canDesign()) return;
     const key = this.designKey(), signature = this.missionSignature();
     const settle = (found: DesignSettings | null | undefined): void => {
+      let moved = 0;
+      const inWindow = !this.feasibility().offWindow;
       if (found) {
         this.state.guidanceOverrides = structuredClone(found.guidance);
         this.state.dynamics = { ...(this.state.dynamics ?? defaultDynamics(missionVehicle(this.state))), explicitGuidance: { ...found.explicitGuidance } };
+        const at = designedLaunchTime(this.state.launchTime, found);
+        moved = inWindow ? Math.round((at.getTime() - this.state.launchTime.getTime()) / 60e3) : 0;
+        if (moved) { this.clearFieldDrafts('setup.launchTime'); this.state.launchTime = at; }
         this.tunedFor = this.missionSignature();
       } else this.flownAsIs = signature;
-      this.designMessage = t(found ? 'setup.design.found' : found === null ? 'setup.design.none' : 'setup.design.error');
+      this.designMessage = t(found ? 'setup.design.found' : found === null ? 'setup.design.none' : 'setup.design.error') + (moved ? ` ${t('setup.design.moved', { minutes: Math.abs(moved), way: t(moved < 0 ? 'setup.design.earlier' : 'setup.design.later') })}` : '');
       this.standardMisses = false;
       this.render();
       if (launch) this.cb.onLaunch(this.getConfig());

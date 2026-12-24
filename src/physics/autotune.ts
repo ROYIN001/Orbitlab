@@ -8,6 +8,8 @@ import { Simulation } from './simulation';
 import { orbitResiduals, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
 import { VehicleModel } from './vehicle';
+import { wrapPi } from './orbital';
+import { DEG } from './constants';
 import { missionVehicle } from '../data/vehicles';
 import { missionSatellite } from '../data/satellites';
 
@@ -149,11 +151,12 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
 export function flyToTarget(
   cfg: MissionConfig, guidance: GuidanceParams, maxTime = 6 * 3600,
   maxSteps = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 300000,
-): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number } {
+): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; nodeShiftDeg: number } {
   const sim = new Simulation({ ...cfg, guidance, guidanceResolved: true, failure: { ...cfg.failure } }, { headless: true, equations: false });
   let guard = 0;
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
   const hit = sim.events.find((e) => e.key === 'evt.targetOrbit');
+  const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
   const res = orbitResiduals(sim.plan.target, sim.state.elements, true);
   // A candidate can also fail by never getting far enough to have a residual at
   // all (it broke up, or it is still climbing at the horizon). That used to be
@@ -164,6 +167,11 @@ export function flyToTarget(
     misses: hit ? [] : res.misses,
     endStatus: hit ? null : sim.state.status,
     t: hit ? hit.t : -1,
+    // on its target but for the node, which is the launch time's: by the orbit the flight itself was judged on
+    onOrbit: !!hit || (!!off && orbitResiduals({ ...sim.plan.target, raan: null },
+      { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).onTarget),
+    // the flown node against the one the launch time was to give
+    nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
   };
 }
 

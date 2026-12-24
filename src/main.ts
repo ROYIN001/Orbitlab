@@ -1792,7 +1792,7 @@ class App {
         ratedPayload: ratedPayload(sim.vehicleSpec, orbitClassOf(cfg.orbit)).cap || null, launchTime: cfg.launchTime,
         nearestWindow: () => {
           const from = new Date(cfg.launchTime.getTime() - 12 * 3600e3);
-          const windows = launchWindows(cfg.orbit, siteById(cfg.siteId), from, 3);
+          const windows = launchWindows(cfg.orbit, siteById(cfg.siteId), from, 3, undefined, cfg.guidance.design?.nodeShiftDeg);
           let best: Date | null = null;
           for (const w of windows) if (!best || Math.abs(w.time.getTime() - cfg.launchTime.getTime()) < Math.abs(best.getTime() - cfg.launchTime.getTime())) best = w.time;
           return best;

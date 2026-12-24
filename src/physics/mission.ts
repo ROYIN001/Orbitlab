@@ -1052,7 +1052,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const jd0 = julianDate(cfg.launchTime);
   const earth = flightEarth(jd0, data);
   const gmst0 = earth.angle(0);
-  const raanExpected = raanFromLaunch(lat, site.longitude * DEG + earth.angle(T_PLANE), ascentInclination, descending);
+  const raanExpected = wrap2pi(raanFromLaunch(lat, site.longitude * DEG + earth.angle(T_PLANE), ascentInclination, descending)
+    + (cfg.guidance.design?.nodeShiftDeg ?? 0) * DEG);
   // A final stage that cannot even hold altitude near orbital speed (Fregat, Briz-M,
   // Curie...) is treated as an orbital-manoeuvring stage: the strong stages insert
   // into an ellipse whose apogee is the target (capped) and the kick stage finishes.
@@ -1230,8 +1231,9 @@ export interface LaunchWindow {
 /**
  * Next launch windows (up to `count`) after `from` for which the ascent plane
  * matches the target RAAN. Returns an empty list when RAAN is unconstrained.
+ * `nodeShiftDeg` is a designed ascent's own (`AscentDesign.nodeShiftDeg`).
  */
-export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4, data: EarthData = defaultEarthData()): LaunchWindow[] {
+export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4, data: EarthData = defaultEarthData(), nodeShiftDeg = 0): LaunchWindow[] {
   const lat = padPlaneLatitude(site);
   const lon = site.longitude * DEG;
   const t0 = resolveTarget(orbit, site, from);
@@ -1246,7 +1248,7 @@ export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, cou
   // The angle is the flight's (`earth.angle`, UT1 from the table), counted from `from`.
   const earth = flightEarth(julianDate(from), data);
   const angle0 = earth.angle(0);
-  const dlam = wrapPi(lon + angle0 - raanFromLaunch(lat, lon + angle0, inc, descending));
+  const dlam = wrapPi(lon + angle0 - raanFromLaunch(lat, lon + angle0, inc, descending) - nodeShiftDeg * DEG);
   let t = new Date(from.getTime());
   for (let k = 0; k < count; k++) {
     // iterate twice because the target RAAN itself drifts slowly with time

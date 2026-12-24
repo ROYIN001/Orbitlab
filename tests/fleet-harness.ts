@@ -186,7 +186,7 @@ export function flyCase(c: FleetCase, satelliteId = 'cubesats', dynamics?: Dynam
   onStep?: (sim: Simulation) => void, design?: DesignSettings): Simulation {
   const spec = VEHICLES.find((v) => v.id === c.vehicle)!;
   const orbit = orbitById(c.orbit);
-  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1, undefined, design?.guidance.design?.nodeShiftDeg)[0];
   const cfg: MissionConfig = {
     vehicleId: c.vehicle, satelliteId, siteId: c.site, orbit,
     launchTime: window?.time ?? LAUNCH_TIME,

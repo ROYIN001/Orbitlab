@@ -15,7 +15,7 @@ import { BOOST_PATH, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, ONE_BURN_FIR
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
-import { DEG, G0, MU_EARTH, R_EARTH } from './constants';
+import { DEG, G0, MU_EARTH, R_EARTH, SIDEREAL_DAY } from './constants';
 import { flyToTarget } from './autotune';
 import { guidanceForVehicle } from './defaults';
 import type { OrbitalElements } from './orbital';
@@ -94,6 +94,8 @@ export interface DesignCandidate {
   reason: 'ok' | 'failed' | 'noOrbit' | 'maxQ' | 'offTarget';
   /** set on a finalist, unless the target is a transfer: whether the mission it starts ends on its target */
   onTarget?: boolean;
+  /** set with `onTarget` where a published azimuth moves it: how far the mission's node ends from the one its launch time was to give, deg */
+  nodeShiftDeg?: number;
 }
 type DesignChoice = Pick<DesignCandidate, 'kickAngle' | 'direct' | 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle' | 'published' | 'cycleS'>;
 const choiceOf = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, published, cycleS }: DesignChoice): DesignChoice => ({ kickAngle, direct,
@@ -306,8 +308,15 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const ends = (c: DesignCandidate): boolean => {
       const mission = steered(nominal, nominal.dynamics!, c);
       // the launch's hour decides the node, and no ascent changes that
-      const end = flyToTarget(mission, mission.guidance);
-      return c.onTarget = end.onTarget || (end.endStatus === 'orbit' && end.misses.length > 0 && end.misses.every((m) => m.param === 'raan'));
+      let end = flyToTarget(mission, mission.guidance);
+      // A published azimuth that is not the plane's own moves the node: the flight is made at the launch time that allows for it.
+      const shift = azimuthDeg !== undefined && target.raan !== null ? Math.round(end.nodeShiftDeg * 100) / 100 : 0;
+      if (shift) {
+        c.nodeShiftDeg = shift;
+        const design = { ...mission.guidance.design!, nodeShiftDeg: shift };
+        end = flyToTarget({ ...mission, launchTime: new Date(mission.launchTime.getTime() - shift / 360 * SIDEREAL_DAY * 1000) }, { ...mission.guidance, design });
+      }
+      return c.onTarget = end.onOrbit;
     };
     for (const c of ranked) if (ends(c)) return c;
     for (const c0 of ranked) {
@@ -362,7 +371,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     }
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
-      if (c.reason === 'ok') return c;
+      if (c.reason === 'ok') return found.nodeShiftDeg ? { ...c, nodeShiftDeg: found.nodeShiftDeg } : c;
     }
     return null;
   };
@@ -374,6 +383,9 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
       best = found && asRigid(found);
     }
   }
-  return best ? { config: steered(cfg, { ...flown, ...(navigation ? { navigation } : {}), ...(controlFaults ? { controlFaults } : {}), ...(dispersion ? { dispersion } : {}) }, best), best, candidates }
+  const config = best && steered(cfg, { ...flown, ...(navigation ? { navigation } : {}), ...(controlFaults ? { controlFaults } : {}), ...(dispersion ? { dispersion } : {}) }, best);
+  // a launch time in the plane of the direct heading is not in that of a flight that leaves on another one
+  if (config && best?.nodeShiftDeg) config.guidance.design!.nodeShiftDeg = best.nodeShiftDeg;
+  return config && best ? { config, best, candidates }
     : { config: null, best: null, reason: 'noCandidate', candidates };
 }
