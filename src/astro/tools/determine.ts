@@ -2,8 +2,8 @@
  * An orbit fitted to observations (OE-8 Task 3, E-8; docs/development/plan/S20-3B-OE8.md, section 8): the state at
  * one instant that best explains a list of observations, by weighted least squares. It joins three engines: the
  * flight with its transition matrices (E-3, `transitionMatrices`), the observation models (E-7, `observe`) and the
- * fit (E-6, `fit`). One state, six parameters, GCRF: the drag and radiation coefficients are not fitted. Metres,
- * metres per second, seconds, radians; the epoch a two-part UTC date. Nothing here knows about a page or a worker.
+ * fit (E-6, `fit`). One state, six parameters, GCRF, and drag as a seventh when it is asked; the radiation coefficient
+ * is not fitted. Metres, metres per second, seconds, radians; the epoch a two-part UTC date. Nothing here knows about a page or a worker.
  *
  * - The model. For a trial state x at `epoch` the times are the observations' distinct `t`, ascending, and the UTC
  *   instant of a time t is `utcAfter(utcToTai(epoch), t)`, as the flight forms its own. Without partials, one
@@ -17,12 +17,16 @@
  *   Its residual is (observed - computed) / sigma, the azimuth's difference first brought into (-pi, pi]; its row of
  *   partials is the model's row times Phi(t), over sigma (a position's model rows are the identity's first three).
  *   The residuals are in the order of the observations and, inside one, of its `value`.
+ * - With `drag` the seventh parameter is b = C_D A / m (S20-3B-followup.md, section 1): the flight's `body.cd` is moved
+ *   to give the trial b, and the last column of partials is the model's row times `dragSensitivity`, whose step is a
+ *   tenth of the start's b throughout. Without it every number is as if this option did not exist.
  * - A run that returns fewer states than times, or a `transitionMatrices` that returns null, makes the model return
  *   null (the fit then ends 'model' or steps back). `flights` counts 1 for each `propagateCowell` call and 25 for each
- *   `transitionMatrices` call, whatever came of it.
+ *   `transitionMatrices` call, whatever came of it, and 4 for each `dragSensitivity` call.
  * - Refused, before any run and before the flight's `eop` is asked: no observation; a number that is not finite in
  *   `epoch`, `guess`, any site, an observation or `field`; `field.gm` not above 0; a flight with `thrust`,
- *   `backwardGravity` or `stop` 'reentry' (which `transitionMatrices` refuses); a `t` below 0; a `sigma` not above 0
+ *   `backwardGravity` or `stop` 'reentry' (which `transitionMatrices` refuses); `drag` with a start that is not finite and above 0, or on a flight without
+ *   drag or an area; a `t` below 0; a `sigma` not above 0
  *   or of another length than `value`; a `value` of the wrong length for its kind; `twoWay` with a position or the
  *   angles; a `site` that is not an index of `sites`, or not -1 for a position. The refusal is `fit` as E-6's 'input'
  *   (x the guess, NaN, empty residuals, counts 0), `state` and `covariance` NaN, `residuals` NaN of each observation's
@@ -35,6 +39,7 @@ import { ecefFromGeodetic, enuBasis } from '../base/geodesy';
 import { type Jd2, utcToTai } from '../base/time';
 import { type CowellOptions, propagateCowell } from '../propagate/core';
 import { utcAfter } from '../propagate/environment';
+import { dragSensitivity } from './drag';
 import { fit, type Fit, type FitModel, type FitOptions } from './fit';
 import { observe, type ObservationField, type ObservationKind, type ObservingSite } from './observe';
 import { transitionMatrices } from './transition';
@@ -61,25 +66,31 @@ export interface DetermineOptions {
   flight: Omit<CowellOptions, 'times' | 'onState' | 'onProgress'>;
   /** The field of the models' shift over the time of flight (§7). */
   field: ObservationField;
+  /** Fit b = C_D A / m (m²/kg) as well, from this start. */
+  drag?: { start: number };
   /** Passed to `fit`; its `onStep` returning false ends the fit 'stopped'. */
   fit?: FitOptions;
 }
 
 export interface Determined {
-  /** E-6's answer, its x the state at `epoch` (x, y, z, vx, vy, vz, GCRF). */
+  /** E-6's answer, its x the state at `epoch` (x, y, z, vx, vy, vz, GCRF), and b after it where the drag is fitted. */
   fit: Fit;
-  /** The same state as a State, and the covariance (36, row-major) of `fit`. */
+  /** The same state as a State, and its covariance (36, row-major): `fit`'s, or the state's part of it where the drag is fitted. */
   state: State;
   covariance: number[];
+  /** Only where the drag is fitted: b, its formal sigma (m²/kg) and its covariance with each number of the state. */
+  drag?: { b: number; sigma: number; cross: number[] };
   /** One per observation: observed less computed at `fit.x`, in the observation's own units (the azimuth's in (-pi, pi]): `fit.residuals`
    *  times each sigma, cut into the observations; NaN of the value's length where `fit.residuals` is empty. No further run is made. */
   residuals: number[][];
-  /** Runs of the propagator made: 1 for each `propagateCowell` call and 25 for each `transitionMatrices` call, whatever came of it. */
+  /** Runs of the propagator made: 1 for each `propagateCowell` call, 25 for each `transitionMatrices` call, whatever came of it, and 4 for each `dragSensitivity` call. */
   flights: number;
 }
 
 /** The runs a `transitionMatrices` call is counted as: the arc and four displaced runs for each of six components. */
 const TRANSITION_RUNS = 25;
+/** The runs of a `dragSensitivity` call. */
+const DRAG_RUNS = 4;
 /** How many numbers a `value` holds, by kind. */
 const LENGTH: Record<Observation['kind'], number> = { position: 3, 'azimuth-elevation': 2, range: 1, 'range-rate': 1 };
 const TWO_PI = 2 * Math.PI;
@@ -100,8 +111,9 @@ function wrapped(d: number): number {
 
 /** Whether the call is inside the contract: every check of "What it refuses" that the inputs pass. */
 function sound(epoch: Jd2, guess: State, sites: readonly GroundSite[], observations: readonly Observation[], options: DetermineOptions): boolean {
-  const { flight, field } = options;
+  const { flight, field, drag } = options;
   if (observations.length === 0) return false;
+  if (drag && !(Number.isFinite(drag.start) && drag.start > 0 && flight.forces.drag && flight.body.dragArea / flight.body.mass > 0)) return false;
   if (![epoch.a, epoch.b, ...six(guess), field.gm, field.j2, field.radius].every(Number.isFinite)) return false;
   if (!(field.gm > 0)) return false;
   if (!sites.every((s) => [s.lat, s.lon, s.height].every(Number.isFinite))) return false;
@@ -130,13 +142,14 @@ function siteAt(utc: Jd2, g: GroundSite, eop: CowellOptions['eop']): ObservingSi
 /** The state at `epoch` (UTC) fitted to `observations` from `guess`. */
 export function determine(epoch: Jd2, guess: State, sites: GroundSite[], observations: Observation[], options: DetermineOptions): Determined {
   const notCut = (): number[][] => observations.map((o) => nans(o.value.length));
+  const start = options.drag ? [...six(guess), options.drag.start] : six(guess), n = start.length;
   if (!sound(epoch, guess, sites, observations, options)) {
     return {
       fit: {
-        why: 'input', x: six(guess), covariance: nans(36), sigmas: nans(6), residuals: [],
+        why: 'input', x: start, covariance: nans(n * n), sigmas: nans(n), residuals: [],
         cost: NaN, condition: NaN, size: NaN, steps: 0, evaluations: 0, partials: 0,
       },
-      state: stateOf(nans(6)), covariance: nans(36), residuals: notCut(), flights: 0,
+      state: stateOf(nans(6)), covariance: nans(36), ...(options.drag && { drag: { b: NaN, sigma: NaN, cross: nans(6) } }), residuals: notCut(), flights: 0,
     };
   }
 
@@ -155,18 +168,25 @@ export function determine(epoch: Jd2, guess: State, sites: GroundSite[], observa
     if (!s) placed.set(key, (s = siteAt(utcAfter(tai0, o.t), sites[o.site], flight.eop)));
     return s;
   });
-  const cowell: CowellOptions = { ...flight, times, onState: undefined, onProgress: undefined };
+  const given: CowellOptions = { ...flight, times, onState: undefined, onProgress: undefined };
+  const perCd = flight.body.dragArea / flight.body.mass;
 
   let flights = 0;
   const model: FitModel = (x, withPartials) => {
     const r0 = { x: x[0], y: x[1], z: x[2] }, v0 = { x: x[3], y: x[4], z: x[5] };
-    let states: State[], matrices: number[][] | null = null;
+    const cowell = options.drag ? { ...given, body: { ...given.body, cd: x[6] / perCd } } : given;
+    let states: State[], matrices: number[][] | null = null, drag: number[][] | null = null;
     if (withPartials) {
       flights += TRANSITION_RUNS;
       const transition = transitionMatrices(r0, v0, epoch, cowell);
       if (!transition) return null;
       states = transition.states;
       matrices = transition.matrices;
+      if (options.drag) {
+        flights += DRAG_RUNS;
+        drag = dragSensitivity(r0, v0, epoch, cowell, options.drag.start / 10);
+        if (!drag) return null;
+      }
     } else {
       flights += 1;
       states = propagateCowell(r0, v0, epoch, cowell).states;
@@ -198,12 +218,17 @@ export function determine(epoch: Jd2, guess: State, sites: GroundSite[], observa
           for (let k = 0; k < 6; k++) sum += rows[6 * q + k] * phi[6 * k + j];
           partials.push(sum / sigma);
         }
+        if (drag) {
+          let sum = 0;
+          for (let k = 0; k < 6; k++) sum += rows[6 * q + k] * drag[at[i]][k];
+          partials.push(sum / sigma);
+        }
       }
     });
     return matrices ? { residuals, partials } : { residuals };
   };
 
-  const result = fit(model, six(guess), options.fit);
+  const result = fit(model, start, options.fit);
   let residuals: number[][];
   if (result.residuals.length === 0) {
     residuals = notCut();
@@ -211,5 +236,11 @@ export function determine(epoch: Jd2, guess: State, sites: GroundSite[], observa
     let k = 0;
     residuals = observations.map((o) => o.sigma.map((sigma) => result.residuals[k++] * sigma));
   }
-  return { fit: result, state: stateOf(result.x), covariance: result.covariance.slice(), residuals, flights };
+  const state = stateOf(result.x);
+  if (!options.drag) return { fit: result, state, covariance: result.covariance.slice(), residuals, flights };
+  const at7 = (i: number, j: number) => result.covariance[7 * i + j];
+  return {
+    fit: result, state, covariance: Array.from({ length: 36 }, (_, m) => at7(Math.floor(m / 6), m % 6)),
+    drag: { b: result.x[6], sigma: result.sigmas[6], cross: [0, 1, 2, 3, 4, 5].map((i) => at7(i, 6)) }, residuals, flights,
+  };
 }
