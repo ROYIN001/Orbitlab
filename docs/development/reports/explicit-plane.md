@@ -1,0 +1,244 @@
+# PEG and IGM: the target plane is held from where the plane through the vehicle is ill-defined
+
+> **Taken up again on 24 December 2026** on main `ad3bfaa1`, in a pull request that replaces #327. §1 to §10 are the record of 16 December and are not rewritten. Two things changed in between: #326 let the flight this package began with reach its target by itself, and since #356 and #360 the app flies PEG by default on seven launchers. §11 has the new figures; where it and an earlier section disagree, §11 is right.
+
+The six-DOF Falcon Heavy `leo/25` flight on IGM, pinned as a known miss since W-L (`tests/heavy/explicit-matrix.ts`), missed its target because PEG and IGM aim at a plane that is ill-defined at one point of every minimum-inclination ascent. The laws now hold the plane from the first guidance cycle at which the two planes through the vehicle are within 4° of each other. The rule is the owner's choice of 2026-12-16 among the forms measured here ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-16 (the explicit laws' target plane…)"). The work was run as one package under [HANDOVER-S20](../HANDOVER-S20.md) §4 and §7: the cases by a separate author before the code, an implementer, an independent reviewer, the orchestrating session's own gate.
+
+Every figure below was measured on this session's machine (Node 22, four cores). "Before" is W-L's commit `a7881e96`, the last before the kick was measured about the plumb line (`c0d329f0`); "main" is `1b24507` for §1 to §4 and `f72179e` from §5 on (the flight of §1 was flown again on `f72179e` and ends the same: 0.658 kg, the alignment timeout at T+8,245 s). Candidate rules were flown on scratch trees: main with a switch at the call of `explicit.update` in `src/physics/simulation.ts`.
+
+## 1. What was wrong
+
+The flight: `fleetCaseConfig(referenceCase('falconheavy'))` (Falcon Heavy, `leo`, 15,950 kg, Cape Canaveral) with `dynamics: { model: 'sixDof', wind: 'crosswind', seed: 20260919, explicitGuidance: { law: 'igm' } }`, as `tests/heavy/explicit-matrix.ts` flies it.
+
+PEG and IGM were given, at every update, the plane of the ascent inclination through the vehicle's present position, the nearer of the two such planes to the present orbit's plane (`planeNormalThrough`). Where the latitude equals the inclination the two planes merge: the plane's heading there goes as the square root of the small latitude difference, and the choice between the two flips as the vehicle passes.
+
+`leo` asks for the site's minimum inclination: 28.612° from a pad at 28.40° geocentric, so the plane's northernmost point is 0.21° north of the pad, about 745 km downrange. The flight reaches it at T+316 s, 190 m (0.0017°) south of the plane. The two planes through the vehicle are then 0.65° apart.
+
+| T+, s | Geocentric latitude, ° | The two planes apart, ° | Plane chosen | IGM's out-of-plane command, ° | Body rate out of plane, °/s | Jet duty |
+|---|---|---|---|---|---|---|
+| 180 | 28.4697 | 5.95 | northbound | +0.56 | 0.00 | 0 |
+| 260 | 28.5831 | 2.69 | northbound | +0.66 | −0.01 | 0.08 |
+| 300 | 28.6083 | 0.96 | northbound | +1.33 | −0.06 | 0.16 |
+| 312 | 28.6102 | 0.67 | northbound | +2.33 | −0.17 | 0.45 |
+| 316 | 28.6103 | 0.65 | southbound | +3.69 | +0.49 | 1.00 |
+| 318 | 28.6102 | 0.67 | southbound | +0.01 | +1.01 | 1.00 |
+| 322 | 28.6099 | 0.73 | southbound | −2.41 | +0.46 | 1.00 |
+| 340 | 28.6027 | 1.52 | southbound | −0.68 | −0.05 | 0.07 |
+| 380 | 28.5554 | 3.76 | southbound | −0.05 | 0.00 | 0.05 |
+
+The nozzle uses under 8 % of its travel in the swing; the attitude jets take what its lag leaves and are at full duty for six of the eight seconds from T+316 s. Roll plays no part: the roll jets' impulse over the whole second-stage burn is under 500 N·m·s on both commits, against 5,300 N·m·s out of plane between T+300 and T+340 s.
+
+Attitude gas spent from T+240 to T+360 s, of the upper stage's 30 kg:
+
+| Law | Before, kg | Main, kg |
+|---|---|---|
+| IGM | 1.02 | 4.69 |
+| PEG | 0.35 | 5.70 |
+| Standard | 0.02 | 2.71 |
+
+The standard law steers into the same plane and swings too; this package does not change it (§8). Falcon 9 on IGM loses 3.1 kg at its own crossing (T+360 to T+420 s) and ends with 9.8 kg.
+
+**Why it did not show before W-L.** Before `c0d329f0` the kick left the vehicle south of east; the guidance then took the mirror plane (inertial heading 93.7° at T+160 s; the plan's is 86.4°), the latitude fell from the pad on, and the flight never met the point. It reached the inclination with RAAN 356.8° where the planned heading gives about 12°.
+
+**The point-mass flights swing as well** (calm air, the readout `record.yawDeg`, largest change between readings 1 s apart; main at `f72179e`): Falcon Heavy 2.08 °/s on IGM and 1.79 °/s on PEG, Falcon 9 1.80 °/s and 1.60 °/s. Of 102 point-mass ascents (§5), 35 have a change above 1 °/s.
+
+## 2. Why the stage then could not point its burns
+
+With 2.84 kg left the stage does fly the slew to its shaping burn, but too slowly. There is no deadband or reserve in `alignmentAllowance`; the limit is `fuelAwareCoastRates` (`src/physics/rigid/pointing.ts`): 80 % of the gas, less what stops the present rotation, must cover the commanded rate twice. A stage already turning at its commanded rate settles where stopping costs 26.7 % of the gas (measured: 0.758 of 2.842 kg; 0.967 of 3.628 kg).
+
+The stage is heavy (2.0 × 10⁶ kg·m² about its transverse axes, with 3,160 m/s of propellant left): stopping 1 °/s costs 13.3 kg by the rule's reckoning. So it may turn at 0.073 °/s with 3.63 kg and at 0.057 °/s with 2.84 kg, and the prograde direction turns at 0.064 °/s: below about 3.2 kg the stage cannot keep up with it.
+
+| | Before | Main |
+|---|---|---|
+| Gas when the pre-orientation begins (240 s before the burn), kg | 3.63 | 2.84 |
+| Angle to turn, ° | 15.9 | 23.1 (7.8 behind prograde already) |
+| Rate allowed, °/s | 0.073 | 0.057 |
+| Time needed, s | 218 | 405 |
+| The burn | on time, 4.6 s, 510 × 500 km | 154 s late, 516 × 489 km |
+| The trim burn after it | none | at T+7,644 s, 0.66 kg allows 0.013 °/s: `evt.burnAlignmentTimeout` after 601 s |
+
+A rule that credits the rotation the stage already has (the gas to go from the present rate to the commanded one, and then to stop) was flown: the gas ran out before the shaping burn (500 × 200 km). The jets' real cost is 1.35 times the rule's estimate (1,970 against 2,648 N·m·s/kg in a sustained turn), which is what its caution covers. The rule is not changed.
+
+## 3. Where the 30 kg goes
+
+IGM, kg:
+
+| Phase | Before | Main | With the plane held (§5, "from the takeover") |
+|---|---|---|---|
+| Separation and ignition, T+217 to T+240 s | 2.2 | 1.7 | 1.6 |
+| Second-stage burn to cut-off | 2.5 | 6.1 | 2.7 |
+| Turning 8.7° to the attitude of the 3 m/s apoapsis trim | 7.4 | 7.5 | 8.4 |
+| Stopping the rate that trim leaves, and back to prograde | 13.4 | 11.5 | 12.8 |
+| Coast and shaping burn | 2.6 | 2.5 | 2.5 |
+| Left at the end | 1.9 | 0.7 | 2.1 |
+
+About 20 of the 30 kg go on a trim burn of under half a second: the jets give this stage 0.0045 °/s², so the 8.7° turn costs 7.5 kg, and the burn leaves the stage turning at 0.67 °/s (0.10 °/s before it), which the jets need over a minute to stop. More gas is partly spent by the same rule: the standard-law flight arrives at T+3,000 s with 12.4 kg and spends 7.0 kg on the slew that IGM flies for 2.4 kg. The 30 kg is not changed, and the trim burn's cost is not addressed here (§8).
+
+## 4. What was put to the owner first
+
+Five options with these figures ([DECISIONS](../../DECISIONS.md)): hold PEG's and IGM's plane once the law takes over (measured on a scratch tree: the row reaches 501 × 500 km with 2.05 kg left, PEG ends with 3.28 kg against 2.26 kg, all 32 rows of `explicit-fleet-1` and `-2` reach their targets); the same for the standard law as well; make the short trim burn cheaper; raise the 30 kg; leave the known miss. The owner chose the first ("ก").
+
+## 5. The held-out set, and the form of the rule
+
+The orchestrating session's own set, flown before the review: every fleet vehicle's first, middle and last accepted case (`fleetCases()`), point mass, calm air, both laws: 102 ascents, 17 vehicles. For each: the inclination, perigee and apogee at the end of the ascent, the Δv left, the largest |`yawDeg`| and its largest change between readings 1 s apart while t_go is above 20 s.
+
+| | Main `f72179e` | Held from the takeover | Held from 4° | Held from 2° | Held inside 4°, released outside |
+|---|---|---|---|---|---|
+| Rows with a change above 1 °/s | 35 | 0 | 0 | 1 | 0 |
+| Of those 35, rows still above 0.2 °/s (largest) | 35 | 0 (0.15) | 0 (0.08) | 2 (2.36) | 32 (0.91: a step at the release) |
+| Rows identical to main in every figure | — | 12 | 56 | 61 | 56 |
+| Rows ending more than 0.002° further from the inclination | — | 19, up to 0.022° | 7, up to 0.012° | 8, up to 0.017° | 1 |
+| Rows with more than 3 m/s less Δv | — | 19, up to 14.0 m/s | 1, 10.5 m/s | 1, 10.5 m/s | 1, 3.3 m/s |
+
+"Held from the takeover" holds a flight that changes its plane under the law (to the station's orbit or a sun-synchronous one from a low latitude) to a plane fixed at the takeover: on main such a flight ends within 0.0002° of its inclination, held it ends up to 0.022° off (Vega-C `sso/90`) and loses up to 14 m/s (Long March 5 `iss/50` on PEG). All of it is inside the fleet's 0.3° band; none of it is wanted.
+
+"Held from 4°": the plane is the one through the present position until the two planes through it are within 4° of each other, and held from then on. A flight that never comes that near is the flight it was. The seven rows that end further from the inclination are minimum-inclination or station flights that are held near their cut-off: Soyuz-2.1b `iss/50` on IGM 0.0035°, Vulcan `gto/90` 0.0070° (IGM) and 0.0026° (PEG), Ariane 64 `gto/90` on PEG 0.0059°, Long March 5 `leo/25` and `gto/90` on PEG 0.0035° and 0.0045°, and Soyuz-2.1b `gto/90` on PEG 0.0167° (0.0043° on main; that row is short of its orbit on both). The one row that loses Δv, Soyuz-2.1b `iss/50` on PEG (1,628.7 to 1,618.2 m/s), is one whose swing on main is 3.2 °/s at T+668 s.
+
+"Released outside" gives the inclination back but steps the command when it lets go (0.2 to 0.9 °/s on 32 of the 35 rows). "From 2°" leaves Saturn V `leo/90` on PEG swinging (2.36 °/s).
+
+Six-DOF, the row itself (IGM):
+
+| | Main `f72179e` | Held from the takeover | Held from 4° |
+|---|---|---|---|
+| Gas at cut-off, kg | 22.29 | 25.90 | 25.73 |
+| End | `evt.burnAlignmentTimeout`, `evt.offTargetOrbit` 512 × 485 km, 0.66 kg | `evt.targetOrbit` 501 × 500 km, 2.05 kg | `evt.targetOrbit` 501 × 500 km, 2.06 kg |
+
+The owner chose "held from 4°" ("ก2").
+
+## 6. The rule, and the package
+
+**The rule** (`src/physics/explicit-guidance.ts`, class `ExplicitGuidance`):
+
+- `planesApart(r, i) = 2·acos(min(1, |cos i| / cos φ))`, φ the geocentric latitude: the angle between the two planes of inclination `i` through `r`; 0 where the latitude reaches the inclination. `PLANE_HOLD_ANGLE` = 4°.
+- `Simulation` gives the law the plane through the present position at every update, as before.
+- At a guidance cycle: a held plane is the one the cycle solves in; otherwise the cycle solves in the plane it is given, and if that solution leaves the law engaged (or terminal) and `planesApart` at that position is under 4°, that plane is held from then on. A solution that is not ok releases it. It is not released when the planes part again.
+- The readout `yawDeg` is measured from the held plane while one is held.
+- A flight that never has a guidance cycle, with the law engaged, at a position where the planes are within 4° returns what main returns, bit for bit.
+
+**The seats** (HANDOVER-S20 §4), one after another on one checkout:
+
+| Seat | Commits | What |
+|---|---|---|
+| Reference author | `b830cc5`, `63c944b`, `1bda63a` | `tests/explicit-plane.test.ts`; the known-miss branch out of `tests/heavy/explicit-matrix.ts`. Each written before the code of its round, without reading it |
+| Implementer | `ad79a50` (round 1, the plane held from the takeover; superseded), `c505435` (the rule above), `c03cd72` (wording) | `src/physics/explicit-guidance.ts`, one paragraph of `docs/PHYSICS.md`. No test touched |
+| Reviewer | — | the whole package against the task's text, fifteen breaks of its own on a scratch copy |
+
+**The cases** (`tests/explicit-plane.test.ts`, 43):
+
+- A1 to A3: the angle against hand values, against the two planes `planeNormalThrough` returns at 200 seeded positions (1e-9 rad), and the constant.
+- L1 to L9, each on PEG and on IGM, the law alone on vacuum ascents: held inside the angle against changing normals (equal directions at every update); the property; nothing held on a short takeover; released on `short` and on `diverged` and taken again; a takeover straight to `terminal`; the readout from the held plane, and from the present one outside the angle; **nothing held and nothing moved outside the angle** (six directions recorded on `f72179e`); held from the first cycle inside the angle and not before, also between cycles; not released when the planes part again.
+- F1 to F4 on Falcon Heavy and Falcon 9 to `leo`, point mass, both laws: the flight does pass the point (largest latitude within 0.02° of the inclination, more than 20 s inside the law's flight); the readout changes by less than 0.2 °/s between readings 1 s apart (main: 1.60 to 2.08 °/s; now 0.011 to 0.046 °/s); it stays under 1.5° (main: 2.40° to 3.24°; now 0.42° to 0.94°); the orbit is reached (inclination within 0.005°, perigee within 3 km, no more than 5 m/s under the standard law's Δv).
+- F5: Falcon 9 `iss/50`, both laws, never within 30° of the angle: position, velocity and time at the end of the ascent equal those recorded on `f72179e`.
+
+On main `f72179e` the cases of the swing and of the rule fail; on round 1's code 11 of the 39 then written failed (the angle's three, and L5, L7, L8, F5 on both laws).
+
+**The implementer's deliberate breaks.** Round 1, the solve given the present plane while the property and readout stayed held: 10 of 28 failed. Round 2, the 4° condition dropped: L5, L7, L8, F5 on both laws failed.
+
+**The review** (large tier, read-only on the checkout, breaks on a scratch copy): requirements met; no critical finding. Of its fifteen breaks eleven failed cases; two are not observable (deciding the hold before the same cycle's solve gives the same plane; `<=` for `<` never meets equality); three passed every case and became findings: a release only on `short`, a getter that returns the internal object, a hold only on `engaged`. Findings and what was done:
+
+| | Finding | Done |
+|---|---|---|
+| Important | the release on `diverged` untested | case L4b (`1bda63a`): reached on both laws with a non-finite acceleration; IGM is released and taken again; PEG is released, and stays `diverged` afterwards (§8) |
+| Important | "the hold decided at every update" caught by L8 only by where its trajectory happens to cross 4° | L8 now asserts an update between two cycles inside the angle with nothing held |
+| Important | the six-DOF row not confirmed under the rule | flown by the gate (§7) |
+| Minor | the property's copy untested; a takeover straight to `terminal` untested | L2 mutates what `plane` returns; case L4c |
+| Minor | the comment and the paragraph said "a flight that never comes that near"; the rule's condition is a guidance cycle with the law engaged; retrograde inclinations in `planesApart`'s comment; a long line | `c03cd72`, comments and prose only |
+
+## 7. The orchestrating session's gate
+
+- **The module read line by line** at `c505435`; `git diff c505435 c03cd72 -- src` is comment lines only, so every flight of this section, flown on `c505435`, is the flight of the head.
+- **The held-out set on the result** (§5's 102 ascents): no row changes by more than 0.2 °/s where 35 changed by more than 1 °/s (largest now 0.084 °/s); 56 rows identical to main in every figure; the same seven rows end further from the inclination and the same one loses Δv as on the scratch tree. Against the scratch switch of §5 (which decided the hold at every step, not at a cycle) 66 rows are identical in every figure and the rest differ in the last digits shown.
+- **Six-DOF, Falcon Heavy `leo/25` in the crosswind, to the end of the mission:**
+
+| | Main `f72179e` | Result |
+|---|---|---|
+| IGM: gas at cut-off, kg | 22.29 | 25.73 |
+| IGM: end | `evt.burnAlignmentTimeout` at T+8,245 s, `evt.offTargetOrbit` 512 × 485 km, 0.66 kg | `evt.targetOrbit` at T+3,252 s, 501 × 500 km, 2.06 kg |
+| PEG: gas at cut-off, kg | 16.98 | 22.49 |
+| PEG: end | `evt.targetOrbit`, 2.26 kg | `evt.targetOrbit` at T+3,406 s, 501 × 499 km, 3.27 kg |
+
+PEG's two figures on main were flown at `1b24507` (the IGM flight is the same on both commits to the last digit shown).
+
+- **Unit files** that fly or check the explicit laws (11 files, 298 cases) and `npm run typecheck`, the build and the bundle budget: pass (`precache code` 11,297.9 kB under its ceiling of 11,362.0 kB).
+- **Not yet at this commit:** the re-review of the fix round; the default suite on CI's result; the heavy and fleet suites (one dispatch, by the owner's word, after the review has passed). They are added here when they are done.
+
+## 8. What this does not change, and what it leaves
+
+- **The standard law** steers into the plane through the present position at every step and swings at the same point (2.7 kg of the Falcon Heavy upper stage's gas; §1). The owner chose the explicit laws only.
+- **The trim burn's cost** (§3): about 20 of the 30 kg on a burn of under half a second. With the plane held the Falcon Heavy row ends with 2.06 kg, as thin as before W-L (1.89 kg). Only that changes the margin; it is a package of its own.
+- **The budget rule of the coast pointing** (§2) and **the 30 kg**: not changed.
+- **Seven of the 102 held-out rows end 0.003° to 0.012° further from their inclination** (§5), inside the fleet's 0.3° band: a plane held near the cut-off leaves the cross-track position where it is. One row loses 10.5 m/s.
+- **4°** is the smaller of the two angles flown that removes every swing of the set (2° does not); no angle between or above was flown.
+- **PEG after a non-finite solve.** In case L4b a guidance cycle given an infinite acceleration leaves PEG `diverged` at every later cycle, where IGM recovers. Read from main's code and not shown by a run: `Peg.solve` clears `vGo` and `rdHat` on a non-finite solution but not its gravity displacement. It is main's behaviour, on an input no flight gives; not changed here.
+- **`flightMath`.** `src/physics/explicit-guidance.ts` uses the host's `Math`, as on main; `guidance.ts` and `simulation.ts` take theirs from `src/astro/base/flight-math.ts`, which a lesson's recheck can rebind. A lesson flown on PEG or IGM is therefore rechecked with the host's functions inside the law. `planesApart` follows its file. A gap that predates this package, for a package of its own.
+
+## 9. The pins that moved
+
+One test's expectation changed: `tests/heavy/explicit-matrix.ts`. No fingerprint, golden or expectation of any other file was edited.
+
+| Pin | Before (main, as W-L recorded it) | After |
+|---|---|---|
+| `falconheavy/leo/25` on IGM, title | `falconheavy/leo/25 misses its target on IGM after the alignment timeout` | `falconheavy/leo/25 reaches its target on IGM` |
+| Its acceptance | `acceptanceFailures` equal to `['no evt.targetOrbit']`, status `orbit`, the last six events ending `evt.burnAlignmentTimeout`, `evt.offTargetOrbit` | `acceptanceFailures` empty, as every other row |
+| The flight (this machine) | 512 × 485 km, 0.66 kg of attitude gas | `evt.targetOrbit`, 501 × 500 km, 2.06 kg |
+
+The table is for the owner's signature once the heavy and fleet run is in.
+
+## 10. Not checked
+
+- The dispersed Falcon 9 sets on PEG and IGM (`tests/heavy/monte-carlo-falcon9-{peg,igm}.test.ts`, 40 six-DOF runs each, an inclination band of 0.01°): every run passes the point of §1 and so moves. They are flown in the heavy run.
+- The six-DOF flights of the held-out set: it is point mass. The six-DOF evidence is the Falcon Heavy row and the heavy suite's 32 rows.
+- Angles other than 2° and 4°; a release rule other than the one measured.
+- The local runs used Node 22.23.5; CI's 22.23.3 is the evidence.
+
+## 11. On main of 24 December
+
+**The first reason is gone; the fault is not.** Falcon Heavy `leo/25` on IGM has reached its target since #326, which took its named miss out. So no expectation of `tests/heavy/explicit-matrix.ts` moves here, and §9's table asks for no signature. The swing itself is as it was: 39 of the 102 flights of §5's set turn their command out of the plane by more than 1 °/s.
+
+**It matters more than it did.** On 16 December nobody flew PEG or IGM unless they chose it by hand at the Engineer level. Since then a designed ascent flies PEG, and Launch designs one for H-IIA, H3, PSLV-XL, Vega-C, Ariane 64, Electron and Falcon 9. None of that existed when the rule was chosen, so it was measured now: the search and the flight it picks, on both codes, for the 65 fleet missions of the seven.
+
+| | 102 flights on PEG and IGM | 65 designed missions |
+|---|---|---|
+| Identical in every figure | 53 | 50 |
+| A change above 1 °/s, before and after | 39, 2 | 2, 0 |
+| On target, before and after | 99, 99 | 65, 65 |
+| Pitch-over chosen by the search | | the same in all 65 |
+| Ending more than 0.002° further from the inclination | 2, up to 0.007° | none |
+| Δv left, worst | −87.2 m/s, then −2.3 | −14.7 m/s, then −1.0 |
+
+The designed low orbits of Falcon 9 swung at 0.9 °/s and Electron's at 1.2 °/s; now 0.07 and 0.01.
+
+- **The two flights still above 1 °/s.** Angara-A5 `gto/25` on PEG: 4.18 to 4.14 °/s. The held plane carries it past the point, then one guidance cycle at T+318 s does not converge, on main as well. The rule releases the plane there, and the next one lies on the other side. Ariane 64 `gto/90` on PEG, 0.62 to 1.15 °/s, falls short of its orbit on both. Holding the plane through a single failed cycle would mend the first. It is not the rule the owner chose, and the flight ends the same, so it is left.
+- **PSLV-XL `gto/25` on PEG, −87.2 m/s.** Not the plane: with a light payload PEG turns the last stage as far as 80° below the horizon to be rid of speed, on both codes, and when it stops doing so hangs on the last digits. With the Earth's orientation left out the same comparison gives +13.0 m/s. The app designs PSLV's ascent another way, and that mission is unchanged.
+- **Electron `leo/25`, −14.7 m/s** of 2,533.
+
+**The recorded flight of case F5** was recorded again on main, before the change: #356 moved Falcon 9's vehicle data. The flight is the same to the last bit with the plane held, which is what the case is for.
+
+**Not measured here:** six-DOF flights of designed ascents. The heavy and fleet suites fly some.
+
+The rows are in `tests/fixtures/astro/evidence/explicit-plane/`.
+
+## Appendix: the scratch switches the forms were flown with
+
+Not committed. Applied at the call of `explicit.update` in `src/physics/simulation.ts` on `f72179e`, with a field `protoPlane: Vec3 | null`.
+
+Held from the takeover:
+
+```ts
+const iy = this.protoPlane ?? planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
+const steer = explicit.update({ /* as on main */ iy });
+this.protoPlane = explicit.engaged ? iy : null;
+```
+
+Held from an angle (4° or 2°), and, with the second line's `|| apart >= 4 * DEG`, released outside it:
+
+```ts
+const through = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
+const sCond = Math.min(1, Math.abs(Math.cos(this.plan.ascentInclination) / Math.max(1e-9, Math.hypot(known.r.x, known.r.y) / norm(known.r))));
+const apart = 2 * Math.acos(sCond);
+if (explicit.engaged && !this.protoPlane && apart < 4 * DEG) this.protoPlane = through;
+if (!explicit.engaged /* || apart >= 4 * DEG */) this.protoPlane = null;
+const iy = this.protoPlane ?? through;
+```
+
+The budget rule of §2's last paragraph, in `fuelAwareCoastRates`: the largest factor `k` in [0, 1] with `Σ|(I(k·ω_cmd − ω))ᵢ|/ηᵢ + Σ|(I·k·ω_cmd)ᵢ|/ηᵢ ≤ (1 − reserve)·gas`.
