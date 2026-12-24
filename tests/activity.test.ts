@@ -304,5 +304,5 @@ describe('decay against re-entries on record (R05, P2.5)', () => {
     // mean |log ratio|: measured about 0.21, fixed about 0.9 (PA-P-rerecord-2.md, row 31: 0.2059 and 0.9073; 0.19 and 0.90 before PA-P)
     expect(measuredErr / cases.length).toBeLessThan(0.25);
     expect(fixedErr / cases.length).toBeGreaterThan(3 * (measuredErr / cases.length));
-  }, 30000); // fourteen three-year propagations: close to the default five seconds
+  }, 90000); // fourteen three-year propagations: up to 17 s on CI
 });
