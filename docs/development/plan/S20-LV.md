@@ -259,4 +259,64 @@ VA268's milestones stand in a proposal row of [the audit](../../history/audit-20
 
 **What it teaches.** Where the target is a low circle or the operator's own parking orbit, the method holds (6.8 to 10.1 % on five flights). It fails in three places. Falcon 9's parking orbit was put at the target's perigee (245 km), where the real one is level near 165 km; Es'hail 2, a development flight, had hinted at it. PSLV to a high ellipse climbs too fast from the first stage on (71 to 80 km at its separation against 55 to 58), which the three sun-synchronous development flights did not show. F40 flew a heavier dual fairing than the app's.
 
-So Falcon 9 to an apogee above 2,000 km keeps its own guidance (`HELD_BACK_ABOVE`, `src/config/designed-ascent.ts`) until that is mended. The half is spent: these 24 flights may now all shape the method, and a new proof needs flights collected after it.
+The half is spent: these 24 flights may now all shape the method, and a new proof needs flights collected after it.
+
+## 10. The mending (24 December 2026)
+
+The owner answered "แก้ก่อนรวม" (mend before merging) at 08:36Z. All 24 flights of §6 now shape the method.
+
+**The cause.** A launch vehicle leaves the atmosphere on one path whatever it carries: H-IIA 202 at 53 to 56 km at T+108 s, H3 at 43 to 44 km at T+116 s, Vega-C at 63 km at T+143 to 149 s, Ariane 64 at 86 to 87 km at T+143 to 145 s, PSLV-XL at 68 to 69 km at T+108 to 111 s for a low circle and 56 to 58 km for a high ellipse. The search chose by the mass left, and so lofted light payloads. Falcon 9 is the exception (64 to 85 km), since its booster comes back in different ways: it keeps the search.
+
+**What changed** (`src/data/insertion-practice.ts` holds each figure with its source):
+
+1. For those five vehicles the pitch-over is the one that takes the payload along the published path (`BOOST_PATH`), found by false position to 100 m. The search of §2 runs only where that path does not end on the target.
+2. PSLV turns at 2 °/s, and enters a high ellipse in one burn that ends 5 to 25° past its perigee (`ELLIPSE_IN_ONE_BURN`).
+3. A parking orbit is cut off where the operator cuts it off (`parkingCutoff`): Falcon 9 at 165 km, H-IIA 30 km and H3 79 km above the target's perigee. Falcon 9 to a high apogee is designed again.
+4. H3's core leaves 5.1 % of its load at the cut-off (`CORE_LEFT`), which puts it at the published T+298 to 303 s.
+5. Vega-C's low insertion is the highest of the two published heights it reaches (`LOW_INSERTION`).
+6. A flight that leaves on a published azimuth turns into its plane late and comes out up to 4° east of it. The design now carries that angle (`AscentDesign.nodeShiftDeg`): the launch windows open that much earlier, and Launch moves the launch time by it.
+
+A longer coast before PSLV's fourth stage, as published (105 to 230 s against 3 to 110 here), was tried and dropped: it took C39 and C59 farther from their heights.
+
+**The open flights** (point mass, six-DOF):
+
+| Flight | height | speed |
+|---|---|---|
+| Falcon 9 SAOCOM 1A | 5.3, 6.1 % | 6.1, 6.3 % |
+| Falcon 9 Iridium NEXT 7 | 8.4, 7.5 % | 7.2, 6.7 % |
+| Falcon 9 Es'hail 2 | 6.1, 6.4 % | 5.8, 5.7 % |
+| H-IIA F31 Himawari-9 | 4.4, 3.8 % | 5.1, 4.8 % |
+| H-IIA F37 GCOM-C SLATS | 4.4, 3.9 % | 3.1, 3.3 % |
+| H-IIA F34 QZS-2 | 7.2, 6.4 % | 5.2, 4.9 % |
+| H3 F9 QZS-7 | 10.6, 8.8 % | 6.8, 4.5 % |
+| H3 TF2 VEP-4 | 11.5, 10.7 % | 6.6, 9.7 % |
+| PSLV-C54 EOS-06 | 2.8, 2.7 % | 2.9, 2.5 % |
+| PSLV-C61 EOS-09 | 4.0, 3.8 % | 4.1, 3.8 % |
+| PSLV-C40 Cartosat-2 Series | 3.6, 3.5 % | 4.4, 4.1 % |
+| Vega-C VV26 Biomass | 6.7, 9.0 % |  |
+| Vega-C VV28 KOMPSAT-7 | 9.6, 11.0 % |  |
+| Ariane 64 VA268 LE-02 | 3.8, 2.4 % |  |
+| Falcon 9 Telstar 19 VANTAGE | 4.2, 4.8 % | 2.7, 2.6 % |
+| Falcon 9 Crew Dragon Demo-1 | 9.3, 9.9 % | 16.3, 15.9 % |
+| H-IIA F36 QZS-4 | 7.4, 6.6 % | 5.0, 4.8 % |
+| H-IIA F40 GOSAT-2 | 16.9, 17.7 % | 6.8, 7.0 % |
+| H-IIA F30 ASTRO-H | 3.1, 2.3 % | 7.8, 7.5 % |
+| H3 F8 QZS-5 | 10.1, 9.2 % | 4.4, 2.1 % |
+| PSLV-C39 IRNSS-1H | 11.5, 7.9 % | 4.1, 4.0 % |
+| PSLV-C59 Proba-3 | 8.1, 8.4 % | 3.0, 3.1 % |
+| PSLV-C57 Aditya-L1 | 10.8, 11.9 % | 7.6, 7.6 % |
+| Vega-C VV27 CO3D MicroCarb | 10.5, 12.3 % |  |
+| **mean** | **7.5, 7.4 %** | **5.7, 5.6 %** |
+
+By §9's scorer; the method of §9 gives 13.3 and 7.6 % on the same 24. These flights shaped the method and prove nothing. Six-DOF was flown with H3's share at 6.8 % and not 5.1. F40 (16.9 %) flew a motor the app does not have.
+
+**The fleet's own list.** Of the 84 rows of the eight vehicles, every one that reaches its orbit with the vehicle's own guidance also does with the design. Fifteen more reach it only with the design. Falcon Heavy at its full rating to the three low orbits reaches it with neither.
+
+## 11. The second closed set
+
+37 flights collected after the method of §10 was asked for, by the reference seat, under a rule written before the figures were read. 33 are graded: PSLV-XL 17, Falcon 9 Block 4 11, H-IIA 202 4, H3 1. Vega-C and Ariane 64 have no flight in it. The bounds are §6's. Two things are added, both before the opening:
+
+- **Two readings, and both must hold.** A: one vote per flight. B: missions that repeat each other (the same vehicle, mass and apogee within 2 %, inclination within 2°) share a vote, then each vehicle's mean counts once.
+- **Zuma is reported apart**: neither its mass nor its orbit was published. So 32 flights are graded.
+
+L3 asks for the same share as before, 7 of 10.
