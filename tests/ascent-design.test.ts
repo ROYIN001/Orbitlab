@@ -360,7 +360,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
       const met = orbited.filter((c) => c.cycleS === undefined && (direct || Math.abs(c.perigee - 200e3) < 60e3 && c.apogee < height + 60e3)).map((c) => c.maxQ);
       if (kept.length) expect(Math.max(...kept)).toBeLessThanOrEqual(Math.max(vehicleById('h2a202').maxQ, Math.min(...met)) * 1.02);
     }
-  }, 240_000);
+  }, 600_000); // up to 236 s on a slow CI runner
 
   it('flies Electron\'s rated payload, which takes a wide pitch-over', () => {
     // Rocket Lab's guide (8.0, p. 35) gives about 198 kg to 500 km sun-synchronous
@@ -369,7 +369,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(out.best!.kickAngle).toBeGreaterThan(24);
     // and no wider than the setup takes
     expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
-  }, 240_000);
+  }, 600_000);
 
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {
     const cfg = mission('h2a202', 'tanegashima', sso, 3500);
@@ -410,7 +410,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(Math.abs(flown.nodeShiftDeg)).toBeLessThan(0.5);
     // at the time of the direct heading the orbit is right and the plane is not
     expect(flyToTarget({ ...out.config!, launchTime: at() }, out.config!.guidance)).toMatchObject({ onTarget: false });
-  }, 120_000);
+  }, 240_000); // up to 62 s on CI
 
   it('leaves the atmosphere on the vehicle\'s published path, whatever the payload', () => {
     const height = (cfg: MissionConfig, t: number): number => {
@@ -466,5 +466,5 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const path = heightAt(point, 144);
     expect(Math.abs(heightAt(config!, 144) / path - 1)).toBeLessThan(0.05);
     expect(heightAt(same, 144) / path - 1).toBeGreaterThan(0.08);
-  }, 300_000);
+  }, 600_000); // up to 212 s on CI
 });

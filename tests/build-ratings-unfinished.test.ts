@@ -70,5 +70,5 @@ describe('an unconverged ratings search is not a rating (M-BUILD-006)', () => {
     expect([slow.payloadLEO.kg, slow.payloadGTO.kg]).toEqual([fast.payloadLEO.kg, fast.payloadGTO.kg]);
     expect(ratingsRecord('sig', slow)).toEqual({ signature: 'sig', payloadLEO: slow.payloadLEO.kg, payloadGTO: slow.payloadGTO.kg });
     expect(BUILD_RATING_OPTIONS.maxFlights).toBe(40);
-  }, 60_000);
+  }, 240_000); // two finished searches: 33 to 51 s on CI, 69 s on a slow runner (Pages run 51630408777)
 });

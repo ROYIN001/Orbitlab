@@ -144,7 +144,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
     expect(gyroRms / Math.hypot(s.gyroBiasDegH, s.gyroBiasInstabilityDegH)).toBeLessThan(1.15);
     expect(accelRms / Math.hypot(s.accelBiasUg, s.accelBiasInstabilityUg)).toBeGreaterThan(0.9);
     expect(accelRms / Math.hypot(s.accelBiasUg, s.accelBiasInstabilityUg)).toBeLessThan(1.15);
-  }, 60_000);
+  }, 180_000); // up to 50 s on CI
 
   it('drifts through a long coast without aiding by as much as its σ says', () => {
     // Tactical, 1500 s in orbit, 200 seeds: per axis, the mean of (error/σ)² is χ²(200)/200 for a consistent filter,
@@ -164,7 +164,7 @@ describe('the strapdown navigation (roadmap G02)', () => {
       expect(x / M, what).toBeGreaterThan(0.70);
       expect(x / M, what).toBeLessThan(1.36);
     }
-  }, 90_000);
+  }, 180_000); // up to 50 s on CI
 
   it('tells the turn-on biases from the in-run biases with GNSS and the star tracker on, and finds them', () => {
     // Tactical, 2000 s in orbit with fixes, 20 seeds: the estimate of the part of each bias that stays converges to it,

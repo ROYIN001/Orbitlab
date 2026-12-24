@@ -161,7 +161,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
     console.log(`ratings validation: ${JSON.stringify(results)}`);
     const within = Object.fromEntries(Object.entries(results).map(([k, r]) => [k, Math.abs(r.ratio - 1) <= 0.25]));
     expect(within).toEqual(EXPECTED_WITHIN);
-  }, 240_000);
+  }, 600_000); // up to 144 s on CI
 });
 
 /** Which rows meet the ±25 % bound (all were expected to; the recorded misses are marked). */
