@@ -1,34 +1,34 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "1c5603f8d0f140af6f1f62e32d1b2bb4f24a877f",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and OE-9's lifetime half, step B. Three keys differ between the six dumps: reentry.historyDoubt (new), build.sat.life.lead and build.req.note.life; all others in order. See docs/development/reports/3B-OE9-history-screen.md."
+    "base": "f14c8b8a0abe0a5b7dd81c58560f890009f12b40",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and the licence change of 2026-12-24 (claude/licence-all-rights-reserved). Two keys differ between the six dumps: about.licenceText and dlg.physics.credits; all others in order."
   },
   "unionKeys": 5206,
   "languages": {
     "en": {
       "keys": 5206,
       "ownKeys": 5206,
-      "raw": "e16aac8fed20ffc62d8e734af5dba850b60f93891c558e40ba655a9eff70e2a1",
-      "resolved": "317ddc5f9d58ad2eb514189c7ccdd27c6fdce7029f8d2b8ed321fe3f36754e53"
+      "raw": "e3a215ae731f6cc8ed76d79550180ec31b19515528d8ad6a8bde0cfe0c4251e4",
+      "resolved": "b1acfd08605ac3d2b89a69df3da1b391f0d0203e2beea6cfbe534b3245da93be"
     },
     "th": {
       "keys": 5206,
       "ownKeys": 5206,
-      "raw": "964f35fdded49f8cc49e13dcf4b00b4bee84d9d2bf18d2be88dbe38f40eee272",
-      "resolved": "fe3911d8e44a31988294e09824ee6e0d6657f576a676d927cfa405a26c5dae8e"
+      "raw": "5649818e0f8af3fe59aff5e5849de5dc379de11a998df51f234057393af80206",
+      "resolved": "fb278c37622ec3bde285858c15705363dc3859bef1f22d02e44ab98f134a3f18"
     },
     "ru": {
       "keys": 5206,
       "ownKeys": 5206,
-      "raw": "2dba1ccab6e5615e72f5eb1f81f50ea6fb20f4c9d096bd41af886a3e00273b42",
-      "resolved": "632dceac81a720926825df5a292646d01e8afa1a6a5e3a7355fc15861c792af7"
+      "raw": "830e433e478b51ee898a9b8db29e38c868b5a3c10021c446459d6aa3bb649081",
+      "resolved": "cdbefd395471e5012e4a9270c2adfd5067f82394c47eed20d56ffc5b88e6dc16"
     }
   },
   "segments": {
     "a11y": "d3788d959291ff76396ea5933caa18bee11bc8cfa343ac463afa6648702fad08",
     "abort": "38927a31465bb3080cb993523d52f0f4906de932ba931d23e7181a197ef2b2b7",
-    "about": "1ea729811ddd0f94e7cb4ff5ccc9a99ab1d0804484a75bfd891e35cea5a3f057",
+    "about": "d62f69fa4d076a4d591fcac3fdf7261c5bddbc53ffac6d0a16d52c50072ca05f",
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
@@ -46,7 +46,7 @@
     "ctx": "915d22587d681fa5178ae1f8d19c56a187733ea3ac5700de08cb5d1f221afd44",
     "data": "1397d9202851dacab92f425e890f217e5140a6865e3b24ae7416d2bfd4f25ea9",
     "debrief": "81f4f3bbe1d92219079d295fdf59aa1f30688b6c3d658d017f823699bb2a09f6",
-    "dlg": "8006d7deeffd85ac9cdef7d6cf0f458d7bf895219bcb968e8a3f0effae884778",
+    "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
     "eq": "74a449fc7688253fc3b07db8e1dadd03387d763019268e41d8a0f544dfb05aa9",
     "evt": "294d3716e1ef385d2f7c751a16ac8907d6f9c17136dd2f8c3f49e14b7a9bdd39",
