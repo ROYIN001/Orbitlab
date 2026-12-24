@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| Licence change (owner, 2026-12-24, replaces D-1) | Merged, waiting for publish (PR #PRNUM) | `LICENSE`, `NOTICE.md`, README, `CITATION.cff`, `package.json`, `about.licenceText` and `dlg.physics.credits` in en/ru/th, DECISIONS. No physics, data or layout code changed. | none |
+| Licence change (owner, 2026-12-24, replaces D-1) | Merged, waiting for publish (PR #357) | `LICENSE`, `NOTICE.md`, README, `CITATION.cff`, `package.json`, `about.licenceText` and `dlg.physics.credits` in en/ru/th, DECISIONS. No physics, data or layout code changed. | none |
