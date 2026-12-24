@@ -349,7 +349,10 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
       if (found && (!reachable || found.onTarget)) return found;
     }
     if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
-    else for (const coastS of direct ? coasts : [undefined]) search(direct, coastS !== undefined ? { coastS } : {});
+    else {
+      const lowAltitude = !boost && !direct && reachable ? LOW_INSERTION[id]?.altitudes.find((h) => h <= target.perigee) : undefined;
+      for (const coastS of direct ? coasts : [undefined]) search(direct, { ...(coastS !== undefined ? { coastS } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}) });
+    }
     return choose(direct);
   };
   let best: DesignCandidate | null = null;

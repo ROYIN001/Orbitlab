@@ -256,7 +256,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(heavy.best).toMatchObject({ direct: false, onTarget: true });
     expect(heavy.best!.throttle).toBeUndefined();
     expect(heavy.candidates.every((c) => !c.direct || c.reason !== 'ok' || c.reserve < ONE_BURN_RESERVE)).toBe(true);
-    expect(heavy.best!.perigee).toBeLessThan(260e3);
+    expect(heavy.best!.perigee).toBeLessThan(185e3);
     expect(Math.abs(heavy.best!.apogee - 500e3)).toBeLessThan(20e3);
   }, 120_000);
 
@@ -273,6 +273,13 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const out = designAscent(mission('falcon9', 'cape', { perigee: 199e3, apogee: 269529e3, inclination: 28.5 }, 362));
     expect(out).toMatchObject({ config: null, best: null, reason: 'ownReaches' });
     expect(out.candidates.length).toBeGreaterThan(0);
+  }, 120_000);
+
+  it('parks Falcon 9 at 183 km between its two burns, as Iridium NEXT did', () => {
+    const { best, config } = designAscent(mission('falcon9', 'vandenberg', { perigee: 625e3, apogee: 625e3, inclination: 86.7 }, 9600));
+    expect(best).toMatchObject({ direct: false, lowAltitude: 183e3, onTarget: true });
+    expect(Math.abs(best!.perigee - 183e3)).toBeLessThan(2e3);
+    expect(config!.guidance.parkingAltitude).toBe(183e3);
   }, 120_000);
 
   it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {

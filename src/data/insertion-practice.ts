@@ -89,7 +89,8 @@ export const CORE_LEFT: Readonly<Record<string, { share: number; source: string 
   h3: { share: 0.051, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)' },
 };
 
-/** Where the third stage of a two-burn flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. Others go to the plan's own low orbit. */
+/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. Others go to the plan's own low orbit. */
 export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; source: string }>> = {
   vegac: { altitudes: [276e3, 231e3], source: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)' },
+  falcon9: { altitudes: [183e3], source: 'webcast telemetry of Iridium NEXT 3, 5 and 7: level at 183 km at the first cut-off, for a circle at 625 km' },
 };
