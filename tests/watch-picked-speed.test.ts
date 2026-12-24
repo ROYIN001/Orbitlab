@@ -116,7 +116,7 @@ it('Watch\'s 100× holds through Soyuz T-10-1\'s pad abort to the end card, whic
   v.flyToTheCard();
   expect(v.warps).toEqual([1, 100]);
   expectCrewSafeCard(v);
-});
+}, 30_000); // 1.5 to 4.9 s on CI
 
 it('a warp set from outside Watch (WebMCP, the . and , keys) is a speed picked there: it holds to the end card and marks its button', () => {
   const v = viewer();
@@ -133,7 +133,7 @@ it('a warp set from outside Watch (WebMCP, the . and , keys) is a speed picked t
   expect(v.warps).toEqual([1]);
   expect(v.live.warp).toBe(100);
   expectCrewSafeCard(v);
-});
+}, 30_000); // 1.2 to 4.3 s on CI
 
 it('a warp that is not one of the viewer\'s buttons is a pick too: Auto is off and no button is marked', () => {
   const v = viewer();
@@ -182,4 +182,4 @@ it.each([['1', 1], ['100', 100]])('the crew-safe card times the escape system\'s
   expect(frame.t - frame.abort!.t0).toBeGreaterThan(flight + 9);
   const mm = String(Math.floor(flight / 60)).padStart(2, '0'), ss = String(Math.floor(flight % 60)).padStart(2, '0');
   expect(cardTime(v), `the flight took ${flight.toFixed(1)} s`).toBe(`${mm}:${ss}`);
-});
+}, 30_000); // 1.0 to 4.6 s on CI

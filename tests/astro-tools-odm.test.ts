@@ -481,5 +481,5 @@ describe('astro tools odm', () => {
       for (let cut = 0; cut <= text.length; cut += 10) both(text.slice(0, cut), `${name} cut at ${cut}`);
       both(text, name);
     }
-  });
+  }, 30_000); // 1.0 to 3.4 s on CI
 });

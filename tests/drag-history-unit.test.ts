@@ -159,7 +159,7 @@ describe('the refusals', () => {
     // the edges: e^0.35 = 1.42 times the fall, and more than half of the sets
     expect([heard(1.35), heard(1.5)]).toEqual([expect.stringMatching(/^B /), 'raised']);
     expect([heard(2, year.length * 0.45), heard(2, year.length * 0.6)]).toEqual([expect.stringMatching(/^B /), 'raised']);
-  });
+  }, 30_000); // 1.1 to 3.8 s on CI
 
   it('counts the rises between neighbours from a fifth of the fall on, and only where there is one', () => {
     // raised once at mid-year by a share of what the year took: the rise over the fall between the ends and the rise
@@ -258,7 +258,7 @@ describe('the life', () => {
     const l = lifeOfHistory(latest, { ...drag, from: JD - 36.5, to: JD }, sun, T / 1.35)!;
     expect(l).toMatchObject({ expected: null, late: null });
     expect(l.early).toBeCloseTo(T * Math.exp(-Math.hypot(Math.log(Th / T), 2 * Math.hypot(0.12, 0.14 * 0.9))), 6);
-  });
+  }, 30_000); // 1.0 to 3.6 s on CI
 
   it('throws on what it cannot carry', () => {
     const bad = (el: ElementSet, b = drag.b) => () => lifeOfHistory(el, { b }, sun, 60);

@@ -5027,7 +5027,7 @@ disagreements in the point mass; the tables of §§1 to 4 keep the values of the
 | Ariane 64 VA267 | none | does not reach orbit after T+463 s on the vehicle's own guidance, which was fitted to a core 7 t lighter; the three heights to there are low |
 
 VA267 is why Launch searches for an ascent: on the one it finds, all eight graded rows agree. Over
-the six timelines a search applies to, 45 of 58 rows agree on the ascents found and 33 on the
+the six timelines a search applies to, 46 of 58 rows agree on the ascents found and 33 on the
 vehicles' own guidance (`tests/validation/timelines.test.ts`, both lists named row by row; measured
 again on 2026-12-24 with the published boost paths and without Falcon Heavy, S20-LV §10 and §11).
 

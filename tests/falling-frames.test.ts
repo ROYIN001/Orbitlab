@@ -89,7 +89,7 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
     expect(samples).toBeGreaterThan(100);
     // before: 1,596 m, 38.5 s spans in the drag pulse (every other step); the step itself is 19.25 s
     expect(worst).toBeLessThan(450);
-  });
+  }, 30_000); // 1.7 to 4.9 s on CI
 
   it('keeps those frames, and draws it as close, when a long recording is thinned to its budget', () => {
     // five hours in orbit after the boosters are down, inside 800 frames: the orbit is thinned past a frame a minute
@@ -102,7 +102,7 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
     const times = new Set(rec.frames.map((f) => f.t));
     const pulse = steps.filter((s) => norm(s.r) - R_EARTH < 60e3 && norm(s.v) > 1000 && rec.frames.find((f) => f.t >= s.t)?.status === 'orbit');
     expect(pulse.filter((s) => !times.has(s.t)).map((s) => s.t)).toEqual([]);
-  });
+  }, 30_000); // 1.6 to 5.03 s on CI; over the default 5 s in Pages run 51553379747
 
   it('keeps them through a long flight to the station, where thinning takes the rendezvous\'s frames too', () => {
     // Soyuz MS-25 flown on to the station: Blok A and the fairings come down during the rendezvous, whose frames are

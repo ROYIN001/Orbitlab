@@ -485,7 +485,7 @@ describe('delta-v budget closes (B14)', () => {
       const b = budget(v, site, sat, m);
       expect(b.closes, b.detail).toBeLessThan(0.01 * b.dvThrust);
     }
-  });
+  }, 30_000); // 2.0 to 4.8 s on CI
 
   it('the steering loss is measured against the inertial velocity, so it is not near zero', () => {
     // The symptom of the frame mix: a Soyuz ascent reported 102 m/s of steering

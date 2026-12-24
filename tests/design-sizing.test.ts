@@ -156,7 +156,7 @@ describe('D05 sizing: flown', () => {
     const margin = fly(500);
     expect([margin.reachesOrbit, margin.tInsertion > 0]).toEqual([true, true]);
     expect([fly(0, null).reachesOrbit, fly(200, null).reachesOrbit]).toEqual([false, true]);
-  });
+  }, 30_000); // 1.2 to 3.4 s on CI
 
   it('adds extra Δv on request, and the planner sees exactly that much more margin', () => {
     const r = sizeVehicle({ ...SMALL, extraDvMps: 500 });

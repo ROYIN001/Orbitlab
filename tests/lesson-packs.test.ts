@@ -262,7 +262,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     expect(ideal.criteria.find((x) => x.id === 'period')?.state).toBe('fail');
     expect(ideal.criteria.find((x) => x.id === 'speed')?.state).toBe('pass');
     expect(gradeLesson(l, sim, { ...textbook, period: 1440 }).verdict).toBe('fail');
-  });
+  }, 30_000); // 1.0 to 3.1 s on CI
 
   it('P2 gravity as the centripetal force: v and T for the reached shell pass; surface gravity fails', () => {
     const l = lesson('ipst-p-starlink');

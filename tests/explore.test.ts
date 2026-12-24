@@ -142,7 +142,7 @@ describe('the pre-flight light and its fixes', () => {
     expect(verdict(9500)).toMatchObject({ level: 'fail', cause: 'overCapacity' });
     const late = verdict(5000, new Date(launchTime.getTime() + 5 * 3600e3));
     expect(late).toMatchObject({ level: 'warn', cause: 'ready', offWindow: true });
-  });
+  }, 30_000); // 1.3 to 3.0 s on CI
 
   it('lightens an overloaded Soyuz to the heaviest payload its verdict passes, and no further', () => {
     const passes = (m: number) => verdict(m).level !== 'fail';
