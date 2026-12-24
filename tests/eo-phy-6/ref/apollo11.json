@@ -1,101 +1,105 @@
 {
  "tliIgnition": "40c340199999999a",
- "entryInterface": "41256dd3bcfcc4ac",
- "samples": 31010,
- "stateDigest": "2fcd9339a98469e136e2655df643ba51be85ee81cf6be1d96c154dc7f64cebb6",
+ "entryInterface": "41256dd389b5d766",
+ "samples": 31017,
+ "stateDigest": "ea1e9e4f05b2096dfa6c628468348338da910930a73ba157e0f02dda871ad4a9",
  "firstSample": [
   "40c340199999999a",
-  "4158b91b5ae649ef",
-  "c12cdc873bdea37c",
-  "c11f872bad2d9c27",
-  "409405b34af350ee",
-  "40b9469153749c93",
-  "40b0344ffd192244"
+  "4158ba604e5499a7",
+  "c12ca87aa38966c2",
+  "c11f2e41b67db7ad",
+  "4093dc951719bbf4",
+  "40b948194f224a6b",
+  "40b03557802e8120"
  ],
  "lastSample": [
-  "41256dd2f02ff7e0",
-  "4158b9933471fbb2",
-  "41147a12b1d4fd39",
-  "c11660de0edb576f",
-  "c09407aed325f690",
-  "40c04d45b91bb706",
-  "40bbba66e2926264"
+  "41256dd2bce90a9a",
+  "4158b99083e88076",
+  "411476285e8e8d68",
+  "c1166695733caccd",
+  "c09406200b20658a",
+  "40c04d2901d2d29d",
+  "40bbbabd65aaa4f4"
  ],
  "events": 45,
- "eventDigest": "2f692342d68760e0fed603b756bfb475c1b5744a8967d8f071b3d9187a052699",
+ "eventDigest": "638c57db772e0b5e811864f9ab29a46a0dc46c6dbfe218cad4291e14b5643cf3",
  "targeting": [
   [
    "targetMidcourse",
    {
-    "x": "4008ec495d797fac",
-    "y": "c0019e8f43d7b9ae",
-    "z": "bff8184acba7b092"
+    "x": "40091b5c562a0324",
+    "y": "c001ef13d204ef44",
+    "z": "bff83ee63a84ed49"
    }
   ],
   [
    "csiImpulse",
    {
-    "x": "c02cb5109402d9f0",
-    "y": "402127e45902cb5b",
-    "z": "400b9f90a8105aca"
+    "x": "c02cb37c948fcf0a",
+    "y": "402128bdbb2a3610",
+    "z": "400ba2cfb97eccea"
    }
   ],
   [
    "cdhImpulse",
    {
-    "x": "3faa38bad4bbea30",
-    "y": "400f030198d31fbf",
-    "z": "3ff97c8f98131fe3"
+    "x": "3f9278f21629bbf3",
+    "y": "400e9911df4a89f2",
+    "z": "3ff923af9fc9f90b"
    }
   ],
   [
    "interceptImpulse",
    {
-    "x": "c0138fbbe40c5aeb",
-    "y": "c0157ba451ab1c65",
-    "z": "c001fe5081481275"
+    "x": "c0139f1d1ac58230",
+    "y": "c01542d4cfe7ac24",
+    "z": "c001cfcf1b90c491"
    }
   ],
   [
    "interceptImpulse",
    {
-    "x": "bfb07cfd00fbe365",
-    "y": "bfc6d856f0b3df46",
-    "z": "bfb2f47d9cc813f4"
+    "x": "bfae78ca9a2c39bf",
+    "y": "bfc62ece2ded061c",
+    "z": "bfb266ebb63b08aa"
    }
   ],
   [
    "interceptImpulse",
    {
-    "x": "0000000000000000",
-    "y": "0000000000000000",
-    "z": "0000000000000000"
-   }
-  ],
-  [
-   "targetEntry",
-   null
-  ],
-  [
-   "targetEntry",
-   {
-    "x": "c07391b7395eaf6b",
-    "y": "4088729443256e66",
-    "z": "408144a922091808"
+    "x": "3f4a2b4f10119975",
+    "y": "3f51687c9de8a48a",
+    "z": "3f3d0bbf38221571"
    }
   ],
   [
    "targetEntry",
    {
-    "x": "3f83e5397adf634f",
-    "y": "bfb9c216e0adb793",
-    "z": "bfa2d4afa85f3769"
+    "x": "c073686b8dbf37a5",
+    "y": "40886e2bc43c7c7d",
+    "z": "408143cd1929ab75"
+   }
+  ],
+  [
+   "targetEntry",
+   {
+    "x": "c07394251bd7e596",
+    "y": "408872d6b0ee23a1",
+    "z": "40814438cea5e902"
+   }
+  ],
+  [
+   "targetEntry",
+   {
+    "x": "3f817178a555ae85",
+    "y": "bfb68a700f3bde42",
+    "z": "bfa697fc6c731e8b"
    }
   ]
  ],
  "measures": {
-  "steps": 43789,
-  "moonState": 3312772,
-  "sunState": 2573512
+  "steps": 43803,
+  "moonState": 2326801,
+  "sunState": 1772116
  }
 }

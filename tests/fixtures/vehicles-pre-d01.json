@@ -171,7 +171,6 @@
   },
   "guidanceDefaults": {
    "kickAngle": 3,
-   "loftAltitude": 0,
    "maxTurnRate": 0.3,
    "pitchMax": 35,
    "pitchProgram": [
@@ -423,7 +422,6 @@
   },
   "guidanceDefaults": {
    "kickAngle": 1.5,
-   "loftAltitude": 0,
    "maxTurnRate": 0.3,
    "pitchMax": 35,
    "pitchProgram": [
@@ -693,9 +691,9 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 6,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.3,
+   "kickAngle": 18,
+   "kickDuration": 18,
+   "maxTurnRate": 0.6,
    "pitchMax": 25
   },
   "height": 58.2,
@@ -806,12 +804,8 @@
   },
   "guidanceDefaults": {
    "kickAngle": 3.1,
-   "loftAltitude": 150000,
    "maxTurnRate": 0.3,
    "pitchMax": 25
-  },
-  "guidanceDefaultsSixDof": {
-   "kickAngle": 8
   },
   "height": 55.4,
   "id": "angaraa5",
@@ -923,13 +917,9 @@
    "sepAltitude": 110000
   },
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
+   "kickAngle": 3,
+   "maxTurnRate": 0.6,
    "pitchMax": 35
-  },
-  "guidanceDefaultsSixDof": {
-   "kickAngle": 3.5
   },
   "height": 70,
   "id": "falcon9",
@@ -1011,10 +1001,9 @@
    "sepAltitude": 110000
   },
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.3,
-   "pitchMax": 25
+   "kickAngle": 4.5,
+   "maxTurnRate": 0.6,
+   "pitchMax": 15
   },
   "height": 70,
   "id": "falconheavy",
@@ -1117,13 +1106,10 @@
    "sepAltitude": 110000
   },
   "guidanceDefaults": {
-   "kickAngle": 6,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.3,
+   "kickAngle": 24,
+   "kickDuration": 24,
+   "maxTurnRate": 0.6,
    "pitchMax": 25
-  },
-  "guidanceDefaultsSixDof": {
-   "kickAngle": 8
   },
   "height": 62.2,
   "id": "atlasv551",
@@ -1219,9 +1205,8 @@
    "sepAltitude": 110000
   },
   "guidanceDefaults": {
-   "kickAngle": 3,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.3,
+   "kickAngle": 4,
+   "maxTurnRate": 0.6,
    "parkingAltitude": 250000,
    "pitchMax": 40
   },
@@ -1321,11 +1306,10 @@
    "sepTime": 191
   },
   "guidanceDefaults": {
-   "kickAngle": 6,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.3,
-   "pitchMax": 35,
-   "pitchMin": 10
+   "kickAngle": 18,
+   "kickDuration": 18,
+   "maxTurnRate": 0.8,
+   "pitchMax": 35
   },
   "height": 62,
   "id": "ariane64",
@@ -1418,9 +1402,9 @@
    "sepTime": 220
   },
   "guidanceDefaults": {
-   "kickAngle": 6,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.45,
+   "kickAngle": 15,
+   "kickDuration": 15,
+   "maxTurnRate": 0.5,
    "pitchMax": 35
   },
   "height": 34.8,
@@ -1533,9 +1517,8 @@
    "sepTime": 220
   },
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
+   "kickAngle": 3.5,
+   "maxTurnRate": 0.6,
    "pitchMax": 35
   },
   "height": 41.06,
@@ -1604,9 +1587,8 @@
    "sepTime": 215
   },
   "guidanceDefaults": {
-   "kickAngle": 4,
-   "loftAltitude": 150000,
-   "maxTurnRate": 0.3,
+   "kickAngle": 8,
+   "maxTurnRate": 0.6,
    "pitchMax": 25
   },
   "height": 56.3,
@@ -1716,7 +1698,6 @@
   },
   "guidanceDefaults": {
    "kickAngle": 4,
-   "loftAltitude": 0,
    "maxTurnRate": 0.3,
    "pitchMax": 36
   },
@@ -1808,9 +1789,8 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.45,
+   "kickAngle": 3,
+   "maxTurnRate": 0.6,
    "pitchMax": 35
   },
   "height": 57,
@@ -1899,9 +1879,8 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
+   "kickAngle": 8,
+   "maxTurnRate": 0.6,
    "pitchMax": 35
   },
   "height": 63,
@@ -1993,10 +1972,10 @@
    "sepAltitude": 115000
   },
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 80000,
-   "maxTurnRate": 0.3,
-   "pitchMax": 25
+   "kickAngle": 24,
+   "kickDuration": 24,
+   "maxTurnRate": 0.6,
+   "pitchMax": 35
   },
   "height": 44,
   "id": "pslvxl",
@@ -2151,9 +2130,9 @@
    "sepTime": 184
   },
   "guidanceDefaults": {
-   "kickAngle": 6,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.45,
+   "kickAngle": 28,
+   "kickDuration": 28,
+   "maxTurnRate": 0.6,
    "pitchMax": 35
   },
   "height": 18,
@@ -2239,9 +2218,8 @@
   "crewCapable": true,
   "fairing": null,
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
+   "kickAngle": 4,
+   "maxTurnRate": 0.6,
    "pitchMax": 35
   },
   "height": 123,
@@ -2321,15 +2299,10 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 3,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
-   "pitchMax": 35
-  },
-  "guidanceDefaultsSixDof": {
-   "kickAngle": 5,
+   "kickAngle": 8,
    "kickDuration": 12,
    "maxTurnRate": 0.5,
+   "pitchMax": 35,
    "pitchOverAltitude": 50
   },
   "height": 29.2,
@@ -2399,15 +2372,10 @@
    "sepTime": 156
   },
   "guidanceDefaults": {
-   "kickAngle": 3,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
-   "pitchMax": 35
-  },
-  "guidanceDefaultsSixDof": {
-   "kickAngle": 4,
+   "kickAngle": 8,
    "kickDuration": 12,
-   "maxTurnRate": 0.5,
+   "maxTurnRate": 0.6,
+   "pitchMax": 35,
    "pitchOverAltitude": 50
   },
   "height": 38.4,
@@ -2492,9 +2460,8 @@
   "crewCapable": true,
   "fairing": null,
   "guidanceDefaults": {
-   "kickAngle": 1.5,
-   "loftAltitude": 0,
-   "maxTurnRate": 0.3,
+   "kickAngle": 2,
+   "maxTurnRate": 0.4,
    "pitchMax": 35
   },
   "height": 110.6,

@@ -438,7 +438,7 @@ describe('a spent body that comes down between two recorded frames', () => {
     const rec = new FlightRecorder();
     rec.start(sim);
     let guard = 0;
-    while (sim.state.t < 1320 && guard++ < 3000) rec.advance(1, 5000);
+    while (sim.state.t < 1420 && guard++ < 3000) rec.advance(1, 5000);
     const frames = rec.frames;
     let n = 0;
     for (let k = 0; k + 1 < frames.length; k++) {
@@ -472,7 +472,7 @@ describe('a spent body that comes down between two recorded frames', () => {
     // the centre core on the drone ship (10 s span) and both fairing halves in the sea (30 s)
     expect(n).toBeGreaterThanOrEqual(3);
     expect(frames.some((f) => f.debris.some((d) => d.name === 'Center core' && d.outcome === 'landed'))).toBe(true);
-  }, 90_000); // flies Falcon Heavy to T+1320 s: 14 to 25 s on CI
+  }, 90_000); // flies Falcon Heavy to T+1420 s, past the fairings' contact at T+1343 s: 14 to 25 s on CI
 });
 
 /**

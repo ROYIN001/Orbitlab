@@ -33,8 +33,8 @@ describe('track 5, historical missions', () => {
     expect(solved.plan.target.perigee).toBe(215e3);
     expect(solved.plan.target.apogee).toBe(939e3);
     expect(at(solved, 'evt.targetOrbit'), log(solved)).toBeDefined();
-    expect(MEASURES['orbit.perigee'].read(solved)!).toBeCloseTo(214.9, 1);
-    expect(MEASURES['orbit.apogee'].read(solved)!).toBeCloseTo(940.1, 1);
+    expect(MEASURES['orbit.perigee'].read(solved)!).toBeCloseTo(215.0, 1);
+    expect(MEASURES['orbit.apogee'].read(solved)!).toBeCloseTo(937.0, 1);
     const period = MEASURES['orbit.period'].read(solved)!;
     expect(period).toBeCloseTo(96.1, 1);
     expect(at(solved, 'evt.boosterSep')!).toBeCloseTo(117, -1);

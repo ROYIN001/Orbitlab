@@ -224,7 +224,9 @@ describe('Falcon 9\'s loop over its ascent', () => {
       const mul = (a: { re: number; im: number }, b: { re: number; im: number }) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
       const div = (a: { re: number; im: number }, b: { re: number; im: number }) => { const d = b.re * b.re + b.im * b.im; return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d }; };
       const want = div(mul(num0, div(fNum, fDen)), { re: 1 + hF.re, im: hF.im }), got = loopGain(p, T, 0, omega);
-      expect(Math.hypot(got.re - want.re, got.im - want.im) / Math.hypot(want.re, want.im)).toBeLessThan(1e-9);
+      // The round-off of both solves is amplified by how nearly the feed-forward cancels the air's moment: at 0.05 rad/s
+      // the denominator falls to 0.03 at max-q, and the difference is 3e-11 over it, there as at T+40 s and T+80 s.
+      expect(Math.hypot(got.re - want.re, got.im - want.im) / Math.hypot(want.re, want.im)).toBeLessThan(1e-10 / Math.min(1, Math.hypot(1 + hF.re, hF.im)));
     }
   });
 

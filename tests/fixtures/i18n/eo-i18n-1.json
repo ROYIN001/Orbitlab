@@ -2,7 +2,7 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "2936d5dde6f2c4b67727d1b9504acd5932258ee8",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that plans the ascent on the whole burn (#{{PR}}). Four keys differ between the six dumps, in all three languages: one gone (setup.loftAltitude) and three reworded (setup.tune.verified, setup.explicit.engage, build.eng.size.dvNote); all others in order. See docs/VALIDATION.md §10."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that plans the ascent on the whole burn (#367). Four keys differ between the six dumps, in all three languages: one gone (setup.loftAltitude) and three reworded (setup.tune.verified, setup.explicit.engage, build.eng.size.dvNote); all others in order. See docs/VALIDATION.md §10."
   },
   "unionKeys": 5224,
   "languages": {

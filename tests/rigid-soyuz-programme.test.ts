@@ -120,6 +120,7 @@ describe('Soyuz-2.1a in six-DOF: the stored pitch programme', () => {
     if (!(Math.abs(perigeeKm - 193) < 0.5)) misses.push('193 km osculating perigee');
     expect(misses).toEqual(['143 km core separation', '193 km osculating perigee']);
     expect(coreKm).toBeCloseTo(141.498046, 4);
-    expect(perigeeKm).toBeCloseTo(120.340317, 4);
+    // 120.340317 before the ascent plan (2026-12-24): Blok I and the spacecraft's stage are planned together now
+    expect(perigeeKm).toBeCloseTo(188.741181, 4);
   }, 600_000);
 });
