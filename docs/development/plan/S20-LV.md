@@ -224,3 +224,39 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
 - The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say.
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
+
+## 9. The closed flights, opened once (24 December 2026)
+
+Opened at 01:34Z with the method frozen (commit `0732fc3e`; `src/physics` tree `10c66e44`, `src/data` tree `3c053d16`) and all 11 flights flown beforehand. **The height bound fails.**
+
+| Flight | height: app of today, today's guidance on LV-2's data, new | new, six-DOF | speed, new |
+|---|---|---|---|
+| Ariane 64 VA268 | 9.5, 28.9, 9.5 % | 7.7 % | |
+| Falcon 9 Telstar 19 VANTAGE | 13.1, 12.9, 25.8 % | 24.4 % | 5.1 % |
+| Falcon 9 Crew Dragon Demo-1 | 20.8, 21.6, 9.3 % | 9.9 % | 16.3 % |
+| H-IIA F36 QZS-4 | 11.5, 14.0, 6.8 % | 6.1 % | 2.8 % |
+| H-IIA F40 GOSAT-2 | 38.0, 39.5, 34.7 % | 34.8 % | 17.0 % |
+| H-IIA F30 ASTRO-H | 30.3, 31.9, 7.2 % | 7.3 % | 3.2 % |
+| H3 F8 QZS-5 | 26.1, 25.6, 10.1 % | 10.3 % | 7.4 % |
+| PSLV-C39 IRNSS-1H | 46.1, 34.2, 31.1 % | 31.6 % | 5.9 % |
+| PSLV-C59 Proba-3 | 45.6, 33.8, 34.4 % | 35.6 % | 10.7 % |
+| PSLV-C57 Aditya-L1 | 44.3, 32.4, 19.9 % | 21.0 % | 9.2 % |
+| Vega-C VV27 CO3D MicroCarb | 23.6, 18.5, 16.1 % | 16.5 % | |
+| **mean** | **28.1, 26.7, 18.6** | **18.7** | **8.6** (today 13.3, baseline 14.1) |
+
+| | Result |
+|---|---|
+| L1 | **fails**: 18.6 % (19.5 without VA268) |
+| L2 | met: 8.6 % |
+| L3 | met on this reading, 8 of 10; **fails** on the second reading, 6 of 10 |
+| L4 | **fails**: Telstar 19 VANTAGE is 12.9 points farther (C57 too on the second reading, 9.6) |
+| L5 | met: every closed flight that reaches its orbit today still does |
+| L6 | no vehicle has every row within 5 %: all stay class C |
+
+The reference seat scored the same traces with its own coding, from §6's text alone: 22.1 % and 8.5 % (the app of today 29.1 and 13.3). The two part on PSLV-C39 and C57, where the model's inserting burn ends before the published one: here the flight keeps its last value from there, as §6 says; there it coasts on. Both fail the same bounds, L1 and L4.
+
+VA268's milestones stand in a proposal row of [the audit](../../history/audit-2026-10-01-flight-profile.md) that was printed once by accident before the opening; no figure of it was used.
+
+**What it teaches.** Where the target is a low circle or the operator's own parking orbit, the method holds (6.8 to 10.1 % on five flights). It fails in three places. Falcon 9's parking orbit was put at the target's perigee (245 km), where the real one is level near 165 km; Es'hail 2, a development flight, had hinted at it. PSLV to a high ellipse climbs too fast from the first stage on (71 to 80 km at its separation against 55 to 58), which the three sun-synchronous development flights did not show. F40 flew a heavier dual fairing than the app's.
+
+So Falcon 9 to an apogee above 2,000 km keeps its own guidance (`HELD_BACK_ABOVE`, `src/config/designed-ascent.ts`) until that is mended. The half is spent: these 24 flights may now all shape the method, and a new proof needs flights collected after it.

@@ -32,7 +32,10 @@ describe('S20-LV: which missions fly an ascent designed for them', () => {
       'a kick set by hand': { guidanceOverrides: { kickAngle: 3 } }, 'an explicit law set by hand': { dynamics: { model: 'pointMass', wind: 'calm', seed: 1, explicitGuidance: { law: 'igm' } } },
       'a crew': { vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'crew' }, 'a flight to the station': { rendezvous: { profile: 'fast' } as unknown as ConfigInput['rendezvous'] },
       'a flight that comes back down': { orbit: { ...orbitById('sso'), suborbital: true } },
+      'Falcon 9 to a transfer, farther from the real flight than its own guidance (S20-LV §9)': { vehicleId: 'falcon9', siteId: 'cape', orbit: { ...orbitById('gto') } },
     })) expect(designable(mission(more)), why).toBe(false);
+    expect(designable(mission({ vehicleId: 'falcon9', siteId: 'cape' }))).toBe(true);
+    expect(designable(mission({ orbit: { ...orbitById('gto') } }))).toBe(true);
   });
 
   it('keeps a design as figures a mission may carry, and takes back what it brought', () => {
