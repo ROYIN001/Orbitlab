@@ -803,6 +803,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.verdict.overCapacity': 'Payload {mass} kg exceeds the {cap} kg {class} capability of {vehicle}.',
   'setup.verdict.noRating': '{vehicle} has no published {class} capability: this target is beyond its rated performance.',
   'setup.verdict.inclination': 'Inclination {inc}° is unreachable from {site} (lowest {min}°): a plane change is scheduled at apogee.',
+  'setup.verdict.noSunSync': 'No orbit of {pe} × {ap} km is sun-synchronous: above about {max} km the plane of a circular orbit cannot turn as fast as the Sun moves round, at any inclination. Lower the orbit, or set its inclination yourself.',
   'setup.verdict.corridor': 'Inclination {inc}° is outside the range-safety corridor of {site} ({min}–{max}°): this launch would not be licensed.',
   'setup.verdict.dogleg': 'The direct heading leaves the range-safety corridor of {site}, so the rocket lifts off along the corridor edge and turns {deg}° into the target plane on the way up (a dogleg), at some cost in propellant.',
   'setup.verdict.beyondCapability': 'Beyond the capability of {vehicle}: the ascent stages are {dv} m/s short of this orbit and nothing in the stack can light again.',

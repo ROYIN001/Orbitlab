@@ -30,9 +30,18 @@ The limits were chosen on one lot of made-up tables and then tried on another. E
 
 In the second lot, 226 of the 423 tables with just one wrong row had it named. The three good rows named in the two lots are in tables without a wrong row: the sigmas were too small in one, the clock 5 s off in another and the site misplaced in the third. The cost is one more call of `transitionMatrices`, only on a misfit.
 
+## The Launch page (a second pull request, 2026-12-24)
+
+| Found | Now |
+|---|---|
+| **Next window**, pressed in a window of a Sun-synchronous orbit, found the same window again. The panel asked for the windows from a minute before the launch time, and `launchWindows` gives those a minute or more away: a window came back or was passed over by how its last decimals fell | The list and the button hold only later windows, and a press moves on a day (`src/ui/launch-windows.ts`) |
+| The second of the three windows listed for a Sun-synchronous orbit was on the plane of the day before: 0.892° off and 214 s early, at every site. It is inside the tolerance of 1.5°, so nothing said so; found while mending the first | Each window is asked for alone, ten minutes clear of any other, and once more from just before the answer. At every site the plane is met within 0.01° |
+| A Sun-synchronous target above about 5,980 km (circular) was planned at an inclination of 180°, and the verdict spoke of the site's corridor or of the launch window | The verdict says first that there is no such orbit, and up to which height there is. The planned inclination itself is as before |
+| In Russian, "поставляются с этой версией Orbitlab" (plural) stood after a single satellite's elements | "из комплекта этой версии Orbitlab", for one and for many |
+
 ## What is left
 
-- The Launch page's items of the test wait for the pull request that is changing those files.
+- `launchWindows` in `src/physics/mission.ts` still gives a Sun-synchronous orbit the plane of the day before when it is asked within four minutes after a window, which is how it steps to its own second and later ones. The Launch page no longer asks it so (below). The change at the root is one number, `t = cand + 120 s` to ten minutes, and moves a file that D-64 hashes, so it belongs with the next change that runs the heavy and fleet suites.
 - A table whose dates are all shifted alike (a year, say) is not refused: the element set cannot be told from the table as the one that is off. It can run to the time limit of 180 s, and the panel says after 30 s to check the dates.
 - While real satellites cannot be loaded at all, not even the packaged ones, the reason stays in the browser's English: an existing assertion holds that sentence.
 - The lifetime dialog's charts tell a screen reader their days as seconds, a text they share with the flight's charts.
@@ -41,6 +50,7 @@ In the second lot, 226 of the 423 tables with just one wrong row had it named. T
 
 ## Checks
 
+- The Launch page: `tests/launch-live-test.test.ts` (11; eight of them fail on the code before), and the journey `stage2-preflight` presses Next window three times and reads the verdict at 320 px in the three languages. No file of `src/physics` or `src/data` changed; the D-64 hash moves by the English strings and by `src/config/verdict-core.ts`, which no heavy or fleet case reads.
 - Unit tests added: `tests/satellite-catalogue.test.ts` (8), `tests/fx3-catalogue-load.test.ts` (3), `tests/online-reason.test.ts`, `tests/oe7-panel.test.ts`, `tests/oe8-review.test.ts` (10) and `tests/result-slot.test.ts`. No existing assertion changed.
 - Journeys extended: `oe7-uncertainty`, `oe8-determine` and `oe9-history`.
 - D-64: the hash moves by the tools worker's imports. No file of `src/physics` or `src/data` changed. One heavy file, `tests/heavy/screening-filter.test.ts`, reaches a module changed here, `src/provider/data-provider.ts`, for the packaged data: 12 of 12 (267 s), run here on this change. No dispatch of the heavy workflow was used.
