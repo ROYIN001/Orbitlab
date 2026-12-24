@@ -1110,6 +1110,7 @@ export class Simulation {
       throttleCmd = 0;
       s.ascentPhase = null;
     }
+    if (this.rigidRuntime) this.rigidRuntime.coastRate = this.burns.coastRate();
     if (this.rigidRuntime?.command.mode === 'auto') {
       // Terminal steering freeze: hold the command in an orbital burn's last
       // seconds (RIGID_STEERING_FREEZE_S).

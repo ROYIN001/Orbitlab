@@ -17,6 +17,14 @@ import { BURN_IGNITION_ALIGNMENT, BURN_PREORIENT_TIME, MAX_REPLANS, RIGID_BURN_I
 
 /** Longest a six-DOF burn waits for its attitude, s. */
 const MAX_ALIGNMENT_S = 1800;
+/** The share of its attitude gas a turn may use when it has the time to go slowly, and at the most (`fuelAwareCoastRates`). */
+const EASY_SHARE = 0.25, FULL_SHARE = 0.8;
+/** A slow turn's time over its angle at its rate, and the time it takes to settle, s. */
+const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
+/** A burn whose attitude is within this of the path at its ignition is along the path; a stage short of gas follows its path up to so long before it, s. */
+const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
+/** The most eccentric parking orbit a transfer still leaves at the node its plane change needs. */
+const NODE_START_MAX_E = 0.02;
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
 
@@ -31,6 +39,10 @@ export class BurnSequencer {
   burnIgnited = false;
   /** How long the current burn may wait for its attitude (six-DOF), s. */
   alignmentAllowanceS = BURN_PREORIENT_TIME;
+  /** How long before the scheduled burn the stack turns to its attitude, s, and the fastest it goes there and along its path until then, rad/s (`planTurn`). */
+  preorientS = BURN_PREORIENT_TIME;
+  private turnRate = Infinity;
+  private pathRate = Infinity;
   rigidBurnForecast: { burn: BurnPlan; time: number; context: string; r: Vec3; v: Vec3 } | null = null;
   rigidTransfer: { burn: BurnPlan; context: string; direction: Vec3; requiredDv: number; deliveredDv: number } | null = null;
   /**
@@ -382,6 +394,7 @@ export class BurnSequencer {
       burn.physicalObjective = { measure: 'mean', altitudeM: (target.apogee + target.perigee) / 2 };
     }
     let tGo: number;
+    let atNode = false;
     if (burn.kind === 'raiseApoapsis') {
       burn.lowering = !physicalTarget(burn) && (burn.targetApoapsis ?? 0) < el.apoapsisAlt;
       // An apoapsis change is made at the periapsis. On a circular parking
@@ -394,7 +407,11 @@ export class BurnSequencer {
       // 4 m/s "periapsis trim" came to be flown at the apoapsis and ratchet the
       // periapsis DOWN one kilometre per revolution (audit items B6, B40(6)).
       const apsidesDefined = el.e > 1e-3;
-      if (apsidesDefined && (el.e > 0.01 || burn.lowering)) {
+      // A transfer whose plane changes at its apoapsis starts at the node from a slightly elliptic parking orbit too, or the apoapsis lies where
+      // the change does nothing: Falcon 9 left its 165 x 335 km orbit at the perigee, 28 degrees north, and its burns there turned the plane by
+      // 0.2 of the 7 degrees asked for. Up to e = 0.02 the raise costs at most 3 % more at the node than at the perigee.
+      atNode = apsidesDefined && burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E;
+      if (apsidesDefined && !atNode && (el.e > 0.01 || burn.lowering)) {
         tGo = timeToPeriapsis(el);
         // Insertion happens at the periapsis, so `timeToPeriapsis` is almost a
         // whole revolution: burn now instead of wasting an orbit when the
@@ -414,7 +431,7 @@ export class BurnSequencer {
         ? Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI))
         : 0;
     }
-    if (burn.kind === 'raiseApoapsis' && tGo > 0 && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
+    if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
       const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
       if (!peri) { this.failRigidOrbitPrediction(); return; }
       // Keep explicit node/argument choices. Replace only the apsis-timed path.
@@ -523,7 +540,9 @@ export class BurnSequencer {
       this.rigidScheduledContext = this.rigidOrbitContext();
       this.rigidCoastIntervened = false;
     }
-    if (!this.rigidForecastAt(burn, tStart)) { this.failRigidOrbitPrediction(); return; }
+    const ignition = this.rigidForecastAt(burn, tStart);
+    if (!ignition) { this.failRigidOrbitPrediction(); return; }
+    this.planTurn(burn, ignition, tStart);
     burn.dvEstimate = dv;
     this.sim.event('evt.burnScheduled', 'info', { kind: burn.kind, dv: Math.round(dv), tgo: Math.round(tStart - s.t), dur: Math.round(tBurnThis) });
     const stRef = stage;
@@ -561,6 +580,13 @@ export class BurnSequencer {
     return Math.min(MAX_ALIGNMENT_S, Math.max(BURN_PREORIENT_TIME, 1.5 * needed));
   }
 
+  /** The plane of an apoapsis burn that changes the plane for good: the line of nodes at `at` is kept and the plane turned to the new inclination. Null for a small correction. */
+  private nodeKeepingPlane(burn: BurnPlan, at: { r: Vec3; v: Vec3 }): Vec3 | null {
+    if (burn.kind !== 'shapeAtApoapsis' || burn.targetInclination === undefined) return null;
+    const el = elementsFromState(at.r, at.v);
+    return Math.abs(burn.targetInclination - el.i) > 0.5 * DEG ? planeNormal(burn.targetInclination, el.raan) : null;
+  }
+
   startBurn(burn: BurnPlan): void {
     const s = this.sim.state;
     if (this.sim.rigidRuntime && (burn.done || s.status === 'orbit' || s.status === 'failed')) return;
@@ -590,10 +616,9 @@ export class BurnSequencer {
     this.rigidTransfer = null;
     s.burnPlaneNormal = null;
     if (burn.kind === 'shapeAtApoapsis' && burn.targetInclination !== undefined) {
-      const el = elementsFromState(s.r, s.v);
-      if (Math.abs(burn.targetInclination - el.i) > 0.5 * DEG) {
-        // Genuine plane change: keep the current line of nodes, rotate to the new inclination.
-        s.burnPlaneNormal = planeNormal(burn.targetInclination, el.raan);
+      const turn = this.nodeKeepingPlane(burn, s);
+      if (turn) {
+        s.burnPlaneNormal = turn;
       } else {
         // Small correction: the plane through the burn's own ignition point, on the coast to it in the field.
         const at = this.rigidForecastAt(burn, Math.max(s.t, s.nextBurnTime));
@@ -979,6 +1004,72 @@ export class BurnSequencer {
     return { dir: dirCmd, throttle: throttleCmd };
   }
 
+  /** The direction a burn lights in at its own ignition point `at`; `fallback` when nothing says. */
+  burnAttitude(burn: BurnPlan, at: { r: Vec3; v: Vec3 }, fallback: Vec3): Vec3 {
+    if (this.rigidAim?.burn === burn) return this.rigidAim.direction;
+    const vAt = norm(at.v) > 1 ? normalize(at.v) : fallback;
+    if (burn.kind === 'raiseApoapsis') return burn.lowering ? scale(vAt, -1) : vAt;
+    // A six-DOF stage turns to the plane the burn will fly (`startBurn`): turned to another, 7 to 12 degrees off it on a transfer orbit
+    // whose apoapsis is away from the node, it lit minutes late and spent on that second turn the gas its last burns needed. The point
+    // mass, which turns for nothing, keeps the attitude its recorded flights were flown with.
+    const plane = this.sim.rigidRuntime ? this.nodeKeepingPlane(burn, at) ?? undefined : undefined;
+    const dv = sub(desiredVelocity(at.r, at.v, burn.kind, burn.targetApoapsis, burn.targetPeriapsis, burn.targetInclination, plane), at.v);
+    return norm(dv) > 0.01 ? normalize(dv) : fallback;
+  }
+
+  /**
+   * How long before its ignition at `time` the stack turns to a burn's attitude, s: `BURN_PREORIENT_TIME`, or longer for a
+   * six-DOF stage so short of attitude gas that it does better to turn slowly. A turn costs gas as its rate: two of 21 and 15
+   * degrees flown as fast as the gas allowed, with minutes in hand, took 14 of the 20 kg Falcon 9's second stage had left, and
+   * the last burn of a flight to a high orbit then waited for an attitude the stage could no longer reach. Such a stage goes
+   * as slowly as its time allows (`coastRate`).
+   */
+  private planTurn(burn: BurnPlan, at: { r: Vec3; v: Vec3 }, time: number): void {
+    this.preorientS = BURN_PREORIENT_TIME;
+    this.turnRate = this.pathRate = Infinity;
+    const runtime = this.sim.rigidRuntime, snapshot = runtime?.snapshot, s = this.sim.state;
+    if (!runtime || !snapshot) return;
+    const easy = runtime.turnRate(snapshot, EASY_SHARE), acceleration = runtime.coastArrestRate(snapshot, 1);
+    const asked = (angle: number): number => Math.min(runtime.controlGains.attitudeGain.y * angle, Math.sqrt(acceleration * angle));
+    if (easy >= asked(Math.PI)) return;
+    // The nose follows the velocity until the turn begins, so the turn is from the velocity then, or from where the nose is now when it begins at once.
+    const to = this.burnAttitude(burn, at, s.dir), left = time - s.t;
+    const angleFrom = (before: number): number => angleBetween(to, before < left
+      ? propagateCoast(this.sim.earth, s, s.t, left - before, { forecast: true })?.v ?? s.dir : s.dir);
+    let angle = angleFrom(BURN_PREORIENT_TIME);
+    const behind = angleBetween(s.dir, s.v);
+    if (easy >= asked(Math.max(angle, behind))) return;
+    // Along the path: as fast as the path turns, and half as much again, or what it takes to catch up with it in a third of the time.
+    const swing = (o: { r: Vec3; v: Vec3 }): number => MU_EARTH * norm(cross(o.r, o.v)) / (norm(o.r) ** 3 * dot(o.v, o.v));
+    const path = Math.max(swing(s), swing(at)), follow = path + Math.max(path / 2, 3 * behind / Math.max(1, left));
+    // The path itself brings the nose to a burn along it, and the stage has only its slow swing to stop. Turning there ahead and waiting costs a turn of
+    // 15 degrees on a low orbit, or, begun half an orbit ahead at the rate the gas allows, one of 180 degrees that never ends (Falcon Heavy to 500 km).
+    if (angleFrom(0) < ALONG_PATH) {
+      this.preorientS = ALONG_PATH_LEAD_S;
+      this.turnRate = this.pathRate = follow;
+      return;
+    }
+    // The earlier the start the further the velocity still has to swing: the start is moved back until the turn fits, or to now.
+    let lead = BURN_PREORIENT_TIME;
+    for (let i = 0; i < 6; i++) {
+      const turn = Math.min(left, TURN_MARGIN * angle / easy + TURN_SETTLE_S);
+      if (turn <= lead) break;
+      angle = angleFrom(lead = turn);
+    }
+    const rate = Math.max(easy / 2, TURN_MARGIN * angle / Math.max(1, Math.min(left, lead) - TURN_SETTLE_S));
+    if (rate > runtime.turnRate(snapshot, FULL_SHARE)) return;
+    this.preorientS = lead;
+    this.turnRate = rate;
+    this.pathRate = follow;
+  }
+
+  /** The fastest the stage turns on its way to the scheduled burn, rad/s; Infinity when only its gas limits it. */
+  coastRate(): number {
+    const s = this.sim.state;
+    if (s.status !== 'coast' || !(s.nextBurnTime > s.t)) return Infinity;
+    return s.nextBurnTime - s.t < this.preorientS ? this.turnRate : this.pathRate;
+  }
+
   /**
    * Attitude during a coast: prograde, or the next burn's attitude once it is
    * close. Null when the six-DOF forecast failed and the mission has been ended.
@@ -987,7 +1078,7 @@ export class BurnSequencer {
     const s = this.sim.state;
     let dirCmd = norm(s.v) > 1 ? normalize(s.v) : s.dir;
     const nb = s.currentBurn;
-    if (nb && s.nextBurnTime > s.t && s.nextBurnTime - s.t < BURN_PREORIENT_TIME) {
+    if (nb && s.nextBurnTime > s.t && s.nextBurnTime - s.t < this.preorientS) {
       // Point at the attitude the burn needs AT ITS OWN IGNITION POINT, not at
       // the one it would need here (audit item B6, review follow-up).
       //
@@ -1006,16 +1097,7 @@ export class BurnSequencer {
       // the one to hold now.
       const at = this.rigidForecastAt(nb, s.nextBurnTime);
       if (!at) { this.failRigidOrbitPrediction(); return null; }
-      const vAt = norm(at.v) > 1 ? normalize(at.v) : dirCmd;
-      if (this.rigidAim?.burn === nb) {
-        dirCmd = this.rigidAim.direction;
-      } else if (nb.kind === 'raiseApoapsis') {
-        dirCmd = nb.lowering ? scale(vAt, -1) : vAt;
-      } else {
-        const vDesPre = desiredVelocity(at.r, at.v, nb.kind, nb.targetApoapsis, nb.targetPeriapsis, nb.targetInclination);
-        const dvPre = sub(vDesPre, at.v);
-        if (norm(dvPre) > 0.01) dirCmd = normalize(dvPre);
-      }
+      dirCmd = this.burnAttitude(nb, at, dirCmd);
     }
     return dirCmd;
   }
