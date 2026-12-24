@@ -1616,11 +1616,12 @@ screen's knife edge showed.
 
 ### 5.3 An ascent designed for its mission
 
-For Falcon 9, Falcon Heavy, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron
-(`DESIGNED_VEHICLES`, `src/config/designed-ascent.ts`) a flight nobody has flown gets its own
-ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
+For Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_VEHICLES`,
+`src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
-a button does. A search flies up to 40 ascents headlessly in the point mass:
+a button does. The search can design Falcon 9 and Falcon Heavy too, but Launch does not ask it to: their
+ascents have not come near enough to published ones yet. A search flies up to 40 ascents headlessly in
+the point mass:
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
@@ -1665,10 +1666,12 @@ not designed. Where nothing is found the vehicle's own guidance flies and the se
 
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
-set beforehand was 10 % for each, so the height **fails** it. Falcon 9 is the farthest (23 %, one
-flight of the ten at 97 %); H-IIA, H3 and PSLV-XL lie under 10 %. That flight's rule was mended
-afterwards, which no unseen flight has judged yet. Falcon Heavy and Electron were compared with no
-flight. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+set beforehand was 10 % for each, so the height **fails** it over all four vehicles. The ten Falcon 9
+flights are the cause (22.8 %, 20.4 % on its own guidance), and it keeps its own guidance for now. The
+22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
+after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
+the method; Electron was compared with none, and is designed because its own guidance falls short of
+orbit near its rated load. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
 
 ## 6. Mission sequencing
 

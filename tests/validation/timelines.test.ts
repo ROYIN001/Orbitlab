@@ -33,15 +33,15 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   angaraF2: [],
 };
 
-/** The same flights on the ascent the app searches for (S20-LV): 47 of 66 rows agree, 34 on the vehicles' own guidance. */
+/** The same flights on the ascent the app searches for (S20-LV): 45 of 58 rows agree, 33 on the vehicles' own guidance. Re-recorded 2026-12-24 for
+ * the published boost paths (S20-LV §10): PSLV-C52 has 19 rows of 22 (18 before) and H3 F3 8 of 12 (9 before: its fairing and cut-off times now agree, its heights do not). */
 const DESIGNED: Record<string, readonly string[]> = {
   electronNtt: ['seco/time', 'kickSep/time'],
   ariane64Va267: [],
-  pslvC52: ['heatShield/time', 'ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time'],
-  h3F3: ['fairing/time', 'fairing/altitude', 'seco1/time'],
+  pslvC52: ['ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time'],
+  h3F3: ['fairing/altitude', 'meco/altitude', 'stageSep/altitude', 'seli1/altitude'],
   h2aF50: ['srbSep/time'],
   vegaVV25: ['z40Sep/time', 'fairing/time', 'z9Sep/time'],
-  fhArabsat: ['maxQ/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
 };
 
 describe('published launch timelines (point mass)', () => {

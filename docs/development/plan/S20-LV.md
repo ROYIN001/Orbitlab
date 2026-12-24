@@ -14,6 +14,7 @@
 - **ต้นเหตุใหญ่ที่พบ:** แอปให้มอเตอร์เชื้อเพลิงแข็งมีแรงขับสูงสุดตั้งแต่วินาทีแรก ทำให้ PSLV และ Vega-C สูงเกินจริงตั้งแต่ต้น เอกสารบอกเพียงค่าสูงสุด ไม่ได้บอกว่าเกิดเมื่อใด
 - **การตัดสิน:** เที่ยวบินอีก 11 เที่ยวปิดไว้ เปิดดูได้ครั้งเดียว และเกณฑ์เขียนไว้ในส่วนที่ 6 ก่อนเห็นผล
 - **ผลสอบสองครั้ง (24 ธ.ค.):** ครั้งแรก 11 เที่ยวบิน ความสูงคลาด 18.6 % คุณเลือกให้แก้ก่อนรวม ครั้งที่สอง 32 เที่ยวบิน คลาด 12.9 % ในความสูงและ 8.4 % ในความเร็ว (แอปเดิม 31.6 และ 12.0 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % ทั้งสองครั้ง หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 10.2 % แต่ตัวเลขนี้ไม่ใช่ผลสอบ (ส่วนที่ 9 ถึง 11)
+- **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -385,3 +386,5 @@ One technical change was made to the scorer after the opening: the published fee
 4. PSLV-C30 left at an inclination of 6°, and no height of its boost path was published for that heading.
 
 **Mended after the opening, so not proven by this set:** a payload above 6.5 t takes one burn only to the low orbit itself (`ONE_BURN_HEAVIEST`), and a design that does not end on its target gives way to the vehicle's own guidance where that does (`ownReaches`; TESS and H-IIA F26), so no mission loses an orbit it had. With both, the same 32 flights give 10.2 and 8.2 % (B 9.2 and 8.0), Falcon 9 alone 13.7 and 16.2 %, no flight is more than 5 points farther than the baseline, and the 24 of §10 do not move. Both sets are spent: a third exam needs flights nobody here has read.
+
+**The owner's decision** (2026-12-24, 11:03Z): "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" (merge the ones with the better result now, go on mending the ones that have not passed). So Launch searches for H-IIA, H3, PSLV-XL, Vega-C and Ariane 64, and Falcon 9 keeps its own guidance until it is mended and passes a third set. The 22 flights of H-IIA, H3 and PSLV-XL in this set were off by 8.5 % in height and 4.5 % in speed (36.7 and 10.9 % in the app of then), all nearer than the baseline. Vega-C and Ariane 64 were nearer on the first set. Two vehicles had no flight to judge them: Electron is searched for, since on the sourced data its own guidance falls short of orbit at 90 % of its rated load; Falcon Heavy waits with Falcon 9.

@@ -27,16 +27,16 @@ describe('S20-LV: which missions fly an ascent designed for them', () => {
   it('takes the vehicles flown over the fleet, on guidance nobody has set', () => {
     expect(designable(mission())).toBe(true);
     for (const id of DESIGNED_VEHICLES) expect(vehicleById(id).id).toBe(id);
-    for (const id of Object.keys(TWO_BURN_INSERTION)) expect(DESIGNED_VEHICLES).toContain(id);
+    // the search can design Falcon's ascents, but Launch does not ask for them before they have passed (S20-LV §11)
+    for (const id of Object.keys(TWO_BURN_INSERTION)) expect(DESIGNED_VEHICLES.includes(id), id).toBe(!id.startsWith('falcon'));
     const own = structuredClone(vehicleById('h2a202'));
     for (const [why, more] of Object.entries<Partial<ConfigInput>>({
       'another vehicle': { vehicleId: 'protonm', siteId: 'baikonur' }, 'a vehicle of its own': { vehicleSpec: { ...own, id: 'mine' }, vehicleId: 'mine' },
       'a kick set by hand': { guidanceOverrides: { kickAngle: 3 } }, 'an explicit law set by hand': { dynamics: { model: 'pointMass', wind: 'calm', seed: 1, explicitGuidance: { law: 'igm' } } },
-      'a crew': { vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'crew' }, 'a flight to the station': { rendezvous: { profile: 'fast' } as unknown as ConfigInput['rendezvous'] },
+      'a crew': { satelliteId: 'crew' }, 'a Falcon 9': { vehicleId: 'falcon9', siteId: 'cape' }, 'a Falcon Heavy': { vehicleId: 'falconheavy', siteId: 'ksc39a' }, 'a flight to the station': { rendezvous: { profile: 'fast' } as unknown as ConfigInput['rendezvous'] },
       'a flight that comes back down': { orbit: { ...orbitById('sso'), suborbital: true } },
     })) expect(designable(mission(more)), why).toBe(false);
-    expect(designable(mission({ vehicleId: 'falcon9', siteId: 'cape' }))).toBe(true);
-    for (const [vehicleId, siteId] of [['h2a202', 'tanegashima'], ['falcon9', 'cape']]) expect(designable(mission({ vehicleId, siteId, orbit: { ...orbitById('gto') } }))).toBe(true);
+    for (const [vehicleId, siteId] of [['h2a202', 'tanegashima'], ['pslvxl', 'sriharikota']]) expect(designable(mission({ vehicleId, siteId, orbit: { ...orbitById('gto') } }))).toBe(true);
   });
 
   it('opens its launch windows as much earlier as its late turn takes the plane east', () => {

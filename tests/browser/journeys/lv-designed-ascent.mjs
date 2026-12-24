@@ -6,7 +6,7 @@ import { press } from '../harness.mjs';
 
 export const timeoutMs = 600_000;
 
-const falcon = { vehicleId: 'falcon9', satelliteId: 'cubesats', siteId: 'vandenberg', orbitId: 'sso', payloadMassKg: 4000, physicsModel: 'pointMass' };
+const h2a = { vehicleId: 'h2a202', satelliteId: 'cubesats', siteId: 'tanegashima', orbitId: 'sso', payloadMassKg: 2000, physicsModel: 'pointMass' };
 
 export default async function designedAscent(t) {
   const launchOf = (page) => page.locator('#setup .launch-button');
@@ -17,7 +17,7 @@ export default async function designedAscent(t) {
     const app = await t.open({ hash: '#/launch/explore' });
     const { page } = app;
     await launchOf(page).waitFor();
-    await app.mcp('configure_mission', falcon);
+    await app.mcp('configure_mission', h2a);
     if (!await press(t, app, launchOf(page), 'mouse', 'Launch')) return;
     t.check(await t.until(() => boxOf(page).locator('.design-progress').isVisible(), { timeoutMs: 10_000 }), 'Launch did not start the search');
     t.check(await launchOf(page).isDisabled(), 'Launch can be pressed again during the search');
@@ -33,7 +33,7 @@ export default async function designedAscent(t) {
     const app = await t.open({ hash: '#/launch/engineer' });
     const { page } = app;
     await launchOf(page).waitFor();
-    await app.mcp('configure_mission', falcon);
+    await app.mcp('configure_mission', h2a);
     if (!await press(t, app, launchOf(page), 'mouse', 'Launch')) return;
     if (!await press(t, app, boxOf(page).getByRole('button', { name: 'Skip and launch' }), 'mouse', 'Skip and launch')) return;
     t.check(await flying(app), 'the flight did not start when the search was passed over');
@@ -46,11 +46,11 @@ export default async function designedAscent(t) {
     const app = await t.open({ hash: '#/launch/explore', viewport: 'phone-390x844', touch: true });
     const { page } = app;
     await launchOf(page).waitFor({ state: 'attached' });
-    await app.mcp('configure_mission', { ...falcon, payloadMassKg: 7000 });
+    await app.mcp('configure_mission', { ...h2a, payloadMassKg: 3000 });
     const find = boxOf(page).getByRole('button', { name: 'Find this mission’s ascent' });
     t.check(await t.until(async () => (await find.count()) === 1, { timeoutMs: 10_000 }), 'the phone does not offer the search');
     // a load the standard ascent does not bring to its orbit: Launch says so once, then does as it is told
-    await app.mcp('configure_mission', { ...falcon, siteId: 'cape', orbitId: 'leo', payloadMassKg: 20_500 });
+    await app.mcp('configure_mission', { ...h2a, orbitId: 'iss', payloadMassKg: 9000 });
     await launchOf(page).scrollIntoViewIfNeeded();
     if (!await press(t, app, launchOf(page), 'touch', 'Launch')) return;
     t.check(await t.until(() => boxOf(page).locator('.warn').isVisible(), { timeoutMs: 30_000 }), 'the phone does not say that the standard ascent misses');

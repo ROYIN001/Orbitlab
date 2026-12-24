@@ -221,7 +221,7 @@ as depletion where the vehicle commands them, and one rocket held in two inconsi
 [history/audit-2026-10-01-flight-profile.md](history/audit-2026-10-01-flight-profile.md).
 
 **A designed profile is a fourth label, not a fourth tier** (2026-12-23, [PHYSICS.md](PHYSICS.md)
-§5.3). For eight vehicles the app searches for the ascent of a mission nobody has flown. It is fitted
+§5.3). For six vehicles the app searches for the ascent of a mission nobody has flown. It is fitted
 to no flight, so it is called "designed", never "flown" or "fitted", and it does not raise the
 vehicle's tier. How near such ascents come to real ones is measured on flights kept closed until the
 method was frozen ([S20-LV](development/plan/S20-LV.md) §6).
