@@ -514,6 +514,7 @@ export class RigidRuntime {
       }
     }
     let gasLimited = false;
+    const rateBand = JET_RATE_DEADBAND_SIGMA * (this.navigation?.rateNoise ?? 0);
     const specs = this.specs(start);
     const activeStage = start.rcsThrusters[0]?.stageId;
     const reservoir = start.rcs.find(r => r.stageId === activeStage);
@@ -526,8 +527,9 @@ export class RigidRuntime {
     if (((this.bodyId === 'vehicle' && this.earth.height(time, state.r) > 140e3)
       || (this.fuelAwareCoast && !(fins && aeroStart.dynamicPressure > 100))) && this.command.mode === 'auto'
       && specs.every(engine => engine.maxThrust === 0)) {
-      const asked = norm(demand.desiredRates), slow = this.bodyId === 'vehicle' && asked > this.coastRate;
-      const budget = fuelAwareCoastRates({ requestedRatesBody: slow ? scale(demand.desiredRates, this.coastRate / asked) : demand.desiredRates,
+      // The jets leave a rate error within the gyro's noise alone (G02, below), so a slow turn asks for that much more, or it never reaches its rate.
+      const limit = this.coastRate + rateBand, asked = norm(demand.desiredRates), slow = this.bodyId === 'vehicle' && asked > limit;
+      const budget = fuelAwareCoastRates({ requestedRatesBody: slow ? scale(demand.desiredRates, limit / asked) : demand.desiredRates,
         omegaBody: sensed.omegaBody, inertiaBody: start.inertia, remainingGasKg: gas, jets });
       if (budget.limited || slow) {
         demand = { ...rateControl(budget.ratesBody, sensed.omegaBody, start.inertia, gains, trace), saturated: true };
@@ -561,9 +563,9 @@ export class RigidRuntime {
     if (fins) residual = sub(residual, surfaceWrench(fins, finMidpoint, aeroStart.dynamicPressure, finFlow, start.cg).momentBody);
     // G02: through a navigation system the rate is read with the gyro's noise; the jets leave an axis
     // whose rate error is within that noise to the nozzles (the loop on the truth has none to leave).
-    if (this.navigation && this.navigation.rateNoise > 0) {
-      const band = JET_RATE_DEADBAND_SIGMA * this.navigation.rateNoise, error = sub(demand.desiredRates, sensed.omegaBody);
-      residual = v3(Math.abs(error.x) > band ? residual.x : 0, Math.abs(error.y) > band ? residual.y : 0, Math.abs(error.z) > band ? residual.z : 0);
+    if (rateBand > 0) {
+      const error = sub(demand.desiredRates, sensed.omegaBody);
+      residual = v3(Math.abs(error.x) > rateBand ? residual.x : 0, Math.abs(error.y) > rateBand ? residual.y : 0, Math.abs(error.z) > rateBand ? residual.z : 0);
     }
     // G08: the jets the FDIR has not closed off; the duty each jet really fires at.
     const usableJets = faults ? faults.usableJets(jets) : jets;
