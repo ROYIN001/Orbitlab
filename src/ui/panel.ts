@@ -73,8 +73,8 @@ import { faultKindName } from './fault-names';
 import type { ExplicitGuidanceConfig } from '../types';
 import { EXPLICIT_FIELD_KEYS } from '../physics/explicit-guidance';
 import { copyMission, type MissionState } from '../config/mission-file';
+import { windowsAfter, windowsFrom } from '../config/launch-windows';
 import type { SetupChange } from './flight-lifecycle';
-import { windowsAfter, windowsFrom } from './launch-windows';
 import { configuredDispersion } from '../physics/dispersed-flight'; // P08
 import { propulsionElements } from '../physics/dispersion'; // P08
 import type { DispersedFlightConfig } from '../types'; // P08

@@ -66,7 +66,7 @@ export function resultSetting(cause: ResultCause, ctx: ResultSettingContext): st
  * - out of propellant or never off the pad, carrying more than the vehicle's
  *   published rating for the orbit's class: that rating;
  * - in the right orbit but the wrong plane: the launch window nearest the
- *   time flown (`launchWindows`, the panel's own).
+ *   time flown (`windowsFrom`, the panel's own).
  *
  * Anything else — a payload within its rating that still ran dry, an orbit
  * with no plane to aim at — has no suggestion: the setting is shown instead.

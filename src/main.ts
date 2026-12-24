@@ -49,7 +49,7 @@ import { MissionResult } from './ui/mission-result';
 import { FlownPanel } from './ui/flown-view';
 import { RigidControls } from './ui/rigid-controls';
 import { LoopInspector } from './ui/loop-inspector';
-import { windowsFrom } from './ui/launch-windows';
+import { windowsFrom } from './config/launch-windows';
 import { MonteCarloWindow } from './ui/monte-carlo';
 import { Hud } from './ui/hud';
 import { TelemetryPanel } from './ui/telemetry';

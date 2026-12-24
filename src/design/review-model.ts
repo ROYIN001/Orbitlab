@@ -44,12 +44,13 @@ import type { MissionConfig, OrbitSpec, VehicleSpec } from '../types';
 import { ORBIT_PRESETS, orbitById } from '../data/orbits';
 import { SITES, siteById, type SiteExtra } from '../data/sites';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../physics/defaults';
-import { ASCENT_MARGIN_REQUIRED, ORBIT_INSERTION_FLOOR, launchWindows } from '../physics/mission';
+import { ASCENT_MARGIN_REQUIRED, ORBIT_INSERTION_FLOOR } from '../physics/mission';
 import { INSERTION_PROBE_HORIZON } from '../physics/autotune';
 import { defaultDynamics } from '../physics/rigid/config';
 import type { Readiness, ReadinessItem, ReadinessLevel, ReadinessMission } from './readiness';
 import { HANDOFF_SATELLITE, HANDOFF_SEED, handoffDocument } from './build-handoff';
 import type { MissionDocument } from '../config/mission-file';
+import { firstWindow } from '../config/launch-windows';
 import { isCatalogueEntry, type DesignWarning } from './warnings';
 import { exploreChecks, ratingsSignature } from './explore-model';
 import type { ComputedRatings } from './ratings';
@@ -130,11 +131,12 @@ export function reviewChoiceProblem(spec: VehicleSpec, c: ReviewChoice): ChoiceP
 
 /**
  * The launch time the mission flies: `from`, or for an orbit whose plane is set
- * the first launch window after it (the panel's own `launchWindows`).
+ * the first launch window after it, on that plane also where `from` is itself in a
+ * window, as the panel's Next window leaves it (`firstWindow`).
  */
 export function reviewLaunchTime(orbit: OrbitSpec, siteId: string, from: Date): Date {
   if (orbit.raanMode === 'free') return new Date(from.getTime());
-  const first = launchWindows(orbit, siteById(siteId), from, 1)[0];
+  const first = firstWindow(orbit, siteById(siteId), from);
   return new Date((first?.time ?? from).getTime());
 }
 
