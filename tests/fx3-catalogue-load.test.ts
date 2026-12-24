@@ -244,3 +244,45 @@ describe('online, Try again keeps CelesTrak\'s two-hour rule (M-ORBIT-007; S02 �
     expect(net.count((u) => u === SNAPSHOT_URL)).toBe(3);
   });
 });
+
+describe('online, on a slow or refused CelesTrak (the live test of 2026-12-23)', () => {
+  const sky = (provider: () => DataProvider) => new RealSky({ level: () => 'explore', provider, refresh: vi.fn(), refreshFacts: () => {}, toPlayground: () => {} });
+
+  it('asks CelesTrak for nothing more once the data mode changes', async () => {
+    const net = network(0);
+    // the first list is still on its way as the mode changes
+    let answer = () => {};
+    const first = new Promise<void>((resolve) => { answer = resolve; });
+    const fetcher: Fetcher = async (url, init) => {
+      const got = await net.fetcher(url, init);
+      if (url === SATELLITE_URLS[0]) await first;
+      return got;
+    };
+    const offline = new OfflineProvider(BASE, fetcher);
+    let provider: DataProvider = new OnlineProvider(offline, fetcher, 8000, new MemoryRecent());
+    const real = sky(() => provider);
+    real.load();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    provider = offline;
+    real.reset();
+    await real.ready();
+    expect(real.dataset?.from).toBe('snapshot');
+    expect(real.dataset?.fallback).toBeUndefined();
+    answer();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(net.asked.filter(isCelestrak)).toEqual([SATELLITE_URLS[0]]);
+  });
+
+  for (const [lang, words] of [['th', 'celestrak.org ตอบกลับด้วยรหัส 503'], ['ru', 'celestrak.org ответил кодом 503']] as const) {
+    it(`says why in the page's language (${lang})`, async () => {
+      setLang(lang);
+      const net = network(0);
+      const real = sky(() => new OnlineProvider(new OfflineProvider(BASE, net.fetcher), net.fetcher, 1000, new MemoryRecent()));
+      await real.ready();
+      expect(real.dataset?.fallback).toBe('celestrak.org answered 503');
+      // the panel's lines on the data, without a satellite's own
+      Object.defineProperty(real, 'selected', { get: () => null });
+      expect((real.facts() as unknown as Node).text()).toContain(t('data.fallback', { reason: words }));
+    });
+  }
+});

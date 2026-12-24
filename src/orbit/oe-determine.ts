@@ -16,7 +16,8 @@ import { utcAfter } from '../astro/propagate/environment';
 import { isoOf, parseIso } from '../astro/tools/calendar';
 import { determine, type GroundSite, type Observation } from '../astro/tools/determine';
 import { observe, type ObservingSite } from '../astro/tools/observe';
-import { EXAMPLE_KINDS, type Reason } from './oe-determine-data';
+import { transitionMatrices } from '../astro/tools/transition';
+import { EXAMPLE_KINDS, MISFIT_RMS, ORBIT_SIGMA, type Reason } from './oe-determine-data';
 import { refraction } from './visibility';
 import { minutesSinceEpoch, satrecFrom, sgp4 } from './sgp4';
 import type { ElementSet } from './tle';
@@ -81,6 +82,8 @@ export type Determination =
       rms: number; residuals: Residual[];
       /** The last observation's `t`, s. */
       span: number;
+      /** On a table whose residuals are a misfit: the index in `residuals` of the one observation that stands out, if one does. */
+      odd?: number;
     };
 
 type Refusal = { status: 'parse'; line: number; reason: Reason };
@@ -91,6 +94,9 @@ const DEGREES = [0, 2, 4, 20];
 const RATIOS = [0.005, 0.01, 0.02, 0.05];
 /** §7's field of the models' shift over the time of flight. */
 const FIELD = { gm: EGM2008_20.gm, j2: -Math.sqrt(5) * EGM2008_20.c[3], radius: EGM2008_20.radius };
+
+/** How far above the next observation's one has to be to stand out (`standsOut`); measured in docs/development/reports/3B-OE-live-test.md. */
+const ODD = 1.5;
 
 const invalid = () => new Error('Invalid settings');
 const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -151,10 +157,19 @@ const KINDS: Record<string, { kind: Observation['kind']; twoWay: boolean; count:
   pos: { kind: 'position', twoWay: false, count: 3, unit: 1000 },
 };
 
+/** A year from here on is of the Buddhist era, 543 years ahead: no element set is of a time so far off. */
+const BUDDHIST = 2400;
+/**
+ * An instant further than this from every other, in revolutions of the element set, has a mistyped month or year, and the
+ * flight there takes minutes: 19 days for a station and 299 for a geostationary orbit. Under it a table is fitted: a row
+ * a month off on a 12-hour or a 24-hour orbit is one of its answer's residuals.
+ */
+const ALONE = 300;
+
 /** "The table": sites and observations. Angles in degrees, ranges in km, rates in km/s, positions in km (GCRF). */
 export function parseTable(text: string, apparent: boolean): { status: 'parse'; line: number; reason: string }
-  | { status: 'ok'; sites: GroundSite[]; names: string[]; rows: { utc: Jd2; obs: Omit<Observation, 't'> }[] } {
-  const names: string[] = [], sites: GroundSite[] = [], rows: Row[] = [];
+  | { status: 'ok'; sites: GroundSite[]; names: string[]; rows: { utc: Jd2; obs: Omit<Observation, 't'> }[]; at: number[] } {
+  const names: string[] = [], sites: GroundSite[] = [], rows: Row[] = [], at: number[] = [];
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const hash = lines[i].indexOf('#');
@@ -170,7 +185,9 @@ export function parseTable(text: string, apparent: boolean): { status: 'parse'; 
       sites.push({ lat: lat * DEG, lon: lon * DEG, height });
       continue;
     }
-    // TIME SITE KIND VALUES… SIGMAS…, checked in the order time, number, kind, values, unknown-site.
+    // TIME SITE KIND VALUES… SIGMAS…, checked in the order year, time, number, kind, values, unknown-site: 29 February
+    // of a Buddhist year is not a date of the same year of the common era.
+    if (/^\d{4}-/.test(words[0]) && Number(words[0].slice(0, 4)) >= BUDDHIST) return bad('year');
     const utc = parseIso(words[0]);
     if (!Number.isFinite(utc.a) || !Number.isFinite(utc.b)) return bad('time');
     const numbers = words.slice(3);
@@ -191,9 +208,10 @@ export function parseTable(text: string, apparent: boolean): { status: 'parse'; 
       value[1] = e;
     }
     rows.push({ utc, obs: { kind: of.kind, twoWay: of.twoWay, site, value, sigma } });
+    at.push(i + 1);
   }
   if (!rows.length) return { status: 'parse', line: 0, reason: 'empty' };
-  return { status: 'ok', sites, names, rows };
+  return { status: 'ok', sites, names, rows, at };
 }
 
 const KIND_WORD: Record<Observation['kind'], string> = { position: 'pos', 'azimuth-elevation': 'azel', range: 'range', 'range-rate': 'rate' };
@@ -210,7 +228,7 @@ export function determineOrbit(p: DetermineRequest): Determination {
   } else throw invalid();
 
   // 3 and 4. The observations, with their UTC instants.
-  let sites: GroundSite[] = [], names: string[] = [];
+  let sites: GroundSite[] = [], names: string[] = [], lines: number[] = [];
   let rows: Row[] = [];
   if (s.kind === 'set') {
     const start = utcToTai(wholeSecond(p.jd));
@@ -224,7 +242,7 @@ export function determineOrbit(p: DetermineRequest): Determination {
   } else {
     const table = parseTable(s.text, s.apparent);
     if (table.status === 'parse') return table;
-    ({ sites, names, rows } = table);
+    ({ sites, names, rows, at: lines } = table);
   }
 
   // 5. The instant fitted at: the earliest observation's, by a stable sort; t in SI seconds from it.
@@ -234,6 +252,13 @@ export function determineOrbit(p: DetermineRequest): Determination {
   const observations: Observation[] = order.map((i) => ({ ...rows[i].obs, t: seconds(epochTai, tai[i]) }));
   let span = -Infinity;
   for (const o of observations) span = Math.max(span, o.t);
+  if (s.kind === 'table') {
+    // Two instants cannot tell which of them is wrong; among three or more the first or the last can stand alone.
+    const times = [...new Set(observations.map((o) => o.t))], n = times.length;
+    const far = (i: number, j: number) => (times[j] - times[i]) / 60 * p.el.noKozai / (2 * Math.PI) > ALONE;
+    const lone = n < 3 ? -1 : far(n - 2, n - 1) ? n - 1 : far(0, 1) ? 0 : -1;
+    if (lone >= 0) return { status: 'parse', line: Math.min(...lines.filter((_, i) => observations[order.indexOf(i)].t === times[lone])), reason: 'alone' };
+  }
 
   // 6. The first guess.
   const guess = setState(p.el, epoch, p.table);
@@ -268,11 +293,69 @@ export function determineOrbit(p: DetermineRequest): Determination {
   });
   let squares = 0, numbers = 0;
   for (const r of residuals) for (const x of r.values) { squares += x * x; numbers++; }
+  const rms = Math.sqrt(squares / numbers);
+  const odd = s.kind === 'table' && fitted && rms > MISFIT_RMS && numbers > 6 && sigmas.slice(0, 3).every((x) => x <= ORBIT_SIGMA)
+    ? standsOut(d, epoch, sites, observations, flight, residuals.map((r) => r.values)) : -1;
   return {
     status: 'done', epoch: isoOf(epoch, 0), why: d.fit.why, steps: d.fit.steps, flights: d.flights, size: d.fit.size,
     condition: d.fit.condition, r: R, v: V, sigmas, fromSet, count: observations.length, kinds,
-    sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms: Math.sqrt(squares / numbers), residuals, span,
+    sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms, residuals, span,
+    ...(odd >= 0 && { odd }),
   };
+}
+
+/**
+ * The one observation that stands out from the rest, or -1: the likeliest to be mistyped. The largest residual will not
+ * do: a wrong observation draws the fit to itself, so its own residual comes out smaller and its neighbours' larger.
+ * With H = A P A^T the hold of the numbers on the fit (A their partials over their sigmas, P the covariance), what is
+ * taken for an observation J is the sum of squares that the fit would lose without it, e_J^T (I - H)_JJ^-1 e_J. In a
+ * linear fit with one wrong observation, whichever of its numbers are wrong, that is the largest of them. It is named
+ * only when all of these hold, and otherwise nothing is:
+ * - its root is ODD times the next one's;
+ * - the search ended near the least squares: the step it did not take holds at most a fifth of the sum of squares;
+ * - without it the rest agree: a tenth of the residuals is left, or no misfit.
+ * This costs one more call of `transitionMatrices`, and only on a misfit.
+ */
+function standsOut(d: ReturnType<typeof determine>, epoch: Jd2, sites: GroundSite[], observations: Observation[],
+  flight: Omit<CowellOptions, 'times' | 'onState' | 'onProgress'>, values: number[][]): number {
+  const times = [...new Set(observations.map((o) => o.t))].sort((a, b) => a - b), tai = utcToTai(epoch), P = d.covariance;
+  const at = transitionMatrices(d.state.r, d.state.v, epoch, { ...flight, times });
+  if (!at || at.states.length < times.length) return -1;
+  const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+  const through = (a: number[]) => [0, 1, 2, 3, 4, 5].map((i) => dot(a, P.slice(6 * i, 6 * i + 6)));
+  const A = observations.flatMap((o) => {
+    const k = times.indexOf(o.t), phi = at.matrices[k];
+    const rows = o.kind === 'position' ? [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+      : observe(o.kind, o.twoWay, at.states[k], siteAt(utcAfter(tai, o.t), sites[o.site], flight.eop), FIELD).partials;
+    return o.sigma.map((sigma, q) => {
+      const row = [0, 0, 0, 0, 0, 0];
+      for (let m = 0; m < 36; m++) row[m % 6] += rows[6 * q + Math.floor(m / 6)] * phi[m] / sigma;
+      return row;
+    });
+  });
+  const held = A.map(through), e = values.flat();
+  const step = through([0, 1, 2, 3, 4, 5].map((j) => A.reduce((sum, row, i) => sum + row[j] * e[i], 0)));
+  const left = e.map((x, i) => x - dot(A[i], step)), all = dot(left, left);
+  let first = 0;
+  const lost = values.map(({ length }) => {
+    // (I - H)_JJ = L L^T, and the sum of the squares of L^-1 e_J
+    const L: number[][] = [], z: number[] = [];
+    for (let i = 0; i < length; i++) {
+      L.push([]);
+      for (let j = 0; j <= i; j++) {
+        const x = (i === j ? 1 : 0) - dot(A[first + i], held[first + j]) - L[j].slice(0, j).reduce((sum, y, k) => sum + y * L[i][k], 0);
+        // a number the fit passes through whatever it is leaves nothing to judge it by
+        L[i].push(i === j ? (x > 1e-6 ? Math.sqrt(x) : Infinity) : x / L[j][j]);
+      }
+      z.push((left[first + i] - dot(L[i].slice(0, i), z)) / L[i][i]);
+    }
+    first += length;
+    return dot(z, z);
+  });
+  const [one, next] = lost.map((_, i) => i).sort((i, j) => lost[j] - lost[i]);
+  const rest = all - lost[one];
+  return lost[one] > 0 && lost[one] >= ODD ** 2 * lost[next] && all >= 0.8 * dot(e, e)
+    && (rest <= 0.01 * all || rest <= MISFIT_RMS ** 2 * (e.length - values[one].length)) ? one : -1;
 }
 
 /** §8's site at a UTC instant, formed again as src/astro/tools/determine.ts forms it (that module keeps it private). */

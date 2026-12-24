@@ -16,6 +16,8 @@ import { predictFromRequest } from '../src/orbit/reentry-job';
 import { loadSolarDaily, measuredActivity } from '../src/orbit/solar-activity';
 import { describeLifetime, type LifetimeInputs } from '../src/ui/lifetime';
 import { getLang } from '../src/i18n';
+import { parseTle } from '../src/orbit/tle';
+import historyText from './fixtures/astro/tools/history/orekit-history.json?raw';
 
 type Over = { place: string; lat: number; minEl: number; days: number; data: string; groups: string[] };
 const bangkok: Over = { place: 'Bangkok', lat: 0.2427, minEl: 60, days: 1, data: 'snapshot|2026-09-26T16:10:54Z', groups: ['stations'] };
@@ -297,6 +299,17 @@ describe('RealSky: results keep what they were found from (A4, A14, A15)', () =>
     expect(slot.result!.sun).toMatchObject({ asOf: '2026-09-26T00:00:00.000Z', from: 'snapshot', fallback: 'no answer within 8 s' });
     sky.reentry.mass = 1000;
     expect(slot.status(sky.reentryInputs(o))).toBe('fresh');
+  });
+
+  // live test of 2026-12-23: a file with a history showed its first set's date beside a prediction made from its latest
+  it('re-entry: a history is dated by its latest set, whichever of its sets is picked', async () => {
+    const { sky } = await loaded(OFFLINE);
+    const lines = JSON.parse(historyText).histories.find((h: { name: string }) => h.name === 'station').lines as string[][];
+    await sky.importFile(new File([lines.map((l) => l.join('\n')).join('\n')], 'history.tle'));
+    const sets = lines.map(([a, b]) => parseTle(a, b).elements!), objects = skyObjects(sets, 'imported');
+    const latest = Math.max(...sets.map((s) => s.jdEpoch + s.jdEpochFrac));
+    for (const o of [objects[0], objects[objects.length - 1]]) expect(sky.reentryInputs(o)).toMatchObject({ sets: sets.length, epoch: latest });
+    expect(sets[0].jdEpoch + sets[0].jdEpochFrac).toBeLessThan(latest - 1);
   });
 
   it('re-entry: a second run started while the first waits is the one kept', async () => {

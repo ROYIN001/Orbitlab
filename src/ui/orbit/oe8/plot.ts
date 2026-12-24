@@ -24,7 +24,7 @@ export const speedOf = (v: number): string =>
   !Number.isFinite(v) ? '–' : v >= 1 ? v.toPrecision(3) + ' m/s' : (v * 1000).toPrecision(3) + ' mm/s';
 
 /** The residuals over their sigmas against hours from the first observation, with the ±3 band, drawn to the box's width. */
-export function scatter(root: HTMLElement, d: Done) {
+export function scatter(root: HTMLElement, d: Done, label: string) {
   const width = Math.max(300, Math.round(root.clientWidth) || 640), height = 220, left = 40, right = width - 12, top = 10, bottom = height - 28;
   const hours = Math.max(d.span / 3600, 1e-3), limit = 5;
   const x = (t: number) => left + (right - left) * t / 3600 / hours;
@@ -33,9 +33,9 @@ export function scatter(root: HTMLElement, d: Done) {
   const ticks = [-3, 0, 3].map(v => `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#47596b' : '#6b7f93'}" stroke-dasharray="${v ? '4 4' : ''}"/>`
     + `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text>`).join('');
   const steps = 4, xs = Array.from({ length: steps + 1 }, (_, i) => hours * i / steps)
-    .map(h => `<text x="${x(h * 3600)}" y="${height - 8}" text-anchor="${h === 0 ? 'start' : h === hours ? 'end' : 'middle'}">${hours < 1 ? (h * 60).toFixed(0) + ' min' : (h < 10 ? h.toFixed(1) : h.toFixed(0)) + ' h'}</text>`).join('');
+    .map(h => `<text x="${x(h * 3600)}" y="${height - 8}" text-anchor="${h === 0 ? 'start' : h === hours ? 'end' : 'middle'}">${hours < 1 ? (h * 60).toFixed(hours * 60 < 8 ? 1 : 0) + ' min' : (h < 10 ? h.toFixed(1) : h.toFixed(0)) + ' h'}</text>`).join('');
   const dots = d.residuals.flatMap(r => r.values.map(v =>
     `<circle cx="${x(r.t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${Math.abs(v) > limit ? 3.5 : 2.2}" fill="${KIND_COLORS[r.kind] ?? '#ccc'}"${Math.abs(v) > 3 ? ' stroke="#ff8f8f"' : ''}/>`)).join('');
   const band = `<rect x="${left}" y="${y(3)}" width="${right - left}" height="${y(-3) - y(3)}" fill="#1d3142" opacity="0.55"/>`;
-  root.innerHTML = `<svg viewBox="0 0 ${width} ${height}" font-size="11" fill="#9fb0c2" role="img">${band}${ticks}${xs}${dots}</svg>`;
+  root.innerHTML = `<svg viewBox="0 0 ${width} ${height}" font-size="11" fill="#9fb0c2" role="img" aria-label="${label}">${band}${ticks}${xs}${dots}</svg>`;
 }

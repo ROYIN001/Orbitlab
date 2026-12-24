@@ -1,10 +1,12 @@
 import { runOrbitTool } from '../../../orbit/oe-tools-job';
 import type { Carried, UncertaintyRequest } from '../../../orbit/oe-uncertainty';
 import { HOURS } from '../../../orbit/oe-uncertainty-data';
+import { ballisticFromDecayRate } from '../../../orbit/ballistic';
+import { ECSS_LEVELS } from '../../../astro/base/activity';
 import { text as numerical } from '../oe1/text';
 import { text as sky } from '../oe2/text';
 import { setsOf, text } from './text';
-import { RATIOS, WINDOWS, enough, requestOf } from './request';
+import { RATIOS, WINDOWS, enough, ratioNear, requestOf } from './request';
 import { uncertaintyTitle } from './title';
 import { COLORS, distance, plot } from './plot';
 import styles from './panel.css?inline';
@@ -77,10 +79,10 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   show();
   const old = el('p', 'hint old', w.old);
   fromTyped.append(old);
-  const epochOf = (r: Reading) => r.elements.jdEpoch + r.elements.jdEpochFrac;
+  const epochOf = (s: Reading['elements']) => s.jdEpoch + s.jdEpochFrac;
   function defaults() {
-    const e = reading.estimate(epochOf(reading));
-    old.hidden = Math.abs(reading.jd - epochOf(reading)) < 2;
+    const e = reading.estimate(epochOf(reading.elements));
+    old.hidden = Math.abs(reading.jd - epochOf(reading.elements)) < 2;
     [e.radial, e.along, e.cross].forEach((m, i) => { sigma[i].input.value = String(Math.round(m)); });
     growth.input.value = '1500';
   }
@@ -101,8 +103,12 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   }
   const sun = toggle('sun'), moon = toggle('moon'), radiation = toggle('light'), drag = toggle('drag');
   const assumptions = el('details');
-  const ratio = select(n.ratio, [...RATIOS], 1, 'ratio');
+  // the object's newest set tells its own drag, in the air the job flies through
+  const newest = first.sets.reduce((p, q) => (epochOf(q) > epochOf(p) ? q : p), first.elements);
+  const own = ballisticFromDecayRate(newest, ECSS_LEVELS.moderate);
+  const ratio = select(n.ratio, [...RATIOS], ratioNear(own), 'ratio');
   assumptions.append(el('summary', '', n.body), ratio.label);
+  if (own !== null) assumptions.append(el('p', 'hint', w.ownDrag));
   controls.append(assumptions);
 
   const go = el('button', 'go', w.run);
@@ -137,7 +143,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   </section>`;
   const point = output.querySelector('input')!;
   let active: AbortController | undefined;
-  let result: Carried | undefined, started = epochOf(first), estimate = first.estimate;
+  let result: Carried | undefined, started = epochOf(first.elements), estimate = first.estimate;
   const redraw = () => { if (result) plot(output, result, seconds => estimate(started + seconds / 86400), w); };
   const chart = output.querySelector<HTMLElement>('.chart')!;
   const observer = new ResizeObserver(redraw);
@@ -155,13 +161,18 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     controls.disabled = go.disabled = !reading.teme;
     go.textContent = w.run;
     go.classList.remove('stop');
-    status.textContent = reading.teme ? message : shared.unavailable;
+    // the same words again would be read out again at every key pressed
+    const words = reading.teme ? message : shared.unavailable;
+    if (status.textContent !== words) status.textContent = words;
   }
 
   async function run(scroll: boolean) {
     clear(n.busy);
     const { elements, name, age, teme } = reading;
-    source.textContent = [name, '#' + elements.satnum, reading.source, t('sky.f.age') + ' ' + age].join(' · ');
+    // a history starts at its newest set, which need not be the one picked in Sky
+    const from = historical() ? [reading.source.split(' · ')[0], t('sky.f.epoch') + ' ' + new Date((epochOf(newest) - 2440587.5) * 86400e3).toISOString()]
+      : [reading.source, t('sky.f.age') + ' ' + age];
+    source.textContent = [name, '#' + elements.satnum, ...from].join(' · ');
     if (!teme || closed.aborted) return;
     const input = requestOf(reading, {
       span: span.input.selectedIndex, gravity: gravity.input.selectedIndex, ratio: ratio.input.selectedIndex, window: window.input.selectedIndex,
@@ -181,11 +192,16 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       if (signal.aborted || closed.aborted) return;
       active = undefined;
       clear('');
-      const used = carried.history;
+      const { history: used, down } = carried;
+      if (down !== undefined) {
+        const within = HOURS.filter(h => h * 3600 < down).pop();
+        return clear(w.down.replace('{ratio}', ratio.input.value).replace('{h}', (down / 3600).toFixed(down < 36000 ? 1 : 0))
+          + (within ? ' ' + w.shorter.replace('{h}', String(within)) : ''));
+      }
       if (used && !carried.rows.length) return clear(w.few.replace('{n}', setsOf(used.used, w)));
       result = carried;
       // The app's estimate beside the result is the one for a set as old as the arc is long, whichever source started it.
-      started = epochOf(reading);
+      started = epochOf(reading.elements);
       const block = output.querySelector<HTMLElement>('.history')!;
       block.hidden = !used;
       if (used) {
@@ -218,7 +234,8 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     if (active) clear(n.stopped);
     else void run(true);
   };
-  controls.onchange = () => clear(n.changed);
+  // While typing, not at 'change': that comes as Run is pressed, and the old result going then moves the button from under the press.
+  controls.oninput = () => clear(n.changed);
   const refresh = button('watch-btn', shared.refresh, () => { reading = capture(); defaults(); void run(false); });
   // With several sets on hand the history is what the owner asked this tool to start from.
   if (enough(first.sets)) { origin.input.selectedIndex = 1; show(); }

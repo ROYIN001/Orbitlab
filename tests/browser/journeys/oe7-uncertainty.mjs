@@ -10,6 +10,14 @@ const fileOf = lines => Buffer.from(lines.map(([a, b]) => `ISS (HISTORY)\n${a}\n
 /** The newest set, the two before it and the four oldest: every set gives six earlier ones, a week gives two. */
 const thinned = [...station.slice(0, 4), ...station.slice(-3)];
 
+/** SZ-21 MODULE at 224 x 242 km, CelesTrak's set of 2026-12-23. */
+const LOW = [{
+  OBJECT_NAME: 'SZ-21 MODULE', OBJECT_ID: '2025-246C', EPOCH: '2026-12-23T05:37:35.084640', MEAN_MOTION: 16.15790715, ECCENTRICITY: 0.0013486,
+  INCLINATION: 41.4599, RA_OF_ASC_NODE: 188.1669, ARG_OF_PERICENTER: 310.6434, MEAN_ANOMALY: 49.3251, EPHEMERIS_TYPE: 0,
+  CLASSIFICATION_TYPE: 'U', NORAD_CAT_ID: 66515, ELEMENT_SET_NO: 999, REV_AT_EPOCH: 6381, BSTAR: 0.00024256, MEAN_MOTION_DOT: 0.00362259,
+  MEAN_MOTION_DDOT: 7.7689e-05,
+}];
+
 const metres = s => parseFloat(s) * (s.endsWith(' km') ? 1000 : 1);
 
 export default async function uncertainty(t) {
@@ -108,6 +116,8 @@ export default async function uncertainty(t) {
 
       // A changed figure clears the result and says so; 0 is refused in words.
       await find('input.sigma1').fill('400');
+      // While typing already: cleared on leaving the field, the layout moved Run from under the press that left it.
+      check(await result.isHidden(), 'typing left the old result');
       await find('input.sigma1').press('Tab');
       check(await result.isHidden() && await status.textContent() === words.changed, 'a changed figure left the old result');
       await find('input.growth').fill('0');
@@ -171,4 +181,33 @@ export default async function uncertainty(t) {
       checkErrors();
     } finally { await context.close(); }
   }
+  await comesDown(t);
+}
+
+/**
+ * An object about to come down (the live test of 2026-12-23: after 15 s it gave "try a shorter duration", and with more
+ * drag it ran for minutes). It is told when it falls and the span that can be had, on the day of its set.
+ */
+async function comesDown(t) {
+  const { page, context, checkErrors, shot } = await t.open({ hash: '#/orbit/engineer', lang: 'th', viewport: { width: 1366, height: 850 }, fixedTime: new Date('2026-12-23T22:00:00Z') });
+  try {
+    const check = (v, message) => t.check(v, 'an object that comes down · ' + message);
+    await page.locator('.pg-mode').last().click();
+    const open = page.getByRole('button', { name: 'ความไม่แน่นอนของตำแหน่ง', exact: true });
+    await open.waitFor({ timeout: 60_000 });
+    await page.locator('.pg-sky-import input[type=file]').setInputFiles({ name: 'module.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(LOW)) });
+    await page.locator('.pg-facts-title', { hasText: 'SZ-21' }).waitFor({ timeout: 30_000 });
+    await open.click();
+    const modal = page.getByRole('dialog', { name: 'ความไม่แน่นอนของตำแหน่ง' });
+    const status = modal.locator('.status'), chart = modal.locator('.chart svg'), ratio = modal.locator('select.ratio');
+    await chart.waitFor({ timeout: 120_000 });
+    check(await ratio.inputValue() === '0.005', 'the drag at first is not the nearest to its own: ' + await ratio.inputValue());
+    await modal.locator('select.span').selectOption({ index: 3 });
+    await modal.locator('.go').click();
+    await status.filter({ hasText: 'ตกกลับสู่โลก' }).waitFor({ timeout: 60_000 });
+    const falls = await status.textContent();
+    check(falls.includes('A/m = 0.005 ') && / 1[45]\d /.test(falls) && falls.includes('72 h') && await modal.locator('article').isHidden(), 'the fall was not told: ' + falls);
+    await shot('down');
+    checkErrors();
+  } finally { await context.close(); }
 }

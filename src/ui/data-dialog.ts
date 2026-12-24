@@ -5,6 +5,7 @@
  * src/provider/; this only draws it.
  */
 import { Modal } from './dialogs';
+import { reasonText } from './online-reason';
 import { t, getLang } from '../i18n';
 import { DATA_MODES, type DataMode } from '../provider/data-mode';
 import { DATA_HOSTS, DATASET_IDS, type DatasetId } from '../provider/datasets';
@@ -108,7 +109,7 @@ export class DataDialog extends Modal {
       li.append(el('strong', undefined, t(SET_NAME[id])));
       const got = this.loaded.get(id) ?? { state: 'loading' };
       if (got.state === 'loading') li.append(el('span', 'data-set-status', t('data.loading')));
-      else if (got.state === 'failed') li.append(el('span', 'data-set-status warn', t('data.failed', { reason: got.reason })));
+      else if (got.state === 'failed') li.append(el('span', 'data-set-status warn', t('data.failed', { reason: reasonText(got.reason) })));
       else {
         const set = got.set;
         const from = set.from === 'snapshot' ? t('data.from.snapshot')
@@ -117,8 +118,8 @@ export class DataDialog extends Modal {
         if (id === 'spaceWeather') li.append(el('span', 'data-set-summary', this.spaceWeather(set.data as SpaceWeather)));
         if (id === 'satellites') li.append(el('span', 'data-set-summary', this.satellites(set.data as SatelliteCatalog)));
         if (id === 'earthOrientation') li.append(el('span', 'data-set-summary', this.earthOrientation(set.data as EarthOrientation)));
-        if (set.fallback) li.append(el('span', 'data-set-status warn', t('data.fallback', { reason: set.fallback })));
-        if (set.partial) li.append(el('span', 'data-set-status warn', t('data.partial', { parts: set.partial.parts.map((p) => t(GROUP_KEY[p] ?? p)).join(', '), reason: set.partial.reason })));
+        if (set.fallback) li.append(el('span', 'data-set-status warn', t('data.fallback', { reason: reasonText(set.fallback) })));
+        if (set.partial) li.append(el('span', 'data-set-status warn', t('data.partial', { parts: set.partial.parts.map((p) => t(GROUP_KEY[p] ?? p)).join(', '), reason: reasonText(set.partial.reason) })));
       }
       list.append(li);
     }

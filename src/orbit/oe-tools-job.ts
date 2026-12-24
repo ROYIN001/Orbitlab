@@ -104,11 +104,11 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
 }
 
 /**
- * OE-7's reply (docs/development/plan/S20-3B-OE7.md, section 9, "The reply's check"). Two kinds are taken: a history
- * too short to start from, which has no rows and says how many sets it had, and a full reply. A history's figures
- * may be NaN only in the short kind.
+ * OE-7's reply (docs/development/plan/S20-3B-OE7.md, section 9, "The reply's check"). Three kinds are taken: a history
+ * too short to start from, which has no rows and says how many sets it had; an object that comes down within the span,
+ * which has no rows and says when; and a full reply. A history's figures may be NaN only in the short kind.
  */
-function validCarried({ rows, interval, quality, period, history }: Carried, hours: number) {
+function validCarried({ rows, interval, quality, period, history, down }: Carried, hours: number) {
   const number = (x: unknown) => typeof x === 'number';
   const count = (x: unknown) => Number.isInteger(x) && (x as number) >= 0;
   const three = (values: number[], each: (x: number) => boolean) => Array.isArray(values) && values.length === 3 && [...values].every(each);
@@ -117,6 +117,7 @@ function validCarried({ rows, interval, quality, period, history }: Carried, hou
       && typeof history.left === 'object' && history.left !== null
       && (['object', 'epoch', 'window', 'sgp4'] as const).every(why => count(history.left[why])))) return false;
   if (!Array.isArray(rows) || interval !== intervalOf(hours)) return false;
+  if (down !== undefined) return !rows.length && period === 0 && quality === 'none' && Number.isFinite(down) && down >= 0 && down <= hours * 3600;
   if (history && !rows.length && period === 0 && quality === 'none') return true;
   if (!['data', 'held', 'none'].includes(quality) || !Number.isFinite(period) || !(period > 0)
       || rows.length !== 1 + hours * 3600 / interval) return false;
@@ -175,6 +176,7 @@ function validDetermination(data: Determination): boolean {
       || !numbers(d.r, 3) || !numbers(d.v, 3) || !numbers(d.sigmas, 6) || !numbers(d.fromSet, 3)
       || !whole(d.sites) || typeof d.rms !== 'number' || !Number.isFinite(d.span) || !(d.span >= 0)) return false;
   const { kinds, residuals } = d;
+  if (d.odd !== undefined && !(whole(d.odd) && d.odd < d.count)) return false;
   if (typeof kinds !== 'object' || kinds === null || Array.isArray(kinds) || !Array.isArray(residuals)) return false;
   let sum = 0;
   for (const [key, n] of Object.entries(kinds)) {
