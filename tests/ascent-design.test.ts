@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { MissionConfig, OrbitSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
-import { ONE_BURN_FIRST, ONE_BURN_RESERVE, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
 import { ALL_VEHICLES, designedVehicle, vehicleById } from '../src/data/vehicles';
 import { designAscent, designedPitchOver, nearInsertion, owedTo } from '../src/physics/ascent-design';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
-import { OMEGA_EARTH } from '../src/physics/constants';
+import { MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
+import { insertionTarget } from '../src/physics/explicit-guidance';
 import { planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import { cross, dot, norm, sub, v3 } from '../src/physics/vec3';
@@ -61,6 +62,40 @@ describe('S20-LV: an ascent designed for its mission', () => {
       expect(nearInsertion(off(limit - 1), aimed, rigid)).toBe(true);
       expect(nearInsertion(off(limit + 1), aimed, rigid)).toBe(false);
     }
+    // a parking orbit aimed at from its apogee is the same orbit
+    expect(nearInsertion(aimed, { periapsisAlt: 500e3, apoapsisAlt: 200e3 }, false)).toBe(true);
+    // the apogee of a high ellipse is held to 2 %, its perigee to no more than any
+    const high = { periapsisAlt: 284e3, apoapsisAlt: 20650e3 };
+    expect(nearInsertion({ ...high, apoapsisAlt: 20650e3 * 1.0199 }, high, false)).toBe(true);
+    expect(nearInsertion({ ...high, apoapsisAlt: 20650e3 * 1.0201 }, high, false)).toBe(false);
+    expect(nearInsertion({ ...high, periapsisAlt: 223e3 }, high, false)).toBe(false);
+  });
+
+  it('aims past the perigee of an ellipse, or at its apogee, on that ellipse', () => {
+    const rp = R_EARTH + 284e3, ra = R_EARTH + 20650e3, a = (rp + ra) / 2, e = (ra - rp) / (ra + rp);
+    for (const deg of [0, 10, 25]) {
+      const nu = deg * Math.PI / 180, goal = insertionTarget(284e3, 20650e3, 1, nu);
+      expect(goal.radius).toBeCloseTo(a * (1 - e * e) / (1 + e * Math.cos(nu)), 3);
+      // the ellipse's energy and angular momentum there
+      expect(goal.speed ** 2 / 2 - MU_EARTH / goal.radius).toBeCloseTo(-MU_EARTH / (2 * a), 2);
+      expect(goal.radius * goal.speed * Math.cos(goal.gamma) / Math.sqrt(MU_EARTH * a * (1 - e * e))).toBeCloseTo(1, 9);
+      if (deg) expect(goal.gamma).toBeGreaterThan(0); else expect(goal.gamma).toBe(0);
+    }
+    const down = insertionTarget(449e3, 370e3, 1), rc = R_EARTH + 449e3;
+    expect(down).toMatchObject({ radius: rc, gamma: 0 });
+    expect(down.speed).toBeLessThan(Math.sqrt(MU_EARTH / rc));
+    expect(1 / (2 / rc - down.speed ** 2 / MU_EARTH)).toBeCloseTo(R_EARTH + 409.5e3, 3);
+  });
+
+  it('keeps the published practice with its vehicles and their sources', () => {
+    for (const table of [BOOST_PATH, CORE_LEFT, LOW_INSERTION]) for (const [id, row] of Object.entries(table)) {
+      expect(ALL_VEHICLES.some((v) => v.id === id), id).toBe(true);
+      expect(row.source.length, id).toBeGreaterThan(40);
+    }
+    // a Falcon parks low and rises, never above the target's perigee; the Japanese vehicles park above it; any other at it
+    expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
+      .toEqual([165e3, 150e3, 280e3, 449e3, 284e3]);
+    for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
   });
 
   it('knows the published azimuths, inside their inclinations only', () => {
@@ -82,9 +117,9 @@ describe('S20-LV: an ascent designed for its mission', () => {
   it('is a figure a mission file may carry only when well formed', () => {
     const valid = (v: unknown) => vehicleGuidanceFigureValid('design', v);
     expect(valid({ handoverQ: 500 })).toBe(true);
-    expect(valid({ handoverQ: 500, direct: true, parking: true, throttle: 0.85, coastS: 60, azimuthDeg: 140 })).toBe(true);
+    expect(valid({ handoverQ: 500, direct: true, parking: true, throttle: 0.85, coastS: 60, cutoffAnomalyDeg: 20, coreLeft: 0.068, azimuthDeg: 140 })).toBe(true);
     for (const bad of [undefined, null, [], 'x', {}, { handoverQ: 0 }, { handoverQ: NaN }, { handoverQ: 500, direct: 1 }, { handoverQ: 500, parking: 1 }, { handoverQ: 500, throttle: 1.1 }, { handoverQ: 500, throttle: 0 }, { handoverQ: 500, coastS: -1 },
-      { handoverQ: 500, coastS: 601 }, { handoverQ: 500, azimuthDeg: 361 }, { handoverQ: 500, extra: 1 }]) expect(valid(bad), JSON.stringify(bad)).toBe(false);
+      { handoverQ: 500, coastS: 601 }, { handoverQ: 500, cutoffAnomalyDeg: 91 }, { handoverQ: 500, coreLeft: 0.6 }, { handoverQ: 500, azimuthDeg: 361 }, { handoverQ: 500, extra: 1 }]) expect(valid(bad), JSON.stringify(bad)).toBe(false);
   });
 
   it('goes through a mission file whole, and a malformed one is dropped', () => {
@@ -108,6 +143,19 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(c.stages[3].ignitionDelay).toBe(60);
     expect(c.stages.slice(0, 3)).toEqual(v.stages.slice(0, 3));
     expect(v.stages[3].ignitionDelay).not.toBe(60);
+  });
+
+  it('carries what the published cut-off leaves of the first stage\'s load, at the same mass', () => {
+    const v = vehicleById('h3'), c = designedVehicle(v, { handoverQ: 500, coreLeft: 0.068 }), core = v.stages[0];
+    expect(c.stages[0].propellantMass).toBeCloseTo(0.932 * core.propellantMass, 6);
+    expect(c.stages[0].propellantMass + c.stages[0].dryMass).toBeCloseTo(core.propellantMass + core.dryMass, 6);
+    expect(c.stages[1]).toEqual(v.stages[1]);
+    // the plans cut it off at T+298 to 303 s
+    const cfg = mission('h3', 'tanegashima', { perigee: 675e3, apogee: 675e3, inclination: 98.1 }, 2675, { dynamics: peg });
+    const sim = new Simulation({ ...cfg, guidance: { ...cfg.guidance, design: { handoverQ: 500, coreLeft: CORE_LEFT.h3.share } } }, { headless: true, equations: false });
+    while (!sim.done && !sim.events.some((e) => e.key === 'evt.meco')) sim.step(sim.suggestedDt());
+    expect(sim.state.t).toBeGreaterThan(297);
+    expect(sim.state.t).toBeLessThan(304);
   });
 
   it('coasts before the last stage in the flight itself', () => {
@@ -146,10 +194,11 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const out = designAscent(mission('h2a202', 'tanegashima', { perigee: 250e3, apogee: 35786e3, inclination: 28.5 }, 4000));
     const own = guidanceForVehicle(vehicleById('h2a202'));
     expect(out.config!.guidance.design).toEqual({ handoverQ: 500, direct: true, parking: true, azimuthDeg: 96 });
+    expect(out.best!.published).toBe(true);
     expect(out.best!.onTarget).toBeUndefined();
-    // it parks low and near circular first, as H-IIA does, where the vehicle's own guidance aims part of the way up
+    // it parks low and near circular first, cut off 30 km above the target's perigee, as H-IIA does, where the vehicle's own guidance aims part of the way up
     const plan = (guidance: MissionConfig['guidance']) => planMission({ ...out.config!, guidance }, siteById('tanegashima'), vehicleById('h2a202'));
-    expect(plan(out.config!.guidance).insertionApoapsis).toBe(plan(out.config!.guidance).insertionAltitude);
+    expect(plan(out.config!.guidance)).toMatchObject({ insertionAltitude: 280e3, insertionApoapsis: 250e3 });
     expect(plan(own).insertionApoapsis).toBeGreaterThan(1500e3);
     expect(plan(out.config!.guidance).burns.length).toBeGreaterThan(0);
     expect(out.best!.apogee - out.best!.perigee).toBeLessThan(60e3);
@@ -157,6 +206,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(out.candidates.every((c) => c.direct)).toBe(true);
     expect(out.config!.guidance).toMatchObject(designedPitchOver(own, out.best!.kickAngle));
     expect(designedPitchOver(own, 24)).toEqual({ kickAngle: 24, kickDuration: 24, maxTurnRate: 1 });
+    // PSLV's flights show twice that
+    expect(designedPitchOver(own, 24, 'pslvxl')).toEqual({ kickAngle: 24, kickDuration: Math.max(own.kickDuration, 12), maxTurnRate: 2 });
     expect(designedPitchOver(own, 2).kickDuration).toBe(own.kickDuration);
   }, 120_000);
 
@@ -250,24 +301,12 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const cfg = mission('h2a202', 'tanegashima', sso, 3500);
     const steps: number[] = [];
     const out = designAscent(cfg, (n) => steps.push(n));
-    expect(out.best).toMatchObject({ direct: true, reason: 'ok' });
+    expect(out.best).toMatchObject({ direct: true, reason: 'ok', published: true, onTarget: true });
     expect(steps).toEqual(out.candidates.map((_, i) => i + 1));
-    // the most mass left among those it may keep
-    const kept = out.candidates.filter((c) => c.reason === 'ok');
-    expect(out.best!.mass).toBe(Math.max(...kept.map((c) => c.mass)));
-    for (const c of kept) {
-      expect(Math.abs(c.perigee - 798e3)).toBeLessThanOrEqual(60e3);
-      expect(Math.abs(c.apogee - 798e3)).toBeLessThanOrEqual(60e3);
-    }
-    // Even the gentlest way there passes H-IIA's 40 kPa placard, an estimate: the flights that keep near its load stay, no others.
-    const orbited = out.candidates.filter((c) => c.reason === 'ok' || c.reason === 'maxQ');
-    const gentlest = Math.min(...orbited.map((c) => c.maxQ));
-    expect(gentlest).toBeGreaterThan(vehicleById('h2a202').maxQ * 1.02);
-    for (const c of orbited) expect(c.reason === 'ok').toBe(c.maxQ <= gentlest * 1.02);
-    expect(orbited.some((c) => c.reason === 'maxQ')).toBe(true);
-    expect(out.best!.onTarget).toBe(true);
-    // one burn for the vehicles outside the table, and no other way once it ends on the target
-    expect(out.candidates.every((c) => c.direct)).toBe(true);
+    expect(Math.abs(out.best!.perigee - 798e3)).toBeLessThanOrEqual(60e3);
+    expect(Math.abs(out.best!.apogee - 798e3)).toBeLessThanOrEqual(60e3);
+    // the vehicle's published path and one burn, for a vehicle outside the two-burn table: nothing else is flown once it ends on the target
+    expect(out.candidates.every((c) => c.direct && c.published)).toBe(true);
     let handover: { t: number; q: number } | undefined, turned = 0;
     const flown = toInsertion(out.config!, ({ state }) => {
       if (!handover && state.ascentPhase === 'closedLoop') handover = { t: state.t, q: state.q };
@@ -282,6 +321,40 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(flown.state.elements.periapsisAlt).toBeCloseTo(out.best!.perigee, 6);
     // the caller's own mission is not touched
     expect(cfg.guidance.design).toBeUndefined();
+  }, 120_000);
+
+  it('leaves the atmosphere on the vehicle\'s published path, whatever the payload', () => {
+    const height = (cfg: MissionConfig, t: number): number => {
+      const sim = new Simulation(cfg, { headless: true, equations: false });
+      while (sim.state.t < t && !sim.done) sim.step(Math.min(sim.suggestedDt(), Math.max(1e-6, t - sim.state.t)));
+      return sim.state.altitude;
+    };
+    const { t, altitude } = BOOST_PATH.h2a202;
+    const [light, heavy] = [1500, 3500].map((payload) => designAscent(mission('h2a202', 'tanegashima', sso, payload)));
+    for (const out of [light, heavy]) expect(Math.abs(height(out.config!, t) - altitude)).toBeLessThan(400);
+    expect(light.best!.kickAngle).not.toBe(heavy.best!.kickAngle);
+  }, 120_000);
+
+  it('takes PSLV into a high ellipse in one burn that ends past the perigee, on its lower path', () => {
+    // PSLV-C39: 1 425 kg to 284 × 20 650 km; PS4 cut off at 455 km
+    const out = designAscent(mission('pslvxl', 'sriharikota', { perigee: 284e3, apogee: 20650e3, inclination: 19.2 }, 1425));
+    expect(out.best).toMatchObject({ direct: true, published: true, reason: 'ok' });
+    expect(out.best!.cutoffAnomalyDeg).toBeGreaterThan(0);
+    expect(Math.abs(out.best!.apogee / 20650e3 - 1)).toBeLessThan(0.02);
+    expect(Math.abs(out.best!.perigee - 284e3)).toBeLessThan(60e3);
+    const flown = toInsertion(out.config!);
+    expect(flown.state.altitude).toBeGreaterThan(out.best!.perigee);
+    expect(dot(flown.state.r, flown.state.v)).toBeGreaterThan(0);
+    // the shortest coast that reaches it: none after it is tried
+    expect(Math.max(...out.candidates.map((c) => c.coastS!))).toBe(out.best!.coastS);
+  }, 120_000);
+
+  it('ends Vega-C\'s third stage at the highest of its published heights a payload reaches', () => {
+    const at = (payload: number, altitude: number) => designAscent(mission('vegac', 'kourou', { perigee: altitude, apogee: altitude, inclination: 98 }, payload));
+    const light = at(1240, 666e3), heavy = at(1900, 576e3);
+    expect(light.best).toMatchObject({ direct: false, published: true, onTarget: true, lowAltitude: 276e3 });
+    expect(heavy.best).toMatchObject({ direct: false, published: true, onTarget: true, lowAltitude: 231e3 });
+    expect(light.config!.guidance.parkingAltitude).toBe(276e3);
   }, 120_000);
 
   it('gives a six-DOF flight the pitch-over that takes it along the path the point mass found', () => {

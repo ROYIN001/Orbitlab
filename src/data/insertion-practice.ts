@@ -76,11 +76,11 @@ export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; 
 };
 
 /**
- * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+321 s at the published thrust
+ * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+315 to 321 s at the published thrust
  * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time.
  */
 export const CORE_LEFT: Readonly<Record<string, { share: number; source: string }>> = {
-  h3: { share: 0.068, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)' },
+  h3: { share: 0.051, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)' },
 };
 
 /** Where the third stage of a two-burn flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. Others go to the plan's own low orbit. */

@@ -16,7 +16,7 @@ const peg = { law: 'peg', cycleS: 4 } as const;
 /** A designed mission's configuration, as `designAscent` returns it. */
 const designed = (direct: boolean): MissionConfig => ({
   vehicleId: 'h2a202', satelliteId: 'earthObs', siteId: 'tanegashima', orbit: { ...orbitById('sso') }, launchTime: new Date('2026-09-22T18:00:00Z'),
-  guidance: { ...guidanceForVehicle(vehicleById('h2a202')), kickAngle: 1.65, kickDuration: 12, maxTurnRate: 1, parkingAltitude: 600e3, design: { handoverQ: 500, ...(direct ? { direct } : {}), azimuthDeg: 110 } },
+  guidance: { ...guidanceForVehicle(vehicleById('h2a202')), kickAngle: 1.65, kickDuration: 12, maxTurnRate: 1, parkingAltitude: direct ? 600e3 : 0, design: { handoverQ: 500, ...(direct ? { direct } : {}), azimuthDeg: 110 } },
   guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 3500,
   dynamics: { model: 'sixDof', wind: 'shear', seed: 7, explicitGuidance: peg },
 });
@@ -32,16 +32,18 @@ describe('S20-LV: which missions fly an ascent designed for them', () => {
       'a kick set by hand': { guidanceOverrides: { kickAngle: 3 } }, 'an explicit law set by hand': { dynamics: { model: 'pointMass', wind: 'calm', seed: 1, explicitGuidance: { law: 'igm' } } },
       'a crew': { vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'crew' }, 'a flight to the station': { rendezvous: { profile: 'fast' } as unknown as ConfigInput['rendezvous'] },
       'a flight that comes back down': { orbit: { ...orbitById('sso'), suborbital: true } },
-      'Falcon 9 to a transfer, farther from the real flight than its own guidance (S20-LV §9)': { vehicleId: 'falcon9', siteId: 'cape', orbit: { ...orbitById('gto') } },
     })) expect(designable(mission(more)), why).toBe(false);
     expect(designable(mission({ vehicleId: 'falcon9', siteId: 'cape' }))).toBe(true);
-    expect(designable(mission({ orbit: { ...orbitById('gto') } }))).toBe(true);
+    for (const [vehicleId, siteId] of [['h2a202', 'tanegashima'], ['falcon9', 'cape']]) expect(designable(mission({ vehicleId, siteId, orbit: { ...orbitById('gto') } }))).toBe(true);
   });
 
   it('keeps a design as figures a mission may carry, and takes back what it brought', () => {
     const low = designSettings(designed(false)), straight = designSettings(designed(true));
     expect(low).toEqual({ guidance: { kickAngle: 1.65, kickDuration: 12, maxTurnRate: 1, design: { handoverQ: 500, azimuthDeg: 110 } }, explicitGuidance: peg });
     expect(straight.guidance.parkingAltitude).toBe(600e3);
+    // a low insertion at a height of its own is part of the design too (Vega-C)
+    const cfg = designed(false);
+    expect(designSettings({ ...cfg, guidance: { ...cfg.guidance, parkingAltitude: 276e3 } }).guidance.parkingAltitude).toBe(276e3);
     const s = mission({ guidanceOverrides: straight.guidance, dynamics: { model: 'sixDof', wind: 'shear', seed: 7, explicitGuidance: straight.explicitGuidance } });
     expect(validateConfigInput(s)).toEqual([]);
     expect(designable(s)).toBe(false);
