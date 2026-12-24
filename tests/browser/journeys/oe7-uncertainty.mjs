@@ -23,15 +23,15 @@ const metres = s => parseFloat(s) * (s.endsWith(' km') ? 1000 : 1);
 export default async function uncertainty(t) {
   for (const [lang, width, title, words] of [
     ['th', 1366, 'ความไม่แน่นอนของตำแหน่ง', {
-      soon: 'ยังไม่เปิดใช้', changed: 'เปลี่ยนค่าแล้ว กดคำนวณเพื่อดูผลใหม่', stopped: 'หยุดแล้ว เลือกคำนวณเพื่อเริ่มใหม่',
+      soon: ['ใน "หาวงโคจรจากข้อมูลสังเกต" ก่อน', 'ของหน้า Sky ก่อน'], changed: 'เปลี่ยนค่าแล้ว กดคำนวณเพื่อดูผลใหม่', stopped: 'หยุดแล้ว เลือกคำนวณเพื่อเริ่มใหม่',
       bad: 'ใส่ตัวเลขที่มากกว่าศูนย์ให้ครบทุกช่อง',
     }],
     ['en', 1024, 'Position uncertainty', {
-      soon: 'Not available yet', changed: 'Settings changed. Run again to see the new results.', stopped: 'Stopped. Run again to restart.',
+      soon: ['in "Orbit from observations" first', 'in Sky first'], changed: 'Settings changed. Run again to see the new results.', stopped: 'Stopped. Run again to restart.',
       bad: 'Enter a number above zero in every field.', few: 'Only 2 sets could be used. At least 3 usable earlier sets are needed.',
     }],
     ['ru', 320, 'Неопределённость положения', {
-      soon: 'Пока недоступно', changed: 'Параметры изменены. Запустите расчёт ещё раз.', stopped: 'Расчёт остановлен. Можно запустить заново.',
+      soon: ['в «Орбита по наблюдениям»', 'сближении (CDM)» в Sky'], changed: 'Параметры изменены. Запустите расчёт ещё раз.', stopped: 'Расчёт остановлен. Можно запустить заново.',
       bad: 'Введите число больше нуля в каждое поле.',
     }],
   ]) {
@@ -91,7 +91,7 @@ export default async function uncertainty(t) {
       // Typed figures: the first run starts by itself from the app's estimate for a fresh set of this class of orbit.
       await chart.waitFor({ timeout: 120_000 });
       check(await find('select.origin').evaluate(s => s.selectedIndex === 0 && s.options[1].disabled), 'one set was offered as a history');
-      check(await find('select.origin').evaluate((s, soon) => [2, 3].every(i => s.options[i].disabled && s.options[i].text.endsWith(' · ' + soon)), words.soon),
+      check(await find('select.origin').evaluate((s, soon) => [2, 3].every(i => s.options[i].disabled && s.options[i].text.endsWith(soon[3 - i])), words.soon),
         'the two sources that cannot be chosen are not named so');
       const typed = await find('.grid input').evaluateAll(inputs => inputs.map(input => input.valueAsNumber));
       check(typed.length === 4 && typed.every(x => x > 0) && typed[3] === 1500, 'missing default figures ' + typed);

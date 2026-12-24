@@ -32,6 +32,8 @@ export const text = {
     moved: 'ห่างจากชุดค่าวงโคจรที่เวลาเดียวกัน', counts: 'ข้อมูลที่ใช้', steps: 'รอบการปรับ', runs: 'การคำนวณวงโคจร',
     parse: 'อ่านตารางไม่ได้ที่บรรทัด {line}',
     reasons: { site: 'บรรทัด site ต้องมีชื่อ ละติจูด ลองจิจูด และความสูง', 'site-twice': 'ชื่อสถานีซ้ำ', time: 'เวลาไม่ถูกต้อง', year: 'ปีต้องเป็นคริสต์ศักราช (พ.ศ. ลบ 543)', alone: 'เวลาห่างจากแถวอื่นมากผิดปกติ ตรวจวันที่', number: 'มีค่าที่ไม่ใช่ตัวเลข', values: 'จำนวนค่าไม่ครบหรือความคลาดเคลื่อนไม่เกิน 0', 'unknown-site': 'ยังไม่ได้บอกสถานีนี้ในบรรทัด site', kind: 'ไม่รู้จักชนิดการวัด' , empty: 'ยังไม่มีข้อมูลสังเกตในตาราง', sgp4: 'SGP4 คำนวณชุดค่าวงโคจรนี้ ณ เวลาของข้อมูลไม่ได้' } satisfies Record<Reason, string>,
+    fitDrag: 'หาแรงต้านจากข้อมูลด้วย', fitDragNote: 'หาค่า C_D·A/m เพิ่มอีกหนึ่งค่า เหมาะกับวงโคจรต่ำและข้อมูลที่ยาวหลายรอบ ค่าที่ได้รวมความคลาดเคลื่อนของความหนาแน่นอากาศในแบบจำลองไว้ด้วย',
+    drag: 'แรงต้านที่ได้ C_D·A/m (1σ)', dragUntold: 'ข้อมูลชุดนี้บอกแรงต้านไม่ได้ (ค่าที่ได้ไม่เกินสองเท่าของความไม่แน่นอน) ให้ปิดการหาแรงต้านแล้วคำนวณใหม่ หรือใช้ข้อมูลที่ยาวขึ้น', handed: 'นำผลนี้ไปเริ่มคำนวณใน "ความไม่แน่นอนของตำแหน่ง" ได้',
     note: 'คำตอบคิดจากแบบจำลองแรงที่เลือก ความไม่แน่นอนเป็นค่าตามสูตร (formal) จากความคลาดเคลื่อนที่ให้มา ไม่รวมความผิดพลาดของแบบจำลองแรงหรือของสถานี',
   },
   en: {
@@ -63,6 +65,8 @@ export const text = {
     moved: 'Offset from the element set at the same instant', counts: 'Data used', steps: 'Steps', runs: 'Flights',
     parse: 'The table cannot be read at line {line}',
     reasons: { site: 'A site line needs a name, latitude, longitude and height', 'site-twice': 'Site named twice', time: 'Invalid time', year: 'The year must be of the common era (Buddhist year less 543)', alone: 'Far in time from every other row: check the date', number: 'Not a number', values: 'Missing values, or a 1σ not above 0', 'unknown-site': 'Site not given in a site line', kind: 'Unknown kind' , empty: 'The table has no observations yet', sgp4: 'SGP4 cannot use this element set at the time of the data' } satisfies Record<Reason, string>,
+    fitDrag: 'Fit the drag as well', fitDragNote: 'Looks for one more number, C_D·A/m. It suits low orbits and data over several revolutions. The value found also takes in the error of the modelled air density.',
+    drag: 'Drag found, C_D·A/m (1σ)', dragUntold: 'These data do not tell the drag (the value is no more than twice its uncertainty). Run again without fitting it, or use data over a longer time.', handed: '"Position uncertainty" can start from this result.',
     note: 'The answer depends on the chosen force model. The uncertainty is formal, from the given 1σ; errors of the force model or of the sites are not in it.',
   },
   ru: {
@@ -94,6 +98,8 @@ export const text = {
     moved: 'Отличие от набора элементов на тот же момент', counts: 'Использовано', steps: 'Шагов', runs: 'Полётов',
     parse: 'Таблица не читается в строке {line}',
     reasons: { site: 'Строка site: имя, широта, долгота, высота', 'site-twice': 'Станция названа дважды', time: 'Неверное время', year: 'Год должен быть нашей эры (буддийский минус 543)', alone: 'Время далеко от остальных строк: проверьте дату', number: 'Не число', values: 'Не хватает значений или 1σ не больше 0', 'unknown-site': 'Станция не задана строкой site', kind: 'Неизвестный вид' , empty: 'В таблице пока нет наблюдений', sgp4: 'SGP4 не может использовать этот набор на время данных' } satisfies Record<Reason, string>,
+    fitDrag: 'Определять и сопротивление', fitDragNote: 'Ищется ещё одно число, C_D·A/m. Подходит для низких орбит и данных за несколько витков. Найденное значение включает и ошибку плотности атмосферы в модели.',
+    drag: 'Найденное сопротивление, C_D·A/m (1σ)', dragUntold: 'По этим данным сопротивление не определяется (значение не больше двух своих неопределённостей). Повторите расчёт без него или возьмите данные за более долгий срок.', handed: 'С этого результата можно начать расчёт «Неопределённость положения».',
     note: 'Ответ зависит от выбранной модели сил. Неопределённость формальная, по заданным 1σ; ошибки модели сил и станций в неё не входят.',
   },
 };

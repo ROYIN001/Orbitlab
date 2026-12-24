@@ -4,7 +4,8 @@ import { text as numerical } from '../oe1/text';
 import { text as sky } from '../oe2/text';
 import { text } from './text';
 import { determineTitle } from './title';
-import { exact, misfit, onePass, shownTone, titleOf } from './verdict';
+import { dragUntold, exact, misfit, onePass, shownTone, titleOf, unknowns } from './verdict';
+import { answers, idOf, usable } from './answer';
 import { KIND_COLORS, distance, scatter, speedOf } from './plot';
 import { REFUSED_ENDS, type Reason } from '../../../orbit/oe-determine-data';
 import styles from './panel.css?inline';
@@ -84,7 +85,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   area.setAttribute('aria-label', w.fromTable);
   area.placeholder = 'site Bangkok 13.736 100.523 10\n2026-12-18T01:02:00Z Bangkok azel 123.4 25.6 0.006 0.006';
   // an object without a catalogue number yet goes by its designator or its name
-  const { satnum, intldesg, name: called } = first.elements, id = satnum || intldesg || called || '';
+  const id = idOf(first.elements);
   const left = kept.get(id) ?? { text: '', apparent: false, before: [], written: '' };
   kept.set(id, left);
   const apparent = check(w.apparent, 'apparent', left.apparent);
@@ -126,6 +127,13 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   controls.append(gravity.label);
   const toggle = (key: 'sun' | 'moon' | 'light' | 'drag') => { const c = check(n[key], key, true); controls.append(c.label); return c.input; };
   const sun = toggle('sun'), moon = toggle('moon'), radiation = toggle('light'), drag = toggle('drag');
+  const fitDrag = check(w.fitDrag, 'fit-drag', false), dragNote = el('p', 'hint', w.fitDragNote);
+  // Without drag in the flight there is none to look for.
+  const offer = () => { fitDrag.input.disabled = !drag.checked; dragNote.hidden = !(drag.checked && fitDrag.input.checked); };
+  drag.addEventListener('input', offer);
+  fitDrag.input.addEventListener('input', offer);
+  offer();
+  controls.append(fitDrag.label, dragNote);
   const assumptions = el('details');
   const ratio = select(n.ratio, [...RATIOS], 1, 'ratio');
   assumptions.append(el('summary', '', n.body), ratio.label);
@@ -146,11 +154,13 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     <p class="long one-pass" hidden>${w.onePass}</p>
     <p class="long misfit" hidden>${w.misfit}</p>
     <p class="long odd" hidden></p>
-    <p class="long exact" hidden>${w.exact}</p>
+    <p class="long exact" hidden></p>
+    <p class="long untold" hidden>${w.dragUntold}</p>
     <div class="info"></div>
     <h3>${w.sigmaTitle}</h3>
     <div class="cards">${w.axes.map((axis, i) => `<div style="--c:${['#87e8cb', '#ffbd79', '#9fb7ff'][i]}"><span>${axis}</span><b></b></div>`).join('')}</div>
-    <dl><dt>${w.velocity}</dt><dd class="speeds"></dd><dt>${w.moved}</dt><dd class="moved"></dd></dl>
+    <dl><dt>${w.velocity}</dt><dd class="speeds"></dd><dt>${w.moved}</dt><dd class="moved"></dd><dt class="of-drag">${w.drag}</dt><dd class="of-drag drag-found"></dd></dl>
+    <p class="hint handed" hidden>${w.handed}</p>
     <h3>${w.residuals}</h3>
     <div class="legend"></div>
     <div class="chart"></div>
@@ -222,7 +232,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     } catch { if (!signal.aborted && !closed.aborted) clear(w.failed + ' ' + w.again); }
   }
 
-  async function run(scroll: boolean) {
+  async function run(scroll: boolean, opening = false) {
     clear(n.busy);
     const { elements, name, age, teme } = reading;
     source.textContent = [name, '#' + elements.satnum, reading.source, t('sky.f.age') + ' ' + age].join(' · ');
@@ -231,7 +241,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       : { kind: 'set', hours: SPANS[span.input.selectedIndex], every: EVERY[every.input.selectedIndex], sigma: sigma.valueAsNumber };
     if (chosen.kind === 'set' && !(Number.isFinite(chosen.sigma) && chosen.sigma > 0)) return clear(w.reasons.values);
     if (chosen.kind === 'table' && !chosen.text.trim()) return clear(w.reasons.empty);
-    const input: DetermineRequest = { kind: 'determine', ...forces(), source: chosen };
+    const input: DetermineRequest = { kind: 'determine', ...forces(), fitDrag: drag.checked && fitDrag.input.checked, carry: true, source: chosen };
     active = new AbortController();
     const { signal } = active;
     go.textContent = n.stop;
@@ -249,15 +259,23 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
         const reason = w.reasons[d.reason as Reason];
         return clear(d.line ? w.parse.replace('{line}', String(d.line)) + ': ' + reason : reason);
       }
+      // The run made on opening the window does not take the place of an answer the person asked for.
+      const answer = usable(d);
+      // A run without a usable answer leaves the last usable one: OE-7 names it by its instant.
+      if (answer && (!opening || !answers.has(id))) answers.set(id, answer);
       // The rules are verdict.ts's: one pass or a misfit makes a usable answer's tone weak.
       const heading = titleOf(d), odd = misfit(d) && d.odd !== undefined ? d.residuals[d.odd] : undefined;
       // An end without an answer has no figures to show.
-      if ((REFUSED_ENDS as readonly string[]).includes(d.why)) return clear(w[heading]);
+      if ((REFUSED_ENDS as readonly string[]).includes(d.why)) return clear(w[heading].replace('6', input.fitDrag ? '7' : '6'));
       clear('');
       const box = output.querySelector<HTMLElement>('.verdict')!;
       box.className = 'verdict ' + shownTone(d);
       box.textContent = w[heading];
-      for (const [q, on] of [['.one-pass', onePass(d)], ['.misfit', misfit(d)], ['.odd', !!odd], ['.exact', exact(d)]] as const) output.querySelector<HTMLElement>(q)!.hidden = !on;
+      for (const [q, on] of [['.one-pass', onePass(d)], ['.misfit', misfit(d)], ['.odd', !!odd], ['.exact', exact(d)], ['.untold', dragUntold(d)], ['.handed', !!answer && answers.get(id) === answer]] as const) output.querySelector<HTMLElement>(q)!.hidden = !on;
+      output.querySelector('.exact')!.textContent = w.exact.replace('6', String(unknowns(d)));
+      const found = d.carry?.drag;
+      output.querySelectorAll<HTMLElement>('.of-drag').forEach(e => { e.hidden = !found; });
+      if (found) output.querySelector('.drag-found')!.textContent = `${found.b.toPrecision(3)} ± ${found.sigma.toPrecision(2)} m²/kg`;
       if (odd) output.querySelector('.odd')!.textContent = w.odd.replace('{row}', () => [odd.utc, odd.site, odd.kind].filter(Boolean).join(' '));
       output.querySelector('.elapsed')!.textContent = ((performance.now() - began) / 1000).toFixed(1) + ' s';
       output.querySelector('.info')!.textContent = name + ' · ' + d.epoch.replace('T', ' ').slice(0, 19) + ' UTC · ' + w.at;
@@ -281,7 +299,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       output.querySelector('.steps')!.textContent = String(d.steps);
       output.querySelector('.runs')!.textContent = String(d.flights);
       output.querySelector('.provenance')!.textContent = (tabular() ? w.fromTable : w.fromSet) + ' · DOP853 · ' + gravity.input.value
-        + (input.radiation || input.drag ? ' · ' + n.assume + ' A/m = ' + ratio.input.value + ' m²/kg' : '');
+        + (input.radiation || (input.drag && !input.fitDrag) ? ' · ' + n.assume + ' A/m = ' + ratio.input.value + ' m²/kg' : '');
       output.hidden = false;
       result = d;
       redraw();
@@ -302,5 +320,5 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   const refresh = button('watch-btn', shared.refresh, () => { reading = capture(); void run(false); });
   layout.append(form, output);
   root.replaceChildren(el('style', '', styles), title, el('p', 'lead', w.lead), source, refresh, layout);
-  void run(false);
+  void run(false, true);
 }
