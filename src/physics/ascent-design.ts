@@ -158,7 +158,7 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   const owed = target && orbit ? owedTo(el, target) : 0;
   const base = { perigee: el.periapsisAlt, apogee: el.apoapsisAlt, maxQ: sim.state.maxQ.value, reserve: last.propellant / last.spec.propellantMass, mass: mass * Math.exp(-owed / (G0 * isp)) };
   const near = (target === undefined && !cfg.guidance.design?.parking)
-    || nearInsertion(el, { periapsisAlt: sim.plan.insertionAltitude, apoapsisAlt: sim.plan.insertionApoapsis }, cfg.dynamics?.model === 'sixDof');
+    || nearInsertion(el, { periapsisAlt: sim.plan.insertionAltitude, apoapsisAlt: sim.plan.insertionApoapsis }, cfg.dynamics?.model === 'sixDof' && cfg.guidance.design?.throttle === undefined);
   const reason = sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit' : cfg.guidance.design?.direct && !near ? 'offTarget' : 'ok';
   return { result: { ...base, reason }, near };
 }
@@ -269,21 +269,24 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const ways = !straight ? [false] : twice && !once ? [false, true] : [true, false];
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
-  let best: DesignCandidate | null = null;
-  for (const direct of ways) {
-    if (best && (!reachable || best.onTarget) && enough(best)) break;
+  const bestOf = (direct: boolean): DesignCandidate | null => {
     if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
     else for (const coastS of direct ? coasts : [undefined]) search(direct, coastS !== undefined ? { coastS } : {});
-    const found = choose(direct);
+    return choose(direct);
+  };
+  let best: DesignCandidate | null = null;
+  const left = [...ways];
+  while (left.length && !(best && (!reachable || best.onTarget) && enough(best))) {
+    const found = bestOf(left.shift()!);
     if (!best || found?.onTarget) best = found;
   }
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.
-  if (best && flown.model === 'sixDof') {
-    const { kickAngle } = best, choice = choiceOf(best);
+  const asRigid = (found: DesignCandidate): DesignCandidate | null => {
+    const { kickAngle } = found, choice = choiceOf(found);
     const rigid: MissionConfig = { ...cfg, failure: nominal.failure };
-    const aim = onPath(steered(nominal, nominal.dynamics!, best));
-    const heightWith = (f: number): number | undefined => aim ? onPath(steered(rigid, flown, { ...best!, kickAngle: kickAngle * f }), aim.t)?.altitude : undefined;
+    const aim = onPath(steered(nominal, nominal.dynamics!, found));
+    const heightWith = (f: number): number | undefined => aim ? onPath(steered(rigid, flown, { ...found, kickAngle: kickAngle * f }), aim.t)?.altitude : undefined;
     const factors = [1, 1.25, 0.8], first = heightWith(1);
     if (aim && first !== undefined && Math.abs(first - aim.altitude) > PATH_TOLERANCE * aim.altitude) {
       // too high asks for a wider pitch-over
@@ -292,10 +295,18 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
         factors.unshift(Math.min(1.5, Math.max(0.65, 1 + (other - 1) * (aim.altitude - first) / (second - first))));
       }
     }
-    best = null;
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
-      if (c.reason === 'ok') { best = c; break; }
+      if (c.reason === 'ok') return c;
+    }
+    return null;
+  };
+  if (best && flown.model === 'sixDof') {
+    best = asRigid(best);
+    // where it does not hold on that path, the way not looked at yet
+    while (!best && left.length) {
+      const found = bestOf(left.shift()!);
+      best = found && asRigid(found);
     }
   }
   return best ? { config: steered(cfg, { ...flown, ...(navigation ? { navigation } : {}), ...(controlFaults ? { controlFaults } : {}), ...(dispersion ? { dispersion } : {}) }, best), best, candidates }

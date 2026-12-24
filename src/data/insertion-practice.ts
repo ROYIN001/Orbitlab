@@ -18,11 +18,11 @@ export const TWO_BURN_INSERTION: Readonly<Record<string, string>> = {
  * reserve is left (`ONE_BURN_RESERVE`); a heavier payload takes the two burns above. Webcast and press-kit times, burn by
  * burn: one of 461 to 470 s for SAOCOM 1A and 1B (3.1 t, 620 km) and PACE (1.7 t, 677 km), of 378 s for PAZ (514 km), of 398 s
  * for Formosat-5 (0.5 t, 720 km); two for the RADARSAT Constellation (4.3 t, 600 km) and Iridium NEXT (9.6 t, 625 km), but also for
- * COSMO-SkyMed CSG-2 (2.2 t, 620 km), which no rule of payload and height explains.
+ * COSMO-SkyMed CSG-2 (2.2 t, 620 km), which no rule of payload and height explains. Not in it: Falcon Heavy, no flight of which
+ * went to such an orbit.
  */
 export const ONE_BURN_FIRST: Readonly<Record<string, string>> = {
   falcon9: 'SpaceX press kits of SAOCOM 1B, PAZ and RADARSAT Constellation; NASA, PACE key milestones (Feb. 2024); Spaceflight101, Formosat-5 (Aug. 2017): direct delivery whenever possible',
-  falconheavy: 'the upper stage is Falcon 9’s',
 };
 /** What a single burn must leave in the last stage, a share of its load: its own way back down and a flight performance reserve. */
 export const ONE_BURN_RESERVE = 0.01;
