@@ -289,19 +289,17 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(held.last / full.last).toBeCloseTo(0.8, 3);
   }, 60_000);
 
-  it('measures the load by the gentlest flight of each way that meets its insertion, whatever the order', () => {
-    // H-IIA passes its placard on every way here. A low flight that ends at 137 × 644 km is gentler still, and sets nothing.
-    for (const [height, payload] of [[300e3, 9700], [250e3, 10000]]) {
-      const out = designAscent(mission('h2a202', 'tanegashima', { perigee: height, apogee: height, inclination: 30.4 }, payload));
-      expect(out.best, `${height}`).toMatchObject({ reason: 'ok', onTarget: true });
-      for (const direct of [true, false]) {
-        const orbited = out.candidates.filter((c) => c.direct === direct && (c.reason === 'ok' || c.reason === 'maxQ'));
-        const kept = orbited.filter((c) => c.reason === 'ok').map((c) => c.maxQ), over = orbited.filter((c) => c.reason === 'maxQ').map((c) => c.maxQ);
-        if (kept.length && over.length) expect(Math.max(...kept)).toBeLessThan(Math.min(...over));
-        // none kept is past the measure of a gentler one that met its insertion: 2 % at most
-        const met = orbited.filter((c) => c.cycleS === undefined && (direct || Math.abs(c.perigee - 200e3) < 60e3 && c.apogee < height + 60e3)).map((c) => c.maxQ);
-        if (kept.length) expect(Math.max(...kept)).toBeLessThanOrEqual(Math.max(vehicleById('h2a202').maxQ, Math.min(...met)) * 1.02);
-      }
+  // H-IIA passes its placard on every way here. A low flight that ends at 137 × 644 km is gentler still, and sets nothing.
+  it.each([[300e3, 9700], [250e3, 10000]])('measures the load by the gentlest flight of each way that meets its insertion, whatever the order: %d m, %d kg', (height, payload) => {
+    const out = designAscent(mission('h2a202', 'tanegashima', { perigee: height, apogee: height, inclination: 30.4 }, payload));
+    expect(out.best, `${height}`).toMatchObject({ reason: 'ok', onTarget: true });
+    for (const direct of [true, false]) {
+      const orbited = out.candidates.filter((c) => c.direct === direct && (c.reason === 'ok' || c.reason === 'maxQ'));
+      const kept = orbited.filter((c) => c.reason === 'ok').map((c) => c.maxQ), over = orbited.filter((c) => c.reason === 'maxQ').map((c) => c.maxQ);
+      if (kept.length && over.length) expect(Math.max(...kept)).toBeLessThan(Math.min(...over));
+      // none kept is past the measure of a gentler one that met its insertion: 2 % at most
+      const met = orbited.filter((c) => c.cycleS === undefined && (direct || Math.abs(c.perigee - 200e3) < 60e3 && c.apogee < height + 60e3)).map((c) => c.maxQ);
+      if (kept.length) expect(Math.max(...kept)).toBeLessThanOrEqual(Math.max(vehicleById('h2a202').maxQ, Math.min(...met)) * 1.02);
     }
   }, 240_000);
 

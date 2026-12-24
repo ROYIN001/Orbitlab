@@ -65,7 +65,8 @@ const PASSES = [
  */
 const OFF_WINDOW = '2026-09-19T11:55';
 const ROCKET = 'soyuz21b';
-const REVIEW = { orbit: 'iss', site: 'baikonur', payloadKg: 7150 };
+/** The review's payload: the Soyuz-2.1b of the published stage masses (S20-LV) brings up to 7,050 kg to the station's orbit; at 7,150 it runs dry. */
+const REVIEW = { orbit: 'iss', site: 'baikonur', payloadKg: 6800 };
 /**
  * The learner's last route (src/ui/app-mode.ts MODE_STORAGE_KEY, SECTION_STORAGE_KEY): every page load
  * saves the route it opens on, so the imported learner's first load rewrites them. No other stored value
