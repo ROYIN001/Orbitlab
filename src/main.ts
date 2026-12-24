@@ -41,7 +41,6 @@ import { parseDesignRef, refFlies, type DesignRef } from './design/design-ref';
 import { designRefSignature, designRefText } from './ui/design-ref-text';
 import type { ResultCause } from './ui/result-content';
 import { orbitClassOf, ratedPayload } from './config/verdict-core';
-import { launchWindows } from './physics/mission';
 import { siteById } from './data/sites';
 import { SetupPanel } from './ui/panel';
 import { HelpGuide } from './ui/help';
@@ -50,6 +49,7 @@ import { MissionResult } from './ui/mission-result';
 import { FlownPanel } from './ui/flown-view';
 import { RigidControls } from './ui/rigid-controls';
 import { LoopInspector } from './ui/loop-inspector';
+import { windowsFrom } from './config/launch-windows';
 import { MonteCarloWindow } from './ui/monte-carlo';
 import { Hud } from './ui/hud';
 import { TelemetryPanel } from './ui/telemetry';
@@ -1792,7 +1792,7 @@ class App {
         ratedPayload: ratedPayload(sim.vehicleSpec, orbitClassOf(cfg.orbit)).cap || null, launchTime: cfg.launchTime,
         nearestWindow: () => {
           const from = new Date(cfg.launchTime.getTime() - 12 * 3600e3);
-          const windows = launchWindows(cfg.orbit, siteById(cfg.siteId), from, 3, undefined, cfg.guidance.design?.nodeShiftDeg);
+          const windows = windowsFrom(cfg.orbit, siteById(cfg.siteId), from, 3, cfg.guidance.design?.nodeShiftDeg);
           let best: Date | null = null;
           for (const w of windows) if (!best || Math.abs(w.time.getTime() - cfg.launchTime.getTime()) < Math.abs(best.getTime() - cfg.launchTime.getTime())) best = w.time;
           return best;

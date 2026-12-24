@@ -10,7 +10,7 @@
  * 2. Build: the Satellite Engineer's design saved, opened and sent to Orbit
  *    (the hand-off names the saved revision, unedited, with full tanks); a
  *    Soyuz-2.1b remix saved in Explore, checked by the Engineer review (ISS,
- *    Baikonur, 7 150 kg) and flown with "Fly it": the Launch section's
+ *    Baikonur, 6 800 kg) and flown with "Fly it": the Launch section's
  *    mission is the saved design, its reference and the reviewed mass.
  * 3. Launch Engineer: the crewed spacecraft (its own engine) launched off
  *    the window, as a student's edit. Paused in the ascent, the setup shown
@@ -65,7 +65,8 @@ const PASSES = [
  */
 const OFF_WINDOW = '2026-09-19T11:55';
 const ROCKET = 'soyuz21b';
-const REVIEW = { orbit: 'iss', site: 'baikonur', payloadKg: 7150 };
+/** The review's payload: on the published stage masses (S20-LV) this Soyuz-2.1b still brings 7,050 kg to the station's orbit; at 7,150 kg it runs dry. */
+const REVIEW = { orbit: 'iss', site: 'baikonur', payloadKg: 6800 };
 /**
  * The learner's last route (src/ui/app-mode.ts MODE_STORAGE_KEY, SECTION_STORAGE_KEY): every page load
  * saves the route it opens on, so the imported learner's first load rewrites them. No other stored value

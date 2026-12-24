@@ -3878,7 +3878,7 @@ verdict, and always flies the insertion probe for a vehicle of one's own.
 - **The catalogue:** on 36 rows (every vehicle's LEO row at half its rating, the 12 rows the panel's
   verdict test names, and 3 added in review) the verdict and the probe are identical to the Launch
   panel's, and the rows reach nine of its causes: ready, margin, corridor, burnBudget, noRestart,
-  noInsertion, overCapacity, noRating and inclination. Two causes cannot be reached from the
+  noInsertion, overCapacity, noRating and inclination. Three causes cannot be reached from the
   catalogue. **Met.** In Chromium, "Fly it" from the review gives Launch's verdict text for
   Falcon 9 to the station orbit (11.4 t), Proton-M to GTO (6 t, "2,830 m/s short") and Electron to
   SSO (200 kg); Falcon 9 at 21 t, Soyuz-2.1a at 7 t to the station orbit and Long March 2D at

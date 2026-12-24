@@ -13,7 +13,8 @@ import {
 import { wrapPi } from '../physics/orbital';
 import type { InsertionProbe } from '../physics/autotune';
 import { SHIP_RETURN_VERIFIED_PAYLOAD } from '../physics/sim/ship-descent';
-import { DEG, RAD } from '../physics/constants';
+import { DEG, RAD, R_EARTH } from '../physics/constants';
+import { sunSyncByDrift } from '../astro/tools/drift';
 
 /** A serializable clause, localized only after computation reaches the UI. */
 export interface VerdictMessage {
@@ -34,7 +35,7 @@ export type OrbitClass = 'leo' | 'sso' | 'gto';
  * the Explore level can offer the change that answers it (a lighter payload,
  * another site, the next window) without parsing the sentence.
  */
-export type VerdictCause = 'noRating' | 'overCapacity' | 'corridor' | 'beyondCapability' | 'noRestart' | 'burnBudget'
+export type VerdictCause = 'noRating' | 'noSunSync' | 'overCapacity' | 'corridor' | 'beyondCapability' | 'noRestart' | 'burnBudget'
   | 'noInsertion' | 'inclination' | 'siteChanged' | 'margin' | 'ready';
 
 export interface VerdictAssessment {
@@ -62,6 +63,27 @@ export function ratedPayload(spec: VehicleSpec, cls: OrbitClass): { cap: number;
   if (cls === 'gto') return { cap: spec.payloadGTO, cls: 'gto' };
   if (cls === 'sso') return spec.payloadSSO ? { cap: spec.payloadSSO, cls: 'sso' } : { cap: spec.payloadLEO, cls: 'leo' };
   return { cap: spec.payloadLEO, cls: 'leo' };
+}
+
+/**
+ * The height of the highest circular Sun-synchronous orbit, m (about 5,980 km), by the same rates as the target's
+ * inclination (`resolveInclination`): above it even an orbit at 180° turns more slowly than the Sun's mean motion.
+ */
+export function sunSyncCeiling(): number {
+  let lo = R_EARTH + 1000e3, hi = R_EARTH + 20000e3;
+  while (hi - lo > 100) {
+    const a = (lo + hi) / 2;
+    if (sunSyncByDrift(a) === null) hi = a;
+    else lo = a;
+  }
+  return lo - R_EARTH;
+}
+
+/** A Sun-synchronous target too high for one to exist; `resolveInclination` then gives 180°, the nearest there is. */
+function beyondSunSync(orbit: OrbitSpec): boolean {
+  if (orbit.inclination !== 'sso') return false;
+  const a = R_EARTH + (orbit.perigee + orbit.apogee) / 2, e = Math.abs(orbit.apogee - orbit.perigee) / (2 * a);
+  return Number.isFinite(e) && sunSyncByDrift(a, e) === null;
 }
 
 /**
@@ -173,7 +195,8 @@ export interface VerdictInput {
 /**
  * Pre-flight feasibility verdict (audit B12), from data and the mission plan.
  *
- * Ordering is by how badly the mission is broken: no rating, over-capacity, a
+ * Ordering is by how badly the mission is broken: a Sun-synchronous orbit
+ * where there is none, no rating, over-capacity, a
  * target outside the site's range-safety corridor and a stack that cannot
  * deliver the orbit are failures; an unreachable inclination costs a plane
  * change; the site reassignment is news about what the user just did; and the
@@ -218,6 +241,15 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     ({ level: planeWarning && level === 'ok' ? 'warn' : level, cause, offWindow: planeWarning !== null,
       messages: [armed, planeWarning, ...clauses].filter((s): s is VerdictMessage => s !== null) });
 
+  // First of all: no vehicle, payload or site answers an orbit that does not exist.
+  // Nor has it a plane to miss, so the launch window is not spoken of.
+  if (beyondSunSync(i.orbit)) {
+    const none = message('setup.verdict.noSunSync', {
+      pe: num(Math.round(i.orbit.perigee / 1000)), ap: num(Math.round(i.orbit.apogee / 1000)),
+      max: num(Math.floor(sunSyncCeiling() / 10e3) * 10),
+    });
+    return { level: 'fail', cause: 'noSunSync', offWindow: false, messages: armed ? [armed, none] : [none] };
+  }
   if (cap <= 0) {
     return say('fail', 'noRating', message('setup.verdict.noRating', { vehicle: i.spec.name, class: message(`orbit.class.${cls}`) }));
   }

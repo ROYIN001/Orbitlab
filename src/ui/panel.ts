@@ -40,7 +40,7 @@ import { ORBIT_PRESETS, orbitById } from '../data/orbits';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../physics/defaults';
 import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physics/vehicle';
 import {
-  planMission, launchWindows, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
+  planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
 import { flyToTarget, probeInsertion, type InsertionProbe } from '../physics/autotune';
 import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
@@ -73,6 +73,7 @@ import { faultKindName } from './fault-names';
 import type { ExplicitGuidanceConfig } from '../types';
 import { EXPLICIT_FIELD_KEYS } from '../physics/explicit-guidance';
 import { copyMission, type MissionState } from '../config/mission-file';
+import { windowsAfter, windowsFrom } from '../config/launch-windows';
 import type { SetupChange } from './flight-lifecycle';
 import { configuredDispersion } from '../physics/dispersed-flight'; // P08
 import { propulsionElements } from '../physics/dispersion'; // P08
@@ -1160,7 +1161,7 @@ export class SetupPanel {
   private nextWindow(): Date | null {
     const s = this.state;
     if (s.orbit.raanMode === 'free') return null;
-    return launchWindows(s.orbit, siteById(s.siteId), new Date(s.launchTime.getTime() - 60e3), 1, undefined, s.guidanceOverrides.design?.nodeShiftDeg)[0]?.time ?? null;
+    return windowsFrom(s.orbit, siteById(s.siteId), s.launchTime, 1, s.guidanceOverrides.design?.nodeShiftDeg)[0]?.time ?? null;
   }
 
   /**
@@ -2331,7 +2332,7 @@ export class SetupPanel {
       return;
     }
     box.appendChild(this.el('div', 'k', t('setup.windowInfo')));
-    const wins = launchWindows(s.orbit, site, new Date(s.launchTime.getTime() - 60e3), 3, undefined, s.guidanceOverrides.design?.nodeShiftDeg);
+    const wins = windowsAfter(s.orbit, site, s.launchTime, 3, s.guidanceOverrides.design?.nodeShiftDeg);
     for (const w of wins) {
       const row = this.el('button', 'window-row', `▸ ${fmtUTC(w.time)} · RAAN ${(w.raanTarget * RAD).toFixed(1)}°`);
       row.type = 'button';

@@ -2,6 +2,8 @@
  * Explore's complete preflight warning is readable without a hover tooltip,
  * including combined failures on a phone. Launch exposes the same warning
  * to assistive technology, and the suggested window works by keyboard/touch.
+ * A Sun-synchronous target's windows come one a day, and one too high to exist
+ * is said to be so.
  */
 import { keyOn, press } from '../harness.mjs';
 
@@ -98,9 +100,43 @@ export default async function preflight(t) {
   for (const lang of ['en', 'th', 'ru']) {
     const app = await t.open({ hash: '#/launch/explore', viewport: { width: 1100, height: 800 }, lang });
     for (const width of [1100, 1181]) await checkNarrowToolbar(t, app, `desktop/${lang}`, lang, width, 800);
+    await checkSunSynchronous(t, app, `desktop/${lang}`, lang);
     app.checkErrors();
     await app.context.close();
   }
+}
+
+/**
+ * A Sun-synchronous target, as the test of the published site found it (2026-12-23): Next window stayed in the window
+ * the launch was in, the list held two rows for one day, and one too high to be Sun-synchronous was planned at 180°.
+ */
+async function checkSunSynchronous(t, app, where, lang) {
+  const { page } = app;
+  const orbit = { vehicleId: 'falcon9', siteId: 'vandenberg', satelliteId: 'cubesats', payloadMassKg: 500, failureMode: 'none', orbitId: 'sso' };
+  await app.mcp('configure_mission', { ...orbit, launchTimeIso: '2027-01-10T12:00:00Z' });
+  await page.locator('.explore-step-tab[data-step="3"]').click();
+  const next = page.locator('#launch-windows .btn');
+  const read = () => page.evaluate(() => ({
+    time: window.orbitlab.panel.state.launchTime.getTime(), offWindow: window.orbitlab.panel.feasibility().offWindow,
+    rows: [...document.querySelectorAll('#launch-windows .window-row')].map((el) => Date.parse(`${el.textContent.match(/\d{4}-\d\d-\d\d \d\d:\d\d/)[0].replace(' ', 'T')}Z`)),
+  }));
+  let was = null;
+  for (let i = 1; i <= 3; i++) {
+    if (!await keyOn(t, app, next, 'Enter', `${where}: next window, press ${i}`)) return;
+    const now = await read();
+    // a day at a time, by the minute the rows are written to
+    const days = [now.time, ...now.rows].map((time, k, all) => (k ? (time - all[k - 1]) / 86_400e3 : was === null ? 1 : (time - was) / 86_400e3));
+    t.check(now.rows.length === 3 && !now.offWindow && days.every((d) => Math.abs(d - 1) < 0.002),
+      `${where}: press ${i} on Next window: ${JSON.stringify({ days, ...now })}`);
+    was = now.time;
+  }
+  const high = await app.mcp('configure_mission', { ...orbit, perigeeKm: 8000, apogeeKm: 8000 });
+  if (!t.check(high.feasibility.cause === 'noSunSync', `${where}: a Sun-synchronous target at 8,000 km: ${JSON.stringify(high.feasibility)}`)) return;
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await checkVisible(t, app, `${where}/no Sun-synchronous orbit/320×568`, high.feasibility.text);
+  await app.shot(`no-sun-synchronous-${lang}-320`);
+  await page.setViewportSize(size);
 }
 
 async function checkNarrowToolbar(t, app, where, lang, width = 320, height = 568) {
