@@ -682,14 +682,15 @@ hidden.
 
 ## Licence and credits
 
-The code is licensed under the [Apache License 2.0](LICENSE). Lesson content, worksheets and the
-documentation (this README and `docs/`) are licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party data, pictures, audio and
+Copyright © 2026 Royin (ROYIN001). All rights reserved ([LICENSE](LICENSE)). The website may be used
+free of charge to learn and to teach; copying, changing, republishing or selling the code, lessons,
+worksheets, documentation or models needs written permission. Versions published earlier under
+Apache-2.0 and CC BY 4.0 stay under those licences. Third-party data, pictures, audio and
 software keep their own terms, all collected in [NOTICE.md](NOTICE.md). To cite Orbitlab, use
 [CITATION.cff](CITATION.cff).
 
 ## Acknowledgements
 
-Earth textures are NASA Blue Marble and Black Marble imagery, from NASA Visible Earth and the
-three.js examples (details in [NOTICE.md](NOTICE.md)). Atmosphere: US Standard Atmosphere 1976 and the exponential model tabulated in
+Earth textures: NASA Blue Marble imagery, from NASA Visible Earth and the three.js examples; night
+map by Solar System Scope (CC BY 4.0, colours changed). Details in [NOTICE.md](NOTICE.md). Atmosphere: US Standard Atmosphere 1976 and the exponential model tabulated in
 Vallado, *Fundamentals of Astrodynamics and Applications*.
