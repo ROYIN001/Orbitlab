@@ -261,9 +261,8 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       }
       // The run made on opening the window does not take the place of an answer the person asked for.
       const answer = usable(d);
-      if (!opening || !answers.has(id)) {
-        if (answer) answers.set(id, answer); else answers.delete(id);
-      }
+      // A run without a usable answer leaves the last usable one: OE-7 names it by its instant.
+      if (answer && (!opening || !answers.has(id))) answers.set(id, answer);
       // The rules are verdict.ts's: one pass or a misfit makes a usable answer's tone weak.
       const heading = titleOf(d), odd = misfit(d) && d.odd !== undefined ? d.residuals[d.odd] : undefined;
       // An end without an answer has no figures to show.

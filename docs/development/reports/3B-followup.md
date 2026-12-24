@@ -34,4 +34,13 @@ The English text below says everything this summary says.
 | M1 to M3 | as written |
 | P1 | a journey of its own, `oe7-sources`, in the three languages and widths, instead of longer versions of the two there were |
 
+## The review
+
+An agent with no part in the writing read the plan and the code, flew cases of its own and made 24 breaks.
+
+- **A wrong answer without a word, mended.** An object that nearly comes down within the span got a radial sigma of 152.8 km where 2.9 km is true (230 km, a day, a drag 7 % under the one that brings it down). The step of the derivative reached below the re-entry line. The page now flies the arc with two sigma more drag first and says from when the object may come down.
+- **Also mended:** half of all instants read a second early on the page; an answer that could not be used wiped out the last usable one; the Thai text named a section of Sky by another name; a message with velocity rows of zeros was said to contradict itself; the progress bar stood at its end during the last four flights.
+- **16 of its breaks passed the tests.** Nothing had held the job's own rows after the start. The new cases fly ±1 sigma of the drag directly. Fourteen of the 16 were made again after the round and all are caught. Two are not held by a case: the start of the fit at 2.2 times the area, which moves no answer, and the row named with exactly seven numbers.
+- **Found by CI, mended:** OE-8's reply carried a new part even when nobody asked, which row G5 forbids. My own run before the push had left out the two files that hold it.
+
 **Found on the way.** The station's drag, seen from one site for 13 hours, came out as 0.013 ± 0.019 m²/kg where 0.044 was flown: true to its sigma, and no answer about drag. The page says so and does not hand it on. It is a case of the test. The first form of `carryWithDrag` was not symmetric to the last bit, and OE-7 refused it; a test now holds the symmetry.

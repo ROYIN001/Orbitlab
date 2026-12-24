@@ -4,17 +4,20 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { framesAt } from '../src/astro/base/frames';
-import { fromGcrf, toGcrf } from '../src/astro/tools/views';
+import { fromGcrf } from '../src/astro/tools/views';
 import { carryCovariance } from '../src/astro/tools/covariance';
 import { carryWithDrag } from '../src/astro/tools/drag';
+import { ECSS_LEVELS } from '../src/astro/base/activity';
 import { propagateCowell } from '../src/astro/propagate/core';
 import { jd2 } from '../src/astro/base/time';
 import { cdmProbability, messageStart, parseCdm } from '../src/orbit/cdm';
 import { type DetermineRequest, type Determination, determineOrbit, exampleObservations } from '../src/orbit/oe-determine';
-import { type UncertaintyRequest, carryUncertainty } from '../src/orbit/oe-uncertainty';
+import { type FittedStart, type UncertaintyRequest, carryUncertainty, messageState } from '../src/orbit/oe-uncertainty';
 import { parseTleFile } from '../src/orbit/tle';
 import ISS from './fixtures/gp/iss.tle?raw';
-import { usable } from '../src/ui/orbit/oe8/answer';
+import { idOf, usable } from '../src/ui/orbit/oe8/answer';
+import { dragTold } from '../src/orbit/oe-determine-data';
+import { rswBasis } from '../src/astro/base/frames';
 import { dragUntold, exact, shownTone } from '../src/ui/orbit/oe8/verdict';
 import { requestOf } from '../src/ui/orbit/oe7/request';
 
@@ -50,6 +53,20 @@ describe('the drag found from a table of angles and ranges', () => {
     expect(usable(d)).toMatchObject({ r: d.r, v: d.v, start: d.carry!.start, epoch: d.epoch });
   });
 
+  it('names a mistyped row when the drag is fitted too', () => {
+    const lines = text.trim().split('\n'), at = lines.length - 5, row = lines[at].split(' ');
+    row[3] = String(Number(row[3]) + (row[2] === 'range' ? 100 : 5));
+    const wrong = ask({ fitDrag: true, source: { kind: 'table', text: [...lines.slice(0, at), row.join(' '), ...lines.slice(at + 1)].join('\n'), apparent: false } });
+    const odd = wrong.residuals[wrong.odd!];
+    expect([odd.utc, odd.kind]).toEqual([row[0].replace('Z', ''), row[2]]);
+  });
+
+  it('keeps each object its own answer', () => {
+    expect(idOf(el)).toBe(el.satnum);
+    expect(idOf({ ...el, satnum: 99999 as typeof el.satnum })).not.toBe(idOf(el));
+    expect(idOf({ ...el, satnum: 0 as typeof el.satnum, intldesg: '26001A' })).toBe('26001A');
+  });
+
   it('without the option the answer has no drag, and the option needs a flight with drag', () => {
     const plain = ask({});
     expect(plain.carry!.drag).toBeUndefined();
@@ -59,6 +76,7 @@ describe('the drag found from a table of angles and ranges', () => {
 
   it('a drag not told is said, and that answer is not one to start from', () => {
     // the station with a middling area: 13 hours from one site leave its drag as uncertain as it is large
+    expect([dragTold({ b: 2, sigma: 1 }), dragTold({ b: 2.001, sigma: 1 }), dragTold({ b: -3, sigma: 1 })]).toEqual([false, true, false]);
     const vague = ask({ fitDrag: true, source: { kind: 'table', text: table(0.02), apparent: false } });
     expect(Math.abs(vague.carry!.drag!.b - 0.044)).toBeLessThan(4 * vague.carry!.drag!.sigma);
     expect(dragUntold(vague)).toBe(true);
@@ -133,7 +151,55 @@ describe('an uncertainty that starts from a fit', () => {
     expect(off.rows).toEqual(carry({ fit: bare }, { drag: false }).rows);
     // with the drag on, the chosen area no longer matters: the drag is the one found
     expect(carry({ fit }, { ratio: 0.05 }).rows).toEqual(carry({ fit }).rows);
+    // and it still sizes the pressure of light, which is not fitted
+    expect(carry({ fit }, { radiation: true, ratio: 0.05 }).rows).not.toEqual(carry({ fit }, { radiation: true }).rows);
     expect(carry({ fit: bare }, { ratio: 0.05 }).rows).not.toEqual(carry({ fit: bare }).rows);
+  });
+
+  // What ±1 sigma of the drag does to an orbit, by direct flights of the propagator: no derivative and nothing of the job.
+  const spreadOnly = (height: number, b: number, sigma: number): FittedStart => {
+    const r = 6378137 + height, v = Math.sqrt(3.986004415e14 / r);
+    return { start: jd2(jd), r: [r, 0, 0], v: [0, 0.62 * v, Math.sqrt(1 - 0.62 ** 2) * v], covariance: new Array(36).fill(0), drag: { b, sigma, cross: [0, 0, 0, 0, 0, 0] } };
+  };
+  const moved = (s: FittedStart, seconds: number, radiation: boolean) => {
+    const { b, sigma } = s.drag!;
+    const fly = (x: number) => propagateCowell({ x: s.r[0], y: s.r[1], z: s.r[2] }, { x: s.v[0], y: s.v[1], z: s.v[2] }, s.start, {
+      times: [seconds], forces: { field: { degree: 2, order: 0 }, sun: false, moon: false, radiation, drag: { model: 'msis', activity: ECSS_LEVELS.moderate } },
+      body: { mass: 1, dragArea: 1, srpArea: 0.05, cd: x, cr: 1.3 }, tolerance: 1e-11, recordShadow: false, eop: () => ({ dut1: 0, xp: 0, yp: 0 }),
+    }).states[0];
+    const plus = fly(b + sigma), minus = fly(b - sigma), axes = rswBasis(fly(b));
+    const e = { x: (plus.r.x - minus.r.x) / 2, y: (plus.r.y - minus.r.y) / 2, z: (plus.r.z - minus.r.z) / 2 };
+    return [axes.r, axes.s, axes.w].map((u) => Math.abs(u.x * e.x + u.y * e.y + u.z * e.z));
+  };
+
+  it('the job carries the drag\'s spread: the last row is what one sigma of the drag does to the orbit', () => {
+    const s = spreadOnly(350e3, 0.03, 0.001), rows = carry({ fit: s }, { hours: 24, radiation: true, ratio: 0.05 }).rows;
+    const [radial, along] = moved(s, 86400, true);
+    expect(along).toBeGreaterThan(1000);
+    expect(relative(rows.at(-1)!.linear[1], along)).toBeLessThan(0.01);
+    expect(Math.abs(rows.at(-1)!.linear[0] - radial)).toBeLessThan(0.01 * along);
+  });
+
+  it('an orbit that nearly comes down within the span is carried right, or told that it may come down', () => {
+    // 230 km for a day (the review of this package: a radial sigma of 152.8 km was shown where 2.9 km was true)
+    const life = (b: number) => propagateCowell({ x: 6608137, y: 0, z: 0 }, { x: 0, y: spreadOnly(230e3, b, 1).v[1], z: spreadOnly(230e3, b, 1).v[2] }, jd2(jd), {
+      times: [40 * 3600], forces: { field: { degree: 2, order: 0 }, sun: false, moon: false, radiation: false, drag: { model: 'msis', activity: ECSS_LEVELS.moderate } },
+      body: { mass: 1, dragArea: 1, srpArea: 0, cd: b, cr: 1.3 }, tolerance: 1e-9, recordShadow: false, stop: 'reentry', eop: () => ({ dut1: 0, xp: 0, yp: 0 }),
+    }).lifetime ?? Infinity;
+    let low = 0.01, high = 1;
+    for (let k = 0; k < 14; k++) { const b = Math.sqrt(low * high); if (life(b) < 86400) high = b; else low = b; }
+    for (const part of [0.88, 0.91, 0.93]) {
+      const s = spreadOnly(230e3, part * high, 0.01 * part * high), got = carry({ fit: s }, { hours: 24 }), [radial, along] = moved(s, 86400, false);
+      expect(relative(got.rows.at(-1)!.linear[1], along), `along at ${part}`).toBeLessThan(0.05);
+      expect(Math.abs(got.rows.at(-1)!.linear[0] - radial), `radial at ${part}`).toBeLessThan(0.05 * along);
+    }
+    // within two sigma, or a fiftieth, of coming down there is no cloud to show at the end
+    for (const [part, sigma] of [[0.97, 0.05], [0.995, 1e-4]]) {
+      const got = carry({ fit: spreadOnly(230e3, part * high, sigma * part * high) }, { hours: 24 });
+      expect(got.rows).toHaveLength(0);
+      expect(got.down! / 3600).toBeGreaterThan(20);
+      expect(got.down!).toBeLessThanOrEqual(86400);
+    }
   });
 
   it('refuses a fit with a number missing, or a drag that is none', () => {
@@ -155,7 +221,8 @@ describe('an uncertainty that starts from a conjunction message', () => {
   const NAMES = ['R', 'T', 'N', 'RDOT', 'TDOT', 'NDOT'].flatMap((row, i, all) => all.slice(0, i + 1).map((column) => `C${row}_${column}`));
   const sizes = [30, 400, 20, 0.4, 0.03, 0.02];
   const VALUES = NAMES.map((_, k) => { let i = 0; while ((i + 1) * (i + 2) / 2 <= k) i++; const j = k - i * (i + 1) / 2; return sizes[i] * sizes[j] * (i === j ? 1 : 0.01 * (k + 1) * (k % 2 ? -1 : 1)); });
-  const tca = jd2(jd);
+  // apart from the Sky reading, so that a start at the wrong one of the two shows
+  const at = jd + 0.3, tca = jd2(at);
   const eop = { dut1: 0, xp: 0, yp: 0 };
   const gcrf = { r: { x: d.r[0], y: d.r[1], z: d.r[2] }, v: { x: d.v[0], y: d.v[1], z: d.v[2] } };
   const message = (frame: string, values: (number | null)[] = VALUES, designator = String(el.satnum)) => {
@@ -166,7 +233,7 @@ describe('an uncertainty that starts from a conjunction message', () => {
       `X_DOT = ${km(s.v.x - shift)} [km/s]`, `Y_DOT = ${km(s.v.y)} [km/s]`, `Z_DOT = ${km(-s.v.z * (shift ? 1 : -1))} [km/s]`,
       ...NAMES.flatMap((name, k) => values[k] === null ? [] : [`${name} = ${values[k]!.toPrecision(17)} [m**2]`]),
     ];
-    return parseCdm(['CCSDS_CDM_VERS = 1.0', `TCA = ${new Date((jd - 2440587.5) * 86400e3).toISOString().slice(0, 23)}`,
+    return parseCdm(['CCSDS_CDM_VERS = 1.0', `TCA = ${new Date((at - 2440587.5) * 86400e3).toISOString().slice(0, 23)}`,
       ...one('OBJECT1', '99999', 100), ...one('OBJECT2', designator, 0)].join('\n'));
   };
 
@@ -184,11 +251,13 @@ describe('an uncertainty that starts from a conjunction message', () => {
     const m = message(frame), s = messageStart(m, el.satnum);
     if (!s.ok) throw Error(s.why);
     const got = carry({ message: s }, { hours: 6 });
+    expect(Math.abs(Date.parse(got.rows[0].utc + 'Z') / 86400e3 + 2440587.5 - at) * 86400).toBeLessThan(0.002);
     [...got.rows[0].linear, ...got.rows[0].rates].forEach((x, i) => expect(relative(x, sizes[i])).toBeLessThan(1e-9));
-    const f = framesAt(tca, eop), back = toGcrf(frame.toLowerCase() as 'itrf', { r: { x: s.r[0], y: s.r[1], z: s.r[2] }, v: { x: s.v[0], y: s.v[1], z: s.v[2] } }, f);
+    const back = messageState(s, tca, () => eop);
+    expect(Math.hypot(back.v.x - gcrf.v.x, back.v.y - gcrf.v.y, back.v.z - gcrf.v.z)).toBeLessThan(1e-9);
     expect(Math.hypot(back.r.x - gcrf.r.x, back.r.y - gcrf.r.y, back.r.z - gcrf.r.z)).toBeLessThan(1e-6);
     // whatever the frame, the same orbit is flown (the message's time is to the millisecond)
-    expect(relative(got.rows.at(-1)!.linear[1], carry({ message: { tca: jd, frame: 'GCRF', r: d.r, v: d.v, covariance: s.covariance } }).rows.at(-1)!.linear[1])).toBeLessThan(1e-4);
+    expect(relative(got.rows.at(-1)!.linear[1], carry({ message: { tca: at, frame: 'GCRF', r: d.r, v: d.v, covariance: s.covariance } }).rows.at(-1)!.linear[1])).toBeLessThan(1e-4);
   });
 
   it('M3: says why a message cannot be started from, and gives its probability all the same', () => {
@@ -198,6 +267,8 @@ describe('an uncertainty that starts from a conjunction message', () => {
     const short = message('EME2000', VALUES.map((x, k) => (k === 20 ? null : x)));
     expect(messageStart(short, el.satnum)).toEqual({ ok: false, why: 'rates' });
     expect(cdmProbability(short, 10)).toEqual(cdmProbability(whole, 10));
+    // rows of nothing but zeros give no uncertainty; they do not contradict one
+    expect(messageStart(message('EME2000', VALUES.map((x, k) => (k < 6 ? x : 0))), el.satnum)).toEqual({ ok: false, why: 'rates' });
     const wrong = VALUES.slice();
     wrong[NAMES.indexOf('CRDOT_T')] = 1.01 * sizes[1] * sizes[3];
     expect(messageStart(message('EME2000', wrong), el.satnum)).toEqual({ ok: false, why: 'indefinite' });

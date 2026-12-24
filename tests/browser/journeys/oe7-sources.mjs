@@ -4,7 +4,7 @@ export const timeoutMs = 420_000;
 /** A message about the station and another object: states 100 m apart, the whole covariance of each. */
 const NAMES = ['R', 'T', 'N', 'RDOT', 'TDOT', 'NDOT'].flatMap((row, i, all) => all.slice(0, i + 1).map(column => `C${row}_${column}`));
 const SIZES = [30, 400, 20, 0.4, 0.03, 0.02];
-const message = (rates = true) => ['CCSDS_CDM_VERS = 1.0', 'CREATION_DATE = 2026-12-20T00:00:00.000', 'ORIGINATOR = ' + (rates ? 'WHOLE' : 'SHORT'), 'TCA = 2026-12-21T06:00:00.000', 'COMMENT HBR = 10',
+const message = (rates = true) => ['CCSDS_CDM_VERS = 1.0', 'CREATION_DATE = 2026-12-20T00:00:00.000', 'ORIGINATOR = ' + (rates ? 'WHOLE' : 'SHORT'), 'TCA = 2026-12-21T07:00:00.000', 'COMMENT HBR = 10',
   ...[['OBJECT1', '25544', 6778, 4.7], ['OBJECT2', '99999', 6778.1, -4.7]].flatMap(([role, id, x, vy]) => [
     `OBJECT = ${role}`, `OBJECT_DESIGNATOR = ${id}`, `OBJECT_NAME = ${role}`, 'REF_FRAME = EME2000',
     `X = ${x} [km]`, 'Y = 0 [km]', 'Z = 0 [km]', 'X_DOT = 0 [km/s]', `Y_DOT = ${vy} [km/s]`, 'Z_DOT = 6.06 [km/s]',
@@ -74,6 +74,7 @@ export default async function sources(t) {
       await run(modal);
       const point = modal.locator('article input[type=range]');
       await point.fill('0');
+      check((await modal.locator('.oe-source').textContent()).includes(epoch), 'the source line gives another instant: ' + await modal.locator('.oe-source').textContent());
       check(JSON.stringify(await modal.locator('.cards b').allTextContents()) === JSON.stringify(first), 'it does not start with the uncertainty found: ' + await modal.locator('.cards b').allTextContents() + ' / ' + first);
       check((await modal.locator('.provenance').textContent()).includes('C_D·A/m = ' + b), 'the drag flown is not the one found');
       await point.fill(await point.getAttribute('max'));
@@ -94,7 +95,7 @@ export default async function sources(t) {
       await read(true, 'WHOLE');
       modal = await open(find7);
       await modal.locator('select.origin').selectOption({ index: 2 });
-      check((await modal.locator('.from-start').textContent()).includes('2026-12-21 06:00:00'), 'the closest approach is not named');
+      check((await modal.locator('.from-start').textContent()).includes('2026-12-21 07:00:00'), 'the closest approach is not named');
       await run(modal);
       await modal.locator('article input[type=range]').fill('0');
       const start = (await modal.locator('.cards b').allTextContents()).map(parseFloat);

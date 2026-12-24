@@ -25,6 +25,7 @@ The English text below says everything this summary says.
 - The page keeps the last usable answer of each object while it is open: a title of "found", no misfit, and b resolved if it was fitted. Nothing is stored on the device.
 - The arc starts at the fit's own instant, from the fitted state, with the fitted covariance in GCRF.
 - With a fitted b the arc is flown with that b when drag is on. The covariance carried is that of seven unknowns: P(t) = Φ P Φᵀ + Φ c sᵀ + s cᵀ Φᵀ + σ² s sᵀ, with c the covariances of b with the state, σ its sigma and s `dragSensitivity`. With drag off, b plays no part.
+- **Added in the review round.** An arc whose object comes down within the span with two sigma more of b, or a fiftieth more, has no cloud: the page says from when it may come down. The step of `dragSensitivity` is there one sigma of b, between b / 200 and b / 10.
 
 ## 3. A conjunction message as a source (OE-7)
 

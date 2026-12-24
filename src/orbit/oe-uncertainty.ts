@@ -85,6 +85,11 @@ export interface CarriedRow {
   curved: number[]; inward: number; size: number;
 }
 
+/** A message's state at its instant, turned from its frame to GCRF. */
+export function messageState(m: MessageGiven, at: Jd2, eop: CowellOptions['eop']): State {
+  return toGcrf(m.frame.toLowerCase() as FrameName, stateOf(m.r, m.v), framesAt(at, eop(at)));
+}
+
 /** The areas per unit mass the tool offers, m²/kg. */
 const RATIOS = [0.005, 0.01, 0.02, 0.05];
 /** A typed figure the job takes: finite and above 0. */
@@ -95,7 +100,10 @@ const MESSAGE_FRAMES = ['EME2000', 'GCRF', 'ITRF'];
 
 export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: number) => void): {
   rows: CarriedRow[]; interval: number; quality: 'data' | 'held' | 'none'; period: number; history: HistoryUsed | null;
-  /** Only where the object comes down before the span ends: when, seconds from the start. There are no rows then. */
+  /**
+   * Only where the object comes down before the span ends: when, seconds from the start. There are no rows then. With a
+   * fitted drag it is when it may come down at the earliest, with two sigma more of it.
+   */
   down?: number;
 } {
   // 1. What is refused. A request is typed figures when `first` has `sigmas`, and a fit or a message by its name; a history otherwise.
@@ -137,7 +145,7 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
   } else if ('message' in given) {
     const m = given.message;
     epoch = jd2(m.tca);
-    start = toGcrf(m.frame.toLowerCase() as FrameName, stateOf(m.r, m.v), framesAt(epoch, orientation(epoch)));
+    start = messageState(m, epoch, orientation);
     first = m.covariance;
   } else {
     // 3. The start, a history: the scatter of the earlier sets about their mean, at the newest set's epoch.
@@ -174,12 +182,17 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
   };
   // An arc that drag brings down within the span has no cloud at its end, and the 25 flights through the thick air
   // take minutes: the arc is flown once first, to the re-entry line.
+  // Where the drag has a spread, the arc has to stay up with two sigma of it more, and a fiftieth at least: nearer than
+  // that to coming down, an orbit no longer answers a change of its drag in proportion, and has no cloud to carry.
   if (p.drag) {
-    const { lifetime } = propagateCowell(start.r, start.v, epoch, { ...flight, times: [p.hours * 3600], stop: 'reentry' });
+    const { body } = flight, more = spread ? Math.max(2 * spread.sigma, spread.b / 50) / spread.b : 0;
+    const { lifetime } = propagateCowell(start.r, start.v, epoch, { ...flight, body: { ...body, cd: body.cd * (1 + more) }, times: [p.hours * 3600], stop: 'reentry' });
     if (lifetime !== null) return { rows: [], interval, quality: 'none', period: 0, history, down: lifetime };
   }
-  const run = transitionMatrices(start.r, start.v, epoch, flight, { onProgress: (fraction) => { progress(fraction); } });
-  const along = spread && dragSensitivity(start.r, start.v, epoch, flight, spread.b / 10);
+  const run = transitionMatrices(start.r, start.v, epoch, flight, { onProgress: (fraction) => { progress(spread ? fraction * 25 / 29 : fraction); } });
+  // The step is the spread itself, so that what is carried is what one sigma does; it stays inside the margin above.
+  const along = spread && dragSensitivity(start.r, start.v, epoch, flight, Math.min(spread.b / 10, Math.max(spread.sigma, spread.b / 200)));
+  if (spread) progress(1);
   if (!run || run.states.length !== times.length || along === null) throw Error('Incomplete propagation');
 
   // 5. The rows: the first covariance carried to each instant, and what the straight axes leave out there.

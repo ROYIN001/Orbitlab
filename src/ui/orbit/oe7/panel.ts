@@ -51,7 +51,8 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   }
   let reading = first;
   const message = first.message?.ok ? first.message : null, fitted = answers.get(idOf(first.elements));
-  const instant = (jd: number) => new Date((jd - 2440587.5) * 86400e3).toISOString().slice(0, 19).replace('T', ' ');
+  // to the nearest second: a date in one double is some 40 µs off, and half of the whole seconds would read as the one before
+  const instant = (jd: number) => new Date(Math.round((jd - 2440587.5) * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ');
   controls.append(el('h3', '', w.first));
   const origin = select(w.source, [
     w.typed, `${w.history} · ${enough(first.sets) ? setsOf(first.sets.length, w) : w.none}`,

@@ -174,8 +174,10 @@ export function messageStart(m: ConjunctionMessage, satnum: string | number): Me
   const wanted = Number(satnum);
   const o = wanted > 0 ? m.objects.find((x) => /^\d+$/.test(x.designator) && Number(x.designator) === wanted) : undefined;
   if (!o) return { ok: false, why: 'other' };
-  if (!o.covariance) return { ok: false, why: 'rates' };
-  if (!positiveDefinite(o.covariance)) return { ok: false, why: 'indefinite' };
+  // some messages fill the velocity rows with zeros where there is nothing to say
+  const c = o.covariance;
+  if (!c || [21, 28, 35].every((k) => c[k] === 0)) return { ok: false, why: 'rates' };
+  if (!positiveDefinite(c)) return { ok: false, why: 'indefinite' };
   const { r, v } = o.state;
-  return { ok: true, tca: m.tca, frame: o.frame, r: [r.x, r.y, r.z], v: [v.x, v.y, v.z], covariance: o.covariance };
+  return { ok: true, tca: m.tca, frame: o.frame, r: [r.x, r.y, r.z], v: [v.x, v.y, v.z], covariance: c };
 }

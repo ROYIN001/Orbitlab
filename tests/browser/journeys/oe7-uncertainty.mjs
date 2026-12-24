@@ -31,7 +31,7 @@ export default async function uncertainty(t) {
       bad: 'Enter a number above zero in every field.', few: 'Only 2 sets could be used. At least 3 usable earlier sets are needed.',
     }],
     ['ru', 320, 'Неопределённость положения', {
-      soon: ['в «Орбита по наблюдениям»', 'сближений в Sky'], changed: 'Параметры изменены. Запустите расчёт ещё раз.', stopped: 'Расчёт остановлен. Можно запустить заново.',
+      soon: ['в «Орбита по наблюдениям»', 'сближении (CDM)» в Sky'], changed: 'Параметры изменены. Запустите расчёт ещё раз.', stopped: 'Расчёт остановлен. Можно запустить заново.',
       bad: 'Введите число больше нуля в каждое поле.',
     }],
   ]) {

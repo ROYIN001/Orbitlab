@@ -82,14 +82,17 @@ describe('determine with the drag fitted', () => {
     expect(length(less(six(d.state).slice(3), six(truth).slice(3)))).toBeLessThan(1e-5);
     expect(Math.abs(d.drag!.b / b - 1)).toBeLessThan(1e-5);
     expect(d.covariance).toHaveLength(36);
-    expect(d.drag!.cross).toHaveLength(6);
+    expect(d.drag!.cross).toEqual([0, 1, 2, 3, 4, 5].map((i) => d.fit.covariance[7 * i + 6]));
+    expect(d.drag!.cross.some((x, i) => Math.abs(x) > 0.1 * d.fit.sigmas[i] * d.drag!.sigma)).toBe(true);
+    expect(d.flights).toBe(d.fit.evaluations - d.fit.partials + 29 * d.fit.partials);
   });
 
-  it('G2: finds them back from angles and ranges of two sites without noise', () => {
+  it('G2: finds them back from angles, ranges and range rates of two sites without noise', () => {
     const b = 1.6 * START, sites = [{ lat: 0.24, lon: 1.754, height: 10 }, { lat: -0.6, lon: -1.2, height: 500 }];
     const blank: Observation[] = every(12, 30).flatMap((t, i) => [
       { t, kind: 'azimuth-elevation' as const, twoWay: false, site: i % 2, value: [0, 0], sigma: [1e-4, 1e-4] },
       { t, kind: 'range' as const, twoWay: false, site: i % 2, value: [0], sigma: [10] },
+      { t, kind: 'range-rate' as const, twoWay: false, site: i % 2, value: [0], sigma: [0.01] },
     ]);
     // the engine's own values at the truth: observed less computed, of observations that are all 0, stopped before a step
     const values = determine(epoch, truth, sites, blank, { flight: flight(b, J2), field, fit: { onStep: () => false } });
