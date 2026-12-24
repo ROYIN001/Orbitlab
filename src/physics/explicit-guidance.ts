@@ -177,8 +177,14 @@ export interface InsertionTarget {
   inclination: number;
 }
 /** The insertion orbit's perigee as the target: its radius, the ellipse's perigee speed, level. */
-export function insertionTarget(insertionAltitude: number, insertionApoapsis: number, inclination: number): InsertionTarget {
-  const rp = R_EARTH + insertionAltitude, ra = R_EARTH + Math.max(insertionApoapsis, insertionAltitude);
+export function insertionTarget(insertionAltitude: number, insertionApoapsis: number, inclination: number, anomaly = 0): InsertionTarget {
+  const rp = R_EARTH + insertionAltitude, ra = R_EARTH + insertionApoapsis;
+  if (anomaly !== 0) {
+    // the same ellipse, `anomaly` rad past its perigee
+    const e = (ra - rp) / (ra + rp), p = rp * (1 + e), radius = p / (1 + e * Math.cos(anomaly)), h = Math.sqrt(MU_EARTH * p);
+    const across = h / radius, out = MU_EARTH / h * e * Math.sin(anomaly);
+    return { radius, speed: Math.hypot(across, out), gamma: Math.atan2(out, across), inclination };
+  }
   return { radius: rp, speed: Math.sqrt(MU_EARTH * (2 / rp - 2 / (rp + ra))), gamma: 0, inclination };
 }
 const desiredVelocity = (target: InsertionTarget, rHat: Vec3, iy: Vec3): Vec3 =>

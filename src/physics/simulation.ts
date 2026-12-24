@@ -25,7 +25,7 @@ import { flightMath as Math } from '../astro/base/flight-math';
 import type { MissionConfig, SatelliteSpec, VehicleSpec, GuidanceParams, DynamicsConfig } from '../types';
 import type { ControlFaultSpec } from '../types';
 import { siteById, type SiteExtra } from '../data/sites';
-import { coastingVehicle, payloadVehicle, missionVehicle, openTopVehicle } from '../data/vehicles';
+import { designedVehicle, payloadVehicle, missionVehicle, openTopVehicle } from '../data/vehicles';
 import { missionSatellite } from '../data/satellites';
 import { G0, MU_EARTH, R_EARTH, OMEGA_EARTH, DEG, RAD } from './constants';
 import { Vec3, v3, add, addScaled, sub, scale, dot, cross, norm, normalize, slerpLimited, clone } from './vec3';
@@ -276,7 +276,7 @@ export class Simulation {
     const site = siteById(cfgIn.siteId);
     const pad = cfgIn.padId ? site.pads?.find((p) => p.id === cfgIn.padId) : undefined;
     this.site = pad ? { ...site, latitude: pad.latitude, longitude: pad.longitude } : site;
-    this.vehicleSpec = coastingVehicle(openTopVehicle(vehicleSpec, missionSatellite(cfgIn)), cfgIn.guidance.design?.coastS);
+    this.vehicleSpec = designedVehicle(openTopVehicle(vehicleSpec, missionSatellite(cfgIn)), cfgIn.guidance.design);
     // Per-vehicle guidance defaults fill in every parameter the caller left at
     // the library default, so the UI (and any caller that does not merge them
     // itself) flies each launcher with its own pitch program.
@@ -306,7 +306,7 @@ export class Simulation {
     const explicit = cfgIn.dynamics?.explicitGuidance;
     if (explicit && !this.plan.suborbitalAim) {
       this.explicitGuidance = new ExplicitGuidance({ law: explicit.law, cycleS: explicit.cycleS ?? 1, earth: this.earth, ...(cfgIn.guidance.design?.throttle !== undefined ? { maxTurn: DIRECT_MAX_TURN } : {}) },
-        insertionTarget(this.plan.insertionAltitude, this.plan.insertionApoapsis, this.plan.ascentInclination),
+        insertionTarget(this.plan.insertionAltitude, this.plan.insertionApoapsis, this.plan.ascentInclination, (cfgIn.guidance.design?.cutoffAnomalyDeg ?? 0) * DEG),
         { periapsis: this.plan.insertionAltitude, apoapsis: Math.max(this.plan.insertionAltitude, this.plan.insertionApoapsis) });
     }
     this.ascent = new AscentMonitor(this);

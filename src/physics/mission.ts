@@ -1121,7 +1121,12 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
     insertionApoapsis = haCandidate;
   }
   // a designed ascent's parking orbit rises from its cut-off to the target's perigee, where the next burn is made
-  if (parkingDesign) insertionApoapsis = Math.max(insertionAltitude, Math.min(target.perigee, DIRECT_APOAPSIS_CAP));
+  if (parkingDesign) insertionApoapsis = Math.min(target.perigee, DIRECT_APOAPSIS_CAP);
+  // a designed ascent's single burn into the whole of a high ellipse
+  if (!target.suborbital && cfg.guidance.design?.cutoffAnomalyDeg !== undefined) {
+    insertionAltitude = target.perigee;
+    insertionApoapsis = target.apogee;
+  }
   // A suborbital target is cut off on its way up, at the height the ascent
   // flies to, climbing at the rate of the target ellipse there.
   const suborbitalAim: SuborbitalAim | undefined = target.suborbital ? { a: target.a, p: target.a * (1 - target.e * target.e) } : undefined;

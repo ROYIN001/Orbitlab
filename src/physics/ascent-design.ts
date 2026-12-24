@@ -11,7 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { ONE_BURN_FIRST, ONE_BURN_RESERVE, PARKING_PERIGEE, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, parkingCutoff, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -48,6 +48,8 @@ const DIRECT_CEILING = 2000e3;
 const DIRECT_TOLERANCE = 60e3;
 /** The same for the six-DOF flight of a pitch-over the point mass has found: its nose follows late, and the burns after pay for it. */
 const DIRECT_TOLERANCE_RIGID = 150e3;
+/** The same for the apogee of a high ellipse, a share of its height. */
+const HIGH_APOGEE_TOLERANCE = 0.02;
 /** Candidates flown to the mission's end, the most mass first. */
 const FINALISTS = 4;
 /** A flight keeps to a load it passes by no more than this: the load relief holds the dynamic pressure at the placard, a little over it. */
@@ -64,6 +66,10 @@ export interface DesignCandidate {
   kickAngle: number;
   direct: boolean;
   coastS?: number;
+  /** a single burn into the whole of a high ellipse: how far past its perigee it ends, deg */
+  cutoffAnomalyDeg?: number;
+  /** the height of the low insertion, m, when not the plan's own */
+  lowAltitude?: number;
   /** the last stage's throttle, a share of its full thrust */
   throttle?: number;
   /** PEG's cycle, s, when not the search's own */
@@ -81,9 +87,9 @@ export interface DesignCandidate {
   /** set on a finalist, unless the target is a transfer: whether the mission it starts ends on its target */
   onTarget?: boolean;
 }
-type DesignChoice = Pick<DesignCandidate, 'kickAngle' | 'direct' | 'coastS' | 'throttle' | 'cycleS'>;
-const choiceOf = ({ kickAngle, direct, coastS, throttle, cycleS }: DesignChoice): DesignChoice => ({ kickAngle, direct,
-  ...(coastS !== undefined ? { coastS } : {}), ...(throttle !== undefined ? { throttle } : {}), ...(cycleS !== undefined ? { cycleS } : {}) });
+type DesignChoice = Pick<DesignCandidate, 'kickAngle' | 'direct' | 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle' | 'cycleS'>;
+const choiceOf = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle, cycleS }: DesignChoice): DesignChoice => ({ kickAngle, direct,
+  ...(lowAltitude !== undefined ? { lowAltitude } : {}),  ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coastS !== undefined ? { coastS } : {}), ...(throttle !== undefined ? { throttle } : {}), ...(cycleS !== undefined ? { cycleS } : {}) });
 /** Why a mission has no design: it comes back down, or it flies a profile its documents give. */
 export type NotDesigned = 'suborbital' | 'published' | 'noCandidate';
 export interface DesignOutcome {
@@ -118,7 +124,11 @@ export function owedTo(from: Apsides, to: Apsides): number {
 
 /** Whether an ascent ended close to the insertion it was aimed at, each apsis within the tolerance. */
 export function nearInsertion(ended: Apsides, aimed: Apsides, rigid: boolean): boolean {
-  return Math.max(Math.abs(ended.periapsisAlt - aimed.periapsisAlt), Math.abs(ended.apoapsisAlt - aimed.apoapsisAlt)) <= (rigid ? DIRECT_TOLERANCE_RIGID : DIRECT_TOLERANCE);
+  const tolerance = rigid ? DIRECT_TOLERANCE_RIGID : DIRECT_TOLERANCE;
+  // a parking orbit may be aimed at from its apogee
+  if (aimed.apoapsisAlt < aimed.periapsisAlt) aimed = { periapsisAlt: aimed.apoapsisAlt, apoapsisAlt: aimed.periapsisAlt };
+  return Math.abs(ended.periapsisAlt - aimed.periapsisAlt) <= tolerance
+    && Math.abs(ended.apoapsisAlt - aimed.apoapsisAlt) <= Math.max(tolerance, HIGH_APOGEE_TOLERANCE * aimed.apoapsisAlt);
 }
 
 /** Steps of a flight of `maxTime` seconds at most. */
@@ -160,7 +170,7 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
   const isp = sim.vehicle.active?.spec.engine.ispVac ?? 330;
   const owed = target && orbit ? owedTo(el, target) : 0;
   const base = { perigee: el.periapsisAlt, apogee: el.apoapsisAlt, maxQ: sim.state.maxQ.value, reserve: last.propellant / last.spec.propellantMass, mass: mass * Math.exp(-owed / (G0 * isp)) };
-  const near = (target === undefined && !cfg.guidance.design?.parking)
+  const near = (target === undefined && !cfg.guidance.design?.parking && cfg.guidance.design?.cutoffAnomalyDeg === undefined)
     || nearInsertion(el, { periapsisAlt: sim.plan.insertionAltitude, apoapsisAlt: sim.plan.insertionApoapsis }, cfg.dynamics?.model === 'sixDof' && cfg.guidance.design?.throttle === undefined);
   const reason = sim.state.status === 'failed' ? 'failed' : !inserted() || !orbit ? 'noOrbit' : cfg.guidance.design?.direct && !near ? 'offTarget' : 'ok';
   return { result: { ...base, reason }, near };
@@ -192,10 +202,11 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const lastAccel = last.engine.count * last.engine.thrustVac / (last.dryMass + last.propellantMass + probe.payloadMass);
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
-  const guidanceFor = ({ kickAngle, direct, coastS, throttle }: DesignChoice): GuidanceParams => {
-    const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
-      ...(coastS !== undefined ? { coastS } : {}), ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
-    return { ...own, ...designedPitchOver(own, kickAngle, vehicleDataId(vehicle)), ...(direct ? { parkingAltitude: parking ? Math.min(target.perigee, PARKING_PERIGEE[vehicleDataId(vehicle)] ?? target.perigee) : target.perigee } : {}), design };
+  const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
+    const coreLeft = CORE_LEFT[vehicleDataId(vehicle)];
+    const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(coreLeft !== undefined ? { coreLeft } : {}), ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
+      ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
+    return { ...own, ...designedPitchOver(own, kickAngle, vehicleDataId(vehicle)), ...(direct ? { parkingAltitude: parking ? parkingCutoff(vehicleDataId(vehicle), target.perigee) : target.perigee } : lowAltitude !== undefined ? { parkingAltitude: lowAltitude } : {}), design };
   };
   const steered = (base: MissionConfig, dynamics: DynamicsConfig, c: DesignChoice): MissionConfig => ({
     ...base, guidance: guidanceFor(c), guidanceResolved: true,
@@ -215,7 +226,30 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     onProgress?.(candidates.length);
     return { c, near };
   };
-  const search = (direct: boolean, more: Pick<DesignChoice, 'coastS' | 'throttle'> = {}): void => {
+  // Where the vehicle's published flights all leave the atmosphere on one path, the pitch-over is the one that takes this payload along it.
+  const boost = BOOST_PATH[vehicleDataId(vehicle)], leaves = reachable ? boost?.altitude : boost?.transferAltitude ?? boost?.altitude;
+  const onBoostPath = (choice: Omit<DesignChoice, 'kickAngle'>): number | undefined => {
+    if (!boost || leaves === undefined) return undefined;
+    const miss = (kickAngle: number): number => (onPath(steered(nominal, nominal.dynamics!, { ...choice, kickAngle }), boost.t)?.altitude ?? 0) - leaves;
+    let low = 0.5, high = DESIGN_MAX_KICK, above = miss(low), below = miss(high);
+    if (above < 0 || below > 0) return undefined;
+    for (let n = 0; n < 12 && high - low > 0.02; n++) {
+      // the false position, kept off the ends
+      const mid = Math.min(high - 0.1 * (high - low), Math.max(low + 0.1 * (high - low), low + (high - low) * above / (above - below)));
+      const at = miss(mid);
+      if (Math.abs(at) < 100) return Math.round(mid * 100) / 100;
+      if (at > 0) { low = mid; above = at; } else { high = mid; below = at; }
+    }
+    return Math.round((low + high) / 2 * 100) / 100;
+  };
+  const search = (direct: boolean, more: Pick<DesignChoice, 'coastS' | 'cutoffAnomalyDeg' | 'lowAltitude' | 'throttle'> = {}): void => {
+    const known = onBoostPath({ direct, ...more });
+    if (known !== undefined) {
+      const { c, near } = fly({ kickAngle: known, direct, ...more });
+      if (!near && more.lowAltitude !== undefined && c.reason === 'ok') c.reason = 'offTarget';
+      if (near && c.reason === 'maxQ') c.reason = 'ok';
+      if (c.reason === 'ok' || more.cutoffAnomalyDeg !== undefined || more.lowAltitude !== undefined || candidates.some((o) => o.direct === direct && o.reason === 'ok')) return;
+    }
     const seen = new Map<number, DesignCandidate>();
     const best = (): DesignCandidate | undefined => [...seen.values()].filter((c) => c.reason === 'ok').sort((a, b) => b.mass - a.mass)[0];
     const at = (kick: number): DesignCandidate => {
@@ -270,11 +304,26 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const straight = target.perigee <= DIRECT_CEILING, circle = target.apogee - target.perigee <= DIRECT_TOLERANCE;
   const twice = straight && circle && vehicleDataId(vehicle) in TWO_BURN_INSERTION, once = twice && vehicleDataId(vehicle) in ONE_BURN_FIRST;
   const ways = !straight ? [false] : twice && !once ? [false, true] : [true, false];
+  const wholeEllipse = !reachable && straight && vehicleDataId(vehicle) === 'pslvxl';
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
   const bestOf = (direct: boolean): DesignCandidate | null => {
     if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
-    else for (const coastS of direct ? coasts : [undefined]) search(direct, coastS !== undefined ? { coastS } : {});
+    else if (direct && wholeEllipse) {
+      // the shortest coast that reaches it
+      for (const coastS of [60, 110, 160, 210]) {
+        for (const cutoffAnomalyDeg of [5, 10, 15, 20, 25]) search(direct, { coastS, cutoffAnomalyDeg });
+        if (candidates.some((c) => c.direct && c.reason === 'ok')) break;
+      }
+    }
+    else if (!direct && reachable && LOW_INSERTION[vehicleDataId(vehicle)]) {
+      // the highest of the published ones that this payload reaches
+      for (const lowAltitude of LOW_INSERTION[vehicleDataId(vehicle)]) {
+        if (lowAltitude <= target.perigee) search(direct, { lowAltitude });
+        if (candidates.some((c) => !c.direct && c.reason === 'ok')) break;
+      }
+      if (!candidates.some((c) => !c.direct && c.reason === 'ok')) search(direct);
+    } else for (const coastS of direct ? coasts : [undefined]) search(direct, coastS !== undefined ? { coastS } : {});
     return choose(direct);
   };
   let best: DesignCandidate | null = null;

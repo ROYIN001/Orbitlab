@@ -578,6 +578,10 @@ export interface AscentDesign {
   throttle?: number;
   /** the coast before the last stage lights, s, in place of the vehicle's own ignition delay */
   coastS?: number;
+  /** the share of its first stage's load the published cut-off leaves unburnt */
+  coreLeft?: number;
+  /** a single burn all the way into the target's own ellipse, however high: how far past its perigee it ends, deg of true anomaly */
+  cutoffAnomalyDeg?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
   azimuthDeg?: number;
 }

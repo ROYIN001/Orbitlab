@@ -6,7 +6,7 @@ import { ONE_BURN_FIRST, ONE_BURN_RESERVE, TWO_BURN_INSERTION } from '../src/dat
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
-import { ALL_VEHICLES, coastingVehicle, vehicleById } from '../src/data/vehicles';
+import { ALL_VEHICLES, designedVehicle, vehicleById } from '../src/data/vehicles';
 import { designAscent, designedPitchOver, nearInsertion, owedTo } from '../src/physics/ascent-design';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { OMEGA_EARTH } from '../src/physics/constants';
@@ -103,8 +103,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
   });
 
   it('lights the last stage after the coast and touches no other', () => {
-    const v = vehicleById('pslvxl'), c = coastingVehicle(v, 60);
-    expect(coastingVehicle(v, undefined)).toBe(v);
+    const v = vehicleById('pslvxl'), c = designedVehicle(v, { handoverQ: 500, coastS: 60 });
+    expect(designedVehicle(v, undefined)).toBe(v);
     expect(c.stages[3].ignitionDelay).toBe(60);
     expect(c.stages.slice(0, 3)).toEqual(v.stages.slice(0, 3));
     expect(v.stages[3].ignitionDelay).not.toBe(60);

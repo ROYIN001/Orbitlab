@@ -43,4 +43,26 @@ export const TRANSFER_PARKING: Readonly<Record<string, string>> = {
  * target's perigee, where the second burn is made. Webcast telemetry of Es’hail 2 and Telstar 19 VANTAGE: level at 164 to 165 km at the cut-off of
  * both, and at 183 and 251 km a third of an orbit later, for perigees of about 185 and 244 km.
  */
-export const PARKING_PERIGEE: Readonly<Record<string, number>> = { falcon9: 165e3, falconheavy: 165e3 };
+const PARKING_CUTOFF: Readonly<Record<string, { altitude: number } | { above: number }>> = {
+  falcon9: { altitude: 165e3 }, falconheavy: { altitude: 165e3 }, h2a202: { above: 30e3 }, h3: { above: 79e3 },
+};
+export function parkingCutoff(vehicleId: string, perigee: number): number {
+  const rule = PARKING_CUTOFF[vehicleId];
+  return !rule ? perigee : 'above' in rule ? perigee + rule.above : Math.min(perigee, rule.altitude);
+}
+
+/**
+ * PROTOTYPE. The path these launch vehicles leave the atmosphere on, whatever the payload: the height, m, at `t` s, and the lower one of flights
+ * into a high ellipse.
+ */
+export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number }>> = {
+  h2a202: { t: 108, altitude: 54.5e3 },
+  h3: { t: 116, altitude: 43e3 },
+  vegac: { t: 145, altitude: 63e3 },
+  ariane64: { t: 143, altitude: 86e3 },
+  pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3 },
+};
+/** PROTOTYPE: H3's five published plans cut the core off at T+298 to 303 s; its largest load, at the engines' published thrust and Isp, lasts to T+321 s. */
+export const CORE_LEFT: Readonly<Record<string, number>> = { h3: 0.068 };
+/** PROTOTYPE: where Vega-C's third stage ends: 276, 276 and 231 km in the kits of VV26, VV27 and VV28. */
+export const LOW_INSERTION: Readonly<Record<string, readonly number[]>> = { vegac: [276e3, 231e3] };

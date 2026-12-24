@@ -29,7 +29,7 @@
  * P120C keeps 2 s: its separation gap was burn duration, not delay, and was
  * fixed by the B22 mean-thrust correction on the motor itself.
  */
-import type { BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
+import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
 import { boosterSpec, fairingSpec, stageSpec } from './parts';
 
 // ---------------------------------------------------------------- the fleet
@@ -1124,10 +1124,17 @@ export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed
 }
 const OPEN_TOP = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
 
-/** `v` with its last stage lit `coastS` after the separation, in place of the stage's own delay (`AscentDesign.coastS`); `v` itself without one. */
-export function coastingVehicle(v: VehicleSpec, coastS: number | undefined): VehicleSpec {
-  if (coastS === undefined) return v;
-  return { ...v, stages: v.stages.map((s, i) => (i === v.stages.length - 1 ? { ...s, ignitionDelay: coastS } : s)) };
+/**
+ * `v` as a designed ascent flies it (`AscentDesign`): its last stage lit `coastS` after the separation, in place of the stage's own delay, and
+ * `coreLeft` of its first stage's propellant carried to the cut-off unburnt; `v` itself without either.
+ */
+export function designedVehicle(v: VehicleSpec, design: AscentDesign | undefined): VehicleSpec {
+  const { coastS, coreLeft } = design ?? {};
+  if (coastS === undefined && coreLeft === undefined) return v;
+  return { ...v, stages: v.stages.map((s, i) => {
+    const left = i === 0 && coreLeft ? coreLeft * s.propellantMass : 0;
+    return { ...s, ...(left ? { propellantMass: s.propellantMass - left, dryMass: s.dryMass + left } : {}), ...(coastS !== undefined && i === v.stages.length - 1 ? { ignitionDelay: coastS } : {}) };
+  }) };
 }
 
 /**
