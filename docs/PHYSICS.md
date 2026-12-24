@@ -1663,11 +1663,12 @@ so a saved mission flies again without a search. Crewed flights, flights to a st
 flights, custom vehicles, vehicles with a stored programme and missions with guidance set by hand are
 not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
 
-**How near it comes.** On 11 published ascents opened only after the method was frozen, the height was
-off by 18.6 % on average and the speed by 8.6 %; the app before was off by 28.1 and 13.3 %. The bound
-set beforehand was 10 % for each, so the height **fails** it. The worst are PSLV-XL to high ellipses
-(20 to 34 %, too high from the first stage on). The profiles stay class C
-([S20-LV](development/plan/S20-LV.md) §9).
+**How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
+off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
+set beforehand was 10 % for each, so the height **fails** it. Falcon 9 is the farthest (23 %, one
+flight of the ten at 97 %); H-IIA, H3 and PSLV-XL lie under 10 %. That flight's rule was mended
+afterwards, which no unseen flight has judged yet. Falcon Heavy and Electron were compared with no
+flight. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
 
 ## 6. Mission sequencing
 

@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "f14c8b8a0abe0a5b7dd81c58560f890009f12b40",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and the licence change of 2026-12-24 (claude/licence-all-rights-reserved). Two keys differ between the six dumps: about.licenceText and dlg.physics.credits; all others in order."
+    "base": "5be2fbea3dcf9d1dd4ec3628502bf3bd0b86ae96",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and S20-LV's LV-2 and LV-3b. Twenty keys differ between the six dumps: seventeen new (setup.design.* and setup.verdict.standardShort) and three reworded (build.card.solid, build.eng.stand.note.peakVacuum, build.eng.stand.note.solidPeak); all others in order. See docs/development/plan/S20-LV.md."
   },
-  "unionKeys": 5220,
+  "unionKeys": 5223,
   "languages": {
     "en": {
-      "keys": 5206,
-      "ownKeys": 5206,
-      "raw": "e3a215ae731f6cc8ed76d79550180ec31b19515528d8ad6a8bde0cfe0c4251e4",
-      "resolved": "b1acfd08605ac3d2b89a69df3da1b391f0d0203e2beea6cfbe534b3245da93be"
+      "keys": 5223,
+      "ownKeys": 5223,
+      "raw": "b850b5ff9366f6fb92314f99a83ef9603771492e84ac67f87fdd91936dffdd2f",
+      "resolved": "6d3622214f5d6cfeeca686a314782961e32e48321fb8b3bdc6e6bad09a1dbd72"
     },
     "th": {
-      "keys": 5206,
-      "ownKeys": 5206,
-      "raw": "5649818e0f8af3fe59aff5e5849de5dc379de11a998df51f234057393af80206",
-      "resolved": "fb278c37622ec3bde285858c15705363dc3859bef1f22d02e44ab98f134a3f18"
+      "keys": 5223,
+      "ownKeys": 5223,
+      "raw": "961a048a97d48238097138b471b28b3e8956f0c2a3001a8b5b954abc9a408b46",
+      "resolved": "54674c1a3b8614287ed1f4dfdf06a10a0af1dc85e61382d5e6defaed37d743b8"
     },
     "ru": {
-      "keys": 5206,
-      "ownKeys": 5206,
-      "raw": "830e433e478b51ee898a9b8db29e38c868b5a3c10021c446459d6aa3bb649081",
-      "resolved": "cdbefd395471e5012e4a9270c2adfd5067f82394c47eed20d56ffc5b88e6dc16"
+      "keys": 5223,
+      "ownKeys": 5223,
+      "raw": "434efcc06ec5512219c47b6fbe85141c3485581c9125050cbfd037e7d154368e",
+      "resolved": "1ed52fd279a123486b078f17e01277e3a128700e77ed8979e83bbdb0949e7d35"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "643f5b305d609bd211f16c4c3df8f55cc5e943a816835d63e37828fd3e412656",
+    "setup": "6312a99f9da8cb8171539dd34a181ea4d0b8a3fd474cb4ea5bf1f1ad80469a20",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

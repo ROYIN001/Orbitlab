@@ -13,6 +13,7 @@
 - **หลังแก้จุดอ่อนที่พบ:** ค่าคลาดของ 13 เที่ยวเดิมเหลือ 8.8 % ในความสูงและ 6.7 % ในความเร็ว (แอปวันนี้ 25.4 และ 14.3 % เมื่อคิดคะแนนตามเกณฑ์ส่วนที่ 6 อย่างเคร่งครัด) แต่ตัวเลขนี้ปรับจากเที่ยวบินชุดเดียวกัน จึงยังไม่ใช่ข้อพิสูจน์
 - **ต้นเหตุใหญ่ที่พบ:** แอปให้มอเตอร์เชื้อเพลิงแข็งมีแรงขับสูงสุดตั้งแต่วินาทีแรก ทำให้ PSLV และ Vega-C สูงเกินจริงตั้งแต่ต้น เอกสารบอกเพียงค่าสูงสุด ไม่ได้บอกว่าเกิดเมื่อใด
 - **การตัดสิน:** เที่ยวบินอีก 11 เที่ยวปิดไว้ เปิดดูได้ครั้งเดียว และเกณฑ์เขียนไว้ในส่วนที่ 6 ก่อนเห็นผล
+- **ผลสอบสองครั้ง (24 ธ.ค.):** ครั้งแรก 11 เที่ยวบิน ความสูงคลาด 18.6 % คุณเลือกให้แก้ก่อนรวม ครั้งที่สอง 32 เที่ยวบิน คลาด 12.9 % ในความสูงและ 8.4 % ในความเร็ว (แอปเดิม 31.6 และ 12.0 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % ทั้งสองครั้ง หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 10.2 % แต่ตัวเลขนี้ไม่ใช่ผลสอบ (ส่วนที่ 9 ถึง 11)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -320,3 +321,67 @@ By §9's scorer; the method of §9 gives 13.3 and 7.6 % on the same 24. These fl
 - **Zuma is reported apart**: neither its mass nor its orbit was published. So 32 flights are graded.
 
 L3 asks for the same share as before, 7 of 10.
+
+**The result.** The method was frozen at commit `8ed704ba`, every mission flown with it, and the set opened once, on 24 December at 10:17Z. **The height bound fails again.**
+
+| | A, per flight | B, repeats and vehicles | bound |
+|---|---|---|---|
+| L1 height | **12.9 %** (six-DOF 11.8) | **11.3 %** (10.8) | 10 %, **fails** |
+| L2 speed | 8.4 % (8.3) | 8.1 % (8.1) | 10 %, holds |
+| App of then: height, speed | 31.6, 12.0 % | 24.2, 10.6 % | |
+| L3 nearer than the baseline | 29 of 32 | | 7 of 10, holds |
+| L4 more than 5 points farther | Iridium NEXT 5 (+83), TESS (+5.0) | | none, **fails** |
+| L5 orbits kept | TESS and H-IIA F26 end off their high ellipses, where the app of then ends on them; of all 35 flown, 32 end on their target against 19 | | none lost, **fails** |
+| L6 | every vehicle stays class C | | |
+
+By vehicle, height and speed, designed against the app of then: Falcon 9 (10 flights) 22.8 and 16.9 % against 20.4 and 14.4; H-IIA (4) 5.0 and 5.1 against 10.2 and 4.1; H3 (1) 9.8 and 6.5 against 25.8 and 10.6; PSLV-XL (17) 9.2 and 4.2 against 43.6 and 12.5. This split was made after the opening. Vega-C, Ariane 64, Falcon Heavy and Electron have no flight in the set, and the last two none in the first either.
+
+One technical change was made to the scorer after the opening: the published feed of OTV-5 ends at staging, and the scorer looked for a second stage's cut-off in it. All its rows are graded.
+
+**A second scorer**, the reference seat, coded §6 from its text alone: 21.2 % in height (B 17.9), 8.4 % in speed (B 8.2), 28 of 32 nearer. The verdict is the same on both. The gap is one reading: it lets the model coast on past its own cut-off, where ours holds the last height, and PSLV-C25 waits 18 minutes there. With the height held its figure is 13.3 %.
+
+| Flight | designed | six-DOF | app of then |
+|---|---|---|---|
+| Falcon 9 CRS-12 | 16.4, 18.9 % | 16.8, 19.0 % | 18.2, 17.6 % |
+| Falcon 9 X-37B OTV-5 | 24.0, 22.0 % | 24.5, 22.2 % | 21.9, 21.0 % |
+| Falcon 9 Iridium NEXT 3 | 10.0, 10.4 % | 10.1, 10.2 % | 10.4, 5.9 % |
+| Falcon 9 KoreaSat 5A | 16.3, 8.2 % | 16.8, 8.2 % | 31.7, 9.6 % |
+| Falcon 9 Hispasat 30W-6 | 9.2, 17.7 % | 8.5, 17.7 % | 14.7, 11.7 % |
+| Falcon 9 Iridium NEXT 5 | 97.4, 19.2 % | 84.9, 19.2 % | 13.7, 17.4 % |
+| Falcon 9 CRS-14 | 6.6, 28.4 % | 6.8, 28.3 % | 13.9, 21.4 % |
+| Falcon 9 TESS | 24.4, 21.6 % | 24.2, 21.6 % | 18.6, 12.2 % |
+| Falcon 9 Iridium NEXT 6 GRACE-FO | 13.0, 9.8 % | 9.5, 9.3 % | 41.3, 22.8 % |
+| Falcon 9 SES-12 | 10.3, 12.5 % | 9.5, 12.6 % | 19.6, 4.9 % |
+| H-IIA F18 QZS-1 | 6.1, 4.9 % | 4.9, 4.6 % | 10.3, 3.6 % |
+| H-IIA F23 GPM | 4.3, 6.4 % | 4.4, 6.0 % | 17.5, 6.2 % |
+| H-IIA F25 Himawari-8 | 4.4, 5.1 % | 3.8, 4.8 % | 8.4, 2.8 % |
+| H-IIA F26 Hayabusa2 | 5.1, 4.1 % | 5.6, 4.0 % | 4.7, 3.9 % |
+| H3 F5 QZS-6 | 9.8, 6.5 % | 9.7, 6.6 % | 25.8, 10.6 % |
+| PSLV-C11 Chandrayaan-1 | 10.5, 2.7 % | 11.1, 2.8 % | 44.1, 13.1 % |
+| PSLV-C17 GSAT-12 | 8.6, 4.6 % | 7.2, 4.6 % | 48.9, 11.4 % |
+| PSLV-C22 IRNSS-1A | 10.9, 5.8 % | 8.4, 5.7 % | 51.9, 10.4 % |
+| PSLV-C24 IRNSS-1B | 16.2, 3.3 % | 17.5, 3.3 % | 49.2, 10.9 % |
+| PSLV-C25 Mars Orbiter Mission | 8.7, 6.7 % | 8.6, 6.6 % | 43.9, 13.8 % |
+| PSLV-C26 IRNSS-1C | 9.5, 4.6 % | 6.1, 4.5 % | 46.2, 12.0 % |
+| PSLV-C27 IRNSS-1D | 11.6, 4.1 % | 8.0, 4.0 % | 47.3, 11.7 % |
+| PSLV-C28 DMC3 | 2.8, 2.8 % | 2.8, 2.7 % | 38.8, 13.5 % |
+| PSLV-C30 AstroSat | 24.7, 3.9 % | 25.8, 3.4 % | 45.5, 11.1 % |
+| PSLV-C31 IRNSS-1E | 11.4, 4.2 % | 7.8, 4.1 % | 46.8, 11.7 % |
+| PSLV-C33 IRNSS-1G | 9.7, 4.8 % | 6.4, 4.7 % | 47.1, 11.6 % |
+| PSLV-C34 Cartosat-2C | 3.8, 4.1 % | 3.7, 3.8 % | 35.8, 14.0 % |
+| PSLV-C36 Resourcesat-2A | 3.5, 3.0 % | 2.9, 3.2 % | 39.5, 14.3 % |
+| PSLV-C37 Cartosat-2D and 103 satellites | 4.7, 4.5 % | 4.6, 4.3 % | 36.4, 14.1 % |
+| PSLV-C38 Cartosat-2E | 3.2, 4.3 % | 3.1, 4.1 % | 36.3, 14.5 % |
+| PSLV-C41 IRNSS-1I | 11.7, 3.9 % | 8.2, 3.8 % | 47.8, 11.9 % |
+| PSLV-C47 Cartosat-3 | 4.7, 4.4 % | 4.6, 4.3 % | 36.1, 13.0 % |
+
+(Height, speed. H-IIA F15, F21 and F24, whose points the set's own rule leaves ungraded, are apart.)
+
+**What the set showed.**
+
+1. Iridium NEXT 5 (97 %) is one rule: with the first stage expended, the search found reserve enough for one long burn straight to 625 km, where the flight parked near 183 km and burned twice.
+2. Falcon 9 of this set is Block 4, which climbs slower early on (1.5 to 1.8 km at T+30 s; Block 5, the app's, 1.8 to 2.9).
+3. TESS, 362 kg, was lofted to 255 km; the design stays at 170.
+4. PSLV-C30 left at an inclination of 6°, and no height of its boost path was published for that heading.
+
+**Mended after the opening, so not proven by this set:** a payload above 6.5 t takes one burn only to the low orbit itself (`ONE_BURN_HEAVIEST`), and a design that does not end on its target gives way to the vehicle's own guidance where that does (`ownReaches`; TESS and H-IIA F26), so no mission loses an orbit it had. With both, the same 32 flights give 10.2 and 8.2 % (B 9.2 and 8.0), Falcon 9 alone 13.7 and 16.2 %, no flight is more than 5 points farther than the baseline, and the 24 of §10 do not move. Both sets are spent: a third exam needs flights nobody here has read.
