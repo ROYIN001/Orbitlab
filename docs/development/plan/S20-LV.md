@@ -388,3 +388,27 @@ One technical change was made to the scorer after the opening: the published fee
 **Mended after the opening, so not proven by this set:** a payload above 6.5 t takes one burn only to the low orbit itself (`ONE_BURN_HEAVIEST`), and a design that does not end on its target gives way to the vehicle's own guidance where that does (`ownReaches`; TESS and H-IIA F26), so no mission loses an orbit it had. With both, the same 32 flights give 10.2 and 8.2 % (B 9.2 and 8.0), Falcon 9 alone 13.7 and 16.2 %, no flight is more than 5 points farther than the baseline, and the 24 of §10 do not move. Both sets are spent: a third exam needs flights nobody here has read.
 
 **The owner's decision** (2026-12-24, 11:03Z): "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" (merge the ones with the better result now, go on mending the ones that have not passed). So Launch searches for H-IIA, H3, PSLV-XL, Vega-C and Ariane 64, and Falcon 9 keeps its own guidance until it is mended and passes a third set. The 22 flights of H-IIA, H3 and PSLV-XL in this set were off by 8.5 % in height and 4.5 % in speed (36.7 and 10.9 % in the app of then), all nearer than the baseline. Both exams were flown without the daily space weather the app loads; with it, and with the mending, the 22 are off by 8.7 and 4.5 %, which is what the page says (9 and 4 %). Vega-C and Ariane 64 were nearer on the first set. Two vehicles had no flight to judge them: Electron is searched for, since on the sourced data its own guidance falls short of orbit at 90 % of its rated load; Falcon Heavy waits with Falcon 9.
+
+## 12. Falcon 9 mended, and the terms of its third exam (24 December 2026)
+
+All fifteen Falcon 9 flights of §6 and §11 are open now, and so shape the method.
+
+**What they say.** Ten are Block 4 or older; the app's Falcon 9 is a Block 5. The older ones climb more slowly from the pad (1.5 km at T+30 s against 1.8 to 2.9), cut their first stage off at 2.1 to 2.3 km/s even where it was expended, and burn the second stage some 25 s longer. No setting of a Block 5's ascent gives that. The five Block 5 flights are the measure of the app's rocket.
+
+**What changed.** The first of two burns to a low circle ends at 183 km (`LOW_INSERTION`), as on Iridium NEXT 3, 5 and 7, and not at the plan's 200. A design's own insertion height is now flown as given, also below 200 km.
+
+| Mean over the open flights | height | speed |
+|---|---|---|
+| Block 5 (SAOCOM 1A, Iridium NEXT 7, Es'hail 2, Telstar 19 VANTAGE, Crew Dragon Demo-1) | 5.6 % | 7.9 % |
+| Block 4 (ten) | 12.9 % | 16.4 % |
+
+These flights shaped the method and prove nothing. Demo-1 is flown here as cargo; the app does not design a crewed flight.
+
+**The terms, written before the third set was collected.**
+
+- The set is Falcon 9 Block 5 flights that no file of this work or of `tests/validation` has used, gathered by the reference seat under the rule of the second set. Older blocks and Falcon Heavy are reported apart.
+- The bounds are §6's, for this vehicle alone: L1 and L2 at 10 % for the mean height and speed error, one vote per flight; L3 nearer than the vehicle's own guidance on 7 of 10; L4 none more than 5 points farther; L5 no orbit lost.
+- Flights that repeat each other (mass and apogee within 2 %, inclination within 2°) share a vote in a second reading, and both must hold.
+- The flights are flown with the app's daily space weather (`src/physics/flight-data.ts`), which the first two exams left out.
+- Fewer than eight graded flights decide nothing: the result is then told as a comparison.
+- Launch searches for Falcon 9's ascents only if every bound holds. Otherwise it keeps its own guidance and the owner is told.
