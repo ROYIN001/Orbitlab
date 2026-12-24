@@ -36,6 +36,8 @@ export interface CdmObject {
   state: PosVel;
   /** the position covariance in the object's radial, transverse, normal axes, m² */
   covRtn: Mat3;
+  /** position and velocity together in the same axes, 36 numbers by rows (m², m²/s, m²/s²); null where the message does not give every velocity row */
+  covariance: number[] | null;
 }
 
 export interface ConjunctionMessage {
@@ -59,6 +61,8 @@ export class CdmError extends Error {}
 
 const STATE = ['X', 'Y', 'Z', 'X_DOT', 'Y_DOT', 'Z_DOT'] as const;
 const COV = ['CR_R', 'CT_R', 'CT_T', 'CN_R', 'CN_T', 'CN_N'] as const;
+/** the lower triangle of the velocity rows, as the format lists it */
+const COV_RATES = ['RDOT', 'TDOT', 'NDOT'].flatMap((row, i) => ['R', 'T', 'N', 'RDOT', 'TDOT', 'NDOT'].slice(0, 4 + i).map((column) => `C${row}_${column}`));
 
 /** A date as CCSDS writes it (UTC): 2008-06-27T15:34:55.320, or with a day of the year, 2008-179T15:34:55.320. */
 function julianOf(s: string): number {
@@ -103,11 +107,15 @@ export function parseCdm(text: string): ConjunctionMessage {
     // AF-8 (M-ORBIT-071): a covariance must be positive definite (Sylvester's criterion), or no probability can come of it
     const det = rr * (tt * nn - nt * nt) - tr * (tr * nn - nt * nr) + nr * (tr * nt - tt * nr);
     if (!(rr > 0 && rr * tt - tr * tr > 0 && det > 0)) throw new CdmError(`the covariance of ${m.get('OBJECT') ?? 'an object'} is not positive definite`);
+    const rates = COV_RATES.map((k) => (m.get(k) ? Number(m.get(k)) : NaN));
+    const triangle = [rr, tr, tt, nr, nt, nn, ...rates];
+    const covariance = !rates.every(Number.isFinite) ? null
+      : Array.from({ length: 36 }, (_, k) => { const i = Math.max(Math.floor(k / 6), k % 6), j = Math.min(Math.floor(k / 6), k % 6); return triangle[i * (i + 1) / 2 + j]; });
     return {
       role: m.get('OBJECT') ?? '', designator: m.get('OBJECT_DESIGNATOR') ?? '', name: m.get('OBJECT_NAME') ?? '',
       frame: (m.get('REF_FRAME') ?? '').toUpperCase(),
       state: { r: v3(x, y, z), v: v3(vx, vy, vz) },
-      covRtn: [[rr, tr, nr], [tr, tt, nt], [nr, nt, nn]],
+      covRtn: [[rr, tr, nr], [tr, tt, nt], [nr, nt, nn]], covariance,
     };
   };
   const tca = head.get('TCA');
@@ -138,4 +146,36 @@ export function cdmProbability(m: ConjunctionMessage, radius: number): Probabili
   const [a, b] = m.objects;
   const [covA, covB] = cdmCovariances(m);
   return collisionProbability(a.state, covA, b.state, covB, radius);
+}
+
+/** Whether a symmetric matrix of 6 x 6 is positive definite, by the pivots of its correlations. */
+function positiveDefinite(c: readonly number[]): boolean {
+  const scale = [0, 7, 14, 21, 28, 35].map((k) => Math.sqrt(c[k])), L: number[][] = [];
+  if (!scale.every((x) => x > 0)) return false;
+  for (let i = 0; i < 6; i++) {
+    L.push([]);
+    for (let j = 0; j <= i; j++) {
+      let x = c[6 * i + j] / (scale[i] * scale[j]);
+      for (let k = 0; k < j; k++) x -= L[i][k] * L[j][k];
+      // under rounding there is no telling the sign
+      if (i === j && !(x > 1e-13)) return false;
+      L[i].push(i === j ? Math.sqrt(x) : x / L[j][j]);
+    }
+  }
+  return true;
+}
+
+/** What a message says of one object, by its catalogue number: enough to carry its uncertainty on, or why not. */
+export type MessageStart =
+  | { ok: true; tca: number; frame: string; r: number[]; v: number[]; covariance: number[] }
+  | { ok: false; why: 'other' | 'rates' | 'indefinite' };
+
+export function messageStart(m: ConjunctionMessage, satnum: string | number): MessageStart {
+  const wanted = Number(satnum);
+  const o = wanted > 0 ? m.objects.find((x) => /^\d+$/.test(x.designator) && Number(x.designator) === wanted) : undefined;
+  if (!o) return { ok: false, why: 'other' };
+  if (!o.covariance) return { ok: false, why: 'rates' };
+  if (!positiveDefinite(o.covariance)) return { ok: false, why: 'indefinite' };
+  const { r, v } = o.state;
+  return { ok: true, tca: m.tca, frame: o.frame, r: [r.x, r.y, r.z], v: [v.x, v.y, v.z], covariance: o.covariance };
 }

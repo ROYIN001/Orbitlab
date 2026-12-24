@@ -73,8 +73,13 @@ describe('OE-7 panel', () => {
     }
   });
 
-  it('says of the two sources that cannot be chosen that they are not available yet', () => {
-    expect([text.th.soon, text.en.soon, text.ru.soon]).toEqual(['ยังไม่เปิดใช้', 'Not available yet', 'Пока недоступно']);
+  it('says of a message and of a fit that cannot be chosen what to do first', () => {
+    for (const words of [text.th, text.en, text.ru]) {
+      expect(new Set([words.noMessage, words.noRates, words.indefinite, words.noFit]).size).toBe(4);
+      expect(words.downFit).toContain('{b}');
+      expect(words.fitNote).toContain('{at}');
+      expect(words.messageNote).toContain('{at}');
+    }
   });
 
   it('prints a distance with three or four figures, in metres under a kilometre', () => {

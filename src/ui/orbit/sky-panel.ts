@@ -51,7 +51,7 @@ import { footprintAngle } from '../../orbit/applications';
 import { GROWTH_PER_DAY, uncertaintyAt } from '../../orbit/uncertainty';
 import { ephemerisOf, type Conjunction } from '../../orbit/screening';
 import { runScreeningJob } from '../../orbit/screening-job';
-import { cdmCovariances, cdmProbability, parseCdm, type ConjunctionMessage } from '../../orbit/cdm';
+import { cdmCovariances, cdmProbability, messageStart, parseCdm, type ConjunctionMessage } from '../../orbit/cdm';
 import { encounterPlane, encounterPlaneSvg } from '../../orbit/encounter-plane';
 import { rtnAxes, rtnToFrame, type Mat3 } from '../../orbit/conjunction';
 import { overflightsInSlices, type Overflight } from '../../orbit/overflights';
@@ -727,6 +727,7 @@ export class RealSky {
       return {
         files: tool === 'oe3' ? this.fileInputs(o) : undefined,
         estimate: (at: number) => uncertaintyAt(o, at).sigma, sets: this.setsOf(o), suns: () => this.suns(),
+        message: this.cdm?.msg ? messageStart(this.cdm.msg, o.el.satnum) : null,
         remember: (value?: Trajectory) => { if (!cancel.signal.aborted) this.trajectory = value; },
         openFiles: () => this.showTool(o, 'oe3', filesTitle[getLang()]),
         jd, elements: o.el, table: earthOrientation(), name: o.el.name ?? String(o.el.satnum), model: skyFacts(o).deepSpace ? 'SDP4' : 'SGP4',

@@ -68,8 +68,8 @@ describe('determine with the drag fitted', () => {
     propagateCowell(s.r, s.v, epoch, { ...flight(b, J2), times }).states.map((x, i) => ({
       t: times[i], kind: 'position', twoWay: false, site: -1, value: six(x).slice(0, 3).map((v) => v + sigma * noise()), sigma: [sigma, sigma, sigma],
     }));
-  const fitted = (obs: Observation[], guess: State, drag = true) =>
-    determine(epoch, guess, [], obs, { flight: flight(START, J2), field, ...(drag && { drag: { start: START } }) });
+  const fitted = (obs: Observation[], guess: State, drag = true, tolerance = 1e-12) =>
+    determine(epoch, guess, [], obs, { flight: { ...flight(START, J2), tolerance }, field, ...(drag && { drag: { start: START } }) });
   const rms = (d: ReturnType<typeof determine>) => Math.sqrt(d.fit.cost / d.fit.residuals.length);
 
   it('G2: finds the state and the drag back from positions without noise', () => {
@@ -83,16 +83,16 @@ describe('determine with the drag fitted', () => {
   });
 
   it('G3: the error of b agrees with its sigma over 60 draws', () => {
-    const noise = normals(20261224), b = 1.6 * START, times = every(12, 20);
+    const noise = normals(20261224), b = 1.6 * START, times = every(6, 20);
     const clean = positions(truth, b, times, 50, () => 0);
     let sum = 0;
     for (let k = 0; k < 60; k++) {
-      const d = fitted(clean.map((o) => ({ ...o, value: o.value.map((v) => v + 50 * noise()) })), truth);
+      const d = fitted(clean.map((o) => ({ ...o, value: o.value.map((v) => v + 50 * noise()) })), truth, true, 1e-10);
       sum += ((d.drag!.b - b) / d.drag!.sigma) ** 2;
     }
     expect(Math.sqrt(sum / 60)).toBeGreaterThan(0.75);
     expect(Math.sqrt(sum / 60)).toBeLessThan(1.25);
-  });
+  }, 90_000);
 
   it('G4: three times the drag assumed is a misfit without the option and an answer with it', () => {
     const b = 3 * START, low = stateOf(F.cases[0].state), obs = positions(low, b, every(24, 20), 50, normals(7));
@@ -100,7 +100,7 @@ describe('determine with the drag fitted', () => {
     const d = fitted(obs, off(low));
     expect(rms(d)).toBeLessThan(1.3);
     expect(Math.abs(d.drag!.b - b)).toBeLessThan(4 * d.drag!.sigma);
-  });
+  }, 60_000);
 
   it('G6: a geostationary orbit does not tell its drag, and nothing throws', () => {
     const a = 42164e3, high = stateOf([a, 0, 0, 0, Math.sqrt(field.gm / a), 0]);

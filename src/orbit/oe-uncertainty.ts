@@ -4,6 +4,9 @@
  * the object's radial, along-track and cross-track axes, axes held (src/astro/tools/covariance.ts says what that
  * means).
  *
+ * It can also start from an orbit OE-8 fitted, with the drag where that was fitted, or from a conjunction message
+ * (S20-3B-followup.md, sections 2 and 3); both give a covariance of their own.
+ *
  * The job adds no arithmetic of its own beyond the orbit's period. The first covariance is `typedFirst` of typed
  * figures at the app's SGP4 state, or `historyOf`'s scatter of the object's earlier element sets at the newest set's
  * epoch; the arc and its transition matrices are `transitionMatrices`; each row is `carryCovariance` and `curveOf`.
@@ -12,14 +15,16 @@
  */
 import { ECSS_LEVELS } from '../astro/base/activity';
 import { EGM2008_20 } from '../astro/base/egm2008-20';
-import type { State } from '../astro/base/frames';
+import { type State, framesAt } from '../astro/base/frames';
 import { type EopTable, type Jd2, eopAt, jd2, utcToTai } from '../astro/base/time';
 import { type CowellOptions, propagateCowell, temeToGcrfState } from '../astro/propagate/core';
 import { utcAfter } from '../astro/propagate/environment';
 import { isoOf } from '../astro/tools/calendar';
 import { carryCovariance, curveOf } from '../astro/tools/covariance';
+import { carryWithDrag, dragSensitivity } from '../astro/tools/drag';
 import { transitionMatrices } from '../astro/tools/transition';
 import { typedFirst } from '../astro/tools/typed';
+import { type FrameName, toGcrf } from '../astro/tools/views';
 import { type LeftOut, historyOf } from './oe-history';
 import { HOURS, intervalOf } from './oe-uncertainty-data';
 import { minutesSinceEpoch, satrecFrom, sgp4 } from './sgp4';
@@ -43,10 +48,18 @@ export interface UncertaintyRequest {
    * The first covariance. Typed: three position sigmas (m) and the growth (m a day), each finite and above 0,
    * at `jd`. A history: the object's element sets, whose scatter about its mean is the first covariance at the
    * newest set's epoch, where the arc then starts (`jd` and `el` are not read); `windowDays` 7, 14, 30, or null
-   * for every set.
+   * for every set. A fit: OE-8's instant, state and covariance (GCRF), and its drag where that was fitted, which is
+   * then the drag flown in place of `ratio`'s. A message: the state in its frame and the covariance in the object's
+   * own axes at the time of closest approach (a Julian date, UTC).
    */
-  first: { sigmas: number[]; growth: number } | { sets: ElementSet[]; windowDays: number | null };
+  first: { sigmas: number[]; growth: number } | { sets: ElementSet[]; windowDays: number | null } | { fit: FittedStart } | { message: MessageGiven };
 }
+
+export interface FittedStart {
+  start: Jd2; r: number[]; v: number[]; covariance: number[];
+  drag?: { b: number; sigma: number; cross: number[] };
+}
+export interface MessageGiven { tca: number; frame: string; r: number[]; v: number[]; covariance: number[] }
 
 export interface HistoryUsed {
   /** How many earlier sets were used. */
@@ -76,16 +89,23 @@ export interface CarriedRow {
 const RATIOS = [0.005, 0.01, 0.02, 0.05];
 /** A typed figure the job takes: finite and above 0. */
 const typed = (x: number): boolean => Number.isFinite(x) && x > 0;
+const numbers = (a: number[], count: number): boolean => Array.isArray(a) && a.length === count && a.every(Number.isFinite);
+const stateOf = (r: number[], v: number[]): State => ({ r: { x: r[0], y: r[1], z: r[2] }, v: { x: v[0], y: v[1], z: v[2] } });
+const MESSAGE_FRAMES = ['EME2000', 'GCRF', 'ITRF'];
 
 export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: number) => void): {
   rows: CarriedRow[]; interval: number; quality: 'data' | 'held' | 'none'; period: number; history: HistoryUsed | null;
   /** Only where the object comes down before the span ends: when, seconds from the start. There are no rows then. */
   down?: number;
 } {
-  // 1. What is refused. A request is typed figures when `first` has `sigmas`, and a history otherwise.
+  // 1. What is refused. A request is typed figures when `first` has `sigmas`, and a fit or a message by its name; a history otherwise.
   const given = p.first;
   const taken = 'sigmas' in given
     ? given.sigmas.length === 3 && given.sigmas.every(typed) && typed(given.growth) && Number.isFinite(p.jd)
+    : 'fit' in given ? numbers([given.fit.start.a, given.fit.start.b], 2) && numbers(given.fit.r, 3) && numbers(given.fit.v, 3) && numbers(given.fit.covariance, 36)
+      && (!given.fit.drag || (typed(given.fit.drag.b) && typed(given.fit.drag.sigma) && numbers(given.fit.drag.cross, 6)))
+    : 'message' in given ? Number.isFinite(given.message.tca) && MESSAGE_FRAMES.includes(given.message.frame)
+      && numbers(given.message.r, 3) && numbers(given.message.v, 3) && numbers(given.message.covariance, 36)
     : given.windowDays === null || [7, 14, 30].includes(given.windowDays);
   if (!(HOURS as readonly number[]).includes(p.hours) || ![0, 2, 4, 20].includes(p.degree) || !RATIOS.includes(p.ratio) || !taken) {
     throw Error('Invalid settings');
@@ -93,15 +113,32 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
   const { gm, radius } = EGM2008_20;
   const interval = intervalOf(p.hours);
 
-  let epoch: Jd2, state: State, first: number[], history: HistoryUsed | null = null;
+  let held = false;
+  const orientation = (utc: Jd2) => {
+    const eop = eopAt(p.table, utc);
+    if (eop.quality === 'held') held = true;
+    return eop;
+  };
+  // `start` is GCRF; `first` is in its axes, except a fit's, which is in GCRF itself.
+  let epoch: Jd2, start: State, first: number[], history: HistoryUsed | null = null;
   if ('sigmas' in given) {
     // 2. The start, typed: the app's SGP4 state at the Sky reading, TEME, whose z axis is the pole.
     const sat = satrecFrom(p.el);
     const r: number[] = [], v: number[] = [];
     if (sgp4(sat, minutesSinceEpoch(sat, p.jd), r, v)) throw Error('SGP4');
     epoch = jd2(p.jd);
-    state = { r: { x: r[0] * 1000, y: r[1] * 1000, z: r[2] * 1000 }, v: { x: v[0] * 1000, y: v[1] * 1000, z: v[2] * 1000 } };
+    const state = { r: { x: r[0] * 1000, y: r[1] * 1000, z: r[2] * 1000 }, v: { x: v[0] * 1000, y: v[1] * 1000, z: v[2] * 1000 } };
     first = typedFirst(given.sigmas, given.growth, state, { gm, radius, j2: p.degree > 0 ? -Math.sqrt(5) * EGM2008_20.c[3] : 0 });
+    start = temeToGcrfState(state, epoch, orientation);
+  } else if ('fit' in given) {
+    epoch = given.fit.start;
+    start = stateOf(given.fit.r, given.fit.v);
+    first = given.fit.covariance;
+  } else if ('message' in given) {
+    const m = given.message;
+    epoch = jd2(m.tca);
+    start = toGcrf(m.frame.toLowerCase() as FrameName, stateOf(m.r, m.v), framesAt(epoch, orientation(epoch)));
+    first = m.covariance;
   } else {
     // 3. The start, a history: the scatter of the earlier sets about their mean, at the newest set's epoch.
     const { sets, windowDays } = given;
@@ -118,18 +155,12 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
     }
     const newest = sets[h.newest];
     epoch = { a: newest.jdEpoch, b: newest.jdEpochFrac };
-    state = h.state;
+    start = temeToGcrfState(h.state, epoch, orientation);
     first = h.scatter.covariance;
   }
 
   // 4. The flight: the arc and its transition matrices, GCRF.
-  let held = false;
-  const orientation = (utc: Jd2) => {
-    const eop = eopAt(p.table, utc);
-    if (eop.quality === 'held') held = true;
-    return eop;
-  };
-  const start = temeToGcrfState(state, epoch, orientation);
+  const fitted = 'fit' in given ? given.fit : undefined, spread = p.drag ? fitted?.drag : undefined;
   const times = Array.from({ length: 1 + p.hours * 3600 / interval }, (_, i) => interval * i);
   const flight: CowellOptions = {
     times,
@@ -138,7 +169,7 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
       sun: p.sun, moon: p.moon, radiation: p.radiation,
       drag: p.drag ? { model: 'msis', activity: ECSS_LEVELS.moderate } : null,
     },
-    body: { mass: 1, dragArea: p.ratio, srpArea: p.ratio, cd: 2.2, cr: 1.3 },
+    body: { mass: 1, dragArea: spread ? spread.b / 2.2 : p.ratio, srpArea: p.ratio, cd: 2.2, cr: 1.3 },
     tolerance: p.hours <= 24 ? 1e-11 : 1e-9, recordShadow: false, eop: orientation,
   };
   // An arc that drag brings down within the span has no cloud at its end, and the 25 flights through the thick air
@@ -148,12 +179,14 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
     if (lifetime !== null) return { rows: [], interval, quality: 'none', period: 0, history, down: lifetime };
   }
   const run = transitionMatrices(start.r, start.v, epoch, flight, { onProgress: (fraction) => { progress(fraction); } });
-  if (!run || run.states.length !== times.length) throw Error('Incomplete propagation');
+  const along = spread && dragSensitivity(start.r, start.v, epoch, flight, spread.b / 10);
+  if (!run || run.states.length !== times.length || along === null) throw Error('Incomplete propagation');
 
   // 5. The rows: the first covariance carried to each instant, and what the straight axes leave out there.
   const tai = utcToTai(epoch);
   const rows = times.map((t, i): CarriedRow => {
-    const carried = carryCovariance(first, run.matrices[i], run.states[i], start);
+    const carried = spread && along ? carryWithDrag(first, spread, run.matrices[i], along[i], run.states[i])
+      : carryCovariance(first, run.matrices[i], run.states[i], fitted ? undefined : start);
     const curve = curveOf(carried.covariance, run.states[i], gm);
     if (![...carried.covariance, ...carried.sigmas, ...curve.sigmas, curve.inward, curve.size].every(Number.isFinite)) throw Error('Invalid covariance');
     return {

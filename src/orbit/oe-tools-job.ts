@@ -85,7 +85,7 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
           return;
         }
         const accepted = input.kind === 'history-life' ? validHistoryLife(data, input)
-          : input.kind === 'determine' ? validDetermination(data)
+          : input.kind === 'determine' ? validDetermination(data) && (data.status !== 'done' || !data.carry || !!data.carry.drag === !!input.fitDrag)
           : input.kind === 'observations' ? validExample(data)
           : input.kind === 'uncertainty' ? validCarried(data, input.hours)
           : input.kind === 'relative' ? validRelative(data, input)
@@ -175,6 +175,11 @@ function validDetermination(data: Determination): boolean {
       || typeof d.size !== 'number' || typeof d.condition !== 'number'
       || !numbers(d.r, 3) || !numbers(d.v, 3) || !numbers(d.sigmas, 6) || !numbers(d.fromSet, 3)
       || !whole(d.sites) || typeof d.rms !== 'number' || !Number.isFinite(d.span) || !(d.span >= 0)) return false;
+  if (d.carry !== undefined) {
+    const { start, covariance, drag } = d.carry;
+    if (!start || !Number.isFinite(start.a) || !Number.isFinite(start.b) || !numbers(covariance, 36)
+        || (drag !== undefined && !(typeof drag.b === 'number' && typeof drag.sigma === 'number' && numbers(drag.cross, 6)))) return false;
+  }
   const { kinds, residuals } = d;
   if (d.odd !== undefined && !(whole(d.odd) && d.odd < d.count)) return false;
   if (typeof kinds !== 'object' || kinds === null || Array.isArray(kinds) || !Array.isArray(residuals)) return false;
