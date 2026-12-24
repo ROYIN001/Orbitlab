@@ -9,6 +9,10 @@ const AXES = ['x', 'y', 'z'] as const;
 const PAIR_TOLERANCE = 1e-9;
 const finiteVector = (value: Vec3) => AXES.every(axis => Number.isFinite(value[axis]));
 
+/** The share of the gas left that a coast turn leaves untouched when its burn is close, and when there is time to turn slowly: a turn costs gas as its rate. */
+export const HURRIED_RESERVE = 0.2;
+export const UNHURRIED_RESERVE = 0.75;
+
 /** Impulse per kg for existing balanced, opposed-force, pure-axis couples.
  * For equal applied force F on the two jets, M=F[(r1-r2)×d] and
  * mdot=F/g0*(1/Isp1+1/Isp2). Unequal max thrust is balanced at the smaller
@@ -86,7 +90,7 @@ function impulseCost(momentum: Vec3, efficiency: Vec3): number {
  * Until a directional underactuated planner exists, a missing axis suppresses
  * all new slew rates conservatively. Existing measured rotation is untouched. */
 export function fuelAwareCoastRates(input: CoastPointingInput): CoastPointingBudget {
-  const reserve = input.reserveFraction ?? 0.2;
+  const reserve = input.reserveFraction ?? HURRIED_RESERVE;
   if (!finiteVector(input.requestedRatesBody) || !finiteVector(input.omegaBody)
     || !Number.isFinite(input.remainingGasKg) || input.remainingGasKg < 0
     || !Number.isFinite(reserve) || reserve < 0 || reserve > 1) throw new RangeError('Invalid coast-pointing budget');

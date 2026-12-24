@@ -6,7 +6,8 @@ import { quatRotate } from '../src/physics/rigid/math';
 import { elementsFromState } from '../src/physics/orbital';
 import type { BurnPlan } from '../src/physics/mission';
 import { MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { v3 } from '../src/physics/vec3';
+import { angleBetween, normalize, sub, v3 } from '../src/physics/vec3';
+import { desiredVelocity } from '../src/physics/guidance';
 
 const boundary = (sim: Simulation) => sim.burns;
 
@@ -81,5 +82,75 @@ describe('physical burn-pointing timeout', () => {
     boundary(sim).checkBurn(sim.state.elements);
     expect(sim.state.status).toBe('burn');
     expect(sim.events.some(event => event.key === 'evt.burnAlignmentTimeout')).toBe(false);
+  });
+
+  /** Falcon 9's second stage a minute past the perigee of a 200 x 6,660 km orbit, its nose along its path, with `gasKg` of attitude gas and the burn to its mission's 500 km, at the next perigee, half a turn away. */
+  function coastToPerigee(gasKg: number): Simulation {
+    const sim = new Simulation(rigidMission('leo'), { headless: true, equations: false });
+    sim.state.t = 0; sim.step(0);
+    sim.vehicle.stages[0].attached = false; sim.vehicle.activeIndex = 1; sim.vehicle.fairingAttached = false;
+    sim.vehicle.stages[1].propellant = 12000; sim.vehicle.stages[1].ignited = true; sim.vehicle.stages[1].cutoff = true;
+    const build = () => buildRigidVehicle(sim.vehicle, { pressure: 0, coreThrottle: 0, boosterThrottle: 0, time: 1000, rcsConsumedKgByStage: sim.rigidRuntime!.consumed });
+    const own = build().rcs.find((r) => r.stageId === build().rcsThrusters[0].stageId)!;
+    sim.rigidRuntime!.consumed[own.stageId] = own.initialPropellantKg - gasKg;
+    const snapshot = build(), perigee = R_EARTH + 200e3, a = R_EARTH + 3430e3, speed = Math.sqrt(MU_EARTH * (2 / perigee - 1 / a)), h = Math.SQRT1_2;
+    // the nose along +y, the way it flies
+    const body = { r: v3(perigee, 0, 0), v: v3(0, speed, 0), attitudeQ: { w: h, x: 0, y: 0, z: h }, omegaBody: v3(0, 0, speed / perigee) };
+    Object.assign(sim.state, { t: 1000, status: 'coast', liftoff: true, r: body.r, v: body.v, dir: quatRotate(body.attitudeQ, v3(1, 0, 0)), altitude: 200e3, altitudeAGL: 200e3,
+      mass: snapshot.mass, elements: elementsFromState(body.r, body.v), rigid: sim.rigidRuntime!.telemetry(body, 1000, snapshot) });
+    sim.rigidRuntime!.snapshot = snapshot;
+    sim.plan.burns = [{ id: 'shape', kind: 'shapeAtApoapsis', atU: 'asap', targetPeriapsis: 500e3, dvEstimate: 900, maxDuration: 600, done: false }];
+    sim.burns.scheduleNextBurn(sim.state.elements);
+    return sim;
+  }
+
+  it('turns slowly to a far burn when the gas is short, and lights it', () => {
+    const sim = coastToPerigee(6);
+    expect(sim.burns.unhurriedTurn).toBe(true);
+    expect(sim.burns.preorientS).toBeGreaterThan(400);
+    while (!sim.done && sim.state.t < 13000 && !sim.events.some((e) => /burnComplete|burnAlignmentTimeout/.test(e.key))) sim.step(sim.suggestedDt());
+    expect(sim.events.map((e) => e.key)).toContain('evt.burnComplete');
+  }, 120_000);
+
+  it('leaves a turn alone that has gas to spare', () => {
+    // gas for a hundred times the rate
+    const sim = coastToPerigee(30), rate = sim.rigidRuntime!.unhurriedRate.bind(sim.rigidRuntime!);
+    sim.rigidRuntime!.unhurriedRate = (snapshot) => 100 * rate(snapshot);
+    sim.burns.scheduleNextBurn(sim.state.elements);
+    expect(sim.burns.unhurriedTurn).toBe(false);
+    expect(sim.burns.preorientS).toBe(240);
+  });
+
+  it('turns before a plane change to the plane the burn then flies', () => {
+    // apoapsis a quarter of a turn from the node, where turning the plane about the node and turning it about the stage are far apart
+    const sim = coastToPerigee(30), burns = sim.burns;
+    const at = { r: v3(R_EARTH + 6660e3, 0, 0), v: v3(0, 4000 * Math.cos(0.5), 4000 * Math.sin(0.5)) };
+    const tilted = { r: v3(at.r.x * Math.cos(0.2), 0, at.r.x * Math.sin(0.2)), v: at.v };
+    const burn = { id: 'shape', kind: 'shapeAtApoapsis' as const, atU: 'asap' as const, targetPeriapsis: 500e3, targetInclination: 0.3, dvEstimate: 900, maxDuration: 600, done: false };
+    burns.rigidBurnForecast = null;
+    const before = burns.burnAttitude(burn, tilted, v3(1, 0, 0));
+    Object.assign(sim.state, { r: tilted.r, v: tilted.v, currentBurn: null, nextBurnTime: sim.state.t });
+    burns.rigidScheduledContext = null;
+    burns.startBurn(burn);
+    const during = normalize(sub(desiredVelocity(tilted.r, tilted.v, burn.kind, undefined, burn.targetPeriapsis, burn.targetInclination, sim.state.burnPlaneNormal!), tilted.v));
+    expect(angleBetween(before, during)).toBeLessThan(1e-9);
+    const other = normalize(sub(desiredVelocity(tilted.r, tilted.v, burn.kind, undefined, burn.targetPeriapsis, burn.targetInclination), tilted.v));
+    expect(angleBetween(other, during)).toBeGreaterThan(3 * Math.PI / 180);
+  });
+
+  it('starts a transfer whose plane changes at the apoapsis from the node of a slightly elliptic parking orbit', () => {
+    // Falcon 9's 165 x 335 km, its perigee at the northernmost point: the apoapsis of a transfer begun there turns no plane
+    const orbit = (apogee: number) => {
+      const sim = coastToPerigee(30), rp = R_EARTH + 165e3, inc = 28.6 * Math.PI / 180, speed = Math.sqrt(MU_EARTH * (2 / rp - 2 / (rp + R_EARTH + apogee)));
+      const r = v3(rp * Math.cos(inc), 0, rp * Math.sin(inc)), v = v3(0, speed, 0);
+      Object.assign(sim.state, { r, v, altitude: 165e3, elements: elementsFromState(r, v), currentBurn: null, nextBurnTime: -1 });
+      sim.plan.burns = [{ id: 'raise', kind: 'raiseApoapsis', atU: 'node', targetApoapsis: 20000e3, dvEstimate: 2000, done: false }];
+      sim.burns.scheduleNextBurn(sim.state.elements);
+      return { wait: sim.state.nextBurnTime - sim.state.t, period: sim.state.elements.period };
+    };
+    const near = orbit(335e3), far = orbit(900e3);
+    expect(near.wait / near.period).toBeGreaterThan(0.22);
+    expect(near.wait / near.period).toBeLessThan(0.27);
+    expect(far.wait).toBeLessThan(60); // at the perigee: there the transfer is cheaper by more
   });
 });

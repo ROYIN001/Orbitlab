@@ -15,7 +15,6 @@ import { nosePointingTarget } from '../rigid/guidance-attitude';
 import { propagateCoast } from '../rigid/orbit-prediction';
 import type { RigidState } from '../rigid/integrator';
 import type { RigidTelemetry } from '../rigid/telemetry';
-import { BURN_PREORIENT_TIME } from './constants';
 import { groundPointEci, groundVelocityEci } from '../orbital';
 import type { StageState } from '../vehicle';
 import type { Simulation } from '../simulation';
@@ -157,7 +156,7 @@ export class RigidLink {
     let window = Infinity;
     if (s.status === 'coast') {
       if (!(s.nextBurnTime > s.t)) return 0;
-      window = s.nextBurnTime - BURN_PREORIENT_TIME - HELD_BURN_MARGIN_S - s.t;
+      window = s.nextBurnTime - sim.burns.preorientS - HELD_BURN_MARGIN_S - s.t;
     }
     if (descent) {
       window = sim.shipDescent.coastWindow();

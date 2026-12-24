@@ -487,3 +487,22 @@ The reference seat drew 21 Starlink flights from eight pairs of group and site; 
 **What it is worth.** Every bound holds, on heavy payloads to low circles, with masses that are estimates. For light payloads, transfer orbits and flights back to the launch site the evidence is the third set, which shaped the method: 9.1 and 5.9 %. The profiles stay class C. Falcon Heavy has no published flight to check it on and keeps its own guidance.
 
 **The owner's decision** (24 December, on these figures): "เปิดใช้เลย". Launch searches for Falcon 9's ascents from #360 on.
+
+## 15. The burns after the ascent (24 December 2026)
+
+§13 left MTG-S1 and O3b mPower 11-13 with a low perigee in six-DOF, and said that the search reaches 23 of 23 orbits. That count looked at the heights of the orbits only. On those two flights the plane was missed in the point mass as well: MTG-S1 ended at 28.4° (21.2° asked), O3b mPower 11-13 at 28.2° (16.9° asked). Neither fault is the ascent's. Three things after it were wrong.
+
+1. **Where the transfer starts.** An apoapsis burn turns the plane only where the apoapsis lies near the equator, so a transfer that needs it starts at the node. The planner kept that rule for round parking orbits and started from the perigee above an eccentricity of 0.01. The designed ascents of Falcon 9 park at 165 km by the perigee asked for, 0.010 and 0.013 on these two flights, and their perigee is 28° north. Up to 0.02 the transfer now starts at the node; that costs the raise at most 3 % more.
+2. **The plane the stage turns to.** Before a plane change the six-DOF stage turned to a plane through its own position, and the burn then flew one that keeps the line of nodes, 7 to 12° away. The engine waited minutes for the second turn. Both now use the burn's plane.
+3. **How fast it turns.** The gas a turn costs grows with its rate, and each turn could spend four fifths of what was left, with hours in hand. A stage short of gas now starts the turn earlier and keeps three quarters of its gas through it (`planTurn` in `src/physics/sim/burns.ts`). Stages with gas to spare turn as before.
+
+| Six-DOF, with the designed ascent | before | now | asked for |
+|---|---|---|---|
+| MTG-S1 | 169 × 65,131 km, 28.7° | 335 × 65,116 km, 21.2° | 334 × 65,206 km, 21.2° |
+| O3b mPower 11-13 | 171 × 6,650 km, 28.6° | 301 × 6,653 km, 16.9° | 300 × 6,662 km, 16.9° |
+| EchoStar 25 | 208 × 21,979 km, 28.6° | 265 × 21,979 km, 26.9° | 264 × 22,015 km, 26.9° |
+| Sirius SXM-11 | 181 × 19,599 km, 28.6° | 200 × 19,599 km, 27.0° | 200 × 19,628 km, 27.0° |
+
+All four missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,098 km at 21.2° and 301 × 6,651 km at 16.9°), and the five other flights of the third set to high orbits fly as before. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
+
+The 122 cases of the fleet matrix end exactly as before in the point mass, on the vehicles' own guidance. These are the third set's flights, which are open: they show the faults mended, and prove nothing new about the ascents. The gas the stage starts with (30 kg) is an estimate.
