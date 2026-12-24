@@ -1,6 +1,6 @@
-# PEG and IGM: the target plane is held from where the plane through the vehicle is ill-defined
+# PEG and IGM: the target plane where the plane through the vehicle is ill-defined
 
-> **Taken up again on 24 December 2026** on main `ad3bfaa1`, in a pull request that replaces #327. §1 to §10 are the record of 16 December and are not rewritten. Two things changed in between: #326 let the flight this package began with reach its target by itself, and since #356 and #360 the app flies PEG by default on seven launchers. §11 has the new figures and the rule as it is now, which no longer releases the plane; where it and an earlier section disagree, §11 is right.
+> **Taken up again on 24 December 2026** on main `ad3bfaa1`, in a pull request that replaces #327. §1 to §10 are the record of 16 December and are not rewritten. Two things changed in between: #326 let the flight this package began with reach its target by itself, and since #356 and #360 the app flies PEG by default on seven launchers. §11 has the new figures and the rule as it is now: the plane is no longer held, it turns at a limited rate. Where §11 and an earlier section disagree, §11 is right.
 
 The six-DOF Falcon Heavy `leo/25` flight on IGM, pinned as a known miss since W-L (`tests/heavy/explicit-matrix.ts`), missed its target because PEG and IGM aim at a plane that is ill-defined at one point of every minimum-inclination ascent. The laws now hold the plane from the first guidance cycle at which the two planes through the vehicle are within 4° of each other. The rule is the owner's choice of 2026-12-16 among the forms measured here ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-16 (the explicit laws' target plane…)"). The work was run as one package under [HANDOVER-S20](../HANDOVER-S20.md) §4 and §7: the cases by a separate author before the code, an implementer, an independent reviewer, the orchestrating session's own gate.
 
@@ -197,25 +197,35 @@ The table is for the owner's signature once the heavy and fleet run is in.
 
 **It matters more than it did.** On 16 December nobody flew PEG or IGM unless they chose it by hand at the Engineer level. Since then Launch designs an ascent for H-IIA, H3, PSLV-XL, Vega-C, Ariane 64, Electron and Falcon 9, and a designed ascent flies PEG.
 
-**The plane is not released any more.** §6's rule released it on a cycle without a solution. A second independent review, on this main, found what that costs. Ariane 64 leaves Kourou at 5.3°, where the two planes are within 4° for most of the ascent and a small change of the plane is a large change of its node. PEG fails single cycles there, on main as well, late in the core's burn and at staging. The plane was dropped and taken anew up to seventeen times in a flight, and the node ended 1.9° to 2.1° from the one set, where 1.5° is on target. The first measurement of this section had looked at the inclination and the Δv, not at the node, and said that no mission lost its orbit. Asked which form to use, the owner answered "ทำให้ไม่พลาดเป้าเลยได้มั้ย" (can it be made never to miss). Held to the end of the ascent it is so for every ascent the app designs:
+**Holding is given up.** Two reviews on this main found what it costs when the user has set the orbit's node, which the measurement of §5 had not looked at (it read the inclination and the Δv).
 
-| | Main | §6's rule | Held to the end |
+- *Held and released on a failed cycle* (§6's rule). Ariane 64 leaves Kourou at 5.3°, where the two planes are close for most of the ascent and a small change of the plane is a large change of its node. PEG fails single cycles there, on main as well. The plane was dropped and taken anew up to seventeen times in a flight, and the node ended 1.9° to 2.1° from the one set; 1.5° is on target.
+- *Held to the end.* Angara-A5's latitude from Plesetsk stops just short of the inclination, so the planes never come closer than about 3.6°. The one taken just before is the wrong one of the two: five flights on PEG and IGM by hand end 1.6° to 2.1° from the node, on target on main.
+
+Asked which form to use after the first, the owner answered "ทำให้ไม่พลาดเป้าเลยได้มั้ย" (can it be made never to miss).
+
+**The rule now: the target plane turns no faster than 0.02 °/s.** The law is given a plane that turns toward the plane through the vehicle's position at `PLANE_TURN_RATE` at most, whether or not it finds a solution. Where that plane turns more slowly it is the plane, to the bit. Where it jumps the command follows over minutes instead of a second, and ends in the plane main would have ended in. There is no angle to choose, nothing to take or drop.
+
+| On target, or as said | Main | Held to the end | At most 0.02 °/s |
 |---|---|---|---|
-| 51 flights with the node set, on target | 48 | 46 | 48 |
-| of them, the 31 the app designs | 31 | 30 | 31, the node within 1.02° |
-| 65 designed missions, on target | 65 | 65 | 65 |
-| 102 flights on PEG and IGM by hand, on target | 99 | 99 | 99 |
-| A change above 1 °/s, in the 102 and in the 65 | 39, 2 | 2, 0 | 0, 0 |
-| 280 flights with an engine out or a loss of thrust, in orbit and on target | 42, 29 | not flown | 42, 29 |
+| 217 flights with the node set | 186 | 181 | 186, none lost |
+| of them, the 31 the app designs | 31 | 31 | 31, the node within 1.02° |
+| 210 more, at 1.4, 2.4 and 3 times the lightest payload | 164 | not flown | 165, none lost |
+| 65 designed missions | 65 | 65 | 65 |
+| 102 flights on PEG and IGM by hand (§5's set) | 99 | 99 | 99 |
+| 280 flights with an engine out or a loss of thrust: in orbit, on target | 42, 29 | 42, 29 | 42, 29, the same flights |
+| 22 flights whose law is made to fail for 115 to 200 s near the point | 22 | Angara-A5 misses | 22 |
+| A change above 1 °/s, in the 217, the 102 and the 65 | 88, 39, 2 | 0, 0, 0 | 4, 3, 0 |
 
-- **The misses that are left are not the plane's.** Each is on main as well: PEG chosen by hand on the vehicle's own pitch-over with a load near its rating. With the node set: Ariane 64 `gto/90` and `leo/90`, and Electron `leo/90`. With it free: Ariane 64 `gto/90`, and Soyuz-2.1b `iss/50` and `gto/90`. The app's own design brings the three of Ariane 64 and Electron to their targets.
-- **The search chooses the same pitch-over** in all 65 missions, on every rule.
-- **Six-DOF.** Eight designed ascents in the crosswind reach their targets on both codes. Their largest swing goes from 0.67 to 0.09 °/s.
-- **Δv left.** The worst of the 65 is Electron `leo/25`, −14.7 of 2,533 m/s. Of the 102, PSLV-XL `gto/25` on PEG by hand loses 87.2 m/s, and not to the plane: with a light payload PEG turns the last stage some 80° below the horizon to be rid of speed, on both codes, and when it stops hangs on the last digits. One kilogram more of payload moves main's own result by over 100 m/s.
-- **The node moves** where the plane is held, by up to 1.1° against main, inside the 1.5° of the target. Where the mission leaves the node free nothing is asked of it.
-- **Inclination.** One flight of the 102 ends more than 0.002° further from it: Long March 5 `gto/90` on PEG, 0.0039° for 0.0009°.
+- **The rate.** 0.1, 0.05, 0.03, 0.02 and 0.01 °/s were flown over the 217. None loses a flight. A change above 0.3 °/s is left in 104, 77, 41, 19 and 6 of them (106 on main). 0.02 has the smallest worst loss of Δv, 4.7 m/s; 0.03 has one of 71.7, 0.01 one of 7.0.
+- **What it does less well than holding.** A few flights on PEG or IGM by hand still swing by more than 1 °/s: Soyuz-2.1b (up to 4.2 °/s, 8.0 on main) and Vostok. In the 210, six do, 96 on main, the largest 5.9 °/s for 10.6. In flight F3 the out-of-plane angle reaches 2.0° to 2.7° where the held plane kept it under 1.5°.
+- **The flights that miss are not the plane's.** All 31 of the 217 miss on main too: 22 are Soyuz-2.1a, Long March 2D, Sputnik and Vostok to `leo`, which reach an orbit with the right node but not the mission's; nine are laws chosen by hand on the vehicle's own pitch-over (Ariane 64, Electron, Soyuz-2.1b, Vulcan). With the node free, three of the 102: Ariane 64 `gto/90`, and Soyuz-2.1b `iss/50` and `gto/90`, on PEG. The app's own design brings those of Ariane 64 and Electron to their targets.
+- **The search chooses the same pitch-over** in all 65 missions. 50 of the 65 flights and 59 of the 102 are the same to the last figure.
+- **Δv left.** Of the 65 the worst is H3 `sso/90`, −8.8 of 1,033 m/s, and the best H3 `sso/50`, +15.5. Of the 102 the worst is −2.7 m/s.
+- **Inclination.** One flight in all the sets ends more than 0.002° further from it: Electron `leo/50` as designed, 0.018° for 0.008°.
+- **Six-DOF.** Twelve designed ascents in the crosswind: ten on target on main, eleven now, none lost. H3 `sso/90` misses on both, by 12 km of a 600 km orbit, and turns a little faster now (0.82 °/s for 0.38); H3 `sso/50` missed by as much on main and meets its target now, though its design also came out with another guidance cycle. That H3's designed ascents to `sso` can miss in six-DOF is a finding about main, not about the plane. Falcon 9 and Electron to `leo` go from 0.42 to 0.67 °/s down to 0.13 to 0.27.
 
-**The cases** (`tests/explicit-plane.test.ts`, 45). L4 and L4b asked for the release and now ask that the plane is kept. F6 is new: Ariane 64 to a node set by hand, on the vehicle's own pitch-over and on the app's design, with cycles that fail while the plane is held. All six failed on §6's rule. F5's flight was recorded again on main, before the change, because #356 moved Falcon 9's vehicle data. It is the same to the last bit with the plane held.
+**The cases** (`tests/explicit-plane.test.ts`, 36). T1 and L1 to L6 are the turning, the readout, the copies, a law that fails and comes back, and the directions recorded on `f72179e`. F6 is new: Ariane 64 to a set node on two pitch-overs and Angara-A5 on three, each on target and under 1 °/s. The cases of the held plane went with the rule they described. Two bounds of the flights F2 and F3 are wider than §7's, because the rule is another one: 0.5 °/s for 0.2, and 3° for 1.5°. The second was set after seeing the first run (2.0° to 2.7°). F5's flight was recorded again on main, before the change, because #356 moved Falcon 9's vehicle data.
 
 **What the heavy and fleet suites do not cover.** Neither flies a designed ascent or a set node. For those the evidence is this section and the default suite.
 

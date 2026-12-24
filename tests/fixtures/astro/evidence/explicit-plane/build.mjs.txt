@@ -1,5 +1,5 @@
 import { rolldown } from '/home/user/Orbitlab/node_modules/rolldown/dist/index.mjs';
 const S = process.argv[2];
-for (const [n, tree] of [['old', S + '/old'], ['new', '/home/user/Orbitlab'], ['nr', S + '/nr']]) for (const f of ['node', 'probe', 'six']) {
+for (const [n, tree] of [['old', S + '/old'], ['fin', '/home/user/Orbitlab']]) for (const f of ['n2', 'six', 'scan']) {
   const b = await rolldown({ input: `${S}/${f}.ts`, platform: 'node', resolve: { alias: { '@tree': tree } }, logLevel: 'silent' });
   await b.write({ file: `${S}/${f}-${n}.mjs`, format: 'esm', codeSplitting: false }); }
