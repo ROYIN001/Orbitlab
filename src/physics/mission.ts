@@ -1092,7 +1092,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
     dvStrong - ascentCostHere(h, ha) >= ASCENT_MARGIN_REQUIRED;
 
   const parkingDesign = cfg.guidance.design?.parking === true && parkingOverride > 0;
-  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : parkingDesign ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target));
+  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : cfg.guidance.design && parkingOverride > 0 ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target));
   // The ascent flies straight into the transfer ellipse whose apogee is the
   // target (capped): that is what most launchers do, it saves a restart, and —
   // more importantly for the guidance — it gives the closed loop and the

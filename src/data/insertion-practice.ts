@@ -32,6 +32,11 @@ export const ONE_BURN_RESERVE = 0.01;
  * To an orbit no higher than the low insertion of the two burns, one burn is all there is (Crew Dragon, 12.1 t to about 200 km).
  */
 export const ONE_BURN_HEAVIEST = 6500;
+/**
+ * The least inclination of an orbit reached so, deg: every one of those flights went to a polar or a sun-synchronous orbit. CHORUS (2.8 t, 600 km, 53.5 deg)
+ * and Globalstar-2R (4 t, 900 km, 52 deg) took two burns.
+ */
+export const ONE_BURN_INCLINATION = 80;
 
 /**
  * The launch vehicles whose first upper-stage burn, on a flight to a high transfer, ends on a near-circular parking orbit; the
@@ -69,10 +74,12 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, string>> = {
 /**
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
- * has a lower path of its own on PSLV (`transferAltitude`). Not in it: Falcon 9, whose booster's way home sets its path (64 to 85 km at the cut-off),
- * and Falcon Heavy and Electron, for which no two flights with heights were found.
+ * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
+ * (`returnAltitude`). Not in it: Falcon Heavy and Electron, for which no two flights with heights were found.
  */
-export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; source: string }>> = {
+export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number; source: string }>> = {
+  falcon9: { t: 117, altitude: 36.3e3, returnAltitude: 41.9e3,
+    source: 'webcast overlays of 2025 and 2026 as read by flightreplay (github.com/egnaro9/flight-replay, e882d3a5): 33 to 40 km at T+120 s of the overlay’s clock, 3 s behind lift-off’s (`BOOST_THROTTLE`), on 33 flights to a drone ship with 3.8 to 17 t, 40 to 44 km on 18 back to the launch site' },
   h2a202: { t: 108, altitude: 54.5e3, source: 'JAXA, launch plans of H-IIA F30, F31, F34, F36 and F37: 53 to 56 km at SRB-A separation, T+108 s, with 2.4 to 4.0 t to 250 to 800 km' },
   h3: { t: 116, altitude: 43e3, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9: 43 to 44 km at SRB-3 separation, T+116 s, with 2.7 to 4.9 t' },
   vegac: { t: 145, altitude: 63e3, source: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t' },
@@ -89,7 +96,28 @@ export const CORE_LEFT: Readonly<Record<string, { share: number; source: string 
   h3: { share: 0.051, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)' },
 };
 
-/** Where the third stage of a two-burn flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. Others go to the plan's own low orbit. */
-export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; source: string }>> = {
+/**
+ * The throttle a first stage flies, [s from lift-off, share of its thrust], where its flights show it. Falcon 9's is worked out from the speed and height of
+ * the overlay: the thrust the vehicle's published masses need at each second to gain what the flights gain. It is the published full thrust to T+46 s,
+ * 78 % through the speed of sound, and 94 % after it. The overlay shows the first motion 3 s after its clock's zero on every flight, and the
+ * full thrust from there on: its times are read as 3 s late.
+ */
+export const BOOST_THROTTLE: Readonly<Record<string, { points: readonly (readonly [number, number])[]; source: string }>> = {
+  falcon9: { points: [[46, 1], [50, 0.78], [55, 0.78], [61, 0.94]], source: 'webcast overlays of 53 flights of 2025 and 2026 (flightreplay, first 200 s, once a second)' },
+};
+
+/**
+ * How far above the airflow a first stage flies its nose once the air is thin, deg, and the dynamic pressure, Pa, below which it does. Falcon 9's flights turn over more slowly than
+ * gravity alone would have them from T+90 s to the cut-off (10 deg against 14 from T+90 to T+120 s): the angle is the one with which the model keeps to
+ * their heights through the second stage's burn as well.
+ */
+export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number; source: string }>> = {
+  falcon9: { deg: 8, belowQ: 12e3, source: 'fitted to eight of the webcast overlays of 2025 and 2026 (flightreplay)' },
+};
+
+/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
+export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; source: string }>> = {
   vegac: { altitudes: [276e3, 231e3], source: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)' },
+  falcon9: { altitudes: [165e3], lowTarget: { below: 300e3, altitude: 140e3 }, straightBelow: 260e3,
+    source: 'webcast overlays of 2025 and 2026 (flightreplay): level at 154 to 170 km at the first cut-off for circles of 450 to 900 km (Kuiper, BlueBird, Globalstar, CHORUS, Transporter), at 138 to 143 km for Starlink’s of about 290 km; 183 km on OneWeb 21 and on Iridium NEXT 3, 5 and 7' },
 };

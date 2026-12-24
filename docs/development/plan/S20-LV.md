@@ -15,6 +15,8 @@
 - **การตัดสิน:** เที่ยวบินอีก 11 เที่ยวปิดไว้ เปิดดูได้ครั้งเดียว และเกณฑ์เขียนไว้ในส่วนที่ 6 ก่อนเห็นผล
 - **ผลสอบสองครั้ง (24 ธ.ค.):** ครั้งแรก 11 เที่ยวบิน ความสูงคลาด 18.6 % คุณเลือกให้แก้ก่อนรวม ครั้งที่สอง 32 เที่ยวบิน คลาด 12.9 % ในความสูงและ 8.4 % ในความเร็ว (แอปเดิม 31.6 และ 12.0 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % ทั้งสองครั้ง หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 10.2 % แต่ตัวเลขนี้ไม่ใช่ผลสอบ (ส่วนที่ 9 ถึง 11)
 - **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
+- **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
+- **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -388,3 +390,100 @@ One technical change was made to the scorer after the opening: the published fee
 **Mended after the opening, so not proven by this set:** a payload above 6.5 t takes one burn only to the low orbit itself (`ONE_BURN_HEAVIEST`), and a design that does not end on its target gives way to the vehicle's own guidance where that does (`ownReaches`; TESS and H-IIA F26), so no mission loses an orbit it had. With both, the same 32 flights give 10.2 and 8.2 % (B 9.2 and 8.0), Falcon 9 alone 13.7 and 16.2 %, no flight is more than 5 points farther than the baseline, and the 24 of §10 do not move. Both sets are spent: a third exam needs flights nobody here has read.
 
 **The owner's decision** (2026-12-24, 11:03Z): "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" (merge the ones with the better result now, go on mending the ones that have not passed). So Launch searches for H-IIA, H3, PSLV-XL, Vega-C and Ariane 64, and Falcon 9 keeps its own guidance until it is mended and passes a third set. The 22 flights of H-IIA, H3 and PSLV-XL in this set were off by 8.5 % in height and 4.5 % in speed (36.7 and 10.9 % in the app of then), all nearer than the baseline. Both exams were flown without the daily space weather the app loads; with it, and with the mending, the 22 are off by 8.7 and 4.5 %, which is what the page says (9 and 4 %). Vega-C and Ariane 64 were nearer on the first set. Two vehicles had no flight to judge them: Electron is searched for, since on the sourced data its own guidance falls short of orbit at 90 % of its rated load; Falcon Heavy waits with Falcon 9.
+
+## 12. Falcon 9 mended, and the terms of its third exam (24 December 2026)
+
+All fifteen Falcon 9 flights of §6 and §11 are open now, and so shape the method.
+
+**What they say.** Ten are Block 4 or older; the app's Falcon 9 is a Block 5. The older ones climb more slowly from the pad (1.5 km at T+30 s against 1.8 to 2.9), cut their first stage off at 2.1 to 2.3 km/s even where it was expended, and burn the second stage some 25 s longer. No setting of a Block 5's ascent gives that. The five Block 5 flights are the measure of the app's rocket.
+
+**What changed.** The first of two burns to a low circle ends at 183 km (`LOW_INSERTION`), as on Iridium NEXT 3, 5 and 7, and not at the plan's 200. A design's own insertion height is now flown as given, also below 200 km.
+
+| Mean over the open flights | height | speed |
+|---|---|---|
+| Block 5 (SAOCOM 1A, Iridium NEXT 7, Es'hail 2, Telstar 19 VANTAGE, Crew Dragon Demo-1) | 5.6 % | 7.9 % |
+| Block 4 (ten) | 12.9 % | 16.4 % |
+
+These flights shaped the method and prove nothing. Demo-1 is flown here as cargo; the app does not design a crewed flight.
+
+**The terms, written before the third set was collected.**
+
+- The set is Falcon 9 Block 5 flights that no file of this work or of `tests/validation` has used, gathered by the reference seat under the rule of the second set. Older blocks and Falcon Heavy are reported apart.
+- The bounds are §6's, for this vehicle alone: L1 and L2 at 10 % for the mean height and speed error, one vote per flight; L3 nearer than the vehicle's own guidance on 7 of 10; L4 none more than 5 points farther; L5 no orbit lost.
+- Flights that repeat each other (mass and apogee within 2 %, inclination within 2°) share a vote in a second reading, and both must hold.
+- The flights are flown with the app's daily space weather (`src/physics/flight-data.ts`), which the first two exams left out.
+- Fewer than eight graded flights decide nothing: the result is then told as a comparison.
+- Launch searches for Falcon 9's ascents only if every bound holds. Otherwise it keeps its own guidance and the owner is told.
+
+## 13. The third exam, a second mending, and the terms of a fourth (24 December 2026)
+
+**The result.** The reference seat gathered 53 Falcon 9 Block 5 flights of 2025 and 2026 from webcast overlays (flightreplay), 23 of them graded: the others carried classified or shared payloads of unknown mass. The method was frozen at `f1737759` and the set opened once.
+
+| Mean over 23 flights | height | speed | orbits reached |
+|---|---|---|---|
+| The search, point mass | 14.6 % | 6.1 % | 23 |
+| The search, six-DOF | 14.8 % | 6.2 % | 21 |
+| Falcon 9's own guidance | 20.5 % | 9.2 % | 9 |
+| The app before S20-LV | 19.9 % | 8.8 % | 9 |
+
+With repeats sharing a vote (20 votes) the search is at 15.3 and 6.5 %. A second scorer, written from §6 and §12 alone, found 14.5 and 6.1 %.
+
+- **L1 fails** (10 % asked). L2 holds.
+- L3 holds: nearer on 17 of 23.
+- **L4 fails** on one flight, CHORUS (+58.5 points): flown in one long burn to 600 km, where the flight took two.
+- L5 holds.
+
+So Launch still does not search for Falcon 9.
+
+**What the 53 flights show.** They are open now, and so shape the method.
+
+- They leave the atmosphere on nearly one path whatever they carry, as the other launchers do: 36.3 km (± 1.35) at T+120 s of the overlay's clock to a drone ship, 41.9 km (± 1.7) with the booster on its way back to the launch site. §11's reading, that Falcon 9 has no such path, came from flights of older blocks.
+- The first motion shows 3 s after the overlay's zero, on every flight. From there the gain in speed asks for the full published thrust to about T+46 s, 78 % of it through the speed of sound, and 94 % afterwards. The app held full thrust until 22 kPa, and 75 % above it.
+- From about T+90 s the nose is held above the airflow.
+- The first of two burns ends at 154 to 170 km, at 138 to 143 km for Starlink, and at 183 km on OneWeb 21 and Iridium NEXT. The ships to the station go straight to 200 and 252 km.
+- One burn to a circle is flown only by light payloads to polar and sun-synchronous orbits.
+
+**What changed.** `BOOST_PATH`, `BOOST_THROTTLE`, `NOSE_UP`, `LOW_INSERTION` and `ONE_BURN_INCLINATION` in `src/data/insertion-practice.ts` carry these for Falcon 9. The other launchers fly as before. A flight carries the throttle and the nose in its own design (`boostThrottle`, `noseUp`), so the vehicle's guidance is untouched.
+
+| The same 23 flights, now open | height | speed |
+|---|---|---|
+| All 23 | 9.1 % | 5.9 % |
+| The 8 the nose angle was set on | 9.3 % | 4.9 % |
+| The 15 others | 9.0 % | 6.5 % |
+
+It is nearer than the own guidance on all 23, and all 23 reach their orbits. The path and the throttle were read from all 53, so **none of this is proof**. Read with the overlay's clock 3 s late, the errors are 5.3 and 4.1 %; that reading was found after the opening and decides nothing. On the five older Block 5 flights the errors grew to 7.9 and 9.7 % (5.6 and 7.9 before), most of it on Crew Dragon Demo-1 (15.1 and 21.2), which climbs more gently than any cargo flight.
+
+Over the fleet's twelve Falcon 9 cases (four orbits at 25, 50 and 90 % load) the search reaches all twelve; the own guidance reaches nine.
+
+**In six-DOF** MTG-S1 and O3b mPower 11-13 end with a low perigee: before the last burn the upper stage does not come round within the time its attitude gas allows (`evt.burnAlignmentTimeout`). Both end the same way on the vehicle's own guidance, so the fault is the coast's and not the ascent's. It is left for work of its own.
+
+**The terms of a fourth exam, written before its set is drawn.**
+
+- All that is left unseen is Starlink: 126 flights of flightreplay in groups 6, 10, 11, 12, 13, 15 and 17. Their masses are estimates. A pass speaks for heavy payloads to low circles and for nothing else.
+- The reference seat draws up to three flights from each pair of group and launch site, in the order of the sha256 of their names, and gives missions only.
+- The bounds are §12's: L1 and L2 at 10 %, L3 on 7 of 10, L4 none more than 5 points farther, L5 no orbit lost. In the second reading each pair of group and site has one vote, and both readings must hold.
+- The overlay's clock is taken as it stands. The reading 3 s late is told beside it.
+- The set is opened once, with the method frozen and its commit named.
+- Whether Falcon 9 is then turned on, on that much evidence, is the owner's to say.
+
+## 14. The fourth exam (24 December 2026)
+
+The reference seat drew 21 Starlink flights from eight pairs of group and site; the index holds none of group 12. The method was frozen at `c554f43b` (the same tree as `d10f267b` on main), all 63 traces were flown and hashed, and the set was opened once.
+
+| | One vote per flight (21) | One vote per pair (8) |
+|---|---|---|
+| The search, point mass: height, speed | 8.8 %, 4.1 % | 8.6 %, 4.1 % |
+| The search, six-DOF | 9.3 %, 4.4 % | 9.1 %, 4.4 % |
+| Falcon 9's own guidance | 16.9 %, 11.6 % | 17.0 %, 11.6 % |
+
+- **L1 and L2 hold**, in the point mass and in six-DOF, in both readings.
+- L3 holds: nearer on 20 of 21. L4 holds: none farther.
+- L5 holds as it is written, and says nothing here: the own guidance brings none of the 21 to orbit, so none could be lost. The search brings 17. It misses on four:
+  - Starlink 17-12, with an estimated 17.5 t to a sun-synchronous orbit, is more than the model's rocket carries there with its booster on a drone ship. No design is found, so the own guidance flies.
+  - Starlink 11-12, 11-15 and 11-23 go to 53° from Vandenberg. The app's corridor there ends at 61.6° (`src/data/sites.ts`), so the second burn has to turn the plane as well, runs dry, and leaves them at 180 × 288 km. The ascent itself is 5.9 to 7.4 % off in height.
+- A second scorer, written from the terms alone, found the same figures.
+- Beside it: with the overlay's clock read 3 s late the search is 5.0 and 3.9 % off. The first motion shows 2.5 to 3.2 s after zero on these 21 flights too.
+
+**What it is worth.** Every bound holds, on heavy payloads to low circles, with masses that are estimates. For light payloads, transfer orbits and flights back to the launch site the evidence is the third set, which shaped the method: 9.1 and 5.9 %. The profiles stay class C. Falcon Heavy has no published flight to check it on and keeps its own guidance.
+
+**The owner's decision** (24 December, on these figures): "เปิดใช้เลย". Launch searches for Falcon 9's ascents from #360 on.

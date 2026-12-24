@@ -4,25 +4,25 @@
     "base": "d30f6ec60c776aea4210388784759cb3eca01383",
     "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the launch windows and Sun-synchronous targets' pull request (#361). Two keys differ between the six dumps: one new (setup.verdict.noSunSync) and one reworded in Russian (data.from.snapshot); all others in order. See docs/development/reports/3B-OE-live-test.md."
   },
-  "unionKeys": 5224,
+  "unionKeys": 5225,
   "languages": {
     "en": {
-      "keys": 5224,
-      "ownKeys": 5224,
-      "raw": "caf0468aa10bfb1e1fae93e10b00efb4bfcf6df8d75a97a2dc330e079af44d99",
-      "resolved": "4913ea5eb564f65ced7b2584ed9e1bbd9c501b0e142374fe4ecea62608443b92"
+      "keys": 5225,
+      "ownKeys": 5225,
+      "raw": "79add325075756b7301bb92ff7b3f718e4847a9faf46133029c64872b2c733cb",
+      "resolved": "46db87d748836c9102a7f00488938e9d2aa9ff5981efc732f625f93ebe3368a5"
     },
     "th": {
-      "keys": 5224,
-      "ownKeys": 5224,
-      "raw": "7d50390bff4ff0dc6872a2f5abd5b79fcbcb88a873071bac2d6421935fad715e",
-      "resolved": "2f334603e69baed0cf6ce2e719f2c5fde01a7c2942af4eb41a437e9ae14f826a"
+      "keys": 5225,
+      "ownKeys": 5225,
+      "raw": "72c4a90923d7fa64bbb2cdd44526875e2148d018d3a46255bfc2087453f705ea",
+      "resolved": "d932b9c5cef70212ae5a5114306e20118fa43da7e9403f6accd2ccaae5301f55"
     },
     "ru": {
-      "keys": 5224,
-      "ownKeys": 5224,
-      "raw": "e3972660ede71948582f83e870c0a65a7af0d15084e4530f969ad4742c95ffba",
-      "resolved": "186061a6da2953e187029ad9b736e9a4eaa7b7d08053452ce764143c8e64adac"
+      "keys": 5225,
+      "ownKeys": 5225,
+      "raw": "550ddce4419017691b01d6138a25053fa3bac294b5e9d38598284d5470f61426",
+      "resolved": "a653b19fabd54c359cd1d36138c60119490c0f2f2246312a5ada230f0f5cfadd"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "9ea24e6150bd9dda8e4ccedea21f9450ba1f3e692478299c962afd981687a60a",
+    "setup": "845c747af92caaa1bb51d2515bf257df67897677c9b55084c48d4ef3dedd5a59",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

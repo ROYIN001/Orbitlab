@@ -45,12 +45,12 @@ const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   design: ascentDesignValid,
 };
 
-/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a nose at most 20 deg up. */
 function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'noseUp')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
     && (d.parking === undefined || typeof d.parking === 'boolean')
@@ -59,7 +59,22 @@ function ascentDesignValid(value: unknown): boolean {
     && (d.cutoffAnomalyDeg === undefined || within(d.cutoffAnomalyDeg, 0, 90))
     && (d.coreLeft === undefined || within(d.coreLeft, 0, 0.5))
     && (d.azimuthDeg === undefined || within(d.azimuthDeg, 0, 360))
-    && (d.nodeShiftDeg === undefined || within(d.nodeShiftDeg, -30, 30));
+    && (d.nodeShiftDeg === undefined || within(d.nodeShiftDeg, -30, 30))
+    && (d.boostThrottle === undefined || throttlePointsValid(d.boostThrottle))
+    && (d.noseUp === undefined || noseUpValid(d.noseUp));
+}
+
+/** 1 to 20 points [s of mission time, share of full thrust], the times rising, the shares 0.3 to 1. */
+function throttlePointsValid(value: unknown): boolean {
+  const finite = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && v >= min && v <= max;
+  return Array.isArray(value) && value.length > 0 && value.length <= 20
+    && value.every((p, i) => Array.isArray(p) && p.length === 2 && finite(p[0], 0, 600) && finite(p[1], 0.3, 1) && (i === 0 || p[0] > (value[i - 1] as number[])[0]));
+}
+
+function noseUpValid(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const { deg, belowQ, ...rest } = value as Record<string, unknown>;
+  return Object.keys(rest).length === 0 && typeof deg === 'number' && deg >= 0 && deg <= 20 && typeof belowQ === 'number' && belowQ >= 0 && belowQ <= 40e3;
 }
 
 /** Whether a vehicle's own guidance figure in a mission file (`closedLoopStart`, `pitchProgram`, `design`) is well formed; false for any other key. */
