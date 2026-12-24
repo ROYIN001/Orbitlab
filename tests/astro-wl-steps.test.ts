@@ -205,7 +205,7 @@ function eventsCase(row: (typeof ROWS)[number]) {
     }
     // the strap-on throttle step: its instant (E1) and its first clamped step (E1b)
     if (spec.throttleWithBoosters !== undefined && firstIgnited) {
-      const ig = firstIgnited.s[i].it, tE = ig + 20, y = at(tE).s[i];
+      const ig = firstIgnited.s[i].it, tE = ig + (spec.throttleWithBoostersAfter ?? 20), y = at(tE).s[i];
       if (y.b.some((b) => b.att && b.ign && !b.bo)) {
         instant(`strap-on throttle step, stage ${i + 1} ${spec.id}`, tE);
         let from = NaN;

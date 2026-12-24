@@ -326,7 +326,8 @@ export const VEHICLES: VehicleSpec[] = [
   },
   {
     id: 'angaraa5', name: 'Angara-A5 / Briz-M', country: 'RU', manufacturer: 'Khrunichev',
-    height: 55.4, payloadLEO: 24500, payloadGTO: 5400,
+    // 24.5 t to 200 km at 63°, 5.2 t to a transfer orbit with the Briz-M (the environmental impact statement of 2023, table 1.1; `ANGARA_EIS`, parts.ts)
+    height: 55.4, payloadLEO: 24500, payloadGTO: 5200,
     // "At the initial phase of Stage III operation": on the first flight ten
     // seconds after the core separated (ILS, 23 December 2014), and the URM-2
     // lights a second after separation here. The heating placard dropped it at
@@ -334,27 +335,18 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 9 }, color: '#e8e8e8' }),
     stages: [
       stageSpec('urm1core', {
-        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3,
+        // the core went to 30 % at T+47 s on the first flight (Novosti Kosmonavtiki, https://omega-hyperon.livejournal.com/54769.html); the plan of the second had T+44 to 51 s
+        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3, throttleWithBoostersAfter: 49.5,
         boosters: [boosterSpec('urm1', 4, { sepDelay: 1, color: '#f0f0f0' })],
       }),
       stageSpec('urm2', { sepDelay: 1, ignitionDelay: 1, color: '#f0f0f0' }),
       briz(),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
-    // Low liftoff T/W with the core throttled to 30 %.
-    // Kick 3.1° (4° until S20 W-L, group (b); 3.5° until W-L's Task 3, "Then"). Group (b) took the parked
-    // D-51 re-baseline's 3.5° (ba4572d) as it was: on WGS-84 with J2 the stack weighed 0.31 % more at
-    // Plesetsk than on the old sphere (9.821 against 9.791 m/s², Somigliana's normal gravity), and the 4°
-    // turn, which sat half a degree under the kick that broke every row up (4.5°), broke leo/25 up at
-    // T+202 s. Then the nozzle law (group (g)) gave the core, held at 30 % beside its strap-ons, less
-    // thrust low in the air, and sso/25 left the strap-ons 12 km lower and 6° flatter and was abandoned
-    // in the air; at 3.1° it flies again, the URM-2 cutting off on an apogee of 221 km (the coast to it
-    // needs 197) with 3,059 m/s left at the target, and the other rows move by 24 m/s or less. The owner's
-    // decision of 2026-12-10 (the launcher's own default guidance adjusted once, as far as needed):
-    // W-L's second and last adjustment, frozen at this value. The six-DOF flies it too: its own 8° kick was for the arc
-    // the closed loop handed the Briz-M when it was planned on the burning stage alone (docs/PHYSICS.md §5.1), and with
-    // the whole burn planned it swung the nose 6° at the end of the load relief, for no more mass.
-    guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25 },
+    // Chosen with the published masses (docs/VALIDATION.md, F17) by the rule of docs/PHYSICS.md §5.2: the gravity turn
+    // leaves the nose about 15° to come down, where the 3.1° at 0.30 °/s it had left it 40°, climbing too steeply to take
+    // 6.1 t to 500 km. A kick half a degree wider loses dispersed flights, and 0.1 °/s more breaks the stack up.
+    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.45, pitchMax: 25 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },
   {

@@ -115,6 +115,8 @@ export const TAILOFF_SPAN = 5;
  * read it as reached whatever the rounding of the sum (plan S20-WL, group (k), V).
  */
 export const THROTTLE_WITH_BOOSTERS_AFTER_S = 20;
+/** The same for one stage: its own published time, or the general one, s after its ignition. */
+const throttledAfter = (spec: StageSpec): number => spec.throttleWithBoostersAfter ?? THROTTLE_WITH_BOOSTERS_AFTER_S;
 
 export function engineStartupS(e: EngineSpec): number {
   return e.startupS ?? (e.solid ? SOLID_STARTUP_S : LIQUID_STARTUP_S);
@@ -666,7 +668,7 @@ export class VehicleModel {
       let thr = throttleCmd;
       if (boostersBurning && st.spec.throttleWithBoosters !== undefined) {
         const tSince = t - st.ignitionTime;
-        if (tSince >= THROTTLE_WITH_BOOSTERS_AFTER_S - 1e-9) thr = Math.min(thr, st.spec.throttleWithBoosters);
+        if (tSince >= throttledAfter(st.spec) - 1e-9) thr = Math.min(thr, st.spec.throttleWithBoosters);
       }
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
       thr = Math.max(minT, Math.min(1, thr));
@@ -833,7 +835,7 @@ export class VehicleModel {
         if (doneEvents < events.length) after(st.ignitionTime + events[doneEvents].t);
         if (doneDrops < drops.length) after(st.ignitionTime + drops[doneDrops].t);
         if (st.spec.throttleWithBoosters !== undefined && st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) {
-          after(st.ignitionTime + THROTTLE_WITH_BOOSTERS_AFTER_S);
+          after(st.ignitionTime + throttledAfter(st.spec));
         }
       }
     }
@@ -935,7 +937,7 @@ export class VehicleModel {
     const n = VehicleModel.enginesRunning(st);
     if (throttleCmd > 0 && st.ignited && !st.cutoff && !st.burnedOut && st.engineFraction > 0) {
       let thr = throttleCmd;
-      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime >= THROTTLE_WITH_BOOSTERS_AFTER_S - 1e-9) {
+      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime >= throttledAfter(st.spec) - 1e-9) {
         thr = Math.min(thr, st.spec.throttleWithBoosters);
       }
       const minT = e.solid ? 1 : e.minThrottle ?? 1;

@@ -376,7 +376,8 @@ export const BEYOND_CAPABILITY: Record<string, string> = {};
 // Re-measured on 2026-12-24, on the ascent plan (docs/PHYSICS.md §5.1). Nine rows that ran dry on the law before it reach
 // their orbit on it and left the table: Falcon 9's three at 90 %, Falcon Heavy to a transfer orbit at 90 %, PSLV-XL to
 // 500 km and the ISS plane at 90 % and to a transfer orbit at 50 %, Starship to a transfer orbit at 90 % and Saturn V to
-// the ISS plane at 90 %.
+// the ISS plane at 90 %. One joined it with the published masses of Angara-A5's stages (docs/VALIDATION.md, F17): 6.1 t to
+// the sun-synchronous orbit, which takes 4.3 t now.
 fill(BEYOND_CAPABILITY,
   'the stages under the Fregat are 437-482 m/s short with 7.4 t: the ascent sags and is given up at 87 km at T+984 s with 0.9 km/s left in the Fregat, which cannot fly an ascent',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
@@ -384,9 +385,9 @@ fill(BEYOND_CAPABILITY,
   'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
-  'With Briz-M and 12.3-22 t of payload, the ascent margin is negative in all four cases (-735 to -1533 m/s). '
-  + 'At leo/50 the vehicle stays intact and gives up its insertion at T+733 s. The other three flights break up.',
-  'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
+  'the three Angara stages are 900-1855 m/s short under a Briz-M and 6.1-22 t: at 6.1 t to 600 km and at 12.3 t the 19.6 kN Briz-M '
+  + 'cannot hold the stack up and the insertion is given up at T+1127 s (sso/25), T+624 s (leo/50) and T+531 s (sso/50); at 22 t the stack breaks up at T+193-228 s',
+  'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/25', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
   'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (-3 m/s of margin) and 176 x 304 km of 420 (-167 m/s)',
   'falconheavy/leo/90', 'falconheavy/iss/90');

@@ -83,7 +83,7 @@ describe('D02 remix: the mass rules', () => {
     expect(r3.estimates).toEqual([{ code: 'engineMassUnknown', stage: 2 }, { code: 'originRatings' }]);
     // a strap-on group swaps the same way: Angara's URM-1 RD-191 (2 290 kg) for two YF-100 (1 920 kg each)
     const r4 = remix(vehicleById('angaraa5'), [{ op: 'swapEngine', target: { stage: 0, group: 0 }, part: 'yf100', count: 2 }], 'a5-yf', 'A5');
-    expect(r4.spec.stages[0].boosters![0].dryMass).toBe(9000 + 2 * 1920 - 2290);
+    expect(r4.spec.stages[0].boosters![0].dryMass).toBe(11184 + 2 * 1920 - 2290);
     expect(r4.spec.stages[0].boosters![0].id).toBe('urm1-r1');
     // the same installation again changes nothing, id included
     const same = remix(f9, [{ op: 'swapEngine', target: { stage: 0 }, part: 'merlin1d', count: 9 }], 'f9-same', 'F9');

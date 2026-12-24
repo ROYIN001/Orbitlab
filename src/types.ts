@@ -121,6 +121,8 @@ export interface StageSpec {
   hotStage?: HotStageSpec;
   /** Throttle fraction of this stage while parallel boosters are attached */
   throttleWithBoosters?: number;
+  /** How long after its ignition the core goes to `throttleWithBoosters`, s; absent, twenty seconds (`THROTTLE_WITH_BOOSTERS_AFTER_S`) */
+  throttleWithBoostersAfter?: number;
   boosters?: BoosterGroupSpec[];
   color?: string;
   accentColor?: string;

@@ -112,7 +112,7 @@ export { Checker as SpecChecker, describe as describeSpecValue, isObj as isSpecR
 const ENGINE_FIELDS = ['name', 'count', 'thrustSL', 'thrustVac', 'ispSL', 'ispVac', 'minThrottle', 'solid', 'peakFactor', 'vacuumOnly', 'startupS', 'tailoffS'];
 const BOOSTER_FIELDS = ['id', 'name', 'count', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps'];
 const STAGE_FIELDS = ['id', 'name', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'restartable', 'sepDelay', 'ignitionDelay',
-  'throttleWithBoosters', 'boosters', 'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt',
+  'throttleWithBoosters', 'throttleWithBoostersAfter', 'boosters', 'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt',
   'hotStage'];
 const FAIRING_FIELDS = ['mass', 'diameter', 'length', 'sepAltitude', 'sepTime', 'sepAfterIgnition', 'adapter', 'noseLength', 'color'];
 const VEHICLE_FIELDS = ['id', 'name', 'country', 'manufacturer', 'height', 'payloadLEO', 'payloadGTO', 'payloadSSO', 'fairing', 'escapeSystem',
@@ -273,6 +273,7 @@ function checkStage(c: Checker, raw: unknown, path: string, index: number, ids: 
   c.number(raw, 'sepDelay', path, 0, 60, { optional: true });
   c.number(raw, 'ignitionDelay', path, 0, 60, { optional: true });
   c.number(raw, 'throttleWithBoosters', path, 0, 1, { optional: true, exclusiveMin: true });
+  c.number(raw, 'throttleWithBoostersAfter', path, 0, 600, { optional: true });
   c.string(raw, 'color', path, { optional: true, max: 32 });
   c.string(raw, 'accentColor', path, { optional: true, max: 32 });
   if (raw.profile !== undefined && raw.profile !== 'r7Core' && raw.profile !== 'r7Upper') c.add(`${path}.profile`, 'must be "r7Core" or "r7Upper"');
