@@ -836,6 +836,9 @@ end at a gate; PROGRESS's register holds each package's state.
   - H3's first stage flies far flatter than planned.
   - Atlas V's and Falcon Heavy's fairings come off 17–27 % early. Proton-M and Angara-A5 now fly
     their operator's jettison rule.
+  - Angara-A5's strap-ons and core burn out 10 and 19 s before the first flight's, at the RD-191's rated
+    thrust: when the engines change to their lower "main mode" is not published
+    ([VALIDATION.md](VALIDATION.md) §4, F17).
 
   Long March 2D, 3B/E and 5, Vulcan, Soyuz-2.1b and Starship are not compared; see
   "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The three historical vehicles are

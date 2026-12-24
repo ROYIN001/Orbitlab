@@ -175,7 +175,7 @@ The order of the vehicles is Falcon 9, Soyuz-2.1b, Angara-A5, Electron, as propo
 | LV-2 | The sourced corrections: the audit's for Falcon 9 and Electron; Blok I's propellant (23,000 to 25,400 kg), Fregat-M's dry mass, the ST fairing; Angara's core, URM-2 and fairing; H3's masses and throttling; the start of the solids' taper, for which a published curve is looked for first | yes, after the owner's table |
 | LV-3a | Rules A and B, the heading table and the search, off by default: built, `src/physics/ascent-design.ts`, called by nothing yet | no |
 | LV-3b | The search used for the missions of §5, with its text on the page | yes, after the owner's table |
-| LV-4 | Angara-A5 without its upper stage | new configuration |
+| LV-4 | Angara-A5 without its upper stage, on the published masses that the three stages fly since 2026-12-24 (VALIDATION.md, F17) | new configuration |
 
 Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD forbids adjusting a thrust to a flight. It is not applied. Either a source for the flown throttle is found, or the disagreement stays pinned by name.
 
@@ -226,7 +226,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
-- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say.
+- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5-flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17.)
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
 
 ## 9. The closed flights, opened once (24 December 2026)

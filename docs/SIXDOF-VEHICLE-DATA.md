@@ -474,6 +474,9 @@ model; the rate-gain cap is the bending filter's autopilot limit, ω_b/6, agains
 | Electron | 7.03 | 7.03 | 0.113 | 81 | 0.182 | 3.00 | 0.87–1.14 | 2.2 % |
 | Starship (Super Heavy) | 1.14 | 1.14 | 0.073 | 97 | 0.028 | 1.19 | 0.40–0.40 | 2.8 % |
 
+Angara-A5's row was measured before its published masses (VALIDATION.md, F17): on them the lift-off stack's f₁ is 4.01 Hz
+where the same call gave 3.60 Hz just before, 11 % higher with the heavier structure.
+
 The Falcon 9 row above was measured with the earlier first-stage masses. With the published
 ones (VALIDATION.md) the same `firstBendingMode` call on the lift-off stack lowers f₁ by 6 % (from
 1.60 to 1.50 Hz in a run on `buildRigidVehicle` with a 1 t payload, which does not reproduce the

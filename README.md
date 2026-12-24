@@ -139,7 +139,7 @@ not directly comparable vehicle-to-vehicle, since the reference orbit differs.
 | Soyuz-2.1a | RU | 2 | Baikonur, Plesetsk, Vostochny | 7,430 kg | – | – |
 | Soyuz-2.1b / Fregat-M | RU | 3 | Baikonur, Plesetsk, Vostochny | 8,670 kg | 1,900 kg | 4,900 kg |
 | Proton-M / Briz-M | RU | 4 | Baikonur | 23,000 kg | 6,920 kg | – |
-| Angara-A5 / Briz-M | RU | 3 | Plesetsk, Vostochny | 24,500 kg | 5,400 kg | – |
+| Angara-A5 / Briz-M | RU | 3 | Plesetsk, Vostochny | 24,500 kg | 5,200 kg | – |
 | Falcon 9 Block 5 | US | 2 | Cape Canaveral SLC-40, Kennedy LC-39A, Vandenberg | 22,800 kg | 8,300 kg | 15,000 kg |
 | Falcon Heavy | US | 2 | Cape Canaveral SLC-40, Kennedy LC-39A | 63,800 kg | 26,700 kg | – |
 | Atlas V 551 | US | 2 | Cape Canaveral, Vandenberg | 18,850 kg | 8,900 kg | – |

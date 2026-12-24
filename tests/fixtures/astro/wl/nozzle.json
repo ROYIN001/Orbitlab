@@ -1,7 +1,7 @@
 {
  "generator": "tests/fixtures/astro/wl/make_nozzle.py",
  "libraries": "mpmath 1.4.1 at 30 digits; Python 3.13.18",
- "engines": "engines.json (record_engines.test.ts.txt at 6a1e6f70450c6ff0b211948a155055f745304382)",
+ "engines": "engines.json (record_engines.test.ts.txt at 715a482c4c58b5ff5935d2755e594ce1c9e40c4d)",
  "p0": 101325,
  "raptor2": {
   "faaExitRadiusInches": 25.718,
@@ -289,8 +289,8 @@
    "family": "kerolox",
    "vacuumOnly": false,
    "inputs": {
-    "thrustVac": 2090000,
-    "thrustSL": 1920000
+    "thrustVac": 2084900,
+    "thrustSL": 1922100
    },
    "minThrottle": 0.3,
    "record": {
@@ -300,19 +300,19 @@
    },
    "geometry": {
     "basis": "pair",
-    "exitArea": 1.677769553417222,
+    "exitArea": 1.6067110782136689,
     "expansionRatio": 37.0,
-    "chamberPressure": 24813714.54993859,
+    "chamberPressure": 25847898.878120873,
     "gamma": 1.22,
     "exitMach": 4.297303295639281,
-    "exitPressure": 52942.08010423656,
+    "exitPressure": 55148.596562503306,
     "wallFactor": 1.0
    },
-   "seaLevel": 1920000.0,
+   "seaLevel": 1922100.0,
    "seaLevelSeparated": false,
-   "seaLevelMinThrottle": 510652.1164295663,
+   "seaLevelMinThrottle": 511072.59290169063,
    "seaLevelMinThrottleSeparated": true,
-   "vacuum": 2090000.0
+   "vacuum": 2084900.0
   },
   {
    "name": "RD-0124A",
