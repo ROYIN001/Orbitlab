@@ -504,7 +504,7 @@ The first form of the third change failed three files of its heavy run (51649293
 | O3b mPower 11-13 | 171 × 6,650 km, 28.6° | 301 × 6,653 km, 16.9° | 300 × 6,662 km, 16.9° |
 | EchoStar 25 | 208 × 21,979 km, 28.6° | 265 × 21,979 km, 26.9° | 264 × 22,015 km, 26.9° |
 | Sirius SXM-11 | 181 × 19,599 km, 28.6° | 200 × 19,599 km, 27.0° | 200 × 19,628 km, 27.0° |
-| Dror-1 | 175 × 201 km, 28.6° | 202 × 61,879 km, 24.4° | 202 × 61,959 km, 24.2° |
+| Dror-1 | 175 × 201 km, 28.6° | 203 × 61,886 km, 24.2° | 202 × 61,959 km, 24.2° |
 
 All five missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,098 km at 21.2° and 301 × 6,651 km at 16.9°), and the five others of the third set's seven flights to high orbits fly as before. The two GPS flights reached theirs in six-DOF before too. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
 
