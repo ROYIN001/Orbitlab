@@ -576,6 +576,10 @@ export interface AscentDesign {
   parking?: boolean;
   /** the last stage's throttle on the way up, a share of its full thrust: a light payload's one long burn to the target */
   throttle?: number;
+  /** once the dynamic pressure has fallen below `belowQ`, Pa, the first stage flies its nose this far above the airflow, deg, until the hand-over */
+  noseUp?: { deg: number; belowQ: number };
+  /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */
+  boostThrottle?: readonly (readonly [number, number])[];
   /** the coast before the last stage lights, s, in place of the vehicle's own ignition delay */
   coastS?: number;
   /** the share of its first stage's load the published cut-off leaves unburnt */

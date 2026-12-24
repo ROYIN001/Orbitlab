@@ -11,7 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { BOOST_PATH, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_RESERVE, parkingCutoff, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
+import { BOOST_PATH, BOOST_THROTTLE, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_RESERVE, parkingCutoff, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -215,10 +215,11 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const lastAccel = last.engine.count * last.engine.thrustVac / (last.dryMass + last.propellantMass + probe.payloadMass);
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
-  const id = vehicleDataId(vehicle), coreLeft = CORE_LEFT[id]?.share;
+  const id = vehicleDataId(vehicle), coreLeft = CORE_LEFT[id]?.share, boostThrottle = BOOST_THROTTLE[id]?.points, rise = NOSE_UP[id];
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coreLeft !== undefined ? { coreLeft } : {}),
+      ...(boostThrottle ? { boostThrottle } : {}), ...(rise ? { noseUp: { deg: rise.deg, belowQ: rise.belowQ } } : {}),
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
     return { ...own, ...designedPitchOver(own, kickAngle, id), ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
@@ -243,7 +244,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     return { c, near };
   };
   // Where the vehicle's published flights all leave the atmosphere on one path, whatever they carry, the pitch-over is the one that takes this payload along it.
-  const boost = BOOST_PATH[id], leaves = reachable ? boost?.altitude : boost?.transferAltitude ?? boost?.altitude;
+  const returns = cfg.boosterRecovery && cfg.recoveryPlan?.core?.kind === 'landingZone';
+  const boost = BOOST_PATH[id], leaves = (returns ? boost?.returnAltitude : undefined) ?? (reachable ? undefined : boost?.transferAltitude) ?? boost?.altitude;
   const alongBoostPath = (choice: Omit<DesignChoice, 'kickAngle'>): number | undefined => {
     if (!boost || leaves === undefined) return undefined;
     const over = (kickAngle: number): number => (onPath(steered(nominal, nominal.dynamics!, { ...choice, kickAngle }), boost.t)?.altitude ?? 0) - leaves;
@@ -331,26 +333,29 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const straight = target.perigee <= DIRECT_CEILING, circle = target.apogee - target.perigee <= DIRECT_TOLERANCE;
   const twice = straight && circle && id in TWO_BURN_INSERTION;
   // A target no higher than the low insertion itself takes one burn whatever the payload.
-  const once = twice && id in ONE_BURN_FIRST && (probe.payloadMass <= ONE_BURN_HEAVIEST || target.perigee <= probe.plan.insertionAltitude + 1e3);
-  const ways = !straight ? [false] : twice && !once ? [false, true] : [true, false];
+  const lowest = target.perigee <= (LOW_INSERTION[id]?.straightBelow ?? probe.plan.insertionAltitude + 1e3);
+  const once = twice && !lowest && id in ONE_BURN_FIRST && probe.payloadMass <= ONE_BURN_HEAVIEST && target.inclination / DEG >= ONE_BURN_INCLINATION;
+  const ways = !straight ? [false] : twice && !once && !lowest ? [false, true] : [true, false];
+  const low = LOW_INSERTION[id], lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : low?.altitudes ?? [];
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
   const bestOf = (direct: boolean): DesignCandidate | null => {
-    if (boost) {
+    // a light payload's one long burn climbs on a steeper path of its own
+    if (boost && !(direct && once)) {
       let flown = false;
       // PSLV's way into a high ellipse, by the shortest coast that reaches it
       if (direct && !reachable && id in ELLIPSE_IN_ONE_BURN) {
         for (const coastS of ELLIPSE_COASTS) if (!flown) for (const cutoffAnomalyDeg of ELLIPSE_ANOMALIES) if (flyBoostPath(direct, { coastS, cutoffAnomalyDeg })) flown = true;
       }
       // the highest of the published low insertions that this payload reaches
-      if (!direct && reachable) for (const lowAltitude of LOW_INSERTION[id]?.altitudes ?? []) flown ||= lowAltitude <= target.perigee && flyBoostPath(direct, { lowAltitude });
+      if (!direct && reachable) for (const lowAltitude of lowInsertions) flown ||= lowAltitude <= target.perigee && flyBoostPath(direct, { lowAltitude });
       if (!flown) for (const coastS of direct ? coasts : [undefined]) flyBoostPath(direct, coastS !== undefined ? { coastS } : {});
       const found = choose(direct);
       if (found && (!reachable || found.onTarget)) return found;
     }
     if (direct && once) search(direct, { throttle: LONG_BURN_THROTTLE });
     else {
-      const lowAltitude = !boost && !direct && reachable ? LOW_INSERTION[id]?.altitudes.find((h) => h <= target.perigee) : undefined;
+      const lowAltitude = !direct && reachable ? lowInsertions.find((h) => h <= target.perigee) : undefined;
       for (const coastS of direct ? coasts : [undefined]) search(direct, { ...(coastS !== undefined ? { coastS } : {}), ...(lowAltitude !== undefined ? { lowAltitude } : {}) });
     }
     return choose(direct);

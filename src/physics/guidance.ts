@@ -605,7 +605,8 @@ export class AscentGuidance {
           const cl = closedLoopDir();
           dir = normalize(add(scale(vDir, 1 - w), scale(cl, w)));
         } else {
-          dir = vDir;
+          const lift = p.design?.noseUp;
+          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, lift.deg * DEG) : vDir;
         }
         pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, nP)))) / DEG;
         pitchUp = nP;
@@ -631,7 +632,9 @@ export class AscentGuidance {
 
     // ------------------------------------------------------------- throttle
     let throttle = 1;
-    if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;
+    const flown = p.design?.boostThrottle;
+    if (inp.isFirstStage && flown) throttle = throttleAt(flown, inp.t);
+    else if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;
     throttle = Math.min(throttle, loadReliefThrottle(inp.q, inp.maxQPlacard));
     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
     // it is the commanded thrust alone, as it was.
@@ -642,6 +645,14 @@ export class AscentGuidance {
     this.lastPitch = pitchDeg;
     return { dir, throttle, pitchDeg, phase: this.phase, predictedApoapsis };
   }
+}
+
+/** A throttle given at points of time, straight between them and held outside. */
+function throttleAt(points: readonly (readonly [number, number])[], t: number): number {
+  const next = points.findIndex(([at]) => at > t);
+  if (next <= 0) return points[next < 0 ? points.length - 1 : 0][1];
+  const [t0, a] = points[next - 1], [t1, b] = points[next];
+  return a + (b - a) * (t - t0) / (t1 - t0);
 }
 
 function smoothstep(x: number): number {

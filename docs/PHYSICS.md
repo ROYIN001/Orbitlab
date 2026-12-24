@@ -1627,7 +1627,9 @@ the point mass:
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
   `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
-  vehicles without such a path.
+  vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
+  launch site; its design also carries the throttle read from its webcasts (`BOOST_THROTTLE`) and
+  holds the nose 8° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`).
 
 - **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
@@ -1637,7 +1639,7 @@ the point mass:
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
   ends more than 60 km off is dropped. PSLV-XL's fourth stage tries coasts of 3, 60 and 110 s.
-- **One long burn** on Falcon 9 to a low circle, as it flies a light payload (`ONE_BURN_FIRST`): the
+- **One long burn** on Falcon 9 to a low polar circle, as it flies a light payload (`ONE_BURN_FIRST`): the
   last stage held at 0.7 to 1 of its thrust, whichever leaves the most mass, and PEG free to turn by
   1.2 rad and not 0.8. Where that leaves under 1 % of the stage's propellant, or misses, two burns are
   tried as well and win when they reach the target.
@@ -1667,7 +1669,10 @@ not designed. Where nothing is found the vehicle's own guidance flies and the se
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
 set beforehand was 10 % for each, so the height **fails** it over all four vehicles. The ten Falcon 9
-flights are the cause (22.8 %, 20.4 % on its own guidance), and it keeps its own guidance for now. The
+flights are the cause (22.8 %, 20.4 % on its own guidance), and it keeps its own guidance for now. A
+third set, 23 Falcon 9 flights of 2025 and 2026, gave 14.6 and 6.1 % (20.5 and 9.2 % on its own
+guidance), over the bound again; the mending made from it (9.1 and 5.9 % on the same flights) has met
+no unseen flight yet (S20-LV §13). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
 the method; Electron was compared with none, and is designed because its own guidance falls short of
