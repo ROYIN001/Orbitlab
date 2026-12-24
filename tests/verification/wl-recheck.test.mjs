@@ -9,11 +9,11 @@ const current = { ...original, results: [read('recheck/results.orbitlab-results.
 const records = read('recheck/expected.json').records;
 
 for (const [row, request, digest] of [
-  ['recheck', original, '89d54f56dd1132268a1ce3a9d25f0501d43faa01000e0ceebec4b21939a33dda'],
-  ['recheck-wl', current, 'b2ad76d17854baf17e498e7ef26f7058d77d8b028d4f2d5c25fbccdcc6698b51'],
+  ['recheck', original, '5c1fb74e668826a9a20deb88f37a27da17197414a1415d29fa85f4b88b538af1'],
+  ['recheck-wl', current, '14521960fd32c2b015fb2f6ba085c8a2758842c3016940c8a938df7e6b78232f'],
 ]) {
   test(row + ' requires its own inputs, all six statuses in order and the full reply digest', () => {
-    const expected = row === 'recheck' ? records.map(r => ({ ...r, status: 'differs' })) : records;
+    const expected = row === 'recheck' ? records.map((r, i) => (i === 1 ? { ...r, status: 'cannotRefly', recheckedVerdict: null } : { ...r, status: 'differs' })) : records;
     const condition = wlCondition(row, [request], digest, expected);
     assert.ok(acceptsWL(row, { condition, digest }));
     assert.equal(acceptsWL(row, undefined), false);
@@ -21,6 +21,8 @@ for (const [row, request, digest] of [
     assert.equal(wlCondition(row, [request === original ? current : original], digest, expected).holds, false);
     assert.equal(wlCondition(row, [request], 'bad', expected).holds, false);
     assert.equal(wlCondition(row, [request], digest, expected.slice(1)).holds, false);
+    // a flight that could not be flown again carries no verdict of its own
+    if (row === 'recheck') assert.equal(wlCondition(row, [request], digest, expected.map((r, i) => (i === 1 ? { ...r, recheckedVerdict: 'fail' } : r))).holds, false);
     for (const patch of [{ status: 'match' }, { recheckedVerdict: 'fail' }, { missing: ['field'] }]) {
       const broken = [{ ...expected[0], ...patch }, ...expected.slice(1)];
       assert.equal(wlCondition(row, [request], digest, broken).holds, false);

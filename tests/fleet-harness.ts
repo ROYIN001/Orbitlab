@@ -13,6 +13,8 @@ import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
 import { VEHICLES } from '../src/data/vehicles';
 import type { DynamicsConfig, MissionConfig, VehicleSpec } from '../src/types';
+import type { DesignSettings } from '../src/config/designed-ascent';
+import { defaultDynamics } from '../src/physics/rigid/config';
 import { G0, DEG, RAD, R_EARTH } from '../src/physics/constants';
 import { circularSpeed, elementsFromState, rotatingLaunchAzimuth, wrapPi } from '../src/physics/orbital';
 import { physicalApsides } from '../src/physics/rigid/orbit-prediction';
@@ -176,20 +178,23 @@ export function allCases(): FleetCase[] {
  * (the six-DOF fleet suite, `npm run test:sixdof-fleet`). `onStep`, when
  * given, sees the simulation after every step and must only read it: the D01
  * fleet fingerprints (tests/d01-fleet-fingerprint.test.ts) sample the flight
- * through it, so they hash the very flight the fleet matrix grades.
+ * through it, so they hash the very flight the fleet matrix grades. `design`,
+ * when given, is the ascent searched for the row (`DESIGNED_ASCENTS`), flown as
+ * the app flies it in place of the vehicle's own guidance.
  */
 export function flyCase(c: FleetCase, satelliteId = 'cubesats', dynamics?: DynamicsConfig,
-  onStep?: (sim: Simulation) => void): Simulation {
+  onStep?: (sim: Simulation) => void, design?: DesignSettings): Simulation {
   const spec = VEHICLES.find((v) => v.id === c.vehicle)!;
   const orbit = orbitById(c.orbit);
-  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+  const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1, undefined, design?.guidance.design?.nodeShiftDeg)[0];
   const cfg: MissionConfig = {
     vehicleId: c.vehicle, satelliteId, siteId: c.site, orbit,
     launchTime: window?.time ?? LAUNCH_TIME,
-    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, dynamics?.model),
+    guidance: { ...guidanceForVehicle(spec, DEFAULT_GUIDANCE, dynamics?.model), ...design?.guidance },
     guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass,
-    ...(dynamics ? { dynamics } : {}),
+    ...(design ? { dynamics: { ...(dynamics ?? defaultDynamics(c.vehicle)), model: dynamics?.model ?? 'pointMass', explicitGuidance: design.explicitGuidance } }
+      : dynamics ? { dynamics } : {}),
   };
   const sim = new Simulation(cfg, { headless: true });
   // A GTO mission with a low-thrust kick stage (Briz-M, Fregat, PS4) splits the
@@ -537,8 +542,38 @@ fill(ARCHITECTURE,
 // instead of breaking up, which is its capability limit and is filed above.
 export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 
+// ---------------------------------------------------------------------------
+// 5. Rows only an ascent of their own flies (plan S20-LV, 2026-12-23).
+//
+// LV-2 gave Ariane 64, Electron and the H-IIA the masses and thrusts their
+// makers publish, and the one pitch program each vehicle carries was fitted to
+// the figures of before: on these nine rows it no longer ends in the orbit. The vehicle has
+// the delta-v: the ascent the app searches for before such a launch
+// (src/physics/ascent-design.ts) reaches every one of them. Each entry is what
+// that search found for the row, and `the rows of the designed ascents` flies
+// it both ways, so an entry the vehicle's own guidance flies again must leave.
+// ---------------------------------------------------------------------------
+const designed = (kickAngle: number, kickDuration = kickAngle, more: Partial<DesignSettings['guidance']> = {}): DesignSettings => ({
+  guidance: { kickAngle, kickDuration, maxTurnRate: 1, design: { handoverQ: 500 }, ...more }, explicitGuidance: { law: 'peg', cycleS: 4 },
+});
+export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
+  'ariane64/leo/90': designed(14.22),
+  'ariane64/iss/50': designed(16.61),
+  'ariane64/iss/90': designed(13.79),
+  'ariane64/sso/50': designed(16.65),
+  'ariane64/sso/90': designed(14),
+  'electron/leo/90': designed(33),
+  'electron/iss/90': designed(33),
+  'electron/sso/90': designed(33),
+  'h2a202/iss/90': designed(9.66, 9.66, { parkingAltitude: 420e3, design: { handoverQ: 500, direct: true } }),
+};
+
+const NEEDS_DESIGN: Record<string, string> = {};
+fill(NEEDS_DESIGN, "the vehicle's own pitch program misses the orbit; the ascent searched for the mission reaches it (`DESIGNED_ASCENTS`)",
+  ...Object.keys(DESIGNED_ASCENTS));
+
 export const EXCLUDED: Record<string, string> = {
-  ...SITE_GEOMETRY, ...BEYOND_CAPABILITY, ...ARCHITECTURE, ...KNOWN_GUIDANCE_FAILURES,
+  ...SITE_GEOMETRY, ...BEYOND_CAPABILITY, ...ARCHITECTURE, ...KNOWN_GUIDANCE_FAILURES, ...NEEDS_DESIGN,
 };
 
 export function fleetCases(): ReturnType<typeof allCases> {

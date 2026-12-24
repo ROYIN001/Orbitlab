@@ -209,7 +209,7 @@ export interface ThrustResult {
   boosterThrottle: number;
   /**
    * The level the core is flying at, unclamped: a solid motor's regressive
-   * profile runs above its mean thrust early in the burn (P120C 1.52 ×), and a
+   * profile runs above its mean thrust early in the burn (Zefiro 9 1.24 ×), and a
    * six-DOF body pushed at the clamped `coreThrottle` delivers less impulse
    * than the propellant `consume` takes for it.
    */
@@ -342,7 +342,7 @@ function solidTail(peak: number): number {
  *
  * `thrustVac` is the *mean* thrust (grain mass / published burn time) and a real
  * grain delivers a head-end peak and a long tail-off around it. `peakFactor` is
- * the published peak/mean — P120C 1.52, SRB-A3 1.22, Zefiro 40 1.16 — and the
+ * that head over the mean, per motor (src/data/parts.ts, SOLID MOTORS), and the
  * fleet default of 1.2 is what every motor used before the field existed. The
  * ramp is normalised so the burn time is unchanged; see `solidTail`.
  */

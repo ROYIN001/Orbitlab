@@ -11,17 +11,17 @@ import { TIMELINE_REFERENCES } from '../validation/reference-data';
 import { expectTimelineMeasurements } from '../validation/timeline-measurements';
 import { formatRows, timelineRows } from '../validation/compare';
 
-/** W-L head, run 49095161356. See VALIDATION §10. */
+/** W-L head, run 49095161356; Electron, Ariane 64 and PSLV-XL re-measured on S20-LV's vehicle data. See VALIDATION §10. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   // every row agrees since 2026-10-01: the flown insertion, and the stored
   // programme fitted to the two heights (docs/VALIDATION.md §3)
   soyuzMs25: [],
   // Both absent insertion measurements count as disagreements.
   progressMs19: ['insertion/perigee', 'insertion/apogee'],
-  electronNtt: ['fairing/time', 'seco/time', 'kickSep/time'],
-  ariane64Va267: ['boosterSep/altitude', 'fairing/altitude'],
+  electronNtt: ['seco/time', 'kickSep/time'],
+  ariane64Va267: [],
   atlasJuno: ['fairing/time'],
-  pslvC52: ['glSep/altitude', 'alSep/altitude', 'alSep/speed', 'ps1Sep/altitude', 'ps1Sep/speed', 'heatShield/time', 'heatShield/speed',
+  pslvC52: ['glSep/speed', 'alSep/altitude', 'alSep/speed', 'ps1Sep/altitude', 'ps1Sep/speed', 'heatShield/time', 'heatShield/speed',
     'ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time', 'ps4Cutoff/altitude'],
   h3F3: ['fairing/time', 'fairing/altitude', 'meco/altitude', 'stageSep/altitude', 'seli1/altitude', 'seco1/time', 'seco1/altitude'],
   h2aF50: ['srbSep/time', 'seco/time'],

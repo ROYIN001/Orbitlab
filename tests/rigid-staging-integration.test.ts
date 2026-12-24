@@ -149,7 +149,7 @@ describe('Simulation rigid separation boundaries', () => {
     const stageMass = before.components.filter(part => part.ownerId === 's2').reduce((sum, part) => sum + part.mass, 0);
     const payloadMass = before.mass - stageMass, velocity = { ...sim.state.v };
     const axis = quatRotate(sim.state.rigid!.attitudeQ, v3(1, 0, 0));
-    expect(stageMass).toBe(14283);
+    expect(stageMass).toBe(13983);
     expect(payloadMass).toBe(1000);
     expectConservative(sim, () => boundary(sim).separatePayload(false));
     const released = sim.debris[sim.debris.length - 1];

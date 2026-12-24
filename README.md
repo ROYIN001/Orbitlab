@@ -545,8 +545,8 @@ setup panel prints it under the rated payload ("Rating measured to: LEO 240 km �
 Baikonur Cosmodrome"). Vulcan Centaur
 is modelled in its **VC4** configuration — four GEM-63XL solids, 21,400 kg to the ISS orbit
 and 11,600 kg to GTO; the 24,400–25,600 kg figures often quoted belong to the six-booster
-VC6. Solid motors carry their published peak-to-mean thrust ratio (P120C 1.52, PSOM-XL
-1.53, GEM-63XL 1.41, S139 1.43, …) on top of a mean thrust chosen so that grain mass over
+VC6. Solid motors carry their thrust at ignition over the mean (P120C 1.29, SRB-A3 1.37,
+GEM-63XL 1.41, …; `src/data/parts.ts` gives each one's source) on top of a mean thrust chosen so that grain mass over
 mass flow reproduces the published burn time.
 
 ## WebMCP tools

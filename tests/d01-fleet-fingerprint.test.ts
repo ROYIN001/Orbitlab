@@ -67,6 +67,18 @@
  * `pslvxl/sso/50` fly to another plane (they were '53a0dade1a6444cd' and
  * '3837fe3799fe1398'). The other 25 rows, unchanged, show that nothing else
  * in the flight moved.
+ *
+ * S20-LV, LV-2 (the owner's approval of 2026-12-23 20:07Z in docs/DECISIONS.md):
+ * the vehicles whose engines, masses, solids or fairing times now carry a
+ * source fly on them. 13 rows moved; the others, unchanged, show that the
+ * designed ascents of the same step touch no flight without a design. Before:
+ * `soyuz21b/leo/50` a9b2c7147777a0b6, `falcon9/leo/50` d76e864d0548b6fe,
+ * `falconheavy/leo/50` cfaf67afdd3ccdf5, `ariane64/leo/50` 2ab8b6a1abd14fc6,
+ * `vegac/leo/50` 2e544a520fc39d39, `h2a202/leo/50` b7324d056561c41c,
+ * `h3/leo/50` 73c3c978500a1779, `pslvxl/leo/50` 6f819f6db41e52ac,
+ * `electron/leo/50` a17e6f2555b83d8d, `soyuz21b/gto/50` 636fc447a0172987,
+ * `ariane64/gto/50` 8e9f0cdb7d72e5c5, `vegac/sso/50` 5ff7906d0f8a969e,
+ * `pslvxl/sso/50` 7a84d309b447eea3.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -75,31 +87,31 @@ import { FingerprintSampler } from './flex-golden-harness';
 
 export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21a/leo/50': '9db59f264ef6ffa9',
-  'soyuz21b/leo/50': 'a9b2c7147777a0b6',
+  'soyuz21b/leo/50': '501dca1bd14829bc',
   'protonm/leo/50': 'b71e5c025e580e6a',
   'angaraa5/leo/50': '4e48122d40b2d448',
-  'falcon9/leo/50': 'd76e864d0548b6fe',
-  'falconheavy/leo/50': 'cfaf67afdd3ccdf5',
+  'falcon9/leo/50': '693c8744d5eb4e6e',
+  'falconheavy/leo/50': 'b7c83ebbf60bc29f',
   'atlasv551/leo/50': '8aabd9543eb4c8bc',
   'vulcan/leo/50': 'ddb03ecfb76288b7',
-  'ariane64/leo/50': '2ab8b6a1abd14fc6',
-  'vegac/leo/50': '2e544a520fc39d39',
+  'ariane64/leo/50': '05684ec9cdbce4e6',
+  'vegac/leo/50': '6e6d2b0f912bad25',
   'longmarch2d/leo/50': 'fbe11ce36fb71175',
   'longmarch3be/leo/50': '5320c14dc6169c24',
-  'h2a202/leo/50': 'b7324d056561c41c',
+  'h2a202/leo/50': '4c6f39a3086d5c96',
   'longmarch5/leo/50': '4e8023b2faaeb32d',
-  'h3/leo/50': '73c3c978500a1779',
-  'pslvxl/leo/50': '6f819f6db41e52ac',
-  'electron/leo/50': 'a17e6f2555b83d8d',
+  'h3/leo/50': '9a79c52dda94d655',
+  'pslvxl/leo/50': 'fe5209644ecf16e4',
+  'electron/leo/50': 'd61ce955cc2b758b',
   'starship/leo/50': '971ff51f983ded7a',
   'sputnik8k71ps/leo/50': '44223c728477ffe5',
   'vostok8k72k/leo/50': '1269898a9136c72a',
   'saturnv/leo/50': '04cf9fc9c98c2aca',
   'protonm/gto/50': '7f2ec88ebba66366',
-  'soyuz21b/gto/50': '636fc447a0172987',
-  'ariane64/gto/50': '8e9f0cdb7d72e5c5',
-  'vegac/sso/50': '5ff7906d0f8a969e',
-  'pslvxl/sso/50': '7a84d309b447eea3',
+  'soyuz21b/gto/50': '93c8812222fbedbf',
+  'ariane64/gto/50': '9536a9f8aca24843',
+  'vegac/sso/50': 'd6b40e80b1d3aa6f',
+  'pslvxl/sso/50': 'd411368fce2dd6d8',
   'angaraa5/leo/25': 'cc1d3f3364a9ecfa',
 };
 

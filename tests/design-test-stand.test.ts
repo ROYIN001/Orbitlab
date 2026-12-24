@@ -199,14 +199,14 @@ describe('the model beside the data', () => {
     expect(rows.find((r) => r.figure === 'ispSL')!.difference).toBeNull();
   });
 
-  it('P120C: the published peak from the catalogue, the stand\'s peak beside it, and no shutdown', () => {
+  it('P120C: the head of its burn from the catalogue, the stand\'s peak beside it, and no shutdown', () => {
     const p120 = vehicleStandEngines(vehicleById('ariane64')).find((x) => x.key === 'booster:0:0')!;
     const run = runStand(p120.engine, inputs({ count: 1, propellantKg: p120.propellantKg }));
     const rows = standComparison(p120.engine, 1, 'vacuum', run);
     const peak = rows.find((r) => r.figure === 'peakVac')!;
-    // 4 323 kN published (Vega C); the catalogue keeps it as mean × peak/mean
-    expect(rel(peak.published!, 4323e3)).toBeLessThan(0.005);
-    expect(rel(peak.stand!, 4323e3)).toBeLessThan(0.01);
+    // 3 500 kN at lift-off at sea level (ESA), 3 668 kN in vacuum; the catalogue keeps it as mean × head/mean
+    expect(rel(peak.published!, 3668e3)).toBeLessThan(0.005);
+    expect(rel(peak.stand!, 3668e3)).toBeLessThan(0.01);
     // a solid's catalogue thrust is its mean; the stand's mean is impulse over burn time
     const mean = rows.find((r) => r.figure === 'meanVac')!;
     expect(mean.published).toBe(enginePart('p120c').thrustVac);

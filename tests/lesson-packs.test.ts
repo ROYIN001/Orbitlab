@@ -218,7 +218,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     expect(gradeLesson(l, sim, wrong).verdict).toBe('fail');
   });
 
-  it('A1 Kepler\'s third law: the reached heights pass, the planned axis is inside 25 km and a 300 km perigee is outside', () => {
+  it('A1 Kepler\'s third law: the reached heights pass; the planned axis, 27.5 km off, and a 300 km perigee are outside 25 km', () => {
     const l = lesson('ipst-a-kepler3');
     const sim = fly(l);
     const { hp, ha } = heights(sim);
@@ -226,9 +226,10 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     const solved = { a: o.a, period: o.period, e: o.e };
     expect(gradeLesson(l, sim, solved).verdict, why(l, sim, solved)).toBe('pass');
     const planned = ellipse(250, 35786);
-    // W-L puts the planned answer inside A1's 25 km, outside R2's 10 km.
-    expect(planned.a - o.a).toBeCloseTo(22, 6);
-    expect(gradeLesson(l, sim, { ...solved, a: planned.a }).verdict).toBe('pass');
+    // W-L put the planned answer 22 km off, inside A1's 25 km; with S20-LV's vehicle data it is just outside: the lesson asks for
+    // the heights the event log gives.
+    expect(planned.a - o.a).toBeCloseTo(27.5, 6);
+    expect(gradeLesson(l, sim, { ...solved, a: planned.a }).verdict).toBe('fail');
     expect(gradeLesson(l, sim, { ...solved, a: ellipse(300, 35786).a }).verdict).toBe('fail');
     // the Earth's radius forgotten
     expect(gradeLesson(l, sim, { ...solved, a: (hp + ha) / 2 }).verdict).toBe('fail');
@@ -412,8 +413,9 @@ describe('each worked solution, graded as late as a warped page may grade it', (
    * as the GTO's osculating a rose by up to 17 km after perigee. This case held
    * that limit (fail at the end, pass 300 s late) so that it would fail the day
    * the grader read the orbit at the grading end. Since W-L, the planned
-   * axis misses by 22 km, so only 14.2 rejects it. A 300 km perigee
-   * instead of 250 misses by 47 km and must fail in both at every lag.
+   * axis missed by 22 km, so only 14.2 rejected it; with S20-LV's vehicle data
+   * it misses by 27.5 km and both do. A 300 km perigee instead of 250 misses
+   * by 52.5 km and must fail in both at every lag.
    */
   it('12.1 and 14.2: the planned orbit keeps its verdict at the end and however late it is graded', () => {
     const p = ellipse(250, 35786);
@@ -422,8 +424,7 @@ describe('each worked solution, graded as late as a warped page may grade it', (
       const l = lesson(id);
       const sim = fly(l);
       const o = ellipse(heights(sim).hp, heights(sim).ha);
-      const expected = id === 'ipst-a-kepler3' ? 'pass' : 'fail';
-      expect(lateVerdicts(l, sim, { a: p.a, e: p.e, period: p.period, speed: o.vp }, lags), id).toEqual(lags.map((lag) => [lag, expected]));
+      expect(lateVerdicts(l, sim, { a: p.a, e: p.e, period: p.period, speed: o.vp }, lags), id).toEqual(lags.map((lag) => [lag, 'fail']));
     }
   });
 

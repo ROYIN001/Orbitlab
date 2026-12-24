@@ -364,7 +364,8 @@ first stage's tank capacities and empty mass:
 
 Falcon Heavy's cores took the same figures later (§4, F11). The second stage keeps its own. Its published
 4 000 kg empty and 107 500 kg of propellant are within 7 % and 0.5 % of the model's
-4 300 / 108 000 kg. It was not part of F1, so it was left alone.
+4 300 / 108 000 kg. It was not part of F1, so it was left alone. (Since 2026-12-23 it carries the
+published 4 000 / 107 500 kg.)
 
 The values were flown in memory first and then applied. A throttle bucket at 28 kPa and 70 % was
 tried at the same time and made the comparison worse (42 of 66 rows in point mass), so it was not
@@ -736,7 +737,9 @@ stage "approximately 2,000 kg of propellant" and "a burn time of approximately f
 and its own example profile runs the stage from L+162 s to L+535 s, 373 s. At the published
 25.8 kN and 343 s, 2 000 kg lasts 261 s at full thrust. The figures agree with each other only if
 the stage throttles to about 70 % on average, which the model does not do. The
-first stage is 4 % early, as PHYSICS.md §6a already records.
+first stage is 4 % early, as PHYSICS.md §6a already records. Update 2026-12-23: the stage carries
+the guide's 2 000 kg and the first stage its 24.9 kN, so both burns are shorter still. The guide's
+own profile needs a throttle it does not publish, and the finding stays open.
 
 **F8 (closed 2026-10-01). Soyuz inserted into a 197 × 200 km orbit; the flight went to
 200 × 242 km.** The model aimed the third stage at a circular 200 km parking orbit and let the
@@ -1371,7 +1374,8 @@ cause:
   about 600 m/s short, and within 84 m/s of each other
   (`tests/validation/pslv-first-stage.test.ts`). The shipped peak also agrees with the published
   one: 3 400 kN × 1.43 = 4 862 kN against the S139's 4 847 kN maximum (Wikipedia, "S139
-  Booster"). No published thrust-time curve was found for either motor.
+  Booster"). No published thrust-time curve was found for either motor. (Since 2026-12-23 both fly
+  1.2, an estimate: at ignition the peak put C54 and C61 1.2 km too high at T+25 s.)
 - *The loss is in the trajectory.* The real flight gains 1 691 m/s by PS1 separation, so its
   losses are about 1 200 m/s; the model's are about 1 800 m/s. It climbs almost vertically
   (pitch 86–87° up to T+60 s) and is at 35 km by T+70 s, where the real vehicle was at 27 km.
@@ -3598,7 +3602,8 @@ sources as links, what the figure includes and a note (`EnginePart.mass`;
 mass: equal for Vega-C's P120C, Z40 and Z9 and PSLV's PS1 and PS3; GEM 63 5 100 against 5 035 kg;
 GEM 63XL 5 177 against 5 352 kg; Ariane 6's P120C strap-ons 13 000 against 11 200 kg; H-IIA's
 SRB-A 8 700 against 10 600 kg (the body carries SRB-3's planning value); H3's SRB-3 8 700 against
-9 000 kg; PSOM-XL 2 010 kg against none published. The flown data were not changed. The
+9 000 kg; PSOM-XL 2 010 kg against none published. The flown data were not changed then; since
+2026-12-23 H-IIA's strap-on carries 10 600 kg and H3's 9 000 kg. The
 8D74K/8D75K index labels may be wrong, and the engine named RD-869 is really the RD-843.
 
 ### The budget core (D02–D05)
@@ -5010,6 +5015,32 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### S20-LV's vehicle data and the ascents the app searches for (2026-12-23)
+
+The sourced stage data ([S20-LV](development/plan/S20-LV.md)) move three of the lists of named
+disagreements in the point mass; the tables of §§1 to 4 keep the values of their own dates.
+
+| Flight | Before | On the sourced data |
+| --- | --- | --- |
+| Falcon 9 CRS-16 | max Q time, speed at T+100 s, MVac ignition | speed at T+100 s |
+| Falcon 9 SSO-A | max Q time, speeds at T+140 s and MECO | the same and the speed at T+100 s |
+| Ariane 64 VA267 | none | does not reach orbit after T+463 s on the vehicle's own guidance, which was fitted to a core 7 t lighter; the three heights to there are low |
+
+VA267 is why Launch searches for an ascent: on the one it finds, all eight graded rows agree. Over
+the six timelines a search applies to, 46 of 58 rows agree on the ascents found and 33 on the
+vehicles' own guidance (`tests/validation/timelines.test.ts`, both lists named row by row; measured
+again on 2026-12-24 with the published boost paths and without Falcon Heavy, S20-LV §10 and §11).
+
+The Falcon 9 chart of the placement test reads 22.21 kPa and 157.1 s on these data (22.15 and 157
+before), so the question bank goes to revision 3; attempts begun on revisions 1 and 2 keep the
+answers and scores they had, and the tolerances stay at 8 % and 4 %.
+
+In six-DOF, where VA267 does fly on its own guidance, three lists move
+(`tests/heavy/validation-timelines.test.ts`): VA267's last two disagreements, the heights at booster
+and fairing separation, are gone (86.2 km for 87.0, 133.1 km for 127.0); Electron's fairing separates
+at T+184.0 s for 187.0 and agrees; PSLV-XL C52's height at ground-lit strap-on separation agrees and
+its speed there no longer does (1 133 m/s for 1 304), so its count stays at eleven.
+
 ### W-L comparison of the flight models
 
 The [point-mass checks](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548)
@@ -5061,7 +5092,8 @@ models agree with the other twelve rows.
 **PSLV-XL C52, F12.** The point-mass comparison in `validation/pslv-first-stage.test.ts`
 keeps the 2,143.3 m/s reference at first-stage separation. The catalogue factors for the
 S139 and PSOM-XL are the rounded ratios of published peak to mean thrust
-(4,846.9/3,400 and 703.5/460 kN, respectively, in `src/data/parts.ts`).
+(4,846.9/3,400 and 703.5/460 kN, respectively) until 2026-12-23; `src/data/parts.ts` now
+carries 1.2 for both, an estimate. The table keeps the ratios of that day.
 
 | S139 and PSOM-XL factors | Separation time | Inertial speed at separation |
 | --- | ---: | ---: |

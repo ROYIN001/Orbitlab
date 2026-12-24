@@ -130,9 +130,11 @@ describe('tuning on the linearised loop', () => {
     // GM ≥ 4 dB is correctly reported infeasible. Since the six-DOF pitch
     // programme was fitted (F5), gains tuned at 2.5 dB over these 60 s leave a
     // mode growing at ~0.003/s from T+64 s, outside the flight they were tuned
-    // on; 2 dB is met through the 90 s flown below.
+    // on; 2 dB was met through the 90 s flown below. With S20-LV's lighter
+    // second stage that mode is only 0.06 dB from growing at 2 dB, and tuned over
+    // the whole 90 s the best is 1.4 dB: 1.5 dB over the 60 s holds to the end.
     expect(autoTune(tuneCases(models, ['y', 'z'], 16), T, { pmDeg: 40, gmDb: 4 }, 1, tuneCases(models, ['y', 'z'], Infinity)).feasible).toBe(false);
-    const targets = { pmDeg: 40, gmDb: 2 };
+    const targets = { pmDeg: 40, gmDb: 1.5 };
     const r = autoTune(tuneCases(models, ['y', 'z'], 16), T, targets, 1, tuneCases(models, ['y', 'z'], Infinity));
     expect(r.feasible).toBe(true);
     expect(r.cases).toBeGreaterThan(200);

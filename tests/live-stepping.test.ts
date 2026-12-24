@@ -45,13 +45,13 @@ import { gradeLesson, gradeShown } from '../src/lessons/grader';
 const LAUNCH = new Date(Date.UTC(2026, 8, 15, 12, 0, 0));
 
 /** A fleet mission as the fleet flies it (tests/fleet-harness.ts `flyCase`), point-mass. */
-function mission(vehicleId: string, satelliteId: string, siteId: string, orbitId: string): MissionConfig {
+function mission(vehicleId: string, satelliteId: string, siteId: string, orbitId: string, payloadMass?: number): MissionConfig {
   const orbit = orbitById(orbitId);
   const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(siteId), LAUNCH, 1)[0];
   return {
     vehicleId, satelliteId, siteId, orbit, launchTime: window?.time ?? LAUNCH,
     guidance: guidanceForVehicle(vehicleById(vehicleId), DEFAULT_GUIDANCE), guidanceResolved: true,
-    failure: { ...DEFAULT_FAILURE }, boosterRecovery: false,
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, ...(payloadMass !== undefined ? { payloadMassOverride: payloadMass } : {}),
   };
 }
 
@@ -133,7 +133,7 @@ function settle(session: InlineSession): void {
 
 const MISSIONS: Array<[string, MissionConfig, number]> = [
   ['Falcon 9, ISS orbit', mission('falcon9', 'starlink', 'cape', 'iss'), 2400],
-  ['Electron, LEO with Curie burns', mission('electron', 'cubesats', 'mahia', 'leo'), 4500],
+  ['Electron, LEO with Curie burns', mission('electron', 'cubesats', 'mahia', 'leo', 200), 4500],
   ['H3, sun-synchronous with a parking orbit', mission('h3', 'earthObs', 'tanegashima', 'sso'), 3600],
   ['Ariane 64, GTO', mission('ariane64', 'comsat', 'kourou', 'gto'), 7200],
 ];

@@ -10,6 +10,8 @@ export const WORKSPACE_KEYS = [
   'orbitlab.guide.v1', 'orbitlab.lang', 'orbitlab.glow', 'orbitlab.telemetryLayout',
   // the Structure section's progress and "my experiment" (src/structure/progress.ts)
   'orbitlab.structure.v1',
+  // whether Launch searches for the mission's ascent first (src/ui/panel.ts)
+  'orbitlab.designFirst',
 ] as const;
 export function isWorkspaceKey(key: string): boolean {
   return (WORKSPACE_KEYS as readonly string[]).includes(key)

@@ -18,10 +18,11 @@ export interface EngineSpec {
   /** Solid motor: cannot be shut down or throttled */
   solid?: boolean;
   /**
-   * Solid motors: published peak thrust / mean thrust. The mean thrust is what
+   * Solid motors: the thrust at ignition / mean thrust. The mean thrust is what
    * `thrustVac` carries (so that propellant / mass flow reproduces the published
    * burn time), and this is the head of the regressive profile the simulation
-   * flies on top of it — P120C 4 323/2 846 = 1.52, SRB-A 1.22, Zefiro 40 1.16.
+   * flies on top of it: the published peak where nothing says when it comes, the
+   * published lift-off thrust or curve where there is one (src/data/parts.ts, SOLID MOTORS).
    * Default 1.2, the value every solid used before the field existed.
    */
   peakFactor?: number;
@@ -571,10 +572,20 @@ export interface AscentDesign {
   handoverQ: number;
   /** the flight goes straight to the target's own perigee, and the explicit guidance's burn is cut off on the orbit's energy */
   direct?: boolean;
+  /** on the way to a high transfer, the ascent ends on a circular parking orbit, not on an ellipse part of the way up */
+  parking?: boolean;
+  /** the last stage's throttle on the way up, a share of its full thrust: a light payload's one long burn to the target */
+  throttle?: number;
   /** the coast before the last stage lights, s, in place of the vehicle's own ignition delay */
   coastS?: number;
+  /** the share of its first stage's load the published cut-off leaves unburnt */
+  coreLeft?: number;
+  /** a single burn all the way into the target's own ellipse, however high: how far past its perigee it ends, deg of true anomaly */
+  cutoffAnomalyDeg?: number;
   /** the launch azimuth, deg, flown as `OrbitSpec.flightAzimuth` is: the one the site's vehicles leave on for such an orbit (src/data/launch-azimuths.ts); `OrbitSpec.flightAzimuth` goes first */
   azimuthDeg?: number;
+  /** how far east of the plane under the site the flight's node comes out, deg: a flight that leaves on `azimuthDeg` turns into its plane later, so its launch windows open that much earlier */
+  nodeShiftDeg?: number;
 }
 
 export interface GuidanceParams {

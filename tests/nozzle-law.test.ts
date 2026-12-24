@@ -177,7 +177,7 @@ describe('the law against an independent restatement of the nozzle', () => {
     const exit = (4152e3 - 3827e3) / 101325;
     expect(engineThrustAt(rd180, p, 0.47)).toBeCloseTo(0.47 * 4152e3 - p * exit, 3);
     // a solid's profile is a level: the air takes p₀·A_e off the peak, not a share of it
-    const p120 = part('p120c'), peak = 1.52;
+    const p120 = part('p120c'), peak = p120.peakFactor!;
     expect(engineThrustAt(p120, P0, peak)).toBeCloseTo(peak * p120.thrustVac - (p120.thrustVac - p120.thrustSL), 3);
   });
 });

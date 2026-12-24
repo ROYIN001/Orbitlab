@@ -417,7 +417,7 @@
    "color": "#e8e8e8",
    "diameter": 4.11,
    "length": 11.4,
-   "mass": 1500,
+   "mass": 1700,
    "sepAltitude": 95000,
    "sepTime": 208.4
   },
@@ -652,13 +652,13 @@
     "length": 6.7,
     "name": "Blok I (3rd stage)",
     "profile": "r7Upper",
-    "propellantMass": 23000,
+    "propellantMass": 25400,
     "sepDelay": 1.02
    },
    {
     "color": "#b8b0a0",
     "diameter": 3.35,
-    "dryMass": 1050,
+    "dryMass": 920,
     "engine": {
      "count": 1,
      "ispSL": 250,
@@ -672,7 +672,7 @@
     "ignitionDelay": 3,
     "length": 1.5,
     "name": "Fregat-M",
-    "propellantMass": 5350,
+    "propellantMass": 5250,
     "restartable": true,
     "sepDelay": 2
    }
@@ -980,7 +980,7 @@
     "accentColor": "#222",
     "color": "#f2f2f2",
     "diameter": 3.66,
-    "dryMass": 4300,
+    "dryMass": 4000,
     "engine": {
      "count": 1,
      "ispSL": 250,
@@ -992,10 +992,10 @@
      "vacuumOnly": true
     },
     "id": "s2",
-    "ignitionDelay": 4,
+    "ignitionDelay": 8,
     "length": 15,
     "name": "Second stage (Merlin Vacuum)",
-    "propellantMass": 108000,
+    "propellantMass": 107500,
     "restartable": true,
     "sepDelay": 3
    }
@@ -1086,7 +1086,7 @@
     "accentColor": "#222",
     "color": "#f2f2f2",
     "diameter": 3.66,
-    "dryMass": 4300,
+    "dryMass": 4000,
     "engine": {
      "count": 1,
      "ispSL": 250,
@@ -1098,10 +1098,10 @@
      "vacuumOnly": true
     },
     "id": "s2",
-    "ignitionDelay": 4,
+    "ignitionDelay": 8,
     "length": 15,
     "name": "Second stage (Merlin Vacuum)",
-    "propellantMass": 108000,
+    "propellantMass": 107500,
     "restartable": true,
     "sepDelay": 3
    }
@@ -1316,9 +1316,9 @@
    "color": "#f4f4f4",
    "diameter": 5.4,
    "length": 20,
-   "mass": 2900,
+   "mass": 2600,
    "sepAltitude": 115000,
-   "sepTime": 200
+   "sepTime": 191
   },
   "guidanceDefaults": {
    "kickAngle": 6,
@@ -1334,6 +1334,7 @@
   "maxQ": 55000,
   "name": "Ariane 64",
   "notes": "Hydrogen core with four P120C solids; the Vinci upper stage restarts for multi-orbit missions.",
+  "padBurnS": 4.5,
   "payloadGTO": 11500,
   "payloadLEO": 21600,
   "payloadSSO": 15000,
@@ -1354,7 +1355,7 @@
        "ispSL": 262,
        "ispVac": 278.5,
        "name": "P120C",
-       "peakFactor": 1.52,
+       "peakFactor": 1.289,
        "solid": true,
        "thrustSL": 2677000,
        "thrustVac": 2845600
@@ -1367,20 +1368,21 @@
      }
     ],
     "color": "#f4f4f4",
+    "cutoffAt": 457,
     "diameter": 5.4,
-    "dryMass": 15700,
+    "dryMass": 23000,
     "engine": {
      "count": 1,
-     "ispSL": 318,
-     "ispVac": 431,
+     "ispSL": 315.1,
+     "ispVac": 432,
      "name": "Vulcain 2.1",
-     "thrustSL": 960000,
-     "thrustVac": 1370000
+     "thrustSL": 1000000,
+     "thrustVac": 1371000
     },
     "id": "llpm",
     "length": 29,
     "name": "Core (Vulcain 2.1)",
-    "propellantMass": 145000
+    "propellantMass": 154000
    },
    {
     "color": "#f4f4f4",
@@ -1396,12 +1398,12 @@
      "vacuumOnly": true
     },
     "id": "ulpm",
-    "ignitionDelay": 6,
+    "ignitionDelay": 8,
     "length": 11.6,
     "name": "Upper stage (Vinci)",
     "propellantMass": 31000,
     "restartable": true,
-    "sepDelay": 3
+    "sepDelay": 6
    }
   ]
  },
@@ -1445,7 +1447,7 @@
      "ispSL": 262,
      "ispVac": 278.5,
      "name": "P120C",
-     "peakFactor": 1.52,
+     "peakFactor": 1.289,
      "solid": true,
      "thrustSL": 2677000,
      "thrustVac": 2845600
@@ -1710,7 +1712,7 @@
    "length": 12,
    "mass": 1400,
    "sepAltitude": 150000,
-   "sepTime": 250
+   "sepTime": 245
   },
   "guidanceDefaults": {
    "kickAngle": 4,
@@ -1739,21 +1741,21 @@
       "color": "#f4f4f4",
       "count": 2,
       "diameter": 2.5,
-      "dryMass": 8700,
+      "dryMass": 10600,
       "engine": {
        "count": 1,
        "ispSL": 265,
        "ispVac": 283.6,
        "name": "SRB-A3",
-       "peakFactor": 1.22,
+       "peakFactor": 1.368,
        "solid": true,
-       "thrustSL": 1736000,
-       "thrustVac": 1857900
+       "thrustSL": 1721000,
+       "thrustVac": 1841800
       },
       "id": "srba",
       "length": 15.1,
       "name": "SRB-A3 solid boosters",
-      "propellantMass": 66800,
+      "propellantMass": 64900,
       "sepDelay": 8
      }
     ],
@@ -1780,7 +1782,7 @@
     "engine": {
      "count": 1,
      "ispSL": 293.7,
-     "ispVac": 447,
+     "ispVac": 446.6,
      "name": "LE-5B",
      "thrustSL": 90000,
      "thrustVac": 137000,
@@ -1792,7 +1794,7 @@
     "name": "Second stage (LE-5B)",
     "propellantMass": 16600,
     "restartable": true,
-    "sepDelay": 6
+    "sepDelay": 8
    }
   ]
  },
@@ -1893,7 +1895,7 @@
    "color": "#f4f4f4",
    "diameter": 5.2,
    "length": 12,
-   "mass": 2400,
+   "mass": 1800,
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
@@ -1923,7 +1925,7 @@
       "color": "#f4f4f4",
       "count": 2,
       "diameter": 2.5,
-      "dryMass": 8700,
+      "dryMass": 9000,
       "engine": {
        "count": 1,
        "ispSL": 265,
@@ -1937,13 +1939,13 @@
       "id": "srb3",
       "length": 14.6,
       "name": "SRB-3 solid boosters",
-      "propellantMass": 66800,
+      "propellantMass": 67200,
       "sepDelay": 6
      }
     ],
     "color": "#f4f4f4",
     "diameter": 5.2,
-    "dryMass": 20000,
+    "dryMass": 15500,
     "engine": {
      "count": 2,
      "ispSL": 352,
@@ -1956,12 +1958,12 @@
     "id": "h3s1",
     "length": 37,
     "name": "First stage (2× LE-9)",
-    "propellantMass": 225000
+    "propellantMass": 224500
    },
    {
     "color": "#f4f4f4",
     "diameter": 5.2,
-    "dryMass": 3700,
+    "dryMass": 3400,
     "engine": {
      "count": 1,
      "ispSL": 280,
@@ -1975,7 +1977,7 @@
     "ignitionDelay": 5,
     "length": 12,
     "name": "Second stage (LE-5B-3)",
-    "propellantMass": 23300,
+    "propellantMass": 24600,
     "restartable": true,
     "sepDelay": 3
    }
@@ -2023,7 +2025,7 @@
        "ispSL": 240,
        "ispVac": 262,
        "name": "PSOM-XL",
-       "peakFactor": 1.53,
+       "peakFactor": 1.2,
        "solid": true,
        "thrustSL": 420000,
        "thrustVac": 460000
@@ -2044,7 +2046,7 @@
        "ispSL": 240,
        "ispVac": 262,
        "name": "PSOM-XL",
-       "peakFactor": 1.53,
+       "peakFactor": 1.2,
        "solid": true,
        "thrustSL": 420000,
        "thrustVac": 460000
@@ -2065,7 +2067,7 @@
      "ispSL": 237,
      "ispVac": 269,
      "name": "S139",
-     "peakFactor": 1.43,
+     "peakFactor": 1.2,
      "solid": true,
      "thrustSL": 3000000,
      "thrustVac": 3400000
@@ -2144,8 +2146,9 @@
    "color": "#111",
    "diameter": 1.2,
    "length": 2.5,
-   "mass": 50,
-   "sepAltitude": 105000
+   "mass": 44,
+   "sepAltitude": 105000,
+   "sepTime": 184
   },
   "guidanceDefaults": {
    "kickAngle": 6,
@@ -2179,8 +2182,8 @@
      "ispVac": 343,
      "minThrottle": 0.5,
      "name": "Rutherford",
-     "thrustSL": 24000,
-     "thrustVac": 25800
+     "thrustSL": 24910,
+     "thrustVac": 27470
     },
     "id": "e1",
     "length": 12.1,
@@ -2202,16 +2205,16 @@
      "vacuumOnly": true
     },
     "id": "e2",
-    "ignitionDelay": 2,
+    "ignitionDelay": 3,
     "length": 2.4,
     "name": "Second stage (Rutherford Vacuum)",
-    "propellantMass": 2300,
-    "sepDelay": 1
+    "propellantMass": 2000,
+    "sepDelay": 4
    },
    {
     "color": "#222",
     "diameter": 1.2,
-    "dryMass": 30,
+    "dryMass": 40,
     "engine": {
      "count": 1,
      "ispSL": 250,
@@ -2227,7 +2230,7 @@
     "name": "Curie kick stage",
     "propellantMass": 150,
     "restartable": true,
-    "sepDelay": 2
+    "sepDelay": 4
    }
   ]
  },

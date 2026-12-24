@@ -166,9 +166,10 @@ describe('each lesson, flown as solved and flown wrong', () => {
     expect(cape.criteria.find((c) => c.id === 'licence')!.state).toBe('fail');
   });
 
-  it('3.1 one engine out: 18 t passes; 19 t does not reach the orbit, and 17 t is more than had to come off', () => {
+  it('3.1 one engine out: 17.5 t passes; 19 t does not reach the orbit, and 17 t is more than had to come off', () => {
     const l = lesson('fail-engine-out');
-    const solved = fly(l, (s) => { s.payloadMass = 18000; });
+    // S20-LV: 17.75 t is the most that passes on the published second stage (18.25 t before)
+    const solved = fly(l, (s) => { s.payloadMass = 17500; });
     expect(solved.events.some((e) => e.key === 'evt.engineOut')).toBe(true);
     expect(verdict(l, solved).verdict, verdict(l, solved).detail).toBe('pass');
     expect(gradeLesson(l, fly(l)).verdict).toBe('fail');

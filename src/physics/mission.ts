@@ -36,6 +36,8 @@ export interface ResolvedTarget {
   raanMode: OrbitSpec['raanMode'];
   /** a trajectory back to the surface, not an orbit (`OrbitSpec.suborbital`) */
   suborbital?: boolean;
+  /** reached from a designed ascent's parking orbit (`AscentDesign.parking`): the first burn out of it is made at a node */
+  fromParking?: boolean;
 }
 
 import type { AltitudeMeasure } from './rigid/orbit-prediction';
@@ -923,7 +925,7 @@ export function planBurns(target: ResolvedTarget, ascentInc: number, hIns: numbe
     const dv = Math.abs(visViva(rIns, aT) - visViva(rIns, aIns));
     burns.push({
       id: 'raise', kind: 'raiseApoapsis',
-      atU: needPlane ? 'node' : circularTarget ? 'asap' : target.argp,
+      atU: needPlane || target.fromParking ? 'node' : circularTarget ? 'asap' : target.argp,
       targetApoapsis: target.apogee, dvEstimate: dv, done: false,
     });
     vAtApo = visViva(rA, aT);
@@ -1038,7 +1040,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   // left in (Vostok-1) is planned, aimed and cut off on that one; `judged` is
   // what it is held to (`ascentMargin` and the plan's `target`).
   const aim = cfg.orbit.aim ? resolveTarget({ ...cfg.orbit, ...cfg.orbit.aim }, site, cfg.launchTime) : undefined;
-  const target = aim ?? judged;
+  const target: ResolvedTarget = { ...(aim ?? judged), ...(cfg.guidance.design?.parking ? { fromParking: true } : {}) };
   const { inc: ascentInclination } = ascentInclinationFor(target, site);
   const direction = launchDirection(site, ascentInclination, undefined, cfg.orbit.descending);
   const descending = direction.descending;
@@ -1050,7 +1052,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const jd0 = julianDate(cfg.launchTime);
   const earth = flightEarth(jd0, data);
   const gmst0 = earth.angle(0);
-  const raanExpected = raanFromLaunch(lat, site.longitude * DEG + earth.angle(T_PLANE), ascentInclination, descending);
+  const raanExpected = wrap2pi(raanFromLaunch(lat, site.longitude * DEG + earth.angle(T_PLANE), ascentInclination, descending)
+    + (cfg.guidance.design?.nodeShiftDeg ?? 0) * DEG);
   // A final stage that cannot even hold altitude near orbital speed (Fregat, Briz-M,
   // Curie...) is treated as an orbital-manoeuvring stage: the strong stages insert
   // into an ellipse whose apogee is the target (capped) and the kick stage finishes.
@@ -1088,7 +1091,8 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const ascentReaches = (h: number, ha: number): boolean =>
     dvStrong - ascentCostHere(h, ha) >= ASCENT_MARGIN_REQUIRED;
 
-  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : Math.max(parkingOverride, insertionAltitudeFor(target));
+  const parkingDesign = cfg.guidance.design?.parking === true && parkingOverride > 0;
+  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : parkingDesign ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target));
   // The ascent flies straight into the transfer ellipse whose apogee is the
   // target (capped): that is what most launchers do, it saves a restart, and —
   // more importantly for the guidance — it gives the closed loop and the
@@ -1114,8 +1118,15 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   const crewed = satellite.crewed === true;
   const haCandidate = insertionApoapsisFor(target, insertionAltitude);
   let insertionApoapsis = insertionAltitude;
-  if (!target.suborbital && !crewed && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
+  if (!target.suborbital && !crewed && !cfg.guidance.design?.parking && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
     insertionApoapsis = haCandidate;
+  }
+  // a designed ascent's parking orbit rises from its cut-off to the target's perigee, where the next burn is made
+  if (parkingDesign) insertionApoapsis = Math.min(target.perigee, DIRECT_APOAPSIS_CAP);
+  // a designed ascent's single burn into the whole of a high ellipse
+  if (!target.suborbital && cfg.guidance.design?.cutoffAnomalyDeg !== undefined) {
+    insertionAltitude = target.perigee;
+    insertionApoapsis = target.apogee;
   }
   // A suborbital target is cut off on its way up, at the height the ascent
   // flies to, climbing at the rate of the target ellipse there.
@@ -1220,8 +1231,9 @@ export interface LaunchWindow {
 /**
  * Next launch windows (up to `count`) after `from` for which the ascent plane
  * matches the target RAAN. Returns an empty list when RAAN is unconstrained.
+ * `nodeShiftDeg` is a designed ascent's own (`AscentDesign.nodeShiftDeg`).
  */
-export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4, data: EarthData = defaultEarthData()): LaunchWindow[] {
+export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, count = 4, data: EarthData = defaultEarthData(), nodeShiftDeg = 0): LaunchWindow[] {
   const lat = padPlaneLatitude(site);
   const lon = site.longitude * DEG;
   const t0 = resolveTarget(orbit, site, from);
@@ -1236,7 +1248,7 @@ export function launchWindows(orbit: OrbitSpec, site: SiteExtra, from: Date, cou
   // The angle is the flight's (`earth.angle`, UT1 from the table), counted from `from`.
   const earth = flightEarth(julianDate(from), data);
   const angle0 = earth.angle(0);
-  const dlam = wrapPi(lon + angle0 - raanFromLaunch(lat, lon + angle0, inc, descending));
+  const dlam = wrapPi(lon + angle0 - raanFromLaunch(lat, lon + angle0, inc, descending) - nodeShiftDeg * DEG);
   let t = new Date(from.getTime());
   for (let k = 0; k < count; k++) {
     // iterate twice because the target RAAN itself drifts slowly with time

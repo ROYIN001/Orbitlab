@@ -21,6 +21,7 @@
  * transitively and defeat the point of the split); instead `registerMcpTools`
  * is typed to accept anything with the same shape, which `App` already has.
  */
+import { clearGuidance } from './config/designed-ascent';
 import type { FailureConfig, FailureMode, GuidanceParams, MissionConfig, OrbitSpec, RecoveryMode, RecoveryPlan, SatelliteSpec, VehicleSpec } from './types';
 import type { Simulation, SimEvent } from './physics/simulation';
 import type { VisualFrame, StageFrame } from './physics/frame';
@@ -351,6 +352,8 @@ function applyOrbitInput(state: McpPanelState, input: Record<string, unknown>): 
  * would then fly it, since nothing else re-validates `host.panel.state`
  * before `getConfig()` reads it.
  */
+const KEEPS_DESIGN: readonly string[] = ['failureMode', 'failureTimeS', 'failureStageIndex', 'controlFaults', 'navigation', 'guidance'];
+
 function applyConfigureInput(host: McpAppHost, rawInput: unknown): { notices: string[]; feasibility: Feasibility } {
   const input = asRecord(rawInput);
   const live = host.panel.state;
@@ -360,6 +363,9 @@ function applyConfigureInput(host: McpAppHost, rawInput: unknown): { notices: st
     failure: { ...live.failure },
     guidanceOverrides: { ...live.guidanceOverrides },
   };
+  // S20-LV: an ascent designed for the mission goes when the mission changes; a failure or a navigation error leaves it
+  if (state.guidanceOverrides.design && Object.keys(input).some((key) => !KEEPS_DESIGN.includes(key))) clearGuidance(state);
+  const priorExplicit = state.dynamics?.explicitGuidance;
   const notices: string[] = [];
   // Mirrors `SetupPanel`'s own one-shot `siteReassigned` flag, so the
   // feasibility verdict returned alongside `notices` carries the same amber
@@ -483,7 +489,6 @@ function applyConfigureInput(host: McpAppHost, rawInput: unknown): { notices: st
     state.dynamics = { ...rest, ...mergeNavigation(previous, input.navigation) };
   }
   // --- G01: and the explicit guidance.
-  const priorExplicit = live.dynamics?.explicitGuidance;
   if (priorExplicit && state.dynamics && !state.dynamics.explicitGuidance) state.dynamics = { ...state.dynamics, explicitGuidance: priorExplicit };
   if (input.explicitGuidance !== undefined) {
     const { explicitGuidance: previous, ...rest } = state.dynamics ?? defaultDynamics(missionVehicle(state));
@@ -903,7 +908,7 @@ function toolLaunchMission(host: McpAppHost): WebMcpTool {
   return {
     name: 'launch_mission',
     title: 'Launch mission',
-    description: 'Launch the mission: with no arguments, launches whatever is currently configured (identical to pressing Launch); with arguments, configures it first — same validation as configure_mission — then launches.',
+    description: 'Launch the mission: with no arguments, launches whatever is currently configured, on the guidance it has (the Launch button may first search for the mission\'s own ascent); with arguments, configures it first — same validation as configure_mission — then launches.',
     inputSchema: { type: 'object', properties: CONFIG_PROPERTIES, additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     execute: (rawInput: unknown) => {

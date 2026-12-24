@@ -1249,7 +1249,7 @@ class App {
   /** A1: a viewer's launch into the panel, held as the viewer's until it is changed. */
   private loadViewerMission(origin: 'demo' | 'watch' | 'template', mission: Parameters<SetupPanel['loadMission']>[0]): void {
     this.workspace.viewing(origin);
-    this.panel.loadMission(mission);
+    this.panel.loadMission(mission, origin !== 'template');
     this.workspace.loaded(this.missionDoc());
   }
 
@@ -1792,7 +1792,7 @@ class App {
         ratedPayload: ratedPayload(sim.vehicleSpec, orbitClassOf(cfg.orbit)).cap || null, launchTime: cfg.launchTime,
         nearestWindow: () => {
           const from = new Date(cfg.launchTime.getTime() - 12 * 3600e3);
-          const windows = launchWindows(cfg.orbit, siteById(cfg.siteId), from, 3);
+          const windows = launchWindows(cfg.orbit, siteById(cfg.siteId), from, 3, undefined, cfg.guidance.design?.nodeShiftDeg);
           let best: Date | null = null;
           for (const w of windows) if (!best || Math.abs(w.time.getTime() - cfg.launchTime.getTime()) < Math.abs(best.getTime() - cfg.launchTime.getTime())) best = w.time;
           return best;
@@ -1907,6 +1907,8 @@ class App {
   toggleLiveFlight(): void {
     if (!this.sim) return;
     if (!this.playing && !this.panel.isValid()) return;
+    // Space or Play on the pad is Launch: the mission's ascent may have to be searched for first
+    if (!this.playing && this.mode !== 'watch' && this.sim.state.status === 'prelaunch' && this.panel.holdsLaunch()) { this.panel.pressLaunch(); return; }
     this.playing = !this.playing;
     if (this.playing) this.panel.setRunning(true);
     this.updatePlayButton();

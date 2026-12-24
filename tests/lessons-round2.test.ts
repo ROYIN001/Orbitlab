@@ -80,7 +80,9 @@ describe('track 2, guidance and navigation', () => {
       expect(graded(l, solved).verdict, graded(l, solved).detail).toBe('pass');
     }
     const standard = fly(l);
-    expect(standard.events.some((e) => e.key === 'evt.offTargetOrbit'), log(standard)).toBe(true);
+    // on S20-LV's published second stage it empties its tanks on the way (`evt.offTargetOrbit` before)
+    expect(standard.events.some((e) => e.key === 'evt.outOfPropellant'), log(standard)).toBe(true);
+    expect(standard.events.some((e) => e.key === 'evt.targetOrbit')).toBe(false);
     expect(gradeLesson(l, standard).verdict).toBe('fail');
   });
 

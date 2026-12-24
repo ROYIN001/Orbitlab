@@ -63,15 +63,17 @@ export const ENGAGE_ALTITUDE_M = 70e3;
 export const LOAD_RELIEF_RELEASE_RATE = 4 * Math.PI / 180;
 /** The largest steering the position constraint may add to the velocity's direction, rad. */
 const MAX_TURN = 0.8;
+/** The same on a designed ascent straight to a high target: one long burn climbs steeply first and turns over late. */
+export const DIRECT_MAX_TURN = 1.2;
 
 // ------------------------------------------------------------------ the stages left
 /**
  * The burn ahead, walking the stages still to fly as `VehicleModel.burnTimeFor`
  * does (the weak final stage left out when the ascent does not fly it): each
- * stage at vacuum thrust from its mass at ignition, capped at `maxAccel`, with
+ * stage at vacuum thrust (the last at `lastThrottle` of it) from its mass at ignition, capped at `maxAccel`, with
  * its staging gap. Null while strap-ons still burn: the laws take over after them.
  */
-export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boolean; maxAccel: number }): BurnSegment[] | null {
+export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boolean; maxAccel: number; lastThrottle?: number }): BurnSegment[] | null {
   const act = vehicle.active;
   if (!act) return null;
   if (act.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) return null;
@@ -86,7 +88,8 @@ export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boo
     // A hot-staged stage lights before the one below has gone: no gap.
     if (st !== act) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.hotStage ? 0 : (st.spec.sepDelay ?? 1) + (st.spec.ignitionDelay ?? 1) });
     else if (!st.ignited) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.ignitionDelay ?? 1 });
-    const e = st.spec.engine, flow = e.count * st.engineFraction * engineMassFlow(e), thrust = e.count * st.engineFraction * e.thrustVac;
+    const e = st.spec.engine, level = e.count * st.engineFraction * (st.index === vehicle.lastLauncherIndex && st.index > 0 ? opts.lastThrottle ?? 1 : 1);
+    const flow = level * engineMassFlow(e), thrust = level * e.thrustVac;
     const prop = vehicle.usablePropellant(st);
     if (flow > 0 && prop > 0 && mass > prop) {
       const ve = thrust / flow, a0 = thrust / mass, tb = prop / flow;
@@ -174,8 +177,14 @@ export interface InsertionTarget {
   inclination: number;
 }
 /** The insertion orbit's perigee as the target: its radius, the ellipse's perigee speed, level. */
-export function insertionTarget(insertionAltitude: number, insertionApoapsis: number, inclination: number): InsertionTarget {
-  const rp = R_EARTH + insertionAltitude, ra = R_EARTH + Math.max(insertionApoapsis, insertionAltitude);
+export function insertionTarget(insertionAltitude: number, insertionApoapsis: number, inclination: number, anomaly = 0): InsertionTarget {
+  const rp = R_EARTH + insertionAltitude, ra = R_EARTH + insertionApoapsis;
+  if (anomaly !== 0) {
+    // the same ellipse, `anomaly` rad past its perigee
+    const e = (ra - rp) / (ra + rp), p = rp * (1 + e), radius = p / (1 + e * Math.cos(anomaly)), h = Math.sqrt(MU_EARTH * p);
+    const across = h / radius, out = MU_EARTH / h * e * Math.sin(anomaly);
+    return { radius, speed: Math.hypot(across, out), gamma: Math.atan2(out, across), inclination };
+  }
   return { radius: rp, speed: Math.sqrt(MU_EARTH * (2 / rp - 2 / (rp + ra))), gamma: 0, inclination };
 }
 const desiredVelocity = (target: InsertionTarget, rHat: Vec3, iy: Vec3): Vec3 =>
@@ -205,15 +214,15 @@ function tangentLaw(t0: number, lambda: Vec3, lambdaDot: Vec3, tLambda: number):
   return (t: number) => normalize(add(lambda, scale(lambdaDot, t - t0 - tLambda)));
 }
 
-/** λ̇ from the position still to gain across λ, bounded so the law never turns more than MAX_TURN away from λ. */
-function turnRate(rGo: Vec3, lambda: Vec3, I: ThrustIntegrals, tLambda: number, tGo: number): Vec3 {
+/** λ̇ from the position still to gain across λ, bounded so the law never turns more than `maxTurn` away from λ. */
+function turnRate(rGo: Vec3, lambda: Vec3, I: ThrustIntegrals, tLambda: number, tGo: number, maxTurn = MAX_TURN): Vec3 {
   // Negative: thrust spent early moves the cut-off point further than thrust spent late.
   const denominator = I.Q - I.S * tLambda;
   if (!(Math.abs(denominator) > 1e-6)) return v3();
   let rate = scale(sub(rGo, scale(lambda, I.S)), 1 / denominator);
   rate = sub(rate, scale(lambda, dot(rate, lambda)));
   const reach = Math.max(tLambda, tGo - tLambda), size = norm(rate) * reach;
-  return size > MAX_TURN ? scale(rate, MAX_TURN / size) : rate;
+  return size > maxTurn ? scale(rate, maxTurn / size) : rate;
 }
 
 /**
@@ -261,8 +270,8 @@ export function predictCutoff(earth: FlightEarth, t0: number, r: Vec3, v: Vec3, 
  * `vGo` and the gravity displacement carry from one cycle to the next.
  */
 export class Peg {
-  /** @param earth the flight's Earth, whose field the predictor flies (18.ข) */
-  constructor(private readonly earth: FlightEarth) {}
+  /** @param earth the flight's Earth, whose field the predictor flies (18.ข); @param maxTurn the bound on the law's turn, rad */
+  constructor(private readonly earth: FlightEarth, private readonly maxTurn = MAX_TURN) {}
   private vGo?: Vec3;
   private rGrav = v3();
   /** The desired cut-off position's direction, from the last prediction. */
@@ -301,7 +310,7 @@ export class Peg {
         const rGoXY = sub(rGo, scale(iz, dot(iz, rGo)));
         rGo = add(rGoXY, scale(iz, (I.S - dot(lambda, rGoXY)) / along));
       }
-      const lambdaDot = turnRate(rGo, lambda, I, tLambda, tGo);
+      const lambdaDot = turnRate(rGo, lambda, I, tLambda, tGo, this.maxTurn);
       const steer = tangentLaw(t, lambda, lambdaDot, tLambda);
       const p = predictCutoff(this.earth, t, r, v, tGo, profile, (s) => steer(t + s));
       this.rGrav = sub(sub(sub(p.r, r), scale(v, tGo)), p.rThrust);
@@ -404,6 +413,8 @@ export interface ExplicitGuidanceOptions {
   law: ExplicitLaw; cycleS: number;
   /** the flight's Earth: PEG's predictor flies its field at the flight's own time (plan S20-WL, group (c), 18.ข) */
   earth: FlightEarth;
+  /** the bound on PEG's turn, rad, when not its own */
+  maxTurn?: number;
 }
 export interface ExplicitEvent { key: string; params: Record<string, string | number> }
 
@@ -428,7 +439,7 @@ export class ExplicitGuidance {
   record?: ExplicitGuidanceRecord;
 
   constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {
-    this.peg = new Peg(options.earth);
+    this.peg = new Peg(options.earth, options.maxTurn);
   }
 
   get engaged(): boolean { return this.status === 'engaged' || this.status === 'terminal'; }

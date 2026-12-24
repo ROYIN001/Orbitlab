@@ -112,6 +112,12 @@
  * the same three criteria (lifetime 19.545 to 19.396 years). Every verdict
  * stays. The results file and the tolerance table are unchanged.
  *
+ * S20-LV, LV-2 (2026-12-23; the owner's approval in docs/DECISIONS.md of that
+ * day) gave Falcon 9 sourced engines and masses, so its two flights were built again by recheck-fixture-build.ts with
+ * their original inputs and seeds, as W-L did (1698.04 to 1734.33, 95.214 to
+ * 95.204; 19.638 to 20.494, 88.793 to 88.611). Every verdict stays; the
+ * Soyuz flight, the design records and the tolerance table are as they were.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference

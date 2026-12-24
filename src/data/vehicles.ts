@@ -29,7 +29,7 @@
  * P120C keeps 2 s: its separation gap was burn duration, not delay, and was
  * fixed by the B22 mean-thrust correction on the motor itself.
  */
-import type { BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
+import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
 import { boosterSpec, fairingSpec, stageSpec } from './parts';
 
 // ---------------------------------------------------------------- the fleet
@@ -123,7 +123,7 @@ const SOYUZ_21A_CARGO_PROGRAMME: [number, number][] = [
 /** Briz-M, on Proton-M and Angara-A5. */
 const briz = (): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8' });
 /** Falcon 9's second stage, on Falcon 9 and Falcon Heavy. */
-const f9Stage2 = (): StageSpec => stageSpec('s2', { restartable: true, sepDelay: 3, ignitionDelay: 4, color: '#f2f2f2', accentColor: '#222' });
+const f9Stage2 = (): StageSpec => stageSpec('s2', { restartable: true, sepDelay: 3, ignitionDelay: 8, color: '#f2f2f2', accentColor: '#222' });
 
 /**
  * The reference orbit each `payload*` rating is quoted FOR.
@@ -508,15 +508,16 @@ export const VEHICLES: VehicleSpec[] = [
   {
     id: 'ariane64', name: 'Ariane 64', country: 'EU', manufacturer: 'ArianeGroup',
     height: 62, payloadLEO: 21600, payloadGTO: 11500, payloadSSO: 15000,
-    fairing: fairingSpec('ariane64', { sepAltitude: 115e3, sepTime: 200, color: '#f4f4f4' }),
+    fairing: fairingSpec('ariane64', { sepAltitude: 115e3, sepTime: 191, color: '#f4f4f4' }),
     stages: [
       stageSpec('llpm', {
-        color: '#f4f4f4', accentColor: '#1d4f91',
+        color: '#f4f4f4', accentColor: '#1d4f91', cutoffAt: 457,
         boosters: [boosterSpec('p120c', 4, { sepDelay: 2, color: '#f4f4f4' })],
       }),
-      stageSpec('ulpm', { restartable: true, sepDelay: 3, ignitionDelay: 6, color: '#f4f4f4' }),
+      stageSpec('ulpm', { restartable: true, sepDelay: 6, ignitionDelay: 8, color: '#f4f4f4' }),
     ],
     sites: ['kourou'], maxQ: 55e3, maxAccel: 45,
+    padBurnS: 4.5,
     // P120C solids turn the vehicle quickly; the Vinci upper stage needs the loft.
     // pitchMin 10: with the P120Cs still burning the closed loop used to
     // command the stack level or slightly nose-down at 70 km (it sees the
@@ -628,7 +629,7 @@ export const VEHICLES: VehicleSpec[] = [
     // 4S fairing; H-IIA jettisons it at about T+4:05 near 150 km. As elsewhere
     // this is only the fallback ceiling: the heating placard fires first, at
     // T+164-172 s on these trajectories.
-    fairing: fairingSpec('h2a202', { sepAltitude: 150e3, sepTime: 250, color: '#f4f4f4' }),
+    fairing: fairingSpec('h2a202', { sepAltitude: 150e3, sepTime: 245, color: '#f4f4f4' }),
     stages: [
       // published core cut-off ~396 s (390 s quoted burn time). The published
       // stage masses, and why the file once carried 12 000 kg: the body in
@@ -639,7 +640,7 @@ export const VEHICLES: VehicleSpec[] = [
         boosters: [boosterSpec('srba', 2, { sepDelay: 8, color: '#f4f4f4' })],
       }),
       // published burn time 534 s; published masses (src/data/parts.ts)
-      stageSpec('h2a2', { restartable: true, sepDelay: 6, ignitionDelay: 6, color: '#f4f4f4' }),
+      stageSpec('h2a2', { restartable: true, sepDelay: 8, ignitionDelay: 6, color: '#f4f4f4' }),
     ],
     sites: ['tanegashima'], maxQ: 40e3, maxAccel: 50,
     // Two SRB-A give a 1.75 liftoff T/W and burn out at T+100 s, after which the
@@ -724,11 +725,11 @@ export const VEHICLES: VehicleSpec[] = [
   {
     id: 'electron', name: 'Electron', country: 'NZ/US', manufacturer: 'Rocket Lab',
     height: 18, payloadLEO: 300, payloadGTO: 0, payloadSSO: 200,
-    fairing: fairingSpec('electron', { sepAltitude: 105e3, color: '#111' }),
+    fairing: fairingSpec('electron', { sepAltitude: 105e3, sepTime: 184, color: '#111' }),
     stages: [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
-      stageSpec('e2', { sepDelay: 1, ignitionDelay: 2, color: '#111' }),
-      stageSpec('curie', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#222' }),
+      stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111' }),
+      stageSpec('curie', { restartable: true, sepDelay: 4, ignitionDelay: 3, color: '#222' }),
     ],
     sites: ['mahia', 'wallops'], maxQ: 50e3, maxAccel: 60,
     // Small and high T/W: it turns over quickly, which is why max-Q comes at about 65 s.
@@ -1123,10 +1124,17 @@ export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed
 }
 const OPEN_TOP = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
 
-/** `v` with its last stage lit `coastS` after the separation, in place of the stage's own delay (`AscentDesign.coastS`); `v` itself without one. */
-export function coastingVehicle(v: VehicleSpec, coastS: number | undefined): VehicleSpec {
-  if (coastS === undefined) return v;
-  return { ...v, stages: v.stages.map((s, i) => (i === v.stages.length - 1 ? { ...s, ignitionDelay: coastS } : s)) };
+/**
+ * `v` as a designed ascent flies it (`AscentDesign`): its last stage lit `coastS` after the separation, in place of the stage's own delay, and
+ * `coreLeft` of its first stage's propellant carried to the cut-off unburnt; `v` itself without either.
+ */
+export function designedVehicle(v: VehicleSpec, design: AscentDesign | undefined): VehicleSpec {
+  const { coastS, coreLeft } = design ?? {};
+  if (coastS === undefined && coreLeft === undefined) return v;
+  return { ...v, stages: v.stages.map((s, i) => {
+    const left = i === 0 && coreLeft ? coreLeft * s.propellantMass : 0;
+    return { ...s, ...(left ? { propellantMass: s.propellantMass - left, dryMass: s.dryMass + left } : {}), ...(coastS !== undefined && i === v.stages.length - 1 ? { ignitionDelay: coastS } : {}) };
+  }) };
 }
 
 /**

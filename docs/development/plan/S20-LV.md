@@ -10,9 +10,11 @@
 - **สาเหตุที่แอปวันนี้ยังไม่ใกล้:** จรวดหนึ่งลำใช้ท่าเอียงชุดเดียวกับทุกน้ำหนักบรรทุกและทุกวงโคจร แต่เที่ยวบินจริงออกแบบใหม่ทุกเที่ยว
 - **วิธีที่เสนอ:** ให้แอปลองบินภารกิจนั้นหลายมุมเอียงแล้วเลือกมุมที่เหลือเชื้อเพลิงมากที่สุด ช่วงบนใช้ระบบนำทาง PEG ที่แอปมีอยู่แล้ว ออกตัวตามมุมที่ฐานปล่อยใช้จริง และเข้าวงโคจรเป้าหมายโดยตรงเมื่อทำได้
 - **ผลกับเที่ยวบินจริง 13 เที่ยวที่วิธีนี้ไม่เคยเห็นมาก่อน:** ค่าคลาดเฉลี่ยของความสูงลดจาก 20.5 % เหลือ 16.8 % และของความเร็วจาก 14.3 % เหลือ 9.8 % ความสูงดีขึ้น 10 เที่ยว แย่ลง 3 เที่ยว
-- **หลังแก้จุดอ่อนที่พบ:** ค่าคลาดของ 13 เที่ยวเดิมเหลือ 9.5 % ในความสูงและ 8.5 % ในความเร็ว แต่ตัวเลขนี้ปรับจากเที่ยวบินชุดเดียวกัน จึงยังไม่ใช่ข้อพิสูจน์
+- **หลังแก้จุดอ่อนที่พบ:** ค่าคลาดของ 13 เที่ยวเดิมเหลือ 8.8 % ในความสูงและ 6.7 % ในความเร็ว (แอปวันนี้ 25.4 และ 14.3 % เมื่อคิดคะแนนตามเกณฑ์ส่วนที่ 6 อย่างเคร่งครัด) แต่ตัวเลขนี้ปรับจากเที่ยวบินชุดเดียวกัน จึงยังไม่ใช่ข้อพิสูจน์
 - **ต้นเหตุใหญ่ที่พบ:** แอปให้มอเตอร์เชื้อเพลิงแข็งมีแรงขับสูงสุดตั้งแต่วินาทีแรก ทำให้ PSLV และ Vega-C สูงเกินจริงตั้งแต่ต้น เอกสารบอกเพียงค่าสูงสุด ไม่ได้บอกว่าเกิดเมื่อใด
 - **การตัดสิน:** เที่ยวบินอีก 11 เที่ยวปิดไว้ เปิดดูได้ครั้งเดียว และเกณฑ์เขียนไว้ในส่วนที่ 6 ก่อนเห็นผล
+- **ผลสอบสองครั้ง (24 ธ.ค.):** ครั้งแรก 11 เที่ยวบิน ความสูงคลาด 18.6 % คุณเลือกให้แก้ก่อนรวม ครั้งที่สอง 32 เที่ยวบิน คลาด 12.9 % ในความสูงและ 8.4 % ในความเร็ว (แอปเดิม 31.6 และ 12.0 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % ทั้งสองครั้ง หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 10.2 % แต่ตัวเลขนี้ไม่ใช่ผลสอบ (ส่วนที่ 9 ถึง 11)
+- **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -35,16 +37,17 @@ The order of phases is the usual one, for example [arXiv 1910.03268](https://arx
 2. **Kick:** the app's own, at up to 1 °/s, by the angle under search.
 3. **Gravity turn** until q falls below 500 Pa, after T+60 s and above 25 km. Today's hand-over is at 4 kPa. This is rule A.
 4. **Closed loop:** the standard loop, then PEG (`src/physics/explicit-guidance.ts`) once q is below 100 Pa above 70 km, its own rule. PEG turns into the plane and aims at the insertion orbit.
-5. **Insertion** at the target orbit's own perigee, for a transfer orbit as for a circular one up to 2,000 km. A transfer whose perigee is not given takes 185 km. When no kick reaches a circular target directly, today's perigee of 200 km with the apogee at the target. A flight to a station keeps its published insertion orbit.
-6. **Cut-off** on such an insertion: when the orbit's semi-major axis reaches the target's. This is rule B. Today's rules in `src/physics/sim/ascent.ts` read an apoapsis past the target as a stall or a runaway and stop the engine early. The depletion and range-safety rules still hold. A candidate whose apsides end more than 60 km from a circular target is rejected: PEG may turn its thrust by at most 0.8 rad from its mean direction, so from a flat climb it meets the speed and misses the height.
-7. **Search:** kicks of 1.5, 2.5, 4, 6.5, 9, 11, 14, 18 and 24°, ending after two failures in a row, then 0.8 and 1.25 times the best, then 0.9 and 1.1 times the best. For a weak last stage after a solid one (PSLV) also the coast before it: 3, 60 or 110 s. A candidate is rejected when it does not reach orbit or passes the vehicle's max q or, in six-DOF, any bound of [FLIGHT-PROFILE-METHOD](../../FLIGHT-PROFILE-METHOD.md) (angle in dense air, q·α, turn rate, the aerodynamic table). The best leaves the most mass after the burns still owed to the target.
+5. **Insertion** at the target orbit's own perigee, for a transfer orbit as for a circular one up to 2,000 km. A transfer whose perigee is not given takes 185 km. When no kick reaches a circular target directly, today's perigee of 200 km with the apogee at the target. A flight to a station keeps its published insertion orbit. **The vehicles whose operators give two burns as the way into a low circular orbit go that way first** (`src/data/insertion-practice.ts`: Falcon 9 and Heavy, Ariane 64, Vega-C, Electron), and straight only where that does not end on the target. **Falcon 9 is the exception** (added after the third run): a payload light enough goes straight up in one long burn, throttled, and only a heavier one takes two. The search holds the last stage at 0.85 of its thrust while it looks for the kick, then tries 1, 0.92, 0.78 and 0.7 on the best kick, and the most mass left picks; PEG may turn by 1.2 rad there and not 0.8. Two burns are tried as well where the one leaves less than 1 % of the stage's propellant. A transfer orbit on Falcon 9 and Heavy, H-IIA and H3 passes through the parking orbit of its published first cut-off. The low orbit itself is `planMission`'s: for Electron and Vega-C, whose last stage must do more of the climb, it is a circle near 200 km and not the ellipse their guides draw.
+6. **Cut-off** on such an insertion: when the orbit's semi-major axis reaches the target's. This is rule B. Today's rules in `src/physics/sim/ascent.ts` read an apoapsis past the target as a stall or a runaway and stop the engine early. The depletion and range-safety rules still hold. A candidate whose apsides end more than 60 km from a circular target is rejected: PEG may turn its thrust by at most 0.8 rad from its mean direction (1.2 on Falcon 9's one long burn), so from a flat climb it meets the speed and misses the height.
+7. **Search:** kicks of 1.5, 2.5, 4, 6.5, 9, 11, 14, 18 and 24°, ending after two failures in a row, and 32 and 42° only where none of those can be kept (Electron at the 198 kg its guide rates to 500 km), then 0.8 and 1.25 times the best, then 0.9 and 1.1 times the best. For a weak last stage after a solid one (PSLV) also the coast before it: 3, 60 or 110 s. A candidate is rejected when it does not reach orbit or passes the vehicle's max q or, in six-DOF, any bound of [FLIGHT-PROFILE-METHOD](../../FLIGHT-PROFILE-METHOD.md) (angle in dense air, q·α, turn rate, the aerodynamic table). Most placards in the catalogue are estimates: where even the gentlest flight that meets its insertion passes the placard, the flights within 2 % of that one's max q stay instead (H-IIA, whose published SRB-A3 thrust takes a near-vertical climb to 42 kPa against a placard of 40). The straight and the low way are each measured by their own gentlest flight, over all the flights of that way, whatever the order they were flown in. The 2 % is the margin the load relief itself is given; on the three H-IIA development flights 0.5 to 5 % give errors within 4 points of each other, and 10 % lets the flattest climb in and takes two of them past 20 %. The best leaves the most mass after the burns still owed to the target.
    In LV-3a's code, after its review:
    - The search flies the point mass and the nominal flight, without the mission's faults, dispersions or navigation errors. A six-DOF mission's choice must then reach orbit in six-DOF, at its kick or at 1.25 or 0.8 times it.
    - The four best are flown to the mission's end, and the first that ends on its target is taken. When none does, they are flown again with PEG's cycle at 1 s, then the low insertion is tried. A transfer is not flown to its end.
    - An elliptical target below 2,000 km is held to its own two apsides, and burns are owed to it, as for a circle.
    - A stage so weak that the plan treats it as a kick stage (Vega-C's AVUM) has no coast searched.
    - A burn with the energy but a perigee under 140 km is not cut off by rule B.
-   - Not yet checked on a six-DOF candidate: the bounds on dense-air angle, q·α, turn rate and the aerodynamic table, except the break-up the flight itself reports. LV-3b owes them.
+   - A six-DOF flight straight to the target may end up to 150 km from it at an apsis: PSLV's ends 100 km off at the energy asked for, and its burns after bring it to the target.
+   - Measured in six-DOF on eight vehicles to three orbits each, at half their payload: at most 4.1° off the airflow above 1 kPa (14.8° with today's guidance), 1.1 °/s (5.1) and a q·α of 102 kPa·deg (111), reached at T+15 to 33 s in the pitch-over of the vehicles whose best kick is wide; the aerodynamic table is left under 300 Pa (480). No bound rejects a candidate; the figures stand here for whoever sets one.
 8. **No candidate left:** the vehicle's own defaults fly, and the page says the profile is the generic one.
 
 The search is a module of its own, `src/physics/ascent-design.ts`, because it changes what the flight does and not only its three figures. It takes about 12 point-mass ascents for each kind of insertion and each coast, 0.5 to 2 s each on this machine with PEG's cycle at 4 s: too slow to run unasked on every change of a slider, see §8.
@@ -115,7 +118,48 @@ This second run is tuned on the flights it is measured on, so it proves nothing;
 - **H3 TF2** gains speed far faster than JAXA's plan: the real flight spends much of its first stage turning from 90.8° to the plane.
 - **The best kick is flat.** On Bangabandhu-1, 3.1° and 3.5° leave the same mass and differ by 10 km at stage separation; on H3 F9 5° and 5.5° give 13 and 18 %. A designed profile cannot be nearer than that to one real flight.
 - **Falcon 9's speeds** get worse because the shallower climb shows the thrust that is too high.
-- H3's published propellant (224.5 t), thrust and specific impulse last 319 s, and its plan cuts off at 299 s. Open.
+- H3's published propellant (224.5 t), thrust and specific impulse last 319 s, and its plan cuts off at 299 s. Open. The 206 t that would last to 299 s were tried: F9 stays at 17 % and TF2 goes from 15 to 29.
+
+**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, after an independent review of the code, gave 9.86 % in height and 8.42 % in speed. As a rigid body the same flights first gave 10.5 % in height: the vehicle lags its command and climbs above the path the point mass was designed on, by 7 km at Falcon 9's staging. The pitch-over is now set so that it flies that path (§5).
+
+**That score was too kind:** the script behind it was laxer than §6. Scored as §6 is written, the third run stood at 11.3 % in height: over the bound, so the closed flights stayed closed (the owner's choice, [DECISIONS](../../DECISIONS.md), 23:01Z). Two causes were mended:
+
+- **Transfer orbits.** Falcon 9, Falcon Heavy, H-IIA and H3 end their first upper-stage burn on a near-circular parking orbit, as their webcasts and launch plans show; the search now does too.
+- **SAOCOM 1A** (36.9 %) went to 620 km in one burn of 461 s, and the model in two. Real Falcon 9 flights to low circular orbits show both ways, by payload and height, and the model's burn now lasts about as long as the real one:
+
+| Flight | payload, height | real first burn | model |
+|---|---|---|---|
+| [SAOCOM 1B](https://sky-brokers.com/wp-content/uploads/2025/04/SpaceX-SAOCOM-1B-Mission-Press-Kit.pdf) | 3.1 t, 620 km | one, 461 s | one, 450 s |
+| [PACE](https://science.nasa.gov/blogs/pace/2024/02/08/key-milestones-for-launch-of-tonights-pace-mission-from-florida) | 1.7 t, 677 km | one, 470 s | one, 453 s |
+| [PAZ](https://sky-brokers.com/wp-content/uploads/2025/06/SpaceX-HisdeSat-PAZ-Press-kit.pdf) | 514 km | one, 378 s | one, 426 s |
+| [Formosat-5](https://spaceflight101.com/?p=40133) | 0.5 t, 720 km | one, 398 s | one, 467 s |
+| [EarthCARE](https://www.nasaspaceflight.com/2024/05/earthcare-launch/) | about 2.2 t, 393 km | one, "a little over six minutes" | one, 359 s |
+| [RADARSAT Constellation](https://sky-brokers.com/wp-content/uploads/2025/06/SpaceX-Radarsat-Constellation-Press-Kit.pdf) | 4.3 t, 600 km | two | two |
+| Iridium NEXT | 9.6 t, 625 km | two | two |
+| [COSMO-SkyMed CSG-2](https://spaceflightnow.com/2022/02/01/italian-radar-satellite-rides-spacex-rocket-into-polar-orbit/) | 2.2 t, 620 km | two | one: wrong |
+
+The payload, the 1 % reserve and the throttles are the model's own reading of these flights, not SpaceX's rule; CSG-2 shows it. No Falcon Heavy flight went so, and it keeps two burns.
+
+**The fourth run**, by §6 as written:
+
+| Flight | height: app of today, today's guidance on LV-2's data, new | new, six-DOF |
+|---|---|---|
+| Falcon 9 SAOCOM 1A | 35.0, 35.0, 5.3 % | 6.1 % |
+| Falcon 9 Iridium NEXT 7 | 11.3, 12.0, 8.4 % | 7.5 % |
+| Falcon 9 Es'hail 2 | 7.9, 8.1, 9.7 % | 10.1 % |
+| H-IIA F31 Himawari-9 | 8.4, 10.6, 7.1 % | 8.3 % |
+| H-IIA F37 GCOM-C SLATS | 37.1, 38.5, 9.1 % | 9.2 % |
+| H-IIA F34 QZS-2 | 11.8, 14.0, 7.2 % | 6.6 % |
+| H3 F9 QZS-7 | 26.4, 26.1, 10.8 % | 11.0 % |
+| H3 TF2 VEP-4 | 38.0, 37.7, 12.1 % | 12.1 % |
+| PSLV-C54 EOS-06 | 36.4, 25.9, 3.8 % | 4.3 % |
+| PSLV-C61 EOS-09 | 34.1, 23.5, 5.2 % | 5.5 % |
+| PSLV-C40 Cartosat-2 Series | 34.6, 24.6, 4.5 % | 4.6 % |
+| Vega-C VV26 Biomass | 24.8, 19.8, 15.6 % | 16.4 % |
+| Vega-C VV28 KOMPSAT-7 | 24.0, 18.9, 15.8 % | 16.4 % |
+| **mean** | **25.4, 22.7, 8.8** | **9.1** |
+
+Speed: 14.3, 15.2 and 6.7 % (six-DOF 6.7). Height is nearer than the baseline on 12 of 13, and Es'hail 2 is 1.6 points farther, so L1 to L4 are met in both models. These flights shaped the method at every step, so the figures prove nothing. This is the version put to the closed flights.
 
 The scripts, the patch, the flights and the outputs are in `tests/fixtures/astro/evidence/lv-designer/`.
 
@@ -146,7 +190,7 @@ Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD for
 | Computed ratings and the pre-flight check | the same guidance the flight would fly, or the verdict and the flight differ |
 | Failure cases and dispersions | the nominal design; PEG steers from the state it finds |
 | Booster return | the reserve as today; landings of every changed flight are checked again |
-| Six-DOF | the kick is searched in the point mass, then confirmed by one six-DOF ascent, because the six-DOF needs its own kick on some vehicles (Falcon 9: 3.5°) |
+| Six-DOF | the kick is searched in the point mass, then set so that the six-DOF flies the path found (the same height at the end of the gravity turn), because the six-DOF needs its own kick on some vehicles (Falcon 9: 3.5°), and confirmed by one six-DOF ascent |
 
 FLIGHT-PROFILE-METHOD's tiers keep the generic kick for a vehicle without a source. LV-3b's PR amends that text: a designed profile is labelled "designed", never "flown" or "fitted".
 
@@ -177,9 +221,170 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 
 ## 8. Not settled
 
-- **When the search runs:** on a button, or by itself in the worker with the old profile shown until it ends. A screen question for the owner, with a prototype.
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
-- **PEG's turn limit.** SAOCOM 1A really went straight to 620 km; here no kick does.
+- **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
 - The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say.
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
+
+## 9. The closed flights, opened once (24 December 2026)
+
+Opened at 01:34Z with the method frozen (commit `0732fc3e`; `src/physics` tree `10c66e44`, `src/data` tree `3c053d16`) and all 11 flights flown beforehand. **The height bound fails.**
+
+| Flight | height: app of today, today's guidance on LV-2's data, new | new, six-DOF | speed, new |
+|---|---|---|---|
+| Ariane 64 VA268 | 9.5, 28.9, 9.5 % | 7.7 % | |
+| Falcon 9 Telstar 19 VANTAGE | 13.1, 12.9, 25.8 % | 24.4 % | 5.1 % |
+| Falcon 9 Crew Dragon Demo-1 | 20.8, 21.6, 9.3 % | 9.9 % | 16.3 % |
+| H-IIA F36 QZS-4 | 11.5, 14.0, 6.8 % | 6.1 % | 2.8 % |
+| H-IIA F40 GOSAT-2 | 38.0, 39.5, 34.7 % | 34.8 % | 17.0 % |
+| H-IIA F30 ASTRO-H | 30.3, 31.9, 7.2 % | 7.3 % | 3.2 % |
+| H3 F8 QZS-5 | 26.1, 25.6, 10.1 % | 10.3 % | 7.4 % |
+| PSLV-C39 IRNSS-1H | 46.1, 34.2, 31.1 % | 31.6 % | 5.9 % |
+| PSLV-C59 Proba-3 | 45.6, 33.8, 34.4 % | 35.6 % | 10.7 % |
+| PSLV-C57 Aditya-L1 | 44.3, 32.4, 19.9 % | 21.0 % | 9.2 % |
+| Vega-C VV27 CO3D MicroCarb | 23.6, 18.5, 16.1 % | 16.5 % | |
+| **mean** | **28.1, 26.7, 18.6** | **18.7** | **8.6** (today 13.3, baseline 14.1) |
+
+| | Result |
+|---|---|
+| L1 | **fails**: 18.6 % (19.5 without VA268) |
+| L2 | met: 8.6 % |
+| L3 | met on this reading, 8 of 10; **fails** on the second reading, 6 of 10 |
+| L4 | **fails**: Telstar 19 VANTAGE is 12.9 points farther (C57 too on the second reading, 9.6) |
+| L5 | met: every closed flight that reaches its orbit today still does |
+| L6 | no vehicle has every row within 5 %: all stay class C |
+
+The reference seat scored the same traces with its own coding, from §6's text alone: 22.1 % and 8.5 % (the app of today 29.1 and 13.3). The two part on PSLV-C39 and C57, where the model's inserting burn ends before the published one: here the flight keeps its last value from there, as §6 says; there it coasts on. Both fail the same bounds, L1 and L4.
+
+VA268's milestones stand in a proposal row of [the audit](../../history/audit-2026-10-01-flight-profile.md) that was printed once by accident before the opening; no figure of it was used.
+
+**What it teaches.** Where the target is a low circle or the operator's own parking orbit, the method holds (6.8 to 10.1 % on five flights). It fails in three places. Falcon 9's parking orbit was put at the target's perigee (245 km), where the real one is level near 165 km; Es'hail 2, a development flight, had hinted at it. PSLV to a high ellipse climbs too fast from the first stage on (71 to 80 km at its separation against 55 to 58), which the three sun-synchronous development flights did not show. F40 flew a heavier dual fairing than the app's.
+
+The half is spent: these 24 flights may now all shape the method, and a new proof needs flights collected after it.
+
+## 10. The mending (24 December 2026)
+
+The owner answered "แก้ก่อนรวม" (mend before merging) at 08:36Z. All 24 flights of §6 now shape the method.
+
+**The cause.** A launch vehicle leaves the atmosphere on one path whatever it carries: H-IIA 202 at 53 to 56 km at T+108 s, H3 at 43 to 44 km at T+116 s, Vega-C at 63 km at T+143 to 149 s, Ariane 64 at 86 to 87 km at T+143 to 145 s, PSLV-XL at 68 to 69 km at T+108 to 111 s for a low circle and 56 to 58 km for a high ellipse. The search chose by the mass left, and so lofted light payloads. Falcon 9 is the exception (64 to 85 km), since its booster comes back in different ways: it keeps the search.
+
+**What changed** (`src/data/insertion-practice.ts` holds each figure with its source):
+
+1. For those five vehicles the pitch-over is the one that takes the payload along the published path (`BOOST_PATH`), found by false position to 100 m. The search of §2 runs only where that path does not end on the target.
+2. PSLV turns at 2 °/s, and enters a high ellipse in one burn that ends 5 to 25° past its perigee (`ELLIPSE_IN_ONE_BURN`).
+3. A parking orbit is cut off where the operator cuts it off (`parkingCutoff`): Falcon 9 at 165 km, H-IIA 30 km and H3 79 km above the target's perigee. Falcon 9 to a high apogee is designed again.
+4. H3's core leaves 5.1 % of its load at the cut-off (`CORE_LEFT`), which puts it at the published T+298 to 303 s.
+5. Vega-C's low insertion is the highest of the two published heights it reaches (`LOW_INSERTION`).
+6. A flight that leaves on a published azimuth turns into its plane late and comes out up to 4° east of it. The design now carries that angle (`AscentDesign.nodeShiftDeg`): the launch windows open that much earlier, and Launch moves the launch time by it.
+
+A longer coast before PSLV's fourth stage, as published (105 to 230 s against 3 to 110 here), was tried and dropped: it took C39 and C59 farther from their heights.
+
+**The open flights** (point mass, six-DOF):
+
+| Flight | height | speed |
+|---|---|---|
+| Falcon 9 SAOCOM 1A | 5.3, 6.1 % | 6.1, 6.3 % |
+| Falcon 9 Iridium NEXT 7 | 8.4, 7.5 % | 7.2, 6.7 % |
+| Falcon 9 Es'hail 2 | 6.1, 6.4 % | 5.8, 5.7 % |
+| H-IIA F31 Himawari-9 | 4.4, 3.8 % | 5.1, 4.8 % |
+| H-IIA F37 GCOM-C SLATS | 4.4, 3.9 % | 3.1, 3.3 % |
+| H-IIA F34 QZS-2 | 7.2, 6.4 % | 5.2, 4.9 % |
+| H3 F9 QZS-7 | 10.6, 8.8 % | 6.8, 4.5 % |
+| H3 TF2 VEP-4 | 11.5, 10.7 % | 6.6, 9.7 % |
+| PSLV-C54 EOS-06 | 2.8, 2.7 % | 2.9, 2.5 % |
+| PSLV-C61 EOS-09 | 4.0, 3.8 % | 4.1, 3.8 % |
+| PSLV-C40 Cartosat-2 Series | 3.6, 3.5 % | 4.4, 4.1 % |
+| Vega-C VV26 Biomass | 6.7, 9.0 % |  |
+| Vega-C VV28 KOMPSAT-7 | 9.6, 11.0 % |  |
+| Ariane 64 VA268 LE-02 | 3.8, 2.4 % |  |
+| Falcon 9 Telstar 19 VANTAGE | 4.2, 4.8 % | 2.7, 2.6 % |
+| Falcon 9 Crew Dragon Demo-1 | 9.3, 9.9 % | 16.3, 15.9 % |
+| H-IIA F36 QZS-4 | 7.4, 6.6 % | 5.0, 4.8 % |
+| H-IIA F40 GOSAT-2 | 16.9, 17.7 % | 6.8, 7.0 % |
+| H-IIA F30 ASTRO-H | 3.1, 2.3 % | 7.8, 7.5 % |
+| H3 F8 QZS-5 | 10.1, 9.2 % | 4.4, 2.1 % |
+| PSLV-C39 IRNSS-1H | 11.5, 7.9 % | 4.1, 4.0 % |
+| PSLV-C59 Proba-3 | 8.1, 8.4 % | 3.0, 3.1 % |
+| PSLV-C57 Aditya-L1 | 10.8, 11.9 % | 7.6, 7.6 % |
+| Vega-C VV27 CO3D MicroCarb | 10.5, 12.3 % |  |
+| **mean** | **7.5, 7.4 %** | **5.7, 5.6 %** |
+
+By §9's scorer; the method of §9 gives 13.3 and 7.6 % on the same 24. These flights shaped the method and prove nothing. Six-DOF was flown with H3's share at 6.8 % and not 5.1. F40 (16.9 %) flew a motor the app does not have.
+
+**The fleet's own list.** Of the 84 rows of the eight vehicles, every one that reaches its orbit with the vehicle's own guidance also does with the design. Fifteen more reach it only with the design. Falcon Heavy at its full rating to the three low orbits reaches it with neither.
+
+## 11. The second closed set
+
+37 flights collected after the method of §10 was asked for, by the reference seat, under a rule written before the figures were read. 33 are graded: PSLV-XL 17, Falcon 9 Block 4 11, H-IIA 202 4, H3 1. Vega-C and Ariane 64 have no flight in it. The bounds are §6's. Two things are added, both before the opening:
+
+- **Two readings, and both must hold.** A: one vote per flight. B: missions that repeat each other (the same vehicle, mass and apogee within 2 %, inclination within 2°) share a vote, then each vehicle's mean counts once.
+- **Zuma is reported apart**: neither its mass nor its orbit was published. So 32 flights are graded.
+
+L3 asks for the same share as before, 7 of 10.
+
+**The result.** The method was frozen at commit `8ed704ba`, every mission flown with it, and the set opened once, on 24 December at 10:17Z. **The height bound fails again.**
+
+| | A, per flight | B, repeats and vehicles | bound |
+|---|---|---|---|
+| L1 height | **12.9 %** (six-DOF 11.8) | **11.3 %** (10.8) | 10 %, **fails** |
+| L2 speed | 8.4 % (8.3) | 8.1 % (8.1) | 10 %, holds |
+| App of then: height, speed | 31.6, 12.0 % | 24.2, 10.6 % | |
+| L3 nearer than the baseline | 29 of 32 | | 7 of 10, holds |
+| L4 more than 5 points farther | Iridium NEXT 5 (+83), TESS (+5.0) | | none, **fails** |
+| L5 orbits kept | TESS and H-IIA F26 end off their high ellipses, where the app of then ends on them; of all 35 flown, 32 end on their target against 19 | | none lost, **fails** |
+| L6 | every vehicle stays class C | | |
+
+By vehicle, height and speed, designed against the app of then: Falcon 9 (10 flights) 22.8 and 16.9 % against 20.4 and 14.4; H-IIA (4) 5.0 and 5.1 against 10.2 and 4.1; H3 (1) 9.8 and 6.5 against 25.8 and 10.6; PSLV-XL (17) 9.2 and 4.2 against 43.6 and 12.5. This split was made after the opening. Vega-C, Ariane 64, Falcon Heavy and Electron have no flight in the set, and the last two none in the first either.
+
+One technical change was made to the scorer after the opening: the published feed of OTV-5 ends at staging, and the scorer looked for a second stage's cut-off in it. All its rows are graded.
+
+**A second scorer**, the reference seat, coded §6 from its text alone: 21.2 % in height (B 17.9), 8.4 % in speed (B 8.2), 28 of 32 nearer. The verdict is the same on both. The gap is one reading: it lets the model coast on past its own cut-off, where ours holds the last height, and PSLV-C25 waits 18 minutes there. With the height held its figure is 13.3 %.
+
+| Flight | designed | six-DOF | app of then |
+|---|---|---|---|
+| Falcon 9 CRS-12 | 16.4, 18.9 % | 16.8, 19.0 % | 18.2, 17.6 % |
+| Falcon 9 X-37B OTV-5 | 24.0, 22.0 % | 24.5, 22.2 % | 21.9, 21.0 % |
+| Falcon 9 Iridium NEXT 3 | 10.0, 10.4 % | 10.1, 10.2 % | 10.4, 5.9 % |
+| Falcon 9 KoreaSat 5A | 16.3, 8.2 % | 16.8, 8.2 % | 31.7, 9.6 % |
+| Falcon 9 Hispasat 30W-6 | 9.2, 17.7 % | 8.5, 17.7 % | 14.7, 11.7 % |
+| Falcon 9 Iridium NEXT 5 | 97.4, 19.2 % | 84.9, 19.2 % | 13.7, 17.4 % |
+| Falcon 9 CRS-14 | 6.6, 28.4 % | 6.8, 28.3 % | 13.9, 21.4 % |
+| Falcon 9 TESS | 24.4, 21.6 % | 24.2, 21.6 % | 18.6, 12.2 % |
+| Falcon 9 Iridium NEXT 6 GRACE-FO | 13.0, 9.8 % | 9.5, 9.3 % | 41.3, 22.8 % |
+| Falcon 9 SES-12 | 10.3, 12.5 % | 9.5, 12.6 % | 19.6, 4.9 % |
+| H-IIA F18 QZS-1 | 6.1, 4.9 % | 4.9, 4.6 % | 10.3, 3.6 % |
+| H-IIA F23 GPM | 4.3, 6.4 % | 4.4, 6.0 % | 17.5, 6.2 % |
+| H-IIA F25 Himawari-8 | 4.4, 5.1 % | 3.8, 4.8 % | 8.4, 2.8 % |
+| H-IIA F26 Hayabusa2 | 5.1, 4.1 % | 5.6, 4.0 % | 4.7, 3.9 % |
+| H3 F5 QZS-6 | 9.8, 6.5 % | 9.7, 6.6 % | 25.8, 10.6 % |
+| PSLV-C11 Chandrayaan-1 | 10.5, 2.7 % | 11.1, 2.8 % | 44.1, 13.1 % |
+| PSLV-C17 GSAT-12 | 8.6, 4.6 % | 7.2, 4.6 % | 48.9, 11.4 % |
+| PSLV-C22 IRNSS-1A | 10.9, 5.8 % | 8.4, 5.7 % | 51.9, 10.4 % |
+| PSLV-C24 IRNSS-1B | 16.2, 3.3 % | 17.5, 3.3 % | 49.2, 10.9 % |
+| PSLV-C25 Mars Orbiter Mission | 8.7, 6.7 % | 8.6, 6.6 % | 43.9, 13.8 % |
+| PSLV-C26 IRNSS-1C | 9.5, 4.6 % | 6.1, 4.5 % | 46.2, 12.0 % |
+| PSLV-C27 IRNSS-1D | 11.6, 4.1 % | 8.0, 4.0 % | 47.3, 11.7 % |
+| PSLV-C28 DMC3 | 2.8, 2.8 % | 2.8, 2.7 % | 38.8, 13.5 % |
+| PSLV-C30 AstroSat | 24.7, 3.9 % | 25.8, 3.4 % | 45.5, 11.1 % |
+| PSLV-C31 IRNSS-1E | 11.4, 4.2 % | 7.8, 4.1 % | 46.8, 11.7 % |
+| PSLV-C33 IRNSS-1G | 9.7, 4.8 % | 6.4, 4.7 % | 47.1, 11.6 % |
+| PSLV-C34 Cartosat-2C | 3.8, 4.1 % | 3.7, 3.8 % | 35.8, 14.0 % |
+| PSLV-C36 Resourcesat-2A | 3.5, 3.0 % | 2.9, 3.2 % | 39.5, 14.3 % |
+| PSLV-C37 Cartosat-2D and 103 satellites | 4.7, 4.5 % | 4.6, 4.3 % | 36.4, 14.1 % |
+| PSLV-C38 Cartosat-2E | 3.2, 4.3 % | 3.1, 4.1 % | 36.3, 14.5 % |
+| PSLV-C41 IRNSS-1I | 11.7, 3.9 % | 8.2, 3.8 % | 47.8, 11.9 % |
+| PSLV-C47 Cartosat-3 | 4.7, 4.4 % | 4.6, 4.3 % | 36.1, 13.0 % |
+
+(Height, speed. H-IIA F15, F21 and F24, whose points the set's own rule leaves ungraded, are apart.)
+
+**What the set showed.**
+
+1. Iridium NEXT 5 (97 %) is one rule: with the first stage expended, the search found reserve enough for one long burn straight to 625 km, where the flight parked near 183 km and burned twice.
+2. Falcon 9 of this set is Block 4, which climbs slower early on (1.5 to 1.8 km at T+30 s; Block 5, the app's, 1.8 to 2.9).
+3. TESS, 362 kg, was lofted to 255 km; the design stays at 170.
+4. PSLV-C30 left at an inclination of 6°, and no height of its boost path was published for that heading.
+
+**Mended after the opening, so not proven by this set:** a payload above 6.5 t takes one burn only to the low orbit itself (`ONE_BURN_HEAVIEST`), and a design that does not end on its target gives way to the vehicle's own guidance where that does (`ownReaches`; TESS and H-IIA F26), so no mission loses an orbit it had. With both, the same 32 flights give 10.2 and 8.2 % (B 9.2 and 8.0), Falcon 9 alone 13.7 and 16.2 %, no flight is more than 5 points farther than the baseline, and the 24 of §10 do not move. Both sets are spent: a third exam needs flights nobody here has read.
+
+**The owner's decision** (2026-12-24, 11:03Z): "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" (merge the ones with the better result now, go on mending the ones that have not passed). So Launch searches for H-IIA, H3, PSLV-XL, Vega-C and Ariane 64, and Falcon 9 keeps its own guidance until it is mended and passes a third set. The 22 flights of H-IIA, H3 and PSLV-XL in this set were off by 8.5 % in height and 4.5 % in speed (36.7 and 10.9 % in the app of then), all nearer than the baseline. Both exams were flown without the daily space weather the app loads; with it, and with the mending, the 22 are off by 8.7 and 4.5 %, which is what the page says (9 and 4 %). Vega-C and Ariane 64 were nearer on the first set. Two vehicles had no flight to judge them: Electron is searched for, since on the sourced data its own guidance falls short of orbit at 90 % of its rated load; Falcon Heavy waits with Falcon 9.

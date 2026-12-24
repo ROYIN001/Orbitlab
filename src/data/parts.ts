@@ -230,27 +230,30 @@ const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 l
 // the engines that really are ground-lit.
 //
 // SOLID MOTORS. `thrustVac` is the MEAN thrust (grain mass / published burn
-// time); `peakFactor` is the published peak divided by that mean, which
-// `solidProfile` flies as a regressive ramp on top of it.
+// time); `peakFactor` is the head of the falling ramp `solidProfile` flies on
+// top of it, over that mean. The ramp starts at ignition, so the head is what
+// the motor gives on the pad (`liftoffThrust`).
 //
 // EVERY solid in the fleet carries its own factor, and
-// tests/data-consistency.test.ts enforces that (`every solid motor declares its
-// published peak/mean thrust ratio`). Until that wave only three did and the
-// other seven fell back on a 1.2 default that was nobody's published number —
-// which mattered on the pad, because `liftoffThrust` flies the head of the ramp:
-// PSLV-XL's S139 peaks at 1.43 x mean and its PSOM-XL at 1.53, so the fleet
-// default under-reported that vehicle's liftoff thrust by a fifth.
+// tests/data-consistency.test.ts enforces that. A published peak stands for the
+// head where nothing says when in the burn it comes; where a source gives the
+// thrust at lift-off or the curve, the head is that. For PSLV the published
+// peak at ignition put the vehicle 1.2 km too high at T+25 s against the
+// profiles ISRO publishes for C54 and C61, so its peak comes later and the head
+// is an ESTIMATE: the 1.2 the fleet used to fall back on, not a fit (1.1 to 1.3 fly nearly as close).
+// It is the one place where flights, not a source, set the published peak aside: an exception
+// to docs/FLIGHT-PROFILE-METHOD.md, named there, until a curve of either motor is found.
 //
-//   motor      published peak        mean (this file)   peak/mean   source
-//   P120C      4 323 kN             2 845.6 kN          1.52        Vega C
+//   motor      published peak        mean (this file)   head        source
+//   P120C      4 323 kN             2 845.6 kN          1.289       3 500 kN at lift-off at sea level (ESA, CNES)
 //   Zefiro 40  1 304 kN             1 122.9 kN          1.16        Vega C
 //   Zefiro 9     317 kN               256.4 kN          1.24        Vega C
-//   SRB-A3     2 260 kN             1 857.9 kN          1.22        H-IIA
+//   SRB-A3     2 520 kN             1 841.8 kN          1.368       H-IIA User's Manual, Fig. 2.3-7
 //   SRB-3      2 300 kN             1 780 kN            1.29        H3
 //   GEM-63     1 649.6 kN           1 300 kN            1.27        GEM
 //   GEM-63XL   2 061 kN             1 460 kN            1.41        GEM
-//   S139       4 846.9 kN           3 400 kN            1.43        PSLV
-//   PSOM-XL      703.5 kN             460 kN            1.53        PSLV
+//   S139       4 846.9 kN           3 400 kN            1.2         estimate (the peak alone gives 1.43)
+//   PSOM-XL      703.5 kN             460 kN            1.2         estimate (the peak alone gives 1.53)
 //   HPS3         250 kN               174 kN            1.44        PSLV
 //
 // Sources: https://en.wikipedia.org/wiki/Vega_C ,
@@ -371,8 +374,8 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://web.archive.org/web/20220130111530/https://rocket.com/sites/default/files/documents/Capabilities/PDFs/RL10_data_sheet.pdf', 'https://en.wikipedia.org/wiki/RL10'],
       note: 'Aerojet Rocketdyne data sheet (October 2021); thrust and Isp match the part.' } },
   // --- Ariane 6
-  { id: 'vulcain21', kind: 'engine', family: 'hydrolox', name: 'Vulcain 2.1', thrustSL: 960 * kN, thrustVac: 1370 * kN, ispSL: 318, ispVac: 431,
-    source: UNCITED,
+  { id: 'vulcain21', kind: 'engine', family: 'hydrolox', name: 'Vulcain 2.1', thrustSL: 1000 * kN, thrustVac: 1371 * kN, ispSL: 315.1, ispVac: 432,
+    source: 'https://www.eoportal.org/other-space-activities/ariane6 (1 371 kN, 432 s, from ArianeGroup); sea level derived from the launch kits’ 15 000 kN at lift-off',
     mass: { kg: 1650, basis: 'published', what: 'one Vulcain 2.1, as CNES states it on its Ariane 6 page',
       sources: ['https://cnes.fr/projets/ariane-6/modeles', 'https://web.archive.org/web/20240726002959/https://www.ariane.group/wp-content/uploads/2020/06/VULCAIN2.1_2020_04_PS_EN_Web.pdf', 'https://en.wikipedia.org/w/index.php?title=Vulcain_(rocket_engine)&action=raw', 'https://www.esa.int/esapub/bulletin/bullet102/Coulon102.pdf', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_5_Vulcain_engine', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/All_engines_for_Ariane_6_complete_qualification_tests'],
       note: 'Moderate confidence: the sources spread by about 350 kg. The ArianeGroup data sheet gives no mass; Wikipedia gives 2 000 kg (and 1 800 kg for the Vulcain 2), ESA Bulletin 102 1 935 kg for the Vulcain 2. CNES is the only agency figure for the 2.1.' } },
@@ -381,8 +384,8 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
   // figures quoted for this motor are the peak of a regressive grain, which the
   // simulation adds on top (see `solidProfile`). The earlier 3 200/3 400 kN pair
   // was the peak used as a mean and burned the grain out about 20 s early.
-  { id: 'p120c', kind: 'engine', family: 'solid', name: 'P120C', thrustSL: 2677 * kN, thrustVac: 2845.6 * kN, ispSL: 262, ispVac: 278.5, solid: true, peakFactor: 1.52,
-    source: `${W}P120C ; ${W}Vega_C (peak 4 323 kN)`, note: 'Vega-C first stage and Ariane 6 strap-on',
+  { id: 'p120c', kind: 'engine', family: 'solid', name: 'P120C', thrustSL: 2677 * kN, thrustVac: 2845.6 * kN, ispSL: 262, ispVac: 278.5, solid: true, peakFactor: 1.289,
+    source: `${W}P120C ; ${W}Vega_C (peak 4 323 kN); 3 500 kN at lift-off for peakFactor: https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/The_engines_of_Ariane_6`, note: 'Vega-C first stage and Ariane 6 strap-on',
     mass: { kg: 11200, basis: 'published', what: 'INERT (dry) mass of one motor as Avio publishes it; the case alone is 8 200 kg; a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.avio.com/vega-c', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/All_engines_for_Ariane_6_complete_qualification_tests', 'https://www.eoportal.org/other-space-activities/ariane6'],
       note: 'Avio; ESA says 11 t and eoPortal 11 000 kg. Vega-C’s first stage carries 11 200 kg; nothing here supports the 13 000 kg of Ariane 6’s equipped strap-on body.' } },
@@ -417,20 +420,20 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     variantOf: 'srba3', source: `${W}H3_(rocket) (published peak 2 300 kN, for peakFactor); mean thrust and Isp ${UNCITED}`,
     mass: { kg: 9000, basis: 'published', what: 'INERT mass of one SRB-3 booster with its nose cone and attach hardware, gross minus propellant from JAXA’s H3-F9 launch plan ((152.4 − 134.4 t)/2); a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.jaxa.jp/press/2026/06/files/jaxa20260615-1_01.pdf', 'https://www.rocket.jaxa.jp/rocket/h3/srb3.html', 'https://en.wikipedia.org/wiki/SRB-A'],
-      note: 'JAXA’s plan gives the pair, with the propellant labelled a maximum. JAXA’s SRB-3 page gives planning values (75.5 / 66.8 t) that make 8.7 t, the strap-on body’s dry mass.' } },
+      note: 'JAXA’s plan gives the pair, with the propellant labelled a maximum. JAXA’s SRB-3 page gives planning values (75.5 / 66.8 t) that make 8.7 t; the strap-on body carries the launch plan’s 9.0 t.' } },
   { id: 'le5b3', kind: 'engine', family: 'hydrolox', name: 'LE-5B-3', thrustSL: 80 * kN, thrustVac: 137 * kN, ispSL: 280, ispVac: 448, vacuumOnly: true,
     variantOf: 'le5b', source: UNCITED,
     mass: { kg: 303, basis: 'published', what: 'dry, one LE-5B-3',
       sources: ['https://www.eucass.eu/doi/EUCASS2019-0626.pdf', 'https://www.rocket.jaxa.jp/rocket/h3/le5b.html', 'https://www.mhi.com/business/products-services/space-defense/rocket-engines-testing/h3-h2a-h2b-second-stage-engine-le-5b', 'https://en.wikipedia.org/wiki/LE-5'],
       note: 'The JAXA/MHI engine table (EUCASS 2019); JAXA’s web page rounds it to about 300 kg. MHI’s single 285 kg block is not specific to the -3.' } },
   // --- PSLV-XL
-  { id: 's139', kind: 'engine', family: 'solid', name: 'S139', thrustSL: 3000 * kN, thrustVac: 3400 * kN, ispSL: 237, ispVac: 269, solid: true, peakFactor: 1.43,
-    source: `${W}Polar_Satellite_Launch_Vehicle (published peak 4 846.9 kN, for peakFactor); mean thrust and Isp ${UNCITED}`,
+  { id: 's139', kind: 'engine', family: 'solid', name: 'S139', thrustSL: 3000 * kN, thrustVac: 3400 * kN, ispSL: 237, ispVac: 269, solid: true, peakFactor: 1.2,
+    source: `${W}Polar_Satellite_Launch_Vehicle (published peak 4 846.9 kN); mean thrust and Isp ${UNCITED}; peakFactor an estimate, see SOLID MOTORS above`,
     mass: { kg: 30200, basis: 'secondary', what: 'INERT (empty) mass of the S139 / PS1 stage, probably with its SITVC and RCS hardware and skirts as well as the motor case; a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://en.wikipedia.org/wiki/S139_Booster', 'https://en.wikipedia.org/wiki/Polar_Satellite_Launch_Vehicle', 'https://web.archive.org/web/20150924115759/http://www.spaceflight101.com/pslv-launch-vehicle-information.html', 'http://www.astronautix.com/p/pslv.html', 'http://www.astronautix.com/p/pslv-1.html', 'https://www.isro.gov.in/PSLV_CON.html'],
       note: 'Spaceflight101 (cited by Wikipedia’s PSLV article) and astronautix’s PSLV page; astronautix’s PSLV-1 page gives 31 200 kg. ISRO publishes only the propellant load. Equal to the PS1 stage body’s dry mass.' } },
-  { id: 'psomxl', kind: 'engine', family: 'solid', name: 'PSOM-XL', thrustSL: 420 * kN, thrustVac: 460 * kN, ispSL: 240, ispVac: 262, solid: true, peakFactor: 1.53,
-    source: `${W}Polar_Satellite_Launch_Vehicle (published peak 703.5 kN, for peakFactor); mean thrust and Isp ${UNCITED}`,
+  { id: 'psomxl', kind: 'engine', family: 'solid', name: 'PSOM-XL', thrustSL: 420 * kN, thrustVac: 460 * kN, ispSL: 240, ispVac: 262, solid: true, peakFactor: 1.2,
+    source: `${W}Polar_Satellite_Launch_Vehicle (published peak 703.5 kN); mean thrust and Isp ${UNCITED}; peakFactor an estimate, see SOLID MOTORS above`,
     mass: { kg: null, basis: 'unpublished', what: 'INERT mass of one PSOM-XL strap-on motor; a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.isro.gov.in/PSLV_CON.html', 'https://www.vssc.gov.in/PSLV.html', 'https://en.wikipedia.org/wiki/Polar_Satellite_Launch_Vehicle', 'https://space.skyrocket.de/doc_lau_det/pslv-xl.htm', 'https://web.archive.org/web/20150924115759/http://www.spaceflight101.com/pslv-launch-vehicle-information.html', 'http://www.astronautix.com/p/pslv.html', 'http://www.astronautix.com/p/pslv-xl.html'],
       note: 'No XL-specific figure is published. The strap-on bodies’ 2 010 kg is the standard 9 t PSOM’s (astronautix, Spaceflight101), not the XL’s; rounded launch masses would imply about 2.0 t (Spaceflight101) or 2.8 t (ISRO), too coarse to publish.' } },
@@ -455,18 +458,14 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://www.lpsc.gov.in/propulsionsystems.html', 'http://www.astronautix.com/p/pslv-4.html', 'https://web.archive.org/web/20150924115759/http://www.spaceflight101.com/pslv-launch-vehicle-information.html'],
       note: 'Not published: LPSC gives thrust, burn time and propellant load, and astronautix and Spaceflight101 only the stage’s 920 kg inert mass.' } },
   // --- Electron
-  // Rutherford: 24 kN sea level / 25.8 kN vacuum, Isp 311 / 343 s. Both numbers
-  // are quoted: the infobox gives 24 kN at sea level and 25.8 kN in vacuum for
-  // the same engine, and 25.8 kN is what the vacuum variant below has always
-  // carried. An earlier draft rounded the vacuum figure down to 25 kN; it is
-  // quoted here as published. The file before that wave carried 24.9 / 27.5 kN,
-  // which burned the 9.7 t first stage in 132 s against a published MECO near
-  // T+152 s; at the published pair the nine-engine mean mass flow is 68.4 kg/s
-  // and the stage burns 142 s. This is a correction to an existing vehicle
-  // (Electron) made by the fleet-data wave — see the Electron entry in the
-  // reference-timeline table.
-  { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24 * kN, thrustVac: 25.8 * kN, ispSL: 311, ispVac: 343, minThrottle: 0.5,
-    source: `${W}Rutherford_(rocket_engine)`,
+  // Rutherford: the guide gives 5 600 lbf (24.9 kN) and 311 s at sea level, and no
+  // vacuum figure for the first stage's version; 27.5 kN follows from the vacuum
+  // version's 343 s, an estimate. The nine burn the 9.7 t first stage in 134 s,
+  // against a cut-off at T+144 s (No Time Toulouse press kit) and T+155 s with the
+  // separation (the guide's example): the published figures disagree unless the
+  // stage throttles, and no throttle is published. The gap stands; nothing is tuned to it.
+  { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 311, ispVac: 343, minThrottle: 0.5,
+    source: 'Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf and 311 s at sea level); vacuum thrust derived with the vacuum version’s 343 s (estimate)',
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
       sources: ['https://web.archive.org/web/20250405081142id_/https://www.rocketlabusa.com/updates/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://spacenews.com/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://en.wikipedia.org/w/index.php?title=Rutherford_(rocket_engine)&action=raw'],
       note: 'Rocket Lab’s own release (Wayback copy); SpaceNews and the Wikipedia infobox agree.' } },
@@ -530,14 +529,14 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     mass: { kg: 1780, basis: 'published', what: 'dry, one LE-7A with the long nozzle (3 670 mm)',
       sources: ['https://www.mhi.com/business/products-services/space-defense/rocket-engines-testing/h2a-h2b-first-stage-engine-le-7a', 'https://www.rocket.jaxa.jp/rocket/engine/le7/', 'https://www.rocket.jaxa.jp/rocket/engine/le9/', 'https://en.wikipedia.org/wiki/LE-7'],
       note: 'MHI (1 780 kg, 3 670 mm) matches JAXA’s long-nozzle column (about 1.8 t) and the part’s 1 098 kN.' } },
-  // SRB-A3: 66.8 t of grain in ~100 s is a 668 kg/s mean flow, i.e. ~1 858 kN mean
+  // SRB-A3: 64.9 t of grain in 98 s is a 662 kg/s mean flow, i.e. 1 842 kN mean
   // vacuum thrust; the 2 260-2 520 kN figures are the peak of the regressive grain.
-  { id: 'srba3', kind: 'engine', family: 'solid', name: 'SRB-A3', thrustSL: 1736 * kN, thrustVac: 1857.9 * kN, ispSL: 265, ispVac: 283.6, solid: true, peakFactor: 1.22, historical: true,
-    source: `${W}H-IIA`,
+  { id: 'srba3', kind: 'engine', family: 'solid', name: 'SRB-A3', thrustSL: 1721 * kN, thrustVac: 1841.8 * kN, ispSL: 265, ispVac: 283.6, solid: true, peakFactor: 1.368, historical: true,
+    source: 'mean thrust: 64.9 t over 98 s at 283.6 s (JAXA); peakFactor from the thrust curve of MHI’s H-IIA User’s Manual, Fig. 2.3-7',
     mass: { kg: 10600, basis: 'published', what: 'INERT mass of one SRB-A3, gross minus propellant from JAXA’s table (75.5 − 64.9 t = 76.6 − 66.0 t = 10.6 t); a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.rocket.jaxa.jp/rocket/engine/srba/', 'https://www.rocket.jaxa.jp/rocket/h3/srb3.html'],
-      note: 'JAXA; both motor variants give 10.6 t. The H-IIA strap-on body carries 8 700 / 66 800 kg, which are the SRB-3 planning values, not the SRB-A3’s: a finding recorded here, not a change to the flown data.' } },
-  { id: 'le5b', kind: 'engine', family: 'hydrolox', name: 'LE-5B', thrustSL: 90 * kN, thrustVac: 137 * kN, ispSL: 293.7, ispVac: 447, vacuumOnly: true, historical: true,
+      note: 'JAXA; both motor variants give 10.6 t, and the H-IIA strap-on body carries it.' } },
+  { id: 'le5b', kind: 'engine', family: 'hydrolox', name: 'LE-5B', thrustSL: 90 * kN, thrustVac: 137 * kN, ispSL: 293.7, ispVac: 446.6, vacuumOnly: true, historical: true,
     source: `${W}H-IIA`,
     mass: { kg: 285, basis: 'published', what: 'dry, one LE-5B',
       sources: ['https://www.mhi.com/business/products-services/space-defense/rocket-engines-testing/h3-h2a-h2b-second-stage-engine-le-5b', 'https://www.rocket.jaxa.jp/rocket/engine/le5b/', 'https://en.wikipedia.org/wiki/LE-5', 'https://www.eucass.eu/doi/EUCASS2019-0626.pdf'],
@@ -616,10 +615,10 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'rd108a', count: 1 }, source: CSG_SOYUZ, note: 'Soyuz-2.1a and 2.1b; dry mass 6 545 kg + about 520 kg of nitrogen; propellant 90 100 kg LOX and kerosene + about 2 600 kg of hydrogen peroxide' },
   { id: 'blokI-rd0110', stageId: 'blokI', name: 'Blok I (3rd stage, RD-0110)', dryMass: 2410, propellantMass: 22900, diameter: 2.66, length: 6.7,
     engine: { part: 'rd0110', count: 1 }, source: UNCITED },
-  { id: 'blokI-rd0124', stageId: 'blokI', name: 'Blok I (3rd stage)', dryMass: 2355, propellantMass: 23000, diameter: 2.66, length: 6.7,
-    engine: { part: 'rd0124', count: 1 }, variantOf: 'blokI-rd0110', source: UNCITED },
-  { id: 'fregat', stageId: 'fregat', name: 'Fregat-M', dryMass: 1050, propellantMass: 5350, diameter: 3.35, length: 1.5,
-    engine: { part: 's592', count: 1 }, source: UNCITED },
+  { id: 'blokI-rd0124', stageId: 'blokI', name: 'Blok I (3rd stage)', dryMass: 2355, propellantMass: 25400, diameter: 2.66, length: 6.7,
+    engine: { part: 'rd0124', count: 1 }, variantOf: 'blokI-rd0110', source: 'Arianespace, Soyuz CSG User’s Manual (2012 and 2018), Fig. 1.5.1a: 2 355 kg dry, 17 800 LOX + 7 600 kerosene' },
+  { id: 'fregat', stageId: 'fregat', name: 'Fregat-M', dryMass: 920, propellantMass: 5250, diameter: 3.35, length: 1.5,
+    engine: { part: 's592', count: 1 }, source: 'NPO Lavochkin through https://www.russianspaceweb.com/fregat.html (Fregat-M as flown from Baikonur; the CSG manual’s larger-tank version is 902 / 6 638 kg)' },
   // Proton's first stage is 4.1 m, not 7.4 m: audit item B23. 7.4 m is the SPAN
   // across the six outboard fuel tanks, and `VehicleModel.frontalArea()` turns
   // the widest attached stage diameter into a full circle — pi(7.4/2)^2 =
@@ -656,8 +655,8 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // F1). Falcon Heavy's three cores carry the same load (F11).
   { id: 's1', stageId: 's1', name: 'First stage (9× Merlin 1D)', dryMass: 22200, propellantMass: 410900, diameter: 3.66, length: 42,
     engine: { part: 'merlin1d', count: 9 }, source: 'Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”' },
-  { id: 's2', stageId: 's2', name: 'Second stage (Merlin Vacuum)', dryMass: 4300, propellantMass: 108000, diameter: 3.66, length: 15,
-    engine: { part: 'mvac', count: 1 }, source: UNCITED, note: 'Falcon 9 and Falcon Heavy' },
+  { id: 's2', stageId: 's2', name: 'Second stage (Merlin Vacuum)', dryMass: 4000, propellantMass: 107500, diameter: 3.66, length: 15,
+    engine: { part: 'mvac', count: 1 }, source: 'Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”: 4 000 kg empty, 75 200 LOX + 32 300 RP-1', note: 'Falcon 9 and Falcon Heavy' },
   // The centre core's real differences from a side booster are its heavier
   // structure and the throttle-down while the sides burn (an installation
   // field in vehicles.ts); its engines are the same Merlin 1D. Its tanks are a
@@ -704,8 +703,8 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'be4', count: 2 }, source: `audit item B21: ${W}Vulcan_Centaur (dry mass); nasaspaceflight.com 2024-01 and spaceflightnow.com 2021-08-25 (propellant)` },
   { id: 'centaur5', stageId: 'centaur5', name: 'Centaur V (2× RL10C-1-1)', dryMass: 5000, propellantMass: 54000, diameter: 5.4, length: 11.7,
     engine: { part: 'rl10c11', count: 2 }, source: UNCITED },
-  { id: 'llpm', stageId: 'llpm', name: 'Core (Vulcain 2.1)', dryMass: 15700, propellantMass: 145000, diameter: 5.4, length: 29,
-    engine: { part: 'vulcain21', count: 1 }, source: UNCITED },
+  { id: 'llpm', stageId: 'llpm', name: 'Core (Vulcain 2.1)', dryMass: 23000, propellantMass: 154000, diameter: 5.4, length: 29,
+    engine: { part: 'vulcain21', count: 1 }, source: 'ESA, https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_what_s_it_made_of (23 000 kg without propellants, almost 154 t of LOX and LH2)' },
   { id: 'ulpm', stageId: 'ulpm', name: 'Upper stage (Vinci)', dryMass: 5300, propellantMass: 31000, diameter: 5.4, length: 11.6,
     engine: { part: 'vinci', count: 1 }, source: UNCITED },
   // Vega-C (Avio / ESA): P120C 141 400 kg / 135.7 s, Z40 36 239 kg / 92.9 s,
@@ -764,10 +763,10 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'yf77', count: 2 }, source: `${W}Long_March_5` },
   { id: 'cz5s2', stageId: 'cz5s2', name: 'Second stage (2× YF-75D)', dryMass: 5500, propellantMass: 25000, diameter: 5.0, length: 12,
     engine: { part: 'yf75d', count: 2 }, source: UNCITED },
-  { id: 'h3s1', stageId: 'h3s1', name: 'First stage (2× LE-9)', dryMass: 20000, propellantMass: 225000, diameter: 5.2, length: 37,
-    engine: { part: 'le9', count: 2 }, source: UNCITED },
-  { id: 'h3s2', stageId: 'h3s2', name: 'Second stage (LE-5B-3)', dryMass: 3700, propellantMass: 23300, diameter: 5.2, length: 12,
-    engine: { part: 'le5b3', count: 1 }, source: UNCITED },
+  { id: 'h3s1', stageId: 'h3s1', name: 'First stage (2× LE-9)', dryMass: 15500, propellantMass: 224500, diameter: 5.2, length: 37,
+    engine: { part: 'le9', count: 2 }, source: 'JAXA, H3 F9 launch plan, https://www.jaxa.jp/projects/files/youtube/h3f9/jaxa_doc01_20260805-a.pdf, pp. 18 and 21 (240 t with at most 224.5 t of propellant)' },
+  { id: 'h3s2', stageId: 'h3s2', name: 'Second stage (LE-5B-3)', dryMass: 3400, propellantMass: 24600, diameter: 5.2, length: 12,
+    engine: { part: 'le5b3', count: 1 }, source: 'JAXA, H3 F9 launch plan, https://www.jaxa.jp/projects/files/youtube/h3f9/jaxa_doc01_20260805-a.pdf, pp. 18 and 21 (28 t with at most 24.6 t)' },
   { id: 'ps1', stageId: 'ps1', name: 'PS1 (S139 solid)', dryMass: 30200, propellantMass: 138200, diameter: 2.8, length: 20,
     engine: { part: 's139', count: 1 }, source: UNCITED },
   { id: 'ps2', stageId: 'ps2', name: 'PS2 (Vikas)', dryMass: 5300, propellantMass: 41000, diameter: 2.8, length: 12.8,
@@ -778,10 +777,10 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'l25', count: 2 }, source: UNCITED },
   { id: 'e1', stageId: 'e1', name: 'First stage (9× Rutherford)', dryMass: 850, propellantMass: 9700, diameter: 1.2, length: 12.1,
     engine: { part: 'rutherford', count: 9 }, source: UNCITED },
-  { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 220, propellantMass: 2300, diameter: 1.2, length: 2.4,
-    engine: { part: 'rutherford-vac', count: 1 }, source: UNCITED },
-  { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 30, propellantMass: 150, diameter: 1.2, length: 0.5,
-    engine: { part: 'curie', count: 1 }, source: UNCITED },
+  { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 220, propellantMass: 2000, diameter: 1.2, length: 2.4,
+    engine: { part: 'rutherford-vac', count: 1 }, source: 'Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant); dry mass an estimate' },
+  { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 150, diameter: 1.2, length: 0.5,
+    engine: { part: 'curie', count: 1 }, source: 'Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry); propellant an estimate' },
   { id: 'superheavy', stageId: 'superheavy', name: 'Super Heavy (33× Raptor)', dryMass: 220000, propellantMass: 3500000, diameter: 9, length: 71,
     engine: { part: 'raptor2', count: 33 }, source: UNCITED },
   { id: 'ship', stageId: 'ship', name: 'Ship (3× Raptor + 3× RVac)', dryMass: 130000, propellantMass: 1500000, diameter: 9, length: 52,
@@ -837,13 +836,13 @@ export const BOOSTER_BODIES: readonly BoosterBodyPart[] = [
     engine: { part: 'yf25', count: 1 }, source: `${W}Long_March_3B` },
   // SRB-A3 grain and inert masses, burnout ~100 s and separation ~108 s are the
   // audited figures.
-  { id: 'srba', stageId: 'srba', name: 'SRB-A3 solid boosters', dryMass: 8700, propellantMass: 66800, diameter: 2.5, length: 15.1,
-    engine: { part: 'srba3', count: 1 }, source: `docs/history/AUDIT-2026-09-16.md ; ${W}H-IIA` },
+  { id: 'srba', stageId: 'srba', name: 'SRB-A3 solid boosters', dryMass: 10600, propellantMass: 64900, diameter: 2.5, length: 15.1,
+    engine: { part: 'srba3', count: 1 }, source: 'JAXA, https://www.rocket.jaxa.jp/rocket/engine/srba/ (high-pressure motor: 75.5 t, 64.9 t of propellant, 98 s)' },
   // Long March 5 booster CZ-5-300: gross 156 600 kg each, 173 s.
   { id: 'k3', stageId: 'k3', name: 'Kerolox boosters (2× YF-100 each)', dryMass: 12000, propellantMass: 144600, diameter: 3.35, length: 26.3,
     engine: { part: 'yf100', count: 2 }, source: `${W}Long_March_5` },
-  { id: 'srb3', stageId: 'srb3', name: 'SRB-3 solid boosters', dryMass: 8700, propellantMass: 66800, diameter: 2.5, length: 14.6,
-    engine: { part: 'srb3', count: 1 }, source: UNCITED, note: 'the SRB-A3 casing’s masses, 0.5 m shorter' },
+  { id: 'srb3', stageId: 'srb3', name: 'SRB-3 solid boosters', dryMass: 9000, propellantMass: 67200, diameter: 2.5, length: 14.6,
+    engine: { part: 'srb3', count: 1 }, source: 'JAXA, H3 F9 launch plan, https://www.jaxa.jp/projects/files/youtube/h3f9/jaxa_doc01_20260805-a.pdf, pp. 18 and 21 (152.4 t the pair, 134.4 t of propellant)' },
   // PSLV-XL's six PSOM-XL are one motor in one casing. They are two bodies
   // because the ground-lit four and the air-lit pair are two strap-on groups
   // with ids of their own, which the side tables key separately.
@@ -884,20 +883,20 @@ export const FAIRING_PARTS: readonly FairingPart[] = [
   { id: 'soyuz21a-crew', mass: 1645, diameter: 3.0, length: 9.5, adapter: 0.8, noseLength: 1.3,
     source: 'Arianespace’s Soyuz CSG User’s Manual (2012), Table A5-1 (diameter and lengths, derived); mass: with the four РДГ 860М (4 × 56 kg, KTRV) and the grid fins (estimate)',
     note: 'the crewed payload section, 11S517A3 (Soyuz MS), under the escape tower' },
-  { id: 'soyuz21b', mass: 1500, diameter: 4.11, length: 11.4, source: UNCITED },
+  { id: 'soyuz21b', mass: 1700, diameter: 4.11, length: 11.4, source: 'Arianespace, Soyuz CSG User’s Manual: the ST fairing, 4.110 × 11.433 m, 1 700 kg' },
   { id: 'protonm', mass: 2000, diameter: 4.35, length: 15, source: UNCITED, note: 'Proton-M and Angara-A5' },
   { id: 'falcon9', mass: 1900, diameter: 5.2, length: 13.1, source: UNCITED, note: 'Falcon 9 and Falcon Heavy' },
   { id: 'atlasv551', mass: 3524, diameter: 5.4, length: 20.7, source: UNCITED },
   { id: 'vulcan', mass: 3500, diameter: 5.4, length: 15.5, source: UNCITED },
-  { id: 'ariane64', mass: 2900, diameter: 5.4, length: 20, source: UNCITED },
+  { id: 'ariane64', mass: 2600, diameter: 5.4, length: 20, source: 'ESA, https://www.esa.int/ESA_Multimedia/Images/2026/02/Closing_the_fairing_for_Ariane_6_flight_VA267 (2.6 t)' },
   { id: 'vegac', mass: 500, diameter: 3.3, length: 9.0, source: `${W}Vega_C (3.3 m)` },
   { id: 'longmarch2d', mass: 800, diameter: 3.35, length: 6.98, source: UNCITED },
   { id: 'longmarch3be', mass: 2000, diameter: 4.2, length: 9.56, source: UNCITED },
   { id: 'h2a202', mass: 1400, diameter: 4.07, length: 12, source: UNCITED, note: 'the 4S fairing' },
   { id: 'longmarch5', mass: 3000, diameter: 5.2, length: 12.3, source: UNCITED },
-  { id: 'h3', mass: 2400, diameter: 5.2, length: 12, source: UNCITED },
+  { id: 'h3', mass: 1800, diameter: 5.2, length: 12, source: 'JAXA, H3 F9 launch plan, https://www.jaxa.jp/projects/files/youtube/h3f9/jaxa_doc01_20260805-a.pdf, pp. 18 and 21 (short fairing, 1.8 t)' },
   { id: 'pslvxl', mass: 1150, diameter: 3.2, length: 8.3, source: UNCITED },
-  { id: 'electron', mass: 50, diameter: 1.2, length: 2.5, source: UNCITED },
+  { id: 'electron', mass: 44, diameter: 1.2, length: 2.5, source: 'Rocket Lab, Electron Payload User Guide 8.0 (44 kg)' },
   { id: 'sputnik8k71ps', mass: 300, diameter: 2.95, length: 2.2, source: 'http://www.astronautix.com/s/sputnik8k71ps.html', note: 'PS-1’s conical nose shroud' },
   { id: 'vostok8k72k', mass: 800, diameter: 2.6, length: 5, source: 'http://www.astronautix.com/v/vostok8k72k.html', note: 'the shroud over the spacecraft’s instrument section' },
 ];

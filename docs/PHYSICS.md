@@ -1244,8 +1244,11 @@ model return the vacuum figures at every pressure for those engines, so a future
 suborbital-hop scenario cannot silently fly invented numbers.
 
 **Solid motors** quote a *mean* thrust in the data — grain mass divided by the published burn
-time — and fly a regressive ramp on top of it, from a per-motor `peakFactor` (published
-peak/mean: P120C 1.52, SRB-A3 1.22, Zefiro 40 1.16, fleet default 1.2). The ramp is normalised
+time — and fly a regressive ramp on top of it, from a per-motor `peakFactor`: the
+published lift-off thrust or thrust curve over the mean where there is one (P120C 1.289, SRB-A3
+1.368), else the published peak (Zefiro 40 1.16, SRB-3 1.29), else the fleet default, 1.2. PSLV's
+S139 and PSOM-XL take the default although their peaks are published, for no source says when in
+the burn they come, and at ignition they put the vehicle 1.2 km too high at T+25 s. The ramp is normalised
 so that it does not change the burn time. That is not the same as being symmetric about 1: the
 profile is a function of the fraction *burned*, and
 
@@ -1350,8 +1353,8 @@ from the jettison times they were supposed to predict. Bending a physical criter
 times to reproduce a number is fitting, not modelling.
 
 So the mechanism is modelled instead. Those four operators **publish a jettison time and fly
-it**, and the field is now `FairingSpec.sepTime`: Ariane 64 200 s, Vega-C 220 s, Long March 2D
-220 s, H-IIA 202 250 s (measured T+200.1, 220.0, 220.2, 250.2 s). Soyuz-2.1a, Soyuz-2.1b and Long
+it**, and the field is now `FairingSpec.sepTime`: Ariane 64 191 s, Vega-C 220 s, Long March 2D
+220 s, H-IIA 202 245 s (measured T+191.0, 220.0, 220.0, 245.0 s; 200 and 250 s until 2026-12-23), Electron 184 s. Soyuz-2.1a, Soyuz-2.1b and Long
 March 3B/E carry the same field for the same reason — their operators publish a jettison time too
 — Soyuz-2.1a at 183.2 s on a Progress MS and every other payload, at 153.3 s on a crewed
 flight (its own fairing and profile, `VehicleSpec.crewedProfile`; the crewed flights since MS-21),
@@ -1611,6 +1614,65 @@ The engine start-up transients (§4) were enough to push the one kick that used 
 screen (9°, flown almost level through the air) into a structural failure, which is how the
 screen's knife edge showed.
 
+### 5.3 An ascent designed for its mission
+
+For Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_VEHICLES`,
+`src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
+[S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
+a button does. The search can design Falcon 9 and Falcon Heavy too, but Launch does not ask it to: their
+ascents have not come near enough to published ones yet. A search flies up to 40 ascents headlessly in
+the point mass:
+
+- **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
+  atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
+  `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
+  point, within 100 m. The search below runs where that does not end on the target, and on the
+  vehicles without such a path.
+
+- **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
+  only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
+- **Gravity turn** along the airflow until the dynamic pressure falls below 500 Pa, then the explicit
+  guidance (PEG, §5.1) with a 4 s cycle, on the launch azimuth the operator publishes where there is
+  one (`src/data/launch-azimuths.ts`).
+- **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
+  (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
+  ends more than 60 km off is dropped. PSLV-XL's fourth stage tries coasts of 3, 60 and 110 s.
+- **One long burn** on Falcon 9 to a low circle, as it flies a light payload (`ONE_BURN_FIRST`): the
+  last stage held at 0.7 to 1 of its thrust, whichever leaves the most mass, and PEG free to turn by
+  1.2 rad and not 0.8. Where that leaves under 1 % of the stage's propellant, or misses, two burns are
+  tried as well and win when they reach the target.
+- **A transfer orbit** on Falcon 9, Falcon Heavy, H-IIA 202 and H3 passes through a near-circular
+  parking orbit first (`TRANSFER_PARKING`), cut off at the height their operators show
+  (`parkingCutoff`: 165 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
+  PSLV-XL enters a high ellipse in one burn that ends 5 to 25° past its perigee.
+- **Launch time**: a flight that leaves on a published azimuth turns into its plane late and comes
+  out up to 4° east of it. The design carries that angle (`nodeShiftDeg`), and its launch windows
+  open as much earlier.
+- **Load**: a flight may pass the vehicle's max-q placard by 2 %. Most placards are estimates, so
+  where even the gentlest ascent passes one, that ascent's load is the limit instead.
+- **Choice**: the most mass left once the burns still owed to the target are paid. The best four are
+  flown to the mission's end, and the first that ends on its target is kept; if none does with a 4 s
+  cycle they are flown again with 1 s.
+- **Six-DOF**: a rigid vehicle lags its command, so the same pitch-over takes it along another path
+  (Falcon 9 stages 7 km higher). It gets the pitch-over, 0.65 to 1.5 of the one found, that puts it at
+  the same height where the gravity turn ends; where the two are within 2 % the figure stays. That
+  ascent is flown to its insertion; if it fails, 1, 1.25 and 0.8 of the figure are tried, and then the
+  other way in.
+
+The result is stored in the mission as ordinary guidance figures with `guidance.design` beside them,
+so a saved mission flies again without a search. Crewed flights, flights to a station, suborbital
+flights, custom vehicles, vehicles with a stored programme and missions with guidance set by hand are
+not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
+
+**How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
+off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
+set beforehand was 10 % for each, so the height **fails** it over all four vehicles. The ten Falcon 9
+flights are the cause (22.8 %, 20.4 % on its own guidance), and it keeps its own guidance for now. The
+22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
+after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
+the method; Electron was compared with none, and is designed because its own guidance falls short of
+orbit near its rated load. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+
 ## 6. Mission sequencing
 
 - **Insertion orbit**: circular at the target perigee if it is at or below 300 km, otherwise a
@@ -1852,19 +1914,19 @@ gave nine; two have since closed — Soyuz-2.1a's and Long March 3B/E's fairing 
 still on the heating placard at the time — by flying their operators' published jettison time
 instead (§4), the same fix already given to Ariane 64, Vega-C, Long March 2D and H-IIA 202; and
 on 2026-10-01 Soyuz-2.1a's core cut-off, now commanded at its flown time with its published load
-(VALIDATION.md §3). The six left:
+(VALIDATION.md §3); and on 2026-12-23 Ariane 64's core cut-off, T+457 s on the core's published
+154 t (S20-LV). The five left:
 
 | mission | milestone | model | published |
 | --- | --- | --- | --- |
-| Falcon 9 | max Q | 49.4 s | 65–80 s |
-| Electron | max Q | 50.7 s | 60–70 s |
-| Electron | MECO | 138.0 s | 145–155 s |
-| H3-22 | SRB-3 burnout | 104.3 s | 105–115 s |
-| PSLV-XL | PS3 cut-off | 386.1 s | 400–600 s |
-| Ariane 64 | core cut-off | 444.6 s | ~460 s |
+| Falcon 9 | max Q | 46.9 s | 65–80 s |
+| Electron | max Q | 47.3 s | 60–70 s |
+| Electron | MECO | 130.4 s | 145–155 s |
+| H3-22 | SRB-3 burnout | 104.1 s | 105–115 s |
+| PSLV-XL | PS3 cut-off | 384.7 s | 400–600 s |
 
 None of them is new behaviour; the ones that were not already named in this section are small
-(0.7–8 s) and were simply below the resolution of the old comparison.
+(0.9–15 s) and were simply below the resolution of the old comparison.
 
 Two model-wide changes moved these numbers this wave and are worth reading before comparing
 them with an earlier revision:
@@ -1878,22 +1940,22 @@ them with an earlier revision:
   the published burn time, and the regressive ramp on top of it is normalised so that it does
   not change that burn time whatever the peak is (see §4). The P120C's published 4 323/2 846 =
   1.52 now shows up as a 1.52 → 0.60 ramp, which moved Ariane 6 and Vega-C separation onto their
-  published times.
+  published times. Since 2026-12-23 the ramp starts at the published lift-off thrust, 1.289 of the
+  mean.
 
 **Falcon 9, Starlink-class 15.6 t to the ISS plane from Cape Canaveral**
 
-Measured 2026-09-25 with the published first-stage masses (410.9 t of propellant, 22.2 t
-empty; [VALIDATION.md](VALIDATION.md), "Data change applied"). The values before them are in
-brackets.
+Measured 2026-12-23 with S20-LV's data (the published first-stage masses since 2026-09-25;
+[VALIDATION.md](VALIDATION.md), "Data change applied"). The values of 2026-09-25 are in brackets.
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| max Q | 65–80 s | 49.4 s, 22.2 kPa (50.3 s) | 44–58 |
-| MECO | 150–165 s | 156.3 s (150.8 s) | 146–166 |
-| stage separation | MECO + 3 s | 159.3 s (153.8 s) | 149–169 |
-| MVac ignition | MECO + 7 s | 163.3 s (157.8 s) | 153–173 |
-| fairing jettison | 190–230 s | 221.5 s, 109 km (210.9 s) | 185–235 |
-| SECO | 500–560 s | 528.6 s (526.4 s) | 495–565 |
+| max Q | 65–80 s | 46.9 s, 22.2 kPa (49.4 s) | 44–58 |
+| MECO | 150–165 s | 156.4 s (156.3 s) | 146–166 |
+| stage separation | MECO + 3 s | 159.4 s (159.3 s) | 149–169 |
+| MVac ignition | MECO + 7 s | 167.4 s (163.3 s) | 153–173 |
+| fairing jettison | 190–230 s | 223.8 s (221.5 s) | 185–235 |
+| SECO | 500–560 s | 531.4 s (528.6 s) | 495–565 |
 
 Max Q is the one milestone in this table that disagrees with its published figure, and it is a
 *data* disagreement rather than a guidance one: `maxQThrottle` starts Falcon 9's throttle bucket
@@ -1928,9 +1990,9 @@ profile (`guidanceDefaults`), which moves every other row in this table.
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| booster separation | ~118 s | 117.8 s | 112–128 |
-| fairing jettison | ~153 s | 153.4 s | 148–185 |
-| core cut-off | ~287 s | 284.9 s | 275–305 |
+| booster separation | ~118 s | 117.9 s | 112–128 |
+| fairing jettison | ~153 s | 153.3 s | 148–185 |
+| core cut-off | ~287 s | 286.7 s | 275–305 |
 | third-stage cut-off (SECO) | ~528 s | 526.6 s | 500–570 |
 
 Insertion is 200 × 240 km at T+527 s, the Soyuz MS insertion (§9.2), and the crew ship raises
@@ -1945,21 +2007,22 @@ used to leave 19 s late (T+176 s, when the published time was taken as ~157 s).
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| SRB-3 burnout | 105–115 s | 104.3 s | 100–118 |
-| SRB-3 separation | 107–117 s | 110.3 s | 102–120 |
-| MECO | 300–330 s | 318.3 s | 295–335 |
+| SRB-3 burnout | 105–115 s | 104.1 s | 100–118 |
+| SRB-3 separation | 107–117 s | 110.1 s | 102–120 |
+| MECO | 300–330 s | 319.5 s | 295–335 |
 
 **Electron, 200 kg to sun-synchronous orbit from Mahia**
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| max Q | 60–70 s | 50.7 s | 47–63 |
-| MECO | 145–155 s | 138.0 s | 130–146 |
-| fairing jettison | ~190 s | 186.2 s (112 km) | 178–194 |
+| max Q | 60–70 s | 47.3 s | 39–55 |
+| MECO | 145–155 s | 130.4 s | 122–138 |
+| fairing jettison | ~184 s | 184.0 s | 176–192 |
 
-Electron runs about 9 % early at MECO: nine Rutherfords at the published 24 kN sea-level thrust
-burn the first stage's 9.7 t in ~140 s, while the published ~152 s implies in-flight throttling
-this model does not have.
+Electron runs about 14 % early at MECO: nine Rutherfords at the 24.9 kN of the maker's guide
+burn the first stage's 9.7 t in ~132 s, while the published ~152 s implies in-flight throttling
+that no source quantifies. The fairing is flown on the guide's T+184 s, so that row agrees by
+construction.
 
 The two reference missions flown to a sun-synchronous orbit (Electron from Mahia, PSLV-XL from
 Sriharikota) are here for their published *clock*, which is what this section compares; PSLV-XL
@@ -1971,9 +2034,9 @@ this model does not implement.
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| PS1 separation | ~110 s | 108.2 s | 100–122 |
-| PS2 cut-off | ~260 s | 255.9 s | 240–285 |
-| PS3 cut-off | 400–600 s | 386.1 s | 330–600 |
+| PS1 separation | ~110 s | 107.4 s | 100–122 |
+| PS2 cut-off | ~260 s | 255.3 s | 240–285 |
+| PS3 cut-off | 400–600 s | 384.7 s | 330–600 |
 
 PS3 is a fixed-impulse solid: its burn time follows from the modelled grain and ends earlier
 than the published window.
@@ -1982,15 +2045,15 @@ than the published window.
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| P120C separation | 130–140 s | 138.2 s | 130–145 |
-| fairing jettison | ~200 s | 200.1 s | 193–209 |
-| core cut-off | ~460 s | 444.6 s | 435–455 |
+| P120C separation | 130–140 s | 137.4 s | 130–145 |
+| fairing jettison | ~191 s | 191.0 s | 184–200 |
+| core cut-off | ~460 s | 457.0 s | 447–467 |
 
 Both the separation and the fairing were 25–50 s early before the previous wave. The motor's
 1.52 peak factor fixed the first; the fairing is now flown on Ariane 6's **published jettison
-time** (`fairing.sepTime` = 200 s, see §4), so that row agrees by construction and is a
-regression guard rather than evidence. Core cut-off does not: 444.6 s against a published
-~460 s, and that gap is real and recorded.
+time** (`fairing.sepTime` = 191 s, see §4), so that row agrees by construction and is a
+regression guard rather than evidence. Core cut-off was 444.6 s until 2026-12-23; the core's
+published 154 t (145 t before) bring it to 457 s.
 
 Insertion is 244 × 35 718 km at T+839 s and the apogee burn closes the mission at T+7 211 s —
 a geostationary transfer takes a revolution, and the ticker shows two hours.
@@ -1999,11 +2062,11 @@ a geostationary transfer takes a revolution, and the ticker shows two hours.
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| P120C burnout / separation | ~135 s | 135.6 s | 130–142 |
-| Zefiro 40 ignition | burnout + ~2 s | 137.6 s | 132–146 |
+| P120C burnout / separation | ~135 s | 134.8 s | 130–142 |
+| Zefiro 40 ignition | burnout + ~2 s | 136.8 s | 132–146 |
 | fairing jettison | ~220 s | 220.0 s | 208–224 |
-| Zefiro 40 cut-off | ~228 s | 230.3 s | 225–241 |
-| Zefiro 9 ignition | ~231 s | 232.3 s | 229–245 |
+| Zefiro 40 cut-off | ~228 s | 228.9 s | 225–241 |
+| Zefiro 9 ignition | ~231 s | 232.9 s | 229–245 |
 
 AVUM+ is deliberately not in this table: the real Vega-C lights it about a minute after Zefiro 9
 separation, while this model coasts to first apogee and lights it at ~T+49 min. That deviation
@@ -2013,18 +2076,18 @@ is pinned by a test of its own rather than dressed up as a milestone.
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| first-stage cut-off | ~160 s | 155.2 s | 148–163 |
-| stage separation | cut-off + ~1 s | 156.2 s | 149–164 |
+| first-stage cut-off | ~160 s | 155.5 s | 148–163 |
+| stage separation | cut-off + ~1 s | 156.5 s | 149–164 |
 | fairing jettison | ~220 s | 220.2 s | 209–225 |
 
 **Long March 3B/E, 5.5 t to GTO from Xichang**
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| booster separation | ~140 s | 141.3 s | 135–147 |
-| first/second stage separation | ~158 s | 158.8 s | 153–165 |
+| booster separation | ~140 s | 141.6 s | 135–147 |
+| first/second stage separation | ~158 s | 159.1 s | 153–165 |
 | fairing jettison | ~215 s | 215.2 s | 215–231 |
-| second-stage cut-off | ~345 s | 343.4 s | 336–350 |
+| second-stage cut-off | ~345 s | 344.1 s | 336–350 |
 
 Flown on the published timeline like Ariane 64 and Vega-C above (`fairing.sepTime` = 215 s, see
 §4): measured T+215.2 s, against T+223.2 s on the heating placard it used to fly.
@@ -2033,10 +2096,10 @@ Flown on the published timeline like Ariane 64 and Vega-C above (`fairing.sepTim
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| SRB-A burnout | ~100 s | 99.9 s | 96–106 |
-| SRB-A separation | ~108 s | 107.9 s | 104–114 |
-| fairing jettison | ~250 s | 250.2 s | 242–258 |
-| core cut-off (MECO) | ~396 s | 390.2 s | 383–397 |
+| SRB-A burnout | ~100 s | 97.1 s | 96–106 |
+| SRB-A separation | ~108 s | 105.1 s | 104–114 |
+| fairing jettison | ~250 s | 245.0 s | 242–258 |
+| core cut-off (MECO) | ~396 s | 390.7 s | 383–397 |
 
 The fairing was 87 s early on the physical placard, and the previous wave closed that by giving
 H-IIA a `heatFluxLimit` of **14 W/m²** — 81× below the 1135 W/m² industry criterion, about

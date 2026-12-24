@@ -65,6 +65,11 @@
  *      the table's own comment records the last four (five, once Kourou's
  *      sun-synchronous plane joined the matrix) and what closed them.
  *
+ *   5. `DESIGNED_ASCENTS` — the vehicle's own pitch program misses the orbit on
+ *      the vehicle data of plan S20-LV, and the ascent the app searches for
+ *      before the launch reaches it. `the rows of the designed ascents` flies
+ *      both, so the list cannot rot either way.
+ *
  * See `docs/PHYSICS.md`, "Fleet acceptance and reference payloads", for the
  * numbers behind the classification.
  */
@@ -89,7 +94,7 @@ import { RAD, DEG, R_EARTH, MU_EARTH } from '../src/physics/constants';
 import {
   LAUNCH_TIME, allCases, caseKey, flyCase, acceptanceFailures, insertionTime, insertionLimit,
   achievedElements, fleetCases, TANKS_EMPTY_DV,
-  SITE_GEOMETRY, BEYOND_CAPABILITY, KNOWN_GUIDANCE_FAILURES, EXCLUDED,
+  SITE_GEOMETRY, BEYOND_CAPABILITY, KNOWN_GUIDANCE_FAILURES, DESIGNED_ASCENTS, EXCLUDED,
 } from './fleet-harness';
 
 
@@ -150,6 +155,16 @@ describe('fleet acceptance with default guidance', () => {
   }
 });
 
+describe('the rows of the designed ascents', () => {
+  const byKey = new Map(allCases().map((c) => [caseKey(c), c]));
+  it.each(Object.entries(DESIGNED_ASCENTS))('%s: its own ascent reaches the orbit, the vehicle\'s pitch program still does not', (key, design) => {
+    const c = byKey.get(key)!;
+    const sim = flyCase(c, undefined, undefined, undefined, design);
+    expect(acceptanceFailures(sim, c), sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ')).toEqual([]);
+    expect(acceptanceFailures(flyCase(c), c), `${key} flies on the vehicle's own guidance again: take it out of DESIGNED_ASCENTS`).not.toEqual([]);
+  }, 60000);
+});
+
 describe('excluded combinations', () => {
   it('every exclusion key names a real case', () => {
     const keys = new Set(allCases().map(caseKey));
@@ -166,8 +181,9 @@ describe('excluded combinations', () => {
     // stops 11° short, beyond the 5° a dogleg turns here) — and (b) at least one
     // of its three `sso` rows survives the
     // capability and architecture tables. Electron keeps all three (its rows
-    // are graded against its own 200 kg sun-synchronous rating) and Angara-A5
-    // keeps one; Vega-C, H-IIA and H3 keep all three and Ariane 64 two. Long
+    // are graded against its own 200 kg sun-synchronous rating; the 90 % one
+    // on its designed ascent) and Angara-A5
+    // keeps one; Vega-C, H-IIA and H3 keep all three and Ariane 64 one. Long
     // March 2D passes the range-safety half from Jiuquan and is absent only
     // because of (b): all three of its `sso` rows are excluded above,
     // architecturally — it has no restart, not too little delta-v.
@@ -284,7 +300,7 @@ describe('excluded combinations', () => {
           read.push({ ...waiting.shift()!, apsides: physicalApsides(s.earth, { r: s.state.r, v: s.state.v }, s.state.t) });
         }
       };
-      const sim = flyCase(c, undefined, undefined, watch);
+      const sim = flyCase(c, undefined, undefined, watch, DESIGNED_ASCENTS[key]);
       const log = `${key}: ` + sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
       expect(acceptanceFailures(sim, c), log).toEqual([]);
       // the last burn ends the mission inside its own tail-off: the flight is coasted on to read it
@@ -826,13 +842,17 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
       // early too, at T+55 s against a published 60-70 s; that one is the drag
       // model, not the engine.
       //
+      // S20-LV went to the figures of Rocket Lab's own guide, 24.91 / 27.47 kN
+      // and the published masses: MECO at T+130.4 s, max Q at T+47.3 s, and the
+      // fairing at the guide's own T+184 s, by construction like Ariane 6's.
+      //
       // Every window here is the measured value ±8 s, so a change of any kind
       // shows up. Closing the remaining gap to the published callouts is a
       // separate job, and when it happens these numbers move and this table is
       // updated with them.
-      { label: 'max Q', at: maxQTime, published: '60-70 s', regression: [47, 63] },
-      { label: 'MECO', at: evTime('evt.meco'), published: '145-155 s', regression: [130, 146] },
-      { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~190 s', regression: [178, 194] },
+      { label: 'max Q', at: maxQTime, published: '60-70 s', regression: [39, 55] },
+      { label: 'MECO', at: evTime('evt.meco'), published: '145-155 s', regression: [122, 138] },
+      { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~184 s', regression: [176, 192] },
     ],
   },
   {
@@ -856,16 +876,16 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
       { label: 'P120C separation', at: evTime('evt.boosterSep'), published: '130-140 s', regression: [130, 145] },
       // Flown on the published TIMELINE, not on the heating placard: Ariane 6
       // publishes a jettison callout and Arianespace flies it, so
-      // `fairing.sepTime` is 200 s in vehicles.ts and the model reproduces it
-      // by construction (measured T+200.1 s). This band is therefore a
+      // `fairing.sepTime` is VA267's 191 s in vehicles.ts (200 s before S20-LV)
+      // and the model reproduces it by construction (measured T+191.0 s). This band is therefore a
       // regression guard on the mechanism, not evidence about the trajectory.
       //
       // It replaces a `heatFluxLimit: 900` W/m². That one was at least within
       // sight of the 1135 W/m² industry criterion; the three other vehicles
       // that carried the field were not, and the whole set is gone — see
       // `FairingSpec.sepTime` in src/types.ts.
-      { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~200 s', regression: [193, 209] },
-      { label: 'core cut-off', at: evTime('evt.meco'), published: '~460 s', regression: [435, 455] },
+      { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~191 s', regression: [184, 200] },
+      { label: 'core cut-off', at: evTime('evt.meco'), published: '~460 s', regression: [447, 467] },
     ],
   },
   {
@@ -954,12 +974,12 @@ describe('reference timelines', () => {
    * window (Electron's max Q at T+51 s against 60-70 s, and its MECO at T+138 s
    * against 145-155 s) were counted as agreeing (review follow-up). Comparing
    * the model's own number instead gave nine, and every one of them was
-   * already there. Six are left; the three that closed are at the bottom of
+   * already there. Five are left; those that closed are at the bottom of
    * this comment.
    *
    * What each is, with what is known about the cause:
    *
-   *  - Falcon 9 max Q (T+50 s vs 65-80 s) and Electron max Q (T+51 s vs
+   *  - Falcon 9 max Q (T+47 s vs 65-80 s) and Electron max Q (T+47 s vs
    *    60-70 s) — `evt.maxQ` is stamped at the PEAK, not at the time the peak
    *    was detected, so the ~20 s the old marker lagged by no longer cancels the
    *    model's early, low q profile. On Falcon 9 the throttle bucket in
@@ -976,18 +996,20 @@ describe('reference timelines', () => {
    *    windows; with the published ones they stay in, and the bucket stays at
    *    22 kPa because a later one moves the early ascent further from the
    *    webcast telemetry in docs/VALIDATION.md.)
-   *  - Electron MECO (T+138 s vs 145-155 s) — the corrected 24 kN / 25.8 kN
-   *    Rutherford gives a 142 s first-stage burn; still ~5 % early.
-   *  - Ariane 64 core cut-off (T+445 s vs ~460 s) — the Vulcain phase runs ~15 s
-   *    short with the corrected P120C mean thrust and peak factor.
-   *  - H3-22 SRB-3 burnout (T+104.3 s vs 105-115 s) — 0.7 s early, the smallest
+   *  - Electron MECO (T+130 s vs 145-155 s) — the 24.91 / 27.47 kN of Rocket
+   *    Lab's guide (S20-LV) empties the published propellant sooner
+   *    than its flights do: they throttle, and no published figure says how much. (T+138 s on the 24 / 25.8 kN before.)
+   *  - H3-22 SRB-3 burnout (T+104.1 s vs 105-115 s) — 0.9 s early, the smallest
    *    disagreement in the table and the one most likely to flip. It is listed
    *    rather than rounded away because the rule here is the published window,
    *    not a judgement about which misses are interesting.
-   *  - PSLV-XL PS3 cut-off (T+386 s vs 400-600 s) — PS3 is a fixed-impulse
+   *  - PSLV-XL PS3 cut-off (T+385 s vs 400-600 s) — PS3 is a fixed-impulse
    *    solid, so its burn time follows from the modelled grain.
    *
-   * That is six, which is the number the file header and docs/PHYSICS.md §6a
+   * Ariane 64's core cut-off (T+445 s vs ~460 s) left it with S20-LV: the
+   * core's published 154 t (145 t before) last to T+457 s.
+   *
+   * That is five, which is the number the file header and docs/PHYSICS.md §6a
    * both quote.
    *
    * Soyuz-2.1a's core cut-off (T+294 s vs ~287 s) left it on 2026-10-01, by
@@ -1004,8 +1026,9 @@ describe('reference timelines', () => {
    * 4-12 % later than the operator's callout. Both operators publish a jettison
    * TIME and fly it, so both now carry `fairing.sepTime` like Ariane 6, Vega-C,
    * H-IIA and Long March 2D before them, and both agree by construction.
-   * Falcon 9 and Electron stay on the physical placard: neither is outside its
-   * published window, so there is nothing to model around.
+   * Falcon 9 stays on the physical placard: it is not outside its published
+   * window, so there is nothing to model around. (Electron flies its guide's
+   * T+184 s since S20-LV.)
    *
    * H-IIA 202's fairing jettison used to be on this list. It is gone because
    * the mechanism changed, not because a band was widened: the four fitted
@@ -1023,7 +1046,6 @@ describe('reference timelines', () => {
       }
     }
     expect(disagree.sort()).toEqual([
-      'Ariane 64, 5.75 t to GTO › core cut-off',
       'Electron, 200 kg to sun-synchronous orbit › MECO',
       'Electron, 200 kg to sun-synchronous orbit › max Q',
       'Falcon 9, Starlink-class 15.6 t to the ISS plane › max Q',
@@ -1039,10 +1061,11 @@ describe('reference timelines', () => {
  */
 describe('known profile deviations', () => {
   it('Vega-C records the first AVUM+ ignition before the later burn', () => {
-    const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650);
+    const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650, 3 * 3600);
     const t = evTime('evt.ignition', 3)(sim);
-    expect(t).toBeCloseTo(339.24, 1);
-    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3023, 0);
+    // S20-LV: the Zefiro 9 now leaves the stack in a 498 × 198 km orbit by itself, so AVUM+ waits for the apogee (339.24 s and 3023 s before)
+    expect(t).toBeCloseTo(5639.4, 0);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(8333.7, 0);
   }, 60000);
 
   /**
@@ -1060,13 +1083,17 @@ describe('known profile deviations', () => {
    * so a two-hour flight stops mid-burn and measures nothing. Pinned here so
    * that a wave which changes either the motor or the apogee-burn scheduling
    * sees the mission duration move rather than discovering it in the UI.
+   *
+   * S20-LV: on Vulcain 2.1's 1 371 kN and the published masses the apogee burn
+   * leaves the perigee low, and a trim one revolution on ends the mission at
+   * T+25 827 s, so the horizon is ten hours now.
    */
   it("Ariane 64's GTO mission completes a revolution after insertion", () => {
-    const sim = flyReference('ariane64', 'kourou', 'gto', 'cubesats', 5750, 4 * 3600);
+    const sim = flyReference('ariane64', 'kourou', 'gto', 'cubesats', 5750, 10 * 3600);
     const t = evTime('evt.targetOrbit')(sim);
     const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
-    expect(t, log).toBeGreaterThan(6500);
-    expect(t, log).toBeLessThan(8500);
+    expect(t, log).toBeGreaterThan(24500);
+    expect(t, log).toBeLessThan(27500);
   }, 60000);
 });
 
