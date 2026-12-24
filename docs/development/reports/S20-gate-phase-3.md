@@ -2,6 +2,8 @@
 
 **Phase 3 assessment, 24 December 2026.** [S20 §6](../plan/S20-physics-foundation.md) asks each gate for what changed on the site, each model's class with its evidence, what was not reached and why, and the decisions waiting. This follows the [Phase 2 report](S20-gate-phase-2.md). It is written on main `3217ffbc`, by a session that built none of the tools, from the package reports, the plans, DECISIONS and GitHub. What that session checked for itself is in §4.
 
+> **Closed on 24 December 2026.** The owner took the first option of all four questions of §5 ("ทำให้เสร็จเลย", [DECISIONS](../../DECISIONS.md)). Items 1 and 2 of §3 are the package [S20-3B-followup](../plan/S20-3B-followup.md). The text below is the report as it was put to the owner.
+
 ## สรุปสำหรับเจ้าของ
 
 - **เครื่องมือครบทั้ง 9 ชิ้น (OE-1 ถึง OE-9) และขึ้นเว็บจริงแล้ว** อยู่ในหน้า Orbit ระดับ Engineer ชิ้นสุดท้ายขึ้นเว็บเมื่อ 23 ธ.ค. และจุดที่พบตอนทดสอบเว็บจริงแก้แล้ว ขึ้นเว็บ 24 ธ.ค. (§1)
