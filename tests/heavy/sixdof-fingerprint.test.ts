@@ -60,6 +60,14 @@
  * '33fe244660b3e5d9'. The other five (soyuz21b, angaraa5, longmarch2d,
  * longmarch3be, longmarch5) never reached the ceiling and are unchanged.
  *
+ * S20-LV, LV-2 (2026-12-23, the owner's approval in docs/DECISIONS.md)
+ * re-records the nine vehicles whose engines, masses, solids or fairing times
+ * now carry a source: soyuz21b 'fce6db859f67d0f4', falcon9 'ebc5e557468c1fc9',
+ * falconheavy '400f0849034e0d32', ariane64 '58d2f76de9c32909', vegac
+ * '79874cff8f75faef', h2a202 'afd6df56a14317b5', h3 '1f9e4fc962e450ec',
+ * pslvxl '9d76ae10c4411db3', electron '7ed05446755a150b' before. The other
+ * twelve are unchanged.
+ *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -86,22 +94,22 @@ function sixDofMission(c: FleetCase): MissionConfig {
 
 const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '2a0db5905416474f',
-  soyuz21b: 'fce6db859f67d0f4',
+  soyuz21b: '95bf4ddf4ea9814c',
   protonm: '9f3ac746ab622482',
   angaraa5: 'e8f4b7f71d744e3d',
-  falcon9: 'ebc5e557468c1fc9',
-  falconheavy: '400f0849034e0d32',
+  falcon9: '56dbd71e153b1018',
+  falconheavy: 'e0c0545519c37734',
   atlasv551: 'c53fdcaa270117d8',
   vulcan: '4e9b47dd13f78d6c',
-  ariane64: '58d2f76de9c32909',
-  vegac: '79874cff8f75faef',
+  ariane64: '8857f7ffdc27f59e',
+  vegac: '269d299bf90abb60',
   longmarch2d: '2f580ff191d98778',
   longmarch3be: '443fe1785274d677',
-  h2a202: 'afd6df56a14317b5',
+  h2a202: 'd0e2ada37b7cbd81',
   longmarch5: 'e86ff3876fcaa0ad',
-  h3: '1f9e4fc962e450ec',
-  pslvxl: '9d76ae10c4411db3',
-  electron: '7ed05446755a150b',
+  h3: 'd49f11064770b054',
+  pslvxl: '0c1a9014a118978d',
+  electron: 'f95cf4fee780c7f5',
   starship: '546836a7b9fc6814',
   sputnik8k71ps: 'aadc7b02052f0f83',
   vostok8k72k: '6ddbe09c129fe381',

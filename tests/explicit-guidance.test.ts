@@ -118,7 +118,7 @@ describe('PEG and IGM in a vacuum ascent (roadmap G01)', () => {
         expect(el.i * 180 / Math.PI).toBeCloseTo(0.5 * 180 / Math.PI, 1);
         expect(guidance.record!.status).toBe('terminal');
       }
-    });
+    }, 30_000); // PEG takes 2 to 4 s and once 5.05 s on a slow CI runner, past vitest's 5 s
   }
 
   it('hands back when the stages left cannot reach the target, and says so', () => {

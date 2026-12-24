@@ -3,7 +3,7 @@
  * (M-LEARNING-027): editing a question never changes an earlier result.
  *
  * - A test with no revision uses the original grading (revision 1). W-L changed two chart readings
- *   in revision 2. The earlier keys remain in BANK_HISTORY for saved attempts.
+ *   in revision 2, and S20-LV the same two in revision 3. The earlier keys remain in BANK_HISTORY for saved attempts.
  * - A test of a revision this build does not know (taken in a newer build) or cannot read is left as it
  *   is: not resumed, graded or shown, and left out of the result, the advice, an export's summary and
  *   WebMCP; its bytes are kept, in storage and in archives and results files.

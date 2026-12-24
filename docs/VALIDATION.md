@@ -5030,6 +5030,16 @@ VA267 is why Launch searches for an ascent: on the one it finds, all eight grade
 the seven timelines a search applies to, 47 of 66 rows agree on the ascents found and 34 on the
 vehicles' own guidance (`tests/validation/timelines.test.ts`, both lists named row by row).
 
+The Falcon 9 chart of the placement test reads 22.21 kPa and 157.1 s on these data (22.15 and 157
+before), so the question bank goes to revision 3; attempts begun on revisions 1 and 2 keep the
+answers and scores they had, and the tolerances stay at 8 % and 4 %.
+
+In six-DOF, where VA267 does fly on its own guidance, three lists move
+(`tests/heavy/validation-timelines.test.ts`): VA267's last two disagreements, the heights at booster
+and fairing separation, are gone (86.2 km for 87.0, 133.1 km for 127.0); Electron's fairing separates
+at T+184.0 s for 187.0 and agrees; PSLV-XL C52's height at ground-lit strap-on separation agrees and
+its speed there no longer does (1 133 m/s for 1 304), so its count stays at eleven.
+
 ### W-L comparison of the flight models
 
 The [point-mass checks](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548)

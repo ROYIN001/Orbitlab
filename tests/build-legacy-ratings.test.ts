@@ -77,7 +77,7 @@ describe('ratings kept before FX-1 PR1 are computed again when the design is ope
     expect(kept.design.payloadGTO).toBeGreaterThan(0);
     // opened again, it is not searched again
     expect(ratingsNeedRecompute(kept, opened(kept).ratings)).toBe(false);
-  }, 60_000);
+  }, 240_000); // two finished searches of an Electron remix: 43 s here, 74 s on a CI runner, since S20-LV's data (the failing probes coast longer)
 
   it('a record whose ratings carry the mark is not searched again, and nothing is written', async () => {
     const storage = memory();
