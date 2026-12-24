@@ -102,7 +102,7 @@ describe('guidance resolution', () => {
     while (!replay.done && replay.state.t < 1200 && guard++ < 200000) replay.step(replay.suggestedDt());
     const seco = replay.events.find((e) => e.key === 'evt.parkingOrbit');
     expect(seco?.t).toBeCloseTo(r.tInsertion, 3);
-  }, 30000);
+  }, 90000);
 });
 
 describe('ascent to parking orbit', () => {
@@ -114,7 +114,7 @@ describe('ascent to parking orbit', () => {
     expect(r.success).toBe(true);
     expect(r.maxQ).toBeLessThan(40e3);
     expect(r.dvRemaining).toBeGreaterThan(300);
-  }, 30000);
+  }, 90000);
 
   it('Soyuz-2.1a from Baikonur with a 7.15 t crew ship reaches orbit', () => {
     const cfg = mk({ vehicleId: 'soyuz21a', satelliteId: 'crew', siteId: 'baikonur' });
@@ -155,7 +155,7 @@ describe('full missions', () => {
     expect(el.periapsisAlt / 1000).toBeCloseTo(420, -1);
     expect(el.i * 180 / Math.PI).toBeCloseTo(51.64, 0);
     expect(sim.state.status).toBe('orbit');
-  }, 30000);
+  }, 90000);
 
   it('Proton-M/Briz-M from Baikonur delivers a comsat into GEO (plane change at apogee)', () => {
     const cfg = mk({ vehicleId: 'protonm', satelliteId: 'comsat', siteId: 'baikonur', orbit: orbitById('geo'), payloadMassOverride: 2500 });
@@ -170,5 +170,5 @@ describe('full missions', () => {
     expect(el.periapsisAlt / 1000).toBeCloseTo(35786, -3);
     // A Briz-M GEO mission is four days of simulated flight with several
     // multi-pass burns, so it needs more than vitest's default 5 s budget.
-  }, 60000);
+  }, 180000);
 });

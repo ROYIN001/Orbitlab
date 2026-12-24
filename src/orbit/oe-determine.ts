@@ -15,6 +15,7 @@ import { type CowellOptions, propagateCowell, temeToGcrfState } from '../astro/p
 import { utcAfter } from '../astro/propagate/environment';
 import { isoOf, parseIso } from '../astro/tools/calendar';
 import { determine, type GroundSite, type Observation } from '../astro/tools/determine';
+import { dragSensitivity } from '../astro/tools/drag';
 import { observe, type ObservingSite } from '../astro/tools/observe';
 import { transitionMatrices } from '../astro/tools/transition';
 import { EXAMPLE_KINDS, MISFIT_RMS, ORBIT_SIGMA, type Reason } from './oe-determine-data';
@@ -35,6 +36,10 @@ export interface DetermineRequest extends ToolForces {
   /** The object's element set, the instant of the Sky reading (a Julian date, UTC) and the page's Earth-orientation table or null. */
   el: ElementSet; jd: number; table: EopTable | null;
   /** Positions from the element set from `jd` (hours 6, 24 or 72; every 5, 10 or 30 minutes; sigma in m, finite and above 0), or a table. */
+  /** Fit C_D A / m as well, from 2.2 times `ratio`; only with `drag` (S20-3B-followup.md, section 1). */
+  fitDrag?: boolean;
+  /** Give `carry` in the reply; a fitted drag gives it unasked. */
+  carry?: boolean;
   source: { kind: 'set'; hours: number; every: number; sigma: number } | { kind: 'table'; text: string; apparent: boolean };
 }
 
@@ -72,6 +77,12 @@ export type Determination =
       why: string; steps: number; flights: number; size: number; condition: number;
       /** The fitted state, GCRF, m and m/s. */
       r: number[]; v: number[];
+      /**
+       * What OE-7 can start from: the same instant in two parts (UTC), the state's formal covariance (GCRF, 36 numbers
+       * by rows) and, where it was fitted, C_D A / m with its formal sigma (m²/kg) and its covariance with each number
+       * of the state.
+       */
+      carry?: { start: Jd2; covariance: number[]; drag?: { b: number; sigma: number; cross: number[] } };
       /** Formal sigmas, radial, along-track, cross-track: m, then m/s. */
       sigmas: number[];
       /** The fitted position less the element set's at the same instant, in the same axes, m. */
@@ -226,6 +237,7 @@ export function determineOrbit(p: DetermineRequest): Determination {
   } else if (s.kind === 'table') {
     if (typeof s.text !== 'string' || typeof s.apparent !== 'boolean') throw invalid();
   } else throw invalid();
+  if (p.fitDrag && !p.drag) throw invalid();
 
   // 3 and 4. The observations, with their UTC instants.
   let sites: GroundSite[] = [], names: string[] = [], lines: number[] = [];
@@ -266,7 +278,7 @@ export function determineOrbit(p: DetermineRequest): Determination {
 
   // 7. The fit.
   const flight = flightOf(p, p.table, span <= 24 * 3600 ? 1e-11 : 1e-9);
-  const d = determine(epoch, guess, sites, observations, { flight, field: FIELD });
+  const d = determine(epoch, guess, sites, observations, { flight, field: FIELD, ...(p.fitDrag && { drag: { start: 2.2 * p.ratio } }) });
 
   // 8. What is shown.
   const R = [d.state.r.x, d.state.r.y, d.state.r.z], V = [d.state.v.x, d.state.v.y, d.state.v.z];
@@ -294,11 +306,11 @@ export function determineOrbit(p: DetermineRequest): Determination {
   let squares = 0, numbers = 0;
   for (const r of residuals) for (const x of r.values) { squares += x * x; numbers++; }
   const rms = Math.sqrt(squares / numbers);
-  const odd = s.kind === 'table' && fitted && rms > MISFIT_RMS && numbers > 6 && sigmas.slice(0, 3).every((x) => x <= ORBIT_SIGMA)
+  const odd = s.kind === 'table' && fitted && rms > MISFIT_RMS && numbers > (p.fitDrag ? 7 : 6) && sigmas.slice(0, 3).every((x) => x <= ORBIT_SIGMA)
     ? standsOut(d, epoch, sites, observations, flight, residuals.map((r) => r.values)) : -1;
   return {
     status: 'done', epoch: isoOf(epoch, 0), why: d.fit.why, steps: d.fit.steps, flights: d.flights, size: d.fit.size,
-    condition: d.fit.condition, r: R, v: V, sigmas, fromSet, count: observations.length, kinds,
+    condition: d.fit.condition, r: R, v: V, ...((p.carry || d.drag) && { carry: { start: epoch, covariance: P, ...(d.drag && { drag: d.drag }) } }), sigmas, fromSet, count: observations.length, kinds,
     sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms, residuals, span,
     ...(odd >= 0 && { odd }),
   };
@@ -314,15 +326,18 @@ export function determineOrbit(p: DetermineRequest): Determination {
  * - its root is ODD times the next one's;
  * - the search ended near the least squares: the step it did not take holds at most a fifth of the sum of squares;
  * - without it the rest agree: a tenth of the residuals is left, or no misfit.
- * This costs one more call of `transitionMatrices`, and only on a misfit.
+ * This costs one more call of `transitionMatrices`, and only on a misfit. Where the drag is fitted A has its column too.
  */
 function standsOut(d: ReturnType<typeof determine>, epoch: Jd2, sites: GroundSite[], observations: Observation[],
   flight: Omit<CowellOptions, 'times' | 'onState' | 'onProgress'>, values: number[][]): number {
-  const times = [...new Set(observations.map((o) => o.t))].sort((a, b) => a - b), tai = utcToTai(epoch), P = d.covariance;
-  const at = transitionMatrices(d.state.r, d.state.v, epoch, { ...flight, times });
-  if (!at || at.states.length < times.length) return -1;
+  const times = [...new Set(observations.map((o) => o.t))].sort((a, b) => a - b), tai = utcToTai(epoch), P = d.fit.covariance, n = d.fit.x.length;
+  const { body } = flight, flown = { ...flight, times, ...(d.drag && { body: { ...body, cd: d.drag.b * body.mass / body.dragArea } }) };
+  const at = transitionMatrices(d.state.r, d.state.v, epoch, flown);
+  const drag = d.drag && dragSensitivity(d.state.r, d.state.v, epoch, flown, body.cd * body.dragArea / body.mass / 10);
+  if (!at || at.states.length < times.length || drag === null) return -1;
+  const columns = d.fit.x.map((_, i) => i);
   const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i], 0);
-  const through = (a: number[]) => [0, 1, 2, 3, 4, 5].map((i) => dot(a, P.slice(6 * i, 6 * i + 6)));
+  const through = (a: number[]) => columns.map((i) => dot(a, P.slice(n * i, n * i + n)));
   const A = observations.flatMap((o) => {
     const k = times.indexOf(o.t), phi = at.matrices[k];
     const rows = o.kind === 'position' ? [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
@@ -330,11 +345,12 @@ function standsOut(d: ReturnType<typeof determine>, epoch: Jd2, sites: GroundSit
     return o.sigma.map((sigma, q) => {
       const row = [0, 0, 0, 0, 0, 0];
       for (let m = 0; m < 36; m++) row[m % 6] += rows[6 * q + Math.floor(m / 6)] * phi[m] / sigma;
+      if (drag) row.push(drag[k].reduce((sum, x, i) => sum + rows[6 * q + i] * x, 0) / sigma);
       return row;
     });
   });
   const held = A.map(through), e = values.flat();
-  const step = through([0, 1, 2, 3, 4, 5].map((j) => A.reduce((sum, row, i) => sum + row[j] * e[i], 0)));
+  const step = through(columns.map((j) => A.reduce((sum, row, i) => sum + row[j] * e[i], 0)));
   const left = e.map((x, i) => x - dot(A[i], step)), all = dot(left, left);
   let first = 0;
   const lost = values.map(({ length }) => {

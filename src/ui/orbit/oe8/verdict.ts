@@ -4,7 +4,7 @@
  * into 'weak' for one pass or a misfit is the panel's.
  */
 import type { Determination } from '../../../orbit/oe-determine';
-import { MISFIT_RMS, ORBIT_SIGMA } from '../../../orbit/oe-determine-data';
+import { MISFIT_RMS, ORBIT_SIGMA, dragTold } from '../../../orbit/oe-determine-data';
 
 type Done = Extract<Determination, { status: 'done' }>;
 
@@ -38,11 +38,17 @@ export function titleOf(d: Done): VerdictKey | 'mismatch' {
   return (key === 'ok' || key === 'small') && misfit(d) ? 'mismatch' : key;
 }
 
-/** As many measured values as the six numbers of an orbit, and a fit that passes through them: nothing is left to check it by. */
-export const exact = (d: Done): boolean => d.rms <= MISFIT_RMS && d.residuals.reduce((n, r) => n + r.values.length, 0) === 6;
+/** How many numbers the fit looks for: the six of an orbit, and the drag where it was asked. */
+export const unknowns = (d: Done): number => d.carry?.drag ? 7 : 6;
 
-/** The tone the panel shows: the verdict's, with '' made 'weak' when the data are one pass or the residuals a misfit. */
+/** The drag was fitted, and the data do not tell it. */
+export const dragUntold = (d: Done): boolean => verdictOf(d).tone !== 'bad' && !!d.carry?.drag && !dragTold(d.carry.drag);
+
+/** As many measured values as the fit looks for, and a fit that passes through them: nothing is left to check it by. */
+export const exact = (d: Done): boolean => d.rms <= MISFIT_RMS && d.residuals.reduce((n, r) => n + r.values.length, 0) === unknowns(d);
+
+/** The tone the panel shows: the verdict's, with '' made 'weak' when the data are one pass, the residuals a misfit or the drag not told. */
 export function shownTone(d: Done): Tone {
   const tone = verdictOf(d).tone;
-  return tone || (onePass(d) || misfit(d) ? 'weak' : '');
+  return tone || (onePass(d) || misfit(d) || dragUntold(d) ? 'weak' : '');
 }

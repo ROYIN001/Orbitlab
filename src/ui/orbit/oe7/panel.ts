@@ -9,6 +9,8 @@ import { setsOf, text } from './text';
 import { RATIOS, WINDOWS, enough, ratioNear, requestOf } from './request';
 import { uncertaintyTitle } from './title';
 import { COLORS, distance, plot } from './plot';
+import { type Answer, answers, idOf } from '../oe8/answer';
+import type { MessageStart } from '../../../orbit/cdm';
 import styles from './panel.css?inline';
 
 type Host = Pick<typeof import('../dom'), 'button' | 'el'>
@@ -25,6 +27,8 @@ type Reading = {
   estimate: (jd: number) => { radial: number; along: number; cross: number };
   /** The object's element sets: several when a history was read from a file. */
   sets: UncertaintyRequest['el'][];
+  /** What the conjunction message open in Sky says of this object, or null where none is open. */
+  message: MessageStart | null;
 };
 
 export function mount(root: HTMLElement, first: Reading, capture: () => Reading, closed: AbortSignal, host: Host) {
@@ -46,18 +50,28 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     return { label: box, input };
   }
   let reading = first;
+  const message = first.message?.ok ? first.message : null, fitted = answers.get(idOf(first.elements));
+  // to the nearest second: a date in one double is some 40 µs off, and half of the whole seconds would read as the one before
+  const instant = (jd: number) => new Date(Math.round((jd - 2440587.5) * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ');
   controls.append(el('h3', '', w.first));
   const origin = select(w.source, [
-    w.typed, `${w.history} · ${setsOf(first.sets.length, w)} · ${w.soon}`, `${w.message} · ${w.soon}`, `${w.fit} · ${w.soon}`,
+    w.typed, `${w.history} · ${enough(first.sets) ? setsOf(first.sets.length, w) : w.none}`,
+    message ? w.message : `${w.message} · ${first.message?.ok === false && first.message.why !== 'other' ? w[first.message.why === 'rates' ? 'noRates' : 'indefinite'] : w.noMessage}`,
+    fitted ? w.fit : `${w.fit} · ${w.noFit}`,
   ], 0, 'origin');
-  origin.input.options[1].text = enough(first.sets) ? `${w.history} · ${setsOf(first.sets.length, w)}` : `${w.history} · ${w.none}`;
-  [1, 2, 3].forEach(i => { origin.input.options[i].disabled = i > 1 || !enough(first.sets); });
+  [enough(first.sets), !!message, !!fitted].forEach((on, i) => { origin.input.options[i + 1].disabled = !on; });
   controls.append(origin.label);
   const window = select(w.window, WINDOWS.map(d => d === null ? w.every : d + ' ' + w.days), 3, 'window');
   const fromHistory = el('div', 'from-history');
   fromHistory.append(window.label, el('p', 'hint', w.historyNote));
   const fromTyped = el('div', 'from-typed');
   const historical = () => origin.input.selectedIndex === 1;
+  const fromStart = el('div', 'from-start');
+  const startNote = el('p', 'hint');
+  fromStart.append(startNote);
+  /** The start that a message or a fit gives, where that is the chosen source. */
+  const given = (): { fit: Answer } | { message: Extract<MessageStart, { ok: true }> } | undefined => origin.input.selectedIndex === 2 && message ? { message } : origin.input.selectedIndex === 3 && fitted ? { fit: fitted } : undefined;
+  const found = () => { const s = given(); return s && 'fit' in s && drag.checked ? s.fit.drag : undefined; };
   function number(label: string, name: string) {
     const box = el('label', '', label);
     const input = el('input', name);
@@ -73,10 +87,15 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   const grid = el('div', 'grid');
   grid.append(...sigma.map(s => s.label), growth.label);
   fromTyped.append(grid, el('p', 'hint', w.typedNote));
-  controls.append(fromTyped, fromHistory);
-  const show = () => { fromTyped.hidden = historical(); fromHistory.hidden = !historical(); };
-  origin.input.addEventListener('change', show);
-  show();
+  controls.append(fromTyped, fromHistory, fromStart);
+  const show = () => {
+    const s = given(), b = found()?.b;
+    fromTyped.hidden = historical() || !!s;
+    fromHistory.hidden = !historical();
+    fromStart.hidden = !s;
+    if (s) startNote.textContent = 'fit' in s ? w.fitNote.replace('{at}', s.fit.epoch.replace('T', ' ')) + (b ? ' ' + w.fitDragNote.replace('{b}', b.toPrecision(3)) : '')
+      : w.messageNote.replace('{at}', instant(s.message.tca));
+  };
   const old = el('p', 'hint old', w.old);
   fromTyped.append(old);
   const epochOf = (s: Reading['elements']) => s.jdEpoch + s.jdEpochFrac;
@@ -102,6 +121,9 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     return input;
   }
   const sun = toggle('sun'), moon = toggle('moon'), radiation = toggle('light'), drag = toggle('drag');
+  origin.input.addEventListener('change', show);
+  drag.addEventListener('change', show);
+  show();
   const assumptions = el('details');
   // the object's newest set tells its own drag, in the air the job flies through
   const newest = first.sets.reduce((p, q) => (epochOf(q) > epochOf(p) ? q : p), first.elements);
@@ -129,7 +151,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     <input type="range" min="0" step="1" aria-label="${w.scrub}">
     <div class="spread caption"><time></time><span class="cadence"></span></div>
     <p class="long" role="status" hidden>${w.long}</p>
-    <p class="notice">${w.note}</p>
+    <p class="notice limits"></p>
   </section>
   <section>
     <table><thead><tr><th>${w.axis}</th><th>${w.curved}</th><th>${w.linear}</th><th>${w.table}</th></tr></thead>
@@ -170,14 +192,16 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
     clear(n.busy);
     const { elements, name, age, teme } = reading;
     // a history starts at its newest set, which need not be the one picked in Sky
-    const from = historical() ? [reading.source.split(' · ')[0], t('sky.f.epoch') + ' ' + new Date((epochOf(newest) - 2440587.5) * 86400e3).toISOString()]
+    const start = given(), spread = found();
+    const from = start ? ['fit' in start ? w.fit : w.message, instant('fit' in start ? start.fit.start.a + start.fit.start.b : start.message.tca) + ' UTC']
+      : historical() ? [reading.source.split(' · ')[0], t('sky.f.epoch') + ' ' + new Date((epochOf(newest) - 2440587.5) * 86400e3).toISOString()]
       : [reading.source, t('sky.f.age') + ' ' + age];
     source.textContent = [name, '#' + elements.satnum, ...from].join(' · ');
     if (!teme || closed.aborted) return;
     const input = requestOf(reading, {
       span: span.input.selectedIndex, gravity: gravity.input.selectedIndex, ratio: ratio.input.selectedIndex, window: window.input.selectedIndex,
       sun: sun.checked, moon: moon.checked, radiation: radiation.checked, drag: drag.checked,
-      history: historical(), typed: [...sigma, growth].map(x => x.input.valueAsNumber),
+      history: historical(), start, typed: [...sigma, growth].map(x => x.input.valueAsNumber),
     });
     if (!input) return clear(w.bad);
     active = new AbortController();
@@ -195,7 +219,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       const { history: used, down } = carried;
       if (down !== undefined) {
         const within = HOURS.filter(h => h * 3600 < down).pop();
-        return clear(w.down.replace('{ratio}', ratio.input.value).replace('{h}', (down / 3600).toFixed(down < 36000 ? 1 : 0))
+        return clear((spread ? w.downFit.replace('{b}', spread.b.toPrecision(3)) : w.down.replace('{ratio}', ratio.input.value)).replace('{h}', (down / 3600).toFixed(down < 36000 ? 1 : 0))
           + (within ? ' ' + w.shorter.replace('{h}', String(within)) : ''));
       }
       if (used && !carried.rows.length) return clear(w.few.replace('{n}', setsOf(used.used, w)));
@@ -218,9 +242,11 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       point.max = String(rows.length - 1);
       point.value = point.max;
       output.querySelector('.info')!.textContent = name + ' · ' + n.start + ' ' + rows[0].utc.replace('T', ' ') + ' UTC';
+      output.querySelector('.limits')!.textContent = spread ? w.noteDrag : w.note;
       output.querySelector('.cadence')!.textContent = n.every + ' ' + interval + ' s · ' + rows.length + ' ' + n.samples;
-      output.querySelector('.provenance')!.textContent = w.from + ' ' + (used ? w.history : w.typed) + ' · ' + shared[quality] + ' · DOP853 · ' + w.runs
-        + (input.radiation || input.drag ? ' · ' + n.assume + ' A/m = ' + ratio.input.value + ' m²/kg' : '');
+      output.querySelector('.provenance')!.textContent = w.from + ' ' + (start ? ('fit' in start ? w.fit : w.message) : used ? w.history : w.typed) + ' · ' + shared[quality] + ' · DOP853 · ' + w.runs
+        + (spread ? ' · C_D·A/m = ' + spread.b.toPrecision(3) + ' m²/kg' : '')
+        + (input.radiation || (input.drag && !spread) ? ' · ' + n.assume + ' A/m = ' + ratio.input.value + ' m²/kg' : '');
       output.hidden = false;
       observer.observe(chart);
       if (scroll && matchMedia('(max-width:780px)').matches) output.scrollIntoView({ block: 'start' });

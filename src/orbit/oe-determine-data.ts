@@ -24,3 +24,6 @@ export const EXAMPLE_KINDS = ['azel', 'range', 'rate'] as const;
 export const ORBIT_SIGMA = 1e5;
 /** A root mean square of the residuals over their sigmas above this is a misfit: the data and the model do not agree to the 1σ given. */
 export const MISFIT_RMS = 2;
+/** A fitted drag is told by the data when it is above this many of its own formal sigmas. */
+export const DRAG_SIGMAS = 2;
+export const dragTold = (drag: { b: number; sigma: number }): boolean => drag.b > DRAG_SIGMAS * drag.sigma;

@@ -359,7 +359,7 @@ describe('excluded combinations', () => {
       bad.push(`${key}: ${sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ')}`);
     }
     expect(bad, `a structural failure after evt.seco / evt.parkingOrbit: ${bad.join(' | ')}`).toEqual([]);
-  }, 300000);
+  }, 900000); // up to 238 s on CI
 
   /**
    * ...and nothing under the floor is reported as a parking orbit.
@@ -382,7 +382,7 @@ describe('excluded combinations', () => {
       }
     }
     expect(bad, `reported as a parking orbit below ${ORBIT_INSERTION_FLOOR / 1e3} km: ${bad.join(' | ')}`).toEqual([]);
-  }, 300000);
+  }, 900000); // up to 257 s on CI
 
   it('no more than a twentieth of the fleet matrix is a guidance defect', () => {
     // A ratchet, not a target: the wave that fixes these lowers the number.

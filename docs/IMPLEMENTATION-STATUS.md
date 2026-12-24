@@ -1,6 +1,6 @@
 # Where Orbitlab stands
 
-Updated 2026-11-25. This file states the app's current position only; how it was reached is in
+Updated 2026-11-25, and on 2026-12-24 for the engineer's tools in Orbit only. This file states the app's current position only; how it was reached is in
 the dated records under [history/](history/), and where those disagree with this file, this file
 is right. Where the work stands against plan v2.0 (its waves, gates and packages) is in
 [PROGRESS.md](development/PROGRESS.md) and the hand-overs
@@ -479,6 +479,22 @@ Phase 2, real satellites and the military track, continues on the same branch:
 | M01 SSA and conjunctions | done: **Close approaches** in Real satellites screens every loaded object against the satellite picked (apogee–perigee filter, sampled range refined to 0.1 ms), with the miss in radial, along-track and cross-track axes and a two-dimensional probability of collision from R04's estimated uncertainty and a size the user gives. The probability reproduces the three published values for the Iridium 33–Cosmos 2251 conjunction data of 9 February 2009 within a tenth of a decade ([VALIDATION.md](VALIDATION.md) §7) |
 | M02 overflight timing | done: **Overflights of** a place in Real satellites lists every pass of the group's satellites (a new group, the Earth-imaging satellites of CelesTrak's Earth Resources set) whose highest point is above a chosen elevation: time, height and direction, off-nadir angle, daylight, heading; at Engineer the distance from the track, the local solar time and the timing uncertainty. The passes are R03's; the daytime overflights of Landsat 8 and 9, Sentinel-2A/B/C and THEOS-2 over Bangkok fall at their published local times ([VALIDATION.md](VALIDATION.md) §7) |
 | M03 re-entry prediction | done: **When it will come down**, for a satellite with a perigee under 700 km: its element set's mean orbit carried down by the mean-element propagator with the Sun as measured (R05), with the mass and cross-section the user gives, and the agencies' ±20 % window of the time left. The case study, the four Long March 5B core stages predicted from their first element sets, all came down inside their windows (errors −1.4 to +18.9 %) ([VALIDATION.md](VALIDATION.md) §7) |
+
+The engineer's tools in Orbit (plan S20, Phase 3) are done and published, each reached from the
+playground, Real satellites or the maneuver planner at the Engineer level. What they rest on and what is missing is
+in [the gate report](development/reports/S20-gate-phase-3.md):
+
+| Item | |
+|---|---|
+| OE-1 numerical orbit | done: chosen forces up to a 20 × 20 field, the Sun, the Moon, radiation and drag, for up to 7 days, beside Kepler and SGP4 |
+| OE-2 frames and time | done: GCRF, EME2000, TEME, ITRF and the geodetic point, with UTC, UT1, TAI and TT |
+| OE-3 orbit files | done: OEM and OPM in KVN, read and written, and CSV with inputs and sources. No XML; files are not kept in a profile |
+| OE-4 finite burns | done: burns of finite length, a target in another plane, and the rendezvous corrected for J2 |
+| OE-5 Lambert transfers | done: several turns, both ways round, out of plane, with perturbations and finite burns |
+| OE-6 relative motion | done: Clohessy–Wiltshire and Yamanaka–Ankersen beside the two-body path |
+| OE-7 position uncertainty | done: from typed figures, the object's own element sets, OE-8's result or a conjunction message |
+| OE-8 orbit from observations | done for positions, angles, range and range rate, with the drag fitted on request. The radiation coefficient is given, not fitted |
+| OE-9 repeat and Sun-synchronous orbits; lifetime from history | done: one model in Orbit, Build and Launch; and a window for the day an object comes down, from its own element sets |
 
 Phase 2.5, the physics made finer and the gaps of Phase 2 closed, on the same branch:
 
