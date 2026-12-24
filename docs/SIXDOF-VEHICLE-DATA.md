@@ -506,7 +506,7 @@ Three vehicles for the historical lessons (5.3–5.5), each flown on the mission
   turbine-exhaust nozzles taking 2 % of the thrust (E), and a kerolox load at a mixture ratio of
   2.5 (E). Both fly Soyuz-2.1a's 65 % trim allowance (`R7_TRIM_SHARE_VEHICLES` in
   `rigid/runtime.ts`), since they have the same core and strap-ons. As a rigid body, Sputnik
-  flies a 5° kick: with the 4° of Soyuz-2.1a it stopped at 211 × 771 km.
+  flies the point mass's kick, 8° over 12 s, since 2026-12-24 (5° before).
 - **Saturn V (SA-506, 1969)**: `sic` (5 F-1), `sii` (5 J-2) and `sivb` (1 J-2, restartable).
   The outer four engines of each cluster gimbal (±6° F-1, ±7° J-2) and the centre engine is
   fixed. The S-IVB's single J-2 gimbals ±7°, and its auxiliary propulsion system is a
