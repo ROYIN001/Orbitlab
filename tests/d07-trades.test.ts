@@ -275,7 +275,7 @@ describe('a row (D07)', () => {
     const easy = look({ ...THEOS2_REQ, dataPerDay: 1e9, gsd: 1 }, { ...tilted, lifetime: [search(7, 395e3, 405e3), search(32, 695e3, 705e3)] });
     expect(easy.meets).toBe(true);
     check(easy);
-  });
+  }, 30_000); // 1.9 to 4.8 s on CI
 
   it('keeps the template\'s transmitter when the mission asks for no data (added in review)', () => {
     const req = { ...THEOS2_REQ, dataPerDay: 0 };

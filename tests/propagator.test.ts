@@ -123,7 +123,7 @@ describe('propagation (P07)', () => {
     expect(hi).toBeGreaterThan(30);
     expect(hi).toBeLessThan(365);
     expect(lo).toBeLessThan(4 * 365);
-  });
+  }, 30_000); // 1.7 to 4.5 s on CI
 
   it('tilts a geostationary orbit by the Sun and the Moon at about 0.9° a year', () => {
     const { r, v } = circular(35786e3, 0);

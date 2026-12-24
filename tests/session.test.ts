@@ -138,7 +138,7 @@ describe('physics worker session', () => {
     }
     expect(inline.recorder.stats().decimations).toBeGreaterThan(0);
     expect(snapshot(remote)).toEqual(snapshot(inline));
-  });
+  }, 30_000); // 1.3 to 3.5 s on CI
 
   it('replays a six-DOF flight with the same rotation history, commands included', () => {
     const inline = new InlineSession(rigidMission('leo'));
