@@ -126,6 +126,8 @@ export default async function history(t) {
       await area.fill(FALLS.replace(/^/gm, '  ').trimEnd().slice(0, -20));
       check(await find('.dropped').isVisible() && /1/.test(await text('.dropped')), 'an unreadable set was passed over');
       await area.fill(FALLS);
+      // While typing already: cleared on leaving the field, the layout moved Run from under the press that left it.
+      check(await result.isHidden() && await status.textContent() === words.changed, 'typing left the old result');
 
       // A changed input clears the result and says so.
       await find('select.horizon').selectOption({ index: 1 });
@@ -154,6 +156,7 @@ export default async function history(t) {
       // Stop ends a run in flight, and so does closing the dialog.
       const before = jobs.length;
       await object.selectOption('7752');
+      check(await result.isHidden() && await status.textContent() === words.changed, 'another object left the old result');
       await go.click();
       check(await started(before + 1), 'no job for the second object');
       check(await go.evaluate(b => b.classList.contains('stop')) && await find('fieldset').first().evaluate(f => f.disabled), 'a run in flight did not offer Stop');
@@ -167,6 +170,13 @@ export default async function history(t) {
       await modal.waitFor({ state: 'detached' });
       check(await open.evaluate(b => b === document.activeElement), 'focus lost on close');
       check(await ended(), 'closing the dialog left a worker running');
+
+      // What was pasted is there again when the tool is opened again (the live test of 2026-12-23: closing it lost the paste).
+      await open.click();
+      await area.waitFor();
+      check(await area.inputValue() === FALLS + REFUSED && await object.locator('option').count() === 2, 'closing the dialog lost the paste');
+      await page.keyboard.press('Escape');
+      await modal.waitFor({ state: 'detached' });
 
       // A file with a history: the tool takes it and runs by itself.
       if (lang === 'th') {

@@ -46,7 +46,10 @@ export const text = {
     from: "ค่าตอนเริ่มมาจาก",
     runs: "คำนวณเส้นทางซ้ำ 25 ครั้งเพื่อหาเมทริกซ์ส่งผ่านสถานะ",
     scrub: "เวลาที่ผ่านไป (วินาที)",
-    bad: "ใส่ตัวเลขที่มากกว่าศูนย์ให้ครบทุกช่อง"
+    bad: "ใส่ตัวเลขที่มากกว่าศูนย์ให้ครบทุกช่อง",
+    down: "ด้วยแรงต้านที่ตั้งไว้ (A/m = {ratio} m²/kg) วัตถุนี้จะตกกลับสู่โลกราว {h} ชั่วโมงหลังเวลาเริ่ม ก่อนจบช่วงที่เลือก",
+    shorter: "เลือกช่วงไม่เกิน {h} h",
+    ownDrag: "ค่าเริ่มต้นคือตัวเลือกที่ใกล้กับแรงต้านที่ชุดค่าวงโคจรของวัตถุนี้บอกไว้ที่สุด"
   },
   en: {
     lead: "See how the position uncertainty of this object grows with time, starting from the values given and flying under the forces chosen.",
@@ -94,7 +97,10 @@ export const text = {
     from: "Starting values:",
     runs: "25 flights of the arc for the state transition matrix",
     scrub: "Elapsed time in seconds",
-    bad: "Enter a number above zero in every field."
+    bad: "Enter a number above zero in every field.",
+    down: "With the drag set (A/m = {ratio} m²/kg) this object comes down about {h} hours after the start, before the span ends.",
+    shorter: "Choose a span of at most {h} h.",
+    ownDrag: "The default is the choice nearest to the drag this object's element set shows."
   },
   ru: {
     lead: "Посмотрите, как растёт со временем неопределённость положения этого объекта при заданных начальных значениях и выбранных силах.",
@@ -142,7 +148,10 @@ export const text = {
     from: "Начальные значения:",
     runs: "25 прогонов дуги для матрицы перехода состояния",
     scrub: "Прошло секунд",
-    bad: "Введите число больше нуля в каждое поле."
+    bad: "Введите число больше нуля в каждое поле.",
+    down: "При заданном сопротивлении (A/m = {ratio} m²/kg) объект сойдёт с орбиты примерно через {h} ч после начала, раньше конца интервала.",
+    shorter: "Выберите интервал не больше {h} h.",
+    ownDrag: "По умолчанию выбрано значение, ближайшее к сопротивлению, которое показывает набор элементов этого объекта."
   }
 } as const;
 

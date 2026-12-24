@@ -10,8 +10,11 @@ import { runOrbitTool } from '../src/orbit/oe-tools-job';
 import { carryUncertainty, type Carried, type UncertaintyRequest } from '../src/orbit/oe-uncertainty';
 import { HOURS, intervalOf } from '../src/orbit/oe-uncertainty-data';
 import { parseTle, type ElementSet } from '../src/orbit/tle';
-import { LONG, decades, distance, inwardOf, longFrom } from '../src/ui/orbit/oe7/plot';
-import { enough, requestOf, type Choices } from '../src/ui/orbit/oe7/request';
+import { elementsFromRecord } from '../src/orbit/omm';
+import { ballisticFromDecayRate } from '../src/orbit/ballistic';
+import { ECSS_LEVELS } from '../src/astro/base/activity';
+import { LONG, decades, distance, inwardOf, longAt, longFrom } from '../src/ui/orbit/oe7/plot';
+import { RATIOS, enough, ratioNear, requestOf, type Choices } from '../src/ui/orbit/oe7/request';
 import { setsOf, text } from '../src/ui/orbit/oe7/text';
 import { uncertaintyTitle } from '../src/ui/orbit/oe7/title';
 
@@ -29,6 +32,18 @@ const typed: UncertaintyRequest = {
 /** Row W2's first request, and row W3's: the newest set with `earlier` of the sets before it (all of them by default). */
 const history = (earlier = STATION.length - 1): UncertaintyRequest => ({
   ...settings, jd: NaN, degree: 2, first: { sets: [...STATION.slice(STATION.length - 1 - earlier, -1), NEWEST], windowDays: null },
+});
+
+/** The low object of the live test of 2026-12-23: 224 x 242 km, CelesTrak's set of that day. */
+const MODULE = elementsFromRecord({
+  OBJECT_NAME: 'SZ-21 MODULE', OBJECT_ID: '2025-246C', EPOCH: '2026-12-23T05:37:35.084640', MEAN_MOTION: 16.15790715, ECCENTRICITY: 0.0013486,
+  INCLINATION: 41.4599, RA_OF_ASC_NODE: 188.1669, ARG_OF_PERICENTER: 310.6434, MEAN_ANOMALY: 49.3251, EPHEMERIS_TYPE: 0,
+  CLASSIFICATION_TYPE: 'U', NORAD_CAT_ID: 66515, ELEMENT_SET_NO: 999, REV_AT_EPOCH: 6381, BSTAR: 0.00024256, MEAN_MOTION_DOT: 0.00362259,
+  MEAN_MOTION_DDOT: 7.7689e-05,
+});
+/** That object with the most drag the tool offers: down in under a day. */
+const falling = (hours: number, ratio = .05): UncertaintyRequest => ({
+  ...typed, el: MODULE, jd: MODULE.jdEpoch + MODULE.jdEpochFrac + .7, hours, degree: 2, drag: true, ratio,
 });
 
 class WorkerStub extends EventTarget {
@@ -111,10 +126,71 @@ describe('OE-7 panel', () => {
     expect([STATION.slice(0, 3), STATION.slice(0, 4)].map(enough)).toEqual([false, true]);
   });
 
+  // live test of 2026-12-23: the warning went away again at later samples, while the red region ran on to the end
+  it('keeps the warning of a long cloud on every sample from the first long one on, as the red region', () => {
+    const rows = [.05, .12, .08, .2].map((size, i) => ({ t: 300 * i, utc: '', linear: [1, 1, 1], rates: [0, 0, 0], curved: [1, 1, 1], inward: 0, size }));
+    expect(rows.map((_, i) => longAt(rows, i))).toEqual([false, true, true, true]);
+    expect(rows.map((_, i) => longAt([rows[0], rows[2]], i))).toEqual([false, false, false, false]);
+  });
+
+  // live test of 2026-12-23: the drag set at first was about four times what the element set itself shows
+  it('starts from the area per unit mass nearest to the drag the element set shows, and from 0.010 where it shows none', () => {
+    // by ratio, with the C_D of 2.2 the job flies with
+    expect([.0044, .011, .022, .044, .11, 1].map(b => RATIOS[ratioNear(b)])).toEqual(['0.005', '0.005', '0.010', '0.020', '0.050', '0.050']);
+    expect(RATIOS[ratioNear(null)]).toBe('0.010');
+    expect(RATIOS[ratioNear(ballisticFromDecayRate(MODULE, ECSS_LEVELS.moderate))]).toBe('0.005');
+  });
+
   it('shares the spans and their intervals between the page and the worker', () => {
     expect([...HOURS]).toEqual([6, 24, 72, 168]);
     expect(HOURS.map(intervalOf)).toEqual([300, 600, 1800, 3600]);
     expect(HOURS.map(h => 1 + h * 3600 / intervalOf(h))).toEqual([73, 145, 145, 169]);
+  });
+});
+
+// live test of 2026-12-23: a week of this object failed after 15 s with "try a shorter duration", a day of it with more
+// drag was still running after 170 s, and neither said that it comes down
+describe('OE-7 on an object that comes down within the span', () => {
+  const day = carryUncertainty(falling(24), () => { throw new Error('the 25 flights were begun'); });
+
+  it('says when, without the 25 flights, and gives no rows', () => {
+    expect(day).toMatchObject({ rows: [], interval: 600, quality: 'none', period: 0, history: null });
+    expect(day.down! / 3600).toBeGreaterThan(12);
+    expect(day.down! / 3600).toBeLessThan(20);
+    // a longer span does not change when it falls; less air resistance puts it off
+    expect(carryUncertainty(falling(168), () => {}).down).toBeCloseTo(day.down!, -2);
+    const slower = carryUncertainty(falling(168, .02), () => {}).down!;
+    expect(slower).toBeGreaterThan(day.down! * 2);
+  });
+
+  it('carries the cloud as before over a span that ends in orbit, and where no drag is flown', () => {
+    const short = carryUncertainty(falling(6), () => {});
+    expect(short.down).toBeUndefined();
+    expect(short.rows).toHaveLength(73);
+    expect(carryUncertainty({ ...falling(24), drag: false }, () => {}).rows).toHaveLength(145);
+  });
+
+  it('is one of the replies the page takes, with its time inside the span and nothing else', async () => {
+    const ask = (reply: Partial<Carried>, hours = 24) => {
+      vi.stubGlobal('Worker', WorkerStub);
+      const promise = runOrbitTool(falling(hours), new AbortController().signal, () => {});
+      WorkerStub.active.onmessage({ data: reply });
+      return promise;
+    };
+    await expect(ask(day)).resolves.toBe(day);
+    for (const wrong of [{ down: NaN }, { down: -1 }, { down: 24 * 3600 + 1 }, { down: null as unknown as number }, { period: 1 }, { quality: 'data' as const },
+      { interval: 300 }, { rows: [{ t: 0, utc: '2026-12-23T00:00:00.000', linear: [1, 1, 1], rates: [1, 1, 1], curved: [1, 1, 1], inward: 0, size: 0 }] }]) {
+      await expect(ask({ ...day, ...wrong }), JSON.stringify(wrong)).rejects.toThrow('Orbit worker failed');
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it('says it in the three languages, with the drag, the hours and the span that can be had', () => {
+    for (const w of Object.values(text)) {
+      expect(w.down).toContain('{ratio}');
+      expect(w.down).toContain('{h}');
+      expect(w.shorter).toContain('{h}');
+    }
   });
 });
 

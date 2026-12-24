@@ -12,6 +12,16 @@ export const DEGREES = [0, 2, 4, 20] as const;
 /** The areas per unit mass offered, m²/kg, as the form writes them. */
 export const RATIOS = ['0.005', '0.010', '0.020', '0.050'] as const;
 
+/**
+ * The index into RATIOS nearest, by ratio, to an object's own C_D·A/m, given the C_D of 2.2 the job flies with; the
+ * second, a middling satellite's, where the element set tells of no drag.
+ */
+export function ratioNear(b: number | null): number {
+  if (b === null) return 1;
+  const off = RATIOS.map(r => Math.abs(Math.log(Number(r) * 2.2 / b)));
+  return off.indexOf(Math.min(...off));
+}
+
 /** A history needs the newest set and three earlier ones at least: two sets have one difference and no scatter. */
 export const enough = (sets: readonly unknown[]): boolean => sets.length >= 4;
 

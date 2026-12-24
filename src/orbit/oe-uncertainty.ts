@@ -14,7 +14,7 @@ import { ECSS_LEVELS } from '../astro/base/activity';
 import { EGM2008_20 } from '../astro/base/egm2008-20';
 import type { State } from '../astro/base/frames';
 import { type EopTable, type Jd2, eopAt, jd2, utcToTai } from '../astro/base/time';
-import { temeToGcrfState } from '../astro/propagate/core';
+import { type CowellOptions, propagateCowell, temeToGcrfState } from '../astro/propagate/core';
 import { utcAfter } from '../astro/propagate/environment';
 import { isoOf } from '../astro/tools/calendar';
 import { carryCovariance, curveOf } from '../astro/tools/covariance';
@@ -79,6 +79,8 @@ const typed = (x: number): boolean => Number.isFinite(x) && x > 0;
 
 export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: number) => void): {
   rows: CarriedRow[]; interval: number; quality: 'data' | 'held' | 'none'; period: number; history: HistoryUsed | null;
+  /** Only where the object comes down before the span ends: when, seconds from the start. There are no rows then. */
+  down?: number;
 } {
   // 1. What is refused. A request is typed figures when `first` has `sigmas`, and a history otherwise.
   const given = p.first;
@@ -129,7 +131,7 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
   };
   const start = temeToGcrfState(state, epoch, orientation);
   const times = Array.from({ length: 1 + p.hours * 3600 / interval }, (_, i) => interval * i);
-  const run = transitionMatrices(start.r, start.v, epoch, {
+  const flight: CowellOptions = {
     times,
     forces: {
       field: { degree: p.degree, order: p.degree === 20 ? 20 : 0 },
@@ -138,7 +140,14 @@ export function carryUncertainty(p: UncertaintyRequest, progress: (fraction: num
     },
     body: { mass: 1, dragArea: p.ratio, srpArea: p.ratio, cd: 2.2, cr: 1.3 },
     tolerance: p.hours <= 24 ? 1e-11 : 1e-9, recordShadow: false, eop: orientation,
-  }, { onProgress: (fraction) => { progress(fraction); } });
+  };
+  // An arc that drag brings down within the span has no cloud at its end, and the 25 flights through the thick air
+  // take minutes: the arc is flown once first, to the re-entry line.
+  if (p.drag) {
+    const { lifetime } = propagateCowell(start.r, start.v, epoch, { ...flight, times: [p.hours * 3600], stop: 'reentry' });
+    if (lifetime !== null) return { rows: [], interval, quality: 'none', period: 0, history, down: lifetime };
+  }
+  const run = transitionMatrices(start.r, start.v, epoch, flight, { onProgress: (fraction) => { progress(fraction); } });
   if (!run || run.states.length !== times.length) throw Error('Incomplete propagation');
 
   // 5. The rows: the first covariance carried to each instant, and what the straight axes leave out there.

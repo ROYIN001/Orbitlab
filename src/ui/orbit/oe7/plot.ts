@@ -17,6 +17,8 @@ type Words = { young: string };
 
 /** The first row whose cloud is longer than LONG, or −1. The red region starts there, at the first row too. */
 export const longFrom = (rows: Carried['rows']): number => rows.findIndex(r => r.size > LONG);
+/** Whether a sample lies in the red region: from the first long cloud on, though a later one may be shorter. */
+export const longAt = (rows: Carried['rows'], i: number): boolean => longFrom(rows) >= 0 && i >= longFrom(rows);
 /** `inward` is shown from one revolution on; before that the words say it is too early. */
 export const inwardOf = (row: Carried['rows'][number], period: number, young: string): string =>
   row.t >= period ? distance(Math.abs(row.inward)) : young;
@@ -77,7 +79,7 @@ export function plot(root: HTMLElement, { rows, period }: Carried, estimate: (se
     });
     root.querySelector('.inward')!.textContent = inwardOf(r, period, w.young);
     root.querySelector('.size')!.textContent = (r.size * 100).toPrecision(2) + ' %';
-    root.querySelector<HTMLElement>('.long')!.hidden = !(r.size > LONG);
+    root.querySelector<HTMLElement>('.long')!.hidden = !longAt(rows, i);
   }
   chart.onpointerdown = e => {
     point.valueAsNumber = Math.round((e.clientX - chart.getBoundingClientRect().left - left) / (right - left) * (rows.length - 1));

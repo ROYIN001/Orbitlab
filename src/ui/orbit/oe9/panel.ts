@@ -15,6 +15,8 @@ type Reading = {
   elements: ElementSet; sets: ElementSet[]; jd: number; name: string; source: string;
   suns: () => Promise<{ sun: SunSides; note: string }>;
 };
+/** What was pasted for each object, while the page is open: closing the window does not lose it. */
+const kept = new Map<string | number, string>();
 const YEARS = [1, 5, 10, 25] as const;
 const jdOf = (ms: number) => ms / 86400e3 + 2440587.5;
 
@@ -90,7 +92,11 @@ export function mount(root: HTMLElement, reading: Reading, _capture: () => Readi
     if (groups.has(Number(before))) object.input.value = before;
     object.label.hidden = several.hidden = groups.size < 2;
   }
-  area.addEventListener('input', read);
+  // an object without a catalogue number yet goes by its designator or its name
+  const { satnum, intldesg, name: called } = reading.elements, id = satnum || intldesg || called || '';
+  area.addEventListener('input', () => { kept.set(id, area.value); read(); });
+  area.value = kept.get(id) ?? '';
+  if (area.value) read();
 
   const go = el('button', 'go', w.run);
   go.type = 'submit';
@@ -124,6 +130,7 @@ export function mount(root: HTMLElement, reading: Reading, _capture: () => Readi
     if (!shown || box.clientWidth === drawn) return;
     drawn = box.clientWidth;
     draw(box, shown.d, shown.days, today, w, { day: jd => day(jd, { month: 'short', day: 'numeric' }), month: monthOf, year: jd => day(jd, { year: 'numeric' }).replace(/\D+/g, '') });
+    box.firstElementChild!.setAttribute('aria-label', w.chart);
   };
   const observer = new ResizeObserver(redraw);
   closed.addEventListener('abort', () => { observer.disconnect(); active?.abort(); }, { once: true });
@@ -137,7 +144,8 @@ export function mount(root: HTMLElement, reading: Reading, _capture: () => Readi
     controls.disabled = false;
     go.textContent = w.run;
     go.classList.remove('stop');
-    status.textContent = message;
+    // the same words again would be read out again at every key pressed
+    if (status.textContent !== message) status.textContent = message;
   }
 
   function render(d: HistoryLife, days: number, sets: ElementSet[], sunNote: string) {
@@ -202,7 +210,8 @@ export function mount(root: HTMLElement, reading: Reading, _capture: () => Readi
     e.preventDefault();
     if (active) clear(n.stopped); else void run(true);
   };
-  controls.onchange = () => { show(); if (!active) clear(shown || status.textContent ? n.changed : ''); };
+  // While typing, not at 'change': that comes as Run is pressed, and the old result going then moves the button from under the press.
+  controls.oninput = () => { show(); if (!active) clear(shown || status.textContent ? n.changed : ''); };
   const layout = el('div', 'layout');
   layout.append(form, output);
   root.replaceChildren(el('style', '', styles), el('h2', '', historyLifeTitle[lang]), el('p', 'lead', w.lead), source, layout);
