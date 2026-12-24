@@ -113,7 +113,7 @@ describe('each lesson, flown as solved and flown wrong', () => {
     expect(g.verdict).toBe('fail');
     expect(g.criteria.find((c) => c.id === 'node')!.state).toBe('fail');
     expect(g.criteria.find((c) => c.id === 'inclination')!.state).toBe('pass');
-  });
+  }, 30_000); // 1.7 to 3.7 s on CI
 
   it('1.3 a Hohmann transfer: the apogee burn from vis-viva passes; a burn from the wrong ellipse fails', () => {
     const l = lesson('orbit-hohmann');
@@ -142,7 +142,7 @@ describe('each lesson, flown as solved and flown wrong', () => {
     const timid = gradeLesson(l, fly(l, (s) => { s.payloadMass = 17000; }));
     expect(timid.verdict).toBe('fail');
     expect(timid.criteria.find((c) => c.id === 'payload')!.state).toBe('fail');
-  });
+  }, 30_000); // 1.4 to 4.4 s on CI
 
   it('1.4 grades the same long after the insertion, when the payload has separated and the Δv shown is its own', () => {
     const l = lesson('orbit-payload');
@@ -173,7 +173,7 @@ describe('each lesson, flown as solved and flown wrong', () => {
     expect(verdict(l, solved).verdict, verdict(l, solved).detail).toBe('pass');
     expect(gradeLesson(l, fly(l)).verdict).toBe('fail');
     expect(gradeLesson(l, fly(l, (s) => { s.payloadMass = 17000; })).verdict).toBe('fail');
-  });
+  }, 30_000); // 1.3 to 3.6 s on CI
 
   it('3.2 a stuck gyro: without the FDIR the vehicle breaks up, and the lesson fails', { timeout: 120_000 }, () => {
     const l = lesson('fail-gyro-fdir');

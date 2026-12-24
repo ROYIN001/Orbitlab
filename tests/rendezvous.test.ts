@@ -92,7 +92,7 @@ describe('the plan', () => {
     const total = plan.burns.reduce((sum, b) => sum + norm(b.dv), 0);
     expect(total).toBeGreaterThan(95);
     expect(total).toBeLessThan(135);
-  }, 30_000); // 0.1 to 3.6 s on CI
+  }, 30_000); // up to 3.9 s on CI
 
   it('brakes to the approach speed, straight at the station', () => {
     const plan = planRendezvous(EARTH, 'twoOrbit', 530, separation(), STATION_RADIUS);

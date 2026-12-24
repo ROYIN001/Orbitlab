@@ -108,7 +108,7 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
         expect(`${v.level} ${v.cause}`, where).toBe(PINNED[tpl.id][rocket as keyof typeof ROCKETS]);
         expect(v.text.length, where).toBeGreaterThan(0);
       }
-    });
+    }, 30_000); // up to 3.1 s on CI
   }
 
   it('says NAPA-2 on the default Soyuz-2.1a is not flyable as set: no restartable upper stage, so the 200 × 540 km insertion is final', () => {
