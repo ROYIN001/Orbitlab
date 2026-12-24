@@ -1,5 +1,5 @@
 /**
- * The target plane PEG and IGM steer to turns no faster than 0.02 deg/s.
+ * The target plane PEG and IGM steer to turns no faster than 0.025 deg/s.
  *
  * `Simulation` hands the law, at every update, the plane of the ascent inclination through the vehicle's present
  * position. Through a position there are two such planes. They meet where the latitude reaches the inclination, and
@@ -21,7 +21,7 @@ import { elementsFromState, julianDate } from '../src/physics/orbital';
 import { planeNormalThrough } from '../src/physics/guidance';
 import { add, cross, dot, norm, normalize, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 import { ExplicitGuidance, PLANE_TURN_RATE, insertionTarget, turnedToward, type BurnSegment, type ExplicitLaw } from '../src/physics/explicit-guidance';
-import { LAUNCH_TIME, allCases, caseKey, fleetCases, type FleetCase } from './fleet-harness';
+import { LAUNCH_TIME, allCases, caseKey, fleetCases, flyCase, type FleetCase } from './fleet-harness';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { launchWindows } from '../src/physics/mission';
 import { orbitById } from '../src/data/orbits';
@@ -131,7 +131,7 @@ const call = (g: ExplicitGuidance, s: Sample, iy: Vec3, profile: () => BurnSegme
 
 describe('the turning of the plane', () => {
   it('T1: turns by the angle allowed, in the plane of the two, and arrives to the bit', () => {
-    expect(PLANE_TURN_RATE).toBe(0.02 * DEG);
+    expect(PLANE_TURN_RATE).toBe(0.025 * Math.PI / 180);
     const rand = seeded(424242), unit = () => normalize(v3(rand() - 0.5, rand() - 0.5, rand() - 0.5));
     for (let n = 0; n < 200; n++) {
       const from = unit(), axis = normalize(cross(from, unit())), angle = 10 ** (-6 + 6 * rand()), to = rotate(from, axis, angle);
@@ -152,22 +152,27 @@ describe('explicit guidance follows its target plane at the rate allowed', () =>
     /** The normal given jumps by 4 degrees at 20 s, as it does between the two planes. */
     const jumped = (s: Sample) => (s.t < 20 ? s.iy0 : rotate(s.iy0, normalize(s.r), 4 * DEG));
 
-    it(`L1 ${name}: a plane that jumps is followed at 0.02 deg/s, and the readout is the followed one's`, () => {
-      let last: { iy: Vec3; t: number } | undefined, turned = 0;
+    it(`L1 ${name}: a plane that jumps is followed at 0.025 deg/s whatever the steps, and the readout is the followed one's`, () => {
+      // updates 0.02 to 0.24 s apart, as a flight's are; between them the last direction is held
+      const gaps = [0.02, 0.24, 0.1, 0.06];
+      let last: { iy: Vec3; t: number } | undefined, turned = 0, next = 0, n = 0;
       ascent(law, (s, g) => {
+        if (s.t < next - 1e-9) return undefined;
+        next = s.t + gaps[n++ % gaps.length];
         const iy = jumped(s), dir = call(g, s, iy)!, plane = g.plane!;
         expect(Math.abs(yawOf(g) - asinDeg(dot(dir, plane)))).toBeLessThan(1e-9);
         if (last && s.t > 20) {
           const step = angleDeg(plane, last.iy);
-          expect(step, `t = ${s.t.toFixed(2)} s`).toBeLessThan(0.02 * (s.t - last.t) * 1.0001);
+          expect(step, `t = ${s.t.toFixed(2)} s`).toBeLessThan(0.025 * (s.t - last.t) * 1.0001);
+          expect(step).toBeGreaterThan(0.025 * (s.t - last.t) * 0.99);
           expect(angleDeg(plane, iy)).toBeLessThan(angleDeg(last.iy, iy) + 1e-3);
           turned += step;
         } else expect(plane).toEqual(iy);
         last = { iy: plane, t: s.t };
         return dir;
       }, (s) => s.t > 70);
-      expect(turned).toBeGreaterThan(0.95);
-      expect(turned).toBeLessThan(1.05);
+      expect(turned).toBeGreaterThan(1.2);
+      expect(turned).toBeLessThan(1.3);
     }, 120000);
 
     it(`L2 ${name}: a plane that turns more slowly than that is the plane, and nothing moves`, () => {
@@ -344,7 +349,7 @@ describe('in flight: Falcon Heavy and Falcon 9 to low orbit, point mass, calm ai
       expect(worst, `largest change ${worst.toFixed(3)} deg/s at T+${worstAt.toFixed(0)} s`).toBeLessThan(0.5);
     }, 120000);
 
-    // 2.0 to 2.7 deg here and 2.4 to 3.2 before; the bound was set after the first run, and the rule promises only the rate
+    // A sanity check: the bound was set after the first run (2.0 to 2.7 deg), three of the four pass without the rule, which promises only the rate
     it(`F3 ${name}: the out-of-plane readout stays below 3 deg`, () => {
       const rows = span(flyOf(vehicle, law));
       expect(rows.length).toBeGreaterThan(100);
@@ -390,6 +395,25 @@ describe('a node set by hand is met where it was met before', () => {
     }
     expect(sim.events.map((e) => e.key)).toContain('evt.targetOrbit');
     expect(worst, 'deg/s').toBeLessThan(1);
+  }, 120000);
+});
+
+describe('a plane that turns fast far from where the two meet is still the plane', () => {
+  // H3 to a sun-synchronous orbit leaves due east and turns into its plane late: the plane through its position turns at 0.021 to
+  // 0.022 deg/s with the two planes over 160 deg apart. At 0.02 deg/s this design, on target before, ended at 584 x 604 km.
+  it('F7 h3/sso/90 as main designed it: the limit is never met', () => {
+    const c = allCases().find((x) => caseKey(x) === 'h3/sso/90')!, design = { handoverQ: 500, direct: true, coreLeft: 0.051, azimuthDeg: 90.8, nodeShiftDeg: 3.75 };
+    let lag = 0, updates = 0;
+    const sim = flyCase(c, 'cubesats', { model: 'pointMass', wind: 'calm', seed: 0 }, (s) => {
+      const plane = s.explicitGuidance?.plane;
+      if (!plane || s.state.status !== 'ascent') return;
+      const { r, v } = s.state;
+      lag = Math.max(lag, angleDeg(plane, planeNormalThrough(normalize(r), s.plan.ascentInclination, normalize(cross(r, v)))));
+      updates++;
+    }, { guidance: { kickAngle: 7.48, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 600e3, design }, explicitGuidance: { law: 'peg', cycleS: 4 } });
+    expect(updates).toBeGreaterThan(500);
+    expect(lag, 'deg between the plane followed and the plane through the position a step later').toBeLessThan(0.05);
+    expect(sim.events.map((e) => e.key)).toContain('evt.targetOrbit');
   }, 120000);
 });
 

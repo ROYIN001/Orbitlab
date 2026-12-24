@@ -204,6 +204,8 @@ The table is for the owner's signature once the heavy and fleet run is in.
 
 Asked which form to use after the first, the owner answered "ทำให้ไม่พลาดเป้าเลยได้มั้ย" (can it be made never to miss).
 
+> The rate in the code is 0.025 °/s since the third look of the review: at 0.02 the limit also acted on H3's ascents to `sso`, far from the ill-defined point, and one that reached its target missed. The figures of this section are those at 0.02 until the flights at 0.025 are in.
+
 **The rule now: the target plane turns no faster than 0.02 °/s.** The law is given a plane that turns toward the plane through the vehicle's position at `PLANE_TURN_RATE` at most, whether or not it finds a solution. Where that plane turns more slowly it is the plane, to the bit. Where it jumps the command follows over minutes instead of a second, and ends in the plane main would have ended in. There is no angle to choose, nothing to take or drop.
 
 | On target, or as said | Main | Held to the end | At most 0.02 °/s |

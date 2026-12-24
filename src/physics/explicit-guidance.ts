@@ -47,10 +47,11 @@ import { elementsFromState } from './orbital';
 import { engineMassFlow, type VehicleModel } from './vehicle';
 
 /**
- * The fastest the target plane turns, rad/s (0.02 deg/s). Away from the point where it is ill-defined the plane through the
- * vehicle's position turns more slowly than this and is the target; there it jumps by degrees, and is followed at this rate.
+ * The fastest the target plane turns, rad/s (0.025 deg/s). The plane through the vehicle's position turns by up to 0.022 deg/s
+ * on the way into a plane (H3 to a sun-synchronous orbit) and is then the target to the bit; where it is ill-defined it jumps
+ * by degrees, and is followed at this rate.
  */
-export const PLANE_TURN_RATE = 0.02 * Math.PI / 180;
+export const PLANE_TURN_RATE = 0.025 * Math.PI / 180;
 
 /** The unit vector `from` turned toward `to` by at most `max`, rad; `to` itself, to the bit, where that reaches it. */
 export function turnedToward(from: Vec3, to: Vec3, max: number): Vec3 {
