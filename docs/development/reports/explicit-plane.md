@@ -1,6 +1,6 @@
 # PEG and IGM: the target plane is held from where the plane through the vehicle is ill-defined
 
-> **Taken up again on 24 December 2026** on main `ad3bfaa1`, in a pull request that replaces #327. §1 to §10 are the record of 16 December and are not rewritten. Two things changed in between: #326 let the flight this package began with reach its target by itself, and since #356 and #360 the app flies PEG by default on seven launchers. §11 has the new figures; where it and an earlier section disagree, §11 is right.
+> **Taken up again on 24 December 2026** on main `ad3bfaa1`, in a pull request that replaces #327. §1 to §10 are the record of 16 December and are not rewritten. Two things changed in between: #326 let the flight this package began with reach its target by itself, and since #356 and #360 the app flies PEG by default on seven launchers. §11 has the new figures and the rule as it is now, which no longer releases the plane; where it and an earlier section disagree, §11 is right.
 
 The six-DOF Falcon Heavy `leo/25` flight on IGM, pinned as a known miss since W-L (`tests/heavy/explicit-matrix.ts`), missed its target because PEG and IGM aim at a plane that is ill-defined at one point of every minimum-inclination ascent. The laws now hold the plane from the first guidance cycle at which the two planes through the vehicle are within 4° of each other. The rule is the owner's choice of 2026-12-16 among the forms measured here ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-16 (the explicit laws' target plane…)"). The work was run as one package under [HANDOVER-S20](../HANDOVER-S20.md) §4 and §7: the cases by a separate author before the code, an implementer, an independent reviewer, the orchestrating session's own gate.
 
@@ -191,30 +191,33 @@ The table is for the owner's signature once the heavy and fleet run is in.
 - Angles other than 2° and 4°; a release rule other than the one measured.
 - The local runs used Node 22.23.5; CI's 22.23.3 is the evidence.
 
-## 11. On main of 24 December
+## 11. On main of 24 December, and the rule as it is now
 
 **The first reason is gone; the fault is not.** Falcon Heavy `leo/25` on IGM has reached its target since #326, which took its named miss out. So no expectation of `tests/heavy/explicit-matrix.ts` moves here, and §9's table asks for no signature. The swing itself is as it was: 39 of the 102 flights of §5's set turn their command out of the plane by more than 1 °/s.
 
-**It matters more than it did.** On 16 December nobody flew PEG or IGM unless they chose it by hand at the Engineer level. Since then a designed ascent flies PEG, and Launch designs one for H-IIA, H3, PSLV-XL, Vega-C, Ariane 64, Electron and Falcon 9. None of that existed when the rule was chosen, so it was measured now: the search and the flight it picks, on both codes, for the 65 fleet missions of the seven.
+**It matters more than it did.** On 16 December nobody flew PEG or IGM unless they chose it by hand at the Engineer level. Since then Launch designs an ascent for H-IIA, H3, PSLV-XL, Vega-C, Ariane 64, Electron and Falcon 9, and a designed ascent flies PEG.
 
-| | 102 flights on PEG and IGM | 65 designed missions |
-|---|---|---|
-| Identical in every figure | 53 | 50 |
-| A change above 1 °/s, before and after | 39, 2 | 2, 0 |
-| On target, before and after | 99, 99 | 65, 65 |
-| Pitch-over chosen by the search | | the same in all 65 |
-| Ending more than 0.002° further from the inclination | 2, up to 0.007° | none |
-| Δv left, worst | −87.2 m/s, then −2.3 | −14.7 m/s, then −1.0 |
+**The plane is not released any more.** §6's rule released it on a cycle without a solution. A second independent review, on this main, found what that costs. Ariane 64 leaves Kourou at 5.3°, where the two planes are within 4° for most of the ascent and a small change of the plane is a large change of its node. PEG fails single cycles there, on main as well, late in the core's burn and at staging. The plane was dropped and taken anew up to seventeen times in a flight, and the node ended 1.9° to 2.1° from the one set, where 1.5° is on target. The first measurement of this section had looked at the inclination and the Δv, not at the node, and said that no mission lost its orbit. Asked which form to use, the owner answered "ทำให้ไม่พลาดเป้าเลยได้มั้ย" (can it be made never to miss). Held to the end of the ascent it is so for every ascent the app designs:
 
-The designed low orbits of Falcon 9 swung at 0.9 °/s and Electron's at 1.2 °/s; now 0.07 and 0.01.
+| | Main | §6's rule | Held to the end |
+|---|---|---|---|
+| 51 flights with the node set, on target | 48 | 46 | 48 |
+| of them, the 31 the app designs | 31 | 30 | 31, the node within 1.02° |
+| 65 designed missions, on target | 65 | 65 | 65 |
+| 102 flights on PEG and IGM by hand, on target | 99 | 99 | 99 |
+| A change above 1 °/s, in the 102 and in the 65 | 39, 2 | 2, 0 | 0, 0 |
+| 280 flights with an engine out or a loss of thrust, in orbit and on target | 42, 29 | not flown | 42, 29 |
 
-- **The two flights still above 1 °/s.** Angara-A5 `gto/25` on PEG: 4.18 to 4.14 °/s. The held plane carries it past the point, then one guidance cycle at T+318 s does not converge, on main as well. The rule releases the plane there, and the next one lies on the other side. Ariane 64 `gto/90` on PEG, 0.62 to 1.15 °/s, falls short of its orbit on both. Holding the plane through a single failed cycle would mend the first. It is not the rule the owner chose, and the flight ends the same, so it is left.
-- **PSLV-XL `gto/25` on PEG, −87.2 m/s.** Not the plane: with a light payload PEG turns the last stage as far as 80° below the horizon to be rid of speed, on both codes, and when it stops doing so hangs on the last digits. With the Earth's orientation left out the same comparison gives +13.0 m/s. The app designs PSLV's ascent another way, and that mission is unchanged.
-- **Electron `leo/25`, −14.7 m/s** of 2,533.
+- **The misses that are left are not the plane's.** Each is on main as well: PEG chosen by hand on the vehicle's own pitch-over with a load near its rating. With the node set: Ariane 64 `gto/90` and `leo/90`, and Electron `leo/90`. With it free: Ariane 64 `gto/90`, and Soyuz-2.1b `iss/50` and `gto/90`. The app's own design brings the three of Ariane 64 and Electron to their targets.
+- **The search chooses the same pitch-over** in all 65 missions, on every rule.
+- **Six-DOF.** Eight designed ascents in the crosswind reach their targets on both codes. Their largest swing goes from 0.67 to 0.09 °/s.
+- **Δv left.** The worst of the 65 is Electron `leo/25`, −14.7 of 2,533 m/s. Of the 102, PSLV-XL `gto/25` on PEG by hand loses 87.2 m/s, and not to the plane: with a light payload PEG turns the last stage some 80° below the horizon to be rid of speed, on both codes, and when it stops hangs on the last digits. One kilogram more of payload moves main's own result by over 100 m/s.
+- **The node moves** where the plane is held, by up to 1.1° against main, inside the 1.5° of the target. Where the mission leaves the node free nothing is asked of it.
+- **Inclination.** One flight of the 102 ends more than 0.002° further from it: Long March 5 `gto/90` on PEG, 0.0039° for 0.0009°.
 
-**The recorded flight of case F5** was recorded again on main, before the change: #356 moved Falcon 9's vehicle data. The flight is the same to the last bit with the plane held, which is what the case is for.
+**The cases** (`tests/explicit-plane.test.ts`, 45). L4 and L4b asked for the release and now ask that the plane is kept. F6 is new: Ariane 64 to a node set by hand, on the vehicle's own pitch-over and on the app's design, with cycles that fail while the plane is held. All six failed on §6's rule. F5's flight was recorded again on main, before the change, because #356 moved Falcon 9's vehicle data. It is the same to the last bit with the plane held.
 
-**Not measured here:** six-DOF flights of designed ascents. The heavy and fleet suites fly some.
+**What the heavy and fleet suites do not cover.** Neither flies a designed ascent or a set node. For those the evidence is this section and the default suite.
 
 The rows are in `tests/fixtures/astro/evidence/explicit-plane/`.
 

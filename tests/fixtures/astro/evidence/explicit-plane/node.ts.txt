@@ -1,0 +1,23 @@
+import '@tree/src/physics/flight-data';
+import { readFileSync, appendFileSync } from 'node:fs';
+import { allCases, caseKey, LAUNCH_TIME, achievedElements } from '@tree/tests/fleet-harness';
+import { orbitById } from '@tree/src/data/orbits';
+import { siteById } from '@tree/src/data/sites';
+import { VEHICLES } from '@tree/src/data/vehicles';
+import { launchWindows } from '@tree/src/physics/mission';
+import { guidanceForVehicle, DEFAULT_GUIDANCE, DEFAULT_FAILURE } from '@tree/src/physics/defaults';
+import { defaultDynamics } from '@tree/src/physics/rigid/config';
+import { Simulation } from '@tree/src/physics/simulation';
+const [, , given, out, part, of] = process.argv, DEG = Math.PI / 180;
+const prior = readFileSync(given, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((x) => x.settings && /\/(leo|gto)\//.test(x.key)).sort((a, b) => a.key < b.key ? -1 : 1);
+const jobs: any[] = prior.map((x) => [x.key + ' designed', x.key, x.settings]);
+for (const x of prior) if (/\/(25|90)$/.test(x.key)) jobs.push([x.key + ' peg', x.key, null]);
+jobs.forEach(([name, key, d], i) => { if (i % +of !== +part) return;
+  const c: any = allCases().find((c: any) => caseKey(c) === key), spec = VEHICLES.find((v: any) => v.id === c.vehicle)!, orbit: any = { ...orbitById(c.orbit), raanMode: 'fixed', raan: 100 };
+  const w = launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1, undefined, d?.guidance.design?.nodeShiftDeg)[0];
+  const sim: any = new Simulation({ vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: w.time, guidance: { ...guidanceForVehicle(spec, DEFAULT_GUIDANCE), ...d?.guidance }, guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass,
+    dynamics: { ...defaultDynamics(c.vehicle), model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: d?.explicitGuidance ?? { law: 'peg' } } } as any, { headless: true });
+  let n = 0, rel = 0, was = false; const max = c.orbit === 'gto' ? 108000 : 36000;
+  while (!sim.done && sim.state.t < max && n++ < 400000) { sim.step(sim.suggestedDt()); const h = !!sim.explicitGuidance?.plane; if (was && !h && sim.explicitGuidance?.record?.status !== 'engaged') rel++; was = h; }
+  const el = achievedElements(sim); let e = (el.raan - sim.plan.target.raan) / DEG; e -= 360 * Math.round(e / 360);
+  appendFileSync(out, JSON.stringify({ key: name, node: +e.toFixed(2), dInc: +((el.i - sim.plan.target.inclination) / DEG).toFixed(4), on: sim.events.some((e: any) => e.key === 'evt.targetOrbit'), off: sim.events.some((e: any) => e.key === 'evt.offTargetOrbit'), dv: +sim.vehicle.deltaVRemaining().toFixed(1), rel }) + '\n'); });

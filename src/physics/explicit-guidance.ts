@@ -39,9 +39,9 @@
  * (near where the latitude equals the inclination, which a minimum-inclination
  * ascent passes) the plane through the position is ill-defined, and from the
  * first guidance cycle there, with the law engaged, the plane is held in inertial
- * space; a flight that never has a guidance cycle, with the law engaged, that
- * near is steered exactly as the plane through its position says. The cut-off itself is still the ascent's
- * (src/physics/sim/ascent.ts).
+ * space to the end of the ascent; a flight that never has a guidance cycle, with
+ * the law engaged, that near is steered exactly as the plane through its position
+ * says. The cut-off itself is still the ascent's (src/physics/sim/ascent.ts).
  */
 import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
@@ -453,7 +453,7 @@ export class ExplicitGuidance {
   private filtered?: { dir: Vec3; t: number };
   private lastEventT = -Infinity;
   private readonly events: ExplicitEvent[] = [];
-  /** The target plane's normal, taken at the first engaged cycle with the two planes close and held while the law stays engaged; a private copy. */
+  /** The target plane's normal, taken at the first engaged cycle with the two planes close and held from then on; a private copy. */
   private held?: Vec3;
   record?: ExplicitGuidanceRecord;
 
@@ -504,9 +504,9 @@ export class ExplicitGuidance {
         }
         this.status = next;
         // The first cycle that leaves the law engaged with the two planes close holds this update's plane (a copy: the
-        // caller may reuse its object); a solution that is not ok releases it. Once held it stays, whatever the planes do.
-        if (!this.solution.ok) this.held = undefined;
-        else if (!this.held && planesApart(input.r, this.target.inclination) < PLANE_HOLD_ANGLE) this.held = { x: input.iy.x, y: input.iy.y, z: input.iy.z };
+        // caller may reuse its object). Once held it stays, whatever the planes do and whether or not a later cycle finds
+        // a solution: a plane dropped for one failed cycle and taken anew is another plane, with another node.
+        if (this.solution.ok && !this.held && planesApart(input.r, this.target.inclination) < PLANE_HOLD_ANGLE) this.held = { x: input.iy.x, y: input.iy.y, z: input.iy.z };
       }
       this.nextCycle = input.t + this.options.cycleS;
     }
