@@ -10,7 +10,7 @@
 - **สาเหตุที่แอปวันนี้ยังไม่ใกล้:** จรวดหนึ่งลำใช้ท่าเอียงชุดเดียวกับทุกน้ำหนักบรรทุกและทุกวงโคจร แต่เที่ยวบินจริงออกแบบใหม่ทุกเที่ยว
 - **วิธีที่เสนอ:** ให้แอปลองบินภารกิจนั้นหลายมุมเอียงแล้วเลือกมุมที่เหลือเชื้อเพลิงมากที่สุด ช่วงบนใช้ระบบนำทาง PEG ที่แอปมีอยู่แล้ว ออกตัวตามมุมที่ฐานปล่อยใช้จริง และเข้าวงโคจรเป้าหมายโดยตรงเมื่อทำได้
 - **ผลกับเที่ยวบินจริง 13 เที่ยวที่วิธีนี้ไม่เคยเห็นมาก่อน:** ค่าคลาดเฉลี่ยของความสูงลดจาก 20.5 % เหลือ 16.8 % และของความเร็วจาก 14.3 % เหลือ 9.8 % ความสูงดีขึ้น 10 เที่ยว แย่ลง 3 เที่ยว
-- **หลังแก้จุดอ่อนที่พบ:** ค่าคลาดของ 13 เที่ยวเดิมเหลือ 9.5 % ในความสูงและ 8.5 % ในความเร็ว แต่ตัวเลขนี้ปรับจากเที่ยวบินชุดเดียวกัน จึงยังไม่ใช่ข้อพิสูจน์
+- **หลังแก้จุดอ่อนที่พบ:** ค่าคลาดของ 13 เที่ยวเดิมเหลือ 8.8 % ในความสูงและ 6.7 % ในความเร็ว (แอปวันนี้ 25.4 และ 14.3 % เมื่อคิดคะแนนตามเกณฑ์ส่วนที่ 6 อย่างเคร่งครัด) แต่ตัวเลขนี้ปรับจากเที่ยวบินชุดเดียวกัน จึงยังไม่ใช่ข้อพิสูจน์
 - **ต้นเหตุใหญ่ที่พบ:** แอปให้มอเตอร์เชื้อเพลิงแข็งมีแรงขับสูงสุดตั้งแต่วินาทีแรก ทำให้ PSLV และ Vega-C สูงเกินจริงตั้งแต่ต้น เอกสารบอกเพียงค่าสูงสุด ไม่ได้บอกว่าเกิดเมื่อใด
 - **การตัดสิน:** เที่ยวบินอีก 11 เที่ยวปิดไว้ เปิดดูได้ครั้งเดียว และเกณฑ์เขียนไว้ในส่วนที่ 6 ก่อนเห็นผล
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
@@ -35,8 +35,8 @@ The order of phases is the usual one, for example [arXiv 1910.03268](https://arx
 2. **Kick:** the app's own, at up to 1 °/s, by the angle under search.
 3. **Gravity turn** until q falls below 500 Pa, after T+60 s and above 25 km. Today's hand-over is at 4 kPa. This is rule A.
 4. **Closed loop:** the standard loop, then PEG (`src/physics/explicit-guidance.ts`) once q is below 100 Pa above 70 km, its own rule. PEG turns into the plane and aims at the insertion orbit.
-5. **Insertion** at the target orbit's own perigee, for a transfer orbit as for a circular one up to 2,000 km. A transfer whose perigee is not given takes 185 km. When no kick reaches a circular target directly, today's perigee of 200 km with the apogee at the target. A flight to a station keeps its published insertion orbit. **The vehicles whose operators give two burns as the way into a low circular orbit go that way first** (`src/data/insertion-practice.ts`: Falcon 9 and Heavy, Ariane 64, Vega-C, Electron), and straight only where that does not end on the target; a light payload could go straight on any of them, and they do not fly so. The low orbit itself is `planMission`'s: for Electron and Vega-C, whose last stage must do more of the climb, it is a circle near 200 km and not the ellipse their guides draw.
-6. **Cut-off** on such an insertion: when the orbit's semi-major axis reaches the target's. This is rule B. Today's rules in `src/physics/sim/ascent.ts` read an apoapsis past the target as a stall or a runaway and stop the engine early. The depletion and range-safety rules still hold. A candidate whose apsides end more than 60 km from a circular target is rejected: PEG may turn its thrust by at most 0.8 rad from its mean direction, so from a flat climb it meets the speed and misses the height.
+5. **Insertion** at the target orbit's own perigee, for a transfer orbit as for a circular one up to 2,000 km. A transfer whose perigee is not given takes 185 km. When no kick reaches a circular target directly, today's perigee of 200 km with the apogee at the target. A flight to a station keeps its published insertion orbit. **The vehicles whose operators give two burns as the way into a low circular orbit go that way first** (`src/data/insertion-practice.ts`: Falcon 9 and Heavy, Ariane 64, Vega-C, Electron), and straight only where that does not end on the target. **Falcon 9 is the exception** (added after the third run): a payload light enough goes straight up in one long burn, throttled, and only a heavier one takes two. The search holds the last stage at 0.85 of its thrust while it looks for the kick, then tries 1, 0.92, 0.78 and 0.7 on the best kick, and the most mass left picks; PEG may turn by 1.2 rad there and not 0.8. Two burns are tried as well where the one leaves less than 1 % of the stage's propellant. A transfer orbit on Falcon 9 and Heavy, H-IIA and H3 passes through the parking orbit of its published first cut-off. The low orbit itself is `planMission`'s: for Electron and Vega-C, whose last stage must do more of the climb, it is a circle near 200 km and not the ellipse their guides draw.
+6. **Cut-off** on such an insertion: when the orbit's semi-major axis reaches the target's. This is rule B. Today's rules in `src/physics/sim/ascent.ts` read an apoapsis past the target as a stall or a runaway and stop the engine early. The depletion and range-safety rules still hold. A candidate whose apsides end more than 60 km from a circular target is rejected: PEG may turn its thrust by at most 0.8 rad from its mean direction (1.2 on Falcon 9's one long burn), so from a flat climb it meets the speed and misses the height.
 7. **Search:** kicks of 1.5, 2.5, 4, 6.5, 9, 11, 14, 18 and 24°, ending after two failures in a row, and 32 and 42° only where none of those can be kept (Electron at the 198 kg its guide rates to 500 km), then 0.8 and 1.25 times the best, then 0.9 and 1.1 times the best. For a weak last stage after a solid one (PSLV) also the coast before it: 3, 60 or 110 s. A candidate is rejected when it does not reach orbit or passes the vehicle's max q or, in six-DOF, any bound of [FLIGHT-PROFILE-METHOD](../../FLIGHT-PROFILE-METHOD.md) (angle in dense air, q·α, turn rate, the aerodynamic table). Most placards in the catalogue are estimates: where even the gentlest flight that meets its insertion passes the placard, the flights within 2 % of that one's max q stay instead (H-IIA, whose published SRB-A3 thrust takes a near-vertical climb to 42 kPa against a placard of 40). The straight and the low way are each measured by their own gentlest flight, over all the flights of that way, whatever the order they were flown in. The 2 % is the margin the load relief itself is given; on the three H-IIA development flights 0.5 to 5 % give errors within 4 points of each other, and 10 % lets the flattest climb in and takes two of them past 20 %. The best leaves the most mass after the burns still owed to the target.
    In LV-3a's code, after its review:
    - The search flies the point mass and the nominal flight, without the mission's faults, dispersions or navigation errors. A six-DOF mission's choice must then reach orbit in six-DOF, at its kick or at 1.25 or 0.8 times it.
@@ -118,7 +118,46 @@ This second run is tuned on the flights it is measured on, so it proves nothing;
 - **Falcon 9's speeds** get worse because the shallower climb shows the thrust that is too high.
 - H3's published propellant (224.5 t), thrust and specific impulse last 319 s, and its plan cuts off at 299 s. Open. The 206 t that would last to 299 s were tried: F9 stays at 17 % and TF2 goes from 15 to 29.
 
-**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, by the measure of §6, after an independent review of the code: 9.86 % in height and 8.42 % in speed, against 18.1 and 15.6 for today's guidance on the same data and 21.9 and 14.5 for the app of today. Height is nearer than the baseline on 11 of 13; SAOCOM 1A is 3.5 points farther and Es'hail 2 1.5. As a rigid body the same flights first gave 10.5 % in height: the vehicle lags its command and climbs above the path the point mass was designed on, by 7 km at Falcon 9's staging. With the pitch-over set so that it flies that path (§5) they give 9.84 % and 8.36 %. This is the version put to the closed flights.
+**A third run**, with LV-2's data, the operators' own number of burns and the rule for a placard no flight can keep, after an independent review of the code, gave 9.86 % in height and 8.42 % in speed. As a rigid body the same flights first gave 10.5 % in height: the vehicle lags its command and climbs above the path the point mass was designed on, by 7 km at Falcon 9's staging. The pitch-over is now set so that it flies that path (§5).
+
+**That score was too kind:** the script behind it was laxer than §6. Scored as §6 is written, the third run stood at 11.3 % in height: over the bound, so the closed flights stayed closed (the owner's choice, [DECISIONS](../../DECISIONS.md), 23:01Z). Two causes were mended:
+
+- **Transfer orbits.** Falcon 9, Falcon Heavy, H-IIA and H3 end their first upper-stage burn on a near-circular parking orbit, as their webcasts and launch plans show; the search now does too.
+- **SAOCOM 1A** (36.9 %) went to 620 km in one burn of 461 s, and the model in two. Real Falcon 9 flights to low circular orbits show both ways, by payload and height, and the model's burn now lasts about as long as the real one:
+
+| Flight | payload, height | real first burn | model |
+|---|---|---|---|
+| [SAOCOM 1B](https://sky-brokers.com/wp-content/uploads/2025/04/SpaceX-SAOCOM-1B-Mission-Press-Kit.pdf) | 3.1 t, 620 km | one, 461 s | one, 450 s |
+| [PACE](https://science.nasa.gov/blogs/pace/2024/02/08/key-milestones-for-launch-of-tonights-pace-mission-from-florida) | 1.7 t, 677 km | one, 470 s | one, 453 s |
+| [PAZ](https://sky-brokers.com/wp-content/uploads/2025/06/SpaceX-HisdeSat-PAZ-Press-kit.pdf) | 514 km | one, 378 s | one, 426 s |
+| [Formosat-5](https://spaceflight101.com/?p=40133) | 0.5 t, 720 km | one, 398 s | one, 467 s |
+| [EarthCARE](https://www.nasaspaceflight.com/2024/05/earthcare-launch/) | about 2.2 t, 393 km | one, "a little over six minutes" | one, 359 s |
+| [RADARSAT Constellation](https://sky-brokers.com/wp-content/uploads/2025/06/SpaceX-Radarsat-Constellation-Press-Kit.pdf) | 4.3 t, 600 km | two | two |
+| Iridium NEXT | 9.6 t, 625 km | two | two |
+| [COSMO-SkyMed CSG-2](https://spaceflightnow.com/2022/02/01/italian-radar-satellite-rides-spacex-rocket-into-polar-orbit/) | 2.2 t, 620 km | two | one: wrong |
+
+The payload, the 1 % reserve and the throttles are the model's own reading of these flights, not SpaceX's rule; CSG-2 shows it. No Falcon Heavy flight went so, and it keeps two burns.
+
+**The fourth run**, by §6 as written:
+
+| Flight | height: app of today, today's guidance on LV-2's data, new | new, six-DOF |
+|---|---|---|
+| Falcon 9 SAOCOM 1A | 35.0, 35.0, 5.3 % | 6.1 % |
+| Falcon 9 Iridium NEXT 7 | 11.3, 12.0, 8.4 % | 7.5 % |
+| Falcon 9 Es'hail 2 | 7.9, 8.1, 9.7 % | 10.1 % |
+| H-IIA F31 Himawari-9 | 8.4, 10.6, 7.1 % | 8.3 % |
+| H-IIA F37 GCOM-C SLATS | 37.1, 38.5, 9.1 % | 9.2 % |
+| H-IIA F34 QZS-2 | 11.8, 14.0, 7.2 % | 6.6 % |
+| H3 F9 QZS-7 | 26.4, 26.1, 10.8 % | 11.0 % |
+| H3 TF2 VEP-4 | 38.0, 37.7, 12.1 % | 12.1 % |
+| PSLV-C54 EOS-06 | 36.4, 25.9, 3.8 % | 4.3 % |
+| PSLV-C61 EOS-09 | 34.1, 23.5, 5.2 % | 5.5 % |
+| PSLV-C40 Cartosat-2 Series | 34.6, 24.6, 4.5 % | 4.6 % |
+| Vega-C VV26 Biomass | 24.8, 19.8, 15.6 % | 16.4 % |
+| Vega-C VV28 KOMPSAT-7 | 24.0, 18.9, 15.8 % | 16.4 % |
+| **mean** | **25.4, 22.7, 8.8** | **9.1** |
+
+Speed: 14.3, 15.2 and 6.7 % (six-DOF 6.7). Height is nearer than the baseline on 12 of 13, and Es'hail 2 is 1.6 points farther, so L1 to L4 are met in both models. These flights shaped the method at every step, so the figures prove nothing. This is the version put to the closed flights.
 
 The scripts, the patch, the flights and the outputs are in `tests/fixtures/astro/evidence/lv-designer/`.
 
@@ -181,7 +220,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 ## 8. Not settled
 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
-- **PEG's turn limit.** SAOCOM 1A really went straight to 620 km; here no kick does.
+- **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
 - The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say.
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.

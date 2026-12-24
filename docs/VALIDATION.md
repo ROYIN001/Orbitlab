@@ -5015,6 +5015,21 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### S20-LV's vehicle data and the ascents the app searches for (2026-12-23)
+
+The sourced stage data ([S20-LV](development/plan/S20-LV.md)) move three of the lists of named
+disagreements in the point mass; the tables of §§1 to 4 keep the values of their own dates.
+
+| Flight | Before | On the sourced data |
+| --- | --- | --- |
+| Falcon 9 CRS-16 | max Q time, speed at T+100 s, MVac ignition | speed at T+100 s |
+| Falcon 9 SSO-A | max Q time, speeds at T+140 s and MECO | the same and the speed at T+100 s |
+| Ariane 64 VA267 | none | does not reach orbit after T+463 s on the vehicle's own guidance, which was fitted to a core 7 t lighter; the three heights to there are low |
+
+VA267 is why Launch searches for an ascent: on the one it finds, all eight graded rows agree. Over
+the seven timelines a search applies to, 47 of 66 rows agree on the ascents found and 34 on the
+vehicles' own guidance (`tests/validation/timelines.test.ts`, both lists named row by row).
+
 ### W-L comparison of the flight models
 
 The [point-mass checks](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548)

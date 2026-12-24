@@ -979,7 +979,7 @@ describe('reference timelines', () => {
    *
    * What each is, with what is known about the cause:
    *
-   *  - Falcon 9 max Q (T+50 s vs 65-80 s) and Electron max Q (T+51 s vs
+   *  - Falcon 9 max Q (T+47 s vs 65-80 s) and Electron max Q (T+47 s vs
    *    60-70 s) — `evt.maxQ` is stamped at the PEAK, not at the time the peak
    *    was detected, so the ~20 s the old marker lagged by no longer cancels the
    *    model's early, low q profile. On Falcon 9 the throttle bucket in
@@ -997,17 +997,17 @@ describe('reference timelines', () => {
    *    22 kPa because a later one moves the early ascent further from the
    *    webcast telemetry in docs/VALIDATION.md.)
    *  - Electron MECO (T+130 s vs 145-155 s) — the 24.91 / 27.47 kN of Rocket
-   *    Lab's guide (S20-LV) empties the published propellant sooner than its flights do: they throttle, and no
-   *    published figure says how much. (T+138 s on the 24 / 25.8 kN before.)
-   *  - H3-22 SRB-3 burnout (T+104.3 s vs 105-115 s) — 0.7 s early, the smallest
+   *    Lab's guide (S20-LV) empties the published propellant sooner
+   *    than its flights do: they throttle, and no published figure says how much. (T+138 s on the 24 / 25.8 kN before.)
+   *  - H3-22 SRB-3 burnout (T+104.1 s vs 105-115 s) — 0.9 s early, the smallest
    *    disagreement in the table and the one most likely to flip. It is listed
    *    rather than rounded away because the rule here is the published window,
    *    not a judgement about which misses are interesting.
-   *  - PSLV-XL PS3 cut-off (T+386 s vs 400-600 s) — PS3 is a fixed-impulse
+   *  - PSLV-XL PS3 cut-off (T+385 s vs 400-600 s) — PS3 is a fixed-impulse
    *    solid, so its burn time follows from the modelled grain.
    *
-   * Ariane 64's core cut-off (T+445 s vs ~460 s) left it with S20-LV, whose
-   * published Vulcain 2.1 thrust burns the core to T+457 s.
+   * Ariane 64's core cut-off (T+445 s vs ~460 s) left it with S20-LV: the
+   * core's published 154 t (145 t before) last to T+457 s.
    *
    * That is five, which is the number the file header and docs/PHYSICS.md §6a
    * both quote.
@@ -1026,8 +1026,9 @@ describe('reference timelines', () => {
    * 4-12 % later than the operator's callout. Both operators publish a jettison
    * TIME and fly it, so both now carry `fairing.sepTime` like Ariane 6, Vega-C,
    * H-IIA and Long March 2D before them, and both agree by construction.
-   * Falcon 9 and Electron stay on the physical placard: neither is outside its
-   * published window, so there is nothing to model around.
+   * Falcon 9 stays on the physical placard: it is not outside its published
+   * window, so there is nothing to model around. (Electron flies its guide's
+   * T+184 s since S20-LV.)
    *
    * H-IIA 202's fairing jettison used to be on this list. It is gone because
    * the mechanism changed, not because a band was widened: the four fitted
