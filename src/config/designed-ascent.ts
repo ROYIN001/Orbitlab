@@ -11,13 +11,6 @@ import { missionSatellite } from '../data/satellites';
 /** The launch vehicles whose designed ascents were flown over the fleet's missions (S20-LV §2, step 7). */
 export const DESIGNED_VEHICLES: readonly string[] = ['falcon9', 'falconheavy', 'ariane64', 'vegac', 'h2a202', 'h3', 'pslvxl', 'electron'];
 
-/**
- * Missions of those vehicles that keep the vehicle's own guidance, by the target's apogee, m. On Telstar 19 VANTAGE, one of
- * the 11 closed flights, Falcon 9's designed parking orbit stood at the target's perigee, 245 km, where the real one was level
- * near 165 km: 26 % off in height against 13 % on its own guidance (S20-LV §9).
- */
-const HELD_BACK_ABOVE: Readonly<Record<string, number>> = { falcon9: 2000e3 };
-
 /** What a design adds to a mission. */
 export interface DesignSettings {
   guidance: Partial<GuidanceParams>;
@@ -26,7 +19,7 @@ export interface DesignSettings {
 
 /** A mission whose ascent is searched for: nothing set by hand, no flight its operator has published guidance for. */
 export function designable(s: ConfigInput): boolean {
-  return s.vehicleSpec === undefined && DESIGNED_VEHICLES.includes(s.vehicleId) && !(s.orbit.apogee > (HELD_BACK_ABOVE[s.vehicleId] ?? Infinity))
+  return s.vehicleSpec === undefined && DESIGNED_VEHICLES.includes(s.vehicleId)
     && Object.keys(s.guidanceOverrides).length === 0 && s.dynamics?.explicitGuidance === undefined
     && !s.rendezvous && !s.orbit.suborbital && !s.orbit.backupCutoff && !s.orbit.aim && !missionSatellite(s).crewed;
 }
@@ -47,5 +40,5 @@ export function clearGuidance(s: Pick<ConfigInput, 'guidanceOverrides' | 'dynami
 /** The figures a designed mission has beyond the vehicle's own guidance. */
 export function designSettings(cfg: MissionConfig): DesignSettings {
   const { kickAngle, kickDuration, maxTurnRate, parkingAltitude, design } = cfg.guidance;
-  return { guidance: { kickAngle, kickDuration, maxTurnRate, ...(design!.direct ? { parkingAltitude } : {}), design }, explicitGuidance: { ...cfg.dynamics!.explicitGuidance! } };
+  return { guidance: { kickAngle, kickDuration, maxTurnRate, ...(parkingAltitude > 0 ? { parkingAltitude } : {}), design }, explicitGuidance: { ...cfg.dynamics!.explicitGuidance! } };
 }

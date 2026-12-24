@@ -2368,7 +2368,7 @@ export class SetupPanel {
     if (plan) {
       row(t('setup.info.azimuth'), `${(plan.azimuthRotating * RAD).toFixed(1)}° (${plan.descending ? 'S' : 'N'})`);
       row(t('setup.info.ascentInclination'), `${(plan.ascentInclination * RAD).toFixed(2)}°`);
-      row(t('setup.info.insertion'), `${num(plan.insertionAltitude / 1000)} × ${num(plan.insertionApoapsis / 1000)} km`);
+      row(t('setup.info.insertion'), `${num(Math.min(plan.insertionAltitude, plan.insertionApoapsis) / 1000)} × ${num(Math.max(plan.insertionAltitude, plan.insertionApoapsis) / 1000)} km`);
       if (plan.doglegDeg > 0) row(t('setup.info.dogleg'), `${plan.doglegDeg.toFixed(1)}°`);
       if (plan.planeChangeDeg > 0.05) row(t('setup.info.planeChange'), `${plan.planeChangeDeg.toFixed(1)}°`, 'warn');
       row(t('setup.info.burnsDv'), `${num(plan.dvEstimateBurns)} m/s (${plan.burns.length})`);

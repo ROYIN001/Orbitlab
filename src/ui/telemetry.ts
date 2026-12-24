@@ -792,7 +792,7 @@ export class TelemetryPanel {
     let completed = 0;
     for (const e of events) if (e.key === 'evt.burnComplete') completed++;
     this.beginRows(this.plan);
-    this.row(this.plan, t('setup.info.insertion'), `${(view.plan.insertionAltitude / 1000).toFixed(0)} × ${(view.plan.insertionApoapsis / 1000).toFixed(0)} km`);
+    this.row(this.plan, t('setup.info.insertion'), `${(Math.min(view.plan.insertionAltitude, view.plan.insertionApoapsis) / 1000).toFixed(0)} × ${(Math.max(view.plan.insertionAltitude, view.plan.insertionApoapsis) / 1000).toFixed(0)} km`);
     let bi = 0;
     for (const b of view.plan.burns) {
       const done = bi++ < completed;

@@ -39,30 +39,51 @@ export const TRANSFER_PARKING: Readonly<Record<string, string>> = {
   h3: 'JAXA, launch plan of H3 F9: 7.5 km/s at 452 km at the first cut-off',
 };
 /**
- * The height at which that first burn ends, m, where it is not the target's own perigee: the orbit then rises to the
- * target's perigee, where the second burn is made. Webcast telemetry of Es’hail 2 and Telstar 19 VANTAGE: level at 164 to 165 km at the cut-off of
- * both, and at 183 and 251 km a third of an orbit later, for perigees of about 185 and 244 km.
+ * The height at which that first burn ends, where it is not the target's own perigee: the orbit runs from there to the target's perigee,
+ * where the second burn is made. Falcon's cut-off is low and the orbit rises: Es’hail 2 and Telstar 19 VANTAGE were level at 164 to 165 km, for
+ * perigees of about 185 and 244 km (webcast telemetry). The Japanese vehicles' is high and the orbit falls, m above the perigee: H-IIA F31 21 km and
+ * F34 42 km, H3 F9 82 km and F8 76 km (JAXA's launch plans, first cut-off against the perigee of the transfer).
  */
 const PARKING_CUTOFF: Readonly<Record<string, { altitude: number } | { above: number }>> = {
-  falcon9: { altitude: 165e3 }, falconheavy: { altitude: 165e3 }, h2a202: { above: 30e3 }, h3: { above: 79e3 },
+  falcon9: { altitude: 165e3 },
+  falconheavy: { altitude: 165e3 },
+  h2a202: { above: 30e3 },
+  h3: { above: 79e3 },
 };
 export function parkingCutoff(vehicleId: string, perigee: number): number {
   const rule = PARKING_CUTOFF[vehicleId];
   return !rule ? perigee : 'above' in rule ? perigee + rule.above : Math.min(perigee, rule.altitude);
 }
 
-/**
- * PROTOTYPE. The path these launch vehicles leave the atmosphere on, whatever the payload: the height, m, at `t` s, and the lower one of flights
- * into a high ellipse.
- */
-export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number }>> = {
-  h2a202: { t: 108, altitude: 54.5e3 },
-  h3: { t: 116, altitude: 43e3 },
-  vegac: { t: 145, altitude: 63e3 },
-  ariane64: { t: 143, altitude: 86e3 },
-  pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3 },
+/** The launch vehicles whose last stage takes a high ellipse in one burn of its whole load, after a coast: it ends past the perigee, still climbing. */
+export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, string>> = {
+  pslvxl: 'ISRO, brochures of PSLV-C39 (284 × 20 650 km) and PSLV-C59 (600 × 60 530 km): PS4 lit once, 105 to 220 s after PS3 burnt out, and cut off at 455 and 1 005 km',
 };
-/** PROTOTYPE: H3's five published plans cut the core off at T+298 to 303 s; its largest load, at the engines' published thrust and Isp, lasts to T+321 s. */
-export const CORE_LEFT: Readonly<Record<string, number>> = { h3: 0.068 };
-/** PROTOTYPE: where Vega-C's third stage ends: 276, 276 and 231 km in the kits of VV26, VV27 and VV28. */
-export const LOW_INSERTION: Readonly<Record<string, readonly number[]>> = { vegac: [276e3, 231e3] };
+
+/**
+ * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
+ * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
+ * has a lower path of its own on PSLV (`transferAltitude`). Not in it: Falcon 9, whose booster's way home sets its path (64 to 85 km at the cut-off),
+ * and Falcon Heavy and Electron, for which no two flights with heights were found.
+ */
+export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; source: string }>> = {
+  h2a202: { t: 108, altitude: 54.5e3, source: 'JAXA, launch plans of H-IIA F30, F31, F34, F36 and F37: 53 to 56 km at SRB-A separation, T+108 s, with 2.4 to 4.0 t to 250 to 800 km' },
+  h3: { t: 116, altitude: 43e3, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9: 43 to 44 km at SRB-3 separation, T+116 s, with 2.7 to 4.9 t' },
+  vegac: { t: 145, altitude: 63e3, source: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t' },
+  ariane64: { t: 143, altitude: 86e3, source: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s' },
+  pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3,
+    source: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses' },
+};
+
+/**
+ * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+321 s at the published thrust
+ * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time.
+ */
+export const CORE_LEFT: Readonly<Record<string, { share: number; source: string }>> = {
+  h3: { share: 0.068, source: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)' },
+};
+
+/** Where the third stage of a two-burn flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. Others go to the plan's own low orbit. */
+export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; source: string }>> = {
+  vegac: { altitudes: [276e3, 231e3], source: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)' },
+};
