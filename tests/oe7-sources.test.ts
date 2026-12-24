@@ -2,7 +2,7 @@
  * What Phase 3 left (docs/development/plan/S20-3B-followup.md, section 4): an uncertainty that starts from an orbit
  * OE-8 fitted (rows F1 to F3) or from a conjunction message (M1 to M3), and drag as a fitted value in the job.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { framesAt } from '../src/astro/base/frames';
 import { fromGcrf, toGcrf } from '../src/astro/tools/views';
 import { carryCovariance } from '../src/astro/tools/covariance';
@@ -18,6 +18,9 @@ import { usable } from '../src/ui/orbit/oe8/answer';
 import { dragUntold, exact, shownTone } from '../src/ui/orbit/oe8/verdict';
 import { requestOf } from '../src/ui/orbit/oe7/request';
 
+// The longest case takes under 30 s here, and a slow CI runner three times as long.
+vi.setConfig({ testTimeout: 120_000 });
+
 const el = parseTleFile(ISS).sets[0];
 const jd = el.jdEpoch + el.jdEpochFrac + 0.1;
 const forces = { el, jd, table: null, degree: 2, sun: false, moon: false, radiation: false, drag: true };
@@ -29,7 +32,7 @@ const go = () => {};
 const table = (ratio: number) => exampleObservations({ kind: 'observations', ...forces, ratio, site: { name: 'Bangkok', lat: 13.736, lon: 100.523, height: 10 }, kinds: ['azel', 'range'], hours: 24, apparent: false, seed: 1 }).text;
 const text = table(0.05);
 const ask = (more: Partial<DetermineRequest>): Done => {
-  const d = determineOrbit({ kind: 'determine', ...forces, ratio: 0.01, source: { kind: 'table', text, apparent: false }, ...more });
+  const d = determineOrbit({ kind: 'determine', ...forces, ratio: 0.01, carry: true, source: { kind: 'table', text, apparent: false }, ...more });
   if (d.status !== 'done') throw Error('no fit');
   return d;
 };
@@ -52,7 +55,7 @@ describe('the drag found from a table of angles and ranges', () => {
     expect(plain.carry!.drag).toBeUndefined();
     expect(plain.rms).toBeGreaterThan(d.rms);
     expect(() => ask({ fitDrag: true, drag: false })).toThrow('Invalid settings');
-  }, 60_000);
+  });
 
   it('a drag not told is said, and that answer is not one to start from', () => {
     // the station with a middling area: 13 hours from one site leave its drag as uncertain as it is large
@@ -66,7 +69,7 @@ describe('the drag found from a table of angles and ranges', () => {
     const seven = { ...d, residuals: [{ ...d.residuals[0], values: [0, 0, 0, 0, 0, 0, 0] }] };
     expect(exact(seven)).toBe(true);
     expect(exact({ ...seven, carry: { ...d.carry!, drag: undefined } })).toBe(false);
-  }, 60_000);
+  });
 });
 
 describe('an uncertainty that starts from a fit', () => {
@@ -114,7 +117,7 @@ describe('an uncertainty that starts from a fit', () => {
     // the drag's own share has to be seen for this to hold anything
     expect(Math.abs(carried.sigmas[1] / alone.sigmas[1] - 1)).toBeGreaterThan(0.1);
     squares.forEach((x, i) => expect(relative(carried.sigmas[i], Math.sqrt(x / N - (sums[i] / N) ** 2)), `axis ${i}`).toBeLessThan(0.06));
-  }, 60_000);
+  });
 
   it('F3: a drag without spread is the carrying of six unknowns', () => {
     const to = { r: { x: fit.r[0], y: fit.r[1], z: fit.r[2] }, v: { x: fit.v[0], y: fit.v[1], z: fit.v[2] } };

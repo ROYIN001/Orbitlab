@@ -85,7 +85,7 @@ export function runOrbitTool(input: RelativeRequest | ViewRequest | PropagationR
           return;
         }
         const accepted = input.kind === 'history-life' ? validHistoryLife(data, input)
-          : input.kind === 'determine' ? validDetermination(data) && (data.status !== 'done' || !data.carry || !!data.carry.drag === !!input.fitDrag)
+          : input.kind === 'determine' ? validDetermination(data) && (data.status !== 'done' || (!!data.carry === !!(input.carry || input.fitDrag) && !!data.carry?.drag === !!input.fitDrag))
           : input.kind === 'observations' ? validExample(data)
           : input.kind === 'uncertainty' ? validCarried(data, input.hours)
           : input.kind === 'relative' ? validRelative(data, input)

@@ -38,6 +38,8 @@ export interface DetermineRequest extends ToolForces {
   /** Positions from the element set from `jd` (hours 6, 24 or 72; every 5, 10 or 30 minutes; sigma in m, finite and above 0), or a table. */
   /** Fit C_D A / m as well, from 2.2 times `ratio`; only with `drag` (S20-3B-followup.md, section 1). */
   fitDrag?: boolean;
+  /** Give `carry` in the reply; a fitted drag gives it unasked. */
+  carry?: boolean;
   source: { kind: 'set'; hours: number; every: number; sigma: number } | { kind: 'table'; text: string; apparent: boolean };
 }
 
@@ -308,7 +310,7 @@ export function determineOrbit(p: DetermineRequest): Determination {
     ? standsOut(d, epoch, sites, observations, flight, residuals.map((r) => r.values)) : -1;
   return {
     status: 'done', epoch: isoOf(epoch, 0), why: d.fit.why, steps: d.fit.steps, flights: d.flights, size: d.fit.size,
-    condition: d.fit.condition, r: R, v: V, carry: { start: epoch, covariance: P, ...(d.drag && { drag: d.drag }) }, sigmas, fromSet, count: observations.length, kinds,
+    condition: d.fit.condition, r: R, v: V, ...((p.carry || d.drag) && { carry: { start: epoch, covariance: P, ...(d.drag && { drag: d.drag }) } }), sigmas, fromSet, count: observations.length, kinds,
     sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms, residuals, span,
     ...(odd >= 0 && { odd }),
   };

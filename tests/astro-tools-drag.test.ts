@@ -3,7 +3,7 @@
  * (src/astro/tools/drag.ts) against an independent integration of the variational equations (row G1,
  * tests/fixtures/astro/tools/drag/make_drag_fixture.py), and `determine` with its seventh unknown (rows G2 to G4, G6).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import F from './fixtures/astro/tools/drag/drag.json';
 import { EGM2008_20 } from '../src/astro/base/egm2008-20';
 import { ECSS_LEVELS } from '../src/astro/base/activity';
@@ -11,6 +11,9 @@ import type { State } from '../src/astro/base/frames';
 import { type CowellOptions, propagateCowell } from '../src/astro/propagate/core';
 import { determine, type Observation } from '../src/astro/tools/determine';
 import { dragSensitivity } from '../src/astro/tools/drag';
+
+// The longest case takes under 30 s here, and a slow CI runner three times as long.
+vi.setConfig({ testTimeout: 120_000 });
 
 const epoch = { a: F.meta.epoch[0], b: F.meta.epoch[1] };
 const eop = () => ({ dut1: 0, xp: 0, yp: 0 });
@@ -82,6 +85,22 @@ describe('determine with the drag fitted', () => {
     expect(d.drag!.cross).toHaveLength(6);
   });
 
+  it('G2: finds them back from angles and ranges of two sites without noise', () => {
+    const b = 1.6 * START, sites = [{ lat: 0.24, lon: 1.754, height: 10 }, { lat: -0.6, lon: -1.2, height: 500 }];
+    const blank: Observation[] = every(12, 30).flatMap((t, i) => [
+      { t, kind: 'azimuth-elevation' as const, twoWay: false, site: i % 2, value: [0, 0], sigma: [1e-4, 1e-4] },
+      { t, kind: 'range' as const, twoWay: false, site: i % 2, value: [0], sigma: [10] },
+    ]);
+    // the engine's own values at the truth: observed less computed, of observations that are all 0, stopped before a step
+    const values = determine(epoch, truth, sites, blank, { flight: flight(b, J2), field, fit: { onStep: () => false } });
+    expect(values.fit.why).toBe('stopped');
+    const obs = blank.map((o, i) => ({ ...o, value: values.residuals[i].map((x) => 0 - x) }));
+    const d = determine(epoch, off(truth), sites, obs, { flight: flight(START, J2), field, drag: { start: START } });
+    expect(length(less(six(d.state).slice(0, 3), six(truth).slice(0, 3)))).toBeLessThan(1e-2);
+    expect(length(less(six(d.state).slice(3), six(truth).slice(3)))).toBeLessThan(1e-5);
+    expect(Math.abs(d.drag!.b / b - 1)).toBeLessThan(1e-5);
+  });
+
   it('G3: the error of b agrees with its sigma over 60 draws', () => {
     const noise = normals(20261224), b = 1.6 * START, times = every(6, 20);
     const clean = positions(truth, b, times, 50, () => 0);
@@ -92,7 +111,7 @@ describe('determine with the drag fitted', () => {
     }
     expect(Math.sqrt(sum / 60)).toBeGreaterThan(0.75);
     expect(Math.sqrt(sum / 60)).toBeLessThan(1.25);
-  }, 90_000);
+  });
 
   it('G4: three times the drag assumed is a misfit without the option and an answer with it', () => {
     const b = 3 * START, low = stateOf(F.cases[0].state), obs = positions(low, b, every(24, 20), 50, normals(7));
@@ -100,7 +119,7 @@ describe('determine with the drag fitted', () => {
     const d = fitted(obs, off(low));
     expect(rms(d)).toBeLessThan(1.3);
     expect(Math.abs(d.drag!.b - b)).toBeLessThan(4 * d.drag!.sigma);
-  }, 60_000);
+  });
 
   it('G6: a geostationary orbit does not tell its drag, and nothing throws', () => {
     const a = 42164e3, high = stateOf([a, 0, 0, 0, Math.sqrt(field.gm / a), 0]);

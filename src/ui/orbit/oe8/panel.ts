@@ -241,7 +241,7 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
       : { kind: 'set', hours: SPANS[span.input.selectedIndex], every: EVERY[every.input.selectedIndex], sigma: sigma.valueAsNumber };
     if (chosen.kind === 'set' && !(Number.isFinite(chosen.sigma) && chosen.sigma > 0)) return clear(w.reasons.values);
     if (chosen.kind === 'table' && !chosen.text.trim()) return clear(w.reasons.empty);
-    const input: DetermineRequest = { kind: 'determine', ...forces(), fitDrag: drag.checked && fitDrag.input.checked, source: chosen };
+    const input: DetermineRequest = { kind: 'determine', ...forces(), fitDrag: drag.checked && fitDrag.input.checked, carry: true, source: chosen };
     active = new AbortController();
     const { signal } = active;
     go.textContent = n.stop;
