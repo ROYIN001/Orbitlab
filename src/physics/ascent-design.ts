@@ -36,6 +36,8 @@ const LONG_BURN_THROTTLE = 0.85;
 const LONG_BURN_THROTTLES = [1, 0.92, 0.78, 0.7] as const;
 /** The fastest the nose turns, deg/s: a wider pitch-over takes longer, and the gravity turn after it is not held back. */
 const DESIGN_TURN_RATE = 1;
+/** The same where published flights show it: PSLV-C39 and C57 have 626 m/s (inertial) at T+25 s and 2.7 km, which 1 deg/s does not reach. */
+const VEHICLE_TURN_RATE: Readonly<Record<string, number>> = { pslvxl: 2 };
 /** PEG's guidance cycle in the search and in the flight it finds, s: a long one flies four times as fast. */
 const DESIGN_CYCLE_S = 4;
 /** The cycle a finalist is flown again with when its insertion was a little too coarse for the mission, s. */
@@ -93,8 +95,9 @@ export interface DesignOutcome {
 }
 
 /** A pitch-over by `kickAngle` within `DESIGN_TURN_RATE`: a wide one takes longer than the vehicle's own. */
-export function designedPitchOver(own: GuidanceParams, kickAngle: number): Pick<GuidanceParams, 'kickAngle' | 'kickDuration' | 'maxTurnRate'> {
-  return { kickAngle, kickDuration: Math.max(own.kickDuration, kickAngle / DESIGN_TURN_RATE), maxTurnRate: DESIGN_TURN_RATE };
+export function designedPitchOver(own: GuidanceParams, kickAngle: number, vehicleId?: string): Pick<GuidanceParams, 'kickAngle' | 'kickDuration' | 'maxTurnRate'> {
+  const rate = VEHICLE_TURN_RATE[vehicleId ?? ''] ?? DESIGN_TURN_RATE;
+  return { kickAngle, kickDuration: Math.max(own.kickDuration, kickAngle / rate), maxTurnRate: rate };
 }
 
 type Apsides = Pick<OrbitalElements, 'periapsisAlt' | 'apoapsisAlt'>;
@@ -192,7 +195,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const guidanceFor = ({ kickAngle, direct, coastS, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
-    return { ...own, ...designedPitchOver(own, kickAngle), ...(direct ? { parkingAltitude: parking ? Math.min(target.perigee, PARKING_PERIGEE[vehicleDataId(vehicle)] ?? target.perigee) : target.perigee } : {}), design };
+    return { ...own, ...designedPitchOver(own, kickAngle, vehicleDataId(vehicle)), ...(direct ? { parkingAltitude: parking ? Math.min(target.perigee, PARKING_PERIGEE[vehicleDataId(vehicle)] ?? target.perigee) : target.perigee } : {}), design };
   };
   const steered = (base: MissionConfig, dynamics: DynamicsConfig, c: DesignChoice): MissionConfig => ({
     ...base, guidance: guidanceFor(c), guidanceResolved: true,
