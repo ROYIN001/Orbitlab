@@ -18,7 +18,7 @@ import { ControlFaults } from './faults';
 import type { ControlFaultOptions } from './fault-config';
 import type { RigidVehicleSnapshot } from './mass';
 import { RIGID_MODEL_VERSION } from './config';
-import { fuelAwareCoastRates, HURRIED_RESERVE, rcsImpulseEfficiencies, UNHURRIED_RESERVE } from './pointing';
+import { fuelAwareCoastRates, rcsImpulseEfficiencies } from './pointing';
 import { FlexBody, type FlexOptions } from './flex';
 import { allocateSurfaces, stepSurfaces, surfaceAuthority, surfaceFlow, surfaceNeutralMoment, surfaceWrench, type SurfaceFlow } from './surfaces';
 import { cloneWindProfile, type RigidCommand, type RigidTelemetry } from './telemetry';
@@ -181,8 +181,8 @@ export class RigidRuntime {
    * `earth.density` where the evaluation's own height is at or above 86 km. NaN: each evaluation asks its own.
    */
   heldDensity = NaN;
-  /** The share of the attitude gas one coast turn leaves untouched: more while the turn has time (`BurnSequencer.planTurn`). */
-  coastReserve = HURRIED_RESERVE;
+  /** The fastest a coast turn may go, rad/s, whatever its gas allows: a turn costs gas as its rate (`BurnSequencer.planTurn`). */
+  coastRate = Infinity;
   constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions) {
     this.earth = options.earth;
     this.wind = dispersedWind(windScenario(config), options.air);
@@ -298,14 +298,14 @@ export class RigidRuntime {
     return { center, radius, delay };
   }
 
-  /** The rate a coast turn that leaves `UNHURRIED_RESERVE` of the gas untouched may reach, rad/s (the slower of pitch and yaw); Infinity without thrusters or gas. */
-  unhurriedRate(snapshot: RigidVehicleSnapshot): number {
+  /** The rate a coast turn that uses `share` of the gas may reach, rad/s (the slower of pitch and yaw); Infinity without thrusters or gas. */
+  turnRate(snapshot: RigidVehicleSnapshot, share: number): number {
     const jets = snapshot.rcsThrusters, reservoir = snapshot.rcs.find(r => r.stageId === jets[0]?.stageId);
     const gas = reservoir ? reservoir.initialPropellantKg - (this.consumed[reservoir.stageId] ?? 0) : 0;
     if (!jets.length || !(gas > 0)) return Infinity;
     const efficiency = rcsImpulseEfficiencies(jets), inertia = Math.max(snapshot.inertia[4], snapshot.inertia[8]);
     // the budget's own balance (`fuelAwareCoastRates`): twice the rate's momentum, and the braking of the rate it has
-    return (1 - UNHURRIED_RESERVE) * gas * Math.min(efficiency.y, efficiency.z) / (3 * inertia);
+    return share * gas * Math.min(efficiency.y, efficiency.z) / (3 * inertia);
   }
 
   /**
@@ -526,9 +526,10 @@ export class RigidRuntime {
     if (((this.bodyId === 'vehicle' && this.earth.height(time, state.r) > 140e3)
       || (this.fuelAwareCoast && !(fins && aeroStart.dynamicPressure > 100))) && this.command.mode === 'auto'
       && specs.every(engine => engine.maxThrust === 0)) {
-      const budget = fuelAwareCoastRates({ requestedRatesBody: demand.desiredRates, omegaBody: sensed.omegaBody,
-        inertiaBody: start.inertia, remainingGasKg: gas, jets, ...(this.bodyId === 'vehicle' ? { reserveFraction: this.coastReserve } : {}) });
-      if (budget.limited) {
+      const asked = norm(demand.desiredRates), slow = this.bodyId === 'vehicle' && asked > this.coastRate;
+      const budget = fuelAwareCoastRates({ requestedRatesBody: slow ? scale(demand.desiredRates, this.coastRate / asked) : demand.desiredRates,
+        omegaBody: sensed.omegaBody, inertiaBody: start.inertia, remainingGasKg: gas, jets });
+      if (budget.limited || slow) {
         demand = { ...rateControl(budget.ratesBody, sensed.omegaBody, start.inertia, gains, trace), saturated: true };
         gasLimited = true;
       }

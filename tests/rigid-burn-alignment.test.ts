@@ -85,7 +85,7 @@ describe('physical burn-pointing timeout', () => {
   });
 
   /** Falcon 9's second stage a minute past the perigee of a 200 x 6,660 km orbit, its nose along its path, with `gasKg` of attitude gas and the burn to its mission's 500 km, at the next perigee, half a turn away. */
-  function coastToPerigee(gasKg: number): Simulation {
+  function coastToPerigee(gasKg: number, apogeeKm = 6660): Simulation {
     const sim = new Simulation(rigidMission('leo'), { headless: true, equations: false });
     sim.state.t = 0; sim.step(0);
     sim.vehicle.stages[0].attached = false; sim.vehicle.activeIndex = 1; sim.vehicle.fairingAttached = false;
@@ -93,7 +93,7 @@ describe('physical burn-pointing timeout', () => {
     const build = () => buildRigidVehicle(sim.vehicle, { pressure: 0, coreThrottle: 0, boosterThrottle: 0, time: 1000, rcsConsumedKgByStage: sim.rigidRuntime!.consumed });
     const own = build().rcs.find((r) => r.stageId === build().rcsThrusters[0].stageId)!;
     sim.rigidRuntime!.consumed[own.stageId] = own.initialPropellantKg - gasKg;
-    const snapshot = build(), perigee = R_EARTH + 200e3, a = R_EARTH + 3430e3, speed = Math.sqrt(MU_EARTH * (2 / perigee - 1 / a)), h = Math.SQRT1_2;
+    const snapshot = build(), perigee = R_EARTH + 200e3, a = R_EARTH + (200e3 + apogeeKm * 1e3) / 2, speed = Math.sqrt(MU_EARTH * (2 / perigee - 1 / a)), h = Math.SQRT1_2;
     // the nose along +y, the way it flies
     const body = { r: v3(perigee, 0, 0), v: v3(0, speed, 0), attitudeQ: { w: h, x: 0, y: 0, z: h }, omegaBody: v3(0, 0, speed / perigee) };
     Object.assign(sim.state, { t: 1000, status: 'coast', liftoff: true, r: body.r, v: body.v, dir: quatRotate(body.attitudeQ, v3(1, 0, 0)), altitude: 200e3, altitudeAGL: 200e3,
@@ -106,19 +106,47 @@ describe('physical burn-pointing timeout', () => {
 
   it('turns slowly to a far burn when the gas is short, and lights it', () => {
     const sim = coastToPerigee(6);
-    expect(sim.burns.unhurriedTurn).toBe(true);
     expect(sim.burns.preorientS).toBeGreaterThan(400);
+    expect(sim.burns.coastRate()).toBeLessThan(0.2 * Math.PI / 180);
     while (!sim.done && sim.state.t < 13000 && !sim.events.some((e) => /burnComplete|burnAlignmentTimeout/.test(e.key))) sim.step(sim.suggestedDt());
     expect(sim.events.map((e) => e.key)).toContain('evt.burnComplete');
   }, 120_000);
 
   it('leaves a turn alone that has gas to spare', () => {
     // gas for a hundred times the rate
-    const sim = coastToPerigee(30), rate = sim.rigidRuntime!.unhurriedRate.bind(sim.rigidRuntime!);
-    sim.rigidRuntime!.unhurriedRate = (snapshot) => 100 * rate(snapshot);
+    const sim = coastToPerigee(30), rate = sim.rigidRuntime!.turnRate.bind(sim.rigidRuntime!);
+    sim.rigidRuntime!.turnRate = (snapshot, share) => 100 * rate(snapshot, share);
     sim.burns.scheduleNextBurn(sim.state.elements);
-    expect(sim.burns.unhurriedTurn).toBe(false);
+    expect(sim.burns.coastRate()).toBe(Infinity);
     expect(sim.burns.preorientS).toBe(240);
+  });
+
+  it('follows its path to a burn along it when the gas is short, and lights it with gas left', () => {
+    // Falcon Heavy to 500 km began its turn half an orbit early, 180 degrees off, at 0.02 deg/s against the path's 0.07, and never arrived.
+    const sim = coastToPerigee(3, 521);
+    expect(sim.state.nextBurnTime - sim.state.t).toBeGreaterThan(2000);
+    expect(sim.burns.preorientS).toBe(20);
+    while (!sim.done && !sim.events.some((e) => /burnComplete|burnAlignmentTimeout/.test(e.key))) sim.step(sim.suggestedDt());
+    expect(sim.events.map((e) => e.key)).toContain('evt.burnComplete');
+    expect(sim.state.rigid!.rcsPropellantKg).toBeGreaterThan(1.5);
+  }, 120_000);
+
+  it('starts a slow turn as early as its gas asks for, and turns the usual way when the gas is not enough', () => {
+    /** The lead, s, and the rate through the turn, deg/s, of a stage whose turns may reach `degPerS` on a quarter of its gas. */
+    const plan = (degPerS: number): { lead: number; rate: number } => {
+      const sim = coastToPerigee(6);
+      sim.rigidRuntime!.turnRate = (_, share) => share / 0.25 * degPerS * Math.PI / 180;
+      sim.burns.scheduleNextBurn(sim.state.elements);
+      const lead = sim.burns.preorientS;
+      sim.state.t = sim.state.nextBurnTime - 1;
+      return { lead, rate: sim.burns.coastRate() * 180 / Math.PI };
+    };
+    const quick = plan(0.5), slow = plan(0.05), late = plan(0.01), none = plan(0.002);
+    expect(slow.lead).toBeGreaterThan(quick.lead);
+    expect(slow.rate).toBeLessThanOrEqual(0.0501);
+    expect(late.rate).toBeGreaterThan(0.01);
+    expect(late.rate).toBeLessThan(0.032);
+    expect(none).toEqual({ lead: 240, rate: Infinity });
   });
 
   it('turns before a plane change to the plane the burn then flies', () => {

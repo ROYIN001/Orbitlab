@@ -43,7 +43,6 @@ import { configuredDispersion } from './dispersed-flight';
 import { attitudeTestStub, validateAttitudeTestSpec, type AttitudeTestRecord, type AttitudeTestSpec } from './rigid/attitude-test';
 import { limitAscentCommand } from './rigid/control';
 import { nosePointingTarget } from './rigid/guidance-attitude';
-import { HURRIED_RESERVE, UNHURRIED_RESERVE } from './rigid/pointing';
 import { ESCAPE } from './rigid/escape';
 import { AeroEnvelopeEvents } from './rigid/envelope-events';
 import { buildRigidVehicle } from './rigid/mass';
@@ -1109,7 +1108,7 @@ export class Simulation {
       throttleCmd = 0;
       s.ascentPhase = null;
     }
-    if (this.rigidRuntime) this.rigidRuntime.coastReserve = s.status === 'coast' && this.burns.unhurriedTurn && s.nextBurnTime > s.t ? UNHURRIED_RESERVE : HURRIED_RESERVE;
+    if (this.rigidRuntime) this.rigidRuntime.coastRate = this.burns.coastRate();
     if (this.rigidRuntime?.command.mode === 'auto') {
       // Terminal steering freeze: hold the command in an orbital burn's last
       // seconds (RIGID_STEERING_FREEZE_S).

@@ -17,13 +17,12 @@ import { BURN_IGNITION_ALIGNMENT, BURN_PREORIENT_TIME, MAX_REPLANS, RIGID_BURN_I
 
 /** Longest a six-DOF burn waits for its attitude, s. */
 const MAX_ALIGNMENT_S = 1800;
-/**
- * A slow coast turn's time over its angle at the rate its gas allows: at the least (starting and stopping it), and as planned: the turn back to
- * the velocity after the burn before costs a quarter of the gas, and one shared between pitch and yaw costs up to 1.4 times one about either.
- */
-const TURN_LEAST = 1.3, TURN_PLANNED = 2.5;
-/** The time a slow turn takes to settle, s. */
-const TURN_SETTLE_S = 120;
+/** The share of its attitude gas a turn may use when it has the time to go slowly, and at the most (`fuelAwareCoastRates`). */
+const EASY_SHARE = 0.25, FULL_SHARE = 0.8;
+/** A slow turn's time over its angle at its rate, and the time it takes to settle, s. */
+const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
+/** A burn whose attitude is within this of the path at its ignition is along the path; a stage short of gas follows its path up to so long before it, s. */
+const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
 /** The most eccentric parking orbit a transfer still leaves at the node its plane change needs. */
 const NODE_START_MAX_E = 0.02;
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
@@ -40,9 +39,10 @@ export class BurnSequencer {
   burnIgnited = false;
   /** How long the current burn may wait for its attitude (six-DOF), s. */
   alignmentAllowanceS = BURN_PREORIENT_TIME;
-  /** How long before the scheduled burn the stack turns to its attitude, s, and whether it can turn slowly (`planTurn`). */
+  /** How long before the scheduled burn the stack turns to its attitude, s, and the fastest it goes there and along its path until then, rad/s (`planTurn`). */
   preorientS = BURN_PREORIENT_TIME;
-  unhurriedTurn = false;
+  private turnRate = Infinity;
+  private pathRate = Infinity;
   rigidBurnForecast: { burn: BurnPlan; time: number; context: string; r: Vec3; v: Vec3 } | null = null;
   rigidTransfer: { burn: BurnPlan; context: string; direction: Vec3; requiredDv: number; deliveredDv: number } | null = null;
   /**
@@ -1021,31 +1021,53 @@ export class BurnSequencer {
    * How long before its ignition at `time` the stack turns to a burn's attitude, s: `BURN_PREORIENT_TIME`, or longer for a
    * six-DOF stage so short of attitude gas that it does better to turn slowly. A turn costs gas as its rate: two of 21 and 15
    * degrees flown as fast as the gas allowed, with minutes in hand, took 14 of the 20 kg Falcon 9's second stage had left, and
-   * the last burn of a flight to a high orbit then waited for an attitude the stage could no longer reach. `unhurriedTurn`
-   * says that a turn at the rate a controller with gas to spare asks for would cost too much, and that there is the time.
+   * the last burn of a flight to a high orbit then waited for an attitude the stage could no longer reach. Such a stage goes
+   * as slowly as its time allows (`coastRate`).
    */
   private planTurn(burn: BurnPlan, at: { r: Vec3; v: Vec3 }, time: number): void {
     this.preorientS = BURN_PREORIENT_TIME;
-    this.unhurriedTurn = false;
+    this.turnRate = this.pathRate = Infinity;
     const runtime = this.sim.rigidRuntime, snapshot = runtime?.snapshot, s = this.sim.state;
     if (!runtime || !snapshot) return;
-    const rate = runtime.unhurriedRate(snapshot), acceleration = runtime.coastArrestRate(snapshot, 1);
+    const easy = runtime.turnRate(snapshot, EASY_SHARE), acceleration = runtime.coastArrestRate(snapshot, 1);
     const asked = (angle: number): number => Math.min(runtime.controlGains.attitudeGain.y * angle, Math.sqrt(acceleration * angle));
-    if (rate >= asked(Math.PI)) return;
-    // The nose follows the velocity until the turn begins, so the turn is from the velocity then, or from where the nose is now when it begins at once:
-    // the earlier the start the further the velocity still has to swing, and the start is moved back until the turn fits.
+    if (easy >= asked(Math.PI)) return;
+    // The nose follows the velocity until the turn begins, so the turn is from the velocity then, or from where the nose is now when it begins at once.
     const to = this.burnAttitude(burn, at, s.dir), left = time - s.t;
     const angleFrom = (before: number): number => angleBetween(to, before < left
       ? propagateCoast(this.sim.earth, s, s.t, left - before, { forecast: true })?.v ?? s.dir : s.dir);
     let angle = angleFrom(BURN_PREORIENT_TIME);
-    if (rate >= asked(Math.max(angle, angleBetween(s.dir, s.v)))) return;
-    if (TURN_LEAST * angle / rate + TURN_SETTLE_S > left) return;
-    this.unhurriedTurn = true;
-    for (let i = 0; i < 6; i++) {
-      const turn = Math.min(left, TURN_PLANNED * angle / rate + TURN_SETTLE_S);
-      if (turn <= this.preorientS) break;
-      angle = angleFrom(this.preorientS = turn);
+    const behind = angleBetween(s.dir, s.v);
+    if (easy >= asked(Math.max(angle, behind))) return;
+    // Along the path: as fast as the path turns, and half as much again, or what it takes to catch up with it in a third of the time.
+    const swing = (o: { r: Vec3; v: Vec3 }): number => MU_EARTH * norm(cross(o.r, o.v)) / (norm(o.r) ** 3 * dot(o.v, o.v));
+    const path = Math.max(swing(s), swing(at)), follow = path + Math.max(path / 2, 3 * behind / Math.max(1, left));
+    // The path itself brings the nose to a burn along it, and the stage has only its slow swing to stop. Turning there ahead and waiting costs a turn of
+    // 15 degrees on a low orbit, or, begun half an orbit ahead at the rate the gas allows, one of 180 degrees that never ends (Falcon Heavy to 500 km).
+    if (angleFrom(0) < ALONG_PATH) {
+      this.preorientS = ALONG_PATH_LEAD_S;
+      this.turnRate = this.pathRate = follow;
+      return;
     }
+    // The earlier the start the further the velocity still has to swing: the start is moved back until the turn fits, or to now.
+    let lead = BURN_PREORIENT_TIME;
+    for (let i = 0; i < 6; i++) {
+      const turn = Math.min(left, TURN_MARGIN * angle / easy + TURN_SETTLE_S);
+      if (turn <= lead) break;
+      angle = angleFrom(lead = turn);
+    }
+    const rate = Math.max(easy / 2, TURN_MARGIN * angle / Math.max(1, Math.min(left, lead) - TURN_SETTLE_S));
+    if (rate > runtime.turnRate(snapshot, FULL_SHARE)) return;
+    this.preorientS = lead;
+    this.turnRate = rate;
+    this.pathRate = follow;
+  }
+
+  /** The fastest the stage turns on its way to the scheduled burn, rad/s; Infinity when only its gas limits it. */
+  coastRate(): number {
+    const s = this.sim.state;
+    if (s.status !== 'coast' || !(s.nextBurnTime > s.t)) return Infinity;
+    return s.nextBurnTime - s.t < this.preorientS ? this.turnRate : this.pathRate;
   }
 
   /**
