@@ -1620,9 +1620,15 @@ For Falcon 9, Falcon Heavy, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electr
 (`DESIGNED_VEHICLES`, `src/config/designed-ascent.ts`) a flight nobody has flown gets its own
 ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
-a button does. A search flies 10 to 40 ascents headlessly in the point mass:
+a button does. A search flies up to 40 ascents headlessly in the point mass:
 
-- **Pitch-over**: 1.5 to 24° at no more than 1 °/s, then narrowed twice around the best; 32 and 42°
+- **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
+  atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
+  `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
+  point, within 100 m. The search below runs where that does not end on the target, and on the
+  vehicles without such a path.
+
+- **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
 - **Gravity turn** along the airflow until the dynamic pressure falls below 500 Pa, then the explicit
   guidance (PEG, §5.1) with a 4 s cycle, on the launch azimuth the operator publishes where there is
@@ -1635,7 +1641,12 @@ a button does. A search flies 10 to 40 ascents headlessly in the point mass:
   1.2 rad and not 0.8. Where that leaves under 1 % of the stage's propellant, or misses, two burns are
   tried as well and win when they reach the target.
 - **A transfer orbit** on Falcon 9, Falcon Heavy, H-IIA 202 and H3 passes through a near-circular
-  parking orbit first (`TRANSFER_PARKING`), as their published first cut-offs show.
+  parking orbit first (`TRANSFER_PARKING`), cut off at the height their operators show
+  (`parkingCutoff`: 165 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
+  PSLV-XL enters a high ellipse in one burn that ends 5 to 25° past its perigee.
+- **Launch time**: a flight that leaves on a published azimuth turns into its plane late and comes
+  out up to 4° east of it. The design carries that angle (`nodeShiftDeg`), and its launch windows
+  open as much earlier.
 - **Load**: a flight may pass the vehicle's max-q placard by 2 %. Most placards are estimates, so
   where even the gentlest ascent passes one, that ascent's load is the limit instead.
 - **Choice**: the most mass left once the burns still owed to the target are paid. The best four are
@@ -1650,8 +1661,7 @@ a button does. A search flies 10 to 40 ascents headlessly in the point mass:
 The result is stored in the mission as ordinary guidance figures with `guidance.design` beside them,
 so a saved mission flies again without a search. Crewed flights, flights to a station, suborbital
 flights, custom vehicles, vehicles with a stored programme and missions with guidance set by hand are
-not designed, nor is Falcon 9 to an apogee above 2 000 km (`HELD_BACK_ABOVE`), whose designed parking
-orbit stands too high. Where nothing is found the vehicle's own guidance flies and the setup says so.
+not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
 
 **How near it comes.** On 11 published ascents opened only after the method was frozen, the height was
 off by 18.6 % on average and the speed by 8.6 %; the app before was off by 28.1 and 13.3 %. The bound
