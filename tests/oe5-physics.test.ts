@@ -291,7 +291,7 @@ describe('OE-5 mass, engine and force integration', () => {
     expect(near?.status).toBe('shortfall');
     expect(near).not.toHaveProperty('track');
     expect(near).not.toHaveProperty('miss');
-  }, 30000);
+  }, 90000); // up to 17 s on CI
   it('distinguishes forecast inputs, table boundaries and invalid data', () => {
     const future = '2040-02-29T00:00:00Z';
     expect(ok(low,{ ...all,utc:future }).sources).toMatchObject({ held:true, mixed:true });
