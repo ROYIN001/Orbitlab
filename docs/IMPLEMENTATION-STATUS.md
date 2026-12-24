@@ -492,8 +492,8 @@ in [the gate report](development/reports/S20-gate-phase-3.md):
 | OE-4 finite burns | done: burns of finite length, a target in another plane, and the rendezvous corrected for J2 |
 | OE-5 Lambert transfers | done: several turns, both ways round, out of plane, with perturbations and finite burns |
 | OE-6 relative motion | done: Clohessy–Wiltshire and Yamanaka–Ankersen beside the two-body path |
-| OE-7 position uncertainty | done from typed figures and from the object's own element sets. A conjunction message and OE-8's result cannot be chosen yet |
-| OE-8 orbit from observations | done for positions, angles, range and range rate. The drag and radiation coefficients are given, not fitted |
+| OE-7 position uncertainty | done: from typed figures, the object's own element sets, OE-8's result or a conjunction message |
+| OE-8 orbit from observations | done for positions, angles, range and range rate, with the drag fitted on request. The radiation coefficient is given, not fitted |
 | OE-9 repeat and Sun-synchronous orbits; lifetime from history | done: one model in Orbit, Build and Launch; and a window for the day an object comes down, from its own element sets |
 
 Phase 2.5, the physics made finer and the gaps of Phase 2 closed, on the same branch:
