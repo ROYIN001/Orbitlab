@@ -877,7 +877,7 @@ export const DIRECT_APOAPSIS_CAP = 2000e3;
  * A constant whose justification is a measurement should point at the
  * measurement, not carry a snapshot of it, so that is what this does.
  *
- * In the W-L Soyuz-2.1a grid all three payloads close at 200 km, the two
+ * In the Soyuz-2.1a grid all three payloads close at 200 km, the two
  * lighter ones close at 250 km, and none closes at 300 km. Above the
  * ceiling the launcher is aimed at the transfer orbit it CAN fly accurately
  * (200 × target), reaches it with propellant to spare and ends `off target`

@@ -32,7 +32,8 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
 };
 
 /** The same flights on the ascent the app searches for (S20-LV): 46 of 58 rows agree, 35 on the vehicles' own guidance. Re-recorded 2026-12-24 for
- * the published boost paths (S20-LV §10): PSLV-C52 has 19 rows of 22 (18 before) and H3 F3 9 of 12 (as before, with the heights about the core's cut-off now 25 to 31 % low). */
+ * the published boost paths (S20-LV §10), and again for the ascent planned on the whole burn (docs/PHYSICS.md §5.1): H3 F3 keeps 9 rows of 12, but misses
+ * the fairing where it missed the heights about the core's cut-off. */
 const DESIGNED: Record<string, readonly string[]> = {
   electronNtt: ['seco/time', 'kickSep/time'],
   ariane64Va267: [],

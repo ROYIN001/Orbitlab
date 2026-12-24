@@ -304,14 +304,6 @@ export interface VehicleSpec {
    * every other launcher, whose plane is set by the moment of liftoff.
    */
   targetPlane?: boolean;
-  /**
-   * How fast its ascent's closed loop may swing the nose, deg/s.
-   * Absent: `ASCENT_COMMAND_RATE`, 1°/s, the ceiling sized for a stage
-   * that coasts on after its cut-off (C01: Vostok-K's Blok E, which cannot be
-   * relit and lets its spacecraft go ten seconds after it, is let follow its
-   * last pitch-down at the point-mass model's 3°/s; src/data/vehicles.ts).
-   */
-  ascentCommandRate?: number;
   /** Reference drag area override (m^2); default from max diameter */
   dragArea?: number;
   /** Crewed launches supported */

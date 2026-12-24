@@ -380,7 +380,8 @@ Soyuz-2.1a included:
   ceiling took its Centaur V from 40° to 12° in 8 s); a gimballed stage followed it and coasted
   away turning that fast, and 27 N thrusters take minutes to stop that. The six-DOF command is now
   rate-limited to 1 °/s in vacuum ascent — faster than any normal steering, so only those swings
-  are touched. A cap on how fast the stage itself may turn, sized on its thrusters, was tried and
+  are touched. Since 2026-12-24 the limit holds in both flight models, from the moment the closed loop has a share
+  in the command, and the apoapsis ceiling is gone (PHYSICS.md §5.1). A cap on how fast the stage itself may turn, sized on its thrusters, was tried and
   was too tight for a heavy Centaur that has to pitch down quickly to hold its apoapsis. And a burn
   now waits for its attitude as long as the stage's thrusters need to stop the rotation it has and
   swing half a turn, with half as much again in hand (never less than the 240 s pre-orientation,
@@ -428,8 +429,9 @@ Soyuz-2.1a included:
 Per-vehicle six-DOF guidance: where the point-mass programme pitches over at an angle of attack a
 rigid airframe cannot hold near max-Q, the vehicle carries its own six-DOF overrides
 (`guidanceDefaultsSixDof` in `src/data/vehicles.ts`): Soyuz-2.1a's early, longer kick (the
-programme it was accepted with), the historical R-7s' likewise, and Falcon 9's 3.5° kick, fitted to
-webcast telemetry (VALIDATION.md, F5).
+programme it was accepted with), and three historical vehicles' (Vostok, Mercury-Redstone, Saturn V 506) likewise. Falcon 9's 3.5° kick,
+fitted to webcast telemetry (VALIDATION.md, F5), was retired on 2026-12-24, and so were Sputnik's 5° and Vostok-K's 4° over 12 s:
+both models fly one programme (PHYSICS.md §5.2).
 
 ## The flexible vehicle (roadmap P05, 2026-09-23)
 

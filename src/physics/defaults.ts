@@ -86,8 +86,9 @@ export function guidanceForVehicle(spec: VehicleSpec, base: GuidanceParams = DEF
   return { ...base, ...(spec.guidanceDefaults ?? {}), ...rigid };
 }
 
-/** How long a kick of another angle takes on `own`: its own duration, or a second a degree, whichever is longer. A duration that is its own wide kick's goes with that kick. */
+/** How long a kick takes on `own`: its own kick as long as it has, another angle that long or a second a degree, whichever is longer. A duration that is its own wide kick's goes with that kick. */
 export function kickDurationFor(own: Pick<GuidanceParams, 'kickAngle' | 'kickDuration'>, kickAngle: number): number {
+  if (kickAngle === own.kickAngle) return own.kickDuration;
   return Math.max(own.kickDuration === own.kickAngle ? DEFAULT_GUIDANCE.kickDuration : own.kickDuration, kickAngle);
 }
 
@@ -95,4 +96,10 @@ export function kickDurationFor(own: Pick<GuidanceParams, 'kickAngle' | 'kickDur
 export function withOverrides(own: GuidanceParams, overrides: Partial<GuidanceParams>): GuidanceParams {
   const { kickAngle, kickDuration } = overrides;
   return { ...own, ...(kickAngle !== undefined && kickDuration === undefined && { kickDuration: kickDurationFor(own, kickAngle) }), ...overrides };
+}
+
+/** An operator's stored values with another kick angle: a stored duration that is only what the old kick took (the auto-tuner stores every value) goes with that kick. */
+export function withKickAngle(own: GuidanceParams, overrides: Partial<GuidanceParams>, kickAngle: number): Partial<GuidanceParams> {
+  const { kickDuration, ...rest } = overrides, typed = kickDuration !== undefined && kickDuration !== kickDurationFor(own, overrides.kickAngle ?? own.kickAngle);
+  return { ...rest, ...(typed && { kickDuration }), kickAngle };
 }

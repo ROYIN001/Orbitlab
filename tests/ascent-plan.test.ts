@@ -9,12 +9,16 @@ import { describe, expect, it } from 'vitest';
 import { VEHICLES, vehicleById } from '../src/data/vehicles';
 import { apoapsisOf, burnAhead, flyPlan, planAscent, plannedPitch, speedAhead, timeFor, type PlanSegment, type PlanState, type PlanTarget } from '../src/physics/ascent-plan';
 import { DEG, G0, MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { orbitById } from '../src/data/orbits';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
+import { burnProfile } from '../src/physics/explicit-guidance';
 import { ellipseVelocityAt } from '../src/physics/guidance';
 import { designedPitchOver } from '../src/physics/ascent-design';
+import { Simulation } from '../src/physics/simulation';
 import { VehicleModel } from '../src/physics/vehicle';
 import type { DesignSettings } from '../src/config/designed-ascent';
-import { allCases, caseKey, flyCase } from './fleet-harness';
+import type { VehicleSpec } from '../src/types';
+import { LAUNCH_TIME, allCases, caseKey, flyCase } from './fleet-harness';
 import { NoseWatch, type NoseSwing } from './nose-swing';
 
 const target = (altitude: number): PlanTarget => ({ r: R_EARTH + altitude, at: () => ({ vz: 0, vh: Math.sqrt(MU_EARTH / (R_EARTH + altitude)) }) });
@@ -78,6 +82,67 @@ describe('the burn ahead', () => {
     const whole = burnAhead(new VehicleModel(vehicleById('falcon9'), 8000), 0, 0), half = burnAhead(new VehicleModel(vehicleById('falcon9'), 8000), 0, 0, 0.5);
     expect(half.at(-1)!.tb).toBeCloseTo(2 * whole.at(-1)!.tb, 6);
     expect(half[0]).toEqual(whole[0]);
+  });
+});
+
+describe('the burn ahead, where something is still to happen', () => {
+  /** A launcher just off the pad: its core lit, and the strap-ons that are lit there. */
+  const lit = (spec: VehicleSpec, payload: number): VehicleModel => {
+    const vehicle = new VehicleModel(spec, payload), core = vehicle.stages[0];
+    vehicle.igniteStage(core, 0);
+    for (const b of core.boosters) if (!b.spec.igniteAt) vehicle.igniteBooster(b, 0);
+    return vehicle;
+  };
+  /** When each stretch of the burn ends, s from now. */
+  const ends = (burn: readonly PlanSegment[]): number[] => burn.reduce<number[]>((out, g) => [...out, (out.at(-1) ?? 0) + g.tb], []);
+  /** How long the stages burn before the first gap, s. */
+  const toGap = (burn: readonly PlanSegment[]): number => ends(burn)[burn.findIndex((g) => g.a0 === 0) - 1];
+
+  it('does not change when the fairing goes, on the first stage or later', () => {
+    for (const id of ['atlasv551', 'falcon9']) {
+      const vehicle = new VehicleModel(vehicleById(id), 5000), before = burnAhead(vehicle, 0, 0);
+      vehicle.fairingAttached = false;
+      expect(burnAhead(vehicle, 0, 0), id).toEqual(before);
+    }
+  });
+
+  it('counts a commanded cut-off from lift-off, for a stage not lit yet too', () => {
+    const spec = structuredClone(vehicleById('longmarch3be'));
+    spec.stages[1].cutoffAt = 260;
+    const burn = burnAhead(lit(spec, 5000), 0, 0), gaps = burn.flatMap((g, i) => (g.a0 === 0 ? [i] : []));
+    expect(ends(burn)[gaps[1] - 1]).toBeCloseTo(260, 6);
+  });
+
+  it('lights strap-ons when they are lit, and lets them go with a core that runs dry first', () => {
+    const spec = structuredClone(vehicleById('pslvxl'));
+    spec.stages[0].boosters![1].igniteAt = 100;
+    const own = burnAhead(lit(vehicleById('pslvxl'), 1000), 0, 0), late = burnAhead(lit(spec, 1000), 0, 0);
+    expect(ends(own).some((t) => Math.abs(t - 25) < 1e-6)).toBe(true);
+    const at = ends(late).findIndex((t) => Math.abs(t - 100) < 1e-6);
+    expect(at).toBeGreaterThanOrEqual(0);
+    // more thrust from there, until the core's own burnout and no longer, though the pair has 40 s left to burn
+    expect(late[at + 1].a0).toBeGreaterThan(late[at].a0 / (1 - late[at].tb * late[at].a0 / late[at].ve));
+    expect(toGap(late)).toBeCloseTo(toGap(own), 6);
+    expect(toGap(late)).toBeLessThan(115);
+  });
+
+  it('cuts a group of strap-ons off by its clock, its load left in it', () => {
+    const spec = structuredClone(vehicleById('longmarch3be')), group = spec.stages[0].boosters![0];
+    group.thrustSteps = [{ t: 90, level: 0 }];
+    expect(ends(burnAhead(lit(spec, 5000), 0, 0))[0]).toBeCloseTo(90, 6);
+  });
+
+  it('counts a staging gap down as it is flown, as PEG and IGM do', () => {
+    const vehicle = lit(vehicleById('h2a202'), 4000), [core, second] = vehicle.stages;
+    const part = second.spec.sepDelay!, light = second.spec.ignitionDelay!;
+    for (const b of core.boosters) b.attached = false;
+    vehicle.cutoffStage(core, 300);
+    const gaps = (t: number): number[] => [burnAhead(vehicle, t, 0)[0].tb, burnProfile(vehicle, t, { excludeWeakFinal: false, maxAccel: 0 })![0].tb];
+    for (const gap of gaps(300)) expect(gap).toBeCloseTo(part + light, 9);
+    for (const gap of gaps(303)) expect(gap).toBeCloseTo(part + light - 3, 9);
+    vehicle.separateStage(core, 300 + part);
+    for (const gap of gaps(300 + part)) expect(gap).toBeCloseTo(light, 9);
+    for (const gap of gaps(300 + part + 4)) expect(gap).toBeCloseTo(light - 4, 9);
   });
 });
 
@@ -177,6 +242,44 @@ describe('the ascent plan', () => {
   });
 });
 
+describe('the turn of a stack that has lost an engine', () => {
+  const F9 = 'falcon9';
+  const onPad = (id: string): VehicleModel => { const v = new VehicleModel(vehicleById(id), 10_000); v.igniteStage(v.stages[0], -10); return v; };
+
+  it('knows the share its climb has left, and does not count an engine shut down as planned', () => {
+    const v = onPad(F9), st = v.stages[0], whole = v.thrust(0, 101_325, 1).thrust, weight = v.totalMass() * G0;
+    expect(v.climbShare(whole, 101_325)).toBeUndefined();
+    st.engineFraction = 8 / 9;
+    const left = v.thrust(0, 101_325, 1).thrust, share = v.climbShare(left, 101_325)!;
+    expect(left).toBeCloseTo(whole * 8 / 9, 0);
+    // an engine fewer is a ninth of the thrust and two fifths of the climb
+    expect(share).toBeCloseTo((left - weight) / (whole - weight), 6);
+    expect(share).toBeGreaterThan(0.55);
+    expect(share).toBeLessThan(0.7);
+    // less thrust than weight: no turn at all
+    st.engineFraction = 3 / 9;
+    expect(v.climbShare(v.thrust(0, 101_325, 1).thrust, 101_325)).toBe(0);
+    const apollo = new VehicleModel(vehicleById('saturnv506'), 40_000), sic = apollo.stages[0], events = sic.spec.engineEvents!;
+    apollo.igniteStage(sic, -10);
+    sic.engineFraction = 4 / 5;
+    sic.engineEventsDone = events.findIndex((e) => e.shutdown?.length) + 1;
+    expect(apollo.climbShare(3e7, 0)).toBeUndefined();
+    sic.engineEventsDone = 0;
+    expect(apollo.climbShare(3e7, 0)).toBeLessThan(1);
+  });
+
+  // Both ended in the sea with a pitch floor that fell at the whole stack's rate.
+  it.each([3, 10, 30])('brings Falcon 9 and half its rated payload to orbit with an engine out at T+%i s', (time) => {
+    const c = allCases().find((x) => caseKey(x) === 'falcon9/leo/50')!;
+    const sim = new Simulation({ vehicleId: F9, satelliteId: 'cubesats', siteId: c.site, orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById(F9)), guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE, mode: 'engineOut', time, stage: 0 }, boosterRecovery: false, payloadMassOverride: c.mass, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
+    let guard = 0;
+    while (!sim.done && (sim.state.t < 60 || sim.state.status === 'ascent') && guard++ < 1e6) sim.step(sim.suggestedDt());
+    expect(sim.events.some((e) => e.key === 'evt.parkingOrbit'), sim.events.map((e) => e.key).join(' ')).toBe(true);
+    expect(sim.vehicle.deltaVRemaining()).toBeGreaterThan(1000);
+  }, 60_000);
+});
+
 describe('the nose at a separation', () => {
   const swings = (key: string, design?: DesignSettings): NoseSwing[] => {
     const c = allCases().find((x) => caseKey(x) === key)!;
@@ -187,8 +290,10 @@ describe('the nose at a separation', () => {
   };
   const largest = (s: readonly NoseSwing[]): number => Math.max(0, ...s.map((x) => x.deg));
 
-  // 7 to 38° on the law before the plan; Proton-M and Angara-A5 at the payload they fly to a transfer orbit.
-  it.each(VEHICLES.filter((v) => v.sites.length > 0).map((v) => v.id))('%s: neither falls nor rises by more than 5° on its own guidance', (id) => {
+  // 3.6° on Soyuz-2.1a and 6 to 39° on the others with the law before the plan; Proton-M and Angara-A5 at the payload they
+  // fly to a transfer orbit. A nose that only rises counts nothing here: Soyuz-2.1b's does, by 24° over half a minute after
+  // its core parts, when the closed loop takes over from a programme stored for Soyuz-2.1a (docs/PHYSICS.md §5.1).
+  it.each(VEHICLES.filter((v) => v.sites.length > 0).map((v) => v.id))('%s: does not fall and rise again by more than 5° on its own guidance', (id) => {
     const seen = swings(id === 'protonm' || id === 'angaraa5' ? `${id}/gto/50` : `${id}/leo/50`);
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
   }, 60_000);

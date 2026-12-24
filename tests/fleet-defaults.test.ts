@@ -84,7 +84,7 @@ import {
 } from '../src/physics/mission';
 import { probeInsertion } from '../src/physics/autotune';
 import { physicalApsides, type PhysicalApsides } from '../src/physics/rigid/orbit-prediction';
-import { LIQUID_TAILOFF_S, SOLID_TAILOFF_S, TAILOFF_SPAN } from '../src/physics/vehicle';
+import { LIQUID_TAILOFF_S, TAILOFF_SPAN } from '../src/physics/vehicle';
 import type { MissionConfig } from '../src/types';
 import { BUILTIN_LESSONS } from '../src/lessons/catalog';
 import { lessonConfig } from '../src/lessons/config';
@@ -269,9 +269,9 @@ describe('excluded combinations', () => {
    */
   it('a retrograde apsis trim moves the apsis it was aimed at', () => {
     const byKey = new Map(allCases().map((c) => [caseKey(c), c]));
-    // The orbit each burn leaves, read once the engine's tail-off is over (no engine in the fleet tails off for
-    // longer than a solid's).
-    const settle = TAILOFF_SPAN * Math.max(LIQUID_TAILOFF_S, SOLID_TAILOFF_S);
+    // The orbit each burn leaves, read once the engine's tail-off is over (the three stages that reach orbit
+    // here, two Centaurs and the LE-5B's, are liquid; the H-IIA's trims three seconds after its cut-off).
+    const settle = TAILOFF_SPAN * LIQUID_TAILOFF_S;
     const ends = ['evt.parkingOrbit', 'evt.burnComplete'];
     for (const key of ['atlasv551/iss/50', 'vulcan/iss/50', 'h2a202/iss/90']) {
       const c = byKey.get(key)!;
@@ -289,7 +289,7 @@ describe('excluded combinations', () => {
           read.push({ ...waiting.shift()!, apsides: physicalApsides(s.earth, { r: s.state.r, v: s.state.v }, s.state.t) });
         }
       };
-      const sim = flyCase(c, undefined, undefined, watch, DESIGNED_ASCENTS[key]);
+      const sim = flyCase(c, undefined, undefined, watch);
       const log = `${key}: ` + sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
       expect(acceptanceFailures(sim, c), log).toEqual([]);
       // the last burn ends the mission inside its own tail-off: the flight is coasted on to read it
@@ -1033,9 +1033,10 @@ describe('known profile deviations', () => {
   it('Vega-C records the first AVUM+ ignition before the later burn', () => {
     const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650, 3 * 3600);
     const t = evTime('evt.ignition', 3)(sim);
-    // S20-LV: the Zefiro 9 now leaves the stack in a 498 × 198 km orbit by itself, so AVUM+ waits for the apogee (339.24 s and 3023 s before)
-    expect(t).toBeCloseTo(5639.4, 0);
-    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(8333.7, 0);
+    // On the ascent plan AVUM+ first trims at T+335 s and then waits for the apogee (S20-LV: 5639.4 s and 8333.7 s, the Zefiro 9
+    // having left the stack in a 498 × 198 km orbit by itself; 339.24 s and 3023 s before that)
+    expect(t).toBeCloseTo(334.94, 0);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3011.8, 0);
   }, 60000);
 
   /**
@@ -1056,14 +1057,15 @@ describe('known profile deviations', () => {
    *
    * S20-LV: on Vulcain 2.1's 1 371 kN and the published masses the apogee burn
    * leaves the perigee low, and a trim one revolution on ends the mission at
-   * T+25 827 s, so the horizon is ten hours now.
+   * T+25 827 s, so the horizon is ten hours now. On the ascent plan the first
+   * burn starts two seconds after the cut-off and the trim ends it at T+19 871 s.
    */
   it("Ariane 64's GTO mission completes a revolution after insertion", () => {
     const sim = flyReference('ariane64', 'kourou', 'gto', 'cubesats', 5750, 10 * 3600);
     const t = evTime('evt.targetOrbit')(sim);
     const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
-    expect(t, log).toBeGreaterThan(24500);
-    expect(t, log).toBeLessThan(27500);
+    expect(t, log).toBeGreaterThan(18500);
+    expect(t, log).toBeLessThan(21500);
   }, 60000);
 });
 
@@ -1165,8 +1167,8 @@ function flyCircular(vehicle: string, site: string, mass: number, hKm: number, i
  *
  * W-L: the complete 200 km row closes for Soyuz-2.1a. Two of its
  * three 250 km cases also close. No 300 km cell closes. Long March 2D
- * does not close at any of the three heights in this grid
- * with an inert payload, which is why all seven of its matrix rows are
+ * closes only at 200 km with a quarter of its rating as an
+ * inert payload (nowhere before the ascent plan), which is why all seven of its matrix rows are
  * ARCHITECTURE exclusions and why its dedicated mission flies a spacecraft with
  * its own propulsion.
  */
@@ -1219,18 +1221,23 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // hot staging and the cargo payload section's 3.0 m fairing (same day, second
   // pass): every verdict held, the cells moved by up to 30 km of apoapsis and
   // 6 km of periapsis (the 6.3 t / 250 km one, which no longer runs short).
-  // On W-L the two lighter 250 km cells close. The 300 km planning limit stays.
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 199.1, ap: 202.0 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 198.0, ap: 203.1 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 196.4, ap: 204.1 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: true, pe: 242.4, ap: 259.9 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: true, pe: 243.9, ap: 258.2 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 208.2, ap: 382.5 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 147.6, ap: 890.8 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 147.1, ap: 902.8 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 146.0, ap: 918.0 },
+  // On W-L the two lighter 250 km cells close. Re-measured 2026-12-24 on the ascent
+  // plan (docs/PHYSICS.md §5.1): every verdict here held, and the cells that miss do
+  // so by tens of kilometres now, 240-260 x 320 km at the heaviest target where they
+  // were 146 x 890-918 km. The 300 km planning limit stays.
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 200.0, ap: 202.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 200.0, ap: 202.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 199.5, ap: 202.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: true, pe: 248.1, ap: 254.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: true, pe: 246.8, ap: 253.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 238.5, ap: 270.4 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 260.4, ap: 319.9 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 254.9, ap: 321.0 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 240.3, ap: 320.0 },
   // Long March 2D from Jiuquan at 25 / 50 / 90 % of its 1.3 t sun-synchronous
-  // rating. Nothing closes, at any altitude or any payload. Re-measured when
+  // rating. Re-measured 2026-12-24 on the ascent plan: the lightest payload closes at
+  // 200 km, the first cell of this vehicle that does, and the rest end within
+  // 65 km of the target where they ended up to 2 230 km above it. Re-measured when
   // the planner started flying the heading the site's window licenses: the
   // 'site' inclination (41.0°) used to leave Jiuquan on 87.7°, north of its
   // 90–200° window across Mongolia, and now leaves on the 92.3° southbound
@@ -1240,15 +1247,15 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // periapsis, again with no verdict changing: a single burn to depletion on a
   // lofted arc is where a second's difference in the second stage's cut-off
   // shows most.
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: false, pe: 144.1, ap: 614.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 143.8, ap: 582.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 146.5, ap: 528.6 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 140.6, ap: 2529.6 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 140.7, ap: 2517.7 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 140.6, ap: 2493.5 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 140.7, ap: 2531.9 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 140.7, ap: 2518.4 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 141.0, ap: 2504.7 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: true, pe: 192.7, ap: 208.9 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 193.6, ap: 218.0 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 194.6, ap: 219.1 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 197.6, ap: 266.1 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 198.1, ap: 269.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 199.3, ap: 264.1 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 196.8, ap: 320.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 197.3, ap: 320.4 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 198.5, ap: 314.8 },
 ];
 
 describe('single-shot direct insertion', () => {
@@ -1266,9 +1273,9 @@ describe('single-shot direct insertion', () => {
     // Check both the complete lower row and the partial middle row.
     const closing = DIRECT_INSERTION_GRID.filter((c) => c.closes);
     expect(closing.map((c) => [c.hKm, c.mass])).toEqual([
-      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510],
+      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510], [200, 325],
     ]);
-    expect(new Set(closing.map((c) => c.vehicle))).toEqual(new Set(['soyuz21a']));
+    expect(closing.filter((c) => c.vehicle !== 'soyuz21a').map((c) => c.vehicle)).toEqual(['longmarch2d']);
     expect(DIRECT_INSERTION_CEILING).toBeGreaterThanOrEqual(200e3);
   }, 180000);
 
@@ -1302,8 +1309,8 @@ describe('single-shot direct insertion', () => {
       // The cause was `singleShotCutoff` asking "is the orbit the mission's?"
       // at the full acceptance band, so it shut the engine down the instant the
       // still-climbing perigee crossed the LOW EDGE of the band. It now asks at
-      // a quarter of the band (`SINGLE_SHOT_CUTOFF_BAND`), the measurement is
-      // 197.2-198.7 x 200.1-200.6 km, and the margin below is the assertion
+      // a quarter of the band (`SINGLE_SHOT_CUTOFF_BAND`), the measurement was
+      // 197.2-198.7 x 200.1-200.6 km (199.5-200.0 x 202.8 on the ascent plan), and the margin below is the assertion
       // that keeps it honest.
       const peMiss = Math.abs(el.periapsisAlt - 200e3) / 1e3;
       const apMiss = Math.abs(el.apoapsisAlt - 200e3) / 1e3;

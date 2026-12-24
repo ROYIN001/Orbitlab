@@ -394,10 +394,10 @@ fill(BEYOND_CAPABILITY,
   'PS4 is a 7.3 kN stage: it runs dry at a 19 649 km apogee of the 35 786 km target (-414 m/s)',
   'pslvxl/gto/90');
 // Long March 2D is rated 3 500 kg to a ~200 km LEO and 1 300 kg to a
-// sun-synchronous one; at 90 % of those the second stage runs dry short of the
-// orbit. Its lower fractions are an ARCHITECTURE limit, not a capability one.
+// sun-synchronous one; at 90 % of the first the second stage has next to nothing left
+// on the 200 km transfer orbit it is aimed at. Its lower fractions are an ARCHITECTURE limit, not a capability one.
 fill(BEYOND_CAPABILITY,
-  'second stage down to its last 30-70 m/s at T+291 s at 198 x 501 km (LEO) and 198 x 421 km (ISS plane)',
+  'second stage down to its last 24-61 m/s at T+291 s at 199 x 503 km (LEO) and 199 x 424 km (ISS plane)',
   'longmarch2d/leo/90', 'longmarch2d/iss/90');
 // Electron, H3, Long March 5, Long March 3B/E, Vega-C, Atlas V 551,
 // Vulcan, Ariane 64, H-IIA 202, Falcon 9, Starship and Saturn V have no
@@ -414,7 +414,7 @@ fill(BEYOND_CAPABILITY,
 // `single-shot direct insertion` section below and DIRECT_INSERTION_CEILING in
 // src/physics/mission.ts): a stack with no restart is aimed at the mission's
 // own circular orbit and cuts off ON it, and Soyuz-2.1a with an inert payload
-// reaches 197.2-198.7 x 200.1-200.6 km with 0.4-2.7 km/s still in the Blok I
+// reaches 199.5-200.0 x 202.8 km (the next revolution's extremes) with propellant still in the Blok I
 // where it used to burn on to 197 x 695 km and be reported off target.
 //
 // What that does not change is the altitude band the profile closes in, which
@@ -426,7 +426,7 @@ fill(BEYOND_CAPABILITY,
 //
 // The matrix asks for 420-600 km circular orbits, three times past where the
 // profile closes, so both stacks are aimed at the transfer orbit they CAN fly
-// accurately, reach 197-200 x 417-606 km with 0.3-2.6 km/s left and end off
+// accurately, reach 198-200 x 418-606 km with 0.3-2.8 km/s left and end off
 // target. That is what these vehicles do in reality too, which is why the real
 // ones fly a Fregat, a Briz-M or a second-stage vernier phase this model does
 // not have.
@@ -434,11 +434,11 @@ export const ARCHITECTURE: Record<string, string> = {};
 // C01: the two historical R-7s are the same case as Soyuz-2.1a, and more so:
 // the 8K71PS has no upper stage at all and the 8K72K's Blok E fires once.
 fill(ARCHITECTURE,
-  'inserts at 200 x 421-504 km with 0.47-0.61 km/s left in the core: one stage, no restart and an inert payload (Sputnik-1 flew to 215 x 939 km, which it reaches; tests/lessons-history.test.ts)',
+  'inserts at 200 x 420-503 km with 0.45-0.58 km/s left in the core: one stage, no restart and an inert payload (Sputnik-1 flew to 215 x 939 km, which it reaches; tests/lessons-history.test.ts)',
   'sputnik8k71ps/leo/25', 'sputnik8k71ps/leo/50', 'sputnik8k71ps/leo/90',
   'sputnik8k71ps/iss/25', 'sputnik8k71ps/iss/50', 'sputnik8k71ps/iss/90');
 fill(ARCHITECTURE,
-  'inserts at 200 x 417-497 km with 0.9-3.1 km/s left in Blok E: no restart and an inert payload (Vostok-1 flew to 181 x 327 km, which it reaches; tests/lessons-history.test.ts)',
+  'inserts at 200 x 417-498 km with 1.0-3.1 km/s left in Blok E: no restart and an inert payload (Vostok-1 flew to 181 x 327 km, which it reaches; tests/lessons-history.test.ts)',
   'vostok8k72k/leo/25', 'vostok8k72k/leo/50', 'vostok8k72k/leo/90',
   'vostok8k72k/iss/25', 'vostok8k72k/iss/50', 'vostok8k72k/iss/90');
 fill(ARCHITECTURE,
@@ -446,7 +446,7 @@ fill(ARCHITECTURE,
   'soyuz21a/leo/25', 'soyuz21a/leo/50', 'soyuz21a/leo/90',
   'soyuz21a/iss/25', 'soyuz21a/iss/50', 'soyuz21a/iss/90');
 fill(ARCHITECTURE,
-  'inserts at 196-199 x 419-602 km with 0.5-1.1 km/s left in the second stage: two hypergolic stages, no restart, and an inert payload',
+  'inserts at 198-199 x 419-606 km with 0.5-1.1 km/s left in the second stage: two hypergolic stages, no restart, and an inert payload',
   'longmarch2d/leo/25', 'longmarch2d/leo/50',
   'longmarch2d/iss/25', 'longmarch2d/iss/50',
   'longmarch2d/sso/25', 'longmarch2d/sso/50', 'longmarch2d/sso/90');
@@ -529,21 +529,21 @@ export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 // (src/physics/ascent-design.ts). On the ascent plan and the kicks chosen with it
 // (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
 // so they are accepted rows; `the rows of the designed ascents` keeps flying
-// what that search found for them.
+// what that search finds for them (searched again on the plan, 2026-12-24).
 // ---------------------------------------------------------------------------
-const designed = (kickAngle: number, kickDuration = kickAngle, more: Partial<DesignSettings['guidance']> = {}): DesignSettings => ({
-  guidance: { kickAngle, kickDuration, maxTurnRate: 1, design: { handoverQ: 500 }, ...more }, explicitGuidance: { law: 'peg', cycleS: 4 },
+const designed = (kickAngle: number): DesignSettings => ({
+  guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
-  'ariane64/leo/90': designed(14.22),
-  'ariane64/iss/50': designed(16.61),
-  'ariane64/iss/90': designed(13.79),
-  'ariane64/sso/50': designed(16.65),
-  'ariane64/sso/90': designed(14),
+  'ariane64/leo/90': designed(12.02),
+  'ariane64/iss/50': designed(13.05),
+  'ariane64/iss/90': designed(12.44),
+  'ariane64/sso/50': designed(13.79),
+  'ariane64/sso/90': designed(13.55),
   'electron/leo/90': designed(33),
-  'electron/iss/90': designed(33),
+  'electron/iss/90': designed(16.2),
   'electron/sso/90': designed(33),
-  'h2a202/iss/90': designed(9.66, 9.66, { parkingAltitude: 420e3, design: { handoverQ: 500, direct: true } }),
+  'h2a202/iss/90': designed(8.39),
 };
 
 export const EXCLUDED: Record<string, string> = {

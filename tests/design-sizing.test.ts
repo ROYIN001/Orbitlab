@@ -133,9 +133,10 @@ describe('D05 sizing: flown', () => {
     // planner's own design Δv: it runs out of propellant on a 250 km-apoapsis
     // arc. The planner's loss allowance is the low end of what the fleet
     // spends (ASCENT_LOSS_ALLOWANCE), and this small vehicle on an untuned
-    // programme spends more. With `extraDvMps` it was measured: +220 m/s (the
-    // fleet's median loss over the allowance) still runs out, +500 m/s reaches
-    // orbit. Recorded here so that a change to the sizing, the planner or the
+    // programme spends more. With `extraDvMps` it was measured: +150 m/s still
+    // runs out, +200 reaches orbit, and so does +220, the fleet's median loss
+    // over the allowance, which ran out before the ascent was planned on the
+    // whole burn (2026-12-24). Recorded here so that a change to the sizing, the planner or the
     // flight that moves it is seen; not tuned away.
     //
     // Measured at review: most of the shortfall is the fairing, not the loss
@@ -143,19 +144,19 @@ describe('D05 sizing: flown', () => {
     // the design Δv drops it at the first staging (as `idealDeltaV` and the
     // planner count it), but the flight carries it to 115 km, well into the
     // second stage's burn. With no fairing the same request reaches orbit at
-    // +200 m/s (+0 still runs out, its best perigee −164 km); with Sputnik's
-    // 300 kg shroud it takes +400.
+    // +100 m/s (+0 still runs out, its best perigee −184 km).
     const fly = (extraDvMps: number, fairing?: string | null) => {
       const r = sizeVehicle({ ...SMALL, extraDvMps, ...(fairing !== undefined ? { fairing } : {}) });
       return probeInsertion({ ...missionFor(SMALL, r.spec), dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 } });
     };
     const bare = fly(0);
     expect([bare.reachesOrbit, bare.endedWith]).toEqual([false, 'evt.outOfPropellant']);
-    const median = fly(220);
-    expect([median.reachesOrbit, median.endedWith]).toEqual([false, 'evt.outOfPropellant']);
+    const short = fly(150);
+    expect([short.reachesOrbit, short.endedWith]).toEqual([false, 'evt.outOfPropellant']);
+    expect(fly(220).reachesOrbit).toBe(true);
     const margin = fly(500);
     expect([margin.reachesOrbit, margin.tInsertion > 0]).toEqual([true, true]);
-    expect([fly(0, null).reachesOrbit, fly(200, null).reachesOrbit]).toEqual([false, true]);
+    expect([fly(0, null).reachesOrbit, fly(100, null).reachesOrbit]).toEqual([false, true]);
   }, 30_000); // 1.2 to 3.4 s on CI
 
   it('adds extra Δv on request, and the planner sees exactly that much more margin', () => {

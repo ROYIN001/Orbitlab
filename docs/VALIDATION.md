@@ -11,12 +11,13 @@ The comparison was first made with nothing in `src/` changed (main @ 844ffca). I
 data changes and one bug fix, all in §2. Falcon 9's first stage now flies its published masses
 ("Data change applied"), and a propellant-conservation bug found along the way is fixed (F10).
 Falcon 9's six-DOF pitch programme was fitted to three flights' flight-path angles and checked on
-two held-out flights ("Six-DOF pitch programme fitted"). Soyuz-2.1a's stored pitch programme has
+two held-out flights ("Six-DOF pitch programme fitted"); it was retired on 2026-12-24 with the
+guidance it was fitted on (§10, "The ascent planned on the whole burn"). Soyuz-2.1a's stored pitch programme has
 two fitted scalars, to its flown heights at the fairing and at core separation (§3, "Soyuz-2.1a
-flies its stored pitch programme"). The fitted, derived and constructed values of Falcon 9 (its six-DOF kick only), the Soyuz-2.1
+flies its stored pitch programme"). The fitted, derived and constructed values of the Soyuz-2.1
 vehicles, Saturn V AS-506 and Mercury-Redstone are in one register (§1, "Fitted and derived
-values"); it lacks the 8° six-DOF kicks of Atlas V and Angara-A5, Falcon 9's 22 kPa throttle
-bucket and Sputnik's core load.
+values"); it lacks Falcon 9's 22 kPa throttle bucket and Sputnik's core load. The kicks of the other
+vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS.md) §5.2).
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
 fairing jettison rule (§4, F14). None of these was fitted.
@@ -53,7 +54,7 @@ Status on 2026-10-01:
 | Optimal staging (D05) | Closed forms; brute-force grids; NPTEL Lecture 20's worked examples (IIT Bombay); Saturn V and Falcon 9 by hand | All met; one bound widened after a result, for the slide's truncated β, and the page's Saturn V bounds set after a probe; two of the slide's figures found not to follow from its own; the real first stage takes more than the optimum on two vehicles and less on four (§8), 2026-09-28 |
 | Remix, parts builder and warnings (D02, D03) | The catalogue vehicles; the published engine masses; the rocket equation; the flight's own liftoff, planner and acceleration decisions | Unchanged remixes and rebuilt vehicles equal the catalogue; `noLiftoff` agrees with 85 flights; no catalogue vehicle fails (§8), 2026-09-28 |
 | Test stand, wind tunnel, readiness review (D04) | The engine data and 20 published burn times; the six-DOF tables, the point-mass drag and slender-body theory; the Launch panel's verdict | Met; the known sea-level Isp inconsistencies shown, not tuned; the verdict identical on 36 catalogue rows (§8), 2026-09-28 |
-| Computed payload ratings (D03, D04) | Eight published ratings (Soyuz-2.1a, Falcon 9, Long March 2D, Vega-C, Ariane 64, Electron), ±25 % fixed before | Seven met; Vega-C's LEO 31 % high, missed and unexplained; the method changed after its first GTO results (§8), 2026-09-28 |
+| Computed payload ratings (D03, D04) | Eight published ratings (Soyuz-2.1a, Falcon 9, Long March 2D, Vega-C, Ariane 64, Electron), ±25 % fixed before | Seven met; Vega-C's LEO 57 % high, missed and unexplained; the method changed after its first GTO results (§8), 2026-12-24 |
 | Six-DOF for a vehicle of one's own (D03) | The point-mass thrust; slender-body theory; the thick-walled tube; the 21 six-DOF fingerprints | Four fixes and two found in review, each with a test that failed first; the catalogue unchanged; still experimental (§8), 2026-09-28 |
 | Sizing (D05) | The planner's own ascent cost; sanity bounds from launchers of the class; point-mass flights | The design Δv is the planner's exactly; the 1 t launcher plausible; but none of the sized launchers tried reaches orbit at its design Δv (a finding) (§8), 2026-09-28 |
 | Satellite subsystems (D06) | SMAD's tables and worked examples as the TU Delft reader gives them; Rickman (TFAWS 2023); Starin & Eterno and Hull (NTRS, chapters of the New SMAD); MarCO (JPL DESCANSO 18), Palo et al. 2014, ITU-R P.525-5; ESA, NASA and eoPortal for Sentinel-2, Landsat 8 and THEOS-2; NASA TM-113111; IADC-02-01 Rev. 4 | All met but one, recorded (TM-113111's arcjet row, 0.11 kg under); five slips in Starin & Eterno, four in Palo and three in Valispace recorded; the propagator's Sun 0.45° from the orbit tools' (a finding); four bugs found in review fixed (§9), 2026-10-01 |
@@ -114,7 +115,6 @@ lands on a published time. *Derived*: computed from published figures by stated 
 
 | vehicle | value | role | targets or basis | result | date |
 | --- | --- | --- | --- | --- | --- |
-| Falcon 9 | six-DOF kick | fitted | three flights' flight-path angles (§2, "Six-DOF pitch programme fitted") | two held-out flights | 2026-09-26 |
 | Soyuz-2.1a, crewed | pitch programme: departure from the vertical × 1.06, then × 1.028 for the 3.0 m fairing | fitted | 79 km at T+153.3 s (RussianSpaceWeb, MS-16 to MS-28) | 79.0 km six-DOF, 77.8 km point mass | 2026-10-01 |
 | Soyuz-2.1a, crewed | pitch programme: the core's 17.28° at T+210 s and 11.28° at T+285 s, shifted together | fitted | 157 km at T+287.7 s (same) | 157.0 km six-DOF, 153.1 km point mass | 2026-10-01 |
 | Soyuz-2.1a | pitch programme: Starsem's shape advanced 10 s; 5° below the path from T+96 s; 7° down after the strap-ons | set by hand | the same two heights; Starsem Fig. 2-4's post-staging pitch-down | — | 2026-10-01 |
@@ -145,6 +145,10 @@ six-DOF, audit PHY-01); Saturn V AS-506's S-IC and S-II loads (2,053,900 and 442
 the clock over an F-1 flow 2.5 % low) and its fitted kick (3° at 0.5 °/s, set so that the S-IC
 handed over at the flown state). The kick programmes remain what an operator who edits the
 pitch-over flies in place of the stored programme.
+
+Retired 2026-12-24: Falcon 9's six-DOF kick of 3.5°, fitted on 2026-09-26 to three flights'
+flight-path angles and checked on two held out (§2, "Six-DOF pitch programme fitted"). Both models fly
+3° at 0.60 °/s, chosen for a nose that does not swing, for the flights that lose an engine and for the booster's way home (PHYSICS.md §5.2).
 
 ## 2. Falcon 9 Block 5
 
@@ -544,6 +548,9 @@ the propellant load so the boundary falls anywhere inside a step. The six-DOF pa
 at the boundary and was not affected.
 
 ### Six-DOF pitch programme fitted (F5)
+
+*Retired on 2026-12-24 with the closed loop described here; what Falcon 9 flies now and how it compares
+is in [§10](#the-ascent-planned-on-the-whole-burn-2026-12-24).*
 
 **Root cause.** The two flight models get the same guidance. Up to about T+90 s both follow a
 gravity turn that starts from a 1.5° kick. When the dynamic pressure falls below about 12 kPa,
@@ -1388,14 +1395,17 @@ cause:
   flat, 155–161 km at PS2 separation against 237 km. The real PSLV lofts through its second and
   third stages, as H3 does (F13). Matching it means reshaping the ascent profile as a whole,
   fitted on several PSLV-XL flights and checked on others, not on C52 alone. That is not done
-  here.
+  here. (Since 2026-12-24 the kick is 24° and the closed loop plans on every stage left: the model
+  is at 67 km and 1 889 m/s at PS1 separation, and the pitch-down to 10–20° described above is
+  gone. The later stages still park at 200 km. See [§10](#the-ascent-planned-on-the-whole-burn-2026-12-24).)
 
 **F13. H3 flies a far flatter first stage than JAXA's plan.** JAXA's plan reaches MECO at 278 km
 and 3.6 km/s (frame not stated). The model reaches 157 km and 5.9 km/s. The gap is much larger
 than any frame difference (about 0.4 km/s). The stage data agree with JAXA's table: 224.5 t,
 2 942 kN, SRB-3 134.4 t. The real first stage lofts steeply and spends the difference on
 gravity, and its second stage then burns for 661 s where the model's burns for 364 s. This is
-guidance, not propulsion.
+guidance, not propulsion. (The ascent the app searches for since 2026-12-23 flies the loft: on
+2026-12-24 it reaches MECO at 248 km and T+300 s, and SECO at 613 km and T+947 s for 985.)
 
 **F14. Fairing jettison: two operators' rules applied, two placard vehicles still early.** On a
 heating placard the model drops the fairing where the free-molecular heating falls to
@@ -1432,7 +1442,7 @@ documents say instead:
   carried 419.4 t and 156.1 t of propellant, with no source, against the published 428.3 t and
   157.3 t (Wikipedia, "Proton-M"). With the published loads the row flies again, with 425 m/s
   to spare, and every Telstar 14R row moves towards the flight (table above). The crew-ship
-  flight (7.15 t, which stays beyond the stack) showed that the insertion floor did not cover a
+  flight (7.15 t, beyond the stack on the guidance of then) showed that the insertion floor did not cover a
   stack that never reaches SECO: it broke up at T+1 448 s instead of ending as an abandoned
   insertion. The floor now applies during the ascent once the first stage has gone (PHYSICS.md
   §6, "The insertion floor"); it ends at T+1 458 s.
@@ -3909,21 +3919,23 @@ figure in `tests/design-ratings.test.ts` was fixed before the first run.
 
 With W-L (`8669c5ce`, [CI run 48849168548](https://github.com/ROYIN001/Orbitlab/actions/runs/48849168548)),
 all eight searches converged using the Build budget of up to 40 flights per call, with no
-wall-clock limit on the search. Five ratings changed from the earlier model and shorter
-search budget. The same seven met the bound. Both ratios use the same published figure.
+wall-clock limit on the search. On the ascent planned on the whole burn (§10, 2026-12-24) they
+converge again and every rating but one rises; the same seven meet the bound. All the ratios use
+the same published figure.
 
-| Vehicle and rating | Published (kg) | Before W-L (kg) | Before W-L ratio | W-L (kg) | W-L ratio | Result in both |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Soyuz-2.1a LEO (200 × 240 km × 51.6°, Baikonur) | 7 430 | 7 021 | 0.945 | 7 988 | 1.075 | met |
-| Falcon 9 LEO | 22 800 | 20 031 | 0.879 | 20 031 | 0.879 | met |
-| Long March 2D LEO (200 km × 41°, Jiuquan) | 3 500 | 3 165 | 0.904 | 3 121 | 0.892 | met |
-| Vega-C LEO | 3 300 | 4 330 | 1.312 | 4 371 | 1.325 | **missed** |
-| Ariane 64 LEO | 21 600 | 26 274 | 1.216 | 26 274 | 1.216 | met |
-| Electron LEO | 300 | 315 | 1.050 | 311 | 1.037 | met |
-| Falcon 9 GTO | 8 300 | 6 832 | 0.823 | 6 756 | 0.814 | met |
-| Ariane 64 GTO | 11 500 | 13 328 | 1.159 | 13 328 | 1.159 | met |
+| Vehicle and rating | Published (kg) | Before W-L (kg, ratio) | W-L (kg, ratio) | 2026-12-24 (kg, ratio) | Result in all three |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Soyuz-2.1a LEO (200 × 240 km × 51.6°, Baikonur) | 7 430 | 7 021, 0.945 | 7 988, 1.075 | 7 911, 1.065 | met |
+| Falcon 9 LEO | 22 800 | 20 031, 0.879 | 20 031, 0.879 | 24 862, 1.090 | met |
+| Long March 2D LEO (200 km × 41°, Jiuquan) | 3 500 | 3 165, 0.904 | 3 121, 0.892 | 3 522, 1.006 | met |
+| Vega-C LEO | 3 300 | 4 330, 1.312 | 4 371, 1.325 | 5 188, 1.572 | **missed** |
+| Ariane 64 LEO | 21 600 | 26 274, 1.216 | 26 274, 1.216 | 26 416, 1.223 | met |
+| Electron LEO | 300 | 315, 1.050 | 311, 1.037 | 346, 1.153 | met |
+| Falcon 9 GTO | 8 300 | 6 832, 0.823 | 6 756, 0.814 | 9 306, 1.121 | met |
+| Ariane 64 GTO | 11 500 | 13 328, 1.159 | 13 328, 1.159 | 13 500, 1.174 | met |
 
-- **Vega-C's miss remains unexplained.** A separate measurement before W-L for its published
+- **Vega-C's miss remains unexplained, and has grown.** The ascent it flew before lost it 800 kg, which hid
+  part of the miss. A separate measurement before W-L for its published
   reference orbit (700 km × 98.2° from Kourou) gave 2 906 kg against 2 300 kg (1.26).
   The burns after insertion limited the rating in that check, so
   the 200 km convention does not explain the LEO miss on its own. The suspects are AVUM+'s burns
@@ -3940,10 +3952,10 @@ search budget. The same seven met the bound. Both ratios use the same published 
 - GTO ratings count the burns after the insertion as instantaneous, so a low-thrust kick stage is
   rated generously, and the search assumes that a vehicle that delivers a payload delivers any
   lighter one.
-- **Earlier browser observation before W-L.** Falcon 9 with its second stage stretched to 110 % and
-  130 % rated 18 130 and 8 870 kg to LEO, against 20 031 kg unchanged. Heavier payloads ended short
-  of orbit (`noInsertion`). A remix flies its origin's guidance programme, set for the original
-  rocket; that this is the cause is a guess, not shown.
+- **A stretched stage costs far less than it did.** Falcon 9 with its second stage stretched to 110 % and
+  130 % rates 22 524 and 21 776 kg to LEO, against 24 862 kg unchanged; before 2026-12-24 it was
+  18 130 and 8 870 against 20 031. Most of that loss was the ascent's, then. What is left goes with the
+  thrust: the first stage lifts a heavier stack on the same engines.
 
 ### Six-DOF for a vehicle of one's own (D03)
 
@@ -4050,8 +4062,8 @@ split optimally, and the stages' masses, engine counts and lengths follow.
 
 **Finding: the design Δv is not enough.** The plan expected a sized launcher to pass the readiness
 review at its design Δv. It does not. Flown point mass, the 1 t launcher runs out of propellant
-short of orbit; with the fleet's median loss over the planner's allowance (+220 m/s) it still does;
-with +500 m/s it reaches orbit (at T+455 s, 167 × 432 km). Most of the shortfall is the fairing:
+short of orbit; with +200 m/s, about the fleet's median loss over the planner's allowance, it reaches
+orbit (at T+424 s, 166 km up at its perigee). Half of the shortfall is the fairing:
 "the narrowest that fits" gives the 1.8 m stage Vostok's 800 kg shroud, which the design Δv drops
 at the first staging (as the planner counts it) but the flight carries to 115 km, well into the
 second burn. In review, the extra Δv each launcher needs to reach orbit, in steps of 100 m/s, on
@@ -4059,18 +4071,16 @@ the review's mission:
 
 | launcher | extra Δv to reach orbit |
 | --- | --- |
-| 1 t, Rutherford, fairing chosen by the sizing | +500 m/s |
+| 1 t, Rutherford, fairing chosen by the sizing | +200 m/s (+500 before the ascent was planned on the whole burn, §10) |
 | 1 t, Rutherford, no fairing | +100 m/s |
-| 10 t, Merlin 1D and Merlin Vacuum, Cape, fairing chosen | +300 m/s |
-| 10 t, Merlin 1D and Merlin Vacuum, Cape, no fairing | +200 m/s |
-| 5 t, RD-180 and RL10C-1, Baikonur, the station's orbit | not reached up to +1 000 m/s (lost in flight up to +700, then out of propellant) |
+| 10 t, Merlin 1D and Merlin Vacuum, Cape, fairing chosen | +300 m/s (measured before that) |
+| 10 t, Merlin 1D and Merlin Vacuum, Cape, no fairing | +200 m/s (before that) |
+| 5 t, RD-180 and RL10C-1, Baikonur, the station's orbit | before that, not reached up to +1 000 m/s (lost in flight up to +700, then out of propellant) |
 
-The first measurement, on the sizing test's own mission, tried fewer steps: with no fairing it
-reached orbit at +200 m/s (only +0 and +200 were tried), with Sputnik's 300 kg shroud at +400, with
-the chosen fairing at +500. Nothing was tuned: `extraDvMps` lets the user ask for more, and the
+Nothing was tuned: `extraDvMps` lets the user ask for more, and the
 page says why. Charging the fairing to the second stage, or choosing fairings otherwise, is a
-design decision left to the owner. With +500 m/s the 1 t launcher's computed ratings are 1 033 kg
-to LEO and 246 kg to GTO (18 flights, about 1.5 s), and the review then says ready, with one
+design decision left to the owner. With +500 m/s the 1 t launcher's computed ratings are 1 171 kg
+to LEO and 275 kg to GTO (18 flights), and the review then says ready, with one
 warning.
 
 ### The screens (Watch, Explore, Engineer)
@@ -5015,6 +5025,53 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### The ascent planned on the whole burn (2026-12-24)
+
+Until this date most rockets pushed the nose down hard once the air thinned, went on past the attitude they needed,
+and pulled it up again when a stage let go. The closed loop planned its climb on the burning stage alone, as if it
+would last to orbit; the kicks were too narrow, so that the gravity turn came to the closed loop 30 to 80° too steep; PEG
+did not converge on a weak last stage; and a six-DOF stack was released from its load limit in one step. The ascent is now
+planned on the burn of every stage left (`src/physics/ascent-plan.ts`; [PHYSICS.md](PHYSICS.md) §5), PEG is solved anew
+(§2j), the nose is swung no faster than 1°/s, a stack that has lost an engine turns by the share of climb it has left, and
+the vehicles have new kicks (§5.2).
+
+**How far the nose swings.** The swing at a separation is how far the nose falls and climbs back within 30 s of it,
+measured on the axis the vehicle flies (`tests/nose-swing.ts`).
+
+| Flights | Swing, median | Swing, largest | Over 7° | On the target orbit |
+| --- | --- | --- | --- | --- |
+| The fleet matrix on the vehicles' own guidance, point mass: 180 | 20.2 → 0.2° | 39.9 → 4.8° | 162 → 0 | 122 → 140 |
+| The same in six-DOF: {{S6N}} of its rows | {{S6MED}} | {{S6MAX}} | {{S6OVER}} | {{S6OK}} |
+| The ascents the app searches for, point mass: {{DPN}} | {{DPMED}} | {{DPMAX}} | {{DPOVER}} | {{DPOK}} |
+| The same in six-DOF: {{D6N}} | {{D6MED}} | {{D6MAX}} | {{D6OVER}} | {{D6OK}} |
+| Boosters flown home, both models: 20 | 24 to 26° in the point mass, 50 to 65° in six-DOF, on the flights tested before → 0.2° | 3.3° | 0 | all 32 bodies on their targets |
+
+In the point mass the fastest nose-down went from 3.0 to 1.0°/s, and the furthest it falls within 20 s from 56 to 19° at the
+median. 170 of the 180 reach an orbit, 155 before; the ten that do not lack the propellant. The nose of Soyuz-2.1b still
+rises once, by 24° over the burn of Blok I, as it did before: the closed loop takes over there from the stored programme.
+
+**Against the flown and planned flights.** None of these was used to choose a kick.
+
+| Comparison | Before | Now |
+| --- | --- | --- |
+| Twelve published timelines, point mass (108 rows) | 71 agree | 77 |
+| The same in six-DOF | {{TL6B}} agree | {{TL6N}} |
+| The six timelines a search applies to, on its ascents (58 rows) | 46 agree | 46, H3 F3 missing the fairing instead of the heights about its core's cut-off |
+| Falcon 9's webcasts, point mass (66 rows) | 51 agree | 51, not the same ones |
+| The same in six-DOF | 53 agree | 49 |
+
+What moved: Ariane 64 VA267 reaches its orbit on its own guidance and all eight rows agree; Atlas V Juno's max-Q and
+fairing times and Progress MS-19's orbit agree; H3 F3 loses its fairing time. PSLV-XL C52 keeps twelve rows of
+twenty-two, but others: its strap-ons and PS1 separate near the flown height, slower than flown, and the later stages stay
+lower. What got worse is Falcon 9 in six-DOF. The kick retired here was fitted to three of these five flights;
+the new one, chosen without them, is flatter and faster through the first stage: 90 to 141 m/s too fast at T+100 s on
+CRS-16, SSO-A and Iridium-8. On the flight path angle the five flights are 7.0, 15.5, 2.0, 10.4 and 6.0° out in six-DOF
+(CRS-16, SSO-A, Iridium-8, Bangabandhu-1, GPS III SV01), 8.2° on average, and 9.2° in the point mass. No webcast was fitted again.
+
+**Vostok-1** flies a kick chosen anew by the same rule as before, Blok E's cut-off near the flown T+676 s: T+670 s in both
+models, on an orbit of 168 × 315 km (flown 168 × 314). The retro-fire's angle, the one number of the return that is
+reconstructed from the landing, goes from 2.51 to 4.7° with it (PHYSICS.md §13.6).
+
 ### S20-LV's vehicle data and the ascents the app searches for (2026-12-23)
 
 The sourced stage data ([S20-LV](development/plan/S20-LV.md)) move three of the lists of named
@@ -5084,7 +5141,7 @@ remains separate from this measurement. No profile was fitted to these results.
 
 For Progress MS-19 the comparison reads the announced parking or target orbit. Both original
 checks stopped at the missing perigee. A readout of the same cases found exactly two missing
-measurements in each model (`tests/validation/timeline-measurements.ts`). The point-mass flight reported a low perigee of 131 km at
+measurements in each model. The point-mass flight reported a low perigee of 131 km at
 T+532.21 s and payload separation at T+533.46 s. The six-DOF flight reported 120 km at
 T+532.08 s and separation at T+533.33 s. Neither event supplies the announced pair. Both
 models agree with the other twelve rows.

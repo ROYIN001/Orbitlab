@@ -70,11 +70,11 @@ describe('the thrust integrals (roadmap G01)', () => {
 
   it('builds the burn ahead from the vehicle: its stages, the weak final stage left out, the ceiling', () => {
     const vehicle = new VehicleModel(vehicleById('falcon9'), 1000);
-    const profile = burnProfile(vehicle, { excludeWeakFinal: false, maxAccel: 0 })!;
+    const profile = burnProfile(vehicle, 0, { excludeWeakFinal: false, maxAccel: 0 })!;
     expect(profile.map((s) => s.kind)).toEqual(['coast', 'thrust', 'coast', 'thrust']);
     // The ideal Δv of the stages, as the vehicle model counts it.
     expect(profileDeltaV(profile)).toBeCloseTo(vehicle.deltaVRemaining(), -1);
-    const capped = burnProfile(vehicle, { excludeWeakFinal: false, maxAccel: 40 })!;
+    const capped = burnProfile(vehicle, 0, { excludeWeakFinal: false, maxAccel: 40 })!;
     expect(capped.some((s) => s.kind === 'accel' && s.a0 === 40)).toBe(true);
     expect(profileDeltaV(capped)).toBeCloseTo(profileDeltaV(profile), 3);
   });

@@ -817,8 +817,8 @@ on the drawing.
   thrust-to-weight. You get the design Δv and where it comes from, each stage (engines, T/W, mass,
   length), a drawing to scale, the figures, the warnings, and everything that is an estimate or a
   default. The design Δv is the planner's allowance, and real rockets may need more: the 1 t
-  launcher the page starts on runs out of propellant short of orbit and needs about +500 m/s,
-  mostly because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
+  launcher the page starts on runs out of propellant short of orbit and needs about +200 m/s,
+  half of it because of the 800 kg fairing "the narrowest that fits" gives it. **Check readiness**
   reviews the launcher for its mission. **Open in the builder** loads it into Explore's parts
   builder, where you can change, save and fly it; there its lengths and fairing are no longer
   marked as estimates, but they still are.
@@ -837,9 +837,8 @@ on the drawing.
   design, point mass, in calm air, on the guidance programme it carries, to 200 km at the site's
   lowest inclination (or the original rocket's published rating orbit) and to the standard
   transfer orbit. Against eight published ratings they came within 25 % for seven; Vega-C's
-  low-orbit rating comes out 31 % high. A remix keeps the original's guidance programme, which may
-  not suit it, so a big change can lower its rating; how much of a drop is the programme's has not
-  been shown.
+  low-orbit rating comes out 57 % high. A remix flies the original's guidance programme held to a
+  gentler pitch-over, which may not suit it, so a big change can lower its rating.
 - **The builder will not**
   - re-count an engine entry that stands for several engines at once (YF-75, for one);
   - swap or re-count a solid motor (stretch or shrink it instead);

@@ -124,6 +124,11 @@ export interface GuidanceInputs {
    * (plan S20-WL, Task 3 after (k)). Absent, none: every command is the one before, bit for bit.
    */
   thrustAccelTail?: number;
+  /**
+   * With engines of the active stage lost, the share left of what the whole stage would have over its weight: the gravity
+   * turn's pitch floor falls at that share of its rate (docs/PHYSICS.md §5). Absent, none lost: the floor's own rate.
+   */
+  climbShare?: number;
   isFirstStage: boolean;
   maxQThrottle?: { qStart: number; throttle: number };
   maxAccel: number;
@@ -188,6 +193,11 @@ export class AscentGuidance {
   phase: AscentPhase = 'vertical';
   private kickStart = -1;
   private kickEnd = -1;
+  /** The kick flown, deg: less than the angle set when engines are out before it starts, by the share the climb has left. */
+  private kick = 0;
+  /** How far the gravity turn's pitch floor has been held up by lost engines, deg, and when it was last looked at, s. */
+  private floorHeld = 0;
+  private floorAt = -1;
   private readonly params: GuidanceParams;
   private readonly azimuthRotating: number;
   private readonly ascentInclination: number;
@@ -262,6 +272,7 @@ export class AscentGuidance {
     if (this.phase === 'vertical' && !programme && inp.altitudeAGL > p.pitchOverAltitude) {
       this.phase = 'kick';
       this.kickStart = inp.t;
+      this.kick = p.kickAngle * (inp.climbShare ?? 1);
     }
     // The gravity turn's hand-over to the closed loop, read by the kick's backstop below and by the hand-over
     // itself: q below ~4 kPa high enough and late enough, or the altitude ceiling; or the fixed time; or a designed
@@ -280,7 +291,7 @@ export class AscentGuidance {
       const angFromVertical = inp.requireDownrangeKick
         ? kickSpeed > 1 && upwardSpeed > 0 ? Math.atan2(dot(kickVelocity, frame.h), upwardSpeed) : 0
         : kickSpeed > 1 ? Math.acos(Math.max(-1, Math.min(1, upwardSpeed / kickSpeed))) : 0;
-      if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= p.kickAngle * DEG) {
+      if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= this.kick * DEG) {
         this.phase = 'gravityTurn';
         this.kickEnd = inp.t;
       } else if (inp.requireDownrangeKick && handoverDue) {
@@ -362,7 +373,7 @@ export class AscentGuidance {
         // About the plumb line: cos θ·n̂ + sin θ·ĥ, ĥ = ĉ × n̂, the pitch from n̂; fading the lean across the plane
         // over the kick left the ground heading up to 8.6° off the plan (W-L, Task 3, "Then", item 3).
         const f = kickProgress();
-        const theta = p.kickAngle * DEG * f;
+        const theta = this.kick * DEG * f;
         const frame = leaned(1);
         dir = normalize(add(scale(frame.v, Math.cos(theta)), scale(frame.h, Math.sin(theta))));
         pitchDeg = 90 - theta / DEG;
@@ -390,7 +401,9 @@ export class AscentGuidance {
         // maxTurnRate. Flying the nose above the velocity vector costs angle of
         // attack, so the deviation is charged against the q·α budget below.
         const pitchNow = Math.asin(Math.max(-1, Math.min(1, dot(vDir, nP))));
-        const pitchMinRad = (90 - p.kickAngle - p.maxTurnRate * Math.max(0, inp.t - this.kickEnd)) * DEG;
+        if (inp.climbShare !== undefined) this.floorHeld += p.maxTurnRate * (1 - inp.climbShare) * (inp.t - Math.max(this.floorAt, this.kickEnd));
+        this.floorAt = inp.t;
+        const pitchMinRad = (90 - this.kick - p.maxTurnRate * Math.max(0, inp.t - this.kickEnd) + this.floorHeld) * DEG;
         if (pitchNow < pitchMinRad && pitchMinRad > 0) {
           const horiz = normalize(add(vDir, scale(nP, -dot(vDir, nP))));
           vDir = normalize(add(scale(horiz, Math.cos(pitchMinRad)), scale(nP, Math.sin(pitchMinRad))));

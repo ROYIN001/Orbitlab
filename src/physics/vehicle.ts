@@ -625,6 +625,21 @@ export class VehicleModel {
   }
 
   /**
+   * With engines of the active stage failed, the share left of the acceleration the whole stage would have over its
+   * weight; undefined while none has. `thrust` is what the stack gives at full throttle, N, at ambient pressure `p`.
+   * Engines shut down as planned (`engineEvents`) are not failures.
+   */
+  climbShare(thrust: number, p: number): number | undefined {
+    const st = this.active;
+    if (!st) return undefined;
+    const n = st.spec.engine.count, planned = (st.spec.engineEvents ?? []).slice(0, st.engineEventsDone ?? 0).reduce((sum, e) => sum + (e.shutdown?.length ?? 0), 0);
+    const failed = n * (1 - st.engineFraction) - planned;
+    if (failed < 0.5) return undefined;
+    const weight = this.totalMass() * G0;
+    return Math.max(0, thrust - weight) / Math.max(1, thrust + failed * engineThrustAt(st.spec.engine, p, 1) - weight);
+  }
+
+  /**
    * Thrust and mass flow at mission time t, ambient pressure p, with a commanded
    * throttle (0..1) for the core engines. Does not consume propellant.
    *

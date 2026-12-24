@@ -295,9 +295,6 @@ moves only with the physics' wind; the calm default leaves it where it was made.
   data (return aerodynamics, the flaps, the catch envelope, the landing propellant), and
   Flight 5's ship comes down about six minutes early and 15–25° of longitude short of the real
   splashdown (PHYSICS.md §8.2).
-- **Vulcan's ascent** inserts well away from its planned parking orbit (about 137 × 1 200 km
-  against 250 × 500 km) and makes the target with its later burns. Every Vulcan mission in the
-  fleet matrix reaches its target; the ascent itself is a guidance-quality item for G01.
 - **The lesson packs** (T03) are drafts. Their curriculum codes, their Thai and Russian wording
   and the cohort each is for wait for the owner's review; each pack says so on its page (not
   shown since 2026-10-17; held back, above). The naming was answered on 2026-10-05 (D-42): a
@@ -390,11 +387,11 @@ first stage's drone-ship reserve sized for its return, found on Demo-2 — done;
 kept out of the fleet matrix and held to their own flights, and Vostok 1 flown on from its orbit to
 Gagarin on the ground — the TDU-1's retro-fire at its flown time, the instrument module broken up on its
 own, the sphere and Gagarin each down on their own parachutes in the wind measured that morning, the
-sphere 15.590 km from its reported landing in W-L six-DOF, outside the 15 km limit.
-The point-mass return remains within the limit ([PHYSICS.md §13.6](PHYSICS.md)).
+sphere within the 15 km limit of its reported landing in both models
+([PHYSICS.md §13.6](PHYSICS.md)).
 The separate point-mass Sputnik-1 lesson records a miss against the historical target.
 (5) Mercury-Redstone 3 from LC-5 returns under its parachutes. Its splashdown misses the
-25 km limit in both models (32.919 km in the point mass and 28.367 km in six-DOF).
+25 km limit in both models (32.772 km in the point mass and 28.569 km in six-DOF).
 (6) Apollo 11 on
 Saturn V, the whole mission to the Moon and back, in seven steps: (6a) the Saturn V to the parking
 orbit, with planned engine shutdowns, the mixture shift and the jettisons, LC-39A as in 1969 — done;
@@ -656,19 +653,17 @@ end at a gate; PROGRESS's register holds each package's state.
   been read by a native speaker.
 - Build's computed payload ratings (D03, D04) are the model's estimates, flown point-mass in calm
   air on the guidance programme the design carries. Seven of eight published ratings come out
-  within 25 %; Vega-C's LEO rating is 31 % high (4 330 against 3 300 kg), and 26 % high to its own
-  700 km reference orbit, which is not explained. GTO ratings count the burns after the insertion
+  within 25 %; Vega-C's LEO rating is 57 % high (5 188 against 3 300 kg), which is not explained. GTO ratings count the burns after the insertion
   as instantaneous, so a low-thrust kick stage is rated generously. The rating method was changed
   after its first GTO results, which were about twice the published ones; the bound was not. A
   remix keeps its origin's guidance programme: Falcon 9 with its second stage stretched to 130 %
-  rates 8 870 kg to LEO against 20 031 kg unchanged, and whether that is the programme or the
-  rocket was not shown. A rating takes 1–2 s ([VALIDATION.md](VALIDATION.md) §8).
+  rates 21 776 kg to LEO against 24 862 kg unchanged. A rating takes 1–2 s ([VALIDATION.md](VALIDATION.md) §8).
 - Build's sizing (D05): the design Δv is the planner's, whose loss allowance is the low end of
   what the fleet spends, and no sized launcher tried reaches orbit at it. The extra Δv each needed,
-  in steps of 100 m/s: the 1 t launcher the page starts on +500 m/s, mostly for the 800 kg fairing
+  in steps of 100 m/s: the 1 t launcher the page starts on +200 m/s, half of it for the 800 kg fairing
   "the narrowest that fits" gives it, which the design Δv drops at the first staging and the flight
-  carries to 115 km (+100 m/s with no fairing); a 10 t launcher from the Cape +300 m/s (+200 with no
-  fairing); a 5 t launcher from Baikonur to the station's orbit reached no orbit up to +1 000 m/s.
+  carries to 115 km (+100 m/s with no fairing); on the ascents flown before 2026-12-24, a 10 t launcher from the Cape +300 m/s (+200 with no
+  fairing), and a 5 t launcher from Baikonur to the station's orbit reached no orbit up to +1 000 m/s.
   Only serial liquid stages can be sized; left to choose, it picks the fairing by diameter alone;
   whole engines overshoot the thrust-to-weight asked for; the lengths are estimates from the propellant's volume.
   A launcher just sized has no payload rating, so the review fails it on "no rating" until its
@@ -831,8 +826,8 @@ end at a gate; PROGRESS's register holds each package's state.
 - The physics has been compared with flight data for twelve of the 21 vehicles: Falcon 9
   against webcast telemetry of five flights, the others against published timelines
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
-  Falcon 9's first stage flies its published masses and its six-DOF pitch programme is fitted to
-  the flights. Among what is left and recorded:
+  Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
+  September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:
   - Electron's second stage burns ~25 % short.
   - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
     published.

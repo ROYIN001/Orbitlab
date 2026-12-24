@@ -164,16 +164,19 @@ describe('the checklist', () => {
   });
 
   it('says a flight still going at the probe’s horizon as that, never as an orbit reached at −1 s (found in review)', () => {
-    // Recorded, not tuned: an unchanged Vulcan remix to the 500 km preset at half its rating coasts at a 137 km
-    // perigee past the probe's 2400 s, never lost, so the probe (and the verdict) call it "reaches orbit" with no
-    // insertion time. The row said "reached orbit −1 s after liftoff, with a perigee of 137 km".
+    // An unchanged Vulcan remix to the 500 km preset at half its rating coasted at a 137 km perigee past the probe's
+    // 2400 s, never lost, so the probe (and the verdict) call it "reaches orbit" with no insertion time. The row said
+    // "reached orbit −1 s after liftoff, with a perigee of 137 km". Planned on the whole burn (2026-12-24) that flight
+    // is in its orbit, and none of the thirteen vehicles tried still coasts so, so what the probe gave is put in by hand.
     const d = remixDraft('vulcan', 'vulcan-remix-r1', 'Vulcan remix');
     const made = remixResult(d);
     if (!made.ok) throw new Error('refused');
     const spec = made.spec;
-    const r = readiness(spec, reviewMission(spec, defaultReviewChoice(spec, spec.payloadLEO / 2), FROM));
-    expect(r.insertion?.reachesOrbit).toBe(true);
-    expect(r.insertion?.tInsertion).toBe(-1);
+    const reached = readiness(spec, reviewMission(spec, defaultReviewChoice(spec, spec.payloadLEO / 2), FROM));
+    expect(reached.insertion?.reachesOrbit).toBe(true);
+    const coasting = { tInsertion: -1, bestPerigee: 137e3 };
+    const r = { ...reached, insertion: { ...reached.insertion!, ...coasting },
+      items: reached.items.map((i) => (i.step === 'probe' ? { ...i, params: { ...i.params, ...coasting } } : i)) };
     const probe = expectChecklist(spec, r).find((s) => s.id === 'probe')!;
     expect(probe.rows.map((x) => [x.level, x.text?.key])).toEqual([['info', 'build.eng.review.probe.horizon']]);
     expect(probe.rows[0].text?.values).toEqual({

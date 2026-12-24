@@ -37,7 +37,7 @@ import { SATELLITES, missionSatellite, satelliteById } from '../data/satellites'
 import { fairingFitText } from './fairing-fit';
 import { SITES, siteById, type SiteExtra } from '../data/sites';
 import { ORBIT_PRESETS, orbitById } from '../data/orbits';
-import { DEFAULT_FAILURE, guidanceForVehicle, withOverrides } from '../physics/defaults';
+import { DEFAULT_FAILURE, guidanceForVehicle, withKickAngle, withOverrides } from '../physics/defaults';
 import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physics/vehicle';
 import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
@@ -274,14 +274,13 @@ export class SetupPanel {
     this.render();
   }
 
-  /**
-   * The guidance that will be flown: the vehicle's own programme (a crewed
-   * launch's, `VehicleSpec.crewedProfile`) plus operator edits.
-   */
-  get guidance(): GuidanceParams {
-    const spec = payloadVehicle(missionVehicle(this.state), missionSatellite(this.state));
-    return withOverrides(guidanceForVehicle(spec, undefined, this.state.dynamics?.model), this.state.guidanceOverrides);
+  /** The vehicle's own programme (a crewed launch's, `VehicleSpec.crewedProfile`). */
+  private get ownGuidance(): GuidanceParams {
+    return guidanceForVehicle(payloadVehicle(missionVehicle(this.state), missionSatellite(this.state)), undefined, this.state.dynamics?.model);
   }
+
+  /** The guidance that will be flown: the vehicle's own programme plus operator edits. */
+  get guidance(): GuidanceParams { return withOverrides(this.ownGuidance, this.state.guidanceOverrides); }
 
   getConfig(): MissionConfig {
     if (!this.isValid()) throw new Error(t('setup.validation.summary'));
@@ -1413,7 +1412,8 @@ export class SetupPanel {
     gd.appendChild(this.el('summary', undefined, t(learning ? 'setup.auto.title' : 'setup.guidance')));
     const g = this.guidance;
     const set = (k: (typeof GUIDANCE_FIELDS)[string]['key'], v: number): void => {
-      this.state.guidanceOverrides[k] = v;
+      if (k === 'kickAngle') this.state.guidanceOverrides = withKickAngle(this.ownGuidance, this.state.guidanceOverrides, v);
+      else this.state.guidanceOverrides[k] = v;
       // an explicit edit belongs to this mission too
       this.tunedFor = this.missionSignature();
       this.changed();

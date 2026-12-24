@@ -3,7 +3,7 @@
  * orbital sequence, max-Q and the structural placard, and the insertion floor.
  */
 import { MU_EARTH, R_EARTH, RAD } from '../constants';
-import { norm, type Vec3 } from '../vec3';
+import { dot, norm, type Vec3 } from '../vec3';
 import type { OrbitalElements } from '../orbital';
 import { orbitResiduals, apsisTolerance, ORBIT_INSERTION_FLOOR } from '../mission';
 import { CAPSULE_SEPARATION_DELAY } from './abort';
@@ -41,11 +41,17 @@ export class AscentMonitor {
   /** the backup cut-off has been flown (it is flown once) */
   private overrunFlown = false;
 
-  /** Seconds of thrust the over-run still has to run, at the current acceleration; Infinity when none is running. */
+  /** Seconds of thrust the over-run still has to run, at the speed it is gaining now; Infinity when none is running. */
   overrunTimeLeft(): number {
+    const rate = this.overrunRate();
+    return rate > 0 ? this.overrun!.dvLeft / rate : Infinity;
+  }
+
+  /** How fast the over-run is gaining speed, m/s²: the thrust's part along the flight, its nose held where the cut-off found it. */
+  private overrunRate(): number {
     const s = this.sim.state;
-    if (!this.overrun || !(s.thrust > 0) || !(s.mass > 0)) return Infinity;
-    return this.overrun.dvLeft / (s.thrust / s.mass);
+    if (!this.overrun || !(s.thrust > 0) || !(s.mass > 0)) return 0;
+    return (s.thrust / s.mass) * Math.max(0, dot(this.overrun.dir, s.v) / norm(s.v));
   }
 
   /**
@@ -306,13 +312,14 @@ export class AscentMonitor {
 
   /**
    * Count the over-run's speed and stop it on the backup once it is gained.
-   * The speed is the thrust's — what the rocket's longitudinal integrator
-   * measured — over the step just flown, at the thrust that step was flown at.
+   * The speed is the flight's: 25.43 m/s is how much too fast Vostok-1 came to its orbit, and 22 of them are the
+   * core's, so the nose's height above the flight path at Blok E's cut-off takes nothing off it (docs/PHYSICS.md
+   * §13.6). Counted over the step just flown, at the thrust that step was flown at.
    */
   private continueOverrun(el: OrbitalElements): void {
     const s = this.sim.state;
     const run = this.overrun!;
-    if (s.mass > 0) run.dvLeft -= (s.thrust / s.mass) * (s.t - run.t);
+    run.dvLeft -= this.overrunRate() * (s.t - run.t);
     run.t = s.t;
     // a millimetre per second short is the step's rounding, not speed to gain
     if (run.dvLeft > 1e-3) return;

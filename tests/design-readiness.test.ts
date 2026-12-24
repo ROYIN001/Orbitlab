@@ -186,7 +186,8 @@ describe('readiness review · a vehicle of one’s own', () => {
   it('catches an inflated rating with the probe it always flies', () => {
     const real = vehicleById('falcon9').payloadLEO;
     const spec = copyOf('falcon9', { payloadLEO: 1.5 * real });
-    const mass = 0.9 * real;
+    // (90 % of the honest rating until 2026-12-24: planned on the whole burn, the ascent lifts that)
+    const mass = 1.1 * real;
     const mission = missionFor(spec, 'cape', 'leo', 'cubesats', mass);
     const site = siteById('cape'), satellite = satelliteById('cubesats');
     const plan = planMission({ ...mission, vehicleId: spec.id, vehicleSpec: spec }, site, spec);
@@ -200,8 +201,8 @@ describe('readiness review · a vehicle of one’s own', () => {
     expect(review.verdict?.cause).toBe('noInsertion');
     expect(review.insertion?.reachesOrbit).toBe(false);
     expect(review.items.filter((i) => i.level === 'fail').map((i) => `${i.step}:${i.code}`)).toEqual(['probe:noInsertion', 'verdict:noInsertion']);
-    // with its honest rating the same mass is tight, and the panel's gate would have flown the probe too
-    expect(readiness(copyOf('falcon9'), missionFor(copyOf('falcon9'), 'cape', 'leo', 'cubesats', mass)).verdict?.cause).toBe('noInsertion');
+    // with its honest rating the panel refuses the same mass by itself
+    expect(readiness(copyOf('falcon9'), missionFor(copyOf('falcon9'), 'cape', 'leo', 'cubesats', mass)).verdict?.cause).toBe('overCapacity');
   });
 
   /**

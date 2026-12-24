@@ -1039,7 +1039,6 @@ export class Simulation {
       const plumb = this.earth.vertical(s.t, known.r);
       // a designed ascent's one long burn (`AscentDesign.throttle`)
       const held = this.cfg.guidance.design?.throttle;
-      const swingRate = this.vehicleSpec.ascentCommandRate !== undefined ? this.vehicleSpec.ascentCommandRate * DEG : ASCENT_COMMAND_RATE;
       const cmd = this.guidance.update({
         requireDownrangeKick: !!this.rigidRuntime,
         vGround: this.rigidRuntime ? sub(known.v, cross(v3(0, 0, OMEGA_EARTH), known.r)) : undefined,
@@ -1048,8 +1047,9 @@ export class Simulation {
         // the thrust no throttle commands (engines tailing off), at the step's start: it falls through the step, so the
         // start's value is the largest the step can hold and the limit cannot be passed by the mean
         thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
+        climbShare: this.vehicle.climbShare(fullThrust.thrust, atm.p),
         maxQThrottle: this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
-        burnAhead: () => burnAhead(this.vehicle, s.t, maxAccel, held), steered: this.steered?.dir, swingRate,
+        burnAhead: () => burnAhead(this.vehicle, s.t, maxAccel, held), steered: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
       });
       dirCmd = cmd.dir;
       throttleCmd = cmd.throttle;
@@ -1062,9 +1062,9 @@ export class Simulation {
       const explicit = this.explicitGuidance;
       if (explicit) {
         const iy = planeNormalThrough(normalize(known.r), this.plan.ascentInclination, normalize(cross(known.r, known.v)));
-        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate,
+        const steer = explicit.update({ t: s.t, r: known.r, v: known.v, iy, standardDir: cmd.dir, plumb, nose: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
           ready: explicitReady({ closedLoop: cmd.phase === 'closedLoop', burning: s.thrust > 0, activeIndex: active?.index ?? 0, q, altitude: known.height }),
-          profile: () => burnProfile(this.vehicle, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, lastThrottle: held }) });
+          profile: () => burnProfile(this.vehicle, s.t, { excludeWeakFinal: this.plan.weakFinalStage, maxAccel, lastThrottle: held }) });
         for (const e of explicit.takeEvents()) this.event(e.key, e.key === 'evt.guidanceShort' || e.key === 'evt.guidanceDiverged' ? 'warn' : 'info', e.params);
         if (steer) {
           dirCmd = steer;
@@ -1076,7 +1076,7 @@ export class Simulation {
       // Whichever law steers takes the nose over where it was last commanded, where the load relief held it if that did,
       // and swings it no faster than ASCENT_COMMAND_RATE (or the vehicle's own).
       if (cmd.planned && this.steered) {
-        dirCmd = slerpLimited(this.steered.dir, dirCmd, swingRate * (s.t - this.steered.t));
+        dirCmd = slerpLimited(this.steered.dir, dirCmd, ASCENT_COMMAND_RATE * (s.t - this.steered.t));
         s.pitchCmd = Math.asin(Math.max(-1, Math.min(1, dot(dirCmd, this.explicitGuidance?.engaged ? plumb : up)))) / DEG;
       }
       this.steered = { dir: dirCmd, t: s.t };

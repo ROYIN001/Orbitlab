@@ -119,20 +119,12 @@ export function expectFlownVostok1(sim: Simulation): void {
   expect(Number(down.params!.g)).toBeLessThan(11);
   expect(Math.abs(Number(down.params!.speed) - 10)).toBeLessThan(1.5);
   expect(Math.abs(sim.state.mass - 2100)).toBeLessThan(30);
-  // Compare the sphere's geodetic position with Smelovka. W-L passes both
-  // bands in the point mass. In six-DOF the miss is along the track.
+  // The sphere's geodetic position against Smelovka: within 15 km of it, and within 10 km along the track and across it.
   const miss = vostok1Miss(sim), { along, cross } = vostok1Residual(sim);
   const where = `${sim.state.lat.toFixed(3)} N ${sim.state.lon.toFixed(3)} E: ${miss.toFixed(1)} km, ${along.toFixed(1)} km along the track `
     + `(+ short), ${cross.toFixed(1)} km across it (+ the place to the north-west)`;
-  if (sim.cfg.dynamics?.model === 'sixDof') {
-    expect(miss, where).toBeGreaterThanOrEqual(15);
-    expect(Math.abs(along), where).toBeGreaterThanOrEqual(10);
-    expect(miss, where).toBeCloseTo(15.590, 2);
-    expect(along, where).toBeCloseTo(-15.6, 1);
-  } else {
-    expect(miss, where).toBeLessThan(15);
-    expect(Math.abs(along), where).toBeLessThan(10);
-  }
+  expect(miss, where).toBeLessThan(15);
+  expect(Math.abs(along), where).toBeLessThan(10);
   expect(Math.abs(cross), where).toBeLessThan(10);
   expectGagarinHome(sim, log);
   expectModuleGone(sim, log);

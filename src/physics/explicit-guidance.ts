@@ -67,9 +67,9 @@ const MAX_TURN = 1.2;
  * The burn ahead, walking the stages still to fly as `VehicleModel.burnTimeFor`
  * does (the weak final stage left out when the ascent does not fly it): each
  * stage at vacuum thrust (the last at `lastThrottle` of it) from its mass at ignition, capped at `maxAccel`, with
- * its staging gap. Null while strap-ons still burn: the laws take over after them.
+ * its staging gap, less what of it has been coasted by `t`. Null while strap-ons still burn: the laws take over after them.
  */
-export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boolean; maxAccel: number; lastThrottle?: number }): BurnSegment[] | null {
+export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWeakFinal: boolean; maxAccel: number; lastThrottle?: number }): BurnSegment[] | null {
   const act = vehicle.active;
   if (!act) return null;
   if (act.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) return null;
@@ -84,13 +84,14 @@ export function burnProfile(vehicle: VehicleModel, opts: { excludeWeakFinal: boo
   for (const st of stages) {
     // The gap before a stage lights.
     // A hot-staged stage lights before the one below has gone: no gap.
-    if (st !== act) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.hotStage ? 0 : (st.spec.sepDelay ?? 1) + (st.spec.ignitionDelay ?? 1) });
-    else if (!st.ignited) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.ignitionDelay ?? 1 });
+    const below = vehicle.stages[st.index - 1], light = st.spec.ignitionDelay ?? 2, part = st.spec.sepDelay ?? 2;
+    if (st !== act) out.push({ kind: 'coast', a0: 0, ve: 0, tb: st.spec.hotStage ? 0 : Math.max(0, part - (below === act && (act.cutoff || act.burnedOut) ? t - act.cutoffTime : 0)) + light });
+    else if (!st.ignited) out.push({ kind: 'coast', a0: 0, ve: 0, tb: Math.max(0, light - (below && !below.attached ? t - below.sepTime : 0)) });
     const e = st.spec.engine, level = e.count * st.engineFraction * (st.index === vehicle.lastLauncherIndex && st.index > 0 ? opts.lastThrottle ?? 1 : 1);
     const flow = level * engineMassFlow(e), thrust = level * e.thrustVac;
     // a stage cut off by its clock (`cutoffAt`, which runs at the throttle) leaves the rest of its load in it
-    const commanded = st.spec.cutoffAt === undefined ? Infinity : Math.max(0, st.spec.cutoffAt - (st.ignited ? st.commandClock : 0)) * e.count * st.engineFraction * engineMassFlow(e);
-    const prop = Math.min(vehicle.usablePropellant(st), commanded);
+    const commanded = st.spec.cutoffAt === undefined ? Infinity : Math.max(0, st.spec.cutoffAt - (st.ignited ? st.commandClock : t + out.reduce((sum, g) => sum + g.tb, 0))) * e.count * st.engineFraction * engineMassFlow(e);
+    const prop = st.cutoff || st.burnedOut ? 0 : Math.min(vehicle.usablePropellant(st), commanded);
     if (flow > 0 && prop > 0 && mass > prop) {
       const ve = thrust / flow, a0 = thrust / mass, tb = prop / flow;
       const cap = opts.maxAccel > 0 ? opts.maxAccel : Infinity;

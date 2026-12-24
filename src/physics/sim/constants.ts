@@ -81,8 +81,7 @@ export const RIGID_STEERING_FREEZE_S = 4;
  * plans anew from wherever the stack is by then, so a slower swing costs little, and none of them steps the command.
  * It starts from the command as flown: where a rigid body's load relief held it at 500 Pa, or where the gravity turn
  * left it. It was sized on the stage that coasts away after its cut-off: a gimballed stage follows a command that swings
- * at 3-4 °/s and keeps the turn, which 27 N attitude thrusters take minutes to stop. A vehicle may carry its own
- * (`VehicleSpec.ascentCommandRate`; C01: Vostok-K, whose Blok E is not flown on after its cut-off).
+ * at 3-4 °/s and keeps the turn, which 27 N attitude thrusters take minutes to stop.
  */
 export const ASCENT_COMMAND_RATE = 1 * Math.PI / 180;
 

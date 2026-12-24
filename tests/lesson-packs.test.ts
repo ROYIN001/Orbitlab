@@ -413,7 +413,7 @@ describe('each worked solution, graded as late as a warped page may grade it', (
    * the grader read the orbit at the grading end. Since W-L, the planned
    * axis missed by 22 km, so only 14.2 rejected it; with S20-LV's vehicle data
    * it missed by 27.5 km, now 29, and both do. A 300 km perigee instead of 250 misses
-   * by 52.5 km and must fail in both at every lag.
+   * by 54 km and must fail in both at every lag.
    */
   it('12.1 and 14.2: the planned orbit keeps its verdict at the end and however late it is graded', () => {
     const p = ellipse(250, 35786);

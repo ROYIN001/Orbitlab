@@ -27,7 +27,7 @@ import { isCataloguePartId } from '../src/physics/rigid/vehicle-data';
 import { interstageHeight } from '../src/physics/frame';
 import { stageBudgets, totalDv } from '../src/design/budget';
 import { FAMILY_MIXTURE_RATIO } from '../src/design/propellant';
-import { RemixRefused, newPartId, remix, type RemixOp, type RemixRefusal } from '../src/design/remix';
+import { REMIX_KICK, REMIX_TURN_RATE, RemixRefused, newPartId, remix, type RemixOp, type RemixRefusal } from '../src/design/remix';
 import type { VehicleSpec } from '../src/types';
 import { copyOf, fly, mission } from './custom-vehicle-harness';
 
@@ -231,6 +231,18 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     const s = remix(vehicleById('saturnv'), [{ op: 'fairing', part: 'falcon9' }], 'sv-f', 'SV');
     expect(s.spec.fairing!.sepAltitude).toBe(115e3);
     expect(s.estimates).toEqual([{ code: 'fairingSepAltitude' }, { code: 'originRatings' }]);
+  });
+
+  it('pitches over more gently than its origin, whose kick is chosen for its own thrust and mass', () => {
+    const stretched = (id: string) => remix(vehicleById(id), [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-r', 'R').spec.guidanceDefaults!;
+    const { kickDuration: _own, ...electron } = vehicleById('electron').guidanceDefaults!;
+    expect(stretched('electron')).toEqual({ ...electron, kickAngle: REMIX_KICK, maxTurnRate: REMIX_TURN_RATE });
+    expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, maxTurnRate: REMIX_TURN_RATE });
+    for (const v of VEHICLES) {
+      const g = stretched(v.id);
+      expect(g.kickAngle, v.id).toBeLessThanOrEqual(REMIX_KICK);
+      expect(g.maxTurnRate, v.id).toBeLessThanOrEqual(REMIX_TURN_RATE);
+    }
   });
 
   it('keeps the catalogue origin through a remix of a remix, and the escape tower only where the origin has it', () => {

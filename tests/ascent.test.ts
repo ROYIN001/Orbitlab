@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Simulation } from '../src/physics/simulation';
 import { autotune, runAscent } from '../src/physics/autotune';
-import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle, withOverrides } from '../src/physics/defaults';
+import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle, kickDurationFor, withKickAngle, withOverrides } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import { VEHICLES, vehicleById } from '../src/data/vehicles';
 import { liftoffMass, liftoffThrust, idealDeltaV } from '../src/physics/vehicle';
@@ -89,6 +89,19 @@ describe('guidance resolution', () => {
     expect(sim.cfg.guidance).toEqual(flown('electron', { kickAngle: 5 }));
   });
 
+  it('lets a stored duration go with the kick it was for, and keeps one that was typed', () => {
+    const own = guidanceForVehicle(vehicleById('electron'));
+    // the auto-tuner stores every value: 26 deg over the 26 s it took; the kick edited after it takes its own time
+    const tuned: GuidanceParams = { ...own, kickAngle: 26, kickDuration: kickDurationFor(own, 26) };
+    expect(tuned.kickDuration).toBe(26);
+    expect(withOverrides(own, withKickAngle(own, tuned, 6))).toEqual({ ...own, kickAngle: 6, kickDuration: 8 });
+    expect(withOverrides(own, withKickAngle(own, tuned, 28))).toEqual(own);
+    expect(withKickAngle(own, { kickAngle: 26, kickDuration: 12 }, 6)).toEqual({ kickAngle: 6, kickDuration: 12 });
+    expect(withKickAngle(own, {}, 6)).toEqual({ kickAngle: 6 });
+    // and the tuner flies an operator's own kick over the time they gave it
+    expect(kickDurationFor({ kickAngle: 12, kickDuration: 5 }, 12)).toBe(5);
+  });
+
   it('a tuning result reports the guidance it flew, and re-flying it reproduces the trajectory', () => {
     // 2.5 deg is exactly DEFAULT_GUIDANCE.kickAngle, so for a vehicle whose own
     // default is 3 deg the merge replaces it. The tuner must report 3 (what
@@ -96,7 +109,8 @@ describe('guidance resolution', () => {
     // result back into the panel changes the trajectory that was measured.
     const cfg = mk({ payloadMassOverride: 5000 });
     const r = runAscent(cfg, 2.5, 0.3);
-    expect(r.kickAngle).toBe(guidanceForVehicle(VEHICLES.find((v) => v.id === 'falcon9')!).kickAngle);
+    expect(r.kickAngle).toBe(3);
+    expect(r.kickAngle).toBe(guidanceForVehicle(vehicleById('falcon9')).kickAngle);
     const replay = new Simulation({ ...cfg, guidance: r.guidance, guidanceResolved: true }, { headless: true });
     let guard = 0;
     while (!replay.done && replay.state.t < 1200 && guard++ < 200000) replay.step(replay.suggestedDt());
