@@ -25,6 +25,7 @@ import { uncertaintyTitle } from './oe7/title';
 import { determineTitle } from './oe8/title';
 import { historyLifeTitle } from './oe9/title';
 import { t, getLang } from '../../i18n';
+import { reasonText } from '../online-reason';
 import { TEACHER_TOOLS } from '../held';
 import { RAD } from '../../physics/constants';
 import { julianDate } from '../../physics/orbital';
@@ -775,8 +776,8 @@ export class RealSky {
       const from = set.from === 'snapshot' ? t('data.from.snapshot')
         : set.fetched ? t('data.from.onlineKept', { source: set.source.name, date: utc(set.fetched) }) : t('data.from.online', { source: set.source.name });
       box.append(el('p', 'pg-note', `${t('sky.asOf', { date: utc(set.asOf) })} · ${from}`));
-      if (set.fallback) box.append(el('p', 'pg-note warn', t('data.fallback', { reason: set.fallback })));
-      if (set.partial) box.append(el('p', 'pg-note warn', t('data.partial', { parts: set.partial.parts.map((id) => t(SOURCE_KEY[id as SkySourceId])).join(', '), reason: set.partial.reason })));
+      if (set.fallback) box.append(el('p', 'pg-note warn', t('data.fallback', { reason: reasonText(set.fallback) })));
+      if (set.partial) box.append(el('p', 'pg-note warn', t('data.partial', { parts: set.partial.parts.map((id) => t(SOURCE_KEY[id as SkySourceId])).join(', '), reason: reasonText(set.partial.reason) })));
     }
     const o = this.selected;
     this.skyTitle = el('h2', 'pg-facts-title', o ? (o.el.name ?? t('sky.unnamed')) : t('sky.facts'));
@@ -1118,7 +1119,8 @@ export class RealSky {
     // the mass and size count only when the drag comes from them
     const size = from === 'size' ? this.reentry : { mass: 0, area: 0, cd: 0 };
     return {
-      object: o.key, name: o.el.name ?? String(o.el.satnum), epoch: o.el.jdEpoch + o.el.jdEpochFrac, sets: this.setsOf(o).length, from,
+      // the prediction starts from the latest of the object's sets, which need not be the one picked
+      object: o.key, name: o.el.name ?? String(o.el.satnum), epoch: Math.max(...this.setsOf(o).map((x) => x.jdEpoch + x.jdEpochFrac)), sets: this.setsOf(o).length, from,
       mass: size.mass, area: size.area, cd: size.cd, data: this.dataTag(this.source), sw: this.host.provider().mode,
     };
   }
@@ -1906,7 +1908,7 @@ function sunNotes(sun: SunSource): HTMLElement[] {
       : sun.fetched ? t('data.from.onlineKept', { source: sun.source ?? '', date: utc(sun.fetched) }) : t('data.from.online', { source: sun.source ?? '' });
     out.push(el('p', 'pg-note', `${t('result.sw', { date: utc(sun.asOf) })} · ${from}`));
   }
-  if (sun.fallback) out.push(el('p', 'pg-note warn', t('data.fallback', { reason: sun.fallback })));
+  if (sun.fallback) out.push(el('p', 'pg-note warn', t('data.fallback', { reason: reasonText(sun.fallback) })));
   return out;
 }
 

@@ -4,8 +4,8 @@
  */
 import type { FitEnd } from '../astro/tools/fit';
 
-/** Why a table or a set gave no fit: the first seven name a line of the table, 'empty' and 'sgp4' line 0. */
-export const REASONS = ['site', 'site-twice', 'time', 'number', 'values', 'unknown-site', 'kind', 'empty', 'sgp4'] as const;
+/** Why a table or a set gave no fit: all but the last two name a line of the table, 'empty' and 'sgp4' line 0. */
+export const REASONS = ['site', 'site-twice', 'time', 'year', 'number', 'values', 'unknown-site', 'kind', 'alone', 'empty', 'sgp4'] as const;
 export type Reason = typeof REASONS[number];
 
 /** A residual's kind: a position, angles, a range or a range rate, with '2' for a two-way value. */
@@ -19,3 +19,6 @@ export const REFUSED_ENDS = ['model', 'few', 'input'] as const;
 
 /** The kinds an example can write, in the order it writes them. */
 export const EXAMPLE_KINDS = ['azel', 'range', 'rate'] as const;
+
+/** A root mean square of the residuals over their sigmas above this is a misfit: the data and the model do not agree to the 1σ given. */
+export const MISFIT_RMS = 2;

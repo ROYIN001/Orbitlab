@@ -16,7 +16,8 @@ import { utcAfter } from '../astro/propagate/environment';
 import { isoOf, parseIso } from '../astro/tools/calendar';
 import { determine, type GroundSite, type Observation } from '../astro/tools/determine';
 import { observe, type ObservingSite } from '../astro/tools/observe';
-import { EXAMPLE_KINDS, type Reason } from './oe-determine-data';
+import { transitionMatrices } from '../astro/tools/transition';
+import { EXAMPLE_KINDS, MISFIT_RMS, type Reason } from './oe-determine-data';
 import { refraction } from './visibility';
 import { minutesSinceEpoch, satrecFrom, sgp4 } from './sgp4';
 import type { ElementSet } from './tle';
@@ -81,6 +82,8 @@ export type Determination =
       rms: number; residuals: Residual[];
       /** The last observation's `t`, s. */
       span: number;
+      /** On a table whose residuals are a misfit: the index in `residuals` of the one observation that stands out, if one does. */
+      odd?: number;
     };
 
 type Refusal = { status: 'parse'; line: number; reason: Reason };
@@ -91,6 +94,13 @@ const DEGREES = [0, 2, 4, 20];
 const RATIOS = [0.005, 0.01, 0.02, 0.05];
 /** §7's field of the models' shift over the time of flight. */
 const FIELD = { gm: EGM2008_20.gm, j2: -Math.sqrt(5) * EGM2008_20.c[3], radius: EGM2008_20.radius };
+
+/**
+ * How many times the next largest an observation's residual has to be for it to stand out (`standsOut`). Measured on
+ * tables of 8 to 30 rows with one row wrong (an angle by 1 or 100 degrees, a range by 1 to 100 km, a time by a minute):
+ * the one named was the wrong one each time; with forces left out, where no row is wrong, the ratio was under 1.2.
+ */
+const ODD = 1.5;
 
 const invalid = () => new Error('Invalid settings');
 const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -151,10 +161,15 @@ const KINDS: Record<string, { kind: Observation['kind']; twoWay: boolean; count:
   pos: { kind: 'position', twoWay: false, count: 3, unit: 1000 },
 };
 
+/** A year from here on is of the Buddhist era, 543 years ahead: no element set is of a time so far off. */
+const BUDDHIST = 2400;
+/** An observation further than this from every other, days, has a mistyped month or year: the flight to it takes minutes. */
+const ALONE = 14;
+
 /** "The table": sites and observations. Angles in degrees, ranges in km, rates in km/s, positions in km (GCRF). */
 export function parseTable(text: string, apparent: boolean): { status: 'parse'; line: number; reason: string }
   | { status: 'ok'; sites: GroundSite[]; names: string[]; rows: { utc: Jd2; obs: Omit<Observation, 't'> }[] } {
-  const names: string[] = [], sites: GroundSite[] = [], rows: Row[] = [];
+  const names: string[] = [], sites: GroundSite[] = [], rows: Row[] = [], at: { line: number; day: number }[] = [];
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const hash = lines[i].indexOf('#');
@@ -170,9 +185,10 @@ export function parseTable(text: string, apparent: boolean): { status: 'parse'; 
       sites.push({ lat: lat * DEG, lon: lon * DEG, height });
       continue;
     }
-    // TIME SITE KIND VALUES… SIGMAS…, checked in the order time, number, kind, values, unknown-site.
+    // TIME SITE KIND VALUES… SIGMAS…, checked in the order time, year, number, kind, values, unknown-site.
     const utc = parseIso(words[0]);
     if (!Number.isFinite(utc.a) || !Number.isFinite(utc.b)) return bad('time');
+    if (Number(words[0].slice(0, 4)) >= BUDDHIST) return bad('year');
     const numbers = words.slice(3);
     if (!numbers.every(isNumber)) return bad('number');
     const word = words.length > 2 ? words[2].toLowerCase() : '';
@@ -191,8 +207,14 @@ export function parseTable(text: string, apparent: boolean): { status: 'parse'; 
       value[1] = e;
     }
     rows.push({ utc, obs: { kind: of.kind, twoWay: of.twoWay, site, value, sigma } });
+    at.push({ line: i + 1, day: utc.a + utc.b });
   }
   if (!rows.length) return { status: 'parse', line: 0, reason: 'empty' };
+  // Two rows cannot tell which of them is wrong; among three or more the first or the last can stand alone.
+  at.sort((p, q) => p.day - q.day);
+  const n = at.length, far = (i: number, j: number) => at[j].day - at[i].day > ALONE;
+  if (n > 2 && far(n - 2, n - 1)) return { status: 'parse', line: at[n - 1].line, reason: 'alone' };
+  if (n > 2 && far(0, 1)) return { status: 'parse', line: at[0].line, reason: 'alone' };
   return { status: 'ok', sites, names, rows };
 }
 
@@ -268,11 +290,44 @@ export function determineOrbit(p: DetermineRequest): Determination {
   });
   let squares = 0, numbers = 0;
   for (const r of residuals) for (const x of r.values) { squares += x * x; numbers++; }
+  const rms = Math.sqrt(squares / numbers);
+  const odd = s.kind === 'table' && fitted && rms > MISFIT_RMS && numbers > 6
+    ? standsOut(d, epoch, sites, observations, flight, residuals.map((r) => r.values)) : -1;
   return {
     status: 'done', epoch: isoOf(epoch, 0), why: d.fit.why, steps: d.fit.steps, flights: d.flights, size: d.fit.size,
     condition: d.fit.condition, r: R, v: V, sigmas, fromSet, count: observations.length, kinds,
-    sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms: Math.sqrt(squares / numbers), residuals, span,
+    sites: new Set(observations.filter((o) => o.site >= 0).map((o) => o.site)).size, rms, residuals, span,
+    ...(odd >= 0 && { odd }),
   };
+}
+
+/**
+ * The one observation that stands out from the rest, or -1: the likeliest to be mistyped. A wrong observation draws the
+ * fit to itself, so its own residual comes out smaller and its neighbours' larger. Each residual is therefore taken
+ * over what the fit leaves of its sigma, the root of 1 less the observation's hold on the fit (its row of partials
+ * through the covariance): with one wrong observation, that is the largest of them in a linear fit, wherever it lies.
+ * This costs one more call of `transitionMatrices`, and only on a misfit.
+ */
+function standsOut(d: ReturnType<typeof determine>, epoch: Jd2, sites: GroundSite[], observations: Observation[],
+  flight: Omit<CowellOptions, 'times' | 'onState' | 'onProgress'>, values: number[][]): number {
+  const times = [...new Set(observations.map((o) => o.t))].sort((a, b) => a - b), tai = utcToTai(epoch);
+  const at = transitionMatrices(d.state.r, d.state.v, epoch, { ...flight, times });
+  if (!at || at.states.length < times.length) return -1;
+  const sizes = observations.map((o, i) => {
+    const k = times.indexOf(o.t), phi = at.matrices[k];
+    const rows = o.kind === 'position' ? [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+      : observe(o.kind, o.twoWay, at.states[k], siteAt(utcAfter(tai, o.t), sites[o.site], flight.eop), FIELD).partials;
+    return Math.max(...values[i].map((x, q) => {
+      const row = [0, 0, 0, 0, 0, 0];
+      for (let m = 0; m < 36; m++) row[m % 6] += rows[6 * q + Math.floor(m / 6)] * phi[m] / o.sigma[q];
+      let hold = 0;
+      for (let m = 0; m < 36; m++) hold += row[Math.floor(m / 6)] * d.covariance[m] * row[m % 6];
+      // A number the fit passes through whatever it is leaves nothing to judge it by.
+      return 1 - hold > 1e-6 ? Math.abs(x) / Math.sqrt(1 - hold) : 0;
+    }));
+  });
+  const order = sizes.map((_, i) => i).sort((i, j) => sizes[j] - sizes[i]);
+  return sizes[order[0]] >= ODD * sizes[order[1]] ? order[0] : -1;
 }
 
 /** §8's site at a UTC instant, formed again as src/astro/tools/determine.ts forms it (that module keeps it private). */

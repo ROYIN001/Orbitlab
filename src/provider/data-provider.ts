@@ -5,9 +5,10 @@
  * - **Offline** reads the snapshots bundled with the build under `public/data/`
  *   (precached by the service worker like every other file, so they are there
  *   with no network at all), each marked with the time of its newest reading.
- * - **Online** fetches each dataset from its source with a timeout and, on any
- *   failure — no network, a refused request, a slow server, an answer in a
- *   shape it does not expect — falls back to the snapshot and says why.
+ * - **Online** fetches each dataset from its source, each question with a
+ *   timeout, and on any failure — no network, a refused request, a slow
+ *   server, an answer in a shape it does not expect — falls back to the
+ *   snapshot and says why.
  *
  * DOM-free: the fetch is passed in, so the whole of it runs under test with
  * fakes (tests/data-provider.test.ts), and a later intranet or cloud source is
@@ -57,8 +58,14 @@ export interface DataProvider {
 /** The slice of `fetch` the providers use. */
 export type Fetcher = (url: string, init: { signal: AbortSignal; cache?: RequestCache }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
-/** How long an online source may take before its snapshot answers instead, ms. */
+/** How long one question to an online source may take before the snapshot answers in its place, ms. */
 export const ONLINE_TIMEOUT_MS = 8000;
+
+/**
+ * How long a dataset's questions may take together, ms. A host is asked one question at a time, so the limit of one
+ * question cannot hold for all: CelesTrak's eight lists, a second or more each, never came in within 8 s.
+ */
+export const ONLINE_TOTAL_MS = 30_000;
 
 /**
  * How long the bundled snapshot may take, ms (P2.5). It comes from the server
@@ -96,14 +103,20 @@ export function makeSnapshot<K extends DatasetId>(id: K, data: DatasetTypes[K], 
   return { format: SNAPSHOT_FORMAT, version: SNAPSHOT_VERSION, dataset: id, asOf, fetched: fetched.toISOString(), source: DATASETS[id].source, data };
 }
 
+/** A question's time ran out. */
+class NoAnswer extends Error {}
+
 /** Run `work` with a signal that aborts after `ms`, or when `outer` does. */
 async function withTimeout<T>(ms: number, outer: AbortSignal | undefined, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(new Error(`no answer within ${ms / 1000} s`)), ms);
+  let late: NoAnswer | undefined;
+  const timer = setTimeout(() => { late = new NoAnswer(`no answer within ${ms / 1000} s`); ctl.abort(late); }, ms);
   const onOuter = () => ctl.abort(outer?.reason);
   if (outer?.aborted) ctl.abort(outer.reason);
   else outer?.addEventListener('abort', onOuter, { once: true });
   try { return await work(ctl.signal); }
+  // the oldest browsers supported reject with an error of their own, not the signal's reason
+  catch (error) { throw late ?? error; }
   finally { clearTimeout(timer); outer?.removeEventListener('abort', onOuter); }
 }
 
@@ -185,9 +198,43 @@ export class OnlineProvider implements DataProvider {
   constructor(
     private readonly offline: OfflineProvider, private readonly fetcher: Fetcher, private readonly timeoutMs = ONLINE_TIMEOUT_MS,
     private readonly recent: RecentAnswers = new MemoryRecent(), private readonly now: () => number = () => Date.now(),
+    private readonly totalMs = ONLINE_TOTAL_MS,
   ) {}
 
-  async load<K extends DatasetId>(id: K, signal?: AbortSignal): Promise<Dataset<DatasetTypes[K]>> {
+  /** The loads under way, by dataset, and how many wait for each. */
+  private readonly running = new Map<DatasetId, { set: Promise<Dataset<unknown>>; stop: AbortController; callers: number }>();
+
+  /**
+   * One load at a time of a dataset, shared by whoever asks while it runs: the data window and the Sky page both ask
+   * for the satellites when online is chosen, and each source must be asked once. It stops when its last caller does.
+   */
+  load<K extends DatasetId>(id: K, signal?: AbortSignal): Promise<Dataset<DatasetTypes[K]>> {
+    if (signal?.aborted) return Promise.reject(signal.reason);
+    let run = this.running.get(id);
+    if (!run) {
+      const stop = new AbortController();
+      const mine = run = { set: this.ask(id, stop.signal), stop, callers: 0 };
+      const done = () => { if (this.running.get(id) === mine) this.running.delete(id); };
+      mine.set.then(done, done);
+      this.running.set(id, mine);
+    }
+    const shared = run;
+    shared.callers++;
+    return new Promise((resolve, reject) => {
+      const leave = () => {
+        reject(signal!.reason);
+        if (--shared.callers) return;
+        // nobody waits any more: a caller to come starts afresh
+        if (this.running.get(id) === shared) this.running.delete(id);
+        shared.stop.abort(signal!.reason);
+      };
+      signal?.addEventListener('abort', leave, { once: true });
+      const settle = <T>(f: (x: T) => void) => (x: T) => { signal?.removeEventListener('abort', leave); f(x); };
+      shared.set.then(settle((set) => resolve(set as Dataset<DatasetTypes[K]>)), settle(reject));
+    });
+  }
+
+  private async ask<K extends DatasetId>(id: K, signal: AbortSignal): Promise<Dataset<DatasetTypes[K]>> {
     const def = DATASETS[id];
     // a dataset no browser can fetch is its snapshot in either mode
     if (!def.online) return this.offline.load(id, signal);
@@ -196,17 +243,18 @@ export class OnlineProvider implements DataProvider {
     // when the answers used were fetched: the oldest kept from before, and the newest of all
     let oldest = Infinity, latest = -Infinity;
     try {
-      const { data, asOf, partial } = await withTimeout(this.timeoutMs, signal, async (s): Promise<{ data: DatasetTypes[K]; asOf: string; partial?: Dataset<DatasetTypes[K]>['partial'] }> => {
+      const { data, asOf, partial } = await withTimeout(this.totalMs, signal, async (s): Promise<{ data: DatasetTypes[K]; asOf: string; partial?: Dataset<DatasetTypes[K]>['partial'] }> => {
         // one question at a time to each host (P2.5: CelesTrak, asked for nine lists at once, answered some
         // without the header that lets a page read them); different hosts at once
         const queue = new Map<string, Promise<unknown>>();
-        // a host that refused (403, 429, or a refusal kept from before) is asked nothing more this time
+        // a host that refused (403, 429, or a refusal kept from before), or let a question's time run out, is asked
+        // nothing more this time
         const refused = new Map<string, unknown>();
         const inTurn = <T>(url: string, ask: () => Promise<T>): Promise<T> => {
           const host = new URL(url).hostname;
-          // stopped meanwhile, or refused: the rest are not asked
+          // stopped or out of time meanwhile, or refused: the rest are not asked
           const go = (): Promise<T> => (s.aborted ? Promise.reject(s.reason) : refused.has(host) ? Promise.reject(refused.get(host))
-            : ask().catch((e: unknown) => { if (e instanceof Refusal) refused.set(host, e); throw e; }));
+            : ask().catch((e: unknown) => { if (e instanceof Refusal || e instanceof NoAnswer) refused.set(host, e); throw e; }));
           const turn = (queue.get(host) ?? Promise.resolve()).then(go, go);
           queue.set(host, turn.catch(() => undefined));
           return turn;
@@ -214,7 +262,7 @@ export class OnlineProvider implements DataProvider {
         // P2.5: where the dataset can put its snapshot's part in place of a failed answer, one failure is not all
         const failure: { first: string | null } = { first: null };
         const ask = (url: string, fn: () => Promise<unknown>): Promise<unknown> => (!online.merge ? inTurn(url, fn) : inTurn(url, fn).catch((e: unknown) => {
-          if (s.aborted) throw e;
+          if (signal.aborted) throw e;
           failure.first ??= e instanceof Error ? e.message : String(e);
           return null;
         }));
@@ -231,13 +279,15 @@ export class OnlineProvider implements DataProvider {
             }
           }
           // past the browser's HTTP cache: online means the source's current answer
-          const res = await this.fetcher(url, { signal: s, cache: 'no-cache' });
-          if (!res.ok) {
-            if (interval) await this.recent.put(url, { at: this.now(), status: res.status });
-            const message = `${host} answered ${res.status}`;
-            throw res.status === 403 || res.status === 429 ? new Refusal(message) : new Error(message);
-          }
-          const body = await res.json();
+          const body = await withTimeout(this.timeoutMs, s, async (q) => {
+            const res = await this.fetcher(url, { signal: q, cache: 'no-cache' });
+            if (!res.ok) {
+              if (interval) await this.recent.put(url, { at: this.now(), status: res.status });
+              const message = `${host} answered ${res.status}`;
+              throw res.status === 403 || res.status === 429 ? new Refusal(message) : new Error(message);
+            }
+            return res.json();
+          });
           const at = this.now();
           latest = Math.max(latest, at);
           if (interval) await this.recent.put(url, { at, body });
@@ -245,7 +295,7 @@ export class OnlineProvider implements DataProvider {
         })));
         if (failure.first === null || !online.merge) return online.parse(answers);
         if (answers.every((a) => a === null)) throw new Error(failure.first);
-        const snap = await this.offline.load(id, s);
+        const snap = await this.offline.load(id, signal);
         const merged = online.merge(answers, snap.data);
         return { data: merged.data, asOf: merged.asOf, partial: { parts: merged.parts, reason: failure.first, snapshotAsOf: snap.asOf } };
       });
@@ -255,7 +305,7 @@ export class OnlineProvider implements DataProvider {
       if (Number.isFinite(oldest)) set.fetched = new Date(oldest).toISOString();
       return set;
     } catch (error) {
-      if (signal?.aborted) throw error;
+      if (signal.aborted) throw error;
       const reason = error instanceof Error ? error.message : String(error);
       return { ...await this.offline.load(id, signal), fallback: reason };
     }

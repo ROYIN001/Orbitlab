@@ -4,6 +4,7 @@
  * into 'weak' for one pass or a misfit is the panel's.
  */
 import type { Determination } from '../../../orbit/oe-determine';
+import { MISFIT_RMS } from '../../../orbit/oe-determine-data';
 
 type Done = Extract<Determination, { status: 'done' }>;
 
@@ -16,8 +17,6 @@ export const ORBIT_SIGMA = 1e5;
 export const SMALL_STEP = 0.1;
 /** One pass: one site and data spanning less than this, s. */
 export const PASS_SPAN = 1800;
-/** A misfit: an RMS of the residuals over their sigmas above this. */
-export const MISFIT_RMS = 2;
 
 /** The key of the text for the fit's end, and its tone. */
 export function verdictOf(d: Done): { key: VerdictKey; tone: Tone } {
@@ -34,6 +33,15 @@ export const onePass = (d: Done): boolean => d.sites === 1 && d.span < PASS_SPAN
 
 /** The residuals are much larger than the sigmas given, on an answer that is not refused. */
 export const misfit = (d: Done): boolean => verdictOf(d).tone !== 'bad' && d.rms > MISFIT_RMS;
+
+/** The key of the answer's title: the verdict's, except that an answer the data do not agree with is not called usable. */
+export function titleOf(d: Done): VerdictKey | 'mismatch' {
+  const { key } = verdictOf(d);
+  return (key === 'ok' || key === 'small') && misfit(d) ? 'mismatch' : key;
+}
+
+/** As many measured values as the six numbers of an orbit: the fit passes through them and leaves nothing to check it by. */
+export const exact = (d: Done): boolean => d.residuals.reduce((n, r) => n + r.values.length, 0) === 6;
 
 /** The tone the panel shows: the verdict's, with '' made 'weak' when the data are one pass or the residuals a misfit. */
 export function shownTone(d: Done): Tone {

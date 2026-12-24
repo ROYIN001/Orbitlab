@@ -35,7 +35,7 @@ export const text = {
       few: 'ใส่ชุดค่าวงโคจรย้อนหลังเพิ่ม', noise: 'ถ้ากราฟมีรอยกระโดด ให้วางเฉพาะชุดหลังจากนั้น ถ้าไม่มี ให้ใส่ประวัติที่ยาวขึ้น วัตถุที่อยู่สูงมากอาจหาอายุด้วยวิธีนี้ไม่ได้',
       raised: 'ถ้าวัตถุเลิกปรับวงโคจรแล้ว ให้วางเฉพาะชุดหลังการปรับครั้งสุดท้าย', changed: 'ดูจากกราฟว่าเปลี่ยนเมื่อไร แล้ววางเฉพาะชุดหลังจากนั้น',
       latest: 'เพิ่มชุดที่ใหม่กว่า หรือตัดชุดล่าสุดออกถ้าเห็นในกราฟว่าผิดพลาด',
-      eccentric: 'หัวข้อ "จะตกกลับสู่โลกเมื่อใด" ในข้อมูลของวัตถุคำนวณวงโคจรรีได้ และมีให้ใช้เมื่อจุดใกล้โลกที่สุดต่ำกว่า 700 km ถ้าวางข้อมูลไว้ที่นี่ ให้เปิดเป็นไฟล์ก่อน',
+      eccentric: 'หัวข้อ "จะตกกลับสู่โลกเมื่อใด" ในข้อมูลของวัตถุคำนวณวงโคจรรีได้ และมีให้ใช้เมื่อจุดใกล้โลกที่สุดต่ำกว่า 700 km และโคจรครบรอบในเวลาไม่ถึง 225 นาที ถ้าวางข้อมูลไว้ที่นี่ ให้เปิดเป็นไฟล์ก่อน',
     } as Partial<Record<Problem, string>>,
   },
   en: {
@@ -68,7 +68,7 @@ export const text = {
       few: 'Add earlier element sets.', noise: 'If the chart shows a jump, paste only the sets after it. If not, use a longer history. A very high object may be beyond this method.',
       raised: 'If the object has stopped manoeuvring, paste only the sets after its last burn.', changed: 'See in the chart when it changed, and paste only the sets after that.',
       latest: 'Add newer sets, or leave out the latest if the chart shows it to be wrong.',
-      eccentric: '"When it will come down", among the object\'s facts, carries eccentric orbits; it is there when the perigee is under 700 km. Sets pasted here have to be opened as a file first.',
+      eccentric: '"When it will come down", among the object\'s facts, carries eccentric orbits; it is there when the perigee is under 700 km and a revolution takes less than 225 minutes. Sets pasted here have to be opened as a file first.',
     } as Partial<Record<Problem, string>>,
   },
   ru: {
@@ -101,7 +101,7 @@ export const text = {
       few: 'Добавьте более ранние наборы.', noise: 'Если на графике есть скачок, вставьте только наборы после него. Если нет, возьмите более длинную историю. Для очень высоких объектов метод может не подойти.',
       raised: 'Если объект больше не маневрирует, вставьте только наборы после последнего манёвра.', changed: 'Посмотрите на графике, когда она изменилась, и вставьте только более поздние наборы.',
       latest: 'Добавьте более новые наборы или уберите последний, если на графике видно, что он ошибочен.',
-      eccentric: 'Вытянутые орбиты рассчитывает раздел «Когда он сойдёт с орбиты» в данных об объекте; он есть, если перигей ниже 700 км. Вставленные здесь наборы сначала откройте как файл.',
+      eccentric: 'Вытянутые орбиты рассчитывает раздел «Когда он сойдёт с орбиты» в данных об объекте; он есть, если перигей ниже 700 км, а виток короче 225 минут. Вставленные здесь наборы сначала откройте как файл.',
     } as Partial<Record<Problem, string>>,
   },
 };

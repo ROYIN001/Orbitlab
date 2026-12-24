@@ -20,6 +20,7 @@ import { utcAfter } from '../src/astro/propagate/environment';
 import { isoOf, parseIso } from '../src/astro/tools/calendar';
 import { determine, type GroundSite, type Observation } from '../src/astro/tools/determine';
 import { observe, type ObservingSite } from '../src/astro/tools/observe';
+import { exact, misfit, shownTone, titleOf, verdictOf } from '../src/ui/orbit/oe8/verdict';
 
 type Done = Extract<Determination, { status: 'done' }>;
 type Row = { utc: Jd2; obs: Omit<Observation, 't'> };
@@ -327,5 +328,83 @@ describe("the panel's tone (verdict.ts shownTone)", () => {
     expect(shownTone(base({ why: 'stalled', size: 0.5 }))).toBe('weak');
     expect(shownTone(base({ why: 'few', rms: 9, sites: 1, span: 0 }))).toBe('bad');
     expect(shownTone(base({ sigmas: [2e5, 1, 1, 1, 1, 1], rms: 9 }))).toBe('bad');
+  });
+});
+
+// The live test of 2026-12-23: a table with one wrong row was
+// still titled an orbit found, a Buddhist year was put down to the element set, and one row a month off ran for minutes.
+describe('OE-8 on a table with something wrong in it', () => {
+  const good = () => exampleObservations(exampleRequest(['azel', 'range'], 1)).text.trim().split('\n');
+  const fit = (lines: string[]) => determineOrbit({ kind: 'determine', el: STATION, jd: JD, table: null, ...J2, source: { kind: 'table', text: lines.join('\n'), apparent: false } });
+  /** The table with the words of one observation changed. */
+  const wrong = (at: number, change: (w: string[]) => void) => { const lines = good(), w = lines[at].split(' '); change(w); lines[at] = w.join(' '); return { lines, w }; };
+
+  /** The time, site and kind of the row the answer names, as the table writes them. */
+  const named = (d: ReturnType<typeof done>) => { const o = d.residuals[d.odd!]; return o ? [o.utc + 'Z', o.site, o.kind] : null; };
+
+  it('calls the good table\'s answer an orbit found, and names no row', () => {
+    const d = done(fit(good()));
+    expect([titleOf(d), verdictOf(d).key, named(d), exact(d)]).toEqual(['ok', 'ok', null, false]);
+  }, LONG);
+
+  it('does not call an orbit found what one wrong row was fitted into, and names that row', () => {
+    const n = good().length;
+    const cases: [number, (w: string[]) => void][] = [
+      [2, w => { w[3] = String(Number(w[3]) > 180 ? Number(w[3]) - 10 : Number(w[3]) + 10); }],
+      [n - 1, w => { w[3] = String(Number(w[3]) + 100); }],
+      [Math.floor(n / 2), w => { w[0] = new Date(Date.parse(w[0]) + 60_000).toISOString().slice(0, 19) + 'Z'; }],
+    ];
+    for (const [at, change] of cases) {
+      const { lines, w } = wrong(at, change), d = done(fit(lines));
+      expect(misfit(d), w.join(' ')).toBe(true);
+      expect(titleOf(d)).toMatch(/^(mismatch|unsettled)$/);
+      expect(shownTone(d)).toBe('weak');
+      expect(named(d), w.join(' ')).toEqual(w.slice(0, 3));
+    }
+  }, LONG);
+
+  it('never names a good row, on a short table where the largest residual is often a good row\'s', () => {
+    const lines = good().filter((_, i) => i < 2 || Math.floor((i - 2) / 2) % 3 === 0);
+    expect(lines).toHaveLength(12);
+    let right = 0, misled = 0;
+    for (let at = 2; at < lines.length; at++) {
+      const w = lines[at].split(' ');
+      w[3] = String(Number(w[3]) + (w[2] === 'range' ? 5 : -1));
+      const d = done(fit(lines.map((l, i) => (i === at ? w.join(' ') : l)))), names = named(d);
+      if (names) { expect(names, w.join(' ')).toEqual(w.slice(0, 3)); right++; }
+      const size = (r: typeof d.residuals[number]) => Math.max(...r.values.map(Math.abs));
+      const top = d.residuals.reduce((p, q) => (size(q) > size(p) ? q : p));
+      if (top.utc + 'Z' !== w[0] || top.kind !== w[2]) misled++;
+    }
+    expect([right >= 3, misled >= 3]).toEqual([true, true]);
+  }, LONG);
+
+  it('names no row when the 1σ given are too small for all of them alike', () => {
+    const d = done(fit(good().map(l => l.replace(/0\.006 0\.006$/, '0.0001 0.0001').replace(/ 0\.01$/, ' 0.0001'))));
+    expect(titleOf(d)).toBe('mismatch');
+    expect(named(d)).toBeNull();
+  }, LONG);
+
+  it('says that six values leave nothing to check the answer by', () => {
+    const lines = good(), six = [lines[1], ...lines.slice(2, 4), ...lines.slice(-2)];
+    expect(six.slice(1).map(l => l.split(' ')[2])).toEqual(['azel', 'range', 'azel', 'range']);
+    expect(exact(done(fit(six)))).toBe(true);
+  }, LONG);
+
+  it('tells a year of the Buddhist era by its line, before any other thing about the line', () => {
+    const { lines } = wrong(4, w => { w[0] = w[0].replace(/^\d{4}/, y => String(Number(y) + 543)); });
+    expect(parseTable(lines.join('\n'), false)).toEqual({ status: 'parse', line: 5, reason: 'year' });
+    expect(fit(lines)).toEqual({ status: 'parse', line: 5, reason: 'year' });
+    expect(parseTable('2569-12-23T10:00:00Z X range x', false)).toEqual({ status: 'parse', line: 1, reason: 'year' });
+  });
+
+  it('names the one row whose date is more than 14 days from every other, before or after them, and fits nothing', () => {
+    const moved = (at: number, days: number) => wrong(at, w => { w[0] = new Date(Date.parse(w[0]) + days * 86400e3).toISOString().slice(0, 19) + 'Z'; }).lines;
+    for (const [at, days] of [[2, 31], [5, -30], [7, 365], [7, -365]]) expect(fit(moved(at, days)), `${at} ${days}`).toEqual({ status: 'parse', line: at + 1, reason: 'alone' });
+    expect(parseTable(moved(2, 13).join('\n'), false).status).toBe('ok');
+    // two rows cannot tell which is wrong, and two groups of rows may be two campaigns
+    expect(parseTable([good()[1], good()[2], moved(3, 31)[3]].join('\n'), false).status).toBe('ok');
+    const two = good().map((l, i) => (i < 6 ? l : l.replace(/^\S+/, s => new Date(Date.parse(s) + 31 * 86400e3).toISOString().slice(0, 19) + 'Z')));
+    expect(parseTable(two.join('\n'), false).status).toBe('ok');
   });
 });

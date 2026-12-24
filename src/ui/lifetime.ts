@@ -23,6 +23,7 @@ import { lifetimeRequestOf } from './lifetime-request';
 import type { Dataset, DataProvider } from '../provider/data-provider';
 import type { SpaceWeather } from '../provider/space-weather';
 import { positiveNumber, ResultSlot, type Freshness } from './result-slot';
+import { reasonText } from './online-reason';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -145,6 +146,9 @@ export class LifetimeDialog extends Modal {
     super.applyLanguage();
     this.el.setAttribute('aria-label', t('life.title'));
     const b = this.body;
+    // a run draws the form again as it starts and ends, control for control: the keyboard stays where it was
+    const controls = () => [...b.querySelectorAll<HTMLElement>('input, select, button')];
+    const focused = controls().indexOf(document.activeElement as HTMLElement);
     b.replaceChildren();
     b.append(el('span', 'eyebrow', t('life.eyebrow')), el('h2', undefined, t('life.title')), el('p', 'lead', t('life.intro')));
     if (this.start) b.append(el('p', 'life-start', this.start.label));
@@ -237,6 +241,7 @@ export class LifetimeDialog extends Modal {
       b.append(from, result);
     }
     this.markFreshness();
+    controls()[focused]?.focus({ preventScroll: true });
   }
 
   /**
@@ -326,10 +331,11 @@ export class LifetimeDialog extends Modal {
       : t('life.stays', { time: formatDuration(last.t), pe: (last.perigeeAlt / 1000).toFixed(0), ap: (last.apogeeAlt / 1000).toFixed(0) });
     out.push(el('p', 'life-verdict', verdict));
     if (out0.activityNote) out.push(el('p', 'field-note life-activity', out0.activityNote));
-    if (out0.fallback) out.push(el('p', 'field-note warn', t('data.fallback', { reason: out0.fallback })));
+    if (out0.fallback) out.push(el('p', 'field-note warn', t('data.fallback', { reason: reasonText(out0.fallback) })));
     const days = res.samples.map((s) => s.t / 86400);
     const alt = el('canvas', 'chart life-chart');
     const plane = el('canvas', 'chart life-chart');
+    for (const [chart, title] of [[alt, 'life.chart.alt'], [plane, 'life.chart.shape']] as const) { chart.setAttribute('role', 'img'); chart.setAttribute('aria-label', t(title)); }
     out.push(alt, plane);
     requestAnimationFrame(() => {
       drawChart(alt, [

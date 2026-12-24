@@ -5,8 +5,10 @@
  * once in two hours, and the real satellites in it where their published
  * orbits put them.
  */
-import { describe, expect, it } from 'vitest';
-import { CacheStorageRecent, MemoryRecent, OfflineProvider, OnlineProvider, parseSnapshot, type Fetcher, type RecentCaches } from '../src/provider/data-provider';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  CacheStorageRecent, MemoryRecent, ONLINE_TIMEOUT_MS, ONLINE_TOTAL_MS, OfflineProvider, OnlineProvider, parseSnapshot, type Fetcher, type RecentCaches,
+} from '../src/provider/data-provider';
 import { DATASETS } from '../src/provider/datasets';
 import {
   SATELLITES_MIN_INTERVAL_MS, SATELLITE_URLS, SAT_GROUPS, THAI_NORAD_IDS, parseCelestrakGp, refreshCelestrakGp, validOmm, type OmmRecord,
@@ -290,6 +292,110 @@ describe('CelesTrak asked at most once in two hours (R02)', () => {
     expect(set.from).toBe('online');
     expect(set.partial!.reason).toMatch(/celestrak\.org answered 403/);
     expect(set.partial!.parts).toEqual(SAT_GROUPS.slice(1).map((g) => g.id));
+  });
+
+  // live test of 2026-12-23: CelesTrak took a second or more for each list, asked one after another, and one limit of
+  // 8 s for all eight sent online mode back to the bundled data every first time
+  describe('a slow CelesTrak', () => {
+    /** Answers each list after `ms` (Infinity: never) and the bundled files at once; `asked` holds the lists asked for. */
+    function slow(ms: (k: number) => number) {
+      const answers = answersFor(), asked: string[] = [];
+      let inFlight = 0, most = 0;
+      const net = ((url: string, { signal }: { signal: AbortSignal }) => {
+        if (url === SNAP_URL) return Promise.resolve({ ok: true, status: 200, json: async () => structuredClone(bundled) });
+        const k = SATELLITE_URLS.indexOf(url);
+        asked.push(url);
+        most = Math.max(most, ++inFlight);
+        return new Promise((resolve, reject) => {
+          const timer = Number.isFinite(ms(k)) ? setTimeout(() => { inFlight--; resolve({ ok: true, status: 200, json: async () => structuredClone(answers[url]) }); }, ms(k)) : undefined;
+          signal.addEventListener('abort', () => { clearTimeout(timer); inFlight--; reject(signal.reason); }, { once: true });
+        });
+      }) as unknown as Fetcher;
+      return { asked, most: () => most, provider: new OnlineProvider(new OfflineProvider(BASE, net), net, ONLINE_TIMEOUT_MS, new MemoryRecent()) };
+    }
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+    const done = (p: Promise<unknown>) => { let is = false; const end = () => { is = true; }; p.then(end, end); return () => is; };
+
+    it('has 8 s for each list, not for all of them', async () => {
+      const { asked, most, provider } = slow(() => 1500);
+      const load = provider.load('satellites');
+      await vi.advanceTimersByTimeAsync(1500 * SATELLITE_URLS.length);
+      const set = await load;
+      expect(1500 * SATELLITE_URLS.length).toBeGreaterThan(ONLINE_TIMEOUT_MS);
+      expect(set.from).toBe('online');
+      expect(set.fallback).toBeUndefined();
+      expect(set.partial).toBeUndefined();
+      expect(asked).toEqual(SATELLITE_URLS);
+      expect(most()).toBe(1);
+    });
+
+    it('keeps the lists read before one that never comes, and asks for no more', async () => {
+      const { asked, provider } = slow((k) => (k === 5 ? Infinity : 1500));
+      const load = provider.load('satellites');
+      await vi.advanceTimersByTimeAsync(5 * 1500 + ONLINE_TIMEOUT_MS);
+      const set = await load;
+      expect(set.from).toBe('online');
+      expect(set.partial!.reason).toBe('no answer within 8 s');
+      expect(asked).toEqual(SATELLITE_URLS.slice(0, 6));
+      const owner = SAT_GROUPS.flatMap((g) => g.queries.map(() => g.id));
+      expect(set.partial!.parts).toEqual([...new Set(owner.slice(5))]);
+      expect(DATASETS.satellites.valid(set.data)).toBe(true);
+    });
+
+    it('gives up a host that never answers after one question, as before', async () => {
+      const { asked, provider } = slow(() => Infinity);
+      const load = provider.load('satellites');
+      await vi.advanceTimersByTimeAsync(ONLINE_TIMEOUT_MS);
+      const set = await load;
+      expect(set).toMatchObject({ from: 'snapshot', fallback: 'no answer within 8 s' });
+      expect(asked).toEqual(SATELLITE_URLS.slice(0, 1));
+    });
+
+    it('ends within 30 s however slow the lists are, with those read by then', async () => {
+      const { asked, provider } = slow(() => 7000);
+      const load = provider.load('satellites');
+      await vi.advanceTimersByTimeAsync(ONLINE_TOTAL_MS);
+      const set = await load;
+      expect(set.from).toBe('online');
+      expect(set.partial!.reason).toBe('no answer within 30 s');
+      expect(asked).toEqual(SATELLITE_URLS.slice(0, 5));
+    });
+
+    it('asks once for two callers at the same moment, and answers the one that stays', async () => {
+      const { asked, provider } = slow(() => 1500);
+      const sky = provider.load('satellites');
+      const closed = new AbortController();
+      const dialog = provider.load('satellites', closed.signal);
+      const third = provider.load('satellites', new AbortController().signal);
+      await vi.advanceTimersByTimeAsync(3000);
+      const refused = expect(dialog).rejects.toThrow('closed');
+      closed.abort(new Error('closed'));
+      await refused;
+      await vi.advanceTimersByTimeAsync(1500 * SATELLITE_URLS.length - 3000);
+      expect(await third).toBe(await sky);
+      expect((await sky).from).toBe('online');
+      expect(asked).toEqual(SATELLITE_URLS);
+    });
+
+    it('stops when its last caller does, and a later caller starts afresh', async () => {
+      const { asked, provider } = slow(() => 1500);
+      const a = new AbortController(), b = new AbortController();
+      const first = provider.load('satellites', a.signal), second = provider.load('satellites', b.signal);
+      const ends = Promise.all([expect(first).rejects.toThrow('a left'), expect(second).rejects.toThrow('b left')]);
+      await vi.advanceTimersByTimeAsync(2000);
+      a.abort(new Error('a left'));
+      b.abort(new Error('b left'));
+      const later = provider.load('satellites');
+      const over = done(later);
+      await ends;
+      // the first list was read; the second was cut off and is asked for again
+      await vi.advanceTimersByTimeAsync(1500 * (SATELLITE_URLS.length - 1));
+      expect(over()).toBe(true);
+      expect((await later).from).toBe('online');
+      expect(asked).toEqual([...SATELLITE_URLS.slice(0, 2), ...SATELLITE_URLS.slice(1)]);
+      await expect(provider.load('satellites', AbortSignal.abort(new Error('gone')))).rejects.toThrow('gone');
+    });
   });
 
   it('keeps the answers across reloads in the browser\'s Cache Storage, and in memory without one', async () => {

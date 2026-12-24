@@ -100,6 +100,9 @@ export default async function determine(t) {
       }
 
       // A changed input clears the result and says so; a 1σ of 0 is refused in words and starts no job.
+      await find('input.sigma').fill('900');
+      // While typing already: cleared on leaving the field, the layout moved Run from under the press that left it.
+      check(await result.isHidden() && await status.textContent() === words.changed, 'typing left the old result');
       await find('select.every').selectOption({ index: 2 });
       check(await result.isHidden() && await status.textContent() === words.changed, 'a changed input left the old result');
       await find('input.sigma').fill('0');
@@ -133,6 +136,31 @@ export default async function determine(t) {
       check(await find('.verdict').evaluate(b => !b.classList.contains('bad')), 'the example gave no usable verdict: ' + await text('.verdict'));
       await fits();
       await shot(lang + '-table');
+
+      // The live test of 2026-12-23: with one wrong row the answer was still titled an orbit found. Now it is not, and the row is named (in one language: tests/oe8-panel.test.ts holds the words of all).
+      if (lang === 'th') {
+        const row = lines[lines.length - 1].split(' ');
+        row[3] = String(Number(row[3]) + 100);
+        const wrong = [...lines.slice(0, -1), row.join(' ')].join('\n');
+        await area.fill(wrong);
+        await go.click();
+        await shown();
+        check(await find('.verdict').evaluate(b => b.classList.contains('weak')) && await text('.verdict') !== verdict && await find('.misfit').isVisible(),
+          'an answer the data do not agree with is titled ' + await text('.verdict'));
+        check((await text('.odd')).includes(row[0].replace('Z', '') + ' Bangkok range'), 'the wrong row was not named: ' + await text('.odd'));
+        await fits();
+        await shot('wrong-row');
+        // An example does not lose what was typed: a button brings it back, and it is there when the dialog is opened again.
+        await find('details.example button').click();
+        await page.waitForFunction(v => document.querySelector('.oe8 textarea.observations').value.trim() === v, lines.join('\n'), { timeout: 120_000 });
+        await find('.undo').click();
+        check(await area.inputValue() === wrong && await status.textContent() === words.changed && await result.isHidden(), 'the table typed was not brought back');
+        await page.keyboard.press('Escape');
+        await modal.waitFor({ state: 'detached' });
+        await open.click();
+        await shown();
+        check(await area.inputValue() === wrong && await find('select.origin').evaluate(s => s.selectedIndex === 0), 'closing the dialog lost the table');
+      }
 
       // Stop ends a run in flight, and so does closing the dialog.
       await find('select.origin').selectOption({ index: 0 });
