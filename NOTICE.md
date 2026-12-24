@@ -8,15 +8,18 @@ any academy, and no service or academy name or emblem is used without written pe
 
 ## The project's own work
 
+**All rights reserved** ([LICENSE](LICENSE)). The website may be used free of charge to learn and to
+teach; copying, changing, republishing or selling the project's own work needs written permission.
+Versions published before this change stay under the licences they were released with: Apache
+License 2.0 for the code, CC BY 4.0 for the lessons, worksheets and documentation. The project's own
+work is:
+
 - **Code** — everything under `src/`, `scripts/` and `tests/`, the build configuration and the
-  workflows — is licensed under the [Apache License 2.0](LICENSE).
+  workflows, except the parts listed below as ported or copied from others.
 - **Lesson texts, worksheets and documentation** — the lessons' briefs, criteria, hints and
   debriefs, the placement test's questions, the worksheets and their answer keys (including where
   they are written inside source files, under `src/lessons/` and `src/worksheets/`), `README.md`
-  and everything under `docs/` — are licensed under
-  [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
-  Attribute them to "Orbitlab (Royin, ROYIN001)" with a link to
-  <https://github.com/ROYIN001/Orbitlab>.
+  and everything under `docs/`.
 - **The app's own pictures** — the Orbitlab mark (a delta in the Thai flag's stripes with an orbit
   across it, drawn in `index.html`) and the icons and favicon made from it (`public/icons/`,
   `npm run icons`), the landing page's screenshots (`public/home/`) and the link preview
@@ -175,9 +178,12 @@ derivatives of NASA's Blue Marble imagery (<https://visibleearth.nasa.gov/>). Te
 and colour-matched to `earth_atmos_2048.jpg`. `earth_clouds_4096.jpg`: NASA Visible Earth, *Blue
 Marble: Clouds* (`cloud_combined_8192.tif`, <https://visibleearth.nasa.gov/images/57747>), reduced
 to 4096 × 2048 and its density curve matched to the three.js cloud map it replaces.
-`earth_lights_4096.jpg`: `earth_night_4096.jpg` from the same three.js examples (NASA *Black
-Marble* derivative, <https://earthobservatory.nasa.gov/features/NightLights>), colour-matched to
-the 2048 night map it replaces. NASA imagery is not protected by copyright in the United States
+`earth_lights_4096.jpg`: the Earth night map by Solar System Scope
+(<https://www.solarsystemscope.com/textures/>), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), taken from the three.js examples
+(`earth_night_4096.jpg`, credited there to Solar System Scope, "resized and merged") and changed
+here: colour-matched to the 2048 night map it replaces. Pictures and clips that show the Earth's
+night side need this credit too. NASA imagery is not protected by copyright in the United States
 (NASA Images and Media Usage Guidelines); NASA is credited as the source.
 
 Used for the Earth in every 3-D view (the 4096 maps) and the 2-D ground-track maps (the 2048

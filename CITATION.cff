@@ -7,7 +7,7 @@ authors:
     alias: "ROYIN001"
 repository-code: "https://github.com/ROYIN001/Orbitlab"
 url: "https://royin001.github.io/Orbitlab/"
-license: Apache-2.0
+license-url: "https://github.com/ROYIN001/Orbitlab/blob/main/LICENSE"
 version: "0.1.0"
 date-released: "2026-09-30"
 abstract: "An offline-first launch, orbit and rocket-design simulator for teaching, in English, Russian and Thai."
