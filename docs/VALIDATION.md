@@ -1696,7 +1696,9 @@ Point mass, from each vehicle's first site to geostationary orbit, with an inert
 
 With half of their transfer-orbit rating five of them (Proton-M, Atlas V, Vulcan, Long March 3B/E and 5) still miss: they run dry on the way now, the last
 four on that detour, where those four used to stop 18 to 24° off the plane with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes, and so does Angara-A5 to the orbit of GPS; both arrive as before. The other vehicles fly the same, and so do
-all 222 rows of the fleet matrix and every other flight in Watch (point mass): none of them changes the plane from so round an orbit.
+all 222 rows of the fleet matrix and every other flight in Watch (point mass): none of them changes the plane from so round an orbit. Of the lessons' flights one moves, 13.1 (Proton-M with 1 t to
+geostationary orbit): it arrived before too, with propellant to spare, at 35 693 × 35 696 km after 22 h, and arrives now at 35 677 × 35 679 km after 16. Its period is 1 430.65 min, so the lesson takes an
+answer within 7 min instead of 5, which is what keeps the sidereal day (1 436.07) right and the solar day (1 440) wrong.
 
 In six-DOF, which is what the app opens on, it cost Angara-A5 and Proton-M their orbit. The other five trimmed at once there too, but their flights went on to the second change and arrived, and still do:
 
@@ -5265,7 +5267,7 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 The masses, propellant, engine programme, separations, drop tank, pitch-over and turn by payload of F17 (§4) move every flight of Angara-A5, and no other
 vehicle's: the plan of the burn ahead, which learned the programme with it, is the same to the last bit for the other twenty. (F18, which came with it, moves transfers to
-geostationary orbit; no row below and no recorded value of another vehicle.) "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
+geostationary orbit; no row below and no recorded value of another vehicle, and one lesson's tolerance follows it.) "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
 
 | target, share of the rating | payload | point mass before | point mass now | six-DOF before | six-DOF now |
 | --- | --- | --- | --- | --- | --- |

@@ -109,7 +109,8 @@ export const IPST_PHYSICS: PackSource = {
           label: { en: 'In the plane of the equator (inclination)', ru: 'В плоскости экватора (наклонение)', th: 'อยู่ในระนาบของเส้นศูนย์สูตร (ความเอียง)' },
         },
         {
-          id: 'period', kind: 'answer', measure: 'orbit.period', tol: 5, unit: 'min',
+          // the flight ends 5.4 min under the sidereal day and 9.4 under the solar one: between the two, so the first passes and the second does not
+          id: 'period', kind: 'answer', measure: 'orbit.period', tol: 7, unit: 'min',
           prompt: { en: 'Time for one revolution (min)', ru: 'Время одного оборота (мин)', th: 'เวลาที่ใช้โคจรครบหนึ่งรอบ (นาที)' },
         },
         {
