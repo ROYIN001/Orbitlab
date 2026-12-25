@@ -7,6 +7,7 @@ import type { MissionConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../ty
 import type { SiteExtra } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
+import { LOW_INSERTION, OWN_LOW_INSERTION, parkingCutoff } from '../data/insertion-practice';
 import { vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel } from './vehicle';
@@ -513,8 +514,13 @@ export function ascentInclinationFor(target: ResolvedTarget, site: SiteExtra): {
  * the delta-v. The reachability half of B17 *is* implemented, in `planMission`,
  * where a single-shot stack is aimed at the mission's own orbit if `dvStrong`
  * says it can get there. See `DIRECT_INSERTION_CEILING` for the measurement.
+ *
+ * `own`: the vehicle's data id and its payload, kg, on a flight that may use the low orbit the vehicle's flights show (`ownLow` in `planMission`).
  */
-export function insertionAltitudeFor(target: ResolvedTarget): number {
+export function insertionAltitudeFor(target: ResolvedTarget, own?: { vehicle: string; payload: number }): number {
+  const rule = own && OWN_LOW_INSERTION[own.vehicle], low = own && LOW_INSERTION[own.vehicle];
+  if (rule && target.perigee > DIRECT_INSERTION_CEILING && target.apogee > DIRECT_APOAPSIS_CAP) return parkingCutoff(own.vehicle, target.perigee);
+  if (rule && low?.lowTarget && target.apogee <= DIRECT_INSERTION_CEILING && target.perigee > (low.straightBelow ?? 0) && own.payload >= rule.lowTargetFrom) return low.lowTarget.altitude;
   return target.perigee <= DIRECT_INSERTION_CEILING ? target.perigee : 200e3;
 }
 
@@ -1095,7 +1101,11 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
     dvStrong - ascentCostHere(h, ha) >= ASCENT_MARGIN_REQUIRED;
 
   const parkingDesign = cfg.guidance.design?.parking === true && parkingOverride > 0;
-  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : cfg.guidance.design && parkingOverride > 0 ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target));
+  // The low orbit of `OWN_LOW_INSERTION` is for a stage that can light again and carries no crew; a design has its height in it. Not for a first stage that flies
+  // back to its pad: it lets go on a steeper path, from which the plan down to a low orbit asks for a nose further below the airflow, and a light second stage, coasting
+  // in the last of the air before it lights, swung by 31° in six-DOF (3 t to 140 km, 3.6° straight at 285 km).
+  const ownLow = restartable && !weakFinalStage && !satellite.crewed && !cfg.guidance.design && !(cfg.boosterRecovery && cfg.recoveryPlan?.core?.kind === 'landingZone');
+  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : cfg.guidance.design && parkingOverride > 0 ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target, ownLow ? { vehicle: vehicleDataId(_vehicle), payload } : undefined));
   // The ascent flies straight into the transfer ellipse whose apogee is the
   // target (capped): that is what most launchers do, it saves a restart, and —
   // more importantly for the guidance — it gives the closed loop and the

@@ -396,7 +396,8 @@ Soyuz-2.1a included:
 - **A burn waits for the stage it was planned for.** A burn start that finds the staging it
   planned around still pending retries every second, checking the stage again each time; a retry
   that did not look again relit Vega-C's spent solid Zefiro 9 at the instant it was jettisoned and
-  never lit the AVUM+.
+  never lit the AVUM+. It waits for a separation still to come however long that is: 30 tries lit the
+  Zefiro 9 again once its separation came 38 s after its burn.
 - **A six-DOF burn lights within 1° of its direction.** The point-mass gate (the stage pointed
   within a few degrees of the burn direction) let a rigid stage light while still turning onto it,
   and the first seconds of thrust went off-line: Vulcan's circularisation at 50 % payload into

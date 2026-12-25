@@ -103,8 +103,8 @@ export interface PitchLine {
   nose?: number; rate?: number;
 }
 
-/** Where a pitch line takes the stack: its state when the horizontal speed is there or the tanks are dry, the time of that, s, the horizontal speed then still short, m/s, and how far the horizon has turned, rad. */
-export interface PlanEnd extends PlanState { t: number; short: number; turned: number }
+/** Where a pitch line takes the stack: its state when the horizontal speed is there or the tanks are dry, the time of that, s, the horizontal speed then still short, m/s, how far the horizon has turned, rad, and the least radius it sinks to on the way, m (Infinity: it only climbs), with the horizontal speed there. */
+export interface PlanEnd extends PlanState { t: number; short: number; turned: number; low: number; lowSpeed: number }
 
 /** The line's pitch above the horizon of the moment, `t` s on, the horizon turned by `turned` rad since. */
 function pitchAt(line: PitchLine, t: number, turned: number): number {
@@ -118,7 +118,7 @@ const PLAN_STEP = 6, PLAN_STEPS = 48;
 export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: PitchLine, speed: (r: number) => number): PlanEnd {
   // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way.
   const { p0, span, min, max } = line, dp = line.p1 - p0, swing = line.rate ?? Infinity, held = line.nose !== undefined;
-  let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0;
+  let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0, low = Infinity, lowSpeed = 0;
   /** The line's pitch above the horizon of now, `at` s on, that horizon turned by `turn` rad. */
   const wanted = (at: number, turn: number): number => Math.max(min, Math.min(max, p0 + dp * Math.max(0, Math.min(1, at / span)) + turn)) - turn;
   for (const g of burn) {
@@ -134,13 +134,14 @@ export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: Pit
       const next = v + vhm * h, before = speed(r) - v, after = speed(r + zm * h) - next;
       if (g.a0 > 0 && after <= 0) {
         const f = before > 0 ? before / (before - after) : 0;
-        return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f };
+        return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f, low, lowSpeed };
       }
       if (held) nose = Math.max(nose - reaches, Math.min(nose + reaches, wanted(t + h, turned + turn * h)));
       r += zm * h; vz += vzm * h; v = next; t += h; turned += turn * h;
+      if (vz < 0 && r < low) { low = r; lowSpeed = v; }
     }
   }
-  return { r, vz, vh: v, t, short: speed(r) - v, turned };
+  return { r, vz, vh: v, t, short: speed(r) - v, turned, low, lowSpeed };
 }
 
 /** The apoapsis altitude of a state, m. */
@@ -183,14 +184,14 @@ const INSIDE = 0.01;
 /** The furthest a correction moves either end, rad. */
 const LONGEST_STEP = 0.35;
 
-/** A plan made at `t0`: its line, the time to go and where it ends, the horizon turning at `turn` rad/s; `sought`: when it was last looked for afresh, s. */
-export interface AscentPlan { t0: number; line: PitchLine; turn: number; end: PlanEnd; sought: number }
+/** A plan made at `t0`: its line, the time to go and where it ends, the horizon turning at `turn` rad/s; `sought`: when it was last looked for afresh, s; `miss`: how far it ends from its target, the sum of the squares of its two misses. */
+export interface AscentPlan { t0: number; line: PitchLine; turn: number; end: PlanEnd; sought: number; miss: number }
 
 /** The pitch the plan asks for at `t`, above the horizon of then, rad. */
 export const plannedPitch = (p: AscentPlan, t: number): number => pitchAt(p.line, t - p.t0, p.turn * (t - p.t0));
 
-/** A plan that ends further than this from its target, as the sum of the squares of its two misses, is looked for afresh as well. */
-const LOST = 1;
+/** A plan that misses its target by more than this is looked for afresh as well. */
+export const LOST = 1;
 /** Then how long it is kept before the next look, s. */
 const SEEK_AGAIN = 10;
 
@@ -229,7 +230,7 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
       if (Math.abs(end.t - span) > 1e-3 * span) { span = Math.max(1, end.t); end = fly(p0, p1); }
       if (Math.abs(end.r - target.r) < 50 && Math.abs(end.vz - target.at(end.r).vz) < 0.5) break;
     }
-    return { t0: t, line: { p0, p1, span, min, max, nose, rate }, turn: from.vh / from.r, end, sought: t };
+    return { t0: t, line: { p0, p1, span, min, max, nose, rate }, turn: from.vh / from.r, end, sought: t, miss: miss(end) };
   };
   let kept: AscentPlan | undefined;
   if (before) {

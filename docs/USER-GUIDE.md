@@ -837,7 +837,7 @@ on the drawing.
   design, point mass, in calm air, on the guidance programme it carries, to 200 km at the site's
   lowest inclination (or the original rocket's published rating orbit) and to the standard
   transfer orbit. Against eight published ratings they came within 25 % for seven; Vega-C's
-  low-orbit rating comes out 57 % high. A remix flies the original's guidance programme held to a
+  low-orbit rating comes out 55 % high. A remix flies the original's guidance programme held to a
   gentler pitch-over, which may not suit it, so a big change can lower its rating.
 - **The builder will not**
   - re-count an engine entry that stands for several engines at once (YF-75, for one);

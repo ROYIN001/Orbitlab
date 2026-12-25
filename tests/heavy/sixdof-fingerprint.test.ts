@@ -81,6 +81,10 @@
  * '546836a7b9fc6814', sputnik8k71ps 'aadc7b02052f0f83', vostok8k72k
  * '6ddbe09c129fe381', saturnv 'b8bc7a60cf795d8f'.
  *
+ * Vega-C's coasts, and the load relief that no longer acts without thrust (2026-12-25,
+ * docs/VALIDATION.md §10): the two vehicles that drop a stage above 500 Pa moved, protonm
+ * 'ad0817dff6c91624' and vegac '1f8407f7fb184f01' before; the other 19 did not.
+ *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -108,14 +112,14 @@ function sixDofMission(c: FleetCase): MissionConfig {
 const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '9fb1f005bae97dee',
   soyuz21b: 'b80221b53b087f32',
-  protonm: 'ad0817dff6c91624',
+  protonm: '9de5babcbf5ca27b',
   angaraa5: 'b6c6bd53f11709ac',
   falcon9: 'b5ce9a4276171ae3',
   falconheavy: 'dfbbbf4be16fecc6',
   atlasv551: '383f90e4b7396f2e',
   vulcan: '12ecee7bd030be23',
   ariane64: '0807e44b435f4ad8',
-  vegac: '1f8407f7fb184f01',
+  vegac: 'dd75df86e7b82c3d',
   longmarch2d: 'a76ac2ff52873b80',
   longmarch3be: '981f1c5fb4c494ed',
   h2a202: '242222fbab0ca3ec',

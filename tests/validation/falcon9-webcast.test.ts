@@ -14,7 +14,10 @@ import { flyMission } from './flight-harness';
 import { FALCON9_REFERENCES, TOLERANCE } from './reference-data';
 import { falcon9Rows, formatRows } from './compare';
 
-/** On the ascent plan and its kick, 3° (2026-12-24): 51 of the 66 rows agree, as before it, but not the same ones. The older lists are in VALIDATION. */
+/**
+ * On the ascent plan and its kick, 3°, and the low orbit its operator parks in (`OWN_LOW_INSERTION`, 2026-12-25): 52 of the 66 rows agree, 51 with
+ * the plan's own 200 km. The older lists are in VALIDATION.
+ */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed', 'meco/altitude'],
   // (the three drone-ship flights re-measured with their lone first stage's reserve sized for the mission,
@@ -22,7 +25,7 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   ssoA: ['T+100/speed', 'T+140/speed', 'meco/speed'],
   iridium8: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
   bangabandhu1: ['maxQ/time', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+140/speed', 'seco1/altitude'],
+  gps3sv01: ['maxQ/time', 'T+140/speed'],
 };
 
 /**

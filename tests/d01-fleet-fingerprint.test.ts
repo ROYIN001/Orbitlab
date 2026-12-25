@@ -97,6 +97,10 @@
  * `soyuz21b/gto/50` 93c8812222fbedbf, `ariane64/gto/50` 9536a9f8aca24843,
  * `vegac/sso/50` d6b40e80b1d3aa6f, `pslvxl/sso/50` d411368fce2dd6d8,
  * `angaraa5/leo/25` cc1d3f3364a9ecfa.
+ *
+ * Vega-C's coasts between its solids and its fairing's rule (2026-12-25, docs/VALIDATION.md
+ * §10): its two rows moved, the other 25 did not. Before: `vegac/leo/50`
+ * f2673a4585e11d4b, `vegac/sso/50` 92f6d01728f1fac6.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -113,7 +117,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'atlasv551/leo/50': '85c59e6582956cd7',
   'vulcan/leo/50': 'c1f4c16f7f0d9098',
   'ariane64/leo/50': 'e7b212f4c6f511c5',
-  'vegac/leo/50': 'f2673a4585e11d4b',
+  'vegac/leo/50': 'b6a71c851b776d1d',
   'longmarch2d/leo/50': '3ac032c18ce8d937',
   'longmarch3be/leo/50': '616e03ca1d897c13',
   'h2a202/leo/50': 'fde40623cdbdd54e',
@@ -128,7 +132,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'protonm/gto/50': '52f4d0490e3b5b5c',
   'soyuz21b/gto/50': '7277ca3680363dc6',
   'ariane64/gto/50': 'ff58f98356e81821',
-  'vegac/sso/50': '92f6d01728f1fac6',
+  'vegac/sso/50': '723c3f31db0aac54',
   'pslvxl/sso/50': 'f4cf820e13d49875',
   'angaraa5/leo/25': 'a6b7079c0cf2450c',
 };

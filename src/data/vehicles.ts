@@ -9,15 +9,15 @@
  * Treat every figure as approximate (±10 %). The hardware figures and their
  * sources live in the parts catalogue, src/data/parts.ts (roadmap D01).
  *
- * FAIRING JETTISON. Ten vehicles carry a `fairing.sepTime`, a published
+ * FAIRING JETTISON. Nine vehicles carry a `fairing.sepTime`, a published
  * callout, because one is published and was flown: of VEHICLES, Soyuz-2.1a
- * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 200 s, Vega-C 220 s, Long
+ * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 200 s, Long
  * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 250 s, Vostok-K 156 s; of
  * HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
- * (`vostokk`) 156 s. Proton-M and Angara-A5 carry a
+ * (`vostokk`) 156 s. Proton-M, Angara-A5 and Vega-C carry a
  * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
  * stage (`p3`) ignites, Angara-A5 nine seconds after its URM-2 (`urm2`)
- * ignites. The rest stay on the physical
+ * ignites, Vega-C five seconds after its Zefiro 9 (`z9`). The rest stay on the physical
  * free-molecular-heating placard, and the altitude floor applies to both, so a
  * trajectory still deep in the atmosphere at its published time does not shed
  * the fairing there. See `FairingSpec.sepTime` in src/types.ts for why a
@@ -120,6 +120,17 @@ const SOYUZ_21A_CARGO_PROGRAMME: [number, number][] = [
   [26, 82.2], [28.5, 80.85], [31, 79.35], [36, 75.92], [41, 72.38], [46, 68.37], [51, 64.41], [56, 60.63], [61, 56.87], [66, 53.22],
   [71, 49.68], [76, 46.65], [81, 43.68], [86, 40.99], [91, 38.39], [96, 36.17], [118, 31.17], [128, 24.17], [210, 15.11], [285, 9.11], [287.4, 9.11],
 ];
+/**
+ * Soyuz-2.1b's: the strap-on phase of SOYUZ_21A_PROGRAMME, the hardware the two share, to their separation at T+118 s.
+ * From there the ascent plan (docs/PHYSICS.md §5.1) turns the nose, through the core's burn as through Blok I's.
+ *
+ * An R-7's pitch is computed before each flight for its own payload and orbit, and the core's part of 2.1a's is fitted to
+ * a crew's heights, under a lighter upper stack. Flown on 2.1b to T+287.7 s it reached about the right height with half
+ * the climb rate, so that Blok I had to lift the nose from 11° to the 35° limit. Arianespace's own 2.1b does not: worked out
+ * from its height and speed (Soyuz CSG User's Manual, Issue 2.1, Fig. 2.3.1c) the nose is about 30° above the horizon at
+ * T+150 s, 20° on both sides of the core's separation and 11° at T+540 s (docs/VALIDATION.md §10; a check, not a target).
+ */
+const SOYUZ_21B_PROGRAMME = SOYUZ_21A_PROGRAMME.filter(([t]) => t <= 118);
 /** Briz-M, on Proton-M and Angara-A5. */
 const briz = (): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8' });
 /** Falcon 9's second stage, on Falcon 9 and Falcon Heavy. */
@@ -276,16 +287,10 @@ export const VEHICLES: VehicleSpec[] = [
     sites: ['baikonur', 'plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 60,
     // The 2.1a engines' start on the pad.
     padBurnS: 2,
-    // Its first two stages are 2.1a's, and so is their stored pitch programme
-    // (SOYUZ_21A_PROGRAMME), flown unfitted. Against Arianespace's own 2.1b
-    // profile to GTO (CSG User's Manual, Fig. 2.3.1c: 43.2 km and 1.72 km/s at
-    // T+117.9 s, 144.7 km and 3.65 km/s at T+286.4 s), 5 t to the ISS plane from
-    // Baikonur flies 47.2 km / 1.66 km/s and 153.2 km / 3.61 km/s in six-DOF,
-    // 45.0 / 1.68 and 142.2 / 3.66 as a point mass; on the kick below the
-    // six-DOF stack climbed at 68° at strap-on separation and fell back.
-    // The kick is what an operator who edits the pitch-over flies: the Fregat
+    // Its strap-ons fly 2.1a's stored pitch programme, unfitted, and the ascent plan takes over as they leave
+    // (SOYUZ_21B_PROGRAMME). The kick is what an operator who edits the pitch-over flies: the Fregat
     // finishes the orbit so the Blok I hands over on a shallow arc.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_21A_PROGRAMME },
+    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_21B_PROGRAMME },
     notes: 'R-7 family; four conical strap-on boosters, hot-staged third stage, restartable Fregat upper stage.',
   },
   {
@@ -507,18 +512,23 @@ export const VEHICLES: VehicleSpec[] = [
     // matrix against 2 300 kg would have made its acceptance record look better
     // than every other vehicle's for no physical reason.
     height: 34.8, payloadLEO: 3300, payloadGTO: 0, payloadSSO: 2300,
-    // Vega-C drops the fairing at about T+3:40. `sepAltitude` is only the
-    // fallback ceiling — the simulation jettisons on the free-molecular heating
-    // placard, which this trajectory clears at T+187 s and ~112 km.
-    fairing: fairingSpec('vegac', { sepAltitude: 120e3, sepTime: 220, color: '#f0f0f0' }),
+    // "The earliest time for fairing jettisoning is 5 seconds after the Z9 ignition" (the manual below, §3.4.3.2),
+    // which its own sequence keeps (Z9 at T+272 s, the fairing at T+277 s).
+    fairing: fairingSpec('vegac', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'z9', delay: 5 }, color: '#f0f0f0' }),
+    // The coasts after the Zefiros are Avio's: the Vega C User's Manual, Issue 1, September 2025, gives each motor's burn time
+    // (Fig. 1.4.1.a: 135.7, 92.9 and 119.6 s) and the sequence of a typical flight (Fig. 2.3.1.a: P120C separation and Z40
+    // ignition T+146 s, Z40 separation T+264, Z9 ignition T+272, Z9 separation T+430). The spent motor stays on through most
+    // of each: 264 - 146 - 92.9 and 430 - 272 - 119.6 s from the end of a burn to its separation.
+    // https://api.avio.it/assets/bad2918c-390d-412c-b5eb-f262fd6f7446?download=
     stages: [
-      // published burn time 135.7 s (booster burnout ~T+135 s)
       stageSpec('p120c', { color: '#f0f0f0', accentColor: '#1d4f91' }),
-      // published burn time 92.9 s
+      // No coast here: P120C "burn-out & separation, Z40 ignition" are one event in the manual (Issue 0, Table 2.3.1.a). It comes
+      // 10 s after the burn time, as the motor tails off (ESA's test firing lasted 140 s) with its nozzle still steering; the
+      // app's is out by then, and a 10 s wait left the stack without control 17° above the airflow at 0.5 kPa.
       stageSpec('z40', { sepDelay: 1, ignitionDelay: 1, color: '#f0f0f0' }),
-      // published burn time 119.6 s
-      stageSpec('z9', { sepDelay: 2, ignitionDelay: 2, color: '#f0f0f0' }),
-      stageSpec('avum', { restartable: true, sepDelay: 2, ignitionDelay: 4, color: '#d8d8d8' }),
+      stageSpec('z9', { sepDelay: 25, ignitionDelay: 8, color: '#f0f0f0' }),
+      // The AVUM+ lights when the mission wants it (7 s to 11 minutes after that separation on VV21 and VV25 to VV28).
+      stageSpec('avum', { restartable: true, sepDelay: 38, ignitionDelay: 4, color: '#d8d8d8' }),
     ],
     sites: ['kourou'], maxQ: 55e3, maxAccel: 60,
     // Three solid stages that cannot throttle or shut down, then a 2.4 kN kick

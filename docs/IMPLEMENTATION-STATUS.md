@@ -653,7 +653,7 @@ end at a gate; PROGRESS's register holds each package's state.
   been read by a native speaker.
 - Build's computed payload ratings (D03, D04) are the model's estimates, flown point-mass in calm
   air on the guidance programme the design carries. Seven of eight published ratings come out
-  within 25 %; Vega-C's LEO rating is 57 % high (5 188 against 3 300 kg), which is not explained. GTO ratings count the burns after the insertion
+  within 25 %; Vega-C's LEO rating is 55 % high (5 106 against 3 300 kg), some two fifths of it by the stage masses it carries (VALIDATION §10). GTO ratings count the burns after the insertion
   as instantaneous, so a low-thrust kick stage is rated generously. The rating method was changed
   after its first GTO results, which were about twice the published ones; the bound was not. A
   remix flies its origin's guidance programme with a smaller kick, slower: Falcon 9 with its second stage stretched to 130 %

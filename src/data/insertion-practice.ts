@@ -121,3 +121,11 @@ export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number
   falcon9: { altitudes: [165e3], lowTarget: { below: 300e3, altitude: 140e3 }, straightBelow: 260e3,
     source: 'webcast overlays of 2025 and 2026 (flightreplay): level at 154 to 170 km at the first cut-off for circles of 450 to 900 km (Kuiper, BlueBird, Globalstar, CHORUS, Transporter), at 138 to 143 km for Starlink’s of about 290 km; 183 km on OneWeb 21 and on Iridium NEXT 3, 5 and 7' },
 };
+
+/**
+ * The launch vehicles whose own guidance ends its first burn low too (`insertionAltitudeFor`, src/physics/mission.ts): at `parkingCutoff` on the way to an orbit
+ * with both ends high, and not at the plan's 200 km, and at `LOW_INSERTION`'s lower height for a low circle, and not straight at it. `lowTargetFrom`: the lightest
+ * payload, kg, that goes there: the lightest a flight shows (Starlink, 14.06 to 17.5 t). A stack with 5 t staged higher and swung its nose 7.5° on the way
+ * down to it (0.3° straight in). Not in it: Vega-C, whose own guidance has not been compared so.
+ */
+export const OWN_LOW_INSERTION: Readonly<Record<string, { lowTargetFrom: number }>> = { falcon9: { lowTargetFrom: 14e3 } };

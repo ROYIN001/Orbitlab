@@ -361,7 +361,7 @@ parts catalogue (`src/data/parts.ts`) from which the 21 vehicles are themselves 
 The figures are the launch physics' own, and estimates are labelled as such (the known gaps are
 in [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md)). The catalogue emits the fleet
 value for value and the built-in flights are unchanged; computed ratings fall within 25 % of seven
-of eight published ones (Vega-C's LEO is 57 % high), and the sized launchers tried need more Δv
+of eight published ones (Vega-C's LEO is 55 % high), and the sized launchers tried need more Δv
 than the planner allows for ([docs/VALIDATION.md](docs/VALIDATION.md) §8).
 
 **Build** designs satellites too (Phase 4, roadmap D06–D07; the cores in `src/orbit/`, the model in

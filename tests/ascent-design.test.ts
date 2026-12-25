@@ -3,7 +3,7 @@ import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan } from '../sr
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
-import { BOOST_PATH, CORE_LEFT, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
@@ -98,6 +98,25 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
       .toEqual([165e3, 150e3, 280e3, 449e3, 284e3]);
     for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
+  });
+
+  it('ends the first burn of a flight on its own guidance where its operator does, and nowhere else', () => {
+    for (const id of Object.keys(OWN_LOW_INSERTION)) expect(LOW_INSERTION[id], id).toBeDefined();
+    const km = (vehicleId: string, orbit: Partial<OrbitSpec>, payload: number, more: Partial<MissionConfig> = {}) =>
+      planMission(mission(vehicleId, 'cape', orbit, payload, more), siteById('cape'), vehicleById(vehicleId)).insertionAltitude / 1e3;
+    const circle = (altitude: number) => ({ perigee: altitude * 1e3, apogee: altitude * 1e3, inclination: 53 });
+    const pad: RecoveryPlan = { core: { kind: 'landingZone', zoneId: 'lz1' } }, ship: RecoveryPlan = { core: { kind: 'droneShip' } };
+    const high = { perigee: 1200e3, apogee: 20200e3, inclination: 55 };
+    // a heavy payload to a circle of 260 to 300 km, straight in below that, and the way to an orbit with both ends high
+    expect([km('falcon9', circle(290), 16000), km('falcon9', circle(250), 16000), km('falcon9', high, 4000)]).toEqual([140, 250, 165]);
+    expect(km('falcon9', circle(290), 16000, { boosterRecovery: true, recoveryPlan: ship })).toBe(140);
+    // as before: a light payload to 290 km, a booster that flies back to its pad, a higher circle, a transfer orbit, a design, another vehicle
+    expect(km('falcon9', circle(290), 5000)).toBe(290);
+    expect(km('falcon9', high, 4000, { boosterRecovery: true, recoveryPlan: pad })).toBe(200);
+    expect(km('falcon9', circle(550), 9000)).toBe(200);
+    expect(km('falcon9', { perigee: 250e3, apogee: 35786e3, inclination: 28.6 }, 4000)).toBe(250);
+    expect(km('falcon9', high, 4000, { guidance: { ...guidanceForVehicle(vehicleById('falcon9')), design: { handoverQ: 500 } } })).toBe(200);
+    expect(km('atlasv551', high, 4000)).toBe(200);
   });
 
   it('knows the published azimuths, inside their inclinations only', () => {

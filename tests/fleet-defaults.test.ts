@@ -651,9 +651,10 @@ describe('real missions', () => {
  * whose MEASURED time falls outside its published callout is named in
  * `disagreements with the published callout` below, and that test fails if the
  * set changes — a new disagreement has to be acknowledged, and one that gets
- * fixed has to be removed. There are FIVE of them, listed with their causes in
- * that test's own comment — the same five docs/PHYSICS.md §6a tabulates, and
- * the same five the assertion at the bottom of this file spells out. It
+ * fixed has to be removed. There are FIVE of them, and five rows of Vega-C with
+ * one cause, listed with their causes in
+ * that test's own comment — the same docs/PHYSICS.md §6a tabulates, and
+ * the same the assertion at the bottom of this file spells out. It
  * reported two until the wave before last, because it compared the published
  * callout with the ±8-10 s `regression` band rather than with the model, and a
  * band drawn around the measured value absorbs up to 10 s of real disagreement;
@@ -863,17 +864,15 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
     name: 'Vega-C, 1.65 t to 500 km from Kourou',
     fly: () => flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650),
     milestones: [
-      { label: 'P120C burnout / separation', at: evTime('evt.meco'), published: '~135 s', regression: [130, 142] },
-      { label: 'Zefiro 40 ignition', at: evTime('evt.ignition', 1), published: 'burnout + ~2 s', regression: [132, 146] },
-      // Flown on the published timeline (`fairing.sepTime` = 220 s), like
-      // Ariane 64 above and for the same reason: measured T+220.0 s. The
-      // `heatFluxLimit: 75` W/m² this replaces was 15x below the industry
-      // 1135 W/m² criterion and had been back-solved from this same callout.
-      { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~220 s', regression: [208, 224] },
-      { label: 'Zefiro 40 cut-off', at: evTime('evt.stageCutoff'), published: '~228 s', regression: [225, 241] },
-      { label: 'Zefiro 9 ignition', at: evTime('evt.ignition', 2), published: '~231 s', regression: [229, 245] },
-      // AVUM+ first lights at T+339 s in this profile. The later ignition
-      // at T+3023 s is a separate event. The check below records both.
+      // The Vega C User's Manual, Issue 1 (September 2025), Fig. 1.4.1.a and 2.3.1.a. The coasts after the two Zefiros are its own (vehicles.ts); the
+      // whole sequence runs 10 s ahead of it, because the app drops the P120C as it burns out and the real one tails off for 10 s first.
+      { label: 'P120C burnout', at: evTime('evt.meco'), published: '~136 s', regression: [130, 142] },
+      { label: 'P120C separation', at: evTime('evt.stageSep'), published: '~146 s', regression: [130, 142] },
+      { label: 'Zefiro 40 separation', at: evTime('evt.stageSep', 1), published: '~264 s', regression: [247, 261] },
+      { label: 'Zefiro 9 ignition', at: evTime('evt.ignition', 2), published: '~272 s', regression: [255, 269] },
+      { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~277 s', regression: [260, 274] },
+      { label: 'Zefiro 9 separation', at: evTime('evt.stageSep', 2), published: '~430 s', regression: [390, 408] },
+      // The first AVUM+ ignition is the mission's own (T+447 to 1091 s in the kits); the check below records it.
     ],
   },
   {
@@ -983,6 +982,11 @@ describe('reference timelines', () => {
    * That is five, which is the number the file header and docs/PHYSICS.md §6a
    * both quote.
    *
+   *  - Vega-C, five more rows with one cause: its P120C goes at T+135.8 s, as it burns out, where the manual's burn time of 135.7 s ends in
+   *    a separation at T+146 s, so all that follows is 10 s ahead of the manual. The Zefiro 9 goes 31 s ahead, as this light payload
+   *    has its orbit after 94 s of the motor's 120. The rows were held before to times without a source
+   *    (~220 s for the fairing, ~231 s for the Zefiro 9), which the launch kits do not show.
+   *
    * Soyuz-2.1a's core cut-off (T+294 s vs ~287 s) left it on 2026-10-01, by
    * the mechanism too: the core is shut down by its GK-2 command at T+285.05 s
    * with propellant aboard, as the R-7's is, instead of running dry, and it
@@ -1022,6 +1026,11 @@ describe('reference timelines', () => {
       'Falcon 9, Starlink-class 15.6 t to the ISS plane › max Q',
       'H3-22, 5 t to 500 km › SRB-3 burnout',
       'PSLV-XL, 1.75 t to sun-synchronous orbit › PS3 cut-off',
+      'Vega-C, 1.65 t to 500 km from Kourou › P120C separation',
+      'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 40 separation',
+      'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 9 ignition',
+      'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 9 separation',
+      'Vega-C, 1.65 t to 500 km from Kourou › fairing jettison',
     ]);
   }, 180000);
 });
@@ -1034,10 +1043,11 @@ describe('known profile deviations', () => {
   it('Vega-C records the first AVUM+ ignition before the later burn', () => {
     const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650, 3 * 3600);
     const t = evTime('evt.ignition', 3)(sim);
-    // On the ascent plan AVUM+ first trims at T+335 s and then waits for the apogee (S20-LV: 5639.4 s and 8333.7 s, the Zefiro 9
-    // having left the stack in a 498 × 198 km orbit by itself; 339.24 s and 3023 s before that)
-    expect(t).toBeCloseTo(335.44, 0);
-    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3017.7, 0);
+    // AVUM+ first trims once the Zefiro 9 is gone, 38 s after its burn, and then waits for the apogee (335.44 s and 3017.7 s while the solids followed
+    // one another at once). A start that gave up its wait for that separation after 30 s relit the spent Zefiro 9 before it.
+    expect(t).toBeGreaterThanOrEqual(evTime('evt.stageSep', 2)(sim));
+    expect(t).toBeCloseTo(398.9, 0);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3043, 0);
   }, 60000);
 
   /**

@@ -13,9 +13,9 @@ import { FALCON9_REFERENCES } from '../validation/reference-data';
 import { falcon9Rows, formatRows } from '../validation/compare';
 
 /**
- * Measured on the ascent plan and its kick, 3° in both models (2026-12-24): 49 of the 66 rows agree, 53 with the kick
- * that was fitted to three of these flights for the closed loop before it (docs/VALIDATION.md, F5 and §10); the
- * lists measured before each change are in that document.
+ * Measured on the ascent plan, its kick, 3° in both models, and the low orbit its operator parks in (2026-12-25): 50 of the
+ * 66 rows agree, 49 with the plan's own 200 km, 53 with the kick that was fitted to three of these flights for the
+ * closed loop before it (docs/VALIDATION.md, F5 and §10); the lists measured before each change are in that document.
  */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed'],
@@ -24,7 +24,7 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   // re-measured 2026-10-01 with the drone-ship reserve sized for the mission (C01, `droneShipReserve`;
   // docs/VALIDATION.md, "The drone-ship reserve sized for the mission"): MECO speed and SES-1 now agree
   bangabandhu1: ['maxQ/time', 'T+140/altitude', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+60/speed', 'T+140/speed', 'seco1/altitude'],
+  gps3sv01: ['maxQ/time', 'T+60/speed', 'T+140/speed'],
 };
 
 describe('Falcon 9 against webcast telemetry (six-DOF)', () => {

@@ -130,8 +130,9 @@ handed to the closed loop at its last point. If an operator edits a pitch-over f
 programme gives way to the operator's pitch-over.
 
 A vehicle with no such source keeps the generic kick and gravity turn, labelled as generic. It
-never borrows another vehicle's fitted numbers, except for shared hardware: Soyuz-2.1b flies
-2.1a's programme for the shared stages.
+never borrows another vehicle's fitted numbers, except for shared hardware: Soyuz-2.1b's strap-ons fly
+2.1a's programme. Its core did as well until 2026-12-25; that part is fitted to a crew's heights, and the
+ascent plan flies it now ([VALIDATION.md](VALIDATION.md) §10).
 
 ### 6. Shape from a source, scalars fitted, as few as there are targets
 
@@ -210,7 +211,7 @@ The tiers depend on what each vehicle has published.
 - **Tier C (nothing flight-specific).** These keep the generic guidance, labelled as such:
   Long March 2D, 3B and 5, Vulcan and Starship.
   - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
-    programme. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) is a check, not a target.
+    programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) is a check, not a target.
 
 The first audit of steps 1–3 across eight vehicles (2026-10-01: Saturn V, Vostok-K, Falcon 9,
 Atlas V 551, Proton-M, Ariane 64, Electron, H-IIA 202) found the same faults Soyuz had:

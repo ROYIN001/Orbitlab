@@ -178,7 +178,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
 
 /** Which rows meet the ±25 % bound (all were expected to; the recorded misses are marked). */
 const EXPECTED_WITHIN: Record<string, boolean> = {
-  // Vega-C remains a recorded miss at 5 188 kg against 3 300 kg (see the file comment).
+  // Vega-C remains a recorded miss at 5 106 kg against 3 300 kg with its coasts (5 188 before them; see the file comment).
   'soyuz21a payloadLEO': true, 'falcon9 payloadLEO': true, 'longmarch2d payloadLEO': true, 'vegac payloadLEO': false,
   'ariane64 payloadLEO': true, 'electron payloadLEO': true, 'falcon9 payloadGTO': true, 'ariane64 payloadGTO': true,
 };

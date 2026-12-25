@@ -226,8 +226,12 @@ describe('the stored pitch programme', () => {
       expect(programmeOverridden(own, vehicleById('soyuz21a'), model)).toBe(false);
       expect(programmeOverridden(cargo, progress(), model)).toBe(false);
     }
-    // 2.1b flies the same first two stages, and the crewed programme it was validated on
-    expect(guidanceForVehicle(vehicleById('soyuz21b')).pitchProgram).toBe(guidanceForVehicle(vehicleById('soyuz21a')).pitchProgram);
+    // 2.1b flies the same strap-ons on the same programme, to their separation; its core and Blok I fly the ascent plan
+    const shared = guidanceForVehicle(vehicleById('soyuz21a')).pitchProgram!;
+    for (const model of ['pointMass', 'sixDof'] as const) {
+      expect(guidanceForVehicle(vehicleById('soyuz21b'), undefined, model).pitchProgram).toEqual(shared.filter(([t]) => t <= 118));
+    }
+    expect(vehicleById('soyuz21b').guidanceDefaults!.pitchProgram!.at(-1)).toEqual([118, 33.73]);
     expect(guidanceForVehicle(vehicleById('falcon9')).pitchProgram).toBeUndefined();
   });
 

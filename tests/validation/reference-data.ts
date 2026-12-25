@@ -408,8 +408,9 @@ export const H2A_F50: TimelineReference = {
 /**
  * Vega-C VV25 / Sentinel-1C, 5 December 2024, Kourou: 2 286 kg total to a
  * ~700 km, 98.19° sun-synchronous orbit. Times from the Arianespace/Avio
- * launch kit (newsroom.arianespace.com, VV25), planned, primary. The model
- * flies this fairing on a fixed 220 s (`fairing.sepTime`).
+ * launch kit (newsroom.arianespace.com, VV25), planned, primary. The model's
+ * coasts and its fairing's rule are the user's manual's, not this kit's. Its
+ * Zefiro 9 goes 43 s after the cut-off, so the flight runs on for that long.
  */
 export const VEGAC_VV25: TimelineReference = {
   id: 'vegaVV25', name: 'Vega-C VV25 / Sentinel-1C', date: '2024-12-05',
@@ -422,6 +423,7 @@ export const VEGAC_VV25: TimelineReference = {
     { id: 'fairing', label: 'fairing separation', event: 'evt.fairingSep', t: 304 },
     { id: 'z9Sep', label: 'Zefiro 9 separation', event: 'evt.stageSep', nth: 3, t: 428 },
   ],
+  after: 60,
 };
 
 /**
