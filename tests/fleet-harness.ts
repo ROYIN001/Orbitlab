@@ -512,8 +512,9 @@ fill(ARCHITECTURE,
 //   3. The apoapsis ceiling dived a stage that was already descending far
 //      from orbital speed, and flattened a stage flying a lofted hand-off;
 //      neither is the runaway it exists for.
-//   4. Vulcan flies 40° / 150 km loft / 3° kick, Ariane 64 never pitches below
-//      10° while its P120Cs burn, and PSLV-XL hands its PS4 over climbing.
+//   4. Vulcan was given 40° / a 150 km loft / a 3° kick, Ariane 64 no pitch below
+//      10° while its P120Cs burned, and PSLV-XL a loft to hand its PS4 over
+//      climbing (all three have new programmes since, PHYSICS.md §5.2).
 //
 // All four Vulcan and Ariane rows now reach their orbits; PSLV-XL runs dry
 // instead of breaking up (on the ascent plan it reaches its orbit too).

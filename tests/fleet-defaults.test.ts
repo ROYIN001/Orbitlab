@@ -651,19 +651,20 @@ describe('real missions', () => {
  * whose MEASURED time falls outside its published callout is named in
  * `disagreements with the published callout` below, and that test fails if the
  * set changes — a new disagreement has to be acknowledged, and one that gets
- * fixed has to be removed. There are SIX of them, listed with their causes in
- * that test's own comment — the same six docs/PHYSICS.md §6a tabulates, and
- * the same six the assertion at the bottom of this file spells out. It
+ * fixed has to be removed. There are FIVE of them, listed with their causes in
+ * that test's own comment — the same five docs/PHYSICS.md §6a tabulates, and
+ * the same five the assertion at the bottom of this file spells out. It
  * reported two until the wave before last, because it compared the published
  * callout with the ±8-10 s `regression` band rather than with the model, and a
  * band drawn around the measured value absorbs up to 10 s of real disagreement;
  * comparing the model's own number gave nine, of which two (Soyuz-2.1a's and
  * Long March 3B/E's fairing jettison) have since closed by flying their
  * operators' published jettison time, and a third (Soyuz-2.1a's core cut-off)
- * on 2026-10-01 by its commanded GK-2. This paragraph still said "nine" after
- * the first two closed (release review 2, minor #6).
+ * on 2026-10-01 by its commanded GK-2, and a fourth (Ariane 64's core cut-off)
+ * with the published core mass of plan S20-LV. This paragraph still said "nine"
+ * after the first two closed (release review 2, minor #6).
  *
- * The oldest of the six is Falcon 9's max Q: T+50.3 s at 22.6 kPa against a
+ * The oldest of the five is Falcon 9's max Q: T+55.4 s at 22.6 kPa against a
  * published 65-80 s at ~33 kPa. It is a DATA disagreement — `maxQThrottle`
  * starts the throttle bucket at 22 kPa and pins q there from T+45 s — and
  * PHYSICS.md §6a carries the measured sweep showing that raising `qStart`
@@ -740,7 +741,7 @@ function evTime(key: string, n = 0): (sim: Simulation) => number {
 // `evt.maxQ` is now stamped with the time of the PEAK, not the time the peak was
 // detected (audit item B40(5)). The detection lags by the width of the q
 // plateau, which on a vehicle that flies a throttle bucket is tens of seconds:
-// Falcon 9's peak is at T+50 s and the old marker fired at T+69 s, close to the
+// Falcon 9's peak was at T+50 s then and the old marker fired at T+69 s, close to the
 // published T+72 s BY ACCIDENT. Correcting the timestamp therefore makes the
 // disagreement visible instead of cancelling it, and the windows below moved
 // with it. What is left is a real calibration gap in the q profile itself — the

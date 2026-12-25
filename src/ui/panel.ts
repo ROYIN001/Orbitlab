@@ -9,7 +9,7 @@
  *   library baseline; every vehicle overrides part of it through
  *   `guidanceDefaults`, and `Simulation` merges those in. Displaying the
  *   baseline while flying the merge is how the panel came to show a 2.5° kick
- *   for a Falcon 9 that flies 1.5°. The panel now resolves
+ *   for a Falcon 9 that then flew 1.5°. The panel now resolves
  *   `guidanceForVehicle(spec)` and layers the operator's own edits on top of
  *   it, and hands the result back with `guidanceResolved: true` so the
  *   simulation flies exactly what was on screen.

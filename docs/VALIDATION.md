@@ -5041,14 +5041,17 @@ measured on the axis the vehicle flies (`tests/nose-swing.ts`).
 | Flights | Swing, median | Swing, largest | Over 7° | On the target orbit |
 | --- | --- | --- | --- | --- |
 | The fleet matrix on the vehicles' own guidance, point mass: 180 | 20.2 → 0.2° | 39.9 → 4.8° | 162 → 0 | 122 → 140 |
-| The same in six-DOF: 60 of its rows | 8.8 → 0.3° | 31.6 → 3.6° | 33 → 0 | 9 → 46 |
-| The ascents the app searches for, point mass: 24 | 17.9 → 1.1° | 51.3 → 10.1° | 23 → 3 | 22 → 22 |
-| The same in six-DOF: 24 | 9.2 → 0.8° | 17.6 → 10.1° | 16 → 3 | 1 → 22 |
+| The same in six-DOF: 60 of its rows | 8.8 → 0.3° | 31.6 → 3.6° | 33 → 0 | 47 now |
+| The ascents the app searches for, point mass: 24 | 17.9 → 1.5° | 51.3 → 10.1° | 23 → 3 | 22 → 22 |
+| The same in six-DOF: 24 | 9.2 → 0.6° | 17.6 → 10.1° | 16 → 3 | 22 now |
 | Boosters flown home, both models: 20 | 24 to 26° in the point mass, 50 to 65° in six-DOF, on the flights tested before → 0.2° | 3.3° | 0 | all 32 bodies on their targets |
 
 The three left over 7° are Vega-C's, which the search holds to the published height at its first stage's burn-out
 ([PHYSICS.md](PHYSICS.md) §5.3). The two searched ascents off target are the Sun-synchronous ones of H-IIA and H3: their node is 2 to 3° off, because
-the matrix flies them at its fixed time and not at the earlier one the design asks for.
+the matrix flies them at its fixed time and not at the earlier one the design asks for. The six-DOF flights of before were stopped at
+their insertion, which is enough for the swing and not for the orbit. Of the 13 off target today nine are parked at 200 km by a last stage
+that lights once, and four fall back, as they did before: Proton-M and Angara-A5 at half their payload to the higher circles. The two of Angara-A5
+are left out of its largest swing: the one to 500 km tumbles by 17° as it falls back into the air at T+13 min, the other swings by 5.6° before and after.
 
 In the point mass the fastest nose-down went from 3.0 to 1.0°/s, and the furthest it falls within 20 s from 56 to 19° at the
 median. 170 of the 180 reach an orbit, 155 before; the ten that do not lack the propellant. The nose of Soyuz-2.1b still

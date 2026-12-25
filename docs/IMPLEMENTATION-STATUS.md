@@ -315,12 +315,12 @@ cores (1 615 s with nothing else running; on a machine shared with other work a 
 minutes, and tests that ran past their time limits under that load passed alone). Among it:
 
 - **Fleet acceptance** (tests/fleet-defaults.test.ts): 222 vehicle × orbit × payload
-  combinations of the 21 catalogue vehicles; 131 are flown with each vehicle's default guidance
-  and must reach their target orbit, and 91 are excluded, each with its measured reason — 42
-  outside a site's range-safety corridor, 24 beyond the vehicle's capability, 25 needing an
+  combinations of the 21 catalogue vehicles; 140 are flown with each vehicle's default guidance
+  and must reach their target orbit, and 82 are excluded, each with its measured reason — 42
+  outside a site's range-safety corridor, 15 beyond the vehicle's capability, 25 needing an
   architecture the vehicle does not have. No combination is excluded as a guidance failure.
-  (Counted from the harness on 2026-11-29; no test pins the totals. The six-DOF fleet suite
-  flies 126 of the 131: every vehicle but Saturn V.)
+  (Counted from the harness on 2026-12-25; no test pins the totals. The six-DOF fleet suite
+  flies 134 of the 140: every vehicle but Saturn V.)
 - **Six-DOF**: rigid-body mechanics, actuators, staging, replay, recovery and mission
   convergence between 0.01 s and 0.005 s integration steps, and every vehicle's six-DOF data
   held to its flight data — mass closure, three-axis authority, chamber thrust
@@ -346,8 +346,8 @@ search over its whole sweep (tests/heavy/, about 20 minutes), and D01's 21 six-D
 160 s of flight each (about four minutes more); for Phase 4, a copied communications satellite and
 a copied Soyuz MS flown as the originals in six-DOF (about 20 minutes on a shared machine) and the
 lesson packs' three six-DOF lessons (about 6 minutes).
-`npm run test:sixdof-fleet` flies the fleet matrix as rigid bodies: 126 of its 131 accepted cases (all but Saturn V's five), each
-vehicle's first case in crosswind and shear, and Long March 2D's real mission — 161 cases, about
+`npm run test:sixdof-fleet` flies the fleet matrix as rigid bodies: 134 of its 140 accepted cases (all but Saturn V's six), each
+vehicle's first case in crosswind and shear, and Long March 2D's and Soyuz-2.1b's real missions (four) — 172 cases, about
 2 h 40 min on four cores ([SIXDOF-ACCEPTANCE.md](SIXDOF-ACCEPTANCE.md)). `npm run typecheck` and
 `npm run build` complete the gate.
 
@@ -389,7 +389,7 @@ Gagarin on the ground — the TDU-1's retro-fire at its flown time, the instrume
 own, the sphere and Gagarin each down on their own parachutes in the wind measured that morning, the
 sphere within the 15 km limit of its reported landing in both models
 ([PHYSICS.md §13.6](PHYSICS.md)).
-The separate point-mass Sputnik-1 lesson records a miss against the historical target.
+The separate point-mass Sputnik-1 lesson reaches its historical target too (215 × 937 km).
 (5) Mercury-Redstone 3 from LC-5 returns under its parachutes. Its splashdown misses the
 25 km limit in both models (32.772 km in the point mass and 28.569 km in six-DOF).
 (6) Apollo 11 on

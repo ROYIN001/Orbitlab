@@ -498,6 +498,8 @@ The reference seat drew 21 Starlink flights from eight pairs of group and site; 
 
 The first form of the third change failed three files of its heavy run (51649293085, 24 December): Falcon Heavy to 500 km in crosswind (PEG, IGM and the flexible vehicle) and run 15 of the 40 dispersed Falcon 9 flights on PEG. It gave every slow turn a share of the gas and started it as early as that share asked for. On a low orbit the path turns 0.07° a second. The gas of these stages was good for 0.02 to 0.05°, so the start went back to the end of the burn before, half an orbit ahead, where the nose is 180° off; it was still 95° off at the ignition. These flights reach their orbits with the change above. With a MEMS navigation the jets leave a rate error of up to 0.2° a second alone, as gyro noise, so there the slow rate is asked for with that margin added.
 
+The slow rate is counted from the turning of the path, not from standing still. The ascent plan showed why: after it, Falcon Heavy to 500 km cuts off with a burn of 3 m/s left, and that short burn leaves the stage turning at 0.34° a second, 8° ahead of its path. Held to the slow rate from standing still, it turned back to meet the path and then round again, on 12 of its last 14 kg of gas. It fell behind, met its last burn 80° off and stayed at 200 × 500 km. Counted from the path it lets the path catch up with it, lights the burn and reaches 500 × 501 km.
+
 | Six-DOF, with the designed ascent | before | now | asked for |
 |---|---|---|---|
 | MTG-S1 | 169 × 65,131 km, 28.7° | 335 × 65,116 km, 21.2° | 334 × 65,206 km, 21.2° |
@@ -514,7 +516,7 @@ The 122 cases of the fleet matrix end exactly as before in the point mass, on th
 
 The nose of nearly every vehicle fell and rose by 15 to 40° around its stagings. The cause and the plan that cures it are in [PHYSICS §5.1](../../PHYSICS.md); on designed ascents it changes three things of §2.
 
-1. **Rule A.** The gravity turn still ends at 500 Pa, and the plan is blended in before that, as the dynamic pressure falls from 12 to 4 kPa and within the q·α budget. The seam at 500 Pa was the largest swing of a designed flight: the nose had followed the airflow down to a flat climb, and PEG raised it at once. Falcon 9 keeps the old rule, because its nose-up angle is fitted to its flights.
+1. **Rule A.** The gravity turn still ends at 500 Pa, and the plan is blended in before that, as the dynamic pressure falls from 12 to 4 kPa and within the q·α budget. The seam at 500 Pa was the largest swing of a designed flight: the nose had followed the airflow down to a flat climb, and PEG raised it at once. Falcon 9 keeps the old rule, because its nose-up angle is fitted to its flights. A flight that burns straight to its orbit may be held at up to 60°, as PEG may, and no longer at the vehicle's own 35 or 36°: H-IIA to 420 km waited at that limit and was then lifted by 10°.
 2. **PEG** corrects its five unknowns with measured sensitivities. On a weak last stage the old correction grew instead of dying out. It may turn by 1.2 rad on every vehicle, not only on Falcon 9's one long burn.
 3. **Rule B** reads the orbit the mission is judged on. To a circle the engine now stops when the middle of the next revolution's lowest and highest points is at the target, not when the conic of that instant is. H-IIA with 10 t came to a conic of 250 × 250 km, which J2 made a flight of 238 × 250 km, off target; it now flies 250 × 251 km.
 
@@ -530,3 +532,14 @@ Straight insertions, the same pitch-over on both, point mass, the orbit as judge
 Two rules of the search are said more closely. The published path counts among the flights that set the gentlest load. Vega-C ends its third stage at 276 km with up to 1.8 t and at 231 km with more, as its launch kits show (1.2 and 1.7 t, 1.9 t): the plan reaches 276 km with 2.1 t too, so "the highest it reaches" no longer told them apart, and before it 1.7 t had gone to 231.
 
 The search finds a flight sooner for it: H-IIA's 10 t to 250 km took 14 ascents and now takes one. Electron's rated 198 kg to 500 km flies from a pitch-over of 14°, where it took 26°.
+
+**The four sets of real flights, flown again.** None of them chose anything here; all four were open before. Mean error in height and in speed, point mass, one vote per flight:
+
+| Set | the search, before | now | the vehicle's own guidance, before | now |
+|---|---|---|---|---|
+| First (§9), 11 flights | 9.3, 7.2 % | 8.7, 6.7 % | 26.7, 14.1 % | 22.1, 11.2 % |
+| Second (§11), 32 | 10.4, 9.9 % | 9.7, 9.8 % | 25.8, 13.1 % | 24.0, 11.0 % |
+| Third (§13), 23 | 9.1, 5.9 % | 9.3, 5.9 % | 20.5, 9.2 % | 21.4, 6.6 % |
+| Fourth (§14), 21 | 8.8, 4.1 % | 8.9, 4.0 % | 16.9, 11.6 % | 27.2, 8.3 % |
+
+The searched ascents stay where they were, and the 9 and 4 % the page states for H-IIA, H3 and PSLV-XL are 8.1 and 4.0 % on the same 22 flights. The same flights as before miss their orbits: Starlink 11-12, 11-15, 11-23 and 17-12. The vehicles' own guidance is nearer in speed on every set and farther in height on the last two, which are Falcon 9's: with a heavy payload it climbs straight to the height of the orbit, and near the cut-off it is up to twice as high as the flights, which go into a low orbit first. On the third set it loses 4 of the 23 orbits, where it lost 14; on the fourth it still reaches none. Launch flies the searched ascent, so this is what a flight shows only where the search is turned off or finds nothing.

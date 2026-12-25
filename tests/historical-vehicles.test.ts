@@ -705,7 +705,8 @@ describe('Vostok-1 as the flight reports it, point-mass', () => {
     // dynamic-pressure limit, or broken up by it)
     const inTheAir = ['suborbital:evt.outOfPropellant', 'destroyed:evt.vehicleLost', 'maxQ'];
     const overBurnt = out.results.filter((r) => !inTheAir.includes(r.reason));
-    expect(overBurnt.length).toBeGreaterThan(10);
+    expect(overBurnt).toHaveLength(16);
+    for (const r of out.results.filter((x) => x.kickAngle <= 9)) expect(['ok', 'suborbital:evt.outOfPropellant'], `${r.kickAngle} ${r.maxTurnRate}`).toContain(r.reason);
     for (const r of overBurnt) expect(r.reason, `${r.kickAngle} ${r.maxTurnRate}`).toBe('ok');
     expect(out.best?.missionOnTarget, JSON.stringify(out.best?.missionMisses)).toBe(true);
   });

@@ -159,8 +159,8 @@ not directly comparable vehicle-to-vehicle, since the reference orbit differs.
 | Saturn V, 1969 | US | 3 | Kennedy LC-39A | 118,000 kg | – | – |
 
 Lessons 5.3–5.5 use the last three historical vehicles (roadmap C01). Lesson 5.3 compares
-the simulated Sputnik-1 orbit with the historical 215 × 939 km orbit. The simulation falls
-short of the historical apogee. Lessons 5.4 and 5.5 cover Vostok-1's 181 × 327 km orbit and
+the simulated Sputnik-1 orbit with the historical 215 × 939 km orbit. The simulation reaches
+it (215 × 937 km). Lessons 5.4 and 5.5 cover Vostok-1's 181 × 327 km orbit and
 Apollo 11's parking orbit and translunar injection (an apogee raise to 370 000 km in the lesson).
 The Moon is modelled for Apollo 11's week only, from JPL's DE441 table, in Watch's Apollo 11 flight
 and in launches of it from 13:32:00 to 13:40:45 UTC on 16 July 1969, whose missions fit in that week.
