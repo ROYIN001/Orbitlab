@@ -48,7 +48,8 @@ const soyuzUncrewed = (dynamics: object) => missionDoc({
  * 1 000 m); with the IMU's turn-on bias held for the flight (PHYSICS §2h)
  * the October 2026 example gave 1 184 m (1 480 m, so 1 500 m).
  * The limit is fixed. At W-L's launch time the example exceeded it (1 558 m); on the ascent planned on the whole
- * burn (2026-12-25) it holds it again (1 442 m).
+ * burn it held it again (1 442 m), and with Soyuz's core on Starsem's own pitch and its insertion 13 km lower it is at 1 214 m
+ * (both 2026-12-25, docs/VALIDATION.md §3).
  */
 const NAV_BOUND_M = 1500;
 
@@ -159,9 +160,9 @@ export const RU_24_05_06: PackSource = {
         th: 'ในแบบจำลองการบินของ Soyuz-2.1a แบบหกองศาอิสระ ให้ปิด GNSS ไว้ตลอดการไต่ระดับ เปรียบเทียบผลเมื่อเปลี่ยนการตั้งค่าตัวจับดาวและเกรดของหน่วยวัดเฉื่อย หาวิธีที่ทำให้ความคลาดเคลื่อนของตำแหน่งไม่เกิน 1 500 เมตรตลอดช่วงตั้งแต่เริ่มบินจนถึงขั้นที่สามดับเครื่อง',
       },
       debrief: {
-        en: 'The lesson uses the largest position error from lift-off through third-stage cut-off. In this example the star tracker alone brings the peak down to about 1 442 m, roughly 58 m inside the 1 500 m limit. The example with a navigation-grade unit passes with far more room, at about 364 m, with GNSS off.',
-        ru: 'В задании учитывается наибольшая ошибка определения положения от старта до выключения двигателя третьей ступени. В этом примере одна лишь астрокоррекция снижает её максимум примерно до 1 442 м. Это примерно на 58 м ниже предела в 1 500 м. Вариант с БИНС навигационного класса при выключенной ГНСС укладывается в предел с большим запасом: около 364 м.',
-        th: 'บทเรียนใช้ค่าความคลาดเคลื่อนสูงสุดตั้งแต่เริ่มบินจนถึงขั้นที่สามดับเครื่อง ในเที่ยวบินตัวอย่าง การเปิดตัวจับดาวเพียงอย่างเดียวลดค่าสูงสุดลงเหลือประมาณ 1 442 เมตร ต่ำกว่าเกณฑ์ 1 500 เมตรอยู่ประมาณ 58 เมตร ตัวอย่างที่ใช้หน่วยวัดเฉื่อยเกรดนำร่องผ่านเกณฑ์โดยเหลือระยะมากกว่ามาก ที่ประมาณ 364 เมตร โดยปิด GNSS ไว้',
+        en: 'The lesson uses the largest position error from lift-off through third-stage cut-off. In this example the star tracker alone brings the peak down to about 1 214 m, roughly 286 m inside the 1 500 m limit. The example with a navigation-grade unit passes with far more room, at about 360 m, with GNSS off.',
+        ru: 'В задании учитывается наибольшая ошибка определения положения от старта до выключения двигателя третьей ступени. В этом примере одна лишь астрокоррекция снижает её максимум примерно до 1 214 м. Это примерно на 286 м ниже предела в 1 500 м. Вариант с БИНС навигационного класса при выключенной ГНСС укладывается в предел с большим запасом: около 360 м.',
+        th: 'บทเรียนใช้ค่าความคลาดเคลื่อนสูงสุดตั้งแต่เริ่มบินจนถึงขั้นที่สามดับเครื่อง ในเที่ยวบินตัวอย่าง การเปิดตัวจับดาวเพียงอย่างเดียวลดค่าสูงสุดลงเหลือประมาณ 1 214 เมตร ต่ำกว่าเกณฑ์ 1 500 เมตรอยู่ประมาณ 286 เมตร ตัวอย่างที่ใช้หน่วยวัดเฉื่อยเกรดนำร่องผ่านเกณฑ์โดยเหลือระยะมากกว่ามาก ที่ประมาณ 360 เมตร โดยปิด GNSS ไว้',
       },
       mission: soyuz({ navigation: { grade: 'tactical', gnss: false, starTracker: false } }),
       locked: [...ALL_LOCKS],

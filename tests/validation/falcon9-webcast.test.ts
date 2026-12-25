@@ -16,7 +16,7 @@ import { falcon9Rows, formatRows } from './compare';
 
 /**
  * With the first stage held to the thrust SpaceX gave for 2018 (`BLOCK5_THRUST_2018`), on the ascent plan and its kick, 3°, and the low orbit its operator
- * parks in (`OWN_LOW_INSERTION`): 54 of the 66 rows agree. The older lists are in VALIDATION.
+ * parks in (`OWN_LOW_INSERTION`): 54 of the 66 rows agree. The older counts are in VALIDATION.
  */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed', 'meco/altitude'],

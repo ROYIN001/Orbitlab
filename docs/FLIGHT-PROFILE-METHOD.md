@@ -111,8 +111,10 @@ goes.
 
 Declare the frames before comparing anything:
 
-- the height datum (heights above ground in model altitude), for orbits too: a published perigee is above the
-  surface, the model's above the equatorial radius, 13 km apart at 51.6°. A published period tells which;
+- the height datum (heights above ground in model altitude), for orbits too. The Russian figures quoted here, a Soyuz MS's
+  200 × 242 km and a Progress MS's 193 × 240 km, are above the surface, and the model's orbits are above the equatorial
+  radius, 13 km apart at 51.6°. This is not a general rule: Arianespace's Soyuz manual counts its altitudes from "an Earth
+  radius of 6378 km" (CSG User's Manual, Issue 2.1). A published period tells which;
 - the speed frame (Earth-relative or inertial; ungraded where the source does not say);
 - the pitch frame (above the local horizon, on the launch azimuth over the ground);
 - the pad's coordinates.
@@ -144,10 +146,17 @@ ascent plan flies it now ([VALIDATION.md](VALIDATION.md) §10).
 ### 6. Shape from a source, scalars fitted, as few as there are targets
 
 - **Shape.** Soyuz's programme is Starsem's typical Soyuz programme (User's Manual 2001,
-  Fig. 2-4), turned to the local horizon and 8.9 s earlier (step 4), the core's part as printed.
+  Fig. 2-4), turned to the local horizon and 8.9 s earlier (step 4), the core's part as printed but for the rule below.
 - **Fitted scalar.** The departure from the vertical in the strap-on phase is scaled to put the core's separation at its
   published height: 1.15 for a crew (157 km), 1.218 for a Progress (143 km).
-- **By hand.** Nothing. Until 2026-12-25 a 10 s advance, 5° below the path as the strap-ons tail off and a 7° pitch-down
+- **Chosen rule.** The core's pitch never goes above the pitch at which the strap-ons left it: 28.8° for a crew, 25.2° for a
+  Progress. The scale turns only the strap-on phase, so that phase ends below the 31.3° at which Starsem's core is at T+130 s,
+  and the core as printed would bring the nose back up by 2.2° and 5.6° within 14 s. The figure's own pitch falls all
+  the way to T+280 s, and the rule keeps that. No source states it, so it is a second choice beside the scale. It holds the pitch
+  level from T+118 s to about T+149 s for a crew and T+184 s for a Progress, and lowers the core's separation from 158.0 to
+  157.0 km and from 147.9 to 143.1 km (six-DOF). The scales were fitted with it: without it a Progress needs 1.24
+  ([VALIDATION.md](VALIDATION.md) §3).
+- **By hand.** No number. Until 2026-12-25 a 10 s advance, 5° below the path as the strap-ons tail off and a 7° pitch-down
   after them were set by hand, and the core's two pitches were shifted 4 to 5° to hold a second height. That shift
   took the climb out of the core and made Blok I lift the nose by 24°. When a fit needs a source's own curve bent, look for
   what is wrong elsewhere first; and look at what the next stage has to do, not only at the two heights.

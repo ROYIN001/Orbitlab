@@ -63,12 +63,13 @@ export const FALCON9_DATASET = DATASET;
  * (November 2018), page 185 of the file:
  * https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/Draft_EA_for_SpaceX_In-flight_Dragon_Abort_508.pdf
  * Read off the figure to 0.05 klbf and 1 s:
- * 190.0 klbf at sea level and 205.0 in vacuum to T+16 s, down in a straight line to 176.6 and 190.6 at T+103 s, level to the figure's end at T+140 s. Both
- * lines give the same share, 0.93.
+ * 190.0 klbf at sea level and 205.0 in vacuum to T+16 s (after a first second from 172.5, left out), down in a straight line to 176.6 and 190.6 at T+103 s,
+ * level to the figure's end at T+140 s. Both lines give the same share, 0.93. From there to the cut-off, T+143 to 168 s on these flights, it is held at that:
+ * an assumption, not the figure's.
  *
  * It is a property of these five flights (May 2018 to January 2019), not of the vehicle: the flights of 2025 and 2026 push harder after T+60 s. The figure
- * shows no throttle-down for max-Q, which the webcasts call, so the vehicle's own stays and the stage flies the lower of the two. No number of it comes from
- * a flight's telemetry.
+ * shows no throttle-down for max-Q, which the webcasts call, so the vehicle's own stays and the stage flies the lower of the two. The note speaks for one as
+ * well: it models 161 s from lift-off to the cut-off, for which this profile alone needs 415 t of the stage's 410.9. No number of it comes from a flight's telemetry.
  */
 export const BLOCK5_THRUST_2018: readonly (readonly [number, number])[] = [[16, 1], [103, 0.93]];
 

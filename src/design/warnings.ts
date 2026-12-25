@@ -20,7 +20,7 @@
  * | `weakUpperStage` | warn | an upper stage lights at under 1.6 m/s² | `planMission`'s `weakFinalStage` (src/physics/mission.ts) |
  * | `fixedThrustOverAccel` | warn | a stage at its lowest thrust still exceeds `maxAccel` at burnout, or at the end of the strap-on phase | the throttle clamp in `VehicleModel.thrust` (a command below `minThrottle` is raised to it; no `minThrottle`, or a solid, cannot throttle) |
  * | `lowDv` | warn | ideal Δv < 9 500 m/s at the design payload | the fleet's floor, tests/ascent.test.ts ("a plausible ideal delta-v") |
- * | `implausibleFraction` | warn | a stage's or strap-on's propellant fraction outside [0.51, 0.97] | the catalogue's own range, 0.516 (Vega-C AVUM) to 0.962 (Falcon 9 second stage), rounded outward |
+ * | `implausibleFraction` | warn | a stage's or strap-on's propellant fraction outside [0.50, 0.97] | the catalogue's own range, 0.5005 (Vega-C AVUM+) to 0.962 (Falcon 9 second stage), rounded outward |
  * | `upperWiderThanFairing` | warn | the widest upper stage is wider than the fairing | tests/data-consistency.test.ts ("the fairing is at least as wide as the widest stage it sits on") |
  *
  * Levels: `fail` is what the flight or the validator would refuse outright; a
@@ -120,12 +120,13 @@ export const WEAK_STAGE_MARGIN_KG = 1500;
 export const DV_FLOOR = 9500;
 /**
  * The catalogue's range of propellant fraction mp/(ms + mp), stage by stage and
- * strap-on by strap-on: 0.516 (Vega-C's AVUM) to 0.962 (Falcon 9's second
+ * strap-on by strap-on: 0.5005 (Vega-C's AVUM+, whose dry mass holds its
+ * hydrazine and helium; 0.516 without them) to 0.962 (Falcon 9's second
  * stage), rounded outward to two decimals. Outside it a design is lighter or
  * heavier than anything that has flown here — an estimate of plausibility, not
  * a physical limit.
  */
-export const PROPELLANT_FRACTION_RANGE: readonly [number, number] = [0.51, 0.97];
+export const PROPELLANT_FRACTION_RANGE: readonly [number, number] = [0.5, 0.97];
 
 /**
  * The catalogue's own entry (the object `vehicleById` returns), not a copy of

@@ -82,7 +82,13 @@ const STARSEM_PITCH: [number, number][] = [
  * A stored programme for one Soyuz-2.1a payload: Starsem's strap-on phase with its departure from the vertical times `lean`
  * (`GuidanceParams.pitchProgram`), then, to the core's separation at `end`, its core pitch as printed, never above the pitch
  * the strap-ons ended on. `lean` is the only fitted number: how far a launch turns over in the strap-on phase sets how high
- * the core leaves it, and the core's own pitch is the source's.
+ * the core leaves it.
+ *
+ * The limit on the core's pitch (`hold`) is a rule chosen here, not the source's. The lean turns only the strap-on phase, which
+ * so ends at 28.8° for a crew and 25.2° for a Progress, below the 31.3° of the figure's core at T+130 s. As printed, the core
+ * would bring the nose back up by 2.2° and 5.6°, where the figure's own pitch falls all the way to T+280 s. The rule holds it
+ * level instead, to about T+149 s and T+184 s, and lowers the core's separation from 158.0 to 157.0 km and from 147.9 to
+ * 143.1 km (six-DOF). The leans are fitted with it: without it a Progress needs 1.24 (docs/VALIDATION.md §3).
  */
 const soyuzProgramme = (lean: number, end: number): [number, number][] => {
   const strapOns = STARSEM_PITCH.filter(([t]) => t <= 118).map(([t, p]): [number, number] => [t, Math.round(100 * (90 - lean * (90 - p))) / 100]);
@@ -421,7 +427,8 @@ export const VEHICLES: VehicleSpec[] = [
     // 38 to 41 t, and it lands on 9.4 t (docs/PHYSICS.md §13.5).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15,
     // Chosen as Falcon 9's (docs/PHYSICS.md §5.2): from 5° the side boosters come down short of their landing zones, and
-    // with more than 15° of pitch a light payload's core goes higher and faster than the one a drone ship can take.
+    // with more than 15° of pitch a light payload's core goes higher and its drone ship stands farther out still
+    // (Arabsat-6A's 1,159 km, 1,253 with 20°; 967 flown).
     guidanceDefaults: { kickAngle: 4.5, maxTurnRate: 0.6, pitchMax: 15 },
     notes: 'Three Falcon 9 cores; the center core throttles down until side-booster separation.',
   },

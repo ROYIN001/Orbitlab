@@ -1499,11 +1499,19 @@ What stands around it:
   the height and falls back to it, and on a stack that ends on a kick stage by two more. From the wrong
   side of them the corrections only stray. The first plan is therefore corrected from nine lines that run
   from limit to limit, and the one that arrives on the least propellant is kept; a plan that has gone
-  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most.
+  astray (a miss of more than one of the units above) is looked for afresh, every 10 s at most. With a plan in hand the nose is on
+  its line already, so each line found then is charged for how far it would turn the nose from it, 3° at the weight of one unit of miss, as
+  a correction is; the new one replaces the old if its miss and that charge together come to less than a quarter of the old one's miss. The least
+  propellant alone once took a Vega-C with 1.5 t to a line 17° higher in the middle of its Zefiro 9's burn, for a plan 5 km off its height.
 - **A stage that no longer has the orbit alone.** When a stage falls just short, the plan comes to end on the next one, beyond the coast between them. For Vega-C's
   Zefiro 9 and AVUM+ that is 42 s of waiting and then 0.07 g. The line used to be stretched over the longer burn between its two ends: its nose stayed
   up for longer, the weak stage had more to put right, the line was stretched again, and the plan was lost for 10 to 60 s. One that goes astray with a coast before its end, or that a
   search does not find there, is now tried again with its turn rate kept as the burn gets longer. A flight whose plan is never lost there is not touched.
+- **The tail-off of a solid stage.** A motor that has burnt out pushes on for a few seconds as it fades: the Zefiro 9 gives 45 m/s more to a Vega-C with 1.5 t. The plan counts what
+  comes before the stage above parts, as a short burn at full thrust, and takes its time out of the coast. The Zefiro 9 and PSLV's third stage are let go late enough to give all or most of it, 45 of 45
+  and 16.5 of 19 m/s; the P120C and PSLV's first give 19.5 of 30.6 and 19.4 of 30.4, because the app parts them after a second. While the motor still burns the plan counts it to its last
+  kilogram and leaves the tail out, so the speed ahead drops at the burn-out by what goes with the empty stage: 11 m/s on those two first stages. A liquid engine's tail, a quarter as long, and a strap-on's
+  are not counted.
 - **Near the cut-off** no turn can mend a height. A correction is held to the plan before it (3° at the
   weight of one unit of miss), so the nose keeps its line instead of chasing the last hundred metres.
 - **Pitch limits** (`pitchMin`, `pitchMax`) are inside the plan: it is flown within them from the start, so
@@ -1620,8 +1628,8 @@ of its payload to a sun-synchronous orbit was handed to the Briz-M on a path it 
 15° of angle of attack above 500 Pa: a kick that leaves the closed loop asking for more than that sinks away from its plan, which is
 what bounds Vulcan's.
 
-Vega-C's 15° was looked at again on 2026-12-25, with the masses and the coasts of its manual (VALIDATION.md §10). At 0.5 °/s every kick from 8 to 28° takes 0.3 to 3 t to orbit
-and loses none of the dispersed flights. The nose has 22° to come after 8°, 14° after 15° and 5° after 22°; from 28° the turn runs past the plan, and the nose swings back by up to 5.5°. The 15° stays.
+Vega-C's 15° was looked at again on 2026-12-25, with the masses and the coasts of its manual (VALIDATION.md §10). At 0.5 °/s every kick from 8 to 28° takes 0.3 to 3 t to orbit,
+and those from 12° lose none of the dispersed flights. The nose has 22° to come after 8°, 14° after 15° and 5° after 22°; from 28° the turn runs past the plan, and the nose swings back by up to 5.6°. The 15° stays.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
 `src/design/remix.ts`). The kick is the origin's times the share the new stack has of its climb off the pad (thrust over weight, less one,
@@ -1637,7 +1645,8 @@ boosters came down 4 km short; with 6° Super Heavy ran dry in six-DOF. The thre
 boosters home in both flight models over the payloads tried (Falcon 9 1.3 to 13 t back to the pad and 5.5 to 15.6 t to the
 drone ship, Falcon Heavy 4 to 30 t, Starship 15.6 t). Falcon Heavy's pitch limit is 15° for its core: the higher a light payload's core parts, the further out its drone ship
 stands. With Arabsat-6A's payload that is 1,159 km in the point mass and 1,235 km in six-DOF, against the 967 km of the
-real flight and the 930 km of the law before the plan. Until December 2026 Falcon 9 had a pair of
+real flight and the 930 km of the law before the plan; with 20° it is 1,253 and 1,309 km. The limit has a price in the point mass: with all three
+boosters coming home, 25 to 30 t to 500 km miss their orbit on 15° and reach it on 20°. In six-DOF they reach it on 15° as well. Until December 2026 Falcon 9 had a pair of
 its own in six-DOF, 3.5° at 0.30 °/s, fitted to webcasts with the law before the plan (VALIDATION.md F5); with it the
 returning flights swung the nose 8 to 17° in the coast after the stages part, where the table's pair swings it 3.3° at most.
 
@@ -1726,7 +1735,7 @@ flights, custom vehicles, vehicles with a stored programme and missions with gui
 not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
 
 **The nose around a staging.** On the seven designed vehicles' flights of the fleet matrix it falls and rises again by 5° at
-most, in six-DOF too (Vega-C 4.7° there, 4.5° in the point mass; 9 and 6° with the lighter stages it had until 2026-12-25, 13 and 10° without its coasts). Vega-C is held to the published height
+most, but for PSLV-XL's (below), in six-DOF too (Vega-C 4.6° there, 4.5° in the point mass; 9 and 6° with the lighter stages it had until 2026-12-25, 13 and 10° without its coasts). Vega-C is held to the published height
 at its first stage's separation, 63 km at T+145 s, and then has to climb to 276 km. Three things had lifted its nose beyond that:
 
 - *The coasts.* The app lit each solid as soon as the last was out, and had 90 s less for the climb than the real one. Avio's manual has the
@@ -1735,7 +1744,11 @@ at its first stage's separation, 63 km at T+145 s, and then has to climb to 276 
 - *The load relief between two stages*, in six-DOF (§2). With no engine to trim with its limit was nothing, and it left the command on the airflow: the
   Zefiro 40 turned the nose from 35° down to 26° and brought it back at 1°/s.
 - *The masses.* The stages carried the empty motors, without interstages, actuators and electronics, and the fairing 360 kg too little. The Zefiro 9 had the orbit after 93 to 114 s of the 120 it burns, and the stack
-  met the published height only by way of a kick of 19 to 26° and a climb back from it. With the stages of the manual it takes 12 to 16°, and the Zefiro 9 burns for 103 to 119 s.
+  met the published height only by way of a kick of 19 to 26° and a climb back from it. With the stages of the manual it takes 11 to 16°, and the Zefiro 9 burns for 104 to 119 s.
+
+The heavier stages brought a fault of the plan to light. The Zefiro 9 now ends many flights a few metres a second short of the orbit or past it, the plan was lost between it and the AVUM+, and the nose swung by up to 35° (§5.1, mended).
+What is left is PEG's: with 1.375 to 1.425 t to 600, 650 or 700 km Sun-synchronous it finds its first solution in the last minute of the AVUM+'s burn, and on five such flights the nose rises by 8 to 19° and sinks again before the cut-off (VALIDATION.md §10).
+On PSLV-XL PEG is steering as the third stage burns out, and the nose swings there by 0 to 6.3°, with the payload and with where its 4 s cycle falls.
 
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
@@ -1754,9 +1767,12 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
 
 - **Insertion orbit**: circular at the target perigee if it is at or below 300 km, otherwise a
   200 km parking orbit. On two kinds of flight Falcon 9 goes lower, as its real ones do (`OWN_LOW_INSERTION`, `src/data/insertion-heights.ts`,
-  with the sources in `src/data/insertion-practice.ts`): 13.8 t or more to a circle of 260 to 300 km is cut off
-  at 140 km and raised half a revolution later, which is how Starlink is flown (straight at 285 × 290 km, 17 t ran the second stage dry when the booster was kept for a drone ship), and an orbit
-  with its perigee above 300 km and its apogee above 2000 km is reached through 165 km. The plan's heights stay with a crew, with a lighter payload, and with a first stage that flies back
+  with the sources in `src/data/insertion-practice.ts`): 12 t or more to a circle of 260 to 300 km is cut off
+  at 140 km and raised half a revolution later, which is how Starlink is flown, and an orbit
+  with its perigee above 300 km and its apogee above 2000 km is reached through 165 km. The 12 t are the last whole tonne that the straight climb takes to every one of
+  these circles: with the booster kept for a drone ship, 12.5 t to 300 km at 104.9°, the end of Vandenberg's corridor, run the second stage dry, and so do 13.03 t to 285 × 293 km at
+  97.6° ([VALIDATION.md](VALIDATION.md) §10). The plan's heights stay with a crew, with a lighter payload (which stages higher and has
+  to come down: in six-DOF 5 t to 43° swing the nose by 7.0° through 140 km and by 0.3° straight in), and with a first stage that flies back
   to its pad: from that steeper path the lower orbit points the nose further below the airflow, and a light second stage that coasts before it lights
   swung by 31° in six-DOF (3 t to 140 km) where it swings 3.6° straight in. A circle above 300 km keeps the 200 km parking orbit, although the
   flights of 2025 and 2026 cut off at 154 to 170 km on the way to one. With 165 km for all of them the 23 flights of the third set come a little nearer (15.8 % in height and 5.8 %
@@ -2158,7 +2174,7 @@ a geostationary transfer takes a revolution, and the ticker shows five and a hal
 | Zefiro 40 separation | 264 s | 254.1 s | 247–261 |
 | Zefiro 9 ignition | 272 s | 262.1 s | 255–269 |
 | fairing jettison | 277 s | 267.1 s | 260–274 |
-| Zefiro 9 separation | 430 s | 410.8 s | 402–420 |
+| Zefiro 9 separation | 430 s | 411.3 s | 402–420 |
 
 The published times are the manual's (Avio, Vega C User's Manual, Issue 1, 2025, Fig. 1.4.1.a and 2.3.1.a), and so are the
 coasts between them (§5.3). Everything after the first stage comes 10 s ahead of it for one reason: the P120C's burn time ends at 135.7 s and it
@@ -2304,7 +2320,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Atlas V 551 | 21.2 t / 18.9 t | 20.5 t / 18.9 t | — | > 10.2 t / 8.9 t |
 | Vulcan Centaur VC4 | 22.3 t / 21.4 t | 20.8 t / 21.4 t | — | > 13.3 t / 11.6 t |
 | Ariane 64 | > 24.8 t / 21.6 t | 23.3 t / 21.6 t | > 17.3 t / 15.0 t | > 13.2 t / 11.5 t |
-| Vega-C | > 3.8 t / 3.3 t | 3.5 t / 3.3 t | > 2.6 t / 2.3 t | — |
+| Vega-C | > 3.8 t / 3.3 t | 3.5 t / 3.3 t | 2.6 t / 2.3 t | — |
 | Long March 3B/E | > 13.2 t / 11.5 t | — | — | > 6.3 t / 5.5 t |
 | H-IIA 202 | 10.0 t / 10.0 t | 9.6 t / 10.0 t | > 4.1 t / 3.6 t | 4.4 t / 4.1 t |
 | Long March 5 | > 28.8 t / 25 t | > 28.8 t / 25 t | — | > 16.1 t / 14 t |
@@ -2338,7 +2354,7 @@ configuration, and the column that matters is whether it agrees with the outcome
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+4 120 s | 418 × 422 km | T+1 288 s | warn ✓ |
 | Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+789 s | 256 × 35 849 km | T+639 s | warn ✓ |
 | Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+19 867 s | 249 × 35 719 km | T+826 s | ok ✓ |
-| Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 123 s | 500 × 519 km | T+353 s | ok ✓ |
+| Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 124 s | 500 × 519 km | T+353 s | ok ✓ |
 | PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
 
 (Flown again on 2026-12-24, on the ascent plan, and Soyuz-2.1b and Vega-C on 2026-12-25; the orbits are the osculating ones of the mission's last instant.)

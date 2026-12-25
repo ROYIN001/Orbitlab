@@ -114,8 +114,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     // a heavy payload to a circle of 260 to 300 km, straight in below that, and the way to an orbit with both ends high
     expect([km('falcon9', circle(290), 16000), km('falcon9', circle(250), 16000), km('falcon9', high, 4000)]).toEqual([140, 250, 165]);
     expect(km('falcon9', circle(290), 16000, { boosterRecovery: true, recoveryPlan: ship })).toBe(140);
-    // Starlink 17-12, the lightest flight that shows it: 24 satellites of 575 kg
-    expect(km('falcon9', circle(290), 24 * 575)).toBe(140);
+    // from 12 t on, which the next test gives the reason for
+    expect([km('falcon9', circle(290), 11.9e3), km('falcon9', circle(290), 12e3)]).toEqual([290, 140]);
     // as before: a light payload to 290 km, a booster that flies back to its pad, a higher circle, a transfer orbit, a design, another vehicle
     expect(km('falcon9', circle(290), 5000)).toBe(290);
     expect(km('falcon9', high, 4000, { boosterRecovery: true, recoveryPlan: pad })).toBe(200);
@@ -124,6 +124,29 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(km('falcon9', high, 4000, { guidance: { ...guidanceForVehicle(vehicleById('falcon9')), design: { handoverQ: 500 } } })).toBe(200);
     expect(km('atlasv551', high, 4000)).toBe(200);
   });
+
+  it('sends a payload low before the straight climb runs the stage dry', () => {
+    /** The propellant left in the second stage, kg, once the flight is on its orbit, or after 6 100 s. */
+    const left = (perigee: number, apogee: number, inclination: number, payload: number, parkingAltitude = 0): { onTarget: boolean; kg: number } => {
+      const cfg = mission('falcon9', 'vandenberg', { perigee: perigee * 1e3, apogee: apogee * 1e3, inclination }, payload, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } });
+      cfg.guidance = { ...cfg.guidance, parkingAltitude };
+      const sim = new Simulation(cfg, { headless: true, equations: false });
+      while (!sim.done && sim.state.t < 6100) sim.step(sim.suggestedDt());
+      return { onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit'), kg: sim.vehicle.stages[1].propellant };
+    };
+    // the hardest circle of the rule: 300 km at the end of Vandenberg's corridor, the booster on a drone ship. A payload just under the floor gets there straight in (545 kg left); half a tonne above the floor the stage runs dry
+    const under = left(300, 300, 104.9, 11.9e3);
+    expect(under.onTarget).toBe(true);
+    expect(under.kg).toBeGreaterThan(300);
+    const over = left(300, 300, 104.9, 12.5e3, 300e3);
+    expect(over.onTarget).toBe(false);
+    expect(over.kg).toBeCloseTo(0, 6);
+    // through the low orbit it gets there with tonnes to spare, and so do 13.5 t to a Starlink's circle, which fell back
+    for (const low of [left(300, 300, 104.9, 12.5e3), left(285, 293, 97.6, 13.5e3)]) {
+      expect(low.onTarget).toBe(true);
+      expect(low.kg).toBeGreaterThan(1500);
+    }
+  }, 60_000);
 
   it('knows the published azimuths, inside their inclinations only', () => {
     expect(publishedAzimuth('sriharikota', 'pslvxl', 97.5)).toBe(140);

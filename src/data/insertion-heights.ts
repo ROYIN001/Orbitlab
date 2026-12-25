@@ -27,10 +27,12 @@ export const LOW_TARGET = { falcon9: { lowTarget: { below: 300e3, altitude: 140e
 /**
  * The launch vehicles whose own guidance ends its first burn low too (`insertionAltitudeFor`, src/physics/mission.ts): at `parkingCutoff` on the way to an orbit
  * with both ends high, and not at the plan's 200 km, and at `LOW_TARGET`'s height for a low circle, and not straight at it. `lowTargetFrom`: the lightest
- * payload, kg, that goes there: the lightest a flight shows (Starlink 17-12: 24 satellites of 575 kg, cut off at 139 km). To 97.6° straight in ran the stage
- * dry with it, and from 13.1 t up. A stack with 5 t staged higher and swung its nose 7.5° on the way down to the low orbit (0.3° straight in).
+ * payload, kg, that goes there. 12 t is the last whole tonne that the straight climb takes to every circle of the rule from the vehicle's own pads. To the
+ * hardest, 300 km at the 104.9° where Vandenberg's corridor ends, the booster on a drone ship, 12.45 t arrive with the stage empty and 12.5 t run it dry.
+ * A lighter payload needs no low orbit and pays for it: it stages higher, and has to come down. In six-DOF to 43° the nose swings by 1.3° with 12 t on either way,
+ * and by 2.6, 4.1 and 7.0° on the low one with 10, 8 and 5 t (0.3° straight in with 5 t).
  * Not in it: Vega-C, whose own guidance has not been compared so.
  */
 export const OWN_LOW_INSERTION: Readonly<Record<string, { lowTargetFrom: number; lowTarget: { below: number; altitude: number }; straightBelow: number }>> = {
-  falcon9: { lowTargetFrom: 13.8e3, ...LOW_TARGET.falcon9 },
+  falcon9: { lowTargetFrom: 12e3, ...LOW_TARGET.falcon9 },
 };
