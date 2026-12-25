@@ -578,10 +578,11 @@ export const ORBIT_INSERTION_FLOOR = 140e3;
 
 /**
  * The longest a flight is followed to its end, s, where nothing else ends it.
- * The slowest in the fleet is Angara-A5 from Plesetsk to geostationary orbit
- * as a point mass, on its orbit 38 h after launch.
+ * The slowest are the satellites that finish the job on an engine of their own:
+ * Proton-M with the catalogue's communications satellite of 5.5 t is on its
+ * geostationary orbit 76 h after launch. An inert payload takes up to 40.
  */
-export const LONGEST_MISSION = 48 * 3600;
+export const LONGEST_MISSION = 96 * 3600;
 
 /** The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee, m (RussianSpaceWeb, Soyuz MS-17: 200 ± 2 × 242 ± 5 km). */
 export const RENDEZVOUS_INSERTION = { perigee: 200e3, apogee: 242e3 } as const;

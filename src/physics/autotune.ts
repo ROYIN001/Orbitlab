@@ -323,7 +323,7 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
   let best = -Infinity;
   let apoapsis = 0;
   let tInsertion = -1;
-  let guard = 0;
+  let guard = 0, seen = 0, aborted = false;
   const stepBudget = cfg.dynamics?.model === 'sixDof' ? Math.ceil((horizon + 10) / 0.01) + 1000 : 200000;
   while (!sim.done && sim.state.t < horizon && guard++ < stepBudget) {
     sim.step(sim.suggestedDt());
@@ -342,10 +342,11 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
       tInsertion = sim.state.t;
       break; // the answer is yes; nothing later can change it
     }
+    // a crew that has left its rocket on the way up is in no orbit, and its descent takes longer to fly than the ascent
+    for (; seen < sim.events.length; seen++) aborted ||= sim.events[seen].key === 'evt.abort';
+    if (aborted) break;
   }
   const last = sim.events[sim.events.length - 1];
-  // a crew that left its rocket on the way up is alive, and in no orbit
-  const aborted = sim.events.some((e) => e.key === 'evt.abort');
   return {
     reachesOrbit: sim.state.status !== 'failed' && !aborted,
     tInsertion,
@@ -380,7 +381,7 @@ function asPointMass(cfg: MissionConfig): MissionConfig {
 /**
  * Whether the mission as it is set, its faults and errors apart, ends off its
  * target for more than the hour of its launch: flown to its end as a point
- * mass, a second or so. A flight to geostationary orbit ends a day and a half
+ * mass, a second or so. A flight to geostationary orbit ends one to three days
  * after its launch, not within the tuner's six hours.
  */
 export function missesTarget(cfg: MissionConfig): boolean {

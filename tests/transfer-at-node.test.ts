@@ -22,7 +22,7 @@ function fly(orbit: string, vehicleId: string, siteId: string, payloadMassOverri
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 0 }, ...over,
   }, { headless: true, equations: false });
   let guard = 0;
-  while (!sim.done && !sim.isFailed() && sim.state.t < 48 * 3600 && guard++ < 400000) {
+  while (!sim.done && !sim.isFailed() && sim.state.t < LONGEST_MISSION && guard++ < 400000) {
     sim.step(sim.suggestedDt());
     if (sim.events.some((e) => e.key === 'evt.targetOrbit' || e.key === 'evt.offTargetOrbit')) break;
   }
@@ -48,7 +48,7 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
     expect(el.i * 180 / Math.PI).toBeLessThan(0.2);
   });
 
-  // The trim that waits for the node leaves the apoapsis 5 degrees off the other node; the plane was then turned there, 2.5 degrees short, and a third burn half a day later took what was left
+  // The trim that waits for the node leaves the apoapsis 5 degrees off the other node; the plane was then turned there, 2.5 degrees short, and a third burn six hours later took what was left
   it('turns the plane of Long March 3B/E in one burn after its trim', () => {
     const { reached, t, burns, dv } = flyToGeo('longmarch3be', 'xichang', 1700);
     expect(reached).toBe(true);
@@ -72,20 +72,23 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
   });
 });
 
-it('the longest of them ends within the time a flight is followed', () => {
-  const { reached, t } = flyToGeo('angaraa5', 'plesetsk', 2600);
+// the longest: an inert payload that the upper stage takes all the way, and a satellite that does the last of it on its own 490 N engine
+it.each([['angaraa5', 'vostochny', 'cubesats', 1700, 39], ['protonm', 'baikonur', 'comsat', 5500, 76]] as const)('%s from %s with %s, %i kg, ends within the time a flight is followed', (vehicle, site, satelliteId, kg, hours) => {
+  const { reached, t } = flyToGeo(vehicle, site, kg, { satelliteId });
   expect(reached).toBe(true);
-  expect(t).toBeGreaterThan(30 * 3600);
+  expect(t).toBeGreaterThan(hours * 3600);
   expect(t).toBeLessThan(0.9 * LONGEST_MISSION);
 });
 
 it('the check behind "the standard ascent misses this orbit" follows a mission to its end', () => {
-  const mission = (payloadMassOverride: number): MissionConfig => ({
-    vehicleId: 'h3', siteId: 'tanegashima', satelliteId: 'cubesats', orbit: { ...orbitById('geo') }, launchTime: LAUNCH_TIME, payloadMassOverride,
-    guidance: guidanceForVehicle(vehicleById('h3'), undefined, 'sixDof', payloadMassOverride), guidanceResolved: true,
+  const mission = (payloadMassOverride: number, vehicleId = 'h3', siteId = 'tanegashima', orbit = 'geo'): MissionConfig => ({
+    vehicleId, siteId, satelliteId: 'cubesats', orbit: { ...orbitById(orbit) }, launchTime: LAUNCH_TIME, payloadMassOverride,
+    guidance: guidanceForVehicle(vehicleById(vehicleId), undefined, 'sixDof', payloadMassOverride), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE, mode: 'engineOut' }, boosterRecovery: false, dynamics: { model: 'sixDof', wind: 'shear', seed: 0 },
   });
   // on its orbit 23 hours after launch: six hours after it the flight is still coasting, its plane not yet turned
   expect(missesTarget(mission(2000))).toBe(false);
   expect(missesTarget(mission(5000))).toBe(true);
+  // on the guidance of the point mass it flies: Angara-A5's kick for six-DOF is twice as wide, and a point mass breaks up on it
+  expect(missesTarget(mission(2600, 'angaraa5', 'plesetsk', 'gto'))).toBe(false);
 }, 30_000);

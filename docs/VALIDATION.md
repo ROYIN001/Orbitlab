@@ -21,7 +21,7 @@ vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
 fairing jettison rule (§4, F14); Angara-A5 took the published masses of its stages, its
-engine programme and a pitch-over set by its drop zones and, under heavy payloads, by dispersed flights (§4, F17). None of these was fitted.
+engine programme and a pitch-over set by its third stage's drop zone and, under heavy payloads, by dispersed flights (§4, F17). None of these was fitted.
 
 [§10](#10-re-running) records the W-L comparisons, including the rows whose agreement changed.
 The dated tables in §§2–4 describe the runs on which the earlier findings were based.
@@ -136,7 +136,7 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Angara-A5 | the core to 30 % from T+44 to 51 s and back to 100 % from 5 to 11 s after the strap-ons part; the strap-ons and the core part 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | input | the plan of flight 2 (F17) | the three cut-offs within 1 % of the same plan's | 2026-12-25 |
 | Angara-A5 | the RD-191's final thrust stage: 38 % reached in 8 s, held 3 s, then cut off | input / estimate | the strap-ons of flight 1 (*Novosti Kosmonavtiki* 02/2015); the core's by analogy, from bench firings (F17) | — | 2026-12-25 |
 | Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | RussianSpaceWeb; GCAT's stage list (F17) | 5.1 t to the orbit published for 5.2 t (4.8 t with the tank kept; point mass) | 2026-12-25 |
-| Angara-A5 | pitch-over 3.5°, 7° in six-DOF, at 0.18 to 0.41 °/s by payload | set by hand | up to 2 750 kg the three drop zones of the 2023 environmental impact statement; above that the fastest turn on which none of 100 dispersed flights is lost (F17) | flight 1's heights within 6 % and speeds within 3 %; not independent of the choice: 5.1 t to the orbit published for 5.2 t (5.0 t in six-DOF) | 2026-12-25 |
+| Angara-A5 | pitch-over 3.5°, 7° in six-DOF, at 0.18 to 0.41 °/s by payload | set by hand | up to 2 750 kg the URM-2's drop zone in the 2023 environmental impact statement; above that the fastest turn on which none of 100 dispersed flights is lost (F17) | flight 1's heights within 6 % and speeds within 3 %; not independent of the choice: 5.1 t to the orbit published for 5.2 t (5.0 t in six-DOF) | 2026-12-25 |
 | Saturn V (AS-506) | S-IC tilt programme | input | FER Fig. 11-1 digitised (±0.5°); its frame turned to the local horizon with D5-15560-6's range angle (derived; the same table's flight-path angles are a check, a weak overlap: the angle is at most 1.7° by T+204 s) | OECO 65.8 km / 2,770 m/s against 66.1 / 2,764; SECO −0.9 s | 2026-10-01 |
 | Saturn V (AS-506) | F-1 flow 2,654.8 kg/s (6,886.2 / 7,914.6 kN) | derived | FER Table 5-2 over Table 2-2's engine-seconds, less the GOX kept (Table 20-9); Fig. 5-3 and Table 20-9's mainstage use (0.04 % apart) are checks | liftoff thrust 34.4 MN against 34.35 | 2026-10-01 |
 | Saturn V (AS-506) | S-IC load 2,102,829 kg, dry 164,995 kg | derived | FER Table 5-2, Table 20-9; the 27.9 t the model burns on the pad from its T−2.5 s start (measured: it moves if the fleet's start rule does) | liftoff 2,898.9 t against 2,899.0; the LOX out at T+161.40 s against 161.63 is by construction, not a result | 2026-10-01 |
@@ -1683,17 +1683,18 @@ to start at a node. The planner asks for that, [PHYSICS.md](PHYSICS.md) §6 says
 2. When the node ahead is too near to centre the burn on it, the burn goes to the other one, half a revolution on. Within a minute of a node it used to be lit at once, and further out it waited a whole revolution.
 3. The change of the plane itself goes to the node beside the apoapsis when the orbit is nearly round: an eccentricity up to 0.02, the apoapsis within 30° of the node, and more of the plane to turn than of the
    orbit to round. A trim of 3 or 4 m/s at 35 700 km leaves the apoapsis 2 to 15° from the node. With the first change alone the plane was then turned there: Long March 3B/E kept 5.3 of its 23° in six-DOF, and a third
-   burn half a day later ran dry on them. The review of the first change found that.
+   burn six hours later ran dry on them. The review of the first change found that.
 4. A burn that cuts off at once no longer ends a mission whose plane is still to be turned (`replanRemainingBurns`). The rule is there for a trim that is planned again and again and moves nothing; the plane change after it
    was dropped with it. Angara-A5 with 5.1 t to the orbit of the ISS stopped 1° off its plane by it, with 2 280 m/s left.
 
-It bears on two kinds of flight:
+It bears on three kinds of flight:
 
 - Angara-A5 and Proton-M park at 200 km, on a round orbit, and left it wherever the ascent had ended, Angara-A5 at 45 to 47° north.
 - Atlas V, Vulcan, Long March 3B/E and 5, H3 and H-IIA have propellant to spare and park at 200 or 250 × 2 000 km. They leave at the perigee, as planned, 19 to 26° north, and their burn at the apoapsis
   turns the plane by 1.5 to 8° only; the rest is left to a second change at 35 700 km. The trim of 3 or 4 m/s before that one was lit at once, cut off at once, and ended the point-mass flight there with 1 600 to 3 400 m/s
   left. The trim is now flown at the node, and the second change at the next one. The detour itself is as it was: Atlas V spends 1 585 and then about 1 300 m/s where one burn takes 1 833
   from an apoapsis over the equator (§5). It is the planner's choice for every vehicle that parks so high and is left open here.
+- Flights to a low orbit whose plane is not the launch's, from Plesetsk, Vostochny and Vandenberg to the ISS and to the 53° shell: the plane is turned at the node beside the apoapsis.
 
 Point mass, from each vehicle's first site to geostationary orbit, with an inert payload:
 
@@ -1703,23 +1704,25 @@ Point mass, from each vehicle's first site to geostationary orbit, with an inert
 | Angara-A5, 2 600 kg | 32 780 × 35 660 km at 25.5° | 35 715 × 35 716 km at 0.0° |
 | Proton-M, 1 730 kg | 23 598 × 35 813 km at 20.3° | 35 714 × 35 715 km at 0.0° |
 | Atlas V 551, 2 230 kg | 35 603 × 35 719 km at 24.7° | 35 716 × 35 724 km at 0.0° |
-| Vulcan, 2 900 kg | 35 583 × 35 715 km at 21.0° | 35 715 × 35 724 km at 0.0° |
+| Vulcan, 2 900 kg | 35 584 × 35 719 km at 21.0° | 35 715 × 35 724 km at 0.0° |
 | Long March 3B/E, 1 380 kg | 35 597 × 35 718 km at 22.8° | 35 717 × 35 733 km at 0.0° |
 | Long March 5, 3 500 kg | 35 578 × 35 716 km at 18.2° | 35 712 × 35 718 km at 0.0° |
 | H3, 1 000 and 2 000 kg | 24.1 and 23.7° off the plane | 0.0° |
 
 With half of their transfer-orbit rating Proton-M, Atlas V and Long March 3B/E and 5 still miss: they run dry on the way now, the last three on that detour, where those three used to stop 18 to 24° off the plane with
 propellant left. Vulcan arrives with half of its rating and 23 m/s left. H-IIA 202 does not arrive with 1 230 kg either: it runs dry at 13.6°, and used to stop at 24.2° with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes.
-Angara-A5 to the orbit of GPS arrives as before, with 2.6 t an hour sooner and with 150 m/s more left, with 5.2 t 49 minutes later.
+Angara-A5 to the orbit of GPS arrives as before, with 2.6 t an hour sooner and with 150 m/s more left, with 5.2 t 48 minutes later.
 
 Flown from every pad of every vehicle but Starship to ten orbits with six payloads each (1 980 flights, point mass), 81 flights move: to geostationary orbit those of the vehicles above, from Vostochny and Vandenberg too;
-Angara-A5's to the orbit of GPS, and to the ISS and the 53° shell, 11 and 10° below the plane of Plesetsk; Soyuz-2.1b's heaviest from there to these two; and those of Falcon 9, Atlas V and Vulcan from Vandenberg to the ISS, which
+Angara-A5's to the orbit of GPS, to the ISS and to the 53° shell; Soyuz-2.1b's heaviest from Plesetsk to these two; and those of Falcon 9, Atlas V and Vulcan from Vandenberg to the ISS, which
 leave at 61.6°. 25 of them reach an orbit now that they missed, and none misses one that it reached. Soyuz-2.1b with 2 168 kg from Plesetsk to the 53° shell gets there 2.4 hours sooner. All 222 rows of the fleet matrix and every
-other flight in Watch fly the same.
+other flight in Watch fly the same as a point mass; in six-DOF only the flights named below were flown.
 
 Of the lessons' flights one moves, 13.1 (Proton-M with 1 t to geostationary orbit): it arrived before too, with propellant to spare, at 35 693 × 35 696 km after 22 h, and arrives now at 35 677 × 35 679 km after 16. Its period is 1 430.65 min, so the lesson takes an
-answer within 7 min instead of 5, which is what keeps the sidereal day (1 436.07) right and the solar day (1 440) wrong. Geostationary orbit from Plesetsk takes Angara-A5 38 h with 2.6 t, and Proton-M needs as long: a
-Monte Carlo run was given up as lost after 30 h, and is followed for 48 now; the check behind "the rocket's standard ascent misses this orbit" stopped after 6 h, and follows the mission to its end.
+answer within 7 min instead of 5, which is what keeps the sidereal day (1 436.07) right and the solar day (1 440) wrong.
+
+A Monte Carlo run, always six-DOF, was given up as lost after 30 h, where Proton-M needs 37 h to geostationary orbit with 2 t and 76 h with the catalogue's communications satellite, which finishes on its own engine. It is followed
+for 96 h now, and so is the mission in the check behind "the rocket's standard ascent misses this orbit", which stopped after 6 h.
 
 In six-DOF, which is what the app opens on, it cost Angara-A5 and Proton-M their orbit. The other five trimmed at once there too, but their flights went on to the second change and arrived, and they arrive as before:
 
@@ -1738,6 +1741,11 @@ The heaviest that Angara-A5 takes there in six-DOF is 2.6 t, with 63 m/s left; 2
 
 *Left open.* A transfer that has no plane to turn and an argument of the perigee to meet has the same fault, and keeps it: from a round orbit it is lit at once. Angara-A5 with 1 t and Proton-M with 1.5 t reach the Molniya
 preset with their perigee at 140 and 91° where it asks for 270. The app does not judge the argument and says that the orbit is reached. Waiting for it would move every flight of these two to a transfer orbit.
+
+Two more kinds of flight still end off their plane with propellant left, as they did before, because the burn that turns it is not flown at a node. Soyuz-2.1b from Plesetsk ends 7 to 11° off the plane of the 53° shell with 1.5 to 1.8 t
+and from 3.55 t up, and off the plane of the ISS with 2.1 to 2.15 t and from 2.7 t up, with as much as 3.5 km/s left; in six-DOF with 2.17 and 3.6 t to the shell and 3 t to the ISS. Either the apoapsis of its nearly round orbit lies
+80 to 90° from the node, beyond the 30° of the third change, or the trim of the apex ahead of the plane change finds no solution and the mission ends there. And a transfer to an elliptic orbit whose apoapsis does not lie on
+the equator turns its plane by a few tenths of a degree at a time: Falcon Heavy from the Cape with 6.3 t to 318 × 26 932 km at 15.7° ends at 27.8° with 3.2 km/s left. The review of this change found both.
 
 **F19. The setup panel called payloads that fly beyond the rocket.** Before a launch the panel flies a mission that looks marginal as far as its first orbit, as a point mass in either flight model
 because a rigid flight takes the page many seconds. With a mission set to six-DOF it flew the point mass on the rigid body's guidance: a body swings into its kick and has a wider one, 7° against
@@ -5301,8 +5309,8 @@ speaker has still to read the Russian and Thai of Phase 4.
 ### Angara-A5 on its published figures (2026-12-25)
 
 The masses, propellant, engine programme, separations, drop tank, pitch-over and turn by payload of F17 (§4) move every flight of Angara-A5, and no other
-vehicle's: the plan of the burn ahead, which learned the programme with it, is the same to the last bit for the other twenty. (F18, which came with it, moves transfers to
-geostationary orbit; no row below and no recorded value of another vehicle, and one lesson's tolerance follows it.) "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
+vehicle's: the plan of the burn ahead, which learned the programme with it, is the same to the last bit for the other twenty. (F18, which came with it, moves flights that turn
+the plane of their orbit; no row below and no recorded value of another vehicle, and one lesson's tolerance follows it.) "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
 
 | target, share of the rating | payload | point mass before | point mass now | six-DOF before | six-DOF now |
 | --- | --- | --- | --- | --- | --- |

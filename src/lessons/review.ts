@@ -73,7 +73,7 @@ export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   },
   'ipst-physics': {
     ...common(), packId: 'ipst-physics',
-    contentSha256: '75c53dac6bb599a7dd7fcac4d9ecc88a592ca863a5f5b2284eb5586c5595a3c9',
+    contentSha256: '17d03285fc9372c1556e7f43096b9fb130e6da9127bb9ed542bccc38de94f5d6',
     objectiveKey: 'lesson.review.objective.ipst-physics',
     sources: [
       source('ipst', IPST_CURRICULUM, 'bookPages', '76, 192–197, 205, 210'),

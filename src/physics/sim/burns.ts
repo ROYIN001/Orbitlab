@@ -442,7 +442,7 @@ export class BurnSequencer {
       if (atNode) tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
       // On a nearly round one the apoapsis gives way to a node beside it, while
       // the plane has further to go than the orbit is out of round: a trim of
-      // 3 m/s at 35 700 km puts the apoapsis 4 to 15 degrees from the node, and
+      // 3 m/s at 35 700 km puts the apoapsis 2 to 15 degrees from the node, and
       // the change made there left 1.5 to 5.3 of its 23 degrees to a third burn.
       else if (turns && el.e > 1e-3 && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > el.e
         && Math.abs(Math.cos(el.argp)) > NODE_BY_APOAPSIS) tGo = timeToArgumentOfLatitude(el, Math.cos(el.argp) < 0 ? 0 : Math.PI);

@@ -221,6 +221,17 @@ describe('physical burn-pointing timeout', () => {
     expect(raise(-90)).toBeCloseTo(90, 0);
     expect(raise(-0.5), 'seconds ahead: it was lit at once').toBeCloseTo(180.5, 0);
     expect(raise(-6, 0.1), 'less than half of its length ahead: it waited a revolution').toBeCloseTo(186, 0);
+    const turn = (u: number) => onEllipse(541e3, 542e3, 10, 90, u, { id: 'shape', kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: 541e3, targetInclination: 0, dvEstimate: 1322, done: false }, 541e3).degrees;
+    expect(turn(-90)).toBeCloseTo(90, -1);
+    expect(turn(-0.5), 'the change of the plane itself').toBeCloseTo(180.5, -1);
+  });
+
+  it('waits a whole revolution when the highest point is too near for the last trim, which is aimed there and not at a node', () => {
+    const trim = (thrust: number) => onEllipse(536e3, 546e3, 0.05, 90, 45, { id: 'shape', kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: 541e3, targetInclination: 0, dvEstimate: 3, done: false }, 541e3, thrust);
+    const short = trim(0.01), long = trim(0.00013);
+    expect(short.burn.physicalObjective).toBeDefined();
+    expect(short.degrees).toBeLessThan(20);
+    expect(long.degrees - short.degrees).toBeCloseTo(360, -1);
   });
 
   it('does not wait for the node with a trim that leaves the orbit round', () => {

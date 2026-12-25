@@ -1904,7 +1904,7 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   eccentricity vector is numerical noise and the line of apsides is arbitrary, which is how a
   4 m/s "periapsis trim" came to be flown at the apoapsis and ratchet the periapsis down one
   kilometre per revolution. A burn that shapes the orbit *and* changes the plane is flown at a
-  node instead; on a nearly round orbit (e up to 0.02) at the node beside its apoapsis, while the plane has further to turn than the orbit is out of round (VALIDATION.md, F18).
+  node instead; on a nearly round orbit (e up to 0.02) at the node beside its apoapsis, if one lies within 30° of it and the plane has further to turn than the orbit is out of round, and at the apoapsis itself otherwise (VALIDATION.md, F18).
 - **Apogee raising** at perigee (or at the node when a plane change follows: from a round parking orbit, where the
   wait was missing until 2026-12-25, VALIDATION.md F18, and up to an eccentricity of 0.02, but not for a trim that leaves the orbit round; the node half a revolution on when the one ahead is too near to centre the burn on it) thrusting prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
   in which case it is always flown at the periapsis and the stack starts turning around up to
