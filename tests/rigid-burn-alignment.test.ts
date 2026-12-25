@@ -84,8 +84,8 @@ describe('physical burn-pointing timeout', () => {
     expect(sim.events.some(event => event.key === 'evt.burnAlignmentTimeout')).toBe(false);
   });
 
-  /** Falcon 9's second stage a minute past the perigee of a 200 x 6,660 km orbit, its nose along its path, with `gasKg` of attitude gas and the burn to its mission's 500 km, at the next perigee, half a turn away. */
-  function coastToPerigee(gasKg: number, apogeeKm = 6660): Simulation {
+  /** Falcon 9's second stage a minute past the perigee of a 200 x 6,660 km orbit, its nose along its path and turning with it (or at `degPerS`), with `gasKg` of attitude gas and the burn to its mission's 500 km, at the next perigee, half a turn away. */
+  function coastToPerigee(gasKg: number, apogeeKm = 6660, degPerS?: number): Simulation {
     const sim = new Simulation(rigidMission('leo'), { headless: true, equations: false });
     sim.state.t = 0; sim.step(0);
     sim.vehicle.stages[0].attached = false; sim.vehicle.activeIndex = 1; sim.vehicle.fairingAttached = false;
@@ -95,7 +95,7 @@ describe('physical burn-pointing timeout', () => {
     sim.rigidRuntime!.consumed[own.stageId] = own.initialPropellantKg - gasKg;
     const snapshot = build(), perigee = R_EARTH + 200e3, a = R_EARTH + (200e3 + apogeeKm * 1e3) / 2, speed = Math.sqrt(MU_EARTH * (2 / perigee - 1 / a)), h = Math.SQRT1_2;
     // the nose along +y, the way it flies
-    const body = { r: v3(perigee, 0, 0), v: v3(0, speed, 0), attitudeQ: { w: h, x: 0, y: 0, z: h }, omegaBody: v3(0, 0, speed / perigee) };
+    const body = { r: v3(perigee, 0, 0), v: v3(0, speed, 0), attitudeQ: { w: h, x: 0, y: 0, z: h }, omegaBody: v3(0, 0, degPerS === undefined ? speed / perigee : degPerS * Math.PI / 180) };
     Object.assign(sim.state, { t: 1000, status: 'coast', liftoff: true, r: body.r, v: body.v, dir: quatRotate(body.attitudeQ, v3(1, 0, 0)), altitude: 200e3, altitudeAGL: 200e3,
       mass: snapshot.mass, elements: elementsFromState(body.r, body.v), rigid: sim.rigidRuntime!.telemetry(body, 1000, snapshot) });
     sim.rigidRuntime!.snapshot = snapshot;
@@ -129,6 +129,22 @@ describe('physical burn-pointing timeout', () => {
     while (!sim.done && !sim.events.some((e) => /burnComplete|burnAlignmentTimeout/.test(e.key))) sim.step(sim.suggestedDt());
     expect(sim.events.map((e) => e.key)).toContain('evt.burnComplete');
     expect(sim.state.rigid!.rcsPropellantKg).toBeGreaterThan(1.5);
+  }, 120_000);
+
+  it('lets its path catch up with it when a short burn has left it turning ahead', () => {
+    // Falcon Heavy's burn of 3 m/s after its insertion leaves 0.3 deg/s: the stage turned back to meet its path and round again, on most of its gas.
+    const sim = coastToPerigee(6, 521, 1), offPath = () => angleBetween(sim.state.dir, sim.state.v) * 180 / Math.PI;
+    let least = Infinity, furthest = 0;
+    while (sim.state.t < 1700) {
+      sim.step(sim.suggestedDt());
+      least = Math.min(least, sim.state.rigid!.omegaBody.z);
+      furthest = Math.max(furthest, offPath());
+    }
+    expect(furthest).toBeGreaterThan(10);
+    expect(offPath()).toBeLessThan(1);
+    // never back against the path, which costs its gas twice: 3.1 kg are left, where 2.4 were
+    expect(least).toBeGreaterThan(0);
+    expect(sim.state.rigid!.rcsPropellantKg).toBeGreaterThan(2.9);
   }, 120_000);
 
   it('starts a slow turn as early as its gas asks for, and turns the usual way when the gas is not enough', () => {
