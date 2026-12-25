@@ -10,7 +10,9 @@ import { orbitResiduals, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
 import { wrapPi } from './orbital';
 import { DEG } from './constants';
-import { kickDurationFor } from './defaults';
+import { kickDurationFor, pointMassGuidance } from './defaults';
+import { missionVehicle, payloadVehicle } from '../data/vehicles';
+import { missionSatellite } from '../data/satellites';
 
 export interface TuneResult {
   /**
@@ -350,4 +352,20 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     endedWith: sim.state.status === 'failed' && last ? last.key : '',
     dvLeft: sim.vehicle.deltaVRemaining(),
   };
+}
+
+/**
+ * The probe a page's verdict takes of a mission, whatever model the mission
+ * flies in: as a point mass, because a rigid flight is seconds of CPU work on
+ * the page's own thread, and on the point mass's guidance. A configuration
+ * resolved for a rigid flight carries the rigid body's kick, and Angara-A5's,
+ * twice the point mass's, had every payload above 1.3 t read as beyond the
+ * rocket. On its own guidance each model reaches the same insertions across
+ * the fleet (docs/SIXDOF-ACCEPTANCE.md).
+ */
+export function probeForVerdict(cfg: MissionConfig): InsertionProbe {
+  const satellite = missionSatellite(cfg);
+  const guidance = cfg.dynamics?.model !== 'sixDof' || !cfg.guidanceResolved ? cfg.guidance
+    : pointMassGuidance(cfg.guidance, payloadVehicle(missionVehicle(cfg), satellite), cfg.payloadMassOverride ?? satellite.mass);
+  return probeInsertion({ ...cfg, guidance, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } });
 }

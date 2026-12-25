@@ -42,7 +42,7 @@ import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physic
 import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
-import { flyToTarget, probeInsertion, type InsertionProbe } from '../physics/autotune';
+import { flyToTarget, probeForVerdict, type InsertionProbe } from '../physics/autotune';
 import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
 import { runDesignJob, runTuneJob } from '../physics/tune-job';
 import { workspaceStorage } from '../workspace/storage';
@@ -1319,7 +1319,7 @@ export class SetupPanel {
     try { plan = planMission(flown, site, spec); } catch { plan = null; }
     let insertion: InsertionProbe | null = null;
     if (plan && marginalMission(spec, satellite, mass, plan, s.orbit)) {
-      try { insertion = probeInsertion({ ...flown, dynamics: { ...(flown.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } }); } catch { insertion = null; }
+      try { insertion = probeForVerdict(flown); } catch { insertion = null; }
     }
     return missionVerdict({
       spec, site, orbit: s.orbit, satellite, payloadMass: mass,
@@ -2427,11 +2427,8 @@ export class SetupPanel {
       + `|${g.kickDuration}|${g.gravityTurnEnd}`;
     if (sig === this.probedFor && this.probeCache) return;
     this.probedFor = sig;
-    // Flown as a point mass whatever the chosen model: a rigid flight is
-    // seconds of CPU work on the page's own thread, and the two models reach
-    // the same insertions across the fleet (docs/SIXDOF-ACCEPTANCE.md).
-    const cfg = this.getConfig();
-    try { this.probeCache = probeInsertion({ ...cfg, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } }); } catch { this.probeCache = null; }
+    // Flown as a point mass whatever the chosen model (`probeForVerdict`).
+    try { this.probeCache = probeForVerdict(this.getConfig()); } catch { this.probeCache = null; }
   }
 
   /** The current mission's verdict; see `missionVerdict`. */

@@ -10,8 +10,8 @@ import { LAUNCH_TIME } from './fleet-harness';
 
 /**
  * Transfers to geostationary orbit from a round parking orbit (docs/VALIDATION.md, F18). The plane is turned at the apoapsis,
- * so the transfer has to start at a node. Until 2026-12-25 the burn was lit where the ascent had ended, and these flights
- * finished 20 to 31 degrees off the plane. The scheduling itself is in tests/rigid-burn-alignment.test.ts.
+ * so the transfer has to start at a node. Until 2026-12-25 the burn on a round orbit was lit at once: Angara-A5's and Proton-M's
+ * where the ascent had ended, Atlas V's trim before its second plane change. These flights finished 20 to 31 degrees off the plane. The scheduling itself is in tests/rigid-burn-alignment.test.ts.
  */
 function flyToGeo(vehicleId: string, siteId: string, payloadMassOverride: number, over: Partial<MissionConfig> = {}) {
   const sim = new Simulation({

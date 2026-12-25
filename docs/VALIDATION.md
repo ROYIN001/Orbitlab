@@ -1672,9 +1672,16 @@ rating, and to 6.4 t (§10 has every row, before and after). The six-DOF keeps a
 
 **F18. A transfer that changes the plane left a round parking orbit at once, not at the node.** The burn at the apoapsis turns the plane only where the apoapsis lies on the equator, so a transfer that needs it has
 to start at a node. The planner asks for that, [PHYSICS.md](PHYSICS.md) §6 says so, and since the ascent plan a slightly elliptic parking orbit is flown so
-([S20-LV](development/plan/S20-LV.md) §15). On a round one, below an eccentricity of 0.001, the wait was dropped along with the apsides, which are the part that is not defined there: the burn was lit wherever the
-ascent had ended, for Angara-A5 at 45 to 47° north. A review of F17 found it on 2026-12-25; the wait is back (`scheduleNextBurn`, `src/physics/sim/burns.ts`). Point mass, from each vehicle's first site to
-geostationary orbit, with an inert payload:
+([S20-LV](development/plan/S20-LV.md) §15). On a round one, below an eccentricity of 0.001, the wait was dropped along with the apsides, which are the part that is not defined there: the burn was lit at once. A review of F17 found it on
+2026-12-25; the wait is back (`scheduleNextBurn`, `src/physics/sim/burns.ts`). It bears on two burns:
+
+- Angara-A5 and Proton-M park at 200 km, on a round orbit, and left it wherever the ascent had ended, Angara-A5 at 45 to 47° north.
+- Atlas V, Vulcan, Long March 3B/E and 5 and H3 have propellant to spare and park at 200 or 250 × 2 000 km. They leave at the perigee, as planned, 19 to 26° north, and their burn at the apoapsis
+  turns the plane by 1.5 to 8° only; the rest is left to a second change at 35 700 km. The 3 to 7 m/s trim before that one was lit at once, and the point-mass flight ended there with 1 600 to 2 600 m/s
+  left. With the wait the trim is flown at the node, and the second change follows. The detour itself is as it was: Atlas V spends 1 585 and then 1 314 m/s where one burn takes 1 833
+  from an apoapsis over the equator (§5). It is the planner's choice for every vehicle that parks so high and is left open here.
+
+Point mass, from each vehicle's first site to geostationary orbit, with an inert payload:
 
 | vehicle, payload | before | now |
 | --- | --- | --- |
@@ -1687,9 +1694,26 @@ geostationary orbit, with an inert payload:
 | Long March 5, 3 500 kg | 35 578 × 35 716 km at 18.2° | 35 714 × 35 718 km at 0.0° |
 | H3, 1 000 and 2 000 kg | 24.1 and 23.7° off the plane | 0.0° |
 
-With half of their transfer-orbit rating five of them (Proton-M, Atlas V, Vulcan, Long March 3B/E and 5) still miss: they run dry on the way now, where all but Proton-M used to stop
-18 to 24° off the plane with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes, and so does Angara-A5 to the orbit of GPS; both arrive as before. The other vehicles fly the same, and so do
-all 222 rows of the fleet matrix and every other flight in Watch (point mass): none of them changes the plane from so round an orbit. Six-DOF: Angara-A5's flight 1 ended on 31 264 × 35 712 km at 15.9° with the Briz-M dry, and reaches 35 681 × 35 681 km at 0.0°.
+With half of their transfer-orbit rating five of them (Proton-M, Atlas V, Vulcan, Long March 3B/E and 5) still miss: they run dry on the way now, the last
+four on that detour, where those four used to stop 18 to 24° off the plane with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes, and so does Angara-A5 to the orbit of GPS; both arrive as before. The other vehicles fly the same, and so do
+all 222 rows of the fleet matrix and every other flight in Watch (point mass): none of them changes the plane from so round an orbit.
+
+In six-DOF, which is what the app opens on, it cost Angara-A5 and Proton-M their orbit. The other five trimmed at once there too, but their flights went on to the second change and arrived, and still do:
+
+| vehicle, payload, six-DOF | before | now |
+| --- | --- | --- |
+| Angara-A5, 2 042 kg (flight 1) | 31 264 × 35 712 km at 15.9°, the Briz-M dry | 35 681 × 35 681 km at 0.0° |
+| Proton-M, 2 000 kg | 23 386 × 35 841 km at 23.7°, the Briz-M dry | 35 712 × 35 713 km at 0.0° |
+| Atlas V 551, 3 000 kg; Vulcan, 2 900 kg; Long March 3B/E, 1 380 kg; Long March 5, 3 000 kg; H3, 2 000 kg | 0.0°, both ends within 11 km of the target | the same |
+
+**F19. The setup panel called payloads that fly beyond the rocket.** Before a launch the panel flies a mission that looks marginal as far as its first orbit, as a point mass in either flight model
+because a rigid flight takes the page many seconds. With a mission set to six-DOF it flew the point mass on the rigid body's guidance: a body swings into its kick and has a wider one, 7° against
+3.5° for Angara-A5, and a point mass on 7° breaks up. So the panel, which opens on six-DOF for this vehicle, refused every payload above 1.3 t to a transfer orbit and offered to lighten it, where the
+rocket delivers 5 t and more. The review of F17 found it; the release before this change refused every payload, from 1 t up. The builder's review and the satellite designer's list of rockets asked the same way. The probe now
+flies the point mass's own guidance (`probeForVerdict`, `src/physics/autotune.ts`). An operator's kick keeps its share of the vehicle's: with 2.6 t the six-DOF flight at kicks of 3.5, 4.5, 5.5 and 6.5° makes its
+first orbit at T+1 029, 1 008, 989 and 969 s, and the probe at T+1 017, 997, 974 and 948 s. No flight changes, only what the panel says of it. Of the vehicles in the fleet's matrix the only other one with a kick
+of its own for six-DOF is Soyuz-2.1a, whose probe now follows its stored pitch programme. Its verdicts are the same; of the probe's answers one differs, 6 687 kg to a sun-synchronous orbit,
+short of an orbit now in either model, where the six-DOF flight closes at 140 × 200 km.
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.

@@ -39,7 +39,7 @@
  */
 import type { MissionPlan } from '../physics/mission';
 import { planMission, resolveTarget } from '../physics/mission';
-import { probeInsertion, type InsertionProbe } from '../physics/autotune';
+import { probeForVerdict, type InsertionProbe } from '../physics/autotune';
 import { RAD } from '../physics/constants';
 import { siteById } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
@@ -61,7 +61,7 @@ export function designVerdict(design: SatelliteDesign, f: DesignFlight): Feasibi
   let insertion: InsertionProbe | null = null;
   if (plan && marginalMission(spec, satellite, s.payloadMass, plan, s.orbit)) {
     try {
-      insertion = probeInsertion({ ...cfg, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } });
+      insertion = probeForVerdict(cfg);
     } catch { insertion = null; }
   }
   return missionVerdict({

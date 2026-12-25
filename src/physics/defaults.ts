@@ -44,9 +44,9 @@ export const PROGRAMME_FIELDS = ['pitchOverAltitude', 'kickAngle', 'kickDuration
  * the vehicle's value. A programme flies none of those fields, so an edit to
  * one would otherwise change nothing (`GuidanceParams.pitchProgram`).
  */
-export function programmeOverridden(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model']): boolean {
+export function programmeOverridden(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model'], payloadKg?: number): boolean {
   if (!g.pitchProgram) return false;
-  const own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model);
+  const own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model, payloadKg);
   return PROGRAMME_FIELDS.some((k) => g[k] !== own[k]);
 }
 
@@ -57,13 +57,31 @@ export function programmeOverridden(g: GuidanceParams, spec: VehicleSpec, model?
  * vehicle's own that a caller took from `guidanceForVehicle(base)`. A value
  * the operator changed is kept.
  */
-export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: VehicleSpec, model?: DynamicsConfig['model']): GuidanceParams {
+export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: VehicleSpec, model?: DynamicsConfig['model'], payloadKg?: number): GuidanceParams {
   if (flown === base) return g;
-  const own = guidanceForVehicle(base, DEFAULT_GUIDANCE, model) as unknown as Record<string, unknown>;
-  const next = guidanceForVehicle(flown, DEFAULT_GUIDANCE, model) as unknown as Record<string, unknown>;
+  return carried(g, guidanceForVehicle(base, DEFAULT_GUIDANCE, model, payloadKg), guidanceForVehicle(flown, DEFAULT_GUIDANCE, model, payloadKg));
+}
+
+/**
+ * `g`, resolved for a rigid flight, as a point mass flies the same mission:
+ * the vehicle's own programme for the rigid body (`guidanceDefaultsSixDof`)
+ * gives way to its own for the point mass, and an operator's value is kept. An
+ * operator's kick keeps its share of the vehicle's: a body swings into its
+ * kick and a point mass is on it at once, so Angara-A5's 7 degrees is the
+ * point mass's 3.5, and flown as 7 there breaks the rocket up.
+ */
+export function pointMassGuidance(g: GuidanceParams, spec: VehicleSpec, payloadKg?: number): GuidanceParams {
+  const rigid = guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'sixDof', payloadKg), own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'pointMass', payloadKg);
+  const out = carried(g, rigid, own);
+  return g.kickAngle === rigid.kickAngle || rigid.kickAngle <= 0 ? out : { ...out, kickAngle: g.kickAngle * own.kickAngle / rigid.kickAngle };
+}
+
+/** `g` with each value it holds at `own`'s replaced by `next`'s. */
+function carried(g: GuidanceParams, own: GuidanceParams, next: GuidanceParams): GuidanceParams {
+  const from = own as unknown as Record<string, unknown>, to = next as unknown as Record<string, unknown>;
   const out: Record<string, unknown> = { ...g };
   const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
-  for (const k of Object.keys(next)) if (!same(next[k], own[k]) && same(out[k], own[k])) out[k] = next[k];
+  for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) if (!same(to[k], from[k]) && same(out[k], from[k])) out[k] = to[k];
   return out as unknown as GuidanceParams;
 }
 

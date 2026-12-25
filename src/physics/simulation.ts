@@ -287,7 +287,7 @@ export class Simulation {
     // vehicle's (`VehicleSpec.crewedProfile`, `cargoShipProfile`)
     const profiled = payloadVehicle(vehicleSpec, missionSatellite(cfgIn));
     const cfg: MissionConfig = profiled === vehicleSpec ? merged
-      : { ...merged, guidance: profiledGuidance(merged.guidance, vehicleSpec, profiled, cfgIn.dynamics?.model) };
+      : { ...merged, guidance: profiledGuidance(merged.guidance, vehicleSpec, profiled, cfgIn.dynamics?.model, cfgIn.payloadMassOverride ?? missionSatellite(cfgIn).mass) };
     this.cfg = cfg;
     // D06: a custom satellite flies its own engine, size and mass, as a custom vehicle its own stages
     this.satellite = missionSatellite(cfg);
@@ -298,7 +298,7 @@ export class Simulation {
     const fixedPlane = this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
       ? planeNormal(this.plan.target.inclination, this.plan.target.raan) : undefined;
     // an operator's own pitch-over replaces the vehicle's stored programme
-    const flown = programmeOverridden(cfg.guidance, this.vehicleSpec, cfg.dynamics?.model)
+    const flown = programmeOverridden(cfg.guidance, this.vehicleSpec, cfg.dynamics?.model, this.payloadMass)
       ? { ...cfg.guidance, pitchProgram: undefined } : cfg.guidance;
     this.guidance = new AscentGuidance(flown, this.plan.azimuthRotating, this.plan.ascentInclination, this.plan.insertionAltitude, this.plan.insertionApoapsis,
       this.plan.suborbitalAim, fixedPlane);

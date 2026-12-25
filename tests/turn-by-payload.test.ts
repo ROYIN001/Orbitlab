@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { missionConfigFromState } from '../src/lessons/config';
-import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle, turnRateFor } from '../src/physics/defaults';
+import { guidanceLimits } from '../src/config/validation';
+import { reviewMission } from '../src/design/review-model';
+import { lessonConfig, missionConfigFromState } from '../src/lessons/config';
+import { brokenLocks } from '../src/lessons/grader';
+import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle, programmeOverridden, turnRateFor } from '../src/physics/defaults';
 import { Simulation } from '../src/physics/simulation';
 import { remix, REMIX_TURN_RATE } from '../src/design/remix';
 import { orbitById } from '../src/data/orbits';
@@ -8,13 +11,16 @@ import { satelliteById } from '../src/data/satellites';
 import { VEHICLES, vehicleById } from '../src/data/vehicles';
 import { watchMissionSettings } from '../src/ui/watch-missions';
 import { SetupPanel } from '../src/ui/panel';
-import type { MissionConfig } from '../src/types';
+import type { MissionConfig, VehicleSpec } from '../src/types';
+import type { Lesson } from '../src/lessons/types';
+import { missionDocument } from '../src/config/mission-file';
+import { copyOf } from './custom-vehicle-harness';
 import { LAUNCH_TIME } from './fleet-harness';
 
 /**
  * A vehicle that turns over by what it carries (`VehicleSpec.turnRateByPayload`): Angara-A5, whose stages have zones to fall
- * in (docs/VALIDATION.md, F17). What is asked here is that one rate is worked out for one payload and that every caller
- * flies it; which rates they are was measured on the drop zones.
+ * in (docs/VALIDATION.md, F17). What is asked here is that one rate is worked out for one payload and that the panel, a
+ * lesson and its lock, the builder's review and the flight all go by it; which rates they are was measured on the drop zones.
  */
 const angara = vehicleById('angaraa5');
 const mission = (over: Partial<MissionConfig>): MissionConfig => ({ vehicleId: 'angaraa5', satelliteId: 'cubesats', siteId: 'plesetsk', orbit: orbitById('gto'),
@@ -59,6 +65,29 @@ describe('the turn by payload', () => {
       expect(cfg.guidance.maxTurnRate, `${payloadMass} kg`).toBe(turnRateFor(angara, payloadMass));
       expect(panel.guidance.maxTurnRate, `${payloadMass} kg`).toBe(cfg.guidance.maxTurnRate);
       expect(new Simulation(cfg, { headless: true }).cfg.guidance.maxTurnRate, `${payloadMass} kg`).toBe(cfg.guidance.maxTurnRate);
+    }
+  });
+
+  it('is no edit of the operator\'s: a lesson\'s lock and a stored programme hold, and the fields take it', () => {
+    const state = { ...watchMissionSettings('angaraA5Flight1', LAUNCH_TIME), guidanceOverrides: {}, payloadMass: 4000 } as Parameters<typeof missionDocument>[0];
+    const locked = { mission: missionDocument(state), locked: ['setup.guidance'] } as unknown as Lesson;
+    const flight = (over: Parameters<typeof lessonConfig>[1]) => new Simulation(lessonConfig(locked.mission, over), { headless: true });
+    expect(brokenLocks(locked, flight(undefined))).toEqual([]);
+    expect(brokenLocks(locked, flight((s) => { s.payloadMass = 1000; })), 'another payload, its own rate').toEqual([]);
+    expect(brokenLocks(locked, flight((s) => { s.guidanceOverrides = { maxTurnRate: 0.33 }; }))).toEqual(['setup.guidance']);
+
+    const programmed: VehicleSpec = { ...copyOf('soyuz21a'), turnRateByPayload: [[500, 0.3], [7000, 5]] };
+    const cfg = new Simulation(mission({ vehicleId: programmed.id, vehicleSpec: programmed, siteId: 'baikonur', orbit: orbitById('leo'), payloadMassOverride: 3000 }), { headless: true }).cfg;
+    expect(cfg.guidance.maxTurnRate).toBe(2.11);
+    expect(programmeOverridden(cfg.guidance, programmed, undefined, 3000)).toBe(false);
+    expect(programmeOverridden({ ...cfg.guidance, maxTurnRate: 2 }, programmed, undefined, 3000)).toBe(true);
+    expect(guidanceLimits('maxTurnRate', programmed)).toEqual({ min: 0.1, max: 5 });
+    expect(guidanceLimits('kickAngle', programmed)).toEqual(guidanceLimits('kickAngle', vehicleById('soyuz21a')));
+  });
+
+  it('is what the builder\'s review flies', () => {
+    for (const sixDof of [false, true]) for (const payloadKg of [1000, 4000]) {
+      expect(reviewMission(angara, { orbitId: 'gto', siteId: 'plesetsk', payloadKg, sixDof }, LAUNCH_TIME).guidance.maxTurnRate).toBe(turnRateFor(angara, payloadKg));
     }
   });
 
