@@ -836,8 +836,8 @@ end at a gate; PROGRESS's register holds each package's state.
   - H3's first stage flies far flatter than planned.
   - Atlas V's and Falcon Heavy's fairings come off 17–27 % early. Proton-M and Angara-A5 now fly
     their operator's jettison rule.
-  - Angara-A5 takes 5.1 t to the high transfer orbit its 5.2 t is quoted for, and 23.8 t to 200 km on its
-    three stages where 24.5 is published ([VALIDATION.md](VALIDATION.md) §4, F17).
+  - Angara-A5 takes 5.1 t to the high transfer orbit its 5.2 t is quoted for, 2.7 t to geostationary orbit for the published 2.8, and
+    23.8 t to 200 km on its three stages where 24.5 is published ([VALIDATION.md](VALIDATION.md) §4, F17).
 
   Long March 2D, 3B/E and 5, Vulcan, Soyuz-2.1b and Starship are not compared; see
   "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The three historical vehicles are

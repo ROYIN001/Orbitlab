@@ -1562,7 +1562,7 @@ know. Two consequences worth knowing about:
 | Soyuz-2.1a | stored programme (3.0 if edited) | — (8) | — (0.30) | 35 |
 | Soyuz-2.1b / Fregat-M | stored programme (1.5 if edited) | — (8) | — (0.30) | 35 |
 | Proton-M / Briz-M | 18.0 | 18 | 0.60 | 25 |
-| Angara-A5 / Briz-M | 3.5 | 8 | 0.22 to 0.42, by payload | 25 |
+| Angara-A5 / Briz-M | 3.5 | 8 | 0.18 to 0.41, by payload | 25 |
 | Falcon 9 Block 5 | 3.0 | 8 | 0.60 | 35 |
 | Falcon Heavy | 4.5 | 8 | 0.60 | 15 |
 | Atlas V 551 | 24.0 | 24 | 0.60 | 25 |
@@ -1607,11 +1607,12 @@ Angara-A5's pair is the one that was not chosen this way. With the published mas
 gave 3.5° at 0.45 °/s, which on the launch its drop zones are published with drops the third stage 2,000 km past them.
 Where the stages may fall says how fast a real launcher turns, so it decides here. It hangs on the payload: the zones are the same for every
 launch, and the lighter the payload, the further the third stage flies on. So this launcher's rate goes by what it carries
-(`VehicleSpec.turnRateByPayload`): 0.22 °/s up to 500 kg, 0.42 °/s from 2,850 kg, and a straight line between, to a hundredth. Up to 2,750 kg that is
-the fastest turn that drops the URM-2 inside its zone, end-on or tumbling; 0.33 °/s with the 1,830 kg of the published launch, which is also what flies
-where no payload is given. Above that the zone would let it turn faster, and 0.42 °/s is held: with 5.2 t on the way to a high transfer orbit none
-of 100 flights with dispersed engines, masses, air and wind breaks up on it, and at 0.43 one of 48 falls back into the air and does. It leaves the nose 32° to come down at
-0.33 °/s and 19 to 22° above 2.5 t, at 1 °/s from T+108 to 120 s. Of 40 such flights to 200 km none is lost at 10 % of the rated payload, and none at 20 %. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
+(`VehicleSpec.turnRateByPayload`): 0.18 °/s with nothing on top, 0.41 °/s from 2,750 kg, and a straight line between, to a hundredth. That line is within
+0.01 °/s of the fastest turn that drops the URM-2 inside its zone, end-on or tumbling, with the 1,112 kg of propellant left in it that the published launch keeps (the app burns them, and
+its own URM-2 flies further); 0.33 °/s with the 1,830 kg that launch has beside the Briz-M, which is also what flies
+where no payload is given. Above 2,750 kg the zone would let it turn faster, and 0.41 °/s is held: with 5.2 t on the way to a high transfer orbit none
+of 100 flights with dispersed engines, masses, air and wind is lost on it, at 0.42 one falls back into the air and at 0.43 two break up there. It leaves the nose 34° to come down at
+0.33 °/s and 20 to 24° above 2.5 t, at 1 °/s from T+105 to 118 s. Of 40 such flights to 200 km none is lost at 10 % of the rated payload, and none at 20 %; at 25 %, close to the most it takes to orbit, three fall back and sixteen still coast after 9,000 s. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
 by the same zones: the rigid stack turns over later than the point mass.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
@@ -1903,8 +1904,8 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   4 m/s "periapsis trim" came to be flown at the apoapsis and ratchet the periapsis down one
   kilometre per revolution. A burn that shapes the orbit *and* changes the plane is flown at a
   node instead.
-- **Apogee raising** at perigee (or at the node when a plane change follows) thrusting
-  prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
+- **Apogee raising** at perigee (or at the node when a plane change follows: from a round parking orbit, where the
+  wait was missing until 2026-12-25, VALIDATION.md F18, and up to an eccentricity of 0.02) thrusting prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
   in which case it is always flown at the periapsis and the stack starts turning around up to
   four minutes ahead of ignition (the attitude slew rate is a few degrees per second, so a
   short trim would otherwise spend its whole burn pointing the wrong way). Long low-thrust
@@ -2267,7 +2268,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Soyuz-2.1a | — (no restart) | — | — | — |
 | Soyuz-2.1b / Fregat | 7.0 t / 8.7 t | 7.0 t / 8.7 t | — | > 2.2 t / 1.9 t |
 | Proton-M / Briz-M | 9.3 t / 23 t | 9.3 t / 23 t | — | > 8.0 t / 6.9 t |
-| Angara-A5 / Briz-M | 6.5 t / 24.5 t | — | 3.5 t / 24.5 t | 6.5 t / 5.2 t |
+| Angara-A5 / Briz-M | 6.4 t / 24.5 t | — | 3.5 t / 24.5 t | 6.4 t / 5.2 t |
 | Falcon 9 | 23.2 t / 22.8 t | 22.3 t / 22.8 t | — | 9.2 t / 8.3 t |
 | Falcon Heavy | 57.0 t / 63.8 t | 55.0 t / 63.8 t | — | 24.7 t / 26.7 t |
 | Atlas V 551 | 21.2 t / 18.9 t | 20.5 t / 18.9 t | — | > 10.2 t / 8.9 t |
@@ -2300,8 +2301,8 @@ configuration, and the column that matters is whether it agrees with the outcome
 | --- | --- | --- | --- | --- |
 | Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
 | Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 714 km | T+980 s | warn ✓ |
-| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 416 s | — | T+747 s | fail ✓ |
-| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 730 s | 256 × 35 777 km | T+747 s | warn ✓ |
+| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 400 s | — | T+747 s | fail ✓ |
+| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 809 s | 251 × 35 769 km | T+747 s | warn ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 530 s | 573 × 600 km | T+769 s | ok ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 407 s | 574 × 600 km | T+777 s | ok ✓ |
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+7 360 s | 415 × 422 km | T+1 460 s | warn ✓ |
@@ -3759,7 +3760,8 @@ one flown — and MS-16, launched at its real second, reaches a plane 0.4° from
   against about T+140 s planned) and lands sooner (T+517 s against T+604 s).
 - *Angara-A5 1L* is flown to a 35,786 km circular equatorial orbit, the target; the flight
   itself ended 35,625 × 36,946 km at 0.49° after four Briz-M burns, then raised the stage to a
-  36,155 × 39,089 km disposal orbit. The model's burn plan is its own, not the flown one.
+  36,155 × 39,089 km disposal orbit. The model's burn plan is its own, not the flown one; it ends 35,695 × 35,697 km at 0.0°
+  in the point mass (at 30.9° until 2026-12-25, VALIDATION.md F18).
 - *Hayabusa2*: the parking orbit was 30.0°, below the pad's 30.4° latitude — a yaw the model does
   not fly, so it aims at 30.4°. The restart towards Ryugu (T+5,966–6,211 s, C3 ≈ 21 km²/s²) is
   not flown: the model has no escape target. The three passengers (Shin'en-2, DESPATCH,

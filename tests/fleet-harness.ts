@@ -385,11 +385,11 @@ fill(BEYOND_CAPABILITY,
   'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
-  'the three Angara stages are 900 m/s short under a Briz-M and 6.1 t to 600 km: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+948 s',
+  'the three Angara stages are 900 m/s short under a Briz-M and 6.1 t to 600 km: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+956 s',
   'angaraa5/sso/25');
 fill(BEYOND_CAPABILITY,
   'the three Angara stages are 1099-1855 m/s short under a Briz-M and 12.3-22 t: the stack sinks on the URM-2, before the Briz-M is lit, and the insertion '
-  + 'is given up at T+588 s and T+480 s (12.3 t to 500 and 600 km) and at T+328 s (22 t)',
+  + 'is given up at T+589 s and T+505 s (12.3 t to 500 and 600 km) and at T+328 s (22 t)',
   'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
   'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (-3 m/s of margin) and 176 x 304 km of 420 (-167 m/s)',

@@ -114,7 +114,7 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '9fb1f005bae97dee',
   soyuz21b: 'b80221b53b087f32',
   protonm: 'ad0817dff6c91624',
-  angaraa5: '9cd817f48db0ea7a',
+  angaraa5: '2f3e9c3f10c3e3e0',
   falcon9: 'b5ce9a4276171ae3',
   falconheavy: 'dfbbbf4be16fecc6',
   atlasv551: '383f90e4b7396f2e',

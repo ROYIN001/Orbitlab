@@ -78,7 +78,7 @@
  * its strap-ons, core and URM-2, the RD-191's figures, its engine programme and
  * separation times, its Briz-M's tank (`dropTank`), its transfer-orbit payload,
  * its pitch-over in both models and its turn by payload (`turnRateByPayload`).
- * Only `angaraa5` changed; the unsorted string is 32 670 characters.
+ * Only `angaraa5` changed; the unsorted string is 32 668 characters.
  *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
@@ -101,7 +101,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
  * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, Angara-A5 on its published
- * figures (32 670 characters). The ascent plan's was 04e134a8… (32 374
+ * figures (32 668 characters). The ascent plan's was 04e134a8… (32 374
  * characters), S20-LV's 2a6802cb… (32 892 characters), W-L's 79c7b6a1…
  * (32 843 characters).
  * Its predecessor was 08ff4979… with Soyuz-2's hot staging
@@ -114,7 +114,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = '2cdfa004278721623f3b9d206f130b0de88a2b8fa9a538ac513fe5cf110a0b7d';
+const PRE_D01_UNSORTED_SHA256 = '4eaa0455a321895cc6292e50c15de713d6a2b7944473fa3ce302343e30c0bd80';
 
 const sortKeys = (v: unknown): unknown => (Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object'
@@ -152,6 +152,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([32670, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32668, PRE_D01_UNSORTED_SHA256]);
   });
 });
