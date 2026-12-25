@@ -285,7 +285,7 @@ export class Staging {
     const f = this.sim.vehicleSpec.fairing;
     if (!f) return false;
     if (alt < Math.min(f.sepAltitude, FAIRING_ALTITUDE_FLOOR)) return false;
-    // An operator who publishes a jettison TIME flies it: Ariane 6, Vega-C,
+    // An operator who publishes a jettison TIME flies it: Ariane 6,
     // H-IIA and Long March 2D all do, and the altitude floor above is what
     // stops a slow trajectory from shedding the fairing in dense air anyway.
     // This replaces four per-vehicle `heatFluxLimit` values that had been

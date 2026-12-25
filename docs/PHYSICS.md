@@ -1510,7 +1510,9 @@ What stands around it:
   budget (below) would press the nose under the limit there, a second plan is made within the limit at which the engines left lift as
   much as all of them do at the vehicle's own, sin ψ = sin ψ_max ÷ (share left), and 60° at most, what a designed ascent and
   PEG may take (`pitchLimitOn`). It is taken if it gets to the orbit and stays above that air, and its limit is kept for the rest of
-  the ascent. A flight with every engine running never makes one.
+  the ascent. A flight with every engine running never makes one. It is no rule for H3 alone: of 529 flights with an engine out, tried on
+  up to 15 vehicles, 41 more reach an orbit in the point mass and none is lost: H3, Long March 5, and one or two each of Vulcan and Long
+  March 3B/E. The nose of a flight saved so has come down before the failure and rises again, by up to 30°.
 - **q·α placard.** Whatever the guidance asks for, the commanded direction is limited to an
   angle of attack of q·α ≤ 2100 Pa·rad from the air-relative velocity (≈3° at 40 kPa, 12° at
   10 kPa, unrestricted below ~150 Pa). Guidance therefore has almost no authority in dense
