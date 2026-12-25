@@ -523,11 +523,15 @@ Three vehicles for the historical lessons (5.3–5.5), each flown on the mission
 The pre-W-L calm six-DOF measurements below are a historical baseline.
 On the [W-L head](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356)
 Sputnik-1 still reaches the six-DOF target and Apollo 11 still relights.
-For lesson 5.4, Vostok-1 now gives **180.991 × 306.326 km** at cut-off.
-The apogee misses the 327 ±5 km comparison. Over the next revolution the
-physical extrema are **180.965 × 324.725 km**, so the mission reports
-`evt.targetOrbit`. The separate watch mission's landing misses by 15.590 km
+For lesson 5.4, Vostok-1 gave **180.991 × 306.326 km** at cut-off.
+The apogee missed the 327 ±5 km comparison. Over the next revolution the
+physical extrema were **180.965 × 324.725 km**, so the mission reported
+`evt.targetOrbit`. The separate watch mission's landing missed by 15.590 km
 against the 15 km limit (−15.6 km along track against a 10 km limit).
+On the ascent planned on the whole burn (2026-12-24) the cut-off is at
+181 × 306.586 km, the extrema are **181.163 × 324.741 km**, and the watch
+mission's sphere lands inside both limits. The apogee at cut-off still misses
+the 327 ±5 km, by 20 km.
 See [VALIDATION §10](VALIDATION.md) for the other historical comparisons.
 
 | Flight | Result | Real flight |

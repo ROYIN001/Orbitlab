@@ -11,12 +11,14 @@ import { createHash } from 'node:crypto';
 // graded at, so the re-check says that it cannot be flown again to it (`notReached`).
 // And for the ascent planned on the whole burn (2026-12-25, PHYSICS.md §5): both Falcon 9 flights move
 // (5c1fb74e… and 14521960… before; recheck-wl's request, with the results built again, db9a1b68…), and the
-// second lasts past the instant it was graded at again, so that it is flown to it and differs.
+// second lasts past the instant it was graded at again, so that it is flown to it and differs. At those instants of the
+// October flights (T+3240 s and T+560 s) neither of today's is over: its goals are pending and its verdict open.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
     output: 'a640761757a8d71a52e7d35381c88eec6d646c67a7eff71b561333b34660027b',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
+    open: [0, 1],
   },
   'recheck-wl': {
     input: '2ccf4b165dce4965a36717b7247dd03c30ff716517adc7318f7a929268441f26',
@@ -31,8 +33,8 @@ export function wlCondition(row, messages, reply, records) {
   const statuses = records?.map(r => r.status);
   const holds = messages.length === 1 && input === pin.input && reply === pin.output
     && records?.length === 6 && records.every((r, i) => r.status === pin.states[i]
-      && r.recheckedVerdict === (r.status === 'cannotRefly' ? null : r.recordedVerdict) && r.missing.length === 0);
-  return { what: 'W-L ' + row + ' exact request and all replies, unchanged verdicts', input, statuses, holds };
+      && r.recheckedVerdict === (r.status === 'cannotRefly' ? null : pin.open?.includes(i) ? 'open' : r.recordedVerdict) && r.missing.length === 0);
+  return { what: 'W-L ' + row + ' exact request and all replies, verdicts as pinned', input, statuses, holds };
 }
 
 export function acceptsWL(row, report) {

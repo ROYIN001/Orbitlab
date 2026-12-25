@@ -1112,7 +1112,10 @@ export class Simulation {
       throttleCmd = 0;
       s.ascentPhase = null;
     }
-    if (this.rigidRuntime) this.rigidRuntime.coastRate = this.burns.coastRate();
+    if (this.rigidRuntime) {
+      this.rigidRuntime.coastRate = this.burns.coastRate();
+      this.rigidRuntime.coastSwing = this.burns.coastSwing();
+    }
     if (this.rigidRuntime?.command.mode === 'auto') {
       // Terminal steering freeze: hold the command in an orbital burn's last
       // seconds (RIGID_STEERING_FREEZE_S).
@@ -1479,6 +1482,11 @@ export class Simulation {
 
   private stepOrbit(dt: number): void {
     const s = this.state;
+    if (this.rigidRuntime) {
+      // a coast that ended here without a burn leaves its turn's limits behind
+      this.rigidRuntime.coastRate = Infinity;
+      this.rigidRuntime.coastSwing = v3();
+    }
     const held = this.rigidRuntime && s.rigid && dt > this.rigidDt + 1e-9 ? this.rigidLink.heldCoastStep(dt) : null;
     if (held) {
       s.r = held.state.r; s.v = held.state.v; s.t += dt; s.rigid = held.telemetry;

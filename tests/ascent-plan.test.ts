@@ -294,7 +294,7 @@ describe('the nose at a separation', () => {
 
   // 3.6° on Soyuz-2.1a and 6 to 39° on the others with the law before the plan; Proton-M and Angara-A5 at the payload they
   // fly to a transfer orbit. A nose that only rises counts nothing here: Soyuz-2.1b's does, by 24° over half a minute after
-  // its core parts, when the closed loop takes over from a programme stored for Soyuz-2.1a (docs/PHYSICS.md §5.1).
+  // its core parts, when the closed loop takes over from a programme stored for Soyuz-2.1a (docs/VALIDATION.md §10).
   it.each(VEHICLES.filter((v) => v.sites.length > 0).map((v) => v.id))('%s: does not fall and rise again by more than 5° on its own guidance', (id) => {
     const seen = swings(id === 'protonm' || id === 'angaraa5' ? `${id}/gto/50` : `${id}/leo/50`);
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
@@ -302,12 +302,15 @@ describe('the nose at a separation', () => {
 
   // What the search finds for each. The gravity turn of a designed ascent once ended at its own hand-over, 500 Pa, and the nose
   // fell and rose by 18° at the median, 51° at the most, before PEG had it. H-IIA and H3 leave on another heading than their plane's and turn it by up to
-  // 100° on the way (`turnLimited`). Vega-C's still rises by about 10°: it is held to the published height at its first
+  // 100° on the way (`turnLimited`). H-IIA straight to 420 km rose by 10° from the vehicle's own pitch limit, 36°, when PEG took over; allowed as much as
+  // PEG is before that, PSLV-XL rose by 24°, on a plan that did not know its coast. Vega-C's still rises by about 10°: it is held to the published height at its first
   // stage's burn-out, 63 km, which is low for the ascent the app flies it on (docs/PHYSICS.md §5.3).
   it.each([
     ['h2a202/leo/50', 5, { parkingAltitude: 500e3 }, { direct: true, azimuthDeg: 93 }, 5],
+    ['h2a202/iss/50', 12.53, { parkingAltitude: 420e3 }, { direct: true }, 5],
     ['h3/sso/50', 7.81, { parkingAltitude: 600e3 }, { direct: true, coreLeft: 0.051, azimuthDeg: 90.8 }, 5],
     ['ariane64/leo/50', 12.78, {}, {}, 5],
+    ['pslvxl/gto/50', 25.79, { parkingAltitude: 250e3 }, { direct: true, coastS: 60, cutoffAnomalyDeg: 20 }, 5],
     ['vegac/leo/50', 23.53, { parkingAltitude: 276e3 }, {}, 12],
   ] as const)('%s: nor on a designed ascent', (key, kick, own, design, most) => {
     const id = key.split('/')[0];

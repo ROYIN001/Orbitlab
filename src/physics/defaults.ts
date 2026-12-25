@@ -73,7 +73,7 @@ export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: Ve
  *
  * A user interface that shows guidance numbers should show *these* — showing
  * `DEFAULT_GUIDANCE` while `Simulation` flies the vehicle's program is how the
- * panel came to display a 2.5° kick for a Falcon 9 that flies 1.5°. Passing the
+ * panel came to display a 2.5° kick for a Falcon 9 that then flew 1.5°. Passing the
  * result back in a `MissionConfig` (with `guidanceResolved: true`, or simply
  * because every value now differs from the library default) flies exactly what
  * was displayed.

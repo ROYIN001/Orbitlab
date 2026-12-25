@@ -11,8 +11,8 @@
  *   reference orbit each vehicle can reach — LEO, the ISS plane, SSO and GTO,
  *   at 25, 50 and 90 % of the rated payload — with no auto-tuning and with an
  *   empty list of known guidance failures;
- * - **the closed-loop limits** (pitch limits, slew rate, acceleration limit,
- *   planning horizon) are the vehicle's limits, and the parking orbit is the
+ * - **the closed-loop limits** (pitch limits, slew rate, acceleration limit)
+ *   are the vehicle's limits, and the parking orbit is the
  *   mission planner's;
  * - **the orbit's geometry** — argument of perigee, RAAN mode, LTAN — comes
  *   with the orbit preset;

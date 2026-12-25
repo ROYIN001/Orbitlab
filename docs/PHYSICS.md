@@ -1603,17 +1603,19 @@ flights with dispersed engines, masses, air and wind at 25 % of the payload one 
 and pair, and none of 16 at 10 %. Half a degree more loses 3 of 16, and 0.1 °/s more breaks the stack up in still air.
 With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF it keeps the 8° it already
 had, at the new rate: the rigid stack turns over later, and with 8° it has as much left as the point mass (3,063 m/s for 3,069 with
-6.1 t to 500 km), where 3.5° leaves 2,838; at 11° it breaks up. Of 16
-flights dispersed the same way with that payload none is lost on the way to its orbit.
+6.1 t to 500 km), where 3.5° leaves 2,838; at 11° it breaks up. Of 16 flights dispersed the same way with
+that payload none is lost on the way to its orbit.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
 `src/design/remix.ts`). The kick is the origin's times the share the new stack has of its climb off the pad (thrust over weight, less one,
 with its origin's rated payload), at least half of it and at most 7°; a remix of a remix goes back to the catalogue vehicle behind both, so that
 the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28° on an Electron with a third more
 propellant ends in the ground, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
-stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. Angara-A5's published masses have moved its own
-since: at 25 % of its payload the stack with its core stretched by 0.8 to 1.3, or its URM-2 by 1.2, no longer reaches 500 km, and with
-its strap-ons 1.15 times as long it does, which it did not before. At 15 % all fly but the core without strap-ons, which does not lift off.
+stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. A design whose guidance is its own and not its origin's keeps it; only its
+kick goes with the climb, down to a half and up to twice, so that undoing a change brings it back. Angara-A5's published masses have
+moved its own since: at 25 % of its payload the stack with its core stretched by 0.8 to 1.3, or its URM-2 by 1.2, no longer reaches
+500 km, and with its strap-ons 1.15 times as long it does, which it did not before. At 15 % all fly but the core without strap-ons,
+which does not lift off.
 
 **A booster that comes back bounds the kick too.** A wide kick lets the first stage go lower and further downrange than it
 can fly back from. With 4.5° a Falcon 9 first stage came down 0.7 to 11 km short of LZ-1; with 9° Falcon Heavy's side
@@ -1669,8 +1671,12 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
 - **A turn aside.** On such an azimuth the nose has up to 100° of heading to come round while it still points well above the
   horizon, and the shortest way between two such directions climbs above both: it lifted the nose of H-IIA and H3 by up to 20°
   halfway. A flight with a published azimuth therefore turns its elevation and its heading side by side (`turnLimited`,
-  `src/physics/vec3.ts`), at the same 1 °/s and within the same q·α, and the closed loop holds the nose at up to 60°
-  where the vehicle's own limit is 35 or 36°, which had pressed the nose down just before PEG raised it.
+  `src/physics/vec3.ts`), at the same 1 °/s and within the same q·α.
+- **How steep the plan may be.** On those flights, and on one that burns straight to its orbit, the closed loop holds the
+  nose at up to 60° where the vehicle's own limit is 35 or 36°. That limit had pressed the nose down just before PEG,
+  which may climb steeper, raised it: H-IIA with 5 t straight to 420 km waited at 35.5° for 25 s and then rose to 46°, and
+  now holds 47° through its strap-ons' separation, with the same mass delivered. A flight with a coast between its burns (PSLV-XL) keeps the
+  vehicle's limit: the plan does not know the coast and would climb steeper to do without it.
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
   ends more than 60 km off is dropped. Straight to a circle the engine stops when the middle of the next
@@ -2233,45 +2239,41 @@ limit — no guidance defects are left, see "Guidance defects" below — `n/a` =
 | Ariane 64 | + + + | + + + | + + + | + + + |
 | Vega-C | + + + | + + + | + + + | — |
 | Long March 2D | - - - | - - - | - - - | — |
-| Long March 3B/E | + + + | + + + | n/a | + + + |
+| Long March 3B/E | + + + | — | n/a | + + + |
 | H-IIA 202 (historical) | + + + | + + + | + + + | + + + |
 | Long March 5 | + + + | + + + | n/a | + + + |
 | H3-22 | + + + | + + + | + + + | + + + |
 | PSLV-XL | + + + | + + + | n/a | + + - |
 | Electron | + + + | + + + | + + + | — |
-| Starship (Super Heavy) | + + + | + + + | n/a | + + + |
+| Starship (Super Heavy) | + + + | — | n/a | + + + |
 | Saturn V (historical) | + + + | + + + | — | — |
 | Sputnik (8K71PS) | - - - | - - - | — | — |
 | Vostok-K (8K72K) | - - - | - - - | — | — |
 
-The largest payload the model delivers to each preset, found by bisection, against the
-published figure. Bisection assumes the passing region is contiguous in payload mass, which is
-not always true near the limit (Atlas V reaches GTO at 8.0 t but not at 8.9 t, so its 6.2 t
-here is a lower bound, not a ceiling). The Vulcan, Ariane 64, Vega-C, H-IIA and H3 rows were
-re-measured after the launch-direction and guidance changes of September 2026 (a `>` is the
-top of the search, 115 % of the rating); the others date from the previous wave:
+The largest payload the model delivers to each preset on the vehicles' own guidance, found by bisection, against the
+published figure (point mass, measured on 2026-12-25 on the ascent plan; a `>` is the top of the search, 115 % of the
+rating). Bisection assumes the passing region is contiguous in payload mass, which is not always true near the limit.
 
 | vehicle | leo (500 km) | iss (420 km) | sso (600 km) | gto |
 | --- | --- | --- | --- | --- |
 | Soyuz-2.1a | — (no restart) | — | — | — |
-| Soyuz-2.1b / Fregat | 5.2 t / 8.2 t | 5.1 t / 8.2 t | — | 1.1 t / 1.9 t |
-| Proton-M / Briz-M | 5.8 t / 23 t | 5.8 t / 23 t | — | 1.7 t / 6.9 t |
-| Angara-A5 / Briz-M (2026-12-24) | 7.3 t / 24.5 t | — | 4.3 t / 24.5 t | 7.3 t / 5.2 t |
-| Falcon 9 | 17.9 t / 22.8 t | 17.1 t / 22.8 t | — | 6.3 t / 8.3 t |
-| Falcon Heavy | 45.1 t / 63.8 t | 43.1 t / 63.8 t | — | 19.3 t / 26.7 t |
-| Atlas V 551 | 16.9 t / 18.9 t | 15.5 t / 18.9 t | — | ≥ 6.2 t / 8.9 t |
-| Vulcan Centaur VC4 | 21.7 t / 21.4 t | 20.0 t / 21.4 t | — | > 13.3 t / 11.6 t |
+| Soyuz-2.1b / Fregat | 7.0 t / 8.7 t | 7.0 t / 8.7 t | — | > 2.2 t / 1.9 t |
+| Proton-M / Briz-M | 9.3 t / 23 t | 9.3 t / 23 t | — | > 8.0 t / 6.9 t |
+| Angara-A5 / Briz-M | 7.3 t / 24.5 t | — | 4.3 t / 24.5 t | > 6.0 t / 5.2 t |
+| Falcon 9 | 23.2 t / 22.8 t | 22.3 t / 22.8 t | — | 9.2 t / 8.3 t |
+| Falcon Heavy | 57.0 t / 63.8 t | 55.0 t / 63.8 t | — | 24.7 t / 26.7 t |
+| Atlas V 551 | 21.2 t / 18.9 t | 20.5 t / 18.9 t | — | > 10.2 t / 8.9 t |
+| Vulcan Centaur VC4 | 22.3 t / 21.4 t | 20.8 t / 21.4 t | — | > 13.3 t / 11.6 t |
 | Ariane 64 | > 24.8 t / 21.6 t | 23.3 t / 21.6 t | > 17.3 t / 15.0 t | > 13.2 t / 11.5 t |
 | Vega-C | > 3.8 t / 3.3 t | > 3.8 t / 3.3 t | > 2.6 t / 2.3 t | — |
-| H-IIA 202 | 9.3 t / 10.0 t | 9.0 t / 10.0 t | > 4.1 t / 3.6 t | 4.3 t / 4.1 t |
-| Long March 5 | > 25 t | > 25 t | — | > 14 t |
+| Long March 3B/E | > 13.2 t / 11.5 t | — | — | > 6.3 t / 5.5 t |
+| H-IIA 202 | 10.0 t / 10.0 t | 9.6 t / 10.0 t | > 4.1 t / 3.6 t | 4.4 t / 4.1 t |
+| Long March 5 | > 28.8 t / 25 t | > 28.8 t / 25 t | — | > 16.1 t / 14 t |
 | H3-22 | > 11.5 t / 10.0 t | > 11.5 t / 10.0 t | > 4.6 t / 4.0 t | > 4.6 t / 4.0 t |
-| PSLV-XL | 2.8 t / 3.8 t | 2.6 t / 3.8 t | — | 0.6 t / 1.4 t |
-| Electron | > 0.30 t | > 0.30 t | 0.2 t / 0.30 t | — |
-| Starship | > 100 t | > 100 t | — | 21.2 t / 27 t |
-
-The Falcon 9 and Falcon Heavy rows predate the published first-stage masses
-([VALIDATION.md](VALIDATION.md), F1 and F11) and have not been re-measured since.
+| PSLV-XL | 3.8 t / 3.8 t | 3.5 t / 3.8 t | — | 0.9 t / 1.4 t |
+| Electron | > 0.34 t / 0.30 t | 0.33 t / 0.30 t | > 0.23 t / 0.20 t | — |
+| Starship | > 115 t / 100 t | — | — | > 31 t / 27 t |
+| Saturn V | 127 t / 118 t | 122 t / 118 t | — | — |
 
 "The largest payload that passes the acceptance criteria" is not the same thing as "the largest
 payload delivered": a flight can reach a perfectly good orbit and still miss the criteria on
@@ -2289,15 +2291,15 @@ configuration, and the column that matters is whether it agrees with the outcome
 | mission | outcome | final orbit | insertion | verdict |
 | --- | --- | --- | --- | --- |
 | Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
-| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 715 km | T+980 s | warn ✓ |
+| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 714 km | T+980 s | warn ✓ |
 | Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | target orbit T+12 962 s | 500 × 511 km | T+729 s | warn ✓ |
 | Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+69 265 s | 250 × 35 716 km | T+729 s | warn ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 530 s | 573 × 600 km | T+769 s | ok ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 407 s | 574 × 600 km | T+777 s | ok ✓ |
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+7 360 s | 415 × 422 km | T+1 460 s | warn ✓ |
-| Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+788 s | 256 × 35 848 km | T+638 s | warn ✓ |
+| Long March 3B/E · comsat 5.5 t → GTO, Xichang | target orbit T+789 s | 256 × 35 849 km | T+639 s | warn ✓ |
 | Ariane 64 · comsat 5.5 t → GTO, Kourou | target orbit T+19 867 s | 249 × 35 719 km | T+826 s | ok ✓ |
-| Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 014 s | 500 × 519 km | T+314 s | ok ✓ |
+| Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 054 s | 500 × 519 km | T+314 s | ok ✓ |
 | PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
 
 (Flown again on 2026-12-24, on the ascent plan; the orbits are the osculating ones of the mission's last instant.)
@@ -2322,7 +2324,7 @@ Two of the rows were failures until the ascent plan (§5.1), and capability limi
   station's orbit with 3.2 km/s left at its insertion. The limit is measured from both sides: 9 t still gets there and 10 t does not.
 - **Soyuz-2.1b/Fregat with the same crew ship** is the same shape one step down. The Blok I under a Fregat
   and 7.15 t is 363 m/s short on the plan's budget, and the ascent used to sag and break up at T+962 s. It
-  now ends on the Fregat's own burn at T+1 460 s; at 7.4 t (`soyuz21b/leo/90`, `soyuz21b/iss/90`) it still sags.
+  now ends on the Fregat's own burn at T+1 460 s; at 7.8 t (`soyuz21b/leo/90`, `soyuz21b/iss/90`) it still sags.
 
 ### Why a combination is excluded
 

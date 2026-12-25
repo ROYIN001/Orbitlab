@@ -183,6 +183,8 @@ export class RigidRuntime {
   heldDensity = NaN;
   /** The fastest a coast turn may go, rad/s, whatever its gas allows: a turn costs gas as its rate (`BurnSequencer.planTurn`). */
   coastRate = Infinity;
+  /** What `coastRate` is counted from, rad/s in the inertial frame: the swing of the path the stage follows, zero in a turn. */
+  coastSwing: Vec3 = v3();
   constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions) {
     this.earth = options.earth;
     this.wind = dispersedWind(windScenario(config), options.air);
@@ -528,9 +530,10 @@ export class RigidRuntime {
       || (this.fuelAwareCoast && !(fins && aeroStart.dynamicPressure > 100))) && this.command.mode === 'auto'
       && specs.every(engine => engine.maxThrust === 0)) {
       // The jets leave a rate error within the gyro's noise alone (G02, below), so a slow turn asks for that much more, or it never reaches its rate.
-      const limit = this.coastRate + rateBand, asked = norm(demand.desiredRates), slow = this.bodyId === 'vehicle' && asked > limit;
-      const budget = fuelAwareCoastRates({ requestedRatesBody: slow ? scale(demand.desiredRates, limit / asked) : demand.desiredRates,
-        omegaBody: sensed.omegaBody, inertiaBody: start.inertia, remainingGasKg: gas, jets });
+      const swing = quatInverseRotate(sensed.attitudeQ, this.coastSwing), aside = sub(demand.desiredRates, swing);
+      const limit = this.coastRate + rateBand, slow = this.bodyId === 'vehicle' && norm(aside) > limit;
+      const wanted = slow ? add(swing, scale(aside, limit / norm(aside))) : demand.desiredRates;
+      const budget = fuelAwareCoastRates({ requestedRatesBody: wanted, omegaBody: sensed.omegaBody, inertiaBody: start.inertia, remainingGasKg: gas, jets });
       if (budget.limited || slow) {
         demand = { ...rateControl(budget.ratesBody, sensed.omegaBody, start.inertia, gains, trace), saturated: true };
         gasLimited = true;

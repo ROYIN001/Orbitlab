@@ -172,14 +172,15 @@ export class AscentMonitor {
   /**
    * The mean height of the orbit a designed ascent straight to a circle is in: half way between the extremes it is judged
    * on, once the conic is within `FIELD_REACH` of the `aim`. A perfect 250 km circle on the conic is 238 × 250 km in the
-   * field where H-IIA ends its burn, off target. Asked as `apexOf` asks: again once half of what was left has been gained.
+   * field where H-IIA ends its burn, off target. Asked as `apexOf` asks: again once half of what was left has been gained,
+   * and from the state the navigation knows, as `el` is.
    */
   private meanHeight(el: OrbitalElements, aim: number): number {
     const conic = el.a - R_EARTH, plan = this.sim.plan;
     if (this.sim.cfg.guidance.design?.parking || plan.insertionApoapsis - plan.insertionAltitude > 1e3 || Math.abs(conic - aim) > FIELD_REACH) return conic;
     const kept = this.keptMean;
     if (!kept || Math.abs(conic - kept.conic) >= 0.5 * Math.abs(aim - kept.conic - kept.added)) {
-      const orbit = this.sim.burns.extremesOf(el);
+      const orbit = this.sim.burns.extremesOf(el, this.sim.knownState());
       this.keptMean = { conic, added: (orbit.periapsisAlt + orbit.apoapsisAlt) / 2 - conic };
     }
     return conic + this.keptMean!.added;

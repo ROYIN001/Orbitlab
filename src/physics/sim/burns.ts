@@ -5,7 +5,7 @@
  */
 import { flightMath as Math } from '../../astro/base/flight-math';
 import { MU_EARTH, R_EARTH, DEG, RAD } from '../constants';
-import { Vec3, sub, scale, dot, cross, norm, normalize, angleBetween, addScaled } from '../vec3';
+import { Vec3, sub, scale, dot, cross, norm, normalize, angleBetween, addScaled, v3 } from '../vec3';
 import { atmosphere } from '../atmosphere';
 import { nextApsis, physicalApsides, propagateCoast, shootApsisVelocity, shootAltitude } from '../rigid/orbit-prediction';
 import { OrbitalElements, elementsFromState, timeToArgumentOfLatitude, timeToApoapsis, timeToPeriapsis, planeNormal, visViva } from '../orbital';
@@ -23,6 +23,8 @@ const EASY_SHARE = 0.25, FULL_SHARE = 0.8;
 const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
 /** A burn whose attitude is within this of the path at its ignition is along the path; a stage short of gas follows its path up to so long before it, s. */
 const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
+/** A stage off its path comes back to it in the time to its burn over this. One a few minutes from its burn and far ahead turns back for it, at the cost of some gas, to be there. */
+const CATCH_UP = 3;
 /** The most eccentric parking orbit a transfer still leaves at the node its plane change needs. */
 const NODE_START_MAX_E = 0.02;
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
@@ -30,6 +32,9 @@ const MAX_FINAL_CORRECTIONS = 2;
 
 /** A burn sized by shooting in the flight's field and flown as a fixed impulse along the velocity (six-DOF, and the point mass from plan S20-WL's group (c)). */
 const physicalTarget = (b: BurnPlan): boolean => b.physicalApoapsis !== undefined || b.physicalObjective !== undefined;
+
+/** How fast the velocity turns on a coast, rad/s. */
+const pathSwing = (o: { r: Vec3; v: Vec3 }): Vec3 => scale(cross(o.r, o.v), MU_EARTH / (norm(o.r) ** 3 * dot(o.v, o.v)));
 
 export class BurnSequencer {
   private lastBurnDv = Infinity;
@@ -39,7 +44,7 @@ export class BurnSequencer {
   burnIgnited = false;
   /** How long the current burn may wait for its attitude (six-DOF), s. */
   alignmentAllowanceS = BURN_PREORIENT_TIME;
-  /** How long before the scheduled burn the stack turns to its attitude, s, and the fastest it goes there and along its path until then, rad/s (`planTurn`). */
+  /** How long before the scheduled burn the stack turns to its attitude, s, the fastest it goes there, and the fastest off its path's own swing until then, rad/s (`planTurn`). */
   preorientS = BURN_PREORIENT_TIME;
   private turnRate = Infinity;
   private pathRate = Infinity;
@@ -124,14 +129,14 @@ export class BurnSequencer {
 
   /**
    * `el` with its apsides replaced by the lowest and highest altitude of the
-   * next revolution in the flight's field from the present state, the
-   * engine's tail-off counted (`physicalApsides`); `el` itself when no
-   * revolution can be flown.
+   * next revolution in the flight's field from the present state (or `from`,
+   * the one the vehicle knows), the engine's tail-off counted
+   * (`physicalApsides`); `el` itself when no revolution can be flown.
    */
-  extremesOf(el: OrbitalElements): OrbitalElements {
+  extremesOf(el: OrbitalElements, from: { r: Vec3; v: Vec3; dir: Vec3 } = this.sim.state): OrbitalElements {
     const s = this.sim.state;
     const tail = this.sim.vehicle.tailoffDeltaV(s.t, atmosphere(Math.max(0, this.sim.earth.height(s.t, s.r))).p, s.mass);
-    const apsides = physicalApsides(this.sim.earth, { r: s.r, v: tail > 0 ? addScaled(s.v, s.dir, tail) : s.v }, s.t, { forecast: true });
+    const apsides = physicalApsides(this.sim.earth, { r: from.r, v: tail > 0 ? addScaled(from.v, from.dir, tail) : from.v }, s.t, { forecast: true });
     return apsides ? { ...el, ...apsides } : el;
   }
 
@@ -1039,14 +1044,16 @@ export class BurnSequencer {
     let angle = angleFrom(BURN_PREORIENT_TIME);
     const behind = angleBetween(s.dir, s.v);
     if (easy >= asked(Math.max(angle, behind))) return;
-    // Along the path: as fast as the path turns, and half as much again, or what it takes to catch up with it in a third of the time.
-    const swing = (o: { r: Vec3; v: Vec3 }): number => MU_EARTH * norm(cross(o.r, o.v)) / (norm(o.r) ** 3 * dot(o.v, o.v));
-    const path = Math.max(swing(s), swing(at)), follow = path + Math.max(path / 2, 3 * behind / Math.max(1, left));
+    // Along the path: as fast as the path turns, and by up to half of that slower or faster, or what it takes to meet it in a third of the time
+    // left. Counted from standing still, the limit sent a stage that a short burn had left ahead of its path (Falcon Heavy to 500 km, 8 degrees)
+    // back to meet it and round again, on 12 of its last 14 kg of gas: it fell behind and met its last burn 80 degrees off.
+    const path = Math.max(norm(pathSwing(s)), norm(pathSwing(at))), follow = Math.max(path / 2, CATCH_UP * behind / Math.max(1, left));
     // The path itself brings the nose to a burn along it, and the stage has only its slow swing to stop. Turning there ahead and waiting costs a turn of
     // 15 degrees on a low orbit, or, begun half an orbit ahead at the rate the gas allows, one of 180 degrees that never ends (Falcon Heavy to 500 km).
     if (angleFrom(0) < ALONG_PATH) {
       this.preorientS = ALONG_PATH_LEAD_S;
-      this.turnRate = this.pathRate = follow;
+      this.turnRate = path + follow;
+      this.pathRate = follow;
       return;
     }
     // The earlier the start the further the velocity still has to swing: the start is moved back until the turn fits, or to now.
@@ -1067,7 +1074,14 @@ export class BurnSequencer {
   coastRate(): number {
     const s = this.sim.state;
     if (s.status !== 'coast' || !(s.nextBurnTime > s.t)) return Infinity;
-    return s.nextBurnTime - s.t < this.preorientS ? this.turnRate : this.pathRate;
+    const left = s.nextBurnTime - s.t;
+    return left < this.preorientS ? this.turnRate : this.pathRate < Infinity ? Math.max(this.pathRate, CATCH_UP * angleBetween(s.dir, s.v) / left) : Infinity;
+  }
+
+  /** The rate `coastRate` is counted from, rad/s: the swing of the path a stage short of gas follows, zero in its turn to a burn. */
+  coastSwing(): Vec3 {
+    const s = this.sim.state;
+    return this.coastRate() < Infinity && s.nextBurnTime - s.t >= this.preorientS ? pathSwing(s) : v3();
   }
 
   /**

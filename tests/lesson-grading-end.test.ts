@@ -90,7 +90,7 @@ function ellipse(pe: number, ap: number) {
   return { a, e: (ap - pe) / (2 * a), period: 2 * Math.PI * Math.sqrt(a ** 3 / 398600.4418) / 60 };
 }
 // The planned ellipse is 29 km off, just outside A1's ±25 km (22 km off, inside, until S20-LV's vehicle data): the lesson asks for the
-// heights the event log gives. The misread one is 52.5 km off.
+// heights the event log gives. The misread one is 54 km off.
 const planned = ellipse(250, 35786);
 const misread = ellipse(300, 35786);
 
