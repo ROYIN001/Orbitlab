@@ -35,7 +35,7 @@ import type { MissionConfig, OrbitSpec, GuidanceParams, FailureConfig, FailureMo
 import { ALL_VEHICLES, HISTORICAL_VEHICLES, RATING_ORBITS, VEHICLES, payloadVehicle, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
 import { SATELLITES, missionSatellite, satelliteById } from '../data/satellites';
 import { fairingFitText } from './fairing-fit';
-import { SITES, siteById, type SiteExtra } from '../data/sites';
+import { SITES, lowestInclinationDeg, siteById, type SiteExtra } from '../data/sites';
 import { ORBIT_PRESETS, orbitById } from '../data/orbits';
 import { DEFAULT_FAILURE, guidanceForVehicle, withKickAngle, withOverrides } from '../physics/defaults';
 import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physics/vehicle';
@@ -1250,7 +1250,7 @@ export class SetupPanel {
           this.changed();
         });
       } else if (typeof s.orbit.inclination === 'number') {
-        const inc = Math.round(Math.min(Math.max(s.orbit.inclination, here.minInclination), maxInclinationFor(here) * RAD) * 10) / 10;
+        const inc = Math.round(Math.min(Math.max(s.orbit.inclination, lowestInclinationDeg(here)), maxInclinationFor(here) * RAD) * 10) / 10;
         fix(t('setup.fix.inclination', { inc: inc.toFixed(1) }), () => {
           this.clearOrbitDrafts();
           this.customise();
@@ -1281,7 +1281,7 @@ export class SetupPanel {
       if (id === s.siteId) continue;
       const site = siteById(id);
       const inc = resolveTarget(s.orbit, site, s.launchTime).inclination * RAD;
-      if (inclinationCorridor(site, inc * DEG) === 'ok' && inc >= site.minInclination - 0.05) return site;
+      if (inclinationCorridor(site, inc * DEG) === 'ok' && inc >= lowestInclinationDeg(site) - 0.05) return site;
     }
     return null;
   }
@@ -2386,7 +2386,7 @@ export class SetupPanel {
     if (coords) {
       const lat = `${Math.abs(site.latitude).toFixed(2)}° ${site.latitude < 0 ? 'S' : 'N'}`;
       const lon = `${Math.abs(site.longitude).toFixed(2)}° ${site.longitude < 0 ? 'W' : 'E'}`;
-      coords.textContent = t('setup.siteCoordinates', { lat, lon, inc: site.minInclination.toFixed(1) });
+      coords.textContent = t('setup.siteCoordinates', { lat, lon, inc: lowestInclinationDeg(site).toFixed(1) });
     }
   }
 

@@ -543,3 +543,24 @@ The search finds a flight sooner for it: H-IIA's 10 t to 250 km took 14 ascents 
 | Fourth (§14), 21 | 8.8, 4.1 % | 8.9, 4.0 % | 16.9, 11.6 % | 27.2, 8.3 % |
 
 The searched ascents stay where they were, and the 9 and 4 % the page states for H-IIA, H3 and PSLV-XL are 8.1 and 4.0 % on the same 22 flights. The same flights as before miss their orbits: Starlink 11-12, 11-15, 11-23 and 17-12. The vehicles' own guidance is nearer in speed on every set and farther in height on the last two, which are Falcon 9's: with a heavy payload it climbs straight to the height of the orbit, and near the cut-off it is up to twice as high as the flights, which go into a low orbit first. On the third set it loses 4 of the 23 orbits, where it lost 14; on the fourth it still reaches none. Launch flies the searched ascent, so this is what a flight shows only where the search is turned off or finds nothing.
+
+## 17. Vandenberg's launch headings (25 December 2026)
+
+Three of the four Starlink flights §14 misses go to 53° from Vandenberg, below the 61.6° at which the app's window ended. The owner asked for the window to be set from the checked sources ("ทำเลย", 25 December).
+
+The window is now 140–210°, where it was 147–201° with no source. What the figures rest on, and what they do not say, is in [PHYSICS](../../PHYSICS.md), "Range safety". 140° reaches 56.4° directly, so the site's own preset aims at 56.5°. 53° needs a heading of 135°, and is flown from the edge with a dogleg of up to 4.9°, within the 5° every site is allowed.
+
+Falcon 9 on searched ascents, its booster on a drone ship, point mass unless said:
+
+| Mission from Vandenberg | before | now |
+|---|---|---|
+| Starlink 11-12, 11-15, 11-23: 16.1 t to 285 × 293 km, 53.16° | 167 × 285 km, 60.0° | 284 × 287 km, 53.16° |
+| the same, six-DOF | not flown again (§14: 146 × 287 km) | 284 × 286 km, 53.16° |
+| 12 t to 550 km, 53° | 531 × 537 km, 56.5° | 550 × 558 km, 53.0° |
+| `leo` preset, 10 t to 500 km | on target at 61.6° | on target at 56.5° |
+| 15.5 t to 285 × 293 km, 70° | on target | the same flight |
+| 5 t to 500 km, 110° | on target, refused by the verdict | the same flight, allowed |
+
+Against the heights and speeds read from the webcasts of the three Starlink flights the ascent is 7.0 and 3.3 % off, where it was 6.8 and 3.1 % off on the wrong plane. A flight with a node to meet comes out 0.6° west of it with the 4.7° dogleg, and 0.2 to 0.3° without one.
+
+Not covered: 43° from this site, which needs a dogleg of 21°; the ISS plane, 51.6°; and headings north-west of 210°, which the range's manual allows up to 301°.

@@ -28,7 +28,7 @@ import type { VisualFrame, StageFrame } from './physics/frame';
 import type { CameraMode } from './render/cameras';
 import type { Feasibility } from './ui/panel';
 import { ALL_VEHICLES, missionVehicle, payloadVehicle, vehicleById } from './data/vehicles';
-import { SITES, siteById } from './data/sites';
+import { SITES, lowestInclinationDeg, siteById } from './data/sites';
 import { SATELLITES, missionSatellite, satelliteById } from './data/satellites';
 import { ORBIT_PRESETS } from './data/orbits';
 import { resolveTarget } from './physics/mission';
@@ -872,7 +872,7 @@ function toolListMissions(): WebMcpTool {
       })),
       sites: SITES.map((s) => ({
         id: s.id, name: s.name, country: s.country, latitudeDeg: s.latitude, longitudeDeg: s.longitude,
-        minInclinationDeg: s.minInclination, maxInclinationDeg: s.maxInclination,
+        minInclinationDeg: lowestInclinationDeg(s), maxInclinationDeg: s.maxInclination,
       })),
       satellites: SATELLITES.map((s) => ({
         id: s.id, name: s.name, massKg: s.mass, typicalOrbit: s.typicalOrbit, crewed: !!s.crewed,
