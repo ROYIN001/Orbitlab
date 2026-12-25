@@ -60,8 +60,8 @@
  *   altitude: `fairingSepAltitude`.
  * - Any op at all leaves the payload ratings and the `RATING_ORBITS` line the
  *   origin's, which no longer describe the remix: `originRatings`
- *   (src/design/ratings.ts computes ratings for it). The pitch-over is a
- *   gentler one than the origin's (`gentler`).
+ *   (src/design/ratings.ts computes ratings for it). The pitch-over is
+ *   the origin's fitted to the new stack (`gentler`).
  *
  * The stated height is the origin's, moved by exactly what the drawn stack
  * (`stackLayout` plus the fairing) gained or lost, so a catalogue vehicle's
@@ -79,6 +79,7 @@ import { MAX_BOOSTERS_PER_GROUP, MAX_BOOSTER_GROUPS, PART_ID_PATTERN, PART_LIMIT
 import { isCataloguePartId } from '../physics/rigid/vehicle-data';
 import { stackLayout } from '../physics/frame';
 import { G0 } from '../physics/constants';
+import { kickDurationFor } from '../physics/defaults';
 import { liftoffMass, liftoffThrust } from '../physics/vehicle';
 import { mixtureRatioFor, tankLength, type LiquidFamily } from './propellant';
 
@@ -136,7 +137,7 @@ export const FLEET_FAIRING_SEP_ALTITUDE = (() => {
   return alts.length % 2 ? alts[mid] : (alts[mid - 1] + alts[mid]) / 2;
 })();
 
-/** The widest kick, deg, and the fastest pitch rate, deg/s, a remixed vehicle takes over from its origin. */
+/** The widest kick, deg, and the fastest pitch rate, deg/s, a remixed vehicle takes over from its origin. Its six-DOF figures keep their own. */
 export const REMIX_KICK = 7, REMIX_TURN_RATE = 0.25;
 
 /** What a stack climbs with off the pad: its thrust over its weight, less one. */
@@ -147,21 +148,53 @@ const climbOf = (spec: VehicleSpec, payload: number): number => liftoffThrust(sp
  * fewer strap-ons, turns over too far on it and falls back into the thick air, so a remix pitches over by less and slower:
  * by the share it has of the origin's climb off the pad, as a stack does that has lost an engine, but not under a half.
  * A remix of a remix goes back to the catalogue vehicle both come from, so the same stack flies the same however it was made.
- * Figures given for the six-DOF alone keep their rate, the least their stack flies on, and take the smaller kick. Measured on
- * the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons added and taken off: no stack is lost that flew on the
- * gentle kicks of before the ascent plan.
+ * A design whose guidance is its own, not its origin's, keeps it, and its kick goes down and up again with that climb.
+ * Figures given for the six-DOF alone keep their rate, the least their stack flies on, and are not held to the two limits
+ * above; their kick takes the same share. Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons
+ * added and taken off: no stack is lost that flew on the gentle kicks of before the ascent plan.
  */
 function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
-  const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : origin, climb = climbOf(from, from.payloadLEO);
-  const share = climb > 0 ? Math.min(1, Math.max(0.5, climbOf(spec, from.payloadLEO) / climb)) : 1;
-  const own = from.guidanceDefaults, rigid = from.guidanceDefaultsSixDof;
-  if (rigid) spec.guidanceDefaultsSixDof = { ...structuredClone(rigid), ...(rigid.kickAngle !== undefined && { kickAngle: Math.round(rigid.kickAngle * share * 100) / 100 }) };
-  else delete spec.guidanceDefaultsSixDof;
-  if (!own) return;
-  const { kickAngle, kickDuration, maxTurnRate, ...rest } = own, turn = (kickAngle ?? 0) * share, wide = turn > REMIX_KICK;
-  spec.guidanceDefaults = { ...structuredClone(rest),
-    ...(kickAngle !== undefined && { kickAngle: wide ? REMIX_KICK : Math.round(turn * 100) / 100 }), ...(kickDuration !== undefined && !wide && { kickDuration }),
-    ...(maxTurnRate !== undefined && { maxTurnRate: Math.min(maxTurnRate, REMIX_TURN_RATE) }) };
+  const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : undefined;
+  const taken = from && (sameGuidance(origin, from) || sameGuidance(origin, scaledFrom(from, origin)));
+  const guidance = taken ? scaledFrom(from, spec) : gentleGuidance(origin, climbShare(spec, origin, 2));
+  delete spec.guidanceDefaults;
+  delete spec.guidanceDefaultsSixDof;
+  Object.assign(spec, guidance);
+}
+
+type Guidance = Pick<VehicleSpec, 'guidanceDefaults' | 'guidanceDefaultsSixDof'>;
+
+const flat = (g: object = {}): string => JSON.stringify(Object.entries(g).filter(([, v]) => v !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)));
+const sameGuidance = (a: Guidance, b: Guidance): boolean =>
+  flat(a.guidanceDefaults) === flat(b.guidanceDefaults) && flat(a.guidanceDefaultsSixDof) === flat(b.guidanceDefaultsSixDof);
+
+/** The share `spec` has of the climb `origin` leaves the pad with, both under the origin's rated payload: a half at least, `most` at most. */
+function climbShare(spec: VehicleSpec, origin: VehicleSpec, most: number): number {
+  const climb = climbOf(origin, origin.payloadLEO);
+  return climb > 0 ? Math.min(most, Math.max(0.5, climbOf(spec, origin.payloadLEO) / climb)) : 1;
+}
+
+/** `g` with its kicks times `share`, inside the limits of a remix. */
+function gentleGuidance(g: Guidance, share: number): Guidance {
+  const cut = (kick: number): number => (share === 1 ? kick : Math.round(kick * share * 100) / 100);
+  const own = g.guidanceDefaults, rigid = g.guidanceDefaultsSixDof, out: Guidance = {};
+  if (rigid) out.guidanceDefaultsSixDof = { ...structuredClone(rigid), ...(rigid.kickAngle !== undefined && { kickAngle: cut(rigid.kickAngle) }) };
+  if (own) {
+    const { kickAngle, kickDuration, maxTurnRate, ...rest } = own, wide = (kickAngle ?? 0) * share > REMIX_KICK;
+    out.guidanceDefaults = { ...structuredClone(rest),
+      ...(kickAngle !== undefined && { kickAngle: wide ? REMIX_KICK : cut(kickAngle) }), ...(kickDuration !== undefined && !wide && { kickDuration }),
+      ...(maxTurnRate !== undefined && { maxTurnRate: Math.min(maxTurnRate, REMIX_TURN_RATE) }) };
+    // a six-DOF kick keeps the duration it took from the figures beside it
+    if (wide && rigid?.kickAngle !== undefined && kickAngle !== undefined && kickDuration !== undefined) {
+      out.guidanceDefaultsSixDof = { kickDuration: kickDurationFor({ kickAngle, kickDuration }, rigid.kickAngle), ...out.guidanceDefaultsSixDof };
+    }
+  }
+  return out;
+}
+
+/** What `spec` flies of the guidance of `from`, the catalogue vehicle behind it: by the share it has of its climb. */
+function scaledFrom(from: VehicleSpec, spec: VehicleSpec): Guidance {
+  return gentleGuidance(from, climbShare(spec, from, 1));
 }
 
 /**

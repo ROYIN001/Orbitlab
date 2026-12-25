@@ -261,6 +261,30 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     expect(long.guidanceDefaultsSixDof!.kickAngle! / vostok.guidanceDefaultsSixDof!.kickAngle!).toBeCloseTo(long.guidanceDefaults!.kickAngle! / vostok.guidanceDefaults!.kickAngle!, 2);
   });
 
+  it('leaves a design the guidance that is its own: its kick goes with the climb, and comes back when a change is undone', () => {
+    const f9 = vehicleById('falcon9'), stretch = (v: VehicleSpec, factor: number) => remix(v, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-t', 'T').spec;
+    const guidanceDefaults = { kickAngle: 1.2, kickDuration: 10, maxTurnRate: 0.2, pitchMax: 45, parkingAltitude: 300e3 }, guidanceDefaultsSixDof = { kickAngle: 0.9, pitchMax: 44 };
+    const design: VehicleSpec = { ...structuredClone(f9), id: 'custom-u', derivedFrom: 'falcon9', guidanceDefaults, guidanceDefaultsSixDof };
+    const heavier = stretch(design, 1.1), share = heavier.guidanceDefaults!.kickAngle! / 1.2;
+    expect(share).toBeGreaterThan(0.6);
+    expect(share).toBeLessThan(0.9);
+    expect(heavier.guidanceDefaults).toEqual({ ...guidanceDefaults, kickAngle: heavier.guidanceDefaults!.kickAngle });
+    expect(heavier.guidanceDefaultsSixDof).toEqual({ ...guidanceDefaultsSixDof, kickAngle: Math.round(90 * share) / 100 });
+    // one with no origin on record
+    let v: VehicleSpec = { ...structuredClone(f9), id: 'custom-v', guidanceDefaults: { ...f9.guidanceDefaults, kickAngle: 4 } };
+    for (const factor of [1.25, 0.8, 1.25, 0.8]) v = stretch(v, factor);
+    expect(v.stages[0].propellantMass).toBeCloseTo(f9.stages[0].propellantMass, 0);
+    expect(v.guidanceDefaults!.kickAngle).toBeCloseTo(4, 1);
+  });
+
+  it('keeps the duration a six-DOF kick took from a point-mass one that is held to the limit', () => {
+    const f9 = vehicleById('falcon9');
+    const design: VehicleSpec = { ...structuredClone(f9), id: 'custom-u', guidanceDefaults: { kickAngle: 20, kickDuration: 40 }, guidanceDefaultsSixDof: { kickAngle: 5 } };
+    const { spec } = remix(design, [{ op: 'fairing', part: 'falcon9' }], 'custom-t', 'T');
+    expect(spec.guidanceDefaults).toEqual({ kickAngle: 7 });
+    expect(spec.guidanceDefaultsSixDof).toEqual({ kickAngle: 5, kickDuration: 40 });
+  });
+
   it('keeps the catalogue origin through a remix of a remix, and the escape tower only where the origin has it', () => {
     const soyuz = vehicleById('soyuz21a');
     const once = remix(soyuz, [{ op: 'stretch', target: { stage: 1 }, factor: 1.05 }], 'soyuz-a', 'A').spec;
