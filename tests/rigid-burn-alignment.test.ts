@@ -223,6 +223,12 @@ describe('physical burn-pointing timeout', () => {
     expect(raise(-6, 0.1), 'less than half of its length ahead: it waited a revolution').toBeCloseTo(186, 0);
   });
 
+  it('does not wait for the node with a trim that leaves the orbit round', () => {
+    const raise = (targetApoapsis: number, dvEstimate: number) => onEllipse(541e3, 542e3, 63, 90, -90, { id: 'raise', kind: 'raiseApoapsis', atU: 'node', targetApoapsis, dvEstimate, done: false }, targetApoapsis).degrees;
+    expect(raise(550e3, 5)).toBeLessThan(1);
+    expect(raise(600e3, 16)).toBeCloseTo(90, 0);
+  });
+
   it('turns the plane at the node beside the apoapsis of a nearly round orbit', () => {
     const shape = (perigee: number, apoapsisU: number, inclination = 23) => {
       const { burn, degrees } = onEllipse(perigee, 35720e3, inclination, apoapsisU, 0, { id: 'shape', kind: 'shapeAtApoapsis', atU: 'asap', targetPeriapsis: 35720e3, targetInclination: 0, dvEstimate: 1200, done: false }, 35720e3);

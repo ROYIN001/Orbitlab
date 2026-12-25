@@ -15,9 +15,9 @@ import { LAUNCH_TIME } from './fleet-harness';
  * so the transfer has to start at a node. Until 2026-12-25 the burn on a round orbit was lit at once: Angara-A5's and Proton-M's
  * where the ascent had ended, Atlas V's trim before its second plane change. These flights finished 20 to 31 degrees off the plane. The scheduling itself is in tests/rigid-burn-alignment.test.ts.
  */
-function flyToGeo(vehicleId: string, siteId: string, payloadMassOverride: number, over: Partial<MissionConfig> = {}) {
+function fly(orbit: string, vehicleId: string, siteId: string, payloadMassOverride: number, over: Partial<MissionConfig> = {}) {
   const sim = new Simulation({
-    vehicleId, siteId, satelliteId: 'cubesats', orbit: orbitById('geo'), launchTime: LAUNCH_TIME, payloadMassOverride,
+    vehicleId, siteId, satelliteId: 'cubesats', orbit: orbitById(orbit), launchTime: LAUNCH_TIME, payloadMassOverride,
     guidance: guidanceForVehicle(vehicleById(vehicleId), undefined, 'pointMass', payloadMassOverride), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, dynamics: { model: 'pointMass', wind: 'calm', seed: 0 }, ...over,
   }, { headless: true, equations: false });
@@ -29,6 +29,8 @@ function flyToGeo(vehicleId: string, siteId: string, payloadMassOverride: number
   return { reached: sim.events.some((e) => e.key === 'evt.targetOrbit'), el: sim.state.elements, t: sim.state.t,
     burns: sim.events.filter((e) => e.key === 'evt.burnStart').length, dv: sim.vehicle.deltaVRemaining() };
 }
+
+const flyToGeo = (vehicleId: string, siteId: string, payloadMassOverride: number, over: Partial<MissionConfig> = {}) => fly('geo', vehicleId, siteId, payloadMassOverride, over);
 
 describe('a transfer that changes the plane, from a round parking orbit', () => {
   it('brings Angara-A5\'s first flight to geostationary orbit, as it is flown in Watch', () => {
@@ -53,6 +55,20 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
     expect(burns).toBe(4);
     expect(t).toBeLessThan(24 * 3600);
     expect(dv).toBeGreaterThan(100);
+  });
+
+  // 541 km round, 9 km short of the shell: a trim that waited for the node from there came to it with an osculating apoapsis of 566 km, cut off at once, and the mission ended 10 degrees off its plane
+  it('does not wait with a trim that leaves the orbit round: Soyuz-2.1b from Plesetsk to the 53 degree shell', () => {
+    const { reached, el, dv } = fly('starlink', 'soyuz21b', 'plesetsk', 2450);
+    expect(reached).toBe(true);
+    expect(el.i * 180 / Math.PI).toBeCloseTo(53, 0);
+    expect(dv).toBeGreaterThan(1000);
+  });
+
+  it('goes on to the plane change after a trim that found nothing to do: Angara-A5 to the plane of the ISS', () => {
+    const { reached, el } = fly('iss', 'angaraa5', 'plesetsk', 5145, { orbit: { ...orbitById('iss'), raanMode: 'free' } });
+    expect(reached).toBe(true);
+    expect(el.i * 180 / Math.PI).toBeCloseTo(51.6, 0);
   });
 });
 

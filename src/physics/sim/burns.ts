@@ -419,7 +419,10 @@ export class BurnSequencer {
       // 0.2 of the 7 degrees asked for. Up to e = 0.02 the raise costs at most 3 % more at the node than at the perigee.
       // On a round one the node is as well defined as ever, only the apsides are not. The wait for it was dropped with them until 2026-12-25: Angara-A5
       // left its round parking orbit wherever its third stage had put it, and its first flight's transfer to geostationary orbit ended at 31 degrees.
-      atNode = burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E;
+      // A trim that leaves the orbit round does not wait: its plane change goes to a node whatever it does to the apsides, and by the time it got there
+      // the osculating apoapsis has moved by more than the trim (Soyuz-2.1b at 541 km, 9 km short of its shell: 566 km at the node, and the burn cut off at once).
+      const staysRound = !apsidesDefined && (burn.targetApoapsis ?? 0) - el.periapsisAlt <= 1e-3 * 2 * el.a;
+      atNode = burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E && !staysRound;
       if (apsidesDefined && !atNode && (el.e > 0.01 || burn.lowering)) {
         tGo = timeToPeriapsis(el);
         // Insertion happens at the periapsis, so `timeToPeriapsis` is almost a
@@ -847,11 +850,15 @@ export class BurnSequencer {
     // A burn that ignited and reported complete inside two seconds moved
     // nothing — that is the exact B6 signature — and one of those is enough.
     // A burn that ran for a meaningful time and still did not help keeps the
-    // two-cycle allowance it had.
+    // two-cycle allowance it had, and so does a no-op while the plane is still
+    // to be turned: the plane change behind a trim was dropped with it, and
+    // such a mission could only miss (Angara-A5 with 5.1 t to the orbit of the
+    // ISS from Plesetsk, 1 degree off its plane with 2 280 m/s left).
     const residual = Math.abs(el.apoapsisAlt - this.sim.plan.target.apogee)
       + Math.abs(el.periapsisAlt - this.sim.plan.target.perigee)
       + Math.abs(el.i - this.sim.plan.target.inclination) * 1e6;
-    if (residual > this.lastResidual - 1e3) this.stalledReplans += noOpBurn ? 2 : 1;
+    const planeLeft = Math.abs(el.i - this.sim.plan.target.inclination) > INCLINATION_TOLERANCE;
+    if (residual > this.lastResidual - 1e3) this.stalledReplans += noOpBurn && !planeLeft ? 2 : 1;
     else this.stalledReplans = 0;
     this.lastResidual = Math.min(this.lastResidual, residual);
     if (this.replans >= MAX_REPLANS || this.stalledReplans >= 2) {

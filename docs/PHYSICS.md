@@ -1611,8 +1611,9 @@ launch, and the lighter the payload, the further the third stage flies on. So th
 0.01 °/s of the fastest turn that drops the URM-2 inside its zone, end-on or tumbling, with the 1,112 kg of propellant left in it that the published launch keeps (the app burns them, and
 its own URM-2 flies further); 0.33 °/s with the 1,830 kg that launch has beside the Briz-M, which is also what flies
 where no payload is given. Above 2,750 kg the zone would let it turn faster, and 0.41 °/s is held: with 5.2 t on the way to a high transfer orbit none
-of 100 flights with dispersed engines, masses, air and wind is lost on it, at 0.42 one falls back into the air and at 0.43 two break up there. It leaves the nose 34° to come down at
-0.33 °/s and 20 to 24° above 2.5 t, at 1 °/s from T+105 to 118 s. Of 40 such flights to 200 km none is lost at 10 % of the rated payload, and none at 20 %; at 25 %, close to the most it takes to orbit, three fall back and sixteen still coast after 9,000 s. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
+of 100 point-mass flights with dispersed engines, masses and air density is lost on it, at 0.42 one falls back into the air and at 0.43 two break up there (of 300 flights one is lost at 0.41 and three at 0.42). It leaves the nose 34° to come down at
+0.33 °/s and 20 to 24° above 2.5 t, at 1 °/s from T+105 to 118 s, and up to 50° with nothing on top. Of 40 such flights to 200 km none is lost at 10 % of the rated payload, and none at 20 %; at 25 %, close to the most it takes to orbit, three fall back,
+seven end their insertion on a circle of 80 to 98 km, and sixteen still coast after 9,000 s. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
 by the same zones: the rigid stack turns over later than the point mass.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
@@ -1903,9 +1904,9 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   eccentricity vector is numerical noise and the line of apsides is arbitrary, which is how a
   4 m/s "periapsis trim" came to be flown at the apoapsis and ratchet the periapsis down one
   kilometre per revolution. A burn that shapes the orbit *and* changes the plane is flown at a
-  node instead.
+  node instead; on a nearly round orbit (e up to 0.02) at the node beside its apoapsis, while the plane has further to turn than the orbit is out of round (VALIDATION.md, F18).
 - **Apogee raising** at perigee (or at the node when a plane change follows: from a round parking orbit, where the
-  wait was missing until 2026-12-25, VALIDATION.md F18, and up to an eccentricity of 0.02) thrusting prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
+  wait was missing until 2026-12-25, VALIDATION.md F18, and up to an eccentricity of 0.02, but not for a trim that leaves the orbit round; the node half a revolution on when the one ahead is too near to centre the burn on it) thrusting prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
   in which case it is always flown at the periapsis and the stack starts turning around up to
   four minutes ahead of ignition (the attitude slew rate is a few degrees per second, so a
   short trim would otherwise spend its whole burn pointing the wrong way). Long low-thrust
