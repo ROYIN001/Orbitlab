@@ -502,15 +502,15 @@ The slow rate is counted from the turning of the path, not from standing still. 
 
 | Six-DOF, with the designed ascent | before | now | asked for |
 |---|---|---|---|
-| MTG-S1 | 169 × 65,131 km, 28.7° | 335 × 65,116 km, 21.2° | 334 × 65,206 km, 21.2° |
-| O3b mPower 11-13 | 171 × 6,650 km, 28.6° | 301 × 6,653 km, 16.9° | 300 × 6,662 km, 16.9° |
-| EchoStar 25 | 208 × 21,979 km, 28.6° | 265 × 21,979 km, 26.9° | 264 × 22,015 km, 26.9° |
-| Sirius SXM-11 | 181 × 19,599 km, 28.6° | 200 × 19,599 km, 27.0° | 200 × 19,628 km, 27.0° |
-| Dror-1 | 175 × 201 km, 28.6° | 203 × 61,886 km, 24.2° | 202 × 61,959 km, 24.2° |
+| MTG-S1 | 169 × 65,131 km, 28.7° | 335 × 65,126 km, 21.2° | 334 × 65,206 km, 21.2° |
+| O3b mPower 11-13 | 171 × 6,650 km, 28.6° | 301 × 6,651 km, 16.9° | 300 × 6,662 km, 16.9° |
+| EchoStar 25 | 208 × 21,979 km, 28.6° | 265 × 21,972 km, 26.9° | 264 × 22,015 km, 26.9° |
+| Sirius SXM-11 | 181 × 19,599 km, 28.6° | 200 × 19,600 km, 27.0° | 200 × 19,628 km, 27.0° |
+| Dror-1 | 175 × 201 km, 28.6° | 203 × 61,861 km, 24.2° | 202 × 61,959 km, 24.2° |
 
-All five missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,098 km at 21.2° and 301 × 6,651 km at 16.9°), and the five others of the third set's seven flights to high orbits fly as before. The two GPS flights reached theirs in six-DOF before too. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
+All five missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,099 km at 21.2° and 301 × 6,651 km at 16.9°), and the five others of the third set's seven flights to high orbits fly as before. The two GPS flights reached theirs in six-DOF before too. The column "now" is flown on the ascent plan of §16; every one of the seven ends with 2 to 8 kg more attitude gas than on the ascents before it. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
 
-The 122 cases of the fleet matrix end exactly as before in the point mass, on the vehicles' own guidance. In six-DOF 51 of them were flown on both trees with the first form, one payload for each vehicle and orbit: 43 ended exactly as before, the other 8 are flights of Falcon 9, Falcon Heavy, Ariane 64, Electron and Starship. Flown again with the change above, those 8 and four more of the same vehicles end within 0.1 km of the orbit they had before, and none with less attitude gas left (Falcon 9 to 500 km: 14.6 kg, 7.0 before). All 40 dispersed Falcon 9 flights on PEG are on target. These are the third set's flights, which are open: they show the faults mended, and prove nothing new about the ascents. The gas the stage starts with (30 kg) is an estimate.
+The comparisons of this paragraph were flown before the ascent plan of §16, with nothing else changed. The 122 cases of the fleet matrix end exactly as before in the point mass, on the vehicles' own guidance. In six-DOF 51 of them were flown on both trees with the first form, one payload for each vehicle and orbit: 43 ended exactly as before, the other 8 are flights of Falcon 9, Falcon Heavy, Ariane 64, Electron and Starship. Flown again with the change above, those 8 and four more of the same vehicles end within 0.1 km of the orbit they had before, and none with less attitude gas left (Falcon 9 to 500 km: 14.6 kg, 7.0 before). All 40 dispersed Falcon 9 flights on PEG are on target. These are the third set's flights, which are open: they show the faults mended, and prove nothing new about the ascents. The gas the stage starts with (30 kg) is an estimate.
 
 ## 16. The ascent plan under a designed flight (24 December 2026)
 
