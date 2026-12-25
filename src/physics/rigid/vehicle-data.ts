@@ -126,6 +126,7 @@ export const PROPELLANT_LOADS: Readonly<Record<string, PropellantLoad>> = {
   p1: { family: 'hypergolic', mixtureRatio: 2.67, oxidizerForward: true },
   p2: { family: 'hypergolic', mixtureRatio: 2.6, oxidizerForward: true },
   p3: { family: 'hypergolic', mixtureRatio: 2.6, oxidizerForward: true },
+  // 2.6 is kept as an estimate for Angara: the 2023 impact statement has 2.75 for the RD-191 and 2.50 by the URM-2's tanks (docs/VALIDATION.md, F17)
   urm1core: { family: 'kerolox', mixtureRatio: 2.6, oxidizerForward: true },
   urm1: { family: 'kerolox', mixtureRatio: 2.6, oxidizerForward: true },
   urm2: { family: 'kerolox', mixtureRatio: 2.6, oxidizerForward: true },

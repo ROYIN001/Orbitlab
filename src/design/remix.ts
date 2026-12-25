@@ -141,7 +141,8 @@ export const REMIX_KICK = 7, REMIX_TURN_RATE = 0.25;
  * The origin's pitch-over is chosen for its own thrust and mass (docs/PHYSICS.md §5.2). A stack made heavier, or left with
  * fewer strap-ons, turns over too far on it and falls back into the thick air, so a remix pitches over by less and slower.
  * Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons added and taken off: no stack is lost
- * that flew on the gentle kicks of before the ascent plan.
+ * that flew on the gentle kicks of before the ascent plan. Angara-A5's published masses have lost some of its own since
+ * (docs/PHYSICS.md section 5.2).
  */
 function gentler(spec: VehicleSpec): void {
   const own = spec.guidanceDefaults;

@@ -1337,7 +1337,7 @@ rule and its six-DOF kick (F14).
 
 **What agrees.**
 
-- **Angara-A5:** every time is within 5 %, the fairing included since F14's rule (3 % before the published masses, F17).
+- **Angara-A5:** every time is within 5 % but the fairing, 5.4 % early (all within 3 % before the published masses, F17).
 - **Atlas V 551, Proton-M and H-IIA 202:** the staging times are within 7 % (Atlas V and Proton)
   and 3 % (H-IIA, as flown).
 - **PSLV-XL:** the second-stage separation agrees in time, altitude and inertial speed.
@@ -1491,43 +1491,68 @@ flew round figures without a source. The environmental impact statement of a lau
 tables 1.1 to 1.7, [PDF pages 24 to 31](https://mirniy.ru/engine/download.php?id=15257)) prints the launcher's mass tables,
 and they close to the kilogram. Applied on 2026-12-24 at the owner's word:
 
-| each, kg | propellant before | now | of it, working + before liftoff | left at cut-off before | now | of it, structure + the rest |
+| each, kg | propellant before | now | of it, working + the rest that is burnt | left at cut-off before | now | of it, structure + the rest |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| strap-on URM-1 (four) | 128 800 | 128 777 | 127 861.5 + 916 | 9 000 | 11 184 | 9 800 + 1 383.5 |
-| core URM-1 | 128 800 | 128 564 | 127 455 + 1 109 | 9 000 | 12 143 | 10 640 + 1 503 |
+| strap-on URM-1 (four) | 128 800 | 128 777 | 127 861.5 + 916 before liftoff | 9 000 | 11 184 | 9 800 + 1 383.5 |
+| core URM-1 | 128 800 | 128 564 | 127 455 + 1 109 before liftoff | 9 000 | 12 143 | 10 640 + 1 503 |
 | URM-2 | 35 800 | 34 819 | 33 707 + 1 112 beyond the guarantee reserve | 4 000 | 5 202 | 4 390 + 812 |
 
-"The rest" is the guarantee reserve, the residuals and the gas in the tanks. A stage in this model burns from its ignition
-to its last usable kilogram, so what it spends before liftoff counts as propellant and what it cannot use counts as dry
-mass. The URM-2's 1 112 kg is propellant that launch had no use for, beyond its guarantee reserve; a launch that needs it
-can burn it. The same tables give the RD-191 pair (196 and 212.6 tf, 310.7 and 337.4 s), the RD-0124A (30 tf, 359 s), the
-2 000 kg fairing, and 5.2 t to a transfer orbit with a Briz-M (the app had 5.4 t). The core goes to 30 % 49.5 s after its
-ignition, T+47 s on the first flight (*Novosti Kosmonavtiki*; the plan of the second had T+44 to 51 s), where the app had
-twenty seconds after it.
+"The rest" of what is left is the guarantee reserve, the residuals, the engine's fill and the gas in the tanks. A stage in this
+model burns from its ignition to its last usable kilogram, so what it spends before liftoff counts as propellant and what it
+cannot use counts as dry mass. The statement keeps the URM-2's 1 112 kg in its mass at cut-off, as a load beyond the guarantee
+reserve, and gives no reason. Counting it as propellant, to burn when a launch needs it, is this project's reading.
+
+The same tables give the RD-191 pair (196 and 212.6 tf, 310.7 and 337.4 s), the RD-0124A (30 tf, 359 s), and 5.2 t to a transfer
+orbit with a Briz-M (the app had 5.4 t). The core goes to 30 % 49.5 s after its ignition, T+47 s on the first flight
+(*Novosti Kosmonavtiki*; the plan of the second had T+44 to 51 s), where the app had twenty seconds after it.
 
 *What it was checked with.* No figure was chosen to meet these.
 
 | check | published | before | now |
 | --- | ---: | ---: | ---: |
 | the three stages alone to 200 km at 63.1° from Plesetsk, payload | 24.5 t | 27.5 t, 335 kg of propellant left | 24.4 t to 189 × 200 km; 24.5 t reaches 153 × 200 km |
-| flight 1, height and speed at strap-on separation | T+211.3 s | +2 %, −3 % | −5 %, +5 % |
-| the same at core separation | T+327.9 s | +4 %, +3 % | +2 %, +4 % |
-| the same at the URM-2's cut-off | T+738.4 s | −1 %, +6 % | −1 %, +5 % |
+| table 1.2's head of 24.0 t, flown to page 67's parking orbit (180.9 × 196.9 km at 63.4°; that the two belong to one launch is our reading): left in the URM-2 beyond its reserves | 1 112 kg | 3 750 kg | 516 kg |
+| flight 1 at T+211.3 s, its strap-ons' cut-off: height and speed | 90.4 km, 3 049 m/s | +2 %, −3 % | −5 %, +5 % |
+| the same at T+327.9 s, its core's cut-off | 161.7 km, 4 807 m/s | +4 %, +3 % | +2 %, +4 % |
+| the same at T+738.4 s, its URM-2's separation | 215.9 km, 7 144 m/s | −1 %, +6 % | −1 %, +5 % |
 
-The heights and speeds of flight 1 (six-DOF) are [RussianSpaceWeb's](http://www.russianspaceweb.com/angara5-flight1.html),
-read from the broadcast's animation, not telemetry.
+The 24.4 t burns the 1 112 kg; with them left aboard the model takes 23.2 t. The heights and speeds of flight 1 (six-DOF, read
+at the flight's own clock times) are [RussianSpaceWeb's](http://www.russianspaceweb.com/angara5_flight1.html), taken from the
+broadcast's animation, not telemetry. The model's stages leave earlier than the flight's, and set event against event it is lower
+at the first: at its own strap-on cut-off (T+202.4 s) 79.0 km and 3 079 m/s (−13 %, +1 %), at its core's (T+310.6 s) 153.1 km and
+4 941 m/s (−5 %, +3 %), at the URM-2's separation (T+731.3 s) −1 % and +5 %.
 
 *What got worse, and why it stays.* The strap-ons now separate 10 s before flight 1's (T+203.4 s for 213.7) and the core
 19 s before it (T+311.6 s for 330.9, which the round figures met within a second). The RD-191 also has a "main mode" of 185 and
 201.6 tf in the same tables, 5 % under its rating, and at its flow the strap-ons' working load lasts the published 214 s to
 the second. When an engine changes from the rating to the main mode is not published. Held from liftoff, the main mode takes
-23.3 t to the 200 km circle where the rating takes the published 24.5 t within 0.1 t, and no pitch-over tried with it takes
-6.1 t under a Briz-M to the 500 km preset. So the model keeps the rating, and stages early.
+23.3 t to the 200 km circle, on a slower turn of its own (3.5° at 0.30 °/s; at the app's 0.45 the stack breaks up at T+134 s),
+where the rating takes the published 24.5 t within 0.1 t; and no pitch-over tried with it takes 6.1 t under a Briz-M to the
+500 km preset. So the model keeps the rating, and stages early.
+
+*What does not close, or was not taken.*
+
+- The model burns 6.3 t before liftoff where the statement has 4.8, and does not carry the 0.6 t that is vented in flight or run
+  through the URM-2 before it lights: it leaves the pad 2.2 t lighter (760.3 t for 762.4). The 1.5 t burnt too early costs about
+  0.1 t of payload and the 0.6 t not carried gains about as much, so the 24.4 t hardly moves.
+- The URM-2's published 421 s of burn does not follow from its load at 30 tf and 359 s: that is 403 s for the working load and
+  416 s for what the model burns.
+- Table 1.1 prints 212.6 tf as the RD-191's thrust on the ground; table 1.6 has it in vacuum, with 196 on the ground, and that
+  pair closes by mass flow, so it is the one flown. The text's launch mass, 773 t (p. 22), is not the tables' either: 762.4 t at
+  liftoff, 767.2 t filled.
+- The fairing is 2 000 kg in the mass table and 2 280 kg, 17.7 m long, in the statement's section 1.2.3 (the 14S746). The app
+  keeps 2 000 kg and 15 m, shared with Proton-M; the 280 kg are worth about 0.1 t of payload to 200 km.
+- The Briz-M keeps the app's 19 800 kg of propellant, the figure of ILS's Proton guide too. The statement has the same mass
+  filled (22.16 t) but at most 18.8 t in the tanks, which with 5.2 t aboard is about 400 m/s less (3 710 m/s for 4 110).
+- The statement's mixture ratios (2.75 for the RD-191; 2.50 by the URM-2's tanks) and the RD-0124A's ±4.5° stay at the six-DOF
+  model's estimates, 2.6 and 4°; so do the drawn lengths (the statement has 28.2 m along the strap-ons and 8.1 m for the URM-2).
 
 *What it moves.* A Briz-M sits on the three stages in every flight of the app, and they now carry less: at most 7.3 t to
-the 500 km preset (9.5 t and more before, on the same guidance), 4.3 t to the sun-synchronous one (6.9 t). So the fleet's
-row of 6.1 t to the sun-synchronous orbit is lost (`angaraa5/sso/25`, tests/fleet-harness.ts). The transfer orbit flies as
-before to 90 % of its rating, and to 7.0 t. The pitch-over was chosen again for these masses ([PHYSICS.md](PHYSICS.md) §5.2).
+the 500 km preset (10.0 t before, on the same ascent plan with the pitch-over it had then), 4.3 t to the sun-synchronous one
+(7.0 t). So the fleet's
+row of 6.1 t to the sun-synchronous orbit is lost (`angaraa5/sso/25`, tests/fleet-harness.ts); the six-DOF had already lost it
+on the ascent plan, before these masses. The transfer orbit flies as before to 90 % of its rating, and to 7.3 t. The pitch-over
+was chosen again for these masses ([PHYSICS.md](PHYSICS.md) §5.2).
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -3577,8 +3602,8 @@ state `[t, r, v]` once a second from T−10 s, the recorded telemetry and the ev
 - every vehicle's `leo` row at 50 % (21);
 - five kick-stage and restart rows: `protonm/gto/50`, `soyuz21b/gto/50`, `ariane64/gto/50`,
   `vegac/sso/50`, `pslvxl/sso/50`;
-- `angaraa5/leo/25`, because `angaraa5/leo/50` is a known break-up at T+179 s, before its upper
-  stages light.
+- `angaraa5/leo/25`, because `angaraa5/leo/50` was a break-up at T+179 s when they were
+  recorded, before its upper stages lit.
 
 All 27 match the hashes recorded at eedd035 (Falcon Heavy's, since F11, main's). **Met.** The
 fleet matrix (`tests/fleet-defaults.test.ts`) passes. The test notices small changes: 1 g added to

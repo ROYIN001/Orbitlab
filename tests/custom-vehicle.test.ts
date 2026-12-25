@@ -174,6 +174,14 @@ describe('custom vehicles (S02): validation', () => {
     expect(problems((s) => { s.fairing = null; })).toEqual([]);
   });
 
+  it('checks the time a core throttles down beside its strap-ons', () => {
+    const after = (seconds: unknown) => problems((s) => { s.stages[0].throttleWithBoostersAfter = seconds; });
+    expect(after(49.5)).toEqual([]);
+    expect(after(-1)).toEqual(['stages[0].throttleWithBoostersAfter must be at least 0 (got -1)']);
+    expect(after(601)).toEqual(['stages[0].throttleWithBoostersAfter must be at most 600 (got 601)']);
+    expect(after('49.5')).toEqual(['stages[0].throttleWithBoostersAfter must be a finite number (got string)']);
+  });
+
   it('checks a fairing jettison rule against the stages', () => {
     const rule = (stage: unknown, delay: unknown) => problems((s) => { s.fairing.sepAfterIgnition = { stage, delay }; });
     expect(rule('s2', 10)).toEqual([]);

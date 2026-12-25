@@ -1607,8 +1607,8 @@ With a first-stage engine out it is lost every time, as before: each module has 
 `src/design/remix.ts`). The origin's own is chosen for its thrust and its mass, and 28° on an Electron with a third more
 propellant ends in the ground. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
 stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. Angara-A5's published masses have moved
-its own since: at 25 % of its payload the stack with its modules stretched by 0.8, 0.9 and 1.1, or its URM-2 by 1.2, no longer
-reaches 500 km, and by 1.2 and 1.3 it does, which it did not before. At 10 % all fly but the one without strap-ons and
+its own since: at 25 % of its payload the stack with its core stretched by 0.8, 0.9 and 1.1, or its URM-2 by 1.2, no longer
+reaches 500 km, and with its core stretched by 1.2 and 1.3 it does, which it did not before. At 10 % all fly but the one without strap-ons and
 the one with longer ones.
 
 **A booster that comes back bounds the kick too.** A wide kick lets the first stage go lower and further downrange than it
@@ -2149,9 +2149,10 @@ flown on the published jettison time instead (§4), which is what the operator d
 the site's range-safety **corridor contains** 51.64°), `sso` and `gto` (where a GTO figure is
 published), at 25 %, 50 % and 90 % of the reference payload. For the 21 vehicles of the catalogue
 that is **222 combinations**, of which 42 are not flyable from the site at all (range safety,
-below), leaving **180**; of those **140 are acceptance cases, each of which must pass**, and 40
-are excluded by one of the three tables below (15, 25 and none). These totals were counted from
-the harness itself on 2026-12-24 (`allCases()` and its exclusion tables); no test pins them. Before
+below), leaving **180**; of those **139 are acceptance cases, each of which must pass**, and 41
+are excluded by one of the three tables below (16, 25 and none). These totals were counted from
+the harness itself on 2026-12-24 (`allCases()` and its exclusion tables); no test pins them. With the published
+masses of Angara-A5 one row left the 140 of the ascent plan, 6.1 t to the sun-synchronous orbit. Before
 the ascent plan (§5.1) 122 passed on the vehicles' own guidance: nine more had run their tanks dry
 on the way, and nine needed the ascent the app designs (§5.3).
 Every excluded combination is re-flown by a separate test, so an entry cannot quietly
@@ -2237,7 +2238,7 @@ top of the search, 115 % of the rating); the others date from the previous wave:
 | Soyuz-2.1a | — (no restart) | — | — | — |
 | Soyuz-2.1b / Fregat | 5.2 t / 8.2 t | 5.1 t / 8.2 t | — | 1.1 t / 1.9 t |
 | Proton-M / Briz-M | 5.8 t / 23 t | 5.8 t / 23 t | — | 1.7 t / 6.9 t |
-| Angara-A5 / Briz-M (2026-12-24) | 7.3 t / 24.5 t | — | 4.3 t / 24.5 t | 7.0 t / 5.2 t |
+| Angara-A5 / Briz-M (2026-12-24) | 7.3 t / 24.5 t | — | 4.3 t / 24.5 t | 7.3 t / 5.2 t |
 | Falcon 9 | 17.9 t / 22.8 t | 17.1 t / 22.8 t | — | 6.3 t / 8.3 t |
 | Falcon Heavy | 45.1 t / 63.8 t | 43.1 t / 63.8 t | — | 19.3 t / 26.7 t |
 | Atlas V 551 | 16.9 t / 18.9 t | 15.5 t / 18.9 t | — | ≥ 6.2 t / 8.9 t |
@@ -2320,7 +2321,7 @@ every margin in this section has to be re-measured with it.*
 | table | rule | entries |
 | --- | --- | --- |
 | range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 42 |
-| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 15 |
+| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 16 |
 | `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 25 |
 | `KNOWN_GUIDANCE_FAILURES` | **defects**: Δv available, a stage able to spend it, orbit still lost or missed | 0 |
 
@@ -3791,7 +3792,7 @@ five seconds long throughout. Falcon 9 Block 5 stands in for the 2015 Full Thrus
 the drone-ship reserve sized for the mission its default pitch programme cuts off the first stage
 16 s early on Demo-2's heavy crewed ascent; the model releases Dragon 15 s after cut-off, where
 the real stage coasted three minutes first. Angara-A5 burns the published loads of its stages at the RD-191's rated
-thrust, and the published burn times are those of its "main mode", 5 % lower: so its core goes 19 s early and the fairing,
+thrust, where the strap-ons' published 214 s is that of its "main mode", 5 % lower: so its core goes 19 s early and the fairing,
 timed from there, 23 s (VALIDATION.md, F17; measured on 2026-12-24). H-IIA's model flies a short second
 burn and circularises at apogee, where the real one cut off at 680 s into the parking orbit
 directly. The two dockings are the G07 profiles', copied from other flights (§9.2): the

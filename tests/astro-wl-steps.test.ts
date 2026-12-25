@@ -2,7 +2,7 @@
  * The point-mass step schedule (plan S20-WL, Task 1; Task 3 (k), answers 27 (ก) and 28 (ก)), written to the interface
  * before the code exists:
  *
- * `astro-wl: the step schedule's events`: seven flights in point mass, each flown with `sim.step(sim.suggestedDt())`
+ * `astro-wl: the step schedule's events`: eight flights in point mass, each flown with `sim.step(sim.suggestedDt())`
  * from the clock's start to T+1,500 s or the flight's end, whichever comes first, as pre-check C flew them (past the
  * first step that leaves `ascent` and the final cut-off's tail-off; so that E3 sees Proton's third stage separate), and
  * Apollo 11's AS-506 ascent to T+700 s; every state logged before the first step and after each, and every instant
@@ -93,6 +93,8 @@ const ROWS: { name: string; cfg: () => MissionConfig; liquidFirst: boolean; unti
   { name: 'the step-halving case\'s Falcon 9 to the ISS', cfg: f9iss, liquidFirst: true, until: 1500 },
   { name: 'ariane64/gto/50', cfg: () => fleetRow('ariane64/gto/50'), liquidFirst: false, until: 1500 },
   { name: 'vegac/sso/50', cfg: () => fleetRow('vegac/sso/50'), liquidFirst: false, until: 1500 },
+  // the only row whose core throttles at a time of its own (`throttleWithBoostersAfter`)
+  { name: 'angaraa5/gto/50', cfg: () => fleetRow('angaraa5/gto/50'), liquidFirst: true, until: 1500 },
   { name: 'soyuz21b/leo/50', cfg: () => fleetRow('soyuz21b/leo/50'), liquidFirst: true, until: 1500 },
   { name: 'falconheavy/leo/50', cfg: () => fleetRow('falconheavy/leo/50'), liquidFirst: true, until: 1500 },
   { name: 'protonm/gto/50', cfg: () => fleetRow('protonm/gto/50'), liquidFirst: true, until: 1500 },

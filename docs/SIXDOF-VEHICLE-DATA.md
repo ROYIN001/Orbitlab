@@ -300,8 +300,8 @@ full). A figure marked E is not published and was chosen from engines of the sam
 | Proton-M stage 2 (RD-0210/0211) | 2.6, ox forward | tangential 3.25° | differential | — |
 | Proton-M stage 3 (RD-0213 + RD-0214) | 2.6, ox forward | RD-0213 fixed; RD-0214 vernier (5 % of thrust) 45° | verniers | — |
 | Briz-M (S5.98M) | UDMH/N2O4 1.9 | gimbal 3° E | thrusters | 13.3 N (17D58E) |
-| Angara A5 URM-1 core and strap-ons (RD-191) | kerolox 2.6, ox forward | 8° | strap-on differential; the core's turbine-exhaust roll nozzles (0.4 % of thrust, 30° E) | — |
-| Angara URM-2 (RD-0124A) | kerolox 2.6 | 4° E | thruster pair E | — |
+| Angara A5 URM-1 core and strap-ons (RD-191) | kerolox 2.6 (the 2023 impact statement has 2.75), ox forward | 8° | strap-on differential; the core's turbine-exhaust roll nozzles (0.4 % of thrust, 30° E) | — |
+| Angara URM-2 (RD-0124A) | kerolox 2.6 (the statement has 2.50 by the tanks) | 4° E (the statement has ±4.5°) | thruster pair E | — |
 | Atlas V CCB (RD-180, two chambers) | kerolox 2.72, ox forward | 8° | differential | — |
 | GEM-63 | solid | fixed | — | — |
 | Centaur III (RL10C-1) | hydrolox 5.88, hydrogen forward | 4° E | thrusters | 27 N hydrazine |

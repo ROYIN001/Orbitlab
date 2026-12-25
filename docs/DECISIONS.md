@@ -1358,7 +1358,7 @@ In the thread that checked a spreadsheet of Angara-A5 figures against its source
 
 | Question | Owner's answer | Application |
 |---|---|---|
-| Whether the official tables go into Orbitlab, raised by that report | "ถ้ามีเลขจากเอกสารทางการอยู่แล้วก้ใช้อันนั้นใน Orbitlab เลยครับ" (23:01:00Z) | Angara-A5 with the Briz-M flies the statement's masses, propellant, engine figures and transfer-orbit rating, the published time of its core's throttle-down, and a pitch-over chosen for them ([VALIDATION.md](VALIDATION.md) §4, F17). Read as the first of two steps; the version without the upper stage (LV-4) is a change of its own. The answer does not name the flights that move, the recorded values, a heavy or fleet run, or a merge: those are put to the owner with the table of flights before and after. |
+| Whether the official tables go into Orbitlab, raised by that report | "ถ้ามีเลขจากเอกสารทางการอยู่แล้วก้ใช้อันนั้นใน Orbitlab เลยครับ" (23:01:00Z) | The three stages of Angara-A5 fly the statement's masses, propellant and engine figures and the rocket its transfer-orbit rating; the Briz-M, shared with Proton-M, stays as it was. With them go the published time of its core's throttle-down, and a pitch-over chosen for them ([VALIDATION.md](VALIDATION.md) §4, F17). Read as the first of two steps; the version without the upper stage (LV-4) is a change of its own. The answer does not name the flights that move, the recorded values, a heavy or fleet run, or a merge: those are put to the owner with the table of flights before and after. |
 
 ## Follow-through at GK1 (S08 §08.6)
 
