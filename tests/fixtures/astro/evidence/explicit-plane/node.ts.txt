@@ -1,0 +1,29 @@
+import '@tree/src/physics/flight-data';
+import { readFileSync, appendFileSync } from 'node:fs';
+import { allCases, caseKey, LAUNCH_TIME, achievedElements, SITE_GEOMETRY, BEYOND_CAPABILITY } from '@tree/tests/fleet-harness';
+import { orbitById } from '@tree/src/data/orbits';
+import { siteById } from '@tree/src/data/sites';
+import { VEHICLES } from '@tree/src/data/vehicles';
+import { launchWindows } from '@tree/src/physics/mission';
+import { guidanceForVehicle, DEFAULT_GUIDANCE, DEFAULT_FAILURE } from '@tree/src/physics/defaults';
+import { defaultDynamics } from '@tree/src/physics/rigid/config';
+import { Simulation } from '@tree/src/physics/simulation';
+const [, , given, out, part, of, set] = process.argv, DEG = Math.PI / 180, D = ['ariane64', 'vegac', 'h2a202', 'h3', 'pslvxl', 'electron', 'falcon9'];
+const prior: any = Object.fromEntries(readFileSync(given, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((x) => [x.key, x]));
+const jobs: any[] = [];
+for (const c of allCases() as any[]) { if (!/^(leo|gto)$/.test(c.orbit)) continue; const k = caseKey(c); if (SITE_GEOMETRY[k] || BEYOND_CAPABILITY[k]) continue;
+  if (set === 'angara' && c.vehicle !== 'angaraa5') continue;
+  if (D.includes(c.vehicle) && set !== 'held') { if (prior[k]?.settings) jobs.push([k + ' designed', c, prior[k].settings, 1]); }
+  if (set === 'held') { jobs.length = jobs.filter((j) => typeof j[2] === 'string').length; if (c.percent === 25) for (const f of [1.4, 2.4, 3]) for (const law of ['peg', 'igm']) jobs.push([k + ' x' + f + ' ' + law, c, law, f]); continue; }
+  for (const law of ['peg', 'igm']) { jobs.push([k + ' ' + law, c, law, 1]); if (c.vehicle === 'angaraa5' && c.percent === 25) jobs.push([k + ' half ' + law, c, law, 0.5]); } }
+jobs.forEach(([key, c, d, f], i) => { if (i % +of !== +part) return;
+  const spec = VEHICLES.find((v: any) => v.id === c.vehicle)!, orbit: any = { ...orbitById(c.orbit), raanMode: 'fixed', raan: 100 }, des = typeof d === 'object' ? d : undefined; let r: any;
+  try { const w = launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1, undefined, des?.guidance.design?.nodeShiftDeg)[0];
+    const sim: any = new Simulation({ vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: w.time, guidance: { ...guidanceForVehicle(spec, DEFAULT_GUIDANCE), ...des?.guidance }, guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass * f,
+      dynamics: { ...defaultDynamics(c.vehicle), model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: des?.explicitGuidance ?? { law: d } } } as any, { headless: true });
+    let n = 0, swing = 0, last = -1, ly = 0; const max = c.orbit === 'gto' ? 108000 : 36000;
+    while (!sim.done && sim.state.t < max && n++ < 400000) { sim.step(sim.suggestedDt()); const g = sim.explicitGuidance, q = g?.record; if (g?.engaged && q?.yawDeg !== undefined && q.tGo > 20 && sim.state.status === 'ascent') { if (last < 0) { last = sim.state.t; ly = q.yawDeg; } else if (sim.state.t - last >= 1) { swing = Math.max(swing, Math.abs(q.yawDeg - ly) / (sim.state.t - last)); last = sim.state.t; ly = q.yawDeg; } } }
+    const el = achievedElements(sim); let e = (el.raan - sim.plan.target.raan) / DEG; e -= 360 * Math.round(e / 360);
+    r = { on: sim.events.some((e: any) => e.key === 'evt.targetOrbit'), status: sim.state.status, node: +e.toFixed(2), dInc: +((el.i - sim.plan.target.inclination) / DEG).toFixed(4), dv: +sim.vehicle.deltaVRemaining().toFixed(1), swing: +swing.toFixed(3) };
+  } catch (e) { r = { error: String(e) }; }
+  appendFileSync(out, JSON.stringify({ key, ...r }) + '\n'); });
