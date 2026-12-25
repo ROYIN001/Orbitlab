@@ -7,7 +7,8 @@
  * azimuth window reaches it — the northbound solution or its southbound mirror,
  * whichever the window holds — or when one of the two lies within
  * `DOGLEG_LIMIT_DEG` of the window, flown as a dogleg from its edge; and the
- * inclination is not below the site's declared minimum. Every edge carries the
+ * inclination is not below the site's declared minimum, or the lower one it
+ * declares for a dogleg. Every edge carries the
  * same `CORRIDOR_SLACK`, applied to the inclination. `inclinationCorridor`
  * implements it, `azimuthAllowedFor` is its boolean form, `planMission` /
  * `launchWindows` fly the heading `launchDirection` chooses, and the panel
@@ -259,14 +260,51 @@ describe('range safety · the reported cases', () => {
 });
 
 /**
+ * The 140° edge of Vandenberg's window reaches 56.4°. The 53° Starlink planes flown from there lie 5° of heading
+ * beyond it and are flown as a dogleg; the ISS plane and the 43° one lie further and stay out.
+ */
+describe('range safety · below the direct reach (Vandenberg)', () => {
+  const site = siteById('vandenberg');
+  it('flies the 53° planes on the window edge, with a dogleg, and nothing below them', () => {
+    for (const inc of [53, 53.16, 55]) {
+      expect(inclinationCorridor(site, inc * DEG), `${inc}°`).toBe('ok');
+      const d = launchDirection(site, inc * DEG);
+      expect(d.azimuthRotating * RAD, `${inc}°`).toBeCloseTo(140, 9);
+      expect(d.doglegDeg, `${inc}°`).toBeCloseTo(outsideDeg(site, rotatingLaunchAzimuth(padPlaneLatitude(site), inc * DEG, V300, true)!), 9);
+      expect(d.doglegDeg, `${inc}°`).toBeLessThanOrEqual(DOGLEG_LIMIT_DEG);
+    }
+    for (const inc of [43, 51.64, 52.8]) expect(inclinationCorridor(site, inc * DEG), `${inc}°`).toBe('belowMinimum');
+  });
+  it('sends the minimum-inclination preset where no dogleg is needed', () => {
+    const p = plan('falcon9', 'vandenberg', orbitById('leo'));
+    expect(p.target.inclination * RAD).toBeCloseTo(56.5, 9);
+    expect(p.doglegDeg).toBe(0);
+  });
+  it('plans the Starlink preset into its own plane and says so', () => {
+    const p = plan('falcon9', 'vandenberg', orbitById('starlink'));
+    expect(p.ascentInclination).toBe(p.target.inclination);
+    expect(p.inclinationReachable).toBe(true);
+    expect(verdict('falcon9', 'vandenberg', orbitById('starlink')).text).toContain('dogleg');
+  });
+  it('is the only site that declares one, and declares no more than a dogleg turns', () => {
+    const declared = SITES.filter((s) => s.minInclinationDogleg !== undefined);
+    expect(declared.map((s) => s.id)).toEqual(['vandenberg']);
+    for (const s of declared) {
+      expect(s.minInclinationDogleg!).toBeLessThan(s.minInclination);
+      expect(launchDirection(s, s.minInclinationDogleg! * DEG).allowed, s.id).toBe(true);
+    }
+  });
+});
+
+/**
  * How far outside the window a reachable plan's heading may be, deg.
  *
  * The window's reach is stated for the 300 km reference orbit the site data
  * were measured at; the plan computes its heading for its own insertion orbit,
  * and the two differ by hundredths of a degree. That only shows where the
- * target sits ON an edge — Vandenberg's `leo` preset aims at its declared
- * 61.6°, which is the 147° edge itself: 147.01° at 300 km, 146.99° at the
- * 200 km the plan inserts at — and it is far inside `CORRIDOR_SLACK`.
+ * target sits ON an edge — Vandenberg's `leo` preset aimed at 61.6°, the edge
+ * itself of the 147° its window then began at: 147.01° at 300 km, 146.99° at
+ * the 200 km the plan inserts at — and it is far inside `CORRIDOR_SLACK`.
  */
 const HEADING_TOLERANCE_DEG = 0.05;
 

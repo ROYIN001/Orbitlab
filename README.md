@@ -182,7 +182,7 @@ never offers a plane no azimuth in its own window could fly.
 | Vostochny Cosmodrome | RU | 51.7°–100.9° |
 | Cape Canaveral SLC-40 | US | 28.5°–57.6° |
 | Kennedy LC-39A | US | 28.6°–57.7° |
-| Vandenberg SFB | US | 61.6°–104.9° |
+| Vandenberg SFB | US | 56.5°–112.4° (53° with a dogleg) |
 | Wallops Flight Facility | US | 38.0°–72.3° |
 | Starbase (Boca Chica) | US | 26.0°–31.8° |
 | Guiana Space Centre (Kourou) | FR | 5.2°–96.5° |

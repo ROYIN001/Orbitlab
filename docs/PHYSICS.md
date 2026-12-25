@@ -2353,7 +2353,8 @@ the margin, not the event that ends the flight.
 launch heading inside its azimuth window reaches it — the northbound solution or its southbound
 mirror (180° − A), whichever the window holds — or when one of the two lies within 5° of the
 window's edge, which the ascent then flies as a dogleg (§7); and the inclination is not below
-the site's declared minimum. Every edge carries the same 0.25° `CORRIDOR_SLACK`. The window's
+the site's declared minimum. Vandenberg alone declares a second, lower one for flights with a
+dogleg (below). Every edge carries the same 0.25° `CORRIDOR_SLACK`. The window's
 direct reach is computed from the window in closed form (`corridorReach`), `azimuthAllowedFor`
 is the boolean form of the same verdict, and `planMission` / `launchWindows` fly the heading
 `launchDirection` chooses from it. Until this wave `azimuthAllowedFor` tested only the
@@ -2362,8 +2363,19 @@ plane from Wallops, Wenchang, Tanegashima, Jiuquan and Sriharikota (known bug F0
 corridor accepted them — and the planner flew that northbound heading, outside the window, in
 48 fleet rows. They now leave south-east, as those ranges really do.
 
+**Vandenberg's window** is 140–210°, the headings the U.S. Space Force says launch vehicles from
+the base have generally used (draft *Supplemental Environmental Assessment, Falcon 9 Cadence Increase at VSFB*, March 2023,
+appendix B, page 1). It is not one approval for every rocket: the safety manual of the Western
+Range allows 153–301° (AFSPCMAN 91-710, as the same assessment and the FAA's 2020 assessment for
+Firefly quote it), and below 153° the Space Force widened it to about 140° in 2021 for Falcon 9's
+Starlink Group 4. The app's earlier window, 147–201°, had no source. The 140° edge reaches 56.4°,
+so the `leo` preset aims at 56.5°. The 53° planes flown from there since 2021 need a heading of
+135°: they leave on the edge and dogleg 4.9° (`SiteExtra.minInclinationDogleg`). No document gives the
+heading such a flight really flew. A 43° plane needs
+119° and stays out, though Starlink Group 5-7 went to one from there on 22 June 2023.
+
 The `sso` preset needs a retrograde heading, roughly 341–349° or 191–199° depending on the
-site's latitude. Plesetsk (330–90°), Vostochny (340–95°), Vandenberg (147–201°), Jiuquan
+site's latitude. Plesetsk (330–90°), Vostochny (340–95°), Vandenberg (140–210°), Jiuquan
 (90–200°), Taiyuan (144–200°) and Mahia (90–200°) have a window that contains one of the two.
 Kourou and Tanegashima reach the plane with a dogleg of 1.2° and 1.9° off their corridor edge,
 as their ranges really do. From Baikonur, Cape Canaveral, Wenchang, Starbase and Xichang both
