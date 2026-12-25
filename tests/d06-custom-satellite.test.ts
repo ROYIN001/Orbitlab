@@ -62,8 +62,9 @@ describe('custom satellites (D06): identical flights', () => {
     const own = satelliteCopyOf('comsat', { propulsion: { ...base.propulsion!, thrust: 980 }, size: { width: 2, height: 4, depth: 3 } });
     const a = flySatellite(satelliteMission('comsat', 'pointMass', base), 21_000);
     const b = flySatellite(satelliteMission('comsat', 'pointMass', own), 21_000);
-    // the first apogee burn (ignition at 17 632 s in the catalogue's flight), on the satellite's own engine
-    const engine = (f: typeof a) => Math.max(...f.flight.telemetry.filter((s) => s.t > 17_700 && s.t < 18_000).map((s) => s.thrust));
+    // the first apogee burn, on the satellite's own engine: from 17 637 s in the catalogue's flight, and from 18 516 s on
+    // twice the thrust, which halves the burn about the same apogee
+    const engine = (f: typeof a) => Math.max(...f.flight.telemetry.filter((s) => s.t > 18_600 && s.t < 18_900).map((s) => s.thrust));
     expect(engine(a)).toBe(490);
     expect(engine(b)).toBe(980);
     expect(b.flight.frames[0].payloadHeight).toBe(4);

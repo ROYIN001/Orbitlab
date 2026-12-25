@@ -115,9 +115,9 @@ export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number; sou
   falcon9: { deg: 8, belowQ: 12e3, source: 'fitted to eight of the webcast overlays of 2025 and 2026 (flightreplay)' },
 };
 
-/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
-export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; source: string }>> = {
-  vegac: { altitudes: [276e3, 231e3], source: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)' },
+/** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
+export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number; source: string }>> = {
+  vegac: { altitudes: [276e3, 231e3], heaviest: [1800], source: 'Arianespace, launch kits of VV26 and VV27 (276 km at Zefiro 9 separation, 1.2 and 1.7 t) and VV28 (231 km, 1.9 t)' },
   falcon9: { altitudes: [165e3], lowTarget: { below: 300e3, altitude: 140e3 }, straightBelow: 260e3,
     source: 'webcast overlays of 2025 and 2026 (flightreplay): level at 154 to 170 km at the first cut-off for circles of 450 to 900 km (Kuiper, BlueBird, Globalstar, CHORUS, Transporter), at 138 to 143 km for Starlink’s of about 290 km; 183 km on OneWeb 21 and on Iridium NEXT 3, 5 and 7' },
 };

@@ -11,17 +11,17 @@
  *    ascent at an orbit (`ASCENT_MARGIN_REQUIRED`). So the planner's
  *    `ascentMargin` for the sized vehicle is that margin, to rounding: the
  *    vehicle is sized to exactly the line the planner draws. The loss
- *    allowance is the low end of what the fleet spends (see its doc comment);
- *    a small or low-thrust vehicle spends more, which only a flight shows
+ *    allowance is a little above what the fleet spends at the median (see its
+ *    doc comment); a small or low-thrust vehicle spends more, which only a flight shows
  *    (src/design/readiness.ts flies the probe), and `extraDvMps` adds Δv on
  *    top for such a vehicle. Measured: a 1 t launcher sized for Kourou at the
  *    bare design Δv runs out of propellant short of orbit, and needs about
- *    +500 m/s (tests/design-sizing.test.ts records it). Most of that is its
+ *    +200 m/s (tests/design-sizing.test.ts records it). Half of that is its
  *    fairing: the design Δv drops it at the first staging, as `idealDeltaV`
  *    and the planner do, but the flight carries it to its jettison altitude
  *    (115 km), well into a small launcher's second burn. The 800 kg shroud
- *    chosen for 1.8 m costs about 300 m/s: with no fairing the same request
- *    reaches orbit at +200 m/s, with a 300 kg one at +400.
+ *    chosen for 1.8 m costs about 100 m/s: with no fairing the same request
+ *    reaches orbit at +100 m/s.
  * 2. THE SPLIT of that Δv among the stages is the optimal one
  *    (`optimalStaging`, src/design/optimal-staging.ts), for the payload. It
  *    ignores the fairing, which only the first stage carries: the split is
@@ -95,7 +95,7 @@ export interface SizingRequest {
   launchTime?: Date;
   /**
    * Δv to add to the design Δv, m/s (default 0). The planner's loss allowance
-   * is the LOW end of what the fleet spends (1 684–2 633 m/s, median 1 970:
+   * is a little above what the fleet spends (1 337–2 198 m/s, median 1 590:
    * `ASCENT_LOSS_ALLOWANCE`); a vehicle expected to lose more — small,
    * low-thrust, flying an untuned programme — needs more, and only a flight
    * says how much (tests/design-sizing.test.ts records one such case).

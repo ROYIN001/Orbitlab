@@ -656,10 +656,10 @@ end at a gate; PROGRESS's register holds each package's state.
   within 25 %; Vega-C's LEO rating is 57 % high (5 188 against 3 300 kg), which is not explained. GTO ratings count the burns after the insertion
   as instantaneous, so a low-thrust kick stage is rated generously. The rating method was changed
   after its first GTO results, which were about twice the published ones; the bound was not. A
-  remix keeps its origin's guidance programme: Falcon 9 with its second stage stretched to 130 %
+  remix flies its origin's guidance programme with a smaller kick, slower: Falcon 9 with its second stage stretched to 130 %
   rates 21 776 kg to LEO against 24 862 kg unchanged. A rating takes 1–2 s ([VALIDATION.md](VALIDATION.md) §8).
-- Build's sizing (D05): the design Δv is the planner's, whose loss allowance is the low end of
-  what the fleet spends, and no sized launcher tried reaches orbit at it. The extra Δv each needed,
+- Build's sizing (D05): the design Δv is the planner's, whose loss allowance is a little above
+  what the fleet spends at the median, and no sized launcher tried reaches orbit at it. The extra Δv each needed,
   in steps of 100 m/s: the 1 t launcher the page starts on +200 m/s, half of it for the 800 kg fairing
   "the narrowest that fits" gives it, which the design Δv drops at the first staging and the flight
   carries to 115 km (+100 m/s with no fairing); on the ascents flown before 2026-12-24, a 10 t launcher from the Cape +300 m/s (+200 with no

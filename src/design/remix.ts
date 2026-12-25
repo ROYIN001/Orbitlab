@@ -60,8 +60,8 @@
  *   altitude: `fairingSepAltitude`.
  * - Any op at all leaves the payload ratings and the `RATING_ORBITS` line the
  *   origin's, which no longer describe the remix: `originRatings`
- *   (src/design/ratings.ts computes ratings for it). The pitch-over is the
- *   origin's too, held to `REMIX_KICK` and `REMIX_TURN_RATE`.
+ *   (src/design/ratings.ts computes ratings for it). The pitch-over is a
+ *   gentler one than the origin's (`gentler`).
  *
  * The stated height is the origin's, moved by exactly what the drawn stack
  * (`stackLayout` plus the fairing) gained or lost, so a catalogue vehicle's
@@ -78,6 +78,8 @@ import { VEHICLES, isCatalogueVehicle, vehicleById } from '../data/vehicles';
 import { MAX_BOOSTERS_PER_GROUP, MAX_BOOSTER_GROUPS, PART_ID_PATTERN, PART_LIMITS, RESERVED_PART_IDS } from '../config/vehicle-spec';
 import { isCataloguePartId } from '../physics/rigid/vehicle-data';
 import { stackLayout } from '../physics/frame';
+import { G0 } from '../physics/constants';
+import { liftoffMass, liftoffThrust } from '../physics/vehicle';
 import { mixtureRatioFor, tankLength, type LiquidFamily } from './propellant';
 
 /** A stage by index, or one of the first stage's strap-on groups. */
@@ -137,19 +139,29 @@ export const FLEET_FAIRING_SEP_ALTITUDE = (() => {
 /** The widest kick, deg, and the fastest pitch rate, deg/s, a remixed vehicle takes over from its origin. */
 export const REMIX_KICK = 7, REMIX_TURN_RATE = 0.25;
 
+/** What a stack climbs with off the pad: its thrust over its weight, less one. */
+const climbOf = (spec: VehicleSpec, payload: number): number => liftoffThrust(spec) / (liftoffMass(spec, payload) * G0) - 1;
+
 /**
  * The origin's pitch-over is chosen for its own thrust and mass (docs/PHYSICS.md §5.2). A stack made heavier, or left with
- * fewer strap-ons, turns over too far on it and falls back into the thick air, so a remix pitches over by less and slower.
- * Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons added and taken off: no stack is lost
- * that flew on the gentle kicks of before the ascent plan. Angara-A5's published masses have lost some of its own since
- * (docs/PHYSICS.md section 5.2).
+ * fewer strap-ons, turns over too far on it and falls back into the thick air, so a remix pitches over by less and slower:
+ * by the share it has of the origin's climb off the pad, as a stack does that has lost an engine, but not under a half.
+ * A remix of a remix goes back to the catalogue vehicle both come from, so the same stack flies the same however it was made.
+ * Figures given for the six-DOF alone keep their rate, the least their stack flies on, and take the smaller kick. Measured on
+ * the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons added and taken off: no stack is lost that flew on the
+ * gentle kicks of before the ascent plan. Angara-A5's published masses have lost some of its own since (docs/PHYSICS.md
+ * section 5.2).
  */
-function gentler(spec: VehicleSpec): void {
-  const own = spec.guidanceDefaults;
+function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
+  const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : origin, climb = climbOf(from, from.payloadLEO);
+  const share = climb > 0 ? Math.min(1, Math.max(0.5, climbOf(spec, from.payloadLEO) / climb)) : 1;
+  const own = from.guidanceDefaults, rigid = from.guidanceDefaultsSixDof;
+  if (rigid) spec.guidanceDefaultsSixDof = { ...structuredClone(rigid), ...(rigid.kickAngle !== undefined && { kickAngle: Math.round(rigid.kickAngle * share * 100) / 100 }) };
+  else delete spec.guidanceDefaultsSixDof;
   if (!own) return;
-  const { kickAngle, kickDuration, maxTurnRate, ...rest } = own, wide = kickAngle !== undefined && kickAngle > REMIX_KICK;
-  spec.guidanceDefaults = { ...rest,
-    ...(kickAngle !== undefined && { kickAngle: wide ? REMIX_KICK : kickAngle }), ...(kickDuration !== undefined && !wide && { kickDuration }),
+  const { kickAngle, kickDuration, maxTurnRate, ...rest } = own, turn = (kickAngle ?? 0) * share, wide = turn > REMIX_KICK;
+  spec.guidanceDefaults = { ...structuredClone(rest),
+    ...(kickAngle !== undefined && { kickAngle: wide ? REMIX_KICK : Math.round(turn * 100) / 100 }), ...(kickDuration !== undefined && !wide && { kickDuration }),
     ...(maxTurnRate !== undefined && { maxTurnRate: Math.min(maxTurnRate, REMIX_TURN_RATE) }) };
 }
 
@@ -340,7 +352,7 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
     const height = origin.height + (drawnHeight(spec) - drawnHeight(origin));
     if (!(height > 0 && height <= PART_LIMITS.height)) throw new RemixRefused('outOfLimits', ops.length - 1, `height ${height} (at most ${PART_LIMITS.height})`);
     spec.height = height;
-    gentler(spec);
+    gentler(spec, origin);
   }
   return { spec, estimates };
 }

@@ -223,7 +223,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
     // the vehicle's own duration is its own kick's
-    return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id), ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
+    return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id),
+      ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
   };
   const steered = (base: MissionConfig, dynamics: DynamicsConfig, c: DesignChoice): MissionConfig => ({
     ...base, guidance: guidanceFor(c), guidanceResolved: true,
@@ -241,6 +242,12 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const c: DesignCandidate = { ...tried, ...result };
     judge(c);
     candidates.push(c);
+    const kind = c.direct ? 'direct' : 'low';
+    // a gentler flight sets the measure anew for those before it too; one that missed its insertion sets none
+    if (base === nominal && near && (c.reason === 'ok' || c.reason === 'maxQ') && c.maxQ < gentlest[kind]) {
+      gentlest[kind] = c.maxQ;
+      for (const other of candidates) if (other.direct === c.direct) judge(other);
+    }
     onProgress?.(candidates.length);
     return { c, near };
   };
@@ -278,14 +285,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const at = (kick: number): DesignCandidate => {
       const kickAngle = Math.min(DESIGN_MAX_KICK, Math.round(kick * 100) / 100), known = seen.get(kickAngle);
       if (known) return known;
-      const { c, near } = fly({ kickAngle, direct, ...more });
+      const { c } = fly({ kickAngle, direct, ...more });
       seen.set(kickAngle, c);
-      const kind = direct ? 'direct' : 'low';
-      // a gentler flight sets the measure anew for those before it too; one that missed its insertion sets none
-      if (near && (c.reason === 'ok' || c.reason === 'maxQ') && c.maxQ < gentlest[kind]) {
-        gentlest[kind] = c.maxQ;
-        for (const other of candidates) if (other.direct === direct) judge(other);
-      }
       return c;
     };
     let missed = 0;
@@ -337,7 +338,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const lowest = target.perigee <= (LOW_INSERTION[id]?.straightBelow ?? probe.plan.insertionAltitude + 1e3);
   const once = twice && !lowest && id in ONE_BURN_FIRST && probe.payloadMass <= ONE_BURN_HEAVIEST && target.inclination / DEG >= ONE_BURN_INCLINATION;
   const ways = !straight ? [false] : twice && !once && !lowest ? [false, true] : [true, false];
-  const low = LOW_INSERTION[id], lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : low?.altitudes ?? [];
+  const low = LOW_INSERTION[id], lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : (low?.altitudes ?? []).filter((_, i) => probe.payloadMass <= (low?.heaviest?.[i] ?? Infinity));
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
   const bestOf = (direct: boolean): DesignCandidate | null => {

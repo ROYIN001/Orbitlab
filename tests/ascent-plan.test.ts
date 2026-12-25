@@ -15,12 +15,14 @@ import { burnProfile } from '../src/physics/explicit-guidance';
 import { ellipseVelocityAt } from '../src/physics/guidance';
 import { designedPitchOver } from '../src/physics/ascent-design';
 import { Simulation } from '../src/physics/simulation';
+import { angleBetween, norm, slerpLimited, sub, turnLimited, v3, type Vec3 } from '../src/physics/vec3';
 import { VehicleModel } from '../src/physics/vehicle';
 import type { DesignSettings } from '../src/config/designed-ascent';
 import type { VehicleSpec } from '../src/types';
 import { LAUNCH_TIME, allCases, caseKey, flyCase } from './fleet-harness';
 import { NoseWatch, type NoseSwing } from './nose-swing';
 
+const dist = (a: Vec3, b: Vec3): number => norm(sub(a, b));
 const target = (altitude: number): PlanTarget => ({ r: R_EARTH + altitude, at: () => ({ vz: 0, vh: Math.sqrt(MU_EARTH / (R_EARTH + altitude)) }) });
 /** No speed ends the burn: it runs to the last segment's end. */
 const BURN_OUT = (): number => 1e5;
@@ -268,7 +270,7 @@ describe('the turn of a stack that has lost an engine', () => {
     expect(apollo.climbShare(3e7, 0)).toBeLessThan(1);
   });
 
-  // Both ended in the sea with a pitch floor that fell at the whole stack's rate.
+  // The first two ended in the sea with a pitch floor that fell at the whole stack's rate.
   it.each([3, 10, 30])('brings Falcon 9 and half its rated payload to orbit with an engine out at T+%i s', (time) => {
     const c = allCases().find((x) => caseKey(x) === 'falcon9/leo/50')!;
     const sim = new Simulation({ vehicleId: F9, satelliteId: 'cubesats', siteId: c.site, orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById(F9)), guidanceResolved: true,
@@ -298,10 +300,50 @@ describe('the nose at a separation', () => {
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
   }, 60_000);
 
-  // The gravity turn of a designed ascent once ended at its own hand-over, 500 Pa: 13 to 16° on Vega-C, 8 to 15° on H-IIA.
-  it.each([['vegac', 13.4], ['h2a202', 21], ['ariane64', 17]] as const)('%s: nor on a designed ascent', (id, kick) => {
-    const own = guidanceForVehicle(vehicleById(id));
-    const seen = swings(`${id}/leo/50`, { guidance: { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kick, id), design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 } });
-    expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
+  // What the search finds for each. The gravity turn of a designed ascent once ended at its own hand-over, 500 Pa, and the nose
+  // fell and rose by 18° at the median, 51° at the most, before PEG had it. H-IIA and H3 leave on another heading than their plane's and turn it by up to
+  // 100° on the way (`turnLimited`). Vega-C's still rises by about 10°: it is held to the published height at its first
+  // stage's burn-out, 63 km, which is low for the ascent the app flies it on (docs/PHYSICS.md §5.3).
+  it.each([
+    ['h2a202/leo/50', 5, { parkingAltitude: 500e3 }, { direct: true, azimuthDeg: 93 }, 5],
+    ['h3/sso/50', 7.81, { parkingAltitude: 600e3 }, { direct: true, coreLeft: 0.051, azimuthDeg: 90.8 }, 5],
+    ['ariane64/leo/50', 12.78, {}, {}, 5],
+    ['vegac/leo/50', 23.53, { parkingAltitude: 276e3 }, {}, 12],
+  ] as const)('%s: nor on a designed ascent', (key, kick, own, design, most) => {
+    const id = key.split('/')[0];
+    const seen = swings(key, { guidance: { ...guidanceForVehicle(vehicleById(id)), ...designedPitchOver(DEFAULT_GUIDANCE, kick, id), ...own, design: { handoverQ: 500, ...design } },
+      explicitGuidance: { law: 'peg', cycleS: 4 } });
+    expect(largest(seen), JSON.stringify(seen)).toBeLessThan(most);
   }, 60_000);
+});
+
+describe('a turn between two headings far apart', () => {
+  const up = v3(0, 0, 1), to = (pitch: number, heading: number): Vec3 =>
+    v3(Math.cos(pitch * DEG) * Math.cos(heading * DEG), Math.cos(pitch * DEG) * Math.sin(heading * DEG), Math.sin(pitch * DEG));
+  const pitchOf = (d: Vec3): number => Math.asin(d.z) / DEG;
+
+  it('keeps the elevation between its two ends, where the shortest way climbs above both', () => {
+    const from = to(40, 0), end = to(30, 100);
+    expect(pitchOf(slerpLimited(from, end, 0.5 * angleBetween(from, end)))).toBeGreaterThan(45);
+    for (const share of [0.25, 0.5, 0.75]) {
+      const d = turnLimited(from, end, Infinity, up, share);
+      expect(pitchOf(d)).toBeCloseTo(40 - 10 * share, 9);
+      expect(Math.atan2(d.y, d.x) / DEG).toBeCloseTo(100 * share, 9);
+      expect(norm(d)).toBeCloseTo(1, 12);
+    }
+    expect(dist(turnLimited(from, end, Infinity, up), end)).toBeLessThan(1e-12);
+  });
+
+  it('never turns further than it may, and gets there', () => {
+    const end = to(-5, -130);
+    let d = to(70, 20), n = 0;
+    for (; n < 500 && dist(d, end) > 1e-9; n++) {
+      const next = turnLimited(d, end, DEG, up);
+      expect(angleBetween(d, next)).toBeLessThan(DEG * (1 + 1e-9));
+      d = next;
+    }
+    expect(n).toBeLessThan(180);
+    // straight up there is no heading: the shortest way
+    expect(dist(turnLimited(up, end, DEG, up), slerpLimited(up, end, DEG))).toBe(0);
+  });
 });

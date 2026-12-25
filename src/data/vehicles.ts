@@ -347,6 +347,9 @@ export const VEHICLES: VehicleSpec[] = [
     // leaves the nose about 15° to come down, where the 3.1° at 0.30 °/s it had left it 40°, climbing too steeply to take
     // 6.1 t to 500 km. A kick half a degree wider loses dispersed flights, and 0.1 °/s more breaks the stack up.
     guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.45, pitchMax: 25 },
+    // The rigid stack turns over later than the point mass: 3.5, 5.5 and 8° leave 2,838, 2,921 and 3,063 m/s on leo/25 and 2,495,
+    // 2,523 and 2,570 m/s on gto/50, where the point mass has 3,069 and 2,565, at up to 9° to the airflow above 500 Pa.
+    guidanceDefaultsSixDof: { kickAngle: 8 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },
   {

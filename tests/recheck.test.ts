@@ -118,6 +118,10 @@
  * 95.204; 19.638 to 20.494, 88.793 to 88.611). Every verdict stays; the
  * Soyuz flight, the design records and the tolerance table are as they were.
  *
+ * The ascent plan (2026-12-24, docs/PHYSICS.md §5.1) and Falcon 9's new pitch-over changed the same two flights, which were built again the same
+ * way (Δv left 1734.33 to 2193.62 m/s and the period 95.204 to 95.208 min; 20.494 to 11.367 m/s and 88.611 to 91.486 min). The second carries
+ * 24 t where it carried 20: 20 t reaches the orbit now, and the record has to be a fail. Every verdict stays; all else is as it was.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference

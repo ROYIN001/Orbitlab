@@ -1036,8 +1036,8 @@ describe('known profile deviations', () => {
     const t = evTime('evt.ignition', 3)(sim);
     // On the ascent plan AVUM+ first trims at T+335 s and then waits for the apogee (S20-LV: 5639.4 s and 8333.7 s, the Zefiro 9
     // having left the stack in a 498 × 198 km orbit by itself; 339.24 s and 3023 s before that)
-    expect(t).toBeCloseTo(334.94, 0);
-    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3011.8, 0);
+    expect(t).toBeCloseTo(335.44, 0);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3017.7, 0);
   }, 60000);
 
   /**
@@ -1168,7 +1168,7 @@ function flyCircular(vehicle: string, site: string, mass: number, hKm: number, i
  *
  * W-L: the complete 200 km row closes for Soyuz-2.1a. Two of its
  * three 250 km cases also close. No 300 km cell closes. Long March 2D
- * closes only at 200 km with a quarter of its rating as an
+ * closes only at 200 km, with half and with 90 % of its rating as an
  * inert payload (nowhere before the ascent plan), which is why all seven of its matrix rows are
  * ARCHITECTURE exclusions and why its dedicated mission flies a spacecraft with
  * its own propulsion.
@@ -1236,9 +1236,9 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 254.9, ap: 321.0 },
   { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 240.3, ap: 320.0 },
   // Long March 2D from Jiuquan at 25 / 50 / 90 % of its 1.3 t sun-synchronous
-  // rating. Re-measured 2026-12-24 on the ascent plan: the lightest payload closes at
-  // 200 km, the first cell of this vehicle that does, and the rest end within
-  // 65 km of the target where they ended up to 2 230 km above it. Re-measured when
+  // rating. Re-measured 2026-12-24 on the ascent plan: the two heavier payloads close at
+  // 200 km, the first cells of this vehicle that do, and the rest end within
+  // 99 km of the target where they ended up to 2 230 km above it. Re-measured when
   // the planner started flying the heading the site's window licenses: the
   // 'site' inclination (41.0°) used to leave Jiuquan on 87.7°, north of its
   // 90–200° window across Mongolia, and now leaves on the 92.3° southbound
@@ -1248,15 +1248,15 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // periapsis, again with no verdict changing: a single burn to depletion on a
   // lofted arc is where a second's difference in the second stage's cut-off
   // shows most.
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: true, pe: 192.7, ap: 208.9 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: false, pe: 193.6, ap: 218.0 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: false, pe: 194.6, ap: 219.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 197.6, ap: 266.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 198.1, ap: 269.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 199.3, ap: 264.1 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 196.8, ap: 320.3 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 197.3, ap: 320.4 },
-  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 198.5, ap: 314.8 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 200, closes: false, pe: 195.6, ap: 224.3 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 200, closes: true, pe: 194.1, ap: 206.8 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 200, closes: true, pe: 195.1, ap: 208.4 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 250, closes: false, pe: 202.0, ap: 265.4 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 250, closes: false, pe: 202.8, ap: 268.9 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 250, closes: false, pe: 203.9, ap: 267.7 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 325, hKm: 300, closes: false, pe: 201.4, ap: 313.5 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 650, hKm: 300, closes: false, pe: 202.1, ap: 316.9 },
+  { vehicle: 'longmarch2d', site: 'jiuquan', mass: 1170, hKm: 300, closes: false, pe: 203.2, ap: 315.5 },
 ];
 
 describe('single-shot direct insertion', () => {
@@ -1274,9 +1274,9 @@ describe('single-shot direct insertion', () => {
     // Check both the complete lower row and the partial middle row.
     const closing = DIRECT_INSERTION_GRID.filter((c) => c.closes);
     expect(closing.map((c) => [c.hKm, c.mass])).toEqual([
-      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510], [200, 325],
+      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510], [200, 650], [200, 1170],
     ]);
-    expect(closing.filter((c) => c.vehicle !== 'soyuz21a').map((c) => c.vehicle)).toEqual(['longmarch2d']);
+    expect(closing.filter((c) => c.vehicle !== 'soyuz21a').map((c) => c.vehicle)).toEqual(['longmarch2d', 'longmarch2d']);
     expect(DIRECT_INSERTION_CEILING).toBeGreaterThanOrEqual(200e3);
   }, 180000);
 

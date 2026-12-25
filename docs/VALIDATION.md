@@ -1549,10 +1549,9 @@ where the rating takes the published 24.5 t within 0.1 t; and no pitch-over trie
 
 *What it moves.* A Briz-M sits on the three stages in every flight of the app, and they now carry less: at most 7.3 t to
 the 500 km preset (10.0 t before, on the same ascent plan with the pitch-over it had then), 4.3 t to the sun-synchronous one
-(7.0 t). So the fleet's
-row of 6.1 t to the sun-synchronous orbit is lost (`angaraa5/sso/25`, tests/fleet-harness.ts); the six-DOF had already lost it
-on the ascent plan, before these masses. The transfer orbit flies as before to 90 % of its rating, and to 7.3 t. The pitch-over
-was chosen again for these masses ([PHYSICS.md](PHYSICS.md) §5.2).
+(7.0 t). So the fleet's row of 6.1 t to the sun-synchronous orbit is lost in both flight models (`angaraa5/sso/25`,
+tests/fleet-harness.ts). The transfer orbit flies as before to 90 % of its rating, and to 7.3 t. The pitch-over was chosen
+again for these masses, and the six-DOF keeps its own 8° ([PHYSICS.md](PHYSICS.md) §5.2).
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -4135,7 +4134,7 @@ split optimally, and the stages' masses, engine counts and lengths follow.
 
 **Finding: the design Δv is not enough.** The plan expected a sized launcher to pass the readiness
 review at its design Δv. It does not. Flown point mass, the 1 t launcher runs out of propellant
-short of orbit; with +200 m/s, about the fleet's median loss over the planner's allowance, it reaches
+short of orbit; with +200 m/s it reaches
 orbit (at T+424 s, 166 km up at its perigee). Half of the shortfall is the fairing:
 "the narrowest that fits" gives the 1.8 m stage Vostok's 800 kg shroud, which the design Δv drops
 at the first staging (as the planner counts it) but the flight carries to 115 km, well into the
@@ -5108,28 +5107,32 @@ planned on the burn of every stage left (`src/physics/ascent-plan.ts`; [PHYSICS.
 (§2j), the nose is swung no faster than 1°/s, a stack that has lost an engine turns by the share of climb it has left, and
 the vehicles have new kicks (§5.2).
 
-**How far the nose swings.** The swing at a separation is how far the nose falls and climbs back within 30 s of it,
+**How far the nose swings.** The swing at a separation is how far the nose falls to a lowest point within 30 s of it and climbs back, measured from its highest in the 45 s before that point and after it, the last 15 s before cut-off left out,
 measured on the axis the vehicle flies (`tests/nose-swing.ts`).
 
 | Flights | Swing, median | Swing, largest | Over 7° | On the target orbit |
 | --- | --- | --- | --- | --- |
 | The fleet matrix on the vehicles' own guidance, point mass: 180 | 20.2 → 0.2° | 39.9 → 4.8° | 162 → 0 | 122 → 140 |
-| The same in six-DOF: {{S6N}} of its rows | {{S6MED}} | {{S6MAX}} | {{S6OVER}} | {{S6OK}} |
-| The ascents the app searches for, point mass: {{DPN}} | {{DPMED}} | {{DPMAX}} | {{DPOVER}} | {{DPOK}} |
-| The same in six-DOF: {{D6N}} | {{D6MED}} | {{D6MAX}} | {{D6OVER}} | {{D6OK}} |
+| The same in six-DOF: 60 of its rows | 8.8 → 0.3° | 31.6 → 3.6° | 33 → 0 | 9 → 46 |
+| The ascents the app searches for, point mass: 24 | 17.9 → 1.1° | 51.3 → 10.1° | 23 → 3 | 22 → 22 |
+| The same in six-DOF: 24 | 9.2 → 0.8° | 17.6 → 10.1° | 16 → 3 | 1 → 22 |
 | Boosters flown home, both models: 20 | 24 to 26° in the point mass, 50 to 65° in six-DOF, on the flights tested before → 0.2° | 3.3° | 0 | all 32 bodies on their targets |
+
+The three left over 7° are Vega-C's, which the search holds to the published height at its first stage's burn-out
+([PHYSICS.md](PHYSICS.md) §5.3). The two searched ascents off target are the Sun-synchronous ones of H-IIA and H3: their node is 2 to 3° off, because
+the matrix flies them at its fixed time and not at the earlier one the design asks for.
 
 In the point mass the fastest nose-down went from 3.0 to 1.0°/s, and the furthest it falls within 20 s from 56 to 19° at the
 median. 170 of the 180 reach an orbit, 155 before; the ten that do not lack the propellant. The nose of Soyuz-2.1b still
-rises once, by 24° over the burn of Blok I, as it did before: the closed loop takes over there from the stored programme.
+rises once, by 24° in the half minute after its core parts, as it did before: the closed loop takes over there from the stored programme.
 
 **Against the flown and planned flights.** None of these was used to choose a kick.
 
 | Comparison | Before | Now |
 | --- | --- | --- |
 | Twelve published timelines, point mass (108 rows) | 71 agree | 77 |
-| The same in six-DOF | {{TL6B}} agree | {{TL6N}} |
-| The six timelines a search applies to, on its ascents (58 rows) | 46 agree | 46, H3 F3 missing the fairing instead of the heights about its core's cut-off |
+| The same in six-DOF | 72 agree | 75 |
+| The six timelines a search applies to, on its ascents (58 rows) | 46 agree | 47, H3 F3's height at its core's cut-off added |
 | Falcon 9's webcasts, point mass (66 rows) | 51 agree | 51, not the same ones |
 | The same in six-DOF | 53 agree | 49 |
 

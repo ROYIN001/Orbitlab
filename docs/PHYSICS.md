@@ -1575,7 +1575,7 @@ know. Two consequences worth knowing about:
 | Vostok-K (8K72K) | 8.0 | 12 | 0.60 | 35 |
 | Saturn V | 2.0 | 8 | 0.40 | 35 |
 
-The six-DOF flies the same numbers, but for Soyuz-2.1a with an edited programme (6° over 12 s at 0.50 °/s). Soyuz-2.1b with
+The six-DOF flies the same numbers, but for Angara-A5 (8°) and for Soyuz-2.1a with an edited programme (6° over 12 s at 0.50 °/s, from 50 m). Soyuz-2.1b with
 an edited programme flies the table's 1.5° in both models. The two historical R-7s pitch over at 50 m, the others at
 200 m.
 
@@ -1583,7 +1583,7 @@ A kick wider than 8° takes a second a degree. The kicks were chosen with the as
 1.5 to 32° and pitch rates of 0.3 to 1 °/s, and two things were asked of each:
 
 - **The gravity turn arrives in thin air near the pitch the plan has there**, so that the closed loop has little to turn the nose
-  by. The law before the plan was given kicks of 1.5 to 6° at 0.30 °/s, and those left most of the fleet climbing
+  by. The law before the plan was given kicks of 1.5 to 6° at 0.30 or 0.45 °/s, and those left most of the fleet climbing
   too steeply: the nose came down by 30 to 80° at up to 3 °/s as soon as the closed loop could push it. With these it comes down at 1 °/s at
   most; on H3, Long March 2D, Long March 5 and Proton-M the turn runs on into the plan by itself, and most of the others have 10 to 35° to come.
 - **It loses no flight that the law before the plan flew.** Tried on each vehicle: 40 flights with the engines, the masses, the
@@ -1594,22 +1594,25 @@ A kick wider than 8° takes a second a degree. The kicks were chosen with the as
   its payload. It would take a rate of 0.40 °/s, with which the nose has 30° to come down on every flight.
 
 H-IIA stays at the 4° and 0.30 °/s it had, and its nose has 52° to come: a wider kick takes it within 1 kPa of its break-up (46 kPa), and with 20° a third of the
-dispersed flights were lost. As a rigid body the stack may not pass 15° of angle of attack above 500 Pa: a kick
-that leaves the closed loop asking for more than that sinks away from its plan, which is what bounds Vulcan's.
+dispersed flights were lost. As a rigid body a stack may not pass 15° of angle of attack above 500 Pa: a kick that leaves the closed
+loop asking for more than that sinks away from its plan, which is what bounds Vulcan's.
 
 Angara-A5's pair was chosen last, with the published masses of its stages (VALIDATION.md, F17). The 3.1° at 0.30 °/s it had
 left the nose 39° to come down, too steep to take 6.1 t to 500 km any more; 3.5° at 0.45 °/s leaves it 14 to 16°. Of 40
 flights with dispersed engines, masses, air and wind at 25 % of the payload one is lost, where six were with the old masses
 and pair, and none of 16 at 10 %. Half a degree more loses 3 of 16, and 0.1 °/s more breaks the stack up in still air.
-With a first-stage engine out it is lost every time, as before: each module has one engine.
+With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF it keeps the 8° it already
+had, at the new rate: the rigid stack turns over later, and with 8° it has as much left as the point mass (3,063 m/s for 3,069 with
+6.1 t to 500 km), where 3.5° leaves 2,838.
 
-**A stack changed in the vehicle builder** flies its origin's program held to a kick of 7° and a rate of 0.25 °/s (`gentler`,
-`src/design/remix.ts`). The origin's own is chosen for its thrust and its mass, and 28° on an Electron with a third more
-propellant ends in the ground. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
-stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. Angara-A5's published masses have moved
-its own since: at 25 % of its payload the stack with its core stretched by 0.8, 0.9 and 1.1, or its URM-2 by 1.2, no longer
-reaches 500 km, and with its core stretched by 1.2 and 1.3 it does, which it did not before. At 10 % all fly but the one without strap-ons and
-the one with longer ones.
+**A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
+`src/design/remix.ts`). The kick is the origin's times the share the new stack has of its climb off the pad (thrust over weight, less one,
+with its origin's rated payload), at least half of it and at most 7°; a remix of a remix goes back to the catalogue vehicle behind both, so that
+the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28° on an Electron with a third more
+propellant ends in the ground, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
+stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. Angara-A5's published masses have moved its own
+since: at 25 % of its payload the stack with its core stretched by 0.8 to 1.3, or its URM-2 by 1.2, no longer reaches 500 km, and with
+its strap-ons 1.15 times as long it does, which it did not before. At 15 % all fly, but the core without strap-ons, which does not lift off.
 
 **A booster that comes back bounds the kick too.** A wide kick lets the first stage go lower and further downrange than it
 can fly back from. With 4.5° a Falcon 9 first stage came down 0.7 to 11 km short of LZ-1; with 9° Falcon Heavy's side
@@ -1662,9 +1665,17 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   or the first is out of the atmosphere (under 100 Pa, above 70 km). Falcon 9
   alone flies its gravity turn, and the nose-up above, all the way to 500 Pa: its angle is fitted to its flights. The
   launch azimuth is the one the operator publishes, where there is one (`src/data/launch-azimuths.ts`).
+- **A turn aside.** On such an azimuth the nose has up to 100° of heading to come round while it still points well above the
+  horizon, and the shortest way between two such directions climbs above both: it lifted the nose of H-IIA and H3 by up to 20°
+  halfway. A flight with a published azimuth therefore turns its elevation and its heading side by side (`turnLimited`,
+  `src/physics/vec3.ts`), at the same 1 °/s and within the same q·α, and the closed loop holds the nose at up to 60°
+  where the vehicle's own limit is 35 or 36°, which had pressed the nose down just before PEG raised it.
 - **Insertion** at the target's own perigee, or at the low orbit of an operator that burns twice
   (`TWO_BURN_INSERTION`, `src/data/insertion-practice.ts`). A direct insertion whose perigee or apogee
-  ends more than 60 km off is dropped. PSLV-XL's fourth stage tries coasts of 3, 60 and 110 s.
+  ends more than 60 km off is dropped. Straight to a circle the engine stops when the middle of the next
+  revolution's lowest and highest points, on which the mission is judged, is at the target: a perfect 250 km
+  circle on the conic of the instant is 238 × 250 km in the field where H-IIA ends its burn. PSLV-XL's fourth
+  stage tries coasts of 3, 60 and 110 s.
 - **One long burn** on Falcon 9 to a low polar circle, as it flies a light payload (`ONE_BURN_FIRST`): the
   last stage held at 0.7 to 1 of its thrust, whichever leaves the most mass. Where that leaves under 1 % of the stage's propellant, or misses, two burns are
   tried as well and win when they reach the target.
@@ -1690,6 +1701,11 @@ The result is stored in the mission as ordinary guidance figures with `guidance.
 so a saved mission flies again without a search. Crewed flights, flights to a station, suborbital
 flights, custom vehicles, vehicles with a stored programme and missions with guidance set by hand are
 not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
+
+**The nose around a staging.** On the seven designed vehicles' flights of the fleet matrix it falls and rises again by 5° at
+most, but on Vega-C, where it does by 9 to 10°. Vega-C is held to the published height at its first stage's burn-out, 63 km at
+T+145 s. The real one coasts between its solids and climbs on for longer; the app lights each as the last one is dropped, has 90 s less to reach 276 km in,
+and so lifts the nose once the first stage is off. A kick of 14° in place of 24° would leave 6°, and miss the published height.
 
 **How near it comes.** On 32 published ascents opened only after the method was frozen, the height was
 off by 12.9 % on average and the speed by 8.4 %; the app before was off by 31.6 and 12.0 %. The bound
@@ -1720,7 +1736,7 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   1 450, 1 750 and 1 850 all give the same 149 of the 201 fleet rows the matrix held at the
   time (it became 195 when release review 2 corrected the `iss` gate, and is 222 today with
   three more vehicles, §6b), so the honest number
-  is free. For a stack that carries a low-thrust kick stage (Fregat,
+  is free. The ascent plan (§5.1) has brought the fleet's losses under it since, to a median of 1 590 m/s (§4). For a stack that carries a low-thrust kick stage (Fregat,
   Briz-M, Curie) the test is applied to the stages below it, which is the case the ellipse was
   introduced for. Aiming a stack at an ellipse it cannot reach is strictly worse than aiming
   it at the circular parking orbit it can: the ascent burns to depletion short of both and
@@ -1758,13 +1774,13 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
 
   | target | Soyuz-2.1a + 1.755 t | + 3.51 t | + 6.318 t | Long March 2D + 325 kg |
   | --- | --- | --- | --- | --- |
-  | 200 km | 200.0 × 202.8 ✓ | 200.0 × 202.8 ✓ | 199.5 × 202.8 ✓ | 192.7 × 208.9 ✓ |
-  | 250 km | 248.1 × 254.8 ✓ | 246.8 × 253.8 ✓ | 238.5 × 270.4 | 197.6 × 266.1 |
-  | 300 km | 260.4 × 319.9 | 254.9 × 321.0 | 240.3 × 320.0 | 196.8 × 320.3 |
+  | 200 km | 200.0 × 202.8 ✓ | 200.0 × 202.8 ✓ | 199.5 × 202.8 ✓ | 195.6 × 224.3 |
+  | 250 km | 248.1 × 254.8 ✓ | 246.8 × 253.8 ✓ | 238.5 × 270.4 | 202.0 × 265.4 |
+  | 300 km | 260.4 × 319.9 | 254.9 × 321.0 | 240.3 × 320.0 | 201.4 × 313.5 |
 
   A check mark means that the physical apsides meet the target. Re-measured 2026-12-24 on the
   ascent plan (§5.1). Before it the 300 km cells ended at 146–148 × 891–918 km on Soyuz-2.1a
-  and at 141 × 2 532 km on Long March 2D, which closed nowhere. Neither vehicle
+  and at 141 × 2 532 km on Long March 2D, which closed nowhere; it now does at 200 km with 650 kg and with 1.17 t. Neither vehicle
   closes at 300 km in this grid. The planning ceiling sets where the planner can try
   direct insertion. It does not guarantee success.
 
@@ -1816,7 +1832,8 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   on the osculating apoapsis: on a lofted ascent the apoapsis crosses the target minutes early,
   and an apoapsis band put 17 000 of the default mission's 19 000 steps on the fine step for no
   accuracy at all. The same flight now takes 4 400 steps, 427 of them fine, and inserts into
-  the same orbit to the kilometre.
+  the same orbit to the kilometre. A kick stage under 2 m/s² keeps the 0.25 s step: 250 m/s take it
+  minutes, and it gains less in that step than those stages do in a fine one.
 - **Acceptance.** `evt.targetOrbit` is now emitted only when the orbit achieved *is* the target
   (`orbitResiduals`), and `evt.offTargetOrbit` with the residuals otherwise. It used to be
   emitted unconditionally from four call sites, so the de-facto criterion was whatever the burn
@@ -3477,9 +3494,9 @@ The first two differ by about 21.4 km × sin²(latitude).
   Briz-M/Fregat configuration is lower than the published three-stage figure.
 - The ISS reference plane is an approximate epoch value, not a live TLE.
 - **Known gaps, measured and recorded rather than tuned away:**
-  - GTO perigee accuracy is −13 … +11 km where a real injection holds a few kilometres
+  - GTO perigee accuracy is −1 … +13 km where a real injection holds a few kilometres
     ("Insertion accuracy").
-  - Single-burn direct insertion into a *circular* orbit closes only up to ~250 km, and at 300 km misses by 20 to 60 km; above
+  - Single-burn direct insertion into a *circular* orbit closes only up to ~250 km, and at 300 km misses by 14 to 99 km; above
     `DIRECT_INSERTION_CEILING` (300 km) a stack with no restart ends off target (§6). The real
     vehicles fly a kick stage or a vernier phase this model does not have. Audit item B17 asked
     for direct insertion at `target.perigee` "when target.perigee ≲ 800 km and a real
@@ -3850,14 +3867,13 @@ shut down by command), and the unburnt propellant is carried as dry mass, as the
 strap-on and 500 kg in the core, estimates sized to the flown times, the liftoff mass unchanged.
 
 These are the **Watch** runs from Gagarin's Start at the historical
-launch times, with model minus flight in seconds: Vostok 1's of 2026-12-24, Sputnik 1's from before W-L. Lesson 5.3 is a separate
-point-mass exercise. In W-L its 83.6 kg solution reaches 213.397 × 856.520 km
-in 95.21 minutes and misses the 215 × 939 km historical target (96.2 minutes).
+launch times, with model minus flight in seconds: both of 2026-12-24. Lesson 5.3 is a separate
+point-mass exercise: its 83.6 kg solution reaches 215 × 937 km in 96.1 minutes, against the historical 215 × 939 km and 96.2 minutes.
 
 | Flight | Strap-ons | Shroud | Core cut-off | Last cut-off | Separation | Orbit, model (flown) |
 |---|---|---|---|---|---|---|
-| Sputnik 1, point-mass | −0.5 (116.38) | — | — | +7.9 (295.4) | +3.8 (314.5) | 214 × 937 km, 65.09° (214 × 938, 65.1°) |
-| Sputnik 1, six-DOF | −0.4 | — | — | +8.2 | +5.4 | 214 × 949 km, 65.09° |
+| Sputnik 1, point-mass | −0.3 (116.38) | — | — | +5.3 (295.4) | +1.2 (314.5) | 214 × 935 km, 65.10° (214 × 938, 65.1°) |
+| Sputnik 1, six-DOF | −0.4 | — | — | +5.9 | +1.8 | 214 × 934 km, 65.10° |
 | Vostok 1, point-mass | +0.1 (119) | ±0.0 (156) | +3.2 (300) | −5.8 (676) | −5.8 (686) | 168 × 315 km, 64.95° (168 × 314, 64.95°) |
 | Vostok 1, six-DOF | +0.1 | ±0.0 | +3.2 | −5.3 | −5.3 | 168 × 315 km, 64.95° |
 
@@ -3865,10 +3881,9 @@ in 95.21 minutes and misses the 215 × 939 km historical target (96.2 minutes).
 GCAT's are, judged at the cut-off as `evt.parkingOrbit`, `evt.targetOrbit` and the end card report
 them; below.)
 
-Sputnik's core, the orbital stage itself, cuts off 8 s late on Zak's 91.8 t; the real one shut down
+Sputnik's core, the orbital stage itself, cuts off 5 to 6 s late on Zak's 91.8 t; the real one shut down
 about a second early (en.wikipedia). With no upper stage its cut-off orbit is final, so the pitch
-kick sets the apogee: 4° in point-mass and 5° as a rigid body reach the flown 938 km, where
-Soyuz's 3° and 4° leave it 130 and 510 km short.
+kick sets the apogee: 7° over 12 s, turning on at 0.5°/s, takes both models to within 4 km of the flown 938 km.
 
 *Vostok 1's over-burn.* Vostok was meant for 168 × 230 km (Baturin, *Novaya Gazeta*, 11 April 2021,
 from the archive; Kommersant gives 180 × 235 km). At T+156 s the power supply of the antenna of the

@@ -509,3 +509,24 @@ The first form of the third change failed three files of its heavy run (51649293
 All five missed on `evt.burnAlignmentTimeout` before. In the point mass the first two now reach their orbits too (338 × 65,098 km at 21.2° and 301 × 6,651 km at 16.9°), and the five others of the third set's seven flights to high orbits fly as before. The two GPS flights reached theirs in six-DOF before too. With the first change alone EchoStar 25 and Sirius SXM-11 still miss, so the slow turn is needed as well.
 
 The 122 cases of the fleet matrix end exactly as before in the point mass, on the vehicles' own guidance. In six-DOF 51 of them were flown on both trees with the first form, one payload for each vehicle and orbit: 43 ended exactly as before, the other 8 are flights of Falcon 9, Falcon Heavy, Ariane 64, Electron and Starship. Flown again with the change above, those 8 and four more of the same vehicles end within 0.1 km of the orbit they had before, and none with less attitude gas left (Falcon 9 to 500 km: 14.6 kg, 7.0 before). All 40 dispersed Falcon 9 flights on PEG are on target. These are the third set's flights, which are open: they show the faults mended, and prove nothing new about the ascents. The gas the stage starts with (30 kg) is an estimate.
+
+## 16. The ascent plan under a designed flight (24 December 2026)
+
+The nose of nearly every vehicle fell and rose by 15 to 40° around its stagings. The cause and the plan that cures it are in [PHYSICS §5.1](../../PHYSICS.md); on designed ascents it changes three things of §2.
+
+1. **Rule A.** The gravity turn still ends at 500 Pa, and the plan is blended in before that, as the dynamic pressure falls from 12 to 4 kPa and within the q·α budget. The seam at 500 Pa was the largest swing of a designed flight: the nose had followed the airflow down to a flat climb, and PEG raised it at once. Falcon 9 keeps the old rule, because its nose-up angle is fitted to its flights.
+2. **PEG** corrects its five unknowns with measured sensitivities. On a weak last stage the old correction grew instead of dying out. It may turn by 1.2 rad on every vehicle, not only on Falcon 9's one long burn.
+3. **Rule B** reads the orbit the mission is judged on. To a circle the engine now stops when the middle of the next revolution's lowest and highest points is at the target, not when the conic of that instant is. H-IIA with 10 t came to a conic of 250 × 250 km, which J2 made a flight of 238 × 250 km, off target; it now flies 250 × 251 km.
+
+Straight insertions, the same pitch-over on both, point mass, the orbit as judged:
+
+| Flight | before | now |
+|---|---|---|
+| H-IIA 202, 10 t to 250 km | 137 × 536 km | 250 × 251 km |
+| PSLV-XL, 1.7 t to 520 km | 502 × 533 km | 517 × 524 km |
+| Ariane 64, 10 t to 500 km | 389 × 622 km | 497 × 504 km |
+| Vulcan, 5 t to 500 km | 488 × 523 km | 499 × 502 km |
+
+Two rules of the search are said more closely. The published path counts among the flights that set the gentlest load. Vega-C ends its third stage at 276 km with up to 1.8 t and at 231 km with more, as its launch kits show (1.2 and 1.7 t, 1.9 t): the plan reaches 276 km with 2.1 t too, so "the highest it reaches" no longer told them apart, and before it 1.7 t had gone to 231.
+
+The search finds a flight sooner for it: H-IIA's 10 t to 250 km took 14 ascents and now takes one. Electron's rated 198 kg to 500 km flies from a pitch-over of 14°, where it took 26°.

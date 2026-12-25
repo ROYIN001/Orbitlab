@@ -41,11 +41,11 @@ describe('historical missions as rigid bodies', () => {
     const el = sim.state.elements;
     expect(el.periapsisAlt / 1e3).toBeCloseTo(181, -1);
     expect(el.apoapsisAlt / 1e3).not.toBeCloseTo(327, -1);
-    expect(el.apoapsisAlt / 1e3).toBeCloseTo(306.326, 2);
+    expect(el.apoapsisAlt / 1e3).toBeCloseTo(306.586, 2);
     // The verdict uses the physical extrema on the next revolution.
     expect(sim.events.some((e) => e.key === 'evt.targetOrbit'), log(sim)).toBe(true);
-    expect(MEASURES['orbit.perigee'].read(sim)!).toBeCloseTo(180.965, 2);
-    expect(MEASURES['orbit.apogee'].read(sim)!).toBeCloseTo(324.725, 2);
+    expect(MEASURES['orbit.perigee'].read(sim)!).toBeCloseTo(181.163, 2);
+    expect(MEASURES['orbit.apogee'].read(sim)!).toBeCloseTo(324.741, 2);
   });
 
   it('Apollo 11: the S-IVB relights for the translunar injection', { timeout: 900_000 }, () => {

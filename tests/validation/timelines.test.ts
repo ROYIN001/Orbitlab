@@ -31,14 +31,14 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   angaraF2: [],
 };
 
-/** The same flights on the ascent the app searches for (S20-LV): 46 of 58 rows agree, 35 on the vehicles' own guidance. Re-recorded 2026-12-24 for
- * the published boost paths (S20-LV §10), and again for the ascent planned on the whole burn (docs/PHYSICS.md §5.1): H3 F3 keeps 9 rows of 12, but misses
- * the fairing where it missed the heights about the core's cut-off. */
+/** The same flights on the ascent the app searches for (S20-LV): 47 of 58 rows agree, 35 on the vehicles' own guidance. Re-recorded 2026-12-24 for
+ * the published boost paths (S20-LV §10), and again for the ascent planned on the whole burn (docs/PHYSICS.md §5.1): H3 F3 has 10 rows of 12, its height at
+ * the core's cut-off among them, where it had 9. */
 const DESIGNED: Record<string, readonly string[]> = {
   electronNtt: ['seco/time', 'kickSep/time'],
   ariane64Va267: [],
   pslvC52: ['ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time'],
-  h3F3: ['fairing/time', 'fairing/altitude', 'seli1/altitude'],
+  h3F3: ['stageSep/altitude', 'seli1/altitude'],
   h2aF50: ['srbSep/time'],
   vegaVV25: ['z40Sep/time', 'fairing/time', 'z9Sep/time'],
 };

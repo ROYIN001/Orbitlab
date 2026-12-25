@@ -116,29 +116,28 @@ const PLAN_STEP = 6, PLAN_STEPS = 48;
 
 /** Fly the pitch line from `from` until the horizontal speed is what `speed` asks for at the radius, or the burn ahead is over. */
 export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: PitchLine, speed: (r: number) => number): PlanEnd {
-  let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose;
-  /** The nose `d` s after the step's start, rad above the horizon of now. */
-  const swung = (d: number, turn: number): number => {
-    const want = pitchAt(line, t + d, turn) - turn, reach = (line.rate ?? Infinity) * d;
-    return nose === undefined ? want : Math.max(nose - reach, Math.min(nose + reach, want));
-  };
-  const rate = (d: number, a: number, rr: number, z: number, h: number, turn: number): [number, number, number, number] => {
-    const pitch = (d === 0 && nose !== undefined ? nose : swung(d, turn)) + turn;
-    return [z, a * Math.sin(pitch) - MU_EARTH / (rr * rr) + h * h / rr, a * Math.cos(pitch) - z * h / rr, h / rr];
-  };
+  // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way.
+  const { p0, span, min, max } = line, dp = line.p1 - p0, swing = line.rate ?? Infinity, held = line.nose !== undefined;
+  let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0;
+  /** The line's pitch above the horizon of now, `at` s on, that horizon turned by `turn` rad. */
+  const wanted = (at: number, turn: number): number => Math.max(min, Math.min(max, p0 + dp * Math.max(0, Math.min(1, at / span)) + turn)) - turn;
   for (const g of burn) {
-    const n = Math.max(1, Math.min(PLAN_STEPS, Math.ceil(g.tb / PLAN_STEP))), h = g.tb / n;
+    const n = Math.max(1, Math.min(PLAN_STEPS, Math.ceil(g.tb / PLAN_STEP))), h = g.tb / n, half = h / 2, reach = swing * half, reaches = swing * h;
     const accel = (tau: number): number => g.a0 === 0 ? 0 : g.held ? g.a0 : g.a0 / (1 - Math.min(0.999, tau * g.a0 / g.ve));
     for (let i = 0; i < n; i++) {
-      const a = rate(0, accel(i * h), r, vz, v, turned);
-      const m = rate(h / 2, accel((i + 0.5) * h), r + a[0] * h / 2, vz + a[1] * h / 2, v + a[2] * h / 2, turned + a[3] * h / 2);
-      const next = v + m[2] * h, before = speed(r) - v, after = speed(r + m[0] * h) - next;
+      // the state's rates at the step's start, then those at its middle, which the step is flown on
+      const a0 = accel(i * h), pitch0 = (held ? nose : wanted(t, turned)) + turned;
+      const vz0 = a0 * Math.sin(pitch0) - MU_EARTH / (r * r) + v * v / r, vh0 = a0 * Math.cos(pitch0) - vz * v / r;
+      const rm = r + vz * half, zm = vz + vz0 * half, hm = v + vh0 * half, tm = turned + v / r * half;
+      const am = accel((i + 0.5) * h), want = wanted(t + half, tm), pitch = (held ? Math.max(nose - reach, Math.min(nose + reach, want)) : want) + tm;
+      const vzm = am * Math.sin(pitch) - MU_EARTH / (rm * rm) + hm * hm / rm, vhm = am * Math.cos(pitch) - zm * hm / rm, turn = hm / rm;
+      const next = v + vhm * h, before = speed(r) - v, after = speed(r + zm * h) - next;
       if (g.a0 > 0 && after <= 0) {
         const f = before > 0 ? before / (before - after) : 0;
-        return { r: r + m[0] * h * f, vz: vz + m[1] * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + m[3] * h * f };
+        return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f };
       }
-      if (nose !== undefined) nose = swung(h, turned + m[3] * h);
-      r += m[0] * h; vz += m[1] * h; v = next; t += h; turned += m[3] * h;
+      if (held) nose = Math.max(nose - reaches, Math.min(nose + reaches, wanted(t + h, turned + turn * h)));
+      r += zm * h; vz += vzm * h; v = next; t += h; turned += turn * h;
     }
   }
   return { r, vz, vh: v, t, short: speed(r) - v, turned };
@@ -201,7 +200,8 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   const past = (p: number): number => Math.max(0, p - max) + Math.min(0, p - min);
   const off = target.off ?? HEIGHT_SCALE, speed = (r: number): number => target.at(r).vh;
   const missed = (e: PlanEnd): [number, number] => [(e.r - target.r) / off, (e.vz - target.at(e.r).vz) / CLIMB_SCALE];
-  const miss = (e: PlanEnd): number => missed(e).reduce((sum, x) => sum + square(x), 0);
+  /** A flight that falls to the Earth's centre, of a stage far too weak for its load, ends in no number: it misses by more than any. */
+  const miss = (e: PlanEnd): number => { const m = missed(e).reduce((sum, x) => sum + square(x), 0); return m < Infinity ? m : Infinity; };
   /** Corrects a line, `rounds` times at most; `held`: it is pulled to where it starts. */
   const correct = (start: PitchLine, held: boolean, rounds: number): AscentPlan => {
     let { p0, p1, span } = start;
@@ -250,7 +250,7 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   for (const a of [1, 0.5, 0]) for (const b of [0, 0.5, 1]) {
     const p = correct({ p0: min + (max - min) * a, p1: min + (max - min) * b - turning, span: level, min, max }, false, 20);
     const far = miss(p.end), least = best ? miss(best.end) : Infinity;
-    if (far < LOST && least < LOST ? p.end.t < best!.end.t : far < least) best = p;
+    if (!best || (far < LOST && least < LOST ? p.end.t < best.end.t : far < least)) best = p;
   }
   if (kept && !(miss(best!.end) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
   return best!;
