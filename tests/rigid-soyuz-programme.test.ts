@@ -74,7 +74,7 @@ describe('Soyuz-2.1a in six-DOF: the stored pitch programme', () => {
     expect(qMaxAt).toBeGreaterThan(55);
     expect(qMaxAt).toBeLessThan(72);
     // the angle while the air loads the stack: measured 2.0° at T+71 s, the lean on Starsem's zero-lift turn
-    // (1.5° on the first programme, whose high-q part was drawn along the path)
+    // (1.4° on the programme before it, whose high-q part was drawn along the path)
     expect(maxAngle, `at T+${maxAngleAt.toFixed(1)} s`).toBeLessThan(2.4);
     // q·α: measured 69 kPa·deg after max Q, against the 120 kPa·deg the steering is allowed
     expect(maxQAlpha / 1e3, `at T+${maxQAlphaAt.toFixed(1)} s`).toBeLessThan(75);
@@ -87,12 +87,12 @@ describe('Soyuz-2.1a in six-DOF: the stored pitch programme', () => {
     // the fit target (russianspaceweb, Soyuz MS-16 to MS-28), 157 km: measured 157.0 km
     expect(h288! / 1e3).toBeGreaterThan(155);
     expect(h288! / 1e3).toBeLessThan(159.5);
-    // the same pages' other two heights, not fitted: 45 km, measured 46.0; 79 km, measured 75.7
+    // the same pages' other two heights, not fitted: 45 km, measured 46.0; 79 km, measured 75.6
     expect(h118! / 1e3).toBeGreaterThan(44);
     expect(h118! / 1e3).toBeLessThan(47);
     expect(h153! / 1e3).toBeGreaterThan(74.5);
     expect(h153! / 1e3).toBeLessThan(80.5);
-    // it still climbs as the core leaves, at 500 m/s (365 with the core pitched 4–5° under Starsem's, which had Blok I
+    // it still climbs as the core leaves, at 500 m/s (367 with the core pitched 4–5° under Starsem's, which had Blok I
     // lift the nose by 23.9° to the 35° limit): measured rise 3.4°
     expect(climb).toBeGreaterThan(460);
     expect(rise).toBeLessThan(5);
@@ -135,7 +135,7 @@ describe('Soyuz-2.1a in six-DOF: the stored pitch programme', () => {
     // the fit target (russianspaceweb quoting Roscosmos), 143 km: measured 143.1 km
     expect(h288! / 1e3).toBeGreaterThan(141.5);
     expect(h288! / 1e3).toBeLessThan(144.5);
-    // the same pages' other two heights, not fitted: 43 km, measured 45.3; 91 km, measured 92.0
+    // the same pages' other two heights, not fitted: 43 km, measured 45.4; 91 km, measured 92.1
     expect(h118! / 1e3).toBeGreaterThan(41.5);
     expect(h118! / 1e3).toBeLessThan(47);
     expect(h183! / 1e3).toBeGreaterThan(89.5);

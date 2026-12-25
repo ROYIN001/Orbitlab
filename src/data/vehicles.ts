@@ -9,11 +9,11 @@
  * Treat every figure as approximate (±10 %). The hardware figures and their
  * sources live in the parts catalogue, src/data/parts.ts (roadmap D01).
  *
- * FAIRING JETTISON. Nine vehicles carry a `fairing.sepTime`, a published
+ * FAIRING JETTISON. Ten vehicles carry a `fairing.sepTime`, a published
  * callout, because one is published and was flown: of VEHICLES, Soyuz-2.1a
- * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 200 s, Long
- * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 250 s, Vostok-K 156 s; of
- * HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
+ * crewed 153.3 s and cargo 183.2 s, 2.1b 208.4 s, Ariane 64 191 s, Long
+ * March 2D 220 s, Long March 3B/E 215 s, H-IIA 202 245 s, Electron 184 s,
+ * Vostok-K 156 s; of HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
  * (`vostokk`) 156 s. Proton-M, Angara-A5 and Vega-C carry a
  * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
  * stage (`p3`) ignites, Angara-A5 nine seconds after its URM-2 (`urm2`)
@@ -69,9 +69,9 @@ const soyuzBoosters = (cutoff: number): BoosterGroupSpec[] => [boosterSpec('blok
  *
  * The figure's pitch is "measured relative to inertial coordinate system at liftoff", so the turn of the local vertical since
  * liftoff is added: 0.9° at T+130 s, 4.3° at T+280 s. Its pitch curve is also drawn 8.9 s late against its own speed and
- * acceleration curves (it ends at 537.6 s, they at 528.7 s). Read so, the figure's acceleration flown along its pitch gives its own heights
- * to 0.5 km up to T+210 s and 1.6 km at T+287 s; read from the local horizon it misses by 5.4 km, and as drawn by 11–22 km
- * (docs/VALIDATION.md §3).
+ * acceleration curves (it ends at 537.6 s, they at 528.7 s). Read so, the figure's acceleration flown along its pitch gives its own heights,
+ * whose curve is drawn 3.4 s late, to 0.5 km up to T+210 s and 1.6 km at T+287 s; read from the local horizon it misses by 5.4 km, and as drawn by
+ * 11–22 km (docs/VALIDATION.md §3).
  */
 const STARSEM_PITCH: [number, number][] = [
   [10, 89.6], [20, 86.6], [30, 82.1], [40, 76.2], [50, 69.3], [60, 62.7], [70, 56.2], [80, 50.8], [90, 46.2], [100, 42.3], [110, 39], [118, 36.8],
@@ -102,14 +102,14 @@ const soyuzProgramme = (lean: number, end: number): [number, number][] => {
  * programme computed before flight (Khorolsky 2011; SoyCOM §8.1.2), not on a free gravity turn.
  *
  * The lean, 1.15, is fitted to one published height, the core's separation at 157 km (russianspaceweb, Soyuz MS-16 to MS-28),
- * flown calm in six-DOF. The other published heights are then checks: 46.0 km at strap-on separation for 45, 75.7 km at the
+ * flown calm in six-DOF. The other published heights are then checks: 46.0 km at strap-on separation for 45, 75.6 km at the
  * fairing for 79 (docs/VALIDATION.md §3).
  */
 const SOYUZ_21A_CREW_PROGRAMME = soyuzProgramme(1.15, 287.7);
 /**
  * Its programme for a Progress MS cargo flight (`cargoShipProfile`), which is flatter and faster than a crew's: the lean, 1.218,
- * fitted to its published 143 km at the core's separation the same way. Checks: 45.3 km at strap-on separation for 43,
- * 92.0 km at the fairing for 91.
+ * fitted to its published 143 km at the core's separation the same way. Checks: 45.4 km at strap-on separation for 43,
+ * 92.1 km at the fairing for 91.
  */
 const SOYUZ_21A_CARGO_PROGRAMME = soyuzProgramme(1.218, 287.42);
 /**
@@ -215,7 +215,7 @@ export const VEHICLES: VehicleSpec[] = [
       guidanceDefaults: { pitchProgram: SOYUZ_21A_CREW_PROGRAMME },
       // The crewed fairing goes at T+153.3 s (Soyuz MS-21 and MS-25 as flown,
       // 153.33 s; T+157 s on Soyuz-FG) at 79 km (russianspaceweb, Soyuz MS-16 to
-      // MS-28); the crewed programme is at 75.7 km then, above the same 70 km floor.
+      // MS-28); the crewed programme is at 75.6 km then, above the same 70 km floor.
       fairing: fairingSpec('soyuz21a-crew', { sepAltitude: 70e3, sepTime: 153.3, color: '#e8e8e8' }),
       // The core cut off at T+286.68 s, derived: the crewed separation at
       // T+287.70 s (Soyuz MS-21 to MS-29, russianspaceweb quoting Roscosmos)
@@ -387,8 +387,8 @@ export const VEHICLES: VehicleSpec[] = [
     maxQThrottle: { qStart: 22e3, qEnd: 22e3, throttle: 0.75 },
     // A return to the launch site keeps 15 % instead: measured on Bandwagon-1
     // (1.3 t to 590 km at 45.4°), 13 % is the least that lands on LZ-1 in the
-    // point-mass model, and 15 % touches down with 13.0 t to spare (both with
-    // the published first-stage masses above).
+    // point-mass model, and 15 % touches down with 9.6 t left (both with the
+    // published first-stage masses above).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15, crewCapable: true,
     // The kick with which the plan takes over at the pitch the gravity turn has by then, without a swing, and the first
     // stage still flies back to the launch site on its reserve: from 4.5° it came down 0.7 to 11 km short of the landing
@@ -424,7 +424,7 @@ export const VEHICLES: VehicleSpec[] = [
     // into their landing reserve before the boostback is done (Arabsat-6A,
     // 6.5 t to GTO, point-mass model). The core's 12 % is what its return can
     // use: it falls from 70 to 25 km in 42 to 45 s, in which three engines burn
-    // 38 to 41 t, and it lands on 9.4 t (docs/PHYSICS.md §13.5).
+    // 38 to 41 t, and its landing burn starts with 9.4 t (docs/PHYSICS.md §13.5).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15,
     // Chosen as Falcon 9's (docs/PHYSICS.md §5.2): from 5° the side boosters come down short of their landing zones, and
     // with more than 15° of pitch a light payload's core goes higher and its drone ship stands farther out still

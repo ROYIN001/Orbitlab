@@ -5,7 +5,7 @@
  *
  * | Profile | Contact, model | Contact, flight |
  * |---|---|---|
- * | two-orbit | 3:13 | Soyuz MS-28 3:10:33 (MS-17 3:03:38) |
+ * | two-orbit | 3:12 | Soyuz MS-28 3:10:33 (MS-17 3:03:38) |
  * | four-orbit | 6:22 | Soyuz TMA-19M 6:20:59 |
  * | two-day | 2 d 02:37 | Soyuz MS-01 2 d 02:35 |
  */

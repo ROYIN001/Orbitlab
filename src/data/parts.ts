@@ -717,20 +717,22 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // 1/2 interstages under the first stage and the 2/3 and 3/AVUM+ ones under the third, with no mass
   // for any. The AVUM+'s 695 kg dry leaves out the 38.6 kg of hydrazine and 4.8 kg of helium the same
   // figure lists; they are in its dry mass here, where every stage's attitude-control propellant is.
+  // In six-DOF its thrusters are still an estimate (cold gas, 25 kg, 50 N; `STAGE_RCS`), not the manual's
+  // six 240 N hydrazine ones.
   // The stages, the AVUM+ (738.4 + 740 kg) and the fairing (860 kg) come to 209.8 t without a payload;
   // ESA, CNES and VV21's launch kit give 210 t at lift-off.
   //
   // The P120C's load is the first issue's, 141 634 kg. Issue 1 prints 143 634 kg beside the same full
   // mass, which would leave 193 kg over the empty motor for two interstages and their electronics,
-  // where the first issue leaves 2 193, the Zefiro 40 has 1 008 and the Zefiro 9 504 kg; at the
-  // published thrust and Isp it burns for 137.9 s, the first issue's for 135.9 (published, 135.7);
-  // Avio's product page has 141.4 t (ESA's, 143.6 t). Issue 1 also raises the motor's largest thrust in
-  // vacuum from 4 323 to 4 650 kN, so its load may be a later motor's beside a full mass that was not
-  // brought up to date. It would raise the LEO rating by 4.5 %.
+  // where the first issue leaves 2 193, the Zefiro 40 has 1 008 and the Zefiro 9 504 kg. Avio's product
+  // page has 141.4 t (ESA's, 143.6 t). Neither the burn time nor the thrust settles it: the mean thrust
+  // flown here is itself 141.4 t over the published 135.7 s, and beside its higher load Issue 1 raises the
+  // motor's largest thrust in vacuum from 4 323 to 4 650 kN, where Avio's page has 4 780 kN beside its
+  // 141.4 t. Issue 1's load would raise the LEO rating by 4.5 %.
   { id: 'p120c', stageId: 'p120c', name: 'P120C (first stage)', dryMass: 13393, propellantMass: 141634, diameter: 3.4, length: 13.5,
-    engine: { part: 'p120c', count: 1 }, source: `${VEGA_C_MANUAL_0} (155 027 kg full, 141 634 kg of propellant)`, note: 'with the 0/1 and 1/2 interstages; Ariane 6’s strap-on is the body p120c among the strap-ons' },
+    engine: { part: 'p120c', count: 1 }, source: `${VEGA_C_MANUAL_0} (155 027 kg full, 141 634 kg of propellant; its length is 13.38 m)`, note: 'with the 0/1 and 1/2 interstages; Ariane 6’s strap-on is the body p120c among the strap-ons' },
   { id: 'z40', stageId: 'z40', name: 'Zefiro 40 (second stage)', dryMass: 4238, propellantMass: 36239, diameter: 2.3, length: 7.6,
-    engine: { part: 'zefiro40', count: 1 }, source: `${VEGA_C_MANUAL} (40 477 kg full, 36 239 kg of propellant)` },
+    engine: { part: 'zefiro40', count: 1 }, source: `${VEGA_C_MANUAL} (40 477 kg full, 36 239 kg of propellant; its size is 2.40 × 8.07 m)` },
   { id: 'z9', stageId: 'z9', name: 'Zefiro 9 (third stage)', dryMass: 1433, propellantMass: 10567, diameter: 1.9, length: 4.12,
     engine: { part: 'zefiro9', count: 1 }, source: `${VEGA_C_MANUAL} (12 000 kg full, 10 567 kg of propellant)` },
   { id: 'avum', stageId: 'avum', name: 'AVUM+ (fourth stage)', dryMass: 738.4, propellantMass: 740, diameter: 2.18, length: 2.04,

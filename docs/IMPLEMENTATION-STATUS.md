@@ -185,7 +185,7 @@ self-study lessons and the placement test are.
   engines and stage loads; the strap-ons' step to 81 % and their commanded cut-off, the core's
   commanded cut-off, a pad start; a crewed flight's escape tower carried to T+113.5 s and Blok I's
   aft skirt; the R-7's stored pitch programme in both flight models to the core's separation, then
-  the closed loop. Since 2026-12-25 the core flies Starsem's own pitch: the crewed fairing goes at 75.7 km (flown 79) and the
+  the closed loop. Since 2026-12-25 the core flies Starsem's own pitch: the crewed fairing goes at 75.6 km (flown 79) and the
   core at 157.0 km (157), the insertion is 200 km above the surface as flown, and Blok I lifts the nose by 3.4° where it was
   23.9°. The method, for the other vehicles, is
   [FLIGHT-PROFILE-METHOD.md](FLIGHT-PROFILE-METHOD.md).
@@ -245,7 +245,7 @@ self-study lessons and the placement test are.
   the station is phased to the plan as flight control phases it; the phasing burns are the
   flights' own, the transfer and the braking are solved on the J2 coast, and Kurs flies the
   approach, flyaround, stationkeeping and final approach in six degrees of freedom to a contact
-  judged against the docking system's limits. Docking comes at 3:13 (MS-28: 3:10), 6:22
+  judged against the docking system's limits. Docking comes at 3:12 (MS-28: 3:10), 6:22
   (TMA-19M: 6:21) and 2 d 02:37 (MS-01: 2 d 02:35). The ISS is drawn with its ports and their
   docking targets; the exterior camera keeps the station in the picture near it, the onboard
   view becomes the Soyuz's docking TV camera, and the telemetry panel plots the motion in the

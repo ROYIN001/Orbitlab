@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| The ascent planned on the whole burn (the owner's report of 2026-12-24) | In review | Every vehicle flown in both flight models on its own guidance and on the searched ascents, with the returns, the published timelines, the webcasts and the historical flights compared before and after | [VALIDATION.md](../VALIDATION.md) §10, [PHYSICS.md](../PHYSICS.md) §5 |
+| The ascent planned on the whole burn (the owner's report of 2026-12-24) | Merged and published (PR #367, `84db95c0`; heavy + fleet run 51733586402 on `11ed28af`) | Every vehicle flown in both flight models on its own guidance and on the searched ascents, with the returns, the published timelines, the webcasts and the historical flights compared before and after | [VALIDATION.md](../VALIDATION.md) §10, [PHYSICS.md](../PHYSICS.md) §5 |

@@ -105,7 +105,7 @@ export const INSERTION_SOURCES = {
   },
   TRANSFER_PARKING: {
     falcon9: 'webcast telemetry of Es’hail 2: level near 165 km at the local circular speed after the first cut-off (S20-LV §3)',
-    falconheavy: 'the upper stage is Falcon 9’s',
+    falconheavy: 'SpaceX, Falcon User’s Guide (May 2025), §2.2: the second stage is Falcon 9’s, so the parking orbit of Es’hail 2 above',
     h2a202: 'JAXA, launch plans of H-IIA F31 and F34: 7.7 km/s at 271 and 292 km at the first cut-off',
     h3: 'JAXA, launch plan of H3 F9: 7.5 km/s at 452 km at the first cut-off',
   },

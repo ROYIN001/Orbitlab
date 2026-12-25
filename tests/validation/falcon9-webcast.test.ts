@@ -60,8 +60,7 @@ describe('Falcon 9 against webcast telemetry (point mass)', () => {
     // KBRwyle TN 18-01, Figure 1: 190.0 klbf at sea level and 205.0 in vacuum to T+16 s, 176.6 and 190.6 from T+103 s to the figure's end at T+140 s
     expect([share(0), share(16), share(103), share(140), share(170)]).toEqual([1, 1, 0.93, 0.93, 0.93]);
     expect(share(59.5)).toBeCloseTo(0.965, 6);
-    expect(176.6 / 190.0).toBeCloseTo(0.93, 2);
-    expect(190.6 / 205.0).toBeCloseTo(0.93, 2);
+    for (const read of [176.6 / 190.0, 190.6 / 205.0]) expect(share(103)).toBeCloseTo(read, 2);
   });
 
   const check = (ref: Falcon9Reference, mission: SimMission, list: Record<string, readonly string[]>) => {
@@ -82,6 +81,7 @@ describe('Falcon 9 against webcast telemetry (point mass)', () => {
     // earlier a booster that is flown home cuts off than the expended one.
     // Real: CRS-16 (RTLS) 145 s and GPS III SV01 (expended) 168 s, ratio 0.863;
     // the events file rounds each to 1 s, so the ratio is good to ±0.006.
+    // Both fly the thrust of 2018 here, as the rows above do.
     // Allowed: ±0.03, the scatter of the three drone-ship flights' own ratios
     // (143, 150 and 152 s over 168 s: 0.851–0.905) about their mean.
     const rtls = flyMission(FALCON9_REFERENCES.find((r) => r.id === 'crs16')!.mission, 'pointMass').eventTime('evt.meco')!;

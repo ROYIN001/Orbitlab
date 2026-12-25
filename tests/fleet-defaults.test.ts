@@ -651,7 +651,7 @@ describe('real missions', () => {
  * whose MEASURED time falls outside its published callout is named in
  * `disagreements with the published callout` below, and that test fails if the
  * set changes — a new disagreement has to be acknowledged, and one that gets
- * fixed has to be removed. There are FIVE of them, and five rows of Vega-C with
+ * fixed has to be removed. There are FIVE of them, and six rows of Vega-C with
  * one cause, listed with their causes in
  * that test's own comment — the same docs/PHYSICS.md §6a tabulates, and
  * the same the assertion at the bottom of this file spells out. It
@@ -868,6 +868,8 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
       // whole sequence runs 10 s ahead of it, because the app drops the P120C as it burns out and the real one stays on for 10 s first (a modelling choice, docs/PHYSICS.md §6a).
       { label: 'P120C burnout', at: evTime('evt.meco'), published: '~136 s', regression: [130, 142] },
       { label: 'P120C separation', at: evTime('evt.stageSep'), published: '~146 s', regression: [130, 142] },
+      // the P120C's separation and the motor's 92.9 s of burn; the manual gives no time for its ignition
+      { label: 'Zefiro 40 cut-off', at: evTime('evt.stageCutoff'), published: '~239 s', regression: [222, 236] },
       { label: 'Zefiro 40 separation', at: evTime('evt.stageSep', 1), published: '~264 s', regression: [247, 261] },
       { label: 'Zefiro 9 ignition', at: evTime('evt.ignition', 2), published: '~272 s', regression: [255, 269] },
       { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~277 s', regression: [260, 274] },
@@ -982,9 +984,9 @@ describe('reference timelines', () => {
    * That is five, which is the number the file header and docs/PHYSICS.md §6a
    * both quote.
    *
-   *  - Vega-C, five more rows with one cause: its P120C goes at T+135.8 s, as it burns out, where the manual's burn time of 135.7 s ends in
-   *    a separation at T+146 s, so all that follows is 10 s ahead of the manual. The Zefiro 9 goes 31 s ahead, as this light payload
-   *    has its orbit after 94 s of the motor's 120. The rows were held before to times without a source
+   *  - Vega-C, six more rows with one cause: its P120C goes at T+136.1 s, as it burns out, where the manual's burn time of 135.7 s ends in
+   *    a separation at T+146 s, so all that follows is 10 s ahead of the manual. The Zefiro 9 goes 19 s ahead, as this light payload
+   *    has its orbit after 106 s of the motor's 120. The rows were held before to times without a source
    *    (~220 s for the fairing, ~231 s for the Zefiro 9), which the launch kits do not show.
    *
    * Soyuz-2.1a's core cut-off (T+294 s vs ~287 s) left it on 2026-10-01, by
@@ -999,7 +1001,7 @@ describe('reference timelines', () => {
    * (T+176 s vs ~157 s) and Long March 3B/E (T+223 s vs ~215 s) both dropped
    * their fairings on the heating placard, which those two trajectories reach
    * 4-12 % later than the operator's callout. Both operators publish a jettison
-   * TIME and fly it, so both now carry `fairing.sepTime` like Ariane 6, Vega-C,
+   * TIME and fly it, so both now carry `fairing.sepTime` like Ariane 6,
    * H-IIA and Long March 2D before them, and both agree by construction.
    * Falcon 9 stays on the physical placard: it is not outside its published
    * window, so there is nothing to model around. (Electron flies its guide's
@@ -1027,6 +1029,7 @@ describe('reference timelines', () => {
       'H3-22, 5 t to 500 km › SRB-3 burnout',
       'PSLV-XL, 1.75 t to sun-synchronous orbit › PS3 cut-off',
       'Vega-C, 1.65 t to 500 km from Kourou › P120C separation',
+      'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 40 cut-off',
       'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 40 separation',
       'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 9 ignition',
       'Vega-C, 1.65 t to 500 km from Kourou › Zefiro 9 separation',
@@ -1043,11 +1046,11 @@ describe('known profile deviations', () => {
   it('Vega-C records the first AVUM+ ignition before the later burn', () => {
     const sim = flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650, 3 * 3600);
     const t = evTime('evt.ignition', 3)(sim);
-    // AVUM+ first trims once the Zefiro 9 is gone, 38 s after its burn, and then waits for the apogee (335.44 s and 3017.7 s while the solids followed
+    // AVUM+ first trims once the Zefiro 9 is gone, 43 s after its cut-off, and then waits for the apogee (335.44 s and 3017.7 s while the solids followed
     // one another at once). A start that gave up its wait for that separation after 30 s relit the spent Zefiro 9 before it.
     expect(t).toBeGreaterThanOrEqual(evTime('evt.stageSep', 2)(sim));
-    expect(t).toBeCloseTo(410.8, 0);
-    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3056.2, 0);
+    expect(t).toBeCloseTo(411.3, 0);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3055.5, 0);
   }, 60000);
 
   /**
@@ -1323,7 +1326,7 @@ describe('single-shot direct insertion', () => {
       // at the full acceptance band, so it shut the engine down the instant the
       // still-climbing perigee crossed the LOW EDGE of the band. It now asks at
       // a quarter of the band (`SINGLE_SHOT_CUTOFF_BAND`), the measurement was
-      // 197.2-198.7 x 200.1-200.6 km (199.5-200.0 x 202.8 on the ascent plan), and the margin below is the assertion
+      // 197.2-198.7 x 200.1-200.6 km (198.3-200.0 x 201.9-202.8 on the ascent plan), and the margin below is the assertion
       // that keeps it honest.
       const peMiss = Math.abs(el.periapsisAlt - 200e3) / 1e3;
       const apMiss = Math.abs(el.apoapsisAlt - 200e3) / 1e3;

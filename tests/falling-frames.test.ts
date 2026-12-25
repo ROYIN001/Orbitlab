@@ -144,8 +144,8 @@ describe('a spent stage falling through the air, as the recorder keeps it', () =
     }
     expect(samples).toBeGreaterThan(500);
     // before: 10.7 km, Blok A on a 60 s span; with the 5 s but no floor in thinning, 4.9 km
-    // under 100 m from an insertion 13 km higher, 101 m now
-    expect(worst).toBeLessThan(110);
+    // 52 m now; 101 m, Blok A at 5 km, while thinning still opened its last kilometres to 60 s
+    expect(worst).toBeLessThan(100);
     // 7.4 s on an idle machine, 9 to 12 s on CI; W-L: the flights cost about seven times what they did (the owner's answer of 2026-12-11)
   }, 60_000);
 });

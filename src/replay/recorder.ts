@@ -84,7 +84,7 @@ const RETRO_EVENT_WINDOW_S = 30;
 import { quatRotate } from '../physics/rigid/math';
 import type { RigidTelemetry } from '../physics/rigid/telemetry';
 import type { AbortState } from '../physics/sim/types';
-import type { Vec3 } from '../physics/vec3';
+import { dot, type Vec3 } from '../physics/vec3';
 import { geodeticFromEcef } from '../astro/base/geodesy';
 
 /** Altitude below which a coast is still an atmospheric one, m. */
@@ -160,8 +160,8 @@ const FALLING_INTERVAL = 5;
  * flight's air and ground are (plan S20-WL, group (b); the base's height with
  * no turn: the recorder holds frames, not the flight's Earth). Above 100 km drag has
  * yet to bend its path. Below 10 km it is close to its terminal speed, and the
- * cubic draws it within 10 m 30 s apart. A fairing or a module's shell spends
- * most of its fall there: counted, it cost six-DOF Vostok-1 77 frames more, past
+ * cubic draws it within 12 m 30 s apart (thinning opens no wider gap there,
+ * `LAST_FALL_GAP`). A fairing or a module's shell spends most of its fall there: counted, it cost six-DOF Vostok-1 77 frames more, past
  * the 101 MB its recording is sized for (tests/heavy/vostok1-recording.test.ts).
  */
 const FALLING_MID = 55e3;
@@ -170,6 +170,11 @@ const FALLING_HALF = 45e3;
 /** A spent body alive between 10 and 100 km up, falling through the air (`FALLING_INTERVAL`). */
 const falling = (debris: readonly { alive: boolean; r: Vec3 }[]): boolean =>
   debris.some((d) => d.alive && Math.abs(geodeticFromEcef(d.r).h - FALLING_MID) < FALLING_HALF);
+
+/** The widest gap thinning opens, s, while a spent body falls through those last 10 km: 60 s apart, Soyuz MS-25's Blok A was drawn 101 m from where it was. */
+const LAST_FALL_GAP = 30;
+const lastFall = (debris: readonly { alive: boolean; r: Vec3; v: Vec3 }[]): boolean =>
+  debris.some((d) => d.alive && dot(d.r, d.v) < 0 && geodeticFromEcef(d.r).h <= FALLING_MID - FALLING_HALF);
 
 /** What the cadence reads: a frame and the simulation's state carry the same fields. */
 type Cadence = Pick<VisualFrame, 'status' | 't' | 'altitude' | 'nextBurnTime' | 'rendezvous' | 'thrust' | 'abort'>;
@@ -966,7 +971,7 @@ export class FlightRecorder implements RecordingSource {
    * through the air (`falling`) has a gap of `FALLING_INTERVAL` at the most,
    * in every pass, and so the last frame of its phase stays too: the dense
    * flight still thins to a frame a second around it, and nothing thins a fall
-   * wider than its 5 s.
+   * wider than its 5 s. Under the falling air's 10 km the most is `LAST_FALL_GAP`.
    */
   private thin(thinnable: (f: VisualFrame) => boolean, gap = Infinity): boolean {
     const kept: VisualFrame[] = [];
@@ -984,7 +989,7 @@ export class FlightRecorder implements RecordingSource {
       if (i > 0 && i < last && f.t < recent && thinnable(f)) {
         const next = this.stored[i + 1];
         // a frame with a spent body falling through the air goes only while the gap stays within its 5 s
-        const floor = falling(f.debris) ? Math.min(gap, FALLING_INTERVAL) : gap;
+        const floor = falling(f.debris) ? Math.min(gap, FALLING_INTERVAL) : lastFall(f.debris) ? Math.min(gap, LAST_FALL_GAP) : gap;
         const spared = floor !== Infinity && (next.t - kept.at(-1)!.t > floor || next.status !== f.status);
         if (seen++ % 2 === 1 && !spared) { dropped++; continue; }
       }

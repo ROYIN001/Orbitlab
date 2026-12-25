@@ -13,16 +13,18 @@ import { createHash } from 'node:crypto';
 // (5c1fb74e… and 14521960… before; recheck-wl's request, with the results built again, db9a1b68…), and the
 // second lasts past the instant it was graded at again, so that it is flown to it and differs. At those instants of the
 // October flights (T+3240 s and T+560 s) neither of today's is over: its goals are pending and its verdict open.
+// And for Soyuz-2.1a's programme read in its own frame (2026-12-25, VALIDATION.md §10): the peak load the re-check of the
+// abort expects moves by 5e-7 g, and nothing else (a6407617… and 666550b2… before; the requests as they were).
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: 'a640761757a8d71a52e7d35381c88eec6d646c67a7eff71b561333b34660027b',
+    output: '1359ed7b9da937ee9a4d25e55d4c7a357f803899430e8fb74de1d050e8c9a151',
     states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
     open: [0, 1],
   },
   'recheck-wl': {
     input: '2ccf4b165dce4965a36717b7247dd03c30ff716517adc7318f7a929268441f26',
-    output: '666550b24cb11870110a6bcdcd7073f43af9eceeb11fe02bea24c55c4d5b303f',
+    output: 'ec4e395c2fc0b1c31214e8a3f5fb2494d4ed99e81484998481bbd4743d7816bd',
     states: ['borderline', 'match', 'match', 'differs', 'differs', 'differs'],
   },
 };

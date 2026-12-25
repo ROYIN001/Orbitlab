@@ -67,7 +67,7 @@ export const FALCON9_DATASET = DATASET;
  * level to the figure's end at T+140 s. Both lines give the same share, 0.93. From there to the cut-off, T+143 to 168 s on these flights, it is held at that:
  * an assumption, not the figure's.
  *
- * It is a property of these five flights (May 2018 to January 2019), not of the vehicle: the flights of 2025 and 2026 push harder after T+60 s. The figure
+ * It is a property of these five flights (May 2018 to January 2019), not of the vehicle: read the same way, the flights of 2025 and 2026 push harder than these five after T+60 s (docs/VALIDATION.md §10). The figure
  * shows no throttle-down for max-Q, which the webcasts call, so the vehicle's own stays and the stage flies the lower of the two. The note speaks for one as
  * well: it models 161 s from lift-off to the cut-off, for which this profile alone needs 415 t of the stage's 410.9. No number of it comes from a flight's telemetry.
  */

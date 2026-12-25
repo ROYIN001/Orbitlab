@@ -98,9 +98,15 @@
  * `vegac/sso/50` d6b40e80b1d3aa6f, `pslvxl/sso/50` d411368fce2dd6d8,
  * `angaraa5/leo/25` cc1d3f3364a9ecfa.
  *
- * Vega-C's coasts between its solids and its fairing's rule (2026-12-25, docs/VALIDATION.md
- * §10): its two rows moved, the other 25 did not. Before: `vegac/leo/50`
- * f2673a4585e11d4b, `vegac/sso/50` 92f6d01728f1fac6.
+ * What was left of the swings (2026-12-25, docs/VALIDATION.md §10): Vega-C's
+ * coasts, masses and fairing rule from its manual; Soyuz-2.1a's programme in its
+ * own frame, and a core flown by the plan on every Soyuz-2 but a crew's and a
+ * Progress's; and a plan that counts a solid stage's tail-off and charges a new
+ * line for turning the nose. 8 rows moved, the other 19 did not. Before:
+ * `soyuz21a/leo/50` 816b10ef4c462ca8, `soyuz21b/leo/50` e6733eda20bf83b5,
+ * `vegac/leo/50` f2673a4585e11d4b, `pslvxl/leo/50` 16540396444040ed,
+ * `soyuz21b/gto/50` 7277ca3680363dc6, `vegac/sso/50` 92f6d01728f1fac6,
+ * `pslvxl/sso/50` f4cf820e13d49875, `angaraa5/leo/25` a6b7079c0cf2450c.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -108,8 +114,8 @@ import { allCases, caseKey, flyCase } from './fleet-harness';
 import { FingerprintSampler } from './flex-golden-harness';
 
 export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
-  'soyuz21a/leo/50': '816b10ef4c462ca8',
-  'soyuz21b/leo/50': 'e6733eda20bf83b5',
+  'soyuz21a/leo/50': '9dbc4a4c80dfa4f2',
+  'soyuz21b/leo/50': '3faaec54c592fff3',
   'protonm/leo/50': 'acdfa3d56957c0f7',
   'angaraa5/leo/50': 'a88368d3a15b5994',
   'falcon9/leo/50': '57e6127e64ad1832',
@@ -117,24 +123,24 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'atlasv551/leo/50': '85c59e6582956cd7',
   'vulcan/leo/50': 'c1f4c16f7f0d9098',
   'ariane64/leo/50': 'e7b212f4c6f511c5',
-  'vegac/leo/50': 'b6a71c851b776d1d',
+  'vegac/leo/50': '56e041f0ca5a5fbd',
   'longmarch2d/leo/50': '3ac032c18ce8d937',
   'longmarch3be/leo/50': '616e03ca1d897c13',
   'h2a202/leo/50': 'fde40623cdbdd54e',
   'longmarch5/leo/50': '0e369d6771902c03',
   'h3/leo/50': 'd1ef50272728218a',
-  'pslvxl/leo/50': '16540396444040ed',
+  'pslvxl/leo/50': '3d1dd54eafc4cc1c',
   'electron/leo/50': '767cf76cda9981bb',
   'starship/leo/50': 'dc28e381039f531c',
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',
   'saturnv/leo/50': '51a40033283f118a',
   'protonm/gto/50': '52f4d0490e3b5b5c',
-  'soyuz21b/gto/50': '7277ca3680363dc6',
+  'soyuz21b/gto/50': '5b316ca6ae2a6cba',
   'ariane64/gto/50': 'ff58f98356e81821',
-  'vegac/sso/50': '723c3f31db0aac54',
-  'pslvxl/sso/50': 'f4cf820e13d49875',
-  'angaraa5/leo/25': 'a6b7079c0cf2450c',
+  'vegac/sso/50': '53c77b6bfbb83c98',
+  'pslvxl/sso/50': '5eec25261116f7ac',
+  'angaraa5/leo/25': '24c719fa5ecaa745',
 };
 
 const CASES = allCases();

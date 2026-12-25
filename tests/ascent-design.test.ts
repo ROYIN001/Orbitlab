@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan } from '../src/types';
+import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan, VehicleSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
+import { remix } from '../src/design/remix';
 import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import * as practice from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
@@ -95,7 +96,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
       expect(Object.keys(sources).sort(), name).toEqual(Object.keys(practice[name as keyof typeof INSERTION_SOURCES]).sort());
       for (const [id, source] of Object.entries(sources)) {
         expect(ALL_VEHICLES.some((v) => v.id === id), id).toBe(true);
-        expect(source.length, id).toBeGreaterThan(20);
+        expect(source.length, id).toBeGreaterThan(40);
       }
     }
     // a Falcon parks low and rises, never above the target's perigee; the Japanese vehicles park above it; any other at it
@@ -123,6 +124,13 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(km('falcon9', { perigee: 250e3, apogee: 35786e3, inclination: 28.6 }, 4000)).toBe(250);
     expect(km('falcon9', high, 4000, { guidance: { ...guidanceForVehicle(vehicleById('falcon9')), design: { handoverQ: 500 } } })).toBe(200);
     expect(km('atlasv551', high, 4000)).toBe(200);
+    // a copy flies the rule; a remix with other stages, on which the 12 t were not measured, keeps the plan's own height
+    const f9 = vehicleById('falcon9'), at285 = (spec: VehicleSpec) =>
+      planMission({ ...mission('falcon9', 'cape', circle(285), 17000), vehicleId: spec.id, vehicleSpec: spec }, siteById('cape'), spec).insertionAltitude / 1e3;
+    expect([at285(remix(f9, [], 'f9-copy', 'F9').spec), at285(remix(f9, [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'f9-short', 'F9').spec)]).toEqual([140, 285]);
+    // and so does a copy whose file writes its keys in another order
+    const turned = (x: unknown): unknown => Array.isArray(x) ? x.map(turned) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, turned(v)])) : x;
+    expect(at285(turned(remix(f9, [], 'f9-copy', 'F9').spec) as VehicleSpec)).toBe(140);
   });
 
   it('sends a payload low before the straight climb runs the stage dry', () => {
@@ -134,15 +142,16 @@ describe('S20-LV: an ascent designed for its mission', () => {
       while (!sim.done && sim.state.t < 6100) sim.step(sim.suggestedDt());
       return { onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit'), kg: sim.vehicle.stages[1].propellant };
     };
-    // the hardest circle of the rule: 300 km at the end of Vandenberg's corridor, the booster on a drone ship. A payload just under the floor gets there straight in (545 kg left); half a tonne above the floor the stage runs dry
-    const under = left(300, 300, 104.9, 11.9e3);
+    // the hardest circle of the rule: 300 km at the end of Vandenberg's corridor, the booster on a drone ship. A payload just under the floor gets there
+    // straight in (246 kg left); half a tonne above the floor the stage runs dry
+    const under = left(300, 300, 112.4, 11.9e3);
     expect(under.onTarget).toBe(true);
-    expect(under.kg).toBeGreaterThan(300);
-    const over = left(300, 300, 104.9, 12.5e3, 300e3);
+    expect(under.kg).toBeGreaterThan(150);
+    const over = left(300, 300, 112.4, 12.5e3, 300e3);
     expect(over.onTarget).toBe(false);
-    expect(over.kg).toBeCloseTo(0, 6);
+    expect(over.kg).toBeLessThan(100); // what a dry stage cannot burn
     // through the low orbit it gets there with tonnes to spare, and so do 13.5 t to a Starlink's circle, which fell back
-    for (const low of [left(300, 300, 104.9, 12.5e3), left(285, 293, 97.6, 13.5e3)]) {
+    for (const low of [left(300, 300, 112.4, 12.5e3), left(285, 293, 97.6, 13.5e3)]) {
       expect(low.onTarget).toBe(true);
       expect(low.kg).toBeGreaterThan(1500);
     }

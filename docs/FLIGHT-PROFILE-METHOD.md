@@ -122,7 +122,7 @@ Declare the frames before comparing anything:
 Settle a figure's frame with the figure itself. Fly its own acceleration along its own pitch in each reading, and
 compare with its own height and speed curves. Starsem's pitch, read above the local horizon, missed the
 figure's height by 5 km at the core's separation; read from the horizon at liftoff, as its footnote says, by 1.6 km.
-The same check found its pitch curve drawn 8.9 s late. Read the footnotes before a curve is set aside as wrong.
+The same check found its pitch curve drawn 8.9 s late and its altitude curve 3.4 s. Read the footnotes before a curve is set aside as wrong.
 
 Soyuz's pitch was also tried in a plane fixed in inertial space. It left the pad's eastward
 speed across the plane: 0.8° of RAAN off an ISS target and up to 9° of yaw on Blok I. The local

@@ -81,9 +81,12 @@
  * '546836a7b9fc6814', sputnik8k71ps 'aadc7b02052f0f83', vostok8k72k
  * '6ddbe09c129fe381', saturnv 'b8bc7a60cf795d8f'.
  *
- * Vega-C's coasts, and the load relief that no longer acts without thrust (2026-12-25,
- * docs/VALIDATION.md §10): the two vehicles that drop a stage above 500 Pa moved, protonm
- * 'ad0817dff6c91624' and vegac '1f8407f7fb184f01' before; the other 19 did not.
+ * What was left of the swings (2026-12-25, docs/VALIDATION.md §10): Vega-C's coasts
+ * and masses, Soyuz-2's core on the plan, a plan that counts a solid stage's
+ * tail-off, and a load relief that no longer acts without thrust. Five moved,
+ * protonm 'ad0817dff6c91624', vegac '1f8407f7fb184f01', soyuz21a '9fb1f005bae97dee',
+ * soyuz21b 'b80221b53b087f32' and pslvxl 'cb735c49a6446ac3' before; the other 16
+ * did not.
  *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
@@ -110,8 +113,8 @@ function sixDofMission(c: FleetCase): MissionConfig {
 }
 
 const FINGERPRINTS: Readonly<Record<string, string>> = {
-  soyuz21a: '9fb1f005bae97dee',
-  soyuz21b: 'b80221b53b087f32',
+  soyuz21a: '5079bcfbfee86961',
+  soyuz21b: 'c6f416bc17d7a211',
   protonm: '9de5babcbf5ca27b',
   angaraa5: 'b6c6bd53f11709ac',
   falcon9: 'b5ce9a4276171ae3',
@@ -119,13 +122,13 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   atlasv551: '383f90e4b7396f2e',
   vulcan: '12ecee7bd030be23',
   ariane64: '0807e44b435f4ad8',
-  vegac: 'dd75df86e7b82c3d',
+  vegac: '4e8e8b91e6c84bd3',
   longmarch2d: 'a76ac2ff52873b80',
   longmarch3be: '981f1c5fb4c494ed',
   h2a202: '242222fbab0ca3ec',
   longmarch5: '4fa6a0900a22203f',
   h3: 'ec7db8fdf14d7832',
-  pslvxl: 'cb735c49a6446ac3',
+  pslvxl: 'b637b37303bb6052',
   electron: 'f4787b6bb5730d10',
   starship: '7a4c4b3dd3ae8620',
   sputnik8k71ps: '83a24600d034eeeb',

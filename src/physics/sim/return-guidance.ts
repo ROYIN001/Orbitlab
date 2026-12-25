@@ -6,8 +6,8 @@
  * here and act on the answers with their own actuators.
  *
  * - `predictDescent`: where the stage comes down if nothing but its own entry
- *   burn acts on it from now on — a point-mass integration of gravity, drag in
- *   the rotating atmosphere and the entry burn the stage is going to fly.
+ *   and landing burns act on it from now on — a point-mass integration of
+ *   gravity, drag in the rotating atmosphere and the two burns.
  * - `boostbackCommand`: which horizontal direction moves that point onto the
  *   target, and how much velocity it still takes. The miss is linear enough in
  *   the horizontal velocity to be solved with a two-by-two finite-difference
@@ -17,9 +17,9 @@
  *   / zero-effort-velocity law of Ebrahimi, Bahrami and Roshanian, 2008, with
  *   no gravity in the horizontal plane).
  *
- * The prediction stops at the landing surface and does not fly the landing
- * burn: the burn is short, starts a few kilometres up nearly straight down,
- * and its divert takes out what the ballistic point and the burn disagree on.
+ * The prediction flies the landing burn too, straight back along the path, and
+ * ends where it has stopped the stage; the burn's divert takes out what the
+ * prediction and the flight disagree on.
  */
 import { DEG, MU_EARTH, OMEGA_EARTH } from '../constants';
 import type { EngineSpec } from '../../types';

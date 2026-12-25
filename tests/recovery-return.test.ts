@@ -301,8 +301,8 @@ describe('point-mass returns', () => {
       expect(d.outcome).toBe('landed');
       expect(d.recovery!.missDistance!).toBeLessThan(d.recovery!.target!.radius);
     }
-    // The ship is stationed where the core comes down, some 900 km downrange
-    // (Of Course I Still Love You was 967 km out for the real flight).
+    // The ship is stationed where the core comes down, some 1,200 km downrange, 1,159 km
+    // in the point mass (Of Course I Still Love You was 967 km out for the real flight).
     const core = sim.debris.find((d) => d.recovery?.target?.kind === 'droneShip')!;
     const ship = targetPosition(core.recovery!.target!, sim.earth, 0);
     const pad = groundPositionEci(sim.site.latitude * DEG, sim.site.longitude * DEG, 0, sim.plan.gmst0);
@@ -311,8 +311,9 @@ describe('point-mass returns', () => {
     expect(range).toBeLessThan(1200e3);
   });
 
-  // Flights that hit the sea 301, 542 and 499 m from the ship while an entry burn ended up to a step past its floor, spread its steering past
-  // it, and the landing burn could lean 20° at most. All three burn down to the floor. With the side boosters expended the core parts at 4 km/s
+  // Flights that hit the sea 313, 269 and 493 m from the ship while an entry burn ended up to a step past its floor, spread its steering past
+  // it, and the landing burn could lean 20° at most. All three burn down to the floor. What lands them is the prediction ending its burn there; the flight's own
+  // step to the floor (debris.ts) only makes the two end alike, and without it they land as well. With the side boosters expended the core parts at 4 km/s
   // and its ship is 1,600 to 1,800 km out; with 18 % kept it has 24 t over and comes down more than 20° off the vertical.
   const home: RecoveryPlan = { core: { kind: 'droneShip' }, boosters: [{ kind: 'landingZone', zoneId: 'lz1' }, { kind: 'landingZone', zoneId: 'lz2' }] };
   it.each([

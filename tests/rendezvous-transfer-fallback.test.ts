@@ -130,7 +130,7 @@ describe('how far the solver is from failing', () => {
       'duration +': 300, 'duration -': 300,
     });
 
-    // the duration: 300 s longer returns null, 100 s longer is solved (measured 10 passes, 576.2 m/s against 42.0 undisplaced)
+    // the duration: 300 s longer returns null, 100 s longer is solved (measured 10 passes, 576.2 m/s against 44.9 undisplaced)
     expect(solve(s, duration + 300)).toBeNull();
     const longer = solve(s, duration + 100)!;
     expect(longer.iterations).toBeGreaterThanOrEqual(9);

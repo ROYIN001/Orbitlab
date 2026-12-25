@@ -1802,7 +1802,7 @@ TMA-19M) or **two-day** (34 orbits, as Soyuz MS-01), and the **docking port**: R
 Prichal from below, Poisk from above, Zvezda's aft port from behind. Pick a launch window
 (**Next window**) so the station's plane is the one the launch reaches.
 
-The rocket puts the spacecraft into an orbit 200 × 242 km above the surface (shown as 187 × 229 km: orbits
+The rocket puts the spacecraft into an orbit 200 × 242 km above the surface (shown as about 187 × 229 km: orbits
 here are measured from the equatorial radius, and the surface at 51.6° is 13 km below it); from there the spacecraft flies
 itself. Its engine fires for the profile's burns — the phase shows *Rendezvous burn* with the
 burn and its Δv, and between them *Phasing* with the time to the next one — then the transfer

@@ -38,7 +38,7 @@ describe('Soyuz MS-10: a strap-on strikes the core', () => {
     expect(bodies).toEqual(['head', 'capsule']);
     expect(sim.state.status).toBe('landed');
     // 2018: an apogee of 93 km, down 402 km downrange, 6.7 g
-    expect(apogee).toBeGreaterThan(82e3);
+    expect(apogee).toBeGreaterThan(90e3);
     expect(apogee).toBeLessThan(104e3);
     expect(sim.state.downrange).toBeGreaterThan(350e3);
     expect(sim.state.downrange).toBeLessThan(500e3);

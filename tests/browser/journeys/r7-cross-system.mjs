@@ -59,14 +59,21 @@ const PASSES = [
   { lang: 'ru', viewport: 'laptop-1280x800', how: 'mouse', label: 'ru-1280' },
 ];
 /**
- * Off the ISS window from Baikonur. A headless flight of the Soyuz-2.1b remix with the crewed spacecraft at
- * this time ends `evt.offTargetOrbit` at T+4135.2 s, only the RAAN missed, the spacecraft burning from T+4063.9 s
- * (docs/development/reports/R7.1-GK1.md; tests/target-plane.test.ts holds the catalogue Soyuz-2.1a to the same).
+ * Off the ISS window from Baikonur. A headless flight of the Soyuz-2.1b remix with the crewed spacecraft of
+ * `CREW_KG` at this time ends `evt.offTargetOrbit` at T+4429.7 s, only the RAAN missed, the spacecraft burning from
+ * T+4308.7 s (docs/development/reports/R7.1-GK1.md for the first such flight; tests/target-plane.test.ts holds the
+ * catalogue Soyuz-2.1a to the same).
  */
 const OFF_WINDOW = '2026-09-19T11:55';
 const ROCKET = 'soyuz21b';
-/** The review's payload: on the published stage masses (S20-LV) this Soyuz-2.1b still brings 7,050 kg to the station's orbit; at 7,150 kg it runs dry. */
+/** The review's payload: this Soyuz-2.1b brings 7,700 kg to the station's orbit; at 7,800 kg it runs dry. */
 const REVIEW = { orbit: 'iss', site: 'baikonur', payloadKg: 6800 };
+/**
+ * The crewed spacecraft's mass, kg. Since the plan flies the core (2026-12-25, VALIDATION.md §10) the rocket takes the
+ * catalogue's 7,150 kg, and up to 7,500, all the way to the station's orbit and the spacecraft's own engine never
+ * burns; step 5 needs a spacecraft that has used some of its propellant. From 7,600 kg it finishes the climb itself.
+ */
+const CREW_KG = 7650;
 /**
  * The learner's last route (src/ui/app-mode.ts MODE_STORAGE_KEY, SECTION_STORAGE_KEY): every page load
  * saves the route it opens on, so the imported learner's first load rewrites them. No other stored value
@@ -260,6 +267,9 @@ async function walk(t, app, { lang, how, label, tag, check, elapsed }) {
 
   // 3. the student's edit, the launch, the pause and the chooser
   await page.locator('#setup select[data-field="setup.satellite"]').selectOption('crew');
+  const mass = page.locator('#setup [data-field="setup.payloadMass"]');
+  await mass.fill(String(CREW_KG));
+  await mass.press('Tab');
   // the note under Launch shows the panel's verdict (src/ui/panel.ts updateVerdict). The crewed spacecraft on
   // this rocket already warns in the window (its ascent margin), so the note must change to the off-window verdict.
   await drawn();

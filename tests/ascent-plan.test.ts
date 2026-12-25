@@ -392,15 +392,16 @@ describe('the nose at a separation', () => {
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
   }, 60_000);
 
-  // The Zefiro 9 just has these two orbits, or just lacks them, and in the middle of its burn the plan comes to end on the AVUM+. It was lost there for up to a
-  // minute; the nose swung by 3.9 and 15.5°, and the second never reached its orbit.
+  // The Zefiro 9 just has these two orbits, or just lacks them, and in the middle of its burn the plan comes to end on the AVUM+. With the coasts and masses of
+  // Vega-C's manual on the plan as it was before, it was lost there for up to a minute: the nose swung by 3.9 and 15.5°, and the second never reached its orbit.
   it.each(['vegac/iss/90', 'vegac/sso/90'])('%s: nor when its last solid falls short of the orbit', (key) => {
     const seen = swings(key);
-    expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
+    expect(largest(seen), JSON.stringify(seen)).toBeLessThan(2); // 0.0° now
   }, 60_000);
 
-  // With 1.5 t the Zefiro 9 leaves the AVUM+ the last 74 m/s, and the plan has to know what the burnt-out motor still gives. It counted that as nothing, was lost at
-  // the burn-out, and turned the nose up by 16° and down again before the AVUM+ lit, with no thrust at all. That is no fall and rise, which is what is counted above.
+  // With 1.5 t the Zefiro 9 leaves the AVUM+ the last 74 m/s, and the plan has to know what the burnt-out motor still gives. With neither that counted nor the turn
+  // charged for, the plan was lost at the burn-out and turned the nose up by 16° and down again before the AVUM+ lit, with no thrust at all; with the turn charged
+  // for alone, by 1.1°; now 0.5°. That is no fall and rise, which is what is counted above.
   it('of Vega-C does not rise and sink again while it waits for the AVUM+', () => {
     let lowest = 90, rise = 0;
     const sim = new Simulation({ vehicleId: 'vegac', satelliteId: 'cubesats', siteId: 'kourou', orbit: { ...orbitById('custom'), perigee: 600e3, apogee: 600e3, inclination: 97.8, argPerigee: 0, raanMode: 'free' }, launchTime: LAUNCH_TIME,
@@ -415,7 +416,7 @@ describe('the nose at a separation', () => {
       rise = Math.max(rise, pitch - lowest);
     }
     expect(sim.state.status).toBe('ascent');
-    expect(rise).toBeLessThan(2);
+    expect(rise).toBeLessThan(1);
   }, 30_000);
 
   // Soyuz-2.1b's nose rose by 24° in the half minute after its core parted, from 11° to the pitch limit, while the core flew the

@@ -115,7 +115,10 @@ export interface PitchLine {
   nose?: number; rate?: number;
 }
 
-/** Where a pitch line takes the stack: its state when the horizontal speed is there or the tanks are dry, the time of that, s, the horizontal speed then still short, m/s, how far the horizon has turned, rad, and the least radius it sinks to on the way, m (Infinity: it only climbs), with the horizontal speed there. */
+/**
+ * Where a pitch line takes the stack: its state when the horizontal speed is there or the tanks are dry, the time of that, s, the horizontal speed then
+ * still short, m/s, how far the horizon has turned, rad, and the least radius it sinks to on the way, m (Infinity: it only climbs), with the horizontal speed there.
+ */
 export interface PlanEnd extends PlanState { t: number; short: number; turned: number; low: number; lowSpeed: number }
 
 /** The line's pitch above the horizon of the moment, `t` s on, the horizon turned by `turned` rad since. */
@@ -196,7 +199,10 @@ const INSIDE = 0.01;
 /** The furthest a correction moves either end, rad. */
 const LONGEST_STEP = 0.35;
 
-/** A plan made at `t0`: its line, the time to go and where it ends, the horizon turning at `turn` rad/s; `sought`: when it was last looked for afresh, s; `miss`: how far it ends from its target, the sum of the squares of its two misses. */
+/**
+ * A plan made at `t0`: its line, the time to go and where it ends, the horizon turning at `turn` rad/s; `sought`: when it was last looked for afresh, s;
+ * `miss`: how far it ends from its target, the sum of the squares of its two misses.
+ */
 export interface AscentPlan { t0: number; line: PitchLine; turn: number; end: PlanEnd; sought: number; miss: number }
 
 /** The pitch the plan asks for at `t`, above the horizon of then, rad. */
