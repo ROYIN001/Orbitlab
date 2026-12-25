@@ -13,7 +13,7 @@ for (const [row, request, digest] of [
   ['recheck-wl', current, '666550b24cb11870110a6bcdcd7073f43af9eceeb11fe02bea24c55c4d5b303f'],
 ]) {
   test(row + ' requires its own inputs, all six statuses in order and the full reply digest', () => {
-    const expected = row === 'recheck' ? records.map(r => ({ ...r, status: 'differs' })) : records;
+    const expected = row === 'recheck' ? records.map((r, i) => ({ ...r, status: 'differs', ...(i < 2 && { recheckedVerdict: 'open' }) })) : records;
     const condition = wlCondition(row, [request], digest, expected);
     assert.ok(acceptsWL(row, { condition, digest }));
     assert.equal(acceptsWL(row, undefined), false);
