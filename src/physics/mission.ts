@@ -516,15 +516,16 @@ export function insertionAltitudeFor(target: ResolvedTarget): number {
  * Ascent losses (gravity + drag + steering) a launcher spends getting to the
  * perigee speed of its insertion orbit, m/s.
  *
- * Measured this wave across the sixteen 50 %-payload LEO rows that reach orbit
- * (tests/probe, `state.losses` at insertion): 1 684 to 2 633 m/s, median
- * 1 970 — gravity 889–1 454, steering 658–1 363, drag 9–114.
+ * Measured across the nineteen 50 %-payload LEO rows that reach orbit
+ * (`state.losses` at insertion, point mass, December 2026): 1 337 to
+ * 2 198 m/s, median 1 590 — gravity 765–1 098, steering 449–1 067, drag 13–157.
  *
- * The constant is 1 750: the low end of that spread, not the middle, and the
- * asymmetry is deliberate. The decision it feeds is "aim at the transfer
- * ellipse or at the parking orbit", and a stack that aims at the ellipse and
- * falls a little short is picked up by the re-planner and the following burns,
- * while one that aims low leaves performance on the table on every flight.
+ * The constant is 1 750. It was chosen at the low end of a spread of 1 684 to
+ * 2 633 m/s (median 1 970), which the ascent plan (`ascent-plan.ts`) brought
+ * down by some 450 m/s: it is above the middle now, so the planner is cautious
+ * by a few hundred m/s where it used to lean the other way. It stays because
+ * the pre-flight verdict, the computed ratings and the sizing of a vehicle
+ * (roadmap D03, D05) are built on the same number, and moving it moves them all.
  *
  * It used to be 1 450, which was below the measured spread entirely — i.e.
  * exactly the figure the doc comment around it called the bug. That was
@@ -618,15 +619,13 @@ export const SUBORBITAL_CUTOFF_ALTITUDE = 150e3;
  * hundred kilograms of payload rather than a broad band, and why "the upper
  * stage has to make up the difference" is only true up to a difference.
  *
- * It is used by the LOFTED HAND-OFF (`AscentGuidance`), where it answers "how
- * much apex does the stage below have to leave the kick stage?", and it is fed
- * the LIVE shortfall the guidance can see rather than the plan's estimate of
- * it. That distinction matters: the plan's `ascentMakeUp` is built on a
- * fleet-wide loss allowance whose spread is ±500 m/s, and the sink is cubic in
- * the shortfall, so the same arithmetic on the plan's number is out by an order
- * of magnitude either way (Proton-M's real losses are 240 m/s above the
- * allowance, Angara-A5's well below it). This is why the pre-flight verdict
- * does not use it and flies the insertion instead.
+ * It gives the plan's `insertionSink`, on the plan's estimate of the shortfall
+ * (`ascentMakeUp`), and no flight reads it: the guidance plans the kick stage's
+ * burn itself (`ascent-plan.ts`). It is a rough figure there. The estimate is
+ * built on a fleet-wide loss allowance whose spread is ±500 m/s, and the sink
+ * is cubic in the shortfall, so it can be out by an order of magnitude either
+ * way. This is why the pre-flight verdict does not use it and flies the
+ * insertion instead.
  *
  * The closed form above is OPEN LOOP: it assumes the kick stage thrusts
  * horizontally throughout and never re-plans. A flown insertion pitches the
@@ -636,8 +635,7 @@ export const SUBORBITAL_CUTOFF_ALTITUDE = 150e3;
  * flight this was calibrated against (Proton-M/Briz-M, 5 750 kg, the
  * hand-over state the guidance actually sees): 236 km open loop against 104 km
  * flown, a factor of 0.44. `SINK_FLOWN_FRACTION` is that measurement, and the
- * value returned here is the FLOWN estimate — the one a control law should
- * plan against.
+ * value returned here is the FLOWN estimate.
  */
 export const SINK_FLOWN_FRACTION = 0.5;
 
@@ -879,7 +877,7 @@ export const DIRECT_APOAPSIS_CAP = 2000e3;
  * A constant whose justification is a measurement should point at the
  * measurement, not carry a snapshot of it, so that is what this does.
  *
- * In the W-L Soyuz-2.1a grid all three payloads close at 200 km, the two
+ * In the Soyuz-2.1a grid all three payloads close at 200 km, the two
  * lighter ones close at 250 km, and none closes at 300 km. Above the
  * ceiling the launcher is aimed at the transfer orbit it CAN fly accurately
  * (200 × target), reaches it with propellant to spare and ends `off target`
@@ -1012,8 +1010,7 @@ export function earthRotationCredit(lat: number, azimuthInertial: number): numbe
  * that fly it, m/s: the perigee speed of that orbit + typical ascent losses −
  * the Earth-rotation credit `vRot` (`earthRotationCredit`).
  *
- * The loss allowance is `ASCENT_LOSS_ALLOWANCE`, the low end of the
- * 1 684–2 633 m/s the fleet actually spends (see its own doc comment for the
+ * The loss allowance is `ASCENT_LOSS_ALLOWANCE` (see its own doc comment for the
  * measurement, for the value, and for why the flat 1 450 m/s it replaces was
  * wrong — the number is deliberately not repeated here, because a figure
  * typed next to the constant it copies is a figure that will be left behind

@@ -159,8 +159,8 @@ not directly comparable vehicle-to-vehicle, since the reference orbit differs.
 | Saturn V, 1969 | US | 3 | Kennedy LC-39A | 118,000 kg | – | – |
 
 Lessons 5.3–5.5 use the last three historical vehicles (roadmap C01). Lesson 5.3 compares
-the simulated Sputnik-1 orbit with the historical 215 × 939 km orbit. The simulation falls
-short of the historical apogee. Lessons 5.4 and 5.5 cover Vostok-1's 181 × 327 km orbit and
+the simulated Sputnik-1 orbit with the historical 215 × 939 km orbit. The simulation reaches
+it (215 × 937 km). Lessons 5.4 and 5.5 cover Vostok-1's 181 × 327 km orbit and
 Apollo 11's parking orbit and translunar injection (an apogee raise to 370 000 km in the lesson).
 The Moon is modelled for Apollo 11's week only, from JPL's DE441 table, in Watch's Apollo 11 flight
 and in launches of it from 13:32:00 to 13:40:45 UTC on 16 July 1969, whose missions fit in that week.
@@ -361,7 +361,7 @@ parts catalogue (`src/data/parts.ts`) from which the 21 vehicles are themselves 
 The figures are the launch physics' own, and estimates are labelled as such (the known gaps are
 in [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md)). The catalogue emits the fleet
 value for value and the built-in flights are unchanged; computed ratings fall within 25 % of seven
-of eight published ones (Vega-C's LEO is 31 % high), and the sized launchers tried need more Δv
+of eight published ones (Vega-C's LEO is 57 % high), and the sized launchers tried need more Δv
 than the planner allows for ([docs/VALIDATION.md](docs/VALIDATION.md) §8).
 
 **Build** designs satellites too (Phase 4, roadmap D06–D07; the cores in `src/orbit/`, the model in
@@ -453,7 +453,7 @@ The mission builder:
 2. For ISS-plane or sun-synchronous missions, click **Next window** to move the launch
    time to the next opportunity when the ascent plane matches the target RAAN.
 3. Optionally open **Guidance parameters** and press **Auto-tune pitch program**; it flies
-   the ascent headlessly for a grid of kick angles, pitch-program rates and lofts and keeps
+   the ascent headlessly for a grid of kick angles and pitch-program rates and keeps
    the one with the largest Δv margin.
 4. Press **Launch**. Use the time-warp control (or `,` / `.` keys) during long coasts, and
    **Skip to next event** to jump to the next planned burn.

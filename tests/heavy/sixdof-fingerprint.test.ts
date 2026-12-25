@@ -68,6 +68,19 @@
  * pslvxl '9d76ae10c4411db3', electron '7ed05446755a150b' before. The other
  * twelve are unchanged.
  *
+ * The ascent plan (2026-12-24, PR #367; docs/PHYSICS.md §5.1) re-records all
+ * 21: the closed loop plans the burn of every stage left, its command swings
+ * at 1°/s at most, and most vehicles have a new pitch-over. They were soyuz21a
+ * '2a0db5905416474f', soyuz21b '95bf4ddf4ea9814c', protonm '9f3ac746ab622482',
+ * angaraa5 'e8f4b7f71d744e3d', falcon9 '56dbd71e153b1018', falconheavy
+ * 'e0c0545519c37734', atlasv551 'c53fdcaa270117d8', vulcan '4e9b47dd13f78d6c',
+ * ariane64 '8857f7ffdc27f59e', vegac '269d299bf90abb60', longmarch2d
+ * '2f580ff191d98778', longmarch3be '443fe1785274d677', h2a202
+ * 'd0e2ada37b7cbd81', longmarch5 'e86ff3876fcaa0ad', h3 'd49f11064770b054',
+ * pslvxl '0c1a9014a118978d', electron 'f95cf4fee780c7f5', starship
+ * '546836a7b9fc6814', sputnik8k71ps 'aadc7b02052f0f83', vostok8k72k
+ * '6ddbe09c129fe381', saturnv 'b8bc7a60cf795d8f'.
+ *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -93,27 +106,27 @@ function sixDofMission(c: FleetCase): MissionConfig {
 }
 
 const FINGERPRINTS: Readonly<Record<string, string>> = {
-  soyuz21a: '2a0db5905416474f',
-  soyuz21b: '95bf4ddf4ea9814c',
-  protonm: '9f3ac746ab622482',
-  angaraa5: 'e8f4b7f71d744e3d',
-  falcon9: '56dbd71e153b1018',
-  falconheavy: 'e0c0545519c37734',
-  atlasv551: 'c53fdcaa270117d8',
-  vulcan: '4e9b47dd13f78d6c',
-  ariane64: '8857f7ffdc27f59e',
-  vegac: '269d299bf90abb60',
-  longmarch2d: '2f580ff191d98778',
-  longmarch3be: '443fe1785274d677',
-  h2a202: 'd0e2ada37b7cbd81',
-  longmarch5: 'e86ff3876fcaa0ad',
-  h3: 'd49f11064770b054',
-  pslvxl: '0c1a9014a118978d',
-  electron: 'f95cf4fee780c7f5',
-  starship: '546836a7b9fc6814',
-  sputnik8k71ps: 'aadc7b02052f0f83',
-  vostok8k72k: '6ddbe09c129fe381',
-  saturnv: 'b8bc7a60cf795d8f',
+  soyuz21a: '9fb1f005bae97dee',
+  soyuz21b: 'b80221b53b087f32',
+  protonm: 'ad0817dff6c91624',
+  angaraa5: 'b6c6bd53f11709ac',
+  falcon9: 'b5ce9a4276171ae3',
+  falconheavy: 'dfbbbf4be16fecc6',
+  atlasv551: '383f90e4b7396f2e',
+  vulcan: '12ecee7bd030be23',
+  ariane64: '0807e44b435f4ad8',
+  vegac: '1f8407f7fb184f01',
+  longmarch2d: 'a76ac2ff52873b80',
+  longmarch3be: '981f1c5fb4c494ed',
+  h2a202: '242222fbab0ca3ec',
+  longmarch5: '4fa6a0900a22203f',
+  h3: 'ec7db8fdf14d7832',
+  pslvxl: 'cb735c49a6446ac3',
+  electron: 'f4787b6bb5730d10',
+  starship: '7a4c4b3dd3ae8620',
+  sputnik8k71ps: '83a24600d034eeeb',
+  vostok8k72k: '1bfae808e046a36d',
+  saturnv: '366cbfce3cf4d23d',
 };
 
 describe('six-DOF fingerprints of the catalogue', () => {

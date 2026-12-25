@@ -17,8 +17,9 @@
  *   records, each flown LIVE by tests/recheck-harness.ts with seeded random
  *   frames and warps: `class-leo`'s first pass, its period typed 0.0004 min
  *   inside the edge of its 0.5 min band (borderline: within the period's
- *   1e-3 min engine tolerance of the bound); `class-leo`'s last flight, 20 t
- *   on a rocket that takes 17.5 t there (a clear fail); `class-abort`, the
+ *   1e-3 min engine tolerance of the bound); `class-leo`'s last flight, 24 t
+ *   on a rocket that leaves it at 200 × 466 km (a clear fail; 20 t until the
+ *   ascent plan of 2026-12-24, which takes 20 t there); `class-abort`, the
  *   Abort pressed at T+60 s on screen and the peak load typed 3 % high (a
  *   clear pass, with a journaled command).
  * - Two DESIGN lessons (T01, T02 for designs; added 2026-10-01 with
@@ -213,7 +214,7 @@ export async function buildRecheckFixtures(): Promise<RecheckFixtures> {
     answers: (g) => ({ c3: expectedOf(g, 'c3') + 0.5 - 0.0004 }),
   });
   const heavy = flyLessonLive(leo, {
-    seed: 12, app: RECORD_APP, at: at(20), edit: (s) => { s.payloadMass = 20_000; },
+    seed: 12, app: RECORD_APP, at: at(20), edit: (s) => { s.payloadMass = 24_000; },
     answers: (g) => ({ c3: expectedOf(g, 'c3') }),
   });
   const escape = flyLessonLive(abort, {

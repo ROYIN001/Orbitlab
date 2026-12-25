@@ -121,9 +121,17 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  * ceiling just above 500 Pa. They were '5c3b2e23a7d00d4b' /
  * 'dfc51740215cffba' and '895af14454c78410' / 'd5af5a2c917ce308'. Angara-A5
  * never reached the ceiling: unchanged.
+ *
+ * The ascent plan (2026-12-24, PR #367; docs/PHYSICS.md §5.1) re-records all
+ * six: the closed loop flies one plan over every stage still to burn, the
+ * command swings at 1°/s at most, and Falcon 9 takes a new pitch-over
+ * (Angara-A5 keeps its 8°). Soyuz-2.1a flies the same
+ * stored programme until its closed loop takes over at T+140 s. They were
+ * '3ab401681da39b07' / 'fc43f36509c8c1df', '81e3e57a4b5fe1fb' /
+ * 'ff5e18a5b5c77360' and '95b9add11dc17758' / '6c4cdfde42b9a7eb'.
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
-  falcon9: { first160s: '3ab401681da39b07', mission: 'fc43f36509c8c1df' },
-  soyuz21a: { first160s: '81e3e57a4b5fe1fb', mission: 'ff5e18a5b5c77360' },
-  angaraa5: { first160s: '95b9add11dc17758', mission: '6c4cdfde42b9a7eb' },
+  falcon9: { first160s: '0c60cac878c1f2a2', mission: '6cfca24b5e186d12' },
+  soyuz21a: { first160s: '617cd2e8e7e6ad19', mission: '330652b17d7a616f' },
+  angaraa5: { first160s: 'ad9e94abe2935fe6', mission: '4887dc192a38d71e' },
 };

@@ -51,12 +51,12 @@
           "recorded": {
             "id": "c2",
             "state": "pass",
-            "value": 1734.3256605096042
+            "value": 2193.620634137064
           },
           "rechecked": {
             "id": "c2",
             "state": "pass",
-            "value": 1734.3256605096042
+            "value": 2193.620634137064
           },
           "tol": 0.01,
           "status": "match"
@@ -68,22 +68,22 @@
           "recorded": {
             "id": "c3",
             "state": "pass",
-            "value": 95.20440040906792,
-            "expected": 94.70480040906791
+            "value": 95.20808476903431,
+            "expected": 94.70848476903431
           },
           "rechecked": {
             "id": "c3",
             "state": "pass",
-            "value": 95.20440040906792,
-            "expected": 94.70480040906791
+            "value": 95.20808476903431,
+            "expected": 94.70848476903431
           },
           "tol": 0.001,
           "status": "borderline",
-          "bound": 95.20480040906791
+          "bound": 95.20848476903431
         }
       ],
-      "flownTo": 3238.103596842863,
-      "steps": 3991,
+      "flownTo": 3268.3170702109774,
+      "steps": 3904,
       "lateActions": 0,
       "dataDiffers": false
     },
@@ -127,12 +127,12 @@
           "recorded": {
             "id": "c2",
             "state": "fail",
-            "value": 20.49417645854593
+            "value": 11.366764821598434
           },
           "rechecked": {
             "id": "c2",
             "state": "fail",
-            "value": 20.49417645854593
+            "value": 11.366764821598434
           },
           "tol": 0.01,
           "status": "match"
@@ -144,21 +144,21 @@
           "recorded": {
             "id": "c3",
             "state": "pass",
-            "value": 88.61141691442815,
-            "expected": 88.61141691442815
+            "value": 91.48634018215222,
+            "expected": 91.48634018215222
           },
           "rechecked": {
             "id": "c3",
             "state": "pass",
-            "value": 88.61141691442815,
-            "expected": 88.61141691442815
+            "value": 91.48634018215222,
+            "expected": 91.48634018215222
           },
           "tol": 0.001,
           "status": "match"
         }
       ],
-      "flownTo": 542.3464113019869,
-      "steps": 3713,
+      "flownTo": 589.512210592317,
+      "steps": 3830,
       "lateActions": 0,
       "dataDiffers": false
     },

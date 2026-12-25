@@ -218,7 +218,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     expect(gradeLesson(l, sim, wrong).verdict).toBe('fail');
   });
 
-  it('A1 Kepler\'s third law: the reached heights pass; the planned axis, 27.5 km off, and a 300 km perigee are outside 25 km', () => {
+  it('A1 Kepler\'s third law: the reached heights pass; the planned axis, 29 km off, and a 300 km perigee are outside 25 km', () => {
     const l = lesson('ipst-a-kepler3');
     const sim = fly(l);
     const { hp, ha } = heights(sim);
@@ -228,7 +228,7 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     const planned = ellipse(250, 35786);
     // W-L put the planned answer 22 km off, inside A1's 25 km; with S20-LV's vehicle data it is just outside: the lesson asks for
     // the heights the event log gives.
-    expect(planned.a - o.a).toBeCloseTo(27.5, 6);
+    expect(planned.a - o.a).toBeCloseTo(29, 6);
     expect(gradeLesson(l, sim, { ...solved, a: planned.a }).verdict).toBe('fail');
     expect(gradeLesson(l, sim, { ...solved, a: ellipse(300, 35786).a }).verdict).toBe('fail');
     // the Earth's radius forgotten
@@ -247,20 +247,18 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     expect(g.lockBroken).toEqual([]);
   });
 
-  it('P1: the reached height gives the period and speed, both the sidereal and solar day are too long', () => {
+  it('P1: the reached height gives the period and speed; the sidereal day still fits, the solar day is too long', () => {
     const l = lesson('ipst-p-geo');
     const sim = fly(l);
     const { hp, ha } = heights(sim);
     const c = circle((hp + ha) / 2);
     expect(gradeLesson(l, sim, c).verdict, why(l, sim, c)).toBe('pass');
     expect(MEASURES['orbit.inclination'].read(sim)!).toBeLessThan(0.5);
-    // At W-L's reached orbit (1 428.86 min), the ideal sidereal period
-    // misses by 7.21 min. The textbook speed still fits its own band.
+    // The flight ends at 1 431.45 min, so the 5 min cover the sidereal day again, as they were set to
+    // (at W-L's orbit, 1 428.86 min, it missed by 7.21 min).
     const textbook = { period: 1436.07, speed: 3.0747 };
     const ideal = gradeLesson(l, sim, textbook);
-    expect(ideal.verdict).toBe('fail');
-    expect(ideal.criteria.find((x) => x.id === 'period')?.state).toBe('fail');
-    expect(ideal.criteria.find((x) => x.id === 'speed')?.state).toBe('pass');
+    expect(ideal.verdict).toBe('pass');
     expect(gradeLesson(l, sim, { ...textbook, period: 1440 }).verdict).toBe('fail');
   }, 30_000); // 1.0 to 3.1 s on CI
 
@@ -414,8 +412,8 @@ describe('each worked solution, graded as late as a warped page may grade it', (
    * that limit (fail at the end, pass 300 s late) so that it would fail the day
    * the grader read the orbit at the grading end. Since W-L, the planned
    * axis missed by 22 km, so only 14.2 rejected it; with S20-LV's vehicle data
-   * it misses by 27.5 km and both do. A 300 km perigee instead of 250 misses
-   * by 52.5 km and must fail in both at every lag.
+   * it missed by 27.5 km, now 29, and both do. A 300 km perigee instead of 250 misses
+   * by 54 km and must fail in both at every lag.
    */
   it('12.1 and 14.2: the planned orbit keeps its verdict at the end and however late it is graded', () => {
     const p = ellipse(250, 35786);

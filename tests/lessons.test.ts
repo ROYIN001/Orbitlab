@@ -130,23 +130,23 @@ describe('each lesson, flown as solved and flown wrong', () => {
     expect(gradeLesson(l, sim, { burn: wrongBurn, period }).verdict).toBe('fail');
   });
 
-  it('1.4 payload and Δv: 17.5 t passes, 18 t misses the reserve and 17 t misses the payload minimum', () => {
+  it('1.4 payload and Δv: 22 t passes, 22.5 t misses the reserve and 21.5 t misses the payload minimum', () => {
     const l = lesson('orbit-payload');
-    const solved = fly(l, (s) => { s.payloadMass = 17500; });
+    const solved = fly(l, (s) => { s.payloadMass = 22000; });
     expect(verdict(l, solved).verdict, verdict(l, solved).detail).toBe('pass');
-    const heavy = gradeLesson(l, fly(l, (s) => { s.payloadMass = 18000; }));
+    const heavy = gradeLesson(l, fly(l, (s) => { s.payloadMass = 22500; }));
     expect(heavy.verdict).toBe('fail');
     expect(heavy.criteria.filter((c) => c.state === 'fail').map((c) => c.id)).toEqual(['reserve']);
     expect(heavy.criteria.find((c) => c.id === 'reserve')!.value).toBeLessThan(150);
     expect(gradeLesson(l, fly(l)).verdict).toBe('fail');
-    const timid = gradeLesson(l, fly(l, (s) => { s.payloadMass = 17000; }));
+    const timid = gradeLesson(l, fly(l, (s) => { s.payloadMass = 21500; }));
     expect(timid.verdict).toBe('fail');
     expect(timid.criteria.find((c) => c.id === 'payload')!.state).toBe('fail');
   }, 30_000); // 1.4 to 4.4 s on CI
 
   it('1.4 grades the same long after the insertion, when the payload has separated and the Δv shown is its own', () => {
     const l = lesson('orbit-payload');
-    const sim = fly(l, (s) => { s.payloadMass = 17500; });
+    const sim = fly(l, (s) => { s.payloadMass = 22000; });
     const atEnd = gradeLesson(l, sim);
     expect(atEnd.verdict).toBe('pass');
     expect(atEnd.criteria.find((c) => c.id === 'reserve')!.value).toBeGreaterThanOrEqual(150);
@@ -166,14 +166,15 @@ describe('each lesson, flown as solved and flown wrong', () => {
     expect(cape.criteria.find((c) => c.id === 'licence')!.state).toBe('fail');
   });
 
-  it('3.1 one engine out: 17.5 t passes; 19 t does not reach the orbit, and 17 t is more than had to come off', () => {
+  it('3.1 one engine out: 22 t passes; 23 t does not reach the orbit, though it does with all nine, and 21.5 t is more than had to come off', () => {
     const l = lesson('fail-engine-out');
-    // S20-LV: 17.75 t is the most that passes on the published second stage (18.25 t before)
-    const solved = fly(l, (s) => { s.payloadMass = 17500; });
+    // since the closed loop plans on every stage left; 17.75 t was the most before
+    const solved = fly(l, (s) => { s.payloadMass = 22000; });
     expect(solved.events.some((e) => e.key === 'evt.engineOut')).toBe(true);
     expect(verdict(l, solved).verdict, verdict(l, solved).detail).toBe('pass');
     expect(gradeLesson(l, fly(l)).verdict).toBe('fail');
-    expect(gradeLesson(l, fly(l, (s) => { s.payloadMass = 17000; })).verdict).toBe('fail');
+    expect(fly(l, (s) => { s.failure = { ...s.failure, mode: 'none' }; }).events.some((e) => e.key === 'evt.targetOrbit')).toBe(true);
+    expect(gradeLesson(l, fly(l, (s) => { s.payloadMass = 21500; })).verdict).toBe('fail');
   }, 30_000); // 1.3 to 3.6 s on CI
 
   it('3.2 a stuck gyro: without the FDIR the vehicle breaks up, and the lesson fails', { timeout: 120_000 }, () => {

@@ -71,3 +71,19 @@ export const slerpLimited = (from: Vec3, to: Vec3, maxAngle: number): Vec3 => {
   }
   return normalize(rotateAxis(from, normalize(axis), maxAngle));
 };
+/**
+ * The same with the elevation above the horizon and the heading turned side by side, `share` of the way at most: between two headings
+ * far apart the shortest way, over which `slerpLimited` goes, climbs above both ends.
+ */
+export const turnLimited = (from: Vec3, to: Vec3, maxAngle: number, up: Vec3, share = 1): Vec3 => {
+  const a = Math.asin(clamp(dot(from, up), -1, 1)), b = Math.asin(clamp(dot(to, up), -1, 1));
+  const level = sub(from, scale(up, dot(from, up))), other = sub(to, scale(up, dot(to, up)));
+  // near the vertical there is no heading to turn
+  if (norm(level) < 0.1 || norm(other) < 0.1) return slerpLimited(from, to, Math.min(maxAngle, share * angleBetween(from, to)));
+  const turn = Math.atan2(dot(cross(level, other), up), dot(level, other));
+  const way = Math.hypot(b - a, turn * (a * b > 0 ? Math.cos(Math.min(Math.abs(a), Math.abs(b))) : 1));
+  const part = way * share > maxAngle ? maxAngle / way : share;
+  if (part >= 1) return normalize(to);
+  const pitch = a + (b - a) * part;
+  return normalize(add(scale(up, Math.sin(pitch)), scale(rotateAxis(normalize(level), up, turn * part), Math.cos(pitch))));
+};

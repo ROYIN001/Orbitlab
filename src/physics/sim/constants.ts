@@ -77,18 +77,13 @@ export const FAIRING_ALTITUDE_FLOOR = 80e3;
 export const RIGID_STEERING_FREEZE_S = 4;
 
 /**
- * Six-DOF vacuum ascent: the guidance command swings no faster than this, rad/s.
- * Near its cut-off the ascent guidance can swing its command at 3-4 °/s (Vulcan's
- * apoapsis ceiling took its Centaur V from 40° to 12° in eight seconds); a
- * gimballed stage follows and coasts away turning that fast, which 27 N attitude
- * thrusters take minutes to stop. A cap on how fast the stage turns, sized on
- * those thrusters, was tried and was too tight for a heavy Centaur that needs to
- * pitch down quickly to hold its apoapsis; this caps only the command's swing,
- * and only at a rate no normal steering reaches. A vehicle may carry its own
- * (`VehicleSpec.ascentCommandRate`; C01: Vostok-K, whose Blok E is not flown on
- * after its cut-off).
+ * The ascent's closed loop, and PEG or IGM after it, swing the nose no faster than this, rad/s, in both models: each
+ * plans anew from wherever the stack is by then, so a slower swing costs little, and none of them steps the command.
+ * It starts from the command as flown: where a rigid body's load relief held it at 500 Pa, or where the gravity turn
+ * left it. It was sized on the stage that coasts away after its cut-off: a gimballed stage follows a command that swings
+ * at 3-4 °/s and keeps the turn, which 27 N attitude thrusters take minutes to stop.
  */
-export const RIGID_ASCENT_COMMAND_RATE = 1 * Math.PI / 180;
+export const ASCENT_COMMAND_RATE = 1 * Math.PI / 180;
 
 /**
  * Six-DOF ascent: below this air-relative Mach number the load relief's limit is

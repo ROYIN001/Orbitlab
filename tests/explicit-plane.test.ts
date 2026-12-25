@@ -247,18 +247,18 @@ function directionsRun(law: ExplicitLaw, iyFor: (s: Sample) => Vec3): Vec3[] {
 }
 
 /**
- * Recorded on the code of commit f72179e, before this rule (17 significant digits): the directions of
+ * IGM's recorded on commit f72179e, PEG's on main 84db95c0 after #367 wrote it anew, both without this rule (17 significant digits): the directions of
  * `directionsRun`, in the order first update, steps 1000, 2000, 3000, 4000, last update before `terminal`; with
  * the same normal at every update (the one of the first update).
  */
 const L5_DIRECTIONS: Record<ExplicitLaw, Vec3[]> = {
   peg: [
-    { x: 0.47279445425682443, y: 0.70730140331876612, z: 0.52553794238598550 },
-    { x: 0.46329547813958005, y: 0.71591228168631027, z: 0.52232834966725583 },
-    { x: 0.43781591361904587, y: 0.73151756415664959, z: 0.52268468421433778 },
-    { x: 0.41045332200599088, y: 0.74725691584757303, z: 0.52262335593830811 },
-    { x: 0.38107043748549663, y: 0.76303853890987483, z: 0.52207040694995888 },
-    { x: -0.15759845821426247, y: 0.88559424691565014, z: 0.43690451565346644 },
+    { x: 0.5119590002509449, y: 0.6846418903816057, z: 0.5188096606625154 },
+    { x: 0.4833912734963622, y: 0.703673727043012, z: 0.5207457753808108 },
+    { x: 0.4502644503565113, y: 0.724274276365823, z: 0.5221960334394665 },
+    { x: 0.41581257532818217, y: 0.7441258377209975, z: 0.5228543198970137 },
+    { x: 0.38007873517680696, y: 0.763119603660265, z: 0.5226744929454652 },
+    { x: -0.13388070279550143, y: 0.8879142810389629, z: 0.4400956565862067 },
   ],
   igm: [
     { x: 0.53090143891504693, y: 0.68204551865112262, z: 0.50294887677163935 },
@@ -271,17 +271,17 @@ const L5_DIRECTIONS: Record<ExplicitLaw, Vec3[]> = {
 };
 
 /**
- * Recorded on the code of commit f72179e (17 significant digits): the directions of `directionsRun` when each
+ * Recorded as L5's are: the directions of `directionsRun` when each
  * update is given the plane through the present position, in the same order as L5's.
  */
 const L6_DIRECTIONS: Record<ExplicitLaw, Vec3[]> = {
   peg: [
-    { x: 0.47279445425682443, y: 0.70730140331876612, z: 0.52553794238598550 },
-    { x: 0.46367714067884824, y: 0.72005667775390680, z: 0.51625758109096487 },
-    { x: 0.43842967594455179, y: 0.74003716374142814, z: 0.51002393623505371 },
-    { x: 0.41107947706727482, y: 0.75922902315524277, z: 0.50456412271665929 },
-    { x: 0.38154059996194883, y: 0.77753274070147482, z: 0.49986959071134646 },
-    { x: -0.15681838439257667, y: 0.86656874243746684, z: 0.47377907187511936 },
+    { x: 0.5119590002509449, y: 0.6846418903816057, z: 0.5188096606625154 },
+    { x: 0.4835168387494105, y: 0.7083931147438056, z: 0.514189324694072 },
+    { x: 0.450410429752118, y: 0.7334776015132782, z: 0.5090589875926371 },
+    { x: 0.4158829688584209, y: 0.7566882441296856, z: 0.5044445037954512 },
+    { x: 0.3800172591532652, y: 0.7779693079707498, z: 0.500350515739869 },
+    { x: -0.13387331463969496, y: 0.869567263438656, z: 0.4753216910505857 },
   ],
   igm: [
     { x: 0.53090143891504693, y: 0.68204551865112262, z: 0.50294887677163935 },
@@ -435,10 +435,10 @@ describe('a flight that never comes near is the flight it was', () => {
 });
 
 /**
- * Recorded on main ad3bfaa1, before this rule (17 significant digits), after Falcon 9's vehicle data moved in #356: the position, velocity and time at the end of the
+ * Recorded on main 84db95c0, without this rule (to the last bit), after #367 wrote PEG and the ascents anew: the position, velocity and time at the end of the
  * ascent of falcon9/iss/50, point mass, calm air, on each law.
  */
 const F5_END: Record<ExplicitLaw, { r: Vec3; v: Vec3; t: number }> = {
-  peg: { r: v3(3933324.970149346, 3364961.7547500907, 4059417.736155605), v: v3(-6277.745159852034, 2763.539599004241, 3791.0434354649474), t: 514.821751580069 },
-  igm: { r: v3(3934133.1472553285, 3364932.30293698, 4058457.0307488493), v: v3(-6276.268950563123, 2764.7563302012663, 3793.787634009939), t: 514.7820458178211 },
+  peg: { r: v3(3926930.8964454, 3359842.457908191, 4069751.2510188837), v: v3(-6284.975349015317, 2771.1605995397586, 3775.8306115800383), t: 505.63175789906126 },
+  igm: { r: v3(3928489.5892602876, 3359348.0485687116, 4068621.1121789166), v: v3(-6283.866372432393, 2771.6900171914344, 3777.0630527075627), t: 505.7006721052514 },
 };

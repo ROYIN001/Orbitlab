@@ -225,7 +225,12 @@ describe('relief ceiling, RC2: ceiling false is the trim torque\'s alone (Falcon
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The Falcon 9 reference mission, as tests/heavy/monte-carlo-matrix.ts builds it. */
-const reference = (): MissionConfig => fleetCaseConfig(referenceCase('falcon9')!);
+const reference = (): MissionConfig => {
+  const cfg = fleetCaseConfig(referenceCase('falcon9')!);
+  return { ...cfg, guidance: { ...cfg.guidance, ...RECORDED_KICK } };
+};
+/** The six-DOF pitch-over the flights below were recorded on. The vehicle's own is 3° since 2026-12-24 (the ascent plan); the rule under test does not turn on it. */
+const RECORDED_KICK = { kickAngle: 3.5, maxTurnRate: 0.3 };
 const SEED = 20260919;
 
 /** A six-DOF simulation as `flyRun` of src/physics/monte-carlo.ts builds it. */
@@ -335,12 +340,15 @@ describe('relief ceiling, RC4: the two flights', () => {
   });
 });
 
-/** RC5: the base `f72179e`'s state at the first step at or after T+60 s, recorded there by running this case. */
+/**
+ * RC5: the base `f72179e`'s state at the first step at or after T+60 s, recorded there by running this case. The last
+ * figure of six of them moved on 2026-12-24, by 3e-13 of the state at most: the command's turn limit rounds otherwise.
+ */
 const RC5_RECORDED = {
   t: 60.00999999999646,
   r: { x: -406935.28419275966, y: 5599676.491530133, z: 3035977.7508288748 },
-  v: { x: -522.7256952028042, y: 224.74506956428564, z: 149.65264647471886 },
-  attitudeQ: { w: 0.5534260456430244, x: 0.1806772305445753, y: -0.17037022781349373, z: 0.7950153054133269 },
+  v: { x: -522.7256952028043, y: 224.7450695642857, z: 149.6526464747187 },
+  attitudeQ: { w: 0.5534260456430244, x: 0.18067723054457507, y: -0.1703702278134936, z: 0.7950153054133271 },
   mass: 398329.238012352,
 };
 

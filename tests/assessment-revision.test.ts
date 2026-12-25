@@ -5,7 +5,7 @@
  *   until the revision goes up and the changed questions are kept in the bank's history. The hash is
  *   the same for the bank the test shipped with (#22, b74679e) and after every change since (#23, #41,
  *   #63, #135) until W-L changed the two numeric readings from the Falcon 9 charts; S20-LV's sourced Falcon 9
- *   data changed the same two again (revision 3).
+ *   data changed the same two again (revision 3), and the ascent planned on the whole burn a third time (revision 4).
  * - A test is read with or without a revision; one from a newer build is left out and left as it is.
  * - Tests stored before W-L still use revision 1 and keep the scores they had. The audit’s results file,
  *   exported on 2026-09-29, still scores as its frozen summary says.
@@ -56,6 +56,7 @@ const PINNED: Readonly<Record<number, string>> = {
   1: '989000665e7d458dd431ac0e814a40445f3036802199e63d3f9080e6b1014d52',
   2: 'ac8a8a29caf3d5c8ab0895b486426e766701f62c7fb1dc3ad3363d9a6efd0773',
   3: 'f15e6bd3c74a584834f5ece93a3fd240d71041321b2b61c1782759d24b254b63',
+  4: 'f149d8673a88c174c9288b583b0d71250d3826b2794377d95fa27c9d1fa50e3c',
 };
 
 const finishedTest = (over: Partial<AssessmentAttempt> = {}): AssessmentAttempt => ({
@@ -95,11 +96,18 @@ describe('the bank revision', () => {
     expect(second.percent).toBe(100);
     expect(score(2, 24, 163.35).percent).toBe(0);
     // Revision 3's bands moved up by a hair: 20.4 kPa and 150.8 s are right at revision 2 only.
-    const current = score(3, 23.95, 163.35);
-    expect(current.questions.map((q) => q.expected)).toEqual([22.21, 157.1]);
-    expect(current.percent).toBe(100);
+    const third = score(3, 23.95, 163.35);
+    expect(third.questions.map((q) => q.expected)).toEqual([22.21, 157.1]);
+    expect(third.percent).toBe(100);
     expect(score(2, 20.4, 150.8).percent).toBe(100);
     expect(score(3, 20.4, 150.8).percent).toBe(0);
+    // Revision 4's moved up again: 20.6 kPa and 151.5 s are right at revision 3 only.
+    const current = score(4, 24.2, 164);
+    expect(current.questions.map((q) => q.expected)).toEqual([22.61, 158.4]);
+    expect(current.percent).toBe(100);
+    expect(score(3, 24.2, 164).percent).toBe(0);
+    expect(score(3, 20.6, 151.5).percent).toBe(100);
+    expect(score(4, 20.6, 151.5).percent).toBe(0);
   });
 
   it('is today\'s bank at the current revision', () => {

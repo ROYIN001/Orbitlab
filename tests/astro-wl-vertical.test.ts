@@ -19,7 +19,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { AscentGuidance, type GuidanceCommand, type GuidanceInputs } from '../src/physics/guidance';
-import { AscentGuidance as TodaysGuidance } from './fixtures/astro/wl/legacy/guidance';
+import { AscentGuidance as TodaysGuidance, type GuidanceInputs as TodaysInputs } from './fixtures/astro/wl/legacy/guidance';
 import { DEFAULT_GUIDANCE } from '../src/physics/defaults';
 import { enuFrame } from '../src/physics/orbital';
 import { ecefFromGeodetic, ellipsoidNormal } from '../src/astro/base/geodesy';
@@ -45,14 +45,16 @@ const revive = (o: unknown): unknown => {
   if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, revive(x)]));
   return o;
 };
-/** The recorder left `timeToGo` out (a function); neither the vertical rise nor the kick reads it. */
+/** The recorder left `timeToGo` out (a function), and `burnAhead` came after it; neither the vertical rise nor the kick reads them. */
 const timeToGo = (dv: number) => dv / 10;
+const burnAhead = () => [];
+type Inputs = GuidanceInputs & TodaysInputs;
 
 interface Flight {
   case: string; jd0: number;
   guidance: { params: GuidanceParams; azimuthRotating: number; ascentInclination: number; insertionAltitude: number;
     insertionApoapsis: number; suborbital: unknown; plane: Vec3 | null };
-  states: { t: number; phase: string; inputs: Omit<GuidanceInputs, 'timeToGo'> }[];
+  states: { t: number; phase: string; inputs: Omit<Inputs, 'timeToGo' | 'burnAhead'> }[];
 }
 const FLIGHTS = (STATES.flights as unknown[]).map((f) => revive(f) as Flight);
 
@@ -77,7 +79,7 @@ describe('astro-wl: the vertical, (ii) the vertical rise flies the plumb line', 
         const n0 = normals.normals[j];
         expect(n0.t).toBe(s.t);
         const plumb = v3(n0.normal[0], n0.normal[1], n0.normal[2]);
-        const cmd: GuidanceCommand = guidance.update({ ...s.inputs, timeToGo, plumb });
+        const cmd: GuidanceCommand = guidance.update({ ...s.inputs, burnAhead, plumb });
         expect(cmd.phase, `${f.case} t ${s.t}`).toBe('vertical');
         const off = angle(cmd.dir, plumb);
         if (!(off <= 1e-11)) misses.push(`${f.case} t ${s.t}: ${off} rad`);
@@ -100,11 +102,11 @@ describe('astro-wl: the vertical, (iii) the kick and the programme from the plum
   const downrange = add(scale(north, Math.cos(AZIMUTH)), scale(east, Math.sin(AZIMUTH)));
   const c = cross(up, downrange);
   const nP = normalize(add(plumb, scale(c, -dot(plumb, c))));
-  const template = revive(STATES.flights[1].states[0].inputs) as Omit<GuidanceInputs, 'timeToGo'>;
+  const template = revive(STATES.flights[1].states[0].inputs) as Omit<Inputs, 'timeToGo' | 'burnAhead'>;
   /** Inputs at the pad's point at time t, at rest relative to the ground (no air speed, no dynamic pressure). */
-  const at = (t: number, altitudeAGL: number, withPlumb: boolean): GuidanceInputs => ({
+  const at = (t: number, altitudeAGL: number, withPlumb: boolean): Inputs => ({
     ...template, t, r, v: v3(0, 0, 0), vAir: v3(0, 0, 0), q: 0, altitudeAGL, altitude: altitudeAGL + 90, apoapsisAlt: altitudeAGL + 90,
-    requireDownrangeKick: false, timeToGo, ...(withPlumb ? { plumb } : {}),
+    requireDownrangeKick: false, timeToGo, burnAhead, ...(withPlumb ? { plumb } : {}),
   });
   const KICK: GuidanceParams = { ...DEFAULT_GUIDANCE, kickAngle: 6, kickDuration: 8 };
   const PROGRAMME: GuidanceParams = { ...DEFAULT_GUIDANCE, pitchProgram: [[0, 90], [5, 90], [5 + THETA_F, 90 - THETA_F], [12, 80], [300, 20]] };
@@ -151,7 +153,7 @@ describe('astro-wl: the vertical, (iii) the kick and the programme from the plum
     for (const f of FLIGHTS) {
       const now = guidanceOf(f, AscentGuidance), today = guidanceOf(f, TodaysGuidance);
       for (const s of f.states) {
-        const inputs: GuidanceInputs = { ...s.inputs, timeToGo };
+        const inputs: Inputs = { ...s.inputs, timeToGo, burnAhead };
         expect(now.update(inputs), `${f.case} t ${s.t}`).toEqual(today.update(inputs));
       }
     }

@@ -140,7 +140,7 @@ describe('how far the solver is from failing', () => {
     expect(solve(s, duration - 1000)).toBeNull();
     expect(solve(s, duration - 300)).toBeNull();
     const shorter = solve(s, duration - 100)!;
-    expect(shorter.iterations).toBe(8);
+    expect(shorter.iterations).toBe(9); // 8 before the ascent plan (2026-12-24)
     within10(norm(shorter.dv), 421.7);
 
     // cross-track below the grid: 300 m returns null, 100 m is solved (measured 6 passes, at 151.4 m/s: the transfer turns
@@ -177,7 +177,7 @@ describe('a failed transfer solution, flown', () => {
   it('with the solver left alone, the flight docks', () => {
     const f = flight(false);
     expect(f.transfer.key).toBe('evt.rendezvousBurn');
-    expect(f.transfer.params).toEqual({ burn: 'dv3', dv: 42 }); // measured 42.0 m/s, solved in 2 passes to 0.17 m
+    expect(f.transfer.params).toEqual({ burn: 'dv3', dv: 42.4 }); // measured 42.4 m/s (42.0 before the ascent plan), solved in 2 passes
     expect(f.late).toBeLessThan(1);
     // measured 2,144 m at the arrival: the aim point, where the braking burn hands over to Kurs
     within10(f.atArrival, 2145);

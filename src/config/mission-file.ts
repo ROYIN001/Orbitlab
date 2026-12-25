@@ -16,7 +16,7 @@ import { SATELLITES } from '../data/satellites';
 import { ORBIT_PRESETS } from '../data/orbits';
 import { DEFAULT_FAILURE } from '../physics/defaults';
 import { defaultDynamics } from '../physics/rigid/config';
-import { GUIDANCE_FIELDS, parseUtcDateTime, validateConfigInput, vehicleGuidanceFigureValid, type ConfigInput, type ValidationCode } from './validation';
+import { GUIDANCE_FIELDS, RETIRED_GUIDANCE, parseUtcDateTime, validateConfigInput, vehicleGuidanceFigureValid, type ConfigInput, type ValidationCode } from './validation';
 
 /** What the file says it is. */
 export const MISSION_FORMAT = 'orbitlab.mission';
@@ -198,8 +198,10 @@ function overlay(m: Record<string, unknown>, fallback: MissionState, issues: Mis
   }
   if (m.payloadMass !== undefined) out.payloadMass = m.payloadMass as number;
   if (m.guidanceOverrides !== undefined) {
-    if (isRecord(m.guidanceOverrides)) out.guidanceOverrides = clone(m.guidanceOverrides) as Partial<GuidanceParams>;
-    else issues.push({ field: 'setup.guidance', code: 'selection' });
+    if (isRecord(m.guidanceOverrides)) {
+      out.guidanceOverrides = clone(m.guidanceOverrides) as Partial<GuidanceParams>;
+      for (const key of RETIRED_GUIDANCE) delete out.guidanceOverrides[key];
+    } else issues.push({ field: 'setup.guidance', code: 'selection' });
   }
   if (m.failure !== undefined) {
     if (isRecord(m.failure)) out.failure = { ...DEFAULT_FAILURE, ...clone(m.failure) } as FailureConfig;

@@ -235,6 +235,32 @@ Asked which form to use after the first, the owner answered "ทำให้ไ�
 
 The rows are in `tests/fixtures/astro/evidence/explicit-plane/`.
 
+## 12. The heavy run, and main after #367
+
+**The one heavy and fleet run failed on one flight** ([51694913264](https://github.com/ROYIN001/Orbitlab/actions/runs/51694913264), on `6ebf91fd`): Falcon Heavy `leo/25` on IGM in six-DOF, the flight this package began with. The other 42 files passed. It should have been flown before the run was spent, and was not. The plane was not the cause: the nose swung less (0.3 °/s for 2.5) and more attitude gas was left after the ascent (22.1 kg for 21.7). The coasts then used nearly all of it, on both codes, and the last burn could not be pointed. At seven payloads from 96 to 104 % main reached its target at two and this branch at four.
+
+**#367 mended that**, with the work of #364 on the burns after the ascent. It also wrote PEG and the ascents anew, so everything was flown again: main `84db95c0` against the same with this rule. The swing is still there without the rule, and the rule still takes it away.
+
+| On target, or as said | Main after #367 | With the rule |
+|---|---|---|
+| Falcon Heavy `leo/25`, six-DOF, IGM and PEG | both, 18.2 and 8.7 kg of gas left | both, 18.5 and 9.1 kg |
+| 233 flights with the node set (35 designed by the app) | 210 (35) | 210 (35), none lost |
+| 71 designed missions | 71 | 71 |
+| 102 flights on PEG and IGM by hand | 102 | 102 |
+| 280 flights with a failure: in orbit, on target | 50, 38 | 50, 38, the same flights |
+| 824 flights of the review | 705 | 708: four lost, seven gained |
+| of them, 342 on a pitch-over the app designed | 342 | 342 |
+| 12 designed ascents in six-DOF, in the crosswind | 9 | 9 |
+| A change above 1 °/s, in the 233, the 102 and the 71 | 107, 41, 6 | 9, 6, 0 |
+
+- **Lost:** Soyuz-2.1b from Plesetsk again, on a law chosen by hand, at 65° (three flights) and 67.1° (one): the node ends 1.5° to 2.1° from the one set. The seven gained are the same vehicle, at 63.5° and 64°, and from Vostochny at 45° and 52°.
+- **The swings left** are Soyuz-2.1b, Proton-M and Vostok on a law chosen by hand. In one the rule makes it worse: Soyuz-2.1b `gto/90` on PEG to a set node, 12.8 °/s for 6.3. Proton-M `gto/50` on PEG is left with 33.5 m/s less.
+- **The search** chooses the same pitch-over in 70 of the 71 missions. Electron `iss/90` gets 16.2° for 33°, is on target, and has 967 m/s left for 1,112. Flown on main's design the two codes agree to the last figure. One trial of the search, at 24°, does not settle on either code and ends at another reserve on each, which sends the search to the other side. In six-DOF that new ascent swings by 4.5 °/s, for 0.03. It is the search that is fragile there, and that is left for later work.
+- **H3 to `sso`** in six-DOF still ends off target on both codes, all three payloads, now within 7 km of the height.
+- **Pins.** PEG's directions in L5 and L6 and both states of F5 are recorded again on `84db95c0` without the rule. With it they are the same to the last bit.
+
+The rows are in `tests/fixtures/astro/evidence/explicit-plane/after-367/`.
+
 ## Appendix: the scratch switches the forms were flown with
 
 Not committed. Applied at the call of `explicit.update` in `src/physics/simulation.ts` on `f72179e`, with a field `protoPlane: Vec3 | null`.

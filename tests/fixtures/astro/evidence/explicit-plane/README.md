@@ -16,3 +16,5 @@ Evidence for `docs/development/reports/explicit-plane.md` §11. `[before, after]
 | `*.ts.txt`, `build.mjs.txt` | the programs, kept as they ran, with the paths of the machine they ran on |
 
 `swing`: the largest change of `yawDeg` between readings 1 s apart with t_go above 20 s, deg/s, and `at` its time. `dv`: left at the end, m/s. `dInc`, `node`: from the target, deg. `ok`: the fleet's acceptance; `on`: `evt.targetOrbit`.
+
+`after-367/` holds the same sets flown again for §12: main `84db95c0`, and the same with the rule. `designed-71` and `node-set-233` have grown with the cases main now accepts; `falconheavy-sixdof-2` is the flight the heavy run failed on, with the attitude gas left, kg.

@@ -12,29 +12,29 @@ export const TRACK3: readonly unknown[] = [
     id: 'fail-engine-out', track: 3, order: 1, mode: 'explore', domains: [6, 3], tags: ['failure', 'm_pl'],
     title: { en: 'One engine out', ru: 'Отказ одного двигателя', th: 'เครื่องยนต์ดับหนึ่งเครื่อง' },
     brief: {
-      en: 'One of Falcon 9\'s nine first-stage engines will fail at T+80 s. The rocket can still reach orbit — the other eight burn longer and the guidance flies on — but not with 19 t on top. Take off as little payload as you must: reach the 500 km target orbit carrying at least 17.5 t. The failure is fixed; only the payload mass may be changed.',
-      ru: 'Один из девяти двигателей первой ступени Falcon 9 откажет на T+80 с. Ракета всё ещё может выйти на орбиту — остальные восемь работают дольше, и система наведения продолжает полёт, — но не с 19 т нагрузки. Снимите столько нагрузки, сколько необходимо, и не больше: выйдите на целевую орбиту 500 км с нагрузкой не менее 17,5 т. Отказ задан; изменять можно только массу полезной нагрузки.',
-      th: 'เครื่องยนต์หนึ่งในเก้าเครื่องของขั้นที่ 1 ของ Falcon 9 จะดับที่ T+80 วินาที จรวดยังเข้าวงโคจรได้ เพราะอีกแปดเครื่องจะเผาไหม้นานขึ้นและระบบนำวิถียังบินต่อ แต่ไม่ใช่เมื่อบรรทุก 19 ตัน ให้ลดน้ำหนักบรรทุกเท่าที่จำเป็นเท่านั้น: เข้าวงโคจรเป้าหมาย 500 กม. โดยบรรทุกไม่น้อยกว่า 17.5 ตัน ความล้มเหลวถูกกำหนดไว้แล้ว เปลี่ยนได้เฉพาะมวลน้ำหนักบรรทุก',
+      en: 'One of Falcon 9\'s nine first-stage engines will fail at T+80 s. The rocket can still reach orbit — the other eight burn longer and the guidance flies on — but not with 23 t on top. Take off as little payload as you must: reach the 500 km target orbit carrying at least 22 t. The failure is fixed; only the payload mass may be changed.',
+      ru: 'Один из девяти двигателей первой ступени Falcon 9 откажет на T+80 с. Ракета всё ещё может выйти на орбиту — остальные восемь работают дольше, и система наведения продолжает полёт, — но не с 23 т нагрузки. Снимите столько нагрузки, сколько необходимо, и не больше: выйдите на целевую орбиту 500 км с нагрузкой не менее 22 т. Отказ задан; изменять можно только массу полезной нагрузки.',
+      th: 'เครื่องยนต์หนึ่งในเก้าเครื่องของขั้นที่ 1 ของ Falcon 9 จะดับที่ T+80 วินาที จรวดยังเข้าวงโคจรได้ เพราะอีกแปดเครื่องจะเผาไหม้นานขึ้นและระบบนำวิถียังบินต่อ แต่ไม่ใช่เมื่อบรรทุก 23 ตัน ให้ลดน้ำหนักบรรทุกเท่าที่จำเป็นเท่านั้น: เข้าวงโคจรเป้าหมาย 500 กม. โดยบรรทุกไม่น้อยกว่า 22 ตัน ความล้มเหลวถูกกำหนดไว้แล้ว เปลี่ยนได้เฉพาะมวลน้ำหนักบรรทุก',
     },
     debrief: {
-      en: 'Engine-out capability: with eight engines of nine the first stage keeps all its propellant but has less thrust, so it burns longer and loses more to gravity. The loss shows as Δv the second stage no longer has — about 100 m/s here, which is why a little payload had to come off.',
-      ru: 'Живучесть при отказе двигателя: с восемью двигателями из девяти первая ступень сохраняет всё топливо, но тяга меньше, поэтому ступень работает дольше и больше теряет на гравитацию. Потеря проявляется как Δv, которого не хватает второй ступени, — здесь около 100 м/с, поэтому пришлось немного уменьшить нагрузку.',
-      th: 'ความสามารถรับมือเครื่องยนต์ดับ: เมื่อเหลือแปดในเก้าเครื่อง ขั้นที่ 1 ยังมีเชื้อเพลิงครบแต่แรงขับน้อยลง จึงเผาไหม้นานขึ้นและสูญเสียจากแรงโน้มถ่วงมากขึ้น การสูญเสียนี้ปรากฏเป็น Δv ที่ขั้นที่ 2 ไม่มีอีกต่อไป ในที่นี้ประมาณ 100 ม./วินาที จึงต้องลดน้ำหนักบรรทุกลงเล็กน้อย',
+      en: 'Engine-out capability: with eight engines of nine the first stage keeps all its propellant but has less thrust, so it burns longer and loses more to gravity. The loss shows as Δv the second stage no longer has — about 50 m/s here, which is why a little payload had to come off.',
+      ru: 'Живучесть при отказе двигателя: с восемью двигателями из девяти первая ступень сохраняет всё топливо, но тяга меньше, поэтому ступень работает дольше и больше теряет на гравитацию. Потеря проявляется как Δv, которого не хватает второй ступени, — здесь около 50 м/с, поэтому пришлось немного уменьшить нагрузку.',
+      th: 'ความสามารถรับมือเครื่องยนต์ดับ: เมื่อเหลือแปดในเก้าเครื่อง ขั้นที่ 1 ยังมีเชื้อเพลิงครบแต่แรงขับน้อยลง จึงเผาไหม้นานขึ้นและสูญเสียจากแรงโน้มถ่วงมากขึ้น การสูญเสียนี้ปรากฏเป็น Δv ที่ขั้นที่ 2 ไม่มีอีกต่อไป ในที่นี้ประมาณ 50 ม./วินาที จึงต้องลดน้ำหนักบรรทุกลงเล็กน้อย',
     },
     mission: missionDoc({
-      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'cubesats', payloadMass: 19000, orbitId: 'leo',
+      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'cubesats', payloadMass: 23000, orbitId: 'leo',
       failure: { ...DEFAULT_FAILURE, mode: 'engineOut', time: 80, stage: 0 },
       dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 },
     }),
     locked: ['setup.vehicle', 'setup.site', 'setup.satellite', 'setup.orbit', 'setup.failure', 'setup.dynamics.model', 'setup.guidance'],
     criteria: [
       { id: 'orbit', kind: 'outcome', is: 'target' },
-      { id: 'payload', kind: 'measure', measure: 'payload', min: 17500 },
+      { id: 'payload', kind: 'measure', measure: 'payload', min: 22000 },
     ],
     hints: [
       { en: 'With eight engines the first stage has the same propellant but less thrust: it burns longer and loses more to gravity.', ru: 'С восемью двигателями у первой ступени то же топливо, но меньше тяга: она работает дольше и больше теряет на гравитацию.', th: 'เมื่อเหลือแปดเครื่อง ขั้นที่ 1 มีเชื้อเพลิงเท่าเดิมแต่แรงขับน้อยลง จึงเผาไหม้นานขึ้นและเสียให้แรงโน้มถ่วงมากขึ้น' },
       { en: 'Compare "Δv left" with a flight of the same mass without the failure: the difference is what the lost engine costs.', ru: 'Сравните «Остаток Δv» с полётом той же массы без отказа: разница — цена потерянного двигателя.', th: 'เปรียบเทียบ «Δv คงเหลือ» กับเที่ยวบินมวลเดียวกันที่ไม่มีความล้มเหลว ผลต่างคือราคาของเครื่องยนต์ที่เสียไป' },
-      { en: 'The engine costs about 100 m/s, and at the second stage 500 kg of payload is worth about 80 m/s.', ru: 'Двигатель стоит около 100 м/с, а на второй ступени 500 кг нагрузки эквивалентны примерно 80 м/с.', th: 'เครื่องยนต์ที่เสียไปมีค่าประมาณ 100 ม./วินาที และที่ขั้นที่ 2 น้ำหนักบรรทุก 500 กก. เทียบได้กับประมาณ 80 ม./วินาที' },
+      { en: 'The engine costs about 50 m/s, and at the second stage 500 kg of payload is worth about 65 m/s.', ru: 'Двигатель стоит около 50 м/с, а на второй ступени 500 кг нагрузки эквивалентны примерно 65 м/с.', th: 'เครื่องยนต์ที่เสียไปมีค่าประมาณ 50 ม./วินาที และที่ขั้นที่ 2 น้ำหนักบรรทุก 500 กก. เทียบได้กับประมาณ 65 ม./วินาที' },
     ],
   },
   {

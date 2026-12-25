@@ -27,11 +27,12 @@ import type { Simulation, SimEvent } from './physics/simulation';
 import type { VisualFrame, StageFrame } from './physics/frame';
 import type { CameraMode } from './render/cameras';
 import type { Feasibility } from './ui/panel';
-import { ALL_VEHICLES, missionVehicle, vehicleById } from './data/vehicles';
+import { ALL_VEHICLES, missionVehicle, payloadVehicle, vehicleById } from './data/vehicles';
 import { SITES, siteById } from './data/sites';
-import { SATELLITES, satelliteById } from './data/satellites';
+import { SATELLITES, missionSatellite, satelliteById } from './data/satellites';
 import { ORBIT_PRESETS } from './data/orbits';
 import { resolveTarget } from './physics/mission';
+import { guidanceForVehicle, withKickAngle } from './physics/defaults';
 import { DEG, RAD } from './physics/constants';
 import { FAILURE_MODES, GUIDANCE_FIELDS, NUMBER_FIELDS, fieldLimits, flightHomeCapable, guidanceLimits, numericIssue, issueText, ownFlight, parseUtcDateTime, assertConfigInput } from './config/validation';
 import { LANDING_ZONES } from './data/landing-zones';
@@ -465,7 +466,9 @@ function applyConfigureInput(host: McpAppHost, rawInput: unknown): { notices: st
     state.failure = { ...state.failure, stage: v };
   }
   if (input.guidance !== undefined) {
-    state.guidanceOverrides = { ...state.guidanceOverrides, ...parseGuidanceInput(input.guidance, missionVehicle(state)) };
+    const given = parseGuidanceInput(input.guidance, missionVehicle(state));
+    const own = guidanceForVehicle(payloadVehicle(missionVehicle(state), missionSatellite(state)), undefined, state.dynamics?.model);
+    state.guidanceOverrides = { ...(given.kickAngle === undefined ? state.guidanceOverrides : withKickAngle(own, state.guidanceOverrides, given.kickAngle)), ...given };
   }
   // --- P05: a vehicle, physics or wind edit keeps the flexible-body settings already chosen.
   const priorFlex = live.dynamics?.flex;

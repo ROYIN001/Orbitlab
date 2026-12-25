@@ -14,15 +14,15 @@ import { flyMission } from './flight-harness';
 import { FALCON9_REFERENCES, TOLERANCE } from './reference-data';
 import { falcon9Rows, formatRows } from './compare';
 
-/** W-L head, CI 48849168548; crs16 and ssoA re-recorded on S20-LV's vehicle data. The older lists are in VALIDATION. */
+/** On the ascent plan and its kick, 3° (2026-12-24): 51 of the 66 rows agree, as before it, but not the same ones. The older lists are in VALIDATION. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
-  crs16: ['T+100/speed'],
+  crs16: ['T+100/speed', 'T+140/speed', 'meco/altitude'],
   // (the three drone-ship flights re-measured with their lone first stage's reserve sized for the mission,
   // `droneShipReserve` — docs/VALIDATION.md, "The drone-ship reserve sized for the mission")
-  ssoA: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
-  iridium8: ['maxQ/time', 'T+140/speed'],
-  bangabandhu1: ['maxQ/time', 'T+100/altitude', 'T+140/altitude', 'meco/speed', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+60/speed', 'seco1/altitude'],
+  ssoA: ['T+100/speed', 'T+140/speed', 'meco/speed'],
+  iridium8: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
+  bangabandhu1: ['maxQ/time', 'seco1/altitude'],
+  gps3sv01: ['maxQ/time', 'T+140/speed', 'seco1/altitude'],
 };
 
 /**

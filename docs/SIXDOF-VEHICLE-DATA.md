@@ -380,7 +380,8 @@ Soyuz-2.1a included:
   ceiling took its Centaur V from 40° to 12° in 8 s); a gimballed stage followed it and coasted
   away turning that fast, and 27 N thrusters take minutes to stop that. The six-DOF command is now
   rate-limited to 1 °/s in vacuum ascent — faster than any normal steering, so only those swings
-  are touched. A cap on how fast the stage itself may turn, sized on its thrusters, was tried and
+  are touched. Since 2026-12-24 the limit holds in both flight models, from the moment the closed loop has a share
+  in the command, and the apoapsis ceiling is gone (PHYSICS.md §5.1). A cap on how fast the stage itself may turn, sized on its thrusters, was tried and
   was too tight for a heavy Centaur that has to pitch down quickly to hold its apoapsis. And a burn
   now waits for its attitude as long as the stage's thrusters need to stop the rotation it has and
   swing half a turn, with half as much again in hand (never less than the 240 s pre-orientation,
@@ -428,7 +429,9 @@ Soyuz-2.1a included:
 Per-vehicle six-DOF guidance: where the point-mass programme pitches over at an angle of attack a
 rigid airframe cannot hold near max-Q, the vehicle carries its own six-DOF overrides
 (`guidanceDefaultsSixDof` in `src/data/vehicles.ts`): Soyuz-2.1a's early, longer kick (the
-programme it was accepted with) and Atlas V's 8° kick in place of 6°.
+programme it was accepted with), Angara-A5's 8°, and three historical vehicles' (Vostok, Mercury-Redstone, Saturn V 506) likewise. Falcon 9's 3.5° kick,
+fitted to webcast telemetry (VALIDATION.md, F5), was retired on 2026-12-24, and so were Sputnik's 5° and Vostok-K's 4° over 12 s:
+both models fly one programme (PHYSICS.md §5.2).
 
 ## The flexible vehicle (roadmap P05, 2026-09-23)
 
@@ -503,7 +506,7 @@ Three vehicles for the historical lessons (5.3–5.5), each flown on the mission
   turbine-exhaust nozzles taking 2 % of the thrust (E), and a kerolox load at a mixture ratio of
   2.5 (E). Both fly Soyuz-2.1a's 65 % trim allowance (`R7_TRIM_SHARE_VEHICLES` in
   `rigid/runtime.ts`), since they have the same core and strap-ons. As a rigid body, Sputnik
-  flies a 5° kick: with the 4° of Soyuz-2.1a it stopped at 211 × 771 km.
+  flies the point mass's kick, 8° over 12 s, since 2026-12-24 (5° before).
 - **Saturn V (SA-506, 1969)**: `sic` (5 F-1), `sii` (5 J-2) and `sivb` (1 J-2, restartable).
   The outer four engines of each cluster gimbal (±6° F-1, ±7° J-2) and the centre engine is
   fixed. The S-IVB's single J-2 gimbals ±7°, and its auxiliary propulsion system is a
@@ -517,11 +520,15 @@ Three vehicles for the historical lessons (5.3–5.5), each flown on the mission
 The pre-W-L calm six-DOF measurements below are a historical baseline.
 On the [W-L head](https://github.com/ROYIN001/Orbitlab/actions/runs/49095161356)
 Sputnik-1 still reaches the six-DOF target and Apollo 11 still relights.
-For lesson 5.4, Vostok-1 now gives **180.991 × 306.326 km** at cut-off.
-The apogee misses the 327 ±5 km comparison. Over the next revolution the
-physical extrema are **180.965 × 324.725 km**, so the mission reports
-`evt.targetOrbit`. The separate watch mission's landing misses by 15.590 km
+For lesson 5.4, Vostok-1 gave **180.991 × 306.326 km** at cut-off.
+The apogee missed the 327 ±5 km comparison. Over the next revolution the
+physical extrema were **180.965 × 324.725 km**, so the mission reported
+`evt.targetOrbit`. The separate watch mission's landing missed by 15.590 km
 against the 15 km limit (−15.6 km along track against a 10 km limit).
+On the ascent planned on the whole burn (2026-12-24) the cut-off is at
+181 × 306.586 km, the extrema are **181.163 × 324.741 km**, and the watch
+mission's sphere lands inside both limits. The apogee at cut-off still misses
+the 327 ±5 km, by 20 km.
 See [VALIDATION §10](VALIDATION.md) for the other historical comparisons.
 
 | Flight | Result | Real flight |

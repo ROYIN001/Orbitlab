@@ -18,7 +18,7 @@ import { ControlFaults } from './faults';
 import type { ControlFaultOptions } from './fault-config';
 import type { RigidVehicleSnapshot } from './mass';
 import { RIGID_MODEL_VERSION } from './config';
-import { fuelAwareCoastRates } from './pointing';
+import { fuelAwareCoastRates, rcsImpulseEfficiencies } from './pointing';
 import { FlexBody, type FlexOptions } from './flex';
 import { allocateSurfaces, stepSurfaces, surfaceAuthority, surfaceFlow, surfaceNeutralMoment, surfaceWrench, type SurfaceFlow } from './surfaces';
 import { cloneWindProfile, type RigidCommand, type RigidTelemetry } from './telemetry';
@@ -181,6 +181,10 @@ export class RigidRuntime {
    * `earth.density` where the evaluation's own height is at or above 86 km. NaN: each evaluation asks its own.
    */
   heldDensity = NaN;
+  /** The fastest a coast turn may go, rad/s, whatever its gas allows: a turn costs gas as its rate (`BurnSequencer.planTurn`). */
+  coastRate = Infinity;
+  /** What `coastRate` is counted from, rad/s in the inertial frame: the swing of the path the stage follows, zero in a turn. */
+  coastSwing: Vec3 = v3();
   constructor(config: DynamicsConfig, readonly bodyId = 'vehicle', options: RigidRuntimeOptions) {
     this.earth = options.earth;
     this.wind = dispersedWind(windScenario(config), options.air);
@@ -294,6 +298,16 @@ export class RigidRuntime {
       delay = Math.max(delay, ...snapshot.surfaces.map(f => f.timeConstantS + f.maxDeflectionRad / Math.max(1e-9, f.maxRateRadS)));
     }
     return { center, radius, delay };
+  }
+
+  /** The rate a coast turn that uses `share` of the gas may reach, rad/s (the slower of pitch and yaw); Infinity without thrusters or gas. */
+  turnRate(snapshot: RigidVehicleSnapshot, share: number): number {
+    const jets = snapshot.rcsThrusters, reservoir = snapshot.rcs.find(r => r.stageId === jets[0]?.stageId);
+    const gas = reservoir ? reservoir.initialPropellantKg - (this.consumed[reservoir.stageId] ?? 0) : 0;
+    if (!jets.length || !(gas > 0)) return Infinity;
+    const efficiency = rcsImpulseEfficiencies(jets), inertia = Math.max(snapshot.inertia[4], snapshot.inertia[8]);
+    // the budget's own balance (`fuelAwareCoastRates`): twice the rate's momentum, and the braking of the rate it has
+    return share * gas * Math.min(efficiency.y, efficiency.z) / (3 * inertia);
   }
 
   /**
@@ -502,6 +516,7 @@ export class RigidRuntime {
       }
     }
     let gasLimited = false;
+    const rateBand = JET_RATE_DEADBAND_SIGMA * (this.navigation?.rateNoise ?? 0);
     const specs = this.specs(start);
     const activeStage = start.rcsThrusters[0]?.stageId;
     const reservoir = start.rcs.find(r => r.stageId === activeStage);
@@ -514,9 +529,12 @@ export class RigidRuntime {
     if (((this.bodyId === 'vehicle' && this.earth.height(time, state.r) > 140e3)
       || (this.fuelAwareCoast && !(fins && aeroStart.dynamicPressure > 100))) && this.command.mode === 'auto'
       && specs.every(engine => engine.maxThrust === 0)) {
-      const budget = fuelAwareCoastRates({ requestedRatesBody: demand.desiredRates, omegaBody: sensed.omegaBody,
-        inertiaBody: start.inertia, remainingGasKg: gas, jets });
-      if (budget.limited) {
+      // The jets leave a rate error within the gyro's noise alone (G02, below), so a slow turn asks for that much more, or it never reaches its rate.
+      const swing = quatInverseRotate(sensed.attitudeQ, this.coastSwing), aside = sub(demand.desiredRates, swing);
+      const limit = this.coastRate + rateBand, slow = this.bodyId === 'vehicle' && norm(aside) > limit;
+      const wanted = slow ? add(swing, scale(aside, limit / norm(aside))) : demand.desiredRates;
+      const budget = fuelAwareCoastRates({ requestedRatesBody: wanted, omegaBody: sensed.omegaBody, inertiaBody: start.inertia, remainingGasKg: gas, jets });
+      if (budget.limited || slow) {
         demand = { ...rateControl(budget.ratesBody, sensed.omegaBody, start.inertia, gains, trace), saturated: true };
         gasLimited = true;
       }
@@ -548,9 +566,9 @@ export class RigidRuntime {
     if (fins) residual = sub(residual, surfaceWrench(fins, finMidpoint, aeroStart.dynamicPressure, finFlow, start.cg).momentBody);
     // G02: through a navigation system the rate is read with the gyro's noise; the jets leave an axis
     // whose rate error is within that noise to the nozzles (the loop on the truth has none to leave).
-    if (this.navigation && this.navigation.rateNoise > 0) {
-      const band = JET_RATE_DEADBAND_SIGMA * this.navigation.rateNoise, error = sub(demand.desiredRates, sensed.omegaBody);
-      residual = v3(Math.abs(error.x) > band ? residual.x : 0, Math.abs(error.y) > band ? residual.y : 0, Math.abs(error.z) > band ? residual.z : 0);
+    if (rateBand > 0) {
+      const error = sub(demand.desiredRates, sensed.omegaBody);
+      residual = v3(Math.abs(error.x) > rateBand ? residual.x : 0, Math.abs(error.y) > rateBand ? residual.y : 0, Math.abs(error.z) > rateBand ? residual.z : 0);
     }
     // G08: the jets the FDIR has not closed off; the duty each jet really fires at.
     const usableJets = faults ? faults.usableJets(jets) : jets;

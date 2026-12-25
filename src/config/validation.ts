@@ -82,20 +82,24 @@ export function vehicleGuidanceFigureValid(key: string, value: unknown): boolean
   return VEHICLE_GUIDANCE_FIGURES[key]?.(value) ?? false;
 }
 
+/** Settings nothing flies since the ascent plan (docs/PHYSICS.md §5.1): a saved mission may still hold them, and its reader drops them. */
+export const RETIRED_GUIDANCE = ['loftAltitude', 'maxTimeToGo'] as const satisfies readonly (keyof GuidanceParams)[];
+type RetiredGuidance = (typeof RETIRED_GUIDANCE)[number];
+const retired = (key: string): boolean => (RETIRED_GUIDANCE as readonly string[]).includes(key);
+
 // `closedLoopStart` (C01) and `pitchProgram` are a vehicle's own figures, not settings: they are not offered here
-export const GUIDANCE_FIELDS: Record<string, { key: Exclude<keyof GuidanceParams, 'closedLoopStart' | 'pitchProgram' | 'design'>; scale: number; range: [number, number] }> = {
+export const GUIDANCE_FIELDS: Record<string, { key: Exclude<keyof GuidanceParams, 'closedLoopStart' | 'pitchProgram' | 'design' | RetiredGuidance>; scale: number; range: [number, number] }> = {
   pitchOverAltitudeM: { key: 'pitchOverAltitude', scale: 1, range: [20, 5000] },
   kickAngleDeg: { key: 'kickAngle', scale: 1, range: [0, 45] },
   kickDurationS: { key: 'kickDuration', scale: 1, range: [1, 60] },
   maxTurnRateDegS: { key: 'maxTurnRate', scale: 1, range: [0.1, 3] },
-  loftAltitudeKm: { key: 'loftAltitude', scale: 1000, range: [0, 400000] },
   gravityTurnEndKm: { key: 'gravityTurnEnd', scale: 1000, range: [30000, 150000] },
   parkingAltitudeKm: { key: 'parkingAltitude', scale: 1000, range: [0, 2000000] },
   pitchMaxDeg: { key: 'pitchMax', scale: 1, range: [0, 80] },
-  pitchMinDeg: { key: 'pitchMin', scale: 1, range: [-60, 0] },
+  // to 10°: Ariane 64's own until the ascent plan (docs/PHYSICS.md §5.1), which the flights saved before it carry
+  pitchMinDeg: { key: 'pitchMin', scale: 1, range: [-60, 10] },
   slewRateDegS: { key: 'slewRate', scale: 1, range: [0.5, 20] },
   maxAccelMs2: { key: 'maxAccel', scale: 1, range: [0, 100] },
-  maxTimeToGoS: { key: 'maxTimeToGo', scale: 1, range: [60, 10000] },
 };
 
 export const NUMBER_FIELDS: Record<string, NumberLimits> = {
@@ -389,7 +393,9 @@ export function validateConfigInput(state: ConfigInput): ValidationIssue[] {
   if (orbit.raanMode === 'ltan') check(orbit.ltan ?? 10.5, 'setup.ltan', NUMBER_FIELDS['setup.ltan']);
   if (!(state.launchTime instanceof Date) || !Number.isFinite(state.launchTime.getTime())) issues.push({ field: 'setup.launchTime', code: 'date' });
   for (const [key, value] of Object.entries(state.guidanceOverrides)) {
-    if (key in VEHICLE_GUIDANCE_FIGURES) {
+    if (retired(key)) {
+      if (typeof value !== 'number' || !Number.isFinite(value)) issues.push({ field: 'setup.guidance', code: 'selection' });
+    } else if (key in VEHICLE_GUIDANCE_FIGURES) {
       if (!vehicleGuidanceFigureValid(key, value)) issues.push({ field: 'setup.guidance', code: 'selection' });
     } else if (!Object.values(GUIDANCE_FIELDS).some((f) => f.key === key)) issues.push({ field: 'setup.guidance', code: 'selection' });
     else {
