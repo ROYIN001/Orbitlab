@@ -1603,7 +1603,8 @@ flights with dispersed engines, masses, air and wind at 25 % of the payload one 
 and pair, and none of 16 at 10 %. Half a degree more loses 3 of 16, and 0.1 °/s more breaks the stack up in still air.
 With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF it keeps the 8° it already
 had, at the new rate: the rigid stack turns over later, and with 8° it has as much left as the point mass (3,063 m/s for 3,069 with
-6.1 t to 500 km), where 3.5° leaves 2,838.
+6.1 t to 500 km), where 3.5° leaves 2,838; at 11° it breaks up. Of 16
+flights dispersed the same way with that payload none is lost on the way to its orbit.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
 `src/design/remix.ts`). The kick is the origin's times the share the new stack has of its climb off the pad (thrust over weight, less one,
@@ -1612,7 +1613,7 @@ the same stack flies the same however it was made. The origin's own is chosen fo
 propellant ends in the ground, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
 stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. Angara-A5's published masses have moved its own
 since: at 25 % of its payload the stack with its core stretched by 0.8 to 1.3, or its URM-2 by 1.2, no longer reaches 500 km, and with
-its strap-ons 1.15 times as long it does, which it did not before. At 15 % all fly, but the core without strap-ons, which does not lift off.
+its strap-ons 1.15 times as long it does, which it did not before. At 15 % all fly but the core without strap-ons, which does not lift off.
 
 **A booster that comes back bounds the kick too.** A wide kick lets the first stage go lower and further downrange than it
 can fly back from. With 4.5° a Falcon 9 first stage came down 0.7 to 11 km short of LZ-1; with 9° Falcon Heavy's side
@@ -3800,7 +3801,7 @@ the dockings):
 | Soyuz MS-16 | +2.7 (≈118) | +4.0 (≈153) | +6.5 (≈288) | — | separation +5.1 (530); contact 6:29 against 6:08:15 |
 | Soyuz MS-25 | +2.9 (117.8) | +3.7 (153.33) | +6.8 (287.7) | +7.3 (525.93) | separation +5.2 (529.2); contact 2 d 02:37 against 2 d 02:26:39 |
 | ORBCOMM-2 | — | −14.7 (≈175) | −11.4 / −12.4 (≈140 / ≈144) | — | Max Q −34 (≈84); landing at LZ-1 −87 (≈604) |
-| Angara-A5 1L | −10.3 (213.7) | −23.5 (345.1) | −19.3 (330.9) | −3.7 (≈733) | URM-2 separation −7.1 (738.4) |
+| Angara-A5 1L | −10.3 (213.7) | −23.5 (345.1) | −19.3 (330.9) | −6.0 (≈733) | URM-2 separation −8.2 (738.4) |
 | Demo-2 | — | — | −16.0 / −16.0 (153 / 156) | −11.1 (527) | Max Q −6.9 (58); landing on the ship −9.5 (562); Dragon separation −185 (720) |
 | Hayabusa2 | +0.1 (107) | −1.0 (251) | −5.3 / −7.3 (396 / 404) | −48 (680) | — |
 

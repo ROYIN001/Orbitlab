@@ -98,6 +98,12 @@
  * `soyuz21b/gto/50` 93c8812222fbedbf, `ariane64/gto/50` 9536a9f8aca24843,
  * `vegac/sso/50` d6b40e80b1d3aa6f, `pslvxl/sso/50` d411368fce2dd6d8,
  * `angaraa5/leo/25` cc1d3f3364a9ecfa.
+ *
+ * Angara-A5 on its published masses (2026-12-24, the owner's answer of 23:01Z in
+ * docs/DECISIONS.md; docs/VALIDATION.md F17 and §10): its stages, its RD-191, the
+ * time its core throttles down and its pitch-over changed, so its two rows moved.
+ * Before: `angaraa5/leo/50` a88368d3a15b5994, `angaraa5/leo/25` a6b7079c0cf2450c.
+ * The other 25 rows, unchanged, show that it touches no other vehicle.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -108,7 +114,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21a/leo/50': '816b10ef4c462ca8',
   'soyuz21b/leo/50': 'e6733eda20bf83b5',
   'protonm/leo/50': 'acdfa3d56957c0f7',
-  'angaraa5/leo/50': 'a88368d3a15b5994',
+  'angaraa5/leo/50': 'cef9d6feba066c4b',
   'falcon9/leo/50': '57e6127e64ad1832',
   'falconheavy/leo/50': 'a29a30afd199865e',
   'atlasv551/leo/50': '85c59e6582956cd7',
@@ -131,7 +137,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'ariane64/gto/50': 'ff58f98356e81821',
   'vegac/sso/50': '92f6d01728f1fac6',
   'pslvxl/sso/50': 'f4cf820e13d49875',
-  'angaraa5/leo/25': 'a6b7079c0cf2450c',
+  'angaraa5/leo/25': '8d2a2261da814a4f',
 };
 
 const CASES = allCases();

@@ -803,8 +803,8 @@
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
-   "kickAngle": 3.1,
-   "maxTurnRate": 0.3,
+   "kickAngle": 3.5,
+   "maxTurnRate": 0.45,
    "pitchMax": 25
   },
   "guidanceDefaultsSixDof": {
@@ -817,7 +817,7 @@
   "maxQ": 40000,
   "name": "Angara-A5 / Briz-M",
   "notes": "Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.",
-  "payloadGTO": 5400,
+  "payloadGTO": 5200,
   "payloadLEO": 24500,
   "sites": [
    "plesetsk",
@@ -831,45 +831,46 @@
       "color": "#f0f0f0",
       "count": 4,
       "diameter": 2.9,
-      "dryMass": 9000,
+      "dryMass": 11184,
       "engine": {
        "count": 1,
        "ispSL": 310.7,
-       "ispVac": 337.5,
+       "ispVac": 337.4,
        "minThrottle": 0.3,
        "name": "RD-191",
-       "thrustSL": 1920000,
-       "thrustVac": 2090000
+       "thrustSL": 1922100,
+       "thrustVac": 2084900
       },
       "id": "urm1",
       "length": 25.7,
       "name": "URM-1 boosters",
-      "propellantMass": 128800,
+      "propellantMass": 128777,
       "sepDelay": 1
      }
     ],
     "color": "#f0f0f0",
     "diameter": 2.9,
-    "dryMass": 9000,
+    "dryMass": 12143,
     "engine": {
      "count": 1,
      "ispSL": 310.7,
-     "ispVac": 337.5,
+     "ispVac": 337.4,
      "minThrottle": 0.3,
      "name": "RD-191",
-     "thrustSL": 1920000,
-     "thrustVac": 2090000
+     "thrustSL": 1922100,
+     "thrustVac": 2084900
     },
     "id": "urm1core",
     "length": 25.7,
     "name": "URM-1 core",
-    "propellantMass": 128800,
-    "throttleWithBoosters": 0.3
+    "propellantMass": 128564,
+    "throttleWithBoosters": 0.3,
+    "throttleWithBoostersAfter": 49.5
    },
    {
     "color": "#f0f0f0",
     "diameter": 3.6,
-    "dryMass": 4000,
+    "dryMass": 5202,
     "engine": {
      "count": 1,
      "ispSL": 250,
@@ -883,7 +884,7 @@
     "ignitionDelay": 1,
     "length": 6.9,
     "name": "URM-2",
-    "propellantMass": 35800,
+    "propellantMass": 34819,
     "sepDelay": 1
    },
    {

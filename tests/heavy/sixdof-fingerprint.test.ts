@@ -81,6 +81,10 @@
  * '546836a7b9fc6814', sputnik8k71ps 'aadc7b02052f0f83', vostok8k72k
  * '6ddbe09c129fe381', saturnv 'b8bc7a60cf795d8f'.
  *
+ * Angara-A5 on its published masses (2026-12-24, the owner's answer of 23:01Z in
+ * docs/DECISIONS.md; docs/VALIDATION.md F17 and §10) re-records its row, which was
+ * 'b6c6bd53f11709ac'. It touches no other vehicle.
+ *
  * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -109,7 +113,7 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '9fb1f005bae97dee',
   soyuz21b: 'b80221b53b087f32',
   protonm: 'ad0817dff6c91624',
-  angaraa5: 'b6c6bd53f11709ac',
+  angaraa5: 'a58ed155068d1872',
   falcon9: 'b5ce9a4276171ae3',
   falconheavy: 'dfbbbf4be16fecc6',
   atlasv551: '383f90e4b7396f2e',

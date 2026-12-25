@@ -1512,15 +1512,17 @@ orbit with a Briz-M (the app had 5.4 t). The core goes to 30 % 49.5 s after its 
 | --- | ---: | ---: | ---: |
 | the three stages alone to 200 km at 63.1° from Plesetsk, payload | 24.5 t | 27.5 t, 335 kg of propellant left | 24.4 t to 189 × 200 km; 24.5 t reaches 153 × 200 km |
 | table 1.2's head of 24.0 t, flown to page 67's parking orbit (180.9 × 196.9 km at 63.4°; that the two belong to one launch is our reading): left in the URM-2 beyond its reserves | 1 112 kg | 3 750 kg | 516 kg |
-| flight 1 at T+211.3 s, its strap-ons' cut-off: height and speed | 90.4 km, 3 049 m/s | +2 %, −3 % | −5 %, +5 % |
-| the same at T+327.9 s, its core's cut-off | 161.7 km, 4 807 m/s | +4 %, +3 % | +2 %, +4 % |
-| the same at T+738.4 s, its URM-2's separation | 215.9 km, 7 144 m/s | −1 %, +6 % | −1 %, +5 % |
+| flight 1 at T+211.3 s, its strap-ons' cut-off: height and speed | 90.4 km, 3 049 m/s | −16 %, +4 % | −10 %, +7 % |
+| the same at T+327.9 s, its core's cut-off | 161.7 km, 4 807 m/s | −7 %, +8 % | −1 %, +5 % |
+| the same at T+738.4 s, its URM-2's separation | 215.9 km, 7 144 m/s | −1 %, +6 % | −1 %, +6 % |
 
 The 24.4 t burns the 1 112 kg; with them left aboard the model takes 23.2 t. The heights and speeds of flight 1 (six-DOF, read
 at the flight's own clock times) are [RussianSpaceWeb's](http://www.russianspaceweb.com/angara5_flight1.html), taken from the
-broadcast's animation, not telemetry. The model's stages leave earlier than the flight's, and set event against event it is lower
-at the first: at its own strap-on cut-off (T+202.4 s) 79.0 km and 3 079 m/s (−13 %, +1 %), at its core's (T+310.6 s) 153.1 km and
-4 941 m/s (−5 %, +3 %), at the URM-2's separation (T+731.3 s) −1 % and +5 %.
+broadcast's animation, not telemetry. The model's stages leave earlier than the flight's, and set event against event it is lower:
+at its own strap-on cut-off (T+202.4 s) 74.5 km and 3 146 m/s (−18 %, +3 %), at its core's (T+310.6 s) 147.9 km and
+5 010 m/s (−9 %, +4 %), at the URM-2's separation (T+730.2 s) −1 % and +6 %. *Novosti Kosmonavtiki* has the strap-ons leave at
+80 km, and the model's leave at 75. With a six-DOF kick of 3.5° in place of its 8° the model comes nearer to the flight at the
+strap-ons' cut-off (−5 %, +5 %) and has 225 m/s less left with 6.1 t at 500 km; the kick is chosen by the second, not by the flight.
 
 *What got worse, and why it stays.* The strap-ons now separate 10 s before flight 1's (T+203.4 s for 213.7) and the core
 19 s before it (T+311.6 s for 330.9, which the round figures met within a second). The RD-191 also has a "main mode" of 185 and
@@ -1549,9 +1551,10 @@ where the rating takes the published 24.5 t within 0.1 t; and no pitch-over trie
 
 *What it moves.* A Briz-M sits on the three stages in every flight of the app, and they now carry less: at most 7.3 t to
 the 500 km preset (10.0 t before, on the same ascent plan with the pitch-over it had then), 4.3 t to the sun-synchronous one
-(7.0 t). So the fleet's row of 6.1 t to the sun-synchronous orbit is lost in both flight models (`angaraa5/sso/25`,
-tests/fleet-harness.ts). The transfer orbit flies as before to 90 % of its rating, and to 7.3 t. The pitch-over was chosen
-again for these masses, and the six-DOF keeps its own 8° ([PHYSICS.md](PHYSICS.md) §5.2).
+(7.0 t). Those are the point mass's; six-DOF takes 7.1 t to 500 km and loses 7.3, and flies the other two limits. So the
+fleet's row of 6.1 t to the sun-synchronous orbit is lost in both flight models (`angaraa5/sso/25`, tests/fleet-harness.ts).
+The transfer orbit flies as before to 90 % of its rating, and to 7.3 t (§10 has every row, before and after). The pitch-over
+was chosen again for these masses, and the six-DOF keeps its own 8° ([PHYSICS.md](PHYSICS.md) §5.2).
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -5096,6 +5099,27 @@ on a phone, cut menus in the writer, and wording the reviewers read in Russian a
 speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
+
+### Angara-A5 on its published masses (2026-12-24)
+
+The masses, propellant, engine figures, throttle time and pitch-over of F17 (§4) move every flight of Angara-A5, and no other
+vehicle's. "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
+
+| target, share of the rating | payload | point mass before | point mass now | six-DOF before | six-DOF now |
+| --- | --- | --- | --- | --- | --- |
+| 500 km, 25 % | 6,125 kg | 493 × 504 km, 3,632 m/s left | 500 × 511 km, 3,069 m/s left | 496 × 503 km, 3,659 m/s left | 500 × 510 km, 3,063 m/s left |
+| 500 km, 50 % | 12,250 kg | lost at T+697 s | lost at T+624 s | lost at T+828 s | lost at T+648 s |
+| 500 km, 90 % | 22,050 kg | lost at T+165 s | lost at T+228 s | lost at T+165 s | lost at T+424 s |
+| sun-synchronous, 600 km, 25 % | 6,125 kg | 597 × 604 km, 3,033 m/s left | lost at T+1127 s | 600 × 606 km, 3,094 m/s left | lost at T+1171 s |
+| sun-synchronous, 600 km, 50 % | 12,250 kg | lost at T+295 s | lost at T+531 s | lost at T+348 s | lost at T+514 s |
+| sun-synchronous, 600 km, 90 % | 22,050 kg | lost at T+156 s | lost at T+193 s | lost at T+158 s | lost at T+311 s |
+| transfer orbit, 25 % | 1,350 → 1,300 kg | 250 × 35,715 km, 3,413 m/s left | 250 × 35,736 km, 3,450 m/s left | 245 × 35,715 km, 3,411 m/s left | 245 × 35,715 km, 3,448 m/s left |
+| transfer orbit, 50 % | 2,700 → 2,600 kg | 250 × 35,719 km, 2,602 m/s left | 250 × 35,716 km, 2,565 m/s left | 245 × 35,715 km, 2,605 m/s left | 245 × 35,715 km, 2,570 m/s left |
+| transfer orbit, 90 % | 4,860 → 4,680 kg | 250 × 35,719 km, 1,741 m/s left | 250 × 35,715 km, 1,453 m/s left | 245 × 35,714 km, 1,744 m/s left | 245 × 35,715 km, 1,465 m/s left |
+
+The recorded values that hold those flights were taken again: Angara-A5's two rows of `tests/d01-fleet-fingerprint.test.ts`, the
+fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`, its two hashes in `tests/flex-golden-harness.ts`, its row
+of `tests/heavy/sixdof-fingerprint.test.ts`, and the RD-191's rows of `tests/fixtures/astro/wl/`. Each has its reason beside it.
 
 ### The ascent planned on the whole burn (2026-12-24)
 
