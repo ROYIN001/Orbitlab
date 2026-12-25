@@ -1,0 +1,35 @@
+import '@tree/src/physics/flight-data';
+import { readFileSync, appendFileSync } from 'node:fs';
+import { allCases, caseKey, LAUNCH_TIME, achievedElements } from '@tree/tests/fleet-harness';
+import { orbitById } from '@tree/src/data/orbits';
+import { VEHICLES } from '@tree/src/data/vehicles';
+import { siteById } from '@tree/src/data/sites';
+import { launchWindows } from '@tree/src/physics/mission';
+import { guidanceForVehicle, DEFAULT_GUIDANCE, DEFAULT_FAILURE } from '@tree/src/physics/defaults';
+import { planeNormalThrough } from '@tree/src/physics/guidance';
+import { Simulation } from '@tree/src/physics/simulation';
+const DEG = Math.PI / 180, [, , file, outf, part = '0', of = '1'] = process.argv;
+const prior: any = Object.fromEntries(readFileSync('/tmp/claude-0/s/626590721385/scratchpad/p327/des-old.jsonl', 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((x) => [x.key, x.settings]));
+const cr = (a: any, b: any) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }), nm = (a: any) => Math.hypot(a.x, a.y, a.z), un = (a: any) => { const n = nm(a); return { x: a.x / n, y: a.y / n, z: a.z / n }; }, ang = (a: any, b: any) => Math.asin(Math.min(1, nm(cr(a, b)))) / DEG;
+readFileSync(file, 'utf8').trim().split('\n').forEach((line, idx) => { if (idx % +of !== +part) return; const j = JSON.parse(line); let r: any; const T0 = Date.now();
+  try {
+    const c: any = { ...allCases().find((c: any) => caseKey(c) === j.key) }; if (!c.vehicle) throw 'nokey'; if (j.site) c.site = j.site;
+    const spec: any = VEHICLES.find((v: any) => v.id === c.vehicle), des = j.design ? (j.settings ?? prior[j.design === true ? j.key : j.design]) : undefined;
+    if (j.design && !des) throw 'nodesign';
+    const orbit: any = { ...orbitById(c.orbit), ...(j.raan !== undefined ? { raanMode: 'fixed', raan: j.raan } : {}), ...(j.inc !== undefined ? { inclination: j.inc } : {}), ...(j.orbit ?? {}) };
+    const w = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1, undefined, des?.guidance.design?.nodeShiftDeg)[0]; if (orbit.raanMode !== 'free' && !w) throw 'nowindow';
+    const sim: any = new Simulation({ vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: w?.time ?? LAUNCH_TIME, guidance: { ...guidanceForVehicle(spec, DEFAULT_GUIDANCE), ...des?.guidance, ...(j.guidance ?? {}) }, guidanceResolved: true, failure: { ...DEFAULT_FAILURE, ...(j.failure ?? {}) }, boosterRecovery: false, payloadMassOverride: c.mass * (j.mf ?? 1),
+      dynamics: { model: 'pointMass', wind: 'calm', seed: 0, ...(j.dyn ?? {}), explicitGuidance: des?.explicitGuidance ?? { law: j.law, ...(j.cycleS ? { cycleS: j.cycleS } : {}) } } } as any, { headless: true });
+    const inc = sim.plan.ascentInclination, max = j.max ?? 160000; let n = 0, swing = 0, at = 0, last = -1, ly = 0, yaw = 0, lagMax = 0, lagEnd = 0, ne = 0, neFar = 0, upd = 0, rateFar = 0, pi: any, pt = 0, apMin = 180, cut: any, lost = 0;
+    const k = j.dt ?? 1;
+    while (!sim.done && sim.state.t < max && n++ < 2e7) {
+      const t0 = sim.state.t; const dt = sim.suggestedDt(); sim.step(j.dtMin ? Math.min(dt, j.dtMin) : dt * k); const s = sim.state, g = sim.explicitGuidance, q = g?.record;
+      if (s.status === 'ascent') { const p = s.r, ap = 2 * Math.acos(Math.min(1, Math.abs(Math.cos(inc)) / (Math.hypot(p.x, p.y) / nm(p)))) / DEG, iy = planeNormalThrough(un(p), inc, un(cr(p, s.v)));
+        if (g && q && q.status !== 'standby') { upd++; apMin = Math.min(apMin, ap); if (pi && s.t > pt) { if (ap > 15) rateFar = Math.max(rateFar, ang(pi, iy) / (s.t - pt)); } pi = iy; pt = s.t; if (g.plane) { lagEnd = ang(g.plane, iy); lagMax = Math.max(lagMax, lagEnd); } if (q.status === 'short' || q.status === 'diverged') lost++; }
+        if (g?.engaged && q?.yawDeg !== undefined && q.tGo > 20) { yaw = Math.max(yaw, Math.abs(q.yawDeg)); if (last < 0) { last = s.t; ly = q.yawDeg; } else if (s.t - last >= 1) { const x = Math.abs(q.yawDeg - ly) / (s.t - last); if (x > swing) { swing = x; at = s.t; } last = s.t; ly = q.yawDeg; } }
+      } else if (!cut && s.t > 60) { cut = { t: Math.round(s.t), i: +(s.elements.i / DEG - inc / DEG).toFixed(4) }; if (j.ascentOnly) break; }
+    }
+    const el = achievedElements(sim); let e = sim.plan.target.raan === null ? 0 : (el.raan - sim.plan.target.raan) / DEG; e -= 360 * Math.round(e / 360);
+    r = { bits: [sim.state.r.x, sim.state.r.y, sim.state.r.z, sim.state.v.x, sim.state.v.y, sim.state.v.z, sim.state.t], on: sim.events.some((e: any) => e.key === 'evt.targetOrbit'), st: sim.state.status, pe: +(el.periapsisAlt / 1e3).toFixed(1), ap: +(el.apoapsisAlt / 1e3).toFixed(1), node: +e.toFixed(2), dInc: +((el.i - sim.plan.target.inclination) / DEG).toFixed(4), dv: +sim.vehicle.deltaVRemaining().toFixed(1), swing: +swing.toFixed(2), at: Math.round(at), yaw: +yaw.toFixed(1), near: +apMin.toFixed(1), lagMax: +lagMax.toFixed(2), lagEnd: +lagEnd.toFixed(2), rateFar: +rateFar.toFixed(3), lost, cut, iT: +(inc / DEG).toFixed(3), dog: +(sim.plan.doglegDeg ?? 0).toFixed?.(1) };
+  } catch (e) { r = { error: String(e) }; }
+  appendFileSync(outf, JSON.stringify({ i: idx, j: line, ...r, s: +((Date.now() - T0) / 1000).toFixed(1) }) + '\n'); });

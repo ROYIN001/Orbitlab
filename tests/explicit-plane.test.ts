@@ -349,7 +349,7 @@ describe('in flight: Falcon Heavy and Falcon 9 to low orbit, point mass, calm ai
       expect(worst, `largest change ${worst.toFixed(3)} deg/s at T+${worstAt.toFixed(0)} s`).toBeLessThan(0.5);
     }, 120000);
 
-    // A sanity check: the bound was set after the first run (2.0 to 2.7 deg), three of the four pass without the rule, which promises only the rate
+    // A sanity check: the bound was set after the first run (2.0 to 2.8 deg), three of the four pass without the rule, which promises only the rate
     it(`F3 ${name}: the out-of-plane readout stays below 3 deg`, () => {
       const rows = span(flyOf(vehicle, law));
       expect(rows.length).toBeGreaterThan(100);
