@@ -5203,11 +5203,11 @@ vehicle's: the plan of the burn ahead, which learned the programme with it, is t
 | target, share of the rating | payload | point mass before | point mass now | six-DOF before | six-DOF now |
 | --- | --- | --- | --- | --- | --- |
 | 500 km, 25 % | 6,125 kg | 496 × 504 km, 3,632 m/s left | 498 × 502 km, 3,015 m/s left | 496 × 504 km, 3,659 m/s left | 497 × 503 km, 2,925 m/s left |
-| 500 km, 50 % | 12,250 kg | lost at T+697 s | lost at T+588 s | lost at T+828 s | @L50@ |
-| 500 km, 90 % | 22,050 kg | lost at T+165 s | lost at T+328 s | lost at T+165 s | @L90@ |
-| sun-synchronous, 600 km, 25 % | 6,125 kg | 595 × 604 km, 3,033 m/s left | lost at T+948 s | 596 × 603 km, 3,094 m/s left | @S25@ |
-| sun-synchronous, 600 km, 50 % | 12,250 kg | lost at T+295 s | lost at T+480 s | lost at T+348 s | @S50@ |
-| sun-synchronous, 600 km, 90 % | 22,050 kg | lost at T+156 s | lost at T+328 s | lost at T+158 s | @S90@ |
+| 500 km, 50 % | 12,250 kg | lost at T+697 s | lost at T+588 s | lost at T+828 s | lost at T+593 s |
+| 500 km, 90 % | 22,050 kg | lost at T+165 s | lost at T+328 s | lost at T+165 s | lost at T+381 s |
+| sun-synchronous, 600 km, 25 % | 6,125 kg | 595 × 604 km, 3,033 m/s left | lost at T+948 s | 596 × 603 km, 3,094 m/s left | lost at T+959 s |
+| sun-synchronous, 600 km, 50 % | 12,250 kg | lost at T+295 s | lost at T+480 s | lost at T+348 s | lost at T+637 s |
+| sun-synchronous, 600 km, 90 % | 22,050 kg | lost at T+156 s | lost at T+328 s | lost at T+158 s | lost at T+353 s |
 | transfer orbit, 25 % | 1,350 → 1,300 kg | 251 × 35,715 km, 3,413 m/s left | 251 × 35,715 km, 3,944 m/s left | 245 × 35,716 km, 3,411 m/s left | 245 × 35,715 km, 3,945 m/s left |
 | transfer orbit, 50 % | 2,700 → 2,600 kg | 251 × 35,719 km, 2,602 m/s left | 251 × 35,728 km, 2,859 m/s left | 246 × 35,715 km, 2,605 m/s left | 246 × 35,715 km, 2,842 m/s left |
 | transfer orbit, 90 % | 4,860 → 4,680 kg | 251 × 35,719 km, 1,741 m/s left | 252 × 35,722 km, 1,541 m/s left | 246 × 35,714 km, 1,744 m/s left | 256 × 35,715 km, 1,545 m/s left |
