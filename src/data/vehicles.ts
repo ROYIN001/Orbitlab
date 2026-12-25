@@ -351,10 +351,13 @@ export const VEHICLES: VehicleSpec[] = [
     // in the air; at 3.1° it flies again, the URM-2 cutting off on an apogee of 221 km (the coast to it
     // needs 197) with 3,059 m/s left at the target, and the other rows move by 24 m/s or less. The owner's
     // decision of 2026-12-10 (the launcher's own default guidance adjusted once, as far as needed):
-    // W-L's second and last adjustment, frozen at this value. The six-DOF flies it too: its own 8° kick was for the arc
-    // the closed loop handed the Briz-M when it was planned on the burning stage alone (docs/PHYSICS.md §5.1), and with
-    // the whole burn planned it swung the nose 6° at the end of the load relief, for no more mass.
+    // W-L's second and last adjustment, frozen at this value. The six-DOF flies its own 8° kick below.
     guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25 },
+    // F14 (2026-09-28) took 8° as the six-DOF kick that leaves the most, and on the ascent plan (docs/PHYSICS.md §5.1) it
+    // still is: the rigid stack turns over later than the point mass, and at 3.1° sso/25 came to its staging 80 km higher
+    // and 300 m/s slower, on a path the Briz-M could not hold. 5, 6.5 and 8° leave 2,604, 2,879 and 3,094 m/s there and
+    // 3,463, 3,572 and 3,659 m/s on leo/25, at up to 15° to the airflow above 500 Pa.
+    guidanceDefaultsSixDof: { kickAngle: 8 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },
   {

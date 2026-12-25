@@ -4062,7 +4062,7 @@ split optimally, and the stages' masses, engine counts and lengths follow.
 
 **Finding: the design Δv is not enough.** The plan expected a sized launcher to pass the readiness
 review at its design Δv. It does not. Flown point mass, the 1 t launcher runs out of propellant
-short of orbit; with +200 m/s, about the fleet's median loss over the planner's allowance, it reaches
+short of orbit; with +200 m/s it reaches
 orbit (at T+424 s, 166 km up at its perigee). Half of the shortfall is the fairing:
 "the narrowest that fits" gives the 1.8 m stage Vostok's 800 kg shroud, which the design Δv drops
 at the first staging (as the planner counts it) but the flight carries to 115 km, well into the
@@ -5035,7 +5035,7 @@ planned on the burn of every stage left (`src/physics/ascent-plan.ts`; [PHYSICS.
 (§2j), the nose is swung no faster than 1°/s, a stack that has lost an engine turns by the share of climb it has left, and
 the vehicles have new kicks (§5.2).
 
-**How far the nose swings.** The swing at a separation is how far the nose falls and climbs back within 30 s of it,
+**How far the nose swings.** The swing at a separation is how far the nose falls to a lowest point within 30 s of it and climbs back, measured from its highest in the 45 s before that point and after it, the last 15 s before cut-off left out,
 measured on the axis the vehicle flies (`tests/nose-swing.ts`).
 
 | Flights | Swing, median | Swing, largest | Over 7° | On the target orbit |
@@ -5052,7 +5052,7 @@ the matrix flies them at its fixed time and not at the earlier one the design as
 
 In the point mass the fastest nose-down went from 3.0 to 1.0°/s, and the furthest it falls within 20 s from 56 to 19° at the
 median. 170 of the 180 reach an orbit, 155 before; the ten that do not lack the propellant. The nose of Soyuz-2.1b still
-rises once, by 24° over the burn of Blok I, as it did before: the closed loop takes over there from the stored programme.
+rises once, by 24° in the half minute after its core parts, as it did before: the closed loop takes over there from the stored programme.
 
 **Against the flown and planned flights.** None of these was used to choose a kick.
 

@@ -71,7 +71,7 @@
  * (`guidanceDefaults`: the kick's angle, length and turn rate, and the pitch
  * limit), `loftAltitude` is gone, and the six-DOF entries that only worked
  * around the old loop are retired. No mass, thrust or size changed; the
- * unsorted string is 32 333 characters.
+ * unsorted string is 32 374 characters.
  *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
@@ -93,7 +93,7 @@ import { VEHICLES } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, the ascent plan (32 333
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, the ascent plan (32 374
  * characters). S20-LV's was 2a6802cb… (32 892 characters), W-L's 79c7b6a1…
  * (32 843 characters).
  * Its predecessor was 08ff4979… with Soyuz-2's hot staging
@@ -106,7 +106,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = '8a61cd4df9280021e824179ee7067d8e20a9fc3256cbd5086d6e8e4dd126a5cb';
+const PRE_D01_UNSORTED_SHA256 = '04e134a85c03df5d1be949b0ab2624a29aa84f4baf5ec2251179521b4350a7de';
 
 const sortKeys = (v: unknown): unknown => (Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object'
@@ -144,6 +144,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([32333, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32374, PRE_D01_UNSORTED_SHA256]);
   });
 });

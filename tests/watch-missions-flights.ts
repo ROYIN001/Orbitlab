@@ -64,7 +64,8 @@ const missions = (ids: readonly WatchMissionId[]) => WATCH_MISSIONS.filter((m) =
  * real run of shards v and z (the kinds of src/ui/event-jump.ts).
  */
 const JUMP_KINDS: Partial<Record<WatchMissionId, readonly string[]>> = {
-  falcon9Bandwagon: ['liftoff', 'maxQ', 'staging', 'fairing', 'landing', 'insertion'],
+  // in six-DOF the first stage is down 25 s after the second one's cut-off, 12 s before it until the ascent plan (2026-12-24)
+  falcon9Bandwagon: ['liftoff', 'maxQ', 'staging', 'fairing', 'insertion', 'landing'],
   starshipFlight5: ['liftoff', 'maxQ', 'staging', 'insertion', 'landing'],
   soyuzT10: ['failure'],
 };
