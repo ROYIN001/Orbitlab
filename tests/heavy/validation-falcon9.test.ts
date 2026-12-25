@@ -13,18 +13,16 @@ import { FALCON9_REFERENCES } from '../validation/reference-data';
 import { falcon9Rows, formatRows } from '../validation/compare';
 
 /**
- * Measured on the ascent plan, its kick, 3° in both models, and the low orbit its operator parks in (2026-12-25): 50 of the
- * 66 rows agree, 49 with the plan's own 200 km, 53 with the kick that was fitted to three of these flights for the
- * closed loop before it (docs/VALIDATION.md, F5 and §10); the lists measured before each change are in that document.
+ * Measured with the first stage held to the thrust SpaceX gave for 2018 (`BLOCK5_THRUST_2018`), on the ascent plan, its kick, 3° in both models, and the
+ * low orbit its operator parks in (2026-12-25): 56 of the 66 rows agree, 50 at the thrust of the vehicle's data (docs/VALIDATION.md §10); the lists
+ * measured before each change are in that document.
  */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   crs16: ['T+100/speed', 'T+140/speed'],
-  ssoA: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
-  iridium8: ['maxQ/time', 'T+100/speed', 'T+140/speed', 'meco/speed'],
-  // re-measured 2026-10-01 with the drone-ship reserve sized for the mission (C01, `droneShipReserve`;
-  // docs/VALIDATION.md, "The drone-ship reserve sized for the mission"): MECO speed and SES-1 now agree
-  bangabandhu1: ['maxQ/time', 'T+140/altitude', 'seco1/altitude'],
-  gps3sv01: ['maxQ/time', 'T+60/speed', 'T+140/speed'],
+  ssoA: ['T+140/speed', 'meco/speed'],
+  iridium8: ['maxQ/time', 'T+140/speed'],
+  bangabandhu1: ['maxQ/time', 'seco1/altitude'],
+  gps3sv01: ['maxQ/time', 'T+60/speed'],
 };
 
 describe('Falcon 9 against webcast telemetry (six-DOF)', () => {

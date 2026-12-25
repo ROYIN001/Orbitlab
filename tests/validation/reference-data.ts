@@ -57,6 +57,22 @@ const DATASET = 'github.com/shahar603/Telemetry-Data @ b245d3b';
 export const FALCON9_DATASET = DATASET;
 
 /**
+ * The thrust a Falcon 9 Block 5 first stage was flown at in 2018, [s after liftoff, share of its full thrust], straight between the points: the "Falcon 9
+ * Block 5 Nominal Ascent Thrust Profile (Per Engine)", which SpaceX gave for a noise study. KBRwyle, "Launch Noise Assessment of Falcon 9 and Falcon Heavy
+ * at CCAFS and KSC", TN 18-01, 14 May 2018, Figure 1, in appendix B of the FAA's Draft Environmental Assessment for the In-flight Dragon Abort Test
+ * (November 2018), page 185 of the file:
+ * https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/Draft_EA_for_SpaceX_In-flight_Dragon_Abort_508.pdf
+ * Read off the figure to 0.05 klbf and 1 s:
+ * 190.0 klbf at sea level and 205.0 in vacuum to T+16 s, down in a straight line to 176.6 and 190.6 at T+103 s, level to the figure's end at T+140 s. Both
+ * lines give the same share, 0.93.
+ *
+ * It is a property of these five flights (May 2018 to January 2019), not of the vehicle: the flights of 2025 and 2026 push harder after T+60 s. The figure
+ * shows no throttle-down for max-Q, which the webcasts call, so the vehicle's own stays and the stage flies the lower of the two. No number of it comes from
+ * a flight's telemetry.
+ */
+export const BLOCK5_THRUST_2018: readonly (readonly [number, number])[] = [[16, 1], [103, 0.93]];
+
+/**
  * Launch time handed to the simulator. Every mission below uses a free
  * orbital plane, so the date only fixes the Sun and the Earth's angle, neither
  * of which the ascent depends on.
@@ -69,7 +85,7 @@ export const FALCON9_REFERENCES: readonly Falcon9Reference[] = [
     notes: 'Cargo Dragon to the ISS from SLC-40, booster flown back to LZ-1 (RTLS). Payload = 2 573 kg of cargo (data set README) '
       + '+ 4 200 kg Dragon dry mass (Wikipedia, "SpaceX CRS-16"); Dragon\'s own propellant is not published and is left out.',
     mission: {
-      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'crew', orbitId: 'iss', orbit: { raanMode: 'free' },
+      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'crew', orbitId: 'iss', orbit: { raanMode: 'free' }, firstStageThrust: BLOCK5_THRUST_2018,
       payloadMass: 2573 + 4200, recoveryPlan: { core: { kind: 'landingZone', zoneId: 'lz1' } }, launchTime: LAUNCH,
     },
     maxQ: 54, meco: 145, ses1: 156,
@@ -82,7 +98,7 @@ export const FALCON9_REFERENCES: readonly Falcon9Reference[] = [
     notes: 'Spaceflight SSO-A rideshare, 64 spacecraft, to a ~575 km sun-synchronous orbit from SLC-4E (Spaceflight Industries, '
       + 'spaceflightservices.com/sso-a), booster to a drone ship (data set README: ASDS). Payload 4 000 kg (data set README).',
     mission: {
-      vehicleId: 'falcon9', siteId: 'vandenberg', satelliteId: 'cubesats', orbitId: 'sso',
+      vehicleId: 'falcon9', siteId: 'vandenberg', satelliteId: 'cubesats', orbitId: 'sso', firstStageThrust: BLOCK5_THRUST_2018,
       orbit: { perigee: 575e3, apogee: 575e3, raanMode: 'free' },
       payloadMass: 4000, recoveryPlan: { core: { kind: 'droneShip' } }, launchTime: LAUNCH,
     },
@@ -98,7 +114,7 @@ export const FALCON9_REFERENCES: readonly Falcon9Reference[] = [
       + 'drone ship (data set README: ASDS). Payload 9 600 kg (data set README). Stage-1 trace from "stage1 raw.json", '
       + 'SECO-1 from "stage2 raw.json".',
     mission: {
-      vehicleId: 'falcon9', siteId: 'vandenberg', satelliteId: 'cubesats', orbitId: 'custom',
+      vehicleId: 'falcon9', siteId: 'vandenberg', satelliteId: 'cubesats', orbitId: 'custom', firstStageThrust: BLOCK5_THRUST_2018,
       orbit: { perigee: 625e3, apogee: 625e3, inclination: 86, raanMode: 'free' },
       payloadMass: 9600, recoveryPlan: { core: { kind: 'droneShip' } }, launchTime: LAUNCH,
     },
@@ -113,7 +129,7 @@ export const FALCON9_REFERENCES: readonly Falcon9Reference[] = [
       + 'README). The real transfer orbit was 300 × 35 706 km at 19.3° (Spaceflight Now); the model flies its standard GTO at the '
       + 'site latitude, which changes the second burn but not the first stage.',
     mission: {
-      vehicleId: 'falcon9', siteId: 'ksc39a', satelliteId: 'comsat', orbitId: 'gto',
+      vehicleId: 'falcon9', siteId: 'ksc39a', satelliteId: 'comsat', orbitId: 'gto', firstStageThrust: BLOCK5_THRUST_2018,
       payloadMass: 3750, recoveryPlan: { core: { kind: 'droneShip' } }, launchTime: LAUNCH,
     },
     maxQ: 74, meco: 152, ses1: 163,
@@ -126,7 +142,7 @@ export const FALCON9_REFERENCES: readonly Falcon9Reference[] = [
     notes: 'First GPS III satellite from SLC-40, booster expended (data set README: landing "No"). Payload 4 400 kg (data set '
       + 'README). The only expendable Block 5 flight in the data set, so the only one whose MECO measures the full first-stage burn.',
     mission: {
-      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'navigation', orbitId: 'gps',
+      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'navigation', orbitId: 'gps', firstStageThrust: BLOCK5_THRUST_2018,
       payloadMass: 4400, launchTime: LAUNCH,
     },
     maxQ: 63, meco: 168, ses1: 179,
@@ -201,7 +217,7 @@ export interface TimelineReference {
   sources: string;
   mission: SimMission;
   milestones: TimelineMilestone[];
-  /** the initial orbit, where the source gives it, m */
+  /** the initial orbit, where the source gives it, m above the equatorial radius, as the model's elements are */
   insertion?: { perigee: number; apogee: number };
   /** s to keep flying after the first upper-stage cut-off, for a milestone that comes later (default 10) */
   after?: number;
@@ -211,7 +227,8 @@ export interface TimelineReference {
  * Soyuz MS-25, 23 March 2024, Baikonur Site 31 to the ISS. Every time is the
  * as-flown value (to 0.01 s) from Anatoly Zak, russianspaceweb.com/soyuz-ms-25.html,
  * which quotes Roskosmos; the spacecraft mass (~7 152 kg) and the 200.0 × 242.0 km
- * initial orbit are from the same page. The altitudes (45 / 79 / 157 km) are the
+ * initial orbit are from the same page: heights above the Earth's surface, 13 km
+ * less above the equatorial radius (docs/PHYSICS.md §9.2). The altitudes (45 / 79 / 157 km) are the
  * nominal profile that page repeats for every crewed flight since MS-16, not a
  * measurement of this one. The other crewed flights on the same site
  * (MS-21, -23, -24, -26) agree with these times to within 0.5 s.
@@ -233,7 +250,7 @@ export const SOYUZ_MS25: TimelineReference = {
     { id: 'seco', label: 'third-stage cut-off', event: 'evt.seco', t: 525.93 },
     { id: 'payloadSep', label: 'spacecraft separation', event: 'evt.payloadSep', t: 529.229 },
   ],
-  insertion: { perigee: 200.0e3, apogee: 242.0e3 },
+  insertion: { perigee: 187.0e3, apogee: 229.0e3 },
 };
 
 /**
@@ -242,9 +259,9 @@ export const SOYUZ_MS25: TimelineReference = {
  * cyclogram RussianSpaceWeb published from TsUP's table, with its heights
  * (secondary, quoting Roskosmos): the core's cut-off, Blok I's ignition and
  * the aft skirt are the model's own inputs, so those rows agree by
- * construction; the heights are genuine comparisons. The 193 × 240 km
- * insertion is the Progress MS target (Roscosmos via RussianSpaceWeb,
- * Progress MS-14 to MS-34: 193 ± 2 × 240 ± 7 km).
+ * construction; the heights are genuine comparisons. The insertion is the
+ * Progress MS target, 193 ± 2 × 240 ± 7 km above the surface (Roscosmos via
+ * RussianSpaceWeb, Progress MS-14 to MS-34), 13 km less above the equatorial radius.
  */
 export const PROGRESS_MS19: TimelineReference = {
   id: 'progressMs19', name: 'Progress MS-19', date: '2022-02-15',
@@ -263,7 +280,7 @@ export const PROGRESS_MS19: TimelineReference = {
     { id: 'seco', label: 'third-stage cut-off', event: 'evt.seco', t: 525.45 },
     { id: 'payloadSep', label: 'spacecraft separation', event: 'evt.payloadSep', t: 530.24, alt: 192e3 },
   ],
-  insertion: { perigee: 193.0e3, apogee: 240.0e3 },
+  insertion: { perigee: 180.0e3, apogee: 227.0e3 },
 };
 
 /**

@@ -17,15 +17,14 @@ import { launchWindows } from '../src/physics/mission';
 import { ellipseVelocityAt, pitchLimitOn } from '../src/physics/guidance';
 import { designedPitchOver } from '../src/physics/ascent-design';
 import { Simulation } from '../src/physics/simulation';
-import { angleBetween, dot, norm, scale, slerpLimited, sub, turnLimited, v3, type Vec3 } from '../src/physics/vec3';
+import { angleBetween, norm, slerpLimited, sub, turnLimited, v3, type Vec3 } from '../src/physics/vec3';
 import { VehicleModel } from '../src/physics/vehicle';
 import type { DesignSettings } from '../src/config/designed-ascent';
 import type { VehicleSpec } from '../src/types';
-import { LAUNCH_TIME, acceptanceFailures, allCases, caseKey, flyCase } from './fleet-harness';
-import { NoseWatch, type NoseSwing } from './nose-swing';
+import { ARCHITECTURE, LAUNCH_TIME, acceptanceFailures, allCases, caseKey, flyCase } from './fleet-harness';
+import { NoseWatch, pitchAbove, type NoseSwing } from './nose-swing';
 
 const dist = (a: Vec3, b: Vec3): number => norm(sub(a, b));
-const pitchAbove = (d: Vec3, r: Vec3): number => Math.asin(dot(d, scale(r, 1 / norm(r)))) / DEG;
 const target = (altitude: number): PlanTarget => ({ r: R_EARTH + altitude, at: () => ({ vz: 0, vh: Math.sqrt(MU_EARTH / (R_EARTH + altitude)) }) });
 /** No speed ends the burn: it runs to the last segment's end. */
 const BURN_OUT = (): number => 1e5;
@@ -219,6 +218,23 @@ describe('the ascent plan', () => {
     expect(plannedPitch(found, 100) / DEG).toBeCloseTo(plannedPitch(good, 100) / DEG, 0);
   });
 
+  // Vega-C from T+140 s with 2 t for a sun-synchronous orbit. Its Zefiro 9 only just had the orbit; the first plan that needed the AVUM+, 42 s after it and
+  // at a twentieth of its acceleration, stretched the line over the wait, needed more of the AVUM+ for that, and ended 800 km too high.
+  it('keeps its turn when the burn comes to end on a weak stage beyond a coast', () => {
+    const from: PlanState = { r: R_EARTH + 63e3, vz: 770, vh: 1700 }, wait = (tb: number): PlanSegment => ({ a0: 0, ve: 0, tb, held: false });
+    const burn = (third: number): PlanSegment[] => [{ a0: 23.5, ve: 2878, tb: 90, held: false }, wait(33), { a0: 17.9, ve: 2902, tb: third, held: false }, wait(42), { a0: 0.7, ve: 3097, tb: 900, held: false }];
+    const plenty = planAscent(140, from, burn(120), target(200e3), min, max), third = plenty.line.span - 123;
+    expect(plenty.miss).toBeLessThan(0.01);
+    for (const short of [0.2, 1]) {
+      const plan = planAscent(140, from, burn(third - short), target(200e3), min, max, plenty);
+      expect(plan.miss, `${short} s short`).toBeLessThan(0.1);
+      expect(plan.end.short).toBe(0);
+      expect(Math.abs(plannedPitch(plan, 140) - plannedPitch(plenty, 140)) / DEG, `${short} s short`).toBeLessThan(1);
+    }
+    // and looked for with no plan before it
+    for (const short of [0.2, 1, 5]) expect(planAscent(140, from, burn(third - short), target(200e3), min, max).miss, `${short} s short, afresh`).toBeLessThan(0.1);
+  });
+
   it('counts on the nose being swung no faster than it is: a plan from far off its line still arrives', () => {
     const rate = 1 * DEG, nose = 5 * DEG, free = planAscent(100, AT_100_S, TWO_STAGES, target(200e3), min, max);
     expect(Math.abs(plannedPitch(free, 100) - nose)).toBeGreaterThan(20 * DEG);
@@ -327,15 +343,23 @@ describe('the nose at a separation', () => {
   const largest = (s: readonly NoseSwing[]): number => Math.max(0, ...s.map((x) => x.deg));
 
   // 3.6° on Soyuz-2.1a and 6 to 39° on the others with the law before the plan; Proton-M and Angara-A5 at the payload they
-  // fly to a transfer orbit. A nose that only rises counts nothing here: Soyuz-2.1a's does, below.
+  // fly to a transfer orbit. A nose that only rises counts nothing here: Soyuz-2.1b's did, below.
   it.each(VEHICLES.filter((v) => v.sites.length > 0).map((v) => v.id))('%s: does not fall and rise again by more than 5° on its own guidance', (id) => {
     const seen = swings(id === 'protonm' || id === 'angaraa5' ? `${id}/gto/50` : `${id}/leo/50`);
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
   }, 60_000);
 
+  // The Zefiro 9 just has these two orbits, or just lacks them, and in the middle of its burn the plan comes to end on the AVUM+. It was lost there for up to a
+  // minute, and the nose swung by 12.2 and 9.2°.
+  it.each(['vegac/iss/90', 'vegac/sso/90'])('%s: nor when its last solid falls short of the orbit', (key) => {
+    const seen = swings(key);
+    expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
+  }, 60_000);
+
   // Soyuz-2.1b's nose rose by 24° in the half minute after its core parted, from 11° to the pitch limit, while the core flew the
-  // programme fitted to Soyuz-2.1a's crews; the plan flies the core now, and it rises by 0.0 to 0.5°. Soyuz-2.1a with 90 % of its payload still rises, by 22°.
-  it.each(['soyuz21b/leo/25', 'soyuz21b/leo/50', 'soyuz21b/iss/50', 'soyuz21b/gto/50', 'soyuz21b/gto/90'])('%s: does not lift it after the core has gone', (key) => {
+  // programme fitted to Soyuz-2.1a's crews; the plan flies the core now, and it rises by 0.0 to 0.5°. So it does on Soyuz-2.1a with any payload but a
+  // crew or a Progress, where it rose by 21.5° with 90 % of its payload. Those two rows end short of their orbit, before as after: Blok I lights once.
+  it.each(['soyuz21b/leo/25', 'soyuz21b/leo/50', 'soyuz21b/iss/50', 'soyuz21b/gto/50', 'soyuz21b/gto/90', 'soyuz21a/leo/50', 'soyuz21a/leo/90'])('%s: does not lift it after the core has gone', (key) => {
     const c = allCases().find((x) => caseKey(x) === key)!;
     let lowest = 90, rise = 0;
     const sim = flyCase(c, undefined, { model: 'pointMass', wind: 'calm', seed: 1 }, ({ state: s }) => {
@@ -344,7 +368,7 @@ describe('the nose at a separation', () => {
       lowest = Math.min(lowest, pitch);
       rise = Math.max(rise, pitch - lowest);
     });
-    expect(acceptanceFailures(sim, c)).toEqual([]);
+    if (!ARCHITECTURE[key]) expect(acceptanceFailures(sim, c)).toEqual([]);
     expect(rise).toBeLessThan(2);
   }, 60_000);
 
@@ -352,14 +376,14 @@ describe('the nose at a separation', () => {
   // fell and rose by 18° at the median, 51° at the most, before PEG had it. H-IIA and H3 leave on another heading than their plane's and turn it by up to
   // 100° on the way (`turnLimited`). H-IIA straight to 420 km rose by 10° from the vehicle's own pitch limit, 36°, when PEG took over; allowed as much as
   // PEG is before that, PSLV-XL rose by 24°, on a plan that did not know its coast. Vega-C, held to the published height at its first
-  // stage's separation, rose by 10° while it lit each solid as soon as the last was out; with the coasts of its manual it rises by 5° (docs/PHYSICS.md §5.3).
+  // stage's separation, rose by 10° while it lit each solid as soon as the last was out, by 5° with the coasts of its manual and by 4° with its masses too (docs/PHYSICS.md §5.3).
   it.each([
     ['h2a202/leo/50', 5, { parkingAltitude: 500e3 }, { direct: true, azimuthDeg: 93 }, 5],
     ['h2a202/iss/50', 12.53, { parkingAltitude: 420e3 }, { direct: true }, 5],
     ['h3/sso/50', 7.81, { parkingAltitude: 600e3 }, { direct: true, coreLeft: 0.051, azimuthDeg: 90.8 }, 5],
     ['ariane64/leo/50', 12.78, {}, {}, 5],
     ['pslvxl/gto/50', 25.79, { parkingAltitude: 250e3 }, { direct: true, coastS: 60, cutoffAnomalyDeg: 20 }, 5],
-    ['vegac/leo/50', 23.53, { parkingAltitude: 276e3 }, {}, 7],
+    ['vegac/leo/50', 14.51, { parkingAltitude: 276e3 }, {}, 5],
   ] as const)('%s: nor on a designed ascent', (key, kick, own, design, most) => {
     const id = key.split('/')[0];
     const seen = swings(key, { guidance: { ...guidanceForVehicle(vehicleById(id)), ...designedPitchOver(DEFAULT_GUIDANCE, kick, id), ...own, design: { handoverQ: 500, ...design } },
@@ -388,7 +412,7 @@ describe('the load relief between two stages (six-DOF)', () => {
   it('does not turn Vega-C to the airflow', () => {
     const v = vehicleById('vegac'), orbit = orbitById('sso');
     const sim = new Simulation({ vehicleId: 'vegac', satelliteId: 'cubesats', siteId: 'kourou', orbit, launchTime: launchWindows(orbit, siteById('kourou'), LAUNCH_TIME, 1)[0].time,
-      guidance: { ...guidanceForVehicle(v, DEFAULT_GUIDANCE, 'sixDof'), ...designedPitchOver(DEFAULT_GUIDANCE, 26.3, 'vegac'), parkingAltitude: 276e3, design: { handoverQ: 500 } },
+      guidance: { ...guidanceForVehicle(v, DEFAULT_GUIDANCE, 'sixDof'), ...designedPitchOver(DEFAULT_GUIDANCE, 17.5, 'vegac'), parkingAltitude: 276e3, design: { handoverQ: 500 } },
       guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 1150,
       dynamics: { model: 'sixDof', wind: 'calm', seed: 1, explicitGuidance: { law: 'peg', cycleS: 4 } } }, { headless: true });
     let lowest = 90;

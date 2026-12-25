@@ -3619,7 +3619,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.rendezvous.fourOrbit': 'Four-orbit, about 6 h (as Soyuz TMA-19M)',
   'setup.rendezvous.twoDay': 'Two-day, 34 orbits (as Soyuz MS-01)',
   'setup.rendezvousPort': 'Docking port',
-  'setup.rendezvousNote': 'The spacecraft separates in a 200 × 242 km orbit and flies the burns of the chosen flight on its own engine; the station is phased to meet it, as flight control phases it for each launch. Kurs flies the approach, the flyaround and the docking. In the Engineer mode you can take the approach over by hand (TORU).',
+  'setup.rendezvousNote': 'The spacecraft separates in an orbit 200 × 242 km above the surface (187 × 229 km above the equatorial radius, as orbits are given here) and flies the burns of the chosen flight on its own engine; the station is phased to meet it, as flight control phases it for each launch. Kurs flies the approach, the flyaround and the docking. In the Engineer mode you can take the approach over by hand (TORU).',
   'rv.port.rassvet': 'Rassvet (MRM-1, nadir)',
   'rv.port.poisk': 'Poisk (MRM-2, zenith)',
   'rv.port.prichal': 'Prichal (below Nauka)',

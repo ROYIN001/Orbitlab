@@ -63,74 +63,70 @@ const soyuzBoosters = (cutoff: number): BoosterGroupSpec[] => [boosterSpec('blok
   { sepDelay: 0.4, conicalTop: true, color: '#c9c7bd', thrustSteps: [{ t: 112, level: 0.81 }, { t: cutoff, level: 0 }] })];
 
 /**
- * Soyuz-2.1a's stored pitch programme for a crewed launch: [s after liftoff,
- * pitch above the local horizon on the launch azimuth, deg], flown open-loop
- * through the strap-on and core phases and the hot staging, and handed to the
- * closed loop at its last point, T+287.7 s, as the core separates
- * (`GuidanceParams.pitchProgram`). The R-7 flies its first two stages on a
- * programme computed before flight (Khorolsky 2011; SoyCOM §8.1.2), not on a
- * free gravity turn. Every payload flies it but Progress MS, which has its
- * own (SOYUZ_21A_CARGO_PROGRAMME).
+ * Starsem's typical Soyuz pitch programme (Soyuz User's Manual, ST-GTD-SUM-01 Issue 3, 2001, Fig. 2-4: a 4.11 m fairing and a
+ * Fregat from Baikonur), read as the figure says it is drawn and turned to the horizon: [s after liftoff, deg above the local
+ * horizon in the launch plane].
  *
- * - T+0–5 s vertical; T+5–96 s the shape of Starsem's typical Soyuz programme
- *   (Soyuz User's Manual ST-GTD-SUM-01 Issue 3, 2001, Fig. 2-4) advanced by
- *   10 s, its departure from the vertical scaled by 1.06 and its high-q part
- *   flown along the path (2026-10-01, the 4.11 m fairing), then scaled by a
- *   further 1.028 for the crewed payload section's 3.0 m fairing. Its own
- *   altitude curve does not agree with its pitch (rep-5, docs/VALIDATION.md),
- *   so only the shape is used; flown as a rigid body it holds α within 1.5°
- *   through max Q (37.2 kPa at T+62 s, docs/VALIDATION.md §3).
- * - T+96–118 s, 5° below the path as the strap-ons tail off; then 7° down over
- *   10 s in thin air after they leave, Starsem's post-staging pitch-down.
- * - The core: linear to 17.28° at T+210 s and 11.28° at T+285 s, held through
- *   the hot staging to the separation.
- *
- * Fitted, not published (docs/VALIDATION.md, "Fitted and derived values"):
- * the scale to the fairing's 79 km at T+153.3 s and the core's two pitches,
- * shifted together, to its 157 km at separation (russianspaceweb, Soyuz MS-16
- * to MS-28); the advance, the 5° and the 7° by hand against the same flights.
- * Flown calm on the crewed ISS mission: 79.0 km at T+153.3 s and 157.0 km at
- * T+287.7 s in six-DOF, 77.8 and 153.1 km as a point mass.
+ * The figure's pitch is "measured relative to inertial coordinate system at liftoff", so the turn of the local vertical since
+ * liftoff is added: 0.9° at T+130 s, 4.3° at T+280 s. Its pitch curve is also drawn 8.9 s late against its own speed and
+ * acceleration curves (it ends at 537.6 s, they at 528.7 s). Read so, the figure's acceleration flown along its pitch gives its own heights
+ * to 0.5 km up to T+210 s and 1.6 km at T+287 s; read from the local horizon it misses by 5.4 km, and as drawn by 11–22 km
+ * (docs/VALIDATION.md §3).
  */
-const SOYUZ_21A_PROGRAMME: [number, number][] = [
+const STARSEM_PITCH: [number, number][] = [
+  [10, 89.6], [20, 86.6], [30, 82.1], [40, 76.2], [50, 69.3], [60, 62.7], [70, 56.2], [80, 50.8], [90, 46.2], [100, 42.3], [110, 39], [118, 36.8],
+  [130, 31.3], [140, 29.7], [150, 28.7], [160, 27.6], [170, 26.7], [180, 25.6], [190, 24.7], [200, 23.5], [210, 22.6], [220, 21.7], [230, 20.7],
+  [240, 19.8], [250, 18.9], [260, 18], [270, 16.9], [280, 16.2],
+];
+/**
+ * A stored programme for one Soyuz-2.1a payload: Starsem's strap-on phase with its departure from the vertical times `lean`
+ * (`GuidanceParams.pitchProgram`), then, to the core's separation at `end`, its core pitch as printed, never above the pitch
+ * the strap-ons ended on. `lean` is the only fitted number: how far a launch turns over in the strap-on phase sets how high
+ * the core leaves it, and the core's own pitch is the source's.
+ */
+const soyuzProgramme = (lean: number, end: number): [number, number][] => {
+  const strapOns = STARSEM_PITCH.filter(([t]) => t <= 118).map(([t, p]): [number, number] => [t, Math.round(100 * (90 - lean * (90 - p))) / 100]);
+  const hold = strapOns[strapOns.length - 1][1];
+  const core = STARSEM_PITCH.filter(([t]) => t > 118).map(([t, p]): [number, number] => [t, Math.min(hold, p)]);
+  return [[0, 90], [5, 90], ...strapOns, ...core, [end, 16.5]];
+};
+/**
+ * Soyuz-2.1a's stored pitch programme for a crewed launch, flown open loop through the strap-on and core phases and the hot
+ * staging, and handed to the closed loop at T+287.7 s, as the core separates. The R-7 flies its first two stages on a
+ * programme computed before flight (Khorolsky 2011; SoyCOM §8.1.2), not on a free gravity turn.
+ *
+ * The lean, 1.15, is fitted to one published height, the core's separation at 157 km (russianspaceweb, Soyuz MS-16 to MS-28),
+ * flown calm in six-DOF. The other published heights are then checks: 46.0 km at strap-on separation for 45, 75.7 km at the
+ * fairing for 79 (docs/VALIDATION.md §3).
+ */
+const SOYUZ_21A_CREW_PROGRAMME = soyuzProgramme(1.15, 287.7);
+/**
+ * Its programme for a Progress MS cargo flight (`cargoShipProfile`), which is flatter and faster than a crew's: the lean, 1.218,
+ * fitted to its published 143 km at the core's separation the same way. Checks: 45.3 km at strap-on separation for 43,
+ * 92.0 km at the fairing for 91.
+ */
+const SOYUZ_21A_CARGO_PROGRAMME = soyuzProgramme(1.218, 287.42);
+/**
+ * What every other payload flies on Soyuz-2.1a, and Soyuz-2.1b on all of its flights: the strap-on phase alone, to the
+ * strap-ons' separation at T+118 s. From there the ascent plan (docs/PHYSICS.md §5.1) turns the nose, through the core's
+ * burn as through Blok I's.
+ *
+ * An R-7's pitch is computed before each flight for its own payload and orbit, and a stored core pitch is a crew's or a
+ * Progress's, under their stack. Flown on 2.1b to T+287.7 s it reached about the right height with half the climb rate, so
+ * that Blok I had to lift the nose from 11° to the 35° limit; on 2.1a with 90 % of its load to low orbit it lifted it 21.5°,
+ * and with this 0°. Arianespace's own 2.1b does not lift it: worked out from its height and speed (Soyuz CSG User's Manual,
+ * Issue 2.1, Fig. 2.3.1c) the nose is about 30° above the horizon at T+150 s, 20° on both sides of the core's separation and
+ * 11° at T+540 s (docs/VALIDATION.md §10; a check, not a target).
+ *
+ * The table is Starsem's shape above at a lean of about 1.10, its last 22 s 5° below the path. It was fitted to a crew's 79 km
+ * at the fairing with the core pitched 4–5° under the source's. It is kept here because the crew's 1.15 ends the strap-on
+ * phase below the pitch the plan then asks for: the nose dips and comes back 5.9° on 2.1b's transfer flight, against 1.1°.
+ */
+const SOYUZ_STRAP_ON_PROGRAMME: [number, number][] = [
   [0, 90], [5, 90], [6, 89.85], [8.5, 89.47], [11, 88.89], [13.5, 88.02], [16, 87.12], [18.5, 86.2], [21, 85.13], [23.5, 83.85],
   [26, 82.57], [28.5, 81.29], [31, 79.86], [36, 76.59], [41, 73.22], [46, 69.4], [51, 65.63], [56, 62.03], [61, 58.45], [66, 54.97],
-  [71, 51.6], [76, 48.71], [81, 45.89], [86, 43.32], [91, 40.85], [96, 38.73], [118, 33.73], [128, 26.73], [210, 17.28], [285, 11.28], [287.7, 11.28],
+  [71, 51.6], [76, 48.71], [81, 45.89], [86, 43.32], [91, 40.85], [96, 38.73], [118, 33.73],
 ];
-/**
- * Soyuz-2.1a's stored pitch programme for a Progress MS cargo flight
- * (`cargoShipProfile`; every other payload flies SOYUZ_21A_PROGRAMME, above).
- * The same shape, its departure from the vertical scaled by a further 1.05
- * over the crewed one's, and its own core: linear to 15.11° at T+210 s and
- * 9.11° at T+285 s, held to the separation at T+287.4 s.
- *
- * Progress flies flatter and faster than a crew (russianspaceweb quoting
- * Roscosmos: about 43 km at strap-on separation, 91 km at the fairing's
- * T+183.2 s, 143 km and about 4 km/s at the core's separation; a crew 45, 79
- * and 157 km). The core's two pitches, shifted together, are fitted to the
- * 143 km (143.0 km in six-DOF, 138.6 km as a point mass). The 1.05 is set by
- * hand, the flattest strap-on phase whose six-DOF max Q (37.9 kPa) stays under
- * the load-relief placard, where the model would throttle an R-7 that never
- * throttles for it: the flown 43 and 91 km need 1.14–1.20 and 38.3–38.6 kPa
- * here. So this flight comes out 3.7 km high at strap-on separation (46.7 km)
- * and 7 km high at the fairing (98.0 km), recorded in docs/VALIDATION.md §3.
- */
-const SOYUZ_21A_CARGO_PROGRAMME: [number, number][] = [
-  [0, 90], [5, 90], [6, 89.84], [8.5, 89.44], [11, 88.83], [13.5, 87.92], [16, 86.98], [18.5, 86.01], [21, 84.89], [23.5, 83.54],
-  [26, 82.2], [28.5, 80.85], [31, 79.35], [36, 75.92], [41, 72.38], [46, 68.37], [51, 64.41], [56, 60.63], [61, 56.87], [66, 53.22],
-  [71, 49.68], [76, 46.65], [81, 43.68], [86, 40.99], [91, 38.39], [96, 36.17], [118, 31.17], [128, 24.17], [210, 15.11], [285, 9.11], [287.4, 9.11],
-];
-/**
- * Soyuz-2.1b's: the strap-on phase of SOYUZ_21A_PROGRAMME, the hardware the two share, to their separation at T+118 s.
- * From there the ascent plan (docs/PHYSICS.md §5.1) turns the nose, through the core's burn as through Blok I's.
- *
- * An R-7's pitch is computed before each flight for its own payload and orbit, and the core's part of 2.1a's is fitted to
- * a crew's heights, under a lighter upper stack. Flown on 2.1b to T+287.7 s it reached about the right height with half
- * the climb rate, so that Blok I had to lift the nose from 11° to the 35° limit. Arianespace's own 2.1b does not: worked out
- * from its height and speed (Soyuz CSG User's Manual, Issue 2.1, Fig. 2.3.1c) the nose is about 30° above the horizon at
- * T+150 s, 20° on both sides of the core's separation and 11° at T+540 s (docs/VALIDATION.md §10; a check, not a target).
- */
-const SOYUZ_21B_PROGRAMME = SOYUZ_21A_PROGRAMME.filter(([t]) => t <= 118);
 /** Briz-M, on Proton-M and Angara-A5. */
 const briz = (): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8' });
 /** Falcon 9's second stage, on Falcon 9 and Falcon Heavy. */
@@ -208,12 +204,12 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('soyuz21a', { sepAltitude: 70e3, sepTime: 183.2, color: '#e8e8e8' }),
     // A crewed launch carries the escape tower and the fairing's abort motors (G06).
     escapeSystem: 'soyuz',
-    // The crewed launch's payload section and cyclogram; it flies the vehicle's
-    // own programme, which is the crewed one.
+    // The crewed launch's payload section, cyclogram and stored programme.
     crewedProfile: {
+      guidanceDefaults: { pitchProgram: SOYUZ_21A_CREW_PROGRAMME },
       // The crewed fairing goes at T+153.3 s (Soyuz MS-21 and MS-25 as flown,
       // 153.33 s; T+157 s on Soyuz-FG) at 79 km (russianspaceweb, Soyuz MS-16 to
-      // MS-28), which the crewed programme reaches; the same 70 km floor.
+      // MS-28); the crewed programme is at 75.7 km then, above the same 70 km floor.
       fairing: fairingSpec('soyuz21a-crew', { sepAltitude: 70e3, sepTime: 153.3, color: '#e8e8e8' }),
       // The core cut off at T+286.68 s, derived: the crewed separation at
       // T+287.70 s (Soyuz MS-21 to MS-29, russianspaceweb quoting Roscosmos)
@@ -221,10 +217,7 @@ export const VEHICLES: VehicleSpec[] = [
       // aft skirt at T+296.12 s (Soyuz MS-25), 9.68 s after its ignition here.
       stages: [{ cutoffAt: 286.68 }, { jettisons: [{ t: 9.68, mass: 430, part: 'aftSkirt' }] }],
     },
-    // A Progress MS flies its own, flatter programme (SOYUZ_21A_CARGO_PROGRAMME);
-    // every other uncrewed payload the crewed one, which leaves Blok I more
-    // height to reach other orbits from (the cargo one's 143 km at core
-    // separation leaves a 6.3 t, 200 km circular single burn 15 km long).
+    // A Progress MS flies its own, flatter programme.
     cargoShipProfile: { guidanceDefaults: { pitchProgram: SOYUZ_21A_CARGO_PROGRAMME } },
     stages: [
       // Blok A at its published load (src/data/parts.ts), shut down by its
@@ -252,14 +245,15 @@ export const VEHICLES: VehicleSpec[] = [
     // load at GK-2 (derived: the manual's acceleration drop at separation gives
     // about 5.1 t per strap-on, against 4.04 t dry).
     padBurnS: 2,
-    // Its own stored pitch programme in both flight models (SOYUZ_21A_PROGRAMME
-    // above). The closed loop flies Blok I from T+285.1 s, inside 35° of pitch.
+    // Its strap-ons fly a stored pitch programme in both flight models
+    // (SOYUZ_STRAP_ON_PROGRAMME above) and the ascent plan the rest, inside 35°
+    // of pitch; a crew and a Progress MS fly theirs to the core's separation.
     // The kick fields are the pitch-over an operator edits in place of the
     // programme: 3° / 0.3 °/s for the point mass (it reached the published
     // timeline within 2–7 s), and for the rigid body the 6° kick flown as a
     // zero-lift turn on the launch azimuth to a T+140 s hand-over (audit
     // PHY-01; docs/VALIDATION.md, "Soyuz-2.1a's strap-ons fly a zero-lift turn").
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_21A_PROGRAMME },
+    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_STRAP_ON_PROGRAMME },
     guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 6, kickDuration: 12, maxTurnRate: 0.5, closedLoopStart: 140 },
     notes: 'The crew/cargo launcher for Soyuz MS and Progress: R-7 boosters and core with the RD-0110 third stage, direct insertion.',
   },
@@ -288,9 +282,9 @@ export const VEHICLES: VehicleSpec[] = [
     // The 2.1a engines' start on the pad.
     padBurnS: 2,
     // Its strap-ons fly 2.1a's stored pitch programme, unfitted, and the ascent plan takes over as they leave
-    // (SOYUZ_21B_PROGRAMME). The kick is what an operator who edits the pitch-over flies: the Fregat
+    // (SOYUZ_STRAP_ON_PROGRAMME). The kick is what an operator who edits the pitch-over flies: the Fregat
     // finishes the orbit so the Blok I hands over on a shallow arc.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_21B_PROGRAMME },
+    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_STRAP_ON_PROGRAMME },
     notes: 'R-7 family; four conical strap-on boosters, hot-staged third stage, restartable Fregat upper stage.',
   },
   {
@@ -422,7 +416,9 @@ export const VEHICLES: VehicleSpec[] = [
     maxQThrottle: { qStart: 22e3, qEnd: 22e3, throttle: 0.75 },
     // Side boosters flown back to LZ-1 and LZ-2 keep 15 %: at 12 % they run
     // into their landing reserve before the boostback is done (Arabsat-6A,
-    // 6.5 t to GTO, point-mass model).
+    // 6.5 t to GTO, point-mass model). The core's 12 % is what its return can
+    // use: it falls from 70 to 25 km in 42 to 45 s, in which three engines burn
+    // 38 to 41 t, and it lands on 9.4 t (docs/PHYSICS.md §13.5).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15,
     // Chosen as Falcon 9's (docs/PHYSICS.md §5.2): from 5° the side boosters come down short of their landing zones, and
     // with more than 15° of pitch a light payload's core goes higher and faster than the one a drone ship can take.
@@ -498,11 +494,9 @@ export const VEHICLES: VehicleSpec[] = [
     notes: 'Hydrogen core with four P120C solids; the Vinci upper stage restarts for multi-orbit missions.',
   },
   {
-    // Avio / ESA Vega-C. Stage masses, thrusts, Isp and burn times:
-    // https://en.wikipedia.org/wiki/Vega_C  (P120C 141 400 kg / 135.7 s,
-    // Z40 36 239 kg / 92.9 s, Z9 10 567 kg / 119.6 s, AVUM+ 740 kg / 2.42 kN /
-    // 315.8 s, liftoff 210 t, 3.3 m fairing, 2 300 kg to the 700 km polar
-    // reference orbit). Motor qualification: https://www.esa.int/Enabling_Support/Space_Transportation/Vega/Vega-C
+    // Avio / ESA Vega-C. Stage and fairing masses are the user's manual's (src/data/parts.ts); thrusts and Isp:
+    // https://en.wikipedia.org/wiki/Vega_C , which has the manual's burn times (135.7, 92.9 and 119.6 s) and 2 300 kg to the
+    // 700 km polar reference orbit. Motor qualification: https://www.esa.int/Enabling_Support/Space_Transportation/Vega/Vega-C
     id: 'vegac', name: 'Vega-C', country: 'EU', manufacturer: 'Avio / ESA',
     // `payloadLEO` is the fleet-wide convention: the capability to a LOW (about
     // 200 km) reference orbit, which ESA quotes as 3.3 t
@@ -522,9 +516,8 @@ export const VEHICLES: VehicleSpec[] = [
     // https://api.avio.it/assets/bad2918c-390d-412c-b5eb-f262fd6f7446?download=
     stages: [
       stageSpec('p120c', { color: '#f0f0f0', accentColor: '#1d4f91' }),
-      // No coast here: P120C "burn-out & separation, Z40 ignition" are one event in the manual (Issue 0, Table 2.3.1.a). It comes
-      // 10 s after the burn time, as the motor tails off (ESA's test firing lasted 140 s) with its nozzle still steering; the
-      // app's is out by then, and a 10 s wait left the stack without control 17° above the airflow at 0.5 kPa.
+      // The manual has the P120C on for 10 s after its burn time too. Leaving them out is a modelling choice, not the manual's: a tail-off
+      // that long is not modelled, and 10 s without thrust tip a six-DOF stack up by 8 to 12° before the Zefiro 40 has it.
       stageSpec('z40', { sepDelay: 1, ignitionDelay: 1, color: '#f0f0f0' }),
       stageSpec('z9', { sepDelay: 25, ignitionDelay: 8, color: '#f0f0f0' }),
       // The AVUM+ lights when the mission wants it (7 s to 11 minutes after that separation on VV21 and VV25 to VV28).
@@ -534,7 +527,7 @@ export const VEHICLES: VehicleSpec[] = [
     // Three solid stages that cannot throttle or shut down, then a 2.4 kN kick
     // stage at 0.06 g. The stack has to arrive at Z9 burnout already high and
     // fast: the P120C turns quickly (high T/W), and the pitch ceiling is left
-    // wide so the plan can hold the arc up.
+    // wide so the plan can hold the arc up. Looked at again with the manual's masses, over kicks of 8 to 28° (docs/PHYSICS.md §5.2).
     guidanceDefaults: { kickAngle: 15, kickDuration: 15, maxTurnRate: 0.5, pitchMax: 35 },
     notes: 'Three solid stages (P120C, Zefiro 40, Zefiro 9) and the restartable liquid AVUM+ kick stage. The P120C is shared with Ariane 6 as a strap-on.',
   },

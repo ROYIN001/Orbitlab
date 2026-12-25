@@ -401,8 +401,8 @@ describe('excluded combinations', () => {
  * library guidance, exactly as `SetupPanel.getConfig()` hands it over, so this
  * also pins the vehicle-default merge inside `Simulation`.
  *
- * The launcher's own job is the ~200 km circular parking orbit a crewed R-7
- * really flies (200 × 240 km in the published profile); the crew ship's own
+ * The launcher's own job is the low parking orbit a crewed R-7 really flies
+ * (200 × 242 km above the surface in the published profile); the crew ship's own
  * propulsion raises that to the station altitude.
  */
 function flySoyuzDefaultMission(): Simulation {
@@ -530,15 +530,15 @@ describe('default mission', () => {
     expect(Math.abs(el.periapsisAlt - 420e3), `perigee ${Math.round(el.periapsisAlt / 1e3)} km`).toBeLessThanOrEqual(10e3);
     expect(Math.abs(el.apoapsisAlt - 420e3), `apogee ${Math.round(el.apoapsisAlt / 1e3)} km`).toBeLessThanOrEqual(10e3);
     expect(Math.abs(el.i * RAD - 51.64)).toBeLessThanOrEqual(0.3);
-    // The launcher's own job is the Soyuz MS insertion, 200 × 242 km (Roscosmos:
-    // 200 ± 2 × 242 ± 5 km), on the published clock — not an ellipse with a
-    // decaying perigee that the spacecraft has to rescue. It was 200 km
-    // circular until 2026-10-01.
+    // The launcher's own job is the Soyuz MS insertion, 200 ± 2 × 242 ± 5 km above
+    // the surface (Roscosmos), 187 × 229 km as these elements are measured, on the
+    // published clock — not an ellipse with a decaying perigee that the spacecraft
+    // has to rescue. It was 200 km circular until 2026-10-01.
     const park = sim.events.find((e) => e.key === 'evt.parkingOrbit')!;
-    expect(Number(park.params!.pe), log).toBeGreaterThanOrEqual(195);
-    expect(Number(park.params!.pe), log).toBeLessThanOrEqual(205);
-    expect(Number(park.params!.ap), log).toBeGreaterThanOrEqual(235);
-    expect(Number(park.params!.ap), log).toBeLessThanOrEqual(250);
+    expect(Number(park.params!.pe), log).toBeGreaterThanOrEqual(182);
+    expect(Number(park.params!.pe), log).toBeLessThanOrEqual(192);
+    expect(Number(park.params!.ap), log).toBeGreaterThanOrEqual(222);
+    expect(Number(park.params!.ap), log).toBeLessThanOrEqual(237);
     expect(insertionTime(sim), log).toBeGreaterThan(500);
     expect(insertionTime(sim), log).toBeLessThan(570);
   }, 60000);
@@ -865,13 +865,13 @@ const REFERENCE_MISSIONS: { name: string; fly: () => Simulation; milestones: Mil
     fly: () => flyReference('vegac', 'kourou', 'leo', 'cubesats', 1650),
     milestones: [
       // The Vega C User's Manual, Issue 1 (September 2025), Fig. 1.4.1.a and 2.3.1.a. The coasts after the two Zefiros are its own (vehicles.ts); the
-      // whole sequence runs 10 s ahead of it, because the app drops the P120C as it burns out and the real one tails off for 10 s first.
+      // whole sequence runs 10 s ahead of it, because the app drops the P120C as it burns out and the real one stays on for 10 s first (a modelling choice, docs/PHYSICS.md §6a).
       { label: 'P120C burnout', at: evTime('evt.meco'), published: '~136 s', regression: [130, 142] },
       { label: 'P120C separation', at: evTime('evt.stageSep'), published: '~146 s', regression: [130, 142] },
       { label: 'Zefiro 40 separation', at: evTime('evt.stageSep', 1), published: '~264 s', regression: [247, 261] },
       { label: 'Zefiro 9 ignition', at: evTime('evt.ignition', 2), published: '~272 s', regression: [255, 269] },
       { label: 'fairing jettison', at: evTime('evt.fairingSep'), published: '~277 s', regression: [260, 274] },
-      { label: 'Zefiro 9 separation', at: evTime('evt.stageSep', 2), published: '~430 s', regression: [390, 408] },
+      { label: 'Zefiro 9 separation', at: evTime('evt.stageSep', 2), published: '~430 s', regression: [402, 420] },
       // The first AVUM+ ignition is the mission's own (T+447 to 1091 s in the kits); the check below records it.
     ],
   },
@@ -1046,8 +1046,8 @@ describe('known profile deviations', () => {
     // AVUM+ first trims once the Zefiro 9 is gone, 38 s after its burn, and then waits for the apogee (335.44 s and 3017.7 s while the solids followed
     // one another at once). A start that gave up its wait for that separation after 30 s relit the spent Zefiro 9 before it.
     expect(t).toBeGreaterThanOrEqual(evTime('evt.stageSep', 2)(sim));
-    expect(t).toBeCloseTo(398.9, 0);
-    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3043, 0);
+    expect(t).toBeCloseTo(410.8, 0);
+    expect(evTime('evt.ignition', 4)(sim)).toBeCloseTo(3056.2, 0);
   }, 60000);
 
   /**
@@ -1176,8 +1176,8 @@ function flyCircular(vehicle: string, site: string, mass: number, hKm: number, i
  * below flies every cell and checks both the verdict and the orbit. A cell
  * cannot drift from the constant it justifies without turning a test red.
  *
- * W-L: the complete 200 km row closes for Soyuz-2.1a. Two of its
- * three 250 km cases also close. No 300 km cell closes. Long March 2D
+ * All nine cells close for Soyuz-2.1a, 300 km included, since the ascent
+ * plan flies its core (2026-12-25). Long March 2D
  * closes only at 200 km, with half and with 90 % of its rating as an
  * inert payload (nowhere before the ascent plan), which is why all seven of its matrix rows are
  * ARCHITECTURE exclusions and why its dedicated mission flies a spacecraft with
@@ -1235,16 +1235,18 @@ const DIRECT_INSERTION_GRID: DirectInsertionCell[] = [
   // On W-L the two lighter 250 km cells close. Re-measured 2026-12-24 on the ascent
   // plan (docs/PHYSICS.md §5.1): every verdict here held, and the cells that miss do
   // so by tens of kilometres now, 240-260 x 320 km at the heaviest target where they
-  // were 146 x 890-918 km. The 300 km planning limit stays.
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 200.0, ap: 202.8 },
+  // were 146 x 890-918 km. The 300 km planning limit stays. Re-measured 2026-12-25, when the
+  // ascent plan took the core's burn from the crew's stored programme (docs/VALIDATION.md §3):
+  // all nine cells close, where four of the six above 200 km missed by 20 to 60 km.
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 200, closes: true, pe: 198.3, ap: 201.9 },
   { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 200, closes: true, pe: 200.0, ap: 202.8 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 199.5, ap: 202.8 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: true, pe: 248.1, ap: 254.8 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: true, pe: 246.8, ap: 253.8 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: false, pe: 238.5, ap: 270.4 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: false, pe: 260.4, ap: 319.9 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: false, pe: 254.9, ap: 321.0 },
-  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: false, pe: 240.3, ap: 320.0 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 200, closes: true, pe: 199.2, ap: 202.1 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 250, closes: true, pe: 249.2, ap: 252.7 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 250, closes: true, pe: 248.4, ap: 252.2 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 250, closes: true, pe: 250.0, ap: 253.0 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 1755, hKm: 300, closes: true, pe: 298.6, ap: 302.8 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 3510, hKm: 300, closes: true, pe: 299.9, ap: 303.3 },
+  { vehicle: 'soyuz21a', site: 'baikonur', mass: 6318, hKm: 300, closes: true, pe: 298.9, ap: 302.6 },
   // Long March 2D from Jiuquan at 25 / 50 / 90 % of its 1.3 t sun-synchronous
   // rating. Re-measured 2026-12-24 on the ascent plan: the two heavier payloads close at
   // 200 km, the first cells of this vehicle that do, and the rest end within
@@ -1281,10 +1283,10 @@ describe('single-shot direct insertion', () => {
       expect(Math.abs(el.periapsisAlt / 1e3 - cell.pe), where).toBeLessThanOrEqual(GRID_BAND);
       expect(Math.abs(el.apoapsisAlt / 1e3 - cell.ap), where).toBeLessThanOrEqual(GRID_BAND);
     }
-    // Check both the complete lower row and the partial middle row.
+    // Soyuz-2.1a closes everywhere, Long March 2D at the lowest target alone.
     const closing = DIRECT_INSERTION_GRID.filter((c) => c.closes);
     expect(closing.map((c) => [c.hKm, c.mass])).toEqual([
-      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510], [200, 650], [200, 1170],
+      [200, 1755], [200, 3510], [200, 6318], [250, 1755], [250, 3510], [250, 6318], [300, 1755], [300, 3510], [300, 6318], [200, 650], [200, 1170],
     ]);
     expect(closing.filter((c) => c.vehicle !== 'soyuz21a').map((c) => c.vehicle)).toEqual(['longmarch2d', 'longmarch2d']);
     expect(DIRECT_INSERTION_CEILING).toBeGreaterThanOrEqual(200e3);
@@ -1382,7 +1384,7 @@ describe('the shipped default mission', () => {
     expect(cfg.guidanceResolved).toBeUndefined();
     const sim = new Simulation(cfg, { headless: true });
     expect(sim.cfg.guidance.kickAngle, 'the R-7 program, not the library 2.5 deg').toBe(3);
-    expect(sim.cfg.guidance.pitchProgram, 'and its stored pitch programme').toBe(vehicleById('soyuz21a').guidanceDefaults!.pitchProgram);
+    expect(sim.cfg.guidance.pitchProgram, 'and a crew’s stored pitch programme').toBe(vehicleById('soyuz21a').crewedProfile!.guidanceDefaults!.pitchProgram);
     let guard = 0;
     while (!sim.done && sim.state.t < 6 * 3600 && guard++ < 400000) sim.step(sim.suggestedDt());
     const log = sim.events.map((e) => `${Math.round(e.t)}:${e.key}`).join(' ');
@@ -1392,8 +1394,8 @@ describe('the shipped default mission', () => {
     }
     expect(keys, log).toContain('evt.targetOrbit');
     expect(sim.state.status, log).toBe('orbit');
-    // A crewed launch is flown into the Soyuz MS insertion, 200 × 242 km with
-    // the cut-off near perigee (it was a circular parking orbit until 2026-10-01).
-    expect([sim.plan.insertionAltitude, sim.plan.insertionApoapsis], log).toEqual([200e3, 242e3]);
+    // A crewed launch is flown into the Soyuz MS insertion, 200 × 242 km above the
+    // surface, with the cut-off near perigee (it was a circular parking orbit until 2026-10-01).
+    expect([sim.plan.insertionAltitude, sim.plan.insertionApoapsis], log).toEqual([187e3, 229e3]);
   }, 60000);
 });

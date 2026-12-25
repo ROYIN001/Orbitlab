@@ -36,10 +36,13 @@ import type { MissionConfig } from '../src/types';
 const EARTH = flightEarth(julianDate(new Date(Date.UTC(2026, 8, 15, 12, 0, 0))), FLIGHT_DATA);
 const T_SEP = 530;
 
-/** A 200 × 242 km orbit at 51.64°, at perigee: where Soyuz MS separates. */
+/**
+ * An orbit 200 × 242 km above the surface at 51.64°, at perigee and at 51° N: where Soyuz MS separates. The latitude counts:
+ * under J2 the same osculating heights at 13° N, where this was put before, are an orbit 11 km higher to climb from.
+ */
 function separation(): PointState {
-  const rp = R_EARTH + 200e3, ra = R_EARTH + 242e3, a = (rp + ra) / 2;
-  const s = circularState(rp, 51.64 * DEG, 1.0, 0.3);
+  const rp = R_EARTH + RENDEZVOUS_INSERTION.perigee, ra = R_EARTH + RENDEZVOUS_INSERTION.apogee, a = (rp + ra) / 2;
+  const s = circularState(rp, 51.64 * DEG, 1.0, 1.43);
   const vp = Math.sqrt(MU_EARTH * (2 / rp - 1 / a));
   return { r: s.r, v: scale(s.v, vp / norm(s.v)) };
 }
@@ -152,9 +155,10 @@ describe('a two-orbit flight to Rassvet', () => {
 
   it('is inserted where Soyuz MS is', () => {
     const e = at(sim, 'evt.parkingOrbit')!;
-    expect(e.params!.pe).toBeGreaterThanOrEqual(197);
-    expect(e.params!.ap).toBeGreaterThanOrEqual(235);
-    expect(e.params!.ap).toBeLessThanOrEqual(247);
+    // 200 ± 2 × 242 ± 5 km above the surface, 13 km less above the equatorial radius
+    expect(e.params!.pe).toBeGreaterThanOrEqual(184);
+    expect(e.params!.ap).toBeGreaterThanOrEqual(222);
+    expect(e.params!.ap).toBeLessThanOrEqual(234);
   });
 
   it('docks on the Soyuz MS-28 timeline', () => {
@@ -320,7 +324,7 @@ describe('settings', () => {
   });
 
   it('leaves a mission without one on the Soyuz MS insertion, with no rendezvous', () => {
-    // a Soyuz MS is put on 200 × 242 km whatever it does next (planMission); it
+    // a Soyuz MS is put on 200 × 242 km above the surface whatever it does next (planMission); it
     // went to 200 km circular without a rendezvous until 2026-10-01
     const { rendezvous: _none, ...cfg } = mission();
     const sim = new Simulation(cfg, { headless: true });

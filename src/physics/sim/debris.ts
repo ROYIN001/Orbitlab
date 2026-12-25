@@ -11,8 +11,8 @@ import { landingZoneById } from '../../data/landing-zones';
 import { CATCH_HORIZONTAL_SPEED, CATCH_VERTICAL_SPEED } from './return-constants';
 import { geodeticOfEci, groundPointEci } from '../orbital';
 import {
-  boostbackCommand, brakingHeight, distanceFromTarget, ENTRY_BURN_CEILING, entryStep, landingDivert, landingEngineCount, localGravity,
-  predictDescent, type DescentModel, type DescentState, type EntryState, type ReturnTarget,
+  boostbackCommand, brakingHeight, distanceFromTarget, ENTRY_BURN_CEILING, entrySteerTime, entryStep, landingDivert, landingEngineCount, landingLean, localGravity,
+  predictDescent, secondsToFloor, type DescentModel, type DescentState, type EntryState, type ReturnTarget,
 } from './return-guidance';
 import type { RigidVehicleSnapshot } from '../rigid/mass';
 import { vehicleDataId } from '../../data/vehicles';
@@ -123,9 +123,8 @@ const BOOSTBACK_TRIM_DV = 40;
 const BOOSTBACK_DONE_DV = 0.3;
 /** How often the boostback and entry-burn solutions are refreshed, s. */
 const RETURN_REPLAN_S = 0.5;
-/** Largest lean of the entry burn and the landing burn off their nominal axis. */
+/** Largest lean of the entry burn off retrograde (the landing burn's: `landingLean`). */
 const ENTRY_MAX_TILT = 15 * DEG;
-const LANDING_MAX_TILT = 20 * DEG;
 /** Vertical speed a targeted landing burn aims to touch down at, m/s. */
 const TOUCHDOWN_SPEED = 2;
 /** …and into a tower's arms, gentler, well inside what the arms take (`CATCH_VERTICAL_SPEED`). */
@@ -526,13 +525,13 @@ export class DebrisTracker {
             const g = this.returnSolution(d, t, RETURN_REPLAN_S);
             // The horizontal velocity the solution still wants, spread over
             // the rest of the burn and held to a modest lean.
-            const tau = Math.max(3, (speed - targetSpeed) / Math.max(1, aT));
+            const tau = entrySteerTime((speed - targetSpeed) / Math.max(1, aT), alt, vDown);
             let lateral = scale(g.dir, g.dvNeeded / tau);
             const cap = aT * Math.tan(ENTRY_MAX_TILT);
             if (norm(lateral) > cap) lateral = scale(normalize(lateral), cap);
             dir = normalize(add(scale(retro, aT), lateral));
             h = Math.min(h, Math.max(0.02, (speed - targetSpeed) / Math.max(1, aT)),
-              Math.max(1e-3, (rc.propellant - rc.landingReserve) / Math.max(1e-9, rc.mdot)));
+              Math.max(1e-3, (rc.propellant - rc.landingReserve) / Math.max(1e-9, rc.mdot)), secondsToFloor(alt, vDown));
           } else if (step.state === 'armed') {
             dir = slerpLimited(d.dir, retro, RETURN_TURN_RATE * h);
           } else {
@@ -554,6 +553,7 @@ export class DebrisTracker {
               flow: rc.mdot * LANDING_PLANNED_THROTTLE, cd: d.cd, area: d.area, gravity: gLocal });
             if (hAgl < 1.1 * stop + 10) {
               rc.landingStarted = true;
+              rc.landingLean = landingLean(d.r, d.v);
               this.note(d, 'evt.landingBurnStart');
             }
           }
@@ -561,7 +561,7 @@ export class DebrisTracker {
             const vTouch = touchSpeed(target);
             const aV = gLocal + Math.max(0, vDown * vDown - vTouch ** 2) / (2 * hAgl);
             const tgo = (2 * hAgl) / Math.max(1, vDown + vTouch);
-            const aH = landingDivert(d.r, d.v, target, earth, t, tgo, aV, LANDING_MAX_TILT);
+            const aH = landingDivert(d.r, d.v, target, earth, t, tgo, aV, rc.landingLean!);
             const aCmd = add(scale(up, aV), aH);
             // the level that gives the thrust asked for, through the law
             const want = T > 0 ? recoveryLevel(rc, pressure, d.mass * norm(aCmd)) : 0;

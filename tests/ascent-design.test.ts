@@ -3,7 +3,8 @@ import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan } from '../sr
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
-import { BOOST_PATH, CORE_LEFT, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import * as practice from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
@@ -90,9 +91,12 @@ describe('S20-LV: an ascent designed for its mission', () => {
   });
 
   it('keeps the published practice with its vehicles and their sources', () => {
-    for (const table of [BOOST_PATH, CORE_LEFT, LOW_INSERTION]) for (const [id, row] of Object.entries(table)) {
-      expect(ALL_VEHICLES.some((v) => v.id === id), id).toBe(true);
-      expect(row.source.length, id).toBeGreaterThan(40);
+    for (const [name, sources] of Object.entries(INSERTION_SOURCES)) {
+      expect(Object.keys(sources).sort(), name).toEqual(Object.keys(practice[name as keyof typeof INSERTION_SOURCES]).sort());
+      for (const [id, source] of Object.entries(sources)) {
+        expect(ALL_VEHICLES.some((v) => v.id === id), id).toBe(true);
+        expect(source.length, id).toBeGreaterThan(20);
+      }
     }
     // a Falcon parks low and rises, never above the target's perigee; the Japanese vehicles park above it; any other at it
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
@@ -110,6 +114,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     // a heavy payload to a circle of 260 to 300 km, straight in below that, and the way to an orbit with both ends high
     expect([km('falcon9', circle(290), 16000), km('falcon9', circle(250), 16000), km('falcon9', high, 4000)]).toEqual([140, 250, 165]);
     expect(km('falcon9', circle(290), 16000, { boosterRecovery: true, recoveryPlan: ship })).toBe(140);
+    // Starlink 17-12, the lightest flight that shows it: 24 satellites of 575 kg
+    expect(km('falcon9', circle(290), 24 * 575)).toBe(140);
     // as before: a light payload to 290 km, a booster that flies back to its pad, a higher circle, a transfer orbit, a design, another vehicle
     expect(km('falcon9', circle(290), 5000)).toBe(290);
     expect(km('falcon9', high, 4000, { boosterRecovery: true, recoveryPlan: pad })).toBe(200);

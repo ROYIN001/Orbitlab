@@ -12,8 +12,8 @@ import { formatRows, timelineRows } from './compare';
 /** The vehicle's own guidance. W-L head, CI 48849168548 (VALIDATION §10); Ariane 64, PSLV-XL re-recorded on S20-LV's vehicle data. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   // Soyuz MS-25 agrees on every row since 2026-10-01: its insertion is the
-  // flown 200 × 242 km (it went to 200 km circular) and its programme flies the
-  // flown heights (docs/VALIDATION.md §3).
+  // flown 200 × 242 km above the surface (it went to 200 km circular) and its
+  // programme flies the flown heights (docs/VALIDATION.md §3).
   soyuzMs25: [],
   progressMs19: [],
   // Fairing at 182.323 s against 187 ±18.7 s. Both later timings still miss.

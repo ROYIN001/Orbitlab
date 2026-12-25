@@ -77,8 +77,9 @@ describe('the six-DOF ascent', () => {
     const rv = sim.state.rendezvous!;
     expect(sim.state.note, log(sim)).toBe('docked');
     const e = sim.events.find((x) => x.key === 'evt.parkingOrbit')!;
-    expect(e.params!.pe).toBeGreaterThanOrEqual(197);
-    expect(e.params!.ap).toBeGreaterThanOrEqual(235);
+    // 200 ± 2 × 242 ± 5 km above the surface, 13 km less above the equatorial radius
+    expect(e.params!.pe).toBeGreaterThanOrEqual(184);
+    expect(e.params!.ap).toBeGreaterThanOrEqual(222);
     expect(Math.abs(rv.contact!.t / 60 - FLOWN.twoOrbit.contact)).toBeLessThan(FLOWN.twoOrbit.within);
   });
 });

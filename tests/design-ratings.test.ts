@@ -27,7 +27,7 @@
  *   Soyuz-2.1a LEO     7 911 /  7 430   1.065   met
  *   Falcon 9 LEO      24 862 / 22 800   1.090   met
  *   Long March 2D LEO  3 522 /  3 500   1.006   met
- *   Vega-C LEO         5 188 /  3 300   1.572   MISSED
+ *   Vega-C LEO         5 188 /  3 300   1.572   MISSED (4 151, 1.258 on its coasts and the masses of its manual, 2026-12-25)
  *   Ariane 64 LEO     26 416 / 21 600   1.223   met
  *   Electron LEO         346 /    300   1.153   met
  *   Falcon 9 GTO       9 306 /  8 300   1.121   met
@@ -123,7 +123,7 @@ describe('computed ratings: what delivers', () => {
       orbit: { ...orbitById('custom'), perigee: 700e3, apogee: 700e3, inclination: 98.2, argPerigee: 0, raanMode: 'free' as const } };
     const r = delivers(v, ref, 2400);
     expect(r.cause).not.toBe('overCapacity');
-    // measured: delivered up to about 2 900 kg
+    // measured: delivered up to about 2 600 kg
     expect(r.ok).toBe(true);
   }, 60_000);
 });
@@ -178,7 +178,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
 
 /** Which rows meet the ±25 % bound (all were expected to; the recorded misses are marked). */
 const EXPECTED_WITHIN: Record<string, boolean> = {
-  // Vega-C remains a recorded miss at 5 106 kg against 3 300 kg with its coasts (5 188 before them; see the file comment).
+  // Vega-C remains a recorded miss, by 26 kg: 4 151 kg against 3 300 kg on the masses of its manual (5 106 before them; see the file comment).
   'soyuz21a payloadLEO': true, 'falcon9 payloadLEO': true, 'longmarch2d payloadLEO': true, 'vegac payloadLEO': false,
   'ariane64 payloadLEO': true, 'electron payloadLEO': true, 'falcon9 payloadGTO': true, 'ariane64 payloadGTO': true,
 };

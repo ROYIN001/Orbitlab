@@ -185,8 +185,9 @@ self-study lessons and the placement test are.
   engines and stage loads; the strap-ons' step to 81 % and their commanded cut-off, the core's
   commanded cut-off, a pad start; a crewed flight's escape tower carried to T+113.5 s and Blok I's
   aft skirt; the R-7's stored pitch programme in both flight models to the core's separation, then
-  the closed loop. The crewed fairing goes at 79.0 km (flown 79) and the core at 157.0 km (157);
-  the insertion is 199.9 × 239.8 km (200 × 242). The method, for the other vehicles, is
+  the closed loop. Since 2026-12-25 the core flies Starsem's own pitch: the crewed fairing goes at 75.7 km (flown 79) and the
+  core at 157.0 km (157), the insertion is 200 km above the surface as flown, and Blok I lifts the nose by 3.4° where it was
+  23.9°. The method, for the other vehicles, is
   [FLIGHT-PROFILE-METHOD.md](FLIGHT-PROFILE-METHOD.md).
 - **Launch escape** ([PHYSICS.md §8.3](PHYSICS.md)): a crewed Soyuz's escape tower, fairing
   motors and spacecraft separation, flown as rigid bodies to the descent module on its
@@ -200,7 +201,7 @@ self-study lessons and the placement test are.
   payload section (11S517A2, 3.0 × 10.4 m, fairing at T+183.2 s, the Progress MS cyclogram) for
   every payload but a crew, and a crewed launch the crewed one (11S517A3, 3.0 × 9.5 m under the
   tower, fairing at T+153.3 s, its own cyclogram; `VehicleSpec.crewedProfile`). A Progress MS
-  payload flies its own programme (`cargoShipProfile`) into 193 × 240 km. The crewed stack
+  payload flies its own programme (`cargoShipProfile`) into 193 × 240 km above the surface. The crewed stack
   stands 50.9 m with its tower, its head 15.5 m. The fairing motors are KTRV's; MS-10's core
   loses its thrust at the strike.
 - **Baikonur's pads** (roadmap V05, `src/render/pads.ts`): an R-7 from Baikonur is drawn on
@@ -240,7 +241,7 @@ self-study lessons and the placement test are.
 - **A flight to the station** (roadmap G07, [PHYSICS.md §9.2](PHYSICS.md)): a Soyuz MS (the
   crewed spacecraft on a Soyuz-2.1a) launched to the ISS orbit can fly on to the station and dock — the two-orbit
   (about 3 h, as Soyuz MS-28), four-orbit (about 6 h, as TMA-19M) or two-day (as MS-01)
-  profile, to Rassvet, Poisk, Prichal or Zvezda's aft port. The ascent inserts at 200 × 242 km;
+  profile, to Rassvet, Poisk, Prichal or Zvezda's aft port. The ascent inserts at 200 × 242 km above the surface;
   the station is phased to the plan as flight control phases it; the phasing burns are the
   flights' own, the transfer and the braking are solved on the J2 coast, and Kurs flies the
   approach, flyaround, stationkeeping and final approach in six degrees of freedom to a contact
@@ -653,7 +654,7 @@ end at a gate; PROGRESS's register holds each package's state.
   been read by a native speaker.
 - Build's computed payload ratings (D03, D04) are the model's estimates, flown point-mass in calm
   air on the guidance programme the design carries. Seven of eight published ratings come out
-  within 25 %; Vega-C's LEO rating is 55 % high (5 106 against 3 300 kg), some two fifths of it by the stage masses it carries (VALIDATION §10). GTO ratings count the burns after the insertion
+  within 25 %; Vega-C's LEO rating is 26 % high (4 151 against 3 300 kg; 55 % before it carried the masses of its manual, VALIDATION §10). GTO ratings count the burns after the insertion
   as instantaneous, so a low-thrust kick stage is rated generously. The rating method was changed
   after its first GTO results, which were about twice the published ones; the bound was not. A
   remix flies its origin's guidance programme with a smaller kick, slower: Falcon 9 with its second stage stretched to 130 %

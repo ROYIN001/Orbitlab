@@ -5,21 +5,19 @@
  * separation that half-failed, the spacecraft released for a ballistic entry
  * (1975). About a minute.
  *
- * Flown on Soyuz-2.1a's crewed profile (2026-10-01, second pass: the 3.0 m
- * crewed payload section, its refitted programme and the hot staging), which
- * puts the launcher on its flown heights. MS-10's abort comes at T+121.4 s
+ * Flown on Soyuz-2.1a's crewed profile (the 3.0 m crewed payload section, the
+ * hot staging and, since 2026-12-25, the programme in its own frame), which
+ * puts the launcher near its flown heights. MS-10's abort comes at T+121.4 s
  * (Roscosmos: T+121.57 s), 3.57 s after the strike (`COLLISION_TO_LOSS`); the
- * crew climbs to 102 km (93 km in 2018) and comes down 411 km downrange
- * (402 km) at 7.9 g (6.7 g): no head mass gives 93 km, the motorless coast
- * alone reaches 97.6 km, and what is left is in the escape's estimates.
- * 18a's crew climbs to 169 km (192 km), comes down 1 535 km downrange at
- * 50.84°N 82.81°E (1 574 km, 50°50′N 83°25′E) at 17.0 g (18–21 g): the 1975
- * 11A511's Blok I pushing the core it could not shed is not modelled.
- * docs/PHYSICS.md §8.3.
+ * crew climbs to 92 km (93 km in 2018) and comes down 397 km downrange
+ * (402 km) at 7.6 g (6.7 g). 18a's crew climbs to 178 km (192 km), comes down
+ * 1 621 km downrange at 51.10°N 83.97°E (1 574 km, 50°50′N 83°25′E) at 17.6 g
+ * (18–21 g): the 1975 11A511's Blok I pushing the core it could not shed is not
+ * modelled. docs/PHYSICS.md §8.3.
  *
  * The bands are regression bands around these figures. Under the zero-lift
- * strap-on turn of audit PHY-01 the apogees were 162 and 206 km; on the
- * first stored programme 108 and 167 km.
+ * strap-on turn of audit PHY-01 the apogees were 162 and 206 km; on the first
+ * stored programme 108 and 167 km, on the second 102 and 169 km.
  */
 import { describe, expect, it } from 'vitest';
 import { crewedSoyuz, flyAbort } from '../abort-harness';
@@ -40,8 +38,8 @@ describe('Soyuz MS-10: a strap-on strikes the core', () => {
     expect(bodies).toEqual(['head', 'capsule']);
     expect(sim.state.status).toBe('landed');
     // 2018: an apogee of 93 km, down 402 km downrange, 6.7 g
-    expect(apogee).toBeGreaterThan(90e3);
-    expect(apogee).toBeLessThan(125e3);
+    expect(apogee).toBeGreaterThan(82e3);
+    expect(apogee).toBeLessThan(104e3);
     expect(sim.state.downrange).toBeGreaterThan(350e3);
     expect(sim.state.downrange).toBeLessThan(500e3);
     expect(sim.state.abort!.maxG).toBeGreaterThan(6);

@@ -837,7 +837,7 @@ on the drawing.
   design, point mass, in calm air, on the guidance programme it carries, to 200 km at the site's
   lowest inclination (or the original rocket's published rating orbit) and to the standard
   transfer orbit. Against eight published ratings they came within 25 % for seven; Vega-C's
-  low-orbit rating comes out 55 % high. A remix flies the original's guidance programme held to a
+  low-orbit rating comes out 26 % high. A remix flies the original's guidance programme held to a
   gentler pitch-over, which may not suit it, so a big change can lower its rating.
 - **The builder will not**
   - re-count an engine entry that stands for several engines at once (YF-75, for one);
@@ -1802,7 +1802,8 @@ TMA-19M) or **two-day** (34 orbits, as Soyuz MS-01), and the **docking port**: R
 Prichal from below, Poisk from above, Zvezda's aft port from behind. Pick a launch window
 (**Next window**) so the station's plane is the one the launch reaches.
 
-The rocket puts the spacecraft into a 200 × 242 km orbit; from there the spacecraft flies
+The rocket puts the spacecraft into an orbit 200 × 242 km above the surface (shown as 187 × 229 km: orbits
+here are measured from the equatorial radius, and the surface at 51.6° is 13 km below it); from there the spacecraft flies
 itself. Its engine fires for the profile's burns — the phase shows *Rendezvous burn* with the
 burn and its Δv, and between them *Phasing* with the time to the next one — then the transfer
 brings it 2.2 km behind and below the station, and **Kurs**, the automatic radio system, takes

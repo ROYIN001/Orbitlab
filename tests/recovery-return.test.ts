@@ -18,7 +18,8 @@ import { droneShipReserve, recoveryReserves, VehicleModel } from '../src/physics
 import { openTopVehicle } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import {
-  boostbackCommand, brakingHeight, distanceFromTarget, divertAcceleration, entryStep, predictDescent, targetPosition,
+  boostbackCommand, brakingHeight, distanceFromTarget, divertAcceleration, ENTRY_BURN_FLOOR, entrySteerTime, entryStep, landingLean, LANDING_MAX_TILT, predictDescent,
+  secondsToFloor, targetPosition,
   type DescentModel, type ReturnTarget,
 } from '../src/physics/sim/return-guidance';
 import { SURFACE_MIN_Q, allocateSurfaces, gridFinSurfaces, stepSurfaces, surfaceWrench } from '../src/physics/rigid/surfaces';
@@ -29,7 +30,7 @@ import { groundPositionEci } from './fixtures/astro/wl/legacy/orbital';
 import { ecefFromGeodetic } from '../src/astro/base/geodesy';
 import { flightEarth } from '../src/physics/flight-earth';
 import { FLIGHT_DATA } from '../src/physics/flight-data';
-import type { MissionConfig, RecoveryPlan } from '../src/types';
+import type { MissionConfig, RecoveryPlan, VehicleSpec } from '../src/types';
 import type { Debris } from '../src/physics/sim/types';
 
 /** The guidance pieces' states have no date of their own: they take the fleet's lift-off, 2026-09-15 12:00 UTC (the interface). */
@@ -75,6 +76,35 @@ describe('return guidance', () => {
     expect(entryStep('burning', true, 55e3, 690, 5000, burn)).toEqual({ state: 'done', burn: false });
     expect(entryStep('burning', true, 55e3, 900, 900, burn)).toEqual({ state: 'done', burn: false });
     expect(entryStep('armed', true, 24e3, 900, 5000, burn)).toEqual({ state: 'done', burn: false });
+  });
+
+  it('ends an entry burn on its floor, so that the landing point does not jump', () => {
+    // Falcon Heavy's core with more propellant than the burn can use on the way down: it burns to 25 km. The prediction
+    // ended the burn on the first whole second below that, and as the stage burned its landing point jumped by 500 m.
+    const engine = vehicleById('falconheavy').stages[0].engine;
+    const model: DescentModel = { ...STAGE, entry: { engine, count: 3, mdot: 900, targetSpeed: 550, reserve: 9400 } };
+    const east: number[] = [];
+    for (let i = 0; i <= 20; i++) {
+      const s = { ...above(CAPE, 45e3 + 100 * i, 2250, 0, -1000), mass: 77e3, propellant: 49e3, entry: 'burning' as const };
+      const p = predictDescent(s, model, CAPE.alt);
+      east.push(dot(sub(p.r, targetPosition(CAPE, EARTH, p.t)), enuFrame(targetPosition(CAPE, EARTH, p.t)).east));
+    }
+    // 100 m higher moves the point by about the same distance every time
+    const steps = east.slice(1).map((x, i) => x - east[i]);
+    expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(60);
+    expect(secondsToFloor(ENTRY_BURN_FLOOR + 5000, 1000)).toBeCloseTo(5, 2);
+    expect(secondsToFloor(ENTRY_BURN_FLOOR, 1000)).toBeGreaterThan(0);
+    // and what the landing point still needs is spread over the time there is: to the target speed, or to 3 s before the floor, never under 3 s
+    expect(entrySteerTime(12, 60e3, 1000)).toBe(12);
+    expect(entrySteerTime(30, 45e3, 1000)).toBeCloseTo(17, 2);
+    expect(entrySteerTime(30, 27e3, 1000)).toBe(3);
+  });
+
+  it('lets the landing burn lean as far as the path it was predicted on, and no less than 20°', () => {
+    const at = (east: number, down: number) => { const s = above(CAPE, 2000, east, 0, -down); return landingLean(s.r, s.v) / DEG; };
+    expect(at(0, 200)).toBeCloseTo(LANDING_MAX_TILT / DEG, 9);
+    expect(at(50, 250)).toBeCloseTo(20, 9);
+    expect(at(158, 250)).toBeCloseTo(Math.atan2(158, 250) / DEG, 1);
   });
 
   it('brakes over the vacuum distance where there is no air, and over less where there is', () => {
@@ -279,6 +309,22 @@ describe('point-mass returns', () => {
     const range = R_EARTH * Math.acos(dot(normalize(ship), normalize(pad)));
     expect(range).toBeGreaterThan(700e3);
     expect(range).toBeLessThan(1200e3);
+  });
+
+  // Flights that hit the sea 301, 542 and 499 m from the ship while an entry burn ended up to a step past its floor, spread its steering past
+  // it, and the landing burn could lean 20° at most. All three burn down to the floor. With the side boosters expended the core parts at 4 km/s
+  // and its ship is 1,600 to 1,800 km out; with 18 % kept it has 24 t over and comes down more than 20° off the vertical.
+  const home: RecoveryPlan = { core: { kind: 'droneShip' }, boosters: [{ kind: 'landingZone', zoneId: 'lz1' }, { kind: 'landingZone', zoneId: 'lz2' }] };
+  it.each([
+    ['with its side boosters expended, 6.5 t to a transfer orbit', 6465, 'gto', { core: { kind: 'droneShip' } }, {}],
+    ['with its side boosters expended, 15 t to 500 km', 15000, 'leo', { core: { kind: 'droneShip' } }, {}],
+    ['with more propellant than its entry burn can use', 6465, 'gto', home, { recoveryReserve: 0.18 }],
+  ] as [string, number, string, RecoveryPlan, Partial<VehicleSpec>][])('lands Falcon Heavy\'s core on its ship %s', { timeout: 120_000 }, (_, payload, orbit, plan, change) => {
+    const sim = flyWithReturns({ vehicleId: 'falconheavy', payload, orbit: orbitById(orbit), plan, model: 'pointMass', change });
+    const core = sim.debris.find((d) => d.recovery?.target?.kind === 'droneShip')!;
+    expect(core.outcome).toBe('landed');
+    expect(core.recovery!.missDistance!).toBeLessThan(core.recovery!.target!.radius);
+    if (change.recoveryReserve) expect(core.recovery!.landingLean!).toBeGreaterThan(LANDING_MAX_TILT);
   });
 
   it('flies Super Heavy back into the arms of the Starbase tower', { timeout: 120_000 }, () => {
