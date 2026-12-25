@@ -14,8 +14,8 @@
  *
  * Tolerances: the lessons' own, from the research (fixed before any flight)
  * except two, set after seeing the flight and said where they are used —
- * P1's period (5 min, originally covering the computed and the textbook
- * sidereal-day answers) and S2's navigation bound (heavy test). R2's graded perigee
+ * P1's period (7 min, 5 until 2026-12-25, to cover the computed and the textbook
+ * sidereal-day answers and not the solar day) and S2's navigation bound (heavy test). R2's graded perigee
  * speed (±0.02 km/s) is not in the research's R2: the pack's first version
  * added it. R1's period (0.2 min) and R2's semi-major axis (10 km) were
  * widened, and R2's perigee speed dropped, for a while, when the grader read
@@ -254,8 +254,9 @@ describe('each point-mass pack lesson, flown as solved and flown wrong', () => {
     const c = circle((hp + ha) / 2);
     expect(gradeLesson(l, sim, c).verdict, why(l, sim, c)).toBe('pass');
     expect(MEASURES['orbit.inclination'].read(sim)!).toBeLessThan(0.5);
-    // The flight ends at 1 431.45 min, so the 5 min cover the sidereal day again, as they were set to
-    // (at W-L's orbit, 1 428.86 min, it missed by 7.21 min).
+    // The flight ends at 1 430.65 min, 5.42 under the sidereal day and 9.35 under the solar one. The lesson's tolerance is there
+    // to pass the first and not the second: 5 min did until the transfer waited for the node (1 431.45 min before that,
+    // docs/VALIDATION.md, F18), 7 does now (at W-L's orbit, 1 428.86 min, the sidereal day missed by 7.21).
     const textbook = { period: 1436.07, speed: 3.0747 };
     const ideal = gradeLesson(l, sim, textbook);
     expect(ideal.verdict).toBe('pass');

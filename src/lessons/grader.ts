@@ -267,8 +267,9 @@ export function brokenLocks(lesson: Pick<Lesson, 'locked' | 'mission'>, flight: 
         const flown = cfg.guidance as unknown as Record<string, unknown>;
         // numbers to a tolerance; a stored pitch programme (`pitchProgram`) as a whole. A payload
         // with a profile of its own flies its programme (`VehicleSpec.crewedProfile`, `cargoShipProfile`).
+        const payload = cfg.payloadMassOverride ?? missionSatellite(m).mass;
         const keeps = (v: typeof spec) => {
-          const expected = withOverrides(guidanceForVehicle(v, undefined, model), m.guidanceOverrides) as unknown as Record<string, unknown>;
+          const expected = withOverrides(guidanceForVehicle(v, undefined, model, payload), m.guidanceOverrides) as unknown as Record<string, unknown>;
           return Object.keys(expected).every((k) => typeof expected[k] === 'number' || expected[k] === undefined
             ? near(flown[k] as number | undefined, expected[k] as number | undefined, 1e-6) : same(flown[k], expected[k]));
         };

@@ -119,7 +119,7 @@ function rocket(e: EomRecord | undefined, frame: VisualFrame, ctx: EquationConte
   const isp = stage.spec.engine.ispVac, m0 = e?.mass ?? frame.mass, mp = Math.max(0, ctx.usablePropellant(stage)), mf = m0 - mp;
   if (!(mf > 0) || !(m0 > 0)) return none('rocket', 'eq.none.noStage');
   return { id: 'rocket', available: true, values: { isp, ve: isp * G0, m0, mp, mf, dv: isp * G0 * Math.log(m0 / mf), dvAll: frame.dvRemaining },
-    ...(stage.boosters.some((b) => b.attached) ? { note: 'eq.note.boosters' } : {}) };
+    ...(stage.boosters.some((b) => b.attached) ? { note: 'eq.note.boosters' } : stage.spec.dropTank ? { note: 'eq.note.dropTank' } : {}) };
 }
 
 /** The ascent's Δv book: ideal less gravity, drag and steering equals the gain in inertial speed. */

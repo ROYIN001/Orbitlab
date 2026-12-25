@@ -16,7 +16,7 @@
 import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, R_EARTH } from './constants';
 import type { EngineSpec } from '../types';
-import { boosterCutoffAt, engineMassFlow, type VehicleModel } from './vehicle';
+import { boosterCutoffAt, engineMassFlow, finalStretches, VehicleModel } from './vehicle';
 
 /** A stretch of the burn ahead: constant thrust, or thrust held at the acceleration limit, or a coast (a0 0). */
 export interface PlanSegment { /** acceleration at its start, m/s² */ a0: number; /** exhaust velocity, m/s */ ve: number; /** s */ tb: number; /** held at `a0` */ held: boolean }
@@ -62,18 +62,23 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThr
     const lit = t + out.reduce((sum, g) => sum + g.tb, 0);
     let groups = st.boosters.filter((b) => b.attached && !b.burnedOut && vehicle.usableBoosterPropellant(b) > 0).map((b) => {
       const n = b.spec.count * b.spec.engine.count, flow = n * engineMassFlow(b.spec.engine), from = b.ignited ? 0 : Math.max(0, (b.spec.igniteAt ?? 0) - lit);
-      const tb = Math.min(vehicle.usableBoosterPropellant(b) * b.spec.count / flow, Math.max(0, boosterCutoffAt(b.spec) - (b.ignited ? b.commandClock : lit + from)));
-      return { thrust: n * b.spec.engine.thrustVac, least: leastOf(b.spec.engine), flow, from, to: from + tb, mass: (b.spec.dryMass + b.propellant) * b.spec.count };
+      // its levels to the end of its load, each with the time it is held to: one, or its final thrust stage's
+      let dry = 0;
+      const levels = finalStretches(b.spec.finalThrust, b.spec.engine, vehicle.usableBoosterPropellant(b) * b.spec.count, flow).map((s) => ({ level: s.level, to: from + (dry += s.propellant / (flow * s.level)) }));
+      const tb = Math.min(dry, Math.max(0, boosterCutoffAt(b.spec) - (b.ignited ? b.commandClock : lit + from)));
+      return { thrust: n * b.spec.engine.thrustVac, least: leastOf(b.spec.engine), flow, from, to: from + tb, levels, parts: b.spec.sepDelay ?? 2, mass: (b.spec.dryMass + b.propellant) * b.spec.count };
     });
+    const last = Math.max(...groups.map((g) => g.to + g.parts)), rise = st.spec.throttleUpAfterBoosters;
     for (const b of st.boosters) if (b.attached && (b.burnedOut || vehicle.usableBoosterPropellant(b) <= 0)) mass -= (b.spec.dryMass + b.propellant) * b.spec.count;
     let t0 = 0, clock = st.ignited ? st.commandClock : lit;
     while (groups.length) {
-      const burning = groups.filter((g) => g.from <= t0 && g.to > t0), level = burning.length ? st.spec.throttleWithBoosters ?? 1 : 1, lasts = coreFlow > 0 ? prop / (coreFlow * level) : Infinity;
-      const d = Math.min(lasts, ...groups.map((g) => (g.from > t0 ? g.from : g.to) - t0)), core = coreFlow * level;
-      const flow = burning.reduce((sum, g) => sum + g.flow, core), beside = coreThrust * level, thrust = burning.reduce((sum, g) => sum + g.thrust, beside);
-      burn(thrust, flow, flow * d, burning.reduce((sum, g) => sum + g.thrust * g.least, beside * leastOf(e)) / (thrust || 1));
+      const at = (g: typeof groups[number]) => g.levels.find((l) => l.to > t0) ?? g.levels[g.levels.length - 1];
+      const burning = groups.filter((g) => g.from <= t0 && g.to > t0).map((g) => ({ g, now: at(g).level })), level = burning.length ? st.spec.throttleWithBoosters ?? 1 : 1, lasts = coreFlow > 0 ? prop / (coreFlow * level) : Infinity;
+      const d = Math.min(lasts, ...groups.map((g) => (g.from > t0 ? g.from : Math.min(g.to, at(g).to)) - t0)), core = coreFlow * level;
+      const flow = burning.reduce((sum, { g, now }) => sum + g.flow * now, core), beside = coreThrust * level, thrust = burning.reduce((sum, { g, now }) => sum + g.thrust * now, beside);
+      burn(thrust, flow, flow * d, burning.reduce((sum, { g, now }) => sum + g.thrust * Math.min(now, g.least), beside * leastOf(e)) / (thrust || 1));
       prop -= core * d; t0 += d; clock += level * d;
-      for (const g of burning) g.mass -= g.flow * d;
+      for (const { g, now } of burning) g.mass -= g.flow * now * d;
       const on = groups.filter((g) => d < lasts && g.to > t0);
       for (const g of groups) if (!on.includes(g)) mass -= g.mass;
       groups = on;
@@ -90,8 +95,16 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThr
       engines = Math.max(0, engines - (event.shutdown?.filter((i) => !st.shutEngines?.includes(i)).length ?? 0) * level);
       e = { ...e, ...event.mixture };
     }
-    burn(engines * e.thrustVac, engines * engineMassFlow(e), toBurn, leastOf(e));
-    mass -= st.spec.dryMass + left + prop - loaded;
+    // the last of it as the stage's programme has it: the core up again after its strap-ons, a tank dropped, the final thrust stage
+    const thrust = engines * e.thrustVac, flow = engines * engineMassFlow(e), up = last > -Infinity && rise ? { at: lit + last + rise.delay, from: st.spec.throttleWithBoosters ?? 1 } : vehicle.throttleUp(st);
+    let dropped = 0;
+    for (const s of VehicleModel.burnStretches(st, lit + t0, toBurn + (prop - loaded), flow, up)) {
+      const now = Math.min(s.propellant, toBurn);
+      burn(thrust * s.level, flow * s.level, now, Math.min(1, leastOf(e) / s.level));
+      toBurn -= now;
+      if (now === s.propellant) { mass -= s.drops; dropped += s.drops; }
+    }
+    mass -= st.spec.dryMass - dropped + left + prop - loaded;
   }
   return out;
 }

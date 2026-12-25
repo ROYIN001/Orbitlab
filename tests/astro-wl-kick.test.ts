@@ -83,7 +83,7 @@ const K1_BOUND_DEG = 2.5;
 const K2_BOUND_DEG = 1.0;
 /** The seven launchers whose kick is 1.5° in the point mass: 5.1° to 8.6° off at the head. */
 const SHORT_KICK = ['longmarch2d/leo/50', 'saturnv/leo/50', 'falconheavy/leo/50', 'falcon9/leo/50', 'starship/leo/50', 'h3/leo/50', 'longmarch5/leo/50'];
-/** Kicks of 3° to 4° (Angara-A5 3.1° / 8°): 2.2° to 4.4° at the head. */
+/** Kicks of 3° to 4°: 2.2° to 4.4° at the head. */
 const MID_KICK = ['angaraa5/leo/25', 'longmarch3be/leo/50', 'vulcan/leo/50'];
 /** Kicks of 3° to 8°: within 1.8° at the head. */
 const LONG_KICK = ['h2a202/leo/50', 'protonm/leo/50', 'atlasv551/leo/50', 'electron/leo/50', 'ariane64/leo/50', 'sputnik8k71ps/leo/50', 'vostok8k72k/leo/50'];

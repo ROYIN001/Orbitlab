@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "2936d5dde6f2c4b67727d1b9504acd5932258ee8",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that plans the ascent on the whole burn (#367). Four keys differ between the six dumps, in all three languages: one gone (setup.loftAltitude) and three reworded (setup.tune.verified, setup.explicit.engage, build.eng.size.dvNote); all others in order. See docs/VALIDATION.md §10."
+    "base": "84db95c03517c8044f8e309d036cc2c103f4221e",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that puts Angara-A5 on its published figures (#368). Five keys differ between the six dumps, in all three languages, all of them new (evt.tankSep, build.eng.staging.compareDropTank, build.fig.tank, build.fig.serial, eq.note.dropTank); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5224,
+  "unionKeys": 5229,
   "languages": {
     "en": {
-      "keys": 5224,
-      "ownKeys": 5224,
-      "raw": "57fa8f7e3827871cba9da305f04ea1468756b3ef2ceec0b2d341aaf05ee66911",
-      "resolved": "e98666042127435faaa06737fbd032110451d5fbfd1d435767a1567f33e04413"
+      "keys": 5229,
+      "ownKeys": 5229,
+      "raw": "7e9b26ddbbe872888719aa2302c7c8a848b709ba3508376b0048cf636f58db33",
+      "resolved": "a5a0f374ab2e1fcd44f818feb8d27cf60db73724717adf5ea3ce25d812fd8bf9"
     },
     "th": {
-      "keys": 5224,
-      "ownKeys": 5224,
-      "raw": "4a63e3b76172c121505f8bc2c1b9bcd05110b6076d05e8589a21a0ca89d4aa0c",
-      "resolved": "7e6937097f63301bee5572051ce6d401addcd099739410a7f332675e88cd9204"
+      "keys": 5229,
+      "ownKeys": 5229,
+      "raw": "55c3c07ad93495f904fb54da9cd2693adbac05316e54d62a092066bd368770d4",
+      "resolved": "3e5fb6ff2b5a62b4884063e29b12104cc1303a82057ca6250f3b4583f192a6e9"
     },
     "ru": {
-      "keys": 5224,
-      "ownKeys": 5224,
-      "raw": "1679ca06df9f9f8b869c2e04c768e1d8a0ce164206b18384e65f7dc75a73dc1f",
-      "resolved": "04b5f9e469f34663997c2535367fc03aeacba7becfeb154b4a53c850dc522f79"
+      "keys": 5229,
+      "ownKeys": 5229,
+      "raw": "97c3194505b2135fd751375e45e06297692ff975322324058851b0b9ce3ed02a",
+      "resolved": "d4bcb4d0ac4c52144180ecf84de5e77131638525cca400b66a817213e59072d9"
     }
   },
   "segments": {
@@ -32,7 +32,7 @@
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
     "assess": "99c612012756632ce38ef1f2f2b0d6aa815850c22320dcb8ba061f921c7ecb33",
-    "build": "81fa80d76bc55253375bb274f8e27a9a99088188779c44e2f3879a990427c8cf",
+    "build": "fa66919d2ba607aecd07654a5ef389ea8bc57b1cfd030d2f62cbb296431fe9b2",
     "cam": "6b71b587459f77dc41d2e76a012141f4fc8200e0199c258be334ef4a3d9d0f05",
     "cases": "bcd1e9770154057291f80e414feafeb4b2dc7fd4a0b3808b014087169a88be2f",
     "cdm": "a5283dfa328161b1fb9c42d88829f1050f4975966de3a714ececd2dbd4f7cb2e",
@@ -48,8 +48,8 @@
     "debrief": "81f4f3bbe1d92219079d295fdf59aa1f30688b6c3d658d017f823699bb2a09f6",
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
-    "eq": "74a449fc7688253fc3b07db8e1dadd03387d763019268e41d8a0f544dfb05aa9",
-    "evt": "294d3716e1ef385d2f7c751a16ac8907d6f9c17136dd2f8c3f49e14b7a9bdd39",
+    "eq": "3491f874473a0f661266fa06e6af1bb309afa74e19ff6660bd64de9f0cfe46d0",
+    "evt": "049b4d2269da02ec3eb9d4ee2f85152957217c8f413a5c13c15f7d709d1b59c4",
     "exp": "39da5837a11e0d51887713d93d9fce1d3bbccb16bcceddd97084f1da15b07b63",
     "fault": "c678fef32509d4fa62058db1ee5786e68df2d94796db59443a43856f98669d47",
     "flown": "f396355111a1e01ddf104e8800e27b8ea62e9ffd891d97937db82d05eabc1cbd",

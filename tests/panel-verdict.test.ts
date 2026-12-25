@@ -183,7 +183,7 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
     // These cases isolate vehicle capability; plane-window warnings have a
     // dedicated test, so use a valid window when the preset constrains it.
     launchTime: orbit.raanMode === 'free' ? LAUNCH_TIME : (launchWindows(orbit, site, LAUNCH_TIME, 1)[0]?.time ?? LAUNCH_TIME),
-    guidance: guidanceForVehicle(spec), guidanceResolved: true,
+    guidance: guidanceForVehicle(spec, undefined, undefined, payloadMass), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: payloadMass,
   };
   const plan = planMission(cfg, site, spec);
@@ -372,9 +372,11 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
   /**
    * The probe can only ever make a verdict worse, so the thing to guard is the
    * other direction: every row the acceptance suite FLIES has to survive it.
-   * Two of them are the reason the verdict does not compute this statically —
-   * `angaraa5/leo/25` and `angaraa5/sso/25` are both called beyond capability
-   * by the static sink arithmetic and both deliver their orbit.
+   * `angaraa5/leo/25` and `angaraa5/sso/25` were the reason the verdict does not
+   * compute this statically: the static sink arithmetic called them beyond
+   * capability and they delivered their orbits. Angara-A5's published figures
+   * put the second beyond it (docs/VALIDATION.md, F17); the first is delivered
+   * still, and so is `angaraa5/gto/90`, which sinks 293 km by that arithmetic from 250.
    */
   it('never fails a row the acceptance suite flies', () => {
     const wrong: string[] = [];

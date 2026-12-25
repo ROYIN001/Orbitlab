@@ -25,8 +25,10 @@ const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
 const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
 /** A stage off its path comes back to it in the time to its burn over this. One a few minutes from its burn and far ahead turns back for it, at the cost of some gas, to be there. */
 const CATCH_UP = 3;
-/** The most eccentric parking orbit a transfer still leaves at the node its plane change needs. */
+/** The most eccentric orbit whose burns still go to the node a plane change needs. */
 const NODE_START_MAX_E = 0.02;
+/** The cosine of the widest angle between the apoapsis of a nearly round orbit and the node its plane change is moved to. */
+const NODE_BY_APOAPSIS = Math.cos(30 * DEG);
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
 
@@ -415,7 +417,12 @@ export class BurnSequencer {
       // A transfer whose plane changes at its apoapsis starts at the node from a slightly elliptic parking orbit too, or the apoapsis lies where
       // the change does nothing: Falcon 9 left its 165 x 335 km orbit at the perigee, 28 degrees north, and its burns there turned the plane by
       // 0.2 of the 7 degrees asked for. Up to e = 0.02 the raise costs at most 3 % more at the node than at the perigee.
-      atNode = apsidesDefined && burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E;
+      // On a round one the node is as well defined as ever, only the apsides are not. The wait for it was dropped with them until 2026-12-25: Angara-A5
+      // left its round parking orbit wherever its third stage had put it, and its first flight's transfer to geostationary orbit ended at 31 degrees.
+      // A trim that leaves the orbit round does not wait: its plane change goes to a node whatever it does to the apsides, and by the time it got there
+      // the osculating apoapsis has moved by more than the trim (Soyuz-2.1b at 541 km, 9 km short of its shell: 566 km at the node, and the burn cut off at once).
+      const staysRound = !apsidesDefined && (burn.targetApoapsis ?? 0) - el.periapsisAlt <= 1e-3 * 2 * el.a;
+      atNode = burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E && !staysRound;
       if (apsidesDefined && !atNode && (el.e > 0.01 || burn.lowering)) {
         tGo = timeToPeriapsis(el);
         // Insertion happens at the periapsis, so `timeToPeriapsis` is almost a
@@ -423,18 +430,23 @@ export class BurnSequencer {
         // periapsis has only just gone by.
         if (isFinite(el.period) && tGo > el.period - 150) tGo = 0;
       }
-      else if (burn.atU === 'asap' || !apsidesDefined) tGo = 0;
+      else if (burn.atU === 'asap' || (!apsidesDefined && !atNode)) tGo = 0;
       else if (burn.atU === 'node') tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
       else tGo = timeToArgumentOfLatitude(el, burn.atU);
-    } else if (el.e > 1e-3) {
-      tGo = physicalApex ? physicalApex.timeS : timeToApoapsis(el);
     } else {
       // Circular orbit: the "apoapsis" is a meaningless point on it, so a burn
       // that shapes the orbit AND changes the plane has to be flown at a node,
       // where a plane change is cheapest and well defined.
-      tGo = burn.targetInclination !== undefined
-        ? Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI))
-        : 0;
+      const turns = burn.targetInclination !== undefined;
+      atNode = turns && el.e <= 1e-3;
+      if (atNode) tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
+      // On a nearly round one the apoapsis gives way to a node beside it, while
+      // the plane has further to go than the orbit is out of round: a trim of
+      // 3 m/s at 35 700 km puts the apoapsis 2 to 15 degrees from the node, and
+      // the change made there left 1.5 to 5.3 of its 23 degrees to a third burn.
+      else if (turns && el.e > 1e-3 && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > el.e
+        && Math.abs(Math.cos(el.argp)) > NODE_BY_APOAPSIS) tGo = timeToArgumentOfLatitude(el, Math.cos(el.argp) < 0 ? 0 : Math.PI);
+      else tGo = el.e <= 1e-3 ? 0 : physicalApex ? physicalApex.timeS : timeToApoapsis(el);
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
       const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
@@ -449,6 +461,7 @@ export class BurnSequencer {
       const extremes = physicalApsides(this.sim.earth, s, s.t, { forecast: true });
       if (!extremes) { this.failRigidOrbitPrediction(); return; }
       tGo = burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS;
+      atNode = false;
     }
     if (!isFinite(tGo)) tGo = 0;
     let at = propagateCoast(this.sim.earth, s, s.t, tGo, { forecast: true });
@@ -506,7 +519,9 @@ export class BurnSequencer {
       // suborbital: no second chance; burn now unless the apoapsis is clearly still ahead
       tStart = tGo < period / 2 ? Math.max(s.t + 1, s.t + tGo - tBurnThis / 2) : s.t + 1;
     } else if (tStart < s.t + 1) {
-      if (tGo < 60) tStart = s.t + 1;
+      // too late to centre the burn on the node ahead: the other one is half a revolution on, and as good
+      if (atNode) tStart += period / 2;
+      else if (tGo < 60) tStart = s.t + 1;
       else tStart = s.t + tGo + period - tBurnThis / 2;
     }
     // A retrograde trim has to be flown at the periapsis (anywhere else it
@@ -835,11 +850,15 @@ export class BurnSequencer {
     // A burn that ignited and reported complete inside two seconds moved
     // nothing — that is the exact B6 signature — and one of those is enough.
     // A burn that ran for a meaningful time and still did not help keeps the
-    // two-cycle allowance it had.
+    // two-cycle allowance it had, and so does a no-op while the plane is still
+    // to be turned: the plane change behind a trim was dropped with it, and
+    // such a mission could only miss (Angara-A5 with 5.1 t to the orbit of the
+    // ISS from Plesetsk, 1 degree off its plane with 2 280 m/s left).
     const residual = Math.abs(el.apoapsisAlt - this.sim.plan.target.apogee)
       + Math.abs(el.periapsisAlt - this.sim.plan.target.perigee)
       + Math.abs(el.i - this.sim.plan.target.inclination) * 1e6;
-    if (residual > this.lastResidual - 1e3) this.stalledReplans += noOpBurn ? 2 : 1;
+    const planeLeft = Math.abs(el.i - this.sim.plan.target.inclination) > INCLINATION_TOLERANCE;
+    if (residual > this.lastResidual - 1e3) this.stalledReplans += noOpBurn && !planeLeft ? 2 : 1;
     else this.stalledReplans = 0;
     this.lastResidual = Math.min(this.lastResidual, residual);
     if (this.replans >= MAX_REPLANS || this.stalledReplans >= 2) {

@@ -55,7 +55,7 @@ export function missionConfig(m: SimMission, model: ModelKind, designed = false)
     vehicleId: m.vehicleId, satelliteId: m.satelliteId, siteId: m.siteId,
     orbit: { ...orbitById(m.orbitId), ...m.orbit },
     launchTime: m.launchTime, payloadMassOverride: m.payloadMass,
-    guidance: guidanceForVehicle(vehicleById(m.vehicleId), undefined, model), guidanceResolved: true,
+    guidance: guidanceForVehicle(vehicleById(m.vehicleId), undefined, model, m.payloadMass), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: !!m.recoveryPlan, recoveryPlan: m.recoveryPlan,
     dynamics: { ...defaultDynamics(m.vehicleId), model },
   };

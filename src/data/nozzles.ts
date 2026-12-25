@@ -213,7 +213,7 @@ export const NOZZLE_SOURCES: Readonly<Record<string, NozzleProvenance>> = {
     chamberPressure: { source: 'https://en.wikipedia.org/wiki/RD-0110 (KBKhA)' },
   },
   'RD-0124': {
-    expansionRatio: { estimate: 'not published (searched 2026-10-17): the ε at which an ideal nozzle gives its 359 s against the RD-191’s 337.5 s at ε 37 (staged combustion both); four such nozzles fit its 2.4 m envelope. ESA (“RD-0124”, 2004) says it keeps the RD-0110’s dimensions with a higher chamber pressure and larger area ratios, which is the direction this takes' },
+    expansionRatio: { estimate: 'not published (searched 2026-10-17): the ε at which an ideal nozzle gives its 359 s against the RD-191’s 337.4 s at ε 37 (staged combustion both); four such nozzles fit its 2.4 m envelope. ESA (“RD-0124”, 2004) says it keeps the RD-0110’s dimensions with a higher chamber pressure and larger area ratios, which is the direction this takes' },
     chamberPressure: { source: 'http://www.lpre.de/kbkha/RD-0124/index.htm' },
   },
   'RD-0124A': {

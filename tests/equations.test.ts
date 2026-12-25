@@ -124,6 +124,20 @@ describe('the equations panel\'s numbers', () => {
     expect(control.note).toBe('eq.note.rateLimited');
   });
 
+  it('says so where the stage will drop a tank: one mass ratio over the whole load is less than the Δv left', () => {
+    const angara = vehicleById('angaraa5');
+    const cfg = { ...mission('pointMass'), vehicleId: 'angaraa5', siteId: 'plesetsk', orbit: orbitById('gto'), payloadMassOverride: 2600, guidance: guidanceForVehicle(angara, DEFAULT_GUIDANCE, 'pointMass', 2600) };
+    const flight = new Simulation(cfg, { headless: true });
+    while (flight.vehicle.active?.index !== 2 || !flight.vehicle.active.ignited) flight.step(flight.suggestedDt());
+    const rocket = () => byId(equations(captureFrame(flight), context(flight), 'engineer', 'iso'), 'rocket');
+    // the Briz-M alone, its ring tank on
+    expect(rocket().note).toBe('eq.note.dropTank');
+    expect(rocket().values.dvAll - rocket().values.dv).toBeGreaterThan(300);
+    const briz = flight.vehicle.active!, { dropTank, ...rest } = briz.spec;
+    briz.spec = { ...rest, dryMass: briz.spec.dryMass - dropTank!.mass };
+    expect(rocket().note).toBeUndefined();
+  });
+
   it('writes α and β alike in both standards, from each one\'s axes', () => {
     for (const { list, gost } of frames) {
       const iso = byId(list, 'aeroAngles'), g = byId(gost, 'aeroAngles');

@@ -298,7 +298,8 @@ export class StagingPanel {
     if (!this.compare) return parts;
     const cmp = compareWithVehicle(src.spec, src.payloadKg);
     if (!cmp) {
-      const why = realSplit(src.spec, src.payloadKg) ? 'build.eng.staging.compareNone' : 'build.eng.staging.compareStrapOns';
+      const why = realSplit(src.spec, src.payloadKg) ? 'build.eng.staging.compareNone'
+        : !src.spec.stages[0]?.boosters?.length && src.spec.stages.some((s) => s.dropTank) ? 'build.eng.staging.compareDropTank' : 'build.eng.staging.compareStrapOns';
       parts.push(el('p', 'bx-note warn', t(why, { name: src.spec.name })));
       return parts;
     }

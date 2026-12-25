@@ -26,7 +26,7 @@ const worst = (levels: WallLevel[]): WallLevel | null =>
 const ENGINE_FAULTS: Record<string, WallLevel> = { 'evt.engineOut': 'warn', 'evt.fdirEngineShutdown': 'warn', 'evt.thrustLoss': 'fail' };
 const SEPARATION_FAULTS: Record<string, WallLevel> = { 'evt.fairingStuck': 'warn', 'evt.stagingFailure': 'fail', 'evt.prematureSep': 'fail' };
 // every separation the simulation records (launcher, escape and capsule, Apollo); not evt.debrisSeparated, which repeats each one
-const SEPARATIONS = ['evt.boosterSep', 'evt.stageSep', 'evt.fairingSep', 'evt.payloadSep', 'evt.interstageSep', 'evt.towerJettison', 'evt.aftSkirtSep',
+const SEPARATIONS = ['evt.boosterSep', 'evt.stageSep', 'evt.fairingSep', 'evt.payloadSep', 'evt.interstageSep', 'evt.towerJettison', 'evt.aftSkirtSep', 'evt.tankSep',
   'evt.escapeCapsule', 'evt.vostokSeparation', 'evt.retroPackOff', 'evt.csmSeparation', 'evt.cmSmSeparation', 'evt.lmJettison', 'evt.asSeparation'];
 const BY_SEVERITY: Partial<Record<SimEvent['severity'], WallLevel>> = { success: 'ok', warn: 'warn', fail: 'fail' };
 

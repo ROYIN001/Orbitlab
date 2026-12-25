@@ -11,7 +11,7 @@ import type { MissionConfig, VehicleSpec } from '../types';
 import { Simulation } from './simulation';
 import { elementsFromState } from './orbital';
 import { RAD } from './constants';
-import { ORBIT_INSERTION_FLOOR } from './mission';
+import { LONGEST_MISSION, ORBIT_INSERTION_FLOOR } from './mission';
 import { physicalApsides } from './rigid/orbit-prediction';
 import { csvText } from '../csv-text';
 import {
@@ -102,9 +102,6 @@ export function drawLayout(spec: VehicleSpec): DrawSlot[] {
   return out;
 }
 
-/** Longest a run may fly before it is called lost, mission s (a transfer to GTO coasts for hours). */
-const RUN_TIME_LIMIT_S = 30 * 3600;
-
 function orbitOf(sim: Simulation, physical: boolean): RunOrbit {
   const s = sim.state, el = elementsFromState(s.r, s.v);
   // the extremes of the next revolution in the flight's field: every coast is flown in it, in both models since plan
@@ -125,7 +122,7 @@ export function flyRun(cfg: MissionConfig, drawn: DrawnRun, law: GuidanceLaw): M
   const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const sim = new Simulation(runMission(cfg, law), { headless: true, equations: false, rigidOptions: { recordLoop: false }, dispersion: drawn.dispersion });
   let cutoff: RunOrbit | undefined, maxQAlpha = 0, guard = 0;
-  while (!sim.done && sim.state.t < RUN_TIME_LIMIT_S && guard++ < 20_000_000) {
+  while (!sim.done && sim.state.t < LONGEST_MISSION && guard++ < 20_000_000) {
     sim.step(sim.suggestedDt());
     const s = sim.state;
     if (s.status === 'ascent' && s.rigid) maxQAlpha = Math.max(maxQAlpha, s.q / 1000 * Math.hypot(s.rigid.angleOfAttack, s.rigid.sideslip) * RAD);

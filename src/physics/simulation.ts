@@ -95,8 +95,8 @@ export { FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT, FAIRING_ALTITUDE_FLOOR } from
  * produces for the caller's own configuration, so a tuning result is never a
  * trajectory the mission will not fly.
  */
-export function applyVehicleGuidanceDefaults(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model']): GuidanceParams {
-  const vd = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model);
+export function applyVehicleGuidanceDefaults(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model'], payloadKg?: number): GuidanceParams {
+  const vd = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model, payloadKg);
   const out: Record<string, unknown> = { ...g };
   for (const k of Object.keys(vd) as (keyof GuidanceParams)[]) {
     const v = vd[k];
@@ -282,12 +282,12 @@ export class Simulation {
     // itself) flies each launcher with its own pitch program.
     const merged: MissionConfig = cfgIn.guidanceResolved
       ? cfgIn
-      : { ...cfgIn, guidance: applyVehicleGuidanceDefaults(cfgIn.guidance, this.vehicleSpec, cfgIn.dynamics?.model), guidanceResolved: true };
+      : { ...cfgIn, guidance: applyVehicleGuidanceDefaults(cfgIn.guidance, this.vehicleSpec, cfgIn.dynamics?.model, cfgIn.payloadMassOverride ?? missionSatellite(cfgIn).mass), guidanceResolved: true };
     // a payload with a profile of its own flies its programme in place of the
     // vehicle's (`VehicleSpec.crewedProfile`, `cargoShipProfile`)
     const profiled = payloadVehicle(vehicleSpec, missionSatellite(cfgIn));
     const cfg: MissionConfig = profiled === vehicleSpec ? merged
-      : { ...merged, guidance: profiledGuidance(merged.guidance, vehicleSpec, profiled, cfgIn.dynamics?.model) };
+      : { ...merged, guidance: profiledGuidance(merged.guidance, vehicleSpec, profiled, cfgIn.dynamics?.model, cfgIn.payloadMassOverride ?? missionSatellite(cfgIn).mass) };
     this.cfg = cfg;
     // D06: a custom satellite flies its own engine, size and mass, as a custom vehicle its own stages
     this.satellite = missionSatellite(cfg);
@@ -298,7 +298,7 @@ export class Simulation {
     const fixedPlane = this.vehicleSpec.targetPlane && this.plan.target.raan !== null && !this.plan.suborbitalAim
       ? planeNormal(this.plan.target.inclination, this.plan.target.raan) : undefined;
     // an operator's own pitch-over replaces the vehicle's stored programme
-    const flown = programmeOverridden(cfg.guidance, this.vehicleSpec, cfg.dynamics?.model)
+    const flown = programmeOverridden(cfg.guidance, this.vehicleSpec, cfg.dynamics?.model, this.payloadMass)
       ? { ...cfg.guidance, pitchProgram: undefined } : cfg.guidance;
     this.guidance = new AscentGuidance(flown, this.plan.azimuthRotating, this.plan.ascentInclination, this.plan.insertionAltitude, this.plan.insertionApoapsis,
       this.plan.suborbitalAim, fixedPlane);
@@ -482,10 +482,17 @@ export class Simulation {
    * engine shut down as the FDIR shuts one (`shutEngines`, so the six-DOF budget loses that
    * chamber and the others steer on), or a new operating point for every engine — the stage's
    * spec is replaced by one with the shifted engine, which the point mass, the six-DOF mass model
-   * and the guidance all read. And the parts the stage drops on its way (`StageSpec.jettisons`).
+   * and the guidance all read. And the parts the stage drops on its way (`StageSpec.jettisons`), its empty tank among them
+   * (`StageSpec.dropTank`).
    */
   private engineSchedule(): void {
     const st = this.vehicle.active, events = st?.spec.engineEvents ?? [];
+    const tank = st?.spec.dropTank;
+    if (st && tank && st.propellant <= st.spec.propellantMass - tank.propellant) {
+      const { dropTank: _, ...rest } = st.spec;
+      st.spec = { ...rest, dryMass: st.spec.dryMass - tank.mass };
+      this.event('evt.tankSep', 'success', { ...this.stageParams(st) });
+    }
     if (!st || (!events.length && !st.spec.jettisons?.length) || !st.ignited || st.cutoff || st.burnedOut) return;
     const since = this.state.t - st.ignitionTime;
     let done = st.engineEventsDone ?? 0;

@@ -12,7 +12,7 @@
  * untouched. The re-expressed fleet emits the very specs the literals did
  * before D01: tests/d01-vehicles-identity.test.ts compares them value for
  * value with a fixture recorded before this file existed, and
- * tests/d01-fleet-fingerprint.test.ts flies 27 fleet cases against hashes
+ * tests/d01-fleet-fingerprint.test.ts flies 28 fleet cases against hashes
  * recorded at the same point.
  *
  * TypeScript rather than JSON, so every thrust keeps its `X * kN` expression
@@ -210,6 +210,16 @@ export interface FairingPart {
 export const UNCITED = 'not cited in the data (public sources, rounded, ±10 %)';
 
 const W = 'https://en.wikipedia.org/wiki/';
+/**
+ * The launch vehicle's own tables (1.1 to 1.7, PDF pages 24 to 31) in the environmental impact statement of a launch on
+ * Angara-A5 (2023, in Russian). The mass tables close to the kilogram. The model burns from the ignition and to the last
+ * usable kilogram, so a stage's propellant is its working load, what it spends before liftoff and what is loaded beyond the
+ * guarantee reserve; its dry mass is the rest of what the table has at cut-off, 1 384, 1 503 and 812 kg of it reserves and
+ * residuals (strap-on, core, URM-2). Not from its tables: the strap-ons' and the
+ * URM-2's lengths (table 1.1 has 28.154 and 8.148 m), the RD-191's minimum throttle, the RD-0124A's sea-level pair
+ * (docs/VALIDATION.md, F17).
+ */
+const ANGARA_EIS = 'masses (dry with reserves), thrust: Angara-A5 environmental statement (2023), tables 1.1–1.7: https://mirniy.ru/engine/download.php?id=15257';
 /** Arianespace, Soyuz from the Guiana Space Centre User's Manual, Issue 2 Revision 1 (2018), Fig. 1.5.1a; the 2012 Issue 2 has the same table. */
 const CSG_SOYUZ = 'Arianespace, Soyuz CSG User’s Manual, Issue 2.1 (2018), Fig. 1.5.1a (https://courses.edx.org/asset-v1:DelftX+AEASM1x+1T2023+type@asset+block/Soyuz-Users-Manual-March-2012.pdf, Issue 2)';
 const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 launch vehicle flight evaluation report; sea-level Isp = vacuum Isp × sea-level/vacuum thrust';
@@ -321,13 +331,13 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://web.archive.org/web/20160320071500/http://kbhmisaeva.ru/main.php?id=52', 'http://www.lpre.de/kbhm/index.htm', 'https://en.wikipedia.org/wiki/S5.98M'],
       note: 'KB KhimMash (2016 archive), lpre.de and en.wikipedia agree.' } },
   // --- Angara-A5
-  { id: 'rd191', kind: 'engine', family: 'kerolox', name: 'RD-191', thrustSL: 1920 * kN, thrustVac: 2090 * kN, ispSL: 310.7, ispVac: 337.5, minThrottle: 0.3,
-    source: UNCITED,
+  { id: 'rd191', kind: 'engine', family: 'kerolox', name: 'RD-191', thrustSL: 1922.1 * kN, thrustVac: 2084.9 * kN, ispSL: 310.7, ispVac: 337.4, minThrottle: 0.3,
+    source: ANGARA_EIS,
     mass: { kg: 2290, basis: 'published', what: 'dry, one engine; 2 520 kg filled',
       sources: ['https://web.archive.org/web/20191209163518/http://engine.space/dejatelnost/engines/rd-191/', 'http://engine.space/dejatelnost/engines/rd-191/', 'https://en.wikipedia.org/wiki/RD-191'],
       note: 'Energomash (2019 archive) and en.wikipedia agree.' } },
   { id: 'rd0124a', kind: 'engine', family: 'kerolox', name: 'RD-0124A', thrustSL: 200 * kN, thrustVac: 294.3 * kN, ispSL: 250, ispVac: 359, vacuumOnly: true,
-    variantOf: 'rd0124', source: UNCITED, note: 'as the RD-0124, without its minimum throttle: a fixed-thrust engine in the model',
+    variantOf: 'rd0124', source: ANGARA_EIS, note: 'as the RD-0124, without its minimum throttle: a fixed-thrust engine in the model',
     mass: { kg: 548, basis: 'published', what: 'engine mass, one RD-0124A (Angara’s URM-2)',
       sources: ['https://web.archive.org/web/20151226045414/http://www.kbkha.ru/?p=8&cat=8&prod=51', 'https://web.archive.org/web/20191209163513/http://engine.space/dejatelnost/engines/rd-14d23-rd-0124a/', 'https://web.archive.org/web/20170127081022/http://www.kbkha.ru/?p=8&cat=8&prod=51', 'https://en.wikipedia.org/wiki/RD-0124'],
       note: 'KBKhA (2015) and Energomash (2019) agree; KBKhA’s older English page gives 500 kg.' } },
@@ -644,10 +654,10 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'rd0213', count: 1 }, source: UNCITED },
   { id: 'brizm', stageId: 'brizm', name: 'Briz-M', dryMass: 2370, propellantMass: 19800, diameter: 4.0, length: 2.6,
     engine: { part: 's598m', count: 1 }, source: UNCITED, note: 'Proton-M and Angara-A5' },
-  { id: 'urm1core', stageId: 'urm1core', name: 'URM-1 core', dryMass: 9000, propellantMass: 128800, diameter: 2.9, length: 25.7,
-    engine: { part: 'rd191', count: 1 }, source: UNCITED, note: 'the same URM-1 module as the strap-on body urm1' },
-  { id: 'urm2', stageId: 'urm2', name: 'URM-2', dryMass: 4000, propellantMass: 35800, diameter: 3.6, length: 6.9,
-    engine: { part: 'rd0124a', count: 1 }, source: UNCITED },
+  { id: 'urm1core', stageId: 'urm1core', name: 'URM-1 core', dryMass: 12143, propellantMass: 128564, diameter: 2.9, length: 25.7,
+    engine: { part: 'rd191', count: 1 }, source: ANGARA_EIS },
+  { id: 'urm2', stageId: 'urm2', name: 'URM-2', dryMass: 5202, propellantMass: 34819, diameter: 3.6, length: 6.9,
+    engine: { part: 'rd0124a', count: 1 }, source: ANGARA_EIS },
   // Published first-stage masses: 287 400 kg LOX + 123 500 kg RP-1 and a
   // 22 200 kg empty stage (Espace & Exploration no. 39, May 2017, as cited by
   // Wikipedia's "Falcon 9 Block 5"). The 395 700 / 25 600 kg flown before cut
@@ -813,8 +823,8 @@ export const BOOSTER_BODIES: readonly BoosterBodyPart[] = [
   // 39 600 kg of propellant, the older Starsem figure, and 3 784 kg dry.
   { id: 'blokBVGD-soyuz2', stageId: 'blokBVGD', name: 'Blok B/V/G/D boosters', dryMass: 4041, propellantMass: 40372, diameter: 2.68, length: 19.6,
     engine: { part: 'rd107a', count: 1 }, source: CSG_SOYUZ, note: 'Soyuz-2.1a and 2.1b; dry mass 3 784 kg + 257 kg of nitrogen; propellant 39 160 kg LOX and kerosene + 1 212 kg of hydrogen peroxide' },
-  { id: 'urm1', stageId: 'urm1', name: 'URM-1 boosters', dryMass: 9000, propellantMass: 128800, diameter: 2.9, length: 25.7,
-    engine: { part: 'rd191', count: 1 }, source: UNCITED, note: 'the same URM-1 module as the stage body urm1core' },
+  { id: 'urm1', stageId: 'urm1', name: 'URM-1 boosters', dryMass: 11184, propellantMass: 128777, diameter: 2.9, length: 25.7,
+    engine: { part: 'rd191', count: 1 }, source: ANGARA_EIS },
   // A Falcon Heavy side booster is a Falcon 9 first stage ("a Falcon 9 first
   // stage or Falcon Heavy side booster", SpaceX via Wikipedia's "Falcon
   // Heavy"), so it carries Falcon 9 Block 5's published masses (F11).
@@ -987,16 +997,18 @@ export const fairingPart = (id: string): FairingPart => find(FAIRINGS, id, 'fair
 // fields first, then the installation's in the order the assembly gives them.
 
 /** What a vehicle adds to a stage body where it installs it. */
-export type StageInstall = Partial<Pick<StageSpec, 'restartable' | 'sepDelay' | 'ignitionDelay' | 'throttleWithBoosters' | 'boosters'
+export type StageInstall = Partial<Pick<StageSpec, 'restartable' | 'sepDelay' | 'ignitionDelay' | 'throttleWithBoosters' | 'throttleWithBoostersAfter' | 'boosters'
+  | 'throttleWithBoostersRamp' | 'throttleUpAfterBoosters' | 'finalThrust' | 'dropTank'
   | 'color' | 'accentColor' | 'profile' | 'fins' | 'gridFins' | 'legs' | 'flaps' | 'nozzleLength' | 'jettisons' | 'engineEvents' | 'cutoffAt' | 'hotStage'>>;
 /** What a vehicle adds to a strap-on body, besides how many. */
-export type BoosterInstall = Partial<Pick<BoosterGroupSpec, 'igniteAt' | 'sepDelay' | 'color' | 'conicalTop' | 'baseOffset' | 'thrustSteps'>>;
+export type BoosterInstall = Partial<Pick<BoosterGroupSpec, 'igniteAt' | 'sepDelay' | 'color' | 'conicalTop' | 'baseOffset' | 'thrustSteps' | 'finalThrust'>>;
 /** What a vehicle adds to a fairing: when it is jettisoned, and its livery. */
 export type FairingInstall = Pick<FairingSpec, 'sepAltitude'> & Partial<Pick<FairingSpec, 'sepTime' | 'sepAfterIgnition' | 'color'>>;
 
-const STAGE_INSTALL_FIELDS: ReadonlySet<string> = new Set(['restartable', 'sepDelay', 'ignitionDelay', 'throttleWithBoosters', 'boosters',
+const STAGE_INSTALL_FIELDS: ReadonlySet<string> = new Set(['restartable', 'sepDelay', 'ignitionDelay', 'throttleWithBoosters', 'throttleWithBoostersAfter', 'boosters',
+  'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust', 'dropTank',
   'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt', 'hotStage']);
-const BOOSTER_INSTALL_FIELDS: ReadonlySet<string> = new Set(['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps']);
+const BOOSTER_INSTALL_FIELDS: ReadonlySet<string> = new Set(['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps', 'finalThrust']);
 const FAIRING_INSTALL_FIELDS: ReadonlySet<string> = new Set(['sepAltitude', 'sepTime', 'sepAfterIgnition', 'color']);
 const ENGINE_OPTIONAL_FIELDS = ['minThrottle', 'solid', 'peakFactor', 'vacuumOnly', 'startupS', 'tailoffS'] as const;
 

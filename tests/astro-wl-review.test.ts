@@ -151,7 +151,7 @@ function sixDofRow(key: string): MissionConfig {
   return {
     vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit,
     launchTime: window?.time ?? LAUNCH_TIME,
-    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, SIX.model),
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, SIX.model, c.mass),
     guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass,
     dynamics: SIX,

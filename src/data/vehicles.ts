@@ -16,7 +16,7 @@
  * HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
  * (`vostokk`) 156 s. Proton-M and Angara-A5 carry a
  * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
- * stage (`p3`) ignites, Angara-A5 nine seconds after its URM-2 (`urm2`)
+ * stage (`p3`) ignites, Angara-A5 twelve seconds after its URM-2 (`urm2`)
  * ignites. The rest stay on the physical
  * free-molecular-heating placard, and the altitude floor applies to both, so a
  * trajectory still deep in the atmosphere at its published time does not shed
@@ -30,7 +30,7 @@
  * fixed by the B22 mean-thrust correction on the motor itself.
  */
 import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
-import { boosterSpec, fairingSpec, stageSpec } from './parts';
+import { boosterSpec, fairingSpec, stageSpec, type StageInstall } from './parts';
 
 // ---------------------------------------------------------------- the fleet
 //
@@ -121,7 +121,9 @@ const SOYUZ_21A_CARGO_PROGRAMME: [number, number][] = [
   [71, 49.68], [76, 46.65], [81, 43.68], [86, 40.99], [91, 38.39], [96, 36.17], [118, 31.17], [128, 24.17], [210, 15.11], [285, 9.11], [287.4, 9.11],
 ];
 /** Briz-M, on Proton-M and Angara-A5. */
-const briz = (): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8' });
+const briz = (install?: StageInstall): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8', ...install });
+/** The RD-191 of a URM-1 before its cut-off, on Angara-A5's strap-ons and core. */
+const URM1_FINAL_THRUST = { level: 0.38, ramp: 8, hold: 3 };
 /** Falcon 9's second stage, on Falcon 9 and Falcon Heavy. */
 const f9Stage2 = (): StageSpec => stageSpec('s2', { restartable: true, sepDelay: 3, ignitionDelay: 8, color: '#f2f2f2', accentColor: '#222' });
 
@@ -326,38 +328,37 @@ export const VEHICLES: VehicleSpec[] = [
   },
   {
     id: 'angaraa5', name: 'Angara-A5 / Briz-M', country: 'RU', manufacturer: 'Khrunichev',
-    height: 55.4, payloadLEO: 24500, payloadGTO: 5400,
-    // "At the initial phase of Stage III operation": on the first flight ten
-    // seconds after the core separated (ILS, 23 December 2014), and the URM-2
-    // lights a second after separation here. The heating placard dropped it at
-    // T+302 s against flight 2's 340 s (docs/VALIDATION.md, F14).
-    fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 9 }, color: '#e8e8e8' }),
+    // 24.5 t to 200 km at 63°, 5.2 t to a transfer orbit with the Briz-M (the environmental impact statement of 2023, table 1.1; `ANGARA_EIS`, parts.ts)
+    height: 55.4, payloadLEO: 24500, payloadGTO: 5200,
+    // "At the initial phase of Stage III operation" (ILS, 23 December 2014): the published plan of flight 2 lights the
+    // URM-2 at T+328 s and drops the fairing at T+340 s (docs/VALIDATION.md, F14 and F17).
+    fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
     stages: [
+      // The engines and separations as published (docs/VALIDATION.md, F17). The plan of flight 2, from liftoff: core to 30 % from
+      // T+44 to 51 s, strap-ons out at 206 and off at 209 s, core back to full from 214 to 220 s, out at 323 and off at 326 s, URM-2 at 328 s.
+      // The final thrust stage is the strap-ons' of flight 1 (Novosti Kosmonavtiki 02/2015); the core has the same module, and
+      // only its bench firings are published with one.
       stageSpec('urm1core', {
-        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3,
-        boosters: [boosterSpec('urm1', 4, { sepDelay: 1, color: '#f0f0f0' })],
+        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3, throttleWithBoostersAfter: 46.5, throttleWithBoostersRamp: 7,
+        throttleUpAfterBoosters: { delay: 5, ramp: 6 }, finalThrust: URM1_FINAL_THRUST,
+        boosters: [boosterSpec('urm1', 4, { sepDelay: 3, finalThrust: URM1_FINAL_THRUST, color: '#f0f0f0' })],
       }),
-      stageSpec('urm2', { sepDelay: 1, ignitionDelay: 1, color: '#f0f0f0' }),
-      briz(),
+      stageSpec('urm2', { sepDelay: 3, ignitionDelay: 2, color: '#f0f0f0' }),
+      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (RussianSpaceWeb), 1,000 kg empty (GCAT, "Briz-M DTB")
+      briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
-    // Low liftoff T/W with the core throttled to 30 %.
-    // Kick 3.1° (4° until S20 W-L, group (b); 3.5° until W-L's Task 3, "Then"). Group (b) took the parked
-    // D-51 re-baseline's 3.5° (ba4572d) as it was: on WGS-84 with J2 the stack weighed 0.31 % more at
-    // Plesetsk than on the old sphere (9.821 against 9.791 m/s², Somigliana's normal gravity), and the 4°
-    // turn, which sat half a degree under the kick that broke every row up (4.5°), broke leo/25 up at
-    // T+202 s. Then the nozzle law (group (g)) gave the core, held at 30 % beside its strap-ons, less
-    // thrust low in the air, and sso/25 left the strap-ons 12 km lower and 6° flatter and was abandoned
-    // in the air; at 3.1° it flies again, the URM-2 cutting off on an apogee of 221 km (the coast to it
-    // needs 197) with 3,059 m/s left at the target, and the other rows move by 24 m/s or less. The owner's
-    // decision of 2026-12-10 (the launcher's own default guidance adjusted once, as far as needed):
-    // W-L's second and last adjustment, frozen at this value. The six-DOF flies its own 8° kick below.
-    guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25 },
-    // F14 (2026-09-28) took 8° as the six-DOF kick that leaves the most, and on the ascent plan (docs/PHYSICS.md §5.1) it
-    // still is: the rigid stack turns over later than the point mass, and at 3.1° sso/25 came to its staging 80 km higher
-    // and 300 m/s slower, on a path the Briz-M could not hold. 5, 6.5 and 8° leave 2,604, 2,879 and 3,094 m/s there and
-    // 3,463, 3,572 and 3,659 m/s on leo/25, at up to 15° to the airflow above 500 Pa.
-    guidanceDefaultsSixDof: { kickAngle: 8 },
+    // How fast it turns is set by where its stages may fall, and that hangs on what it carries: the zones are the same for every
+    // launch (the environmental statement of 2023, PDF p. 31, 32 and 67), and the lighter the payload, the further the third
+    // stage flies on. The line lies within 0.01 °/s of the fastest turn that drops the third stage inside its zone, end-on or
+    // tumbling, with the 1,112 kg the statement leaves in it: 0.33 °/s with the 1,830 kg that its table 1.2 has beside the Briz-M,
+    // which is also the rate without a payload to go by. Above 2,750 kg the zone would let it turn faster and dispersed flights
+    // do not: on 0.41 °/s none of 100 with 5.2 t is lost, on 0.42 one is, on 0.43 two (docs/VALIDATION.md, F17).
+    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.33, pitchMax: 25 },
+    turnRateByPayload: [[0, 0.18], [2750, 0.41]],
+    // The rigid stack turns over later than the point mass. By the same three zones: 6° drops the third stage 100 to 200 km
+    // short of its zone's centre, 7° from 24 km short of it to 81 past it, 8° 290 to 410 km past it and outside.
+    guidanceDefaultsSixDof: { kickAngle: 7 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },
   {

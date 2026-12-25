@@ -44,9 +44,9 @@ export const PROGRAMME_FIELDS = ['pitchOverAltitude', 'kickAngle', 'kickDuration
  * the vehicle's value. A programme flies none of those fields, so an edit to
  * one would otherwise change nothing (`GuidanceParams.pitchProgram`).
  */
-export function programmeOverridden(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model']): boolean {
+export function programmeOverridden(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model'], payloadKg?: number): boolean {
   if (!g.pitchProgram) return false;
-  const own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model);
+  const own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model, payloadKg);
   return PROGRAMME_FIELDS.some((k) => g[k] !== own[k]);
 }
 
@@ -57,13 +57,36 @@ export function programmeOverridden(g: GuidanceParams, spec: VehicleSpec, model?
  * vehicle's own that a caller took from `guidanceForVehicle(base)`. A value
  * the operator changed is kept.
  */
-export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: VehicleSpec, model?: DynamicsConfig['model']): GuidanceParams {
+export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: VehicleSpec, model?: DynamicsConfig['model'], payloadKg?: number): GuidanceParams {
   if (flown === base) return g;
-  const own = guidanceForVehicle(base, DEFAULT_GUIDANCE, model) as unknown as Record<string, unknown>;
-  const next = guidanceForVehicle(flown, DEFAULT_GUIDANCE, model) as unknown as Record<string, unknown>;
+  return carried(g, guidanceForVehicle(base, DEFAULT_GUIDANCE, model, payloadKg), guidanceForVehicle(flown, DEFAULT_GUIDANCE, model, payloadKg));
+}
+
+/**
+ * `g`, resolved for a rigid flight, as a point mass flies the same mission:
+ * the vehicle's own programme for the rigid body (`guidanceDefaultsSixDof`)
+ * gives way to its own for the point mass, and an operator's value is kept. An
+ * operator's kick keeps its share of the vehicle's: a body swings into its
+ * kick and a point mass is on it at once, so Angara-A5's 7 degrees is the
+ * point mass's 3.5, and flown as 7 there breaks the rocket up. It takes the
+ * time a kick of that size takes, unless the operator set one. A stored
+ * programme that the operator's values put aside in the rigid flight is put
+ * aside here too, where those values may be the point mass's own.
+ */
+export function pointMassGuidance(g: GuidanceParams, spec: VehicleSpec, payloadKg?: number): GuidanceParams {
+  const rigid = guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'sixDof', payloadKg), own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'pointMass', payloadKg);
+  const out = carried(programmeOverridden(g, spec, 'sixDof', payloadKg) ? { ...g, pitchProgram: undefined } : g, rigid, own);
+  if (g.kickAngle === rigid.kickAngle || rigid.kickAngle <= 0) return out;
+  const kickAngle = g.kickAngle * own.kickAngle / rigid.kickAngle;
+  return { ...out, kickAngle, ...(g.kickDuration === kickDurationFor(rigid, g.kickAngle) && { kickDuration: kickDurationFor(own, kickAngle) }) };
+}
+
+/** `g` with each value it holds at `own`'s replaced by `next`'s. */
+function carried(g: GuidanceParams, own: GuidanceParams, next: GuidanceParams): GuidanceParams {
+  const from = own as unknown as Record<string, unknown>, to = next as unknown as Record<string, unknown>;
   const out: Record<string, unknown> = { ...g };
   const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
-  for (const k of Object.keys(next)) if (!same(next[k], own[k]) && same(out[k], own[k])) out[k] = next[k];
+  for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) if (!same(to[k], from[k]) && same(out[k], from[k])) out[k] = to[k];
   return out as unknown as GuidanceParams;
 }
 
@@ -77,13 +100,28 @@ export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: Ve
  * result back in a `MissionConfig` (with `guidanceResolved: true`, or simply
  * because every value now differs from the library default) flies exactly what
  * was displayed.
+ *
+ * `payloadKg` is what the flight carries: a vehicle that turns by its payload
+ * (`VehicleSpec.turnRateByPayload`) needs it, and flies the one rate of its
+ * `guidanceDefaults` without it.
  */
 export function guidanceForVehicle(spec: VehicleSpec, base: GuidanceParams = DEFAULT_GUIDANCE,
-  model?: DynamicsConfig['model']): GuidanceParams {
+  model?: DynamicsConfig['model'], payloadKg?: number): GuidanceParams {
   // A physical attitude controller needs a flyable pitch programme rather
   // than the legacy instantaneous-direction trajectory (`guidanceDefaultsSixDof`).
   const rigid = model === 'sixDof' ? spec.guidanceDefaultsSixDof ?? {} : {};
-  return { ...base, ...(spec.guidanceDefaults ?? {}), ...rigid };
+  const maxTurnRate = payloadKg === undefined ? undefined : turnRateFor(spec, payloadKg);
+  return { ...base, ...(spec.guidanceDefaults ?? {}), ...rigid, ...(maxTurnRate !== undefined && { maxTurnRate }) };
+}
+
+/** The turn's rate with `payloadKg` on top, deg/s to a hundredth (`VehicleSpec.turnRateByPayload`); undefined for a vehicle with one rate for all. */
+export function turnRateFor(spec: Pick<VehicleSpec, 'turnRateByPayload'>, payloadKg: number): number | undefined {
+  const points = spec.turnRateByPayload;
+  if (!points?.length) return undefined;
+  const next = points.findIndex(([kg]) => kg >= payloadKg);
+  if (next <= 0) return points[next < 0 ? points.length - 1 : 0][1];
+  const [m0, r0] = points[next - 1], [m1, r1] = points[next];
+  return Math.round((r0 + (r1 - r0) * (payloadKg - m0) / (m1 - m0)) * 100) / 100;
 }
 
 /** How long a kick takes on `own`: its own kick as long as it has, another angle that long or a second a degree, whichever is longer. A duration that is its own wide kick's goes with that kick. */

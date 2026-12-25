@@ -300,8 +300,8 @@ full). A figure marked E is not published and was chosen from engines of the sam
 | Proton-M stage 2 (RD-0210/0211) | 2.6, ox forward | tangential 3.25° | differential | — |
 | Proton-M stage 3 (RD-0213 + RD-0214) | 2.6, ox forward | RD-0213 fixed; RD-0214 vernier (5 % of thrust) 45° | verniers | — |
 | Briz-M (S5.98M) | UDMH/N2O4 1.9 | gimbal 3° E | thrusters | 13.3 N (17D58E) |
-| Angara A5 URM-1 core and strap-ons (RD-191) | kerolox 2.6, ox forward | 8° | strap-on differential; the core's turbine-exhaust roll nozzles (0.4 % of thrust, 30° E) | — |
-| Angara URM-2 (RD-0124A) | kerolox 2.6 | 4° E | thruster pair E | — |
+| Angara A5 URM-1 core and strap-ons (RD-191) | kerolox 2.6 (the 2023 impact statement has 2.75), ox forward | 8° | strap-on differential; the core's turbine-exhaust roll nozzles (0.4 % of thrust, 30° E) | — |
+| Angara URM-2 (RD-0124A) | kerolox 2.6 (the statement has 2.50 by the tanks) | 4° E (the statement has ±4.5°) | thruster pair E | — |
 | Atlas V CCB (RD-180, two chambers) | kerolox 2.72, ox forward | 8° | differential | — |
 | GEM-63 | solid | fixed | — | — |
 | Centaur III (RL10C-1) | hydrolox 5.88, hydrogen forward | 4° E | thrusters | 27 N hydrazine |
@@ -429,7 +429,7 @@ Soyuz-2.1a included:
 Per-vehicle six-DOF guidance: where the point-mass programme pitches over at an angle of attack a
 rigid airframe cannot hold near max-Q, the vehicle carries its own six-DOF overrides
 (`guidanceDefaultsSixDof` in `src/data/vehicles.ts`): Soyuz-2.1a's early, longer kick (the
-programme it was accepted with), Angara-A5's 8°, and three historical vehicles' (Vostok, Mercury-Redstone, Saturn V 506) likewise. Falcon 9's 3.5° kick,
+programme it was accepted with), Angara-A5's 7° (8° when the tables below were flown), and three historical vehicles' (Vostok, Mercury-Redstone, Saturn V 506) likewise. Falcon 9's 3.5° kick,
 fitted to webcast telemetry (VALIDATION.md, F5), was retired on 2026-12-24, and so were Sputnik's 5° and Vostok-K's 4° over 12 s:
 both models fly one programme (PHYSICS.md §5.2).
 
@@ -473,6 +473,9 @@ model; the rate-gain cap is the bending filter's autopilot limit, ω_b/6, agains
 | PSLV-XL | 2.98 | 2.97 | 0.010 | 79 | 0.051 | 3.00 | 0.81–1.18 | 0.9 % |
 | Electron | 7.03 | 7.03 | 0.113 | 81 | 0.182 | 3.00 | 0.87–1.14 | 2.2 % |
 | Starship (Super Heavy) | 1.14 | 1.14 | 0.073 | 97 | 0.028 | 1.19 | 0.40–0.40 | 2.8 % |
+
+Angara-A5's row was measured before its published masses (VALIDATION.md, F17): on them the lift-off stack's f₁ is 4.01 Hz
+where the same call gave 3.60 Hz just before, 11 % higher with the heavier structure.
 
 The Falcon 9 row above was measured with the earlier first-stage masses. With the published
 ones (VALIDATION.md) the same `firstBendingMode` call on the lift-off stack lowers f₁ by 6 % (from

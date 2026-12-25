@@ -174,6 +174,38 @@ describe('custom vehicles (S02): validation', () => {
     expect(problems((s) => { s.fairing = null; })).toEqual([]);
   });
 
+  it('checks the time a core throttles down beside its strap-ons', () => {
+    const after = (seconds: unknown) => problems((s) => { s.stages[0].throttleWithBoostersAfter = seconds; });
+    expect(after(49.5)).toEqual([]);
+    expect(after(-1)).toEqual(['stages[0].throttleWithBoostersAfter must be at least 0 (got -1)']);
+    expect(after(601)).toEqual(['stages[0].throttleWithBoostersAfter must be at most 600 (got 601)']);
+    expect(after('49.5')).toEqual(['stages[0].throttleWithBoostersAfter must be a finite number (got string)']);
+  });
+
+  it('checks an engine programme and a drop tank (tests/engine-programme.test.ts)', () => {
+    const stage = (over: object) => problems((s) => { Object.assign(s.stages[1], over); });
+    expect(stage({ throttleWithBoostersRamp: 7, throttleUpAfterBoosters: { delay: 5, ramp: 6 }, finalThrust: { level: 0.38, ramp: 8, hold: 3 }, dropTank: { propellant: 14600, mass: 1000 } })).toEqual([]);
+    expect(stage({ throttleWithBoostersRamp: 61 })).toEqual(['stages[1].throttleWithBoostersRamp must be at most 60 (got 61)']);
+    expect(stage({ throttleUpAfterBoosters: 5 })).toEqual(['stages[1].throttleUpAfterBoosters must be an object (got 5)']);
+    expect(stage({ throttleUpAfterBoosters: { delay: 5 } })).toEqual(['stages[1].throttleUpAfterBoosters.ramp is required']);
+    expect(stage({ finalThrust: { level: 0, ramp: 8, hold: 3 } })).toEqual(['stages[1].finalThrust.level must be at least 0.01 (got 0)']);
+    expect(stage({ finalThrust: { level: 0.38, ramp: 8, hold: 3, tail: 1 } })).toEqual(['stages[1].finalThrust.tail is not a field of this version']);
+    expect(stage({ dropTank: { propellant: 1e5, mass: 4500 } })).toEqual(["stages[1].dropTank.mass must be less than the stage's dryMass (4500 of 4000 kg)"]);
+    expect(problems((s) => { s.stages[0].dropTank = { propellant: 1000, mass: 100 }; s.stages[0].boosters = [structuredClone(vehicleById('angaraa5').stages[0].boosters![0])]; }))
+      .toEqual(['stages[0].dropTank is for a stage without strap-ons']);
+    expect(problems((s) => { s.stages[0].boosters = [{ ...structuredClone(vehicleById('angaraa5').stages[0].boosters![0]), finalThrust: { level: 2, ramp: 8, hold: 3 } }]; }))
+      .toEqual(['stages[0].boosters[0].finalThrust.level must be at most 1 (got 2)']);
+  });
+
+  it('checks a turn by payload (tests/turn-by-payload.test.ts)', () => {
+    const turn = (points: unknown) => problems((s) => { s.turnRateByPayload = points; });
+    expect(turn([[500, 0.22], [2850, 0.42]])).toEqual([]);
+    expect(turn([])).toEqual(['turnRateByPayload must be 1 to 20 [payload kg, rate deg/s] pairs (got an array)']);
+    expect(turn([[500, 0.22], [2850]])).toEqual(['turnRateByPayload[1] must be a [payload kg, rate deg/s] pair (got an array)']);
+    expect(turn([[2850, 0.42], [500, 0.22]])).toEqual(['turnRateByPayload[1] the payload must rise, from 0 to 1 000 000 kg (got 500)']);
+    expect(turn([[500, 11]])).toEqual(['turnRateByPayload[0] the rate must be from 0 to 10 deg/s (got 11)']);
+  });
+
   it('checks a fairing jettison rule against the stages', () => {
     const rule = (stage: unknown, delay: unknown) => problems((s) => { s.fairing.sepAfterIgnition = { stage, delay }; });
     expect(rule('s2', 10)).toEqual([]);

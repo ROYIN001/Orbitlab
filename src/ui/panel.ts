@@ -42,7 +42,7 @@ import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physic
 import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
-import { flyToTarget, probeInsertion, type InsertionProbe } from '../physics/autotune';
+import { missesTarget, probeForVerdict, type InsertionProbe } from '../physics/autotune';
 import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
 import { runDesignJob, runTuneJob } from '../physics/tune-job';
 import { workspaceStorage } from '../workspace/storage';
@@ -276,7 +276,7 @@ export class SetupPanel {
 
   /** The vehicle's own programme (a crewed launch's, `VehicleSpec.crewedProfile`). */
   private get ownGuidance(): GuidanceParams {
-    return guidanceForVehicle(payloadVehicle(missionVehicle(this.state), missionSatellite(this.state)), undefined, this.state.dynamics?.model);
+    return guidanceForVehicle(payloadVehicle(missionVehicle(this.state), missionSatellite(this.state)), undefined, this.state.dynamics?.model, this.state.payloadMass);
   }
 
   /** The guidance that will be flown: the vehicle's own programme plus operator edits. */
@@ -917,7 +917,7 @@ export class SetupPanel {
       this.render();
       this.changed();
     }));
-    s2.appendChild(this.number('setup.payloadMass', s.payloadMass, (v) => { s.payloadMass = v; this.changed(); }, 10, 1));
+    s2.appendChild(this.number('setup.payloadMass', s.payloadMass, (v) => { s.payloadMass = v; this.changed(); if (missionVehicle(s).turnRateByPayload) this.redrawGuidance(); }, 10, 1));
     if (s.satelliteSpec) s2.appendChild(this.fairingFitNote(vehicle, s.satelliteSpec));
     if (learning) {
       const meter = this.el('div', 'payload-meter');
@@ -1313,12 +1313,13 @@ export class SetupPanel {
     const spec = missionVehicle(s);
     const site = siteById(s.siteId);
     const satellite = missionSatellite(s);
-    const flown: MissionConfig = { ...cfg, payloadMassOverride: mass };
+    const own = guidanceForVehicle(payloadVehicle(spec, missionSatellite(s)), undefined, s.dynamics?.model, mass);
+    const flown: MissionConfig = { ...cfg, payloadMassOverride: mass, guidance: withOverrides(own, s.guidanceOverrides) };
     let plan: MissionPlan | null = null;
     try { plan = planMission(flown, site, spec); } catch { plan = null; }
     let insertion: InsertionProbe | null = null;
     if (plan && marginalMission(spec, satellite, mass, plan, s.orbit)) {
-      try { insertion = probeInsertion({ ...flown, dynamics: { ...(flown.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } }); } catch { insertion = null; }
+      try { insertion = probeForVerdict(flown); } catch { insertion = null; }
     }
     return missionVerdict({
       spec, site, orbit: s.orbit, satellite, payloadMass: mass,
@@ -1405,7 +1406,16 @@ export class SetupPanel {
     return box;
   }
 
-  private guidanceSection(): HTMLElement {
+  /** The guidance drawn again in place, for a vehicle that turns by its payload: the payload's own field keeps its focus. */
+  private redrawGuidance(): void {
+    const old = this.root.querySelector<HTMLDetailsElement>('details[data-section="guidance"]');
+    if (!old) return;
+    const next = this.guidanceSection();
+    next.open = old.open;
+    old.replaceWith(next);
+  }
+
+  private guidanceSection(): HTMLDetailsElement {
     const gd = this.el('details');
     gd.dataset.section = 'guidance';
     const learning = this.experience === 'learning';
@@ -2417,11 +2427,8 @@ export class SetupPanel {
       + `|${g.kickDuration}|${g.gravityTurnEnd}`;
     if (sig === this.probedFor && this.probeCache) return;
     this.probedFor = sig;
-    // Flown as a point mass whatever the chosen model: a rigid flight is
-    // seconds of CPU work on the page's own thread, and the two models reach
-    // the same insertions across the fleet (docs/SIXDOF-ACCEPTANCE.md).
-    const cfg = this.getConfig();
-    try { this.probeCache = probeInsertion({ ...cfg, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } }); } catch { this.probeCache = null; }
+    // Flown as a point mass whatever the chosen model (`probeForVerdict`).
+    try { this.probeCache = probeForVerdict(this.getConfig()); } catch { this.probeCache = null; }
   }
 
   /** The current mission's verdict; see `missionVerdict`. */
@@ -2504,12 +2511,7 @@ export class SetupPanel {
 
   /** The standard ascent flown to the mission's end in the point mass, a second or so: whether it ends off its target. */
   private missesOnStandard(): boolean {
-    const cfg = this.getConfig();
-    const nominal: MissionConfig = { ...cfg, failure: { ...cfg.failure, mode: 'none' }, dynamics: { model: 'pointMass', wind: 'calm', seed: cfg.dynamics?.seed ?? 0 } };
-    try {
-      const end = flyToTarget(nominal, this.guidance);
-      return !end.onTarget && !(end.misses.length > 0 && end.misses.every((m) => m.param === 'raan'));
-    } catch { return false; }
+    try { return missesTarget(this.getConfig()); } catch { return false; }
   }
 
   /** Search for the mission's ascent in the worker; launch with it, or with the standard one where none is found. */

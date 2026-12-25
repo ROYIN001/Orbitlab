@@ -20,7 +20,8 @@ values"); it lacks Falcon 9's 22 kPa throttle bucket and Sputnik's core load. Th
 vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS.md) §5.2).
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
-fairing jettison rule (§4, F14). None of these was fitted.
+fairing jettison rule (§4, F14); Angara-A5 took the published masses of its stages, its
+engine programme and a pitch-over set by its third stage's drop zone and, under heavy payloads, by dispersed flights (§4, F17). None of these was fitted.
 
 [§10](#10-re-running) records the W-L comparisons, including the rows whose agreement changed.
 The dated tables in §§2–4 describe the runs on which the earlier findings were based.
@@ -131,6 +132,11 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Soyuz-2.1a | the two payload sections' fairings, 3.0 m: 9.5 m (crewed, 11S517A3) and 10.4 m (cargo, 11S517A2) long; 1 645 and 1 100 kg | input / derived / estimate | the 3.0 m: RKTs Progress for 11S517A2; the lengths: Arianespace's drawing (CSG User's Manual, Table A5-1); the masses: estimates | — | 2026-10-01 |
 | Soyuz-2.1a | escape tower 1 740 kg; upper fairing 1 180 kg | estimate | the escape model's head (PHYSICS.md §8.3); KTRV gives the ДУ САС 855М 1 930 kg | — | 2026-10-01 |
 | Soyuz-2.1a | the four fairing motors, 135 kN for about 3 s, in pairs 0.32 s apart | input / estimate | KTRV: 56 kg, about 3 s, 2.4–4.5 tf each, flown at the middle; SoyCOM for the pairs | MS-10 102 km against 93 km | 2026-10-01 |
+| Angara-A5 | propellant and dry mass of the URM-1 strap-ons and core and of the URM-2 | derived | the working load, the load spent before liftoff and the reserves of the 2023 environmental impact statement's mass tables (F17) | 23.8 t on three stages to 200 km at 63.1° against the published 24.5 | 2026-12-24 |
+| Angara-A5 | the core to 30 % from T+44 to 51 s and back to 100 % from 5 to 11 s after the strap-ons part; the strap-ons and the core part 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | input | the plan of flight 2 (F17) | the three cut-offs within 1 % of the same plan's | 2026-12-25 |
+| Angara-A5 | the RD-191's final thrust stage: 38 % reached in 8 s, held 3 s, then cut off | input / estimate | the strap-ons of flight 1 (*Novosti Kosmonavtiki* 02/2015); the core's by analogy, from bench firings (F17) | — | 2026-12-25 |
+| Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | RussianSpaceWeb; GCAT's stage list (F17) | 5.1 t to the orbit published for 5.2 t (4.8 t with the tank kept; point mass) | 2026-12-25 |
+| Angara-A5 | pitch-over 3.5°, 7° in six-DOF, at 0.18 to 0.41 °/s by payload | set by hand | up to 2 750 kg the URM-2's drop zone in the 2023 environmental impact statement; above that the fastest turn on which none of 100 dispersed flights is lost (F17) | flight 1's heights within 6 % and speeds within 3 %; not independent of the choice: 5.1 t to the orbit published for 5.2 t (5.0 t in six-DOF) | 2026-12-25 |
 | Saturn V (AS-506) | S-IC tilt programme | input | FER Fig. 11-1 digitised (±0.5°); its frame turned to the local horizon with D5-15560-6's range angle (derived; the same table's flight-path angles are a check, a weak overlap: the angle is at most 1.7° by T+204 s) | OECO 65.8 km / 2,770 m/s against 66.1 / 2,764; SECO −0.9 s | 2026-10-01 |
 | Saturn V (AS-506) | F-1 flow 2,654.8 kg/s (6,886.2 / 7,914.6 kN) | derived | FER Table 5-2 over Table 2-2's engine-seconds, less the GOX kept (Table 20-9); Fig. 5-3 and Table 20-9's mainstage use (0.04 % apart) are checks | liftoff thrust 34.4 MN against 34.35 | 2026-10-01 |
 | Saturn V (AS-506) | S-IC load 2,102,829 kg, dry 164,995 kg | derived | FER Table 5-2, Table 20-9; the 27.9 t the model burns on the pad from its T−2.5 s start (measured: it moves if the fleet's start rule does) | liftoff 2,898.9 t against 2,899.0; the LOX out at T+161.40 s against 161.63 is by construction, not a result | 2026-10-01 |
@@ -1312,14 +1318,18 @@ MECO at T+174.0 s (six-DOF 174.2 s), max Q at T+51.3 s and fairing jettison at T
 
 | milestone | unit | published | point mass | six-DOF | tolerance |
 | --- | --- | ---: | ---: | ---: | ---: |
-| stage1Cutoff time | s | 206.0 | 201.9 (−2 %) | 202.0 (−2 %) | ±20.6 |
-| stage1Sep time | s | 209.0 | 202.9 (−3 %) | 203.0 (−3 %) | ±20.9 |
-| stage2Cutoff time | s | 323.0 | 330.6 (+2 %) | 330.8 (+2 %) | ±32.3 |
-| stage2Sep time | s | 326.0 | 331.6 (+2 %) | 331.8 (+2 %) | ±32.6 |
-| stage3Ign time | s | 328.0 | 332.6 (+1 %) | 332.8 (+1 %) | ±32.8 |
-| fairing time | s | 340.0 | 341.6 (+0 %) | 341.8 (+1 %) | ±34.0 |
-| stage3Cutoff time | s | 746.0 | 729.5 (−2 %) | 732.6 (−2 %) | ±74.6 |
-| brizSep time | s | 748.0 | 732.7 (−2 %) | 735.9 (−2 %) | ±74.8 |
+| stage1Cutoff time | s | 206.0 | 206.6 (0 %) | 206.6 (0 %) | ±20.6 |
+| stage1Sep time | s | 209.0 | 209.6 (0 %) | 209.6 (0 %) | ±20.9 |
+| stage2Cutoff time | s | 323.0 | 325.2 (+1 %) | 325.4 (+1 %) | ±32.3 |
+| stage2Sep time | s | 326.0 | 328.2 (+1 %) | 328.4 (+1 %) | ±32.6 |
+| stage3Ign time | s | 328.0 | 330.2 (+1 %) | 330.4 (+1 %) | ±32.8 |
+| fairing time | s | 340.0 | 342.2 (+1 %) | 342.4 (+1 %) | ±34.0 |
+| stage3Cutoff time | s | 746.0 | 747.0 (0 %) | 747.1 (0 %) | ±74.6 |
+| brizSep time | s | 748.0 | 749.0 (0 %) | 749.1 (0 %) | ±74.8 |
+
+Measured on 2026-12-25 with the published masses, engine programme and separations (F17). The programme and the delays between
+the events are taken from this same plan, so only the three cut-offs are a check: they say when the tanks run dry. On the masses
+alone the core had cut off at 310.6 s, and on the round figures before them at 330.6 / 330.8 s.
 
 The Proton-M and Angara-A5 fairing rows are measured with the jettison rule of F14, and Proton-M
 with its published stage propellant loads (F14). On the heating placard and the earlier loads the
@@ -1332,7 +1342,7 @@ rule and its six-DOF kick (F14).
 
 **What agrees.**
 
-- **Angara-A5:** every time is within 3 %, the fairing included since F14's rule.
+- **Angara-A5:** the three cut-offs are within 1 % of flight 2's plan. The other times follow from them by the plan's own delays (F17).
 - **Atlas V 551, Proton-M and H-IIA 202:** the staging times are within 7 % (Atlas V and Proton)
   and 3 % (H-IIA, as flown).
 - **PSLV-XL:** the second-stage separation agrees in time, altitude and inertial speed.
@@ -1431,9 +1441,9 @@ documents say instead:
   ILS describes Angara-A5's as "at the initial phase of Stage III operation", ten seconds after
   the core separated on the first flight (23 December 2014). Both now fly that rule,
   `fairing.sepAfterIgnition`: ten seconds after the Proton third stage lights, nine after the
-  URM-2 does (it lights a second after separation). The rule comes from the operator's guide and
+  URM-2 did (it lit a second after separation; since F17 it is flight 2's own 12 s after it lights). The rule comes from the operator's guide and
   from Angara's first flight; Telstar 14R and Angara flight 2 are the check. Proton comes off at
-  T+342.6 / 342.5 s against 347 s (−1 %), Angara at T+341.6 / 341.8 s against 340 s. The Proton
+  T+342.6 / 342.5 s against 347 s (−1 %), Angara at T+341.6 / 341.8 s against 340 s (T+342.2 / 342.4 s since F17, whose plan is that flight's). The Proton
   row is not fully independent of the guide's 348 s, since the model's third stage lights at
   332.6 s, near the flight's 327 s, but it is timed by the model's own staging.
 - *The early jettison had been hiding a Proton shortfall.* Carrying the 2 t fairing to T+339 s
@@ -1480,6 +1490,275 @@ cannot say whether the real stages burn longer or coast before separating.
 
 **F16. H-IIA's SRB-A separation comes at T+107 s against 124 s as flown (−14 %), and SECO at
 T+760 s against 916 s (−17 %).** MECO agrees within 2 %.
+
+**F17. Angara-A5's stages were 1.2 to 3.1 t too light at cut-off, and its URM-2 carried 1 t too much propellant.** The app
+flew round figures without a source. The environmental impact statement of a launch on Angara-A5 (2023, in Russian; its
+tables 1.1 to 1.7, [PDF pages 24 to 31](https://mirniy.ru/engine/download.php?id=15257)) prints the launcher's mass tables,
+and they close to the kilogram. Applied on 2026-12-24 at the owner's word:
+
+| each, kg | propellant before | now | of it, working + the rest that is burnt | left at cut-off before | now | of it, structure + the rest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| strap-on URM-1 (four) | 128 800 | 128 777 | 127 861.5 + 916 before liftoff | 9 000 | 11 184 | 9 800 + 1 383.5 |
+| core URM-1 | 128 800 | 128 564 | 127 455 + 1 109 before liftoff | 9 000 | 12 143 | 10 640 + 1 503 |
+| URM-2 | 35 800 | 34 819 | 33 707 + 1 112 beyond the guarantee reserve | 4 000 | 5 202 | 4 390 + 812 |
+
+"The rest" of what is left is the guarantee reserve, the residuals, the engine's fill and the gas in the tanks. A stage in this
+model burns from its ignition to its last usable kilogram, so what it spends before liftoff counts as propellant and what it
+cannot use counts as dry mass. The statement keeps the URM-2's 1 112 kg in its mass at cut-off, as a load beyond the guarantee
+reserve, and gives no reason. Counting it as propellant, to burn when a launch needs it, is this project's reading.
+
+The same tables give the RD-191 pair (196 and 212.6 tf, 310.7 and 337.4 s), the RD-0124A (30 tf, 359 s), and 5.2 t to a transfer
+orbit with a Briz-M (the app had 5.4 t).
+
+*The engines and separations.* On the masses alone the strap-ons parted 10 s before flight 1's and the core 19 s before it. The
+RD-191s were cut off at full thrust, the core went to 30 % and back in a step, and the stages parted a second after cut-off. All of
+that is published, and since 2026-12-25 it is flown (`StageSpec.finalThrust`, `throttleWithBoostersRamp`, `throttleUpAfterBoosters`):
+
+| from liftoff | published | where |
+| --- | --- | --- |
+| core from 100 to 30 % | T+44 to 51 s | the plan of flight 2; *Novosti Kosmonavtiki* 02/2015 has T+47 s on flight 1 |
+| strap-ons down to 38 % in 8 s, held 3 s, cut off | T+200 to 211 s on flight 1 | *Novosti Kosmonavtiki* 02/2015 |
+| strap-ons part 3 s after cut-off; core back to 100 % | T+209 s; T+214 to 220 s | the plan of flight 2 |
+| core parts 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | T+326, 328 and 340 s | the plan of flight 2 |
+
+The core is given the strap-ons' final thrust stage: it is the same module, but only its bench firings are published with one
+(in a thesis on this engine's control, Moscow Aviation Institute, 2015), and without it the core cuts off 4 s earlier. The times are inputs now, so what is left to
+compare is when the tanks run dry: T+206.6 s for the strap-ons, 325.2 s for the core and 747.0 s for the URM-2, where the plan
+of flight 2 has 206, 323 and 746.
+
+The closed loop has to know it too. Its plan of the burn ahead ([PHYSICS.md](PHYSICS.md) §5.1) first took the core as back at full thrust the moment the
+strap-ons ran dry, and the Briz-M's tank as kept: until T+210 s it had the core dry at T+310 s, and it put the Briz-M 390 m/s short with 2.6 t on top.
+The plan, and the one PEG and IGM fly, now count the programme, the final thrust stage and the tank, and have the core dry within a second of when it is, from
+the first time they are asked. The climb is a little steeper for it: with one turn for every payload flight 1's core cut-off was 6 % too high where it had been 3 %, 0.2 t more reached each of the
+app's three orbits and 0.1 t less the high transfer orbit below. It was not taken back for that: a flight checks the model here, it does not choose it.
+
+*The pitch-over, from the drop zones.* The statement's table 1.8 draws the area each spent stage falls in: 870 and 2 318 km from the
+pad and, by the centre it gives, 8 257 km; 120, 160 and 400 km long. A stage may fall end-on or tumbling, and both were flown, with the vehicle on the statement's own
+launch (180.9 × 196.9 km at 63.4°, the 1 112 kg left in the URM-2, and the 24.0 t head of its table 1.2, which is 1 830 kg of payload on the app's Briz-M). Distance past the zone's centre along its length, km:
+
+| turn | strap-ons, ±60 | core, ±80 | URM-2, ±200 |
+| --- | ---: | ---: | ---: |
+| 0.30 °/s | +49 to +83 | +13 to +67 | −321 to −227 |
+| 0.32 °/s | +52 to +86 | +27 to +82 | −121 to −20 |
+| **0.33 °/s, flown** | +53 to +88 | +34 to +89 | −9 to +97 |
+| 0.34 °/s | +55 to +90 | +41 to +96 | +114 to +224 |
+| 0.45 °/s, as it was | +54 to +95 | +110 to +170 | +2 109 to +2 292 |
+| 0.33 °/s in six-DOF, kick of 7° | +53 to +88 | +34 to +89 | −24 to +81 |
+
+The shorter distance of each pair is the tumbling stage's. 0.33 °/s is the fastest turn that puts the URM-2 inside its zone both ways; slower turns
+leave less propellant. The core and the strap-ons are inside theirs tumbling; end-on they come down 9 and 28 km past the edge. The strap-ons
+hardly tell the turns apart: no kick from 2.5 to 5° at 0.30 to 0.36 °/s brings them in end-on. Across the track the strap-ons and the URM-2 are inside,
+and the core is 3 to 7 km outside (28 to 32 km from the axis, where the zone is 50 km wide).
+
+*The turn goes by the payload.* The first version of this change flew that one rate with every payload, and the model then took 4.7 t to the orbit for which 5.2 t is published (below).
+Looking for the rest led here; how much each rate takes is given with it, so that it shows what was chosen and why. The zones do not change with the payload: the statement sends
+launches to geostationary orbit down the same route into the same zones (PDF p. 31), and the launch to a transfer orbit that it describes too (p. 67). Every 100 kg
+more on top brings the URM-2 down about 100 km shorter, so a heavier payload may turn faster and a lighter one has to turn slower. It also means that the second decimal of a rate is
+only as good as the head mass. The same launch was flown with other payloads, in steps of 0.01 °/s (`VehicleSpec.turnRateByPayload`; URM-2 along its zone, ±200 km):
+
+| payload | fastest turn that keeps the URM-2 inside both ways | flown | URM-2 on the turn flown |
+| ---: | ---: | ---: | ---: |
+| 10 kg | 0.19 °/s | 0.18 °/s | −117 to −8 |
+| 100 kg | 0.19 °/s | 0.19 °/s | −52 to +58 |
+| 300 kg | 0.21 °/s | 0.21 °/s | +14 to +127 |
+| 500 kg | 0.23 °/s | 0.22 °/s | −65 to +44 |
+| 1 000 kg | 0.27 °/s | 0.26 °/s | −54 to +53 |
+| 1 500 kg | 0.31 °/s | 0.31 °/s | +78 to +187 |
+| 1 830 kg | 0.33 °/s | 0.33 °/s | −9 to +97 |
+| 2 000 kg | 0.35 °/s | 0.35 °/s | +63 to +170 |
+| 2 500 kg | 0.39 °/s | 0.39 °/s | +47 to +152 |
+| 2 750 kg | 0.41 °/s | 0.41 °/s | +17 to +120 |
+| 3 000 kg | 0.44 °/s | 0.41 °/s | −207 to −113 |
+| 5 200 kg, to the high transfer orbit below, the URM-2 burnt dry | 0.51 °/s (0.52 drops it 1 100 km short, 0.53 loses the vehicle) | 0.41 °/s | −107 to −47 |
+
+All rows but the last keep the statement's 1 112 kg in the URM-2, as the launch behind the zones does. The app burns them, and with 0.3 to 3 t on top the stage then flies on to 1 250 to 3 700 km past the
+centre: the zones say how fast the launcher turns, not where the app's own URM-2 falls.
+
+The app flies a straight line that is at most 0.01 °/s under the fastest turn: 0.18 °/s with nothing on top, 0.41 °/s from 2 750 kg. It stops there because of dispersed flights, not the
+zone. A stack that turns fast is nearly level while it still has the strap-ons on, and one a little short of thrust then falls back into the air. 5.2 t
+was flown to the high transfer orbit as a point mass, with the engines, the masses and the air density of a Monte Carlo run ([PHYSICS.md](PHYSICS.md) §2l; a point mass has no wind), one set of 100 flights at each rate to T+3 000 s (the two late ones at 0.41 °/s on to 9 000):
+
+| turn | the dispersed flights with 5.2 t | the most that reaches the high transfer orbit undispersed, in steps of 0.1 t |
+| ---: | --- | ---: |
+| 0.33 °/s | one sinks slowly and gives its insertion up at T+1 738 s; 23 more have no parking orbit by T+3 000 s | 4.8 t |
+| 0.40 °/s | none lost; one takes over 3 000 s | 5.1 t |
+| **0.41 °/s, flown** | none lost; two take over 3 000 s, and one of them is still on its way after 9 000 s | 5.1 t |
+| 0.42 °/s | none breaks up; one falls back to 75 km and gives its insertion up at T+922 s; two take over 3 000 s | 5.1 t |
+| 0.43 °/s | two break up | 5.2 t |
+| 0.45 °/s | of 48, two break up and one gives up | 5.3 t |
+
+At 0.48 °/s seven of 48 are lost. A hundred flights do not settle the last hundredth: with two more sets, flown by the review, none of 300 is lost at 0.40 °/s, one at 0.41 and three at 0.42. So the rate flown is
+one on which about one flight in 300 is lost, on the edge of where more are. That margin is this project's, not a limit of the vehicle that anyone has published; it was not taken for the payload, which would
+have asked for 0.43 °/s. The strap-ons and the core fall as they do in the first table, end-on up to
+31 and 42 km past the edges of their zones with 2 to 3 t. The six-DOF flies the same rates with its kick of 7°: its URM-2 falls 120 to 20 km short of the centre
+with 2.5 t. From 3 t on the stage falls short of its zone at the rate flown, and from about 4 t at any rate; nothing is published for such a launch.
+
+*The Briz-M's tank.* The Briz-M carries 14.6 of its 19.8 t of propellant in a ring tank that it drops when it is empty
+([RussianSpaceWeb](http://www.russianspaceweb.com/briz.html); the statement names the tank too), 1 000 kg
+(GCAT's stage list, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5; Proton-M's Briz-M has the same tank
+and is left as it was, for a change of its own.
+
+*What it was checked with.* No figure was chosen to meet these; the drop zones above were not used again. The 5.2 t are no independent check all the same: missing them is what led to the turn by payload, and the dispersed flights
+carry that payload to that orbit. "Masses only" is the same vehicle before the programme, the pitch-over and the tank. The payloads are the point mass's, in steps of 0.1 t, and in all three columns with F18 mended, a fault of the
+app's transfer burns that came up here (with the fault, "masses only" took 4.7 t to the high transfer orbit, and nothing reached the geostationary one).
+
+| check | published | before F17 | masses only | now |
+| --- | ---: | ---: | ---: | ---: |
+| flight 1 at T+211.3 s, its strap-ons' cut-off: height and speed | 90.4 km, 3 049 m/s | −16 %, +4 % | −10 %, +7 % | +1 %, +1 % |
+| the same at T+327.9 s, its core's cut-off | 161.7 km, 4 807 m/s | −7 %, +8 % | −1 %, +5 % | +5 %, +1 % |
+| the same at T+738.4 s, its URM-2's separation | 215.9 km, 7 144 m/s | −1 %, +6 % | −1 %, +6 % | 0 %, +3 % |
+| Briz-M to 5 500 × 35 786 km at 25°, payload | 5.2 t | 6.2 t | 5.1 t | 5.1 t (4.8 t with the tank kept); 5.0 t in six-DOF |
+| Briz-M to geostationary orbit, payload | 2.8 t | 2.3 t | 2.2 t | 2.7 t; 2.6 t in six-DOF |
+| the three stages alone to 200 km at 63.1° from Plesetsk, payload | 24.5 t | 27.5 t | 24.4 t | 23.8 t |
+| table 1.2's head of 24.0 t, flown to page 67's parking orbit (180.9 × 196.9 km at 63.4°; that the two belong to one launch is our reading): left in the URM-2 beyond its reserves | 1 112 kg | 3 750 kg | 516 kg | 21 kg |
+
+The heights and speeds of flight 1 (six-DOF, read at the flight's own clock times) are
+[RussianSpaceWeb's](http://www.russianspaceweb.com/angara5_flight1.html), taken from the broadcast's animation, not telemetry.
+Its list has two more heights, at T+332.9 s (164.8 km) and as the fairing goes at T+345.1 s (170.7 km): the model is 5 and 6 % above them, its widest miss.
+The last speed is the flight's own: its URM-2 burnt 400.5 s where the plan of flight 2 has 418 and the model 417, and stopped short of an orbit
+with propellant aboard. How much is not published, so it is not flown.
+
+The orbit behind the 5.2 t (perigee 5 500 km, 25°, 1 499 m/s from the geostationary orbit) is
+[RussianSpaceWeb's](http://www.russianspaceweb.com/angara5.html); the app's own transfer orbit, 250 km up and at the launch's plane, takes
+much less, and 6.4 t reach it. The point mass puts 5.1 t on it with 82 kg of propellant left, and 5.15 t with 7 kg; 5.2 t end 210 km below the perigee as the Briz-M runs dry. In six-DOF 5.0 t arrive with 42 m/s left; 5.1 t end 160 km below the perigee and 0.4° off the plane.
+With 0.33 °/s for every payload it takes 4.8 t (4.7 before F18): the climb is too steep for so heavy a payload, and the weak Briz-M has to make that good. The 2.8 t is table 1.1's, and flight 2 carried 2.4 t there. The two three-stage rows fly an ascent the app searches for them ([PHYSICS.md](PHYSICS.md) §5.3), so the pitch-over does not
+touch them; throttling down before the cut-off and the later separations cost them 0.6 t.
+
+*Where the rest of the payload is.* The same vehicle was flown on the best ascent that an optimiser found (written for this, outside the
+app, on the app's air, drag and thrust; it repeats the app's flights within 1.3 m/s and 0.41 km at the URM-2's cut-off). No figure of the vehicle was moved:
+
+| | published | the app | the best ascent within the app's load limit (q·α of 2 100 Pa·rad) |
+| --- | ---: | ---: | ---: |
+| three stages to 200 km at 63.1°, the orbit the app's flight ends on (177 × 200 km) | 24.5 t | 23.8 t | 24.45 t |
+| the same, to a circle of 200 km | 24.5 t | 23.7 t (reckoned) | 24.3 t |
+| Briz-M to 5 500 × 35 786 km at 25° | 5.2 t | 5.1 t (point mass) | 5.5 t (reckoned) |
+
+So the figures of F17 carry the 5.2 t with room and fall 0.05 to 0.2 t short of the 24.5 t; the rest is the app's steering. How much of it a real vehicle takes is
+open: that ascent sits on the load limit for 100 s, with nothing left for wind or a weak engine, and with the angle of attack held to 3° above 1 kPa three stages take 23.7 t. Nor is there one published figure:
+the statement has 24.5 t to 200 km at 63° (table 1.1); the maker's page in 2017 gave 24 t from Plesetsk and 24.5 from Vostochny; and the head of the maker, Khrunichev, gave the
+rocket as it is 22.3 t the same year, without the orbit or the site ([kosmolenta.com, 25 August 2017](https://kosmolenta.com/index.php/1097-2017-08-25-angara-payload-revealed), which quotes both).
+The model's 23.8 t lies between them. From Vostochny, at 51.7°, it takes the 24.5 t.
+
+*What does not close, or was not taken.*
+
+- The RD-191's "main mode" of 185 and 201.6 tf in the same tables, 5 % under its rating: when it is used is not published, so
+  the model keeps the rating.
+- The 1 112 kg themselves: on the statement's launch the model has 21 kg left where the statement has 1 112 (last row above), and the best ascent the optimiser found leaves about 370. The
+  same page has the third stage fall in its usual zone and, a sentence on, leave the orbit and burn up; its table 1.8 has the zone 8 257 km out, and that is what was used.
+- The model burns 6.3 t before liftoff where the statement has 4.8, and does not carry the 0.6 t that is vented in flight or run
+  through the URM-2 before it lights: it leaves the pad 2.2 t lighter (760.3 t for 762.4). On three stages the 1.5 t burnt too early costs about
+  0.03 t of payload and the 0.6 t not carried gains about 0.09.
+- The URM-2's published 421 s of burn does not follow from its load at 30 tf and 359 s: that is 403 s for the working load and
+  417 s for what the model burns.
+- Table 1.1 prints 212.6 tf as the RD-191's thrust on the ground; table 1.6 has it in vacuum, with 196 on the ground, and that
+  pair closes by mass flow, so it is the one flown. The text's launch mass, 773 t (p. 22), is not the tables' either: 762.4 t at
+  liftoff, 767.2 t filled.
+- The fairing is 2 000 kg in the mass table and 2 280 kg, 17.7 m long, in the statement's section 1.2.3 (the 14S746). The app
+  keeps 2 000 kg and 15 m, shared with Proton-M; the 280 kg are worth about 0.1 t of payload to 200 km.
+- The Briz-M keeps the app's 19 800 kg of propellant, the figure of ILS's Proton guide too. The statement has the same mass
+  filled (22.16 t) but at most 18.8 t in the tanks, and the burns published for flights 1 and 2 add up to about 18.8 and 18.5 t. It moves little: with 18.8 t in the
+  app's Briz-M the model takes 5.3 t to the high transfer orbit, being lighter under the URM-2, and 2.6 t to geostationary orbit. Both figures of the statement together would make the stage a ton heavier empty, and then
+  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage, so it is left for a change of its own.
+- The final thrust stage: *Novosti Kosmonavtiki* 02/2015 names none for flight 1's core, and gives the URM-2 one of 2.5 s at T+730.9 s without its level. The core
+  keeps the strap-ons', which costs 65 kg on three stages; the URM-2 has none.
+- The app launches to the lowest plane the pad gives (62.98° for a transfer orbit), 0.2 to 0.4° under the statement's, so there its stages
+  fall beside the published zones, not in them.
+- The statement's mixture ratios (2.75 for the RD-191; 2.50 by the URM-2's tanks) and the RD-0124A's ±4.5° stay at the six-DOF
+  model's estimates, 2.6 and 4°; so do the drawn lengths (the statement has 28.2 m along the strap-ons and 8.1 m for the URM-2).
+
+*What it moves.* A Briz-M sits on the three stages in every flight of the app, and they carry less under it: at most 6.4 t to
+the 500 km preset (10.0 t before F17, on the same ascent plan with the pitch-over it had then) and 3.5 t to the sun-synchronous one
+(7.0 t), by the fleet's own rule of a first orbit by T+1 900 s.
+Six-DOF takes 6.2 t to 500 km and loses 6.3; to the other it takes 3.4 t and loses 3.5. Nothing is published for either orbit, so these are the model's alone. The fleet's row of 6.1 t
+to the sun-synchronous orbit is lost in both flight models (`angaraa5/sso/25`, tests/fleet-harness.ts); the one to 500 km is delivered as before. The transfer orbit flies as before to 90 % of its
+rating, and to 6.4 t (§10 has every row, before and after). The six-DOF keeps a kick of its own ([PHYSICS.md](PHYSICS.md) §5.2).
+
+**F18. Burns that turn the plane were not flown at the node.** The burn at the apoapsis turns the plane only where the apoapsis lies on the equator, so a transfer that needs it has
+to start at a node. The planner asks for that, [PHYSICS.md](PHYSICS.md) §6 says so, and since the ascent plan a slightly elliptic parking orbit is flown so
+([S20-LV](development/plan/S20-LV.md) §15). On a round one, below an eccentricity of 0.001, the wait was dropped along with the apsides, which are the part that is not defined there: the burn was lit at once. A review of F17 found it on
+2026-12-25. Four things are changed in `src/physics/sim/burns.ts`:
+
+1. A transfer from a round orbit waits for the node too (`scheduleNextBurn`). A trim that leaves the orbit round, to an eccentricity of 0.001, does not: its plane change goes to a node whatever it does. Made to wait as well,
+   Soyuz-2.1b with 2 450 kg from Plesetsk to the 550 km shell at 53° left a round 541 km and came to the node with an osculating apoapsis of 566 km. Its trim cut off at once, and the mission ended 10° off the plane.
+2. When the node ahead is too near to centre the burn on it, the burn goes to the other one, half a revolution on. Within a minute of a node it used to be lit at once, and further out it waited a whole revolution.
+3. The change of the plane itself goes to the node beside the apoapsis when the orbit is nearly round: an eccentricity up to 0.02, the apoapsis within 30° of the node, and more of the plane to turn than of the
+   orbit to round. A trim of 3 or 4 m/s at 35 700 km leaves the apoapsis 2 to 15° from the node. With the first change alone the plane was then turned there: Long March 3B/E kept 5.3 of its 23° in six-DOF, and a third
+   burn six hours later ran dry on them. The review of the first change found that.
+4. A burn that cuts off at once no longer ends a mission whose plane is still to be turned (`replanRemainingBurns`). The rule is there for a trim that is planned again and again and moves nothing; the plane change after it
+   was dropped with it. Angara-A5 with 5.1 t to the orbit of the ISS stopped 1° off its plane by it, with 2 280 m/s left.
+
+It bears on three kinds of flight:
+
+- Angara-A5 and Proton-M park at 200 km, on a round orbit, and left it wherever the ascent had ended, Angara-A5 at 45 to 47° north.
+- Atlas V, Vulcan, Long March 3B/E and 5, H3 and H-IIA have propellant to spare and park at 200 or 250 × 2 000 km. They leave at the perigee, as planned, 19 to 26° north, and their burn at the apoapsis
+  turns the plane by 1.5 to 8° only; the rest is left to a second change at 35 700 km. The trim of 3 or 4 m/s before that one was lit at once, cut off at once, and ended the point-mass flight there with 1 600 to 3 400 m/s
+  left. The trim is now flown at the node, and the second change at the next one. The detour itself is as it was: Atlas V spends 1 585 and then about 1 300 m/s where one burn takes 1 833
+  from an apoapsis over the equator (§5). It is the planner's choice for every vehicle that parks so high and is left open here.
+- Flights to a low orbit whose plane is not the launch's, from Plesetsk, Vostochny and Vandenberg to the ISS and to the 53° shell: the plane is turned at the node beside the apoapsis.
+
+Point mass, from each vehicle's first site to geostationary orbit, with an inert payload:
+
+| vehicle, payload | before | now |
+| --- | --- | --- |
+| Angara-A5, 2 042 kg (flight 1, in Watch) | 35 602 × 35 715 km at 30.9° | 35 695 × 35 697 km at 0.0° |
+| Angara-A5, 2 600 kg | 32 780 × 35 660 km at 25.5° | 35 715 × 35 716 km at 0.0° |
+| Proton-M, 1 730 kg | 23 598 × 35 813 km at 20.3° | 35 714 × 35 715 km at 0.0° |
+| Atlas V 551, 2 230 kg | 35 603 × 35 719 km at 24.7° | 35 716 × 35 724 km at 0.0° |
+| Vulcan, 2 900 kg | 35 584 × 35 719 km at 21.0° | 35 715 × 35 724 km at 0.0° |
+| Long March 3B/E, 1 380 kg | 35 597 × 35 718 km at 22.8° | 35 717 × 35 733 km at 0.0° |
+| Long March 5, 3 500 kg | 35 578 × 35 716 km at 18.2° | 35 712 × 35 718 km at 0.0° |
+| H3, 1 000 and 2 000 kg | 24.1 and 23.7° off the plane | 0.0° |
+
+With half of their transfer-orbit rating Proton-M, Atlas V and Long March 3B/E and 5 still miss: they run dry on the way now, the last three on that detour, where those three used to stop 18 to 24° off the plane with
+propellant left. Vulcan arrives with half of its rating and 23 m/s left. H-IIA 202 does not arrive with 1 230 kg either: it runs dry at 13.6°, and used to stop at 24.2° with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes.
+Angara-A5 to the orbit of GPS arrives as before, with 2.6 t an hour sooner and with 150 m/s more left, with 5.2 t 48 minutes later.
+
+Flown from every pad of every vehicle but Starship to ten orbits with six payloads each (1 980 flights, point mass), 77 flights move: to geostationary orbit those of the vehicles above, from Vostochny and Vandenberg too;
+Angara-A5's to the orbit of GPS, to the ISS and to the 53° shell; Soyuz-2.1b's heaviest from Plesetsk to these two; and those of Atlas V and Vulcan, and Falcon 9's heaviest, from Vandenberg to the ISS,
+whose plane is 1.4° below the lowest one flown from there. 23 of them reach an orbit now that they missed, and none misses one that it reached. Soyuz-2.1b with 2 168 kg from Plesetsk to the 53° shell gets there 2.4 hours sooner. All 222 rows of the fleet matrix and every
+other flight in Watch fly the same as a point mass; in six-DOF only the flights named below were flown.
+
+Of the lessons' flights one moves, 13.1 (Proton-M with 1 t to geostationary orbit): it arrived before too, with propellant to spare, at 35 693 × 35 696 km after 22 h, and arrives now at 35 677 × 35 679 km after 16. Its period is 1 430.65 min, so the lesson takes an
+answer within 7 min instead of 5, which is what keeps the sidereal day (1 436.07) right and the solar day (1 440) wrong.
+
+A Monte Carlo run, always six-DOF, was given up as lost after 30 h, where Proton-M needs 37 h to geostationary orbit with 2 t and 76 h with the catalogue's communications satellite, which finishes on its own engine. It is followed
+for 96 h now, and so is the mission in the check behind "the rocket's standard ascent misses this orbit", which stopped after 6 h.
+
+In six-DOF, which is what the app opens on, it cost Angara-A5 and Proton-M their orbit. The other five trimmed at once there too, but their flights went on to the second change and arrived, and they arrive as before:
+
+| vehicle, payload, six-DOF | before | now |
+| --- | --- | --- |
+| Angara-A5, 2 042 kg (flight 1) | 31 264 × 35 712 km at 15.9°, the Briz-M dry | 35 681 × 35 681 km at 0.0°, 484 m/s left |
+| Proton-M, 2 000 kg | 23 386 × 35 841 km at 23.7°, the Briz-M dry | 35 709 × 35 712 km at 0.0°, 490 m/s left |
+| Atlas V 551, 3 000 kg | 35 714 × 35 717 km at 0.0°, 378 m/s left | 35 715 × 35 719 km at 0.0°, 385 m/s left |
+| Vulcan, 2 900 kg | 35 715 × 35 718 km at 0.0°, 1 340 m/s left | 35 712 × 35 715 km at 0.0°, 1 346 m/s left |
+| Long March 3B/E, 1 380 kg | 35 716 × 35 724 km at 0.0°, 406 m/s left | 35 716 × 35 724 km at 0.0°, 411 m/s left |
+| Long March 3B/E, 1 700 kg | 35 718 × 35 724 km at 0.0°, 122 m/s left | 35 717 × 35 724 km at 0.0°, 126 m/s left |
+| Long March 5, 3 000 kg | 35 716 × 35 718 km at 0.0°, 1 130 m/s left | 35 715 × 35 717 km at 0.0°, 1 133 m/s left |
+| H3, 2 000 kg | 35 717 × 35 719 km at 0.0°, 1 348 m/s left | 35 712 × 35 715 km at 0.0°, 1 350 m/s left |
+
+The heaviest that Angara-A5 takes there in six-DOF is 2.6 t, with 63 m/s left; 2.7 t run dry 0.2° off the plane.
+
+*Left open.* A transfer that has no plane to turn and an argument of the perigee to meet has the same fault, and keeps it: from a round orbit it is lit at once. Angara-A5 with 1 t and Proton-M with 1.5 t reach the Molniya
+preset with their perigee at 140 and 91° where it asks for 270. The app does not judge the argument and says that the orbit is reached. Waiting for it would move every flight of these two to a transfer orbit.
+
+Two more kinds of flight still end off their plane with propellant left, as they did before, because the burn that turns it is not flown at a node. Soyuz-2.1b from Plesetsk ends 7 to 11° off the plane of the 53° shell with 1.5 to 1.8 t
+and from 3.55 t up, and off the plane of the ISS with 2.1 to 2.15 t and from 2.7 t up, with as much as 3.5 km/s left; in six-DOF with 2.17 and 3.6 t to the shell and 3 t to the ISS. Either the apoapsis of its nearly round orbit lies
+80 to 90° from the node, beyond the 30° of the third change, or the trim of the apex ahead of the plane change finds no solution and the mission ends there. And a launcher that parks at 200 × 2 000 km and goes on to an
+elliptic orbit has its apoapsis away from the equator, and turns its plane there by a few tenths of a degree at a time: Falcon Heavy from the Cape with 6.3 t to 318 × 26 932 km at 15.7° ends at 27.8° with 3.2 km/s left. The review of this change found both.
+
+**F19. The setup panel called payloads that fly beyond the rocket.** Before a launch the panel flies a mission that looks marginal as far as its first orbit, as a point mass in either flight model
+because a rigid flight takes the page many seconds. With a mission set to six-DOF it flew the point mass on the rigid body's guidance: a body swings into its kick and has a wider one, 7° against
+3.5° for Angara-A5, and a point mass on 7° breaks up. So the panel, which opens on six-DOF for this vehicle, refused every payload above 1.3 t to a transfer orbit and offered to lighten it, where the
+rocket delivers 5 t and more. The review of F17 found it; the release before this change refused every payload. The builder's review and the satellite designer's list of rockets asked the same way. The probe now
+flies the point mass's own guidance (`probeForVerdict`, `src/physics/autotune.ts`). An operator's kick keeps its share of the vehicle's, and takes the time that a kick of that size takes: with 2.6 t the six-DOF flight at kicks of 3.5, 4.5, 5.5 and 6.5° makes its
+first orbit at T+1 029, 1 008, 989 and 969 s, and the probe at T+1 017, 997, 974 and 948 s. No flight changes, only what the panel says of it. Of the vehicles in the fleet's matrix the only other one with a kick
+of its own for six-DOF is Soyuz-2.1a, whose probe now follows its stored pitch programme. Its verdicts are the same; of the probe's answers one differs, 6 687 kg to a sun-synchronous orbit,
+short of an orbit now in either model, where the six-DOF flight closes at 140 × 200 km.
+
+What the probe cannot see is a body that its own kick breaks up. On Angara-A5 it happens to agree: with 2.6 t kicks of 14, 16 and 20° break up in either model, and 12 and 13° are refused though the six-DOF flight survives them.
+On Soyuz-2.1a it does not: a kick of 8° or more with 3.5 t, 7° with 6.9 t, against its own 6°, loses the six-DOF flight, and the panel calls it flyable, as it did before. An operator's value that puts Soyuz's stored programme
+aside puts it aside in the probe as well, also where it is the point mass's own (0.3 °/s with a crew of 7 150 kg: both run dry). A launch whose crew escapes on the way up counts as in no orbit; it counted as in one.
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -3529,8 +3808,8 @@ state `[t, r, v]` once a second from T−10 s, the recorded telemetry and the ev
 - every vehicle's `leo` row at 50 % (21);
 - five kick-stage and restart rows: `protonm/gto/50`, `soyuz21b/gto/50`, `ariane64/gto/50`,
   `vegac/sso/50`, `pslvxl/sso/50`;
-- `angaraa5/leo/25`, because `angaraa5/leo/50` is a known break-up at T+179 s, before its upper
-  stages light.
+- `angaraa5/leo/25`, because `angaraa5/leo/50` was a break-up at T+179 s when they were
+  recorded, before its upper stages lit.
 
 All 27 match the hashes recorded at eedd035 (Falcon Heavy's, since F11, main's). **Met.** The
 fleet matrix (`tests/fleet-defaults.test.ts`) passes. The test notices small changes: 1 g added to
@@ -5026,6 +5305,33 @@ on a phone, cut menus in the writer, and wording the reviewers read in Russian a
 speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
+
+### Angara-A5 on its published figures (2026-12-25)
+
+The masses, propellant, engine programme, separations, drop tank, pitch-over and turn by payload of F17 (§4) move every flight of Angara-A5, and no other
+vehicle's: the plan of the burn ahead, which learned the programme with it, is the same to the last bit for the other twenty. (F18, which came with it, moves flights that turn
+the plane of their orbit; no row below and no recorded value of another vehicle, and one lesson's tolerance follows it.) "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
+
+| target, share of the rating | payload | point mass before | point mass now | six-DOF before | six-DOF now |
+| --- | --- | --- | --- | --- | --- |
+| 500 km, 25 % | 6,125 kg | 496 × 504 km, 3,632 m/s left | 497 × 503 km, 2,988 m/s left | 496 × 504 km, 3,659 m/s left | 498 × 502 km, 2,908 m/s left |
+| 500 km, 50 % | 12,250 kg | lost at T+697 s | lost at T+589 s | lost at T+828 s | lost at T+593 s |
+| 500 km, 90 % | 22,050 kg | lost at T+165 s | lost at T+328 s | lost at T+165 s | lost at T+393 s |
+| sun-synchronous, 600 km, 25 % | 6,125 kg | 595 × 604 km, 3,033 m/s left | lost at T+956 s | 596 × 603 km, 3,094 m/s left | lost at T+909 s |
+| sun-synchronous, 600 km, 50 % | 12,250 kg | lost at T+295 s | lost at T+505 s | lost at T+348 s | lost at T+639 s |
+| sun-synchronous, 600 km, 90 % | 22,050 kg | lost at T+156 s | lost at T+328 s | lost at T+158 s | lost at T+359 s |
+| transfer orbit, 25 % | 1,350 → 1,300 kg | 251 × 35,715 km, 3,413 m/s left | 251 × 35,715 km, 3,944 m/s left | 245 × 35,716 km, 3,411 m/s left | 245 × 35,715 km, 3,945 m/s left |
+| transfer orbit, 50 % | 2,700 → 2,600 kg | 251 × 35,719 km, 2,602 m/s left | 251 × 35,728 km, 2,859 m/s left | 246 × 35,715 km, 2,605 m/s left | 246 × 35,715 km, 2,842 m/s left |
+| transfer orbit, 90 % | 4,860 → 4,680 kg | 251 × 35,719 km, 1,741 m/s left | 264 × 35,738 km, 1,572 m/s left | 246 × 35,714 km, 1,744 m/s left | 252 × 35,715 km, 1,529 m/s left |
+
+What is left counts the ring tank's drop where it is still aboard. The heaviest payloads that the fleet's acceptance rules pass are 6.4 t at 500 km,
+3.5 t at the sun-synchronous orbit and 6.4 t at the transfer orbit (point mass; F17 has the six-DOF's). On one turn of 0.33 °/s for every payload they were
+5.8, 2.9 and 5.9 t.
+
+The recorded values that hold those flights were taken again: Angara-A5's rows of `tests/d01-fleet-fingerprint.test.ts` (with
+`gto/50` as a new one), the fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`, its two hashes in
+`tests/flex-golden-harness.ts`, its row of `tests/heavy/sixdof-fingerprint.test.ts`, and the RD-191's rows of
+`tests/fixtures/astro/wl/`. `angaraa5/sso/25` joined the flights beyond the vehicle in `tests/fleet-harness.ts`. Each has its reason beside it.
 
 ### The ascent planned on the whole burn (2026-12-24)
 

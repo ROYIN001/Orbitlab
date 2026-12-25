@@ -36,7 +36,7 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
   const cfg: MissionConfig = {
     vehicleId, satelliteId, siteId, orbit,
     launchTime: orbit.raanMode === 'free' ? LAUNCH_TIME : (launchWindows(orbit, site, LAUNCH_TIME, 1)[0]?.time ?? LAUNCH_TIME),
-    guidance: guidanceForVehicle(spec), guidanceResolved: true,
+    guidance: guidanceForVehicle(spec, undefined, undefined, payloadMass), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: payloadMass,
   };
   const plan = planMission(cfg, site, spec);
@@ -61,7 +61,7 @@ function missionFor(spec: VehicleSpec, siteId: string, orbitId: string, satellit
   return {
     satelliteId, siteId, orbit,
     launchTime: orbit.raanMode === 'free' ? LAUNCH_TIME : (launchWindows(orbit, site, LAUNCH_TIME, 1)[0]?.time ?? LAUNCH_TIME),
-    guidance: guidanceForVehicle(spec), guidanceResolved: true,
+    guidance: guidanceForVehicle(spec, undefined, undefined, mass ?? satellite.mass), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: mass ?? satellite.mass,
   };
 }

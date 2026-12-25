@@ -6,11 +6,13 @@
  */
 import type { GuidanceParams, MissionConfig } from '../types';
 import { Simulation } from './simulation';
-import { orbitResiduals, ORBIT_INSERTION_FLOOR } from './mission';
+import { orbitResiduals, LONGEST_MISSION, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
 import { wrapPi } from './orbital';
 import { DEG } from './constants';
-import { kickDurationFor } from './defaults';
+import { kickDurationFor, pointMassGuidance } from './defaults';
+import { missionVehicle, payloadVehicle } from '../data/vehicles';
+import { missionSatellite } from '../data/satellites';
 
 export interface TuneResult {
   /**
@@ -255,7 +257,7 @@ export const INSERTION_PROBE_HORIZON = 2400;
 export interface InsertionProbe {
   /**
    * The flight was still flying at the horizon: not destroyed, not suborbital,
-   * not out of propellant short of an orbit.
+   * not out of propellant short of an orbit, not left by its crew.
    *
    * This — rather than a threshold on the perigee — is what the probe answers,
    * and the difference is deliberate. A perigee threshold asks a question with
@@ -303,9 +305,9 @@ export interface InsertionProbe {
  * (`kickStageSink`), and for a stack that carries a kick stage those two
  * numbers decide the mission — but the first is built on a fleet-wide loss
  * allowance with a ±500 m/s spread and the second is CUBIC in it. Measured
- * across the fleet, that arithmetic calls Angara-A5/Briz-M to a 600 km
- * sun-synchronous orbit beyond capability, and it inserts at 200 km and delivers
- * 598 × 598 km, because its losses run well below the allowance. A verdict cannot
+ * across the fleet, that arithmetic calls Angara-A5/Briz-M with 4.7 t to a
+ * transfer orbit beyond capability (a sink of 293 km from a 250 km insertion
+ * height), and it reaches a parking orbit and delivers 264 × 35 738 km, because its losses run well below the allowance. A verdict cannot
  * ship a rule that is wrong about a mission the project's own acceptance suite flies.
  *
  * So the probe flies it. The flight is headless, deterministic, capped at
@@ -321,7 +323,7 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
   let best = -Infinity;
   let apoapsis = 0;
   let tInsertion = -1;
-  let guard = 0;
+  let guard = 0, seen = 0, aborted = false;
   const stepBudget = cfg.dynamics?.model === 'sixDof' ? Math.ceil((horizon + 10) / 0.01) + 1000 : 200000;
   while (!sim.done && sim.state.t < horizon && guard++ < stepBudget) {
     sim.step(sim.suggestedDt());
@@ -340,14 +342,50 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
       tInsertion = sim.state.t;
       break; // the answer is yes; nothing later can change it
     }
+    // a crew that has left its rocket on the way up is in no orbit, and its descent takes longer to fly than the ascent
+    for (; seen < sim.events.length; seen++) aborted ||= sim.events[seen].key === 'evt.abort';
+    if (aborted) break;
   }
   const last = sim.events[sim.events.length - 1];
   return {
-    reachesOrbit: sim.state.status !== 'failed',
+    reachesOrbit: sim.state.status !== 'failed' && !aborted,
     tInsertion,
     bestPerigee: isFinite(best) ? best : -Infinity,
     apoapsis,
-    endedWith: sim.state.status === 'failed' && last ? last.key : '',
+    endedWith: aborted ? 'evt.abort' : sim.state.status === 'failed' && last ? last.key : '',
     dvLeft: sim.vehicle.deltaVRemaining(),
   };
+}
+
+/**
+ * The probe a page's verdict takes of a mission, whatever model the mission
+ * flies in: as a point mass, because a rigid flight is seconds of CPU work on
+ * the page's own thread, and on the point mass's guidance. A configuration
+ * resolved for a rigid flight carries the rigid body's kick, and Angara-A5's,
+ * twice the point mass's, had every payload above 1.3 t read as beyond the
+ * rocket. On its own guidance each model reaches the same insertions across
+ * the fleet (docs/SIXDOF-ACCEPTANCE.md).
+ */
+export function probeForVerdict(cfg: MissionConfig): InsertionProbe {
+  return probeInsertion(asPointMass(cfg));
+}
+
+/** `cfg` flown as a point mass, on the point mass's guidance (`pointMassGuidance`). */
+function asPointMass(cfg: MissionConfig): MissionConfig {
+  const satellite = missionSatellite(cfg);
+  const guidance = cfg.dynamics?.model !== 'sixDof' || !cfg.guidanceResolved ? cfg.guidance
+    : pointMassGuidance(cfg.guidance, payloadVehicle(missionVehicle(cfg), satellite), cfg.payloadMassOverride ?? satellite.mass);
+  return { ...cfg, guidance, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } };
+}
+
+/**
+ * Whether the mission as it is set, its faults and errors apart, ends off its
+ * target for more than the hour of its launch: flown to its end as a point
+ * mass, a second or so. A flight to geostationary orbit ends one to three days
+ * after its launch, not within the tuner's six hours.
+ */
+export function missesTarget(cfg: MissionConfig): boolean {
+  const flown = asPointMass({ ...cfg, failure: { ...cfg.failure, mode: 'none' } });
+  const end = flyToTarget({ ...flown, dynamics: { model: 'pointMass', wind: 'calm', seed: cfg.dynamics?.seed ?? 0 } }, flown.guidance, LONGEST_MISSION);
+  return !end.onTarget && !(end.misses.length > 0 && end.misses.every((m) => m.param === 'raan'));
 }
