@@ -127,8 +127,23 @@ const ramped = (from: number, to: number, since: number, ramp = 0): number =>
  */
 function finalLevel(f: FinalThrustSpec | undefined, e: EngineSpec, usable: number, flow: number): number {
   if (!f) return 1;
-  const left = usable / flow - f.level * (engineTailoffS(e) * (1 - Math.exp(-TAILOFF_SPAN)) + f.hold);
-  return left <= 0 ? f.level : f.ramp > 0 ? Math.min(1, Math.sqrt(f.level * f.level + 2 * (1 - f.level) * left / f.ramp)) : 1;
+  const low = lowestFinal(f, e), left = usable / flow - low * finalHold(f, e);
+  return left <= 0 ? low : f.ramp > 0 ? Math.min(1, Math.sqrt(low * low + 2 * (1 - low) * left / f.ramp)) : 1;
+}
+/** The level of the final thrust stage, never under what the engine throttles to. */
+const lowestFinal = (f: FinalThrustSpec, e: EngineSpec): number => Math.max(f.level, e.solid ? 1 : e.minThrottle ?? 1);
+/** How long the final thrust stage's load lasts at its level, s: its hold, and what the tail-off after it burns. */
+const finalHold = (f: FinalThrustSpec, e: EngineSpec): number => engineTailoffS(e) * (1 - Math.exp(-TAILOFF_SPAN)) + f.hold;
+
+/** A stretch of a burn at one level of the engines' thrust: what it burns, and the empty tank let go at its end, kg. */
+export interface BurnStretch { level: number; propellant: number; drops: number }
+
+/** The last `usable` kg of a burn as `finalLevel` has it, for the walks that plan ahead: full thrust, the ramp at its mean level, the final thrust stage; `flow` is the engines' at full thrust, kg/s. */
+export function finalStretches(f: FinalThrustSpec | undefined, e: EngineSpec, usable: number, flow: number): BurnStretch[] {
+  if (!f) return [{ level: 1, propellant: usable, drops: 0 }];
+  const low = lowestFinal(f, e), held = Math.min(usable, low * finalHold(f, e) * flow), falling = Math.min(usable - held, (1 + low) / 2 * f.ramp * flow);
+  return [[1, usable - held - falling], [(finalLevel(f, e, usable, flow) + low) / 2, falling], [low, held]]
+    .filter(([, propellant]) => propellant > 0).map(([level, propellant]) => ({ level, propellant, drops: 0 }));
 }
 
 export function engineStartupS(e: EngineSpec): number {
@@ -681,17 +696,45 @@ export class VehicleModel {
       const since = t - st.ignitionTime - throttledAfter(s);
       // a ramp is read at the middle of the step, its mean there: the steps of the point mass end on its two ends (`nextKnownChange`)
       if (since >= -1e-9) level = ramped(1, low, since + 1e-9 + dt / 2, s.throttleWithBoostersRamp);
-    } else if (low !== undefined) {
-      const up = this.throttleUpAt(st);
-      if (up !== undefined) level = ramped(low, 1, t + dt / 2 - up, s.throttleUpAfterBoosters!.ramp);
+    } else {
+      const up = this.throttleUp(st);
+      if (up) level = ramped(up.from, 1, t + dt / 2 - up.at, s.throttleUpAfterBoosters!.ramp);
     }
     return s.finalThrust ? Math.min(level, finalLevel(s.finalThrust, s.engine, this.usablePropellant(st), VehicleModel.enginesRunning(st) * engineMassFlow(s.engine))) : level;
   }
-  /** When a core throttled back beside strap-ons begins to go up again, s after liftoff: `delay` after the last of them goes. */
-  private throttleUpAt(st: StageState): number | undefined {
-    const up = st.spec.throttleUpAfterBoosters, spent = up ? st.boosters.filter((b) => b.ignited && b.burnedOut) : [];
+  /** When a core throttled back beside strap-ons begins to go up again, s after liftoff: `delay` after the last of them goes; and the level it had come down to when the last of them ran dry. */
+  throttleUp(st: StageState): { at: number; from: number } | undefined {
+    const s = st.spec, up = s.throttleUpAfterBoosters, spent = up ? st.boosters.filter((b) => b.ignited && b.burnedOut) : [];
+    if (!up || s.throttleWithBoosters === undefined || !spent.length) return undefined;
     // `burnoutTime` is the separation's once a group has gone (`jettisonBooster`)
-    return up && spent.length ? Math.max(...spent.map((b) => b.burnoutTime + (b.attached ? b.spec.sepDelay ?? 1 : 0))) + up.delay : undefined;
+    const parts = (b: BoosterState): number => b.spec.sepDelay ?? 2, dry = Math.max(...spent.map((b) => b.burnoutTime - (b.attached ? 0 : parts(b))));
+    return {
+      at: Math.max(...spent.map((b) => b.burnoutTime + (b.attached ? parts(b) : 0))) + up.delay,
+      from: ramped(1, s.throttleWithBoosters, dry - st.ignitionTime - throttledAfter(s), s.throttleWithBoostersRamp),
+    };
+  }
+
+  /**
+   * The burn of a stage's `usable` kg from `t` on with no strap-ons beside it, stretch by stretch as its programme has it,
+   * for the walks that plan ahead (`burnAhead`, `burnProfile`): the core held down and brought up again after its strap-ons
+   * (`up`, `throttleUp`'s), the tank it drops, its final thrust stage. A ramp is one stretch at its mean level. A stage with
+   * none of these is one stretch at full thrust. `flow` is the engines' at full thrust, kg/s.
+   */
+  static burnStretches(st: StageState, t: number, usable: number, flow: number, up?: { at: number; from: number }): BurnStretch[] {
+    const out: BurnStretch[] = [], rise = st.spec.throttleUpAfterBoosters;
+    let left = usable;
+    const take = (level: number, time: number, drops = 0, propellant = Math.min(left, level * flow * time)): void => {
+      if (propellant > 0 || drops > 0) out.push({ level, propellant, drops });
+      left -= propellant;
+    };
+    if (up && rise) {
+      const since = Math.max(0, t - up.at);
+      take(up.from, Math.max(0, up.at - t));
+      take((ramped(up.from, 1, since, rise.ramp) + 1) / 2, Math.max(0, rise.ramp - since));
+    }
+    const tank = VehicleModel.dropTankLeft(st, left);
+    if (tank) take(1, 0, tank.mass, tank.propellant);
+    return [...out, ...finalStretches(st.spec.finalThrust, st.spec.engine, left, flow)];
   }
 
   thrust(t: number, p: number, throttleCmd: number, dt = 0): ThrustResult {
@@ -874,8 +917,8 @@ export class VehicleModel {
           after(st.ignitionTime + throttledAfter(st.spec));
           if (st.spec.throttleWithBoostersRamp) after(st.ignitionTime + throttledAfter(st.spec) + st.spec.throttleWithBoostersRamp);
         }
-        const up = this.throttleUpAt(st);
-        if (up !== undefined) { after(up); after(up + st.spec.throttleUpAfterBoosters!.ramp); }
+        const up = this.throttleUp(st);
+        if (up) { after(up.at); after(up.at + st.spec.throttleUpAfterBoosters!.ramp); }
       }
     }
     // a fairing that goes on the clock or on a stage's ignition (the placard's own crossings are the flight's, `Staging.fairingGap`)
@@ -1141,10 +1184,10 @@ export class VehicleModel {
     return this.usablePropellant(st) > 0 && st.engineFraction > 0 && !st.burnedOut;
   }
 
-  /** What a stage's drop tank (`StageSpec.dropTank`) still holds of the stage's `usable` kg, with the tank's own mass; none once it is off. */
+  /** What a stage's drop tank (`StageSpec.dropTank`) still holds of the stage's `usable` kg, with the tank's own mass; none once it is off. An empty one is off with the flight's next step. */
   static dropTankLeft(st: StageState, usable: number): { propellant: number; mass: number } | undefined {
-    const tank = st.spec.dropTank, propellant = tank ? st.propellant - (st.spec.propellantMass - tank.propellant) : 0;
-    return tank && propellant > 0 && propellant < usable ? { propellant, mass: tank.mass } : undefined;
+    const tank = st.spec.dropTank, propellant = tank ? Math.max(0, st.propellant - (st.spec.propellantMass - tank.propellant)) : 0;
+    return tank && propellant < usable ? { propellant, mass: tank.mass } : undefined;
   }
 
   /**

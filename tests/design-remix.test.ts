@@ -111,6 +111,15 @@ describe('D02 remix: the mass rules', () => {
     expect(Math.abs(r.spec.height - (70 + (k - 1) * tank))).toBeLessThan(1e-12);
   });
 
+  it('stretches the tank a stage drops with the stage, so a short one is still a vehicle', () => {
+    const a5 = vehicleById('angaraa5'), own = a5.stages[2].dropTank!;
+    for (const k of [0.5, 0.74, 2]) {
+      const { spec } = remix(a5, [{ op: 'stretch', target: { stage: 2 }, factor: k }], 'a5-briz', 'A5');
+      expect(spec.stages[2].dropTank).toEqual({ propellant: k * own.propellant, mass: k * own.mass });
+      expect(vehicleSpecProblems(spec)).toEqual([]);
+    }
+  });
+
   it('scales a length in proportion where the load would not fit the stage, and a solid’s whole case', () => {
     // Proton's first stage holds much of its load in six outboard tanks: at its 4.1 m core the volume needs more than its 21.2 m
     const p = remix(vehicleById('protonm'), [{ op: 'stretch', target: { stage: 0 }, factor: 1.1 }], 'p-long', 'P');

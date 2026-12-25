@@ -12,7 +12,7 @@
  * untouched. The re-expressed fleet emits the very specs the literals did
  * before D01: tests/d01-vehicles-identity.test.ts compares them value for
  * value with a fixture recorded before this file existed, and
- * tests/d01-fleet-fingerprint.test.ts flies 27 fleet cases against hashes
+ * tests/d01-fleet-fingerprint.test.ts flies 28 fleet cases against hashes
  * recorded at the same point.
  *
  * TypeScript rather than JSON, so every thrust keeps its `X * kN` expression

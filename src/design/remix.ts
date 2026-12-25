@@ -308,6 +308,8 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         part.propellantMass *= k;
         part.dryMass = dryMass;
         part.length = length;
+        // a tank it drops on the way is part of both
+        if ('dropTank' in part && part.dropTank) part.dropTank = { propellant: k * part.dropTank.propellant, mass: k * part.dropTank.mass };
         within(part, op.target.group !== undefined);
         break;
       }

@@ -214,6 +214,9 @@ function eventsCase(row: (typeof ROWS)[number]) {
         for (let j = 0; j + 1 < snaps.length; j++) {
           if (snaps[j].t > ig + engineStartupS(spec.engine) + 1 && snaps[j + 1].s[i].lvl <= spec.throttleWithBoosters + 1e-12) { from = snaps[j].t; break; }
         }
+        // the core's way up again after them, both its ends (`throttleUpAfterBoosters`)
+        const up = spec.throttleUpAfterBoosters, gone = Math.max(...at(last).s[i].b.map((b) => (b.att ? NaN : b.bot)));
+        if (up) for (const [end, since] of [['starts', up.delay], ['ends', up.delay + up.ramp]] as const) instant(`the core's way up ${end}, stage ${i + 1} ${spec.id}`, gone + since);
         // at its level when the ramp is over, if it has one (`throttleWithBoostersRamp`)
         within(E1b, `strap-on throttle step, stage ${i + 1} ${spec.id}: its first clamped step starts`, from, tE + (spec.throttleWithBoostersRamp ?? 0));
       }

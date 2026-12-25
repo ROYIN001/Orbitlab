@@ -687,7 +687,7 @@ section below the three levels says what those estimates mean.
   as links. A vacuum engine shows no sea-level figures. A solid motor's thrust is its mean over the
   burn. Labels can also be reached with Tab and opened with Enter; Escape closes the card.
 - **Stage by stage** gives each stage's ideal Δv (split into "with strap-ons" and "core alone"
-  where there are strap-ons), its burn time, its thrust-to-weight at ignition, its structural
+  where there are strap-ons, and into "from the tank it drops" and "after that" for Angara-A5's Briz-M, which sheds an empty tank), its burn time, its thrust-to-weight at ignition, its structural
   ratio ε and its propellant fraction. It is worked at half the rated low-orbit payload, with
   vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Falcon
   Heavy's and Angara-A5's cores show 0 m/s alone, and a note says why: the figures count them at

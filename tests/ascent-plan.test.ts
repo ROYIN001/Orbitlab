@@ -134,6 +134,48 @@ describe('the burn ahead, where something is still to happen', () => {
     expect(ends(burnAhead(lit(spec, 5000), 0, 0))[0]).toBeCloseTo(90, 6);
   });
 
+  it('flies a core\'s programme as the engine does: strap-ons and core dry when they are, whenever it is asked', () => {
+    // Angara-A5 burnt step by step on the clock, no throttle but its own programme's
+    const vehicle = lit(vehicleById('angaraa5'), 2600), [core] = vehicle.stages, [group] = core.boosters, dt = 0.05;
+    const asked: { t: number; out: number; dry: number; pegDry?: number }[] = [];
+    let out = NaN, dry = NaN;
+    for (let i = 0; Number.isNaN(dry); i++) {
+      const t = i * dt;
+      if (i > 60 / dt && i % (30 / dt) === 0) {
+        const burn = burnAhead(vehicle, t, 0), at = ends(burn), peg = burnProfile(vehicle, t, { excludeWeakFinal: false, maxAccel: 0 });
+        // the strap-ons' last stretch is the last whose thrust falls by more than the core's own programme takes away
+        asked.push({ t, out: t + at[2], dry: t + toGap(burn), ...(peg ? { pegDry: t + peg.slice(0, peg.findIndex((g) => g.kind === 'coast')).reduce((sum, g) => sum + g.tb, 0) } : {}) });
+      }
+      const used = vehicle.consume(t, 1, dt);
+      if (used.boosterBurnout.length) out = t + dt;
+      if (group.attached && group.burnedOut && t + dt >= group.burnoutTime + group.spec.sepDelay!) vehicle.jettisonBooster(group, t + dt);
+      if (used.coreBurnout) dry = t + dt;
+    }
+    expect(out).toBeCloseTo(209.1, 0);
+    // within a second: the plan has no start-up and burns the tail-off's propellant at the level before it
+    for (const a of asked) {
+      if (a.t < out) expect(Math.abs(a.out - out), `strap-ons, asked at T+${a.t} s`).toBeLessThan(1);
+      expect(Math.abs(a.dry - dry), `core, asked at T+${a.t} s`).toBeLessThan(1);
+      if (a.t > out) expect(a.pegDry, `both walks at T+${a.t} s`).toBeCloseTo(a.dry, 9);
+    }
+    expect(asked.filter((a) => a.pegDry !== undefined).length).toBeGreaterThan(2);
+  });
+
+  it('lets a drop tank go when it is empty, and gives the Δv the vehicle counts', () => {
+    const vehicle = lit(vehicleById('angaraa5'), 2600), [core, upper, kick] = vehicle.stages;
+    vehicle.separateStage(core, 0);
+    vehicle.separateStage(upper, 0);
+    vehicle.jettisonFairing();
+    vehicle.igniteStage(kick, 0);
+    const burn = burnAhead(vehicle, 0, 0), peg = burnProfile(vehicle, 0, { excludeWeakFinal: false, maxAccel: 0 })!;
+    expect(burn).toHaveLength(2);
+    // a tonne lighter where the second stretch begins
+    expect(burn[1].a0).toBeGreaterThan(burn[0].a0 / (1 - burn[0].tb * burn[0].a0 / burn[0].ve) * 1.05);
+    expect(speedAhead(burn, 0, Infinity)).toBeCloseTo(vehicle.deltaVRemaining(), 6);
+    expect(peg.map((g) => g.a0)).toEqual(burn.map((g) => g.a0));
+    expect(peg.map((g) => g.tb)).toEqual(burn.map((g) => g.tb));
+  });
+
   it('counts a staging gap down as it is flown, as PEG and IGM do', () => {
     const vehicle = lit(vehicleById('h2a202'), 4000), [core, second] = vehicle.stages;
     const part = second.spec.sepDelay!, light = second.spec.ignitionDelay!;

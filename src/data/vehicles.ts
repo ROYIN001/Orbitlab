@@ -16,7 +16,7 @@
  * HISTORICAL_VEHICLES, R-7 Sputnik (`r7sputnik`) 314.5 s and Vostok-K
  * (`vostokk`) 156 s. Proton-M and Angara-A5 carry a
  * `fairing.sepAfterIgnition`: Proton-M drops it ten seconds after its third
- * stage (`p3`) ignites, Angara-A5 nine seconds after its URM-2 (`urm2`)
+ * stage (`p3`) ignites, Angara-A5 twelve seconds after its URM-2 (`urm2`)
  * ignites. The rest stay on the physical
  * free-molecular-heating placard, and the altitude floor applies to both, so a
  * trajectory still deep in the atmosphere at its published time does not shed
@@ -350,12 +350,12 @@ export const VEHICLES: VehicleSpec[] = [
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
     // How fast it turns is set by where its stages may fall. The environmental statement of 2023 draws one zone for each of
     // the three; on the statement's own launch, 0.33 °/s is the fastest turn that drops the third stage inside its zone
-    // whether it falls end-on or tumbling, with the core inside its zone's length and the strap-ons within 10 km of theirs
+    // whether it falls end-on or tumbling, with the core within 10 km of its zone's length and the strap-ons within 30 of theirs
     // (docs/VALIDATION.md, F17). 0.45 °/s, chosen before by the propellant left, carried 6.1 t to 500 km and dropped the
     // third stage 2,000 km past its zone.
     guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.33, pitchMax: 25 },
-    // The rigid stack turns over later than the point mass. By the same three zones: 6° drops the third stage 70 to 170 km
-    // short of its zone's centre, 7° 10 to 120 km past it, 8° 320 to 440 km past it and outside.
+    // The rigid stack turns over later than the point mass. By the same three zones: 6° drops the third stage 100 to 200 km
+    // short of its zone's centre, 7° from 24 km short of it to 81 past it, 8° 290 to 410 km past it and outside.
     guidanceDefaultsSixDof: { kickAngle: 7 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },

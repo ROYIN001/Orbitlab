@@ -376,7 +376,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * compute this statically: the static sink arithmetic called them beyond
    * capability and they delivered their orbits, until Angara-A5's published
    * figures put them beyond it (docs/VALIDATION.md, F17). It still does so with
-   * 5.4 t to 500 km, which delivers its orbit.
+   * `angaraa5/gto/90`, which sinks 293 km by that arithmetic from 250 and is delivered.
    */
   it('never fails a row the acceptance suite flies', () => {
     const wrong: string[] = [];

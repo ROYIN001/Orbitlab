@@ -41,7 +41,7 @@ import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, slerpLimited, sub, v3, type Vec3 } from './vec3';
 import { elementsFromState } from './orbital';
-import { engineMassFlow, type VehicleModel } from './vehicle';
+import { engineMassFlow, VehicleModel } from './vehicle';
 
 export type ExplicitLaw = 'peg' | 'igm';
 /** A stretch of the burn ahead: constant thrust (the acceleration growing as the mass falls), constant acceleration (throttled at the ceiling), or a coast. */
@@ -91,19 +91,25 @@ export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWea
     const flow = level * engineMassFlow(e), thrust = level * e.thrustVac;
     // a stage cut off by its clock (`cutoffAt`, which runs at the throttle) leaves the rest of its load in it
     const commanded = st.spec.cutoffAt === undefined ? Infinity : Math.max(0, st.spec.cutoffAt - (st.ignited ? st.commandClock : t + out.reduce((sum, g) => sum + g.tb, 0))) * e.count * st.engineFraction * engineMassFlow(e);
-    const prop = st.cutoff || st.burnedOut ? 0 : Math.min(vehicle.usablePropellant(st), commanded);
+    const usable = vehicle.usablePropellant(st), prop = st.cutoff || st.burnedOut ? 0 : Math.min(usable, commanded);
     if (flow > 0 && prop > 0 && mass > prop) {
-      const ve = thrust / flow, a0 = thrust / mass, tb = prop / flow;
-      const cap = opts.maxAccel > 0 ? opts.maxAccel : Infinity;
-      if (a0 >= cap) {
-        out.push({ kind: 'accel', a0: cap, ve, tb: ve / cap * Math.log(mass / (mass - prop)), stage: st.index });
-      } else {
-        const tCap = cap < Infinity ? (ve / a0) * (1 - a0 / cap) : Infinity;
-        if (tCap < tb) {
-          out.push({ kind: 'thrust', a0, ve, tb: tCap, stage: st.index });
-          const m = mass - flow * tCap, p = prop - flow * tCap;
-          out.push({ kind: 'accel', a0: cap, ve, tb: ve / cap * Math.log(m / (m - p)), stage: st.index });
-        } else out.push({ kind: 'thrust', a0, ve, tb, stage: st.index });
+      const ve = thrust / flow, cap = opts.maxAccel > 0 ? opts.maxAccel : Infinity;
+      let full = mass, left = prop;
+      // one stretch at full thrust, or those of the stage's programme (`VehicleModel.burnStretches`)
+      for (const s of VehicleModel.burnStretches(st, t, usable, flow, vehicle.throttleUp(st))) {
+        const burnt = Math.min(s.propellant, left), rate = flow * s.level, a0 = thrust * s.level / full, tb = burnt / rate;
+        if (!(burnt > 0)) { full -= s.drops; continue; }
+        if (a0 >= cap) {
+          out.push({ kind: 'accel', a0: cap, ve, tb: ve / cap * Math.log(full / (full - burnt)), stage: st.index });
+        } else {
+          const tCap = cap < Infinity ? (ve / a0) * (1 - a0 / cap) : Infinity;
+          if (tCap < tb) {
+            out.push({ kind: 'thrust', a0, ve, tb: tCap, stage: st.index });
+            const m = full - rate * tCap, p = burnt - rate * tCap;
+            out.push({ kind: 'accel', a0: cap, ve, tb: ve / cap * Math.log(m / (m - p)), stage: st.index });
+          } else out.push({ kind: 'thrust', a0, ve, tb, stage: st.index });
+        }
+        full -= burnt + s.drops; left -= burnt;
       }
     }
     mass -= prop + st.spec.dryMass + (st.propellant - prop);

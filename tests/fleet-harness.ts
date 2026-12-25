@@ -377,7 +377,7 @@ export const BEYOND_CAPABILITY: Record<string, string> = {};
 // their orbit on it and left the table: Falcon 9's three at 90 %, Falcon Heavy to a transfer orbit at 90 %, PSLV-XL to
 // 500 km and the ISS plane at 90 % and to a transfer orbit at 50 %, Starship to a transfer orbit at 90 % and Saturn V to
 // the ISS plane at 90 %. Two joined it with Angara-A5's published masses, engine programme and drop zones (docs/VALIDATION.md,
-// F17): 6.1 t to the sun-synchronous orbit and to 500 km, which take 2.7 and 5.6 t now.
+// F17): 6.1 t to the sun-synchronous orbit and to 500 km, which take 2.9 and 5.8 t now.
 fill(BEYOND_CAPABILITY,
   'the stages under the Fregat are 437-482 m/s short with 7.4 t: the ascent sags and is given up at 87 km at T+984 s with 0.9 km/s left in the Fregat, which cannot fly an ascent',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
@@ -385,9 +385,12 @@ fill(BEYOND_CAPABILITY,
   'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
-  'the three Angara stages are 680-1855 m/s short under a Briz-M and 6.1-22 t: the 19.6 kN Briz-M cannot hold the stack up, and the insertion '
-  + 'is given up at T+1553 s and T+912 s (6.1 t to 500 and 600 km), T+609 s and T+535 s (12.3 t) and T+398 s and T+381 s (22 t)',
-  'angaraa5/leo/25', 'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/25', 'angaraa5/sso/50', 'angaraa5/sso/90');
+  'the three Angara stages are 680 and 900 m/s short under a Briz-M and 6.1 t: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+1624 s (500 km) and T+945 s (600 km)',
+  'angaraa5/leo/25', 'angaraa5/sso/25');
+fill(BEYOND_CAPABILITY,
+  'the three Angara stages are 1099-1855 m/s short under a Briz-M and 12.3-22 t: the stack sinks on the URM-2, before the Briz-M is lit, and the insertion '
+  + 'is given up at T+598 s and T+640 s (12.3 t to 500 and 600 km) and T+429 s and T+355 s (22 t)',
+  'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
   'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (-3 m/s of margin) and 176 x 304 km of 420 (-167 m/s)',
   'falconheavy/leo/90', 'falconheavy/iss/90');

@@ -72,6 +72,42 @@ describe('the published engine programme (docs/VALIDATION.md, F17)', () => {
     expect(new Set(between.map((s) => s.core))).toEqual(new Set([1, 0.3]));
     expect(samples.find((s) => s.t >= strapsOut)!.core).toBe(1);
   });
+
+  it('brings the core up from the level it had come down to, however early the strap-ons run dry', () => {
+    // strap-ons that run dry before the core is throttled, on its way down, and after it: the level never jumps by more than its fastest ramp takes in two steps
+    const dt = 0.05, most = 0.7 / Math.min(down, up.ramp) * 2 * dt + 1e-9;
+    for (const [load, held] of [[0.2, 1], [0.225, null], [0.5, 0.3]] as const) {
+      const short = angara();
+      delete short.stages[0].finalThrust;
+      short.stages[0].boosters![0].propellantMass *= load;
+      const { samples, strapsOut } = burn(short, dt), flown = samples.filter((s) => s.t > 5);
+      const at = flown.find((s) => s.t >= strapsOut)!.core;
+      if (held === null) { expect(at).toBeGreaterThan(0.35); expect(at).toBeLessThan(0.95); } else expect(at).toBe(held);
+      expect(Math.max(...flown.slice(1).map((s, i) => Math.abs(s.core - flown[i].core))), `${load}`).toBeLessThan(most);
+    }
+  });
+
+  it('waits for the strap-ons to go as long as the flight does where they have no delay of their own', () => {
+    const plain = angara(), st = plain.stages[0];
+    delete st.boosters![0].sepDelay;
+    st.throttleUpAfterBoosters = { delay: 1, ramp: 2 };
+    const vm = new VehicleModel(plain, 2000), stage = vm.stages[0], group = stage.boosters[0];
+    vm.igniteStage(stage, 0);
+    vm.igniteBooster(group, 0);
+    group.burnedOut = true;
+    group.burnoutTime = 200;
+    // `Staging.onBoosterBurnout` lets them go two seconds after they run dry
+    expect(vm.throttleUp(stage)).toEqual({ at: 203, from: 0.3 });
+    vm.jettisonBooster(group, 202);
+    expect(vm.throttleUp(stage)).toEqual({ at: 203, from: 0.3 });
+  });
+
+  it('never takes an engine to its final thrust stage below what it throttles to', () => {
+    const fixed = angara(), { engine } = fixed.stages[0].boosters![0];
+    delete engine.minThrottle;
+    const { samples, strapsOut } = burn(fixed, 0.05);
+    expect(new Set(samples.filter((s) => s.t > 5 && s.t < strapsOut - 0.01).map((s) => s.strap))).toEqual(new Set([1]));
+  });
 });
 
 describe('a tank dropped on the way (StageSpec.dropTank)', () => {
@@ -98,18 +134,29 @@ describe('a tank dropped on the way (StageSpec.dropTank)', () => {
   });
 
   it('comes off once, when it is empty, and the Δv left does not jump', () => {
-    const sim = flyCase(allCases().find((c) => caseKey(c) === 'angaraa5/gto/90')!);
+    // each step of the flight to transfer orbit: the stack and its Δv, and the first step without the tank
+    const steps: { t: number; mass: number; left: number; dv: number; tank: boolean }[] = [];
+    const sim = flyCase(allCases().find((c) => caseKey(c) === 'angaraa5/gto/90')!, 'cubesats', undefined, ({ state, vehicle }) => {
+      const st = vehicle.stages[2];
+      if (st.ignited && steps.at(-1)?.tank !== false) steps.push({ t: state.t, mass: vehicle.totalMass(), left: st.propellant, dv: vehicle.deltaVRemaining(), tank: !!st.spec.dropTank });
+    });
+    const [before, after] = steps.slice(-2), bottom = angara().stages[2].propellantMass - tank.propellant, step = (after.t - before.t) * engineMassFlow(sim.vehicle.stages[2].spec.engine);
+    expect([before.tank, after.tank]).toEqual([true, false]);
+    // empty by the end of the step before, and by no more than a step burns
+    expect(before.left).toBeLessThanOrEqual(bottom);
+    expect(steps.at(-3)!.left).toBeGreaterThan(bottom);
+    expect(before.mass - after.mass).toBeCloseTo(tank.mass + (before.left - after.left), 6);
+    expect(before.left - after.left).toBeLessThan(step * 1.001);
+    // and from one step to the next the Δv only falls, by what the step burns
+    for (let i = steps.length - 6; i < steps.length; i++) {
+      expect(steps[i].dv).toBeLessThanOrEqual(steps[i - 1].dv + 1e-6);
+      expect(steps[i - 1].dv - steps[i].dv).toBeLessThan(20);
+    }
     const gone = sim.events.filter((e) => e.key === 'evt.tankSep'), st = sim.vehicle.stages[2];
     expect(gone).toHaveLength(1);
     expect(gone[0].severity).toBe('success');
     expect(st.spec.dropTank).toBeUndefined();
     expect(st.spec.dryMass).toBe(angara().stages[2].dryMass - tank.mass);
     expect(st.propellant).toBeLessThan(st.spec.propellantMass - tank.propellant);
-    const vm = briz(), b = vm.stages[2];
-    b.propellant = b.spec.propellantMass - tank.propellant + 1e-6;
-    const before = vm.deltaVRemaining();
-    b.propellant -= 1e-6;
-    b.spec = { ...b.spec, dropTank: undefined, dryMass: b.spec.dryMass - tank.mass };
-    expect(vm.deltaVRemaining()).toBeCloseTo(before, 3);
   }, 60_000);
 });

@@ -1328,7 +1328,13 @@ six-DOF strap-ons flew a zero-lift turn from a 6° kick to a T+140 s hand-over, 
 an operator who edits the six-DOF pitch-over flies.
 
 Throttle is limited by the engine's minimum throttle, an acceleration limit (e.g. 4.5 g), a
-throttle bucket around max-Q for vehicles that fly one, and the load-relief law of §3.
+throttle bucket around max-Q for vehicles that fly one, and the load-relief law of §3. A stage may carry the programme its
+engines are run by as well; of the catalogue only Angara-A5 has all of it (VALIDATION.md, F17). A core is taken down to
+its level beside the strap-ons over `throttleWithBoostersRamp` s, held there until `delay` s after the last of them has gone and brought up
+again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine goes to a final thrust stage (`finalThrust`): down to `level` over `ramp` s,
+then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
+square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank). The real one leaves between two
+burns; the model lets it go on the step after it is empty, burning or not.
 
 Stages are burned serially; strap-on boosters burn in parallel with the core (the core may
 throttle down while they are attached) and are jettisoned after a short delay. A hot-staged stage
@@ -1464,7 +1470,7 @@ Before the ascent plan (§5.1) the median was 2 050.
 
 `src/physics/ascent-plan.ts`. The closed loop flies a plan of the **whole burn still ahead**: every
 stage left, with its own thrust, mass flow, strap-on burn-outs, throttle, acceleration limit and staging
-gaps (`burnAhead`). Through all of them the nose turns at one rate in inertial space. Its pitch above
+gaps (`burnAhead`). A core's way up after its strap-ons, a final thrust stage and a dropped tank count too, each ramp at its mean level. Through all of them the nose turns at one rate in inertial space. Its pitch above
 the horizon of the moment the plan was made is
 
 ```
@@ -1600,9 +1606,8 @@ loop asking for more than that sinks away from its plan, which is what bounds Vu
 Angara-A5's pair is the one that was not chosen this way. With the published masses of its stages (VALIDATION.md, F17) the same two questions
 gave 3.5° at 0.45 °/s, which leaves the nose 15° to come down and dropped the third stage 2,000 km past the zone published for it.
 Where the stages may fall says how fast a real launcher turns, so it decides here: 0.33 °/s is the fastest turn that drops the URM-2
-inside its zone, end-on or tumbling. It leaves the nose 35° to come down, at 1 °/s from T+112 s, and it costs payload: 5.6 t reach
-500 km where 0.45 °/s took 6.1. Of 40 flights with dispersed engines, masses, air and wind to 200 km none is lost at 10 % of the payload and two give up
-their insertion at 20 %. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
+inside its zone, end-on or tumbling. It leaves the nose 32° to come down, at 1 °/s from T+108 s, and it costs payload: 5.8 t reach
+500 km where 0.45 °/s took 6.1. Of 40 flights with dispersed engines, masses, air and wind to 200 km none is lost at 10 % of the payload, and none at 20 %. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
 by the same zones: the rigid stack turns over later than the point mass.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
@@ -2258,7 +2263,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Soyuz-2.1a | — (no restart) | — | — | — |
 | Soyuz-2.1b / Fregat | 7.0 t / 8.7 t | 7.0 t / 8.7 t | — | > 2.2 t / 1.9 t |
 | Proton-M / Briz-M | 9.3 t / 23 t | 9.3 t / 23 t | — | > 8.0 t / 6.9 t |
-| Angara-A5 / Briz-M | 5.6 t / 24.5 t | — | 2.7 t / 24.5 t | 5.7 t / 5.2 t |
+| Angara-A5 / Briz-M | 5.8 t / 24.5 t | — | 2.9 t / 24.5 t | 5.9 t / 5.2 t |
 | Falcon 9 | 23.2 t / 22.8 t | 22.3 t / 22.8 t | — | 9.2 t / 8.3 t |
 | Falcon Heavy | 57.0 t / 63.8 t | 55.0 t / 63.8 t | — | 24.7 t / 26.7 t |
 | Atlas V 551 | 21.2 t / 18.9 t | 20.5 t / 18.9 t | — | > 10.2 t / 8.9 t |
@@ -2291,8 +2296,8 @@ configuration, and the column that matters is whether it agrees with the outcome
 | --- | --- | --- | --- | --- |
 | Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
 | Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 714 km | T+980 s | warn ✓ |
-| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 252 s | — | T+747 s | fail ✓ |
-| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+18 963 s | 261 × 35 700 km | T+747 s | warn ✓ |
+| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 296 s | — | T+747 s | fail ✓ |
+| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+40 141 s | 250 × 35 716 km | T+747 s | warn ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 530 s | 573 × 600 km | T+769 s | ok ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 407 s | 574 × 600 km | T+777 s | ok ✓ |
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+7 360 s | 415 × 422 km | T+1 460 s | warn ✓ |

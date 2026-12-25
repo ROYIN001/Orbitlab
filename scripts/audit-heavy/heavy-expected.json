@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "sourceInventorySha256": "d395868f752d00f2e434d2a17319ae0da61588f6962caf7cb57c747f56ff9489",
-  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged. The relief ceiling (2026-12-17, PR #326) renames one case back: with the load relief's limit the trim torque's alone below Mach 0.3, falconheavy/leo/25 on IGM reaches its target, and its title is again \"reaches its target on IGM\" (the owner's signature, docs/development/reports/kick-recovery-cause.md §6.9); 258 cases, no file added or removed. OE-8 Task 3 (2026-12-18, E-8, docs/development/reports/3B-E8-determine.md) adds two files and 35 cases: tests/heavy/astro-tools-determine-statistics.test.ts (22) and tests/heavy/astro-tools-determine-orekit.test.ts (13); 36 files, 293 cases. OE-9's lifetime half, step A (2026-12-23, docs/development/reports/3B-OE9-drag-history.md) adds tests/heavy/drag-history.test.ts (19); 37 files, 312 cases. The ascent planned on the whole burn (2026-12-25, PR #367) renames two cases: Vostok-1 comes down where it did, its retro angle fitted again, and lesson 15.2 passes with the star tracker in the signed pack too; 37 files, 312 cases, none added or removed.",
+  "sourceInventorySha256": "cd37c2f165265b60fa45cfc93e3de5021fb57662c2e4ae93d5f76d409e988835",
+  "note": "Reviewed expected names only, never test results. Reconciled all 34 discovered heavy files / 258 cases (2026-10-30: tests/heavy/falling-frames-sixdof.test.ts added, one case, docs/development/reports/replay-falling-frames.md): 11 cases from six previously missing files; existing MS-10 case title follows its current 3.57 s assertion. Generate collection with Vitest list --no-staticParse; review any later drift instead of silently updating this manifest. W-L (2026-12-13) renames the three historical cases in history-sixdof, mercury-redstone and vostok1-return and the single G01 miss in explicit-fleet-1. Same 34 files and 258 cases. See W-L-rerecord.md. W-L S2 distinguishes the previous pack time from the signed pack time. The case count is unchanged. The relief ceiling (2026-12-17, PR #326) renames one case back: with the load relief's limit the trim torque's alone below Mach 0.3, falconheavy/leo/25 on IGM reaches its target, and its title is again \"reaches its target on IGM\" (the owner's signature, docs/development/reports/kick-recovery-cause.md §6.9); 258 cases, no file added or removed. OE-8 Task 3 (2026-12-18, E-8, docs/development/reports/3B-E8-determine.md) adds two files and 35 cases: tests/heavy/astro-tools-determine-statistics.test.ts (22) and tests/heavy/astro-tools-determine-orekit.test.ts (13); 36 files, 293 cases. OE-9's lifetime half, step A (2026-12-23, docs/development/reports/3B-OE9-drag-history.md) adds tests/heavy/drag-history.test.ts (19); 37 files, 312 cases. The ascent planned on the whole burn (2026-12-25, PR #367) renames two cases: Vostok-1 comes down where it did, its retro angle fitted again, and lesson 15.2 passes with the star tracker in the signed pack too; 37 files, 312 cases, none added or removed. Angara-A5 on its published figures (2026-12-25, docs/VALIDATION.md F17) renames three: 6.1 t to 500 km left the accepted rows, so its PEG, IGM and flexible flights are angaraa5/gto/25's; 37 files, 312 cases, none added or removed.",
   "files": [
     "tests/heavy/astro-tools-determine-orekit.test.ts",
     "tests/heavy/astro-tools-determine-statistics.test.ts",
@@ -296,11 +296,11 @@
     },
     {
       "file": "tests/heavy/explicit-fleet-1.test.ts",
-      "name": "PEG and IGM (roadmap G01): R-7 family, Proton, Angara, Falcon, Atlas, Vulcan > angaraa5/leo/25 reaches its target on IGM"
+      "name": "PEG and IGM (roadmap G01): R-7 family, Proton, Angara, Falcon, Atlas, Vulcan > angaraa5/gto/25 reaches its target on IGM"
     },
     {
       "file": "tests/heavy/explicit-fleet-1.test.ts",
-      "name": "PEG and IGM (roadmap G01): R-7 family, Proton, Angara, Falcon, Atlas, Vulcan > angaraa5/leo/25 reaches its target on PEG"
+      "name": "PEG and IGM (roadmap G01): R-7 family, Proton, Angara, Falcon, Atlas, Vulcan > angaraa5/gto/25 reaches its target on PEG"
     },
     {
       "file": "tests/heavy/explicit-fleet-1.test.ts",
@@ -432,7 +432,7 @@
     },
     {
       "file": "tests/heavy/flex-fleet-1.test.ts",
-      "name": "flexible vehicles (roadmap P05): R-7 family, Proton, Angara, Falcon > angaraa5/leo/25 reaches its target as a flexible vehicle"
+      "name": "flexible vehicles (roadmap P05): R-7 family, Proton, Angara, Falcon > angaraa5/gto/25 reaches its target as a flexible vehicle"
     },
     {
       "file": "tests/heavy/flex-fleet-1.test.ts",

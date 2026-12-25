@@ -140,5 +140,5 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
   falcon9: { first160s: '0c60cac878c1f2a2', mission: '6cfca24b5e186d12' },
   soyuz21a: { first160s: '617cd2e8e7e6ad19', mission: '330652b17d7a616f' },
-  angaraa5: { first160s: 'e5a5644fa3c11e7e', mission: 'efb582a71153a97c' },
+  angaraa5: { first160s: '84ed11c53b2c3e4c', mission: '516741a3d88f3c0b' },
 };

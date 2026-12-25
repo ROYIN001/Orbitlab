@@ -315,12 +315,12 @@ cores (1 615 s with nothing else running; on a machine shared with other work a 
 minutes, and tests that ran past their time limits under that load passed alone). Among it:
 
 - **Fleet acceptance** (tests/fleet-defaults.test.ts): 222 vehicle × orbit × payload
-  combinations of the 21 catalogue vehicles; 139 are flown with each vehicle's default guidance
-  and must reach their target orbit, and 83 are excluded, each with its measured reason — 42
-  outside a site's range-safety corridor, 16 beyond the vehicle's capability, 25 needing an
+  combinations of the 21 catalogue vehicles; 138 are flown with each vehicle's default guidance
+  and must reach their target orbit, and 84 are excluded, each with its measured reason — 42
+  outside a site's range-safety corridor, 17 beyond the vehicle's capability, 25 needing an
   architecture the vehicle does not have. No combination is excluded as a guidance failure.
   (Counted from the harness on 2026-12-25; no test pins the totals. The six-DOF fleet suite
-  flies 133 of the 139: every vehicle but Saturn V.)
+  flies 132 of the 138: every vehicle but Saturn V.)
 - **Six-DOF**: rigid-body mechanics, actuators, staging, replay, recovery and mission
   convergence between 0.01 s and 0.005 s integration steps, and every vehicle's six-DOF data
   held to its flight data — mass closure, three-axis authority, chamber thrust
@@ -328,7 +328,7 @@ minutes, and tests that ran past their time limits under that load passed alone)
 - **The physics worker**: its main-thread mirror is held frame for frame to an in-process
   recording (tests/session.test.ts).
 - **The Build section** (tests/d01-*.test.ts, tests/parts*.test.ts, tests/design-*.test.ts): the
-  parts catalogue emits the fleet main flies, value for value, and 27 point-mass flights hash as
+  parts catalogue emits the fleet main flies, value for value, and 28 point-mass flights hash as
   they did before it; the builder's figures are the flight model's own or the rocket equation
   worked by hand ([VALIDATION.md](VALIDATION.md) §8).
 - **The satellite builder and instructor mode** (tests/eclipse, power, satellite-attitude, link,
@@ -346,8 +346,8 @@ search over its whole sweep (tests/heavy/, about 20 minutes), and D01's 21 six-D
 160 s of flight each (about four minutes more); for Phase 4, a copied communications satellite and
 a copied Soyuz MS flown as the originals in six-DOF (about 20 minutes on a shared machine) and the
 lesson packs' three six-DOF lessons (about 6 minutes).
-`npm run test:sixdof-fleet` flies the fleet matrix as rigid bodies: 133 of its 139 accepted cases (all but Saturn V's six), each
-vehicle's first case in crosswind and shear, and Long March 2D's and Soyuz-2.1b's real missions (four) — 171 cases, about
+`npm run test:sixdof-fleet` flies the fleet matrix as rigid bodies: 132 of its 138 accepted cases (all but Saturn V's six), each
+vehicle's first case in crosswind and shear, and Long March 2D's and Soyuz-2.1b's real missions (four) — 170 cases, about
 2 h 40 min on four cores ([SIXDOF-ACCEPTANCE.md](SIXDOF-ACCEPTANCE.md)). `npm run typecheck` and
 `npm run build` complete the gate.
 
@@ -836,7 +836,7 @@ end at a gate; PROGRESS's register holds each package's state.
   - H3's first stage flies far flatter than planned.
   - Atlas V's and Falcon Heavy's fairings come off 17–27 % early. Proton-M and Angara-A5 now fly
     their operator's jettison rule.
-  - Angara-A5 takes 4.8 t to the high transfer orbit its 5.2 t is quoted for, and 23.8 t to 200 km on its
+  - Angara-A5 takes 4.7 t to the high transfer orbit its 5.2 t is quoted for, and 23.8 t to 200 km on its
     three stages where 24.5 is published ([VALIDATION.md](VALIDATION.md) §4, F17).
 
   Long March 2D, 3B/E and 5, Vulcan, Soyuz-2.1b and Starship are not compared; see
