@@ -3,7 +3,7 @@
  * staging state, frontal area and delta-v accounting.
  */
 import { flightMath as Math, mathCache } from '../astro/base/flight-math';
-import type { VehicleSpec, StageSpec, BoosterGroupSpec, EngineSpec, SatelliteSpec, RecoveryMode, RecoveryPlan, TargetedRecovery } from '../types';
+import type { VehicleSpec, StageSpec, BoosterGroupSpec, EngineSpec, FinalThrustSpec, SatelliteSpec, RecoveryMode, RecoveryPlan, TargetedRecovery } from '../types';
 import { G0, P0 } from './constants';
 import { engineThrustAt, nozzleFlow, nozzleModel } from './nozzle';
 
@@ -117,6 +117,19 @@ export const TAILOFF_SPAN = 5;
 export const THROTTLE_WITH_BOOSTERS_AFTER_S = 20;
 /** The same for one stage: its own published time, or the general one, s after its ignition. */
 const throttledAfter = (spec: StageSpec): number => spec.throttleWithBoostersAfter ?? THROTTLE_WITH_BOOSTERS_AFTER_S;
+/** The level `since` s into a ramp of `ramp` s from `from` to `to`; `to` at once without a ramp. */
+const ramped = (from: number, to: number, since: number, ramp = 0): number =>
+  since >= ramp ? to : since <= 0 ? from : from + (to - from) * since / ramp;
+/**
+ * The most an engine may run at on `usable` kg, going down to its final thrust stage (`FinalThrustSpec`) before the
+ * cut-off; `flow` is its flow at full thrust. It reads the tanks and no clock: down a ramp of `ramp` s the flow goes from
+ * full to `level` evenly in time, so what is left to burn on it rises with the square of the level.
+ */
+function finalLevel(f: FinalThrustSpec | undefined, e: EngineSpec, usable: number, flow: number): number {
+  if (!f) return 1;
+  const left = usable / flow - f.level * (engineTailoffS(e) * (1 - Math.exp(-TAILOFF_SPAN)) + f.hold);
+  return left <= 0 ? f.level : f.ramp > 0 ? Math.min(1, Math.sqrt(f.level * f.level + 2 * (1 - f.level) * left / f.ramp)) : 1;
+}
 
 export function engineStartupS(e: EngineSpec): number {
   return e.startupS ?? (e.solid ? SOLID_STARTUP_S : LIQUID_STARTUP_S);
@@ -657,20 +670,39 @@ export class VehicleModel {
     return st.litEngines ? st.litEngines.length * st.engineFraction : st.spec.engine.count * st.engineFraction;
   }
 
+  /**
+   * The most the core may run at over [t, t + dt]: throttled back beside its strap-ons and up again after them
+   * (`StageSpec.throttleWithBoosters` and the fields with it), and down to its final thrust stage.
+   */
+  private coreProgramme(st: StageState, t: number, dt: number): number {
+    const s = st.spec, low = s.throttleWithBoosters;
+    let level = 1;
+    if (low !== undefined && st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) {
+      const since = t - st.ignitionTime - throttledAfter(s);
+      // a ramp is read at the middle of the step, its mean there: the steps of the point mass end on its two ends (`nextKnownChange`)
+      if (since >= -1e-9) level = ramped(1, low, since + 1e-9 + dt / 2, s.throttleWithBoostersRamp);
+    } else if (low !== undefined) {
+      const up = this.throttleUpAt(st);
+      if (up !== undefined) level = ramped(low, 1, t + dt / 2 - up, s.throttleUpAfterBoosters!.ramp);
+    }
+    return s.finalThrust ? Math.min(level, finalLevel(s.finalThrust, s.engine, this.usablePropellant(st), VehicleModel.enginesRunning(st) * engineMassFlow(s.engine))) : level;
+  }
+  /** When a core throttled back beside strap-ons begins to go up again, s after liftoff: `delay` after the last of them goes. */
+  private throttleUpAt(st: StageState): number | undefined {
+    const up = st.spec.throttleUpAfterBoosters, spent = up ? st.boosters.filter((b) => b.ignited && b.burnedOut) : [];
+    // `burnoutTime` is the separation's once a group has gone (`jettisonBooster`)
+    return up && spent.length ? Math.max(...spent.map((b) => b.burnoutTime + (b.attached ? b.spec.sepDelay ?? 1 : 0))) + up.delay : undefined;
+  }
+
   thrust(t: number, p: number, throttleCmd: number, dt = 0): ThrustResult {
     const st = this.active;
     const out: ThrustResult = { thrust: 0, mdot: 0, thrustFullVac: 0, coreThrottle: 0, boosterThrottle: 0, coreLevel: 0, boosterLevels: [], burning: false };
     if (!st) return out;
-    const boostersBurning = st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut);
     const e = st.spec.engine;
     const n = VehicleModel.enginesRunning(st);
     // core
     if (throttleCmd > 0 && st.ignited && !st.cutoff && !st.burnedOut && this.usablePropellant(st) > 0 && st.engineFraction > 0) {
-      let thr = throttleCmd;
-      if (boostersBurning && st.spec.throttleWithBoosters !== undefined) {
-        const tSince = t - st.ignitionTime;
-        if (tSince >= throttledAfter(st.spec) - 1e-9) thr = Math.min(thr, st.spec.throttleWithBoosters);
-      }
+      let thr = Math.min(throttleCmd, this.coreProgramme(st, t, dt));
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
       thr = Math.max(minT, Math.min(1, thr));
       let profile = 1;
@@ -704,7 +736,7 @@ export class VehicleModel {
         if (!(throttleCmd > 0) || this.usableBoosterPropellant(b) <= 0) continue;
         let profile = 1;
         if (be.solid) profile = this.solidProfileForBooster(b);
-        const thr = (be.solid ? 1 : Math.max(be.minThrottle ?? 1, Math.min(1, throttleCmd))) * boosterStepLevel(b.spec, b.commandClock);
+        const thr = Math.min((be.solid ? 1 : Math.max(be.minThrottle ?? 1, Math.min(1, throttleCmd))) * boosterStepLevel(b.spec, b.commandClock), this.boosterFinalLevel(b));
         level = VehicleModel.withinTank(thr * profile * startupFactor(be, t - b.startTime, dt), this.usableBoosterPropellant(b), be.count * engineMassFlow(be), dt);
         out.thrustFullVac += nb * be.thrustVac * profile;
         const flow = nozzleFlow(be, p, level);
@@ -766,6 +798,9 @@ export class VehicleModel {
     const level = st.stopLevel * tailoffFactor(e, t - st.cutoffTime, dt);
     if (!(dt > 0)) return level;
     return Math.min(level, this.usablePropellant(st) / (VehicleModel.enginesRunning(st) * engineMassFlow(e) * dt));
+  }
+  private boosterFinalLevel(b: BoosterState): number {
+    return finalLevel(b.spec.finalThrust, b.spec.engine, this.usableBoosterPropellant(b), b.spec.engine.count * engineMassFlow(b.spec.engine));
   }
   private boosterTailLevel(b: BoosterState, t: number, dt: number): number {
     const e = b.spec.engine;
@@ -837,7 +872,10 @@ export class VehicleModel {
         if (doneDrops < drops.length) after(st.ignitionTime + drops[doneDrops].t);
         if (st.spec.throttleWithBoosters !== undefined && st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut)) {
           after(st.ignitionTime + throttledAfter(st.spec));
+          if (st.spec.throttleWithBoostersRamp) after(st.ignitionTime + throttledAfter(st.spec) + st.spec.throttleWithBoostersRamp);
         }
+        const up = this.throttleUpAt(st);
+        if (up !== undefined) { after(up); after(up + st.spec.throttleUpAfterBoosters!.ramp); }
       }
     }
     // a fairing that goes on the clock or on a stage's ignition (the placard's own crossings are the flight's, `Staging.fairingGap`)
@@ -933,14 +971,10 @@ export class VehicleModel {
     const st = this.active;
     const res: { coreBurnout: boolean; boosterBurnout: BoosterState[]; hotIgnition?: StageState } = { coreBurnout: false, boosterBurnout: [] };
     if (!st) return res;
-    const boostersBurning = st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut);
     const e = st.spec.engine;
     const n = VehicleModel.enginesRunning(st);
     if (throttleCmd > 0 && st.ignited && !st.cutoff && !st.burnedOut && st.engineFraction > 0) {
-      let thr = throttleCmd;
-      if (boostersBurning && st.spec.throttleWithBoosters !== undefined && t - st.ignitionTime >= throttledAfter(st.spec) - 1e-9) {
-        thr = Math.min(thr, st.spec.throttleWithBoosters);
-      }
+      let thr = Math.min(throttleCmd, this.coreProgramme(st, t, dt));
       const minT = e.solid ? 1 : e.minThrottle ?? 1;
       thr = Math.max(minT, Math.min(1, thr));
       let profile = 1;
@@ -986,7 +1020,7 @@ export class VehicleModel {
         let profile = 1;
         if (be.solid) profile = this.solidProfileForBooster(b);
         const cmd = be.solid ? 1 : Math.max(be.minThrottle ?? 1, Math.min(1, throttleCmd));
-        const thr = cmd * boosterStepLevel(b.spec, b.commandClock);
+        const thr = Math.min(cmd * boosterStepLevel(b.spec, b.commandClock), this.boosterFinalLevel(b));
         const level = VehicleModel.withinTank(thr * profile * startupFactor(be, t - b.startTime, dt), this.usableBoosterPropellant(b), nb * engineMassFlow(be), dt);
         b.level = level;
         const flow = nb * engineMassFlow(be) * level;
@@ -1107,6 +1141,12 @@ export class VehicleModel {
     return this.usablePropellant(st) > 0 && st.engineFraction > 0 && !st.burnedOut;
   }
 
+  /** What a stage's drop tank (`StageSpec.dropTank`) still holds of the stage's `usable` kg, with the tank's own mass; none once it is off. */
+  static dropTankLeft(st: StageState, usable: number): { propellant: number; mass: number } | undefined {
+    const tank = st.spec.dropTank, propellant = tank ? st.propellant - (st.spec.propellantMass - tank.propellant) : 0;
+    return tank && propellant > 0 && propellant < usable ? { propellant, mass: tank.mass } : undefined;
+  }
+
   /**
    * Ideal remaining delta-v (vacuum Isp, no losses) from the current state,
    * summing the active stage and all stages above it.
@@ -1172,8 +1212,16 @@ export class VehicleModel {
         if (coreLeft > 0 && mass > coreLeft) dv += veCore * Math.log(mass / (mass - coreLeft));
         mass -= coreLeft;
       } else if (coreProp > 0 && mass > coreProp) {
-        dv += veCore * Math.log(mass / (mass - coreProp));
-        mass -= coreProp;
+        const tank = VehicleModel.dropTankLeft(st, coreProp);
+        if (tank) {
+          dv += veCore * Math.log(mass / (mass - tank.propellant));
+          mass -= tank.propellant + tank.mass;
+          dv += veCore * Math.log(mass / (mass - (coreProp - tank.propellant)));
+          mass -= coreProp - tank.propellant - tank.mass;
+        } else {
+          dv += veCore * Math.log(mass / (mass - coreProp));
+          mass -= coreProp;
+        }
       } else {
         mass -= coreProp;
       }
@@ -1223,6 +1271,17 @@ export class VehicleModel {
         continue;
       }
       const ve = G0 * isp;
+      const tank = VehicleModel.dropTankLeft(st, prop);
+      if (tank) {
+        const dvTank = ve * Math.log(mass / (mass - tank.propellant));
+        if (dvTank < dvRem) {
+          t += tank.propellant / flow;
+          dvRem -= dvTank;
+          mass -= tank.propellant + tank.mass;
+          prop -= tank.propellant;
+          boosterDry = -tank.mass;
+        }
+      }
       const dvStage = ve * Math.log(mass / (mass - prop));
       if (dvStage >= dvRem) {
         t += (mass / flow) * (1 - Math.exp(-dvRem / ve));

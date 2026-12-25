@@ -182,6 +182,21 @@ describe('custom vehicles (S02): validation', () => {
     expect(after('49.5')).toEqual(['stages[0].throttleWithBoostersAfter must be a finite number (got string)']);
   });
 
+  it('checks an engine programme and a drop tank (tests/engine-programme.test.ts)', () => {
+    const stage = (over: object) => problems((s) => { Object.assign(s.stages[1], over); });
+    expect(stage({ throttleWithBoostersRamp: 7, throttleUpAfterBoosters: { delay: 5, ramp: 6 }, finalThrust: { level: 0.38, ramp: 8, hold: 3 }, dropTank: { propellant: 14600, mass: 1000 } })).toEqual([]);
+    expect(stage({ throttleWithBoostersRamp: 61 })).toEqual(['stages[1].throttleWithBoostersRamp must be at most 60 (got 61)']);
+    expect(stage({ throttleUpAfterBoosters: 5 })).toEqual(['stages[1].throttleUpAfterBoosters must be an object (got 5)']);
+    expect(stage({ throttleUpAfterBoosters: { delay: 5 } })).toEqual(['stages[1].throttleUpAfterBoosters.ramp is required']);
+    expect(stage({ finalThrust: { level: 0, ramp: 8, hold: 3 } })).toEqual(['stages[1].finalThrust.level must be at least 0.01 (got 0)']);
+    expect(stage({ finalThrust: { level: 0.38, ramp: 8, hold: 3, tail: 1 } })).toEqual(['stages[1].finalThrust.tail is not a field of this version']);
+    expect(stage({ dropTank: { propellant: 1e5, mass: 4500 } })).toEqual(["stages[1].dropTank.mass must be less than the stage's dryMass (4500 of 4000 kg)"]);
+    expect(problems((s) => { s.stages[0].dropTank = { propellant: 1000, mass: 100 }; s.stages[0].boosters = [structuredClone(vehicleById('angaraa5').stages[0].boosters![0])]; }))
+      .toEqual(['stages[0].dropTank is for a stage without strap-ons']);
+    expect(problems((s) => { s.stages[0].boosters = [{ ...structuredClone(vehicleById('angaraa5').stages[0].boosters![0]), finalThrust: { level: 2, ramp: 8, hold: 3 } }]; }))
+      .toEqual(['stages[0].boosters[0].finalThrust.level must be at most 1 (got 2)']);
+  });
+
   it('checks a fairing jettison rule against the stages', () => {
     const rule = (stage: unknown, delay: unknown) => problems((s) => { s.fairing.sepAfterIgnition = { stage, delay }; });
     expect(rule('s2', 10)).toEqual([]);

@@ -152,7 +152,7 @@ const climbOf = (spec: VehicleSpec, payload: number): number => liftoffThrust(sp
  * Figures given for the six-DOF alone keep their rate, the least their stack flies on, and are not held to the two limits
  * above; their kick takes the same share. Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons
  * added and taken off: no stack is lost that flew on the gentle kicks of before the ascent plan. Angara-A5's published
- * masses have lost some of its own since (docs/PHYSICS.md section 5.2).
+ * figures have lost some of its own since (docs/PHYSICS.md section 5.2).
  */
 function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : undefined;

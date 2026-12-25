@@ -30,7 +30,7 @@
  * fixed by the B22 mean-thrust correction on the motor itself.
  */
 import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
-import { boosterSpec, fairingSpec, stageSpec } from './parts';
+import { boosterSpec, fairingSpec, stageSpec, type StageInstall } from './parts';
 
 // ---------------------------------------------------------------- the fleet
 //
@@ -121,7 +121,9 @@ const SOYUZ_21A_CARGO_PROGRAMME: [number, number][] = [
   [71, 49.68], [76, 46.65], [81, 43.68], [86, 40.99], [91, 38.39], [96, 36.17], [118, 31.17], [128, 24.17], [210, 15.11], [285, 9.11], [287.4, 9.11],
 ];
 /** Briz-M, on Proton-M and Angara-A5. */
-const briz = (): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8' });
+const briz = (install?: StageInstall): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8', ...install });
+/** The RD-191 of a URM-1 before its cut-off, on Angara-A5's strap-ons and core. */
+const URM1_FINAL_THRUST = { level: 0.38, ramp: 8, hold: 3 };
 /** Falcon 9's second stage, on Falcon 9 and Falcon Heavy. */
 const f9Stage2 = (): StageSpec => stageSpec('s2', { restartable: true, sepDelay: 3, ignitionDelay: 8, color: '#f2f2f2', accentColor: '#222' });
 
@@ -328,28 +330,33 @@ export const VEHICLES: VehicleSpec[] = [
     id: 'angaraa5', name: 'Angara-A5 / Briz-M', country: 'RU', manufacturer: 'Khrunichev',
     // 24.5 t to 200 km at 63°, 5.2 t to a transfer orbit with the Briz-M (the environmental impact statement of 2023, table 1.1; `ANGARA_EIS`, parts.ts)
     height: 55.4, payloadLEO: 24500, payloadGTO: 5200,
-    // "At the initial phase of Stage III operation": on the first flight ten
-    // seconds after the core separated (ILS, 23 December 2014), and the URM-2
-    // lights a second after separation here. The heating placard dropped it at
-    // T+302 s against flight 2's 340 s (docs/VALIDATION.md, F14).
-    fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 9 }, color: '#e8e8e8' }),
+    // "At the initial phase of Stage III operation" (ILS, 23 December 2014): the published plan of flight 2 lights the
+    // URM-2 at T+328 s and drops the fairing at T+340 s (docs/VALIDATION.md, F14 and F17).
+    fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
     stages: [
+      // The engines and separations as published (docs/VALIDATION.md, F17). The plan of flight 2, from liftoff: core to 30 % from
+      // T+44 to 51 s, strap-ons out at 206 and off at 209 s, core back to full from 214 to 220 s, out at 323 and off at 326 s, URM-2 at 328 s.
+      // The final thrust stage is the strap-ons' of flight 1 (Novosti Kosmonavtiki 02/2015); the core has the same module, and
+      // only its bench firings are published with one.
       stageSpec('urm1core', {
-        // the core went to 30 % at T+47 s on the first flight (Novosti Kosmonavtiki, https://omega-hyperon.livejournal.com/54769.html); the plan of the second had T+44 to 51 s
-        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3, throttleWithBoostersAfter: 49.5,
-        boosters: [boosterSpec('urm1', 4, { sepDelay: 1, color: '#f0f0f0' })],
+        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3, throttleWithBoostersAfter: 46.5, throttleWithBoostersRamp: 7,
+        throttleUpAfterBoosters: { delay: 5, ramp: 6 }, finalThrust: URM1_FINAL_THRUST,
+        boosters: [boosterSpec('urm1', 4, { sepDelay: 3, finalThrust: URM1_FINAL_THRUST, color: '#f0f0f0' })],
       }),
-      stageSpec('urm2', { sepDelay: 1, ignitionDelay: 1, color: '#f0f0f0' }),
-      briz(),
+      stageSpec('urm2', { sepDelay: 3, ignitionDelay: 2, color: '#f0f0f0' }),
+      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (RussianSpaceWeb), 1,000 kg empty (GCAT, "Briz-M DTB")
+      briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
-    // Chosen with the published masses (docs/VALIDATION.md, F17) by the rule of docs/PHYSICS.md §5.2: the gravity turn
-    // leaves the nose about 15° to come down, where the 3.1° at 0.30 °/s it had left it 40°, climbing too steeply to take
-    // 6.1 t to 500 km. A kick half a degree wider loses dispersed flights, and 0.1 °/s more breaks the stack up.
-    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.45, pitchMax: 25 },
-    // The rigid stack turns over later than the point mass: 3.5, 5.5 and 8° leave 2,838, 2,921 and 3,063 m/s on leo/25 and 2,495,
-    // 2,523 and 2,570 m/s on gto/50, where the point mass has 3,069 and 2,565, at up to 9° to the airflow above 500 Pa. 11° breaks it up.
-    guidanceDefaultsSixDof: { kickAngle: 8 },
+    // How fast it turns is set by where its stages may fall. The environmental statement of 2023 draws one zone for each of
+    // the three; on the statement's own launch, 0.33 °/s is the fastest turn that drops the third stage inside its zone
+    // whether it falls end-on or tumbling, with the core inside its zone's length and the strap-ons within 10 km of theirs
+    // (docs/VALIDATION.md, F17). 0.45 °/s, chosen before by the propellant left, carried 6.1 t to 500 km and dropped the
+    // third stage 2,000 km past its zone.
+    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.33, pitchMax: 25 },
+    // The rigid stack turns over later than the point mass. By the same three zones: 6° drops the third stage 70 to 170 km
+    // short of its zone's centre, 7° 10 to 120 km past it, 8° 320 to 440 km past it and outside.
+    guidanceDefaultsSixDof: { kickAngle: 7 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },
   {

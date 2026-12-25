@@ -372,10 +372,11 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
   /**
    * The probe can only ever make a verdict worse, so the thing to guard is the
    * other direction: every row the acceptance suite FLIES has to survive it.
-   * One of them is the reason the verdict does not compute this statically —
-   * `angaraa5/leo/25` is called beyond capability by the static sink arithmetic
-   * and delivers its orbit (`angaraa5/sso/25` was the other until the published
-   * masses of Angara-A5's stages, docs/VALIDATION.md, F17).
+   * `angaraa5/leo/25` and `angaraa5/sso/25` were the reason the verdict does not
+   * compute this statically: the static sink arithmetic called them beyond
+   * capability and they delivered their orbits, until Angara-A5's published
+   * figures put them beyond it (docs/VALIDATION.md, F17). It still does so with
+   * 5.4 t to 500 km, which delivers its orbit.
    */
   it('never fails a row the acceptance suite flies', () => {
     const wrong: string[] = [];

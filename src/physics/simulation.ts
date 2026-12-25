@@ -482,10 +482,17 @@ export class Simulation {
    * engine shut down as the FDIR shuts one (`shutEngines`, so the six-DOF budget loses that
    * chamber and the others steer on), or a new operating point for every engine — the stage's
    * spec is replaced by one with the shifted engine, which the point mass, the six-DOF mass model
-   * and the guidance all read. And the parts the stage drops on its way (`StageSpec.jettisons`).
+   * and the guidance all read. And the parts the stage drops on its way (`StageSpec.jettisons`), its empty tank among them
+   * (`StageSpec.dropTank`).
    */
   private engineSchedule(): void {
     const st = this.vehicle.active, events = st?.spec.engineEvents ?? [];
+    const tank = st?.spec.dropTank;
+    if (st && tank && st.propellant <= st.spec.propellantMass - tank.propellant) {
+      const { dropTank: _, ...rest } = st.spec;
+      st.spec = { ...rest, dryMass: st.spec.dryMass - tank.mass };
+      this.event('evt.tankSep', 'success', { ...this.stageParams(st) });
+    }
     if (!st || (!events.length && !st.spec.jettisons?.length) || !st.ignited || st.cutoff || st.burnedOut) return;
     const since = this.state.t - st.ignitionTime;
     let done = st.engineEventsDone ?? 0;

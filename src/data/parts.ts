@@ -998,15 +998,17 @@ export const fairingPart = (id: string): FairingPart => find(FAIRINGS, id, 'fair
 
 /** What a vehicle adds to a stage body where it installs it. */
 export type StageInstall = Partial<Pick<StageSpec, 'restartable' | 'sepDelay' | 'ignitionDelay' | 'throttleWithBoosters' | 'throttleWithBoostersAfter' | 'boosters'
+  | 'throttleWithBoostersRamp' | 'throttleUpAfterBoosters' | 'finalThrust' | 'dropTank'
   | 'color' | 'accentColor' | 'profile' | 'fins' | 'gridFins' | 'legs' | 'flaps' | 'nozzleLength' | 'jettisons' | 'engineEvents' | 'cutoffAt' | 'hotStage'>>;
 /** What a vehicle adds to a strap-on body, besides how many. */
-export type BoosterInstall = Partial<Pick<BoosterGroupSpec, 'igniteAt' | 'sepDelay' | 'color' | 'conicalTop' | 'baseOffset' | 'thrustSteps'>>;
+export type BoosterInstall = Partial<Pick<BoosterGroupSpec, 'igniteAt' | 'sepDelay' | 'color' | 'conicalTop' | 'baseOffset' | 'thrustSteps' | 'finalThrust'>>;
 /** What a vehicle adds to a fairing: when it is jettisoned, and its livery. */
 export type FairingInstall = Pick<FairingSpec, 'sepAltitude'> & Partial<Pick<FairingSpec, 'sepTime' | 'sepAfterIgnition' | 'color'>>;
 
 const STAGE_INSTALL_FIELDS: ReadonlySet<string> = new Set(['restartable', 'sepDelay', 'ignitionDelay', 'throttleWithBoosters', 'throttleWithBoostersAfter', 'boosters',
+  'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust', 'dropTank',
   'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt', 'hotStage']);
-const BOOSTER_INSTALL_FIELDS: ReadonlySet<string> = new Set(['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps']);
+const BOOSTER_INSTALL_FIELDS: ReadonlySet<string> = new Set(['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps', 'finalThrust']);
 const FAIRING_INSTALL_FIELDS: ReadonlySet<string> = new Set(['sepAltitude', 'sepTime', 'sepAfterIgnition', 'color']);
 const ENGINE_OPTIONAL_FIELDS = ['minThrottle', 'solid', 'peakFactor', 'vacuumOnly', 'startupS', 'tailoffS'] as const;
 

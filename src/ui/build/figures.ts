@@ -10,6 +10,7 @@
  */
 import { t } from '../../i18n';
 import type { VehicleSpec } from '../../types';
+import type { PhaseKind } from '../../design/budget';
 import type { StageRow, StageTable } from '../../design/stage-table';
 import { stageName } from '../names';
 import { el, num } from '../orbit/dom';
@@ -24,7 +25,7 @@ export const unbroken = (s: string): string => s.replace(/ /g, '\u00a0');
 
 export const mass = (kg: number): string => (kg >= 10_000 ? `${num(kg / 1000, kg >= 100_000 ? 0 : 1)} ${t('u.t')}` : `${num(kg)} ${t('u.kg')}`);
 
-const phaseLabel = (kind: string): string => (kind === 'parallel' ? t('build.fig.parallel') : t('build.fig.core'));
+const PHASE_LABEL: Readonly<Record<PhaseKind, string>> = { parallel: 'build.fig.parallel', core: 'build.fig.core', tank: 'build.fig.tank', serial: 'build.fig.serial' };
 
 /** A cell of one line, or of one line per phase with its label. */
 function lines(parts: { label?: string; value: string }[]): HTMLElement[] {
@@ -48,8 +49,8 @@ function cells(r: StageRow): { dv: HTMLElement[]; burn: HTMLElement[]; tw: HTMLE
   const split = r.phases.length > 1;
   const straps = r.boosters.map((b) => ({ label: `${t('build.fig.strapOns')} ×${b.count}`, b }));
   return {
-    dv: split ? lines([{ value: ms(r.dv) }, ...r.phases.map((p) => ({ label: phaseLabel(p.phase), value: ms(p.dv) }))]) : lines([{ value: ms(r.dv) }]),
-    burn: split ? lines(r.phases.map((p) => ({ label: phaseLabel(p.phase), value: sec(p.burnTime) }))) : lines([{ value: sec(r.phases[0].burnTime) }]),
+    dv: split ? lines([{ value: ms(r.dv) }, ...r.phases.map((p) => ({ label: t(PHASE_LABEL[p.phase]), value: ms(p.dv) }))]) : lines([{ value: ms(r.dv) }]),
+    burn: split ? lines(r.phases.map((p) => ({ label: t(PHASE_LABEL[p.phase]), value: sec(p.burnTime) }))) : lines([{ value: sec(r.phases[0].burnTime) }]),
     tw: lines([{ value: tw(r.twIgnition) }]),
     eps: lines([{ value: ratio(r.structuralRatio) }, ...straps.map((s) => ({ label: s.label, value: ratio(s.b.structuralRatio) }))]),
     prop: lines([{ value: ratio(r.propellantFraction) }, ...straps.map((s) => ({ label: s.label, value: ratio(s.b.propellantFraction) }))]),

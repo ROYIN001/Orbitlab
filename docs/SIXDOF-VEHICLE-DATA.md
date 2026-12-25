@@ -429,7 +429,7 @@ Soyuz-2.1a included:
 Per-vehicle six-DOF guidance: where the point-mass programme pitches over at an angle of attack a
 rigid airframe cannot hold near max-Q, the vehicle carries its own six-DOF overrides
 (`guidanceDefaultsSixDof` in `src/data/vehicles.ts`): Soyuz-2.1a's early, longer kick (the
-programme it was accepted with), Angara-A5's 8°, and three historical vehicles' (Vostok, Mercury-Redstone, Saturn V 506) likewise. Falcon 9's 3.5° kick,
+programme it was accepted with), Angara-A5's 7° (8° when the tables below were flown), and three historical vehicles' (Vostok, Mercury-Redstone, Saturn V 506) likewise. Falcon 9's 3.5° kick,
 fitted to webcast telemetry (VALIDATION.md, F5), was retired on 2026-12-24, and so were Sputnik's 5° and Vostok-K's 4° over 12 s:
 both models fly one programme (PHYSICS.md §5.2).
 

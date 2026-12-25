@@ -20,7 +20,8 @@ values"); it lacks Falcon 9's 22 kPa throttle bucket and Sputnik's core load. Th
 vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS.md) §5.2).
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
-fairing jettison rule (§4, F14); Angara-A5 took the published masses of its stages (§4, F17). None of these was fitted.
+fairing jettison rule (§4, F14); Angara-A5 took the published masses of its stages, its
+engine programme and a pitch-over set by its drop zones (§4, F17). None of these was fitted.
 
 [§10](#10-re-running) records the W-L comparisons, including the rows whose agreement changed.
 The dated tables in §§2–4 describe the runs on which the earlier findings were based.
@@ -131,8 +132,11 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Soyuz-2.1a | the two payload sections' fairings, 3.0 m: 9.5 m (crewed, 11S517A3) and 10.4 m (cargo, 11S517A2) long; 1 645 and 1 100 kg | input / derived / estimate | the 3.0 m: RKTs Progress for 11S517A2; the lengths: Arianespace's drawing (CSG User's Manual, Table A5-1); the masses: estimates | — | 2026-10-01 |
 | Soyuz-2.1a | escape tower 1 740 kg; upper fairing 1 180 kg | estimate | the escape model's head (PHYSICS.md §8.3); KTRV gives the ДУ САС 855М 1 930 kg | — | 2026-10-01 |
 | Soyuz-2.1a | the four fairing motors, 135 kN for about 3 s, in pairs 0.32 s apart | input / estimate | KTRV: 56 kg, about 3 s, 2.4–4.5 tf each, flown at the middle; SoyCOM for the pairs | MS-10 102 km against 93 km | 2026-10-01 |
-| Angara-A5 | propellant and dry mass of the URM-1 strap-ons and core and of the URM-2 | derived | the working load, the load spent before liftoff and the reserves of the 2023 environmental impact statement's mass tables (F17) | 24.4 t on three stages to 200 km at 63.1° against the published 24.5 | 2026-12-24 |
-| Angara-A5 | the core to 30 % 49.5 s after its ignition | input | T+47 s on the first flight (*Novosti Kosmonavtiki*) | — | 2026-12-24 |
+| Angara-A5 | propellant and dry mass of the URM-1 strap-ons and core and of the URM-2 | derived | the working load, the load spent before liftoff and the reserves of the 2023 environmental impact statement's mass tables (F17) | 23.8 t on three stages to 200 km at 63.1° against the published 24.5 | 2026-12-24 |
+| Angara-A5 | the core to 30 % from T+44 to 51 s and back to 100 % from 5 to 11 s after the strap-ons part; the strap-ons and the core part 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | input | the plan of flight 2 (F17) | the three cut-offs within 1 % of the same plan's | 2026-12-25 |
+| Angara-A5 | the RD-191's final thrust stage: 38 % reached in 8 s, held 3 s, then cut off | input / estimate | the strap-ons of flight 1 (*Novosti Kosmonavtiki* 02/2015); the core's by analogy, from bench firings (F17) | — | 2026-12-25 |
+| Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | RussianSpaceWeb; GCAT's stage list (F17) | 4.8 t to the orbit published for 5.2 t (4.4 t with the tank kept) | 2026-12-25 |
+| Angara-A5 | pitch-over 3.5° at 0.33 °/s, 7° in six-DOF | set by hand | the three drop zones of the 2023 environmental impact statement (F17) | flight 1's heights within 3 % and speeds within 3 % | 2026-12-25 |
 | Saturn V (AS-506) | S-IC tilt programme | input | FER Fig. 11-1 digitised (±0.5°); its frame turned to the local horizon with D5-15560-6's range angle (derived; the same table's flight-path angles are a check, a weak overlap: the angle is at most 1.7° by T+204 s) | OECO 65.8 km / 2,770 m/s against 66.1 / 2,764; SECO −0.9 s | 2026-10-01 |
 | Saturn V (AS-506) | F-1 flow 2,654.8 kg/s (6,886.2 / 7,914.6 kN) | derived | FER Table 5-2 over Table 2-2's engine-seconds, less the GOX kept (Table 20-9); Fig. 5-3 and Table 20-9's mainstage use (0.04 % apart) are checks | liftoff thrust 34.4 MN against 34.35 | 2026-10-01 |
 | Saturn V (AS-506) | S-IC load 2,102,829 kg, dry 164,995 kg | derived | FER Table 5-2, Table 20-9; the 27.9 t the model burns on the pad from its T−2.5 s start (measured: it moves if the fleet's start rule does) | liftoff 2,898.9 t against 2,899.0; the LOX out at T+161.40 s against 161.63 is by construction, not a result | 2026-10-01 |
@@ -1314,17 +1318,18 @@ MECO at T+174.0 s (six-DOF 174.2 s), max Q at T+51.3 s and fairing jettison at T
 
 | milestone | unit | published | point mass | six-DOF | tolerance |
 | --- | --- | ---: | ---: | ---: | ---: |
-| stage1Cutoff time | s | 206.0 | 202.4 (−2 %) | 202.4 (−2 %) | ±20.6 |
-| stage1Sep time | s | 209.0 | 203.4 (−3 %) | 203.4 (−3 %) | ±20.9 |
-| stage2Cutoff time | s | 323.0 | 310.6 (−4 %) | 310.6 (−4 %) | ±32.3 |
-| stage2Sep time | s | 326.0 | 311.6 (−4 %) | 311.6 (−4 %) | ±32.6 |
-| stage3Ign time | s | 328.0 | 312.6 (−5 %) | 312.6 (−5 %) | ±32.8 |
-| fairing time | s | 340.0 | 321.6 (−5 %) | 321.6 (−5 %) | ±34.0 |
-| stage3Cutoff time | s | 746.0 | 729.3 (−2 %) | 729.3 (−2 %) | ±74.6 |
-| brizSep time | s | 748.0 | 731.3 (−2 %) | 731.3 (−2 %) | ±74.8 |
+| stage1Cutoff time | s | 206.0 | 206.6 (0 %) | 206.6 (0 %) | ±20.6 |
+| stage1Sep time | s | 209.0 | 209.6 (0 %) | 209.6 (0 %) | ±20.9 |
+| stage2Cutoff time | s | 323.0 | 325.2 (+1 %) | 325.4 (+1 %) | ±32.3 |
+| stage2Sep time | s | 326.0 | 328.2 (+1 %) | 328.4 (+1 %) | ±32.6 |
+| stage3Ign time | s | 328.0 | 330.2 (+1 %) | 330.4 (+1 %) | ±32.8 |
+| fairing time | s | 340.0 | 342.2 (+1 %) | 342.4 (+1 %) | ±34.0 |
+| stage3Cutoff time | s | 746.0 | 747.0 (0 %) | 747.1 (0 %) | ±74.6 |
+| brizSep time | s | 748.0 | 749.0 (0 %) | 749.1 (0 %) | ±74.8 |
 
-Measured on 2026-12-24 with the published masses (F17). Before them the core cut off at 330.6 / 330.8 s and the fairing
-came off at 341.6 / 341.8 s.
+Measured on 2026-12-25 with the published masses, engine programme and separations (F17). The programme and the delays between
+the events are taken from this same plan, so only the three cut-offs are a check: they say when the tanks run dry. On the masses
+alone the core had cut off at 310.6 s, and on the round figures before them at 330.6 / 330.8 s.
 
 The Proton-M and Angara-A5 fairing rows are measured with the jettison rule of F14, and Proton-M
 with its published stage propellant loads (F14). On the heating placard and the earlier loads the
@@ -1337,7 +1342,7 @@ rule and its six-DOF kick (F14).
 
 **What agrees.**
 
-- **Angara-A5:** every time is within 5 % but the fairing, 5.4 % early (all within 3 % before the published masses, F17).
+- **Angara-A5:** the three cut-offs are within 1 % of flight 2's plan. The other times follow from them by the plan's own delays (F17).
 - **Atlas V 551, Proton-M and H-IIA 202:** the staging times are within 7 % (Atlas V and Proton)
   and 3 % (H-IIA, as flown).
 - **PSLV-XL:** the second-stage separation agrees in time, altitude and inertial speed.
@@ -1436,9 +1441,9 @@ documents say instead:
   ILS describes Angara-A5's as "at the initial phase of Stage III operation", ten seconds after
   the core separated on the first flight (23 December 2014). Both now fly that rule,
   `fairing.sepAfterIgnition`: ten seconds after the Proton third stage lights, nine after the
-  URM-2 does (it lights a second after separation). The rule comes from the operator's guide and
+  URM-2 did (it lit a second after separation; since F17 it is flight 2's own 12 s after it lights). The rule comes from the operator's guide and
   from Angara's first flight; Telstar 14R and Angara flight 2 are the check. Proton comes off at
-  T+342.6 / 342.5 s against 347 s (−1 %), Angara at T+341.6 / 341.8 s against 340 s (T+321.6 s since F17). The Proton
+  T+342.6 / 342.5 s against 347 s (−1 %), Angara at T+341.6 / 341.8 s against 340 s (T+342.2 / 342.4 s since F17, whose plan is that flight's). The Proton
   row is not fully independent of the guide's 348 s, since the model's third stage lights at
   332.6 s, near the flight's 327 s, but it is timed by the model's own staging.
 - *The early jettison had been hiding a Proton shortfall.* Carrying the 2 t fairing to T+339 s
@@ -1503,40 +1508,76 @@ cannot use counts as dry mass. The statement keeps the URM-2's 1 112 kg in its m
 reserve, and gives no reason. Counting it as propellant, to burn when a launch needs it, is this project's reading.
 
 The same tables give the RD-191 pair (196 and 212.6 tf, 310.7 and 337.4 s), the RD-0124A (30 tf, 359 s), and 5.2 t to a transfer
-orbit with a Briz-M (the app had 5.4 t). The core goes to 30 % 49.5 s after its ignition, T+47 s on the first flight
-(*Novosti Kosmonavtiki*; the plan of the second had T+44 to 51 s), where the app had twenty seconds after it.
+orbit with a Briz-M (the app had 5.4 t).
 
-*What it was checked with.* No figure was chosen to meet these.
+*The engines and separations.* On the masses alone the strap-ons parted 10 s before flight 1's and the core 19 s before it. The
+RD-191s were cut off at full thrust, the core went to 30 % and back in a step, and the stages parted a second after cut-off. All of
+that is published, and since 2026-12-25 it is flown (`StageSpec.finalThrust`, `throttleWithBoostersRamp`, `throttleUpAfterBoosters`):
 
-| check | published | before | now |
+| from liftoff | published | where |
+| --- | --- | --- |
+| core from 100 to 30 % | T+44 to 51 s | the plan of flight 2; *Novosti Kosmonavtiki* 02/2015 has T+47 s on flight 1 |
+| strap-ons down to 38 % in 8 s, held 3 s, cut off | T+200 to 211 s on flight 1 | *Novosti Kosmonavtiki* 02/2015 |
+| strap-ons part 3 s after cut-off; core back to 100 % | T+209 s; T+214 to 220 s | the plan of flight 2 |
+| core parts 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | T+326, 328 and 340 s | the plan of flight 2 |
+
+The core is given the strap-ons' final thrust stage: it is the same module, but only its bench firings are published with one
+(in a thesis on this engine's control, Moscow Aviation Institute, 2015), and without it the core cuts off 4 s earlier. The times are inputs now, so what is left to
+compare is when the tanks run dry: T+206.6 s for the strap-ons, 325.2 s for the core and 747.0 s for the URM-2, where the plan
+of flight 2 has 206, 323 and 746.
+
+*The pitch-over, from the drop zones.* The statement's table 1.8 draws the area each spent stage falls in: 870, 2 318 and 8 250 km from the
+pad, 120, 160 and 400 km long. A stage may fall end-on or tumbling, and both were flown, with the vehicle on the statement's own
+launch (180.9 × 196.9 km at 63.4°, its head mass, the 1 112 kg left in the URM-2). Distance past the zone's centre along its length, km:
+
+| turn | strap-ons, ±60 | core, ±80 | URM-2, ±200 |
 | --- | ---: | ---: | ---: |
-| the three stages alone to 200 km at 63.1° from Plesetsk, payload | 24.5 t | 27.5 t, 335 kg of propellant left | 24.4 t to 189 × 200 km; 24.5 t reaches 153 × 200 km |
-| table 1.2's head of 24.0 t, flown to page 67's parking orbit (180.9 × 196.9 km at 63.4°; that the two belong to one launch is our reading): left in the URM-2 beyond its reserves | 1 112 kg | 3 750 kg | 516 kg |
-| flight 1 at T+211.3 s, its strap-ons' cut-off: height and speed | 90.4 km, 3 049 m/s | −16 %, +4 % | −10 %, +7 % |
-| the same at T+327.9 s, its core's cut-off | 161.7 km, 4 807 m/s | −7 %, +8 % | −1 %, +5 % |
-| the same at T+738.4 s, its URM-2's separation | 215.9 km, 7 144 m/s | −1 %, +6 % | −1 %, +6 % |
+| 0.30 °/s | +27 to +62 | −13 to +43 | −294 to −201 |
+| **0.33 °/s, flown** | +30 to +67 | +9 to +66 | +26 to +131 |
+| 0.34 °/s | +31 to +68 | +17 to +73 | +146 to +254 |
+| 0.45 °/s, as it was | +25 to +70 | +87 to +149 | +2 087 to +2 265 |
+| 0.33 °/s in six-DOF, kick of 7° | +29 to +66 | +9 to +66 | +13 to +117 |
 
-The 24.4 t burns the 1 112 kg; with them left aboard the model takes 23.2 t. The heights and speeds of flight 1 (six-DOF, read
-at the flight's own clock times) are [RussianSpaceWeb's](http://www.russianspaceweb.com/angara5_flight1.html), taken from the
-broadcast's animation, not telemetry. The model's stages leave earlier than the flight's, and set event against event it is lower:
-at its own strap-on cut-off (T+202.4 s) 74.5 km and 3 146 m/s (−18 %, +3 %), at its core's (T+310.6 s) 147.9 km and
-5 010 m/s (−9 %, +4 %), at the URM-2's separation (T+730.2 s) −1 % and +6 %. *Novosti Kosmonavtiki* has the strap-ons leave at
-80 km, and the model's leave at 75. With a six-DOF kick of 3.5° in place of its 8° the model comes nearer to the flight at the
-strap-ons' cut-off (−5 %, +5 %) and has 225 m/s less left with 6.1 t at 500 km; the kick is chosen by the second, not by the flight.
+0.33 °/s is the fastest turn that puts the URM-2 inside its zone both ways, and the core with it; slower turns leave less propellant. The strap-ons
+hardly tell the rates apart, and end-on they come down 6 to 7 km past their edge. Across the track the strap-ons and the URM-2 are inside,
+and the core is 7 to 10 km outside (32 to 35 km from the axis, where the zone is 50 km wide). Every 100 kg
+more on top brings the URM-2 down about 100 km shorter, so the second decimal of the rate is only as good as the head mass.
 
-*What got worse, and why it stays.* The strap-ons now separate 10 s before flight 1's (T+203.4 s for 213.7) and the core
-19 s before it (T+311.6 s for 330.9, which the round figures met within a second). The RD-191 also has a "main mode" of 185 and
-201.6 tf in the same tables, 5 % under its rating, and at its flow the strap-ons' working load lasts the published 214 s to
-the second. When an engine changes from the rating to the main mode is not published. Held from liftoff, the main mode takes
-23.3 t to the 200 km circle, on a slower turn of its own (3.5° at 0.30 °/s; at the app's 0.45 the stack breaks up at T+134 s),
-where the rating takes the published 24.5 t within 0.1 t; and no pitch-over tried with it takes 6.1 t under a Briz-M to the
-500 km preset. So the model keeps the rating, and stages early.
+*The Briz-M's tank.* The Briz-M carries 14.6 of its 19.8 t of propellant in a ring tank that it drops when it is empty
+([RussianSpaceWeb](http://www.russianspaceweb.com/briz.html); the statement names the tank too), 1 000 kg
+(GCAT's stage list, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5; Proton-M's Briz-M has the same tank
+and is left as it was, for a change of its own.
+
+*What it was checked with.* No figure was chosen to meet these; the drop zones above were not used again. "Masses only" is the same vehicle before the programme, the pitch-over and the tank.
+
+| check | published | before F17 | masses only | now |
+| --- | ---: | ---: | ---: | ---: |
+| flight 1 at T+211.3 s, its strap-ons' cut-off: height and speed | 90.4 km, 3 049 m/s | −16 %, +4 % | −10 %, +7 % | +1 %, 0 % |
+| the same at T+327.9 s, its core's cut-off | 161.7 km, 4 807 m/s | −7 %, +8 % | −1 %, +5 % | +3 %, +1 % |
+| the same at T+738.4 s, its URM-2's separation | 215.9 km, 7 144 m/s | −1 %, +6 % | −1 %, +6 % | 0 %, +3 % |
+| Briz-M to 5 500 × 35 786 km at 25°, payload | 5.2 t | — | 4.7 t | 4.8 t (4.4 t with the tank kept) |
+| the three stages alone to 200 km at 63.1° from Plesetsk, payload | 24.5 t | 27.5 t | 24.4 t | 23.8 t |
+| table 1.2's head of 24.0 t, flown to page 67's parking orbit (180.9 × 196.9 km at 63.4°; that the two belong to one launch is our reading): left in the URM-2 beyond its reserves | 1 112 kg | 3 750 kg | 516 kg | 21 kg |
+
+The heights and speeds of flight 1 (six-DOF, read at the flight's own clock times) are
+[RussianSpaceWeb's](http://www.russianspaceweb.com/angara5_flight1.html), taken from the broadcast's animation, not telemetry.
+The last speed is the flight's own: its URM-2 burnt 400.5 s where the plan of flight 2 has 418 and the model 417, and stopped short of an orbit
+with propellant aboard. How much is not published, so it is not flown.
+
+The orbit behind the 5.2 t (perigee 5 500 km, 25°, 1 499 m/s from the geostationary orbit) is
+[RussianSpaceWeb's](http://www.russianspaceweb.com/angara5.html); the app's own transfer orbit, 250 km up and at the launch's plane, takes
+much less, and 5.7 t reach it. With the 0.45 °/s of before and the tank dropped the model takes the 5.2 t; what is lost at 0.33 is
+the steeper climb's, which the weak Briz-M has to make good. A real launch is planned for its own payload, and the app flies one pitch-over for
+every payload. The two three-stage rows fly an ascent the app searches for them ([PHYSICS.md](PHYSICS.md) §5.3), so the pitch-over does not
+touch them; throttling down before the cut-off and the later separations cost them 0.6 t.
 
 *What does not close, or was not taken.*
 
+- The RD-191's "main mode" of 185 and 201.6 tf in the same tables, 5 % under its rating: when it is used is not published, so
+  the model keeps the rating.
 - The model burns 6.3 t before liftoff where the statement has 4.8, and does not carry the 0.6 t that is vented in flight or run
   through the URM-2 before it lights: it leaves the pad 2.2 t lighter (760.3 t for 762.4). The 1.5 t burnt too early costs about
-  0.1 t of payload and the 0.6 t not carried gains about as much, so the 24.4 t hardly moves.
+  0.1 t of payload and the 0.6 t not carried gains about as much.
 - The URM-2's published 421 s of burn does not follow from its load at 30 tf and 359 s: that is 403 s for the working load and
   416 s for what the model burns.
 - Table 1.1 prints 212.6 tf as the RD-191's thrust on the ground; table 1.6 has it in vacuum, with 196 on the ground, and that
@@ -1545,16 +1586,17 @@ where the rating takes the published 24.5 t within 0.1 t; and no pitch-over trie
 - The fairing is 2 000 kg in the mass table and 2 280 kg, 17.7 m long, in the statement's section 1.2.3 (the 14S746). The app
   keeps 2 000 kg and 15 m, shared with Proton-M; the 280 kg are worth about 0.1 t of payload to 200 km.
 - The Briz-M keeps the app's 19 800 kg of propellant, the figure of ILS's Proton guide too. The statement has the same mass
-  filled (22.16 t) but at most 18.8 t in the tanks, which with 5.2 t aboard is about 400 m/s less (3 710 m/s for 4 110).
+  filled (22.16 t) but at most 18.8 t in the tanks, which with 5.2 t aboard is about 400 m/s less.
+- The app launches to the lowest plane the pad gives (62.98° for a transfer orbit), 0.2 to 0.4° under the statement's, so there its stages
+  fall beside the published zones, not in them.
 - The statement's mixture ratios (2.75 for the RD-191; 2.50 by the URM-2's tanks) and the RD-0124A's ±4.5° stay at the six-DOF
   model's estimates, 2.6 and 4°; so do the drawn lengths (the statement has 28.2 m along the strap-ons and 8.1 m for the URM-2).
 
-*What it moves.* A Briz-M sits on the three stages in every flight of the app, and they now carry less: at most 7.3 t to
-the 500 km preset (10.0 t before, on the same ascent plan with the pitch-over it had then), 4.3 t to the sun-synchronous one
-(7.0 t). Those are the point mass's; six-DOF takes 7.1 t to 500 km and loses 7.3, and flies the other two limits. So the
-fleet's row of 6.1 t to the sun-synchronous orbit is lost in both flight models (`angaraa5/sso/25`, tests/fleet-harness.ts).
-The transfer orbit flies as before to 90 % of its rating, and to 7.3 t (§10 has every row, before and after). The pitch-over
-was chosen again for these masses, and the six-DOF keeps its own 8° ([PHYSICS.md](PHYSICS.md) §5.2).
+*What it moves.* A Briz-M sits on the three stages in every flight of the app, and they carry less under it: at most 5.6 t to
+the 500 km preset (10.0 t before F17, on the same ascent plan with the pitch-over it had then) and 2.7 t to the sun-synchronous one
+(7.0 t); six-DOF takes 5.4 t to 500 km and loses 5.5, and takes at least 2.6 t to the other. Nothing is published for either orbit, so these are the model's alone. The fleet's rows of 6.1 t to both are lost in
+both flight models (`angaraa5/leo/25` and `angaraa5/sso/25`, tests/fleet-harness.ts). The transfer orbit flies as before to 90 % of its
+rating, and to 5.7 t (§10 has every row, before and after). The six-DOF keeps a kick of its own ([PHYSICS.md](PHYSICS.md) §5.2).
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -5102,26 +5144,30 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
-### Angara-A5 on its published masses (2026-12-24)
+### Angara-A5 on its published figures (2026-12-25)
 
-The masses, propellant, engine figures, throttle time and pitch-over of F17 (§4) move every flight of Angara-A5, and no other
+The masses, propellant, engine programme, separations, drop tank and pitch-over of F17 (§4) move every flight of Angara-A5, and no other
 vehicle's. "Before" is the ascent plan of the section below on the round figures; both columns fly the vehicle's own guidance.
 
 | target, share of the rating | payload | point mass before | point mass now | six-DOF before | six-DOF now |
 | --- | --- | --- | --- | --- | --- |
-| 500 km, 25 % | 6,125 kg | 493 × 504 km, 3,632 m/s left | 500 × 511 km, 3,069 m/s left | 496 × 503 km, 3,659 m/s left | 500 × 510 km, 3,063 m/s left |
-| 500 km, 50 % | 12,250 kg | lost at T+697 s | lost at T+624 s | lost at T+828 s | lost at T+648 s |
-| 500 km, 90 % | 22,050 kg | lost at T+165 s | lost at T+228 s | lost at T+165 s | lost at T+424 s |
-| sun-synchronous, 600 km, 25 % | 6,125 kg | 597 × 604 km, 3,033 m/s left | lost at T+1127 s | 600 × 606 km, 3,094 m/s left | lost at T+1171 s |
-| sun-synchronous, 600 km, 50 % | 12,250 kg | lost at T+295 s | lost at T+531 s | lost at T+348 s | lost at T+514 s |
-| sun-synchronous, 600 km, 90 % | 22,050 kg | lost at T+156 s | lost at T+193 s | lost at T+158 s | lost at T+311 s |
-| transfer orbit, 25 % | 1,350 → 1,300 kg | 250 × 35,715 km, 3,413 m/s left | 250 × 35,736 km, 3,450 m/s left | 245 × 35,715 km, 3,411 m/s left | 245 × 35,715 km, 3,448 m/s left |
-| transfer orbit, 50 % | 2,700 → 2,600 kg | 250 × 35,719 km, 2,602 m/s left | 250 × 35,716 km, 2,565 m/s left | 245 × 35,715 km, 2,605 m/s left | 245 × 35,715 km, 2,570 m/s left |
-| transfer orbit, 90 % | 4,860 → 4,680 kg | 250 × 35,719 km, 1,741 m/s left | 250 × 35,715 km, 1,453 m/s left | 245 × 35,714 km, 1,744 m/s left | 245 × 35,715 km, 1,465 m/s left |
+| 500 km, 25 % | 6,125 kg | 493 × 504 km, 3,632 m/s left | lost at T+1553 s | 496 × 503 km, 3,659 m/s left | lost at T+1540 s |
+| 500 km, 50 % | 12,250 kg | lost at T+697 s | lost at T+609 s | lost at T+828 s | lost at T+606 s |
+| 500 km, 90 % | 22,050 kg | lost at T+165 s | lost at T+398 s | lost at T+165 s | lost at T+435 s |
+| sun-synchronous, 600 km, 25 % | 6,125 kg | 597 × 604 km, 3,033 m/s left | lost at T+912 s | 600 × 606 km, 3,094 m/s left | lost at T+914 s |
+| sun-synchronous, 600 km, 50 % | 12,250 kg | lost at T+295 s | lost at T+535 s | lost at T+348 s | lost at T+529 s |
+| sun-synchronous, 600 km, 90 % | 22,050 kg | lost at T+156 s | lost at T+381 s | lost at T+158 s | lost at T+385 s |
+| transfer orbit, 25 % | 1,350 → 1,300 kg | 250 × 35,715 km, 3,413 m/s left | 251 × 35,719 km, 3,988 m/s left | 245 × 35,715 km, 3,411 m/s left | 245 × 35,716 km, 3,980 m/s left |
+| transfer orbit, 50 % | 2,700 → 2,600 kg | 250 × 35,719 km, 2,602 m/s left | 251 × 35,727 km, 2,779 m/s left | 245 × 35,715 km, 2,605 m/s left | 246 × 35,715 km, 2,772 m/s left |
+| transfer orbit, 90 % | 4,860 → 4,680 kg | 250 × 35,719 km, 1,741 m/s left | 251 × 35,723 km, 1,376 m/s left | 245 × 35,714 km, 1,744 m/s left | 252 × 35,715 km, 1,362 m/s left |
 
-The recorded values that hold those flights were taken again: Angara-A5's two rows of `tests/d01-fleet-fingerprint.test.ts`, the
-fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`, its two hashes in `tests/flex-golden-harness.ts`, its row
-of `tests/heavy/sixdof-fingerprint.test.ts`, and the RD-191's rows of `tests/fixtures/astro/wl/`. Each has its reason beside it.
+What is left counts the ring tank's drop where it is still aboard. The heaviest payloads that arrive are 5.6 t at 500 km (5.4 in six-DOF),
+2.7 t at the sun-synchronous orbit and 5.7 t at the transfer orbit.
+
+The recorded values that hold those flights were taken again: Angara-A5's rows of `tests/d01-fleet-fingerprint.test.ts` (with
+`gto/50` as a new one), the fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`, its two hashes in
+`tests/flex-golden-harness.ts`, its row of `tests/heavy/sixdof-fingerprint.test.ts`, and the RD-191's rows of
+`tests/fixtures/astro/wl/`. `angaraa5/leo/25` joined the flights beyond the vehicle in `tests/fleet-harness.ts`. Each has its reason beside it.
 
 ### The ascent planned on the whole burn (2026-12-24)
 

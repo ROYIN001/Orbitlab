@@ -93,7 +93,7 @@ const ROWS: { name: string; cfg: () => MissionConfig; liquidFirst: boolean; unti
   { name: 'the step-halving case\'s Falcon 9 to the ISS', cfg: f9iss, liquidFirst: true, until: 1500 },
   { name: 'ariane64/gto/50', cfg: () => fleetRow('ariane64/gto/50'), liquidFirst: false, until: 1500 },
   { name: 'vegac/sso/50', cfg: () => fleetRow('vegac/sso/50'), liquidFirst: false, until: 1500 },
-  // the only row whose core throttles at a time of its own (`throttleWithBoostersAfter`)
+  // the only row whose core throttles at a time of its own (`throttleWithBoostersAfter`), down a ramp and up again
   { name: 'angaraa5/gto/50', cfg: () => fleetRow('angaraa5/gto/50'), liquidFirst: true, until: 1500 },
   { name: 'soyuz21b/leo/50', cfg: () => fleetRow('soyuz21b/leo/50'), liquidFirst: true, until: 1500 },
   { name: 'falconheavy/leo/50', cfg: () => fleetRow('falconheavy/leo/50'), liquidFirst: true, until: 1500 },
@@ -214,7 +214,8 @@ function eventsCase(row: (typeof ROWS)[number]) {
         for (let j = 0; j + 1 < snaps.length; j++) {
           if (snaps[j].t > ig + engineStartupS(spec.engine) + 1 && snaps[j + 1].s[i].lvl <= spec.throttleWithBoosters + 1e-12) { from = snaps[j].t; break; }
         }
-        within(E1b, `strap-on throttle step, stage ${i + 1} ${spec.id}: its first clamped step starts`, from, tE);
+        // at its level when the ramp is over, if it has one (`throttleWithBoostersRamp`)
+        within(E1b, `strap-on throttle step, stage ${i + 1} ${spec.id}: its first clamped step starts`, from, tE + (spec.throttleWithBoostersRamp ?? 0));
       }
     }
     // engine events and jettisons: the instant (E1) and the step in which the stage's counter moves (E1b)

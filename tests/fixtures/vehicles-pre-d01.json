@@ -797,18 +797,18 @@
    "length": 15,
    "mass": 2000,
    "sepAfterIgnition": {
-    "delay": 9,
+    "delay": 12,
     "stage": "urm2"
    },
    "sepAltitude": 120000
   },
   "guidanceDefaults": {
    "kickAngle": 3.5,
-   "maxTurnRate": 0.45,
+   "maxTurnRate": 0.33,
    "pitchMax": 25
   },
   "guidanceDefaultsSixDof": {
-   "kickAngle": 8
+   "kickAngle": 7
   },
   "height": 55.4,
   "id": "angaraa5",
@@ -841,11 +841,16 @@
        "thrustSL": 1922100,
        "thrustVac": 2084900
       },
+      "finalThrust": {
+       "hold": 3,
+       "level": 0.38,
+       "ramp": 8
+      },
       "id": "urm1",
       "length": 25.7,
       "name": "URM-1 boosters",
       "propellantMass": 128777,
-      "sepDelay": 1
+      "sepDelay": 3
      }
     ],
     "color": "#f0f0f0",
@@ -860,12 +865,22 @@
      "thrustSL": 1922100,
      "thrustVac": 2084900
     },
+    "finalThrust": {
+     "hold": 3,
+     "level": 0.38,
+     "ramp": 8
+    },
     "id": "urm1core",
     "length": 25.7,
     "name": "URM-1 core",
     "propellantMass": 128564,
+    "throttleUpAfterBoosters": {
+     "delay": 5,
+     "ramp": 6
+    },
     "throttleWithBoosters": 0.3,
-    "throttleWithBoostersAfter": 49.5
+    "throttleWithBoostersAfter": 46.5,
+    "throttleWithBoostersRamp": 7
    },
    {
     "color": "#f0f0f0",
@@ -881,15 +896,19 @@
      "vacuumOnly": true
     },
     "id": "urm2",
-    "ignitionDelay": 1,
+    "ignitionDelay": 2,
     "length": 6.9,
     "name": "URM-2",
     "propellantMass": 34819,
-    "sepDelay": 1
+    "sepDelay": 3
    },
    {
     "color": "#d8d8d8",
     "diameter": 4,
+    "dropTank": {
+     "mass": 1000,
+     "propellant": 14600
+    },
     "dryMass": 2370,
     "engine": {
      "count": 1,

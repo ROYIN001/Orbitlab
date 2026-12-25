@@ -303,10 +303,9 @@ export interface InsertionProbe {
  * (`kickStageSink`), and for a stack that carries a kick stage those two
  * numbers decide the mission — but the first is built on a fleet-wide loss
  * allowance with a ±500 m/s spread and the second is CUBIC in it. Measured
- * across the fleet, that arithmetic calls Angara-A5/Briz-M with 6.1 t to the
- * 500 km orbit beyond capability (a sink of 563 km from a 200 km insertion
- * height), and it reaches a 179 km parking orbit and delivers 500 × 511 km,
- * because its losses run well below the allowance. A verdict cannot
+ * across the fleet, that arithmetic calls Angara-A5/Briz-M with 5.4 t to the
+ * 500 km orbit beyond capability (a sink of 438 km from a 200 km insertion
+ * height), and it reaches a parking orbit and delivers 497 × 503 km, because its losses run well below the allowance. A verdict cannot
  * ship a rule that is wrong about a mission the project's own acceptance suite flies.
  *
  * So the probe flies it. The flight is headless, deterministic, capped at

@@ -470,7 +470,9 @@ export const FH_ARABSAT: TimelineReference = {
  * Angara-A5 / Briz-M flight 2, 14 December 2020, Plesetsk Site 35: a 2 406 kg
  * payload simulator. The planned timeline from Anatoly Zak's RussianSpaceWeb
  * (russianspaceweb.com/angara5-flight2.html), secondary; Spaceflight Now
- * confirms the Briz-M separation at T+12:28.
+ * confirms the Briz-M separation at T+12:28. The vehicle flies this plan's own
+ * delays (docs/VALIDATION.md, F17), so the three cut-offs are the check; the
+ * other five times follow from them.
  */
 export const ANGARA_F2: TimelineReference = {
   id: 'angaraF2', name: 'Angara-A5 flight 2', date: '2020-12-14',

@@ -73,7 +73,15 @@ export interface BoosterGroupSpec {
    * throttling", Arianespace Soyuz CSG User's Manual).
    */
   thrustSteps?: { t: number; level: number }[];
+  finalThrust?: FinalThrustSpec;
 }
+
+/**
+ * The final thrust stage an engine is taken to before its cut-off: down to `level` of full thrust and flow over `ramp` s, at
+ * it for `hold` s, begun when what is left in the tanks is just what the two burn. The RD-191 of Angara's URM-1 goes to 38 %
+ * in 8 s and is shut down 3 s later (Novosti Kosmonavtiki 02/2015).
+ */
+export interface FinalThrustSpec { level: number; ramp: number; hold: number }
 
 /**
  * A planned change in a stage's engines partway through its burn (roadmap
@@ -126,6 +134,16 @@ export interface StageSpec {
    * The ascent plan (ascent-plan.ts) takes the core as throttled already, so a time after the closed loop starts is flown but not planned.
    */
   throttleWithBoostersAfter?: number;
+  /** How long the core takes to go down to `throttleWithBoosters`, s; absent, at once. */
+  throttleWithBoostersRamp?: number;
+  /** The core back to full thrust: begun `delay` s after the last strap-on has gone, over `ramp` s; absent, at once at their cut-off. */
+  throttleUpAfterBoosters?: { delay: number; ramp: number };
+  /**
+   * A tank the stage empties first and drops: its share of `propellantMass`, and its own mass, part of `dryMass`, kg. The
+   * Briz-M sheds its ring tank between two burns; the model lets it go the moment it is empty, burning or not.
+   */
+  dropTank?: { propellant: number; mass: number };
+  finalThrust?: FinalThrustSpec;
   boosters?: BoosterGroupSpec[];
   color?: string;
   accentColor?: string;
@@ -200,8 +218,8 @@ export interface FairingSpec {
    * third stage's main engine lights at 338 s, with the time "constrained to
    * occur so that fairing hardware will impact in designated areas" (ILS,
    * Proton Mission Planner's Guide, Rev. 7, 2009, §2.3.1 and §2.4.2); on
-   * Angara-A5 "at the initial phase of Stage III operation", ten seconds after
-   * the core separated on the first flight (ILS, 23 December 2014). A trajectory
+   * Angara-A5 "at the initial phase of Stage III operation" (ILS, 23 December
+   * 2014), twelve after the URM-2 lights in the plan of flight 2. A trajectory
    * that ignites that stage late carries the fairing later, as the real one
    * would. The altitude floor applies as for `sepTime`.
    */
