@@ -174,7 +174,7 @@ export function delivers(spec: VehicleSpec, ref: RatingOrbitRef, payloadKg: numb
   const cfg: MissionConfig = {
     vehicleId: spec.id, ...(catalogue ? {} : { vehicleSpec: spec }),
     satelliteId: 'cubesats', siteId: ref.siteId, orbit: ref.orbit, launchTime,
-    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'pointMass'), guidanceResolved: true,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'pointMass', payloadKg), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: payloadKg,
     dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 },
   };

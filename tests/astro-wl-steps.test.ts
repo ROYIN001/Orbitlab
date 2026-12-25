@@ -72,7 +72,7 @@ function fleetRow(key: string): MissionConfig {
   return {
     vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit,
     launchTime: window?.time ?? LAUNCH_TIME,
-    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, undefined),
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, undefined, c.mass),
     guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass,
   };

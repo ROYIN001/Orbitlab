@@ -276,7 +276,7 @@ export class SetupPanel {
 
   /** The vehicle's own programme (a crewed launch's, `VehicleSpec.crewedProfile`). */
   private get ownGuidance(): GuidanceParams {
-    return guidanceForVehicle(payloadVehicle(missionVehicle(this.state), missionSatellite(this.state)), undefined, this.state.dynamics?.model);
+    return guidanceForVehicle(payloadVehicle(missionVehicle(this.state), missionSatellite(this.state)), undefined, this.state.dynamics?.model, this.state.payloadMass);
   }
 
   /** The guidance that will be flown: the vehicle's own programme plus operator edits. */
@@ -917,7 +917,7 @@ export class SetupPanel {
       this.render();
       this.changed();
     }));
-    s2.appendChild(this.number('setup.payloadMass', s.payloadMass, (v) => { s.payloadMass = v; this.changed(); }, 10, 1));
+    s2.appendChild(this.number('setup.payloadMass', s.payloadMass, (v) => { s.payloadMass = v; this.changed(); if (missionVehicle(s).turnRateByPayload) this.redrawGuidance(); }, 10, 1));
     if (s.satelliteSpec) s2.appendChild(this.fairingFitNote(vehicle, s.satelliteSpec));
     if (learning) {
       const meter = this.el('div', 'payload-meter');
@@ -1313,7 +1313,8 @@ export class SetupPanel {
     const spec = missionVehicle(s);
     const site = siteById(s.siteId);
     const satellite = missionSatellite(s);
-    const flown: MissionConfig = { ...cfg, payloadMassOverride: mass };
+    const own = guidanceForVehicle(payloadVehicle(spec, missionSatellite(s)), undefined, s.dynamics?.model, mass);
+    const flown: MissionConfig = { ...cfg, payloadMassOverride: mass, guidance: withOverrides(own, s.guidanceOverrides) };
     let plan: MissionPlan | null = null;
     try { plan = planMission(flown, site, spec); } catch { plan = null; }
     let insertion: InsertionProbe | null = null;
@@ -1405,7 +1406,16 @@ export class SetupPanel {
     return box;
   }
 
-  private guidanceSection(): HTMLElement {
+  /** The guidance drawn again in place, for a vehicle that turns by its payload: the payload's own field keeps its focus. */
+  private redrawGuidance(): void {
+    const old = this.root.querySelector<HTMLDetailsElement>('details[data-section="guidance"]');
+    if (!old) return;
+    const next = this.guidanceSection();
+    next.open = old.open;
+    old.replaceWith(next);
+  }
+
+  private guidanceSection(): HTMLDetailsElement {
     const gd = this.el('details');
     gd.dataset.section = 'guidance';
     const learning = this.experience === 'learning';

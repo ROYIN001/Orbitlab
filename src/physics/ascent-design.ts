@@ -199,7 +199,7 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
 export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => void, maxTime = 2400): DesignOutcome {
   const vehicle = missionVehicle(cfg), satellite = missionSatellite(cfg);
   const { navigation, controlFaults, dispersion, ...flown } = cfg.dynamics ?? POINT_MASS as DynamicsConfig;
-  const own = guidanceForVehicle(vehicle, undefined, flown.model);
+  const own = guidanceForVehicle(vehicle, undefined, flown.model, cfg.payloadMassOverride ?? satellite.mass);
   const nominal: MissionConfig = { ...cfg, failure: { ...cfg.failure, mode: 'none' }, dynamics: { model: 'pointMass', wind: flown.wind, seed: flown.seed } };
   const probe = new Simulation({ ...nominal, guidance: own, guidanceResolved: true }, { headless: true, equations: false });
   const { target, weakFinalStage } = probe.plan;

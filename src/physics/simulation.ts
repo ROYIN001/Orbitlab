@@ -95,8 +95,8 @@ export { FAIRING_HEAT_FLUX_LIMIT, FAIRING_Q_LIMIT, FAIRING_ALTITUDE_FLOOR } from
  * produces for the caller's own configuration, so a tuning result is never a
  * trajectory the mission will not fly.
  */
-export function applyVehicleGuidanceDefaults(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model']): GuidanceParams {
-  const vd = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model);
+export function applyVehicleGuidanceDefaults(g: GuidanceParams, spec: VehicleSpec, model?: DynamicsConfig['model'], payloadKg?: number): GuidanceParams {
+  const vd = guidanceForVehicle(spec, DEFAULT_GUIDANCE, model, payloadKg);
   const out: Record<string, unknown> = { ...g };
   for (const k of Object.keys(vd) as (keyof GuidanceParams)[]) {
     const v = vd[k];
@@ -282,7 +282,7 @@ export class Simulation {
     // itself) flies each launcher with its own pitch program.
     const merged: MissionConfig = cfgIn.guidanceResolved
       ? cfgIn
-      : { ...cfgIn, guidance: applyVehicleGuidanceDefaults(cfgIn.guidance, this.vehicleSpec, cfgIn.dynamics?.model), guidanceResolved: true };
+      : { ...cfgIn, guidance: applyVehicleGuidanceDefaults(cfgIn.guidance, this.vehicleSpec, cfgIn.dynamics?.model, cfgIn.payloadMassOverride ?? missionSatellite(cfgIn).mass), guidanceResolved: true };
     // a payload with a profile of its own flies its programme in place of the
     // vehicle's (`VehicleSpec.crewedProfile`, `cargoShipProfile`)
     const profiled = payloadVehicle(vehicleSpec, missionSatellite(cfgIn));

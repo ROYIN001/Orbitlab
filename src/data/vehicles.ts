@@ -348,12 +348,14 @@ export const VEHICLES: VehicleSpec[] = [
       briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
-    // How fast it turns is set by where its stages may fall. The environmental statement of 2023 draws one zone for each of
-    // the three; on the statement's own launch, 0.33 °/s is the fastest turn that drops the third stage inside its zone
-    // whether it falls end-on or tumbling, with the core within 10 km of its zone's length and the strap-ons within 30 of theirs
-    // (docs/VALIDATION.md, F17). 0.45 °/s, chosen before by the propellant left, takes 6.6 t to 500 km where this takes 5.8,
-    // and drops the third stage 2,000 km past its zone.
+    // How fast it turns is set by where its stages may fall, and that hangs on what it carries: the zones are the same for every
+    // launch (the environmental statement of 2023, PDF p. 31, 32 and 67), and the lighter the payload, the further the third
+    // stage flies on. Up to 2,750 kg each rate here is the fastest turn, to 0.01 °/s, that drops the third stage inside its zone
+    // whether it falls end-on or tumbling: 0.33 °/s with the statement's own payload of 1,830 kg, which is also the rate without a
+    // payload to go by. Above that the zone would let it turn faster and the air does not: 0.42 °/s is held, on which none of
+    // 100 dispersed flights with 5.2 t breaks up; on 0.43 °/s one of 48 does (docs/VALIDATION.md, F17).
     guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.33, pitchMax: 25 },
+    turnRateByPayload: [[500, 0.22], [2850, 0.42]],
     // The rigid stack turns over later than the point mass. By the same three zones: 6° drops the third stage 100 to 200 km
     // short of its zone's centre, 7° from 24 km short of it to 81 past it, 8° 290 to 410 km past it and outside.
     guidanceDefaultsSixDof: { kickAngle: 7 },

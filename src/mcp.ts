@@ -467,7 +467,7 @@ function applyConfigureInput(host: McpAppHost, rawInput: unknown): { notices: st
   }
   if (input.guidance !== undefined) {
     const given = parseGuidanceInput(input.guidance, missionVehicle(state));
-    const own = guidanceForVehicle(payloadVehicle(missionVehicle(state), missionSatellite(state)), undefined, state.dynamics?.model);
+    const own = guidanceForVehicle(payloadVehicle(missionVehicle(state), missionSatellite(state)), undefined, state.dynamics?.model, state.payloadMass);
     state.guidanceOverrides = { ...(given.kickAngle === undefined ? state.guidanceOverrides : withKickAngle(own, state.guidanceOverrides, given.kickAngle)), ...given };
   }
   // --- P05: a vehicle, physics or wind edit keeps the flexible-body settings already chosen.

@@ -117,7 +117,7 @@ const STAGE_FIELDS = ['id', 'name', 'dryMass', 'propellantMass', 'engine', 'diam
 const FAIRING_FIELDS = ['mass', 'diameter', 'length', 'sepAltitude', 'sepTime', 'sepAfterIgnition', 'adapter', 'noseLength', 'color'];
 const VEHICLE_FIELDS = ['id', 'name', 'country', 'manufacturer', 'height', 'payloadLEO', 'payloadGTO', 'payloadSSO', 'fairing', 'escapeSystem',
   'stages', 'sites', 'maxQ', 'maxAccel', 'maxQThrottle', 'recoverable', 'recoveryReserve', 'returnReserve', 'guidanceDefaults',
-  'guidanceDefaultsSixDof', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'crewedProfile', 'cargoShipProfile'];
+  'guidanceDefaultsSixDof', 'turnRateByPayload', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'crewedProfile', 'cargoShipProfile'];
 /** Guidance fields a vehicle's own programme may set, with their stored-unit bounds (validation.ts's GUIDANCE_FIELDS, widened to cover the catalogue). */
 const GUIDANCE_BOUNDS: Record<string, [number, number]> = {
   pitchOverAltitude: [0, 20000], kickAngle: [0, 60], kickDuration: [0, 120], maxTurnRate: [0, 10], loftAltitude: [0, 1e6],
@@ -389,6 +389,7 @@ export function vehicleSpecProblems(raw: unknown): VehicleSpecIssue[] {
     }
   }
   for (const key of ['guidanceDefaults', 'guidanceDefaultsSixDof']) checkGuidance(c, raw[key], key);
+  checkTurnRates(c, raw.turnRateByPayload);
   for (const key of ['crewedProfile', 'cargoShipProfile']) if (raw[key] !== undefined) checkProfile(c, raw[key], key, raw.stages);
   return c.issues;
 }
@@ -427,6 +428,22 @@ function checkGuidance(c: Checker, g: unknown, key: string): void {
   c.known(g, key, [...Object.keys(GUIDANCE_BOUNDS), 'pitchProgram']);
   for (const [field, [min, max]] of Object.entries(GUIDANCE_BOUNDS)) c.number(g, field, key, min, max, { optional: true });
   checkPitchProgram(c, g.pitchProgram, `${key}.pitchProgram`);
+}
+
+/** The turn's rate by payload (`VehicleSpec.turnRateByPayload`). */
+function checkTurnRates(c: Checker, raw: unknown): void {
+  const path = 'turnRateByPayload', fastest = GUIDANCE_BOUNDS.maxTurnRate[1];
+  if (raw === undefined) return;
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 20) { c.add(path, `must be 1 to 20 [payload kg, rate deg/s] pairs (got ${describe(raw)})`); return; }
+  let last = -Infinity;
+  raw.forEach((pair, i) => {
+    const ok = Array.isArray(pair) && pair.length === 2 && pair.every((x) => typeof x === 'number' && Number.isFinite(x));
+    if (!ok) { c.add(`${path}[${i}]`, `must be a [payload kg, rate deg/s] pair (got ${describe(pair)})`); return; }
+    const [kg, rate] = pair as [number, number];
+    if (kg < 0 || kg > 1e6 || !(kg > last)) c.add(`${path}[${i}]`, `the payload must rise, from 0 to 1 000 000 kg (got ${kg})`);
+    if (rate < 0 || rate > fastest) c.add(`${path}[${i}]`, `the rate must be from 0 to ${fastest} deg/s (got ${rate})`);
+    last = kg;
+  });
 }
 
 /** What one kind of payload flies in place of the vehicle's own (`VehicleSpec.crewedProfile`, `cargoShipProfile`): a fairing, guidance, and stage cyclogram fields. */

@@ -118,7 +118,8 @@ The **guidance** is the vehicle's own pitch programme — the pitch-over altitud
 its duration, the pitch-program rate and the gravity-turn ceiling — the one
 `tests/fleet-defaults.test.ts` and the six-DOF fleet fly to every reference orbit each vehicle
 can reach (LEO, the ISS plane, SSO, GTO, at 25, 50 and 90 % of the rated payload) with no
-tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. The card
+tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. Angara-A5's
+rate goes by its payload (PHYSICS.md §5.2), so it changes when you change the mass. The card
 shows the values flown. Anything changed at the Engineer level — a guidance value, the
 auto-tuner's result, the flexible body, the autopilot, navigation, control failures, PEG or
 IGM, a dispersed flight — is still flown in Explore, since a level never touches the mission:

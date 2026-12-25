@@ -927,6 +927,16 @@
     "restartable": true,
     "sepDelay": 2
    }
+  ],
+  "turnRateByPayload": [
+   [
+    500,
+    0.22
+   ],
+   [
+    2850,
+    0.42
+   ]
   ]
  },
  {

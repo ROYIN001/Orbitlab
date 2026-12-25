@@ -77,13 +77,28 @@ export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: Ve
  * result back in a `MissionConfig` (with `guidanceResolved: true`, or simply
  * because every value now differs from the library default) flies exactly what
  * was displayed.
+ *
+ * `payloadKg` is what the flight carries: a vehicle that turns by its payload
+ * (`VehicleSpec.turnRateByPayload`) needs it, and flies the one rate of its
+ * `guidanceDefaults` without it.
  */
 export function guidanceForVehicle(spec: VehicleSpec, base: GuidanceParams = DEFAULT_GUIDANCE,
-  model?: DynamicsConfig['model']): GuidanceParams {
+  model?: DynamicsConfig['model'], payloadKg?: number): GuidanceParams {
   // A physical attitude controller needs a flyable pitch programme rather
   // than the legacy instantaneous-direction trajectory (`guidanceDefaultsSixDof`).
   const rigid = model === 'sixDof' ? spec.guidanceDefaultsSixDof ?? {} : {};
-  return { ...base, ...(spec.guidanceDefaults ?? {}), ...rigid };
+  const maxTurnRate = payloadKg === undefined ? undefined : turnRateFor(spec, payloadKg);
+  return { ...base, ...(spec.guidanceDefaults ?? {}), ...rigid, ...(maxTurnRate !== undefined && { maxTurnRate }) };
+}
+
+/** The turn's rate with `payloadKg` on top, deg/s to a hundredth (`VehicleSpec.turnRateByPayload`); undefined for a vehicle with one rate for all. */
+export function turnRateFor(spec: Pick<VehicleSpec, 'turnRateByPayload'>, payloadKg: number): number | undefined {
+  const points = spec.turnRateByPayload;
+  if (!points?.length) return undefined;
+  const next = points.findIndex(([kg]) => kg >= payloadKg);
+  if (next <= 0) return points[next < 0 ? points.length - 1 : 0][1];
+  const [m0, r0] = points[next - 1], [m1, r1] = points[next];
+  return Math.round((r0 + (r1 - r0) * (payloadKg - m0) / (m1 - m0)) * 100) / 100;
 }
 
 /** How long a kick takes on `own`: its own kick as long as it has, another angle that long or a second a degree, whichever is longer. A duration that is its own wide kick's goes with that kick. */

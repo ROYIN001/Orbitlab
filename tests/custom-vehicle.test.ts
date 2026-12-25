@@ -197,6 +197,15 @@ describe('custom vehicles (S02): validation', () => {
       .toEqual(['stages[0].boosters[0].finalThrust.level must be at most 1 (got 2)']);
   });
 
+  it('checks a turn by payload (tests/turn-by-payload.test.ts)', () => {
+    const turn = (points: unknown) => problems((s) => { s.turnRateByPayload = points; });
+    expect(turn([[500, 0.22], [2850, 0.42]])).toEqual([]);
+    expect(turn([])).toEqual(['turnRateByPayload must be 1 to 20 [payload kg, rate deg/s] pairs (got an array)']);
+    expect(turn([[500, 0.22], [2850]])).toEqual(['turnRateByPayload[1] must be a [payload kg, rate deg/s] pair (got an array)']);
+    expect(turn([[2850, 0.42], [500, 0.22]])).toEqual(['turnRateByPayload[1] the payload must rise, from 0 to 1 000 000 kg (got 500)']);
+    expect(turn([[500, 11]])).toEqual(['turnRateByPayload[0] the rate must be from 0 to 10 deg/s (got 11)']);
+  });
+
   it('checks a fairing jettison rule against the stages', () => {
     const rule = (stage: unknown, delay: unknown) => problems((s) => { s.fairing.sepAfterIgnition = { stage, delay }; });
     expect(rule('s2', 10)).toEqual([]);

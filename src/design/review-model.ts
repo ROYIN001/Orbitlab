@@ -147,7 +147,7 @@ export function reviewMission(spec: VehicleSpec, c: ReviewChoice, from: Date): R
   return {
     satelliteId: HANDOFF_SATELLITE, siteId: c.siteId, orbit,
     launchTime: reviewLaunchTime(orbit, c.siteId, from),
-    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, model), guidanceResolved: true,
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, model, c.payloadKg), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.payloadKg,
     dynamics: { model, wind: 'calm', seed: HANDOFF_SEED },
   };

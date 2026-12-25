@@ -316,6 +316,11 @@ export interface VehicleSpec {
    */
   guidanceDefaultsSixDof?: Partial<GuidanceParams>;
   /**
+   * How fast it turns over by what it carries, [payload kg, deg/s] in rising payload, in place of the `maxTurnRate` of
+   * its guidance: straight between two points, held past either end (`turnRateFor`, src/physics/defaults.ts).
+   */
+  turnRateByPayload?: [number, number][];
+  /**
    * Its ascent guidance steers into the target orbit's own plane when the
    * mission fixes its RAAN, the distance and the speed out of it brought to
    * zero together (C01: the Saturn V's iterative guidance flew to a descending

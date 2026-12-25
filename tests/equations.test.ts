@@ -126,7 +126,7 @@ describe('the equations panel\'s numbers', () => {
 
   it('says so where the stage will drop a tank: one mass ratio over the whole load is less than the Δv left', () => {
     const angara = vehicleById('angaraa5');
-    const cfg = { ...mission('pointMass'), vehicleId: 'angaraa5', siteId: 'plesetsk', orbit: orbitById('gto'), payloadMassOverride: 2600, guidance: guidanceForVehicle(angara, DEFAULT_GUIDANCE, 'pointMass') };
+    const cfg = { ...mission('pointMass'), vehicleId: 'angaraa5', siteId: 'plesetsk', orbit: orbitById('gto'), payloadMassOverride: 2600, guidance: guidanceForVehicle(angara, DEFAULT_GUIDANCE, 'pointMass', 2600) };
     const flight = new Simulation(cfg, { headless: true });
     while (flight.vehicle.active?.index !== 2 || !flight.vehicle.active.ignited) flight.step(flight.suggestedDt());
     const rocket = () => byId(equations(captureFrame(flight), context(flight), 'engineer', 'iso'), 'rocket');

@@ -153,6 +153,7 @@ const climbOf = (spec: VehicleSpec, payload: number): number => liftoffThrust(sp
  * above; their kick takes the same share. Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons
  * added and taken off: no stack is lost that flew on the gentle kicks of before the ascent plan. Angara-A5's published
  * figures have lost some of its own since (docs/PHYSICS.md section 5.2).
+ * A rate by payload (`turnRateByPayload`) was measured on the stack as it was, so it goes: a remix has one rate.
  */
 function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : undefined;
@@ -160,6 +161,7 @@ function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   const guidance = taken ? scaledFrom(from, spec) : gentleGuidance(origin, climbShare(spec, origin, 2));
   delete spec.guidanceDefaults;
   delete spec.guidanceDefaultsSixDof;
+  delete spec.turnRateByPayload;
   Object.assign(spec, guidance);
 }
 
