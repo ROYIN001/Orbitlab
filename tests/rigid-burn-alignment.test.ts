@@ -182,7 +182,7 @@ describe('physical burn-pointing timeout', () => {
     expect(angleBetween(other, during)).toBeGreaterThan(3 * Math.PI / 180);
   });
 
-  it('starts a transfer whose plane changes at the apoapsis from the node of a slightly elliptic parking orbit', () => {
+  it('starts a transfer whose plane changes at the apoapsis from the node of a round or a slightly elliptic parking orbit', () => {
     // Falcon 9's 165 x 335 km, its perigee at the northernmost point: the apoapsis of a transfer begun there turns no plane
     const orbit = (apogee: number) => {
       const sim = coastToPerigee(30), rp = R_EARTH + 165e3, inc = 28.6 * Math.PI / 180, speed = Math.sqrt(MU_EARTH * (2 / rp - 2 / (rp + R_EARTH + apogee)));
@@ -192,9 +192,12 @@ describe('physical burn-pointing timeout', () => {
       sim.burns.scheduleNextBurn(sim.state.elements);
       return { wait: sim.state.nextBurnTime - sim.state.t, period: sim.state.elements.period };
     };
-    const near = orbit(335e3), far = orbit(900e3);
-    expect(near.wait / near.period).toBeGreaterThan(0.22);
-    expect(near.wait / near.period).toBeLessThan(0.27);
+    const round = orbit(166e3), near = orbit(335e3), far = orbit(900e3);
+    // without its apsides too: it was lit at once from there until 2026-12-25 (docs/VALIDATION.md, F18)
+    for (const o of [round, near]) {
+      expect(o.wait / o.period).toBeGreaterThan(0.22);
+      expect(o.wait / o.period).toBeLessThan(0.27);
+    }
     expect(far.wait).toBeLessThan(60); // at the perigee: there the transfer is cheaper by more
   });
 });

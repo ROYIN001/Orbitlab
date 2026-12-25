@@ -415,7 +415,9 @@ export class BurnSequencer {
       // A transfer whose plane changes at its apoapsis starts at the node from a slightly elliptic parking orbit too, or the apoapsis lies where
       // the change does nothing: Falcon 9 left its 165 x 335 km orbit at the perigee, 28 degrees north, and its burns there turned the plane by
       // 0.2 of the 7 degrees asked for. Up to e = 0.02 the raise costs at most 3 % more at the node than at the perigee.
-      atNode = apsidesDefined && burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E;
+      // On a round one the node is as well defined as ever, only the apsides are not. The wait for it was dropped with them until 2026-12-25: Angara-A5
+      // left its round parking orbit wherever its third stage had put it, and its first flight's transfer to geostationary orbit ended at 31 degrees.
+      atNode = burn.atU === 'node' && !burn.lowering && el.e <= NODE_START_MAX_E;
       if (apsidesDefined && !atNode && (el.e > 0.01 || burn.lowering)) {
         tGo = timeToPeriapsis(el);
         // Insertion happens at the periapsis, so `timeToPeriapsis` is almost a
@@ -423,7 +425,7 @@ export class BurnSequencer {
         // periapsis has only just gone by.
         if (isFinite(el.period) && tGo > el.period - 150) tGo = 0;
       }
-      else if (burn.atU === 'asap' || !apsidesDefined) tGo = 0;
+      else if (burn.atU === 'asap' || (!apsidesDefined && !atNode)) tGo = 0;
       else if (burn.atU === 'node') tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
       else tGo = timeToArgumentOfLatitude(el, burn.atU);
     } else if (el.e > 1e-3) {
