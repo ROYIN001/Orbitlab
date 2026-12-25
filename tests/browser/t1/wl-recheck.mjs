@@ -9,15 +9,18 @@ import { createHash } from 'node:crypto';
 // (89d54f56… and b2ad76d1… before; recheck-wl's request, with the results built again, 312702e6…). In the
 // October file the second flight, a failed one, now ends at T+542 s and not T+555 s, short of the instant it was
 // graded at, so the re-check says that it cannot be flown again to it (`notReached`).
+// And for the ascent planned on the whole burn (2026-12-25, PHYSICS.md §5): both Falcon 9 flights move
+// (5c1fb74e… and 14521960… before; recheck-wl's request, with the results built again, db9a1b68…), and the
+// second lasts past the instant it was graded at again, so that it is flown to it and differs.
 const pins = {
   recheck: {
     input: '16b08d6a2cc4c93bec9b833c7c866003ff762f02aa2996fa8c7af3af6cea2109',
-    output: '5c1fb74e668826a9a20deb88f37a27da17197414a1415d29fa85f4b88b538af1',
-    states: ['differs', 'cannotRefly', 'differs', 'differs', 'differs', 'differs'],
+    output: 'a640761757a8d71a52e7d35381c88eec6d646c67a7eff71b561333b34660027b',
+    states: ['differs', 'differs', 'differs', 'differs', 'differs', 'differs'],
   },
   'recheck-wl': {
-    input: 'db9a1b68dd0c1eb48062785659294cba69618d094bbd9abf31fc315a5fcd0a2a',
-    output: '14521960fd32c2b015fb2f6ba085c8a2758842c3016940c8a938df7e6b78232f',
+    input: '2ccf4b165dce4965a36717b7247dd03c30ff716517adc7318f7a929268441f26',
+    output: '666550b24cb11870110a6bcdcd7073f43af9eceeb11fe02bea24c55c4d5b303f',
     states: ['borderline', 'match', 'match', 'differs', 'differs', 'differs'],
   },
 };
