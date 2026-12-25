@@ -19,17 +19,17 @@ export const TRACK5: readonly unknown[] = [
     id: 'adv-landing', track: 5, order: 1, mode: 'explore', domains: [3, 4], tags: ['RTLS', 'LZ-1'],
     title: { en: 'Bringing the booster home', ru: 'Возвращение первой ступени', th: 'นำบูสเตอร์กลับ' },
     brief: {
-      en: 'Falcon 9 from Cape Canaveral to 500 km, its first stage flying back to Landing Zone 1. With 12 t on top the stage still lands, but the second stage cannot reach the target orbit: the propellant kept back for the boostback and the landing is missing from the ascent. Carry at least 9 t to the target orbit with the stage back on LZ-1. Only the payload mass may change.',
-      ru: 'Falcon 9 с мыса Канаверал на высоту 500 км, первая ступень возвращается на площадку LZ-1. С 12 т ступень садится, но вторая ступень не выходит на целевую орбиту: топлива, оставленного на разворот и посадку, не хватает на выведении. Выведите на целевую орбиту не менее 9 т так, чтобы ступень села на LZ-1. Менять можно только массу полезной нагрузки.',
-      th: 'Falcon 9 จากแหลมคะแนเวอรัลไปที่ 500 กม. โดยขั้นที่หนึ่งบินกลับลงที่ Landing Zone 1 เมื่อบรรทุก 12 ตัน ขั้นแรกยังลงจอดได้ แต่ขั้นที่สองไปไม่ถึงวงโคจรเป้าหมาย เพราะเชื้อเพลิงที่สำรองไว้สำหรับบินกลับและลงจอดหายไปจากการไต่ระดับ จงนำสัมภาระอย่างน้อย 9 ตันเข้าสู่วงโคจรเป้าหมาย โดยให้ขั้นแรกลงที่ LZ-1 ปรับได้เฉพาะมวลสัมภาระ',
+      en: 'Falcon 9 from Cape Canaveral to 500 km, its first stage flying back to Landing Zone 1. With 15 t on top the stage still lands, but the second stage cannot reach the target orbit: the propellant kept back for the boostback and the landing is missing from the ascent. Carry at least 13 t to the target orbit with the stage back on LZ-1. Only the payload mass may change.',
+      ru: 'Falcon 9 с мыса Канаверал на высоту 500 км, первая ступень возвращается на площадку LZ-1. С 15 т ступень садится, но вторая ступень не выходит на целевую орбиту: топлива, оставленного на разворот и посадку, не хватает на выведении. Выведите на целевую орбиту не менее 13 т так, чтобы ступень села на LZ-1. Менять можно только массу полезной нагрузки.',
+      th: 'Falcon 9 จากแหลมคะแนเวอรัลไปที่ 500 กม. โดยขั้นที่หนึ่งบินกลับลงที่ Landing Zone 1 เมื่อบรรทุก 15 ตัน ขั้นแรกยังลงจอดได้ แต่ขั้นที่สองไปไม่ถึงวงโคจรเป้าหมาย เพราะเชื้อเพลิงที่สำรองไว้สำหรับบินกลับและลงจอดหายไปจากการไต่ระดับ จงนำสัมภาระอย่างน้อย 13 ตันเข้าสู่วงโคจรเป้าหมาย โดยให้ขั้นแรกลงที่ LZ-1 ปรับได้เฉพาะมวลสัมภาระ',
     },
     debrief: {
-      en: 'A return to the launch site costs the most: the stage must cancel its downrange speed and fly back, so it separates earlier and slower and keeps a large reserve. Here Falcon 9 lifts about 19 t to this orbit expended and about 9–11 t with the stage coming back; a drone ship downrange costs much less, which is why missions carrying heavier payloads often land the booster at sea.',
-      ru: 'Возвращение к месту старта обходится дороже всего: ступени нужно погасить скорость вдоль трассы и лететь обратно, поэтому она отделяется раньше и медленнее и оставляет большой резерв топлива. Здесь Falcon 9 без возвращения выводит на эту орбиту около 19 т, а с возвращением ступени — около 9–11 т; посадка на морскую платформу вдоль трассы обходится гораздо дешевле, поэтому в миссиях с более тяжёлой полезной нагрузкой первую ступень часто сажают в море.',
-      th: 'การบินกลับฐานปล่อยมีต้นทุนสูงที่สุด ขั้นแรกต้องหักล้างความเร็วตามแนวบินแล้วบินย้อนกลับ จึงแยกตัวก่อนและด้วยอัตราเร็วต่ำกว่า และต้องสำรองเชื้อเพลิงไว้มาก ในที่นี้ Falcon 9 แบบไม่กู้คืนส่งได้ประมาณ 19 ตัน แต่เมื่อบินกลับได้ประมาณ 9–11 ตัน การลงบนเรือโดรนกลางทะเลเสียน้อยกว่ามาก ภารกิจที่บรรทุกหนักจึงมักให้บูสเตอร์ลงจอดกลางทะเล',
+      en: 'A return to the launch site costs the most: the stage must cancel its downrange speed and fly back, so it separates earlier and slower and keeps a large reserve. Here Falcon 9 lifts about 23 t to this orbit expended and about 13 t with the stage coming back; a drone ship downrange costs much less, which is why missions carrying heavier payloads often land the booster at sea.',
+      ru: 'Возвращение к месту старта обходится дороже всего: ступени нужно погасить скорость вдоль трассы и лететь обратно, поэтому она отделяется раньше и медленнее и оставляет большой резерв топлива. Здесь Falcon 9 без возвращения выводит на эту орбиту около 23 т, а с возвращением ступени — около 13 т; посадка на морскую платформу вдоль трассы обходится гораздо дешевле, поэтому в миссиях с более тяжёлой полезной нагрузкой первую ступень часто сажают в море.',
+      th: 'การบินกลับฐานปล่อยมีต้นทุนสูงที่สุด ขั้นแรกต้องหักล้างความเร็วตามแนวบินแล้วบินย้อนกลับ จึงแยกตัวก่อนและด้วยอัตราเร็วต่ำกว่า และต้องสำรองเชื้อเพลิงไว้มาก ในที่นี้ Falcon 9 แบบไม่กู้คืนส่งได้ประมาณ 23 ตัน แต่เมื่อบินกลับได้ประมาณ 13 ตัน การลงบนเรือโดรนกลางทะเลเสียน้อยกว่ามาก ภารกิจที่บรรทุกหนักจึงมักให้บูสเตอร์ลงจอดกลางทะเล',
     },
     mission: missionDoc({
-      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'cubesats', payloadMass: 12000, orbitId: 'leo',
+      vehicleId: 'falcon9', siteId: 'cape', satelliteId: 'cubesats', payloadMass: 15000, orbitId: 'leo',
       boosterRecovery: true, recoveryPlan: { core: { kind: 'landingZone', zoneId: 'lz1' } }, dynamics: { ...POINT_MASS },
     }),
     locked: ['setup.vehicle', 'setup.site', 'setup.satellite', 'setup.orbit', 'setup.failure', 'setup.dynamics.model', 'setup.guidance', 'setup.boosterRecovery'],
@@ -39,12 +39,12 @@ export const TRACK5: readonly unknown[] = [
         label: { en: 'First stage on Landing Zone 1', ru: 'Первая ступень на LZ-1', th: 'ขั้นที่หนึ่งลงที่ Landing Zone 1' },
       },
       { id: 'orbit', kind: 'outcome', is: 'target' },
-      { id: 'payload', kind: 'measure', measure: 'payload', min: 9000 },
+      { id: 'payload', kind: 'measure', measure: 'payload', min: 13000 },
     ],
     hints: [
-      { en: 'Watch the Δv left at insertion: with 12 t it runs out before the circularising burn.', ru: 'Следите за остатком Δv при выведении: с 12 т его не хватает на скругление орбиты.', th: 'ดู Δv ที่เหลือตอนเข้าวงโคจร เมื่อบรรทุก 12 ตัน Δv หมดก่อนการจุดปรับวงโคจรเป็นวงกลม' },
+      { en: 'Watch the Δv left at insertion: with 15 t it runs out before the second stage reaches orbit.', ru: 'Следите за остатком Δv при выведении: с 15 т он кончается раньше, чем вторая ступень выйдет на орбиту.', th: 'ดู Δv ที่เหลือตอนเข้าวงโคจร เมื่อบรรทุก 15 ตัน Δv หมดก่อนที่ขั้นที่สองจะถึงวงโคจร' },
       { en: 'Over this exercise’s payload range, the stage lands: what the payload takes is the second stage\'s margin.', ru: 'В диапазоне нагрузок этого упражнения ступень садится: нагрузка «съедает» запас второй ступени.', th: 'ในช่วงมวลสัมภาระของบทนี้ ขั้นแรกยังลงจอดได้ สิ่งที่สัมภาระกินไปคือค่าเผื่อของขั้นที่สอง' },
-      { en: 'Around 9–9.5 t both work: the orbit with Δv to spare, and the stage on the pad. Watch the event log for where the stage came down.', ru: 'Около 9–9,5 т получается и то и другое: орбита с запасом Δv и ступень на площадке. Где упала ступень, смотрите в журнале событий.', th: 'ประมาณ 9–9.5 ตันได้ทั้งสองอย่าง คือเข้าวงโคจรโดยมี Δv เหลือ และขั้นแรกลงบนแท่น ดูบันทึกเหตุการณ์ว่าขั้นแรกตกลงที่ใด' },
+      { en: 'Around 13–13.5 t both work: the orbit with Δv to spare, and the stage on the pad. Watch the event log for where the stage came down.', ru: 'Около 13–13,5 т получается и то и другое: орбита с запасом Δv и ступень на площадке. Где упала ступень, смотрите в журнале событий.', th: 'ประมาณ 13–13.5 ตันได้ทั้งสองอย่าง คือเข้าวงโคจรโดยมี Δv เหลือ และขั้นแรกลงบนแท่น ดูบันทึกเหตุการณ์ว่าขั้นแรกตกลงที่ใด' },
     ],
   },
   {
@@ -87,14 +87,14 @@ export const TRACK5: readonly unknown[] = [
     id: 'adv-history', track: 5, order: 3, mode: 'explore', domains: [2, 1], tags: ['C01', 'R-7'],
     title: { en: 'Sputnik-1', ru: 'Спутник-1', th: 'สปุตนิก-1' },
     brief: {
-      en: 'On 4 October 1957, Sputnik-1 reached an orbit of 215 × 939 km with a period of 96.2 minutes. This simulation starts with Object D, the 1.3 t laboratory originally planned for the flight. Change only the payload mass to that of Sputnik-1 (PS-1). Compare the orbit you reach with the historical one. The simulated apogee falls short of the target. Enter the period from the orbit panel at insertion.',
-      ru: '4 октября 1957 г. «Спутник-1» вышел на орбиту 215 × 939 км с периодом 96,2 мин. В модели изначально задан объект Д — лаборатория массой 1,3 т, которую собирались запустить первой. Измените только массу полезной нагрузки, указав массу «Спутника-1» (ПС-1). Сравните полученную орбиту с исторической. В модели апогей ниже целевого. Введите период с панели орбиты в момент выхода на орбиту.',
-      th: 'เมื่อวันที่ 4 ตุลาคม 1957 สปุตนิก-1 เข้าสู่วงโคจร 215 × 939 กม. มีคาบ 96.2 นาที แบบจำลองเริ่มด้วยวัตถุ D ซึ่งเป็นห้องปฏิบัติการหนัก 1.3 ตันที่เดิมวางแผนจะส่งขึ้นไป เปลี่ยนเฉพาะมวลบรรทุกให้เท่ากับมวลของสปุตนิก-1 (PS-1) แล้วเปรียบเทียบวงโคจรที่ได้กับข้อมูลจริง จุดไกลโลกในแบบจำลองยังต่ำกว่าเป้าหมาย ให้กรอกคาบที่แผงวงโคจรแสดงเมื่อเข้าสู่วงโคจร',
+      en: 'On 4 October 1957, Sputnik-1 reached an orbit of 215 × 939 km with a period of 96.2 minutes. This simulation starts with Object D, the 1.3 t laboratory originally planned for the flight. Change only the payload mass to that of Sputnik-1 (PS-1). Compare the orbit you reach with the historical one. Enter the period from the orbit panel at insertion.',
+      ru: '4 октября 1957 г. «Спутник-1» вышел на орбиту 215 × 939 км с периодом 96,2 мин. В модели изначально задан объект Д — лаборатория массой 1,3 т, которую собирались запустить первой. Измените только массу полезной нагрузки, указав массу «Спутника-1» (ПС-1). Сравните полученную орбиту с исторической. Введите период с панели орбиты в момент выхода на орбиту.',
+      th: 'เมื่อวันที่ 4 ตุลาคม 1957 สปุตนิก-1 เข้าสู่วงโคจร 215 × 939 กม. มีคาบ 96.2 นาที แบบจำลองเริ่มด้วยวัตถุ D ซึ่งเป็นห้องปฏิบัติการหนัก 1.3 ตันที่เดิมวางแผนจะส่งขึ้นไป เปลี่ยนเฉพาะมวลบรรทุกให้เท่ากับมวลของสปุตนิก-1 (PS-1) แล้วเปรียบเทียบวงโคจรที่ได้กับข้อมูลจริง ให้กรอกคาบที่แผงวงโคจรแสดงเมื่อเข้าสู่วงโคจร',
     },
     debrief: {
-      en: 'The simulated flight reaches orbit but misses the historical target. Its apogee is below 939 km, so the smaller orbit takes less than the recorded 96.2 minutes per revolution. The real PS-1 was an 83.6 kg sphere with two radio transmitters. Drag at the 215 km perigee brought it down after 92 days. Object D flew in May 1958 as Sputnik-3.',
-      ru: 'В модели спутник вышел на орбиту, но не достиг исторической цели. Апогей ниже 939 км, поэтому орбита меньше и один виток занимает меньше 96,2 мин, зафиксированных в 1957 г. Настоящий ПС-1 был шаром массой 83,6 кг с двумя радиопередатчиками. Сопротивление воздуха в перигее на высоте 215 км свело его с орбиты через 92 суток. Объект Д запустили в мае 1958 г. как «Спутник-3».',
-      th: 'ในการจำลอง ดาวเทียมเข้าสู่วงโคจรได้แต่ยังพลาดเป้าหมายตามข้อมูลจริง จุดไกลโลกต่ำกว่า 939 กม. วงโคจรจึงเล็กลงและใช้เวลาต่อรอบน้อยกว่า 96.2 นาทีที่บันทึกไว้ PS-1 ของจริงเป็นทรงกลมหนัก 83.6 กก. มีเครื่องส่งวิทยุสองเครื่อง แรงต้านอากาศที่จุดใกล้โลกสูง 215 กม. ทำให้ดาวเทียมตกกลับใน 92 วัน ส่วนวัตถุ D ขึ้นบินในเดือนพฤษภาคม 1958 ในชื่อสปุตนิก-3',
+      en: 'The simulated flight reaches the historical orbit: about 215 × 940 km, one revolution in 96.1 minutes against the recorded 96.2. The real PS-1 was an 83.6 kg sphere with two radio transmitters. Drag at the 215 km perigee brought it down after 92 days. Object D flew in May 1958 as Sputnik-3.',
+      ru: 'В модели спутник выходит на историческую орбиту: около 215 × 940 км, один виток за 96,1 мин против 96,2 мин, зафиксированных в 1957 г. Настоящий ПС-1 был шаром массой 83,6 кг с двумя радиопередатчиками. Сопротивление воздуха в перигее на высоте 215 км свело его с орбиты через 92 суток. Объект Д запустили в мае 1958 г. как «Спутник-3».',
+      th: 'ในการจำลอง ดาวเทียมเข้าสู่วงโคจรตามข้อมูลจริงได้ คือประมาณ 215 × 940 กม. โคจรรอบละ 96.1 นาที เทียบกับ 96.2 นาทีที่บันทึกไว้ PS-1 ของจริงเป็นทรงกลมหนัก 83.6 กก. มีเครื่องส่งวิทยุสองเครื่อง แรงต้านอากาศที่จุดใกล้โลกสูง 215 กม. ทำให้ดาวเทียมตกกลับใน 92 วัน ส่วนวัตถุ D ขึ้นบินในเดือนพฤษภาคม 1958 ในชื่อสปุตนิก-3',
     },
     mission: missionDoc({
       vehicleId: 'sputnik8k71ps', siteId: 'baikonur', padId: 'site1', satelliteId: 'sputnik1', payloadMass: 1327,
@@ -102,7 +102,7 @@ export const TRACK5: readonly unknown[] = [
     }),
     locked: [...HISTORY_LOCKS, 'setup.orbit', 'setup.launchTime'],
     criteria: [
-      { id: 'orbit', kind: 'outcome', is: 'orbit' },
+      { id: 'orbit', kind: 'outcome', is: 'target' },
       { id: 'payload', kind: 'measure', measure: 'payload', min: 83.5, max: 83.7,
         label: { en: 'Sputnik-1 payload: 83.6 kg (±0.1 kg)', ru: 'Масса «Спутника-1»: 83,6 кг (±0,1 кг)', th: 'มวลสปุตนิก-1: 83.6 กก. (±0.1 กก.)' } },
       {
@@ -112,7 +112,7 @@ export const TRACK5: readonly unknown[] = [
     ],
     hints: [
       { en: 'Object D became Sputnik-3. The satellite that flew first was far smaller: look at the payload list for its mass.', ru: 'Объект Д стал третьим спутником. Первый был гораздо меньше: его массу найдите в списке полезных нагрузок.', th: 'วัตถุ D กลายเป็นสปุตนิก-3 ดวงแรกที่ขึ้นไปเล็กกว่ามาก ดูมวลของมันในรายการสัมภาระ' },
-      { en: 'With 1.3 t the core runs dry short of orbital speed: there is no upper stage above the core and strap-ons, so every kilogram on top comes off the orbit.', ru: 'С 1,3 т центральный блок вырабатывает топливо, не набрав орбитальной скорости: над центральным и боковыми блоками нет верхней ступени, и каждый килограмм нагрузки отнимается у орбиты.', th: 'เมื่อบรรทุก 1.3 ตัน ท่อนแกนกลางหมดเชื้อเพลิงก่อนถึงความเร็ววงโคจร ไม่มีท่อนบนเหนือท่อนแกนกลางและบูสเตอร์ สัมภาระทุกกิโลกรัมจึงหักออกจากวงโคจรโดยตรง' },
+      { en: 'With 1.3 t the core runs dry on a low orbit, 700 km short of the target apogee: there is no upper stage above the core and strap-ons, so every kilogram on top comes off the orbit.', ru: 'С 1,3 т центральный блок вырабатывает топливо на низкой орбите, на 700 км ниже целевого апогея: над центральным и боковыми блоками нет верхней ступени, и каждый килограмм нагрузки отнимается у орбиты.', th: 'เมื่อบรรทุก 1.3 ตัน ท่อนแกนกลางหมดเชื้อเพลิงที่วงโคจรต่ำ ซึ่งจุดไกลโลกต่ำกว่าเป้าหมาย 700 กม. ไม่มีท่อนบนเหนือท่อนแกนกลางและบูสเตอร์ สัมภาระทุกกิโลกรัมจึงหักออกจากวงโคจรโดยตรง' },
       { en: 'The period is on the orbit panel once in orbit, or T = 2π√(a³/μ) with a = R⊕ + (perigee + apogee)/2.', ru: 'Период показан на панели орбиты после выхода на неё, или T = 2π√(a³/μ), где a = R⊕ + (перигей + апогей)/2.', th: 'คาบแสดงอยู่ในแผงวงโคจรเมื่อเข้าวงโคจรแล้ว หรือคำนวณจาก T = 2π√(a³/μ) โดย a = R⊕ + (จุดใกล้โลก + จุดไกลโลก)/2' },
     ],
   },

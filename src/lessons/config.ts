@@ -5,7 +5,7 @@
  */
 import type { MissionConfig } from '../types';
 import { copyMission, parseMissionDocument, type MissionDocument, type MissionState } from '../config/mission-file';
-import { guidanceForVehicle } from '../physics/defaults';
+import { guidanceForVehicle, withOverrides } from '../physics/defaults';
 import { DEFAULT_FAILURE } from '../physics/defaults';
 import { defaultDynamics } from '../physics/rigid/config';
 import { orbitById } from '../data/orbits';
@@ -34,7 +34,7 @@ export function defaultMissionState(launchTime = new Date(Date.UTC(2026, 8, 15, 
  */
 export function missionConfigFromState(s: MissionState): MissionConfig {
   missionSatellite(s);
-  const guidance = { ...guidanceForVehicle(missionVehicle(s), undefined, s.dynamics?.model), ...s.guidanceOverrides };
+  const guidance = withOverrides(guidanceForVehicle(missionVehicle(s), undefined, s.dynamics?.model), s.guidanceOverrides);
   return {
     vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: { ...s.orbit },
     // the mission's own rocket and satellite fly as the setup panel flies them (T01, D06)

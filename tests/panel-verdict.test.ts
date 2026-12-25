@@ -270,20 +270,11 @@ describe('mission verdict · range-safety corridor', () => {
 /**
  * Rows the fleet matrix excludes that a pre-flight verdict cannot see, with the
  * measurement that says why. The list is asserted to be exactly right in both
- * directions below, so it cannot quietly grow.
- *
- * `pslvxl/gto/50` is short of NOTHING the planner computes: +346 m/s of ascent
- * margin, a restartable PS4 whose own ideal Δv (2.8 km/s with 713 kg) covers
- * the 2.0 km/s the plan asks of it, and an insertion orbit the ascent is aimed
- * straight at. It runs dry all the same, because a four-stage stack with this
- * much drag spends more than `ASCENT_LOSS_ALLOWANCE` — and the losses are the
- * one term in the budget that only a flight can measure. The verdict is
- * deliberately not a flight (see `missionVerdict`), so this is a stated limit
- * of the check rather than a hole in it.
+ * directions below, so it cannot quietly grow. It is empty: its one row,
+ * `pslvxl/gto/50`, was short only in the ascent losses, which no static budget
+ * carries, and the ascent plan (docs/PHYSICS.md §5.1) flies it.
  */
-const STATICALLY_INVISIBLE: Record<string, string> = {
-  'pslvxl/gto/50': 'short only in the ascent losses, which no static budget carries',
-};
+const STATICALLY_INVISIBLE: Record<string, string> = {};
 
 describe('mission verdict · agrees with the fleet acceptance suite', () => {
   const byKey = new Map(allCases().map((c) => [caseKey(c), c]));
@@ -350,19 +341,20 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * Proton-M / Briz-M + the 7.15 t crew ship from Baikonur to the ISS used to
    * read amber — "the ascent stages are 393 m/s short of this orbit: the upper
    * stage has to make up the difference" — and the flight then broke up at
-   * 46 kPa 668 s after its own SECO. The note was not merely optimistic, it was
-   * making a claim (that the Briz-M can make up the difference) that is true at
-   * 5.75 t and false at 7.15 t, and nothing in the static budget separates
-   * those two: the plan's `ascentMakeUp` is 247 and 370 m/s against a 3.6 km/s
-   * kick stage, and the term that decides it — how far 19.6 kN sinks closing
-   * the gap — is CUBIC in a shortfall the loss allowance only knows to ±500 m/s.
+   * 46 kPa 668 s after its own SECO. The note was making a claim (that the
+   * Briz-M can make up the difference) that is true at one payload and false at
+   * another, and nothing in the static budget separates the two: the term that
+   * decides it — how far 19.6 kN sinks closing the gap — is CUBIC in a shortfall
+   * the loss allowance only knows to ±500 m/s. The ascent plan of December 2026
+   * hands the Briz-M a climbing arc, and the 7.15 t mission flies: the line now
+   * lies between 9 and 10 t.
    *
    * So the verdict flies it. Both halves are asserted, because a red verdict
    * that is red for everything would be no better than an amber one that is
    * amber for everything.
    */
-  it('reports Proton-M with the crew ship to the ISS as beyond the stack, and 5.75 t as a mission', () => {
-    const heavy = verdictFor('protonm', 'baikonur', 'iss', 'crew', 7150);
+  it('reports Proton-M with 10 t to the ISS as beyond the stack, and the 7.15 t crew ship as a mission', () => {
+    const heavy = verdictFor('protonm', 'baikonur', 'iss', 'crew', 10000);
     expect(heavy.insertion?.reachesOrbit, 'the probe should have been run and should fail').toBe(false);
     expect(heavy.verdict.level, heavy.verdict.text).toBe('fail');
     expect(heavy.verdict.text).toContain('does not reach orbit');
@@ -370,8 +362,8 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(heavy.plan.ascentMargin).toBeLessThan(0);
     expect(heavy.plan.weakFinalStage).toBe(true);
 
-    const light = verdictFor('protonm', 'baikonur', 'iss', 'crew', 5750);
-    expect(light.insertion?.reachesOrbit, 'the same stack 1.4 t lighter').toBe(true);
+    const light = verdictFor('protonm', 'baikonur', 'iss', 'crew', 7150);
+    expect(light.insertion?.reachesOrbit, 'the same stack 2.85 t lighter').toBe(true);
     expect(light.verdict.level, light.verdict.text).toBe('warn');
     // The amber note is now only said when it is true.
     expect(light.verdict.text).toContain('upper stage has to make up the difference');

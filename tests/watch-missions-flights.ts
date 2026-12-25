@@ -27,6 +27,7 @@ import { reachedOrbit } from '../src/ui/watch-logic';
 import { captureFrame } from '../src/physics/frame';
 import { compareEvents, simPayloadOrbit } from '../src/ui/flown';
 import { quickEvents } from '../src/ui/event-jump';
+import { NoseWatch } from './nose-swing';
 
 /** The days the missions' settings are built from; the flights launch from the first. */
 export const FROM = [new Date('2026-09-22T03:00:00Z'), new Date('2027-03-14T17:30:00Z')];
@@ -63,7 +64,8 @@ const missions = (ids: readonly WatchMissionId[]) => WATCH_MISSIONS.filter((m) =
  * real run of shards v and z (the kinds of src/ui/event-jump.ts).
  */
 const JUMP_KINDS: Partial<Record<WatchMissionId, readonly string[]>> = {
-  falcon9Bandwagon: ['liftoff', 'maxQ', 'staging', 'fairing', 'landing', 'insertion'],
+  // in six-DOF the first stage is down 25 s after the second one's cut-off, 12 s before it until the ascent plan (2026-12-24)
+  falcon9Bandwagon: ['liftoff', 'maxQ', 'staging', 'fairing', 'insertion', 'landing'],
   starshipFlight5: ['liftoff', 'maxQ', 'staging', 'insertion', 'landing'],
   soyuzT10: ['failure'],
 };
@@ -126,11 +128,12 @@ function flyToTarget(ids: readonly WatchMissionId[]): void {
       guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), ...s.guidanceOverrides }, guidanceResolved: true,
       failure: s.failure, boosterRecovery: s.boosterRecovery, recoveryPlan: s.recoveryPlan, dynamics,
     }, { headless: true });
-    const suborbital = !!s.orbit.suborbital;
+    const suborbital = !!s.orbit.suborbital, nose = new NoseWatch(sim);
     let guard = 0;
     let there = false;
     while (!sim.done && !sim.isFailed() && sim.state.t < 1800 && guard++ < 400000) {
       sim.step(sim.suggestedDt());
+      nose.sample();
       if (suborbital) {
         // Flight 5's ship is cut off on its way home; the splashdown is flown
         // in tests/heavy/starship-flight5.test.ts.
@@ -142,6 +145,10 @@ function flyToTarget(ids: readonly WatchMissionId[]): void {
     }
     expect(sim.isFailed()).toBe(false);
     expect(there).toBe(true);
+    // The nose turns over once, and no separation makes it fall and come back. Apollo 11 holds its attitude from the
+    // S-IC's tilt arrest to the start of its closed loop at T+204 s, as it was flown (PHYSICS §13.8), and climbs again from there.
+    const allowed = id === 'apollo11' ? 12 : 7;
+    for (const w of nose.swings()) expect(w.deg, `${w.separation} at T+${w.at.toFixed(0)}`).toBeLessThan(allowed);
     // Every stage flown home comes down where it was sent.
     const home = () => sim.debris.filter((d) => d.recovery?.target);
     expect(home().length).toBe(s.recoveryPlan ? [s.recoveryPlan.core, ...(s.recoveryPlan.boosters ?? [])].filter(Boolean).length : 0);

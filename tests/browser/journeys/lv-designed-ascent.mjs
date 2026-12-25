@@ -22,6 +22,8 @@ export default async function designedAscent(t) {
     t.check(await t.until(() => boxOf(page).locator('.design-progress').isVisible(), { timeoutMs: 10_000 }), 'Launch did not start the search');
     t.check(await launchOf(page).isDisabled(), 'Launch can be pressed again during the search');
     await app.shot('desktop-searching');
+    // the search takes 43 to 50 s in a browser, more on a slow runner; the countdown has its own minute after it
+    t.check(await t.until(async () => !await boxOf(page).locator('.design-progress').isVisible(), { timeoutMs: 240_000, intervalMs: 500 }), 'the search did not end');
     t.check(await flying(app), 'the flight did not start when the search ended');
     const note = await page.locator('#setup details[data-section="guidance"]').textContent();
     t.check(/designed for the mission/.test(note ?? ''), `the setup does not say the ascent was designed: ${note}`);

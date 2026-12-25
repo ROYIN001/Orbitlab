@@ -56,6 +56,13 @@
  * targeting records (31,010 samples and 45 events). Only apollo11.json
  * changes. The measures remain diagnostic.
  *
+ * RE-RECORDED 2026-12-24 with the ascent plan (PR #367; docs/PHYSICS.md
+ * §5.1), in this harness's record mode: Saturn V's closed loop flies one plan
+ * over every stage still to burn, so Apollo 11 is 8.9 km from where it was
+ * at the translunar ignition (T+9,856.2 s in both), and the targeting that
+ * follows answers for that: the entry interface comes 0.1 s earlier, at
+ * T+702,185.8 s (31,017 samples, 45 events). Only apollo11.json changes.
+ *
  * Hex, not decimal: it tells +0 from −0 (as `Object.is` does) and never
  * rounds. NaN is written `NaN`, by position, because its payload is not
  * specified (§07.4 step 4(a)).

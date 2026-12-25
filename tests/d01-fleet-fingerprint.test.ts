@@ -79,6 +79,24 @@
  * `electron/leo/50` a17e6f2555b83d8d, `soyuz21b/gto/50` 636fc447a0172987,
  * `ariane64/gto/50` 8e9f0cdb7d72e5c5, `vegac/sso/50` 5ff7906d0f8a969e,
  * `pslvxl/sso/50` 7a84d309b447eea3.
+ *
+ * The ascent planned on the whole burn (2026-12-24, docs/PHYSICS.md §5.1 and
+ * docs/VALIDATION.md §10): the closed loop is a new law and nearly every
+ * vehicle has a new pitch-over, so all 27 rows moved. Before:
+ * `soyuz21a/leo/50` 9db59f264ef6ffa9, `soyuz21b/leo/50` 501dca1bd14829bc,
+ * `protonm/leo/50` b71e5c025e580e6a, `angaraa5/leo/50` 4e48122d40b2d448,
+ * `falcon9/leo/50` 693c8744d5eb4e6e, `falconheavy/leo/50` b7c83ebbf60bc29f,
+ * `atlasv551/leo/50` 8aabd9543eb4c8bc, `vulcan/leo/50` ddb03ecfb76288b7,
+ * `ariane64/leo/50` 05684ec9cdbce4e6, `vegac/leo/50` 6e6d2b0f912bad25,
+ * `longmarch2d/leo/50` fbe11ce36fb71175, `longmarch3be/leo/50` 5320c14dc6169c24,
+ * `h2a202/leo/50` 4c6f39a3086d5c96, `longmarch5/leo/50` 4e8023b2faaeb32d,
+ * `h3/leo/50` 9a79c52dda94d655, `pslvxl/leo/50` fe5209644ecf16e4,
+ * `electron/leo/50` d61ce955cc2b758b, `starship/leo/50` 971ff51f983ded7a,
+ * `sputnik8k71ps/leo/50` 44223c728477ffe5, `vostok8k72k/leo/50` 1269898a9136c72a,
+ * `saturnv/leo/50` 04cf9fc9c98c2aca, `protonm/gto/50` 7f2ec88ebba66366,
+ * `soyuz21b/gto/50` 93c8812222fbedbf, `ariane64/gto/50` 9536a9f8aca24843,
+ * `vegac/sso/50` d6b40e80b1d3aa6f, `pslvxl/sso/50` d411368fce2dd6d8,
+ * `angaraa5/leo/25` cc1d3f3364a9ecfa.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -86,33 +104,33 @@ import { allCases, caseKey, flyCase } from './fleet-harness';
 import { FingerprintSampler } from './flex-golden-harness';
 
 export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
-  'soyuz21a/leo/50': '9db59f264ef6ffa9',
-  'soyuz21b/leo/50': '501dca1bd14829bc',
-  'protonm/leo/50': 'b71e5c025e580e6a',
-  'angaraa5/leo/50': '4e48122d40b2d448',
-  'falcon9/leo/50': '693c8744d5eb4e6e',
-  'falconheavy/leo/50': 'b7c83ebbf60bc29f',
-  'atlasv551/leo/50': '8aabd9543eb4c8bc',
-  'vulcan/leo/50': 'ddb03ecfb76288b7',
-  'ariane64/leo/50': '05684ec9cdbce4e6',
-  'vegac/leo/50': '6e6d2b0f912bad25',
-  'longmarch2d/leo/50': 'fbe11ce36fb71175',
-  'longmarch3be/leo/50': '5320c14dc6169c24',
-  'h2a202/leo/50': '4c6f39a3086d5c96',
-  'longmarch5/leo/50': '4e8023b2faaeb32d',
-  'h3/leo/50': '9a79c52dda94d655',
-  'pslvxl/leo/50': 'fe5209644ecf16e4',
-  'electron/leo/50': 'd61ce955cc2b758b',
-  'starship/leo/50': '971ff51f983ded7a',
-  'sputnik8k71ps/leo/50': '44223c728477ffe5',
-  'vostok8k72k/leo/50': '1269898a9136c72a',
-  'saturnv/leo/50': '04cf9fc9c98c2aca',
-  'protonm/gto/50': '7f2ec88ebba66366',
-  'soyuz21b/gto/50': '93c8812222fbedbf',
-  'ariane64/gto/50': '9536a9f8aca24843',
-  'vegac/sso/50': 'd6b40e80b1d3aa6f',
-  'pslvxl/sso/50': 'd411368fce2dd6d8',
-  'angaraa5/leo/25': 'cc1d3f3364a9ecfa',
+  'soyuz21a/leo/50': '816b10ef4c462ca8',
+  'soyuz21b/leo/50': 'e6733eda20bf83b5',
+  'protonm/leo/50': 'acdfa3d56957c0f7',
+  'angaraa5/leo/50': 'a88368d3a15b5994',
+  'falcon9/leo/50': '57e6127e64ad1832',
+  'falconheavy/leo/50': 'a29a30afd199865e',
+  'atlasv551/leo/50': '85c59e6582956cd7',
+  'vulcan/leo/50': 'c1f4c16f7f0d9098',
+  'ariane64/leo/50': 'e7b212f4c6f511c5',
+  'vegac/leo/50': 'f2673a4585e11d4b',
+  'longmarch2d/leo/50': '3ac032c18ce8d937',
+  'longmarch3be/leo/50': '616e03ca1d897c13',
+  'h2a202/leo/50': 'fde40623cdbdd54e',
+  'longmarch5/leo/50': '0e369d6771902c03',
+  'h3/leo/50': 'd1ef50272728218a',
+  'pslvxl/leo/50': '16540396444040ed',
+  'electron/leo/50': '767cf76cda9981bb',
+  'starship/leo/50': 'dc28e381039f531c',
+  'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
+  'vostok8k72k/leo/50': '68395d757f3220d4',
+  'saturnv/leo/50': '51a40033283f118a',
+  'protonm/gto/50': '52f4d0490e3b5b5c',
+  'soyuz21b/gto/50': '7277ca3680363dc6',
+  'ariane64/gto/50': 'ff58f98356e81821',
+  'vegac/sso/50': '92f6d01728f1fac6',
+  'pslvxl/sso/50': 'f4cf820e13d49875',
+  'angaraa5/leo/25': 'a6b7079c0cf2450c',
 };
 
 const CASES = allCases();

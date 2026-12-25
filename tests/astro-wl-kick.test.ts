@@ -181,7 +181,7 @@ const PADS = [{ lat: 5.2, lon: -52.8 }, { lat: 28.5, lon: -80.6 }, { lat: 62.9, 
 const AZIMUTHS = [45, 90, 135];
 const KICKS = [1.5, 6];
 const PITCH_OVER = 100, KICK_DURATION = 10;
-const timeToGo = (dv: number) => dv / 10;
+const burnAhead = () => [{ a0: 15, ve: 3400, tb: 150, held: false }];
 
 /**
  * The guidance flown up its pad's vertical: three states of the vertical rise below the pitch-over height, then ten
@@ -200,8 +200,7 @@ function driveKick(pad: { lat: number; lon: number }, azDeg: number, kickDeg: nu
     return {
       t, r: ecefFromGeodetic(lat, lon, h + 10), v: vel, vAir: vel, vGround: vel, requireDownrangeKick: true,
       altitudeAGL: h, altitude: h + 10, height: h + 10, q: 0.5 * 1.225 * speed * speed,
-      thrustAccelFull: 15, thrustAccel: 15, timeToGo, stageBurnTimeLeft: 150, stageDvLeft: 4000, nextStageAccel: 10,
-      kickStageAccel: -1, apoapsisAlt: h + 10, isFirstStage: true, maxAccel: 40, maxQPlacard: 50_000,
+      thrustAccelFull: 15, burnAhead, isFirstStage: true, maxAccel: 40, maxQPlacard: 50_000,
       ...(withPlumb ? { plumb } : {}),
     };
   };
@@ -286,8 +285,7 @@ function driveKickEnd(pad: { lat: number; lon: number }, azDeg: number, kickDeg:
     return {
       t, r: ecefFromGeodetic(lat, lon, h + 10), v: vel, vAir: vel, vGround: vel,
       altitudeAGL: h, altitude: h + 10, height: h + 10, q: 0.5 * 1.225 * speed * speed,
-      thrustAccelFull: 15, thrustAccel: 15, timeToGo, stageBurnTimeLeft: 150, stageDvLeft: 4000, nextStageAccel: 10,
-      kickStageAccel: -1, apoapsisAlt: h + 10, isFirstStage: true, maxAccel: 40, maxQPlacard: 50_000, plumb,
+      thrustAccelFull: 15, burnAhead, isFirstStage: true, maxAccel: 40, maxQPlacard: 50_000, plumb,
     };
   };
   const rise = [[0, 20, 30], [2, 50, 30], [4, 80, 30]].map(([t, h, s]) => g.update(at(t, h, along(0, s))));

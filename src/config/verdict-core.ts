@@ -294,7 +294,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // see an ascent-loss shortfall, which is why the note it replaces was wrong —
   // "the upper stage has to make up the difference" is true of Proton-M/Briz-M
   // right up to the payload at which the upper stage cannot, and a 19.6 kN
-  // Briz-M under 29 t stops being able to somewhere between 5.75 t and 7.15 t.
+  // Briz-M stops being able to somewhere between 9 t and 10 t (to the ISS plane).
   if (i.insertion && !i.insertion.reachesOrbit) {
     if (i.designable) return say('warn', 'noInsertion', message('setup.verdict.standardShort', { vehicle: i.spec.name }));
     return say('fail', 'noInsertion', message('setup.verdict.noInsertion', { vehicle: i.spec.name }));

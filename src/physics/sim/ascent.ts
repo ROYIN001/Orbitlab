@@ -3,12 +3,15 @@
  * orbital sequence, max-Q and the structural placard, and the insertion floor.
  */
 import { MU_EARTH, R_EARTH, RAD } from '../constants';
-import { norm, type Vec3 } from '../vec3';
+import { dot, norm, type Vec3 } from '../vec3';
 import type { OrbitalElements } from '../orbital';
 import { orbitResiduals, apsisTolerance, ORBIT_INSERTION_FLOOR } from '../mission';
 import { CAPSULE_SEPARATION_DELAY } from './abort';
 import type { Simulation } from '../simulation';
 import { ASCENT_MIN_PERIAPSIS, FAIRING_Q_LIMIT, SINGLE_SHOT_CUTOFF_BAND } from './constants';
+
+/** How near its aim a designed burn's conic mean height is before the orbit's own is asked of the field, m: J2 moves a low circle's by 6 km or so. */
+const FIELD_REACH = 20e3;
 
 export class AscentMonitor {
   /** the vehicle's quoted structural max-Q, Pa */
@@ -41,11 +44,17 @@ export class AscentMonitor {
   /** the backup cut-off has been flown (it is flown once) */
   private overrunFlown = false;
 
-  /** Seconds of thrust the over-run still has to run, at the current acceleration; Infinity when none is running. */
+  /** Seconds of thrust the over-run still has to run, at the speed it is gaining now; Infinity when none is running. */
   overrunTimeLeft(): number {
+    const rate = this.overrunRate();
+    return rate > 0 ? this.overrun!.dvLeft / rate : Infinity;
+  }
+
+  /** How fast the over-run is gaining speed, m/s²: the thrust's part along the flight, its nose held where the cut-off found it. */
+  private overrunRate(): number {
     const s = this.sim.state;
-    if (!this.overrun || !(s.thrust > 0) || !(s.mass > 0)) return Infinity;
-    return this.overrun.dvLeft / (s.thrust / s.mass);
+    if (!this.overrun || !(s.thrust > 0) || !(s.mass > 0)) return 0;
+    return (s.thrust / s.mass) * Math.max(0, dot(this.overrun.dir, s.v) / norm(s.v));
   }
 
   /**
@@ -157,6 +166,26 @@ export class AscentMonitor {
     return this.sim.burns.extremesOf(el);
   }
 
+  /** What the last ask of the field added to the conic's mean height, m, and the conic it was asked on. */
+  private keptMean?: { conic: number; added: number };
+
+  /**
+   * The mean height of the orbit a designed ascent straight to a circle is in: half way between the extremes it is judged
+   * on, once the conic is within `FIELD_REACH` of the `aim`. A perfect 250 km circle on the conic is 238 × 250 km in the
+   * field where H-IIA ends its burn, off target. Asked as `apexOf` asks: again once half of what was left has been gained,
+   * and from the state the navigation knows, as `el` is.
+   */
+  private meanHeight(el: OrbitalElements, aim: number): number {
+    const conic = el.a - R_EARTH, plan = this.sim.plan;
+    if (this.sim.cfg.guidance.design?.parking || plan.insertionApoapsis - plan.insertionAltitude > 1e3 || Math.abs(conic - aim) > FIELD_REACH) return conic;
+    const kept = this.keptMean;
+    if (!kept || Math.abs(conic - kept.conic) >= 0.5 * Math.abs(aim - kept.conic - kept.added)) {
+      const orbit = this.sim.burns.extremesOf(el, this.sim.knownState());
+      this.keptMean = { conic, added: (orbit.periapsisAlt + orbit.apoapsisAlt) / 2 - conic };
+    }
+    return conic + this.keptMean!.added;
+  }
+
   // ------------------------------------------------------------ ascent
   checkAscent(el: OrbitalElements, alt: number, vz: number): void {
     if (this.sim.plan.target.suborbital) {
@@ -177,7 +206,7 @@ export class AscentMonitor {
     // for minutes, which the rules below would read as a stall or a runaway. The orbit's energy says when it is there.
     // With the energy but its perigee still in the air (an engine lost on the way) it burns on, under those rules.
     if (this.sim.cfg.guidance.design?.direct && this.sim.explicitGuidance) {
-      const energy = el.e < 1 && el.a >= R_EARTH + (hIns + haIns) / 2;
+      const energy = el.e < 1 && this.meanHeight(el, (hIns + haIns) / 2) >= (hIns + haIns) / 2;
       if (energy && el.periapsisAlt >= ORBIT_INSERTION_FLOOR) {
         this.commandCutoff(el);
         return;
@@ -306,13 +335,14 @@ export class AscentMonitor {
 
   /**
    * Count the over-run's speed and stop it on the backup once it is gained.
-   * The speed is the thrust's — what the rocket's longitudinal integrator
-   * measured — over the step just flown, at the thrust that step was flown at.
+   * The speed is the flight's: 25.43 m/s is how much too fast Vostok-1 came to its orbit, and 22 of them are the
+   * core's, so the nose's height above the flight path at Blok E's cut-off takes nothing off it (docs/PHYSICS.md
+   * §13.6). Counted over the step just flown, at the thrust that step was flown at.
    */
   private continueOverrun(el: OrbitalElements): void {
     const s = this.sim.state;
     const run = this.overrun!;
-    if (s.mass > 0) run.dvLeft -= (s.thrust / s.mass) * (s.t - run.t);
+    run.dvLeft -= this.overrunRate() * (s.t - run.t);
     run.t = s.t;
     // a millimetre per second short is the step's rounding, not speed to gain
     if (run.dvLeft > 1e-3) return;

@@ -11,7 +11,7 @@ import { describe, it } from 'vitest';
 import { expectFlownVostok1, flyVostok1 } from '../vostok1-harness';
 
 describe('six-DOF Vostok-1', () => {
-  it('returns Gagarin and the sphere with a measured along-track landing miss', { timeout: 900_000 }, () => {
+  it('returns Gagarin and the sphere to where they came down', { timeout: 900_000 }, () => {
     expectFlownVostok1(flyVostok1('sixDof'));
   });
 });

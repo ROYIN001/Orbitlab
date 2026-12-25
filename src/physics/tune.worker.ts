@@ -14,7 +14,7 @@ self.onmessage = (event: MessageEvent<MissionConfig | DesignRequest>): void => {
       send({ type: 'result', result: config && designSettings(config) });
       return;
     }
-    const result = autotune(event.data, undefined, undefined, undefined,
+    const result = autotune(event.data, undefined, undefined,
       progress => send({ type: 'progress', progress }));
     send({ type: 'result', result });
   } catch (error) {

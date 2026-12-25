@@ -49,11 +49,11 @@ export function expectFlownMr3(sim: Simulation): void {
   if (sim.cfg.dynamics?.model === 'pointMass') {
     expect(rangeError).toBeGreaterThanOrEqual(25);
     expect(miss).toBeGreaterThanOrEqual(25);
-    expect(rangeError).toBeCloseTo(25.738, 2);
-    expect(miss).toBeCloseTo(32.919, 2);
+    expect(rangeError).toBeCloseTo(25.611, 2);
+    expect(miss).toBeCloseTo(32.772, 2);
   } else {
     expect(rangeError).toBeLessThan(25);
     expect(miss).toBeGreaterThanOrEqual(25);
-    expect(miss).toBeCloseTo(28.367, 2);
+    expect(miss).toBeCloseTo(28.569, 2);
   }
 }

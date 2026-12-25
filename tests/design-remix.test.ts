@@ -27,7 +27,7 @@ import { isCataloguePartId } from '../src/physics/rigid/vehicle-data';
 import { interstageHeight } from '../src/physics/frame';
 import { stageBudgets, totalDv } from '../src/design/budget';
 import { FAMILY_MIXTURE_RATIO } from '../src/design/propellant';
-import { RemixRefused, newPartId, remix, type RemixOp, type RemixRefusal } from '../src/design/remix';
+import { REMIX_KICK, REMIX_TURN_RATE, RemixRefused, newPartId, remix, type RemixOp, type RemixRefusal } from '../src/design/remix';
 import type { VehicleSpec } from '../src/types';
 import { copyOf, fly, mission } from './custom-vehicle-harness';
 
@@ -231,6 +231,58 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     const s = remix(vehicleById('saturnv'), [{ op: 'fairing', part: 'falcon9' }], 'sv-f', 'SV');
     expect(s.spec.fairing!.sepAltitude).toBe(115e3);
     expect(s.estimates).toEqual([{ code: 'fairingSepAltitude' }, { code: 'originRatings' }]);
+  });
+
+  it('pitches over more gently than its origin, whose kick is chosen for its own thrust and mass', () => {
+    const stretched = (id: string) => remix(vehicleById(id), [{ op: 'stretch', target: { stage: 0 }, factor: 1.2 }], 'custom-r', 'R').spec.guidanceDefaults!;
+    const { kickDuration: _own, ...electron } = vehicleById('electron').guidanceDefaults!;
+    expect(stretched('electron')).toEqual({ ...electron, kickAngle: REMIX_KICK, maxTurnRate: REMIX_TURN_RATE });
+    // a narrow kick falls with the climb the stack has left off the pad, a fifth more propellant taking half of a Falcon 9's
+    expect(stretched('falcon9')).toEqual({ ...vehicleById('falcon9').guidanceDefaults, kickAngle: expect.closeTo(1.52, 1), maxTurnRate: REMIX_TURN_RATE });
+    // and not at all on a stack made lighter
+    expect(remix(vehicleById('falcon9'), [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'custom-l', 'L').spec.guidanceDefaults!.kickAngle).toBe(3);
+    for (const v of VEHICLES) {
+      const g = stretched(v.id);
+      expect(g.kickAngle, v.id).toBeLessThanOrEqual(REMIX_KICK);
+      expect(g.maxTurnRate, v.id).toBeLessThanOrEqual(REMIX_TURN_RATE);
+    }
+  });
+
+  it('gives the same stack the same pitch-over however it was made, and its smaller kick to the six-DOF too', () => {
+    const longer = (origin: VehicleSpec, factor: number) => remix(origin, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-s', 'S').spec;
+    const f9 = vehicleById('falcon9'), kick = (v: VehicleSpec) => v.guidanceDefaults!.kickAngle;
+    expect(kick(longer(longer(f9, 1.2), 1.2))).toBe(kick(longer(f9, 1.44)));
+    expect(kick(longer(longer(f9, 1.25), 0.8))).toBe(3);
+    // from a design too heavy to climb under Falcon 9's rated payload: a lighter one is not halved for it, nor a heavier one spared
+    expect(kick(longer(longer(f9, 1.6), 0.5))).toBe(3);
+    expect(kick(longer(longer(f9, 1.5), 1.1))).toBe(1.5);
+    const vostok = vehicleById('vostokk'), long = longer(vostok, 1.2);
+    expect(long.guidanceDefaults!.kickAngle).toBeLessThan(vostok.guidanceDefaults!.kickAngle!);
+    expect(long.guidanceDefaultsSixDof!.kickAngle! / vostok.guidanceDefaultsSixDof!.kickAngle!).toBeCloseTo(long.guidanceDefaults!.kickAngle! / vostok.guidanceDefaults!.kickAngle!, 2);
+  });
+
+  it('leaves a design the guidance that is its own: its kick goes with the climb, and comes back when a change is undone', () => {
+    const f9 = vehicleById('falcon9'), stretch = (v: VehicleSpec, factor: number) => remix(v, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-t', 'T').spec;
+    const guidanceDefaults = { kickAngle: 1.2, kickDuration: 10, maxTurnRate: 0.2, pitchMax: 45, parkingAltitude: 300e3 }, guidanceDefaultsSixDof = { kickAngle: 0.9, pitchMax: 44 };
+    const design: VehicleSpec = { ...structuredClone(f9), id: 'custom-u', derivedFrom: 'falcon9', guidanceDefaults, guidanceDefaultsSixDof };
+    const heavier = stretch(design, 1.1), share = heavier.guidanceDefaults!.kickAngle! / 1.2;
+    expect(share).toBeGreaterThan(0.6);
+    expect(share).toBeLessThan(0.9);
+    expect(heavier.guidanceDefaults).toEqual({ ...guidanceDefaults, kickAngle: heavier.guidanceDefaults!.kickAngle });
+    expect(heavier.guidanceDefaultsSixDof).toEqual({ ...guidanceDefaultsSixDof, kickAngle: Math.round(90 * share) / 100 });
+    // one with no origin on record
+    let v: VehicleSpec = { ...structuredClone(f9), id: 'custom-v', guidanceDefaults: { ...f9.guidanceDefaults, kickAngle: 4 } };
+    for (const factor of [1.25, 0.8, 1.25, 0.8]) v = stretch(v, factor);
+    expect(v.stages[0].propellantMass).toBeCloseTo(f9.stages[0].propellantMass, 0);
+    expect(v.guidanceDefaults!.kickAngle).toBeCloseTo(4, 1);
+  });
+
+  it('keeps the duration a six-DOF kick took from a point-mass one that is held to the limit', () => {
+    const f9 = vehicleById('falcon9');
+    const design: VehicleSpec = { ...structuredClone(f9), id: 'custom-u', guidanceDefaults: { kickAngle: 20, kickDuration: 40 }, guidanceDefaultsSixDof: { kickAngle: 5 } };
+    const { spec } = remix(design, [{ op: 'fairing', part: 'falcon9' }], 'custom-t', 'T');
+    expect(spec.guidanceDefaults).toEqual({ kickAngle: 7 });
+    expect(spec.guidanceDefaultsSixDof).toEqual({ kickAngle: 5, kickDuration: 40 });
   });
 
   it('keeps the catalogue origin through a remix of a remix, and the escape tower only where the origin has it', () => {

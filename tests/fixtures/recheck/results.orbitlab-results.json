@@ -22,17 +22,17 @@
             {
               "id": "c2",
               "state": "fail",
-              "value": 20.49417645854593
+              "value": 11.366764821598434
             },
             {
               "id": "c3",
               "state": "pass",
-              "value": 88.61141691442815,
-              "expected": 88.61141691442815
+              "value": 91.48634018215222,
+              "expected": 91.48634018215222
             }
           ],
           "answers": {
-            "c3": 88.61141691442815
+            "c3": 91.48634018215222
           },
           "hintsShown": 0,
           "mission": {
@@ -54,15 +54,15 @@
                 "description": "Generic circular LEO at the minimum inclination of the launch site."
               },
               "launchTime": "2026-10-05T03:00:00.000Z",
-              "payloadMass": 20000,
+              "payloadMass": 24000,
               "guidanceOverrides": {
                 "pitchOverAltitude": 200,
-                "kickAngle": 1.5,
+                "kickAngle": 3,
                 "kickDuration": 8,
                 "gravityTurnEnd": 65000,
                 "parkingAltitude": 0,
                 "maxTimeToGo": 1500,
-                "maxTurnRate": 0.3,
+                "maxTurnRate": 0.6,
                 "loftAltitude": 0,
                 "pitchMax": 35,
                 "pitchMin": -15,
@@ -82,8 +82,8 @@
               }
             }
           },
-          "t": 542.3464113019869,
-          "clock": 542.3464113019869,
+          "t": 589.512210592317,
+          "clock": 576.6353448363261,
           "actions": [],
           "app": "0.1.0+fixture"
         },
@@ -99,17 +99,17 @@
             {
               "id": "c2",
               "state": "pass",
-              "value": 1734.3256605096042
+              "value": 2193.620634137064
             },
             {
               "id": "c3",
               "state": "pass",
-              "value": 95.20440040906792,
-              "expected": 94.70480040906791
+              "value": 95.20808476903431,
+              "expected": 94.70848476903431
             }
           ],
           "answers": {
-            "c3": 95.20440040906792
+            "c3": 95.20808476903431
           },
           "hintsShown": 0,
           "mission": {
@@ -134,12 +134,12 @@
               "payloadMass": 10000,
               "guidanceOverrides": {
                 "pitchOverAltitude": 200,
-                "kickAngle": 1.5,
+                "kickAngle": 3,
                 "kickDuration": 8,
                 "gravityTurnEnd": 65000,
                 "parkingAltitude": 0,
                 "maxTimeToGo": 1500,
-                "maxTurnRate": 0.3,
+                "maxTurnRate": 0.6,
                 "loftAltitude": 0,
                 "pitchMax": 35,
                 "pitchMin": -15,
@@ -159,8 +159,8 @@
               }
             }
           },
-          "t": 3238.103596842863,
-          "clock": 3223.924421573082,
+          "t": 3268.3170702109774,
+          "clock": 3254.612429307088,
           "actions": [],
           "app": "0.1.0+fixture"
         }
@@ -1081,5 +1081,5 @@
     },
     "assessments": []
   },
-  "checksum": "d57b2932aafbd5f8191cec60e37b4f3d9748b80638a648b073260ffb8f301383"
+  "checksum": "5906e474f96e58dd1d9a182be6fe10425eaa0807453bb4d2fb954a026edcf9df"
 }

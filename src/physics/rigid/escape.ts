@@ -269,17 +269,19 @@ const SPHERE_CD = [[0, 0.45], [0.6, 0.5], [0.8, 0.75], [1.0, 0.95], [1.2, 1.0], 
  * plane, against the flight, `pitch` above the local horizontal at
  * ignition. No source gives that angle (the solar orientation's set angle
  * is not published); it is the one RECONSTRUCTED number of the return
- * (§13.6): 2.51°, the angle that brings the sphere down on its place by
- * Smelovka along the track, in either model, at about 52 km of landing a
+ * (§13.6): 4.7°, the angle that brings the sphere down on its place by
+ * Smelovka along the track, in either model, at about 56 km of landing a
  * degree, the orbit's plane held from liftoff and the return flown in the
  * morning's measured wind. Kamanin's diary has the in-flight prediction for
  * this orbit 110 km south of Stalingrad, about 400 km short of where the
- * sphere came down; in the model the 4 m/s shortfall is 113 km of that and
- * the 2.51° another 124 km. The angle has the sign and size an attitude set
- * for the planned orbit would give: on the over-burned orbit the ship was 3.5° of its orbit
- * behind its planned place at the pressurising command, and a thrust line
- * set level for that place and held by the gyros points 3.5° above the local
- * horizontal where it was, within a degree of the reconstruction.
+ * sphere came down; the model, the full 136 m/s on a level line, comes down
+ * 363 km short: the 4 m/s shortfall is 117 km of that and the 4.7° the
+ * other 246. The angle has the sign and size an attitude set for the
+ * planned orbit would give: on the over-burned orbit the ship was 3.6° of
+ * its orbit behind its planned place at the pressurising command, and a
+ * thrust line set level for that place and held by the gyros points 3.6°
+ * above the local horizontal where it was, within 1.1° of the
+ * reconstruction.
  *
  * The planned separation needed the main command, so it never came. The
  * thermal sensors' backup (150 °C on the hull) fired the four straps at
@@ -318,10 +320,10 @@ export const VOSTOK_CAPSULE: DescentCapsule = {
     // the launch command 2.2 s after the pressurising command; the fuel out 40 s after it (42.2 s), the
     // timer's cut-off at 44.0 s (10:25:48.2); the 1 s fall of thrust at the run-out is an estimate
     starts: [2.2], thrust: 15690, rise: 1.5, burn: 40, tailOff: 1.0, isp: 266, propellant: 280, cutoff: 44.0, planned: 136,
-    // RECONSTRUCTED from the landing point, not from a source: the sphere's along-track place in the six-DOF
-    // model (its along-track zero at 2.51°, point-mass 2.50°), the plane held from liftoff, in the measured
-    // wind; 52 km of landing a degree (§13.6)
-    pitch: 2.51,
+    // RECONSTRUCTED from the landing point, not from a source: the sphere's along-track place, between the
+    // two models (point-mass 1.8 km long of it, six-DOF 3.4 km short), the plane held from liftoff, in the
+    // measured wind; 56 km of landing a degree (§13.6)
+    pitch: 4.7,
     // about a transverse axis (estimate)
     vent: { rate: 30, axis: v3(0, 0, 1) },
     // the instrument module's CG 2.0 m beyond the sphere's (estimate); the straps at 10:36:00, T+5340 (655.8 s);

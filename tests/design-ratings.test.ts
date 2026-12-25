@@ -21,6 +21,18 @@
  * Every result, met or missed, is recorded here and in the validation notes;
  * a miss is kept as a recorded miss, not tuned.
  *
+ * ON THE ASCENT PLANNED ON THE WHOLE BURN (2026-12-24, kg computed / published, ratio). All
+ * eight searches converged, and the same seven rows meet the bound. Every row is now above
+ * its published figure; Vega-C's miss grew with the better ascent, so the ascent was not its cause.
+ *   Soyuz-2.1a LEO     7 911 /  7 430   1.065   met
+ *   Falcon 9 LEO      24 862 / 22 800   1.090   met
+ *   Long March 2D LEO  3 522 /  3 500   1.006   met
+ *   Vega-C LEO         5 188 /  3 300   1.572   MISSED
+ *   Ariane 64 LEO     26 416 / 21 600   1.223   met
+ *   Electron LEO         346 /    300   1.153   met
+ *   Falcon 9 GTO       9 306 /  8 300   1.121   met
+ *   Ariane 64 GTO     13 500 / 11 500   1.174   met
+ *
  * W-L RESULTS (8669c5ce, kg computed / published, ratio). All eight
  * searches converged with the Build budget. Five values changed and
  * the same seven rows meet the original ±25 % bound.
@@ -166,7 +178,7 @@ describe('computed ratings: validated against published ratings (bound ±25 %, f
 
 /** Which rows meet the ±25 % bound (all were expected to; the recorded misses are marked). */
 const EXPECTED_WITHIN: Record<string, boolean> = {
-  // Vega-C remains a recorded miss at 4 371 kg against 3 300 kg (see the file comment).
+  // Vega-C remains a recorded miss at 5 188 kg against 3 300 kg (see the file comment).
   'soyuz21a payloadLEO': true, 'falcon9 payloadLEO': true, 'longmarch2d payloadLEO': true, 'vegac payloadLEO': false,
   'ariane64 payloadLEO': true, 'electron payloadLEO': true, 'falcon9 payloadGTO': true, 'ariane64 payloadGTO': true,
 };

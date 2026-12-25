@@ -73,17 +73,18 @@ describe('track 2, guidance and navigation', () => {
     expect(gradeLesson(l, solved, { 'q-read': MEASURES.maxQ.read(solved)! + 3 }).verdict).toBe('fail');
   });
 
-  it('2.2 PEG and IGM: either explicit law reaches the orbit an engine short; the standard steering runs dry', { timeout: 120_000 }, () => {
+  it('2.2 PEG and IGM: either explicit law reaches the orbit an engine short, and the standard guidance within a few m/s of them', { timeout: 120_000 }, () => {
     const l = lesson('guid-peg');
+    const standard = fly(l), left = MEASURES.dvLeft.read(standard)!;
     for (const law of ['peg', 'igm'] as const) {
       const solved = fly(l, (s) => { s.dynamics = { ...s.dynamics!, explicitGuidance: { law } }; });
       expect(graded(l, solved).verdict, graded(l, solved).detail).toBe('pass');
+      expect(Math.abs(MEASURES.dvLeft.read(solved)! - left)).toBeLessThan(10);
     }
-    const standard = fly(l);
-    // on S20-LV's published second stage it empties its tanks on the way (`evt.offTargetOrbit` before)
-    expect(standard.events.some((e) => e.key === 'evt.outOfPropellant'), log(standard)).toBe(true);
-    expect(standard.events.some((e) => e.key === 'evt.targetOrbit')).toBe(false);
-    expect(gradeLesson(l, standard).verdict).toBe('fail');
+    // it plans on every stage left as well (it ran out of propellant while it planned on the burning one alone), but the
+    // lesson asks for an explicit law
+    expect(standard.events.some((e) => e.key === 'evt.targetOrbit'), log(standard)).toBe(true);
+    expect(gradeLesson(l, standard).criteria.filter((c) => c.state === 'fail').map((c) => c.id)).toEqual(['explicit']);
   });
 
   it('2.3 inertial navigation: the MEMS unit alone drifts past 500 m before MECO, and the lesson fails', { timeout: 180_000 }, () => {
@@ -185,15 +186,15 @@ describe('track 4, attitude control', () => {
 });
 
 describe('track 5, advanced missions', () => {
-  it('5.1 the booster home: 9.5 t reaches the orbit with the stage on LZ-1; 12 t falls short, 8.5 t is less than asked', { timeout: 120_000 }, () => {
+  it('5.1 the booster home: 13 t reaches the orbit with the stage on LZ-1; 15 t falls short, 12.5 t is less than asked', { timeout: 120_000 }, () => {
     const l = lesson('adv-landing');
-    const solved = fly(l, (s) => { s.payloadMass = 9500; });
+    const solved = fly(l, (s) => { s.payloadMass = 13000; });
     expect(solved.events.some((e) => e.key === 'evt.boosterLandedZone'), log(solved)).toBe(true);
     expect(graded(l, solved).verdict, graded(l, solved).detail).toBe('pass');
     const heavy = fly(l);
     expect(heavy.events.some((e) => e.key === 'evt.boosterLandedZone')).toBe(true);
     expect(gradeLesson(l, heavy).verdict).toBe('fail');
-    expect(gradeLesson(l, fly(l, (s) => { s.payloadMass = 8500; })).verdict).toBe('fail');
+    expect(gradeLesson(l, fly(l, (s) => { s.payloadMass = 12500; })).verdict).toBe('fail');
   });
 
   it('5.2 rendezvous and docking: the two-orbit profile docks in about 3.4 h; the two-day one is too slow', { timeout: 180_000 }, () => {

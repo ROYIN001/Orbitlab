@@ -10,8 +10,8 @@
  * flies: 1 t to the 500 km preset from Kourou on two kerolox stages
  * (Rutherford and Rutherford Vacuum, ε 0.08 and 0.09, 1.8 m, T/W 1.3 and
  * 0.7), with no extra Δv. Flown as it is sized, that launcher runs out of
- * propellant short of orbit, and needs about +500 m/s: the design Δv is the
- * planner's allowance, the low end of what the fleet loses, and the flight
+ * propellant short of orbit, and needs about +200 m/s: it loses more on the
+ * way up than the planner allows, and the flight
  * carries the 800 kg fairing chosen for it well into its second burn. The
  * page starts there on purpose and says so; the readiness review shows it.
  *

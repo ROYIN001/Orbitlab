@@ -168,8 +168,8 @@ describe('the authoring page\'s writer (T01)', () => {
     expect(pass.verdict).toBe('pass');
     // the answer: outside its 0.5 min
     expect(gradeLesson(written, good, { c3: period + 0.7 }).criteria[2].state).toBe('fail');
-    // the outcome and the apogee: 20 t is too heavy for the 500 km orbit (340 km apogee; the payload lock is broken too)
-    const heavy = gradeLesson(written, fly(written, (s) => { s.payloadMass = 20_000; }), { c3: period });
+    // the outcome and the apogee: 24 t is too heavy for the 500 km orbit (200 × 466 km; the payload lock is broken too). 20 t was, before the ascent plan
+    const heavy = gradeLesson(written, fly(written, (s) => { s.payloadMass = 24_000; }), { c3: period });
     expect(heavy.criteria.slice(0, 2).map((c) => c.state)).toEqual(['fail', 'fail']);
     expect(heavy.lockBroken).toEqual(['setup.payloadMass']);
     // the measure alone: a 5 km band an apogee 20 km higher misses

@@ -18,7 +18,7 @@
  */
 import { assessMissionResult } from '../ui/result-content';
 import { MU_EARTH, R_EARTH } from '../physics/constants';
-import { guidanceForVehicle } from '../physics/defaults';
+import { guidanceForVehicle, withOverrides } from '../physics/defaults';
 import { defaultDynamics } from '../physics/rigid/config';
 import { missionVehicle, payloadVehicle } from '../data/vehicles';
 import { missionSatellite } from '../data/satellites';
@@ -268,7 +268,7 @@ export function brokenLocks(lesson: Pick<Lesson, 'locked' | 'mission'>, flight: 
         // numbers to a tolerance; a stored pitch programme (`pitchProgram`) as a whole. A payload
         // with a profile of its own flies its programme (`VehicleSpec.crewedProfile`, `cargoShipProfile`).
         const keeps = (v: typeof spec) => {
-          const expected = { ...guidanceForVehicle(v, undefined, model), ...m.guidanceOverrides } as Record<string, unknown>;
+          const expected = withOverrides(guidanceForVehicle(v, undefined, model), m.guidanceOverrides) as unknown as Record<string, unknown>;
           return Object.keys(expected).every((k) => typeof expected[k] === 'number' || expected[k] === undefined
             ? near(flown[k] as number | undefined, expected[k] as number | undefined, 1e-6) : same(flown[k], expected[k]));
         };

@@ -248,7 +248,7 @@ export const VEHICLES: VehicleSpec[] = [
     // timeline within 2–7 s), and for the rigid body the 6° kick flown as a
     // zero-lift turn on the launch azimuth to a T+140 s hand-over (audit
     // PHY-01; docs/VALIDATION.md, "Soyuz-2.1a's strap-ons fly a zero-lift turn").
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0, pitchProgram: SOYUZ_21A_PROGRAMME },
+    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_21A_PROGRAMME },
     guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 6, kickDuration: 12, maxTurnRate: 0.5, closedLoopStart: 140 },
     notes: 'The crew/cargo launcher for Soyuz MS and Progress: R-7 boosters and core with the RD-0110 third stage, direct insertion.',
   },
@@ -285,7 +285,7 @@ export const VEHICLES: VehicleSpec[] = [
     // six-DOF stack climbed at 68° at strap-on separation and fell back.
     // The kick is what an operator who edits the pitch-over flies: the Fregat
     // finishes the orbit so the Blok I hands over on a shallow arc.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0, pitchProgram: SOYUZ_21A_PROGRAMME },
+    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, pitchProgram: SOYUZ_21A_PROGRAMME },
     notes: 'R-7 family; four conical strap-on boosters, hot-staged third stage, restartable Fregat upper stage.',
   },
   {
@@ -317,21 +317,11 @@ export const VEHICLES: VehicleSpec[] = [
     // ever wider than what is left above it — and the fairing (4.35 m,
     // 14.9 m^2) is inside it too.
     dragArea: 25,
-    // Heavy and draggy: it needs a fast pitch-over or it climbs too steeply and
-    // falls back through the atmosphere.
-    //
-    // The loft follows the fleet's own rule — set for a stack whose next stage
-    // lights below 0.4 g — applied to the stage that was exempt from it by
-    // accident. The Briz-M lights at 19.6 kN under 22-30 t, i.e. 0.065-0.09 g,
-    // by far the weakest hand-over in the fleet, and the lofted hand-off used to
-    // skip it because `nextStageAccel` excludes a weak final stage (see
-    // `GuidanceInputs.kickStageAccel`). Without it the third stage cut off level
-    // at the insertion altitude and the Briz-M sank out of the orbit it was
-    // meant to close: with 5.75 t aboard the insertion bottomed out at 94 km,
-    // with 7.15 t the stack was destroyed at 46 kPa. With it the same 5.75 t
-    // insertion bottoms out at 139 km. 150 km is the figure Angara-A5 already
-    // carries for the same hardware above the same kind of hand-over.
-    guidanceDefaults: { kickAngle: 6, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
+    // Heavy and draggy: it needs a wide pitch-over or it climbs too steeply. The
+    // plan sees the Briz-M (0.065-0.09 g) after the three strong stages and hands
+    // it a climbing arc by itself; 25° of pitch keeps the plan from holding the
+    // third stage up instead.
+    guidanceDefaults: { kickAngle: 18, kickDuration: 18, maxTurnRate: 0.6, pitchMax: 25 },
     notes: 'Hypergolic heavy-lift launcher; Briz-M performs multi-burn GTO/GEO insertions.',
   },
   {
@@ -351,7 +341,7 @@ export const VEHICLES: VehicleSpec[] = [
       briz(),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
-    // Low liftoff T/W with the core throttled to 30 %; lofts so that the URM-2 takes over climbing.
+    // Low liftoff T/W with the core throttled to 30 %.
     // Kick 3.1° (4° until S20 W-L, group (b); 3.5° until W-L's Task 3, "Then"). Group (b) took the parked
     // D-51 re-baseline's 3.5° (ba4572d) as it was: on WGS-84 with J2 the stack weighed 0.31 % more at
     // Plesetsk than on the old sphere (9.821 against 9.791 m/s², Somigliana's normal gravity), and the 4°
@@ -362,14 +352,11 @@ export const VEHICLES: VehicleSpec[] = [
     // needs 197) with 3,059 m/s left at the target, and the other rows move by 24 m/s or less. The owner's
     // decision of 2026-12-10 (the launcher's own default guidance adjusted once, as far as needed):
     // W-L's second and last adjustment, frozen at this value. The six-DOF flies its own 8° kick below.
-    guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
-    // As Atlas V: the rigid body cannot hold the angle of attack the point mass
-    // pitches over at, and handed the Briz-M a slower, higher arc — 257 m/s short
-    // of the point mass at SECO to the sun-synchronous orbit, which stopped
-    // flying once the fairing stayed on to the third stage (docs/VALIDATION.md,
-    // F14). Chosen on angaraa5/sso/25 as the kick leaving the most delta-v, and
-    // checked on leo/25 and gto/25/50/90, which it brings to within 20 m/s of
-    // the point mass's remaining delta-v (they were up to 255 m/s short).
+    guidanceDefaults: { kickAngle: 3.1, maxTurnRate: 0.3, pitchMax: 25 },
+    // F14 (2026-09-28) took 8° as the six-DOF kick that leaves the most, and on the ascent plan (docs/PHYSICS.md §5.1) it
+    // still is: the rigid stack turns over later than the point mass, and at 3.1° sso/25 came to its staging 80 km higher
+    // and 300 m/s slower, on a path the Briz-M could not hold. 5, 6.5 and 8° leave 2,604, 2,879 and 3,094 m/s there and
+    // 3,463, 3,572 and 3,659 m/s on leo/25, at up to 15° to the airflow above 500 Pa.
     guidanceDefaultsSixDof: { kickAngle: 8 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
   },
@@ -398,15 +385,11 @@ export const VEHICLES: VehicleSpec[] = [
     // point-mass model, and 15 % touches down with 13.0 t to spare (both with
     // the published first-stage masses above).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15, crewCapable: true,
-    // Shallow kick and a slow pitch program put MECO near 65 km, which is what the published timeline implies.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
-    // Flown as a rigid body the stack cannot make the point-mass program's late
-    // dive (the load relief holds it within 15° of the wind), so the 1.5° kick
-    // left it climbing too steeply: the flight-path angle 5-20° above five
-    // flights' webcast telemetry from T+40 s and ~10 km high by T+140 s. A 3.5°
-    // kick was fitted on CRS-16, Iridium NEXT 8 and GPS III SV01 and checked on
-    // SSO-A and Bangabandhu-1 (docs/VALIDATION.md, F5).
-    guidanceDefaultsSixDof: { kickAngle: 3.5 },
+    // The kick with which the plan takes over at the pitch the gravity turn has by then, without a swing, and the first
+    // stage still flies back to the launch site on its reserve: from 4.5° it came down 0.7 to 11 km short of the landing
+    // zone (docs/PHYSICS.md §5.2). Both models fly it. As a rigid body it flew a pair of its own, 3.5° and 0.3°/s, fitted
+    // to three flights' webcast telemetry for the law before the plan (docs/VALIDATION.md, F5).
+    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Partially reusable; enabling booster recovery reserves propellant for the boost-back/landing burns.',
   },
   {
@@ -436,8 +419,9 @@ export const VEHICLES: VehicleSpec[] = [
     // into their landing reserve before the boostback is done (Arabsat-6A,
     // 6.5 t to GTO, point-mass model).
     recoverable: true, recoveryReserve: 0.12, returnReserve: 0.15,
-    // As Falcon 9, with a loft for the long second-stage burn under a heavy payload.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
+    // Chosen as Falcon 9's (docs/PHYSICS.md §5.2): from 5° the side boosters come down short of their landing zones, and
+    // with more than 15° of pitch a light payload's core goes higher and faster than the one a drone ship can take.
+    guidanceDefaults: { kickAngle: 4.5, maxTurnRate: 0.6, pitchMax: 15 },
     notes: 'Three Falcon 9 cores; the center core throttles down until side-booster separation.',
   },
   {
@@ -453,12 +437,8 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['cape', 'vandenberg'], maxQ: 45e3, maxAccel: 49,
     maxQThrottle: { qStart: 22e3, qEnd: 22e3, throttle: 0.6 },
-    // Five solids give a high initial T/W so it turns early; the loft is what the low-thrust Centaur III needs.
-    guidanceDefaults: { kickAngle: 6, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
-    // As a rigid body the booster cannot hold the 25-35° angle of attack the point
-    // mass pitches over at near max-Q, and hands the Centaur a flatter arc; a
-    // larger kick gives the same hand-off without it (docs/SIXDOF-ACCEPTANCE.md).
-    guidanceDefaultsSixDof: { kickAngle: 8 },
+    // Five solids give a high initial T/W, so it turns early and far; 25° of pitch is what the low-thrust Centaur III gains from.
+    guidanceDefaults: { kickAngle: 24, kickDuration: 24, maxTurnRate: 0.6, pitchMax: 25 },
     notes: 'Five solid boosters, kerolox core and a high-Isp hydrogen Centaur upper stage. The RD-180 throttles down through max-Q.',
   },
   {
@@ -483,26 +463,16 @@ export const VEHICLES: VehicleSpec[] = [
     maxQThrottle: { qStart: 25e3, qEnd: 25e3, throttle: 0.7 },
     // Centaur V lights at 0.27-0.3 g under a near-rated payload and cannot hold
     // altitude at any attitude, so the core has to hand it a high, climbing
-    // arc: 40° of pitch authority, a 150 km loft and a 3° kick (it was 30° /
-    // 80 km / 1.5°). Before this program and the guidance-law fixes in
-    // docs/PHYSICS.md ("Guidance defects"), the 90 % LEO and ISS rows broke up
-    // with 2.7-2.9 km/s aboard. Now all nine Vulcan rows of the fleet matrix
-    // (leo, iss and gto at 25/50/90 %; sso is outside the Cape's range-safety
-    // window) reach their orbits, and KNOWN_GUIDANCE_FAILURES in
-    // tests/fleet-harness.ts is empty.
+    // arc: 40° of pitch authority and a narrow kick. At 5 to 6° the closed loop
+    // of the six-DOF, once out of the thick air, asked for more than the 15° of
+    // angle of attack the load relief allows under a near-rated payload, sank
+    // away from its plan, and swung the nose up 5 to 9° when it was let go.
     //
     // `parkingAltitude: 250e3` plans the insertion at 250 km x the target's
     // apogee instead of the library's 200 km, because ULA's own low-orbit
-    // insertions sit near 250 km. The ascent does not fly that orbit yet.
-    // Measured at 50553703, on this branch's earlier base (2026-10), before
-    // S20 W-L's flight changes, which move these figures (point mass,
-    // tests/fleet-harness.ts `flyCase`): the
-    // leo and iss rows at 25 % and 50 % cut off at about 136 x 1 010-1 300 km,
-    // leo/90 at 134 x 538 km, iss/90 at 242 x 412 km and the gto rows at
-    // 316-392 x 1 990 km; one or two later burns then reach the target orbit
-    // (LEO and ISS by T+1.1-2.3 h). Bounding the parking orbit in a test is
-    // open work: M-PHYSICS-043 (R4.2).
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 40, loftAltitude: 150e3, parkingAltitude: 250e3 },
+    // insertions sit near 250 km. All nine fleet rows cut off there, at 248 to
+    // 250 km by the apogee planned (point mass).
+    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.6, pitchMax: 40, parkingAltitude: 250e3 },
     notes: 'Methalox first stage with up to six solids; Centaur V is a long-coast hydrogen upper stage.',
   },
   {
@@ -518,13 +488,8 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['kourou'], maxQ: 55e3, maxAccel: 45,
     padBurnS: 4.5,
-    // P120C solids turn the vehicle quickly; the Vinci upper stage needs the loft.
-    // pitchMin 10: with the P120Cs still burning the closed loop used to
-    // command the stack level or slightly nose-down at 70 km (it sees the
-    // boosters' thrust, not the 0.84 g core that is left after they drop), and
-    // the Vulcain then spent its burn climbing back — handing Vinci a sagging
-    // arc under 13.5-19.4 t. Never pitching below 10° keeps that altitude.
-    guidanceDefaults: { kickAngle: 6, maxTurnRate: 0.3, pitchMax: 35, pitchMin: 10, loftAltitude: 150e3 },
+    // Four P120Cs turn the vehicle quickly and far: the core that is left after them, 0.84 g, gains from a flat start.
+    guidanceDefaults: { kickAngle: 18, kickDuration: 18, maxTurnRate: 0.8, pitchMax: 35 },
     notes: 'Hydrogen core with four P120C solids; the Vinci upper stage restarts for multi-orbit missions.',
   },
   {
@@ -558,9 +523,9 @@ export const VEHICLES: VehicleSpec[] = [
     sites: ['kourou'], maxQ: 55e3, maxAccel: 60,
     // Three solid stages that cannot throttle or shut down, then a 2.4 kN kick
     // stage at 0.06 g. The stack has to arrive at Z9 burnout already high and
-    // fast, so it lofts; the P120C turns quickly (high T/W) and the pitch
-    // ceiling is left wide so closed-loop guidance can hold the arc up.
-    guidanceDefaults: { kickAngle: 6, maxTurnRate: 0.45, pitchMax: 35, loftAltitude: 150e3 },
+    // fast: the P120C turns quickly (high T/W), and the pitch ceiling is left
+    // wide so the plan can hold the arc up.
+    guidanceDefaults: { kickAngle: 15, kickDuration: 15, maxTurnRate: 0.5, pitchMax: 35 },
     notes: 'Three solid stages (P120C, Zefiro 40, Zefiro 9) and the restartable liquid AVUM+ kick stage. The P120C is shared with Ariane 6 as a strap-on.',
   },
   {
@@ -582,8 +547,8 @@ export const VEHICLES: VehicleSpec[] = [
     sites: ['jiuquan', 'taiyuan', 'xichang'], maxQ: 45e3, maxAccel: 60,
     // Two hypergolic stages with no restart: the second stage has to fly the
     // insertion in one burn, so the ascent stays shallow and finishes climbing
-    // on the second stage rather than lofting.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
+    // on the second stage.
+    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.6, pitchMax: 35 },
     notes: "China's workhorse for sun-synchronous remote-sensing satellites: two hypergolic stages, flown from all three inland launch centres.",
   },
   {
@@ -612,9 +577,9 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['xichang'], maxQ: 45e3, maxAccel: 55,
     // Four liquid strap-ons give a 1.34 liftoff T/W, so the turn starts early;
-    // the hydrogen third stage is a long, gentle burn that needs the ascent
-    // handed over high, hence the loft and the tighter pitch ceiling.
-    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 150e3 },
+    // the hydrogen third stage is a long, gentle burn, hence the tighter pitch
+    // ceiling.
+    guidanceDefaults: { kickAngle: 8, maxTurnRate: 0.6, pitchMax: 25 },
     notes: "China's main geostationary launcher: four liquid strap-ons, two hypergolic stages and a restartable YF-75 hydrogen third stage.",
   },
   {
@@ -650,15 +615,16 @@ export const VEHICLES: VehicleSpec[] = [
     // 4° kick was measured at 11 of the 12 fleet cases against 7 for 1.5°; with
     // the sourced propellant loads it now takes all nine of its non-geometry
     // cases (the three sun-synchronous rows are ruled out by Tanegashima's
-    // azimuth corridor). No loft: the core burn is long enough to place the
-    // apogee by itself.
+    // azimuth corridor).
     // Pitch ceiling 36° (35° until S20 W-L, Task 3, "Then"): with the kick turned from the plumb line and
     // ended in its own frame (group (e)) iss/90 reached its cut-off on an apogee 111 km higher with 49 m/s
     // less, and its stage ran dry bringing it down (29.9 m/s to spare before). With 36° it cuts off on
     // 579 km with 213 m/s and keeps 86 m/s at the target; the other rows move by 3 m/s or less, leo/90 by
     // -25 (301 left). The owner's decision of 2026-12-10 (the launcher's own default guidance adjusted
     // once, as far as needed); frozen at this value. The six-DOF flies it too (no override).
-    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 36, loftAltitude: 0 },
+    // Kept with the ascent plan (docs/PHYSICS.md §5.1), under which it swings the nose 2° at most: with a kick of 20° the
+    // dynamic pressure peaks at 45 kPa, 1 kPa under the break-up, and a third of the dispersed flights were lost.
+    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 36 },
     notes: 'Retired 28 June 2025 after 50 flights. Hydrogen LE-7A core with two SRB-A solids and a restartable LE-5B upper stage; the direct ancestor of H3.',
   },
   {
@@ -680,7 +646,7 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['wenchang'], maxQ: 40e3, maxAccel: 45,
     // Hydrogen core with kerolox boosters: a gentle turn keeps the long core burn efficient.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.45, pitchMax: 35, loftAltitude: 0 },
+    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.6, pitchMax: 35 },
     notes: "China's heavy-lift launcher: hydrogen core with four kerolox boosters.",
   },
   {
@@ -695,8 +661,8 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('h3s2', { restartable: true, sepDelay: 3, ignitionDelay: 5, color: '#f4f4f4' }),
     ],
     sites: ['tanegashima'], maxQ: 40e3, maxAccel: 45,
-    // Two SRB-3 and a high-Isp core; the shallow kick matches the published SRB separation time.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
+    // Two SRB-3 and a high-Isp core.
+    guidanceDefaults: { kickAngle: 8, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Expander-bleed LE-9 hydrogen engines with two SRB-3 solids.',
   },
   {
@@ -716,10 +682,9 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('ps4', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#f4f4f4' }),
     ],
     sites: ['sriharikota'], maxQ: 70e3, maxAccel: 60,
-    // Four alternating stages; a gentle turn keeps PS2 high enough for the solid PS3.
-    // An 80 km loft: the 0.2 g PS4 cannot hold altitude, so PS3 hands it over
-    // climbing instead of level at 210 km.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 25, loftAltitude: 80e3 },
+    // Four alternating stages: PS1 and six strap-ons turn it far over, and 35° of pitch lets the solid PS3 hand the 0.2 g PS4
+    // over climbing.
+    guidanceDefaults: { kickAngle: 24, kickDuration: 24, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Four alternating solid/liquid stages; two of six strap-ons are air-lit at T+25 s.',
   },
   {
@@ -733,7 +698,7 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['mahia', 'wallops'], maxQ: 50e3, maxAccel: 60,
     // Small and high T/W: it turns over quickly, which is why max-Q comes at about 65 s.
-    guidanceDefaults: { kickAngle: 6, maxTurnRate: 0.45, pitchMax: 35, loftAltitude: 0 },
+    guidanceDefaults: { kickAngle: 28, kickDuration: 28, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Small carbon-composite launcher with electric-pump Rutherford engines and a Curie kick stage.',
   },
   {
@@ -746,12 +711,11 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['starbase', 'cape'], maxQ: 35e3, maxAccel: 40,
     maxQThrottle: { qStart: 25e3, qEnd: 25e3, throttle: 0.8 },
-    // Flown back to the tower's arms Super Heavy keeps 11 %: 9 % is the least
-    // the arms catch it with (point-mass, 15.6 t to a 500 km orbit), 11 %
-    // arrives with 72 t to spare.
+    // Flown back to the tower's arms Super Heavy keeps 11 %: with 15.6 t to a
+    // 500 km orbit it arrives with 33 t left (point mass; 30 t in six-DOF).
     recoverable: true, recoveryReserve: 0.07, returnReserve: 0.11, crewCapable: true,
-    // Very high T/W and a hot-staged ship; a shallow kick keeps max-Q inside the 35 kPa placard.
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
+    // Very high T/W and a hot-staged ship. At 6° Super Heavy ran dry on its way back to the tower as a rigid body.
+    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Fully reusable two-stage methalox system; hot-staged ship, integrated payload bay (no fairing).',
   },
   // ------------------------------------------------------------ C01: history
@@ -773,10 +737,9 @@ export const VEHICLES: VehicleSpec[] = [
       }),
     ],
     sites: ['baikonur'], maxQ: 45e3, maxAccel: 70,
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
-    // As a rigid body the 4° kick of Soyuz-2.1a leaves the one-stage stack
-    // at 211 × 771 km; 5° puts it on the 215 × 939 km orbit (measured, calm).
-    guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 5, kickDuration: 12, maxTurnRate: 0.5 },
+    // Pitches over early and slowly, as the other R-7s do as a rigid body: in both models the nose falls steadily to the
+    // cut-off. With the 5° it flew in six-DOF before the plan (docs/PHYSICS.md §5.2) it rose 27° on the way.
+    guidanceDefaults: { pitchOverAltitude: 50, kickAngle: 8, kickDuration: 12, maxTurnRate: 0.5, pitchMax: 35 },
     notes: 'Sputnik-1, 4 October 1957: the R-7 with no upper stage, its core flown into a 215 × 939 km orbit.',
   },
   {
@@ -796,8 +759,8 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('blokE', { sepDelay: 0, ignitionDelay: 0, color: '#c9c7bd', profile: 'r7Upper' }),
     ],
     sites: ['baikonur'], maxQ: 45e3, maxAccel: 70,
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
-    guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 4, kickDuration: 12, maxTurnRate: 0.5 },
+    // As Sputnik's; the 4° it flew in six-DOF before the plan had the nose below the horizon at T+160 s, and up 28° after it.
+    guidanceDefaults: { pitchOverAltitude: 50, kickAngle: 8, kickDuration: 12, maxTurnRate: 0.6, pitchMax: 35 },
     notes: 'Vostok-1, 12 April 1961: the R-7 with Blok E, inserting Vostok 3KA directly into a 181 × 327 km orbit.',
   },
   {
@@ -821,7 +784,7 @@ export const VEHICLES: VehicleSpec[] = [
     ],
     sites: ['ksc39a'], maxQ: 40e3, maxAccel: 45,
     crewCapable: true,
-    guidanceDefaults: { kickAngle: 1.5, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
+    guidanceDefaults: { kickAngle: 2, maxTurnRate: 0.4, pitchMax: 35 },
     notes: 'Apollo 11, 16 July 1969: S-IC, S-II and a restartable S-IVB, which relit in orbit for the translunar injection.',
   },
 ];
@@ -917,12 +880,9 @@ export const HISTORICAL_VEHICLES: VehicleSpec[] = [
           engine: RD107_1957, diameter: 2.68, length: 19.2, sepDelay: 1, conicalTop: true, color: '#d3d3cf' }] },
     ],
     sites: ['baikonur'], maxQ: 45e3, maxAccel: 60,
-    // With no upper stage the core's cut-off orbit is final, so the kick sets
-    // the apogee: 3° leaves the point-mass flight 130 km short of the flown
-    // 938 km, 4° reaches 214 × 937 km; the rigid body, Soyuz's 4°, only
-    // 208 × 424 km, and 5° 214 × 949 km.
-    guidanceDefaults: { kickAngle: 4, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
-    guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 5, kickDuration: 12, maxTurnRate: 0.5 },
+    // With no upper stage the core's cut-off orbit is final: at 7° the core gets there with 280 m/s left in the point mass
+    // and 240 in six-DOF, its nose falling steadily (docs/PHYSICS.md §5.2); at 4° it ran dry on the way, nose down to -10°.
+    guidanceDefaults: { pitchOverAltitude: 50, kickAngle: 7, kickDuration: 12, maxTurnRate: 0.5, pitchMax: 35 },
     notes: 'The R-7 that launched Sputnik 1: four strap-ons and the core, no upper stage — the core itself reached orbit.',
   },
   {
@@ -958,24 +918,13 @@ export const HISTORICAL_VEHICLES: VehicleSpec[] = [
     sites: ['baikonur'], maxQ: 45e3, maxAccel: 60,
     crewCapable: true,
     // No flown pitch kick is published: as for Sputnik it is the model's free
-    // parameter. 2.6° in point-mass and 3.92° as a rigid body (on the R-7's
+    // parameter. 2.6° in point-mass and 4.2° as a rigid body (on the R-7's
     // trim allowance, src/physics/rigid/runtime.ts) bring Blok E's cut-off to
-    // T+672.3 and 672.8 s, against the flown 676, with 103 and 92 kg of its
+    // T+670 s, against the flown 676, with 130 kg of its
     // propellant left, the plane held (`targetPlane`, below); the orbit is the
     // guidance's aim either way (docs/PHYSICS.md §13.6).
-    guidanceDefaults: { kickAngle: 2.6, maxTurnRate: 0.3, pitchMax: 35, loftAltitude: 0 },
-    guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 3.92, kickDuration: 12, maxTurnRate: 0.5 },
-    // In its last ten seconds the closed-loop law pitches Blok E down at up to
-    // 3.8°/s, to level it at the perigee. Held to the six-DOF's usual 1°/s
-    // (sized for a stage that coasts on, turning, after its cut-off) it came
-    // to the cut-off 13° nose-up and climbing at 3 m/s, and the over-burn
-    // (watch-missions.ts) then added 6 m/s more: the perigee 6.6° before the
-    // insertion point, 95 km of landing away from the point-mass flight. Blok E
-    // cannot be relit and lets the spacecraft go ten seconds after its cut-off,
-    // so it is let follow its command at the 3°/s the point-mass attitude slews
-    // at (`DEFAULT_GUIDANCE.slewRate`); how fast its steering nozzles could turn
-    // it is not published (estimate). Both models then insert at the perigee.
-    ascentCommandRate: 3,
+    guidanceDefaults: { pitchOverAltitude: 50, kickAngle: 2.6, kickDuration: 12, maxTurnRate: 0.5, pitchMax: 35 },
+    guidanceDefaultsSixDof: { kickAngle: 4.2 },
     // The R-7's guidance held the plane it was launched in: its autonomous
     // system kept "Normal and Lateral Stabilization" (NS and BS) and its radio
     // system, from the ground, corrected "deviations from the desired
@@ -1006,7 +955,7 @@ export const HISTORICAL_VEHICLES: VehicleSpec[] = [
     ],
     sites: ['cape'], maxQ: 45e3, maxAccel: 80,
     crewCapable: true,
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.34, pitchMax: 50, loftAltitude: 0 },
+    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.34, pitchMax: 50 },
     guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 3, kickDuration: 12, maxTurnRate: 0.34 },
     notes: 'The Redstone missile lengthened for the Mercury capsule: one alcohol/LOX engine, jet vanes and fins, 141 s of burn — enough to throw a capsule 187 km up and 487 km down range.',
   },
@@ -1065,7 +1014,7 @@ export const HISTORICAL_VEHICLES: VehicleSpec[] = [
     // the closed loop from T+204.1 s. The kick is what an operator who edits the
     // pitch-over flies, with the same hand-over: 3° at 0.5 °/s was set so that
     // the S-IC handed over at the flown state, before the programme.
-    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.5, pitchMax: 40, loftAltitude: 0, closedLoopStart: 204.1, pitchProgram: SATURN_V_506_PROGRAMME },
+    guidanceDefaults: { kickAngle: 3, maxTurnRate: 0.5, pitchMax: 40, closedLoopStart: 204.1, pitchProgram: SATURN_V_506_PROGRAMME },
     targetPlane: true,
     guidanceDefaultsSixDof: { pitchOverAltitude: 50, kickAngle: 3, kickDuration: 12, maxTurnRate: 0.5 },
     notes: 'The Moon rocket: five F-1s, five J-2s and one restartable J-2 on three stages, 2,938 t at ignition. Apollo 11\'s flew on 16 July 1969.',
