@@ -132,7 +132,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',
   'saturnv/leo/50': '51a40033283f118a',
-  'protonm/gto/50': '5b142276257843c1',
+  'protonm/gto/50': '52f4d0490e3b5b5c',
   'soyuz21b/gto/50': '7277ca3680363dc6',
   'ariane64/gto/50': 'ff58f98356e81821',
   'vegac/sso/50': '92f6d01728f1fac6',
