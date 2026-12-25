@@ -412,7 +412,8 @@ describe('a plane that turns fast far from where the two meet is still the plane
       updates++;
     }, { guidance: { kickAngle: 7.48, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 600e3, design }, explicitGuidance: { law: 'peg', cycleS: 4 } });
     expect(updates).toBeGreaterThan(500);
-    expect(lag, 'deg between the plane followed and the plane through the position a step later').toBeLessThan(0.05);
+    // 0.0044 deg, a step's own turning; 0.021 at 0.02 deg/s
+    expect(lag, 'deg between the plane followed and the plane through the position a step later').toBeLessThan(0.01);
     expect(sim.events.map((e) => e.key)).toContain('evt.targetOrbit');
   }, 120000);
 });
