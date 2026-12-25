@@ -6,7 +6,7 @@
  */
 import type { GuidanceParams, MissionConfig } from '../types';
 import { Simulation } from './simulation';
-import { orbitResiduals, ORBIT_INSERTION_FLOOR } from './mission';
+import { orbitResiduals, LONGEST_MISSION, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
 import { wrapPi } from './orbital';
 import { DEG } from './constants';
@@ -257,7 +257,7 @@ export const INSERTION_PROBE_HORIZON = 2400;
 export interface InsertionProbe {
   /**
    * The flight was still flying at the horizon: not destroyed, not suborbital,
-   * not out of propellant short of an orbit.
+   * not out of propellant short of an orbit, not left by its crew.
    *
    * This — rather than a threshold on the perigee — is what the probe answers,
    * and the difference is deliberate. A perigee threshold asks a question with
@@ -344,12 +344,14 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     }
   }
   const last = sim.events[sim.events.length - 1];
+  // a crew that left its rocket on the way up is alive, and in no orbit
+  const aborted = sim.events.some((e) => e.key === 'evt.abort');
   return {
-    reachesOrbit: sim.state.status !== 'failed',
+    reachesOrbit: sim.state.status !== 'failed' && !aborted,
     tInsertion,
     bestPerigee: isFinite(best) ? best : -Infinity,
     apoapsis,
-    endedWith: sim.state.status === 'failed' && last ? last.key : '',
+    endedWith: aborted ? 'evt.abort' : sim.state.status === 'failed' && last ? last.key : '',
     dvLeft: sim.vehicle.deltaVRemaining(),
   };
 }
@@ -364,8 +366,25 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
  * the fleet (docs/SIXDOF-ACCEPTANCE.md).
  */
 export function probeForVerdict(cfg: MissionConfig): InsertionProbe {
+  return probeInsertion(asPointMass(cfg));
+}
+
+/** `cfg` flown as a point mass, on the point mass's guidance (`pointMassGuidance`). */
+function asPointMass(cfg: MissionConfig): MissionConfig {
   const satellite = missionSatellite(cfg);
   const guidance = cfg.dynamics?.model !== 'sixDof' || !cfg.guidanceResolved ? cfg.guidance
     : pointMassGuidance(cfg.guidance, payloadVehicle(missionVehicle(cfg), satellite), cfg.payloadMassOverride ?? satellite.mass);
-  return probeInsertion({ ...cfg, guidance, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } });
+  return { ...cfg, guidance, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } };
+}
+
+/**
+ * Whether the mission as it is set, its faults and errors apart, ends off its
+ * target for more than the hour of its launch: flown to its end as a point
+ * mass, a second or so. A flight to geostationary orbit ends a day and a half
+ * after its launch, not within the tuner's six hours.
+ */
+export function missesTarget(cfg: MissionConfig): boolean {
+  const flown = asPointMass({ ...cfg, failure: { ...cfg.failure, mode: 'none' } });
+  const end = flyToTarget({ ...flown, dynamics: { model: 'pointMass', wind: 'calm', seed: cfg.dynamics?.seed ?? 0 } }, flown.guidance, LONGEST_MISSION);
+  return !end.onTarget && !(end.misses.length > 0 && end.misses.every((m) => m.param === 'raan'));
 }

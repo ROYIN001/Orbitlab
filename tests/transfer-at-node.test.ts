@@ -2,7 +2,9 @@ import '../src/physics/flight-data';
 import { describe, expect, it } from 'vitest';
 import { orbitById } from '../src/data/orbits';
 import { vehicleById } from '../src/data/vehicles';
+import { missesTarget } from '../src/physics/autotune';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
+import { LONGEST_MISSION } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
 import { watchMissionSettings } from '../src/ui/watch-missions';
 import type { MissionConfig } from '../src/types';
@@ -24,7 +26,8 @@ function flyToGeo(vehicleId: string, siteId: string, payloadMassOverride: number
     sim.step(sim.suggestedDt());
     if (sim.events.some((e) => e.key === 'evt.targetOrbit' || e.key === 'evt.offTargetOrbit')) break;
   }
-  return { reached: sim.events.some((e) => e.key === 'evt.targetOrbit'), el: sim.state.elements };
+  return { reached: sim.events.some((e) => e.key === 'evt.targetOrbit'), el: sim.state.elements, t: sim.state.t,
+    burns: sim.events.filter((e) => e.key === 'evt.burnStart').length, dv: sim.vehicle.deltaVRemaining() };
 }
 
 describe('a transfer that changes the plane, from a round parking orbit', () => {
@@ -42,4 +45,31 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
     expect(reached).toBe(true);
     expect(el.i * 180 / Math.PI).toBeLessThan(0.2);
   });
+
+  // The trim that waits for the node leaves the apoapsis 5 degrees off the other node; the plane was then turned there, 2.5 degrees short, and a third burn half a day later took what was left
+  it('turns the plane of Long March 3B/E in one burn after its trim', () => {
+    const { reached, t, burns, dv } = flyToGeo('longmarch3be', 'xichang', 1700);
+    expect(reached).toBe(true);
+    expect(burns).toBe(4);
+    expect(t).toBeLessThan(24 * 3600);
+    expect(dv).toBeGreaterThan(100);
+  });
 });
+
+it('the longest of them ends within the time a flight is followed', () => {
+  const { reached, t } = flyToGeo('angaraa5', 'plesetsk', 2600);
+  expect(reached).toBe(true);
+  expect(t).toBeGreaterThan(30 * 3600);
+  expect(t).toBeLessThan(0.9 * LONGEST_MISSION);
+});
+
+it('the check behind "the standard ascent misses this orbit" follows a mission to its end', () => {
+  const mission = (payloadMassOverride: number): MissionConfig => ({
+    vehicleId: 'h3', siteId: 'tanegashima', satelliteId: 'cubesats', orbit: { ...orbitById('geo') }, launchTime: LAUNCH_TIME, payloadMassOverride,
+    guidance: guidanceForVehicle(vehicleById('h3'), undefined, 'sixDof', payloadMassOverride), guidanceResolved: true,
+    failure: { ...DEFAULT_FAILURE, mode: 'engineOut' }, boosterRecovery: false, dynamics: { model: 'sixDof', wind: 'shear', seed: 0 },
+  });
+  // on its orbit 23 hours after launch: six hours after it the flight is still coasting, its plane not yet turned
+  expect(missesTarget(mission(2000))).toBe(false);
+  expect(missesTarget(mission(5000))).toBe(true);
+}, 30_000);

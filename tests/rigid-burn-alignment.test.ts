@@ -5,8 +5,8 @@ import { buildRigidVehicle } from '../src/physics/rigid/mass';
 import { quatRotate } from '../src/physics/rigid/math';
 import { elementsFromState } from '../src/physics/orbital';
 import type { BurnPlan } from '../src/physics/mission';
-import { MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { angleBetween, normalize, sub, v3 } from '../src/physics/vec3';
+import { DEG, MU_EARTH, R_EARTH } from '../src/physics/constants';
+import { addScaled, angleBetween, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { desiredVelocity } from '../src/physics/guidance';
 
 const boundary = (sim: Simulation) => sim.burns;
@@ -199,5 +199,41 @@ describe('physical burn-pointing timeout', () => {
       expect(o.wait / o.period).toBeLessThan(0.27);
     }
     expect(far.wait).toBeLessThan(60); // at the perigee: there the transfer is cheaper by more
+  });
+
+  /** On an ellipse from `perigee` to `apogee` whose apoapsis is at the argument of latitude `apoapsisU`, coasting at the argument of latitude `u`, deg. */
+  const onEllipse = (perigee: number, apogee: number, inclination: number, apoapsisU: number, u: number, burn: BurnPlan, target: number, thrust = 1) => {
+    const sim = coastToPerigee(30), a = R_EARTH + (perigee + apogee) / 2, e = (apogee - perigee) / (2 * a), i = inclination * DEG;
+    const nu = (u - apoapsisU + 180) * DEG, p = a * (1 - e * e), radius = p / (1 + e * Math.cos(nu)), k = Math.sqrt(MU_EARTH / p);
+    const along = (x: number) => v3(Math.cos(x), Math.sin(x) * Math.cos(i), Math.sin(x) * Math.sin(i));
+    const r = scale(along(u * DEG), radius), v = addScaled(scale(along(u * DEG), k * e * Math.sin(nu)), along((u + 90) * DEG), k * (1 + e * Math.cos(nu)));
+    Object.assign(sim.state, { r, v, altitude: radius - R_EARTH, elements: elementsFromState(r, v), currentBurn: null, nextBurnTime: -1 });
+    Object.assign(sim.plan.target, { perigee: target, apogee: target, inclination: 0 });
+    sim.plan.burns = [burn];
+    sim.vehicle.stages[1].engineFraction = thrust;
+    sim.burns.scheduleNextBurn(sim.state.elements);
+    const middle = sim.state.nextBurnTime - sim.state.t + sim.vehicle.burnTimeFor(burn.dvEstimate, true) / 2;
+    return { burn: sim.plan.burns[0], degrees: middle / sim.state.elements.period * 360 };
+  };
+
+  it('takes the other node of a round orbit when the one ahead is too near to centre the burn on it', () => {
+    const raise = (u: number, thrust = 1) => onEllipse(200e3, 201e3, 63, 90, u, { id: 'raise', kind: 'raiseApoapsis', atU: 'node', targetApoapsis: 20000e3, dvEstimate: 2000, done: false }, 20000e3, thrust).degrees;
+    expect(raise(-90)).toBeCloseTo(90, 0);
+    expect(raise(-0.5), 'seconds ahead: it was lit at once').toBeCloseTo(180.5, 0);
+    expect(raise(-6, 0.1), 'less than half of its length ahead: it waited a revolution').toBeCloseTo(186, 0);
+  });
+
+  it('turns the plane at the node beside the apoapsis of a nearly round orbit', () => {
+    const shape = (perigee: number, apoapsisU: number, inclination = 23) => {
+      const { burn, degrees } = onEllipse(perigee, 35720e3, inclination, apoapsisU, 0, { id: 'shape', kind: 'shapeAtApoapsis', atU: 'asap', targetPeriapsis: 35720e3, targetInclination: 0, dvEstimate: 1200, done: false }, 35720e3);
+      expect(burn.id).toBe('shape');
+      return degrees;
+    };
+    // a trim at a node of Long March 3B/E's orbit left the apoapsis 15 degrees short of the other node, and the change there left 5 of its 23 degrees (docs/VALIDATION.md, F18)
+    for (const apoapsisU of [165, 175, 195]) expect(shape(35600e3, apoapsisU), `apoapsis at ${apoapsisU}`).toBeCloseTo(180, 0);
+    // at the apoapsis still: far from the node, on an orbit that is not round, and with less of the plane to turn than of the orbit to round
+    expect(shape(35600e3, 120)).toBeCloseTo(120, -1);
+    expect(shape(30000e3, 165)).toBeCloseTo(165, -1);
+    expect(shape(34500e3, 165, 0.5)).toBeCloseTo(165, 0);
   });
 });

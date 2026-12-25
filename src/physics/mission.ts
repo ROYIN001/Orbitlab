@@ -576,6 +576,13 @@ export const ASCENT_MARGIN_REQUIRED = 150;
  */
 export const ORBIT_INSERTION_FLOOR = 140e3;
 
+/**
+ * The longest a flight is followed to its end, s, where nothing else ends it.
+ * The slowest in the fleet is Angara-A5 from Plesetsk to geostationary orbit
+ * as a point mass, on its orbit 38 h after launch.
+ */
+export const LONGEST_MISSION = 48 * 3600;
+
 /** The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee, m (RussianSpaceWeb, Soyuz MS-17: 200 ± 2 × 242 ± 5 km). */
 export const RENDEZVOUS_INSERTION = { perigee: 200e3, apogee: 242e3 } as const;
 /** The orbit it puts a Progress MS into: perigee and apogee, m (Roscosmos via RussianSpaceWeb, Progress MS-14 to MS-34: 193 ± 2 × 240 ± 7 km). */

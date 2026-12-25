@@ -19,10 +19,9 @@ import { DEG, G0, MU_EARTH, R_EARTH, SIDEREAL_DAY } from './constants';
 import { flyToTarget } from './autotune';
 import { DEFAULT_GUIDANCE, guidanceForVehicle } from './defaults';
 import type { OrbitalElements } from './orbital';
+import { LONGEST_MISSION } from './mission';
 import { Simulation } from './simulation';
 
-/** How long a mission to a transfer orbit may take to end, s: a weak last stage raises its apogee over several revolutions. */
-const TRANSFER_TIME = 30 * 3600;
 /** The dynamic pressure at which a designed gravity turn ends, Pa: thin enough for the nose to leave the airflow. */
 export const DESIGN_HANDOVER_Q = 500;
 /** Pitch-overs tried first, deg from the vertical. */
@@ -370,7 +369,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   }
   // A design that does not end on its target gives way to the vehicle's own guidance where that does. A transfer's end, hours and several burns away, is looked at here only.
   if (best) {
-    const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, TRANSFER_TIME).onOrbit;
+    const ends = (guidance: GuidanceParams, mission = nominal): boolean => flyToTarget(mission, guidance, LONGEST_MISSION).onOrbit;
     if (!reachable) { const mission = steered(nominal, nominal.dynamics!, best); best.onTarget = ends(mission.guidance, mission); }
     if (!best.onTarget && ends(own)) return { config: null, best: null, reason: 'ownReaches', candidates };
   }

@@ -11,7 +11,7 @@ import { satelliteById } from '../src/data/satellites';
 import { VEHICLES, vehicleById } from '../src/data/vehicles';
 import { watchMissionSettings } from '../src/ui/watch-missions';
 import { SetupPanel } from '../src/ui/panel';
-import type { MissionConfig, VehicleSpec } from '../src/types';
+import type { GuidanceParams, MissionConfig, VehicleSpec } from '../src/types';
 import type { Lesson } from '../src/lessons/types';
 import { missionDocument } from '../src/config/mission-file';
 import { copyOf } from './custom-vehicle-harness';
@@ -81,6 +81,11 @@ describe('the turn by payload', () => {
     expect(cfg.guidance.maxTurnRate).toBe(2.11);
     expect(programmeOverridden(cfg.guidance, programmed, undefined, 3000)).toBe(false);
     expect(programmeOverridden({ ...cfg.guidance, maxTurnRate: 2 }, programmed, undefined, 3000)).toBe(true);
+    // the flight itself flies the programme, and gives it up for a rate the operator set
+    const programmeOf = (sim: Simulation) => (sim as unknown as { guidance: { params: GuidanceParams } }).guidance.params.pitchProgram;
+    const as = (maxTurnRate: number) => new Simulation({ ...cfg, guidance: { ...cfg.guidance, maxTurnRate } }, { headless: true });
+    expect(programmeOf(as(2.11))).toEqual(programmed.guidanceDefaults!.pitchProgram);
+    expect(programmeOf(as(2))).toBeUndefined();
     expect(guidanceLimits('maxTurnRate', programmed)).toEqual({ min: 0.1, max: 5 });
     expect(guidanceLimits('kickAngle', programmed)).toEqual(guidanceLimits('kickAngle', vehicleById('soyuz21a')));
   });

@@ -25,8 +25,10 @@ const TURN_MARGIN = 1.5, TURN_SETTLE_S = 120;
 const ALONG_PATH = 2 * DEG, ALONG_PATH_LEAD_S = 20;
 /** A stage off its path comes back to it in the time to its burn over this. One a few minutes from its burn and far ahead turns back for it, at the cost of some gas, to be there. */
 const CATCH_UP = 3;
-/** The most eccentric parking orbit a transfer still leaves at the node its plane change needs. */
+/** The most eccentric orbit whose burns still go to the node a plane change needs. */
 const NODE_START_MAX_E = 0.02;
+/** The cosine of the widest angle between the apoapsis of a nearly round orbit and the node its plane change is moved to. */
+const NODE_BY_APOAPSIS = Math.cos(30 * DEG);
 /** Most corrections a six-DOF mission flies to bring its physical apsides into the band at the end. */
 const MAX_FINAL_CORRECTIONS = 2;
 
@@ -428,15 +430,20 @@ export class BurnSequencer {
       else if (burn.atU === 'asap' || (!apsidesDefined && !atNode)) tGo = 0;
       else if (burn.atU === 'node') tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
       else tGo = timeToArgumentOfLatitude(el, burn.atU);
-    } else if (el.e > 1e-3) {
-      tGo = physicalApex ? physicalApex.timeS : timeToApoapsis(el);
     } else {
       // Circular orbit: the "apoapsis" is a meaningless point on it, so a burn
       // that shapes the orbit AND changes the plane has to be flown at a node,
       // where a plane change is cheapest and well defined.
-      tGo = burn.targetInclination !== undefined
-        ? Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI))
-        : 0;
+      const turns = burn.targetInclination !== undefined;
+      atNode = turns && el.e <= 1e-3;
+      if (atNode) tGo = Math.min(timeToArgumentOfLatitude(el, 0), timeToArgumentOfLatitude(el, Math.PI));
+      // On a nearly round one the apoapsis gives way to a node beside it, while
+      // the plane has further to go than the orbit is out of round: a trim of
+      // 3 m/s at 35 700 km puts the apoapsis 4 to 15 degrees from the node, and
+      // the change made there left 1.5 to 5.3 of its 23 degrees to a third burn.
+      else if (turns && el.e > 1e-3 && el.e <= NODE_START_MAX_E && Math.abs(burn.targetInclination! - el.i) > el.e
+        && Math.abs(Math.cos(el.argp)) > NODE_BY_APOAPSIS) tGo = timeToArgumentOfLatitude(el, Math.cos(el.argp) < 0 ? 0 : Math.PI);
+      else tGo = el.e <= 1e-3 ? 0 : physicalApex ? physicalApex.timeS : timeToApoapsis(el);
     }
     if (burn.kind === 'raiseApoapsis' && tGo > 0 && !atNode && el.e > 1e-3 && (el.e > 0.01 || burn.lowering)) {
       const peri = nextApsis(this.sim.earth, s, s.t, 'periapsis', { includeInitial: true, forecast: true });
@@ -451,6 +458,7 @@ export class BurnSequencer {
       const extremes = physicalApsides(this.sim.earth, s, s.t, { forecast: true });
       if (!extremes) { this.failRigidOrbitPrediction(); return; }
       tGo = burn.kind === 'raiseApoapsis' ? extremes.periapsisTimeS : extremes.apoapsisTimeS;
+      atNode = false;
     }
     if (!isFinite(tGo)) tGo = 0;
     let at = propagateCoast(this.sim.earth, s, s.t, tGo, { forecast: true });
@@ -508,7 +516,9 @@ export class BurnSequencer {
       // suborbital: no second chance; burn now unless the apoapsis is clearly still ahead
       tStart = tGo < period / 2 ? Math.max(s.t + 1, s.t + tGo - tBurnThis / 2) : s.t + 1;
     } else if (tStart < s.t + 1) {
-      if (tGo < 60) tStart = s.t + 1;
+      // too late to centre the burn on the node ahead: the other one is half a revolution on, and as good
+      if (atNode) tStart += period / 2;
+      else if (tGo < 60) tStart = s.t + 1;
       else tStart = s.t + tGo + period - tBurnThis / 2;
     }
     // A retrograde trim has to be flown at the periapsis (anywhere else it

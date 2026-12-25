@@ -42,7 +42,7 @@ import { liftoffMass, liftoffThrust, idealDeltaV, VehicleModel } from '../physic
 import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
-import { flyToTarget, probeForVerdict, type InsertionProbe } from '../physics/autotune';
+import { missesTarget, probeForVerdict, type InsertionProbe } from '../physics/autotune';
 import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
 import { runDesignJob, runTuneJob } from '../physics/tune-job';
 import { workspaceStorage } from '../workspace/storage';
@@ -2511,12 +2511,7 @@ export class SetupPanel {
 
   /** The standard ascent flown to the mission's end in the point mass, a second or so: whether it ends off its target. */
   private missesOnStandard(): boolean {
-    const cfg = this.getConfig();
-    const nominal: MissionConfig = { ...cfg, failure: { ...cfg.failure, mode: 'none' }, dynamics: { model: 'pointMass', wind: 'calm', seed: cfg.dynamics?.seed ?? 0 } };
-    try {
-      const end = flyToTarget(nominal, this.guidance);
-      return !end.onTarget && !(end.misses.length > 0 && end.misses.every((m) => m.param === 'raan'));
-    } catch { return false; }
+    try { return missesTarget(this.getConfig()); } catch { return false; }
   }
 
   /** Search for the mission's ascent in the worker; launch with it, or with the standard one where none is found. */

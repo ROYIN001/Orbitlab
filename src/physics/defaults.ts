@@ -68,12 +68,17 @@ export function profiledGuidance(g: GuidanceParams, base: VehicleSpec, flown: Ve
  * gives way to its own for the point mass, and an operator's value is kept. An
  * operator's kick keeps its share of the vehicle's: a body swings into its
  * kick and a point mass is on it at once, so Angara-A5's 7 degrees is the
- * point mass's 3.5, and flown as 7 there breaks the rocket up.
+ * point mass's 3.5, and flown as 7 there breaks the rocket up. It takes the
+ * time a kick of that size takes, unless the operator set one. A stored
+ * programme that the operator's values put aside in the rigid flight is put
+ * aside here too, where those values may be the point mass's own.
  */
 export function pointMassGuidance(g: GuidanceParams, spec: VehicleSpec, payloadKg?: number): GuidanceParams {
   const rigid = guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'sixDof', payloadKg), own = guidanceForVehicle(spec, DEFAULT_GUIDANCE, 'pointMass', payloadKg);
-  const out = carried(g, rigid, own);
-  return g.kickAngle === rigid.kickAngle || rigid.kickAngle <= 0 ? out : { ...out, kickAngle: g.kickAngle * own.kickAngle / rigid.kickAngle };
+  const out = carried(programmeOverridden(g, spec, 'sixDof', payloadKg) ? { ...g, pitchProgram: undefined } : g, rigid, own);
+  if (g.kickAngle === rigid.kickAngle || rigid.kickAngle <= 0) return out;
+  const kickAngle = g.kickAngle * own.kickAngle / rigid.kickAngle;
+  return { ...out, kickAngle, ...(g.kickDuration === kickDurationFor(rigid, g.kickAngle) && { kickDuration: kickDurationFor(own, kickAngle) }) };
 }
 
 /** `g` with each value it holds at `own`'s replaced by `next`'s. */
