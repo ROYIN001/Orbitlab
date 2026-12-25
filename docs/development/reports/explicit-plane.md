@@ -239,23 +239,28 @@ The rows are in `tests/fixtures/astro/evidence/explicit-plane/`.
 
 **The one heavy and fleet run failed on one flight** ([51694913264](https://github.com/ROYIN001/Orbitlab/actions/runs/51694913264), on `6ebf91fd`): Falcon Heavy `leo/25` on IGM in six-DOF, the flight this package began with. The other 42 files passed. It should have been flown before the run was spent, and was not. The plane was not the cause: the nose swung less (0.3 °/s for 2.5) and more attitude gas was left after the ascent (22.1 kg for 21.7). The coasts then used nearly all of it, on both codes, and the last burn could not be pointed. At seven payloads from 96 to 104 % main reached its target at two and this branch at four.
 
-**#367 mended that**, with the work of #364 on the burns after the ascent. It also wrote PEG and the ascents anew, so everything was flown again: main `84db95c0` against the same with this rule. The swing is still there without the rule, and the rule still takes it away.
+**#367 mended that**, with the work of #364 on the burns after the ascent. It also wrote PEG and the ascents anew, so the sets of §11 were flown again: main `84db95c0` against the same with this rule. The rates of §11 were not.
+
+**What the rule is worth is less than §11 says.** The swings of this report are of the law's command. Before #367 the nose was sent after it; since then the ascent turns the nose by 1 °/s at most (`ASCENT_COMMAND_RATE`), whatever the law asks. In the 102 flights the nose's own fastest turn is lower with the rule in 17 and higher in none, and the time it spends at the limit falls from 904 s to 789 s in all. Falcon Heavy `leo/25` on PEG goes from 1.0 to 0.37 °/s, Angara-A5 `gto/50` on PEG from 1.0 to 0.23, Electron `leo/25` as designed from 0.75 to 0.37 (the look at this merge measured them).
 
 | On target, or as said | Main after #367 | With the rule |
 |---|---|---|
 | Falcon Heavy `leo/25`, six-DOF, IGM and PEG | both, 18.2 and 8.7 kg of gas left | both, 18.5 and 9.1 kg |
 | 233 flights with the node set (35 designed by the app) | 210 (35) | 210 (35), none lost |
+| 210 more at other payloads | 176 | 176, the same flights |
+| 22 flights whose law is made to fail | 22 | 22 |
 | 71 designed missions | 71 | 71 |
 | 102 flights on PEG and IGM by hand | 102 | 102 |
 | 280 flights with a failure: in orbit, on target | 50, 38 | 50, 38, the same flights |
 | 824 flights of the review | 705 | 708: four lost, seven gained |
 | of them, 342 on a pitch-over the app designed | 342 | 342 |
 | 12 designed ascents in six-DOF, in the crosswind | 9 | 9 |
-| A change above 1 °/s, in the 233, the 102 and the 71 | 107, 41, 6 | 9, 6, 0 |
+| The law's command changes by more than 1 °/s, in the 233, the 210, the 824, the 102 and the 71 | 107, 102, 127, 41, 6 | 9, 10, 26, 6, 0 |
+| The nose reaches its 1 °/s, in the 102 | 89 | 72 |
 
 - **Lost:** Soyuz-2.1b from Plesetsk again, on a law chosen by hand, at 65° (three flights) and 67.1° (one): the node ends 1.5° to 2.1° from the one set. The seven gained are the same vehicle, at 63.5° and 64°, and from Vostochny at 45° and 52°.
-- **The swings left** are Soyuz-2.1b, Proton-M and Vostok on a law chosen by hand. In one the rule makes it worse: Soyuz-2.1b `gto/90` on PEG to a set node, 12.8 °/s for 6.3. Proton-M `gto/50` on PEG is left with 33.5 m/s less.
-- **The search** chooses the same pitch-over in 70 of the 71 missions. Electron `iss/90` gets 16.2° for 33°, is on target, and has 967 m/s left for 1,112. Flown on main's design the two codes agree to the last figure. One trial of the search, at 24°, does not settle on either code and ends at another reserve on each, which sends the search to the other side. In six-DOF that new ascent swings by 4.5 °/s, for 0.03. It is the search that is fragile there, and that is left for later work.
+- **The swings left** are Soyuz-2.1b, Proton-M, Vostok, Atlas V and Long March 5 on a law chosen by hand. In a few the rule makes the command's swing worse: Soyuz-2.1b `gto/90` on PEG to a set node, 12.8 °/s for 6.3, and four of the review's, the largest from Vostochny at 55°, 4.9 for 1.1. PEG hunts there on both codes: with the first flight's payload, node or cycle changed, the rule's swing is the smaller in all five flights the look at this merge made. Proton-M is left with less Δv on PEG: 33.5 m/s at `gto/50` and 27.7 at `gto/25` with 2.4 times the payload.
+- **The search** chooses the same pitch-over in 70 of the 71 missions. Electron `iss/90` gets 16.2° for 33°, is on target, and has 967 m/s left for 1,112. On either pitch-over the two codes agree in point mass. One trial of the search, at 24°, does not settle on either code and ends at another reserve on each, which sends the search to the other side; with the node set to 60° it is main that picks 16.2° and the rule 33°. In six-DOF the law's command swings on the 16.2° ascent by 6.0 °/s on main and 4.6 with the rule, and on the 33° one by 0.03 on both. It is the search that is fragile there, and that is left for later work.
 - **H3 to `sso`** in six-DOF still ends off target on both codes, all three payloads, now within 7 km of the height.
 - **Pins.** PEG's directions in L5 and L6 and both states of F5 are recorded again on `84db95c0` without the rule. With it they are the same to the last bit.
 

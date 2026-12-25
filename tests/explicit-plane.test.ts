@@ -9,8 +9,9 @@
  * position turns more slowly it is the plane, to the bit.
  *
  * T1 pins the turning; L1 to L6 build `ExplicitGuidance` directly in a vacuum ascent (the style of
- * tests/explicit-guidance.test.ts); F1 to F6 fly whole point-mass missions. F6 holds what two reviews found of the
- * forms tried before (a plane held and released, a plane held for good), which missed a node set by hand.
+ * tests/explicit-guidance.test.ts); F1 to F7 fly whole point-mass missions. F6 holds what two reviews found of the
+ * forms tried before (a plane held and released, a plane held for good), which missed a node set by hand. The swings are the law's
+ * command (`yawDeg`): since #367 the ascent turns the nose itself by 1 deg/s at most.
  */
 import { describe, expect, it } from 'vitest';
 import { flightMath as Math } from '../src/astro/base/flight-math';
@@ -372,10 +373,10 @@ describe('in flight: Falcon Heavy and Falcon 9 to low orbit, point mass, calm ai
 });
 
 describe('a node set by hand is met where it was met before', () => {
-  // Ariane 64 from Kourou at 5.3 deg: the two planes are close for most of the ascent, PEG fails single cycles there, and a
-  // plane held but dropped on a failed cycle ended 1.9 to 2.1 deg from the node; 1.5 deg is on target. Angara-A5 from
+  // Ariane 64 from Kourou at 5.3 deg: the two planes are close for most of the ascent. PEG as it was before #367 failed single
+  // cycles there, and a plane held but dropped on a failed cycle ended 1.9 to 2.1 deg from the node; 1.5 deg is on target. Angara-A5 from
   // Plesetsk: the latitude stops just short of the inclination, and a plane held for good was the wrong one of the two
-  // (1.6 to 2.1 deg). Both were on target before any of it, and swung by 4 to 5 deg/s.
+  // (1.6 to 2.1 deg). All are on target without the rule too; the Angara flights then swing by 4 to 5 deg/s.
   const direct = { guidance: { kickAngle: 17.32, kickDuration: 17.32, maxTurnRate: 1, parkingAltitude: 250e3, design: { handoverQ: 500, direct: true } }, explicitGuidance: { law: 'peg' as const, cycleS: 4 } };
   it.each([
     ['ariane64/leo/25', 'peg', undefined], ['ariane64/gto/90', 'peg', direct], ['angaraa5/gto/50', 'peg', undefined], ['angaraa5/gto/50', 'igm', undefined], ['angaraa5/gto/90', 'igm', undefined],
@@ -399,9 +400,10 @@ describe('a node set by hand is met where it was met before', () => {
 });
 
 describe('a plane that turns fast far from where the two meet is still the plane', () => {
-  // H3 to a sun-synchronous orbit leaves due east and turns into its plane late: the plane through its position turns at 0.021 to
-  // 0.022 deg/s with the two planes over 160 deg apart. At 0.02 deg/s this design, on target before, ended at 584 x 604 km.
-  it('F7 h3/sso/90 as main designed it: the limit is never met', () => {
+  // H3 to a sun-synchronous orbit leaves due east and turns into its plane late, with the two planes over 160 deg apart. Before
+  // #367 the plane through its position turned at 0.021 to 0.022 deg/s, and a limit of 0.02 made this design miss (584 x 604 km).
+  // On #367's ascent it turns at 0.018 to 0.019, so the case fails from a limit of 0.015 down; T1 pins 0.025.
+  it('F7 h3/sso/90 on a pitch-over designed for it: the limit is never met', () => {
     const c = allCases().find((x) => caseKey(x) === 'h3/sso/90')!, design = { handoverQ: 500, direct: true, coreLeft: 0.051, azimuthDeg: 90.8, nodeShiftDeg: 3.75 };
     let lag = 0, updates = 0;
     const sim = flyCase(c, 'cubesats', { model: 'pointMass', wind: 'calm', seed: 0 }, (s) => {
@@ -412,7 +414,7 @@ describe('a plane that turns fast far from where the two meet is still the plane
       updates++;
     }, { guidance: { kickAngle: 7.48, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 600e3, design }, explicitGuidance: { law: 'peg', cycleS: 4 } });
     expect(updates).toBeGreaterThan(500);
-    // 0.0044 deg, a step's own turning; 0.021 at 0.02 deg/s
+    // under 0.005 deg, a step's own turning
     expect(lag, 'deg between the plane followed and the plane through the position a step later').toBeLessThan(0.01);
     expect(sim.events.map((e) => e.key)).toContain('evt.targetOrbit');
   }, 120000);

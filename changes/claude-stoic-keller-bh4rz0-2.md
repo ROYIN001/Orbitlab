@@ -1,6 +1,6 @@
 ## CHANGELOG
 
-- Launch (PEG and IGM): the plane these laws steer into turns by at most 0.025 °/s. Near the northernmost point of an ascent to the site's lowest inclination it used to jump, and the nose swung out of the plane: 41 of 102 test flights turned by more than 1 °/s, now 6. It shows in the low orbits that Launch designs for Falcon 9 and Electron.
+- Launch (PEG and IGM): the plane these laws steer into turns by at most 0.025 °/s. Near the northernmost point of an ascent to the site's lowest inclination it used to jump, and the steering command with it: by more than 1 °/s in 41 of 102 test flights, now in 6. The nose, which turns by 1 °/s at most, follows more calmly; it shows in the low orbits that Launch designs for Falcon 9 and Electron.
 
 ## PROGRESS
 
