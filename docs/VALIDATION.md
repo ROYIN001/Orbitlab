@@ -4943,7 +4943,9 @@ and `tests/heavy/lesson-packs-sixdof.test.ts`:
   [report](development/reports/argon4-fu-imu.md)'s question 1, option (ก), which the owner chose
   in chat on 2026-10-17, verbatim "IMU1 ก"; [DECISIONS](DECISIONS.md), "Decided 2026-10-17
   (Argon4 follow-up questions, chat)"). With the 1 500 m bound the heavy file passes, 3 of 3
-  (313.3 s) on that earlier run. The later W-L decision 12.ก retains the 1 500 m limit.
+  (313.3 s) on that earlier run. The later W-L decision 12.ก retains the 1 500 m limit. On the
+  ascent planned on the whole burn (2026-12-25) the star tracker's flight, 1 558 m since W-L, is
+  inside the bound again at 1 442 m, and the lesson's debrief says so.
   Lesson 15.3 flies
   uncrewed, against the research, because a crewed failed flight ends in the escape system's
   landing, which the grader does not end.
