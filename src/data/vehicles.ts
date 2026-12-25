@@ -351,8 +351,8 @@ export const VEHICLES: VehicleSpec[] = [
     // How fast it turns is set by where its stages may fall. The environmental statement of 2023 draws one zone for each of
     // the three; on the statement's own launch, 0.33 °/s is the fastest turn that drops the third stage inside its zone
     // whether it falls end-on or tumbling, with the core within 10 km of its zone's length and the strap-ons within 30 of theirs
-    // (docs/VALIDATION.md, F17). 0.45 °/s, chosen before by the propellant left, carried 6.1 t to 500 km and dropped the
-    // third stage 2,000 km past its zone.
+    // (docs/VALIDATION.md, F17). 0.45 °/s, chosen before by the propellant left, takes 6.6 t to 500 km where this takes 5.8,
+    // and drops the third stage 2,000 km past its zone.
     guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.33, pitchMax: 25 },
     // The rigid stack turns over later than the point mass. By the same three zones: 6° drops the third stage 100 to 200 km
     // short of its zone's centre, 7° from 24 km short of it to 81 past it, 8° 290 to 410 km past it and outside.

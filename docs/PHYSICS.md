@@ -1607,7 +1607,7 @@ Angara-A5's pair is the one that was not chosen this way. With the published mas
 gave 3.5° at 0.45 °/s, which leaves the nose 15° to come down and dropped the third stage 2,000 km past the zone published for it.
 Where the stages may fall says how fast a real launcher turns, so it decides here: 0.33 °/s is the fastest turn that drops the URM-2
 inside its zone, end-on or tumbling. It leaves the nose 32° to come down, at 1 °/s from T+108 s, and it costs payload: 5.8 t reach
-500 km where 0.45 °/s took 6.1. Of 40 flights with dispersed engines, masses, air and wind to 200 km none is lost at 10 % of the payload, and none at 20 %. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
+500 km where 0.45 °/s would take 6.6. Of 40 flights with dispersed engines, masses, air and wind to 200 km none is lost at 10 % of the payload, and none at 20 %. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
 by the same zones: the rigid stack turns over later than the point mass.
 
 **A stack changed in the vehicle builder** flies its origin's program with a smaller kick and a rate of 0.25 °/s at most (`gentler`,
@@ -2345,7 +2345,7 @@ every margin in this section has to be re-measured with it.*
 | table | rule | entries |
 | --- | --- | --- |
 | range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 42 |
-| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 16 |
+| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 17 |
 | `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 25 |
 | `KNOWN_GUIDANCE_FAILURES` | **defects**: Δv available, a stage able to spend it, orbit still lost or missed | 0 |
 
