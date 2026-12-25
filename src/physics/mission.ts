@@ -369,7 +369,8 @@ export function launchDirection(site: SiteExtra, inc: number, vOrbit = CORRIDOR_
   const own = solution(customary), mirror = solution(!customary);
   // a solution the orbit names (`OrbitSpec.descending`) is flown, window permitting
   const chosen = descending === undefined && mirror.excess < own.excess ? mirror : own;
-  if (chosen.azimuth !== null && inc <= maxInclinationFor(site) + CORRIDOR_SLACK) {
+  const reach = corridorReach(site);
+  if (chosen.azimuth !== null && inc >= reach.lo - CORRIDOR_SLACK && inc <= reach.hi + CORRIDOR_SLACK) {
     return { descending: chosen.descending, azimuthRotating: chosen.azimuth, doglegDeg: 0, allowed: true };
   }
   if (chosen.azimuth !== null && chosen.excess <= DOGLEG_LIMIT_DEG) {
@@ -418,7 +419,7 @@ export function inclinationCorridor(site: SiteExtra, inc: number): CorridorVerdi
   if (inc > maxInclinationFor(site) + CORRIDOR_SLACK && !launchDirection(site, inc).allowed) return 'aboveCorridor';
   // A retrograde-only site's floor is itself retrograde, and is compared as it stands.
   const effective = inc > Math.PI / 2 && !retrogradeOnly(site) ? Math.PI - inc : inc;
-  if (effective < minInclinationFor(site) - CORRIDOR_SLACK) return 'belowMinimum';
+  if (effective < lowestInclinationFor(site) - CORRIDOR_SLACK || (effective < minInclinationFor(site) - CORRIDOR_SLACK && !launchDirection(site, inc).allowed)) return 'belowMinimum';
   return 'ok';
 }
 
@@ -440,6 +441,11 @@ export function azimuthAllowedFor(site: SiteExtra, inc: number): boolean {
 /** Which launch solution a mission into `inc` flies: southbound (true) or northbound (false) — `launchDirection`'s choice. */
 export function launchDescendingFor(site: SiteExtra, inc: number): boolean {
   return launchDirection(site, inc).descending;
+}
+
+/** Lowest inclination a mission from the site may be sent to, rad: with a dogleg where the site flies one, else `minInclinationFor`. */
+export function lowestInclinationFor(site: SiteExtra): number {
+  return site.minInclinationDogleg === undefined ? minInclinationFor(site) : site.minInclinationDogleg * DEG;
 }
 
 export function resolveInclination(orbit: OrbitSpec, site: SiteExtra): number {
@@ -476,7 +482,7 @@ export function resolveTarget(orbit: OrbitSpec, site: SiteExtra, launchTime: Dat
     ...(orbit.suborbital ? { suborbital: true } : {}) };
 }
 
-/** Lowest inclination the site can reach directly (prograde), rad. */
+/** The inclination the ascent flies to, rad: the target's, or the nearest the site can fly. */
 export function ascentInclinationFor(target: ResolvedTarget, site: SiteExtra): { inc: number; reachable: boolean } {
   const lat = Math.abs(site.latitude) * DEG;
   const it = target.inclination;
@@ -486,7 +492,7 @@ export function ascentInclinationFor(target: ResolvedTarget, site: SiteExtra): {
     return { inc: Math.min(Math.max(it, minInc), maxInc), reachable: it >= minInc - 1e-6 && it <= maxInc + 1e-6 };
   }
   if (it <= Math.PI / 2) {
-    const minInc = minInclinationFor(site);
+    const minInc = lowestInclinationFor(site);
     return { inc: Math.max(it, minInc), reachable: it >= minInc - 1e-6 };
   }
   const maxInc = Math.PI - lat - 0.05 * DEG;
