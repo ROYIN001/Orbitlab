@@ -44,11 +44,6 @@ const LONG_BURN_THROTTLE = 0.85;
 const LONG_BURN_THROTTLES = [1, 0.92, 0.78, 0.7] as const;
 /** The fastest the nose turns, deg/s: a wider pitch-over takes longer, and the gravity turn after it is not held back. */
 const DESIGN_TURN_RATE = 1;
-/**
- * The highest the nose is held between the gravity turn and PEG on a flight that leaves on another heading than its plane's, deg. Such a
- * flight turns aside and climbs meanwhile: held to the vehicle's own limit, 35 deg or so, it was pressed down to it and lifted again by PEG.
- */
-const ASIDE_PITCH_MAX = 60;
 /** The same where published flights show it: PSLV-C39 and C57 have 626 m/s (inertial) at T+25 s and 2.7 km, which 1 deg/s does not reach. */
 const VEHICLE_TURN_RATE: Readonly<Record<string, number>> = { pslvxl: 2 };
 /** PEG's guidance cycle in the search and in the flight it finds, s: a long one flies four times as fast. */
@@ -228,7 +223,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
       ...(azimuthDeg !== undefined ? { azimuthDeg } : {}) };
     const insertion = !direct ? lowAltitude : parking ? parkingCutoff(id, target.perigee) : target.perigee;
     // the vehicle's own duration is its own kick's
-    return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id), ...(azimuthDeg !== undefined ? { pitchMax: ASIDE_PITCH_MAX } : {}),
+    return { ...own, ...designedPitchOver(DEFAULT_GUIDANCE, kickAngle, id),
       ...(insertion !== undefined ? { parkingAltitude: insertion } : {}), design };
   };
   const steered = (base: MissionConfig, dynamics: DynamicsConfig, c: DesignChoice): MissionConfig => ({
@@ -247,6 +242,12 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const c: DesignCandidate = { ...tried, ...result };
     judge(c);
     candidates.push(c);
+    const kind = c.direct ? 'direct' : 'low';
+    // a gentler flight sets the measure anew for those before it too; one that missed its insertion sets none
+    if (base === nominal && near && (c.reason === 'ok' || c.reason === 'maxQ') && c.maxQ < gentlest[kind]) {
+      gentlest[kind] = c.maxQ;
+      for (const other of candidates) if (other.direct === c.direct) judge(other);
+    }
     onProgress?.(candidates.length);
     return { c, near };
   };
@@ -284,14 +285,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     const at = (kick: number): DesignCandidate => {
       const kickAngle = Math.min(DESIGN_MAX_KICK, Math.round(kick * 100) / 100), known = seen.get(kickAngle);
       if (known) return known;
-      const { c, near } = fly({ kickAngle, direct, ...more });
+      const { c } = fly({ kickAngle, direct, ...more });
       seen.set(kickAngle, c);
-      const kind = direct ? 'direct' : 'low';
-      // a gentler flight sets the measure anew for those before it too; one that missed its insertion sets none
-      if (near && (c.reason === 'ok' || c.reason === 'maxQ') && c.maxQ < gentlest[kind]) {
-        gentlest[kind] = c.maxQ;
-        for (const other of candidates) if (other.direct === direct) judge(other);
-      }
       return c;
     };
     let missed = 0;
@@ -343,7 +338,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const lowest = target.perigee <= (LOW_INSERTION[id]?.straightBelow ?? probe.plan.insertionAltitude + 1e3);
   const once = twice && !lowest && id in ONE_BURN_FIRST && probe.payloadMass <= ONE_BURN_HEAVIEST && target.inclination / DEG >= ONE_BURN_INCLINATION;
   const ways = !straight ? [false] : twice && !once && !lowest ? [false, true] : [true, false];
-  const low = LOW_INSERTION[id], lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : low?.altitudes ?? [];
+  const low = LOW_INSERTION[id], lowInsertions = low?.lowTarget && target.perigee < low.lowTarget.below ? [low.lowTarget.altitude] : (low?.altitudes ?? []).filter((_, i) => probe.payloadMass <= (low?.heaviest?.[i] ?? Infinity));
   // One burn is the way of a payload light enough to leave a reserve after it; with less, the two burns are looked at too, and win where they reach the target.
   const enough = (c: DesignCandidate): boolean => !once || !c.direct || c.reserve >= ONE_BURN_RESERVE;
   const bestOf = (direct: boolean): DesignCandidate | null => {

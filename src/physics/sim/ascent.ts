@@ -10,6 +10,9 @@ import { CAPSULE_SEPARATION_DELAY } from './abort';
 import type { Simulation } from '../simulation';
 import { ASCENT_MIN_PERIAPSIS, FAIRING_Q_LIMIT, SINGLE_SHOT_CUTOFF_BAND } from './constants';
 
+/** How near its aim a designed burn's conic mean height is before the orbit's own is asked of the field, m: J2 moves a low circle's by 6 km or so. */
+const FIELD_REACH = 20e3;
+
 export class AscentMonitor {
   /** the vehicle's quoted structural max-Q, Pa */
   readonly maxQAscent: number;
@@ -163,6 +166,25 @@ export class AscentMonitor {
     return this.sim.burns.extremesOf(el);
   }
 
+  /** What the last ask of the field added to the conic's mean height, m, and the conic it was asked on. */
+  private keptMean?: { conic: number; added: number };
+
+  /**
+   * The mean height of the orbit a designed ascent straight to a circle is in: half way between the extremes it is judged
+   * on, once the conic is within `FIELD_REACH` of the `aim`. A perfect 250 km circle on the conic is 238 × 250 km in the
+   * field where H-IIA ends its burn, off target. Asked as `apexOf` asks: again once half of what was left has been gained.
+   */
+  private meanHeight(el: OrbitalElements, aim: number): number {
+    const conic = el.a - R_EARTH, plan = this.sim.plan;
+    if (this.sim.cfg.guidance.design?.parking || plan.insertionApoapsis - plan.insertionAltitude > 1e3 || Math.abs(conic - aim) > FIELD_REACH) return conic;
+    const kept = this.keptMean;
+    if (!kept || Math.abs(conic - kept.conic) >= 0.5 * Math.abs(aim - kept.conic - kept.added)) {
+      const orbit = this.sim.burns.extremesOf(el);
+      this.keptMean = { conic, added: (orbit.periapsisAlt + orbit.apoapsisAlt) / 2 - conic };
+    }
+    return conic + this.keptMean!.added;
+  }
+
   // ------------------------------------------------------------ ascent
   checkAscent(el: OrbitalElements, alt: number, vz: number): void {
     if (this.sim.plan.target.suborbital) {
@@ -183,7 +205,7 @@ export class AscentMonitor {
     // for minutes, which the rules below would read as a stall or a runaway. The orbit's energy says when it is there.
     // With the energy but its perigee still in the air (an engine lost on the way) it burns on, under those rules.
     if (this.sim.cfg.guidance.design?.direct && this.sim.explicitGuidance) {
-      const energy = el.e < 1 && el.a >= R_EARTH + (hIns + haIns) / 2;
+      const energy = el.e < 1 && this.meanHeight(el, (hIns + haIns) / 2) >= (hIns + haIns) / 2;
       if (energy && el.periapsisAlt >= ORBIT_INSERTION_FLOOR) {
         this.commandCutoff(el);
         return;
