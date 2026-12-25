@@ -15,7 +15,7 @@ import { MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { insertionTarget } from '../src/physics/explicit-guidance';
 import { launchWindows, planMission } from '../src/physics/mission';
 import { Simulation } from '../src/physics/simulation';
-import { cross, dot, norm, sub, v3 } from '../src/physics/vec3';
+import { cross, dot, norm, scale, sub, v3, type Vec3 } from '../src/physics/vec3';
 
 /** A mission in the point mass, on the vehicle's own guidance. */
 function mission(vehicleId: string, siteId: string, orbit: Partial<OrbitSpec>, payload: number, more: Partial<MissionConfig> = {}): MissionConfig {
@@ -207,6 +207,31 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(Math.abs((periapsisAlt + apoapsisAlt) / 2 - height)).toBeLessThan(1e3);
     expect(apoapsisAlt - periapsisAlt).toBeLessThan(8e3);
   }, 60_000);
+
+  it('cuts off on the orbit the vehicle knows it is in, not on the true one', () => {
+    const cfg = mission('h2a202', 'tanegashima', { perigee: 250e3, apogee: 250e3, inclination: 30.4 }, 10_000, { dynamics: peg });
+    const guidance = { ...cfg.guidance, kickAngle: 7.83, kickDuration: 8, maxTurnRate: 1, parkingAltitude: 250e3, design: { handoverQ: 500, direct: true } };
+    /** The middle of the true orbit where the vehicle takes its speed for `error` m/s more than it is. */
+    const middle = (error: number): number => {
+      const believed = (v: Vec3): Vec3 => scale(v, 1 + error / norm(v));
+      let set = false;
+      const sim = toInsertion({ ...cfg, guidance }, (s) => {
+        if (set) return;
+        set = true;
+        const known = s.knownState.bind(s);
+        s.knownState = () => { const k = known(); return { ...k, v: believed(k.v) }; };
+        (s as unknown as { navigationEnd: (r: Vec3, v: Vec3, dir: Vec3) => object }).navigationEnd = (r, v, dir) => ({ r, v: believed(v), dir });
+      });
+      const { periapsisAlt, apoapsisAlt } = sim.burns.judgedElements(sim.state.elements);
+      return (periapsisAlt + apoapsisAlt) / 2;
+    };
+    const right = middle(0), early = middle(5), late = middle(-5);
+    // 5 m/s of a circle at 250 km are 8.6 km of its mean height
+    expect(right - early).toBeGreaterThan(5e3);
+    expect(right - early).toBeLessThan(12e3);
+    expect(late - right).toBeGreaterThan(5e3);
+    expect(late - right).toBeLessThan(12e3);
+  }, 120_000);
 
   it('reads the published azimuth by the target\'s inclination, and turns no faster than 1 deg/s', () => {
     // a transfer at 28.5 deg: the site cannot launch under 30.4 deg, and the azimuth published for such a transfer is 96
