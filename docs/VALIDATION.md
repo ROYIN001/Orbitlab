@@ -1713,9 +1713,9 @@ With half of their transfer-orbit rating Proton-M, Atlas V and Long March 3B/E a
 propellant left. Vulcan arrives with half of its rating and 23 m/s left. H-IIA 202 does not arrive with 1 230 kg either: it runs dry at 13.6°, and used to stop at 24.2° with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes.
 Angara-A5 to the orbit of GPS arrives as before, with 2.6 t an hour sooner and with 150 m/s more left, with 5.2 t 48 minutes later.
 
-Flown from every pad of every vehicle but Starship to ten orbits with six payloads each (1 980 flights, point mass), 81 flights move: to geostationary orbit those of the vehicles above, from Vostochny and Vandenberg too;
-Angara-A5's to the orbit of GPS, to the ISS and to the 53° shell; Soyuz-2.1b's heaviest from Plesetsk to these two; and those of Falcon 9, Atlas V and Vulcan from Vandenberg to the ISS, which
-leave at 61.6°. 25 of them reach an orbit now that they missed, and none misses one that it reached. Soyuz-2.1b with 2 168 kg from Plesetsk to the 53° shell gets there 2.4 hours sooner. All 222 rows of the fleet matrix and every
+Flown from every pad of every vehicle but Starship to ten orbits with six payloads each (1 980 flights, point mass), 77 flights move: to geostationary orbit those of the vehicles above, from Vostochny and Vandenberg too;
+Angara-A5's to the orbit of GPS, to the ISS and to the 53° shell; Soyuz-2.1b's heaviest from Plesetsk to these two; and those of Atlas V and Vulcan, and Falcon 9's heaviest, from Vandenberg to the ISS,
+whose plane is 1.4° below the lowest one flown from there. 23 of them reach an orbit now that they missed, and none misses one that it reached. Soyuz-2.1b with 2 168 kg from Plesetsk to the 53° shell gets there 2.4 hours sooner. All 222 rows of the fleet matrix and every
 other flight in Watch fly the same as a point mass; in six-DOF only the flights named below were flown.
 
 Of the lessons' flights one moves, 13.1 (Proton-M with 1 t to geostationary orbit): it arrived before too, with propellant to spare, at 35 693 × 35 696 km after 22 h, and arrives now at 35 677 × 35 679 km after 16. Its period is 1 430.65 min, so the lesson takes an
@@ -1744,8 +1744,8 @@ preset with their perigee at 140 and 91° where it asks for 270. The app does no
 
 Two more kinds of flight still end off their plane with propellant left, as they did before, because the burn that turns it is not flown at a node. Soyuz-2.1b from Plesetsk ends 7 to 11° off the plane of the 53° shell with 1.5 to 1.8 t
 and from 3.55 t up, and off the plane of the ISS with 2.1 to 2.15 t and from 2.7 t up, with as much as 3.5 km/s left; in six-DOF with 2.17 and 3.6 t to the shell and 3 t to the ISS. Either the apoapsis of its nearly round orbit lies
-80 to 90° from the node, beyond the 30° of the third change, or the trim of the apex ahead of the plane change finds no solution and the mission ends there. And a transfer to an elliptic orbit whose apoapsis does not lie on
-the equator turns its plane by a few tenths of a degree at a time: Falcon Heavy from the Cape with 6.3 t to 318 × 26 932 km at 15.7° ends at 27.8° with 3.2 km/s left. The review of this change found both.
+80 to 90° from the node, beyond the 30° of the third change, or the trim of the apex ahead of the plane change finds no solution and the mission ends there. And a launcher that parks at 200 × 2 000 km and goes on to an
+elliptic orbit has its apoapsis away from the equator, and turns its plane there by a few tenths of a degree at a time: Falcon Heavy from the Cape with 6.3 t to 318 × 26 932 km at 15.7° ends at 27.8° with 3.2 km/s left. The review of this change found both.
 
 **F19. The setup panel called payloads that fly beyond the rocket.** Before a launch the panel flies a mission that looks marginal as far as its first orbit, as a point mass in either flight model
 because a rigid flight takes the page many seconds. With a mission set to six-DOF it flew the point mass on the rigid body's guidance: a body swings into its kick and has a wider one, 7° against
