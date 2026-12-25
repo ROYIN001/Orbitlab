@@ -131,12 +131,11 @@ describe('D05 sizing: flown', () => {
     // vehicle to reach orbit in the readiness probe. Flown (point mass, calm,
     // the default guidance programme, failures off), it does NOT at the
     // planner's own design Δv: it runs out of propellant on a 250 km-apoapsis
-    // arc. The planner's loss allowance is the low end of what the fleet
-    // spends (ASCENT_LOSS_ALLOWANCE), and this small vehicle on an untuned
-    // programme spends more. With `extraDvMps` it was measured: +150 m/s still
-    // runs out, +200 reaches orbit, and so does +220, the fleet's median loss
-    // over the allowance, which ran out before the ascent was planned on the
-    // whole burn (2026-12-24). Recorded here so that a change to the sizing, the planner or the
+    // arc. The planner's loss allowance is a little above what the fleet
+    // spends at the median (ASCENT_LOSS_ALLOWANCE), and this small vehicle on an
+    // untuned programme spends more. With `extraDvMps` it was measured: +150 m/s
+    // still runs out, +200 reaches orbit, and so does +220, which ran out before
+    // the ascent was planned on the whole burn (2026-12-24). Recorded here so that a change to the sizing, the planner or the
     // flight that moves it is seen; not tuned away.
     //
     // Measured at review: most of the shortfall is the fairing, not the loss

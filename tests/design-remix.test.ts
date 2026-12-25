@@ -248,6 +248,19 @@ describe('D02 remix: strap-ons, fairing, ids and the origin', () => {
     }
   });
 
+  it('gives the same stack the same pitch-over however it was made, and its smaller kick to the six-DOF too', () => {
+    const longer = (origin: VehicleSpec, factor: number) => remix(origin, [{ op: 'stretch', target: { stage: 0 }, factor }], 'custom-s', 'S').spec;
+    const f9 = vehicleById('falcon9'), kick = (v: VehicleSpec) => v.guidanceDefaults!.kickAngle;
+    expect(kick(longer(longer(f9, 1.2), 1.2))).toBe(kick(longer(f9, 1.44)));
+    expect(kick(longer(longer(f9, 1.25), 0.8))).toBe(3);
+    // from a design too heavy to climb under Falcon 9's rated payload: a lighter one is not halved for it, nor a heavier one spared
+    expect(kick(longer(longer(f9, 1.6), 0.5))).toBe(3);
+    expect(kick(longer(longer(f9, 1.5), 1.1))).toBe(1.5);
+    const vostok = vehicleById('vostokk'), long = longer(vostok, 1.2);
+    expect(long.guidanceDefaults!.kickAngle).toBeLessThan(vostok.guidanceDefaults!.kickAngle!);
+    expect(long.guidanceDefaultsSixDof!.kickAngle! / vostok.guidanceDefaultsSixDof!.kickAngle!).toBeCloseTo(long.guidanceDefaults!.kickAngle! / vostok.guidanceDefaults!.kickAngle!, 2);
+  });
+
   it('keeps the catalogue origin through a remix of a remix, and the escape tower only where the origin has it', () => {
     const soyuz = vehicleById('soyuz21a');
     const once = remix(soyuz, [{ op: 'stretch', target: { stage: 1 }, factor: 1.05 }], 'soyuz-a', 'A').spec;

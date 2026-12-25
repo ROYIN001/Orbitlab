@@ -2397,7 +2397,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'build.eng.size.refusedKept': 'The drawing and figures are the last launcher that could be sized.',
   'build.eng.size.designDv': 'Design Δv',
   'build.eng.size.dvParts': 'To {orbit} from {site}: the planner\'s ascent cost {cost} (the orbit\'s speed and its allowance for losses, less the {credit} the Earth\'s rotation gives), plus its margin of {margin} and your extra {extra}.',
-  'build.eng.size.dvNote': 'The design Δv is the planner\'s allowance, the low end of what real rockets lose on the way up; a real vehicle may need more. A 1 t launcher sized this way ran out of propellant short of orbit and needed about +200 m/s, half of it for its fairing, which it carries well into its second stage\'s burn. Check readiness flies it.',
+  'build.eng.size.dvNote': 'The design Δv allows for what a rocket of the fleet usually loses on the way up; a small one may lose more. A 1 t launcher sized this way ran out of propellant short of orbit and needed about +200 m/s, half of it for its fairing, which it carries well into its second stage\'s burn. Check readiness flies it.',
   'build.eng.size.caption': 'The sized stages',
   'build.eng.size.col.length': 'Length',
   'build.eng.size.lengthIn': 'length {l}',

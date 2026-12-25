@@ -766,9 +766,10 @@ export class Simulation {
         // whole second half of a Soyuz ascent on 0.02 s steps (17 000 of the
         // 19 000 steps of the flight) for no accuracy at all. At the 20–40 m/s²
         // of a nearly empty upper stage, 250 m/s is the last six to twelve
-        // seconds of the burn.
+        // seconds of the burn. A kick stage under 2 m/s² takes minutes over it,
+        // and gains less in 0.25 s than those do in 0.02 s.
         const vh = Math.sqrt(Math.max(0, s.speed * s.speed - s.vz * s.vz));
-        if (s.altitude > 100e3 && this.ascent.insertionSpeed - vh < 250) dt = 0.02;
+        if (s.altitude > 100e3 && this.ascent.insertionSpeed - vh < 250 && s.thrust > 2 * s.mass) dt = 0.02;
         // C01: a backup cut-off lands on its own speed, not a step past it
         dt = Math.min(dt, Math.max(1e-3, this.ascent.overrunTimeLeft()));
         break;
@@ -1074,7 +1075,7 @@ export class Simulation {
       }
       asked = dirCmd;
       // Whichever law steers takes the nose over where it was last commanded, where the load relief held it if that did,
-      // and swings it no faster than ASCENT_COMMAND_RATE (or the vehicle's own).
+      // and swings it no faster than ASCENT_COMMAND_RATE.
       if (cmd.planned && this.steered) {
         const most = ASCENT_COMMAND_RATE * (s.t - this.steered.t);
         dirCmd = this.cfg.guidance.design?.azimuthDeg !== undefined ? turnLimited(this.steered.dir, dirCmd, most, up) : slerpLimited(this.steered.dir, dirCmd, most);

@@ -270,7 +270,7 @@ describe('the turn of a stack that has lost an engine', () => {
     expect(apollo.climbShare(3e7, 0)).toBeLessThan(1);
   });
 
-  // Both ended in the sea with a pitch floor that fell at the whole stack's rate.
+  // The first two ended in the sea with a pitch floor that fell at the whole stack's rate.
   it.each([3, 10, 30])('brings Falcon 9 and half its rated payload to orbit with an engine out at T+%i s', (time) => {
     const c = allCases().find((x) => caseKey(x) === 'falcon9/leo/50')!;
     const sim = new Simulation({ vehicleId: F9, satelliteId: 'cubesats', siteId: c.site, orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById(F9)), guidanceResolved: true,
@@ -305,8 +305,8 @@ describe('the nose at a separation', () => {
   // 100° on the way (`turnLimited`). Vega-C's still rises by about 10°: it is held to the published height at its first
   // stage's burn-out, 63 km, which is low for the ascent the app flies it on (docs/PHYSICS.md §5.3).
   it.each([
-    ['h2a202/leo/50', 5, { pitchMax: 60, parkingAltitude: 500e3 }, { direct: true, azimuthDeg: 93 }, 5],
-    ['h3/sso/50', 7.81, { pitchMax: 60, parkingAltitude: 600e3 }, { direct: true, coreLeft: 0.051, azimuthDeg: 90.8 }, 5],
+    ['h2a202/leo/50', 5, { parkingAltitude: 500e3 }, { direct: true, azimuthDeg: 93 }, 5],
+    ['h3/sso/50', 7.81, { parkingAltitude: 600e3 }, { direct: true, coreLeft: 0.051, azimuthDeg: 90.8 }, 5],
     ['ariane64/leo/50', 12.78, {}, {}, 5],
     ['vegac/leo/50', 23.53, { parkingAltitude: 276e3 }, {}, 12],
   ] as const)('%s: nor on a designed ascent', (key, kick, own, design, most) => {

@@ -627,7 +627,8 @@ export class VehicleModel {
   /**
    * With engines of the active stage failed, the share left of the acceleration the whole stage would have over its
    * weight; undefined while none has. `thrust` is what the stack gives at full throttle, N, at ambient pressure `p`.
-   * Engines shut down as planned (`engineEvents`) are not failures.
+   * Engines shut down as planned (`engineEvents`) are not failures. The failed ones count at full throttle, which a core
+   * held back beside its strap-ons goes to once they are off: they are missing from the whole climb, not from the moment.
    */
   climbShare(thrust: number, p: number): number | undefined {
     const st = this.active;

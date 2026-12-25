@@ -24,6 +24,12 @@ import { DEG, MU_EARTH, R_EARTH } from './constants';
 import { Vec3, v3, add, scale, dot, cross, norm, normalize, slerpLimited, turnLimited } from './vec3';
 import { enuFrame, elementsFromState } from './orbital';
 
+/**
+ * The highest the closed loop holds the nose, deg, on a designed ascent that leaves on another heading than its plane's. Such a flight turns
+ * aside and climbs meanwhile: held to the vehicle's own limit, 35° or so, it was pressed down to it and lifted again by PEG.
+ */
+const ASIDE_PITCH_MAX = 60;
+
 export type AscentPhase = 'vertical' | 'kick' | 'gravityTurn' | 'pitchProgram' | 'closedLoop';
 
 /** The stored programme's pitch at time `t`, deg (`GuidanceParams.pitchProgram`): linear between points, held past either end. */
@@ -311,7 +317,7 @@ export class AscentGuidance {
 
     // A designed ascent that leaves on another heading than its plane's has its nose turned far aside: its pitch and its heading are turned
     // side by side (`turnLimited`). The shortest way between the two lifted the nose by up to 20° halfway.
-    const aside = p.design?.azimuthDeg !== undefined;
+    const aside = p.design?.azimuthDeg !== undefined, highest = aside ? Math.max(p.pitchMax, ASIDE_PITCH_MAX) : p.pitchMax;
     // --------------------------------------------------- closed-loop steering
     const closedLoopDir = (): Vec3 => {
       const rm = norm(inp.r);
@@ -330,7 +336,7 @@ export class AscentGuidance {
           : { r: rIns, at: () => ({ vz: 0, vh: Math.max(perigee, vh + MIN_SPEED_TO_GO) }) };
         this.burn = inp.burnAhead();
         this.planBefore = this.plan;
-        this.plan = planAscent(inp.t, { r: rm, vz, vh }, this.burn, target, p.pitchMin * DEG, p.pitchMax * DEG, this.plan,
+        this.plan = planAscent(inp.t, { r: rm, vz, vh }, this.burn, target, p.pitchMin * DEG, highest * DEG, this.plan,
           inp.steered && Math.asin(Math.max(-1, Math.min(1, dot(inp.steered, up)))), inp.swingRate);
         this.nextPlan = inp.t + PLAN_CYCLE_S;
       }
