@@ -143,10 +143,12 @@ describe('ascent to parking orbit', () => {
     const tuned = autotune(cfg);
     expect(tuned.best, JSON.stringify(tuned.results)).not.toBeNull();
     expect(tuned.best!.success).toBe(true);
-    // An autotune is 96 headless flights; with the whole suite running in
+    // An autotune is dozens of headless flights; with the whole suite running in
     // parallel that does not fit vitest's default 5 s budget. 11 s to 16 s on a usual CI runner; 30.7 s against the
     // 30 s it had on a slow one (CI run 49901886533). The owner allowed 60 s (2026-12-17, docs/DECISIONS.md).
-  }, 60_000);
+    // Since the plan over every stage left (#367) the search is 32 flights, each planned as it flies: 21 to 57 s over
+    // 25 CI runs, and 68.7 s on a slow runner (CI run 52012226911). Twice that, as #363 set its limits.
+  }, 150_000);
 
   it('a hopeless payload does not reach orbit', () => {
     const cfg = mk({ vehicleId: 'electron', satelliteId: 'comsat', siteId: 'mahia', orbit: orbitById('leo'), payloadMassOverride: 5000 });

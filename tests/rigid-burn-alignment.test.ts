@@ -110,7 +110,7 @@ describe('physical burn-pointing timeout', () => {
     expect(sim.burns.coastRate()).toBeLessThan(0.2 * Math.PI / 180);
     while (!sim.done && sim.state.t < 13000 && !sim.events.some((e) => /burnComplete|burnAlignmentTimeout/.test(e.key))) sim.step(sim.suggestedDt());
     expect(sim.events.map((e) => e.key)).toContain('evt.burnComplete');
-  }, 120_000);
+  }, 240_000); // 61 s at the median on CI, up to 110 s on a slow runner
 
   it('leaves a turn alone that has gas to spare', () => {
     // gas for a hundred times the rate
