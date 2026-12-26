@@ -1,5 +1,8 @@
 import type { Simulation } from '../src/physics/simulation';
-import { dot, norm, scale } from '../src/physics/vec3';
+import { dot, norm, scale, type Vec3 } from '../src/physics/vec3';
+
+/** Pitch of a direction above the local horizon at `r`, deg. */
+export const pitchAbove = (d: Vec3, r: Vec3): number => Math.asin(Math.max(-1, Math.min(1, dot(d, scale(r, 1 / norm(r)))))) * 180 / Math.PI;
 
 /** How near a separation a swing is counted to it, s, and how long before and after it the nose is compared with itself. */
 const NEAR = 30, SPAN = 45;
@@ -23,7 +26,7 @@ export class NoseWatch {
     const s = this.sim.state, last = this.pitch[this.pitch.length - 1];
     if (s.t < 0 || this.end < Infinity || (last && s.t - last[0] < 0.5)) return;
     if (s.t > 60 && s.status !== 'ascent') { this.end = s.t; return; }
-    this.pitch.push([s.t, Math.asin(Math.max(-1, Math.min(1, dot(s.dir, scale(s.r, 1 / norm(s.r)))))) * 180 / Math.PI]);
+    this.pitch.push([s.t, pitchAbove(s.dir, s.r)]);
   }
 
   /** The largest swing near each separation of the ascent. */

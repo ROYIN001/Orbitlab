@@ -1048,7 +1048,7 @@ export class Simulation {
         // the thrust no throttle commands (engines tailing off), at the step's start: it falls through the step, so the
         // start's value is the largest the step can hold and the limit cannot be passed by the mean
         thrustAccelTail: maxAccel > 0 ? this.vehicle.thrust(s.t, atm.p, 0).thrust / mass : 0,
-        climbShare: this.vehicle.climbShare(fullThrust.thrust, atm.p),
+        climbShare: this.vehicle.climbShare(fullThrust.thrust, atm.p), enginesLeft: this.vehicle.enginesLeft(),
         maxQThrottle: this.vehicleSpec.maxQThrottle, maxAccel, maxQPlacard: this.ascent.maxQAscent,
         burnAhead: () => burnAhead(this.vehicle, s.t, maxAccel, held), steered: this.steered?.dir, swingRate: ASCENT_COMMAND_RATE,
       });
@@ -1215,7 +1215,9 @@ export class Simulation {
     } else if (this.rigidRuntime && s.rigid) {
       const runtime = this.rigidRuntime;
       let loadRelief: { requestedRad: number; limitRad: number; appliedRad: number } | undefined;
-      if (runtime.command.mode === 'auto' && s.status === 'ascent' && q > 500) {
+      // Not between two stages, nor while the next one starts up: the limit is a share of the trim torque, so it went to nothing there, and the command,
+      // left on the airflow, came back from it at ASCENT_COMMAND_RATE. Vega-C, whose first stage goes at 1.1 kPa, turned its nose down by 13° and up again.
+      if (runtime.command.mode === 'auto' && s.status === 'ascent' && q > 500 && this.vehicle.inThrust(s.t)) {
         const snapshot = buildRigidVehicle(this.vehicle, { pressure: atm.p, coreThrottle: thr.coreLevel, boosterThrottle: thr.boosterThrottle, boosterThrottles: thr.boosterLevels,
           hotThrottle: thr.hotLevel, time: s.t, rcsConsumedKgByStage: runtime.consumed,
           payloadDiameter: this.satellite.size ? Math.max(this.satellite.size.width, this.satellite.size.depth) : undefined,

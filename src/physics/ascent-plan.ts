@@ -47,17 +47,29 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThr
     if (to > end) out.push({ a0: thrust * least / to, ve, tb: (to - end) / (flow * least), held: false });
     mass = end;
   };
+  /** How long the spent stage's tail-off, as a burn at full thrust, takes out of the staging gap, s. */
+  let tailing = 0;
   for (const st of vehicle.stages) {
     if (!st.attached || st.index < act.index || st.spec.isSpacecraft) continue;
     const below = vehicle.stages[st.index - 1], level = st.index > 0 && st.index === vehicle.lastLauncherIndex ? lastThrottle : 1;
     let e: EngineSpec = st.spec.engine, engines = e.count * st.engineFraction * level;
     // the staging gap still ahead; a hot-staged stage has none
-    if (st !== act) coast(st.spec.hotStage ? 0 : (st.spec.sepDelay ?? 2) + (st.spec.ignitionDelay ?? 2) - (st.index - 1 === act.index && (below.cutoff || below.burnedOut) ? Math.min(t - below.cutoffTime, st.spec.sepDelay ?? 2) : 0));
+    if (st !== act) coast(st.spec.hotStage ? 0 : (st.spec.sepDelay ?? 2) + (st.spec.ignitionDelay ?? 2) - (st.index - 1 === act.index && (below.cutoff || below.burnedOut) ? Math.min(t - below.cutoffTime + tailing, st.spec.sepDelay ?? 2) : 0));
     else if (!st.ignited) coast((st.spec.ignitionDelay ?? 2) - (below && !below.attached ? t - below.sepTime : 0));
     // the fairing goes early in the burn ahead, on the first stage or soon after it: the plan flies without it throughout, and makes no step where it goes
     if (fairing > 0) { mass -= fairing; fairing = 0; }
     let prop = st.cutoff || st.burnedOut ? 0 : vehicle.usablePropellant(st);
     const left = st.propellant - prop, coreFlow = engines * engineMassFlow(e), coreThrust = engines * e.thrustVac;
+    // A solid motor that has just burnt out still has its tail-off to give, until the stage above parts from it: a short burn at full thrust, taken out of the
+    // staging gap. Counted as nothing, the Zefiro 9's 45 m/s were asked of the AVUM+, a minute longer of its burn, and the plan was thrown over for the
+    // seconds until they had come. A liquid engine's, a quarter as long, and a strap-on's, which the core burns on after, are left out.
+    if (e.solid && st === act && (st.cutoff || st.burnedOut) && coreThrust > 0) {
+      const above = vehicle.stages[st.index + 1], parts = above?.attached ? st.cutoffTime + (above.spec.sepDelay ?? (above.spec.hotStage ? 0 : 2)) : Infinity;
+      const spent = Math.max(0, vehicle.tailoffDeltaV(t, 0, mass) - vehicle.tailoffDeltaV(parts, 0, mass)) * mass * coreFlow / coreThrust;
+      tailing = spent / coreFlow;
+      burn(coreThrust, coreFlow, spent, 1);
+      mass += spent; // it is in `left`, which goes with the stage
+    }
     // strap-ons, each group from its own ignition to its own burnout or cut-off, the core throttled while any burns; a core that runs dry first stages with them all
     const lit = t + out.reduce((sum, g) => sum + g.tb, 0);
     let groups = st.boosters.filter((b) => b.attached && !b.burnedOut && vehicle.usableBoosterPropellant(b) > 0).map((b) => {
@@ -103,8 +115,11 @@ export interface PitchLine {
   nose?: number; rate?: number;
 }
 
-/** Where a pitch line takes the stack: its state when the horizontal speed is there or the tanks are dry, the time of that, s, the horizontal speed then still short, m/s, and how far the horizon has turned, rad. */
-export interface PlanEnd extends PlanState { t: number; short: number; turned: number }
+/**
+ * Where a pitch line takes the stack: its state when the horizontal speed is there or the tanks are dry, the time of that, s, the horizontal speed then
+ * still short, m/s, how far the horizon has turned, rad, and the least radius it sinks to on the way, m (Infinity: it only climbs), with the horizontal speed there.
+ */
+export interface PlanEnd extends PlanState { t: number; short: number; turned: number; low: number; lowSpeed: number }
 
 /** The line's pitch above the horizon of the moment, `t` s on, the horizon turned by `turned` rad since. */
 function pitchAt(line: PitchLine, t: number, turned: number): number {
@@ -118,7 +133,7 @@ const PLAN_STEP = 6, PLAN_STEPS = 48;
 export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: PitchLine, speed: (r: number) => number): PlanEnd {
   // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way.
   const { p0, span, min, max } = line, dp = line.p1 - p0, swing = line.rate ?? Infinity, held = line.nose !== undefined;
-  let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0;
+  let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0, low = Infinity, lowSpeed = 0;
   /** The line's pitch above the horizon of now, `at` s on, that horizon turned by `turn` rad. */
   const wanted = (at: number, turn: number): number => Math.max(min, Math.min(max, p0 + dp * Math.max(0, Math.min(1, at / span)) + turn)) - turn;
   for (const g of burn) {
@@ -134,13 +149,14 @@ export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: Pit
       const next = v + vhm * h, before = speed(r) - v, after = speed(r + zm * h) - next;
       if (g.a0 > 0 && after <= 0) {
         const f = before > 0 ? before / (before - after) : 0;
-        return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f };
+        return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f, low, lowSpeed };
       }
       if (held) nose = Math.max(nose - reaches, Math.min(nose + reaches, wanted(t + h, turned + turn * h)));
       r += zm * h; vz += vzm * h; v = next; t += h; turned += turn * h;
+      if (vz < 0 && r < low) { low = r; lowSpeed = v; }
     }
   }
-  return { r, vz, vh: v, t, short: speed(r) - v, turned };
+  return { r, vz, vh: v, t, short: speed(r) - v, turned, low, lowSpeed };
 }
 
 /** The apoapsis altitude of a state, m. */
@@ -183,14 +199,17 @@ const INSIDE = 0.01;
 /** The furthest a correction moves either end, rad. */
 const LONGEST_STEP = 0.35;
 
-/** A plan made at `t0`: its line, the time to go and where it ends, the horizon turning at `turn` rad/s; `sought`: when it was last looked for afresh, s. */
-export interface AscentPlan { t0: number; line: PitchLine; turn: number; end: PlanEnd; sought: number }
+/**
+ * A plan made at `t0`: its line, the time to go and where it ends, the horizon turning at `turn` rad/s; `sought`: when it was last looked for afresh, s;
+ * `miss`: how far it ends from its target, the sum of the squares of its two misses.
+ */
+export interface AscentPlan { t0: number; line: PitchLine; turn: number; end: PlanEnd; sought: number; miss: number }
 
 /** The pitch the plan asks for at `t`, above the horizon of then, rad. */
 export const plannedPitch = (p: AscentPlan, t: number): number => pitchAt(p.line, t - p.t0, p.turn * (t - p.t0));
 
-/** A plan that ends further than this from its target, as the sum of the squares of its two misses, is looked for afresh as well. */
-const LOST = 1;
+/** A plan that misses its target by more than this is looked for afresh as well. */
+export const LOST = 1;
 /** Then how long it is kept before the next look, s. */
 const SEEK_AGAIN = 10;
 
@@ -202,13 +221,16 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
   const missed = (e: PlanEnd): [number, number] => [(e.r - target.r) / off, (e.vz - target.at(e.r).vz) / CLIMB_SCALE];
   /** A flight that falls to the Earth's centre, of a stage far too weak for its load, ends in no number: it misses by more than any. */
   const miss = (e: PlanEnd): number => { const m = missed(e).reduce((sum, x) => sum + square(x), 0); return m < Infinity ? m : Infinity; };
-  /** Corrects a line, `rounds` times at most; `held`: it is pulled to where it starts. */
-  const correct = (start: PitchLine, held: boolean, rounds: number): AscentPlan => {
-    let { p0, p1, span } = start;
+  /**
+   * Corrects a line, `rounds` times at most; `held`: it is pulled to where it starts. Over a burn that has come out longer or shorter the line is stretched
+   * between the same two ends, or, `steady`, it turns on at the rate it had.
+   */
+  const correct = (start: PitchLine, held: boolean, rounds: number, steady = false): AscentPlan => {
+    let { p0, p1, span } = start, at1 = start.p1;
     const fly = (a: number, b: number): PlanEnd => flyPlan(from, burn, { p0: a, p1: b, span, min, max, nose, rate }, speed);
     const cost = (e: PlanEnd, a: number, b: number): number[] => [
       ...missed(e),
-      held ? (a - start.p0) / LINE_SCALE : 0, held ? (b - start.p1) / LINE_SCALE : 0,
+      held ? (a - start.p0) / LINE_SCALE : 0, held ? (b - at1) / LINE_SCALE : 0,
       past(a) / LIMIT_SCALE, past(b + e.turned) / LIMIT_SCALE];
     const size = (c: readonly number[]): number => c.reduce((sum, x) => sum + x * x, 0);
     let end = fly(p0, p1), damping = 1e-3;
@@ -226,32 +248,52 @@ export function planAscent(t: number, from: PlanState, burn: readonly PlanSegmen
       }
       if (!better) break;
       // the line spans the burn it was flown over
-      if (Math.abs(end.t - span) > 1e-3 * span) { span = Math.max(1, end.t); end = fly(p0, p1); }
+      if (Math.abs(end.t - span) > 1e-3 * span) {
+        const longer = Math.max(1, end.t) / span;
+        if (steady) { p1 = p0 + (p1 - p0) * longer; at1 = start.p0 + (at1 - start.p0) * longer; }
+        span = Math.max(1, end.t); end = fly(p0, p1);
+      }
       if (Math.abs(end.r - target.r) < 50 && Math.abs(end.vz - target.at(end.r).vz) < 0.5) break;
     }
-    return { t0: t, line: { p0, p1, span, min, max, nose, rate }, turn: from.vh / from.r, end, sought: t };
+    return { t0: t, line: { p0, p1, span, min, max, nose, rate }, turn: from.vh / from.r, end, sought: t, miss: miss(end) };
   };
+  /** When the next coast ahead begins, s from now: a burn that has to run past it ends much later than one that ends before it. */
+  const coast = burn.findIndex((g, i) => i > 0 && g.a0 === 0), nextCoast = coast < 0 ? Infinity : burn.slice(0, coast).reduce((sum, g) => sum + g.tb, 0);
   let kept: AscentPlan | undefined;
+  /** How far a fresh line turns the nose from the plan it would replace, at the weight a correction is held by. */
+  const aside = (p: AscentPlan): number => square((Math.max(min, Math.min(max, p.line.p0)) - Math.max(min, Math.min(max, kept!.line.p0))) / LINE_SCALE);
   if (before) {
     const dt = t - before.t0, turned = before.turn * dt, { p0, p1, span } = before.line;
     const start = p0 + (p1 - p0) * Math.min(1, dt / span) + turned, end = p1 + turned, last = end + before.end.turned - turned;
     // with both ends past the same limit neither moves the flight: the line is brought back to where one does
     const over = Math.min(start, last) - max, under = min - Math.max(start, last), back = over > 0 ? -over - INSIDE : under > 0 ? under + INSIDE : 0;
-    kept = correct({ p0: start + back, p1: end + back, span: Math.max(1, span - dt), min, max }, true, 3);
+    const carried: PitchLine = { p0: start + back, p1: end + back, span: Math.max(1, span - dt), min, max };
+    kept = correct(carried, true, 3);
+    // Vega-C's Zefiro 9 falls a metre a second short of the orbit, and the plan ends on the AVUM+, 42 s later and at 0.07 g: stretched over that, the line
+    // keeps the nose up for as long, and each correction makes the burn longer still
+    if (!(miss(kept.end) < LOST) && kept.end.t > nextCoast) {
+      const steady = correct(carried, true, 20, true);
+      if (miss(steady.end) < LOST) kept = steady;
+    }
     kept.sought = before.sought;
     if (miss(kept.end) < LOST || t - before.sought < SEEK_AGAIN) return kept;
   }
   // With no plan, or one gone astray: corrected from lines that run from limit to limit. A stack that climbs fast has two
   // answers, one level and one that passes over the height and falls back to it, and one that ends on a kick stage has
   // two more; from the wrong side of them the corrections only stray further. Kept is the one that gets there on the
-  // least propellant, or else the nearest.
+  // least propellant, or else the nearest. Where none gets there and a coast is on the way, they are looked for again at a steady turn.
+  // With a plan to go on from, a line is weighed by how far it turns the nose from it as well: a plan 5 km off its height is not
+  // worth a nose thrown up by 17 to 24° and brought back, as Vega-C's was in the Zefiro 9's burn and at the end of it.
   const level = Math.max(1, timeFor(burn, speed(target.r) - from.vh)), turning = level * (from.vh + speed(target.r)) / 2 / from.r;
   let best: AscentPlan | undefined;
-  for (const a of [1, 0.5, 0]) for (const b of [0, 0.5, 1]) {
-    const p = correct({ p0: min + (max - min) * a, p1: min + (max - min) * b - turning, span: level, min, max }, false, 20);
-    const far = miss(p.end), least = best ? miss(best.end) : Infinity;
-    if (!best || (far < LOST && least < LOST ? p.end.t < best.end.t : far < least)) best = p;
+  for (const steady of [false, true]) {
+    if (best && (miss(best.end) < LOST || !(best.end.t > nextCoast))) break;
+    for (const a of [1, 0.5, 0]) for (const b of [0, 0.5, 1]) {
+      const p = correct({ p0: min + (max - min) * a, p1: min + (max - min) * b - turning, span: level, min, max }, false, 20, steady);
+      const far = miss(p.end), least = best ? miss(best.end) : Infinity;
+      if (!best || (kept ? far + aside(p) < least + aside(best) : far < LOST && least < LOST ? p.end.t < best.end.t : far < (steady ? LOST : least))) best = p;
+    }
   }
-  if (kept && !(miss(best!.end) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
+  if (kept && !(miss(best!.end) + aside(best!) < miss(kept.end) / 4)) { kept.sought = t; return kept; }
   return best!;
 }

@@ -130,7 +130,7 @@ describe('how far the solver is from failing', () => {
       'duration +': 300, 'duration -': 300,
     });
 
-    // the duration: 300 s longer returns null, 100 s longer is solved (measured 10 passes, 576.2 m/s against 42.0 undisplaced)
+    // the duration: 300 s longer returns null, 100 s longer is solved (measured 10 passes, 576.2 m/s against 44.9 undisplaced)
     expect(solve(s, duration + 300)).toBeNull();
     const longer = solve(s, duration + 100)!;
     expect(longer.iterations).toBeGreaterThanOrEqual(9);
@@ -140,12 +140,13 @@ describe('how far the solver is from failing', () => {
     expect(solve(s, duration - 1000)).toBeNull();
     expect(solve(s, duration - 300)).toBeNull();
     const shorter = solve(s, duration - 100)!;
-    expect(shorter.iterations).toBe(9); // 8 before the ascent plan (2026-12-24)
+    expect(shorter.iterations).toBe(8); // 9 from the ascent plan (2026-12-24) to the insertion 13 km lower (2026-12-25)
     within10(norm(shorter.dv), 421.7);
 
-    // cross-track below the grid: 300 m returns null, 100 m is solved (measured 6 passes, at 151.4 m/s: the transfer turns
-    // about half an orbit, where an impulse barely moves the arrival out of the plane)
-    expect(pos(N, 300)).toBeNull();
+    // cross-track below the grid, whose 1 km returns null: 100 m is solved (measured 6 passes, at 151.4 m/s: the transfer turns
+    // about half an orbit, where an impulse barely moves the arrival out of the plane). 300 m is too since the insertion
+    // is 13 km lower (2026-12-25); it returned null before
+    expect(pos(N, 300)).not.toBeNull();
     const across = pos(N, 100)!;
     expect(across.iterations).toBe(6);
     within10(norm(across.dv), 151.4);
@@ -177,7 +178,7 @@ describe('a failed transfer solution, flown', () => {
   it('with the solver left alone, the flight docks', () => {
     const f = flight(false);
     expect(f.transfer.key).toBe('evt.rendezvousBurn');
-    expect(f.transfer.params).toEqual({ burn: 'dv3', dv: 42.4 }); // measured 42.4 m/s (42.0 before the ascent plan), solved in 2 passes
+    expect(f.transfer.params).toEqual({ burn: 'dv3', dv: 44.9 }); // measured 44.9 m/s (42.4 from an insertion 13 km higher), solved in 2 passes
     expect(f.late).toBeLessThan(1);
     // measured 2,144 m at the arrival: the aim point, where the braking burn hands over to Kurs
     within10(f.atArrival, 2145);

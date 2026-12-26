@@ -7,7 +7,8 @@ import type { MissionConfig, OrbitSpec, SatelliteSpec, VehicleSpec } from '../ty
 import type { SiteExtra } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
-import { vehicleDataId } from '../data/vehicles';
+import { OWN_LOW_INSERTION, parkingCutoff } from '../data/insertion-heights';
+import { vehicleById, vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
 import { VehicleModel } from './vehicle';
 import { raanForLtan } from '../astro/base/ltan';
@@ -507,15 +508,33 @@ export function ascentInclinationFor(target: ResolvedTarget, site: SiteExtra): {
  * taking the `VehicleSpec` so the check could be made, and for the `soyuz21a`
  * exclusions to be deleted afterwards. That is **not** what is implemented and
  * B17 is only partially closed (review follow-up): the ceiling is 300 km, the
- * signature still takes only the target, and the 300–800 km band does not
- * close — measured, a single continuous burn stops arriving on a circular orbit
- * somewhere around 250 km, which is a property of the trajectory rather than of
- * the delta-v. The reachability half of B17 *is* implemented, in `planMission`,
- * where a single-shot stack is aimed at the mission's own orbit if `dvStrong`
- * says it can get there. See `DIRECT_INSERTION_CEILING` for the measurement.
+ * vehicle is not asked whether it can get there (`own` only names one whose
+ * flights go low), and the 300–800 km band is not flown.
+ * A single continuous burn stops arriving on a circular orbit above some height,
+ * which is a property of the trajectory rather than of the delta-v: measured,
+ * 200 km on Long March 2D, while Soyuz-2.1a still arrives at 300 km. The
+ * reachability half of B17 *is* implemented, in `planMission`, where a
+ * single-shot stack is aimed at the mission's own orbit if `dvStrong` says it
+ * can get there. See `DIRECT_INSERTION_CEILING` for the measurement.
+ *
+ * `own`: the vehicle's data id and its payload, kg, on a flight that may use the low orbit the vehicle's flights show (`ownLow` in `planMission`).
  */
-export function insertionAltitudeFor(target: ResolvedTarget): number {
+export function insertionAltitudeFor(target: ResolvedTarget, own?: { vehicle: string; payload: number }): number {
+  const rule = own && OWN_LOW_INSERTION[own.vehicle];
+  if (rule && target.perigee > DIRECT_INSERTION_CEILING && target.apogee > DIRECT_APOAPSIS_CAP) return parkingCutoff(own.vehicle, target.perigee);
+  if (rule && target.apogee <= DIRECT_INSERTION_CEILING && target.perigee > rule.straightBelow && own.payload >= rule.lowTargetFrom) return rule.lowTarget.altitude;
   return target.perigee <= DIRECT_INSERTION_CEILING ? target.perigee : 200e3;
+}
+
+/** Whether a vehicle of `OWN_LOW_INSERTION` flies the stages the rule was measured on: a copy does, a remix with other stages does not. */
+function fliesOwnStages(v: VehicleSpec): boolean {
+  const id = vehicleDataId(v);
+  if (!(id in OWN_LOW_INSERTION)) return false;
+  const own = vehicleById(id).stages;
+  // the order in which a file writes its keys says nothing
+  const sorted = (_: string, x: unknown): unknown => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x;
+  const flown = (s: VehicleSpec['stages'][number]): string => JSON.stringify([s.dryMass, s.propellantMass, s.engine, s.boosters ?? []], sorted);
+  return v.stages.length === own.length && v.stages.every((s, i) => flown(s) === flown(own[i]));
 }
 
 /**
@@ -582,10 +601,19 @@ export const ASCENT_MARGIN_REQUIRED = 150;
  */
 export const ORBIT_INSERTION_FLOOR = 140e3;
 
-/** The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee, m (RussianSpaceWeb, Soyuz MS-17: 200 ± 2 × 242 ± 5 km). */
-export const RENDEZVOUS_INSERTION = { perigee: 200e3, apogee: 242e3 } as const;
-/** The orbit it puts a Progress MS into: perigee and apogee, m (Roscosmos via RussianSpaceWeb, Progress MS-14 to MS-34: 193 ± 2 × 240 ± 7 km). */
-export const CARGO_INSERTION = { perigee: 193e3, apogee: 240e3 } as const;
+/**
+ * The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee above the equatorial radius, m, as every
+ * orbit here is measured. Published, 200 ± 2 × 242 ± 5 km (RussianSpaceWeb, Soyuz MS-17) are heights above the Earth's
+ * surface ("minimal distance from the Earth's surface"), which at 51.6° latitude, where the orbit's perigee and apogee both
+ * lie, is 13 km nearer the centre. The published period says which: 88.63–88.65 min on Soyuz MS-14 to MS-21, where these
+ * give 88.66 and 200 × 242 km above the equatorial radius 88.92 (docs/PHYSICS.md §9.2).
+ */
+export const RENDEZVOUS_INSERTION = { perigee: 187e3, apogee: 229e3 } as const;
+/**
+ * The orbit it puts a Progress MS into, measured the same way: 193 ± 2 × 240 ± 7 km above the surface (Roscosmos via
+ * RussianSpaceWeb, Progress MS-14 to MS-34), with a period of 88.54 min, where this gives 88.57.
+ */
+export const CARGO_INSERTION = { perigee: 180e3, apogee: 227e3 } as const;
 
 /**
  * Height a suborbital target's ascent is cut off at, m (or its apogee, if
@@ -883,8 +911,8 @@ export const DIRECT_APOAPSIS_CAP = 2000e3;
  * A constant whose justification is a measurement should point at the
  * measurement, not carry a snapshot of it, so that is what this does.
  *
- * In the Soyuz-2.1a grid all three payloads close at 200 km, the two
- * lighter ones close at 250 km, and none closes at 300 km. Above the
+ * In the Soyuz-2.1a grid all three payloads close at 200, 250 and 300 km since
+ * the ascent plan flies its core; Long March 2D closes at 200 km alone. Above the
  * ceiling the launcher is aimed at the transfer orbit it CAN fly accurately
  * (200 × target), reaches it with propellant to spare and ends `off target`
  * with the perigee low — which is what such a stack does in reality, and why
@@ -1095,7 +1123,11 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
     dvStrong - ascentCostHere(h, ha) >= ASCENT_MARGIN_REQUIRED;
 
   const parkingDesign = cfg.guidance.design?.parking === true && parkingOverride > 0;
-  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : cfg.guidance.design && parkingOverride > 0 ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target));
+  // The low orbit of `OWN_LOW_INSERTION` is for the vehicle's own stages, a last stage that can light again and no crew; a design has its height in it. Not for a first stage that flies
+  // back to its pad: it lets go on a steeper path, from which the plan down to a low orbit asks for a nose further below the airflow, and a light second stage, coasting
+  // in the last of the air before it lights, swung by 31° in six-DOF (3 t to 140 km, 3.6° straight at 285 km).
+  const ownLow = fliesOwnStages(_vehicle) && restartable && !weakFinalStage && !satellite.crewed && !cfg.guidance.design && !(cfg.boosterRecovery && cfg.recoveryPlan?.core?.kind === 'landingZone');
+  let insertionAltitude = target.suborbital ? Math.min(target.apogee, SUBORBITAL_CUTOFF_ALTITUDE) : cfg.guidance.design && parkingOverride > 0 ? parkingOverride : Math.max(parkingOverride, insertionAltitudeFor(target, ownLow ? { vehicle: vehicleDataId(_vehicle), payload } : undefined));
   // The ascent flies straight into the transfer ellipse whose apogee is the
   // target (capped): that is what most launchers do, it saves a restart, and —
   // more importantly for the guidance — it gives the closed loop and the
@@ -1112,7 +1144,7 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   //
   // A CREWED launch is the exception: it is flown into a low circular parking
   // orbit, not a transfer ellipse, because the crew's abort options depend on
-  // the orbit being one they can stay in. Soyuz MS inserts at 200 × 240 km and
+  // the orbit being one they can stay in. Soyuz MS inserts at 200 × 242 km above the surface and
   // the spacecraft raises itself to the station over the following orbits; the
   // launcher's own margin is not spent shaping a transfer. Without this the
   // corrected delta-v accounting (audit item B13, which lifts every
@@ -1159,14 +1191,14 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
       insertionApoapsis = haFinal;
     }
   }
-  // A Soyuz MS or Progress MS on Soyuz-2.1a is inserted at 200 × 242 km with the
+  // A Soyuz MS or Progress MS on Soyuz-2.1a is inserted at its own low orbit with the
   // cut-off near perigee, whatever it then does: the spacecraft's own burns
   // raise it from there, to the station (roadmap G07, whose rendezvous
   // profiles are timed from that orbit, docs/PHYSICS.md §9.2) or anywhere
   // higher. Every crewed flight since MS-16 was targeted at 200 ± 2 × 242 ± 5 km
-  // (Roscosmos via russianspaceweb). It used to be applied only with a
-  // rendezvous planned, and every other crewed flight went to 200 km circular.
-  // A Progress MS, which has no crew, is put lower: 193 × 240 km.
+  // above the surface (Roscosmos via russianspaceweb; `RENDEZVOUS_INSERTION`). It
+  // used to be applied only with a rendezvous planned, and every other crewed
+  // flight went to 200 km circular. A Progress MS, which has no crew, is put lower.
   const ship = satellite.crewed ? RENDEZVOUS_INSERTION : CARGO_INSERTION;
   const shipInsertion = cfg.rendezvous ? rendezvousAvailable(vehicleDataId(_vehicle), satellite, cfg.orbit)
     : soyuzShipInsertion(vehicleDataId(_vehicle), satellite, cfg.orbit) && target.perigee > ship.apogee;

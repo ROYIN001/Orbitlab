@@ -396,7 +396,8 @@ Soyuz-2.1a included:
 - **A burn waits for the stage it was planned for.** A burn start that finds the staging it
   planned around still pending retries every second, checking the stage again each time; a retry
   that did not look again relit Vega-C's spent solid Zefiro 9 at the instant it was jettisoned and
-  never lit the AVUM+.
+  never lit the AVUM+. It waits for a separation still to come however long that is: 30 tries lit the
+  Zefiro 9 again once its separation came 38 s after its burn.
 - **A six-DOF burn lights within 1° of its direction.** The point-mass gate (the stage pointed
   within a few degrees of the burn direction) let a rigid stage light while still turning onto it,
   and the first seconds of thrust went off-line: Vulcan's circularisation at 50 % payload into
@@ -487,6 +488,8 @@ F11) the lift-off stack is 1 420.3 t, the published 1 420 t, and the same run lo
 (from 1.80 to 1.74 Hz) and the rate-gain cap to 1.82/s. Proton-M's row predates its published
 stage propellant loads (VALIDATION.md, F14): the lift-off stack is 10.1 t heavier and the same run
 moves f₁ by 0.4 % (2.638 to 2.627 Hz), inside the table's rounding.
+Vega-C's was measured with its motors' empty masses for its stages': with the stages of its manual (VALIDATION.md §10) the same run raises
+f₁ by 7 % (4.77 to 5.13 Hz), and the rate-gain cap stays at 3.00/s.
 
 The frequencies rise as the propellant goes (Falcon 9's from 1.6 Hz at liftoff to 2.5 Hz at
 T+120 s) and jump at every separation: the stacks left after it measured 9–75 Hz (Vega-C 18 Hz,

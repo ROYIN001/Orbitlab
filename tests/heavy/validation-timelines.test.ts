@@ -23,7 +23,7 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
     'ps3Sep/time', 'ps3Sep/altitude', 'ps3Sep/speed', 'ps4Cutoff/time', 'ps4Cutoff/altitude'],
   h3F3: ['fairing/time', 'meco/altitude', 'stageSep/altitude', 'seli1/altitude', 'seco1/time', 'seco1/altitude'],
   h2aF50: ['srbSep/time', 'seco/time'],
-  vegaVV25: ['z40Sep/time', 'fairing/time', 'z9Sep/time'],
+  vegaVV25: ['fairing/time'],
   protonT14R: ['maxQ/time'],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],

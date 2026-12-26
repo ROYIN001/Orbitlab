@@ -37,7 +37,7 @@ export const SATELLITES: SatelliteSpec[] = [
   // Progress MS, the station's cargo ship, as Soyuz-2.1a flies it: 7 430 kg
   // (7 392–7 430 kg, Progress MS-07 to MS-26, russianspaceweb quoting Roscosmos),
   // 7.2 m long and 2.72 m across, under the cargo payload section (11S517A2).
-  // Put into a 193 × 240 km orbit; its engine, the Soyuz MS's, raises it.
+  // Put into an orbit 193 × 240 km above the surface; its engine, the Soyuz MS's, raises it.
   { id: 'progress', kind: 'crew', name: 'Progress MS cargo ship', mass: 7430, typicalOrbit: 'iss', cargoShip: true, description: 'The uncrewed cargo ship to the station on Soyuz-2.1a: about 2.5 t of cargo and propellant. Raises its own orbit to the station with the Soyuz MS’s engine.', propulsion: { thrust: 3920, isp: 302, propellantFraction: 0.12 }, size: { width: 2.72, height: 7.2, depth: 2.72 }, carriers: ['soyuz21a'] },
 ];
 

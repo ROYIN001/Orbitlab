@@ -24,9 +24,11 @@
  * W-L changed the launch window (docs/development/reports/W-L-rerecord.md).
  * The same star-tracker answer passes at the 8669c5ce window and exceeds the
  * unchanged peak limit at the d7f6feb0 window (1 408 m and 1 558 m). On the
- * ascent planned on the whole burn (2026-12-25, docs/PHYSICS.md §5) it passes at
- * both (1 327 m and 1 442 m); 3 397 m as set, 364 m with a navigation-grade unit
- * alone, 12 830 m with a MEMS unit and the star tracker, 3.1 m with GNSS. Both
+ * ascent planned on the whole burn (2026-12-25, docs/PHYSICS.md §5) it passed at
+ * both (1 327 m and 1 442 m). Since Soyuz's core flies Starsem's own pitch and
+ * its insertion is 13 km lower (2026-12-25, docs/VALIDATION.md §3) it passes with
+ * more room (1 173 m and 1 214 m); 3 371 m as set, 361 m with a navigation-grade
+ * unit alone, 9 034 m with a MEMS unit and the star tracker, 3.1 m with GNSS. Both
  * flights are graded below.
  */
 import { describe, expect, it } from 'vitest';
@@ -88,7 +90,7 @@ describe('pack ru-24-05-06, the six-DOF lessons', () => {
     });
     const peak = grade.criteria.find((c) => c.id === 'error')!.value;
     expect(peak).toBeLessThan(1500);
-    expect(peak).toBeCloseTo(1442.2163101625954, 2);
+    expect(peak).toBeCloseTo(1214.0117068968143, 2);
     const navGrade = fly(l, navigation({ grade: 'navigation' }));
     expect(gradeLesson(l, navGrade).verdict, why(l, navGrade)).toBe('pass');
     const mems = fly(l, navigation({ grade: 'mems', starTracker: true }));
@@ -103,7 +105,7 @@ describe('pack ru-24-05-06, the six-DOF lessons', () => {
     const priorStar = fly(earlier, navigation({ starTracker: true }));
     const priorGrade = gradeLesson(earlier, priorStar);
     expect(priorGrade.verdict, why(earlier, priorStar)).toBe('pass');
-    expect(priorGrade.criteria.find((c) => c.id === 'error')!.value).toBeCloseTo(1327.1067372974653, 2);
+    expect(priorGrade.criteria.find((c) => c.id === 'error')!.value).toBeCloseTo(1172.9719805105606, 2);
   });
 
   it('S3 a stuck rate gyro: with the FDIR on unit 1 is isolated and the uncrewed Soyuz reaches orbit; as set the vehicle breaks up and the lesson fails', { timeout: 900_000 }, () => {

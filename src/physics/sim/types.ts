@@ -202,6 +202,8 @@ export interface Debris {
     entryTargetSpeed?: number;
     /** the landing burn has begun (its bang-bang throttling keeps the plume lit) */
     landingStarted?: boolean;
+    /** @internal how far off the vertical a targeted landing burn may lean, rad: set as it lights (`landingLean`) */
+    landingLean?: number;
     /**
      * `flip` and `boostback` are flown only by a stage returning to a landing
      * zone: it turns round after separation and burns back towards the site.

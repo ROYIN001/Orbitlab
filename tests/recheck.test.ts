@@ -122,6 +122,9 @@
  * way (Δv left 1734.33 to 2193.62 m/s and the period 95.204 to 95.208 min; 20.494 to 11.367 m/s and 88.611 to 91.486 min). The second carries
  * 24 t where it carried 20: 20 t reaches the orbit now, and the record has to be a fail. Every verdict stays; all else is as it was.
  *
+ * Soyuz-2.1a's programme read in its own frame (2026-12-25, docs/VALIDATION.md §10) moves one figure of expected.json, the peak load the
+ * re-check of the abort expects: 17.427964687914454 to 17.427965188134696 g. The record still matches, and the results file is unchanged.
+ *
  * Whether `Math.*` agrees bit for bit between Node 22 and Playwright's
  * Chromium is not established by anything else in the repository; the
  * journey is where it is measured, and its log prints the largest difference

@@ -99,21 +99,30 @@ One vehicle can fly more than one cyclogram. Soyuz-2.1a flies a crewed and a car
 payload sections, fairing times, cut-offs and programmes. The vehicle carries the cargo payload
 section and cyclogram; a crewed launch flies its `crewedProfile` and a Progress MS its
 `cargoShipProfile` instead. Do not average two missions into one profile, and do not hand one
-mission's fitted programme to every other payload: Progress's, fitted to its low core separation,
-left Blok I short of other orbits, so the other payloads fly the crewed one.
+mission's fitted programme to every other payload. Progress's left Blok I short of other orbits, and
+the crew's made it lift the nose by 21.5° under 90 % of the rated payload; the other payloads now fly the
+strap-on phase alone and the ascent plan after it.
 
 A gate that decides an event must not depend on a fitted quantity. Soyuz's fairing altitude
-floor was set below the 79 km fit target, so that the published time decides when the fairing
+floor was set below the published 79 km, so that the published time decides when the fairing
 goes.
 
 ### 4. Frames
 
 Declare the frames before comparing anything:
 
-- the height datum (heights above ground in model altitude);
+- the height datum (heights above ground in model altitude), for orbits too. The Russian figures quoted here, a Soyuz MS's
+  200 × 242 km and a Progress MS's 193 × 240 km, are above the surface, and the model's orbits are above the equatorial
+  radius, 13 km apart at 51.6°. This is not a general rule: Arianespace's Soyuz manual counts its altitudes from "an Earth
+  radius of 6378 km" (CSG User's Manual, Issue 2.1). A published period tells which;
 - the speed frame (Earth-relative or inertial; ungraded where the source does not say);
 - the pitch frame (above the local horizon, on the launch azimuth over the ground);
 - the pad's coordinates.
+
+Settle a figure's frame with the figure itself. Fly its own acceleration along its own pitch in each reading, and
+compare with its own height and speed curves. Starsem's pitch, read above the local horizon, missed the
+figure's height by 5 km at the core's separation; read from the horizon at liftoff, as its footnote says, by 1.6 km.
+The same check found its pitch curve drawn 8.9 s late and its altitude curve 3.4 s. Read the footnotes before a curve is set aside as wrong.
 
 Soyuz's pitch was also tried in a plane fixed in inertial space. It left the pad's eastward
 speed across the plane: 0.8° of RAAN off an ISS target and up to 9° of yaw on Blok I. The local
@@ -130,26 +139,33 @@ handed to the closed loop at its last point. If an operator edits a pitch-over f
 programme gives way to the operator's pitch-over.
 
 A vehicle with no such source keeps the generic kick and gravity turn, labelled as generic. It
-never borrows another vehicle's fitted numbers, except for shared hardware: Soyuz-2.1b flies
-2.1a's programme for the shared stages.
+never borrows another vehicle's fitted numbers, except for shared hardware: Soyuz-2.1b's strap-ons fly
+2.1a's programme. Its core did as well until 2026-12-25; that part is fitted to a crew's heights, and the
+ascent plan flies it now ([VALIDATION.md](VALIDATION.md) §10).
 
 ### 6. Shape from a source, scalars fitted, as few as there are targets
 
-- **Shape.** Soyuz's programme shape is Starsem's typical Soyuz programme (User's Manual 2001,
-  Fig. 2-4), advanced by 10 s. Only the shape is used: the figure's own altitude curve
-  disagrees with its pitch.
-- **Fitted scalars, one per target.** The departure from the vertical was scaled by 1.06 to put
-  the fairing at 79 km at T+153.3 s. The core's 16° / 10° put core separation at 157 km at
-  T+287.7 s.
-- **By hand, recorded.** The advance, the 5° below the path as the strap-ons tail off, and the
-  7° pitch-down after they leave were set by hand against the same flights. They are recorded
-  as such.
+- **Shape.** Soyuz's programme is Starsem's typical Soyuz programme (User's Manual 2001,
+  Fig. 2-4), turned to the local horizon and 8.9 s earlier (step 4), the core's part as printed but for the rule below.
+- **Fitted scalar.** The departure from the vertical in the strap-on phase is scaled to put the core's separation at its
+  published height: 1.15 for a crew (157 km), 1.218 for a Progress (143 km).
+- **Chosen rule.** The core's pitch never goes above the pitch at which the strap-ons left it: 28.8° for a crew, 25.2° for a
+  Progress. The scale turns only the strap-on phase, so that phase ends below the 31.3° at which Starsem's core is at T+130 s,
+  and the core as printed would bring the nose back up by 2.2° and 5.6° within 14 s. The figure's own pitch falls all
+  the way to T+280 s, and the rule keeps that. No source states it, so it is a second choice beside the scale. It holds the pitch
+  level from T+118 s to about T+149 s for a crew and T+184 s for a Progress, and lowers the core's separation from 158.0 to
+  157.0 km and from 147.9 to 143.1 km (six-DOF). The scales were fitted with it: without it a Progress needs 1.24
+  ([VALIDATION.md](VALIDATION.md) §3).
+- **By hand.** No number. Until 2026-12-25 a 10 s advance, 5° below the path as the strap-ons tail off and a 7° pitch-down
+  after them were set by hand, and the core's two pitches were shifted 4 to 5° to hold a second height. That shift
+  took the climb out of the core and made Blok I lift the nose by 24°. When a fit needs a source's own curve bent, look for
+  what is wrong elsewhere first; and look at what the next stage has to do, not only at the two heights.
 
-The fit is run by script (scalars in, table out) and its residuals are recorded: 78.8 and
-157.3 km in six-DOF, 77.5 and 152.8 km in the point mass, from one table for both models.
+The fit is run by script (scalar in, table out) in six-DOF and its residuals are recorded: 157.0 and 143.1 km, 154.0 and
+138.7 km in the point mass, from one table for both models.
 
 Then the bounds, in calm air, in the reference crosswind and shear, at three payloads and on the
-other sites:
+other sites (the figures of 2026-10-01; today's are in [VALIDATION.md](VALIDATION.md) §3):
 
 | bound | measured |
 | --- | --- |
@@ -162,7 +178,7 @@ other sites:
 ### 7. Held-out checks
 
 Fix the checks before the fit: references, tolerances, datum, frames and roles. Judge them after
-the fit, and do not refit to pass them.
+the fit, and do not refit to pass them. The first programme's, of 2026-10-01:
 
 | check | model | reference |
 | --- | --- | --- |
@@ -177,9 +193,9 @@ the fit, and do not refit to pass them.
 
 Disagreements, each with its cause:
 
-- the core falls 1 376 km out against about 1 550 km;
+- the core falls 1 376 km out against about 1 550 km (1 520 since 2026-12-25);
 - Blok I's closed loop lifts its nose to 35° above the horizon, against Starsem's smooth descent
-  from 12°;
+  from 12° (by 3.4°, to 19.6°, since then: both came from the core's pitch, step 6);
 - the abort apogees: MS-10 108 km against 93 km, 18a 167 km against 192 km. The 18a gap comes
   from 1975's different rocket and a failure mode the model does not fly.
 
@@ -210,7 +226,7 @@ The tiers depend on what each vehicle has published.
 - **Tier C (nothing flight-specific).** These keep the generic guidance, labelled as such:
   Long March 2D, 3B and 5, Vulcan and Starship.
   - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
-    programme. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) is a check, not a target.
+    programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) is a check, not a target.
 
 The first audit of steps 1–3 across eight vehicles (2026-10-01: Saturn V, Vostok-K, Falcon 9,
 Atlas V 551, Proton-M, Ariane 64, Electron, H-IIA 202) found the same faults Soyuz had:

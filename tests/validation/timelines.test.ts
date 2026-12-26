@@ -12,8 +12,8 @@ import { formatRows, timelineRows } from './compare';
 /** The vehicle's own guidance. W-L head, CI 48849168548 (VALIDATION §10); Ariane 64, PSLV-XL re-recorded on S20-LV's vehicle data. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   // Soyuz MS-25 agrees on every row since 2026-10-01: its insertion is the
-  // flown 200 × 242 km (it went to 200 km circular) and its programme flies the
-  // flown heights (docs/VALIDATION.md §3).
+  // flown 200 × 242 km above the surface (it went to 200 km circular) and its
+  // programme flies the flown heights (docs/VALIDATION.md §3).
   soyuzMs25: [],
   progressMs19: [],
   // Fairing at 182.323 s against 187 ±18.7 s. Both later timings still miss.
@@ -25,13 +25,13 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
     'ps3Sep/time', 'ps3Sep/altitude', 'ps3Sep/speed', 'ps4Cutoff/time', 'ps4Cutoff/altitude'],
   h3F3: ['fairing/time', 'meco/altitude', 'stageSep/altitude', 'seli1/altitude', 'seco1/time', 'seco1/altitude'],
   h2aF50: ['srbSep/time', 'seco/time'],
-  vegaVV25: ['z40Sep/time', 'fairing/time', 'z9Sep/time'],
+  vegaVV25: ['fairing/time'],
   protonT14R: ['maxQ/time'],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],
 };
 
-/** The same flights on the ascent the app searches for (S20-LV): 47 of 58 rows agree, 35 on the vehicles' own guidance. Re-recorded 2026-12-24 for
+/** The same flights on the ascent the app searches for (S20-LV): 49 of 58 rows agree, 37 on the vehicles' own guidance. Re-recorded 2026-12-24 for
  * the published boost paths (S20-LV §10), and again for the ascent planned on the whole burn (docs/PHYSICS.md §5.1): H3 F3 has 10 rows of 12, its height at
  * the core's cut-off among them, where it had 9. */
 const DESIGNED: Record<string, readonly string[]> = {
@@ -40,7 +40,7 @@ const DESIGNED: Record<string, readonly string[]> = {
   pslvC52: ['ps3Sep/time', 'ps3Sep/altitude', 'ps4Cutoff/time'],
   h3F3: ['stageSep/altitude', 'seli1/altitude'],
   h2aF50: ['srbSep/time'],
-  vegaVV25: ['z40Sep/time', 'fairing/time', 'z9Sep/time'],
+  vegaVV25: ['fairing/time'],
 };
 
 describe('published launch timelines (point mass)', () => {

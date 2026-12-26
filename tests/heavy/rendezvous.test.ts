@@ -5,7 +5,7 @@
  *
  * | Profile | Contact, model | Contact, flight |
  * |---|---|---|
- * | two-orbit | 3:13 | Soyuz MS-28 3:10:33 (MS-17 3:03:38) |
+ * | two-orbit | 3:12 | Soyuz MS-28 3:10:33 (MS-17 3:03:38) |
  * | four-orbit | 6:22 | Soyuz TMA-19M 6:20:59 |
  * | two-day | 2 d 02:37 | Soyuz MS-01 2 d 02:35 |
  */
@@ -77,8 +77,9 @@ describe('the six-DOF ascent', () => {
     const rv = sim.state.rendezvous!;
     expect(sim.state.note, log(sim)).toBe('docked');
     const e = sim.events.find((x) => x.key === 'evt.parkingOrbit')!;
-    expect(e.params!.pe).toBeGreaterThanOrEqual(197);
-    expect(e.params!.ap).toBeGreaterThanOrEqual(235);
+    // 200 ± 2 × 242 ± 5 km above the surface, 13 km less above the equatorial radius
+    expect(e.params!.pe).toBeGreaterThanOrEqual(184);
+    expect(e.params!.ap).toBeGreaterThanOrEqual(222);
     expect(Math.abs(rv.contact!.t / 60 - FLOWN.twoOrbit.contact)).toBeLessThan(FLOWN.twoOrbit.within);
   });
 });

@@ -92,7 +92,7 @@ export class AscentMonitor {
    *     barely. There is nothing left to gain, and every further second of
    *     thrust takes it back off target. This is the whole of single-shot
    *     direct insertion: Soyuz-2.1a with an inert payload aimed at a 200 km
-   *     circular orbit now cuts off at 197.2 × 200.4 km (1.755 t) with 2.7 km/s
+   *     circular orbit now cuts off at 198.3 × 201.9 km (1.755 t) with 2.7 km/s
    *     still in the tanks, where it used to burn on to 197 × 695 km and be
    *     reported off target. The full grid is measured in exactly one place —
    *     the `single-shot direct insertion` section of
