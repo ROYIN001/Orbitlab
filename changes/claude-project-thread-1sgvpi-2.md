@@ -4,4 +4,4 @@
 
 ## PROGRESS
 
-| What the whole-burn plan left (the owner's word of 2026-12-25, "ส่วนที่ยังไม่ผ่าน แก้ต่อ") | In review (PR #370) | Every vehicle flown again in both flight models on its own guidance and on the searched ascents, with the returns, the engine-out flights, the published timelines, the webcasts and the ratings compared before and after | [VALIDATION.md](../VALIDATION.md) §§3 and 10, [PHYSICS.md](../PHYSICS.md) §§5, 6 and 8 |
+| What the whole-burn plan left (the owner's word of 2026-12-25, "ส่วนที่ยังไม่ผ่าน แก้ต่อ") | Merged, waiting for publish (PR #370, CI run 51856233525 and heavy + fleet run 51960597723 on `62d6d34c`) | Every vehicle flown again in both flight models on its own guidance and on the searched ascents, with the returns, the engine-out flights, the published timelines, the webcasts and the ratings compared before and after | [VALIDATION.md](../VALIDATION.md) §§3 and 10, [PHYSICS.md](../PHYSICS.md) §§5, 6 and 8 |
