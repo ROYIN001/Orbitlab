@@ -34,14 +34,33 @@
  *
  * The target is the insertion orbit's perigee: its radius, the perigee speed of
  * the insertion ellipse, a flight-path angle of zero, in the plane of the
- * mission's inclination through the vehicle's position. The cut-off itself is
- * still the ascent's (src/physics/sim/ascent.ts).
+ * mission's inclination through the vehicle's position. Near where the latitude
+ * equals the inclination, which a minimum-inclination ascent passes, that plane is
+ * ill-defined and jumps from one side to the other: the laws are given one that
+ * turns toward it no faster than PLANE_TURN_RATE. The cut-off itself is still the
+ * ascent's (src/physics/sim/ascent.ts).
  */
 import { MU_EARTH, R_EARTH } from './constants';
 import type { FlightEarth } from './flight-earth';
 import { add, cross, dot, norm, normalize, rotateAxis, scale, slerpLimited, sub, v3, type Vec3 } from './vec3';
 import { elementsFromState } from './orbital';
 import { engineMassFlow, type VehicleModel } from './vehicle';
+
+/**
+ * The fastest the target plane turns, rad/s (0.025 deg/s). The plane through the vehicle's position turns by about 0.02 deg/s
+ * on the way into a plane (H3 to a sun-synchronous orbit) and is then the target to the bit; where it is ill-defined it jumps
+ * by degrees, and is followed at this rate.
+ */
+export const PLANE_TURN_RATE = 0.025 * Math.PI / 180;
+
+/** The unit vector `from` turned toward `to` by at most `max`, rad; `to` itself, to the bit, where that reaches it (`slerpLimited` normalises it again). */
+export function turnedToward(from: Vec3, to: Vec3, max: number): Vec3 {
+  const angle = Math.acos(Math.max(-1, Math.min(1, dot(from, to))));
+  if (!(angle > max)) return to;
+  const s = Math.sin(angle);
+  // opposite vectors have no one way between them, and no flight gives them
+  return s > 1e-12 ? normalize(add(scale(from, Math.sin(angle - max) / s), scale(to, Math.sin(max) / s))) : to;
+}
 
 export type ExplicitLaw = 'peg' | 'igm';
 /** A stretch of the burn ahead: constant thrust (the acceleration growing as the mass falls), constant acceleration (throttled at the ceiling), or a coast. */
@@ -508,6 +527,8 @@ export class ExplicitGuidance {
   private filtered?: { dir: Vec3; t: number };
   private lastEventT = -Infinity;
   private readonly events: ExplicitEvent[] = [];
+  /** The target plane's normal as the law was last given it, and when; a private copy. */
+  private aimed?: { iy: Vec3; t: number };
   record?: ExplicitGuidanceRecord;
 
   constructor(readonly options: ExplicitGuidanceOptions, private readonly target: InsertionTarget, private readonly insertion: { periapsis: number; apoapsis: number }) {
@@ -515,6 +536,8 @@ export class ExplicitGuidance {
   }
 
   get engaged(): boolean { return this.status === 'engaged' || this.status === 'terminal'; }
+  /** The normal of the plane the law steers into (a copy), undefined until it may first take over. */
+  get plane(): Vec3 | undefined { return this.aimed && { ...this.aimed.iy }; }
   takeEvents(): ExplicitEvent[] { return this.events.splice(0); }
 
   /**
@@ -529,12 +552,15 @@ export class ExplicitGuidance {
       this.record = { law: this.options.law, status: 'standby', targetApoapsis: this.insertion.apoapsis, targetPeriapsis: this.insertion.periapsis, standardPitchDeg: standardPitch, stages: 0 };
       return undefined;
     }
+    // At every update, whether or not the law finds a solution: a law that comes back finds the plane where the flight is.
+    const iy = this.aimed ? turnedToward(this.aimed.iy, input.iy, PLANE_TURN_RATE * (input.t - this.aimed.t)) : input.iy;
+    this.aimed = { iy: { x: iy.x, y: iy.y, z: iy.z }, t: input.t };
     const terminal = this.solution?.ok && this.solution.terminal;
     if (input.t + 1e-9 >= this.nextCycle && !terminal) {
       const profile = input.profile();
       if (profile) {
         this.stages = new Set(profile.filter((s) => s.kind !== 'coast').map((s, i) => s.stage ?? i)).size;
-        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy: input.iy, nose: input.nose, swingRate: input.swingRate };
+        const lawInput = { t: input.t, r: input.r, v: input.v, profile, target: this.target, iy, nose: input.nose, swingRate: input.swingRate };
         const first = this.status === 'standby';
         // The last solution's law, blended into the new one over the cycle: a fresh solution never
         // steps the command (at a cycle's rate, steps of a few hundredths of a degree kept the
@@ -580,7 +606,7 @@ export class ExplicitGuidance {
       ...(el && el.e < 1 ? { predictedApoapsis: el.apoapsisAlt, predictedPeriapsis: el.periapsisAlt } : {}),
       targetApoapsis: this.insertion.apoapsis, targetPeriapsis: this.insertion.periapsis,
       ...(s?.miss !== undefined ? { miss: s.miss } : {}),
-      ...(dir ? { pitchDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) * 180 / Math.PI, yawDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, input.iy)))) * 180 / Math.PI } : {}),
+      ...(dir ? { pitchDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, up)))) * 180 / Math.PI, yawDeg: Math.asin(Math.max(-1, Math.min(1, dot(dir, iy)))) * 180 / Math.PI } : {}),
       standardPitchDeg: standardPitch, stages: this.stages,
     };
     return dir;

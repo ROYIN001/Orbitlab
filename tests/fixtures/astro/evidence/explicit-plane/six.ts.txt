@@ -1,0 +1,11 @@
+import '@tree/src/physics/flight-data';
+import { readFileSync, appendFileSync } from 'node:fs';
+import { allCases, flyCase, caseKey, meetsAcceptance, achievedElements } from '@tree/tests/fleet-harness';
+import { defaultDynamics } from '@tree/src/physics/rigid/config';
+const [, , given, out, ...keys] = process.argv;
+const prior = Object.fromEntries(readFileSync(given, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((x) => [x.key, x]));
+for (const key of keys) { const c = allCases().find((c: any) => caseKey(c) === key)!; const T = Date.now(); let swing = 0, last = -1, ly = 0, gasCut: any;
+  const s: any = flyCase(c, 'cubesats', { ...defaultDynamics(c.vehicle), model: 'sixDof', wind: 'crosswind', seed: 20260919 } as any, (s: any) => {
+    const r = s.explicitGuidance?.record; if (s.explicitGuidance?.engaged && r?.yawDeg !== undefined && r.tGo > 20) { if (last >= 0 && s.state.t - last >= 1) { swing = Math.max(swing, Math.abs(r.yawDeg - ly) / (s.state.t - last)); last = s.state.t; ly = r.yawDeg; } else if (last < 0) { last = s.state.t; ly = r.yawDeg; } }
+  }, prior[key].settings);
+  const el = achievedElements(s); appendFileSync(out, JSON.stringify({ key, ok: meetsAcceptance(s, c), status: s.state.status, pe: +(el.periapsisAlt / 1e3).toFixed(1), ap: +(el.apoapsisAlt / 1e3).toFixed(1), dv: +s.vehicle.deltaVRemaining().toFixed(1), swing: +swing.toFixed(3), gas: s.state.rigid?.rcsPropellant ?? s.rigid?.rcsPropellant ?? null, end: s.events.slice(-2).map((e: any) => e.key), s: Math.round((Date.now() - T) / 1000) }) + '\n'); }
