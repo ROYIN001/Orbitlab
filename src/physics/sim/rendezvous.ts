@@ -214,6 +214,11 @@ export class Rendezvous {
     return mass * -Math.expm1(-dv / exhaustSpeed) / (SPACECRAFT.mainThrust / exhaustSpeed);
   }
 
+  /** Δv the propellant left gives on the main engine, m/s. */
+  private deltaVLeft(): number {
+    return -SPACECRAFT.mainIsp * G0 * Math.log1p(-this.propellant / this.mass());
+  }
+
   private mass(): number {
     const sc = this.sim.vehicle.stages.find((st) => st.spec.isSpacecraft);
     return sc ? sc.spec.dryMass + this.propellant : this.sim.state.mass;
@@ -269,8 +274,9 @@ export class Rendezvous {
         const aim = fromLvlh(plan.station.at(plan.tArrive), { r: v3(AIM_POINT.x, 0, AIM_POINT.z), v: v3() });
         const guess = raiseImpulse(here, norm(aim.r));
         const shot = interceptImpulse(sim.earth, tc, here, plan.tArrive - tc, aim.r, guess, 5, undefined, true);
-        if (!shot) {
-          // PF-04 (answer 22): no solution, no burn on the guess: said before any burn, the flight left in its orbit
+        if (!shot || norm(shot.dv) > this.deltaVLeft()) {
+          // PF-04 (answer 22): no solution, no burn on the guess: said before any burn, the flight left in its orbit.
+          // One the tank cannot fly is none: 300 m out of the station's plane the shot comes back with 540 m/s, of the 300 left
           this.leaveInOrbit('evt.rendezvousTransferUnsolved');
           return;
         }

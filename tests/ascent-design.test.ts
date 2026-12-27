@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan } from '../src/types';
+import type { AscentDesign, MissionConfig, OrbitSpec, RecoveryPlan, VehicleSpec } from '../src/types';
 import { missionDocument, missionFileText, parseMissionDocument, type MissionState } from '../src/config/mission-file';
 import { GUIDANCE_FIELDS, vehicleGuidanceFigureValid } from '../src/config/validation';
 import { designSettings } from '../src/config/designed-ascent';
-import { BOOST_PATH, CORE_LEFT, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import { remix } from '../src/design/remix';
+import { BOOST_PATH, CORE_LEFT, INSERTION_SOURCES, LOW_INSERTION, ONE_BURN_FIRST, ONE_BURN_RESERVE, OWN_LOW_INSERTION, parkingCutoff, TWO_BURN_INSERTION } from '../src/data/insertion-practice';
+import * as practice from '../src/data/insertion-practice';
 import { LAUNCH_AZIMUTHS, publishedAzimuth } from '../src/data/launch-azimuths';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
@@ -90,15 +92,70 @@ describe('S20-LV: an ascent designed for its mission', () => {
   });
 
   it('keeps the published practice with its vehicles and their sources', () => {
-    for (const table of [BOOST_PATH, CORE_LEFT, LOW_INSERTION]) for (const [id, row] of Object.entries(table)) {
-      expect(ALL_VEHICLES.some((v) => v.id === id), id).toBe(true);
-      expect(row.source.length, id).toBeGreaterThan(40);
+    for (const [name, sources] of Object.entries(INSERTION_SOURCES)) {
+      expect(Object.keys(sources).sort(), name).toEqual(Object.keys(practice[name as keyof typeof INSERTION_SOURCES]).sort());
+      for (const [id, source] of Object.entries(sources)) {
+        expect(ALL_VEHICLES.some((v) => v.id === id), id).toBe(true);
+        expect(source.length, id).toBeGreaterThan(40);
+      }
     }
     // a Falcon parks low and rises, never above the target's perigee; the Japanese vehicles park above it; any other at it
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
       .toEqual([165e3, 150e3, 280e3, 449e3, 284e3]);
     for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
   });
+
+  it('ends the first burn of a flight on its own guidance where its operator does, and nowhere else', () => {
+    for (const id of Object.keys(OWN_LOW_INSERTION)) expect(LOW_INSERTION[id], id).toBeDefined();
+    const km = (vehicleId: string, orbit: Partial<OrbitSpec>, payload: number, more: Partial<MissionConfig> = {}) =>
+      planMission(mission(vehicleId, 'cape', orbit, payload, more), siteById('cape'), vehicleById(vehicleId)).insertionAltitude / 1e3;
+    const circle = (altitude: number) => ({ perigee: altitude * 1e3, apogee: altitude * 1e3, inclination: 53 });
+    const pad: RecoveryPlan = { core: { kind: 'landingZone', zoneId: 'lz1' } }, ship: RecoveryPlan = { core: { kind: 'droneShip' } };
+    const high = { perigee: 1200e3, apogee: 20200e3, inclination: 55 };
+    // a heavy payload to a circle of 260 to 300 km, straight in below that, and the way to an orbit with both ends high
+    expect([km('falcon9', circle(290), 16000), km('falcon9', circle(250), 16000), km('falcon9', high, 4000)]).toEqual([140, 250, 165]);
+    expect(km('falcon9', circle(290), 16000, { boosterRecovery: true, recoveryPlan: ship })).toBe(140);
+    // from 12 t on, which the next test gives the reason for
+    expect([km('falcon9', circle(290), 11.9e3), km('falcon9', circle(290), 12e3)]).toEqual([290, 140]);
+    // as before: a light payload to 290 km, a booster that flies back to its pad, a higher circle, a transfer orbit, a design, another vehicle
+    expect(km('falcon9', circle(290), 5000)).toBe(290);
+    expect(km('falcon9', high, 4000, { boosterRecovery: true, recoveryPlan: pad })).toBe(200);
+    expect(km('falcon9', circle(550), 9000)).toBe(200);
+    expect(km('falcon9', { perigee: 250e3, apogee: 35786e3, inclination: 28.6 }, 4000)).toBe(250);
+    expect(km('falcon9', high, 4000, { guidance: { ...guidanceForVehicle(vehicleById('falcon9')), design: { handoverQ: 500 } } })).toBe(200);
+    expect(km('atlasv551', high, 4000)).toBe(200);
+    // a copy flies the rule; a remix with other stages, on which the 12 t were not measured, keeps the plan's own height
+    const f9 = vehicleById('falcon9'), at285 = (spec: VehicleSpec) =>
+      planMission({ ...mission('falcon9', 'cape', circle(285), 17000), vehicleId: spec.id, vehicleSpec: spec }, siteById('cape'), spec).insertionAltitude / 1e3;
+    expect([at285(remix(f9, [], 'f9-copy', 'F9').spec), at285(remix(f9, [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'f9-short', 'F9').spec)]).toEqual([140, 285]);
+    // and so does a copy whose file writes its keys in another order
+    const turned = (x: unknown): unknown => Array.isArray(x) ? x.map(turned) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, turned(v)])) : x;
+    expect(at285(turned(remix(f9, [], 'f9-copy', 'F9').spec) as VehicleSpec)).toBe(140);
+  });
+
+  it('sends a payload low before the straight climb runs the stage dry', () => {
+    /** The propellant left in the second stage, kg, once the flight is on its orbit, or after 6 100 s. */
+    const left = (perigee: number, apogee: number, inclination: number, payload: number, parkingAltitude = 0): { onTarget: boolean; kg: number } => {
+      const cfg = mission('falcon9', 'vandenberg', { perigee: perigee * 1e3, apogee: apogee * 1e3, inclination }, payload, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } });
+      cfg.guidance = { ...cfg.guidance, parkingAltitude };
+      const sim = new Simulation(cfg, { headless: true, equations: false });
+      while (!sim.done && sim.state.t < 6100) sim.step(sim.suggestedDt());
+      return { onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit'), kg: sim.vehicle.stages[1].propellant };
+    };
+    // the hardest circle of the rule: 300 km at the end of Vandenberg's corridor, the booster on a drone ship. A payload just under the floor gets there
+    // straight in (246 kg left); half a tonne above the floor the stage runs dry
+    const under = left(300, 300, 112.4, 11.9e3);
+    expect(under.onTarget).toBe(true);
+    expect(under.kg).toBeGreaterThan(150);
+    const over = left(300, 300, 112.4, 12.5e3, 300e3);
+    expect(over.onTarget).toBe(false);
+    expect(over.kg).toBeLessThan(100); // what a dry stage cannot burn
+    // through the low orbit it gets there with tonnes to spare, and so do 13.5 t to a Starlink's circle, which fell back
+    for (const low of [left(300, 300, 112.4, 12.5e3), left(285, 293, 97.6, 13.5e3)]) {
+      expect(low.onTarget).toBe(true);
+      expect(low.kg).toBeGreaterThan(1500);
+    }
+  }, 60_000);
 
   it('knows the published azimuths, inside their inclinations only', () => {
     expect(publishedAzimuth('sriharikota', 'pslvxl', 97.5)).toBe(140);

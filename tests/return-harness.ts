@@ -12,19 +12,21 @@ import { Simulation } from '../src/physics/simulation';
 import { vehicleById } from '../src/data/vehicles';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { defaultDynamics } from '../src/physics/rigid/config';
-import type { MissionConfig, RecoveryPlan } from '../src/types';
+import type { MissionConfig, RecoveryPlan, VehicleSpec } from '../src/types';
 import { NoseWatch } from './nose-swing';
 
 export function flyWithReturns(p: {
   vehicleId: string; siteId?: string; payload: number; orbit: MissionConfig['orbit']; plan?: RecoveryPlan;
   model: 'pointMass' | 'sixDof'; tMax?: number;
+  /** the catalogue vehicle with other figures of its own */
+  change?: Partial<VehicleSpec>;
   /** longest step to take, s (a probe sampling the flight finely) */
   maxDt?: number;
 }): Simulation {
-  const spec = vehicleById(p.vehicleId);
+  const spec = { ...vehicleById(p.vehicleId), ...p.change };
   const dynamics = p.model === 'sixDof' ? defaultDynamics(p.vehicleId) : undefined;
   const sim = new Simulation({
-    vehicleId: p.vehicleId, satelliteId: 'cubesats', siteId: p.siteId ?? 'cape', orbit: p.orbit,
+    vehicleId: p.vehicleId, ...(p.change ? { vehicleSpec: spec } : {}), satelliteId: 'cubesats', siteId: p.siteId ?? 'cape', orbit: p.orbit,
     launchTime: new Date('2026-09-22T15:00:00Z'), payloadMassOverride: p.payload,
     guidance: guidanceForVehicle(spec, undefined, dynamics?.model), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: true, recoveryPlan: p.plan, ...(dynamics ? { dynamics } : {}),

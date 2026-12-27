@@ -210,6 +210,9 @@ export interface FairingPart {
 export const UNCITED = 'not cited in the data (public sources, rounded, ±10 %)';
 
 const W = 'https://en.wikipedia.org/wiki/';
+/** Avio's manual, the one VEHICLES takes Vega-C's coasts from, and Arianespace's first issue of it. */
+const VEGA_C_MANUAL = 'Avio, Vega C User’s Manual, Issue 1 (September 2025), Fig. 1.4.1.a, https://api.avio.it/assets/bad2918c-390d-412c-b5eb-f262fd6f7446?download=';
+const VEGA_C_MANUAL_0 = 'Arianespace, Vega C User’s Manual, Issue 0 (2018), Fig. 1.4.1.a, https://ariane.group/app/uploads/sites/4/2024/10/Vega-C-users-manual-Issue-0-Revision-0.pdf';
 /** Arianespace, Soyuz from the Guiana Space Centre User's Manual, Issue 2 Revision 1 (2018), Fig. 1.5.1a; the 2012 Issue 2 has the same table. */
 const CSG_SOYUZ = 'Arianespace, Soyuz CSG User’s Manual, Issue 2.1 (2018), Fig. 1.5.1a (https://courses.edx.org/asset-v1:DelftX+AEASM1x+1T2023+type@asset+block/Soyuz-Users-Manual-March-2012.pdf, Issue 2)';
 const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 launch vehicle flight evaluation report; sea-level Isp = vacuum Isp × sea-level/vacuum thrust';
@@ -388,7 +391,7 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     source: `${W}P120C ; ${W}Vega_C (peak 4 323 kN); 3 500 kN at lift-off for peakFactor: https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/The_engines_of_Ariane_6`, note: 'Vega-C first stage and Ariane 6 strap-on',
     mass: { kg: 11200, basis: 'published', what: 'INERT (dry) mass of one motor as Avio publishes it; the case alone is 8 200 kg; a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.avio.com/vega-c', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/All_engines_for_Ariane_6_complete_qualification_tests', 'https://www.eoportal.org/other-space-activities/ariane6'],
-      note: 'Avio; ESA says 11 t and eoPortal 11 000 kg. Vega-C’s first stage carries 11 200 kg; nothing here supports the 13 000 kg of Ariane 6’s equipped strap-on body.' } },
+      note: 'Avio; ESA says 11 t and eoPortal 11 000 kg. The bodies carry more: 13 393 kg on Vega-C’s first stage, with two interstages, and 13 000 kg on Ariane 6’s equipped strap-on.' } },
   { id: 'vinci', kind: 'engine', family: 'hydrolox', name: 'Vinci', thrustSL: 100 * kN, thrustVac: 180 * kN, ispSL: 280, ispVac: 457, vacuumOnly: true,
     source: UNCITED,
     mass: { kg: 550, basis: 'wikipediaOnly', lowConfidence: true, what: 'one Vinci with its nozzle extension, “approx.” 550 kg',
@@ -485,12 +488,12 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
     source: `${W}Vega_C`,
     mass: { kg: 3230, basis: 'published', what: 'INERT (dry) mass of one motor as Avio publishes it; the case alone is 2 130 kg; a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.avio.com/vega-c'],
-      note: 'Avio (“3.230” in Italian notation); equal to the Zefiro 40 stage body’s dry mass.' } },
+      note: 'Avio (“3.230” in Italian notation); the Zefiro 40 stage body carries 4 238 kg, with its actuators and electronics.' } },
   { id: 'zefiro9', kind: 'engine', family: 'solid', name: 'Zefiro 9', thrustSL: 234 * kN, thrustVac: 256.4 * kN, ispSL: 270, ispVac: 295.9, solid: true, peakFactor: 1.24,
     source: `${W}Vega_C`,
     mass: { kg: 929, basis: 'published', what: 'INERT (dry) mass of one Zefiro 9 (Z9A) as Avio publishes it; the case alone is 630 kg; a solid motor’s inert mass (case, nozzle, hardware) belongs to the motor’s own body, not to an engine a tank is fitted with',
       sources: ['https://www.avio.com/vega-c'],
-      note: 'Avio; equal to the Zefiro 9 stage body’s dry mass.' } },
+      note: 'Avio; the Zefiro 9 stage body carries 1 433 kg, with its interstages and electronics.' } },
   { id: 'avum-plus', kind: 'engine', family: 'hypergolic', name: 'AVUM+ (RD-869)', thrustSL: 1.9 * kN, thrustVac: 2.42 * kN, ispSL: 248, ispVac: 315.8, vacuumOnly: true,
     source: `${W}Vega_C`,
     mass: { kg: 15.93, basis: 'published', what: 'one AVUM+ main engine (RD-843), “without plate and gears”: the engine only, not the stage’s 695 kg',
@@ -707,16 +710,33 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'vulcain21', count: 1 }, source: 'ESA, https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_what_s_it_made_of (23 000 kg without propellants, almost 154 t of LOX and LH2)' },
   { id: 'ulpm', stageId: 'ulpm', name: 'Upper stage (Vinci)', dryMass: 5300, propellantMass: 31000, diameter: 5.4, length: 11.6,
     engine: { part: 'vinci', count: 1 }, source: UNCITED },
-  // Vega-C (Avio / ESA): P120C 141 400 kg / 135.7 s, Z40 36 239 kg / 92.9 s,
-  // Z9 10 567 kg / 119.6 s, AVUM+ 740 kg / 2.42 kN / 315.8 s.
-  { id: 'p120c', stageId: 'p120c', name: 'P120C (first stage)', dryMass: 11200, propellantMass: 141400, diameter: 3.4, length: 13.5,
-    engine: { part: 'p120c', count: 1 }, source: `${W}Vega_C`, note: 'the Vega-C casing; Ariane 6’s strap-on is the body p120c among the strap-ons' },
-  { id: 'z40', stageId: 'z40', name: 'Zefiro 40 (second stage)', dryMass: 3230, propellantMass: 36239, diameter: 2.3, length: 7.6,
-    engine: { part: 'zefiro40', count: 1 }, source: `${W}Vega_C` },
-  { id: 'z9', stageId: 'z9', name: 'Zefiro 9 (third stage)', dryMass: 929, propellantMass: 10567, diameter: 1.9, length: 4.12,
-    engine: { part: 'zefiro9', count: 1 }, source: `${W}Vega_C` },
-  { id: 'avum', stageId: 'avum', name: 'AVUM+ (fourth stage)', dryMass: 695, propellantMass: 740, diameter: 2.18, length: 2.04,
-    engine: { part: 'avum-plus', count: 1 }, source: `${W}Vega_C` },
+  // Vega-C (Avio / ESA). Full and propellant masses are the user's manual's (VEGA_C_MANUAL,
+  // Fig. 1.4.1.a); the difference is what the app drops with the stage. It is more than the
+  // empty motors of Avio's product page (11 200, 3 230 and 929 kg, flown here until 2026-12-25): it
+  // holds the interstages, the nozzle actuators and the electronics. The manual lists the 0/1 and
+  // 1/2 interstages under the first stage and the 2/3 and 3/AVUM+ ones under the third, with no mass
+  // for any. The AVUM+'s 695 kg dry leaves out the 38.6 kg of hydrazine and 4.8 kg of helium the same
+  // figure lists; they are in its dry mass here, where every stage's attitude-control propellant is.
+  // In six-DOF its thrusters are still an estimate (cold gas, 25 kg, 50 N; `STAGE_RCS`), not the manual's
+  // six 240 N hydrazine ones.
+  // The stages, the AVUM+ (738.4 + 740 kg) and the fairing (860 kg) come to 209.8 t without a payload;
+  // ESA, CNES and VV21's launch kit give 210 t at lift-off.
+  //
+  // The P120C's load is the first issue's, 141 634 kg. Issue 1 prints 143 634 kg beside the same full
+  // mass, which would leave 193 kg over the empty motor for two interstages and their electronics,
+  // where the first issue leaves 2 193, the Zefiro 40 has 1 008 and the Zefiro 9 504 kg. Avio's product
+  // page has 141.4 t (ESA's, 143.6 t). Neither the burn time nor the thrust settles it: the mean thrust
+  // flown here is itself 141.4 t over the published 135.7 s, and beside its higher load Issue 1 raises the
+  // motor's largest thrust in vacuum from 4 323 to 4 650 kN, where Avio's page has 4 780 kN beside its
+  // 141.4 t. Issue 1's load would raise the LEO rating by 4.5 %.
+  { id: 'p120c', stageId: 'p120c', name: 'P120C (first stage)', dryMass: 13393, propellantMass: 141634, diameter: 3.4, length: 13.5,
+    engine: { part: 'p120c', count: 1 }, source: `${VEGA_C_MANUAL_0} (155 027 kg full, 141 634 kg of propellant; its length is 13.38 m)`, note: 'with the 0/1 and 1/2 interstages; Ariane 6’s strap-on is the body p120c among the strap-ons' },
+  { id: 'z40', stageId: 'z40', name: 'Zefiro 40 (second stage)', dryMass: 4238, propellantMass: 36239, diameter: 2.3, length: 7.6,
+    engine: { part: 'zefiro40', count: 1 }, source: `${VEGA_C_MANUAL} (40 477 kg full, 36 239 kg of propellant; its size is 2.40 × 8.07 m)` },
+  { id: 'z9', stageId: 'z9', name: 'Zefiro 9 (third stage)', dryMass: 1433, propellantMass: 10567, diameter: 1.9, length: 4.12,
+    engine: { part: 'zefiro9', count: 1 }, source: `${VEGA_C_MANUAL} (12 000 kg full, 10 567 kg of propellant)` },
+  { id: 'avum', stageId: 'avum', name: 'AVUM+ (fourth stage)', dryMass: 738.4, propellantMass: 740, diameter: 2.18, length: 2.04,
+    engine: { part: 'avum-plus', count: 1 }, source: `${VEGA_C_MANUAL} (695 kg dry, 38.6 kg of hydrazine and 4.8 kg of helium, 492 + 248 kg of propellant)` },
   // Long March 2D: Encyclopedia Astronautica CZ-2D (stage 1 L-180 gross
   // 192 700 / empty 9 500 / 170 s, stage 2 L-35 gross 39 550 / empty 4 000 /
   // 135 s), cross-checked against Wikipedia.
@@ -889,7 +909,7 @@ export const FAIRING_PARTS: readonly FairingPart[] = [
   { id: 'atlasv551', mass: 3524, diameter: 5.4, length: 20.7, source: UNCITED },
   { id: 'vulcan', mass: 3500, diameter: 5.4, length: 15.5, source: UNCITED },
   { id: 'ariane64', mass: 2600, diameter: 5.4, length: 20, source: 'ESA, https://www.esa.int/ESA_Multimedia/Images/2026/02/Closing_the_fairing_for_Ariane_6_flight_VA267 (2.6 t)' },
-  { id: 'vegac', mass: 500, diameter: 3.3, length: 9.0, source: `${W}Vega_C (3.3 m)` },
+  { id: 'vegac', mass: 860, diameter: 3.3, length: 9.0, source: `${VEGA_C_MANUAL} (860 kg, 3.317 × 9.374 m)` },
   { id: 'longmarch2d', mass: 800, diameter: 3.35, length: 6.98, source: UNCITED },
   { id: 'longmarch3be', mass: 2000, diameter: 4.2, length: 9.56, source: UNCITED },
   { id: 'h2a202', mass: 1400, diameter: 4.07, length: 12, source: UNCITED, note: 'the 4S fairing' },

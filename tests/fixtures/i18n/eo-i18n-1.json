@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "2936d5dde6f2c4b67727d1b9504acd5932258ee8",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that plans the ascent on the whole burn (#367). Four keys differ between the six dumps, in all three languages: one gone (setup.loftAltitude) and three reworded (setup.tune.verified, setup.explicit.engage, build.eng.size.dvNote); all others in order. See docs/VALIDATION.md §10."
+    "base": "f59982f3e1e21439b5597c81b07bce563a074a36",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that mends what the whole-burn plan left (changes/claude-project-thread-1sgvpi-2.md). One key differs between the six dumps, in all three languages: setup.rendezvousNote, reworded; all others in order. See docs/VALIDATION.md §3."
   },
   "unionKeys": 5224,
   "languages": {
     "en": {
       "keys": 5224,
       "ownKeys": 5224,
-      "raw": "57fa8f7e3827871cba9da305f04ea1468756b3ef2ceec0b2d341aaf05ee66911",
-      "resolved": "e98666042127435faaa06737fbd032110451d5fbfd1d435767a1567f33e04413"
+      "raw": "bec5c5556a8c625358f41d6a0b89f7df8b0649d67df61174aefd7d8a79120d19",
+      "resolved": "758588a023f4c088b06196c6e6fe202128046238f844139ad41e954934d2d67a"
     },
     "th": {
       "keys": 5224,
       "ownKeys": 5224,
-      "raw": "4a63e3b76172c121505f8bc2c1b9bcd05110b6076d05e8589a21a0ca89d4aa0c",
-      "resolved": "7e6937097f63301bee5572051ce6d401addcd099739410a7f332675e88cd9204"
+      "raw": "8f6d551d7011e7554b9d693103b805f88e2bfa76ec3128a865e4f1c737331561",
+      "resolved": "5d5bb5fa32fdcfdaafad53b3595f154c05dbf68189b3538bf8211e1d0bda40dc"
     },
     "ru": {
       "keys": 5224,
       "ownKeys": 5224,
-      "raw": "1679ca06df9f9f8b869c2e04c768e1d8a0ce164206b18384e65f7dc75a73dc1f",
-      "resolved": "04b5f9e469f34663997c2535367fc03aeacba7becfeb154b4a53c850dc522f79"
+      "raw": "1cc591c10fe8308d91702679aa514232140623da557b303be4e81901da9f2e6d",
+      "resolved": "a5ed2b96f5b38e97a65697b7d3a41cbcdaa48ad459979be8e3ff66cfa0f92004"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "a7ffd7af28a87c182bfb97035243e9f48c0f85f35541bc4f6a0768bf2c476ab9",
+    "setup": "9cbbc90291ef9c2df88a06b1470bd45dc45be6e72cce494413c869820bc21d79",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

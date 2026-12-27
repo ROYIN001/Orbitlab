@@ -7,20 +7,22 @@
 import '../src/physics/flight-data';
 import { describe, expect, it } from 'vitest';
 import { VEHICLES, vehicleById } from '../src/data/vehicles';
-import { apoapsisOf, burnAhead, flyPlan, planAscent, plannedPitch, speedAhead, timeFor, type PlanSegment, type PlanState, type PlanTarget } from '../src/physics/ascent-plan';
+import { apoapsisOf, burnAhead, flyPlan, planAscent, plannedPitch, speedAhead, timeFor, type PlanEnd, type PlanSegment, type PlanState, type PlanTarget } from '../src/physics/ascent-plan';
 import { DEG, G0, MU_EARTH, R_EARTH } from '../src/physics/constants';
 import { orbitById } from '../src/data/orbits';
+import { siteById } from '../src/data/sites';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { burnProfile } from '../src/physics/explicit-guidance';
-import { ellipseVelocityAt } from '../src/physics/guidance';
+import { launchWindows } from '../src/physics/mission';
+import { ellipseVelocityAt, pitchLimitOn } from '../src/physics/guidance';
 import { designedPitchOver } from '../src/physics/ascent-design';
 import { Simulation } from '../src/physics/simulation';
 import { angleBetween, norm, slerpLimited, sub, turnLimited, v3, type Vec3 } from '../src/physics/vec3';
 import { VehicleModel } from '../src/physics/vehicle';
 import type { DesignSettings } from '../src/config/designed-ascent';
 import type { VehicleSpec } from '../src/types';
-import { LAUNCH_TIME, allCases, caseKey, flyCase } from './fleet-harness';
-import { NoseWatch, type NoseSwing } from './nose-swing';
+import { ARCHITECTURE, LAUNCH_TIME, acceptanceFailures, allCases, caseKey, flyCase } from './fleet-harness';
+import { NoseWatch, pitchAbove, type NoseSwing } from './nose-swing';
 
 const dist = (a: Vec3, b: Vec3): number => norm(sub(a, b));
 const target = (altitude: number): PlanTarget => ({ r: R_EARTH + altitude, at: () => ({ vz: 0, vh: Math.sqrt(MU_EARTH / (R_EARTH + altitude)) }) });
@@ -146,6 +148,33 @@ describe('the burn ahead, where something is still to happen', () => {
     for (const gap of gaps(300 + part)) expect(gap).toBeCloseTo(light, 9);
     for (const gap of gaps(300 + part + 4)) expect(gap).toBeCloseTo(light - 4, 9);
   });
+
+  // The Zefiro 9 burns out with 45 m/s of its tail-off still to give. The plan made then counted them as nothing and asked them of the AVUM+, a minute more of its
+  // burn. A stage let go after a second or two takes the end of its tail-off with it, and that is not counted either.
+  it.each([['vegac', 2, 40], ['vegac', 0, 15], ['pslvxl', 0, 10], ['pslvxl', 2, 15]] as const)('%s, stage %i: counts the tail-off of a solid motor as the flight has it, in the staging gap', (id, index, least) => {
+    const vehicle = new VehicleModel(vehicleById(id), 1500), stage = vehicle.stages[index], { sepDelay = 2, ignitionDelay = 2 } = vehicle.stages[index + 1].spec, dt = 0.01;
+    for (const below of vehicle.stages.slice(0, index)) vehicle.separateStage(below, 0);
+    for (const b of stage.boosters) b.attached = false;
+    vehicle.jettisonFairing();
+    vehicle.igniteStage(stage, 0);
+    stage.propellant *= 0.05;
+    let t = 0, given = 0;
+    const step = (): void => { given += vehicle.thrust(t, 0, 1, dt).thrust / vehicle.totalMass() * dt; vehicle.consume(t, 1, dt); t += dt; };
+    const ahead = (): number => speedAhead(burnAhead(vehicle, t, 0), 0, Infinity);
+    /** When the stage above lights, s from now. */
+    const lights = (): number => { const burn = burnAhead(vehicle, t, 0); return ends(burn)[burn.findIndex((g) => g.a0 === 0)]; };
+    while (!stage.burnedOut) step();
+    const atBurnOut = ahead();
+    given = 0;
+    while (t < stage.cutoffTime + sepDelay - dt / 2) {
+      expect(lights()).toBeCloseTo(stage.cutoffTime + sepDelay + ignitionDelay - t, 6);
+      expect(Math.abs(ahead() + given - atBurnOut), `${(t - stage.cutoffTime).toFixed(2)} s after the burn-out`).toBeLessThan(1);
+      step();
+    }
+    vehicle.separateStage(stage, t);
+    expect(given).toBeGreaterThan(least);
+    expect(Math.abs(ahead() + given - atBurnOut)).toBeLessThan(1);
+  });
 });
 
 describe('the ascent plan', () => {
@@ -163,6 +192,20 @@ describe('the ascent plan', () => {
     expect(end.vz + fall).toBeLessThan(3);
     expect(end.t).toBeCloseTo(20, 9);
     expect(apoapsisOf({ r: target(200e3).r, ...target(200e3).at(0) })).toBeCloseTo(200e3, 0);
+  });
+
+  it('knows the lowest point it falls back to, and that a plan which only climbs has none', () => {
+    const coast = (vz: number, tb: number): PlanEnd => flyPlan({ r: R_EARTH + 70e3, vz, vh: 2000 }, [{ a0: 0, ve: 0, tb, held: false }], { p0: 0, p1: 0, span: tb, min, max }, BURN_OUT);
+    expect(coast(500, 40).low).toBe(Infinity);
+    const fallen = coast(500, 180);
+    expect(fallen.low).toBe(fallen.r);
+    expect(fallen.lowSpeed).toBe(fallen.vh);
+    // a second climb leaves the low point where it was
+    const saved = flyPlan({ r: R_EARTH + 70e3, vz: -100, vh: 2000 }, [{ a0: 15, ve: 3400, tb: 60, held: false }], { p0: 90 * DEG, p1: 90 * DEG, span: 60, min, max: 90 * DEG }, BURN_OUT);
+    expect(saved.vz).toBeGreaterThan(0);
+    expect(saved.low - R_EARTH).toBeGreaterThan(65e3);
+    expect(saved.low - R_EARTH).toBeLessThan(70e3);
+    expect(saved.low).toBeLessThan(saved.r);
   });
 
   it('brings two unlike stages to the height and the climb rate asked for', () => {
@@ -200,6 +243,39 @@ describe('the ascent plan', () => {
     const found = planAscent(100, AT_100_S, TWO_STAGES, target(200e3), min, max, astray);
     expect(Math.abs(found.end.r - R_EARTH - 200e3)).toBeLessThan(5e3);
     expect(plannedPitch(found, 100) / DEG).toBeCloseTo(plannedPitch(good, 100) / DEG, 0);
+  });
+
+  // Vega-C at T+285 s with 1.5 t for 650 km, its Zefiro 9 burning for another 93 s: the plan in hand comes to end 5 km under its height, just past what counts as
+  // lost. The best of the lines looked for afresh ended nearer and began 17° higher; the nose rose by 8.5° for it and came down again.
+  it('does not throw the nose about for a plan that is only just lost', () => {
+    const line = { p0: -0.0352, p1: -0.9419, span: 218.6, min: -15 * DEG, max: 35 * DEG }, from: PlanState = { r: 6593713, vz: 978.6, vh: 4746.04 }, nose = -0.0372, rate = 1 * DEG;
+    const burn: PlanSegment[] = [{ a0: 20.3446, ve: 2901.8, tb: 92.706, held: false }, { a0: 0, ve: 0, tb: 42, held: false }, { a0: 0.81252, ve: 3096.9, tb: 947, held: false }];
+    const before = { t0: 283.834, line, turn: 7.165e-4, end: { r: 6649347, vz: 1.26, vh: 7739.7, t: 218.6, short: 0, turned: 0.22858, low: Infinity, lowSpeed: 0 }, sought: 93.2, miss: 0.96 };
+    const plan = planAscent(284.834, from, burn, target(276e3), line.min, line.max, before, nose, rate);
+    expect(plan.sought).toBe(284.834); // it was lost, and another looked for
+    expect(plan.miss).toBeLessThan(2);
+    expect(Math.abs(plannedPitch(plan, 284.834) - plannedPitch(before, 284.834)) / DEG).toBeLessThan(3);
+    // with none in hand the search is free to
+    const fresh = planAscent(284.834, from, burn, target(276e3), line.min, line.max, undefined, nose, rate);
+    expect(fresh.miss).toBeLessThan(0.5);
+    expect((plannedPitch(fresh, 284.834) - plannedPitch(before, 284.834)) / DEG).toBeGreaterThan(10);
+  });
+
+  // Vega-C from T+140 s with 2 t for a sun-synchronous orbit. Its Zefiro 9 only just had the orbit; the first plan that needed the AVUM+, 42 s after it and
+  // at a twentieth of its acceleration, stretched the line over the wait, needed more of the AVUM+ for that, and ended 800 km too high.
+  it('keeps its turn when the burn comes to end on a weak stage beyond a coast', () => {
+    const from: PlanState = { r: R_EARTH + 63e3, vz: 770, vh: 1700 }, wait = (tb: number): PlanSegment => ({ a0: 0, ve: 0, tb, held: false });
+    const burn = (third: number): PlanSegment[] => [{ a0: 23.5, ve: 2878, tb: 90, held: false }, wait(33), { a0: 17.9, ve: 2902, tb: third, held: false }, wait(42), { a0: 0.7, ve: 3097, tb: 900, held: false }];
+    const plenty = planAscent(140, from, burn(120), target(200e3), min, max), third = plenty.line.span - 123;
+    expect(plenty.miss).toBeLessThan(0.01);
+    for (const short of [0.2, 1]) {
+      const plan = planAscent(140, from, burn(third - short), target(200e3), min, max, plenty);
+      expect(plan.miss, `${short} s short`).toBeLessThan(0.1);
+      expect(plan.end.short).toBe(0);
+      expect(Math.abs(plannedPitch(plan, 140) - plannedPitch(plenty, 140)) / DEG, `${short} s short`).toBeLessThan(1);
+    }
+    // and looked for with no plan before it
+    for (const short of [0.2, 1, 5]) expect(planAscent(140, from, burn(third - short), target(200e3), min, max).miss, `${short} s short, afresh`).toBeLessThan(0.1);
   });
 
   it('counts on the nose being swung no faster than it is: a plan from far off its line still arrives', () => {
@@ -266,14 +342,31 @@ describe('the turn of a stack that has lost an engine', () => {
     sic.engineFraction = 4 / 5;
     sic.engineEventsDone = events.findIndex((e) => e.shutdown?.length) + 1;
     expect(apollo.climbShare(3e7, 0)).toBeUndefined();
+    expect(apollo.enginesLeft()).toBeUndefined();
+    // one more, failed: three left of the four that should run
+    sic.engineFraction = 3 / 5;
+    expect(apollo.enginesLeft()).toBeCloseTo(3 / 4, 9);
+    sic.engineFraction = 4 / 5;
     sic.engineEventsDone = 0;
     expect(apollo.climbShare(3e7, 0)).toBeLessThan(1);
   });
 
-  // The first two ended in the sea with a pitch floor that fell at the whole stack's rate.
-  it.each([3, 10, 30])('brings Falcon 9 and half its rated payload to orbit with an engine out at T+%i s', (time) => {
-    const c = allCases().find((x) => caseKey(x) === 'falcon9/leo/50')!;
-    const sim = new Simulation({ vehicleId: F9, satelliteId: 'cubesats', siteId: c.site, orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById(F9)), guidanceResolved: true,
+  it('may hold the nose as high as the engines left need to lift what all of them do at the limit, and no higher than 60°', () => {
+    expect(pitchLimitOn(1, 35)).toBeCloseTo(35, 9);
+    expect(Math.sin(pitchLimitOn(8 / 9, 35) * DEG) * 8 / 9).toBeCloseTo(Math.sin(35 * DEG), 9);
+    expect(pitchLimitOn(1 / 2, 15)).toBeCloseTo(31.17, 2);
+    expect(pitchLimitOn(1 / 2, 35)).toBe(60);
+    expect(pitchLimitOn(0, 35)).toBe(60);
+    // a designed ascent's own is not lowered
+    expect(pitchLimitOn(1 / 2, 60)).toBe(60);
+  });
+
+  // Falcon 9's first two ended in the sea with a pitch floor that fell at the whole stack's rate. H3 and Long March 5 have two engines and are left with
+  // one: held at 35°, H3 sank from 71 km with 8.9 km/s unused. After T+100 s its plan still ended at the height, by way of 50 km, where the air
+  // presses the nose down.
+  it.each([[F9, 3], [F9, 10], [F9, 30], ['h3', 60], ['h3', 90], ['h3', 100], ['longmarch5', 90]] as const)('brings %s and half its rated payload to orbit with an engine out at T+%i s', (id, time) => {
+    const c = allCases().find((x) => caseKey(x) === `${id}/leo/50`)!;
+    const sim = new Simulation({ vehicleId: id, satelliteId: 'cubesats', siteId: c.site, orbit: orbitById('leo'), launchTime: LAUNCH_TIME, guidance: guidanceForVehicle(vehicleById(id)), guidanceResolved: true,
       failure: { ...DEFAULT_FAILURE, mode: 'engineOut', time, stage: 0 }, boosterRecovery: false, payloadMassOverride: c.mass, dynamics: { model: 'pointMass', wind: 'calm', seed: 1 } }, { headless: true });
     let guard = 0;
     while (!sim.done && (sim.state.t < 60 || sim.state.status === 'ascent') && guard++ < 1e6) sim.step(sim.suggestedDt());
@@ -293,30 +386,105 @@ describe('the nose at a separation', () => {
   const largest = (s: readonly NoseSwing[]): number => Math.max(0, ...s.map((x) => x.deg));
 
   // 3.6° on Soyuz-2.1a and 6 to 39° on the others with the law before the plan; Proton-M and Angara-A5 at the payload they
-  // fly to a transfer orbit. A nose that only rises counts nothing here: Soyuz-2.1b's does, by 24° over half a minute after
-  // its core parts, when the closed loop takes over from a programme stored for Soyuz-2.1a (docs/VALIDATION.md §10).
+  // fly to a transfer orbit. A nose that only rises counts nothing here: Soyuz-2.1b's did, below.
   it.each(VEHICLES.filter((v) => v.sites.length > 0).map((v) => v.id))('%s: does not fall and rise again by more than 5° on its own guidance', (id) => {
     const seen = swings(id === 'protonm' || id === 'angaraa5' ? `${id}/gto/50` : `${id}/leo/50`);
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(5);
   }, 60_000);
 
+  // The Zefiro 9 just has these two orbits, or just lacks them, and in the middle of its burn the plan comes to end on the AVUM+. With the coasts and masses of
+  // Vega-C's manual on the plan as it was before, it was lost there for up to a minute: the nose swung by 3.9 and 15.5°, and the second never reached its orbit.
+  it.each(['vegac/iss/90', 'vegac/sso/90'])('%s: nor when its last solid falls short of the orbit', (key) => {
+    const seen = swings(key);
+    expect(largest(seen), JSON.stringify(seen)).toBeLessThan(2); // 0.0° now
+  }, 60_000);
+
+  // With 1.5 t the Zefiro 9 leaves the AVUM+ the last 74 m/s, and the plan has to know what the burnt-out motor still gives. With neither that counted nor the turn
+  // charged for, the plan was lost at the burn-out and turned the nose up by 16° and down again before the AVUM+ lit, with no thrust at all; with the turn charged
+  // for alone, by 1.1°; now 0.5°. That is no fall and rise, which is what is counted above.
+  it('of Vega-C does not rise and sink again while it waits for the AVUM+', () => {
+    let lowest = 90, rise = 0;
+    const sim = new Simulation({ vehicleId: 'vegac', satelliteId: 'cubesats', siteId: 'kourou', orbit: { ...orbitById('custom'), perigee: 600e3, apogee: 600e3, inclination: 97.8, argPerigee: 0, raanMode: 'free' }, launchTime: LAUNCH_TIME,
+      guidance: { ...guidanceForVehicle(vehicleById('vegac')), ...designedPitchOver(DEFAULT_GUIDANCE, 13.2, 'vegac'), parkingAltitude: 276e3, design: { handoverQ: 500 } }, guidanceResolved: true,
+      failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 1500, dynamics: { model: 'pointMass', wind: 'calm', seed: 1, explicitGuidance: { law: 'peg', cycleS: 4 } } }, { headless: true });
+    const avum = sim.vehicle.stages[3];
+    while (!sim.done && !avum.ignited) {
+      sim.step(sim.suggestedDt());
+      if (sim.state.t < 200) continue;
+      const pitch = pitchAbove(sim.state.dir, sim.state.r);
+      lowest = Math.min(lowest, pitch);
+      rise = Math.max(rise, pitch - lowest);
+    }
+    expect(sim.state.status).toBe('ascent');
+    expect(rise).toBeLessThan(1);
+  }, 30_000);
+
+  // Soyuz-2.1b's nose rose by 24° in the half minute after its core parted, from 11° to the pitch limit, while the core flew the
+  // programme fitted to Soyuz-2.1a's crews; the plan flies the core now, and it rises by 0.0 to 0.5°. So it does on Soyuz-2.1a with any payload but a
+  // crew or a Progress, where it rose by 21.5° with 90 % of its payload. Those two rows end short of their orbit, before as after: Blok I lights once.
+  it.each(['soyuz21b/leo/25', 'soyuz21b/leo/50', 'soyuz21b/iss/50', 'soyuz21b/gto/50', 'soyuz21b/gto/90', 'soyuz21a/leo/50', 'soyuz21a/leo/90'])('%s: does not lift it after the core has gone', (key) => {
+    const c = allCases().find((x) => caseKey(x) === key)!;
+    let lowest = 90, rise = 0;
+    const sim = flyCase(c, undefined, { model: 'pointMass', wind: 'calm', seed: 1 }, ({ state: s }) => {
+      if (s.t < 130 || s.t > 340) return;
+      const pitch = pitchAbove(s.dir, s.r);
+      lowest = Math.min(lowest, pitch);
+      rise = Math.max(rise, pitch - lowest);
+    });
+    if (!ARCHITECTURE[key]) expect(acceptanceFailures(sim, c)).toEqual([]);
+    expect(rise).toBeLessThan(2);
+  }, 60_000);
+
   // What the search finds for each. The gravity turn of a designed ascent once ended at its own hand-over, 500 Pa, and the nose
   // fell and rose by 18° at the median, 51° at the most, before PEG had it. H-IIA and H3 leave on another heading than their plane's and turn it by up to
   // 100° on the way (`turnLimited`). H-IIA straight to 420 km rose by 10° from the vehicle's own pitch limit, 36°, when PEG took over; allowed as much as
-  // PEG is before that, PSLV-XL rose by 24°, on a plan that did not know its coast. Vega-C's still rises by about 10°: it is held to the published height at its first
-  // stage's burn-out, 63 km, which is low for the ascent the app flies it on (docs/PHYSICS.md §5.3).
+  // PEG is before that, PSLV-XL rose by 24°, on a plan that did not know its coast. Vega-C, held to the published height at its first
+  // stage's separation, rose by 10° while it lit each solid as soon as the last was out, by 5° with the coasts of its manual and by 4° with its masses too (docs/PHYSICS.md §5.3).
   it.each([
     ['h2a202/leo/50', 5, { parkingAltitude: 500e3 }, { direct: true, azimuthDeg: 93 }, 5],
     ['h2a202/iss/50', 12.53, { parkingAltitude: 420e3 }, { direct: true }, 5],
     ['h3/sso/50', 7.81, { parkingAltitude: 600e3 }, { direct: true, coreLeft: 0.051, azimuthDeg: 90.8 }, 5],
     ['ariane64/leo/50', 12.78, {}, {}, 5],
     ['pslvxl/gto/50', 25.79, { parkingAltitude: 250e3 }, { direct: true, coastS: 60, cutoffAnomalyDeg: 20 }, 5],
-    ['vegac/leo/50', 23.53, { parkingAltitude: 276e3 }, {}, 12],
+    ['vegac/leo/50', 14.51, { parkingAltitude: 276e3 }, {}, 5],
   ] as const)('%s: nor on a designed ascent', (key, kick, own, design, most) => {
     const id = key.split('/')[0];
     const seen = swings(key, { guidance: { ...guidanceForVehicle(vehicleById(id)), ...designedPitchOver(DEFAULT_GUIDANCE, kick, id), ...own, design: { handoverQ: 500, ...design } },
       explicitGuidance: { law: 'peg', cycleS: 4 } });
     expect(largest(seen), JSON.stringify(seen)).toBeLessThan(most);
+  }, 60_000);
+});
+
+describe('the load relief between two stages (six-DOF)', () => {
+  it('has thrust to trim with only where an engine burns past its start-up', () => {
+    const vehicle = new VehicleModel(vehicleById('vegac'), 1150), [first, second] = vehicle.stages;
+    expect(vehicle.inThrust(0)).toBe(false);
+    Object.assign(first, { ignited: true, startTime: 0 });
+    expect(vehicle.inThrust(0.1)).toBe(false);
+    expect(vehicle.inThrust(1)).toBe(true);
+    first.burnedOut = true;
+    expect(vehicle.inThrust(136)).toBe(false);
+    vehicle.activeIndex = 1;
+    Object.assign(second, { ignited: true, startTime: 137 });
+    expect(vehicle.inThrust(137.1)).toBe(false);
+    expect(vehicle.inThrust(138)).toBe(true);
+  });
+
+  // Vega-C drops its P120C at 1.1 kPa, 12° above the airflow. The limit is a share of the trim torque, nothing without thrust: it left the command on the
+  // airflow, and the nose went from 35° to 26° at T+142 s and came back at 1°/s.
+  it('does not turn Vega-C to the airflow', () => {
+    const v = vehicleById('vegac'), orbit = orbitById('sso');
+    const sim = new Simulation({ vehicleId: 'vegac', satelliteId: 'cubesats', siteId: 'kourou', orbit, launchTime: launchWindows(orbit, siteById('kourou'), LAUNCH_TIME, 1)[0].time,
+      guidance: { ...guidanceForVehicle(v, DEFAULT_GUIDANCE, 'sixDof'), ...designedPitchOver(DEFAULT_GUIDANCE, 17.5, 'vegac'), parkingAltitude: 276e3, design: { handoverQ: 500 } },
+      guidanceResolved: true, failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: 1150,
+      dynamics: { model: 'sixDof', wind: 'calm', seed: 1, explicitGuidance: { law: 'peg', cycleS: 4 } } }, { headless: true });
+    let lowest = 90;
+    while (!sim.done && sim.state.t < 150) {
+      sim.step(sim.suggestedDt());
+      if (sim.state.t > 130) lowest = Math.min(lowest, pitchAbove(sim.state.dir, sim.state.r));
+    }
+    expect(sim.vehicle.active!.spec.id).toBe('z40');
+    expect(lowest).toBeGreaterThan(33);
   }, 60_000);
 });
 

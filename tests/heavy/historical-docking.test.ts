@@ -10,7 +10,7 @@
  * | Flight | Contact, model | Contact, flight |
  * |---|---|---|
  * | Soyuz MS-16 | 6:29 | 6:08:15 |
- * | Soyuz MS-25 | 2 d 02:37 | 2 d 02:26:39 |
+ * | Soyuz MS-25 | 2 d 02:36 | 2 d 02:26:39 |
  */
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../../src/physics/simulation';

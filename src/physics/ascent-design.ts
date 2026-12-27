@@ -149,7 +149,7 @@ const stepBudget = (cfg: MissionConfig, maxTime: number): number => cfg.dynamics
 
 /** The height at `time`, or, without one, the time and the height at which the gravity turn ends; null when the flight does not come that far. */
 function onPath(cfg: MissionConfig, time?: number): { t: number; altitude: number } | null {
-  const sim = new Simulation(cfg, { headless: true, equations: false });
+  const sim = new Simulation(cfg, { headless: true, equations: false, stackOnly: true });
   const ends = (): boolean => time !== undefined ? sim.state.t >= time : sim.state.t > 60 && sim.state.altitude > 25e3 && sim.state.q < DESIGN_HANDOVER_Q;
   for (let n = stepBudget(cfg, time ?? 600); n > 0 && !sim.done && sim.state.status !== 'failed'; n--) {
     const { t, altitude } = sim.state;
@@ -162,7 +162,7 @@ function onPath(cfg: MissionConfig, time?: number): { t: number; altitude: numbe
 
 /** One ascent, flown; `near` when it ended close to the insertion it was aimed at. Its dynamic pressure is judged by the caller. */
 function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: number): { result: Omit<DesignCandidate, keyof DesignChoice>; near: boolean } {
-  const sim = new Simulation(cfg, { headless: true, equations: false });
+  const sim = new Simulation(cfg, { headless: true, equations: false, stackOnly: true });
   const budget = stepBudget(cfg, maxTime);
   const inserted = () => sim.events.some((e) => e.key === 'evt.parkingOrbit');
   // the stack's mass, the satellite still on it: some leave it at the cut-off

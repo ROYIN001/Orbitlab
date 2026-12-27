@@ -160,7 +160,7 @@ computed by flying the design, saved designs and **Fly it**. Engineer has the te
 tunnel and the readiness review (D04), and optimal staging and sizing (D05). Designing from parts
 at the Engineer level is still to come; the parts builder is at Explore. Optimal staging is held to
 the Lagrange solution and to NPTEL Lecture 20's worked examples (IIT Bombay); Curtis is cited for
-the method only. What each met and missed, among them Vega-C's computed LEO rating (31 % high) and
+the method only. What each met and missed, among them Vega-C's computed LEO rating (31 % high then) and
 sized launchers that need more Δv than the planner allows for, is in [VALIDATION.md](VALIDATION.md)
 §8 and [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md).
 

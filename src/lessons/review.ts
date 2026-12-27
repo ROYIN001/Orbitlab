@@ -95,7 +95,7 @@ export const PACK_REVIEWS: Readonly<Record<string, PackReview>> = {
   },
   'ru-24-05-06': {
     ...common(), packId: 'ru-24-05-06',
-    contentSha256: 'f57efdc24305ae888d97ebd482f815c44392ddbe06d8712cb5afd11745888866',
+    contentSha256: '84cfcf7ebe8be630aafab38254a1e958ae47bf723602dbe720f852663d5bb95f',
     objectiveKey: 'lesson.review.objective.ru-24-05-06',
     sources: [
       source('fgos06', 'https://fgosvo.ru/uploadfiles/FGOS%20VO%203++/Spec/24.05.06_C_3_19022024.pdf', 'pdfPages', '11–12'),

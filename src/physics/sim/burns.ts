@@ -555,10 +555,12 @@ export class BurnSequencer {
     // A retry that did not look again landed on the same instant as the
     // separation it was waiting for, ahead of it, and relit the spent stage
     // (Vega-C's solid Zefiro 9) while the AVUM+ that took over was never lit.
+    // While that separation is still to come it waits however long it takes: Vega-C lets
+    // its third stage go 38 s after the burn, and 30 tries lit the spent motor before that.
     let retries = 0;
     const start = (): void => {
-      const st = this.sim.vehicle.active;
-      if ((!st || st.index !== stRef.index) && retries++ < 30) {
+      const st = this.sim.vehicle.active, parting = this.sim.pending.some((p) => p.label === 'stageSep');
+      if ((!st || st.index !== stRef.index) && (parting || retries++ < 30)) {
         this.sim.schedule(this.sim.state.t + 1, 'burnStart', start);
         return;
       }

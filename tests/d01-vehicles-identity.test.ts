@@ -73,6 +73,13 @@
  * around the old loop are retired. No mass, thrust or size changed; the
  * unsorted string is 32 374 characters.
  *
+ * What was left of the swings (2026-12-25; docs/VALIDATION.md §§3 and 10): Vega-C's
+ * stage and fairing masses, the coasts after its two Zefiros and its fairing's
+ * rule, from its user's manual; and Soyuz-2.1a's stored programmes read in their own
+ * frame, for a crew and for a Progress, with the strap-on phase alone for every other
+ * payload and for Soyuz-2.1b. Only `soyuz21a`, `soyuz21b` and `vegac` changed; the
+ * unsorted string is 32 675 characters.
+ *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
  *   reaches no catalogue flight; it only shows in the bytes of a mission file
@@ -93,8 +100,8 @@ import { VEHICLES } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, the ascent plan (32 374
- * characters). S20-LV's was 2a6802cb… (32 892 characters), W-L's 79c7b6a1…
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, 32 675 characters. The ascent
+ * plan's was 04e134a8… (32 374 characters), S20-LV's was 2a6802cb… (32 892 characters), W-L's 79c7b6a1…
  * (32 843 characters).
  * Its predecessor was 08ff4979… with Soyuz-2's hot staging
  * and payload sections and F14 (Proton-M's published loads, Proton-M's and
@@ -106,7 +113,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = '04e134a85c03df5d1be949b0ab2624a29aa84f4baf5ec2251179521b4350a7de';
+const PRE_D01_UNSORTED_SHA256 = '007800e2f9e842938c45d4f09239c353109992b6d20c7bc02cabd8a12a322a90';
 
 const sortKeys = (v: unknown): unknown => (Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object'
@@ -144,6 +151,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([32374, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32675, PRE_D01_UNSORTED_SHA256]);
   });
 });

@@ -378,7 +378,7 @@ export const BEYOND_CAPABILITY: Record<string, string> = {};
 // 500 km and the ISS plane at 90 % and to a transfer orbit at 50 %, Starship to a transfer orbit at 90 % and Saturn V to
 // the ISS plane at 90 %.
 fill(BEYOND_CAPABILITY,
-  'the stages under the Fregat are 437-482 m/s short with 7.4 t: the ascent sags and is given up at 87 km at T+984 s with 0.9 km/s left in the Fregat, which cannot fly an ascent',
+  'the stages under the Fregat are 437-482 m/s short with 7.8 t: the Fregat burns dry at T+1460 s with its perigee still at 26-28 km under a 209 km apogee',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
 fill(BEYOND_CAPABILITY,
   'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
@@ -414,7 +414,7 @@ fill(BEYOND_CAPABILITY,
 // `single-shot direct insertion` section below and DIRECT_INSERTION_CEILING in
 // src/physics/mission.ts): a stack with no restart is aimed at the mission's
 // own circular orbit and cuts off ON it, and Soyuz-2.1a with an inert payload
-// reaches 199.5-200.0 x 202.8 km (the next revolution's extremes) with propellant still in the Blok I
+// reaches 198.3-200.0 x 201.9-202.8 km (the next revolution's extremes) with propellant still in the Blok I
 // where it used to burn on to 197 x 695 km and be reported off target.
 //
 // What that does not change is the altitude band the profile closes in, which
@@ -424,8 +424,8 @@ fill(BEYOND_CAPABILITY,
 // the apoapsis instead of the vehicle. The measured grid is in the doc comment
 // on `single-shot direct insertion` below — one table, not three copies of it.
 //
-// The matrix asks for 420-600 km circular orbits, three times past where the
-// profile closes, so both stacks are aimed at the transfer orbit they CAN fly
+// The matrix asks for 420-600 km circular orbits, above where the profile
+// closes (300 km for Soyuz-2.1a, 200 km for Long March 2D), so both stacks are aimed at the transfer orbit they CAN fly
 // accurately, reach 198-200 x 418-606 km with 0.3-2.8 km/s left and end off
 // target. That is what these vehicles do in reality too, which is why the real
 // ones fly a Fregat, a Briz-M or a second-stage vernier phase this model does
@@ -442,7 +442,7 @@ fill(ARCHITECTURE,
   'vostok8k72k/leo/25', 'vostok8k72k/leo/50', 'vostok8k72k/leo/90',
   'vostok8k72k/iss/25', 'vostok8k72k/iss/50', 'vostok8k72k/iss/90');
 fill(ARCHITECTURE,
-  'inserts at 200 x 418-499 km with 0.3-2.8 km/s left in the Blok I: no restart, no kick stage and an inert payload, so nothing can raise the perigee (direct insertion closes at 200 km, not at 420-500 km)',
+  'inserts at 200 x 418-499 km with 0.3-2.8 km/s left in the Blok I: no restart, no kick stage and an inert payload, so nothing can raise the perigee (direct insertion closes up to 300 km, not at 420-500 km)',
   'soyuz21a/leo/25', 'soyuz21a/leo/50', 'soyuz21a/leo/90',
   'soyuz21a/iss/25', 'soyuz21a/iss/50', 'soyuz21a/iss/90');
 fill(ARCHITECTURE,

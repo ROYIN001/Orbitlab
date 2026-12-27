@@ -17,8 +17,9 @@
  *    will not be given.
  * The apoapsis cut-off in `Simulation.checkAscent` still ends a burn that has passed its orbit.
  */
-import { apoapsisOf, planAscent, plannedPitch, speedAhead, type AscentPlan, type PlanSegment, type PlanTarget } from './ascent-plan';
+import { apoapsisOf, LOST, planAscent, plannedPitch, speedAhead, type AscentPlan, type PlanSegment, type PlanTarget } from './ascent-plan';
 import { flightMath as Math } from '../astro/base/flight-math';
+import { density } from './atmosphere';
 import type { GuidanceParams } from '../types';
 import { DEG, MU_EARTH, R_EARTH } from './constants';
 import { Vec3, v3, add, scale, dot, cross, norm, normalize, slerpLimited, turnLimited } from './vec3';
@@ -31,6 +32,14 @@ import { enuFrame, elementsFromState } from './orbital';
  * steeper to do without it.
  */
 const DESIGN_PITCH_MAX = 60;
+
+/**
+ * The pitch limit, deg, of a stage with the share `left` of its engines, whose limit with all of them is `whole`: the pitch at which they lift as
+ * much as all of them do at `whole`, and no more than a designed ascent and PEG may take (`DESIGN_PITCH_MAX`).
+ */
+export function pitchLimitOn(left: number, whole: number): number {
+  return Math.max(whole, Math.min(DESIGN_PITCH_MAX, Math.asin(Math.min(1, Math.sin(whole * DEG) / Math.max(1e-6, left))) / DEG));
+}
 
 export type AscentPhase = 'vertical' | 'kick' | 'gravityTurn' | 'pitchProgram' | 'closedLoop';
 
@@ -137,6 +146,11 @@ export interface GuidanceInputs {
    * turn's pitch floor falls at that share of its rate (docs/PHYSICS.md §5). Absent, none lost: the floor's own rate.
    */
   climbShare?: number;
+  /**
+   * With engines of the active stage lost, the share left of those that should be running: the closed loop may then raise
+   * the pitch limit (`pitchLimitOn`, docs/PHYSICS.md §5.1). Absent, none lost: the vehicle's own limit.
+   */
+  enginesLeft?: number;
   isFirstStage: boolean;
   maxQThrottle?: { qStart: number; throttle: number };
   maxAccel: number;
@@ -226,6 +240,8 @@ export class AscentGuidance {
   private planBefore?: AscentPlan;
   private burn: readonly PlanSegment[] = [];
   private nextPlan = -Infinity;
+  /** the pitch limit in the place of the vehicle's own, once engines lost have made that one too low, ° */
+  private pitchRaised?: number;
   constructor(params: GuidanceParams, azimuthRotating: number, ascentInclination: number, insertionAltitude: number, insertionApoapsis = insertionAltitude,
     suborbital?: SuborbitalAim, plane?: Vec3) {
     this.params = params;
@@ -339,8 +355,26 @@ export class AscentGuidance {
           : { r: rIns, at: () => ({ vz: 0, vh: Math.max(perigee, vh + MIN_SPEED_TO_GO) }) };
         this.burn = inp.burnAhead();
         this.planBefore = this.plan;
-        this.plan = planAscent(inp.t, { r: rm, vz, vh }, this.burn, target, p.pitchMin * DEG, highest * DEG, this.plan,
-          inp.steered && Math.asin(Math.max(-1, Math.min(1, dot(inp.steered, up)))), inp.swingRate);
+        const before = this.plan, nose = inp.steered && Math.asin(Math.max(-1, Math.min(1, dot(inp.steered, up))));
+        const within = (limit: number): AscentPlan =>
+          planAscent(inp.t, { r: rm, vz, vh }, this.burn, target, p.pitchMin * DEG, limit * DEG, before, nose, inp.swingRate);
+        const limit = this.pitchRaised ?? highest;
+        this.plan = within(limit);
+        // Engines lost, and the plan falls back into air too thick for it. The plan knows no air: it counts on a nose held at the
+        // limit there, which the q·α budget would press down. The limit at which the engines left lift as much is then taken, if
+        // a line within it gets there above that air, and kept, so that the nose does not come down again when the stage is dropped.
+        const raised = inp.enginesLeft === undefined ? limit : pitchLimitOn(inp.enginesLeft, highest);
+        if (raised > limit) {
+          const ground = inp.altitude - (inp.height ?? inp.altitude), eastward = norm(inp.v) - norm(inp.vAir);
+          const pressedDown = ({ end }: AscentPlan, most: number): boolean => {
+            const airspeed = Math.max(0, end.lowSpeed - eastward);
+            return alphaBudget(density(end.low - R_EARTH - ground) * airspeed * airspeed / 2) < most * DEG;
+          };
+          if (pressedDown(this.plan, limit)) {
+            const higher = within(raised);
+            if (higher.end.short <= 0 && higher.miss < LOST && !pressedDown(higher, raised)) { this.plan = higher; this.pitchRaised = raised; }
+          }
+        }
         this.nextPlan = inp.t + PLAN_CYCLE_S;
       }
       const plan = this.plan!, fresh = smoothstep((inp.t - plan.t0) / PLAN_CYCLE_S);

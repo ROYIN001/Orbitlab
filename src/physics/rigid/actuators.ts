@@ -130,15 +130,14 @@ export function engineWrench(
 
 /**
  * Convex bounded least squares by accelerated projected gradient descent.
- * Variables are normalized actuator fractions. Column norms set a conservative
+ * Variables are normalized actuator fractions, from -1 to 1. Column norms set a conservative
  * Lipschitz step; projection preserves box limits and circular TVC travel.
  */
 function allocate(
-  columns: readonly (readonly number[])[], target: readonly number[], lo: number,
-  groups: readonly (readonly number[])[] = [],
+  columns: readonly (readonly number[])[], target: readonly number[], groups: readonly (readonly number[])[],
 ): number[] {
   const x = columns.map(() => 0);
-  if (lo < 0 && columns.length > 0) {
+  if (columns.length > 0) {
     // Interior TVC solution: x=Aᵀ(AAᵀ)^-1 b. At most three torque rows,
     // independent of engine count. Discard zero-authority rows, detect other
     // rank loss, and use the bounded solver whenever this point is infeasible.
@@ -161,9 +160,9 @@ function allocate(
     }
     if (fullRank) {
       const candidate = columns.map(column => rows.reduce((sum, row, index) => sum + column[row] * gram[index][rows.length], 0));
-      if (candidate.every(value => Number.isFinite(value) && value >= lo - 1e-12 && value <= 1 + 1e-12)
+      if (candidate.every(value => Number.isFinite(value) && value >= -1 - 1e-12 && value <= 1 + 1e-12)
         && groups.every(group => Math.hypot(...group.map(axis => candidate[axis])) <= 1 + 1e-12)) {
-        return candidate.map(value => clamp(value, lo, 1));
+        return candidate.map(value => clamp(value, -1, 1));
       }
     }
   }
@@ -217,7 +216,7 @@ function allocate(
     // clipping first would incorrectly rotate an asymmetric saturated demand.
     let change = 0;
     for (let axis = 0; axis < n; axis++) {
-      const value = clamp(next[axis], lo, 1);
+      const value = clamp(next[axis], -1, 1);
       next[axis] = value;
       change = Math.max(change, Math.abs(value - x[axis]));
     }
@@ -270,7 +269,7 @@ export function allocateEngineGimbals(
   const floor = Math.max(...raw) * 1e-9;
   const authority = raw.map(value => value > floor ? value : 0);
   const normalizedColumns = columns.map(column => column.map((value, row) => authority[row] > 0 ? value / authority[row] : 0));
-  const fractions = allocate(normalizedColumns, [target.x, target.y, target.z].map((value, row) => authority[row] > 0 ? value / authority[row] : 0), -1, groups);
+  const fractions = allocate(normalizedColumns, [target.x, target.y, target.z].map((value, row) => authority[row] > 0 ? value / authority[row] : 0), groups);
   let axisIndex = 0;
   for (let index = 0; index < commands.length; index++) {
     commands[index].deflections = specs[index].gimbalAxesBody.map(() => fractions[axisIndex++] * specs[index].maxGimbalRad);
@@ -295,6 +294,45 @@ function rcsWrench(specs: readonly RcsThrusterSpec[], duties: readonly number[],
   return wrench;
 }
 
+/**
+ * `allocate`'s descent for the jets: six rows (net force, then moment), duties from 0 to 1, no groups. Its operations in its order, bit
+ * for bit, with the residual and the duties formed in one pass over plain numbers: a coast with a turn to make asks it at every step.
+ */
+function allocateDuties(columns: readonly (readonly number[])[], moment: Vec3): number[] {
+  const n = columns.length, matrix = new Float64Array(6 * n), x = new Float64Array(n), extrapolated = new Float64Array(n);
+  let lipschitz = 0;
+  for (let axis = 0; axis < n; axis++) {
+    const column = columns[axis];
+    let s = 0;
+    for (let row = 0; row < 6; row++) { s += column[row] * column[row]; matrix[6 * axis + row] = column[row]; }
+    lipschitz += s;
+  }
+  if (!(lipschitz > 0)) return Array.from(x);
+  const step = 1 / lipschitz;
+  // the target less what the extrapolated duties give, row by row
+  let r0 = 0, r1 = 0, r2 = 0, r3 = moment.x, r4 = moment.y, r5 = moment.z;
+  let acceleration = 1;
+  for (let iteration = 0; iteration < 256; iteration++) {
+    const nextAcceleration = (1 + Math.sqrt(1 + 4 * acceleration * acceleration)) / 2;
+    const momentum = (acceleration - 1) / nextAcceleration;
+    let change = 0, s0 = 0, s1 = 0, s2 = 0, s3 = moment.x, s4 = moment.y, s5 = moment.z;
+    for (let axis = 0; axis < n; axis++) {
+      const o = 6 * axis, m0 = matrix[o], m1 = matrix[o + 1], m2 = matrix[o + 2], m3 = matrix[o + 3], m4 = matrix[o + 4], m5 = matrix[o + 5];
+      const free = extrapolated[axis] + step * (m0 * r0 + m1 * r1 + m2 * r2 + m3 * r3 + m4 * r4 + m5 * r5);
+      // `clamp` to 0 and 1, and the largest move, a NaN kept as Math.max keeps it
+      const value = free > 0 ? free < 1 ? free : 1 : free <= 0 ? 0 : free, moved = value - x[axis], move = moved < 0 ? -moved : moved;
+      if (move > change || move !== move) change = move;
+      const e = value + momentum * moved;
+      extrapolated[axis] = e; x[axis] = value;
+      s0 -= m0 * e; s1 -= m1 * e; s2 -= m2 * e; s3 -= m3 * e; s4 -= m4 * e; s5 -= m5 * e;
+    }
+    if (change < 1e-11) break;
+    r0 = s0; r1 = s1; r2 = s2; r3 = s3; r4 = s4; r5 = s5;
+    acceleration = nextAcceleration;
+  }
+  return Array.from(x);
+}
+
 /** Allocate physical positive-thrust jets to torque and zero requested net force. */
 export function allocateRcs(
   specs: readonly RcsThrusterSpec[], desiredMomentBody: Vec3, cgBody: Vec3, characteristicLength = 1,
@@ -306,7 +344,7 @@ export function allocateRcs(
     return [wrench.forceBody.x, wrench.forceBody.y, wrench.forceBody.z, m.x, m.y, m.z];
   });
   const target = scale(desiredMomentBody, 1 / characteristicLength);
-  const duties = allocate(columns, [0, 0, 0, target.x, target.y, target.z], 0);
+  const duties = allocateDuties(columns, target);
   const wrench = rcsWrench(specs, duties, cgBody);
   const residualMomentBody = sub(desiredMomentBody, wrench.momentBody);
   return {

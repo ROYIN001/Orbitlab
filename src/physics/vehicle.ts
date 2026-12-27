@@ -631,13 +631,25 @@ export class VehicleModel {
    * held back beside its strap-ons goes to once they are off: they are missing from the whole climb, not from the moment.
    */
   climbShare(thrust: number, p: number): number | undefined {
+    const lost = this.enginesLost();
+    if (!lost) return undefined;
+    const weight = this.totalMass() * G0;
+    return Math.max(0, thrust - weight) / Math.max(1, thrust + lost.failed * engineThrustAt(this.active!.spec.engine, p, 1) - weight);
+  }
+
+  /** With engines of the active stage failed, the share left of those that should be running; undefined while none has. */
+  enginesLeft(): number | undefined {
+    const lost = this.enginesLost();
+    return lost && Math.max(0, 1 - lost.failed / lost.due);
+  }
+
+  /** The active stage's engines that failed, and those that should be running, the ones shut down as planned taken off; undefined while none failed. */
+  private enginesLost(): { failed: number; due: number } | undefined {
     const st = this.active;
     if (!st) return undefined;
     const n = st.spec.engine.count, planned = (st.spec.engineEvents ?? []).slice(0, st.engineEventsDone ?? 0).reduce((sum, e) => sum + (e.shutdown?.length ?? 0), 0);
     const failed = n * (1 - st.engineFraction) - planned;
-    if (failed < 0.5) return undefined;
-    const weight = this.totalMass() * G0;
-    return Math.max(0, thrust - weight) / Math.max(1, thrust + failed * engineThrustAt(st.spec.engine, p, 1) - weight);
+    return failed < 0.5 ? undefined : { failed, due: n - planned };
   }
 
   /**
@@ -848,6 +860,15 @@ export class VehicleModel {
       }
     }
     return next;
+  }
+
+  /** Whether an engine burns at `t`, past its start-up: the thrust the stack is trimmed with. There is none between two stages. */
+  inThrust(t: number): boolean {
+    const st = this.active, hot = this.hotStage();
+    const up = (e: EngineSpec, since: number) => t - since >= engineStartupS(e);
+    return (!!st && st.ignited && !st.cutoff && !st.burnedOut && up(st.spec.engine, st.startTime))
+      || (!!st && st.boosters.some((b) => b.attached && b.ignited && !b.burnedOut && up(b.spec.engine, b.startTime)))
+      || (!!hot && hot.ignited && !hot.cutoff && !hot.burnedOut && up(hot.spec.engine, hot.startTime));
   }
 
   /** The stage's core was shut down (or ran dry) and is still tailing off at `t`. */

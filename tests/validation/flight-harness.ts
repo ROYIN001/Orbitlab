@@ -16,6 +16,7 @@ import { designable } from '../../src/config/designed-ascent';
 import { orbitById } from '../../src/data/orbits';
 import { vehicleById } from '../../src/data/vehicles';
 import { defaultDynamics } from '../../src/physics/rigid/config';
+import type { GuidanceInputs } from '../../src/physics/guidance';
 import type { MissionConfig, OrbitSpec, RecoveryPlan } from '../../src/types';
 import type { SimEvent, TelemetrySample } from '../../src/physics/sim/types';
 
@@ -30,6 +31,8 @@ export interface SimMission {
   recoveryPlan?: RecoveryPlan;
   /** A date in a launch window: only the orbit's plane depends on it. */
   launchTime: Date;
+  /** the most of its full thrust the first stage was flown at, [s after liftoff, share], straight between the points, where a source gives it for the flight's year */
+  firstStageThrust?: readonly (readonly [number, number])[];
 }
 
 export type ModelKind = 'pointMass' | 'sixDof';
@@ -69,6 +72,23 @@ export function missionConfig(m: SimMission, model: ModelKind, designed = false)
 export const missionDesignable = (m: SimMission): boolean =>
   designable({ vehicleId: m.vehicleId, satelliteId: m.satelliteId, orbit: { ...orbitById(m.orbitId), ...m.orbit }, guidanceOverrides: {} } as Parameters<typeof designable>[0]);
 
+/** The share a schedule gives at `t`: straight between its points, level before the first and after the last. */
+export function shareAt(points: readonly (readonly [number, number])[], t: number): number {
+  const next = points.findIndex(([at]) => at > t);
+  if (next <= 0) return points[next < 0 ? points.length - 1 : 0][1];
+  const [t0, a] = points[next - 1], [t1, b] = points[next];
+  return a + (b - a) * (t - t0) / (t1 - t0);
+}
+
+/** Holds the first stage of a flight to the thrust its mission was flown at (`firstStageThrust`): the guidance's own throttle where that is lower. The vehicle keeps its data. */
+function holdFirstStage(sim: Simulation, points: readonly (readonly [number, number])[]): void {
+  const own = sim.guidance.update.bind(sim.guidance);
+  sim.guidance.update = (inp: GuidanceInputs) => {
+    const cmd = own(inp);
+    return inp.isFirstStage ? { ...cmd, throttle: Math.min(cmd.throttle, shareAt(points, inp.t)) } : cmd;
+  };
+}
+
 /**
  * Flies `m` until the first upper-stage cut-off (the end of the powered ascent
  * a webcast shows) plus `after` seconds, or until `until` seconds of flight.
@@ -77,6 +97,7 @@ export function flyMission(m: SimMission, model: ModelKind, opts: { until?: numb
   const until = opts.until ?? 1200;
   const after = opts.after ?? 2;
   const sim = new Simulation(missionConfig(m, model, opts.designed), { headless: true });
+  if (m.firstStageThrust) holdFirstStage(sim, m.firstStageThrust);
   let secoAt: number | undefined;
   let guard = 0;
   while (!sim.done && !sim.isFailed() && sim.state.t < until && guard++ < 1_000_000) {

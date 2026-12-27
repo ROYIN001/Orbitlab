@@ -185,8 +185,9 @@ self-study lessons and the placement test are.
   engines and stage loads; the strap-ons' step to 81 % and their commanded cut-off, the core's
   commanded cut-off, a pad start; a crewed flight's escape tower carried to T+113.5 s and Blok I's
   aft skirt; the R-7's stored pitch programme in both flight models to the core's separation, then
-  the closed loop. The crewed fairing goes at 79.0 km (flown 79) and the core at 157.0 km (157);
-  the insertion is 199.9 × 239.8 km (200 × 242). The method, for the other vehicles, is
+  the closed loop. Since 2026-12-25 the core flies Starsem's own pitch: the crewed fairing goes at 75.6 km (flown 79) and the
+  core at 157.0 km (157), the insertion is 200 km above the surface as flown, and Blok I lifts the nose by 3.4° where it was
+  23.9°. The method, for the other vehicles, is
   [FLIGHT-PROFILE-METHOD.md](FLIGHT-PROFILE-METHOD.md).
 - **Launch escape** ([PHYSICS.md §8.3](PHYSICS.md)): a crewed Soyuz's escape tower, fairing
   motors and spacecraft separation, flown as rigid bodies to the descent module on its
@@ -200,7 +201,7 @@ self-study lessons and the placement test are.
   payload section (11S517A2, 3.0 × 10.4 m, fairing at T+183.2 s, the Progress MS cyclogram) for
   every payload but a crew, and a crewed launch the crewed one (11S517A3, 3.0 × 9.5 m under the
   tower, fairing at T+153.3 s, its own cyclogram; `VehicleSpec.crewedProfile`). A Progress MS
-  payload flies its own programme (`cargoShipProfile`) into 193 × 240 km. The crewed stack
+  payload flies its own programme (`cargoShipProfile`) into 193 × 240 km above the surface. The crewed stack
   stands 50.9 m with its tower, its head 15.5 m. The fairing motors are KTRV's; MS-10's core
   loses its thrust at the strike.
 - **Baikonur's pads** (roadmap V05, `src/render/pads.ts`): an R-7 from Baikonur is drawn on
@@ -240,11 +241,11 @@ self-study lessons and the placement test are.
 - **A flight to the station** (roadmap G07, [PHYSICS.md §9.2](PHYSICS.md)): a Soyuz MS (the
   crewed spacecraft on a Soyuz-2.1a) launched to the ISS orbit can fly on to the station and dock — the two-orbit
   (about 3 h, as Soyuz MS-28), four-orbit (about 6 h, as TMA-19M) or two-day (as MS-01)
-  profile, to Rassvet, Poisk, Prichal or Zvezda's aft port. The ascent inserts at 200 × 242 km;
+  profile, to Rassvet, Poisk, Prichal or Zvezda's aft port. The ascent inserts at 200 × 242 km above the surface;
   the station is phased to the plan as flight control phases it; the phasing burns are the
   flights' own, the transfer and the braking are solved on the J2 coast, and Kurs flies the
   approach, flyaround, stationkeeping and final approach in six degrees of freedom to a contact
-  judged against the docking system's limits. Docking comes at 3:13 (MS-28: 3:10), 6:22
+  judged against the docking system's limits. Docking comes at 3:12 (MS-28: 3:10), 6:22
   (TMA-19M: 6:21) and 2 d 02:37 (MS-01: 2 d 02:35). The ISS is drawn with its ports and their
   docking targets; the exterior camera keeps the station in the picture near it, the onboard
   view becomes the Soyuz's docking TV camera, and the telemetry panel plots the motion in the
@@ -514,7 +515,7 @@ Phase 3, the rocket builder (the Build section), on the same branch. No built-in
 |---|---|
 | D01 parts catalogue | done: `src/data/parts.ts`, 55 engines, 49 stage bodies, 14 strap-on bodies and 18 fairings, from which the 21 vehicles are assembled, with interstages derived for the drawing and, for the builder, each engine's mass with its sources (none for the four whose mass is unpublished). The fleet it emits equals the literal one value for value and key for key (main's F11 included), and 27 point-mass and 21 six-DOF flights hash as they did before it ([VALIDATION.md](VALIDATION.md) §8) |
 | D02 remix a real rocket | done, at Explore: stretch or shrink a stage's propellant (50–200 %), swap or re-count its engines for engines of the same propellant, add or take off strap-on groups, fit another fairing. Unchanged, a remix is the real rocket and flies as it does; a swap moves the dry mass by the engines' published masses exactly; a stretch moves the Δv as the rocket equation does; 630 random lists of edits give a valid vehicle or a refusal with its reason ([VALIDATION.md](VALIDATION.md) §8) |
-| D03 parts builder | done, at Explore: up to six stages from catalogue bodies or bodies of one's own, engines, strap-ons, a fairing; the design's warnings in plain words; payload ratings computed by flying it; save, export, import; **Fly it**, point-mass by default, six-DOF experimental. Every catalogue vehicle rebuilds from its own parts exactly; each warning is shown on constructed cases, "will not lift off" agrees with the flight in 85 flights, and no catalogue vehicle fails; computed ratings fall within 25 % of seven of eight published ones, Vega-C's LEO 31 % high ([VALIDATION.md](VALIDATION.md) §8). The Engineer level still lists designing from parts there as to come, with a link to Explore |
+| D03 parts builder | done, at Explore: up to six stages from catalogue bodies or bodies of one's own, engines, strap-ons, a fairing; the design's warnings in plain words; payload ratings computed by flying it; save, export, import; **Fly it**, point-mass by default, six-DOF experimental. Every catalogue vehicle rebuilds from its own parts exactly; each warning is shown on constructed cases, "will not lift off" agrees with the flight in 85 flights, and no catalogue vehicle fails; computed ratings fell within 25 % of seven of eight published ones, Vega-C's LEO 31 % high (24 % since it carries the masses of its manual) ([VALIDATION.md](VALIDATION.md) §8). The Engineer level still lists designing from parts there as to come, with a link to Explore |
 | D04 test facilities | done, at Engineer: a test stand that fires any engine with the flights' own engine model, in a vacuum, at sea level or at a site's height; a wind tunnel of the six-DOF flight's aerodynamic tables over Mach and angle of attack; a flight readiness review. Thrust, Isp, impulse and the transients are held to the data and to closed forms, 20 published burn times fall within 10 %, the tunnel's zero-angle drag is the point-mass flight's, and the review gives the Launch panel's own verdict on 36 catalogue rows ([VALIDATION.md](VALIDATION.md) §8) |
 | D05 optimal staging and sizing | done, at Engineer: the loss-free best split of a Δv among stages, by Lagrange multipliers, beside a real rocket's own split; a launcher sized from a payload, an orbit and a site. Staging is held to closed forms, brute-force grids and NPTEL Lecture 20's worked examples; sizing's Δv is the planner's own, but no sized launcher tried reaches orbit at it (a finding, below) ([VALIDATION.md](VALIDATION.md) §8) |
 | Build at Watch: real rockets taken apart | done: any of the 21 drawn to scale, taken apart or assembled; a card for each part with its figures and sources; each stage's ideal Δv, burn time, T/W and mass fractions; a five-step tour on Saturn V, Falcon 9, Soyuz-2.1a, Atlas V 551 and Ariane 64. The geometry is the flight's own stack layout, the figures the budget core's ([VALIDATION.md](VALIDATION.md) §8) |
@@ -652,8 +653,8 @@ end at a gate; PROGRESS's register holds each package's state.
   number once shown passes only "with help". The case lessons' Russian and Thai texts have not yet
   been read by a native speaker.
 - Build's computed payload ratings (D03, D04) are the model's estimates, flown point-mass in calm
-  air on the guidance programme the design carries. Seven of eight published ratings come out
-  within 25 %; Vega-C's LEO rating is 57 % high (5 188 against 3 300 kg), which is not explained. GTO ratings count the burns after the insertion
+  air on the guidance programme the design carries. The eight published ratings come out
+  within 25 %, Vega-C's LEO only just: 24 % high (4 095 against 3 300 kg), and a few kilograms over the bound in a finer search (55 % high before it carried the masses of its manual, VALIDATION §10). GTO ratings count the burns after the insertion
   as instantaneous, so a low-thrust kick stage is rated generously. The rating method was changed
   after its first GTO results, which were about twice the published ones; the bound was not. A
   remix flies its origin's guidance programme with a smaller kick, slower: Falcon 9 with its second stage stretched to 130 %

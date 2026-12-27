@@ -116,9 +116,9 @@ describe('D02 remix: the mass rules', () => {
     const p = remix(vehicleById('protonm'), [{ op: 'stretch', target: { stage: 0 }, factor: 1.1 }], 'p-long', 'P');
     expect(p.spec.stages[0].length).toBe(21.2 * 1.1);
     expect(p.estimates).toContainEqual({ code: 'lengthProportional', stage: 0 });
-    // Zefiro 9: the inert mass is the motor's case, all of it scaled with the grain
+    // Zefiro 9: the inert mass is taken as the motor's case, all of it scaled with the grain, its interstages and electronics too
     const z = remix(vehicleById('vegac'), [{ op: 'stretch', target: { stage: 2 }, factor: 1.2 }], 'v-long', 'V');
-    expect(z.spec.stages[2].dryMass).toBe(929 * 1.2);
+    expect(z.spec.stages[2].dryMass).toBe(1433 * 1.2);
     expect(z.spec.stages[2].length).toBe(4.12 * 1.2);
     expect(z.estimates.slice(0, 2)).toEqual([{ code: 'solidCaseScaled', stage: 2 }, { code: 'lengthProportional', stage: 2 }]);
     // the family ratios are the medians of the six-DOF table's own entries

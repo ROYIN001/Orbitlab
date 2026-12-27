@@ -135,7 +135,7 @@ export function buildScientificReport(input: {
         'Catalogue reference values are reused from this source snapshot, not independently reacquired or reviewed.',
       ],
       sources: ['tests/design-ratings.test.ts', 'src/design/ratings.ts', 'src/data/vehicles.ts', ...(measurement?.catalogueSources ?? [])],
-      knownDiscrepancy: vehicle === 'vegac' ? 'SCI-03: the previously observed Vega-C LEO overestimate remains a reference miss when outside the unchanged criterion. The regression test explicitly expects the known miss.' : null,
+      knownDiscrepancy: vehicle === 'vegac' ? 'SCI-03: the previously observed Vega-C LEO overestimate now lies on the edge of the unchanged criterion: met at the default search resolution, a few kilograms over it at a fine one. The regression test records both.' : null,
       reason: !input.provenance.sourceStable ? 'Source changed during collection.'
         : input.collection.status !== 'passed' ? 'Evidence collection did not complete successfully.'
           : !measurement ? 'No measurement was produced for this reference.'

@@ -68,14 +68,14 @@ describe('D02/D03 engine masses: what a figure means', () => {
       expect([p.id, p.mass.what.startsWith('INERT'), p.mass.what.includes('belongs to the motor’s own body')]).toEqual([p.id, true, true]);
     }
     // Recorded, not tuned: each solid body's dry mass beside its motor's
-    // published inert mass. Seven agree exactly; the rest are where the sources
+    // published inert mass. Four agree exactly; the rest are where the sources
     // and the flown data draw the line differently (the notes say which), and
     // the flown data are not changed by this data.
     const row = (kind: string) => (b: (typeof BODIES)[number]) => [`${kind} ${b.id} (${b.engine.part})`, [b.dryMass, enginePart(b.engine.part).mass.kg]];
     const solid = (b: (typeof BODIES)[number]) => enginePart(b.engine.part).solid === true;
     const table = Object.fromEntries([...STAGE_BODIES.filter(solid).map(row('stage')), ...BOOSTER_BODIES.filter(solid).map(row('strap-on'))]);
     expect(table).toEqual({
-      'stage p120c (p120c)': [11200, 11200], 'stage z40 (zefiro40)': [3230, 3230], 'stage z9 (zefiro9)': [929, 929],
+      'stage p120c (p120c)': [13393, 11200], 'stage z40 (zefiro40)': [4238, 3230], 'stage z9 (zefiro9)': [1433, 929],
       'stage ps1 (s139)': [30200, 30200], 'stage ps3 (hps3)': [1100, 1100],
       'strap-on gem63 (gem63)': [5100, 5035], 'strap-on gem63xl (gem63xl)': [5177, 5352], 'strap-on p120c (p120c)': [13000, 11200],
       'strap-on srba (srba3)': [10600, 10600], 'strap-on srb3 (srb3)': [9000, 9000],

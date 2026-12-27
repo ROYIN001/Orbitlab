@@ -155,8 +155,8 @@ type ShipSatellite = Pick<SatelliteSpec, 'kind' | 'propulsion' | 'crewed'>;
 
 /**
  * A Soyuz MS or Progress MS (a crew-kind spacecraft with its own engine) on
- * Soyuz-2.1a, to orbit: inserted at 200 × 242 km (`RENDEZVOUS_INSERTION`), or
- * 193 × 240 km without a crew (`CARGO_INSERTION`).
+ * Soyuz-2.1a, to orbit: inserted at 200 × 242 km above the surface
+ * (`RENDEZVOUS_INSERTION`), or 193 × 240 km without a crew (`CARGO_INSERTION`).
  */
 export function soyuzShipInsertion(vehicleId: string, satellite: ShipSatellite | undefined, orbit: Pick<OrbitSpec, 'suborbital'>): boolean {
   return vehicleId === 'soyuz21a' && satellite?.kind === 'crew' && !!satellite.propulsion && !orbit.suborbital;
