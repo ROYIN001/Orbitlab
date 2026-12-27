@@ -227,7 +227,7 @@ Asked which form to use after the first, the owner answered "ทำให้ไ�
 - **The search** chooses the same pitch-over in 64 of the 65 missions; Electron `leo/50` gets 30° for 33°. 53 of the 65 flights and 59 of the 102 are the same to the last figure.
 - **Δv left.** Of the 65 the worst is −0.1 m/s, of the 102 −0.2 m/s, of the 217 −3.8 m/s.
 - **Inclination.** Further from the target by more than 0.002°: Electron `leo/50` as designed (0.023° for 0.008°, with its new pitch-over), the same flight with an engine out (0.038° for 0.019°), and Atlas V `leo/50` on PEG by hand (0.007° for 0.002°). The review's flights have three more, the largest Electron `leo/50` at 1.1 times its payload (0.039° for 0.014°).
-- **Six-DOF.** Twelve designed ascents in the crosswind: ten on target on both codes. Falcon 9 and Electron to `leo` go from 0.42 to 0.67 °/s down to 0.15 to 0.27. H3 `sso/50` and `sso/90` miss on both, by up to 16 km of a 600 km orbit: a finding about main, not about the plane.
+- **Six-DOF.** Twelve designed ascents in the crosswind: ten on target on both codes. Falcon 9 and Electron to `leo` go from 0.42 to 0.67 °/s down to 0.15 to 0.27. H3 `sso/50` and `sso/90` miss on both. That was put down to main here, and wrongly: these flights took an ascent designed in the point mass (§13).
 
 **The cases** (`tests/explicit-plane.test.ts`, 37). T1 and L1 to L6 are the turning, the readout, the copies, a law that fails and comes back, and the directions recorded on `f72179e`. L1 updates at uneven steps, because the review showed that a turn which ignored the time elapsed passed the even ones. F6 is Ariane 64 to a set node on two pitch-overs and Angara-A5 on three, each on target and under 1 °/s. F7 is the H3 flight above. The cases of the held plane went with the rule they described. Two bounds of the flights F2 and F3 are wider than §7's, because the rule is another one: 0.5 °/s for 0.2, and 3° for 1.5°. The second was set after seeing the first run and is a sanity check, no evidence for the rule: three of its four flights pass without it. F5's flight was recorded again on main, before the change, because #356 moved Falcon 9's vehicle data.
 
@@ -261,10 +261,37 @@ The rows are in `tests/fixtures/astro/evidence/explicit-plane/`.
 - **Lost:** Soyuz-2.1b from Plesetsk again, on a law chosen by hand, at 65° (three flights) and 67.1° (one): the node ends 1.5° to 2.1° from the one set. The seven gained are the same vehicle, at 63.5° and 64°, and from Vostochny at 45° and 52°.
 - **The swings left** are Soyuz-2.1b, Proton-M, Vostok, Atlas V and Long March 5 on a law chosen by hand. In a few the rule makes the command's swing worse: Soyuz-2.1b `gto/90` on PEG to a set node, 12.8 °/s for 6.3, and four of the review's, the largest from Vostochny at 55°, 4.9 for 1.1. PEG hunts there on both codes: with the first flight's payload, node or cycle changed, the rule's swing is the smaller in all five flights the look at this merge made. Proton-M is left with less Δv on PEG: 33.5 m/s at `gto/50` and 27.7 at `gto/25` with 2.4 times the payload.
 - **The search** chooses the same pitch-over in 70 of the 71 missions. Electron `iss/90` gets 16.2° for 33°, is on target, and has 967 m/s left for 1,112. On either pitch-over the two codes agree in point mass. One trial of the search, at 24°, does not settle on either code and ends at another reserve on each, which sends the search to the other side; with the node set to 60° it is main that picks 16.2° and the rule 33°. In six-DOF the law's command swings on the 16.2° ascent by 6.0 °/s on main and 4.6 with the rule, and on the 33° one by 0.03 on both. It is the search that is fragile there, and that is left for later work.
-- **H3 to `sso`** in six-DOF still ends off target on both codes, all three payloads, now within 7 km of the height.
+- **H3 to `sso`** in six-DOF ends off target here on both codes, at all three payloads, by its node. The app does not fly these: §13.
 - **Pins.** PEG's directions in L5 and L6 and both states of F5 are recorded again on `84db95c0` without the rule. With it they are the same to the last bit.
 
 The rows are in `tests/fixtures/astro/evidence/explicit-plane/after-367/`.
+
+## 13. H3 to `sso` in six-DOF: the check was wrong, not the app
+
+§11 and §12 say that H3's designed ascents to `sso` miss in six-DOF. The height and the inclination were right and the node was 2.1° to 2.8° off, where 1.5° is on target. H3 leaves on 90.8° and turns into its plane late, and later in six-DOF than in the point mass. The flights of those sections took the ascent that the search finds for a **point-mass** mission and flew it in six-DOF.
+
+The app never does that. The search is given the mission's own model and sets the pitch-over for it (`asRigid`, `src/physics/ascent-design.ts`), and a change of the model clears a design that is there (`SetupPanel.changed`). Searched for a six-DOF mission and flown as one, on main `8a544110`, all fourteen flights are on target:
+
+| Mission | Payload | Wind | Orbit, km | Node | Δv left, m/s |
+|---|---|---|---|---|---|
+| H-IIA `sso/25` | 1 | crosswind | 600 × 608.6 | 0.21° | 3208 |
+| H-IIA `sso/50` | 1 | crosswind | 600 × 608.9 | 0.21° | 2398 |
+| H-IIA `sso/90` | 1 | crosswind | 600 × 609 | 0.18° | 1386 |
+| H3 `sso/25` | 0.5 | crosswind | 600 × 609.3 | 1.23° | 3647 |
+| H3 `sso/25` | 1 | calm | 600 × 609.4 | 1.09° | 3196 |
+| H3 `sso/25` | 1 | crosswind | 600 × 609.2 | 1.12° | 3179 |
+| H3 `sso/50` | 0.8 | crosswind | 600 × 609.3 | 1.15° | 2697 |
+| H3 `sso/50` | 1 | calm | 600 × 609.5 | 1.13° | 2402 |
+| H3 `sso/50` | 1 | crosswind | 600 × 609.4 | 1.14° | 2398 |
+| H3 `sso/50` | 1.3 | crosswind | 600 × 609.1 | 1.06° | 1976 |
+| H3 `sso/90` | 0.9 | crosswind | 600 × 609.6 | 1.11° | 1557 |
+| H3 `sso/90` | 1 | calm | 600 × 609.3 | 1.11° | 1338 |
+| H3 `sso/90` | 1 | crosswind | 600 × 609.5 | 1.10° | 1349 |
+| H3 `sso/90` | 1.03 | crosswind | 600 × 609.3 | 1.02° | 1297 |
+
+The number after `sso` is the fleet's payload case, in per cent, and the payload column multiplies it. What is left is margin: H3's node is 1.0° to 1.2° off in every one, and H-IIA's 0.2°, because the angle the launch time allows for (`nodeShiftDeg`) is measured in the point mass and kept for the six-DOF flight. Measured on the six-DOF ascent it would be near none. That is not done: no mission flown needs it.
+
+The other rows of "designed ascents in six-DOF" in §11 and §12 were made the same way. They compare two codes on one ascent, which they still do; they do not say what the app reaches.
 
 ## Appendix: the scratch switches the forms were flown with
 
