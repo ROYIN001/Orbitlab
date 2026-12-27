@@ -144,27 +144,29 @@ const PLAN_STEP = 6, PLAN_STEPS = 48;
 
 /** Fly the pitch line from `from` until the horizontal speed is what `speed` asks for at the radius, or the burn ahead is over. */
 export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: PitchLine, speed: (r: number) => number): PlanEnd {
-  // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way.
+  // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way. What it takes from other modules is read once: where
+  // they aren't bundled, as in the tests, each use of an import is looked up anew, and that was a third of a flight's time.
+  const { sin, cos } = Math, most = Math.max, least = Math.min, mu = MU_EARTH;
   const { p0, span, min, max } = line, dp = line.p1 - p0, swing = line.rate ?? Infinity, held = line.nose !== undefined;
   let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0, low = Infinity, lowSpeed = 0;
   /** The line's pitch above the horizon of now, `at` s on, that horizon turned by `turn` rad. */
-  const wanted = (at: number, turn: number): number => Math.max(min, Math.min(max, p0 + dp * Math.max(0, Math.min(1, at / span)) + turn)) - turn;
+  const wanted = (at: number, turn: number): number => most(min, least(max, p0 + dp * most(0, least(1, at / span)) + turn)) - turn;
   for (const g of burn) {
-    const n = Math.max(1, Math.min(PLAN_STEPS, Math.ceil(g.tb / PLAN_STEP))), h = g.tb / n, half = h / 2, reach = swing * half, reaches = swing * h;
-    const accel = (tau: number): number => g.a0 === 0 ? 0 : g.held ? g.a0 : g.a0 / (1 - Math.min(0.999, tau * g.a0 / g.ve));
+    const n = most(1, least(PLAN_STEPS, Math.ceil(g.tb / PLAN_STEP))), h = g.tb / n, half = h / 2, reach = swing * half, reaches = swing * h;
+    const accel = (tau: number): number => g.a0 === 0 ? 0 : g.held ? g.a0 : g.a0 / (1 - least(0.999, tau * g.a0 / g.ve));
     for (let i = 0; i < n; i++) {
       // the state's rates at the step's start, then those at its middle, which the step is flown on
       const a0 = accel(i * h), pitch0 = (held ? nose : wanted(t, turned)) + turned;
-      const vz0 = a0 * Math.sin(pitch0) - MU_EARTH / (r * r) + v * v / r, vh0 = a0 * Math.cos(pitch0) - vz * v / r;
+      const vz0 = a0 * sin(pitch0) - mu / (r * r) + v * v / r, vh0 = a0 * cos(pitch0) - vz * v / r;
       const rm = r + vz * half, zm = vz + vz0 * half, hm = v + vh0 * half, tm = turned + v / r * half;
-      const am = accel((i + 0.5) * h), want = wanted(t + half, tm), pitch = (held ? Math.max(nose - reach, Math.min(nose + reach, want)) : want) + tm;
-      const vzm = am * Math.sin(pitch) - MU_EARTH / (rm * rm) + hm * hm / rm, vhm = am * Math.cos(pitch) - zm * hm / rm, turn = hm / rm;
+      const am = accel((i + 0.5) * h), want = wanted(t + half, tm), pitch = (held ? most(nose - reach, least(nose + reach, want)) : want) + tm;
+      const vzm = am * sin(pitch) - mu / (rm * rm) + hm * hm / rm, vhm = am * cos(pitch) - zm * hm / rm, turn = hm / rm;
       const next = v + vhm * h, after = g.a0 > 0 ? speed(r + zm * h) - next : 1;
       if (after <= 0) {
         const before = speed(r) - v, f = before > 0 ? before / (before - after) : 0;
         return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f, low, lowSpeed };
       }
-      if (held) nose = Math.max(nose - reaches, Math.min(nose + reaches, wanted(t + h, turned + turn * h)));
+      if (held) nose = most(nose - reaches, least(nose + reaches, wanted(t + h, turned + turn * h)));
       r += zm * h; vz += vzm * h; v = next; t += h; turned += turn * h;
       if (vz < 0 && r < low) { low = r; lowSpeed = v; }
     }
