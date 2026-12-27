@@ -1,0 +1,8 @@
+[
+{"rate": 0.1, "on": 186, "lost": [], "swing above 1": 12, "swing above 0.3": 104, "largest": 5.104, "worst dv": -7.6},
+{"rate": 0.05, "on": 186, "lost": [], "swing above 1": 6, "swing above 0.3": 77, "largest": 4.405, "worst dv": -7.5},
+{"rate": 0.03, "on": 186, "lost": [], "swing above 1": 5, "swing above 0.3": 41, "largest": 4.226, "worst dv": -71.7},
+{"rate": 0.025, "on": 186, "lost": [], "swing above 1": 5, "swing above 0.3": 27, "largest": 4.226, "worst dv": -3.8},
+{"rate": 0.02, "on": 186, "lost": [], "swing above 1": 4, "swing above 0.3": 19, "largest": 4.226, "worst dv": -4.7},
+{"rate": 0.01, "on": 186, "lost": [], "swing above 1": 2, "swing above 0.3": 6, "largest": 2.753, "worst dv": -7.0}
+]

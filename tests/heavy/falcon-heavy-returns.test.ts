@@ -1,7 +1,7 @@
 /**
  * Falcon Heavy's three cores flown home as rigid bodies — Arabsat-6A's
  * profile: the side boosters back to Landing Zones 1 and 2, the centre core to
- * a drone ship some 900 km downrange. About two and a half minutes.
+ * a drone ship some 1,200 km downrange. About two and a half minutes.
  */
 import { describe, expect, it } from 'vitest';
 import { flyWithReturns } from '../return-harness';

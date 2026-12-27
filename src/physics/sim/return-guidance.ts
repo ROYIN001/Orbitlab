@@ -6,8 +6,8 @@
  * here and act on the answers with their own actuators.
  *
  * - `predictDescent`: where the stage comes down if nothing but its own entry
- *   burn acts on it from now on — a point-mass integration of gravity, drag in
- *   the rotating atmosphere and the entry burn the stage is going to fly.
+ *   and landing burns act on it from now on — a point-mass integration of
+ *   gravity, drag in the rotating atmosphere and the two burns.
  * - `boostbackCommand`: which horizontal direction moves that point onto the
  *   target, and how much velocity it still takes. The miss is linear enough in
  *   the horizontal velocity to be solved with a two-by-two finite-difference
@@ -17,11 +17,11 @@
  *   / zero-effort-velocity law of Ebrahimi, Bahrami and Roshanian, 2008, with
  *   no gravity in the horizontal plane).
  *
- * The prediction stops at the landing surface and does not fly the landing
- * burn: the burn is short, starts a few kilometres up nearly straight down,
- * and its divert takes out what the ballistic point and the burn disagree on.
+ * The prediction flies the landing burn too, straight back along the path, and
+ * ends where it has stopped the stage; the burn's divert takes out what the
+ * prediction and the flight disagree on.
  */
-import { MU_EARTH, OMEGA_EARTH } from '../constants';
+import { DEG, MU_EARTH, OMEGA_EARTH } from '../constants';
 import type { EngineSpec } from '../../types';
 import { engineThrustAt, engineThrustSL } from '../vehicle';
 import { engineLevelFor } from '../nozzle';
@@ -157,6 +157,26 @@ export function entryStep(state: EntryState, falling: boolean, alt: number, spee
   return { state: state === 'burning' ? 'done' : 'armed', burn: false };
 }
 
+/**
+ * How long a stage at `alt` falling at `vDown` takes to the entry burn's floor, s: the longest step a lit burn may take,
+ * so that it ends there and not up to a step past it. A stage with more propellant above its landing reserve than the burn
+ * can use between 70 and 25 km burns down to the floor. Ended up to 1 s late in the prediction and 0.5 s in the flight, the
+ * burn moved the predicted landing point by 530 m from one moment to the next (Falcon Heavy's core with 15 % kept).
+ */
+export const secondsToFloor = (alt: number, vDown: number): number => Math.max(0.01, (alt - ENTRY_BURN_FLOOR) / Math.max(1, vDown) + 1e-3);
+
+/** The least time an entry burn's correction is spread over, s: shorter, and it chases the noise of the prediction. */
+const ENTRY_STEER_MIN_S = 3;
+
+/**
+ * Over how long a lit entry burn spreads the horizontal velocity its landing point still needs, s: the time to its target
+ * speed (`toTarget`), or to its floor where that comes first. It aims to be done `ENTRY_STEER_MIN_S` before the floor,
+ * because what is left when the burn ends is a miss for the landing burn: spread over the time to the target speed alone, Falcon Heavy's core
+ * with 17 % kept took 161 m of miss down to 69 m only.
+ */
+export const entrySteerTime = (toTarget: number, alt: number, vDown: number): number =>
+  Math.max(ENTRY_STEER_MIN_S, Math.min(toTarget, secondsToFloor(alt, vDown) - ENTRY_STEER_MIN_S));
+
 const OMEGA = v3(0, 0, OMEGA_EARTH);
 
 /**
@@ -204,8 +224,9 @@ export function predictDescent(s: DescentState, model: DescentModel, surfaceAlt:
       if (step.burn) {
         thrust = e.count * engineThrustAt(e.engine, atmosphere(Math.max(0, alt)).p, 1);
         flow = e.mdot;
-        // End the burn on its target speed, not up to a whole step past it.
-        h = Math.min(h, Math.max(0.02, (speed - e.targetSpeed) / (thrust / mass)), Math.max(0.02, (fuel - e.reserve) / flow));
+        // End the burn on its target speed or on its floor, not up to a whole step past it.
+        h = Math.min(h, Math.max(0.02, (speed - e.targetSpeed) / (thrust / mass)), Math.max(0.02, (fuel - e.reserve) / flow),
+          secondsToFloor(alt, -dot(air, normalize(r))));
       }
     }
     if (lb && entry !== 'burning' && falling && fuel > 0) {
@@ -386,6 +407,21 @@ export const UPRIGHT_S = 3;
  * inside the attitude loop's bandwidth.
  */
 export const DIVERT_MIN_TGO = 8;
+
+/** Largest lean of a targeted landing burn off the vertical, for a stage that comes down nearly straight. */
+export const LANDING_MAX_TILT = 20 * DEG;
+
+/**
+ * How far off the vertical the landing burn that lights now may lean, rad: `LANDING_MAX_TILT`, or as far as the stage's
+ * path through the air lies off it where that is more. The landing point is predicted on a burn straight back along the
+ * path (`predictDescent`), so the burn flown has to be allowed that much. A stage with much propellant left is heavy, the
+ * air slows it less, and it is still moving sideways when the burn lights: Falcon Heavy's core with 17 % kept came down 32°
+ * off the vertical at 158 m/s sideways, could not stop that within 20°, and flew over its ship at 66 m/s.
+ */
+export function landingLean(r: Vec3, v: Vec3): number {
+  const air = stillAirVelocity(r, v);
+  return Math.max(LANDING_MAX_TILT, Math.acos(Math.max(-1, Math.min(1, -dot(air, normalize(r)) / Math.max(1e-9, norm(air))))));
+}
 
 /**
  * The landing burn's divert: the zero-effort-miss law aimed `UPRIGHT_S`

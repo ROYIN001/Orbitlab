@@ -1,0 +1,26 @@
+import '@tree/src/physics/flight-data';
+import { readFileSync, appendFileSync } from 'node:fs';
+import { allCases, caseKey, LAUNCH_TIME, achievedElements } from '@tree/tests/fleet-harness';
+import { orbitById } from '@tree/src/data/orbits';
+import { VEHICLES } from '@tree/src/data/vehicles';
+import { siteById } from '@tree/src/data/sites';
+import { launchWindows } from '@tree/src/physics/mission';
+import { guidanceForVehicle, DEFAULT_GUIDANCE, DEFAULT_FAILURE } from '@tree/src/physics/defaults';
+import { defaultDynamics } from '@tree/src/physics/rigid/config';
+import { Simulation } from '@tree/src/physics/simulation';
+const [, , given, out, part, of] = process.argv, DEG = Math.PI / 180;
+const prior: any = Object.fromEntries(readFileSync(given, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((x) => [x.key, x]));
+const jobs: any[] = [];
+for (const key of ['falcon9/leo/25', 'falcon9/leo/50', 'falcon9/gto/50', 'electron/leo/25', 'electron/leo/50', 'ariane64/leo/25', 'ariane64/leo/50', 'ariane64/gto/50', 'vegac/leo/50', 'h3/leo/25', 'falconheavy/leo/25', 'soyuz21b/leo/25', 'vulcan/leo/25', 'longmarch5/leo/25'])
+  for (const mode of ['engineOut', 'thrustLoss']) for (const [stage, time] of [[0, 60], [0, 130], [1, 220], [1, 300], [1, 420]]) for (const raan of [null, 100]) jobs.push([key, mode, stage, time, raan]);
+jobs.forEach(([key, mode, stage, time, raan], i) => { if (i % +of !== +part) return;
+  const c: any = allCases().find((c: any) => caseKey(c) === key), d = prior[key]?.settings, spec = VEHICLES.find((v: any) => v.id === c.vehicle)!, orbit: any = raan === null ? orbitById(c.orbit) : { ...orbitById(c.orbit), raanMode: 'fixed', raan };
+  const w = raan === null ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1, undefined, d?.guidance.design?.nodeShiftDeg)[0]; let r: any;
+  try { const sim: any = new Simulation({ vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: w?.time ?? LAUNCH_TIME, guidance: { ...guidanceForVehicle(spec, DEFAULT_GUIDANCE), ...d?.guidance }, guidanceResolved: true, failure: { ...DEFAULT_FAILURE, mode, stage, time }, boosterRecovery: false, payloadMassOverride: c.mass,
+    dynamics: { ...defaultDynamics(c.vehicle), model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: d?.explicitGuidance ?? { law: 'peg' } } } as any, { headless: true });
+    let n = 0, bad = 0; const max = c.orbit === 'gto' ? 60000 : 36000; let st = '';
+    while (!sim.done && sim.state.t < max && n++ < 300000) { sim.step(sim.suggestedDt()); const g = sim.explicitGuidance?.record?.status; if (g !== st && (g === 'short' || g === 'diverged')) bad++; st = g; }
+    const el = achievedElements(sim); let e = raan === null ? 0 : (el.raan - sim.plan.target.raan) / DEG; e -= 360 * Math.round(e / 360);
+    r = { status: sim.state.status, pe: +(el.periapsisAlt / 1e3).toFixed(1), ap: +(el.apoapsisAlt / 1e3).toFixed(1), dInc: +((el.i - sim.plan.target.inclination) / DEG).toFixed(3), node: +e.toFixed(2), on: sim.events.some((e: any) => e.key === 'evt.targetOrbit'), dv: +sim.vehicle.deltaVRemaining().toFixed(0), bad };
+  } catch (e) { r = { error: String(e) }; }
+  appendFileSync(out, JSON.stringify({ key: [key, mode, stage, time, raan].join(' '), ...r }) + '\n'); });

@@ -59,7 +59,7 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
 
   // 541 km round, 9 km short of the shell: a trim that waited for the node from there came to it with an osculating apoapsis of 566 km, cut off at once, and the mission ended 10 degrees off its plane
   it('does not wait with a trim that leaves the orbit round: Soyuz-2.1b from Plesetsk to the 53 degree shell', () => {
-    const { reached, el, dv } = fly('starlink', 'soyuz21b', 'plesetsk', 2450);
+    const { reached, el, dv } = fly('starlink', 'soyuz21b', 'plesetsk', 3100);
     expect(reached).toBe(true);
     expect(el.i * 180 / Math.PI).toBeCloseTo(53, 0);
     expect(dv).toBeGreaterThan(1000);

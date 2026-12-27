@@ -22,8 +22,8 @@ import { detachedAeroTable, GRID_FIN_SLOPE_PER_M2 } from './aero-tables';
 import { gridFinSurfaces, type ControlSurfaceSpec } from './surfaces';
 import type { ControlGains } from './control';
 import {
-  airVelocityAtDescent, boostbackCommand, brakingHeight, distanceFromTarget, ENTRY_BURN_CEILING, entryStep, landingDivert, predictDescent,
-  type DescentModel, type EntryState, type ReturnTarget,
+  airVelocityAtDescent, boostbackCommand, brakingHeight, distanceFromTarget, ENTRY_BURN_CEILING, entrySteerTime, entryStep, landingDivert, landingLean, LANDING_MAX_TILT,
+  predictDescent, type DescentModel, type EntryState, type ReturnTarget,
 } from '../sim/return-guidance';
 
 /**
@@ -63,7 +63,6 @@ const BOOSTBACK_DONE_DV = 0.3;
 const RETURN_REPLAN_S = 0.5;
 const TRIM_REPLAN_S = 0.1;
 const ENTRY_MAX_TILT = 15 * DEG;
-const LANDING_MAX_TILT = 20 * DEG;
 /** An entry burn lights on the centre engine alone, turning the stage, until it points within this of its burn. */
 const ENTRY_ALIGN_ANGLE = 15 * DEG;
 /** Fraction of the centre engine's thrust a targeted landing burn is timed for. */
@@ -333,11 +332,12 @@ export class RigidDebrisRuntime {
         const horizontal = sub(surfaceVelocity, scale(up, dot(surfaceVelocity, up)));
         // With a target, the zero-effort-miss divert over the time the
         // constant deceleration takes to reach the ground.
+        const lean = rc.landingLean ?? LANDING_MAX_TILT;
         const lateral = target && this.options.returnGuidance
           ? landingDivert(this.state.r, this.state.v, target, this.options.returnGuidance.earth, time,
-            (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), demandedAcceleration, LANDING_MAX_TILT)
+            (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), demandedAcceleration, lean)
           : scale(horizontal, -0.35);
-        const lateralLimit = demandedAcceleration * Math.tan(target ? LANDING_MAX_TILT : 15 * DEG);
+        const lateralLimit = demandedAcceleration * Math.tan(target ? lean : 15 * DEG);
         nose = normalize(add(scale(up, demandedAcceleration), norm(lateral) > lateralLimit ? scale(normalize(lateral), lateralLimit) : lateral));
         // Engines off in the terminal coast, a lean only turns the body into
         // the airflow and its lift slides it sideways: a targeted stage falls
@@ -379,13 +379,14 @@ export class RigidDebrisRuntime {
       const divert = !braking && this.divertNeedsTime(time, contact, downward, three, g);
       if (!braking && !divert) return { nose: this.aeroSteerNose(time, retro), throttle: 0, engines: [] };
       rc.landingStarted = true;
+      rc.landingLean = landingLean(this.state.r, this.state.v);
       this.landingSet = divert ? 'three' : 'one';
     }
     if (this.landingSet === 'three') {
       const groundDownward = -contact.verticalSpeed;
       const aV = Math.max(0, g + (groundDownward ** 2 - 4) / (2 * Math.max(1, contact.tailClearance)));
       const lateral = landingDivert(this.state.r, this.state.v, target, rg.earth, time,
-        (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), aV, LANDING_MAX_TILT);
+        (2 * Math.max(1, contact.tailClearance)) / Math.max(1, groundDownward + 2), aV, rc.landingLean ?? LANDING_MAX_TILT);
       const wanted = add(scale(up, aV), lateral);
       const force = this.snapshot.mass * norm(wanted);
       if (force > 0.95 * one) {
@@ -473,7 +474,7 @@ export class RigidDebrisRuntime {
    * point the entry burn aimed it at. Nothing but the landing burn can steer
    * down there — the grid fins are not actuators in this model — so the burn
    * lights early enough to take the miss out: a bang-bang divert at the
-   * burn's tilt limit needs 2·√(miss / a) seconds, and the burn lasts
+   * burn's tilt limit (`landingLean`) needs 2·√(miss / a) seconds, and the burn lasts
    * 2h / (v + 2) at the constant deceleration it flies from here.
    */
   private divertNeedsTime(time: number, contact: RigidContact, downward: number, thrust: number, g: number): boolean {
@@ -486,7 +487,7 @@ export class RigidDebrisRuntime {
     const decel = (downward * downward - 4) / (2 * Math.max(1, contact.tailClearance));
     const aV = g + decel;
     if (!(aV < 0.9 * thrust / this.snapshot.mass)) return false;
-    const lateral = aV * Math.tan(LANDING_MAX_TILT);
+    const lateral = aV * Math.tan(landingLean(this.state.r, this.state.v));
     const needed = 2 * Math.sqrt(this.descentMiss.miss / Math.max(0.1, lateral)) + DIVERT_MARGIN_S;
     return (2 * contact.tailClearance) / Math.max(1, downward + 2) <= needed;
   }
@@ -620,7 +621,7 @@ export class RigidDebrisRuntime {
             * engineThrustAt(stage.engine, atmosphere(Math.max(0, height)).p, 1);
           const aT = thrust / this.snapshot.mass;
           const g = this.solution(time, RETURN_REPLAN_S);
-          const tau = Math.max(3, (speed - rg.entryTargetSpeed) / Math.max(1, aT));
+          const tau = entrySteerTime((speed - rg.entryTargetSpeed) / Math.max(1, aT), height, downward);
           let lateral = scale(g.dir, g.dvNeeded / tau);
           const cap = aT * Math.tan(ENTRY_MAX_TILT);
           if (norm(lateral) > cap) lateral = scale(normalize(lateral), cap);

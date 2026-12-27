@@ -1,0 +1,50 @@
+import '@tree/src/physics/flight-data';
+import { appendFileSync, readFileSync, existsSync } from 'node:fs';
+import { fleetCases, allCases, flyCase, meetsAcceptance, achievedElements, caseKey, SITE_GEOMETRY, BEYOND_CAPABILITY, orbitMisses } from '@tree/tests/fleet-harness';
+import { VEHICLES, vehicleById } from '@tree/src/data/vehicles';
+import { orbitById } from '@tree/src/data/orbits';
+import { siteById } from '@tree/src/data/sites';
+import { launchWindows } from '@tree/src/physics/mission';
+import { guidanceForVehicle, DEFAULT_GUIDANCE, DEFAULT_FAILURE } from '@tree/src/physics/defaults';
+import { designAscent } from '@tree/src/physics/ascent-design';
+import { designSettings, DESIGNED_VEHICLES } from '@tree/src/config/designed-ascent';
+import { LAUNCH_TIME } from '@tree/tests/fleet-harness';
+const [, , mode, part, of, out, given] = process.argv;
+const DEG = Math.PI / 180;
+function fly(c: any, dynamics: any, design?: any) {
+  let lastT = -1, lastYaw = NaN, swing = 0, yaw = 0, at = 0, near = 99, n = 0;
+  const sim = flyCase(c, 'cubesats', dynamics, (s: any) => {
+    const g = s.explicitGuidance, r = g?.record; if (!g?.engaged || r?.yawDeg === undefined || !(r.tGo > 20)) { return; }
+    n++;
+    const p = s.state.r, rn = Math.hypot(p.x, p.y, p.z), q = Math.min(1, Math.abs(Math.cos(s.plan.ascentInclination)) / (Math.hypot(p.x, p.y) / rn));
+    near = Math.min(near, 2 * Math.acos(q) / DEG); yaw = Math.max(yaw, Math.abs(r.yawDeg));
+    if (lastT < 0) { lastT = s.state.t; lastYaw = r.yawDeg; return; }
+    if (s.state.t - lastT >= 1) { const w = Math.abs(r.yawDeg - lastYaw) / (s.state.t - lastT); if (w > swing) { swing = w; at = s.state.t; } lastT = s.state.t; lastYaw = r.yawDeg; }
+  }, design);
+  const el = achievedElements(sim);
+  return { ok: meetsAcceptance(sim, c), miss: orbitMisses(sim), status: sim.state.status, pe: +(el.periapsisAlt / 1e3).toFixed(2), ap: +(el.apoapsisAlt / 1e3).toFixed(2),
+    dInc: +((el.i - sim.plan.target.inclination) / DEG).toFixed(4), dv: +sim.vehicle.deltaVRemaining().toFixed(1), t: +sim.state.t.toFixed(1), swing: +swing.toFixed(3), at: Math.round(at), yaw: +yaw.toFixed(2), near: +near.toFixed(2), n };
+}
+const jobs: any[] = [];
+if (mode === 'laws') {
+  const cases = fleetCases();
+  for (const v of VEHICLES) { const m = cases.filter((c: any) => c.vehicle === v.id); if (!m.length) continue;
+    for (const c of new Set([m[0], m[Math.floor(m.length / 2)], m[m.length - 1]])) for (const law of ['peg', 'igm']) jobs.push([caseKey(c) + ' ' + law, () => fly(c, { model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: { law } })]); }
+} else {
+  const prior = given && existsSync(given) ? Object.fromEntries(readFileSync(given, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((x) => [x.key, x])) : null;
+  for (const c of allCases().filter((c: any) => DESIGNED_VEHICLES.includes(c.vehicle) && !SITE_GEOMETRY[caseKey(c)] && !BEYOND_CAPABILITY[caseKey(c)])) jobs.push([caseKey(c), () => {
+    let settings = prior?.[caseKey(c)]?.settings, info: any = {};
+    if (prior && !settings) return { none: 'prior' };
+    if (!settings) {
+      const spec = VEHICLES.find((v: any) => v.id === c.vehicle)!, orbit = orbitById(c.orbit);
+      const w = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(c.site), LAUNCH_TIME, 1)[0];
+      const o = designAscent({ vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit, launchTime: w?.time ?? LAUNCH_TIME, guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE), guidanceResolved: true,
+        failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass } as any);
+      info = { reason: o.reason, best: o.best && { kick: o.best.kickAngle, direct: o.best.direct, mass: +o.best.mass.toFixed(1), on: o.best.onTarget, cyc: o.best.cycleS } , tried: o.candidates.length };
+      if (!o.config) return { none: o.reason, ...info };
+      settings = designSettings(o.config);
+    }
+    return { ...info, settings, ...fly(c, undefined, settings) };
+  }]);
+}
+jobs.forEach(([key, run], i) => { if (i % +of !== +part) return; const t = Date.now(); let r: any; try { r = run(); } catch (e) { r = { error: String(e) }; } appendFileSync(out, JSON.stringify({ key, ...r, s: +((Date.now() - t) / 1000).toFixed(1) }) + '\n'); });

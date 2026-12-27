@@ -130,6 +130,10 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  * '3ab401681da39b07' / 'fc43f36509c8c1df', '81e3e57a4b5fe1fb' /
  * 'ff5e18a5b5c77360' and '95b9add11dc17758' / '6c4cdfde42b9a7eb'.
  *
+ * Soyuz-2.1a's programme read in its own frame, with the core on the plan after
+ * the strap-ons (2026-12-25; docs/VALIDATION.md §10) re-records its two hashes.
+ * They were '617cd2e8e7e6ad19' / '330652b17d7a616f'. The other two are unchanged.
+ *
  * Angara-A5 on its published figures (2026-12-24 and 25, the owner's answers in
  * docs/DECISIONS.md; docs/VALIDATION.md F17 and §10): its stages, its RD-191 and the
  * programme it is throttled by, its separations, its Briz-M's tank and its
@@ -139,6 +143,6 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
   falcon9: { first160s: '0c60cac878c1f2a2', mission: '6cfca24b5e186d12' },
-  soyuz21a: { first160s: '617cd2e8e7e6ad19', mission: '330652b17d7a616f' },
+  soyuz21a: { first160s: 'c27353edaa06dacb', mission: 'f5f364ac64d8b1d4' },
   angaraa5: { first160s: '84ed11c53b2c3e4c', mission: '516741a3d88f3c0b' },
 };

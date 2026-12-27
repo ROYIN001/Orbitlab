@@ -211,24 +211,41 @@ describe('the stored pitch programme', () => {
     expect(programmePitch(prog, 400)).toBe(40);
   });
 
-  it('is the Soyuz-2’s in both flight models, crewed and Progress, handed over as the core separates', () => {
+  it('is the Soyuz-2’s in both flight models: a crew’s and a Progress’s to the core’s separation, the others’ to the strap-ons’', () => {
     for (const model of ['pointMass', 'sixDof'] as const) {
       const own = guidanceForVehicle(vehicleById('soyuz21a'), undefined, model);
       const crew = guidanceForVehicle(crewed(), undefined, model);
       const cargo = guidanceForVehicle(progress(), undefined, model);
-      expect(own.pitchProgram, model).toBeDefined();
-      // every payload but Progress flies the crewed programme; Progress its own
-      expect(crew.pitchProgram, model).toBe(own.pitchProgram);
-      expect(cargo.pitchProgram, model).not.toEqual(crew.pitchProgram);
       // held through the hot staging to the separation: 287.42 s on Progress, 287.70 s on a crewed flight
-      expect(cargo.pitchProgram!.at(-1)![0]).toBeCloseTo(287.4, 6);
-      expect(crew.pitchProgram!.at(-1)![0]).toBeCloseTo(287.7, 6);
+      expect(cargo.pitchProgram!.at(-1)).toEqual([287.42, 16.5]);
+      expect(crew.pitchProgram!.at(-1)).toEqual([287.7, 16.5]);
+      // every other payload's core and Blok I fly the ascent plan, as every Soyuz-2.1b's do
+      expect(own.pitchProgram!.at(-1)).toEqual([118, 33.73]);
+      expect(guidanceForVehicle(vehicleById('soyuz21b'), undefined, model).pitchProgram).toEqual(own.pitchProgram);
       expect(programmeOverridden(own, vehicleById('soyuz21a'), model)).toBe(false);
+      expect(programmeOverridden(crew, crewed(), model)).toBe(false);
       expect(programmeOverridden(cargo, progress(), model)).toBe(false);
     }
-    // 2.1b flies the same first two stages, and the crewed programme it was validated on
-    expect(guidanceForVehicle(vehicleById('soyuz21b')).pitchProgram).toBe(guidanceForVehicle(vehicleById('soyuz21a')).pitchProgram);
     expect(guidanceForVehicle(vehicleById('falcon9')).pitchProgram).toBeUndefined();
+  });
+
+  it('flies the core on Starsem’s own pitch, the strap-on phase alone leaned over', () => {
+    // Fig. 2-4 turned to the local horizon: 22.6° at T+210 s and 16.2° at T+280 s on both, a Progress further over at the
+    // strap-ons' separation (25.2° against 28.8°) and held there until the figure is below it
+    const crew = guidanceForVehicle(crewed()).pitchProgram!, cargo = guidanceForVehicle(progress()).pitchProgram!;
+    for (const p of [crew, cargo]) {
+      expect(programmePitch(p, 210)).toBe(22.6);
+      expect(programmePitch(p, 280)).toBe(16.2);
+      // the nose only comes down until the last seconds, through the strap-ons' separation included
+      for (let i = 1; p[i][0] <= 280; i++) expect(p[i][1], `T+${p[i][0]} s`).toBeLessThanOrEqual(p[i - 1][1]);
+    }
+    expect(programmePitch(crew, 118)).toBe(28.82);
+    expect(programmePitch(cargo, 118)).toBe(25.2);
+    expect(programmePitch(crew, 60) - programmePitch(cargo, 60)).toBeCloseTo((1.218 - 1.15) * (90 - 62.7), 1);
+  });
+
+  it('flies a crew’s programme on a crewed flight, given the vehicle’s own', () => {
+    expect(crewedFlight().cfg.guidance.pitchProgram).toEqual(guidanceForVehicle(crewed()).pitchProgram);
   });
 
   it('flies Progress’s programme on a Progress flight, given the vehicle’s own', () => {

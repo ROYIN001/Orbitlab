@@ -95,7 +95,7 @@ export const TRACK3: readonly unknown[] = [
     hints: [
       { en: 'The load factor n is the specific force the crew feels, in units of g.', ru: 'Перегрузка n — удельная сила, которую ощущает экипаж, в единицах g.', th: 'ตัวประกอบภาระ n คือแรงจำเพาะที่ลูกเรือรู้สึก มีหน่วยเป็น g' },
       { en: 'The telemetry panel\'s load-factor chart shows it: look at the first seconds after the abort. Once the crew is down, the narration under the picture names the peak too.', ru: 'Его показывает график перегрузки на панели телеметрии: смотрите первые секунды после команды. После приземления пик называет и подпись под изображением.', th: 'กราฟตัวประกอบภาระในแผงโทรมาตรแสดงค่านี้ ดูช่วงวินาทีแรกหลังคำสั่งยกเลิก และเมื่อลูกเรือถึงพื้นแล้ว คำบรรยายใต้ภาพจะบอกค่าสูงสุดด้วย' },
-      { en: 'The tower\'s main motor burns for under a second; expect a peak between 10 and 17 g.', ru: 'Основной двигатель САС работает меньше секунды; ожидайте пик от 10 до 17 единиц.', th: 'มอเตอร์หลักของหอหนีภัยทำงานไม่ถึงหนึ่งวินาที คาดว่าค่าสูงสุดอยู่ระหว่าง 10 ถึง 17 g' },
+      { en: 'The tower\'s main motor burns for under a second; expect a peak between 10 and 18 g.', ru: 'Основной двигатель САС работает меньше секунды; ожидайте пик от 10 до 18 единиц.', th: 'มอเตอร์หลักของหอหนีภัยทำงานไม่ถึงหนึ่งวินาที คาดว่าค่าสูงสุดอยู่ระหว่าง 10 ถึง 18 g' },
     ],
   },
 ];
