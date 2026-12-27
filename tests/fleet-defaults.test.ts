@@ -172,7 +172,7 @@ describe('excluded combinations', () => {
     // The flown set is an *intersection*, not a range-safety statement on its
     // own: a vehicle appears here only if (a) its first site's azimuth window
     // contains the retrograde launch, directly or with a dogleg — Plesetsk
-    // (330–90°), Vostochny (340–95°), Vandenberg (147–201°), Mahia and Jiuquan
+    // (330–90°), Vostochny (340–95°), Vandenberg (140–210°), Mahia and Jiuquan
     // (90–200°) and Taiyuan (144–200°) directly, Kourou (350–94°) and
     // Tanegashima (90–190°) with a 1.2° and 1.9° dogleg (Sriharikota's window
     // stops 11° short, beyond the 5° a dogleg turns here) — and (b) at least one

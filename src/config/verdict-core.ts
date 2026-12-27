@@ -4,7 +4,7 @@
  * repeats the physics or changes the verdict. No dictionary belongs in a worker.
  */
 import type { FailureMode, OrbitSpec, SatelliteSpec, VehicleSpec } from '../types';
-import type { SiteExtra } from '../data/sites';
+import { lowestInclinationDeg, type SiteExtra } from '../data/sites';
 import { VehicleModel } from '../physics/vehicle';
 import {
   inclinationCorridor, maxInclinationFor, canBurnAfterAscent, apsisTolerance, perigeeTolerance,
@@ -265,7 +265,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     // same figure rounded and could print a different last digit.
     return say('fail', 'corridor', message('setup.verdict.corridor', {
       inc: i.inclinationDeg.toFixed(1), site: siteName(i.site),
-      min: i.site.minInclination.toFixed(1), max: (maxInclinationFor(i.site) * RAD).toFixed(1),
+      min: lowestInclinationDeg(i.site).toFixed(1), max: (maxInclinationFor(i.site) * RAD).toFixed(1),
     }));
   }
   const capability = i.plan ? missionCapability(i.spec, i.satellite, i.payloadMass, i.plan) : null;
@@ -301,7 +301,7 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   }
   const reachable = i.plan ? i.plan.inclinationReachable : corridor === 'ok';
   if (!reachable) {
-    return say('warn', 'inclination', message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: i.site.minInclination.toFixed(1) }));
+    return say('warn', 'inclination', message('setup.verdict.inclination', { inc: i.inclinationDeg.toFixed(1), site: siteName(i.site), min: lowestInclinationDeg(i.site).toFixed(1) }));
   }
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));

@@ -23,7 +23,7 @@ export interface SiteExtra extends LaunchSiteSpec {
    * Audit item B25 asked for the azimuth corridor to be either wired into the
    * mission planner or removed, because `azimuthMin`/`azimuthMax` had no
    * consumer at all and `minInclination` contradicted them (Vandenberg declared
-   * 60 deg against a corridor that reaches nothing below 61.6 deg). Both halves
+   * 60 deg against a corridor that then reached nothing below 61.6 deg). Both halves
    * are now real: `launchDirection` in src/physics/mission.ts flies the launch
    * solution the window licenses, or a dogleg from its edge, and
    * `azimuthAllowedFor` — the boolean form of `inclinationCorridor` — is the
@@ -52,6 +52,13 @@ export interface SiteExtra extends LaunchSiteSpec {
    * is inside every one of those windows — and it is fixed at the source.
    */
   maxInclination: number;
+  /**
+   * Lowest inclination flown from the site with a dogleg, deg, where that is
+   * below `minInclination`: the ascent leaves on the window's edge and turns
+   * into the plane. Named only where such flights are on record; a site without
+   * it flies nothing below its direct minimum.
+   */
+  minInclinationDogleg?: number;
   /**
    * The site's launch pads, where the drawing tells them apart (V05); the
    * first is the one a mission is drawn at unless it names another. A mission
@@ -105,16 +112,19 @@ export const SITES: SiteExtra[] = [
   // which is also where the ground under Landing Zones 1 and 2 is taken to be
   // (`Simulation.groundElevation` holds a site's altitude out to 50 km).
   { id: 'ksc39a', name: 'Kennedy LC-39A', country: 'US', latitude: 28.60833, longitude: -80.60444, altitude: 3, minInclination: 28.6, maxInclination: 57.7, azimuthMin: 35, azimuthMax: 120, tz: 'UTC-5', descendingForPolar: false },
-  // minInclination 61.6, not 60: at 34.742 deg N the 147-201 deg corridor
-  // reaches nothing below 61.6 deg on the app's own rotating-frame azimuth, so
-  // 60 deg was a target no azimuth in the site's own window could fly — and the
-  // default `leo` preset aims straight at `minInclination`, which meant picking
-  // Vandenberg silently planned an ascent on a ~142 deg heading outside the
-  // corridor and called it reachable. The 53 deg Starlink launches from here
-  // fly a dogleg this model does not have; if they are wanted, that is a
-  // `minInclinationWithDogleg` and an explicit dogleg model, not a lower
-  // geometric limit. Audit item B25.
-  { id: 'vandenberg', name: 'Vandenberg SFB', country: 'US', latitude: 34.742, longitude: -120.573, altitude: 100, minInclination: 61.6, maxInclination: 104.9, azimuthMin: 147, azimuthMax: 201, tz: 'UTC-8', descendingForPolar: true },
+  // Vandenberg 140-210 deg: the headings launch vehicles from this base have
+  // generally used, as the U.S. Space Force writes in its 2023 draft environmental
+  // assessment for Falcon 9 (appendix B, page 1; docs/PHYSICS.md, "Range safety"). It is not
+  // one approval for every rocket: the range's safety manual allows 153-301 deg, and
+  // below 153 deg the Space Force widened it in 2021 for Falcon 9's Starlink
+  // Group 4 alone. The app's own window was 147-201 deg, with no source.
+  //
+  // The 140 deg edge reaches 56.4 deg of inclination and nothing below, so that is
+  // the direct minimum the `leo` preset aims at. The 53 deg Starlink planes
+  // flown from here since 2021 need 135 deg, so they leave on the edge and
+  // dogleg 4.9 deg (`minInclinationDogleg`). The 43 deg planes need 119 deg: 21 deg
+  // aside, more than this model flies.
+  { id: 'vandenberg', name: 'Vandenberg SFB', country: 'US', latitude: 34.742, longitude: -120.573, altitude: 100, minInclination: 56.5, minInclinationDogleg: 53, maxInclination: 112.4, azimuthMin: 140, azimuthMax: 210, tz: 'UTC-8', descendingForPolar: true },
   { id: 'wallops', name: 'Wallops Flight Facility', country: 'US', latitude: 37.84, longitude: -75.47, altitude: 3, minInclination: 38, maxInclination: 72.3, azimuthMin: 90, azimuthMax: 160, tz: 'UTC-5', descendingForPolar: true },
   { id: 'starbase', name: 'Starbase (Boca Chica)', country: 'US', latitude: 25.997, longitude: -97.155, altitude: 5, minInclination: 26, maxInclination: 31.8, azimuthMin: 80, azimuthMax: 110, tz: 'UTC-6', descendingForPolar: false },
   { id: 'kourou', name: 'Guiana Space Centre (Kourou)', country: 'FR', latitude: 5.239, longitude: -52.768, altitude: 10, minInclination: 5.2, maxInclination: 96.5, azimuthMin: 350, azimuthMax: 94, tz: 'UTC-3', descendingForPolar: false },
@@ -201,3 +211,8 @@ export const siteById = (id: string): SiteExtra => {
   if (!s) throw new Error(`Unknown site ${id}`);
   return s;
 };
+
+/** Lowest inclination flown from a site as it is stated to a reader, deg: with a dogleg where the site flies one. */
+export function lowestInclinationDeg(site: SiteExtra): number {
+  return site.minInclinationDogleg ?? site.minInclination;
+}
