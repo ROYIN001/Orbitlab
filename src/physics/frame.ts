@@ -69,8 +69,8 @@ export interface StageFrame {
    *
    * `VisualFrame.throttle` is the guidance command. `VehicleModel.thrust`
    * clamps it to the engine's minimum throttle and, while strap-ons are
-   * burning, to `throttleWithBoosters` — Angara's core drops to 30 % twenty
-   * seconds after liftoff while the command stays at 1. The plume must follow
+   * burning, to `throttleWithBoosters` — Angara's core is at 30 % from
+   * T+51 s while the command stays at 1. The plume must follow
    * the clamped value, otherwise a throttled-down core draws a full plume.
    */
   effectiveThrottle?: number;

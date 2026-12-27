@@ -139,14 +139,13 @@ export const NUMBER_FIELDS: Record<string, NumberLimits> = {
 
 /** Vehicle programmes are trusted data, not fresh user overrides. Extending a
  * field to include its shipped default preserves programmes outside a generic
- * UI band and lets the user put the displayed default back after an edit. */
+ * UI band and lets the user put the displayed default back after an edit. A
+ * vehicle that turns by its payload has a range of defaults, and all of it counts. */
 export function guidanceLimits(key: (typeof GUIDANCE_FIELDS)[string]['key'], spec?: VehicleSpec): NumberLimits {
   const def = Object.values(GUIDANCE_FIELDS).find((f) => f.key === key)!;
   const baseline = spec ? guidanceForVehicle(spec)[key] : undefined;
-  return {
-    min: baseline === undefined ? def.range[0] : Math.min(def.range[0], baseline),
-    max: baseline === undefined ? def.range[1] : Math.max(def.range[1], baseline),
-  };
+  const own = [...(baseline === undefined ? [] : [baseline]), ...(key === 'maxTurnRate' ? spec?.turnRateByPayload ?? [] : []).map(([, rate]) => rate)];
+  return { min: Math.min(def.range[0], ...own), max: Math.max(def.range[1], ...own) };
 }
 
 export function numericIssue(value: unknown, field: string, limits: NumberLimits = {}): ValidationIssue | null {

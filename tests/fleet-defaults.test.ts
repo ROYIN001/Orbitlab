@@ -178,13 +178,14 @@ describe('excluded combinations', () => {
     // stops 11° short, beyond the 5° a dogleg turns here) — and (b) at least one
     // of its three `sso` rows survives the
     // capability and architecture tables. Electron keeps all three (its rows
-    // are graded against its own 200 kg sun-synchronous rating) and Angara-A5
-    // keeps one; Vega-C, H-IIA, H3 and Ariane 64 keep all three. Long
-    // March 2D passes the range-safety half from Jiuquan and is absent only
-    // because of (b): all three of its `sso` rows are excluded above,
-    // architecturally — it has no restart, not too little delta-v.
+    // are graded against its own 200 kg sun-synchronous rating), and so do
+    // Vega-C, H-IIA, H3 and Ariane 64. Angara-A5 and Long March 2D pass the
+    // range-safety half, from Plesetsk and Jiuquan, and are absent only because
+    // of (b): all three of their `sso` rows are excluded above, Angara's for
+    // delta-v (they are graded against 24.5 t to 200 km, without the Briz-M on
+    // top) and Long March 2D's architecturally — it has no restart.
     const flown = new Set(fleetCases().filter((c) => c.orbit === 'sso').map((c) => c.vehicle));
-    expect([...flown].sort()).toEqual(['angaraa5', 'ariane64', 'electron', 'h2a202', 'h3', 'vegac']);
+    expect([...flown].sort()).toEqual(['ariane64', 'electron', 'h2a202', 'h3', 'vegac']);
     expect(azimuthAllowedFor(siteById('jiuquan'), resolveTarget(orbitById('sso'), siteById('jiuquan'), LAUNCH_TIME).inclination))
       .toBe(true);
     expect(SITE_GEOMETRY['longmarch2d/sso/25']).toBeUndefined();

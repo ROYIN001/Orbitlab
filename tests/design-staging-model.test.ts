@@ -79,6 +79,13 @@ describe('the real split beside the optimum', () => {
     expect(compared).toBeGreaterThanOrEqual(5);
   });
 
+  it('has none for a vehicle that drops a tank on the way: the method keeps a stage\'s dry mass to its end, and could be beaten', () => {
+    const { boosters: _, ...core } = vehicleById('angaraa5').stages[0], spec = { ...vehicleById('angaraa5'), stages: [core, ...vehicleById('angaraa5').stages.slice(1)] };
+    expect(realSplit(spec, 1000)).toBeNull();
+    const kept = { ...spec, stages: spec.stages.map((s) => ({ ...s, dropTank: undefined })) };
+    expect(realSplit(kept, 1000)).not.toBeNull();
+  });
+
   it('Saturn V: the optimum gives the first stage about 1.75 km/s, the real one takes 3.88 (bounds set after a probe run; see the file’s comment)', () => {
     const v = vehicleById('saturnv');
     const cmp = compareWithVehicle(v, watchPayload(v))!;

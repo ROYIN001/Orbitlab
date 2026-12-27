@@ -71,7 +71,7 @@ export function stageRows(fig: VehicleFigures): StageRow[] {
  * The budget walk flies every core at full throttle (src/design/budget.ts), so
  * a core that carries its strap-ons' load at their flow runs dry with them and
  * its "core alone" phase is worth 0 m/s in 0 s. The flight does not fly it so:
- * twenty seconds after liftoff it holds the core at `throttleWithBoosters`
+ * some way into the burn (`throttleWithBoostersAfter`) it holds the core at `throttleWithBoosters`
  * until the strap-ons are gone (src/physics/vehicle.ts), and the core burns on
  * alone after they separate. Falcon Heavy's centre core (55 %) and
  * Angara-A5's URM-1 (30 %) are the two; the screen says so under the figures

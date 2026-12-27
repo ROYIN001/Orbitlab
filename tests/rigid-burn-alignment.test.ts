@@ -5,8 +5,8 @@ import { buildRigidVehicle } from '../src/physics/rigid/mass';
 import { quatRotate } from '../src/physics/rigid/math';
 import { elementsFromState } from '../src/physics/orbital';
 import type { BurnPlan } from '../src/physics/mission';
-import { MU_EARTH, R_EARTH } from '../src/physics/constants';
-import { angleBetween, normalize, sub, v3 } from '../src/physics/vec3';
+import { DEG, MU_EARTH, R_EARTH } from '../src/physics/constants';
+import { addScaled, angleBetween, normalize, scale, sub, v3 } from '../src/physics/vec3';
 import { desiredVelocity } from '../src/physics/guidance';
 
 const boundary = (sim: Simulation) => sim.burns;
@@ -182,7 +182,7 @@ describe('physical burn-pointing timeout', () => {
     expect(angleBetween(other, during)).toBeGreaterThan(3 * Math.PI / 180);
   });
 
-  it('starts a transfer whose plane changes at the apoapsis from the node of a slightly elliptic parking orbit', () => {
+  it('starts a transfer whose plane changes at the apoapsis from the node of a round or a slightly elliptic parking orbit', () => {
     // Falcon 9's 165 x 335 km, its perigee at the northernmost point: the apoapsis of a transfer begun there turns no plane
     const orbit = (apogee: number) => {
       const sim = coastToPerigee(30), rp = R_EARTH + 165e3, inc = 28.6 * Math.PI / 180, speed = Math.sqrt(MU_EARTH * (2 / rp - 2 / (rp + R_EARTH + apogee)));
@@ -192,9 +192,65 @@ describe('physical burn-pointing timeout', () => {
       sim.burns.scheduleNextBurn(sim.state.elements);
       return { wait: sim.state.nextBurnTime - sim.state.t, period: sim.state.elements.period };
     };
-    const near = orbit(335e3), far = orbit(900e3);
-    expect(near.wait / near.period).toBeGreaterThan(0.22);
-    expect(near.wait / near.period).toBeLessThan(0.27);
+    const round = orbit(166e3), near = orbit(335e3), far = orbit(900e3);
+    // without its apsides too: it was lit at once from there until 2026-12-25 (docs/VALIDATION.md, F18)
+    for (const o of [round, near]) {
+      expect(o.wait / o.period).toBeGreaterThan(0.22);
+      expect(o.wait / o.period).toBeLessThan(0.27);
+    }
     expect(far.wait).toBeLessThan(60); // at the perigee: there the transfer is cheaper by more
+  });
+
+  /** On an ellipse from `perigee` to `apogee` whose apoapsis is at the argument of latitude `apoapsisU`, coasting at the argument of latitude `u`, deg. */
+  const onEllipse = (perigee: number, apogee: number, inclination: number, apoapsisU: number, u: number, burn: BurnPlan, target: number, thrust = 1) => {
+    const sim = coastToPerigee(30), a = R_EARTH + (perigee + apogee) / 2, e = (apogee - perigee) / (2 * a), i = inclination * DEG;
+    const nu = (u - apoapsisU + 180) * DEG, p = a * (1 - e * e), radius = p / (1 + e * Math.cos(nu)), k = Math.sqrt(MU_EARTH / p);
+    const along = (x: number) => v3(Math.cos(x), Math.sin(x) * Math.cos(i), Math.sin(x) * Math.sin(i));
+    const r = scale(along(u * DEG), radius), v = addScaled(scale(along(u * DEG), k * e * Math.sin(nu)), along((u + 90) * DEG), k * (1 + e * Math.cos(nu)));
+    Object.assign(sim.state, { r, v, altitude: radius - R_EARTH, elements: elementsFromState(r, v), currentBurn: null, nextBurnTime: -1 });
+    Object.assign(sim.plan.target, { perigee: target, apogee: target, inclination: 0 });
+    sim.plan.burns = [burn];
+    sim.vehicle.stages[1].engineFraction = thrust;
+    sim.burns.scheduleNextBurn(sim.state.elements);
+    const middle = sim.state.nextBurnTime - sim.state.t + sim.vehicle.burnTimeFor(burn.dvEstimate, true) / 2;
+    return { burn: sim.plan.burns[0], degrees: middle / sim.state.elements.period * 360 };
+  };
+
+  it('takes the other node of a round orbit when the one ahead is too near to centre the burn on it', () => {
+    const raise = (u: number, thrust = 1) => onEllipse(200e3, 201e3, 63, 90, u, { id: 'raise', kind: 'raiseApoapsis', atU: 'node', targetApoapsis: 20000e3, dvEstimate: 2000, done: false }, 20000e3, thrust).degrees;
+    expect(raise(-90)).toBeCloseTo(90, 0);
+    expect(raise(-0.5), 'seconds ahead: it was lit at once').toBeCloseTo(180.5, 0);
+    expect(raise(-6, 0.1), 'less than half of its length ahead: it waited a revolution').toBeCloseTo(186, 0);
+    const turn = (u: number) => onEllipse(541e3, 542e3, 10, 90, u, { id: 'shape', kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: 541e3, targetInclination: 0, dvEstimate: 1322, done: false }, 541e3).degrees;
+    expect(turn(-90)).toBeCloseTo(90, -1);
+    expect(turn(-0.5), 'the change of the plane itself').toBeCloseTo(180.5, -1);
+  });
+
+  it('waits a whole revolution when the highest point is too near for the last trim, which is aimed there and not at a node', () => {
+    const trim = (thrust: number) => onEllipse(536e3, 546e3, 0.05, 90, 45, { id: 'shape', kind: 'shapeAtApoapsis', atU: 0, targetPeriapsis: 541e3, targetInclination: 0, dvEstimate: 3, done: false }, 541e3, thrust);
+    const short = trim(0.01), long = trim(0.00013);
+    expect(short.burn.physicalObjective).toBeDefined();
+    expect(short.degrees).toBeLessThan(20);
+    expect(long.degrees - short.degrees).toBeCloseTo(360, -1);
+  });
+
+  it('does not wait for the node with a trim that leaves the orbit round', () => {
+    const raise = (targetApoapsis: number, dvEstimate: number) => onEllipse(541e3, 542e3, 63, 90, -90, { id: 'raise', kind: 'raiseApoapsis', atU: 'node', targetApoapsis, dvEstimate, done: false }, targetApoapsis).degrees;
+    expect(raise(550e3, 5)).toBeLessThan(1);
+    expect(raise(600e3, 16)).toBeCloseTo(90, 0);
+  });
+
+  it('turns the plane at the node beside the apoapsis of a nearly round orbit', () => {
+    const shape = (perigee: number, apoapsisU: number, inclination = 23) => {
+      const { burn, degrees } = onEllipse(perigee, 35720e3, inclination, apoapsisU, 0, { id: 'shape', kind: 'shapeAtApoapsis', atU: 'asap', targetPeriapsis: 35720e3, targetInclination: 0, dvEstimate: 1200, done: false }, 35720e3);
+      expect(burn.id).toBe('shape');
+      return degrees;
+    };
+    // a trim at a node of Long March 3B/E's orbit left the apoapsis 15 degrees short of the other node, and the change there left 5 of its 23 degrees (docs/VALIDATION.md, F18)
+    for (const apoapsisU of [165, 175, 195]) expect(shape(35600e3, apoapsisU), `apoapsis at ${apoapsisU}`).toBeCloseTo(180, 0);
+    // at the apoapsis still: far from the node, on an orbit that is not round, and with less of the plane to turn than of the orbit to round
+    expect(shape(35600e3, 120)).toBeCloseTo(120, -1);
+    expect(shape(30000e3, 165)).toBeCloseTo(165, -1);
+    expect(shape(34500e3, 165, 0.5)).toBeCloseTo(165, 0);
   });
 });

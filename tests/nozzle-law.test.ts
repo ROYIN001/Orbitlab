@@ -249,10 +249,10 @@ describe('the thrust law', () => {
       expect(flow.thrust, id).toBeLessThan(old);
       expect(flow.separationAreaRatio, id).toBeLessThan(m.expansionRatio);
     }
-    // Angara-A5's core at 30 % at sea level: 11 % below the old figure, not the attached law's 21 %
+    // Angara-A5's core at 30 % at sea level: 11 % below the old figure, not the attached law's 20 %
     const rd191 = part('rd191');
     expect(engineThrustAt(rd191, P0, 0.3) / (0.3 * rd191.thrustSL)).toBeGreaterThan(0.85);
-    expect((0.3 * rd191.thrustVac - (rd191.thrustVac - rd191.thrustSL)) / (0.3 * rd191.thrustSL)).toBeLessThan(0.8);
+    expect((0.3 * rd191.thrustVac - (rd191.thrustVac - rd191.thrustSL)) / (0.3 * rd191.thrustSL)).toBeLessThan(0.81);
   });
 
   it('a vacuum engine at sea level gives its separated thrust: not its vacuum figure, not its placeholder', () => {

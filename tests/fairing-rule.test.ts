@@ -9,7 +9,7 @@ import { PROTON_T14R, ANGARA_F2 } from './validation/reference-data';
 import { vehicleById } from '../src/data/vehicles';
 
 describe('fairing jettison after a stage ignites', () => {
-  it.each([['protonm', PROTON_T14R, 'p3', 10], ['angaraa5', ANGARA_F2, 'urm2', 9]] as const)('%s', { timeout: 60_000 }, (_, ref, stage, delay) => {
+  it.each([['protonm', PROTON_T14R, 'p3', 10], ['angaraa5', ANGARA_F2, 'urm2', 12]] as const)('%s', { timeout: 60_000 }, (_, ref, stage, delay) => {
     expect(vehicleById(ref.mission.vehicleId).fairing?.sepAfterIgnition).toEqual({ stage, delay });
     const f = flyMission(ref.mission, 'pointMass', { until: 400 });
     expect(f.failed).toBe(false);

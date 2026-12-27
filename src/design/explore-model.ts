@@ -565,9 +565,10 @@ export function estimateTexts(result: Extract<DesignResult, { ok: true }>, count
 
 // ─── a saved design, opened again ───────────────────────────────────────────
 
-const STAGE_INSTALL_KEYS = ['restartable', 'sepDelay', 'ignitionDelay', 'throttleWithBoosters', 'color', 'accentColor', 'profile', 'fins',
+const STAGE_INSTALL_KEYS = ['restartable', 'sepDelay', 'ignitionDelay', 'throttleWithBoosters', 'throttleWithBoostersAfter', 'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust',
+  'dropTank', 'color', 'accentColor', 'profile', 'fins',
   'gridFins', 'legs', 'flaps', 'nozzleLength'] as const;
-const BOOSTER_INSTALL_KEYS = ['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset'] as const;
+const BOOSTER_INSTALL_KEYS = ['igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'finalThrust'] as const;
 /** The fields `assemble` emits on a vehicle; a spec with any other cannot be a parts design. */
 const PARTS_VEHICLE_KEYS = new Set(['id', 'name', 'country', 'manufacturer', 'height', 'payloadLEO', 'payloadGTO', 'payloadSSO', 'fairing',
   'stages', 'sites', 'maxQ', 'maxAccel', 'guidanceDefaults', 'derivedFrom']);

@@ -100,10 +100,10 @@ describe('the phase walk against the model (D02–D05 budget core)', () => {
     }
   });
 
-  it('lists a parallel and a core phase for strap-on vehicles, one serial phase per other stage', () => {
+  it('lists a parallel and a core phase for strap-on vehicles, one serial phase per other stage (two with a tank it drops)', () => {
     for (const v of VEHICLES) {
       const kinds = stageBudgets(v, PAYLOAD(v)).map((p) => `${p.stageIndex}:${p.phase}`);
-      const want = v.stages.flatMap((st, i) => (i === 0 && st.boosters?.length ? ['0:parallel', '0:core'] : [`${i}:serial`]));
+      const want = v.stages.flatMap((st, i) => (i === 0 && st.boosters?.length ? ['0:parallel', '0:core'] : [...(st.dropTank ? [`${i}:tank`] : []), `${i}:serial`]));
       expect(kinds, v.id).toEqual(want);
     }
   });
@@ -120,7 +120,10 @@ describe('each phase against the rocket equation worked by hand from the spec', 
         let m0 = pay;
         for (let j = i; j < v.stages.length; j++) m0 += v.stages[j].dryMass + v.stages[j].propellantMass;
         if (i === 0 && v.fairing) m0 += v.fairing.mass; // on the stack for the first stage only
-        const mf = m0 - st.propellantMass;
+        // a tank it drops (Angara-A5's Briz-M) has gone, burnt and dropped, before the rest (tests/engine-programme.test.ts has its own phase)
+        const tank = st.dropTank ?? { propellant: 0, mass: 0 }, load = st.propellantMass - tank.propellant;
+        m0 -= tank.propellant + tank.mass;
+        const mf = m0 - load;
         const dv = G0 * st.engine.ispVac * Math.log(m0 / mf);
         const p = phases.find((x) => x.stageIndex === i && x.phase === 'serial');
         expect(p, `${v.id} stage ${i}`).toBeDefined();
@@ -130,7 +133,7 @@ describe('each phase against the rocket equation worked by hand from the spec', 
         expect(rel(p!.dv, dv), `${v.id}/${st.id} dv`).toBeLessThan(1e-12);
         // burn time: propellant over the full-throttle flow F/(G0·Isp) of every engine
         const flow = st.engine.count * st.engine.thrustVac / (G0 * st.engine.ispVac);
-        expect(rel(p!.burnTime, st.propellantMass / flow), `${v.id}/${st.id} burn time`).toBeLessThan(1e-12);
+        expect(rel(p!.burnTime, load / flow), `${v.id}/${st.id} burn time`).toBeLessThan(1e-12);
         checked++;
       });
     }

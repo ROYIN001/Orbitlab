@@ -43,7 +43,7 @@ import type { MissionConfig, VehicleSpec } from '../types';
 import { siteById } from '../data/sites';
 import { missionSatellite } from '../data/satellites';
 import { planMission, resolveTarget, type MissionPlan } from '../physics/mission';
-import { probeInsertion, type InsertionProbe } from '../physics/autotune';
+import { probeForVerdict, type InsertionProbe } from '../physics/autotune';
 import { RAD } from '../physics/constants';
 import { marginalMission, missionCapability, assessMission, type Capability, type VerdictAssessment } from '../config/verdict-core';
 import { designWarnings, isCatalogueEntry } from './warnings';
@@ -160,7 +160,7 @@ export function assessReadiness(spec: VehicleSpec, mission: ReadinessMission): R
   if (!catalogue || (plan && marginalMission(spec, satellite, payloadMass, plan, mission.orbit))) {
     try {
       // the whole flight: the review names the event it ended with
-      insertion = probeInsertion({ ...cfg, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } }, undefined, true);
+      insertion = probeForVerdict(cfg, true);
     } catch { insertion = null; }
     if (!insertion) items.push({ step: 'probe', code: 'probeFailed', level: 'warn', params: {} });
     else {

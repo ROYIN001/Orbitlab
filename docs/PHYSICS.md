@@ -1242,7 +1242,7 @@ pressure-blended thrust, F = λ·F(p), and the mass flow with it, so the Isp doe
 level (the test stand says so). With the nozzle flowing full the pressure term would not scale:
 F = λ·F_vac − (F_vac − F_SL)·p/p₀. The model's thrust is therefore high where an engine is
 throttled deep in the air, and a regressive solid's is low at its peak: a Merlin 1D at 40 % at sea
-level gives 338 kN against 297 kN (+14 %), Angara-A5's RD-191 core at 30 % +19 % at 2 km, and a
+level gives 338 kN against 297 kN (+14 %), Angara-A5's RD-191 core at 30 % +18 % at 2 km, and a
 P120C at its liftoff peak −2 %. Flown the full-flowing way, a point-mass ascent would end with a few
 metres a second less (Falcon 9 3 m/s, Falcon Heavy 8.5 m/s) or more (the solid-boosted Ariane 6, PSLV,
 Vulcan, H-IIA and H3, 4.5–23 m/s), and Angara-A5 with 25 % of its LEO payload would break up at
@@ -1335,7 +1335,13 @@ six-DOF strap-ons flew a zero-lift turn from a 6° kick to a T+140 s hand-over, 
 an operator who edits the six-DOF pitch-over flies.
 
 Throttle is limited by the engine's minimum throttle, an acceleration limit (e.g. 4.5 g), a
-throttle bucket around max-Q for vehicles that fly one, and the load-relief law of §3.
+throttle bucket around max-Q for vehicles that fly one, and the load-relief law of §3. A stage may carry the programme its
+engines are run by as well; of the catalogue only Angara-A5 has all of it (VALIDATION.md, F17). A core is taken down to
+its level beside the strap-ons over `throttleWithBoostersRamp` s, held there until `delay` s after the last of them has gone and brought up
+again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine goes to a final thrust stage (`finalThrust`): down to `level` over `ramp` s,
+then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
+square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank). The real one leaves between two
+burns; the model lets it go on the step after it is empty, burning or not.
 
 Stages are burned serially; strap-on boosters burn in parallel with the core (the core may
 throttle down while they are attached) and are jettisoned after a short delay. A hot-staged stage
@@ -1378,13 +1384,13 @@ The 80 km altitude floor still applies to a timeline release (Soyuz-2.1a's is 70
 79 km and 91 km heights, so the time decides), so a trajectory that is still deep in the atmosphere
 at its published time does not shed the fairing there. Proton-M, Angara-A5 and Vega-C carry a rule instead of a
 time, `FairingSpec.sepAfterIgnition`. Avio's is "the earliest time for fairing jettisoning is 5 seconds after the Z9 ignition"
-(Vega C User's Manual, Issue 1, 2025, §3.4.3.2; 4 to 5 s in its sequence and VV21's). Khrunichev drops the fairing ten seconds into third-stage
+(Vega C User's Manual, Issue 1, 2025, §3.4.3.2; 4 to 5 s in its sequence and VV21's). Khrunichev drops the fairing ten to twelve seconds into third-stage
 flight. ILS's Proton Mission Planner's Guide (Rev. 7, 2009) has the third stage lighting at 338 s
 and "PLF jettison typically at 348 s", timed "so that fairing hardware will impact in designated
-areas"; on Angara-A5 it goes "at the initial phase of Stage III operation", ten seconds after the
-core separated on the first flight (ILS, 2014). On the placard they had dropped it at T+175 s and
+areas"; on Angara-A5 it goes "at the initial phase of Stage III operation" (ILS, 2014), twelve
+seconds after the URM-2 lights in the plan of flight 2, which is flown. On the placard they had dropped it at T+175 s and
 T+302 s against Telstar 14R's 347 s and Angara flight 2's 340 s; on the rule they drop it at
-T+342.6 s and T+341.6 s (point mass). Carrying Proton's fairing that long uncovered a first
+T+342.6 s and T+342.2 s (point mass; Angara's delay is flight 2's own, VALIDATION.md, F17). Carrying Proton's fairing that long uncovered a first
 stage 8.9 t short of its published propellant load, now corrected (VALIDATION.md, F14). Everything else in the fleet — Falcon 9, H3, PSLV-XL, Long March 5, Atlas V, Vulcan — keeps the unmodified physical placard.
 
 That placard is not what the operators who quote it evaluate. ULA jettisons Atlas V's fairing
@@ -1472,7 +1478,7 @@ Before the ascent plan (§5.1) the median was 2 050.
 
 `src/physics/ascent-plan.ts`. The closed loop flies a plan of the **whole burn still ahead**: every
 stage left, with its own thrust, mass flow, strap-on burn-outs, throttle, acceleration limit and staging
-gaps (`burnAhead`). Through all of them the nose turns at one rate in inertial space. Its pitch above
+gaps (`burnAhead`). A core's way up after its strap-ons, a final thrust stage and a dropped tank count too, each ramp at its mean level. Through all of them the nose turns at one rate in inertial space. Its pitch above
 the horizon of the moment the plan was made is
 
 ```
@@ -1587,7 +1593,7 @@ know. Two consequences worth knowing about:
 | Soyuz-2.1a | stored programme: a crew's and a Progress's to the core's separation, the others' to T+118 s (3.0 if edited) | — (8) | — (0.30) | 35 |
 | Soyuz-2.1b / Fregat-M | stored programme to T+118 s (1.5 if edited) | — (8) | — (0.30) | 35 |
 | Proton-M / Briz-M | 18.0 | 18 | 0.60 | 25 |
-| Angara-A5 / Briz-M | 3.1 | 8 | 0.30 | 25 |
+| Angara-A5 / Briz-M | 3.5 | 8 | 0.18 to 0.41, by payload | 25 |
 | Falcon 9 Block 5 | 3.0 | 8 | 0.60 | 35 |
 | Falcon Heavy | 4.5 | 8 | 0.60 | 15 |
 | Atlas V 551 | 24.0 | 24 | 0.60 | 25 |
@@ -1606,7 +1612,7 @@ know. Two consequences worth knowing about:
 | Vostok-K (8K72K) | 8.0 | 12 | 0.60 | 35 |
 | Saturn V | 2.0 | 8 | 0.40 | 35 |
 
-The six-DOF flies the same numbers, but for Angara-A5 (8°) and for Soyuz-2.1a with an edited programme (6° over 12 s at 0.50 °/s, from 50 m). Soyuz-2.1b with
+The six-DOF flies the same numbers, but for Angara-A5 (7°) and for Soyuz-2.1a with an edited programme (6° over 12 s at 0.50 °/s, from 50 m). Soyuz-2.1b with
 an edited programme flies the table's 1.5° in both models. The two historical R-7s pitch over at 50 m, the others at
 200 m.
 
@@ -1627,10 +1633,21 @@ A kick wider than 8° takes a second a degree. The kicks were chosen with the as
   body it is still lost after one at T+60 to T+120 s: it turns over or sinks with one engine off its axis.
 
 H-IIA stays at the 4° and 0.30 °/s it had, and its nose has 52° to come: a wider kick takes it within 1 kPa of its break-up (46 kPa), and with 20° a third of the
-dispersed flights were lost. Angara-A5 stays too, with the 8° it already had in six-DOF: the rigid stack turns over later, and at 3.1° a quarter
-of its payload to a sun-synchronous orbit was handed to the Briz-M on a path it could not hold. As a rigid body a stack may not pass
-15° of angle of attack above 500 Pa: a kick that leaves the closed loop asking for more than that sinks away from its plan, which is
-what bounds Vulcan's.
+dispersed flights were lost. As a rigid body a stack may not pass 15° of angle of attack above 500 Pa: a kick that leaves the closed
+loop asking for more than that sinks away from its plan, which is what bounds Vulcan's.
+
+Angara-A5's pair is the one that was not chosen this way. With the published masses of its stages (VALIDATION.md, F17) the same two questions
+gave 3.5° at 0.45 °/s, which on the launch its drop zones are published with drops the third stage 2,000 km past them.
+Where the stages may fall says how fast a real launcher turns, so it decides here. It hangs on the payload: the zones are the same for every
+launch, and the lighter the payload, the further the third stage flies on. So this launcher's rate goes by what it carries
+(`VehicleSpec.turnRateByPayload`): 0.18 °/s with nothing on top, 0.41 °/s from 2,750 kg, and a straight line between, to a hundredth. That line is within
+0.01 °/s of the fastest turn that drops the URM-2 inside its zone, end-on or tumbling, with the 1,112 kg of propellant left in it that the published launch keeps (the app burns them, and
+its own URM-2 flies further); 0.33 °/s with the 1,830 kg that launch has beside the Briz-M, which is also what flies
+where no payload is given. Above 2,750 kg the zone would let it turn faster, and 0.41 °/s is held: with 5.2 t on the way to a high transfer orbit none
+of 100 point-mass flights with dispersed engines, masses and air density is lost on it, at 0.42 one falls back into the air and at 0.43 two break up there (of 300 flights one is lost at 0.41 and three at 0.42). It leaves the nose 34° to come down at
+0.33 °/s and 20 to 24° above 2.5 t, at 1 °/s from T+105 to 118 s, and up to 50° with nothing on top. Of 40 such flights to 200 km none is lost at 10 % of the rated payload, and none at 20 %; at 25 %, close to the most it takes to orbit, three fall back,
+seven end their insertion on a circle of 80 to 98 km, and sixteen still coast after 9,000 s. With a first-stage engine out it is lost every time, as before: each module has one engine. In six-DOF the kick is 7°,
+by the same zones: the rigid stack turns over later than the point mass.
 
 Vega-C's 15° was looked at again on 2026-12-25, with the masses and the coasts of its manual (VALIDATION.md §10). At 0.5 °/s every kick from 8 to 28° takes 0.3 to 3 t to orbit,
 and those from 12° lose none of the dispersed flights. The nose has 22° to come after 8°, 14° after 15° and 5° after 22°; from 28° the turn runs past the plan, and the nose swings back by up to 5.6°. The 15° stays.
@@ -1641,7 +1658,10 @@ with its origin's rated payload), at least half of it and at most 7°; a remix o
 the same stack flies the same however it was made. The origin's own is chosen for its thrust and its mass: 28° on an Electron with a third more
 propellant ends in the ground, and so does 3.5° on a Long March 2D with its first stage 1.3 times as heavy. With the first stage stretched by 0.8 to 1.3, the second by 1.2, and strap-ons taken off, added or
 stretched, at 25 and 50 % of the payload, no stack is lost that flew before the plan. A design whose guidance is its own and not its origin's keeps it; only its
-kick goes with the climb, down to a half and up to twice, so that undoing a change brings it back.
+kick goes with the climb, down to a half and up to twice, so that undoing a change brings it back. Angara-A5's turn by payload was
+measured on the stack as it is, so a stack changed from it has one rate, and its published figures have moved what such a stack takes: at 25 % of the payload none reaches 500 km but the one with strap-ons 1.15 times as long.
+At 20 % so do the ones with a longer core, at 15 % all but the one with its URM-2 1.2 times as long, and at 10 % that one too. The core without
+strap-ons does not lift off.
 
 **A booster that comes back bounds the kick too.** A wide kick lets the first stage go lower and further downrange than it
 can fly back from. With 4.5° a Falcon 9 first stage came down 0.7 to 11 km short of LZ-1; with 9° Falcon Heavy's side
@@ -1660,8 +1680,7 @@ early and want a wide kick; the ones that climb slowly (Falcon 9, Starship, Long
 narrow one or they never build the altitude. The two Soyuz-2 fly the R-7's stored pitch
 programme instead (VALIDATION.md §3): a crew's and a Progress's 2.1a to its core's separation, every other flight to its strap-ons', from where the ascent plan
 flies its core (VALIDATION.md §10); the kicks in the table are what an operator who edits the
-pitch-over flies. Angara-A5 keeps 3.1° at 0.30 °/s: its core burns at 30 % beside its strap-ons, and it is the one
-vehicle that needs the slow turn for its payload.
+pitch-over flies. Angara-A5 turns by its payload, for the zones its stages fall in.
 The library baseline itself was lowered from 6° / 0.7 °/s to 2.5° / 0.4 °/s: the old default
 flew several vehicles into the ground.
 
@@ -1949,9 +1968,9 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   eccentricity vector is numerical noise and the line of apsides is arbitrary, which is how a
   4 m/s "periapsis trim" came to be flown at the apoapsis and ratchet the periapsis down one
   kilometre per revolution. A burn that shapes the orbit *and* changes the plane is flown at a
-  node instead.
-- **Apogee raising** at perigee (or at the node when a plane change follows) thrusting
-  prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
+  node instead; on a nearly round orbit (e up to 0.02) at the node beside its apoapsis, if one lies within 30° of it and the plane has further to turn than the orbit is out of round, and at the apoapsis itself otherwise (VALIDATION.md, F18).
+- **Apogee raising** at perigee (or at the node when a plane change follows: from a round parking orbit, where the
+  wait was missing until 2026-12-25, VALIDATION.md F18, and up to an eccentricity of 0.02, but not for a trim that leaves the orbit round; the node half a revolution on when the one ahead is too near to centre the burn on it) thrusting prograde; the same burn runs retrograde when the apoapsis overshot and has to come down,
   in which case it is always flown at the periapsis and the stack starts turning around up to
   four minutes ahead of ignition (the attitude slew rate is a few degrees per second, so a
   short trim would otherwise spend its whole burn pointing the wrong way). Long low-thrust
@@ -2237,9 +2256,10 @@ flown on the published jettison time instead (§4), which is what the operator d
 the site's range-safety **corridor contains** 51.64°), `sso` and `gto` (where a GTO figure is
 published), at 25 %, 50 % and 90 % of the reference payload. For the 21 vehicles of the catalogue
 that is **222 combinations**, of which 42 are not flyable from the site at all (range safety,
-below), leaving **180**; of those **140 are acceptance cases, each of which must pass**, and 40
-are excluded by one of the three tables below (15, 25 and none). These totals were counted from
-the harness itself on 2026-12-24 (`allCases()` and its exclusion tables); no test pins them. Before
+below), leaving **180**; of those **139 are acceptance cases, each of which must pass**, and 41
+are excluded by one of the three tables below (16, 25 and none). These totals were counted from
+the harness itself on 2026-12-25 (`allCases()` and its exclusion tables); no test pins them. With the published
+figures of Angara-A5 one row left the 140 of the ascent plan, 6.1 t to the sun-synchronous orbit. Before
 the ascent plan (§5.1) 122 passed on the vehicles' own guidance: nine more had run their tanks dry
 on the way, and nine needed the ascent the app designs (§5.3).
 Every excluded combination is re-flown by a separate test, so an entry cannot quietly
@@ -2294,7 +2314,7 @@ limit — no guidance defects are left, see "Guidance defects" below — `n/a` =
 | Soyuz-2.1a | - - - | - - - | n/a | — |
 | Soyuz-2.1b / Fregat-M | + + - | + + - | n/a | + + + |
 | Proton-M / Briz-M | + - - | + - - | n/a | + + + |
-| Angara-A5 / Briz-M | + - - | — | + - - | + + + |
+| Angara-A5 / Briz-M | + - - | — | - - - | + + + |
 | Falcon 9 Block 5 | + + + | + + + | n/a | + + + |
 | Falcon Heavy | + + - | + + - | n/a | + + + |
 | Atlas V 551 | + + + | + + + | n/a | + + + |
@@ -2322,7 +2342,7 @@ rating). Bisection assumes the passing region is contiguous in payload mass, whi
 | Soyuz-2.1a | — (no restart) | — | — | — |
 | Soyuz-2.1b / Fregat | 7.4 t / 8.7 t | 7.5 t / 8.7 t | — | > 2.2 t / 1.9 t |
 | Proton-M / Briz-M | 9.3 t / 23 t | 9.3 t / 23 t | — | > 8.0 t / 6.9 t |
-| Angara-A5 / Briz-M | 9.9 t / 24.5 t | — | 7.1 t / 24.5 t | > 6.2 t / 5.4 t |
+| Angara-A5 / Briz-M | 6.4 t / 24.5 t | — | 3.5 t / 24.5 t | 6.4 t / 5.2 t |
 | Falcon 9 | 23.2 t / 22.8 t | 22.3 t / 22.8 t | — | 9.2 t / 8.3 t |
 | Falcon Heavy | 57.0 t / 63.8 t | 55.0 t / 63.8 t | — | 24.7 t / 26.7 t |
 | Atlas V 551 | 21.2 t / 18.9 t | 20.5 t / 18.9 t | — | > 10.2 t / 8.9 t |
@@ -2355,8 +2375,8 @@ configuration, and the column that matters is whether it agrees with the outcome
 | --- | --- | --- | --- | --- |
 | Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
 | Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 714 km | T+980 s | warn ✓ |
-| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | target orbit T+3 926 s | 498 × 501 km | T+761 s | warn ✓ |
-| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+53 954 s | 250 × 35 717 km | T+759 s | warn ✓ |
+| Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 400 s | — | T+747 s | fail ✓ |
+| Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 809 s | 251 × 35 769 km | T+747 s | warn ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 527 s | 574 × 600 km | T+674 s | ok ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Plesetsk | target orbit T+6 404 s | 574 × 600 km | T+680 s | ok ✓ |
 | Soyuz-2.1b/Fregat · crew 7.15 t → ISS, Baikonur | target orbit T+4 120 s | 418 × 422 km | T+1 288 s | warn ✓ |
@@ -2404,7 +2424,7 @@ every margin in this section has to be re-measured with it.*
 | table | rule | entries |
 | --- | --- | --- |
 | range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 42 |
-| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 15 |
+| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 16 |
 | `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 25 |
 | `KNOWN_GUIDANCE_FAILURES` | **defects**: Δv available, a stage able to spend it, orbit still lost or missed | 0 |
 
@@ -2455,8 +2475,8 @@ as their ranges really do. From Baikonur, Cape Canaveral, Wenchang, Starbase and
 headings point over populated land or another country, and Sriharikota's window stops 11° short
 of the plane — further than a dogleg turns in this model. The table is generated from the site
 data through `azimuthAllowedFor`, and a test asserts that the exclusions are exactly the sites
-the function rules out, so the matrix cannot be shrunk by quietly dropping a case. Angara-A5,
-Ariane 64, Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases.
+the function rules out, so the matrix cannot be shrunk by quietly dropping a case. Ariane 64,
+Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases.
 
 **Beyond capability.** Two systematic gaps explain most of it:
 
@@ -2468,7 +2488,7 @@ Ariane 64, Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases.
 2. **Proton-M, Angara-A5 and Soyuz-2.1b always carry their kick stage in this model.** The
    published 23 t / 24.5 t / 8.2 t LEO figures are for the configuration without it; a Briz-M
    is 22 t of stage sitting on top, and the measured shortfalls are 502–1160 m/s (Proton-M),
-   735–1533 m/s (Angara-A5) and 437–482 m/s (Soyuz-2.1b). Those flights do not end gracefully out
+   900–1855 m/s (Angara-A5) and 437–482 m/s (Soyuz-2.1b). Those flights do not end gracefully out
    of propellant: the ascent flattens and sinks back, and is given up at the insertion floor or
    breaks up on the max-Q placard, which is what an underpowered stack flying a closed-loop ascent does (Soyuz-2.1b, since its
    core flies the plan, runs out of propellant just short of orbit).
@@ -3837,7 +3857,8 @@ one flown — and MS-16, launched at its real second, reaches a plane 0.4° from
   against about T+140 s planned) and lands sooner (T+517 s against T+604 s).
 - *Angara-A5 1L* is flown to a 35,786 km circular equatorial orbit, the target; the flight
   itself ended 35,625 × 36,946 km at 0.49° after four Briz-M burns, then raised the stage to a
-  36,155 × 39,089 km disposal orbit. The model's burn plan is its own, not the flown one.
+  36,155 × 39,089 km disposal orbit. The model's burn plan is its own, not the flown one; it ends 35,695 × 35,697 km at 0.0°
+  in the point mass (at 30.9° until 2026-12-25, VALIDATION.md F18).
 - *Hayabusa2*: the parking orbit was 30.0°, below the pad's 30.4° latitude — a yaw the model does
   not fly, so it aims at 30.4°. The restart towards Ryugu (T+5,966–6,211 s, C3 ≈ 21 km²/s²) is
   not flown: the model has no escape target. The three passengers (Shin'en-2, DESPATCH,
@@ -3889,7 +3910,7 @@ the dockings):
 | Soyuz MS-16 | −0.1 (≈118) | +0.3 (≈153) | −0.3 (≈288) | — | separation −5.1 (530); contact 6:29 against 6:08:15 |
 | Soyuz MS-25 | +0.1 (117.8) | 0.0 (153.33) | 0.0 (287.7) | −2.9 (525.93) | separation −5.0 (529.2); contact 2 d 02:36 against 2 d 02:26:39 |
 | ORBCOMM-2 | — | +5.4 (≈175) | −6.3 / −7.3 (≈140 / ≈144) | — | Max Q −32 (≈84); landing at LZ-1 −112 (≈604) |
-| Angara-A5 1L | −10.7 (213.7) | −3.2 (345.1) | +0.9 (330.9) | −15.6 (≈733) | URM-2 separation −17.7 (738.4) |
+| Angara-A5 1L | −4.1 (213.7) | −2.7 (345.1) | −2.5 (330.9) | +14.1 (≈733) | URM-2 separation +10.7 (738.4) |
 | Demo-2 | — | — | −9.3 / −9.3 (153 / 156) | −14.0 (527) | Max Q −3.5 (58); landing on the ship −11.6 (562); Dragon separation −151 (720) |
 | Hayabusa2 | −1.8 (107) | −6.0 (251) | −5.3 / −5.3 (396 / 404) | −10.7 (680) | — |
 
@@ -3897,7 +3918,9 @@ Measured on 2026-12-25. The differences are the model's, and mostly known: the S
 command at their flown times, and its third stage cuts off 3 s early. Falcon 9 Block 5 stands in for the 2015 Full Thrust, and even with
 the drone-ship reserve sized for the mission its default pitch programme cuts off the first stage
 9 s early on Demo-2's heavy crewed ascent; the model releases Dragon 15 s after its orbit is reached, where
-the real stage coasted three minutes first. Angara-A5 drops its fairing nine seconds after its URM-2 lights, at 342 s (345 s flown).
+the real stage coasted three minutes first. Angara-A5 flies the plan of the second flight
+(VALIDATION.md, F17; measured on 2026-12-25), whose strap-ons and core part 5 s before the first flight's did; its URM-2 burns 417 s, as planned, where the
+first flight's was cut off after 400.
 H-IIA's model cuts off into a 250 km circle at 669 s, the real one at 680 s. The two dockings are the G07 profiles', copied from other flights (§9.2): the
 four-orbit one is Soyuz TMA-19M's 6 h 21 min, and MS-16 was planned for 6 h 11 min.
 

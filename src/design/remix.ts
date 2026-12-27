@@ -151,7 +151,9 @@ const climbOf = (spec: VehicleSpec, payload: number): number => liftoffThrust(sp
  * A design whose guidance is its own, not its origin's, keeps it, and its kick goes down and up again with that climb.
  * Figures given for the six-DOF alone keep their rate, the least their stack flies on, and are not held to the two limits
  * above; their kick takes the same share. Measured on the fleet's first stages stretched by 0.8 to 1.3 and with strap-ons
- * added and taken off: no stack is lost that flew on the gentle kicks of before the ascent plan.
+ * added and taken off: no stack is lost that flew on the gentle kicks of before the ascent plan. Angara-A5's published
+ * figures have lost some of its own since (docs/PHYSICS.md section 5.2).
+ * A rate by payload (`turnRateByPayload`) was measured on the stack as it was, so it goes: a remix has one rate.
  */
 function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   const from = spec.derivedFrom !== undefined ? vehicleById(spec.derivedFrom) : undefined;
@@ -159,6 +161,7 @@ function gentler(spec: VehicleSpec, origin: VehicleSpec): void {
   const guidance = taken ? scaledFrom(from, spec) : gentleGuidance(origin, climbShare(spec, origin, 2));
   delete spec.guidanceDefaults;
   delete spec.guidanceDefaultsSixDof;
+  delete spec.turnRateByPayload;
   Object.assign(spec, guidance);
 }
 
@@ -307,6 +310,8 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         part.propellantMass *= k;
         part.dryMass = dryMass;
         part.length = length;
+        // a tank it drops on the way is part of both
+        if ('dropTank' in part && part.dropTank) part.dropTank = { propellant: k * part.dropTank.propellant, mass: k * part.dropTank.mass };
         within(part, op.target.group !== undefined);
         break;
       }

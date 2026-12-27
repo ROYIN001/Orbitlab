@@ -97,7 +97,8 @@ export interface RealSplit {
 
 /**
  * The vehicle's own split at `payloadKg`, or null when it cannot be set beside
- * the optimum: strap-ons (a parallel phase) or more stages than the page takes.
+ * the optimum: strap-ons (a parallel phase), a tank dropped on the way (a stage lighter at its end than the method has it)
+ * or more stages than the page takes.
  */
 export function realSplit(spec: VehicleSpec, payloadKg: number): RealSplit | null {
   if ((spec.stages[0]?.boosters?.length ?? 0) > 0 || spec.stages.length > STAGING_MAX_STAGES) return null;

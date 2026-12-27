@@ -30,9 +30,10 @@ import { VehicleModel, engineMassFlow, engineThrustAt, liftoffThrust, solidProfi
 /**
  * `parallel`: a first stage burning with its strap-ons, until they run dry.
  * `core`: the same stage burning on alone after the strap-on casings are gone.
- * `serial`: a stage burning by itself, the whole of its load.
+ * `serial`: a stage burning by itself, the whole of its load, or what is left of it after `tank`.
+ * `tank`: a stage burning the tank it then drops (`StageSpec.dropTank`).
  */
-export type PhaseKind = 'parallel' | 'core' | 'serial';
+export type PhaseKind = 'parallel' | 'core' | 'serial' | 'tank';
 
 export interface PhaseBudget {
   stageIndex: number;
@@ -148,8 +149,17 @@ export function phaseBudgets(vm: VehicleModel): PhaseBudget[] {
       out.push({ ...at, phase: 'core', m0: mass, mf: mass - coreLeft, ve: veCore, dv: coreLeft > 0 && mass > coreLeft ? veCore * Math.log(mass / (mass - coreLeft)) : 0, burnTime: burnTime(coreLeft) });
       mass -= coreLeft;
     } else {
-      out.push({ ...at, phase: 'serial', m0: mass, mf: mass - coreProp, ve: veCore, dv: coreProp > 0 && mass > coreProp ? veCore * Math.log(mass / (mass - coreProp)) : 0, burnTime: burnTime(coreProp) });
-      mass -= coreProp;
+      const tank = coreProp > 0 && mass > coreProp ? VehicleModel.dropTankLeft(st, coreProp) : undefined;
+      if (tank) {
+        out.push({ ...at, phase: 'tank', m0: mass, mf: mass - tank.propellant, ve: veCore, dv: veCore * Math.log(mass / (mass - tank.propellant)), burnTime: burnTime(tank.propellant) });
+        mass -= tank.propellant + tank.mass;
+        const left = coreProp - tank.propellant;
+        out.push({ ...at, phase: 'serial', m0: mass, mf: mass - left, ve: veCore, dv: veCore * Math.log(mass / (mass - left)), burnTime: burnTime(left) });
+        mass -= left - tank.mass;
+      } else {
+        out.push({ ...at, phase: 'serial', m0: mass, mf: mass - coreProp, ve: veCore, dv: coreProp > 0 && mass > coreProp ? veCore * Math.log(mass / (mass - coreProp)) : 0, burnTime: burnTime(coreProp) });
+        mass -= coreProp;
+      }
     }
     mass -= st.spec.dryMass + (st.propellant - coreProp);
     if (fairing > 0) {

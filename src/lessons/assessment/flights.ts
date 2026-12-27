@@ -34,7 +34,7 @@ function config(vehicleId: string, siteId: string, orbitId: string, satelliteId:
   const window = orbit.raanMode === 'free' ? undefined : launchWindows(orbit, siteById(siteId), LAUNCH, 1)[0];
   return {
     vehicleId, satelliteId, siteId, orbit, launchTime: window?.time ?? LAUNCH,
-    guidance: guidanceForVehicle(vehicleById(vehicleId), DEFAULT_GUIDANCE, 'pointMass'), guidanceResolved: true,
+    guidance: guidanceForVehicle(vehicleById(vehicleId), DEFAULT_GUIDANCE, 'pointMass', payload), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: payload,
     dynamics: { model: 'pointMass', wind: 'calm', seed: 20260919 },
     ...extra,

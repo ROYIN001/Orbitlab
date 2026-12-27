@@ -60,8 +60,10 @@ describe('vehicle sanity', () => {
 describe('guidance resolution', () => {
   it('an untouched configuration flies the vehicle program, and it is the one guidanceForVehicle reports', () => {
     for (const v of VEHICLES) {
-      const sim = new Simulation(mk({ vehicleId: v.id, satelliteId: 'cubesats', siteId: v.sites[0], payloadMassOverride: v.payloadLEO * 0.25 }), { headless: true });
-      expect(sim.cfg.guidance, v.id).toEqual(guidanceForVehicle(v));
+      const payload = v.payloadLEO * 0.25;
+      const sim = new Simulation(mk({ vehicleId: v.id, satelliteId: 'cubesats', siteId: v.sites[0], payloadMassOverride: payload }), { headless: true });
+      // with what it carries: Angara-A5 turns by its payload (`turnRateByPayload`)
+      expect(sim.cfg.guidance, v.id).toEqual(guidanceForVehicle(v, undefined, undefined, payload));
       expect(sim.cfg.guidanceResolved).toBe(true);
     }
   });

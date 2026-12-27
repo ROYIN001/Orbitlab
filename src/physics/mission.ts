@@ -602,6 +602,14 @@ export const ASCENT_MARGIN_REQUIRED = 150;
 export const ORBIT_INSERTION_FLOOR = 140e3;
 
 /**
+ * The longest a flight is followed to its end, s, where nothing else ends it.
+ * The slowest are the satellites that finish the job on an engine of their own:
+ * Proton-M with the catalogue's communications satellite of 5.5 t is on its
+ * geostationary orbit 76 h after launch. An inert payload takes up to 40.
+ */
+export const LONGEST_MISSION = 96 * 3600;
+
+/**
  * The orbit Soyuz-2.1a puts a Soyuz MS into for the station: perigee and apogee above the equatorial radius, m, as every
  * orbit here is measured. Published, 200 ± 2 × 242 ± 5 km (RussianSpaceWeb, Soyuz MS-17) are heights above the Earth's
  * surface ("minimal distance from the Earth's surface"), which at 51.6° latitude, where the orbit's perigee and apogee both

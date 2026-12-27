@@ -1,7 +1,7 @@
 {
  "recorder": "tests/fixtures/astro/wl/record_engines.test.ts.txt",
- "commit": "6a1e6f70450c6ff0b211948a155055f745304382",
- "node": "v22.23.5",
+ "commit": "715a482c4c58b5ff5935d2755e594ce1c9e40c4d",
+ "node": "v22.24.0",
  "vitest": "5.0.1",
  "note": "ENGINE_PARTS of src/data/parts.ts, each as engineSpec(part, 1): thrusts in N per engine",
  "engines": [
@@ -99,8 +99,8 @@
    "id": "rd191",
    "name": "RD-191",
    "family": "kerolox",
-   "thrustSL": 1920000,
-   "thrustVac": 2090000,
+   "thrustSL": 1922100,
+   "thrustVac": 2084900,
    "minThrottle": 0.3,
    "solid": false,
    "vacuumOnly": false

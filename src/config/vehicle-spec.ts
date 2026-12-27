@@ -110,14 +110,14 @@ class Checker {
 export { Checker as SpecChecker, describe as describeSpecValue, isObj as isSpecRecord };
 
 const ENGINE_FIELDS = ['name', 'count', 'thrustSL', 'thrustVac', 'ispSL', 'ispVac', 'minThrottle', 'solid', 'peakFactor', 'vacuumOnly', 'startupS', 'tailoffS'];
-const BOOSTER_FIELDS = ['id', 'name', 'count', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps'];
+const BOOSTER_FIELDS = ['id', 'name', 'count', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'igniteAt', 'sepDelay', 'color', 'conicalTop', 'baseOffset', 'thrustSteps', 'finalThrust'];
 const STAGE_FIELDS = ['id', 'name', 'dryMass', 'propellantMass', 'engine', 'diameter', 'length', 'restartable', 'sepDelay', 'ignitionDelay',
-  'throttleWithBoosters', 'boosters', 'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt',
+  'throttleWithBoosters', 'throttleWithBoostersAfter', 'throttleWithBoostersRamp', 'throttleUpAfterBoosters', 'finalThrust', 'dropTank', 'boosters', 'color', 'accentColor', 'profile', 'fins', 'gridFins', 'legs', 'flaps', 'nozzleLength', 'jettisons', 'engineEvents', 'cutoffAt',
   'hotStage'];
 const FAIRING_FIELDS = ['mass', 'diameter', 'length', 'sepAltitude', 'sepTime', 'sepAfterIgnition', 'adapter', 'noseLength', 'color'];
 const VEHICLE_FIELDS = ['id', 'name', 'country', 'manufacturer', 'height', 'payloadLEO', 'payloadGTO', 'payloadSSO', 'fairing', 'escapeSystem',
   'stages', 'sites', 'maxQ', 'maxAccel', 'maxQThrottle', 'recoverable', 'recoveryReserve', 'returnReserve', 'guidanceDefaults',
-  'guidanceDefaultsSixDof', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'crewedProfile', 'cargoShipProfile'];
+  'guidanceDefaultsSixDof', 'turnRateByPayload', 'dragArea', 'crewCapable', 'notes', 'derivedFrom', 'padBurnS', 'crewedProfile', 'cargoShipProfile'];
 /** Guidance fields a vehicle's own programme may set, with their stored-unit bounds (validation.ts's GUIDANCE_FIELDS, widened to cover the catalogue). */
 const GUIDANCE_BOUNDS: Record<string, [number, number]> = {
   pitchOverAltitude: [0, 20000], kickAngle: [0, 60], kickDuration: [0, 120], maxTurnRate: [0, 10], loftAltitude: [0, 1e6],
@@ -191,7 +191,18 @@ function checkBooster(c: Checker, raw: unknown, path: string): string | undefine
   c.boolean(raw, 'conicalTop', path);
   c.number(raw, 'baseOffset', path, -100, 100, { optional: true });
   checkThrustSteps(c, raw.thrustSteps, `${path}.thrustSteps`);
+  checkNumbers(c, raw.finalThrust, `${path}.finalThrust`, FINAL_THRUST);
   return id;
+}
+
+/** The fields of a small object of numbers, each with its least and its greatest. */
+type Bounds = Readonly<Record<string, readonly [number, number]>>;
+const FINAL_THRUST: Bounds = { level: [0.01, 1], ramp: [0, 60], hold: [0, 60] };
+function checkNumbers(c: Checker, raw: unknown, path: string, bounds: Bounds): void {
+  if (raw === undefined) return;
+  if (!isObj(raw)) { c.add(path, `must be an object (got ${describe(raw)})`); return; }
+  c.known(raw, path, Object.keys(bounds));
+  for (const [key, [least, most]] of Object.entries(bounds)) c.number(raw, key, path, least, most);
 }
 
 /** Parts a stage drops on its way (`StageSpec.jettisons`): times rising from 0, masses within its dry mass. */
@@ -273,6 +284,16 @@ function checkStage(c: Checker, raw: unknown, path: string, index: number, ids: 
   c.number(raw, 'sepDelay', path, 0, 60, { optional: true });
   c.number(raw, 'ignitionDelay', path, 0, 60, { optional: true });
   c.number(raw, 'throttleWithBoosters', path, 0, 1, { optional: true, exclusiveMin: true });
+  c.number(raw, 'throttleWithBoostersAfter', path, 0, 600, { optional: true });
+  c.number(raw, 'throttleWithBoostersRamp', path, 0, 60, { optional: true });
+  checkNumbers(c, raw.throttleUpAfterBoosters, `${path}.throttleUpAfterBoosters`, { delay: [0, 60], ramp: [0, 60] });
+  checkNumbers(c, raw.finalThrust, `${path}.finalThrust`, FINAL_THRUST);
+  checkNumbers(c, raw.dropTank, `${path}.dropTank`, { propellant: [1, PART_LIMITS.stagePropellantMass], mass: [0, PART_LIMITS.stageDryMass] });
+  if (isObj(raw.dropTank) && Array.isArray(raw.boosters) && raw.boosters.length) c.add(`${path}.dropTank`, 'is for a stage without strap-ons');
+  if (isObj(raw.dropTank)) for (const [key, whole] of [['propellant', 'propellantMass'], ['mass', 'dryMass']]) {
+    const part = raw.dropTank[key], all = raw[whole];
+    if (typeof part === 'number' && typeof all === 'number' && part >= all) c.add(`${path}.dropTank.${key}`, `must be less than the stage's ${whole} (${part} of ${all} kg)`);
+  }
   c.string(raw, 'color', path, { optional: true, max: 32 });
   c.string(raw, 'accentColor', path, { optional: true, max: 32 });
   if (raw.profile !== undefined && raw.profile !== 'r7Core' && raw.profile !== 'r7Upper') c.add(`${path}.profile`, 'must be "r7Core" or "r7Upper"');
@@ -368,6 +389,7 @@ export function vehicleSpecProblems(raw: unknown): VehicleSpecIssue[] {
     }
   }
   for (const key of ['guidanceDefaults', 'guidanceDefaultsSixDof']) checkGuidance(c, raw[key], key);
+  checkTurnRates(c, raw.turnRateByPayload);
   for (const key of ['crewedProfile', 'cargoShipProfile']) if (raw[key] !== undefined) checkProfile(c, raw[key], key, raw.stages);
   return c.issues;
 }
@@ -406,6 +428,22 @@ function checkGuidance(c: Checker, g: unknown, key: string): void {
   c.known(g, key, [...Object.keys(GUIDANCE_BOUNDS), 'pitchProgram']);
   for (const [field, [min, max]] of Object.entries(GUIDANCE_BOUNDS)) c.number(g, field, key, min, max, { optional: true });
   checkPitchProgram(c, g.pitchProgram, `${key}.pitchProgram`);
+}
+
+/** The turn's rate by payload (`VehicleSpec.turnRateByPayload`). */
+function checkTurnRates(c: Checker, raw: unknown): void {
+  const path = 'turnRateByPayload', fastest = GUIDANCE_BOUNDS.maxTurnRate[1];
+  if (raw === undefined) return;
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 20) { c.add(path, `must be 1 to 20 [payload kg, rate deg/s] pairs (got ${describe(raw)})`); return; }
+  let last = -Infinity;
+  raw.forEach((pair, i) => {
+    const ok = Array.isArray(pair) && pair.length === 2 && pair.every((x) => typeof x === 'number' && Number.isFinite(x));
+    if (!ok) { c.add(`${path}[${i}]`, `must be a [payload kg, rate deg/s] pair (got ${describe(pair)})`); return; }
+    const [kg, rate] = pair as [number, number];
+    if (kg < 0 || kg > 1e6 || !(kg > last)) c.add(`${path}[${i}]`, `the payload must rise, from 0 to 1 000 000 kg (got ${kg})`);
+    if (rate < 0 || rate > fastest) c.add(`${path}[${i}]`, `the rate must be from 0 to ${fastest} deg/s (got ${rate})`);
+    last = kg;
+  });
 }
 
 /** What one kind of payload flies in place of the vehicle's own (`VehicleSpec.crewedProfile`, `cargoShipProfile`): a fairing, guidance, and stage cyclogram fields. */

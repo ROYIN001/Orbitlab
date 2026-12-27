@@ -103,7 +103,7 @@ function flyFailures(ids: readonly WatchMissionId[]): void {
     const sim = new Simulation({
       vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, padId: s.padId,
       launchTime: s.launchTime, payloadMassOverride: s.payloadMass,
-      guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), ...s.guidanceOverrides }, guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model, s.payloadMass), ...s.guidanceOverrides }, guidanceResolved: true,
       failure: s.failure, boosterRecovery: s.boosterRecovery, recoveryPlan: s.recoveryPlan, dynamics,
     }, { headless: true });
     // up to the abort; the crews' flights home are in tests/launch-abort.test.ts and tests/heavy/soyuz-aborts.test.ts
@@ -125,7 +125,7 @@ function flyToTarget(ids: readonly WatchMissionId[]): void {
     const sim = new Simulation({
       vehicleId: s.vehicleId, satelliteId: s.satelliteId, siteId: s.siteId, orbit: s.orbit, padId: s.padId,
       launchTime: s.launchTime, payloadMassOverride: s.payloadMass,
-      guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model), ...s.guidanceOverrides }, guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(vehicleById(s.vehicleId), undefined, dynamics.model, s.payloadMass), ...s.guidanceOverrides }, guidanceResolved: true,
       failure: s.failure, boosterRecovery: s.boosterRecovery, recoveryPlan: s.recoveryPlan, dynamics,
     }, { headless: true });
     const suborbital = !!s.orbit.suborbital, nose = new NoseWatch(sim);

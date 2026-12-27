@@ -15,9 +15,11 @@
  * `protonm/gto/50` (Briz-M's multi-burn transfer), `soyuz21b/gto/50`
  * (Fregat), `ariane64/gto/50` (Vinci relight), `vegac/sso/50` (AVUM+) and
  * `pslvxl/sso/50` (PS4, air-lit strap-ons) — all five exist in the matrix as
- * named — and one row more, `angaraa5/leo/25`: Angara-A5's `leo/50` is a known
- * break-up at T+179 s (`BEYOND_CAPABILITY` in the harness), before its URM-2
- * or Briz-M ever light, and the 25 % row flies both to orbit. `protonm/leo/50`
+ * named — and two rows more for Angara-A5, whose `leo/50` does not reach orbit
+ * (`BEYOND_CAPABILITY` in the harness; it broke up at T+179 s when these rows
+ * were chosen, and now gives up its insertion at T+589 s): `angaraa5/leo/25`,
+ * which flies the URM-2 and the Briz-M to orbit, and `angaraa5/gto/50`, which
+ * takes the Briz-M to a transfer orbit. `protonm/leo/50`
  * is also a known break-up, at T+1 038 s, after all four stages have fired.
  * A failed flight is as deterministic as a good one, so those rows are kept.
  *
@@ -107,6 +109,14 @@
  * `vegac/leo/50` f2673a4585e11d4b, `pslvxl/leo/50` 16540396444040ed,
  * `soyuz21b/gto/50` 7277ca3680363dc6, `vegac/sso/50` 92f6d01728f1fac6,
  * `pslvxl/sso/50` f4cf820e13d49875, `angaraa5/leo/25` a6b7079c0cf2450c.
+ *
+ * Angara-A5 on its published masses (2026-12-24, the owner's answer of 23:01Z in
+ * docs/DECISIONS.md; docs/VALIDATION.md F17 and §10): its stages, its RD-191 and
+ * the programme it is throttled by, its separations, its Briz-M's tank and its
+ * pitch-over changed and its turn goes by its payload, so its two rows moved, and
+ * `angaraa5/gto/50` joined them.
+ * Before: `angaraa5/leo/50` a88368d3a15b5994, `angaraa5/leo/25` 24c719fa5ecaa745.
+ * The other 25 rows, unchanged, show that it touches no other vehicle.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -117,7 +127,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21a/leo/50': '9dbc4a4c80dfa4f2',
   'soyuz21b/leo/50': '3faaec54c592fff3',
   'protonm/leo/50': 'acdfa3d56957c0f7',
-  'angaraa5/leo/50': 'a88368d3a15b5994',
+  'angaraa5/leo/50': 'd3fc2e32d9968b68',
   'falcon9/leo/50': '57e6127e64ad1832',
   'falconheavy/leo/50': 'a29a30afd199865e',
   'atlasv551/leo/50': '85c59e6582956cd7',
@@ -140,7 +150,8 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'ariane64/gto/50': 'ff58f98356e81821',
   'vegac/sso/50': '53c77b6bfbb83c98',
   'pslvxl/sso/50': '5eec25261116f7ac',
-  'angaraa5/leo/25': '24c719fa5ecaa745',
+  'angaraa5/leo/25': '4dff442404296d0e',
+  'angaraa5/gto/50': '8df5d8dd8d117488',
 };
 
 const CASES = allCases();

@@ -2,7 +2,7 @@
  * The point-mass step schedule (plan S20-WL, Task 1; Task 3 (k), answers 27 (ก) and 28 (ก)), written to the interface
  * before the code exists:
  *
- * `astro-wl: the step schedule's events`: seven flights in point mass, each flown with `sim.step(sim.suggestedDt())`
+ * `astro-wl: the step schedule's events`: eight flights in point mass, each flown with `sim.step(sim.suggestedDt())`
  * from the clock's start to T+1,500 s or the flight's end, whichever comes first, as pre-check C flew them (past the
  * first step that leaves `ascent` and the final cut-off's tail-off; so that E3 sees Proton's third stage separate), and
  * Apollo 11's AS-506 ascent to T+700 s; every state logged before the first step and after each, and every instant
@@ -72,7 +72,7 @@ function fleetRow(key: string): MissionConfig {
   return {
     vehicleId: c.vehicle, satelliteId: 'cubesats', siteId: c.site, orbit,
     launchTime: window?.time ?? LAUNCH_TIME,
-    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, undefined),
+    guidance: guidanceForVehicle(spec, DEFAULT_GUIDANCE, undefined, c.mass),
     guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: c.mass,
   };
@@ -93,6 +93,8 @@ const ROWS: { name: string; cfg: () => MissionConfig; liquidFirst: boolean; unti
   { name: 'the step-halving case\'s Falcon 9 to the ISS', cfg: f9iss, liquidFirst: true, until: 1500 },
   { name: 'ariane64/gto/50', cfg: () => fleetRow('ariane64/gto/50'), liquidFirst: false, until: 1500 },
   { name: 'vegac/sso/50', cfg: () => fleetRow('vegac/sso/50'), liquidFirst: false, until: 1500 },
+  // the only row whose core throttles at a time of its own (`throttleWithBoostersAfter`), down a ramp and up again
+  { name: 'angaraa5/gto/50', cfg: () => fleetRow('angaraa5/gto/50'), liquidFirst: true, until: 1500 },
   { name: 'soyuz21b/leo/50', cfg: () => fleetRow('soyuz21b/leo/50'), liquidFirst: true, until: 1500 },
   { name: 'falconheavy/leo/50', cfg: () => fleetRow('falconheavy/leo/50'), liquidFirst: true, until: 1500 },
   { name: 'protonm/gto/50', cfg: () => fleetRow('protonm/gto/50'), liquidFirst: true, until: 1500 },
@@ -205,14 +207,18 @@ function eventsCase(row: (typeof ROWS)[number]) {
     }
     // the strap-on throttle step: its instant (E1) and its first clamped step (E1b)
     if (spec.throttleWithBoosters !== undefined && firstIgnited) {
-      const ig = firstIgnited.s[i].it, tE = ig + 20, y = at(tE).s[i];
+      const ig = firstIgnited.s[i].it, tE = ig + (spec.throttleWithBoostersAfter ?? 20), y = at(tE).s[i];
       if (y.b.some((b) => b.att && b.ign && !b.bo)) {
         instant(`strap-on throttle step, stage ${i + 1} ${spec.id}`, tE);
         let from = NaN;
         for (let j = 0; j + 1 < snaps.length; j++) {
           if (snaps[j].t > ig + engineStartupS(spec.engine) + 1 && snaps[j + 1].s[i].lvl <= spec.throttleWithBoosters + 1e-12) { from = snaps[j].t; break; }
         }
-        within(E1b, `strap-on throttle step, stage ${i + 1} ${spec.id}: its first clamped step starts`, from, tE);
+        // the core's way up again after them, both its ends (`throttleUpAfterBoosters`)
+        const up = spec.throttleUpAfterBoosters, gone = Math.max(...at(last).s[i].b.map((b) => (b.att ? NaN : b.bot)));
+        if (up) for (const [end, since] of [['starts', up.delay], ['ends', up.delay + up.ramp]] as const) instant(`the core's way up ${end}, stage ${i + 1} ${spec.id}`, gone + since);
+        // at its level when the ramp is over, if it has one (`throttleWithBoostersRamp`)
+        within(E1b, `strap-on throttle step, stage ${i + 1} ${spec.id}: its first clamped step starts`, from, tE + (spec.throttleWithBoostersRamp ?? 0));
       }
     }
     // engine events and jettisons: the instant (E1) and the step in which the stage's counter moves (E1b)
