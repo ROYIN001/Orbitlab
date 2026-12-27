@@ -1668,7 +1668,9 @@ over a grid of eight kick angles and four pitch-program rates and keeps the comb
 largest remaining Δv that respects max-Q. No mission requires it. A candidate whose parking
 orbit lands far from the plan is screened out, and the best survivors are then flown to the
 end; when the screen rejects *every* candidate for that reason, the best of them are flown to the end anyway and the
-mission decides.
+mission decides. These flights follow the stack alone (`Simulation`'s `stackOnly`): the stages, strap-ons and
+fairing halves it lets go of are not flown on, since nothing of theirs acts on it, and its flight is the same
+number for number (`tests/stack-only.test.ts`).
 
 ### 5.3 An ascent designed for its mission
 

@@ -146,9 +146,9 @@ export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: Pit
       const rm = r + vz * half, zm = vz + vz0 * half, hm = v + vh0 * half, tm = turned + v / r * half;
       const am = accel((i + 0.5) * h), want = wanted(t + half, tm), pitch = (held ? Math.max(nose - reach, Math.min(nose + reach, want)) : want) + tm;
       const vzm = am * Math.sin(pitch) - MU_EARTH / (rm * rm) + hm * hm / rm, vhm = am * Math.cos(pitch) - zm * hm / rm, turn = hm / rm;
-      const next = v + vhm * h, before = speed(r) - v, after = speed(r + zm * h) - next;
-      if (g.a0 > 0 && after <= 0) {
-        const f = before > 0 ? before / (before - after) : 0;
+      const next = v + vhm * h, after = g.a0 > 0 ? speed(r + zm * h) - next : 1;
+      if (after <= 0) {
+        const before = speed(r) - v, f = before > 0 ? before / (before - after) : 0;
         return { r: r + zm * h * f, vz: vz + vzm * h * f, vh: v + (next - v) * f, t: t + h * f, short: 0, turned: turned + turn * h * f, low, lowSpeed };
       }
       if (held) nose = Math.max(nose - reaches, Math.min(nose + reaches, wanted(t + h, turned + turn * h)));

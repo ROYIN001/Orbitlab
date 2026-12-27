@@ -159,7 +159,8 @@ export function assessReadiness(spec: VehicleSpec, mission: ReadinessMission): R
   let insertion: InsertionProbe | null = null;
   if (!catalogue || (plan && marginalMission(spec, satellite, payloadMass, plan, mission.orbit))) {
     try {
-      insertion = probeInsertion({ ...cfg, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } });
+      // the whole flight: the review names the event it ended with
+      insertion = probeInsertion({ ...cfg, dynamics: { ...(cfg.dynamics ?? { wind: 'calm', seed: 20260919 }), model: 'pointMass' } }, undefined, true);
     } catch { insertion = null; }
     if (!insertion) items.push({ step: 'probe', code: 'probeFailed', level: 'warn', params: {} });
     else {

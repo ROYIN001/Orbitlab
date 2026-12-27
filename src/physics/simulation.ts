@@ -169,6 +169,13 @@ export class Simulation {
    * @internal read by the debris (`sim/debris.ts`) and the six-DOF's held coast (`sim/rigid-link.ts`)
    */
   readonly airEachStage: boolean;
+  /**
+   * Only the stack is flown, for a search that asks how it flies and nothing of what it has let go of: spent stages, strap-ons and
+   * fairing halves stay where they were let go. Nothing of theirs acts on the stack, so its flight is the same number for number;
+   * following them took a third to a half of a search's time. An escape's own bodies, a pilot on his parachutes among them, still fly.
+   * @internal read by the debris (`sim/debris.ts`)
+   */
+  readonly stackOnly: boolean;
   private advanceRemainder = 0;
   /** The fairing's rule at the last two point-mass step ends, from which `Staging.fairingGap` lands the next on its crossing. */
   private fairingNow: FairingSample | null = null;
@@ -226,8 +233,11 @@ export class Simulation {
     apexEveryStep?: boolean;
     /** the air asked at every stage, the vehicle's and its debris's, in both flight models, as before K2's Va1 and Da1;
      * default false */
-    airEachStage?: boolean; } = {}) {
+    airEachStage?: boolean;
+    /** only the stack is flown (`stackOnly`); default false */
+    stackOnly?: boolean; } = {}) {
     this.headless = opts.headless ?? false;
+    this.stackOnly = opts.stackOnly ?? false;
     this.burns.apexEveryStep = opts.apexEveryStep ?? false;
     this.airEachStage = opts.airEachStage ?? false;
     this.recordEquations = opts.equations ?? true;
@@ -932,7 +942,7 @@ export class Simulation {
       const event = this.aeroEnvelopeEvents.observe(s.t, s.rigid,
         { id: 'vehicle', name: this.vehicle.active?.spec.name ?? this.satellite.name, scope: 'vehicle' });
       if (event) this.events.push(event);
-      for (const body of this.debris) {
+      if (!this.stackOnly) for (const body of this.debris) {
         const event = this.aeroEnvelopeEvents.observe(s.t, body.rigid,
           { id: `debris-${body.id}`, name: body.name, scope: 'debris' });
         if (event) this.events.push(event);

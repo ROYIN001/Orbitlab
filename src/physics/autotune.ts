@@ -67,7 +67,7 @@ export function runAscent(cfg: MissionConfig, kickAngle: number, maxTurnRate = c
     guidance: { ...cfg.guidance, kickAngle, kickDuration, maxTurnRate },
     failure: { ...cfg.failure },
   };
-  const sim = new Simulation(c, { headless: true, equations: false });
+  const sim = new Simulation(c, { headless: true, equations: false, stackOnly: true });
   const flown = sim.cfg.guidance;
   let minAltCL = Infinity;
   let maxAlt = 0;
@@ -151,7 +151,7 @@ export function flyToTarget(
   cfg: MissionConfig, guidance: GuidanceParams, maxTime = 6 * 3600,
   maxSteps = cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 300000,
 ): { onTarget: boolean; misses: OrbitMiss[]; endStatus: string | null; t: number; onOrbit: boolean; nodeShiftDeg: number } {
-  const sim = new Simulation({ ...cfg, guidance, guidanceResolved: true, failure: { ...cfg.failure } }, { headless: true, equations: false });
+  const sim = new Simulation({ ...cfg, guidance, guidanceResolved: true, failure: { ...cfg.failure } }, { headless: true, equations: false, stackOnly: true });
   let guard = 0;
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
   const hit = sim.events.find((e) => e.key === 'evt.targetOrbit');
@@ -273,7 +273,7 @@ export interface InsertionProbe {
   bestPerigee: number;
   /** apoapsis at that moment, m */
   apoapsis: number;
-  /** the event the flight ended on, '' when it was still flying at the horizon */
+  /** the event the flight ended on, '' when it was still flying at the horizon; the stack's own last, unless the probe was asked for the `whole` flight */
   endedWith: string;
   /**
    * The launcher's ideal Δv left where the probe stopped (`deltaVRemaining`
@@ -315,9 +315,13 @@ export interface InsertionProbe {
  * Failure injection is deliberately disarmed: the probe asks whether the STACK
  * can reach orbit, and an armed failure is reported by the verdict separately
  * and on purpose.
+ *
+ * `whole`: fly on what the stack lets go of too, for a caller that names the
+ * event the flight ended with, which may be a spent stage coming down in its
+ * last step. Every number is the same without, for two thirds of the time.
  */
-export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HORIZON): InsertionProbe {
-  const sim = new Simulation({ ...cfg, failure: { mode: 'none', time: 0, stage: 0 } }, { headless: true, equations: false });
+export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HORIZON, whole = false): InsertionProbe {
+  const sim = new Simulation({ ...cfg, failure: { mode: 'none', time: 0, stage: 0 } }, { headless: true, equations: false, stackOnly: !whole });
   let best = -Infinity;
   let apoapsis = 0;
   let tInsertion = -1;

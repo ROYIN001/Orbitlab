@@ -708,6 +708,7 @@ export class DebrisTracker {
   stepDebris(dt: number): void {
     const omega = v3(0, 0, OMEGA_EARTH);
     if (this.flown.size > 0) this.stepFlown(this.sim.state.t);
+    if (this.sim.stackOnly) return;
     for (const d of this.sim.debris) {
       if (!d.alive || this.flown.has(d.id)) continue;
       const rigid = this.rigidDebris.get(d.id);
