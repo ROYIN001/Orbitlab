@@ -425,6 +425,9 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(gps.verdict).toMatchObject({ level: 'warn', text: tFor('en', 'setup.verdict.ownEngine') });
     // with 14 t it brings the comsat there itself
     expect(verdictFor('falconheavy', 'cape', 'gps', 'comsat', 14000).verdict.level).toBe('ok');
+  });
+
+  it('says what is left for the way where it is too little, and of a searched ascent only that the standard one misses', () => {
     // 400 kg over what Falcon 9's standard ascent brings to the station: tight, and what is left is said too
     const f9 = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
     expect(f9.text).toMatch(/has 86 m\/s left, and this orbit is at least 131 m\/s away.* Tight margin/);
