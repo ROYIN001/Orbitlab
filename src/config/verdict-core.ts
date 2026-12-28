@@ -44,6 +44,8 @@ export interface VerdictAssessment {
   cause: VerdictCause;
   /** the launch time misses the target plane by more than the tolerance */
   offWindow: boolean;
+  /** the standard ascent was flown and misses the orbit, on a mission that may still get its own (`VerdictInput.designable`) */
+  standardMisses?: boolean;
 }
 
 /** Which payload rating this target should be judged against. */
@@ -204,15 +206,25 @@ export interface VerdictInput {
  * takes for the target's (its bands of height): two impulses, in the plane it
  * is in and with the apsides in line. A flight spends more.
  */
-export function orbitGap(probe: InsertionProbe, target: MissionPlan['target']): [number, number] {
+export function orbitGap(probe: InsertionProbe, target: MissionPlan['target']): number {
   const near = (h: number, want: number, band: number): number => R_EARTH + Math.min(Math.max(h, want - band), want + band);
   const speed = (at: number, opposite: number): number => visViva(at, (at + opposite) / 2);
   const rp = R_EARTH + probe.bestPerigee, ra = R_EARTH + probe.apoapsis;
   const wp = near(probe.bestPerigee, target.perigee, perigeeTolerance(target)), wa = near(probe.apoapsis, target.apogee, apsisTolerance(target.apogee));
-  const fromApogee: [number, number] = [Math.abs(speed(ra, wp) - speed(ra, rp)), Math.abs(speed(wp, wa) - speed(wp, ra))];
-  const fromPerigee: [number, number] = [Math.abs(speed(rp, wa) - speed(rp, ra)), Math.abs(speed(wa, wp) - speed(wa, rp))];
-  return fromApogee[0] + fromApogee[1] <= fromPerigee[0] + fromPerigee[1] ? fromApogee : fromPerigee;
+  const fromApogee = Math.abs(speed(ra, wp) - speed(ra, rp)) + Math.abs(speed(wp, wa) - speed(wp, ra));
+  const fromPerigee = Math.abs(speed(rp, wa) - speed(rp, ra)) + Math.abs(speed(wa, wp) - speed(wa, rp));
+  return Math.min(fromApogee, fromPerigee);
 }
+
+/**
+ * How much of a revolution a payload that goes on alone may burn before the
+ * verdict says that it can miss: such a burn is flown in passes, and the plane
+ * and the perigee move between them. Flown on Angara-A5 without its upper
+ * stage with the catalogue's satellites, 186 missions to 310 to 17,000 km: of
+ * 66 under this share 65 arrive, of 86 between it and a whole revolution 68,
+ * of 34 above 11. No share separates them, so the note says "can".
+ */
+const LONG_BURN = 0.2;
 
 /**
  * Pre-flight feasibility verdict (audit B12), from data and the mission plan.
@@ -332,13 +344,19 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
   }
   const notes: VerdictMessage[] = [], paperShort = capability !== null && capability.ascentShortfall > 0;
+  let standardMisses = false;
   // Short on paper, but something above the ascent can make it up — which is
   // how Proton-M flies its missions in this model, and Angara-A5 its heavier
   // ones, the stages under the Briz-M being short of a direct ascent and the
   // Briz-M finishing the job. Reported rather than hidden, and not a failure.
+  // A stack that burns once and was flown to the orbit made it up itself, out
+  // of the reserve; what it has left is said, if that is less than the reserve.
   if (capability && paperShort) {
-    notes.push(capability.singleShot ? message('setup.verdict.thinReserve', { left: num(Math.round(i.insertion?.dvLeft ?? 0)) })
-      : message('setup.verdict.ascentShort', { dv: num(Math.round(capability.ascentShortfall)) }));
+    if (capability.relights || !i.insertion?.onTarget) {
+      notes.push(message(capability.relights ? 'setup.verdict.ascentShort' : 'setup.verdict.ascentShortOwn', { dv: num(Math.round(capability.ascentShortfall)) }));
+    } else if (i.insertion.dvLeft < ASCENT_MARGIN_REQUIRED) {
+      notes.push(message('setup.verdict.thinReserve', { left: num(Math.round(i.insertion.dvLeft)) }));
+    }
   }
   // At or above 90 % of the rating. Inclusive: the fleet matrix's own 90 % rows
   // land exactly on this line, and several of them are `BEYOND_CAPABILITY`.
@@ -346,20 +364,20 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
     notes.push(message('setup.verdict.tight', { mass: num(i.payloadMass), cap: num(cap), class: className }));
   }
   // In an orbit, but not the mission's: with less Δv than the way there takes,
-  // with no burn to come, or with a spacecraft whose engine is too weak for the
-  // burns. Not said where the note above has the stack short already.
+  // with no burn to come, or with a payload that has to go on alone on an
+  // engine that takes long over it. Not said where the note above has the stack
+  // short already. Where Launch looks for the mission's own ascent it is only
+  // the standard one that misses, and the panel says so beside the search.
   if (capability && i.plan && i.insertion && !paperShort && !i.insertion.onTarget) {
     const own = capability.relights ? i.insertion.dvLeft : 0, left = own + capability.spacecraftDv;
-    const burns = orbitGap(i.insertion, i.plan.target), need = burns[0] + burns[1];
-    if (!capability.singleShot && left < need) {
-      notes.push(message('setup.verdict.burnsShort', { left: num(Math.round(left)), need: num(Math.round(need)) }));
-    } else if (capability.singleShot || i.insertion.onTarget === false) {
-      notes.push(message('setup.verdict.insertedOff'));
-    } else if (own < need && i.satellite.propulsion) {
-      // the spacecraft's longest burn, s, against a revolution
-      const burn = Math.min(Math.max(...burns), need - own) * i.payloadMass / i.satellite.propulsion.thrust;
-      const a = R_EARTH + (i.insertion.bestPerigee + i.insertion.apoapsis) / 2;
-      if (burn > 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) notes.push(message('setup.verdict.weakEngine', { hours: (burn / 3600).toFixed(1) }));
+    const need = orbitGap(i.insertion, i.plan.target);
+    const short = !capability.singleShot && left < need, beside = capability.singleShot || i.insertion.onTarget === false;
+    if (short || beside) {
+      if (i.designable) standardMisses = true;
+      else notes.push(short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
+    } else if (own < 1 && i.satellite.propulsion) {
+      const burn = need * i.payloadMass / i.satellite.propulsion.thrust, a = R_EARTH + (i.insertion.bestPerigee + i.insertion.apoapsis) / 2;
+      if (burn > LONG_BURN * 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) notes.push(message('setup.verdict.weakEngine', { hours: num(burn / 3600, 1) }));
     }
   }
   // A suborbital ship brings its payload home with it, and it has only been
@@ -371,7 +389,9 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // said, but it does not turn a ready verdict into a warning.
   const dogleg = i.plan && i.plan.doglegDeg > 0
     ? message('setup.verdict.dogleg', { site: siteName(i.site), deg: i.plan.doglegDeg.toFixed(1) }) : null;
-  if (armed !== null || notes.length > 0) return say('warn', notes.length > 0 ? 'margin' : 'ready', ...notes, dogleg);
+  if (armed !== null || notes.length > 0 || standardMisses) {
+    return { ...say('warn', notes.length > 0 || standardMisses ? 'margin' : 'ready', ...notes, dogleg), ...(standardMisses ? { standardMisses } : {}) };
+  }
   return say('ok', 'ready', message('setup.verdict.readyMargin', { mass: num(i.payloadMass), cap: num(cap), class: className }), dogleg);
 }
 

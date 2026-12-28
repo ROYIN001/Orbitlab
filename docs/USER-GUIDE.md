@@ -1263,8 +1263,8 @@ marginal — the ascent stages short of the orbit they are aimed at, or the payl
 the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
 beside its strap-ons, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
-whatever the budget says; an orbit that is not the one asked for, with too little left or too
-weak an engine to correct it, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
+whatever the budget says; an orbit that is not the one asked for, with too little left to
+correct it, or a long way to go on the payload's own engine, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two

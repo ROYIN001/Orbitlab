@@ -820,7 +820,7 @@ end at a gate; PROGRESS's register holds each package's state.
   cannot read profile records, and a tab of it left open can still write the old keys, which this
   version ignores.
 - Phase 4's Russian and Thai texts, the lesson packs' among them, have not been read by a native speaker.
-- D01's fingerprints (28 point-mass flights, 21 six-DOF) are exact hashes of floating-point
+- D01's fingerprints (29 point-mass flights, 22 six-DOF) are exact hashes of floating-point
   flights: a Node or V8 upgrade could change them with no change to the code, as it could the older
   six-DOF goldens.
 - The physics has been compared with flight data for twelve of the 22 vehicles: Falcon 9

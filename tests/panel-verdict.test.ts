@@ -403,7 +403,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    */
   const circle200: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 28.6, raanMode: 'free' };
   it.each([
-    ['leo', 28000, 'ok', ''], ['leo', 30000, 'warn', 'has 0 m/s left, and this orbit is at least 433 m/s away'], ['leo', 33000, 'fail', 'does not reach orbit'],
+    ['leo', 28000, 'ok', ''], ['leo', 30000, 'warn', 'has 0 m/s left, and this orbit is at least 434 m/s away'], ['leo', 33000, 'fail', 'does not reach orbit'],
     ['iss', 24000, 'ok', ''], ['iss', 26000, 'warn', 'has 0 m/s left'], ['iss', 30000, 'fail', 'does not reach orbit'],
     [circle200, 28000, 'ok', ''], [circle200, 30000, 'warn', 'has 0 m/s left'], [circle200, 32500, 'fail', 'does not reach orbit'],
   ] as const)('flies Falcon Heavy with its boosters coming home before it says yes: %o, %i kg, %s', (orbit, mass, level, says) => {
@@ -414,14 +414,29 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(verdict.text).toContain(says);
   });
 
-  it('counts a spacecraft of its own engine only for what is left to do, and only where it is strong enough', () => {
-    // the comsat's 1.9 km/s could close the 430 m/s, but at 490 N one burn of it is longer than a revolution: the flight ends on 454 × 1 677 km
+  it('counts a spacecraft of its own engine for what is left to do, and says where that takes long', () => {
+    // the comsat's 1.9 km/s could close the 430 m/s, but at 490 N that is hours of burning, in passes: the flight ends on 454 × 1 677 km
     const comsat = verdictFor('falconheavy', 'cape', 'leo', 'comsat', 30500, {}, true).verdict;
     expect(comsat, comsat.text).toMatchObject({ level: 'warn' });
     expect(comsat.text).toContain('has to go on by its own engine');
-    // 100 kg under Falcon 9's limit to the station: tight, and what is left is said too
-    const tight = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
-    expect(tight.text).toMatch(/Tight margin.* has 86 m\/s left, and this orbit is at least 130 m\/s away/);
+    // 400 kg over what Falcon 9's standard ascent brings to the station: tight, and what is left is said too
+    const f9 = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
+    expect(f9.text).toMatch(/Tight margin.* has 86 m\/s left, and this orbit is at least 131 m\/s away/);
+    // where Launch looks for the mission's own ascent, which does bring it there, only the standard one misses
+    const own = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800, { designable: true }).verdict;
+    expect(own).toMatchObject({ level: 'warn', standardMisses: true });
+    expect(own.text).not.toContain('m/s away');
+    expect(f9.standardMisses).toBeUndefined();
+  });
+
+  it('does not refuse a stack that burns once and does without part of the reserve: Long March 2D', () => {
+    const orbit: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 63, raanMode: 'free' };
+    const { plan, insertion, verdict } = verdictFor('longmarch2d', 'taiyuan', orbit, 'cubesats', 3208);
+    expect(plan.ascentMargin).toBeGreaterThan(0);
+    expect(plan.ascentMargin).toBeLessThan(150);
+    expect(insertion?.onTarget).toBe(true);
+    expect(verdict.level, verdict.text).toBe('warn');
+    expect(verdict.text).toContain('less than the reserve the plan asks for');
   });
 
   it('works out the least way from the orbit the probe reached to the target', () => {
@@ -429,12 +444,10 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     const to = (perigee: number, apogee: number) => orbitGap(probe, { ...verdictFor('falcon9', 'cape', 'leo', 'cubesats', 5000).plan.target, perigee, apogee });
     // one burn at the apogee, from 200 to 490 km, where the band of the 500 km circle begins
     const v = (at: number, other: number) => Math.sqrt(3.986004418e14 * (2 / at - 2 / (at + other)));
-    const [first, second] = to(500e3, 500e3);
-    expect(first).toBeCloseTo(v(6878137, 6868137) - v(6878137, 6578137), 6);
-    expect(first).toBeCloseTo(82.57, 1);
-    expect(second).toBe(0);
+    expect(to(500e3, 500e3)).toBeCloseTo(v(6878137, 6868137) - v(6878137, 6578137), 6);
+    expect(to(500e3, 500e3)).toBeCloseTo(82.57, 1);
     // inside the target's bands already: nothing to do
-    expect(to(200e3, 500e3)).toEqual([0, 0]);
+    expect(to(200e3, 500e3)).toBe(0);
   });
 
   it('leaves the app default and the accepted fleet rows alone', () => {

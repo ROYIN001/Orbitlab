@@ -2591,7 +2591,7 @@ export class SetupPanel {
     }
     if (this.designMessage) box.append(this.el('p', 'field-note', this.designMessage));
     if (!this.canDesign() || this.tuning) return;
-    const misses = this.standardMisses || v.cause === 'noInsertion';
+    const misses = this.standardMisses || v.standardMisses || v.cause === 'noInsertion';
     if (this.searchesFirst()) {
       if (misses) box.append(this.el('p', 'field-note', t('setup.design.will')));
       return;

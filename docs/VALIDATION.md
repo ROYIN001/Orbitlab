@@ -1885,21 +1885,21 @@ in the URM-2, and the panel says so. Circles of 200 to 300 km are reached; 300 k
 *The Δv.* The model's own sum of what is left (`deltaVRemaining`: the readout in flight, the panel's verdict, the planner's choice of a first orbit, the Build section's table) burnt a core at full thrust beside its
 strap-ons, also one that is throttled back there. Two launchers have such a core, Angara-A5 (down to 30 % from T+44 to T+51 s) and Falcon Heavy (55 % from T+17.5 s). In the sum it ran dry with the strap-ons and their empty casings were carried
 on nothing; in flight Angara's has half its propellant left when they go, and Falcon Heavy's a third (four tenths with its boosters coming home). On the three stages the sum was short by 610 m/s with 24.5 t and by 960 with nothing on top (18 t: 680), so the panel called 18 t to 200 km beyond the rocket, where the flight takes 23.7 t. It now counts
-the seconds of full flow under the throttle (`coreTimeBeside`, `src/physics/vehicle.ts`), which gives Angara-A5 / Briz-M 440 to 630 m/s more and Falcon Heavy 250 to 410, and so do the Build section's figures and its warning of a high acceleration. With 22 t it leaves the core 67.9 t at the
+the seconds of full flow under the throttle (`coreTimeBeside`, `src/physics/vehicle.ts`), which gives Angara-A5 / Briz-M 440 to 630 m/s more and Falcon Heavy 250 to 410, or 410 to 610 with its boosters coming home, and so do the Build section's figures and its warning of a high acceleration. With 22 t it leaves the core 67.9 t at the
 strap-ons' cut-off, and the flight leaves 67.3 t. §10 has what moved.
 
 *The panel's verdict.* It refused a stack that burns once as soon as its margin on paper fell under the reserve of 150 m/s, which is where the last tenths of a tonne that do fly stand. Its check flight now decides: a stack that it brings
-to the orbit asked for gets a caution, with what it has left. A caution also says when a check flight ends in an orbit that is not this one: with no burn to come, with less left than the least way from there takes (`orbitGap`), or with a
-spacecraft that has to go on by itself on an engine too weak for it, whose one burn is longer than a revolution (the 22 N of the catalogue's Earth-observation and science satellites). And a rocket whose core is held back beside its strap-ons is always check-flown, whatever its margin on paper: the sum that was too low had by chance sent most of Falcon Heavy's lost missions to that check, and the right one would have
+to the orbit asked for gets a caution, with what it has left. A caution also says when a check flight ends in an orbit that is not this one: with no burn to come, or with less left than the least way from there takes (`orbitGap`). Where the payload has to go on alone on its own engine, and that takes more than a fifth of a revolution of burning,
+the caution says that it can miss: such a burn is flown in passes, and the plane and the perigee move between them. Of 186 such missions of `angaraa5leo` with the catalogue's satellites, to 310 to 17,000 km, 65 of the 66 under that share arrive, 68 of the 86 between it and a whole
+revolution and 11 of the 34 above. And a rocket whose core is held back beside its strap-ons is always check-flown, whatever its margin on paper: the sum that was too low had by chance sent most of Falcon Heavy's lost missions to that check, and the right one would have
 called 32 to 36 t to 500 km ready with its boosters coming home, where the flight is lost. `angaraa5leo` to 200 km from Plesetsk is ready to 22 t, a caution to 23.7 t and refused from 23.75 t.
-Checked on 538 missions of the three vehicles flown to their end (circles of 200 to 800 km, 200 × 1,000 km, the app's presets, an inert payload, the communications satellite and the crew ship, both pads, Falcon Heavy with and without its boosters
-coming home): of 265 called ready 263 arrive, and of the 146 refused none does but three over the published rating. The two that do not arrive are the communications satellite with 9.5 and 10 t to 500 km: its engine turns the plane
-while it raises the perigee, which costs it the orbit with some payloads from 7.5 to 10 t, and the panel does not see it. Soyuz-2.1a is not check-flown under 90 % of its rating, so the panel still calls the Earth-observation satellite to the
-sun-synchronous orbit ready on it, and it misses.
+Checked on 601 missions of the three vehicles flown to their end (circles of 200 to 800 km, 200 × 1,000 km, the app's presets, an inert payload, the crew ship and four satellites with engines, both pads, Falcon Heavy with and without its boosters
+coming home): all 257 called ready arrive, and of the 146 refused none does but three over the published rating. The one mission found that is called ready and does not arrive is the weather satellite's engine under 4 t from Plesetsk to 500 km, 2 km under the
+band. Soyuz-2.1a is not check-flown under 90 % of its rating, so the panel still calls the Earth-observation satellite to the sun-synchronous orbit ready on it, and it misses.
 
 *Seen on the way.* Angara's kerosene engines had the plume of Proton's hypergolic ones, because the drawing told them apart by a specific impulse under 340 s and the RD-191 has 337. The line is at 330 s now, between Proton's 327 and Angara's 337.
 In six-DOF the URM-2 has jets for roll only, as before, so after its cut-off nothing holds its nose. Left as it was, on eight of the fifteen vehicles with strap-ons: for the last 0.7 to 3 s before they
-separate, empty, the Δv readout has the core carry them to its end, and shows 2,000 to 4,000 m/s too little.
+separate, empty, the Δv readout has the core carry them to its end, and shows 2,000 to 4,000 m/s too little at half the rated payload (from 1,300 near the full one to 8,200 with next to nothing on top).
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -3942,17 +3942,17 @@ T02 re-check fixtures were written again with `--force` for the same reason: the
 aborted at T+60 s (`class-abort`) now peaks at 17.48 g instead of 15.27 g, and every other record
 came out bit for bit (tests/recheck-fixture-build.ts).
 
-**Point-mass flights** (`tests/d01-fleet-fingerprint.test.ts`, part of `npm test`). 27 fleet
+**Point-mass flights** (`tests/d01-fleet-fingerprint.test.ts`, part of `npm test`). 29 fleet
 cases, flown as the fleet matrix flies them, each hashed (SHA-256, first 16 hex digits) over the
 state `[t, r, v]` once a second from T−10 s, the recorded telemetry and the event log:
 
-- every vehicle's `leo` row at 50 % (21);
+- every vehicle's `leo` row at 50 % (22);
 - five kick-stage and restart rows: `protonm/gto/50`, `soyuz21b/gto/50`, `ariane64/gto/50`,
   `vegac/sso/50`, `pslvxl/sso/50`;
 - `angaraa5/leo/25`, because `angaraa5/leo/50` was a break-up at T+179 s when they were
-  recorded, before its upper stages lit.
+  recorded, before its upper stages lit, and `angaraa5/gto/50`.
 
-All 27 match the hashes recorded at eedd035 (Falcon Heavy's, since F11, main's). **Met.** The
+The 27 there were at eedd035 all matched the hashes recorded there (Falcon Heavy's, since F11, main's). **Met.** The
 fleet matrix (`tests/fleet-defaults.test.ts`) passes. The test notices small changes: 1 g added to
 Electron's fairing fails `electron/leo/50` and nothing else.
 
@@ -5458,22 +5458,31 @@ figure that differs. It also moves the planner's choice between a first orbit of
 | vehicle | to | payloads whose first orbit is now the higher one | what it changes |
 | --- | --- | --- | --- |
 | Angara-A5 / Briz-M, Plesetsk | 500 km | to 550 kg | the same orbits, with 7 or 8 m/s more left |
-| Angara-A5 / Briz-M, Vostochny | 500 km; 420 km | to 1,300 kg; to 1,550 kg | the same orbits, with 5 to 19 m/s more left to 500 km and 18 to 27 less to 420 km; some payloads from 1.0 t on arrive 1.4 to 1.7 h sooner |
-| Falcon Heavy | 500 and 420 km; transfer and geostationary; sun-synchronous, which the panel refuses from its two pads | 49.5 to 54 t and 47.5 to 52 t; 43 to 48 t; 41 to 45 t | of 192 flights 23 move; none gains or loses its orbit, and the Δv left differs by 9 m/s at most |
-| Falcon Heavy, its boosters coming home | the same | 27 to 32.5 t and 26 to 31 t; 23.5 to 28.5 t; 22 to 26.5 t | counted above |
+| Angara-A5 / Briz-M, Vostochny | 500 km; 420 km; 550 km at 53° | to 1,300 kg; to 1,550 kg; to 1,100 kg | the same orbits, with 5 to 19 m/s more left to 500 and 550 km and 18 to 27 less to 420 km; some payloads from 1.0 t on arrive 1.4 to 1.7 h sooner |
+| Falcon Heavy | 500, 420 and 550 km; transfer and geostationary; GPS; sun-synchronous, which the panel refuses from its two pads | 49.5 to 54 t, 47.5 to 52 t and 47 to 51.5 t; 43 to 48 t; 41 to 45 t; 41 to 45 t | of 192 flights 23 move; none gains or loses its orbit, and the Δv left differs by 9 m/s at most |
+| Falcon Heavy, its boosters coming home | the same | 27 to 32.5 t, 26 to 31 t and 25.5 to 30.5 t; 23.5 to 28.5 t; 22 to 26.5 t; 22 to 26.5 t | counted above |
 
 Where the plane has to turn by more than 5° after the ascent, a rocket with a throttled core and a kick stage keeps the round first orbit (`parksRound`, `src/physics/mission.ts`). Without that rule Angara-A5 / Briz-M with 100 to 800 kg from
-Plesetsk to the station, 11° off the pad's lowest plane, took the ellipse of 200 × 420 km, spent 650 to 710 m/s more on the turn and ended on 409 × 420 km, a kilometre outside the band. The rule is not put on the other kick stages: tried on
-them it saved Proton-M 180 to 460 m/s to 43 and 45° and cost Vega-C up to 50 to the equator, and Electron, which ends in a wrong orbit on the way from Wallops to the equator, fell back.
+Plesetsk to the station, 11° off the pad's lowest plane, took the ellipse of 200 × 420 km, spent 650 to 710 m/s more on the turn and ended on 409 × 420 km, a kilometre outside the band. The rule is not put on the other kick stages, whose flights stay as they were. Tried on
+them it saved Proton-M 180 to 460 m/s to 43 and 45°; to the equator it cost Vega-C up to 50 m/s to 500 km and saved it 27 to 74 to 420 km; and Electron, which ends in a wrong orbit on the way from Wallops to the equator, fell back.
 
-The setup panel's verdict (F20) changes its level for these two vehicles only. Where it said "short on paper" for a mission that arrives it now says ready: Angara-A5 / Briz-M with up to 3.0 t from Plesetsk and 3.9 t from Vostochny to 500 km, and with up to
-0.9 t to the sun-synchronous orbit; Falcon Heavy with 56 t to 500 km, 52 to 54 t to the station, 21 to 23 t to a transfer orbit, and 11 to 12 t there with its boosters coming home. Where it said ready for a mission that does not arrive it is now a caution:
-Falcon Heavy with its boosters coming home, 29 t to 500 km and 25 to 27 t to the station, which run dry; and Falcon Heavy without them coming home to a circle of 200 km, which ends on 188 × 200 km, 2 km under the band, with every payload to 57 t (it did
-before; its cut-off is not mended here). What it refuses is the same at all 385 payloads compared, in steps of 1 or 2 t for Falcon Heavy and 0.3 t for Angara-A5. Of 781 payloads of 17 other vehicles two get one sentence more to the caution they had, and
-both run dry: Falcon 9 with 22.8 t and H-IIA with 10 t to the station.
+The setup panel's verdict (F20) was compared with the one before on 11,211 missions of 22 other vehicles (the history's own with them) and 4,484 of these two: every pad, the app's eleven orbits, circles of 180, 200 and 300 km and one of 200 km at 75°, twelve to
+forty payloads from the lightest to the rating, and the catalogue's satellites. Every verdict that changed, 843 without Falcon Heavy's second pad, was flown, and none of them is wrong.
+
+| vehicle | the verdict was | is now | missions |
+| --- | --- | --- | --- |
+| Angara-A5 / Briz-M | caution, short on paper | ready | to 500 km with up to 3.0 t from Plesetsk and 3.9 t from Vostochny, from there to 550 km at 53° with up to 4.1 t, to the polar orbit with up to 2.5 t, to the sun-synchronous one with up to 0.9 t, to circles of 180 to 300 km with up to 1.2 to 2.7 t |
+| Falcon Heavy | caution, short on paper | ready | 55 to 57 t to 500 km, 51 to 55 t to the station, 53 t to 550 km, 21 to 23 t to a transfer orbit; 11 to 12.5 t there with its boosters coming home |
+| Angara-A5 / Briz-M | ready | caution or refusal | GLONASS: 5.7 to 6.1 t runs dry, from 6.5 t on is lost; GPS from Vostochny: 6.1 to 6.9 t and from 7.3 t on. From Plesetsk the caution with 6.5 t and more to GPS is a refusal now |
+| Falcon Heavy, its boosters coming home | ready | caution or refusal | runs dry with 25 to 27 t to the station, 24.5 to 27 t to 550 km, 29 t to 500 km and 8 to 26 t to GPS; is lost with 27.5 t and more to 550 km and 27 t and more to GPS |
+| Falcon Heavy | ready | caution | GPS with 16 t and more, which runs dry; circles of 180 and 200 km, which end 2 km and more under the band (188 × 200 km), as they did before: the cut-off is not mended here |
+| Long March 2D | refusal | caution | circles of 180 and 200 km from Taiyuan with its heaviest payloads: the one vehicle beside these two whose level changes, in 8 of the 11,211 missions. Its margin on paper is under the reserve, and the flight arrives |
+
+Another 504 of the 11,211 keep their level, a caution for a payload at 90 % of the rating or above, and the caution now says more: that the stack ends beside the orbit (281) or runs dry short of it (126), and these all miss; that the payload's own engine has a long way to go (87, of which
+42 miss); or what is left or missing (10). Where Launch looks for the mission's own ascent first (`DESIGNED_VEHICLES`: Ariane 64, Vega-C, H-IIA, H3, PSLV, Electron and Falcon 9) the text stays, and the panel says beside the search that the standard ascent misses.
 
 Taken again, each with its reason beside it: the four rows of the two vehicles in `tests/d01-fleet-fingerprint.test.ts` and two in `tests/heavy/sixdof-fingerprint.test.ts` (both with the new vehicle's own row), whose hashes hold the readout; Angara-A5's two
-in `tests/flex-golden-harness.ts`, which carry 300 kg and so fly to the higher first orbit; and `tests/fixtures/i18n/eo-i18n-1.json` (nine new texts and four reworded in each language).
+in `tests/flex-golden-harness.ts`, which carry 300 kg and so fly to the higher first orbit; and `tests/fixtures/i18n/eo-i18n-1.json` (ten new texts and four reworded in each language).
 
 ### Angara-A5 on its published figures (2026-12-25)
 
@@ -6144,7 +6153,7 @@ npx vitest run tests/msis.test.ts tests/earth-orientation.test.ts tests/cdm.test
 npx vitest run tests/ballistic.test.ts                                           # P2.5: the fitted drag, 66 stages, NAPA-2, ~2 min
 npx vitest run --config vitest.heavy.config.ts tests/heavy/reentry-agencies.test.ts   # P2.5: re-entries the agencies' way, 100 objects
 npx vitest run tests/d01-vehicles-identity.test.ts tests/d01-fleet-fingerprint.test.ts tests/parts.test.ts tests/parts-engine-masses.test.ts tests/design-*.test.ts   # the Build section (D01–D05)
-npx vitest run --config vitest.heavy.config.ts tests/heavy/sixdof-fingerprint.test.ts   # D01: 21 six-DOF flights of 160 s, ~4 min
+npx vitest run --config vitest.heavy.config.ts tests/heavy/sixdof-fingerprint.test.ts   # D01: 22 six-DOF flights of 160 s, ~4 min
 npx vitest run tests/integrator-convergence.test.ts tests/astro-wl-steps.test.ts   # decision cadence and RK4 sub-steps
 npx vitest run tests/validation                                                   # point mass
 npx vitest run --config vitest.heavy.config.ts tests/heavy/validation-falcon9.test.ts   # six-DOF, ~6 min

@@ -125,16 +125,22 @@ describe('Angara-A5 without an upper stage', () => {
     if (kg === 300) expect(verdict.text).toContain('ends in an orbit beside this one');
   });
 
-  it('says when the payload is to go on by an engine too weak for it, as the flight finds', () => {
-    // 22 N on 2.2 t: the one burn from 200 × 600 km to the round orbit would take 3 h, and the flight stays on 199 × 605 km
-    const orbit = orbitById('sso'), site = siteById('plesetsk'), satellite = satelliteById('earthObs');
-    const cfg: MissionConfig = { ...mission(satellite.mass, 'plesetsk', 97.8), orbit, satelliteId: satellite.id, launchTime: launchWindows(orbit, site, LAUNCH_TIME, 1)[0].time };
-    const plan = planMission(cfg, site, three);
-    const verdict = missionVerdict({ spec: three, site, orbit, satellite, payloadMass: satellite.mass, inclinationDeg: plan.target.inclination * RAD,
-      plan, insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
-    expect(verdict).toMatchObject({ level: 'warn' });
-    expect(verdict.text).toContain('has to go on by its own engine');
-    expect(has(fly(cfg, () => {}, 8), 'evt.targetOrbit')).toBe(false);
+  it.each([
+    // 490 N on 5.5 t: a quarter of an hour of burning, and it arrives
+    ['comsat', 5500, 500, 'ok', 'Ready', true],
+    // 22 N on 2.2 t: more than two hours, in passes, and the flight ends on 418 × 498 km
+    ['earthObs', 2200, 500, 'warn', 'has to go on by its own engine. That takes 2.3 h of burning', false],
+    // the three stages do it out of their reserve, with nothing for the engine on top to make up
+    ['comsat', 23700, 200, 'warn', 'reaches this orbit with 3 m/s left', true],
+    // a hundred kilograms more and the engine on top has to
+    ['comsat', 23800, 200, 'warn', 'the payload’s own engine has to make up the difference', true],
+  ] as const)('says of a payload with an engine, %s with %i kg to %i km, what is left to it: %s, %s', (id, kg, km, level, says, arrives) => {
+    const cfg: MissionConfig = { ...mission(kg, 'plesetsk', 63, km), satelliteId: id }, site = siteById('plesetsk');
+    const verdict = missionVerdict({ spec: three, site, orbit: cfg.orbit, satellite: satelliteById(id), payloadMass: kg, inclinationDeg: 63,
+      plan: planMission(cfg, site, three), insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
+    expect(verdict.level, verdict.text).toBe(level);
+    expect(verdict.text).toContain(says);
+    expect(has(fly(cfg, () => {}, 30), 'evt.targetOrbit')).toBe(arrives);
   });
 
   it('does not call an orbit another one for its node: that is the launch time', () => {
