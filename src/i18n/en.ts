@@ -814,7 +814,7 @@ export const en: Record<string, string> = /* @__PURE__ */ (() => ({
   'setup.verdict.ascentShortOwn': 'The rocket is {dv} m/s short of this orbit: the payload’s own engine has to make up the difference.',
   'setup.verdict.thinReserve': 'Flown through insertion, the stack reaches this orbit with {left} m/s left, less than the reserve the plan asks for.',
   'setup.verdict.burnsShort': 'Flown through insertion, the stack has {left} m/s left, and this orbit is at least {need} m/s away.',
-  'setup.verdict.ownEngine': 'The rocket does not reach this orbit by itself: the payload’s own engine has to finish the way, and can miss it.',
+  'setup.verdict.ownEngine': 'With this ascent the rocket cannot bring the payload to this orbit, or only just: the payload’s own engine has to finish the way, and can miss it.',
   'setup.verdict.insertedOff': 'Flown through insertion, the stack ends in an orbit beside this one, and no burn follows to correct it.',
   'setup.verdict.noInsertion': 'Beyond the capability of {vehicle} with this payload and orbit: flown through insertion, the stack does not reach orbit.',
   'setup.verdict.standardShort': 'The standard ascent of {vehicle} does not reach orbit with this payload.',

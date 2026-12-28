@@ -427,12 +427,28 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(verdictFor('falconheavy', 'cape', 'gps', 'comsat', 14000).verdict.level).toBe('ok');
     // 400 kg over what Falcon 9's standard ascent brings to the station: tight, and what is left is said too
     const f9 = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
-    expect(f9.text).toMatch(/Tight margin.* has 86 m\/s left, and this orbit is at least 131 m\/s away/);
+    expect(f9.text).toMatch(/has 86 m\/s left, and this orbit is at least 131 m\/s away.* Tight margin/);
+    // short on paper too, and the second stage cannot make it up: the flight ends on 179 × 407 km
+    const station = verdictFor('falconheavy', 'cape', 'iss', 'cubesats', 56800);
+    expect(station.plan.ascentMargin).toBeLessThan(150);
+    expect(station.verdict.text).toMatch(/has \d+ m\/s left, and this orbit is at least \d+ m\/s away/);
     // where Launch looks for the mission's own ascent, which does bring it there, only the standard one misses
     const own = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800, { designable: true }).verdict;
     expect(own).toMatchObject({ level: 'warn', standardMisses: true });
-    expect(own.text).toMatch(/Tight margin.* The standard ascent of Falcon 9 Block 5 does not end in this orbit with this payload/);
+    expect(own.text).toMatch(/The standard ascent of Falcon 9 Block 5 does not end in this orbit with this payload.* Tight margin/);
     expect(f9.standardMisses).toBeUndefined();
+    const vegac = verdictFor('vegac', 'kourou', 'polar', 'cubesats', 2970, { designable: true }).verdict;
+    expect(vegac).toMatchObject({ level: 'warn', standardMisses: true });
+  });
+
+  it('keeps for the way what a flight spends over the least of it', () => {
+    // Briz-M with 40 m/s over the least way to GPS: it runs dry on 19 572 × 20 092 km, under the band
+    const thin = verdictFor('angaraa5', 'vostochny', 'gps', 'cubesats', 5880);
+    const over = thin.insertion!.dvLeft - orbitGap(thin.insertion!, thin.plan.target);
+    expect(over).toBeGreaterThan(0);
+    expect(over).toBeLessThan(100);
+    expect(thin.verdict.level, thin.verdict.text).toBe('warn');
+    expect(verdictFor('angaraa5', 'vostochny', 'gps', 'cubesats', 5600).verdict.level).toBe('ok');
   });
 
   it('does not refuse a stack that burns once and does without part of the reserve: Long March 2D', () => {

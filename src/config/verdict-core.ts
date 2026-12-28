@@ -217,6 +217,15 @@ export function orbitGap(probe: InsertionProbe, target: MissionPlan['target']): 
 }
 
 /**
+ * What a flight spends over `orbitGap`, at most, where little is left, m/s: its
+ * burns take time, and it makes more of them. Measured on 1,269 flights of 16
+ * rockets that had the least way in them: up to 25 m/s on 907, up to 94 on 350,
+ * where a kick stage goes far, and up to 247 on three with 3 km/s to spare. The
+ * nine that missed had 13 m/s or less over it.
+ */
+const FLOWN_LOSS = 100;
+
+/**
  * How much of a revolution a payload that flies the whole way after a single
  * burn of its rocket may burn before the verdict says that it can miss: such a
  * burn is flown in passes, and the plane and the perigee move between them.
@@ -226,8 +235,7 @@ export function orbitGap(probe: InsertionProbe, target: MissionPlan['target']): 
  *
  * No share helps where the rocket's last stage runs dry on the way and the
  * payload finishes: of 261 such missions, on twelve rockets and to every preset
- * but the geostationary one, 171 arrive, long burns and short. So both notes
- * say "can".
+ * but the geostationary one, 171 arrive, long burns and short.
  */
 const LONG_BURN = 0.2;
 
@@ -348,17 +356,34 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   if (i.siteReassigned) {
     return say('warn', 'siteChanged', message('setup.verdict.siteChanged', { site: siteName(i.site) }));
   }
-  const notes: VerdictMessage[] = [], paperShort = capability !== null && capability.ascentShortfall > 0;
+  const notes: VerdictMessage[] = [];
+  // Flown into an orbit that is not the mission's yet: with too little Δv for the
+  // way there, with no burn to come, or with a payload whose own engine has to
+  // finish. Where Launch looks for the mission's own ascent it is only the
+  // standard one that falls short.
   let standardMisses = false;
+  if (capability && i.plan && i.insertion && !i.insertion.onTarget) {
+    const own = capability.relights ? i.insertion.dvLeft : 0, left = own + capability.spacecraftDv;
+    const need = orbitGap(i.insertion, i.plan.target), enough = need > 0 ? need + FLOWN_LOSS : 0;
+    const short = !capability.singleShot && left < (i.satellite.propulsion ? need : enough), beside = capability.singleShot || i.insertion.onTarget === false;
+    if (short || beside) {
+      standardMisses = i.designable === true && (beside || left < need);
+      notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
+        : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
+    } else if (own < enough && i.satellite.propulsion) {
+      const burn = need * i.payloadMass / i.satellite.propulsion.thrust, a = R_EARTH + (i.insertion.bestPerigee + i.insertion.apoapsis) / 2;
+      if (capability.relights || burn > LONG_BURN * 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) notes.push(message('setup.verdict.ownEngine'));
+    }
+  }
   // Short on paper, but something above the ascent can make it up — which is
   // how Proton-M flies its missions in this model, and Angara-A5 its heavier
   // ones, the stages under the Briz-M being short of a direct ascent and the
-  // Briz-M finishing the job. Reported rather than hidden, and not a failure.
+  // Briz-M finishing the job. Reported rather than hidden, and not a failure;
+  // what the check flight says above goes before it.
   // A stack that burns once and was flown to the orbit made it up itself, out
   // of the reserve; what it has left is said, if that is less than the reserve.
-  if (capability && paperShort) {
-    if (!capability.relights && i.insertion?.onTarget === false) notes.push(message('setup.verdict.insertedOff'));
-    else if (capability.relights || !i.insertion?.onTarget) {
+  if (capability && capability.ascentShortfall > 0 && notes.length === 0) {
+    if (capability.relights || !i.insertion?.onTarget) {
       notes.push(message(capability.relights ? 'setup.verdict.ascentShort' : 'setup.verdict.ascentShortOwn', { dv: num(Math.round(capability.ascentShortfall)) }));
     } else if (i.insertion.dvLeft < ASCENT_MARGIN_REQUIRED) {
       notes.push(message('setup.verdict.thinReserve', { left: num(Math.round(i.insertion.dvLeft)) }));
@@ -368,23 +393,6 @@ export function assessMission(i: VerdictInput): VerdictAssessment {
   // land exactly on this line, and several of them are `BEYOND_CAPABILITY`.
   if (i.payloadMass >= cap * 0.9) {
     notes.push(message('setup.verdict.tight', { mass: num(i.payloadMass), cap: num(cap), class: className }));
-  }
-  // In an orbit, but not the mission's: with less Δv than the way there takes,
-  // with no burn to come, or with a payload whose own engine has to finish.
-  // Not said where the note above has the stack short already. Where Launch
-  // looks for the mission's own ascent it is only the standard one that misses.
-  if (capability && i.plan && i.insertion && !paperShort && !i.insertion.onTarget) {
-    const own = capability.relights ? i.insertion.dvLeft : 0, left = own + capability.spacecraftDv;
-    const need = orbitGap(i.insertion, i.plan.target);
-    const short = !capability.singleShot && left < need, beside = capability.singleShot || i.insertion.onTarget === false;
-    if (short || beside) {
-      standardMisses = i.designable === true;
-      notes.push(standardMisses ? message('setup.verdict.standardBeside', { vehicle: i.spec.name })
-        : short ? message('setup.verdict.burnsShort', { left: num(Math.floor(left)), need: num(Math.ceil(need)) }) : message('setup.verdict.insertedOff'));
-    } else if (own < need && i.satellite.propulsion) {
-      const burn = need * i.payloadMass / i.satellite.propulsion.thrust, a = R_EARTH + (i.insertion.bestPerigee + i.insertion.apoapsis) / 2;
-      if (own >= 1 || burn > LONG_BURN * 2 * Math.PI * Math.sqrt(a ** 3 / MU_EARTH)) notes.push(message('setup.verdict.ownEngine'));
-    }
   }
   // A suborbital ship brings its payload home with it, and it has only been
   // flown home with so much (`SHIP_RETURN_VERIFIED_PAYLOAD`).
