@@ -414,18 +414,24 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     expect(verdict.text).toContain(says);
   });
 
-  it('counts a spacecraft of its own engine for what is left to do, and says where that takes long', () => {
+  it('says when a spacecraft has to finish on its own engine: it can miss', () => {
     // the comsat's 1.9 km/s could close the 430 m/s, but at 490 N that is hours of burning, in passes: the flight ends on 454 × 1 677 km
     const comsat = verdictFor('falconheavy', 'cape', 'leo', 'comsat', 30500, {}, true).verdict;
     expect(comsat, comsat.text).toMatchObject({ level: 'warn' });
-    expect(comsat.text).toContain('has to go on by its own engine');
+    expect(comsat.text).toContain('own engine has to finish the way');
+    // the second stage runs dry on the way up to GPS with 1.8 km/s to go, and the flight ends on 215 × 15 759 km
+    const gps = verdictFor('falconheavy', 'cape', 'gps', 'comsat', 31900);
+    expect(gps.insertion?.dvLeft).toBeGreaterThan(1000);
+    expect(gps.verdict).toMatchObject({ level: 'warn', text: tFor('en', 'setup.verdict.ownEngine') });
+    // with 14 t it brings the comsat there itself
+    expect(verdictFor('falconheavy', 'cape', 'gps', 'comsat', 14000).verdict.level).toBe('ok');
     // 400 kg over what Falcon 9's standard ascent brings to the station: tight, and what is left is said too
     const f9 = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
     expect(f9.text).toMatch(/Tight margin.* has 86 m\/s left, and this orbit is at least 131 m\/s away/);
     // where Launch looks for the mission's own ascent, which does bring it there, only the standard one misses
     const own = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800, { designable: true }).verdict;
     expect(own).toMatchObject({ level: 'warn', standardMisses: true });
-    expect(own.text).not.toContain('m/s away');
+    expect(own.text).toMatch(/Tight margin.* The standard ascent of Falcon 9 Block 5 does not end in this orbit with this payload/);
     expect(f9.standardMisses).toBeUndefined();
   });
 

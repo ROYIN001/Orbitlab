@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "13ced4d132639d3e0384b4db4b0d27b6df445dac",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that adds Angara-A5 without its upper stage (S20-LV, LV-4; 2026-12-28). Fourteen keys differ between the six dumps, in all three languages: ten new (setup.verdict.ascentShortOwn, .thinReserve, .burnsShort, .insertedOff and .weakEngine, vehicle.angaraa5leo.manufacturer and .notes, stage.angaraa5leo.urm1core.name, .urm1.name and .urm2.name) and four reworded (build.fig.note, build.fig.throttledCore, build.ex.figNote, plan.item.D01); all others in order. See docs/VALIDATION.md §10."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that adds Angara-A5 without its upper stage (S20-LV, LV-4; 2026-12-28). Fifteen keys differ between the six dumps, in all three languages: eleven new (setup.verdict.ascentShortOwn, .thinReserve, .burnsShort, .insertedOff, .ownEngine and .standardBeside, vehicle.angaraa5leo.manufacturer and .notes, stage.angaraa5leo.urm1core.name, .urm1.name and .urm2.name) and four reworded (build.fig.note, build.fig.throttledCore, build.ex.figNote, plan.item.D01); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5239,
+  "unionKeys": 5240,
   "languages": {
     "en": {
-      "keys": 5239,
-      "ownKeys": 5239,
-      "raw": "790761294620d77cc686737f90c0038dede0ce561093af2655082f9595add693",
-      "resolved": "a10312588d65722d4e0bce0258da13c617afae13796545d1e4943082fca8917b"
+      "keys": 5240,
+      "ownKeys": 5240,
+      "raw": "a11e31f1d9ba0d278479352ba3bd3913b87cbedc744d464ba25e9c1bb180f9c2",
+      "resolved": "11133911ecfdd567345997c9eaf045d6597213a8eb17b0e4150bd877eea859d4"
     },
     "th": {
-      "keys": 5239,
-      "ownKeys": 5239,
-      "raw": "3c079a6018d2bbf3bf6fda8217116c8470d21697b44e82a1dbd34d5f2052a71e",
-      "resolved": "b978de47c2c6ed672b0307225727e6285a0ddd8cbcc5a5e3767e659a1d54d97c"
+      "keys": 5240,
+      "ownKeys": 5240,
+      "raw": "778d70eac299ac348ef75499b4abe4558428c0bd3ce274d16e3ebc2ef9bc9994",
+      "resolved": "6c0a28c92026f5f9ee2e3e2120154725a146ba35c8ebb097c895697d8924b641"
     },
     "ru": {
-      "keys": 5239,
-      "ownKeys": 5239,
-      "raw": "8b83aad7592470bb18ae34ec37846a44056392d2287620a540f619849d419ca7",
-      "resolved": "0f8f464a51e2c951901c7ebbfe72d547c73f4374bf550bfa221fa7bc549dcf3e"
+      "keys": 5240,
+      "ownKeys": 5240,
+      "raw": "1d0628055d8a566d126b639e9482ef0b4c967a05ba061b6f51da28e5e8ec2a38",
+      "resolved": "74c75bd0100ec0877edc8a6d94e4b250a73eb0f5f7f0f1a4d5f2a6c961552116"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "e03a0d8f791015827fcb01468e74343505f81827beeaf2c82d1606bec843c27c",
+    "setup": "e8b7f372eb89d36a81d04463455d7165d7dd503c6cc2128b64d31c3f01cc8d90",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
