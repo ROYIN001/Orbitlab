@@ -29,12 +29,15 @@ function mission(kg: number, siteId: string, inclination: number, km = 200): Mis
     guidance: guidanceForVehicle(three, undefined, undefined, kg), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: kg };
 }
-function fly(cfg: MissionConfig, watch: (sim: Simulation) => void = () => {}, hours = 3): Simulation {
-  const sim = new Simulation(cfg, { headless: true });
-  while (!sim.done && sim.state.t < hours * 3600) { sim.step(sim.suggestedDt()); watch(sim); }
+const has = (sim: Simulation, key: string): boolean => sim.events.some((e) => e.key === key);
+/** The stack alone: its flight is the same without the stages it dropped. */
+function fly(cfg: MissionConfig, watch: (sim: Simulation) => void = () => {}, until: (sim: Simulation) => boolean = () => false, hours = 3): Simulation {
+  const sim = new Simulation(cfg, { headless: true, equations: false, stackOnly: true });
+  while (!sim.done && sim.state.t < hours * 3600 && !until(sim)) { sim.step(sim.suggestedDt()); watch(sim); }
   return sim;
 }
-const has = (sim: Simulation, key: string): boolean => sim.events.some((e) => e.key === key);
+/** Whether it reaches the mission's orbit, flown until it says so or names another. */
+const reaches = (cfg: MissionConfig, hours = 3): boolean => has(fly(cfg, () => {}, (sim) => has(sim, 'evt.targetOrbit') || has(sim, 'evt.offTargetOrbit'), hours), 'evt.targetOrbit');
 
 describe('Angara-A5 without an upper stage', () => {
   it('is Angara-A5 with its Briz-M left off', () => {
@@ -72,7 +75,7 @@ describe('Angara-A5 without an upper stage', () => {
   });
 
   it('does not take the 24.5 t of the environmental statement from Plesetsk: the maker has 24 t there', () => {
-    expect(has(fly(mission(24500, 'plesetsk', 63)), 'evt.targetOrbit')).toBe(false);
+    expect(reaches(mission(24500, 'plesetsk', 63))).toBe(false);
   });
 
   it('counts in its Δv what the core saves beside its strap-ons, as the flight leaves it', () => {
@@ -120,7 +123,7 @@ describe('Angara-A5 without an upper stage', () => {
     const verdict = missionVerdict({ spec: three, site, orbit: cfg.orbit, satellite: cubesats, payloadMass: kg, inclinationDeg: inc,
       plan, insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
     expect(verdict.level, verdict.text).toBe(level);
-    expect(has(fly(cfg), 'evt.targetOrbit'), verdict.text).toBe(arrives);
+    expect(reaches(cfg), verdict.text).toBe(arrives);
     if (kg === 23700) expect(verdict.text).toContain('reaches this orbit with 3 m/s left');
     if (kg === 300) expect(verdict.text).toContain('ends in an orbit beside this one');
   });
@@ -142,17 +145,15 @@ describe('Angara-A5 without an upper stage', () => {
       plan: planMission(cfg, site, three), insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
     expect(verdict.level, verdict.text).toBe(level);
     expect(verdict.text).toContain(says);
-    expect(has(fly(cfg, () => {}, 30), 'evt.targetOrbit')).toBe(arrives);
-  });
+    expect(reaches(cfg, 30)).toBe(arrives);
+  }, 30_000); // the 22 N engine is flown for most of a day: 1.5 s here, and a slow runner takes up to three times as long
 
-  it('does not call an orbit another one for its node: that is the launch time', () => {
+  it.each([[0, true], [6, false]])('does not call an orbit another one for its node: that is the launch time, %i min late', (late, arrives) => {
     const orbit: OrbitSpec = { ...mission(20000, 'plesetsk', 63).orbit, raanMode: 'fixed', raan: 90 }, site = siteById('plesetsk');
     const window = launchWindows(orbit, site, LAUNCH_TIME, 1)[0].time;
-    for (const late of [0, 6]) {
-      const cfg: MissionConfig = { ...mission(20000, 'plesetsk', 63), orbit, launchTime: new Date(window.getTime() + late * 60e3) };
-      expect(probeForVerdict(cfg).onTarget, `${late} min late`).toBe(true);
-      expect(has(fly(cfg), 'evt.targetOrbit'), `${late} min late`).toBe(late === 0);
-    }
+    const cfg: MissionConfig = { ...mission(20000, 'plesetsk', 63), orbit, launchTime: new Date(window.getTime() + late * 60e3) };
+    expect(probeForVerdict(cfg).onTarget).toBe(true);
+    expect(reaches(cfg)).toBe(arrives);
   });
 });
 
@@ -166,7 +167,7 @@ describe('Angara-A5 / Briz-M with its core counted right', () => {
     const plan = planMission(cfg, site, withBriz);
     expect(plan.ascentMargin).toBeGreaterThan(300);
     expect(plan.insertionApoapsis).toBe(plan.insertionAltitude);
-    const sim = fly(cfg, () => {}, 8), el = achievedElements(sim), log = `${el.periapsisAlt} x ${el.apoapsisAlt}`;
+    const sim = fly(cfg, () => {}, undefined, 8), el = achievedElements(sim), log = `${el.periapsisAlt} x ${el.apoapsisAlt}`;
     expect(has(sim, 'evt.targetOrbit'), log).toBe(true);
     expect(el.i * RAD).toBeCloseTo(51.6, 0);
   });
