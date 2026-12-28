@@ -5512,10 +5512,11 @@ rating to a low orbit rose from 346 to 439 kg and misses its bound (§8). A seco
 
 Two more things show in Build. Its rating to a transfer orbit is 0 kg, as in the catalogue (127 before, on the kick stage's 150 kg). And the range of propellant fractions outside which it warns is the
 catalogue's own, so it now begins at 33 % and not 50: a kick stage of 40 kg with 20 kg of propellant would otherwise be called implausible.
+The staging page takes a structural ratio up to 0.7 (0.6 before), for the same stage, and says that Electron's stages have no optimum at its own Δv, as Vega-C's have none.
 
 Build's stage table, like the test stand, still works from full thrust: it says 261 s for the second stage, which burns 390 in flight. The Δv is the same either way.
 
-Taken again, each with its reason beside it: that fingerprint, `tests/fixtures/vehicles-pre-d01.json` (only Electron differs), `tests/fixtures/i18n/eo-i18n-1.json` (two new texts in each language, for the batteries), one row of `tests/design-ratings.test.ts`
+Taken again, each with its reason beside it: that fingerprint, `tests/fixtures/vehicles-pre-d01.json` (only Electron differs), `tests/fixtures/i18n/eo-i18n-1.json` (two new texts in each language, for the batteries), one row each of `tests/design-ratings.test.ts` and `tests/design-staging-model.test.ts`
 and the list of `tests/validation/timelines.test.ts`. In the heavy suite the same list in `tests/heavy/validation-timelines.test.ts` and Electron's hash in `tests/heavy/sixdof-fingerprint.test.ts`; a new file there, `electron-remainder.test.ts`, flies F34 (§3).
 
 ### Angara-A5 without its upper stage, and the Δv left (2026-12-28)

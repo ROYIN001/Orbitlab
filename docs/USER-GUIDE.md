@@ -811,7 +811,7 @@ on the drawing.
   the real vehicle** sets the rocket's own split beside the best one. Saturn V's first stage takes
   3.88 km/s where the loss-free best gives it 1.75. The method counts no losses and treats each
   stage's structure as fixed; real gravity losses depend on how the Δv is split, which is one
-  reason to give a high-thrust first stage more. Falcon 9, Long March 2D, Electron and Starship
+  reason to give a high-thrust first stage more. Falcon 9, Long March 2D and Starship
   give their first stage less than the optimum.
 - **Sizing.** Give a payload, an orbit, a launch site, a fairing (or **Narrowest that fits**) and
   any **Extra Δv**; for each stage choose an engine, a structural ratio, a diameter and a
