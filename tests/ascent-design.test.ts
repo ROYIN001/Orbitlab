@@ -411,14 +411,20 @@ describe('S20-LV: an ascent designed for its mission', () => {
 
   it('flies a first stage\'s throttle by its points of time, and its nose above the airflow once the air is thin', () => {
     const base = mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 51.6 }, 8000), own = guidanceForVehicle(vehicleById('falcon9'));
-    const flown = (more: Partial<AscentDesign>): { share: (t: number) => number; angle: (t: number) => number } => {
+    const flown = (more: Partial<AscentDesign>): { share: (t: number) => number; angle: (t: number) => number; cutoff: () => number } => {
+      const cfg: MissionConfig = { ...base, guidance: { ...own, ...designedPitchOver(own, 4), design: { handoverQ: 500, ...more } },
+        dynamics: { model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: { law: 'peg', cycleS: 4 } } };
       const run = (t: number) => {
-        const sim = new Simulation({ ...base, guidance: { ...own, ...designedPitchOver(own, 4), design: { handoverQ: 500, ...more } },
-          dynamics: { model: 'pointMass', wind: 'calm', seed: 0, explicitGuidance: { law: 'peg', cycleS: 4 } } }, { headless: true, equations: false });
+        const sim = new Simulation(cfg, { headless: true, equations: false });
         while (sim.state.t < t) sim.step(sim.suggestedDt());
         return sim.state;
       };
-      return { share: (t) => run(t).throttle, angle: (t) => {
+      const cutoff = (): number => {
+        const sim = new Simulation(cfg, { headless: true, equations: false }), meco = () => sim.events.find((e) => e.key === 'evt.meco');
+        while (!meco() && sim.state.t < 300) sim.step(sim.suggestedDt());
+        return meco()!.t;
+      };
+      return { cutoff, share: (t) => run(t).throttle, angle: (t) => {
         const s = run(t), air = sub(s.v, cross(v3(0, 0, OMEGA_EARTH), s.r));
         return s.pitchCmd - Math.asin(dot(air, s.r) / norm(air) / norm(s.r)) * 180 / Math.PI;
       } };
@@ -430,6 +436,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const up = flown({ boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3 } }), level = flown({ boostThrottle: [[0, 1]] });
     expect(up.angle(115) - level.angle(115)).toBeGreaterThan(3);
     expect(Math.abs(up.angle(70) - level.angle(70))).toBeLessThan(0.1);
+    // back on the airflow when the first stage cuts off, and until the next engine steers
+    const late = flown({ handoverQ: 1, boostThrottle: [[0, 1]], noseUp: { deg: 5, belowQ: 12e3 } }), off = late.cutoff();
+    expect(late.angle(off - 12)).toBeGreaterThan(3);
+    for (const t of [off - 0.2, off + 2]) expect(Math.abs(late.angle(t)), `T+${t} s`).toBeLessThan(0.6);
   }, 60_000);
 
   it('holds the last stage at the design\'s throttle all the way up, and no stage before it', () => {

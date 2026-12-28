@@ -618,3 +618,36 @@ On the clock as it stands nothing can be seen of the mending in height: most of 
 - The four press kits behind the fairing's time are those of groups 6-95, 10-41, 15-13 and 17-31. Only the last is in this set.
 - The last four points were made clearer at the reference seat's asking, before the opening. No bound changed.
 - The set is opened once. A mending after it is not proven by it.
+
+**The result.** The set was opened once, at 22:30 UTC on 28 December, after the terms and the 63 flights. The reference seat scored it from the text of these terms with a scorer of its own; the two agree within 0.02 points.
+
+| Mean over 21 flights | height | speed | the same on the clock as it stands |
+|---|---|---|---|
+| The mended design | 1.97 % | 2.02 % | 7.2, 3.0 % |
+| The design before | 3.37 % | 3.87 % | 7.6, 4.0 % |
+| Falcon 9's own guidance | 3.69 % | 6.19 % | 6.8, 5.3 % |
+
+**T1 to T6 hold**, in both readings. The first stage's cut-off is 1.1 s off on the mean (20 flights; 2.8 s at most). Beside the pass:
+
+- Group 17-10, listed at 17.5 t to a sun-synchronous orbit, reaches no orbit, before or after. T4 cannot see that. Group 17-12 of the fourth set is the same case.
+- Group 6-13, of 2023, is the one flight farther off in height than before (5.3 against 4.8 %).
+- On the clock as it stands the own guidance is nearer in height than the mended design on 13 of the 21. No term asked for it.
+- Without group 17-31, whose timeline had been seen, the means are 1.98 and 1.99 %.
+
+**After the exam: the nose at staging.** On main Falcon 9's designed ascents turned over in six-DOF between the first stage's cut-off and the second stage's ignition, when no engine steers: the nose was let go 8° above the airflow, and in strong wind the flight stages in thicker air. The mending above made it rarer. One more change cures it in calm air: the nose starts back to the airflow 6 s before the cut-off (`NOSE_DOWN_TIME`, src/physics/guidance.ts).
+
+| How far the nose turns in the 40 s after the cut-off, six-DOF | main `1fdf8023` | examined, `4ffb14d2` | now |
+|---|---|---|---|
+| 5 t to 500 km, drone ship, calm | 290° | 28° | 7° |
+| 16.5 t, the same | 60° | 20° | 10° |
+| 1 t, recovery without a named landing place, calm | 109° | 222° | 15° |
+| 5 t, drone ship, crosswind | breaks up | 512° | 85° |
+| 5 t, drone ship, shear | breaks up | 914° | 367° |
+
+It moves the ascents by 0.6 km at most. The 21 flights come out at 1.94 and 2.02 %, the 23 and 21 open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. These figures come after the opening and are not proof; the exam is that of `4ffb14d2`.
+
+**What stays open.**
+
+- In the reference winds the first stage's gravity turn sinks 10 to 19 km below its calm path, so it stages in thick air. The own guidance closes its loop there and the design does not. It is the next work on this flight.
+- In the second stage's burn the model stays 100 to 170 m/s short of the flights until the cut-off. The published thrust and specific impulse are kept.
+- Light payloads are read from 23 open flights and proven by no closed one.

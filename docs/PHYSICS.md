@@ -1714,7 +1714,8 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
-  holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`).
+  holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
+  back on the airflow at the cut-off, because no engine steers from there to the next ignition.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
