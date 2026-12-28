@@ -595,7 +595,7 @@ A plan that means to cut off at 135 km is judged on that height and not on the 1
 | | height | speed |
 |---|---|---|
 | 23 of the third exam, before | 3.6 % (9.3 on the clock as it stands) | 4.1 % (5.9) |
-| the same, now | 3.1 % (9.7) | 3.1 % (4.9) |
+| the same, now | 3.1 % (9.9) | 3.1 % (4.9) |
 | 21 of the fourth exam, Starlink, before | 3.4 % (8.5) | 3.7 % (4.0) |
 | the same, now | 1.9 % (7.9) | 1.9 % (3.1) |
 
@@ -612,5 +612,9 @@ On the clock as it stands nothing can be seen of the mending in height: most of 
 - T3: nearer than Falcon 9's own guidance on 7 flights of 10, in height and in speed.
 - T4: no orbit lost that the app before the mending reached.
 - T5: at most 10 % on the clock as it stands, as in the earlier exams.
-- T6: the first cut-off within 3 s on the mean, read 3 s late.
+- T6: the first stage's cut-off (the row marked `meco`, which the source infers from the overlay's speed) within 3 s on the mean, read 3 s late. The cut-off of the second stage is not judged: ten of the 21 flights have no reading of it.
+- The heights are compared as they stand, with no conversion from the ground to the equatorial radius: the 3 to 8 km between the two are part of the error.
+- The overlay shows height in steps of 0.1 km below 100 km. At T+30 s one step is 5 to 7 % of the height, up to 0.4 points on a flight's mean. The rows stay as §6 has them.
+- The four press kits behind the fairing's time are those of groups 6-95, 10-41, 15-13 and 17-31. Only the last is in this set.
+- The last four points were made clearer at the reference seat's asking, before the opening. No bound changed.
 - The set is opened once. A mending after it is not proven by it.

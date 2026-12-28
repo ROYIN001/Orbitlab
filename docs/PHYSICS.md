@@ -1711,8 +1711,12 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
   vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
-  launch site; its design also carries the throttle read from its webcasts (`BOOST_THROTTLE`) and
-  holds the nose 8° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`).
+  launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
+  the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
+  load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
+  holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`).
+- **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
+  as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
 - **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
@@ -1741,7 +1745,7 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   tried as well and win when they reach the target.
 - **A transfer orbit** on Falcon 9, Falcon Heavy, H-IIA 202 and H3 passes through a near-circular
   parking orbit first (`TRANSFER_PARKING`), cut off at the height their operators show
-  (`parkingCutoff`: 165 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
+  (`parkingCutoff`: 160 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
   PSLV-XL enters a high ellipse in one burn that ends 5 to 25° past its perigee.
 - **Launch time**: a flight that leaves on a published azimuth turns into its plane late and comes
   out up to 4° east of it. The design carries that angle (`nodeShiftDeg`), and its launch windows
@@ -1796,8 +1800,9 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
 - **Insertion orbit**: circular at the target perigee if it is at or below 300 km, otherwise a
   200 km parking orbit. On two kinds of flight Falcon 9 goes lower, as its real ones do (`OWN_LOW_INSERTION`, `src/data/insertion-heights.ts`,
   with the sources in `src/data/insertion-practice.ts`): 12 t or more to a circle of 260 to 300 km is cut off
-  at 140 km and raised half a revolution later, which is how Starlink is flown, and an orbit
-  with its perigee above 300 km and its apogee above 2000 km is reached through 165 km. The 12 t are the last whole tonne that the straight climb takes to every one of
+  at 135 km and raised half a revolution later, which is how Starlink is flown, and an orbit
+  with its perigee above 300 km and its apogee above 2000 km is reached through 160 km (140 and 165 km until 2026-12-28, and in the measurements below: the webcasts show
+  the height above the ground, the app counts from the equatorial radius). The 12 t are the last whole tonne that the straight climb takes to every one of
   these circles that Falcon 9's own pads reach on a heading inside their corridor: with the booster kept for a drone ship, 12.2 t to 300 km at 112.4°, the end of Vandenberg's corridor, run the second stage dry, and so do 13.03 t to 285 × 293 km at
   97.6° ([VALIDATION.md](VALIDATION.md) §10). A remix with other stages keeps the plan's heights: the 12 t were measured on Falcon 9's own, and with a second stage 0.7 as long 19 t to 285 km
   go straight in and do not arrive through 140 km. The plan's heights stay with a crew, with a lighter payload (which stages higher and has
@@ -1806,7 +1811,7 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   swung by 31° in six-DOF (3 t to 140 km) where it swings 3.6° straight in. A circle above 300 km keeps the 200 km parking orbit, although the
   flights of 2025 and 2026 cut off at 154 to 170 km on the way to one. With 165 km for all of them the 23 flights of the third set come a little nearer (15.8 % in height and 5.8 %
   in speed, from 16.8 and 6.0 %), but a Falcon 9 with an engine out then lifts the 23 t of lesson 3.1, which have to be too much for it, and the placement test's Falcon 9
-  moves ([S20-LV](development/plan/S20-LV.md) §16). The searched ascents do go through 165 km. The ascent aims straight at a transfer ellipse whose apogee is the
+  moves ([S20-LV](development/plan/S20-LV.md) §16). The searched ascents do go through 160 km. The ascent aims straight at a transfer ellipse whose apogee is the
   target (capped at 2000 km) **only when the stages that have to deliver its perigee speed can
   actually do so** — ideal Δv against perigee speed + `ASCENT_LOSS_ALLOWANCE` − the Earth-rotation
   credit + `ASCENT_MARGIN_REQUIRED`. Both constants live in `src/physics/mission.ts` and their
@@ -1995,7 +2000,8 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   three rules that are really one rule: the ascent may cut off on a transfer ellipse at that
   perigee (above), nothing under it is reported as a parking orbit, and a stack that is still
   meant to reach orbit is never flown below it — no burn is commanded and no coast accepted
-  whose perigee is under the floor while the vehicle is sinking back into measurable air. The
+  whose perigee is under the floor while the vehicle is sinking back into measurable air. A plan that means to
+  cut off lower, as Falcon 9's to a low circle does at 135 km, reports its parking orbit from there (`insertionFloor`, never under 135 km). The
   line for "measurable air" is the model's own fairing placard, 1.1 kPa, which is forty times
   below the softest structural placard in the fleet: every insertion in the matrix that works
   stays under 0.05 kPa, and the one that does not passes 1.1 kPa 86 s before it is destroyed.
