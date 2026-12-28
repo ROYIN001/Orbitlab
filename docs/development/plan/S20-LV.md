@@ -566,3 +566,51 @@ Falcon 9 on searched ascents, its booster on a drone ship, point mass unless sai
 Against the heights and speeds read from the webcasts of the three Starlink flights the ascent is 7.0 and 3.3 % off, where it was 6.8 and 3.1 % off on the wrong plane. A flight with a node to meet comes out 0.6° west of it with the 4.7° dogleg, and 0.2 to 0.3° without one.
 
 Not covered: 43° from this site, which needs a dogleg of 21°; the ISS plane, 51.6°; and headings north-west of 210°, which the range's manual allows up to 301°.
+
+## 18. Why Falcon 9 still differed from its flights, and the terms of a fifth exam (28 December 2026)
+
+**What was asked.** The owner asked for the reason why Falcon 9 in the app still differed from real flights, and for its mending. The 44 graded flights of the third and fourth exams are open, with a reading of the overlay every second, and served for it.
+
+**The overlay's clock.** Its speed is 3 s late (§13). Its height is later still: energy is kept on the first stage's coast above the air, and on 52 flights to a drone ship it is kept only if the height is read 2.4 s later than the speed (standard deviation 0.14 s). So the speed is read 3 s late and the height 5.4 s late. The overlay counts height from the ground below, the app from the equatorial radius; at these latitudes the overlay shows 3 to 8 km more.
+
+**What the flights show, read so.**
+
+| | was in the app | is now | read on |
+|---|---|---|---|
+| Height at T+117 s, booster to a drone ship | 36.3 km | 37.7 km | 33 flights |
+| The same, booster back to land | 41.9 km | 43.4 km | 18 flights |
+| Throttle through the speed of sound | 78 % from T+50 to 55 s | 74 to 75 %, from T+47.5 to 59 s with 5 t to T+53.5 to 55.7 s with 16.5 t | 42 flights |
+| Throttle after it | 94 % | 94.5 %, then 96.5 % from T+110 s | 42 flights |
+| Most thrust per mass of the first stage | the vehicle's | 37.2 m/s² (3.8 g) | 42 flights |
+| Load left at the cut-off, to a drone ship | 12 % | 7.6 % | 33 flights |
+| Nose above the airflow | 8° | 4° | 44 flights |
+| First cut-off of two, higher circles and transfers | 165 km | 160 km | 13 flights |
+| The same, circles of 260 to 300 km | 140 km | 135 km | 21 flights |
+| Starlink's fairing | by the heating limit, about T+200 s | 21 s after the second stage lights, T+177 s | 4 press kits, T+174 to 179 s |
+
+A plan that means to cut off at 135 km is judged on that height and not on the 140 km floor of the other vehicles (`insertionFloor`, src/physics/mission.ts). The vehicle's published masses, thrusts and specific impulses are untouched.
+
+**The 44 open flights.** Their means, with each clock. They shaped the figures above, so this is no proof.
+
+| | height | speed |
+|---|---|---|
+| 23 of the third exam, before | 3.6 % (9.3 on the clock as it stands) | 4.1 % (5.9) |
+| the same, now | 3.1 % (9.7) | 3.1 % (4.9) |
+| 21 of the fourth exam, Starlink, before | 3.4 % (8.5) | 3.7 % (4.0) |
+| the same, now | 1.9 % (7.9) | 1.9 % (3.1) |
+
+On the clock as it stands nothing can be seen of the mending in height: most of what is left there is the clock.
+
+**The terms of the fifth exam, written before its set is opened.**
+
+- The set is 21 Starlink flights of 2023 to 2026, drawn from what no exam had used, by the rule of §13 (`exam5/set5/RULE.md`, sha256 `a54db578…`). The closed file has sha256 `6b638bee…`. Their masses are estimates and no flight with a light payload is among them, so a pass speaks for heavy payloads to low circles alone.
+- Seen before: the printed timeline of group 17-31 (first cut-off, fairing, second cut-off), read before the draw. No height or speed of it was seen.
+- The method is frozen at `4ffb14d2` (D-64 hash `c7561c99…`). Its 21 flights, those of main `1fdf8023` and those of Falcon 9's own guidance there were flown before the opening; their files together have sha256 `cac1386b…`.
+- Main reading: speed 3 s late, height 5.4 s late. Second reading: each pair of group and site has one vote. Both must hold in each term.
+- T1: height and speed at most 3 % off on the mean. The bound of the earlier exams was 10 %; the app before the mending stands at 3.4 and 3.7 % on the like flights that are open.
+- T2: nearer than the app before the mending on 7 flights of 10, in height and in speed.
+- T3: nearer than Falcon 9's own guidance on 7 flights of 10, in height and in speed.
+- T4: no orbit lost that the app before the mending reached.
+- T5: at most 10 % on the clock as it stands, as in the earlier exams.
+- T6: the first cut-off within 3 s on the mean, read 3 s late.
+- The set is opened once. A mending after it is not proven by it.
