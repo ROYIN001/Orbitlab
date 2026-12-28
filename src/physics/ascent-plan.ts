@@ -144,8 +144,8 @@ const PLAN_STEP = 6, PLAN_STEPS = 48;
 
 /** Fly the pitch line from `from` until the horizontal speed is what `speed` asks for at the radius, or the burn ahead is over. */
 export function flyPlan(from: PlanState, burn: readonly PlanSegment[], line: PitchLine, speed: (r: number) => number): PlanEnd {
-  // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way. What it takes from other modules is read once: where
-  // they aren't bundled, as in the tests, each use of an import is looked up anew, and that was a third of a flight's time.
+  // Flown some hundred times a second of flight: written out in numbers, with nothing made on the way. The functions and the constant used at every step are
+  // read once: Vitest looks an import up anew at each use, which took two thirds of this function's time there.
   const { sin, cos } = Math, most = Math.max, least = Math.min, mu = MU_EARTH;
   const { p0, span, min, max } = line, dp = line.p1 - p0, swing = line.rate ?? Infinity, held = line.nose !== undefined;
   let { r, vz, vh: v } = from, t = 0, turned = 0, nose = line.nose ?? 0, low = Infinity, lowSpeed = 0;

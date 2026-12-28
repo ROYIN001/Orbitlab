@@ -62,7 +62,7 @@ import { EGM2008_20 } from '../astro/base/egm2008-20';
 import { fieldAcceleration } from '../astro/base/gravity';
 import { atmosphere } from '../physics/atmosphere';
 import { guidanceForVehicle } from '../physics/defaults';
-import { VehicleModel, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustSL, idealDeltaV, liftoffMass, liftoffThrust, solidProfile } from '../physics/vehicle';
 import { separationPressure } from '../physics/nozzle';
 
 /** The standard atmosphere's altitude of pressure `p`, m (0 at or above sea-level pressure). */
@@ -323,8 +323,8 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
   // A first stage with strap-ons has a second peak, at the end of the parallel
   // phase, when the strap-ons are nearly empty and still pushing: Long March 5
   // flies its highest acceleration there. The mass then is the Δv walk's
-  // (`deltaVRemaining`: the strap-ons' load gone and the core's full-throttle
-  // share of the same time), with the model's own simplifications — the groups
+  // (`deltaVRemaining`: the strap-ons' load gone and the core's share of the
+  // same time), with the model's own simplifications — the groups
   // burn out together, an air-lit group counted from liftoff — and every
   // engine still burning at its lowest level.
   const programme = guidanceForVehicle(spec).maxAccel;
@@ -336,7 +336,7 @@ export function designWarnings(spec: VehicleSpec, payloadKg: number, siteId?: st
     const core = stages[0].engine;
     const boosterProp = boosters.reduce((n, b) => n + b.propellantMass * b.count, 0);
     const boosterFlow = boosters.reduce((n, b) => n + b.count * b.engine.count * engineMassFlow(b.engine), 0);
-    const coreInPar = Math.min(stages[0].propellantMass, core.count * engineMassFlow(core) * (boosterProp / boosterFlow));
+    const coreInPar = Math.min(stages[0].propellantMass, core.count * engineMassFlow(core) * coreTimeBeside(stages[0], 0, boosterProp / boosterFlow));
     const mass = liftoffMass(spec, payloadKg) - boosterProp - coreInPar;
     const thrust = boosters.reduce((n, b) => n + b.count * lowestThrust(b.engine), 0)
       + (coreInPar < stages[0].propellantMass ? lowestThrust(core) : 0);

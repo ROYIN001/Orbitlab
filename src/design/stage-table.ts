@@ -5,8 +5,8 @@
  * the stage they belong to, with that stage's thrust-to-weight at ignition,
  * structural ratio and propellant fraction, and its strap-ons' own.
  *
- * The figures are ideal, as the budget core's are: vacuum Isp, full throttle,
- * no gravity or drag loss. They are worked out from the catalogue's figures,
+ * The figures are ideal, as the budget core's are: vacuum Isp, full throttle
+ * but for a core held back beside its strap-ons, no gravity or drag loss. They are worked out from the catalogue's figures,
  * which are rounded public figures (±10 %, src/data/vehicles.ts), so the
  * screen labels them as estimates.
  *
@@ -65,23 +65,13 @@ export function stageRows(fig: VehicleFigures): StageRow[] {
 
 /**
  * The throttle share a strap-on stage's core flies at while its strap-ons
- * burn, when these full-throttle figures leave that core nothing to burn
- * alone; null for any other row.
- *
- * The budget walk flies every core at full throttle (src/design/budget.ts), so
- * a core that carries its strap-ons' load at their flow runs dry with them and
- * its "core alone" phase is worth 0 m/s in 0 s. The flight does not fly it so:
- * some way into the burn (`throttleWithBoostersAfter`) it holds the core at `throttleWithBoosters`
- * until the strap-ons are gone (src/physics/vehicle.ts), and the core burns on
- * alone after they separate. Falcon Heavy's centre core (55 %) and
- * Angara-A5's URM-1 (30 %) are the two; the screen says so under the figures
- * rather than leave a real rocket's core looking as if it burned out at
- * booster separation.
+ * burn (`throttleWithBoosters`: Falcon Heavy's centre core 55 %, Angara-A5's
+ * URM-1 30 %); null for any other row. The figures count it, and the screen
+ * says so under them: it is why a core with its strap-ons' load and engine
+ * still has propellant when they are gone.
  */
 export function throttledCore(spec: VehicleSpec, row: StageRow): number | null {
-  const core = row.phases.find((p) => p.phase === 'core');
-  const share = spec.stages[row.stageIndex]?.throttleWithBoosters;
-  return core && core.mf >= core.m0 && share !== undefined ? share : null;
+  return row.phases.some((p) => p.phase === 'core') ? spec.stages[row.stageIndex]?.throttleWithBoosters ?? null : null;
 }
 
 export function stageTable(spec: VehicleSpec, payloadKg: number): StageTable {

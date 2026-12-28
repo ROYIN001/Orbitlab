@@ -32,11 +32,11 @@ const rel = (a: number, b: number): number => Math.abs(a - b) / Math.abs(b);
 
 describe('the phase walk against the model (D02–D05 budget core)', () => {
   it('covers the whole fleet', () => {
-    // The map's correction: 21 vehicles, not 18 (phase3-synth §0).
-    expect(VEHICLES.length).toBe(21);
+    // The map's correction: 21 vehicles, not 18 (phase3-synth §0); 22 with Angara-A5 without its upper stage (LV-4).
+    expect(VEHICLES.length).toBe(22);
   });
 
-  it('sums to idealDeltaV within 1e-9 for all 21 vehicles at payloadLEO/2', () => {
+  it('sums to idealDeltaV within 1e-9 for all 22 vehicles at payloadLEO/2', () => {
     for (const v of VEHICLES) {
       const sum = stageBudgets(v, PAYLOAD(v)).reduce((s, p) => s + p.dv, 0);
       expect(rel(sum, idealDeltaV(v, PAYLOAD(v))), v.id).toBeLessThan(1e-9);
@@ -147,10 +147,10 @@ describe('each phase against the rocket equation worked by hand from the spec', 
     // strap-ons run for their propellant over their flow; the core burns alongside
     // at full flow, then on alone after the casings go. Like the model's walk,
     // this counts PSLV's two air-lit PSOM-XLs from liftoff (an ideal budget's
-    // simplification, stated in src/design/budget.ts). A core cannot burn more
-    // than it carries: Falcon Heavy's and Angara A5's cores have their strap-ons'
-    // flow and load, so at full throttle they run dry with them and the
-    // core-alone phase is empty. That phase is compared with an added absolute 1e-9 m/s, fixed
+    // simplification, stated in src/design/budget.ts). A core that is throttled
+    // back beside its strap-ons (Falcon Heavy's to 55 % at once from 20 s,
+    // Angara-A5's to 30 % over 7 s from 46.5 s) burns the area under its
+    // throttle. The core-alone phase is compared with an added absolute 1e-9 m/s, fixed
     // before the comparison: a core left of a few ulps of 4e5 kg is worth
     // ~1e-11 m/s either way.
     const near = (a: number, b: number): number => Math.abs(a - b) - 1e-12 * Math.abs(b);
@@ -173,8 +173,11 @@ describe('each phase against the rocket equation worked by hand from the spec', 
       const cFlow = s0.engine.count * s0.engine.thrustVac / (G0 * s0.engine.ispVac);
       const cThrust = s0.engine.count * s0.engine.thrustVac;
       const tPar = bProp / bFlow;
-      const coreInPar = Math.min(s0.propellantMass, cFlow * tPar);
-      const ve = (bThrust + cThrust) / (bFlow + cFlow);
+      // full to `from`, the mean of a straight ramp, then the low level to the end
+      const low = s0.throttleWithBoosters ?? 1, from = low < 1 ? s0.throttleWithBoostersAfter ?? 20 : tPar, ramp = s0.throttleWithBoostersRamp ?? 0;
+      const atFull = low < 1 ? from + ramp * (1 + low) / 2 + (tPar - from - ramp) * low : tPar;
+      const coreInPar = Math.min(s0.propellantMass, cFlow * atFull);
+      const ve = low < 1 ? (bThrust * tPar + cThrust * atFull) / (bFlow * tPar + cFlow * atFull) : (bThrust + cThrust) / (bFlow + cFlow);
       const mf = m0 - bProp - coreInPar;
       expect(par.phase).toBe('parallel');
       expect(rel(par.m0, m0), `${v.id} parallel m0`).toBeLessThan(1e-12);
@@ -188,7 +191,7 @@ describe('each phase against the rocket equation worked by hand from the spec', 
       expect(rel(core.m0, m0c), `${v.id} core m0`).toBeLessThan(1e-12);
       expect(rel(core.mf, mfc), `${v.id} core mf`).toBeLessThan(1e-12);
       expect(near(core.dv, G0 * s0.engine.ispVac * Math.log(m0c / mfc)), `${v.id} core dv`).toBeLessThan(1e-9);
-      expect(rel(par.burnTime + core.burnTime, Math.max(tPar, s0.propellantMass / cFlow)), `${v.id} stage burn time`).toBeLessThan(1e-12);
+      expect(rel(par.burnTime + core.burnTime, tPar + (s0.propellantMass - coreInPar) / cFlow), `${v.id} stage burn time`).toBeLessThan(1e-12);
       checked++;
     }
     expect(checked).toBe(VEHICLES.filter((v) => v.stages[0].boosters?.length).length);

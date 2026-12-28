@@ -392,6 +392,9 @@ fill(BEYOND_CAPABILITY,
   + 'is given up at T+589 s and T+505 s (12.3 t to 500 and 600 km) and at T+328 s (22 t)',
   'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
+  'the URM-2 runs dry at T+747 s with 22.1 t, 170 m/s short of the 200 km orbit it is aimed at',
+  'angaraa5leo/sso/90');
+fill(BEYOND_CAPABILITY,
   'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (-3 m/s of margin) and 176 x 304 km of 420 (-167 m/s)',
   'falconheavy/leo/90', 'falconheavy/iss/90');
 fill(BEYOND_CAPABILITY,
@@ -411,7 +414,7 @@ fill(BEYOND_CAPABILITY,
 // 3. Architectural limits: propellant left, orbit reachable, nothing in the
 // stack that can use it.
 //
-// All four entries are single-shot stacks - no restartable stage anywhere - flown
+// Every entry is a single-shot stack - no restartable stage anywhere - flown
 // with the INERT dispenser, so the orbit the ascent cuts off in is final.
 //
 // The model flies single-burn direct insertion (see the
@@ -429,7 +432,7 @@ fill(BEYOND_CAPABILITY,
 // on `single-shot direct insertion` below — one table, not three copies of it.
 //
 // The matrix asks for 420-600 km circular orbits, above where the profile
-// closes (300 km for Soyuz-2.1a, 200 km for Long March 2D), so both stacks are aimed at the transfer orbit they CAN fly
+// closes (300 km for Soyuz-2.1a, 200 km for Long March 2D), so these stacks are aimed at the transfer orbit they CAN fly
 // accurately, reach 198-200 x 418-606 km with 0.3-2.8 km/s left and end off
 // target. That is what these vehicles do in reality too, which is why the real
 // ones fly a Fregat, a Briz-M or a second-stage vernier phase this model does
@@ -454,6 +457,9 @@ fill(ARCHITECTURE,
   'longmarch2d/leo/25', 'longmarch2d/leo/50',
   'longmarch2d/iss/25', 'longmarch2d/iss/50',
   'longmarch2d/sso/25', 'longmarch2d/sso/50', 'longmarch2d/sso/90');
+fill(ARCHITECTURE,
+  'inserts at 200 x 497 km (LEO) and 200 x 597 km (SSO) with 0.1-2.9 km/s left in the URM-2, whose published flights have one burn, and an inert payload',
+  'angaraa5leo/leo/25', 'angaraa5leo/leo/50', 'angaraa5leo/leo/90', 'angaraa5leo/sso/25', 'angaraa5leo/sso/50');
 
 // ---------------------------------------------------------------------------
 // 4. Guidance defects: delta-v available, a stage able to spend it, and the

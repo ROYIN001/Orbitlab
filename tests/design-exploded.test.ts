@@ -23,8 +23,8 @@ const overlaps = (a: DrawnPart, b: DrawnPart): boolean => {
 };
 
 describe('the catalogue parts of a vehicle (D01)', () => {
-  it('finds a body, an engine and a fairing for every stage, strap-on group and fairing of the 21 vehicles', () => {
-    expect(VEHICLES.length).toBe(21);
+  it('finds a body, an engine and a fairing for every stage, strap-on group and fairing of the 22 vehicles', () => {
+    expect(VEHICLES.length).toBe(22);
     for (const v of VEHICLES) {
       const cat = vehicleParts(v);
       v.stages.forEach((st, i) => {

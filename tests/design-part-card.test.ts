@@ -42,7 +42,7 @@ describe('sources', () => {
   });
 });
 
-describe('the cards of the 21 vehicles', () => {
+describe('the cards of the 22 vehicles', () => {
   for (const v of VEHICLES) {
     it(`${v.id}: every piece of hardware has a card with the flown numbers`, () => {
       const refs = new Set(explodedView(v).parts.map((p) => p.ref));

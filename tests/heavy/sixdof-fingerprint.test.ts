@@ -4,7 +4,7 @@
  * experimental (docs/ROADMAP-PART2-3.md, D03): multi-engine thrust for stages
  * with no layout of their own, the aero-table cache, solid grain and RCS for a
  * new stage id. Those fixes must reach only branches no catalogue stage
- * reaches, so each of the 21 vehicles must fly exactly as it did before them.
+ * reaches, so each of the 21 vehicles there were then must fly exactly as it did before them.
  *
  * Each vehicle's `leo` row at 50 % of its rated payload (tests/fleet-harness.ts,
  * `allCases`), flown as a rigid body in the crosswind of the flex goldens for
@@ -93,7 +93,13 @@
  * 'b6c6bd53f11709ac', with the turn its payload asks for (`turnRateByPayload`).
  * It touches no other vehicle.
  *
- * Heavy suite only (`npm run test:heavy`): 21 six-DOF flights of 160 s.
+ * The Δv left counts a core throttled back beside its strap-ons (2026-12-28,
+ * docs/VALIDATION.md F20 and §10). The hashed telemetry holds that figure, so
+ * angaraa5 ('2f3e9c3f10c3e3e0' before) and falconheavy ('dfbbbf4be16fecc6')
+ * moved; without the figure both hash the same as before. Angara-A5 without
+ * its upper stage (angaraa5leo) joined them; the other 19 are unchanged.
+ *
+ * Heavy suite only (`npm run test:heavy`): 22 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES, vehicleById } from '../../src/data/vehicles';
@@ -121,9 +127,10 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '5079bcfbfee86961',
   soyuz21b: 'c6f416bc17d7a211',
   protonm: '9de5babcbf5ca27b',
-  angaraa5: '2f3e9c3f10c3e3e0',
+  angaraa5: '47319fdf6cd224db',
+  angaraa5leo: 'b47863b87b4cbacd',
   falcon9: 'b5ce9a4276171ae3',
-  falconheavy: 'dfbbbf4be16fecc6',
+  falconheavy: '67de88a8fa673962',
   atlasv551: '383f90e4b7396f2e',
   vulcan: '12ecee7bd030be23',
   ariane64: '0807e44b435f4ad8',

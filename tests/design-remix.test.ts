@@ -2,7 +2,7 @@
  * Roadmap D02: remix a real rocket (src/design/remix.ts).
  *
  * The acceptance the Phase 3 map sets (§3.1):
- * - with no ops a remix IS the S02 copy, for all 21 vehicles (`toStrictEqual`
+ * - with no ops a remix IS the S02 copy, for all 22 vehicles (`toStrictEqual`
  *   `copyOf`), so it flies identically by construction; and one strap-on
  *   vehicle of another kind than the two S02 already flies (H3, solid
  *   strap-ons) is flown point-mass to prove it (`toEqual` on the recording,
@@ -37,7 +37,7 @@ const refusal = (f: () => unknown): RemixRefusal | 'accepted' | string => {
 
 describe('D02 remix: no ops is the S02 copy', () => {
   it('equals copyOf for every catalogue vehicle, with nothing estimated', () => {
-    expect(VEHICLES).toHaveLength(21);
+    expect(VEHICLES).toHaveLength(22);
     for (const v of VEHICLES) {
       const r = remix(v, [], `${v.id}-copy`, v.name);
       expect(r.spec).toStrictEqual(copyOf(v.id));

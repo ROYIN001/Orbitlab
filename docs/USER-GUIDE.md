@@ -669,13 +669,13 @@ reference.
 Build is where rockets are taken apart and put together (satellites are section 0c). Press
 **Build** in the top bar; its menu chooses Watch, Explore or Engineer. (The landing page has no
 Build chapter yet, so the top bar is the way in.) Every rocket here is made from one parts
-catalogue, the same one the 21 real rockets are assembled from, and every figure is worked out by
+catalogue, the same one the 22 real rockets are assembled from, and every figure is worked out by
 the physics the launches fly. What the builder cannot know is marked as an estimate, and the
 section below the three levels says what those estimates mean.
 
 ### Watch: real rockets, taken apart
 
-- **Choose a rocket** from the list, or step through all 21 with ‹ and ›. They are grouped into
+- **Choose a rocket** from the list, or step through all 22 with ‹ and ›. They are grouped into
   today's rockets and historical ones.
 - **The drawing** is to scale, with a scale bar at the bottom. **Taken apart** moves the stages
   apart along the axis, the strap-ons out to the sides and the fairing's two halves apart;
@@ -690,9 +690,9 @@ section below the three levels says what those estimates mean.
 - **Stage by stage** gives each stage's ideal Δv (split into "with strap-ons" and "core alone"
   where there are strap-ons, and into "from the tank it drops" and "after that" for Angara-A5's Briz-M, which sheds an empty tank), its burn time, its thrust-to-weight at ignition, its structural
   ratio ε and its propellant fraction. It is worked at half the rated low-orbit payload, with
-  vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Falcon
-  Heavy's and Angara-A5's cores show 0 m/s alone, and a note says why: the figures count them at
-  full throttle, while in flight they throttle to 55 % and 30 % beside their strap-ons. On a phone
+  vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Under Falcon
+  Heavy's and Angara-A5's a note says that their cores throttle to 55 % and 30 % beside their strap-ons, and
+  that the figures count it: it is why those cores still burn alone for a minute or two. On a phone
   each stage is a card.
 - **Inside, in 3-D** (Soyuz-2.1a and Soyuz-2.1b only), at the end of the view buttons, opens
   Orbitlab's maker's own Soyuz Anatomy models over the page: the rocket in 3-D with its tanks,

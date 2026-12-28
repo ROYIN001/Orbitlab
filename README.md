@@ -22,7 +22,7 @@ any academy, and no service or academy name or emblem is used without written pe
   (J2 oblateness in orbit), US Standard Atmosphere 1976 with an exponential upper
   atmosphere, Mach-dependent drag, pressure-dependent thrust and specific impulse,
   real staging tables, Earth-rotation velocity credit, RK4 integration.
-- **21 launch vehicles** from 16 launch sites, three of them historical (Sputnik's R-7, Vostok-K and
+- **22 launch vehicles** from 16 launch sites, three of them historical (Sputnik's R-7, Vostok-K and
   Saturn V) — see [Fleet](#fleet) below. Parallel
   boosters (including air-lit ones), hot staging, per-motor solid thrust profiles,
   throttle buckets at max-Q, acceleration limits, first-stage recovery with entry and
@@ -140,6 +140,7 @@ not directly comparable vehicle-to-vehicle, since the reference orbit differs.
 | Soyuz-2.1b / Fregat-M | RU | 3 | Baikonur, Plesetsk, Vostochny | 8,670 kg | 1,900 kg | 4,900 kg |
 | Proton-M / Briz-M | RU | 4 | Baikonur | 23,000 kg | 6,920 kg | – |
 | Angara-A5 / Briz-M | RU | 3 | Plesetsk, Vostochny | 24,500 kg | 5,200 kg | – |
+| Angara-A5, without an upper stage | RU | 2 | Plesetsk, Vostochny | 24,500 kg | – | – |
 | Falcon 9 Block 5 | US | 2 | Cape Canaveral SLC-40, Kennedy LC-39A, Vandenberg | 22,800 kg | 8,300 kg | 15,000 kg |
 | Falcon Heavy | US | 2 | Cape Canaveral SLC-40, Kennedy LC-39A | 63,800 kg | 26,700 kg | – |
 | Atlas V 551 | US | 2 | Cape Canaveral, Vandenberg | 18,850 kg | 8,900 kg | – |
@@ -346,7 +347,7 @@ satellites, and three real cases come as worksheets with answer keys and as grad
 ([docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md)).
 
 **Build** (Phase 3, roadmap D01–D05, `src/design/`, `src/ui/build/`) is the rocket builder, on a
-parts catalogue (`src/data/parts.ts`) from which the 21 vehicles are themselves assembled:
+parts catalogue (`src/data/parts.ts`) from which the 22 vehicles are themselves assembled:
 
 - **Watch** takes any of them apart, drawn to scale, with a catalogue card for each part, each
   stage's Δv, burn time and thrust-to-weight, and a five-step tour.

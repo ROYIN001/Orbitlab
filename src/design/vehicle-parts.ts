@@ -9,7 +9,7 @@
  * part a stage came from is found the way tests/parts.test.ts finds it: the
  * one stage body, strap-on body or fairing whose emitted hardware fields equal
  * the stage's, field for field. That test proves every stage, strap-on group
- * and fairing of the 21 catalogue vehicles matches exactly one part, so for
+ * and fairing of the 22 catalogue vehicles matches exactly one part, so for
  * them the answer is never ambiguous; tests/design-exploded.test.ts checks that
  * this module finds it for every one. A custom design's stage that no part
  * emits gets `null`, and a caller shows it as the design's own.

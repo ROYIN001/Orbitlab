@@ -109,13 +109,13 @@ describe('the what-if figures, by hand', () => {
 });
 
 describe('the list of rockets', () => {
-  it('offers all 21, today\'s fleet first, then the historical ones', () => {
+  it('offers all 22, today\'s fleet first, then the historical ones', () => {
     const entries = pickerEntries(VEHICLES);
-    expect(entries.length).toBe(21);
+    expect(entries.length).toBe(22);
     expect(new Set(entries.map((e) => e.id))).toEqual(new Set(VEHICLES.map((v) => v.id)));
     // historical: every engine it flies is a historical catalogue part (D01)
     expect(entries.filter((e) => e.group === 'historical').map((e) => e.id)).toEqual(['h2a202', 'sputnik8k71ps', 'vostok8k72k', 'saturnv']);
-    expect(entries.findIndex((e) => e.group === 'historical')).toBe(17);
+    expect(entries.findIndex((e) => e.group === 'historical')).toBe(18);
     expect(isHistorical(vehicleById('falcon9'))).toBe(false);
     expect(entries.find((e) => e.id === 'falcon9')!.label).toBe('Falcon 9 Block 5 (US)');
   });

@@ -38,7 +38,7 @@
  * parts design can be found that assembles to exactly that spec — found part
  * by part, and then checked whole — and otherwise as the base of a remix with
  * no changes, which is exactly that spec too. Either way the vehicle loaded
- * is the vehicle saved, to the last field (tested for all 21 catalogue
+ * is the vehicle saved, to the last field (tested for all 22 catalogue
  * vehicles and for remixes and parts designs).
  *
  * RATINGS. A design's payload ratings are computed by flying it

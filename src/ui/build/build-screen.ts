@@ -3,7 +3,7 @@ import { workspaceStorage } from '../../workspace/storage';
  * The Build section (roadmap Phase 3, D01–D05; docs/ROADMAP-PART2-3.md).
  *
  * Its Watch level is built: real rockets taken apart ("exploded views of real
- * rockets"). Any of the catalogue's 21 vehicles is drawn to scale from the
+ * rockets"). Any of the catalogue's 22 vehicles is drawn to scale from the
  * side, standing or moved apart — stages along the axis, strap-ons out to the
  * sides, the fairing's halves apart — each part from D01's parts catalogue.
  * Clicking a part opens its catalogue card (its engines' thrust and Isp at sea

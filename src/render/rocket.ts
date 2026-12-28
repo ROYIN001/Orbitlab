@@ -166,10 +166,11 @@ const GLOW_GEO = new THREE.CircleGeometry(1, 12);
 GLOW_GEO.rotateX(Math.PI / 2);
 GLOW_GEO.userData.shared = true;
 
-function plumeKindFor(engine: { solid?: boolean; ispVac: number }, vehicleId: string): PlumeKind {
+export function plumeKindFor(engine: { solid?: boolean; ispVac: number }, vehicleId: string): PlumeKind {
   if (engine.solid) return 'solid';
   if (engine.ispVac > 400) return 'hydrogen';
-  if (vehicleId === 'protonm' || vehicleId === 'angaraa5') return engine.ispVac < 340 ? 'hypergolic' : 'liquid';
+  // Proton's engines and the Briz-M's, 316 to 327 s; the RD-191 (337 s) and the RD-0124A burn kerosene
+  if (vehicleId === 'protonm' || vehicleId === 'angaraa5') return engine.ispVac < 330 ? 'hypergolic' : 'liquid';
   return 'liquid';
 }
 

@@ -7,7 +7,7 @@
  * Built with D01's own emitters (src/data/parts.ts: `stageSpec`,
  * `boosterSpec`, `fairingSpec`, `engineSpec`), so a design made of a catalogue
  * vehicle's parts and installation assembles to that vehicle's stages and
- * fairing exactly (tests/design-assemble.test.ts, all 21). A body of one's own
+ * fairing exactly (tests/design-assemble.test.ts, all 22). A body of one's own
  * goes through the same emitter as a catalogue body; nothing is emitted that
  * the validator's field lists do not know (src/config/vehicle-spec.ts), and
  * every field the validator requires is filled:

@@ -137,6 +137,22 @@ const SOYUZ_STRAP_ON_PROGRAMME: [number, number][] = [
 const briz = (install?: StageInstall): StageSpec => stageSpec('brizm', { restartable: true, sepDelay: 2, ignitionDelay: 3, color: '#d8d8d8', ...install });
 /** The RD-191 of a URM-1 before its cut-off, on Angara-A5's strap-ons and core. */
 const URM1_FINAL_THRUST = { level: 0.38, ramp: 8, hold: 3 };
+/**
+ * Angara-A5's three stages, with the Briz-M on them or without.
+ *
+ * The engines and separations as published (docs/VALIDATION.md, F17). The plan of flight 2, from liftoff: core to 30 % from
+ * T+44 to 51 s, strap-ons out at 206 and off at 209 s, core back to full from 214 to 220 s, out at 323 and off at 326 s, URM-2 at 328 s.
+ * The final thrust stage is the strap-ons' of flight 1 (Novosti Kosmonavtiki 02/2015); the core has the same module, and
+ * only its bench firings are published with one.
+ */
+const angaraStages = (): StageSpec[] => [
+  stageSpec('urm1core', {
+    color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3, throttleWithBoostersAfter: 46.5, throttleWithBoostersRamp: 7,
+    throttleUpAfterBoosters: { delay: 5, ramp: 6 }, finalThrust: URM1_FINAL_THRUST,
+    boosters: [boosterSpec('urm1', 4, { sepDelay: 3, finalThrust: URM1_FINAL_THRUST, color: '#f0f0f0' })],
+  }),
+  stageSpec('urm2', { sepDelay: 3, ignitionDelay: 2, color: '#f0f0f0' }),
+];
 /** Falcon 9's second stage, on Falcon 9 and Falcon Heavy. */
 const f9Stage2 = (): StageSpec => stageSpec('s2', { restartable: true, sepDelay: 3, ignitionDelay: 8, color: '#f2f2f2', accentColor: '#222' });
 
@@ -177,6 +193,7 @@ export const RATING_ORBITS: Record<string, RatingOrbit[]> = {
   vegac: [
     { rating: 'SSO', perigeeKm: 700, apogeeKm: 700, inclinationDeg: 98.2, siteId: 'kourou', source: 'https://www.esa.int/Enabling_Support/Space_Transportation/Vega/Vega-C' },
   ],
+  angaraa5leo: [{ rating: 'LEO', perigeeKm: 200, apogeeKm: 200, inclinationDeg: 63, siteId: 'plesetsk', source: 'https://mirniy.ru/engine/download.php?id=15257' }],
   longmarch2d: [
     { rating: 'LEO', perigeeKm: 200, apogeeKm: 200, inclinationDeg: 41, siteId: 'jiuquan', source: 'http://www.astronautix.com/c/changzheng2d.html' },
   ],
@@ -339,16 +356,7 @@ export const VEHICLES: VehicleSpec[] = [
     // URM-2 at T+328 s and drops the fairing at T+340 s (docs/VALIDATION.md, F14 and F17).
     fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
     stages: [
-      // The engines and separations as published (docs/VALIDATION.md, F17). The plan of flight 2, from liftoff: core to 30 % from
-      // T+44 to 51 s, strap-ons out at 206 and off at 209 s, core back to full from 214 to 220 s, out at 323 and off at 326 s, URM-2 at 328 s.
-      // The final thrust stage is the strap-ons' of flight 1 (Novosti Kosmonavtiki 02/2015); the core has the same module, and
-      // only its bench firings are published with one.
-      stageSpec('urm1core', {
-        color: '#f0f0f0', accentColor: '#c33', throttleWithBoosters: 0.3, throttleWithBoostersAfter: 46.5, throttleWithBoostersRamp: 7,
-        throttleUpAfterBoosters: { delay: 5, ramp: 6 }, finalThrust: URM1_FINAL_THRUST,
-        boosters: [boosterSpec('urm1', 4, { sepDelay: 3, finalThrust: URM1_FINAL_THRUST, color: '#f0f0f0' })],
-      }),
-      stageSpec('urm2', { sepDelay: 3, ignitionDelay: 2, color: '#f0f0f0' }),
+      ...angaraStages(),
       // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (RussianSpaceWeb), 1,000 kg empty (GCAT, "Briz-M DTB")
       briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
@@ -365,6 +373,23 @@ export const VEHICLES: VehicleSpec[] = [
     // short of its zone's centre, 7° from 24 km short of it to 81 past it, 8° 290 to 410 km past it and outside.
     guidanceDefaultsSixDof: { kickAngle: 7 },
     notes: 'Modular kerolox launcher; core throttles to 30 % while four identical URM-1 boosters burn.',
+  },
+  {
+    // The same rocket without an upper stage: its URM-2 burns once, into the orbit the payload stays on or leaves by itself. It hasn't flown
+    // so (all five launches to the end of 2026 had a Briz-M, a Persei or an Orion on top), and no flight plan of it is published.
+    id: 'angaraa5leo', name: 'Angara-A5', country: 'RU', manufacturer: 'Khrunichev',
+    // 24.5 t to 200 km at 63° (the same statement, table 1.1; `RATING_ORBITS`). The maker's page of 2017 has 24 t from Plesetsk and 24.5 t from Vostochny,
+    // and the maker's head gave 22.3 t that year without an orbit. What the model takes is in docs/VALIDATION.md, F20.
+    // The height is the drawing's: the Briz-M's 2.6 m less than with it.
+    height: 52.8, payloadLEO: 24500, payloadGTO: 0,
+    fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
+    stages: angaraStages(),
+    sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
+    // The Briz-M version's rule by payload keeps a falling URM-2 in its zone, and this URM-2 reaches orbit. What is left of that vehicle's limits is the
+    // one for its heavy payloads, and it holds here too: on 0.41 °/s none of 100 dispersed flights with 10 to 23 t is lost (docs/VALIDATION.md, F20).
+    guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.41, pitchMax: 25 },
+    guidanceDefaultsSixDof: { kickAngle: 7 },
+    notes: 'The three stages of Angara-A5 with no upper stage: one burn of the URM-2, to a low orbit of up to 300 km. A payload with its own engine goes further. Not flown so yet.',
   },
   {
     id: 'falcon9', name: 'Falcon 9 Block 5', country: 'US', manufacturer: 'SpaceX',
