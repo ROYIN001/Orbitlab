@@ -127,7 +127,7 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Soyuz-2.1b | core cut-off T+286.58 s; skirt 14.06 s after Blok I lights | derived | Arianespace's separation at 287.6 s and skirt at 300.4 s, less the 2.1a cyclogram's 1.02 s and 0.24 s; fits the manual's acceleration drop between 286.45 and 287.19 s | — | 2026-10-01 |
 | Soyuz-2.1a, 2.1b | Blok I aft skirt, 430 kg | estimate | Starsem's 2 410 kg dry Blok I less Braeunig's 1 976 kg without it | — | 2026-10-01 |
 | Soyuz-2.1a | fairing altitude floor 70 km | construction | below the 79 km and 91 km heights, so the published times (153.3 s crewed, 183.2 s cargo) decide | the fairing on its time in both models | 2026-10-01 |
-| Soyuz-2.1a | the two payload sections' fairings, 3.0 m: 9.5 m (crewed, 11S517A3) and 10.4 m (cargo, 11S517A2) long; 1 645 and 1 100 kg | input / derived / estimate | the 3.0 m: RKTs Progress for 11S517A2; the lengths: Arianespace's drawing (CSG User's Manual, Table A5-1); the masses: estimates | — | 2026-10-01 |
+| Soyuz-2.1a | the two payload sections' fairings, 3.0 m: 9.5 m (crewed, 11S517A3) and 10.4 m (cargo, 11S517A2) long; 1 645 and 1 100 kg | input / estimate | the 3.0 m: RKTs Progress for 11S517A2, taken for the crewed one too; the lengths, read off Arianespace's drawing (CSG User's Manual, Table A5-1), and the masses: estimates | — | 2026-10-01 |
 | Soyuz-2.1a | escape tower 1 740 kg; upper fairing 1 180 kg | estimate | the escape model's head (PHYSICS.md §8.3); KTRV gives the ДУ САС 855М 1 930 kg | — | 2026-10-01 |
 | Soyuz-2.1a | the four fairing motors, 135 kN for about 3 s, in pairs 0.32 s apart | input / estimate | KTRV: 56 kg, about 3 s, 2.4–4.5 tf each, flown at the middle; SoyCOM for the pairs | MS-10 92 km against 93 km | 2026-10-01 |
 | Angara-A5 | propellant and dry mass of the URM-1 strap-ons and core and of the URM-2 | derived | the working load, the load spent before liftoff and the reserves of the 2023 environmental impact statement's mass tables (F17) | 23.8 t on three stages to 200 km at 63.1° against the published 24.5 | 2026-12-24 |
@@ -879,7 +879,7 @@ MS-10's abort apogee to about 93 km by the head's mass.
 | RussianSpaceWeb, Progress MS-19 (TsUP's nominal cyclogram) | input: Blok I's ignition, the core's cut-off and separation, the skirt (286.159 / 286.399 / 287.419 / 296.779 s) |
 | RussianSpaceWeb, Progress MS-15 to MS-34 | input: the cargo fairing at T+183.2 s (183.06–183.52 s); 143 km at core separation: fit target; 43 and 91 km: checks; 193 × 240 km: the insertion |
 | RKTs Progress (via RussianSpaceWeb) | input: the cargo payload section 11S517A2's 3.0 m fairing |
-| Arianespace, Soyuz CSG User's Manual (2012), Table A5-1 | derived: the two payload sections' lengths and the crewed head with its tower, from the drawing |
+| Arianespace, Soyuz CSG User's Manual (2012), Table A5-1 | estimate: the two payload sections' lengths and the crewed head with its tower, read off the drawing |
 | Arianespace, the same, Fig. 3.2.1a | check: the drag (Soyuz-2.1b's acceleration through max Q) |
 | KTRV (MKB Iskra's parent) | input: the fairing motors РДГ 860М, 4 × 56 kg, about 3 s, 2.4–4.5 tf |
 | Roscosmos, MS-10 timeline and briefing (1 November 2018) | input: the abort 3.57 s after the strap-ons separated; the core's tail section torn off |
@@ -4001,20 +4001,66 @@ Falcon 9 59.294 m, Soyuz-2.1a 35.419 m (46.849 m with its fairing, the 46.85 m t
 drawn), Saturn V 90.15 m. Bound 1e-12 m, fixed before the first comparison. **Met.**
 
 **Findings, not filled in.** The old file recorded no source for many figures, and the parts say
-so (`UNCITED`) rather than borrow one:
+so (`UNCITED`) rather than borrow one. Counted again on 2026-12-28, after LV-1 (below).
+`tests/sources.test.ts` holds the lists by name, and they may only shrink:
 
-- 27 of 55 engine parts (29 before the RD-107A and RD-108A took Arianespace's figures on
-  2026-10-01, §3), and 5 more solid motors that cite only their peak-to-mean thrust ratio;
-- stage bodies with no cited source (no test holds how many; `UNCITED` in `src/data/parts.ts`
-  marks them; Falcon Heavy's 28 000 kg dry mass is still an estimate), and Proton-M's first
-  stage cites only its diameter;
-- 5 of 14 strap-on bodies (7 before F11, 6 before Soyuz-2's strap-ons took Arianespace's figures);
-- fairings with no cited source (no test holds how many).
+- 17 of 55 engine parts (29 at first, 27 after the RD-107A and RD-108A took Arianespace's figures
+  on 2026-10-01, §3), and 5 more solid motors that cite only their peak-to-mean thrust ratio;
+- 11 of 49 stage bodies; Falcon Heavy's 28 000 kg dry mass is still an estimate;
+- 3 of 14 strap-on bodies (7 before F11, 6 before Soyuz-2's strap-ons took Arianespace's figures);
+- 7 of 18 fairings.
 
 Four engine entries are not one real engine: RD-0213 + RD-0214, YF-24C, YF-75 and Raptor 2 /
 RVac are lumped, and the builder refuses to re-count them (below). Some propellant families are
 estimates copied from the six-DOF data (Curie as hypergolic, for one) and are not labelled as
 estimates. The six-DOF model still reads the family by stage id, not from the part.
+
+### The source ledger of five vehicles (LV-1)
+
+`src/design/part-sources.json` has one row for each number of the 33 parts that make Soyuz-2.1a,
+Soyuz-2.1b, Angara-A5, Falcon 9 and Electron: 139 numbers (thrusts, specific impulses, lowest
+throttles, masses, sizes; not the engine counts, nor the engines' own masses, which carry their
+sources in `EngineMass`). For 98 of them the row has the document, the page and its words, and each
+was checked against its document twice, by separate readers. The row also has what other documents
+print. The 51 documents carry the date and the SHA-256 of the copy that was read. **No number
+changed.**
+
+| Mark | Numbers | |
+|---|---|---|
+| published | 62 | the maker, the operator, an agency or an official document prints it |
+| secondary | 20 | only somebody else does: Wikipedia, GCAT, russianspaceweb |
+| derived | 16 | arithmetic on printed numbers gives it, and the row has the arithmetic |
+| estimate | 25 | no document that could be opened prints it for this part, and the part's own source says so |
+| placeholder | 16 | the sea-level pair of an engine that only lights in vacuum; never used |
+
+`tests/sources.test.ts` finds the parts from the vehicles themselves and holds: one row for every
+number; the row's number equal to the catalogue's; what the document prints, in its own unit, equal
+to it when rounded to the last digit the catalogue keeps; each of the document's numbers found in the
+quoted words; a mark that fits (a printed number is one number, a derived one is arithmetic,
+"published" needs a first-hand document); every document a row leans on named where the part's card
+shows it; and a number called an estimate there exactly when its row is one. Edits that each make it
+fail: a mass changed, a source removed, a document deleted, an estimate no longer named, a printed
+number edited, a link to another article, a derived number called published.
+
+**Findings, not changed here.** The main cases where the catalogue's number stands beside a better
+document's; the rest are in the rows, under `others`:
+
+| Part | Catalogue | Printed |
+|---|---|---|
+| Soyuz-2 core, length | 27.8 m | 27.10 m (Arianespace 2018) |
+| Soyuz-2.1a third stage, propellant | 22 900 kg | 22 790 to 22 830 kg, gross less empty (Starsem 2001) |
+| Angara-A5 side blocks, length | 25.7 m | 28.154 m (environmental statement 2023) |
+| Angara-A5 third stage (URM-2), length | 6.9 m | 8.148 m (the same statement) |
+| Angara-A5 fairing | 15 m and 2 000 kg | 17.705 m and 2 280 kg (the same statement, whose mass table has 2 000 kg; F17) |
+| Briz-M, propellant | 19 800 kg (the operator's page, ILS) | 18 797 kg at most, the statement's four tank loads added up; its start mass of 22.16 t fits 19 800 kg (F17) |
+| Briz-M engine, specific impulse | 326 s (325.5 in the statement) | 328.1 s (its maker, 2010) |
+| Falcon 9 stages, lengths | 42 and 15 m | 42.6 and 12.6 m (FAA 2018) |
+| Merlin 1D and Merlin Vacuum, lowest throttle | 40 % | 57 and 64 %, from the printed thrust ranges (SpaceX 2025) |
+| Electron first stage, empty and propellant | 850 and 9 700 kg | 950 and 9 250 kg (a TU Delft thesis, GCAT) |
+| Electron second stage, empty | 220 kg | 250 kg (the same two) |
+| Rutherford, 311 s | at sea level | the maker does not say at what pressure |
+
+Which of them to take is a change of flights, with its own runs.
 
 ### Engine masses (D02, D03)
 

@@ -3042,7 +3042,7 @@ g is the specific force on the body carrying them, and its peak is kept.
 | Quantity | Value | Source |
 |---|---|---|
 | Head section with the tower | 7 170 kg | Sum of the parts in `src/physics/rigid/escape.ts`: tower 1 740, fairing 1 180, orbital module 1 300, descent module 2 950 kg (the propellants are added back in, so the tower's 800 and the fairing's 176 are counted in full) |
-| Crewed fairing (11S517A3); head with the tower | 3.0 m × 9.5 m; 15.5 m (the tower 6.0 m above the nose) | Arianespace, Soyuz CSG User's Manual (2012), Table A5-1, derived from the drawing; the tower's split into truss, motor and cap is an estimate |
+| Crewed fairing (11S517A3); head with the tower | 3.0 m × 9.5 m; 15.5 m (the tower 6.0 m above the nose) | Arianespace, Soyuz CSG User's Manual (2012), Table A5-1, the lengths read off the drawing (estimate) and the diameter the cargo fairing's; the tower's split into truss, motor and cap is an estimate |
 | Descent module; orbital module | 2 950 kg, 2.17 m; 1 300 kg | Soyuz MS data (en.wikipedia), GCTC |
 | Upper fairing, which leaves with the crew | 1 180 kg, from 3.5 m above the fairing's base | estimate: its shell above the joint (63 %) of the crewed fairing's 1 645 kg, with the motors and the fins |
 | Tower's main motor | 1.05 MN for 1.55 s, 800 kg of propellant, Isp 218 s | the 14–17 g of T-10-1's Soyuz-T system; KTRV gives today's ДУ САС 855М 1 930 kg, about 4 s, 45–73 tf, not yet flown here |
