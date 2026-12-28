@@ -196,6 +196,18 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
  * design starts from the vehicle's own.
  */
 export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => void, maxTime = 2400): DesignOutcome {
+  const left = CORE_LEFT[vehicleDataId(missionVehicle(cfg))], shares = left ? [left.share, ...(left.less ?? [])] : [undefined];
+  let flown = 0, outcome: DesignOutcome;
+  // the first of the published remainders with which the mission ends on its target (a six-DOF's choice is not marked itself: the point mass's is)
+  do {
+    outcome = designWith(cfg, onProgress && ((done) => onProgress(flown + done)), maxTime, shares.shift());
+    flown += outcome.candidates.length;
+  } while (shares.length && !(outcome.config && outcome.candidates.some((c) => c.onTarget)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
+  return outcome;
+}
+
+/** The same with `coreLeft` of the first stage's load left at its cut-off. */
+function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | undefined, maxTime: number, coreLeft: number | undefined): DesignOutcome {
   const vehicle = missionVehicle(cfg), satellite = missionSatellite(cfg);
   const { navigation, controlFaults, dispersion, ...flown } = cfg.dynamics ?? POINT_MASS as DynamicsConfig;
   const own = guidanceForVehicle(vehicle, undefined, flown.model, cfg.payloadMassOverride ?? satellite.mass);
@@ -214,7 +226,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const lastAccel = last.engine.count * last.engine.thrustVac / (last.dryMass + last.propellantMass + probe.payloadMass);
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
-  const id = vehicleDataId(vehicle), coreLeft = CORE_LEFT[id]?.share, boostThrottle = BOOST_THROTTLE[id]?.points, rise = NOSE_UP[id];
+  const id = vehicleDataId(vehicle), boostThrottle = BOOST_THROTTLE[id]?.points, rise = NOSE_UP[id];
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
       ...(coastS !== undefined ? { coastS } : {}), ...(cutoffAnomalyDeg !== undefined ? { cutoffAnomalyDeg } : {}), ...(coreLeft !== undefined ? { coreLeft } : {}),

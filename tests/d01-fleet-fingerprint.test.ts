@@ -149,7 +149,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'longmarch5/leo/50': '0e369d6771902c03',
   'h3/leo/50': 'd1ef50272728218a',
   'pslvxl/leo/50': '3d1dd54eafc4cc1c',
-  'electron/leo/50': '767cf76cda9981bb',
+  'electron/leo/50': '6662bb1ce54c9010',
   'starship/leo/50': 'dc28e381039f531c',
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',

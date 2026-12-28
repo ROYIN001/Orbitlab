@@ -519,8 +519,10 @@ export class Simulation {
         this.event('evt.ceco', 'info', { ...this.stageParams(st), n: Math.round(n * st.engineFraction), total: n }, at);
       }
       if (e.mixture) {
+        const shifted = e.mixture.ispVac !== st.spec.engine.ispVac;
         st.spec = { ...st.spec, engine: { ...st.spec.engine, ...e.mixture } };
-        this.event('evt.mixtureShift', 'info', { ...this.stageParams(st), kn: Math.round((VehicleModel.enginesRunning(st) * st.spec.engine.thrustVac) / 1000) }, at);
+        // a throttle setting is no event of its own
+        if (shifted) this.event('evt.mixtureShift', 'info', { ...this.stageParams(st), kn: Math.round((VehicleModel.enginesRunning(st) * st.spec.engine.thrustVac) / 1000) }, at);
       }
     }
     st.engineEventsDone = done;
@@ -536,6 +538,9 @@ export class Simulation {
         st.spec = { ...st.spec, dryMass: st.spec.dryMass - j.mass };
         this.vehicle.jettisoned.aftSkirt = true;
         this.event('evt.aftSkirtSep', 'success', { ...this.stageParams(st) }, st.ignitionTime + j.t);
+      } else if (j.part === 'batteries') {
+        st.spec = { ...st.spec, dryMass: st.spec.dryMass - j.mass };
+        this.event('evt.batterySep', 'success', { ...this.stageParams(st), kn: Math.round((VehicleModel.enginesRunning(st) * st.spec.engine.thrustVac) / 1000) }, st.ignitionTime + j.t);
       } else {
         this.vehicle.payloadMass = Math.max(0, this.vehicle.payloadMass - j.mass);
         this.vehicle.jettisoned.tower = true;

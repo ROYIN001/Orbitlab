@@ -2,7 +2,8 @@
  * The engine programme of a stage as its owner publishes it (`StageSpec.throttleWithBoostersRamp`,
  * `throttleUpAfterBoosters`, `finalThrust`) and the tank a stage drops (`dropTank`), on Angara-A5, the
  * only vehicle that has them (docs/VALIDATION.md, F17). The times are flight 2's published plan; what is
- * held to a closed form here is that the engine does what the fields say, at any step.
+ * held to a closed form here is that the engine does what the fields say, at any step. And the two throttle
+ * settings of Electron's second stage, as its webcasts show them (`engineEvents`, F7).
  */
 import { describe, expect, it } from 'vitest';
 import { VehicleModel, engineMassFlow, engineTailoffS } from '../src/physics/vehicle';
@@ -158,5 +159,40 @@ describe('a tank dropped on the way (StageSpec.dropTank)', () => {
     expect(st.spec.dropTank).toBeUndefined();
     expect(st.spec.dryMass).toBe(angara().stages[2].dryMass - tank.mass);
     expect(st.propellant).toBeLessThan(st.spec.propellantMass - tank.propellant);
+  }, 60_000);
+});
+
+describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', () => {
+  const { stages } = vehicleById('electron'), e2 = stages[1], [first, second] = e2.engineEvents!, packs = e2.jettisons![0];
+
+  it('burns the guide\'s load in the time its flights take, at the average thrust the guide\'s own profile asks for', () => {
+    const flow = (thrust: number) => thrust / (e2.engine.ispVac * G0);
+    const burnt = second.t * flow(first.mixture!.thrustVac), burn = second.t + (e2.propellantMass - burnt) / flow(second.mixture!.thrustVac);
+    // 2 000 kg; 380 to 391 s on the webcasts read, 387 s in the press kit of "No Time Toulouse"
+    expect(e2.propellantMass).toBe(2000);
+    expect(burn).toBeGreaterThan(380);
+    expect(burn).toBeLessThan(392);
+    // the guide's 373 s at 343 s of specific impulse are 70 % of its 25.8 kN
+    const mean = e2.propellantMass / burn * e2.engine.ispVac * G0 / e2.engine.thrustVac;
+    expect(mean).toBeGreaterThan(0.65);
+    expect(mean).toBeLessThan(0.72);
+    for (const e of [first, second]) expect(e.mixture!.thrustVac / e2.engine.thrustVac).toBeGreaterThan(e2.engine.minThrottle!);
+  });
+
+  it('steps the thrust down as the spent batteries go, and records that alone', () => {
+    const levels: { t: number; thrust: number; dry: number }[] = [];
+    const sim = flyCase(allCases().find((c) => caseKey(c) === 'electron/leo/50')!, 'cubesats', undefined, ({ state, vehicle }) => {
+      const st = vehicle.stages[1];
+      if (st.ignited && !st.cutoff && !st.burnedOut) levels.push({ t: state.t - st.ignitionTime, thrust: st.spec.engine.thrustVac, dry: st.spec.dryMass });
+    });
+    const at = (t: number) => levels.find((l) => l.t >= t)!;
+    expect(at(5)).toMatchObject({ thrust: first.mixture!.thrustVac, dry: e2.dryMass });
+    expect(at(packs.t + 5)).toMatchObject({ thrust: second.mixture!.thrustVac, dry: e2.dryMass - packs.mass });
+    const gone = sim.events.filter((e) => e.key === 'evt.batterySep');
+    expect(gone).toHaveLength(1);
+    expect(gone[0]).toMatchObject({ severity: 'success', params: { kn: Math.round(second.mixture!.thrustVac / 1000) } });
+    expect(gone[0].t - sim.vehicle.stages[1].ignitionTime).toBeCloseTo(packs.t, 6);
+    // the engine's mixture did not change
+    expect(sim.events.some((e) => e.key === 'evt.mixtureShift')).toBe(false);
   }, 60_000);
 });

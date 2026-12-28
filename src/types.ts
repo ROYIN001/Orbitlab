@@ -88,7 +88,9 @@ export interface FinalThrustSpec { level: number; ramp: number; hold: number }
  * C01: the Saturn V), s after the stage's first ignition: engines shut down
  * early — the centre engine of the S-IC and the S-II, cut off to hold the
  * acceleration down — or a shift of the mixture ratio that trades thrust for
- * specific impulse, as the S-II's J-2s flew from about T+498 s.
+ * specific impulse, as the S-II's J-2s flew from about T+498 s. A `mixture` with
+ * the specific impulse unchanged is a throttle setting, the first of them at
+ * the ignition: Electron's second stage, whose pumps run on batteries.
  */
 export interface EngineEvent {
   t: number;
@@ -177,9 +179,10 @@ export interface StageSpec {
    * burn, and the Apollo escape tower six seconds later): an `interstage` comes
    * off this stage's dry mass, a `tower` off the payload's. An `aftSkirt` comes
    * off this stage's dry mass too: the Soyuz third stage's aft section, which
-   * falls away in three segments after the core has gone.
+   * falls away in three segments after the core has gone. So do `batteries`:
+   * the two spent packs of Electron's second stage.
    */
-  jettisons?: { t: number; mass: number; part: 'interstage' | 'tower' | 'aftSkirt' }[];
+  jettisons?: { t: number; mass: number; part: 'interstage' | 'tower' | 'aftSkirt' | 'batteries' }[];
 }
 
 export interface FairingSpec {
