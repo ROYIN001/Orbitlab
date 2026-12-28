@@ -17,6 +17,7 @@
 - **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
 - **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
 - **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
+- **Electron สอบกับเที่ยวบินของตัวเอง (28 ธ.ค.):** ความสูงและความเร็วจากภาพถ่ายทอดสด 12 เที่ยวใช้ปรับวิธี อีก 8 เที่ยวปิดไว้จนวิธีนิ่ง ความสูงคลาด 8.4 % (เดิม 43.8 %) ผ่านเกณฑ์ ความเร็วคลาด 10.9 % (เดิม 83.3 %) เกินเกณฑ์ 10 % เล็กน้อย รอคุณตัดสินว่าจะใช้ค่าใหม่หรือไม่ ([VALIDATION](../../VALIDATION.md) §3)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -226,7 +227,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
-- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17.)
+- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts: eight of them, closed until the method was frozen, give 8.4 % in height and 10.9 % in speed; VALIDATION.md §3, "Electron against its webcasts".)
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
 
 ## 9. The closed flights, opened once (24 December 2026)

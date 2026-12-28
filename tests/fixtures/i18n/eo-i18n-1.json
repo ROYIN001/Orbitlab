@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "13ced4d132639d3e0384b4db4b0d27b6df445dac",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that adds Angara-A5 without its upper stage (S20-LV, LV-4; 2026-12-28). Fifteen keys differ between the six dumps, in all three languages: eleven new (setup.verdict.ascentShortOwn, .thinReserve, .burnsShort, .insertedOff, .ownEngine and .standardBeside, vehicle.angaraa5leo.manufacturer and .notes, stage.angaraa5leo.urm1core.name, .urm1.name and .urm2.name) and four reworded (build.fig.note, build.fig.throttledCore, build.ex.figNote, plan.item.D01); all others in order. See docs/VALIDATION.md §10."
+    "base": "1fdf8023437e1696f0c6474172cf99b2c5d90bfd",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron on the thrust read from its webcasts (S20-LV; 2026-12-28). Two keys differ between the six dumps, in all three languages, both new (evt.batterySep, tl.evt.batterySep); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5240,
+  "unionKeys": 5242,
   "languages": {
     "en": {
-      "keys": 5240,
-      "ownKeys": 5240,
-      "raw": "6fe101d1b9feb606dd994be78d9803bd4262f82b6b0774e981c424de13366caa",
-      "resolved": "4ad80f54e803bbfd15f5a4f18ed47a42b9d944cb36f18dd1e90af90d537add22"
+      "keys": 5242,
+      "ownKeys": 5242,
+      "raw": "4e5e5a9c87e2953f6b41348489b8d3ac821f88ea9b7f5872f1f7f8fae187b02c",
+      "resolved": "b8b1fbefc32543785555cef8c0fb971778546a59e5b89c284291d38515d04553"
     },
     "th": {
-      "keys": 5240,
-      "ownKeys": 5240,
-      "raw": "834d8e95bbaafd4a5f6c5fd6ce8cc60e93e9c23ed48b45332d3ee1013a03469d",
-      "resolved": "0147431bc5d2ada26fd12108dc3b8919e0a6e1a06c76a099350654f0c58110be"
+      "keys": 5242,
+      "ownKeys": 5242,
+      "raw": "68486667e53839393e12e2bd1a6f47025cf86c9dcc25cbb128833181a2060c85",
+      "resolved": "195b6a8c5d23bcb0ff5bf43287449eae87475277c3adde198f2ef27d70e9340f"
     },
     "ru": {
-      "keys": 5240,
-      "ownKeys": 5240,
-      "raw": "5d9035bed95328258f6dd7f355da0f4924f4397295a1285f616db6f56f8ee936",
-      "resolved": "6e1737483019c7e50ee57051eed20556498511c99461df25c6c4c98f23679a29"
+      "keys": 5242,
+      "ownKeys": 5242,
+      "raw": "1ccf858694253ea2719ba255e8750dd4dd3dc5e58805f61cd146fd4145498746",
+      "resolved": "948c7f7208a1095974e2c4250dc8bd2999ca0166644cc91992fef013e5ec2492"
     }
   },
   "segments": {
@@ -49,7 +49,7 @@
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
     "eq": "3491f874473a0f661266fa06e6af1bb309afa74e19ff6660bd64de9f0cfe46d0",
-    "evt": "049b4d2269da02ec3eb9d4ee2f85152957217c8f413a5c13c15f7d709d1b59c4",
+    "evt": "7d5510ec629665eece10ad217c9ea7bf5d967587ba9ba72b1145635bcb98d7cb",
     "exp": "39da5837a11e0d51887713d93d9fce1d3bbccb16bcceddd97084f1da15b07b63",
     "fault": "c678fef32509d4fa62058db1ee5786e68df2d94796db59443a43856f98669d47",
     "flown": "f396355111a1e01ddf104e8800e27b8ea62e9ffd891d97937db82d05eabc1cbd",
@@ -102,7 +102,7 @@
     "step": "23755c89146ce9a485fbb57d48d083b742fed06c5337ad3d0a8848f47f5cf6ad",
     "tel": "8cfca0956e4716d1083468beb8ff2a51f7d35b33d0a99f0650a47cf8b640adda",
     "thai": "c9220076c4e7ddfd5d40ea03c98bb193911408b4c16faee828c22eec5ee9f2d6",
-    "tl": "46a7be9dab34216c9946e387477cd011c844fd34112887f7ea5b070bcacac86d",
+    "tl": "788453a9df4c753e82ad09f0f4e47228c07d69be35c3cee0ae40bc6080d17ca1",
     "toru": "be4ac2598396c98327e65d5cc9876a0e76670b0ddec37af5de5b9e40bc29eeee",
     "tour": "11213e576be6a69f40b14d7511fda54cc869bdb58dc8264c5e647bbaa253d8c9",
     "tune": "23462604a8eaa88e4991d1e4139abaa023909194afc376d161492dcab91155ef",

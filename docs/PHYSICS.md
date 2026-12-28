@@ -1708,11 +1708,14 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
-  `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
+  `src/data/insertion-practice.ts`), and so does Electron but for its lightest payloads. The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
   vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts (`BOOST_THROTTLE`) and
-  holds the nose 8° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`).
+  holds the nose 8° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`). Electron's design carries the
+  throttle read from its own webcasts, 69 to 84 % of full thrust, and cuts the first stage off with 10 % of its load left
+  (`CORE_LEFT`); where the mission does not end on its target so, the search is made again with 7, 3 and 0 %, and in six-DOF
+  also where the last stage would have too little left for the burns it owes.
 
 - **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
@@ -1788,8 +1791,8 @@ fourth set, 21 Starlink flights, at 8.8 and 4.1 % (16.9 and 11.6 % on its own gu
 bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
-the method; Electron was compared with none, and is designed because its own guidance fell short of
-orbit near its rated load until the ascent plan (§5.1). The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+the method. Electron was compared with none until 2026-12-28. On eight closed flights of its own it is now off by 8.4 and 10.9 % (43.8 and 83.3 % before), over the bound in speed
+([VALIDATION](VALIDATION.md) §3, "Electron against its webcasts"). The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
 
 ## 6. Mission sequencing
 
@@ -2155,8 +2158,9 @@ used to leave 19 s late (T+176 s, when the published time was taken as ~157 s).
 | fairing jettison | ~184 s | 184.0 s | 176–192 |
 
 Electron runs about 14 % early at MECO: nine Rutherfords at the 24.9 kN of the maker's guide
-burn the first stage's 9.7 t in ~132 s, while the published ~152 s implies in-flight throttling
-that no source quantifies. The fairing is flown on the guide's T+184 s, so that row agrees by
+burn the first stage's 9.7 t in ~132 s, while the published ~152 s implies in-flight throttling.
+Its webcasts show that throttling (69 to 84 %), and the ascent Launch searches for flies it (§5.3): MECO at T+148 to 154 s.
+This table is the vehicle's own guidance, which keeps full thrust. The fairing is flown on the guide's T+184 s, so that row agrees by
 construction.
 
 The two reference missions flown to a sun-synchronous orbit (Electron from Mahia, PSLV-XL from
@@ -3625,9 +3629,9 @@ The first two differ by about 21.4 km × sin²(latitude).
     operator's rule (§4). The placard is evaluated on the nominal atmosphere, where operators evaluate it on
     3-sigma dispersions, so it drops Atlas V's and Falcon Heavy's fairings early.
   - The physics has been compared with flight data for twelve vehicles: Falcon 9 (webcast
-    telemetry of five flights) and eleven others against published timelines
+    telemetry of five flights), Electron (webcasts of twenty) and ten others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
-    - Electron's second stage burns ~25 % short, and there is no stage mass to correct it with.
+    - Electron's own guidance flies its first stage at full thrust and cuts it off 10 % early; the ascent Launch searches for throttles it as the webcasts show.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
       published.
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue

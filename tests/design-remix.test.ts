@@ -85,6 +85,15 @@ describe('D02 remix: the mass rules', () => {
     const r4 = remix(vehicleById('angaraa5'), [{ op: 'swapEngine', target: { stage: 0, group: 0 }, part: 'yf100', count: 2 }], 'a5-yf', 'A5');
     expect(r4.spec.stages[0].boosters![0].dryMass).toBe(11184 + 2 * 1920 - 2290);
     expect(r4.spec.stages[0].boosters![0].id).toBe('urm1-r1');
+    // the operating points of Electron's second stage are its engine's: gone with it, not with a re-count; a shutdown stays
+    const electron = vehicleById('electron'), points = electron.stages[1].engineEvents!;
+    const swapped = (v: VehicleSpec, part: string, count: number) => remix(v, [{ op: 'swapEngine', target: { stage: 1 }, part, count }], 'x', 'x').spec.stages[1].engineEvents;
+    expect(points.every((e) => e.mixture)).toBe(true);
+    expect(swapped(electron, 'rd0124', 1)).toBeUndefined();
+    expect(swapped(electron, 'rutherford-vac', 2)).toEqual(points);
+    const shut = structuredClone(electron);
+    shut.stages[1].engineEvents = [points[0], { ...points[1], shutdown: [0] }];
+    expect(swapped(shut, 'rd0124', 1)).toEqual([{ t: points[1].t, shutdown: [0] }]);
     // the same installation again changes nothing, id included
     const same = remix(f9, [{ op: 'swapEngine', target: { stage: 0 }, part: 'merlin1d', count: 9 }], 'f9-same', 'F9');
     expect(same.spec.stages).toStrictEqual(copyOf('falcon9').stages);

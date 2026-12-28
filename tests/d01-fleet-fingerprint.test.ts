@@ -126,6 +126,11 @@
  * a29a30afd199865e, `angaraa5/leo/25` 4dff442404296d0e, `angaraa5/gto/50`
  * 8df5d8dd8d117488. Angara-A5 without its upper stage joined them (`angaraa5leo/leo/50`).
  * The other 24 rows are unchanged.
+ *
+ * Electron's second stage on the thrust its webcasts show (2026-12-28, S20-LV;
+ * docs/VALIDATION.md F7 and §10): 18.6 kN, then 15.3 kN once its spent batteries are
+ * gone, lit 4 s after the separation, and 20 kg in the kick stage. Its one row moved.
+ * Before: `electron/leo/50` 767cf76cda9981bb. The other 29 are unchanged.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -149,7 +154,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'longmarch5/leo/50': '0e369d6771902c03',
   'h3/leo/50': 'd1ef50272728218a',
   'pslvxl/leo/50': '3d1dd54eafc4cc1c',
-  'electron/leo/50': '6662bb1ce54c9010',
+  'electron/leo/50': 'c0f04a0bf0ac8fb3',
   'starship/leo/50': 'dc28e381039f531c',
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',

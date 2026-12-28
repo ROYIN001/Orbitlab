@@ -200,14 +200,14 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   let flown = 0, outcome: DesignOutcome;
   // the first of the published remainders with which the mission ends on its target (a six-DOF's choice is not marked itself: the point mass's is)
   do {
-    outcome = designWith(cfg, onProgress && ((done) => onProgress(flown + done)), maxTime, shares.shift());
+    outcome = designWith(cfg, onProgress && ((done) => onProgress(flown + done)), maxTime, shares.shift(), shares.length > 0);
     flown += outcome.candidates.length;
   } while (shares.length && !(outcome.config && outcome.candidates.some((c) => c.onTarget)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
   return outcome;
 }
 
-/** The same with `coreLeft` of the first stage's load left at its cut-off. */
-function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | undefined, maxTime: number, coreLeft: number | undefined): DesignOutcome {
+/** The same with `coreLeft` of the first stage's load left at its cut-off; `more` when a smaller remainder can still be tried. */
+function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | undefined, maxTime: number, coreLeft: number | undefined, more: boolean): DesignOutcome {
   const vehicle = missionVehicle(cfg), satellite = missionSatellite(cfg);
   const { navigation, controlFaults, dispersion, ...flown } = cfg.dynamics ?? POINT_MASS as DynamicsConfig;
   const own = guidanceForVehicle(vehicle, undefined, flown.model, cfg.payloadMassOverride ?? satellite.mass);
@@ -402,6 +402,8 @@ function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | u
     }
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
+      // the last stage may have had to finish the climb and have too little left for the burns it owes: a smaller remainder comes first
+      if (more && !(found.onTarget && c.mass >= last.dryMass + probe.payloadMass)) continue;
       if (c.reason === 'ok') return found.nodeShiftDeg ? { ...c, nodeShiftDeg: found.nodeShiftDeg } : c;
     }
     return null;
