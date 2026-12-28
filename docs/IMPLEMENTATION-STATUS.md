@@ -343,7 +343,7 @@ minutes, and tests that ran past their time limits under that load passed alone)
 `npm run test:heavy` runs the seven delivered-orbit cases with wind and a reduced-flux mass flow
 model, Soyuz MS-10's and 18a's aborts flown to the crew on the ground, Soyuz MS-16 and MS-25 flown
 from their real second of launch to the station, and the screening's time filter against the full
-search over its whole sweep (tests/heavy/, about 20 minutes), and D01's 21 six-DOF fingerprints,
+search over its whole sweep (tests/heavy/, about 20 minutes), and D01's 22 six-DOF fingerprints,
 160 s of flight each (about four minutes more); for Phase 4, a copied communications satellite and
 a copied Soyuz MS flown as the originals in six-DOF (about 20 minutes on a shared machine) and the
 lesson packs' three six-DOF lessons (about 6 minutes).

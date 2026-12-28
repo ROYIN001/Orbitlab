@@ -389,7 +389,7 @@ export const VEHICLES: VehicleSpec[] = [
     // one for its heavy payloads, and it holds here too: on 0.41 °/s none of 100 dispersed flights with 10 to 23 t is lost (docs/VALIDATION.md, F20).
     guidanceDefaults: { kickAngle: 3.5, maxTurnRate: 0.41, pitchMax: 25 },
     guidanceDefaultsSixDof: { kickAngle: 7 },
-    notes: 'The three stages of Angara-A5 with no upper stage: one burn of the URM-2, to a low orbit of up to 300 km. A payload with its own engine goes further. Not flown so yet.',
+    notes: 'Angara-A5 with no upper stage: its URM-2 burns once, to a low orbit of up to 300 km. A payload with its own engine goes further. Not flown so yet.',
   },
   {
     id: 'falcon9', name: 'Falcon 9 Block 5', country: 'US', manufacturer: 'SpaceX',

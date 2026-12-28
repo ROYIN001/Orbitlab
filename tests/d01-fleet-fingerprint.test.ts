@@ -116,6 +116,7 @@
  * pitch-over changed and its turn goes by its payload, so its two rows moved, and
  * `angaraa5/gto/50` joined them.
  * Before: `angaraa5/leo/50` a88368d3a15b5994, `angaraa5/leo/25` 24c719fa5ecaa745.
+ * The other 25 rows, unchanged, show that it touches no other vehicle.
  *
  * The Δv left counts a core throttled back beside its strap-ons (2026-12-28, S20-LV's
  * LV-4; docs/VALIDATION.md F20 and §10). The hashed telemetry holds that figure
@@ -124,7 +125,7 @@
  * same as before. Before: `angaraa5/leo/50` d3fc2e32d9968b68, `falconheavy/leo/50`
  * a29a30afd199865e, `angaraa5/leo/25` 4dff442404296d0e, `angaraa5/gto/50`
  * 8df5d8dd8d117488. Angara-A5 without its upper stage joined them (`angaraa5leo/leo/50`).
- * The other 25 rows, unchanged, show that it touches no other vehicle.
+ * The other 24 rows are unchanged.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';

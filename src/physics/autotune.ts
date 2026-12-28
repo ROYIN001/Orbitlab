@@ -157,7 +157,6 @@ export function flyToTarget(
   let guard = 0;
   while (!sim.done && sim.state.t < maxTime && guard++ < maxSteps) sim.step(sim.suggestedDt());
   const hit = sim.events.find((e) => e.key === 'evt.targetOrbit');
-  const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
   const res = orbitResiduals(sim.plan.target, sim.state.elements, true);
   // A candidate can also fail by never getting far enough to have a residual at
   // all (it broke up, or it is still climbing at the horizon). That used to be
@@ -169,11 +168,17 @@ export function flyToTarget(
     endStatus: hit ? null : sim.state.status,
     t: hit ? hit.t : -1,
     // on its target but for the node, which is the launch time's: by the orbit the flight itself was judged on
-    onOrbit: !!hit || (!!off && orbitResiduals({ ...sim.plan.target, raan: null },
-      { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).onTarget),
+    onOrbit: !!hit || offByNodeOnly(sim),
     // the flown node against the one the launch time was to give
     nodeShiftDeg: wrapPi(sim.state.elements.raan - sim.plan.raanExpected) / DEG,
   };
+}
+
+/** The flight ended on its target but for the node, by the orbit it was itself judged on. */
+function offByNodeOnly(sim: Simulation): boolean {
+  const off = sim.events.find((e) => e.key === 'evt.offTargetOrbit')?.params;
+  return !!off && orbitResiduals({ ...sim.plan.target, raan: null },
+    { periapsisAlt: Number(off.peJudgedM), apoapsisAlt: Number(off.apJudgedM), i: Number(off.incJudgedRad), raan: 0, e: 0 }).onTarget;
 }
 
 export const DEFAULT_KICKS = [1.5, 2.5, 4, 6, 9, 12, 18, 26];
@@ -286,6 +291,13 @@ export interface InsertionProbe {
    * parking orbit long before it can be said to reach GTO.
    */
   dvLeft: number;
+  /**
+   * The flight's own word on its orbit where it was over by the time the probe
+   * stopped, as a direct insertion is at its cut-off: the mission's
+   * (`evt.targetOrbit`) or not (`evt.offTargetOrbit`). null while burns follow.
+   * The node is left out: it is the launch time's, and the verdict names it.
+   */
+  onTarget: boolean | null;
 }
 
 /**
@@ -305,9 +317,9 @@ export interface InsertionProbe {
  * (`kickStageSink`), and for a stack that carries a kick stage those two
  * numbers decide the mission — but the first is built on a fleet-wide loss
  * allowance with a ±500 m/s spread and the second is CUBIC in it. Measured
- * across the fleet, that arithmetic calls Angara-A5/Briz-M with 4.7 t to a
+ * across the fleet, that arithmetic called Angara-A5/Briz-M with 4.7 t to a
  * transfer orbit beyond capability (a sink of 293 km from a 250 km insertion
- * height), and it reaches a parking orbit and delivers 264 × 35 738 km, because its losses run well below the allowance. A verdict cannot
+ * height, on the Δv of the time: docs/VALIDATION.md, F20), and it reaches a parking orbit and delivers 264 × 35 738 km, because its losses run well below the allowance. A verdict cannot
  * ship a rule that is wrong about a mission the project's own acceptance suite flies.
  *
  * So the probe flies it. The flight is headless, deterministic, capped at
@@ -358,6 +370,7 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
     apoapsis,
     endedWith: aborted ? 'evt.abort' : sim.state.status === 'failed' && last ? last.key : '',
     dvLeft: sim.vehicle.deltaVRemaining(),
+    onTarget: sim.events.some((e) => e.key === 'evt.targetOrbit') || (sim.events.some((e) => e.key === 'evt.offTargetOrbit') ? offByNodeOnly(sim) : null),
   };
 }
 

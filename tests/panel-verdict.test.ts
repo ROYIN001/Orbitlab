@@ -21,6 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { missionVerdict, missionCapability, orbitClassOf, ratedPayload, reachableFromSite, type VerdictInput } from '../src/ui/panel';
+import { orbitGap } from '../src/config/verdict-core';
 import { siteById, type SiteExtra } from '../src/data/sites';
 import { vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
@@ -169,13 +170,14 @@ describe('mission verdict', () => {
  * The probe gate here is `SetupPanel.refreshInsertionProbe`'s gate, written out
  * rather than imported so that this file keeps saying what the panel does
  * instead of agreeing with it by construction: the insertion is flown when the
- * ascent stages are short of the orbit they are aimed at, or when the payload
- * is at 90 % of the rating or above.
+ * ascent stages are short of the orbit they are aimed at, when the payload
+ * is at 90 % of the rating or above, or when the core is held back beside its
+ * strap-ons.
  */
-function verdictFor(vehicleId: string, siteId: string, orbitId: string, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}) {
+function verdictFor(vehicleId: string, siteId: string, orbitId: string | OrbitSpec, satelliteId: string, mass?: number, extra: Partial<VerdictInput> = {}, boosterRecovery = false) {
   const spec = vehicleById(vehicleId);
   const site = siteById(siteId);
-  const orbit = orbitById(orbitId);
+  const orbit = typeof orbitId === 'string' ? orbitById(orbitId) : orbitId;
   const satellite = satelliteById(satelliteId);
   const payloadMass = mass ?? satellite.mass;
   const cfg: MissionConfig = {
@@ -184,12 +186,12 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
     // dedicated test, so use a valid window when the preset constrains it.
     launchTime: orbit.raanMode === 'free' ? LAUNCH_TIME : (launchWindows(orbit, site, LAUNCH_TIME, 1)[0]?.time ?? LAUNCH_TIME),
     guidance: guidanceForVehicle(spec, undefined, undefined, payloadMass), guidanceResolved: true,
-    failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: payloadMass,
+    failure: { ...DEFAULT_FAILURE }, boosterRecovery, payloadMassOverride: payloadMass,
   };
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9);
+  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -376,7 +378,7 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
    * compute this statically: the static sink arithmetic called them beyond
    * capability and they delivered their orbits. Angara-A5's published figures
    * put the second beyond it (docs/VALIDATION.md, F17); the first is delivered
-   * still, and so is `angaraa5/gto/90`, which sinks 293 km by that arithmetic from 250.
+   * still, and so is `angaraa5/gto/90`, which sank 293 km by that arithmetic from 250.
    */
   it('never fails a row the acceptance suite flies', () => {
     const wrong: string[] = [];
@@ -387,6 +389,53 @@ describe('mission verdict · agrees with the fleet acceptance suite', () => {
     }
     expect(wrong, `the suite flies these, the verdict refuses them:\n${wrong.join('\n')}`).toEqual([]);
   }, 300000);
+
+  /**
+   * Falcon Heavy with its boosters coming home hands its second stage over low
+   * and slow, and that costs more than the loss allowance: it is lost with
+   * hundreds of m/s of margin on paper. Until 2026-12-28 the sum of its Δv ran
+   * the throttled core dry with the strap-ons, 500 m/s too little, and that
+   * alone sent most of these missions to the probe; counted right, the panel
+   * called 32 to 36 t to 500 km ready, and all of them are lost. What the
+   * flights do: 28 t arrive, 30 t are left on 129 × 1 894 km with nothing in
+   * the tanks, 33 t fall back; to the station 24 t, 26 t and 30 t. To 200 km
+   * the plan has no burn of its own and still 30 t are left on 129 × 1 901 km.
+   */
+  const circle200: OrbitSpec = { ...orbitById('leo'), id: 'custom', perigee: 200e3, apogee: 200e3, inclination: 28.6, raanMode: 'free' };
+  it.each([
+    ['leo', 28000, 'ok', ''], ['leo', 30000, 'warn', 'has 0 m/s left, and this orbit is at least 433 m/s away'], ['leo', 33000, 'fail', 'does not reach orbit'],
+    ['iss', 24000, 'ok', ''], ['iss', 26000, 'warn', 'has 0 m/s left'], ['iss', 30000, 'fail', 'does not reach orbit'],
+    [circle200, 28000, 'ok', ''], [circle200, 30000, 'warn', 'has 0 m/s left'], [circle200, 32500, 'fail', 'does not reach orbit'],
+  ] as const)('flies Falcon Heavy with its boosters coming home before it says yes: %o, %i kg, %s', (orbit, mass, level, says) => {
+    const { plan, insertion, verdict } = verdictFor('falconheavy', 'cape', orbit, 'cubesats', mass, {}, true);
+    expect(plan.ascentMargin).toBeGreaterThan(250); // the budget alone calls every one of them ready
+    expect(insertion?.reachesOrbit).toBe(level !== 'fail');
+    expect(verdict.level, verdict.text).toBe(level);
+    expect(verdict.text).toContain(says);
+  });
+
+  it('counts a spacecraft of its own engine only for what is left to do, and only where it is strong enough', () => {
+    // the comsat's 1.9 km/s could close the 430 m/s, but at 490 N one burn of it is longer than a revolution: the flight ends on 454 × 1 677 km
+    const comsat = verdictFor('falconheavy', 'cape', 'leo', 'comsat', 30500, {}, true).verdict;
+    expect(comsat, comsat.text).toMatchObject({ level: 'warn' });
+    expect(comsat.text).toContain('has to go on by its own engine');
+    // 100 kg under Falcon 9's limit to the station: tight, and what is left is said too
+    const tight = verdictFor('falcon9', 'cape', 'iss', 'cubesats', 22800).verdict;
+    expect(tight.text).toMatch(/Tight margin.* has 86 m\/s left, and this orbit is at least 130 m\/s away/);
+  });
+
+  it('works out the least way from the orbit the probe reached to the target', () => {
+    const probe = { reachesOrbit: true, tInsertion: 500, bestPerigee: 200e3, apoapsis: 500e3, endedWith: '', dvLeft: 0, onTarget: null };
+    const to = (perigee: number, apogee: number) => orbitGap(probe, { ...verdictFor('falcon9', 'cape', 'leo', 'cubesats', 5000).plan.target, perigee, apogee });
+    // one burn at the apogee, from 200 to 490 km, where the band of the 500 km circle begins
+    const v = (at: number, other: number) => Math.sqrt(3.986004418e14 * (2 / at - 2 / (at + other)));
+    const [first, second] = to(500e3, 500e3);
+    expect(first).toBeCloseTo(v(6878137, 6868137) - v(6878137, 6578137), 6);
+    expect(first).toBeCloseTo(82.57, 1);
+    expect(second).toBe(0);
+    // inside the target's bands already: nothing to do
+    expect(to(200e3, 500e3)).toEqual([0, 0]);
+  });
 
   it('leaves the app default and the accepted fleet rows alone', () => {
     // The default mission is tight (7 150 of 7 430 kg) and nothing else.

@@ -28,7 +28,9 @@
  *    src/physics/autotune.ts) always flown, is not a failure. The rating the
  *    verdict would check the payload against is set to m itself, so no typed
  *    rating takes part; what is left is exactly what the verdict fails a
- *    flyable mission for: a single-shot stack short of the orbit on paper,
+ *    flyable mission for: a single-shot stack short of the orbit on paper
+ *    (the panel lets the flight overrule that one, down to an empty tank; a
+ *    rating keeps the reserve, `ASCENT_MARGIN_REQUIRED`),
  *    one stranded below it, post-ascent burns beyond the stack's Δv, and a
  *    probe flight that does not reach orbit;
  * 2. and the Δv the launcher has left where the probe stopped
@@ -185,7 +187,8 @@ export function delivers(spec: VehicleSpec, ref: RatingOrbitRef, payloadKg: numb
     spec: rated, site, orbit: ref.orbit, satellite,
     payloadMass: payloadKg, inclinationDeg, plan, insertion, failureMode: 'none', siteReassigned: false,
   });
-  // The static verdict first: a stack it already fails needs no flight.
+  // The static verdict first: a stack it already fails needs no flight, and a
+  // single-shot one that eats into the reserve is not rated for that payload.
   const statically = verdictWith(null);
   if (statically.level === 'fail') return { ok: false, flew: false, cause: statically.cause };
   const insertion = probeInsertion(cfg);

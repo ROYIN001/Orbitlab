@@ -1428,7 +1428,8 @@ burnout, so the core consumes coreFlow/(coreFlow+boosterFlow) of the flow during
 phase, the empty casings are dropped, and the core finishes alone. Lumping the two propellant
 loads into one burn at a flow-weighted Isp made the core carry the casings until the *combined*
 load was gone — on Ariane 64 that is 52 t of empty P120C dragged through the whole Vulcain burn,
-worth 2 272 m/s of fiction. The **fairing** is dropped too, at the first staging boundary the
+worth 2 272 m/s of fiction. A core that throttles back beside its strap-ons (`throttleWithBoosters`: Angara-A5,
+Falcon Heavy) is counted at the flow it is throttled to, and burns the rest after the casings are gone. The **fairing** is dropped too, at the first staging boundary the
 walk crosses; it used to be carried to orbit. Together these were worth 5–19 % on every
 booster-equipped launcher, and the figure feeds the HUD, the tuner's objective and the planner's
 choice between a transfer ellipse and a parking orbit.
@@ -2429,8 +2430,8 @@ every margin in this section has to be re-measured with it.*
 | table | rule | entries |
 | --- | --- | --- |
 | range safety (`SITE_GEOMETRY`) | no heading inside the site's window reaches the plane, nor one within the 5° a dogleg turns — the launch would not be licensed | 42 |
-| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 16 |
-| `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 25 |
+| `BEYOND_CAPABILITY` | the flight ends with the tanks empty, **or** the ascent stages' margin is below `ASCENT_MARGIN_REQUIRED` (+150 m/s) | 17 |
+| `ARCHITECTURE` | propellant left, orbit reachable, but nothing in the stack can use it | 30 |
 | `KNOWN_GUIDANCE_FAILURES` | **defects**: Δv available, a stage able to spend it, orbit still lost or missed | 0 |
 
 The first and the last two rows of that table are enforced by tests, not by review:
@@ -2493,7 +2494,7 @@ Electron, H-IIA, H3 and Vega-C fly `sso` acceptance cases.
 2. **Proton-M, Angara-A5 / Briz-M and Soyuz-2.1b always carry their kick stage in this model.** The
    published 23 t / 24.5 t / 8.2 t LEO figures are for the configuration without it; a Briz-M
    is 22 t of stage sitting on top, and the measured shortfalls are 502–1160 m/s (Proton-M),
-   900–1855 m/s (Angara-A5) and 437–482 m/s (Soyuz-2.1b). Those flights do not end gracefully out
+   328–1403 m/s (Angara-A5) and 437–482 m/s (Soyuz-2.1b). Those flights do not end gracefully out
    of propellant: the ascent flattens and sinks back, and is given up at the insertion floor or
    breaks up on the max-Q placard, which is what an underpowered stack flying a closed-loop ascent does (Soyuz-2.1b, since its
    core flies the plan, runs out of propellant just short of orbit).

@@ -106,7 +106,7 @@ The verdict above **Launch** is a light — ready, flyable with a caution, not f
 and under it the change that answers it, one press each: the next launch window, another
 site whose range-safety corridor reaches the plane (or an inclination this one can fly),
 the heaviest payload the verdict passes (found by bisection, the insertion flown where the
-budget calls it marginal), and for a stack that the flown insertion probe says does not
+panel flies it), and for a stack that the flown insertion probe says does not
 reach orbit, the auto-tuner. None is offered during a lesson.
 
 The full preflight explanation stays visible, including combined cautions; the Launch button
@@ -118,7 +118,7 @@ The **guidance** is the vehicle's own pitch programme — the pitch-over altitud
 its duration, the pitch-program rate and the gravity-turn ceiling — the one
 `tests/fleet-defaults.test.ts` and the six-DOF fleet fly to every reference orbit each vehicle
 can reach (LEO, the ISS plane, SSO, GTO, at 25, 50 and 90 % of the rated payload) with no
-tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. Angara-A5's
+tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. Angara-A5 / Briz-M's
 rate goes by its payload (PHYSICS.md §5.2), so it changes when you change the mass. The card
 shows the values flown. Anything changed at the Engineer level — a guidance value, the
 auto-tuner's result, the flexible body, the autopilot, navigation, control failures, PEG or
@@ -1260,9 +1260,11 @@ a mission will not fly before you spend the time watching it try.
 There is one exception, and it exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
 marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
-the rating or above — the panel flies the ascent and the insertion headlessly and asks a
+the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
+beside its strap-ons, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
-whatever the budget says. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
+whatever the budget says; an orbit that is not the one asked for, with too little left or too
+weak an engine to correct it, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two

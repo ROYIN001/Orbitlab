@@ -27,9 +27,11 @@
  *   orbit is made by a kick stage — it turns on the ascent losses, the one term
  *   only a flight measures — and the budget's answer was wrong in both
  *   directions when it was tried (see `probeInsertion`). The probe therefore
- *   runs only for a configuration the static budget already calls marginal, is
- *   cached per configuration, and can only make the verdict worse, never
- *   better.
+ *   runs only for a configuration the static budget already calls marginal, or
+ *   cannot judge (`marginalMission`), and is cached per configuration. It makes
+ *   the verdict worse, but for one case: a stack that burns once and is short
+ *   of the reserve on paper is cautioned, not refused, when the flight ended on
+ *   the mission's own orbit.
  */
 import type { MissionConfig, OrbitSpec, GuidanceParams, FailureConfig, FailureMode, SatelliteSpec, VehicleSpec, RecoveryMode, RecoveryPlan } from '../types';
 import { ALL_VEHICLES, HISTORICAL_VEHICLES, RATING_ORBITS, VEHICLES, payloadVehicle, missionVehicle, openTopVehicle, vehicleById, vehicleDataId } from '../data/vehicles';
@@ -2398,7 +2400,8 @@ export class SetupPanel {
    * static budget is right about the overwhelming majority of configurations
    * and costs nothing, so the probe is only run when that budget already says
    * the mission is marginal — the ascent stages short of the orbit they are
-   * aimed at, or the payload at 90 % of the rating or above. The second is the
+   * aimed at, or the payload at 90 % of the rating or above — and for a rocket
+   * whose core is held back beside its strap-ons (`marginalMission`). The second is the
    * cache: a payload slider fires on every value, and the probe is 7-95 ms, so
    * it is flown once per distinct configuration rather than once per event.
    *
@@ -2447,8 +2450,7 @@ export class SetupPanel {
       // from it, so the verdict says what the planner says.
       plan: this.planCache,
       // Measured in `refresh()` for this same configuration, and null unless
-      // the static budget said the mission was marginal enough to be worth
-      // flying (see `refreshInsertionProbe`).
+      // the mission was worth flying (see `refreshInsertionProbe`).
       insertion: this.probeCache,
       designable: this.canDesign(),
       failureMode: s.failure.mode,

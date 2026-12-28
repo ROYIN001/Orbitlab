@@ -62,7 +62,7 @@ any academy, and no service or academy name or emblem is used without written pe
   range-safety corridor (both ends of it), and whether the stack can actually deliver the
   orbit: the planner's own ascent-Δv margin, a direct insertion nothing can raise, and the Δv
   the planned burns need against what is left to fly them. For a configuration the budget
-  already calls marginal it also flies the ascent and the insertion headlessly and asks
+  already calls marginal, and always for Falcon Heavy and Angara-A5, it also flies the ascent and the insertion headlessly and asks
   whether the stack reaches an orbit at all — the one question a static budget provably
   cannot answer for a launcher whose orbit is made by a kick stage.
 - **Historical missions** replayed on their own day and second — Sputnik 1, Vostok 1,

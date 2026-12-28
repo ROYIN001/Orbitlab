@@ -727,7 +727,7 @@ export class BuildScreen {
       // the second clause only where there is a fairing to count (not Saturn V, not Starship)
       el('p', 'bs-fig-note small', this.spec.fairing ? `${t('build.fig.twNote')} ${t('build.fig.twNoteFairing')}` : t('build.fig.twNote')),
     );
-    // a core that these full-throttle figures run dry with its strap-ons, while the flight throttles it down
+    // a core that is throttled down beside its strap-ons, and so has a burn of its own after them
     for (const row of table.rows) {
       const share = throttledCore(this.spec, row);
       if (share !== null) this.figures.append(el('p', 'bs-fig-note small', t('build.fig.throttledCore', { n: row.stageIndex + 1, p: num(share * 100) })));

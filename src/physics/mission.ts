@@ -10,7 +10,7 @@ import { rendezvousAvailable, soyuzShipInsertion } from './rendezvous/profiles';
 import { OWN_LOW_INSERTION, parkingCutoff } from '../data/insertion-heights';
 import { vehicleById, vehicleDataId } from '../data/vehicles';
 import { DEG, R_EARTH, MU_EARTH, OMEGA_EARTH, SIDEREAL_DAY } from './constants';
-import { VehicleModel } from './vehicle';
+import { VehicleModel, coreLevelBeside } from './vehicle';
 import { raanForLtan } from '../astro/base/ltan';
 import { sunSyncByDrift } from '../astro/tools/drift';
 import { tableEop } from '../orbit/eop-table';
@@ -1159,9 +1159,15 @@ export function planMission(cfg: MissionConfig, site: SiteExtra, _vehicle: Vehic
   // booster-equipped launcher by 5–19 %) flips the R-7 onto a 200 × 417 km
   // ellipse — more efficient on paper, and not a crewed profile.
   const crewed = satellite.crewed === true;
+  // A light Angara-A5 / Briz-M that has to turn its plane by more than 5° parks round and turns at the node, as it did
+  // while its Δv ran the throttled core dry (docs/VALIDATION.md, F20). From an ellipse whose apogee is away from the
+  // node the Briz-M spends 700 m/s more on the way from Plesetsk to the station's plane, and ends a kilometre outside
+  // the band. The other kick stages choose as they did: Proton-M would gain by this too, Electron to the equator would not.
+  const parksRound = weakFinalStage && coreLevelBeside(_vehicle.stages[0]) < 1 && target.apogee <= DIRECT_APOAPSIS_CAP
+    && Math.abs(target.inclination - ascentInclination) > 5 * DEG;
   const haCandidate = insertionApoapsisFor(target, insertionAltitude);
   let insertionApoapsis = insertionAltitude;
-  if (!target.suborbital && !crewed && !cfg.guidance.design?.parking && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
+  if (!target.suborbital && !crewed && !parksRound && !cfg.guidance.design?.parking && haCandidate > insertionAltitude + 1e3 && ascentReaches(insertionAltitude, haCandidate)) {
     insertionApoapsis = haCandidate;
   }
   // a designed ascent's parking orbit rises from its cut-off to the target's perigee, where the next burn is made

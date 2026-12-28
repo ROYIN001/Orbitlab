@@ -13,6 +13,7 @@
  * DOM-free. tests/design-stage-table.test.ts.
  */
 import type { VehicleSpec } from '../types';
+import { coreLevelBeside } from '../physics/vehicle';
 import { vehicleFigures, type BoosterFigures, type PhaseBudget, type VehicleFigures } from './budget';
 
 /**
@@ -65,13 +66,15 @@ export function stageRows(fig: VehicleFigures): StageRow[] {
 
 /**
  * The throttle share a strap-on stage's core flies at while its strap-ons
- * burn (`throttleWithBoosters`: Falcon Heavy's centre core 55 %, Angara-A5's
- * URM-1 30 %); null for any other row. The figures count it, and the screen
- * says so under them: it is why a core with its strap-ons' load and engine
- * still has propellant when they are gone.
+ * burn (`coreLevelBeside`: Falcon Heavy's centre core 55 %, Angara-A5's
+ * URM-1 30 %); null for any other row, a core whose engine cannot be throttled
+ * and one that runs dry with its strap-ons all the same. The figures count it,
+ * and the screen says so under them: it is why a core with its strap-ons' load
+ * and engine still has propellant when they are gone.
  */
 export function throttledCore(spec: VehicleSpec, row: StageRow): number | null {
-  return row.phases.some((p) => p.phase === 'core') ? spec.stages[row.stageIndex]?.throttleWithBoosters ?? null : null;
+  const stage = spec.stages[row.stageIndex], level = stage ? coreLevelBeside(stage) : 1;
+  return level < 1 && row.phases.some((p) => p.phase === 'core' && p.m0 > p.mf) ? level : null;
 }
 
 export function stageTable(spec: VehicleSpec, payloadKg: number): StageTable {

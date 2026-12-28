@@ -6,15 +6,15 @@
  * the same as the flight. The published payloads chose nothing: the turn rate stands on dispersed flights.
  */
 import { describe, expect, it } from 'vitest';
-import { missionVerdict } from '../src/ui/panel';
+import { marginalMission, missionVerdict } from '../src/ui/panel';
 import { orbitById } from '../src/data/orbits';
 import { satelliteById } from '../src/data/satellites';
 import { siteById } from '../src/data/sites';
 import { RATING_ORBITS, vehicleById } from '../src/data/vehicles';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { RAD } from '../src/physics/constants';
-import { planMission } from '../src/physics/mission';
-import { probeInsertion } from '../src/physics/autotune';
+import { launchWindows, planMission } from '../src/physics/mission';
+import { probeForVerdict } from '../src/physics/autotune';
 import { Simulation } from '../src/physics/simulation';
 import { VehicleModel } from '../src/physics/vehicle';
 import type { MissionConfig, OrbitSpec } from '../src/types';
@@ -29,9 +29,9 @@ function mission(kg: number, siteId: string, inclination: number, km = 200): Mis
     guidance: guidanceForVehicle(three, undefined, undefined, kg), guidanceResolved: true,
     failure: { ...DEFAULT_FAILURE }, boosterRecovery: false, payloadMassOverride: kg };
 }
-function fly(cfg: MissionConfig, watch: (sim: Simulation) => void = () => {}): Simulation {
+function fly(cfg: MissionConfig, watch: (sim: Simulation) => void = () => {}, hours = 3): Simulation {
   const sim = new Simulation(cfg, { headless: true });
-  while (!sim.done && sim.state.t < 3 * 3600) { sim.step(sim.suggestedDt()); watch(sim); }
+  while (!sim.done && sim.state.t < hours * 3600) { sim.step(sim.suggestedDt()); watch(sim); }
   return sim;
 }
 const has = (sim: Simulation, key: string): boolean => sim.events.some((e) => e.key === key);
@@ -89,11 +89,77 @@ describe('Angara-A5 without an upper stage', () => {
     expect(Math.abs(left - byHand) / byHand).toBeLessThan(0.015);
   });
 
-  it.each([[10000, 'ok'], [18000, 'ok'], [21500, 'ok'], [23000, 'warn'], [24500, 'fail']] as const)('says of %i kg what the flight does: %s', (kg, level) => {
-    const cfg = mission(kg, 'plesetsk', 63), site = siteById('plesetsk'), insertion = probeInsertion(cfg);
-    const verdict = missionVerdict({ spec: three, site, orbit: cfg.orbit, satellite: satelliteById('cubesats'), payloadMass: kg, inclinationDeg: 63,
-      plan: planMission(cfg, site, three), insertion, failureMode: 'none', siteReassigned: false });
-    expect(insertion?.reachesOrbit).toBe(level !== 'fail');
+  it('counts it in flight as well: the readout at T+120 s is what the tanks hold, by hand', () => {
+    let at = 0, byHand = 0, readout = 0;
+    fly(mission(22000, 'plesetsk', 63), (sim) => {
+      if (at || sim.state.t < 120) return;
+      at = sim.state.t; readout = sim.vehicle.deltaVRemaining();
+      const [core, upper] = sim.vehicle.stages, strap = core.boosters[0], g = 9.80665, flow = (e: typeof core.spec.engine): number => e.count * e.thrustVac / (g * e.ispVac);
+      const burn = (isp: number, m0: number, kg: number): number => g * isp * Math.log(m0 / (m0 - kg));
+      // the strap-ons to their end with the core at 30 %, the core at full thrust without them, the URM-2 without the fairing
+      const strapsKg = strap.spec.count * strap.propellant, coreKg = 0.3 * flow(core.spec.engine) * strap.propellant / flow(strap.spec.engine), left = core.propellant - coreKg;
+      let m = sim.vehicle.totalMass();
+      byHand = burn((strapsKg * strap.spec.engine.ispVac + coreKg * core.spec.engine.ispVac) / (strapsKg + coreKg), m, strapsKg + coreKg);
+      m -= strapsKg + coreKg + strap.spec.count * strap.spec.dryMass;
+      byHand += burn(core.spec.engine.ispVac, m, left);
+      m -= left + core.spec.dryMass + three.fairing!.mass;
+      byHand += burn(upper.spec.engine.ispVac, m, upper.propellant);
+    });
+    expect(at).toBeLessThan(125);
+    expect(Math.abs(readout - byHand), `${readout} and ${byHand} m/s`).toBeLessThan(1);
+  });
+
+  // The panel's own gate and probe, against the flight to its end. The last 0.1 t of what flies is a caution: less in reserve than the plan asks for.
+  it.each([
+    [10000, 'plesetsk', 63, 200, 'ok', true], [18000, 'plesetsk', 63, 200, 'ok', true], [21500, 'plesetsk', 63, 200, 'ok', true], [23000, 'plesetsk', 63, 200, 'warn', true],
+    [23700, 'plesetsk', 63, 200, 'warn', true], [24500, 'plesetsk', 63, 200, 'fail', false], [24500, 'vostochny', 51.93, 200, 'warn', true],
+    [300, 'vostochny', 51.93, 300, 'warn', false], [2000, 'vostochny', 51.93, 300, 'ok', true],
+  ] as const)('says of %i kg from %s at %s° to %i km what the flight does: %s', (kg, siteId, inc, km, level, arrives) => {
+    const cfg = mission(kg, siteId, inc, km), site = siteById(siteId), plan = planMission(cfg, site, three), cubesats = satelliteById('cubesats');
+    expect(marginalMission(three, cubesats, kg, plan, cfg.orbit)).toBe(true);
+    const verdict = missionVerdict({ spec: three, site, orbit: cfg.orbit, satellite: cubesats, payloadMass: kg, inclinationDeg: inc,
+      plan, insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
     expect(verdict.level, verdict.text).toBe(level);
+    expect(has(fly(cfg), 'evt.targetOrbit'), verdict.text).toBe(arrives);
+    if (kg === 23700) expect(verdict.text).toContain('reaches this orbit with 3 m/s left');
+    if (kg === 300) expect(verdict.text).toContain('ends in an orbit beside this one');
+  });
+
+  it('says when the payload is to go on by an engine too weak for it, as the flight finds', () => {
+    // 22 N on 2.2 t: the one burn from 200 × 600 km to the round orbit would take 3 h, and the flight stays on 199 × 605 km
+    const orbit = orbitById('sso'), site = siteById('plesetsk'), satellite = satelliteById('earthObs');
+    const cfg: MissionConfig = { ...mission(satellite.mass, 'plesetsk', 97.8), orbit, satelliteId: satellite.id, launchTime: launchWindows(orbit, site, LAUNCH_TIME, 1)[0].time };
+    const plan = planMission(cfg, site, three);
+    const verdict = missionVerdict({ spec: three, site, orbit, satellite, payloadMass: satellite.mass, inclinationDeg: plan.target.inclination * RAD,
+      plan, insertion: probeForVerdict(cfg), failureMode: 'none', siteReassigned: false });
+    expect(verdict).toMatchObject({ level: 'warn' });
+    expect(verdict.text).toContain('has to go on by its own engine');
+    expect(has(fly(cfg, () => {}, 8), 'evt.targetOrbit')).toBe(false);
+  });
+
+  it('does not call an orbit another one for its node: that is the launch time', () => {
+    const orbit: OrbitSpec = { ...mission(20000, 'plesetsk', 63).orbit, raanMode: 'fixed', raan: 90 }, site = siteById('plesetsk');
+    const window = launchWindows(orbit, site, LAUNCH_TIME, 1)[0].time;
+    for (const late of [0, 6]) {
+      const cfg: MissionConfig = { ...mission(20000, 'plesetsk', 63), orbit, launchTime: new Date(window.getTime() + late * 60e3) };
+      expect(probeForVerdict(cfg).onTarget, `${late} min late`).toBe(true);
+      expect(has(fly(cfg), 'evt.targetOrbit'), `${late} min late`).toBe(late === 0);
+    }
+  });
+});
+
+describe('Angara-A5 / Briz-M with its core counted right', () => {
+  // With 600 m/s more to its name the first stages reach an ellipse, 200 × 420 km, whose apogee lies away from the node:
+  // the Briz-M then turned the plane badly and ended on 409 × 420 km. It parks round where the plane has to turn far.
+  it.each([100, 500, 800])('parks round on the way from Plesetsk to the station with %i kg, and arrives', (kg) => {
+    const site = siteById('plesetsk'), orbit = orbitById('iss');
+    const cfg: MissionConfig = { ...mission(kg, 'plesetsk', 51.6), vehicleId: withBriz.id, orbit, launchTime: launchWindows(orbit, site, LAUNCH_TIME, 1)[0].time,
+      guidance: guidanceForVehicle(withBriz, undefined, undefined, kg) };
+    const plan = planMission(cfg, site, withBriz);
+    expect(plan.ascentMargin).toBeGreaterThan(300);
+    expect(plan.insertionApoapsis).toBe(plan.insertionAltitude);
+    const sim = fly(cfg, () => {}, 8), el = achievedElements(sim), log = `${el.periapsisAlt} x ${el.apoapsisAlt}`;
+    expect(has(sim, 'evt.targetOrbit'), log).toBe(true);
+    expect(el.i * RAD).toBeCloseTo(51.6, 0);
   });
 });
