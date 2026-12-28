@@ -1,8 +1,8 @@
 /**
  * Roadmap D01: the parts catalogue. The engines, stage bodies, strap-on
- * bodies and fairings that the 21 catalogue vehicles in src/data/vehicles.ts
- * are built from: 55 engine parts, 50 stage bodies, 14 strap-on bodies and
- * 17 fairings.
+ * bodies and fairings that the 22 catalogue vehicles in src/data/vehicles.ts
+ * are built from: 55 engine parts, 49 stage bodies, 14 strap-on bodies and
+ * 18 fairings.
  *
  * UPSTREAM OF THE SPEC, NOT A REPLACEMENT. A vehicle is still a `VehicleSpec`
  * and the physics still only ever sees a spec. The catalogue is where a spec's

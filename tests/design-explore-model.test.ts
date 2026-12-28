@@ -6,10 +6,10 @@
  * first run; no tolerance anywhere in this file):
  * - a remix with no change is the catalogue vehicle itself under the draft's
  *   id and name, and its stage-by-stage figures are the catalogue vehicle's
- *   exactly, for all 21 (`toStrictEqual` on the whole table);
+ *   exactly, for every one (`toStrictEqual` on the whole table);
  * - state → vehicle → saved (as JSON, as the design store and a design file
  *   keep it) → opened → vehicle gives the same vehicle, field for field, for
- *   all 21 catalogue copies, for remixes of every op, for a remix of a saved
+ *   every catalogue copy, for remixes of every op, for a remix of a saved
  *   remix, and for parts designs; a parts design opens in the parts builder
  *   with the same choices it was made of;
  * - what the remix and the assembly refuse comes back as a refusal with its
@@ -100,7 +100,7 @@ function partsCases(): [string, Draft<PartsEdit>][] {
 }
 
 describe('a remix with no change is the catalogue vehicle (D02)', () => {
-  it('builds each of the 21 as the catalogue vehicle under the draft\'s id and name, with its published ratings and no estimate', () => {
+  it('builds every vehicle as the catalogue vehicle under the draft\'s id and name, with its published ratings and no estimate', () => {
     for (const v of VEHICLES) {
       const d = remixOf(v.id);
       expect(remixOps(v, d.edit)).toEqual([]);
@@ -125,7 +125,7 @@ describe('a remix with no change is the catalogue vehicle (D02)', () => {
 });
 
 describe('state → vehicle → saved → opened → vehicle', () => {
-  it('opens each of the 21 unchanged remixes as the vehicle saved, still with its published ratings', () => {
+  it('opens every unchanged remix as the vehicle saved, still with its published ratings', () => {
     for (const v of VEHICLES) {
       const spec = built(remixResult(remixOf(v.id)));
       const { back, spec: again } = reopen(spec);

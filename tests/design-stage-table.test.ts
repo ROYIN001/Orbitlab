@@ -36,13 +36,17 @@ describe('the stage table', () => {
     });
   }
 
-  it('names the cores that run dry with their strap-ons at full throttle but are throttled down in flight', () => {
+  it('names the cores that are throttled down beside their strap-ons, and gives them what they burn alone', () => {
     // the shares are the data's own (src/data/vehicles.ts); every other row has none
     const found = VEHICLES.flatMap((v) => stageTable(v, watchPayload(v)).rows
       .map((r) => ({ id: v.id, stage: r.stageIndex, share: throttledCore(v, r), core: r.phases.find((p) => p.phase === 'core') })))
       .filter((f) => f.share !== null);
-    expect(found.map(({ id, stage, share }) => [id, stage, share])).toEqual([['angaraa5', 0, 0.3], ['falconheavy', 0, 0.55]]);
-    for (const f of found) expect([f.core!.dv, f.core!.burnTime]).toEqual([0, 0]);
+    expect(found.map(({ id, stage, share }) => [id, stage, share])).toEqual([['angaraa5', 0, 0.3], ['angaraa5leo', 0, 0.3], ['falconheavy', 0, 0.55]]);
+    // by hand: Angara's core flows 630 kg/s at full thrust, so 46.5 s, a 7 s ramp to 30 % and the rest of its
+    // strap-ons' 204.4 s at 30 % (96.3 s of full flow) take 60.7 t of its 128.6 t, and 67.9 t last 107.7 s;
+    // Falcon Heavy's flows 2,697 kg/s: 20 s, then 132.3 s at 55 % (92.8 s) take 250.3 t of 410.9 t, and the rest lasts 59.6 s
+    expect(found.map((f) => Math.round(f.core!.burnTime))).toEqual([108, 108, 60]);
+    for (const f of found) expect(f.core!.dv).toBeGreaterThan(1000);
   });
 
   it('splits a strap-on stage into its parallel phase and the core alone', () => {

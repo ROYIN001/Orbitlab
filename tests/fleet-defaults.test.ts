@@ -99,12 +99,13 @@ import {
 
 /**
  * Vehicles whose every matrix row is excluded, and the real mission that is
- * flown instead. All four are single-shot stacks: no restartable stage anywhere, so
+ * flown instead. All are single-shot stacks: no restartable stage anywhere, so
  * the orbit the ascent cuts off in is the final one, and the matrix's
  * 420-600 km circular presets flown with an INERT payload are not missions they
  * have. Flown with the payload class they really launch — a spacecraft with its
  * own propulsion — Soyuz-2.1a and Long March 2D complete, and so do the two
- * historical lesson flights.
+ * historical lesson flights. Angara-A5 without its upper stage has no real mission
+ * yet; it flies the orbit it is rated for.
  */
 interface DedicatedMission {
   name: string;
@@ -129,6 +130,10 @@ const DEDICATED_MISSIONS: Record<string, DedicatedMission> = {
   vostok8k72k: {
     name: 'track 5, historical missions › 5.4 Vostok-1',
     fly: () => flyLesson('adv-vostok', (s) => { s.orbit = { ...s.orbit, apogee: 327e3 }; }),
+  },
+  angaraa5leo: {
+    name: 'Angara-A5 without an upper stage (tests/angara-a5-three-stages.test.ts) › 22 t to 200 km at 63° from Plesetsk',
+    fly: () => flyCircular('angaraa5leo', 'plesetsk', 22000, 200, 63),
   },
 };
 
@@ -179,11 +184,12 @@ describe('excluded combinations', () => {
     // of its three `sso` rows survives the
     // capability and architecture tables. Electron keeps all three (its rows
     // are graded against its own 200 kg sun-synchronous rating), and so do
-    // Vega-C, H-IIA, H3 and Ariane 64. Angara-A5 and Long March 2D pass the
-    // range-safety half, from Plesetsk and Jiuquan, and are absent only because
-    // of (b): all three of their `sso` rows are excluded above, Angara's for
-    // delta-v (they are graded against 24.5 t to 200 km, without the Briz-M on
-    // top) and Long March 2D's architecturally — it has no restart.
+    // Vega-C, H-IIA, H3 and Ariane 64. Angara-A5 (with its Briz-M and without)
+    // and Long March 2D pass the range-safety half, from Plesetsk and Jiuquan,
+    // and are absent only because of (b): all three of their `sso` rows are
+    // excluded above, Angara's with the Briz-M for delta-v (they are graded
+    // against 24.5 t to 200 km, without the Briz-M on top), Long March 2D's
+    // architecturally — it has no restart — and those of the three Angara stages for both.
     const flown = new Set(fleetCases().filter((c) => c.orbit === 'sso').map((c) => c.vehicle));
     expect([...flown].sort()).toEqual(['ariane64', 'electron', 'h2a202', 'h3', 'vegac']);
     expect(azimuthAllowedFor(siteById('jiuquan'), resolveTarget(orbitById('sso'), siteById('jiuquan'), LAUNCH_TIME).inclination))

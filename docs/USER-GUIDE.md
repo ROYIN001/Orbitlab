@@ -106,7 +106,7 @@ The verdict above **Launch** is a light — ready, flyable with a caution, not f
 and under it the change that answers it, one press each: the next launch window, another
 site whose range-safety corridor reaches the plane (or an inclination this one can fly),
 the heaviest payload the verdict passes (found by bisection, the insertion flown where the
-budget calls it marginal), and for a stack that the flown insertion probe says does not
+panel flies it), and for a stack that the flown insertion probe says does not
 reach orbit, the auto-tuner. None is offered during a lesson.
 
 The full preflight explanation stays visible, including combined cautions; the Launch button
@@ -118,7 +118,7 @@ The **guidance** is the vehicle's own pitch programme — the pitch-over altitud
 its duration, the pitch-program rate and the gravity-turn ceiling — the one
 `tests/fleet-defaults.test.ts` and the six-DOF fleet fly to every reference orbit each vehicle
 can reach (LEO, the ISS plane, SSO, GTO, at 25, 50 and 90 % of the rated payload) with no
-tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. Angara-A5's
+tuning; the closed-loop limits are the vehicle's and the parking orbit the planner's. Angara-A5 / Briz-M's
 rate goes by its payload (PHYSICS.md §5.2), so it changes when you change the mass. The card
 shows the values flown. Anything changed at the Engineer level — a guidance value, the
 auto-tuner's result, the flexible body, the autopilot, navigation, control failures, PEG or
@@ -669,13 +669,13 @@ reference.
 Build is where rockets are taken apart and put together (satellites are section 0c). Press
 **Build** in the top bar; its menu chooses Watch, Explore or Engineer. (The landing page has no
 Build chapter yet, so the top bar is the way in.) Every rocket here is made from one parts
-catalogue, the same one the 21 real rockets are assembled from, and every figure is worked out by
+catalogue, the same one the 22 real rockets are assembled from, and every figure is worked out by
 the physics the launches fly. What the builder cannot know is marked as an estimate, and the
 section below the three levels says what those estimates mean.
 
 ### Watch: real rockets, taken apart
 
-- **Choose a rocket** from the list, or step through all 21 with ‹ and ›. They are grouped into
+- **Choose a rocket** from the list, or step through all 22 with ‹ and ›. They are grouped into
   today's rockets and historical ones.
 - **The drawing** is to scale, with a scale bar at the bottom. **Taken apart** moves the stages
   apart along the axis, the strap-ons out to the sides and the fairing's two halves apart;
@@ -690,9 +690,9 @@ section below the three levels says what those estimates mean.
 - **Stage by stage** gives each stage's ideal Δv (split into "with strap-ons" and "core alone"
   where there are strap-ons, and into "from the tank it drops" and "after that" for Angara-A5's Briz-M, which sheds an empty tank), its burn time, its thrust-to-weight at ignition, its structural
   ratio ε and its propellant fraction. It is worked at half the rated low-orbit payload, with
-  vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Falcon
-  Heavy's and Angara-A5's cores show 0 m/s alone, and a note says why: the figures count them at
-  full throttle, while in flight they throttle to 55 % and 30 % beside their strap-ons. On a phone
+  vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Under Falcon
+  Heavy's and Angara-A5's a note says that their cores throttle to 55 % and 30 % beside their strap-ons, and
+  that the figures count it: it is why those cores still burn alone for a minute or two. On a phone
   each stage is a card.
 - **Inside, in 3-D** (Soyuz-2.1a and Soyuz-2.1b only), at the end of the view buttons, opens
   Orbitlab's maker's own Soyuz Anatomy models over the page: the rocket in 3-D with its tanks,
@@ -1260,9 +1260,11 @@ a mission will not fly before you spend the time watching it try.
 There is one exception, and it exists because of the one thing a static budget cannot see:
 the ascent *losses*, which only a flight measures. When the plan already says the mission is
 marginal — the ascent stages short of the orbit they are aimed at, or the payload at 90 % of
-the rating or above — the panel flies the ascent and the insertion headlessly and asks a
+the rating or above — and always for Falcon Heavy and Angara-A5, whose centre core is held back
+beside its strap-ons, the panel flies the ascent and the insertion headlessly and asks a
 single question: does the stack get into an orbit at all? If it does not, the verdict is red
-whatever the budget says. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
+whatever the budget says; an orbit that is not the one asked for, with too little left to
+correct it, or barely enough, or with the rest of the way left to the payload's own engine, is amber. That is what separates Proton-M / Briz-M carrying the 7.15 t crew
 ship to the space station (which flies, with the Briz-M making up the difference) from
 the same rocket carrying 10 t (which does not, because a 19.6 kN Briz-M
 cannot close the gap before the trajectory falls back into the atmosphere) — two

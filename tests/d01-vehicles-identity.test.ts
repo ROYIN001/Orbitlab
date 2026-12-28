@@ -87,6 +87,10 @@
  * its pitch-over in both models and its turn by payload (`turnRateByPayload`).
  * Only `angaraa5` changed; the unsorted string is 32 969 characters.
  *
+ * The first vehicle added since (2026-12-28, S20-LV's LV-4: Angara-A5 without its upper
+ * stage) is left out here, so the fixture and the hash stay as they were and show that the 21
+ * did not change. tests/angara-a5-three-stages.test.ts holds the new one to Angara-A5's own figures.
+ *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
  *   reaches no catalogue flight; it only shows in the bytes of a mission file
@@ -102,7 +106,7 @@
  *   with `undefined` would otherwise pass the snapshot unseen.
  */
 import { describe, expect, it } from 'vitest';
-import { VEHICLES } from '../src/data/vehicles';
+import { VEHICLES as ALL } from '../src/data/vehicles';
 // as text, through Vite's `?raw` (tsconfig types only `vite/client`, no `node:fs`)
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
@@ -122,6 +126,9 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * f891238e…, 30 926 characters.
  */
 const PRE_D01_UNSORTED_SHA256 = '511251003dab48117ac347f795bb3d4413b03ad4a7a3ef53c87d37bd37728d28';
+
+const ADDED_SINCE = ['angaraa5leo'];
+const VEHICLES = ALL.filter((v) => !ADDED_SINCE.includes(v.id));
 
 const sortKeys = (v: unknown): unknown => (Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object'
@@ -147,12 +154,13 @@ function jsonBlindSpots(v: unknown, path: string, out: string[]): string[] {
 describe('D01: the catalogue vehicles, recorded before the parts catalogue', () => {
   it('equal the pre-D01 literals, value for value', () => {
     expect(VEHICLES).toHaveLength(21);
+    expect(ALL).toHaveLength(21 + ADDED_SINCE.length);
     // read and compared, never written: a mismatch fails, even under `vitest -u`
     expect(`${JSON.stringify(sortKeys(VEHICLES), null, 1)}\n`).toBe(FIXTURE);
   });
 
   it('carry no undefined-valued key, and nothing else JSON would hide', () => {
-    expect(jsonBlindSpots(VEHICLES, 'VEHICLES', [])).toEqual([]);
+    expect(jsonBlindSpots(ALL, 'VEHICLES', [])).toEqual([]);
   });
 
   it('keep the pre-D01 key order too', async () => {

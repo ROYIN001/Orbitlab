@@ -175,7 +175,7 @@ The order of the vehicles is Falcon 9, Soyuz-2.1b, Angara-A5, Electron, as propo
 | LV-2 | The sourced corrections: the audit's for Falcon 9 and Electron; Blok I's propellant (23,000 to 25,400 kg), Fregat-M's dry mass, the ST fairing; Angara's core, URM-2 and fairing; H3's masses and throttling; the start of the solids' taper, for which a published curve is looked for first | yes, after the owner's table |
 | LV-3a | Rules A and B, the heading table and the search, off by default: built, `src/physics/ascent-design.ts`, called by nothing yet | no |
 | LV-3b | The search used for the missions of §5, with its text on the page | yes, after the owner's table |
-| LV-4 | Angara-A5 without its upper stage, on the published masses that the three stages fly since 2026-12-24 (VALIDATION.md, F17) | new configuration |
+| LV-4 | Angara-A5 without its upper stage, on the published masses that the three stages fly since 2026-12-24 (VALIDATION.md, F17): built 2026-12-28, `angaraa5leo` (F20, with what it reaches and what is not published) | new configuration; and, for Angara-A5 / Briz-M and Falcon Heavy, the Δv left and some first orbits (F20 and §10) |
 
 Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD forbids adjusting a thrust to a flight. It is not applied. Either a source for the flown throttle is found, or the disagreement stays pinned by name.
 

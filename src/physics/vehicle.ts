@@ -121,6 +121,25 @@ const throttledAfter = (spec: StageSpec): number => spec.throttleWithBoostersAft
 const ramped = (from: number, to: number, since: number, ramp = 0): number =>
   since >= ramp ? to : since <= 0 ? from : from + (to - from) * since / ramp;
 /**
+ * The level a core runs at beside its strap-ons once it has been throttled back there (`StageSpec.throttleWithBoosters`): no lower
+ * than its engine goes, so 1 on an engine that cannot be throttled, and 1 without the field.
+ */
+export const coreLevelBeside = (core: StageSpec): number =>
+  core.throttleWithBoosters === undefined ? 1 : Math.max(core.throttleWithBoosters, core.engine.solid ? 1 : core.engine.minThrottle ?? 1);
+/**
+ * The seconds at full thrust that a core burns in the `span` s from `lit` s after its ignition with its strap-ons beside it:
+ * fewer than `span` where it is throttled back beside them (`coreLevelBeside`).
+ */
+export function coreTimeBeside(core: StageSpec, lit: number, span: number): number {
+  const low = coreLevelBeside(core);
+  if (low === 1) return span;
+  // the ramp ends sooner on an engine that does not go as low as it is told
+  const ramp = (core.throttleWithBoostersRamp ?? 0) * ((1 - low) / (1 - core.throttleWithBoosters!));
+  // the seconds lost by `x` s after the throttle-down begins
+  const lost = (x: number): number => (1 - low) * (x <= 0 ? 0 : x < ramp ? x * x / (2 * ramp) : x - ramp / 2);
+  return span - lost(lit + span - throttledAfter(core)) + lost(lit - throttledAfter(core));
+}
+/**
  * The most an engine may run at on `usable` kg, going down to its final thrust stage (`FinalThrustSpec`) before the
  * cut-off; `flow` is its flow at full thrust. It reads the tanks and no clock: down a ramp of `ramp` s the flow goes from
  * full to `level` evenly in time, so what is left to burn on it rises with the square of the level.
@@ -722,7 +741,7 @@ export class VehicleModel {
     const parts = (b: BoosterState): number => b.spec.sepDelay ?? 2, dry = Math.max(...spent.map((b) => b.burnoutTime - (b.attached ? 0 : parts(b))));
     return {
       at: Math.max(...spent.map((b) => b.burnoutTime + (b.attached ? parts(b) : 0))) + up.delay,
-      from: ramped(1, s.throttleWithBoosters, dry - st.ignitionTime - throttledAfter(s), s.throttleWithBoostersRamp),
+      from: ramped(1, coreLevelBeside(s), dry - st.ignitionTime - throttledAfter(s), s.throttleWithBoostersRamp),
     };
   }
 
@@ -1205,6 +1224,13 @@ export class VehicleModel {
     return this.usablePropellant(st) > 0 && st.engineFraction > 0 && !st.burnedOut;
   }
 
+  /** How long a stage's strap-ons have burnt, s, read from what the groups still aboard have used: the one that was lit first counts. */
+  static strapOnsLitFor(st: StageState): number {
+    let lit = 0;
+    for (const b of st.boosters) if (b.attached) lit = Math.max(lit, (b.spec.propellantMass - b.propellant) / (b.spec.engine.count * engineMassFlow(b.spec.engine)));
+    return lit;
+  }
+
   /** What a stage's drop tank (`StageSpec.dropTank`) still holds of the stage's `usable` kg, with the tank's own mass; none once it is off. An empty one is off with the flight's next step. */
   static dropTankLeft(st: StageState, usable: number): { propellant: number; mass: number } | undefined {
     const tank = st.spec.dropTank, propellant = tank ? Math.max(0, st.propellant - (st.spec.propellantMass - tank.propellant)) : 0;
@@ -1225,6 +1251,10 @@ export class VehicleModel {
    *   burn — 2 272 m/s of pure fiction. The burn is split at booster burnout:
    *   during the parallel phase the core consumes coreFlow/(coreFlow+boosterFlow)
    *   of the flow, the booster casings are dropped, and the core finishes alone.
+   *   A core that is throttled back beside its strap-ons (Angara-A5's, Falcon
+   *   Heavy's) consumes less, and has the rest to burn without the casings: at
+   *   full thrust the sum of Angara-A5's three stages was 610 m/s short
+   *   with 24.5 t on them and 960 with nothing.
    * - **The fairing comes off.** `totalMass()` includes it and the old walk never
    *   subtracted it, so every launcher carried 1–3.5 t of jettisoned composite to
    *   orbit. It is dropped where it really is: during the burn of the stage above
@@ -1266,9 +1296,9 @@ export class VehicleModel {
       if (boosterProp > 0 && boosterFlow > 0) {
         // --- parallel phase: both burn until the strap-ons run dry
         const tPar = boosterProp / boosterFlow;
-        const coreInPar = Math.min(coreProp, coreFlow * tPar);
+        const coreInPar = Math.min(coreProp, coreFlow * coreTimeBeside(st.spec, VehicleModel.strapOnsLitFor(st), tPar));
         const burned = boosterProp + coreInPar;
-        const ve = (coreFlow * veCore + boosterFlow * boosterVe) / (coreFlow + boosterFlow);
+        const ve = st.spec.throttleWithBoosters === undefined ? (coreFlow * veCore + boosterFlow * boosterVe) / (coreFlow + boosterFlow) : (coreInPar * veCore + boosterProp * boosterVe) / burned;
         if (mass > burned) dv += ve * Math.log(mass / (mass - burned));
         mass -= burned + boosterDry;
         // --- core-only phase

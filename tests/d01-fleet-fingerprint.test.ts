@@ -117,6 +117,15 @@
  * `angaraa5/gto/50` joined them.
  * Before: `angaraa5/leo/50` a88368d3a15b5994, `angaraa5/leo/25` 24c719fa5ecaa745.
  * The other 25 rows, unchanged, show that it touches no other vehicle.
+ *
+ * The Δv left counts a core throttled back beside its strap-ons (2026-12-28, S20-LV's
+ * LV-4; docs/VALIDATION.md F20 and §10). The hashed telemetry holds that figure
+ * (`dvRemaining`), so the rows of the two vehicles with such a core moved, and nothing
+ * else in them: without that one figure all 21 rows of the two in the matrix hash the
+ * same as before. Before: `angaraa5/leo/50` d3fc2e32d9968b68, `falconheavy/leo/50`
+ * a29a30afd199865e, `angaraa5/leo/25` 4dff442404296d0e, `angaraa5/gto/50`
+ * 8df5d8dd8d117488. Angara-A5 without its upper stage joined them (`angaraa5leo/leo/50`).
+ * The other 24 rows are unchanged.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -127,9 +136,9 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21a/leo/50': '9dbc4a4c80dfa4f2',
   'soyuz21b/leo/50': '3faaec54c592fff3',
   'protonm/leo/50': 'acdfa3d56957c0f7',
-  'angaraa5/leo/50': 'd3fc2e32d9968b68',
+  'angaraa5/leo/50': 'ee9dedea6f70b41b',
   'falcon9/leo/50': '57e6127e64ad1832',
-  'falconheavy/leo/50': 'a29a30afd199865e',
+  'falconheavy/leo/50': 'c6d9b3c5d8000a35',
   'atlasv551/leo/50': '85c59e6582956cd7',
   'vulcan/leo/50': 'c1f4c16f7f0d9098',
   'ariane64/leo/50': 'e7b212f4c6f511c5',
@@ -150,8 +159,9 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'ariane64/gto/50': 'ff58f98356e81821',
   'vegac/sso/50': '53c77b6bfbb83c98',
   'pslvxl/sso/50': '5eec25261116f7ac',
-  'angaraa5/leo/25': '4dff442404296d0e',
-  'angaraa5/gto/50': '8df5d8dd8d117488',
+  'angaraa5/leo/25': '61f2a2b3530c6094',
+  'angaraa5/gto/50': '4ae8aa71fff82f32',
+  'angaraa5leo/leo/50': '4abf44f9055d97a4',
 };
 
 const CASES = allCases();

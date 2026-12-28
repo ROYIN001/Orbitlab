@@ -42,7 +42,7 @@ function verdictFor(vehicleId: string, siteId: string, orbitId: string, satellit
   const plan = planMission(cfg, site, spec);
   const capability = missionCapability(spec, satellite, payloadMass, plan);
   const { cap } = ratedPayload(spec, orbitClassOf(orbit));
-  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9);
+  const marginal = capability.ascentShortfall > 0 || (cap > 0 && payloadMass >= cap * 0.9) || spec.stages[0].throttleWithBoosters !== undefined;
   const insertion = marginal ? probeInsertion(cfg) : null;
   return {
     plan,
@@ -107,7 +107,7 @@ describe('readiness review · the catalogue gets the setup panel’s verdict', (
       ['soyuz21a', 'baikonur', 'gto', 'cubesats', 1000],
       ['falcon9', 'cape', 'geo', 'cubesats', 1000],
     ];
-    expect(rows.length).toBe(21 + 12 + 3);
+    expect(rows.length).toBe(22 + 12 + 3);
     const causes = new Set<string>();
     const started = performance.now();
     for (const [vehicle, site, orbit, satellite, mass] of rows) {

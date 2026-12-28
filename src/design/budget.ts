@@ -16,8 +16,9 @@
  * (tests/design-budget.test.ts holds it to that and to the rocket equation
  * worked by hand from the spec).
  *
- * Ideal means what the model's walk means: vacuum Isp, full throttle, no
- * gravity or drag loss, no start-up or tail-off transients. Burn times are the
+ * Ideal means what the model's walk means: vacuum Isp, full throttle but for a
+ * core held back beside its strap-ons (`throttleWithBoosters`), no gravity or
+ * drag loss, no start-up or tail-off transients. Burn times are the
  * full-throttle ones; a flight that throttles for max-Q or for the
  * acceleration limit burns longer.
  *
@@ -25,7 +26,7 @@
  */
 import type { VehicleSpec } from '../types';
 import { G0 } from '../physics/constants';
-import { VehicleModel, engineMassFlow, engineThrustAt, liftoffThrust, solidProfile } from '../physics/vehicle';
+import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustAt, liftoffThrust, solidProfile } from '../physics/vehicle';
 
 /**
  * `parallel`: a first stage burning with its strap-ons, until they run dry.
@@ -135,16 +136,13 @@ export function phaseBudgets(vm: VehicleModel): PhaseBudget[] {
     const at = { stageIndex: st.index, stageId: st.spec.id };
     if (boosterProp > 0 && boosterFlow > 0) {
       const tPar = boosterProp / boosterFlow;
-      const coreInPar = Math.min(coreProp, coreFlow * tPar);
+      const coreInPar = Math.min(coreProp, coreFlow * coreTimeBeside(st.spec, VehicleModel.strapOnsLitFor(st), tPar));
       const burned = boosterProp + coreInPar;
-      const ve = (coreFlow * veCore + boosterFlow * boosterVe) / (coreFlow + boosterFlow);
+      const ve = st.spec.throttleWithBoosters === undefined ? (coreFlow * veCore + boosterFlow * boosterVe) / (coreFlow + boosterFlow) : (coreInPar * veCore + boosterProp * boosterVe) / burned;
       out.push({ ...at, phase: 'parallel', m0: mass, mf: mass - burned, ve, dv: mass > burned ? ve * Math.log(mass / (mass - burned)) : 0, burnTime: tPar });
       mass -= burned + boosterDry;
       // Listed even when the core ran dry with its strap-ons, so that a strap-on
-      // stage always has both rows; it is then worth nothing. Falcon Heavy and
-      // Angara A5 do: their cores carry their strap-ons' load at their flow, and
-      // the walk flies the core at full throttle throughout (it does not read
-      // `throttleWithBoosters`).
+      // stage always has both rows; it is then worth nothing.
       const coreLeft = coreProp - coreInPar;
       out.push({ ...at, phase: 'core', m0: mass, mf: mass - coreLeft, ve: veCore, dv: coreLeft > 0 && mass > coreLeft ? veCore * Math.log(mass / (mass - coreLeft)) : 0, burnTime: burnTime(coreLeft) });
       mass -= coreLeft;

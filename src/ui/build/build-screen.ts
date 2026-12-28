@@ -3,7 +3,7 @@ import { workspaceStorage } from '../../workspace/storage';
  * The Build section (roadmap Phase 3, D01–D05; docs/ROADMAP-PART2-3.md).
  *
  * Its Watch level is built: real rockets taken apart ("exploded views of real
- * rockets"). Any of the catalogue's 21 vehicles is drawn to scale from the
+ * rockets"). Any of the catalogue's 22 vehicles is drawn to scale from the
  * side, standing or moved apart — stages along the axis, strap-ons out to the
  * sides, the fairing's halves apart — each part from D01's parts catalogue.
  * Clicking a part opens its catalogue card (its engines' thrust and Isp at sea
@@ -727,7 +727,7 @@ export class BuildScreen {
       // the second clause only where there is a fairing to count (not Saturn V, not Starship)
       el('p', 'bs-fig-note small', this.spec.fairing ? `${t('build.fig.twNote')} ${t('build.fig.twNoteFairing')}` : t('build.fig.twNote')),
     );
-    // a core that these full-throttle figures run dry with its strap-ons, while the flight throttles it down
+    // a core that is throttled down beside its strap-ons, and so has a burn of its own after them
     for (const row of table.rows) {
       const share = throttledCore(this.spec, row);
       if (share !== null) this.figures.append(el('p', 'bs-fig-note small', t('build.fig.throttledCore', { n: row.stageIndex + 1, p: num(share * 100) })));

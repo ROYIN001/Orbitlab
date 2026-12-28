@@ -377,7 +377,8 @@ export const BEYOND_CAPABILITY: Record<string, string> = {};
 // their orbit on it and left the table: Falcon 9's three at 90 %, Falcon Heavy to a transfer orbit at 90 %, PSLV-XL to
 // 500 km and the ISS plane at 90 % and to a transfer orbit at 50 %, Starship to a transfer orbit at 90 % and Saturn V to
 // the ISS plane at 90 %. One joined it with Angara-A5's published masses and engine programme (docs/VALIDATION.md, F17):
-// 6.1 t to the sun-synchronous orbit, which takes 3.5 t now.
+// 6.1 t to the sun-synchronous orbit, which takes 3.5 t now. The margins of Angara-A5 and Falcon Heavy are of 2026-12-28, on a
+// Δv that counts their cores as throttled beside the strap-ons (F20); before it they read 260 to 570 m/s lower.
 fill(BEYOND_CAPABILITY,
   'the stages under the Fregat are 437-482 m/s short with 7.8 t: the Fregat burns dry at T+1460 s with its perigee still at 26-28 km under a 209 km apogee',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
@@ -385,14 +386,17 @@ fill(BEYOND_CAPABILITY,
   'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
-  'the three Angara stages are 900 m/s short under a Briz-M and 6.1 t to 600 km: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+956 s',
+  'the three Angara stages are 328 m/s short under a Briz-M and 6.1 t to 600 km: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+956 s',
   'angaraa5/sso/25');
 fill(BEYOND_CAPABILITY,
-  'the three Angara stages are 1099-1855 m/s short under a Briz-M and 12.3-22 t: the stack sinks on the URM-2, before the Briz-M is lit, and the insertion '
+  'the three Angara stages are 578-1403 m/s short under a Briz-M and 12.3-22 t: the stack sinks on the URM-2, before the Briz-M is lit, and the insertion '
   + 'is given up at T+589 s and T+505 s (12.3 t to 500 and 600 km) and at T+328 s (22 t)',
   'angaraa5/leo/50', 'angaraa5/leo/90', 'angaraa5/sso/50', 'angaraa5/sso/90');
 fill(BEYOND_CAPABILITY,
-  'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (-3 m/s of margin) and 176 x 304 km of 420 (-167 m/s)',
+  'the URM-2 runs dry at T+747 s with 22.1 t, 170 m/s short of the 200 km orbit it is aimed at',
+  'angaraa5leo/sso/90');
+fill(BEYOND_CAPABILITY,
+  'second stage empty in orbit but short of the target: at 477 x 500 km of 500 (+257 m/s of margin) and 176 x 304 km of 420 (+93 m/s)',
   'falconheavy/leo/90', 'falconheavy/iss/90');
 fill(BEYOND_CAPABILITY,
   'PS4 is a 7.3 kN stage: it runs dry at a 19 649 km apogee of the 35 786 km target (-414 m/s)',
@@ -411,7 +415,7 @@ fill(BEYOND_CAPABILITY,
 // 3. Architectural limits: propellant left, orbit reachable, nothing in the
 // stack that can use it.
 //
-// All four entries are single-shot stacks - no restartable stage anywhere - flown
+// Every entry is a single-shot stack - no restartable stage anywhere - flown
 // with the INERT dispenser, so the orbit the ascent cuts off in is final.
 //
 // The model flies single-burn direct insertion (see the
@@ -429,7 +433,7 @@ fill(BEYOND_CAPABILITY,
 // on `single-shot direct insertion` below — one table, not three copies of it.
 //
 // The matrix asks for 420-600 km circular orbits, above where the profile
-// closes (300 km for Soyuz-2.1a, 200 km for Long March 2D), so both stacks are aimed at the transfer orbit they CAN fly
+// closes (300 km for Soyuz-2.1a, 200 km for Long March 2D), so these stacks are aimed at the transfer orbit they CAN fly
 // accurately, reach 198-200 x 418-606 km with 0.3-2.8 km/s left and end off
 // target. That is what these vehicles do in reality too, which is why the real
 // ones fly a Fregat, a Briz-M or a second-stage vernier phase this model does
@@ -454,6 +458,9 @@ fill(ARCHITECTURE,
   'longmarch2d/leo/25', 'longmarch2d/leo/50',
   'longmarch2d/iss/25', 'longmarch2d/iss/50',
   'longmarch2d/sso/25', 'longmarch2d/sso/50', 'longmarch2d/sso/90');
+fill(ARCHITECTURE,
+  'inserts at 200 x 497 km (LEO) and 200 x 597 km (SSO) with 0.1-2.9 km/s left in the URM-2, whose published flights have one burn, and an inert payload',
+  'angaraa5leo/leo/25', 'angaraa5leo/leo/50', 'angaraa5leo/leo/90', 'angaraa5leo/sso/25', 'angaraa5leo/sso/50');
 
 // ---------------------------------------------------------------------------
 // 4. Guidance defects: delta-v available, a stage able to spend it, and the

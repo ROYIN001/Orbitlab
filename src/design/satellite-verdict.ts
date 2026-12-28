@@ -14,8 +14,7 @@
  *   (`missionConfigFromState`, which restates it for code with no panel);
  * - the vehicle is `openTopVehicle` of the mission's vehicle and satellite;
  * - one `planMission`, and the insertion probe (`probeInsertion`, point
- *   mass) only when the static budget calls the mission marginal
- *   (`marginalMission`) — the panel's gate (`refreshInsertionProbe`), not
+ *   mass) only when `marginalMission` says so — the panel's gate (`refreshInsertionProbe`), not
  *   the readiness review's, which always flies it for a vehicle of one's own;
  * - `missionVerdict` with no armed failure (the hand-off arms none) and no
  *   site reassignment (the mission names its own site).
@@ -27,7 +26,7 @@
  * that can fly it, from the same verdict and no new physics.
  *
  * Cost, measured in node on the shared 4-core machine for the seven
- * templates on the 21 vehicles of the fleet: a verdict is under 2 ms
+ * templates on the 21 vehicles the fleet had then: a verdict is under 2 ms
  * unless the mission is marginal and the probe flies, 30–565 ms (a GTO
  * probe); the whole fleet 0.1–1.1 s for one design. So the page works the
  * picked vehicle's verdict out once the typing pauses, and the fleet's a

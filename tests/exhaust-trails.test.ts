@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { exhaustKind } from '../src/render/exhaust';
+import { plumeKindFor } from '../src/render/rocket';
 import { ExhaustTrails, SITE_HUMIDITY } from '../src/render/trails';
 import { vapourStrength } from '../src/render/vapour';
 import { vehicleById } from '../src/data/vehicles';
@@ -67,6 +68,14 @@ describe('exhaust kinds', () => {
     for (const [vehicle, stage] of [['longmarch5', 'k3'], ['atlasv551', 'ccb'], ['angaraa5', 'urm1'], ['soyuz21b', 'blokI'],
       ['soyuz21a', 'blokBVGD'], ['vostokk', 'blokA']]) {
       expect(kindOf(vehicle, stage), `${vehicle} ${stage}`).toBe('kerolox');
+    }
+  });
+
+  it('give Angara\'s kerosene engines the plume of kerosene, and Proton and the Briz-M theirs', () => {
+    for (const id of ['protonm', 'angaraa5', 'angaraa5leo']) {
+      for (const st of vehicleById(id).stages) for (const s of [st, ...(st.boosters ?? [])]) {
+        expect(plumeKindFor(s.engine, id), `${id} ${s.id}`).toBe(exhaustKind(s) === 'hypergolic' ? 'hypergolic' : 'liquid');
+      }
     }
   });
 

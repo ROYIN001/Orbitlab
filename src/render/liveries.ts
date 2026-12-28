@@ -183,6 +183,7 @@ const OVERRIDES: Record<string, Partial<StageLivery>> = {
   'soyuz21b/blokA': { base: '#cfccbe', text: 'SOYUZ', textColor: '#2b3b4f', textAt: 0.55, bands: [{ at: 0.0, h: 0.14, color: '#6f7a58' }] },
   'protonm/p1': { base: '#dcdcd6', bands: [{ at: 0.0, h: 0.1, color: '#9a9a92' }, { at: 0.9, h: 0.06, color: '#9a9a92' }] },
   'angaraa5/urm1core': { base: '#f2f2f2', text: 'ANGARA', textColor: '#b02b2b', textAt: 0.5, bands: [{ at: 0.0, h: 0.09, color: '#b02b2b' }] },
+  'angaraa5leo/urm1core': { base: '#f2f2f2', text: 'ANGARA', textColor: '#b02b2b', textAt: 0.5, bands: [{ at: 0.0, h: 0.09, color: '#b02b2b' }] },
   'atlasv551/ccb': { base: '#c8792a', text: 'ATLAS V', textColor: '#ffffff', textAt: 0.5, bands: [{ at: 0.9, h: 0.08, color: '#f2f2f2' }] },
   'vulcan/v1': { base: '#f2f2f4', text: 'VULCAN', textColor: '#c0392b', textAt: 0.5, bands: [{ at: 0.0, h: 0.07, color: '#c0392b' }] },
   'ariane64/llpm': { base: '#f2f2f4', text: 'ARIANE 6', textColor: '#1d4f91', textAt: 0.48, bands: [{ at: 0.0, h: 0.08, color: '#1d4f91' }] },

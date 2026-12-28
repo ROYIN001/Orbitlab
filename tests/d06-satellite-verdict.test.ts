@@ -141,11 +141,12 @@ describe('the Launch section\'s verdict, said before "Fly it" (D06, I2)', () => 
   }
 
   // Angara-A5's kick is wider for the six-DOF flight than for the point mass the probe flies: on the wrong one the probe broke up and the rocket was not offered
+  // `napa2` and `theos2` had a caution until 2026-12-28, for a Δv that ran the throttled core dry with its strap-ons (docs/VALIDATION.md, F20): 340 to 500 m/s of it was not missing.
   it('offers Angara-A5 for the satellites it carries', () => {
     const angara: DesignFlight = { vehicle: vehicleById('angaraa5'), from: FROM };
     const states = SATELLITE_TEMPLATES.map((tpl) => [tpl.id, designVerdict(designFromTemplate(tpl.id, `s-${tpl.id}`, `My ${tpl.id}`), angara)] as const);
     expect(Object.fromEntries(states.map(([id, v]) => [id, `${v.level} ${v.cause}`]))).toEqual({
-      napa2: 'warn margin', theos2: 'warn margin', earthObs: 'warn margin', comsat: 'fail overCapacity', weather: 'warn inclination', navigation: 'ok ready', science: 'warn margin',
+      napa2: 'ok ready', theos2: 'ok ready', earthObs: 'warn margin', comsat: 'fail overCapacity', weather: 'warn inclination', navigation: 'ok ready', science: 'warn margin',
     });
   }, 60_000);
 

@@ -7,7 +7,7 @@ simulator and in what order. The status of each item is kept in
 
 ## The idea
 
-Orbitlab today is Part 1, **Launch**: 21 real vehicles flown from the pad to orbit, point-mass or
+Orbitlab today is Part 1, **Launch**: 22 real vehicles flown from the pad to orbit, point-mass or
 six-DOF, recorded and replayable, in English, Russian and Thai. It becomes one space program for
 anyone interested, in three parts inside the same app:
 
@@ -145,7 +145,7 @@ with a slowed CPU. What each met and missed is in [VALIDATION.md](VALIDATION.md)
 
 | Item | What | Validation |
 |---|---|---|
-| **D01** parts catalog | Engines, tanks, fairings and interstages as a catalogue extracted from `src/data/vehicles.ts` (55 engine parts, `src/data/parts.ts`). The 21 real vehicles are re-expressed on the catalogue, so the fleet tests validate it. | Every re-expressed vehicle flies the same recording as today; the fleet matrix stays green. |
+| **D01** parts catalog | Engines, tanks, fairings and interstages as a catalogue extracted from `src/data/vehicles.ts` (55 engine parts, `src/data/parts.ts`). The 22 real vehicles are re-expressed on the catalogue, so the fleet tests validate it. | Every re-expressed vehicle flies the same recording as today; the fleet matrix stays green. |
 | **D02** remix a real rocket | Start from a real vehicle and change it: stretch a stage, swap an engine, add boosters. | A remix identical to its original flies identically (S02's test). |
 | **D03** parts builder | Build a vehicle from parts. Point-mass by default; six-DOF marked experimental for custom vehicles. Live Δv, thrust-to-weight and mass fractions, and plain-language warnings ("the upper stage cannot lift itself off the pad"). | Δv against the rocket equation stage by stage; the warnings against constructed cases. |
 | **D04** test facilities | A static fire (the engine model's thrust and Isp against pressure, start-up and tail-off); a "wind tunnel" from the aerodynamic tables, `src/physics/rigid/aero-tables.ts`; a flight readiness review using the existing pre-flight feasibility verdict. | Static fire against the engine data's published figures; the tunnel against the tables the six-DOF flight uses. |
@@ -153,7 +153,7 @@ with a slowed CPU. What each met and missed is in [VALIDATION.md](VALIDATION.md)
 
 Built by 2026-09-28, as the Build section's three levels. The catalogue (`src/data/parts.ts`) holds
 55 engines (49 single engines, 2 clusters and 4 entries that lump several engines together), 49
-stage bodies, 14 strap-on bodies and 18 fairings, and the 21 vehicles are assembled from it;
+stage bodies, 14 strap-on bodies and 18 fairings, and the 22 vehicles are assembled from it;
 interstages are derived for the drawing and weigh nothing. The Watch level takes the real rockets
 apart. Explore remixes one (D02) or builds one from parts (D03), with the warnings, payload ratings
 computed by flying the design, saved designs and **Fly it**. Engineer has the test stand, the wind

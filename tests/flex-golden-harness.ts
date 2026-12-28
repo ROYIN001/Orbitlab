@@ -140,9 +140,15 @@ export async function missionFingerprint(cfg: MissionConfig, until: number): Pro
  * pitch-over (now 7° at 0.33 °/s) changed.
  * Its two hashes were 'ad9e94abe2935fe6' / '4887dc192a38d71e'; the other two
  * vehicles' are unchanged.
+ *
+ * The Δv left counts a core throttled back beside its strap-ons (2026-12-28,
+ * docs/VALIDATION.md F20 and §10). With this flight's 300 kg on the Briz-M the
+ * three stages under it are then seen to reach 200 x 500 km, where they were
+ * aimed at 200 x 200, so the flight moves too. Angara-A5's two hashes were
+ * '84ed11c53b2c3e4c' / '516741a3d88f3c0b'; the other two vehicles' are unchanged.
  */
 export const GOLDEN: Record<(typeof GOLDEN_FLIGHTS)[number]['vehicle'], { first160s: string; mission: string }> = {
   falcon9: { first160s: '0c60cac878c1f2a2', mission: '6cfca24b5e186d12' },
   soyuz21a: { first160s: 'c27353edaa06dacb', mission: 'f5f364ac64d8b1d4' },
-  angaraa5: { first160s: '84ed11c53b2c3e4c', mission: '516741a3d88f3c0b' },
+  angaraa5: { first160s: '6360badeb799b13c', mission: '5a4fe3e9e0ab77a2' },
 };
