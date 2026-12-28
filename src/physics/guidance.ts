@@ -500,8 +500,9 @@ export class AscentGuidance {
     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
     // it is the commanded thrust alone, as it was.
     const tail = inp.thrustAccelTail ?? 0;
-    if (inp.thrustAccelFull + tail > inp.maxAccel && inp.maxAccel > 0 && inp.thrustAccelFull > 0) {
-      throttle = Math.min(throttle, Math.max(0, inp.maxAccel - tail) / inp.thrustAccelFull);
+    const own = inp.isFirstStage ? p.design?.boostMaxAccel : undefined, maxAccel = own !== undefined && inp.maxAccel > 0 ? Math.min(own, inp.maxAccel) : own ?? inp.maxAccel;
+    if (inp.thrustAccelFull + tail > maxAccel && maxAccel > 0 && inp.thrustAccelFull > 0) {
+      throttle = Math.min(throttle, Math.max(0, maxAccel - tail) / inp.thrustAccelFull);
     }
     this.lastPitch = pitchDeg;
     return { dir, throttle, pitchDeg, phase: this.phase, predictedApoapsis, ...(planned && { planned }) };

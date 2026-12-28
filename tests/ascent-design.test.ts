@@ -101,7 +101,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
     }
     // a Falcon parks low and rises, never above the target's perigee; the Japanese vehicles park above it; any other at it
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
-      .toEqual([165e3, 150e3, 280e3, 449e3, 284e3]);
+      .toEqual([160e3, 150e3, 280e3, 449e3, 284e3]);
     for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
   });
 
@@ -113,10 +113,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
     const pad: RecoveryPlan = { core: { kind: 'landingZone', zoneId: 'lz1' } }, ship: RecoveryPlan = { core: { kind: 'droneShip' } };
     const high = { perigee: 1200e3, apogee: 20200e3, inclination: 55 };
     // a heavy payload to a circle of 260 to 300 km, straight in below that, and the way to an orbit with both ends high
-    expect([km('falcon9', circle(290), 16000), km('falcon9', circle(250), 16000), km('falcon9', high, 4000)]).toEqual([140, 250, 165]);
-    expect(km('falcon9', circle(290), 16000, { boosterRecovery: true, recoveryPlan: ship })).toBe(140);
+    expect([km('falcon9', circle(290), 16000), km('falcon9', circle(250), 16000), km('falcon9', high, 4000)]).toEqual([135, 250, 160]);
+    expect(km('falcon9', circle(290), 16000, { boosterRecovery: true, recoveryPlan: ship })).toBe(135);
     // from 12 t on, which the next test gives the reason for
-    expect([km('falcon9', circle(290), 11.9e3), km('falcon9', circle(290), 12e3)]).toEqual([290, 140]);
+    expect([km('falcon9', circle(290), 11.9e3), km('falcon9', circle(290), 12e3)]).toEqual([290, 135]);
     // as before: a light payload to 290 km, a booster that flies back to its pad, a higher circle, a transfer orbit, a design, another vehicle
     expect(km('falcon9', circle(290), 5000)).toBe(290);
     expect(km('falcon9', high, 4000, { boosterRecovery: true, recoveryPlan: pad })).toBe(200);
@@ -127,10 +127,10 @@ describe('S20-LV: an ascent designed for its mission', () => {
     // a copy flies the rule; a remix with other stages, on which the 12 t were not measured, keeps the plan's own height
     const f9 = vehicleById('falcon9'), at285 = (spec: VehicleSpec) =>
       planMission({ ...mission('falcon9', 'cape', circle(285), 17000), vehicleId: spec.id, vehicleSpec: spec }, siteById('cape'), spec).insertionAltitude / 1e3;
-    expect([at285(remix(f9, [], 'f9-copy', 'F9').spec), at285(remix(f9, [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'f9-short', 'F9').spec)]).toEqual([140, 285]);
+    expect([at285(remix(f9, [], 'f9-copy', 'F9').spec), at285(remix(f9, [{ op: 'stretch', target: { stage: 0 }, factor: 0.8 }], 'f9-short', 'F9').spec)]).toEqual([135, 285]);
     // and so does a copy whose file writes its keys in another order
     const turned = (x: unknown): unknown => Array.isArray(x) ? x.map(turned) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, turned(v)])) : x;
-    expect(at285(turned(remix(f9, [], 'f9-copy', 'F9').spec) as VehicleSpec)).toBe(140);
+    expect(at285(turned(remix(f9, [], 'f9-copy', 'F9').spec) as VehicleSpec)).toBe(135);
   });
 
   it('sends a payload low before the straight climb runs the stage dry', () => {
@@ -377,17 +377,27 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(out.candidates.length).toBeGreaterThan(0);
   }, 120_000);
 
-  it('parks Falcon 9 at 165 km between its two burns, and at 140 km on the way to a circle below 300 km', () => {
+  it('parks Falcon 9 at 160 km between its two burns, and at 135 km on the way to a circle below 300 km', () => {
     const { best, config } = designAscent(mission('falcon9', 'vandenberg', { perigee: 625e3, apogee: 625e3, inclination: 86.7 }, 9600));
-    expect(best).toMatchObject({ direct: false, lowAltitude: 165e3, onTarget: true });
-    expect(Math.abs(best!.perigee - 165e3)).toBeLessThan(2e3);
-    expect(config!.guidance.parkingAltitude).toBe(165e3);
-    expect(designAscent(mission('falcon9', 'cape', { perigee: 285e3, apogee: 293e3, inclination: 43 }, 16700)).best)
-      .toMatchObject({ direct: false, lowAltitude: 140e3, published: true, onTarget: true });
+    expect(best).toMatchObject({ direct: false, lowAltitude: 160e3, onTarget: true });
+    expect(Math.abs(best!.perigee - 160e3)).toBeLessThan(2e3);
+    expect(config!.guidance.parkingAltitude).toBe(160e3);
+    const low = designAscent(mission('falcon9', 'cape', { perigee: 285e3, apogee: 293e3, inclination: 43 }, 16700, { satelliteId: 'starlink', boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
+    expect(low.best).toMatchObject({ direct: false, lowAltitude: 135e3, published: true, onTarget: true });
+    // below the 140 km floor of other flights, and an orbit all the same: it is where the flight means to be (`insertionFloor`)
+    const sim = new Simulation(low.config!, { headless: true, equations: false });
+    while (!sim.done && sim.state.t < 600) sim.step(sim.suggestedDt());
+    const at = (key: string) => sim.events.find((e) => e.key === key);
+    expect(Number(at('evt.parkingOrbit')?.params!.pe)).toBeGreaterThan(131);
+    expect(Number(at('evt.parkingOrbit')?.params!.pe)).toBeLessThan(137);
+    // and its times are the flights': the first cut-off at T+144 to 147 s, the fairing at T+174 to 179, the second cut-off at T+519 to 530 s (S20-LV §18)
+    expect(Math.abs(at('evt.meco')!.t - 145.5)).toBeLessThan(2);
+    expect(Math.abs(at('evt.fairingSep')!.t - 176.5)).toBeLessThan(2.5);
+    expect(Math.abs(at('evt.seco')!.t - 522)).toBeLessThan(5);
   }, 120_000);
 
   it('takes Falcon 9 out of the atmosphere on the path its flights share, a steeper one with the booster on its way back to land', () => {
-    // the overlay's clock runs 3 s behind: 36.3 and 41.9 km at its T+120 s (S20-LV §13)
+    // the overlay's height is 5.4 s late: 37.7 and 43.4 km at T+117 s (S20-LV §18)
     const heightAt = (payload: number, plan?: RecoveryPlan): number => {
       const { best, config } = designAscent(mission('falcon9', 'cape', { perigee: 520e3, apogee: 520e3, inclination: 53 }, payload, plan ? { boosterRecovery: true, recoveryPlan: plan } : {}));
       expect(best).toMatchObject({ published: true, onTarget: true });
@@ -396,7 +406,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
       return sim.state.altitude;
     };
     const ship: RecoveryPlan = { core: { kind: 'droneShip' } }, land: RecoveryPlan = { core: { kind: 'landingZone', zoneId: 'lz1' } };
-    for (const [payload, plan, height] of [[4000, ship, 36.3e3], [15000, ship, 36.3e3], [3000, land, 41.9e3]] as const) expect(Math.abs(heightAt(payload, plan) - height)).toBeLessThan(300);
+    for (const [payload, plan, height] of [[4000, ship, 37.7e3], [15000, ship, 37.7e3], [3000, land, 43.4e3]] as const) expect(Math.abs(heightAt(payload, plan) - height)).toBeLessThan(300);
   }, 120_000);
 
   it('flies a first stage\'s throttle by its points of time, and its nose above the airflow once the air is thin', () => {

@@ -6,7 +6,7 @@
  */
 import type { GuidanceParams, MissionConfig } from '../types';
 import { Simulation } from './simulation';
-import { orbitResiduals, LONGEST_MISSION, ORBIT_INSERTION_FLOOR } from './mission';
+import { orbitResiduals, LONGEST_MISSION, insertionFloor, ORBIT_INSERTION_FLOOR } from './mission';
 import type { OrbitMiss } from './mission';
 import { wrapPi } from './orbital';
 import { DEG } from './constants';
@@ -336,6 +336,8 @@ export interface InsertionProbe {
  */
 export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HORIZON, whole = false): InsertionProbe {
   const sim = new Simulation({ ...cfg, failure: { mode: 'none', time: 0, stage: 0 } }, { headless: true, equations: false, stackOnly: !whole });
+  // a plan that means to cut off lower is there within the 3 km its cut-off allows
+  const own = insertionFloor(sim.plan), floor = own < ORBIT_INSERTION_FLOOR ? own - 3e3 : own;
   let best = -Infinity;
   let apoapsis = 0;
   let tInsertion = -1;
@@ -354,7 +356,7 @@ export function probeInsertion(cfg: MissionConfig, horizon = INSERTION_PROBE_HOR
       best = el.periapsisAlt;
       apoapsis = el.apoapsisAlt;
     }
-    if (tInsertion < 0 && el.periapsisAlt >= ORBIT_INSERTION_FLOOR) {
+    if (tInsertion < 0 && el.periapsisAlt >= floor) {
       tInsertion = sim.state.t;
       break; // the answer is yes; nothing later can change it
     }
