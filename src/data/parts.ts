@@ -689,8 +689,7 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // the same stage, which leaves 409 583 kg for the first. It says that the load
   // varies with the mission. Until 2026-12-29 both stages carried a magazine's
   // 410 900 and 107 500 kg, with which the second stage gained speed too slowly
-  // against 37 flights (docs/VALIDATION.md, F1 and "The propellant of Falcon 9's
-  // stages"). The empty masses, 22 200 and 4 000 kg, are still the magazine's.
+  // against 37 flights (docs/VALIDATION.md, F1; S20-LV §20). The empty masses, 22 200 and 4 000 kg, are still the magazine's.
   { id: 's1', stageId: 's1', name: 'First stage (9× Merlin 1D)', dryMass: 22200, propellantMass: 409583, diameter: 3.66, length: 42,
     engine: { part: 'merlin1d', count: 9 }, source: `${F9_EA} ; empty mass: Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”; diameter: ${F9_GUIDE} ; length an estimate` },
   { id: 's2', stageId: 's2', name: 'Second stage (Merlin Vacuum)', dryMass: 4000, propellantMass: 105664, diameter: 3.66, length: 15,
@@ -703,7 +702,7 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // mass is published for the reinforced core: the 28 000 kg is an estimate,
   // 5.8 t over the Falcon 9 stage.
   { id: 'core', stageId: 'core', name: 'Center core', dryMass: 28000, propellantMass: 408989, diameter: 3.66, length: 42,
-    engine: { part: 'merlin1d', count: 9 }, variantOf: 's1', source: `propellant: ${F9_EA} ; dry mass an estimate (not cited in the data)` },
+    engine: { part: 'merlin1d', count: 9 }, variantOf: 's1', source: `${F9_EA} ; dry mass an estimate (not cited in the data)` },
   { id: 'ccb', stageId: 'ccb', name: 'Common Core Booster (RD-180)', dryMass: 21054, propellantMass: 284089, diameter: 3.81, length: 32.5,
     engine: { part: 'rd180', count: 1 }, source: UNCITED },
   { id: 'centaur3', stageId: 'centaur3', name: 'Centaur III (RL10C-1)', dryMass: 2243, propellantMass: 20830, diameter: 3.05, length: 12.7,

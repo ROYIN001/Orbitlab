@@ -3960,7 +3960,7 @@ keeps 9.1 % (15.6 t) to 9.8 % (nothing), Demo-2 9.25 %, and Demo-2 now reaches i
 An ascent searched for it keeps 7.6 % whatever it carries, as its webcasts show (`RECOVERY_LEFT`, §5.3).
 Falcon Heavy's core keeps its 12 %. The rule does not fit it: left to itself it would settle near 17 %, since the core parts at 3.3 km/s, but
 the entry burn has only the 42 to 45 s the core takes from 70 to 25 km, in which three engines burn 38 to 41 t. With the 9.4 t kept for its landing burn that is 11.5 to 12.3 % of
-its 410.9 t. With 17 % it comes home with 20 t over.
+its 409.0 t. With 17 % it comes home with 20 t over.
 
 **13.6 The first R-7s: Sputnik 1 and Vostok 1.** `HISTORICAL_VEHICLES` in src/data/vehicles.ts;
 the spacecraft `ps1` and `vostok1` in src/data/satellites.ts. The vehicles of historical flights

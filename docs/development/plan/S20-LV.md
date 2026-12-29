@@ -678,3 +678,62 @@ Against the real flights nothing moves: the 21 flights of the fifth exam stay at
 A pitch-over set by hand, by the auto-tuner or through WebMCP drops the stored turn (`designSetByHand`, `autotune`), or it would do nothing after the first 20 s. A mission saved with a design before this flies as it was saved.
 
 **The owner's answer.** On 29 December the owner took this climb, with the sources of #375 and Soyuz-2.1b's plans, for one heavy and fleet run and one merge: "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29"). Electron's climb (#377) goes on being mended.
+
+## 20. The second stage gained speed too slowly, and the terms of a sixth exam (29 December 2026)
+
+**What was asked.** The owner took what was mended and asked for the rest to be mended further ("รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ", 29 December). The largest error left on Falcon 9 was in the second stage's burn: in its middle the model was 100 to 170 m/s slower than the flights, and level with them again at the cut-off.
+
+**The cause.** The second stage was too heavy. Its 107 500 kg of propellant came from a magazine's data sheet, by way of Wikipedia. The FAA's environmental assessment of June 2020 (PDF p. 31), prints 1 135 925 lb of propellant in both stages of Falcon 9 Block 5, and 168 000 lb of oxygen with 64 950 lb of kerosene in the second stage of Falcon Heavy, the same stage. That is 105 664 kg, 1.8 t less. The flights say the same: worked out from the speed on 37 open flights, the thrust the second stage needs is flat at 970 to 988 kN through the burn with the FAA's mass, where SpaceX prints 981 kN.
+
+| propellant | was | is now | from |
+|---|---|---|---|
+| Falcon 9, first stage | 410 900 kg | 409 583 kg | both stages less the second |
+| Falcon 9 and Falcon Heavy, second stage | 107 500 kg | 105 664 kg | 168 000 + 64 950 lb |
+| Falcon Heavy, each core | 410 900 kg | 408 989 kg | a third of 1 898 000 + 807 000 lb |
+
+The FAA adds that the load varies with the mission, and it names no loading temperature. The empty masses stay as they were.
+
+**The first stage's throttle, read again.** `BOOST_THROTTLE` is worked out from the flights with the vehicle's own masses. The lighter vehicle needs a point less after the speed of sound: 93.5 % and, from T+110 s, 95.5 % (94.5 and 96.5 % before). The bucket stays. This was read on the 42 open flights of §18.
+
+**The open flights.** 65 flights, read by the clocks of §18. They shaped the throttle, so this is no proof.
+
+| | height, before | now | speed, before | now |
+|---|---|---|---|---|
+| 23 of the third exam | 2.97 % | 2.87 % | 3.11 % | 3.24 % |
+| 21 of the fourth, Starlink | 1.78 % | 1.65 % | 1.93 % | 1.40 % |
+| 21 of the fifth, Starlink | 1.94 % | 1.94 % | 2.02 % | 1.32 % |
+
+On the fifth set the second stage is now 19, 28, 39 and 42 m/s slow at T+300, 360, 420 and 450 s, against 66, 93, 134 and 160 m/s before. What gets worse: the heights of the flights of groups 11 and 15 from Vandenberg, by 0.1 to 1.0 points on seven of eight (from 1.5 to 2.1 % on their mean), and the speeds of the third exam's customers' flights, by 0.1 point, where the model is now 20 to 50 m/s fast.
+
+**What a flight can carry.** The largest payload that reaches its orbit, to 0.1 t:
+
+| | before | now | published |
+|---|---|---|---|
+| Falcon 9 to 200 km, expended, designed | 25.4 t | 25.4 t | 22.8 t |
+| Falcon 9 to 285 km at 53°, drone ship, designed | 18.6 t | 18.4 t | about 17.5 t (Starlink) |
+| Falcon 9 to a transfer orbit, expended, own guidance | 9.3 t | 9.2 t | 8.3 t |
+| Falcon 9 to a transfer orbit, drone ship, designed | 7.3 t | 7.2 t | |
+| Falcon Heavy to 200 km, expended | 61.0 t | 60.3 t | 63.8 t |
+| Falcon Heavy to a transfer orbit, expended | 24.9 t | 24.5 t | 26.7 t |
+
+So Falcon 9 comes nearer to its published loads and Falcon Heavy goes 1 to 2 % further below them.
+
+**What the open light flights show.** They are not mended by this. The two GPS flights leave the first stage 100 m/s slower than the model, and CSG-3, which goes to 620 km in one burn, flies its second stage at full thrust to T+340 s and then at about 45 %, where the app's design flies 85 % throughout. One flight is too little to set a rule by.
+
+**Left out.** Over the last 60 to 70 s of its first burn the real second stage throttles down to about 90 %. A ramp like that put the cut-off right but hardly moved the errors, and was wrong for light payloads, so it is not in the app. No source prints it.
+
+**The terms of the sixth exam, written before its set is opened.**
+
+- The set is drawn by the reference seat (`exam6/set6/RULE.md`): 26 Starlink flights that no exam has used, at most four from a pair of group and pad, eight pairs. The missions file has sha256 `73706f65…`, the sha256 of the closed file is in the exam's folder. Their masses are estimates and none is light, so a pass speaks for heavy payloads to low circles alone.
+- The draw also found six new flights of other kinds, light ones among them (TRACERS, O3b mPOWER 9-10, GPS III SV08, CRS-32, two of Amazon). They stay closed: this change is not about light payloads, and the next mending, which is, will need them.
+- The method is frozen at `de611073` (D-64 hash `ab0b1029…`). Its flights, those of main `cce2aa9b` ("before") and those of Falcon 9's own guidance there are flown before the opening.
+- Main reading: speed 3 s late, height 5.4 s late. Second reading: each pair of group and pad has one vote. Both must hold in T1 to T3 and T5. Rows and heights as in §18.
+- T1: height at most 2.5 % and speed at most 1.8 % off on the mean. The bound of the fifth exam was 3 % for both; the app before this stands at 1.8 to 1.9 % and 1.9 to 2.0 % on the like flights that are open.
+- T2: speed nearer than before on 7 flights of 10, and height not more than 0.3 points farther on the mean.
+- T3: nearer than Falcon 9's own guidance on 7 flights of 10, in height and in speed.
+- T4: no orbit lost that the app before this reached.
+- T5: at most 10 % on the clock as it stands.
+- T6: the first stage's cut-off within 2 s on the mean, read 3 s late (3 s in the fifth exam).
+- T7: the second stage's speed within 50 m/s of the overlay's on the mean, at each of T+300, 360, 420 and 450 s, read 3 s late. This is the term that asks about the cause.
+- The orbits aimed at are those of the fourth and fifth exams by group; group 12 has group 6's, and 13-1 goes to 43°, by Ed Kyle's list.
+- The set is opened once, and scored by two readers who write their scorers apart. A mending after it is not proven by it.

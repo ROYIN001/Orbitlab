@@ -144,7 +144,7 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Saturn V (AS-506) | S-II load 439,005 kg, start T+165.72 s | input / derived | FER Table 6-2; the build-up's 593 kg at full flow (Table 20-9, Table 2-2). Its dry mass, 49,179 kg, keeps Table 20-9's gross: the two readings of the S-II (Table 6-2's flowmeter, Table 20-9's mass summary, 2.9 t apart) are a sensitivity (S-IVB cut-off +7 s) | the S-II's cut-off time is by construction too (one flowmeter record) | 2026-10-01 |
 | Saturn V (AS-506) | S-IVB: 1,795 kg of the 107,095 kg load carried as dry mass | estimate | "the two burns use 105.3 t" | the TLI leftover is not yet judged against Table 20-9's 2,559 kg | 2026-09 |
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
-| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
+| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 93.5 %, 95.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
 | crewed Soyuz | 3.57 s from a strap-on's strike to the loss of the vehicle, the core's thrust gone at the strike | input | Roscosmos's MS-10 timeline: strap-ons separated at 118 s, abort at 121.57 s; the core's tail section torn off (`COLLISION_TO_LOSS`) | abort at T+121.4 s | 2026-10-01 |
 
@@ -383,8 +383,9 @@ first stage's tank capacities and empty mass:
 
 Falcon Heavy's cores took the same figures later (§4, F11). The second stage keeps its own. Its published
 4 000 kg empty and 107 500 kg of propellant are within 7 % and 0.5 % of the model's
-4 300 / 108 000 kg. It was not part of F1, so it was left alone. (Since 2026-12-23 it carries the
-published 4 000 / 107 500 kg.)
+4 300 / 108 000 kg. It was not part of F1, so it was left alone. (Since 2026-12-23 it carried the
+published 4 000 / 107 500 kg. Since 2026-12-29 both stages carry the FAA's propellant, 409 583 and
+105 664 kg: [S20-LV](development/plan/S20-LV.md) §20.)
 
 The values were flown in memory first and then applied. A throttle bucket at 28 kPa and 70 % was
 tried at the same time and made the comparison worse (42 of 66 rows in point mass), so it was not
@@ -1491,7 +1492,7 @@ the same way. It was 18 % (T+122.7 s and T+174 s) before two data changes, appli
 - *Published masses.* The side boosters are Falcon 9 first stages (Wikipedia's "Falcon Heavy":
   "three Falcon 9 derived cores"; SpaceX builds "a Falcon 9 first stage or Falcon Heavy side
   booster" on one line), and the core's tanks are a Falcon 9 first stage's. All three now carry
-  F1's published 410.9 t, and the side boosters its 22.2 t empty mass. The core keeps its 28 t
+  F1's published 410.9 t (409.0 t, the FAA's, since 2026-12-29: S20-LV §20), and the side boosters its 22.2 t empty mass. The core keeps its 28 t
   empty mass as an estimate, since none is published for the reinforced core. The lift-off
   stack comes to 1 420.3 t against the published 1 420 t; it was 1 381.5 t.
 - *Falcon 9's max-Q bucket* (22 kPa, 75 %). The model's Falcon Heavy had none and peaked at
