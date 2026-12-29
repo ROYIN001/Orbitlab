@@ -126,6 +126,11 @@
  * a29a30afd199865e, `angaraa5/leo/25` 4dff442404296d0e, `angaraa5/gto/50`
  * 8df5d8dd8d117488. Angara-A5 without its upper stage joined them (`angaraa5leo/leo/50`).
  * The other 24 rows are unchanged.
+ *
+ * Proton-M's Briz-M drops its tank (2026-12-29, docs/VALIDATION.md F21), as Angara-A5's
+ * does: its two rows moved. `protonm/leo/50` never reaches its orbit and is given up before
+ * the tank is empty; it moved with the Δv left and with the plan made on it.
+ * Before: `protonm/leo/50` acdfa3d56957c0f7, `protonm/gto/50` 52f4d0490e3b5b5c.
  */
 import { describe, expect, it } from 'vitest';
 import { VEHICLES } from '../src/data/vehicles';
@@ -135,7 +140,7 @@ import { FingerprintSampler } from './flex-golden-harness';
 export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'soyuz21a/leo/50': '9dbc4a4c80dfa4f2',
   'soyuz21b/leo/50': '3faaec54c592fff3',
-  'protonm/leo/50': 'acdfa3d56957c0f7',
+  'protonm/leo/50': '7d07b8cc91ab42ae',
   'angaraa5/leo/50': 'ee9dedea6f70b41b',
   'falcon9/leo/50': '57e6127e64ad1832',
   'falconheavy/leo/50': 'c6d9b3c5d8000a35',
@@ -154,7 +159,7 @@ export const D01_FINGERPRINTS: Readonly<Record<string, string>> = {
   'sputnik8k71ps/leo/50': '9a1105edb6bc845b',
   'vostok8k72k/leo/50': '68395d757f3220d4',
   'saturnv/leo/50': '51a40033283f118a',
-  'protonm/gto/50': '52f4d0490e3b5b5c',
+  'protonm/gto/50': 'b5813d1f3cfe63d5',
   'soyuz21b/gto/50': '5b316ca6ae2a6cba',
   'ariane64/gto/50': 'ff58f98356e81821',
   'vegac/sso/50': '53c77b6bfbb83c98',

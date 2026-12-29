@@ -383,7 +383,7 @@ fill(BEYOND_CAPABILITY,
   'the stages under the Fregat are 437-482 m/s short with 7.8 t: the Fregat burns dry at T+1460 s with its perigee still at 26-28 km under a 209 km apogee',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
 fill(BEYOND_CAPABILITY,
-  'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
+  'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, given up at T+995-999 s (50 %) and at T+338-339 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
   'the three Angara stages are 328 m/s short under a Briz-M and 6.1 t to 600 km: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+956 s',

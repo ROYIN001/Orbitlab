@@ -332,7 +332,9 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('p1', { color: '#d9d9d9', accentColor: '#7a7a7a' }),
       stageSpec('p2', { sepDelay: 0, ignitionDelay: 0, color: '#d9d9d9' }),
       stageSpec('p3', { sepDelay: 1, ignitionDelay: 1, color: '#d9d9d9' }),
-      briz(),
+      // The auxiliary propellant tank goes once its 14.6 of the 19.8 t of propellant are burnt (ILS's guide, §2.3.2 and p. A-4),
+      // 1,000 kg empty (GCAT, "Briz-M DTB"), as on Angara-A5.
+      briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['baikonur'], maxQ: 40e3, maxAccel: 55,
     // The 4.1 m core plus six 1.6 m outboard tanks, as a reference area rather
@@ -357,7 +359,7 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
     stages: [
       ...angaraStages(),
-      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (RussianSpaceWeb), 1,000 kg empty (GCAT, "Briz-M DTB")
+      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (ILS's guide, p. A-4), 1,000 kg empty (GCAT, "Briz-M DTB")
       briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,

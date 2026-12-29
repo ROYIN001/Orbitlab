@@ -20,7 +20,7 @@ values"); it lacks Falcon 9's 22 kPa throttle bucket and Sputnik's core load. Th
 vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS.md) §5.2).
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
-fairing jettison rule (§4, F14); Angara-A5 took the published masses of its stages, its
+fairing jettison rule (§4, F14) and the tank its upper stage drops when it is empty (§4, F17 and F21); Angara-A5 took the published masses of its stages, its
 engine programme and a pitch-over set by its third stage's drop zone and, under heavy payloads, by dispersed flights (§4, F17). None of these was fitted.
 
 [§10](#10-re-running) records the W-L comparisons, including the rows whose agreement changed.
@@ -52,7 +52,7 @@ Status on 2026-10-01:
 | The mean-element lifetime method (PA-P) | The app's Cowell method on 62 lifetimes; Orekit's five held-out lifetimes; a fixed-axis J2 integration; the seven spheres, the Long March 5B stages, 66 stages and 100 re-entries again | No lifetime over 3 % from the Cowell method (the largest +2.68 %, a named limit); within 0.25 % of Orekit; agreement with real objects not improved: all seven spheres early by 0.9 to 25.6 %, CZ-5B Y2 outside its window by 17 minutes, 31 of 66 stages inside; a register of the limits that remain (§6a), 2026-12-04. The figures of the two rows on re-entry prediction and space weather above, and of §6, §7 and §9 where they give a mean-method lifetime, are from before PA-P; §6a has the new ones |
 | Parts catalogue (D01) | The fleet's specs and 27 point-mass and 21 six-DOF flights, recorded before the catalogue; main's literal fleet after F11 | The 21 vehicles emitted value for value and key for key; every flight bit for bit; sources missing for some of the engines, stage bodies, strap-on bodies and fairings, stated (§8), 2026-09-28 |
 | The builder's figures (D02–D05) | The model's own Δv walk; the rocket equation worked by hand; published burn times; engine masses from makers, agencies, secondary sources and Wikipedia, some inferred | Exactly the walk's Δv from every state tried; the hand-worked stage figures within 1e-12; six published burn times within 10 %; a mass with its sources for every engine but the four with none published (§8), 2026-09-28 |
-| Optimal staging (D05) | Closed forms; brute-force grids; NPTEL Lecture 20's worked examples (IIT Bombay); Saturn V and Falcon 9 by hand | All met; one bound widened after a result, for the slide's truncated β, and the page's Saturn V bounds set after a probe; two of the slide's figures found not to follow from its own; the real first stage takes more than the optimum on two vehicles and less on four (§8), 2026-09-28 |
+| Optimal staging (D05) | Closed forms; brute-force grids; NPTEL Lecture 20's worked examples (IIT Bombay); Saturn V and Falcon 9 by hand | All met; one bound widened after a result, for the slide's truncated β, and the page's Saturn V bounds set after a probe; two of the slide's figures found not to follow from its own; the real first stage takes more than the optimum on one vehicle and less on four (§8; Proton-M was a second until its upper stage dropped a tank, F21), 2026-09-28 |
 | Remix, parts builder and warnings (D02, D03) | The catalogue vehicles; the published engine masses; the rocket equation; the flight's own liftoff, planner and acceleration decisions | Unchanged remixes and rebuilt vehicles equal the catalogue; `noLiftoff` agrees with 85 flights; no catalogue vehicle fails (§8), 2026-09-28 |
 | Test stand, wind tunnel, readiness review (D04) | The engine data and 20 published burn times; the six-DOF tables, the point-mass drag and slender-body theory; the Launch panel's verdict | Met; the known sea-level Isp inconsistencies shown, not tuned; the verdict identical on 36 catalogue rows (§8), 2026-09-28 |
 | Computed payload ratings (D03, D04) | Eight published ratings (Soyuz-2.1a, Falcon 9, Long March 2D, Vega-C, Ariane 64, Electron), ±25 % fixed before | Eight met since Vega-C carries the masses of its manual, seven before; its LEO, 24 % high (55 % before), stands on the bound and is a few kilograms over it in a finer search (§10); the method changed after its first GTO results (§8), 2026-12-24 |
@@ -133,7 +133,8 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Angara-A5 | propellant and dry mass of the URM-1 strap-ons and core and of the URM-2 | derived | the working load, the load spent before liftoff and the reserves of the 2023 environmental impact statement's mass tables (F17) | 23.8 t on three stages to 200 km at 63.1° against the published 24.5 | 2026-12-24 |
 | Angara-A5 | the core to 30 % from T+44 to 51 s and back to 100 % from 5 to 11 s after the strap-ons part; the strap-ons and the core part 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | input | the plan of flight 2 (F17) | the three cut-offs within 1 % of the same plan's | 2026-12-25 |
 | Angara-A5 | the RD-191's final thrust stage: 38 % reached in 8 s, held 3 s, then cut off | input / estimate | the strap-ons of flight 1 (*Novosti Kosmonavtiki* 02/2015); the core's by analogy, from bench firings (F17) | — | 2026-12-25 |
-| Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | RussianSpaceWeb; GCAT's stage list (F17) | 5.1 t to the orbit published for 5.2 t (4.8 t with the tank kept; point mass) | 2026-12-25 |
+| Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | ILS's Proton Mission Planner's Guide, Rev. 7, p. A-4; GCAT's satellite catalogue for the 1 000 kg (F17) | 5.1 t to the orbit published for 5.2 t (4.8 t with the tank kept; point mass) | 2026-12-25 |
+| Proton-M | the Briz-M's auxiliary tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | ILS's Proton Mission Planner's Guide, Rev. 7, §2.3.2 and p. A-4; GCAT's satellite catalogue for the 1 000 kg (F21) | 3.25 t to geostationary orbit, the guide's rating, which it did not reach with the tank kept; not used to choose anything | 2026-12-29 |
 | Angara-A5 | pitch-over 3.5°, 7° in six-DOF, at 0.18 to 0.41 °/s by payload | set by hand | up to 2 750 kg the URM-2's drop zone in the 2023 environmental impact statement; above that the fastest turn on which none of 100 dispersed flights is lost (F17) | flight 1's heights within 6 % and speeds within 3 %; not independent of the choice: 5.1 t to the orbit published for 5.2 t (5.0 t in six-DOF) | 2026-12-25 |
 | Angara-A5 without an upper stage | pitch-over 3.5°, 7° in six-DOF, at 0.41 °/s | set by hand | F17's kick, and the fastest turn on which none of 100 dispersed flights is lost with its heavy payloads (F20) | 23.7 t (23.5 t in six-DOF) to 200 km from Plesetsk against 24.5 and 24 published; 24.55 t from Vostochny against 24.5 | 2026-12-28 |
 | Saturn V (AS-506) | S-IC tilt programme | input | FER Fig. 11-1 digitised (±0.5°); its frame turned to the local horizon with D5-15560-6's range angle (derived; the same table's flight-path angles are a check, a weak overlap: the angle is at most 1.7° by T+204 s) | OECO 65.8 km / 2,770 m/s against 66.1 / 2,764; SECO −0.9 s | 2026-10-01 |
@@ -1691,9 +1692,8 @@ have asked for 0.43 °/s. The strap-ons and the core fall as they do in the firs
 with 2.5 t. From 3 t on the stage falls short of its zone at the rate flown, and from about 4 t at any rate; nothing is published for such a launch.
 
 *The Briz-M's tank.* The Briz-M carries 14.6 of its 19.8 t of propellant in a ring tank that it drops when it is empty
-([RussianSpaceWeb](http://www.russianspaceweb.com/briz.html); the statement names the tank too), 1 000 kg
-(GCAT's stage list, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5; Proton-M's Briz-M has the same tank
-and is left as it was, for a change of its own.
+([ILS's guide for Proton-M](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), p. A-4; the statement names the tank and its jettison too), 1 000 kg
+(GCAT's satellite catalogue, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5, and on Proton-M since 2026-12-29 (F21).
 
 *What it was checked with.* No figure was chosen to meet these; the drop zones above were not used again. The 5.2 t are no independent check all the same: missing them is what led to the turn by payload, and the dispersed flights
 carry that payload to that orbit. "Masses only" is the same vehicle before the programme, the pitch-over and the tank. The payloads are the point mass's, in steps of 0.1 t, and in all three columns with F18 mended, a fault of the
@@ -1755,7 +1755,7 @@ The model's 23.8 t lies between them. From Vostochny, at 51.7°, it takes the 24
 - The Briz-M keeps the app's 19 800 kg of propellant, the figure of ILS's Proton guide too. The statement has the same mass
   filled (22.16 t) but at most 18.8 t in the tanks, and the burns published for flights 1 and 2 add up to about 18.8 and 18.5 t. It moves little: with 18.8 t in the
   app's Briz-M the model takes 5.3 t to the high transfer orbit, being lighter under the URM-2, and 2.6 t to geostationary orbit. Both figures of the statement together would make the stage a ton heavier empty, and then
-  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage, so it is left for a change of its own.
+  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage, with the same 19 800 kg (F21).
 - The final thrust stage: *Novosti Kosmonavtiki* 02/2015 names none for flight 1's core, and gives the URM-2 one of 2.5 s at T+730.9 s without its level. The core
   keeps the strap-ons', which costs 65 kg on three stages; the URM-2 has none.
 - The app launches to the lowest plane the pad gives (62.98° for a transfer orbit), 0.2 to 0.4° under the statement's, so there its stages
@@ -1806,7 +1806,7 @@ Point mass, from each vehicle's first site to geostationary orbit, with an inert
 | Long March 5, 3 500 kg | 35 578 × 35 716 km at 18.2° | 35 712 × 35 718 km at 0.0° |
 | H3, 1 000 and 2 000 kg | 24.1 and 23.7° off the plane | 0.0° |
 
-With half of their transfer-orbit rating Proton-M, Atlas V and Long March 3B/E and 5 still miss: they run dry on the way now, the last three on that detour, where those three used to stop 18 to 24° off the plane with
+With half of their transfer-orbit rating Proton-M (until F21; it arrives since, with 46 m/s left), Atlas V and Long March 3B/E and 5 still miss: they run dry on the way now, the last three on that detour, where those three used to stop 18 to 24° off the plane with
 propellant left. Vulcan arrives with half of its rating and 23 m/s left. H-IIA 202 does not arrive with 1 230 kg either: it runs dry at 13.8°, and used to stop at 24.2° with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes.
 Angara-A5 to the orbit of GPS arrives as before, with 2.6 t an hour sooner and with 150 m/s more left, with 5.2 t 48 minutes later.
 
@@ -1818,7 +1818,7 @@ other flight in Watch fly the same as a point mass; in six-DOF only the flights 
 Of the lessons' flights one moves, 13.1 (Proton-M with 1 t to geostationary orbit): it arrived before too, with propellant to spare, at 35 693 × 35 696 km after 22 h, and arrives now at 35 677 × 35 679 km after 16. Its period is 1 430.65 min, so the lesson takes an
 answer within 7 min instead of 5, which is what keeps the sidereal day (1 436.07) right and the solar day (1 440) wrong.
 
-A Monte Carlo run, always six-DOF, was given up as lost after 30 h, where Proton-M needs 37 h to geostationary orbit with 2 t and 76 h with the catalogue's communications satellite, which finishes on its own engine. It is followed
+A Monte Carlo run, always six-DOF, was given up as lost after 30 h, where Proton-M needs 37 h to geostationary orbit with 2 t and 76 h (57 since F21; Angara-A5 takes 74 with the same satellite from Plesetsk) with the catalogue's communications satellite, which finishes on its own engine. It is followed
 for 96 h now, and so is the mission in the check behind "the rocket's standard ascent misses this orbit", which stopped after 6 h.
 
 In six-DOF, which is what the app opens on, it cost Angara-A5 and Proton-M their orbit. The other five trimmed at once there too, but their flights went on to the second change and arrived, and they arrive as before:
@@ -1908,6 +1908,52 @@ coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyu
 *Seen on the way.* Angara's kerosene engines had the plume of Proton's hypergolic ones, because the drawing told them apart by a specific impulse under 340 s and the RD-191 has 337. The line is at 330 s now, between Proton's 327 and Angara's 337.
 In six-DOF the URM-2 has jets for roll only, as before, so after its cut-off nothing holds its nose. Left as it was, on eight of the fifteen vehicles with strap-ons: for the last 0.7 to 3 s before they
 separate, empty, the Δv readout has the core carry them to its end, and shows 2,000 to 4,000 m/s too little at half the rated payload (from 1,300 near the full one to 8,200 with next to nothing on top).
+
+**F21. Proton-M's Briz-M carried its empty tank to the end.** It is the stage of Angara-A5 (F17): 14.6 of its 19.8 t of propellant are in an auxiliary tank around the core, and ILS's guide for Proton-M
+([Rev. 7, 2009](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), §2.3.2 and p. A-4) has it jettisoned "following depletion". The app dropped it on Angara-A5 since #368 and
+kept it on Proton-M. It goes there too now, with the same figures: 14 600 kg of propellant and 1 000 kg empty ([GCAT's satellite catalogue](https://planet4589.org/space/gcat/tsv/cat/satcat.tsv), "Briz-M DTB", for example 2001-014B from the first Proton-M; the guide prints no mass for the tank alone). Nothing else of the vehicle changed.
+
+The guide rates Proton-M with a Briz-M to three orbits (its table 2.2-1, the payload with its adapter). The heaviest payload the model delivers to each, in steps of 50 kg as a point mass and of 100 kg in six-DOF, on the vehicle's own guidance:
+
+| orbit | published | point mass, before | point mass, now | six-DOF, before | six-DOF, now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| geostationary, 35 786 km at 0° | 3.25 t | 2.90 t (−11 %) | 3.50 t (+8 %) | 2.9 t | 3.4 t |
+| 4 120 × 35 786 km at 23.2° (1 500 m/s to geostationary) | 6.15 t | 6.60 t (+7 %) | 7.00 t (+14 %) | 6.6 t | 7.0 t |
+| 2 175 × 35 786 km at 31.1° (1 800 m/s) | 6.92 t | 7.50 t (+8 %) | 7.85 t (+13 %) | 7.5 t | 7.8 t |
+
+So it now reaches geostationary orbit with the payload its operator rates it for, which it did not; with 3.25 t it ran dry on 31 496 × 35 539 km at 1.4°, and now arrives with 165 m/s left. To the two transfer orbits, where it was over its rating already, it is
+further over.
+
+What is left between 8 and 14 % is not explained by the tank. Three published figures would take some of it. Each was flown here by itself, as a point mass, and not taken:
+
+| figure | geostationary | 4 120 × 35 786 km | 2 175 × 35 786 km |
+| --- | ---: | ---: | ---: |
+| as the app has it: 2 370 kg empty, 19.8 t of propellant (ILS's web page on the stage) | 3.50 t | 7.00 t | 7.85 t |
+| 2 500 kg empty (the guide, p. A-4) | 3.40 t | 6.90 t | 7.70 t |
+| 2 600 kg empty (GCAT's satellite catalogue: the stage 1 600 beside the tank's 1 000; GCAT's list of stages has the app's 2 370) | 3.30 t | 6.80 t | 7.60 t |
+| 18.8 t of propellant (at most, in F17's environmental statement) | 3.30 t | 6.95 t | 7.85 t |
+
+Either of the last two brings the geostationary payload within 2 % of its rating, both together 6 % under it (3.05 t); the transfer orbits stay 10 to 13 % over with any one of them. The guide's payloads also keep a propellant margin of 2.33 standard deviations, which the model does not:
+by its §2.4.4 (40 to 45 kg for 3 instead of 2.33) that is about 0.15 t to a transfer orbit.
+
+What moves in flight:
+
+| flight, point mass | before | now |
+| --- | --- | --- |
+| 1 t to geostationary orbit (lesson 13.1; heights as the event log has them) | 35 677 × 35 679 km after 16.4 h, 1 181 m/s left | 35 679 × 35 681 km after 16.4 h, 1 910 m/s left |
+| 2 t to geostationary orbit | after 37.1 h, 483 m/s left | after 37.1 h, 960 m/s left |
+| the communications satellite, 5.5 t, to geostationary orbit, its own engine finishing | after 76.4 h | after 57.0 h |
+| the same to a transfer orbit | after 18.6 h, 1 242 m/s left | after 18.7 h, 1 421 m/s left |
+| the crew ship, 7.15 t, to the station | after 1.10 h, 3 117 m/s left | the same, 3 247 m/s left |
+| 6 228 kg to a transfer orbit (90 % of the rating) | after 17.1 h, 999 m/s left | after 17.3 h, 1 153 m/s left |
+
+The low orbits end where they did, and the limits to 420, 500 and 550 km stay (9.4, 9.4 and 9.3 t in steps of 50 kg), because the Briz-M has not emptied the tank by then; with 9.5 t it is too weak to hold the climb, with the tank or without it. Only the limit to the polar orbit
+at 800 km moves, from 6.45 to 6.6 t (6.25 to 6.35 t miss it, before and now): the tank is still aboard at the end there, but the ascent is planned on the larger Δv. The separations of Telstar 14R keep their times (T+116.2, 334.1 and 579.3 s, the fairing at 345.1); the Briz-M's first cut-off comes 2 s sooner. In six-DOF 5 t reach the transfer orbit with 1 631 m/s left, where it was 1 430, and 2.5 t reach geostationary orbit with 611, where it was 210.
+
+In the Build section the computed payload to a transfer orbit goes from 9 257 to 9 349 kg, of which about 70 are real, and the one to a low orbit from 9 406 to 9 424, of which 10 are: the search stops within 85 and 210 kg, in steps that grow with the vehicle's Δv. The table of stages splits the Briz-M's Δv in two, and
+Proton-M no longer has a comparison with the best split: that method keeps a stage's dry mass to its end, and says so for a stack that drops a tank.
+
+*As on Angara-A5,* the model lets the tank go on the step after it is empty, engine burning; the real engine stops for two minutes for it (the guide, §2.3.2), or drops it after the burn.
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -4182,15 +4228,15 @@ its LEO rating (recorded after a probe, not tuned):
 | vehicle | the real first stage's Δv against the loss-free optimum's |
 | --- | --- |
 | Saturn V | +2.13 km/s |
-| Proton-M | +0.02 km/s |
-| Falcon 9 | −0.15 km/s |
-| Electron | −0.72 km/s |
+| Proton-M | +0.02 km/s, until its Briz-M dropped its tank (§4, F21): no comparison since |
+| Falcon 9 | −0.04 km/s (−0.15 when first recorded) |
+| Electron | −0.79 km/s (−0.72) |
 | Long March 2D | −1.62 km/s |
 | Starship | −2.44 km/s |
 | Vega-C | no optimum at its own Δv |
 
 The page first said that real first stages "usually" take more, because they pay the gravity and
-drag losses. Both halves were wrong. The catalogue goes the other way four times out of six, and
+drag losses. Both halves were wrong. The catalogue goes the other way four times out of five (of six while Proton-M was compared), and
 the two splits are compared at the same total ideal Δv, where the payload ratio depends only on
 each stage's ideal Δv: a loss of fixed size cannot move the optimum, whichever stage pays it.
 Only losses that depend on the split, or structural ratios that change with a stage's size, can.
@@ -5502,6 +5548,27 @@ on a phone, cut menus in the writer, and wording the reviewers read in Russian a
 speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
+
+### Proton-M's Briz-M drops its tank (2026-12-29)
+
+F21 (§4) has the change and what it moves. No other vehicle's figures or flights change. The fleet test flies five of Proton-M's twelve rows as a point mass, and all five end on their orbit, as before:
+
+| row | payload | before | now |
+| --- | --- | --- | --- |
+| 500 km, 25 % | 5,750 kg | 3,554 m/s left | 3,725 m/s left |
+| the station, 25 % | 5,750 kg | 3,598 m/s left | 3,769 m/s left |
+| transfer orbit, 25 % | 1,730 kg | 3,152 m/s left | 3,682 m/s left |
+| transfer orbit, 50 % | 3,460 kg | 2,120 m/s left | 2,418 m/s left |
+| transfer orbit, 90 % | 6,228 kg | 999 m/s left | 1,153 m/s left |
+
+Of the seven it leaves out only the lightest to the sun-synchronous orbit arrives (5,750 kg, 2,698 m/s left before and 2,868 now); Baikonur may not launch that way.
+
+The setup panel's verdict was set beside the flight, both as a point mass, on the app's twelve orbits with 0.5 to 10 t in steps of 0.5 t, 240 missions, all launched at 12:00 UTC. That is outside the launch windows of the station and of the sun-synchronous orbit, so ten payloads to the one and nine to the other miss for the hour alone; in their windows those nineteen arrive, before and now. No payload that arrived before misses now. Those that arrive for the first time are 6.5 t to the GPS and GLONASS orbits and to a
+polar one, 9.5 t to a transfer orbit, 6 t to a Tundra orbit, and 3 and 3.5 t to geostationary orbit. "Ready" is said of six missions that run dry on the way, 7, 7.5 and 8 t to GPS and to GLONASS, where it was seven: 6.5 t to both and 6 t to Tundra arrive now, and 8 t to
+both, refused before, is called ready since the tank counts. The panel counts the whole Δv of the Briz-M for the burns after the ascent, while 0.3 to 0.5 km/s of it go into finishing the ascent. It did so before this change, and that is not mended here.
+
+Taken again, each with its reason beside it: Proton-M's two rows of `tests/d01-fleet-fingerprint.test.ts`; its row of `tests/heavy/sixdof-fingerprint.test.ts`; the fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`; the hours of the communications satellite's flight
+in `tests/transfer-at-node.test.ts` (Angara-A5's from Plesetsk, 74 h, stands beside it now, as the longest); and the vehicles that `tests/design-staging-model.test.ts` compares with the best split.
 
 ### Angara-A5 without its upper stage, and the Δv left (2026-12-28)
 

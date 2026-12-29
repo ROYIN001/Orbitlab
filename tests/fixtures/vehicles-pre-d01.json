@@ -865,6 +865,10 @@
    {
     "color": "#d8d8d8",
     "diameter": 4,
+    "dropTank": {
+     "mass": 1000,
+     "propellant": 14600
+    },
     "dryMass": 2370,
     "engine": {
      "count": 1,

@@ -99,6 +99,9 @@
  * moved; without the figure both hash the same as before. Angara-A5 without
  * its upper stage (angaraa5leo) joined them; the other 19 are unchanged.
  *
+ * Proton-M's Briz-M drops its empty tank (2026-12-29, docs/VALIDATION.md F21),
+ * so protonm moved ('9de5babcbf5ca27b' before). It touches no other vehicle.
+ *
  * Heavy suite only (`npm run test:heavy`): 22 six-DOF flights of 160 s.
  */
 import { describe, expect, it } from 'vitest';
@@ -126,7 +129,7 @@ function sixDofMission(c: FleetCase): MissionConfig {
 const FINGERPRINTS: Readonly<Record<string, string>> = {
   soyuz21a: '5079bcfbfee86961',
   soyuz21b: 'c6f416bc17d7a211',
-  protonm: '9de5babcbf5ca27b',
+  protonm: 'ec620a82e147b440',
   angaraa5: '47319fdf6cd224db',
   angaraa5leo: 'b47863b87b4cbacd',
   falcon9: 'b5ce9a4276171ae3',
