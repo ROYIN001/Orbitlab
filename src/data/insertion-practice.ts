@@ -62,7 +62,7 @@ export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; 
 /**
  * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+315 to 321 s at the published thrust
  * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time. Electron's first stage, on the thrust of
- * `BOOST_THROTTLE`, still has 12 to 15 % of the app's load at the cut-off of its webcasts, T+145 to 157 s. A payload that does not reach its orbit with
+ * `BOOST_THROTTLE`, still has 12 to 5 % of the app's load at the cut-off of its webcasts, T+145 to 157 s, and 10 % at their mean. A payload that does not reach its orbit with
  * `share` left goes to the next of `less`: no flight with one so heavy was found.
  */
 export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly number[] }>> = {
@@ -75,7 +75,7 @@ export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly
  * the overlay: the thrust the vehicle's published masses need at each second to gain what the flights gain. It is the published full thrust to T+46 s,
  * 78 % through the speed of sound, and 94 % after it. The overlay shows the first motion 3 s after its clock's zero on every flight, and the
  * full thrust from there on: its times are read as 3 s late. Electron's is worked out the same way: it leaves the pad on three quarters of its nine
- * engines' rated thrust, flies at 84 % at most, near T+100 s, and comes down to 70 % before the cut-off, which keeps it under 3.8 g.
+ * engines' rated thrust, flies at 84 % at most, near T+100 s, and comes down to 70 % before the cut-off (4.1 to 4.9 g on the app's masses, by the payload).
  */
 export const BOOST_THROTTLE: Readonly<Record<string, { points: readonly (readonly [number, number])[] }>> = {
   falcon9: { points: [[46, 1], [50, 0.78], [55, 0.78], [61, 0.94]] },

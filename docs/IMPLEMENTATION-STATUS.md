@@ -653,8 +653,8 @@ end at a gate; PROGRESS's register holds each package's state.
   number once shown passes only "with help". The case lessons' Russian and Thai texts have not yet
   been read by a native speaker.
 - Build's computed payload ratings (D03, D04) are the model's estimates, flown point-mass in calm
-  air on the guidance programme the design carries. The eight published ratings come out
-  within 25 %, Vega-C's LEO only just: 24 % high (4 095 against 3 300 kg), and a few kilograms over the bound in a finer search (55 % high before it carried the masses of its manual, VALIDATION §10). GTO ratings count the burns after the insertion
+  air on the guidance programme the design carries. Seven of the eight published ratings come out
+  within 25 %. Electron's LEO is 47 % high (442 against 300 kg) since its kick stage lost weight on 2026-12-28 (VALIDATION §8). Vega-C's LEO is met only just: 24 % high (4 095 against 3 300 kg), and a few kilograms over the bound in a finer search (55 % high before it carried the masses of its manual, VALIDATION §10). GTO ratings count the burns after the insertion
   as instantaneous, so a low-thrust kick stage is rated generously. The rating method was changed
   after its first GTO results, which were about twice the published ones; the bound was not. A
   remix flies its origin's guidance programme with a smaller kick, slower: Falcon 9 with its second stage stretched to 130 %
@@ -828,8 +828,8 @@ end at a gate; PROGRESS's register holds each package's state.
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
   September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:
-  - Electron's own guidance cuts the first stage off 10 % early, at full thrust; the ascent Launch searches for throttles it as its webcasts show,
-    8.4 % off in height and 10.9 % in speed on eight flights kept closed. Its computed rating to a low orbit is 46 % over the published one ([VALIDATION.md](VALIDATION.md) §§3 and 8).
+  - Electron's own guidance cuts the first stage off about 13 % early against its webcasts (9 to 18 % by the flight), at full thrust; the ascent Launch searches for throttles it as its webcasts show,
+    8.4 % off in height and 10.9 % in speed on eight flights kept closed. Its computed rating to a low orbit is 47 % over the published one ([VALIDATION.md](VALIDATION.md) §§3 and 8).
   - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
     published.
   - PSLV-XL's first stage is 29 % slow at separation, because of its ascent profile, not its

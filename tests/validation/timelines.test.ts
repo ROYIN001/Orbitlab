@@ -31,7 +31,7 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   angaraF2: [],
 };
 
-/** The same flights on the ascent the app searches for (S20-LV): 51 of 58 rows agree, 37 on the vehicles' own guidance. Re-recorded 2026-12-24 for
+/** The same flights on the ascent the app searches for (S20-LV): 51 of 58 rows agree, 39 on the vehicles' own guidance. Re-recorded 2026-12-24 for
  * the published boost paths (S20-LV §10), and again for the ascent planned on the whole burn (docs/PHYSICS.md §5.1): H3 F3 has 10 rows of 12, its height at
  * the core's cut-off among them, where it had 9. */
 const DESIGNED: Record<string, readonly string[]> = {

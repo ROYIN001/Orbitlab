@@ -130,8 +130,9 @@ export const WATCH_MISSIONS: readonly WatchMission[] = [
     design: { guidance: { kickAngle: 16.64, kickDuration: 16.64, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.ariane6AmazonLeo', blurbKey: 'watch.mission.ariane6AmazonLeoBlurb', payloadKey: 'watch.payload.amazonLeo' },
   { id: 'electronSso', vehicleId: 'electron', siteId: 'mahia', satelliteId: 'cubesats', orbitId: 'sso', payloadMass: 150, orbit: MORNING_SSO,
-    // as the app's search finds it for this launch in six-DOF (2026-12-23)
-    design: { guidance: { kickAngle: 28.94, kickDuration: 28.94, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
+    // as the app's search finds it for this launch in six-DOF (2026-12-28, on the thrust of its webcasts)
+    design: { guidance: { kickAngle: 2.33, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.07,
+      boostThrottle: [[0, 0.74], [30, 0.76], [55, 0.8], [65, 0.82], [100, 0.84], [110, 0.83], [120, 0.8], [130, 0.765], [140, 0.72], [147, 0.69]] } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.electronSso', blurbKey: 'watch.mission.electronSsoBlurb' },
   // G06: three crews saved by the escape system, flown on the Soyuz-2.1a
   // (MS-10 flew a Soyuz-FG, T-10-1 a Soyuz-U, 18a the original Soyuz).

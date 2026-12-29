@@ -114,8 +114,9 @@ export function burnProfile(vehicle: VehicleModel, t: number, opts: { excludeWea
     if (flow > 0 && prop > 0 && mass > prop) {
       const ve = thrust / flow, cap = opts.maxAccel > 0 ? opts.maxAccel : Infinity;
       let full = mass, left = prop;
-      // one stretch at full thrust, or those of the stage's programme (`VehicleModel.burnStretches`)
-      for (const s of VehicleModel.burnStretches(st, t, usable, flow, vehicle.throttleUp(st))) {
+      // one stretch at full thrust, or those of the stage's programme (`VehicleModel.settingsAhead`, `burnStretches`)
+      const set = VehicleModel.settingsAhead(st, usable);
+      for (const s of set.length ? set : VehicleModel.burnStretches(st, t, usable, flow, vehicle.throttleUp(st))) {
         const burnt = Math.min(s.propellant, left), rate = flow * s.level, a0 = thrust * s.level / full, tb = burnt / rate;
         if (!(burnt > 0)) { full -= s.drops; continue; }
         if (a0 >= cap) {

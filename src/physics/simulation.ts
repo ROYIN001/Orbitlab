@@ -54,7 +54,7 @@ import { rk4Step } from './integrator';
 import { propagateCoast } from './rigid/orbit-prediction';
 import { type OrbitalElements, elementsFromState, geodeticOfEci, groundPointEci, groundVelocityEci, julianDate, planeNormal, wrapPi } from './orbital';
 import { VehicleModel, StageState, engineMassFlow, type SeparatedEngine } from './vehicle';
-import { AscentGuidance, planeNormalThrough } from './guidance';
+import { AscentGuidance, planeNormalThrough, throttleAt } from './guidance';
 import { burnAhead } from './ascent-plan';
 import { ExplicitGuidance, burnProfile, explicitReady, insertionTarget } from './explicit-guidance';
 import { MissionPlan, planMission, RAAN_TOLERANCE } from './mission';
@@ -529,6 +529,7 @@ export class Simulation {
     const drops = st.spec.jettisons;
     let dropped = st.jettisonsDone ?? 0;
     while (drops && dropped < drops.length && drops[dropped].t <= since + 1e-9) {
+      if (drops[dropped].part === 'batteries' && !(st.engineFraction > 0)) break; // a dead engine spends none
       const j = drops[dropped++];
       if (j.part === 'interstage') {
         st.spec = { ...st.spec, dryMass: st.spec.dryMass - j.mass };
@@ -971,10 +972,12 @@ export class Simulation {
     const tNew = s.t + dt;
     // consume propellant of already-running engines while held down
     const atm = atmosphere(s.altitude);
-    const thr = this.vehicle.thrust(s.t, atm.p, 1, dt);
-    if (thr.burning) this.vehicle.consume(s.t, 1, dt);
+    // a designed ascent's throttle holds from the pad on
+    const boost = this.cfg.guidance.design?.boostThrottle, cmd = boost ? throttleAt(boost, 0) : 1;
+    const thr = this.vehicle.thrust(s.t, atm.p, cmd, dt);
+    if (thr.burning) this.vehicle.consume(s.t, cmd, dt);
     s.thrust = thr.thrust;
-    s.throttle = thr.burning ? 1 : 0;
+    s.throttle = thr.burning ? cmd : 0;
     if (thr.separated) this.reportSeparation(thr.separated);
     s.t = tNew;
     s.r = groundPointEci(this.earth, s.t, lat, lon, this.site.altitude);

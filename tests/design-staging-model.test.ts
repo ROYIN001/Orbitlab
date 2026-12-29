@@ -64,7 +64,12 @@ describe('the real split beside the optimum', () => {
       if (!real) continue;
       const f = vehicleFigures(v, p);
       expect(rel(real.stageDv.reduce((a, b) => a + b, 0), f.totalDv), v.id).toBeLessThan(1e-12);
-      real.stageDv.forEach((dv, i) => expect(rel(dv, G0 * v.stages[i].engine.ispVac * Math.log(real.massRatio[i])), `${v.id} ${i}`).toBeLessThan(1e-9));
+      real.stageDv.forEach((dv, i) => {
+        const alone = G0 * v.stages[i].engine.ispVac * Math.log(real.massRatio[i]);
+        // Electron's second stage pushes 30 kg of batteries for part of its burn and ends without them: a little less than its mass ratio gives
+        if (v.stages[i].jettisons?.some((j) => j.part === 'batteries')) { expect(dv).toBeLessThan(alone); expect(dv).toBeGreaterThan(0.97 * alone); return; }
+        expect(rel(dv, alone), `${v.id} ${i}`).toBeLessThan(1e-9);
+      });
       expect(real.payloadRatio).toBe(f.payloadFraction);
       const cmp = compareWithVehicle(v, p);
       if (!cmp) {

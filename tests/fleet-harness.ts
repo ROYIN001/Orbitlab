@@ -557,9 +557,9 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/iss/90': designed(12.44),
   'ariane64/sso/50': designed(13.79),
   'ariane64/sso/90': designed(13.55),
-  'electron/leo/90': electronDesigned(1.64, 0.03),
-  'electron/iss/90': electronDesigned(1.61, 0.03),
-  'electron/sso/90': electronDesigned(2.2, 0),
+  'electron/leo/90': electronDesigned(1.56, 0.03),
+  'electron/iss/90': electronDesigned(1.53, 0.03),
+  'electron/sso/90': electronDesigned(1.56, 0.03),
   'h2a202/iss/90': designed(8.39),
 };
 

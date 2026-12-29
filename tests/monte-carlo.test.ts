@@ -88,6 +88,20 @@ describe('the dispersions (roadmap G05)', () => {
     });
   });
 
+  it('scales the thrust levels a stage\'s programme sets with its engine (Electron\'s second stage), so that a dispersed flight burns at its own', () => {
+    const electron = vehicleById('electron'), levels = electron.stages[1].engineEvents!;
+    const flown = dispersedVehicle(electron, { e2: { thrust: 0.9, isp: 0.95, propellant: 1, dryMass: 1 } });
+    flown.stages[1].engineEvents!.forEach((e, i) => {
+      const from = levels[i].mixture!;
+      expect(e.t).toBe(levels[i].t);
+      expect(e.mixture!.thrustVac).toBeCloseTo(from.thrustVac * 0.9, 9);
+      expect(e.mixture!.thrustVac - e.mixture!.thrustSL).toBeCloseTo(from.thrustVac - from.thrustSL, 9);
+      // the engine's own specific impulse, dispersed: a throttle setting stays one
+      expect(e.mixture!.ispVac).toBe(flown.stages[1].engine.ispVac);
+    });
+    expect(electron.stages[1].engineEvents).toEqual(levels);
+  });
+
   it('adds the run\'s steady wind and gust phase to the mission\'s', () => {
     const cross = windScenario({ model: 'sixDof', wind: 'crosswind', seed: 5 });
     const w = dispersedWind(cross, { densityFactor: 1, windENU: { east: 3, north: -4 }, windSeed: 99 });

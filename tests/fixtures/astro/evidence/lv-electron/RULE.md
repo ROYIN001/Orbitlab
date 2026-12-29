@@ -62,7 +62,7 @@ Eight flights graded (F34, F37, F63, F78, F81, F91, F93, F94); F60, F73 and F76 
 | E3 nearer than the baseline on 7 of 10 | 8 of 8 in height, 8 of 8 in speed | holds |
 | E4 no flight more than 5 points farther in height | the least gain is 24.7 points | holds |
 | E5 every flight reaches its orbit | 12 of 12 | holds |
-| E6 cut-offs within 10 % | 10 first and 4 second cut-offs, the farthest 8.1 % (F78) | holds |
+| E6 cut-offs within 10 % | 9 first and 4 second cut-offs, the farthest 8.1 % (F78) [first written as 10 and 4; the closed file holds 9 and 4, corrected 28 Dec 2026] | holds |
 | E7 class B: every row within 5 % | no | stays C |
 
 E2 fails on F78 (64 kg from Wallops, seven rows, 31.9 %); the other seven average 7.9 %. No bound is moved and F78 stays in.
@@ -71,3 +71,4 @@ E2 fails on F78 (64 kg from Wallops, seven rows, 31.9 %); the other seven averag
 - **The baseline of the development half.** The 33.4 % and 69.9 % in the frozen note above are the older app on its own guidance. The closed half's baseline is that app's designed ascent, and on the same footing the development half gives 32.2 % and 70.4 %.
 - **Six-DOF (rule 18), the frozen method.** Closed half: 8.67 % in height, 10.43 % in speed, so E1 holds. It reaches the orbit on 11 of 12 flights, so **E5 fails in six-DOF**: F34 (224 kg to 600 km from Wallops) ends at 198 x 362 km. Its second stage ran dry a little short, the kick stage finished the climb and had too little left to raise the perigee. Development half: 6.10 % and 6.42 %, 12 of 12 in orbit.
 - **Mended after the opening, so no evidence.** A six-DOF ascent whose last stage cannot pay the burns it still owes now gives way to one that leaves less in the first stage (`asRigid`). F34 then ends at 600 x 610 km. The point-mass figures do not depend on it.
+- **What ships (28 and 29 Dec 2026), so no evidence.** An independent review of the pull request found faults in the plans of the burn ahead, the engine-out case, the Monte Carlo and the throttle on the pad (`docs/VALIDATION.md` §10). They were mended without touching a bound, a throttle level or the remainder. The merged version scores 8.55 % in height and 10.49 % in speed on the closed half (six-DOF 8.25 and 10.18 %) and 5.96 and 6.28 % on the development half (5.83 and 6.06 %), with 24 of 24 flights in orbit in both models. The first cut-off is 0.8 s later than in the frozen method.

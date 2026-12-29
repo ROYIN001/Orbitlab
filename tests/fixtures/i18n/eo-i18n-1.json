@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "1fdf8023437e1696f0c6474172cf99b2c5d90bfd",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron on the thrust read from its webcasts (S20-LV; 2026-12-28). Two keys differ between the six dumps, in all three languages, both new (evt.batterySep, tl.evt.batterySep); all others in order. See docs/VALIDATION.md §10."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that flies Electron on the thrust read from its webcasts (S20-LV; 2026-12-28). Three keys differ between the six dumps, in all three languages, all new (evt.batterySep, tl.evt.batterySep, setup.design.note.electron); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5242,
+  "unionKeys": 5243,
   "languages": {
     "en": {
-      "keys": 5242,
-      "ownKeys": 5242,
-      "raw": "4e5e5a9c87e2953f6b41348489b8d3ac821f88ea9b7f5872f1f7f8fae187b02c",
-      "resolved": "b8b1fbefc32543785555cef8c0fb971778546a59e5b89c284291d38515d04553"
+      "keys": 5243,
+      "ownKeys": 5243,
+      "raw": "98b1446d74120cb9d584249d11b694cffb1ed89ff28b7728aa9756633ef0af0b",
+      "resolved": "ef8b82cba10f92da19e96cac669fbddadbd0ce4f87fa96f615987fd037f06f17"
     },
     "th": {
-      "keys": 5242,
-      "ownKeys": 5242,
-      "raw": "68486667e53839393e12e2bd1a6f47025cf86c9dcc25cbb128833181a2060c85",
-      "resolved": "195b6a8c5d23bcb0ff5bf43287449eae87475277c3adde198f2ef27d70e9340f"
+      "keys": 5243,
+      "ownKeys": 5243,
+      "raw": "9f34517110d0a5f2561de5e46f47bf73f75b47f167392f6a5046c1246570abe5",
+      "resolved": "3ff5ee3b8a9b3841e08be0a2f62f51ec414be93cc6dbe4b803d1b3b88d9b93d3"
     },
     "ru": {
-      "keys": 5242,
-      "ownKeys": 5242,
-      "raw": "1ccf858694253ea2719ba255e8750dd4dd3dc5e58805f61cd146fd4145498746",
-      "resolved": "948c7f7208a1095974e2c4250dc8bd2999ca0166644cc91992fef013e5ec2492"
+      "keys": 5243,
+      "ownKeys": 5243,
+      "raw": "b41054b029f0b489af6ade64a46a04982cee2239b930e96b1c84054c9bebcd5f",
+      "resolved": "4114325c152f8a942c8b1b1779f3a98daceb37273b973a4f9e1d96b7c1543f5d"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "ba00bab158738b4ea44c91014692392ecb2289a351f3701b077f64c7de57a42d",
+    "setup": "26ffd7ac5dbfea2164ee22129828568ac5a266ed0d6504b1aa007ce6bcacccb2",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

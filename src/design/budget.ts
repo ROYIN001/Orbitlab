@@ -19,7 +19,8 @@
  * Ideal means what the model's walk means: vacuum Isp, full throttle but for a
  * core held back beside its strap-ons (`throttleWithBoosters`), no gravity or
  * drag loss, no start-up or tail-off transients. Burn times are the
- * full-throttle ones; a flight that throttles for max-Q or for the
+ * full-throttle ones, or those of the thrust a stage's own programme sets
+ * (Electron's second); a flight that throttles for max-Q or for the
  * acceleration limit burns longer.
  *
  * DOM-free, SI units throughout (kg, m/s, s, N).
@@ -31,7 +32,8 @@ import { VehicleModel, coreTimeBeside, engineMassFlow, engineThrustAt, liftoffTh
 /**
  * `parallel`: a first stage burning with its strap-ons, until they run dry.
  * `core`: the same stage burning on alone after the strap-on casings are gone.
- * `serial`: a stage burning by itself, the whole of its load, or what is left of it after `tank`.
+ * `serial`: a stage burning by itself, the whole of its load, or what is left of it after `tank`. Batteries dropped on the way
+ * (Electron's second stage) count in its Δv, and `mf` is without them.
  * `tank`: a stage burning the tank it then drops (`StageSpec.dropTank`).
  */
 export type PhaseKind = 'parallel' | 'core' | 'serial' | 'tank';
@@ -148,7 +150,12 @@ export function phaseBudgets(vm: VehicleModel): PhaseBudget[] {
       mass -= coreLeft;
     } else {
       const tank = coreProp > 0 && mass > coreProp ? VehicleModel.dropTankLeft(st, coreProp) : undefined;
-      if (tank) {
+      const set = coreProp > 0 && mass > coreProp && !tank ? VehicleModel.settingsAhead(st, coreProp) : [];
+      if (set.length) {
+        const burn = VehicleModel.settingsDeltaV(set, mass, veCore, runningFlow);
+        out.push({ ...at, phase: 'serial', m0: mass, mf: mass - coreProp - burn.dropped, ve: veCore, dv: burn.dv, burnTime: burn.time });
+        mass -= coreProp;
+      } else if (tank) {
         out.push({ ...at, phase: 'tank', m0: mass, mf: mass - tank.propellant, ve: veCore, dv: veCore * Math.log(mass / (mass - tank.propellant)), burnTime: burnTime(tank.propellant) });
         mass -= tank.propellant + tank.mass;
         const left = coreProp - tank.propellant;

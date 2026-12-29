@@ -388,6 +388,8 @@ function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | u
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.
   const asRigid = (found: DesignCandidate): DesignCandidate | null => {
+    // the last stage may have to finish the climb and have too little left for the burns it owes: a smaller remainder comes first
+    if (more && !found.onTarget) return null;
     const { kickAngle } = found, choice = choiceOf(found);
     const rigid: MissionConfig = { ...cfg, failure: nominal.failure };
     const aim = onPath(steered(nominal, nominal.dynamics!, found));
@@ -402,8 +404,7 @@ function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | u
     }
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
-      // the last stage may have had to finish the climb and have too little left for the burns it owes: a smaller remainder comes first
-      if (more && !(found.onTarget && c.mass >= last.dryMass + probe.payloadMass)) continue;
+      if (more && c.mass < last.dryMass + probe.payloadMass) continue;
       if (c.reason === 'ok') return found.nodeShiftDeg ? { ...c, nodeShiftDeg: found.nodeShiftDeg } : c;
     }
     return null;

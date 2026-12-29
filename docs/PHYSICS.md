@@ -977,7 +977,7 @@ the air's density (the whole standard atmosphere scaled), a steady wind added to
 east and north, with a new phase of its gusts, and — with the inertial navigation of G02 — a new
 seed for the IMU's error model, a fresh realisation of the same grade. A thrust factor keeps the
 Isp, so the flow ṁ = T/(g₀ I_sp) and the burn time follow the thrust; an Isp factor keeps the
-thrust. The default 1σ is the minimal set agreed with the owner — thrust 1 %, Isp 0.3 %,
+thrust. Both also scale the settings a stage's programme gives its engine (`engineEvents`). The default 1σ is the minimal set agreed with the owner — thrust 1 %, Isp 0.3 %,
 propellant and dry mass 0.5 %, density 5 %, wind 5 m/s per axis — every one editable, and
 switchable off.
 
@@ -1341,7 +1341,9 @@ its level beside the strap-ons over `throttleWithBoostersRamp` s, held there unt
 again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine goes to a final thrust stage (`finalThrust`): down to `level` over `ramp` s,
 then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
 square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank). The real one leaves between two
-burns; the model lets it go on the step after it is empty, burning or not.
+burns; the model lets it go on the step after it is empty, burning or not. An engine may also have throttle settings on its stage's clock (`engineEvents` that keep
+the specific impulse) and the stage may drop spent batteries (`jettisons`), as Electron's second does; the Δv left and the plans of the burn ahead count both
+(`VehicleModel.settingsAhead`), and a stage whose engine has died keeps its batteries.
 
 Stages are burned serially; strap-on boosters burn in parallel with the core (the core may
 throttle down while they are attached) and are jettisoned after a short delay. A hot-staged stage
@@ -1704,7 +1706,7 @@ For Falcon 9, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_
 `src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
 a button does. The search can design Falcon Heavy too, but Launch does not ask it to: no published
-flight checks it. A search flies up to 40 ascents headlessly in the point mass:
+flight checks it. A search flies up to 40 ascents headlessly in the point mass (on Electron up to 40 for each remainder it tries, below: 49 to 96 seen near its rated payload):
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
@@ -1713,9 +1715,10 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
   launch site; its design also carries the throttle read from its webcasts (`BOOST_THROTTLE`) and
   holds the nose 8° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`). Electron's design carries the
-  throttle read from its own webcasts, 69 to 84 % of full thrust, and cuts the first stage off with 10 % of its load left
+  throttle read from its own webcasts, 69 to 84 % of full thrust, from the pad on, and cuts the first stage off with 10 % of its load left
   (`CORE_LEFT`); where the mission does not end on its target so, the search is made again with 7, 3 and 0 %, and in six-DOF
-  also where the last stage would have too little left for the burns it owes.
+  also where the last stage would have too little left for the burns it owes. Such a throttle is a share of the whole stage's thrust: with an engine out
+the others make it up, as far as full thrust.
 
 - **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
@@ -2056,8 +2059,8 @@ on 2026-10-01 Soyuz-2.1a's core cut-off, now commanded at its flown time with it
 | mission | milestone | model | published |
 | --- | --- | --- | --- |
 | Falcon 9 | max Q | 55.4 s | 65–80 s |
-| Electron | max Q | 47.5 s | 60–70 s |
-| Electron | MECO | 131.0 s | 145–155 s |
+| Electron | max Q | 46.5 s | 60–70 s |
+| Electron | MECO | 131.4 s | 145–155 s |
 | H3-22 | SRB-3 burnout | 104.1 s | 105–115 s |
 | PSLV-XL | PS3 cut-off | 384.7 s | 400–600 s |
 
@@ -2153,13 +2156,13 @@ used to leave 19 s late (T+176 s, when the published time was taken as ~157 s).
 
 | milestone | published | model | window |
 | --- | --- | --- | --- |
-| max Q | 60–70 s | 47.5 s | 39–55 |
-| MECO | 145–155 s | 131.0 s | 122–138 |
+| max Q | 60–70 s | 46.5 s | 39–55 |
+| MECO | 145–155 s | 131.4 s | 122–138 |
 | fairing jettison | ~184 s | 184.0 s | 176–192 |
 
-Electron runs about 14 % early at MECO: nine Rutherfords at the 24.9 kN of the maker's guide
+Electron runs about 13 % early at MECO: nine Rutherfords at the 24.9 kN of the maker's guide
 burn the first stage's 9.7 t in ~132 s, while the published ~152 s implies in-flight throttling.
-Its webcasts show that throttling (69 to 84 %), and the ascent Launch searches for flies it (§5.3): MECO at T+148 to 154 s.
+Its webcasts show that throttling (69 to 84 %), and the ascent Launch searches for flies it (§5.3): MECO at T+149 to 168 s by the payload, 162 s for this one.
 This table is the vehicle's own guidance, which keeps full thrust. The fairing is flown on the guide's T+184 s, so that row agrees by
 construction.
 
@@ -3631,7 +3634,7 @@ The first two differ by about 21.4 km × sin²(latitude).
   - The physics has been compared with flight data for twelve vehicles: Falcon 9 (webcast
     telemetry of five flights), Electron (webcasts of twenty) and ten others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
-    - Electron's own guidance flies its first stage at full thrust and cuts it off 10 % early; the ascent Launch searches for throttles it as the webcasts show.
+    - Electron's own guidance flies its first stage at full thrust and cuts it off about 13 % early against its webcasts (9 to 18 % by the flight); the ascent Launch searches for throttles it as the webcasts show.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
       published.
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
