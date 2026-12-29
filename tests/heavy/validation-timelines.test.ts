@@ -1,5 +1,5 @@
 /**
- * Twelve flights of ten vehicles in the six-DOF model against published
+ * Fourteen flights of twelve vehicles in the six-DOF model against published
  * launch timelines (docs/VALIDATION.md §3 and §4): the references and tolerances of
  * `tests/validation/timelines.test.ts`, flown in the default flight model.
  * The rows listed below are the measured disagreements; the test fails when
@@ -27,6 +27,9 @@ const DISAGREEMENTS: Record<string, readonly string[]> = {
   protonT14R: ['maxQ/time'],
   fhArabsat: ['maxQ/time', 'beco/time', 'boosterSep/time', 'meco/time', 'stageSep/time', 'ses1/time', 'fairing/time'],
   angaraF2: [],
+  // known misses, the same as in the point mass (docs/VALIDATION.md §4, F22)
+  soyuzSt27: ['fairing/time', 'fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
+  soyuzSt29: ['fregatCutoff/time', 'insertion/perigee', 'insertion/apogee'],
 };
 
 describe('published launch timelines (six-DOF)', () => {
@@ -35,7 +38,7 @@ describe('published launch timelines (six-DOF)', () => {
   });
 
   it.each(TIMELINE_REFERENCES.map((r) => [r.id, r] as const))('%s', { timeout: 900_000 }, (id, ref) => {
-    const flown = flyMission(ref.mission, 'sixDof', { after: ref.after ?? 10 });
+    const flown = flyMission(ref.mission, 'sixDof', { after: ref.after ?? 10, until: ref.until });
     expect(flown.failed).toBe(false);
     const rows = timelineRows(ref, flown);
     expect(rows.filter((r) => !Number.isFinite(r.model))).toEqual([]);

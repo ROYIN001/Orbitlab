@@ -38,13 +38,13 @@ Three lanes at once. A lane that changes the flight does one topic at a time, be
 
 By the author's estimate, 33 to 47 pull requests, 15 to 22 of them in the flight lane.
 
-The flight lane's first topic waits for Phase 4 (#374) to merge, since both change `src/physics/rigid/escape.ts` and the i18n record.
+The flight lane's first topic waited for Phase 4 (#374), merged on 29 December, since both change `src/physics/rigid/escape.ts` and the i18n record.
 
 ## 3. The fix set
 
 Six places where the site answers wrongly or invites a wrong reading.
 
-1. **Falcon 9 turns over after its first stage is cut off**, on the ascent the app designs, with recovery on: up to about once round in calm air and twice in wind, and the flight is still called a success. Phase 4 mends it (#376, taken into #374). Left here: fly it again on main once that is merged.
+1. **Falcon 9 turns over after its first stage is cut off**, on the ascent the app designs, with recovery on: up to about once round in calm air and twice in wind, and the flight is still called a success. Phase 4 mended it (#376, taken into #374). Flown with the two together, 15 flights (1 to 11.4 t, to 500 km and to a transfer orbit, the first stage home at sea, on a ship and on its pad, in calm air, crosswind and shear): the nose sweeps 7 to 25° in the 40 s after the cut-off, 94 to 731° before, and every flight reaches its orbit.
 2. **Craft docked to a station were counted as close approaches**, with a probability of collision.
 3. **The Ariane 501 accident** began 6.7 s late: the app counts from lift-off and the inquiry from the main engine's ignition.
 4. **The Soyuz escape said that the crew was safe** at every landing, whatever load they took.

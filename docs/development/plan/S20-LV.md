@@ -17,6 +17,8 @@
 - **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
 - **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
 - **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
+- **Falcon 9 สอบรอบที่ห้า (28 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink อีก 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 2.0 % ความเร็ว 2.0 % (แบบเดิม 3.4 และ 3.9 %) เมื่อหักเวลาที่ตัวเลขบนจอถ่ายทอดสดช้ากว่าจริงออกแล้ว ซึ่งการสอบรอบก่อน ๆ ไม่ได้หัก หลังสอบมีการแก้เพิ่มอีกสองจุด หัวจรวดจึงไม่พลิกหลังดับเครื่องท่อนแรก และไม่เสียเที่ยวใดใน 12 เที่ยวที่จำลองแบบสุ่ม แต่สองจุดนี้ไม่ได้ผ่านการสอบ คุณตัดสินให้รับ (29 ธ.ค. ส่วนที่ 18 และ 19)
+- **Electron ยังแก้ต่อ (29 ธ.ค.):** เทียบกับเที่ยวบินของตัวเองแล้ว ช่วงไต่บนเว็บเร็วเกินไปมาก ฉบับที่แก้แล้ว ([#377](https://github.com/ROYIN001/Orbitlab/pull/377)) ความเร็วยังเกินเกณฑ์ 10 % เล็กน้อย คุณตัดสินว่างานที่ยังมีปัญหาให้แก้ต่อ จึงยังไม่ขึ้นเว็บ ([ผลตรวจเฟส 4](../reports/S20-gate-phase-4.md) ส่วนที่ 3)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
 The English text below says everything this summary says.
@@ -177,7 +179,7 @@ The order of the vehicles is Falcon 9, Soyuz-2.1b, Angara-A5, Electron, as propo
 | LV-3b | The search used for the missions of §5, with its text on the page | yes, after the owner's table |
 | LV-4 | Angara-A5 without its upper stage, on the published masses that the three stages fly since 2026-12-24 (VALIDATION.md, F17): built 2026-12-28, `angaraa5leo` (F20, with what it reaches and what is not published) | new configuration; and, for Angara-A5 / Briz-M and Falcon Heavy, the Δv left and some first orbits (F20 and §10) |
 
-Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD forbids adjusting a thrust to a flight. It is not applied. Either a source for the flown throttle is found, or the disagreement stays pinned by name.
+Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD forbids adjusting a thrust to a flight. It is not applied. Either a source for the flown throttle is found, or the disagreement stays pinned by name. (29 December 2026: still so for the vehicle's own guidance. The ascent searched for a mission does fly a throttle read from flights since §13. It is fitted on flights named beforehand and judged on closed ones, which FLIGHT-PROFILE-METHOD now allows and names.)
 
 ## 5. Where it applies
 
@@ -226,7 +228,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
-- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17.)
+- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377): on the eight kept closed its climb is 8.4 % off in height and 10.9 % in speed, against bounds of 10 % set beforehand, so it is held back and not merged.)
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
 
 ## 9. The closed flights, opened once (24 December 2026)
@@ -566,3 +568,113 @@ Falcon 9 on searched ascents, its booster on a drone ship, point mass unless sai
 Against the heights and speeds read from the webcasts of the three Starlink flights the ascent is 7.0 and 3.3 % off, where it was 6.8 and 3.1 % off on the wrong plane. A flight with a node to meet comes out 0.6° west of it with the 4.7° dogleg, and 0.2 to 0.3° without one.
 
 Not covered: 43° from this site, which needs a dogleg of 21°; the ISS plane, 51.6°; and headings north-west of 210°, which the range's manual allows up to 301°.
+
+## 18. Why Falcon 9 still differed from its flights, and the terms of a fifth exam (28 December 2026)
+
+**What was asked.** The owner asked for the reason why Falcon 9 in the app still differed from real flights, and for its mending. The 44 graded flights of the third and fourth exams are open, with a reading of the overlay every second, and served for it.
+
+**The overlay's clock.** Its speed is 3 s late (§13). Its height is later still: energy is kept on the first stage's coast above the air, and on 52 flights to a drone ship it is kept only if the height is read 2.4 s later than the speed (standard deviation 0.14 s). So the speed is read 3 s late and the height 5.4 s late. The overlay counts height from the ground below, the app from the equatorial radius; at these latitudes the overlay shows 3 to 8 km more.
+
+**What the flights show, read so.**
+
+| | was in the app | is now | read on |
+|---|---|---|---|
+| Height at T+117 s, booster to a drone ship | 36.3 km | 37.7 km | 33 flights |
+| The same, booster back to land | 41.9 km | 43.4 km | 18 flights |
+| Throttle through the speed of sound | 78 % from T+50 to 55 s | 74 to 75 %, from T+47.5 to 59 s with 5 t to T+53.5 to 55.7 s with 16.5 t | 42 flights |
+| Throttle after it | 94 % | 94.5 %, then 96.5 % from T+110 s | 42 flights |
+| Most thrust per mass of the first stage | the vehicle's | 37.2 m/s² (3.8 g) | 42 flights |
+| Load left at the cut-off, to a drone ship | 12 % | 7.6 % | 33 flights |
+| Nose above the airflow | 8° | 4° | 44 flights |
+| First cut-off of two, higher circles and transfers | 165 km | 160 km | 13 flights |
+| The same, circles of 260 to 300 km | 140 km | 135 km | 21 flights |
+| Starlink's fairing | by the heating limit, about T+200 s | 21 s after the second stage lights, T+177 s | 4 press kits, T+174 to 179 s |
+
+A plan that means to cut off at 135 km is judged on that height and not on the 140 km floor of the other vehicles (`insertionFloor`, src/physics/mission.ts). The vehicle's published masses, thrusts and specific impulses are untouched.
+
+**The 44 open flights.** Their means, with each clock. They shaped the figures above, so this is no proof.
+
+| | height | speed |
+|---|---|---|
+| 23 of the third exam, before | 3.6 % (9.3 on the clock as it stands) | 4.1 % (5.9) |
+| the same, now | 3.1 % (9.9) | 3.1 % (4.9) |
+| 21 of the fourth exam, Starlink, before | 3.4 % (8.5) | 3.7 % (4.0) |
+| the same, now | 1.9 % (7.9) | 1.9 % (3.1) |
+
+On the clock as it stands nothing can be seen of the mending in height: most of what is left there is the clock.
+
+**The terms of the fifth exam, written before its set is opened.**
+
+- The set is 21 Starlink flights of 2023 to 2026, drawn from what no exam had used, by the rule of §13 (`exam5/set5/RULE.md`, sha256 `a54db578…`). The closed file has sha256 `6b638bee…`. Their masses are estimates and no flight with a light payload is among them, so a pass speaks for heavy payloads to low circles alone.
+- Seen before: the printed timeline of group 17-31 (first cut-off, fairing, second cut-off), read before the draw. No height or speed of it was seen.
+- The method is frozen at `4ffb14d2` (D-64 hash `c7561c99…`). Its 21 flights, those of main `1fdf8023` and those of Falcon 9's own guidance there were flown before the opening; their files together have sha256 `cac1386b…`.
+- Main reading: speed 3 s late, height 5.4 s late. Second reading: each pair of group and site has one vote. Both must hold in each term.
+- T1: height and speed at most 3 % off on the mean. The bound of the earlier exams was 10 %; the app before the mending stands at 3.4 and 3.7 % on the like flights that are open.
+- T2: nearer than the app before the mending on 7 flights of 10, in height and in speed.
+- T3: nearer than Falcon 9's own guidance on 7 flights of 10, in height and in speed.
+- T4: no orbit lost that the app before the mending reached.
+- T5: at most 10 % on the clock as it stands, as in the earlier exams.
+- T6: the first stage's cut-off (the row marked `meco`, which the source infers from the overlay's speed) within 3 s on the mean, read 3 s late. The cut-off of the second stage is not judged: ten of the 21 flights have no reading of it.
+- The heights are compared as they stand, with no conversion from the ground to the equatorial radius: the 3 to 8 km between the two are part of the error.
+- The overlay shows height in steps of 0.1 km below 100 km. At T+30 s one step is 5 to 7 % of the height, up to 0.4 points on a flight's mean. The rows stay as §6 has them.
+- The four press kits behind the fairing's time are those of groups 6-95, 10-41, 15-13 and 17-31. Only the last is in this set.
+- The last four points were made clearer at the reference seat's asking, before the opening. No bound changed.
+- The set is opened once. A mending after it is not proven by it.
+
+**The result.** The set was opened once, at 22:30 UTC on 28 December, after the terms and the 63 flights. The reference seat scored it from the text of these terms with a scorer of its own; the two agree within 0.02 points.
+
+| Mean over 21 flights | height | speed | the same on the clock as it stands |
+|---|---|---|---|
+| The mended design | 1.97 % | 2.02 % | 7.2, 3.0 % |
+| The design before | 3.37 % | 3.87 % | 7.6, 4.0 % |
+| Falcon 9's own guidance | 3.69 % | 6.19 % | 6.8, 5.3 % |
+
+**T1 to T6 hold**, in both readings. The first stage's cut-off is 1.1 s off on the mean (20 flights; 2.8 s at most). Beside the pass:
+
+- Group 17-10, listed at 17.5 t to a sun-synchronous orbit, reaches no orbit, before or after. T4 cannot see that. Group 17-12 of the fourth set is the same case.
+- Group 6-13, of 2023, is the one flight farther off in height than before (5.3 against 4.8 %).
+- On the clock as it stands the own guidance is nearer in height than the mended design on 13 of the 21. No term asked for it.
+- Without group 17-31, whose timeline had been seen, the means are 1.98 and 1.99 %.
+
+**After the exam: the nose at staging.** On main Falcon 9's designed ascents turned over in six-DOF between the first stage's cut-off and the second stage's ignition, when no engine steers: the nose was let go 8° above the airflow. The mending above made it rarer. One more change cures it: the nose starts back to the airflow 6 s before the cut-off (`NOSE_DOWN_TIME`, src/physics/guidance.ts).
+
+| How far the nose turns in the 40 s after the cut-off, six-DOF | main `1fdf8023` | examined, `4ffb14d2` | now |
+|---|---|---|---|
+| 5 t to 500 km, drone ship, calm | 290° | 28° | 7° |
+| 16.5 t, the same | 60° | 20° | 10° |
+| 1 t, recovery without a named landing place, calm | 109° | 222° | 15° |
+| 5 t, drone ship, crosswind | 255° | not flown | 4° |
+| 5 t, drone ship, shear | 278° | not flown | 6° |
+| 16.5 t, drone ship, crosswind / shear | 61° / 57° | not flown | 10° / 10° |
+| 1 t, no named landing place, crosswind / shear | 673° / 731° | not flown | 21° / 14° |
+| 3 t, back to land, shear | 94° | not flown | 23° |
+
+Each row is searched in the wind it is flown in, as Launch did then: a change of wind clears the design. (Since 29 December the search is made in still air; [VALIDATION](../../VALIDATION.md) §10.) All of them reach orbit, before and after.
+
+It moves the ascents by 0.6 km at most. The 21 flights come out at 1.94 and 2.02 %, the 23 and 21 open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. These figures come after the opening and are not proof; the exam is that of `4ffb14d2`.
+
+**What stays open.**
+
+- A design meets air it was not searched in only in dispersed flights (Monte Carlo). Of 12 draws (seed 7, runs 1 to 12, 5 t to a drone ship, calm, flown to T+230 s) main lost 3 and this version 1; on 5 more of main's and 2 more of this version's the nose turned by more than 60°. The own guidance lost none and turned on 1. The path of the design's gravity turn is not steered back when the air differs. §19 mends it.
+- In the second stage's burn the model stays 100 to 170 m/s short of the flights until the cut-off. The published thrust and specific impulse are kept.
+- Light payloads are read from 23 open flights and proven by no closed one.
+
+## 19. A designed turn in air it was not searched in (29 December 2026)
+
+The Monte Carlo set flies one design through many draws of wind, density, thrust and mass. §18 left 1 of 12 such flights of Falcon 9 lost and the nose turning over on 2 more. The cause is the gravity turn itself. The nose follows the velocity, so a flight pushed a little low by the first wind turns faster from then on, stages in thicker air, and is turned over there with no engine to steer it. Real launchers fly a stored pitch programme through this part. The own guidance is spared by closing its loop as the air thins, which `noseUp` had put aside for the design.
+
+The design now stores the turn of its own nominal flight: the pitch above the horizon against the speed over the ground, a point every 80 m/s (`AscentDesign.turnPitch`). The first stage flies the pitch of its present speed, within the same limit on q·α. The heading is still the velocity's. Speed, not time, is the measure: on time the hardest draw still turned by 32°, on speed by 7°. Only vehicles in `STORED_TURN` (`src/data/insertion-practice.ts`), which is Falcon 9, get it. It is kept only where the nominal flight with it ends where it did without. Since the same day the ascent is searched in still air and its stored turn flown in the mission's wind, as a real programme is made, and the pitch-over ends at the turn's first speed at the latest; [VALIDATION](../../VALIDATION.md) §10 has the figures ("Falcon 9's search in still air, and an engine lost"). The figures of this section were searched in the wind they were flown in.
+
+| 12 draws (seed 7, runs 1 to 12), 5 t to a drone ship | main `1fdf8023` | §18 | now |
+|---|---|---|---|
+| lost by T+230 s | 3 | 1 | 0 |
+| nose turned by more than 60°, not lost | 5 | 2 | 0 |
+| the most the nose turned | 652° | 102° | 7° |
+
+All 12 go on to their parking orbit. With 16.5 t (5 draws), 1 t (3) and 3 t back to land (3) none is lost, and the nose turns by 11, 15 and 23° at most. The columns of main and §18 were searched in six-DOF, that of now in the point mass; nine of the 12 draws were also flown on a six-DOF search with a point every 40 m/s, at most 10°.
+
+Against the real flights nothing moves: the 21 flights of the fifth exam stay at 1.9 and 2.0 %, the open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. Paths differ by 0.6 km at most and every flight ends on the orbit it ended on, within 3 km.
+
+A pitch-over set by hand, by the auto-tuner or through WebMCP drops the stored turn (`designSetByHand`, `autotune`), or it would do nothing after the first 20 s. A mission saved with a design before this flies as it was saved.
+
+**The owner's answer.** On 29 December the owner took this climb, with the sources of #375 and Soyuz-2.1b's plans, for one heavy and fleet run and one merge: "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29"). Electron's climb (#377) goes on being mended.

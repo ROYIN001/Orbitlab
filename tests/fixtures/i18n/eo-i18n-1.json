@@ -1,7 +1,7 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "1fdf8023437e1696f0c6474172cf99b2c5d90bfd",
+    "base": "cce2aa9bfd5662bf8186dd5a48c10ec43fa0d24a",
     "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request of Phase 5's fix set (S20-phase5, topic 1; 2026-12-29). Between the six dumps nine keys are new (abort.load.nominal, .emergency, .over and .across, evt.crewLoad, watch.end.crewLoad, mc.assumed, conj.along, conj.noneElse) and five are reworded in all three languages (evt.abortCrewSafe, watch.beat.crewSafe, watch.say.crewSafe, watch.end.crewSafeTitle, setup.faults.presetNote.ariane501), and hud.abort.landed in Thai; all others in order. See docs/VALIDATION.md §10."
   },
   "unionKeys": 5249,
@@ -9,20 +9,20 @@
     "en": {
       "keys": 5249,
       "ownKeys": 5249,
-      "raw": "2e97f0137b91ed02585bd6eb581e3604636d5dfb5b53095f1a6dd0cc606b692e",
-      "resolved": "81f920b406e1162fb1c99e7a6568dd8281d2952a6f48f6f6b04b48daa109161f"
+      "raw": "618d51aa896e09a2955a0b2f64042b343bac2f3dad73a5ee0d78521ee2accd37",
+      "resolved": "4efa1d71c0456028282a982734a1e4fa7c661f6bea5ac3a38b760104744df3ae"
     },
     "th": {
       "keys": 5249,
       "ownKeys": 5249,
-      "raw": "b5e3edf3cdc8b5c62c5d70b6c6e7f5f7131843c7baafcbf430aaf0103c86c660",
-      "resolved": "1f8ecd0338c1ae4211f53f1f20e503e90dc1f80a9cb974cb9b39ca6f1c76a0da"
+      "raw": "6eb9ba1fd4472ff9849b404670a62d5ccea5ec6e2c4f9cc18faed4f57a49903b",
+      "resolved": "14cb0e5bfcf4e70dfccb8d7aeaf4394a9a0fff9461b6e5758fcee7a00dfb6a60"
     },
     "ru": {
       "keys": 5249,
       "ownKeys": 5249,
-      "raw": "b58a8a1db17812e4c47a9d8c7bdc0775fb4825b4ddd358478840cd31b56bd491",
-      "resolved": "d5e5163ade763529c3f3a37e11c22435544d64af35ff26eed27e17b5cb36ae77"
+      "raw": "2d1795ad3a3fa19f7aa56798dd24b2112cad359102fc69745c241139ad0b1830",
+      "resolved": "ccc26a85344fee1dc6284cc7c2ab0f6a448eeeef828a1cfa31e9ad5721f7d4e0"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "4733f894de4e9a4beec60e78dd0b827e9d22bce48cc79837b148f5038f938041",
+    "setup": "bb4dc8ccc89521727ddabc83d443204c99d9e51ef2cd516ac27f0079c5309423",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

@@ -1716,8 +1716,19 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   `src/data/insertion-practice.ts`). The pitch-over is the one that takes this payload through that
   point, within 100 m. The search below runs where that does not end on the target, and on the
   vehicles without such a path. Falcon 9 has two, a steeper one when the booster flies back to the
-  launch site; its design also carries the throttle read from its webcasts (`BOOST_THROTTLE`) and
-  holds the nose 8° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`).
+  launch site; its design also carries the throttle read from its webcasts, with a bucket that comes later
+  the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
+  load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
+  holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
+  back on the airflow at the cut-off, because no engine steers from there to the next ignition.
+  The design stores the turn of its nominal flight, the pitch against the speed over the ground every 80 m/s
+  (`AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
+  and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
+  at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
+  Such an ascent (`STORED_TURN`) is searched in still air, whatever wind the mission has: it is a programme. It is then flown in that wind, and searched in it only where it misses the orbit.
+  The throttle is a share of the whole stage's thrust: with an engine out the others make it up, as far as full thrust.
+- **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
+  as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 
 - **Pitch-over**: 1.5 to 24° at no more than 1 °/s (2 °/s on PSLV-XL), then narrowed twice around the best; 32 and 42°
   only where none of those can be kept (a small rocket near its rated payload), and never over 45°.
@@ -1746,7 +1757,7 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   tried as well and win when they reach the target.
 - **A transfer orbit** on Falcon 9, Falcon Heavy, H-IIA 202 and H3 passes through a near-circular
   parking orbit first (`TRANSFER_PARKING`), cut off at the height their operators show
-  (`parkingCutoff`: 165 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
+  (`parkingCutoff`: 160 km on the Falcons, 30 km above the target's perigee on H-IIA, 79 on H3).
   PSLV-XL enters a high ellipse in one burn that ends 5 to 25° past its perigee.
 - **Launch time**: a flight that leaves on a published azimuth turns into its plane late and comes
   out up to 4° east of it. The design carries that angle (`nodeShiftDeg`), and its launch windows
@@ -1790,19 +1801,22 @@ flights are the cause (22.8 %, 20.4 % on its own guidance). A
 third set, 23 Falcon 9 flights of 2025 and 2026, gave 14.6 and 6.1 % (20.5 and 9.2 % on its own
 guidance), over the bound again. Mended from it (9.1 and 5.9 % on the same flights), the search met a
 fourth set, 21 Starlink flights, at 8.8 and 4.1 % (16.9 and 11.6 % on its own guidance), inside every
-bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). The
+bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). A fifth set, 21 more Starlink flights, met the
+design as it was frozen on 28 December at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
-the method; Electron was compared with none, and is designed because its own guidance fell short of
-orbit near its rated load until the ascent plan (§5.1). The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+the method; Electron was compared with none until 28 December 2026, and is designed because its own guidance fell short of
+orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcasts it is 32 to 44 % off in height and
+70 to 83 % in speed; the mending ([PR #377](https://github.com/ROYIN001/Orbitlab/pull/377)) is not merged. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
 
 ## 6. Mission sequencing
 
 - **Insertion orbit**: circular at the target perigee if it is at or below 300 km, otherwise a
   200 km parking orbit. On two kinds of flight Falcon 9 goes lower, as its real ones do (`OWN_LOW_INSERTION`, `src/data/insertion-heights.ts`,
   with the sources in `src/data/insertion-practice.ts`): 12 t or more to a circle of 260 to 300 km is cut off
-  at 140 km and raised half a revolution later, which is how Starlink is flown, and an orbit
-  with its perigee above 300 km and its apogee above 2000 km is reached through 165 km. The 12 t are the last whole tonne that the straight climb takes to every one of
+  at 135 km and raised half a revolution later, which is how Starlink is flown, and an orbit
+  with its perigee above 300 km and its apogee above 2000 km is reached through 160 km (140 and 165 km until 2026-12-28, and in the measurements below: the webcasts show
+  the height above the ground, the app counts from the equatorial radius). The 12 t are the last whole tonne that the straight climb takes to every one of
   these circles that Falcon 9's own pads reach on a heading inside their corridor: with the booster kept for a drone ship, 12.2 t to 300 km at 112.4°, the end of Vandenberg's corridor, run the second stage dry, and so do 13.03 t to 285 × 293 km at
   97.6° ([VALIDATION.md](VALIDATION.md) §10). A remix with other stages keeps the plan's heights: the 12 t were measured on Falcon 9's own, and with a second stage 0.7 as long 19 t to 285 km
   go straight in and do not arrive through 140 km. The plan's heights stay with a crew, with a lighter payload (which stages higher and has
@@ -1811,7 +1825,7 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   swung by 31° in six-DOF (3 t to 140 km) where it swings 3.6° straight in. A circle above 300 km keeps the 200 km parking orbit, although the
   flights of 2025 and 2026 cut off at 154 to 170 km on the way to one. With 165 km for all of them the 23 flights of the third set come a little nearer (15.8 % in height and 5.8 %
   in speed, from 16.8 and 6.0 %), but a Falcon 9 with an engine out then lifts the 23 t of lesson 3.1, which have to be too much for it, and the placement test's Falcon 9
-  moves ([S20-LV](development/plan/S20-LV.md) §16). The searched ascents do go through 165 km. The ascent aims straight at a transfer ellipse whose apogee is the
+  moves ([S20-LV](development/plan/S20-LV.md) §16). The searched ascents do go through 160 km. The ascent aims straight at a transfer ellipse whose apogee is the
   target (capped at 2000 km) **only when the stages that have to deliver its perigee speed can
   actually do so** — ideal Δv against perigee speed + `ASCENT_LOSS_ALLOWANCE` − the Earth-rotation
   credit + `ASCENT_MARGIN_REQUIRED`. Both constants live in `src/physics/mission.ts` and their
@@ -2000,7 +2014,8 @@ orbit near its rated load until the ascent plan (§5.1). The profiles stay class
   three rules that are really one rule: the ascent may cut off on a transfer ellipse at that
   perigee (above), nothing under it is reported as a parking orbit, and a stack that is still
   meant to reach orbit is never flown below it — no burn is commanded and no coast accepted
-  whose perigee is under the floor while the vehicle is sinking back into measurable air. The
+  whose perigee is under the floor while the vehicle is sinking back into measurable air. A plan that means to
+  cut off lower, as Falcon 9's to a low circle does at 135 km, reports its parking orbit from there (`insertionFloor`, never under 135 km). The
   line for "measurable air" is the model's own fairing placard, 1.1 kPa, which is forty times
   below the softest structural placard in the fleet: every insertion in the matrix that works
   stays under 0.05 kPa, and the one that does not passes 1.1 kPa 86 s before it is destroyed.
@@ -2794,7 +2809,7 @@ Falcon Heavy; 13 % is the least that lands Bandwagon-1 on LZ-1 in the point-mass
 touches down with 9.6 t left; Arabsat-6A's side boosters need the 15 %: from LC-39A 14 % brings
 them down 145 and 182 m from their pads and 13 % some 600 m), a downrange body keeps
 `recoveryReserve`, a drone-ship body `recoveryReserve` or, a lone first stage, what its return
-needs (`droneShipReserve`, §13.5), and a body the plan expends, or leaves out, holds nothing back.
+needs (`droneShipReserve`, §13.5; 7.6 % on an ascent searched for Falcon 9, `RECOVERY_LEFT`), and a body the plan expends, or leaves out, holds nothing back.
 
 The plan is checked with the rest of the configuration (`validateConfigInput`): a landing zone has
 to be one the flight's site can reach, a pad or a drone ship's deck needs a stage with legs, and
@@ -3047,7 +3062,7 @@ g is the specific force on the body carrying them, and its peak is kept.
 | Quantity | Value | Source |
 |---|---|---|
 | Head section with the tower | 7 170 kg | Sum of the parts in `src/physics/rigid/escape.ts`: tower 1 740, fairing 1 180, orbital module 1 300, descent module 2 950 kg (the propellants are added back in, so the tower's 800 and the fairing's 176 are counted in full) |
-| Crewed fairing (11S517A3); head with the tower | 3.0 m × 9.5 m; 15.5 m (the tower 6.0 m above the nose) | Arianespace, Soyuz CSG User's Manual (2012), Table A5-1, derived from the drawing; the tower's split into truss, motor and cap is an estimate |
+| Crewed fairing (11S517A3); head with the tower | 3.0 m × 9.5 m; 15.5 m (the tower 6.0 m above the nose) | Arianespace, Soyuz CSG User's Manual (2012), Table A5-1, the lengths read off the drawing (estimate) and the diameter the cargo fairing's; the tower's split into truss, motor and cap is an estimate |
 | Descent module; orbital module | 2 950 kg, 2.17 m; 1 300 kg | Soyuz MS data (en.wikipedia), GCTC |
 | Upper fairing, which leaves with the crew | 1 180 kg, from 3.5 m above the fairing's base | estimate: its shell above the joint (63 %) of the crewed fairing's 1 645 kg, with the motors and the fins |
 | Tower's main motor | 1.05 MN for 1.55 s, 800 kg of propellant, Isp 218 s | the 14–17 g of T-10-1's Soyuz-T system; KTRV gives today's ДУ САС 855М 1 930 kg, about 4 s, 45–73 tf, not yet flown here |
@@ -3659,8 +3674,8 @@ The first two differ by about 21.4 km × sin²(latitude).
     jettison **time** their operator publishes and, for Proton-M, Angara-A5 and Vega-C, the
     operator's rule (§4). The placard is evaluated on the nominal atmosphere, where operators evaluate it on
     3-sigma dispersions, so it drops Atlas V's and Falcon Heavy's fairings early.
-  - The physics has been compared with flight data for twelve vehicles: Falcon 9 (webcast
-    telemetry of five flights) and eleven others against published timelines
+  - The physics has been compared with flight data for thirteen vehicles: Falcon 9 (webcast
+    telemetry of five flights) and twelve others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
     - Electron's second stage burns ~25 % short, and there is no stage mass to correct it with.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
@@ -3668,6 +3683,7 @@ The first two differ by about 21.4 km × sin²(latitude).
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
       thrust curves miss the planned speed ([VALIDATION §10](VALIDATION.md#10-re-running)).
     - H3's first stage flies far flatter than JAXA's plan.
+    - Soyuz-2.1b's Fregat burns twice as long as planned, after a third stage that leaves it 6 to 7 % slow.
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).
@@ -3973,9 +3989,10 @@ first stage bound for a drone ship now keeps what its return needs (`droneShipRe
 src/physics/vehicle.ts): the landing burn's 800 m/s and an entry burn from its separation speed
 down to 550 m/s, the separation speed from the rocket equation over the mass the stage lifts less
 1.1 km/s of ascent losses (Falcon 9 on Demo-2: 2.95 km/s ideal, 1.85 km/s at separation), iterated
-because the reserve sets that speed — never more than the vehicle's `recoveryReserve`. Falcon 9
+because the reserve sets that speed — never more than the vehicle's `recoveryReserve`. On its own guidance Falcon 9
 keeps 9.1 % (15.6 t) to 9.8 % (nothing), Demo-2 9.25 %, and Demo-2 now reaches its orbit with
 845 m/s to spare in point-mass and 806 m/s in six-DOF, the booster on the deck with 6–8 t left.
+An ascent searched for it keeps 7.6 % whatever it carries, as its webcasts show (`RECOVERY_LEFT`, §5.3).
 Falcon Heavy's core keeps its 12 %. The rule does not fit it: left to itself it would settle near 17 %, since the core parts at 3.3 km/s, but
 the entry burn has only the 42 to 45 s the core takes from 70 to 25 km, in which three engines burn 38 to 41 t. With the 9.4 t kept for its landing burn that is 11.5 to 12.3 % of
 its 410.9 t. With 17 % it comes home with 20 t over.

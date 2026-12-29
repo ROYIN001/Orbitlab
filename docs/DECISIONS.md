@@ -1384,6 +1384,14 @@ In the thread that checked a spreadsheet of Angara-A5 figures against its source
 | "อนุญาตให้รันชุดทดสอบใหญ่หนึ่งรอบ แล้วรวม Angara-A5 เข้า Orbitlab ไหมครับ", the card asked again with 5.1 t to that orbit | The option "รันก่อน แล้วถามอีกครั้ง", which read "ได้เห็นผลชุดใหญ่ก่อนตัดสินใจ แต่ต้องกลับมาตอบอีกรอบ" (2026-12-26, 14:23:01Z) | One heavy and fleet run, no merge. The run (51960740498, on `ac31b78`) passed on all 45 jobs, and the merge was put to the owner again with it. |
 | "ให้รวม Angara-A5 ต่อจากงานหัวเหวี่ยงจนจบเลยไหมครับ", a card that said the two works touch the same files, so that the one merged second needs the large run again | The option "รวมต่อจากงานหัวเหวี่ยง", which read "ตอบครั้งเดียวจบ แต่ผมจะรวมเองเมื่อชุดใหญ่รอบใหม่ผ่าน" (2026-12-26, 21:36:25Z) | Main with #370 is merged into the branch, one more heavy and fleet run is made on the result, and #368 is merged if all of it passes. If anything fails it is brought back to the owner. |
 
+## Decided 2026-12-29 (what was left of Phase 4; chat)
+
+In the thread of [the gate report after Phase 4](development/reports/S20-gate-phase-4.md), which has the table the owner had before them (§5).
+
+| Question | Owner's answer | Application |
+|---|---|---|
+| "จะรันการทดสอบชุดใหญ่รอบเดียว แล้วรวมงานที่เหลือของเฟส 4 ขึ้นเว็บแบบไหน", a card with four options: all five changes (recommended); without Electron's climb; without Proton-M's tank; only what moves no flight | "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" (2026-12-29, 08:40:23Z, typed in place of an option) | Read as: one heavy and fleet run, and the merge if it passes, for what has no open problem: the sources ([#375](https://github.com/ROYIN001/Orbitlab/pull/375)), Falcon 9's climb ([#376](https://github.com/ROYIN001/Orbitlab/pull/376)) and Soyuz-2.1b's plans, all in [#374](https://github.com/ROYIN001/Orbitlab/pull/374). Electron's climb ([#377](https://github.com/ROYIN001/Orbitlab/pull/377)), which misses its bound on speed, and Proton-M's tank, which takes two orbits farther over the published ratings, are held back and go on, and so does the mending of what Soyuz-2.1b's plans show. The owner was told this reading before the run. The answer doesn't say whether the phase is closed. |
+
 ## Decided 2026-12-29 (Phase 5; chat)
 
 Put on a card by the session on `claude/project-thread-0xzjac` on 28 December, 22:34Z, with [the draft plan in Thai](https://claude.ai/artifact/21gi7W9Rahr54MmGyo5sia). The plan is [S20-phase5](development/plan/S20-phase5.md).
