@@ -3098,12 +3098,12 @@ NASA-STD-3001 Volume 2, Revision F (14 July 2026), Table 6.5-1: for a crew that 
 time allowed; peaks under half a second are outside the standard. The standard judges each axis on its own,
 so what is held to these limits is the part of the load along the body's axis, the way the couches face the
 escape motor's push and the entry. The part square to it, from the side or along the spine, has a limit of its
-own. The other way, from chest to back, the air slows the head section at 7.3 g at most and for under a second,
-where the standard's own limit is over twice that; it is held to the same two. The figures below are for calm air, in
-six-DOF, the way this rocket flies unless the point mass is chosen.
+own. The other way, from chest to back, the air slows the head section at 5.4 g at most, and above 4 g for half a
+second; the standard's own limit there is far above that (216 m/s² for 0.5 s, 147 for 5 s), and the load is held to
+the same two. The figures below are for calm air, in six-DOF, the way this rocket flies unless the point mass is chosen.
 
 - **Aborts on the tower from about T+12 to T+103 s.** As the motor burns out the head section turns away from the
-  air flow, by 17° to 42° up to T+45 s and by more than 60° from about T+52 s, and part of the load comes from
+  air flow, by 17° to 48° up to T+45 s and by more than 60° from about T+50 s, and part of the load comes from
   the side or along the spine: at T+60 s 12 g from back to chest while the motor burns, then 17.6 g square to it.
   The standard's limits there are far lower (29.4 m/s² for half a second sideways on a normal flight, Table 6.5-2;
   81.4 and 58.8 along the spine, Table 6.5-3). Which way the crew lies about the rocket's axis is not modelled, so

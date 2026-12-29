@@ -3197,7 +3197,9 @@ cross-track at Engineer), the relative speed, and an estimated probability of co
   that keeps within 0.2° of each other, seen from the Earth's centre, over the whole revolution about the
   later of the two sets' epochs is now marked as flying together: it is named apart, whether or not its sets come
   within the limit in the window, and gets no probability, because the short straight pass of the
-  two-dimensional model does not happen. 0.2° is the width of a
+  two-dimensional model does not happen. (An object is first asked whether its heights over the window come within
+  the limit of the satellite's. Craft docked to the ISS pass that for about half a year from their epochs, and later
+  the sets are too old to say.) 0.2° is the width of a
   geostationary slot, ±0.1° (ITU-R S.484-3). Measured over all pairs of the catalogues of 26 September and 28
   December (2,405 and 2,408 objects): the docked craft, TerraSAR-X with TanDEM-X, Himawari-8 with -9 and
   Thaicom 6 with 8 keep within 0.003° to 0.132° (craft whose sets are the same, 0), and the nearest of all

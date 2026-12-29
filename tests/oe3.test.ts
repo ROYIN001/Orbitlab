@@ -137,6 +137,20 @@ describe('OE-3 exchange', () => {
     expect(f.body.split('\r\n')).toHaveLength(list.length + 2);
     expect(f.sample).toHaveLength(21);
   });
+  it('writes no companion that stays beyond the screening\'s own limit', async () => {
+    // one satellite's own set moved along its orbit, by some 1 km and some 12 km: the page names both, the file holds what comes within 5 km
+    const at = (deg: number, satnum: number) => skyObjects([{ ...el, satnum, name: 'AT ' + deg, mo: el.mo + deg * Math.PI / 180 }], 'imported')[0];
+    const [self] = skyObjects([el], 'stations'), within = 5e3;
+    const row = (deg: number, satnum: number) => screenPair(self, at(deg, satnum), start, start + 1, within, 10);
+    const near = row(.01, 88888), far = row(.1, 88889);
+    expect([...near, ...far].map(c => [c.along, c.approach.miss <= within])).toEqual([[true, true], [true, false]]);
+    const request = (list: typeof near) => ({ action: 'near', catalogue, includeFile: false, result: { start, days: 1, within, radius: 10, list } } as const);
+    const f = await prepared(request([...near, ...far]));
+    expect(f.total).toBe(1);
+    expect(f.body).toContain('AT 0.01');
+    expect(f.body).not.toContain('AT 0.1');
+    expect(await exchange(request(far))).toMatchObject({ error: { code: 'empty-segment' } });
+  });
   it('has a label in all three languages for every panel string', () => {
     for (const entries of Object.values(labels)) {
       expect(entries).toHaveLength(3);
