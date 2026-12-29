@@ -411,6 +411,25 @@ describe('S20-LV: an ascent designed for its mission', () => {
     for (const [payload, plan, height] of [[4000, ship, 37.7e3], [15000, ship, 37.7e3], [3000, land, 43.4e3]] as const) expect(Math.abs(heightAt(payload, plan) - height)).toBeLessThan(300);
   }, 120_000);
 
+  it('makes up Falcon 9\'s lost engine with the other eight, and still parks its heaviest payload for a drone ship', () => {
+    const { best, config } = designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 16500, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
+    expect(best).toMatchObject({ published: true, onTarget: true });
+    const thrustAt = new Map<boolean, number>(), shares = new Map<boolean, number>();
+    for (const out of [false, true]) {
+      const sim = new Simulation({ ...config!, failure: out ? { mode: 'engineOut', time: 40, stage: 0 } : { ...DEFAULT_FAILURE } }, { headless: true, equations: false });
+      const at = (key: string) => sim.events.find((e) => e.key === key);
+      while (!sim.done && !at('evt.parkingOrbit') && sim.state.t < 700) {
+        sim.step(sim.suggestedDt());
+        if (!shares.has(out) && sim.state.t >= 54.5) { shares.set(out, sim.state.throttle); thrustAt.set(out, sim.state.thrust); }
+      }
+      expect(at('evt.engineOut') !== undefined).toBe(out);
+      expect(Number(at('evt.parkingOrbit')?.params!.pe), out ? 'eight engines' : 'nine engines').toBeGreaterThan(155);
+    }
+    // in the throttle bucket the eight carry what the nine would have
+    expect(shares.get(true)! / shares.get(false)!).toBeCloseTo(9 / 8, 2);
+    expect(thrustAt.get(true)! / thrustAt.get(false)!).toBeCloseTo(1, 1);
+  }, 120_000);
+
   it('flies a first stage\'s throttle by its points of time, and its nose above the airflow once the air is thin', () => {
     const base = mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 51.6 }, 8000), own = guidanceForVehicle(vehicleById('falcon9'));
     const flown = (more: Partial<AscentDesign>): { share: (t: number) => number; angle: (t: number) => number; cutoff: () => number } => {
