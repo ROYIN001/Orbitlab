@@ -158,6 +158,8 @@ describe('aborts in flight', () => {
     expect(keys(sim)).toContain('evt.escapeDrogue');
     expect(keys(sim)).toContain('evt.escapeMain');
     expect(sim.state.status).toBe('landed');
+    // near max q the head section swings side-on as the motor burns out, and the peak comes across the couch
+    expect(sim.events.find((e) => e.key === 'evt.crewLoad')).toMatchObject({ severity: 'warn', params: { crewLoad: 'across' } });
   });
 
   it('leaves an uncrewed rocket\'s failures as they were', { timeout: 60_000 }, () => {

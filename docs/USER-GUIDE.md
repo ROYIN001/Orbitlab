@@ -634,8 +634,10 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   from both element sets' estimated error and the size you give the pair. Engineer adds the miss
   split radial, along-track and cross-track, the relative speed and each set's uncertainty. An
   object that flies together with the satellite, such as a craft docked to a station or a second
-  satellite in the same slot, is named under the list and not counted: its element set is fitted
-  apart from the satellite's, and the kilometres between the two are the sets' error. It is
+  satellite in the same slot, is named under the list and not counted, and gets no probability,
+  because the two do not pass each other quickly. For a docked craft the kilometres shown are
+  only the error of two element sets fitted apart; two satellites that share a slot or fly in
+  formation really are that far apart, give or take that error. The screening is
   what CelesTrak's SOCRATES does with the same data, and it shows traffic, not collisions: the
   page recalls that Iridium 33 and Cosmos 2251 were 152nd on the list the day they collided. The
   screening runs off the page's own thread, so a whole catalogue read from a file (some 30 000
@@ -1608,9 +1610,9 @@ fires on its own, and it can be fired on purpose: the **Launch abort** failure a
 the red **Abort** button beside the playback controls in the Engineer mode. What happens
 depends on when:
 
-- up to T+114.5 s, the **escape tower** on the fairing's nose pulls the crew's section off the
+- up to T+113.5 s, the **escape tower** on the fairing's nose pulls the crew's section off the
   rocket at 14–16 g and away from the pad; the fairing's lattice fins open;
-- from then until the fairing goes at T+157 s, **four motors on the fairing** do the tower's
+- from then until the fairing goes at T+153 s, **four motors on the fairing** do the tower's
   job, as on Soyuz MS-10;
 - after that, the **spacecraft separates** from the rocket and its modules part, as on Soyuz 18a.
 
@@ -1621,6 +1623,8 @@ the g-load and the camera are theirs — while the rocket left behind falls or b
 flight ends with the crew on the ground ("Crew landed after an abort"); the event log gives
 where, the highest g they took, and which of NASA's published limits for a crew that load kept
 within, by how long it lasted: the one for a normal flight, the one for an emergency, or neither.
+In an abort near the highest air pressure the crew's section swings side-on to the air and part of
+the load comes across the couch, where the limits are far lower; the flight then says that instead.
 The app does not work out injuries, and does not say whether the module came down on land or in
 the sea. The details and how the three historical aborts compare are
 in [PHYSICS.md §8.3](PHYSICS.md).
@@ -1874,8 +1878,9 @@ runs per number drawn). Runs lost — broken up, or short of orbit — are count
 
 WebMCP's `run_monte_carlo` starts (`action: "start"`, with the same settings), reads
 (`"status"`, optionally with the CSV) and stops the same set. Details in PHYSICS.md §2l, with what
-the recorded sets found: Falcon 9 delivered to about a kilometre on every law, but even the
-minimal dispersions lose a few runs to the air's loads, and leave a few in the wrong plane.
+the first recorded sets found. Since 16 December 2026 Falcon 9 reaches its target to about a
+kilometre on every law with no run lost of 40, and Soyuz-2.1b loses one of 30
+([VALIDATION.md](VALIDATION.md#dispersed-flights-g05)).
 
 ### One run on its own (P08)
 

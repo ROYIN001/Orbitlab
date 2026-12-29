@@ -666,6 +666,8 @@ export class EscapeFlight {
   private softAt?: number;
   private readonly events: EscapeEvent[] = [];
   private lastSpecificForce = 0;
+  /** the part of it across the body's axis, along which the crew's chests point */
+  private lastAcross = 0;
   /** how long the crew was held at each load */
   private readonly meter = new LoadMeter();
   private quaternionError = 0;
@@ -1140,6 +1142,7 @@ export class EscapeFlight {
     } else {
       if (retros > 0 && speed > 1e-3) forceECI = addScaled(forceECI, normalize(st.v), -retros * this.capsule.retro!.thrust);
       this.lastSpecificForce = norm(force) / c.mass / G0;
+      this.lastAcross = Math.hypot(force.y, force.z) / c.mass / G0;
     }
     return { mass, inertiaBody: c.inertia, forceECI, momentBody: moment, externalAccelerationECI: this.env.earth.gravity(t, st.r) };
   }
@@ -1168,7 +1171,7 @@ export class EscapeFlight {
       if (s.joint === 'tethered') this.updateTether();
     }
     if (this.lastSpecificForce > s.maxG) { s.maxG = this.lastSpecificForce; s.maxGT = t; }
-    this.meter.add(t, this.lastSpecificForce);
+    this.meter.add(t, this.lastSpecificForce, this.lastAcross);
   }
 
   /** The specific force on the crew now, g. */

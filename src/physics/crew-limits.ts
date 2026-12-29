@@ -1,15 +1,21 @@
 /**
- * How long a crew may be held at a load, chest to back (+Gx: the way a
- * reclined crew takes a launch escape and a ballistic entry), and which
- * published limit a flight kept within.
+ * How long a crew may be held at a load, and which published limit a flight
+ * kept within.
  *
- * NASA-STD-3001 Volume 2, Revision F (14 July 2026), [V2 6064], Table 6.5-1,
- * upper limits, seated: for a crew that is not deconditioned, and for an
- * emergency ("launch aborts, emergency entry"), above which "humans are never
- * to be exposed". The table's points are joined by straight lines on
- * logarithmic scales, as Figure 6.5-2 draws them; past its last point a limit
- * stays at that point's value. The standard's limits are for loads longer
- * than half a second, so a shorter peak is held to none of them.
+ * NASA-STD-3001 Volume 2, Revision F (14 July 2026), [V2 6064], upper limits,
+ * seated: Table 6.5-1 for a load from back to chest (+Gx, the way a reclined
+ * crew takes the escape motor's push and a ballistic entry), for a crew that
+ * is not deconditioned and for an emergency ("launch aborts, emergency
+ * entry"), above which "humans are never to be exposed". The tables' points
+ * are joined by straight lines on logarithmic scales, as Figure 6.5-2 draws
+ * them. Past a limit's last point it is held here at that point's value: this
+ * code's own rule, not the standard's. The standard's limits are for loads
+ * longer than half a second, so a shorter peak is held to none of them.
+ *
+ * "Each axis is to be analyzed separately", and across the couch the limits
+ * are far lower. An escape head that swings side-on to the air loads the crew
+ * that way, along a direction in the couch the app does not know, so nothing
+ * is said of such a flight but that.
  *
  * It is a limit for designers, not a prediction for one person: the crew of
  * Soyuz 18a took 21.3 g on 5 April 1975 and lived.
@@ -18,13 +24,19 @@ import { G0 } from './constants';
 
 /** [longest time, s; load, m/s²], from the short, high end. */
 type Limit = ReadonlyArray<readonly [number, number]>;
-export const CREW_LIMITS: { nominal: Limit; emergency: Limit } = {
+export const CREW_LIMITS: { nominal: Limit; emergency: Limit; across: Limit } = {
   nominal: [[0.5, 186], [5, 157], [300, 73.5]],
   emergency: [[0.5, 373], [120, 86.3], [300, 73.5], [1200, 49]],
+  /** sideways, a normal flight (Table 6.5-2): up to half a minute, the strictest of the directions across the couch */
+  across: [[0.5, 29.4], [1000, 19.6]],
 };
 
-/** Which limit a flight's loads kept within; `over`: not even the emergency's. */
-export type CrewLoad = 'nominal' | 'emergency' | 'over';
+/**
+ * Which limit a flight's loads kept within. `over`: not even the emergency's;
+ * `across`: part of the load came across the couch, for longer than the limit
+ * there, and the two limits from back to chest do not say how it was borne.
+ */
+export type CrewLoad = 'nominal' | 'emergency' | 'over' | 'across';
 
 /** The longest a crew may be held at `load`, m/s², s; Infinity below the limit's last point. */
 export function allowedTime(limit: Limit, load: number): number {
@@ -36,29 +48,47 @@ export function allowedTime(limit: Limit, load: number): number {
   return Infinity;
 }
 
-/** The levels the time is kept at, m/s²: 2 % apart, from the lowest limit's last point to past the highest one's first. */
-const LEVELS = Array.from({ length: 106 }, (_, i) => 49 * 1.02 ** i);
-
-/** The longest unbroken time a flight spent at or above each level, from its loads in order of time. */
-export class LoadMeter {
-  private readonly since = new Array<number>(LEVELS.length).fill(NaN);
-  private readonly longest = new Array<number>(LEVELS.length).fill(0);
+/** The longest unbroken time spent at or above each of a row of levels, 0.25 % apart, from `low` to past `high`, m/s². */
+class Held {
+  private readonly levels: number[];
+  private readonly since: number[];
+  private readonly longest: number[];
   /** the levels at or below the last load */
   private reached = 0;
 
-  /** The load on the crew at time `t`, s, in g. */
-  add(t: number, g: number): void {
-    const a = g * G0;
+  constructor(low: number, high: number) {
+    this.levels = Array.from({ length: Math.ceil(Math.log(high / low) / Math.log(1.0025)) + 1 }, (_, i) => low * 1.0025 ** i);
+    this.since = this.levels.map(() => NaN);
+    this.longest = this.levels.map(() => 0);
+  }
+
+  add(t: number, load: number): void {
     let k = 0;
-    for (; k < LEVELS.length && LEVELS[k] <= a; k++) {
+    for (; k < this.levels.length && this.levels[k] <= load; k++) {
       if (k >= this.reached) this.since[k] = t;
       else this.longest[k] = Math.max(this.longest[k], t - this.since[k]);
     }
     this.reached = k;
   }
 
+  within(limit: Limit): boolean { return this.levels.every((a, k) => this.longest[k] <= allowedTime(limit, a)); }
+}
+
+/** The loads of a flight, in order of time, held against the limits. */
+export class LoadMeter {
+  private readonly whole = new Held(49, 373);
+  private readonly sideways = new Held(19.6, 29.4);
+
+  /** The load on the crew at time `t`, s, in g: the whole of it, and the part across the couch. */
+  add(t: number, g: number, across = 0): void {
+    this.whole.add(t, g * G0);
+    this.sideways.add(t, across * G0);
+  }
+
+  /** The whole load is held against the limits from back to chest. */
   get load(): CrewLoad {
-    const within = (limit: Limit) => LEVELS.every((a, k) => this.longest[k] <= allowedTime(limit, a));
-    return within(CREW_LIMITS.nominal) ? 'nominal' : within(CREW_LIMITS.emergency) ? 'emergency' : 'over';
+    if (!this.whole.within(CREW_LIMITS.emergency)) return 'over';
+    if (!this.sideways.within(CREW_LIMITS.across)) return 'across';
+    return this.whole.within(CREW_LIMITS.nominal) ? 'nominal' : 'emergency';
   }
 }

@@ -61,6 +61,13 @@ export const CONTROL_FAULT_PRESETS: Readonly<Record<string, { vehicleId: string;
   falconGimbal: { vehicleId: 'falcon9', faults: [{ kind: 'gimbalHardover', time: 60, engine: 1, axis: 'pitch', sign: 1 }] },
 };
 
+/** Whether a list still is the one its preset names: a mission saved before a preset was mended carries the old one. */
+export function fliesItsPreset(config: ControlFaultsConfig): boolean {
+  const plain = (faults: readonly object[]) => JSON.stringify(faults.map((f) => Object.entries(f).sort(([a], [b]) => (a < b ? -1 : 1))));
+  const own = config.preset === undefined ? undefined : CONTROL_FAULT_PRESETS[config.preset];
+  return !!own && plain(own.faults) === plain(config.faults);
+}
+
 /** The setup panel's field (and validation) key of each setting. */
 export const FAULT_FIELD_KEYS = {
   title: 'setup.faults.title', kind: 'setup.faults.kind', time: 'setup.faults.time', stage: 'setup.faults.stage',

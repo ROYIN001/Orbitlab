@@ -91,6 +91,9 @@ export default async function files(t) {
         // the companion shares the station's orbit: named as flying with it, not listed as an approach
         const along = page.locator('.pg-conj .pg-result .pg-conj-along');
         await along.waitFor({ timeout: 60_000 });
+        // the one object that comes near is beside it: the status does not say that nothing does
+        const status = await page.locator('.pg-conj .pg-conj-status').textContent();
+        t.check(!/^Nothing comes nearer/.test(status), 'the status says that nothing comes near: ' + status);
         t.check((await along.textContent()).includes('COMPANION'), 'the companion is not named as flying along');
         t.check(!(await page.locator('.pg-conj .pg-conj-list').allTextContents()).join().includes('COMPANION'), 'the companion is listed as an approach');
         await trigger.click();

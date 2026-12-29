@@ -358,7 +358,7 @@ export class LaunchEscape {
       // a planned return has said so in its own splashdown event
       if (!this.returning) {
         // the crew is down; whether unhurt is not computed, only which published limit the loads kept within
-        sim.event('evt.crewLoad', flight.crewLoad === 'over' ? 'warn' : 'info', { crewLoad: flight.crewLoad });
+        sim.event('evt.crewLoad', flight.crewLoad === 'over' || flight.crewLoad === 'across' ? 'warn' : 'info', { crewLoad: flight.crewLoad });
         sim.event('evt.abortCrewSafe', 'success', { km: Math.round(s.downrange / 100) / 10, g: +flight.status.maxG.toFixed(1) });
       }
     }

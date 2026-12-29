@@ -108,33 +108,34 @@ export interface Conjunction {
 
 /**
  * How far apart, as seen from the Earth's centre, two objects that fly
- * together stay over a whole revolution, degrees: the width of a
- * geostationary slot, ±0.1° (ITU-R S.484-3). On the catalogues of 26
- * September and 28 December 2026 the pairs that do fly together (craft docked
- * to the ISS and Tiangong, TerraSAR-X and TanDEM-X, Himawari-8 and -9,
- * Thaicom 6 and 8) keep within 0.12°; the closest of the others, two of one
- * constellation drifting past each other, reach 0.40°.
+ * together stay over the revolution about the later of their sets' epochs,
+ * degrees: the width of a geostationary slot, ±0.1° (ITU-R S.484-3). On the
+ * catalogues of 26 September and 28 December 2026 the pairs that do fly
+ * together (craft docked to the ISS and Tiangong, TerraSAR-X and TanDEM-X,
+ * Himawari-8 and -9, Thaicom 6 and 8) keep within 0.14°; the closest of the
+ * others, Meteosat-12 and MTG-S1, reach 0.53°.
  */
 export const ALONG_ANGLE = 0.2;
 
-/** Above this relative speed, m/s, no pair keeps within `ALONG_ANGLE`: about twice what that takes in the lowest orbit. */
-const ALONG_SPEED = 120;
-/** Samples of the revolution about an approach. */
-const ALONG_STEPS = 16;
+/** Samples of that revolution: enough for the swing through perigee of a 12-hour orbit of eccentricity 0.73. */
+const ALONG_STEPS = 256;
 
 /**
- * Whether two objects fly together about an approach: they stay within
- * `ALONG_ANGLE` of each other over the whole revolution round it. A craft
- * docked to a station has an element set of its own, fitted apart from the
- * station's, and the two sets part by kilometres: every revolution then has
- * an "approach" that is only the sets' error. The probability's model, a
- * short straight pass, does not hold for such a pair either.
+ * Whether two objects fly together: they stay within `ALONG_ANGLE` of each
+ * other over the whole revolution about `epoch`, the later of their element
+ * sets' epochs. A craft docked to a station has an element set of its own,
+ * fitted apart from the station's, and the two sets part by kilometres: every
+ * revolution then has an "approach" that is only the sets' error. The
+ * probability's model, a short straight pass, does not hold for such a pair
+ * either. It is asked where the sets were fitted, not at an approach: later
+ * the sets of a docked craft part by more, and two satellites of one
+ * constellation can spend a revolution side by side as one overtakes the
+ * other, which is a pass.
  */
-export function fliesAlong(a: Ephemeris, b: Ephemeris, approach: Approach, period: number): boolean {
-  if (approach.speed > ALONG_SPEED) return false;
+export function fliesAlong(a: Ephemeris, b: Ephemeris, epoch: number, period: number): boolean {
   const limit = 2 * Math.sin((ALONG_ANGLE / 2) * (Math.PI / 180));
   for (let k = 0; k <= ALONG_STEPS; k++) {
-    const jd = approach.tca + ((k / ALONG_STEPS - 0.5) * period) / 86400;
+    const jd = epoch + ((k / ALONG_STEPS - 0.5) * period) / 86400;
     const p = a(jd), q = b(jd);
     if (!p || !q || norm(sub(q.r, p.r)) > limit * norm(p.r)) return false;
   }
@@ -171,8 +172,8 @@ export function screenPair(self: SkyObject, other: SkyObject, jd0: number, jd1: 
   if (windows && windows.length === 0) return [];
   const otherEph = ephemerisOf(other);
   const found = closeApproaches(selfEph, otherEph, jd0, jd1, within, step, windows ?? undefined);
-  // one revolution together is enough for the pair: the two sets drift apart over the window, the craft do not
-  const period = skyFacts(self).period, along = found.some((approach) => fliesAlong(selfEph, otherEph, approach, period));
+  const epoch = (o: SkyObject) => o.el.jdEpoch + o.el.jdEpochFrac;
+  const along = found.length > 0 && fliesAlong(selfEph, otherEph, Math.max(epoch(self), epoch(other)), skyFacts(self).period);
   return found.map((approach) => {
     const sa = uncertaintyAt(self, approach.tca).sigma, sb = uncertaintyAt(other, approach.tca).sigma;
     const probability = along ? null : collisionProbability(approach.a, rtnToFrame(diag(sa), rtnAxes(approach.a)), approach.b, rtnToFrame(diag(sb), rtnAxes(approach.b)), radius);

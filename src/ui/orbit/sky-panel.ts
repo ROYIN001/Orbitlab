@@ -1466,7 +1466,7 @@ export class RealSky {
         // a craft docked to it, or one that shares its orbit, is beside it all the time: named apart, not counted
         const list = (run.result ?? []).filter((c) => !c.along), beside = (run.result ?? []).filter((c) => c.along);
         const km = num(run.inputs!.within / 1000);
-        status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t('conj.none', { km });
+        status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t(beside.length ? 'conj.noneElse' : 'conj.none', { km });
         if (list.length) results.append(this.approachList(o, list, engineer));
         if (beside.length) results.append(this.besideNote(beside));
       }

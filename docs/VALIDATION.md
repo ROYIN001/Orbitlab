@@ -3194,15 +3194,16 @@ cross-track at Engineer), the relative speed, and an estimated probability of co
   element set of its own, and on the bundled snapshot the sets of the five ships at the ISS and the two at
   Tiangong are up to 0.4 days older than the stations'. The screening then listed 35 and 54 approaches
   within 10 km in three days, with probabilities up to about 10⁻⁴, for craft that were bolted on. A pair
-  that keeps within 0.2° of each other, seen from the Earth's centre, over the whole revolution about any
-  of its approaches is now marked as flying together: it is named apart, and gets no probability, because
-  the short straight pass of the two-dimensional model does not happen. 0.2° is the width of a
-  geostationary slot, ±0.1° (ITU-R S.484-3). Measured before the limit was set, over seven days from three
-  clocks on the catalogues of 26 September and 28 December, every satellite of five groups as the primary:
-  the docked craft, TerraSAR-X with TanDEM-X, Himawari-8 with -9, Thaicom 6 with 8 and CYGNSS 1 with 5
-  reach 0.006° to 0.121°, and the nearest of all other pairs, SkySat-C8 with -C10, 0.399°. The relative
-  speed alone does not part them: 27 m/s for a docked craft late in the window, 10 m/s for WorldView-3
-  passing Pléiades Neo 3.
+  that keeps within 0.2° of each other, seen from the Earth's centre, over the whole revolution about the
+  later of the two sets' epochs is now marked as flying together: it is named apart, and gets no probability,
+  because the short straight pass of the two-dimensional model does not happen. 0.2° is the width of a
+  geostationary slot, ±0.1° (ITU-R S.484-3). Measured over all pairs of the catalogues of 26 September and 28
+  December (2,405 and 2,408 objects): the docked craft, TerraSAR-X with TanDEM-X, Himawari-8 with -9 and
+  Thaicom 6 with 8 keep within 0.003° to 0.132° (craft whose sets are the same, 0), and the nearest of all
+  other pairs, Meteosat-12 with MTG-S1, 0.534°. The revolution about the approach would not part the two kinds:
+  CYGNSS 1 and 5, 17.6° apart at the epoch, keep within 0.12° over the revolution in which one overtakes the
+  other at 2.5 km, and craft docked to the ISS reach 0.22° late in the window. Nor would the relative speed: 27
+  m/s for a docked craft late in the window, 8 m/s for the CYGNSS pair.
 
 `tests/conjunction.test.ts` holds it to:
 
@@ -5510,7 +5511,7 @@ in `tests/flex-golden-harness.ts`, which carry 300 kg and so fly to the higher f
 
 ### Phase 5's fix set (2026-12-29)
 
-`tests/fixtures/i18n/eo-i18n-1.json` was taken again: seven new texts and five reworded in each language, listed in its own
+`tests/fixtures/i18n/eo-i18n-1.json` was taken again: nine new texts and five reworded in each language (six in Thai), listed in its own
 `_recorded` ([S20-phase5](development/plan/S20-phase5.md) §3). No recorded flight moves: the changes touch the time of the Ariane 501
 preset, an event that only an abort raises, the list of close approaches, a note on the Monte Carlo page, and the time at which Watch launches Electron.
 

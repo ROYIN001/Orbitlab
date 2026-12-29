@@ -229,8 +229,8 @@ describe('screening the catalogue (M01)', () => {
   }, 60_000);
 
   it('tells the craft docked at a station from the objects that pass it, and gives them no probability', () => {
-    // on 26 September 2026 the five ships at the ISS and the two at Tiangong had element sets of their own, a day or so
-    // apart from the stations': 35 and 54 "approaches" within 10 km in three days, all of them the sets' error
+    // on 26 September 2026 the five ships at the ISS and the two at Tiangong had element sets of their own, 8 to 9
+    // hours older than the stations': 35 and 54 "approaches" within 10 km in three days, all of them the sets' error
     for (const [station, docked] of [[25544, 5], [48274, 2]] as const) {
       const found = screen(byNum(station), all, jd0, jd0 + 3, 10e3, 10);
       const along = found.filter((c) => c.along);
@@ -240,6 +240,13 @@ describe('screening the catalogue (M01)', () => {
         expect(c.probability).toBeNull();
       }
       for (const c of found) if (!c.along) expect(c.probability, c.other.el.name ?? '').not.toBeNull();
+    }
+    // the sets part as they age: a window that opens later is told the same (at 27 September, 08:00 to 10:00 UTC, the
+    // ships at the ISS come within 25 km only on revolutions that take them 0.21 to 0.22 degrees from it)
+    for (const day of [0.85, 0.9]) {
+      const late = screen(byNum(25544), all.filter((o) => o.source === 'stations'), jd0 + day, jd0 + day + 3, 25e3, 10);
+      expect(late.length).toBeGreaterThan(0);
+      expect(late.filter((c) => !c.along)).toEqual([]);
     }
     // two satellites that fly in formation, and two in one geostationary slot
     const near = (a: number, b: number, km: number) => screenPair(byNum(a), byNum(b), jd0, jd0 + 3, km * 1e3, 10);
@@ -255,6 +262,17 @@ describe('screening the catalogue (M01)', () => {
       expect(c.approach.speed).toBeLessThan(50); // slow: the speed alone would not tell them from a docked craft
       expect(c.along).toBe(false);
     }
+  });
+
+  it('counts an overtaking as a pass, however close and slow (CYGNSS 5 and 1)', () => {
+    // 2,000 km apart where their sets were fitted, five days later 2.5 km apart at 8 m/s, and 0.12 degrees at most over that
+    // whole revolution; two days on, 600 km apart again
+    const name = (n: string) => all.find((o) => o.el.name === n)!;
+    const found = screenPair(name('CYGFM05'), name('CYGFM01'), jd0, jd0 + 7, 10e3, 10);
+    expect(found).toHaveLength(1);
+    expect(found[0].approach.miss).toBeLessThan(5e3);
+    expect(found[0].along).toBe(false);
+    expect(found[0].probability).not.toBeNull();
   });
 
   it('draws the line at the angle it states, over the whole revolution', () => {

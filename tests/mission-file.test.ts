@@ -4,6 +4,7 @@ import {
   missionDocument, missionFileName, missionFileText, parseMissionDocument, readMissionFileText, saveStoredMission,
   type MissionState,
 } from '../src/config/mission-file';
+import type { ControlFaultsConfig } from '../src/types';
 import { validateConfigInput } from '../src/config/validation';
 import { orbitById } from '../src/data/orbits';
 import { vehicleById } from '../src/data/vehicles';
@@ -48,6 +49,18 @@ const everything = (): MissionState => ({
 const viaJson = (state: MissionState) => JSON.parse(missionFileText(missionDocument(state)));
 
 describe('mission document (U01)', () => {
+  it('opens failures saved under a preset that was mended since as a list of their own, flown as they were saved', () => {
+    const saved = (controlFaults: ControlFaultsConfig) => parseMissionDocument(viaJson({ ...everything(), dynamics: { ...everything().dynamics!, controlFaults } }), fallback());
+    // Ariane 501 failed at T+36.7 s until 29 December 2026: the panel's note on the preset would be false for it
+    const old = saved({ preset: 'ariane501', fdir: true, faults: [{ kind: 'imuFailure', time: 36.7, units: 'all' }] });
+    expect(old.issues).toEqual([]);
+    expect(old.state.dynamics?.controlFaults).toEqual({ fdir: true, faults: [{ kind: 'imuFailure', time: 36.7, units: 'all' }] });
+    for (const [preset, p] of Object.entries(CONTROL_FAULT_PRESETS)) {
+      const faults = [...p.faults];
+      expect(saved({ preset, faults }).state.dynamics?.controlFaults, preset).toEqual({ preset, faults });
+    }
+  });
+
   it('keeps the pad (V05) and the flight to the station (G07), and drops them with the mission they belong to', () => {
     const state: MissionState = { ...fallback(), padId: 'site1', rendezvous: { profile: 'fourOrbit', port: 'poisk' } };
     expect(validateConfigInput(state)).toEqual([]);
