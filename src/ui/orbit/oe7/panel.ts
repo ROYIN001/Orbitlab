@@ -100,10 +100,10 @@ export function mount(root: HTMLElement, first: Reading, capture: () => Reading,
   fromTyped.append(old);
   const epochOf = (s: Reading['elements']) => s.jdEpoch + s.jdEpochFrac;
   function defaults() {
-    const e = reading.estimate(epochOf(reading.elements));
+    const e = reading.estimate(epochOf(reading.elements)), day = reading.estimate(epochOf(reading.elements) + 1);
     old.hidden = Math.abs(reading.jd - epochOf(reading.elements)) < 2;
     [e.radial, e.along, e.cross].forEach((m, i) => { sigma[i].input.value = String(Math.round(m)); });
-    growth.input.value = '1500';
+    growth.input.value = String(Math.round(Math.sqrt(day.along ** 2 - e.along ** 2)));
   }
   defaults();
 

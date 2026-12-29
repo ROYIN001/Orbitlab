@@ -1,28 +1,28 @@
 {
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
-    "base": "13ced4d132639d3e0384b4db4b0d27b6df445dac",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that adds Angara-A5 without its upper stage (S20-LV, LV-4; 2026-12-28). Fifteen keys differ between the six dumps, in all three languages: eleven new (setup.verdict.ascentShortOwn, .thinReserve, .burnsShort, .insertedOff, .ownEngine and .standardBeside, vehicle.angaraa5leo.manufacturer and .notes, stage.angaraa5leo.urm1core.name, .urm1.name and .urm2.name) and four reworded (build.fig.note, build.fig.throttledCore, build.ex.figNote, plan.item.D01); all others in order. See docs/VALIDATION.md §10."
+    "base": "1fdf8023437e1696f0c6474172cf99b2c5d90bfd",
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that rates an element set's error by the object's own history (S20 Phase 5, topic 7; 2026-12-29). 14 keys differ between the dumps, in all three languages: 10 new (conj.near, conj.odds, conj.range, conj.week, data.set.setScatter, data.summary.setScatter, unc.growth.elsewhere, unc.growth.own, unc.growth.usual, unc.sources), 3 reworded (conj.lead, conj.pcTiny, unc.lead), 1 gone (conj.pc). Every other key reads as on the base."
   },
-  "unionKeys": 5240,
+  "unionKeys": 5249,
   "languages": {
     "en": {
-      "keys": 5240,
-      "ownKeys": 5240,
-      "raw": "6fe101d1b9feb606dd994be78d9803bd4262f82b6b0774e981c424de13366caa",
-      "resolved": "4ad80f54e803bbfd15f5a4f18ed47a42b9d944cb36f18dd1e90af90d537add22"
+      "keys": 5249,
+      "ownKeys": 5249,
+      "raw": "4520316d78670e7128ddd3a96a19ed4f279b311b82452920d476eec4d8aa3a18",
+      "resolved": "e4781c2e8c3721a242d798b62f9e85aaa90b01c7435e2a3ff626dc686c97dd20"
     },
     "th": {
-      "keys": 5240,
-      "ownKeys": 5240,
-      "raw": "834d8e95bbaafd4a5f6c5fd6ce8cc60e93e9c23ed48b45332d3ee1013a03469d",
-      "resolved": "0147431bc5d2ada26fd12108dc3b8919e0a6e1a06c76a099350654f0c58110be"
+      "keys": 5249,
+      "ownKeys": 5249,
+      "raw": "32a654ef19a2375f9caead7c76983316f1d5d25020c5d6ca3fee118766156c73",
+      "resolved": "631f5c45b57fc3b6ea889c80508dfa3984d421dbe0b809bfb41a097db8bddc1a"
     },
     "ru": {
-      "keys": 5240,
-      "ownKeys": 5240,
-      "raw": "5d9035bed95328258f6dd7f355da0f4924f4397295a1285f616db6f56f8ee936",
-      "resolved": "6e1737483019c7e50ee57051eed20556498511c99461df25c6c4c98f23679a29"
+      "keys": 5249,
+      "ownKeys": 5249,
+      "raw": "e45e3c37d5e9ad667ed1fb719992591b78bc41c45a134671b7ff8bd36d40cc89",
+      "resolved": "adaf8c3cd1594d68e15297fabb4d7681e1ec6e268dc00894443719c4eceb9b6b"
     }
   },
   "segments": {
@@ -40,11 +40,11 @@
     "classroom": "ebac938d8f957c3a13207ec8fb77e85f04a2088bcc45a5b515d212a16c125a0c",
     "clock": "955b5085bd9ec3047dedaa9b785074a68b797db2d3b7bb1c39bbb40372b69c8c",
     "cmp": "ad37cfc89b5b6b736d50217468385a2c8dde60bec4469722a6892ffe0fecdb67",
-    "conj": "dc5cda507630fa20fe284ea15505fdedca2818af4402161b339cf2261414c55b",
+    "conj": "2772184f496d4b46ecbf6cc57f8906c415db68e897ed56070aedc6a8d632ec51",
     "control": "bc41e561d8ad82576d4be8edcc60e2fea9cdfdd61e4cecf2c8a7ce40f68035b0",
     "ctl": "61e394fb73cd222e381ae7353f3c635b9ebe0b785bc69d41206e39a2ad75aeb1",
     "ctx": "915d22587d681fa5178ae1f8d19c56a187733ea3ac5700de08cb5d1f221afd44",
-    "data": "ca1c70b06cec8410f213335c67000aa5a0f181444d8f6573cd81ba7d5a494b4d",
+    "data": "a97519aa778ee2b7d44891118f5d455854b1d42ac23f1ff0d2edef1a2ec02752",
     "debrief": "81f4f3bbe1d92219079d295fdf59aa1f30688b6c3d658d017f823699bb2a09f6",
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
@@ -107,7 +107,7 @@
     "tour": "11213e576be6a69f40b14d7511fda54cc869bdb58dc8264c5e647bbaa253d8c9",
     "tune": "23462604a8eaa88e4991d1e4139abaa023909194afc376d161492dcab91155ef",
     "u": "77d24e39647e19259f807cb285899b5d264e822452f164a44e901f2e03c02329",
-    "unc": "3303c520041d568795faeb0b5fbda8d730457b50413c6eb402494fd02fb8e292",
+    "unc": "a72c04216ec9e054a369236a2d6897fa71ae5f6fd95cd8cf11f1eded8c409d2c",
     "use": "689339d2582afb2b34b2c5833f207a6f6af9c26feb1efd2fcd1971612d146c81",
     "validation": "fdf3bbd52b3c2d27efcd8a047c52894abd4249b6d768b58ae221d973a8499810",
     "vehicle": "ae757ccf01c027ce5e2673d02588ee366d3c4d74ef0c25a4ab69ade528fb24b6",

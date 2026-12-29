@@ -39,7 +39,7 @@ Status on 2026-10-01:
 | Continue in orbit (O03) | A recorded Soyuz flight's hand-off; the rocket equation | The playground's orbit is the flight's; the budget is Tsiolkovsky's (§5), 2026-09-26 |
 | Applications (O04) | Closed forms; THEOS and THEOS-2 as published (eoPortal); the satellite catalogue (CelesTrak) | Pointing, coverage, delay, link budget, swath held to them (§5), 2026-09-26 |
 | SGP4/SDP4 (R01) | The verification of AIAA 2006-6753 (SGP4-VER.TLE, tcppver.out); CelesTrak's documented element set | Every line of the reference output reproduced (§6), 2026-09-26 |
-| Uncertainty of an element set (R04) | Flohrer et al. 2008 (Tables 1–2); Levit & Marshall 2011 (1.5 km/day); Kelso 2007 | The estimate is those studies' numbers, stated as an estimate (§6), 2026-09-26 |
+| Uncertainty of an element set (R04) | Flohrer et al. 2008 (Tables 1–2) at the epoch; the growth judged on precise orbits of 18 low satellites and on 648 pieces of debris | Within a factor of two of the real error in 80 of 100 low-orbit checks (the estimate before: 28); still an estimate, a little too narrow (§6), 2026-12-29 |
 | Passes (R03, P2.5) | Skyfield 1.55 with JPL DE421: 249 events of three satellites over two places; Skyfield's refraction | Every event found; times within 0.34 s, angles within 0.005°; refraction within 0.07′ (§6), 2026-09-27 |
 | Satellite catalogue (R02) | CelesTrak's six formats of one element set; published orbits of the ISS, Thaicom 8, THEOS-2, GPS | Every format read alike; the catalogue's satellites where they are published to be (§6), 2026-09-26 |
 | Re-entry prediction (M03, P2.5) | The four Long March 5B core stages' re-entries (GCAT); ESA's ±20 % window (Klinkrad 2013); seven spheres' known C_D A/m; 66 rocket stages of 2023–2025 and NAPA-2 (GCAT); 100 re-entries of 1985–2004 (GCAT) with NORAD's element sets (J. McDowell's archive) | All four Long March 5B inside the window; B fitted to two sets within 30 % for all seven spheres; the 66 stages 33 inside from their first sets, the criterion fixed before missed (a finding), 32 of 61 after a screen written after the results; the agencies' way, B fitted to two sets a week apart: 81 % inside at 30 days and 85 % at 10 (met), 79 % at 5 days (missed, 80 % fixed); NAPA-2 +8 % by its size, −28 % with B from its first set's decay (§7), 2026-09-27 |
@@ -2253,25 +2253,49 @@ Against GPS Precision Ephemerides", AAS 07-127, 2007). The page therefore shows 
   169 m; for a sun-synchronous orbit like THEOS-2 115, 517 and 137 m; for GPS 71, 228 and 95 m;
   for a geostationary orbit 357, 432 and 83 m. Where Table 2 has no entry, Table 1's average for
   the regime is used.
-- **After the epoch**, a growth of 1.5 km a day, the typical figure Levit and Marshall measured
-  against laser-ranging ephemerides for four satellites from 800 to 19 100 km
-  ([Advances in Space Research 47, 2011](https://arxiv.org/abs/1002.2277)). It is put along the
-  track, where Kelso found the error dominant.
+- **After the epoch**, a growth in all three directions, added as squares. Below 2,000 km it is
+  38, 120 and 38 m a day (88, 276 and 34 m above), and along the track also 0.23 of the
+  displacement that the set's own drag terms make by then. It was found on element sets of October
+  to December 2026.
+- **The object's own history** scales that growth, one factor for each axis: how far its own sets
+  of the last 30 days, carried to the epochs of later ones, scattered against it
+  (`src/orbit/set-scatter.ts`). The factors are made when the site is published
+  (`npm run scatter`), from the element sets that the site itself published in the last 34 days.
+- **Navigation satellites** (near-circular, 2,000 to 25,000 km) start from 264, 1,707 and 160 m,
+  measured against ESA's precise orbits.
+- **Where nothing was measured** (geostationary, eccentric, perigee above 25,000 km) the growth
+  stays at 1.5 km a day along the track, the typical figure Levit and Marshall measured on four
+  satellites from 800 to 19 100 km
+  ([Advances in Space Research 47, 2011](https://arxiv.org/abs/1002.2277)).
 
-`tests/uncertainty.test.ts` holds the model to those tables, cell by cell, and to that growth.
+The estimate used before (Flohrer's table and 1.5 km a day for every orbit) and this one were
+judged once, by a rule written beforehand, on objects kept closed until then:
+
+| | the 68 % error within a factor of two of the estimate: before, now | errors within two standard deviations (95 % would be right): before, now |
+|---|---|---|
+| 18 low satellites with precise orbits | 28 %, 80 % | 64 %, 79 % |
+| of these, 4 with sets of 2026 | 47 %, 100 % | 84 %, 92 % |
+| of these, 14 with sets of 2012–13 | 23 %, 75 % | 63 %, 78 % |
+| 648 pieces of debris at 3 and 7 days, against their own newer sets | 48 %, 73 % | 87 %, 99 % |
+
+With one day counted too, as the rule first had it, no estimate passed for the debris. Details,
+the data and what was not checked: [the report](development/reports/S20-P5-uncertainty.md).
+`tests/uncertainty.test.ts` and `tests/set-scatter.test.ts` hold the code to Flohrer's tables, cell
+by cell, and to an independent Python program with the public `sgp4` package.
 
 **Findings and limits.**
 
 - Kelso found TLE errors biased, and not the same before and after the epoch; the band is
   symmetric and unbiased. It shows how the error grows, not where the satellite really is.
 - Levit and Marshall report an instantaneous range error of 0.8 ± 0.3 km for their four
-  satellites, above Flohrer's standard deviations for such orbits (0.26 to 0.45 km). The band at
-  the epoch may be narrow by a factor of two or three.
-- Below about 500 km the air's drag, which depends on the Sun, makes the growth faster and less
-  regular. Satellites that manoeuvre (the ISS reboosts) break the estimate altogether. The page
-  says both.
+  satellites, above Flohrer's standard deviations for such orbits (0.26 to 0.45 km). On sets of
+  2012–13 the real error at the epoch was about twice the table's; on the four satellites of 2026
+  the table was right.
+- The estimate is nearer to the real error than the one before, not more cautious: along the
+  track, 22 % of the low-orbit errors were beyond twice the estimate, 12 % with the old, wider one.
+- Satellites that manoeuvre (the ISS reboosts) break the estimate altogether. The page says so.
 - Converted to time along the track, the errors are small for passes: a day-old ISS set is early
-  or late by about a quarter of a second.
+  or late by about an eighth of a second.
 
 ### The Sun's activity in the lifetime (R05, P2.5)
 
@@ -3190,6 +3214,14 @@ cross-track at Engineer), the relative speed, and an estimated probability of co
   normal axes, the normal along the angular momentum of the *inertial* orbit (CCSDS 508.0-B-1).
 - **The uncertainty** in the page is R04's estimate for each element set, and the combined radius
   is the user's. The result is labelled as an estimate.
+- **What the list says** (`src/orbit/pass-odds.ts`, S20 Phase 5) is first the chance of passing
+  within 2 km, the same integral over a circle of that size. In 6,598 predictions made 1 to 7 days
+  ahead for 3,303 past approaches of 2026 the chances added up to 239 passes that near, and 223
+  were seen; this check was made after the registered one, on satellites at 550 to 1,000 km. The
+  probability of a collision follows as a range, over half to twice the estimated uncertainty.
+  Element sets do not carry it any finer: worked out 7 and 3 days ahead, it differed more than
+  tenfold for 84 % of 44 approaches. The range is not a bound
+  ([the report](development/reports/S20-P5-uncertainty.md)).
 
 `tests/conjunction.test.ts` holds it to:
 

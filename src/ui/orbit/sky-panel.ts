@@ -34,7 +34,7 @@ import type { Dataset, DataProvider } from '../../provider/data-provider';
 import { SAT_GROUPS, type SatelliteCatalog } from '../../provider/satellites';
 import { elementsFromRecord, readElementFile, type ElementFile, type OmmProblem } from '../../orbit/omm';
 import {
-  elementAge, searchSky, skyFacts, skyObjects, skyOrbit, skyPositions, skyState, type SkyObject, type SkySourceId,
+  attachScatter, elementAge, searchSky, skyFacts, skyObjects, skyOrbit, skyPositions, skyState, type SkyObject, type SkySourceId,
 } from '../../orbit/real-sky';
 import type { Orbit, OrbitState } from '../../orbit/kepler';
 import type { OrbitView } from '../../render/orbit-view';
@@ -48,7 +48,8 @@ import { apparentElevation, loadStandardMagnitudes, type StandardMagnitudes } fr
 import { compass, placeName, stationPicker, type StationChoice } from './applications-panel';
 import { stationOf } from '../../orbit/applications-setup';
 import { footprintAngle } from '../../orbit/applications';
-import { GROWTH_PER_DAY, uncertaintyAt } from '../../orbit/uncertainty';
+import { uncertaintyAt } from '../../orbit/uncertainty';
+import { passOdds } from '../../orbit/pass-odds';
 import { ephemerisOf, type Conjunction } from '../../orbit/screening';
 import { runScreeningJob } from '../../orbit/screening-job';
 import { cdmCovariances, cdmProbability, messageStart, parseCdm, type ConjunctionMessage } from '../../orbit/cdm';
@@ -72,6 +73,7 @@ import { eopAt } from '../../astro/base/time';
 import { earthOrientation, setEarthOrientation } from '../../orbit/earth-orientation';
 import { CZ5B_STAGES } from '../../data/cz5b';
 import type { SpaceWeather } from '../../provider/space-weather';
+import type { SetScatter } from '../../provider/set-scatter';
 import { Latest, positiveNumber, ResultSlot, type Freshness, type SlotInputs } from '../result-slot';
 
 // The browser remembers even an import that has stalled. Give each attempt
@@ -144,6 +146,8 @@ export class RealSky {
   private readonly bySource = new Map<SkySourceId, SkyObject[]>();
   private trajectory?: Trajectory;
   private orientationDate = '';
+  /** how much each object's own sets scattered (S20 Phase 5), or null without the dataset */
+  private scatter: SetScatter | null = null;
   private imported: { file: string; result: ElementFile; upload: File } | null = null;
   /** The latest attempt's diagnostics are separate from the last accepted element sets. */
   private importReportResult: ElementFile | null = null;
@@ -238,15 +242,18 @@ export class RealSky {
     const token = this.loads.next();
     // P2.5: the Earth's orientation, for placing the satellites over the ground; without it UT1 is taken for UTC
     const eop = this.host.provider().load('earthOrientation').catch(() => null);
+    // S20 Phase 5: how much each object's own sets scattered; without it every object has the usual growth of its error
+    const scatter = this.host.provider().load('setScatter').catch(() => null);
     loadStandardMagnitudes().then((m) => { this.magnitudes = m; }, () => { this.magnitudes = null; });
     this.asking = new AbortController();
     this.host.provider().load('satellites', this.asking.signal).then(
       async (set) => {
-        const orientation = await eop;
+        const orientation = await eop, own = await scatter;
         if (!this.loads.isLatest(token)) return;
         this.closeTool();
         setEarthOrientation(orientation?.data ?? null);
         this.orientationDate = orientation?.asOf ?? '';
+        this.scatter = own?.data ?? null;
         this.trajectory = undefined;
         this.status = { state: 'ready', set }; this.bySource.clear(); this.stale = true; this.lastGood = null; this.host.refresh(); settled();
       },
@@ -373,6 +380,7 @@ export class RealSky {
       const group = this.status.set.data.groups.find((g) => g.id === source);
       sets = group ? skyObjects(group.sets.map(elementsFromRecord), source) : [];
     } else return [];
+    attachScatter(sets, this.scatter);
     this.bySource.set(source, sets);
     return sets;
   }
@@ -898,9 +906,12 @@ export class RealSky {
     for (const d of [0, 7, 14]) node('text', { x: x(d), y: H - 6, class: 'pg-unc-tick', 'text-anchor': 'middle' }, num(d));
     node('text', { x: pad.l - 4, y: y(top / 1.08) + 4, class: 'pg-unc-tick', 'text-anchor': 'end' }, `±${num(top / 1.08, 0)}`);
     box.append(svg, el('p', 'pg-unc-axes', t('unc.axes')));
+    const [r, along, n] = (o.scatter ?? [1, 1, 1]).map((x) => num(x, x < 1 ? 2 : 1));
+    box.append(el('p', 'pg-note', t('unc.lead')),
+      el('p', 'pg-note', t(GROWTH_KEY[uncertaintyAt(o, epoch).growth], { days: this.scatter?.days ?? 0, r, t: along, n })));
     const src = el('p', 'pg-note');
     const link = (title: string, url: string) => { const a = el('a', undefined, title); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
-    src.append(t('unc.lead', { growth: num(GROWTH_PER_DAY / 1000, 1) }), ' ',
+    src.append(t('unc.sources'), ' ',
       link('Flohrer, Krag & Klinkrad, AMOS 2008', 'https://amostech.com/TechnicalPapers/2008/Orbital_Debris/Flohrer.pdf'), '; ',
       link('Levit & Marshall, Adv. Space Res. 47, 2011', 'https://arxiv.org/abs/1002.2277'), '; ',
       link('Kelso, AAS 07-127, 2007', 'https://celestrak.org/publications/AAS/07-127/'), '.');
@@ -1473,7 +1484,8 @@ export class RealSky {
     const note = el('p', 'pg-note');
     const link = (title: string, url: string) => { const a = el('a', undefined, title); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
     note.append(t('conj.note'), ' ', link('Kelso, AAS 09-368, 2009', 'https://celestrak.org/publications/AAS/09-368/'), '.');
-    box.append(note);
+    box.append(note, el('p', 'pg-note', t('conj.odds')));
+    if (this.conj.days >= 7) box.append(el('p', 'pg-note', t('conj.week')));
     if (engineer) {
       const cs = el('p', 'pg-note');
       cs.append(t('conj.case'), ' ', link('Shepperd, AMOS 2023', 'https://amostech.com/TechnicalPapers/2023/Conjunction-RPO/Shepperd.pdf'), '.');
@@ -1554,7 +1566,13 @@ export class RealSky {
       const head = el('div', 'pg-conj-head');
       head.append(el('span', 'pg-sky-name', c.other.el.name ?? t('sky.unnamed')), el('span', 'pg-sky-num', String(c.other.el.satnum)));
       li.append(head);
-      li.append(el('div', 'pg-conj-main', `${dayName(a.tca)} ${clockTime(a.tca)} · ${num(a.miss / 1000, 2)} ${t('u.km')} · ${!c.probability ? t('conj.pc', { p: '—' }) : tinyPc(c.probability.log10) ? t('conj.pcTiny') : t('conj.pc', { p: sci(c.probability.log10) })}`));
+      // the odds hold only for objects that pass each other: none where there is no probability
+      const odds = c.probability && passOdds(a, c.sigma, this.conj.radius);
+      li.append(el('div', 'pg-conj-main', `${dayName(a.tca)} ${clockTime(a.tca)} · ${num(a.miss / 1000, 2)} ${t('u.km')} · ${t('conj.near', { p: odds ? share(odds.near) : '—' })}`));
+      if (odds) {
+        const [lo, hi] = odds.collision.map((x) => (tinyPc(x) ? t('conj.pcBelow') : sci(x).replaceAll(' ', '\u00a0')));
+        li.append(el('div', 'pg-conj-more', tinyPc(odds.collision[1]) ? t('conj.pcTiny') : t('conj.range', { lo, hi })));
+      }
       if (engineer) {
         const m = (x: number) => `${num(x, 0)} ${t('u.m')}`;
         li.append(el('div', 'pg-conj-more', t('conj.more', {
@@ -1950,6 +1968,12 @@ export function sci(log10: number): string {
  */
 const PC_FLOOR = -10;
 const tinyPc = (log10: number): boolean => log10 < PC_FLOOR;
+
+/** A chance in per cent, no finer than its estimate allows: ≈ 37 %, ≈ 0.4 %, < 0.1 %, > 99 %. */
+const share = (p: number): string => (p < 0.001 ? `<\u00a0${num(0.1, 1)}\u00a0%` : p > 0.99 ? `>\u00a0${num(99)}\u00a0%` : `≈\u00a0${num(100 * p, p < 0.0095 ? 1 : 0)}\u00a0%`);
+
+/** Which words say where the growth of the error comes from. */
+const GROWTH_KEY = { own: 'unc.growth.own', usual: 'unc.growth.usual', elsewhere: 'unc.growth.elsewhere' } as const;
 
 const dateOf = (jd: number): Date => new Date((jd - 2440587.5) * 86400e3);
 /** A pass's time on the device's clock: 19:42:05. */

@@ -94,7 +94,7 @@ export default async function uncertainty(t) {
       check(await find('select.origin').evaluate((s, soon) => [2, 3].every(i => s.options[i].disabled && s.options[i].text.endsWith(soon[3 - i])), words.soon),
         'the two sources that cannot be chosen are not named so');
       const typed = await find('.grid input').evaluateAll(inputs => inputs.map(input => input.valueAsNumber));
-      check(typed.length === 4 && typed.every(x => x > 0) && typed[3] === 1500, 'missing default figures ' + typed);
+      check(typed.length === 4 && typed.every(x => x > 0), 'missing default figures ' + typed);
       check(await find('.cards b').count() === 3 && (await cards()).every(m => m > 0), 'expected three cards');
       check(await chart.locator('path[stroke-dasharray="5 5"]').count() === 1 && await chart.locator('path[stroke-width="2.2"]').count() === 3,
         'expected three curves and the dashed straight-line radial one');
