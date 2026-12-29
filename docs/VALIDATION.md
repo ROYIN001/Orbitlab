@@ -5660,6 +5660,22 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### Electron in air its ascent was not searched in (2026-12-29)
+
+The app's Monte Carlo flies one design through draws of wind, density, thrust and mass. The ascent searched for Electron since the section on its thrust (below) had not been flown so before it was proposed, and it lost flights that main's does not. Two causes and their mends are in [S20-LV](development/plan/S20-LV.md) §19:
+the design now stores its nominal flight's pitch by speed, as Falcon 9's does (`STORED_TURN`), and the pitch-over ends at the first of those speeds at the latest. Twelve draws (seed 1, runs 0 to 11) to 500 km at 97.4° from Mahia, each flown in six-DOF to the end of the mission:
+
+| payload, and how the ascent was searched | main | [#377](https://github.com/ROYIN001/Orbitlab/pull/377) as proposed | now |
+| --- | --- | --- | --- |
+| 100 kg of CubeSats, six-DOF | 12 on target | 6 on target, 2 off it, 4 lost | 12 on target |
+| the same, point mass | not flown | not flown | 12 on target |
+| a 100 kg Earth-observation satellite, six-DOF or point mass (flown by the Electron thread) | 11 on target, 1 off it | 5 on target, 7 lost | 12 and 12 on target |
+| 30 and 200 kg of CubeSats, six-DOF | not flown | not flown | 12 and 12 on target |
+
+Nominal flights keep their paths: the figures of the exams in §3 and of S20-LV §18 come out the same as a point mass (8.55 and 10.49 %; 1.94 and 2.02 % for Falcon 9), and in six-DOF Electron's are 8.26 and 10.17 % for 8.25 and 10.18.
+`tests/ascent-design.test.ts` holds one draw that broke up, one with the head wind and the table itself. The launch in Watch is searched again: the same figures, with the turn stored.
+An engine lost in the first 40 s no longer costs such a flight either, on Electron or Falcon 9 (the bullet "One engine out" below).
+
 ### Proton-M's Briz-M drops its tank (2026-12-29)
 
 F21 (§4) has the change and what it moves. No other vehicle's figures or flights change. The fleet test flies five of Proton-M's twelve rows as a point mass, and all five end on their orbit, as before:
@@ -5693,6 +5709,7 @@ The staging page takes a structural ratio up to 0.7 (0.6 before), for the same s
 
 An independent review of the change, before it was merged, found what the new levels and the dropped batteries had left behind. All of it is mended, the first four with their tests in `tests/engine-programme.test.ts`, `design-budget.test.ts` and `monte-carlo.test.ts`:
 - *The plans of the burn ahead* knew neither the 30 kg of batteries nor, in two of them, the two levels: the Δv left jumped by 180 m/s when the batteries went, and PEG called ordinary flights short. The Δv left, Build's stage table, PEG's profile and the ascent plan now count both (`VehicleModel.settingsAhead`); the table says 390 s for the second stage (261 before). The test stand still runs an engine at full thrust.
+  A flight near the second stage's limit, such as 100 kg to 500 km sun-synchronous, is still called short, and rightly: the kick stage ends its climb, with some 146 s of its thrust. The real second stage does it alone, so that stays open.
 - *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it and an engine lost in the first 30 s cost the flight. The others now make it up, up to full thrust (`tests/engine-programme.test.ts`: lost at T+1, 10, 30 or 100 s, 100 kg still reaches 500 km). It is so for Falcon 9's points too, but at first it saved only the flights that lose the engine once the throttle is down, from about T+45 s. With the turn stored as well (S20-LV §19), 49 of 49 flights as a point mass reach their orbit: an engine lost at T+1, 5, 10, 15, 20, 30 or 40 s, Falcon 9 with 5, 10 and 16 t to a drone ship and Electron with 50, 100, 150 and 200 kg.
 - *The Monte Carlo* spread the second stage's thrust and specific impulse on the engine it carries on the pad, which its first level then replaced: the spread had no effect. It now spreads the levels as well.
 - *On the pad* the first stage burns at the 74 % its programme starts with, not at full thrust: the thrust-to-weight at lift-off reads 1.3 and not 1.8, and the cut-off comes 0.8 s later. A stage whose engine has died keeps its batteries.

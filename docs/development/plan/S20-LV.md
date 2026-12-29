@@ -676,3 +676,12 @@ All 12 go on to their parking orbit. With 16.5 t (5 draws), 1 t (3) and 3 t back
 Against the real flights nothing moves: the 21 flights of the fifth exam stay at 1.9 and 2.0 %, the open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. Paths differ by 0.6 km at most and every flight ends on the orbit it ended on, within 3 km.
 
 A pitch-over set by hand drops the stored turn (`designSetByHand`), or it would do nothing after the first 20 s. A mission saved with a design before this flies as it was saved.
+
+**Electron too, the same day.** Its designed ascent (2026-12-28, [VALIDATION](../../VALIDATION.md) §3) had the same free turn and was not flown in dispersed air before it was proposed. Independent readers of the branch that puts Phase 4's last changes together did that: of 12 draws of the app's own Monte Carlo (seed 1, 100 kg to 500 km at 97.4°) 4 were lost, 3 of them broken up and one out of propellant, and 2 ended off the target, where main loses none. The Electron thread saw why: by T+120 s the flights are anywhere between 20 and 46 km up, low with the wind from behind and high into it, because its pitch-over turns the rocket by only 1 to 3° at 70 m/s, where 5 m/s of wind are 4° of flow.
+
+- *The turn is stored for Electron as well* (`STORED_TURN`, `src/data/insertion-practice.ts`). Its nominal flight moves by less than 20 m at T+140 s, and its exam figures not at all in their second decimal.
+- *The pitch-over ends at the turn's first speed at the latest*, on both vehicles. It used to last until the velocity over the ground had turned by its angle, which a head wind of 10 m/s put off to T+100 s; until then the stored turn was not read, and the flight was 74 km up at T+140 s where the nominal one is at 60. It is 59.5 now. A nominal flight ends its pitch-over before that speed, so none moves, and Falcon 9's 12 draws end theirs in time too.
+
+With both, 12 of 12 draws reach their target with 30, 100 and 200 kg, from a search in six-DOF and, with 100 kg, from one in the point mass too. The Electron thread flew the same draws with a satellite of another kind and counts 11 on main, 5 as first proposed and 12 now ([VALIDATION](../../VALIDATION.md) §10 has the table).
+
+These mends came after Electron's closed flights were opened and are no part of its exam.

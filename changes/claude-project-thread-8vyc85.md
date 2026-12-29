@@ -1,6 +1,6 @@
 ## CHANGELOG
 
-- Launch: Electron climbs as its webcasts show. Its first stage flies at 69 to 84 % of its thrust on the ascent searched for, its second burns its 2,000 kg for 390 s at 72 % and then 59 % after the spent batteries are dropped (a new event), and its kick stage carries 20 kg of propellant, not 150. On eight flights kept closed until the method was frozen the height is 8.4 % off, from 43.8 %, and the speed 10.9 %, from 83.3 %. Build now rates Electron at 442 kg to a low orbit, against 300 published (346 before). On an ascent that throttles its first stage (Electron, Falcon 9) the other engines now make up the thrust of one that fails.
+- Launch: Electron climbs as its webcasts show. Its first stage flies at 69 to 84 % of its thrust on the ascent searched for, its second burns its 2,000 kg for 390 s at 72 % and then 59 % after the spent batteries are dropped (a new event), and its kick stage carries 20 kg of propellant, not 150. On eight flights kept closed until the method was frozen the height is 8.4 % off, from 43.8 %, and the speed 10.9 %, from 83.3 %. Build now rates Electron at 442 kg to a low orbit, against 300 published (346 before). On an ascent that throttles its first stage (Electron, Falcon 9) the other engines now make up the thrust of one that fails. In dispersed flights that ascent alone lost 4 of 12; the pull request that merges it (#374) mends that.
 
 ## PROGRESS
 
