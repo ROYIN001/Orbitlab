@@ -46,7 +46,7 @@ import {
 /** The closed file's SHA-256 (the brief, section 4.2). */
 export const CLOSED_SET_SHA256 = '87ef683fc73bad13f897b86de4f24f815436d812d08b7c1aff08e0161d85cff3';
 /** The second closed file's (section 4.6): the same rule and bounds, on satellites whose cells are published. */
-export const SECOND_SET_SHA256 = '@@SHA2@@';
+export const SECOND_SET_SHA256 = '403ccc69600840c77f24b3f87b80f7c613c1527e325630a1a2904892eb56c565';
 
 // ─── the readers' tables (section 4.3) ──────────────────────────────────────
 

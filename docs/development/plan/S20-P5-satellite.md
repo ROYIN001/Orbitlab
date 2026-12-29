@@ -239,6 +239,12 @@ A missing local time on a Sun-synchronous orbit is 22:30, marked.
 - **Reading.** §4.3 and §4.2's seats and order, with two lines stricter: a cell type is only ever published, "by year" is left out as E5; a stage counts only if the quote itself says it, else E1.
 - **Bounds.** B1 to B4 and the counts of §4.5 as they stand. Passed: class C where the cells are known, said beside the first result, which stays on the page. Failed or not tested: outside class C, and the page prints both. There is no third set.
 
+**The second closed set, 2026-12-29 12:08 UTC.** Three collectors who had not seen this brief, then a seat that joined their lists, checked every quote against its saved text and matched the names against §4.2, step 0. 42 satellites, 34 in low orbit and 8 geostationary, by the words of their sources 16 with triple-junction cells, 1 dual-junction, 9 gallium arsenide and 16 silicon; 247 looked at and refused, with the reason. GOCE and TerraSAR-X are marked "seen": the open sources and the Phase 5 survey print their arrays. The author of the rule knows the names, these counts and the collectors' remarks on how a source words a figure, not one value. The file is `phase5-satellite/closed/array-set-2.json` in the project's folder, 445,815 bytes, SHA-256
+
+    403ccc69600840c77f24b3f87b80f7c613c1527e325630a1a2904892eb56c565
+
+This line and the digest are committed before the file is opened. The overlap's list is `tests/fixtures/satellites/array-exam-2/seen.json`.
+
 ## 5. The templates
 
 Each is the satellite as flown. A figure is published, worked out from published ones (the source text says how), or an estimate with its label. Where the published figures do not give an array or battery load that the rule closes, the load is what is estimated, never the array. Sources with their quotes: `phase5-satellite/sources/` in the project's folder, 915 quotes checked by script against the saved texts.

@@ -25,7 +25,7 @@ import { eclipseFraction } from '../src/orbit/eclipse';
 import { nodeLocalTime } from '../src/orbit/kepler';
 import { arrayLife, solarFlux } from '../src/orbit/power';
 import {
-  CLOSED_SET_SHA256, batteryResult, compareReadings, comparisonReport, coverageProblems, examOrbit, examReport, examVerdict, gradeExam,
+  CLOSED_SET_SHA256, SECOND_SET_SHA256, batteryResult, compareReadings, comparisonReport, coverageProblems, examOrbit, examReport, examVerdict, gradeExam,
   joinTables, meanTimeNode, outputLeft, rowKey, satelliteResults, seasonDate, spread, tableProblems, voltageLeft,
   type ArrayTable, type BatteryRow, type CellKind, type ExamMount, type InputRow, type PowerRow, type VerdictInput,
 } from './satellite-array-exam.helper';
@@ -371,8 +371,10 @@ describe('one row (section 4.4)', () => {
 
 describe('the readers’ tables', () => {
   it('names the closed file by the digest in the brief', () => {
-    expect(CLOSED_SET_SHA256).toMatch(/^[0-9a-f]{64}$/);
-    expect(BRIEF).toContain(`\n    ${CLOSED_SET_SHA256}\n`);
+    for (const digest of [CLOSED_SET_SHA256, SECOND_SET_SHA256]) {
+      expect(digest).toMatch(/^[0-9a-f]{64}$/);
+      expect(BRIEF).toContain(`\n    ${digest}\n`);
+    }
   });
 
   it('leaves a cell type that is not published out of the second set, and out of that one only (section 4.6)', () => {
