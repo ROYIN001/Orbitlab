@@ -27,7 +27,7 @@ function fly(orbit: string, vehicleId: string, siteId: string, payloadMassOverri
     if (sim.events.some((e) => e.key === 'evt.targetOrbit' || e.key === 'evt.offTargetOrbit')) break;
   }
   return { reached: sim.events.some((e) => e.key === 'evt.targetOrbit'), el: sim.state.elements, t: sim.state.t,
-    burns: sim.events.filter((e) => e.key === 'evt.burnStart').length, dv: sim.vehicle.deltaVRemaining() };
+    burns: sim.events.filter((e) => e.key === 'evt.burnStart').length, tanks: sim.events.filter((e) => e.key === 'evt.tankSep').length, dv: sim.vehicle.deltaVRemaining() };
 }
 
 const flyToGeo = (vehicleId: string, siteId: string, payloadMassOverride: number, over: Partial<MissionConfig> = {}) => fly('geo', vehicleId, siteId, payloadMassOverride, over);
@@ -46,6 +46,16 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
     const { reached, el } = flyToGeo(vehicle, site, kg);
     expect(reached).toBe(true);
     expect(el.i * 180 / Math.PI).toBeLessThan(0.2);
+  });
+
+  // ILS's Proton Mission Planner's Guide (Rev. 7, table 2.2-1): 3 250 kg to geostationary orbit. With its empty tank aboard the Briz-M ran dry on 31 496 x 35 539 km (docs/VALIDATION.md F21)
+  it('Proton-M with its published payload, the Briz-M dropping its tank on the way', () => {
+    const { reached, el, dv, tanks } = flyToGeo('protonm', 'baikonur', 3250);
+    expect(tanks).toBe(1);
+    expect(reached).toBe(true);
+    expect(el.i * 180 / Math.PI).toBeLessThan(0.2);
+    expect(Math.abs(el.periapsisAlt - 35786e3)).toBeLessThan(150e3);
+    expect(dv).toBeGreaterThan(100);
   });
 
   // The trim that waits for the node leaves the apoapsis 5 degrees off the other node; the plane was then turned there, 2.5 degrees short, and a third burn six hours later took what was left
@@ -73,7 +83,7 @@ describe('a transfer that changes the plane, from a round parking orbit', () => 
 });
 
 // the longest: an inert payload that the upper stage takes all the way, and a satellite that does the last of it on its own 490 N engine
-it.each([['angaraa5', 'vostochny', 'cubesats', 1700, 39], ['protonm', 'baikonur', 'comsat', 5500, 76]] as const)('%s from %s with %s, %i kg, ends within the time a flight is followed', (vehicle, site, satelliteId, kg, hours) => {
+it.each([['angaraa5', 'vostochny', 'cubesats', 1700, 39], ['angaraa5', 'plesetsk', 'comsat', 5500, 73], ['protonm', 'baikonur', 'comsat', 5500, 56]] as const)('%s from %s with %s, %i kg, ends within the time a flight is followed', (vehicle, site, satelliteId, kg, hours) => {
   const { reached, t } = flyToGeo(vehicle, site, kg, { satelliteId });
   expect(reached).toBe(true);
   expect(t).toBeGreaterThan(hours * 3600);

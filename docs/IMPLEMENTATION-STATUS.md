@@ -823,7 +823,7 @@ end at a gate; PROGRESS's register holds each package's state.
 - D01's fingerprints (29 point-mass flights, 22 six-DOF) are exact hashes of floating-point
   flights: a Node or V8 upgrade could change them with no change to the code, as it could the older
   six-DOF goldens.
-- The physics has been compared with flight data for twelve of the 22 vehicles: Falcon 9
+- The physics has been compared with flight data for thirteen of the 22 vehicles: Falcon 9
   against webcast telemetry of five flights, Electron against the webcasts of twenty, the others against published timelines
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
@@ -839,8 +839,9 @@ end at a gate; PROGRESS's register holds each package's state.
     their operator's jettison rule.
   - Angara-A5 takes 5.1 t (5.0 t in six-DOF) to the high transfer orbit its 5.2 t is quoted for, 2.7 t (2.6 t) to geostationary orbit for the published 2.8, and
     23.7 t to 200 km without an upper stage where 24.5 and 24 are published ([VALIDATION.md](VALIDATION.md) §4, F17 and F20). It has not flown without one.
+  - Soyuz-2.1b's Fregat burns twice as long as two launch kits plan (F22).
 
-  Long March 2D, 3B/E and 5, Vulcan, Soyuz-2.1b and Starship are not compared; see
+  Long March 2D, 3B/E and 5, Vulcan and Starship are not compared; see
   "Assumptions and limitations" in [PHYSICS.md](PHYSICS.md). The three historical vehicles are
   flown on their own missions and set beside the orbits those reached
   ([SIXDOF-VEHICLE-DATA.md](SIXDOF-VEHICLE-DATA.md)).

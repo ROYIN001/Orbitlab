@@ -54,13 +54,13 @@ describe('a vehicle’s stages, as the optimiser takes them', () => {
 });
 
 describe('the real split beside the optimum', () => {
-  it('exists exactly for the vehicles with no strap-ons, adds up to their Δv, and never beats the optimum', () => {
+  it('exists exactly for the vehicles with no strap-ons and no tank dropped on the way, adds up to their Δv, and never beats the optimum', () => {
     let compared = 0;
     for (const v of VEHICLES) {
       const p = watchPayload(v);
       const real = realSplit(v, p);
       const strapOns = (v.stages[0].boosters?.length ?? 0) > 0;
-      expect(real === null, v.id).toBe(strapOns);
+      expect(real === null, v.id).toBe(strapOns || v.stages.some((s) => s.dropTank));
       if (!real) continue;
       const f = vehicleFigures(v, p);
       expect(rel(real.stageDv.reduce((a, b) => a + b, 0), f.totalDv), v.id).toBeLessThan(1e-12);
@@ -81,7 +81,7 @@ describe('the real split beside the optimum', () => {
       expect(cmp.optimum.payloadRatio, v.id).toBeGreaterThanOrEqual(real.payloadRatio);
       expect(rel(cmp.optimum.stageDv.reduce((a, b) => a + b, 0), real.totalDv)).toBeLessThan(1e-9);
     }
-    expect(compared).toBeGreaterThanOrEqual(5);
+    expect(compared).toBe(4); // named in the finding below; Proton-M and Electron were two more until 2026-12-28 and 29
   });
 
   it('has none for a vehicle that drops a tank on the way: the method keeps a stage\'s dry mass to its end, and could be beaten', () => {
@@ -101,12 +101,13 @@ describe('the real split beside the optimum', () => {
     expect(cmp.real.fairingKg).toBe(0);
   });
 
-  it('finding, recorded not tuned: the real first stage takes more than the optimum on two vehicles and less on three', () => {
+  it('finding, recorded not tuned: the real first stage takes more than the optimum on one vehicle and less on three', () => {
     // Found in review. The page said real first stages take more of the Δv than the loss-free optimum "usually",
-    // and because they pay the losses. The catalogue says otherwise: of the five vehicles the comparison covers,
-    // Saturn V and Proton-M give the first stage more, and Falcon 9, Long March 2D and Starship give it
-    // less. Vega-C's stages have no optimum at its own Δv, nor have Electron's since its kick stage holds 20 kg of
-    // propellant and not 150 (2026-12-28; 'less' before). These are the model's outcomes at half the rated LEO
+    // and because they pay the losses. The catalogue says otherwise: of the four vehicles the comparison covers,
+    // Saturn V gives the first stage more, and Falcon 9, Long March 2D and Starship give it less.
+    // Proton-M gave it 0.02 km/s more until its Briz-M dropped its tank (docs/VALIDATION.md, F21). Vega-C's stages
+    // have no optimum at its own Δv, nor have Electron's since its kick stage holds 20 kg of propellant and not 150
+    // (2026-12-28; 'less' before). These are the model's outcomes at half the rated LEO
     // payload, recorded after a probe run printed them; a change to the catalogue or the budget that moves one
     // shows here.
     const side: Record<string, string> = {};
@@ -116,7 +117,7 @@ describe('the real split beside the optimum', () => {
       else if (realSplit(v, watchPayload(v))) side[v.id] = 'no optimum';
     }
     expect(side).toEqual({
-      saturnv: 'more', protonm: 'more',
+      saturnv: 'more',
       falcon9: 'less', longmarch2d: 'less', starship: 'less',
       vegac: 'no optimum', electron: 'no optimum',
     });

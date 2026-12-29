@@ -1,7 +1,7 @@
 /**
  * The engine programme of a stage as its owner publishes it (`StageSpec.throttleWithBoostersRamp`,
- * `throttleUpAfterBoosters`, `finalThrust`) and the tank a stage drops (`dropTank`), on Angara-A5, the
- * only vehicle that has them (docs/VALIDATION.md, F17). The times are flight 2's published plan; what is
+ * `throttleUpAfterBoosters`, `finalThrust`) and the tank a stage drops (`dropTank`), on Angara-A5
+ * (docs/VALIDATION.md, F17; Proton-M's Briz-M drops the same tank, F21). The times are flight 2's published plan; what is
  * held to a closed form here is that the engine does what the fields say, at any step. And the two throttle
  * settings of Electron's second stage, as its webcasts show them (`engineEvents`, F7).
  */

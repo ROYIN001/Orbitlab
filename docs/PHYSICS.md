@@ -1340,7 +1340,7 @@ engines are run by as well; of the catalogue only Angara-A5 has all of it (VALID
 its level beside the strap-ons over `throttleWithBoostersRamp` s, held there until `delay` s after the last of them has gone and brought up
 again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine goes to a final thrust stage (`finalThrust`): down to `level` over `ramp` s,
 then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
-square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank). The real one leaves between two
+square root of what is left of it. A stage may drop a tank it has emptied (`dropTank`, the Briz-M's ring tank, on Angara-A5 and Proton-M). The real one leaves between two
 burns; the model lets it go on the step after it is empty, burning or not. An engine may also have throttle settings on its stage's clock (`engineEvents` that keep
 the specific impulse) and the stage may drop spent batteries (`jettisons`), as Electron's second does; the Δv left and the plans of the burn ahead count both
 (`VehicleModel.settingsAhead`), and a stage whose engine has died keeps its batteries.
@@ -2393,8 +2393,8 @@ configuration, and the column that matters is whether it agrees with the outcome
 
 | mission | outcome | final orbit | insertion | verdict |
 | --- | --- | --- | --- | --- |
-| Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 950 s | 419 × 419 km | T+1 083 s | warn ✓ |
-| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+66 788 s | 250 × 35 714 km | T+980 s | warn ✓ |
+| Proton-M/Briz-M · crew 7.15 t → ISS, Baikonur | target orbit T+3 948 s | 419 × 419 km | T+1 082 s | warn ✓ |
+| Proton-M/Briz-M · comsat 5.5 t → GTO, Baikonur | target orbit T+67 486 s | 250 × 35 716 km | T+981 s | warn ✓ |
 | Angara-A5/Briz-M · crew 7.15 t → 500 km, Plesetsk | insertion given up T+1 400 s | — | T+747 s | fail ✓ |
 | Angara-A5/Briz-M · comsat 5 t → GTO, Plesetsk | target orbit T+20 809 s | 251 × 35 769 km | T+747 s | warn ✓ |
 | Soyuz-2.1b/Fregat · earth-obs 2.2 t → SSO, Vostochny | target orbit T+6 527 s | 574 × 600 km | T+674 s | ok ✓ |
@@ -2405,7 +2405,7 @@ configuration, and the column that matters is whether it agrees with the outcome
 | Vega-C · cubesats 300 kg → 500 km, Kourou | target orbit T+3 124 s | 500 × 519 km | T+353 s | ok ✓ |
 | PSLV-XL · earth-obs 1.75 t → 500 km, Sriharikota | target orbit T+3 304 s | 500 × 517 km | T+536 s | ok ✓ |
 
-(Flown again on 2026-12-24, on the ascent plan, and Soyuz-2.1b and Vega-C on 2026-12-25; the orbits are the osculating ones of the mission's last instant.)
+(Flown again on 2026-12-24, on the ascent plan, Soyuz-2.1b and Vega-C on 2026-12-25 and Proton-M on 2026-12-29; the orbits are the osculating ones of the mission's last instant.)
 
 Two rows that belong to the sweep are not in the table because the launch would not be
 licensed rather than not flown: Soyuz-2.1b to a sun-synchronous orbit **from Baikonur** and
@@ -2424,7 +2424,7 @@ Two of the rows were failures until the ascent plan (§5.1), and capability limi
   better part of twenty minutes to close that. The law before the plan handed the Briz-M over level, and the stack fell
   through the insertion floor: broken up at 46 kPa in the first version, abandoned at T+1 458 s in the
   last. The plan flies the Briz-M's burn as well and hands it a climbing arc, and 7.15 t reaches the
-  station's orbit with 3.2 km/s left at its insertion. The limit is measured from both sides: 9 t still gets there and 10 t does not.
+  station's orbit with 3.4 km/s left at its insertion. The limit is measured from both sides: 9 t still gets there and 10 t does not.
 - **Soyuz-2.1b/Fregat with the same crew ship** is the same shape one step down. The Blok I under a Fregat
   and 7.15 t is 363 m/s short on the plan's budget, and the ascent used to sag and break up at T+962 s. It
   now ends on the Fregat's own burn at T+1 288 s; at 7.8 t (`soyuz21b/leo/90`, `soyuz21b/iss/90`) the Fregat runs dry with its perigee at 26 to 28 km.
@@ -3638,8 +3638,8 @@ The first two differ by about 21.4 km × sin²(latitude).
     jettison **time** their operator publishes and, for Proton-M, Angara-A5 and Vega-C, the
     operator's rule (§4). The placard is evaluated on the nominal atmosphere, where operators evaluate it on
     3-sigma dispersions, so it drops Atlas V's and Falcon Heavy's fairings early.
-  - The physics has been compared with flight data for twelve vehicles: Falcon 9 (webcast
-    telemetry of five flights), Electron (webcasts of twenty) and ten others against published timelines
+  - The physics has been compared with flight data for thirteen vehicles: Falcon 9 (webcast
+    telemetry of five flights), Electron (webcasts of twenty) and eleven others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
     - Electron's own guidance flies its first stage at full thrust and cuts it off about 13 % early against its webcasts (9 to 18 % by the flight); the ascent Launch searches for throttles it as the webcasts show.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
@@ -3647,6 +3647,7 @@ The first two differ by about 21.4 km × sin²(latitude).
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
       thrust curves miss the planned speed ([VALIDATION §10](VALIDATION.md#10-re-running)).
     - H3's first stage flies far flatter than JAXA's plan.
+    - Soyuz-2.1b's Fregat burns twice as long as planned, after a third stage that leaves it 6 to 7 % slow.
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).
