@@ -5489,6 +5489,12 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
+### An element set's error rated by the object's own history (2026-12-29)
+
+No flight changes. The new estimate (§6, R04) changes the figures of **How far off it may be**, the passes' timing at Engineer, the starting figure of growth in **Position uncertainty**, and the odds in
+**Close approaches**; which approaches are found, when and how near stays. `tests/uncertainty.test.ts` held the growth of 1.5 km a day and holds the new one now; `tests/fixtures/i18n/eo-i18n-1.json` was taken
+again for 14 texts in each language: ten new, three reworded and one gone.
+
 ### Angara-A5 without its upper stage, and the Δv left (2026-12-28)
 
 The new vehicle (§4, F20) moves no other: the 21 there were have the same figures (`tests/d01-vehicles-identity.test.ts` compares them with the fixture recorded before). The Δv left, which now counts a core throttled
