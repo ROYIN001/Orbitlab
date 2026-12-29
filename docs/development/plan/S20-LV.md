@@ -653,6 +653,24 @@ It moves the ascents by 0.6 km at most. The 21 flights come out at 1.94 and 2.02
 
 **What stays open.**
 
-- A design meets air it was not searched in only in dispersed flights (Monte Carlo). Of 12 draws (seed 7, runs 1 to 12, 5 t to a drone ship, calm, flown to T+230 s) main lost 3 and this version 1; on 5 more of main's and 2 more of this version's the nose turned by more than 60°. The own guidance lost none and turned on 1. The path of the design's gravity turn is not steered back when the air differs. It is the next work on this flight.
+- A design meets air it was not searched in only in dispersed flights (Monte Carlo). Of 12 draws (seed 7, runs 1 to 12, 5 t to a drone ship, calm, flown to T+230 s) main lost 3 and this version 1; on 5 more of main's and 2 more of this version's the nose turned by more than 60°. The own guidance lost none and turned on 1. The path of the design's gravity turn is not steered back when the air differs. §19 mends it.
 - In the second stage's burn the model stays 100 to 170 m/s short of the flights until the cut-off. The published thrust and specific impulse are kept.
 - Light payloads are read from 23 open flights and proven by no closed one.
+
+## 19. A designed turn in air it was not searched in (29 December 2026)
+
+The Monte Carlo set flies one design through many draws of wind, density, thrust and mass. §18 left 1 of 12 such flights of Falcon 9 lost and the nose turning over on 2 more. The cause is the gravity turn itself. The nose follows the velocity, so a flight pushed a little low by the first wind turns faster from then on, stages in thicker air, and is turned over there with no engine to steer it. Real launchers fly a stored pitch programme through this part. The own guidance is spared by closing its loop as the air thins, which `noseUp` had put aside for the design.
+
+The design now stores the turn of its own nominal flight: the pitch above the horizon against the speed over the ground, a point every 80 m/s (`AscentDesign.turnPitch`). The first stage flies the pitch of its present speed, within the same limit on q·α. The heading is still the velocity's. Speed, not time, is the measure: on time the hardest draw still turned by 32°, on speed by 7°. Only vehicles with `NOSE_UP`, which is Falcon 9, get it. It is kept only where the nominal flight with it ends where it did without.
+
+| 12 draws (seed 7, runs 1 to 12), 5 t to a drone ship | main `1fdf8023` | §18 | now |
+|---|---|---|---|
+| lost by T+230 s | 3 | 1 | 0 |
+| nose turned by more than 60°, not lost | 5 | 2 | 0 |
+| the most the nose turned | 652° | 102° | 7° |
+
+All 12 go on to their parking orbit. With 16.5 t (5 draws), 1 t (3) and 3 t back to land (3) none is lost, and the nose turns by 11, 15 and 23° at most. The columns of main and §18 were searched in six-DOF, that of now in the point mass; nine of the 12 draws were also flown on a six-DOF search with a point every 40 m/s, at most 10°.
+
+Against the real flights nothing moves: the 21 flights of the fifth exam stay at 1.9 and 2.0 %, the open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. Paths differ by 0.6 km at most and every flight ends on the orbit it ended on, within 3 km.
+
+A pitch-over set by hand drops the stored turn (`designSetByHand`), or it would do nothing after the first 20 s. A mission saved with a design before this flies as it was saved.

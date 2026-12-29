@@ -143,6 +143,25 @@ export function nearInsertion(ended: Apsides, aimed: Apsides, rigid: boolean): b
     && Math.abs(ended.apoapsisAlt - aimed.apoapsisAlt) <= Math.max(tolerance, HIGH_APOGEE_TOLERANCE * aimed.apoapsisAlt);
 }
 
+/** The speed between two points of `AscentDesign.turnPitch`, m/s. */
+const TURN_POINTS_EVERY = 80;
+
+/** The gravity turn a mission's first stage flies: its pitch against its speed (`AscentDesign.turnPitch`). */
+function turnOf(cfg: MissionConfig): [number, number][] {
+  const sim = new Simulation(cfg, { headless: true, equations: false, stackOnly: true }), points: [number, number][] = [];
+  const add = ([speed, pitch]: readonly [number, number]): void => { points.push([Math.round(speed), Math.round(pitch * 100) / 100]); };
+  let last: readonly [number, number] | undefined;
+  for (let n = stepBudget(cfg, 600); n > 0 && !sim.done && sim.state.status !== 'failed' && !sim.events.some((e) => e.key === 'evt.meco'); n--) {
+    sim.step(sim.suggestedDt());
+    const now = sim.guidance.turn;
+    if (!now || now === last) continue;
+    if (!points.length || now[0] >= points[points.length - 1][0] + TURN_POINTS_EVERY) add(now);
+    last = now;
+  }
+  if (last && last[0] > points[points.length - 1][0] + 1) add(last);
+  return points;
+}
+
 /** Steps of a flight of `maxTime` seconds at most. */
 const stepBudget = (cfg: MissionConfig, maxTime: number): number => cfg.dynamics?.model === 'sixDof' ? Math.ceil((maxTime + 10) / 0.01) + 1000 : 200000;
 
@@ -406,6 +425,17 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const config = best && steered(cfg, { ...flown, ...(navigation ? { navigation } : {}), ...(controlFaults ? { controlFaults } : {}), ...(dispersion ? { dispersion } : {}) }, best);
   // a launch time in the plane of the direct heading is not in that of a flight that leaves on another one
   if (config && best?.nodeShiftDeg) config.guidance.design!.nodeShiftDeg = best.nodeShiftDeg;
+  // A first stage that keeps its gravity turn to the cut-off is given the pitch of this one, kept where the nominal flight is as good on it.
+  if (config && best && rise) {
+    const sound: MissionConfig = { ...cfg, failure: nominal.failure }, asFound = steered(sound, flown, best), turnPitch = turnOf(asFound);
+    if (turnPitch.length > 1) {
+      const { result, near } = flyCandidate({ ...asFound, guidance: { ...asFound.guidance, design: { ...asFound.guidance.design!, turnPitch } } }, reachable, maxTime);
+      if (near && result.reason === 'ok') {
+        config.guidance.design!.turnPitch = turnPitch;
+        best = { ...best, ...result };
+      }
+    }
+  }
   return config && best ? { config, best, candidates }
     : { config: null, best: null, reason: 'noCandidate', candidates };
 }

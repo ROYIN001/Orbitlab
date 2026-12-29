@@ -1716,6 +1716,9 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass:
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
   back on the airflow at the cut-off, because no engine steers from there to the next ignition.
+  The design stores the turn of its nominal flight, the pitch against the speed over the ground every 80 m/s
+  (`AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
+  and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). A pitch-over set by hand drops it.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
 

@@ -45,7 +45,7 @@ import {
   planMission, resolveTarget, inclinationCorridor, maxInclinationFor, type MissionPlan,
 } from '../physics/mission';
 import { missesTarget, probeForVerdict, type InsertionProbe } from '../physics/autotune';
-import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
+import { clearGuidance, designedLaunchTime, designSetByHand, DESIGNED_VEHICLES, designable, type DesignSettings } from '../config/designed-ascent';
 import { runDesignJob, runTuneJob } from '../physics/tune-job';
 import { workspaceStorage } from '../workspace/storage';
 import { DEG, G0, RAD } from '../physics/constants';
@@ -1426,6 +1426,7 @@ export class SetupPanel {
     const set = (k: (typeof GUIDANCE_FIELDS)[string]['key'], v: number): void => {
       if (k === 'kickAngle') this.state.guidanceOverrides = withKickAngle(this.ownGuidance, this.state.guidanceOverrides, v);
       else this.state.guidanceOverrides[k] = v;
+      this.state.guidanceOverrides = designSetByHand(this.state.guidanceOverrides, k);
       // an explicit edit belongs to this mission too
       this.tunedFor = this.missionSignature();
       this.changed();

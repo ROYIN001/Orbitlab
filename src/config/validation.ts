@@ -45,12 +45,12 @@ const VEHICLE_GUIDANCE_FIGURES: Record<string, (value: unknown) => boolean> = {
   design: ascentDesignValid,
 };
 
-/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a nose at most 20 deg up. */
+/** An `AscentDesign`: a hand-over pressure of 1 to 4000 Pa, a throttle of 0.1 to 1, a coast of 0 to 600 s, a cut-off 0 to 90 deg past the perigee, at most half of the first stage's load left, an azimuth of 0 to 360 deg, a node at most 30 deg off, a throttle against time, a pitch against speed, a nose at most 20 deg up. */
 function ascentDesignValid(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const d = value as Record<string, unknown>;
   const within = (v: unknown, min: number, max: number) => typeof v === 'number' && v >= min && v <= max;
-  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp')
+  return Object.keys(d).every((k) => k === 'handoverQ' || k === 'direct' || k === 'parking' || k === 'throttle' || k === 'coastS' || k === 'cutoffAnomalyDeg' || k === 'coreLeft' || k === 'azimuthDeg' || k === 'nodeShiftDeg' || k === 'boostThrottle' || k === 'turnPitch' || k === 'boostMaxAccel' || k === 'recoveryLeft' || k === 'noseUp')
     && within(d.handoverQ, 1, 4000)
     && (d.direct === undefined || typeof d.direct === 'boolean')
     && (d.parking === undefined || typeof d.parking === 'boolean')
@@ -61,16 +61,20 @@ function ascentDesignValid(value: unknown): boolean {
     && (d.azimuthDeg === undefined || within(d.azimuthDeg, 0, 360))
     && (d.nodeShiftDeg === undefined || within(d.nodeShiftDeg, -30, 30))
     && (d.boostThrottle === undefined || throttlePointsValid(d.boostThrottle))
+    && (d.turnPitch === undefined || pointsValid(d.turnPitch, 60, 6000, -10, 90))
     && (d.boostMaxAccel === undefined || within(d.boostMaxAccel, 15, 100))
     && (d.recoveryLeft === undefined || within(d.recoveryLeft, 0, 0.5))
     && (d.noseUp === undefined || noseUpValid(d.noseUp));
 }
 
 /** 1 to 20 points [s of mission time, share of full thrust], the times rising, the shares 0.3 to 1. */
-function throttlePointsValid(value: unknown): boolean {
+const throttlePointsValid = (value: unknown): boolean => pointsValid(value, 20, 600, 0.3, 1);
+
+/** 1 to `most` points [x, y], x rising from 0 to `end`, y from `low` to `high`. */
+function pointsValid(value: unknown, most: number, end: number, low: number, high: number): boolean {
   const finite = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && v >= min && v <= max;
-  return Array.isArray(value) && value.length > 0 && value.length <= 20
-    && value.every((p, i) => Array.isArray(p) && p.length === 2 && finite(p[0], 0, 600) && finite(p[1], 0.3, 1) && (i === 0 || p[0] > (value[i - 1] as number[])[0]));
+  return Array.isArray(value) && value.length > 0 && value.length <= most
+    && value.every((p, i) => Array.isArray(p) && p.length === 2 && finite(p[0], 0, end) && finite(p[1], low, high) && (i === 0 || p[0] > (value[i - 1] as number[])[0]));
 }
 
 function noseUpValid(value: unknown): boolean {
