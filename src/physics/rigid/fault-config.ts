@@ -120,7 +120,7 @@ export function controlFaultsProblems(config: unknown, context: { navigation?: b
   if (!Array.isArray(config.faults) || config.faults.length > MAX_FAULTS) out.push({ field: K.title, value: config.faults, limits: [0, MAX_FAULTS] });
   else for (const fault of config.faults) out.push(...controlFaultProblems(fault, context));
   if (config.fdir !== undefined && typeof config.fdir !== 'boolean') out.push({ field: K.fdir, value: config.fdir });
-  if (config.preset !== undefined && !(typeof config.preset === 'string' && config.preset in CONTROL_FAULT_PRESETS)) out.push({ field: K.preset, value: config.preset });
+  if (config.preset !== undefined && !(typeof config.preset === 'string' && Object.hasOwn(CONTROL_FAULT_PRESETS, config.preset))) out.push({ field: K.preset, value: config.preset });
   if (config.seed !== undefined && !(Number.isInteger(config.seed) && (config.seed as number) >= 0 && (config.seed as number) <= 0xffffffff)) {
     out.push({ field: K.seed, value: config.seed });
   }

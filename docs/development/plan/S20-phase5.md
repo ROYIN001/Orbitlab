@@ -1,6 +1,6 @@
 # S20 Phase 5 · The add-ons. Plan
 
-> **Status, 2026-12-29: started.** The owner chose all seven topics on 29 December, 09:26Z ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29 (Phase 5; chat)"). Written on `claude/project-thread-0xzjac` from a survey of main `1fdf8023`: a reader for each topic, then checkers who re-measured what the readers said. This is the plan that [S20-physics-foundation](S20-physics-foundation.md) §5.6 leaves to the gate. The owner read it in Thai, as [a document of 28 December](https://claude.ai/artifact/21gi7W9Rahr54MmGyo5sia); this file says the same.
+> **Status, 2026-12-29: started.** The owner chose all seven topics on 29 December, 09:26Z ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29 (Phase 5; chat)"). Written on `claude/project-thread-0xzjac` from a survey of main `1fdf8023`: a reader for each topic, then checkers who re-measured what the readers said. This is the plan that [S20-physics-foundation](S20-physics-foundation.md) §5.6 leaves to the gate. The owner read it in Thai, as [a document of 28 December](https://claude.ai/artifact/21gi7W9Rahr54MmGyo5sia); this file follows it.
 
 ## สรุปสำหรับเจ้าของ
 
@@ -9,14 +9,14 @@
 - **สายการออกแบบ:** ดาวเทียม แล้วน้ำหนักบรรทุกและจรวดที่ผู้ใช้ออกแบบ
 - **สายวงโคจร:** วัดตารางความคลาดเคลื่อนเดิมกับวงโคจรจริงก่อน แล้วจึงทำโอกาสชนจากประวัติของวัตถุเอง ถ้าวิธีใหม่ไม่แม่นกว่าจะหยุดแค่บอกค่าคลาดของตารางเดิม
 - **ระดับความแม่นที่คุณรับ:** ระดับ C แทน B สำหรับ Falcon 9 ขาลง ดาวเทียม และน้ำหนักบรรทุก
-- **ที่ยังต้องถามคุณ:** การรวมงานที่เปลี่ยนตัวเลขหรือหน้าตาบนเว็บ และการรันชุดทดสอบหนักเกินหนึ่งรอบต่อหัวข้อ
+- **ที่ยังต้องถามคุณ:** การรวมงานที่เปลี่ยนตัวเลข หน้าตา หรือถ้อยคำบนเว็บ การรันชุดทดสอบหนักเกินหนึ่งรอบต่อหัวข้อ และมวลตอนปล่อยของ NAPA-2
 - **ไม่ทำในเฟสนี้:** ระบบหนีภัย Soyuz ให้แม่นขึ้น (ไม่เหลือเที่ยวบินจริงไว้ตรวจ), แผนที่พื้นที่เสี่ยง, งบมวลและความร้อนของดาวเทียม
 
 The English text below says everything this summary says.
 
 ## 1. Where each topic stands
 
-The classes are S20 §2's: B is an error of about 1 to 5 %, C about 5 to 20 %, D is a picture that predicts nothing. The target of an add-on is B, and C where public data is the limit; nothing stays at D.
+The classes are S20 §2's: B is an error of about 1 to 5 %, C about 5 to 20 %, D is a picture that predicts nothing. The target of an add-on is B, and C where public data is the limit, with nothing left at D. This phase may not reach that everywhere: see the column "Hoped for", and §6 for the one model that stays D.
 
 | Topic | The app on main `1fdf8023` | Now | Target | Hoped for | Checked against |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Points 2 to 6 are this plan's first pull request.
 ## 4. Rules that hold for every topic
 
 - **What the owner's choice covers:** starting the topics; class C in place of B for Falcon 9's descent, satellites and payload; one heavy and fleet run for each topic. On rockets outside Soyuz, Angara, Falcon 9 and Electron only the methods that all rockets share may change, not their data.
-- **What is still asked:** the merge of anything that changes a figure or the look of the site, once for each topic with a table of before and after; a second heavy or fleet run, with its cause; and what a topic itself raises when it starts.
+- **What is still asked:** the merge of anything that changes a figure, the look or the wording of the site, once for each topic with a table of before and after; a second heavy or fleet run, with its cause; what a topic itself raises when it starts; and NAPA-2's launch mass, 10 kg in the app and 7.6 kg in its builders' paper, which the document asked and the owner has not yet answered.
 - **From Phases 1 to 4:** a flight used to set a number is not used to prove it, and a closed set is opened once. Sources come before the model, and the bounds are written before the result. Changes that move a flight share one run.
 
 ## 5. What may not come out

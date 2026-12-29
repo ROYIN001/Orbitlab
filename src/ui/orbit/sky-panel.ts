@@ -1468,7 +1468,7 @@ export class RealSky {
         const km = num(run.inputs!.within / 1000);
         status.textContent = list.length ? t('conj.found', { n: num(list.length), km, from: `${dayName(run.startedAt!)} ${clockTime(run.startedAt!)}` }) : t(beside.length ? 'conj.noneElse' : 'conj.none', { km });
         if (list.length) results.append(this.approachList(o, list, engineer));
-        if (beside.length) results.append(this.besideNote(beside));
+        if (beside.length) results.append(this.besideNote(beside, run.inputs!.within));
       }
       box.append(...provenance(run, this.screeningInputs(o), status, results));
     }
@@ -1548,11 +1548,9 @@ export class RealSky {
     return fig;
   }
 
-  /** The objects that fly together with the satellite (`fliesAlong`), each once, with the nearest their element sets bring them. */
-  private besideNote(list: Conjunction[]): HTMLElement {
-    const nearest = new Map<number, Conjunction>();
-    for (const c of list) if (!nearest.has(c.other.el.satnum)) nearest.set(c.other.el.satnum, c); // the list is nearest first
-    const names = [...nearest.values()].map((c) => `${c.other.el.name ?? t('sky.unnamed')} (${num(c.approach.miss / 1000, 2)} ${t('u.km')})`);
+  /** The objects that fly together with the satellite (`fliesAlong`), with the nearest their element sets bring them where that is within the limit. */
+  private besideNote(list: Conjunction[], within: number): HTMLElement {
+    const names = list.map(({ other, approach: { miss } }) => (other.el.name ?? t('sky.unnamed')) + (miss > within ? '' : ` (${num(miss / 1000, miss ? 2 : 0)} ${t('u.km')})`));
     return el('p', 'pg-note pg-conj-along', t('conj.along', { names: names.join(', ') }));
   }
 

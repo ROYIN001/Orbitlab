@@ -2,19 +2,20 @@
  * The published limits for a crew's load (src/physics/crew-limits.ts) against
  * the tables they are read from, NASA-STD-3001 Vol. 2 Rev. F, Tables 6.5-1
  * and 6.5-2 (upper limits, seated), and the meter that says which of them a flight kept
- * within. The limits were taken before any abort was measured against them.
+ * within. Table 6.5-1's were taken before any abort was measured against them; the one
+ * from the side was added when an abort near max q had been seen to need it.
  */
 import { describe, expect, it } from 'vitest';
 import { CREW_LIMITS, LoadMeter, allowedTime } from '../src/physics/crew-limits';
 import { G0 } from '../src/physics/constants';
 
-/** A load of `g` held for `seconds`, `across` of it across the couch, between stretches at 1 g, as the escape reports it. */
-function held(...pulses: [g: number, seconds: number, across?: number][]): LoadMeter {
+/** A load of `along` g from back to chest held for `seconds`, with `across` square to it, between stretches at 1 g, as the escape reports it. */
+function held(...pulses: [along: number, seconds: number, across?: number][]): LoadMeter {
   const meter = new LoadMeter(), dt = 0.01;
   let t = 0;
   meter.add(t, 1);
-  for (const [g, seconds, across] of pulses) {
-    for (let k = 0, n = Math.round(seconds / dt); k <= n; k++) { t += dt; meter.add(t, g, across); }
+  for (const [along, seconds, across] of pulses) {
+    for (let k = 0, n = Math.round(seconds / dt); k <= n; k++) { t += dt; meter.add(t, along, across); }
     t += dt;
     meter.add(t, 1);
   }
@@ -48,16 +49,17 @@ describe('how long a crew may be held at a load', () => {
     // a tenth over the time allowed is over it: 18.1 g may last 0.94 s on a normal flight
     expect(held([18.1, 0.85]).load).toBe('nominal');
     expect(held([18.1, 1.04]).load).toBe('emergency');
-    // the normal limit's table ends at 300 s, where the emergency's goes on falling: past it, not "nominal"
+    // past 300 s, where the normal limit's table ends, the emergency's goes on falling: 7 g may last 379 s
     expect(held([7, 600]).load).toBe('over');
   });
 
-  it('says so when part of the load came across the couch, where the limits are far lower', () => {
-    // 3 g sideways for half a second is the table's own point for a normal flight; 11 g along the couch hides none of it
+  it('says so when part of the load came from the side or along the spine, where the limits are far lower', () => {
+    // 3 g from the side for half a second is the table's own point for a normal flight; 11 g from back to chest hides none of it
     expect(held([11, 1, 2.6]).load).toBe('nominal');
     expect(held([11, 0.4, 10]).load).toBe('nominal');
     expect(held([11, 1, 3.1]).load).toBe('across');
-    expect(held([17.6, 1.4, 17.6]).load).toBe('across');
+    expect(held([2, 1.4, 17.6]).load).toBe('across');
+    expect(held([2, 1.4, 45]).load).toBe('across');
     // over the emergency's limit from back to chest, it is over any
     expect(held([45, 1, 45]).load).toBe('over');
   });

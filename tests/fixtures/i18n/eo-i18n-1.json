@@ -9,25 +9,25 @@
     "en": {
       "keys": 5249,
       "ownKeys": 5249,
-      "raw": "04d45d162c9c76474c357ebf2da89f958b658f8f2bf7e2ef3220ce292ab88ce1",
-      "resolved": "0cf842fc027e48236a32533f204d2272c293183cfbe5b3211ee8f7ffd1a3f0d8"
+      "raw": "2e97f0137b91ed02585bd6eb581e3604636d5dfb5b53095f1a6dd0cc606b692e",
+      "resolved": "81f920b406e1162fb1c99e7a6568dd8281d2952a6f48f6f6b04b48daa109161f"
     },
     "th": {
       "keys": 5249,
       "ownKeys": 5249,
-      "raw": "05a849b808fa7efd4e9fcdb518d918eaf2940375532fb3d8ee6804a17944821f",
-      "resolved": "30156dc90aa3ce616d3c3bc21233815e1e4d827a644c7de89c32989af687527b"
+      "raw": "4be331d74bb6efd48bde9cca17f307ad99ba60b9b120899f190c52ac7903464f",
+      "resolved": "f265918c49a307d8c88007bc74e9036d13cb2ab31d53c9fd3b43dc6fc5163304"
     },
     "ru": {
       "keys": 5249,
       "ownKeys": 5249,
-      "raw": "da72ef6a2b855f318fcc0a99f7165a66b832374676c7a8a51928e5e93a4c7203",
-      "resolved": "619a84942d99edb1b203e44224bcf42fdfe3ca2fde4f9ce9e34255696325e80b"
+      "raw": "3939e710b687e81af3f5776e5ebf9ef1b34503414ed3ee96facf143c978363e8",
+      "resolved": "3d6b720009646a9c284729288f61a80e34583d79fdce0b0e51064abc506d21aa"
     }
   },
   "segments": {
     "a11y": "d3788d959291ff76396ea5933caa18bee11bc8cfa343ac463afa6648702fad08",
-    "abort": "ea05f81c4e2234ae02ad550a3753df54e6010c038fac8e63fac89730ca700e37",
+    "abort": "98c9c85dd6f8ddb3432d5dd5910b8a41772df8c6f32c4f3505a56dde3fad996a",
     "about": "d62f69fa4d076a4d591fcac3fdf7261c5bddbc53ffac6d0a16d52c50072ca05f",
     "aero": "7239e164d612edae8a2831327402e347df95cf51f1cb098eb0484aa6519a5b67",
     "app": "02a8f1da8dc89dd3de6ddaa785a23c6fdfda679dde784b5c7c7b7c632ee38cd6",
@@ -40,7 +40,7 @@
     "classroom": "ebac938d8f957c3a13207ec8fb77e85f04a2088bcc45a5b515d212a16c125a0c",
     "clock": "955b5085bd9ec3047dedaa9b785074a68b797db2d3b7bb1c39bbb40372b69c8c",
     "cmp": "ad37cfc89b5b6b736d50217468385a2c8dde60bec4469722a6892ffe0fecdb67",
-    "conj": "1e7630f7278ccca0e05742a8310ddcc6579a6edda5c4af156de6223a40f76cc5",
+    "conj": "91cf8e939309d41b1933b4f783009d42269be127b027bcb15a759dceacd2f4e5",
     "control": "bc41e561d8ad82576d4be8edcc60e2fea9cdfdd61e4cecf2c8a7ce40f68035b0",
     "ctl": "61e394fb73cd222e381ae7353f3c635b9ebe0b785bc69d41206e39a2ad75aeb1",
     "ctx": "915d22587d681fa5178ae1f8d19c56a187733ea3ac5700de08cb5d1f221afd44",

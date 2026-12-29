@@ -12,10 +12,11 @@
  * code's own rule, not the standard's. The standard's limits are for loads
  * longer than half a second, so a shorter peak is held to none of them.
  *
- * "Each axis is to be analyzed separately", and across the couch the limits
- * are far lower. An escape head that swings side-on to the air loads the crew
- * that way, along a direction in the couch the app does not know, so nothing
- * is said of such a flight but that.
+ * "Each axis is to be analyzed separately", and square to that axis, from the
+ * side and along the spine, the limits are far lower. An escape head that
+ * swings side-on to the air loads the crew that way, along a direction the
+ * app does not know, so nothing is said of such a flight but that. This code
+ * calls it "across": across the body's axis.
  *
  * It is a limit for designers, not a prediction for one person: the crew of
  * Soyuz 18a took 21.3 g on 5 April 1975 and lived.
@@ -27,14 +28,15 @@ type Limit = ReadonlyArray<readonly [number, number]>;
 export const CREW_LIMITS: { nominal: Limit; emergency: Limit; across: Limit } = {
   nominal: [[0.5, 186], [5, 157], [300, 73.5]],
   emergency: [[0.5, 373], [120, 86.3], [300, 73.5], [1200, 49]],
-  /** sideways, a normal flight (Table 6.5-2): up to half a minute, the strictest of the directions across the couch */
+  /** from the side, a normal flight (Table 6.5-2): up to half a minute, the strictest of the directions square to the axis */
   across: [[0.5, 29.4], [1000, 19.6]],
 };
 
 /**
  * Which limit a flight's loads kept within. `over`: not even the emergency's;
- * `across`: part of the load came across the couch, for longer than the limit
- * there, and the two limits from back to chest do not say how it was borne.
+ * `across`: part of the load came from the side or along the spine, for longer
+ * than the limit from the side, and the two limits from back to chest do not
+ * say how it was borne.
  */
 export type CrewLoad = 'nominal' | 'emergency' | 'over' | 'across';
 
@@ -76,19 +78,18 @@ class Held {
 
 /** The loads of a flight, in order of time, held against the limits. */
 export class LoadMeter {
-  private readonly whole = new Held(49, 373);
-  private readonly sideways = new Held(19.6, 29.4);
+  private readonly along = new Held(49, 373);
+  private readonly across = new Held(19.6, 29.4);
 
-  /** The load on the crew at time `t`, s, in g: the whole of it, and the part across the couch. */
-  add(t: number, g: number, across = 0): void {
-    this.whole.add(t, g * G0);
-    this.sideways.add(t, across * G0);
+  /** The load on the crew at time `t`, s, in g: the part along the body's axis, from back to chest, and the part square to it. */
+  add(t: number, along: number, across = 0): void {
+    this.along.add(t, along * G0);
+    this.across.add(t, across * G0);
   }
 
-  /** The whole load is held against the limits from back to chest. */
   get load(): CrewLoad {
-    if (!this.whole.within(CREW_LIMITS.emergency)) return 'over';
-    if (!this.sideways.within(CREW_LIMITS.across)) return 'across';
-    return this.whole.within(CREW_LIMITS.nominal) ? 'nominal' : 'emergency';
+    if (!this.along.within(CREW_LIMITS.emergency)) return 'over';
+    if (!this.across.within(CREW_LIMITS.across)) return 'across';
+    return this.along.within(CREW_LIMITS.nominal) ? 'nominal' : 'emergency';
   }
 }

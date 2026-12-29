@@ -36,7 +36,7 @@
  * worker. tests/conjunction.test.ts.
  */
 import { norm, sub, v3 } from '../physics/vec3';
-import { closeApproaches, collisionProbability, rtnAxes, rtnToFrame, type Approach, type Ephemeris, type Mat3, type Probability } from './conjunction';
+import { closeApproaches, collisionProbability, nearestPoint, rtnAxes, rtnToFrame, type Approach, type Ephemeris, type Mat3, type Probability } from './conjunction';
 import { skyFacts, type SkyObject } from './real-sky';
 import { radiusBand, timeFilter } from './screening-filter';
 import { minutesSinceEpoch, sgp4 } from './sgp4';
@@ -169,15 +169,19 @@ export function cachedEphemeris(o: SkyObject): Ephemeris {
 export function screenPair(self: SkyObject, other: SkyObject, jd0: number, jd1: number, within: number, radius: number,
   selfEph: Ephemeris = ephemerisOf(self), step = Math.min(300, skyFacts(self).period / 20, skyFacts(other).period / 20),
   windows?: ReadonlyArray<readonly [number, number]> | null): Conjunction[] {
-  if (windows && windows.length === 0) return [];
   const otherEph = ephemerisOf(other);
-  const found = closeApproaches(selfEph, otherEph, jd0, jd1, within, step, windows ?? undefined);
+  const sigma = (jd: number) => ({ self: uncertaintyAt(self, jd).sigma, other: uncertaintyAt(other, jd).sigma });
   const epoch = (o: SkyObject) => o.el.jdEpoch + o.el.jdEpochFrac;
-  const along = found.length > 0 && fliesAlong(selfEph, otherEph, Math.max(epoch(self), epoch(other)), skyFacts(self).period);
-  return found.map((approach) => {
-    const sa = uncertaintyAt(self, approach.tca).sigma, sb = uncertaintyAt(other, approach.tca).sigma;
-    const probability = along ? null : collisionProbability(approach.a, rtnToFrame(diag(sa), rtnAxes(approach.a)), approach.b, rtnToFrame(diag(sb), rtnAxes(approach.b)), radius);
-    return { other, approach, sigma: { self: sa, other: sb }, probability, along };
+  if (fliesAlong(selfEph, otherEph, Math.max(epoch(self), epoch(other)), skyFacts(self).period)) {
+    // beside it all the time, whether or not the two sets have an approach within the limit: one row, the nearest they bring it
+    const near = nearestPoint(selfEph, otherEph, jd0, jd1, step);
+    return near ? [{ other, approach: near, sigma: sigma(near.tca), probability: null, along: true }] : [];
+  }
+  if (windows && windows.length === 0) return [];
+  return closeApproaches(selfEph, otherEph, jd0, jd1, within, step, windows ?? undefined).map((approach) => {
+    const s = sigma(approach.tca);
+    const probability = collisionProbability(approach.a, rtnToFrame(diag(s.self), rtnAxes(approach.a)), approach.b, rtnToFrame(diag(s.other), rtnAxes(approach.b)), radius);
+    return { other, approach, sigma: s, probability, along: false };
   });
 }
 

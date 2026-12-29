@@ -1018,8 +1018,8 @@ minute of one core here to a LEO target (Falcon 9 64 s, 41 of them to the cut-of
 84 s), longer when the target is reached by a Hohmann transfer (Electron to 500 km, 2–3 min).
 
 **September and October 2026 measurements (G05).** The later
-[W-L navigation set](VALIDATION.md#dispersed-flights-g05) has an additional loss.
-Since 16 December 2026 the Falcon 9 sets below are 40 of 40 on target with none lost, and
+[W-L navigation set](VALIDATION.md#dispersed-flights-g05) lost one run. Since 16 December 2026 it is
+20 of 20 on target, the three 40-run Falcon 9 sets below are 40 of 40, with none lost, and
 Soyuz-2.1b's is 29 of 30 (same section); the table and the list under it are the first record.
 
 **Recorded results** (tests/heavy/monte-carlo-*.test.ts, seed 1: each vehicle's reference mission to
@@ -3095,22 +3095,26 @@ NASA-STD-3001 Volume 2, Revision F (14 July 2026), Table 6.5-1: for a crew that 
 (186 m/s² for 0.5 s, 157 for 5 s, 73.5 for 300 s) and for an emergency (373 m/s² for 0.5 s, 86.3 for 120 s,
 73.5 for 300 s, 49 for 1 200 s), its points joined by straight lines on logarithmic scales as its Figure
 6.5-2 draws them. For each level, 0.25 % apart, the longest unbroken time at or above it is held against the
-time allowed. The whole load is taken as +Gx, the way the couches face the escape motor's push and the
-entry; peaks under half a second are outside the standard.
+time allowed; peaks under half a second are outside the standard. The standard judges each axis on its own,
+so what is held to these limits is the part of the load along the body's axis, the way the couches face the
+escape motor's push and the entry. The part square to it, from the side or along the spine, has a limit of its
+own. The other way, from chest to back, the air slows the head section at 7.3 g at most and for under a second,
+where the standard's own limit is over twice that; it is held to the same two. The figures below are for calm air, in
+six-DOF, the way this rocket flies unless the point mass is chosen.
 
-- **Aborts near max q** (here from about T+14 to T+103 s, in calm air). The head section swings side-on to the air
-  as the motor burns out, and the highest load of the flight can come across the couch: 17.7 g at T+60 s,
-  19.0 g at T+52 s. The standard judges each axis on its own, and its limits there are far lower (29.4 m/s² for
-  half a second sideways on a normal flight, Table 6.5-2; 81.4 and 58.8 along the spine, Table 6.5-3).
-  Which way the crew lies about the rocket's axis is not modelled, so where the load across the axis lasts
-  longer than the sideways limit allows the flight says that, and names no limit. The swing rests on the head
-  section's estimated aerodynamics.
-- **The other aborts** up to T+275 s, the pad fire with them, keep within the limit for a normal flight (16.4 g
+- **Aborts on the tower from about T+12 to T+103 s.** As the motor burns out the head section turns away from the
+  air flow, by 17° to 42° up to T+45 s and by more than 60° from about T+52 s, and part of the load comes from
+  the side or along the spine: at T+60 s 12 g from back to chest while the motor burns, then 17.6 g square to it.
+  The standard's limits there are far lower (29.4 m/s² for half a second sideways on a normal flight, Table 6.5-2;
+  81.4 and 58.8 along the spine, Table 6.5-3). Which way the crew lies about the rocket's axis is not modelled, so
+  where the load square to the axis lasts longer than the sideways limit allows the flight says that, and names no
+  limit. The swing rests on the head section's estimated aerodynamics.
+- **The other aborts** up to T+275 s, the pad fire with them, keep within the limit for a normal flight (16.9 g
   at most; the tower's 14 to 16 g lasts a second and a half).
-- **From about T+280 to T+495 s** the entry passes the normal limit (15 to 20 g for seconds) and keeps within the
-  emergency's, except from about T+415 to T+440 s, where 20 g lasts to the very edge of it, up to 1.4 % over the
-  time allowed, and the flight says that it is above. The last aborts before orbit, from T+500 s, are back within the
-  normal limit (14 g and less).
+- **From about T+280 to T+495 s** the entry passes the normal limit (15 to 21 g for seconds) and keeps within the
+  emergency's, by 3 % of the time allowed where it is closest, about T+440 s. In the point mass, whose ascent is a little
+  different, aborts from about T+420 to T+440 s pass that limit too, by up to 1.4 %, and the flight says that it is
+  above. The last aborts before orbit, from T+500 s, are back within the normal limit (14 g and less).
 
 It is a limit for a designer: it does not say that a crew is hurt or unhurt. Until 29 December 2026 the event
 said "the crew is safe" at every landing.

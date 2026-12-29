@@ -633,11 +633,13 @@ speed you choose; **⟲** brings it back to now, and **Live** shows while it is 
   nearer than the limit you choose, when, how near, and an estimated probability of collision
   from both element sets' estimated error and the size you give the pair. Engineer adds the miss
   split radial, along-track and cross-track, the relative speed and each set's uncertainty. An
-  object that flies together with the satellite, such as a craft docked to a station or a second
-  satellite in the same slot, is named under the list and not counted, and gets no probability,
-  because the two do not pass each other quickly. For a docked craft the kilometres shown are
-  only the error of two element sets fitted apart; two satellites that share a slot or fly in
-  formation really are that far apart, give or take that error. The screening is
+  object that flies together with the satellite, such as a craft docked to a station, a second
+  satellite in the same slot or one that drifts slowly through it, is named under the list and not
+  counted, and gets no probability, because the two do not pass each other quickly. Kilometres are
+  shown only where the element sets bring the two nearer than the limit. For a docked craft they are
+  only the error of two sets fitted apart, and 0 where the catalogue gives both the same set; two
+  satellites that share a slot or fly in formation really are that far apart, give or take that
+  error. The screening is
   what CelesTrak's SOCRATES does with the same data, and it shows traffic, not collisions: the
   page recalls that Iridium 33 and Cosmos 2251 were 152nd on the list the day they collided. The
   screening runs off the page's own thread, so a whole catalogue read from a file (some 30 000
@@ -1611,7 +1613,8 @@ the red **Abort** button beside the playback controls in the Engineer mode. What
 depends on when:
 
 - up to T+113.5 s, the **escape tower** on the fairing's nose pulls the crew's section off the
-  rocket at 14–16 g and away from the pad; the fairing's lattice fins open;
+  rocket at 14–16 g (about 12 g where the air is densest) and away from the pad; the fairing's
+  lattice fins open;
 - from then until the fairing goes at T+153 s, **four motors on the fairing** do the tower's
   job, as on Soyuz MS-10;
 - after that, the **spacecraft separates** from the rocket and its modules part, as on Soyuz 18a.
@@ -1623,8 +1626,10 @@ the g-load and the camera are theirs — while the rocket left behind falls or b
 flight ends with the crew on the ground ("Crew landed after an abort"); the event log gives
 where, the highest g they took, and which of NASA's published limits for a crew that load kept
 within, by how long it lasted: the one for a normal flight, the one for an emergency, or neither.
-In an abort near the highest air pressure the crew's section swings side-on to the air and part of
-the load comes across the couch, where the limits are far lower; the flight then says that instead.
+In most aborts on the escape tower (from about T+12 to T+103 s in calm air) the crew's section turns
+at an angle to the air as the motor burns out, near the highest air pressure fully side-on, and part
+of the load comes from the side or along the spine, where the limits are far lower; the flight then
+says that instead.
 The app does not work out injuries, and does not say whether the module came down on land or in
 the sea. The details and how the three historical aborts compare are
 in [PHYSICS.md §8.3](PHYSICS.md).

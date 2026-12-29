@@ -230,8 +230,9 @@ describe('screening the catalogue (M01)', () => {
 
   it('tells the craft docked at a station from the objects that pass it, and gives them no probability', () => {
     // on 26 September 2026 the five ships at the ISS and the two at Tiangong had element sets of their own, 8 to 9
-    // hours older than the stations': 35 and 54 "approaches" within 10 km in three days, all of them the sets' error
-    for (const [station, docked] of [[25544, 5], [48274, 2]] as const) {
+    // hours older than the stations': 35 and 54 "approaches" within 10 km in three days, all of them the sets' error.
+    // Two modules of each have the station's own set, 0 m from it throughout, and are named too
+    for (const [station, docked] of [[25544, 7], [48274, 4]] as const) {
       const found = screen(byNum(station), all, jd0, jd0 + 3, 10e3, 10);
       const along = found.filter((c) => c.along);
       expect(new Set(along.map((c) => c.other.el.satnum)).size, String(station)).toBe(docked);
@@ -266,13 +267,26 @@ describe('screening the catalogue (M01)', () => {
 
   it('counts an overtaking as a pass, however close and slow (CYGNSS 5 and 1)', () => {
     // 2,000 km apart where their sets were fitted, five days later 2.5 km apart at 8 m/s, and 0.12 degrees at most over that
-    // whole revolution; two days on, 600 km apart again
+    // whole revolution; a day and a half on, 600 km apart again
     const name = (n: string) => all.find((o) => o.el.name === n)!;
     const found = screenPair(name('CYGFM05'), name('CYGFM01'), jd0, jd0 + 7, 10e3, 10);
     expect(found).toHaveLength(1);
     expect(found[0].approach.miss).toBeLessThan(5e3);
     expect(found[0].along).toBe(false);
     expect(found[0].probability).not.toBeNull();
+  });
+
+  it('names a companion at any limit: one set shared, or two that have parted', () => {
+    const iss = byNum(25544), [twin] = skyObjects([{ ...iss.el, satnum: 90001 }], 'imported');
+    const [c, ...more] = screenPair(iss, twin, jd0, jd0 + 3, 5e3, 10);
+    expect(more).toEqual([]);
+    expect([c.along, c.approach.miss, c.probability]).toEqual([true, 0, null]);
+    // opened when the snapshot was fetched, with the page's own 5 km and 3 days, and three months later
+    for (const from of [Date.parse('2026-09-26T21:44:27Z') / 86400000 + 2440587.5, jd0 + 94]) {
+      const along = screen(iss, all, from, from + 3, 5e3, 10).filter((x) => x.along).map((x) => x.other.el.satnum);
+      expect(along).toHaveLength(7);
+    }
+    expect(screenPair(byNum(40267), byNum(41836), jd0, jd0 + 3, 1e3, 10).map((x) => x.along)).toEqual([true]);
   });
 
   it('draws the line at the angle it states, over the whole revolution', () => {

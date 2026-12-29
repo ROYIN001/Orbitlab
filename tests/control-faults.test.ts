@@ -352,6 +352,8 @@ describe('failure settings', () => {
     expect(controlFaultProblems({ kind: 'gyroBias', time: 0, engine: 1 })).toEqual([{ field: 'setup.faults.title', value: 'engine' }]);
     expect(controlFaultsProblems({ faults: Array(9).fill({ kind: 'gainSign', time: 0 }) })[0].field).toBe('setup.faults.title');
     expect(controlFaultsProblems({ faults: [], preset: 'titanic' })).toEqual([{ field: 'setup.faults.preset', value: 'titanic' }]);
+    // a name every object answers to is no preset either: the panel would look up a vehicle for it
+    expect(controlFaultsProblems({ faults: [], preset: 'toString' })).toEqual([{ field: 'setup.faults.preset', value: 'toString' }]);
   });
 
   it('checks the failures with the rest of the mission, and needs navigation for the navigation\'s sensors', () => {

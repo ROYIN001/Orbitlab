@@ -4,13 +4,14 @@
  * and an in-flight abort flown to the crew at rest, against Soyuz T-10-1.
  * The in-flight historical aborts (MS-10, 18a) are in tests/heavy.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Simulation } from '../src/physics/simulation';
 import { payloadVehicle, vehicleById } from '../src/data/vehicles';
 import { satelliteById } from '../src/data/satellites';
 import { orbitById } from '../src/data/orbits';
 import { DEFAULT_FAILURE, DEFAULT_GUIDANCE, guidanceForVehicle } from '../src/physics/defaults';
 import { failureAvailable, validateConfigInput } from '../src/config/validation';
+import { LoadMeter } from '../src/physics/crew-limits';
 import { ESCAPE, EscapeFlight, capsuleConfiguration, motorImpulse } from '../src/physics/rigid/escape';
 import { captureFrame, interpolateFrames, stackLayout } from '../src/physics/frame';
 import { G0, R_EARTH, OMEGA_EARTH } from '../src/physics/constants';
@@ -148,6 +149,8 @@ describe('aborts in flight', () => {
   });
 
   it('flies a commanded abort from a point-mass flight too, the escape still a rigid body', { timeout: 60_000 }, () => {
+    const metered = vi.spyOn(LoadMeter.prototype, 'add');
+    onTestFinished(() => metered.mockRestore());
     const sim = crewedSoyuz('launchAbort', 60, 'pointMass');
     const { bodies } = flyAbort(sim);
     expect(keys(sim)).toContain('evt.abortCommand');
@@ -158,8 +161,13 @@ describe('aborts in flight', () => {
     expect(keys(sim)).toContain('evt.escapeDrogue');
     expect(keys(sim)).toContain('evt.escapeMain');
     expect(sim.state.status).toBe('landed');
-    // near max q the head section swings side-on as the motor burns out, and the peak comes across the couch
+    // near max q the head section swings side-on as the motor burns out, and the peak comes across the crew's axis
     expect(sim.events.find((e) => e.key === 'evt.crewLoad')).toMatchObject({ severity: 'warn', params: { crewLoad: 'across' } });
+    // each axis held to its own limit: the motor's 12 g from back to chest, and the 17 g of the swing square to it
+    const loads = metered.mock.calls.map(([, along, across]) => [along, across!]);
+    expect(Math.max(...loads.map(([along, across]) => Math.hypot(along, across)))).toBeCloseTo(sim.state.abort!.maxG, 6);
+    expect(Math.max(...loads.map(([along]) => along))).toBeLessThan(13);
+    expect(Math.max(...loads.map(([, across]) => across))).toBeGreaterThan(17);
   });
 
   it('leaves an uncrewed rocket\'s failures as they were', { timeout: 60_000 }, () => {
