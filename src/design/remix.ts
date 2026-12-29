@@ -334,6 +334,11 @@ export function remix(origin: VehicleSpec, ops: readonly RemixOp[], id: string, 
         if (swapped === null) note('engineMassUnknown', op.target);
         else part.dryMass = swapped;
         part.engine = engineSpec(next, n);
+        // The operating points of its programme were the old engine's, in newtons; the shutdowns stay.
+        if (current !== next && 'engineEvents' in part && part.engineEvents) {
+          const kept = part.engineEvents.filter((e) => e.shutdown).map(({ mixture: _, ...e }) => e);
+          if (kept.length) part.engineEvents = kept; else delete part.engineEvents;
+        }
         const taken = partIds(spec);
         taken.delete(part.id);
         part.id = newPartId(taken, part.id);

@@ -47,7 +47,7 @@ export const ELLIPSE_IN_ONE_BURN: Readonly<Record<string, true>> = { pslvxl: tru
  * The path these launch vehicles leave the atmosphere on. Their published flights pass one height at one time whatever they carry and wherever they go
  * (`altitude`, m, at `t` s), so a light payload does not climb steeper there, as the most mass left in orbit would have it. A flight into a high ellipse
  * has a lower path of its own on PSLV (`transferAltitude`), and one whose booster flies back to the launch site a steeper one on Falcon 9
- * (`returnAltitude`). Not in it: Falcon Heavy and Electron, for which no two flights with heights were found.
+ * (`returnAltitude`). Not in it: Falcon Heavy, for which no two flights with heights were found.
  */
 export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; transferAltitude?: number; returnAltitude?: number }>> = {
   falcon9: { t: 117, altitude: 37.7e3, returnAltitude: 43.4e3 },
@@ -56,14 +56,18 @@ export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; 
   vegac: { t: 145, altitude: 63e3 },
   ariane64: { t: 143, altitude: 86e3 },
   pslvxl: { t: 109, altitude: 69e3, transferAltitude: 57e3 },
+  electron: { t: 140, altitude: 60e3 },
 };
 
 /**
  * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+315 to 321 s at the published thrust
- * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time.
+ * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time. Electron's first stage, on the thrust of
+ * `BOOST_THROTTLE`, still has 12 to 5 % of the app's load at the cut-off of its webcasts, T+145 to 157 s, and 10 % at their mean. A payload that does not reach its orbit with
+ * `share` left goes to the next of `less`: no flight with one so heavy was found.
  */
-export const CORE_LEFT: Readonly<Record<string, { share: number }>> = {
+export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly number[] }>> = {
   h3: { share: 0.051 },
+  electron: { share: 0.1, less: [0.07, 0.03, 0] },
 };
 
 type Points = readonly (readonly [number, number])[];
@@ -73,18 +77,23 @@ type ThrottleRow = { kg: number; points: Points };
  * between them for one between. Falcon 9's is worked out from the speed on the overlay: the thrust the vehicle's published masses need at each second to gain
  * what 42 flights gain. All of them fly the published full thrust, then about three quarters of it through the speed of sound, 94.5 % after it, and 96.5 % from
  * T+110 s. The payload moves only the bucket: it comes later, and is shorter, the heavier the payload is. The overlay's speed is read as 3 s late (S20-LV §18).
+ * Electron's is one row of `points` for every payload, worked out from the speed and height of its own overlay: it leaves the pad on three quarters of its nine
+ * engines' rated thrust, flies at 84 % at most, near T+100 s, and comes down to 70 % before the cut-off (4.1 to 4.9 g on the app's masses, by the payload).
  */
-export const BOOST_THROTTLE: Readonly<Record<string, { light: ThrottleRow; heavy: ThrottleRow; returning: Points }>> = {
+export const BOOST_THROTTLE: Readonly<Record<string, { points: Points } | { light: ThrottleRow; heavy: ThrottleRow; returning: Points }>> = {
   falcon9: {
     light: { kg: 5e3, points: [[45, 1], [47.5, 0.74], [59, 0.74], [62.5, 0.945], [100, 0.95], [110, 0.965]] },
     heavy: { kg: 16.5e3, points: [[51, 1], [53.5, 0.74], [55.7, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]] },
     returning: [[46, 1], [48.5, 0.74], [55.5, 0.75], [60, 0.945], [100, 0.95], [110, 0.965]],
   },
+  electron: { points: [[0, 0.74], [30, 0.76], [55, 0.8], [65, 0.82], [100, 0.84], [110, 0.83], [120, 0.8], [130, 0.765], [140, 0.72], [147, 0.69]] },
 };
 /** The throttle points for a payload of `kg`; `returns`: the booster flies back to land. */
 export function boostThrottleFor(vehicleId: string, kg: number, returns: boolean): Points | undefined {
   const row = BOOST_THROTTLE[vehicleId];
-  if (!row || returns) return row?.returning;
+  if (!row) return undefined;
+  if ('points' in row) return row.points;
+  if (returns) return row.returning;
   const share = Math.min(1, Math.max(0, (kg - row.light.kg) / (row.heavy.kg - row.light.kg)));
   return row.light.points.map(([t, a], i) => [Math.round((t + share * (row.heavy.points[i][0] - t)) * 100) / 100, a]);
 }
@@ -149,12 +158,15 @@ export const INSERTION_SOURCES = {
     vegac: 'Arianespace, launch kits of VV26, VV27 and VV28: 63 km at P120C separation, T+143 to 149 s, with 1.2 to 1.9 t',
     ariane64: 'Arianespace, launch kits of VA267 and VA268: 87 and 86 km at booster separation, T+145 and 143 s',
     pslvxl: 'ISRO, brochures: 68 to 69 km at PS1 separation, T+108 to 111 s, on PSLV-C40, C52, C54 and C61 to low circles; 56 to 58 km on C39, C57 and C59 to high ellipses',
+    electron: 'Rocket Lab’s webcast overlays, read by eye (docs/VALIDATION.md §3): 56 to 62 km at T+140 s on ten flights of 2022 to 2025 with 50 to 165 kg; 71 km on F36, which took 11 kg straight to 550 km',
   },
   CORE_LEFT: {
     h3: 'JAXA, launch plans of H3 TF2, F3, F8 and F9 (cut-off at T+298, 303, 299 and 299 s); “at most 224.5 t” of propellant (F9)',
+    electron: 'worked out from the same webcast overlays as `BOOST_THROTTLE`',
   },
   BOOST_THROTTLE: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay, first stage, once a second)',
+    electron: 'Rocket Lab’s webcast overlays of ten flights of 2022 to 2025, a still every 10 s (docs/VALIDATION.md §3)',
   },
   BOOST_MAX_ACCEL: {
     falcon9: 'webcast overlays of 42 flights of 2025 and 2026 (flightreplay): 37 to 38 m/s² from T+132 s to the cut-off, with 2.2 to 17.5 t',

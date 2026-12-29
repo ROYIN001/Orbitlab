@@ -2,14 +2,22 @@
  * The engine programme of a stage as its owner publishes it (`StageSpec.throttleWithBoostersRamp`,
  * `throttleUpAfterBoosters`, `finalThrust`) and the tank a stage drops (`dropTank`), on Angara-A5, the
  * only vehicle that has them (docs/VALIDATION.md, F17). The times are flight 2's published plan; what is
- * held to a closed form here is that the engine does what the fields say, at any step.
+ * held to a closed form here is that the engine does what the fields say, at any step. And the two throttle
+ * settings of Electron's second stage, as its webcasts show them (`engineEvents`, F7).
  */
 import { describe, expect, it } from 'vitest';
 import { VehicleModel, engineMassFlow, engineTailoffS } from '../src/physics/vehicle';
 import { vehicleById } from '../src/data/vehicles';
 import { phaseBudgets, totalDv } from '../src/design/budget';
 import { G0 } from '../src/physics/constants';
-import type { VehicleSpec } from '../src/types';
+import type { FailureConfig, MissionConfig, VehicleSpec } from '../src/types';
+import { burnAhead } from '../src/physics/ascent-plan';
+import { burnProfile } from '../src/physics/explicit-guidance';
+import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
+import { defaultDynamics } from '../src/physics/rigid/config';
+import { Simulation } from '../src/physics/simulation';
+import { boostThrottleFor } from '../src/data/insertion-practice';
+import { orbitById } from '../src/data/orbits';
 import { allCases, caseKey, flyCase } from './fleet-harness';
 
 const angara = (): VehicleSpec => structuredClone(vehicleById('angaraa5'));
@@ -158,5 +166,100 @@ describe('a tank dropped on the way (StageSpec.dropTank)', () => {
     expect(st.spec.dropTank).toBeUndefined();
     expect(st.spec.dryMass).toBe(angara().stages[2].dryMass - tank.mass);
     expect(st.propellant).toBeLessThan(st.spec.propellantMass - tank.propellant);
+  }, 60_000);
+});
+
+describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', () => {
+  const { stages } = vehicleById('electron'), e2 = stages[1], [first, second] = e2.engineEvents!, packs = e2.jettisons![0];
+
+  it('burns the guide\'s load in the time its flights take, at the average thrust the guide\'s own profile asks for', () => {
+    const flow = (thrust: number) => thrust / (e2.engine.ispVac * G0);
+    const burnt = second.t * flow(first.mixture!.thrustVac), burn = second.t + (e2.propellantMass - burnt) / flow(second.mixture!.thrustVac);
+    // 2 000 kg; 382 to 406 s on fourteen of the webcasts read (459 on F26), 387 s in the press kit of "No Time Toulouse"
+    expect(e2.propellantMass).toBe(2000);
+    expect(burn).toBeGreaterThan(380);
+    expect(burn).toBeLessThan(392);
+    // the guide's 373 s at 343 s of specific impulse are 70 % of its 25.8 kN
+    const mean = e2.propellantMass / burn * e2.engine.ispVac * G0 / e2.engine.thrustVac;
+    expect(mean).toBeGreaterThan(0.65);
+    expect(mean).toBeLessThan(0.72);
+    for (const e of [first, second]) expect(e.mixture!.thrustVac / e2.engine.thrustVac).toBeGreaterThan(e2.engine.minThrottle!);
+  });
+
+  it('steps the thrust down as the spent batteries go, and records that alone', () => {
+    const levels: { t: number; thrust: number; dry: number }[] = [];
+    const sim = flyCase(allCases().find((c) => caseKey(c) === 'electron/leo/50')!, 'cubesats', undefined, ({ state, vehicle }) => {
+      const st = vehicle.stages[1];
+      if (st.ignited && !st.cutoff && !st.burnedOut) levels.push({ t: state.t - st.ignitionTime, thrust: st.spec.engine.thrustVac, dry: st.spec.dryMass });
+    });
+    const at = (t: number) => levels.find((l) => l.t >= t)!;
+    expect(at(5)).toMatchObject({ thrust: first.mixture!.thrustVac, dry: e2.dryMass });
+    expect(at(packs.t + 5)).toMatchObject({ thrust: second.mixture!.thrustVac, dry: e2.dryMass - packs.mass });
+    const gone = sim.events.filter((e) => e.key === 'evt.batterySep');
+    expect(gone).toHaveLength(1);
+    expect(gone[0]).toMatchObject({ severity: 'success', params: { kn: Math.round(second.mixture!.thrustVac / 1000) } });
+    expect(gone[0].t - sim.vehicle.stages[1].ignitionTime).toBeCloseTo(packs.t, 6);
+    // the engine's mixture did not change
+    expect(sim.events.some((e) => e.key === 'evt.mixtureShift')).toBe(false);
+  }, 60_000);
+
+  it('counts the drop and the two levels in what is left to fly, in every walk of the stages, without a jump when they come', () => {
+    const steps: { t: number; dv: number; dry: number; budget: number }[] = [];
+    flyCase(allCases().find((c) => caseKey(c) === 'electron/leo/50')!, 'cubesats', undefined, ({ state, vehicle }) => {
+      const st = vehicle.stages[1];
+      if (st.ignited && !st.cutoff && !st.burnedOut && Math.abs(state.t - st.ignitionTime - packs.t) < 5) steps.push({ t: state.t, dv: vehicle.deltaVRemaining(), dry: st.spec.dryMass, budget: totalDv(phaseBudgets(vehicle)) });
+    });
+    expect(new Set(steps.map((s) => s.dry)).size).toBe(2);
+    for (let i = 1; i < steps.length; i++) {
+      // 15 to 19 m/s² at most: the Δv only falls, by what the step burns (30 kg uncounted made it jump by 180 m/s)
+      expect(steps[i].dv - steps[i - 1].dv).toBeLessThanOrEqual(1e-6);
+      expect(steps[i - 1].dv - steps[i].dv).toBeLessThan(25 * (steps[i].t - steps[i - 1].t) + 1e-6);
+      expect(steps[i].budget).toBe(steps[i].dv);
+    }
+    // the second stage from its ignition on: the plan ahead, PEG's profile and the budget take the same time and give the same Δv
+    const vm = new VehicleModel(vehicleById('electron'), 100);
+    vm.separateStage(vm.stages[0], 0); vm.jettisonFairing();
+    vm.igniteStage(vm.stages[1], 0);
+    const phase = phaseBudgets(vm)[0], plan = burnAhead(vm, 0, 0).filter((g) => g.a0 > 0), profile = burnProfile(vm, 0, { excludeWeakFinal: true, maxAccel: 0 })!.filter((g) => g.kind !== 'coast');
+    const gives = (a0: number, ve: number, tb: number) => -ve * Math.log(1 - a0 * tb / ve);
+    expect(phase.burnTime).toBeGreaterThan(380);
+    for (const part of [plan.slice(0, 2), profile]) {
+      expect(part).toHaveLength(2);
+      expect(part[0].tb).toBeCloseTo(packs.t, 6);
+      expect(part.reduce((sum, g) => sum + g.tb, 0)).toBeCloseTo(phase.burnTime, 6);
+      expect(part.reduce((sum, g) => sum + gives(g.a0, g.ve, g.tb), 0)).toBeCloseTo(phase.dv, 6);
+    }
+    expect(vm.burnTimeFor(phase.dv - 1e-6)).toBeCloseTo(phase.burnTime, 3);
+  }, 60_000);
+
+  /** 100 kg to a circle of 500 km on the ascent the app searches for, with an engine or a thrust failure on the way. */
+  const failing = (failure: Partial<FailureConfig>): Simulation => {
+    const spec = vehicleById('electron');
+    const cfg: MissionConfig = { vehicleId: 'electron', satelliteId: 'cubesats', siteId: 'mahia', payloadMassOverride: 100, launchTime: new Date('2026-09-22T18:00:00Z'),
+      orbit: { ...orbitById('custom'), perigee: 500e3, apogee: 500e3, inclination: 97.4, raanMode: 'free' }, boosterRecovery: false, failure: { ...DEFAULT_FAILURE, ...failure },
+      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1.85, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.1, boostThrottle: boostThrottleFor('electron', 0, false)! } }, guidanceResolved: true,
+      dynamics: { ...defaultDynamics('electron'), model: 'pointMass', explicitGuidance: { law: 'peg', cycleS: 4 } } };
+    const sim = new Simulation(cfg, { headless: true, equations: false });
+    while (!sim.done && !sim.isFailed() && sim.state.t < 3 * 3600) sim.step(sim.suggestedDt());
+    return sim;
+  };
+
+  it.each([1, 10, 30, 100])('still reaches the orbit with one of nine engines out at T+%d s: the others make up the thrust its programme sets', (time) => {
+    const sim = failing({ mode: 'engineOut', stage: 0, time });
+    expect(sim.vehicle.stages[0].engineFraction).toBeCloseTo(8 / 9, 9);
+    expect(sim.events.map((e) => e.key)).toContain('evt.targetOrbit');
+  }, 60_000);
+
+  it('keeps its batteries on a stage whose engine is dead', () => {
+    const sim = failing({ mode: 'engineOut', stage: 1, time: 250 });
+    expect(sim.vehicle.stages[1].engineFraction).toBe(0);
+    expect(sim.events.some((e) => e.key === 'evt.batterySep')).toBe(false);
+  }, 60_000);
+
+  it('leaves the pad at the thrust its programme starts with', () => {
+    const lift = failing({}).events.find((e) => e.key === 'evt.liftoff')!;
+    // 0.74 of 9 engines at 24.91 kN over the weight of the guide's 13 t with its 100 kg: 1.31
+    expect(lift.params!.twr).toBeGreaterThan(1.25);
+    expect(lift.params!.twr).toBeLessThan(1.4);
   }, 60_000);
 });

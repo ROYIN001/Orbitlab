@@ -103,6 +103,8 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
       .toEqual([160e3, 150e3, 280e3, 449e3, 284e3]);
     for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
+    // each remainder tried after another leaves less
+    for (const { share, less = [] } of Object.values(CORE_LEFT)) expect([...new Set([share, ...less])].sort((a, b) => b - a)).toEqual([share, ...less]);
   });
 
   it('ends the first burn of a flight on its own guidance where its operator does, and nowhere else', () => {
@@ -472,13 +474,23 @@ describe('S20-LV: an ascent designed for its mission', () => {
     }
   }, 600_000); // up to 236 s on a slow CI runner
 
-  it('flies Electron\'s rated payload, which no narrow pitch-over takes to orbit', () => {
-    // Rocket Lab's guide (8.0, p. 35) gives about 198 kg to 500 km sun-synchronous
-    const out = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 198));
-    expect(out.best).toMatchObject({ direct: false, onTarget: true });
-    expect(Math.min(...out.candidates.filter((c) => c.reason === 'ok').map((c) => c.kickAngle))).toBeGreaterThan(11);
-    // and no wider than the setup takes
-    expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
+  it('burns more of Electron\'s first stage for a payload that does not reach its orbit with the published remainder', () => {
+    const at = (payload: number) => designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, payload));
+    // 100 kg is what its flights carry; Rocket Lab's guide (8.0, p. 35) rates it at about 198 kg to this orbit
+    const light = at(100), rated = at(198), { share, less } = CORE_LEFT.electron;
+    for (const out of [light, rated]) {
+      expect(out.best).toMatchObject({ direct: false, onTarget: true, published: true });
+      expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
+    }
+    expect(light.config!.guidance.design!.coreLeft).toBe(share);
+    expect(less).toContain(rated.config!.guidance.design!.coreLeft);
+  }, 600_000);
+
+  it('gives a six-DOF Electron the remainder its point mass reaches the target with', () => {
+    const cfg = mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100, { dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
+    const { best, config } = designAscent(cfg);
+    expect(best!.reason).toBe('ok');
+    expect(config!.guidance.design!.coreLeft).toBe(CORE_LEFT.electron.share);
   }, 600_000);
 
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {

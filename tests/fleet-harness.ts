@@ -11,6 +11,7 @@ import { Simulation } from '../src/physics/simulation';
 import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
+import { boostThrottleFor } from '../src/data/insertion-practice';
 import { VEHICLES } from '../src/data/vehicles';
 import type { DynamicsConfig, MissionConfig, VehicleSpec } from '../src/types';
 import type { DesignSettings } from '../src/config/designed-ascent';
@@ -541,10 +542,14 @@ export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 // (src/physics/ascent-design.ts). On the ascent plan and the kicks chosen with it
 // (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
 // so they are accepted rows; `the rows of the designed ascents` keeps flying
-// what that search finds for them (searched again on the plan, 2026-12-24).
+// what that search finds for them (searched again on the plan, 2026-12-24; Electron's on
+// the throttle of its webcasts, 2026-12-28, 33, 16.2 and 33° before).
 // ---------------------------------------------------------------------------
 const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
+});
+const electronDesigned = (kickAngle: number, coreLeft: number): DesignSettings => ({
+  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, boostThrottle: boostThrottleFor('electron', 0, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/leo/90': designed(12.02),
@@ -552,9 +557,9 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/iss/90': designed(12.44),
   'ariane64/sso/50': designed(13.79),
   'ariane64/sso/90': designed(13.55),
-  'electron/leo/90': designed(33),
-  'electron/iss/90': designed(16.2),
-  'electron/sso/90': designed(33),
+  'electron/leo/90': electronDesigned(1.56, 0.03),
+  'electron/iss/90': electronDesigned(1.53, 0.03),
+  'electron/sso/90': electronDesigned(1.56, 0.03),
   'h2a202/iss/90': designed(8.39),
 };
 

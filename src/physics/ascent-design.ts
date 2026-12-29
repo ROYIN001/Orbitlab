@@ -196,6 +196,18 @@ function flyCandidate(cfg: MissionConfig, target: Apsides | undefined, maxTime: 
  * design starts from the vehicle's own.
  */
 export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => void, maxTime = 2400): DesignOutcome {
+  const left = CORE_LEFT[vehicleDataId(missionVehicle(cfg))], shares = left ? [left.share, ...(left.less ?? [])] : [undefined];
+  let flown = 0, outcome: DesignOutcome;
+  // the first of the published remainders with which the mission ends on its target (a six-DOF's choice is not marked itself: the point mass's is)
+  do {
+    outcome = designWith(cfg, onProgress && ((done) => onProgress(flown + done)), maxTime, shares.shift(), shares.length > 0);
+    flown += outcome.candidates.length;
+  } while (shares.length && !(outcome.config && outcome.candidates.some((c) => c.onTarget)) && outcome.reason !== 'suborbital' && outcome.reason !== 'published');
+  return outcome;
+}
+
+/** The same with `coreLeft` of the first stage's load left at its cut-off; `more` when a smaller remainder can still be tried. */
+function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | undefined, maxTime: number, coreLeft: number | undefined, more: boolean): DesignOutcome {
   const vehicle = missionVehicle(cfg), satellite = missionSatellite(cfg);
   const { navigation, controlFaults, dispersion, ...flown } = cfg.dynamics ?? POINT_MASS as DynamicsConfig;
   const own = guidanceForVehicle(vehicle, undefined, flown.model, cfg.payloadMassOverride ?? satellite.mass);
@@ -215,7 +227,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   const coasts: (number | undefined)[] = before?.engine.solid && !last.engine.solid && lastAccel < WEAK_STAGE && !weakFinalStage ? [...DESIGN_COASTS] : [undefined];
 
   const core = cfg.boosterRecovery ? cfg.recoveryPlan?.core?.kind : undefined, returns = core === 'landingZone';
-  const id = vehicleDataId(vehicle), coreLeft = CORE_LEFT[id]?.share, boostThrottle = boostThrottleFor(id, probe.payloadMass, returns), boostMaxAccel = BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id];
+  const id = vehicleDataId(vehicle), boostThrottle = boostThrottleFor(id, probe.payloadMass, returns), boostMaxAccel = BOOST_MAX_ACCEL[id]?.accel, rise = NOSE_UP[id];
   const recoveryLeft = core === 'droneShip' ? RECOVERY_LEFT[id]?.ship : undefined;
   const guidanceFor = ({ kickAngle, direct, coastS, cutoffAnomalyDeg, lowAltitude, throttle }: DesignChoice): GuidanceParams => {
     const design: AscentDesign = { handoverQ: DESIGN_HANDOVER_Q, ...(direct ? { direct } : {}), ...(parking ? { parking } : {}), ...(throttle !== undefined ? { throttle } : {}),
@@ -377,6 +389,8 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
   // The six-DOF vehicle turns with its own inertia, so the same pitch-over takes it along another path. It gets the one that
   // takes it along the path found: at the end of the gravity turn its height is that of the point mass, by one step and one line.
   const asRigid = (found: DesignCandidate): DesignCandidate | null => {
+    // the last stage may have to finish the climb and have too little left for the burns it owes: a smaller remainder comes first
+    if (more && !found.onTarget) return null;
     const { kickAngle } = found, choice = choiceOf(found);
     const rigid: MissionConfig = { ...cfg, failure: nominal.failure };
     const aim = onPath(steered(nominal, nominal.dynamics!, found));
@@ -391,6 +405,7 @@ export function designAscent(cfg: MissionConfig, onProgress?: (done: number) => 
     }
     for (const f of factors) {
       const { c } = fly({ ...choice, kickAngle: Math.min(DESIGN_MAX_KICK, Math.round(kickAngle * f * 100) / 100) }, rigid, flown);
+      if (more && c.mass < last.dryMass + probe.payloadMass) continue;
       if (c.reason === 'ok') return found.nodeShiftDeg ? { ...c, nodeShiftDeg: found.nodeShiftDeg } : c;
     }
     return null;

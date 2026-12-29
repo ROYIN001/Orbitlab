@@ -15,7 +15,7 @@
  */
 import { flightMath as Math } from '../astro/base/flight-math';
 import { MU_EARTH, R_EARTH } from './constants';
-import type { EngineSpec } from '../types';
+import type { EngineEvent, EngineSpec } from '../types';
 import { boosterCutoffAt, coreLevelBeside, engineMassFlow, finalStretches, VehicleModel } from './vehicle';
 
 /** A stretch of the burn ahead: constant thrust, or thrust held at the acceleration limit, or a coast (a0 0). */
@@ -97,19 +97,21 @@ export function burnAhead(vehicle: VehicleModel, t: number, cap: number, lastThr
     }
     // a stage cut off by its clock leaves the rest of its load in it
     const loaded = st.spec.cutoffAt === undefined ? prop : Math.min(prop, Math.max(0, st.spec.cutoffAt - clock) * coreFlow);
-    let toBurn = loaded, at = (st.ignited ? t - st.ignitionTime : 0) + t0;
-    // engines shut down or shifted to another mixture on its way
-    for (const event of (st.spec.engineEvents ?? []).slice(st.engineEventsDone ?? 0)) {
+    let toBurn = loaded, at = (st.ignited ? t - st.ignitionTime : 0) + t0, dropped = 0;
+    // engines shut down or shifted to another mixture on its way, and spent batteries dropped
+    const events: (EngineEvent & { drops?: number })[] = (st.spec.engineEvents ?? []).slice(st.engineEventsDone ?? 0);
+    for (const j of (st.spec.jettisons ?? []).slice(st.jettisonsDone ?? 0)) if (j.part === 'batteries') events.push({ t: j.t, drops: j.mass });
+    for (const event of events.sort((a, b) => a.t - b.t)) {
       const until = Math.max(0, event.t - at) * engines * engineMassFlow(e);
       if (until >= toBurn) break;
       burn(engines * e.thrustVac, engines * engineMassFlow(e), until, leastOf(e));
       toBurn -= until; at = Math.max(at, event.t);
       engines = Math.max(0, engines - (event.shutdown?.filter((i) => !st.shutEngines?.includes(i)).length ?? 0) * level);
       e = { ...e, ...event.mixture };
+      if (event.drops) { mass -= event.drops; dropped += event.drops; }
     }
     // the last of it as the stage's programme has it: the core up again after its strap-ons, a tank dropped, the final thrust stage
     const thrust = engines * e.thrustVac, flow = engines * engineMassFlow(e), up = last > -Infinity && rise ? { at: lit + last + rise.delay, from: coreLevelBeside(st.spec) } : vehicle.throttleUp(st);
-    let dropped = 0;
     for (const s of VehicleModel.burnStretches(st, lit + t0, toBurn + (prop - loaded), flow, up)) {
       const now = Math.min(s.propellant, toBurn);
       burn(thrust * s.level, flow * s.level, now, Math.min(1, leastOf(e) / s.level));

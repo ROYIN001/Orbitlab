@@ -503,7 +503,8 @@ export class AscentGuidance {
     // ------------------------------------------------------------- throttle
     let throttle = 1;
     const flown = p.design?.boostThrottle;
-    if (inp.isFirstStage && flown) throttle = throttleAt(flown, inp.t);
+    // the programme is of the whole stage's thrust: with engines of it failed, the others make it up as far as they can
+    if (inp.isFirstStage && flown) throttle = Math.min(1, throttleAt(flown, inp.t) / (inp.enginesLeft || 1));
     else if (inp.isFirstStage && inp.maxQThrottle && inp.q > inp.maxQThrottle.qStart) throttle = inp.maxQThrottle.throttle;
     throttle = Math.min(throttle, loadReliefThrottle(inp.q, inp.maxQPlacard));
     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
@@ -519,7 +520,7 @@ export class AscentGuidance {
 }
 
 /** A throttle given at points of time, straight between them and held outside. */
-function throttleAt(points: readonly (readonly [number, number])[], t: number): number {
+export function throttleAt(points: readonly (readonly [number, number])[], t: number): number {
   const next = points.findIndex(([at]) => at > t);
   if (next <= 0) return points[next < 0 ? points.length - 1 : 0][1];
   const [t0, a] = points[next - 1], [t1, b] = points[next];

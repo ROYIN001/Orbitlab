@@ -2315,8 +2315,35 @@
      "thrustVac": 25800,
      "vacuumOnly": true
     },
+    "engineEvents": [
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 13000,
+       "thrustVac": 18600
+      },
+      "t": 0
+     },
+     {
+      "mixture": {
+       "ispSL": 260,
+       "ispVac": 343,
+       "thrustSL": 10700,
+       "thrustVac": 15300
+      },
+      "t": 230
+     }
+    ],
     "id": "e2",
-    "ignitionDelay": 3,
+    "ignitionDelay": 4,
+    "jettisons": [
+     {
+      "mass": 30,
+      "part": "batteries",
+      "t": 230
+     }
+    ],
     "length": 2.4,
     "name": "Second stage (Rutherford Vacuum)",
     "propellantMass": 2000,
@@ -2339,7 +2366,7 @@
     "ignitionDelay": 3,
     "length": 0.5,
     "name": "Curie kick stage",
-    "propellantMass": 150,
+    "propellantMass": 20,
     "restartable": true,
     "sepDelay": 4
    }

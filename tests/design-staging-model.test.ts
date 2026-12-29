@@ -64,7 +64,12 @@ describe('the real split beside the optimum', () => {
       if (!real) continue;
       const f = vehicleFigures(v, p);
       expect(rel(real.stageDv.reduce((a, b) => a + b, 0), f.totalDv), v.id).toBeLessThan(1e-12);
-      real.stageDv.forEach((dv, i) => expect(rel(dv, G0 * v.stages[i].engine.ispVac * Math.log(real.massRatio[i])), `${v.id} ${i}`).toBeLessThan(1e-9));
+      real.stageDv.forEach((dv, i) => {
+        const alone = G0 * v.stages[i].engine.ispVac * Math.log(real.massRatio[i]);
+        // Electron's second stage pushes 30 kg of batteries for part of its burn and ends without them: a little less than its mass ratio gives
+        if (v.stages[i].jettisons?.some((j) => j.part === 'batteries')) { expect(dv).toBeLessThan(alone); expect(dv).toBeGreaterThan(0.97 * alone); return; }
+        expect(rel(dv, alone), `${v.id} ${i}`).toBeLessThan(1e-9);
+      });
       expect(real.payloadRatio).toBe(f.payloadFraction);
       const cmp = compareWithVehicle(v, p);
       if (!cmp) {
@@ -96,11 +101,12 @@ describe('the real split beside the optimum', () => {
     expect(cmp.real.fairingKg).toBe(0);
   });
 
-  it('finding, recorded not tuned: the real first stage takes more than the optimum on two vehicles and less on four', () => {
+  it('finding, recorded not tuned: the real first stage takes more than the optimum on two vehicles and less on three', () => {
     // Found in review. The page said real first stages take more of the Δv than the loss-free optimum "usually",
-    // and because they pay the losses. The catalogue says otherwise: of the six vehicles the comparison covers,
-    // Saturn V and Proton-M give the first stage more, and Falcon 9, Long March 2D, Electron and Starship give it
-    // less. Vega-C's stages have no optimum at its own Δv. These are the model's outcomes at half the rated LEO
+    // and because they pay the losses. The catalogue says otherwise: of the five vehicles the comparison covers,
+    // Saturn V and Proton-M give the first stage more, and Falcon 9, Long March 2D and Starship give it
+    // less. Vega-C's stages have no optimum at its own Δv, nor have Electron's since its kick stage holds 20 kg of
+    // propellant and not 150 (2026-12-28; 'less' before). These are the model's outcomes at half the rated LEO
     // payload, recorded after a probe run printed them; a change to the catalogue or the budget that moves one
     // shows here.
     const side: Record<string, string> = {};
@@ -111,8 +117,8 @@ describe('the real split beside the optimum', () => {
     }
     expect(side).toEqual({
       saturnv: 'more', protonm: 'more',
-      falcon9: 'less', longmarch2d: 'less', electron: 'less', starship: 'less',
-      vegac: 'no optimum',
+      falcon9: 'less', longmarch2d: 'less', starship: 'less',
+      vegac: 'no optimum', electron: 'no optimum',
     });
   });
 });
