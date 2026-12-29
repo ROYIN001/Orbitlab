@@ -16,8 +16,10 @@ are settled. A trajectory fitted on wrong propulsion data hides the data error i
   T+25 s, so the fleet's default ratio, 1.2, stands in until a thrust curve is found
   (2026-12-23, [S20-LV](development/plan/S20-LV.md)).
   A throttle that no document prints may be read from what flights show second by second, their speed and
-  height together, never from an event's time: Falcon 9's first stage (S20-LV §13), and Electron's two stages
+  height together, never from an event's time: Falcon 9's first stage (S20-LV §13 and §18), and Electron's two stages
   (2026-12-28, [VALIDATION.md](VALIDATION.md) §3). It is *fitted* then, on flights named beforehand, and judged on others.
+  The load left in a first stage at its cut-off is a second such figure, and it does come from an event's time: with the throttle
+  read off the flights, the stage has that much left at the moment theirs cut off (`RECOVERY_LEFT` and `CORE_LEFT`, `src/data/insertion-practice.ts`). It is fitted too.
 - **Every number has one role.** It is one of:
   - an *input* (published, used as given);
   - *derived* (computed from inputs by stated arithmetic);
@@ -241,9 +243,10 @@ as depletion where the vehicle commands them, and one rocket held in two inconsi
 [history/audit-2026-10-01-flight-profile.md](history/audit-2026-10-01-flight-profile.md).
 
 **A designed profile is a fourth label, not a fourth tier** (2026-12-23, [PHYSICS.md](PHYSICS.md)
-§5.3). For six vehicles the app searches for the ascent of a mission nobody has flown. It is fitted
+§5.3). For seven vehicles the app searches for the ascent of a mission nobody has flown. The ascent itself is fitted
 to no flight, so it is called "designed", never "flown" or "fitted", and it does not raise the
-vehicle's tier. How near such ascents come to real ones is measured on flights kept closed until the
+vehicle's tier. What it is searched with can be fitted: on Falcon 9 and Electron the throttle, the load left and, on Falcon 9, the nose's angle and the
+thrust per mass are read from flights (the register in [VALIDATION.md](VALIDATION.md) §1 names them). How near such ascents come to real ones is measured on flights kept closed until the
 method was frozen ([S20-LV](development/plan/S20-LV.md) §6).
 
 Once three or more vehicles have been through the method, a fleet rule cross-validated by

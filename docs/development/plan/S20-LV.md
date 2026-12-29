@@ -17,6 +17,7 @@
 - **คำตัดสินของคุณ (24 ธ.ค.):** "รวมอันที่ผลดีกว่าเลย อันที่ยังไม่ผ่าน แก้ต่อ" แอปจึงเปิดวิธีใหม่ให้ H-IIA, H3, PSLV, Vega-C, Ariane 64 และ Electron (ลำหลังเพราะเส้นทางเดิมไปไม่ถึงวงโคจรเมื่อบรรทุกเกือบเต็ม) ส่วน Falcon 9 กับ Falcon Heavy ใช้แบบเดิมจนกว่าจะแก้และสอบผ่าน
 - **Falcon 9 สอบรอบที่สาม (24 ธ.ค.):** เที่ยวบินจริง 23 เที่ยวของปี 2025 ถึง 2026 ความสูงคลาด 14.6 % ความเร็ว 6.1 % (แบบเดิม 20.5 และ 9.2 %) ความสูงยังไม่ผ่านเกณฑ์ 10 % แต่ไปถึงวงโคจรครบ 23 เที่ยว ขณะที่แบบเดิมถึงเพียง 9 เที่ยว หลังแก้สาเหตุที่พบ ชุดเดิมเหลือ 9.1 และ 5.9 % ซึ่งยังไม่นับเป็นผลสอบ แอปจึงยังไม่เปิดวิธีใหม่ให้ Falcon 9 ในรอบนั้น (ส่วนที่ 13)
 - **Falcon 9 สอบรอบที่สี่ (24 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 8.8 % ความเร็ว 4.1 % (แบบเดิม 16.9 และ 11.6 %) ถึงวงโคจร 17 จาก 21 เที่ยว แบบเดิมไม่ถึงเลย หลักฐานนี้ครอบคลุมเฉพาะงานบรรทุกหนักไปวงโคจรต่ำ คุณตัดสินให้ "เปิดใช้เลย" (ส่วนที่ 14)
+- **Falcon 9 สอบรอบที่ห้า (28 ธ.ค.):** ผ่านทุกเกณฑ์กับเที่ยวบิน Starlink อีก 21 เที่ยวที่ไม่เคยเห็น ความสูงคลาด 2.0 % ความเร็ว 2.0 % (แบบเดิม 3.4 และ 3.9 %) เมื่อหักเวลาที่ตัวเลขบนจอถ่ายทอดสดช้ากว่าจริงออกแล้ว หัวจรวดไม่พลิกหลังดับเครื่องท่อนแรกอีก และไม่เสียเที่ยวใดใน 12 เที่ยวที่จำลองแบบสุ่ม (ส่วนที่ 18 และ 19)
 - **Electron สอบกับเที่ยวบินของตัวเอง (28 ธ.ค.):** ความสูงและความเร็วจากภาพถ่ายทอดสด 12 เที่ยวใช้ปรับวิธี อีก 8 เที่ยวปิดไว้จนวิธีนิ่ง ความสูงคลาด 8.4 % (เดิม 43.8 %) ผ่านเกณฑ์ ความเร็วคลาด 10.9 % (เดิม 83.3 %) เกินเกณฑ์ 10 % เล็กน้อย รอคุณตัดสินว่าจะใช้ค่าใหม่หรือไม่ ([VALIDATION](../../VALIDATION.md) §3)
 - **สิ่งที่จะถามคุณภายหลัง:** ตารางค่าก่อนและหลังของทุกเที่ยวบินที่ขยับ ข้อความบนหน้าจอ และการรันทดสอบชุดใหญ่หนึ่งรอบ ไม่มีเที่ยวบินใดในแอปเปลี่ยนก่อนคุณเห็นตาราง
 
@@ -178,7 +179,7 @@ The order of the vehicles is Falcon 9, Soyuz-2.1b, Angara-A5, Electron, as propo
 | LV-3b | The search used for the missions of §5, with its text on the page | yes, after the owner's table |
 | LV-4 | Angara-A5 without its upper stage, on the published masses that the three stages fly since 2026-12-24 (VALIDATION.md, F17): built 2026-12-28, `angaraa5leo` (F20, with what it reaches and what is not published) | new configuration; and, for Angara-A5 / Briz-M and Falcon Heavy, the Δv left and some first orbits (F20 and §10) |
 
-Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD forbids adjusting a thrust to a flight. It is not applied. Either a source for the flown throttle is found, or the disagreement stays pinned by name.
+Falcon 9's 0.9 thrust level is a fit to telemetry, and FLIGHT-PROFILE-METHOD forbids adjusting a thrust to a flight. It is not applied. Either a source for the flown throttle is found, or the disagreement stays pinned by name. (29 December 2026: still so for the vehicle's own guidance. The ascent searched for a mission does fly a throttle read from flights, for Falcon 9 since §13 and for Electron since 28 December. It is fitted on flights named beforehand and judged on closed ones, which FLIGHT-PROFILE-METHOD now allows and names.)
 
 ## 5. Where it applies
 
@@ -662,7 +663,7 @@ It moves the ascents by 0.6 km at most. The 21 flights come out at 1.94 and 2.02
 
 The Monte Carlo set flies one design through many draws of wind, density, thrust and mass. §18 left 1 of 12 such flights of Falcon 9 lost and the nose turning over on 2 more. The cause is the gravity turn itself. The nose follows the velocity, so a flight pushed a little low by the first wind turns faster from then on, stages in thicker air, and is turned over there with no engine to steer it. Real launchers fly a stored pitch programme through this part. The own guidance is spared by closing its loop as the air thins, which `noseUp` had put aside for the design.
 
-The design now stores the turn of its own nominal flight: the pitch above the horizon against the speed over the ground, a point every 80 m/s (`AscentDesign.turnPitch`). The first stage flies the pitch of its present speed, within the same limit on q·α. The heading is still the velocity's. Speed, not time, is the measure: on time the hardest draw still turned by 32°, on speed by 7°. Only vehicles with `NOSE_UP`, which is Falcon 9, get it. It is kept only where the nominal flight with it ends where it did without.
+The design now stores the turn of its own nominal flight: the pitch above the horizon against the speed over the ground, a point every 80 m/s (`AscentDesign.turnPitch`). The first stage flies the pitch of its present speed, within the same limit on q·α. The heading is still the velocity's. Speed, not time, is the measure: on time the hardest draw still turned by 32°, on speed by 7°. Only vehicles in `STORED_TURN` get it: Falcon 9, and since the same day Electron (below). It is kept only where the nominal flight with it ends where it did without.
 
 | 12 draws (seed 7, runs 1 to 12), 5 t to a drone ship | main `1fdf8023` | §18 | now |
 |---|---|---|---|

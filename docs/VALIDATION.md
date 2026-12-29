@@ -16,7 +16,7 @@ guidance it was fitted on (§10, "The ascent planned on the whole burn"). Soyuz-
 one fitted scalar for a crew and one for a Progress, each to the flown height at core separation (§3, "Soyuz-2.1a: the programme
 in its own frame, and the insertion's height"). The fitted, derived and constructed values of the Soyuz-2.1
 vehicles, Saturn V AS-506 and Mercury-Redstone are in one register (§1, "Fitted and derived
-values"); it lacks Falcon 9's 22 kPa throttle bucket and Sputnik's core load. The kicks of the other
+values"), with what the designed ascents of Falcon 9 and Electron read from flights; it lacks Falcon 9's 22 kPa throttle bucket on its own guidance and Sputnik's core load. The kicks of the other
 vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS.md) §5.2).
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
@@ -31,6 +31,7 @@ Status on 2026-10-01:
 | vehicle | reference | state |
 | --- | --- | --- |
 | Falcon 9 Block 5 | Webcast telemetry of five flights, 2018–2019 | Compared in both flight models (§2); first-stage masses corrected |
+| Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2025 and 2026: three sets kept closed until the method was frozen | The last, 21 Starlink flights, 2.0 % off in height and 2.0 % in speed, inside every bound; heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §18), 2026-12-28 |
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
 | Electron's ascent | Speed and height on Rocket Lab's webcasts, read from recordings: 12 flights to shape it, 8 closed until it was frozen | On the closed ones 8.4 % off in height and 10.9 % in speed (43.8 and 83.3 % before); the 10 % bound holds in height and fails in speed (§3), 2026-12-28 |
@@ -145,6 +146,11 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Saturn V (AS-506) | S-II load 439,005 kg, start T+165.72 s | input / derived | FER Table 6-2; the build-up's 593 kg at full flow (Table 20-9, Table 2-2). Its dry mass, 49,179 kg, keeps Table 20-9's gross: the two readings of the S-II (Table 6-2's flowmeter, Table 20-9's mass summary, 2.9 t apart) are a sensitivity (S-IVB cut-off +7 s) | the S-II's cut-off time is by construction too (one flowmeter record) | 2026-10-01 |
 | Saturn V (AS-506) | S-IVB: 1,795 kg of the 107,095 kg load carried as dry mass | estimate | "the two burns use 105.3 t" | the TLI leftover is not yet judged against Table 20-9's 2,559 kg | 2026-09 |
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
+| Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
+| Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
+| Electron, designed ascent | the first stage's throttle, 69 to 84 %; 10 % of its load left at the cut-off (7, 3 or 0 % for a heavy payload); 60 km at T+140 s | fitted | speed and height of 12 open webcasts (§3) | 8.4 and 10.9 % on 8 flights kept closed; the bound of 10 % missed in speed | 2026-12-28 |
+| Electron | the second stage's levels, 18.6 and 15.3 kN, and the batteries dropped 230 s after it lights | fitted | the same 12 webcasts (F7) | 390 s for the guide's 2 000 kg; the press kit has 387 | 2026-12-28 |
+| Electron | the batteries, 30 kg of the second stage's 220 kg empty; the kick stage's 20 kg of propellant | estimate | no document prints either; a thesis at TU Delft takes 40 kg for the batteries | — | 2026-12-28 |
 | crewed Soyuz | 3.57 s from a strap-on's strike to the loss of the vehicle, the core's thrust gone at the strike | input | Roscosmos's MS-10 timeline: strap-ons separated at 118 s, abort at 121.57 s; the core's tail section torn off (`COLLISION_TO_LOSS`) | abort at T+121.4 s | 2026-10-01 |
 
 Retired 2026-10-01: Soyuz-2.1a's 87 000 kg core load, held to the published clock, and its
@@ -763,7 +769,8 @@ stage carries more, about 3 t, or it is throttled to about 70 % on average. **Th
 height on twelve flights ask for 18.6 kN (72 %) from the ignition and 15.3 kN (59 %) once the spent
 batteries are dropped, at about T+385 s, and the panel of propellant left, shown on some of them, empties at that rate. With those
 two levels (`engineEvents`, `src/data/vehicles.ts`) the guide's 2 000 kg burn for 390 s; fourteen of the flights read took 382 to 406 s and F26 459.
-Full thrust stays in the parts catalogue, as published. Why Rocket Lab flies it so is not stated anywhere found.
+Full thrust stays in the parts catalogue, as published. Why Rocket Lab flies it so is not stated anywhere found. The 30 kg of the batteries are an estimate: the guides print no mass
+(a [thesis at TU Delft](https://repository.tudelft.nl/file/File_e4c16e56-301a-46bb-9628-0549813273ff) takes 40 kg).
 
 **F8 (closed 2026-10-01). Soyuz inserted into a 197 × 200 km orbit; the flight went to
 200 × 242 km.** The model aimed the third stage at a circular 200 km parking orbit and let the
@@ -5676,7 +5683,7 @@ in `tests/transfer-at-node.test.ts` (Angara-A5's from Plesetsk, 74 h, stands bes
 
 ### Electron's thrust from its webcasts (2026-12-28)
 
-What F7 and "Electron against its webcasts" (§3) change moves Electron alone: of the 30 point-mass fleet flights recorded in `tests/d01-fleet-fingerprint.test.ts` its one row moved, and the other vehicles have the same figures
+What F7 and "Electron against its webcasts" (§3) change moves Electron alone on nominal flights (an engine out is below): of the 30 point-mass fleet flights recorded in `tests/d01-fleet-fingerprint.test.ts` its one row moved, and the other vehicles have the same figures
 (`tests/d01-vehicles-identity.test.ts`). All nine of its rows in the fleet matrix reach their orbits on its own guidance as before, with the second cut-off 89 to 108 s later. The press kit of "No Time Toulouse" agrees on all six rows in both flight models, where two of the six missed. Its computed
 rating to a low orbit rose from 346 to 442 kg and misses its bound (§8). A second stage given another engine in Build loses these thrust levels, which are that engine's; before, no engine that can be swapped had any.
 
@@ -5686,7 +5693,7 @@ The staging page takes a structural ratio up to 0.7 (0.6 before), for the same s
 
 An independent review of the change, before it was merged, found what the new levels and the dropped batteries had left behind. All of it is mended, the first four with their tests in `tests/engine-programme.test.ts`, `design-budget.test.ts` and `monte-carlo.test.ts`:
 - *The plans of the burn ahead* knew neither the 30 kg of batteries nor, in two of them, the two levels: the Δv left jumped by 180 m/s when the batteries went, and PEG called ordinary flights short. The Δv left, Build's stage table, PEG's profile and the ascent plan now count both (`VehicleModel.settingsAhead`); the table says 390 s for the second stage (261 before). The test stand still runs an engine at full thrust.
-- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it and an engine lost in the first 30 s cost the flight. The others now make it up, up to full thrust (`tests/engine-programme.test.ts`: lost at T+1, 10, 30 or 100 s, 100 kg still reaches 500 km). The same holds for Falcon 9's points.
+- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it and an engine lost in the first 30 s cost the flight. The others now make it up, up to full thrust (`tests/engine-programme.test.ts`: lost at T+1, 10, 30 or 100 s, 100 kg still reaches 500 km). It is so for Falcon 9's points too, but at first it saved only the flights that lose the engine once the throttle is down, from about T+45 s. With the turn stored as well (S20-LV §19), 49 of 49 flights as a point mass reach their orbit: an engine lost at T+1, 5, 10, 15, 20, 30 or 40 s, Falcon 9 with 5, 10 and 16 t to a drone ship and Electron with 50, 100, 150 and 200 kg.
 - *The Monte Carlo* spread the second stage's thrust and specific impulse on the engine it carries on the pad, which its first level then replaced: the spread had no effect. It now spreads the levels as well.
 - *On the pad* the first stage burns at the 74 % its programme starts with, not at full thrust: the thrust-to-weight at lift-off reads 1.3 and not 1.8, and the cut-off comes 0.8 s later. A stage whose engine has died keeps its batteries.
 - *In the app:* the note under a designed Electron ascent gives Electron's own check, and the launch in Watch flies the new ascent.
@@ -5955,7 +5962,7 @@ and SSO-A's is now outside the tolerance. In six-DOF only SSO-A's height gets wo
 **What is left.** Worked back from speed, height and the published masses, the five push with 0.87 to 0.94 of full thrust from T+60 to T+100 s and with 0.90 to 0.96 from there to T+140 s,
 where the figure has 0.95 and 0.93. The 42 flights of 2025 and 2026 show 0.96 from T+60 to T+90 s, 0.99 to T+120 s and 0.95 after it. (The method reads a flight of the model
 0.02 to 0.03 too high there.) The webcasts call a throttle-down from T+43 to T+78 s; no source gives its depth, so none is entered. The throttle schedule of the 2025 and
-2026 flights (`BOOST_THROTTLE`) makes the five worse: 48 rows.
+2026 flights (`BOOST_THROTTLE`, as the table stood on that day) makes the five worse: 48 rows.
 
 **Thrust and not mass.** Speed and height give only the thrust per kilogram, but two things tell the two apart. The expended GPS III SV01 burned to T+168 s, where full thrust empties the
 stage at T+152 s: its thrust was 0.91 of full on average at most. And the tank bounds the mass. A stack heavy enough to be so slow later needs about 45 t more propellant in a tank that

@@ -124,6 +124,12 @@ export const NOSE_UP: Readonly<Record<string, { deg: number; belowQ: number }>> 
   falcon9: { deg: 4, belowQ: 12e3 },
 };
 
+/**
+ * Vehicles whose design stores the turn of its nominal flight and flies it (`AscentDesign.turnPitch`). Both start their turn slowly, so that a gravity turn left
+ * free drifts far in other air than the one searched in: of 12 dispersed flights Falcon 9 lost 1 and Electron 4 (S20-LV §19).
+ */
+export const STORED_TURN: readonly string[] = ['falcon9', 'electron'];
+
 /** Where the first of the two burns of a flight to a low circle ends, m, the highest first: a payload it cannot take so high, or heavier than `heaviest` (kg, height by height), goes to the next. A target lower than `lowTarget.below` has its own. One below `straightBelow` is reached in one burn (the ships to the station: 200 and 252 km at their cut-off). Others go to the plan's own low orbit. */
 export const LOW_INSERTION: Readonly<Record<string, { altitudes: readonly number[]; heaviest?: readonly number[]; lowTarget?: { below: number; altitude: number }; straightBelow?: number }>> = {
   vegac: { altitudes: [276e3, 231e3], heaviest: [1800] },

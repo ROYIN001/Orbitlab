@@ -5,4 +5,4 @@
 
 ## PROGRESS
 
-| S20-LV: Falcon 9 against its real flights (fifth exam) | Merged, waiting for publish | Throttle by payload, 3.8 g, 7.6 % left for a drone ship, cut-offs at 160 and 135 km, Starlink's fairing on time, nose back on the airflow at the cut-off, turn stored by speed for dispersed air. 21 closed flights: 2.0 and 2.0 %, all six terms hold | [S20-LV](docs/development/plan/S20-LV.md) §18, §19 |
+| S20-LV: Falcon 9 against its real flights (fifth exam) | Merged, waiting for publish | Throttle by payload, 3.8 g, 7.6 % left for a drone ship, cut-offs at 160 and 135 km, Starlink's fairing on time, nose back on the airflow at the cut-off, turn stored by speed for dispersed air. 21 closed flights: 2.0 and 2.0 %, all six terms hold | [S20-LV](plan/S20-LV.md) §18, §19 |

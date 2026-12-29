@@ -436,33 +436,56 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(thrustAt.get(true)! / thrustAt.get(false)!).toBeCloseTo(1, 1);
   }, 120_000);
 
-  it('flies Falcon 9\'s turn by the nominal flight\'s pitch at its speed, so that other air than the one searched in does not turn it over', () => {
-    const { config } = designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
-    const design = config!.guidance.design!, turn = design.turnPitch!;
-    expect(turn.length).toBeGreaterThan(20);
+  /** A design flown in the given dynamics: the height at T+140 s, whether the flight lived to T+175 s, and how far the nose turned after the cut-off, deg. */
+  const flownTurn = (config: MissionConfig, design: AscentDesign, dynamics: MissionConfig['dynamics']) => {
+    const sim = new Simulation({ ...config, guidance: { ...config.guidance, design }, dynamics }, { headless: true, equations: false });
+    let height = 0, turned = 0, before: Vec3 | undefined;
+    while (!sim.done && sim.state.status !== 'failed' && sim.state.t < 175) {
+      sim.step(sim.suggestedDt());
+      if (sim.state.t < 140) height = sim.state.altitude;
+      if (!sim.events.some((e) => e.key === 'evt.meco')) continue;
+      if (before) turned += Math.acos(Math.min(1, dot(before, sim.state.dir))) * 180 / Math.PI;
+      before = { ...sim.state.dir };
+    }
+    return { height, turned, lived: sim.state.status !== 'failed' };
+  };
+  /** The design as found, which stores its nominal flight's turn, and the same one with its gravity turn left free. */
+  const storedAndFree = (cfg: MissionConfig) => {
+    const { config } = designAscent(cfg), design = config!.guidance.design!, { turnPitch, ...free } = design;
+    expect(turnPitch!.length).toBeGreaterThan(20);
     expect(vehicleGuidanceFigureValid('design', design)).toBe(true);
-    const { turnPitch: _, ...free } = design;
-    /** The height at T+140 s, whether the flight lived to T+175 s, and how far the nose turned after the cut-off, deg. */
-    const fly = (d: AscentDesign, dynamics: MissionConfig['dynamics']) => {
-      const sim = new Simulation({ ...config!, guidance: { ...config!.guidance, design: d }, dynamics }, { headless: true, equations: false });
-      let height = 0, turned = 0, before: Vec3 | undefined;
-      while (!sim.done && sim.state.status !== 'failed' && sim.state.t < 175) {
-        sim.step(sim.suggestedDt());
-        if (sim.state.t < 140) height = sim.state.altitude;
-        if (!sim.events.some((e) => e.key === 'evt.meco')) continue;
-        if (before) turned += Math.acos(Math.min(1, dot(before, sim.state.dir))) * 180 / Math.PI;
-        before = { ...sim.state.dir };
-      }
-      return { height, turned, lived: sim.state.status !== 'failed' };
-    };
     // the nominal flight is the one it was read from
-    expect(Math.abs(fly(design, config!.dynamics).height - fly(free, config!.dynamics).height)).toBeLessThan(400);
-    // a draw of the Monte Carlo set that breaks the free turn up after staging (S20-LV §19)
-    const drawn = { ...config!.dynamics!, model: 'sixDof' as const, wind: 'calm' as const, seed: 20260919, dispersion: { seed: 7, run: 1 } };
-    const held = fly(design, drawn), loose = fly(free, drawn);
+    expect(Math.abs(flownTurn(config!, design, config!.dynamics).height - flownTurn(config!, free, config!.dynamics).height)).toBeLessThan(400);
+    return { config: config!, design, free };
+  };
+  /** A draw of a Monte Carlo set, in six-DOF as the app flies it. */
+  const drawnRun = (config: MissionConfig, seed: number, run: number) => ({ ...config.dynamics!, model: 'sixDof' as const, wind: 'calm' as const, seed: 20260919, dispersion: { seed, run } });
+
+  it('flies Falcon 9\'s turn by the nominal flight\'s pitch at its speed, so that other air than the one searched in does not turn it over', () => {
+    const { config, design, free } = storedAndFree(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
+    // a draw that breaks the free turn up after staging (S20-LV §19)
+    const drawn = drawnRun(config, 7, 1), held = flownTurn(config, design, drawn), loose = flownTurn(config, free, drawn);
     expect(held.lived).toBe(true);
     expect(held.turned).toBeLessThan(20);
     expect(loose.lived && loose.turned < 60).toBe(false);
+  }, 120_000);
+
+  it('flies Electron\'s turn so too: a wind from behind takes the free turn down to 28 km at T+140 s, and it breaks up', () => {
+    const { config, design, free } = storedAndFree(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100));
+    const nominal = flownTurn(config, design, config.dynamics), drawn = drawnRun(config, 1, 1), held = flownTurn(config, design, drawn), loose = flownTurn(config, free, drawn);
+    expect(held.lived).toBe(true);
+    expect(Math.abs(held.height - nominal.height)).toBeLessThan(5e3);
+    expect(loose.lived).toBe(false);
+    expect(loose.height).toBeLessThan(40e3);
+    // into a head wind the velocity over the ground does not turn by the pitch-over's angle until the flight is 14 km too high: the pitch-over ends at the turn's first speed
+    expect(Math.abs(flownTurn(config, design, drawnRun(config, 1, 6)).height - nominal.height)).toBeLessThan(5e3);
+  }, 120_000);
+
+  it('stores the turn of the vehicles in the table, and of no other', () => {
+    expect([...practice.STORED_TURN].sort()).toEqual(['electron', 'falcon9']);
+    const { config } = designAscent(mission('vegac', 'kourou', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 1500));
+    expect(config!.guidance.design).toBeDefined();
+    expect(config!.guidance.design!.turnPitch).toBeUndefined();
   }, 120_000);
 
   it('flies a first stage\'s throttle by its points of time, and its nose above the airflow once the air is thin', () => {

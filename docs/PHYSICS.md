@@ -1336,7 +1336,7 @@ an operator who edits the six-DOF pitch-over flies.
 
 Throttle is limited by the engine's minimum throttle, an acceleration limit (e.g. 4.5 g), a
 throttle bucket around max-Q for vehicles that fly one, and the load-relief law of §3. A stage may carry the programme its
-engines are run by as well; of the catalogue only Angara-A5 has all of it (VALIDATION.md, F17). A core is taken down to
+engines are run by as well. Angara-A5 has the fullest one (VALIDATION.md, F17). A core is taken down to
 its level beside the strap-ons over `throttleWithBoostersRamp` s, held there until `delay` s after the last of them has gone and brought up
 again over `ramp` s (`throttleUpAfterBoosters`). Before its cut-off an engine goes to a final thrust stage (`finalThrust`): down to `level` over `ramp` s,
 then `hold` s there. No clock starts it but the tanks: it begins when what is left is just what the two burn, so on the ramp the level goes with the
@@ -1718,9 +1718,10 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
   back on the airflow at the cut-off, because no engine steers from there to the next ignition.
-  This design stores the turn of its nominal flight, the pitch against the speed over the ground every 80 m/s
-  (`AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
-  and in dispersed air it staged low and turned over ([S20-LV](development/plan/S20-LV.md) §19). A pitch-over set by hand drops it.
+  This design and Electron's store the turn of their nominal flight, the pitch against the speed over the ground every 80 m/s
+  (`STORED_TURN`, `AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
+  and in dispersed air Falcon 9 staged low and turned over, and Electron broke up or ran dry ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
+  at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. A pitch-over set by hand drops the stored turn.
   Electron's design carries the
   throttle read from its own webcasts, 69 to 84 % of full thrust, from the pad on, and cuts the first stage off with 10 % of its load left
   (`CORE_LEFT`); where the mission does not end on its target so, the search is made again with 7, 3 and 0 %, and in six-DOF
@@ -1800,7 +1801,8 @@ flights are the cause (22.8 %, 20.4 % on its own guidance). A
 third set, 23 Falcon 9 flights of 2025 and 2026, gave 14.6 and 6.1 % (20.5 and 9.2 % on its own
 guidance), over the bound again. Mended from it (9.1 and 5.9 % on the same flights), the search met a
 fourth set, 21 Starlink flights, at 8.8 and 4.1 % (16.9 and 11.6 % on its own guidance), inside every
-bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). The
+bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). A fifth set, 21 more Starlink flights, met the
+present design at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
 the method. Electron was compared with none until 2026-12-28. On eight closed flights of its own it is now off by 8.4 and 10.9 % (43.8 and 83.3 % before), over the bound in speed
@@ -2807,7 +2809,7 @@ Falcon Heavy; 13 % is the least that lands Bandwagon-1 on LZ-1 in the point-mass
 touches down with 9.6 t left; Arabsat-6A's side boosters need the 15 %: from LC-39A 14 % brings
 them down 145 and 182 m from their pads and 13 % some 600 m), a downrange body keeps
 `recoveryReserve`, a drone-ship body `recoveryReserve` or, a lone first stage, what its return
-needs (`droneShipReserve`, §13.5), and a body the plan expends, or leaves out, holds nothing back.
+needs (`droneShipReserve`, §13.5; 7.6 % on an ascent searched for Falcon 9, `RECOVERY_LEFT`), and a body the plan expends, or leaves out, holds nothing back.
 
 The plan is checked with the rest of the configuration (`validateConfigInput`): a landing zone has
 to be one the flight's site can reach, a pad or a drone ship's deck needs a stage with legs, and
@@ -3957,9 +3959,10 @@ first stage bound for a drone ship now keeps what its return needs (`droneShipRe
 src/physics/vehicle.ts): the landing burn's 800 m/s and an entry burn from its separation speed
 down to 550 m/s, the separation speed from the rocket equation over the mass the stage lifts less
 1.1 km/s of ascent losses (Falcon 9 on Demo-2: 2.95 km/s ideal, 1.85 km/s at separation), iterated
-because the reserve sets that speed — never more than the vehicle's `recoveryReserve`. Falcon 9
+because the reserve sets that speed — never more than the vehicle's `recoveryReserve`. On its own guidance Falcon 9
 keeps 9.1 % (15.6 t) to 9.8 % (nothing), Demo-2 9.25 %, and Demo-2 now reaches its orbit with
 845 m/s to spare in point-mass and 806 m/s in six-DOF, the booster on the deck with 6–8 t left.
+An ascent searched for it keeps 7.6 % whatever it carries, as its webcasts show (`RECOVERY_LEFT`, §5.3).
 Falcon Heavy's core keeps its 12 %. The rule does not fit it: left to itself it would settle near 17 %, since the core parts at 3.3 km/s, but
 the entry burn has only the 42 to 45 s the core takes from 70 to 25 km, in which three engines burn 38 to 41 t. With the 9.4 t kept for its landing burn that is 11.5 to 12.3 % of
 its 410.9 t. With 17 % it comes home with 20 t over.
@@ -4443,8 +4446,8 @@ after its first ignition: an engine shut down early (the centre engines of the S
 of the layout, which the six-DOF budget loses as it loses an engine the FDIR shuts down, §2j) or a new
 operating point for every engine (the S-II's mixture shift), which replaces the stage's engine
 where every consumer reads it — point mass, six-DOF mass model, guidance. `StageSpec.jettisons` drop a
-mass during the burn: an `interstage` off the stage's dry mass, a `tower` off the payload's. Events
-`evt.ceco`, `evt.mixtureShift`, `evt.interstageSep`, `evt.towerJettison`.
+mass during the burn: an `interstage`, an `aftSkirt` or spent `batteries` off the stage's dry mass, a `tower` off the payload's. Events
+`evt.ceco`, `evt.mixtureShift`, `evt.interstageSep`, `evt.towerJettison`, `evt.aftSkirtSep`, `evt.batterySep`.
 
 *Approximations.* Since 2026-10-01 the loads are the FER's, not the clock's (docs/FLIGHT-PROFILE-METHOD.md):
 the S-IC's is what its F-1s expelled from the hold-down release to the LOX running out, the outboard

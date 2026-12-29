@@ -11,7 +11,7 @@
  * and a six-DOF mission's choice must also reach orbit in six-DOF. Nothing calls the search unless asked.
  */
 import type { AscentDesign, DynamicsConfig, GuidanceParams, MissionConfig } from '../types';
-import { BOOST_MAX_ACCEL, RECOVERY_LEFT, BOOST_PATH, boostThrottleFor, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_RESERVE, parkingCutoff, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
+import { BOOST_MAX_ACCEL, RECOVERY_LEFT, BOOST_PATH, boostThrottleFor, CORE_LEFT, ELLIPSE_IN_ONE_BURN, LOW_INSERTION, NOSE_UP, ONE_BURN_FIRST, ONE_BURN_HEAVIEST, ONE_BURN_INCLINATION, ONE_BURN_RESERVE, parkingCutoff, STORED_TURN, TRANSFER_PARKING, TWO_BURN_INSERTION } from '../data/insertion-practice';
 import { publishedAzimuth } from '../data/launch-azimuths';
 import { missionSatellite } from '../data/satellites';
 import { missionVehicle, vehicleDataId } from '../data/vehicles';
@@ -440,8 +440,8 @@ function designWith(cfg: MissionConfig, onProgress: ((done: number) => void) | u
   const config = best && steered(cfg, { ...flown, ...(navigation ? { navigation } : {}), ...(controlFaults ? { controlFaults } : {}), ...(dispersion ? { dispersion } : {}) }, best);
   // a launch time in the plane of the direct heading is not in that of a flight that leaves on another one
   if (config && best?.nodeShiftDeg) config.guidance.design!.nodeShiftDeg = best.nodeShiftDeg;
-  // A first stage that keeps its gravity turn to the cut-off is given the pitch of this one, kept where the nominal flight is as good on it.
-  if (config && best && rise) {
+  // A vehicle in the table is given the pitch of this flight's gravity turn, kept where the nominal flight is as good on it.
+  if (config && best && STORED_TURN.includes(id)) {
     const sound: MissionConfig = { ...cfg, failure: nominal.failure }, asFound = steered(sound, flown, best), turnPitch = turnOf(asFound);
     if (turnPitch.length > 1) {
       const { result, near } = flyCandidate({ ...asFound, guidance: { ...asFound.guidance, design: { ...asFound.guidance.design!, turnPitch } } }, reachable, maxTime);

@@ -326,7 +326,9 @@ export class AscentGuidance {
       const angFromVertical = inp.requireDownrangeKick
         ? kickSpeed > 1 && upwardSpeed > 0 ? Math.atan2(dot(kickVelocity, frame.h), upwardSpeed) : 0
         : kickSpeed > 1 ? Math.acos(Math.max(-1, Math.min(1, upwardSpeed / kickSpeed))) : 0;
-      if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= this.kick * DEG) {
+      // A stored turn begins at the speed at which its nominal flight's kick ended: past it the kick is over, though a head wind has not let the velocity turn that far.
+      const begins = p.design?.turnPitch?.[0][0], turnDue = begins !== undefined && norm(turnVelocity) > begins + 1;
+      if (inp.t - this.kickStart >= p.kickDuration && (angFromVertical >= this.kick * DEG || turnDue)) {
         this.phase = 'gravityTurn';
         this.kickEnd = inp.t;
       } else if (inp.requireDownrangeKick && handoverDue) {

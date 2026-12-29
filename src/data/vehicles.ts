@@ -733,6 +733,7 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
       // The guide's 2 000 kg over the 373 s of its own example flight are 70 % of the engine's rated thrust on average, and the webcasts show the two
       // levels: 18.6 kN (72 %) on the first two batteries and 15.3 kN (59 %) on the third, once they have dropped off, near T+385 s (VALIDATION.md, F7).
+      // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 220 kg empty.
       stageSpec('e2', { sepDelay: 4, ignitionDelay: 4, color: '#111',
         engineEvents: [{ t: 0, mixture: { thrustVac: 18600, thrustSL: 13000, ispVac: 343, ispSL: 260 } }, { t: 230, mixture: { thrustVac: 15300, thrustSL: 10700, ispVac: 343, ispSL: 260 } }],
         jettisons: [{ t: 230, mass: 30, part: 'batteries' }] }),
