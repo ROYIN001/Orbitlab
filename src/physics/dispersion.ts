@@ -146,7 +146,7 @@ export function drawDispersion(spec: VehicleSpec, settings: Readonly<DispersionS
  * thrust moves by the same newtons, not the same share — the exit area
  * (F_vac − F_SL)/p₀ the thrust law reads (src/physics/nozzle.ts) is kept.
  */
-function dispersedEngine<E extends Pick<EngineSpec, 'thrustSL' | 'thrustVac' | 'ispSL' | 'ispVac'>>(e: E, f: PropulsionFactors): E {
+function dispersedEngine(e: EngineSpec, f: PropulsionFactors): EngineSpec {
   return { ...e, thrustSL: e.thrustSL + (f.thrust - 1) * e.thrustVac, thrustVac: e.thrustVac * f.thrust, ispSL: e.ispSL * f.isp, ispVac: e.ispVac * f.isp };
 }
 function dispersedBooster(b: BoosterGroupSpec, f: PropulsionFactors | undefined): BoosterGroupSpec {
@@ -166,8 +166,6 @@ export function dispersedVehicle(spec: VehicleSpec, factors: Readonly<Record<str
       const boosters = st.boosters?.map((b) => dispersedBooster(b, factors[b.id]));
       const scaled = f ? { ...st, dryMass: st.dryMass * f.dryMass, propellantMass: st.propellantMass * f.propellant, engine: dispersedEngine(st.engine, f) } : { ...st };
       if (boosters) scaled.boosters = boosters;
-      // the operating points its programme sets on the way are the same engines'
-      if (f && st.engineEvents) scaled.engineEvents = st.engineEvents.map((e) => (e.mixture ? { ...e, mixture: dispersedEngine(e.mixture, f) } : e));
       return scaled;
     }),
   };

@@ -10,13 +10,13 @@ import { flyMission } from '../validation/flight-harness';
 import { TIMELINE_REFERENCES } from '../validation/reference-data';
 import { formatRows, timelineRows } from '../validation/compare';
 
-/** W-L head, run 49095161356; Electron and Ariane 64 re-measured on S20-LV's vehicle data, Progress MS-19, PSLV-XL and H3 on the ascent plan (2026-12-24), Electron again with its second stage at the thrust of its webcasts (2026-12-28, F7). See VALIDATION §10. */
+/** W-L head, run 49095161356; Electron and Ariane 64 re-measured on S20-LV's vehicle data, Progress MS-19, PSLV-XL and H3 on the ascent plan (2026-12-24). See VALIDATION §10. */
 const DISAGREEMENTS: Record<string, readonly string[]> = {
   // every row agrees since 2026-10-01: the flown insertion, and the stored
   // programme fitted to the two heights (docs/VALIDATION.md §3)
   soyuzMs25: [],
   progressMs19: [],
-  electronNtt: [],
+  electronNtt: ['seco/time', 'kickSep/time'],
   ariane64Va267: [],
   atlasJuno: ['fairing/time'],
   pslvC52: ['glSep/speed', 'alSep/speed', 'ps1Sep/speed', 'heatShield/speed', 'ps2Sep/altitude', 'ps2Sep/speed',

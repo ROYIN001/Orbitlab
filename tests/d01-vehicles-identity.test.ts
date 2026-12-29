@@ -91,14 +91,6 @@
  * stage) is left out here, so the fixture and the hash stay as they were and show that the 21
  * did not change. tests/angara-a5-three-stages.test.ts holds the new one to Angara-A5's own figures.
  *
- * Electron's second stage on the thrust its webcasts show (2026-12-28; docs/VALIDATION.md F7
- * and §10): its two operating points, the batteries it drops, and the kick stage's
- * propellant. Only `electron` changed.
- *
- * Proton-M's Briz-M drops its tank (2026-12-29, docs/VALIDATION.md F21): `dropTank` on its
- * fourth stage, as on Angara-A5's. Only `protonm` changed; the unsorted string is 33 244
- * characters.
- *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
  *   reaches no catalogue flight; it only shows in the bytes of a mission file
@@ -119,9 +111,8 @@ import { VEHICLES as ALL } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, with Electron's second stage on the
- * thrust its webcasts show and Proton-M's Briz-M dropping its tank (33 244 characters).
- * Angara-A5 on its published figures had 51125100… (32 969 characters). What was left of the swings had 007800e2… (32 675
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, Angara-A5 on its published
+ * figures (32 969 characters). What was left of the swings had 007800e2… (32 675
  * characters), the ascent plan 04e134a8… (32 374 characters), S20-LV 2a6802cb… (32 892 characters), W-L 79c7b6a1…
  * (32 843 characters).
  * Its predecessor was 08ff4979… with Soyuz-2's hot staging
@@ -134,7 +125,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = 'c2e6f3738883a5798809fb5e8f18e0d86f702220d842bd8886dc8a18b72f125e';
+const PRE_D01_UNSORTED_SHA256 = '511251003dab48117ac347f795bb3d4413b03ad4a7a3ef53c87d37bd37728d28';
 
 const ADDED_SINCE = ['angaraa5leo'];
 const VEHICLES = ALL.filter((v) => !ADDED_SINCE.includes(v.id));
@@ -176,6 +167,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([33244, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([32969, PRE_D01_UNSORTED_SHA256]);
   });
 });

@@ -105,14 +105,11 @@ export function planeNormalThrough(rHat: Vec3, inc: number, currentNormal: Vec3)
 }
 
 /**
- * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`), or left off it by a stored turn, starts back to it, s of
- * burn at full thrust (some 8.6 s of flight at the 70 % that Electron flies). No engine steers between the cut-off
+ * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`) starts back to it, s. No engine steers between the cut-off
  * and the second stage's ignition, and the air there turns a stack over that is let go at an angle to it: Falcon 9 with 5 t swung its nose through 28° in
  * calm air in the 40 s after the cut-off, 7° from a level nose (six-DOF, S20-LV §18).
  */
 const NOSE_DOWN_TIME = 6;
-/** The dynamic pressure, Pa, under which the air no longer turns a stack that no engine steers. */
-const NOSE_FREE_Q = 20;
 /** What is left of the burn under way, s. */
 const burnLeft = (burn: readonly PlanSegment[]): number => { let s = 0; for (const b of burn) { if (!b.a0) break; s += b.tb; } return s; };
 
@@ -504,17 +501,6 @@ export class AscentGuidance {
         break;
     }
 
-    // A stored turn that is blended into the closed loop ends with the nose off the airflow: that goes back to nothing before the engine cuts off, and stays so
-    // until one steers again, or the air is too thin to matter. Electron with 50 kg swung through 27° in that gap, 3.5° off the airflow at its start (six-DOF, S20-LV §19).
-    if (p.design?.turnPitch && !p.design.noseUp && (this.phase === 'gravityTurn' || this.phase === 'closedLoop') && inp.t > 60 && inp.q > NOSE_FREE_Q && inp.q < 12000) {
-      const share = burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME, speed = norm(inp.vAir);
-      if (share < 1 && speed > 30) {
-        const flow = scale(inp.vAir, 1 / speed);
-        dir = slerpLimited(flow, dir, share * Math.acos(Math.max(-1, Math.min(1, dot(flow, dir)))));
-        pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, pitchUp)))) / DEG;
-      }
-    }
-
     // Angle-of-attack placard: whatever the guidance asks for, the vehicle only
     // flies the part of it that the q·α budget allows.
     if (this.phase !== 'vertical' && inp.q > 150) {
@@ -546,7 +532,7 @@ export class AscentGuidance {
 }
 
 /** A throttle given at points of time, straight between them and held outside. */
-export function throttleAt(points: readonly (readonly [number, number])[], t: number): number {
+function throttleAt(points: readonly (readonly [number, number])[], t: number): number {
   const next = points.findIndex(([at]) => at > t);
   if (next <= 0) return points[next < 0 ? points.length - 1 : 0][1];
   const [t0, a] = points[next - 1], [t1, b] = points[next];

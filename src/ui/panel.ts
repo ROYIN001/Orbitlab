@@ -2475,11 +2475,9 @@ export class SetupPanel {
 
   // ─── the ascent designed for the mission (S20-LV) ─────────────────────────
 
-  /** What a designed ascent was checked on: Falcon 9's flights and Electron's are not the others'. */
+  /** What a designed ascent was checked on: Falcon 9's flights are not the others'. */
   private designNote(): string {
-    const id = this.state.vehicleId;
-    if (id === 'electron') return 'setup.design.note.electron';
-    return id === 'falcon9' ? 'setup.design.note.falcon9' : 'setup.design.note';
+    return this.state.vehicleId === 'falcon9' ? 'setup.design.note.falcon9' : 'setup.design.note';
   }
 
   /** Whether the mission may be given a designed ascent and has none. A lesson sets its own flight. */

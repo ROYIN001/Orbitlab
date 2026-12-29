@@ -332,9 +332,7 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('p1', { color: '#d9d9d9', accentColor: '#7a7a7a' }),
       stageSpec('p2', { sepDelay: 0, ignitionDelay: 0, color: '#d9d9d9' }),
       stageSpec('p3', { sepDelay: 1, ignitionDelay: 1, color: '#d9d9d9' }),
-      // The auxiliary propellant tank goes once its 14.6 of the 19.8 t of propellant are burnt (ILS's guide, §2.3.2 and p. A-4),
-      // 1,000 kg empty (GCAT, "Briz-M DTB"), as on Angara-A5.
-      briz({ dropTank: { propellant: 14600, mass: 1000 } }),
+      briz(),
     ],
     sites: ['baikonur'], maxQ: 40e3, maxAccel: 55,
     // The 4.1 m core plus six 1.6 m outboard tanks, as a reference area rather
@@ -359,7 +357,7 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('protonm', { sepAltitude: 120e3, sepAfterIgnition: { stage: 'urm2', delay: 12 }, color: '#e8e8e8' }),
     stages: [
       ...angaraStages(),
-      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (ILS's guide, p. A-4), 1,000 kg empty (GCAT, "Briz-M DTB")
+      // the ring tank the Briz-M drops: 14.6 of its 19.8 t of propellant (RussianSpaceWeb), 1,000 kg empty (GCAT, "Briz-M DTB")
       briz({ dropTank: { propellant: 14600, mass: 1000 } }),
     ],
     sites: ['plesetsk', 'vostochny'], maxQ: 40e3, maxAccel: 50,
@@ -731,12 +729,7 @@ export const VEHICLES: VehicleSpec[] = [
     fairing: fairingSpec('electron', { sepAltitude: 105e3, sepTime: 184, color: '#111' }),
     stages: [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
-      // The guide's 2 000 kg over the 373 s of its own example flight are 70 % of the engine's rated thrust on average, and the webcasts show the two
-      // levels: 18.6 kN (72 %) on the first two batteries and 15.3 kN (59 %) on the third, once they have dropped off, near T+385 s (VALIDATION.md, F7).
-      // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 220 kg empty.
-      stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111',
-        engineEvents: [{ t: 0, mixture: { thrustVac: 18600, thrustSL: 13000, ispVac: 343, ispSL: 260 } }, { t: 230, mixture: { thrustVac: 15300, thrustSL: 10700, ispVac: 343, ispSL: 260 } }],
-        jettisons: [{ t: 230, mass: 30, part: 'batteries' }] }),
+      stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111' }),
       stageSpec('curie', { restartable: true, sepDelay: 4, ignitionDelay: 3, color: '#222' }),
     ],
     sites: ['mahia', 'wallops'], maxQ: 50e3, maxAccel: 60,

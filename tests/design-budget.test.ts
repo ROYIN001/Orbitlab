@@ -120,25 +120,20 @@ describe('each phase against the rocket equation worked by hand from the spec', 
         let m0 = pay;
         for (let j = i; j < v.stages.length; j++) m0 += v.stages[j].dryMass + v.stages[j].propellantMass;
         if (i === 0 && v.fairing) m0 += v.fairing.mass; // on the stack for the first stage only
-        // a tank it drops (the Briz-M's, on Angara-A5 and Proton-M) has gone, burnt and dropped, before the rest (tests/engine-programme.test.ts has its own phase)
+        // a tank it drops (Angara-A5's Briz-M) has gone, burnt and dropped, before the rest (tests/engine-programme.test.ts has its own phase)
         const tank = st.dropTank ?? { propellant: 0, mass: 0 }, load = st.propellantMass - tank.propellant;
         m0 -= tank.propellant + tank.mass;
-        let mf = m0 - load, dv = G0 * st.engine.ispVac * Math.log(m0 / mf), time = load / (st.engine.count * st.engine.thrustVac / (G0 * st.engine.ispVac));
-        // Electron's second stage burns at 18.6 kN, drops 30 kg of batteries after 230 s, and burns the rest at 15.3 kN (VALIDATION.md, F7)
-        if (st.id === 'e2') {
-          const flow = (thrust: number): number => thrust / (G0 * 343), burnt = 230 * flow(18600), lighter = m0 - burnt - 30;
-          mf -= 30;
-          dv = G0 * 343 * (Math.log(m0 / (m0 - burnt)) + Math.log(lighter / mf));
-          time = 230 + (load - burnt) / flow(15300);
-        }
+        const mf = m0 - load;
+        const dv = G0 * st.engine.ispVac * Math.log(m0 / mf);
         const p = phases.find((x) => x.stageIndex === i && x.phase === 'serial');
         expect(p, `${v.id} stage ${i}`).toBeDefined();
         expect(rel(p!.m0, m0), `${v.id}/${st.id} m0`).toBeLessThan(1e-12);
         expect(rel(p!.mf, mf), `${v.id}/${st.id} mf`).toBeLessThan(1e-12);
         expect(rel(p!.ve, G0 * st.engine.ispVac), `${v.id}/${st.id} ve`).toBeLessThan(1e-12);
         expect(rel(p!.dv, dv), `${v.id}/${st.id} dv`).toBeLessThan(1e-12);
-        // burn time: propellant over the full-throttle flow F/(G0·Isp) of every engine, or over the flow its programme sets
-        expect(rel(p!.burnTime, time), `${v.id}/${st.id} burn time`).toBeLessThan(1e-12);
+        // burn time: propellant over the full-throttle flow F/(G0·Isp) of every engine
+        const flow = st.engine.count * st.engine.thrustVac / (G0 * st.engine.ispVac);
+        expect(rel(p!.burnTime, load / flow), `${v.id}/${st.id} burn time`).toBeLessThan(1e-12);
         checked++;
       });
     }

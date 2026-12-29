@@ -209,13 +209,13 @@ test('a suite intentionally absent from a scientific plan may skip; an enabled s
   assert.equal(verifyUnion(plan, [report], { heavy: 'skipped', 'sixdof-fleet': 'skipped' }).ok, false);
 });
 
-test('reviewed heavy file inventory covers all 38 current files and 321 cases', () => {
+test('reviewed heavy file inventory covers all 37 current files and 320 cases', () => {
   const reviewed = readJSON('scripts/audit-heavy/heavy-expected.json');
   assert.deepEqual([...reviewed.files].sort(), discoverFiles('heavy').sort());
-  assert.equal(reviewed.files.length, 38);
-  assert.equal(reviewed.assertions.length, 321);
+  assert.equal(reviewed.files.length, 37);
+  assert.equal(reviewed.assertions.length, 320);
   assert.equal(sha256(JSON.stringify(reviewed.assertions)), reviewed.sourceInventorySha256);
-  assert.equal(new Set(reviewed.assertions.map(assertion => `${assertion.file}::${assertion.name}`)).size, 321);
+  assert.equal(new Set(reviewed.assertions.map(assertion => `${assertion.file}::${assertion.name}`)).size, 320);
   for (const file of reviewed.files) assert.ok(reviewed.assertions.some(assertion => assertion.file === file), file);
 });
 

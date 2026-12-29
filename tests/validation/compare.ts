@@ -76,7 +76,7 @@ export function milestoneTime(m: TimelineMilestone, flown: FlownMission): number
     const after = flown.eventTime(m.afterEvent);
     return after === undefined ? undefined : flown.eventTimeAfter(m.event, after);
   }
-  return flown.events.filter((e) => e.key === m.event || (m.orEvent !== undefined && e.key === m.orEvent))[(m.nth ?? 1) - 1]?.t;
+  return flown.events.filter((e) => e.key === m.event)[(m.nth ?? 1) - 1]?.t;
 }
 
 /** Graded rows for a published timeline: every time, every altitude, and the insertion apsides. */

@@ -688,7 +688,7 @@ section below the three levels says what those estimates mean.
   as links. A vacuum engine shows no sea-level figures. A solid motor's thrust is its mean over the
   burn. Labels can also be reached with Tab and opened with Enter; Escape closes the card.
 - **Stage by stage** gives each stage's ideal Δv (split into "with strap-ons" and "core alone"
-  where there are strap-ons, and into "from the tank it drops" and "after that" for the Briz-M of Angara-A5 and Proton-M, which sheds an empty tank), its burn time, its thrust-to-weight at ignition, its structural
+  where there are strap-ons, and into "from the tank it drops" and "after that" for Angara-A5's Briz-M, which sheds an empty tank), its burn time, its thrust-to-weight at ignition, its structural
   ratio ε and its propellant fraction. It is worked at half the rated low-orbit payload, with
   vacuum Isp and no gravity or drag losses, from the catalogue's rounded figures: estimates. Under Falcon
   Heavy's and Angara-A5's a note says that their cores throttle to 55 % and 30 % beside their strap-ons, and
@@ -811,7 +811,7 @@ on the drawing.
   the real vehicle** sets the rocket's own split beside the best one. Saturn V's first stage takes
   3.88 km/s where the loss-free best gives it 1.75. The method counts no losses and treats each
   stage's structure as fixed; real gravity losses depend on how the Δv is split, which is one
-  reason to give a high-thrust first stage more. Falcon 9, Long March 2D and Starship
+  reason to give a high-thrust first stage more. Falcon 9, Long March 2D, Electron and Starship
   give their first stage less than the optimum.
 - **Sizing.** Give a payload, an orbit, a launch site, a fairing (or **Narrowest that fits**) and
   any **Extra Δv**; for each stage choose an engine, a structural ratio, a diameter and a
@@ -837,8 +837,8 @@ on the drawing.
 - **Computed payload ratings** are the heaviest payload the model delivered in test flights of the
   design, point mass, in calm air, on the guidance programme it carries, to 200 km at the site's
   lowest inclination (or the original rocket's published rating orbit) and to the standard
-  transfer orbit. Seven of eight published ratings were met within 25 %, Vega-C's low-orbit
-  rating only just, at 24 % high; Electron's low-orbit rating comes out 47 % high. A remix flies the original's guidance programme held to a
+  transfer orbit. Against eight published ratings they came within 25 %; Vega-C's low-orbit
+  rating only just, at 24 % high. A remix flies the original's guidance programme held to a
   gentler pitch-over, which may not suit it, so a big change can lower its rating.
 - **The builder will not**
   - re-count an engine entry that stands for several engines at once (YF-75, for one);

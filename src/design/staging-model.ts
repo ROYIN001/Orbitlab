@@ -14,7 +14,7 @@
  * fairing is not a stage either; the optimiser does not carry it.
  *
  * THE REAL SPLIT is only set beside the optimum for a vehicle with no
- * strap-ons and no tank dropped on the way, whose stages are then exactly the optimiser's: each stage's own
+ * strap-ons, whose stages are then exactly the optimiser's: each stage's own
  * ideal Δv, mass ratio and the vehicle's payload ratio at the same payload
  * and the same total Δv. It is one feasible point of the same problem, so the
  * optimum carries at least as much (tests/design-optimal-staging.test.ts).
@@ -30,12 +30,11 @@
  * thick air quickly, where low-thrust upper stages lit sooner would lose far
  * more to gravity — and that a stage's ε depends on its size and engines.
  * That is one reason a designer may give the first stage more; it is not a
- * rule. Across the catalogue's four vehicles the comparison covers, the real
- * first stage takes MORE than the optimum on one (Saturn V, +2.1 km/s)
- * and LESS on three (Falcon 9 −0.04, Long March 2D −1.62,
- * Starship −2.44 km/s); Vega-C's stages have no optimum at its own Δv, nor
- * have Electron's with 20 kg of propellant in its kick stage (2026-12-28;
- * −0.72 with 150) (tests/design-staging-model.test.ts records it). Found in
+ * rule. Across the catalogue's six vehicles the comparison covers, the real
+ * first stage takes MORE than the optimum on two (Saturn V, +2.1 km/s;
+ * Proton-M, +0.02) and LESS on four (Falcon 9 −0.15, Long March 2D −1.62,
+ * Electron −0.72, Starship −2.44 km/s); Vega-C's stages have no optimum at
+ * its own Δv (tests/design-staging-model.test.ts records it). Found in
  * review: the page said the first stage takes more BECAUSE it pays the
  * losses, and that real first stages usually take more.
  *
@@ -49,7 +48,7 @@ import { optimalStaging, splitPayloadRatio, stagingLimit, type OptimalStaging, t
 /** How many stages the page takes. */
 export const STAGING_MAX_STAGES = 5;
 /** The inputs' bounds: Isp in s, ε as a fraction, Δv in m/s, payload in kg. */
-export const STAGING_LIMITS = { isp: [50, 1000], epsilon: [0.01, 0.7], dv: [100, 30000], payload: [0, 1e6] } as const;
+export const STAGING_LIMITS = { isp: [50, 1000], epsilon: [0.01, 0.6], dv: [100, 30000], payload: [0, 1e6] } as const;
 
 export interface StagingInputs {
   stages: StagingStage[];

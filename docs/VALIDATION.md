@@ -16,11 +16,11 @@ guidance it was fitted on (§10, "The ascent planned on the whole burn"). Soyuz-
 one fitted scalar for a crew and one for a Progress, each to the flown height at core separation (§3, "Soyuz-2.1a: the programme
 in its own frame, and the insertion's height"). The fitted, derived and constructed values of the Soyuz-2.1
 vehicles, Saturn V AS-506 and Mercury-Redstone are in one register (§1, "Fitted and derived
-values"), with what the designed ascents of Falcon 9 and Electron read from flights; it lacks Falcon 9's 22 kPa throttle bucket on its own guidance and Sputnik's core load. The kicks of the other
+values"), with what the designed ascent of Falcon 9 reads from flights; it lacks Falcon 9's 22 kPa throttle bucket on its own guidance and Sputnik's core load. The kicks of the other
 vehicles are chosen by calculation, not fitted to a flight ([PHYSICS.md](PHYSICS.md) §5.2).
 Later, Falcon Heavy took the same published first-stage masses and Falcon 9's max-Q bucket
 (§4, F11), and Proton-M its published stage propellant loads and, with Angara-A5, its operator's
-fairing jettison rule (§4, F14) and the tank its upper stage drops when it is empty (§4, F17 and F21); Angara-A5 took the published masses of its stages, its
+fairing jettison rule (§4, F14); Angara-A5 took the published masses of its stages, its
 engine programme and a pitch-over set by its third stage's drop zone and, under heavy payloads, by dispersed flights (§4, F17). None of these was fitted.
 
 [§10](#10-re-running) records the W-L comparisons, including the rows whose agreement changed.
@@ -34,7 +34,6 @@ Status on 2026-10-01:
 | Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2023 to 2026: three sets kept closed until the method was frozen | The last, 21 Starlink flights, 2.0 % off in height and 2.0 % in speed, inside every bound; heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §18), 2026-12-28 |
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
-| Electron's ascent | Speed and height on Rocket Lab's webcasts, read from recordings: 12 flights to shape it, 8 closed until it was frozen | On the closed ones 8.4 % off in height and 10.9 % in speed (43.8 and 83.3 % before); the 10 % bound holds in height and fails in speed (§3), 2026-12-28 |
 | Atlas V 551, PSLV-XL, H3, H-IIA 202, Vega-C, Proton-M, Falcon Heavy, Angara-A5 | ULA, ISRO, JAXA, Arianespace, ILS (primary); Spaceflight Now, RussianSpaceWeb (secondary) | Compared in both flight models (§4) |
 | Soyuz-2.1b | Starsem's launch kits of two flights for OneWeb (planned times and orbits) | Compared in both flight models (§4), 2026-12-29; the Fregat's first burn is twice as long as planned (F22) |
 | Orbit playground (O01) | Published orbits: geostationary, GPS, Landsat WRS-2, Sentinel-2; closed forms | Kepler with J2 to the second order and the even zonals to degree 20 held to them (§5), 2026-12-22 |
@@ -55,10 +54,10 @@ Status on 2026-10-01:
 | The mean-element lifetime method (PA-P) | The app's Cowell method on 62 lifetimes; Orekit's five held-out lifetimes; a fixed-axis J2 integration; the seven spheres, the Long March 5B stages, 66 stages and 100 re-entries again | No lifetime over 3 % from the Cowell method (the largest +2.68 %, a named limit); within 0.25 % of Orekit; agreement with real objects not improved: all seven spheres early by 0.9 to 25.6 %, CZ-5B Y2 outside its window by 17 minutes, 31 of 66 stages inside; a register of the limits that remain (§6a), 2026-12-04. The figures of the two rows on re-entry prediction and space weather above, and of §6, §7 and §9 where they give a mean-method lifetime, are from before PA-P; §6a has the new ones |
 | Parts catalogue (D01) | The fleet's specs and 27 point-mass and 21 six-DOF flights, recorded before the catalogue; main's literal fleet after F11 | The 21 vehicles emitted value for value and key for key; every flight bit for bit; sources missing for some of the engines, stage bodies, strap-on bodies and fairings, stated (§8), 2026-09-28 |
 | The builder's figures (D02–D05) | The model's own Δv walk; the rocket equation worked by hand; published burn times; engine masses from makers, agencies, secondary sources and Wikipedia, some inferred | Exactly the walk's Δv from every state tried; the hand-worked stage figures within 1e-12; six published burn times within 10 %; a mass with its sources for every engine but the four with none published (§8), 2026-09-28 |
-| Optimal staging (D05) | Closed forms; brute-force grids; NPTEL Lecture 20's worked examples (IIT Bombay); Saturn V and Falcon 9 by hand | All met; one bound widened after a result, for the slide's truncated β, and the page's Saturn V bounds set after a probe; two of the slide's figures found not to follow from its own; the real first stage takes more than the optimum on one vehicle and less on three (§8; Proton-M was a second and Electron a fourth until their upper stages changed, F21 and F7), 2026-09-28 |
+| Optimal staging (D05) | Closed forms; brute-force grids; NPTEL Lecture 20's worked examples (IIT Bombay); Saturn V and Falcon 9 by hand | All met; one bound widened after a result, for the slide's truncated β, and the page's Saturn V bounds set after a probe; two of the slide's figures found not to follow from its own; the real first stage takes more than the optimum on two vehicles and less on four (§8), 2026-09-28 |
 | Remix, parts builder and warnings (D02, D03) | The catalogue vehicles; the published engine masses; the rocket equation; the flight's own liftoff, planner and acceleration decisions | Unchanged remixes and rebuilt vehicles equal the catalogue; `noLiftoff` agrees with 85 flights; no catalogue vehicle fails (§8), 2026-09-28 |
 | Test stand, wind tunnel, readiness review (D04) | The engine data and 20 published burn times; the six-DOF tables, the point-mass drag and slender-body theory; the Launch panel's verdict | Met; the known sea-level Isp inconsistencies shown, not tuned; the verdict identical on 36 catalogue rows (§8), 2026-09-28 |
-| Computed payload ratings (D03, D04) | Eight published ratings (Soyuz-2.1a, Falcon 9, Long March 2D, Vega-C, Ariane 64, Electron), ±25 % fixed before | Seven met; Electron's LEO, 47 % high, missed since its kick stage lost weight (§8), eight met before that; Vega-C's, 24 % high (55 % before its manual's masses), stands on the bound and is a few kilograms over it in a finer search (§10); the method changed after its first GTO results (§8), 2026-12-24 |
+| Computed payload ratings (D03, D04) | Eight published ratings (Soyuz-2.1a, Falcon 9, Long March 2D, Vega-C, Ariane 64, Electron), ±25 % fixed before | Eight met since Vega-C carries the masses of its manual, seven before; its LEO, 24 % high (55 % before), stands on the bound and is a few kilograms over it in a finer search (§10); the method changed after its first GTO results (§8), 2026-12-24 |
 | Six-DOF for a vehicle of one's own (D03) | The point-mass thrust; slender-body theory; the thick-walled tube; the 21 six-DOF fingerprints | Four fixes and two found in review, each with a test that failed first; the catalogue unchanged; still experimental (§8), 2026-09-28 |
 | Sizing (D05) | The planner's own ascent cost; sanity bounds from launchers of the class; point-mass flights | The design Δv is the planner's exactly; the 1 t launcher plausible; but none of the sized launchers tried reaches orbit at its design Δv (a finding) (§8), 2026-09-28 |
 | Satellite subsystems (D06) | SMAD's tables and worked examples as the TU Delft reader gives them; Rickman (TFAWS 2023); Starin & Eterno and Hull (NTRS, chapters of the New SMAD); MarCO (JPL DESCANSO 18), Palo et al. 2014, ITU-R P.525-5; ESA, NASA and eoPortal for Sentinel-2, Landsat 8 and THEOS-2; NASA TM-113111; IADC-02-01 Rev. 4 | All met but one, recorded (TM-113111's arcjet row, 0.11 kg under); five slips in Starin & Eterno, four in Palo and three in Valispace recorded; the propagator's Sun 0.45° from the orbit tools' (a finding); four bugs found in review fixed (§9), 2026-10-01 |
@@ -136,8 +135,7 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Angara-A5 | propellant and dry mass of the URM-1 strap-ons and core and of the URM-2 | derived | the working load, the load spent before liftoff and the reserves of the 2023 environmental impact statement's mass tables (F17) | 23.8 t on three stages to 200 km at 63.1° against the published 24.5 | 2026-12-24 |
 | Angara-A5 | the core to 30 % from T+44 to 51 s and back to 100 % from 5 to 11 s after the strap-ons part; the strap-ons and the core part 3 s after cut-off, the URM-2 lights 2 s later, the fairing goes 12 s after that | input | the plan of flight 2 (F17) | the three cut-offs within 1 % of the same plan's | 2026-12-25 |
 | Angara-A5 | the RD-191's final thrust stage: 38 % reached in 8 s, held 3 s, then cut off | input / estimate | the strap-ons of flight 1 (*Novosti Kosmonavtiki* 02/2015); the core's by analogy, from bench firings (F17) | — | 2026-12-25 |
-| Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | ILS's Proton Mission Planner's Guide, Rev. 7, p. A-4; GCAT's satellite catalogue for the 1 000 kg (F17) | 5.1 t to the orbit published for 5.2 t (4.8 t with the tank kept; point mass) | 2026-12-25 |
-| Proton-M | the Briz-M's auxiliary tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | ILS's Proton Mission Planner's Guide, Rev. 7, §2.3.2 and p. A-4; GCAT's satellite catalogue for the 1 000 kg (F21) | 3.25 t to geostationary orbit, the guide's rating, which it did not reach with the tank kept; not used to choose anything | 2026-12-29 |
+| Angara-A5 | the Briz-M's ring tank, dropped when empty: 14.6 of the 19.8 t of propellant, 1 000 kg | input | RussianSpaceWeb; GCAT's stage list (F17) | 5.1 t to the orbit published for 5.2 t (4.8 t with the tank kept; point mass) | 2026-12-25 |
 | Angara-A5 | pitch-over 3.5°, 7° in six-DOF, at 0.18 to 0.41 °/s by payload | set by hand | up to 2 750 kg the URM-2's drop zone in the 2023 environmental impact statement; above that the fastest turn on which none of 100 dispersed flights is lost (F17) | flight 1's heights within 6 % and speeds within 3 %; not independent of the choice: 5.1 t to the orbit published for 5.2 t (5.0 t in six-DOF) | 2026-12-25 |
 | Angara-A5 without an upper stage | pitch-over 3.5°, 7° in six-DOF, at 0.41 °/s | set by hand | F17's kick, and the fastest turn on which none of 100 dispersed flights is lost with its heavy payloads (F20) | 23.7 t (23.5 t in six-DOF) to 200 km from Plesetsk against 24.5 and 24 published; 24.55 t from Vostochny against 24.5 | 2026-12-28 |
 | Saturn V (AS-506) | S-IC tilt programme | input | FER Fig. 11-1 digitised (±0.5°); its frame turned to the local horizon with D5-15560-6's range angle (derived; the same table's flight-path angles are a check, a weak overlap: the angle is at most 1.7° by T+204 s) | OECO 65.8 km / 2,770 m/s against 66.1 / 2,764; SECO −0.9 s | 2026-10-01 |
@@ -148,9 +146,6 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
 | Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
-| Electron, designed ascent | the first stage's throttle, 69 to 84 %; 10 % of its load left at the cut-off (7, 5, 3 or 0 % for a heavy payload); 60 km at T+140 s | fitted | speed and height of the open webcasts (ten flights for the throttle and the 60 km, §3) | 8.4 and 10.9 % on 8 flights kept closed; the bound of 10 % missed in speed | 2026-12-28 |
-| Electron | the second stage's levels, 18.6 and 15.3 kN, and the batteries dropped 230 s after it lights | fitted | the same 12 webcasts (F7) | 390 s for the guide's 2 000 kg; the press kit has 387 | 2026-12-28 |
-| Electron | the batteries, 30 kg of the second stage's 220 kg empty; the kick stage's 20 kg of propellant | estimate | no document prints either; a thesis at TU Delft takes 40 kg for the batteries | — | 2026-12-28 |
 | crewed Soyuz | 3.57 s from a strap-on's strike to the loss of the vehicle, the core's thrust gone at the strike | input | Roscosmos's MS-10 timeline: strap-ons separated at 118 s, abort at 121.57 s; the core's tail section torn off (`COLLISION_TO_LOSS`) | abort at T+121.4 s | 2026-10-01 |
 
 Retired 2026-10-01: Soyuz-2.1a's 87 000 kg core load, held to the published clock, and its
@@ -732,19 +727,12 @@ insertion's height", below.
 
 | milestone | press kit | point mass | six-DOF | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| MECO | 144 s | 131.6 s (−9 %) | 131.8 s (−8 %) | ±14.4 s |
-| stage separation | 148 s | 135.6 s (−8 %) | 135.8 s (−8 %) | ±14.8 s |
-| second-stage ignition | 151 s | 139.6 s (−8 %) | 139.8 s (−7 %) | ±15.1 s |
-| fairing separation | 187 s | 184.0 s (−2 %) | 184.0 s (−2 %) | ±18.7 s |
-| SECO | 538 s | 500.2 s (−7 %) | 499.7 s (−7 %) | ±53.8 s |
-| kick-stage separation | 542 s | 505.4 s (−7 %) | 505.0 s (−7 %) | ±54.2 s |
-
-Re-measured 2026-12-28 with the second stage at the thrust its webcasts show (F7). Before it the second cut-off and the
-separation came at 394.8 and 400.0 s (−27 and −26 %). These are the vehicle's own guidance, with the first stage at full
-thrust. The ascent Launch searches for throttles the first stage as well: MECO 154.6 s, SECO 553.1 s and the separation
-557.1 s in the point mass, all six rows inside. There the second stage burns its last kilogram and the kick stage ends the climb, at
-T+645 s, where the press kit does not light it before T+3 125 s: SECO here is the second stage's own cut-off. This flight is in neither half of the comparison below ("Electron against its webcasts"), so its
-times are a check of their own, of planned figures.
+| MECO | 144 s | 138.2 s (−4 %) | 138.3 s (−4 %) | ±14.4 s |
+| stage separation | 148 s | 139.2 s (−6 %) | 139.3 s (−6 %) | ±14.8 s |
+| second-stage ignition | 151 s | 141.2 s (−6 %) | 141.3 s (−6 %) | ±15.1 s |
+| fairing separation | 187 s | 185.3 s (−1 %) | 158.6 s (−15 %) ✗ | ±18.7 s |
+| SECO | 538 s | 439.2 s (−18 %) ✗ | 439.5 s (−18 %) ✗ | ±53.8 s |
+| kick-stage separation | 542 s | 442.5 s (−18 %) ✗ | 442.8 s (−18 %) ✗ | ±54.2 s |
 
 **Ariane 64 VA267** (planned)
 
@@ -761,16 +749,21 @@ times are a check of their own, of planned figures.
 
 ### Findings
 
-**F7 (closed 2026-12-28). Electron's second stage burnt about 25 % too short.** The press kit runs it from T+151 s
-to T+538 s, 387 s, and the model ran it for 298 s, then for 257 s once it carried the guide's 2 000 kg (2026-12-23). Rocket
-Lab's Payload User's Guide (v7.0, 2022; v8.0 says the same) gives the stage "approximately 2,000 kg of propellant" and
-an example profile of 373 s, and at the published 25.8 kN and 343 s that load lasts 261 s: either the
-stage carries more, about 3 t, or it is throttled to about 70 % on average. **The webcasts say it is throttled.** The overlay's speed and
-height on twelve flights ask for 18.6 kN (72 %) from the ignition and 15.3 kN (59 %) once the spent
-batteries are dropped, at about T+385 s, and the panel of propellant left, shown on some of them, empties at that rate. With those
-two levels (`engineEvents`, `src/data/vehicles.ts`) the guide's 2 000 kg burn for 390 s; fourteen of the flights read took 382 to 406 s and F26 459.
-Full thrust stays in the parts catalogue, as published. Why Rocket Lab flies it so is not stated anywhere found. The 30 kg of the batteries are an estimate: the guides print no mass
-(a [thesis at TU Delft](https://repository.tudelft.nl/file/File_e4c16e56-301a-46bb-9628-0549813273ff) takes 40 kg).
+**F7. Electron's second stage burns about 25 % too short.** The press kit runs it from T+151 s
+to T+538 s, 387 s. The model runs it from T+141 s to T+439 s, 298 s. With the model's data
+(`src/data/parts.ts`, body `e2`: 2 300 kg of propellant, one Rutherford Vacuum at 25.8 kN and 343 s,
+about 7.7 kg/s), 298 s is exactly a burn to depletion. The real stage burns for longer, so it
+must carry more propellant (about 3 t at the same flow) or throttle below full thrust. Nothing
+reachable here says which. This is a vehicle-data finding, like F1, but unlike F1 no published
+stage mass exists to correct it (Rocket Lab does not publish them), so it is not applied.
+Rocket Lab's Payload User's Guide (v7.0, 2022) does not settle it either. It gives the second
+stage "approximately 2,000 kg of propellant" and "a burn time of approximately five minutes",
+and its own example profile runs the stage from L+162 s to L+535 s, 373 s. At the published
+25.8 kN and 343 s, 2 000 kg lasts 261 s at full thrust. The figures agree with each other only if
+the stage throttles to about 70 % on average, which the model does not do. The
+first stage is 4 % early, as PHYSICS.md §6a already records. Update 2026-12-23: the stage carries
+the guide's 2 000 kg and the first stage its 24.9 kN, so both burns are shorter still. The guide's
+own profile needs a throttle it does not publish, and the finding stays open.
 
 **F8 (closed 2026-10-01). Soyuz inserted into a 197 × 200 km orbit; the flight went to
 200 × 242 km.** The model aimed the third stage at a circular 200 km parking orbit and let the
@@ -785,57 +778,12 @@ published ones are above the surface: 187 × 229 km since 2026-12-25 (§3).
 13–33 km higher at fairing and core separation (10–17 km before its strap-on turn below); flying
 one stored pitch programme in both models it is 1.4 and 4.3 km higher (2026-10-01), which says the
 gap was the two models' different turns, not their dynamics. Ariane 64 is 14–68 km higher from booster
-separation onwards. Electron's six-DOF fairing left 27 s earlier than the point-mass one while it was
-released on the heating placard, which is reached sooner on the higher trajectory; on the guide's T+184 s,
-which it flies since, both models drop it at the same time. This is the same behaviour as F5 on Falcon 9, seen on four vehicles: the
+separation onwards. Electron's six-DOF fairing leaves 27 s earlier than the point-mass one,
+because it is released on the heating placard, which is reached sooner on the higher
+trajectory. This is the same behaviour as F5 on Falcon 9, now seen on four vehicles: the
 six-DOF ascent comes out of max Q steeper than the flights, while the point-mass ascent tracks
 the published altitudes (Ariane 64: 87.1 km against 87 km at booster separation, 128.5 km
 against 127 km at the fairing).
-
-### Electron against its webcasts (2026-12-28)
-
-**The data.** Rocket Lab's webcasts show the speed over the ground (km/h), the height (km) and a clock. They were read off recordings that play without an account (Dailymotion and archive.org): 33 flights have one (a 34th, F20, is known from a public spreadsheet), and 25 of them carry a known
-payload on today's version of the rocket (F14 and later). A rule written before any figure was read split the 25 by the hash of their names: 13 to shape the model, 12 closed until it was frozen. Three readers who had not seen
-the first figures read 200 stills again, and 193 agreed to the last digit. The rule, the split, every reading and the scorer are in `tests/fixtures/astro/evidence/lv-electron/`.
-YouTube asks for a sign-in and was not used, so flights that are only there are missing.
-
-**What the app flew.** Nine engines at full thrust from the pad to the cut-off, and a second stage at full thrust: 2.2 km/s at 56 km at T+110 s, where F35 (120 kg to 450 km) was at 1.2 km/s and 34 km. The first
-stage was empty 15 to 25 s early and the second 150 to 190 s early.
-
-**What changed.** The second stage's two levels (F7). For the ascent Launch searches for: a first stage at 69 to 84 % of its thrust (`BOOST_THROTTLE`), 10 % of its load left at the cut-off (`CORE_LEFT`; 7, 5, 3 or 0 % where the payload needs it), and one height at one time,
-60 km at T+140 s (`BOOST_PATH`). The second stage lights 3 s after the separation (4 s in the method as frozen, without a source), and the kick stage carries 20 kg of propellant and not 150: with 120 kg more aboard the whole rocket weighs the guide's 13 000 kg. No source prints these levels: they are read from
-flights, as Falcon 9's are. The 10 % is fitted (register, §1), and the 20 kg are an estimate.
-
-| | flights | the app before: height, speed | now: height, speed | now in six-DOF |
-| --- | ---: | ---: | ---: | ---: |
-| the half that shaped it | 12 | 32.2, 70.4 % | 5.8, 6.6 % | 6.1, 6.4 % |
-| **the closed half, opened once** | 8 | 43.8, 83.3 % | **8.4, 10.9 %** | 8.7, 10.4 % |
-
-Each figure is the mean over the flights of the mean relative difference on rows 10 s apart, from T+20 s to the second cut-off.
-
-**The bounds, set beforehand.** Height at most 10 %: holds. **Speed at most 10 %: fails, by 0.9 of a point.** Nearer than before on 7 of 10 flights: all 8, in height and in speed. No flight more than 5 points farther: the least gain is 24.7. Every flight reaches its orbit: 12 of 12 in the point mass, **11 of 12 in
-six-DOF** (F34, below). Cut-offs within 10 %: all thirteen shown, nine first and four second, the farthest 8.1 %. Every row within 5 % (class B): no, so Electron's ascent stays class C. The closed half is spent.
-
-| closed flight | mission | rows | before: height, speed | now: height, speed |
-| --- | --- | ---: | ---: | ---: |
-| F34 | 224 kg to 600 km, 44°, Wallops | 30 | 38.6, 69.1 % | 7.6, 7.0 % |
-| F37 | 11 kg to 550 km, 32.7° | 36 | 44.2, 83.4 % | 7.1, 10.4 % |
-| F63 | 100 kg to 550 km, 97.5° | 11 | 30.0, 67.8 % | 5.3, 3.9 % |
-| F78 | 64 kg to 550 km, 45°, Wallops | 7 | 70.9, 130.4 % | 13.3, 31.9 % |
-| F81 | 100 kg to 540 km, 97.4° | 5 | 50.3, 77.3 % | 7.9, 4.2 % |
-| F91 | 100 kg to 552 km, 42° | 36 | 39.1, 82.8 % | 10.0, 12.3 % |
-| F93 | 100 kg to 575 km, 42° | 35 | 36.5, 71.5 % | 8.5, 5.0 % |
-| F94 | 100 kg to 575 km, 38° | 36 | 41.1, 84.2 % | 7.2, 12.6 % |
-| *F60, F73, F76, too few rows to grade* | *138, 100 and 138 kg* | *3, 4, 4* | *52.8, 82.8; 42.0, 74.3; 58.5, 80.4 %* | *6.5, 11.1; 3.4, 8.8; 7.6, 3.8 %* |
-
-*F78 makes the miss.* The other seven average 7.9 % in speed. F78 is slower than the model by 31 to 36 % on its three rows of the first stage (T+70 to T+88 s), and F91 and F94 by 12 to 23 % from T+60 to T+100 s: those flights held the first stage back more than the mean of the twelve. F93, the same mission as
-F91, did not, so neither the payload nor the orbit says which flight will. The model flies one programme for all.
-
-*F34 in six-DOF.* 224 kg to 600 km is near the most the rocket takes there. The six-DOF second stage ran dry a little short, the kick stage finished the climb on its 120 N and had too little left to raise the perigee: 198 × 362 km. Mended after the opening, so this is no evidence: a six-DOF ascent whose last stage
-cannot pay the burns it still owes now gives way to one that leaves less in the first stage (`asRigid`, `src/physics/ascent-design.ts`). F34 then takes 1.25 times the pitch-over and ends on 600 × 610 km. No other flight of the comparison moves with it.
-
-**Where it is still off.** The first two minutes, as above. The first cut-off is 149 or 155 s for every payload compared here (162 or 168 s where 3 or 0 % is left), where the flights' range from 144.5 to 161. For 150 kg and more to 640 km the
-kick stage has to end the climb, with about 95 s of thrust right after its separation, where the press kit of "No Time Toulouse" first lights it at T+3 125 s. The burn after the insertion is the app's own. Nothing here checks the kick stage.
 
 ### Soyuz-2.1a flies its stored pitch programme (2026-10-01)
 
@@ -1783,8 +1731,9 @@ have asked for 0.43 °/s. The strap-ons and the core fall as they do in the firs
 with 2.5 t. From 3 t on the stage falls short of its zone at the rate flown, and from about 4 t at any rate; nothing is published for such a launch.
 
 *The Briz-M's tank.* The Briz-M carries 14.6 of its 19.8 t of propellant in a ring tank that it drops when it is empty
-([ILS's guide for Proton-M](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), p. A-4; the statement names the tank and its jettison too), 1 000 kg
-(GCAT's satellite catalogue, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5, and on Proton-M since 2026-12-29 (F21).
+([RussianSpaceWeb](http://www.russianspaceweb.com/briz.html); the statement names the tank too), 1 000 kg
+(GCAT's stage list, "Briz-M DTB"). The app kept it aboard to the end. `StageSpec.dropTank` lets it go, on Angara-A5; Proton-M's Briz-M has the same tank
+and is left as it was, for a change of its own.
 
 *What it was checked with.* No figure was chosen to meet these; the drop zones above were not used again. The 5.2 t are no independent check all the same: missing them is what led to the turn by payload, and the dispersed flights
 carry that payload to that orbit. "Masses only" is the same vehicle before the programme, the pitch-over and the tank. The payloads are the point mass's, in steps of 0.1 t, and in all three columns with F18 mended, a fault of the
@@ -1846,7 +1795,7 @@ The model's 23.8 t lies between them. From Vostochny, at 51.7°, it takes the 24
 - The Briz-M keeps the app's 19 800 kg of propellant, the figure of ILS's Proton guide too. The statement has the same mass
   filled (22.16 t) but at most 18.8 t in the tanks, and the burns published for flights 1 and 2 add up to about 18.8 and 18.5 t. It moves little: with 18.8 t in the
   app's Briz-M the model takes 5.3 t to the high transfer orbit, being lighter under the URM-2, and 2.6 t to geostationary orbit. Both figures of the statement together would make the stage a ton heavier empty, and then
-  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage, with the same 19 800 kg (F21).
+  neither flight's payload (2.0 and 2.4 t) reaches geostationary orbit, as both did. Proton-M flies the same stage, so it is left for a change of its own.
 - The final thrust stage: *Novosti Kosmonavtiki* 02/2015 names none for flight 1's core, and gives the URM-2 one of 2.5 s at T+730.9 s without its level. The core
   keeps the strap-ons', which costs 65 kg on three stages; the URM-2 has none.
 - The app launches to the lowest plane the pad gives (62.98° for a transfer orbit), 0.2 to 0.4° under the statement's, so there its stages
@@ -1897,7 +1846,7 @@ Point mass, from each vehicle's first site to geostationary orbit, with an inert
 | Long March 5, 3 500 kg | 35 578 × 35 716 km at 18.2° | 35 712 × 35 718 km at 0.0° |
 | H3, 1 000 and 2 000 kg | 24.1 and 23.7° off the plane | 0.0° |
 
-With half of their transfer-orbit rating Proton-M (until F21; it arrives since, with 46 m/s left), Atlas V and Long March 3B/E and 5 still miss: they run dry on the way now, the last three on that detour, where those three used to stop 18 to 24° off the plane with
+With half of their transfer-orbit rating Proton-M, Atlas V and Long March 3B/E and 5 still miss: they run dry on the way now, the last three on that detour, where those three used to stop 18 to 24° off the plane with
 propellant left. Vulcan arrives with half of its rating and 23 m/s left. H-IIA 202 does not arrive with 1 230 kg either: it runs dry at 13.8°, and used to stop at 24.2° with propellant left. Ariane 64, whose pad is 5° from the equator, moves by minutes.
 Angara-A5 to the orbit of GPS arrives as before, with 2.6 t an hour sooner and with 150 m/s more left, with 5.2 t 48 minutes later.
 
@@ -1909,7 +1858,7 @@ other flight in Watch fly the same as a point mass; in six-DOF only the flights 
 Of the lessons' flights one moves, 13.1 (Proton-M with 1 t to geostationary orbit): it arrived before too, with propellant to spare, at 35 693 × 35 696 km after 22 h, and arrives now at 35 677 × 35 679 km after 16. Its period is 1 430.65 min, so the lesson takes an
 answer within 7 min instead of 5, which is what keeps the sidereal day (1 436.07) right and the solar day (1 440) wrong.
 
-A Monte Carlo run, always six-DOF, was given up as lost after 30 h, where Proton-M needs 37 h to geostationary orbit with 2 t and 76 h (57 since F21; Angara-A5 takes 74 with the same satellite from Plesetsk) with the catalogue's communications satellite, which finishes on its own engine. It is followed
+A Monte Carlo run, always six-DOF, was given up as lost after 30 h, where Proton-M needs 37 h to geostationary orbit with 2 t and 76 h with the catalogue's communications satellite, which finishes on its own engine. It is followed
 for 96 h now, and so is the mission in the check behind "the rocket's standard ascent misses this orbit", which stopped after 6 h.
 
 In six-DOF, which is what the app opens on, it cost Angara-A5 and Proton-M their orbit. The other five trimmed at once there too, but their flights went on to the second change and arrived, and they arrive as before:
@@ -2000,51 +1949,10 @@ coming home and 21.7 t to 200 km, on 190 × 211 km with 1,235 m/s left. And Soyu
 In six-DOF the URM-2 has jets for roll only, as before, so after its cut-off nothing holds its nose. Left as it was, on eight of the fifteen vehicles with strap-ons: for the last 0.7 to 3 s before they
 separate, empty, the Δv readout has the core carry them to its end, and shows 2,000 to 4,000 m/s too little at half the rated payload (from 1,300 near the full one to 8,200 with next to nothing on top).
 
-**F21. Proton-M's Briz-M carried its empty tank to the end.** It is the stage of Angara-A5 (F17): 14.6 of its 19.8 t of propellant are in an auxiliary tank around the core, and ILS's guide for Proton-M
-([Rev. 7, 2009](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), §2.3.2 and p. A-4) has it jettisoned "following depletion". The app dropped it on Angara-A5 since #368 and
-kept it on Proton-M. It goes there too now, with the same figures: 14 600 kg of propellant and 1 000 kg empty ([GCAT's satellite catalogue](https://planet4589.org/space/gcat/tsv/cat/satcat.tsv), "Briz-M DTB", for example 2001-014B from the first Proton-M; the guide prints no mass for the tank alone). Nothing else of the vehicle changed.
-
-The guide rates Proton-M with a Briz-M to three orbits (its table 2.2-1, the payload with its adapter). The heaviest payload the model delivers to each, in steps of 50 kg as a point mass and of 100 kg in six-DOF, on the vehicle's own guidance:
-
-| orbit | published | point mass, before | point mass, now | six-DOF, before | six-DOF, now |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| geostationary, 35 786 km at 0° | 3.25 t | 2.90 t (−11 %) | 3.50 t (+8 %) | 2.9 t | 3.4 t |
-| 4 120 × 35 786 km at 23.2° (1 500 m/s to geostationary) | 6.15 t | 6.60 t (+7 %) | 7.00 t (+14 %) | 6.6 t | 7.0 t |
-| 2 175 × 35 786 km at 31.1° (1 800 m/s) | 6.92 t | 7.50 t (+8 %) | 7.85 t (+13 %) | 7.5 t | 7.8 t |
-
-So it now reaches geostationary orbit with the payload its operator rates it for, which it did not; with 3.25 t it ran dry on 31 496 × 35 539 km at 1.4°, and now arrives with 165 m/s left. To the two transfer orbits, where it was over its rating already, it is
-further over.
-
-What is left between 8 and 14 % is not explained by the tank. Three published figures would take some of it. Each was flown here by itself, as a point mass, and not taken:
-
-| figure | geostationary | 4 120 × 35 786 km | 2 175 × 35 786 km |
-| --- | ---: | ---: | ---: |
-| as the app has it: 2 370 kg empty, 19.8 t of propellant (ILS's web page on the stage) | 3.50 t | 7.00 t | 7.85 t |
-| 2 500 kg empty (the guide, p. A-4) | 3.40 t | 6.90 t | 7.70 t |
-| 2 600 kg empty (GCAT's satellite catalogue: the stage 1 600 beside the tank's 1 000; GCAT's list of stages has the app's 2 370) | 3.30 t | 6.80 t | 7.60 t |
-| 18.8 t of propellant (at most, in F17's environmental statement) | 3.30 t | 6.95 t | 7.85 t |
-
-Either of the last two brings the geostationary payload within 2 % of its rating, both together 6 % under it (3.05 t); the transfer orbits stay 10 to 13 % over with any one of them. The guide's payloads also keep a propellant margin of 2.33 standard deviations, which the model does not:
-by its §2.4.4 (40 to 45 kg for 3 instead of 2.33) that is about 0.15 t to a transfer orbit.
-
-What moves in flight:
-
-| flight, point mass | before | now |
-| --- | --- | --- |
-| 1 t to geostationary orbit (lesson 13.1; heights as the event log has them) | 35 677 × 35 679 km after 16.4 h, 1 181 m/s left | 35 679 × 35 681 km after 16.4 h, 1 910 m/s left |
-| 2 t to geostationary orbit | after 37.1 h, 483 m/s left | after 37.1 h, 960 m/s left |
-| the communications satellite, 5.5 t, to geostationary orbit, its own engine finishing | after 76.4 h | after 57.0 h |
-| the same to a transfer orbit | after 18.6 h, 1 242 m/s left | after 18.7 h, 1 421 m/s left |
-| the crew ship, 7.15 t, to the station | after 1.10 h, 3 117 m/s left | the same, 3 247 m/s left |
-| 6 228 kg to a transfer orbit (90 % of the rating) | after 17.1 h, 999 m/s left | after 17.3 h, 1 153 m/s left |
-
-The low orbits end where they did, and the limits to 420, 500 and 550 km stay (9.4, 9.4 and 9.3 t in steps of 50 kg), because the Briz-M has not emptied the tank by then; with 9.5 t it is too weak to hold the climb, with the tank or without it. Only the limit to the polar orbit
-at 800 km moves, from 6.45 to 6.6 t (6.25 to 6.35 t miss it, before and now): the tank is still aboard at the end there, but the ascent is planned on the larger Δv. The separations of Telstar 14R keep their times (T+116.2, 334.1 and 579.3 s, the fairing at 345.1); the Briz-M's first cut-off comes 2 s sooner. In six-DOF 5 t reach the transfer orbit with 1 631 m/s left, where it was 1 430, and 2.5 t reach geostationary orbit with 611, where it was 210.
-
-In the Build section the computed payload to a transfer orbit goes from 9 257 to 9 349 kg, of which about 70 are real, and the one to a low orbit from 9 406 to 9 424, of which 10 are: the search stops within 85 and 210 kg, in steps that grow with the vehicle's Δv. The table of stages splits the Briz-M's Δv in two, and
-Proton-M no longer has a comparison with the best split: that method keeps a stage's dry mass to its end, and says so for a stack that drops a tank.
-
-*As on Angara-A5,* the model lets the tank go on the step after it is empty, engine burning; the real engine stops for two minutes for it (the guide, §2.3.2), or drops it after the burn.
+**F21. Proton-M's Briz-M carries its empty tank to the end. Open.** It is the stage of Angara-A5 (F17): 14.6 of its 19.8 t of propellant are in an auxiliary tank around the core, and ILS's guide for Proton-M
+([Rev. 7, 2009](https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf), §2.3.2 and p. A-4) has it jettisoned "following depletion". The app drops it on Angara-A5 since #368 and keeps it on Proton-M.
+So 3.25 t, the guide's rating to geostationary orbit, run dry before they reach it; the model's limit there is 2.90 t. Dropping the tank was flown on 29 December 2026 and is held back: the limit to geostationary orbit becomes 3.50 t, but the two transfer orbits that the guide rates
+(6.15 t to 4 120 × 35 786 km at 23.2°, 6.92 t to 2 175 × 35 786 km at 31.1°), where the model is 7 and 8 % over already, would be 14 and 13 % over. What makes it too strong there has to be found first.
 
 **F22. Soyuz-2.1b's Fregat burns twice as long as planned.** The two launch kits above are the first timelines of flights of its own. Up to the Fregat's first ignition every time is inside the tolerances but one, the fairing's from Baikonur. What misses, or only looks right:
 
@@ -4337,15 +4245,15 @@ its LEO rating (recorded after a probe, not tuned):
 | vehicle | the real first stage's Δv against the loss-free optimum's |
 | --- | --- |
 | Saturn V | +2.13 km/s |
-| Proton-M | +0.02 km/s, until its Briz-M dropped its tank (§4, F21): no comparison since |
-| Falcon 9 | −0.04 km/s (−0.15 when first recorded) |
-| Electron | no optimum at its own Δv since 2026-12-28 (−0.72 km/s with 150 kg in its kick stage) |
+| Proton-M | +0.02 km/s |
+| Falcon 9 | −0.15 km/s |
+| Electron | −0.72 km/s |
 | Long March 2D | −1.62 km/s |
 | Starship | −2.44 km/s |
 | Vega-C | no optimum at its own Δv |
 
 The page first said that real first stages "usually" take more, because they pay the gravity and
-drag losses. Both halves were wrong. The catalogue goes the other way three times out of four (four out of six while Proton-M and Electron were compared), and
+drag losses. Both halves were wrong. The catalogue goes the other way four times out of six, and
 the two splits are compared at the same total ideal Δv, where the payload ratio depends only on
 each stage's ideal Δv: a loss of fixed size cannot move the optimum, whichever stage pays it.
 Only losses that depend on the split, or structural ratios that change with a stage's size, can.
@@ -4434,7 +4342,7 @@ the flight or the planner makes are held to that decision:
 - **The catalogue** at half its LEO rating: no vehicle fails. It raises nine warnings, recorded:
   four kick stages under the planner's 1.6 m/s² (Proton-M, Angara-A5, Vega-C, Electron) and the
   five places above. The propellant-fraction band, 0.51–0.97 against the catalogue's 0.516–0.962,
-  is an estimate of what is plausible, not a physical limit. (Since 2026-12-25 it begins at 0.50: the lowest is Vega-C's AVUM+, 0.5005 with its hydrazine and helium in its dry mass, §10; the highest is Falcon 9's second stage, 0.964. Since 2026-12-28 it begins at 0.33: the lowest is Electron's kick stage, 0.333 with 20 kg of propellant, §10.)
+  is an estimate of what is plausible, not a physical limit. (Since 2026-12-25 it begins at 0.50: the lowest is Vega-C's AVUM+, 0.5005 with its hydrazine and helium in its dry mass, §10; the highest is Falcon 9's second stage, 0.964.)
 - **Not checked:** a body of one's own may state a dry mass below its engines' mass (100 kg with
   an RD-180 is accepted without a flag).
 
@@ -4560,7 +4468,7 @@ the same published figure.
 | Long March 2D LEO (200 km × 41°, Jiuquan) | 3 500 | 3 165, 0.904 | 3 121, 0.892 | 3 522, 1.006 | met |
 | Vega-C LEO | 3 300 | 4 330, 1.312 | 4 371, 1.325 | 5 188, 1.572 (2026-12-25: 5 106, 1.547 with its coasts; 4 095, 1.241 with its manual's masses too) | **missed** (on the bound since 2026-12-25) |
 | Ariane 64 LEO | 21 600 | 26 274, 1.216 | 26 274, 1.216 | 26 416, 1.223 | met |
-| Electron LEO | 300 | 315, 1.050 | 311, 1.037 | 346, 1.153 (442, 1.473 on its lighter kick stage, 2026-12-28) | met, **missed** since 2026-12-28 |
+| Electron LEO | 300 | 315, 1.050 | 311, 1.037 | 346, 1.153 | met |
 | Falcon 9 GTO | 8 300 | 6 832, 0.823 | 6 756, 0.814 | 9 306, 1.121 | met |
 | Ariane 64 GTO | 11 500 | 13 328, 1.159 | 13 328, 1.159 | 13 500, 1.174 | met |
 
@@ -4570,8 +4478,6 @@ the same published figure.
   The burns after insertion limited the rating in that check, so
   the 200 km convention does not explain the LEO miss on its own. What is left may come from AVUM+'s burns,
   counted as instantaneous (2.42 kN under a 4 t payload burns for minutes), and from the solid stages.
-- **Electron's miss came with better data** (2026-12-28). Its kick stage lost 130 kg of propellant, an estimate that left the rocket heavier than its guide (§3), and a rating is flown on the vehicle's own guidance, which keeps the first stage
-  at full thrust. On the throttled ascent that Launch flies, 370 kg still reaches the same 200 km orbit and 380 kg does not: 1.2 to 1.3 times the published figure. A payload over the published rating is refused in Launch as before; the figure shows in Build only. It is kept as a miss, not tuned.
 - **The method was changed after its first result.** The first method judged a payload delivered by
   the verdict and the probe alone. It gave Falcon 9 17 005 kg to GTO (2.05 × published) and
   Ariane 64 26 303 kg (2.29 ×), about what each lifts to LEO, because the probe stops at the
@@ -5660,107 +5566,21 @@ speaker has still to read the Russian and Thai of Phase 4.
 
 ## 10. Re-running
 
-### Electron in air its ascent was not searched in (2026-12-29)
+### Falcon 9's search in still air, and an engine lost (2026-12-29)
 
-The app's Monte Carlo flies one design through draws of wind, density, thrust and mass. The ascent searched for Electron since the section on its thrust (below) had not been flown so before it was proposed, and it lost flights that main's does not. Two causes and their mends are in [S20-LV](development/plan/S20-LV.md) §19:
-the design now stores its nominal flight's pitch by speed, as Falcon 9's does (`STORED_TURN`), and the pitch-over ends at the first of those speeds at the latest. Twelve draws (seed 1, runs 0 to 11) to 500 km at 97.4° from Mahia, each flown in six-DOF to the end of the mission:
+These came up when Phase 4's last changes were put together, some of them on work that is not merged yet. They are no part of Falcon 9's exam (S20-LV §18) and leave it where it stood: 1.94 and 2.02 % on its 21 flights, four of which were flown again on the finished code and are the same to the last figure.
 
-| payload, and how the ascent was searched | main | [#377](https://github.com/ROYIN001/Orbitlab/pull/377) as proposed | now |
-| --- | --- | --- | --- |
-| 100 kg of CubeSats, six-DOF | 12 on target | 6 on target, 2 off it, 4 lost | 12 on target |
-| a 100 kg Earth-observation satellite, six-DOF or point mass (flown by the Electron thread) | 11 on target, 1 off it | 5 on target, 7 lost | 12 on target (point mass) |
+- *A search in still air.* An ascent whose turn is stored (`STORED_TURN`, `src/data/insertion-practice.ts`) is a programme. It is searched in still air now and flown with the stored turn in the mission's wind; it was searched in that wind before. Only the six-DOF feels a wind. In the 40 s after the cut-off the nose turns by 7° with 5 t, 10° with 16.5 t, 8° with 1 t and 24° with 3 t back to land, in calm air, crosswind and shear alike.
+- *Dispersed flights.* 5 t from the Cape to 500 km at 28.6° and 16.5 t to 279 km at 53.2°, in the app's crosswind and in the wind that changes with height, 12 draws each: all 48 end on their target.
+- *The end of the pitch-over.* It lasted until the velocity over the ground had turned by its angle, which a head wind puts off. It ends at the first speed of the stored turn now, at the latest. A nominal flight ends it before that, so none moves.
+- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it, and 16.5 t with an engine lost at T+40 s fell short of their orbit. The others make it up now, up to full thrust. With the engine lost at T+1, 5, 10, 15, 20, 30 or 40 s and 5, 10 or 16 t to a drone ship, 21 of 21 flights reach their orbit as a point mass, and 6 of 6 in six-DOF (5 and 16 t).
+- *Another pitch-over* from the auto-tuner or through WebMCP drops the stored turn, as one set by hand did already; the design's own keeps it.
 
-The version of this branch was flown so on ten missions searched as a point mass, 12 draws each, and all 120 end on their target:
-
-| mission | m/s left at the second cut-off: mean, least |
-| --- | ---: |
-| 50 kg to 585 km at 97.55°, Mahia | 974, 915 |
-| 100 kg of CubeSats to 500 km at 97.4°, Mahia | 545, 495 |
-| the same with an Earth-observation satellite | 303, 244 |
-| 150 kg to 500 km at 50°, Wallops, in the app's crosswind | 433, 382 |
-| 150 kg to 700 km at 98.2°, Mahia | 238, 188 |
-| 200 kg to 500 km at 97.4°, Mahia | 242, 199 |
-| 224 kg of CubeSats to 300 km at 97.4°, Mahia | 336, 290 |
-| the same with an Earth-observation satellite | 155, 40 |
-| 224 kg to 600 km at 44°, Wallops (F34) | 270, 232 |
-| 300 kg to 300 km at 42°, Mahia | 251, 203 |
-
-Five searched in six-DOF, as Launch does when that model is set, end on their target too, 60 of 60:
-
-| mission, searched in six-DOF | m/s left at the second cut-off: mean, least |
-| --- | ---: |
-| 30 kg to 500 km at 97.4°, Mahia | 1,644, 1,592 |
-| 50 kg to 585 km at 97.55°, Mahia | 979, 920 |
-| 100 kg to 500 km at 97.4°, Mahia | 550, 500 |
-| 150 kg to 500 km at 50°, Wallops, in the wind that changes with height | 440, 389 |
-| 224 kg to 300 km at 97.4°, Mahia | 341, 294 |
-
-Falcon 9 is searched in still air too since this day, and was flown the same way: 5 t from the Cape to 500 km at 28.6° and 16.5 t to 279 km at 53.2°, in the app's crosswind and in the wind that changes with height, 12 draws each. All 48 end on their target.
-
-What is left has to pay the burns still owed: 85 m/s from 200 × 500 km to the circle, 112 to 600 km and 138 to 700, and 5 to 10 at 300 km. The spread of what is left is 30 to 40 m/s, but for the Earth-observation satellite of 224 kg, where the kick stage sometimes ends the climb.
-
-Readers of the merged branch found four more faults of the same ascent, which main's has not, and all are mended:
-
-- *The nose at staging.* In six-DOF it swung by up to 28° between the first stage's cut-off and the second's ignition, on light and sun-synchronous flights (F32: 32° above the horizon at the cut-off, 59° ten seconds later). The cut-off left it 3 to 5° off the airflow and no engine steers for 8 s.
-  A design with a stored turn now brings the nose to the airflow over the last 6 s of burn at full thrust, 8 to 9 s of flight at Electron's throttle, and holds it there until the next ignition, or until the air is too thin to turn it (src/physics/guidance.ts). On the 23 real missions it is never more than 6.4° from where it was at the cut-off.
-- *A search in the wind.* Eastward the app's crosswind comes largely from behind. Searched in it, 150 kg from Wallops to 500 km at 50° flew low, was at 43 km at T+140 s, had that turn stored and turned over after staging; in the wind that changes with height no ascent was found at all. A vehicle that stores its turn is now searched in still air, and flown with the stored turn in the mission's wind: 60 km at T+140 s in each wind.
-- *Too little to spare.* 224 kg to 300 km reached its orbit with 37 m/s left, and three of seven drawn flights ran dry. A remainder in the first stage is kept only where the mission has 100 m/s to spare after the burns it owes, about three standard deviations of the drawn flights; where no remainder leaves that much, the one with the most to spare is flown. F34 (224 kg to 600 km) keeps 5 % for it, where it had 7. A six-DOF flight whose nose ends up pointing backwards is refused, whatever orbit it reaches.
-- *A stored turn that was not the flight's.* The auto-tuner and WebMCP changed the pitch-over and kept the turn; and where the kick stage ends the climb, near the rating, no turn was stored, because the flight was compared with the orbit aimed at and not with the one it had reached.
-
-The second stage lights 3 s after the separation again, as before 2026-12-28: the 4 s had no source. On 21 webcasts that show both, separation to ignition is 2.7 s on average and cut-off to ignition 6.6 s; the app has 3 and 7.
-
-Falcon 9's exam comes out the same (1.94 and 2.02 %; four of its 21 flights, flown again after these mends, are the same to the last figure). Electron's closed eight are at 8.35 and 11.02 % as a point mass and 8.19 and 10.69 % in six-DOF, where the version before these mends had 8.55 and 10.49, and 8.25 and 10.18: the earlier ignition is worth about 0.3 of a point in speed, and F34's smaller remainder the rest. None of it is evidence, since the flights were open. All 23 reach their orbits in both models.
-`tests/ascent-design.test.ts` holds one draw that broke up, one with the head wind, the table itself, and a case of each of the four: the nose at staging, the search with a wind from behind (in six-DOF, since the point mass feels no wind), 224 kg to 300 km, and the tuner. `tests/mcp.test.ts` holds WebMCP's. Two guards have no mission that needs them any more, and so no test: the refusal of a flight that turns over, and the search in the mission's own wind where the stored turn misses. The launch in Watch is searched again: the same figures, with the turn stored.
-An engine lost in the first 40 s no longer costs such a flight either, on Electron or Falcon 9 (the bullet "One engine out" below).
+`tests/ascent-design.test.ts` and `tests/mcp.test.ts` hold these. Two guards have no mission that needs them and so no test: a six-DOF flight whose nose ends up pointing backwards is refused, and the search is made in the mission's own wind where the stored turn misses.
 
 ### A forecast that threw on a revolution's last step (2026-12-29)
 
-The unit suite's tuning of every vehicle stopped with "Invalid apsis root time tolerance" on Electron with 150 kg. The fault is older than this work and no vehicle's own. A burn is planned on the lowest and highest point of the revolution after it (`physicalApsides`, `src/physics/rigid/orbit-prediction.ts`), sampled in steps of 30 s and more, and the last step is whatever the others leave. Here that was 5.3 µs, the lowest point was at its end, and the search that refines it refuses a step shorter than its tolerance of 10 µs. The error left the planner and would have ended the flight. A sample that close is now taken as it is. No flight that ran before changes. `tests/rigid-orbit-prediction.test.ts` holds the state that threw.
-
-### Proton-M's Briz-M drops its tank (2026-12-29)
-
-F21 (§4) has the change and what it moves. No other vehicle's figures or flights change. The fleet test flies five of Proton-M's twelve rows as a point mass, and all five end on their orbit, as before:
-
-| row | payload | before | now |
-| --- | --- | --- | --- |
-| 500 km, 25 % | 5,750 kg | 3,554 m/s left | 3,725 m/s left |
-| the station, 25 % | 5,750 kg | 3,598 m/s left | 3,769 m/s left |
-| transfer orbit, 25 % | 1,730 kg | 3,152 m/s left | 3,682 m/s left |
-| transfer orbit, 50 % | 3,460 kg | 2,120 m/s left | 2,418 m/s left |
-| transfer orbit, 90 % | 6,228 kg | 999 m/s left | 1,153 m/s left |
-
-Of the seven it leaves out only the lightest to the sun-synchronous orbit arrives (5,750 kg, 2,698 m/s left before and 2,868 now); Baikonur may not launch that way.
-
-The setup panel's verdict was set beside the flight, both as a point mass, on the app's twelve orbits with 0.5 to 10 t in steps of 0.5 t, 240 missions, all launched at 12:00 UTC. That is outside the launch windows of the station and of the sun-synchronous orbit, so ten payloads to the one and nine to the other miss for the hour alone; in their windows those nineteen arrive, before and now. No payload that arrived before misses now. Those that arrive for the first time are 6.5 t to the GPS and GLONASS orbits and to a
-polar one, 9.5 t to a transfer orbit, 6 t to a Tundra orbit, and 3 and 3.5 t to geostationary orbit. "Ready" is said of six missions that run dry on the way, 7, 7.5 and 8 t to GPS and to GLONASS, where it was seven: 6.5 t to both and 6 t to Tundra arrive now, and 8 t to
-both, refused before, is called ready since the tank counts. The panel counts the whole Δv of the Briz-M for the burns after the ascent, while 0.3 to 0.5 km/s of it go into finishing the ascent. It did so before this change, and that is not mended here.
-
-Taken again, each with its reason beside it: Proton-M's two rows of `tests/d01-fleet-fingerprint.test.ts`; its row of `tests/heavy/sixdof-fingerprint.test.ts`; the fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`; the hours of the communications satellite's flight
-in `tests/transfer-at-node.test.ts` (Angara-A5's from Plesetsk, 74 h, stands beside it now, as the longest); and the vehicles that `tests/design-staging-model.test.ts` compares with the best split. Soyuz-2.1b's plans (F22) add rows and change no flight.
-
-### Electron's thrust from its webcasts (2026-12-28)
-
-What F7 and "Electron against its webcasts" (§3) change moves Electron alone on nominal flights (an engine out is below): of the 30 point-mass fleet flights recorded in `tests/d01-fleet-fingerprint.test.ts` its one row moved, and the other vehicles have the same figures
-(`tests/d01-vehicles-identity.test.ts`). All nine of its rows in the fleet matrix reach their orbits on its own guidance as before, with the second cut-off 89 to 108 s later. The press kit of "No Time Toulouse" agrees on all six rows in both flight models, where two of the six missed. Its computed
-rating to a low orbit rose from 346 to 442 kg and misses its bound (§8). A second stage given another engine in Build loses these thrust levels, which are that engine's; before, no engine that can be swapped had any.
-
-Two more things show in Build. Its rating to a transfer orbit is 0 kg, as in the catalogue (127 before, on the kick stage's 150 kg). And the range of propellant fractions outside which it warns is the
-catalogue's own, so it now begins at 33 % and not 50: a kick stage of 40 kg with 20 kg of propellant would otherwise be called implausible.
-The staging page takes a structural ratio up to 0.7 (0.6 before), for the same stage, and says that Electron's stages have no optimum at its own Δv, as Vega-C's have none.
-
-An independent review of the change, before it was merged, found what the new levels and the dropped batteries had left behind. All of it is mended, the first four with their tests in `tests/engine-programme.test.ts`, `design-budget.test.ts` and `monte-carlo.test.ts`:
-- *The plans of the burn ahead* knew neither the 30 kg of batteries nor, in two of them, the two levels: the Δv left jumped by 180 m/s when the batteries went, and PEG called ordinary flights short. The Δv left, Build's stage table, PEG's profile and the ascent plan now count both (`VehicleModel.settingsAhead`); the table says 390 s for the second stage (261 before). The test stand still runs an engine at full thrust.
-  A flight near the second stage's limit, such as 100 kg to 500 km sun-synchronous, is still called short, and rightly: the kick stage ends its climb, with some 146 s of its thrust. The real second stage does it alone, so that stays open.
-- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it and an engine lost in the first 30 s cost the flight. The others now make it up, up to full thrust (`tests/engine-programme.test.ts`: lost at T+1, 10, 30 or 100 s, 100 kg still reaches 500 km). It is so for Falcon 9's points too, but at first a Falcon 9 that lost the engine at T+20 s or earlier was still lost, and one with 16 t at T+30 s. With the turn stored as well (S20-LV §19), 49 of 49 flights as a point mass reach their orbit: an engine lost at T+1, 5, 10, 15, 20, 30 or 40 s, Falcon 9 with 5, 10 and 16 t to a drone ship and Electron with 50, 100, 150 and 200 kg.
-- *The Monte Carlo* spread the second stage's thrust and specific impulse on the engine it carries on the pad, which its first level then replaced: the spread had no effect. It now spreads the levels as well.
-- *On the pad* the first stage burns at the 74 % its programme starts with, not at full thrust: the thrust-to-weight at lift-off reads 1.3 and not 1.8, and the cut-off comes 0.8 s later. A stage whose engine has died keeps its batteries.
-- *In the app:* the note under a designed Electron ascent gives Electron's own check, and the launch in Watch flies the new ascent.
-
-The scores of §3 are those of the frozen method, before these mends. What ships is a little different, on flights that were open by then, so this is no evidence: 8.35 and 11.02 % on the closed eight in the point mass and 8.19 and 10.69 % in six-DOF, 6.01 and 6.53 % and 5.86 and 6.29 % on the twelve that shaped it (with the mends of 2026-12-29 above; 8.55, 10.49, 8.25, 10.18, 5.96, 6.28, 5.83 and 6.06 before them).
-The speed is still over its bound. All 24 flights reach their orbits in both models. `rows.csv` of the evidence folder has these rows as `ship` and `ship6`.
-
-Taken again, each with its reason beside it: that fingerprint, `tests/fixtures/vehicles-pre-d01.json` (only Electron differs), `tests/fixtures/i18n/eo-i18n-1.json` (three new texts in each language, for the batteries and the note), one row each of `tests/design-ratings.test.ts` and `tests/design-staging-model.test.ts`,
-three designed rows of `tests/fleet-harness.ts` and the list of `tests/validation/timelines.test.ts`. In the heavy suite the same list in `tests/heavy/validation-timelines.test.ts` and Electron's hash in `tests/heavy/sixdof-fingerprint.test.ts`; a new file there, `electron-remainder.test.ts`, flies F34 (§3).
+The unit suite's tuning of every vehicle stopped with "Invalid apsis root time tolerance" on Electron with 150 kg, on a branch with work that is not merged yet. The fault is older than this work and no vehicle's own. A burn is planned on the lowest and highest point of the revolution after it (`physicalApsides`, `src/physics/rigid/orbit-prediction.ts`), sampled in steps of 30 s and more, and the last step is whatever the others leave. Here that was 5.3 µs, the lowest point was at its end, and the search that refines it refuses a step shorter than its tolerance of 10 µs. The error left the planner and would have ended the flight. A sample that close is now taken as it is. No flight that ran before changes. `tests/rigid-orbit-prediction.test.ts` holds the state that threw.
 
 ### Angara-A5 without its upper stage, and the Δv left (2026-12-28)
 

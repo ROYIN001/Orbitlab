@@ -74,7 +74,7 @@ describe('ratings kept before FX-1 PR1 are computed again when the design is ope
     const kept = asVehicle(await s.get(rec.id));
     expect(kept.ratingsFinal).toBe(true);
     expect([kept.design.payloadLEO, kept.design.payloadGTO]).toEqual([fresh.payloadLEO.kg, fresh.payloadGTO.kg]);
-    expect(kept.design.payloadLEO).toBeGreaterThan(legacy().payloadLEO); // its GTO rating is 0 found out, with the kick stage's 20 kg
+    expect(kept.design.payloadGTO).toBeGreaterThan(0);
     // opened again, it is not searched again
     expect(ratingsNeedRecompute(kept, opened(kept).ratings)).toBe(false);
   }, 240_000); // two finished searches of an Electron remix: 43 s here, 74 s on a CI runner, since S20-LV's data (the failing probes coast longer)

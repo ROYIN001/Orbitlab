@@ -497,10 +497,7 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
   // version's 343 s, an estimate. The nine burn the 9.7 t first stage in 134 s,
   // against a cut-off at T+144 s (No Time Toulouse press kit) and T+155 s with the
   // separation (the guide's example): the published figures disagree unless the
-  // stage throttles. No throttle is published; the webcasts show 69 to 84 % (2026-12-28),
-  // and the ascent searched for a mission flies that (`BOOST_THROTTLE`,
-  // src/data/insertion-practice.ts). The engine here keeps its full thrust, which
-  // is what the vehicle's own guidance flies.
+  // stage throttles, and no throttle is published. The gap stands; nothing is tuned to it.
   { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 311, ispVac: 343, minThrottle: 0.5,
     source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf at sea level, 311 s); sea-level specific impulse: ${W}Rutherford_(rocket_engine) ; vacuum thrust and specific impulse by the vacuum version’s 343 s, and the lowest throttle (estimates)`,
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
@@ -833,8 +830,8 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
     engine: { part: 'rutherford', count: 9 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (1.2 m across); length: ${W}Rocket_Lab_Electron ; both masses are estimates` },
   { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 220, propellantMass: 2000, diameter: 1.2, length: 2.4,
     engine: { part: 'rutherford-vac', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant, 1.2 m across); length: ${W}Rocket_Lab_Electron ; dry mass an estimate` },
-  { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 20, diameter: 1.2, length: 0.5,
-    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: with it and 120 kg aboard the rocket weighs the guide’s 13 000 kg at lift-off, and the second stage gains the speed its webcasts show` },
+  { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 150, diameter: 1.2, length: 0.5,
+    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate` },
   { id: 'superheavy', stageId: 'superheavy', name: 'Super Heavy (33× Raptor)', dryMass: 220000, propellantMass: 3500000, diameter: 9, length: 71,
     engine: { part: 'raptor2', count: 33 }, source: UNCITED },
   { id: 'ship', stageId: 'ship', name: 'Ship (3× Raptor + 3× RVac)', dryMass: 130000, propellantMass: 1500000, diameter: 9, length: 52,

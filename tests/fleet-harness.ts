@@ -11,7 +11,6 @@ import { Simulation } from '../src/physics/simulation';
 import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
-import { boostThrottleFor } from '../src/data/insertion-practice';
 import { VEHICLES } from '../src/data/vehicles';
 import type { DynamicsConfig, MissionConfig, VehicleSpec } from '../src/types';
 import type { DesignSettings } from '../src/config/designed-ascent';
@@ -384,7 +383,7 @@ fill(BEYOND_CAPABILITY,
   'the stages under the Fregat are 437-482 m/s short with 7.8 t: the Fregat burns dry at T+1460 s with its perigee still at 26-28 km under a 209 km apogee',
   'soyuz21b/leo/90', 'soyuz21b/iss/90');
 fill(BEYOND_CAPABILITY,
-  'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, given up at T+995-999 s (50 %) and at T+338-339 s (90 %)',
+  'the three Proton stages are 502-1160 m/s short under a Briz-M and 11.5-20.7 t: the ascent flattens and the 19.6 kN Briz-M cannot hold the stack up, insertion given up at T+1051 s (50 %) and the ascent at T+295-317 s (90 %)',
   'protonm/leo/50', 'protonm/leo/90', 'protonm/iss/50', 'protonm/iss/90');
 fill(BEYOND_CAPABILITY,
   'the three Angara stages are 328 m/s short under a Briz-M and 6.1 t to 600 km: the 19.6 kN Briz-M cannot hold the stack up, and the insertion is given up at T+956 s',
@@ -542,14 +541,10 @@ export const KNOWN_GUIDANCE_FAILURES: Record<string, string> = {};
 // (src/physics/ascent-design.ts). On the ascent plan and the kicks chosen with it
 // (docs/PHYSICS.md §5.1, §5.2) their own guidance reaches every one of them again,
 // so they are accepted rows; `the rows of the designed ascents` keeps flying
-// what that search finds for them (searched again on the plan, 2026-12-24; Electron's on
-// the throttle of its webcasts, 2026-12-28, 33, 16.2 and 33° before).
+// what that search finds for them (searched again on the plan, 2026-12-24).
 // ---------------------------------------------------------------------------
 const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
-});
-const electronDesigned = (kickAngle: number, coreLeft: number): DesignSettings => ({
-  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, boostThrottle: boostThrottleFor('electron', 0, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/leo/90': designed(12.02),
@@ -557,9 +552,9 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/iss/90': designed(12.44),
   'ariane64/sso/50': designed(13.79),
   'ariane64/sso/90': designed(13.55),
-  'electron/leo/90': electronDesigned(1.56, 0.03),
-  'electron/iss/90': electronDesigned(1.53, 0),
-  'electron/sso/90': electronDesigned(1.56, 0.03),
+  'electron/leo/90': designed(33),
+  'electron/iss/90': designed(16.2),
+  'electron/sso/90': designed(33),
   'h2a202/iss/90': designed(8.39),
 };
 

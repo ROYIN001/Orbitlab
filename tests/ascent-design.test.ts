@@ -103,8 +103,6 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect([parkingCutoff('falcon9', 244e3), parkingCutoff('falcon9', 150e3), parkingCutoff('h2a202', 250e3), parkingCutoff('h3', 370e3), parkingCutoff('pslvxl', 284e3)])
       .toEqual([160e3, 150e3, 280e3, 449e3, 284e3]);
     for (const { altitudes } of Object.values(LOW_INSERTION)) expect([...altitudes].sort((a, b) => b - a)).toEqual(altitudes);
-    // each remainder tried after another leaves less
-    for (const { share, less = [] } of Object.values(CORE_LEFT)) expect([...new Set([share, ...less])].sort((a, b) => b - a)).toEqual([share, ...less]);
   });
 
   it('ends the first burn of a flight on its own guidance where its operator does, and nowhere else', () => {
@@ -470,55 +468,23 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(loose.lived && loose.turned < 60).toBe(false);
   }, 120_000);
 
-  it('flies Electron\'s turn so too: a wind from behind takes the free turn down to 28 km at T+140 s, and it breaks up', () => {
-    const { config, design, free } = storedAndFree(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100));
-    const nominal = flownTurn(config, design, config.dynamics), drawn = drawnRun(config, 1, 1), held = flownTurn(config, design, drawn), loose = flownTurn(config, free, drawn);
-    expect(held.lived).toBe(true);
-    expect(Math.abs(held.height - nominal.height)).toBeLessThan(5e3);
-    expect(loose.lived).toBe(false);
-    expect(loose.height).toBeLessThan(40e3);
-    // into a head wind the velocity over the ground does not turn by the pitch-over's angle until the flight is 14 km too high: the pitch-over ends at the turn's first speed
-    expect(Math.abs(flownTurn(config, design, drawnRun(config, 1, 6)).height - nominal.height)).toBeLessThan(5e3);
-  }, 120_000);
-
-  it('lets Electron\'s nose go in the airflow: no engine steers it from the cut-off to the second stage, and 3.5° off it the air swung it through 27°', () => {
-    const { config } = designAscent(mission('electron', 'mahia', { perigee: 585e3, apogee: 585e3, inclination: 97.55 }, 50));
-    const rigid: MissionConfig = { ...config!, dynamics: { ...config!.dynamics!, model: 'sixDof' } }, sim = new Simulation(rigid, { headless: true, equations: false });
-    while (!sim.events.some((e) => e.key === 'evt.meco')) sim.step(sim.suggestedDt());
-    expect(sim.state.q).toBeGreaterThan(100);
-    expect(offAirflow(sim.state) * 180 / Math.PI).toBeLessThan(1.5);
-    // up from the airflow to the second stage's own pitch, once: 54° in all before
-    const flown = flownTurn(config!, config!.guidance.design!, rigid.dynamics);
-    expect(flown.lived).toBe(true);
-    expect(flown.turned).toBeLessThan(18);
-  }, 120_000);
-
   it('finds the ascent of a vehicle that stores its turn in still air, and flies it in the mission\'s wind', () => {
-    // eastward from Wallops the reference wind blows from behind. Only the six-DOF feels it: searched in it, this mission had no ascent, and CubeSats of the same mass one that fell to 43 km and turned over after staging
-    const { config, best } = designAscent(mission('electron', 'wallops', { perigee: 500e3, apogee: 500e3, inclination: 50 }, 150, { dynamics: { model: 'sixDof', wind: 'crosswind', seed: 1 } }));
+    // only the six-DOF feels a wind: searched in it, the pitch-over and the turn would be other ones
+    const at = (wind: 'calm' | 'crosswind') => designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000,
+      { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } }, dynamics: { model: 'sixDof', wind, seed: 1 } }));
+    const { config, best } = at('crosswind'), still = at('calm');
     expect(best).toMatchObject({ reason: 'ok' });
-    expect(best!.spare).toBeGreaterThan(100);
     expect(config!.dynamics!.wind).toBe('crosswind');
     expect(config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
-    const windy = flownTurn(config!, config!.guidance.design!, config!.dynamics), still = flownTurn(config!, config!.guidance.design!, { ...config!.dynamics!, wind: 'calm' });
+    expect(config!.guidance).toEqual(still.config!.guidance);
+    const windy = flownTurn(config!, config!.guidance.design!, config!.dynamics), calm = flownTurn(config!, config!.guidance.design!, still.config!.dynamics);
     expect(windy.lived).toBe(true);
-    expect(windy.turned).toBeLessThan(18);
-    expect(Math.abs(windy.height - still.height)).toBeLessThan(3e3);
-  }, 300_000);
-
-  it('leaves in Electron\'s first stage what lets the rest reach the orbit with 100 m/s to spare, and stores the turn where the kick stage ends the climb', () => {
-    // with 3 % left it had 37 m/s, and three of seven dispersed flights ran dry; burnt dry it has 89, the most there is
-    const heavy = designAscent(mission('electron', 'mahia', { perigee: 300e3, apogee: 300e3, inclination: 97.4 }, 224));
-    expect(heavy.best!.spare).toBeGreaterThan(80);
-    expect(heavy.config!.guidance.design!.coreLeft).toBe(0);
-    // with 7 % left the second stage ran dry on the way up, the insertion ended at 579 km for 700, and the turn was not stored
-    const high = designAscent(mission('electron', 'mahia', { perigee: 700e3, apogee: 700e3, inclination: 98.2 }, 150));
-    expect(high.best).toMatchObject({ onTarget: true, reason: 'ok' });
-    expect(high.config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
-  }, 120_000);
+    expect(windy.turned).toBeLessThan(20);
+    expect(Math.abs(windy.height - calm.height)).toBeLessThan(3e3);
+  }, 600_000);
 
   it('tunes a designed ascent\'s pitch-over on a free turn, but for its own: the stored turn belongs to the pitch-over it came from', () => {
-    const { config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100));
+    const { config } = designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
     const { best, results } = autotune(config!, [config!.guidance.kickAngle + 0.3, 12], [1]);
     expect(best!.guidance.design).toBeDefined();
     expect(best!.guidance.design!.turnPitch).toBeUndefined();
@@ -530,7 +496,7 @@ describe('S20-LV: an ascent designed for its mission', () => {
   }, 120_000);
 
   it('stores the turn of the vehicles in the table, and of no other', () => {
-    expect([...practice.STORED_TURN].sort()).toEqual(['electron', 'falcon9']);
+    expect([...practice.STORED_TURN].sort()).toEqual(['falcon9']);
     const { config } = designAscent(mission('vegac', 'kourou', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 1500));
     expect(config!.guidance.design).toBeDefined();
     expect(config!.guidance.design!.turnPitch).toBeUndefined();
@@ -599,23 +565,13 @@ describe('S20-LV: an ascent designed for its mission', () => {
     }
   }, 600_000); // up to 236 s on a slow CI runner
 
-  it('burns more of Electron\'s first stage for a payload that does not reach its orbit with the published remainder', () => {
-    const at = (payload: number) => designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, payload));
-    // 100 kg is what its flights carry; Rocket Lab's guide (8.0, p. 35) rates it at about 198 kg to this orbit
-    const light = at(100), rated = at(198), { share, less } = CORE_LEFT.electron;
-    for (const out of [light, rated]) {
-      expect(out.best).toMatchObject({ direct: false, onTarget: true, published: true });
-      expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
-    }
-    expect(light.config!.guidance.design!.coreLeft).toBe(share);
-    expect(less).toContain(rated.config!.guidance.design!.coreLeft);
-  }, 600_000);
-
-  it('gives a six-DOF Electron the remainder its point mass reaches the target with', () => {
-    const cfg = mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100, { dynamics: { model: 'sixDof', wind: 'calm', seed: 1 } });
-    const { best, config } = designAscent(cfg);
-    expect(best!.reason).toBe('ok');
-    expect(config!.guidance.design!.coreLeft).toBe(CORE_LEFT.electron.share);
+  it('flies Electron\'s rated payload, which no narrow pitch-over takes to orbit', () => {
+    // Rocket Lab's guide (8.0, p. 35) gives about 198 kg to 500 km sun-synchronous
+    const out = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 198));
+    expect(out.best).toMatchObject({ direct: false, onTarget: true });
+    expect(Math.min(...out.candidates.filter((c) => c.reason === 'ok').map((c) => c.kickAngle))).toBeGreaterThan(11);
+    // and no wider than the setup takes
+    expect(Math.max(...out.candidates.map((c) => c.kickAngle))).toBeLessThanOrEqual(GUIDANCE_FIELDS.kickAngleDeg.range[1]);
   }, 600_000);
 
   it('finds a flight straight to a sun-synchronous orbit that the flight then repeats', () => {

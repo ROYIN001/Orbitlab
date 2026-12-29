@@ -768,32 +768,6 @@ export class VehicleModel {
     return [...out, ...finalStretches(st.spec.finalThrust, st.spec.engine, left, flow)];
   }
 
-  /**
-   * What a stage's programme still sets in burning its `usable` kg: its throttle settings (`engineEvents` that keep the specific impulse) and the batteries it
-   * drops, for the walks that plan ahead and the Δv left. Stretch by stretch, `level` the share of the thrust its engines have now; none for a stage with
-   * neither. Engines it shuts down and mixtures it shifts are `burnAhead`'s alone, and the other parts it drops (`StageSpec.jettisons`) nobody's.
-   */
-  static settingsAhead(st: StageState, usable: number): BurnStretch[] {
-    const { engine, engineEvents = [], jettisons = [] } = st.spec;
-    const points: { t: number; level?: number; drops: number }[] = [];
-    for (const { t, mixture, shutdown } of engineEvents.slice(st.engineEventsDone ?? 0)) {
-      if (mixture && !shutdown && mixture.ispVac === engine.ispVac) points.push({ t, level: mixture.thrustVac / engine.thrustVac, drops: 0 });
-    }
-    for (const { t, mass, part } of jettisons.slice(st.jettisonsDone ?? 0)) if (part === 'batteries') points.push({ t, drops: mass });
-    if (!points.length) return [];
-    points.sort((a, b) => a.t - b.t);
-    const out: BurnStretch[] = [], flow = VehicleModel.enginesRunning(st) * engineMassFlow(engine);
-    let left = usable, at = st.ignited ? st.commandClock : 0, level = 1;
-    for (const p of points) {
-      const propellant = flow * level * Math.max(0, p.t - at);
-      if (propellant >= left) break; // dry before it
-      if (propellant > 0 || p.drops > 0) out.push({ level, propellant, drops: p.drops });
-      left -= propellant; at = Math.max(at, p.t); level = p.level ?? level;
-    }
-    out.push({ level, propellant: left, drops: 0 });
-    return out;
-  }
-
   thrust(t: number, p: number, throttleCmd: number, dt = 0): ThrustResult {
     const st = this.active;
     const out: ThrustResult = { thrust: 0, mdot: 0, thrustFullVac: 0, coreThrottle: 0, boosterThrottle: 0, coreLevel: 0, boosterLevels: [], burning: false };
@@ -1263,17 +1237,6 @@ export class VehicleModel {
     return tank && propellant < usable ? { propellant, mass: tank.mass } : undefined;
   }
 
-  /** What the stretches of `settingsAhead` give a stack of `mass` kg at the exhaust speed `ve`, m/s, and how long they last at the engines' full `flow`, kg/s. */
-  static settingsDeltaV(set: readonly BurnStretch[], mass: number, ve: number, flow = 0): { dv: number; time: number; dropped: number } {
-    let dv = 0, time = 0, dropped = 0;
-    for (const s of set) {
-      dv += ve * Math.log(mass / (mass - s.propellant));
-      time += s.propellant > 0 ? s.propellant / (flow * s.level) : 0;
-      mass -= s.propellant + s.drops; dropped += s.drops;
-    }
-    return { dv, time, dropped };
-  }
-
   /**
    * Ideal remaining delta-v (vacuum Isp, no losses) from the current state,
    * summing the active stage and all stages above it.
@@ -1343,12 +1306,8 @@ export class VehicleModel {
         if (coreLeft > 0 && mass > coreLeft) dv += veCore * Math.log(mass / (mass - coreLeft));
         mass -= coreLeft;
       } else if (coreProp > 0 && mass > coreProp) {
-        const tank = VehicleModel.dropTankLeft(st, coreProp), set = tank ? [] : VehicleModel.settingsAhead(st, coreProp);
-        if (set.length) {
-          const burn = VehicleModel.settingsDeltaV(set, mass, veCore);
-          dv += burn.dv;
-          mass -= coreProp;
-        } else if (tank) {
+        const tank = VehicleModel.dropTankLeft(st, coreProp);
+        if (tank) {
           dv += veCore * Math.log(mass / (mass - tank.propellant));
           mass -= tank.propellant + tank.mass;
           dv += veCore * Math.log(mass / (mass - (coreProp - tank.propellant)));
@@ -1406,20 +1365,7 @@ export class VehicleModel {
         continue;
       }
       const ve = G0 * isp;
-      const tank = VehicleModel.dropTankLeft(st, prop), set = tank || prop > this.usablePropellant(st) ? [] : VehicleModel.settingsAhead(st, prop);
-      if (set.length) {
-        let dropped = 0;
-        for (const s of set) {
-          const gives = ve * Math.log(mass / (mass - s.propellant));
-          if (gives >= dvRem) return t + (mass / (flow * s.level)) * (1 - Math.exp(-dvRem / ve));
-          t += s.propellant / (flow * s.level);
-          dvRem -= gives;
-          mass -= s.propellant + s.drops; dropped += s.drops;
-        }
-        t += 6; // staging gap
-        mass -= st.spec.dryMass - dropped + (st.propellant - prop);
-        continue;
-      }
+      const tank = VehicleModel.dropTankLeft(st, prop);
       if (tank) {
         const dvTank = ve * Math.log(mass / (mass - tank.propellant));
         if (dvTank < dvRem) {

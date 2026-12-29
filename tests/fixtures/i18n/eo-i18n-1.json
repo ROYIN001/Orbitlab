@@ -2,27 +2,27 @@
   "_recorded": {
     "oracle": "EO-I18N-1, per-PR form (EQ-6 step 2; S07 §07.5, S09 rules 1 and 7)",
     "base": "1fdf8023437e1696f0c6474172cf99b2c5d90bfd",
-    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that puts the changes of Phase 4's gate together (S20; 2026-12-29). Five keys differ between the six dumps, in all three languages: three new with Electron's thrust from its webcasts (evt.batterySep, tl.evt.batterySep, setup.design.note.electron) and two reworded (setup.design.note, setup.design.note.falcon9); all others in order. See docs/VALIDATION.md §10."
+    "how": "VITE_ORBITLAB_I18N_DUMP=1 npx vitest run tests/i18n-resolved-snapshot.test.ts on the base and on the pull request that puts the changes of Phase 4's gate together (S20; 2026-12-29). Two keys differ between the six dumps, in all three languages, both reworded (setup.design.note, setup.design.note.falcon9); all others in order. See docs/VALIDATION.md §10."
   },
-  "unionKeys": 5243,
+  "unionKeys": 5240,
   "languages": {
     "en": {
-      "keys": 5243,
-      "ownKeys": 5243,
-      "raw": "713b1615dbdc284a278d9b4bbc274505c4161d21e5abcc87f1c108a4b23b6668",
-      "resolved": "a80eb61c650268ad6551717648418005005d21430a584f52787d20b84ab63a6f"
+      "keys": 5240,
+      "ownKeys": 5240,
+      "raw": "4bd7ab2723151f4b1acc6683ba49affa025e07275e92e482a1cff051e06ceb40",
+      "resolved": "4f9e3be7b4546177679e9a7254f1b4e3e83966e0949b1b2fe6a305c21db14f55"
     },
     "th": {
-      "keys": 5243,
-      "ownKeys": 5243,
-      "raw": "533aabd87873b66b027c85de2afae9aca03f339b8f8eec5de6ff5d7daf9ec71f",
-      "resolved": "51cc0d7ba97b8908aeabf252e2afe456b3e646b73ecd8184618d8472d7221ccd"
+      "keys": 5240,
+      "ownKeys": 5240,
+      "raw": "3e53dcf46ba0271361a872e64ec0411ee4a102fd88052f1b73ff3fe3a16a13e0",
+      "resolved": "c4760084eb6e1e773fc673fe7d0a07474fbd9b23ffb5360d3ccf5f1e6975dca5"
     },
     "ru": {
-      "keys": 5243,
-      "ownKeys": 5243,
-      "raw": "17247e9f61a6470eac0fcfb7629fbfe35081a0a789123e95790de5a64f947c17",
-      "resolved": "4513f260a26d10eec53171b893283ddae27055defdfc49c4aed57626de9edba2"
+      "keys": 5240,
+      "ownKeys": 5240,
+      "raw": "ca177bf5d073b8ca04ad63916a03822cde42148b3cfb759e808b5b87d3cbfe7d",
+      "resolved": "fef659431203816259ccca6dfaa72e66f8997f487f6a2d33bca02ffd6d1cb9e6"
     }
   },
   "segments": {
@@ -49,7 +49,7 @@
     "dlg": "7770effa77539c1346935c669af4f7e45cbce8a42bcb56272ad822102f008dfa",
     "dock": "32ab987d75ccdccbbb1bdc43f3aaa64dfc934fa3eb64d09d7e7e97f4e9ec66d7",
     "eq": "3491f874473a0f661266fa06e6af1bb309afa74e19ff6660bd64de9f0cfe46d0",
-    "evt": "7d5510ec629665eece10ad217c9ea7bf5d967587ba9ba72b1145635bcb98d7cb",
+    "evt": "049b4d2269da02ec3eb9d4ee2f85152957217c8f413a5c13c15f7d709d1b59c4",
     "exp": "39da5837a11e0d51887713d93d9fce1d3bbccb16bcceddd97084f1da15b07b63",
     "fault": "c678fef32509d4fa62058db1ee5786e68df2d94796db59443a43856f98669d47",
     "flown": "f396355111a1e01ddf104e8800e27b8ea62e9ffd891d97937db82d05eabc1cbd",
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "53f3ee53e1defb58a5720afa23bffe42ece50e7faa3be523ab8ef725bc6a006f",
+    "setup": "4e93a056305136c49214f220d0efb1fc090aaf7f609421c74d93ff6bf3714953",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",
@@ -102,7 +102,7 @@
     "step": "23755c89146ce9a485fbb57d48d083b742fed06c5337ad3d0a8848f47f5cf6ad",
     "tel": "8cfca0956e4716d1083468beb8ff2a51f7d35b33d0a99f0650a47cf8b640adda",
     "thai": "c9220076c4e7ddfd5d40ea03c98bb193911408b4c16faee828c22eec5ee9f2d6",
-    "tl": "788453a9df4c753e82ad09f0f4e47228c07d69be35c3cee0ae40bc6080d17ca1",
+    "tl": "46a7be9dab34216c9946e387477cd011c844fd34112887f7ea5b070bcacac86d",
     "toru": "be4ac2598396c98327e65d5cc9876a0e76670b0ddec37af5de5b9e40bc29eeee",
     "tour": "11213e576be6a69f40b14d7511fda54cc869bdb58dc8264c5e647bbaa253d8c9",
     "tune": "23462604a8eaa88e4991d1e4139abaa023909194afc376d161492dcab91155ef",

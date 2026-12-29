@@ -30,8 +30,7 @@
  * masses (each has a record of its own, `EngineMass`, held by
  * tests/parts-engine-masses.test.ts) and the installation fields in
  * src/data/vehicles.ts (separation times, throttle programmes, and what is
- * dropped in flight: Blok I's aft skirt, the Briz-M's tank and the batteries of
- * Electron's second stage, whose 30 kg are an estimate).
+ * dropped in flight: Blok I's aft skirt, the Briz-M's tank).
  */
 import { describe, expect, it } from 'vitest';
 import { BOOSTER_BODIES, ENGINE_PARTS, FAIRING_PARTS, STAGE_BODIES, UNCITED } from '../src/data/parts';

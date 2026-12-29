@@ -216,7 +216,7 @@ function checkJettisons(c: Checker, raw: unknown, path: string, dryMass: unknown
     c.known(j, at, ['t', 'mass', 'part']);
     const t = c.number(j, 't', at, 0, 2e4);
     const mass = c.number(j, 'mass', at, 0, PART_LIMITS.stageDryMass, { exclusiveMin: true });
-    if (j.part !== 'interstage' && j.part !== 'tower' && j.part !== 'aftSkirt' && j.part !== 'batteries') c.add(`${at}.part`, 'must be "interstage", "tower", "aftSkirt" or "batteries"');
+    if (j.part !== 'interstage' && j.part !== 'tower' && j.part !== 'aftSkirt') c.add(`${at}.part`, 'must be "interstage", "tower" or "aftSkirt"');
     if (t !== undefined && !(t > last)) c.add(`${at}.t`, `must rise (got ${t})`);
     if (t !== undefined) last = t;
     if (mass !== undefined && j.part !== 'tower') total += mass;
