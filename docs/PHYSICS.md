@@ -3624,8 +3624,8 @@ The first two differ by about 21.4 km × sin²(latitude).
     jettison **time** their operator publishes and, for Proton-M, Angara-A5 and Vega-C, the
     operator's rule (§4). The placard is evaluated on the nominal atmosphere, where operators evaluate it on
     3-sigma dispersions, so it drops Atlas V's and Falcon Heavy's fairings early.
-  - The physics has been compared with flight data for twelve vehicles: Falcon 9 (webcast
-    telemetry of five flights) and eleven others against published timelines
+  - The physics has been compared with flight data for thirteen vehicles: Falcon 9 (webcast
+    telemetry of five flights) and twelve others against published timelines
     ([VALIDATION.md](VALIDATION.md)). Among the disagreements it records:
     - Electron's second stage burns ~25 % short, and there is no stage mass to correct it with.
     - Falcon Heavy's first stages cut off ~11–13 % early: how deeply each core throttles is not
@@ -3633,6 +3633,7 @@ The first two differ by about 21.4 km × sin²(latitude).
     - PSLV-XL's first stage is 29 % slow at separation. Both the flat and the catalogue
       thrust curves miss the planned speed ([VALIDATION §10](VALIDATION.md#10-re-running)).
     - H3's first stage flies far flatter than JAXA's plan.
+    - Soyuz-2.1b's Fregat burns twice as long as planned, after a third stage that leaves it 6 to 7 % slow.
     - The heating placard drops Atlas V's and Falcon Heavy's fairings 17–27 % early.
   - Falcon 9's modelled max-Q peak is ~20 s early and ~25 % low, because its throttle bucket
     starts at 22 kPa (§6a).

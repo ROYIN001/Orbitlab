@@ -34,6 +34,7 @@ Status on 2026-10-01:
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
 | Atlas V 551, PSLV-XL, H3, H-IIA 202, Vega-C, Proton-M, Falcon Heavy, Angara-A5 | ULA, ISRO, JAXA, Arianespace, ILS (primary); Spaceflight Now, RussianSpaceWeb (secondary) | Compared in both flight models (§4) |
+| Soyuz-2.1b | Starsem's launch kits of two flights for OneWeb (planned times and orbits) | Compared in both flight models (§4), 2026-12-29; the Fregat's first burn is twice as long as planned (F22) |
 | Orbit playground (O01) | Published orbits: geostationary, GPS, Landsat WRS-2, Sentinel-2; closed forms | Kepler with J2 to the second order and the even zonals to degree 20 held to them (§5), 2026-12-22 |
 | Maneuver planner (O02) | Vallado's and Curtis's worked examples; closed forms | Transfers and Lambert held to them (§5), 2026-09-26 |
 | Continue in orbit (O03) | A recorded Soyuz flight's hand-off; the rocket equation | The playground's orbit is the flight's; the budget is Tsiolkovsky's (§5), 2026-09-26 |
@@ -1280,13 +1281,14 @@ matrix in the reference winds.
 programme, old and new, records `evt.aeroEnvelopeExceeded` at T+0: the wind across the pad
 before the stack has any speed gives a flow angle near 90° at 33 Pa.
 
-## 4. Eight more flights: published timelines
+## 4. Ten more flights: published timelines
 
 Found 2026-09-26. Primary sources were used where one exists. Where the timeline was planned
 before flight, the table says so; only H-IIA F50's is as flown. The same tolerances apply. Speeds
 are graded only where the source states the frame, which here is PSLV's "inertial velocity".
-Soyuz-2.1b, Long March 2D, 3B/E and 5, Vulcan and Starship are not included. Either nothing
+Long March 2D, 3B/E and 5, Vulcan and Starship are not included. Either nothing
 reachable gave a flight-specific timeline with its payload, or the only source was third-hand.
+Soyuz-2.1b was left out too until 2026-12-28, although one of its launch kits, with the times and the payload, had been read in November for the Structure section.
 
 | flight | source | kind |
 | --- | --- | --- |
@@ -1298,11 +1300,14 @@ reachable gave a flight-specific timeline with its payload, or the only source w
 | **Proton-M / Briz-M, Telstar 14R**, 2011-05-20, Baikonur 39, ~5 000 kg to GTO | [ILS mission overview](https://www.ilslaunch.com/wp-content/uploads/2018/09/T-14R-Mission-Overview-final.pdf) | primary, planned |
 | **Falcon Heavy, Arabsat-6A**, 2019-04-11, LC-39A, 6 465 kg | SpaceX timeline via [Spaceflight Now](https://spaceflightnow.com/2019/04/10/launch-timeline-for-falcon-heavys-second-flight/) | secondary, planned |
 | **Angara-A5 flight 2**, 2020-12-14, Plesetsk 35, 2 406 kg | [RussianSpaceWeb](http://www.russianspaceweb.com/angara5-flight2.html), cross-checked by Spaceflight Now | secondary, planned |
+| **Soyuz-2.1b / Fregat ST27** (OneWeb), 2020-02-06, Baikonur 31, 5 689 kg to about 450 km, 87.4° | [Starsem launch kit](https://www.starsem.com/news/images/ST27-launch-kit_EN.pdf), pp. 9 and 10 (times) and p. 11 (orbits, in a drawing) | primary, planned |
+| **Soyuz-2.1b / Fregat ST29** (OneWeb), 2020-12-18, Vostochny, 5 810 kg to the same orbit | [Starsem launch kit](https://www.starsem.com/news/images/ST29-launchkit-EN.pdf), the same pages | primary, planned |
 
 The code is in `tests/validation/reference-data.ts`. The pinned disagreements are in
 `tests/validation/timelines.test.ts` (point mass) and `tests/heavy/validation-timelines.test.ts`
-(six-DOF). The point-mass model agrees on 41 of these 71 rows, the six-DOF model on 39 (39 and 37 before
-F14's fairing rule).
+(six-DOF). The point-mass model agrees on 53 of these 87 rows, the six-DOF model on 51 (2026-12-29). Without
+Soyuz-2.1b's sixteen, which came last, that is 44 and 42 of 71, where it was 41 and 39 when F14's fairing rule was made, and 39 and 37 before it.
+The counts are of the two tests as they stand. The tables of Atlas V, PSLV-XL, H3, H-IIA, Proton-M and Falcon Heavy below are older than the model that the tests fly. On the first three some rows agree or miss otherwise now (§10), so that the tables alone would count 52 and 50; on the last three the same rows agree and miss, with times up to 12 s off those below.
 
 ### Results
 
@@ -1432,10 +1437,41 @@ Proton rows were max Q 50.4 / 50.5 s, sep12 111.6 / 111.4 s, sep23 327.6 / 327.7
 third-stage cut-off and Briz-M separation 727.3 / 743.1 s and 730.6 / 746.3 s before the fairing
 rule and its six-DOF kick (F14).
 
+**Soyuz-2.1b / Fregat ST27, from Baikonur (planned)**
+
+| milestone | unit | published | point mass | six-DOF | tolerance |
+| --- | --- | ---: | ---: | ---: | ---: |
+| boosterSep time | s | 118.0 | 118.1 (0 %) | 118.1 (0 %) | ±11.8 |
+| fairing time | s | 290.0 | 208.4 (−28 %) ✗ | 208.4 (−28 %) ✗ | ±29.0 |
+| coreSep time | s | 288.0 | 287.6 (0 %) | 287.6 (0 %) | ±28.8 |
+| blokISep time | s | 563.0 | 592.4 (+5 %) | 592.4 (+5 %) | ±56.3 |
+| fregatIgn time | s | 623.0 | 595.4 (−4 %) | 595.4 (−4 %) | ±62.3 |
+| fregatCutoff time | s | 874.0 | 1 182.3 (+35 %) ✗✗ | 1 191.4 (+36 %) ✗✗ | ±87.4 |
+| insertion perigee | km | 132.9 | 197 (+48 %) ✗✗ | 197 (+48 %) ✗✗ | ±20.9 |
+| insertion apogee | km | 417.9 | 201 (−52 %) ✗✗ | 201 (−52 %) ✗✗ | ±63.7 |
+
+**Soyuz-2.1b / Fregat ST29, from Vostochny (planned)**
+
+| milestone | unit | published | point mass | six-DOF | tolerance |
+| --- | --- | ---: | ---: | ---: | ---: |
+| boosterSep time | s | 118.0 | 118.1 (0 %) | 118.1 (0 %) | ±11.8 |
+| fairing time | s | 215.0 | 208.4 (−3 %) | 208.4 (−3 %) | ±21.5 |
+| coreSep time | s | 288.0 | 287.6 (0 %) | 287.6 (0 %) | ±28.8 |
+| blokISep time | s | 562.0 | 592.4 (+5 %) | 592.4 (+5 %) | ±56.2 |
+| fregatIgn time | s | 622.0 | 595.4 (−4 %) | 595.4 (−4 %) | ±62.2 |
+| fregatCutoff time | s | 929.0 | 1 200.8 (+29 %) ✗ | 1 210.6 (+30 %) ✗✗ | ±92.9 |
+| insertion perigee | km | 142.9 | 197 (+38 %) ✗ | 197 (+38 %) ✗ | ±22.4 |
+| insertion apogee | km | 419.9 | 201 (−52 %) ✗✗ | 201 (−52 %) ✗✗ | ±64.0 |
+
+Measured on 2026-12-28. Both are plans and not measurements. Three rows of each say little: the strap-ons', the core's and the fairing's times are the
+model's own inputs, taken from Arianespace's manual for launches from Kourou. "Insertion" is the first orbit after the ascent. The kits do not say what their heights are
+counted from. They are taken as above 6 371 km, since ST27's drawing has a = 6 821 km for "approx. 450 km", and are given here above the equatorial radius, 7 km less; counted from there the same rows would miss. What misses is in F22.
+
 ### Findings
 
 **What agrees.**
 
+- **Soyuz-2.1b:** two times that are not inputs are inside the tolerances on both plans: the third stage separates 29 to 30 s (5 %) late, and the Fregat first lights 27 to 28 s (4 %) early. The second looks better than it is (F22). The rest misses, or is an input.
 - **Angara-A5:** the three cut-offs are within 1 % of flight 2's plan. The other times follow from them by the plan's own delays (F17).
 - **Atlas V 551, Proton-M and H-IIA 202:** the staging times are within 7 % (Atlas V and Proton)
   and 3 % (H-IIA, as flown).
@@ -1954,6 +1990,24 @@ In the Build section the computed payload to a transfer orbit goes from 9 257 to
 Proton-M no longer has a comparison with the best split: that method keeps a stage's dry mass to its end, and says so for a stack that drops a tank.
 
 *As on Angara-A5,* the model lets the tank go on the step after it is empty, engine burning; the real engine stops for two minutes for it (the guide, §2.3.2), or drops it after the burn.
+
+**F22. Soyuz-2.1b's Fregat burns twice as long as planned.** The two launch kits above are the first timelines of flights of its own. Up to the Fregat's first ignition every time is inside the tolerances but one, the fairing's from Baikonur. What misses, or only looks right:
+
+- *The Fregat's first burn* ends at T+1 182 s where the plan has 874 (ST27) and at 1 201 where it has 929 (ST29); in six-DOF 9 to 10 s later still. It lasts 587 to 615 s, for 251 and 307.
+- *The third stage lets go slower than planned.* The drawings give the path it leaves the Fregat on, −1 390 × 191 km (ST27) and −1 709 × 249 km (ST29), above 6 371 km. The model's is −2 487 × 221 and −2 529 × 224 km (six-DOF: −2 512 × 227 and −2 556 × 230), which is
+  0.50 to 0.52 km/s less speed at the same height on ST27 and 0.41 to 0.43 on ST29, 6 to 7 %. The Fregat has to make that up.
+- *The Fregat is heavier than theirs.* The model always fills it, with 5 250 kg. The three burns of its main engine that the kits print (pp. 9 and 10: 251, 34 and 46 s for ST27, 307, 32 and 30 s for ST29, the last to bring it down) use 2.0 and 2.2 t at its full flow of 6.07 kg/s; the short
+  firings of its small thrusters are not counted. Neither kit says how much was loaded.
+- *The third stage burns dry,* to T+590.4 s. The kits have it separate at 563 and 562 s, and Arianespace's manual cuts it off at 558.6 s.
+- *The wait before the Fregat.* The plans light it 60 s after the third stage has gone, the model 3 s after. The late separation hides most of that: with the third stage on time the Fregat would light 57 s early, just inside the tolerance of 62.
+- *The first orbit is another one.* The plans go straight to 140 × 425 and 150 × 427 km and round it off at the top. The app goes to a circle of 200 km first (F6), and leaves it for the target with a burn of its own.
+- *The fairing* goes at T+208.4 s from every pad, Arianespace's time for Kourou. It fits Vostochny (215 s) and not Baikonur (290 s, after the core).
+
+Nothing was changed, because the obvious mends do not do it (tried as a point mass). With 2.2 t in the Fregat and the third stage still burning dry, the first burn ends at T+684 s (ST27) and 696 s (ST29), 190 and 233 s before the plan. With the third stage cut off at 558.6 s as well, it lets go on
+−2 243 × 205 and −2 282 × 204 km, still slower than planned, and the Fregat runs dry before it reaches an orbit. So something below the Fregat is off too, and was not looked for here. A load of 3.2 to 4.0 t would bring the first cut-off inside the tolerance on both flights, but only by fitting it.
+
+The misses are pinned by name in both tests, so a change that brings a row inside its tolerance, or takes one out, fails them. For the Fregat's load that is below about 4.4 t or above about 6.1; a smaller change shows in the hashes of the vehicles' data and of the fleet's flights. The kits print no height
+and no speed of the climb itself, so the model's height at the core's separation, 148 to 156 km on these two flights, has nothing here to be compared with.
 
 Max Q is early on Proton-M (−19 %) and Falcon Heavy (−30 %), the same pattern as Falcon 9 (F3).
 Atlas V's max Q is inside its tolerance.
@@ -5568,7 +5622,7 @@ polar one, 9.5 t to a transfer orbit, 6 t to a Tundra orbit, and 3 and 3.5 t to 
 both, refused before, is called ready since the tank counts. The panel counts the whole Δv of the Briz-M for the burns after the ascent, while 0.3 to 0.5 km/s of it go into finishing the ascent. It did so before this change, and that is not mended here.
 
 Taken again, each with its reason beside it: Proton-M's two rows of `tests/d01-fleet-fingerprint.test.ts`; its row of `tests/heavy/sixdof-fingerprint.test.ts`; the fixture and the key-order hash of `tests/d01-vehicles-identity.test.ts`; the hours of the communications satellite's flight
-in `tests/transfer-at-node.test.ts` (Angara-A5's from Plesetsk, 74 h, stands beside it now, as the longest); and the vehicles that `tests/design-staging-model.test.ts` compares with the best split.
+in `tests/transfer-at-node.test.ts` (Angara-A5's from Plesetsk, 74 h, stands beside it now, as the longest); and the vehicles that `tests/design-staging-model.test.ts` compares with the best split. Soyuz-2.1b's plans (F22) add rows and change no flight.
 
 ### Angara-A5 without its upper stage, and the Δv left (2026-12-28)
 

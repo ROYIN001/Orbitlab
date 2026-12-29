@@ -222,11 +222,12 @@ The tiers depend on what each vehicle has published.
   evaluation report's).
   - PSLV-XL, H3 and Ariane 64 need a second flight's data first.
 - **Tier B (times only).** These get the propulsion and event steps (1–3), with no trajectory
-  fit: Atlas V, H-IIA, Vega-C, Proton-M, Falcon Heavy, Angara-A5 and Electron.
+  fit: Atlas V, H-IIA, Vega-C, Proton-M, Falcon Heavy, Angara-A5, Electron and Soyuz-2.1b.
+  - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
+    programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) and the planned times
+    of two flights (Starsem's launch kits of ST27 and ST29, VALIDATION.md F22) are checks, not targets.
 - **Tier C (nothing flight-specific).** These keep the generic guidance, labelled as such:
   Long March 2D, 3B and 5, Vulcan and Starship.
-  - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
-    programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) is a check, not a target.
 
 The first audit of steps 1–3 across eight vehicles (2026-10-01: Saturn V, Vostok-K, Falcon 9,
 Atlas V 551, Proton-M, Ariane 64, Electron, H-IIA 202) found the same faults Soyuz had:
