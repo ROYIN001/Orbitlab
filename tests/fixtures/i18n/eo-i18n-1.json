@@ -9,20 +9,20 @@
     "en": {
       "keys": 5243,
       "ownKeys": 5243,
-      "raw": "b82bc81fbec77332212b0a8c85e1b7132d71f8d68197d591eb863fdde725c415",
-      "resolved": "491172f2e1f1997e975546a56f7f2515e4bc91e4a317d375b0888a0ed56fd064"
+      "raw": "713b1615dbdc284a278d9b4bbc274505c4161d21e5abcc87f1c108a4b23b6668",
+      "resolved": "a80eb61c650268ad6551717648418005005d21430a584f52787d20b84ab63a6f"
     },
     "th": {
       "keys": 5243,
       "ownKeys": 5243,
-      "raw": "10e73b5717a0bed0e4bb7e5e7bc1c26f8295e56dac5afb7bd74503c3b6b309a5",
-      "resolved": "7548fcafffdd7802da8dc909f50bbebf095feb05fcce1a06bd8abf961053d157"
+      "raw": "533aabd87873b66b027c85de2afae9aca03f339b8f8eec5de6ff5d7daf9ec71f",
+      "resolved": "51cc0d7ba97b8908aeabf252e2afe456b3e646b73ecd8184618d8472d7221ccd"
     },
     "ru": {
       "keys": 5243,
       "ownKeys": 5243,
-      "raw": "747840de4f645ab7bfb1842e5c04461d80e633ec07adb01cff9e50509a9b37c7",
-      "resolved": "359f64a5917018f17c30e717f2c8cb2f37c4c1b0414650bd7cdcfe729f3ce2de"
+      "raw": "17247e9f61a6470eac0fcfb7629fbfe35081a0a789123e95790de5a64f947c17",
+      "resolved": "4513f260a26d10eec53171b893283ddae27055defdfc49c4aed57626de9edba2"
     }
   },
   "segments": {
@@ -90,7 +90,7 @@
     "sat": "13294d69503b1a2daf6365b930ed40b1fd02b30a3977791af2a5917d137aeec2",
     "section": "b13794bb64cd6ed5857b4d4112a6f0ee0c46d8debc9f6ed36c178fdcf7fc3591",
     "sensor": "a0a6285f8543cb1ce30c887ef2b408629b142b793ba67b69b0e6674b1750bbec",
-    "setup": "36570566be9be19b6804835dfd4d767a90bfff8765a7417eab1f4e4191b6863a",
+    "setup": "53f3ee53e1defb58a5720afa23bffe42ece50e7faa3be523ab8ef725bc6a006f",
     "share": "ad6cbe974d2520717d093c4251a48e4dae61604712a89af08377c28d83c8e7f5",
     "sim": "284211b182cd5b478ced00df178cd8da399785f71562595005f1208367f6f42a",
     "site": "a984027da23d244f7346927ac6d4db3000a49c59c5117696e5c4ee9d49c6a627",

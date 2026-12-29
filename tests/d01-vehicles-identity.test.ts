@@ -92,8 +92,8 @@
  * did not change. tests/angara-a5-three-stages.test.ts holds the new one to Angara-A5's own figures.
  *
  * Electron's second stage on the thrust its webcasts show (2026-12-28; docs/VALIDATION.md F7
- * and §10): its two operating points, the batteries it drops, its ignition, and the kick
- * stage's propellant. Only `electron` changed.
+ * and §10): its two operating points, the batteries it drops, and the kick stage's
+ * propellant. Only `electron` changed.
  *
  * Proton-M's Briz-M drops its tank (2026-12-29, docs/VALIDATION.md F21): `dropTank` on its
  * fourth stage, as on Angara-A5's. Only `protonm` changed; the unsorted string is 33 244
@@ -134,7 +134,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = 'a74d9b52d78ba5c44592627d50bc493a0efc6c70d5f0d2fcf8de6b4a9f738e35';
+const PRE_D01_UNSORTED_SHA256 = 'c2e6f3738883a5798809fb5e8f18e0d86f702220d842bd8886dc8a18b72f125e';
 
 const ADDED_SINCE = ['angaraa5leo'];
 const VEHICLES = ALL.filter((v) => !ADDED_SINCE.includes(v.id));

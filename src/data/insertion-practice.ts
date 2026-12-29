@@ -63,11 +63,11 @@ export const BOOST_PATH: Readonly<Record<string, { t: number; altitude: number; 
  * The share of the first stage's load still in it at the published cut-off. The app's H3 core burns its largest load to T+315 to 321 s at the published thrust
  * and Isp, where the plans of four flights cut it off at T+298 to 303 s, at a speed the model has at that time. Electron's first stage, on the thrust of
  * `BOOST_THROTTLE`, still has 12 to 5 % of the app's load at the cut-off of its webcasts, T+145 to 157 s, and 10 % at their mean. A payload that does not reach its orbit with
- * `share` left goes to the next of `less`: no flight with one so heavy was found.
+ * `share` left, or with too little to spare, goes to the next of `less`: one flight with one so heavy was found, F34 with 224 kg.
  */
 export const CORE_LEFT: Readonly<Record<string, { share: number; less?: readonly number[] }>> = {
   h3: { share: 0.051 },
-  electron: { share: 0.1, less: [0.07, 0.03, 0] },
+  electron: { share: 0.1, less: [0.07, 0.05, 0.03, 0] },
 };
 
 type Points = readonly (readonly [number, number])[];

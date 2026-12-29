@@ -31,7 +31,7 @@ Status on 2026-10-01:
 | vehicle | reference | state |
 | --- | --- | --- |
 | Falcon 9 Block 5 | Webcast telemetry of five flights, 2018–2019 | Compared in both flight models (§2); first-stage masses corrected |
-| Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2025 and 2026: three sets kept closed until the method was frozen | The last, 21 Starlink flights, 2.0 % off in height and 2.0 % in speed, inside every bound; heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §18), 2026-12-28 |
+| Falcon 9's ascent, as Launch designs it | The same data set, and [flightreplay](https://github.com/egnaro9/flight-replay)'s reading of the webcasts of 2023 to 2026: three sets kept closed until the method was frozen | The last, 21 Starlink flights, 2.0 % off in height and 2.0 % in speed, inside every bound; heavy payloads to low circles only ([S20-LV](development/plan/S20-LV.md) §18), 2026-12-28 |
 | Soyuz-2.1a | Soyuz MS-25 as flown (RussianSpaceWeb, quoting Roskosmos); Arianespace's and Starsem's user's manuals; SoyCOM | Published engines and loads, commanded cut-offs, a stored pitch programme with one fitted scalar for a crew and one for a Progress; held-out checks judged in both flight models (§3), 2026-12-25 |
 | Electron, Ariane 64 | Rocket Lab press kit, Arianespace launch kit (planned timelines) | Compared in both flight models (§3) |
 | Electron's ascent | Speed and height on Rocket Lab's webcasts, read from recordings: 12 flights to shape it, 8 closed until it was frozen | On the closed ones 8.4 % off in height and 10.9 % in speed (43.8 and 83.3 % before); the 10 % bound holds in height and fails in speed (§3), 2026-12-28 |
@@ -148,7 +148,7 @@ lands on a published time. *Derived*: computed from published figures by stated 
 | Mercury-Redstone | pitch floor, 3° kick falling 0.34 °/s | fitted | both models cut off on the flown arc (PHYSICS.md, C01) | — | 2026-09 |
 | Falcon 9, designed ascent | the throttle (74 to 75 % through the speed of sound, 94.5 %, 96.5 % from T+110 s), 3.8 g at most, 7.6 % of the load left for a drone ship, the nose 4° above the airflow, 37.7 km at T+117 s (43.4 back to land), the first cut-off at 160 or 135 km | fitted | speed and height of 13 to 44 open webcasts, by the figure ([S20-LV](development/plan/S20-LV.md) §18) | 2.0 and 2.0 % on 21 flights kept closed | 2026-12-28 |
 | Falcon 9, designed ascent | Starlink's fairing 21 s after the second stage lights | input | SpaceX's press kits (S20-LV §18) | — | 2026-12-28 |
-| Electron, designed ascent | the first stage's throttle, 69 to 84 %; 10 % of its load left at the cut-off (7, 3 or 0 % for a heavy payload); 60 km at T+140 s | fitted | speed and height of 12 open webcasts (§3) | 8.4 and 10.9 % on 8 flights kept closed; the bound of 10 % missed in speed | 2026-12-28 |
+| Electron, designed ascent | the first stage's throttle, 69 to 84 %; 10 % of its load left at the cut-off (7, 5, 3 or 0 % for a heavy payload); 60 km at T+140 s | fitted | speed and height of the open webcasts (ten flights for the throttle and the 60 km, §3) | 8.4 and 10.9 % on 8 flights kept closed; the bound of 10 % missed in speed | 2026-12-28 |
 | Electron | the second stage's levels, 18.6 and 15.3 kN, and the batteries dropped 230 s after it lights | fitted | the same 12 webcasts (F7) | 390 s for the guide's 2 000 kg; the press kit has 387 | 2026-12-28 |
 | Electron | the batteries, 30 kg of the second stage's 220 kg empty; the kick stage's 20 kg of propellant | estimate | no document prints either; a thesis at TU Delft takes 40 kg for the batteries | — | 2026-12-28 |
 | crewed Soyuz | 3.57 s from a strap-on's strike to the loss of the vehicle, the core's thrust gone at the strike | input | Roscosmos's MS-10 timeline: strap-ons separated at 118 s, abort at 121.57 s; the core's tail section torn off (`COLLISION_TO_LOSS`) | abort at T+121.4 s | 2026-10-01 |
@@ -802,9 +802,9 @@ YouTube asks for a sign-in and was not used, so flights that are only there are 
 **What the app flew.** Nine engines at full thrust from the pad to the cut-off, and a second stage at full thrust: 2.2 km/s at 56 km at T+110 s, where F35 (120 kg to 450 km) was at 1.2 km/s and 34 km. The first
 stage was empty 15 to 25 s early and the second 150 to 190 s early.
 
-**What changed.** The second stage's two levels (F7). For the ascent Launch searches for: a first stage at 69 to 84 % of its thrust (`BOOST_THROTTLE`), 10 % of its load left at the cut-off (`CORE_LEFT`; 7, 3 or 0 % where the payload needs it), and one height at one time,
-60 km at T+140 s (`BOOST_PATH`). The second stage lights 4 s after the separation, and the kick stage carries 20 kg of propellant and not 150: with 120 kg more aboard the whole rocket weighs the guide's 13 000 kg. No source prints these levels: they are read from
-flights, as Falcon 9's are. The 10 % and the 20 kg are estimates.
+**What changed.** The second stage's two levels (F7). For the ascent Launch searches for: a first stage at 69 to 84 % of its thrust (`BOOST_THROTTLE`), 10 % of its load left at the cut-off (`CORE_LEFT`; 7, 5, 3 or 0 % where the payload needs it), and one height at one time,
+60 km at T+140 s (`BOOST_PATH`). The second stage lights 3 s after the separation (4 s in the method as frozen, without a source), and the kick stage carries 20 kg of propellant and not 150: with 120 kg more aboard the whole rocket weighs the guide's 13 000 kg. No source prints these levels: they are read from
+flights, as Falcon 9's are. The 10 % is fitted (register, §1), and the 20 kg are an estimate.
 
 | | flights | the app before: height, speed | now: height, speed | now in six-DOF |
 | --- | ---: | ---: | ---: | ---: |
@@ -5668,13 +5668,54 @@ the design now stores its nominal flight's pitch by speed, as Falcon 9's does (`
 | payload, and how the ascent was searched | main | [#377](https://github.com/ROYIN001/Orbitlab/pull/377) as proposed | now |
 | --- | --- | --- | --- |
 | 100 kg of CubeSats, six-DOF | 12 on target | 6 on target, 2 off it, 4 lost | 12 on target |
-| the same, point mass | not flown | not flown | 12 on target |
-| a 100 kg Earth-observation satellite, six-DOF or point mass (flown by the Electron thread) | 11 on target, 1 off it | 5 on target, 7 lost | 12 and 12 on target |
-| 30 and 200 kg of CubeSats, six-DOF | not flown | not flown | 12 and 12 on target |
+| a 100 kg Earth-observation satellite, six-DOF or point mass (flown by the Electron thread) | 11 on target, 1 off it | 5 on target, 7 lost | 12 on target (point mass) |
 
-Nominal flights keep their paths: the figures of the exams in §3 and of S20-LV §18 come out the same as a point mass (8.55 and 10.49 %; 1.94 and 2.02 % for Falcon 9), and in six-DOF Electron's are 8.26 and 10.17 % for 8.25 and 10.18.
-`tests/ascent-design.test.ts` holds one draw that broke up, one with the head wind and the table itself. The launch in Watch is searched again: the same figures, with the turn stored.
+The version of this branch was flown so on ten missions searched as a point mass, 12 draws each, and all 120 end on their target:
+
+| mission | m/s left at the second cut-off: mean, least |
+| --- | ---: |
+| 50 kg to 585 km at 97.55°, Mahia | 974, 915 |
+| 100 kg of CubeSats to 500 km at 97.4°, Mahia | 545, 495 |
+| the same with an Earth-observation satellite | 303, 244 |
+| 150 kg to 500 km at 50°, Wallops, in the app's crosswind | 433, 382 |
+| 150 kg to 700 km at 98.2°, Mahia | 238, 188 |
+| 200 kg to 500 km at 97.4°, Mahia | 242, 199 |
+| 224 kg of CubeSats to 300 km at 97.4°, Mahia | 336, 290 |
+| the same with an Earth-observation satellite | 155, 40 |
+| 224 kg to 600 km at 44°, Wallops (F34) | 270, 232 |
+| 300 kg to 300 km at 42°, Mahia | 251, 203 |
+
+Five searched in six-DOF, as Launch does when that model is set, end on their target too, 60 of 60:
+
+| mission, searched in six-DOF | m/s left at the second cut-off: mean, least |
+| --- | ---: |
+| 30 kg to 500 km at 97.4°, Mahia | 1,644, 1,592 |
+| 50 kg to 585 km at 97.55°, Mahia | 979, 920 |
+| 100 kg to 500 km at 97.4°, Mahia | 550, 500 |
+| 150 kg to 500 km at 50°, Wallops, in the wind that changes with height | 440, 389 |
+| 224 kg to 300 km at 97.4°, Mahia | 341, 294 |
+
+Falcon 9 is searched in still air too since this day, and was flown the same way: 5 t from the Cape to 500 km at 28.6° and 16.5 t to 279 km at 53.2°, in the app's crosswind and in the wind that changes with height, 12 draws each. All 48 end on their target.
+
+What is left has to pay the burns still owed: 85 m/s from 200 × 500 km to the circle, 112 to 600 km and 138 to 700, and 5 to 10 at 300 km. The spread of what is left is 30 to 40 m/s, but for the Earth-observation satellite of 224 kg, where the kick stage sometimes ends the climb.
+
+Readers of the merged branch found four more faults of the same ascent, which main's has not, and all are mended:
+
+- *The nose at staging.* In six-DOF it swung by up to 28° between the first stage's cut-off and the second's ignition, on light and sun-synchronous flights (F32: 32° above the horizon at the cut-off, 59° ten seconds later). The cut-off left it 3 to 5° off the airflow and no engine steers for 8 s.
+  A design with a stored turn now brings the nose to the airflow over the last 6 s of burn at full thrust, 8 to 9 s of flight at Electron's throttle, and holds it there until the next ignition, or until the air is too thin to turn it (src/physics/guidance.ts). On the 23 real missions it is never more than 6.4° from where it was at the cut-off.
+- *A search in the wind.* Eastward the app's crosswind comes largely from behind. Searched in it, 150 kg from Wallops to 500 km at 50° flew low, was at 43 km at T+140 s, had that turn stored and turned over after staging; in the wind that changes with height no ascent was found at all. A vehicle that stores its turn is now searched in still air, and flown with the stored turn in the mission's wind: 60 km at T+140 s in each wind.
+- *Too little to spare.* 224 kg to 300 km reached its orbit with 37 m/s left, and three of seven drawn flights ran dry. A remainder in the first stage is kept only where the mission has 100 m/s to spare after the burns it owes, about three standard deviations of the drawn flights; where no remainder leaves that much, the one with the most to spare is flown. F34 (224 kg to 600 km) keeps 5 % for it, where it had 7. A six-DOF flight whose nose ends up pointing backwards is refused, whatever orbit it reaches.
+- *A stored turn that was not the flight's.* The auto-tuner and WebMCP changed the pitch-over and kept the turn; and where the kick stage ends the climb, near the rating, no turn was stored, because the flight was compared with the orbit aimed at and not with the one it had reached.
+
+The second stage lights 3 s after the separation again, as before 2026-12-28: the 4 s had no source. On 21 webcasts that show both, separation to ignition is 2.7 s on average and cut-off to ignition 6.6 s; the app has 3 and 7.
+
+Falcon 9's exam comes out the same (1.94 and 2.02 %; four of its 21 flights, flown again after these mends, are the same to the last figure). Electron's closed eight are at 8.35 and 11.02 % as a point mass and 8.19 and 10.69 % in six-DOF, where the version before these mends had 8.55 and 10.49, and 8.25 and 10.18: the earlier ignition is worth about 0.3 of a point in speed, and F34's smaller remainder the rest. None of it is evidence, since the flights were open. All 23 reach their orbits in both models.
+`tests/ascent-design.test.ts` holds one draw that broke up, one with the head wind, the table itself, and a case of each of the four: the nose at staging, the search with a wind from behind (in six-DOF, since the point mass feels no wind), 224 kg to 300 km, and the tuner. `tests/mcp.test.ts` holds WebMCP's. Two guards have no mission that needs them any more, and so no test: the refusal of a flight that turns over, and the search in the mission's own wind where the stored turn misses. The launch in Watch is searched again: the same figures, with the turn stored.
 An engine lost in the first 40 s no longer costs such a flight either, on Electron or Falcon 9 (the bullet "One engine out" below).
+
+### A forecast that threw on a revolution's last step (2026-12-29)
+
+The unit suite's tuning of every vehicle stopped with "Invalid apsis root time tolerance" on Electron with 150 kg. The fault is older than this work and no vehicle's own. A burn is planned on the lowest and highest point of the revolution after it (`physicalApsides`, `src/physics/rigid/orbit-prediction.ts`), sampled in steps of 30 s and more, and the last step is whatever the others leave. Here that was 5.3 µs, the lowest point was at its end, and the search that refines it refuses a step shorter than its tolerance of 10 µs. The error left the planner and would have ended the flight. A sample that close is now taken as it is. No flight that ran before changes. `tests/rigid-orbit-prediction.test.ts` holds the state that threw.
 
 ### Proton-M's Briz-M drops its tank (2026-12-29)
 
@@ -5710,12 +5751,12 @@ The staging page takes a structural ratio up to 0.7 (0.6 before), for the same s
 An independent review of the change, before it was merged, found what the new levels and the dropped batteries had left behind. All of it is mended, the first four with their tests in `tests/engine-programme.test.ts`, `design-budget.test.ts` and `monte-carlo.test.ts`:
 - *The plans of the burn ahead* knew neither the 30 kg of batteries nor, in two of them, the two levels: the Δv left jumped by 180 m/s when the batteries went, and PEG called ordinary flights short. The Δv left, Build's stage table, PEG's profile and the ascent plan now count both (`VehicleModel.settingsAhead`); the table says 390 s for the second stage (261 before). The test stand still runs an engine at full thrust.
   A flight near the second stage's limit, such as 100 kg to 500 km sun-synchronous, is still called short, and rightly: the kick stage ends its climb, with some 146 s of its thrust. The real second stage does it alone, so that stays open.
-- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it and an engine lost in the first 30 s cost the flight. The others now make it up, up to full thrust (`tests/engine-programme.test.ts`: lost at T+1, 10, 30 or 100 s, 100 kg still reaches 500 km). It is so for Falcon 9's points too, but at first it saved only the flights that lose the engine once the throttle is down, from about T+45 s. With the turn stored as well (S20-LV §19), 49 of 49 flights as a point mass reach their orbit: an engine lost at T+1, 5, 10, 15, 20, 30 or 40 s, Falcon 9 with 5, 10 and 16 t to a drone ship and Electron with 50, 100, 150 and 200 kg.
+- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it and an engine lost in the first 30 s cost the flight. The others now make it up, up to full thrust (`tests/engine-programme.test.ts`: lost at T+1, 10, 30 or 100 s, 100 kg still reaches 500 km). It is so for Falcon 9's points too, but at first a Falcon 9 that lost the engine at T+20 s or earlier was still lost, and one with 16 t at T+30 s. With the turn stored as well (S20-LV §19), 49 of 49 flights as a point mass reach their orbit: an engine lost at T+1, 5, 10, 15, 20, 30 or 40 s, Falcon 9 with 5, 10 and 16 t to a drone ship and Electron with 50, 100, 150 and 200 kg.
 - *The Monte Carlo* spread the second stage's thrust and specific impulse on the engine it carries on the pad, which its first level then replaced: the spread had no effect. It now spreads the levels as well.
 - *On the pad* the first stage burns at the 74 % its programme starts with, not at full thrust: the thrust-to-weight at lift-off reads 1.3 and not 1.8, and the cut-off comes 0.8 s later. A stage whose engine has died keeps its batteries.
 - *In the app:* the note under a designed Electron ascent gives Electron's own check, and the launch in Watch flies the new ascent.
 
-The scores of §3 are those of the frozen method, before these mends. What ships is a little different, on flights that were open by then, so this is no evidence: 8.55 and 10.49 % on the closed eight in the point mass and 8.25 and 10.18 % in six-DOF, 5.96 and 6.28 % and 5.83 and 6.06 % on the twelve that shaped it.
+The scores of §3 are those of the frozen method, before these mends. What ships is a little different, on flights that were open by then, so this is no evidence: 8.35 and 11.02 % on the closed eight in the point mass and 8.19 and 10.69 % in six-DOF, 6.01 and 6.53 % and 5.86 and 6.29 % on the twelve that shaped it (with the mends of 2026-12-29 above; 8.55, 10.49, 8.25, 10.18, 5.96, 6.28, 5.83 and 6.06 before them).
 The speed is still over its bound. All 24 flights reach their orbits in both models. `rows.csv` of the evidence folder has these rows as `ship` and `ship6`.
 
 Taken again, each with its reason beside it: that fingerprint, `tests/fixtures/vehicles-pre-d01.json` (only Electron differs), `tests/fixtures/i18n/eo-i18n-1.json` (three new texts in each language, for the batteries and the note), one row each of `tests/design-ratings.test.ts` and `tests/design-staging-model.test.ts`,

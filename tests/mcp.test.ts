@@ -444,6 +444,16 @@ describe('configure_mission', () => {
     expect(host.panel.state.dynamics).toEqual({ model: 'sixDof', wind: 'shear', seed: 10 });
   });
 
+  it('lets a designed ascent\'s stored turn go with the pitch-over it came from, as the panel does', () => {
+    const configure = tool(tools, 'configure_mission');
+    configure.execute({ vehicleId: 'electron' });
+    const design = { handoverQ: 500, coreLeft: 0.1 };
+    host.panel.state.guidanceOverrides = { kickAngle: 1.7, kickDuration: 8, maxTurnRate: 1, design: { ...design, turnPitch: [[72, 88], [2040, 30]] } };
+    configure.execute({ guidance: { kickAngleDeg: 6 } });
+    expect(host.panel.state.guidanceOverrides).toMatchObject({ kickAngle: 6, design });
+    expect(host.panel.state.guidanceOverrides.design!.turnPitch).toBeUndefined();
+  });
+
   it('rejects an unknown vehicle with a clear, listing error', () => {
     expect(() => tool(tools, 'configure_mission').execute({ vehicleId: 'saturn-v' }))
       .toThrowError(/Unknown vehicleId "saturn-v"/);

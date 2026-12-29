@@ -11,7 +11,7 @@ import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
 import { ALL_VEHICLES, designedVehicle, vehicleById } from '../src/data/vehicles';
 import { designAscent, designedPitchOver, nearInsertion, owedTo } from '../src/physics/ascent-design';
-import { flyToTarget } from '../src/physics/autotune';
+import { autotune, flyToTarget } from '../src/physics/autotune';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { MU_EARTH, OMEGA_EARTH, R_EARTH } from '../src/physics/constants';
 import { insertionTarget } from '../src/physics/explicit-guidance';
@@ -479,6 +479,54 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(loose.height).toBeLessThan(40e3);
     // into a head wind the velocity over the ground does not turn by the pitch-over's angle until the flight is 14 km too high: the pitch-over ends at the turn's first speed
     expect(Math.abs(flownTurn(config, design, drawnRun(config, 1, 6)).height - nominal.height)).toBeLessThan(5e3);
+  }, 120_000);
+
+  it('lets Electron\'s nose go in the airflow: no engine steers it from the cut-off to the second stage, and 3.5° off it the air swung it through 27°', () => {
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 585e3, apogee: 585e3, inclination: 97.55 }, 50));
+    const rigid: MissionConfig = { ...config!, dynamics: { ...config!.dynamics!, model: 'sixDof' } }, sim = new Simulation(rigid, { headless: true, equations: false });
+    while (!sim.events.some((e) => e.key === 'evt.meco')) sim.step(sim.suggestedDt());
+    expect(sim.state.q).toBeGreaterThan(100);
+    expect(offAirflow(sim.state) * 180 / Math.PI).toBeLessThan(1.5);
+    // up from the airflow to the second stage's own pitch, once: 54° in all before
+    const flown = flownTurn(config!, config!.guidance.design!, rigid.dynamics);
+    expect(flown.lived).toBe(true);
+    expect(flown.turned).toBeLessThan(18);
+  }, 120_000);
+
+  it('finds the ascent of a vehicle that stores its turn in still air, and flies it in the mission\'s wind', () => {
+    // eastward from Wallops the reference wind blows from behind. Only the six-DOF feels it: searched in it, this mission had no ascent, and CubeSats of the same mass one that fell to 43 km and turned over after staging
+    const { config, best } = designAscent(mission('electron', 'wallops', { perigee: 500e3, apogee: 500e3, inclination: 50 }, 150, { dynamics: { model: 'sixDof', wind: 'crosswind', seed: 1 } }));
+    expect(best).toMatchObject({ reason: 'ok' });
+    expect(best!.spare).toBeGreaterThan(100);
+    expect(config!.dynamics!.wind).toBe('crosswind');
+    expect(config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
+    const windy = flownTurn(config!, config!.guidance.design!, config!.dynamics), still = flownTurn(config!, config!.guidance.design!, { ...config!.dynamics!, wind: 'calm' });
+    expect(windy.lived).toBe(true);
+    expect(windy.turned).toBeLessThan(18);
+    expect(Math.abs(windy.height - still.height)).toBeLessThan(3e3);
+  }, 300_000);
+
+  it('leaves in Electron\'s first stage what lets the rest reach the orbit with 100 m/s to spare, and stores the turn where the kick stage ends the climb', () => {
+    // with 3 % left it had 37 m/s, and three of seven dispersed flights ran dry; burnt dry it has 89, the most there is
+    const heavy = designAscent(mission('electron', 'mahia', { perigee: 300e3, apogee: 300e3, inclination: 97.4 }, 224));
+    expect(heavy.best!.spare).toBeGreaterThan(80);
+    expect(heavy.config!.guidance.design!.coreLeft).toBe(0);
+    // with 7 % left the second stage ran dry on the way up, the insertion ended at 579 km for 700, and the turn was not stored
+    const high = designAscent(mission('electron', 'mahia', { perigee: 700e3, apogee: 700e3, inclination: 98.2 }, 150));
+    expect(high.best).toMatchObject({ onTarget: true, reason: 'ok' });
+    expect(high.config!.guidance.design!.turnPitch!.length).toBeGreaterThan(20);
+  }, 120_000);
+
+  it('tunes a designed ascent\'s pitch-over on a free turn, but for its own: the stored turn belongs to the pitch-over it came from', () => {
+    const { config } = designAscent(mission('electron', 'mahia', { perigee: 500e3, apogee: 500e3, inclination: 97.4 }, 100));
+    const { best, results } = autotune(config!, [config!.guidance.kickAngle + 0.3, 12], [1]);
+    expect(best!.guidance.design).toBeDefined();
+    expect(best!.guidance.design!.turnPitch).toBeUndefined();
+    // held to the stored turn, the wide one flew as well as the other
+    expect(results.map((r) => r.success)).toEqual([true, false]);
+    // the design as it stands is one of the candidates, and keeps its turn
+    const { kickAngle, maxTurnRate, design } = config!.guidance;
+    expect(autotune(config!, [kickAngle], [maxTurnRate]).best!.guidance.design).toEqual(design);
   }, 120_000);
 
   it('stores the turn of the vehicles in the table, and of no other', () => {

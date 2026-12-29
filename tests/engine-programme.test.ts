@@ -237,7 +237,7 @@ describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', (
     const spec = vehicleById('electron');
     const cfg: MissionConfig = { vehicleId: 'electron', satelliteId: 'cubesats', siteId: 'mahia', payloadMassOverride: 100, launchTime: new Date('2026-09-22T18:00:00Z'),
       orbit: { ...orbitById('custom'), perigee: 500e3, apogee: 500e3, inclination: 97.4, raanMode: 'free' }, boosterRecovery: false, failure: { ...DEFAULT_FAILURE, ...failure },
-      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1.85, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.1, boostThrottle: boostThrottleFor('electron', 0, false)! } }, guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1.82, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.1, boostThrottle: boostThrottleFor('electron', 0, false)! } }, guidanceResolved: true,
       dynamics: { ...defaultDynamics('electron'), model: 'pointMass', explicitGuidance: { law: 'peg', cycleS: 4 } } };
     const sim = new Simulation(cfg, { headless: true, equations: false });
     while (!sim.done && !sim.isFailed() && sim.state.t < 3 * 3600) sim.step(sim.suggestedDt());

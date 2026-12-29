@@ -189,6 +189,12 @@ export interface TuneProgress { phase: 'ascent' | 'mission'; completed: number; 
 export function autotune(cfg: MissionConfig, candidates?: number[], rates?: number[], onProgress?: (progress: TuneProgress) => void): AutotuneOutcome {
   const results: TuneResult[] = [];
   const rigid = cfg.dynamics?.model === 'sixDof';
+  // A designed ascent's stored turn is that of its own pitch-over, and that candidate alone flies it: on it every other one would come out alike.
+  const asDesigned = cfg, { kickAngle: ownKick, maxTurnRate: ownRate } = cfg.guidance;
+  if (cfg.guidance.design?.turnPitch) {
+    const { turnPitch: _, ...design } = cfg.guidance.design;
+    cfg = { ...cfg, guidance: { ...cfg.guidance, design } };
+  }
   // A small local search is explicit for the expensive coupled model. Every
   // candidate and final verification still flies the selected physics model.
   candidates ??= rigid ? [...new Set([0.8, 1, 1.2].map(f => Math.max(0.1, Math.min(45, cfg.guidance.kickAngle * f))))] : DEFAULT_KICKS;
@@ -196,7 +202,7 @@ export function autotune(cfg: MissionConfig, candidates?: number[], rates?: numb
   const total = rates.length * candidates.length;
   onProgress?.({ phase: 'ascent', completed: 0, total });
   for (const rate of rates) for (const k of candidates) {
-    results.push(runAscent(cfg, k, rate));
+    results.push(runAscent(k === ownKick && rate === ownRate ? asDesigned : cfg, k, rate));
     onProgress?.({ phase: 'ascent', completed: results.length, total });
   }
   const ok = results.filter((r) => r.success);

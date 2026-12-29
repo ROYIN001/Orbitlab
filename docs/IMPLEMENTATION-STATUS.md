@@ -824,7 +824,7 @@ end at a gate; PROGRESS's register holds each package's state.
   flights: a Node or V8 upgrade could change them with no change to the code, as it could the older
   six-DOF goldens.
 - The physics has been compared with flight data for thirteen of the 22 vehicles: Falcon 9
-  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2025 and 2026, Electron against the webcasts of twenty, the others against published timelines
+  against webcast telemetry of five flights on its own guidance and, on the ascent Launch searches for, of 65 more of 2023 to 2026, Electron against the webcasts of twenty, the others against published timelines
   ([VALIDATION.md](VALIDATION.md)). No disagreement pointed at the equations. As a result,
   Falcon 9's first stage flies its published masses; its six-DOF pitch programme, fitted to the flights in
   September, was retired on 2026-12-24 ([VALIDATION.md](VALIDATION.md) §2). Among what is left and recorded:

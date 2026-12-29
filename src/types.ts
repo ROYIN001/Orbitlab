@@ -604,7 +604,8 @@ export interface AscentDesign {
   /**
    * the pitch above the horizon of the first stage's gravity turn against its speed over the ground, [m/s, deg], straight between the points: that of the
    * nominal flight the search flew. Flown in place of the turn's own, which carries every early departure from the nominal flight on and makes it larger.
-   * Its first speed is where that flight's pitch-over ended, and no other's lasts beyond it.
+   * Its first speed is where that flight's pitch-over ended, and no other's lasts beyond it. Without `noseUp` the nose goes back to the airflow before the
+   * cut-off here too.
    */
   turnPitch?: readonly (readonly [number, number])[];
   /** the first stage's throttle against mission time, [s, share of full thrust], straight between the points, in place of the vehicle's `maxQThrottle` */

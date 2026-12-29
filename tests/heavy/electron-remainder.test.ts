@@ -1,7 +1,8 @@
 /**
  * The heaviest of Electron's flights read off its webcasts (2026-12-28, docs/VALIDATION.md §3, "Electron against its webcasts"): F34, 224 kg to 600 km from
  * Wallops. With the published remainder left in its first stage the six-DOF second stage runs dry a little short of the insertion, the kick stage finishes the
- * climb on 120 N and has too little left to raise the perigee: 198 × 362 km. `asRigid` (src/physics/ascent-design.ts) then gives way to a smaller remainder.
+ * climb on 120 N and has too little left to raise the perigee: 198 × 362 km. A smaller remainder comes first there, and since 2026-12-29 wherever less than
+ * 100 m/s would be left over (`REMAINDER_RESERVE`, src/physics/ascent-design.ts): 5 % on this flight, 7 before.
  */
 import { expect, it } from 'vitest';
 import type { MissionConfig } from '../../src/types';

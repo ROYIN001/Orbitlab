@@ -1706,7 +1706,7 @@ For Falcon 9, Ariane 64, Vega-C, H-IIA 202, H3, PSLV-XL and Electron (`DESIGNED_
 `src/config/designed-ascent.ts`) a flight nobody has flown gets its own ascent, found by flying it (`src/physics/ascent-design.ts`; the reasons and the figures are in
 [S20-LV](development/plan/S20-LV.md)). On a computer or a tablet Launch searches first, on a phone
 a button does. The search can design Falcon Heavy too, but Launch does not ask it to: no published
-flight checks it. A search flies up to 40 ascents headlessly in the point mass (on Electron up to 40 for each remainder it tries, below: 49 to 96 seen near its rated payload):
+flight checks it. A search flies up to 40 ascents headlessly in the point mass (on Electron up to 40 for each remainder it tries, below: 74 to 106 seen near its rated payload):
 
 - **The published path** comes first. Ariane 64, Vega-C, H-IIA 202, H3 and PSLV-XL leave the
   atmosphere at one height at one time, whatever they carry (`BOOST_PATH`,
@@ -1717,15 +1717,17 @@ flight checks it. A search flies up to 40 ascents headlessly in the point mass (
   the heavier the payload is (`BOOST_THROTTLE`), holds 3.8 g at most (`BOOST_MAX_ACCEL`), leaves 7.6 % of the
   load for a landing on a drone ship (`RECOVERY_LEFT`; 15 % for one on land) and
   holds the nose 4° above the airflow once the dynamic pressure is below 12 kPa (`NOSE_UP`),
-  back on the airflow at the cut-off, because no engine steers from there to the next ignition.
+  back on the airflow at the cut-off, because no engine steers from there to the next ignition
+  (`NOSE_DOWN_TIME`, counted at full thrust; Electron's nose goes back so too, over 8 to 9 s at its throttle, and stays there until the second stage lights).
   This design and Electron's store the turn of their nominal flight, the pitch against the speed over the ground every 80 m/s
   (`STORED_TURN`, `AscentDesign.turnPitch`), and the first stage flies that: a free gravity turn makes every early departure larger,
   and in dispersed air Falcon 9 staged low and turned over, and Electron broke up or ran dry ([S20-LV](development/plan/S20-LV.md) §19). The pitch-over before it ends
-  at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. A pitch-over set by hand drops the stored turn.
+  at the turn's first speed at the latest: into a head wind the velocity over the ground may not turn by its angle for a minute and more. Another pitch-over, set by hand, by the tuner or through WebMCP, drops the stored turn.
+  Such an ascent is searched in still air, whatever wind the mission has: it is a programme, and one found in a wind from behind flew low and turned over. It is then flown in that wind, and searched in it only where it misses the orbit.
   Electron's design carries the
   throttle read from its own webcasts, 69 to 84 % of full thrust, from the pad on, and cuts the first stage off with 10 % of its load left
-  (`CORE_LEFT`); where the mission does not end on its target so, the search is made again with 7, 3 and 0 %, and in six-DOF
-  also where the last stage would have too little left for the burns it owes. Such a throttle is a share of the whole stage's thrust: with an engine out
+  (`CORE_LEFT`); where the mission does not end on its target so, or has less than 100 m/s to spare
+  after the burns it owes (three standard deviations of what drawn flights have), the search is made again with 7, 5, 3 and 0 %, and the one with the most to spare is kept where none has that much. Such a throttle is a share of the whole stage's thrust: with an engine out
   the others make it up, as far as full thrust.
 - **The fairing** goes by the heating limit, but on Falcon 9 with Starlink satellites 21 s after the second stage lights,
   as SpaceX prints it for its own flights (`FAIRING_FOR_PAYLOAD`, `src/data/vehicles.ts`), whichever guidance flies.
@@ -1779,7 +1781,7 @@ flights, custom vehicles, vehicles with a stored programme and missions with gui
 not designed. Where nothing is found the vehicle's own guidance flies and the setup says so.
 
 **The nose around a staging.** On the seven designed vehicles' flights of the fleet matrix it falls and rises again by 5° at
-most, but for PSLV-XL's (below), in six-DOF too (Vega-C 4.6° there, 4.5° in the point mass; 9 and 6° with the lighter stages it had until 2026-12-25, 13 and 10° without its coasts). Vega-C is held to the published height
+most, but for PSLV-XL's (below), in six-DOF too, and for Electron's since 2026-12-29: 1 to 8.6° in the point mass and 1 to 7.6° in six-DOF, most with 100 kg to the sun-synchronous orbit, because its nose goes back to the airflow before the cut-off and rises again under the second stage (Vega-C 4.6° there, 4.5° in the point mass; 9 and 6° with the lighter stages it had until 2026-12-25, 13 and 10° without its coasts). Vega-C is held to the published height
 at its first stage's separation, 63 km at T+145 s, and then has to climb to 276 km. Three things had lifted its nose beyond that:
 
 - *The coasts.* The app lit each solid as soon as the last was out, and had 90 s less for the climb than the real one. Avio's manual has the
