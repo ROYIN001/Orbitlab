@@ -29,7 +29,7 @@
  * P120C keeps 2 s: its separation gap was burn duration, not delay, and was
  * fixed by the B22 mean-thrust correction on the motor itself.
  */
-import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec } from '../types';
+import type { AscentDesign, BoosterGroupSpec, EngineSpec, SatelliteSpec, StageSpec, VehicleSpec, SatelliteKind } from '../types';
 import { boosterSpec, fairingSpec, stageSpec, type StageInstall } from './parts';
 
 // ---------------------------------------------------------------- the fleet
@@ -731,7 +731,8 @@ export const VEHICLES: VehicleSpec[] = [
       stageSpec('e1', { color: '#111', accentColor: '#333' }),
       // The guide's 2 000 kg over the 373 s of its own example flight are 70 % of the engine's rated thrust on average, and the webcasts show the two
       // levels: 18.6 kN (72 %) on the first two batteries and 15.3 kN (59 %) on the third, once they have dropped off, near T+385 s (VALIDATION.md, F7).
-      stageSpec('e2', { sepDelay: 4, ignitionDelay: 4, color: '#111',
+      // The batteries' 30 kg are an estimate: no document prints a mass. They are part of the stage's 220 kg empty.
+      stageSpec('e2', { sepDelay: 4, ignitionDelay: 3, color: '#111',
         engineEvents: [{ t: 0, mixture: { thrustVac: 18600, thrustSL: 13000, ispVac: 343, ispSL: 260 } }, { t: 230, mixture: { thrustVac: 15300, thrustSL: 10700, ispVac: 343, ispSL: 260 } }],
         jettisons: [{ t: 230, mass: 30, part: 'batteries' }] }),
       stageSpec('curie', { restartable: true, sepDelay: 4, ignitionDelay: 3, color: '#222' }),
@@ -1099,9 +1100,9 @@ export const vehicleDataId = (spec: VehicleSpec): string => spec.derivedFrom ?? 
  * that a payload flown in the open (Crew Dragon) takes the fairing's place, so
  * the fairing is left off and the payload's own shape is the nose (roadmap C01).
  */
-export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed' | 'crewed' | 'cargoShip'>): VehicleSpec {
+export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed' | 'crewed' | 'cargoShip'> & Partial<Pick<SatelliteSpec, 'kind'>>): VehicleSpec {
   v = payloadVehicle(v, sat);
-  if (!sat.exposed) return v;
+  if (!sat.exposed) return ownFairingRule(v, sat.kind);
   // one object per combination, so caches keyed by the spec (`stackLayout`) keep hitting
   const { diameter, length, noseLength } = sat.exposed;
   const key = `${diameter}|${length}|${noseLength}`;
@@ -1114,13 +1115,31 @@ export function openTopVehicle(v: VehicleSpec, sat: Pick<SatelliteSpec, 'exposed
 const OPEN_TOP = new WeakMap<VehicleSpec, Map<string, VehicleSpec>>();
 
 /**
+ * The payloads whose owner has the fairing off sooner than the usual heating limit, which other payloads wait for. SpaceX prints it 19 to 23 s after the second
+ * stage lights on its Starlink flights (press kits of groups 6-95, 10-41, 15-13 and 17-31: T+174 to 179 s), and at T+204 to 220 s on customers' flights to
+ * transfer orbits (SES-22, GPS III SV04 and SV05, Telstar 18V and 19V), where the limit has it.
+ */
+const FAIRING_FOR_PAYLOAD: Readonly<Record<string, Partial<Record<SatelliteKind, { stage: string; delay: number }>>>> = {
+  falcon9: { starlink: { stage: 's2', delay: 21 } },
+};
+/** `v` with the fairing rule its payload flies by, if it has one. */
+function ownFairingRule(v: VehicleSpec, kind: SatelliteKind | undefined): VehicleSpec {
+  const rule = kind && FAIRING_FOR_PAYLOAD[vehicleDataId(v)]?.[kind];
+  if (!rule || !v.fairing || v.fairing.sepTime !== undefined || v.fairing.sepAfterIgnition) return v;
+  let ruled = OWN_FAIRING.get(v);
+  if (!ruled) OWN_FAIRING.set(v, ruled = { ...v, fairing: { ...v.fairing, sepAfterIgnition: { ...rule } } });
+  return ruled;
+}
+const OWN_FAIRING = new WeakMap<VehicleSpec, VehicleSpec>();
+
+/**
  * `v` as a designed ascent flies it (`AscentDesign`): its last stage lit `coastS` after the separation, in place of the stage's own delay, and
- * `coreLeft` of its first stage's propellant carried to the cut-off unburnt; `v` itself without either.
+ * `coreLeft` of its first stage's propellant carried to the cut-off unburnt, or `recoveryLeft` of it kept for the way back; `v` itself without any.
  */
 export function designedVehicle(v: VehicleSpec, design: AscentDesign | undefined): VehicleSpec {
-  const { coastS, coreLeft } = design ?? {};
-  if (coastS === undefined && coreLeft === undefined) return v;
-  return { ...v, stages: v.stages.map((s, i) => {
+  const { coastS, coreLeft, recoveryLeft } = design ?? {};
+  if (coastS === undefined && coreLeft === undefined && recoveryLeft === undefined) return v;
+  return { ...v, ...(recoveryLeft !== undefined ? { recoveryReserve: recoveryLeft, returnReserve: recoveryLeft } : {}), stages: v.stages.map((s, i) => {
     const left = i === 0 && coreLeft ? coreLeft * s.propellantMass : 0;
     return { ...s, ...(left ? { propellantMass: s.propellantMass - left, dryMass: s.dryMass + left } : {}), ...(coastS !== undefined && i === v.stages.length - 1 ? { ignitionDelay: coastS } : {}) };
   }) };

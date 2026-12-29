@@ -130,9 +130,10 @@ export const WATCH_MISSIONS: readonly WatchMission[] = [
     design: { guidance: { kickAngle: 16.64, kickDuration: 16.64, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.ariane6AmazonLeo', blurbKey: 'watch.mission.ariane6AmazonLeoBlurb', payloadKey: 'watch.payload.amazonLeo' },
   { id: 'electronSso', vehicleId: 'electron', siteId: 'mahia', satelliteId: 'cubesats', orbitId: 'sso', payloadMass: 150, orbit: MORNING_SSO,
-    // as the app's search finds it for this launch in six-DOF (2026-12-28, on the thrust of its webcasts)
+    // as the app's search finds it for this launch in six-DOF (2026-12-29, on the thrust of its webcasts and with its turn stored)
     design: { guidance: { kickAngle: 2.33, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.07,
-      boostThrottle: [[0, 0.74], [30, 0.76], [55, 0.8], [65, 0.82], [100, 0.84], [110, 0.83], [120, 0.8], [130, 0.765], [140, 0.72], [147, 0.69]] } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
+      boostThrottle: [[0, 0.74], [30, 0.76], [55, 0.8], [65, 0.82], [100, 0.84], [110, 0.83], [120, 0.8], [130, 0.765], [140, 0.72], [147, 0.69]],
+      turnPitch: [[72, 87.67], [152, 81.23], [232, 74.74], [312, 69.08], [392, 64.08], [472, 60.03], [552, 56.74], [632, 54.02], [712, 51.73], [792, 49.76], [872, 48.07], [952, 46.57], [1032, 45.13], [1112, 43.61], [1192, 42.07], [1272, 40.51], [1352, 38.96], [1432, 37.43], [1512, 35.97], [1592, 34.7], [1672, 33.61], [1752, 32.64], [1832, 31.79], [1912, 31.03], [1992, 30.35], [2038, 30]] } }, explicitGuidance: { law: 'peg', cycleS: 4 } },
     titleKey: 'watch.mission.electronSso', blurbKey: 'watch.mission.electronSsoBlurb' },
   // G06: three crews saved by the escape system, flown on the Soyuz-2.1a
   // (MS-10 flew a Soyuz-FG, T-10-1 a Soyuz-U, 18a the original Soyuz).

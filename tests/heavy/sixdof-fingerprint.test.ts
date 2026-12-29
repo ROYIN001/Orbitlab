@@ -100,7 +100,7 @@
  * its upper stage (angaraa5leo) joined them; the other 19 are unchanged.
  *
  * Electron's kick stage carries 20 kg of propellant and not 150 (2026-12-28,
- * docs/VALIDATION.md §§3 and 10), and its second stage lights 4 s after the separation at
+ * docs/VALIDATION.md §§3 and 10), and its second stage burns at
  * the thrust its webcasts show, which the Δv left (hashed with the telemetry) counts. It was 'f4787b6bb5730d10'; flown alone, not with the suite.
  *
  * Heavy suite only (`npm run test:heavy`): 22 six-DOF flights of 160 s.
@@ -145,7 +145,7 @@ const FINGERPRINTS: Readonly<Record<string, string>> = {
   longmarch5: '4fa6a0900a22203f',
   h3: 'ec7db8fdf14d7832',
   pslvxl: 'b637b37303bb6052',
-  electron: '3d76f5708c159520',
+  electron: '698bbd1e355b1f79',
   starship: '7a4c4b3dd3ae8620',
   sputnik8k71ps: '83a24600d034eeeb',
   vostok8k72k: '1bfae808e046a36d',

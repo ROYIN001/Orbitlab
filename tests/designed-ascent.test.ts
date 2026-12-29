@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, designSettings } from '../src/config/designed-ascent';
+import { clearGuidance, designedLaunchTime, DESIGNED_VEHICLES, designable, designSetByHand, designSettings } from '../src/config/designed-ascent';
 import { validateConfigInput, type ConfigInput } from '../src/config/validation';
 import { TWO_BURN_INSERTION } from '../src/data/insertion-practice';
 import { orbitById } from '../src/data/orbits';
@@ -79,6 +79,13 @@ describe('S20-LV: which missions fly an ascent designed for them', () => {
       expect(kept.guidanceOverrides).toEqual({});
       expect(kept.dynamics!.explicitGuidance).toEqual(law);
     }
+  });
+
+  it('lets the stored turn go with the pitch-over it came from', () => {
+    const free = { handoverQ: 500, noseUp: { deg: 4, belowQ: 12e3 } }, g = { kickAngle: 4.5, kickDuration: 8, maxTurnRate: 1, design: { ...free, turnPitch: [[100, 85], [2300, 26]] as const } };
+    for (const key of ['kickAngle', 'kickDuration', 'maxTurnRate', 'pitchOverAltitude'] as const) expect(designSetByHand(g, key), key).toEqual({ ...g, design: free });
+    expect(designSetByHand(g, 'pitchMax')).toBe(g);
+    expect(designSetByHand({ kickAngle: 3 }, 'kickAngle')).toEqual({ kickAngle: 3 });
   });
 
   it('asks the worker for a design, counts its flights and gives null where none was found', async () => {

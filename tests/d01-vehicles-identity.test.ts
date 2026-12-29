@@ -92,8 +92,8 @@
  * did not change. tests/angara-a5-three-stages.test.ts holds the new one to Angara-A5's own figures.
  *
  * Electron's second stage on the thrust its webcasts show (2026-12-28; docs/VALIDATION.md F7
- * and §10): its two operating points, the batteries it drops, its ignition, and the kick
- * stage's propellant. Only `electron` changed; the unsorted string is 33 200 characters.
+ * and §10): its two operating points, the batteries it drops, and the kick stage's
+ * propellant. Only `electron` changed.
  *
  * What the JSON pins and what it leaves out, on purpose:
  * - keys are sorted recursively, so key order is left out of the fixture. It
@@ -115,9 +115,9 @@ import { VEHICLES as ALL } from '../src/data/vehicles';
 import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
 
 /**
- * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, Electron's second stage on the
- * thrust its webcasts show (33 200 characters). Angara-A5 on its published figures
- * had 51125100… (32 969 characters). What was left of the swings had 007800e2… (32 675
+ * SHA-256 of `JSON.stringify(VEHICLES)`, unsorted, with Electron's second stage on the
+ * thrust its webcasts show.
+ * Angara-A5 on its published figures had 51125100… (32 969 characters). What was left of the swings had 007800e2… (32 675
  * characters), the ascent plan 04e134a8… (32 374 characters), S20-LV 2a6802cb… (32 892 characters), W-L 79c7b6a1…
  * (32 843 characters).
  * Its predecessor was 08ff4979… with Soyuz-2's hot staging
@@ -130,7 +130,7 @@ import FIXTURE from './fixtures/vehicles-pre-d01.json?raw';
  * included) 420d7d17…, 30 987 characters; at eedd035, the pre-D01 HEAD,
  * f891238e…, 30 926 characters.
  */
-const PRE_D01_UNSORTED_SHA256 = 'e345df6e00a511c2795ac306301e6f13ef24302fabd03bd6c9c082216217eba2';
+const PRE_D01_UNSORTED_SHA256 = 'c2e6f3738883a5798809fb5e8f18e0d86f702220d842bd8886dc8a18b72f125e';
 
 const ADDED_SINCE = ['angaraa5leo'];
 const VEHICLES = ALL.filter((v) => !ADDED_SINCE.includes(v.id));
@@ -172,6 +172,6 @@ describe('D01: the catalogue vehicles, recorded before the parts catalogue', () 
     const unsorted = JSON.stringify(VEHICLES);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unsorted));
     const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    expect([unsorted.length, hex]).toEqual([33200, PRE_D01_UNSORTED_SHA256]);
+    expect([unsorted.length, hex]).toEqual([33244, PRE_D01_UNSORTED_SHA256]);
   });
 });

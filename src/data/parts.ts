@@ -65,7 +65,12 @@
  *
  * SOURCES. Every part says where its numbers come from, as far as the file
  * they came from records it. Many figures were never cited there; those parts
- * say so (`UNCITED`) rather than borrow a source that was not used.
+ * say so (`UNCITED`) rather than borrow a source that was not used. For the
+ * parts of Soyuz-2.1a and 2.1b, Angara-A5, Falcon 9 and Electron there is a
+ * row for each number in src/design/part-sources.json (engine counts and the
+ * engines' own masses apart): the document, the page, its words and what other
+ * documents print, or that the number is an estimate or a placeholder. Change
+ * such a number and its row together (tests/sources.test.ts).
  *
  * ENGINE MASSES (roadmap D02, D03) are new data with sources of their own:
  * every engine part carries its published mass, or null with the reason, and
@@ -219,12 +224,27 @@ const W = 'https://en.wikipedia.org/wiki/';
  * URM-2's lengths (table 1.1 has 28.154 and 8.148 m), the RD-191's minimum throttle, the RD-0124A's sea-level pair
  * (docs/VALIDATION.md, F17).
  */
-const ANGARA_EIS = 'masses (dry with reserves), thrust: Angara-A5 environmental statement (2023), tables 1.1–1.7: https://mirniy.ru/engine/download.php?id=15257';
+/** The statement itself; its tables 1.1 (sizes), 1.2 (masses) and 1.9 (the Briz-M). */
+const EIS_URL = 'https://mirniy.ru/engine/download.php?id=15257';
+const ANGARA_EIS = `masses (dry with reserves), thrust: Angara-A5 environmental statement (2023), tables 1.1–1.7: ${EIS_URL}`;
+/** International Launch Services, Proton Mission Planner's Guide, Revision 7 (2009). */
+const ILS_GUIDE = 'https://www.ilslaunch.com/wp-content/uploads/pdf/Proton-Mission-Planners-Guide-Revision-7-LKEB-9812-1990.pdf';
 /** Avio's manual, the one VEHICLES takes Vega-C's coasts from, and Arianespace's first issue of it. */
 const VEGA_C_MANUAL = 'Avio, Vega C User’s Manual, Issue 1 (September 2025), Fig. 1.4.1.a, https://api.avio.it/assets/bad2918c-390d-412c-b5eb-f262fd6f7446?download=';
 const VEGA_C_MANUAL_0 = 'Arianespace, Vega C User’s Manual, Issue 0 (2018), Fig. 1.4.1.a, https://ariane.group/app/uploads/sites/4/2024/10/Vega-C-users-manual-Issue-0-Revision-0.pdf';
-/** Arianespace, Soyuz from the Guiana Space Centre User's Manual, Issue 2 Revision 1 (2018), Fig. 1.5.1a; the 2012 Issue 2 has the same table. */
-const CSG_SOYUZ = 'Arianespace, Soyuz CSG User’s Manual, Issue 2.1 (2018), Fig. 1.5.1a (https://courses.edx.org/asset-v1:DelftX+AEASM1x+1T2023+type@asset+block/Soyuz-Users-Manual-March-2012.pdf, Issue 2)';
+/**
+ * Arianespace, Soyuz from the Guiana Space Centre User's Manual, Issue 2 Revision 1 (2018), Fig. 1.5.1a. The 2012 Issue 2 has the same table:
+ * https://courses.edx.org/asset-v1:DelftX+AEASM1x+1T2023+type@asset+block/Soyuz-Users-Manual-March-2012.pdf
+ */
+const CSG_SOYUZ = 'Arianespace, Soyuz CSG User’s Manual, Fig. 1.5.1a: https://sky-brokers.com/wp-content/uploads/2025/04/Soyuz-Users-Manual-2018.pdf ';
+/** Starsem, Soyuz User's Manual, Issue 3 (2001): the Soyuz with the RD-0110 third stage (Table 1-3) and the first Fregat (Table 1-4). */
+const STARSEM = 'https://www.starsem.com/services/images/soyuz_users_manual_190401.pdf';
+const RSW = 'https://www.russianspaceweb.com/';
+const KBKHA = 'https://kbkha.ru/deyatel-nost/raketnye-dvigateli-dlya-kosmicheskoy-otrasli/raketnye-dvigateli-ao-kbha/';
+const GCAT_STAGES = 'https://planet4589.org/space/gcat/tsv/tables/stages.tsv';
+/** SpaceX, Falcon User's Guide (2025). */
+const F9_GUIDE = 'https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf';
+const F9_PAGE = 'https://www.spacex.com/vehicles/falcon-9/';
 const C01 = 'astronautix.com, the Saturn V Flight Manual SA-503 and the AS-506 launch vehicle flight evaluation report; sea-level Isp = vacuum Isp × sea-level/vacuum thrust';
 
 // ---------------------------------------------------------------- engines
@@ -288,27 +308,27 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
   // without the steering chambers), which left its pair 6.9 % apart and the core
   // 2.4 % slow.
   { id: 'rd107a', kind: 'engine', family: 'kerolox', name: 'RD-107A', thrustSL: 838.5 * kN, thrustVac: 1021.3 * kN, ispSL: 262, ispVac: 319, minThrottle: 0.5,
-    source: CSG_SOYUZ, note: 'one engine: four chambers and two verniers',
+    source: `${CSG_SOYUZ}; lowest throttle an estimate`, note: 'one engine: four chambers and two verniers',
     mass: { kg: 1090, basis: 'published', what: 'dry, one complete engine (four chambers and two verniers); 1 156 kg filled',
       sources: ['https://web.archive.org/web/20190308003032/http://engine.space/dejatelnost/engines/rd-107-108/', 'http://engine.space/dejatelnost/engines/rd-107-108/', 'http://www.lpre.de/energomash/RD-107/index.htm', 'https://ru.wikipedia.org/wiki/РД-107', 'https://en.wikipedia.org/wiki/RD-107'],
       note: 'Energomash (2019 archive), lpre.de and ru.wikipedia agree on 1 090 kg. The en.wikipedia infobox’s 1 190 kg is the base RD-107 of the Vostok era, paired there with RD-107A performance.' } },
   { id: 'rd108a', kind: 'engine', family: 'kerolox', name: 'RD-108A', thrustSL: 792.5 * kN, thrustVac: 990.2 * kN, ispSL: 255, ispVac: 319, minThrottle: 0.5,
-    source: CSG_SOYUZ, note: 'one engine: four chambers and four verniers',
+    source: `${CSG_SOYUZ}; lowest throttle an estimate`, note: 'one engine: four chambers and four verniers',
     mass: { kg: 1075, basis: 'published', what: 'dry, one complete engine (four chambers and four verniers); 1 151 kg filled',
       sources: ['https://web.archive.org/web/20190308003032/http://engine.space/dejatelnost/engines/rd-107-108/', 'http://engine.space/dejatelnost/engines/rd-107-108/', 'http://www.lpre.de/energomash/RD-107/index.htm'],
       note: 'Energomash (2019 archive) and lpre.de agree; no conflicting figure found.' } },
   { id: 'rd0110', kind: 'engine', family: 'kerolox', name: 'RD-0110', thrustSL: 200 * kN, thrustVac: 298 * kN, ispSL: 250, ispVac: 326, minThrottle: 0.5, vacuumOnly: true,
-    source: UNCITED,
+    source: `${KBKHA}rd0110/ ; lowest throttle an estimate`,
     mass: { kg: 453.6, basis: 'published', what: 'the maker’s mass “in flight configuration”, one four-chamber engine: more than the bare engine',
       sources: ['https://web.archive.org/web/20151226045520/http://www.kbkha.ru/?p=8&cat=8&prod=37', 'http://www.astronautix.com/r/rd-0110.html', 'https://en.wikipedia.org/wiki/RD-0110'],
       note: 'KBKhA (2015 archive). The bare engine is about 408 kg (astronautix 408; en.wikipedia 408.5, uncited); KBKhA’s 410 kg belongs to the near-identical RD-0107 and RD-0108.' } },
   { id: 'rd0124', kind: 'engine', family: 'kerolox', name: 'RD-0124', thrustSL: 200 * kN, thrustVac: 294.3 * kN, ispSL: 250, ispVac: 359, minThrottle: 0.5, vacuumOnly: true,
-    source: UNCITED,
+    source: `${KBKHA}rd0124/ ; lowest throttle an estimate`,
     mass: { kg: 572, basis: 'published', what: 'engine mass, one four-chamber RD-0124 (14D23)',
       sources: ['https://web.archive.org/web/20151226045414/http://www.kbkha.ru/?p=8&cat=8&prod=51', 'https://web.archive.org/web/20191209163513/http://engine.space/dejatelnost/engines/rd-14d23-rd-0124a/', 'https://web.archive.org/web/20170127081022/http://www.kbkha.ru/?p=8&cat=8&prod=51', 'http://www.astronautix.com/r/rd-0124.html', 'http://www.lpre.de/kbkha/RD-0124/index.htm', 'https://en.wikipedia.org/wiki/RD-0124'],
       note: 'KBKhA (2015) and Energomash (2019) agree on 572 kg. Older figures differ: KBKhA’s English page 520 kg, astronautix 480 kg, lpre.de 460 kg.' } },
   { id: 's592', kind: 'engine', family: 'hypergolic', name: 'S5.92', thrustSL: 15 * kN, thrustVac: 19.85 * kN, ispSL: 250, ispVac: 333.2, vacuumOnly: true,
-    source: UNCITED,
+    source: `thrust: ${CSG_SOYUZ}; specific impulse: NPO Lavochkin through ${RSW}fregat.html`,
     mass: { kg: 75, basis: 'published', what: 'unfuelled, one engine',
       sources: ['https://web.archive.org/web/20160320132115/http://kbhmisaeva.ru/main.php?id=53', 'http://www.lpre.de/kbhm/index.htm', 'https://en.wikipedia.org/wiki/S5.92'],
       note: 'KB KhimMash (2016 archive), lpre.de and en.wikipedia agree.' } },
@@ -329,13 +349,13 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://web.archive.org/web/20150815142815/http://www.kbkha.ru/?p=8&cat=8&prod=33', 'https://kbkha.ru/deyatel-nost/raketnye-dvigateli-dlya-kosmicheskoy-otrasli/raketnye-dvigateli-ao-kbha/dvigatelnyj-blok-rd0212-osnovnoj-dvigatel-rd0213-rulevoj-dvigatel-rd0214/', 'https://en.wikipedia.org/wiki/RD-0210', 'https://en.wikipedia.org/wiki/RD-0214'],
       note: 'The sum of KBKhA’s two figures (2015 archive); en.wikipedia gives the same 550 and 90 kg. The current kbkha.ru page gives no number.' } },
   { id: 's598m', kind: 'engine', family: 'hypergolic', name: 'S5.98M', thrustSL: 15 * kN, thrustVac: 19.62 * kN, ispSL: 250, ispVac: 326, vacuumOnly: true,
-    source: UNCITED,
+    source: `thrust: ${ILS_GUIDE} ; specific impulse: ${EIS_URL}`,
     mass: { kg: 95, basis: 'published', what: 'unfuelled, one 14D30 (S5.98M)',
       sources: ['https://web.archive.org/web/20160320071500/http://kbhmisaeva.ru/main.php?id=52', 'http://www.lpre.de/kbhm/index.htm', 'https://en.wikipedia.org/wiki/S5.98M'],
       note: 'KB KhimMash (2016 archive), lpre.de and en.wikipedia agree.' } },
   // --- Angara-A5
   { id: 'rd191', kind: 'engine', family: 'kerolox', name: 'RD-191', thrustSL: 1922.1 * kN, thrustVac: 2084.9 * kN, ispSL: 310.7, ispVac: 337.4, minThrottle: 0.3,
-    source: ANGARA_EIS,
+    source: `${ANGARA_EIS} ; lowest throttle: ${W}RD-191`,
     mass: { kg: 2290, basis: 'published', what: 'dry, one engine; 2 520 kg filled',
       sources: ['https://web.archive.org/web/20191209163518/http://engine.space/dejatelnost/engines/rd-191/', 'http://engine.space/dejatelnost/engines/rd-191/', 'https://en.wikipedia.org/wiki/RD-191'],
       note: 'Energomash (2019 archive) and en.wikipedia agree.' } },
@@ -346,12 +366,12 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       note: 'KBKhA (2015) and Energomash (2019) agree; KBKhA’s older English page gives 500 kg.' } },
   // --- Falcon 9 / Falcon Heavy
   { id: 'merlin1d', kind: 'engine', family: 'kerolox', name: 'Merlin 1D', thrustSL: 845 * kN, thrustVac: 914 * kN, ispSL: 282, ispVac: 311, minThrottle: 0.4,
-    source: UNCITED,
+    source: `thrust: ${F9_GUIDE} ; ${F9_PAGE} ; specific impulse and lowest throttle: ${W}SpaceX_Merlin`,
     mass: { kg: 467, basis: 'wikipediaOnly', what: 'dry, one sea-level engine with its hydraulic TVC actuators: 1 030 lb',
       sources: ['https://en.wikipedia.org/w/index.php?title=SpaceX_Merlin&action=raw', 'https://en.wikipedia.org/wiki/SpaceX_Merlin', 'https://www.quora.com/Is-SpaceXs-Merlin-1Ds-thrust-to-weight-ratio-of-150+-believable/answer/Thomas-Mueller-11', 'http://www.astronautix.com/m/merlin1d.html'],
       note: 'Tom Mueller’s figure (then SpaceX’s propulsion CTO), readable here only through Wikipedia’s citation of it (the Quora answer returned 403): not a maker’s data sheet. The infobox T/W of 184 at 845 kN gives about 468 kg; astronautix’s 490 kg is the early 716 kN engine.' } },
   { id: 'mvac', kind: 'engine', family: 'kerolox', name: 'Merlin Vacuum', thrustSL: 700 * kN, thrustVac: 981 * kN, ispSL: 250, ispVac: 348, minThrottle: 0.4, vacuumOnly: true,
-    variantOf: 'merlin1d', source: UNCITED,
+    variantOf: 'merlin1d', source: `thrust: ${F9_GUIDE} ; specific impulse and lowest throttle: ${W}SpaceX_Merlin`,
     mass: { kg: 550, basis: 'secondary', lowConfidence: true, what: 'one Merlin 1D Vacuum with its nozzle extension, as astronautix gives it (labelled “Gross mass”)',
       sources: ['http://www.astronautix.com/m/merlin1dvac.html', 'https://www.wikidata.org/wiki/Q18646644', 'https://en.wikipedia.org/wiki/SpaceX_Merlin'],
       note: 'LOW CONFIDENCE, an estimate: astronautix only, and it matches that page’s own T/W of 150 at 801 kN, so it is probably derived rather than measured. Wikidata carries 470 kg with no reference; SpaceX has published no MVac mass.' } },
@@ -471,24 +491,28 @@ export const ENGINE_PARTS: readonly EnginePart[] = [
       sources: ['https://www.lpsc.gov.in/propulsionsystems.html', 'http://www.astronautix.com/p/pslv-4.html', 'https://web.archive.org/web/20150924115759/http://www.spaceflight101.com/pslv-launch-vehicle-information.html'],
       note: 'Not published: LPSC gives thrust, burn time and propellant load, and astronautix and Spaceflight101 only the stage’s 920 kg inert mass.' } },
   // --- Electron
-  // Rutherford: the guide gives 5 600 lbf (24.9 kN) and 311 s at sea level, and no
+  // Rutherford: the guide gives 5 600 lbf (24.9 kN) at sea level and 311 s, without
+  // saying at what pressure (Wikipedia calls it the sea-level value), and no
   // vacuum figure for the first stage's version; 27.5 kN follows from the vacuum
   // version's 343 s, an estimate. The nine burn the 9.7 t first stage in 134 s,
   // against a cut-off at T+144 s (No Time Toulouse press kit) and T+155 s with the
   // separation (the guide's example): the published figures disagree unless the
-  // stage throttles, and no throttle is published. The gap stands; nothing is tuned to it.
+  // stage throttles. No throttle is published; the webcasts show 69 to 84 % (2026-12-28),
+  // and the ascent searched for a mission flies that (`BOOST_THROTTLE`,
+  // src/data/insertion-practice.ts). The engine here keeps its full thrust, which
+  // is what the vehicle's own guidance flies.
   { id: 'rutherford', kind: 'engine', family: 'kerolox', name: 'Rutherford', thrustSL: 24.91 * kN, thrustVac: 27.47 * kN, ispSL: 311, ispVac: 343, minThrottle: 0.5,
-    source: 'Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf and 311 s at sea level); vacuum thrust derived with the vacuum version’s 343 s (estimate)',
+    source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (5 600 lbf at sea level, 311 s); sea-level specific impulse: ${W}Rutherford_(rocket_engine) ; vacuum thrust and specific impulse by the vacuum version’s 343 s, and the lowest throttle (estimates)`,
     mass: { kg: 35, basis: 'published', what: 'one Rutherford (“Weighing just 35 kg each”); whether the battery is included is not said, taken as the engine alone',
       sources: ['https://web.archive.org/web/20250405081142id_/https://www.rocketlabusa.com/updates/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://spacenews.com/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://en.wikipedia.org/w/index.php?title=Rutherford_(rocket_engine)&action=raw'],
       note: 'Rocket Lab’s own release (Wayback copy); SpaceNews and the Wikipedia infobox agree.' } },
   { id: 'rutherford-vac', kind: 'engine', family: 'kerolox', name: 'Rutherford Vacuum', thrustSL: 18 * kN, thrustVac: 25.8 * kN, ispSL: 260, ispVac: 343, minThrottle: 0.5, vacuumOnly: true,
-    variantOf: 'rutherford', source: `${W}Rutherford_(rocket_engine)`,
+    variantOf: 'rutherford', source: 'Rocket Lab, Electron Payload User Guide 8.0, pp.12–13 (5 800 lbf, 343 s); lowest throttle an estimate',
     mass: { kg: 35, basis: 'inferred', what: 'Rocket Lab’s one family-wide Rutherford figure, applied to the vacuum version: a lower bound',
       sources: ['https://web.archive.org/web/20250405081142id_/https://www.rocketlabusa.com/updates/rocket-lab-celebrates-100th-rutherford-engine-build/', 'https://en.wikipedia.org/w/index.php?title=Rutherford_(rocket_engine)&action=raw'],
       note: 'INFERRED: no mass is published for the vacuum version, whose larger nozzle makes it heavier by an unpublished amount.' } },
   { id: 'curie', kind: 'engine', family: 'hypergolic', name: 'Curie', thrustSL: 0.1 * kN, thrustVac: 0.12 * kN, ispSL: 250, ispVac: 320, vacuumOnly: true,
-    source: UNCITED,
+    source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (120 N); specific impulse: ${W}Curie_(rocket_engine)`,
     mass: { kg: null, basis: 'unpublished', what: 'one Curie kick-stage engine',
       sources: ['https://en.wikipedia.org/w/index.php?title=Curie_(rocket_engine)&action=raw', 'https://en.wikipedia.org/w/index.php?title=Rocket_Lab_Electron&action=raw'],
       note: 'No published mass: the Curie infobox’s dry-weight field is empty and the Electron article gives none. The “35 kg” of web-search summaries confuses Curie with Rutherford.' } },
@@ -625,13 +649,13 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // the same core, which was two bodies, blokA-soyuz21a and blokA-soyuz21b, while
   // their loads differed (`RETIRED_PART_IDS`).
   { id: 'blokA-soyuz2', stageId: 'blokA', name: 'Blok A (core)', dryMass: 7065, propellantMass: 92700, diameter: 2.95, length: 27.8,
-    engine: { part: 'rd108a', count: 1 }, source: CSG_SOYUZ, note: 'Soyuz-2.1a and 2.1b; dry mass 6 545 kg + about 520 kg of nitrogen; propellant 90 100 kg LOX and kerosene + about 2 600 kg of hydrogen peroxide' },
+    engine: { part: 'rd108a', count: 1 }, source: `${CSG_SOYUZ}; hydrogen peroxide: ${RSW}soyuz_lv_stage2.html ; length an estimate (the manual has 27.10 m)`, note: 'Soyuz-2.1a and 2.1b; dry mass 6 545 kg + about 520 kg of nitrogen; propellant 90 100 kg LOX and kerosene + about 2 600 kg of hydrogen peroxide' },
   { id: 'blokI-rd0110', stageId: 'blokI', name: 'Blok I (3rd stage, RD-0110)', dryMass: 2410, propellantMass: 22900, diameter: 2.66, length: 6.7,
-    engine: { part: 'rd0110', count: 1 }, source: UNCITED },
+    engine: { part: 'rd0110', count: 1 }, source: `size: ${STARSEM} ; dry mass: ${GCAT_STAGES} ; propellant an estimate (the manual leaves 22.8 t)` },
   { id: 'blokI-rd0124', stageId: 'blokI', name: 'Blok I (3rd stage)', dryMass: 2355, propellantMass: 25400, diameter: 2.66, length: 6.7,
     engine: { part: 'rd0124', count: 1 }, variantOf: 'blokI-rd0110', source: 'Arianespace, Soyuz CSG User’s Manual (2012 and 2018), Fig. 1.5.1a: 2 355 kg dry, 17 800 LOX + 7 600 kerosene' },
   { id: 'fregat', stageId: 'fregat', name: 'Fregat-M', dryMass: 920, propellantMass: 5250, diameter: 3.35, length: 1.5,
-    engine: { part: 's592', count: 1 }, source: 'NPO Lavochkin through https://www.russianspaceweb.com/fregat.html (Fregat-M as flown from Baikonur; the CSG manual’s larger-tank version is 902 / 6 638 kg)' },
+    engine: { part: 's592', count: 1 }, source: `NPO Lavochkin through ${RSW}fregat.html ; Fregat-M as flown from Baikonur, the CSG manual’s larger-tank version is 902 / 6 638 kg ; size: ${STARSEM} ; diameter and length are the first Fregat’s, from Starsem’s manual (russianspaceweb has 1.55 m for the length of Fregat-M)` },
   // Proton's first stage is 4.1 m, not 7.4 m: audit item B23. 7.4 m is the SPAN
   // across the six outboard fuel tanks, and `VehicleModel.frontalArea()` turns
   // the widest attached stage diameter into a full circle — pi(7.4/2)^2 =
@@ -656,7 +680,7 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   { id: 'p3', stageId: 'p3', name: 'Third stage', dryMass: 3500, propellantMass: 46600, diameter: 4.1, length: 6.5,
     engine: { part: 'rd0213', count: 1 }, source: UNCITED },
   { id: 'brizm', stageId: 'brizm', name: 'Briz-M', dryMass: 2370, propellantMass: 19800, diameter: 4.0, length: 2.6,
-    engine: { part: 's598m', count: 1 }, source: UNCITED, note: 'Proton-M and Angara-A5' },
+    engine: { part: 's598m', count: 1 }, source: 'International Launch Services, https://www.ilslaunch.com/breeze-m/', note: 'Proton-M and Angara-A5' },
   { id: 'urm1core', stageId: 'urm1core', name: 'URM-1 core', dryMass: 12143, propellantMass: 128564, diameter: 2.9, length: 25.7,
     engine: { part: 'rd191', count: 1 }, source: ANGARA_EIS },
   { id: 'urm2', stageId: 'urm2', name: 'URM-2', dryMass: 5202, propellantMass: 34819, diameter: 3.6, length: 6.9,
@@ -667,9 +691,9 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   // the burn ~10 % short of five flights' webcast telemetry (docs/VALIDATION.md,
   // F1). Falcon Heavy's three cores carry the same load (F11).
   { id: 's1', stageId: 's1', name: 'First stage (9× Merlin 1D)', dryMass: 22200, propellantMass: 410900, diameter: 3.66, length: 42,
-    engine: { part: 'merlin1d', count: 9 }, source: 'Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”' },
+    engine: { part: 'merlin1d', count: 9 }, source: `masses: Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”; diameter: ${F9_GUIDE} ; length an estimate` },
   { id: 's2', stageId: 's2', name: 'Second stage (Merlin Vacuum)', dryMass: 4000, propellantMass: 107500, diameter: 3.66, length: 15,
-    engine: { part: 'mvac', count: 1 }, source: 'Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”: 4 000 kg empty, 75 200 LOX + 32 300 RP-1', note: 'Falcon 9 and Falcon Heavy' },
+    engine: { part: 'mvac', count: 1 }, source: `Espace & Exploration no. 39 (May 2017), as cited by Wikipedia’s “Falcon 9 Block 5”: 4 000 kg empty, 75 200 LOX + 32 300 RP-1; diameter: ${F9_GUIDE} ; length an estimate`, note: 'Falcon 9 and Falcon Heavy' },
   // The centre core's real differences from a side booster are its heavier
   // structure and the throttle-down while the sides burn (an installation
   // field in vehicles.ts); its engines are the same Merlin 1D. Its tanks are a
@@ -806,11 +830,11 @@ export const STAGE_BODIES: readonly StageBodyPart[] = [
   { id: 'ps4', stageId: 'ps4', name: 'PS4 (2× L-2-5)', dryMass: 920, propellantMass: 2500, diameter: 1.3, length: 2.6,
     engine: { part: 'l25', count: 2 }, source: UNCITED },
   { id: 'e1', stageId: 'e1', name: 'First stage (9× Rutherford)', dryMass: 850, propellantMass: 9700, diameter: 1.2, length: 12.1,
-    engine: { part: 'rutherford', count: 9 }, source: UNCITED },
+    engine: { part: 'rutherford', count: 9 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.12 (1.2 m across); length: ${W}Rocket_Lab_Electron ; both masses are estimates` },
   { id: 'e2', stageId: 'e2', name: 'Second stage (Rutherford Vacuum)', dryMass: 220, propellantMass: 2000, diameter: 1.2, length: 2.4,
-    engine: { part: 'rutherford-vac', count: 1 }, source: 'Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant); dry mass an estimate' },
+    engine: { part: 'rutherford-vac', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.13 (about 2 000 kg of propellant, 1.2 m across); length: ${W}Rocket_Lab_Electron ; dry mass an estimate` },
   { id: 'curie', stageId: 'curie', name: 'Curie kick stage', dryMass: 40, propellantMass: 20, diameter: 1.2, length: 0.5,
-    engine: { part: 'curie', count: 1 }, source: 'Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry); propellant an estimate: with it and 120 kg aboard the rocket weighs the guide’s 13 000 kg at lift-off, and the second stage gains the speed its webcasts show' },
+    engine: { part: 'curie', count: 1 }, source: `Rocket Lab, Electron Payload User Guide 8.0, p.18 (40 kg dry, 1.2 m across); length: ${GCAT_STAGES} ; propellant an estimate: with it and 120 kg aboard the rocket weighs the guide’s 13 000 kg at lift-off, and the second stage gains the speed its webcasts show` },
   { id: 'superheavy', stageId: 'superheavy', name: 'Super Heavy (33× Raptor)', dryMass: 220000, propellantMass: 3500000, diameter: 9, length: 71,
     engine: { part: 'raptor2', count: 33 }, source: UNCITED },
   { id: 'ship', stageId: 'ship', name: 'Ship (3× Raptor + 3× RVac)', dryMass: 130000, propellantMass: 1500000, diameter: 9, length: 52,
@@ -842,9 +866,9 @@ export const BOOSTER_BODIES: readonly BoosterBodyPart[] = [
   // covering it, and the remaining 257 kg, liquid nitrogen, as dry mass. It was
   // 39 600 kg of propellant, the older Starsem figure, and 3 784 kg dry.
   { id: 'blokBVGD-soyuz2', stageId: 'blokBVGD', name: 'Blok B/V/G/D boosters', dryMass: 4041, propellantMass: 40372, diameter: 2.68, length: 19.6,
-    engine: { part: 'rd107a', count: 1 }, source: CSG_SOYUZ, note: 'Soyuz-2.1a and 2.1b; dry mass 3 784 kg + 257 kg of nitrogen; propellant 39 160 kg LOX and kerosene + 1 212 kg of hydrogen peroxide' },
+    engine: { part: 'rd107a', count: 1 }, source: `${CSG_SOYUZ}; hydrogen peroxide: ${RSW}soyuz_lv_stage1.html`, note: 'Soyuz-2.1a and 2.1b; dry mass 3 784 kg + 257 kg of nitrogen; propellant 39 160 kg LOX and kerosene + 1 212 kg of hydrogen peroxide' },
   { id: 'urm1', stageId: 'urm1', name: 'URM-1 boosters', dryMass: 11184, propellantMass: 128777, diameter: 2.9, length: 25.7,
-    engine: { part: 'rd191', count: 1 }, source: ANGARA_EIS },
+    engine: { part: 'rd191', count: 1 }, source: `${ANGARA_EIS} ; length: ${W}Universal_Rocket_Module` },
   // A Falcon Heavy side booster is a Falcon 9 first stage ("a Falcon 9 first
   // stage or Falcon Heavy side booster", SpaceX via Wikipedia's "Falcon
   // Heavy"), so it carries Falcon 9 Block 5's published masses (F11).
@@ -894,13 +918,15 @@ export const FAIRING_PARTS: readonly FairingPart[] = [
   // own, and the crewed one, 11S517A3 (Soyuz MS), which a crewed launch flies
   // (`VehicleSpec.crewedProfile`; russianspaceweb's flight tables name both).
   // - Both 3.0 m across: "a 3.0-meter fairing", RKTs Progress's table for
-  //   11S517A2 (russianspaceweb, soyuz2-1a); the crewed one's is not
-  //   published, and Arianespace's drawing of the two (Soyuz CSG User's
-  //   Manual, 2012, Table A5-1) gives it the same, 2.85–2.95 m at its cylinder.
-  // - Lengths from that drawing, from the top of Blok I (derived): 10.4 m with
-  //   a 3.0 m ogive for the cargo one; 9.5 m with a 1.3 m nose under the
-  //   escape tower for the crewed one, whose head is 15.5 m with the tower.
-  //   Each flares out from Blok I's 2.66 m in under a metre (0.8 m, estimate).
+  //   11S517A2 (russianspaceweb, soyuz2-1a). The crewed one's is not
+  //   published; Arianespace's drawing of the two (Soyuz CSG User's Manual,
+  //   2012, Table A5-1) shows it a little narrower, about 2.8 m at its
+  //   cylinder, and the cargo one's 3.0 m is used (estimate).
+  // - Lengths read off that drawing (estimate): 10.4 m with a 3.0 m ogive for
+  //   the cargo one (read again: 10.2 m to the foot of its cylinder, 11.3 m to
+  //   Blok I); 9.5 m with a 1.3 m nose under the escape tower for the crewed
+  //   one, whose head is 15.5 m with the tower. The flare from Blok I's 2.66 m
+  //   is taken as 0.8 m; the drawing shows 1.1 and 1.3 m.
   // - Masses are not published: 1 100 kg is Glavkosmos's 1 400 kg Ø3.715 ×
   //   10.4 m Soyuz fairing scaled by its surface (estimate); 1 645 kg is the
   //   crewed one with its four РДГ 860М abort motors (4 × 56 kg, KTRV) and its
@@ -908,14 +934,14 @@ export const FAIRING_PARTS: readonly FairingPart[] = [
   // Until 2026-10-01 both were flown as the 4.11 × 11.43 m ST fairing of the
   // commercial flights (Arianespace: 4.110 × 11.433 m, 1 700 kg).
   { id: 'soyuz21a', mass: 1100, diameter: 3.0, length: 10.4, adapter: 0.8, noseLength: 3.0,
-    source: 'RKTs Progress via russianspaceweb (soyuz2-1a: the 3.0 m 11S517A2); lengths from Arianespace’s Soyuz CSG User’s Manual (2012), Table A5-1 (derived); mass: Glavkosmos’s 1 400 kg Ø3.715 × 10.4 m fairing scaled by surface (estimate)',
+    source: 'RKTs Progress via russianspaceweb (soyuz2-1a: the 3.0 m 11S517A2); lengths read off a drawing in Arianespace’s Soyuz CSG User’s Manual (2012), Table A5-1 (estimate); mass: Glavkosmos’s 1 400 kg Ø3.715 × 10.4 m fairing scaled by surface (estimate)',
     note: 'the cargo payload section, 11S517A2 (Progress MS)' },
   { id: 'soyuz21a-crew', mass: 1645, diameter: 3.0, length: 9.5, adapter: 0.8, noseLength: 1.3,
-    source: 'Arianespace’s Soyuz CSG User’s Manual (2012), Table A5-1 (diameter and lengths, derived); mass: with the four РДГ 860М (4 × 56 kg, KTRV) and the grid fins (estimate)',
+    source: 'diameter taken from the cargo fairing (estimate); lengths read off a drawing in Arianespace’s Soyuz CSG User’s Manual (2012), Table A5-1 (estimate); mass: with the four РДГ 860М (4 × 56 kg, KTRV) and the grid fins (estimate)',
     note: 'the crewed payload section, 11S517A3 (Soyuz MS), under the escape tower' },
   { id: 'soyuz21b', mass: 1700, diameter: 4.11, length: 11.4, source: 'Arianespace, Soyuz CSG User’s Manual: the ST fairing, 4.110 × 11.433 m, 1 700 kg' },
-  { id: 'protonm', mass: 2000, diameter: 4.35, length: 15, source: UNCITED, note: 'Proton-M and Angara-A5' },
-  { id: 'falcon9', mass: 1900, diameter: 5.2, length: 13.1, source: UNCITED, note: 'Falcon 9 and Falcon Heavy' },
+  { id: 'protonm', mass: 2000, diameter: 4.35, length: 15, source: `mass: ${EIS_URL} ; size: ${ILS_GUIDE}`, note: 'Proton-M and Angara-A5' },
+  { id: 'falcon9', mass: 1900, diameter: 5.2, length: 13.1, source: `size: ${F9_GUIDE} ; ${F9_PAGE} ; mass: ${W}Falcon_9`, note: 'Falcon 9 and Falcon Heavy' },
   { id: 'atlasv551', mass: 3524, diameter: 5.4, length: 20.7, source: UNCITED },
   { id: 'vulcan', mass: 3500, diameter: 5.4, length: 15.5, source: UNCITED },
   { id: 'ariane64', mass: 2600, diameter: 5.4, length: 20, source: 'ESA, https://www.esa.int/ESA_Multimedia/Images/2026/02/Closing_the_fairing_for_Ariane_6_flight_VA267 (2.6 t)' },

@@ -32,7 +32,7 @@
  * That is one reason a designer may give the first stage more; it is not a
  * rule. Across the catalogue's five vehicles the comparison covers, the real
  * first stage takes MORE than the optimum on two (Saturn V, +2.1 km/s;
- * Proton-M, +0.02) and LESS on three (Falcon 9 −0.15, Long March 2D −1.62,
+ * Proton-M, +0.02) and LESS on three (Falcon 9 −0.04, Long March 2D −1.62,
  * Starship −2.44 km/s); Vega-C's stages have no optimum at its own Δv, nor
  * have Electron's with 20 kg of propellant in its kick stage (2026-12-28;
  * −0.72 with 150) (tests/design-staging-model.test.ts records it). Found in

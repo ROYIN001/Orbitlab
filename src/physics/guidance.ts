@@ -104,6 +104,18 @@ export function planeNormalThrough(rHat: Vec3, inc: number, currentNormal: Vec3)
   return dot(n1, currentNormal) >= dot(n2, currentNormal) ? n1 : n2;
 }
 
+/**
+ * How long before the first stage's cut-off a nose held above the airflow (`AscentDesign.noseUp`), or left off it by a stored turn, starts back to it, s of
+ * burn at full thrust (some 8.6 s of flight at the 70 % that Electron flies). No engine steers between the cut-off
+ * and the second stage's ignition, and the air there turns a stack over that is let go at an angle to it: Falcon 9 with 5 t swung its nose through 28° in
+ * calm air in the 40 s after the cut-off, 7° from a level nose (six-DOF, S20-LV §18).
+ */
+const NOSE_DOWN_TIME = 6;
+/** The dynamic pressure, Pa, under which the air no longer turns a stack that no engine steers. */
+const NOSE_FREE_Q = 20;
+/** What is left of the burn under way, s. */
+const burnLeft = (burn: readonly PlanSegment[]): number => { let s = 0; for (const b of burn) { if (!b.a0) break; s += b.tb; } return s; };
+
 export interface GuidanceInputs {
   t: number;
   r: Vec3;
@@ -220,6 +232,8 @@ export class AscentGuidance {
   /** How far the gravity turn's pitch floor has been held up by lost engines, deg, and when it was last looked at, s. */
   private floorHeld = 0;
   private floorAt = -1;
+  /** The gravity turn's speed over the ground, m/s, and its pitch above the horizon, deg, before the nose is held off it (`AscentDesign.turnPitch`). */
+  turn?: readonly [number, number];
   private readonly params: GuidanceParams;
   private readonly azimuthRotating: number;
   private readonly ascentInclination: number;
@@ -315,7 +329,9 @@ export class AscentGuidance {
       const angFromVertical = inp.requireDownrangeKick
         ? kickSpeed > 1 && upwardSpeed > 0 ? Math.atan2(dot(kickVelocity, frame.h), upwardSpeed) : 0
         : kickSpeed > 1 ? Math.acos(Math.max(-1, Math.min(1, upwardSpeed / kickSpeed))) : 0;
-      if (inp.t - this.kickStart >= p.kickDuration && angFromVertical >= this.kick * DEG) {
+      // A stored turn begins at the speed at which its nominal flight's kick ended: past it the kick is over, though a head wind has not let the velocity turn that far.
+      const begins = p.design?.turnPitch?.[0][0], turnDue = begins !== undefined && norm(turnVelocity) > begins + 1;
+      if (inp.t - this.kickStart >= p.kickDuration && (angFromVertical >= this.kick * DEG || turnDue)) {
         this.phase = 'gravityTurn';
         this.kickEnd = inp.t;
       } else if (inp.requireDownrangeKick && handoverDue) {
@@ -454,6 +470,14 @@ export class AscentGuidance {
           const horiz = normalize(add(vDir, scale(nP, -dot(vDir, nP))));
           vDir = normalize(add(scale(horiz, Math.cos(pitchMinRad)), scale(nP, Math.sin(pitchMinRad))));
         }
+        // A designed turn is flown by the nominal flight's pitch at this speed: followed freely, a gravity turn grows away from its path.
+        const stored = inp.isFirstStage ? p.design?.turnPitch : undefined;
+        if (stored) {
+          // straight between its points, as the throttle is
+          const pitch = throttleAt(stored, turnSpeed) * DEG, horiz = normalize(add(vDir, scale(nP, -dot(vDir, nP))));
+          vDir = normalize(add(scale(horiz, Math.cos(pitch)), scale(nP, Math.sin(pitch))));
+        }
+        this.turn = [turnSpeed, Math.asin(Math.max(-1, Math.min(1, dot(vDir, nP)))) / DEG];
         // Blend toward the closed-loop command as the atmosphere thins out.
         const wQ = inp.t > 30 && height > 20e3 ? smoothstep((12000 - inp.q) / 8000) : 0;
         const blendWidth = 20e3;
@@ -466,7 +490,7 @@ export class AscentGuidance {
           dir = aside ? turnLimited(vDir, cl, Infinity, up, w) : normalize(add(scale(vDir, 1 - w), scale(cl, w)));
         } else {
           const lift = p.design?.noseUp;
-          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, lift.deg * DEG) : vDir;
+          dir = lift && inp.t > 60 && inp.q < lift.belowQ ? slerpLimited(vDir, up, lift.deg * DEG * (inp.isFirstStage ? Math.min(1, burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME) : 1)) : vDir;
         }
         pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, nP)))) / DEG;
         pitchUp = nP;
@@ -478,6 +502,17 @@ export class AscentGuidance {
         planned = true;
         pitchUp = up;
         break;
+    }
+
+    // A stored turn that is blended into the closed loop ends with the nose off the airflow: that goes back to nothing before the engine cuts off, and stays so
+    // until one steers again, or the air is too thin to matter. Electron with 50 kg swung through 27° in that gap, 3.5° off the airflow at its start (six-DOF, S20-LV §19).
+    if (p.design?.turnPitch && !p.design.noseUp && (this.phase === 'gravityTurn' || this.phase === 'closedLoop') && inp.t > 60 && inp.q > NOSE_FREE_Q && inp.q < 12000) {
+      const share = burnLeft(inp.burnAhead()) / NOSE_DOWN_TIME, speed = norm(inp.vAir);
+      if (share < 1 && speed > 30) {
+        const flow = scale(inp.vAir, 1 / speed);
+        dir = slerpLimited(flow, dir, share * Math.acos(Math.max(-1, Math.min(1, dot(flow, dir)))));
+        pitchDeg = Math.asin(Math.max(-1, Math.min(1, dot(dir, pitchUp)))) / DEG;
+      }
     }
 
     // Angle-of-attack placard: whatever the guidance asks for, the vehicle only
@@ -501,8 +536,9 @@ export class AscentGuidance {
     // The limit holds the commanded thrust and the thrust tailing off together under `maxAccel`; with none tailing off,
     // it is the commanded thrust alone, as it was.
     const tail = inp.thrustAccelTail ?? 0;
-    if (inp.thrustAccelFull + tail > inp.maxAccel && inp.maxAccel > 0 && inp.thrustAccelFull > 0) {
-      throttle = Math.min(throttle, Math.max(0, inp.maxAccel - tail) / inp.thrustAccelFull);
+    const own = inp.isFirstStage ? p.design?.boostMaxAccel : undefined, maxAccel = own !== undefined && inp.maxAccel > 0 ? Math.min(own, inp.maxAccel) : own ?? inp.maxAccel;
+    if (inp.thrustAccelFull + tail > maxAccel && maxAccel > 0 && inp.thrustAccelFull > 0) {
+      throttle = Math.min(throttle, Math.max(0, maxAccel - tail) / inp.thrustAccelFull);
     }
     this.lastPitch = pitchDeg;
     return { dir, throttle, pitchDeg, phase: this.phase, predictedApoapsis, ...(planned && { planned }) };

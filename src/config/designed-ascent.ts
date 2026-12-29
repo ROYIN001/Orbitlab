@@ -42,6 +42,16 @@ export function clearGuidance(s: Pick<ConfigInput, 'guidanceOverrides' | 'dynami
   s.guidanceOverrides = {};
 }
 
+/** The settings that shape the pitch-over. */
+const PITCH_OVER: readonly (keyof GuidanceParams)[] = ['pitchOverAltitude', 'kickAngle', 'kickDuration', 'maxTurnRate'];
+
+/** A design with one figure set by hand. Its stored turn (`AscentDesign.turnPitch`) is that of its own pitch-over: another pitch-over flies without it. */
+export function designSetByHand(overrides: Partial<GuidanceParams>, key: keyof GuidanceParams): Partial<GuidanceParams> {
+  if (!overrides.design?.turnPitch || !PITCH_OVER.includes(key)) return overrides;
+  const { turnPitch: _, ...design } = overrides.design;
+  return { ...overrides, design };
+}
+
 /**
  * The launch time that puts a designed ascent in the plane the time set would have given the vehicle's own: a flight that
  * turns into its plane late comes out east of it (`AscentDesign.nodeShiftDeg`), by some degrees and so some minutes.

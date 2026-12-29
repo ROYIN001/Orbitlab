@@ -11,7 +11,7 @@ import { Simulation } from '../src/physics/simulation';
 import { DEFAULT_GUIDANCE, DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { orbitById } from '../src/data/orbits';
 import { siteById } from '../src/data/sites';
-import { BOOST_THROTTLE } from '../src/data/insertion-practice';
+import { boostThrottleFor } from '../src/data/insertion-practice';
 import { VEHICLES } from '../src/data/vehicles';
 import type { DynamicsConfig, MissionConfig, VehicleSpec } from '../src/types';
 import type { DesignSettings } from '../src/config/designed-ascent';
@@ -549,7 +549,7 @@ const designed = (kickAngle: number): DesignSettings => ({
   guidance: { kickAngle, kickDuration: kickAngle, maxTurnRate: 1, design: { handoverQ: 500 } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 const electronDesigned = (kickAngle: number, coreLeft: number): DesignSettings => ({
-  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, boostThrottle: BOOST_THROTTLE.electron.points } }, explicitGuidance: { law: 'peg', cycleS: 4 },
+  guidance: { kickAngle, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft, boostThrottle: boostThrottleFor('electron', 0, false) } }, explicitGuidance: { law: 'peg', cycleS: 4 },
 });
 export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/leo/90': designed(12.02),
@@ -558,7 +558,7 @@ export const DESIGNED_ASCENTS: Record<string, DesignSettings> = {
   'ariane64/sso/50': designed(13.79),
   'ariane64/sso/90': designed(13.55),
   'electron/leo/90': electronDesigned(1.56, 0.03),
-  'electron/iss/90': electronDesigned(1.53, 0.03),
+  'electron/iss/90': electronDesigned(1.53, 0),
   'electron/sso/90': electronDesigned(1.56, 0.03),
   'h2a202/iss/90': designed(8.39),
 };

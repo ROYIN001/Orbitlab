@@ -1,7 +1,7 @@
 /**
  * The engine programme of a stage as its owner publishes it (`StageSpec.throttleWithBoostersRamp`,
- * `throttleUpAfterBoosters`, `finalThrust`) and the tank a stage drops (`dropTank`), on Angara-A5, the
- * only vehicle that has them (docs/VALIDATION.md, F17). The times are flight 2's published plan; what is
+ * `throttleUpAfterBoosters`, `finalThrust`) and the tank a stage drops (`dropTank`), on Angara-A5
+ * (docs/VALIDATION.md, F17). The times are flight 2's published plan; what is
  * held to a closed form here is that the engine does what the fields say, at any step. And the two throttle
  * settings of Electron's second stage, as its webcasts show them (`engineEvents`, F7).
  */
@@ -16,7 +16,7 @@ import { burnProfile } from '../src/physics/explicit-guidance';
 import { DEFAULT_FAILURE, guidanceForVehicle } from '../src/physics/defaults';
 import { defaultDynamics } from '../src/physics/rigid/config';
 import { Simulation } from '../src/physics/simulation';
-import { BOOST_THROTTLE } from '../src/data/insertion-practice';
+import { boostThrottleFor } from '../src/data/insertion-practice';
 import { orbitById } from '../src/data/orbits';
 import { allCases, caseKey, flyCase } from './fleet-harness';
 
@@ -237,7 +237,7 @@ describe('Electron\'s second stage on its batteries (docs/VALIDATION.md, F7)', (
     const spec = vehicleById('electron');
     const cfg: MissionConfig = { vehicleId: 'electron', satelliteId: 'cubesats', siteId: 'mahia', payloadMassOverride: 100, launchTime: new Date('2026-09-22T18:00:00Z'),
       orbit: { ...orbitById('custom'), perigee: 500e3, apogee: 500e3, inclination: 97.4, raanMode: 'free' }, boosterRecovery: false, failure: { ...DEFAULT_FAILURE, ...failure },
-      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1.85, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.1, boostThrottle: BOOST_THROTTLE.electron.points } }, guidanceResolved: true,
+      guidance: { ...guidanceForVehicle(spec, undefined, 'pointMass', 100), kickAngle: 1.82, kickDuration: 8, maxTurnRate: 1, design: { handoverQ: 500, coreLeft: 0.1, boostThrottle: boostThrottleFor('electron', 0, false)! } }, guidanceResolved: true,
       dynamics: { ...defaultDynamics('electron'), model: 'pointMass', explicitGuidance: { law: 'peg', cycleS: 4 } } };
     const sim = new Simulation(cfg, { headless: true, equations: false });
     while (!sim.done && !sim.isFailed() && sim.state.t < 3 * 3600) sim.step(sim.suggestedDt());

@@ -16,8 +16,9 @@ are settled. A trajectory fitted on wrong propulsion data hides the data error i
   T+25 s, so the fleet's default ratio, 1.2, stands in until a thrust curve is found
   (2026-12-23, [S20-LV](development/plan/S20-LV.md)).
   A throttle that no document prints may be read from what flights show second by second, their speed and
-  height together, never from an event's time: Falcon 9's first stage (S20-LV §13), and Electron's two stages
-  (2026-12-28, [VALIDATION.md](VALIDATION.md) §3). It is *fitted* then, on flights named beforehand, and judged on others.
+  height together, never from an event's time: Falcon 9's first stage (S20-LV §13 and §18). It is *fitted* then, on flights
+  named beforehand, and judged on others. The load left in a first stage at its cut-off is a second such figure, and it does come from an
+  event's time: with the throttle read off the flights, the stage has that much left at the moment theirs cut off (`RECOVERY_LEFT`, `src/data/insertion-practice.ts`). It is fitted too.
 - **Every number has one role.** It is one of:
   - an *input* (published, used as given);
   - *derived* (computed from inputs by stated arithmetic);
@@ -220,16 +221,17 @@ The tiers depend on what each vehicle has published.
 
 - **Tier A (a fit is allowed).** These have state points along the ascent (heights or speeds at
   two or more events per fitted phase) and three or more independent checks: Falcon 9 (its kick,
-  VALIDATION.md §2), Electron (its throttle and its path at T+140 s, 2026-12-28), Soyuz-2.1a (done) and Saturn V (done 2026-10-01: its published tilt programme
+  VALIDATION.md §2), Soyuz-2.1a (done) and Saturn V (done 2026-10-01: its published tilt programme
   is an input, so nothing was fitted, and its S-IC and S-II loads, held to the clock, took the flight
   evaluation report's).
   - PSLV-XL, H3 and Ariane 64 need a second flight's data first.
 - **Tier B (times only).** These get the propulsion and event steps (1–3), with no trajectory
-  fit: Atlas V, H-IIA, Vega-C, Proton-M, Falcon Heavy and Angara-A5.
+  fit: Atlas V, H-IIA, Vega-C, Proton-M, Falcon Heavy, Angara-A5, Electron and Soyuz-2.1b.
+  - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
+    programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) and the planned times
+    of two flights (Starsem's launch kits of ST27 and ST29, VALIDATION.md F22) are checks, not targets.
 - **Tier C (nothing flight-specific).** These keep the generic guidance, labelled as such:
   Long March 2D, 3B and 5, Vulcan and Starship.
-  - Soyuz-2.1b is a transfer case: it shares Soyuz-2.1a's first two stages and flies their
-    programme to the strap-ons' separation, the ascent plan after it. Arianespace's 2.1b profile (CSG Fig. 2.3.1c) is a check, not a target.
 
 The first audit of steps 1–3 across eight vehicles (2026-10-01: Saturn V, Vostok-K, Falcon 9,
 Atlas V 551, Proton-M, Ariane 64, Electron, H-IIA 202) found the same faults Soyuz had:
@@ -240,9 +242,10 @@ as depletion where the vehicle commands them, and one rocket held in two inconsi
 [history/audit-2026-10-01-flight-profile.md](history/audit-2026-10-01-flight-profile.md).
 
 **A designed profile is a fourth label, not a fourth tier** (2026-12-23, [PHYSICS.md](PHYSICS.md)
-§5.3). For six vehicles the app searches for the ascent of a mission nobody has flown. It is fitted
+§5.3). For seven vehicles the app searches for the ascent of a mission nobody has flown. The ascent itself is fitted
 to no flight, so it is called "designed", never "flown" or "fitted", and it does not raise the
-vehicle's tier. How near such ascents come to real ones is measured on flights kept closed until the
+vehicle's tier. What it is searched with can be fitted: on Falcon 9 the throttle, the load left, the nose's angle and the
+thrust per mass are read from flights (the register in [VALIDATION.md](VALIDATION.md) §1 names them). How near such ascents come to real ones is measured on flights kept closed until the
 method was frozen ([S20-LV](development/plan/S20-LV.md) §6).
 
 Once three or more vehicles have been through the method, a fleet rule cross-validated by
