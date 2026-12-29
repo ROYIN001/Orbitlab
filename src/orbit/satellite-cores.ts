@@ -91,10 +91,16 @@ export interface EclipseCore {
 
 /** How the array faces the Sun (TU Delft p. 133, V-P3). */
 export type ArrayMount =
-  /** a wing turned to the Sun */
+  /** a wing turned to the Sun: about two axes, about one with the body steering in yaw, or fixed on a craft that turns to the Sun in daylight */
   | 'tracking'
-  /** panels fixed to the body */
+  /** a wing turning once a revolution about an axis along the orbit's normal: it misses the Sun by β */
+  | 'oneAxis'
+  /** a fixed wing whose normal is the orbit's normal, for a dawn–dusk orbit */
+  | 'sunSide'
+  /** panels fixed to the body, on a face kept toward the Sun */
   | 'body'
+  /** cells on the top face of a craft that keeps its base to the Earth */
+  | 'zenith'
   /** cells round a spinning cylinder, a factor of π in area */
   | 'spinner';
 

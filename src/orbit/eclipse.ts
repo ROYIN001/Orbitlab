@@ -50,6 +50,7 @@ import { dot } from '../physics/vec3';
 import { orbitFacts, stateAt, type Orbit } from './kepler';
 import { tableEop } from './eop-table';
 import { inSunlight } from './passes';
+import { solarFlux, type ArrayDay } from './power';
 import type { EclipseCore, SampledEclipse, WorstEclipse } from './satellite-cores';
 
 export type { SampledEclipse, WorstEclipse } from './satellite-cores';
@@ -207,23 +208,19 @@ const PHI = (Math.sqrt(5) - 1) / 2;
  * circular orbit the answer is the closed form at the smallest |β| of the
  * season, lengthened by the Sun's motion (see the module's note):
  * tests/eclipse.test.ts holds it to that at the ISS's orbit and at GEO.
+ *
+ * `year`: the same span's `eclipseYear`, where the caller has walked it.
  */
-export function worstEclipse(o: Orbit, jd0: number, days: number): WorstEclipse {
-  if (!(days >= 0) || !Number.isFinite(days)) throw new RangeError(`days must be 0 or more (got ${days})`);
-  const period = orbitFacts(o, true).nodalPeriod;
-  const step = period / SWEEP_SAMPLES;
-  // the revolution sampled for `jd`: begun there, or half a revolution on if `jd` is in the shadow
-  const startOf = (jd: number): number => (inSunlight(stateAt(o, (jd - o.jd0) * DAY, true).r, jd) ? jd : jd + period / 2 / DAY);
-  const at = (jd: number): number => sampledEclipse(o, startOf(jd), step, true).duration;
-  const n = Math.max(1, Math.ceil(days / SWEEP_DAYS));
-  let best = jd0, bestD = at(jd0);
-  for (let k = 1; k <= n; k++) {
-    const jd = jd0 + (days * k) / n, d = at(jd);
+export function worstEclipse(o: Orbit, jd0: number, days: number, year?: readonly { jd: number; eclipse: number }[]): WorstEclipse {
+  const { period, startOf, at, dates } = sweep(o, jd0, days);
+  let best = jd0, bestD = -1;
+  for (const [k, jd] of dates.entries()) {
+    const d = year ? year[k].eclipse : at(jd);
     if (d > bestD) { best = jd; bestD = d; }
   }
   if (bestD > 0 && days > 0) {
     // golden section over the neighbouring samples, to a minute
-    const half = days / n;
+    const half = days / (dates.length - 1);
     let a = Math.max(jd0, best - half), b = Math.min(jd0 + days, best + half);
     let c = b - PHI * (b - a), d = a + PHI * (b - a);
     let fc = at(c), fd = at(d);
@@ -236,6 +233,27 @@ export function worstEclipse(o: Orbit, jd0: number, days: number): WorstEclipse 
   }
   const start = startOf(best);
   return { jd: start, beta: betaAngle(o, start + period / 2 / DAY, true), fraction: bestD / period, duration: bestD };
+}
+
+/** The sweep `worstEclipse` and `eclipseYear` walk: the dates sampled over the span, and one date's shadow, s. */
+function sweep(o: Orbit, jd0: number, days: number): { period: number; startOf: (jd: number) => number; at: (jd: number) => number; dates: number[] } {
+  if (!(days >= 0) || !Number.isFinite(days)) throw new RangeError(`days must be 0 or more (got ${days})`);
+  const period = orbitFacts(o, true).nodalPeriod;
+  // the revolution sampled for `jd`: begun there, or half a revolution on if `jd` is in the shadow
+  const startOf = (jd: number): number => (inSunlight(stateAt(o, (jd - o.jd0) * DAY, true).r, jd) ? jd : jd + period / 2 / DAY);
+  const at = (jd: number): number => sampledEclipse(o, startOf(jd), period / SWEEP_SAMPLES, true).duration;
+  const n = Math.max(1, Math.ceil(days / SWEEP_DAYS));
+  return { period, startOf, at, dates: Array.from({ length: n + 1 }, (_, k) => jd0 + (days * k) / n) };
+}
+
+/**
+ * The span day by day, as `worstEclipse` samples it: each day's shadow, with
+ * the β in the middle of that revolution and the Sun's flux, for an array
+ * sized over the year (`sizeArrayOverYear`, src/orbit/power.ts).
+ */
+export function eclipseYear(o: Orbit, jd0: number, days: number): ArrayDay[] {
+  const { period, startOf, at, dates } = sweep(o, jd0, days);
+  return dates.map((jd) => ({ jd, beta: betaAngle(o, startOf(jd) + period / 2 / DAY, true), eclipse: at(jd), period, flux: solarFlux(jd) }));
 }
 
 /** The module against its contract (src/orbit/satellite-cores.ts). */

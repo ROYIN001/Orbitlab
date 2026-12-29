@@ -91,7 +91,12 @@ export const PATH_EFFICIENCY: Readonly<Record<PowerRegulation, { readonly Xd: nu
   PPT: { Xd: 0.8, Xe: 0.6 },
 };
 
-/** The inherent degradation I_d of an assembled array (design, shadowing, temperature): 0.77, SMAD's worst case (MIT 16.851 PS4, Table 1). A template default. */
+/**
+ * The inherent degradation I_d of an assembled array (design, shadowing,
+ * temperature): 0.77, SMAD's worst case (MIT 16.851 PS4, Table 1). The
+ * default of the designs made before S20 Phase 5; a new template's comes from
+ * its parts (`inherentDegradation`, below).
+ */
 export const INHERENT_DEGRADATION = 0.77;
 
 /**
@@ -134,7 +139,10 @@ export const DOD_GUIDANCE = {
 /** How much more cell area a mount needs than a panel facing the Sun, on top of cos θ (TU Delft p. 133): a spinner's cells go round a cylinder, and only its projection, 1/π of them, faces the Sun. */
 export const MOUNT_FACTOR: Readonly<Record<ArrayMount, number>> = {
   tracking: 1,
+  oneAxis: 1,
+  sunSide: 1,
   body: 1,
+  zenith: 1,
   spinner: Math.PI,
 };
 
@@ -196,6 +204,198 @@ export function arrayArea(i: ArrayAreaInput): ArrayArea {
   return { pBol, pEol, lifeFactor, area: (i.Psa / pEol) * factor };
 }
 
+// ─── the array of a real satellite (S20 Phase 5) ────────────────────────────
+
+/**
+ * What a published PANEL area gives, from the parts of the loss
+ * (docs/development/plan/S20-P5-satellite.md §3). On main before it the
+ * designer took SMAD's 0.77 and 0.5 % a year with the full Sun, and gave 16 to
+ * 57 % more than six of seven flown arrays make. Each part below has its own
+ * source and none was fitted to a satellite's power;
+ * tests/satellite-array.test.ts holds them to the sources, and
+ * tests/satellite-array-exam.test.ts to satellites kept closed until the rule
+ * was written.
+ */
+export type ArrayOrbit = 'leo' | 'meo' | 'geo';
+
+/** The part of a panel its cells cover, by the cells' data-sheet area: 0.74, the mean of four spacecraft (Galileo 0.717, SMAP 0.80, GOES-R 0.67, Sentinel-2 0.75; the brief's §3.1 has how far each is published). A satellite's own is better. */
+export const ARRAY_PACKING = 0.74;
+
+/** The packing of an area published as laid with cells ("photovoltaic assembly"), which leaves only the gaps between them: 0.90 (NASA CR-195029, NTRS 19950018008, p. 2-38). */
+export const LAID_PACKING = 0.9;
+
+/** Glass 0.985, mismatch 0.980, measurement 0.980, harness and diodes 0.960, as far as the regulator (NASA CR-195029, NTRS 19950018008, p. 2-38). */
+export const ARRAY_ASSEMBLY = 0.985 * 0.98 * 0.98 * 0.96;
+
+/** A panel's temperature in sunlight, °C: 70 in low orbit (CR-195029 p. 2-40), 54 in medium and 53 in geostationary orbit (JPL, Solar Cell Array Design Handbook, NTRS 19770007250, p. 8.5-4). */
+export const CELL_TEMPERATURE: Readonly<Record<ArrayOrbit, number>> = { leo: 70, meo: 54, geo: 53 };
+
+/** What a triple-junction cell's output loses per kelvin above the 28 °C its efficiency is given at: 0.23 % (the data sheets of AZUR 3G30, ZTJ, UTJ and XTJ Prime have 0.21 to 0.27 %, new). */
+export const CELL_TEMPERATURE_COEFFICIENT = -0.0023;
+
+/** I_d from its parts: packing × assembly × temperature, 0–1. */
+export function inherentDegradation(i: { orbit: ArrayOrbit; packing?: number; temperature?: number; coefficient?: number }): number {
+  const { packing = ARRAY_PACKING, temperature = CELL_TEMPERATURE[i.orbit], coefficient = CELL_TEMPERATURE_COEFFICIENT } = i;
+  if (!inUnit(packing)) throw new RangeError(`the packing must be in (0, 1] (got ${packing})`);
+  const id = packing * ARRAY_ASSEMBLY * (1 + coefficient * (temperature - 28));
+  if (!inUnit(id)) throw new RangeError(`no inherent degradation at ${temperature} °C`);
+  return id;
+}
+
+/** 1-MeV electrons per cm² a year: 1e14 is ten years in low orbit and 1e15 fifteen in geostationary (Spectrolab's XTJ Prime sheet); 4.7e14 is ten years in medium orbit (Aerospace 2025, 12, 633). */
+export const FLUENCE_PER_YEAR: Readonly<Record<ArrayOrbit, number>> = { leo: 1e13, meo: 4.7e13, geo: 1e15 / 15 };
+
+/** What is left of a triple-junction cell's peak power: 3e13 from ZTJ's sheet, the others the mean of AZUR 3G30 (8 × 8 cm), ZTJ and XTJ Prime (its AIAA column). */
+const CELLS_LEFT: readonly (readonly [number, number])[] = [[3e13, 0.99], [1e14, 0.952], [5e14, 0.903], [1e15, 0.863], [1e16, 0.633]];
+
+/** The part of a triple-junction cell's output left after `fluence` 1-MeV electrons per cm²: linear from 1 to the first point, then linear in the logarithm; past 1e16 the last. */
+export function cellsRemaining(fluence: number): number {
+  if (!nonNegative(fluence)) throw new RangeError(`the fluence must be 0 or more (got ${fluence})`);
+  const [first, left] = CELLS_LEFT[0];
+  if (fluence <= first) return 1 - ((1 - left) * fluence) / first;
+  for (let k = 1; k < CELLS_LEFT.length; k++) {
+    const [a, ya] = CELLS_LEFT[k - 1], [b, yb] = CELLS_LEFT[k];
+    if (fluence <= b) return ya + ((yb - ya) * Math.log(fluence / a)) / Math.log(b / a);
+  }
+  return CELLS_LEFT[CELLS_LEFT.length - 1][1];
+}
+
+/**
+ * The part of an array's output left after `years` in `orbit`: the cells'
+ * after the fluence, × ultraviolet 0.983, contamination 0.99, micrometeorites
+ * 0.99 and thermal cycling 0.9975 a year (Landis and Bailey, AIAA-2002-0718,
+ * NTRS 20030006444, p. 2).
+ */
+export function arrayLife(orbit: ArrayOrbit, years: number): number {
+  if (!nonNegative(years)) throw new RangeError(`years must be 0 or more (got ${years})`);
+  return cellsRemaining(FLUENCE_PER_YEAR[orbit] * years) * 0.983 * 0.99 * 0.99 * (1 - 0.0025) ** years;
+}
+
+/** `arrayLife` as the loss a year a design stores: (1 − d)^years is what is left. A life under half a year has half a year's. */
+export function arrayLossPerYear(orbit: ArrayOrbit, years: number): number {
+  if (!nonNegative(years)) throw new RangeError(`years must be 0 or more (got ${years})`);
+  const y = Math.max(0.5, years);
+  return 1 - arrayLife(orbit, y) ** (1 / y);
+}
+
+/**
+ * What a mount gets of the Sun: the mean over the sunlit part of a revolution
+ * of the cosine between the Sun and the array's normal, never negative.
+ * `beta` is the Sun's elevation above the orbit plane, rad; `daylight` the
+ * sunlit part of the revolution, 0–1; `side` the side of the plane a
+ * `sunSide` wing faces (+1: the way the angular momentum points). `zenith` is
+ * a circular orbit's, good to an eccentricity of about 0.02.
+ */
+export function sunOnMount(mount: ArrayMount, beta: number, daylight: number, side: 1 | -1 = 1): number {
+  switch (mount) {
+    case 'tracking': return 1;
+    case 'oneAxis': return Math.cos(beta);
+    case 'sunSide': return Math.max(0, side * Math.sin(beta));
+    case 'body': return Math.cos(WORST_SUN_ANGLE);
+    case 'zenith': return Math.cos(beta) / (Math.PI * daylight);
+    case 'spinner': return Math.cos(WORST_SUN_ANGLE) / Math.PI;
+    default: throw new RangeError(`not a mount: ${String(mount)}`);
+  }
+}
+
+/** The least `sunOnMount` an array is sized with. On a day with less the mount does not suit the orbit, and the answer says so. */
+export const MIN_SUN = 0.1;
+
+/**
+ * The mean power a `zenith` array's battery gives over a revolution, W: the
+ * loads in the shadow, and what the array is short of near dawn and dusk.
+ * `noon` is the power the regulator passes on with the Sun at the top of its
+ * arc, `dark` the shadow's part of the revolution.
+ */
+export function zenithBattery(i: { noon: number; dayLoad: number; eclipseLoad: number; dark: number }): number {
+  const { noon, dayLoad, eclipseLoad, dark } = i;
+  if (!nonNegative(noon) || !nonNegative(dayLoad) || !nonNegative(eclipseLoad)) throw new RangeError('the powers must be 0 W or more');
+  // the array covers the day's load within φ₀ of the top
+  const phi0 = noon > dayLoad ? Math.acos(dayLoad / noon) : 0;
+  return eclipseLoad * dark + dayLoad * (1 - dark - phi0 / Math.PI) - (noon * (1 - Math.sin(phi0))) / Math.PI;
+}
+
+/** One day of the year an array is sized over (`eclipseYear`, src/orbit/eclipse.ts, or the closed form's). */
+export interface ArrayDay {
+  /** Julian date; β then, rad */
+  jd: number;
+  beta: number;
+  /** the shadow in that day's revolution and the revolution, s; the Sun's flux, W/m² */
+  eclipse: number;
+  period: number;
+  flux: number;
+}
+
+export interface YearArrayInput {
+  dayLoad: number;
+  eclipseLoad: number;
+  Xd: number;
+  Xe: number;
+  cellEff: number;
+  Id: number;
+  degPerYear: number;
+  years: number;
+  mount: ArrayMount;
+}
+
+export interface YearArray {
+  /** the day that asks the most of the array, and what the mount gets of the Sun on it (no less than `MIN_SUN`) */
+  day: ArrayDay;
+  k: number;
+  /** on that day the mount gets less than `MIN_SUN`: it does not suit this orbit, and the area is only the least it would take */
+  unfit: boolean;
+  /** the side of the orbit plane a `sunSide` wing faces: the one the Sun is on for most of the year */
+  side: 1 | -1;
+  /** the mean the array gives over the daylight, W, and the array that gives it */
+  power: number;
+  array: ArrayArea;
+}
+
+/** P_sa of a `zenith` array: its own output and the energy its battery carries, solved together (the brief's §3.5). */
+function zenithPower(i: YearArrayInput, day: ArrayDay): number {
+  const dark = day.eclipse / day.period;
+  const all = i.eclipseLoad * dark + i.dayLoad * (1 - dark);
+  // the array's mean over a revolution that `noon` asks for: falls as `noon` rises, so one answer
+  const asked = (noon: number): number => all / i.Xd + zenithBattery({ noon, dayLoad: i.dayLoad, eclipseLoad: i.eclipseLoad, dark }) * (1 / i.Xe - 1 / i.Xd);
+  let lo = 0, hi = Math.PI * i.Xd * asked(0);
+  for (let n = 0; n < 60; n++) {
+    const mid = (lo + hi) / 2;
+    if (mid / (Math.PI * i.Xd) < asked(mid)) lo = mid; else hi = mid;
+  }
+  return asked((lo + hi) / 2) / (1 - dark);
+}
+
+/**
+ * The array a year asks for: each day has its β, its shadow and its distance
+ * from the Sun, and the array is sized (`arrayArea`) on the day with the
+ * largest P_sa over what the mount gets of that day's Sun. For a one-axis wing
+ * in geostationary orbit under a constant load that is the June solstice, with
+ * no eclipse. Both the bench and the requirements page size with this.
+ */
+export function sizeArrayOverYear(days: readonly ArrayDay[], i: YearArrayInput): YearArray {
+  if (!days.length) throw new RangeError('no days to size the array over');
+  let north = 0;
+  for (const d of days) north += Math.sign(d.beta);
+  const side = north < 0 ? -1 : 1;
+  let best: { day: ArrayDay; raw: number; power: number; asks: number } | null = null;
+  for (const day of days) {
+    const Td = day.period - day.eclipse;
+    const raw = sunOnMount(i.mount, day.beta, Td / day.period, side);
+    const power = i.mount === 'zenith' ? zenithPower(i, day)
+      : arrayPowerRequired({ dayLoad: i.dayLoad, eclipseLoad: i.eclipseLoad, Td, Te: day.eclipse, Xd: i.Xd, Xe: i.Xe });
+    const asks = power / (day.flux * Math.max(MIN_SUN, raw));
+    // between days that ask the same (no load, or two under the floor) the one with the least Sun
+    if (!best || asks > best.asks || (asks === best.asks && day.flux * raw < best.day.flux * best.raw)) best = { day, raw, power, asks };
+  }
+  const { day, raw, power } = best!;
+  const k = Math.max(MIN_SUN, raw);
+  const factor = MOUNT_FACTOR[i.mount];
+  const array = arrayArea({
+    Psa: power, flux: day.flux, cellEff: i.cellEff, Id: i.Id, sunAngle: Math.acos(Math.min(1, k * factor)), degPerYear: i.degPerYear, years: i.years, mount: i.mount,
+  });
+  return { day, k, unfit: raw < MIN_SUN, side, power, array };
+}
+
 // ─── the battery ────────────────────────────────────────────────────────────
 
 /**
@@ -215,6 +415,55 @@ export function batteryCapacity(i: BatteryInput): number {
   if (!inUnit(i.dod)) throw new RangeError(`dod must be in (0, 1] (got ${i.dod})`);
   if (!inUnit(i.eff)) throw new RangeError(`eff must be in (0, 1] (got ${i.eff})`);
   return (i.eclipseLoad * i.Te) / (i.dod * i.eff);
+}
+
+/** What a satellite's power is sized from: the year's days, the day of the longest eclipse, and the design's own figures. */
+export interface PowerOverYearInput extends Omit<YearArrayInput, 'Xd' | 'Xe'> {
+  days: readonly ArrayDay[];
+  /** the longest eclipse of the year, which sizes the battery of every mount but `zenith` */
+  worst: ArrayDay;
+  regulation: PowerRegulation;
+  dod: number;
+  batteryEff: number;
+  /** the array the satellite carries, m²; without one, the array it needs */
+  area?: number;
+}
+
+export interface PowerOverYear extends YearArray {
+  /** what the array carried gives over the daylight of that day at the end of life, W */
+  gives: number;
+  /** the battery it needs, and what a revolution draws from it at most, J */
+  battery: number;
+  drawn: number;
+}
+
+/**
+ * The array and the battery of a satellite over a year, for the bench and
+ * the requirements page alike (M-ORBIT-046): `sizeArrayOverYear`, then the
+ * battery for the longest eclipse. A `zenith` array leaves its battery the
+ * loads near dawn and dusk too, by how large it is, so its battery follows
+ * the array carried, on the day that draws the most: as β grows the shadow
+ * shortens, and that shortage grows faster.
+ */
+export function sizePowerOverYear(i: PowerOverYearInput): PowerOverYear {
+  if (!Object.hasOwn(PATH_EFFICIENCY, i.regulation)) throw new RangeError(`not a regulation: ${String(i.regulation)}`);
+  const { Xd, Xe } = PATH_EFFICIENCY[i.regulation];
+  const year = sizeArrayOverYear(i.days, { ...i, Xd, Xe });
+  const area = i.area ?? year.array.area;
+  // a square metre facing the Sun at the end of life, W per W/m² of sunlight
+  const old = i.cellEff * i.Id * year.array.lifeFactor;
+  const sun = sunOnMount(i.mount, year.day.beta, 1 - year.day.eclipse / year.day.period, year.side);
+  let eclipseLoad = i.eclipseLoad, Te = i.worst.eclipse;
+  if (i.mount === 'zenith') {
+    Te = i.worst.period;
+    eclipseLoad = Math.max(...i.days.map((d) => zenithBattery({
+      noon: Xd * area * d.flux * old * Math.cos(d.beta), dayLoad: i.dayLoad, eclipseLoad: i.eclipseLoad, dark: d.eclipse / d.period,
+    })));
+  }
+  return {
+    ...year, gives: area * year.day.flux * old * sun,
+    battery: batteryCapacity({ eclipseLoad, Te, dod: i.dod, eff: i.batteryEff }), drawn: batteryCapacity({ eclipseLoad, Te, dod: 1, eff: i.batteryEff }),
+  };
 }
 
 /**
