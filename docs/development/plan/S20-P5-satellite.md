@@ -1,5 +1,7 @@
 # S20 Phase 5, topic 5: the satellite designer on real satellites
 
+> **Third issue, 2026-12-29.** A fourth reader worked every number of the second issue out again and found the formulas right and 17 faults, 3 of them blocking, most in the readers' sheet of §4.3: a dawn–dusk satellite with a wing that turns was read as a wing edge-on to the Sun, two sizes of area could both be taken, and the batteries had no reading rule. The author of the grader then found 7 more, among them that a satellite of the closed set stands in the paper that gave the rule its radiation in medium orbit. All are answered below. Still before the closed set is opened.
+>
 > **Second issue, 2026-12-29.** Three readers who had not written it looked for faults in the first issue (same day, not committed) and found 49 that would have changed an answer or spoiled the examination, 18 of them blocking: the reading rules left one satellite open to two readings, the packing was taken from sources that disagree, a cant had been ignored, and an error at the beginning of life hid behind one of opposite sign at the end. Every one is answered here. The bounds of §4 were fixed before the rule was in the app and before the closed set of §4.2 was opened; where this issue changes a bound of the first it is made tighter (B2) or able to fail (B4, B5, B8, B9).
 >
 > **First issue, 2026-12-29.** Written by the design lane of Phase 5 on main `1fdf8023`, before any code. The owner opened the topic the same day (the Phase 5 card's answer "ครบเจ็ดข้อ", which accepts class C for satellites). Where this brief and [DECISIONS](../../DECISIONS.md) disagree, DECISIONS is right.
@@ -36,9 +38,9 @@ The app's rule on main (I_d 0.77, 0.5 % a year, the full Sun at 1 AU), given eac
 | Pleiades | 1500 W after 5 years | cells | −8 % |
 | GSAT-10 | 6100 W after 15 years | counted from pictures | +43 % |
 
-1. **A panel is not all cells.** Most publish the area of the panels or do not say which. The form asks for the "solar cell area". SMAD's inherent degradation I_d counts the packing of the cells among its factors, so it belongs with a panel area. The app pairs it with a cell area by name.
+1. **A panel is not all cells.** Most publish the area of the panels or do not say which. The form asks for the "solar cell area". A student's report that follows SMAD counts the packing of the cells in its inherent degradation I_d, so that I_d would belong with a panel area; a lecture's list of the same losses does not name it, and SMAD itself was not read. The app pairs it with a cell area by name.
 2. **A wing that turns about one axis** meets the Sun at the β angle (at the Sun's declination on a geostationary orbit), less the cant it was built with. The app gives every wing the full Sun.
-3. **Ageing** at 0.5 % a year is a figure the source gives with no orbit, fluence or glass attached. The cells' own data sheets, at the fluence their makers name for low and geostationary orbits, with ultraviolet, contamination and micrometeorites, come to 0.9 to 2.0 % a year over the lives of these satellites.
+3. **Ageing** at 0.5 % a year is a figure the source gives with no orbit, fluence or glass attached. The cells' own data sheets, at the fluence their makers name for low and geostationary orbits, with ultraviolet, contamination and micrometeorites, come to 1.3 to 1.8 % a year over the lives of these satellites.
 4. **The Earth's distance from the Sun** takes 3.3 % off in July. The app sizes at 1 AU.
 
 ## 3. The rule
@@ -55,7 +57,9 @@ I_d = packing × assembly × temperature.
 | Assembly: glass 0.985, mismatch 0.980, measurement 0.980, harness and diodes 0.960 | **0.908** | NASA CR-195029 (NTRS 19950018008), table on p. 2-38. Its product of 0.809 is these with a packing of 0.900 and a cleanliness of 0.990; the cleanliness is counted in §3.2 instead |
 | Temperature: 1 + c·(T − 28 °C) | c = −0.0023 per K for triple-junction cells; T = **70 °C** in low orbit, **54 °C** in medium, **53 °C** in geostationary, or the satellite's own | c: the data sheets of AZUR 3G30, ZTJ, UTJ and XTJ Prime, −0.0021 to −0.0027 new; the aged cell's coefficient is ignored, which costs 1 to 2 %. T: CR-195029 p. 2-40 (70, panels of a low orbit, heated by the Earth); JPL's *Solar Cell Array Design Handbook* (NTRS 19770007250) p. 8.5-4 (54, 53) |
 
-**The packing's evidence**, none of it better than this: Galileo 0.717 (7.76 m² of cells on 10.82 m², both printed); SMAP 0.80 (a printed factor, though its areas of 7.0 and 7.9 m² give 0.886); GOES-R 0.67 (6720 cells, of an assumed 26.6 cm²); Sentinel-2 0.70 to 0.80 (2016 cells of 30.18 cm², on an outline taken from drawings); CubeSat panels sold with 30.18 cm² cells 0.75, 0.68 and 0.60. The mean of the four spacecraft is 0.735, taken as 0.74. Handbooks give 0.85 to 0.92 for the part of a panel that is laid with cells. The closed set tests the figure (B4).
+**The packing's evidence**, none of it better than this: Galileo 0.717 (7.76 m² of cells on 10.82 m², both printed); SMAP 0.80 (a printed factor, though its areas of 7.0 and 7.9 m² give 0.886); GOES-R 0.67 (6720 cells, of an assumed 26.6 cm²); Sentinel-2 0.70 to 0.80 (2016 cells, of an assumed 30.18 cm², on an outline taken from drawings); CubeSat panels sold with 30.18 cm² cells 0.75, 0.68 and 0.60. The mean of the four spacecraft is 0.735, taken as 0.74. The closed set tests the figure (B4). An area that is published as **laid with cells** (a "photovoltaic assembly", "cell-covered") still has the gaps between them: its packing is **0.90**, CR-195029's (table 2-9, p. 2-38), inside the 0.85 to 0.92 of the handbooks.
+
+**The orbit** is low with a mean altitude under 2,000 km, geostationary with a 24-hour period, medium between. Above an eccentricity of 0.1 the class still follows the mean altitude, and the rule was not examined there.
 
 So I_d is 0.607 in low orbit, 0.632 in medium and 0.633 in geostationary orbit at the default packing. It ends where the wing's harness meets the regulator; SMAD's path efficiencies X_d and X_e begin there. If a source of X_d meant the wing's harness too, 2 to 4 % is counted twice, on the safe side.
 
@@ -64,9 +68,9 @@ So I_d is 0.607 in low orbit, 0.632 in medium and 0.633 in geostationary orbit a
 L = RF × 0.983 × 0.99 × 0.99 × (1 − 0.0025)^years: the cells' remaining factor after the life's fluence, ultraviolet, contamination, micrometeorites, and thermal cycling (Landis and Bailey, AIAA-2002-0718, NTRS 20030006444, p. 2).
 
 - **Fluence**, 1-MeV electrons per cm²: 1e13 a year in low orbit (Spectrolab's data sheet labels 1e14 as ten years there), 4.7e13 in medium (Aerospace 2025, 12, 633, over ten years), 6.67e13 in geostationary (the same sheet's 1e15 for fifteen years). JPL 96-9's table for gallium arsenide has 1e12 to 5e12 at 555 and 833 km and 2.7e13 of trapped electrons in geostationary orbit, so the low and the geostationary figure lie on the safe side.
-- **RF of a triple-junction cell:** 0.99 at 3e13 (ZTJ, the only sheet that prints it), then the mean of AZUR 3G30, ZTJ and XTJ Prime (its AIAA column): 0.952 at 1e14, 0.903 at 5e14, 0.864 at 1e15, 0.633 at 1e16. From 1 at no fluence linear to the first point; between points linear in the logarithm of the fluence; above 1e16 the last value.
+- **RF of a triple-junction cell:** 0.99 at 3e13 (ZTJ, the only sheet that prints it), then the mean of AZUR 3G30 (its 8 × 8 cm sheet), ZTJ and XTJ Prime (its AIAA column): 0.952 at 1e14, 0.903 at 5e14, 0.863 at 1e15, 0.633 at 1e16. From 1 at no fluence linear to the first point; between points linear in the logarithm of the fluence; above 1e16 the last value.
 - The design stores a yearly loss, as today: d = 1 − L^(1/years), and (1 − d)^years is then L. For a life under half a year d is that of half a year.
-- **A stored d that is the rule's own follows the design.** If a student changes the life or the orbit, d is worked out again, because the d of fifteen years used for five is wrong by up to 8 %. A d that was typed, or came with an older design (0.5 %), stays.
+- **A stored d that is the rule's own follows the design.** If a student changes the life or the orbit, d is worked out again, because the d of fifteen years used for five is wrong by up to 7 %. A d that was typed, or came with an older design (0.5 %), stays. I_d stays when the orbit changes, which costs up to 4 %: a template's own packing or temperature could not be told from a typed figure.
 
 **A limit that is known:** an array that feeds its bus directly is held at the bus's voltage, chosen so that the array still reaches it when old. When new it works below its peak, so a rule of peak power gives too much at the beginning of life. For the examination alone, a beginning-of-life figure of a satellite whose source says direct energy transfer or a shunt regulator is compared with the peak power × the voltage left at the end of its design life, by ZTJ's sheet: 0.98 at 3e13, 0.97 at 1e14, 0.93 at 5e14, 0.91 at 1e15, read between points as RF is. The app sizes at the end of life and does not show this.
 
@@ -83,12 +87,12 @@ L = RF × 0.983 × 0.99 × 0.99 × (1 − 0.0025)^years: the cells' remaining fa
 | `zenith` (new): cells on the top face of a craft that keeps its base to the Earth; a circular orbit's formula, good to e of about 0.02 | cos β · P / (π · T_d) | NAPA-2 (an assumption, §3.6) |
 | `spinner`: cells round a spinning drum | cos 23.5° / π | as today |
 
-- **Cant.** A one-axis wing may be tilted from its axis for its orbit: k is then cos(β − cant). Sentinel-2's is 22.5°, for its β of 17 to 27°, so k is above 0.99. The app gets no new field for it: the template is `tracking`, and its source says why. In the examination a published cant is used.
+- **Cant.** A one-axis wing may be tilted from its axis for its orbit: k is then cos(β − s · cant), the cant a positive number and s = ±1 the side the Sun is on for most of the year, as for `sunSide`. Sentinel-2's is 22.5°, for its β of 17 to 27°, so k is above 0.99. The app gets no new field for it: the template is `tracking`, and its source says why. In the examination a published cant is used.
 - **A mount that does not suit its orbit.** k is held at no less than 0.1. On a day when it would be less, the page says that this mount does not suit this orbit, with the date, and the design is short of power whatever its area.
 
 ### 3.4 The day it is sized on
 
-Every day of the year from the design's date has its β, its eclipse and its distance from the Sun. The array is sized on the day that asks the most of it: the largest P_sa / (S(day) · k(day)). Today's rule takes the longest eclipse of the year and the Sun at 1 AU; for a one-axis wing in geostationary orbit the hardest day under one constant load is the June solstice, with no eclipse at all. The battery keeps today's rule, the longest eclipse of the year. The page says both dates.
+Every day of the year from the design's date has its β, its eclipse and its distance from the Sun. The array is sized on the day that asks the most of it: the largest P_sa / (S(day) · k(day)). Today's rule takes the longest eclipse of the year and the Sun at 1 AU; for a one-axis wing in geostationary orbit the hardest day under one constant load is the June solstice, with no eclipse at all. The battery keeps today's rule, the longest eclipse of the year; for `zenith` it is the day with the largest E_b of §3.5, because as β grows the shadow shortens and the shortage near dawn and dusk grows faster.
 
 The bench takes the daily eclipses that `worstEclipse` already samples; the requirements page the closed form at the same days' β. One function picks the day for both.
 
@@ -103,11 +107,11 @@ A `zenith` array gives less than the loads near dawn and dusk too, and that ener
     E_all / P = N·f_e + D·(1 − f_e)
     the array's mean over the daylight, P_sa = (E_b/X_e + (E_all − E_b)/X_d) / T_d
 
-p follows from P_sa, so the two are solved together. The bench's battery is asked for E_b with the design's own array, the requirements page's with the array it asks for.
+p = X_d · S(day) · η · I_d · L · A · cos β, at the end of life and on the day in question; when the array is being sized that is X_d · P_sa · π · T_d / P, so the two are solved together. The bench's battery is asked for E_b with the design's own array, the requirements page's with the array it asks for.
 
 ### 3.6 NAPA-2
 
-Its builder's paper gives 25 W at the peak, 8.0 W on average over the orbit, 7.8 W used, and a camera on the face toward the Earth. It does not say how the craft is held when it does not image, nor where the cells are. The template takes `zenith` because it agrees with the paper's own two figures: 25/π is 8.0. Its panel area is worked out from the 25 W and comes out larger than its one top face, so several faces must be lit; the area is an equivalent one, and says so. With the textbook path losses the 7.8 W does not close; the template's load is therefore an estimate that does, with the 7.8 W beside it.
+Its builder's paper gives 25 W at the peak, 8.0 W on average over the orbit, 7.8 W used, and a camera on the face toward the Earth. It does not say how the craft is held when it does not image, nor where the cells are. The template takes `zenith` because it agrees with the paper's own two figures: 25/π is 8.0. Its node is at 02:06 ascending, worked out from the repository's own element set of 2021-07-25 (`src/data/napa2.ts`: the node at 334.986°, the mean Sun near 123.5°). Its panel area is worked out from the 25 W and comes out larger than its one top face, so several faces must be lit; the area is an equivalent one, and says so. With the textbook path losses the 7.8 W does not close; the template's load is therefore an estimate that does, with the 7.8 W beside it.
 
 ### 3.7 What does not change
 
@@ -115,29 +119,29 @@ Its builder's paper gives 25 W at the peak, 8.0 W on average over the orbit, 7.8
 
 ### 3.8 The names in the code
 
-`src/orbit/power.ts`: `ARRAY_PACKING`, `ARRAY_ASSEMBLY`, `CELL_TEMPERATURE` (°C by `ArrayOrbit` = `'leo' | 'meo' | 'geo'`), `CELL_TEMPERATURE_COEFFICIENT`, `inherentDegradation({ orbit, packing?, temperature?, coefficient? })`, `FLUENCE_PER_YEAR`, `cellsRemaining(fluence)`, `arrayLife(orbit, years)` (L), `arrayLossPerYear(orbit, years)` (d), `sunOnMount(mount, beta, daylight, side = 1)` (k before the floor, `daylight` = T_d / P), `MIN_SUN` (0.1), `zenithBattery({ noon, dayLoad, eclipseLoad, dark })` (E_b / P in W, `noon` = p, `dark` = f_e), `sizeArrayOverYear(days, input)`. A day is `{ jd, beta, eclipse, period, flux }`. The input is `{ dayLoad, eclipseLoad, Xd, Xe, cellEff, Id, degPerYear, years, mount }`; the answer `{ day, k, unfit, side, power, array }` with `power` = P_sa and `array` what `arrayArea` gives for it. `src/orbit/eclipse.ts`: `eclipseYear(o, jd0, days)`, the daily samples that `worstEclipse` reads.
+`src/orbit/power.ts`: `ARRAY_PACKING`, `LAID_PACKING`, `ARRAY_ASSEMBLY`, `CELL_TEMPERATURE` (°C by `ArrayOrbit` = `'leo' | 'meo' | 'geo'`), `CELL_TEMPERATURE_COEFFICIENT`, `inherentDegradation({ orbit, packing?, temperature?, coefficient? })`, `FLUENCE_PER_YEAR`, `cellsRemaining(fluence)`, `arrayLife(orbit, years)` (L), `arrayLossPerYear(orbit, years)` (d), `sunOnMount(mount, beta, daylight, side = 1)` (k before the floor, `daylight` = T_d / P), `MIN_SUN` (0.1), `zenithBattery({ noon, dayLoad, eclipseLoad, dark })` (E_b / P in W, `noon` = p, `dark` = f_e), `sizeArrayOverYear(days, input)`. A day is `{ jd, beta, eclipse, period, flux }`. The input is `{ dayLoad, eclipseLoad, Xd, Xe, cellEff, Id, degPerYear, years, mount }`; the answer `{ day, k, unfit, side, power, array }` with `power` = P_sa and `array` what `arrayArea` gives for it. `src/orbit/eclipse.ts`: `eclipseYear(o, jd0, days)`, the daily samples that `worstEclipse` reads.
 
 ## 4. What counts as passed
 
 ### 4.1 The open set
 
-Seven real arrays were seen while the rule was made, so agreement with them is not validation. Read by §4.3, with the day of §4.3 (`tools/open-set.py` beside the sources prints this table; the closed set's readers read these seven too, and the report prints their column):
+Seven real arrays were seen while the rule was made, so agreement with them is not validation. Six are read by §4.3; GSAT-10, whose area and mount are estimates and whose 6100 W is the satellite's power, is shown and not counted (`tools/open-set.py` beside the sources prints this table; the closed set's readers read these too, and the report prints their column):
 
 | Satellite | Area, cells | Life, mount | Published | Main | This rule |
 |---|---|---|---|---|---|
-| GOES-R | 26.62 m² panel, 28.3 % | 15 years, `oneAxis` | 4830 W old, June | +52 % | −4.2 % |
-| | | | 5489 W old, September | +33 % | −5.9 % |
+| GOES-R | 26.62 m² panel (5 panels of 1.357 × 3.923 m), 28.3 % | 15 years, `oneAxis` | 4830 W old, June | +52 % | −4.3 % |
+| | | | 5489 W old, September | +33 % | −6.0 % |
 | | | | 5177 W new, June | +52 % | +1.4 % |
 | | | | 5956 W new, September | +33 % | −1.6 % |
 | Galileo | 10.82 m² panel, own packing 0.717, 28 % | 12 years, `tracking`, 61.5 °C | 1900 W old | +57 % | +5.7 % |
-| Sentinel-2 | 7.2 m² of cells, 27.5 % | 7.25 years, `oneAxis`, cant 22.5° | 1700 W old | +18 % | +14.1 % |
-| | | | 2300 W new | −10 % | −3.9 % |
+| Sentinel-2 | 7.2 m² laid with cells, 27.5 % | 7.25 years, `oneAxis`, cant 22.5° | 1700 W old | +18 % | +2.7 % |
+| | | | 2300 W new | −10 % | −13.5 % |
 | SMAP | 7.9 m² panel, own packing 0.80, 28 % | 3 years, `sunSide` | 2000 W new | +16 % | −3.2 % |
 | Sentinel-3 | 10.5 m², not said which, 28 % (default) | 7.5 years, `oneAxis` | 2300 W old | +29 % | −18.8 % |
 | Pleiades | 5 m² of cells, 27 % | 5 years, `tracking` | 1500 W old, June | −8 % | −9.8 % |
-| GSAT-10 | 32.2 m² panel (an estimate), 28 % (default) | 15 years, `oneAxis` (an estimate) | 6100 W old | +43 % | −9.4 % |
+| GSAT-10 | 32.2 m² panel (an estimate), 28 % (default) | 15 years, `oneAxis` (an estimate) | 6100 W old | +43 % | −9.5 % |
 
-One grade a satellite, the mean is −3.7 % and the root mean square 10.7 %. No figure of the rule was adjusted to these, with two things to know: Galileo, SMAP, GOES-R and Sentinel-2 gave the packing, and the voltage of an array that feeds its bus directly (§3.2) was added after GOES-R's beginning of life had shown +17 %, so GOES-R no longer tests it. SMAP's other published figure when new is 1800 W (+7.5 %).
+One grade a satellite, the mean of the six is −4.6 % and the root mean square 9.3 % (−4.7 and 9.3 % by the grader, which walks the year from each satellite's own launch). No figure of the rule was adjusted to these, with three things to know. Galileo, SMAP, GOES-R and Sentinel-2 gave the packing. The voltage of an array that feeds its bus directly (§3.2) was added after GOES-R's beginning of life had shown too much power (+11 and +8 % with this issue's packing), so GOES-R no longer tests it. The packing of an area laid with cells was added after Sentinel-2 had been seen, and brings its old figure nearer (from +14 %) and its new one farther (from −4 %). SMAP's other published figure when new is 1800 W (+7.5 %).
 
 ### 4.2 The closed set
 
@@ -147,8 +151,8 @@ One grade a satellite, the mean is −3.7 % and the root mean square 10.7 %. No 
 
 The author of the rule knows the names and how many figures each kind has, not one value of the file, and may know public figures of famous satellites; the report says so. A reviewer's file listing once showed four file names of the set and no value. It is opened once, after the rule is in the app and committed:
 
-0. **Overlap.** Before that, a seat that is not the author matches the names, and only the names, against the survey, the open sources and `src/`. A satellite whose array area and power, or whose battery figures, stand there is marked "seen" and is not counted for that quantity.
-1. **Two readers**, each given only §4.3 on a separate sheet and the file, not the rest of this brief. Each writes the table alone, the input columns first (written and hashed) and the power columns after. A script compares the two; where they differ a third seat settles the cell from the quote and the text of §4.3, before anything is computed. All three tables and the count of cells that differed are committed.
+0. **Overlap.** Before that, a seat that is not the author matches the names, and only the names, against the survey, the open sources and `src/`. A satellite whose array area and power, or whose battery figures, stand there is marked "seen" and is not counted for that quantity. Found: for the battery Terra and Hubble; for the array none by this rule. The satellite in medium orbit launched in May 2018 is marked "seen" for the array all the same: the rule's radiation in medium orbit (§3.2) is from the paper that describes it, so its end of life is no independent test. n is then at most 18.
+1. **Two readers**, each given only §4.3 on a separate sheet, an empty table with the columns' names and the file, not the rest of this brief. Each writes the tables alone, the arrays' and the batteries', the input columns first (written and hashed) and the power columns after. A script compares the two; where they differ a third seat settles the cell from the quote and the text of §4.3, before anything is computed. All three tables and the count of cells that differed are committed.
 2. **The grader** is a script written from this brief before the file is opened. It checks the digest, runs the app's own functions on the settled table, and prints every row, main's rule beside it, and the verdict.
 3. **The settled table decides.** If a row is questioned after the grade, every row is checked again against its quote by a seat that has not seen the errors, both grades are printed, and the lower class counts. If the rule or its code has to change after the opening, the set is spent, the report says so, and no class is claimed from it.
 
@@ -156,23 +160,29 @@ The author of the rule knows the names and how many figures each kind has, not o
 
 This part is the readers' sheet, word for word.
 
-**Columns.** Name; launch date; mean altitude (km), inclination (deg), local time of the ascending node (h; a descending node's time + 12 h); orbit class; area (m²); area kind (`panel`, `cell`, `unstated`); own packing; cell type (`Si`, `GaAs`, `dual`, `triple`), and whether published or by year; efficiency, and whether published or default; temperature (°C), and whether own or by class; years; mount, cant (deg), and the line of the list used; regulation (`DET`, `PPT`, `not published`); then stage (`EOL`, `BOL`); season; `sunlight` or `mean`; published power (W); reason left out; and the quote and its place for every published cell. A second row holds the other stage's figure where both are published, marked "not graded".
+**Columns.** Name; launch date; mean altitude (km), inclination (deg), local time of the ascending node (h; a descending node's time + 12 h); orbit class; area (m²); area kind (`panel`, `laid`, `cell`, `unstated`); own packing; cell type (`Si`, `GaAs`, `dual`, `triple`), and whether published or by year; efficiency, and whether published or default; temperature (°C), and whether own or by class; years; mount, cant (deg), and the line of the list used; regulation (`DET`, `PPT`, `not published`); then stage (`EOL`, `BOL`); season; `sunlight` or `mean`; published power (W); reason left out; and the quote and its place for every published cell. The batteries have a table of their own (below). A second row holds the other stage's figure where both are published, marked "not graded".
+
+**Names and dates.** A satellite is named as the file spells it. Where the file has one satellite twice, the entry with `countsTowardEight` true is graded, and the other's power is written as not graded. A launch known only by its month or year is written so (YYYY-MM or YYYY), and its first day is taken.
 
 **Orbit class.** Low: a mean altitude under 2,000 km. Geostationary: a 24-hour orbit. Medium: between. An eccentricity above 0.1: left out, E4.
 
-**Area.** The published area of the array. A cell area only if the source says cells, cell-covered or photovoltaic assembly, or gives a second, larger panel area; then the kind is `cell`. If the source says panels, wings or array with the panel's outline, `panel`; if it does not say, `unstated`, treated as a panel. A reader's own inference from drawings is not used. No area: left out, E2. **Own packing:** a stated packing factor, else cell area over panel area where both are printed (then the area is the panel's).
+**Which document.** Where documents differ, every column follows the order given for the power under (c) below.
+
+**Area.** The published area of the array. A printed size or area of one panel or wing times a printed number of them is a published area; a count of cells times an assumed cell is not, and a reader's own inference from drawings is not. The kind is `cell` if the source says cells or cell area; `laid` if it says cell-covered or photovoltaic assembly; `panel` if it says panels or wings, or gives their outline; else `unstated`, treated as a panel. If the document that gives the area does not say the kind, take it from another document that prints an area within 2 % of it. No area: left out, E2. **Own packing:** a stated packing factor, else cell area over panel area where both are printed (then the area is the panel's).
 
 **Cells.** A published type is a stated number of junctions or a cell's model name. "Silicon" is a type. "GaAs", "gallium arsenide" or "multi-junction" without a number is not, and the launch year decides: "GaAs" is `GaAs` before 2002 and `triple` from 2002; "multi-junction" is `dual` before 2002 and `triple` from 2002. No word at all: `Si` before 1995, `GaAs` from 1995 to 2001, `triple` from 2002. **Efficiency:** the figure a source gives for this satellite; else, where the file quotes the data sheet of the model named, that; else silicon 14.5 %, gallium arsenide 18.0 %, dual 22.0 %, triple 28.0 %.
 
 **Temperature.** The satellite's own published operating temperature in sunlight (the middle of a range), else 70, 54 or 53 °C in low, medium and geostationary orbit.
+
+**Regulation.** `DET` if the source says direct energy transfer, shunt regulator, S3R or switched array sections. `PPT` if it says peak or maximum power point tracking. Otherwise `not published`, an unregulated or battery-connected bus included.
 
 **Years.** The year the end-of-life figure is quoted for, else the design life in orbit, with commissioning and storage in orbit, without storage on the ground, fuel reserve or "mean mission duration". Missing: 5 years low, 10 medium, 15 geostationary, marked.
 
 **Mount,** the first line that fits:
 1. a craft that points anywhere on the sky, or that turns its body to the Sun in daylight or in yaw: `tracking`, fixed wings included;
 2. a medium orbit, or a low orbit that is not Sun-synchronous, with a wing that rotates or tracks, or a mount not published: `tracking`, because β there passes 55° and such craft steer in yaw;
-3. a geostationary or Sun-synchronous orbit, with a wing that rotates or tracks, or a mount not published: `oneAxis`, with the published cant if there is one;
-4. a fixed wing on an Earth-pointing craft whose node lies within one hour of 06:00 or 18:00: `sunSide`;
+3. a Sun-synchronous orbit whose ascending node lies within two hours of 06:00 or 18:00, where β passes 55° too: with a wing that rotates or tracks, `tracking`; with a fixed wing on an Earth-pointing craft, or a mount not published, `sunSide` if the node lies within one hour; beyond one hour a mount not published is `tracking`, and a fixed wing is left out, E3;
+4. a geostationary orbit, or any other Sun-synchronous orbit, with a wing that rotates or tracks, or a mount not published: `oneAxis`, with the published cant, a positive number, if there is one;
 5. cells round a spinning drum: `spinner`, the area that of the whole side;
 6. anything else: left out, E3.
 
@@ -184,35 +194,37 @@ A missing local time on a Sun-synchronous orbit is 22:30, marked.
 
 **A satellite is left out only for E1 to E4,** in the settled table, before anything is computed.
 
+**Batteries,** a table of its own, for all 26 satellites, also those left out above. Columns: name; load in the longest eclipse (W); length of that eclipse (min); energy (Wh) and how it was found (`published`, `voltage`, `cells`); depth of discharge (0 to 1) and its kind (`reached`, `expected`, `limit`, `season's average`); the quotes and their places. The load is the satellite's in the shadow; a load that the source does not tie to the shadow is written and marked `not said`, and the row is then not graded. Energy: watt hours as published (at the beginning of life), else amp hours × the battery's published mean voltage, else amp hours × cells in series × 3.6 V (lithium-ion), 1.25 V (nickel–hydrogen) or 1.2 V (nickel–cadmium). A bus voltage or an end-of-life capacity is not used. An "at most" or an allowed depth is a `limit`. A figure that is missing stays empty.
+
 ### 4.4 What the grader computes
 
-- P = 1361 · (1 AU / r)² · η · A · I_d · L · k, with I_d from §3.1 (packing 1 for a cell area) and k from §3.3 with the cant. β and r are those of the satellite's own orbit on the date; β is the Sun's declination on a geostationary orbit. A `mean` figure is compared with P · (1 − f_e).
+- P = 1361 · (1 AU / r)² · η · A · I_d · L · k, with I_d from §3.1 (packing 1 for a cell area, 0.90 for one laid with cells) and k from §3.3 with the cant; for a `spinner` k = cos β / π on the date, since 23.5° is the app's worst case. A stated packing beside an area laid with cells counts for B4 only. β and r are those of the satellite's own orbit on the date, its node set by the mean local time that sources print (the app counts from the true Sun, up to 16 minutes off); β is the Sun's declination on a geostationary orbit. A `mean` figure is compared with P · (1 − f_e); where it has no season at the beginning of life, or the orbit is neither Sun-synchronous nor geostationary, f_e is that of β = 0 at the mean altitude.
 - The year is the 365 days from launch. An end-of-life figure with no season is compared on the day S · k is least (for a mean, S · k · (1 − f_e)); a beginning-of-life figure with no season at 1 AU and the best angle the mount allows, k = 1, or 1/π for a `spinner`.
-- L is §3.2's for triple-junction cells. For older cells, all causes, fixed here: low orbit silicon 3.75 % a year, gallium arsenide and dual junction 2.75 %; geostationary 4 % and 1.25 %; medium 4 % and 2.75 %. Their temperature loss: silicon −0.46 %, gallium arsenide −0.22 % per K, dual junction as triple. New: L = 1, or for a `DET` satellite with triple-junction cells §3.2's voltage factor.
+- L is §3.2's for triple-junction cells. For older cells, all causes, fixed here: low orbit silicon 3.75 % a year, gallium arsenide and dual junction 2.75 %; geostationary 4 % and 1.25 %; medium 4 % and 2.75 %. Their temperature loss: silicon −0.46 %, gallium arsenide −0.22 % per K, dual junction as triple. New: L = 1, or for a `DET` satellite with triple-junction cells §3.2's voltage factor; `not published` has 1.
 - e = (rule − published) / published, unrounded. The mean is the arithmetic mean of e, one weight a satellite. "Within ±x %" is |e| ≤ x/100, ends included. n is what remains after E1 to E4 and "seen".
 
 ### 4.5 The bounds
 
 | # | What | Bound | Known before |
 |---|---|---|---|
-| B1 | closed set, triple-junction cells: the mean of e | within ±10 % | the open set, −3.7 % |
-| B2 | closed set, triple-junction cells: each satellite | at least four fifths of n within ±20 %, none beyond ±35 %, the root mean square of e at most 20 % | the open set, 7 of 7, 18.8 %, 10.7 % |
+| B1 | closed set, triple-junction cells: the mean of e | within ±10 % | the open set, −4.6 % |
+| B2 | closed set, triple-junction cells: each satellite | at least four fifths of n within ±20 %, none beyond ±35 %, the root mean square of e at most 20 % | the open set, 6 of 6, 18.8 %, 9.3 % |
 | B3 | closed set, all counted satellites: B1 and B2 again | the same | no |
 | B4 | closed set: the mean of the packings that a source states or that a cell area and a panel area, both printed, give | 0.67 to 0.81 | no |
 | B5 | closed set, battery: load × eclipse / (0.9 × energy) against the depth reached or expected in the longest eclipse | at least three quarters within ±20 % of the published depth | GOES-R −4 to +3 %, Galileo +7 to +26 %, by which figures are taken |
-| B6 | NAPA-2: 25·cos β/π at the template's node and date against 8.0 W on average | within ±20 % | yes: 7.96 W at β = 0 |
+| B6 | NAPA-2: 25·cos β/π at its node of 02:06 on 2021-07-25 against 8.0 W on average | within ±20 % | yes: 6.85 W, −14 % |
 | B7 | NAPA-2's re-entry against the date it came down | within the repository's ±25 % | yes: −16 % at 7.6 kg, +18 % at 10 kg |
 | B8 | each template's fuel and engine, where a source publishes the total Δv of the satellite in the same mass state: Isp·g₀·ln(m₀/m₁) at least that total, and at most 1.05 of the capability if one is given; where only a burn is published, that burn's fuel | as written, the burn within ±5 % | partly |
 | B9 | each template on the bench | `goes16`, `galileo` and `gsat10` without a shortfall; at least one of `sentinel2` and `gistda-theos2` and at least one of `smap` and `rtaf-napa2` without one; any other shortfall carries a D-47 label that names it | partly |
 | B10 | the requirements page and the bench on THEOS-2, the same loads and the same date | array and battery within 1 % | 0.003 % in a prototype |
 
-**B5's reading.** Satellites whose file gives a load in the shadow, a length of eclipse, a nameplate energy and a depth. A depth given as a limit or as a season's average is not read. Energy: watt hours as published, else amp hours × the battery's published mean voltage, else amp hours × cells in series × 3.6 V (lithium-ion), 1.25 V (nickel–hydrogen) or 1.2 V (nickel–cadmium). A bus voltage or an end-of-life capacity is not used.
+**B5** grades the rows of the batteries' table that have a load in the shadow, a length, an energy and a depth that is `reached` or `expected`.
 
-**Counts.** Fewer than 8 triple-junction satellites: B1 and B2 are "not tested". Fewer than 16 satellites, or 16 less those marked "seen": B3 "not tested". Fewer than 3 packings: B4 "not tested". Fewer than 4 batteries: B5 "not tested", and printed.
+**Counts.** Triple-junction means the settled cell type `triple`, published or by year; the rows whose type is published are printed apart too. Fewer than 8 triple-junction satellites: B1 and B2 are "not tested". Fewer than 16 satellites, or 16 less those marked "seen": B3 "not tested". Fewer than 3 packings: B4 "not tested". Fewer than 4 batteries: B5 "not tested", and printed. By their names and launch years alone 11 of the 19 were launched in 2002 or later, so B1 and B2 may end as not tested however good the rule is.
 
-**What the grade means.** B1, B2 and B3 passed, B4 passed or not tested: class C. B1 and B2 passed, B3 failed or not tested, B4 passed or not tested: class C for triple-junction cells only. B1 or B2 failed or not tested, or B4 failed: outside class C, and the page states the mean and the spread measured. Nothing is adjusted to the closed set. B5 failed or not tested leaves the battery's class as it is, and the page says so. B8, B9 or B10 failed stops the pull request. B6 and B7 are checks whose result is known, no evidence for a class.
+**What the grade means.** B1, B2 and B3 passed, B4 passed or not tested: class C. B1 and B2 passed, B3 failed or not tested, B4 passed or not tested: class C for triple-junction cells only. B1 or B2 failed or not tested, or B4 failed: outside class C, and the page states the mean and the spread measured. Nothing is adjusted to the closed set. B5 failed or not tested leaves the battery's class as it is, and the page says so; B5 passed is stated with its count and claims no class. B8, B9 or B10 failed stops the pull request. B6 and B7 are checks whose result is known, no evidence for a class.
 
-**Printed, not bounded:** the rows with the default packing apart from those with their own; main's rule on the same table; and, for every satellite that publishes both, the published ratio of the end of life to the beginning against the rule's. GOES-R's own is 0.92 to 0.93, where the rule has 0.80 of the peak power and 0.88 with the voltage of §3.2.
+**Printed, not bounded:** the rows with the default packing apart from those with their own; main's rule on the same table; and, for every satellite that publishes both, the published ratio of the end of life to the beginning against the rule's. GOES-R's own is 0.92 to 0.93, where the rule has 0.80 of the peak power, and 0.88 with the voltage of §3.2.
 
 ## 5. The templates
 
@@ -222,11 +234,11 @@ Each is the satellite as flown. A figure is published, worked out from published
 |---|---|---|---|---|
 | `goes16` | GOES-16, weather | geostationary | 5192 kg, 2864 kg | 26.6 m², `oneAxis` |
 | `galileo` | Galileo FOC, navigation | 23,222 km, 56° | 730 kg, 667 kg | 10.8 m², `tracking` |
-| `sentinel2` | Sentinel-2, Earth observation | 786 km, 98.62°, 22:30 ascending | 1144 kg, 1011 kg | 7.2 m² of cells, `tracking` (the cant, §3.3) |
+| `sentinel2` | Sentinel-2, Earth observation | 786 km, 98.62°, 22:30 ascending | 1144 kg, 1011 kg | 7.2 m² laid with cells, `tracking` (the cant, §3.3) |
 | `smap` | SMAP, science | 685 km class, 98.12°, 18:00 ascending | 944 kg, 863 kg | 7.9 m², `sunSide` |
 | `gsat10` | GSAT-10, communications | geostationary | 3400 kg, 1494 kg | 32.2 m² (an estimate), `oneAxis` (an estimate) |
 | `gistda-theos2` | THEOS-2, Earth observation | 621 km, 22:15 ascending | 455 kg, 425 kg (an estimate: sources differ) | an estimate, `tracking`: fixed wings, the craft turned to the Sun in daylight as THEOS was |
-| `rtaf-napa2` | NAPA-2, science | 520 × 540 km, 97.5° | 7.6 kg | from 25 W peak, `zenith` |
+| `rtaf-napa2` | NAPA-2, science | 520 × 540 km, 97.5°, 02:06 ascending (worked out, §3.6) | 7.6 kg | from 25 W peak, `zenith` |
 
 **The seven old templates stay in the code and leave the picker.** A kept draft, a lesson, a worksheet and EduSat name them by id, and their answers must not change under a student. They are labelled "the earlier teaching design" where one is open. `src/data/satellites.ts`, the Launch section's catalogue, does not change.
 
