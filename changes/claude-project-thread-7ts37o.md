@@ -1,7 +1,7 @@
 ## CHANGELOG
 
 - Launch: Falcon 9's searched ascent is made in still air and flown with its stored turn in the mission's wind, and its pitch-over ends at that turn's first speed at the latest. All 48 dispersed flights flown (Monte Carlo, two missions in two winds) reach their target.
-- Launch: when Falcon 9 loses an engine on a searched ascent, the other eight make up the thrust its programme asks for, as far as they can. 16.5 t with an engine lost at T+40 s reach their orbit, which they missed before.
+- Launch: when Falcon 9 loses an engine on a searched ascent, the other eight make up the thrust its programme asks for, as far as they can. With that and the stored turn, 16.5 t with an engine lost at T+40 s reach their orbit, which they missed before.
 - Launch: a designed ascent's stored turn goes when the tuner or WebMCP gives it another pitch-over.
 - Launch: planning a later burn no longer stops the flight with an error when the next revolution ends microseconds after its last sampled point.
 - Launch: the note under a designed ascent says how it was found, and Falcon 9's gives the check of its present design (21 Starlink flights, 2 % in height and in speed).

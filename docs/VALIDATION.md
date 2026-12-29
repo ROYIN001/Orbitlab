@@ -763,7 +763,10 @@ and its own example profile runs the stage from L+162 s to L+535 s, 373 s. At th
 the stage throttles to about 70 % on average, which the model does not do. The
 first stage is 4 % early, as PHYSICS.md §6a already records. Update 2026-12-23: the stage carries
 the guide's 2 000 kg and the first stage its 24.9 kN, so both burns are shorter still. The guide's
-own profile needs a throttle it does not publish, and the finding stays open.
+own profile needs a throttle it does not publish, and the finding stays open. Update 2026-12-28:
+Rocket Lab's own webcasts show the throttle, on 20 flights. The mending is in
+[PR #377](https://github.com/ROYIN001/Orbitlab/pull/377) and not merged
+([S20-gate-phase-4](development/reports/S20-gate-phase-4.md) §3, item 5).
 
 **F8 (closed 2026-10-01). Soyuz inserted into a 197 × 200 km orbit; the flight went to
 200 × 242 km.** The model aimed the third stage at a circular 200 km parking orbit and let the
@@ -5572,11 +5575,11 @@ These came up when Phase 4's last changes were put together, some of them on wor
 
 - *A search in still air.* An ascent whose turn is stored (`STORED_TURN`, `src/data/insertion-practice.ts`) is a programme. It is searched in still air now and flown with the stored turn in the mission's wind; it was searched in that wind before. Only the six-DOF feels a wind. In the 40 s after the cut-off the nose turns by 7° with 5 t, 10° with 16.5 t, 8° with 1 t and 24° with 3 t back to land, in calm air, crosswind and shear alike.
 - *Dispersed flights.* 5 t from the Cape to 500 km at 28.6° and 16.5 t to 279 km at 53.2°, in the app's crosswind and in the wind that changes with height, 12 draws each: all 48 end on their target.
-- *The end of the pitch-over.* It lasted until the velocity over the ground had turned by its angle, which a head wind puts off. It ends at the first speed of the stored turn now, at the latest. A nominal flight ends it before that, so none moves.
-- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it, and 16.5 t with an engine lost at T+40 s fell short of their orbit. The others make it up now, up to full thrust. With the engine lost at T+1, 5, 10, 15, 20, 30 or 40 s and 5, 10 or 16 t to a drone ship, 21 of 21 flights reach their orbit as a point mass, and 6 of 6 in six-DOF (5 and 16 t).
+- *The end of the pitch-over.* It lasted until the velocity over the ground had turned by its angle, which a head wind puts off. It ends at the first speed of the stored turn now, at the latest. A nominal flight in still air ends it before that, so none moves. Westward out of Vandenberg, in crosswind or shear, it ends up to 1.4 s earlier than it did, and the height at T+140 s stays the same to 0.1 km.
+- *One engine out.* The first stage's throttle was a share of the engines left, so eight engines gave eight ninths of it. The others make it up now, up to full thrust. On main 16.5 t with an engine lost at T+40 s fell short of their orbit, by the free turn and the throttle together: with the turn stored they reach it even at eight ninths, and the thrust made up leaves them more to spare. With the engine lost at T+1, 5, 10, 15, 20, 30 or 40 s and 5, 10 or 16 t to a drone ship, 21 of 21 flights reach their orbit as a point mass, and 6 of 6 in six-DOF (5 and 16 t).
 - *Another pitch-over* from the auto-tuner or through WebMCP drops the stored turn, as one set by hand did already; the design's own keeps it.
 
-`tests/ascent-design.test.ts` and `tests/mcp.test.ts` hold these. Two guards have no mission that needs them and so no test: a six-DOF flight whose nose ends up pointing backwards is refused, and the search is made in the mission's own wind where the stored turn misses.
+`tests/ascent-design.test.ts` and `tests/mcp.test.ts` hold these; of the dispersed draws they fly one (seed 7, run 1). Two guards have no mission that needs them and so no test: a six-DOF flight whose nose ends up pointing backwards is refused, and the search is made in the mission's own wind where the stored turn misses.
 
 ### A forecast that threw on a revolution's last step (2026-12-29)
 

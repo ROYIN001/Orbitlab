@@ -228,7 +228,7 @@ If a bound fails, the result goes to the owner as it is. No bound is moved, and 
 - **The solids' taper.** 1.2 is the fleet's default and not a figure of these motors. It stands on development flights of two vehicles; the three closed PSLV and one closed Vega-C judge it.
 - **One burn or two on Falcon 9** has no published rule (§3, CSG-2).
 - **CRS-16's climb** is steeper than the best payload asks for, as a return to the pad wants. The reserve does not yet depend on the state at cut-off.
-- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377), which is not merged.)
+- The closed half has no flight of Soyuz-2.1b, Angara-A5 or Electron: no published heights were found. Those stay class C whatever the bounds say. (Found since, on 2026-12-24: [RussianSpaceWeb](http://www.russianspaceweb.com/angara5_flight1.html) has heights and speeds of Angara-A5's first flight, read from the broadcast's animation; VALIDATION.md, F17. And on 2026-12-28 of twenty Electron flights, on Rocket Lab's webcasts, in [PR #377](https://github.com/ROYIN001/Orbitlab/pull/377): on the eight kept closed its climb is 8.4 % off in height and 10.9 % in speed, against bounds of 10 % set beforehand, so it is held back and not merged.)
 - A light payload will be less well predicted than a heavy one: planners spend the spare capacity in ways this method cannot know.
 
 ## 9. The closed flights, opened once (24 December 2026)
@@ -649,7 +649,7 @@ On the clock as it stands nothing can be seen of the mending in height: most of 
 | 1 t, no named landing place, crosswind / shear | 673° / 731° | not flown | 21° / 14° |
 | 3 t, back to land, shear | 94° | not flown | 23° |
 
-Each row is searched in the wind it is flown in, as Launch does: a change of wind clears the design. All of them reach orbit, before and after.
+Each row is searched in the wind it is flown in, as Launch did then: a change of wind clears the design. (Since 29 December the search is made in still air; [VALIDATION](../../VALIDATION.md) §10.) All of them reach orbit, before and after.
 
 It moves the ascents by 0.6 km at most. The 21 flights come out at 1.94 and 2.02 %, the 23 and 21 open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. These figures come after the opening and are not proof; the exam is that of `4ffb14d2`.
 
@@ -676,3 +676,5 @@ All 12 go on to their parking orbit. With 16.5 t (5 draws), 1 t (3) and 3 t back
 Against the real flights nothing moves: the 21 flights of the fifth exam stay at 1.9 and 2.0 %, the open ones at 3.0 and 3.1 % and at 1.8 and 1.9 %. Paths differ by 0.6 km at most and every flight ends on the orbit it ended on, within 3 km.
 
 A pitch-over set by hand, by the auto-tuner or through WebMCP drops the stored turn (`designSetByHand`, `autotune`), or it would do nothing after the first 20 s. A mission saved with a design before this flies as it was saved.
+
+**The owner's answer.** On 29 December the owner took this climb, with the sources of #375 and Soyuz-2.1b's plans, for one heavy and fleet run and one merge: "รับแค่ส่วนที่แก้ได้แล้ว ที่ยังมีปัญหา แก้ต่อ" ([DECISIONS](../../DECISIONS.md), "Decided 2026-12-29"). Electron's climb (#377) goes on being mended.

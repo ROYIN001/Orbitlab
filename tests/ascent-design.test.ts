@@ -483,6 +483,16 @@ describe('S20-LV: an ascent designed for its mission', () => {
     expect(Math.abs(windy.height - calm.height)).toBeLessThan(3e3);
   }, 600_000);
 
+  it('ends the pitch-over at the stored turn\'s first speed, where a wind keeps the flight from leaning as far as it asks', () => {
+    // westward out of Vandenberg: in shear the lean comes some 10 m/s after the nominal flight had it
+    const { config } = designAscent(mission('falcon9', 'vandenberg', { perigee: 500e3, apogee: 500e3, inclination: 140 }, 2000)), first = config!.guidance.design!.turnPitch![0][0];
+    const sim = new Simulation({ ...config!, dynamics: { ...config!.dynamics!, model: 'sixDof', wind: 'shear' } }, { headless: true, equations: false });
+    while (sim.guidance.phase !== 'gravityTurn' && sim.state.t < 60) sim.step(sim.suggestedDt());
+    expect(sim.guidance.phase).toBe('gravityTurn');
+    expect(sim.state.airspeed).toBeGreaterThan(first - 2);
+    expect(sim.state.airspeed).toBeLessThan(first + 5);
+  }, 120_000);
+
   it('tunes a designed ascent\'s pitch-over on a free turn, but for its own: the stored turn belongs to the pitch-over it came from', () => {
     const { config } = designAscent(mission('falcon9', 'cape', { perigee: 500e3, apogee: 500e3, inclination: 28.5 }, 5000, { boosterRecovery: true, recoveryPlan: { core: { kind: 'droneShip' } } }));
     const { best, results } = autotune(config!, [config!.guidance.kickAngle + 0.3, 12], [1]);

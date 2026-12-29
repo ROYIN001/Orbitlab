@@ -1797,11 +1797,12 @@ third set, 23 Falcon 9 flights of 2025 and 2026, gave 14.6 and 6.1 % (20.5 and 9
 guidance), over the bound again. Mended from it (9.1 and 5.9 % on the same flights), the search met a
 fourth set, 21 Starlink flights, at 8.8 and 4.1 % (16.9 and 11.6 % on its own guidance), inside every
 bound; that speaks for heavy payloads to low circles only (S20-LV §13 and §14). A fifth set, 21 more Starlink flights, met the
-present design at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). The
+design as it was frozen on 28 December at 2.0 and 2.0 %, with the broadcast's speed read 3 s late and its height 5.4 s late (7.2 and 3.0 % on its clock as it stands; S20-LV §18). The
 22 flights of H-IIA, H3 and PSLV-XL were off by 8.5 and 4.5 % (36.7 and 10.9 % before), a split made
 after the results were seen. Vega-C and Ariane 64 were nearer than before on the flights that shaped
-the method; Electron was compared with none, and is designed because its own guidance fell short of
-orbit near its rated load until the ascent plan (§5.1). The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
+the method; Electron was compared with none until 28 December 2026, and is designed because its own guidance fell short of
+orbit near its rated load until the ascent plan (§5.1). Beside 20 of its webcasts it is 32 to 44 % off in height and
+70 to 83 % in speed; the mending ([PR #377](https://github.com/ROYIN001/Orbitlab/pull/377)) is not merged. The profiles stay class C ([S20-LV](development/plan/S20-LV.md) §11).
 
 ## 6. Mission sequencing
 
