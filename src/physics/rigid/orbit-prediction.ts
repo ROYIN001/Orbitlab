@@ -57,6 +57,8 @@ export interface J2Apsis extends PointState {
 
 const MAX_DURATION = 172800;
 const MAX_STEPS = 500000;
+/** How closely an apsis is timed when the caller does not say, s. */
+const APSIS_TIME_TOLERANCE_S = 1e-5;
 const finiteVector = (v: Vec3) => [v.x, v.y, v.z].every(Number.isFinite);
 const copy = (state: PointState): PointState => ({ r: { ...state.r }, v: { ...state.v } });
 const radialSpeed = (state: PointState) => dot(state.r, state.v) / norm(state.r);
@@ -142,7 +144,7 @@ function apsisSearch(earth: FlightEarth, initial: PointState, t0: number, kind: 
   const period = Number.isFinite(semimajor) ? 2 * Math.PI * Math.sqrt(Math.pow(semimajor, 3) / MU_EARTH) : 28800;
   const duration = options.maxTimeS ?? Math.min(MAX_DURATION, 1.5 * period);
   checkedDuration(duration, dt);
-  const tolerance = options.timeToleranceS ?? 1e-5;
+  const tolerance = options.timeToleranceS ?? APSIS_TIME_TOLERANCE_S;
   if (!Number.isFinite(tolerance) || !(tolerance > 0) || tolerance > dt) throw new RangeError('Invalid apsis root time tolerance');
   const sign = kind === 'apoapsis' ? 1 : -1;
   const result = (state: PointState, timeS: number): J2Apsis => ({ ...state, kind, timeS, radiusM: norm(state.r), radialSpeedMS: radialSpeed(state) });
@@ -212,6 +214,8 @@ export function physicalApsides(earth: FlightEarth, initial: PointState, t0: num
     state = after; time += h;
   }
   const refined = (sample: typeof low, kind: ApsisKind) => {
+    // the revolution's last step is what the others leave of it, and can be shorter than an apsis is timed to: there is nothing to refine
+    if (sample.h < APSIS_TIME_TOLERANCE_S) return sample;
     // a forecast refines about the sample at the step that sample was taken with, as it is (up to 600 s)
     const found = stepping.lengthened
       ? (checkedState(earth, sample.before, t0 + sample.beforeTime),

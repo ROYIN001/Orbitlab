@@ -14,6 +14,7 @@
  * calm atmosphere). The webcast shows altitude in whole kilometres and speed in
  * whole km/h, and the events file rounds each event to the nearest second.
  */
+import { R_EARTH, R_EARTH_MEAN } from '../../src/physics/constants';
 import type { SimMission } from './flight-harness';
 
 /** One point of a webcast trace. */
@@ -222,6 +223,8 @@ export interface TimelineReference {
   insertion?: { perigee: number; apogee: number };
   /** s to keep flying after the first upper-stage cut-off, for a milestone that comes later (default 10) */
   after?: number;
+  /** s of flight by which that cut-off has to have come, where the harness's 1 200 is too early */
+  until?: number;
 }
 
 /**
@@ -510,5 +513,42 @@ export const ANGARA_F2: TimelineReference = {
   ],
 };
 
+/**
+ * Soyuz-2.1b with a Fregat, two of the launches for OneWeb that Starsem and Arianespace
+ * flew to a circle of about 450 km at 87.4°: ST27, 6 February 2020 (UTC), Baikonur Site 31,
+ * 5 689 kg, and ST29, 18 December 2020, Vostochny, 5 810 kg. Primary, planned: the launch
+ * kits' "Countdown and flight sequence" (p. 9), and the orbits in the drawing on p. 11
+ * (starsem.com/news/images/ST27-launch-kit_EN.pdf and ST29-launchkit-EN.pdf). The drawing's
+ * heights are above 6 371 km: its separation orbit has a = 6 821 km (ST29: 6 817) for the
+ * kit's "approx. 450 km". So 7 km less above the equatorial radius. ST28 was planned to
+ * ST27's times, and ST30 to ST33 to ST29's within 2 s.
+ *
+ * The strap-ons', core's and fairing's times are the model's own inputs, from Arianespace's
+ * manual for launches from Kourou, and it has one fairing time for every site.
+ */
+const fregatOneWeb = (id: string, name: string, date: string, siteId: string, payloadMass: number, axis: number, eccentricity: number,
+  t: { fairing: number; blokISep: number; fregatIgn: number; fregatCutoff: number }, transfer: { perigee: number; apogee: number }): TimelineReference => ({
+  id, name, date, sources: 'Starsem launch kit (primary, planned times and orbits)',
+  mission: {
+    vehicleId: 'soyuz21b', siteId, satelliteId: 'cubesats', orbitId: 'custom',
+    orbit: { perigee: axis * (1 - eccentricity) - R_EARTH, apogee: axis * (1 + eccentricity) - R_EARTH, inclination: 87.4, raanMode: 'free' },
+    payloadMass, launchTime: new Date('2026-09-22T18:00:00Z'),
+  },
+  milestones: [
+    { id: 'boosterSep', label: 'strap-on separation', event: 'evt.boosterSep', t: 118 },
+    { id: 'fairing', label: 'fairing jettison', event: 'evt.fairingSep', t: t.fairing },
+    { id: 'coreSep', label: 'core (Blok A) separation', event: 'evt.stageSep', nth: 1, t: 288 },
+    { id: 'blokISep', label: 'third stage (Blok I) separation', event: 'evt.stageSep', nth: 2, t: t.blokISep },
+    { id: 'fregatIgn', label: 'Fregat, first ignition', event: 'evt.ignition', nth: 3, t: t.fregatIgn },
+    { id: 'fregatCutoff', label: 'Fregat, first cut-off', event: 'evt.seco', t: t.fregatCutoff },
+  ],
+  insertion: { perigee: transfer.perigee + R_EARTH_MEAN - R_EARTH, apogee: transfer.apogee + R_EARTH_MEAN - R_EARTH },
+  until: 1500,
+});
+export const SOYUZ_ST27 = fregatOneWeb('soyuzSt27', 'Soyuz-2.1b / Fregat ST27 (OneWeb)', '2020-02-06', 'baikonur', 5689, 6821e3, 0,
+  { fairing: 290, blokISep: 563, fregatIgn: 623, fregatCutoff: 874 }, { perigee: 140e3, apogee: 425e3 });
+export const SOYUZ_ST29 = fregatOneWeb('soyuzSt29', 'Soyuz-2.1b / Fregat ST29 (OneWeb)', '2020-12-18', 'vostochny', 5810, 6817e3, 0.0006,
+  { fairing: 215, blokISep: 562, fregatIgn: 622, fregatCutoff: 929 }, { perigee: 150e3, apogee: 427e3 });
+
 export const TIMELINE_REFERENCES: readonly TimelineReference[] = [SOYUZ_MS25, PROGRESS_MS19, ELECTRON_NTT, ARIANE64_VA267,
-  ATLASV_JUNO, PSLV_C52, H3_F3, H2A_F50, VEGAC_VV25, PROTON_T14R, FH_ARABSAT, ANGARA_F2];
+  ATLASV_JUNO, PSLV_C52, H3_F3, H2A_F50, VEGAC_VV25, PROTON_T14R, FH_ARABSAT, ANGARA_F2, SOYUZ_ST27, SOYUZ_ST29];

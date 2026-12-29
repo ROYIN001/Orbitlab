@@ -56,7 +56,7 @@ export type EscapeBody = 'head' | 'spacecraft' | 'capsule';
  * The escape tower above the fairing's nose, m: the adapter truss, the motor,
  * the separation motor's cap. 6.0 m altogether, so that a crewed Soyuz's head
  * is 15.5 m with its 9.5 m fairing (Arianespace's drawing, Soyuz CSG User's
- * Manual 2012, Table A5-1, derived; the owner's figure is 15.59 m; the split
+ * Manual 2012, Table A5-1, read off; the owner's figure is 15.59 m; the split
  * is an estimate).
  */
 const TOWER_TRUSS = 1.6, TOWER_MOTOR = 3.3, TOWER_CAP = 1.1;

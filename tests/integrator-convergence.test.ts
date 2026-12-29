@@ -141,7 +141,8 @@ describe('integrator against exact solutions', () => {
    */
   it('the point-mass step schedule: halving the step', () => {
     const cfg = {
-      vehicleId: 'falcon9', satelliteId: 'starlink', siteId: 'cape', orbit: orbitById('iss'),
+      // Starlink's 15.6 t, but not its satellites: their fairing goes on time, and a step halved towards an instant never lands on it
+      vehicleId: 'falcon9', satelliteId: 'cubesats', payloadMassOverride: 15600, siteId: 'cape', orbit: orbitById('iss'),
       launchTime: new Date(Date.UTC(2026, 8, 15, 12, 0, 0)), guidance: { ...DEFAULT_GUIDANCE }, failure: { ...DEFAULT_FAILURE },
       boosterRecovery: false,
     } as MissionConfig;

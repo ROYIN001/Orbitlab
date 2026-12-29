@@ -78,7 +78,7 @@ it.each([['angaraa5', 'vostochny', 'cubesats', 1700, 39], ['protonm', 'baikonur'
   expect(reached).toBe(true);
   expect(t).toBeGreaterThan(hours * 3600);
   expect(t).toBeLessThan(0.9 * LONGEST_MISSION);
-});
+}, 30_000); // 5.2 s on a slow CI runner
 
 it('the check behind "the standard ascent misses this orbit" follows a mission to its end', () => {
   const mission = (payloadMassOverride: number, vehicleId = 'h3', siteId = 'tanegashima', orbit = 'geo'): MissionConfig => ({
