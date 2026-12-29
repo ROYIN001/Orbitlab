@@ -74,6 +74,31 @@ describe('the air a design is read in', () => {
   });
 });
 
+describe('a battery under cells that face straight up (S20 Phase 5)', () => {
+  it('covers the day of the year that draws the most, walked a quarter of a degree at a time', () => {
+    // NAPA-2: the array gives noon·cos φ from the top of the Sun's arc and nothing past 90°, while daylight goes on to the edge of the
+    // shadow; the battery gives whatever the loads want above that. Bound fixed before the run: 1e-4.
+    const d = designFromTemplate('rtaf-napa2', 'x', 'x'), fig = designFigures(d, JD), pw = d.power;
+    expect(pw.mount).toBe('zenith');
+    const { Xd } = PATH_EFFICIENCY[pw.regulation];
+    const drawn = eclipseYear(designOrbit(d.orbit, JD), JD, 365).map((day) => {
+      const noon = Xd * pw.arrayArea * day.flux * pw.cellEff * pw.Id * (1 - pw.degPerYear) ** d.lifeYears * Math.cos(day.beta);
+      const edge = Math.PI * (1 - day.eclipse / day.period);
+      let mean = 0;
+      for (let k = 0; k < 1440; k++) {
+        const phi = -Math.PI + ((k + 0.5) * Math.PI) / 720, lit = Math.abs(phi) < edge;
+        const load = lit || pw.payloadInEclipse !== false ? pw.payloadW + pw.busW : pw.busW;
+        mean += Math.max(0, load - (lit ? noon * Math.max(0, Math.cos(phi)) : 0)) / 1440;
+      }
+      return (mean * day.period) / pw.batteryEff;
+    });
+    const most = Math.max(...drawn);
+    expect(Math.abs(fig.power.depth.value * pw.batteryWh * 3600 - most) / most).toBeLessThanOrEqual(1e-4);
+    // more than the longest shadow alone would draw
+    expect(most).toBeGreaterThan(batteryCapacity({ eclipseLoad: fig.power.eclipseLoad.value, Te: fig.eclipse.worst.value, dod: 1, eff: pw.batteryEff }));
+  });
+});
+
 describe('every figure is the core\'s own (one number, one way)', () => {
   for (const tpl of SATELLITE_TEMPLATES) {
     it(`${tpl.id}`, () => {

@@ -76,11 +76,12 @@ export function gravityGradientTorque(r: number, Iz: number, Iy: number, theta: 
 /**
  * Sunlight-pressure torque, N·m (D06; Starin & Eterno Table 19-4):
  * (Φ/c)·A·(1 + q)·cos i·L, with the solar flux Φ (W/m²; 1367 at 1 AU in the
- * chapter), the sunlit area A (m²), the reflectance q (0 absorbs everything,
- * 1 is a mirror, which doubles the push), the Sun's incidence i off the
- * surface's normal (rad) and the arm L (m) from the centre of mass to the
- * centre of pressure. The chapter writes the arm as the offset cp − cm; its
- * sign is dropped, as the torque is a magnitude.
+ * chapter, 1361 in the app: `SOLAR_FLUX_1AU`, power.ts), the sunlit area A
+ * (m²), the reflectance q (0 absorbs everything, 1 is a mirror, which doubles
+ * the push), the Sun's incidence i off the surface's normal (rad) and the arm
+ * L (m) from the centre of mass to the centre of pressure. The chapter writes
+ * the arm as the offset cp − cm; its sign is dropped, as the torque is a
+ * magnitude.
  *
  * Why: light carries momentum, so it pushes on the surface it strikes; when
  * that push is centred away from the centre of mass it turns the satellite.

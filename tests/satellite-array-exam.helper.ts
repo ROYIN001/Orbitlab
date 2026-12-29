@@ -45,14 +45,16 @@ import {
 
 /** The closed file's SHA-256 (the brief, section 4.2). */
 export const CLOSED_SET_SHA256 = '87ef683fc73bad13f897b86de4f24f815436d812d08b7c1aff08e0161d85cff3';
+/** The second closed file's (section 4.6): the same rule and bounds, on satellites whose cells are published. */
+export const SECOND_SET_SHA256 = '@@SHA2@@';
 
 // ─── the readers' tables (section 4.3) ──────────────────────────────────────
 
 export type CellKind = 'Si' | 'GaAs' | 'dual' | 'triple';
 export type ExamMount = 'tracking' | 'oneAxis' | 'sunSide' | 'spinner';
 export type Season = 'march' | 'june' | 'september' | 'december' | 'none';
-/** No labelled array power; no area; no mount of the list; an eccentricity above 0.1. */
-export type LeftOut = 'E1' | 'E2' | 'E3' | 'E4';
+/** No labelled array power; no area; no mount of the list; an eccentricity above 0.1; in the second set (4.6) no published cell type. */
+export type LeftOut = 'E1' | 'E2' | 'E3' | 'E4' | 'E5';
 
 export interface Evidence {
   quote: string;
@@ -196,9 +198,10 @@ const near = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9;
 /**
  * What is wrong with a settled table by section 4.3, in words; empty when it
  * can be graded. The script stops on any of these before a power is computed,
- * so a slip of the pen is mended by a reader who has seen no error.
+ * so a slip of the pen is mended by a reader who has seen no error. `second`:
+ * by section 4.6 too, where a cell type is only ever a published one.
  */
-export function tableProblems(t: ArrayTable): string[] {
+export function tableProblems(t: ArrayTable, second = false): string[] {
   const out: string[] = [];
   const inputs = new Map<string, InputRow>();
   for (const i of t.inputs) {
@@ -224,6 +227,7 @@ export function tableProblems(t: ArrayTable): string[] {
   for (const [key, i] of inputs) {
     const p = graded.get(key), mine = t.powers.filter((q) => rowKey(q) === key);
     if (!mine.length) out.push(`${key}: no power row`);
+    if (p?.leftOut === 'E5' && (!second || i.cellBy === 'published')) out.push(`${key}: left out for no published cell type (E5), ${second ? 'but one is written' : 'which only the second set does'}`);
     if (p?.leftOut) {
       if (p.leftOut === 'E1' && p.watts !== null) out.push(`${key}: left out for no power (E1), but a power is written`);
       if (p.leftOut === 'E2' && i.areaM2 !== null) out.push(`${key}: left out for no area (E2), but an area is written`);
@@ -233,6 +237,7 @@ export function tableProblems(t: ArrayTable): string[] {
     // a second array of a satellite, none of its rows graded; every other satellite has one graded row
     if (!p && mine.length && !t.powers.some((q) => q.name === i.name && q.graded) && !t.shown?.includes(i.name)) out.push(`${key}: no graded row, and no reason left out`);
     out.push(...inputProblems(key, i));
+    if (second && i.cellBy !== 'published') out.push(`${key}: a cell type that is not published is left out of the second set (E5)`);
     for (const q of mine) {
       if (!(q.watts !== null && q.watts > 0)) out.push(`${key}: no power on a row, and no reason left out`);
       // a figure the source does not label is noted, and compared with nothing
@@ -498,7 +503,7 @@ export interface Verdict {
 }
 
 export interface VerdictInput {
-  /** one graded error a satellite: what remains after E1 to E4 and "seen" */
+  /** one graded error a satellite: what remains after E1 to E5 and "seen" */
   rows: readonly { name: string; cell: CellKind; e: number }[];
   /** satellites taken out of `rows` because they are marked "seen" */
   seen: number;
@@ -588,8 +593,8 @@ export interface ExamResult {
 }
 
 /** The settled table computed and graded. Throws, before anything is computed, on a table section 4.3 does not allow. */
-export function gradeExam(t: ArrayTable, seen: SeenList): ExamResult {
-  const problems = tableProblems(t);
+export function gradeExam(t: ArrayTable, seen: SeenList, second = false): ExamResult {
+  const problems = tableProblems(t, second);
   if (problems.length) throw new Error(`the table cannot be graded:\n${problems.map((p) => `- ${p}`).join('\n')}`);
   const listed = (list: readonly string[], r: { name: string; variant?: string }): boolean => list.includes(r.name) || list.includes(rowKey(r));
   const leftOut: ExamResult['leftOut'] = [], rows: RowResult[] = [];

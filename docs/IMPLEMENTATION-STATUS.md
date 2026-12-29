@@ -300,12 +300,13 @@ moves only with the physics' wind; the calm default leaves it where it was made.
   and the cohort each is for wait for the owner's review; each pack says so on its page (not
   shown since 2026-10-17; held back, above). The naming was answered on 2026-10-05 (D-42): a
   neutral name for the cadet pack, and NAPA-1 and NAPA-2 kept as the satellites' names.
-- **A satellite's figures are sizing estimates** (D06, D07), each marked on screen: the class
-  templates carry their class's typical mass, engine and size, not any satellite's; the THEOS-2
-  class carries eoPortal's 425 kg, labelled an estimate; NAPA-2's radio is a CubeSat X-band
-  transceiver's (Palo et al.) and its camera one that gives its published 5 m, neither its own; the
-  drag area is a tumbling mean; the receiving station is NASA's 11.28 m dish; whether a satellite
-  fits its fairing is an estimate, a note that does not stop a launch.
+- **A satellite's figures are sizing estimates** (D06, D07), each marked on screen. The seven
+  satellites a design starts from are as they flew, but their loads are mostly estimates, and so are
+  THEOS-2's array and battery, GSAT-10's array and NAPA-2's loads, battery and radio. **The solar
+  array's power is outside class C**: on 19 real satellites it was kept from until it was written it
+  came out 23.6 % too high on average, 11 of them within 20 % ([VALIDATION.md](VALIDATION.md) §9).
+  The drag area is a tumbling mean; whether a satellite fits its fairing is an estimate, a note that
+  does not stop a launch.
 
 ## How it is tested
 
@@ -722,13 +723,11 @@ end at a gate; PROGRESS's register holds each package's state.
   Russian at 360 px its five tabs take five rows; at 1440 px the sizing drawing cuts off "Rutherford
   Vacu…".
 - The satellite builder (D06), each left open by a review ([VALIDATION.md](VALIDATION.md) §9):
-  - The propagator's Sun is 0.45° from the orbit tools', so its sunlight-pressure shadow edges move by up to 11 s; not changed.
-  - Power reads 1 361 W/m² and the propagator's sunlight pressure 1 367 W/m²; the owner chose 1 361 everywhere, in the model re-baseline (D-41, 2026-10-05; R4.5), not done yet.
   - Charge cycles a year assume an eclipse every revolution, an upper bound, and are shown as "at most".
   - The off-nadir sample, the diffraction limit and the pointing loss have no published worked example to be held to.
   - The ground speed leaves out the Earth's turning: about 1 % low on a sun-synchronous track, 6.6 % high on the equator.
   - The torques are sized with the field over the pole (the smallest torquer) and the gravity gradient at a 45° tilt.
-  - The loads are the same in sunlight and in shadow, and a geostationary camera gets no data rate.
+  - A payload either works through the shadow or rests in it, and the bus draws the same in both; a geostationary camera gets no data rate.
   - A low orbit's end of life is always budgeted as a controlled re-entry; the Δv budget has no "decay within 25 years".
   - The drag make-up holds the Sun and the season at the design date (±30 % over a year) and averages the indices, not the density.
   - TM-113111's arcjet row is missed by 0.11 kg, unexplained; Hull's 25-year curve is checked from one side only.
@@ -741,7 +740,6 @@ end at a gate; PROGRESS's register holds each package's state.
   - The Orbit section tells a design's hand-off from a flight's by its having no mission and no vehicle: a heuristic.
   - The pointing loss holds inside the main beam only, and the design lets the pointing error run to 180°.
   - Some bad inputs to the cores are taken quietly: an infinite β gives no eclipse, and a tiny step can hold a page.
-  - Launch aims a node's local time at the true Sun and the designer at the mean Sun, so a flown node is up to about 16 min off.
   - A crew-kind satellite of one's own flies a rendezvous with the Soyuz MS's engine and inertia, not its own.
   - An electric engine flies in Launch without its engine, its propellant still in the mass; Send to Orbit keeps the engine.
   - Fly it offers other rockets only when the verdict fails, not on a caution, and one insertion probe can hold the page 0.5 s.
@@ -752,7 +750,7 @@ end at a gate; PROGRESS's register holds each package's state.
   - With a craft of one's own picked in the playground, a design without an engine handed on keeps that craft's mass beside the design's area, as a flight's hand-off does.
   - A weather satellite on Ariane 64, designed or from the catalogue, separates only when the recorder steps 20 s (at T+47 439 s), not 5 s: Launch's behaviour, unchanged.
 - Requirements (D07), each left open by a review:
-  - D07 sizes the array and battery with the closed-form eclipse and, for daylight looks, the payload off in the shadow; the bench keeps every load on (THEOS-2: 18.9 % more array, 60.2 % more battery).
+  - D07 sizes the array and battery with the closed-form eclipse, the bench with the sampled one (THEOS-2: the battery 0.12 % apart, the array 0.0002 %).
   - D07 lets an orbit that lasts its life by drag take life + 25 years; D06 gives a satellite with an engine 25 from its design orbit (THEOS-2's rows from about 645 to 663 km disagree).
   - The lifetime search flies the template's mass and drag area; a row's resized wings change the area (THEOS-2: 3.85 → 3.575 m²).
   - A daylight revisit holds for the season of the start date only (a dawn–dusk orbit over Tromsø sees nothing in December).

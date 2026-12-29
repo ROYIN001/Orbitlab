@@ -375,6 +375,16 @@ describe('the readers’ tables', () => {
     expect(BRIEF).toContain(`\n    ${CLOSED_SET_SHA256}\n`);
   });
 
+  it('leaves a cell type that is not published out of the second set, and out of that one only (section 4.6)', () => {
+    const t = (change: Partial<InputRow>, p: Partial<PowerRow> = {}): ArrayTable => table({ inputs: [input('x', change)], powers: [power('x', p)] });
+    const byYear = t({ cellBy: 'year' }), left = t({ cellBy: 'year' }, { leftOut: 'E5' });
+    expect([tableProblems(byYear), tableProblems(byYear, true)]).toEqual([[], [expect.stringMatching(/not published is left out of the second set/)]]);
+    expect([tableProblems(left), tableProblems(left, true)]).toEqual([[expect.stringMatching(/only the second set/)], []]);
+    expect(tableProblems(t({ cellBy: 'published' }, { leftOut: 'E5' }), true)).toEqual([expect.stringMatching(/but one is written/)]);
+    expect(gradeExam(left, { array: [], battery: [] }, true)).toMatchObject({ rows: [], leftOut: [{ key: 'x', why: 'E5' }] });
+    expect(() => gradeExam(byYear, { array: [], battery: [] }, true)).toThrow(/second set/);
+  });
+
   it('finds nothing wrong with the open set', () => {
     expect(tableProblems(OPEN)).toEqual([]);
   });

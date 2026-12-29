@@ -59,8 +59,8 @@ Status on 2026-10-01:
 | Six-DOF for a vehicle of one's own (D03) | The point-mass thrust; slender-body theory; the thick-walled tube; the 21 six-DOF fingerprints | Four fixes and two found in review, each with a test that failed first; the catalogue unchanged; still experimental (§8), 2026-09-28 |
 | Sizing (D05) | The planner's own ascent cost; sanity bounds from launchers of the class; point-mass flights | The design Δv is the planner's exactly; the 1 t launcher plausible; but none of the sized launchers tried reaches orbit at its design Δv (a finding) (§8), 2026-09-28 |
 | Satellite subsystems (D06) | SMAD's tables and worked examples as the TU Delft reader gives them; Rickman (TFAWS 2023); Starin & Eterno and Hull (NTRS, chapters of the New SMAD); MarCO (JPL DESCANSO 18), Palo et al. 2014, ITU-R P.525-5; ESA, NASA and eoPortal for Sentinel-2, Landsat 8 and THEOS-2; NASA TM-113111; IADC-02-01 Rev. 4 | All met but one, recorded (TM-113111's arcjet row, 0.11 kg under); five slips in Starin & Eterno, four in Palo and three in Valispace recorded; the propagator's Sun 0.45° from the orbit tools' (a finding); four bugs found in review fixed (§9), 2026-10-01 |
-| The satellite model, and a designed satellite in Orbit and Launch (D06) | The cores themselves; the catalogue satellites' own flights; the design's orbit | Every figure the cores' own; copies of catalogue satellites fly their recordings exactly, point mass and six-DOF; NAPA-2 and THEOS-2 designs reach their orbits within 3.0 km and 0.001°, the node 2.6° off by the true and the mean Sun (a finding); the communications, weather and science templates short of Δv (findings) (§9), 2026-10-01 |
-| Requirements to an orbit and a satellite (D07) | D06 and O04; USGS's and ESA's repeat cycles; TU Delft's data-volume example | All met; D07's closed-form eclipse 0.12 % from D06's sampled one, its array and battery sized with the payload off in the shadow; a repeat cycle off a sun-synchronous plane found not to be whole days (fixed) (§9), 2026-10-01 |
+| The satellite model, and a designed satellite in Orbit and Launch (D06) | The cores themselves; the catalogue satellites' own flights; the design's orbit | Every figure the cores' own; copies of catalogue satellites fly their recordings exactly, point mass and six-DOF; NAPA-2 and THEOS-2 designs reach their orbits within 3.0 km and 0.001°, the node 2.6° off by the true and the mean Sun (a finding, closed by W-L: both aim at the true Sun); since S20 Phase 5 the designer starts from seven satellites that flew, one of every kind closing (§9), 2026-10-01 and 2026-12-29 |
+| Requirements to an orbit and a satellite (D07) | D06 and O04; USGS's and ESA's repeat cycles; TU Delft's data-volume example | All met; D07's closed-form eclipse 0.12 % from D06's sampled one, and since S20 Phase 5 its array and battery by D06's own rule, within 0.13 %; a repeat cycle off a sun-synchronous plane found not to be whole days (fixed) (§9), 2026-10-01 |
 | The instructor's re-check (T01, T02) | Node and Chromium on the same recorded inputs | W-L agrees on the six results for each dataset within the per-field tolerances, but exceeds the 2026-09-30 maxima for time and Δv. The classroom page is held. See §9 and §10. |
 | Lesson packs (T03) | The owner's review, not yet done; the worked solutions flown and graded | 17 lessons in five packs, drafts; two tolerances set after a flight, said so (§9), 2026-10-01 |
 
@@ -4645,8 +4645,8 @@ form uses the same cylinder. `tests/eclipse.test.ts`:
   0.626° by 2036; a test explains it to 0.01°). `sunPosition` uses the J2000 equinox: 0.37° is the
   precession of the equinox since 2000, and the rest its series holding the perihelion at its
   J2000 longitude. The propagator's sunlight-pressure shadow edges therefore move by up to 11 s in
-  low orbit. Recorded, not changed: a fix would change the P07 Cowell lifetimes, and needs its own
-  task.
+  low orbit. Recorded then; closed by W-O (2026-12): the propagator and the tools read one Sun, the
+  astro base's.
 - **A bug found in review, fixed.** `worstEclipse` joined the tail of one eclipse to the head of
   the next when a revolution began in the shadow. At GEO, where the revolution is locked to the
   day, it gave 3 951.7 s where the eclipse is 4 175 s: 5 % short, the unsafe side for sizing a
@@ -4685,8 +4685,73 @@ works uses 688.5 W; it divides by a battery "efficiency" of 1.045, above 1, whic
 the inherent degradation as 0.9548 and the Sun angle as "1.0 h", where its own numbers imply 0.77
 and 23.5°, which the test uses and labels inferred. MIT's battery code turns the eclipse into
 minutes and calls the result watt-hours: it is watt-minutes, 60 times too large. TU Delft p. 133
-rounds 1/cos 23.5° to 1.09. The two solar constants, 1 361 here and the propagator's 1 367, are a
-question for the owner.
+rounds 1/cos 23.5° to 1.09. The two solar constants, 1 361 here and the propagator's 1 367, were a
+question for the owner, who chose 1 361 everywhere (D-41); W-O did it.
+
+### The solar array of a real satellite (S20 Phase 5)
+
+The rule is [PHYSICS.md §9.4](PHYSICS.md)'s; the brief, its bounds and the order of the work are in
+[S20-P5-satellite.md](development/plan/S20-P5-satellite.md). Until 2026-12-29 the designer took
+SMAD's 0.77, 0.5 % a year and the full Sun, and gave 16 to 57 % more power than six of seven real
+arrays make.
+
+**Held to its sources** (`tests/satellite-array.test.ts`, 40 tests by an author who did not write
+the rule, bounds written first): the parts of the loss, the cells' data sheets, the fluence, each
+mount against a sampled revolution, the day of the year that asks the most, and the energy that a
+face looking straight up leaves to the battery. That battery is held to a year walked a quarter of a
+degree at a time as well (`tests/d06-satellite-model.test.ts`, 1e-4). All met.
+
+**The open set** was seen while the rule was made, so it is no validation. One grade a satellite,
+six satellites (GOES-R, Galileo, Sentinel-2, SMAP, Sentinel-3, Pleiades): mean −4.7 %, root mean
+square 9.3 %, the largest −18.8 %.
+
+**The first examination: outside class C.** 26 satellites were collected by a reader who did not
+know the rule. The rule was frozen in code first (`8ba5850b`), two readers then read the published
+figures alone, a third settled the 6 of 888 cells that differed, and the grader ran once on the
+committed tables ([verdict.md](../tests/fixtures/satellites/array-exam/verdict.md) has every row).
+Class C asked for a mean within ±10 %, four fifths of the satellites within ±20 % and a root mean
+square of 20 %.
+
+| satellites counted | n | mean error | within ±20 % | largest | root mean square | the rule before it |
+| --- | --- | --- | --- | --- | --- | --- |
+| all | 19 | +23.6 % | 11 | +136.5 % | 54.3 % | +84.4 %, 112.7 % |
+| read as triple-junction | 10 | +48.4 % | 4 | +136.5 % | 71.7 % | +116.2 %, 140.9 % |
+| of these, the cells' type published | 3 | −6.3 % | 3 | −17.1 % | 10.2 % | +28.5 %, 33.2 % |
+
+Five of the 26 were left out for a reason written before the file was opened, one satellite had been
+seen, and one is a second array of a satellite already counted. The published packings came to 0.849
+on average, above the rule's 0.67 to 0.81, which failed too; the batteries could not be examined.
+Nothing in the rule was changed for this result. Seven of the ten triple-junction satellites had no
+published cell type and were read as triple-junction from their launch year, and the four errors
+above +80 % are among them: in the designer the efficiency is a number the student gives.
+
+@@SECOND@@
+
+**The seven satellites a design starts from** (`src/data/flown-satellites.ts`,
+`tests/flown-satellites.test.ts`), each figure published, worked out from published ones, or marked
+an estimate; where the published figures give no load that the array carries, the load is the
+estimate, never the array. On the design date 2026-10-01 at ECSS moderate:
+
+| satellite | array, its hardest day | battery drawn to | Δv margin | link margin |
+| --- | --- | --- | --- | --- |
+| NAPA-2 | +9.1 %, 2027-05-25 | 8.6 % | no engine | 22.0 dB |
+| THEOS-2 | +1.7 %, 2027-06-27 | 13.2 % | −35.6 m/s | 22.6 dB |
+| Sentinel-2 | +1.8 %, 2027-06-27 | 17.2 % | +52.5 m/s | 10.2 dB |
+| GOES-16 | +5.3 %, 2027-06-23 | 39.3 % | +161.4 m/s | 14.7 dB |
+| Galileo | +26.5 %, 2027-09-07 | 36.3 % | +192.0 m/s | 27.2 dB |
+| GSAT-10 | +4.3 %, 2027-06-23 | 62.9 % | +338.3 m/s | 9.9 dB |
+| SMAP | −3.3 %, 2027-06-23 | 16.9 % | −12.6 m/s | 10.1 dB |
+
+- **One of every kind closes (D-47),** whatever month of the year it starts in: Earth observation by
+  Sentinel-2, science by NAPA-2, and the others by the one satellite of their kind. THEOS-2 and SMAP
+  are short of the Δv of a controlled re-entry, which their sources do not say is planned, and SMAP
+  of 3 % of its array; the text beside each says so.
+- **NAPA-2's mass:** the template has the 7.6 kg of its builder's paper; GCAT's catalogue has 10 kg,
+  which the case study and the earlier template keep. With the Sun as measured, 7.6 kg comes down
+  16 % before the date it did and 10 kg 18 % after (±25 % allowed, both met).
+- **Its power against its builder's paper:** 25 W at the peak gives 6.85 W round the orbit at its
+  node of 2021-07-25, 14 % under the paper's 8.0 W (bound ±20 %). **Met.** It assumes the cells look
+  straight up, which the paper does not say.
 
 ### Attitude (D06)
 
@@ -4835,7 +4900,9 @@ code (−0.10 dB) and Palo's convolutional code (5.52 dB): CCSDS 130.1-G could n
 ### The satellite model and its templates (D06)
 
 `src/design/satellite-model.ts` works out every figure the designer and the bench show;
-`src/data/satellite-templates.ts` holds the seven places a design starts from.
+`src/data/satellite-templates.ts` holds the places a design starts from: since S20 Phase 5 the seven
+satellites that flew of the next section, while the seven designs this section measured on 2026-10-01
+are kept for the lessons and drafts that started from them (`EARLIER_TEMPLATES`).
 `tests/d06-satellite-model.test.ts`, `d06-satellite-templates.test.ts`, `d06-satellite-design.test.ts`
 and `d06-satellite-spec.test.ts`, every bound written before the first run:
 
@@ -4865,8 +4932,9 @@ and `d06-satellite-spec.test.ts`, every bound written before the first run:
   a 10.33 km swath; NAPA-2's magnetic torque is 9.5e-7 N·m. 250 random designs the checker accepts
   never made the model throw, each worked out in under 3 s.
 
-**Findings, recorded, not tuned away** (the templates on 2026-10-01 at ECSS moderate, as the model
-gives them):
+**Findings, recorded, not tuned away** (the earlier templates on 2026-10-01 at ECSS moderate, as the
+model gave them; under the array rule of S20 Phase 5 NAPA-2's margin is +3.8 % on that date, +7.2 %
+just before it, and the Δv's are as they were):
 
 | template | finding |
 | --- | --- |
@@ -4965,7 +5033,8 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   moved by the equation of time, within 0.3°: −0.147° for NAPA-2 (offset 2.622°) and −0.197° for
   THEOS-2 (2.633°). The bound was written after NAPA-2's residual had been seen and before
   THEOS-2's was run. Changing the Launch side would change built-in flights, so it was documented,
-  not changed.
+  not changed. Closed by W-L (M-PHYSICS-028, the owner's "3.ข" of 2026-12-01): every part of the app
+  aims at the true Sun.
 - **The launch site** (found in review): **Fly it** took the Launch section's site without its
   range-safety corridor, so every sun-synchronous design on the default Soyuz-2.1a opened with a
   failing corridor, and on Falcon 9 flew from the Cape. A site whose corridor reaches the plane is
@@ -4980,7 +5049,8 @@ before **Fly it**. A mission file is version 3 only when it carries such a satel
   Soyuz-2.1a from Baikonur, Electron and Falcon 9, `designVerdict` equals, exactly (level, cause,
   off-window flag, text), the Launch panel's recipe applied to the mission document read back
   through its own parser. The states below were read from a probe (launch 2026-10-01 12:00 UTC)
-  before the test was written; they are a record, not a tolerance:
+  before the test was written; they are a record, not a tolerance (the earlier templates'; the test
+  now pins the seven satellites that flew as well):
 
   | template | Soyuz-2.1a | Electron | Falcon 9 |
   | --- | --- | --- | --- |
@@ -5067,7 +5137,7 @@ a closed-form eclipse of 2 070.62 s against D06's sampled 2 073.16 s: −0.122 %
 closed forms, 0.5 % for what depends on the eclipse): since integration the table reads the
 antenna, the receiver and the camera's wavelength from the design itself, so the GSD, diffraction
 limit, swath, link margin and the rate at it, the orbit and the Δv available equal D06's to 1e-9.
-The eclipse differs by 0.122 %, the array by 0.002 % and the battery by 0.122 %. Landsat's and
+The eclipse differs by 0.122 %, the array by 0.002 % and the battery by 0.122 % (the array by 0.0002 % since S20 Phase 5). Landsat's and
 Sentinel-2's revisits through a row meet 16 and 10 days; a design made from a row gives the
 requirements back within 1e-9 and its revisit within 2 ms; the lifetime and disposal verdicts agree
 with P07 at the rows either side of the brackets. **A bug found in review, fixed:** a mission that
@@ -5093,9 +5163,13 @@ a 30° tilt, from 2026-09-30):
   a Δv margin of +35.5 m/s;
 - the row beside the bench: every figure both give equal to 1e-9 but four, each with its reason:
   the eclipse (2 070.6 s closed form against 2 073.2 s sampled), the array (2.481 against
-  2.950 m²) and the battery (533 against 853 Wh), because the bench sizes them with every load on
+  2.950 m²) and the battery (533 against 853 Wh), because the bench sized them with every load on
   through the shadow, and the highest rate (28.4 Gbit/s with the template's transmitter against
-  87.1 Mbit/s with the design's).
+  87.1 Mbit/s with the design's);
+- **since S20 Phase 5 (M-ORBIT-046) both pages size with one function,** `sizePowerOverYear`, and a
+  payload that works by day rests in the shadow on both. On THEOS-2 as it flew, the same request and
+  date: the array 3.44312 against 3.44311 m² (2e-6 apart), the battery 529.1 against 529.8 Wh
+  (0.12 %, the closed form's eclipse against the sampled one). Bound, fixed first: 1 %. **Met.**
 
 **Changed after the first run (a premise):** the row does not claim the GSD met with the template's
 camera: its 16.1 m gives 0.5014 m from 621.07 km, a camera ratio of 1.0030, so the row asks for
@@ -5264,7 +5338,7 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
   1e-7 day for the revisit (a look refined to 1 ms, kept to the Julian date's 40 µs); 1e-6 relative
   for the data a day; 0.1 % for the lifetime (the plan's); the 25-year flag exact.
 - **Node against Chromium:** 0 on every design measure of the fixtures' designs (two lessons with
-  their design date 2026-10-05; a pass, a fail, and a borderline record whose array is the need ×
+  their design date 2026-10-05; the pass and the fail built again with S20 Phase 5's array rule; a pass, a fail, and a borderline record whose array is the need ×
   (1.1 + 2e-11), on its 10 % bound). In review, 8 more designs on all 14 measures in the production
   build: 0 for the revisit, the data a day, the eclipse, mass, power, battery, link, GSD, wheel and
   torquer; at most 2.2e-15 relative for the swath, 5.4e-15 for the lifetime and 9.6e-16 for the Δv
@@ -5280,6 +5354,8 @@ a fail for each measure; `tests/recheck-design.test.ts` and the journey re-check
   the margin is 25.7 %. Its first hint said the margin grows in proportion to the cells' area; it
   does not ((1 + margin)/area is 15.708 per m² at every area, so 10 % needs 0.07003 m²: 0.0701 m²
   gives 10.11 % and 0.0700 m² 9.96 %), and the hint was corrected in all three languages in review.
+  Since S20 Phase 5 the same design starts at +3.8 % and needs 0.0721 m² for 10 %; the brief and the
+  hint say "under 4 %" and "about 4 %", and the test holds the start between 3.5 and 4 %.
 
 ### Grading the orbit at the flight's end (T01, T03)
 
@@ -5390,7 +5466,7 @@ wrong change and a lock-breaking change fail:
 | --- | --- | --- | --- |
 | 11.4 (B6) | a communications satellite at 119.5° E: link margin ≥ 3 dB | 20 W: −3.10 dB | 100 W: 3.89 dB (81.5 W is the least that passes) |
 | 13.3 (P5) | NAPA-2's torquer dipole at most a third of an example coil's 0.06 A·m² | 0.0243 A·m² | a 0.01 A·m² residual dipole: 0.0143 A·m² |
-| 13.4 (P6) | THEOS-2 class with a 550 W payload: margin ≥ 0 %, depth ≤ 30 % | 3.5 m², 1 200 Wh: −40.7 %, 42.7 % | 6.5 m², 1 800 Wh: +10.2 %, 28.4 % |
+| 13.4 (P6) | THEOS-2 class with a 550 W payload: margin ≥ 0 %, depth ≤ 30 % | 3.5 m², 1 200 Wh: −40.7 %, 42.7 % (−42.3 %, 42.4 % since S20 Phase 5) | 6.5 m², 1 800 Wh: +10.2 %, 28.4 % (+7.2 %, 28.2 %) |
 | 14.3 (R6) | a 6U with a 1 mN·m·s wheel and a 50 Mbit/s downlink: wheel over need ≥ 1, link ≥ 3 dB | 0.86, 2.41 dB | a 0.01 A·m² dipole and a 10 cm dish: 1.46, 18.66 dB |
 | 15.4 (S6) | the Earth-observation class: wheel over need between 1 and 2, from 4, 8, 16, 32 N·m·s | 25 N·m·s: 4.17 | 8 N·m·s: 1.34 (only 8 passes) |
 

@@ -126,7 +126,7 @@
  * re-check of the abort expects: 17.427964687914454 to 17.427965188134696 g. The record still matches, and the results file is unchanged.
  *
  * S20 Phase 5 (2026-12-29) sizes the array on the hardest day of the year and
- * with the Sun as far as it is then (docs/PHYSICS.md, "The solar array"), so
+ * with the Sun as far as it is then (docs/PHYSICS.md §9.4), so
  * the first class-power record, 10 % when it was handed in, re-checked as a
  * fail at 6.53 %, and the last as 3.86 % where it was 7.25 %. A result kept
  * from before does the same in a classroom, and its record says which build
